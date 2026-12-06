@@ -18,4 +18,13 @@ def reported_near(motion, destination, radius, flags, width, height):
             return False
         if max(abs(cell[i] - destination[i]) for i in (0, 1)) > radius:
             return False
-    return max(abs(endpoints[0][i] - endpoints[1][i]) for i in (0, 1)) <= 1
+    dx,dy=(abs(endpoints[0][i]-endpoints[1][i]) for i in (0,1))
+    if max(dx,dy)<=1:
+        return True
+    # Native score for distance>1 is D+dx+dy and must strictly decrease.
+    # Every later grid cell is within floor(start_score/2) of the target
+    # (apart from D<=1, already inside that bound). If this whole square is
+    # in the interaction range, even alternative blocked-route steps are safe.
+    # This permits ordinary in-range NPC travel without pretending arrival.
+    bound=(max(dx,dy)+dx+dy)//2
+    return max(abs(endpoints[1][i]-destination[i]) for i in (0,1))+bound<=radius

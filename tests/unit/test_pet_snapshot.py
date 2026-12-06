@@ -53,6 +53,12 @@ class PetRecordTests(unittest.TestCase):
             body[31] = variant
             self.assertEqual(pet_entry(body)['variant'], variant)
 
+    def test_sex_variant_and_color_aux_are_independent_record_bytes(self):
+        body=bytearray(packet());body[30]=1;body[31]=0;body[92]=7
+        pet=pet_entry(body)
+        self.assertEqual((pet['sex'],pet['variant'],pet['record91']),(1,0,7))
+        self.assertEqual(pet['record_hex'],body[1:].hex())
+
     def test_current_hp_change_changes_record_hash(self):
         first = bytearray(packet())
         struct.pack_into('<H', first, 1 + 62 + 10 * 2, 4321)

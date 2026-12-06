@@ -75,7 +75,13 @@ function liveEvent(e){
   el('live-connect').disabled=!['offline','failed'].includes(e.phase);el('live-disconnect').disabled=e.phase==='offline';
   el('live-fault').disabled=e.phase!=='online';
  }else if(e.type==='ready'){effects.active(true)}
- else if(e.type==='inventory'&&liveWorld){const epoch=live.epoch,world=liveWorld;avatar.select(world,()=>live.ready&&live.epoch===epoch&&liveWorld===world).then(()=>{if(live.ready&&live.epoch===epoch)el('appearance-status').textContent=avatar.reason})}
+ else if((e.type==='inventory'||e.type==='equipment_delta'&&e.scope==='own'&&e.actor===liveWorld?.player.entity_id&&e.epoch===live.epoch)&&liveWorld){
+  const epoch=live.epoch,generation=live.generation,world=liveWorld;
+  const valid=()=>live.ready&&live.epoch===epoch&&live.generation===generation&&liveWorld===world;
+  effects.select(world.player.appearance||0);
+  const selected=avatar.select(world,valid),revision=avatar.selectionRevision;
+  selected.then(()=>{if(valid()&&avatar.selectionRevision===revision)el('appearance-status').textContent=avatar.reason+(effects.reason?'；'+effects.reason:'')});
+ }
 
  else if(e.type==='entity'&&liveWorld)upsertRemote(e.entity);
  else if(e.type==='npc_blocks'&&liveWorld){liveWorld.npc_block_centers=e.centers;nav.setNpcBlocks(e.centers)}

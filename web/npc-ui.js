@@ -32,6 +32,7 @@ class NpcUI {
  }
  async open(){
   const npc=this.world?.entities[this.selected];if(!npc||npc.kind!==5)throw Error('请选择当前可见NPC');
+  if(this.v.live.motion?.get(0)?.position_requires_resync){await this.post('/api/resync',{});this.status('正在同步战斗后的位置；恢复后请重新选择NPC。');return}
   await this.post('/api/npc/open',{npc_key:npc.key,expected_resource:npc.resource,request_id:crypto.randomUUID()});
  }
  async select(option){

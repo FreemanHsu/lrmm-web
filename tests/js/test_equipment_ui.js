@@ -1,0 +1,25 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+global.window={};
+vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/gameplay-ui.js','utf8'));
+vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','utf8'));
+(async()=>{
+ const world={player:{entity_id:22,type:0,color:8569,appearance:17,stats:[]},inventory:{pocket:{5:{slot:5,item:6162,count:1}},equipment:{1:{slot:1,item:9315,count:1}}},entities:{'3:23':{kind:3,key:'3:23',cell:[10,10]},'4:24':{kind:4,key:'4:24'}},inventory_operation:null};
+ const u=Object.create(window.GameplayUI.prototype);let posts=0;
+ const c=new window.LiveConnection(()=>{},()=>{},()=>{},e=>u.event(e));c.ready=true;c.epoch=7;c.post=()=>posts++;
+ Object.assign(u,{world,v:{live:c},paint(){}});
+ const pocket=JSON.stringify(world.inventory.pocket),remote=world.entities['3:23'];
+ let id=0;const send=patch=>c.event({id:++id,epoch:7,type:'equipment_delta',scope:'own',actor:22,key:null,slot:1,item:{slot:1,item:9001,count:1},appearance:18,opcode:138,reason:null,...patch});
+ await send();assert.equal(world.inventory.equipment[1].item,9001);assert.equal(world.player.appearance,18);
+ await send({item:null,reason:2,opcode:139,appearance:0});assert.equal(world.inventory.equipment[1],undefined);assert.equal(world.player.appearance,0);assert.equal(JSON.stringify(world.inventory.pocket),pocket);
+ await send({item:null,reason:2,opcode:139,appearance:0});assert.equal(world.inventory_operation,null,'expiry is no local operation success');
+ await send({scope:'remote',actor:23,key:'3:23',slot:3});assert.equal(remote.equipment_observed[3].item,9001);assert.deepEqual(remote.cell,[10,10]);assert.equal(world.player.appearance,0);
+ for(const patch of [{scope:'remote',actor:24,key:'3:24'},{scope:'remote',actor:0xe017,key:'3:23'},{scope:'own',actor:23},{epoch:6},{epoch:8}])await send(patch);
+ assert.deepEqual(world.inventory.equipment,{});assert.equal(world.entities['3:24'],undefined);
+ await c.event({id:++id,epoch:7,type:'player_stats',actor_kind:3,stats:Array.from({length:14},(_,i)=>i),free_points:123,budget:5,hp:10,max_hp:12});
+ assert.equal(world.player.free_points,123);assert.equal(world.player.stats.length,14);assert.equal(world.player.budget,5);assert.equal(world.player.hp,10);
+ const before=JSON.stringify(world);await c.event({id:++id,epoch:8,type:'player_stats',actor_kind:3,stats:[],hp:0});assert.equal(JSON.stringify(world),before);
+ await c.event({id:++id,epoch:7,type:'equipment_delta',scope:'own',actor:22,slot:1,item:null,appearance:999},c.generation-1);assert.equal(JSON.stringify(world),before);
+ assert.equal(posts,0);
+ console.log('Equipment UI: passive own/remote updates, expiry without pocket credit, raw actor identity, full stats and old/future epoch isolation passed');
+})().catch(error=>{console.error(error);process.exitCode=1});

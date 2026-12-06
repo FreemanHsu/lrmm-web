@@ -14,6 +14,9 @@ if __name__ == '__main__':
     build_avatars()
     from build_supported_effects import build as build_effects
     build_effects()
+    from build_core_icons import build_core_icons
+    from decode import CLIENT, OUT
+    build_core_icons(CLIENT, OUT/'core-icons')
     render()
     from stage_evidence import stage
     stage()

@@ -132,3 +132,17 @@ old_send failure: proof=True ready=True aborted=False combat=new-world
 **当前结论：T039列出的实质阻断已在本轮限定范围内解除，可进入主agent独占的有限实服验证；不是实服验收已通过。** 原failed证据不变，仍须新自然样本检验单81、实际67已应用/87未应用的断连点、完整恢复和SQL serial保存。战斗后一次额外重同步并重选核心是明确的临时产品差异，会增加等待并可能错过地面核心；它不是原版行为等价实现，后续仍待有证据的正常协议同步方案消除，不能把本次防误放行修复标成原版完全复现。
 
 最终读取SHA256：standalone `def7ccfbabf692d989d0fd65fdce424046ace0205630e333a4a40fc67013103d`；gameplay-ui `9f5e21fb44c29749bef5ac1cb7490b238a52448cc96b2eed190e09b3f0b5f55f`；live-connection `a59061dcf4857d06dd81c3b022bd508d76877679c5aae715d1ce50422710c9cd`；Probe `cb58eb695900266e9f9c1777b5970a1955acbe7b14f33a02b929c32b1fc706a4`；test_movement_guard `a7f9db6382588207f2e458bf645072a2daa18c1263768af689ef2c642b0b2980`。movement_guard沿用第二轮已记录指纹。本报告只交有限审查结论。
+
+## 追加有限复核：NPC较长移动段的保守范围界
+
+本次只复核主agent指定的 `reported_near` 长段分支及NPC攻击污染后的同步提示；无新实服操作。**新增界在既有运动证明/无不同queued目标前提下成立，未发现动态阻挡导致越界放行的缺口。**
+
+令最新权威起点C、目标T、NPC位置N，D为Chebyshev距离。原服务端 `ComPathFinder@080a2837–2864` 对D(C,T)>1取 `S0=D+abs(dx)+abs(dy)`，否则取D；候选同样计分。`080a29a0–29b0` 先过滤GetBlock，再只允许 **candidateScore<currentScore** 的步，全部不满足时Stop。因此只要T不变，未来每个权威格点P的score不增加；若D(P,T)>1，`score(P)>=2*D(P,T)`，故 `D(P,T)<=floor(S0/2)`；若D(P,T)<=1，初始长段S0至少4，此界仍包含它。Chebyshev三角不等式得到 `D(P,N)<=D(T,N)+floor(S0/2)`。新分支仅当右侧≤radius时放行，且原两个端点的地图内/可走/范围检查仍保留。
+
+动态阻挡只会删去候选或使角色停下，不会放宽strict-score条件；同分跳选规则也最终经过这项严格比较。即使选路与客户端预想不同，所有可选格仍受上界包含。既已开始的格点步由同一目标的finder选择，亦满足上述界；本论证不把像素插值或tick当权威位置。radius1下长段S0≥4使bound≥2，新增分支必拒绝，核心仍仅原地/相邻段逻辑。
+
+queued目标仍是必要前提，数学界不保护改为另一个T的移动：目前不同目标send_move设pending，交互拒绝pending；same-target72不改变T；stop在pending时拒绝；攻击污染直到新66、不被75解除。新增界没有绕开这些既有网关前置条件。不能把 `reported_near` 单独当作已经排清任何queued指令的API。NPC open检测position_requires_resync后只请求resync、提示重新选择并return，保留攻击后的保守策略。
+
+纯内存枚举dx/dy各0..255的65,532个非相邻偏移，验证 `D<=floor((D+dx+dy)/2)` 及bound≥1；同时确认内部长段NPC样本放行、靠边长段拒绝、radius1长段拒绝。此为公式/函数检查，不是动态服务端执行或NPC实服验收。movement_guard模块顶部“Longer/unconfirmed paths fail closed”注释已不精确，可随主实现改为“仅证明整个剩余范围受限的长段允许”；不影响本次逻辑结论。
+
+本追加没有新增阻断；维持“可进入有限实服验证，尚未实服验收”的结论。战斗后同步重选的临时原版差异仍待消除。读取SHA256：movement_guard `f1c5b414bd6e8fd2f93e238cc9cac4eeae0ab653c6313f60c619366679bca79e`；npc-ui `421e7373560016d5327b7df8889b5e24e39631c0a58bfe5140ae7b0e4bd8100c`。

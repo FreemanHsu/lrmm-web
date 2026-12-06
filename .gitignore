@@ -23,6 +23,7 @@ web/*
 !web/world-player.js
 
 !web/avatar.js
+!web/core-icons.js
 !web/effects.js
 
 !web/npc-ui.js

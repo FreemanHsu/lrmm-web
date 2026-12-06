@@ -1,0 +1,35 @@
+{
+  "status": "passed",
+  "actual_game_server": false,
+  "synthetic_pet_records": true,
+  "original_resources": true,
+  "real_browser": true,
+  "checks": {
+    "pocket_pixels": 900,
+    "portrait_pixels": 979,
+    "red": [
+      36185,
+      0,
+      0
+    ],
+    "blue": [
+      0,
+      0,
+      35746
+    ],
+    "cache": 5,
+    "native_size": true
+  },
+  "old_world_cleared": true,
+  "js_errors": [],
+  "limitations": [
+    "No Windows live screenshot comparison",
+    "Original random sequence/cadence unverified"
+  ],
+  "source_sha256": {
+    "web/core-icons.js": "03d2a281cc3171cc5d850db26489c7c889621a3dceb5358670515bb0fa3f3a01",
+    "web/gameplay-ui.js": "a2e1340f81624b4fac48e19f4968bccd14362fa30166f3e3265f51bebc532ece",
+    "web/index.html": "c7e619fa3f923c6d5410186581fc4fa091785e72cefb2f8d81a6efb7177b8a22",
+    "tests/browser/test_core_icons_browser.py": "995938ac940851435944573193df287856150c7f5bfc302146e4d1b3b5f7ffe2"
+  }
+}

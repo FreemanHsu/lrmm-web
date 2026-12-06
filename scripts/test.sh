@@ -6,9 +6,15 @@ python_bin="${LRMM_PYTHON:-python3}"
 node tests/js/test_live_connection.js
 node tests/js/test_avatar.js
 node tests/js/test_inventory_ui.js
+node tests/js/test_equipment_ui.js
 node tests/js/test_npc_ui.js
 node tests/js/test_npc_blocks.js
 node tests/js/test_core_ui.js
+if [ -f web/core-icons/core-icons.json ]; then
+ LRMM_CORE_ICON_ASSETS=web/core-icons node tests/js/test_core_icons.js
+else
+ echo 'Generated core icons unavailable: skipped source-pixel renderer checks; build core icons to run them.'
+fi
 node tests/js/test_effects.js
 node tests/js/test_catchup.js
 if [ -f web/world.json ]; then

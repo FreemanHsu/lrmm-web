@@ -1,0 +1,99 @@
+{
+  "status": "passed",
+  "offline": true,
+  "actual_game_server": false,
+  "synthetic_snapshot": true,
+  "synthetic_equipment_events": true,
+  "real_browser": true,
+  "commit": "fe51664d122b35da3218701ea823dbc9c11d8f5f",
+  "source_sha256": {
+    "web/world-player.js": "b0c194560a135216f98672e7959f7bf814373fd9c0341adcf71c2f75cb6e3997",
+    "web/live-connection.js": "05839e9d1f0a608177057172fd333be2a3eccb1124e0ce5ceb8a053661d7f865",
+    "web/gameplay-ui.js": "f784c98c4a7d05b11fe210aeb82e57b99ecc8eb23d7698946cae1ab0d162fd80",
+    "web/avatar.js": "3ba9f8757e74b383940e47f0c302fcaa80c20e83a079ce0cbcd0974d37140f49",
+    "web/effects.js": "779d841095a502f4a56b5ebd38e5cfb3482c7eaec6abf02e9b9528da4b6c8771",
+    "gateway/entry.py": "237d45b340840ea0443150d109677b701d312bfc9604f168bd4235f73068d424",
+    "gateway/gameplay.py": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe",
+    "tests/fixtures/transition-entry-fixture.json": "9b192ebc74e1170fdf9e6636de2db47b38c0617c94200c9655f16c80904ac919",
+    "tests/fixtures/gameplay-fixture.json": "94d789eb788b79cbea5ba6de00cd8f3bc27fb8b8255f5babdd0403bb85c2217f",
+    "tests/browser/test_equipment_browser.py": "f5b758c56f3cd9fc3d8970492d885306a4d9fb093907bc809687473a94bd1fff"
+  },
+  "steps": [
+    "sync historical 66/68 in an offline synthetic ready snapshot; 15 read-only equipment cells and actual cached avatar/effect loaded",
+    "reason 2 removes slot 2 without pocket addition/operation success; appearance 17→0 clears effect, 0→17 restores it",
+    "slot 1 item 9315→synthetic unknown 65534 clears old avatar and displays explicit fallback; 9315 restores the image",
+    "remote deltas change only equipment_observed/appearance; own assets and exact remote Simulation/route objects unchanged",
+    "player_stats projects all 14 stats, free_points, budget and visible HP independently of equipment",
+    "same epoch supported selection held in real Image request; later unknown selection wins; releasing old success cannot restore image/effect or even rewrite status text"
+  ],
+  "js_errors": [],
+  "forbidden_requests": [],
+  "local_origin": "http://127.0.0.1:56564",
+  "baseline": {
+    "key": "type0-hb018-hw024-a9001-w9315-c8569",
+    "width": 164,
+    "height": 160,
+    "anchor": [
+      82,
+      120
+    ],
+    "effect": "es017-rgb565-v1",
+    "status": "已加载实际铠甲、武器与颜色；坐骑及其他造型仍待还原；效果按原版RGB565整数规则绘制"
+  },
+  "remote": {
+    "observed": {
+      "1": {
+        "slot": 1,
+        "item": 65533,
+        "count": 1,
+        "option": 8,
+        "option_level": 10,
+        "duration": 2582619,
+        "synergy": 194,
+        "synergy_level": 24
+      }
+    },
+    "partialEmpty": true,
+    "sameMotion": true,
+    "sameOwn": true,
+    "sameVisual": true
+  },
+  "player_stats": {
+    "stats": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114
+    ],
+    "free_points": 43981,
+    "budget": 17,
+    "hp": 111,
+    "max_hp": 113
+  },
+  "same_epoch_race": {
+    "current": null,
+    "image": false,
+    "effect": false,
+    "unchangedStatus": true,
+    "lateStatusWrites": 0,
+    "reason": "此角色装备与颜色组合尚未导出",
+    "epoch": 46
+  },
+  "api_requests": 0,
+  "static_requests": 38,
+  "limitations": [
+    "Synthetic offline SSE-shaped replay, not actual EventSource transport or live server evidence",
+    "No 88/89, normal equip/unequip operation, real expiry, persistence or Windows comparison",
+    "Remote state is partial observation; complete remote avatar rendering remains unverified"
+  ]
+}

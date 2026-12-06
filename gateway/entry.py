@@ -56,7 +56,7 @@ def pet_entry(body):
             'name':b[4:29].split(b'\0')[0].decode('gb18030',errors='replace'),
             'budget':b[61],'stats':list(struct.unpack_from('<14H',b,62)),
             # T020: raw byte shared with ground-core variant; business meaning unknown.
-            'variant':b[30],'record_hex':b.hex(),'raw_hash':hashlib.sha256(b).hexdigest()}
+            'sex':b[29],'variant':b[30],'record91':b[91],'record_hex':b.hex(),'raw_hash':hashlib.sha256(b).hexdigest()}
 
 def entity_entry(body):
     if body and body[0]==0x6c:

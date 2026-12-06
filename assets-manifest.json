@@ -204,6 +204,42 @@
     "appearance/type0-hb018-hw024-a9001-w9315-c8569/avatar.json": {
       "bytes": 3763749,
       "sha256": "5068ba380498bdf29eecf6e6313032664241f5a0c848c03bfe34e5ef13425afa"
+    },
+    "core-icons/build-report.json": {
+      "bytes": 1068,
+      "sha256": "83d3f98ff18c6d7171fbad21a5a175eb2d21927fdcf19f3fd0d66e001dbb13b7"
+    },
+    "core-icons/core-icons.js": {
+      "bytes": 301081,
+      "sha256": "930aee680a00369b6f5237660c10090e8a4d78b230641a4605c054054ea0736b"
+    },
+    "core-icons/core-icons.json": {
+      "bytes": 301057,
+      "sha256": "596a3f8d2c78d545d116f67c2df99a73710e0620abbd3230afb23b5bd5baa80e"
+    },
+    "core-icons/fi001-b5.png": {
+      "bytes": 535743,
+      "sha256": "6fc3430a13eac33d8df2c7f94fbe5a3d74d71b99541173c138074f12f7678481"
+    },
+    "core-icons/fi001-pixels.json": {
+      "bytes": 5099396,
+      "sha256": "2d1f6a379f31850b31152d5ea67606e850e9167cca272e2659b2b8e080005ade"
+    },
+    "core-icons/fi001.png": {
+      "bytes": 1200844,
+      "sha256": "87653f73634e710ebf84ff97828a0d42e18a2633ec85ffca832db40e41af2c32"
+    },
+    "core-icons/it001-b5.png": {
+      "bytes": 12907,
+      "sha256": "a3c4f8fe2d61ecfef1e798ea64ce639cab109c583968ff5cbcbc71223d78cff5"
+    },
+    "core-icons/it001-pixels.json": {
+      "bytes": 108775,
+      "sha256": "bfd82fad522dc0f99dc72e9e16b8865e0ca56843a9f4d9ed8b9fd3f02962041f"
+    },
+    "core-icons/it001.png": {
+      "bytes": 23964,
+      "sha256": "50c2136475ca6a72b4e36ddc4c8fef83adbbf313c152f3eeef2c3a984f797c3c"
     }
   }
 }

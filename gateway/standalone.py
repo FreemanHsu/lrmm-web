@@ -7,6 +7,7 @@ from client import GameClient,ProtocolError,LoginRejected
 from entry import map_entry,pet_entry,entity_entry,npc_dialog,entity_motion
 from protocol import movement,decode_update
 from gameplay import inventory_entry,inventory_delta,ground_entry,attack_request,attack_event
+from equipment import equipment_event
 from inventory_ops import InventoryMove,move_request
 from consumables import HpItemUse,hp_use_request
 from npc import npc_request,system_message
@@ -95,7 +96,7 @@ class StandaloneBridge(Bridge):
   self.set_phase('transitioning');self.emit('map_leave',**self.transition)
  async def on_packet(self,b,t):
   # Non-authentication fixtures for reproducible map/visibility parser checks.
-  if self.capture_packets and b[0] in (0x66,0x67,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x77,0x7b,0x7c,0x85,0x86,0x87,0x91,0xbc,0xbd):
+  if self.capture_packets and b[0] in (0x66,0x67,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x77,0x7b,0x7c,0x85,0x86,0x87,0x8a,0x8b,0x91,0xbc,0xbd):
    with (RUNTIME/'transition-packets.ndjson').open('a')as f:
     f.write(json.dumps({'epoch':self.epoch,'received_ms':t,'data':b.hex()})+'\n')
   if b[0] in (0xb0,0xb1):
@@ -158,6 +159,24 @@ class StandaloneBridge(Bridge):
    else:pocket.pop(str(slot),None)
    self.emit('inventory_delta',slot=slot,item=item,before=before)
    self.observe_inventory(slot=slot)
+  elif op in (0x8a,0x8b):
+   event=equipment_event(b)  # Validate the entire frame before any world mutation.
+   if not self.world:
+    self.emit('equipment_ignored',opcode=op,reason='no_world',received_ms=t)
+   else:
+    actor=event['actor'];key=f'3:{actor}';entity=self.world['entities'].get(key)
+    if actor==self.world['player']['entity_id']:
+     scope='own';key=None;target=self.world['player'];equipment=self.world['inventory']['equipment']
+    elif entity and entity.get('kind')==3:
+     scope='remote';target=entity;equipment=entity.setdefault('equipment_observed',{})
+    else:
+     self.emit('equipment_ignored',opcode=op,reason='unknown_actor',received_ms=t)
+     return
+    slot=str(event['slot'])
+    if event['item'] is None:equipment.pop(slot,None)
+    else:equipment[slot]=event['item']
+    target['appearance']=event['appearance']
+    self.emit('equipment_delta',scope=scope,key=key,received_ms=t,**copy.deepcopy(event))
   elif op==0x70 and self.world:
    drop=ground_entry(b);self.world['drop_generation']=self.world.get('drop_generation',0)+1
    drop.update(received_ms=t,generation=self.world['drop_generation']);self.world['drops'][str(drop['id'])]=drop
@@ -217,12 +236,19 @@ class StandaloneBridge(Bridge):
    result=self.dialog_session.receive(parsed,entity['resource'] if entity else None)
    if result is not None:self.publish_dialog(result)
    else:self.emit('npc_ignored',npc=parsed['npc'],reason='No matching visible pending dialog')
-  elif op==0xbc and len(b)==33 and b[1]==3 and self.world:
-   self.world['player'].update(stats=list(struct.unpack_from('<14H',b,2)),hp=int.from_bytes(b[22:24],'little'),max_hp=int.from_bytes(b[26:28],'little'),budget=b[-1])
-   if 0 in self.latest:self.latest[0]['budget']=b[-1]
-   self.emit('speed',slot=0,budget=b[-1])
-   for index in (10,12):self.emit('vitals',actor_kind=3,index=index,value=self.world['player']['stats'][index],entity_id=None)
-   self.observe_item_hp(self.world['player']['hp'])
+  elif op==0xbc:
+   if len(b)<2:raise ValueError('Truncated stats actor kind')
+   if b[1]==3:
+    if len(b)!=33:raise ValueError('Invalid player stats length')
+    stats=list(struct.unpack_from('<14H',b,2))
+    update={'stats':stats,'free_points':int.from_bytes(b[30:32],'little'),'budget':b[32],'hp':stats[10],'max_hp':stats[12]}
+    if self.world:
+     self.world['player'].update(update)
+     if 0 in self.latest:self.latest[0]['budget']=update['budget']
+     self.emit('player_stats',actor_kind=3,received_ms=t,**copy.deepcopy(update))
+     self.emit('speed',slot=0,budget=update['budget'])
+     for index in (10,12):self.emit('vitals',actor_kind=3,index=index,value=stats[index],entity_id=None)
+     self.observe_item_hp(update['hp'])
   elif op in (0x75,0x76) and self.world:
    u=decode_update(b)
    if u is not None:await self.authoritative_update(u,t)

@@ -2,20 +2,109 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 global.window={};const images=[];
 global.Image=class{constructor(){images.push(this)}set src(value){this.path=value}};
 vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/avatar.js','utf8'));
+const pack={supported:true,atlas:'actual.png',tile_width:164,tile_height:160,atlas_columns:10,anchor:[82,120],clips:[{action:0,direction:0,duration_ms:50,steps:[{tile:11,ms:50}]}]};
+const world={epoch:7,player:{type:0,color:8569},inventory:{equipment:{1:{item:9315},3:{item:9001}}}};
+const key='0:9315:9001:8569',nextKey='0:9315:9002:8569';
+const nextWorld={...world,inventory:{equipment:{1:{item:9315},3:{item:9002}}}};
+const nextPack={...pack,atlas:'other-armor.png'};
+const make=()=>new window.AvatarRenderer({[key]:pack,[nextKey]:nextPack});
+const state=avatar=>({current:avatar.current,image:avatar.image,reason:avatar.reason});
+function start(avatar,w=world,valid=()=>true){
+ const count=images.length,pending=avatar.select(w,valid);
+ assert.equal(images.length,count+1,'a cache miss starts a controlled image load');
+ return {pending,image:images.at(-1)};
+}
+async function complete(load,success=true){load.image[success?'onload':'onerror']();await load.pending}
+let passed=0;
+async function test(name,run){await run();passed++;console.log('Avatar: '+name)}
 (async()=>{
- const pack={supported:true,atlas:'actual.png',tile_width:164,tile_height:160,atlas_columns:10,anchor:[82,120],clips:[{action:0,direction:0,duration_ms:50,steps:[{tile:11,ms:50}]}]};
- const avatar=new window.AvatarRenderer({'0:9315:9001:8569':pack});
- const world={player:{type:0,color:8569},inventory:{equipment:{1:{item:9315},3:{item:9001}}}};
- let valid=true;const pending=avatar.select(world,()=>valid);valid=false;avatar.clear();images[0].onload();await pending;
- assert.equal(avatar.current,null,'late art must not enter a replacement world');
- await avatar.select(world);assert.equal(avatar.current,pack);
- const draws=[],ctx={drawImage:(...args)=>draws.push(args)};
- avatar.draw(ctx,{pos:{x:100,y:200},direction:0,elapsed:0},{x:10,y:20},0);
- assert.deepEqual(draws[0].slice(1),[164,160,164,160,8,60,164,160],'expanded tile and anchor must both affect rendering');
- await avatar.select({...world,player:{type:0,color:123}});
- assert.equal(avatar.current,null,'a missing color cannot use a different tinted atlas');
- await avatar.select({...world,player:{type:1,color:8569}});
- assert.equal(avatar.current,null,'unsupported combinations cannot inherit previous real art');
- assert.match(avatar.reason,/尚未导出/);
- console.log('Avatar: exact equipment match, variable tile bounds, stale-load isolation and unsupported fallback passed');
+ await test('exact equipment, color, type, variable tile bounds and anchor',async()=>{
+  const avatar=make(),load=start(avatar);assert.equal(load.image.path,pack.atlas);await complete(load);
+  assert.equal(avatar.current,pack);assert.equal(avatar.image,load.image);
+  const draws=[],ctx={drawImage:(...args)=>draws.push(args)};
+  avatar.draw(ctx,{pos:{x:100,y:200},direction:0,elapsed:0},{x:10,y:20},0);
+  assert.deepEqual(draws[0].slice(1),[164,160,164,160,8,60,164,160]);
+  for(const unsupported of [
+   {...world,player:{type:0,color:123}},
+   {...world,player:{type:1,color:8569}},
+   {...world,inventory:{equipment:{1:{item:9316},3:{item:9001}}}},
+   {...world,inventory:{equipment:{1:{item:9315},3:{item:9003}}}},
+  ]){
+   await avatar.select(unsupported);assert.equal(avatar.current,null);assert.equal(avatar.image,null);assert.match(avatar.reason,/尚未导出/);
+  }
+  const count=images.length;await avatar.select(world);assert.equal(images.length,count);assert.equal(avatar.current,pack);
+ });
+ await test('same epoch slow A cannot overwrite fast B even when both remain valid',async()=>{
+  const avatar=make(),a=start(avatar,world,()=>true),b=start(avatar,nextWorld,()=>true);
+  await complete(b);const expected=state(avatar);await complete(a);
+  assert.deepEqual(state(avatar),expected);assert.equal(avatar.current,nextPack);assert.equal(avatar.image,b.image);
+ });
+ await test('clear cancels a pending success without caller invalidation',async()=>{
+  const avatar=make(),a=start(avatar);avatar.clear();const expected=state(avatar);await complete(a);
+  assert.deepEqual(state(avatar),expected);assert.equal(avatar.current,null);assert.equal(avatar.image,null);assert.match(avatar.reason,/尚未同步/);
+ });
+ await test('clear cancels a pending error without caller invalidation',async()=>{
+  const avatar=make(),a=start(avatar);avatar.clear();const expected=state(avatar);await complete(a,false);assert.deepEqual(state(avatar),expected);
+ });
+ await test('late failure cannot replace a newer success reason',async()=>{
+  const avatar=make(),a=start(avatar),b=start(avatar,nextWorld);await complete(b);const expected=state(avatar);
+  await complete(a,false);assert.deepEqual(state(avatar),expected);assert.match(avatar.reason,/已加载实际/);
+ });
+ await test('unknown combination and null world cancel earlier loads',async()=>{
+  for(const replacement of [{...world,player:{type:0,color:123}},null]){
+   const avatar=make(),a=start(avatar);await avatar.select(replacement);const expected=state(avatar);
+   await complete(a);assert.deepEqual(state(avatar),expected);assert.equal(avatar.current,null);
+  }
+ });
+ await test('latest failure stays visible after an older success arrives',async()=>{
+  const avatar=make(),a=start(avatar),b=start(avatar,nextWorld);await complete(b,false);const expected=state(avatar);
+  await complete(a);assert.deepEqual(state(avatar),expected);assert.equal(avatar.image,null);assert.match(avatar.reason,/资源加载失败/);
+ });
+ await test('same key selections still have independent revisions',async()=>{
+  const avatar=make(),a=start(avatar),b=start(avatar);await complete(b);const expected=state(avatar);
+  await complete(a);assert.deepEqual(state(avatar),expected);assert.equal(avatar.image,b.image);
+ });
+ await test('caller generation invalidates loads while static cache remains reusable',async()=>{
+  const avatar=make();let generation=1;const a=start(avatar,world,()=>generation===1);generation=2;
+  const expected=state(avatar);await complete(a);assert.deepEqual(state(avatar),expected);
+  const count=images.length;await avatar.select(world,()=>generation===2);
+  assert.equal(images.length,count);assert.equal(avatar.current,pack);assert.equal(avatar.image,a.image);
+ });
+ await test('cached images and unsupported reasons still require caller validity',async()=>{
+  const avatar=make();await complete(start(avatar));const count=images.length;
+  await avatar.select(world,()=>false);assert.equal(images.length,count);assert.equal(avatar.current,null);assert.equal(avatar.image,null);assert.match(avatar.reason,/尚未同步/);
+  await avatar.select({...world,player:{type:0,color:123}},()=>false);assert.match(avatar.reason,/尚未同步/);
+ });
+ await test('cached newer selection cancels an older pending selection',async()=>{
+  const avatar=make();await complete(start(avatar,nextWorld));const a=start(avatar);const count=images.length;
+  await avatar.select(nextWorld);assert.equal(images.length,count);const expected=state(avatar);
+  await complete(a);assert.deepEqual(state(avatar),expected);assert.equal(avatar.current,nextPack);
+ });
+ await test('same key new caller generation does not revive an invalid selection',async()=>{
+  const avatar=make();let generation=1;const a=start(avatar,world,()=>generation===1);generation=2;
+  const b=start(avatar,world,()=>generation===2);await complete(b);const expected=state(avatar);
+  await complete(a);assert.deepEqual(state(avatar),expected);assert.equal(avatar.image,b.image);
+ });
+ await test('late duplicate cache insertion does not evict another resident key',async()=>{
+  const avatar=make(),a=start(avatar),b=start(avatar);await complete(b);
+  for(let color=1;color<=3;color++){
+   avatar.catalog[`0:9315:9001:${color}`]={...pack,atlas:`color-${color}.png`};
+   await complete(start(avatar,{...world,player:{type:0,color}}));
+  }
+  const keys=[...avatar.cache.keys()],expected=state(avatar);await complete(a);
+  assert.deepEqual([...avatar.cache.keys()],keys);assert.equal(avatar.cache.size,4);assert.deepEqual(state(avatar),expected);
+ });
+ await test('cache stays within four images, reuses hits and reloads evicted keys',async()=>{
+  const avatar=make(),loads=[];
+  for(let color=1;color<=6;color++){
+   avatar.catalog[`0:9315:9001:${color}`]={...pack,atlas:`color-${color}.png`};
+   loads.push(start(avatar,{...world,player:{type:0,color}}));
+  }
+  await complete(loads[5]);const expected=state(avatar);
+  for(let i=4;i>=0;i--){await complete(loads[i]);assert.ok(avatar.cache.size<=4);assert.deepEqual(state(avatar),expected)}
+  assert.equal(avatar.cache.size,4);assert.equal(avatar.cache.has('0:9315:9001:6'),false);
+  const count=images.length;await avatar.select({...world,player:{type:0,color:1}});assert.equal(images.length,count);
+  await complete(start(avatar,{...world,player:{type:0,color:6}}));assert.equal(avatar.cache.size,4);assert.equal(avatar.image.path,'color-6.png');
+ });
+ console.log(`Avatar: ${passed} cases passed`);
 })().catch(e=>{console.error(e);process.exitCode=1});

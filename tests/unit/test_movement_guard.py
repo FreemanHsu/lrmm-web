@@ -28,6 +28,11 @@ class Bounds(unittest.TestCase):
         flags=bytearray(400);flags[10*20+10]=1
         self.assertFalse(self.near([10,9],[10,10],flags=flags))
 
+    def test_npc_long_segment_requires_whole_monotone_score_region_in_range(self):
+        self.assertTrue(self.near([2,10],[10,10],radius=16))
+        self.assertFalse(self.near([9,19],[19,19],radius=10))
+        self.assertFalse(self.near([2,10],[10,10],radius=1))
+
 
 class MotionProof(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):

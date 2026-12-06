@@ -37,9 +37,14 @@ DialogSession单pending/256ID、防重、资源身份检查；移除或同key换
 - 双证：请求前空storage1槽的新有效67资源相符，以及同drop自己的kind3/id的87；顺序不限。已有宠物HP/经验变化和任意地面消失都不是成功。宠物记录立即独立按服务器同步，不虚构回滚；intent仅报告confirmed/rejected/conflict/unconfirmed，终态不被迟到HTTP/缓冲包覆盖。
 - 86只有唯一请求时可判归属拒绝；已出现partial新记录/own87又86则冲突。drop复用、未知91口袋变更、partial/发送/确认超时都重新认证完整快照，不自动重发81。普通pending遇他人87/71/离开可见也先重同步，不能直接腾出86归属窗口。
 - pet事件携带完整解析记录；pet_snapshot complete=false使UI禁用核心拾取。口袋20槽只读，不提供管理/转移/合成。原六宠没有消费权限。
-- 网页HTTP明确拒绝恢复此前操作视图并显示原因；网络不明refresh只重开SSE/GET快照，无login或经济重试。原始core图标尚未映射，明确占位。
+- 网页HTTP明确拒绝恢复此前操作视图并显示原因；网络不明refresh只重开SSE/GET快照，无login或经济重试。原始core地面、口袋与肖像已按T034/T038/T040/T044映射；缺失组合仍明确回退。
 
 ## 移动来源时刻与交互范围（T039）
 75/76的历史字段名deadline实际是本段移动起始tick，不是目标到达保证。核心/NPC门禁不再按tick推断到位；只接受权威cell与target均在服务范围且互距≤1的可通行段（原ComPathFinder只会到目标或停止，不会绕出范围）。pending移动仍阻塞。
-角色主动攻击会使位置证明失效；72只清攻击预约，不保证清queued移动，未收到的旧75可能与新目标相同。因此motion_attack_tainted只由新66清除，任何同epoch移动回复不能恢复它。当前核心UI在战斗后第一次点击时仅POST /api/resync，恢复后要求重新选择核心；这是保守临时差异，不宣称原版交互已完整复刻。NPC同样不允许未证明位置，正常位置同步入口待进一步整合。
+角色主动攻击会使位置证明失效；72只清攻击预约，不保证清queued移动，未收到的旧75可能与新目标相同。因此motion_attack_tainted只由新66清除，任何同epoch移动回复不能恢复它。当前核心UI在战斗后第一次点击时仅POST /api/resync，恢复后要求重新选择核心；这是保守临时差异，不宣称原版交互已完整复刻。NPC同样不允许未证明位置，战斗后首次打开仅同步并提示重选。
 /api/resync仅持当前epoch、ready且无未决资产/NPC操作时关闭本客户端连接并重入，不发送经济请求。移动/攻击/停止统一有界发送；结果不明只中断自己的连接同步，捕获epoch/client/world，旧发送返回/异常不得写或中断新会话。
+
+## 被动装备与角色全量属性（T037/T043）
+8A/B裸u16 actor：own只改equipment对应槽及player.appearance；known kind3远端仅equipment_observed和appearance，unknown不创建实体/不写本人。equipment_delta事件字段scope=own/remote、key=null/3:<actor>、actor/slot/item或null/appearance/opcode/reason/received_ms，epoch/id由emit。8B reason2可能时效销毁，不补pocket，不推成功。BC03严格33B：stats[2:30]、free_points u16[30:32]、budget[32]，player_stats携带完整14项和HP；其余actor布局不猜。网页只接受当前epoch/stream，己方equipment或inventory变化重选avatar/effects；不重建远端运动对象。无穿脱意图/按钮或真实正常穿脱验收。
+
+T039后续扩大NPC门禁：对较长段仅在以target为心、floor((D+dx+dy)/2)为半径的整圈都处于NPC16格范围时放行；原native严格降分确保任何阻挡导致的替代步也不越圈。不按时间猜位置；核心radius1不增加长段放行。独立源审复核通过。NPC战斗污染时首次打开也只同步后重选。

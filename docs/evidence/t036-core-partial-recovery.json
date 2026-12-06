@@ -1,0 +1,3685 @@
+{
+  "status": "passed",
+  "actual_server": true,
+  "real_browser": false,
+  "steps": [
+    {
+      "step": "before_hunt",
+      "epoch": 1,
+      "phase": "online",
+      "map": "112",
+      "pets": {
+        "0:0": {
+          "storage": 0,
+          "slot": 0,
+          "resource": 1318,
+          "name": "樱子",
+          "budget": 0,
+          "stats": [
+            0,
+            379,
+            279,
+            332,
+            294,
+            192,
+            122,
+            369,
+            1313,
+            444,
+            41235,
+            334,
+            60724,
+            705
+          ],
+          "variant": 0,
+          "record_hex": "00002605d3a3d7d300000000000000000000000000000000000000000000000000c800c800bc5766b49afb06000074424d9afb060000b43a0522350a000000007b0117014c012601c0007a0071012105bc0113a14e0134edc1020500000000002cf43d030103000000000000000000000000000000000000",
+          "raw_hash": "9b5cae2eafc8d1172a2ebe971df5cdfc9f9028fb1453304607080adc88ee72da",
+          "hp": 41235,
+          "max_hp": 60724
+        },
+        "0:1": {
+          "storage": 0,
+          "slot": 1,
+          "resource": 2035,
+          "name": "异次元简",
+          "budget": 0,
+          "stats": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            712,
+            65535,
+            1083
+          ],
+          "variant": 0,
+          "record_hex": "0001f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c800bc5766b49afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a00710121055103ffffc802ffff3b040500000000002cf43d030103000000000000000000000000000000000000",
+          "raw_hash": "845437353e9c2b07aa14751aae90344c733c936513fd4f5318d492a79ff3472a",
+          "hp": 65535,
+          "max_hp": 65535
+        },
+        "0:2": {
+          "storage": 0,
+          "slot": 2,
+          "resource": 2034,
+          "name": "异次元波伊",
+          "budget": 0,
+          "stats": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            712,
+            65535,
+            1083
+          ],
+          "variant": 0,
+          "record_hex": "0002f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c800bc5766b49afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a00710121055103ffffc802ffff3b040500000000002cf43d030103000000000000000000000000000000000000",
+          "raw_hash": "771971d31014c5680c2dccb679f1129d5069a2b68e28697e49d91bc048737c70",
+          "hp": 65535,
+          "max_hp": 65535
+        },
+        "1:0": {
+          "storage": 1,
+          "slot": 0,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            10785,
+            104,
+            65535,
+            211
+          ],
+          "variant": 0,
+          "record_hex": "01001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a00870037049201212a6800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+          "raw_hash": "090b26012f5d1037c7c7d285e19d3e09281995d62c506f0f98d33a1cd6d35249",
+          "hp": 10785,
+          "max_hp": 65535
+        },
+        "1:1": {
+          "storage": 1,
+          "slot": 1,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            8848,
+            104,
+            65535,
+            211
+          ],
+          "variant": 0,
+          "record_hex": "01011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+          "raw_hash": "30d4eb08da47433c0c66a7e88d6459a8590b757db60e0e738fe3031c083a136b",
+          "hp": 8848,
+          "max_hp": 65535
+        },
+        "1:2": {
+          "storage": 1,
+          "slot": 2,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            6208,
+            104,
+            65535,
+            211
+          ],
+          "variant": 0,
+          "record_hex": "01021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000",
+          "raw_hash": "7044e7c75897f2f1cebffa682746e46e50dc4ee45a89987c4de164ef723a310c",
+          "hp": 6208,
+          "max_hp": 65535
+        },
+        "1:3": {
+          "storage": 1,
+          "slot": 3,
+          "resource": 419,
+          "name": "雪地狮",
+          "budget": 3,
+          "stats": [
+            0,
+            183,
+            98,
+            283,
+            199,
+            24,
+            24,
+            41,
+            205,
+            147,
+            5006,
+            209,
+            5006,
+            209
+          ],
+          "variant": 1,
+          "record_hex": "0103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000",
+          "raw_hash": "0dc79efc9194d986c35c268427305b601e5f22552ca1b5b8181d5ad375853ef4",
+          "hp": 5006,
+          "max_hp": 5006
+        }
+      },
+      "inventory": {
+        "pocket": {
+          "0": {
+            "slot": 0,
+            "item": 940,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2422009,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 96,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "2": {
+            "slot": 2,
+            "item": 8115,
+            "count": 6,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "3": {
+            "slot": 3,
+            "item": 1411,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1126009,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "4": {
+            "slot": 4,
+            "item": 1412,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1126009,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "5": {
+            "slot": 5,
+            "item": 6162,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "6": {
+            "slot": 6,
+            "item": 107,
+            "count": 3,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "7": {
+            "slot": 7,
+            "item": 1050,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2422009,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "8": {
+            "slot": 8,
+            "item": 4225,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1039609,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "9": {
+            "slot": 9,
+            "item": 1332,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "10": {
+            "slot": 10,
+            "item": 170,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "11": {
+            "slot": 11,
+            "item": 3746,
+            "count": 995,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1800,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "12": {
+            "slot": 12,
+            "item": 1051,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2422009,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "13": {
+            "slot": 13,
+            "item": 1027,
+            "count": 87,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "14": {
+            "slot": 14,
+            "item": 1018,
+            "count": 94,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 10,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "16": {
+            "slot": 16,
+            "item": 4515,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 43200,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "18": {
+            "slot": 18,
+            "item": 3704,
+            "count": 986,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "23": {
+            "slot": 23,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "equipment": {
+          "1": {
+            "slot": 1,
+            "item": 9315,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578442,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "2": {
+            "slot": 2,
+            "item": 9003,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "3": {
+            "slot": 3,
+            "item": 9001,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578516,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "4": {
+            "slot": 4,
+            "item": 9006,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "5": {
+            "slot": 5,
+            "item": 9007,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "6": {
+            "slot": 6,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "7": {
+            "slot": 7,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "8": {
+            "slot": 8,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "9": {
+            "slot": 9,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "10": {
+            "slot": 10,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "11": {
+            "slot": 11,
+            "item": 9485,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 32352,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      },
+      "latest": {
+        "0": {
+          "slot": 0,
+          "cell": [
+            55,
+            193
+          ],
+          "target": [
+            55,
+            193
+          ],
+          "budget": 5,
+          "deadline": 160357127,
+          "received_ms": 1996485049.579333,
+          "delay_ms": 0,
+          "position_valid": true
+        },
+        "1": {
+          "slot": 1,
+          "cell": [
+            55,
+            193
+          ],
+          "target": [
+            55,
+            193
+          ],
+          "budget": 0,
+          "deadline": 160357127,
+          "received_ms": 1996485050.702333,
+          "delay_ms": 0
+        },
+        "2": {
+          "slot": 2,
+          "cell": [
+            55,
+            193
+          ],
+          "target": [
+            55,
+            193
+          ],
+          "budget": 0,
+          "deadline": 160357127,
+          "received_ms": 1996485051.101708,
+          "delay_ms": 0
+        },
+        "3": {
+          "slot": 3,
+          "cell": [
+            55,
+            193
+          ],
+          "target": [
+            55,
+            193
+          ],
+          "budget": 0,
+          "deadline": 160357127,
+          "received_ms": 1996485051.345416,
+          "delay_ms": 0
+        }
+      },
+      "operation": null,
+      "pets_snapshot_complete": true,
+      "pickup_sends": 0
+    },
+    {
+      "step": "fresh_natural_core_before_pickup",
+      "epoch": 2,
+      "phase": "online",
+      "map": "112",
+      "pets": {
+        "0:0": {
+          "storage": 0,
+          "slot": 0,
+          "resource": 1318,
+          "name": "樱子",
+          "budget": 0,
+          "stats": [
+            0,
+            379,
+            279,
+            332,
+            294,
+            192,
+            122,
+            369,
+            1313,
+            444,
+            41301,
+            346,
+            60724,
+            705
+          ],
+          "variant": 0,
+          "record_hex": "00002605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a000000007b0117014c012601c0007a0071012105bc0149a14e0134edc1020500000000002cf43d030103000000000000000000000000000000000000",
+          "raw_hash": "b751dabcaa186c2e41b4a3bffe07ac428294a7955ff52a6a6801a8cc3d3cd4c3",
+          "hp": 41301,
+          "max_hp": 60724
+        },
+        "0:1": {
+          "storage": 0,
+          "slot": 1,
+          "resource": 2035,
+          "name": "异次元简",
+          "budget": 0,
+          "stats": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            731,
+            65535,
+            1083
+          ],
+          "variant": 0,
+          "record_hex": "0001f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a00710121055103ffffc802ffff3b040500000000002cf43d030103000000000000000000000000000000000000",
+          "raw_hash": "75faeb003b8121f5a092a736c01f79982af94f07418f59d14a08b4e63ef1a860",
+          "hp": 65535,
+          "max_hp": 65535
+        },
+        "0:2": {
+          "storage": 0,
+          "slot": 2,
+          "resource": 2034,
+          "name": "异次元波伊",
+          "budget": 0,
+          "stats": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65379,
+            731,
+            65535,
+            1083
+          ],
+          "variant": 0,
+          "record_hex": "0002f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a0071012105510350ffc802ffff3b040500000000002cf43d030103000000000000000000000000000000000000",
+          "raw_hash": "6b51b7384a970735e0d884c5c0d8048fe53d7bbd6bcf7a4f4c16f6e19f098012",
+          "hp": 65379,
+          "max_hp": 65535
+        },
+        "1:0": {
+          "storage": 1,
+          "slot": 0,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            10785,
+            104,
+            65535,
+            211
+          ],
+          "variant": 0,
+          "record_hex": "01001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a00870037049201212a6800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+          "raw_hash": "090b26012f5d1037c7c7d285e19d3e09281995d62c506f0f98d33a1cd6d35249",
+          "hp": 10785,
+          "max_hp": 65535
+        },
+        "1:1": {
+          "storage": 1,
+          "slot": 1,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            8848,
+            104,
+            65535,
+            211
+          ],
+          "variant": 0,
+          "record_hex": "01011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+          "raw_hash": "30d4eb08da47433c0c66a7e88d6459a8590b757db60e0e738fe3031c083a136b",
+          "hp": 8848,
+          "max_hp": 65535
+        },
+        "1:2": {
+          "storage": 1,
+          "slot": 2,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            6208,
+            104,
+            65535,
+            211
+          ],
+          "variant": 0,
+          "record_hex": "01021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000",
+          "raw_hash": "7044e7c75897f2f1cebffa682746e46e50dc4ee45a89987c4de164ef723a310c",
+          "hp": 6208,
+          "max_hp": 65535
+        },
+        "1:3": {
+          "storage": 1,
+          "slot": 3,
+          "resource": 419,
+          "name": "雪地狮",
+          "budget": 3,
+          "stats": [
+            0,
+            183,
+            98,
+            283,
+            199,
+            24,
+            24,
+            41,
+            205,
+            147,
+            5006,
+            209,
+            5006,
+            209
+          ],
+          "variant": 1,
+          "record_hex": "0103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000",
+          "raw_hash": "0dc79efc9194d986c35c268427305b601e5f22552ca1b5b8181d5ad375853ef4",
+          "hp": 5006,
+          "max_hp": 5006
+        }
+      },
+      "inventory": {
+        "pocket": {
+          "0": {
+            "slot": 0,
+            "item": 940,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2421617,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 96,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "2": {
+            "slot": 2,
+            "item": 8115,
+            "count": 6,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "3": {
+            "slot": 3,
+            "item": 1411,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1125617,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "4": {
+            "slot": 4,
+            "item": 1412,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1125617,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "5": {
+            "slot": 5,
+            "item": 6162,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "6": {
+            "slot": 6,
+            "item": 107,
+            "count": 3,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "7": {
+            "slot": 7,
+            "item": 1050,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2421617,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "8": {
+            "slot": 8,
+            "item": 4225,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1039217,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "9": {
+            "slot": 9,
+            "item": 1332,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "10": {
+            "slot": 10,
+            "item": 170,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "11": {
+            "slot": 11,
+            "item": 3746,
+            "count": 995,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1800,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "12": {
+            "slot": 12,
+            "item": 1051,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2421617,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "13": {
+            "slot": 13,
+            "item": 1027,
+            "count": 87,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "14": {
+            "slot": 14,
+            "item": 1018,
+            "count": 94,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 10,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "16": {
+            "slot": 16,
+            "item": 4515,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 43200,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "18": {
+            "slot": 18,
+            "item": 3704,
+            "count": 986,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "23": {
+            "slot": 23,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "equipment": {
+          "1": {
+            "slot": 1,
+            "item": 9315,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578051,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "2": {
+            "slot": 2,
+            "item": 9003,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "3": {
+            "slot": 3,
+            "item": 9001,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578125,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "4": {
+            "slot": 4,
+            "item": 9006,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "5": {
+            "slot": 5,
+            "item": 9007,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "6": {
+            "slot": 6,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "7": {
+            "slot": 7,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "8": {
+            "slot": 8,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "9": {
+            "slot": 9,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "10": {
+            "slot": 10,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "11": {
+            "slot": 11,
+            "item": 9485,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 31961,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      },
+      "latest": {
+        "0": {
+          "slot": 0,
+          "cell": [
+            78,
+            89
+          ],
+          "target": [
+            78,
+            89
+          ],
+          "budget": 5,
+          "deadline": 160749856,
+          "received_ms": 1996877777.815708,
+          "delay_ms": 0,
+          "position_valid": true
+        },
+        "1": {
+          "slot": 1,
+          "cell": [
+            78,
+            89
+          ],
+          "target": [
+            78,
+            89
+          ],
+          "budget": 0,
+          "deadline": 160749856,
+          "received_ms": 1996877781.795,
+          "delay_ms": 0
+        },
+        "2": {
+          "slot": 2,
+          "cell": [
+            78,
+            89
+          ],
+          "target": [
+            78,
+            89
+          ],
+          "budget": 0,
+          "deadline": 160749856,
+          "received_ms": 1996877782.178125,
+          "delay_ms": 0
+        },
+        "3": {
+          "slot": 3,
+          "cell": [
+            78,
+            89
+          ],
+          "target": [
+            78,
+            89
+          ],
+          "budget": 0,
+          "deadline": 160749856,
+          "received_ms": 1996877782.444666,
+          "delay_ms": 0
+        }
+      },
+      "operation": null,
+      "pets_snapshot_complete": true,
+      "pickup_sends": 0
+    },
+    {
+      "step": "recovered_without_replay",
+      "epoch": 3,
+      "phase": "online",
+      "map": "112",
+      "pets": {
+        "0:0": {
+          "storage": 0,
+          "slot": 0,
+          "resource": 1318,
+          "name": "樱子",
+          "budget": 0,
+          "stats": [
+            0,
+            379,
+            279,
+            332,
+            294,
+            192,
+            122,
+            369,
+            1313,
+            444,
+            41289,
+            334,
+            60724,
+            705
+          ],
+          "variant": 0,
+          "record_hex": "00002605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a000000007b0117014c012601c0007a0071012105bc0149a14e0134edc1020500000000002cf43d030103000000000000000000000000000000000000",
+          "raw_hash": "b751dabcaa186c2e41b4a3bffe07ac428294a7955ff52a6a6801a8cc3d3cd4c3",
+          "hp": 41289,
+          "max_hp": 60724
+        },
+        "0:1": {
+          "storage": 0,
+          "slot": 1,
+          "resource": 2035,
+          "name": "异次元简",
+          "budget": 0,
+          "stats": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            712,
+            65535,
+            1083
+          ],
+          "variant": 0,
+          "record_hex": "0001f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a00710121055103ffffc802ffff3b040500000000002cf43d030103000000000000000000000000000000000000",
+          "raw_hash": "75faeb003b8121f5a092a736c01f79982af94f07418f59d14a08b4e63ef1a860",
+          "hp": 65535,
+          "max_hp": 65535
+        },
+        "0:2": {
+          "storage": 0,
+          "slot": 2,
+          "resource": 2034,
+          "name": "异次元波伊",
+          "budget": 0,
+          "stats": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65379,
+            712,
+            65535,
+            1083
+          ],
+          "variant": 0,
+          "record_hex": "0002f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a0071012105510363ffc802ffff3b040500000000002cf43d030103000000000000000000000000000000000000",
+          "raw_hash": "55012388f43124bce621f387e38d92f5a6e08e0bd3e5450b9c51a764243dd71f",
+          "hp": 65379,
+          "max_hp": 65535
+        },
+        "1:0": {
+          "storage": 1,
+          "slot": 0,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            10785,
+            104,
+            65535,
+            211
+          ],
+          "variant": 0,
+          "record_hex": "01001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a00870037049201212a6800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+          "raw_hash": "090b26012f5d1037c7c7d285e19d3e09281995d62c506f0f98d33a1cd6d35249",
+          "hp": 10785,
+          "max_hp": 65535
+        },
+        "1:1": {
+          "storage": 1,
+          "slot": 1,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            8848,
+            104,
+            65535,
+            211
+          ],
+          "variant": 0,
+          "record_hex": "01011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+          "raw_hash": "30d4eb08da47433c0c66a7e88d6459a8590b757db60e0e738fe3031c083a136b",
+          "hp": 8848,
+          "max_hp": 65535
+        },
+        "1:2": {
+          "storage": 1,
+          "slot": 2,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            6208,
+            104,
+            65535,
+            211
+          ],
+          "variant": 0,
+          "record_hex": "01021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000",
+          "raw_hash": "7044e7c75897f2f1cebffa682746e46e50dc4ee45a89987c4de164ef723a310c",
+          "hp": 6208,
+          "max_hp": 65535
+        },
+        "1:3": {
+          "storage": 1,
+          "slot": 3,
+          "resource": 419,
+          "name": "雪地狮",
+          "budget": 3,
+          "stats": [
+            0,
+            183,
+            98,
+            283,
+            199,
+            24,
+            24,
+            41,
+            205,
+            147,
+            5006,
+            209,
+            5006,
+            209
+          ],
+          "variant": 1,
+          "record_hex": "0103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000",
+          "raw_hash": "0dc79efc9194d986c35c268427305b601e5f22552ca1b5b8181d5ad375853ef4",
+          "hp": 5006,
+          "max_hp": 5006
+        },
+        "1:4": {
+          "storage": 1,
+          "slot": 4,
+          "resource": 419,
+          "name": "雪地狮",
+          "budget": 3,
+          "stats": [
+            0,
+            197,
+            104,
+            274,
+            287,
+            24,
+            24,
+            41,
+            205,
+            41,
+            5382,
+            297,
+            5382,
+            297
+          ],
+          "variant": 1,
+          "record_hex": "0104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000",
+          "raw_hash": "40e484dc6a480d59a757a061729a63c338a234dfff65ed98c5febe372d07077f",
+          "hp": 5382,
+          "max_hp": 5382
+        }
+      },
+      "inventory": {
+        "pocket": {
+          "0": {
+            "slot": 0,
+            "item": 940,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2421615,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 96,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "2": {
+            "slot": 2,
+            "item": 8115,
+            "count": 6,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "3": {
+            "slot": 3,
+            "item": 1411,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1125615,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "4": {
+            "slot": 4,
+            "item": 1412,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1125615,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "5": {
+            "slot": 5,
+            "item": 6162,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "6": {
+            "slot": 6,
+            "item": 107,
+            "count": 3,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "7": {
+            "slot": 7,
+            "item": 1050,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2421615,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "8": {
+            "slot": 8,
+            "item": 4225,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1039215,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "9": {
+            "slot": 9,
+            "item": 1332,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "10": {
+            "slot": 10,
+            "item": 170,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "11": {
+            "slot": 11,
+            "item": 3746,
+            "count": 995,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1800,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "12": {
+            "slot": 12,
+            "item": 1051,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2421615,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "13": {
+            "slot": 13,
+            "item": 1027,
+            "count": 87,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "14": {
+            "slot": 14,
+            "item": 1018,
+            "count": 94,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 10,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "16": {
+            "slot": 16,
+            "item": 4515,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 43200,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "18": {
+            "slot": 18,
+            "item": 3704,
+            "count": 986,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "23": {
+            "slot": 23,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "equipment": {
+          "1": {
+            "slot": 1,
+            "item": 9315,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578050,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "2": {
+            "slot": 2,
+            "item": 9003,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "3": {
+            "slot": 3,
+            "item": 9001,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578124,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "4": {
+            "slot": 4,
+            "item": 9006,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "5": {
+            "slot": 5,
+            "item": 9007,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "6": {
+            "slot": 6,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "7": {
+            "slot": 7,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "8": {
+            "slot": 8,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "9": {
+            "slot": 9,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "10": {
+            "slot": 10,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "11": {
+            "slot": 11,
+            "item": 9485,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 31960,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      },
+      "latest": {
+        "0": {
+          "slot": 0,
+          "cell": [
+            78,
+            89
+          ],
+          "target": [
+            78,
+            89
+          ],
+          "budget": 5,
+          "deadline": 160751810,
+          "received_ms": 1996879717.779791,
+          "delay_ms": 0,
+          "position_valid": true
+        },
+        "1": {
+          "slot": 1,
+          "cell": [
+            78,
+            89
+          ],
+          "target": [
+            78,
+            89
+          ],
+          "budget": 0,
+          "deadline": 160751810,
+          "received_ms": 1996879719.116291,
+          "delay_ms": 0
+        },
+        "2": {
+          "slot": 2,
+          "cell": [
+            78,
+            89
+          ],
+          "target": [
+            78,
+            89
+          ],
+          "budget": 0,
+          "deadline": 160751810,
+          "received_ms": 1996879719.345625,
+          "delay_ms": 0
+        },
+        "3": {
+          "slot": 3,
+          "cell": [
+            78,
+            89
+          ],
+          "target": [
+            78,
+            89
+          ],
+          "budget": 0,
+          "deadline": 160751810,
+          "received_ms": 1996879719.476166,
+          "delay_ms": 0
+        }
+      },
+      "operation": null,
+      "pets_snapshot_complete": true,
+      "pickup_sends": 1
+    },
+    {
+      "step": "normal_logout_before_relogin",
+      "epoch": 4,
+      "phase": "offline",
+      "map": null,
+      "pets": null,
+      "inventory": null,
+      "latest": {},
+      "operation": null,
+      "pets_snapshot_complete": null,
+      "pickup_sends": 1
+    },
+    {
+      "step": "normal_relogin_saved_assets",
+      "epoch": 5,
+      "phase": "online",
+      "map": "112",
+      "pets": {
+        "0:0": {
+          "storage": 0,
+          "slot": 0,
+          "resource": 1318,
+          "name": "樱子",
+          "budget": 0,
+          "stats": [
+            0,
+            379,
+            279,
+            332,
+            294,
+            192,
+            122,
+            369,
+            1313,
+            444,
+            41289,
+            334,
+            60724,
+            705
+          ],
+          "variant": 0,
+          "record_hex": "00002605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a000000007b0117014c012601c0007a0071012105bc0149a14e0134edc1020500000000002cf43d030103000000000000000000000000000000000000",
+          "raw_hash": "b751dabcaa186c2e41b4a3bffe07ac428294a7955ff52a6a6801a8cc3d3cd4c3",
+          "hp": 41289,
+          "max_hp": 60724
+        },
+        "0:1": {
+          "storage": 0,
+          "slot": 1,
+          "resource": 2035,
+          "name": "异次元简",
+          "budget": 0,
+          "stats": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            712,
+            65535,
+            1083
+          ],
+          "variant": 0,
+          "record_hex": "0001f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a00710121055103ffffc802ffff3b040500000000002cf43d030103000000000000000000000000000000000000",
+          "raw_hash": "75faeb003b8121f5a092a736c01f79982af94f07418f59d14a08b4e63ef1a860",
+          "hp": 65535,
+          "max_hp": 65535
+        },
+        "0:2": {
+          "storage": 0,
+          "slot": 2,
+          "resource": 2034,
+          "name": "异次元波伊",
+          "budget": 0,
+          "stats": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65379,
+            712,
+            65535,
+            1083
+          ],
+          "variant": 0,
+          "record_hex": "0002f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a0071012105510363ffc802ffff3b040500000000002cf43d030103000000000000000000000000000000000000",
+          "raw_hash": "55012388f43124bce621f387e38d92f5a6e08e0bd3e5450b9c51a764243dd71f",
+          "hp": 65379,
+          "max_hp": 65535
+        },
+        "1:0": {
+          "storage": 1,
+          "slot": 0,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            10785,
+            104,
+            65535,
+            211
+          ],
+          "variant": 0,
+          "record_hex": "01001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a00870037049201212a6800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+          "raw_hash": "090b26012f5d1037c7c7d285e19d3e09281995d62c506f0f98d33a1cd6d35249",
+          "hp": 10785,
+          "max_hp": 65535
+        },
+        "1:1": {
+          "storage": 1,
+          "slot": 1,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            8848,
+            104,
+            65535,
+            211
+          ],
+          "variant": 0,
+          "record_hex": "01011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+          "raw_hash": "30d4eb08da47433c0c66a7e88d6459a8590b757db60e0e738fe3031c083a136b",
+          "hp": 8848,
+          "max_hp": 65535
+        },
+        "1:2": {
+          "storage": 1,
+          "slot": 2,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            6208,
+            104,
+            65535,
+            211
+          ],
+          "variant": 0,
+          "record_hex": "01021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000",
+          "raw_hash": "7044e7c75897f2f1cebffa682746e46e50dc4ee45a89987c4de164ef723a310c",
+          "hp": 6208,
+          "max_hp": 65535
+        },
+        "1:3": {
+          "storage": 1,
+          "slot": 3,
+          "resource": 419,
+          "name": "雪地狮",
+          "budget": 3,
+          "stats": [
+            0,
+            183,
+            98,
+            283,
+            199,
+            24,
+            24,
+            41,
+            205,
+            147,
+            5006,
+            209,
+            5006,
+            209
+          ],
+          "variant": 1,
+          "record_hex": "0103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000",
+          "raw_hash": "0dc79efc9194d986c35c268427305b601e5f22552ca1b5b8181d5ad375853ef4",
+          "hp": 5006,
+          "max_hp": 5006
+        },
+        "1:4": {
+          "storage": 1,
+          "slot": 4,
+          "resource": 419,
+          "name": "雪地狮",
+          "budget": 3,
+          "stats": [
+            0,
+            197,
+            104,
+            274,
+            287,
+            24,
+            24,
+            41,
+            205,
+            41,
+            5382,
+            297,
+            5382,
+            297
+          ],
+          "variant": 1,
+          "record_hex": "0104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000",
+          "raw_hash": "40e484dc6a480d59a757a061729a63c338a234dfff65ed98c5febe372d07077f",
+          "hp": 5382,
+          "max_hp": 5382
+        }
+      },
+      "inventory": {
+        "pocket": {
+          "0": {
+            "slot": 0,
+            "item": 940,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2421614,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 96,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "2": {
+            "slot": 2,
+            "item": 8115,
+            "count": 6,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "3": {
+            "slot": 3,
+            "item": 1411,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1125614,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "4": {
+            "slot": 4,
+            "item": 1412,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1125614,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "5": {
+            "slot": 5,
+            "item": 6162,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "6": {
+            "slot": 6,
+            "item": 107,
+            "count": 3,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "7": {
+            "slot": 7,
+            "item": 1050,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2421614,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "8": {
+            "slot": 8,
+            "item": 4225,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1039214,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "9": {
+            "slot": 9,
+            "item": 1332,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "10": {
+            "slot": 10,
+            "item": 170,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "11": {
+            "slot": 11,
+            "item": 3746,
+            "count": 995,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1800,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "12": {
+            "slot": 12,
+            "item": 1051,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2421614,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "13": {
+            "slot": 13,
+            "item": 1027,
+            "count": 87,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "14": {
+            "slot": 14,
+            "item": 1018,
+            "count": 94,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 10,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "16": {
+            "slot": 16,
+            "item": 4515,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 43200,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "18": {
+            "slot": 18,
+            "item": 3704,
+            "count": 986,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "23": {
+            "slot": 23,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "equipment": {
+          "1": {
+            "slot": 1,
+            "item": 9315,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578050,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "2": {
+            "slot": 2,
+            "item": 9003,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "3": {
+            "slot": 3,
+            "item": 9001,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578124,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "4": {
+            "slot": 4,
+            "item": 9006,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "5": {
+            "slot": 5,
+            "item": 9007,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "6": {
+            "slot": 6,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "7": {
+            "slot": 7,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "8": {
+            "slot": 8,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "9": {
+            "slot": 9,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "10": {
+            "slot": 10,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "11": {
+            "slot": 11,
+            "item": 9485,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 31960,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      },
+      "latest": {
+        "0": {
+          "slot": 0,
+          "cell": [
+            78,
+            89
+          ],
+          "target": [
+            78,
+            89
+          ],
+          "budget": 5,
+          "deadline": 160752538,
+          "received_ms": 1996880453.54125,
+          "delay_ms": 0,
+          "position_valid": true
+        },
+        "1": {
+          "slot": 1,
+          "cell": [
+            78,
+            89
+          ],
+          "target": [
+            78,
+            89
+          ],
+          "budget": 0,
+          "deadline": 160752538,
+          "received_ms": 1996880455.3305,
+          "delay_ms": 0
+        },
+        "2": {
+          "slot": 2,
+          "cell": [
+            78,
+            89
+          ],
+          "target": [
+            78,
+            89
+          ],
+          "budget": 0,
+          "deadline": 160752538,
+          "received_ms": 1996880455.68175,
+          "delay_ms": 0
+        },
+        "3": {
+          "slot": 3,
+          "cell": [
+            78,
+            89
+          ],
+          "target": [
+            78,
+            89
+          ],
+          "budget": 0,
+          "deadline": 160752538,
+          "received_ms": 1996880455.953041,
+          "delay_ms": 0
+        }
+      },
+      "operation": null,
+      "pets_snapshot_complete": true,
+      "pickup_sends": 1
+    },
+    {
+      "step": "final_normal_logout",
+      "epoch": 6,
+      "phase": "offline",
+      "map": null,
+      "pets": null,
+      "inventory": null,
+      "latest": {},
+      "operation": null,
+      "pets_snapshot_complete": null,
+      "pickup_sends": 1
+    }
+  ],
+  "attempts": [
+    {
+      "target": {
+        "kind": 4,
+        "id": 84,
+        "direction": 0,
+        "resource": 420,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          48,
+          200
+        ],
+        "level": 110,
+        "key": "4:84",
+        "hp": 6731,
+        "max_hp": 6731,
+        "received_ms": 1996485186.409208
+      },
+      "epoch": 1,
+      "generation_before": 0,
+      "actors": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "started_seconds": 0.252,
+      "result": "observed_death"
+    },
+    {
+      "target": {
+        "kind": 4,
+        "id": 85,
+        "direction": 3,
+        "resource": 420,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          47,
+          180
+        ],
+        "level": 110,
+        "key": "4:85",
+        "hp": 7780,
+        "max_hp": 7780,
+        "received_ms": 1996485854.624958,
+        "target": [
+          52,
+          186
+        ],
+        "deadline": 160357956
+      },
+      "epoch": 1,
+      "generation_before": 5,
+      "actors": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "started_seconds": 1.027,
+      "result": "observed_death"
+    },
+    {
+      "target": {
+        "kind": 4,
+        "id": 31,
+        "direction": 6,
+        "resource": 419,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          36,
+          163
+        ],
+        "level": 106,
+        "key": "4:31",
+        "hp": 6254,
+        "max_hp": 6254,
+        "received_ms": 1996489377.264708
+      },
+      "epoch": 1,
+      "generation_before": 10,
+      "actors": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "started_seconds": 4.53,
+      "result": "observed_death"
+    },
+    {
+      "target": {
+        "kind": 4,
+        "id": 43,
+        "resource": 419,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          48,
+          144
+        ],
+        "target": [
+          46,
+          144
+        ],
+        "deadline": 160695436,
+        "level": 106,
+        "key": "4:43",
+        "hp": 6254,
+        "max_hp": 6254,
+        "received_ms": 1996823339.192916
+      },
+      "epoch": 1,
+      "generation_before": 14,
+      "actors": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "started_seconds": 338.499,
+      "result": "observed_death"
+    },
+    {
+      "target": {
+        "kind": 4,
+        "id": 73,
+        "direction": 0,
+        "resource": 420,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          59,
+          128
+        ],
+        "level": 110,
+        "key": "4:73",
+        "hp": 7780,
+        "max_hp": 7780,
+        "received_ms": 1996845036.243208
+      },
+      "epoch": 1,
+      "generation_before": 18,
+      "actors": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "started_seconds": 360.105,
+      "result": "observed_death"
+    },
+    {
+      "target": {
+        "kind": 4,
+        "id": 87,
+        "direction": 3,
+        "resource": 420,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          60,
+          117
+        ],
+        "level": 110,
+        "key": "4:87",
+        "hp": 7699,
+        "max_hp": 7699,
+        "received_ms": 1996846847.954
+      },
+      "epoch": 1,
+      "generation_before": 23,
+      "actors": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "started_seconds": 363.447,
+      "result": "observed_death"
+    },
+    {
+      "target": {
+        "kind": 4,
+        "id": 93,
+        "resource": 420,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          57,
+          115
+        ],
+        "target": [
+          61,
+          112
+        ],
+        "deadline": 160718560,
+        "level": 110,
+        "key": "4:93",
+        "hp": 6731,
+        "max_hp": 6731,
+        "received_ms": 1996846849.752666
+      },
+      "epoch": 1,
+      "generation_before": 28,
+      "actors": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "started_seconds": 366.01,
+      "result": "observed_death"
+    },
+    {
+      "target": {
+        "kind": 4,
+        "id": 72,
+        "direction": 6,
+        "resource": 420,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          57,
+          103
+        ],
+        "level": 110,
+        "key": "4:72",
+        "hp": 7699,
+        "max_hp": 7699,
+        "received_ms": 1996850244.784625
+      },
+      "epoch": 1,
+      "generation_before": 33,
+      "actors": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "started_seconds": 367.001,
+      "result": "observed_death"
+    },
+    {
+      "target": {
+        "kind": 4,
+        "id": 79,
+        "resource": 420,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          40,
+          100
+        ],
+        "target": [
+          43,
+          100
+        ],
+        "deadline": 160726413,
+        "level": 110,
+        "key": "4:79",
+        "hp": 7134,
+        "max_hp": 7134,
+        "received_ms": 1996854311.828375
+      },
+      "epoch": 1,
+      "generation_before": 38,
+      "actors": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "started_seconds": 369.336,
+      "result": "observed_death"
+    },
+    {
+      "target": {
+        "kind": 4,
+        "id": 72,
+        "direction": 0,
+        "resource": 420,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          63,
+          108
+        ],
+        "level": 110,
+        "key": "4:72",
+        "hp": 6973,
+        "max_hp": 6973,
+        "received_ms": 1996867934.350458
+      },
+      "epoch": 1,
+      "generation_before": 43,
+      "actors": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "started_seconds": 382.858,
+      "result": "left_visibility_or_identity_changed"
+    },
+    {
+      "target": {
+        "kind": 4,
+        "id": 79,
+        "direction": 0,
+        "resource": 420,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          56,
+          108
+        ],
+        "level": 110,
+        "key": "4:79",
+        "hp": 7780,
+        "max_hp": 7780,
+        "received_ms": 1996868005.785458,
+        "target": [
+          57,
+          106
+        ],
+        "deadline": 160740106
+      },
+      "epoch": 1,
+      "generation_before": 43,
+      "actors": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "started_seconds": 383.288,
+      "result": "observed_death"
+    },
+    {
+      "target": {
+        "kind": 4,
+        "id": 31,
+        "resource": 420,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          73,
+          89
+        ],
+        "target": [
+          78,
+          94
+        ],
+        "deadline": 160743131,
+        "level": 110,
+        "key": "4:31",
+        "hp": 7780,
+        "max_hp": 7780,
+        "received_ms": 1996871697.772416
+      },
+      "epoch": 1,
+      "generation_before": 49,
+      "actors": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "started_seconds": 386.737,
+      "result": "observed_death"
+    },
+    {
+      "target": {
+        "kind": 4,
+        "id": 23,
+        "direction": 7,
+        "resource": 419,
+        "budget": 2,
+        "status": 0,
+        "cell": [
+          81,
+          87
+        ],
+        "level": 106,
+        "key": "4:23",
+        "hp": 6628,
+        "max_hp": 6628,
+        "received_ms": 1996873464.777125
+      },
+      "epoch": 1,
+      "generation_before": 54,
+      "actors": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "started_seconds": 389.429,
+      "result": "observed_death"
+    }
+  ],
+  "kills": [
+    {
+      "key": "4:84",
+      "resource": 420,
+      "cell": [
+        48,
+        200
+      ],
+      "generation_before": 0,
+      "epoch": 1,
+      "elapsed_seconds": 0.775
+    },
+    {
+      "key": "4:85",
+      "resource": 420,
+      "cell": [
+        49,
+        182
+      ],
+      "generation_before": 5,
+      "epoch": 1,
+      "elapsed_seconds": 2.766
+    },
+    {
+      "key": "4:31",
+      "resource": 419,
+      "cell": [
+        34,
+        168
+      ],
+      "generation_before": 10,
+      "epoch": 1,
+      "elapsed_seconds": 8.523
+    },
+    {
+      "key": "4:43",
+      "resource": 419,
+      "cell": [
+        46,
+        144
+      ],
+      "generation_before": 14,
+      "epoch": 1,
+      "elapsed_seconds": 341.943
+    },
+    {
+      "key": "4:73",
+      "resource": 420,
+      "cell": [
+        59,
+        128
+      ],
+      "generation_before": 18,
+      "epoch": 1,
+      "elapsed_seconds": 363.189
+    },
+    {
+      "key": "4:87",
+      "resource": 420,
+      "cell": [
+        59,
+        116
+      ],
+      "generation_before": 23,
+      "epoch": 1,
+      "elapsed_seconds": 365.757
+    },
+    {
+      "key": "4:93",
+      "resource": 420,
+      "cell": [
+        61,
+        112
+      ],
+      "generation_before": 28,
+      "epoch": 1,
+      "elapsed_seconds": 366.748
+    },
+    {
+      "key": "4:72",
+      "resource": 420,
+      "cell": [
+        55,
+        105
+      ],
+      "generation_before": 33,
+      "epoch": 1,
+      "elapsed_seconds": 369.085
+    },
+    {
+      "key": "4:79",
+      "resource": 420,
+      "cell": [
+        43,
+        100
+      ],
+      "generation_before": 38,
+      "epoch": 1,
+      "elapsed_seconds": 371.004
+    },
+    {
+      "key": "4:79",
+      "resource": 420,
+      "cell": [
+        56,
+        107
+      ],
+      "generation_before": 43,
+      "epoch": 1,
+      "elapsed_seconds": 383.446
+    },
+    {
+      "key": "4:31",
+      "resource": 420,
+      "cell": [
+        76,
+        92
+      ],
+      "generation_before": 49,
+      "epoch": 1,
+      "elapsed_seconds": 389.175
+    },
+    {
+      "key": "4:23",
+      "resource": 419,
+      "cell": [
+        79,
+        89
+      ],
+      "generation_before": 54,
+      "epoch": 1,
+      "elapsed_seconds": 390.707
+    }
+  ],
+  "movement": [],
+  "attempt_budget": {
+    "max_kills": 150,
+    "max_seconds": 900,
+    "output": "/Users/jun/Repos/lrmm-web/var/core-recovery-second",
+    "expected_pets": 7
+  },
+  "ended_offline": true,
+  "sql_serial_verification": "Reserved for main agent; wire identities do not prove SQL serials",
+  "commit": "fe51664d122b35da3218701ea823dbc9c11d8f5f",
+  "source_sha256": {
+    "gateway/standalone.py": "def7ccfbabf692d989d0fd65fdce424046ace0205630e333a4a40fc67013103d",
+    "gateway/core_pickup.py": "aa8832545a2fc2b7e4366702f689673cece09d3f7b6a55c590a023268b55acac",
+    "gateway/client.py": "b1387f67d52f164029aed265d866edaec627602e4c874c93095c57c603551929",
+    "gateway/entry.py": "a23bbea812b0f528c6090fa79b66349795ecd2a20b25fd79dffb3a3a92d7ff49",
+    "gateway/gameplay.py": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe",
+    "gateway/pet_snapshot.py": "52729815508c0db783c58859d7996a1fff9d9817c708832f356681ef04e1c6aa",
+    "gateway/movement_guard.py": "7d4ab07c24c9d07194011837cdb4e0df91e810a8b18cfc961d8f6abdabb89067",
+    "tests/browser/test_core_recovery.py": "6ed9f38d13b08bee434af420d042b0378d22bed8036e50d775eaac65fa890da2"
+  },
+  "http_gateway_offline_before": true,
+  "natural_core": {
+    "id": 111,
+    "kind": 1,
+    "cell": [
+      79,
+      89
+    ],
+    "resource": 419,
+    "variant": 1,
+    "received_ms": 1996875767.003,
+    "generation": 59
+  },
+  "natural_core_kill": {
+    "key": "4:23",
+    "resource": 419,
+    "cell": [
+      79,
+      89
+    ],
+    "generation_before": 54,
+    "epoch": 1,
+    "elapsed_seconds": 390.707
+  },
+  "position_resync_before_pickup": {
+    "epoch": 1,
+    "natural_core": {
+      "id": 111,
+      "kind": 1,
+      "cell": [
+        79,
+        89
+      ],
+      "resource": 419,
+      "variant": 1,
+      "received_ms": 1996875767.003,
+      "generation": 59
+    },
+    "reason": "Attack movement has no unambiguous terminal 75"
+  },
+  "reselected_core": {
+    "id": 111,
+    "kind": 1,
+    "cell": [
+      79,
+      89
+    ],
+    "resource": 419,
+    "variant": 1,
+    "received_ms": 1996877843.307208,
+    "generation": 9
+  },
+  "pickup_response": {
+    "kind": "pickup_core",
+    "request_id": "core-recovery-once",
+    "drop": {
+      "id": 111,
+      "kind": 1,
+      "resource": 419,
+      "variant": 1,
+      "cell": [
+        79,
+        89
+      ],
+      "generation": 9
+    },
+    "status": "pending"
+  },
+  "new_pet_key": "1:4",
+  "new_pet_recovered": {
+    "storage": 1,
+    "slot": 4,
+    "resource": 419,
+    "name": "雪地狮",
+    "budget": 3,
+    "stats": [
+      0,
+      197,
+      104,
+      274,
+      287,
+      24,
+      24,
+      41,
+      205,
+      41,
+      5382,
+      297,
+      5382,
+      297
+    ],
+    "variant": 1,
+    "record_hex": "0104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000",
+    "raw_hash": "40e484dc6a480d59a757a061729a63c338a234dfff65ed98c5febe372d07077f",
+    "hp": 5382,
+    "max_hp": 5382
+  },
+  "old_epoch_rejected": {
+    "request_epoch": 2,
+    "current_epoch": 3,
+    "error": "地图或会话已变化，请重新同步后操作",
+    "pickup_sends": 1
+  },
+  "existing_pet_identity_unchanged": 7,
+  "inventory_unchanged_except_duration": true,
+  "limits": [
+    "Actual new 67 applied before own 87 only; not all disconnect boundaries",
+    "SQL serial preservation requires separate main-agent verification"
+  ],
+  "pickup_sends": 1,
+  "send_epochs": [
+    2
+  ],
+  "cut": {
+    "packet": "670104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f011700170027009c0029000615290106152901040000000000001537000000000000000000000000000000000000000000",
+    "epoch": 2,
+    "received_ms": 1996877937.639791,
+    "operation": {
+      "kind": "pickup_core",
+      "request_id": "core-recovery-once",
+      "drop": {
+        "id": 111,
+        "kind": 1,
+        "resource": 419,
+        "variant": 1,
+        "cell": [
+          79,
+          89
+        ],
+        "generation": 9
+      },
+      "status": "pending"
+    },
+    "new_pet_key": "1:4",
+    "new_pet": {
+      "storage": 1,
+      "slot": 4,
+      "resource": 419,
+      "name": "雪地狮",
+      "budget": 3,
+      "stats": [
+        0,
+        197,
+        104,
+        274,
+        287,
+        23,
+        23,
+        39,
+        156,
+        41,
+        5382,
+        297,
+        5382,
+        297
+      ],
+      "variant": 1,
+      "record_hex": "0104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f011700170027009c0029000615290106152901040000000000001537000000000000000000000000000000000000000000",
+      "raw_hash": "18f906c49a8d4ce624ff6f65695f38538768accd0116cfe747ef692baaadaad5",
+      "hp": 5382,
+      "max_hp": 5382
+    },
+    "pets": {
+      "0:0": {
+        "storage": 0,
+        "slot": 0,
+        "resource": 1318,
+        "name": "樱子",
+        "budget": 0,
+        "stats": [
+          0,
+          379,
+          279,
+          332,
+          294,
+          192,
+          122,
+          369,
+          1313,
+          444,
+          41301,
+          346,
+          60724,
+          705
+        ],
+        "variant": 0,
+        "record_hex": "00002605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a000000007b0117014c012601c0007a0071012105bc0149a14e0134edc1020500000000002cf43d030103000000000000000000000000000000000000",
+        "raw_hash": "b751dabcaa186c2e41b4a3bffe07ac428294a7955ff52a6a6801a8cc3d3cd4c3",
+        "hp": 41301,
+        "max_hp": 60724
+      },
+      "0:1": {
+        "storage": 0,
+        "slot": 1,
+        "resource": 2035,
+        "name": "异次元简",
+        "budget": 0,
+        "stats": [
+          0,
+          649,
+          414,
+          737,
+          564,
+          192,
+          122,
+          369,
+          1313,
+          849,
+          65535,
+          731,
+          65535,
+          1083
+        ],
+        "variant": 0,
+        "record_hex": "0001f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a00710121055103ffffc802ffff3b040500000000002cf43d030103000000000000000000000000000000000000",
+        "raw_hash": "75faeb003b8121f5a092a736c01f79982af94f07418f59d14a08b4e63ef1a860",
+        "hp": 65535,
+        "max_hp": 65535
+      },
+      "0:2": {
+        "storage": 0,
+        "slot": 2,
+        "resource": 2034,
+        "name": "异次元波伊",
+        "budget": 0,
+        "stats": [
+          0,
+          649,
+          414,
+          737,
+          564,
+          192,
+          122,
+          369,
+          1313,
+          849,
+          65379,
+          731,
+          65535,
+          1083
+        ],
+        "variant": 0,
+        "record_hex": "0002f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a0071012105510350ffc802ffff3b040500000000002cf43d030103000000000000000000000000000000000000",
+        "raw_hash": "6b51b7384a970735e0d884c5c0d8048fe53d7bbd6bcf7a4f4c16f6e19f098012",
+        "hp": 65379,
+        "max_hp": 65535
+      },
+      "1:0": {
+        "storage": 1,
+        "slot": 0,
+        "resource": 543,
+        "name": "卡鲁昆",
+        "budget": 3,
+        "stats": [
+          0,
+          201,
+          200,
+          202,
+          201,
+          42,
+          42,
+          135,
+          1079,
+          402,
+          10785,
+          104,
+          65535,
+          211
+        ],
+        "variant": 0,
+        "record_hex": "01001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a00870037049201212a6800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+        "raw_hash": "090b26012f5d1037c7c7d285e19d3e09281995d62c506f0f98d33a1cd6d35249",
+        "hp": 10785,
+        "max_hp": 65535
+      },
+      "1:1": {
+        "storage": 1,
+        "slot": 1,
+        "resource": 543,
+        "name": "卡鲁昆",
+        "budget": 3,
+        "stats": [
+          0,
+          201,
+          200,
+          202,
+          201,
+          42,
+          42,
+          135,
+          1079,
+          402,
+          8848,
+          104,
+          65535,
+          211
+        ],
+        "variant": 0,
+        "record_hex": "01011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+        "raw_hash": "30d4eb08da47433c0c66a7e88d6459a8590b757db60e0e738fe3031c083a136b",
+        "hp": 8848,
+        "max_hp": 65535
+      },
+      "1:2": {
+        "storage": 1,
+        "slot": 2,
+        "resource": 543,
+        "name": "卡鲁昆",
+        "budget": 3,
+        "stats": [
+          0,
+          201,
+          200,
+          202,
+          201,
+          42,
+          42,
+          135,
+          1079,
+          402,
+          6208,
+          104,
+          65535,
+          211
+        ],
+        "variant": 0,
+        "record_hex": "01021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000",
+        "raw_hash": "7044e7c75897f2f1cebffa682746e46e50dc4ee45a89987c4de164ef723a310c",
+        "hp": 6208,
+        "max_hp": 65535
+      },
+      "1:3": {
+        "storage": 1,
+        "slot": 3,
+        "resource": 419,
+        "name": "雪地狮",
+        "budget": 3,
+        "stats": [
+          0,
+          183,
+          98,
+          283,
+          199,
+          24,
+          24,
+          41,
+          205,
+          147,
+          5006,
+          209,
+          5006,
+          209
+        ],
+        "variant": 1,
+        "record_hex": "0103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000",
+        "raw_hash": "0dc79efc9194d986c35c268427305b601e5f22552ca1b5b8181d5ad375853ef4",
+        "hp": 5006,
+        "max_hp": 5006
+      },
+      "1:4": {
+        "storage": 1,
+        "slot": 4,
+        "resource": 419,
+        "name": "雪地狮",
+        "budget": 3,
+        "stats": [
+          0,
+          197,
+          104,
+          274,
+          287,
+          23,
+          23,
+          39,
+          156,
+          41,
+          5382,
+          297,
+          5382,
+          297
+        ],
+        "variant": 1,
+        "record_hex": "0104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f011700170027009c0029000615290106152901040000000000001537000000000000000000000000000000000000000000",
+        "raw_hash": "18f906c49a8d4ce624ff6f65695f38538768accd0116cfe747ef692baaadaad5",
+        "hp": 5382,
+        "max_hp": 5382
+      }
+    },
+    "inventory": {
+      "pocket": {
+        "0": {
+          "slot": 0,
+          "item": 940,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 2421617,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "1": {
+          "slot": 1,
+          "item": 8593,
+          "count": 96,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "2": {
+          "slot": 2,
+          "item": 8115,
+          "count": 6,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "3": {
+          "slot": 3,
+          "item": 1411,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 1125617,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "4": {
+          "slot": 4,
+          "item": 1412,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 1125617,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "5": {
+          "slot": 5,
+          "item": 6162,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "6": {
+          "slot": 6,
+          "item": 107,
+          "count": 3,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "7": {
+          "slot": 7,
+          "item": 1050,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 2421617,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "8": {
+          "slot": 8,
+          "item": 4225,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 1039217,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "9": {
+          "slot": 9,
+          "item": 1332,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "10": {
+          "slot": 10,
+          "item": 170,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "11": {
+          "slot": 11,
+          "item": 3746,
+          "count": 995,
+          "option": 0,
+          "option_level": 0,
+          "duration": 1800,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "12": {
+          "slot": 12,
+          "item": 1051,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 2421617,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "13": {
+          "slot": 13,
+          "item": 1027,
+          "count": 87,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "14": {
+          "slot": 14,
+          "item": 1018,
+          "count": 94,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "15": {
+          "slot": 15,
+          "item": 876,
+          "count": 10,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "16": {
+          "slot": 16,
+          "item": 4515,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 43200,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "18": {
+          "slot": 18,
+          "item": 3704,
+          "count": 986,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "23": {
+          "slot": 23,
+          "item": 3709,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 36000,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "equipment": {
+        "1": {
+          "slot": 1,
+          "item": 9315,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 2578051,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "2": {
+          "slot": 2,
+          "item": 9003,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "3": {
+          "slot": 3,
+          "item": 9001,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 2578125,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "4": {
+          "slot": 4,
+          "item": 9006,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "5": {
+          "slot": 5,
+          "item": 9007,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "6": {
+          "slot": 6,
+          "item": 9004,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "7": {
+          "slot": 7,
+          "item": 9002,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "8": {
+          "slot": 8,
+          "item": 9002,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "9": {
+          "slot": 9,
+          "item": 9005,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "10": {
+          "slot": 10,
+          "item": 9005,
+          "count": 1,
+          "option": 8,
+          "option_level": 10,
+          "duration": 0,
+          "synergy": 194,
+          "synergy_level": 24
+        },
+        "11": {
+          "slot": 11,
+          "item": 9485,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 31961,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      }
+    },
+    "own_87_applied": false,
+    "pickup_sends": 1
+  },
+  "natural_core_packets": [
+    {
+      "epoch": 1,
+      "received_ms": 1996875767.003,
+      "packet": "706f20a301000001004f59",
+      "kind": "natural_core_70",
+      "drop": {
+        "id": 111,
+        "kind": 1,
+        "cell": [
+          79,
+          89
+        ],
+        "resource": 419,
+        "variant": 1,
+        "received_ms": 1996875767.003,
+        "generation": 59
+      }
+    },
+    {
+      "epoch": 2,
+      "received_ms": 1996877843.307208,
+      "packet": "706f20a301000001004f59",
+      "kind": "natural_core_70",
+      "drop": {
+        "id": 111,
+        "kind": 1,
+        "cell": [
+          79,
+          89
+        ],
+        "resource": 419,
+        "variant": 1,
+        "received_ms": 1996877843.307208,
+        "generation": 9
+      }
+    }
+  ]
+}

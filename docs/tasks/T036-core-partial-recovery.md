@@ -16,3 +16,7 @@
 T039修复后探针准备：新--output独占目录/--expected-pets核验当前基线；不把75起始tick当完成，approach按实际cell/target圈内一步确认。攻击后先无经济resync，等新66/68和新的70，核对候选id/kind/resource/variant/cell后显式新epoch重选，原generation不跨epoch复用。这是临时客户端差异；单81与真实67切点仍为唯一可通过标准。
 
 第二次运行租约（主agent）：仅当默认回归通过后启动var/core-recovery-second；同角色7宠、112/(55,193)，HTTP72780保持offline且无其他probe进程。新Probe独占角色；有限150杀/900秒，攻击后先同步位置再显式选新epoch核心，81仅一次，67后切点。无控制台并发。
+
+## 第二次主agent验收
+基线fe51664，实际12次普通击杀，原始新70：id111/resource419/variant1/(79,89)/generation59。攻击后位置重同步，epoch2显式重选同id/resource/variant/cell、新generation9。角色权威静止(78,89)，无需额外approach移动。唯一81后真实121B新67→storage1槽4，intent仍pending且own87_applied=false，保存cut后关闭自有连接；epoch3重入8宠，旧epoch请求拒绝，无81重发；正常下线/epoch5再登录仍8宠。最终正常offline112/(78,89)。
+只读SQL七旧serial/归属/槽位完整保持且新增一serial，与slot1:4/resource419相符；30条背包/装备数量槽位一致；3704×986不变。证据t036-core-partial-{recovery,cut,sql,inventory-sql,save-comparison}.json。成功仅覆盖真实67已应用/87未应用切点，不代表86归属、满20、所有断线边界或完整宠物管理已验收。第一失败仍保留，不覆盖。游戏及SQL控制台租约已释放。
