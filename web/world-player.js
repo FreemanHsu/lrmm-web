@@ -80,6 +80,7 @@ function upsertRemote(e){
 function liveEvent(e){
  const oldSkill=liveWorld?.skill_operation;
  window.gameplay?.event(e);
+ if(e.type==='shop_operation'&&liveWorld){liveWorld.shop_operation=e.operation;window.shopUI?.event(e);return}
  if(e.type==='skill_operation'&&live.ready&&healContext?.world===liveWorld&&healContext.epoch===e.epoch&&healContext.generation===live.generation&&e.operation.request_id!==healSnapshotTerminal&&(!oldSkill||oldSkill.request_id!==e.operation.request_id||['pending','confirmed'].includes(oldSkill.status))){
   if(selfHeal.observe(e.operation,healContext))sim.player.direction=0;
  }

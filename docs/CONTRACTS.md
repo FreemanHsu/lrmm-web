@@ -62,8 +62,8 @@ T039后续扩大NPC门禁：对较长段仅在以target为心、floor((D+dx+dy)/
 ## 被动金币（T072，待实服）
 66角色record20:24为u32绝对金币，world.player.gold；BE严格5B替换，gold事件{gold,received_ms}及emit的epoch/id。单独金币更新不代表购买成功。非online使独立gold_context失效，新66才恢复；初始入图66后可收BE。网页只接受当前epoch/stream/ready事件，整数0..4294967295；断线显示待同步不沿用旧余额消费。无商店购买调用。run_session每轮packet闭包固定owner，旧轮callback不得因循环变量重用命中新client。
 
-## 只读商店目录（T080/T084/T086，未实服）
-/api/shop/open严格epoch/request_id/npc_key/expected_resource，只允许证据policy内当前可见kind5商人，alive+权威16格范围+无移动/战斗/资产/NPC/技能未决，固定9Bmode0。256ID缓存、同ID不重发；request_lock共享，状态在await前建立。9C全包解析为原始slot/kind/resource/base_price/tax_ratio，收到仅received，不表示成交。close仅本地隐藏，未决锁仍等旧回复；旧ID不得关闭新目录，前端新B intent优先于旧A目录绑定关闭。新66替换context；非online锁存，旧client/world/epoch/flow/zone不能写新状态或关新连接。52仅严格mode0/1保守失效，非购买ACK；NPC移除/复用同理，不能擦NPC阻挡。未知/超时关闭自己的zone重同步，不自动重发。UI严格当前epoch/stream，snapshot不请求；没有购买/卖出入口。
+## 商店目录（T080/T084/T086；T090真实66/111子范围通过）
+/api/shop/open严格epoch/request_id/npc_key/expected_resource，只允许证据policy内当前可见kind5商人，alive+权威16格范围+无移动/战斗/资产/NPC/技能未决，固定9Bmode0。256ID缓存、同ID不重发；request_lock共享，状态在await前建立。9C全包解析为原始slot/kind/resource/base_price/tax_ratio，收到仅received，不表示成交。close仅本地隐藏，未决锁仍等旧回复；旧ID不得关闭新目录，前端新B intent优先于旧A目录绑定关闭。新66替换context；非online锁存，旧client/world/epoch/flow/zone不能写新状态或关新连接。52仅严格mode0/1保守失效，非购买ACK；NPC移除/复用同理，不能擦NPC阻挡。未知/超时关闭自己的zone重同步，不自动重发。UI严格当前epoch/stream，snapshot不请求；卖出未开放，购买另按下节固定范围。
 
-## T093/T094购买实现中契约（未开放）
-仅66/111目录kind2 item806，base100/tax100/quantity1/total100，当前字段仍等T092固定SQL核实。BuyOne806纯状态以发送前完整pocket/gold及现RX屏障为基线，新空槽普通806×1的85与BE余额-100双证确认；同值BE不判成功/拒绝，部分或未知只恢复不重发。API /api/shop/buy-one严格epoch/request_id/npc_key/expected_resource/revision/slot/expected(kind/resource/base_price/tax_ratio/quantity/total)。状态world.shop_operation与shop_operation事件；与只读shop_session分离，关闭目录不撤销已发购买。root拥有公共状态/锁/接线/真实操作，T093仅pure模块+tests，T094仅ShopUI+tests。实际编码与实服验收前不得称已支持购买。
+## T093–T095固定单件购买（离线实现，实服待验）
+仅66/111目录kind2 item806，base100/tax100/quantity1/total100，T092已固定SQL核实18字段；真实成交仍待验。BuyOne806纯状态以发送前完整pocket/gold及现RX屏障为基线，新空槽普通806×1的85与BE余额-100双证确认；同值BE不判成功/拒绝，部分或未知只恢复不重发。API /api/shop/buy-one严格epoch/request_id/npc_key/expected_resource/revision/slot/expected(kind/resource/base_price/tax_ratio/quantity/total)。状态world.shop_operation与shop_operation事件；与只读shop_session分离，关闭目录不撤销已发购买。root拥有公共状态/锁/接线/真实操作，T093仅pure模块+tests，T094仅ShopUI+tests。纯状态/传输/正常UI已编码，真实验收前不得称实服已支持购买。关闭目录不能使已发送购买的HTTP结果失去归属；购买有独立token/version，明确拒绝解除UI锁，未知只刷新，SSE终态优先迟到HTTP。pending持续绑定同request_id；旧epoch/client/world/zone/flow不得写世界或关闭新连接。

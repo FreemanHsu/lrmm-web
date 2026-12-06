@@ -23,7 +23,8 @@ POLICY = MappingProxyType({90: MappingProxyType({
 })})
 
 def shop_capabilities():
-    return {str(resource): {'map': row['map'], 'name': row['name'], 'open': True}
+    return {str(resource): {'map': row['map'], 'name': row['name'], 'open': True,
+            **({'buy_one':{'item':806,'quantity':1,'base_price':100,'tax_ratio':100,'total':100}} if resource==66 else {})}
             for resource, row in POLICY.items()}
 
 
@@ -61,7 +62,14 @@ class ShopSession:
         self._shop_context = None
         self._publish_shop(result)
 
+    def check_shop_purchase_idle(self):
+        pass  # Overridden by the owning purchase mixin.
+
+    def invalidate_shop_purchase_npc(self, key):
+        pass  # Read-only harnesses do not own economic intentions.
+
     def check_shop_idle(self):
+        self.check_shop_purchase_idle()
         if self.shop_session.pending is not None or self.shop_session.uncertain:
             raise ValueError('请等待商店目录重新同步')
 
@@ -79,6 +87,7 @@ class ShopSession:
             context[4].writer.transport.abort()
 
     def invalidate_shop_npc(self, key):
+        self.invalidate_shop_purchase_npc(key)
         context = self._shop_context
         if not self._shop_is_current(context):
             return

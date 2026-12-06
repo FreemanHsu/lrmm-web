@@ -21,6 +21,15 @@ function fixture(){
  const event=(state,result)=>ui.event({type:'shop_session',state,result});
  return {ui,live,calls,node,nodes,created,win,select,event,get refreshes(){return refreshes}};
 }
+const buyCap=()=>({item:806,quantity:1,base_price:100,tax_ratio:100,total:100});
+const buyCatalog=(id='buy-catalog')=>({...catalog(id,[{slot:0,kind:2,resource:806,base_price:100},{slot:13,kind:2,resource:806,base_price:100},{slot:14,kind:2,resource:807,base_price:100}]),resource:66,tax_ratio:100});
+function buyFixture(){
+ const f=fixture(),w=world(),caps=capabilities();w.map='111';w.entities['5:7']=npc(66);w.inventory=[{slot:2,item:123,count:1}];caps[66].buy_one=buyCap();
+ f.win.GAME_CATALOG.items[806]={name:'原名染色药'};f.ui.sync({world:w,shop_capabilities:caps,shop_session:{...empty(),catalog:buyCatalog()}});f.select();
+ f.choose=(index=0)=>f.node('items').children[index].children.find(n=>n.tag==='button').onclick();
+ f.operation=(status,id=f.calls.find(c=>c.path==='/api/shop/buy-one')?.body.request_id||'snapshot-buy',extra={})=>f.ui.event({type:'shop_operation',operation:{kind:'shop_buy_one',item:806,quantity:1,total_price:100,slot:13,status,request_id:id,epoch:f.live.epoch,...extra}});
+ return f;
+}
 const rejected=()=>Object.assign(Error('范围不足'),{serverRejected:true});
 let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS '+name)}
 (async()=>{
@@ -151,13 +160,119 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
   const f=fixture(),text='<img src=x onerror=alert(1)>@<script>bad()</script>&amp;';f.win.GAME_CATALOG.items[3704].name=text;
   f.event({...empty(),catalog:catalog()});assert.ok(f.node('items').children[0].textContent.includes(text));assert.ok(f.created.every(tag=>tag==='option'||tag==='div'));
   f.select();const p=f.ui.open();f.calls[0].reject(Object.assign(Error(text),{serverRejected:true}));await p;assert.equal(f.node('status').textContent,text);
-  assert.doesNotMatch(source,/innerHTML|insertAdjacentHTML|eval\s*\(|\/api\/(?:shop\/(?:buy|sell)|inventory)/);
+  assert.equal(f.calls.filter(c=>c.path==='/api/shop/buy-one').length,0);assert.ok(f.node('items').children.every(row=>row.children.every(n=>n.tag!=='button')));
+  assert.doesNotMatch(source,/innerHTML|insertAdjacentHTML|eval\s*\(|\/api\/(?:shop\/sell|inventory)/);
  });
  await check('snapshot capabilities enable only reviewed map and merchant profiles',async()=>{
   const f=fixture(),w=world();w.map='111';w.entities['5:7']=npc(66);
   f.ui.sync({world:w,shop_capabilities:capabilities(),shop_session:empty()});f.select();assert.equal(f.node('open').disabled,false);
   const opening=f.ui.open();assert.equal(f.calls[0].body.expected_resource,66);f.calls[0].resolve({status:'pending'});await opening;
   f.ui.sync({world:w,shop_session:empty()});f.select();assert.equal(f.node('open').disabled,true,'missing capabilities never invent support');
+ });
+ await check('buy selection and cancel are local; duplicate sale rows retain their own slots',async()=>{
+  for(const [index,slot] of [[0,0],[1,13]]){
+   const f=buyFixture();f.choose(index);assert.equal(f.calls.length,0);assert.equal(f.node('confirmation').hidden,false);assert.match(f.node('confirmation-detail').textContent,/原名染色药.*数量1.*100 GP.*买入不使用/);
+   f.node('buy-cancel').onclick();assert.equal(f.calls.length,0);assert.equal(f.node('confirmation').hidden,true);
+   f.choose(index);const promise=f.node('buy-confirm').onclick(),call=f.calls[0];
+   assert.deepEqual(JSON.parse(JSON.stringify(call.body)),{epoch:9,request_id:'uuid-1',npc_key:'5:7',expected_resource:66,revision:1,slot,expected:{kind:2,resource:806,base_price:100,tax_ratio:100,quantity:1,total:100}});assert.equal(call.path,'/api/shop/buy-one');
+   assert.equal(f.node('confirmation').hidden,true);assert.equal(f.node('buy-cancel').disabled,true);await f.ui.confirmBuy();assert.equal(f.calls.length,1);
+   call.resolve({status:'pending'});await promise;assert.equal(f.node('open').disabled,true);
+  }
+ });
+ await check('only exact reviewed capability and row enable purchase; other products stay read-only',async()=>{
+  for(const mutate of [f=>delete f.ui.capabilities[66].buy_one,f=>f.ui.capabilities[66].buy_one.total=101,f=>f.ui.capabilities[66].buy_one.item=807,f=>f.ui.flow.catalog.tax_ratio=50,f=>f.ui.flow.catalog.items.forEach(r=>r.base_price=200),f=>f.ui.world.map='057',f=>f.ui.flow.catalog.resource=90]){
+   const f=buyFixture();mutate(f);f.ui.paint();assert.ok(f.node('items').children.every(row=>row.children.every(n=>n.tag!=='button')));await f.ui.confirmBuy();assert.equal(f.calls.length,0);
+  }
+  const f=buyFixture();assert.equal(f.node('items').children[2].children.length,0);
+ });
+ await check('insufficient or unknown balance disables selection and confirmation without spending locally',async()=>{
+  for(const gold of [99,null,undefined,-1,4294967296]){
+   const f=buyFixture();f.choose();f.ui.world.player.gold=gold;f.ui.paint();assert.equal(f.node('buy-confirm').disabled,true);assert.equal(f.node('items').children[0].children[1].disabled,true);await f.ui.confirmBuy();assert.equal(f.calls.length,0);
+  }
+ });
+ await check('catalog revision, row, NPC identity, map, close and phase invalidate local buy selection',async()=>{
+  for(const action of [f=>f.event({...empty(),catalog:buyCatalog('replacement')}),f=>f.ui.flow.catalog.revision++,f=>f.ui.flow.catalog.items[0].base_price++,f=>f.ui.world.entities['5:7']=npc(66),f=>f.ui.world.map='112',f=>f.ui.event({type:'phase',phase:'offline'})]){
+   const f=buyFixture();f.choose();action(f);f.ui.paint();assert.equal(f.node('confirmation').hidden,true);await f.ui.confirmBuy();assert.equal(f.calls.length,0);
+  }
+  const f=buyFixture();f.choose();const closing=f.ui.close();assert.equal(f.node('confirmation').hidden,true);f.calls[0].resolve({});await closing;await f.ui.confirmBuy();assert.equal(f.calls.length,1);
+ });
+ await check('stale row button cannot select a replacement catalog',async()=>{
+  const f=buyFixture(),old=f.node('items').children[1].children[1];f.event({...empty(),catalog:buyCatalog('new')});old.onclick();assert.equal(f.ui.choice,null);assert.equal(f.calls.length,0);
+ });
+ await check('buy SSE terminal wins over late success, unknown and rejection without mutating assets',async()=>{
+  for(const status of ['confirmed','conflict','unconfirmed'])for(const response of ['success','unknown','reject']){
+   const f=buyFixture(),assets=JSON.stringify([f.ui.world.player,f.ui.world.inventory]);f.choose(1);const p=f.ui.confirmBuy();f.operation('pending');f.operation(status);const note=f.node('purchase-status').textContent;
+   response==='success'?f.calls[0].resolve({status:'pending'}):response==='unknown'?f.calls[0].resolve({status:'unconfirmed'}):f.calls[0].reject(rejected());await p;
+   assert.equal(f.node('purchase-status').textContent,note);assert.equal(f.refreshes,0);assert.equal(JSON.stringify([f.ui.world.player,f.ui.world.inventory]),assets);f.operation('pending');assert.equal(f.node('purchase-status').textContent,note);
+  }
+ });
+ await check('unknown buy HTTP refreshes only, including after pending SSE; no automatic retry',async()=>{
+  for(const pending of [false,true])for(const response of ['throw','unconfirmed']){
+   const f=buyFixture();f.choose();const p=f.ui.confirmBuy();if(pending)f.operation('pending');response==='throw'?f.calls[0].reject(Error('network')):f.calls[0].resolve({status:'unconfirmed'});await p;
+   assert.equal(f.refreshes,1);await f.ui.confirmBuy();await f.ui.open();assert.equal(f.calls.length,1);assert.match(f.node('purchase-status').textContent,/不会自动重发/);
+  }
+ });
+ await check('explicit buy rejection keeps a valid choice and next confirmation gets a new UUID',async()=>{
+  const f=buyFixture();f.choose(1);const p=f.ui.confirmBuy();f.calls[0].reject(rejected());await p;assert.equal(f.node('confirmation').hidden,false);assert.match(f.node('purchase-status').textContent,/范围不足/);assert.equal(f.refreshes,0);
+  const next=f.ui.confirmBuy();assert.notEqual(f.calls[0].body.request_id,f.calls[1].body.request_id);f.calls[1].reject(rejected());await next;
+ });
+ await check('same-epoch replacement and old HTTP never alter the new purchase selection or state',async()=>{
+  for(const fail of [true,false]){
+   const f=buyFixture();f.choose();const p=f.ui.confirmBuy();f.ui.sync({world:f.ui.world,shop_capabilities:f.ui.capabilities,shop_session:{...empty(),catalog:buyCatalog('new')}});f.choose(1);const note=f.node('purchase-status').textContent;
+   fail?f.calls[0].reject(rejected()):f.calls[0].resolve({status:'unconfirmed'});await p;assert.equal(f.ui.choice.slot,13);assert.equal(f.node('purchase-status').textContent,note);assert.equal(f.refreshes,0);
+  }
+ });
+ await check('snapshot and disconnect preserve prior unresolved evidence without replay or new success',async()=>{
+  const f=buyFixture();f.choose();const p=f.ui.confirmBuy();f.operation('pending');const op={...f.ui.purchase,status:'unconfirmed',prior_session:true};f.ui.event({type:'phase',phase:'offline'});assert.match(f.node('purchase-status').textContent,/上次购买记录.*未完整确认/);
+  f.live.epoch++;const w=world();w.map='111';w.entities['5:7']=npc(66);w.shop_operation=op;const caps=capabilities();caps[66].buy_one=buyCap();f.ui.sync({world:w,shop_capabilities:caps,shop_session:{...empty(),catalog:buyCatalog('restored')}});
+  const note=f.node('purchase-status').textContent;f.calls[0].reject(Error('old'));await p;assert.equal(f.calls.length,1);assert.equal(f.refreshes,0);assert.equal(f.node('purchase-status').textContent,note);assert.match(note,/上次购买记录.*未完整确认/);assert.doesNotMatch(note,/已确认购买/);
+ });
+ await check('closing a pending buy only closes its catalog and keeps result status outside',async()=>{
+  const f=buyFixture();f.choose();const p=f.ui.confirmBuy();f.operation('pending');const closing=f.ui.close();assert.equal(f.calls[1].path,'/api/shop/close');assert.equal(f.node('catalog').hidden,true);assert.match(f.node('purchase-status').textContent,/待确认/);assert.equal(f.node('buy-cancel').disabled,true);assert.equal(f.node('open').disabled,true);
+  f.event(empty(),{request_id:'buy-catalog',status:'closed'});f.calls[1].resolve({});await closing;f.operation('confirmed');f.calls[0].reject(Error('late'));await p;assert.match(f.node('purchase-status').textContent,/已确认购买/);assert.equal(f.calls.filter(c=>c.path==='/api/shop/buy-one').length,1);
+ });
+ await check('new catalog and old operation projections remain independent',async()=>{
+  const f=buyFixture();f.operation('unconfirmed','old',{prior_session:true,epoch:8});f.event({...empty(),catalog:buyCatalog('fresh')});assert.equal(f.node('catalog').hidden,false);assert.match(f.node('purchase-status').textContent,/上次购买记录/);f.choose(1);assert.equal(f.ui.choice.slot,13);
+ });
+ await check('old operation cannot unlock a newer buy; prior unconfirmed never upgrades from a late event',async()=>{
+  const f=buyFixture();f.operation('confirmed','old');f.choose(1);const p=f.ui.confirmBuy();f.operation('confirmed','old');assert.equal(f.node('open').disabled,true);assert.equal(f.node('buy-cancel').disabled,true);assert.equal(f.ui.buyFlight.request_id,f.calls[0].body.request_id);f.operation('confirmed');f.calls[0].resolve({status:'pending'});await p;
+  const g=buyFixture();g.operation('unconfirmed','prior',{prior_session:true,epoch:8});g.operation('confirmed','prior');assert.match(g.node('purchase-status').textContent,/上次购买记录.*未完整确认/);g.choose(1);g.operation('confirmed','unrelated');assert.equal(g.ui.choice.slot,13);
+ });
+ await check('buy refresh failure stays locked and hostile names remain literal text',async()=>{
+  const f=buyFixture(),name='<img src=x onerror=alert(1)>';f.win.GAME_CATALOG.items[806].name=name;f.ui.paint();f.choose();assert.match(f.node('confirmation-detail').textContent,/<img src=x onerror=alert\(1\)>/);assert.equal(f.created.includes('img'),false);
+  f.live.refresh=()=>{throw Error('failed')};const p=f.ui.confirmBuy();f.calls[0].reject(Error('network'));await p;assert.match(f.node('purchase-status').textContent,/刷新未完成/);await f.ui.confirmBuy();await f.ui.open();assert.equal(f.calls.length,1);
+ });
+ await check('closed catalog SSE cannot swallow explicit buy rejection or restore a closed choice',async()=>{
+  const f=buyFixture();f.choose(1);const buying=f.ui.confirmBuy(),closing=f.ui.close();
+  f.event(empty(),{request_id:'buy-catalog',status:'closed'});f.calls[1].resolve({});await closing;f.calls[0].reject(rejected());await buying;
+  assert.equal(f.ui.buyFlight,null);assert.equal(f.ui.buyUncertain,false);assert.equal(f.ui.purchaseLocked(),false);assert.equal(f.node('open').disabled,false);
+  assert.match(f.node('purchase-status').textContent,/范围不足/);assert.equal(f.node('catalog').hidden,true);assert.equal(f.node('confirmation').hidden,true);assert.equal(f.ui.choice,null);assert.equal(f.refreshes,0);
+  assert.deepEqual(f.calls.map(c=>c.path),['/api/shop/buy-one','/api/shop/close']);
+ });
+ await check('closed catalog SSE preserves buy unknown refresh and pending wait without another purchase',async()=>{
+  for(const response of ['unknown','unconfirmed','pending'])for(const pendingSSE of [false,true]){
+   const f=buyFixture();f.choose(1);const buying=f.ui.confirmBuy();if(pendingSSE)f.operation('pending');const closing=f.ui.close();
+   f.event(empty(),{request_id:'buy-catalog',status:'closed'});f.calls[1].resolve({});await closing;
+   response==='unknown'?f.calls[0].reject(Error('network')):f.calls[0].resolve({status:response});await buying;
+   assert.equal(f.refreshes,response==='pending'?0:1);assert.equal(f.node('catalog').hidden,true);assert.equal(f.node('confirmation').hidden,true);assert.equal(f.ui.choice,null);assert.equal(f.ui.purchaseLocked(),true);
+   assert.match(f.node('purchase-status').textContent,response==='pending'?/等待服务器背包与金币双证确认/:/不会自动重发购买/);
+   await f.ui.confirmBuy();await f.ui.open();assert.deepEqual(f.calls.map(c=>c.path),['/api/shop/buy-one','/api/shop/close']);
+  }
+ });
+ await check('pending request ID remains protected after HTTP and subsequent progress SSE',async()=>{
+  for(const status of ['confirmed','conflict','unconfirmed']){
+   const f=buyFixture();f.choose(1);const buying=f.ui.confirmBuy(),id=f.calls[0].body.request_id;f.operation('pending');f.calls[0].resolve({status:'pending'});await buying;
+   f.operation('pending',id,{inventory_observed:true});assert.equal(f.ui.buyFlight,null);assert.equal(f.ui.buyUncertain,false);const note=f.node('purchase-status').textContent;
+   f.operation(status,'older-operation');assert.equal(f.ui.purchase.request_id,id);assert.equal(f.ui.purchase.status,'pending');assert.equal(f.ui.purchase.inventory_observed,true);assert.equal(f.ui.purchaseLocked(),true);assert.equal(f.node('purchase-status').textContent,note);
+   await f.ui.confirmBuy();await f.ui.open();assert.equal(f.calls.length,1);f.operation('confirmed',id);assert.equal(f.ui.purchase.status,'confirmed');assert.equal(f.ui.purchaseLocked(),false);
+  }
+ });
+ await check('old buy HTTP cannot unlock a newer request after snapshot replacement',async()=>{
+  for(const fail of [true,false]){
+   const f=buyFixture();f.choose();const old=f.ui.confirmBuy();f.ui.sync({world:f.ui.world,shop_capabilities:f.ui.capabilities,shop_session:{...empty(),catalog:buyCatalog('new')}});f.choose(1);const next=f.ui.confirmBuy(),id=f.calls[1].body.request_id;
+   fail?f.calls[0].reject(rejected()):f.calls[0].resolve({status:'unconfirmed'});await old;
+   assert.equal(f.ui.buyFlight.request_id,id);assert.equal(f.ui.buyRequest,id);assert.equal(f.ui.purchaseLocked(),true);assert.equal(f.refreshes,0);f.operation('confirmed',id);f.calls[1].reject(rejected());await next;assert.equal(f.ui.purchase.status,'confirmed');assert.equal(f.ui.purchaseLocked(),false);
+  }
  });
  console.log(`Shop UI: ${groups} offline behavioral groups passed; no game/network calls`);
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,295 @@
+{
+  "status": "passed",
+  "offline": true,
+  "synthetic": true,
+  "actual_game_server": false,
+  "actual_browser": true,
+  "source_sha256_start": {
+    "web/index.html": "e81be9f90ba737e878a1e970926a6c7f49ea9f0606bbedd59855b79975a3cdfa",
+    "web/shop-ui.js": "9d0fbf01904eff1984664055be92470cc3d219a08d1fca4a75fdc69c6a2cbb4b",
+    "web/live-connection.js": "265c49e65c8ab723dfc03bf08f7ccc7c7b5acf468172bb9829e0676306544cb6",
+    "web/world-player.js": "ec7f64bdeda78c027bb7ebedcfb5d296d401216992c2e16b67e69255ee4b8717",
+    "web/gameplay-ui.js": "4ce5581236e793c74be520a444109f80a918c25d7acf984902b0efcde30e0f94",
+    "web/game-catalog.js": "d3539d447ffd45eb3b64dc69654a0746de74eefd550e86e77339baad2621827f",
+    "gateway/shop_session.py": "4161a183c6f00b6d921035a4c8b9246d8deea33864c68080d61e5ef19d576ef9",
+    "gateway/shop_purchase.py": "9fd778db26ef02271ffdc1ea5af44802a36e91c7e5ff913bf607670eb770a256",
+    "gateway/shop_purchase_session.py": "8b8c8e94dd27db1603438dc6420a8b25833d948c11e6bdeb0b5341a811771998",
+    "gateway/standalone.py": "c9a16fa4bb120150135115b5971dc704a6441b6cbbbeb2feb7cdcad5553edd25",
+    "gateway/gameplay.py": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe",
+    "gateway/entry.py": "c9cbad163d607de0f98315a80f0b0cd82f34b373e9ca074a99d0c6281a4c3a8f",
+    "gateway/skills.py": "c5f01b4480c3c4b9a7cad0ae8605f318c5ea268ac06a6bc7712bb34ef5ca7955",
+    "tests/browser/test_skills_browser.py": "cf049471cf269f6fb8e0049bc4293c82561471bfbd3167f865a61f255c323309",
+    "tests/browser/test_shop_purchase_browser.py": "5244498630d8f89f27c71cd0b2430561fa65e1261a3f8a2f73099a3b24ae38b7",
+    "tests/fixtures/transition-entry-fixture.json": "9b192ebc74e1170fdf9e6636de2db47b38c0617c94200c9655f16c80904ac919",
+    "tests/fixtures/gameplay-fixture.json": "94d789eb788b79cbea5ba6de00cd8f3bc27fb8b8255f5babdd0403bb85c2217f",
+    "tests/fixtures/entry-packets.json": "b6231da1921141e97d115f110cf9e413300187c1eb11e3691fdaaebd148da63a",
+    "var/t090-shop-catalog-live/report.json": "d0ab1a142bb45fe2419783649e2937c511cf6ecf5310574b405f7536d955ef89"
+  },
+  "commit_start": "dc79bc597e51bf91dce0e07a966bac900b4b9d91",
+  "steps": [
+    "21 historical catalog rows, independent 806 slots 0/13, complete 80-slot pocket and synthetic gold; select/cancel both slots sends zero commands.",
+    "Literal item/rejection HTML remains text in real DOM; explicit synthetic server rejection preserves valid local choice without asset changes or automatic retry.",
+    "One explicit slot13 confirm records one exact fixed expected body and UUID; pending/partial operation SSE disables buying/open/cancel and does not mutate assets.",
+    "Old/future epoch shop_operation, shop_session and gold events are rejected by actual LiveConnection before world/UI updates.",
+    "Close pending sends only catalog close, retaining purchase; confirmed SSE precedes failed HTTP and wins without refresh/rebuy or local inventory/gold edits.",
+    "Only explicit synthetic parsed-85 inventory_delta and absolute gold projection update the corresponding world asset; operation receipt alone leaves both untouched.",
+    "Disconnect converts pending to prior-session unconfirmed; actual snapshot event hydrates old unconfirmed record without reopening choice or sending a second purchase.",
+    "Snapshot without capability stays read-only; insufficient gold disables both eligible rows, with no automatic request.",
+    "Separate explicit synthetic intent with ambiguous transport requests one mocked refresh and never compensates with another purchase; assets unchanged."
+  ],
+  "pageerrors": [],
+  "blocked_requests": [],
+  "api_network_requests": [],
+  "websocket_attempts": [],
+  "static_requests": 43,
+  "screenshots": [
+    "01-confirmation-offline-synthetic.png",
+    "02-explicit-rejection-offline-synthetic.png",
+    "03-partial-pending-offline-synthetic.png",
+    "04-closed-pending-offline-synthetic.png",
+    "05-confirmed-offline-synthetic.png",
+    "06-prior-session-offline-synthetic.png",
+    "07-unknown-offline-synthetic.png"
+  ],
+  "limits": [
+    "Synthetic replay only: no live 9D, purchase, server ACK or SQL serial evidence.",
+    "Historical T090 catalog rows plus historical non-authenticated 66/68/4A/46 fixtures; map/NPC/gold are synthetic.",
+    "SSE-shaped events enter actual LiveConnection.event; no EventSource or gateway transport is opened.",
+    "Backend packet decoding and original Windows presentation are outside this browser test."
+  ],
+  "historical_catalog_rows": [
+    {
+      "slot": 0,
+      "kind": 2,
+      "resource": 806,
+      "base_price": 100
+    },
+    {
+      "slot": 1,
+      "kind": 2,
+      "resource": 807,
+      "base_price": 100
+    },
+    {
+      "slot": 2,
+      "kind": 2,
+      "resource": 808,
+      "base_price": 100
+    },
+    {
+      "slot": 3,
+      "kind": 2,
+      "resource": 4369,
+      "base_price": 0
+    },
+    {
+      "slot": 4,
+      "kind": 2,
+      "resource": 4370,
+      "base_price": 300
+    },
+    {
+      "slot": 5,
+      "kind": 2,
+      "resource": 4371,
+      "base_price": 0
+    },
+    {
+      "slot": 6,
+      "kind": 2,
+      "resource": 4372,
+      "base_price": 650
+    },
+    {
+      "slot": 7,
+      "kind": 2,
+      "resource": 4373,
+      "base_price": 900
+    },
+    {
+      "slot": 8,
+      "kind": 2,
+      "resource": 4377,
+      "base_price": 150
+    },
+    {
+      "slot": 9,
+      "kind": 2,
+      "resource": 4378,
+      "base_price": 275
+    },
+    {
+      "slot": 10,
+      "kind": 2,
+      "resource": 4379,
+      "base_price": 400
+    },
+    {
+      "slot": 11,
+      "kind": 2,
+      "resource": 4380,
+      "base_price": 500
+    },
+    {
+      "slot": 12,
+      "kind": 2,
+      "resource": 4381,
+      "base_price": 650
+    },
+    {
+      "slot": 13,
+      "kind": 2,
+      "resource": 806,
+      "base_price": 100
+    },
+    {
+      "slot": 14,
+      "kind": 2,
+      "resource": 807,
+      "base_price": 100
+    },
+    {
+      "slot": 15,
+      "kind": 2,
+      "resource": 808,
+      "base_price": 100
+    },
+    {
+      "slot": 16,
+      "kind": 2,
+      "resource": 4372,
+      "base_price": 650
+    },
+    {
+      "slot": 17,
+      "kind": 2,
+      "resource": 4373,
+      "base_price": 900
+    },
+    {
+      "slot": 18,
+      "kind": 2,
+      "resource": 4379,
+      "base_price": 400
+    },
+    {
+      "slot": 19,
+      "kind": 2,
+      "resource": 4380,
+      "base_price": 500
+    },
+    {
+      "slot": 20,
+      "kind": 2,
+      "resource": 4381,
+      "base_price": 650
+    }
+  ],
+  "static_origin": "http://127.0.0.1:56341",
+  "browser": "159.0.8154.58",
+  "synthetic_posts": [
+    {
+      "path": "/api/shop/buy-one",
+      "body": {
+        "epoch": 97,
+        "request_id": "ac7a455a-916b-4c09-998d-ea6d1d2ffe29",
+        "npc_key": "5:2",
+        "expected_resource": 66,
+        "revision": 97,
+        "slot": 0,
+        "expected": {
+          "kind": 2,
+          "resource": 806,
+          "base_price": 100,
+          "tax_ratio": 100,
+          "quantity": 1,
+          "total": 100
+        }
+      },
+      "synthetic": true
+    },
+    {
+      "path": "/api/shop/buy-one",
+      "body": {
+        "epoch": 97,
+        "request_id": "a8fe083d-6b75-4709-9031-19ba089b5791",
+        "npc_key": "5:2",
+        "expected_resource": 66,
+        "revision": 97,
+        "slot": 13,
+        "expected": {
+          "kind": 2,
+          "resource": 806,
+          "base_price": 100,
+          "tax_ratio": 100,
+          "quantity": 1,
+          "total": 100
+        }
+      },
+      "synthetic": true
+    },
+    {
+      "path": "/api/shop/close",
+      "body": {
+        "epoch": 97,
+        "request_id": "synthetic-historical-catalog"
+      },
+      "synthetic": true
+    },
+    {
+      "path": "/api/shop/buy-one",
+      "body": {
+        "epoch": 97,
+        "request_id": "a66d778e-45e4-4fa5-b62f-bbcdf4f127a4",
+        "npc_key": "5:2",
+        "expected_resource": 66,
+        "revision": 97,
+        "slot": 0,
+        "expected": {
+          "kind": 2,
+          "resource": 806,
+          "base_price": 100,
+          "tax_ratio": 100,
+          "quantity": 1,
+          "total": 100
+        }
+      },
+      "synthetic": true
+    }
+  ],
+  "synthetic_refreshes": 1,
+  "source_sha256_end": {
+    "web/index.html": "e81be9f90ba737e878a1e970926a6c7f49ea9f0606bbedd59855b79975a3cdfa",
+    "web/shop-ui.js": "9d0fbf01904eff1984664055be92470cc3d219a08d1fca4a75fdc69c6a2cbb4b",
+    "web/live-connection.js": "265c49e65c8ab723dfc03bf08f7ccc7c7b5acf468172bb9829e0676306544cb6",
+    "web/world-player.js": "ec7f64bdeda78c027bb7ebedcfb5d296d401216992c2e16b67e69255ee4b8717",
+    "web/gameplay-ui.js": "4ce5581236e793c74be520a444109f80a918c25d7acf984902b0efcde30e0f94",
+    "web/game-catalog.js": "d3539d447ffd45eb3b64dc69654a0746de74eefd550e86e77339baad2621827f",
+    "gateway/shop_session.py": "4161a183c6f00b6d921035a4c8b9246d8deea33864c68080d61e5ef19d576ef9",
+    "gateway/shop_purchase.py": "9fd778db26ef02271ffdc1ea5af44802a36e91c7e5ff913bf607670eb770a256",
+    "gateway/shop_purchase_session.py": "8b8c8e94dd27db1603438dc6420a8b25833d948c11e6bdeb0b5341a811771998",
+    "gateway/standalone.py": "c9a16fa4bb120150135115b5971dc704a6441b6cbbbeb2feb7cdcad5553edd25",
+    "gateway/gameplay.py": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe",
+    "gateway/entry.py": "c9cbad163d607de0f98315a80f0b0cd82f34b373e9ca074a99d0c6281a4c3a8f",
+    "gateway/skills.py": "c5f01b4480c3c4b9a7cad0ae8605f318c5ea268ac06a6bc7712bb34ef5ca7955",
+    "tests/browser/test_skills_browser.py": "cf049471cf269f6fb8e0049bc4293c82561471bfbd3167f865a61f255c323309",
+    "tests/browser/test_shop_purchase_browser.py": "5244498630d8f89f27c71cd0b2430561fa65e1261a3f8a2f73099a3b24ae38b7",
+    "tests/fixtures/transition-entry-fixture.json": "9b192ebc74e1170fdf9e6636de2db47b38c0617c94200c9655f16c80904ac919",
+    "tests/fixtures/gameplay-fixture.json": "94d789eb788b79cbea5ba6de00cd8f3bc27fb8b8255f5babdd0403bb85c2217f",
+    "tests/fixtures/entry-packets.json": "b6231da1921141e97d115f110cf9e413300187c1eb11e3691fdaaebd148da63a",
+    "var/t090-shop-catalog-live/report.json": "d0ab1a142bb45fe2419783649e2937c511cf6ecf5310574b405f7536d955ef89"
+  },
+  "commit_end": "dc79bc597e51bf91dce0e07a966bac900b4b9d91",
+  "source_hashes_stable": true,
+  "api_requests": 0,
+  "root_review": {
+    "default_tests": {
+      "python": 471,
+      "javascript": "all passed",
+      "map_checks_skipped": false,
+      "log_sha256": "366469aa52d132295cbe9217f0eaeb793d6e90632985d04a2885432fb3692a5d"
+    },
+    "reviewed_screenshot": "t100-shop-purchase-confirmation.png",
+    "limits": "Offline synthetic only; no live purchase or SQL verification."
+  }
+}

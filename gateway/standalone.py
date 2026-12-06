@@ -12,6 +12,7 @@ from skills import skill_list,skill_points
 from shop import gold_update
 from skill_session import SkillSession
 from shop_session import ShopSession,shop_capabilities
+from shop_purchase_session import ShopPurchaseSession
 from inventory_ops import InventoryMove,move_request
 from consumables import HpItemUse,hp_use_request
 from npc import npc_request,system_message
@@ -24,7 +25,7 @@ from movement_guard import reported_near
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(ShopSession,SkillSession,Bridge):
+class StandaloneBridge(ShopPurchaseSession,ShopSession,SkillSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -35,13 +36,13 @@ class StandaloneBridge(ShopSession,SkillSession,Bridge):
   self.capture_packets=capture_packets
   self.inventory_intent=None;self.inventory_requests={}
   self.pet_snapshot=PetSnapshot();self.skill_change_resync=False;self.init_skill_session()
-  self.gold_context=None;self.init_shop_session()
+  self.gold_context=None;self.init_shop_session();self.init_shop_purchase()
   self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
  def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
  def set_phase(self,phase,**data):
   self.phase=phase
   if phase!='online':
-   self.invalidate_shop_phase()
+   self.invalidate_shop_purchase();self.invalidate_shop_phase()
    self.gold_context=None
    self.invalidate_skill()
    self.ready=False;self.pending=None;self.pet_snapshot=PetSnapshot();self.skill_change_resync=True
@@ -143,7 +144,7 @@ class StandaloneBridge(ShopSession,SkillSession,Bridge):
    self.world=map_entry(b,t);self.characters=self.client.characters
    self.gold_context=(self.epoch,self.client,self.world)
    self.world.update(inventory={'pocket':{},'equipment':{}},drops={},drop_generation=0,combat={'target':None,'events':[]},pickup_pending={},inventory_operation=None,npc_block_centers=[],pets_snapshot_complete=False,skills=[],skill_points=None,skills_snapshot_complete=False)
-   self.reset_skill_entry();self.reset_shop_entry()
+   self.reset_skill_entry();self.reset_shop_entry();self.reset_shop_purchase_entry()
    p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0,'position_valid':True}}
    self.motion_proof=True;self.motion_seen_targets={tuple(p['cell'])};self.motion_refresh=None;self.motion_attack_tainted=False
    self.emit('entry',map=self.world['map'],cell=p['cell'],budget=p['budget'],entity_id=p['entity_id'],server_tick=self.world['clock']['server_tick'])
@@ -151,6 +152,7 @@ class StandaloneBridge(ShopSession,SkillSession,Bridge):
   elif op==0xbe:
    self.world['player']['gold']=parsed_gold
    self.emit('gold',gold=parsed_gold,received_ms=t)
+   self.observe_shop_purchase_gold(parsed_gold)
   elif op in (0x4a,0x46) and self.world:
    if op==0x4a:self.world['skills']=parsed_skills
    else:self.world['skill_points']=parsed_points
@@ -204,14 +206,14 @@ class StandaloneBridge(ShopSession,SkillSession,Bridge):
    self.pet_snapshot.finish();self.world['pets_snapshot_complete']=True
    self.world['initial_sections'][hex(op)]={'bytes':len(b)-1,'payload_hex':b[1:].hex()}
    self.emit('inventory',inventory=copy.deepcopy(self.world['inventory']))
-   self.observe_inventory(full=True)
+   self.observe_inventory(full=True);self.observe_shop_purchase_inventory(full=True)
   elif op==0x85 and self.world:
    slot,item=inventory_delta(b);pocket=self.world['inventory']['pocket']
    before=pocket.get(str(slot))
    if item:pocket[str(slot)]=item
    else:pocket.pop(str(slot),None)
    self.emit('inventory_delta',slot=slot,item=item,before=before)
-   self.observe_inventory(slot=slot)
+   self.observe_inventory(slot=slot);self.observe_shop_purchase_inventory(slot)
   elif op in (0x8a,0x8b):
    event=equipment_event(b)  # Validate the entire frame before any world mutation.
    if not self.world:
@@ -560,6 +562,7 @@ class StandaloneBridge(ShopSession,SkillSession,Bridge):
      if uncertain:self.publish_dialog(uncertain);self.reconcile_inventory()
    self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
+  if path=='/api/shop/buy-one':return await self.buy_shop_item(obj)
   if path in ('/api/shop/open','/api/shop/close'):return await self.shop_action(path,obj)
   if path=='/api/skill/self-heal':return await self.cast_self_heal(obj)
   if path=='/api/resync':
