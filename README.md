@@ -27,7 +27,7 @@ sh scripts/start.sh
 
 ## 新环境准备
 
-需要 Python 3.10+；构建使用 Pillow，测试还需 Node.js、Playwright 和 Chrome。网关本身仅使用 Python 标准库。
+代码使用 asyncio.timeout，需要 Python 3.11+；当前实际验收为 Python 3.14。构建使用 Pillow，测试还需 Node.js、Playwright 和 Chrome。其他 Python 版本及浏览器兼容仍待单独验收。网关本身仅使用 Python 标准库。
 
 ```sh
 sh scripts/bootstrap.sh

@@ -3,10 +3,10 @@
 
 ## 代码与运行事实
 - 仓库/分支：/Users/jun/Repos/lrmm-web，codex/1707-complete-client，无remote/适用AGENTS；不回退/覆盖用户改动。旧Documents仅研究。
-- 最近提交6ba1487同Manager03/draft；此前49792d8归档T158选角实证、6bfbd65选角实现。本批T167–174名称/预览/创建准备UI/纯27B意图及证据已集成；实际HEAD和未提交状态以git为准。
+- 最新冻结提交5266a31（完整SHA以git为准）：T167–174名称/预览/创建准备UI/纯27B意图与证据；此前6ba1487同Manager03/draft、49792d8归档T158、6bfbd65选角实现。实际未提交状态以git为准。
 - 本批默认1068 Python+全部配置JS通过，无地图/资源跳过；6名称+4人物+2真实policy到意图资源测试通过；docs/evidence/t171-creation-preparation-offline.json。T174 Chrome159离线12预览/16合成截图通过，零真实API/WS/remote，源稳定并已清理自有browser/server。
 - 自有HTTP PID20959、父20953 scripts/start.sh、工具session38865（仅线索），cwd本仓库、127.0.0.1:18800，仍加载6bfbd65；未加载同Manager03/新创建UI。最新实际GET为T167第四轮offline epoch4、readyfalse/connectedfalse，T158累计retry0。操作前重新核实。
-- 当前无游戏/SQL操作权持有者。T167第四轮全部console正常退出并释放；所有agent均已交付，无人获实服授权。
+- 当前游戏操作权：root，T175创建准备验收，账号原配置/arlen1707；操作前offline4、retry0，保护资产沿用T158摘要，禁止04/05及资产操作。SQL权空闲。T167第四轮全部console正常退出并释放；T175只准备未来真实验收工具、T176只实现纯命令协调器，均无实服授权。
 - 可玩入口http://127.0.0.1:18800，sh scripts/start.sh。配置/生成缓存已可用且忽略，未公开服务；日常无需原Windows客户端。
 
 ## 最新真实证据与资产
@@ -36,3 +36,11 @@
 1. 审查归档T174并冻结本批；新独占离线网关加载后验证正常玩家创建准备（同Manager03/原预览/属性UI/取消或现有角色06/完整关闭），严格不发05；保留新源码指纹，不复用T150旧独立模板证据冒充。
 2. 把T171接同Manager05→02、唯一创建意图/共享请求锁/写前与await后守卫/异常锁存与恢复核对，开启正常提交UI；用已核空slot1准备明确专用测试角色。临发送再核前置，原27B/成功拒绝/不明不重发/重登与只读新存档分别验收。
 3. 接T145召唤/收回等管理，保护旧三重要宠物；继续全矩阵成长技能/装备经济/NPC任务/多自有账号/完整资源与原Windows对照/长时多浏览器，不将准备功能或单里程碑当整体完成。
+
+## 当前短任务归属
+- 共同基线5266a31。T175独占tests/browser/test_character_creation_prepare_live.py、tests/unit/test_creation_prepare_live_harness.py、任务单，准备真实03→准备UI→返回→原slot0选角06/完整资产/正常退出的受审工具；禁止05/04，agent不得运行live。
+- T176独占gateway/manager_creation_command.py、tests/unit/test_manager_creation_command.py、任务单，纯async单次05→02协调器；无socket/网络。root已要求旧context/错误intent仅拒绝旧调用不毒化当前命令，当前协议错序/未知才fail closed；同Manager仅一个意图，不擅自retry。
+- root保留client/selection_session/standalone/所有公共接线及真实测试调度；暂未将05命令接入。下一实际操作仍先验收5266a31同Manager03玩家准备，不抢先创建。
+
+## T175冻结前复核
+root独立读取工具与依赖白名单、校验请求/源摘要/资产/清理边界；41新增离线检查及默认检查通过（var/t175-prelive-default.log）。下一步只重启已核实的自有离线20959，不动共享服务。T177独占协调器独立review测试/task；T178纯请求校验先patch，不改冻结生产源。
