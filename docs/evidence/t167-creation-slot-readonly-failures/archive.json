@@ -1,0 +1,12 @@
+{
+  "scope": "Actual fixed read-only schema attempts; all failed before slot counts. No empty-slot claim, no database mutations. Root-owned query cleanup confirmed login prompt on second recovery.",
+  "files": {
+    "t167-creation-slot-readonly-01.json": "9fda4e41c5d306fbd296d3a79311be932461772980ef778a03e7e6b268cc7ace",
+    "t167-creation-slot-readonly-02.json": "f42a07ae5a3b7b631f321461457d7b7858fc83e12f5157b0ac70a9810f459a4b",
+    "t167-creation-slot-readonly-03.json": "73c55fd5ecc07cec87989990391774e309d2d5b7e4dc6381672a84c35a9a4664",
+    "t167-console-recovery-01.json": "5e72be48a05d672cfa5e27624e081909f3345e1272afe6ef2e6f30c543579bbd",
+    "t167-console-recovery-02.json": "175783d01b5a0a4c42462ed92e698558f75e5f14dfd9c79096978bb558bbe8e3"
+  },
+  "root_cause": "Unconfirmed. SSH works; final known failure is private console query wait timeout. T173 investigates shorter separate metadata queries offline.",
+  "recovery_first": "Returned root prompt immediately after exit; stale queued prompt possible. Corrected reader waits for quiet input and accepts only login after exit. Recovery02 observed login; no service stop."
+}

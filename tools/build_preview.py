@@ -19,6 +19,10 @@ if __name__ == '__main__':
     build_core_icons(CLIENT, OUT/'core-icons')
     from build_selfheal_assets import build_selfheal_assets
     build_selfheal_assets(CLIENT, OUT/'selfheal')
+    from build_character_creation_preview import build_character_creation_preview
+    from build_character_name_policy import build_policy
+    build_character_creation_preview(CLIENT, OUT/'character-creation')
+    build_policy(OUT/'character-name-policy', CLIENT)
     render()
     from stage_evidence import stage
     stage()

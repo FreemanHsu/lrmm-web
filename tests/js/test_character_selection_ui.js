@@ -120,5 +120,14 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
  await check('roster identity change invalidates an unsent choice',async()=>{
   const f=fixture();f.choose(2);f.ui.setState(state({}, {characters:[character(2,{name:'替换'})]}));assert.equal(f.ui.selectedSlot,null);await f.ui.confirm();assert.equal(f.calls.length,0);
  });
+ await check('template read locks choosing and confirmation while cancellation remains available',async()=>{
+  for(const status of ['loading','unavailable','unexpected']){
+   const f=fixture();f.choose(0);f.ui.setState(state({}, {creation_templates:{status,templates:[]}}));
+   assert.equal(f.ui.confirmButton.disabled,true);assert.equal(f.ui.slots[0].input.disabled,true);assert.equal(f.ui.cancelButton.disabled,false);
+   f.choose(2);await f.ui.confirm();assert.equal(f.calls.length,0);assert.equal(f.ui.selectedSlot,0);
+   f.ui.setState(state({}, {creation_templates:{status:'ready',templates:[]}}));assert.equal(f.ui.confirmButton.disabled,false);
+   const task=f.ui.confirm();assert.equal(f.calls.length,1);f.calls[0].resolve();await task;
+  }
+ });
  console.log(`CharacterSelectionUI: ${groups} groups passed`);
 })().catch(error=>{console.error(error);process.exitCode=1});

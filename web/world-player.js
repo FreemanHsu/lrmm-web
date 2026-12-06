@@ -105,9 +105,11 @@ function upsertRemote(e){
 function liveEvent(e){
  if(e.type==='phase'){
   characterSelectionPhase=e.phase;
-  window.characterSelectionUI?.setState(e.state||{phase:e.phase,epoch:e.epoch??live.epoch,character_selection:null});
+  const state=e.state||{phase:e.phase,epoch:e.epoch??live.epoch,character_selection:null};
+  window.characterSelectionUI?.setState(state);window.characterCreationUI?.setState(state);
  }else if(e.type==='character_selection'){
-  window.characterSelectionUI?.setState({phase:characterSelectionPhase,epoch:e.epoch,character_selection:e.selection});
+  const state={phase:characterSelectionPhase,epoch:e.epoch,character_selection:e.selection};
+  window.characterSelectionUI?.setState(state);window.characterCreationUI?.setState(state);
  }
  if(e.type==='owner_pets')ownerPetActors(e);
  const oldSkill=liveWorld?.skill_operation;
@@ -145,6 +147,8 @@ el('live-disconnect').onclick=()=>disconnectOnline().catch(e=>networkStatus('下
 window.characterSelectionUI=new window.CharacterSelectionUI({container:el('character-selection'),
  onSelect:body=>{if(body.epoch!==live.epoch||live.ready)throw Error('角色列表已变化，请刷新状态');return live.post('/api/characters/select',body)},
  onCancel:disconnectOnline});
+window.characterCreationUI=new window.CharacterCreationUI({container:el('character-creation'),
+ onTemplates:body=>{if(body.epoch!==live.epoch||live.ready)throw Error('角色列表已变化，请同步当前连接');return live.post('/api/characters/templates',body)}});
 el('character-login').onclick=async()=>{
  try{
   if(location.protocol!=='http:')throw Error('请通过本机协议网关的 HTTP 地址打开后连接');

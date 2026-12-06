@@ -146,3 +146,8 @@ T150第二轮7e50d57真实查询通过：03长54字节，wire type顺序0/1/2/3�
 ### T156–T161 玩家选角可操作实现与真实验收
 生产6bfbd65提供同Manager等待用户选择、三槽正常界面、上下文保护取消、刷新后只读“同步当前连接”。独审修复帧读取中途取消和旧logout/hydrate异步结果隔离、JSON null取消绕过。942 Python+全部默认JS通过，无资源跳过；T160实际Chrome离线8场景单独归档。
 T158真实Chrome159在6bfbd65通过：offline0→selecting1→刷新同身份→cancel/offline2→selecting3→旧select/旧cancel均409→明确选中入图3→logout/offline4，retry0；等候零06/Zone、确认后恰一06，Zone仅64/69，8宠31item/金币稳定，两个会话完整关闭。证据t158-character-selection-live-01含源指纹与3截图，root逐项核验；未创建/删除/消费/SQL，多角色与实际断线等仍保留矩阵。
+
+### T162–T174 创建准备、原资源与空槽前置
+同Manager03读取与取消隔离6ba1487已集成，T166独审修复HTTP取消毒化状态、drain阻塞关闭及旧已完成HTTP结果；创建点数draft只用真实03属性。新增固定原词表ASCII字母数字策略、四类×三原发色完整静态人物（双RGB555/565）、正常空槽准备/类型外观/点数/名称界面与27B纯意图。创建05尚未接通，界面明确禁用提交，不将准备功能当完整创建。
+最终默认1068 Python+全部JS通过，无地图资源跳过；6名称+4人物预览+2真实policy到意图原资源测试通过。T174真实Chrome离线12原预览/16合成截图通过；第三轮发现loading仍可点选角，root修复、第四轮验证禁确认/可取消/零真实API。证据t171-creation-preparation-offline.json及t174四轮区分环境/测试时序/已修缺口。
+T167前三只读SQL元数据查询失败（query等待超时），root清理自有console并确认login。T173拆分无JOIN短查询，第四轮真实核六BASE表/12owner列/uid1slot1六COUNT全0，四次网关同offline4，console正常退出、源码一致；证据t167-creation-slot-readonly-04.json。旧失败与两次恢复保留，不宣称旧超时根因已证。此取样不是创建/保存证明，尚未创建新角色。

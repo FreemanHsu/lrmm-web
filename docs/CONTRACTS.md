@@ -159,3 +159,9 @@ T159主审修复：正常选择完成不能cancel可能已消费包头的Manager
 GameClient.selection_templates()只在当前_select_on_manager有效，委托ManagerTemplateRequest单future/缓存。唯一收包循环接03/有界09、选择06前保留未完成read；03发送和响应分别15秒，HTTP waiter取消不取消收包/重发。未知/重复/未请求03拒绝。API /api/characters/templates严格{epoch,selection_id}，当前未提交lobby才能调用；state/SSE selection可附creation_templates={status:loading|ready|unavailable,templates:[解析后公开字段]}。共享请求锁不跨网络等待，loading/unavailable不许选择，当前cancel始终可执行；缓存只有本lobby有效，旧结果不能投影新lobby。此接口不创建角色、不发送05、不自动重认证。
 
 T166复核修正：读取发布由会话拥有独立_load任务，HTTP仅shield等待，同身份loading请求共享；invalidate取消任务，异步失败有消费回调。HTTP await结束后再次在request_lock内核原context/未提交future/task归属，不能将已完成旧结果回给换代后的页面。03发送task与closed事件竞态，finally清理；不等待阻塞drain自然超时才关闭。T162纯CharacterCreationDraft接同会话完整02/03，当前仅已核验完整顺序[0,1,2,3]；valid仅未失效，不代表可创建。外观值为T163确认头发图层RGB555调色，非图片索引。T164静态边界支持原27B创建正文（Manager对象内多读1B不取下一帧，DB只用name前12B）；实际05/持久化仍须独立验证。
+
+## T168–T174 创建准备与纯意图
+T168只支持已证ASCII字母数字2–12B，固定原三源与canonical词表digest，保留大小写，不trim/替换。非ASCII/标点为未实现范围，不能解释为原版禁止。生产策略生成web/character-name-policy；日常读缓存，不依赖原客户端运行。
+T169四类×三完整静态预览只a0/d0/s0，原hb/he/hh图层与555/565路径，生成web/character-creation；build_preview整合两构建器，原源hash必须匹配。Windows显示模式/控件几何尚未对照。
+CharacterCreationUI.onTemplates严格{epoch,selection_id}读同Manager03；onCreate未提供时禁提交。未来提交形状{epoch,selection_id,slot,type,head,attributes:{str,dex,aim,luck},name,request_id}，安全UUID、点数全分完才可发，HTTPresolve不代表创建；creation_operation={epoch,selection_id,request_id,status,slot}状态只当前请求接收，未知不重发，slot_occupied锁该槽直到新selection_id/epoch。已有选角UI在模板loading/unavailable/未知状态禁确认，cancel仍可。
+T171 CharacterCreationIntent只是纯27B编码/结果锁存，不持活Manager/全局重发锁。05未知/异常后owner必须finish_unconfirmed；created_unverified+listed仅05和02内存旁证，不能当SQL耐久成功。owner需共享锁及写前/await后重验client/epoch/selection_id/模板/空槽，保证单一在途，恢复不得重发；准备快照失效需owner丢弃。T172审查及root真实固定policy正向assets通过，未接05实服。

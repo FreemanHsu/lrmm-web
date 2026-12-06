@@ -1,0 +1,6 @@
+{
+  "scope": "Actual Chrome offline synthetic UI only; no real API or game server. -03 retains diagnosed loading guard gap; -04 verifies production fix.",
+  "files": {
+    "report.json": "f536cdf5454c20dd510a029bf2f28ee05a9a128b83d7c795d143fc1561d460e7"
+  }
+}

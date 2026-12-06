@@ -1,0 +1,6 @@
+{
+  "tool": "T167-console-recovery",
+  "console_logged_out": true,
+  "own_query_cancel_requested": true,
+  "prompt_after_cancel": "login"
+}
