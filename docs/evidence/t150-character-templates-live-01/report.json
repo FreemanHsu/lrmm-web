@@ -1,0 +1,227 @@
+{
+  "tool": "T150",
+  "status": "failed",
+  "stage": "finished",
+  "errors": [
+    {
+      "stage": "templates",
+      "type": "ProtocolError"
+    }
+  ],
+  "exclusive_root_lease_attested": true,
+  "source_sha256_start": {
+    "gateway/bridge.py": "8359a3e1a75256871a5fab7406dfd33042207da38084018c31887a8dad7757ad",
+    "gateway/character_creation.py": "bbca0b14f72627b64b1545b2344cd07b6f4e4cb36010418c6caf3c7d759db7c6",
+    "gateway/client.py": "f2fb13b78727998dec352485558757aea44c568700296206d7afb7bace5e3492",
+    "gateway/consumables.py": "de98c87fc8344a614d6ed49a1185132855b9a32631d34d8a98ba6179512b0f5d",
+    "gateway/core_pickup.py": "550a374a4cbc092154752c66cd6866774007d6f08e95203e0c82756ff5e367ec",
+    "gateway/dialogs.py": "2dadb8e45b8907fc4d01310ad26c7cab503678bef31dba7dce370dc27758735a",
+    "gateway/entry.py": "c9cbad163d607de0f98315a80f0b0cd82f34b373e9ca074a99d0c6281a4c3a8f",
+    "gateway/equipment.py": "94773ebfa6b1ee84fcb240fd71c7acd2f596bb0cc80a139569932ce53c31df96",
+    "gateway/gameplay.py": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe",
+    "gateway/inventory_history.py": "d3bab474e065c55a8f144293768a503a4265a6b29a8b09797349894eac7eaeb1",
+    "gateway/inventory_ops.py": "f504f5e244d982349b1ec927a3533646aa64796061da16b64e6c37848f3066ea",
+    "gateway/inventory_transfer.py": "36456fecb8ce2cdb317799e436ff7007da781a23f9a55d47683f1f279609687e",
+    "gateway/inventory_transfer_session.py": "ce83fefc334af1144e9929641d410a052fb0efce2a30c505895a583689622754",
+    "gateway/movement_guard.py": "f1c5b414bd6e8fd2f93e238cc9cac4eeae0ab653c6313f60c619366679bca79e",
+    "gateway/navigation_blocks.py": "7150539d23802ffe238430e46bc23331be24bec67eee79d323ee4914d628d9b6",
+    "gateway/npc.py": "a78a94dfd1ccc5fece3f6e3f14320f383ff60205f3072e56106bc394d95d6e32",
+    "gateway/npc_policy.py": "58ba1a3fa0b70c3295949029fe3aea2ba1850be8d74f49e3ab8dfb9b1f3566aa",
+    "gateway/owner_move_plan.py": "12af4e70e3d33be890d42c5eca293f658c56c80bed954f00098ae63793decb2f",
+    "gateway/owner_pet_session.py": "694db994c749208cb46edd125c16c0c5927d10e64cd56ed114d735823f840051",
+    "gateway/pet_control.py": "acfc3e4022c5cf749fef37258ec0ca44ba719cd4b13885acffcf9b76ac04b94f",
+    "gateway/pet_lifecycle.py": "440c4550d652996c82c3256997cbd11bc48cd00b139fe4fa78a8f0cd089eb02e",
+    "gateway/pet_snapshot.py": "52729815508c0db783c58859d7996a1fff9d9817c708832f356681ef04e1c6aa",
+    "gateway/pet_summon.py": "f4b0d4873b05edc0668fc711c72b0afe741c328813f02fa9a4f70e65b67d8a55",
+    "gateway/pet_view.py": "e844fcfb4f5920910066bf0c16cf15721e5460befd715c630e9d27fc569ab3a8",
+    "gateway/protocol.py": "d020533e47da6110ae1c55d3c4aa90332973c480972efad1176c4682ae591135",
+    "gateway/settings.py": "205b239042b8a2886a84ef8100b38caad7576ebf355d528f09172349a7817917",
+    "gateway/shop.py": "e69f731f0c15c2024a13b53fa8d366235fc2decabe1e0302ad1587ee7ad69c5c",
+    "gateway/shop_catalog_session.py": "8853101dd76fd643fe1a90c535c89a739acce6740f3a2728cef41bcae8273886",
+    "gateway/shop_purchase.py": "9fd778db26ef02271ffdc1ea5af44802a36e91c7e5ff913bf607670eb770a256",
+    "gateway/shop_purchase_session.py": "8d8b53833508fa9d6d6c566d9e5edc66f1536e1bf7494dc16c8e1fe3b4ddceba",
+    "gateway/shop_session.py": "f52f3626e493efd2cc40f4b468bc5d760a9397cc254345038a93e4fe379c3352",
+    "gateway/skill_cast.py": "a5cec7ce9ca4b0177fa4c63c2b6d8e4f37e5f31494f002fba338dc97865f2796",
+    "gateway/skill_intent.py": "0a6f443ee6c1d861877e086d4ae22074e7585552fc41c87cf6fd03abe8e3dbab",
+    "gateway/skill_session.py": "3b61e85d884571b459807842524b7a8db19548a3b203adc98e2fd87ec1335b7e",
+    "gateway/skills.py": "c5f01b4480c3c4b9a7cad0ae8605f318c5ea268ac06a6bc7712bb34ef5ca7955",
+    "gateway/standalone.py": "750e214d84566f8833eaec0e7382da1092d17b77406d62cdd525620528e2e5c4",
+    "tools/probe_character_templates.py": "312467955a321840212a9a7f675e0243651f5417c7e7131673af9d4b2c827de3"
+  },
+  "source_digest": "0459d23d90a02a8f80d0787252ca97121b2d979ebd1795d8b365e36da6f6754a",
+  "commit_start": "d253c9130ceeee506abf596d179328eb6cb09da1",
+  "gateway_unchanged": true,
+  "source_stable": true,
+  "gateway_before": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 4
+  },
+  "failed_stage": "templates",
+  "phases": [
+    "login",
+    "characters"
+  ],
+  "manager_results": [
+    {
+      "stage": "manager_auth",
+      "shape": "valid",
+      "result": 1
+    }
+  ],
+  "close_wait_incomplete": false,
+  "opcode_counts": [
+    {
+      "role": "login",
+      "direction": "send",
+      "opcode": 10,
+      "length": 5,
+      "count": 1
+    },
+    {
+      "role": "login",
+      "direction": "receive",
+      "opcode": 11,
+      "length": 1,
+      "count": 1
+    },
+    {
+      "role": "login",
+      "direction": "send",
+      "opcode": 21,
+      "length": 55,
+      "count": 1
+    },
+    {
+      "role": "login",
+      "direction": "receive",
+      "opcode": 22,
+      "length": 41,
+      "count": 1
+    },
+    {
+      "role": "login",
+      "direction": "send",
+      "opcode": 27,
+      "length": 2,
+      "count": 1
+    },
+    {
+      "role": "login",
+      "direction": "receive",
+      "opcode": 28,
+      "length": 9,
+      "count": 1
+    },
+    {
+      "role": "manager",
+      "direction": "send",
+      "opcode": 0,
+      "length": 45,
+      "count": 1
+    },
+    {
+      "role": "manager",
+      "direction": "receive",
+      "opcode": 7,
+      "length": 7,
+      "count": 1
+    },
+    {
+      "role": "manager",
+      "direction": "receive",
+      "opcode": 0,
+      "length": 2,
+      "count": 1
+    },
+    {
+      "role": "manager",
+      "direction": "send",
+      "opcode": 2,
+      "length": 1,
+      "count": 1
+    },
+    {
+      "role": "manager",
+      "direction": "receive",
+      "opcode": 2,
+      "length": 37,
+      "count": 1
+    },
+    {
+      "role": "manager",
+      "direction": "send",
+      "opcode": 3,
+      "length": 1,
+      "count": 1
+    },
+    {
+      "role": "manager",
+      "direction": "receive",
+      "opcode": 9,
+      "length": 5,
+      "count": 1
+    }
+  ],
+  "connections": [
+    {
+      "role": "login",
+      "close_returned": true,
+      "writer_is_closing": true
+    },
+    {
+      "role": "manager",
+      "close_returned": true,
+      "writer_is_closing": true
+    }
+  ],
+  "gateway_after": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 4
+  },
+  "source_sha256_end": {
+    "gateway/bridge.py": "8359a3e1a75256871a5fab7406dfd33042207da38084018c31887a8dad7757ad",
+    "gateway/character_creation.py": "bbca0b14f72627b64b1545b2344cd07b6f4e4cb36010418c6caf3c7d759db7c6",
+    "gateway/client.py": "f2fb13b78727998dec352485558757aea44c568700296206d7afb7bace5e3492",
+    "gateway/consumables.py": "de98c87fc8344a614d6ed49a1185132855b9a32631d34d8a98ba6179512b0f5d",
+    "gateway/core_pickup.py": "550a374a4cbc092154752c66cd6866774007d6f08e95203e0c82756ff5e367ec",
+    "gateway/dialogs.py": "2dadb8e45b8907fc4d01310ad26c7cab503678bef31dba7dce370dc27758735a",
+    "gateway/entry.py": "c9cbad163d607de0f98315a80f0b0cd82f34b373e9ca074a99d0c6281a4c3a8f",
+    "gateway/equipment.py": "94773ebfa6b1ee84fcb240fd71c7acd2f596bb0cc80a139569932ce53c31df96",
+    "gateway/gameplay.py": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe",
+    "gateway/inventory_history.py": "d3bab474e065c55a8f144293768a503a4265a6b29a8b09797349894eac7eaeb1",
+    "gateway/inventory_ops.py": "f504f5e244d982349b1ec927a3533646aa64796061da16b64e6c37848f3066ea",
+    "gateway/inventory_transfer.py": "36456fecb8ce2cdb317799e436ff7007da781a23f9a55d47683f1f279609687e",
+    "gateway/inventory_transfer_session.py": "ce83fefc334af1144e9929641d410a052fb0efce2a30c505895a583689622754",
+    "gateway/movement_guard.py": "f1c5b414bd6e8fd2f93e238cc9cac4eeae0ab653c6313f60c619366679bca79e",
+    "gateway/navigation_blocks.py": "7150539d23802ffe238430e46bc23331be24bec67eee79d323ee4914d628d9b6",
+    "gateway/npc.py": "a78a94dfd1ccc5fece3f6e3f14320f383ff60205f3072e56106bc394d95d6e32",
+    "gateway/npc_policy.py": "58ba1a3fa0b70c3295949029fe3aea2ba1850be8d74f49e3ab8dfb9b1f3566aa",
+    "gateway/owner_move_plan.py": "12af4e70e3d33be890d42c5eca293f658c56c80bed954f00098ae63793decb2f",
+    "gateway/owner_pet_session.py": "694db994c749208cb46edd125c16c0c5927d10e64cd56ed114d735823f840051",
+    "gateway/pet_control.py": "acfc3e4022c5cf749fef37258ec0ca44ba719cd4b13885acffcf9b76ac04b94f",
+    "gateway/pet_lifecycle.py": "440c4550d652996c82c3256997cbd11bc48cd00b139fe4fa78a8f0cd089eb02e",
+    "gateway/pet_snapshot.py": "52729815508c0db783c58859d7996a1fff9d9817c708832f356681ef04e1c6aa",
+    "gateway/pet_summon.py": "f4b0d4873b05edc0668fc711c72b0afe741c328813f02fa9a4f70e65b67d8a55",
+    "gateway/pet_view.py": "e844fcfb4f5920910066bf0c16cf15721e5460befd715c630e9d27fc569ab3a8",
+    "gateway/protocol.py": "d020533e47da6110ae1c55d3c4aa90332973c480972efad1176c4682ae591135",
+    "gateway/settings.py": "205b239042b8a2886a84ef8100b38caad7576ebf355d528f09172349a7817917",
+    "gateway/shop.py": "e69f731f0c15c2024a13b53fa8d366235fc2decabe1e0302ad1587ee7ad69c5c",
+    "gateway/shop_catalog_session.py": "8853101dd76fd643fe1a90c535c89a739acce6740f3a2728cef41bcae8273886",
+    "gateway/shop_purchase.py": "9fd778db26ef02271ffdc1ea5af44802a36e91c7e5ff913bf607670eb770a256",
+    "gateway/shop_purchase_session.py": "8d8b53833508fa9d6d6c566d9e5edc66f1536e1bf7494dc16c8e1fe3b4ddceba",
+    "gateway/shop_session.py": "f52f3626e493efd2cc40f4b468bc5d760a9397cc254345038a93e4fe379c3352",
+    "gateway/skill_cast.py": "a5cec7ce9ca4b0177fa4c63c2b6d8e4f37e5f31494f002fba338dc97865f2796",
+    "gateway/skill_intent.py": "0a6f443ee6c1d861877e086d4ae22074e7585552fc41c87cf6fd03abe8e3dbab",
+    "gateway/skill_session.py": "3b61e85d884571b459807842524b7a8db19548a3b203adc98e2fd87ec1335b7e",
+    "gateway/skills.py": "c5f01b4480c3c4b9a7cad0ae8605f318c5ea268ac06a6bc7712bb34ef5ca7955",
+    "gateway/standalone.py": "750e214d84566f8833eaec0e7382da1092d17b77406d62cdd525620528e2e5c4",
+    "tools/probe_character_templates.py": "312467955a321840212a9a7f675e0243651f5417c7e7131673af9d4b2c827de3"
+  },
+  "commit_end": "d253c9130ceeee506abf596d179328eb6cb09da1"
+}

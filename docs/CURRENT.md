@@ -41,3 +41,12 @@ T145仅召唤单意图纯模块，要求8F真实迁移与同代完整BC双证，
 T145纯召唤意图/T146创建解析器/T147本地类型外观已root审查；T148共享Manager认证与只读模板查询已修复T149发现的关闭阻塞，77相关离线测试通过，独立复核一致。全部尚未提交；运行backend仍551e7ee，未读取实际03。T150只写tools/probe_character_templates.py、tests/unit/test_character_template_probe.py及自己的任务单，准备固定endpoint/指纹/关闭校验的只读工具；无实服权。T151新短期agent只写character-name-validation研究、research_character_names工具及自己的任务单，白名单静态名称校验调查；无实服权。root独占client.py与公共记录；同账号无活动操作权，下一次只读03需root核进程与offline后独占执行。用户806/100GP许可已在T099消费，明确不重复购买。
 
 Root默认回归sh scripts/test.sh：885 Python+全部配置JS通过，资源/地图/轨迹无跳过；var/t148-t150-default-tests.log及docs/evidence/t145-t150-offline.json源指纹已记录。T150已交付20离线helper通过，T152仅审查工具+任务单，无实服权；root等待独审后单次执行03。
+
+
+## T150本次只读操作权（root持有）
+代码冻结d253c91，digest0459d23d90a02a8f80d0787252ca97121b2d979ebd1795d8b365e36da6f6754a。T152独审PASS，root单次执行只读Manager03：账号仅现有本地配置、不打印；角色不选择、不创建、不入Zone。自有HTTP13557/父13550/cwd本仓库/loopback18800已复核（HTTP生产仍551e7ee，探针直接导入d253c91）。探针先实际GET验证offline/readyfalse/connectedfalse，随后只认证+02+03，结束标准全部自有连接close返回且gateway前后offline同epoch、source稳定。无SQL或资产写操作；其它agent仅离线，无游戏权。
+
+
+T150只读操作权已释放：实际运行01 FAIL，Manager认证1/02成功，单03后收到09/5B被严格拒绝。未取得03模板；无05/06/Zone。两自有连接close返回、_close_wait_incomplete=false，HTTP前后offline epoch4完全一致；源d253c91稳定。失败报告完整归档docs/evidence/t150-character-templates-live-01，T152独立核对。T153（原T150短期agent新有限任务）仅固定Manager镜像成员静态调查09，写manager-notices研究/工具/任务单，无实服权；root等待证据修复有界异步通知接收，不盲目忽略未知消息。
+
+T153 root补严格Manager09摘要接收、保留03独立结果与64通知/30秒边界；890 Python+全部默认JS通过、资源地图无跳过，docs/evidence/t153-offline.json。root固定Manager源20窗口复验通过；等待T152最终复审后冻结再做单次只读查询，不自动重试。

@@ -142,3 +142,6 @@ T145明确：匹配90在完整原前置下立即锁存rejected；此后即使有
 ## T148 Manager只读模板与关闭边界
 普通入图与creation_templates复用私有认证，00必须明确1/2之后才接受02角色列表；身份字节仅私有返回。creation_templates只用于独占离线账号，30秒主体边界，只03不05/06/Zone，成功返回公开解析字段和角色列表深拷贝。查询finally关闭自有连接，清_connecting。
 GameClient.close先同步关闭所有writer、撤销身份/写权限，再并行等待各连接close，最多CLOSE_TIMEOUT_SECONDS=2秒。超时/失败/取消锁存_close_wait_incomplete，后续close不能抹去；新connect/creation_templates显式重置。取消仍传播，错误脱敏OSError；超时返回但不能当作完整关闭证明。creation_templates若主体成功但清理不完整则ProtocolError；主体错误/取消不被清理OSError覆盖。只读探针必须验证关闭标记及各连接wait_closed返回。新打开连接遇已关闭状态不能注册/认证。
+
+
+T153实际查询差异：DB_Handle_MyGameData在02后另排09公会标记列表，03响应与09不保证跨线程总顺序。creation_templates等待03时严格识别09：gms_num:u8/more:0或1/count:u16LE+count×3B，当前server每块count<=600；只返回摘要kind/gms_num/more/entry_count，不记原始包，不声称完成guild序列/创建门禁。最多64条通知、主体30秒保持有界，未知opcode仍拒绝；03未赋值尾仍丢弃。T150第一轮真实查询正因先到09严格退出而失败，全部关闭/offline4保持，报告保留；必须修复后另冻结提交与源摘要再测，不改写旧失败。

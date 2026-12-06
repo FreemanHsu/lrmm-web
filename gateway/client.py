@@ -122,6 +122,8 @@ class GameClient:
         if self._connecting or self.zone is not None:
             raise ProtocolError('Client connection is already active')
         from character_creation import parse_creation_templates
+        from manager_notifications import guild_mark_notice
+        notices=[]
         self._connecting=True;self._closed=False;self._close_wait_incomplete=False;self.manager_login_result=None
         try:
             async with asyncio.timeout(30):
@@ -132,10 +134,17 @@ class GameClient:
                     body,_=await manager.recv()
                     if self._closed:raise ProtocolError('Client connection is closed')
                     if not body:continue
+                    if body[0]==9:
+                        # DB_Handle_MyGameData queues guild marks after 02.
+                        # Validate the entire known notification, retain its
+                        # summary, and keep waiting for the separate 03.
+                        if len(notices)>=64:raise ProtocolError('Too many Manager notifications')
+                        notices.append(guild_mark_notice(body))
+                        continue
                     if body[0]!=3:raise ProtocolError('Unexpected creation template response')
                     templates=parse_creation_templates(body)
                     result={'characters':copy.deepcopy(self.characters),'templates':templates,
-                            'manager_login_result':self.manager_login_result}
+                            'manager_login_result':self.manager_login_result,'manager_notices':notices}
                     break
         finally:
             try:

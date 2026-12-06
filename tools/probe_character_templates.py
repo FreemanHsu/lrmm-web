@@ -112,7 +112,18 @@ def public_result(value):
         require(type(row) is dict and all(type(row.get(k)) is int and 0 <= row[k] <= limit
                 for k, limit in (('slot', 255), ('type', 255), ('level', 65535))), 'public_result')
         chars.append({k: row[k] for k in ('slot', 'type', 'level')})
+    notices = value.get('manager_notices', [])
+    require(type(notices) is list and len(notices) <= 64, 'public_result')
+    summaries = []
+    for notice in notices:
+        require(type(notice) is dict and notice.get('kind') == 'guild_mark_list'
+                and type(notice.get('gms_num')) is int and 0 <= notice['gms_num'] <= 255
+                and type(notice.get('more')) is bool
+                and type(notice.get('entry_count')) is int and 0 <= notice['entry_count'] <= 600,
+                'public_result')
+        summaries.append({k: notice[k] for k in ('kind', 'gms_num', 'more', 'entry_count')})
     return {'templates': rows, 'characters': chars, 'character_count': len(chars),
+            'manager_notices': summaries,
             'occupied_slots': [row['slot'] for row in chars],
             'manager_login_result': manager_result(value.get('manager_login_result'))}
 

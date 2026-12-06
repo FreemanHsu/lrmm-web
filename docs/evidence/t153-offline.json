@@ -1,0 +1,27 @@
+{
+  "baseline": "d253c9130ceeee506abf596d179328eb6cb09da1",
+  "scope": "T153 Manager09 compatibility, offline only",
+  "default_command": "sh scripts/test.sh",
+  "python_tests": 890,
+  "default_js": "all configured checks passed",
+  "asset_checks_skipped": false,
+  "log": "var/t153-default-tests.log",
+  "log_sha256": "3d9047f7d286b32bb2b3e5305d3af875030d7222346e59c12d1163c53aed3f8f",
+  "source_sha256": {
+    "gateway/client.py": "90d624a77e1d16b60f33bcd293f8fb4d6530203a8e2ffa372e3933bb849dbc2a",
+    "gateway/manager_notifications.py": "598870964c2144244745690d357e3b44fd5f6f9133adb0ec3e2f5261f701f89f",
+    "gateway/character_creation.py": "bbca0b14f72627b64b1545b2344cd07b6f4e4cb36010418c6caf3c7d759db7c6",
+    "tools/probe_character_templates.py": "8617f7bd9f6ffd2fa13d0f2ee35ca4b9e5516762bd25bc6a824cdfd90fcb59a5",
+    "tools/research_manager_notices.py": "27a12df67f0a080b37698442184437252948d60cfcfc887ccc4681b78f5150a5",
+    "tests/unit/test_client_creation_templates.py": "b2e95926512e4d006e1d53fe8fdda5d03dc282e99a24464e4f29c3c174bd02e5",
+    "tests/unit/test_character_template_probe.py": "8654ddd021139f8590a2da36abe5d7c915bacb6df8a158f026bdc323f1dcf302",
+    "tests/unit/test_manager_notifications.py": "b8d147663e2e34a773d43181d9b59ceffacd3990e12cb3578e3b9cfb432af26e"
+  },
+  "source_check": {
+    "command": ".venv/bin/python -B tools/research_manager_notices.py --full-source",
+    "windows": 20,
+    "result": "passed"
+  },
+  "live_before_fix": "docs/evidence/t150-character-templates-live-01/report.json",
+  "live_after_fix": "not executed"
+}

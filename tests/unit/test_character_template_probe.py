@@ -147,6 +147,19 @@ assert 'client' not in sys.modules and 'settings' not in sys.modules
         value['templates'][0]['type'] = 1
         self.assertEqual(synthetic_result()['templates'][0]['type'], 13)
 
+    def test_notice_summary_drops_entries_and_rejects_bad_metadata(self):
+        raw = synthetic_result()
+        raw['manager_notices'] = [dict(kind='guild_mark_list', gms_num=2, more=False,
+                                      entry_count=1, entries='UNNEEDED-DATA')]
+        result = probe.public_result(raw)
+        self.assertEqual(result['manager_notices'], [dict(kind='guild_mark_list', gms_num=2,
+                                                        more=False, entry_count=1)])
+        self.assertNotIn('UNNEEDED', json.dumps(result))
+        for field, value in (('gms_num', True), ('more', 0), ('entry_count', 601), ('kind', 'unknown')):
+            bad = synthetic_result()
+            bad['manager_notices'] = [{**raw['manager_notices'][0], field: value}]
+            with self.assertRaises(probe.ProbeFailure): probe.public_result(bad)
+
     def test_result_rejects_invalid_values_without_partial_output(self):
         for field, value in (('type', 16), ('points', 'SECRET'), ('luck', True)):
             raw = synthetic_result()

@@ -45,6 +45,23 @@ class ClientCreationTemplatesTests(unittest.IsolatedAsyncioTestCase):
  async def test_authentication_rejection_never_sends_template_query(self):
   with self.scenario(result=b'\0\3'),self.assertRaises(transport.LoginRejected):await self.c.creation_templates()
   self.assertEqual([p[0] for p,_ in self.manager.attempts],[0]);self.assert_closed()
+ async def test_queued_guild_mark_notification_is_not_the_template_response(self):
+  with self.scenario(b'\x09\x03\0\0\0'):
+   self.manager.incoming.put_nowait(b'\x09\x03\0\x01\0\x34\x12\x05')
+   self.manager.incoming.put_nowait(self.template)
+   value=await self.c.creation_templates()
+  self.assertEqual(value['manager_notices'],[
+   dict(kind='guild_mark_list',gms_num=3,more=False,entry_count=0),
+   dict(kind='guild_mark_list',gms_num=3,more=False,entry_count=1)])
+  self.assertEqual(value['templates'][0]['type'],0);self.assert_closed();self.assert_readonly()
+ async def test_bad_or_excessive_notifications_fail_without_resending(self):
+  for body in (b'\x09',b'\x09\0\x02\0\0',b'\x09\0\0\x01\0',b'\x09\0\0\0\0extra'):
+   with self.scenario(body),self.assertRaises(ValueError):await self.c.creation_templates()
+   self.assert_closed();self.assert_readonly()
+  with self.scenario(b'\x09\0\0\0\0'):
+   for _ in range(64):self.manager.incoming.put_nowait(b'\x09\0\0\0\0')
+   with self.assertRaises(transport.ProtocolError):await self.c.creation_templates()
+  self.assert_closed();self.assert_readonly()
  async def test_character_list_without_explicit_authentication_is_rejected(self):
   with self.scenario(result=b'\x02\x00'),self.assertRaises(transport.LoginRejected):
    await self.c.creation_templates()

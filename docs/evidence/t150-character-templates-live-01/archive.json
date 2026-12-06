@@ -1,0 +1,10 @@
+{
+  "source": "var/t150-character-templates-live-01/report.json",
+  "report_sha256": "c64c301bd7b18c75caf682c3a2bbcc0a7ec07ffbed5ed04486597fd9ce94ba68",
+  "result": "failed: Manager09/5B preceded03 response; no templates accepted",
+  "actual_game_server": true,
+  "gameplay_or_asset_operation": false,
+  "gateway_loaded_commit": "551e7ee",
+  "probe_commit": "d253c9130ceeee506abf596d179328eb6cb09da1",
+  "closure": "both close_returned, incomplete false, gateway offline4 unchanged"
+}
