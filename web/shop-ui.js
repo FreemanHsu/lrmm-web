@@ -19,7 +19,7 @@ class ShopUI {
  sync(state){
   this.generation++;this.stateVersion++;this.reset();this.world=state.world;
   this.flow=state.shop_session||{};this.capabilities=state.shop_capabilities||{};this.purchase=this.validOperation(state.world?.shop_operation)?{...state.world.shop_operation}:null;
-  this.status(this.flow.uncertain?'目录结果未明，请等待权威状态恢复；不会自动重发。':this.flow.pending?.closed?'目录已关闭，等待旧回复结束。':this.flow.pending?'正在等待服务器目录。':this.flow.catalog?'已同步只读目录。':'靠近商店后选择并打开只读目录。');this.paint();
+  this.status(this.flow.uncertain?'目录结果未明，请等待权威状态恢复；不会自动重发。':this.flow.pending?.closed?'目录已关闭，等待旧回复结束。':this.flow.pending?'正在等待服务器目录。':this.flow.catalog?'已同步商品目录。':'靠近商店后选择并打开商品目录。');this.paint();
  }
  supported(n){return !!this.capabilities[n?.resource]?.open&&this.world?.map===this.capabilities[n?.resource]?.map&&n?.kind===5&&Number.isInteger(n.id)&&n.id>=0&&n.id<=63&&n.key===`5:${n.id}`}
  matches(active){const n=this.world?.entities[`5:${active?.npc}`];return !!active&&this.supported(n)&&n.resource===active.resource}
@@ -43,7 +43,7 @@ class ShopUI {
   const c=this.context(),request_id=crypto.randomUUID(),intent={request_id,npc:n.id,resource:n.resource};
   const resync=!!this.v.live.motion?.get(0)?.position_requires_resync;
   this.openFlight=intent;if(!resync)this.intent=intent;
-  this.status(resync?'正在同步战斗后的位置；恢复后请重新选择商店。':'正在请求只读目录。');this.paint();
+  this.status(resync?'正在同步战斗后的位置；恢复后请重新选择商店。':'正在请求商品目录。');this.paint();
   try{
    const result=await this.v.live.post(resync?'/api/resync':'/api/shop/open',resync?{epoch:c.epoch}:{epoch:c.epoch,request_id,npc_key:n.key,expected_resource:n.resource});
    if(!this.unchanged(c))return;
@@ -90,7 +90,7 @@ class ShopUI {
    if(this.flow.pending?.closed)this.hidden.add(this.flow.pending.request_id);
    // An authoritative state supersedes local HTTP work, including another tab's intent.
    this.intent=null;this.openFlight=null;
-   this.status(this.flow.uncertain||status==='unconfirmed'?'目录结果未明，请等待权威状态恢复；不会自动重发。':this.flow.pending?.closed?'目录已关闭，等待旧回复结束。':this.flow.pending?'正在等待服务器目录。':this.flow.catalog&&!this.hidden.has(this.flow.catalog.request_id)?'已收到只读目录；仅供查看。':'目录已关闭；未发送游戏取消包。');
+   this.status(this.flow.uncertain||status==='unconfirmed'?'目录结果未明，请等待权威状态恢复；不会自动重发。':this.flow.pending?.closed?'目录已关闭，等待旧回复结束。':this.flow.pending?'正在等待服务器目录。':this.flow.catalog&&!this.hidden.has(this.flow.catalog.request_id)?'已收到商品目录；可操作商品以按钮为准。':'目录已关闭；未发送游戏取消包。');
   }
   // Entity events only validate the existing projection; they never create receipts.
   this.paint();

@@ -55,3 +55,7 @@ root主审通过且完成加载版本核验后，先离线运行 `--print-source
 
 ## root启动受阻
 代码976ccc5已加载自有HTTP96304，脚本c8c645f与digest a8be42b702684c9eaab042d481c524e66cda214c67b4d530d8c3b048920906a9已主审；T098购买前SQL通过。真实执行命令在CreateProcess前被auto-review拒绝，未运行脚本、未登录、未发送9D或扣款。理由：游戏金币购买/背包写入为不可完全回滚经济变更，review把用户“购买付费内容先确认”视为本次需具体批准。已问用户是否允许一件806/100游戏GP，无现实支付/不使用，等待答复；不得改用间接路径规避。
+
+用户已明确许可1件/100GP后，root以fd1e304新网关HTTP2490执行：PASS，仅一条9D，真实85新空槽17/806×1及BE金币4172224935→4172224835双证；取消零购买，同ID/旧epoch不重发，同epoch刷新及正常重登无重复。原8宠/30物品保持，新总31items。最终offline epoch9。源码bundle2e75e071bf8ad6e2a904dcfb54260ed78728122a196002710a11b957e1082ccf稳定。T098after固定只读SQL已PASS，原serial/属性保持、新806正serial唯一、扣100GP，console退出。证据t099-shop-purchase-live.json和t098-shop-purchase-after.json；无真实拒绝/partial/第二笔。T115独立复核进行。截图里陈旧只读目录文案另行修正，不能改写本次截图。
+
+实测后文字修正：root目视截图发现shop-status仍称只读/仅供查看，与已开放购买按钮矛盾。改为商品目录及以可操作按钮为准，原能力限制说明保留。此修正发生在T099源指纹之后；不重写实测报告、截图，不重购来验证文案。

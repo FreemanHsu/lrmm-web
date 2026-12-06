@@ -49,3 +49,5 @@ python3 -B tools/check_shop_purchase_save.py --setup-doc "$SETUP_DOC" --report v
 ## root现服追加
 首次902字节结构查询未返回可解析结果，保留t098-shop-purchase-before-failed.json；随后短SELECT常量第一次报1045、退出后第二次成功并正常退出，说明不能据第一次失败断定凭据失效。helper增加白名单timeout阶段诊断，未输出raw console/凭据。根因未完全证明，长命令/控制台输入时序为候选。改用固定短schema名称/类型编码查询（仅两张表metadata，LIMIT128），在本地映射为原数值结构；15字段和缺列拒绝合成复验通过。
 现服短查询before PASS：schema校验、8宠serial与T036一致，30原物品槽/种/数量与T090/T036一致，新取得30物品serial基线；4172224935 GP与实服一致。console已正常退出，HTTP96304保持offline epoch0。证据docs/evidence/t098-shop-purchase-before.json；无购买/使用/数据库写入。SQL租约释放。
+
+T099获用户单件许可并实服成交后，root执行after：PASS，固定schema相同，原8pet serial/位置及30item serial/稳定字段完整，新806slot17×1、serial7716259040861298689普通零属性，金币4172224835，扣款恰100GP。正常下线与SQL一致、console已退出，SQL租约释放。证据docs/evidence/t098-shop-purchase-after.json。
