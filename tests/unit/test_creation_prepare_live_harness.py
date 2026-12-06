@@ -26,6 +26,7 @@ probe = load()
 def waiting(prepared=False):
     counts = {f'manager:{d}:{op}': 1 for d in ('send', 'receive') for op in (0, 2)}
     counts['manager:receive:9'] = 2
+    counts['manager:receive:7'] = 1
     value = dict(epoch=17, selection_id=5, status='waiting', characters=[dict(probe.TARGET,
         stats=[4, 4, 4], status=0, status_time=0, pets=[], tail='SECRET')])
     if prepared:
@@ -214,11 +215,16 @@ class CreationPrepareHarnessTests(unittest.TestCase):
             if opcode not in (100, 105):
                 with self.subTest(zone=opcode), self.assertRaises(probe.helper.HarnessFailure):
                     probe.audit_packets({**online, f'zone:send:{opcode}': 1}, True, True)
-        for change in ({'manager:receive:5': 1}, {'manager:receive:4': 1}, {'manager:receive:9': 65},
+        for change in ({'manager:receive:7': 0}, {'manager:receive:7': 2}, {'manager:receive:5': 1}, {'manager:receive:4': 1}, {'manager:receive:9': 65},
                        {'manager:send:3': 2}, {'manager:receive:3': 0}, {'manager:receive:2': 2},
                        {'manager:receive:0': True}, {'manager:receive:88': 1}, {'zone:receive:101': 1}):
             with self.subTest(change=change), self.assertRaises(probe.helper.HarnessFailure):
                 probe.audit_packets({**ready, **change}, True)
+
+    def test_historical_t158_manager07_profile(self):
+        report = json.loads((probe.ROOT / 'docs/evidence/t158-character-selection-live-01/report.json').read_text())
+        row = next(row for row in report['steps'] if row['step'] == 'first_waiting')
+        probe.audit_packets(row['packet_counts'])
 
     def test_redaction_discards_auth_and_unknown_original_list_fields(self):
         state = waiting(True)

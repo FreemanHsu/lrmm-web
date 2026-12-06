@@ -1,0 +1,8 @@
+{
+  "source": "var/t175-creation-prepare-live-01",
+  "files": {
+    "report.json": "516b946f64a55f1f4e0464e69e9660823e817e110a7eb6a9e36e2fd22110df67",
+    "root-after-cleanup.json": "4e517cea96e32ef66bf2a423ac9fff8c32a97416d4bf34f905238f62ce4a6ec3"
+  },
+  "root_review": "Actual failure retained; authenticated07 omitted by harness. Own full cleanup, no03/04/05/06/Zone."
+}

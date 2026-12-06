@@ -64,3 +64,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/unit -p test_cre
 还通过真实main中的guard闭包，用完全mock的浏览器和HTTP，在login刚派发后抛外部异常，分别验证自有正常清理、替代epoch、retry漂移、替代mode、complete=false五分支；实际socket和subprocess均阻断，报告无SECRET，所有分支保留failed。此测试不证明真实Chrome调度或正常实服流程。
 
 T175尚待root独立审查、冻结加载与有限实服执行；工具准备和上述mock通过不替代这些步骤。
+
+## root首轮实际失败与修正
+冻结f0c75fe/source a59682ff454c5717871e14c67d4c37953d3707c648d588c19c5cdda665c663a7，Chrome真实登录后，工具在waiting验证因漏列认证阶段07失败；未发03/04/05/06，无Zone，cleanup完整login/manager并offline2、retry0。T158所有waiting/online计数已有相同receive7=1；因此修正工具为恰好一次07，并增加真实历史计数回归，不修改网关认证或放宽未知opcode。该计数不证明07正文语义。失败报告保留，后续另轮验收。

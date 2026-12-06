@@ -86,12 +86,15 @@ def audit_packets(counts, prepared=False, selected=False):
                     ({'manager:send:3'} if prepared else set()) |
                     ({'manager:send:6'} if selected else set()), 'Unexpected Manager send')
         if key.startswith('manager:receive:') and count:
-            require(key.rsplit(':', 1)[1] in {'0', '2', '3', '6', '9', 'None'}, 'Unexpected Manager receive')
+            require(key.rsplit(':', 1)[1] in {'0', '2', '3', '6', '7', '9', 'None'}, 'Unexpected Manager receive')
         if key.startswith('zone:') and not selected:
             require(count == 0, 'Zone activity before explicit selection')
     for direction in ('send', 'receive'):
         for opcode, expected in ((0, 1), (2, 1), (3, int(prepared)), (4, 0), (5, 0), (6, int(selected))):
             require(counts.get(f'manager:{direction}:{opcode}', 0) == expected, 'Manager opcode count differs')
+    # T158 and T175-01 both observe one authentication-phase07 before00.
+    # This is a bounded historical profile, not a claim about07 payload semantics.
+    require(counts.get('manager:receive:7', 0) == 1, 'Exactly one authentication-phase07 required')
     require(counts.get('manager:receive:9', 0) <= 64, 'Queued09 bound exceeded')
     if selected:
         helper.audit_packets(counts, online=True)
