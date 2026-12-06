@@ -32,3 +32,5 @@ web/*
 !web/skill-ui.js
 
 !web/selfheal-presentation.js
+
+!web/shop-ui.js

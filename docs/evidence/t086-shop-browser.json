@@ -1,0 +1,73 @@
+{
+  "status": "passed",
+  "offline": true,
+  "synthetic": true,
+  "actual_game_server": false,
+  "source_sha256": {
+    "web/shop-ui.js": "d04c6ceae1db3fa9aa8a542cd170d27d8b374b2576842af4a844a9226c38c01e",
+    "web/live-connection.js": "6f2ad9c1da6e57c65fdbe9a34fb390e2a088f1babe40e8831c0194a824905902",
+    "web/world-player.js": "ae84195297ae18aee28c7ffc70bd8e5a86a4e44bf213272403cdbe9b2fccba8c",
+    "web/index.html": "8b97c7a80e37b766755a4c53a929eef8849050f014a20038480b6c532297c6a6",
+    "gateway/shop_session.py": "7ba630bc005968fdf411c1a5b28763b742c8d11e7474b1e8e82dc0e1a7112938",
+    "gateway/standalone.py": "24de622a110758e6e7119e833a6f5ab7b358316a2e63225b7df35691fc16f716",
+    "tests/browser/test_shop_browser.py": "849db8e54653bb29e640c2c9aaadb50993b5962a2a067d48ee53b381529f0e74"
+  },
+  "errors": [],
+  "forbidden": [],
+  "steps": [
+    "Actual buttons issue one synthetic read and local close; late received catalog cannot reopen hidden request",
+    "Current-stream catalog renders server rows, unknown kind and u32; text is literal; old/future epoch events ignored",
+    "T087 regression: replacing existing A with pending B then close before pending SSE binds B; late result stays hidden",
+    "NPC removal hides invalid catalog; reconnect/new snapshot sends no automatic read or purchase"
+  ],
+  "browser": "159.0.8154.58",
+  "api_requests": 0,
+  "synthetic_posts": [
+    {
+      "path": "/api/shop/open",
+      "obj": {
+        "epoch": 86,
+        "request_id": "2b7de162-1020-4e27-880d-bbecbbc1265f",
+        "npc_key": "5:7",
+        "expected_resource": 90
+      }
+    },
+    {
+      "path": "/api/shop/close",
+      "obj": {
+        "epoch": 86,
+        "request_id": "2b7de162-1020-4e27-880d-bbecbbc1265f"
+      }
+    },
+    {
+      "path": "/api/shop/open",
+      "obj": {
+        "epoch": 86,
+        "request_id": "39031623-5c47-4c7c-9914-318e57e904bf",
+        "npc_key": "5:7",
+        "expected_resource": 90
+      }
+    },
+    {
+      "path": "/api/shop/open",
+      "obj": {
+        "epoch": 86,
+        "request_id": "f3eb806a-6dcc-4237-9030-be58ca9b7e2a",
+        "npc_key": "5:7",
+        "expected_resource": 90
+      }
+    },
+    {
+      "path": "/api/shop/close",
+      "obj": {
+        "epoch": 86,
+        "request_id": "f3eb806a-6dcc-4237-9030-be58ca9b7e2a"
+      }
+    }
+  ],
+  "source_hashes_stable": true,
+  "limits": [
+    "Synthetic directory only, not live9C or trade evidence",
+    "Original Windows shop rendering and native gestures not verified"
+  ]
+}

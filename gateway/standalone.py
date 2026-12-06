@@ -11,6 +11,7 @@ from equipment import equipment_event
 from skills import skill_list,skill_points
 from shop import gold_update
 from skill_session import SkillSession
+from shop_session import ShopSession,shop_capabilities
 from inventory_ops import InventoryMove,move_request
 from consumables import HpItemUse,hp_use_request
 from npc import npc_request,system_message
@@ -23,7 +24,7 @@ from movement_guard import reported_near
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(SkillSession,Bridge):
+class StandaloneBridge(ShopSession,SkillSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -34,12 +35,13 @@ class StandaloneBridge(SkillSession,Bridge):
   self.capture_packets=capture_packets
   self.inventory_intent=None;self.inventory_requests={}
   self.pet_snapshot=PetSnapshot();self.skill_change_resync=False;self.init_skill_session()
-  self.gold_context=None
+  self.gold_context=None;self.init_shop_session()
   self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
  def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
  def set_phase(self,phase,**data):
   self.phase=phase
   if phase!='online':
+   self.invalidate_shop_phase()
    self.gold_context=None
    self.invalidate_skill()
    self.ready=False;self.pending=None;self.pet_snapshot=PetSnapshot();self.skill_change_resync=True
@@ -53,7 +55,7 @@ class StandaloneBridge(SkillSession,Bridge):
    'latest':list(self.latest.values()),'bridge_ms':now(),'map':self.world['map']if self.world else None,
    'delay_ms':self.delay_ms,'pending':self.pending,'metrics':self.metrics[-40:],
    'last_event_id':self.serial,'dropped_old_updates':self.dropped_old_updates,
-   'transition':self.transition,'transitions':self.transitions,'dialog':self.dialog,'npc_session':self.dialog_session.view(),'npc_capabilities':capabilities(),'packet_counts':self.packet_counts,
+   'transition':self.transition,'transitions':self.transitions,'dialog':self.dialog,'npc_session':self.dialog_session.view(),'npc_capabilities':capabilities(),'shop_session':self.shop_session.view(),'shop_capabilities':shop_capabilities(),'packet_counts':self.packet_counts,
    'transport':{'manager_login_result':getattr(self.client,'manager_login_result',None),'zone_port':getattr(self.client,'zone_port',None),'zone_connections':getattr(self.client,'zone_connections',0),'handoffs':getattr(self.client,'handoffs',[])}}
  def trace(self,direction,role,opcode,size):
   # No packet contents, session IDs, passwords, or tickets in logs/API.
@@ -141,7 +143,7 @@ class StandaloneBridge(SkillSession,Bridge):
    self.world=map_entry(b,t);self.characters=self.client.characters
    self.gold_context=(self.epoch,self.client,self.world)
    self.world.update(inventory={'pocket':{},'equipment':{}},drops={},drop_generation=0,combat={'target':None,'events':[]},pickup_pending={},inventory_operation=None,npc_block_centers=[],pets_snapshot_complete=False,skills=[],skill_points=None,skills_snapshot_complete=False)
-   self.reset_skill_entry()
+   self.reset_skill_entry();self.reset_shop_entry()
    p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0,'position_valid':True}}
    self.motion_proof=True;self.motion_seen_targets={tuple(p['cell'])};self.motion_refresh=None;self.motion_attack_tainted=False
    self.emit('entry',map=self.world['map'],cell=p['cell'],budget=p['budget'],entity_id=p['entity_id'],server_tick=self.world['clock']['server_tick'])
@@ -172,7 +174,7 @@ class StandaloneBridge(SkillSession,Bridge):
     self.latest[slot]={'slot':slot,'cell':cell,'target':cell,'budget':pet['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0}
   elif op in (0x6a,0x6b,0x6c) and self.world:
    e=entity_entry(b);e['received_ms']=t;previous=self.world['entities'].get(e['key'])
-   if e['kind']==5 and previous and previous['resource']!=e['resource']:self.invalidate_npc(e['key'])
+   if e['kind']==5 and previous and previous['resource']!=e['resource']:self.invalidate_npc(e['key']);self.invalidate_shop_npc(e['key'])
    self.world['entities'][e['key']]=e
    self.remember_npc_block(e)
    self.emit('entity',entity=dict(e))
@@ -196,7 +198,7 @@ class StandaloneBridge(SkillSession,Bridge):
    # 0x403040: same kind/id/direction packing as 0x6a, not ground-item opcode 0x71.
    key=f'{identity>>13}:{(identity>>3)&1023}';self.world['entities'].pop(key,None);self.emit('entity_removed',key=key)
    if self.world['combat']['target']==key:self.world['combat']['target']=None
-   self.invalidate_npc(key)
+   self.invalidate_npc(key);self.invalidate_shop_npc(key)
   elif op==0x68 and self.world:
    self.world['inventory']=inventory_entry(b)
    self.pet_snapshot.finish();self.world['pets_snapshot_complete']=True
@@ -289,6 +291,8 @@ class StandaloneBridge(SkillSession,Bridge):
   elif op==0xf3 and self.world:
    message=system_message(b)
    self.emit('system_message',**message,message=f"服务器系统提示 {message['message_id']}"+(f"（参数 {message['args']}）" if message['args'] else '')+'；操作结果仍以服务器同步为准。')
+  elif op==0x9c and self.world:self.observe_shop_catalog(b,t)
+  elif op==0x52 and self.world:self.observe_shop_notice(b,t)
   elif op==0xa7 and self.world:
    parsed=npc_dialog(b);entity=self.world['entities'].get(f"5:{parsed['npc']}")
    result=self.dialog_session.receive(parsed,entity['resource'] if entity else None)
@@ -372,7 +376,7 @@ class StandaloneBridge(SkillSession,Bridge):
   async with self.request_lock:
    if epoch is not None and epoch!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
    if not self.ready or not self.client:raise ValueError('独立会话尚未完成入图')
-   self.check_skill_idle()
+   self.check_skill_idle();self.check_shop_idle()
    if self.pending:raise ValueError('等待上一条服务器确认')
    if isinstance(self.inventory_intent,CorePickup):raise ValueError('请等待核心拾取结果同步')
    if self.dialog_session.pending or self.dialog_session.uncertain:raise ValueError('请等待NPC对话结果同步')
@@ -428,7 +432,7 @@ class StandaloneBridge(SkillSession,Bridge):
   if self.client and self.client.zone:self.client.zone.writer.transport.abort()
  async def move_inventory(self,obj,kind='move'):
   async with self.request_lock:
-   self.check_skill_idle()
+   self.check_skill_idle();self.check_shop_idle()
    if obj.get('epoch')!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
    if not self.ready or not self.world or not self.client:raise ValueError('请等待重新入图')
    request_id=obj.get('request_id')
@@ -481,7 +485,7 @@ class StandaloneBridge(SkillSession,Bridge):
   return copy.deepcopy(self.inventory_requests[request_id])
  async def pickup_core(self,obj):
   async with self.request_lock:
-   self.check_skill_idle()
+   self.check_skill_idle();self.check_shop_idle()
    if obj.get('epoch')!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
    if not self.ready or not self.world or not self.client:raise ValueError('请等待重新入图')
    request_id=obj.get('request_id');expected=obj.get('expected')
@@ -520,7 +524,7 @@ class StandaloneBridge(SkillSession,Bridge):
   async with self.request_lock:
    if obj.get('epoch')!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
    if not self.ready or not self.world or not self.client:raise ValueError('请等待重新入图')
-   if path!='/api/npc/close':self.check_skill_idle()
+   if path!='/api/npc/close':self.check_skill_idle();self.check_shop_idle()
    flow=self.dialog_session
    if path=='/api/npc/close':
     # Closing only hides the local conversation; an in-flight request stays owned.
@@ -556,11 +560,12 @@ class StandaloneBridge(SkillSession,Bridge):
      if uncertain:self.publish_dialog(uncertain);self.reconcile_inventory()
    self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
+  if path in ('/api/shop/open','/api/shop/close'):return await self.shop_action(path,obj)
   if path=='/api/skill/self-heal':return await self.cast_self_heal(obj)
   if path=='/api/resync':
    async with self.request_lock:
     if obj.get('epoch')!=self.epoch or not self.ready or not self.client:raise ValueError('会话已变化，请等待同步')
-    self.check_skill_idle()
+    self.check_skill_idle();self.check_shop_idle()
     if self.inventory_intent or self.world['pickup_pending'] or self.dialog_session.pending:raise ValueError('请等待当前操作结束后同步')
     self.set_phase('reconnecting',reason='Requested authoritative position resync')
     self.client.zone.writer.transport.abort()
@@ -574,7 +579,7 @@ class StandaloneBridge(SkillSession,Bridge):
   if path=='/api/core/pickup':return await self.pickup_core(obj)
   if path in ('/api/attack','/api/stop','/api/pickup'):
    async with self.request_lock:
-    self.check_skill_idle()
+    self.check_skill_idle();self.check_shop_idle()
     if obj.get('epoch')!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
     if not self.ready or not self.world or not self.client:raise ValueError('请等待重新入图')
     if self.dialog_session.pending or self.dialog_session.uncertain:raise ValueError('请等待NPC对话结果同步')

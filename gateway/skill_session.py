@@ -71,7 +71,7 @@ class SkillSession:
    if not isinstance(request_id,str) or not 1<=len(request_id)<=80 or not all(c.isascii() and (c.isalnum() or c in '-_') for c in request_id):raise ValueError('无效技能操作编号')
    if request_id in self.skill_requests:return copy.deepcopy(self.skill_requests[request_id])
    if len(self.skill_requests)>=256:raise ValueError('本次会话技能请求已达上限，请重新登录')
-   self.check_skill_idle()
+   self.check_skill_idle();self.check_shop_idle()
    w=self.world;p=w['player'];stats=p.get('stats')
    if not w.get('skills_snapshot_complete') or not any(row['skill']==6 and row['level']==5 for row in w.get('skills',[])):raise ValueError('等待完整技能同步或尚未学会5级治愈术')
    if not isinstance(stats,list) or len(stats)!=14 or any(type(stats[i])is not int or not 0<=stats[i]<=65535 for i in (10,11,12,13)):raise ValueError('生命或MP状态未知，请重新同步')
