@@ -15,4 +15,7 @@
 `POST /api/inventory/move`: epoch、request_id、source_slot、target_slot、expected完整源记录；仅整堆→空槽。锁内重验epoch/快照/目标空闲；同ID不重发。同一会话最多保存256个ID，达到上限提示重登。实际协议无事务ID，仅双槽或全量状态后置条件确认，超时/不一致重登取全量。此时阻止拾取/新背包操作；旧操作不跨epoch重放。
 
 ## 当前外观缓存
-`tools/build_supported_avatars.py`默认从已审核非认证历史fixture构建组合；运行中按 `type:weaponItem:armorItem` 精确选择，缺失明确占位。图块宽高和anchor来自生成元数据（当前164×160/[82,120]），禁止写死160裁切。异步加载用当前session/stream有效性校验；颜色/效果/坐骑边界见T002/T008。
+`tools/build_supported_avatars.py`默认从已审核非认证历史fixture构建组合；运行中按 `type:weaponItem:armorItem:color` 精确选择，缺失明确占位。图块宽高和anchor来自生成元数据（当前164×160/[82,120]），禁止写死160裁切。异步加载用当前session/stream有效性校验；body layer1颜色按T010/T012 RGB565；es017按T008–T010，坐骑仍未覆盖。
+
+## 普通HP药水（待实服验收）
+`POST /api/inventory/use-hp` 接收epoch、request_id、source_slot、expected完整记录；固定普通3704/角色3/1个，不接受任意目标或数量。满HP仍允许并显示消耗提示，死亡或未知/不一致生命状态先同步。与移动和拾取共用资产操作锁/ID空间，HP与源减量都观察到才能confirmed；同值HP合法，不能凭HP增量反推因果。发送异常或确认不全只重取权威状态，不重发、不还原本地数量。迟到HTTP不能覆盖SSE确认或新会话状态。

@@ -35,17 +35,41 @@ try:
     if logged_in:
         send(p['system_user']);read_until(r'Password:');send(p['system_password'])
         read_until(r'\[root@[^\r\n]+# ')
-    # Bash read -s prevents the database password from being echoed or recorded.
-    command='read -s LRMM_DB_PASSWORD; export MYSQL_PWD="$LRMM_DB_PASSWORD"; mysql -u'+shlex.quote(p['db_user'])+' --batch --skip-column-names -e '+shlex.quote(p['query'])+'; LRMM_DB_STATUS=$?; unset MYSQL_PWD LRMM_DB_PASSWORD; printf "\\nLRMM_QUERY_DONE:%s\\n" "$LRMM_DB_STATUS"'
-    send(command);time.sleep(.3);send(p['db_password'])
+    if p.get('operation')=='server_fingerprint':
+        command='for LRMM_PID in $(pidof ZoneServer); do sha256sum /proc/$LRMM_PID/exe; done; sha256sum /root/mm2/server/zs1/ZoneServer; printf "\\nLRMM_QUERY_DONE:0\\n"'
+        send(command)
+    else:
+        # Bash read -s prevents the database password from being echoed or recorded.
+        command='read -s LRMM_DB_PASSWORD; export MYSQL_PWD="$LRMM_DB_PASSWORD"; mysql -u'+shlex.quote(p['db_user'])+' --batch --skip-column-names -e '+shlex.quote(p['query'])+'; LRMM_DB_STATUS=$?; unset MYSQL_PWD LRMM_DB_PASSWORD; printf "\\nLRMM_QUERY_DONE:%s\\n" "$LRMM_DB_STATUS"'
+        send(command);time.sleep(.3);send(p['db_password'])
     output=read_until(r'LRMM_QUERY_DONE:[0-9]+',15)
     match=re.search(r'LRMM_QUERY_DONE:([0-9]+)',output)
     if not match or match.group(1)!='0':raise RuntimeError('Read-only database query failed')
     rows=[list(map(int,line.strip().split('\t'))) for line in output.splitlines() if re.fullmatch(r'\d+\t\d+\t\d+\t\d+',line.strip())]
     if logged_in:send('exit')
-    print(json.dumps({'rows':rows,'read_only':True,'console_logged_out':logged_in}))
+    fingerprints=[{'sha256':match[0],'path':match[1]} for match in re.findall(r'(?m)^([a-f0-9]{64})\s+(/(?:proc/[0-9]+/exe|root/mm2/server/zs1/ZoneServer))\s*$',output)]
+    tabular_rows=[list(map(int,line.strip().split('\t'))) for line in output.splitlines() if re.fullmatch(r'-?\d+(?:\t-?\d+)+',line.strip())]
+    print(json.dumps({'rows':rows,'tabular_rows':tabular_rows,'fingerprints':fingerprints,'read_only':True,'console_logged_out':logged_in}))
 finally:s.close()
 '''
+
+
+def load_credentials(setup_doc):
+    text = subprocess.check_output(['textutil', '-convert', 'txt', '-stdout', str(setup_doc)]).decode()
+    system = re.search(r'系统登录账号为([^，。\s]+)，密码(?:为)?([^，。\s]+)', text)
+    database = re.search(r'数据库(?:登录|链接)账号为([^，。\s]+)，密码(?:为)?([^，。\s]+)', text)
+    if not system or not database:
+        raise ValueError('Unable to locate setup credentials; no values displayed')
+    return dict(system_user=system[1], system_password=system[2], db_user=database[1], db_password=database[2])
+
+
+def run_console(payload):
+    script = REMOTE.replace('PAYLOAD', repr(payload), 1)
+    process = subprocess.run(['ssh', '-o', 'BatchMode=yes', 'mini', 'python3', '-'], input=script,
+                             text=True, capture_output=True, timeout=50)
+    if process.returncode:
+        raise RuntimeError('Private read-only query failed; console output suppressed')
+    return json.loads(process.stdout)
 
 
 def main():
@@ -58,23 +82,12 @@ def main():
     if report.get('status') != 'passed' or not report.get('ended_offline'):
         raise ValueError('Expected a passed test ending with normal logout')
     expected = next(step['inventory'] for step in reversed(report['steps']) if step['inventory'])
-    text = subprocess.check_output(['textutil', '-convert', 'txt', '-stdout', str(args.setup_doc)]).decode()
-    system = re.search(r'系统登录账号为([^，。\s]+)，密码(?:为)?([^，。\s]+)', text)
-    database = re.search(r'数据库(?:登录|链接)账号为([^，。\s]+)，密码(?:为)?([^，。\s]+)', text)
-    if not system or not database:
-        raise ValueError('Unable to locate setup credentials; no values displayed')
+    credentials = load_credentials(args.setup_doc)
     query = (ROOT / 'docs/inventory-check.sql').read_text().strip()
     expected_query = 'SELECT item_idx,socket_type,socket_num,count FROM gamedata.u_item WHERE id_idx=1 AND hero_order=0 ORDER BY socket_type,socket_num;'
     if query != expected_query:
         raise ValueError('Inventory query differs from the reviewed read-only query')
-    payload = dict(system_user=system[1], system_password=system[2], db_user=database[1],
-                   db_password=database[2], query=query)
-    script = REMOTE.replace('PAYLOAD', repr(payload), 1)
-    process = subprocess.run(['ssh', '-o', 'BatchMode=yes', 'mini', 'python3', '-'], input=script,
-                             text=True, capture_output=True, timeout=50)
-    if process.returncode:
-        raise RuntimeError('Private read-only query failed; console output suppressed')
-    result = json.loads(process.stdout)
+    result = run_console({**credentials, 'query': query})
     rows = sorted(result['rows'])
     wanted = sorted([item['item'], kind, int(slot), item['count']]
                     for name, kind in [('pocket', 0), ('equipment', 2)]

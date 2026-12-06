@@ -13,6 +13,7 @@ class EntryTests(unittest.TestCase):
   self.assertEqual(s['player']['cell'],[73,78]);self.assertEqual(s['player']['budget'],5)
   self.assertEqual(s['player']['level'],200);self.assertNotEqual(s['player']['entity_id'],57)
   self.assertEqual(s['clock']['received_ms'],123)
+  self.assertEqual(s['player']['color'],8569);self.assertEqual(s['player']['appearance'],17)
   for n in range(len(packet)):
    with self.assertRaises((ValueError,IndexError)):map_entry(packet[:n],0)
  def test_active_and_stored_pets_are_distinct(self):

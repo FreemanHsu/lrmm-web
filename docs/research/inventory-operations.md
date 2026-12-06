@@ -1,5 +1,8 @@
 # T003 · 1707 背包操作协议与最小实施契约
 
+> 主agent后续核验（2026-12-06）：当前两个ZoneServer运行映像SHA与该参考副本完全一致，见[evidence/current-server-fingerprint.json](../evidence/current-server-fingerprint.json)。此前NPC“字段宽度差异”是关联到错误处理函数：0xA6分发表跳到HZC_Request_NPC_Quest@0x080dcc70，连续读两个u16，符合1707；读两个u8的Npc_Contact是0x9B。见[npc-dispatch-evidence.txt](npc-dispatch-evidence.txt)。下文保留首轮调查过程，不能继续把此线索当版本不一致证据。
+
+
 状态：**待验收**。2026-12-06，基线 `143063a1a999fe590d74010ddf374dbb3346bd84`。本次只做本地静态读取和合成字节检查；未登录、访问网关、移动资产、使用物品、修改旧项目或核验实服。
 
 建议首实现：**将一个完整堆移动到当前空背包槽**。1707 原客户端独立证实请求为 `83 00 src dst countLE16`；本地带符号服务端副本证实相同布局，以及源槽、目标槽依次发送 `0x85` 的实现。请求本身无流水号、物品 ID 或前置版本，不能靠它实现幂等。交换/拆分/合并均共用此请求，但首实现不开放。

@@ -12,6 +12,8 @@ if __name__ == '__main__':
     build_gameplay()
     from build_supported_avatars import build as build_avatars
     build_avatars()
+    from build_supported_effects import build as build_effects
+    build_effects()
     render()
     from stage_evidence import stage
     stage()

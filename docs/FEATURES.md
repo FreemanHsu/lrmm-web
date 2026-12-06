@@ -40,10 +40,10 @@
 |B05 NPC生命周期|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 tools/build_world.py; tools/build_gameplay_assets.py; gateway/entry.py; web/world-player.js|AN/INA/XMP/SCT/渲染|部分支持|待/待/待/待/待|仅已有局部实现，完整行为及当前实服验收待补|
 |B06 其他玩家生命周期|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 tools/build_world.py; tools/build_gameplay_assets.py; gateway/entry.py; web/world-player.js|AN/INA/XMP/SCT/渲染|未调查|待/待/待/待/待|无验收证据；保留范围，先查原版/服务端启用|
 |B07 怪物与宠物生命周期|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 tools/build_world.py; tools/build_gameplay_assets.py; gateway/entry.py; web/world-player.js|AN/INA/XMP/SCT/渲染|部分支持|待/待/待/待/待|仅已有局部实现，完整行为及当前实服验收待补|
-|B08 角色类型与实际装备外观|0x66 type + 0x68装备slot1/3选择资源|原EXE/INA/SCT定位见[T002](research/appearance-mapping.md)；hb018/hw024动态层已还原|精确组合缓存/实际图集/缺失明确占位|部分支持|72组合离线/未知组合拒绝/异步取消/实服重连通过/装备保存沿用T005|[T007](tasks/T007-avatar-build.md)；当前type0实服装备匹配通过；颜色、其他type及原版画面对比未完成|
+|B08 角色类型与实际装备外观|0x66 type/color + 0x68装备slot1/3|T002/T010/T012；仅body layer1按原RGB565染色|精确type/weapon/armor/color组合；缺失明确占位|部分支持|72方向动作离线/未知组合拒绝/异步取消/旧无染色版本实服恢复/待|新8569染色已实现未实服验证；其他type、坐骑、原版画面对照待补|
 |B09 坐骑与外观组合|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 tools/build_world.py; tools/build_gameplay_assets.py; gateway/entry.py; web/world-player.js|AN/INA/XMP/SCT/渲染|未调查|待/待/待/待/待|无验收证据；保留范围，先查原版/服务端启用|
 |B10 动作方向与战斗表现|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 tools/build_world.py; tools/build_gameplay_assets.py; gateway/entry.py; web/world-player.js|AN/INA/XMP/SCT/渲染|部分支持|待/待/待/待/待|仅已有局部实现，完整行为及当前实服验收待补|
-|B11 特效与投射物|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 tools/build_world.py; tools/build_gameplay_assets.py; gateway/entry.py; web/world-player.js|AN/INA/XMP/SCT/渲染|未调查|待/待/待/待/待|无验收证据；保留范围，先查原版/服务端启用|
+|B11 特效与投射物|已确认appearance17→es017；其他效果待盘点|特殊AN、INA白名单、25ms共享资源时钟与持久pose；T008–T010|20帧贡献像素、before-actor层；action1缺失no-op|部分支持|40组浏览器像素与参考一致/坏资源拒绝/待/待/不适用纯显示|RGB565参考通过；未完成原版动态截图、其他效果/投射物/完整姿态状态|
 |B12 声音音乐|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 tools/build_world.py; tools/build_gameplay_assets.py; gateway/entry.py; web/world-player.js|AN/INA/XMP/SCT/渲染|未调查|待/待/待/待/待|无验收证据；保留范围，先查原版/服务端启用|
 |B13 资源索引引用与按需加载|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 tools/build_world.py; tools/build_gameplay_assets.py; gateway/entry.py; web/world-player.js|AN/INA/XMP/SCT/渲染|部分支持|待/待/待/待/待|仅已有局部实现，完整行为及当前实服验收待补|
 
@@ -81,7 +81,7 @@
 |E02 普通随机掉落拾取|选地面物品→靠近拾取|0x70/71/77；0x81→87/85|物品目录/背包装备UI/权威槽位|部分支持|历(局部)/待/待/历(局部)/待|历史随机6162/107新增和堆叠，拒绝及恢复|
 |E03 背包移动与交换|原版背包拖放；当前开放整堆→空槽|0x83 type0/src/dst/count→源和目标0x85；失败可能0x68或静默|权威槽位/物品选择/空槽选择/取消|部分支持|本次实服正常/本地拒绝/取消/第一槽确认后断线/重登与SQL保存通过；服务端拒绝待补|[T005](tasks/T005-inventory-move.md)；988药水18→79→18无消耗，交换未开放|
 |E04 拆分合并|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 gateway/gameplay.py; web/gameplay-ui.js|物品目录/背包装备UI/权威槽位|未调查|待/待/待/待/待|无验收证据；保留范围，先查原版/服务端启用|
-|E05 物品使用|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 gateway/gameplay.py; web/gameplay-ui.js|物品目录/背包装备UI/权威槽位|未调查|待/待/待/待/待|无验收证据；保留范围，先查原版/服务端启用|
+|E05 物品使用|当前仅普通3704→角色3；满HP仍消耗1|84 slot03→BD角色HP+85源槽减1；T011/T013|可操作使用按钮、数量与HP权威确认|已实现未实服验证|离线正常/本地拒绝/取消/离线恢复/待|共享资产锁与ID；不完整确认重同步不重发；T015正在复核；其他物品未开放|
 |E06 背包整理|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 gateway/gameplay.py; web/gameplay-ui.js|物品目录/背包装备UI/权威槽位|未调查|待/待/待/待/待|无验收证据；保留范围，先查原版/服务端启用|
 |E07 装备穿脱限制属性与时效|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 gateway/gameplay.py; web/gameplay-ui.js|物品目录/背包装备UI/权威槽位|未调查|待/待/待/待/待|无验收证据；保留范围，先查原版/服务端启用|
 |E08 货币|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 gateway/gameplay.py; web/gameplay-ui.js|物品目录/背包装备UI/权威槽位|未调查|待/待/待/待/待|无验收证据；保留范围，先查原版/服务端启用|
@@ -139,7 +139,7 @@
 |I05 未确认经济操作核对|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 gateway/client.py; gateway/standalone.py; web/live-connection.js; scripts/test.sh|会话/状态/资源/测试环境|部分支持|历(局部)/待/待/历(局部)/待|仅已有局部实现，完整行为及当前实服验收待补|
 |I06 旧地图目标请求与迟到隔离|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 gateway/client.py; gateway/standalone.py; web/live-connection.js; scripts/test.sh|会话/状态/资源/测试环境|部分支持|历(局部)/待/待/历(局部)/待|仅已有局部实现，完整行为及当前实服验收待补|
 |I07 多标签多会话|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 gateway/client.py; gateway/standalone.py; web/live-connection.js; scripts/test.sh|会话/状态/资源/测试环境|未调查|待/待/待/待/待|无验收证据；保留范围，先查原版/服务端启用|
-|I08 密集实体与事件背压|SSE满队列与密集事件|HTTP /api/events；队列上限512|会话/状态/资源/测试环境|实施中|待/待/待/待/待；T004|代码发现静默脱订阅；T004修复中|
+|I08 密集实体与事件背压|SSE满队列、状态快照失败、浏览器离开|HTTP /api/events队列512；EOF清理与有限快照重试|网关队列/浏览器EventSource|部分支持|真实Chrome离线513事件溢出与快照失败恢复/关闭清理；密集实体待|T004/T016修复并通过；此项不代表真实密集游戏、长时或多浏览器通过|
 |I09 缓存内存释放与长时运行|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 gateway/client.py; gateway/standalone.py; web/live-connection.js; scripts/test.sh|会话/状态/资源/测试环境|未调查|待/待/待/待/待|无验收证据；保留范围，先查原版/服务端启用|
 |I10 浏览器兼容|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 gateway/client.py; gateway/standalone.py; web/live-connection.js; scripts/test.sh|会话/状态/资源/测试环境|未调查|待/待/待/待/待|无验收证据；保留范围，先查原版/服务端启用|
 |I11 可复现构建与资源版本|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 gateway/client.py; gateway/standalone.py; web/live-connection.js; scripts/test.sh|会话/状态/资源/测试环境|部分支持|待/待/待/待/待|仅已有局部实现，完整行为及当前实服验收待补|

@@ -34,15 +34,17 @@ def build():
     equipment = inventory_entry(next(b for b in packets(fixture) if b[:1] == b'\x68'))['equipment']
     folder = OUT / 'appearance'
     folder.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=folder, prefix='.build-') as temporary:
-        actor = build_avatar(CLIENT, temporary, player['type'], equipment['1']['item'], equipment['3']['item'])
-        shutil.copytree(temporary, folder / actor['key'], dirs_exist_ok=True)
+    for color in sorted({65535, player['color']}):
+        with tempfile.TemporaryDirectory(dir=folder, prefix='.build-') as temporary:
+            actor = build_avatar(CLIENT, temporary, player['type'], equipment['1']['item'], equipment['3']['item'], color)
+            shutil.copytree(temporary, folder / actor['key'], dirs_exist_ok=True)
     catalog = {}
     for path in sorted(folder.glob('*/avatar.json')):
         actor = json.loads(path.read_text())
-        key = f"{actor['character_type']}:{actor['equipment']['weapon']['item']}:{actor['equipment']['armor']['item']}"
+        key = f"{actor['character_type']}:{actor['equipment']['weapon']['item']}:{actor['equipment']['armor']['item']}:{actor.get('color',65535)}"
         runtime = {name: actor[name] for name in ('key', 'atlas', 'atlas_columns', 'tile_width', 'tile_height',
                    'anchor', 'character_type', 'equipment', 'limitations', 'supported')}
+        runtime['color'] = actor.get('color',65535)
         runtime['clips'] = [{k: v for k, v in clip.items() if k in ('action', 'direction', 'duration_ms')} |
                             {'steps': [{'tile': step['tile'], 'ms': step['ms']} for step in clip['steps']]}
                             for clip in actor['clips']]

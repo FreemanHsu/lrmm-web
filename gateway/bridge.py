@@ -99,7 +99,7 @@ class Bridge:
    writer.close()
    if upstream:upstream.close()
  async def http(self,reader,writer):
-  q=None
+  q=None;disconnect_task=None
   try:
    head=await asyncio.wait_for(reader.readuntil(b'\r\n\r\n'),5)
    lines=head.decode('latin1').split('\r\n');method,path,_=lines[0].split();headers={k.lower():v.strip()for k,v in (l.split(':',1) for l in lines[1:]if ':'in l)}
@@ -112,6 +112,15 @@ class Bridge:
    elif method=='GET' and path=='/api/state':await reply('200 OK',self.state())
    elif method=='GET' and path=='/api/events':
     q=asyncio.Queue(maxsize=512);self.listeners.add(q)
+    async def watch_disconnect():
+     # Waiting only for a heartbeat write can retain an abandoned stream for
+     # several TCP write cycles. GET has no body: EOF ends this subscription.
+     try:await reader.read(1)
+     except OSError:pass
+     self.listeners.discard(q)
+     while not q.empty():q.get_nowait()
+     q.put_nowait(None)
+    disconnect_task=self.task(watch_disconnect())
     writer.write(b'HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-store\r\nConnection: keep-alive\r\n\r\n');await writer.drain()
     while True:
      try:
@@ -138,6 +147,8 @@ class Bridge:
    else:await reply('404 Not Found',{'error':'Not found'})
   except (ValueError,OSError,asyncio.IncompleteReadError,asyncio.LimitOverrunError,asyncio.TimeoutError):pass
   finally:
+   if disconnect_task:
+    disconnect_task.cancel();await asyncio.gather(disconnect_task,return_exceptions=True)
    if q:self.listeners.discard(q)
    writer.close()
 class Session:

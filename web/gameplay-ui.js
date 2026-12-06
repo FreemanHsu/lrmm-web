@@ -10,6 +10,7 @@ class GameplayUI {
   document.getElementById('drop-pickup').onclick=()=>this.run(()=>this.pickup());
   document.getElementById('monster-list').onchange=e=>{this.selected=e.target.value||null;this.paint()};
   document.getElementById('drop-list').onchange=e=>{this.selectedDrop=e.target.value||null;this.paint()};
+  document.getElementById('inventory-use-hp').onclick=()=>this.run(()=>this.useHp());
   document.getElementById('inventory-move').onclick=()=>this.run(()=>this.moveInventory());
   document.getElementById('inventory-cancel').onclick=()=>{this.inventorySelection=null;this.inventoryDestination=null;this.inventoryNote('已取消选择；未发送移动请求。');this.paint()};
   document.getElementById('bag-grid').onclick=e=>{const cell=e.target.closest('[data-slot]');if(cell)this.selectInventory(Number(cell.dataset.slot))};
@@ -18,7 +19,7 @@ class GameplayUI {
  name(resource){return GAME_CATALOG.monsters[resource]?.name||`外观 ${resource}`}
  itemName(d){return d.kind===1?`${this.name(d.item)}核心（暂不支持拾取）`:GAME_CATALOG.items[d.item]?.name||`物品 ${d.item}`}
  async post(path,data){if(!this.v.live.ready)throw Error('连接未就绪');return this.v.live.post(path,{...data,epoch:this.v.live.epoch})}
- async run(fn){if(this.busy)return;this.busy=true;this.paint();try{await fn()}catch(e){this.note(e.message)}finally{this.busy=false;this.paint()}}
+ async run(fn){if(this.busy)return;const world=this.world,epoch=this.v.live.epoch,valid=()=>this.world===world&&this.v.live.epoch===epoch;this.busy=true;this.paint();try{await fn()}catch(e){if(valid())this.note(e.message)}finally{if(valid()){this.busy=false;this.paint()}}}
  note(s){document.getElementById('battle-status').textContent=s}
  sync(world){this.inventorySelection=null;this.inventoryDestination=null;this.generation++;this.world=world;this.selected=null;this.selectedDrop=null;this.busy=false;this.attacks.clear();this.fighting.clear();this.hits=[];this.log=[];this.paint();this.note('已从服务器重建战斗、地面物品和背包；请选择怪物。');this.inventoryNote('背包已从服务器同步。点击物品，再选择一个空槽。')}
  clear(){this.sync(null);this.note('连接变化，已清除旧目标与操作；等待入图。')}
@@ -27,7 +28,8 @@ class GameplayUI {
   const w=this.world;if(!w)return;
   if(e.type==='inventory')w.inventory=e.inventory;
   if(e.type==='inventory_delta'){if(e.item)w.inventory.pocket[e.slot]=e.item;else delete w.inventory.pocket[e.slot];this.note(`服务器确认背包槽位 ${e.slot}：${e.item?this.itemName(e.item)+' × '+e.item.count:'已清空'}`)}
-  if(e.type==='inventory_operation'){w.inventory_operation=e.operation;const messages={pending:'已发送移动请求，等待服务器确认两个槽位。',confirmed:'服务器已确认整堆移动。',rejected:'服务器返回的背包未改变，移动未完成。',conflict:'背包结果与请求不一致，正在重新同步；不会自动重发。',unconfirmed:'未收到完整确认，正在重新同步；不会自动重发。'};this.inventoryNote(messages[e.operation.status]||'正在同步背包');if(e.operation.status!=='pending'){this.inventorySelection=null;this.inventoryDestination=null}}
+  if(e.type==='inventory_operation'){w.inventory_operation=e.operation;const messages={pending:'已发送移动请求，等待服务器确认两个槽位。',confirmed:'服务器已确认整堆移动。',rejected:'服务器返回的背包未改变，移动未完成。',conflict:'背包结果与请求不一致，正在重新同步；不会自动重发。',unconfirmed:'未收到完整确认，正在重新同步；不会自动重发。'};if(e.operation.kind==='use_hp'){messages.pending='已发送药水请求，等待服务器同步生命值与数量。';messages.confirmed='服务器已确认消耗1瓶HP药水，生命值已同步。'}this.inventoryNote(messages[e.operation.status]||'正在同步背包');if(e.operation.status!=='pending'){this.inventorySelection=null;this.inventoryDestination=null}}
+  if(e.type==='system_message')this.note(e.message);
   if(e.type==='drop')w.drops[e.drop.id]=e.drop;
   if(['drop_removed','pickup'].includes(e.type)){delete w.drops[e.drop_id];delete w.pickup_pending[e.drop_id];if(String(e.drop_id)===this.selectedDrop)this.selectedDrop=null;if(e.type==='pickup')this.note('服务器已确认拾取，地面物品已移除。')}
   if(e.type==='pickup_requested')w.pickup_pending[e.drop_id]=true;
@@ -72,9 +74,16 @@ class GameplayUI {
  selectInventory(slot){
   if(!this.world||!this.v.live.ready||this.busy||this.world.inventory_operation?.status==='pending')return;
   const item=this.world.inventory.pocket[slot];
-  if(item){this.inventorySelection={source_slot:slot,expected:JSON.parse(JSON.stringify(item))};this.inventoryDestination=null;this.inventoryNote(`已选择槽 ${slot} 的 ${this.itemName(item)} × ${item.count}；请选择空槽。`)}
+  if(item){this.inventorySelection={source_slot:slot,expected:JSON.parse(JSON.stringify(item))};this.inventoryDestination=null;this.inventoryNote(`已选择槽 ${slot} 的 ${this.itemName(item)} × ${item.count}；可选择空槽移动${item.item===3704?'，或使用1瓶回复角色HP（满血也会消耗）':''}。`)}
   else if(this.inventorySelection){this.inventoryDestination=slot;this.inventoryNote(`整堆从槽 ${this.inventorySelection.source_slot} 移至 ${slot}，点击“移动整堆”发送。`)}
   this.paint();
+ }
+ async useHp(){
+  const selection=this.inventorySelection;if(selection?.expected.item!==3704)throw Error('请选择普通HP补充药水');
+  const epoch=this.v.live.epoch,generation=this.generation;
+  const result=await this.post('/api/inventory/use-hp',{...selection,request_id:crypto.randomUUID()});
+  if(epoch!==this.v.live.epoch||generation!==this.generation)return;
+  if(result.status==='pending'&&!(this.world?.inventory_operation?.request_id===result.request_id&&this.world.inventory_operation.status!=='pending'))this.inventoryNote('药水请求已发送，等待服务器生命值和数量确认。');
  }
  async moveInventory(){
   const selection=this.inventorySelection,target=this.inventoryDestination;
@@ -83,7 +92,7 @@ class GameplayUI {
   const result=await this.post('/api/inventory/move',{...selection,target_slot:target,request_id:crypto.randomUUID()});
   if(epoch!==this.v.live.epoch||generation!==this.generation)return;
   // The response is a request status; it never changes the displayed pocket.
-  if(result.status==='pending')this.inventoryNote('请求已发送，等待服务器确认；物品尚未在页面移动。');
+  if(result.status==='pending'&&!(this.world?.inventory_operation?.request_id===result.request_id&&this.world.inventory_operation.status!=='pending'))this.inventoryNote('请求已发送，等待服务器确认；物品尚未在页面移动。');
  }
  paint(){
   const $=id=>document.getElementById(id),w=this.world,ready=!!w&&this.v.live.ready;
@@ -97,6 +106,7 @@ class GameplayUI {
   $('actor-health').textContent=w?[`角色 ${w.player.hp}/${w.player.max_hp} · ${w.player.hp===0?'死亡':this.fighting.has(3)?'接近／攻击中':'待命'}`,...Object.values(w.pets).filter(p=>p.storage===0).map(p=>`宠物${p.slot+1} ${this.name(p.resource)} ${p.hp}/${p.max_hp} · ${p.hp===0?'死亡':this.fighting.has(p.slot)?'接近／攻击中':'跟随'}`)].join('　｜　'):'未连接真实服务器';
   $('combat-log').textContent=this.log.join('\n')||'普通攻击结果将在这里显示';
   const inventoryBusy=this.busy||w?.inventory_operation?.status==='pending';
+  $('inventory-use-hp').disabled=!ready||inventoryBusy||this.inventorySelection?.expected.item!==3704||!Number.isInteger(w?.player.hp)||!Number.isInteger(w?.player.max_hp)||w.player.hp<=0||w.player.hp>w.player.max_hp||w.player.max_hp>65535;
   $('inventory-move').disabled=!ready||inventoryBusy||!this.inventorySelection||this.inventoryDestination===null;
   $('inventory-cancel').disabled=inventoryBusy||!this.inventorySelection;
   const signature=JSON.stringify([w?.inventory||{},this.inventorySelection,this.inventoryDestination,ready,inventoryBusy]);if(this.inventorySignature!==signature){this.inventorySignature=signature;this.inventory('bag-grid',w?.inventory?.pocket||{},80);this.inventory('equipment-grid',w?.inventory?.equipment||{},15);$('bag-count').textContent=`背包 ${Object.keys(w?.inventory?.pocket||{}).length}/80 · 槽位编号 0–79`}

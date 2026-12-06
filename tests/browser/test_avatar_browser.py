@@ -38,7 +38,9 @@ with sync_playwright() as p:
         page.locator('#live-connect').click()
         page.wait_for_function('worldPreview.live.ready && !!liveAvatar.current', timeout=40000)
         before = page.evaluate('worldPreview.live.get("/api/state")')
-        selected = page.evaluate('({key:liveAvatar.current.key,equipment:liveAvatar.current.equipment,anchor:liveAvatar.current.anchor,width:liveAvatar.current.tile_width})')
+        selected = page.evaluate('({key:liveAvatar.current.key,equipment:liveAvatar.current.equipment,anchor:liveAvatar.current.anchor,width:liveAvatar.current.tile_width,color:liveAvatar.current.color,effect:liveEffects.current?.pack.profile})')
+        assert selected['color'] == before['world']['player']['color']
+        assert selected['effect'] == 'es017-rgb565-v1'
         assert selected['equipment']['weapon']['item'] == before['world']['inventory']['equipment']['1']['item']
         assert selected['equipment']['armor']['item'] == before['world']['inventory']['equipment']['3']['item']
         page.locator('#world').screenshot(path=str(OUT / 'actual-outfit.png'))
@@ -60,7 +62,7 @@ with sync_playwright() as p:
     else:
         report['renders'] = page.evaluate('''async()=>{
           const avatar=liveAvatar;
-          await avatar.select({player:{type:0},inventory:{equipment:{1:{item:9315},3:{item:9001}}}});
+          await avatar.select({player:{type:0,color:8569},inventory:{equipment:{1:{item:9315},3:{item:9001}}}});
           const canvas=document.createElement('canvas');canvas.width=164*8;canvas.height=160*9;document.body.append(canvas);
           const ctx=canvas.getContext('2d');let count=0;
           for(const clip of avatar.current.clips){
@@ -74,7 +76,7 @@ with sync_playwright() as p:
         page.locator('#avatar-contact').screenshot(path=str(OUT / 'all-directions.png'))
     assert not errors, errors
     report.update(status='passed', js_errors=errors,
-                  limits=['equipment art mapped; source colors only', 'effect, mounts and attack timing are not accepted',
+                  limits=['body tint mapped to RGB565; RGB555 display branch not accepted', 'effect reference verified separately; mounts and attack timing not accepted',
                           'no new original-client screenshot comparison'])
     (OUT / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
     print(json.dumps(report, ensure_ascii=False))

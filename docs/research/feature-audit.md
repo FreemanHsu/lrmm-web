@@ -1,5 +1,8 @@
 # T001 · 原版入口与协议覆盖首轮调查
 
+> 主agent后续核验（2026-12-06）：当前两个ZoneServer运行映像SHA与该参考副本完全一致，见[evidence/current-server-fingerprint.json](../evidence/current-server-fingerprint.json)。此前NPC“字段宽度差异”是关联到错误处理函数：0xA6分发表跳到HZC_Request_NPC_Quest@0x080dcc70，连续读两个u16，符合1707；读两个u8的Npc_Contact是0x9B。见[npc-dispatch-evidence.txt](npc-dispatch-evidence.txt)。下文保留首轮调查过程，不能继续把此线索当版本不一致证据。
+
+
 状态：待验收。调查日期：2026-12-06。代码基线：`143063a1a999fe590d74010ddf374dbb3346bd84`。
 
 本轮仅静态读取仓库、原资源、已有反汇编与历史证据；没有登录、发包、移动、查询数据库、操作现有网关或生成缓存。此文的候选 ID 是研究索引，由主 agent 决定如何纳入 FEATURES，不是已交付功能清单。

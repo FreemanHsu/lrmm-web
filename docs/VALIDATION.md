@@ -71,3 +71,9 @@ node tests/js/test_catchup.js
 持久化复验：正常停止攻击和下线，保留 `/api/state` 为 `web/gameplay-before-final-logout.json`；使用已有只读数据库访问执行 `docs/inventory-check.sql` 并导出带表头 TSV；再运行 `.venv/bin/python tests/browser/test_gameplay_final.py /path/to/fresh-export.tsv`。该测试独立登录，逐项比较下线前、SQL、重登入图的全部槽位/物品/数量，并保存截图。时效字段随在线时间正常变化，不用于数量槽位一致性比较。最终只读查询记录在 `docs/evidence/inventory-sql-final.json`。
 
 新增跨服回归在 (36,178) 曾因附近没有怪物导致测试等待超时；未将空视野误判为实体恢复通过。随后实际走到 (55,160)，确认有怪物后断线，重新收到两条新会话实体，再返回最终位置；完整脚本退出成功。
+
+
+## 本主聊天新增验证（2026-12-06，历史段落保留）
+当前可复跑：`sh scripts/test.sh`（75 Python及JS，无地图跳过）、资源33测试；`test_avatar_browser.py`离线72动作方向染色，`test_effect_browser.py`20帧×2背景RGB565逐像素参考，`test_event_stream_browser.py`真实Chrome/隔离HTTP的SSE溢出、失败重试与EOF清理。各报告在docs/evidence/t009/t012/t016前缀，包含源码指纹，均不冒充实服证据。
+
+真实资产操作脚本只能在主agent单一操作权下执行：`tests/browser/test_hp_item.py`使用1个普通3704，`test_hp_recovery.py`另使用1个并在真实角色HP包后断开自有连接。它们不会自动重发或还原数量；必须核对结果、重登并运行只读`tools/check_inventory_save.py`。当前仅准备好，尚未执行；总复现目标未完成。

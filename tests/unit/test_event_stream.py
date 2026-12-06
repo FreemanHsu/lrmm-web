@@ -31,7 +31,6 @@ class EventStreamTests(unittest.IsolatedAsyncioTestCase):
     async def test_http_stream_ends_after_overflow_instead_of_keepalive(self):
         reader = asyncio.StreamReader()
         reader.feed_data(f'GET /api/events HTTP/1.1\r\nHost: 127.0.0.1:{HTTP_PORT}\r\n\r\n'.encode())
-        reader.feed_eof()
         bridge = self.bridge
 
         class Writer:
@@ -59,6 +58,26 @@ class EventStreamTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn(b'text/event-stream', writer.data)
         self.assertNotIn(b'keepalive', writer.data)
         self.assertNotIn(b'data:', writer.data)
+
+
+    async def test_idle_browser_eof_releases_listener_without_heartbeat(self):
+        reader = asyncio.StreamReader()
+        reader.feed_data(f'GET /api/events HTTP/1.1\r\nHost: 127.0.0.1:{HTTP_PORT}\r\n\r\n'.encode())
+        class Writer:
+            closed = False
+            def write(self, data): pass
+            async def drain(self): pass
+            def close(self): self.closed = True
+        writer = Writer()
+        task = asyncio.create_task(self.bridge.http(reader, writer))
+        for _ in range(10):
+            if self.bridge.listeners: break
+            await asyncio.sleep(0)
+        self.assertEqual(len(self.bridge.listeners), 1)
+        reader.feed_eof()
+        await asyncio.wait_for(task, 1)
+        self.assertTrue(writer.closed)
+        self.assertFalse(self.bridge.listeners)
 
 
 if __name__ == '__main__':

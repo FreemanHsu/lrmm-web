@@ -8,6 +8,7 @@ from entry import map_entry,pet_entry,entity_entry,npc_dialog,entity_motion
 from protocol import movement,decode_update
 from gameplay import inventory_entry,inventory_delta,ground_entry,attack_request,attack_event
 from inventory_ops import InventoryMove,move_request
+from consumables import HpItemUse,hp_use_request
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
@@ -20,7 +21,7 @@ class StandaloneBridge(Bridge):
   self.dropped_old_updates=0;self.characters=[]
   self.transition=None;self.transitions=[];self.dialog=None
   self.capture_packets=capture_packets
-  self.inventory_move=None;self.inventory_requests={}
+  self.inventory_intent=None;self.inventory_requests={}
  def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
  def set_phase(self,phase,**data):
   self.phase=phase
@@ -53,7 +54,7 @@ class StandaloneBridge(Bridge):
    if now()<self.fault_until:await asyncio.sleep((self.fault_until-now())/1000)
    self.epoch+=1;self.world=None;self.latest={};self.metrics=[];self.seen=set();self.loaded=False
    self.packet_counts={};self.pending=None;self.ready=False
-   self.inventory_move=None;self.inventory_requests={}
+   self.inventory_intent=None;self.inventory_requests={}
    self.dialog=None;self.transition=None
    async def packet(b,t):
     if self.client is client:await self.on_packet(b,t)
@@ -78,7 +79,7 @@ class StandaloneBridge(Bridge):
   if self.transition and not self.loaded:return
   self.transition={'from_map':self.world['map']if self.world else None,'started_ms':t,'previous_epoch':self.epoch}
   self.epoch+=1;self.world=None;self.latest={};self.seen=set();self.loaded=False;self.metrics=[];self.dialog=None
-  self.inventory_move=None;self.inventory_requests={}
+  self.inventory_intent=None;self.inventory_requests={}
   self.set_phase('transitioning');self.emit('map_leave',**self.transition)
  async def on_packet(self,b,t):
   # Non-authentication fixtures for reproducible map/visibility parser checks.
@@ -162,6 +163,9 @@ class StandaloneBridge(Bridge):
     if index==10:actor['hp']=value
     if index==12:actor['max_hp']=value
     self.emit('vitals',actor_kind=kind,index=index,value=value,entity_id=actor.get('id'))
+    if kind==3 and index==10:self.observe_item_hp(value)
+  elif op==0xf3 and b==bytes.fromhex('f3050000') and self.world:
+   self.emit('system_message',message_id=5,message='服务器返回系统提示（ID 5）；物品结果仍以服务器同步为准。')
   elif op==0xa7 and self.world:
    self.dialog=npc_dialog(b);self.emit('dialog',dialog=self.dialog)
   elif op==0xbc and len(b)==33 and b[1]==3 and self.world:
@@ -169,6 +173,7 @@ class StandaloneBridge(Bridge):
    if 0 in self.latest:self.latest[0]['budget']=b[-1]
    self.emit('speed',slot=0,budget=b[-1])
    for index in (10,12):self.emit('vitals',actor_kind=3,index=index,value=self.world['player']['stats'][index],entity_id=None)
+   self.observe_item_hp(self.world['player']['hp'])
   elif op in (0x75,0x76) and self.world:
    u=decode_update(b)
    if u is not None:await self.authoritative_update(u,t)
@@ -225,25 +230,32 @@ class StandaloneBridge(Bridge):
      if self.client and self.client.zone:self.client.zone.writer.transport.abort()
    self.task(expire());return {'request_id':e['id'],'epoch':self.epoch}
  def observe_inventory(self,slot=None,full=False):
-  operation=self.inventory_move
+  operation=self.inventory_intent
   if not operation or not self.world:return
   outcome=operation.observe(self.world['inventory']['pocket'],slot,full)
   if outcome is None:return
   self.finish_inventory(outcome)
   if outcome=='conflict':self.reconcile_inventory()
+ def observe_item_hp(self,value):
+  operation=self.inventory_intent
+  if not isinstance(operation,HpItemUse) or not self.world:return
+  outcome=operation.observe_hp(self.world['inventory']['pocket'],value)
+  if outcome is not None:
+   self.finish_inventory(outcome)
+   if outcome=='conflict':self.reconcile_inventory()
  def finish_inventory(self,status):
-  operation=self.inventory_move
+  operation=self.inventory_intent
   if not operation:return
   result={**operation.public(),'status':status}
   self.inventory_requests[operation.request_id]=result
   if self.world:self.world['inventory_operation']=result
-  if status in ('confirmed','rejected'):self.inventory_move=None
+  if status in ('confirmed','rejected'):self.inventory_intent=None
   self.emit('inventory_operation',operation=copy.deepcopy(result))
  def reconcile_inventory(self):
   # No economic retry. Reauthenticate to obtain a complete authoritative inventory.
   self.set_phase('reconnecting',reason='Inventory result requires authoritative resync')
   if self.client and self.client.zone:self.client.zone.writer.transport.abort()
- async def move_inventory(self,obj):
+ async def move_inventory(self,obj,kind='move'):
   async with self.request_lock:
    if obj.get('epoch')!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
    if not self.ready or not self.world or not self.client:raise ValueError('请等待重新入图')
@@ -251,38 +263,51 @@ class StandaloneBridge(Bridge):
    if not isinstance(request_id,str) or not 1<=len(request_id)<=80 or not all(c.isascii() and (c.isalnum() or c in '-_') for c in request_id):raise ValueError('无效背包操作编号')
    if request_id in self.inventory_requests:
     previous=self.inventory_requests[request_id]
-    if (obj.get('source_slot'),obj.get('target_slot'),obj.get('expected'))!=(previous['source_slot'],previous['target_slot'],previous['item']):raise ValueError('操作编号已用于另一请求')
+    if (kind,obj.get('source_slot'),obj.get('target_slot'),obj.get('expected'))!=(previous.get('kind','move'),previous['source_slot'],previous.get('target_slot'),previous['item']):raise ValueError('操作编号已用于另一请求')
     return copy.deepcopy(previous)
-   if self.inventory_move:raise ValueError('正在等待背包操作确认')
+   if self.inventory_intent:raise ValueError('正在等待背包操作确认')
    if len(self.inventory_requests)>=256:raise ValueError('本次会话操作较多，请重新登录后继续整理')
    if self.world['pickup_pending']:raise ValueError('请等待拾取结果再整理背包')
    source,target=obj.get('source_slot'),obj.get('target_slot')
    # Validate before indexing; bool is not a protocol slot.
-   move_request(source,target,1)
+   if kind=='use_hp':
+    if target is not None:raise ValueError('HP药水固定用于当前角色，不接受目标槽位')
+    hp_use_request(source)
+   else:move_request(source,target,1)
    pocket=self.world['inventory']['pocket'];item=pocket.get(str(source))
    if not item or item!=obj.get('expected'):raise ValueError('源槽物品已变化，请重新选择')
-   if str(target) in pocket:raise ValueError('当前只支持将整堆物品移到空槽')
-   payload=move_request(source,target,item['count'])
-   operation=InventoryMove(request_id,source,target,item);self.inventory_move=operation
+   if kind=='use_hp':
+    hp,maximum=self.world['player'].get('hp'),self.world['player'].get('max_hp')
+    if type(hp)is not int or type(maximum)is not int or not 0<hp<=maximum<=65535:raise ValueError('角色已死亡或生命状态尚未完整同步')
+    operation=HpItemUse(request_id,source,item);payload=hp_use_request(source)
+   else:
+    if str(target) in pocket:raise ValueError('当前只支持将整堆物品移到空槽')
+    payload=move_request(source,target,item['count'])
+    operation=InventoryMove(request_id,source,target,item)
+   self.inventory_intent=operation
    result={**operation.public(),'status':'pending'}
    self.inventory_requests[request_id]=result;self.world['inventory_operation']=result
    self.emit('inventory_operation',operation=copy.deepcopy(result))
-   epoch=self.epoch
-   try:await self.client.send(payload)
-   except (OSError,ProtocolError):
-    self.finish_inventory('unconfirmed');self.reconcile_inventory()
+   epoch,client=self.epoch,self.client
+   try:await asyncio.wait_for(client.send(payload),3)
+   except (OSError,ProtocolError,TimeoutError):
+    if self.epoch!=epoch or self.client is not client:raise ValueError('会话已变化，旧操作结果以重新同步的背包为准')
+    if self.inventory_intent is operation:
+     self.finish_inventory('unconfirmed');self.reconcile_inventory()
     return copy.deepcopy(self.inventory_requests[request_id])
+   if self.epoch!=epoch or self.client is not client:raise ValueError('会话已变化，旧操作结果以重新同步的背包为准')
    async def expire():
     await asyncio.sleep(3)
-    if self.epoch==epoch and self.inventory_move is operation:
+    if self.epoch==epoch and self.inventory_intent is operation:
      self.finish_inventory('unconfirmed');self.reconcile_inventory()
    self.task(expire())
    return copy.deepcopy(self.inventory_requests[request_id])
  async def api_post(self,path,obj):
-  if path in ('/api/move','/api/teleporter','/api/attack','/api/stop','/api/pickup','/api/inventory/move') and obj.get('epoch')!=self.epoch:
+  if path in ('/api/move','/api/teleporter','/api/attack','/api/stop','/api/pickup','/api/inventory/move','/api/inventory/use-hp') and obj.get('epoch')!=self.epoch:
    raise ValueError('地图或会话已变化，请重新同步后操作')
   if path=='/api/move':return await self.send_move(obj['targets'],epoch=obj['epoch'])
   if path=='/api/inventory/move':return await self.move_inventory(obj)
+  if path=='/api/inventory/use-hp':return await self.move_inventory(obj,'use_hp')
   if path in ('/api/attack','/api/stop','/api/pickup'):
    async with self.request_lock:
     if obj.get('epoch')!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
@@ -299,7 +324,7 @@ class StandaloneBridge(Bridge):
      # A normal move request clears all reserved attacks, even at the current targets.
      await self.client.send(movement([u['target']for _,u in sorted(self.latest.items())]))
      self.world['combat']['target']=None;self.emit('attack_stopped');return {'sent':True}
-    if self.inventory_move:raise ValueError('背包操作尚未确认，请等待同步后拾取')
+    if self.inventory_intent:raise ValueError('背包操作尚未确认，请等待同步后拾取')
     identity=obj.get('drop_id')
     if type(identity)is not int or not 0<=identity<256:raise ValueError('无效地面物品')
     key=str(identity);drop=self.world['drops'].get(key)
