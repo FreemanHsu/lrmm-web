@@ -257,8 +257,13 @@ class GameplayUI {
  }
  pos(key){const w=this.world;if(!w)return null;const [kind,id]=key.split(':').map(Number);if(id===w.player.entity_id&&kind<=3)return kind===3?this.v.sim.player?.pos:this.petActor(kind+1)?.pos??null;const e=w.entities[key];return this.v.remoteActors.get(key)?.player.pos||(e&&WorldNavigation.gridToWorld(...e.cell))}
  action(key,fallback=0){return performance.now()-(this.attacks.get(key)||-1e6)<450?2:fallback}
- sprite(resource,a,status,key){
-  const pack=GAMEPLAY_ASSETS[resource],im=this.images[resource];if(!pack||!im?.complete||!im.naturalWidth)return false;
+ actorResourceKey(resource,kind){
+  if(!Number.isInteger(resource)||resource<=0)return null;
+  if(kind===5)return `npc:${resource}`;
+  return [0,1,2,4].includes(kind)?String(resource):null;
+ }
+ sprite(resource,a,status,key,kind=4){
+  const resourceKey=this.actorResourceKey(resource,kind),pack=resourceKey&&GAMEPLAY_ASSETS[resourceKey],im=resourceKey&&this.images[resourceKey];if(!pack||!im?.complete||!im.naturalWidth)return false;
   let action=status===1?5:performance.now()-(this.attacks.get(key)||-1e6)<450?2:a?.action||0;
   const clip=pack.clips[`${action}:${a?.direction||0}`]||pack.clips['0:0'];if(!clip?.steps.length)return false;
   let t=(a?.elapsed||performance.now())%clip.duration,frame=clip.steps.at(-1);for(const f of clip.steps){if(t<f.ms){frame=f;break}t-=f.ms}
@@ -275,9 +280,10 @@ class GameplayUI {
   if(x< -180||x>1460||y< -180||y>1000)return;
   const a=this.v.remoteActors.get(e.key)?.player||{pos:p,direction:e.direction};
   if(this.selected===e.key){ctx.strokeStyle='#ffe191';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,32,12,0,0,Math.PI*2);ctx.stroke()}
-  if(!this.sprite(e.resource,a,e.status,e.key)){ctx.fillStyle=e.kind===5?'#71c1df':'#df9875';ctx.beginPath();ctx.arc(x,y-12,12,0,Math.PI*2);ctx.fill()}
+  const resourceKey=this.actorResourceKey(e.resource,e.kind);
+  if(!this.sprite(e.resource,a,e.status,e.key,e.kind)){ctx.fillStyle=e.kind===5?'#71c1df':'#df9875';ctx.beginPath();ctx.arc(x,y-12,12,0,Math.PI*2);ctx.fill()}
   ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='#162827';ctx.lineWidth=3;
-  const label=(e.kind===5?'NPC #'+e.id:this.name(e.resource))+(GAMEPLAY_ASSETS[e.resource]?'':' · 临时标记');ctx.strokeText(label,x,y+20);ctx.fillText(label,x,y+20);
+  const label=(e.kind===5?'NPC #'+e.id:this.name(e.resource))+(resourceKey&&GAMEPLAY_ASSETS[resourceKey]?'':' · 临时标记');ctx.strokeText(label,x,y+20);ctx.fillText(label,x,y+20);
   if(e.kind===4){ctx.fillStyle='#172628';ctx.fillRect(x-28,y+25,56,5);ctx.fillStyle=e.status===1?'#777':'#e9957d';ctx.fillRect(x-28,y+25,56*Math.max(0,Math.min(1,e.hp/Math.max(1,e.max_hp))),5)}ctx.textAlign='start';
  }
  drawDrops(){if(!this.world)return;const ctx=this.ctx,c=this.v.camera;for(const d of Object.values(this.world.drops)){const p=WorldNavigation.gridToWorld(...d.cell),x=p.x-c.x,y=p.y-c.y;ctx.strokeStyle=String(d.id)===this.selectedDrop?'#fff0a0':'#ceba85';ctx.beginPath();ctx.ellipse(x,y,20,9,0,0,Math.PI*2);ctx.stroke();const idx=GAME_CATALOG.items[d.item]?.icon;if(d.kind===0&&idx!==undefined&&this.icons.complete)ctx.drawImage(this.icons,idx%32*40,Math.floor(idx/32)*40,40,40,x-20,y-34,40,40);else if(!(d.kind===1&&this.coreIcons?.draw(ctx,this.coreIcons.select(d.resource,d.variant,'ground'),x,y).ok)){ctx.fillStyle='#9bdfff';ctx.fillRect(x-6,y-12,12,12)}}}

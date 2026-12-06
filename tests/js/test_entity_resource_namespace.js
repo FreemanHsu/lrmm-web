@@ -1,0 +1,24 @@
+'use strict';
+// A numeric NPC resource must never resolve the same-number monster atlas.
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const clip={steps:[{texture:0,ms:50}],duration:50};
+const pack={clips:{'0:0':clip},textures:[{sx:0,sy:0,w:20,h:30,dx:-10,dy:-30}]};
+const context={window:{},performance:{now:()=>1000},GAMEPLAY_ASSETS:{'383':pack}};
+vm.createContext(context);vm.runInContext(fs.readFileSync(__dirname+'/../../web/gameplay-ui.js','utf8'),context);
+const calls=[],labels=[],monster={complete:true,naturalWidth:100,identity:'monster'},npc={complete:true,naturalWidth:100,identity:'npc'};
+const ctx={drawImage:(...args)=>calls.push(args),beginPath(){},arc(){},fill(){},strokeText:t=>labels.push(t),fillText(){},fillRect(){}};
+const ui=Object.create(context.window.GameplayUI.prototype);
+Object.assign(ui,{v:{camera:{x:0,y:0},remoteActors:new Map()},ctx,images:{383:monster},attacks:new Map(),pos:()=>({x:100,y:100})});
+const actor={pos:{x:100,y:100},direction:0};
+for(const kind of [0,1,2,4])assert.equal(ui.sprite(383,actor,0,`${kind}:7`,kind),true);
+assert.equal(calls.length,4);
+ui.drawEntity({key:'5:7',kind:5,id:7,resource:383,status:0,direction:0});
+assert.equal(calls.length,4,'NPC with colliding monster id stays explicit placeholder');
+assert.match(labels.at(-1),/临时标记/);
+for(const kind of [3,6,null,undefined,'4',true])assert.equal(ui.sprite(383,actor,0,'x',kind===undefined?null:kind),false);
+context.GAMEPLAY_ASSETS['npc:383']=pack;ui.images['npc:383']=npc;
+ui.drawEntity({key:'5:7',kind:5,id:7,resource:383,status:0,direction:0});
+assert.equal(calls.at(-1)[0],npc);assert.doesNotMatch(labels.at(-1),/临时标记/);
+assert.equal(ui.sprite(383,actor,0,'4:7'),true);assert.equal(calls.at(-1)[0],monster);
+for(const resource of [null,undefined,0,-1,1.5,'383',true])assert.equal(ui.actorResourceKey(resource,5),null);
+console.log('entity resource namespaces: NPC/monster collision, unknown player kind, explicit pack and legacy pets passed');
