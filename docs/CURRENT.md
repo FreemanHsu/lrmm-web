@@ -3,10 +3,10 @@
 
 ## 代码与运行事实
 - 仓库/分支：/Users/jun/Repos/lrmm-web，codex/1707-complete-client，无remote/适用AGENTS；不回退/覆盖用户改动。旧Documents仅研究。
-- 最新冻结提交e545201（T175工具07计数修复/首轮失败与T177独审），生产f0c75fe，5266a31创建准备；实际git为准。
-- 当前未提交T178–182创建提交接线；默认1190 Python+全部JS通过，无资源地图跳过（var/t182-creation-submit-default.log）。UI末次权威未知终态修正后32创建/26选择JS组通过；3真实名称policy资源测试通过。T175第二轮真实Chrome159准备通过，证据t175-creation-prepare-live-02；首次工具遗漏07失败亦保留。
+- 最新冻结提交cab14a3（T178–184创建提交/本地耐久记录/离线Chrome及静态初始配置），此前e545201、f0c75fe；实际git为准。
+- 当前T178–182创建提交已冻结cab14a3；默认1190 Python+全部JS通过，无资源地图跳过（var/t182-creation-submit-default.log）。UI末次权威未知终态修正后32创建/26选择JS组通过；3真实名称policy资源测试通过。T175第二轮真实Chrome159准备通过，证据t175-creation-prepare-live-02；首次工具遗漏07失败亦保留。
 - 自有HTTP PID26654、父26647 scripts/start.sh、工具session73188（线索需复核），cwd本仓库、127.0.0.1:18800，加载f0c75fe；与e545201生产gateway/web零差异。实际T175结束offline4/retry0/完整close epoch3 login+manager+zone。
-- 当前游戏与SQL操作权均释放；T175完成，不曾发送04/05。T178–182已集成工作树但未加载网关；agent无实服操作权。当前页面静态资源已更新而网关仍旧，仅离线检查，下一实服须先冻结/重启加载。
+- 当前游戏与SQL操作权均释放；T175完成，不曾发送04/05。T178–182已提交cab14a3但未加载网关；agent无实服操作权。当前页面静态资源已更新而网关仍旧，仅离线检查，下一实服须先冻结/重启加载。
 - 可玩入口http://127.0.0.1:18800，sh scripts/start.sh。配置/生成缓存已可用且忽略，未公开服务；日常无需原Windows客户端。
 
 ## 最新真实证据与资产
@@ -39,7 +39,7 @@
 
 ## 当前短任务归属
 - root负责所有共享接线、协议/状态契约、审查、默认回归、真实操作与证据归档；尚未创建新角色。
-- T178请求重建、T179会话、T180唯一reader独审、T181耐久记录、T182提交UI均已交付停止写入。当前工作树包含这些交付及root接线，未commit；确切文件以git为准。
+- T178请求重建、T179会话、T180唯一reader独审、T181耐久记录、T182提交UI均已交付停止写入。这些交付及root接线已冻结cab14a3；确切未提交文件以git为准。
 - T183正常index/onCreate/post的Chrome159离线合成验收第三轮通过，13截图/174源码hash root复核并抽查3图，01/02失败亦归档。零真实API/远程/WS/选角请求；故意HTTP409的1条console错误属预期。前端冻结已解除，非实服证据。
 - T184独占tools/research_creation_initial_profile.py、研究/任务单及必要unit：固定1707 Manager二进制静态确认type0初始地图/物品/技能路径；只允许已知单Manager镜像成员，其他配置成员先报root。无实服权。
 
@@ -48,3 +48,11 @@
 2. root核自有26654 offline4/cwd/父再重启加载新冻结代码。准备有限单次新slot1/name1707120701/type0/head8569/属性6,5,5,5真实创建工具；临发送重新核六表空槽、同账号完整02/03和旧资产保护。工具和后续只读新存档核对先可审查，再单一root执行。无自动重发、无04删除、无稀有资产消费。
 3. 实际05成功、原拒绝/取消/断线、刷新/重登/新角色独立入图、SQL存档仍未通过。中文/标点、原Windows外观/动作、完整未知结果自动核对等仍保留范围。
 4. 继续T145召唤/收回、成长技能/装备经济/NPC任务/多自有账号/完整资源/长时兼容；不得把创建或一条新角色流程当总目标完成。
+
+## 新短任务（cab14a3后）
+- T184已交付/root full-source九窗通过。s_hero与u_hero使用同GameDB连接，真实库名未读；type0出生区/层是0基列3/4，初始物品25/26/27；gold未列入INSERT、skill_point显式0、初始技能+6e来源未证。不能把未读当前数值当默认。
+- T185独占固定gamedata.s_hero元数据probe/tool/unit/task，只准备不执行。root要求补总列数查询防helper漏非ASCII尾列；完整列count/ordinal校验，三短只读SELECT、同offline epoch/retry/complete、秘密仅helper内存。待审查后root独占SQL运行。
+- T186独占首次创建live工具/unit/task，只准备不执行。固定slot1/name1707120701/type0/head8569/6,5,5,5；同03→单05→02→正常退出，再独立登录只读02确认新角色；两轮都禁06/Zone，SQL/新首入图另验。须fresh<=15min T167六表空槽报告同code/epoch；T167没有retry字段，由T186 firstGET绑定retry0。未知/拒绝不重试，正常及失败均仅清理自有上下文。root最终审查与操作，agent无实服权。
+
+## 当前操作权 T185
+root独占只读SQL配置元数据核对；账号/角色无游戏操作，HTTP要求自有26654已完整离线epoch4/retry0。限定gamedata.s_hero的TABLES/COUNT/COLUMNS三短SELECT，工具指纹dec6f2f7f96efdb91b620b242bb9f64be39f38a6a4e2148953f67e08007cdead；成功/失败均记录console退出状态，结束后释放。T186继续只写工具不得联网。
