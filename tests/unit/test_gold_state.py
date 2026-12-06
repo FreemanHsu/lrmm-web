@@ -231,7 +231,11 @@ class GoldStateTests(unittest.IsolatedAsyncioTestCase):
                 before = copy.deepcopy((self.b.world, self.b.events, self.b.seen))
                 await clients[0].packet(balance(999), 102)
                 await clients[0].packet(self.entry, 103)
+                clients[0].on_login_status({'stage':'manager_auth','shape':'valid','result':2})
                 self.assertEqual((self.b.world, self.b.events, self.b.seen), before)
+                clients[1].on_login_status({'stage':'manager_auth','shape':'valid','result':1})
+                self.assertEqual(self.b.events[-1]['type'],'login_status')
+                self.assertEqual(self.b.events[-1]['result'],1)
                 await clients[1].packet(balance(301), 104)
                 self.assertEqual(self.b.world['player']['gold'], 301)
             finally:

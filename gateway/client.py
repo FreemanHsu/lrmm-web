@@ -51,9 +51,10 @@ class GameClient:
         self.zone_port=None;self.zone_connections=0;self.handoffs=[]
         self._self_heal_identity=None;self._self_heal_zone=None
         self._connecting=False;self._closed=False
+        self.manager_login_result=None;self.on_login_status=lambda data:None
     async def connect(self):
         if self._connecting:raise ProtocolError('Client connection is already active')
-        self._connecting=True;self._closed=False
+        self._connecting=True;self._closed=False;self.manager_login_result=None
         self._self_heal_identity=None;self._self_heal_zone=None
         try:
             await self._connect()
@@ -84,7 +85,14 @@ class GameClient:
             b,_=await manager.recv()
             if not b:continue
             if b[0]==0:
-                if len(b)!=2 or b[1]!=1:raise LoginRejected('Account is already online or manager rejected authentication')
+                if len(b)!=2:
+                    self.on_login_status({'stage':'manager_auth','shape':'invalid','result':None})
+                    raise LoginRejected('Malformed manager authentication result')
+                # Original1707 and both server ends accept1/2. Result2 replaces
+                # an existing login-center record; it is not auth failure.
+                code=b[1];self.manager_login_result=code if code in {0,1,2,3,4,*range(101,112)} else 'unknown'
+                self.on_login_status({'stage':'manager_auth','shape':'valid','result':self.manager_login_result})
+                if code not in (1,2):raise LoginRejected('Manager rejected authentication')
                 await manager.send(b'\x02',True)
             elif b[0]==2:self.characters=characters(b);break
         chosen=next((a for a in self.characters if a['name']==self.character_name),None)

@@ -38,6 +38,18 @@ try:
     if p.get('operation')=='server_fingerprint':
         command='for LRMM_PID in $(pidof ZoneServer); do sha256sum /proc/$LRMM_PID/exe; done; sha256sum /root/mm2/server/zs1/ZoneServer; printf "\\nLRMM_QUERY_DONE:0\\n"'
         send(command)
+    elif p.get('operation')=='login_fingerprint':
+        probe="""import os,glob,pipes
+for process in glob.glob('/proc/[0-9]*'):
+ try:
+  name=os.path.basename(os.readlink(process+'/exe'))
+  if name not in ('LoginServer','GameManagerServer'): continue
+  digest=os.popen('sha256sum '+pipes.quote(process+'/exe')).read().split()[0]
+  print('LOGIN_PROCESS %s %s %s' % (name,process.rsplit('/',1)[1],digest))
+ except OSError: continue
+"""
+        command='python -c '+shlex.quote(probe)+'; LRMM_READ_STATUS=$?; printf "\\nLRMM_QUERY_DONE:%s\\n" "$LRMM_READ_STATUS"'
+        send(command)
     elif p.get('operation')=='core_configuration':
         # Only the reviewed numeric CORE_RATE key and file hashes are emitted.
         # Config files can contain secrets; never print their other contents.
@@ -84,12 +96,13 @@ for process in glob.glob('/proc/[0-9]*'):
     if not match or match.group(1)!='0':raise RuntimeError('Read-only query failed; sql_codes='+','.join(sorted(set(re.findall(r'ERROR ([0-9]+) \([A-Z0-9]+\)',output))))+'; categories='+','.join(sorted(set(re.findall(r'(?:^|\n)(ImportError|SyntaxError|NameError|TypeError|IOError|OSError|AttributeError):',output)))))
     rows=[list(map(int,line.strip().split('\t'))) for line in output.splitlines() if re.fullmatch(r'\d+\t\d+\t\d+\t\d+',line.strip())]
     fingerprints=[{'sha256':match[0],'path':match[1]} for match in re.findall(r'(?m)^([a-f0-9]{64})\s+(/(?:proc/[0-9]+/exe|root/mm2/server/zs1/ZoneServer))\s*$',output)]
+    login_fingerprints=[{'process':name,'pid':int(pid),'sha256':digest} for name,pid,digest in re.findall(r'(?m)^LOGIN_PROCESS (LoginServer|GameManagerServer) ([0-9]+) ([a-f0-9]{64})\s*$',output)]
     npc_columns=[{'ordinal':int(a),'name':b} for a,b in re.findall(r'(?m)^([0-9]+)\tNPC_COL_([A-Za-z0-9_]+)\s*$',output)]
     tabular_rows=[list(map(int,line.strip().split('\t'))) for line in output.splitlines() if re.fullmatch(r'-?\d+(?:\t-?\d+)+',line.strip())]
     npc_scripts=[{'pid':int(a),'root_hex':b,'name_hex':c,'sha256':d,'candidate_295_literals':int(e)} for a,b,c,d,e in re.findall(r'(?m)^NPC_LUA ([0-9]+) ([a-f0-9]+) ([a-f0-9]+) ([a-f0-9]{64}) ([0-9]+)\s*$',output)]
     core_config_hashes=[{'pid':int(a),'file':b,'sha256':c} for a,b,c in re.findall(r'(?m)^CORE_CONFIG_HASH ([0-9]+) (zs.cfg|event.cfg) ([a-f0-9]{64})\s*$',output)]
     core_config_rates=[{'pid':int(a),'configured_core_rate':b} for a,b in re.findall(r'(?m)^CORE_CONFIG_RATE ([0-9]+) ([+-]?[0-9]+(?:\.[0-9]+)?)\s*$',output)]
-    print(json.dumps({'rows':rows,'tabular_rows':tabular_rows,'npc_columns':npc_columns,'npc_scripts':npc_scripts,'fingerprints':fingerprints,'core_config_hashes':core_config_hashes,'core_config_rates':core_config_rates,'read_only':True,'console_logged_out':console_logged_out}))
+    print(json.dumps({'rows':rows,'tabular_rows':tabular_rows,'npc_columns':npc_columns,'npc_scripts':npc_scripts,'fingerprints':fingerprints,'login_fingerprints':login_fingerprints,'core_config_hashes':core_config_hashes,'core_config_rates':core_config_rates,'read_only':True,'console_logged_out':console_logged_out}))
 finally:s.close()
 '''
 

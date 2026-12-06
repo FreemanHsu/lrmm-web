@@ -55,6 +55,7 @@ async function hydrateLive(state,valid=()=>true){
  if(!valid())return;
  effects.select(state.world?.player.appearance||0);
  el('appearance-status').textContent=avatar.reason+(effects.reason?'；'+effects.reason:'');
+ el('login-notice').textContent=state.transport?.manager_login_result===2?'登录记录已切换至本次会话。':'';
  liveWorld=state.world||null;healContext=liveWorld?{world:liveWorld,epoch:state.epoch,generation:live.generation}:null;selfHeal.reset(healContext);healSnapshotTerminal=liveWorld?.skill_operation?.status!=='pending'?liveWorld?.skill_operation?.request_id:null;el('travel-status').textContent=id!=='057'?'已进入'+data.label+'；坐标、宠物与周边实体来自服务器。':'可步行到瞬移能手旁，读取真实对话后选择布迈雪地。';el('live-delay').value=String(state.delay_ms);
  nav.setNpcBlocks(liveWorld?.npc_block_centers||[]);
  el('session-status').textContent=liveWorld?`${liveWorld.player.name} · Lv.${liveWorld.player.level} · 地图 ${id} · 会话第 ${state.epoch} 代 · 入图时钟已同步`:'';
@@ -84,7 +85,7 @@ function liveEvent(e){
  }
  if(e.type==='combat'&&e.source===`3:${liveWorld?.player.entity_id}`||e.type==='entity_state'&&e.key===`3:${liveWorld?.player.entity_id}`&&e.status===1||e.type==='vitals'&&e.actor_kind===3&&e.index===10&&e.value===0)selfHeal.cancelPose();
  if(e.type==='phase'){
-  if(e.phase!=='online'){healContext=null;healSnapshotTerminal=null;selfHeal.reset(null);effects.active(false);avatar.clear();el('appearance-status').textContent='连接变化，等待服务器外观状态';travelGeneration++;paused=true;accumulator=0;if(e.phase==='transitioning'){liveWorld=null;remoteActors.clear()}if(liveMode)el('status').textContent='连接未就绪，已暂停移动；重新入图后替换旧状态';}
+  if(e.phase!=='online'){el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;selfHeal.reset(null);effects.active(false);avatar.clear();el('appearance-status').textContent='连接变化，等待服务器外观状态';travelGeneration++;paused=true;accumulator=0;if(e.phase==='transitioning'){liveWorld=null;remoteActors.clear()}if(liveMode)el('status').textContent='连接未就绪，已暂停移动；重新入图后替换旧状态';}
   el('live-connect').disabled=!['offline','failed'].includes(e.phase);el('live-disconnect').disabled=e.phase==='offline';
   el('live-fault').disabled=e.phase!=='online';
  }else if(e.type==='ready'){effects.active(true)}
@@ -106,7 +107,7 @@ live=new window.LiveConnection(hydrateLive,liveUpdate,networkStatus,liveEvent);
 // A BFCache return restores JavaScript objects, but must re-read server state.
 window.addEventListener('pageshow',e=>{if(e.persisted&&liveMode)live.refresh()});
 el('live-connect').onclick=async()=>{try{if(location.protocol!=='http:')throw Error('请通过本机协议网关的 HTTP 地址打开后连接');el('planner').value='native';await live.connect()}catch(e){networkStatus(e.message)}};
-el('live-disconnect').onclick=async()=>{try{await live.disconnect();healContext=null;healSnapshotTerminal=null;selfHeal.reset(null);liveUI(false);liveWorld=null;nav.setNpcBlocks([]);window.gameplay?.clear();paused=false;reset();el('session-status').textContent='';el('live-fault').disabled=true;networkStatus('已退出在线预览并释放独立游戏会话')}catch(e){networkStatus('下线尚未确认：'+e.message)}};
+el('live-disconnect').onclick=async()=>{try{await live.disconnect();el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;selfHeal.reset(null);liveUI(false);liveWorld=null;nav.setNpcBlocks([]);window.gameplay?.clear();paused=false;reset();el('session-status').textContent='';el('live-fault').disabled=true;networkStatus('已退出在线预览并释放独立游戏会话')}catch(e){networkStatus('下线尚未确认：'+e.message)}};
 el('live-fault').onclick=()=>live.fault().catch(e=>networkStatus(e.message));
 el('live-talk').onclick=()=>live.post('/api/teleporter',{choice:1,epoch:live.epoch}).catch(e=>networkStatus(e.message));
 async function travelToTeleporter(coast=false){

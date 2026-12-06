@@ -53,9 +53,10 @@ def main():
      window.sync=async patch=>{const state=structuredClone(testSeed);state.epoch=70;Object.assign(state,patch);await worldPreview.live.sync(state,worldPreview.live.generation);worldPreview.setPaused(true)};
      window.op=(id,status='confirmed',extra={})=>({kind:'self_heal',skill:6,level:5,target:'self',request_id:id,status,hp_observed:true,mp_observed:true,success_observed:true,...extra});
      const badge=document.createElement('p');badge.textContent='T070 OFFLINE / SYNTHETIC — 原资源浏览器表现，未连接游戏服务器';badge.style='position:absolute;bottom:0;left:0;z-index:3;background:#742c16;color:white;padding:10px;margin:0;pointer-events:none';document.querySelector('.stage').append(badge);
-     await sync({});worldPreview.sim.player.action=0;worldPreview.sim.player.direction=7;
+     await sync({transport:{manager_login_result:2}});worldPreview.sim.player.action=0;worldPreview.sim.player.direction=7;
     }''',snapshot())
     assert page.evaluate('!!selfHealPresentation.pack')
+    assert page.locator('#login-notice').inner_text()=='登录记录已切换至本次会话。'
     initial_gold=page.evaluate('gameplay.world.player.gold')
     assert page.locator('#gold-balance').inner_text()==f'金币 {initial_gold:,} GP'
     page.evaluate("emit({type:'gold',gold:4294967295})")
@@ -112,6 +113,9 @@ def main():
     page.evaluate("async()=>{await sync({epoch:72});await emit({type:'skill_operation',operation:op('after-bfcache')})}")
     assert page.evaluate('selfHealPresentation.current!==null && selfHealPresentation.pose().step===0')
     report['steps'].append('BFCache pagehide clears old audio/visual without permanent destroy; restored online pageshow requests refresh, and fresh context can present a new confirmed cast')
+    page.evaluate("async()=>{await sync({epoch:73,transport:{manager_login_result:2}});const original=worldPreview.live.disconnect;worldPreview.live.disconnect=async()=>{};try{await document.getElementById('live-disconnect').onclick()}finally{worldPreview.live.disconnect=original}}")
+    assert page.locator('#login-notice').inner_text()==''
+    report['steps'].append('Successful logout clears result2 notice even without a final phase SSE; disconnect mocked offline and sends no HTTP')
     page.evaluate("emit({type:'phase',phase:'offline'})")
     assert not report['errors'] and not report['forbidden']
     assert not any(urlsplit(x).path.startswith('/api/') for x in requests)

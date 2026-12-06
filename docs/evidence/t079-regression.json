@@ -1,0 +1,23 @@
+{
+  "baseline": "4bdf922",
+  "default": {
+    "python_tests": 422,
+    "all_js_passed": true,
+    "map_skips": false,
+    "includes_unintegrated_t080_tests": 21
+  },
+  "source_sha256": {
+    "gateway/client.py": "612a02f516ee0684a48f46ea1e0a6cc2b808d73947f085ac0fcd426865eb8ab9",
+    "gateway/standalone.py": "f906b89ff2b3eb55d7ebfc7b6223adc47a989182203698d37aef4f9bc67b0d15",
+    "web/world-player.js": "11287bbfbb1f31b9b9f27eac6508c17516037ab5d065a17c1ff3dd178e3cf472",
+    "web/index.html": "1fff0f34bb81e1781b03d3acecef75230c58145eff864e468731901cebe65662",
+    "tests/unit/test_client_manager_login.py": "46f9d7b7f2d6ec3d3c1613d2539a25fa16135170d2cad0416ae766f46b6a8ea8",
+    "tests/unit/test_gold_state.py": "a857096cf9e1fdfb9085842cee07a72b66f53e77a769921f85724c2182650cda",
+    "tests/browser/test_selfheal_presentation_browser.py": "8ba1109aab20862a003f9635d20955d5f518efd8476dbd2d6b55ac2d8486eee9"
+  },
+  "log_sha256": "8c3fa29f64d3451c9730954adc21b0e6194e3c9bbbe5957ab6e25928ca008352",
+  "limits": [
+    "Offline/fake transport only; no new live login yet",
+    "Latest logout notice cleanup separately verified in actual offline Chrome"
+  ]
+}

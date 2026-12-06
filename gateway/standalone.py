@@ -54,7 +54,7 @@ class StandaloneBridge(SkillSession,Bridge):
    'delay_ms':self.delay_ms,'pending':self.pending,'metrics':self.metrics[-40:],
    'last_event_id':self.serial,'dropped_old_updates':self.dropped_old_updates,
    'transition':self.transition,'transitions':self.transitions,'dialog':self.dialog,'npc_session':self.dialog_session.view(),'npc_capabilities':capabilities(),'packet_counts':self.packet_counts,
-   'transport':{'zone_port':getattr(self.client,'zone_port',None),'zone_connections':getattr(self.client,'zone_connections',0),'handoffs':getattr(self.client,'handoffs',[])}}
+   'transport':{'manager_login_result':getattr(self.client,'manager_login_result',None),'zone_port':getattr(self.client,'zone_port',None),'zone_connections':getattr(self.client,'zone_connections',0),'handoffs':getattr(self.client,'handoffs',[])}}
  def trace(self,direction,role,opcode,size):
   # No packet contents, session IDs, passwords, or tickets in logs/API.
   key=f'{role}:{direction}:{opcode}';self.packet_counts[key]=self.packet_counts.get(key,0)+1
@@ -85,6 +85,9 @@ class StandaloneBridge(SkillSession,Bridge):
     if owner and self.client is owner[0]:await self.on_packet(b,t)
    client=GameClient(packet,self.set_phase,self.trace);self.client=client
    packet_owner.append(client)
+   def login_status(data,owner=packet_owner):
+    if owner and self.client is owner[0]:self.emit('login_status',**data)
+   client.on_login_status=login_status
    try:
     await client.connect()
    except asyncio.CancelledError:raise
