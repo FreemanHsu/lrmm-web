@@ -17,26 +17,28 @@
 - T057–T062自疗：固定6/lv5给自己，私有身份仅当前client/zone，HP+MP+99三证、终态锁存、256ID、共享操作锁、未知/超时/发送异常重同步不重发；2/4/6明确拒绝，其余结果不猜退款；BD03严格5B。选择/取消不发请求，满HP消费提示，HTTP/SSE及旧world保护。T063正常实服通过：HP39543同值、MP915→845、单98后HP/MP/99依次确认、同ID不重发/旧epoch拒绝/正常重登资产一致；T067 HP-only恢复已验，真实拒绝及其他切点待验。技能动画/声音、其他技能、学习升级、宠物页/快捷栏均未完成。
 
 ## 运行、角色资产与操作权
-- 自有HTTP网关PID84068，cwd主仓库，scripts/start.sh，127.0.0.1:18800，加载c100530，最近确认epoch4/offline/connected=false，工具86764只作线索，操作前重新确认。不能把磁盘新代码视为运行版本。
+- 自有HTTP网关PID88943，cwd主仓库，scripts/start.sh，127.0.0.1:18800，加载9afa807，最近确认epoch6/offline/connected=false/retry2，工具49701只作线索，操作前重新确认。不能把磁盘新代码视为运行版本。
 - 所有实服/SQL租约已释放；无活跃游戏或独立Probe。T056两次只读控制台操作都已退出login提示。远端ZoneServer4894/4895未重启。
 - arlen1707最后112/(78,89)，正常离线。8宠：原6+自然419 storage1/slot3、slot4；19背包+11装备，3704槽18×986、6162槽5×1、107槽6×3；原宠/装备未转移或消耗。
 - 八宠serial基线`t036-core-partial-sql.json`，30物品基线`t036-core-partial-inventory-sql.json`；T047/T055实时登录均匹配其槽位/种类/数量。不得用旧七宠基线。
 - T056固定SQL现表6/lv5=[70MP,距离8,范围0,requireSP70,持续0,冷却4000]；运行两ZoneServer与磁盘SHA都5746dc0f…cf58bb匹配研究。当前DB/EXE非进程内存采样，T063实际扣MP70与该数据一致。
 
 ## 当前批次、归属与下一步
-- 最新HEAD715e079：T066普通商店源码研究与T071四个纯codec已主审并保存。默认/完整源研究复验、17codec测试通过；没有真实目录或购买、无生产发送入口。
-- T068：自疗ef140原pack builder与源像素测试，独占tools/selfheal_effect.py、build_selfheal_assets.py、tests/assets/test_selfheal_assets.py及任务单，构建仅var/t068-selfheal-assets。
-- T069：独立SelfHealPresentation与Node测试，独占web/selfheal-presentation.js、tests/js/test_selfheal_presentation.js及任务单。
-- T070/root：公共world-player/avatar/index、构建入口、总文档、离线Chrome整合；成功SSE触发，快照不重播，旧context清理，实际装备动作3/dir0，原特效与一次音效。已完成离线整合，待保存提交和T074实服新视觉验证。
-- T072：被动66/BE金币投影，基线715e079，独占gateway/entry.py、standalone.py、tests/unit/test_gold_state.py及任务单；无买卖发送入口。root稍后接浏览器。
-- 子agent没有任何实服/SQL权限。所有租约已释放；主后续若需要视觉实服才重新登记和核对自有网关。
-- 下一步顺序：审T068/T069，主构建web/selfheal并运行像素/Node/实际Chrome离线；整合/默认回归/证据提交；核对运行版本和资产后做唯一必要真实表现观察。T072独立推进，普通商店目录和购买继续按证据分批实施。
+- HEAD9afa807已集成T068/T069/T070原自疗表现与T072金币投影、旧packet callback隔离修复；当前另有T074真实证据与测试等待保存。以git状态为准。
+- T074真实PASS：唯一98后确认才呈现原装备action3/dir0、ef140与一次0095；刷新/重登不重播。金币4172224935与8宠30物品不变；最后正常下线。原Windows并排/其他技能仍未验。
+- T075静态研究原商店打开、买分支、目录关联及关闭/取消，独占research/ordinary-shop-ui.md、tools/research_ordinary_shop_ui.py和任务单。
+- T076静态研究manager首次LoginRejected（初登和重登各一次）及原握手时序，独占research/login-manager-rejection.md、tools/research_login_manager_rejection.py及任务单。
+- 所有游戏/SQL租约已释放；子agent没有实服/SQL权限。主下一步审T075/T076，并推进商店只读目录/当前部署核验与登录拒绝最小诊断。
+- 商店前置9B/9C/9D/BE纯codec、66/BE金币状态及UI已通过离线；没有真实目录/成交/购买发送入口。
 
 ## 最近真实证据与边界
 T063正常固定自疗已通过09e8d5a：唯一98、满HP同值→MP915至845→99成功、同ID不重发/旧epoch拒绝/重登资产一致。
 T067真实HP-only切点已通过35cb170：独立Probe单98，epoch1只应用HP后中断自己的连接，恢复epoch2/正常重登4均保留旧unconfirmed，不倒填成功；最终offline5。HTTP84068/c100530全程offline4。最新HP39543/MP819，八宠30物品不变。867至819的快照差含自然恢复，不能解释成48MP费用。T064原动作/特效/声音源研究主审/full-source复验通过，Windows运行表现未测。
-默认整合376Python+全部JS通过，无地图跳过；11自疗资产+5es017回归PASS；两套真实Chrome离线PASS，证据t070。T073两项发现及旧client闭包已修复。T074准备唯一主实服租约，其他agent全部无操作权。
+默认整合376Python+全部JS通过，无地图跳过；11自疗资产+5es017回归PASS；两套真实Chrome离线PASS，证据t070。T073两项发现及旧client闭包已修复。T074实服PASS且租约已释放；其他agent全部无操作权。
 
 ## 仍保留范围
 进展入口PROGRESS、矩阵FEATURES、公共接口CONTRACTS、独立任务tasks。核心t031/t036、原图t038/t040/t047、装备t043/t046、技能只读t050/t052/t055、自疗t061/t062/t063/t067各有独立证据，不能互相代替。
 真实86/满容量、多自有账号多人玩法、经济/任务社交、全地图、外观组合、原Windows表现、长期与跨浏览器均未完成。无外部阻塞需用户介入，未推送/发布/暴露公网。
+
+
+最新实服T074：112/(78,89)，HP39543/MP815，金币4172224935，8宠30物品不变。HTTP88943离线epoch6/retry2；初次和重登各一次manager阶段拒绝，T076调查中。

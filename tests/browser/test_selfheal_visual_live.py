@@ -74,6 +74,7 @@ def main():
     page.locator('#world').screenshot(path=str(out/'actual-selfheal-world.png'))
     page.wait_for_function('audioEvents.length===1 && audioEvents[0].playing===1',timeout=5000)
     page.wait_for_function('poseSamples.length>0 && poseSamples.at(-1).elapsed>=2350',timeout=5000)
+    page.wait_for_function('audioEvents[0].ended===1',timeout=5000)
     after=state();assert assets(after['world'])==expected and after['world']['player']['gold']==w['player']['gold']
     assert after['packet_counts'].get('zone:send:152',0)==1
     samples=page.evaluate('poseSamples');assert any(s['pose'] and s['pose']['action']==3 and s['pose']['direction']==0 for s in samples)
