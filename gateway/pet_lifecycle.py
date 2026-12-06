@@ -36,7 +36,7 @@ class _State:
 
 
 class PetLifecycle:
-    """Apply complete 67 or T107 control bodies; snapshot returns JSON values.
+    """Apply complete 67 or T107/T125 controls; snapshot returns JSON values.
 
     apply returns a fresh, unattributed codec notice for 90, otherwise None.
     Valid fresh events advance revision/last_sequence even when 53/91 merely
@@ -85,7 +85,7 @@ class PetLifecycle:
         else:
             event = parse_pet_control(body)
             opcode = event['opcode']
-            if opcode in (0x53, 0xbc, 0x8e, 0x8f):
+            if opcode in (0x53, 0xbc, 0xbd, 0x8e, 0x8f):
                 active_slot = str(event['active_slot'])
                 active_key = f'0:{active_slot}'
             if opcode in (0x8e, 0x8f, 0x90, 0x91):
@@ -113,14 +113,18 @@ class PetLifecycle:
                 records[pocket_key] = _Record(next_generation, projection)
                 del retired[active_slot]
                 next_generation += 1
-            elif opcode == 0xbc:
+            elif opcode in (0xbc, 0xbd):
                 container, key = ((records, active_key) if active_key in records
                                   else (retired, active_slot))
                 if key not in container:
                     raise ValueError('Unknown pet stats source')
                 source = container[key]
-                projection = source.projection.updated_stats(event['stats'],
-                                                             event['synergy'])
+                if opcode == 0xbc:
+                    projection = source.projection.updated_stats(event['stats'],
+                                                                 event['synergy'])
+                else:
+                    projection = source.projection.updated_stat(event['index'],
+                                                                event['value'])
                 container[key] = _Record(source.generation, projection)
             elif opcode == 0x91:
                 records.pop(pocket_key, None)

@@ -35,6 +35,10 @@ def stats(active=0, values=tuple(range(200, 214)), synergy=255):
     return struct.pack('<BB14HB', 0xbc, active, *values, synergy)
 
 
+def delta(active=0, index=10, value=42):
+    return struct.pack('<BBBH', 0xbd, active, index, value)
+
+
 class PetLifecycleTests(unittest.TestCase):
     def setUp(self):
         self.lifecycle = PetLifecycle(7)
@@ -121,6 +125,90 @@ class PetLifecycleTests(unittest.TestCase):
             self.assertEqual(entry['projection']['origin'], original['projection']['origin'])
             self.assertEqual(entry['projection']['view']['equipment_items'], [0, 65535, 4321])
         self.assertEqual(refreshed['projection']['view']['stats'], list(range(200, 214)))
+
+    def test_bd_before_and_after_53_survives_recall_and_resummon(self):
+        self.apply(packet(0, 2), 1)
+        original = self.record('0:2')
+        with patch('pet_view.pet_entry', side_effect=AssertionError('forged 67')):
+            self.apply(delta(2, 10, 0xffff), 2)
+            self.assertEqual(self.record('0:2')['generation'], original['generation'])
+            self.apply(b'\x53\x02', 3)
+            self.apply(delta(2, 12, 0), 4)  # No local clamp of previously received HP.
+            retired = self.lifecycle.snapshot()['retired']['2']
+            self.assertEqual(retired['generation'], original['generation'])
+            self.assertEqual(retired['projection']['provenance'], 'stat_delta')
+            self.assertTrue(retired['projection']['stats_current'])
+            self.apply(b'\x53\x02', 5)
+            self.assertEqual(self.lifecycle.snapshot()['retired']['2'], retired)
+            self.apply(conversion(0x8e, 2, 19), 6)
+            recalled = self.record('1:19')
+            self.apply(conversion(0x8f, 1, 19), 7)
+        summoned = self.record('0:1')
+        for entry in (recalled, summoned):
+            projection = entry['projection']
+            self.assertEqual(projection['origin'], original['projection']['origin'])
+            self.assertEqual((projection['view']['hp'], projection['view']['max_hp']), (65535, 0))
+            self.assertEqual(projection['view']['stats'][10:13], [65535, 111, 0])
+            self.assertEqual(projection['view']['synergy'], 231)
+            self.assertFalse(projection['stats_current'])
+        self.assertGreater(summoned['generation'], recalled['generation'])
+        self.assertEqual(self.lifecycle.snapshot()['next_generation'], 4)
+        self.assertEqual(self.lifecycle.snapshot()['retired'], {})
+
+    def test_bd_after_conversion_stays_partial_until_bc_and_replacement_67(self):
+        self.apply(packet(), 1)
+        self.apply(conversion(0x8f), 2)
+        generation = self.record('0:0')['generation']
+        for index in range(14):
+            self.apply(delta(index=index, value=600 + index), 3 + index)
+            self.assertFalse(self.record('0:0')['projection']['stats_current'])
+            self.assertEqual(self.record('0:0')['generation'], generation)
+        self.apply(stats(), 17)
+        self.apply(delta(index=10, value=0), 18)
+        current = self.record('0:0')
+        self.assertTrue(current['projection']['stats_current'])
+        self.assertEqual(current['projection']['view']['hp'], 0)
+        self.assertEqual(current['projection']['view']['max_hp'], 212)
+        self.assertEqual(current['projection']['view']['synergy'], 255)
+        self.apply(packet(0, 0, marker=99), 19)
+        replacement = self.record('0:0')
+        self.assertGreater(replacement['generation'], generation)
+        self.assertEqual(replacement['projection'], PetView.from_packet(packet(0, 0, marker=99)).public())
+
+    def test_bd_unknown_sources_stale_events_and_invalid_events_are_atomic(self):
+        self.assert_rejected_atomically(delta())
+        self.apply(packet(), 1)
+        self.assert_rejected_atomically(delta(), 2)  # Pocket slot is not active.
+        self.apply(conversion(0x8f), 2)
+        self.apply(delta(), 3)
+        before = self.lifecycle.snapshot()
+        for epoch, sequence in ((6, 4), (8, 4), (7, 3), (7, 2)):
+            self.apply(delta(value=999), sequence, epoch)
+            self.assertEqual(self.lifecycle.snapshot(), before)
+        for body in (delta(active=1), delta(active=3), delta(index=14),
+                     delta()[:-1], delta() + b'\0', delta() + b'\0\0'):
+            self.assert_rejected_atomically(body, 4)
+        self.apply(delta(value=43), 4)  # Failed fresh events did not consume sequence.
+        self.apply(b'\x53\x00', 5)
+        self.apply(conversion(0x8e), 6)
+        self.assert_rejected_atomically(delta(), 7)  # Retired was consumed.
+
+    def test_bd_routes_exact_slot_and_does_not_alias_input_or_snapshot(self):
+        for active in range(3):
+            self.apply(packet(0, active), active + 1)
+        before = self.lifecycle.snapshot()
+        body = bytearray(delta(1, 10, 65535))
+        self.apply(body, 4)
+        after = self.lifecycle.snapshot()
+        body[:] = bytes(len(body))
+        for key in ('0:0', '0:2'):
+            self.assertEqual(after['records'][key], before['records'][key])
+        self.assertEqual(after['records']['0:1']['generation'], before['records']['0:1']['generation'])
+        after['records']['0:1']['projection']['view']['stats'][10] = -1
+        after['records']['0:1']['projection']['origin'].clear()
+        self.assertEqual(self.record('0:1')['projection']['view']['hp'], 65535)
+        self.assertEqual(self.record('0:1')['projection']['view']['stats'][10], 65535)
+        self.assertEqual(self.record('0:1')['projection']['origin'], before['records']['0:1']['projection']['origin'])
 
     def test_stale_epoch_sequence_duplicates_ignore_even_invalid_bodies(self):
         self.apply(packet(), 10)
@@ -272,7 +360,7 @@ class PetLifecycleTests(unittest.TestCase):
         self.apply(packet(0, 0), 1)
         self.apply(packet(), 2)
         valid = (packet(), b'\x53\x00', conversion(0x8e), conversion(0x8f),
-                 b'\x90\x00', b'\x91\x00', stats())
+                 b'\x90\x00', b'\x91\x00', stats(), delta())
         invalid = [None, True, 121, 1.0, '67', [], {}, memoryview(packet()),
                    b'\x8d\x00\x00', b'\x6b', b'\x83\x01\x00\x01',
                    packet(2, 0), packet(0, 3), packet(1, 20),

@@ -46,7 +46,8 @@ def parse_pet_control(body: bytes) -> dict:
     Slot names describe their domains even where 8E/8F reverse wire order.
     Durations are three little-endian u32 values in wire equipment order.
     BC exposes fourteen unnamed u16 stats and the full u8 synergy value.
-    Player BC03 and all other BC layouts are outside this parser's scope.
+    BD exposes one index 0..13 and absolute u16 value for active slots 0..2.
+    Player BC03/BD03 and other actor layouts are outside this parser's scope.
 
     These events carry no request ID or serial. In particular, 53 alone
     does not confirm recall: a future lifecycle must preserve the source
@@ -56,7 +57,7 @@ def parse_pet_control(body: bytes) -> dict:
         raise ValueError('Invalid pet control event type or length')
     opcode = body[0]
     expected_length = {0x53: 2, 0x8e: 15, 0x8f: 15,
-                       0x90: 2, 0x91: 2, 0xbc: 31}.get(opcode)
+                       0x90: 2, 0x91: 2, 0xbc: 31, 0xbd: 5}.get(opcode)
     if expected_length is None or len(body) != expected_length:
         raise ValueError('Invalid pet control event opcode or length')
     r = Reader(body)
@@ -70,13 +71,19 @@ def parse_pet_control(body: bytes) -> dict:
         event.update(kind='recall_conversion' if opcode == 0x8e else 'summon_conversion',
                      active_slot=active, pocket_slot=pocket,
                      equipment_durations=tuple(r.u32() for _ in range(3)))
-    elif opcode in (0x53, 0xbc):
+    elif opcode in (0x53, 0xbc, 0xbd):
         active = r.u8()
         _active_slot(active)
-        event.update(kind='active_removed' if opcode == 0x53 else 'active_stats',
+        kinds = {0x53: 'active_removed', 0xbc: 'active_stats', 0xbd: 'active_stat_delta'}
+        event.update(kind=kinds[opcode],
                      active_slot=active)
         if opcode == 0xbc:
             event.update(stats=tuple(r.u16() for _ in range(14)), synergy=r.u8())
+        elif opcode == 0xbd:
+            index, value = r.u8(), r.u16()
+            if index >= 14:
+                raise ValueError('Invalid pet stat index')
+            event.update(index=index, value=value)
     else:
         pocket = r.u8()
         _pocket_slot(pocket)

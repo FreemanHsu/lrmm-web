@@ -1,6 +1,6 @@
 """One immutable owner-pet projection, without containers or lifecycle claims.
 
-Only a complete received 67 supplies origin evidence. Conversion and BC stats
+Only a complete received 67 supplies origin evidence. Conversion and BC/BD stats
 derive a view, never another 67 or a hash. Neither origin hash nor revision is
 a permanent pet identity. stats_current describes this view's received stats,
 not completion of synergy refreshes, a transaction, or persistence.
@@ -32,7 +32,7 @@ def _values(values, count, maximum, name):
 
 @dataclass(frozen=True, init=False, eq=False)
 class PetView:
-    """Use from_packet, converted, updated_stats, and public().
+    """Use from_packet, converted, updated_stats, updated_stat, and public().
 
     Each derivation is independent and leaves its source unchanged. Revision is
     local to a projection chain; a full new 67 starts at zero, even if identical.
@@ -113,3 +113,19 @@ class PetView:
         view = dict(self._view)
         view.update(stats=stats, hp=stats[10], max_hp=stats[12], synergy=synergy)
         return self._derived(view, 'stats', True)
+
+    def updated_stat(self, index, value):
+        """Apply one active-pet BD's absolute u16 stat, without a full refresh.
+
+        A delta preserves existing stats_current: it cannot establish a full
+        current set after conversion, even if all indices arrive separately.
+        """
+        if self._view['storage'] != 0:
+            raise ValueError('Pet stat delta requires an active view')
+        _uint(index, 13, 'stat index')
+        _uint(value, 0xffff, 'stat value')
+        stats = list(self._view['stats'])
+        stats[index] = value
+        view = dict(self._view)
+        view.update(stats=tuple(stats), hp=stats[10], max_hp=stats[12])
+        return self._derived(view, 'stat_delta', self.stats_current)

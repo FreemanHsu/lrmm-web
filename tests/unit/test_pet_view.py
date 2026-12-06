@@ -216,6 +216,62 @@ class PetViewTests(unittest.TestCase):
         expected.update(revision=1, provenance='conversion', stats_current=False)
         self.assertEqual(converted.public(), expected)
 
+    def test_bd_updates_only_one_stat_and_derived_vitals(self):
+        active = PetView.from_packet(packet(0, 2))
+        before = active.public()
+        for index in range(14):
+            for value in (0, 0xffff):
+                with self.subTest(index=index, value=value):
+                    expected = active.public()
+                    expected['view']['stats'][index] = value
+                    expected['view']['hp'] = expected['view']['stats'][10]
+                    expected['view']['max_hp'] = expected['view']['stats'][12]
+                    expected.update(revision=1, provenance='stat_delta')
+                    updated = active.updated_stat(index, value)
+                    self.assertEqual(updated.public(), expected)
+                    repeated = updated.updated_stat(index, value)
+                    expected['revision'] = 2
+                    self.assertEqual(repeated.public(), expected)
+                    exposed = updated.public()
+                    exposed['view']['stats'].clear()
+                    exposed['origin'].clear()
+                    self.assertEqual(repeated.public(), expected)
+                    self.assertEqual(active.public(), before)
+
+    def test_bd_never_promotes_partial_stats_even_after_all_indices(self):
+        pocket = PetView.from_packet(packet())
+        active = pocket.converted(0, 0, [0, 0, 0])
+        with patch('pet_view.pet_entry', side_effect=AssertionError('67 parser reused')):
+            for index in range(14):
+                active = active.updated_stat(index, 600 + index)
+                self.assertFalse(active.stats_current)
+            recalled = active.converted(1, 19, [1, 2, 3])
+            summoned = recalled.converted(0, 2, [4, 5, 6])
+        self.assertEqual(summoned.public()['view']['stats'], list(range(600, 614)))
+        self.assertEqual(summoned.public()['view']['hp'], 610)
+        self.assertEqual(summoned.public()['view']['max_hp'], 612)
+        self.assertEqual(summoned.public()['origin'], pocket.public()['origin'])
+        full = summoned.updated_stats([65535] * 14, 17)
+        self.assertTrue(full.updated_stat(10, 0).stats_current)
+        self.assertEqual(full.updated_stat(10, 0).public()['view']['synergy'], 17)
+
+    def test_bd_requires_active_and_strict_index_value_without_mutation(self):
+        pocket = PetView.from_packet(packet())
+        with self.assertRaises(ValueError):
+            pocket.updated_stat(10, 0)
+        active = PetView.from_packet(packet(0, 0))
+        before = active.public()
+        class IntegerSubclass(int):
+            pass
+        for bad in (-1, 14, 255, 65536, True, False, 1.0, '1', None, [], {}, IntegerSubclass(1)):
+            with self.subTest(index=bad), self.assertRaises(ValueError):
+                active.updated_stat(bad, 0)
+            self.assertEqual(active.public(), before)
+        for bad in (-1, 65536, True, False, 1.0, '1', None, [], {}, IntegerSubclass(1)):
+            with self.subTest(value=bad), self.assertRaises(ValueError):
+                active.updated_stat(0, bad)
+            self.assertEqual(active.public(), before)
+
     def test_public_arrays_origin_and_input_buffer_are_independent(self):
         buffer = bytearray(packet())
         source = PetView.from_packet(buffer)

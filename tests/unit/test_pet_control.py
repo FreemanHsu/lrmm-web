@@ -17,7 +17,7 @@ def stats_frame(active=2, stats=tuple(range(14)), synergy=255):
 
 
 FRAMES = (b'\x53\x02', conversion(0x8e), conversion(0x8f),
-          b'\x90\x13', b'\x91\x13', stats_frame())
+          b'\x90\x13', b'\x91\x13', stats_frame(), b'\xbd\x02\x0a\x34\x12')
 
 
 class PetControlRequestTests(unittest.TestCase):
@@ -123,6 +123,25 @@ class PetControlEventTests(unittest.TestCase):
         self.assertEqual(parse_pet_control(stats_frame(stats=(0xffff,) * 14))['stats'],
                          (0xffff,) * 14)
 
+    def test_bd_all_owner_slots_indices_and_u16_boundaries(self):
+        for active in range(3):
+            for index in range(14):
+                for value in (0, 1, 0x1234, 0xffff):
+                    body = struct.pack('<BBBH', 0xbd, active, index, value)
+                    self.assertEqual(parse_pet_control(body), {
+                        'opcode': 0xbd, 'kind': 'active_stat_delta',
+                        'active_slot': active, 'index': index, 'value': value,
+                    })
+        self.assertEqual(parse_pet_control(bytes.fromhex('bd020a3412'))['value'], 0x1234)
+
+    def test_bd_rejects_other_actors_invalid_indices_and_seven_byte_layout(self):
+        invalid = [bytes((0xbd, actor, 10, 0, 0)) for actor in range(3, 256)]
+        invalid += [bytes((0xbd, 0, index, 0, 0)) for index in range(14, 256)]
+        invalid += [bytes((0xbd, actor, 10, 0, 0, 0, 0)) for actor in range(5)]
+        for body in invalid:
+            with self.subTest(body=body.hex()), self.assertRaises(ValueError):
+                parse_pet_control(body)
+
     def test_every_truncation_and_trailing_byte_rejected(self):
         for body in FRAMES:
             for length in range(len(body)):
@@ -151,8 +170,8 @@ class PetControlEventTests(unittest.TestCase):
                     parse_pet_control(body)
 
     def test_unknown_opcodes_rejected_at_each_known_width(self):
-        for opcode in set(range(256)) - {0x53, 0x8e, 0x8f, 0x90, 0x91, 0xbc}:
-            for width in (2, 15, 31):
+        for opcode in set(range(256)) - {0x53, 0x8e, 0x8f, 0x90, 0x91, 0xbc, 0xbd}:
+            for width in (2, 5, 15, 31):
                 with self.subTest(opcode=opcode, width=width), self.assertRaises(ValueError):
                     parse_pet_control(bytes((opcode,)) + b'\0' * (width - 1))
 
