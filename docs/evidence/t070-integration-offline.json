@@ -1,0 +1,32 @@
+{
+  "baseline": "715e079693d47b972e2a9cbdacaec545d71b25a1",
+  "kind": "offline integration",
+  "actual_game_server": false,
+  "status": "passed",
+  "default_python": 376,
+  "default_javascript": "all passed",
+  "map_checks_skipped": false,
+  "asset_tests": {
+    "selfheal": 11,
+    "es017_regression": 5
+  },
+  "source_sha256": {
+    "web/world-player.js": "a4d17932f64f8a20517897315cbe49db68fd4e0b4a1a3c56f275c20612f6752a",
+    "web/avatar.js": "6232f03baf47b8386371444de60cbdb2756b71615db02f77cf36a04dbd3f3e37",
+    "web/selfheal-presentation.js": "84cc2c408e32db1a7f9f98987c7fd7a4b5ad89ff992e5f36550a096671b8116c",
+    "web/live-connection.js": "eb1fc3d79696dc83ebf94d4ae85fffb9c0254a51dc219a80fe8a4961b7d8f6e1",
+    "web/gameplay-ui.js": "4ce5581236e793c74be520a444109f80a918c25d7acf984902b0efcde30e0f94",
+    "gateway/entry.py": "c9cbad163d607de0f98315a80f0b0cd82f34b373e9ca074a99d0c6281a4c3a8f",
+    "gateway/standalone.py": "7eb67627554f56f1e1106786bc49cfb64035516f0a23921923ffb2fddcbac41e",
+    "gateway/shop.py": "e69f731f0c15c2024a13b53fa8d366235fc2decabe1e0302ad1587ee7ad69c5c",
+    "tools/build_selfheal_assets.py": "beca51ea31744fa35c37ab0cd34c344ee4575e95c143f12198a6d339ecbfa591",
+    "tools/selfheal_effect.py": "322fad30663595ce1416a2025640f6a960712edead9a5d95555f5831bc2343ac",
+    "scripts/test.sh": "6866354ff5cd9ad2df0c171d2d2b90b931d9778575ba134abe5e3a8f16caaa8e"
+  },
+  "log_sha256": "d0ba316eb530b71d3d5fdb2db3f0645c57544b0ce22cfcfc5738cfe208ab5758",
+  "limits": [
+    "Windows frame comparison and new live presentation not yet run",
+    "Gold BE live purchase not sampled"
+  ],
+  "asset_log_sha256": "0b540e00c43f226faacae7c5318e188a38f0ca286dc95459471e9e5e3f47ec12"
+}

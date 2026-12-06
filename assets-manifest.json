@@ -1,5 +1,5 @@
 {
-  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned.",
+  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95.",
   "files": {
     "animations.js": {
       "bytes": 464744,
@@ -240,6 +240,14 @@
     "core-icons/it001.png": {
       "bytes": 23964,
       "sha256": "50c2136475ca6a72b4e36ddc4c8fef83adbbf313c152f3eeef2c3a984f797c3c"
+    },
+    "selfheal/selfheal-assets.js": {
+      "bytes": 2925599,
+      "sha256": "3830f4d9d7be6b553be64d33022fac1b903fe1758288f25682240914934755fd"
+    },
+    "selfheal/0095.wav": {
+      "bytes": 197548,
+      "sha256": "bfda132b4936c6ff754f2eb055ea39f82cc09c12bb7c50bb7c5eabc6713d69c8"
     }
   }
 }

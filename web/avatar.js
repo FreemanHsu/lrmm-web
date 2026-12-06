@@ -19,13 +19,15 @@ class AvatarRenderer {
    this.current=pack;this.image=image;this.reason='已加载实际铠甲、武器与颜色；坐骑及其他造型仍待还原';
   }catch(error){if(selected())this.reason=error.message}
  }
- draw(ctx,actor,camera,action){
+ draw(ctx,actor,camera,action,pose=null){
   const x=actor.pos.x-camera.x,y=actor.pos.y-camera.y,pack=this.current;
   if(!pack||!this.image){ctx.fillStyle='#d7e9e3';ctx.beginPath();ctx.arc(x,y-14,10,0,Math.PI*2);ctx.fill();ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText('角色外观待加载',x,y+16);ctx.textAlign='start';return}
-  const clip=pack.clips.find(c=>c.action===action&&c.direction===actor.direction)||pack.clips.find(c=>c.action===0&&c.direction===actor.direction);
+  const direction=pose?.direction??actor.direction;
+  const clip=pack.clips.find(c=>c.action===action&&c.direction===direction)||pack.clips.find(c=>c.action===0&&c.direction===direction);
   if(!clip)return;
   let time=actor.elapsed%clip.duration_ms,frame=clip.steps.at(-1);
-  for(const step of clip.steps){if(time<step.ms){frame=step;break}time-=step.ms}
+  if(pose&&clip.action===pose.action&&Number.isInteger(pose.step)&&pose.step>=0&&pose.step<clip.steps.length)frame=clip.steps[pose.step];
+  else for(const step of clip.steps){if(time<step.ms){frame=step;break}time-=step.ms}
   const w=pack.tile_width,h=pack.tile_height,columns=pack.atlas_columns;
   ctx.drawImage(this.image,frame.tile%columns*w,Math.floor(frame.tile/columns)*h,w,h,Math.round(x-pack.anchor[0]),Math.round(y-pack.anchor[1]),w,h);
  }

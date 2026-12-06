@@ -4,7 +4,7 @@
 ## 仓库和最近代码
 - 主仓库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，无remote/适用AGENTS.md。旧目录只读研究，不重新迁移；配置和资源缓存可用，不输出秘密。
 - 本批之前提交0f9a1c6：T053/T054自疗原代码确认与纯codec、T056当前只读配置。此前ae229b9真实技能只读证据，67b4ae0技能快照/UI，a40d11c原核心实服显示，0aa3fa3原核心资源和被动装备。
-- 最新提交c100530已保存T057–T062固定自疗整合；以git HEAD/status为准，不覆盖未提交改动。主已审client/状态机/会话/界面、测试和证据。
+- 已提交c100530保存T057–T062固定自疗整合；以git HEAD/status为准，不覆盖未提交改动。主已审client/状态机/会话/界面、测试和证据。
 - 全默认334Python+全部JS通过，无地图跳过；15私有client、27集成会话、21纯意图、44前端组覆盖并通过。T062真实Chrome离线API网络0、JS错误0；主最后修正过时选择说明后重新跑44组/Chrome，源SHA稳定。证据t061/t062。
 
 ## 当前已验子范围与差异
@@ -14,7 +14,7 @@
 - T038/T040/T044：1545原monster引用，it00124帧、fi001567帧全覆盖，原尺寸/颜色/透明/锚点；原RGB565普通G5→2G5与tint分离。全部43资源测试通过。T047新网关真实Chrome口袋/肖像/实际角色造型通过；Windows同场景与随机色全局时序未验。
 - T037/T043/T046：被动8A/B own/known remote与BC完整属性、时效删除不回袋、外观同epoch竞态修复，离线全链通过。没有真实穿脱8A/B新样本，现装备未操作。
 - T048–T055：4A/46技能完整屏障、31项原文字目录、I只读窗口与MP权威投影；非online冻结缓冲技能输入至新66；47/49暂失效重同步。真实18技能/90SP/MP915、6治愈术lv5，SSE同epoch刷新与正常重登技能/资产一致。初次characters阶段LoginRejected一次自动恢复，具体原因未细分，证据保留。
-- T057–T062自疗：固定6/lv5给自己，私有身份仅当前client/zone，HP+MP+99三证、终态锁存、256ID、共享操作锁、未知/超时/发送异常重同步不重发；2/4/6明确拒绝，其余结果不猜退款；BD03严格5B。选择/取消不发请求，满HP消费提示，HTTP/SSE及旧world保护。T063正常实服通过：HP39543同值、MP915→845、单98后HP/MP/99依次确认、同ID不重发/旧epoch拒绝/正常重登资产一致；真实拒绝与partial恢复待验。技能动画/声音、其他技能、学习升级、宠物页/快捷栏均未完成。
+- T057–T062自疗：固定6/lv5给自己，私有身份仅当前client/zone，HP+MP+99三证、终态锁存、256ID、共享操作锁、未知/超时/发送异常重同步不重发；2/4/6明确拒绝，其余结果不猜退款；BD03严格5B。选择/取消不发请求，满HP消费提示，HTTP/SSE及旧world保护。T063正常实服通过：HP39543同值、MP915→845、单98后HP/MP/99依次确认、同ID不重发/旧epoch拒绝/正常重登资产一致；T067 HP-only恢复已验，真实拒绝及其他切点待验。技能动画/声音、其他技能、学习升级、宠物页/快捷栏均未完成。
 
 ## 运行、角色资产与操作权
 - 自有HTTP网关PID84068，cwd主仓库，scripts/start.sh，127.0.0.1:18800，加载c100530，最近确认epoch4/offline/connected=false，工具86764只作线索，操作前重新确认。不能把磁盘新代码视为运行版本。
@@ -23,23 +23,20 @@
 - 八宠serial基线`t036-core-partial-sql.json`，30物品基线`t036-core-partial-inventory-sql.json`；T047/T055实时登录均匹配其槽位/种类/数量。不得用旧七宠基线。
 - T056固定SQL现表6/lv5=[70MP,距离8,范围0,requireSP70,持续0,冷却4000]；运行两ZoneServer与磁盘SHA都5746dc0f…cf58bb匹配研究。当前DB/EXE非进程内存采样，T063实际扣MP70与该数据一致。
 
-## 直接下一步
-1. T063正常自疗已通过并保存09e8d5a证据；网关84068/c100530离线epoch4，MP最后819/915，不再重复首次正常样本。
-2. 主审T065 partial-HP探针，尤其证据写盘失败也必须关闭自己连接；离线测试通过后提交。登记唯一主租约，再独立运行一次HP已应用/MP与99未应用处切点；不需重启HTTP，不得与其他独立Probe并发。结果保持未确认，只重建权威状态而不重发。
-3. T064原版治愈视觉/音效有限源证据待审；keep30/color0不能当透明，需独立窄profile按原RGB565保留背景绿色低位处理规则。T066静态普通商店3704目录/价格/购买确认研究同时进行，禁止子agent实服/SQL。
-4. 审阅partial真实结果再推进动作资源/自然拒绝及下一功能，正常子闭环不等于完整客户端。
+## 当前批次、归属与下一步
+- 最新HEAD715e079：T066普通商店源码研究与T071四个纯codec已主审并保存。默认/完整源研究复验、17codec测试通过；没有真实目录或购买、无生产发送入口。
+- T068：自疗ef140原pack builder与源像素测试，独占tools/selfheal_effect.py、build_selfheal_assets.py、tests/assets/test_selfheal_assets.py及任务单，构建仅var/t068-selfheal-assets。
+- T069：独立SelfHealPresentation与Node测试，独占web/selfheal-presentation.js、tests/js/test_selfheal_presentation.js及任务单。
+- T070/root：公共world-player/avatar/index、构建入口、总文档、离线Chrome整合；成功SSE触发，快照不重播，旧context清理，实际装备动作3/dir0，原特效与一次音效。已完成离线整合，待保存提交和T074实服新视觉验证。
+- T072：被动66/BE金币投影，基线715e079，独占gateway/entry.py、standalone.py、tests/unit/test_gold_state.py及任务单；无买卖发送入口。root稍后接浏览器。
+- 子agent没有任何实服/SQL权限。所有租约已释放；主后续若需要视觉实服才重新登记和核对自有网关。
+- 下一步顺序：审T068/T069，主构建web/selfheal并运行像素/Node/实际Chrome离线；整合/默认回归/证据提交；核对运行版本和资产后做唯一必要真实表现观察。T072独立推进，普通商店目录和购买继续按证据分批实施。
 
-## 依据与仍保留范围
-进展入口PROGRESS、矩阵FEATURES、公共接口CONTRACTS、独立任务tasks。首核心t031、partial恢复t036、原图t038/t040/t047、装备t043/t046、技能只读t050/t052/t055、自疗源证据T053/T056与离线t061/t062。
-真实86/满容量、多真实自有账号、多玩法经济/任务社交、全地图、角色外观组合、原Windows表现、长期与跨浏览器均保留未完成。无外部阻塞需用户介入，未推送/发布/暴露公网。
+## 最近真实证据与边界
+T063正常固定自疗已通过09e8d5a：唯一98、满HP同值→MP915至845→99成功、同ID不重发/旧epoch拒绝/重登资产一致。
+T067真实HP-only切点已通过35cb170：独立Probe单98，epoch1只应用HP后中断自己的连接，恢复epoch2/正常重登4均保留旧unconfirmed，不倒填成功；最终offline5。HTTP84068/c100530全程offline4。最新HP39543/MP819，八宠30物品不变。867至819的快照差含自然恢复，不能解释成48MP费用。T064原动作/特效/声音源研究主审/full-source复验通过，Windows运行表现未测。
+默认整合376Python+全部JS通过，无地图跳过；11自疗资产+5es017回归PASS；两套真实Chrome离线PASS，证据t070。T073两项发现及旧client闭包已修复。T074准备唯一主实服租约，其他agent全部无操作权。
 
-T063已经完成并释放游戏租约；当前无游戏执行者。
-
-## 活跃研究与文件归属
-T063已PASS并释放租约，网关84068/c100530离线epoch4，MP最后819/915、HP39543/39543，8宠30物品不变。T064仅研究固定6原动作/特效/音效，独占research/selfheal-visual.md、tools/research_selfheal_visual.py及任务单；T065仅编写partial-HP切点探针和离线测试，独占tests/browser/test_selfheal_recovery.py、tests/unit/test_selfheal_recovery_probe.py及任务单。二者严禁真实游戏/SQL。主下一步审阅并提交T065，再登记独占租约执行一次HP已应用/MP与99未应用的自有连接恢复，不能盲重试或把未确认倒填成功。
-
-T065探针主审/修复后15项与默认349Python+全部JS通过，即将保存。T064视觉源研究已交付待主审；T066商店仍纯静态研究。
-
-T067已PASS并释放租约；HTTP84068仍offline，独立Probe正常退出。角色最新HP39543/MP819，八宠30物品不变。
-
-T067真实partial通过已归档：独立Probe单98，epoch1 HP-only切点，恢复epoch2与正常重登4保持旧unconfirmed，最终offline5；HTTP84068/c100530保持offline4不变。T064主审/full-source复验通过，待提交后分派独立原资源pack与浏览器renderer。T066普通商店静态研究仍进行中；所有子agent无实服操作权。
+## 仍保留范围
+进展入口PROGRESS、矩阵FEATURES、公共接口CONTRACTS、独立任务tasks。核心t031/t036、原图t038/t040/t047、装备t043/t046、技能只读t050/t052/t055、自疗t061/t062/t063/t067各有独立证据，不能互相代替。
+真实86/满容量、多自有账号多人玩法、经济/任务社交、全地图、外观组合、原Windows表现、长期与跨浏览器均未完成。无外部阻塞需用户介入，未推送/发布/暴露公网。

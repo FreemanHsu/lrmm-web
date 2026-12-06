@@ -4,6 +4,13 @@ const el=id=>document.getElementById(id),canvas=el('world'),ctx=canvas.getContex
 const worlds=window.MAP_WORLDS,clips=window.INA_ANIMATIONS.actors,N=window.WorldNavigation;
 const avatar=new window.AvatarRenderer(window.LRMM_AVATARS);window.liveAvatar=avatar;
 const effects=new window.EffectRenderer(window.LRMM_EFFECTS);window.liveEffects=effects;
+const selfHeal=new window.SelfHealPresentation(window.LRMM_SELF_HEAL);window.selfHealPresentation=selfHeal;
+let healContext=null,healSnapshotTerminal=null;
+// User preference stays local; enabling sound never replays an earlier cast.
+try{el('sound-enabled').checked=localStorage.getItem('lrmm.sound.enabled')==='true';const volume=Number(localStorage.getItem('lrmm.sound.volume')??'0.5');if(Number.isFinite(volume)&&volume>=0&&volume<=1)el('sound-volume').value=String(volume)}catch(_){}
+function soundSettings(){const enabled=el('sound-enabled').checked,volume=Number(el('sound-volume').value);selfHeal.setSoundEnabled(enabled);selfHeal.setVolume(volume);try{localStorage.setItem('lrmm.sound.enabled',String(enabled));localStorage.setItem('lrmm.sound.volume',String(volume))}catch(_){} }
+el('sound-enabled').onchange=soundSettings;el('sound-volume').oninput=soundSettings;soundSettings();
+window.addEventListener('pagehide',()=>{selfHeal.reset(null);healContext=null;healSnapshotTerminal=null});
 let data=worlds[new URLSearchParams(location.search).get('map')] || worlds['057'];
 const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let nav=new N.Navigation(data.width,data.height,decode(data.flags_b64));
@@ -40,6 +47,7 @@ const liveControls=['map','planner','movement-budget','pet-delay','reset','repla
 function liveUI(enabled){liveMode=enabled;for(const id of liveControls)el(id).disabled=enabled;el('live-connect').disabled=enabled;el('live-disconnect').disabled=!enabled;el('live-delay').disabled=!enabled}
 function networkStatus(message){el('network-status').textContent=message}
 async function hydrateLive(state,valid=()=>true){
+ healContext=null;healSnapshotTerminal=null;selfHeal.reset(null);
  const id=state.map||'057';if(!worlds[id])throw Error('地图 '+id+' 的资源尚未导出');
  if(data.map!==id)await switchMap(id,valid);
  if(!valid())return;
@@ -47,7 +55,7 @@ async function hydrateLive(state,valid=()=>true){
  if(!valid())return;
  effects.select(state.world?.player.appearance||0);
  el('appearance-status').textContent=avatar.reason+(effects.reason?'；'+effects.reason:'');
- liveWorld=state.world||null;el('travel-status').textContent=id!=='057'?'已进入'+data.label+'；坐标、宠物与周边实体来自服务器。':'可步行到瞬移能手旁，读取真实对话后选择布迈雪地。';el('live-delay').value=String(state.delay_ms);
+ liveWorld=state.world||null;healContext=liveWorld?{world:liveWorld,epoch:state.epoch,generation:live.generation}:null;selfHeal.reset(healContext);healSnapshotTerminal=liveWorld?.skill_operation?.status!=='pending'?liveWorld?.skill_operation?.request_id:null;el('travel-status').textContent=id!=='057'?'已进入'+data.label+'；坐标、宠物与周边实体来自服务器。':'可步行到瞬移能手旁，读取真实对话后选择布迈雪地。';el('live-delay').value=String(state.delay_ms);
  nav.setNpcBlocks(liveWorld?.npc_block_centers||[]);
  el('session-status').textContent=liveWorld?`${liveWorld.player.name} · Lv.${liveWorld.player.level} · 地图 ${id} · 会话第 ${state.epoch} 代 · 入图时钟已同步`:'';
  const updates=[...state.latest].sort((a,b)=>a.slot-b.slot),point=a=>({x:a[0],y:a[1]});
@@ -58,7 +66,7 @@ async function hydrateLive(state,valid=()=>true){
  sim.serverClock=()=>live.serverNow();sim.catchupEnabled=el('catchup').checked;followCamera=true;liveUI(true);window.gameplay?.sync(liveWorld);window.npcUI?.sync(state);render();
 }
 function liveUpdate(u){
- if(!liveMode)return;const index=[sim.player,...sim.pets].findIndex(a=>a.serverSlot===u.slot);sim.applyUpdate({slot:index<0?u.slot:index,cell:{x:u.cell[0],y:u.cell[1]},target:{x:u.target[0],y:u.target[1]},budget:u.budget,deadline:u.deadline,at:sim.time});
+ if(!liveMode)return;if(u.slot===0)selfHeal.cancelPose();const index=[sim.player,...sim.pets].findIndex(a=>a.serverSlot===u.slot);sim.applyUpdate({slot:index<0?u.slot:index,cell:{x:u.cell[0],y:u.cell[1]},target:{x:u.target[0],y:u.target[1]},budget:u.budget,deadline:u.deadline,at:sim.time});
  el('status').textContent=`收到服务器 ${u.slot?'宠物 '+u.slot:'角色'} 移动确认 · 目标 (${u.target.join(',')}) · 附加延迟 ${u.delay_ms} ms`;
 }
 function upsertRemote(e){
@@ -69,9 +77,14 @@ function upsertRemote(e){
  remoteActors.set(e.key,r);
 }
 function liveEvent(e){
+ const oldSkill=liveWorld?.skill_operation;
  window.gameplay?.event(e);
+ if(e.type==='skill_operation'&&live.ready&&healContext?.world===liveWorld&&healContext.epoch===e.epoch&&healContext.generation===live.generation&&e.operation.request_id!==healSnapshotTerminal&&(!oldSkill||oldSkill.request_id!==e.operation.request_id||['pending','confirmed'].includes(oldSkill.status))){
+  if(selfHeal.observe(e.operation,healContext))sim.player.direction=0;
+ }
+ if(e.type==='combat'&&e.source===`3:${liveWorld?.player.entity_id}`||e.type==='entity_state'&&e.key===`3:${liveWorld?.player.entity_id}`&&e.status===1||e.type==='vitals'&&e.actor_kind===3&&e.index===10&&e.value===0)selfHeal.cancelPose();
  if(e.type==='phase'){
-  if(e.phase!=='online'){effects.active(false);avatar.clear();el('appearance-status').textContent='连接变化，等待服务器外观状态';travelGeneration++;paused=true;accumulator=0;if(e.phase==='transitioning'){liveWorld=null;remoteActors.clear()}if(liveMode)el('status').textContent='连接未就绪，已暂停移动；重新入图后替换旧状态';}
+  if(e.phase!=='online'){healContext=null;healSnapshotTerminal=null;selfHeal.reset(null);effects.active(false);avatar.clear();el('appearance-status').textContent='连接变化，等待服务器外观状态';travelGeneration++;paused=true;accumulator=0;if(e.phase==='transitioning'){liveWorld=null;remoteActors.clear()}if(liveMode)el('status').textContent='连接未就绪，已暂停移动；重新入图后替换旧状态';}
   el('live-connect').disabled=!['offline','failed'].includes(e.phase);el('live-disconnect').disabled=e.phase==='offline';
   el('live-fault').disabled=e.phase!=='online';
  }else if(e.type==='ready'){effects.active(true)}
@@ -90,8 +103,10 @@ function liveEvent(e){
  if(e.type==='speed'){const a=[sim.player,...sim.pets].find(a=>a.serverSlot===e.slot);if(a)a.budget=a.storedBudget=e.budget;}
 }
 live=new window.LiveConnection(hydrateLive,liveUpdate,networkStatus,liveEvent);
+// A BFCache return restores JavaScript objects, but must re-read server state.
+window.addEventListener('pageshow',e=>{if(e.persisted&&liveMode)live.refresh()});
 el('live-connect').onclick=async()=>{try{if(location.protocol!=='http:')throw Error('请通过本机协议网关的 HTTP 地址打开后连接');el('planner').value='native';await live.connect()}catch(e){networkStatus(e.message)}};
-el('live-disconnect').onclick=async()=>{try{await live.disconnect();liveUI(false);liveWorld=null;nav.setNpcBlocks([]);window.gameplay?.clear();paused=false;reset();el('session-status').textContent='';el('live-fault').disabled=true;networkStatus('已退出在线预览并释放独立游戏会话')}catch(e){networkStatus('下线尚未确认：'+e.message)}};
+el('live-disconnect').onclick=async()=>{try{await live.disconnect();healContext=null;healSnapshotTerminal=null;selfHeal.reset(null);liveUI(false);liveWorld=null;nav.setNpcBlocks([]);window.gameplay?.clear();paused=false;reset();el('session-status').textContent='';el('live-fault').disabled=true;networkStatus('已退出在线预览并释放独立游戏会话')}catch(e){networkStatus('下线尚未确认：'+e.message)}};
 el('live-fault').onclick=()=>live.fault().catch(e=>networkStatus(e.message));
 el('live-talk').onclick=()=>live.post('/api/teleporter',{choice:1,epoch:live.epoch}).catch(e=>networkStatus(e.message));
 async function travelToTeleporter(coast=false){
@@ -132,7 +147,7 @@ el('map').onchange=()=>switchMap(el('map').value).catch(console.error);
 const visible=(x,y,w,h)=>x+w>=camera.x&&x<=camera.x+canvas.width&&y+h>=camera.y&&y<=camera.y+canvas.height;
 function diamond(p,fill,stroke){const w=N.gridToWorld(p.x,p.y),x=w.x-camera.x,y=w.y-camera.y;ctx.beginPath();ctx.moveTo(x,y-16);ctx.lineTo(x+32,y);ctx.lineTo(x,y+16);ctx.lineTo(x-32,y);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
 function line(a,color){if(!a.route.length)return;ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash(a!==sim.player?[5,5]:[]);ctx.beginPath();ctx.moveTo(a.pos.x-camera.x,a.pos.y-camera.y);for(const c of a.route){const w=N.gridToWorld(c.x,c.y);ctx.lineTo(w.x-camera.x,w.y-camera.y)}ctx.stroke();ctx.setLineDash([])}
-function actorDraw(a,name,image){if(name==='character'&&liveWorld){const action=liveWorld.player.hp===0?5:window.gameplay?.action(`3:${liveWorld.player.entity_id}`,a.action)||a.action;effects.draw(ctx,a.pos,camera,action);avatar.draw(ctx,a,camera,action);if(el('anchors').checked)anchor(a.pos,'角色','#e7d6a0');return;}if(name==='pet'&&window.gameplay?.pet(a,sim.pets.indexOf(a)))return;const action=name==='character'&&liveWorld?window.gameplay?.action(`3:${liveWorld.player.entity_id}`,a.action):a.action;const clip=clips[name].clips.find(c=>c.action===action&&c.direction===a.direction);let t=a.elapsed%clip.duration_ms,frame=clip.steps.at(-1);for(const s of clip.steps){if(t<s.ms){frame=s;break}t-=s.ms}const x=a.pos.x-camera.x,y=a.pos.y-camera.y;ctx.drawImage(image,frame.tile%10*160,Math.floor(frame.tile/10)*160,160,160,Math.round(x-80),Math.round(y-120),160,160);if(el('anchors').checked)anchor(a.pos,name==='character'?'角色':'宠物','#e7d6a0');}
+function actorDraw(a,name,image){if(name==='character'&&liveWorld){const baseAction=liveWorld.player.hp===0?5:window.gameplay?.action(`3:${liveWorld.player.entity_id}`,a.action)||a.action;if(a.action!==0||liveWorld.player.hp===0)selfHeal.cancelPose();const pose=liveWorld.player.type===0?selfHeal.pose():null,action=pose?.action??baseAction;effects.draw(ctx,a.pos,camera,action);avatar.draw(ctx,a,camera,action,pose);selfHeal.draw(ctx,a.pos,camera);if(el('anchors').checked)anchor(a.pos,'角色','#e7d6a0');return;}if(name==='pet'&&window.gameplay?.pet(a,sim.pets.indexOf(a)))return;const action=name==='character'&&liveWorld?window.gameplay?.action(`3:${liveWorld.player.entity_id}`,a.action):a.action;const clip=clips[name].clips.find(c=>c.action===action&&c.direction===a.direction);let t=a.elapsed%clip.duration_ms,frame=clip.steps.at(-1);for(const s of clip.steps){if(t<s.ms){frame=s;break}t-=s.ms}const x=a.pos.x-camera.x,y=a.pos.y-camera.y;ctx.drawImage(image,frame.tile%10*160,Math.floor(frame.tile/10)*160,160,160,Math.round(x-80),Math.round(y-120),160,160);if(el('anchors').checked)anchor(a.pos,name==='character'?'角色':'宠物','#e7d6a0');}
 function anchor(o,label,color){const x=o.x-camera.x,y=o.y-camera.y;ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-10,y);ctx.lineTo(x+10,y);ctx.moveTo(x,y-5);ctx.lineTo(x,y+5);ctx.stroke();ctx.fillStyle=color;ctx.font='11px system-ui';ctx.fillText(label,x+7,y+12)}
 function render(){
  if(followCamera){camera.x=sim.player.pos.x-canvas.width/2;camera.y=sim.player.pos.y-canvas.height/2}

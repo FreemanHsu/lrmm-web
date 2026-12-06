@@ -17,6 +17,8 @@ if __name__ == '__main__':
     from build_core_icons import build_core_icons
     from decode import CLIENT, OUT
     build_core_icons(CLIENT, OUT/'core-icons')
+    from build_selfheal_assets import build_selfheal_assets
+    build_selfheal_assets(CLIENT, OUT/'selfheal')
     render()
     from stage_evidence import stage
     stage()

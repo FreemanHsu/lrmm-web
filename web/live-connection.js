@@ -60,7 +60,7 @@ class LiveConnection {
   if(generation!==this.generation||!valid())return;
   if(e.id<=this.lastId)return;this.lastId=e.id;
   if(e.epoch!==undefined&&e.epoch<this.epoch)return;
-  if(['equipment_delta','player_stats','skills_state','skill_operation'].includes(e.type)&&e.epoch!==this.epoch)return;
+  if(['equipment_delta','player_stats','skills_state','skill_operation','gold'].includes(e.type)&&e.epoch!==this.epoch)return;
   if(e.type==='snapshot'){await this.sync(e.state,generation,valid);return}
   if(e.type==='phase'){
    this.epoch=e.epoch;if(e.phase!=='online'){this.ready=false;this.pending.clear();this.motion.clear()}
@@ -72,7 +72,7 @@ class LiveConnection {
   }
   if(e.type==='attack_requested'&&e.actor===3&&this.motion.has(0))Object.assign(this.motion.get(0),{position_valid:false,position_requires_resync:true});
   if(e.type==='update'&&this.ready){this.motion.set(e.slot,e);if(e.slot===0)this.motionTargetsSeen?.add(JSON.stringify(e.target));this.targets.set(e.slot,e.target);this.onUpdate(e);this.pending.delete(e.slot);this.received.push({...e,applied_bridge_ms:this.bridgeNow()});this.received=this.received.slice(-200)}
-  else if(['entity','entity_removed','entity_state','speed','dialog','npc_session','npc_blocks','pet','pet_snapshot','inventory','inventory_delta','inventory_operation','equipment_delta','player_stats','skills_state','skill_operation','system_message','drop','drop_removed','pickup','pickup_requested','pickup_unconfirmed','combat','vitals','attack_requested','attack_stopped'].includes(e.type)&&this.ready)this.onEvent(e);
+  else if(['entity','entity_removed','entity_state','speed','dialog','npc_session','npc_blocks','pet','pet_snapshot','inventory','inventory_delta','inventory_operation','equipment_delta','player_stats','skills_state','skill_operation','gold','system_message','drop','drop_removed','pickup','pickup_requested','pickup_unconfirmed','combat','vitals','attack_requested','attack_stopped'].includes(e.type)&&this.ready)this.onEvent(e);
  }
  serverNow(){const a=this.clockAnchor;return a?(a.server_tick+this.bridgeNow()-a.received_ms+(a.source==='map_entry'?0:a.rtt_ms/2))>>>0:0}
  async move(targets){

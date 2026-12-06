@@ -43,6 +43,7 @@ def map_entry(body,received_ms):
             'clock':{'server_tick':tick,'received_ms':received_ms,'source':'map_entry'},
             'player':{'entity_id':entity,'name':record[:13].split(b'\0')[0].decode('gb18030'),
                       'type':record[13],'cell':list(record[16:18]),'level':int.from_bytes(record[18:20],'little'),
+                      'gold':int.from_bytes(record[20:24],'little'),
                       'budget':record[50],'stats':list(struct.unpack_from('<14H',record,51)),
                       'color':int.from_bytes(record[24:26],'little'),'appearance':appearance,'guild':guild,'effects':effects},
             'pets':{},'entities':{},'initial_sections':{}}

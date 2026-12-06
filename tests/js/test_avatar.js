@@ -106,5 +106,16 @@ async function test(name,run){await run();passed++;console.log('Avatar: '+name)}
   const count=images.length;await avatar.select({...world,player:{type:0,color:1}});assert.equal(images.length,count);
   await complete(start(avatar,{...world,player:{type:0,color:6}}));assert.equal(avatar.cache.size,4);assert.equal(avatar.image.path,'color-6.png');
  });
+ await test('explicit native cast step uses current outfit and direction without changing actor clock',async()=>{
+  const avatar=make(),load=start(avatar);await complete(load);
+  const cast={action:3,direction:0,duration_ms:2000,steps:Array.from({length:20},(_,i)=>({tile:100+i,ms:100}))};
+  avatar.current={...pack,clips:[...pack.clips,cast]};const draws=[],ctx={drawImage:(...args)=>draws.push(args)};
+  const actor={pos:{x:100,y:200},direction:7,elapsed:123456},before=structuredClone(actor);
+  for(const step of [0,1,3,4,9,19]){
+   avatar.draw(ctx,actor,{x:10,y:20},3,{action:3,direction:0,step});
+   const tile=100+step;assert.deepEqual(draws.at(-1).slice(1,5),[tile%10*164,Math.floor(tile/10)*160,164,160]);
+  }
+  assert.deepEqual(actor,before);assert.equal(draws[0][0],load.image);
+ });
  console.log(`Avatar: ${passed} cases passed`);
 })().catch(e=>{console.error(e);process.exitCode=1});

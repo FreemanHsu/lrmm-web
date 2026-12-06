@@ -1,0 +1,49 @@
+{
+  "status": "passed",
+  "offline": true,
+  "synthetic": true,
+  "actual_game_server": false,
+  "source_sha256": {
+    "web/world-player.js": "a4d17932f64f8a20517897315cbe49db68fd4e0b4a1a3c56f275c20612f6752a",
+    "web/avatar.js": "6232f03baf47b8386371444de60cbdb2756b71615db02f77cf36a04dbd3f3e37",
+    "web/selfheal-presentation.js": "84cc2c408e32db1a7f9f98987c7fd7a4b5ad89ff992e5f36550a096671b8116c",
+    "web/index.html": "204dbcbbd3006931cf50d495fb86d5dc7b4cde9558152a3052ad7456e24db3bc",
+    "web/live-connection.js": "eb1fc3d79696dc83ebf94d4ae85fffb9c0254a51dc219a80fe8a4961b7d8f6e1",
+    "web/gameplay-ui.js": "4ce5581236e793c74be520a444109f80a918c25d7acf984902b0efcde30e0f94",
+    "gateway/entry.py": "c9cbad163d607de0f98315a80f0b0cd82f34b373e9ca074a99d0c6281a4c3a8f",
+    "gateway/standalone.py": "7eb67627554f56f1e1106786bc49cfb64035516f0a23921923ffb2fddcbac41e",
+    "web/selfheal/selfheal-assets.js": "3830f4d9d7be6b553be64d33022fac1b903fe1758288f25682240914934755fd",
+    "web/selfheal/0095.wav": "bfda132b4936c6ff754f2eb055ea39f82cc09c12bb7c50bb7c5eabc6713d69c8",
+    "tests/browser/test_selfheal_presentation_browser.py": "f67600257639a7e08c10f912cd15f91df9daa989128d33927f9190e8dea1df86"
+  },
+  "commit": "715e079693d47b972e2a9cbdacaec545d71b25a1",
+  "steps": [
+    "Gold snapshot and strict current-epoch absolute events render unsigned 32-bit maximum and zero; no API or purchase inference",
+    "Only confirmed current event starts actual equipped action3/direction0, ef140 and once-only decoded original0095.wav; pending/rejected/unconfirmed stay silent",
+    "Native 750ms actor end; independent effect reset tick2050/removal2075; duplicate and old-epoch events do not restart; no HP/MP changes",
+    "Authoritative movement cancels pose only; phase change stops old instance/audio; hydrated terminal and prior_session are never replayed",
+    "BFCache pagehide clears old audio/visual without permanent destroy; restored online pageshow requests refresh, and fresh context can present a new confirmed cast"
+  ],
+  "errors": [],
+  "forbidden": [],
+  "browser": "159.0.8154.58",
+  "api_requests": 0,
+  "audio": [
+    {
+      "url": "selfheal/0095.wav",
+      "playing": 1,
+      "errors": 0
+    },
+    {
+      "url": "selfheal/0095.wav",
+      "playing": 0,
+      "errors": 0
+    }
+  ],
+  "source_hashes_stable": true,
+  "limits": [
+    "Synthetic offline events, not a new live cast or Windows side-by-side proof",
+    "Headless Chrome decoded/played original audio; no human listening or output-device latency measurement",
+    "Native static timing assumptions and RGB565 branch only"
+  ]
+}

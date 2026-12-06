@@ -80,3 +80,11 @@ Git 保存网页/网关源码、构建与测试工具、精选协议样本、历
 ```sh
 python3 -B tools/build_skill_catalog.py --script-root /path/to/original-client/data/script --check
 ```
+
+固定5级治愈术的原施法动作、ef140特效和音效95缓存可独立重建：
+```sh
+python3 -B tools/build_selfheal_assets.py --client-root /path/to/original-client --output-dir web/selfheal
+LRMM_CLIENT_ROOT=/path/to/original-client .venv/bin/python -B -m unittest discover -s tests/assets -p test_selfheal_assets.py -v
+.venv/bin/python -B tests/browser/test_selfheal_presentation_browser.py
+```
+仅当前会话服务器完整确认后播放；旧结果和刷新不重播。地图下方「游戏音效」与音量是本地偏好，默认静音；浏览器音频限制不改变技能结果。动作只覆盖当前已支持的type0实际装备组合，其余类型仍待资源验收。静态源计时/RGB565规则已有证据，Windows逐帧/输出设备延迟未测。最后一条是完全离线的真实Chrome合成事件检查，不是实服施放。

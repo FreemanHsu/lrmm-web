@@ -7,8 +7,10 @@ node tests/js/test_live_connection.js
 node tests/js/test_avatar.js
 node tests/js/test_inventory_ui.js
 node tests/js/test_equipment_ui.js
+node tests/js/test_gold_ui.js
 node tests/js/test_skill_ui.js
 node tests/js/test_selfheal_ui.js
+node tests/js/test_selfheal_presentation.js
 node tests/js/test_npc_ui.js
 node tests/js/test_npc_blocks.js
 node tests/js/test_core_ui.js

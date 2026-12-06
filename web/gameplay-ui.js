@@ -38,6 +38,7 @@ class GameplayUI {
   if(e.type==='phase'){if(e.phase!=='online')this.clear();return}
   const w=this.world;if(!w)return;
   if(e.type==='skill_operation'){const old=w.skill_operation;if(old?.request_id===e.operation.request_id&&old.status!=='pending'&&e.operation.status==='pending')return;w.skill_operation={...e.operation}}
+  if(e.type==='gold'){if(e.epoch!==this.v.live.epoch||!Number.isInteger(e.gold)||e.gold<0||e.gold>0xffffffff)return;w.player.gold=e.gold}
   if(e.type==='skills_state'){w.skills=e.skills.map(row=>({...row}));w.skill_points=e.skill_points;w.skills_snapshot_complete=e.complete===true}
   if(e.type==='pet')w.pets[`${e.pet.storage}:${e.pet.slot}`]=e.pet;
   if(e.type==='pet_snapshot')w.pets_snapshot_complete=e.complete===true;
@@ -175,6 +176,7 @@ class GameplayUI {
  paint(){
   const $=id=>document.getElementById(id),w=this.world,ready=!!w&&this.v.live.ready,actionBusy=this.busy||w?.skill_operation?.status==='pending';
   this.skillPanel?.paint(w,ready,this.busy);
+  const gold=$('gold-balance');if(gold)gold.textContent=ready&&Number.isInteger(w.player.gold)&&w.player.gold>=0&&w.player.gold<=0xffffffff?`金币 ${w.player.gold.toLocaleString('zh-CN')} GP`:'金币等待服务器同步';
   const options=(id,rows,value)=>{const node=$(id),signature=JSON.stringify(rows);if(node.dataset.rows!==signature){node.replaceChildren(new Option('请选择…',''),...rows.map(([v,label])=>new Option(label,v)));node.dataset.rows=signature}node.value=value||''};
   const monsters=Object.values(w?.entities||{}).filter(e=>e.kind===4).sort((a,b)=>a.id-b.id);
   options('monster-list',monsters.map(e=>[e.key,`${this.name(e.resource)} #${e.id} · ${e.status===1?'死亡':e.hp+'/'+e.max_hp}`]),this.selected);

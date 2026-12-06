@@ -9,6 +9,7 @@ from protocol import movement,decode_update
 from gameplay import inventory_entry,inventory_delta,ground_entry,attack_request,attack_event
 from equipment import equipment_event
 from skills import skill_list,skill_points
+from shop import gold_update
 from skill_session import SkillSession
 from inventory_ops import InventoryMove,move_request
 from consumables import HpItemUse,hp_use_request
@@ -33,11 +34,13 @@ class StandaloneBridge(SkillSession,Bridge):
   self.capture_packets=capture_packets
   self.inventory_intent=None;self.inventory_requests={}
   self.pet_snapshot=PetSnapshot();self.skill_change_resync=False;self.init_skill_session()
+  self.gold_context=None
   self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
  def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
  def set_phase(self,phase,**data):
   self.phase=phase
   if phase!='online':
+   self.gold_context=None
    self.invalidate_skill()
    self.ready=False;self.pending=None;self.pet_snapshot=PetSnapshot();self.skill_change_resync=True
    if self.world:
@@ -72,11 +75,16 @@ class StandaloneBridge(SkillSession,Bridge):
    if now()<self.fault_until:await asyncio.sleep((self.fault_until-now())/1000)
    self.epoch+=1;self.world=None;self.latest={};self.metrics=[];self.seen=set();self.loaded=False
    self.packet_counts={};self.pending=None;self.ready=False
+   self.gold_context=None
    self.inventory_intent=None;self.inventory_requests={}
    self.dialog=None;self.dialog_session=DialogSession();self.transition=None
-   async def packet(b,t):
-    if self.client is client:await self.on_packet(b,t)
+   # Bind each callback to its own attempt; the loop's client variable is
+   # reassigned on retry and must not make an old callback appear current.
+   packet_owner=[]
+   async def packet(b,t,owner=packet_owner):
+    if owner and self.client is owner[0]:await self.on_packet(b,t)
    client=GameClient(packet,self.set_phase,self.trace);self.client=client
+   packet_owner.append(client)
    try:
     await client.connect()
    except asyncio.CancelledError:raise
@@ -100,6 +108,8 @@ class StandaloneBridge(SkillSession,Bridge):
   self.inventory_intent=None;self.inventory_requests={};self.dialog_session=DialogSession()
   self.set_phase('transitioning');self.emit('map_leave',**self.transition)
  async def on_packet(self,b,t):
+  # BE is an absolute balance. Validate before changing any session state.
+  parsed_gold=gold_update(b) if b[0]==0xbe else None
   self.skill_rx_seq+=1
   # Non-authentication fixtures for reproducible map/visibility parser checks.
   if self.capture_packets and b[0] in (0x66,0x67,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x77,0x7b,0x7c,0x85,0x86,0x87,0x8a,0x8b,0x91,0xbc,0xbd):
@@ -111,6 +121,11 @@ class StandaloneBridge(SkillSession,Bridge):
    return
   if b[0]==0x66 and self.world:self.begin_transition(t)
   op=b[0]
+  if op==0xbe:
+   # A non-online phase latches old buffered balances out until a fresh 66.
+   # Initial entry packets remain valid before the map-ready barrier.
+   context=self.gold_context
+   if not context or self.epoch!=context[0] or self.client is not context[1] or self.world is not context[2]:return
   # Uninitialized 4A tails never enter public state or packet captures. Validate
   # before counting a section toward the entry barrier.
   if op in (0x4a,0x46,0x47,0x49) and self.skill_change_resync:
@@ -121,11 +136,16 @@ class StandaloneBridge(SkillSession,Bridge):
   if op==0x66:
    self.seen={0x66};self.pet_snapshot=PetSnapshot();self.skill_change_resync=False
    self.world=map_entry(b,t);self.characters=self.client.characters
+   self.gold_context=(self.epoch,self.client,self.world)
    self.world.update(inventory={'pocket':{},'equipment':{}},drops={},drop_generation=0,combat={'target':None,'events':[]},pickup_pending={},inventory_operation=None,npc_block_centers=[],pets_snapshot_complete=False,skills=[],skill_points=None,skills_snapshot_complete=False)
    self.reset_skill_entry()
    p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0,'position_valid':True}}
    self.motion_proof=True;self.motion_seen_targets={tuple(p['cell'])};self.motion_refresh=None;self.motion_attack_tainted=False
    self.emit('entry',map=self.world['map'],cell=p['cell'],budget=p['budget'],entity_id=p['entity_id'],server_tick=self.world['clock']['server_tick'])
+   self.emit('gold',gold=p['gold'],received_ms=t)
+  elif op==0xbe:
+   self.world['player']['gold']=parsed_gold
+   self.emit('gold',gold=parsed_gold,received_ms=t)
   elif op in (0x4a,0x46) and self.world:
    if op==0x4a:self.world['skills']=parsed_skills
    else:self.world['skill_points']=parsed_points

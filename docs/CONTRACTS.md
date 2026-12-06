@@ -54,3 +54,10 @@ T039后续扩大NPC门禁：对较长段仅在以target为心、floor((D+dx+dy)/
 
 ## 固定角色自疗（T057–T063，正常子范围已实服）
 /api/skill/self-heal仅epoch、request_id、expected={skill6,level5}；私有身份在当前GameClient同zone首66绑定，handoff冻结、关闭清空，不接收/公开HTTP身份或原始98。单pending、256ID幂等、共有请求锁与资产/NPC/移动/战斗互斥；权威HP/MP合法、MP>=70、完整技能6/lv5，4秒本地共享冷却来自T056当前表，server拒绝权威。匹配99(1)+发送前RX屏障后HP10/MP11观察才confirmed，BD03严格5B或BC03完整，HP同值合法；2/4/6拒绝，未知/不全/冲突/异常只重同步不重发、不回滚。所有回调/计时器守护client/world/epoch；非online保留unconfirmed，新66标prior_session，不倒填旧成功。SSE skill_operation只投影当前流，HTTP不得覆盖终态。选择/取消不发请求，显式施放一次UUID，满HP仍消费70MP；T063已有唯一98、HP同值→MP-70→99(1)、同ID不重发/旧epoch拒绝/正常重登证据；T067 HP-only边界恢复已验，保持unconfirmed不倒填成功、只发一次98；其他切点、真实拒绝、动画声音及其他技能仍未验。
+
+## T068/T069固定自疗表现接口（实施中）
+公共基线35cb170，共享目录独占文件。资产global `LRMM_SELF_HEAL`，profile `selfheal6-ef140-rgb565-v1`；schema_version1；steps=[0,0,...,20,20]；tick_ms25，ticks_per_step2，completion_step41，cleanup_next_tick=true，offset[0,0]；frames每项{x,y,width,height,pixels:[x,y,keep,rgb555]}。actor={type:0,action:3,direction:0,step_ms:[50,25重复10次]}；sound={id:95,url:'0095.wav',sample_rate:22050,sample_frames:49376,channels:2,sample_width:2}；source_sha256保留原文件hash。生成目录web/selfheal，脚本selfheal-assets.js；构建子任务只写var/t068-selfheal-assets。
+运行时global `SelfHealPresentation`，constructor(pack,{now,audioFactory,baseUrl='selfheal/'}={})；reset(context)清实例/声音并记录新context，observe(operation,context)只接受当前context、self_heal/6/lv5/confirmed、非prior_session唯一request_id；snapshot只reset绝不observe。pose()返回null或{action:3,direction:0,step:index}，draw(ctx,position,camera)在actor之后绘制，setSoundEnabled(bool)/setVolume(0..1)控制一次声音，destroy清理。默认声音关闭，由根agent接入正常设置。tick按elapsed离散25ms，2050ms重置frame0，2075ms移除；step_ms只管角色750ms。同步清理不改HP/MP，不发HTTP。root负责事件接入、avatar step override、页面/构建清单和浏览器整合。
+
+## 被动金币（T072，待实服）
+66角色record20:24为u32绝对金币，world.player.gold；BE严格5B替换，gold事件{gold,received_ms}及emit的epoch/id。单独金币更新不代表购买成功。非online使独立gold_context失效，新66才恢复；初始入图66后可收BE。网页只接受当前epoch/stream/ready事件，整数0..4294967295；断线显示待同步不沿用旧余额消费。无商店购买调用。run_session每轮packet闭包固定owner，旧轮callback不得因循环变量重用命中新client。
