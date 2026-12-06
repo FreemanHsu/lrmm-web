@@ -67,3 +67,6 @@ T039后续扩大NPC门禁：对较长段仅在以target为心、floor((D+dx+dy)/
 
 ## T093–T095固定单件购买（离线实现，实服待验）
 仅66/111目录kind2 item806，base100/tax100/quantity1/total100，T092已固定SQL核实18字段；真实成交仍待验。BuyOne806纯状态以发送前完整pocket/gold及现RX屏障为基线，新空槽普通806×1的85与BE余额-100双证确认；同值BE不判成功/拒绝，部分或未知只恢复不重发。API /api/shop/buy-one严格epoch/request_id/npc_key/expected_resource/revision/slot/expected(kind/resource/base_price/tax_ratio/quantity/total)。状态world.shop_operation与shop_operation事件；与只读shop_session分离，关闭目录不撤销已发购买。root拥有公共状态/锁/接线/真实操作，T093仅pure模块+tests，T094仅ShopUI+tests。纯状态/传输/正常UI已编码，真实验收前不得称实服已支持购买。关闭目录不能使已发送购买的HTTP结果失去归属；购买有独立token/version，明确拒绝解除UI锁，未知只刷新，SSE终态优先迟到HTTP。pending持续绑定同request_id；旧epoch/client/world/zone/flow不得写世界或关闭新连接。
+
+## T104 既有经济发送取消与终态锁存
+背包移动/普通3704/核心共用submit_economic，发送返回、失败、取消和计时器绑定epoch/client/world/zone。取消保持CancelledError，仅本操作pending时标unknown并关闭本连接同步，不能中断新上下文；已确认不降级。非核心库存/HP观察器必须对应request状态pending，终态unknown/conflict不能被同连接迟到包升级；实际权威资产照常投影。该规则不新增任何经济重发。

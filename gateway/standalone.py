@@ -404,6 +404,7 @@ class StandaloneBridge(ShopPurchaseSession,ShopSession,SkillSession,Bridge):
  def observe_inventory(self,slot=None,full=False):
   operation=self.inventory_intent
   if not operation or isinstance(operation,CorePickup) or not self.world:return
+  if self.inventory_requests.get(operation.request_id,{}).get('status')!='pending':return
   outcome=operation.observe(self.world['inventory']['pocket'],slot,full)
   if outcome is None:return
   self.finish_inventory(outcome)
@@ -411,6 +412,7 @@ class StandaloneBridge(ShopPurchaseSession,ShopSession,SkillSession,Bridge):
  def observe_item_hp(self,value):
   operation=self.inventory_intent
   if not isinstance(operation,HpItemUse) or not self.world:return
+  if self.inventory_requests.get(operation.request_id,{}).get('status')!='pending':return
   outcome=operation.observe_hp(self.world['inventory']['pocket'],value)
   if outcome is not None:
    self.finish_inventory(outcome)
@@ -471,19 +473,21 @@ class StandaloneBridge(ShopPurchaseSession,ShopSession,SkillSession,Bridge):
   result={**operation.public(),'status':'pending'}
   self.inventory_requests[request_id]=result;self.world['inventory_operation']=result
   self.emit('inventory_operation',operation=copy.deepcopy(result))
-  epoch,client=self.epoch,self.client
+  epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone
+  def current():return self.epoch==epoch and self.client is client and self.world is world and getattr(self.client,'zone',None) is zone
   try:await asyncio.wait_for(client.send(payload),3)
-  except (OSError,ProtocolError,TimeoutError):
-   if self.epoch!=epoch or self.client is not client:raise ValueError('会话已变化，旧操作结果以重新同步的背包为准')
-   if self.inventory_intent is operation and self.inventory_requests.get(request_id,{}).get('status')=='pending':
+  except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
+   if current() and self.inventory_intent is operation and self.inventory_requests.get(request_id,{}).get('status')=='pending':
     self.finish_inventory('unconfirmed');self.reconcile_inventory()
+   if isinstance(error,asyncio.CancelledError):raise
+   if not current():raise ValueError('会话已变化，旧操作结果以重新同步的背包为准') from error
    return copy.deepcopy(self.inventory_requests[request_id])
-  if self.epoch!=epoch or self.client is not client:raise ValueError('会话已变化，旧操作结果以重新同步的背包为准')
+  if not current():raise ValueError('会话已变化，旧操作结果以重新同步的背包为准')
   async def expire():
    await asyncio.sleep(3)
-   if self.epoch==epoch and self.inventory_intent is operation and self.inventory_requests.get(request_id,{}).get('status')=='pending':
+   if current() and self.inventory_intent is operation and self.inventory_requests.get(request_id,{}).get('status')=='pending':
     self.finish_inventory('unconfirmed');self.reconcile_inventory()
-  self.task(expire())
+  if self.inventory_intent is operation and self.inventory_requests.get(request_id,{}).get('status')=='pending':self.task(expire())
   return copy.deepcopy(self.inventory_requests[request_id])
  async def pickup_core(self,obj):
   async with self.request_lock:
