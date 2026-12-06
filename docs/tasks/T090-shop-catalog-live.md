@@ -14,3 +14,5 @@ API/事件记录仅白名单结构、source SHA/HEAD/Chrome/每段map/cell/epoch
 待验边界：本交付无真实9C证据；pending-close明确covered=false（只统计实际pending事件，不制造延迟，不把received-close当pending-close）；无购买/卖出/价格税额推算、52通知异常、SQL serial复核、其他NPC/其他玩家操作。脚本全部行为仍需主审并持租约实际运行后归档，py_compile不是功能通过。
 
 主复审修正测试预期：实际bridge.py明确拒绝为409，不是400；已统一409和serverRejected双证，未修改网关或放宽其它错误。已有favicon.ico缺失404为无关装饰请求，单独记录cosmetic_http不算玩法失败，其他资源/JS错误仍失败。root已加载5eb8c1f到HTTP93333、持唯一T090操作权，起始仍112/(78,89)、8宠30物品/金币保护，脚本尚未运行。
+
+主验真实PASS：HTTP93333加载5eb8c1f，脚本66dcd4a。20次短移动112→111，新66落200,119，再至176,116；当次NPC5:2/resource66。三次手动9B→9C21行、tax100，含重复项且与T089种类多重集相同；806实际slot0/13/base100。同ID缓存/刷新无9B、关闭无游戏包、旧关闭/旧epoch明确409、一次本连接断线恢复与正常重登不重放。8宠30物品/4172224935GP始终一致，最终111/(176,116)、offline epoch6、游戏租约释放。主看过真实截图。pending-close仅离线覆盖，实服本轮未覆盖；无9D/购买/新SQLserial证据。
