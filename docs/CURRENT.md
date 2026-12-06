@@ -2,16 +2,16 @@
 完整复现项目1707原客户端在现有测试服的功能，交付可长期使用的猎人MM网页新客户端。整体仍未完成，不报百分比；统一历史/范围入口为PROGRESS、FEATURES、CONTRACTS。
 
 ## 代码与工作树
-- 主仓库/分支：/Users/jun/Repos/lrmm-web，codex/1707-complete-client；无remote/适用AGENTS。以git status/log为准，不回退、不覆盖用户改动。旧Documents仅研究。
-- 最新生产提交7e50d57：Manager03等待兼容严格09公会标记摘要；d253c91：纯PetSummon、角色03/05解析、共享Manager认证/只读模板查询及有限关闭；551e7ee：主人宠物生命周期/稀疏运动接线。
-- 本批文档提交包含T150第二轮实证、T151名称/T153通知静态研究、T152/T155复核、T154两轮真实回归和公共记录。生产源码已冻结于7e50d57；实际HEAD以git log为准。
-- 默认检查sh scripts/test.sh：890 Python+全部配置JS通过，地图/轨迹/核心图标无跳过；var/t153-default-tests.log、docs/evidence/t153-offline.json。上批885及历史794的独立指纹保留，不混写为当前重新实测。
+- 主仓库/分支：/Users/jun/Repos/lrmm-web，codex/1707-complete-client；无remote/适用AGENTS。不回退或覆盖用户改动，旧Documents仅研究。
+- 最新生产提交6bfbd65：同Manager连接玩家选角、上下文保护取消、刷新只读附着、关闭摘要；原7e50d57严格09处理仍保留。
+- 默认检查942 Python+全部配置JS通过，无地图/资源跳过；docs/evidence/t156-selection-offline.json。实际Chrome离线8场景/5合成截图见t160-character-selection-browser，不冒充实服。
+- T158实际Chrome选角已通过并归档；本批文档提交另记录证据，实际HEAD以git log为准。
 
 ## 自有运行与单一操作权
-- 当前无游戏/SQL操作权持有者，T150两次只读查询和T154两次浏览器验证均已关闭自有账号连接并释放；所有agent仅离线。
-- 自有HTTP PID17856，父17850 scripts/start.sh，工具session91417（仅线索）；127.0.0.1:18800、cwd本仓库，已加载7e50d57。最后实际正常logout后offline epoch7、readyfalse/connectedfalse、累计retry1。操作前重新核实，不能复用历史编号或坐标为当前事实。
-- 旧13557/13550已在实际offline4、cwd/父进程核对后由root仅SIGTERM子进程；启动脚本自行清理自有SSH隧道，确认所有目标端口空闲后才启动新实例。未停止共享服务。
-- 可玩入口http://127.0.0.1:18800；日常启动sh scripts/start.sh，本机配置/资源可用且忽略。未公开端口，无对外发布。
+- 当前游戏/SQL操作权已释放；T158两轮自有会话完整关闭，所有agent仅离线。
+- 自有HTTP PID20959，父20953 scripts/start.sh，工具session38865（仅线索），127.0.0.1:18800、cwd本仓库，加载6bfbd65。最后实际正常logout后offline epoch4、readyfalse/connectedfalse、retry0。操作前重新核实。
+- 旧17856/17850核实offline7和来源后只SIGTERM子进程，脚本清理自有隧道，端口全空闲才启动新版本；未停止共享服务。
+- 可玩入口http://127.0.0.1:18800；sh scripts/start.sh。当前正常入口“选择角色登录”→明确选择→“进入游戏”；刷新后“同步当前连接”；“取消选角”/“退出并下线”关闭自有连接。配置/缓存可用且忽略，未公开服务。
 
 ## 最新实证与资产
 - T150第二轮7e50d57真实Manager03 PASS：wire types0/1/2/3，四项基础属性各4、points5；角色列表仅slot0/type0/level200；auth1，manager仅00/02/03各一次，09摘要gms_num21/morefalse/count0。无05/06/Zone/SQL。两连接完整关闭，旧HTTP前后offline4、源码稳定。docs/evidence/t150-character-templates-live-02；T152已独立复核。列表空槽不证明无关联遗留资产，也不是创建/保存证明。
@@ -22,12 +22,11 @@
 - 最新SQL仍为历史T128 merged：原31item稳定字段/serial、8pet查询字段/serial/位置与T113/T099基线一致；806 serial7716259040861298689。T150/T154未SQL，不把旧SQL冒充当前重新实测。HP/MP/status/duration等自然变化另记录，不宣称全部120B或DB列不变。
 
 ## 本批成果与归属
-- root负责公共接口、主接线、矩阵、集成、真实账号操作、证据归档及最终验收。
-- T145纯PetSummon主审通过：8F迁移+同代完整BC确认，90相关拒绝、partial/冲突/终态锁存；没有API/UI/实服管理。
-- T146创建响应parser、T147四类名称/每类3头像主审通过；T148共享Manager认证/模板查询修复T149关闭阻塞。主体30秒+关闭最多2秒，成功但清理不完整不能通过；明确00认证1/2后才接受02。
-- T150受审单次只读探针、T152独审已完成。T153仅静态固定Manager成员，20源窗root复验通过；研究/工具已冻结。
-- T151名称静态研究/工具已冻结并root full-source通过：固定C/D与两个精确mixmaster*.fil资源、32窗/23事实，7801子串条目/6例外条目；[0-9]{2,12}在固定原资源下可证本地前置/子串通过，T151Probe7也无命中；不代表重名/服务端/原Windows输入实测。非ASCII ACP/例外表装载仍未知。
-- 本批全部agent已交付冻结、无活跃文件写入。T155主审已完成：仅结果0不能区分一次性键检查与billing分支，第二轮PASS不能证明根因消失；不要放宽测试/接受0/固定加sleep。后续如需加固定stage耗时诊断，另限定实现并保留未解决问题。
+- root负责公共接线、主审、真实操作与验收。T156/T157交付模块、T159独审已修复帧中途读取取消、logout旧HTTP/旧hydrate隔离、JSONnull取消绕过；任务与失败复现均保留。
+- T160真实Chrome离线、T161验收工具独审均已交付；T158新实服通过：6bfbd65，Chrome159，offline0→selecting1→同身份刷新→cancel/offline2→selecting3→旧select409/旧cancel409→online3→logout/offline4，零重试。
+- 等待/取消轮零06/Zone；选择轮06仅一次，Zone只64/69；两轮last_close complete真且角色集分别login/manager与login/manager/zone。8宠/31item/gold稳定摘要58a9b720c270a991149d60164377603a83f644d4f02b22e27e7c449dac496fe4一致；root检查源摘要、实际报告和3截图。docs/evidence/t158-character-selection-live-01。
+- 以上不证明多角色、长时等待/断网恢复、创建/删除、Windows界面对照或当前SQL。T154首次Manager0拒绝的根因仍未解决。
+- 上批T145纯PetSummon、T146创建解析、T147四类头像、T148共享认证关闭、T150真实03模板、T151名称规则、T153通知研究均已集成；详细依据见任务单，不重复实测。
 
 ## 授权与研究边界
 - 用户唯一806×1/100游戏GP许可已在T099执行并保存、T115独审。不得重复购买，T101第二笔partial未执行；无现实支付。
@@ -36,14 +35,6 @@
 - 任何公共发布、付费、已有重要资产消耗/转移/删除、DB写入或共享服务中断均未授权。缺少条件先完成可逆实现与验证再提具体必要确认。
 
 ## 下一步
-1. 本批主审与证据归档完成；保留result0未解决问题，不能以重复跑到通过当修复。下一次接续先核HEAD/运行/操作权，再开始角色玩家流程与召唤接线。
-2. 接角色创建的实际模板/原头像/严格名称与属性分配到可操作玩家流程；先明确Manager阶段生命周期/取消/重新登录与原27/28字节、创建门禁及安全测试角色条件。05结果0只created_unverified，不代表保存。
-3. 将T145召唤意图接共享资产锁、写前/await后上下文与代际守卫、实际owner前后模型、正常UI、未确认恢复。当前旧三出战宠保护，不为验证强行召回；收回与存档另按原协议实施。
-4. 继续矩阵其余原版地图/资源、成长/技能、装备经济、NPC任务活动、多自有账号社交、Windows关键对照及长时多浏览器范围。单个只读/纯模型闭环不是整体完成。
-
-## 新批次 T156–T158
-基线0c491d3，root开始同Manager连接的玩家选角入口，公共契约见CONTRACTS末尾。T156新session模块、T157新UI模块按独占文件分工，root负责client/standalone/transport/页面接线；没有真实操作权，所有agent仅离线。当前backend仍7e50d57/offline7（需操作前重新核实）。
-
-T156/T157已交付主接线，T159独审修复完成；初次默认941Python+全部JS通过，无地图跳过。T158受审真实选角工具已交付28相关helper通过，T161独审进行；T160仅自有随机loopback静态server+合成快照/实际Chrome离线验证，绝不18800实服。新修改尚未提交/加载，账号操作权仍无；旧HTTP17856仍7e50d57。
-
-冻结前最终默认942 Python+全部配置JS通过，无资源/地图跳过，docs/evidence/t156-selection-offline.json。T160实际Chrome离线8场景/5明确合成截图/42静态GET/真实API0通过，源与清理核验、root目视截图完成并归档。T161工具独审初步无阻断，最终报告待交付；尚未执行真实选角。
+1. 选角里程碑主审归档完成；继续创建draft/属性分配/原头像和名称资源，接同一Manager的只读03与取消。05发送仍须27/28兼容证据和当前空槽关联资产核对；不明结果不重发。
+2. 将T145召唤意图接共享资产锁、写前/await后上下文与代际守卫、实际owner前后模型、正常UI、未确认恢复。旧三出战宠保护，不为验证强行召回。
+3. 继续矩阵其余地图/资源、成长技能、装备经济、NPC任务活动、多自有账号社交、Windows关键对照及长时多浏览器；单个里程碑不是完整客户端。

@@ -142,3 +142,7 @@ T150第二轮7e50d57真实查询通过：03长54字节，wire type顺序0/1/2/3�
 
 ### T154 新普通入图回归与保留缺陷
 新backend7e50d57加载后首轮真实Chrome登录manager返回0，自动恢复后1/online2，工具按零新增重试要求正确FAIL并退出offline3；失败报告及脱敏phase链保留。第二轮同版PASS：normal4→reload/refresh4→logout5→normal6→logout7，无新增retry，8宠/31item/金币与稳定资产摘要一致，仅64/69。两轮见evidence/t154-normal-login-live-01、02。T155继续定位结果0边界；第二轮通过不能消除首轮未解释拒绝。
+
+### T156–T161 玩家选角可操作实现与真实验收
+生产6bfbd65提供同Manager等待用户选择、三槽正常界面、上下文保护取消、刷新后只读“同步当前连接”。独审修复帧读取中途取消和旧logout/hydrate异步结果隔离、JSON null取消绕过。942 Python+全部默认JS通过，无资源跳过；T160实际Chrome离线8场景单独归档。
+T158真实Chrome159在6bfbd65通过：offline0→selecting1→刷新同身份→cancel/offline2→selecting3→旧select/旧cancel均409→明确选中入图3→logout/offline4，retry0；等候零06/Zone、确认后恰一06，Zone仅64/69，8宠31item/金币稳定，两个会话完整关闭。证据t158-character-selection-live-01含源指纹与3截图，root逐项核验；未创建/删除/消费/SQL，多角色与实际断线等仍保留矩阵。

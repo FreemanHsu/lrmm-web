@@ -38,3 +38,8 @@
 按 T142 方式，在本工具已转发 login 的条件下，失败清理可独立于 Chrome 使用固定 loopback config/token（仅内存）与普通logout。额外在清理前/派发前核自有 epoch/retry，**身份已换代或retry漂移时不抢占、不盲目退出可能由用户替换的会话**，报告 cleanup withheld 并交 root 处置。此时不会报告通过或已完整关闭。不会为了清理恢复成功而再次登录。`last_close.complete=false` 也必须失败，不能用 public offline 冒充完整关闭。
 
 root审查并冻结后，先单独运行离线 `--print-source-digest`，核所加载网关源码与摘要一致，再在独占操作权下提供全部执行参数与全新输出目录；这属于后续明确实服执行，本次未做。
+
+## root执行与验收（2026-12-07）
+代码冻结6bfbd65ab72dfdcb01676218d51d2bd232ab2c4a，T161独审无阻断；核旧自有网关offline7及来源后重启，20959/父20953/session38865加载本版，源摘要206130063028bb8485413c7679843d83908b28ed5352fb78e23740bb96f50daf。root独占自有角色按上述工具执行一次，无注入/模拟。Chrome159.0.8154.58，实际报告与3张截图归档docs/evidence/t158-character-selection-live-01。
+结果PASS：offline0→selecting1→reload/GET attach同身份→cancel/offline2→selecting3→旧select409/旧cancel409→选中online3→正常logout/offline4，全程retry0。等待轮06/Zone均0，确认轮06收发各1，Zone TX仅64/69；8宠/31items/gold与T154稳定摘要一致。两次last_close分别epoch1/3、complete=true、roles正确。起止HEAD与64源文件hash稳定，root重新计算全部匹配并目视3截图（两个1246×196完整选角面板、1280×629宠物面板）。无错误、无创建/购买/消费/SQL。唯一操作权已释放，自有HTTP保留offline4供使用。
+这次通过只覆盖上述流程。多角色、长时等待、实服选角期间断网/自动恢复、Windows原选角视觉、创建与SQL持久化均未因本报告变为通过；T154结果0根因也不因本次零retry而关闭。
