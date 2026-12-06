@@ -1,0 +1,717 @@
+client: 666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a /Users/jun/Documents/lrmm/client-test/猎人mm客户端/MixMaster.exe
+server: 5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb /private/tmp/lrmm-growth.eTFN7n/ZoneServer
+client_asm: baf6da4632682219be218b9c93bc0eec3509d4d57eb50c6ababb8c4647518f0e /Users/jun/Documents/lrmm/resource-lab/research/client-disassembly.txt
+server_asm: dbe1821a4583aade4e683a6f4bb54a0e67f5abb2d42d6472a5305c8b7d524dea /private/tmp/lrmm-growth.eTFN7n/ZoneServer.asm
+Server dispatch 0x83 -> 0x0808889d
+Server dispatch 0x84 -> 0x080888b4
+Client instruction 0x0048bb9b: 6883000000
+Client instruction 0x0046cf48: 6884000000
+Synthetic full-stack move body: 8300054f0100 (not sent)
+00403500 sub esp, 0x10
+00403503 push ebx
+00403504 push esi
+00403505 push edi
+00403506 mov edi, dword ptr [esp + 0x20]
+0040350a mov ecx, edi
+0040350c call 0x4516c0
+00403511 mov ecx, edi
+00403513 mov bl, al
+00403515 call 0x4516c0
+0040351a movzx ecx, bl
+0040351d mov byte ptr [esp + 0xc], al
+00403521 movzx eax, al
+00403524 lea esi, [ecx + ecx*2]
+00403527 shl esi, 3
+0040352a xor ebx, ebx
+0040352c cmp eax, 3
+0040352f mov byte ptr [esi + 0x891cf0], bl
+00403535 ja 0x403608
+0040353b jmp dword ptr [eax*4 + 0x403610]
+00403542 mov byte ptr [esi + 0x891cdc], bl
+00403548 jmp 0x4035d2
+0040354d push 0xc
+0040354f lea eax, [esp + 0x14]
+00403553 push eax
+00403554 mov ecx, edi
+00403556 call 0x451760
+0040355b mov cx, word ptr [esp + 0x10]
+00403560 mov dx, word ptr [esp + 0x12]
+00403565 mov al, byte ptr [esp + 0x14]
+00403569 mov word ptr [esi + 0x891cde], cx
+00403570 mov cl, byte ptr [esp + 0x15]
+00403574 mov word ptr [esi + 0x891ce0], dx
+0040357b mov edx, dword ptr [esp + 0x16]
+0040357f push ebx
+00403580 mov byte ptr [esi + 0x891cdc], 1
+00403587 mov byte ptr [esi + 0x891ce2], al
+0040358d mov byte ptr [esi + 0x891ce3], cl
+00403593 mov dword ptr [esi + 0x891ce4], edx
+00403599 call 0x4f750d
+0040359e mov dword ptr [esi + 0x891ce8], eax
+004035a4 mov ax, word ptr [esp + 0x1e]
+004035a9 mov byte ptr [esi + 0x891cec], ah
+004035af movzx eax, al
+004035b2 add esp, 4
+004035b5 push eax
+004035b6 mov ecx, 0x52d474
+004035bb call 0x4a4b30
+004035c0 mov dx, word ptr [eax]
+004035c3 lea ecx, [esi + 0x891ced]
+004035c9 mov word ptr [ecx], dx
+004035cc mov al, byte ptr [eax + 2]
+004035cf mov byte ptr [ecx + 2], al
+004035d2 mov ecx, 0x5512a8
+004035d7 mov byte ptr [0x5e9ab2], bl
+004035dd call 0x46d3b0
+004035e2 pop edi
+004035e3 pop esi
+004035e4 pop ebx
+004035e5 add esp, 0x10
+004035e8 ret 
+004035e9 mov ecx, dword ptr [esp + 0xc]
+004035ed xor edx, edx
+004035ef mov dx, word ptr [esi + 0x891cde]
+004035f6 push ecx
+004035f7 mov ecx, 0x5ef9c8
+004035fc push edx
+004035fd call 0x49e5b0
+00403602 mov byte ptr [esi + 0x891cdc], bl
+00403608 pop edi
+00403609 pop esi
+0040360a pop ebx
+0040360b add esp, 0x10
+0040360e ret 
+004515c0 movzx eax, word ptr [ecx]
+004515c3 mov dl, byte ptr [esp + 4]
+004515c7 mov byte ptr [eax + ecx + 6], dl
+004515cb inc word ptr [ecx]
+004515ce ret 4
+004515d1 int3 
+004515d2 int3 
+004515d3 int3 
+004515d4 int3 
+004515d5 int3 
+004515d6 int3 
+004515d7 int3 
+004515d8 int3 
+004515d9 int3 
+004515da int3 
+004515db int3 
+004515dc int3 
+004515dd int3 
+004515de int3 
+004515df int3 
+004515e0 movzx eax, word ptr [ecx]
+004515e3 mov dx, word ptr [esp + 4]
+004515e8 mov word ptr [eax + ecx + 6], dx
+004515ed add word ptr [ecx], 2
+004515f1 ret 4
+0046cf3f lea ecx, [esp + 0xc]
+0046cf43 call 0x451530
+0046cf48 push 0x84
+0046cf4d lea ecx, [esp + 0x10]
+0046cf51 mov dword ptr [esp + 0x1604], 0
+0046cf5c call 0x4515c0
+0046cf61 push ebx
+0046cf62 lea ecx, [esp + 0x10]
+0046cf66 call 0x4515c0
+0046cf6b mov ebx, dword ptr [esp + 0x160c]
+0046cf72 push ebx
+0046cf73 lea ecx, [esp + 0x10]
+0046cf77 call 0x4515c0
+0046cf7c cmp bl, 4
+0046cf7f jne 0x46cf93
+0046cf81 mov eax, dword ptr [0x19f3288]
+0046cf86 mov eax, dword ptr [eax + 0x28]
+0046cf89 push eax
+0046cf8a lea ecx, [esp + 0x10]
+0046cf8e call 0x4515e0
+0046cf93 lea ecx, [esp + 0xc]
+0046cf97 push ecx
+0046cf98 call 0x4141e0
+0048b9a1 mov al, byte ptr [0x19ec198]
+0048b9a6 cmp al, bl
+0048b9a8 je 0x491c46
+0048b9ae movzx eax, al
+0048b9b1 lea edx, [eax + eax*2]
+0048b9b4 cmp byte ptr [edx*8 + 0x891cf0], 1
+0048b9bc je 0x491c46
+0048b9c2 movzx eax, bl
+0048b9c5 lea esi, [eax + eax*2]
+0048b9c8 shl esi, 3
+0048b9cb cmp byte ptr [esi + 0x891cf0], 1
+0048b9d2 je 0x491c46
+0048bb8f lea ecx, [esp + 0xec]
+0048bb96 call 0x451530
+0048bb9b push 0x83
+0048bba0 lea ecx, [esp + 0xf0]
+0048bba7 mov dword ptr [esp + 0x2ddc], 0xd
+0048bbb2 call 0x4515c0
+0048bbb7 push ebp
+0048bbb8 lea ecx, [esp + 0xf0]
+0048bbbf call 0x4515c0
+0048bbc4 xor ecx, ecx
+0048bbc6 mov cl, byte ptr [0x19ec198]
+0048bbcc push ecx
+0048bbcd lea ecx, [esp + 0xf0]
+0048bbd4 call 0x4515c0
+0048bbd9 mov edx, dword ptr [esp + 0x10]
+0048bbdd push edx
+0048bbde lea ecx, [esp + 0xf0]
+0048bbe5 call 0x4515c0
+0048bbea movzx eax, byte ptr [0x19ec198]
+0048bbf1 lea eax, [eax + eax*2]
+0048bbf4 xor ecx, ecx
+0048bbf6 mov cx, word ptr [eax*8 + 0x891ce0]
+0048bbfe jmp 0x4910d4
+004910d4 push ecx
+004910d5 lea ecx, [esp + 0xf0]
+004910dc call 0x4515e0
+004910e1 lea edx, [esp + 0xec]
+004910e8 push edx
+004910e9 call 0x4141e0
+0809f940 <XHERO::SendRefreshPocketItem(unsigned char, bool)>:
+ 809f940:      	push	ebp
+ 809f941:      	mov	ebp, esp
+ 809f943:      	sub	esp, 0x38
+ 809f946:      	mov	dword ptr [ebp - 0xc], ebx
+ 809f949:      	movzx	ebx, byte ptr [ebp + 0xc]
+ 809f94d:      	mov	dword ptr [ebp - 0x8], esi
+ 809f950:      	mov	dword ptr [ebp - 0x4], edi
+ 809f953:      	movzx	edi, byte ptr [ebp + 0x10]
+ 809f957:      	mov	dword ptr [esp], 0x82509c0
+ 809f95e:      	movzx	ebx, bl
+ 809f961:      	call	0x80cc790 <XPACKET::Clean()>
+ 809f966:      	lea	eax, [ebx + 4*ebx]
+ 809f969:      	lea	esi, [8*eax]
+ 809f970:      	mov	eax, dword ptr [ebp + 0x8]
+ 809f973:      	cmp	byte ptr [esi + eax + 0x18abc], 0x0
+ 809f97b:      	je	0x809fa24 <XHERO::SendRefreshPocketItem(unsigned char, bool)+0xe4>
+ 809f981:      	mov	dword ptr [esp + 0x4], 0x85
+ 809f989:      	mov	dword ptr [esp], 0x82509c0
+ 809f990:      	call	0x80cc7d0 <XPACKET::AddByte(unsigned char)>
+ 809f995:      	mov	dword ptr [esp + 0x4], ebx
+ 809f999:      	mov	dword ptr [esp], 0x82509c0
+ 809f9a0:      	call	0x80cc7d0 <XPACKET::AddByte(unsigned char)>
+ 809f9a5:      	mov	dword ptr [esp + 0x4], 0x1
+ 809f9ad:      	mov	dword ptr [esp], 0x82509c0
+ 809f9b4:      	call	0x80cc7d0 <XPACKET::AddByte(unsigned char)>
+ 809f9b9:      	mov	edx, dword ptr [ebp + 0x8]
+ 809f9bc:      	mov	dword ptr [esp + 0x10], ebx
+ 809f9c0:      	lea	ebx, [ebp - 0x18]
+ 809f9c3:      	mov	dword ptr [esp + 0xc], 0x0
+ 809f9cb:      	mov	dword ptr [esp + 0x8], ebx
+ 809f9cf:      	lea	eax, [esi + edx + 0x18abc]
+ 809f9d6:      	mov	dword ptr [esp + 0x4], eax
+ 809f9da:      	mov	dword ptr [esp], edx
+ 809f9dd:      	call	0x809f6a0 <XHERO::MakeItemPacketData(GAME_ITEM_DATA*, PACKET_MY_ITEM_DATA&, DB_ITEM_TYPE, unsigned char)>
+ 809f9e2:      	mov	dword ptr [esp + 0x8], 0xc
+ 809f9ea:      	mov	dword ptr [esp + 0x4], ebx
+ 809f9ee:      	mov	dword ptr [esp], 0x82509c0
+ 809f9f5:      	call	0x80cd3b0 <XPACKET::AddStruct(void*, unsigned short)>
+ 809f9fa:      	mov	edx, dword ptr [ebp + 0x8]
+ 809f9fd:      	mov	dword ptr [esp + 0x4], 0x82509c0
+ 809fa05:      	mov	eax, dword ptr [edx + 0x1aed0]
+ 809fa0b:      	movzx	eax, word ptr [eax + 0x2]
+ 809fa0f:      	mov	dword ptr [esp], eax
+ 809fa12:      	call	0x80e47c0 <AddTo_ZC_SendQ(unsigned short, XPACKET*)>
+ 809fa17:      	mov	ebx, dword ptr [ebp - 0xc]
+ 809fa1a:      	mov	esi, dword ptr [ebp - 0x8]
+ 809fa1d:      	mov	edi, dword ptr [ebp - 0x4]
+ 809fa20:      	mov	esp, ebp
+ 809fa22:      	pop	ebp
+ 809fa23:      	ret
+ 809fa24:      	mov	dword ptr [esp + 0x4], 0x85
+ 809fa2c:      	mov	dword ptr [esp], 0x82509c0
+ 809fa33:      	call	0x80cc7d0 <XPACKET::AddByte(unsigned char)>
+ 809fa38:      	mov	dword ptr [esp + 0x4], ebx
+ 809fa3c:      	mov	dword ptr [esp], 0x82509c0
+ 809fa43:      	call	0x80cc7d0 <XPACKET::AddByte(unsigned char)>
+ 809fa48:      	mov	eax, edi
+ 809fa4a:      	test	al, al
+ 809fa4c:      	jne	0x809fa64 <XHERO::SendRefreshPocketItem(unsigned char, bool)+0x124>
+ 809fa4e:      	mov	dword ptr [esp + 0x4], 0x0
+ 809fa56:      	mov	dword ptr [esp], 0x82509c0
+ 809fa5d:      	call	0x80cc7d0 <XPACKET::AddByte(unsigned char)>
+ 809fa62:      	jmp	0x809f9fa <XHERO::SendRefreshPocketItem(unsigned char, bool)+0xba>
+ 809fa64:      	mov	dword ptr [esp + 0x4], 0x2
+ 809fa6c:      	mov	dword ptr [esp], 0x82509c0
+ 809fa73:      	call	0x80cc7d0 <XPACKET::AddByte(unsigned char)>
+ 809fa78:      	jmp	0x809f9fa <XHERO::SendRefreshPocketItem(unsigned char, bool)+0xba>
+ 809fa7a:      	lea	esi, [esi]
+
+
+080a6940 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)>:
+ 80a6940:      	push	ebp
+ 80a6941:      	mov	ebp, esp
+ 80a6943:      	sub	esp, 0x68
+ 80a6946:      	movzx	eax, byte ptr [ebp + 0xc]
+ 80a694a:      	mov	dword ptr [ebp - 0x8], esi
+ 80a694d:      	movzx	edx, byte ptr [ebp + 0x10]
+ 80a6951:      	mov	dword ptr [ebp - 0x4], edi
+ 80a6954:      	movzx	esi, word ptr [ebp + 0x14]
+ 80a6958:      	mov	dword ptr [ebp - 0xc], ebx
+ 80a695b:      	mov	edi, dword ptr [ebp + 0x8]
+ 80a695e:      	cmp	al, 0x4f
+ 80a6960:      	ja	0x80a6967 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x27>
+ 80a6962:      	cmp	dl, 0x4f
+ 80a6965:      	jbe	0x80a6974 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x34>
+ 80a6967:      	mov	ebx, dword ptr [ebp - 0xc]
+ 80a696a:      	mov	esi, dword ptr [ebp - 0x8]
+ 80a696d:      	mov	edi, dword ptr [ebp - 0x4]
+ 80a6970:      	mov	esp, ebp
+ 80a6972:      	pop	ebp
+ 80a6973:      	ret
+ 80a6974:      	movzx	eax, al
+ 80a6977:      	mov	dword ptr [ebp - 0x40], eax
+ 80a697a:      	lea	eax, [eax + 4*eax]
+ 80a697d:      	lea	ecx, [edi + 8*eax]
+ 80a6980:      	cmp	byte ptr [ecx + 0x18abc], 0x0
+ 80a6987:      	je	0x80a6b4d <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x20d>
+ 80a698d:      	test	si, si
+ 80a6990:      	je	0x80a6967 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x27>
+ 80a6992:      	cmp	byte ptr [edi + 0x1aed7], 0x0
+ 80a6999:      	jne	0x80a6967 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x27>
+ 80a699b:      	cmp	byte ptr [edi + 0xb8], 0x0
+ 80a69a2:      	jne	0x80a6b6b <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x22b>
+ 80a69a8:      	cmp	si, word ptr [ecx + 0x18ad0]
+ 80a69af:      	ja	0x80a6b6b <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x22b>
+ 80a69b5:      	movzx	edx, dl
+ 80a69b8:      	lea	eax, [edx + 4*edx]
+ 80a69bb:      	lea	ebx, [8*eax]
+ 80a69c2:      	mov	dword ptr [ebp - 0x3c], edx
+ 80a69c5:      	lea	edx, [ebx + edi]
+ 80a69c8:      	mov	eax, dword ptr [edx + 0x18ac0]
+ 80a69ce:      	cmp	eax, 0x4e1f
+ 80a69d3:      	ja	0x80a6967 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x27>
+ 80a69d5:      	cmp	dword ptr [ecx + 0x18ac0], 0x4e1f
+ 80a69df:      	ja	0x80a6967 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x27>
+ 80a69e1:      	imul	eax, eax, 0xb8
+ 80a69e7:      	cmp	byte ptr [edx + 0x18abc], 0x0
+ 80a69ee:      	movzx	ecx, word ptr [eax + 0x83ccfb2]
+ 80a69f5:      	mov	word ptr [ebp - 0x36], cx
+ 80a69f9:      	je	0x80a6a08 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0xc8>
+ 80a69fb:      	cmp	byte ptr [eax + 0x83cd002], 0x2
+ 80a6a02:      	je	0x80a6dc7 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x487>
+ 80a6a08:      	mov	edx, dword ptr [ebp - 0x40]
+ 80a6a0b:      	lea	eax, [edx + 4*edx]
+ 80a6a0e:      	lea	ebx, [8*eax]
+ 80a6a15:      	imul	eax, dword ptr [ebx + edi + 0x18ac0], 0xb8
+ 80a6a20:      	cmp	byte ptr [eax + 0x83cd002], 0x2
+ 80a6a27:      	je	0x80a6cd9 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x399>
+ 80a6a2d:      	mov	ecx, dword ptr [ebp - 0x3c]
+ 80a6a30:      	lea	eax, [ecx + 4*ecx]
+ 80a6a33:      	lea	eax, [edi + 8*eax]
+ 80a6a36:      	mov	ecx, eax
+ 80a6a38:      	add	ecx, 0x18ab0
+ 80a6a3e:      	cmp	byte ptr [ecx + 0xc], 0x0
+ 80a6a42:      	mov	dword ptr [ebp - 0x44], eax
+ 80a6a45:      	jne	0x80a6b7d <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x23d>
+ 80a6a4b:      	mov	ebx, dword ptr [ebp - 0x40]
+ 80a6a4e:      	lea	edx, [ebx + 4*ebx]
+ 80a6a51:      	lea	edx, [edi + 8*edx]
+ 80a6a54:      	lea	ebx, [edx + 0x18ab0]
+ 80a6a5a:      	add	edx, 0x18ac0
+ 80a6a60:      	mov	eax, dword ptr [ebx + 0xc]
+ 80a6a63:      	mov	dword ptr [ecx + 0xc], eax
+ 80a6a66:      	mov	eax, dword ptr [ebx + 0x10]
+ 80a6a69:      	mov	dword ptr [ecx + 0x10], eax
+ 80a6a6c:      	mov	eax, dword ptr [ebx + 0x14]
+ 80a6a6f:      	mov	dword ptr [ecx + 0x14], eax
+ 80a6a72:      	mov	eax, dword ptr [ebx + 0x18]
+ 80a6a75:      	mov	dword ptr [ecx + 0x18], eax
+ 80a6a78:      	mov	eax, dword ptr [ebx + 0x1c]
+ 80a6a7b:      	mov	dword ptr [ecx + 0x1c], eax
+ 80a6a7e:      	mov	eax, dword ptr [ebx + 0x20]
+ 80a6a81:      	mov	dword ptr [ecx + 0x20], eax
+ 80a6a84:      	mov	eax, dword ptr [ebx + 0x24]
+ 80a6a87:      	mov	dword ptr [ecx + 0x24], eax
+ 80a6a8a:      	mov	eax, dword ptr [ebx + 0x28]
+ 80a6a8d:      	mov	dword ptr [ecx + 0x28], eax
+ 80a6a90:      	mov	eax, dword ptr [ebx + 0x2c]
+ 80a6a93:      	mov	dword ptr [ecx + 0x2c], eax
+ 80a6a96:      	mov	eax, dword ptr [ebx + 0x30]
+ 80a6a99:      	mov	dword ptr [ecx + 0x30], eax
+ 80a6a9c:      	mov	eax, dword ptr [ebp - 0x44]
+ 80a6a9f:      	mov	word ptr [eax + 0x18ad0], si
+ 80a6aa6:      	movzx	eax, word ptr [edx + 0x10]
+ 80a6aaa:      	sub	ax, si
+ 80a6aad:      	test	ax, ax
+ 80a6ab0:      	mov	word ptr [edx + 0x10], ax
+ 80a6ab4:      	jne	0x80a6aba <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x17a>
+ 80a6ab6:      	mov	byte ptr [ebx + 0xc], 0x0
+ 80a6aba:      	mov	edx, dword ptr [ebp - 0x3c]
+ 80a6abd:      	lea	eax, [edx + 4*edx]
+ 80a6ac0:      	cmp	byte ptr [edi + 8*eax + 0x18abc], 0x0
+ 80a6ac8:      	je	0x80a6aea <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x1aa>
+ 80a6aca:      	mov	ecx, dword ptr [ebp - 0x3c]
+ 80a6acd:      	lea	eax, [ecx + 4*ecx]
+ 80a6ad0:      	mov	edx, dword ptr [edi + 8*eax + 0x18ac0]
+ 80a6ad7:      	imul	eax, edx, 0xb8
+ 80a6add:      	cmp	byte ptr [eax + 0x83cd002], 0x2
+ 80a6ae4:      	je	0x80a6e4a <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x50a>
+ 80a6aea:      	mov	ebx, dword ptr [ebp - 0x40]
+ 80a6aed:      	lea	eax, [ebx + 4*ebx]
+ 80a6af0:      	lea	eax, [edi + 8*eax]
+ 80a6af3:      	cmp	byte ptr [eax + 0x18abc], 0x0
+ 80a6afa:      	je	0x80a6b15 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x1d5>
+ 80a6afc:      	mov	edx, dword ptr [eax + 0x18ac0]
+ 80a6b02:      	imul	eax, edx, 0xb8
+ 80a6b08:      	cmp	byte ptr [eax + 0x83cd002], 0x2
+ 80a6b0f:      	je	0x80a6e67 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x527>
+ 80a6b15:      	mov	dword ptr [esp + 0x8], 0x0
+ 80a6b1d:      	mov	eax, dword ptr [ebp - 0x40]
+ 80a6b20:      	mov	dword ptr [esp], edi
+ 80a6b23:      	mov	dword ptr [esp + 0x4], eax
+ 80a6b27:      	call	0x809f940 <XHERO::SendRefreshPocketItem(unsigned char, bool)>
+ 80a6b2c:      	mov	edx, dword ptr [ebp - 0x3c]
+ 80a6b2f:      	mov	dword ptr [ebp + 0x8], edi
+ 80a6b32:      	mov	ebx, dword ptr [ebp - 0xc]
+ 80a6b35:      	mov	dword ptr [ebp + 0x10], 0x0
+ 80a6b3c:      	mov	esi, dword ptr [ebp - 0x8]
+ 80a6b3f:      	mov	edi, dword ptr [ebp - 0x4]
+ 80a6b42:      	mov	dword ptr [ebp + 0xc], edx
+ 80a6b45:      	mov	esp, ebp
+ 80a6b47:      	pop	ebp
+ 80a6b48:      	jmp	0x809f940 <XHERO::SendRefreshPocketItem(unsigned char, bool)>
+ 80a6b4d:      	mov	eax, dword ptr [edi + 0x1aed0]
+ 80a6b53:      	movzx	eax, word ptr [eax + 0x2]
+ 80a6b57:      	mov	dword ptr [ebp + 0xc], eax
+ 80a6b5a:      	mov	ebx, dword ptr [ebp - 0xc]
+ 80a6b5d:      	mov	esi, dword ptr [ebp - 0x8]
+ 80a6b60:      	mov	edi, dword ptr [ebp - 0x4]
+ 80a6b63:      	mov	esp, ebp
+ 80a6b65:      	pop	ebp
+ 80a6b66:      	jmp	0x809f7a0 <XHERO::SendMyItemData(unsigned short)>
+ 80a6b6b:      	mov	eax, dword ptr [edi + 0x1aed0]
+ 80a6b71:      	movzx	eax, word ptr [eax + 0x2]
+ 80a6b75:      	mov	dword ptr [ebp + 0x8], edi
+ 80a6b78:      	mov	dword ptr [ebp + 0xc], eax
+ 80a6b7b:      	jmp	0x80a6b5a <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x21a>
+ 80a6b7d:      	mov	ebx, dword ptr [ebp - 0x40]
+ 80a6b80:      	mov	edx, eax
+ 80a6b82:      	mov	ecx, dword ptr [eax + 0x18ac0]
+ 80a6b88:      	add	edx, 0x18ac0
+ 80a6b8e:      	mov	dword ptr [ebp - 0x48], edx
+ 80a6b91:      	lea	eax, [ebx + 4*ebx]
+ 80a6b94:      	lea	ebx, [edi + 8*eax]
+ 80a6b97:      	cmp	dword ptr [ebx + 0x18ac0], ecx
+ 80a6b9d:      	lea	eax, [ebx + 0x18ac0]
+ 80a6ba3:      	mov	dword ptr [ebp - 0x14], ecx
+ 80a6ba6:      	mov	dword ptr [ebp - 0x4c], eax
+ 80a6ba9:      	je	0x80a6d57 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x417>
+ 80a6baf:      	mov	ebx, dword ptr [ebp - 0x3c]
+ 80a6bb2:      	lea	edx, [ebx + 4*ebx]
+ 80a6bb5:      	lea	edx, [edi + 8*edx]
+ 80a6bb8:      	mov	eax, dword ptr [edx + 0x18ae0]
+ 80a6bbe:      	mov	ecx, dword ptr [edx + 0x18adc]
+ 80a6bc4:      	mov	ebx, dword ptr [edx + 0x18ad8]
+ 80a6bca:      	mov	dword ptr [ebp - 0x18], eax
+ 80a6bcd:      	lea	eax, [edx + 0x18ac0]
+ 80a6bd3:      	add	edx, 0x18ab0
+ 80a6bd9:      	mov	dword ptr [ebp - 0x1c], ecx
+ 80a6bdc:      	mov	dword ptr [ebp - 0x20], ebx
+ 80a6bdf:      	movzx	ecx, byte ptr [eax + 0x16]
+ 80a6be3:      	mov	byte ptr [ebp - 0x21], cl
+ 80a6be6:      	movzx	ebx, byte ptr [eax + 0x15]
+ 80a6bea:      	mov	byte ptr [ebp - 0x22], bl
+ 80a6bed:      	movzx	ecx, byte ptr [eax + 0x14]
+ 80a6bf1:      	mov	byte ptr [ebp - 0x23], cl
+ 80a6bf4:      	movzx	ebx, byte ptr [eax + 0x13]
+ 80a6bf8:      	mov	byte ptr [ebp - 0x24], bl
+ 80a6bfb:      	mov	ebx, dword ptr [edx + 0x1c]
+ 80a6bfe:      	movzx	ecx, byte ptr [eax + 0x12]
+ 80a6c02:      	movzx	eax, word ptr [eax + 0x10]
+ 80a6c06:      	mov	dword ptr [ebp - 0x2c], ebx
+ 80a6c09:      	movzx	ebx, byte ptr [edx + 0x14]
+ 80a6c0d:      	mov	byte ptr [ebp - 0x25], cl
+ 80a6c10:      	mov	ecx, dword ptr [edx + 0x18]
+ 80a6c13:      	mov	word ptr [ebp - 0x28], ax
+ 80a6c17:      	mov	eax, dword ptr [ebp - 0x40]
+ 80a6c1a:      	mov	byte ptr [ebp - 0x31], bl
+ 80a6c1d:      	mov	dword ptr [ebp - 0x30], ecx
+ 80a6c20:      	lea	ebx, [eax + 4*eax]
+ 80a6c23:      	lea	ebx, [edi + 8*ebx]
+ 80a6c26:      	lea	ecx, [ebx + 0x18ab0]
+ 80a6c2c:      	mov	eax, dword ptr [ecx + 0xc]
+ 80a6c2f:      	mov	dword ptr [edx + 0xc], eax
+ 80a6c32:      	mov	eax, dword ptr [ecx + 0x10]
+ 80a6c35:      	mov	dword ptr [edx + 0x10], eax
+ 80a6c38:      	mov	eax, dword ptr [ecx + 0x14]
+ 80a6c3b:      	mov	dword ptr [edx + 0x14], eax
+ 80a6c3e:      	mov	eax, dword ptr [ecx + 0x18]
+ 80a6c41:      	mov	dword ptr [edx + 0x18], eax
+ 80a6c44:      	mov	eax, dword ptr [ecx + 0x1c]
+ 80a6c47:      	mov	dword ptr [edx + 0x1c], eax
+ 80a6c4a:      	mov	eax, dword ptr [ecx + 0x20]
+ 80a6c4d:      	mov	dword ptr [edx + 0x20], eax
+ 80a6c50:      	mov	eax, dword ptr [ecx + 0x24]
+ 80a6c53:      	mov	dword ptr [edx + 0x24], eax
+ 80a6c56:      	mov	eax, dword ptr [ecx + 0x28]
+ 80a6c59:      	mov	dword ptr [edx + 0x28], eax
+ 80a6c5c:      	mov	eax, dword ptr [ecx + 0x2c]
+ 80a6c5f:      	mov	dword ptr [edx + 0x2c], eax
+ 80a6c62:      	mov	eax, dword ptr [ecx + 0x30]
+ 80a6c65:      	mov	dword ptr [edx + 0x30], eax
+ 80a6c68:      	mov	edx, dword ptr [ebp - 0x18]
+ 80a6c6b:      	mov	eax, dword ptr [ebp - 0x1c]
+ 80a6c6e:      	mov	dword ptr [ebx + 0x18ae0], edx
+ 80a6c74:      	mov	edx, dword ptr [ebp - 0x20]
+ 80a6c77:      	mov	dword ptr [ebx + 0x18adc], eax
+ 80a6c7d:      	lea	eax, [ebx + 0x18ac0]
+ 80a6c83:      	mov	dword ptr [ebx + 0x18ad8], edx
+ 80a6c89:      	movzx	edx, byte ptr [ebp - 0x21]
+ 80a6c8d:      	mov	byte ptr [eax + 0x16], dl
+ 80a6c90:      	movzx	edx, byte ptr [ebp - 0x22]
+ 80a6c94:      	mov	byte ptr [eax + 0x15], dl
+ 80a6c97:      	movzx	edx, byte ptr [ebp - 0x23]
+ 80a6c9b:      	mov	byte ptr [eax + 0x14], dl
+ 80a6c9e:      	movzx	edx, byte ptr [ebp - 0x24]
+ 80a6ca2:      	mov	byte ptr [eax + 0x13], dl
+ 80a6ca5:      	movzx	edx, byte ptr [ebp - 0x25]
+ 80a6ca9:      	mov	byte ptr [eax + 0x12], dl
+ 80a6cac:      	movzx	edx, word ptr [ebp - 0x28]
+ 80a6cb0:      	mov	word ptr [eax + 0x10], dx
+ 80a6cb4:      	mov	eax, dword ptr [ebp - 0x30]
+ 80a6cb7:      	mov	edx, dword ptr [ebp - 0x2c]
+ 80a6cba:      	mov	dword ptr [ecx + 0x18], eax
+ 80a6cbd:      	mov	dword ptr [ecx + 0x1c], edx
+ 80a6cc0:      	movzx	edx, byte ptr [ebp - 0x31]
+ 80a6cc4:      	mov	eax, dword ptr [ebp - 0x14]
+ 80a6cc7:      	mov	byte ptr [ecx + 0xc], 0x1
+ 80a6ccb:      	mov	byte ptr [ecx + 0x14], dl
+ 80a6cce:      	mov	dword ptr [ebx + 0x18ac0], eax
+ 80a6cd4:      	jmp	0x80a6aba <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x17a>
+ 80a6cd9:      	mov	dword ptr [esp], 0x0
+ 80a6ce0:      	call	0x804cca8 <time@plt>
+ 80a6ce5:      	mov	dword ptr [esp + 0x4], eax
+ 80a6ce9:      	lea	eax, [ebx + edi + 0x18abc]
+ 80a6cf0:      	mov	dword ptr [esp], eax
+ 80a6cf3:      	call	0x80652b0 <GAME_ITEM_DATA::CheckDurationToType(unsigned int)>
+ 80a6cf8:      	movzx	edx, byte ptr [ebp - 0x40]
+ 80a6cfc:      	xor	ecx, ecx
+ 80a6cfe:      	mov	ebx, dword ptr [edi + 8*ecx + 0x1d9a8]
+ 80a6d05:      	lea	eax, [edi + 8*ecx + 0x1d9a8]
+ 80a6d0c:      	cmp	ebx, eax
+ 80a6d0e:      	jne	0x80a6d18 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x3d8>
+ 80a6d10:      	jmp	0x80a6d47 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x407>
+ 80a6d12:      	mov	ebx, dword ptr [ebx]
+ 80a6d14:      	cmp	eax, ebx
+ 80a6d16:      	je	0x80a6d47 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x407>
+ 80a6d18:      	cmp	dl, byte ptr [ebx + 0xc]
+ 80a6d1b:      	nop
+ 80a6d1c:      	lea	esi, [esi + eiz]
+ 80a6d20:      	jne	0x80a6d12 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x3d2>
+ 80a6d22:      	cmp	dword ptr [ebx + 0x8], 0x0
+ 80a6d26:      	jne	0x80a6d12 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x3d2>
+ 80a6d28:      	mov	dword ptr [esp], ebx
+ 80a6d2b:      	nop
+ 80a6d2c:      	lea	esi, [esi + eiz]
+ 80a6d30:      	call	0x804ca08 <_ZNSt15_List_node_base6unhookEv@plt>
+ 80a6d35:      	mov	dword ptr [esp], ebx
+ 80a6d38:      	call	0x804c628 <_ZdlPv@plt>
+ 80a6d3d:      	call	0x807fb50 <noop()>
+ 80a6d42:      	jmp	0x80a6a2d <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0xed>
+ 80a6d47:      	add	ecx, 0x1
+ 80a6d4a:      	cmp	ecx, 0x4
+ 80a6d4d:      	lea	esi, [esi]
+ 80a6d50:      	jne	0x80a6cfe <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x3be>
+ 80a6d52:      	jmp	0x80a6a2d <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0xed>
+ 80a6d57:      	cmp	word ptr [ebp - 0x36], 0x0
+ 80a6d5c:      	lea	esi, [esi + eiz]
+ 80a6d60:      	je	0x80a6baf <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x26f>
+ 80a6d66:      	movzx	edx, word ptr [edx + 0x10]
+ 80a6d6a:      	cmp	word ptr [ebp - 0x36], dx
+ 80a6d6e:      	mov	word ptr [ebp - 0x34], dx
+ 80a6d72:      	jbe	0x80a6baf <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x26f>
+ 80a6d78:      	cmp	si, word ptr [ebp - 0x36]
+ 80a6d7c:      	ja	0x80a6aca <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x18a>
+ 80a6d82:      	movzx	eax, dx
+ 80a6d85:      	movzx	edx, word ptr [ebp - 0x36]
+ 80a6d89:      	movzx	ecx, si
+ 80a6d8c:      	sub	edx, ecx
+ 80a6d8e:      	cmp	eax, edx
+ 80a6d90:      	jg	0x80a6aca <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x18a>
+ 80a6d96:      	movzx	ecx, word ptr [ebp - 0x34]
+ 80a6d9a:      	mov	edx, dword ptr [ebp - 0x48]
+ 80a6d9d:      	lea	eax, [esi + ecx]
+ 80a6da0:      	mov	ecx, dword ptr [ebp - 0x4c]
+ 80a6da3:      	mov	word ptr [edx + 0x10], ax
+ 80a6da7:      	movzx	eax, word ptr [ecx + 0x10]
+ 80a6dab:      	sub	ax, si
+ 80a6dae:      	test	ax, ax
+ 80a6db1:      	mov	word ptr [ecx + 0x10], ax
+ 80a6db5:      	jne	0x80a6aba <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x17a>
+ 80a6dbb:      	mov	byte ptr [ebx + 0x18abc], 0x0
+ 80a6dc2:      	jmp	0x80a6aba <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x17a>
+ 80a6dc7:      	mov	dword ptr [esp], 0x0
+ 80a6dce:      	call	0x804cca8 <time@plt>
+ 80a6dd3:      	mov	dword ptr [esp + 0x4], eax
+ 80a6dd7:      	lea	eax, [ebx + edi + 0x18abc]
+ 80a6dde:      	mov	dword ptr [esp], eax
+ 80a6de1:      	call	0x80652b0 <GAME_ITEM_DATA::CheckDurationToType(unsigned int)>
+ 80a6de6:      	movzx	edx, byte ptr [ebp - 0x3c]
+ 80a6dea:      	xor	ecx, ecx
+ 80a6dec:      	mov	ebx, dword ptr [edi + 8*ecx + 0x1d9a8]
+ 80a6df3:      	lea	eax, [edi + 8*ecx + 0x1d9a8]
+ 80a6dfa:      	cmp	ebx, eax
+ 80a6dfc:      	jne	0x80a6e06 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x4c6>
+ 80a6dfe:      	jmp	0x80a6e40 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x500>
+ 80a6e00:      	mov	ebx, dword ptr [ebx]
+ 80a6e02:      	cmp	eax, ebx
+ 80a6e04:      	je	0x80a6e40 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x500>
+ 80a6e06:      	cmp	dl, byte ptr [ebx + 0xc]
+ 80a6e09:      	jne	0x80a6e00 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x4c0>
+ 80a6e0b:      	cmp	dword ptr [ebx + 0x8], 0x0
+ 80a6e0f:      	nop
+ 80a6e10:      	jne	0x80a6e00 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x4c0>
+ 80a6e12:      	mov	dword ptr [esp], ebx
+ 80a6e15:      	call	0x804ca08 <_ZNSt15_List_node_base6unhookEv@plt>
+ 80a6e1a:      	mov	dword ptr [esp], ebx
+ 80a6e1d:      	call	0x804c628 <_ZdlPv@plt>
+ 80a6e22:      	call	0x807fb50 <noop()>
+ 80a6e27:      	mov	ebx, dword ptr [ebp - 0x40]
+ 80a6e2a:      	lea	eax, [ebx + 4*ebx]
+ 80a6e2d:      	cmp	byte ptr [edi + 8*eax + 0x18abc], 0x0
+ 80a6e35:      	je	0x80a6a2d <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0xed>
+ 80a6e3b:      	jmp	0x80a6a08 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0xc8>
+ 80a6e40:      	add	ecx, 0x1
+ 80a6e43:      	cmp	ecx, 0x4
+ 80a6e46:      	jne	0x80a6dec <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x4ac>
+ 80a6e48:      	jmp	0x80a6e27 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x4e7>
+ 80a6e4a:      	mov	dword ptr [esp + 0xc], edx
+ 80a6e4e:      	mov	dword ptr [esp + 0x8], ecx
+ 80a6e52:      	mov	dword ptr [esp + 0x4], 0x0
+ 80a6e5a:      	mov	dword ptr [esp], edi
+ 80a6e5d:      	call	0x80a3cb0 <XHERO::AddDuration(DB_ITEM_TYPE, unsigned char, unsigned int)>
+ 80a6e62:      	jmp	0x80a6aea <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x1aa>
+ 80a6e67:      	mov	dword ptr [esp + 0xc], edx
+ 80a6e6b:      	mov	dword ptr [esp + 0x8], ebx
+ 80a6e6f:      	mov	dword ptr [esp + 0x4], 0x0
+ 80a6e77:      	mov	dword ptr [esp], edi
+ 80a6e7a:      	call	0x80a3cb0 <XHERO::AddDuration(DB_ITEM_TYPE, unsigned char, unsigned int)>
+ 80a6e7f:      	jmp	0x80a6b15 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)+0x1d5>
+ 80a6e84:      	lea	esi, [esi]
+ 80a6e8a:      	lea	edi, [edi]
+
+
+080dc560 <ZC_Request_Move_Pocket_Object(unsigned short, XPACKET&)>:
+ 80dc560:      	push	ebp
+ 80dc561:      	mov	ebp, esp
+ 80dc563:      	sub	esp, 0x28
+ 80dc566:      	mov	dword ptr [ebp - 0xc], ebx
+ 80dc569:      	movzx	eax, word ptr [ebp + 0x8]
+ 80dc56d:      	mov	ebx, dword ptr [ebp + 0xc]
+ 80dc570:      	mov	dword ptr [ebp - 0x8], esi
+ 80dc573:      	mov	dword ptr [ebp - 0x4], edi
+ 80dc576:      	mov	word ptr [ebp - 0x10], ax
+ 80dc57a:      	mov	dword ptr [esp], ebx
+ 80dc57d:      	call	0x80cc7f0 <XPACKET::ExtractByte()>
+ 80dc582:      	mov	dword ptr [esp], ebx
+ 80dc585:      	mov	esi, eax
+ 80dc587:      	call	0x80cc7f0 <XPACKET::ExtractByte()>
+ 80dc58c:      	mov	dword ptr [esp], ebx
+ 80dc58f:      	mov	byte ptr [ebp - 0xd], al
+ 80dc592:      	call	0x80cc7f0 <XPACKET::ExtractByte()>
+ 80dc597:      	mov	edx, esi
+ 80dc599:      	test	dl, dl
+ 80dc59b:      	mov	edi, eax
+ 80dc59d:      	je	0x80dc5b2 <ZC_Request_Move_Pocket_Object(unsigned short, XPACKET&)+0x52>
+ 80dc59f:      	mov	eax, esi
+ 80dc5a1:      	sub	al, 0x1
+ 80dc5a3:      	je	0x80dc5f0 <ZC_Request_Move_Pocket_Object(unsigned short, XPACKET&)+0x90>
+ 80dc5a5:      	mov	ebx, dword ptr [ebp - 0xc]
+ 80dc5a8:      	mov	esi, dword ptr [ebp - 0x8]
+ 80dc5ab:      	mov	edi, dword ptr [ebp - 0x4]
+ 80dc5ae:      	mov	esp, ebp
+ 80dc5b0:      	pop	ebp
+ 80dc5b1:      	ret
+ 80dc5b2:      	mov	dword ptr [esp], ebx
+ 80dc5b5:      	call	0x80cd380 <XPACKET::ExtractWord()>
+ 80dc5ba:      	mov	edx, edi
+ 80dc5bc:      	movzx	eax, ax
+ 80dc5bf:      	mov	dword ptr [esp + 0xc], eax
+ 80dc5c3:      	movzx	eax, dl
+ 80dc5c6:      	mov	dword ptr [esp + 0x8], eax
+ 80dc5ca:      	movzx	eax, byte ptr [ebp - 0xd]
+ 80dc5ce:      	mov	dword ptr [esp + 0x4], eax
+ 80dc5d2:      	movzx	eax, word ptr [ebp - 0x10]
+ 80dc5d6:      	imul	eax, eax, 0x1da90
+ 80dc5dc:      	add	eax, dword ptr [0x91005dc]
+ 80dc5e2:      	add	eax, 0x6c
+ 80dc5e5:      	mov	dword ptr [esp], eax
+ 80dc5e8:      	call	0x80a6940 <XHERO::MoveMyPocketItem(unsigned char, unsigned char, unsigned short)>
+ 80dc5ed:      	jmp	0x80dc5a5 <ZC_Request_Move_Pocket_Object(unsigned short, XPACKET&)+0x45>
+ 80dc5ef:      	nop
+ 80dc5f0:      	mov	edx, edi
+ 80dc5f2:      	movzx	eax, dl
+ 80dc5f5:      	mov	dword ptr [esp + 0x8], eax
+ 80dc5f9:      	movzx	eax, byte ptr [ebp - 0xd]
+ 80dc5fd:      	mov	dword ptr [esp + 0x4], eax
+ 80dc601:      	movzx	eax, word ptr [ebp - 0x10]
+ 80dc605:      	imul	eax, eax, 0x1da90
+ 80dc60b:      	add	eax, dword ptr [0x91005dc]
+ 80dc611:      	add	eax, 0x6c
+ 80dc614:      	mov	dword ptr [esp], eax
+ 80dc617:      	call	0x80a9940 <XHERO::MoveMyPocketHench(unsigned char, unsigned char)>
+ 80dc61c:      	jmp	0x80dc5a5 <ZC_Request_Move_Pocket_Object(unsigned short, XPACKET&)+0x45>
+ 80dc61e:      	nop
+
+
+080e0410 <HZC_Request_Use_Pocket_Item(unsigned short, XPACKET*)>:
+ 80e0410:      	push	ebp
+ 80e0411:      	mov	ebp, esp
+ 80e0413:      	sub	esp, 0x28
+ 80e0416:      	mov	dword ptr [ebp - 0xc], ebx
+ 80e0419:      	movzx	eax, word ptr [ebp + 0x8]
+ 80e041d:      	mov	ebx, dword ptr [ebp + 0xc]
+ 80e0420:      	mov	dword ptr [ebp - 0x8], esi
+ 80e0423:      	mov	dword ptr [ebp - 0x4], edi
+ 80e0426:      	mov	word ptr [ebp - 0xe], ax
+ 80e042a:      	mov	dword ptr [esp], ebx
+ 80e042d:      	call	0x80cc7f0 <XPACKET::ExtractByte()>
+ 80e0432:      	mov	dword ptr [esp], ebx
+ 80e0435:      	mov	edi, eax
+ 80e0437:      	call	0x80cc7f0 <XPACKET::ExtractByte()>
+ 80e043c:      	mov	edx, edi
+ 80e043e:      	cmp	dl, 0x4f
+ 80e0441:      	mov	esi, eax
+ 80e0443:      	ja	0x80e0480 <HZC_Request_Use_Pocket_Item(unsigned short, XPACKET*)+0x70>
+ 80e0445:      	cmp	al, 0x4
+ 80e0447:      	ja	0x80e0480 <HZC_Request_Use_Pocket_Item(unsigned short, XPACKET*)+0x70>
+ 80e0449:      	je	0x80e04b1 <HZC_Request_Use_Pocket_Item(unsigned short, XPACKET*)+0xa1>
+ 80e044b:      	xor	eax, eax
+ 80e044d:      	mov	edx, esi
+ 80e044f:      	mov	dword ptr [esp + 0xc], eax
+ 80e0453:      	movzx	eax, dl
+ 80e0456:      	mov	edx, edi
+ 80e0458:      	mov	dword ptr [esp + 0x8], eax
+ 80e045c:      	movzx	eax, dl
+ 80e045f:      	mov	dword ptr [esp + 0x4], eax
+ 80e0463:      	movzx	eax, word ptr [ebp - 0xe]
+ 80e0467:      	imul	eax, eax, 0x1da90
+ 80e046d:      	add	eax, dword ptr [0x91005dc]
+ 80e0473:      	add	eax, 0x6c
+ 80e0476:      	mov	dword ptr [esp], eax
+ 80e0479:      	call	0x80bd5d0 <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)>
+ 80e047e:      	jmp	0x80e04a4 <HZC_Request_Use_Pocket_Item(unsigned short, XPACKET*)+0x94>
+ 80e0480:      	movzx	eax, word ptr [ebp - 0xe]
+ 80e0484:      	mov	dword ptr [esp + 0xc], 0x7
+ 80e048c:      	mov	dword ptr [esp + 0x8], 0x7
+ 80e0494:      	mov	dword ptr [esp + 0x4], 0x1
+ 80e049c:      	mov	dword ptr [esp], eax
+ 80e049f:      	call	0x80e49a0 <Make_ZC_Disconnect(unsigned short, unsigned char, unsigned char, unsigned char)>
+ 80e04a4:      	mov	ebx, dword ptr [ebp - 0xc]
+ 80e04a7:      	mov	esi, dword ptr [ebp - 0x8]
+ 80e04aa:      	mov	edi, dword ptr [ebp - 0x4]
+ 80e04ad:      	mov	esp, ebp
+ 80e04af:      	pop	ebp
+ 80e04b0:      	ret
+ 80e04b1:      	mov	dword ptr [esp], ebx
+ 80e04b4:      	call	0x80cd380 <XPACKET::ExtractWord()>
+ 80e04b9:      	movzx	eax, ax
+ 80e04bc:      	jmp	0x80e044d <HZC_Request_Use_Pocket_Item(unsigned short, XPACKET*)+0x3d>
+ 80e04be:      	nop
+
+
+Static evidence checks passed; no live game operation performed.

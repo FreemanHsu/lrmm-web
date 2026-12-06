@@ -19,5 +19,30 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-
  for(const type of ['combat','inventory_delta','drop','pickup','entity_state'])await c.event({id:++c.lastId+1,epoch:1,type});
  assert.equal(events.length,count,'old gameplay events must be discarded');
  c.bridgeNow=()=>125;assert.equal(c.serverNow(),525);
- console.log('Browser session: unchanged-pet ACK exclusion, disconnect freeze, epoch isolation, entry clock passed');
+ // A page can lose SSE while textures or its initial snapshot are still loading.
+ const sources=[];
+ global.EventSource=class {constructor(){sources.push(this)} close(){this.closed=true}};
+ let release,entered;
+ const enteredPromise=new Promise(r=>entered=r),hold=new Promise(r=>release=r);
+ let slow=true,logins=0;
+ const d=new window.LiveConnection(async(s,valid)=>{if(slow){entered();await hold}if(valid())hydrated.push('current')},()=>{},()=>{});
+ d.get=async path=>path==='/api/config'?{mode:'standalone',token:'test'}:{...state,last_event_id:100};
+ d.post=async()=>{logins++;return {}};
+ await d.connect();const source=sources.at(-1),opening=source.onopen();await enteredPromise;
+ source.onerror();release();await opening;
+ assert.equal(d.ready,false,'a disconnected stream must not be revived by late hydration');
+ slow=false;await source.onopen();assert.equal(d.ready,true);
+ const last=d.lastId;source.onerror();await d.event({type:'update',id:last+1,epoch:1,slot:0,target:[99,99]},d.generation,()=>false);
+ assert.equal(d.lastId,last,'invalidated stream events must not advance the cursor');
+ d.close();
+ // One failed state GET must not leave an open stream buffering forever.
+ const retry=new window.LiveConnection(()=>{},()=>{},()=>{});let fail=true;
+ retry.get=async path=>{if(path==='/api/config')return {mode:'standalone',token:'test'};if(fail){fail=false;throw Error('temporary state error')}return {...state,last_event_id:101}};
+ retry.post=async()=>{logins++;return {}};
+ await retry.connect();const failedSource=sources.at(-1);await failedSource.onopen();
+ assert.equal(failedSource.closed,true);assert.equal(retry.ready,false);
+ await new Promise(r=>setTimeout(r,300));const recoveredSource=sources.at(-1);
+ assert.notEqual(recoveredSource,failedSource);await recoveredSource.onopen();assert.equal(retry.ready,true);
+ assert.equal(logins,2,'snapshot retries must not send another game login');retry.close();
+ console.log('Browser session: unchanged-pet ACK exclusion, disconnect freeze, epoch isolation, entry clock, SSE hydration races and snapshot retry passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

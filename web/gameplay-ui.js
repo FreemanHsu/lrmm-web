@@ -2,7 +2,7 @@
 'use strict';
 class GameplayUI {
  constructor(view,ctx){
-  this.v=view;this.ctx=ctx;this.selected=null;this.selectedDrop=null;this.generation=0;this.busy=false;this.hits=[];this.attacks=new Map();this.log=[];this.fighting=new Set();this.images={};this.world=null;
+  this.v=view;this.ctx=ctx;this.selected=null;this.selectedDrop=null;this.generation=0;this.busy=false;this.hits=[];this.attacks=new Map();this.log=[];this.fighting=new Set();this.images={};this.world=null;this.inventorySelection=null;this.inventoryDestination=null;
   for(const [id,a]of Object.entries(GAMEPLAY_ASSETS)){const im=new Image();im.src=a.atlas;this.images[id]=im}
   this.icons=new Image();this.icons.src='gameplay/items.png';
   document.getElementById('battle-attack').onclick=()=>this.run(()=>this.attack());
@@ -10,6 +10,9 @@ class GameplayUI {
   document.getElementById('drop-pickup').onclick=()=>this.run(()=>this.pickup());
   document.getElementById('monster-list').onchange=e=>{this.selected=e.target.value||null;this.paint()};
   document.getElementById('drop-list').onchange=e=>{this.selectedDrop=e.target.value||null;this.paint()};
+  document.getElementById('inventory-move').onclick=()=>this.run(()=>this.moveInventory());
+  document.getElementById('inventory-cancel').onclick=()=>{this.inventorySelection=null;this.inventoryDestination=null;this.inventoryNote('已取消选择；未发送移动请求。');this.paint()};
+  document.getElementById('bag-grid').onclick=e=>{const cell=e.target.closest('[data-slot]');if(cell)this.selectInventory(Number(cell.dataset.slot))};
   this.paint();
  }
  name(resource){return GAME_CATALOG.monsters[resource]?.name||`外观 ${resource}`}
@@ -17,13 +20,14 @@ class GameplayUI {
  async post(path,data){if(!this.v.live.ready)throw Error('连接未就绪');return this.v.live.post(path,{...data,epoch:this.v.live.epoch})}
  async run(fn){if(this.busy)return;this.busy=true;this.paint();try{await fn()}catch(e){this.note(e.message)}finally{this.busy=false;this.paint()}}
  note(s){document.getElementById('battle-status').textContent=s}
- sync(world){this.generation++;this.world=world;this.selected=null;this.selectedDrop=null;this.busy=false;this.attacks.clear();this.fighting.clear();this.hits=[];this.log=[];this.paint();this.note('已从服务器重建战斗、地面物品和背包；请选择怪物。')}
+ sync(world){this.inventorySelection=null;this.inventoryDestination=null;this.generation++;this.world=world;this.selected=null;this.selectedDrop=null;this.busy=false;this.attacks.clear();this.fighting.clear();this.hits=[];this.log=[];this.paint();this.note('已从服务器重建战斗、地面物品和背包；请选择怪物。');this.inventoryNote('背包已从服务器同步。点击物品，再选择一个空槽。')}
  clear(){this.sync(null);this.note('连接变化，已清除旧目标与操作；等待入图。')}
  event(e){
   if(e.type==='phase'){if(e.phase!=='online')this.clear();return}
   const w=this.world;if(!w)return;
   if(e.type==='inventory')w.inventory=e.inventory;
   if(e.type==='inventory_delta'){if(e.item)w.inventory.pocket[e.slot]=e.item;else delete w.inventory.pocket[e.slot];this.note(`服务器确认背包槽位 ${e.slot}：${e.item?this.itemName(e.item)+' × '+e.item.count:'已清空'}`)}
+  if(e.type==='inventory_operation'){w.inventory_operation=e.operation;const messages={pending:'已发送移动请求，等待服务器确认两个槽位。',confirmed:'服务器已确认整堆移动。',rejected:'服务器返回的背包未改变，移动未完成。',conflict:'背包结果与请求不一致，正在重新同步；不会自动重发。',unconfirmed:'未收到完整确认，正在重新同步；不会自动重发。'};this.inventoryNote(messages[e.operation.status]||'正在同步背包');if(e.operation.status!=='pending'){this.inventorySelection=null;this.inventoryDestination=null}}
   if(e.type==='drop')w.drops[e.drop.id]=e.drop;
   if(['drop_removed','pickup'].includes(e.type)){delete w.drops[e.drop_id];delete w.pickup_pending[e.drop_id];if(String(e.drop_id)===this.selectedDrop)this.selectedDrop=null;if(e.type==='pickup')this.note('服务器已确认拾取，地面物品已移除。')}
   if(e.type==='pickup_requested')w.pickup_pending[e.drop_id]=true;
@@ -64,6 +68,23 @@ class GameplayUI {
   check();if(Math.max(Math.abs(this.v.sim.player.cell.x-d.cell[0]),Math.abs(this.v.sim.player.cell.y-d.cell[1]))>1)throw Error('尚未走到物品旁，请靠近后重试');
   await this.post('/api/pickup',{drop_id:Number(id)});this.note('拾取请求已发送，等待服务器确认。');
  }
+ inventoryNote(message){document.getElementById('inventory-status').textContent=message}
+ selectInventory(slot){
+  if(!this.world||!this.v.live.ready||this.busy||this.world.inventory_operation?.status==='pending')return;
+  const item=this.world.inventory.pocket[slot];
+  if(item){this.inventorySelection={source_slot:slot,expected:JSON.parse(JSON.stringify(item))};this.inventoryDestination=null;this.inventoryNote(`已选择槽 ${slot} 的 ${this.itemName(item)} × ${item.count}；请选择空槽。`)}
+  else if(this.inventorySelection){this.inventoryDestination=slot;this.inventoryNote(`整堆从槽 ${this.inventorySelection.source_slot} 移至 ${slot}，点击“移动整堆”发送。`)}
+  this.paint();
+ }
+ async moveInventory(){
+  const selection=this.inventorySelection,target=this.inventoryDestination;
+  if(!selection||target===null)throw Error('请选择物品和目标空槽');
+  const epoch=this.v.live.epoch,generation=this.generation;
+  const result=await this.post('/api/inventory/move',{...selection,target_slot:target,request_id:crypto.randomUUID()});
+  if(epoch!==this.v.live.epoch||generation!==this.generation)return;
+  // The response is a request status; it never changes the displayed pocket.
+  if(result.status==='pending')this.inventoryNote('请求已发送，等待服务器确认；物品尚未在页面移动。');
+ }
  paint(){
   const $=id=>document.getElementById(id),w=this.world,ready=!!w&&this.v.live.ready;
   const options=(id,rows,value)=>{const node=$(id),signature=JSON.stringify(rows);if(node.dataset.rows!==signature){node.replaceChildren(new Option('请选择…',''),...rows.map(([v,label])=>new Option(label,v)));node.dataset.rows=signature}node.value=value||''};
@@ -75,11 +96,14 @@ class GameplayUI {
   $('battle-stop').disabled=!ready||this.busy;$('drop-pickup').disabled=!ready||this.busy||!w?.drops[this.selectedDrop]||!!w?.pickup_pending[this.selectedDrop]||w?.drops[this.selectedDrop]?.kind!==0;
   $('actor-health').textContent=w?[`角色 ${w.player.hp}/${w.player.max_hp} · ${w.player.hp===0?'死亡':this.fighting.has(3)?'接近／攻击中':'待命'}`,...Object.values(w.pets).filter(p=>p.storage===0).map(p=>`宠物${p.slot+1} ${this.name(p.resource)} ${p.hp}/${p.max_hp} · ${p.hp===0?'死亡':this.fighting.has(p.slot)?'接近／攻击中':'跟随'}`)].join('　｜　'):'未连接真实服务器';
   $('combat-log').textContent=this.log.join('\n')||'普通攻击结果将在这里显示';
-  const signature=JSON.stringify(w?.inventory||{});if(this.inventorySignature!==signature){this.inventorySignature=signature;this.inventory('bag-grid',w?.inventory?.pocket||{},80);this.inventory('equipment-grid',w?.inventory?.equipment||{},15);$('bag-count').textContent=`背包 ${Object.keys(w?.inventory?.pocket||{}).length}/80 · 槽位编号 0–79`}
+  const inventoryBusy=this.busy||w?.inventory_operation?.status==='pending';
+  $('inventory-move').disabled=!ready||inventoryBusy||!this.inventorySelection||this.inventoryDestination===null;
+  $('inventory-cancel').disabled=inventoryBusy||!this.inventorySelection;
+  const signature=JSON.stringify([w?.inventory||{},this.inventorySelection,this.inventoryDestination,ready,inventoryBusy]);if(this.inventorySignature!==signature){this.inventorySignature=signature;this.inventory('bag-grid',w?.inventory?.pocket||{},80);this.inventory('equipment-grid',w?.inventory?.equipment||{},15);$('bag-count').textContent=`背包 ${Object.keys(w?.inventory?.pocket||{}).length}/80 · 槽位编号 0–79`}
  }
  inventory(id,items,count){
   const nodes=[];for(let slot=0;slot<count;slot++){
-   const d=items[slot],node=document.createElement('div');node.className='bag-slot';node.dataset.slot=slot;const num=document.createElement('small');num.textContent=slot;node.append(num);
+   const d=items[slot],node=document.createElement(id==='bag-grid'?'button':'div');node.className='bag-slot';if(id==='bag-grid'){node.type='button';node.disabled=!this.v.live.ready||this.busy||this.world?.inventory_operation?.status==='pending';node.classList.toggle('selected',slot===this.inventorySelection?.source_slot);node.classList.toggle('destination',slot===this.inventoryDestination);node.setAttribute('aria-label',`背包槽 ${slot}${d?' '+this.itemName(d)+' × '+d.count:' 空'}`)}node.dataset.slot=slot;const num=document.createElement('small');num.textContent=slot;node.append(num);
    if(d){node.dataset.item=d.item;node.dataset.count=d.count;node.title=`槽位 ${slot} · ${this.itemName(d)} × ${d.count}`;const icon=document.createElement('span'),idx=GAME_CATALOG.items[d.item]?.icon;icon.className='item-icon';if(idx===undefined||idx===null){icon.textContent='?';icon.title='此物品原资源缺少图标';icon.style.backgroundImage='none'}else icon.style.backgroundPosition=`-${idx%32*40}px -${Math.floor(idx/32)*40}px`;node.append(icon);const label=document.createElement('span');label.textContent=this.itemName(d);node.append(label);const qty=document.createElement('b');qty.textContent='×'+d.count;node.append(qty)}
    nodes.push(node);
   }document.getElementById(id).replaceChildren(...nodes);

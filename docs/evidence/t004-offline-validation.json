@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-06",
+  "kind": "offline",
+  "baseline": "143063a",
+  "commit": "b7480d04103461ed7b73508bd98a40ea9f8d67c4",
+  "files_sha256": {
+    "gateway/bridge.py": "9b4244b27929ec4adeaa1fe0f00f11283efef616d344932d108ba52204228840",
+    "tests/unit/test_event_stream.py": "a80be4548754a0ad1d00b95e65ecbe5f60d52c8c727dbda938de17be6a5d3221"
+  },
+  "command": "sh scripts/test.sh",
+  "result": "passed",
+  "python_tests": 25,
+  "map_checks_skipped": false,
+  "javascript": [
+    "session isolation",
+    "catch-up",
+    "navigation",
+    "native behavior",
+    "3 maps / 144 paths / 12 follow routes",
+    "28 native trajectories"
+  ],
+  "backpressure": [
+    "overflow ends only lagging subscriber",
+    "HTTP stream closes instead of stale keepalive"
+  ],
+  "limits": [
+    "offline tests; no live-server action",
+    "running gateway PID52879 still uses original loaded code",
+    "browser backpressure/reconnection integration pending"
+  ],
+  "raw_log": "var/t004-default-tests.log"
+}

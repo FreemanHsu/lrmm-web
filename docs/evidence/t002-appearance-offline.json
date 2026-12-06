@@ -1,0 +1,261 @@
+{
+  "scope": "offline historical evidence only; not a live session check",
+  "strings": {
+    "0x51bf00": "hb%d%02d",
+    "0x51bf1c": "hw%d%02d",
+    "0x51d314": "mh%03d.ina",
+    "0x51d320": "hg%d00.ina",
+    "0x51d32c": "es%03d.ina"
+  },
+  "loader_switch": {
+    "0": "0x45aeb0",
+    "1": "0x45aebb",
+    "19": "0x45aea5"
+  },
+  "entries": [
+    {
+      "body_bytes": 120,
+      "type_offset20": 0,
+      "appearance_offset113": 17,
+      "record24_raw_u16": 8569
+    }
+  ],
+  "equipment": [
+    {
+      "slot": 1,
+      "item": 9315,
+      "name": "驱逐舰灵魂剑(30)",
+      "item_type_col5": 1,
+      "item_imgNum_col6": 25,
+      "equip_type_col13": 1
+    },
+    {
+      "slot": 2,
+      "item": 9003,
+      "name": "驱逐舰头盔",
+      "item_type_col5": 0,
+      "item_imgNum_col6": 0,
+      "equip_type_col13": 14
+    },
+    {
+      "slot": 3,
+      "item": 9001,
+      "name": "驱逐舰灵魂铠甲(30)",
+      "item_type_col5": 1,
+      "item_imgNum_col6": 18,
+      "equip_type_col13": 15
+    },
+    {
+      "slot": 4,
+      "item": 9006,
+      "name": "驱逐舰靴子",
+      "item_type_col5": 0,
+      "item_imgNum_col6": 0,
+      "equip_type_col13": 20
+    },
+    {
+      "slot": 5,
+      "item": 9007,
+      "name": "驱逐舰手套",
+      "item_type_col5": 0,
+      "item_imgNum_col6": 0,
+      "equip_type_col13": 21
+    },
+    {
+      "slot": 6,
+      "item": 9004,
+      "name": "驱逐舰项链",
+      "item_type_col5": 0,
+      "item_imgNum_col6": 0,
+      "equip_type_col13": 23
+    },
+    {
+      "slot": 7,
+      "item": 9002,
+      "name": "驱逐舰手镯",
+      "item_type_col5": 0,
+      "item_imgNum_col6": 0,
+      "equip_type_col13": 24
+    },
+    {
+      "slot": 8,
+      "item": 9002,
+      "name": "驱逐舰手镯",
+      "item_type_col5": 0,
+      "item_imgNum_col6": 0,
+      "equip_type_col13": 24
+    },
+    {
+      "slot": 9,
+      "item": 9005,
+      "name": "驱逐舰戒指",
+      "item_type_col5": 0,
+      "item_imgNum_col6": 0,
+      "equip_type_col13": 25
+    },
+    {
+      "slot": 10,
+      "item": 9005,
+      "name": "驱逐舰戒指",
+      "item_type_col5": 0,
+      "item_imgNum_col6": 0,
+      "equip_type_col13": 25
+    },
+    {
+      "slot": 11,
+      "item": 9485,
+      "name": "猎人mm-VIP徽章(12小时)",
+      "item_type_col5": 3,
+      "item_imgNum_col6": 243,
+      "equip_type_col13": 16
+    }
+  ],
+  "layers": [
+    {
+      "layer": 0,
+      "source": "hw024.an",
+      "frame_count": 230,
+      "references_checked": 1224,
+      "index_min": 0,
+      "index_max": 224,
+      "empty_references": 0,
+      "timeline_layer": 2
+    },
+    {
+      "layer": 1,
+      "source": "hb018.an",
+      "frame_count": 230,
+      "references_checked": 1224,
+      "index_min": 0,
+      "index_max": 224,
+      "empty_references": 0,
+      "timeline_layer": 2
+    },
+    {
+      "layer": 2,
+      "source": "he000.an",
+      "frame_count": 230,
+      "references_checked": 1224,
+      "index_min": 0,
+      "index_max": 224,
+      "empty_references": 0,
+      "timeline_layer": 2
+    },
+    {
+      "layer": 4,
+      "source": "hh000.an",
+      "frame_count": 230,
+      "references_checked": 1224,
+      "index_min": 0,
+      "index_max": 224,
+      "empty_references": 0,
+      "timeline_layer": 4
+    },
+    {
+      "layer": 5,
+      "source": "hw024.an",
+      "frame_count": 230,
+      "references_checked": 1224,
+      "index_min": 0,
+      "index_max": 224,
+      "empty_references": 0,
+      "timeline_layer": 2
+    }
+  ],
+  "effect": {
+    "enabled": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "names": [
+      "es017",
+      "Layer 2 (Image없음)",
+      "Layer 3 (Image없음)",
+      "Layer 4 (Image없음)",
+      "Layer 5 (Image없음)",
+      "Layer 6 (Image없음)",
+      "Layer 7 (Image없음)",
+      "Layer 8 (Image없음)"
+    ],
+    "strides": [
+      20,
+      4294967295,
+      4294967295,
+      4294967295,
+      4294967295,
+      4294967295,
+      4294967295,
+      4294967295
+    ],
+    "banks": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "directions": 1,
+    "actions": [
+      {
+        "id": 0,
+        "steps": 80,
+        "layer0_frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      }
+    ],
+    "parsed_bytes": 6416,
+    "file_bytes": 6419,
+    "trailer_hex": "000000",
+    "an_declared_frame_count": 20,
+    "an_first_frame_marker_hex": "3175",
+    "existing_an_layout_check": "Truncated AN: es017.an"
+  },
+  "captured_inventory_snapshots_matched": 1,
+  "source_sha256": {
+    "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/MixMaster.exe": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
+    "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/hero.sct": "9767c65690705261254d2eda9e18977bcebf63a33b5912b7c0b9157b1f4344c7",
+    "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/item.sct": "57e56750964343f71968dc6ad648c1bef306490dbfcc686a1aaea0ce9896d323",
+    "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/sprite/es017.an": "eedb51b3ea223771d00500cb333f1d7e6e8f321119cd9a7d55d8e13d0ac8cdae",
+    "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/sprite/es017.ina": "5b9b9f10301255a81b38529895e81bc7f0a72a577acc8e500179fcd6e52a6184",
+    "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/sprite/hb018.an": "78bfc0d9a079ac114b5ab61878bd1e1a2675972303231c6b9b5bed71537448ef",
+    "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/sprite/he000.an": "eb5fd77ac1fcb47d1a565fd7790cd2c62b06ee9d73d071c0c1286adbd7066bd3",
+    "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/sprite/hg000.ina": "74dcc73d1018e4aab721c11658884b0132ac4e6fe229131e312e893996d70e6a",
+    "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/sprite/hh000.an": "2614e00acc4ef4153492d62cba0643b80faf4c416154d8aa0dab399ab7e63417",
+    "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/sprite/hw024.an": "e622355bb251a21f233310343cd8b9f44cabafad40f9729cd6fc59462ae0f562",
+    "/Users/jun/Repos/lrmm-web/docs/evidence/gameplay-before-final-logout.json": "5bf29cd8be78fbb3e5a787458e8b506d7172bb43bee239e4313c5442710dbbd6",
+    "/Users/jun/Repos/lrmm-web/gateway/entry.py": "d70a0274dac010cfd7ce30174b81e8cf902158b43b3a1a518421cbd2160b2fb3",
+    "/Users/jun/Repos/lrmm-web/gateway/gameplay.py": "4fb4befbc921839a4e6ef6802a382d0c7af3d947108d3dcd4f71453b8efcd351",
+    "/Users/jun/Repos/lrmm-web/tests/fixtures/entry-packets.json": "b6231da1921141e97d115f110cf9e413300187c1eb11e3691fdaaebd148da63a",
+    "/Users/jun/Repos/lrmm-web/tests/fixtures/gameplay-fixture.json": "94d789eb788b79cbea5ba6de00cd8f3bc27fb8b8255f5babdd0403bb85c2217f",
+    "/Users/jun/Repos/lrmm-web/tools/ina.py": "99f64a4149339ce1175f4097232ab18a73ba0c918b4aa1dfcb5db882302224b1"
+  }
+}

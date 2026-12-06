@@ -6,7 +6,7 @@
 M1：承接已提交最小闭环，形成第一版范围矩阵，并实现首个有协议证据的缺口。后续按依赖持续推进，阶段完成不需再次授权。
 
 ## 实际基线与环境
-2026-12-06 核对：Git 根 /Users/jun/Repos/lrmm-web；main；143063a；开始时干净；无远程；仅一个 worktree。核心文档已按交接顺序读取，未发现适用 AGENTS.md。旧项目仅研究来源。
+2026-12-06 核对：Git 根 /Users/jun/Repos/lrmm-web；开始为 main；143063a；开始时干净；无远程；仅一个 worktree。核心文档已按交接顺序读取，未发现适用 AGENTS.md。旧项目仅研究来源。
 config.local.json 存在且权限0600；原资源可读；assets-manifest.json 和缓存存在。默认 sh scripts/test.sh：23 Python 测试及全部 JS 地图/寻路/跟随/28原版轨迹检查通过，无跳过。
 
 ## 活跃任务与文件归属
@@ -14,10 +14,12 @@ config.local.json 存在且权限0600；原资源可读；assets-manifest.json �
 T001：功能入口调查；仅自己的任务记录和 research/feature-audit.md。
 T002：角色外观映射；仅自己的任务记录、research/appearance-mapping.md、tools/research_appearance.py。
 T003：背包协议调查；仅自己的任务记录、research/inventory-operations.md、tools/research_inventory.py。
-首批静态研究共享提交143063a，禁止修改公共代码/生成缓存，无未集成实现。
+首批静态研究共享提交143063a，禁止修改公共代码/生成缓存，首批研究已交付主agent审查。
+当前分支 codex/1707-complete-client；已提交 b7480d0（事件背压+任务入口）、faead63（T005协议模块）。主工作树含背包HTTP/UI、三项同步竞态修复及测试，待集成提交。T001/T002/T003 静态报告已检查；T006独立复核三项缺陷修后离线通过。40 Python及全部默认JS通过；离线浏览器背包选择/取消/等待确认/断线禁用通过。
+隔离T005工作树 /Users/jun/.codex/worktrees/t005-inventory/lrmm-web 已干净提交5ce4fa7并集成。
 
 ## 实服操作权与运行状态
-调度者：主 agent；当前仅只读核验，尚未开始资产操作。
+操作权持有者：主 agent（T005验收）；角色 arlen1707；目的：整堆普通物品移到空槽并恢复原槽、拒绝/取消/重登核对。所有sub-agent无实服权。计划保存当前全背包装备、正常下线并协调重启此项目自有网关，使用现有隧道；不影响远端服务。预计结束：恢复原槽/核对后正常下线并记录释放。
 已有网关 PID52879，cwd 本仓库，command gateway/standalone.py；回环18800；SSH PID52878，34005/33286/33167/33168。启动于2026-12-06 20:43:31（本机显示）。没有停止或重启。
 当前 API 只读确认：standalone/online/ready，epoch1；arlen1707，112/(36,178)，HP39543/39543；19背包槽、11装备槽。本次未核对槽内资产。历史6162/107数量不作为本次实测。
 相关旧聊天“1205.1 评估客户端迁移可行性”当前 idle；未发现其他本项目活跃执行者。后续联网前再核验锁及状态。

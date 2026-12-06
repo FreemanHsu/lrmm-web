@@ -24,11 +24,11 @@ function reset(){
 }
 reset();
 let loadGeneration=0;
-async function switchMap(id){
+async function switchMap(id,valid=()=>true){
  const candidate=worlds[id];if(!candidate)throw Error('Unknown map '+id);
  const token=++loadGeneration;el('status').textContent='正在加载 '+candidate.label+'…';
  try{const images=await Promise.all([candidate.ground_atlas,candidate.objects_atlas].map(load));
-  if(token!==loadGeneration)return;
+  if(token!==loadGeneration||!valid())return;
   // Commit only after both textures load; one renderer/timer serves all maps.
   data=candidate;[ground,objects]=images;nav=new N.Navigation(data.width,data.height,decode(data.flags_b64));meta=new DataView(decode(data.metadata_b64).buffer);
   hover=null;dragging=null;reset();return data.map;
@@ -37,9 +37,10 @@ async function switchMap(id){
 const liveControls=['map','planner','movement-budget','pet-delay','reset','replay','pause'];
 function liveUI(enabled){liveMode=enabled;for(const id of liveControls)el(id).disabled=enabled;el('live-connect').disabled=enabled;el('live-disconnect').disabled=!enabled;el('live-delay').disabled=!enabled}
 function networkStatus(message){el('network-status').textContent=message}
-async function hydrateLive(state){
+async function hydrateLive(state,valid=()=>true){
  const id=state.map||'057';if(!worlds[id])throw Error('地图 '+id+' 的资源尚未导出');
- if(data.map!==id)await switchMap(id);
+ if(data.map!==id)await switchMap(id,valid);
+ if(!valid())return;
  liveWorld=state.world||null;showDialog(state.dialog);el('travel-status').textContent=id!=='057'?'已进入'+data.label+'；坐标、宠物与周边实体来自服务器。':'可步行到瞬移能手旁，读取真实对话后选择布迈雪地。';el('live-delay').value=String(state.delay_ms);
  el('session-status').textContent=liveWorld?`${liveWorld.player.name} · Lv.${liveWorld.player.level} · 地图 ${id} · 会话第 ${state.epoch} 代 · 入图时钟已同步`:'';
  const updates=[...state.latest].sort((a,b)=>a.slot-b.slot),point=a=>({x:a[0],y:a[1]});
