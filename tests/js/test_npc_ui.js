@@ -69,6 +69,12 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
  assert.ok(nodes.get('npc-options').children.every(b=>b.disabled),'duplicate IDs remain disabled');
  menu.options=[{id:0,text:'@choose',text_encoding_valid:true}];ui.capabilities[283].choices=[0];ui.paint();
  assert.ok(nodes.get('npc-options').children[0].disabled,'text never makes choice zero actionable');
+ menu.resource=383;menu.options=[{id:2,text:'传送至 马吉利塔.',text_encoding_valid:true}];
+ ui.capabilities[383]={open:true,choices:[]};ui.paint();
+ assert.equal(nodes.get('npc-options').children[0].dataset.choice,2);
+ assert.equal(nodes.get('npc-options').children[0].textContent,'传送至 马吉利塔.');
+ assert.equal(nodes.get('npc-options').children[0].disabled,true,'starter compound reward remains unavailable');
+ assert.equal(posts.length,1,'displaying starter menu never sends the reward intent');
  assert.ok(created.every(tag=>tag==='button'),'untrusted text cannot create markup nodes');
  ui.event({type:'phase',phase:'offline'});assert.equal(nodes.get('npc-text').textContent,'');
  assert.equal(nodes.get('npc-options').children.length,0);assert.equal(nodes.get('npc-dialog').hidden,true);

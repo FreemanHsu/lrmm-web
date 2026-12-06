@@ -20,7 +20,7 @@
 ## 普通HP药水（待实服验收）
 `POST /api/inventory/use-hp` 接收epoch、request_id、source_slot、expected完整记录；固定普通3704/角色3/1个，不接受任意目标或数量。满HP仍允许并显示消耗提示，死亡或未知/不一致生命状态先同步。与移动和拾取共用资产操作锁/ID空间，HP与源减量都观察到才能confirmed；同值HP合法，不能凭HP增量反推因果。发送异常或确认不全只重取权威状态，不重发、不还原本地数量。迟到HTTP不能覆盖SSE确认或新会话状态。
 
-## 通用NPC（当前281/295打开、283既有免费传送）
+## 通用NPC（当前281/295/383打开、283既有免费传送）
 A6固定npc索引0..63和choice两u16；A7原始ID/NUL文字完整保留，F3只作编号/参数提示不归因结果。`/api/npc/open/select/close`带epoch；打开/选择还含request_id、npc_key、expected_resource，选择必须当前revision与服务器唯一非零选项ID。close仅清本地菜单且必须匹配active request_id，不发送choice0。pending关闭仍保留锁直到旧回复或超时，不重新激活。
 DialogSession单pending/256ID、防重、资源身份检查；移除或同key换资源立即使菜单及pending失效。请求超时/发送不明只同步不重发，旧epoch/client/flow不得中断新连接。NPC/移动/战斗/资产意图共享请求锁并校验冲突。菜单收到只表示received，不表示经济结果成功。
 `npc_policy.py`仅记录逐分支证据覆盖，不替代Lua规则；281/295仅打开，未审核选项禁用；283 choice2保留既有免费057→111实服子范围。长时部署版本变更与其它服务仍需后续验证。
@@ -186,3 +186,5 @@ T206明确record30=1需要NPC复活而非放宽召唤：单只9F→BE/A4，A4将
 
 ## T203/204 NPC资源命名空间
 GameplayUI kind5仅查`npc:<resource>`，kind0/1/2/4保留怪物/宠物数字key，kind3/未知不得误用同号怪物包。NPC_ASSETS独立生成与页面加载，当前仅审核383→np028；图集dy已含原y-7。1方向/12×50ms+明确首帧循环hold3000ms，理想25ms逻辑模型；初相/墙钟补步与Windows活动显示模式未验。新资源必须依据原Nxxxx.sct/图像映射审核，不用怪物catalog推NPC。
+
+T214/T211部署+T213原字节支持383仅choice1菜单，choices空。read_only指无资产/任务/地图调用，Lua仍写name/req全局；不声称VM直接观测。choice2含复合奖励及存档/切图，绝非283免费传送权限。复用原通用范围/身份/取消/恢复，不新增自定等级或地图规则。

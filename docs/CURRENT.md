@@ -23,13 +23,14 @@
 - T154首次Manager结果0→重试1根因未证；创建实服拒绝/断线/全名称域、多类型及永久未知恢复仍待。T145纯召唤双证模型已由T205/207接入API/UI，仍无实服召唤证据。
 
 ## 活跃短任务与下一步
-- root：公共接口、审查集成、单一真实操作及总状态。已集成6168fa8召唤API/UI与NPC383资源，bec7249为T210最终文案/实际离线浏览器报告。
-- T211：只读部署工具tools/check_starter_npc_deployment.py、固定Lua绑定研究tools/research_starter_npc_binding.py、unit/task。只准备，不实际console；必须在旧gateway offline6阶段先执行，磁盘新代码与加载665360d分别记录。
-- T212：已有新角色被动重登入图工具/对应unit/task。准备normal login/select/退出，禁止重跑首次T193；待T211后核自有网关离线并协调重启加载冻结新代码，再root运行。
-- T200–210均已交付停写；T205/207/209独审集成，T210真实Chrome8合成场景/7截图通过两轮，零API/外部/WS错误。root复算192源/47缓存/7截图并查看，不算实服召唤。T200后置存档实际已确认、console退出，证据evidence/t200-created-character-entry-save-01.json。
-- 召唤仍仅variant0存活三装备槽；T206确认383奖励variant1须NPC type4单只9F复活→BE/A4，再单独召唤；复活尚未接线。不消费旧重要资产，不放宽状态校验。
-- 当前所有实服操作权释放；唯一下一真实安排为root T211只读console，随后T212新代码被动重登。不可在检查前擅自重启丢失offline6基线。
-- 全范围仍保留：成长技能、宠物复活/收回/交换、经济任务多人、原版视觉、全资源与长时兼容。部分新增静态研究仍用精确临时原exe/Lua副本，后续将关键窗口/脚本归档为可追踪有限证据，不能让接续仅依赖临时目录。
+- root负责公共接口、审查集成和全部真实操作。T211只读部署通过、T212新版被动重登通过，两lease均已释放。
+- 当前自有网关39791/session62225加载48d38eb，T212退出offline3/retry0/完整close2 login+manager+zone，角色130/(134,157)、gold0/空资产未变。新增383 policy仅在磁盘，尚未重启加载。
+- T213有限源归档已验集成，T214审查后root开放383菜单choice1、choices空；32NPC/dialog测试与JS通过，真实菜单待T216。不能将T212被动看见NPC当菜单已验。
+- T215：只改pet_control.py/pet_view.py/pet_lifecycle.py/standalone.py的A4路由、test_pet_control.py允许集、新test_pet_revive_update.py与task；实现严格主人口袋variant1→0/HPMP恢复，原始记录/generation保留。不发9F，不实现价格/UI或消费。
+- T216：独占tests/browser/test_starter_menu_live.py、tests/unit/test_starter_menu_harness.py、task，准备专用新角色正常菜单open/close验收；所有实服由root冻结并重启自有网关后执行。choice2禁止。
+- T217：只读研究42/44任务与57/66称号状态及新手复合结果核对；仅独占研究工具/task，不改公共生产。
+- 召唤API/UI已实现且T210实际离线Chrome8场景通过，真实召唤未验。383奖励variant1需先独立NPC type4单只9F复活→BE/A4；不放宽variant0召唤，不消费旧重要资产。
+- 全范围仍保留：创建拒绝/中断、完整成长技能、宠物复活/收回/交换/合成、经济任务多人、原版视觉、全资源与长时兼容。当前是部分实现，不报整体百分比。
 
 ## 授权与秘密
 本地实现和普通移动/切图/战斗/拾取/关闭自有连接已获授权；不得删除重置、消费重要或不明资产、DB写入、改概率、影响共享服务或无关玩家、付费或公开发布。T102旧system.dat误读已披露，禁止重读/复述；只读精确已知EXE/ASM/SCT/固定镜像成员。凭据仅现有helper内存，绝不stdout/argv/报告/截图。旧证据保留原路径/hash，新记录严格区分静态/离线/合成/真实。
@@ -41,3 +42,8 @@ root独占只读console，目的核对两Zone脚本、NPC383配置及映像；�
 T211三次真实只读核验已完成并每次console退出；两Zone各125Lua、NPC383=[383,51,130,134,151]及实际映像一致。8次HTTP离线采样保持offline6/close5。root复算12来源hash并归档evidence/t211-starter-npc-deployment-01.json与static-binding-01.json；不证明VM绑定，不启用choice2。T212已审查23mock通过，待冻结并加载新版。
 
 T213有限原字节归档已集成c7e0b61；root archive-only和显式full-source复验及8unit均通过。59窗口/10,984B+1975B Lua，后续复验不需临时原源；不包括T199地图/gate/NPC表。T214只读审查383菜单接入；T215准备A4纯状态归约，真实T212期间不得修改生产源。
+
+## T212 游戏操作权（已释放）
+root独占uid1/新角色1707120701 slot1，仅正常登录/选择/被动查看/退出；不NPC/移动/召唤/资产操作。PID39791/parent39784/session62225，加载48d38eb生产源与a0733cf磁盘完全一致，初始offline1源自完成journal。工具a0733cf/digest3c4f7e6934f65d43ff2d92b0a29dee2e214cf5ad13d29b0e550653a9e417e324；预期130/(134,157)、gold0/空资产，旧slot0完整02保护。结束需正常关闭3连接、空资产一致、来源不变并释放。
+
+T212已实际通过：a0733cf/Chrome159，2026-12-06T23:24:28–31Z，正常1→2→3/零重试/三连接关闭。246来源+49资源+6图hash已复算，NPC383当前kind5/134151+np028已loaded；孤立renderer帧不证明世界遮挡或Windows视觉。资产SHA仍ff4103795673f4a800c26d609eaf32d0a51eacf4b517e595a9a934914e4bb02c，旧02完整行不变。

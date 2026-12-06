@@ -179,3 +179,7 @@ T199原gate140条无130关联，静态NPC383 choice2含任务/物品扣增/六�
 NPC资源命名空间修复、383原np028图集/偏移/循环停顿已接；root5unit+5assets通过，T208实际离线Chrome28次像素差异0，截图与源hash已核，非实服NPC或Windows对照。召唤独立后端/API和正常选择/确认/取消/结果UI已实现，T20522项、T209独立10项、T207前端15项通过。默认首次失败为历史T200正向unit错误绑定未来源码；生产门禁未放宽，修复历史fixture后1434Python+全部JS通过，T20910另验。T207发现刷新锁/重复刷新/重绘顺序并FAIL→PASS；root额外明确网关未提交与实服90反馈不同。新代码尚未部署/真实召唤，待T210正常浏览器交互及后续专用样本。
 
 T210实际Chrome159正常页面+内存合成transport两轮通过8场景/7截图，4模拟POST+1模拟GET、零真实API/外部/WS；root核192源/47缓存/截图，修复未确认提示和验收底板对比度后02再次通过。证据evidence/t210-pet-summon-browser-01/02，明确不是实服召唤。当前后端仍665360d自有PID31196 offline6；T211先核当前383部署，再协调自有重启及T212新代码被动重登，已创建角色不得重跑首次入口。
+
+## T211–214 当前部署、新版重登与持久静态证据
+T211在1f0ce56工具/旧665360d离线网关下完成3次只读console，每次退出；两Zone125Lua清单、NPC383配置与映像一致，不证明运行Lua绑定。root停止已核来源的离线31196并用48d38eb启动39791。T212工具最初误假设启动epoch0，查明创建journal恢复epoch1，修复为固定完成记录+空传输严格门禁（29mock），未修改生产或journal。
+a0733cf/Chrome159实际T212仅正常login/select/logout通过，1→2→3且完整三连接关闭；130/(134,157)、gold0/空资产稳定，旧02行未变。当前kind5/383/(134,151)及np028加载已观察，截图仅隔离renderer frame非世界画面/Windows对照；root复算246源/49资源/6图并查看。证据evidence/t212-created-character-reentry-live-01。默认1506Python+全部配置JS无跳过（var/t211-213-default-01.log）。T21359原字节窗口+Lua归档默认完全离线复验、full-source和8unit通过。T214审查后383仅菜单已接，3新增+29既有NPC/dialog离线测试及JS通过；真实菜单待T216，choice2持续禁止。
