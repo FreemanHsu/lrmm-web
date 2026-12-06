@@ -76,4 +76,4 @@ node tests/js/test_catchup.js
 ## 本主聊天新增验证（2026-12-06，历史段落保留）
 当前可复跑：`sh scripts/test.sh`（75 Python及JS，无地图跳过）、资源33测试；`test_avatar_browser.py`离线72动作方向染色，`test_effect_browser.py`20帧×2背景RGB565逐像素参考，`test_event_stream_browser.py`真实Chrome/隔离HTTP的SSE溢出、失败重试与EOF清理。各报告在docs/evidence/t009/t012/t016前缀，包含源码指纹，均不冒充实服证据。
 
-真实资产操作脚本只能在主agent单一操作权下执行：`tests/browser/test_hp_item.py`使用1个普通3704，`test_hp_recovery.py`另使用1个并在真实角色HP包后断开自有连接。它们不会自动重发或还原数量；必须核对结果、重登并运行只读`tools/check_inventory_save.py`。当前仅准备好，尚未执行；总复现目标未完成。
+真实资产操作脚本只能在主agent单一操作权下执行：`tests/browser/test_hp_item.py`使用1个普通3704，`test_hp_recovery.py`另使用1个并在真实角色HP包后断开自有连接。它们不会自动重发或还原数量；必须核对结果、重登并运行只读`tools/check_inventory_save.py`。de4af93已实际执行两项：988→987→986，正常下线/重登及SQL30条通过；两次均满血，受伤恢复净量仍待测，总复现目标未完成。
