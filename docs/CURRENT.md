@@ -16,7 +16,7 @@
 - 全部agent无18800/游戏/SQL操作权，不读凭据/system.dat、不写公共生成缓存。共享目录按文件独占；root顺序集成。
 
 ## 运行与操作权
-- 当前无游戏/SQL租约。自有HTTP2490、parent2479 scripts/start.sh（工具27736仅线索），127.0.0.1:18800；backend加载fd1e304，所有已加载gateway源仍匹配（后来新增未接线PetView）；静态网页从当前文件读取。最近最终正常offline epoch15、readyfalse/connectedfalse。操作前重新核PID/cwd/state；不能用历史值直接操作。
+- root现持有arlen1707唯一游戏/只读SQL操作权：T118一次普通3704拆1源85后中断→T120 split核保存→独立T121合回→T120 merged核保存，任何失败停止经济操作并保留真实状态。操作前HTTP实查offline epoch15/PID2490/cwd正确；T122 gateway文件已冻结，其他agent禁联网。释放条件为最终offline、资产记录与SQL核对。自有HTTP2490、parent2479 scripts/start.sh（工具27736仅线索），127.0.0.1:18800；backend加载fd1e304，所有已加载gateway源仍匹配（后来新增未接线PetView）；静态网页从当前文件读取。最近最终正常offline epoch15、readyfalse/connectedfalse。操作前重新核PID/cwd/state；不能用历史值直接操作。
 - 角色最后arlen1707，111/(176,116)，金币4172224835，8宠（原6+自然419口袋1:3/1:4），31物品=20袋+11装备。普通3704slot18×986，79空；806slot17×1/serial7716259040861298689未使用或出售；6162slot5×1、107slot6×3、170slot10×1，重要原宠装备未动。
 - 最后T113新SQL所有31item serial/稳定字段、8pet serial/位置与购买后T098一致，只有自然duration允许变化；console退出。证据 `t113-inventory-transfer-live/report.json` 与 `t113-inventory-transfer-save.json`。普通3704 serial0允许复制，不套806唯一serial规则。
 
