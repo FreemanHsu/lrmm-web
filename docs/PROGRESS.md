@@ -169,3 +169,7 @@ T184原Manager静态定位初始配置字段；T185/T187只读S_Data.s_hero确�
 
 T190/T195新角色存档核对：首轮最后console登录超时未发布部分结果；自有提示检查/恢复均归档，后重新观察login。七条短查询版本f8d20c2第二轮通过，固定新行名称/slot/type/head/level/6,5,5,5一致，map/revive130、layer254、speed4；hero1，其余五关联表0。console完整退出、offline4/retry0/source稳定。此为实际只读存档证据，首入游戏仍待。
 T194/T196补充原指针追踪发现历史T012染层错误：+0x50为layer4头发，现有layer1身体染色不符原版。旧证据不删除，T197修正和独立原word像素回归实施中；此重要视觉差异未关闭。
+
+## T193 新角色首次入图与T199离村依赖
+92b0b11实际Chrome159正常选新slot1、唯一06，130/(134,157)、零金币/空背包装备宠物技能且完整屏障，当前空装备染发资源实际加载；正常offline6、三连接完整关闭、零重试。root复核85源码/46资源/5截图，证据[evidence/t193-created-character-entry-live-01/report.json](evidence/t193-created-character-entry-live-01/report.json)。首次入图已发生，不得重跑；后置SQL待T200。
+T199原gate140条无130关联，静态NPC383 choice2含任务/物品扣增/六次宠物添加/称号/传送/复活点变更，不能作为普通免费传送放行；具体函数及当前部署待核。当前承接历史移tasks/T186-199-handoff-history.md，CURRENT只保留现状和活跃任务。

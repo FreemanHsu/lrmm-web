@@ -58,3 +58,7 @@ python3 -B -m unittest discover -s tests/unit -p test_created_character_entry_ha
 ## root 主审补充
 root阅读完整入口、所有权/请求白名单/退出及截图逻辑，修正两项工具假设并29mock通过。SQL证据绑定当前gateway/SQLhelper与固定报告，不强求历史SQL时的网页文件与当前页面相同；本次入口工具另外钉住全部当前网页与地图源/资源、每POST复核，允许经审查的纯展示修复不重查无关SQL。0x66有原stats，但命名hp/max_hp仅后续0xBC才有且不是REQUIRED屏障，报告仅保存实际出现的这两个派生字段，不伪造也不因未到BC误判入图失败。
 T190第二轮存档通过已归档；未执行T193。首次执行前仍需root确认新外观资源/源摘要及30分钟内同offline身份前置。
+
+## root实际首次入图验收（2026-12-07）
+冻结92b0b1169bdc849297f2cf2d39322581ed738b53，源摘要e686a70d2a1de95b178264b62ece5c9264f838e9b34a1e29e8f657252dde9317；加载后端665360d且46文件相同。Chrome159.0.8154.58，T19002新鲜13分钟且原offline4身份匹配。唯一正常login/select/logout，06及Zone64/69各一次，零重试。实际130/(134,157)、gold0、hp16/max16、空item/equipment/pet/skills，完整屏障、skill_points0；当前外观0:0:0:8569确切hair-layer4-v2 atlas加载并80/20槽HUD同步。初始资产摘要ff4103795673f4a800c26d609eaf32d0a51eacf4b517e595a9a934914e4bb02c，退出前相同。正常offline6，close5完整login/manager/zone。无移动/NPC/资产动作。
+归档../evidence/t193-created-character-entry-live-01/report.json（SHA9b815deda1b8f59b938add894b1e7c2d19a87e8dac573589f683e23bffc8fc9a）与5裁剪图。root复算85源码和46实际加载资源、5截图，查看status/bag。此为真实首次入图/本人界面/空装备资源加载证据，不含Windows完整画面比对或退出后SQL。root操作权已释放；首次工具严禁重跑。T200准备后置存档观察。
