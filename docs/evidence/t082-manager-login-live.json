@@ -1,0 +1,224 @@
+{
+  "status": "passed",
+  "actual_game_server": true,
+  "read_only_gameplay": true,
+  "commit": "f5760f729241790fd616141a756a1d9065f87e62",
+  "source_sha256": {
+    "gateway/client.py": "612a02f516ee0684a48f46ea1e0a6cc2b808d73947f085ac0fcd426865eb8ab9",
+    "gateway/standalone.py": "f906b89ff2b3eb55d7ebfc7b6223adc47a989182203698d37aef4f9bc67b0d15",
+    "web/world-player.js": "11287bbfbb1f31b9b9f27eac6508c17516037ab5d065a17c1ff3dd178e3cf472",
+    "web/index.html": "1fff0f34bb81e1781b03d3acecef75230c58145eff864e468731901cebe65662",
+    "tests/browser/test_manager_login_live.py": "6d20ca5ba1a244765fd9d1cf8b558d15069956c0683463f31e57fea41aea5549"
+  },
+  "logins": [
+    {
+      "number": 1,
+      "epoch": 1,
+      "manager_result": 1,
+      "additional_retries": 0,
+      "map": "112",
+      "cell": [
+        78,
+        89
+      ],
+      "stats": [
+        0,
+        1116,
+        907,
+        716,
+        705,
+        153,
+        83,
+        235,
+        239,
+        0,
+        39543,
+        859,
+        39543,
+        915
+      ],
+      "gold": 4172224935,
+      "assets_unchanged": true,
+      "notice": ""
+    },
+    {
+      "number": 2,
+      "epoch": 3,
+      "manager_result": 1,
+      "additional_retries": 0,
+      "map": "112",
+      "cell": [
+        78,
+        89
+      ],
+      "stats": [
+        0,
+        1116,
+        907,
+        716,
+        705,
+        153,
+        83,
+        235,
+        239,
+        0,
+        39543,
+        859,
+        39543,
+        915
+      ],
+      "gold": 4172224935,
+      "assets_unchanged": true,
+      "notice": ""
+    }
+  ],
+  "requests": [
+    "/api/login",
+    "/api/logout",
+    "/api/login",
+    "/api/logout"
+  ],
+  "errors": [],
+  "ended_offline": true,
+  "browser": "159.0.8154.58",
+  "observed_result2": false,
+  "first_attempt_both": true,
+  "source_hashes_stable": true,
+  "events": [
+    {
+      "id": 1,
+      "type": "phase",
+      "bridge_ms": 2002449737.449416,
+      "epoch": 1,
+      "phase": "login",
+      "retry": 0
+    },
+    {
+      "id": 8,
+      "type": "phase",
+      "bridge_ms": 2002449812.321083,
+      "epoch": 1,
+      "phase": "characters",
+      "retry": 0
+    },
+    {
+      "id": 12,
+      "type": "login_status",
+      "bridge_ms": 2002449856.763,
+      "epoch": 1,
+      "stage": "manager_auth",
+      "shape": "valid",
+      "result": 1
+    },
+    {
+      "id": 18,
+      "type": "phase",
+      "bridge_ms": 2002449911.571375,
+      "epoch": 1,
+      "phase": "entering",
+      "retry": 0
+    },
+    {
+      "id": 23,
+      "type": "gold",
+      "bridge_ms": 2002450377.995125,
+      "epoch": 1,
+      "gold": 4172224935,
+      "received_ms": 2002450377.7045
+    },
+    {
+      "id": 37,
+      "type": "phase",
+      "bridge_ms": 2002450388.853333,
+      "epoch": 1,
+      "phase": "online",
+      "retry": 0
+    },
+    {
+      "id": 50,
+      "type": "phase",
+      "bridge_ms": 2002450714.138083,
+      "epoch": 2,
+      "phase": "offline",
+      "retry": 0
+    },
+    {
+      "id": 51,
+      "type": "phase",
+      "bridge_ms": 2002450769.139125,
+      "epoch": 3,
+      "phase": "login",
+      "retry": 0
+    },
+    {
+      "id": 58,
+      "type": "phase",
+      "bridge_ms": 2002450816.177625,
+      "epoch": 3,
+      "phase": "characters",
+      "retry": 0
+    },
+    {
+      "id": 62,
+      "type": "login_status",
+      "bridge_ms": 2002450905.934375,
+      "epoch": 3,
+      "stage": "manager_auth",
+      "shape": "valid",
+      "result": 1
+    },
+    {
+      "id": 68,
+      "type": "phase",
+      "bridge_ms": 2002450960.766291,
+      "epoch": 3,
+      "phase": "entering",
+      "retry": 0
+    },
+    {
+      "id": 73,
+      "type": "gold",
+      "bridge_ms": 2002451525.794291,
+      "epoch": 3,
+      "gold": 4172224935,
+      "received_ms": 2002451525.448708
+    },
+    {
+      "id": 87,
+      "type": "phase",
+      "bridge_ms": 2002451535.347208,
+      "epoch": 3,
+      "phase": "online",
+      "retry": 0
+    },
+    {
+      "id": 88,
+      "type": "phase",
+      "bridge_ms": 2002451552.382916,
+      "epoch": 4,
+      "phase": "offline",
+      "retry": 0
+    },
+    {
+      "id": 89,
+      "type": "phase",
+      "bridge_ms": 2002451564.208708,
+      "epoch": 5,
+      "phase": "offline",
+      "retry": 0
+    }
+  ],
+  "limits": [
+    "Two owned login episodes only; no multi-account social or deliberately concurrent duplicate login",
+    "Earlier T055/T074 rejection result codes were not recorded and remain unknown",
+    "Results0/3/4/billing/invalid shapes covered offline only; no account failure manufactured"
+  ],
+  "main_review": {
+    "gateway_pid": 91460,
+    "loaded_commit": "f5760f7",
+    "owned_loopback": true,
+    "no_gameplay_intents": true,
+    "result2_live_sample": false,
+    "lease_released": true
+  }
+}
