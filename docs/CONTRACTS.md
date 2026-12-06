@@ -130,5 +130,15 @@ T139/T141复核修正：send_motion_action写后await期间成员变化，若原
 ## T145 召唤单意图纯证据（下一步实施，未接API）
 新增PetSummon(request_id,pocket_slot,active_slot,lifecycle)；lifecycle必须为实际PetLifecycle，epoch严格整数，retired为空，完整屏障/ready/expected源代与源视图由未来session调用方核验。源口袋存在且variant0、equipment_slots3、hp>0；目标active空。此profile不证明全部时效/等级条件；后端服务器仍可静默拒绝。捕获源generation/origin、epoch及开始last_sequence，不伪造67或修改容器，不发送网络。public()深拷贝{kind:'pet_summon',request_id,pocket_slot,active_slot,source_generation,epoch}；payload由已验证summon_request生成只读bytes。
 observe(body,before,after,epoch,sequence)只接受两个实际PetLifecycle对象作为调用方已经成功应用该包前后的容器；过期epoch/sequence<=开始/已观察屏障零变更；严格整数；合法新after须同epoch且last_sequence==sequence、before.last_sequence<sequence。解析或模型契约非法ValueError原子不累计；终态锁存后任何输入不改结果。仅处理原67及pet_control支持包；来源/ctx由未来adapter捕获，pure不自动接收连接。
-正常必须相关8F（精确pocket/active；before源generation与origin相符、目标空；after源消失且目标为同origin的新generation、stats_currentfalse）再相关BC完整属性（before/after同目标generation、after.stats_currenttrue）两阶段；BC先于8F不算证据；BD不得代替完整BC。其它宠物属性可穿插，但已捕获源或迁移后目标代发生冲突、目标被移除、匹配90后仍有迁移迹象等不猜成功。匹配90仅在未见8F且该口袋源仍原代、目标仍空时rejected；若已部分迁移则conflict，其他pocket的90忽略。非匹配8F若仍保留本源与目标前置则无证据，否则conflict。同种/resource/hash不能单独代替源代与实际8F关联。
+正常必须相关8F（精确pocket/active；before源generation与origin相符、目标空；after源消失且目标为同origin的新generation、stats_currentfalse）再相关BC完整属性（before/after同目标generation、after.stats_currenttrue）两阶段；BC先于8F不算证据；BD不得代替完整BC。其它宠物属性可穿插，但已捕获源或迁移后目标代发生冲突、目标被移除、pending中已见迁移后又匹配90等不猜成功。匹配90仅在未见8F且该口袋源仍原代、目标仍空时rejected；若已部分迁移则conflict，其他pocket的90忽略。非匹配8F若仍保留本源与目标前置则无证据，否则conflict。同种/resource/hash不能单独代替源代与实际8F关联。
 observe返回None或confirmed/rejected/conflict；finish_unconfirmed()锁存unconfirmed（不倒填确认，不重发）。纯状态只维护相关阶段与结果，所有实际资产只来自after容器；没有快照重登倒填、跨epoch完成、管理取消协议或自动补偿。离线成功只为状态机验证，需后续session/可操作UI/真实正常与拒绝/中断/存档验收。recall/83宠物交换另行实施，不混入本任务。
+
+T145明确：匹配90在完整原前置下立即锁存rejected；此后即使有8F也不改终态，实际资产照外层生命周期更新不回滚。只有pending中已见8F或前置失效时90才conflict。观察可浅copy before并重放收到的原始包、比较完整after snapshot（revision恰+1、sequence和容器一致）；不是构造67，终态/过期仍必须最先短路。
+
+## T146 创建模板与结果只读解析（实施契约）
+新增gateway/character_creation.py，只含parse_creation_templates(body)与parse_creation_result(body)，无05编码、网络、配置导入或创建。03严格2+13*count字节、count0..16，record type0..15互异、str/dex/aim/luck/points各u16LE；输出独立list[{type,str,dex,aim,luck,points}]。record末2字节服务器未赋值字段丢弃，不能输出、记raw或当外观选项；原本地外观表另调查。响应05严格2B：仅result0/1/2，输出{result,outcome}，0='created_unverified'、1='name_taken'、2='slot_occupied'；未知值拒绝，0不等于数据库耐久成功。bytes/bytearray严格输入，拒绝其它类型/截断/多余字节；每次输出独立、不改输入。名称编码/完整过滤/实际enabled原型/外观选项/空槽关联资产/认证会话/UI及真实创建均后续root负责，不猜默认模板。
+
+
+## T148 Manager只读模板与关闭边界
+普通入图与creation_templates复用私有认证，00必须明确1/2之后才接受02角色列表；身份字节仅私有返回。creation_templates只用于独占离线账号，30秒主体边界，只03不05/06/Zone，成功返回公开解析字段和角色列表深拷贝。查询finally关闭自有连接，清_connecting。
+GameClient.close先同步关闭所有writer、撤销身份/写权限，再并行等待各连接close，最多CLOSE_TIMEOUT_SECONDS=2秒。超时/失败/取消锁存_close_wait_incomplete，后续close不能抹去；新connect/creation_templates显式重置。取消仍传播，错误脱敏OSError；超时返回但不能当作完整关闭证明。creation_templates若主体成功但清理不完整则ProtocolError；主体错误/取消不被清理OSError覆盖。只读探针必须验证关闭标记及各连接wait_closed返回。新打开连接遇已关闭状态不能注册/认证。

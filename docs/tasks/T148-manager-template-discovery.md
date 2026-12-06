@@ -1,0 +1,11 @@
+# T148 复用Manager认证的只读模板查询（root实施中）
+基线bc762f7，root独占gateway/client.py与tests/unit/test_client_creation_templates.py，依赖T146未提交但已交付character_creation.py。目前仅离线，后台仍551e7ee、offline4；未读取真实03或创建角色。
+
+将现有_connect前半段不改变字段/顺序地抽为私有_authenticate_manager，返回manager/uid/user仅内部使用，普通入图仍用同原流程。_open检查关闭锁存，await期间关闭则立刻关新channel，不注册或认证它。新增creation_templates：禁止正在连接/已有zone的对象，主体30秒+最多2秒清理等待；认证到02列表后只发03，严格parser丢未赋值尾字节，返回深拷贝characters/公开模板/已白名单manager结果；不发05/06、不连zone、不自动重试，finally关所有自有channels并清connecting。调用者必须持独占offline账号操作权；当前未接HTTP/API/正常UI。
+
+7个新scripted真实Connection编帧测试无网络：code1/2、只发manager0/2/3、截断/未知结果不重试、拒绝认证不发03、等待取消清理、活动对象不能借用/关闭、认证后已关拒03、open await中关闭拒注册认证。与既有19client tests合计26通过；包含T146parser则41项（先前6新时40）。所有认证内容均fabricated，报告不含真实账号。
+
+后续先独立审查与默认回归，准备有源指纹的单次只读Manager工具，再按root独占lease实际取模板/仅角色slot统计；03解析输出不能含未赋值avatar尾，Manager原05的27/28差异仍不改、仍不发送创建。仍需证明目标空槽无关联资产残留、类型/名字/初始数据与保存流程。
+
+
+主审修复：T149发现串行close会被login.wait_closed阻挡，Manager仍未关闭；已改全writer先关闭+并行2秒有界清理，锁存不完整标记，查询不能把清理不完整报成功；原超时/取消保留。另拒绝未见00认证成功就收到02。新增auth顺序/成功响应但清理卡住测试，T149独立timeout/cancel复现已通过root本地复跑。root实际77项相关测试通过（client模板9+selfheal15+manager4+parser15+summon33+独立1）；第一次命令误写不存在test_client_login_results产生一个导入错误，改为实际test_client_manager_login后通过，不作为产品失败或首次全绿。

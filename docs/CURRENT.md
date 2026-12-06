@@ -3,7 +3,7 @@
 
 ## 当前代码与验收
 - 仓库/分支：/Users/jun/Repos/lrmm-web，codex/1707-complete-client；无remote/适用AGENTS。旧Documents仅研究，配置与缓存可用、不入Git。
-- HEAD ade9a2c：冻结T142工具；551e7ee：T135–141主人宠物状态/动作集成与离线证据；54ca64e：OwnerPetSession适配已主审提交；fcf3a9e为CorePickup生命周期基线。ff50fc4：稀疏pet实际槽渲染修复+未接线OwnerMovePlan；712Python+全部JS通过，t131-t132-offline.json。abd24c5：真实恢复只读页面工具；4039a98：自动恢复transfer历史前后端；34a07f9：pet BD纯模型；3324f24：旧T118/T120/T121实证；78c1e40：纯pet lifecycle。当前backend已协调重启加载551e7ee。
+- HEAD bc762f7：T142真实证据/T143静态调查已归档；ade9a2c：冻结T142工具；551e7ee：T135–141主人宠物状态/动作集成与离线证据；54ca64e：OwnerPetSession适配已主审提交；fcf3a9e为CorePickup生命周期基线。ff50fc4：稀疏pet实际槽渲染修复+未接线OwnerMovePlan；712Python+全部JS通过，t131-t132-offline.json。abd24c5：真实恢复只读页面工具；4039a98：自动恢复transfer历史前后端；34a07f9：pet BD纯模型；3324f24：旧T118/T120/T121实证；78c1e40：纯pet lifecycle。当前backend已协调重启加载551e7ee。
 - 最近默认685Python+全部JS，地图未跳过；t124-final-offline.json。随后T128新增8纯helper测试、原8partial探针测试root通过。T124 UI36groups、T126离线真实Chrome13截图/17坏历史/API0通过。
 - T099用户唯一明确授权806×1/100GP购买已真实执行并SQL保存，T115复核；T113正常split/merge+SQL、T117复核；T118 source85-only恢复/T120 split保存/T121独立merge/T120 merged、T123复核通过。T118旧实验后续重登曾characters重试一次，原因未知。
 - 新T128 abd24c5实服再次单83 source85-only拆1；自动恢复world.inventory_previous旧unconfirmed，Chrome实际GET初始/刷新/重载显示旧未确认+985/1，0POST/WS/error，清理完整。Probe发经济操作，浏览器只读，非SSE增量验收；本次无额外认证重试。新split32 SQL→独立T121新merge单83双85/cache/409/refresh/正常重登→merged31 SQL全部通过。证据t128-history-live、t128-merge-live、t128-split/merged-save；T130独立复核通过。
@@ -20,7 +20,7 @@
 - T130–T134已完成主审和提交；T137 dispatcher与T138旧fixture适配已交付，root审阅后纳入当前离线回归。全部仅离线宠物控制，未实服。
 - root T135接线已实现：owner dispatcher、core生命周期基线、版本化延迟运动、共同72移动/停止、写锁pet代际、动态前端动作清理与攻击await守卫。T136传输已主审修正本地pending取消并纳入；root补明确actors API。T139独审发现3缺陷均已修复并复验；T140真实Chrome离线10场景通过，生产已提交551e7ee。
 - 修复后默认检查794 Python+全部JS通过，地图与轨迹未跳过，raw var/t135-reviewed-default-tests.log；源指纹docs/evidence/t135-owner-pet-offline.json。首次接线756 tests有47error/1failure，主要旧fake client缺zone/直接填pets缺生命周期及旧91不支持假设；已按真实入口和新已确认语义修fixture，保留失败var/t135-integration-tests.log。第一次模块调用缺PYTHONPATH亦已纠正，非产品测试通过。
-- T139/T140/T141已交付主审：三缺陷/状态投影修复、离线Chrome及回归归档完成。T140最终04的8截图/报告与3次先前报告保留docs/evidence/t140-owner-pet-browser。当前T143角色创建静态调查已完成并root35源窗复验通过；03模板/05创建及27/28字节差异、潜在空槽关联资产清理均已记录，未创建角色；T142脚本13helper通过、ade9a2c实服PASS并归档；T144已限定PASS；T145新鲜短期agent只实现gateway/pet_summon.py、test_pet_summon.py与任务单，禁止公共接线/实服；root维护T145契约。
+- T139/T140/T141已交付主审：三缺陷/状态投影修复、离线Chrome及回归归档完成。T140最终04的8截图/报告与3次先前报告保留docs/evidence/t140-owner-pet-browser。当前T143角色创建静态调查已完成并root35源窗复验通过；03模板/05创建及27/28字节差异、潜在空槽关联资产清理均已记录，未创建角色；T142脚本13helper通过、ade9a2c实服PASS并归档；T144已限定PASS；T145召唤纯意图、T146模板parser、T147原类型/外观研究均已交付，待root复验提交；无任何管理/创建实服。root T148改client.py抽共享私有Manager认证+creation_templates，只允许03只读、不05/06/zone，7新+19旧client测试通过，详任务单。
 
 ## 授权与边界
 - 用户本次唯一806/100游戏GP授权已用完，不能再买第二件；T101第二笔partial未执行。普通3704拆合无消耗，可按持续授权调度；未知结果仅同步，不重发/自动补偿。
@@ -35,3 +35,9 @@
 
 ## 下一批实现边界
 T145仅召唤单意图纯模块，要求8F真实迁移与同代完整BC双证，90相关拒绝、partial只同步不重发；尚未接API/UI。现有出战1318/2035/2034为旧重要宠，不能召回腾位置；普通新419仍保护原状。当前账号公开列表仅slot0，slot1/2的关联资产/实际创建模板尚未核实。创建代码需先只读取模板和准备可审单次流程/存档核对，不能根据05结果0直接判成功或自动重发。
+
+
+## 当前集成批 T145–T151
+T145纯召唤意图/T146创建解析器/T147本地类型外观已root审查；T148共享Manager认证与只读模板查询已修复T149发现的关闭阻塞，77相关离线测试通过，独立复核一致。全部尚未提交；运行backend仍551e7ee，未读取实际03。T150只写tools/probe_character_templates.py、tests/unit/test_character_template_probe.py及自己的任务单，准备固定endpoint/指纹/关闭校验的只读工具；无实服权。T151新短期agent只写character-name-validation研究、research_character_names工具及自己的任务单，白名单静态名称校验调查；无实服权。root独占client.py与公共记录；同账号无活动操作权，下一次只读03需root核进程与offline后独占执行。用户806/100GP许可已在T099消费，明确不重复购买。
+
+Root默认回归sh scripts/test.sh：885 Python+全部配置JS通过，资源/地图/轨迹无跳过；var/t148-t150-default-tests.log及docs/evidence/t145-t150-offline.json源指纹已记录。T150已交付20离线helper通过，T152仅审查工具+任务单，无实服权；root等待独审后单次执行03。

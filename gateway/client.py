@@ -1,5 +1,5 @@
 """Independent login -> manager -> zone client. Credentials/tickets stay in memory."""
-import asyncio, contextlib, secrets, struct, time
+import asyncio, contextlib, copy, secrets, struct, time
 from pathlib import Path
 from protocol import TABLE,frame,crypt,MAX_FRAME
 from entry import servers,characters
@@ -7,6 +7,7 @@ from settings import account
 from skill_cast import self_heal_request
 
 PORTS={22005:34005,21286:33286,20167:33167,20168:33168}
+CLOSE_TIMEOUT_SECONDS=2
 now=lambda:time.monotonic_ns()/1e6
 class ProtocolError(Exception): pass
 class LoginRejected(ProtocolError): pass
@@ -53,24 +54,32 @@ class GameClient:
         self.character_name=character_name;self.connections=[];self.zone=None;self.characters=[]
         self.zone_port=None;self.zone_connections=0;self.handoffs=[]
         self._self_heal_identity=None;self._self_heal_zone=None
-        self._connecting=False;self._closed=False
+        self._connecting=False;self._closed=False;self._close_wait_incomplete=False
         self.manager_login_result=None;self.on_login_status=lambda data:None
     async def connect(self):
         if self._connecting:raise ProtocolError('Client connection is already active')
-        self._connecting=True;self._closed=False;self.manager_login_result=None
+        self._connecting=True;self._closed=False;self._close_wait_incomplete=False;self.manager_login_result=None
         self._self_heal_identity=None;self._self_heal_zone=None
         try:
             await self._connect()
         finally:
             self._self_heal_identity=None;self._self_heal_zone=None
             self._connecting=False
-    async def _connect(self):
+    async def _open(self,port,index,role):
+        if self._closed:raise ProtocolError('Client connection is closed')
+        c=await Connection.open(port,index,role,self.trace)
+        if self._closed:
+            await c.close()
+            raise ProtocolError('Client connection is closed')
+        self.connections.append(c)
+        return c
+    async def _authenticate_manager(self):
+        # Private authenticated channel, shared by normal entry and read-only
+        # creation discovery. UID/account bytes never enter a public result.
         version,user,password,character=account()
         self.character_name=self.character_name or character
-        async def open(port,index,role):
-            c=await Connection.open(port,index,role,self.trace);self.connections.append(c);return c
         self.on_phase('login')
-        login=await open(22005,100,'login')
+        login=await self._open(22005,100,'login')
         await login.send(b'\x0a'+struct.pack('<f',version));b,_=await login.recv()
         if b!=b'\x0b':raise LoginRejected('Version handshake rejected')
         await login.send(b'\x15'+user.ljust(21,b'\0')+password.ljust(33,b'\0'))
@@ -82,8 +91,9 @@ class GameClient:
         if len(b)!=9 or b[0]!=0x1c:raise LoginRejected('Server selection rejected')
         identity=b[1:];uid=identity[:4];await login.close()
         self.on_phase('characters')
-        manager=await open(server['port'],29,'manager');manager.envelope=uid+b'\0'
+        manager=await self._open(server['port'],29,'manager');manager.envelope=uid+b'\0'
         await manager.send(b'\0'+struct.pack('<I',0x40028f5c)+identity+user.ljust(32,b'\0'),True)
+        authenticated=False
         while True:
             b,_=await manager.recv()
             if not b:continue
@@ -96,8 +106,45 @@ class GameClient:
                 code=b[1];self.manager_login_result=code if code in {0,1,2,3,4,*range(101,112)} else 'unknown'
                 self.on_login_status({'stage':'manager_auth','shape':'valid','result':self.manager_login_result})
                 if code not in (1,2):raise LoginRejected('Manager rejected authentication')
+                authenticated=True
                 await manager.send(b'\x02',True)
-            elif b[0]==2:self.characters=characters(b);break
+            elif b[0]==2:
+                if not authenticated:raise LoginRejected('Character list preceded manager authentication')
+                self.characters=characters(b);break
+        return manager,uid,user
+    async def creation_templates(self):
+        """Read current Manager templates/list, closing all owned channels.
+
+        No character selection, creation, Zone connection or retry. Call only
+        on a fresh client under the caller's exclusive offline-account lease.
+        Server template trailing bytes are discarded by the bounded parser.
+        """
+        if self._connecting or self.zone is not None:
+            raise ProtocolError('Client connection is already active')
+        from character_creation import parse_creation_templates
+        self._connecting=True;self._closed=False;self._close_wait_incomplete=False;self.manager_login_result=None
+        try:
+            async with asyncio.timeout(30):
+                manager,_,_=await self._authenticate_manager()
+                if self._closed:raise ProtocolError('Client connection is closed')
+                await manager.send(b'\x03',True,guard=lambda:not self._closed)
+                while True:
+                    body,_=await manager.recv()
+                    if self._closed:raise ProtocolError('Client connection is closed')
+                    if not body:continue
+                    if body[0]!=3:raise ProtocolError('Unexpected creation template response')
+                    templates=parse_creation_templates(body)
+                    result={'characters':copy.deepcopy(self.characters),'templates':templates,
+                            'manager_login_result':self.manager_login_result}
+                    break
+        finally:
+            try:
+                with contextlib.suppress(OSError):await self.close()
+            finally:self._connecting=False
+        if self._close_wait_incomplete:raise ProtocolError('Template query cleanup incomplete')
+        return result
+    async def _connect(self):
+        manager,uid,user=await self._authenticate_manager()
         chosen=next((a for a in self.characters if a['name']==self.character_name),None)
         if chosen is None:raise LoginRejected('Configured existing character was not found')
         self.character=chosen;slot=chosen['slot'];manager.envelope=uid+bytes([slot])
@@ -108,7 +155,7 @@ class GameClient:
         if len(b)!=13 or b[1]!=0:raise LoginRejected('Character entry rejected')
         port=int.from_bytes(b[6:8],'little');index=b[8];ticket=b[9:13];await manager.close()
         async def enter_zone(port,index,ticket):
-            zone=await open(port,index,'zone');self.zone=zone;zone.envelope=uid+bytes([slot])
+            zone=await self._open(port,index,'zone');self.zone=zone;zone.envelope=uid+bytes([slot])
             self.zone_port=port;self.zone_connections+=1
             b,_=await zone.recv()
             if b!=b'\x65':raise ProtocolError('Missing zone challenge')
@@ -180,4 +227,22 @@ class GameClient:
         raise ProtocolError('Self-heal send failed')
     async def close(self):
         self._closed=True;self._self_heal_identity=None;self._self_heal_zone=None
-        for c in self.connections:await c.close()
+        # Revoke every writer before awaiting any shutdown. One stalled login
+        # transport must not retain the Manager/Zone connection or its account.
+        failed=False
+        for c in tuple(self.connections):
+            try:c.writer.close()
+            except Exception:failed=True
+        try:
+            async with asyncio.timeout(CLOSE_TIMEOUT_SECONDS):
+                results=await asyncio.gather(*(c.close() for c in tuple(self.connections)),return_exceptions=True)
+            failed=failed or any(isinstance(r,BaseException) for r in results)
+        except TimeoutError:
+            self._close_wait_incomplete=True
+            return
+        except asyncio.CancelledError:
+            self._close_wait_incomplete=True
+            raise
+        if failed:
+            self._close_wait_incomplete=True
+            raise OSError('Owned connection cleanup failed')

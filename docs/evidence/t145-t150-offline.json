@@ -1,0 +1,28 @@
+{
+  "baseline": "bc762f709e3a1995585f3e41b802e5f96d0335ff",
+  "scope": "T145-T150 working tree offline; no game or SQL operation",
+  "default_command": "sh scripts/test.sh",
+  "python_tests": 885,
+  "default_js": "all configured checks passed",
+  "asset_checks_skipped": false,
+  "log": "var/t148-t150-default-tests.log",
+  "log_sha256": "cc24f43e9909467a0eca0720975dab0850af2d24c1d4d5f38e45b0b572ec8752",
+  "source_sha256": {
+    "gateway/client.py": "f2fb13b78727998dec352485558757aea44c568700296206d7afb7bace5e3492",
+    "gateway/pet_summon.py": "f4b0d4873b05edc0668fc711c72b0afe741c328813f02fa9a4f70e65b67d8a55",
+    "gateway/character_creation.py": "bbca0b14f72627b64b1545b2344cd07b6f4e4cb36010418c6caf3c7d759db7c6",
+    "tests/unit/test_client_creation_templates.py": "61cc3d8f94463c8fadf790468a44164ad7fc2bd1645bdb3ca6d31eefc2b97446",
+    "tests/unit/test_pet_summon.py": "aa6ce520830da640b235f01885c7ecfb5b4043f07b618ebda810a0f30e2c75ee",
+    "tests/unit/test_character_creation.py": "705cc559dda82a40b1f07835848fed42bce2a5fb26127c00352b34da7fa5df53",
+    "tests/unit/test_manager_summon_review.py": "54d98ed3c68b3d96d31528def4e4970a129a44fa4a1532cedca7e654aabf020e",
+    "tools/probe_character_templates.py": "312467955a321840212a9a7f675e0243651f5417c7e7131673af9d4b2c827de3",
+    "tests/unit/test_character_template_probe.py": "3396e8bd81c2433b18e2092a94d2dd4c9164be2e78da2609a845a0192c3cb843",
+    "tools/research_character_options.py": "6f3ddfd9050712610fa501f1af26c7b7f6582986ba5071939f71cb35fb31b5ab"
+  },
+  "independent_review": "docs/tasks/T149-manager-summon-review.md",
+  "original_source_check": {
+    "command": ".venv/bin/python tools/research_character_options.py --full-source",
+    "windows": 19,
+    "result": "PASS"
+  }
+}
