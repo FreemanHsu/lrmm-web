@@ -43,3 +43,5 @@ T113新SQLfinal PASS且console退出，租约释放：与购买后SQL全部31ite
 T117最终独立审查PASS，17完整快照、真实双槽事件及全部31item/8petserial复算一致。正常拆合子范围可验收，partial/服务端真实拒绝/其它物品/原Windows仍未验；当前无游戏或SQL租约，全部agent离线。下一步T118探针根审及T119纯视图整合。
 
 T118 root8离线tests通过，主审epoch/world误abort缺口已修并复验；还未运行。T119 root17新tests及12历史67向量复验通过，纯模块未接线。T120保存工具纯测试进行；T121新短期agent仅单次网页merge脚本/unit/task，必须先有T118真实partial与T120 splitSQL且root另审另发命令，绝不由T118自动调用。最终合回脚本准备完再调度partial，避免未知状态自动补偿。所有agent仍无真实操作权。
+
+HEAD1566c5d已提交T118准备探针及T119纯视图；root读完整T120固定只读工具并复跑21unit通过，接口交付归root。T121单独显式合回脚本仍在准备，故尚未执行partial、不改变当前31item布局。
