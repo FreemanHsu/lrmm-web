@@ -1,0 +1,40 @@
+{
+  "epoch": 1,
+  "received_ms": 2000040822.12075,
+  "opcode": 189,
+  "actor_kind": 3,
+  "index": 10,
+  "value": 39543,
+  "operation": {
+    "kind": "self_heal",
+    "request_id": "selfheal-recovery-once",
+    "skill": 6,
+    "level": 5,
+    "target": "self",
+    "status": "pending",
+    "hp_observed": true,
+    "mp_observed": false,
+    "success_observed": false
+  },
+  "vitals": {
+    "hp": 39543,
+    "max_hp": 39543,
+    "stats": [
+      0,
+      1116,
+      907,
+      716,
+      705,
+      153,
+      83,
+      235,
+      239,
+      0,
+      39543,
+      867,
+      39543,
+      915
+    ]
+  },
+  "heal_sends": 1
+}

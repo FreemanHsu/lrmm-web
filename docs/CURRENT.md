@@ -24,7 +24,7 @@
 - T056固定SQL现表6/lv5=[70MP,距离8,范围0,requireSP70,持续0,冷却4000]；运行两ZoneServer与磁盘SHA都5746dc0f…cf58bb匹配研究。当前DB/EXE非进程内存采样，T063实际扣MP70与该数据一致。
 
 ## 直接下一步
-1. T063正常自疗已通过并保存09e8d5a证据；网关84068/c100530离线epoch4，MP最后845/915，不再重复首次正常样本。
+1. T063正常自疗已通过并保存09e8d5a证据；网关84068/c100530离线epoch4，MP最后819/915，不再重复首次正常样本。
 2. 主审T065 partial-HP探针，尤其证据写盘失败也必须关闭自己连接；离线测试通过后提交。登记唯一主租约，再独立运行一次HP已应用/MP与99未应用处切点；不需重启HTTP，不得与其他独立Probe并发。结果保持未确认，只重建权威状态而不重发。
 3. T064原版治愈视觉/音效有限源证据待审；keep30/color0不能当透明，需独立窄profile按原RGB565保留背景绿色低位处理规则。T066静态普通商店3704目录/价格/购买确认研究同时进行，禁止子agent实服/SQL。
 4. 审阅partial真实结果再推进动作资源/自然拒绝及下一功能，正常子闭环不等于完整客户端。
@@ -36,6 +36,10 @@
 T063已经完成并释放游戏租约；当前无游戏执行者。
 
 ## 活跃研究与文件归属
-T063已PASS并释放租约，网关84068/c100530离线epoch4，MP最后845/915、HP39543/39543，8宠30物品不变。T064仅研究固定6原动作/特效/音效，独占research/selfheal-visual.md、tools/research_selfheal_visual.py及任务单；T065仅编写partial-HP切点探针和离线测试，独占tests/browser/test_selfheal_recovery.py、tests/unit/test_selfheal_recovery_probe.py及任务单。二者严禁真实游戏/SQL。主下一步审阅并提交T065，再登记独占租约执行一次HP已应用/MP与99未应用的自有连接恢复，不能盲重试或把未确认倒填成功。
+T063已PASS并释放租约，网关84068/c100530离线epoch4，MP最后819/915、HP39543/39543，8宠30物品不变。T064仅研究固定6原动作/特效/音效，独占research/selfheal-visual.md、tools/research_selfheal_visual.py及任务单；T065仅编写partial-HP切点探针和离线测试，独占tests/browser/test_selfheal_recovery.py、tests/unit/test_selfheal_recovery_probe.py及任务单。二者严禁真实游戏/SQL。主下一步审阅并提交T065，再登记独占租约执行一次HP已应用/MP与99未应用的自有连接恢复，不能盲重试或把未确认倒填成功。
 
 T065探针主审/修复后15项与默认349Python+全部JS通过，即将保存。T064视觉源研究已交付待主审；T066商店仍纯静态研究。
+
+T067已PASS并释放租约；HTTP84068仍offline，独立Probe正常退出。角色最新HP39543/MP819，八宠30物品不变。
+
+T067真实partial通过已归档：独立Probe单98，epoch1 HP-only切点，恢复epoch2与正常重登4保持旧unconfirmed，最终offline5；HTTP84068/c100530保持offline4不变。T064主审/full-source复验通过，待提交后分派独立原资源pack与浏览器renderer。T066普通商店静态研究仍进行中；所有子agent无实服操作权。
