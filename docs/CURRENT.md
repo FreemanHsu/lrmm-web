@@ -10,9 +10,10 @@
 
 ## 活跃任务与文件归属
 - root负责公共源/集成/矩阵/证据/提交与全部实服调度。T105–T112均交付且根审，文件归root。
-- T113仅新transfer_live脚本、对应plan unit与task：旧30item版本已交付10纯测试，现按已通过T099/T098after适配31item基线，不运行。
-- T115仅任务报告：独立审查T099真实事件和T098before/after保存证据，无实时访问。
-- T116仅pet-conversion-fields研究/任务/固定复验工具：精确调查8F/8E字段投影，限定四个已知EXE/ASM，不读system.dat/凭据或联网。
+- T113真实正常拆合与新SQL已PASS，T117独立事件/资产/源码复核PASS；文件归root。
+- T115购买证据独立复核已PASS并提交，文件归root。
+- T116字段研究已交付且root四源/26锚/BC分派复验PASS；T119只pet_view纯模块/unit/task按CONTRACTS实现派生视图，禁止公共接线/实服。
+- T118只transfer_recovery探针/unit/task：准备唯一source85-only拆1后断线，禁止实际执行或自动合回。报告中prior_session仅probe证据归档；当前网关重登清空inventory receipt是保留的恢复反馈缺口。
 - 全部agent无18800/游戏/SQL操作权，不写公共生成缓存；共享目录显式文件独占，root顺序集成。
 
 ## 运行与操作权
@@ -33,3 +34,9 @@
 原版全功能入口、全地图/特殊机制、成长/其它技能/装备经济/任务活动/多自有账号社交、Windows关键表现对照、长时/多浏览器均保留未完成。整体目标active，任何子任务完成都不是完整客户端完成。
 
 最新HEAD e77a08d已归档单件购买/T115独立复核及文案修正。T113新版31item脚本18纯测试root复跑通过，按T099+T098after精确hash关联核资产；root接管。backend全部源仍匹配加载fd1e304，网页文案为后续实时静态文件。准备唯一游戏租约：111/(176,116)、8pets/31items/4172224835，3704slot18×986->18×985+79×1，正常重登后仅已确认情况合回18×986，再重登/下线/固定只读存档。无其它意图、不使用物品、不再购买。
+
+T113实服拆合PASS：仅两83，拆1后18×985/79×1正常重登，合回后18×986/79空正常重登，共三正常会话、零恢复/页面错误；每步8宠/原31items完整保护/金币4172224835不变，最后offline。游戏租约释放；root现持唯一只读SQL租约核最终serial/槽/数量（仍31item配置），不发新游戏请求。
+
+T113新SQLfinal PASS且console退出，租约释放：与购买后SQL全部31item serial/稳定字段、8pet serial/位置、金币相同（仅自然duration不强求相等）。HTTP2490最后offline epoch15；普通3704仍986，806仍slot17×1。root查看真实split-confirmed及merge-relogin截图，T117独立证据审查进行。新证据t113-inventory-transfer-live/与t113-inventory-transfer-save.json，未将旧SQL当新验收。
+
+T117最终独立审查PASS，17完整快照、真实双槽事件及全部31item/8petserial复算一致。正常拆合子范围可验收，partial/服务端真实拒绝/其它物品/原Windows仍未验；当前无游戏或SQL租约，全部agent离线。下一步T118探针根审及T119纯视图整合。

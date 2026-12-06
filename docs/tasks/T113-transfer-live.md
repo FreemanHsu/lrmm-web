@@ -65,3 +65,7 @@ python3 -B tests/browser/test_inventory_transfer_live.py --print-source-digest
 另做AST语法解析通过；未运行实服脚本的任何main分支（包括digest/help），未启动浏览器。实际可运行性仍待root源审与之后独占实服调度；没有新增真实截图或资产证据。
 
 root审查：新版31item的18纯测试自行复跑PASS；已通读精确两意图授权、初始/每步完整资产、双85事件与正常退出流程。全部gateway源仍与实际加载fd1e304的T099 bundle一致；后续shop文案由静态HTTP实时读取，不需重启backend。下一步提交脚本后root重新核自有PID/离线，并获取当下digest，唯一游戏租约仅普通3704拆1/合1不消耗。最终SQL复用固定保存工具，当前31item/旧30+806配置，与新真实transfer报告关联，不将旧SQL当新拆合证据。
+
+root实际执行PASS：source digest0055f68b150da9df6515ba30c02562f766183ca87eba5659012a9b65cb920db2，脚本提交5577962，HTTP2490 backend全部源与fd1e304相同；实时网页shop文案来自e77a08d。epoch10拆1/epoch12合1/epoch14只读，83计数[1,1,0]，各双85真事件/取消/同ID/旧epoch/刷新及正常重登通过。最终offline15，18×986/79空，原31item及8pet/gold4172224835保持；新SQLfinal PASS，console退出，与购买后SQL对全部serial/稳定字段相等（duration自然变化不强求）。root查看split-confirmed/merge-relogin实际截图。新证据t113-inventory-transfer-live目录及t113-inventory-transfer-save.json；不将复用工具名称解释为又买一件。T117独立复核待收。
+
+T117独立复核最终PASS：17完整资产快照、两对双85与唯一83、三次正常入图、31item/8pet serial及源码报告hash复算一致。HTTP409具体响应未逐条落盘，依据不可变脚本执行至passed的强制断言，限制已记录；不推广partial或全部物品。

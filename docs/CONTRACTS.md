@@ -71,8 +71,8 @@ T039后续扩大NPC门禁：对较长段仅在以target为心、floor((D+dx+dy)/
 ## T104 既有经济发送取消与终态锁存
 背包移动/普通3704/核心共用submit_economic，发送返回、失败、取消和计时器绑定epoch/client/world/zone。取消保持CancelledError，仅本操作pending时标unknown并关闭本连接同步，不能中断新上下文；已确认不降级。非核心库存/HP观察器必须对应request状态pending，终态unknown/conflict不能被同连接迟到包升级；实际权威资产照常投影。该规则不新增任何经济重发。
 
-## T105/T106/T108普通3704数量转移（已实现未实服验证）
-仅普通3704、maxCnt999、selected记录option/option_level/duration/synergy/synergy_level全0。split目标空且1<=q<源数，merge目标同普通3704且1<=q<=源数、目标+q<=999。通用交换/不同属性/满目标/时效另列未实现，不能误发可能交换的83。POST /api/inventory/transfer仅{epoch,request_id,source_slot,target_slot,count,expected_source,expected_target}，expected_target空槽为null，两槽为完整当前记录。root持有公共接线/锁/后端意图；T105纯InventoryTransfer及unit、T106独立前端模块及JS测试，均无实服权。公开inventory_operation kind=transfer/source_slot/target_slot/count/item/target_item/mode/status，公共事件仍inventory_operation；数量与两槽仅由85/68变动，不乐观写入。两相关85与精确数量后置条件才confirmed；full68不是ACK，原前置可判未完成，否则不倒填确认。关闭发送前选择无83，发送后关闭不撤销，unknown只读刷新/网关恢复不重发。API和网页已接线、T111离线Chrome通过但运行网关尚未加载；真实拆合需另调度并检查总数与槽位，stack serial可0/重复，不能套806购买的新增唯一serial规则。
+## T105/T106/T108/T113普通3704数量转移（正常子范围已实服）
+仅普通3704、maxCnt999、selected记录option/option_level/duration/synergy/synergy_level全0。split目标空且1<=q<源数，merge目标同普通3704且1<=q<=源数、目标+q<=999。通用交换/不同属性/满目标/时效另列未实现，不能误发可能交换的83。POST /api/inventory/transfer仅{epoch,request_id,source_slot,target_slot,count,expected_source,expected_target}，expected_target空槽为null，两槽为完整当前记录。root持有公共接线/锁/后端意图；T105纯InventoryTransfer及unit、T106独立前端模块及JS测试，均无实服权。公开inventory_operation kind=transfer/source_slot/target_slot/count/item/target_item/mode/status，公共事件仍inventory_operation；数量与两槽仅由85/68变动，不乐观写入。两相关85与精确数量后置条件才confirmed；full68不是ACK，原前置可判未完成，否则不倒填确认。关闭发送前选择无83，发送后关闭不撤销，unknown只读刷新/网关恢复不重发。API和网页已接线，T111离线Chrome及T113真实拆1/合1双85、三正常会话重登与新SQL身份保存已通过；partial及其它物品仍另调度并检查总数与槽位，stack serial可0/重复，不能套806购买的新增唯一serial规则。
 
 ## T109/T110取得连接写锁后核验归属
 Connection.send(payload,wrapped=False,guard=None)取得自身lock后同步检查guard；检查失败不更新chain、不writer.write、不trace发送。GameClient.send默认也绑定捕获zone/未close；send_guarded(payload,guard)叠加调用方epoch/client/world/zone/pending/ready检查。send_self_heal_guarded额外固定私有identity对象与identity-zone；失败及取消公开异常不得携带原98或认证内容。检查与write间无await，已经write后drain失败仍是unknown，不能声称撤回。Gateway69入图、移动、背包/药水/核心、地面拾取、NPC、商店目录/购买、自疗调用方均接相应guard；迟到返回/timer仍独立守护。所有非online phase使仍pending的inventory操作先unknown，后续已缓冲85/HP不倒填确认，实际资产增量继续按服务器投影。
@@ -80,3 +80,7 @@ Connection.send(payload,wrapped=False,guard=None)取得自身lock后同步检查
 T109最终复核补充：69还捕获entry_generation与pet_snapshot屏障，非online递增generation，写前/await后双检，不能迟到恢复ready。skill_context统一epoch/client/world/zone，恢复仅可abort捕获zone；T067恢复探针同步采用四元上下文并补zone替换检查。
 
 T112：NPC与普通pickup发送取消保留CancelledError重抛，仅在epoch/client/world/zone（NPC另含flow）当前且操作仍pending时进入自身恢复；终态回复优先于迟到发送异常，不新增重发。普通pickup sent:true只是发送层结果，不代替背包存档经济确认。
+
+## T119 宠物记录派生视图（纯模块，未接线）
+基于T103/T116，新增gateway/pet_view.py，PetView.from_packet(body67)只接受真实完整67记录；独立origin={record_hex,raw_hash,storage,slot}永远指原收到120字节，public={origin,view,revision,provenance,stats_current}深拷贝。view沿用pet_entry已解字段但移除record_hex/raw_hash，增加hp/max_hp/synergy(record100)、equipment_slots(record101)、equipment_items(102/108/114)、equipment_durations(104/110/116)。不臆造slot count或时效单位。
+converted(storage,slot,durations)返回新PetView，仅合法跨storage1→0或0→1、两个地址域合法、equipment_slots==3、三严格u32；origin不变、继承最新view（含先前BC）、更新位置/durations，revision+1、provenance=conversion、stats_current=false。updated_stats(stats,synergy)仅当前active，14严格u16+完整u8，返回新对象覆盖stats/hp/max_hp/synergy，origin和budget/record91/装备不变，revision+1、provenance=stats、stats_current=true。完整新67从from_packet新建，不把派生字节喂pet_entry；容器代际/53预像保存/请求确认由未来独立lifecycle负责，不在本模块冒充永久身份或成功ACK。
