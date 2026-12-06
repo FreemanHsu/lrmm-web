@@ -1,7 +1,7 @@
 /* Loopback gateway adapter. Game credentials and tickets never enter this page. */
 (function(root){
 'use strict';
-const phaseNames={offline:'已下线',login:'独立登录中',characters:'读取角色列表',entering:'同步入图状态',transitioning:'正在切图，等待服务器重新同步',online:'独立会话在线',reconnecting:'连接中断，正在重新登录',failed:'重试已停止，请检查测试服后重新登录'};
+const phaseNames={offline:'已下线',login:'独立登录中',characters:'读取角色列表',selecting:'请选择要进入游戏的角色',entering:'同步入图状态',transitioning:'正在切图，等待服务器重新同步',online:'独立会话在线',reconnecting:'连接中断，正在重新登录',failed:'重试已停止，请检查测试服后重新登录'};
 const ownerError=()=>{throw Error('Invalid owner pet state')};
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const integer=(value,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(value)&&value>=min&&value<=max;
@@ -60,12 +60,20 @@ class LiveConnection {
   }else this.onStatus(phaseNames[state.phase]||'等待原客户端校准');
  }
  enqueue(fn,generation){this.queue=this.queue.then(()=>generation===this.generation?fn():null).catch(e=>{if(generation===this.generation){this.ready=false;this.onEvent({type:'phase',phase:'failed'});this.onStatus(e.message)}});return this.queue}
- async connect(){
+ async connect({selectCharacter=false}={}){
+  if(typeof selectCharacter!=='boolean')throw Error('无效选角登录方式');
   this.close();const generation=this.generation;const config=await this.get('/api/config');if(generation!==this.generation)return;
   this.token=config.token;this.mode=config.mode||'legacy';
-  if(this.mode==='standalone')await this.post('/api/login',{});
+  if(this.mode==='standalone')await this.post('/api/login',selectCharacter?{select_character:true}:{});
+  else if(selectCharacter)throw Error('当前连接模式不支持独立选角');
   if(generation!==this.generation)return;
   this.openEvents(generation);
+ }
+ async attach(){
+  this.close();const generation=this.generation;
+  this.onEvent({type:'phase',phase:'reconnecting'});this.onStatus('正在同步当前连接，不会重新登录');
+  const config=await this.get('/api/config');if(generation!==this.generation)return;
+  this.token=config.token;this.mode=config.mode||'legacy';this.openEvents(generation);
  }
  openEvents(generation,attempt=0){
   if(generation!==this.generation)return;
@@ -128,6 +136,10 @@ class LiveConnection {
   if(e.id<=this.lastId)return;this.lastId=e.id;
   if(e.epoch!==undefined&&e.epoch<this.epoch)return;
   if(['equipment_delta','player_stats','skills_state','skill_operation','gold','shop_session','shop_operation','pet_notice'].includes(e.type)&&e.epoch!==this.epoch)return;
+  if(e.type==='character_selection'){
+   if(e.epoch!==this.epoch||e.selection!==null&&e.selection?.epoch!==this.epoch)return;
+   this.onEvent(e);return;
+  }
   if(e.type==='snapshot'){await this.sync(e.state,generation,valid);return}
   if(e.type==='phase'){
    this.epoch=e.epoch;if(e.phase!=='online'){this.ready=false;this.pending.clear();this.motion.clear()}
@@ -168,7 +180,20 @@ class LiveConnection {
   try{return await this.post('/api/move',data)}catch(e){if(generation===this.generation&&epoch===this.epoch)this.pending.clear();throw e}
  }
  async delay(ms){return this.post('/api/delay',{ms})}
- async disconnect(){if(this.mode==='standalone')await this.post('/api/logout',{});this.close()}
+ async disconnect(selection=null){
+  if(this.disconnectGeneration===this.generation)throw Error('下线请求正在等待确认');
+  this.close();const generation=this.generation;
+  this.disconnectGeneration=generation;
+  this.onEvent({type:'phase',phase:'disconnecting',epoch:this.epoch});this.onStatus('正在退出，等待网关确认');
+  try{
+   if(this.mode==='standalone')await this.post(selection?'/api/characters/cancel':'/api/logout',selection||{});
+  }catch(error){
+   if(generation===this.generation){this.disconnectGeneration=null;this.onStatus('下线尚未确认，请同步当前连接');}
+   throw error;
+  }
+  if(generation!==this.generation)return false;
+  this.onEvent({type:'phase',phase:'offline',epoch:this.epoch});this.onStatus('已下线');return true;
+ }
  refresh(){this.close();this.onEvent({type:'phase',phase:'reconnecting'});this.onStatus('正在重新读取权威状态；不会重发游戏操作');this.openEvents(this.generation)}
  async fault(ms=1500){return this.post('/api/fault',{outage_ms:ms})}
  close(){clearTimeout(this.reconnectTimer);this.generation++;this.source?.close();this.source=null;this.ready=false;this.pending.clear();this.motion.clear();this.ownerRevision=null;this.ownerPets={};this.queue=Promise.resolve()}

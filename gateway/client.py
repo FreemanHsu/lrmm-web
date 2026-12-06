@@ -56,10 +56,12 @@ class GameClient:
         self._self_heal_identity=None;self._self_heal_zone=None
         self._connecting=False;self._closed=False;self._close_wait_incomplete=False
         self.manager_login_result=None;self.on_login_status=lambda data:None
+        self.character_selector=None;self._closed_event=asyncio.Event()
     async def connect(self):
         if self._connecting:raise ProtocolError('Client connection is already active')
         self._connecting=True;self._closed=False;self._close_wait_incomplete=False;self.manager_login_result=None
         self._self_heal_identity=None;self._self_heal_zone=None
+        self._closed_event.clear()
         try:
             await self._connect()
         finally:
@@ -152,15 +154,69 @@ class GameClient:
             finally:self._connecting=False
         if self._close_wait_incomplete:raise ProtocolError('Template query cleanup incomplete')
         return result
+    async def _select_on_manager(self,manager):
+        """Wait for a player choice on this authenticated Manager connection.
+
+        The independent Manager receive task detects disconnects and consumes
+        only validated queued09 notifications. Cancellation closes neither a
+        different client nor a replacement lobby; the session owns shutdown.
+        """
+        from manager_notifications import guild_mark_notice
+        choose=asyncio.create_task(self.character_selector(copy.deepcopy(self.characters)))
+        closed=asyncio.create_task(self._closed_event.wait())
+        receive=None;notifications=0;transferred=False
+        try:
+            while True:
+                if receive is None:receive=asyncio.create_task(manager.recv(90))
+                done,_=await asyncio.wait((choose,closed,receive),return_when=asyncio.FIRST_COMPLETED)
+                if closed in done or self._closed:raise ProtocolError('Character selection connection closed')
+                if receive in done:
+                    body,_=receive.result();receive=None
+                    if body:
+                        if body[0]!=9:raise ProtocolError('Unexpected character selection notification')
+                        guild_mark_notice(body);notifications+=1
+                        if notifications>64:raise ProtocolError('Too many Manager notifications')
+                if choose in done:
+                    selected=choose.result()
+                    if type(selected)is not dict or set(selected)!={'slot','name'} or type(selected['slot'])is not int or type(selected['name'])is not str:
+                        raise ProtocolError('Invalid character selection')
+                    chosen=next((a for a in self.characters if a['slot']==selected['slot'] and a['name']==selected['name']),None)
+                    if chosen is None:raise LoginRejected('Selected character was not found')
+                    if not 0<=chosen['slot']<=2 or not chosen['name'] or '\0' in chosen['name'] or '\ufffd' in chosen['name'] or len(chosen['name'].encode('gb18030'))>12:
+                        raise ProtocolError('Invalid selected character identity')
+                    self.character_name=chosen['name']
+                    # A read may already own a frame header. Transfer it to
+                    # the06 response loop instead of cancelling a partial frame.
+                    transferred=True
+                    return chosen,receive,notifications
+        finally:
+            tasks=[task for task in (choose,closed,None if transferred else receive) if task is not None]
+            for task in tasks:task.cancel()
+            await asyncio.gather(*tasks,return_exceptions=True)
+
     async def _connect(self):
         manager,uid,user=await self._authenticate_manager()
-        chosen=next((a for a in self.characters if a['name']==self.character_name),None)
-        if chosen is None:raise LoginRejected('Configured existing character was not found')
-        self.character=chosen;slot=chosen['slot'];manager.envelope=uid+bytes([slot])
-        await manager.send(bytes([6,slot])+chosen['name'].encode('gb18030').ljust(13,b'\0'),True)
-        while True:
-            b,_=await manager.recv()
-            if b and b[0]==6:break
+        pending_receive=None;notifications=0
+        if self.character_selector is not None:
+            chosen,pending_receive,notifications=await self._select_on_manager(manager)
+        else:chosen=next((a for a in self.characters if a['name']==self.character_name),None)
+        try:
+            if chosen is None:raise LoginRejected('Configured existing character was not found')
+            self.character=chosen;slot=chosen['slot'];manager.envelope=uid+bytes([slot])
+            await manager.send(bytes([6,slot])+chosen['name'].encode('gb18030').ljust(13,b'\0'),True,guard=lambda:not self._closed)
+            while True:
+                if pending_receive is not None:
+                    b,_=await pending_receive;pending_receive=None
+                else:b,_=await manager.recv()
+                if self._closed:raise ProtocolError('Character selection connection closed')
+                if b and b[0]==6:break
+                if b and self.character_selector is not None:
+                    from manager_notifications import guild_mark_notice
+                    guild_mark_notice(b);notifications+=1
+                    if notifications>64:raise ProtocolError('Too many Manager notifications')
+        finally:
+            if pending_receive is not None:
+                pending_receive.cancel();await asyncio.gather(pending_receive,return_exceptions=True)
         if len(b)!=13 or b[1]!=0:raise LoginRejected('Character entry rejected')
         port=int.from_bytes(b[6:8],'little');index=b[8];ticket=b[9:13];await manager.close()
         async def enter_zone(port,index,ticket):
@@ -235,7 +291,7 @@ class GameClient:
         if cancelled:raise asyncio.CancelledError()
         raise ProtocolError('Self-heal send failed')
     async def close(self):
-        self._closed=True;self._self_heal_identity=None;self._self_heal_zone=None
+        self._closed=True;self._closed_event.set();self._self_heal_identity=None;self._self_heal_zone=None
         # Revoke every writer before awaiting any shutdown. One stalled login
         # transport must not retain the Manager/Zone connection or its account.
         failed=False

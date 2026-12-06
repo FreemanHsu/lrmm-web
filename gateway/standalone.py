@@ -24,28 +24,30 @@ from npc_policy import POLICY,capabilities
 from navigation_blocks import apply_npc_block
 from pet_snapshot import PetSnapshot
 from owner_pet_session import OwnerPetSession
+from character_selection_session import CharacterSelectionSession
 from owner_move_plan import build_owner_move_plan
 from core_pickup import CorePickup,core_pickup_request
 from movement_guard import reported_near
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(OwnerPetSession,InventoryHistory,InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
+class StandaloneBridge(CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
   self.desired=False;self.ready=False;self.retry=0;self.seen=set();self.loaded=False;self.entry_generation=0
   self.packet_counts={};self.fault_until=0;self.request_lock=asyncio.Lock();self.move_timeout=None
-  self.dropped_old_updates=0;self.characters=[]
+  self.dropped_old_updates=0;self.characters=[];self.last_connection_close=None
   self.transition=None;self.transitions=[];self.dialog=None;self.dialog_session=DialogSession()
   self.capture_packets=capture_packets
   self.inventory_intent=None;self.inventory_requests={}
-  self.init_inventory_history()
+  self.init_inventory_history();self.init_character_selection()
   self.pet_snapshot=PetSnapshot();self.skill_change_resync=False;self.init_skill_session();self.init_owner_pet_session()
   self.gold_context=None;self.init_shop_session();self.init_shop_purchase()
   self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
  def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
  def set_phase(self,phase,**data):
+  if phase!='selecting':self.invalidate_character_selection()
   self.phase=phase
   if phase!='online':
    self.entry_generation+=1
@@ -63,27 +65,42 @@ class StandaloneBridge(OwnerPetSession,InventoryHistory,InventoryTransferSession
  def state(self):
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
    'epoch':self.epoch,'retry':self.retry,'world':self.world,'characters':self.characters,
+   'character_selection':copy.deepcopy(self.character_selection),
    'latest':list(self.latest.values()),'bridge_ms':now(),'map':self.world['map']if self.world else None,
    'delay_ms':self.delay_ms,'pending':self.pending,'metrics':self.metrics[-40:],
    'last_event_id':self.serial,'dropped_old_updates':self.dropped_old_updates,
    'transition':self.transition,'transitions':self.transitions,'dialog':self.dialog,'npc_session':self.dialog_session.view(),'npc_capabilities':capabilities(),'shop_session':self.shop_session.view(),'shop_capabilities':shop_capabilities(),'packet_counts':self.packet_counts,
-   'transport':{'manager_login_result':getattr(self.client,'manager_login_result',None),'zone_port':getattr(self.client,'zone_port',None),'zone_connections':getattr(self.client,'zone_connections',0),'handoffs':getattr(self.client,'handoffs',[])}}
+   'transport':{'last_close':copy.deepcopy(self.last_connection_close),'manager_login_result':getattr(self.client,'manager_login_result',None),'zone_port':getattr(self.client,'zone_port',None),'zone_connections':getattr(self.client,'zone_connections',0),'handoffs':getattr(self.client,'handoffs',[])}}
  def trace(self,direction,role,opcode,size):
   # No packet contents, session IDs, passwords, or tickets in logs/API.
   key=f'{role}:{direction}:{opcode}';self.packet_counts[key]=self.packet_counts.get(key,0)+1
   if role!='zone' or opcode in (0x65,0x64,0x66,0x69,0xa6,0xa7,0xb0,0xb1):self.emit('protocol',direction=direction,role=role,opcode=opcode,bytes=size)
- async def login(self):
-  if self.runner and not self.runner.done():return
-  self.init_inventory_history()
-  self.desired=True;self.runner=asyncio.create_task(self.run_session())
- async def logout(self):
-  self.desired=False;self.epoch+=1
-  if self.runner:
-   self.runner.cancel();await asyncio.gather(self.runner,return_exceptions=True);self.runner=None
-  self.client=None;self.world=None;self.latest={};self.metrics=[];self.delay_ms=0
-  self.dialog=None;self.dialog_session=DialogSession()
-  self.set_phase('offline')
-  self.init_inventory_history()
+ async def login(self,select_character=False):
+  if type(select_character)is not bool:raise ValueError('无效选角登录方式')
+  async with self.request_lock:
+   if self.runner and not self.runner.done():
+    if select_character!=self._manual_character_selection:raise ValueError('已有连接正在使用，请先正常退出')
+    return
+   self.invalidate_character_selection();self._selected_character=None
+   self._manual_character_selection=select_character
+   self.init_inventory_history()
+   self.desired=True;self.runner=asyncio.create_task(self.run_session())
+ async def logout(self,selection_guard=None):
+  async with self.request_lock:
+   if selection_guard is not None:
+    obj=selection_guard;context=self._character_selection_context
+    if (type(obj)is not dict or set(obj)!={'epoch','selection_id'}
+        or type(obj['epoch'])is not int or type(obj['selection_id'])is not int
+        or obj['epoch']!=self.epoch or not self._character_selection_current(context)
+        or obj['selection_id']!=context[2]):raise ValueError('旧选角窗口不能取消当前连接，请同步状态')
+   self.desired=False;self.epoch+=1;self.invalidate_character_selection()
+   if self.runner:
+    self.runner.cancel();await asyncio.gather(self.runner,return_exceptions=True);self.runner=None
+   self._selected_character=None;self._manual_character_selection=False
+   self.client=None;self.world=None;self.latest={};self.metrics=[];self.delay_ms=0
+   self.dialog=None;self.dialog_session=DialogSession()
+   self.set_phase('offline')
+   self.init_inventory_history()
  async def run_session(self):
   failures=0
   while self.desired:
@@ -98,8 +115,14 @@ class StandaloneBridge(OwnerPetSession,InventoryHistory,InventoryTransferSession
    packet_owner=[]
    async def packet(b,t,owner=packet_owner):
     if owner and self.client is owner[0]:await self.on_packet(b,t)
+   attempt_epoch=self.epoch
    client=GameClient(packet,self.set_phase,self.trace);self.client=client
    packet_owner.append(client)
+   if self._manual_character_selection:
+    async def selector(rows,owner=client,epoch=self.epoch):
+     if self.client is not owner or self.epoch!=epoch or not self.desired:raise ProtocolError('Character selection session changed')
+     return await self.choose_character(owner,rows)
+    client.character_selector=selector
    def login_status(data,owner=packet_owner):
     if owner and self.client is owner[0]:self.emit('login_status',**data)
    client.on_login_status=login_status
@@ -114,8 +137,15 @@ class StandaloneBridge(OwnerPetSession,InventoryHistory,InventoryTransferSession
     traceback.print_exc();self.desired=False
     self.set_phase('failed',reason='Internal '+type(error).__name__);break
    finally:
-    await client.close()
-    if self.client is client:self.client=None
+    closed=False
+    try:
+     await client.close();closed=getattr(client,'_close_wait_incomplete',True) is False
+    finally:
+     if self.client is client:
+      roles=[getattr(c,'role',None) for c in getattr(client,'connections',[])]
+      self.last_connection_close={'epoch':attempt_epoch,'complete':closed,
+       'roles':[r for r in roles if r in ('login','manager','zone')]}
+      self.client=None
    if failures>=6:
     self.desired=False;self.set_phase('failed',reason='Repeated login or transport failures');break
    if self.desired:await asyncio.sleep(min(8,2**(failures-1)))
@@ -629,6 +659,10 @@ class StandaloneBridge(OwnerPetSession,InventoryHistory,InventoryTransferSession
      if uncertain:self.publish_dialog(uncertain);self.reconcile_inventory()
    self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
+  if path=='/api/characters/select':return await self.select_character(obj)
+  if path=='/api/characters/cancel':
+   if type(obj)is not dict:raise ValueError('无效选角取消请求')
+   await self.logout(selection_guard=obj);return {'offline':True,'epoch':self.epoch}
   if path=='/api/inventory/transfer':return await self.transfer_inventory(obj)
   if path=='/api/shop/buy-one':return await self.buy_shop_item(obj)
   if path in ('/api/shop/open','/api/shop/close'):return await self.shop_action(path,obj)
@@ -721,7 +755,9 @@ class StandaloneBridge(OwnerPetSession,InventoryHistory,InventoryTransferSession
            'npc_key':npc['key'],'expected_resource':npc['resource']}
    if choice==2:intent.update(choice=2,revision=self.dialog_session.dialog.get('revision') if self.dialog_session.dialog else None)
    return await self.npc_action('/api/npc/open' if choice==1 else '/api/npc/select',intent)
-  if path=='/api/login':await self.login();return {'started':True,'epoch':self.epoch}
+  if path=='/api/login':
+   if type(obj)is not dict or obj and (set(obj)!={'select_character'} or obj['select_character'] is not True):raise ValueError('无效登录请求')
+   await self.login(select_character=bool(obj));return {'started':True,'epoch':self.epoch}
   if path=='/api/logout':await self.logout();return {'offline':True}
   if path=='/api/fault':
    if not self.ready or not self.client or not self.client.zone:raise ValueError('请先独立登录')

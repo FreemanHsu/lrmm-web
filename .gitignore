@@ -35,3 +35,5 @@ web/*
 !web/selfheal-presentation.js
 
 !web/shop-ui.js
+
+!web/character-selection-ui.js

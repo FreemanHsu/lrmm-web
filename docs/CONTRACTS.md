@@ -145,3 +145,12 @@ GameClient.close先同步关闭所有writer、撤销身份/写权限，再并行
 
 
 T153实际查询差异：DB_Handle_MyGameData在02后另排09公会标记列表，03响应与09不保证跨线程总顺序。creation_templates等待03时严格识别09：gms_num:u8/more:0或1/count:u16LE+count×3B，当前server每块count<=600；只返回摘要kind/gms_num/more/entry_count，不记原始包，不声称完成guild序列/创建门禁。最多64条通知、主体30秒保持有界，未知opcode仍拒绝；03未赋值尾仍丢弃。T150第一轮真实查询正因先到09严格退出而失败，全部关闭/offline4保持，报告保留；必须修复后另冻结提交与源摘要再测，不改写旧失败。
+
+## T156–T158 玩家选角入口（当前实施契约）
+既有空body /api/login 保留配置角色直接入图；新 /api/login body严格{select_character:true}表示认证后停在原Manager角色列表供玩家选择，不创建/删除/入Zone。选角在同一Manager连接进行，不为每次点击重认证。GameClient新增可选character_selector异步回调，输入独立当前characters数组，返回严格{slot,name}并与认证列表精确匹配后仅一次原06；默认无回调的老路径保持。等待选择时并行读取Manager断线/有界09通知，只有严格已知通知可消费，不能丢未知状态；取消时终止自有等待。
+公开state.character_selection以及SSE type=character_selection携selection字段：null或{epoch,selection_id,status:'waiting'|'submitted',characters:[当前原02完整公开角色记录]}。selection_id为会话对象内单调正整数，epoch/slot整数严格，角色slot0..2/name原字节可往返<=12。POST /api/characters/select严格{epoch,selection_id,slot,name}，只当前selecting/client/epoch/selection_id、原列表对应slot/name才提交future；不发送用户提供的其他字段/虚构角色。提交后status submitted，重复或旧选择不得重发06；错误不悄悄转配置默认角色。
+选择会固定本正常游戏会话的slot/name；自动恢复重新取得02必须仍精确匹配该身份，不能选择同名异槽或切回配置角色。手动logout/新login清除固定身份。phase切走/连接替换取消旧选择future，迟到HTTP/回调无效。取消直接正常logout关闭自有Manager；只读选角等待不产生资产操作。网页刷新可从真实state恢复等待，不重新login。
+root负责client.py/standalone.py/live-connection.js/world-player.js/index.html接线与回归。T156只写character_selection_session.py及独立tests/task；T157只写character-selection-ui.js与独立JS测试/task；T158仅研究下一步创建draft接口，暂不占文件写入。角色创建不在此选角改动里偷发05，完整创建/空槽资产/名称非ASCII/27与28字节差异继续保留矩阵。
+
+
+T159主审修复：正常选择完成不能cancel可能已消费包头的Manager.recv；未完成read task与已收09计数移交同一连接06等待，直到完整处理原帧，所有已知09共最多64；未知包严格拒绝。取消/失败后不复用连接才cancel read。disconnect在HTTP await前关闭旧页面stream/递增generation，旧hydrate不能恢复ready；仅当前generation收到明确logout成功才投影offline，旧response不能清新页面。选择面板的取消使用POST /api/characters/cancel严格{epoch,selection_id}，在同一request_lock内验证当前lobby后正常logout；JSON null、旧tab/id/epoch不能走无条件logout。旧普通退出/api/logout {}保留兼容。state.transport.last_close={epoch,complete,roles}只记录自有attempt close返回且无不完整标记，未确认不能冒充关闭完成。网页新增“同步当前连接”只GET config/state/SSE、不重新login；页面reload后用此正常入口恢复同epoch选择。

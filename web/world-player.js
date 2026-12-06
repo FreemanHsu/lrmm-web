@@ -5,7 +5,7 @@ const worlds=window.MAP_WORLDS,clips=window.INA_ANIMATIONS.actors,N=window.World
 const avatar=new window.AvatarRenderer(window.LRMM_AVATARS);window.liveAvatar=avatar;
 const effects=new window.EffectRenderer(window.LRMM_EFFECTS);window.liveEffects=effects;
 const selfHeal=new window.SelfHealPresentation(window.LRMM_SELF_HEAL);window.selfHealPresentation=selfHeal;
-let healContext=null,healSnapshotTerminal=null;
+let healContext=null,healSnapshotTerminal=null,characterSelectionPhase='offline';
 // User preference stays local; enabling sound never replays an earlier cast.
 try{el('sound-enabled').checked=localStorage.getItem('lrmm.sound.enabled')==='true';const volume=Number(localStorage.getItem('lrmm.sound.volume')??'0.5');if(Number.isFinite(volume)&&volume>=0&&volume<=1)el('sound-volume').value=String(volume)}catch(_){}
 function soundSettings(){const enabled=el('sound-enabled').checked,volume=Number(el('sound-volume').value);selfHeal.setSoundEnabled(enabled);selfHeal.setVolume(volume);try{localStorage.setItem('lrmm.sound.enabled',String(enabled));localStorage.setItem('lrmm.sound.volume',String(volume))}catch(_){} }
@@ -44,7 +44,7 @@ async function switchMap(id,valid=()=>true){
  }catch(error){if(token===loadGeneration){el('map').value=data.map;el('status').textContent='地图加载失败，保留当前地图：'+error.message}throw error}
 }
 const liveControls=['map','planner','movement-budget','pet-delay','reset','replay','pause'];
-function liveUI(enabled){liveMode=enabled;for(const id of liveControls)el(id).disabled=enabled;el('live-connect').disabled=enabled;el('live-disconnect').disabled=!enabled;el('live-delay').disabled=!enabled}
+function liveUI(enabled){liveMode=enabled;for(const id of liveControls)el(id).disabled=enabled;el('live-connect').disabled=enabled;el('character-login').disabled=enabled;el('live-disconnect').disabled=!enabled;el('live-delay').disabled=!enabled}
 function networkStatus(message){el('network-status').textContent=message}
 async function hydrateLive(state,valid=()=>true){
  healContext=null;healSnapshotTerminal=null;selfHeal.reset(null);
@@ -103,6 +103,12 @@ function upsertRemote(e){
  remoteActors.set(e.key,r);
 }
 function liveEvent(e){
+ if(e.type==='phase'){
+  characterSelectionPhase=e.phase;
+  window.characterSelectionUI?.setState(e.state||{phase:e.phase,epoch:e.epoch??live.epoch,character_selection:null});
+ }else if(e.type==='character_selection'){
+  window.characterSelectionUI?.setState({phase:characterSelectionPhase,epoch:e.epoch,character_selection:e.selection});
+ }
  if(e.type==='owner_pets')ownerPetActors(e);
  const oldSkill=liveWorld?.skill_operation;
  window.gameplay?.event(e);window.inventoryTransferUI?.event(e);
@@ -113,7 +119,7 @@ function liveEvent(e){
  if(e.type==='combat'&&e.source===`3:${liveWorld?.player.entity_id}`||e.type==='entity_state'&&e.key===`3:${liveWorld?.player.entity_id}`&&e.status===1||e.type==='vitals'&&e.actor_kind===3&&e.index===10&&e.value===0)selfHeal.cancelPose();
  if(e.type==='phase'){
   if(e.phase!=='online'){el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;selfHeal.reset(null);effects.active(false);avatar.clear();el('appearance-status').textContent='连接变化，等待服务器外观状态';travelGeneration++;paused=true;accumulator=0;if(e.phase==='transitioning'){liveWorld=null;remoteActors.clear()}if(liveMode)el('status').textContent='连接未就绪，已暂停移动；重新入图后替换旧状态';}
-  el('live-connect').disabled=!['offline','failed'].includes(e.phase);el('live-disconnect').disabled=e.phase==='offline';
+  el('live-connect').disabled=!['offline','failed'].includes(e.phase);el('character-login').disabled=!['offline','failed'].includes(e.phase);el('live-disconnect').disabled=e.phase==='offline';
   el('live-fault').disabled=e.phase!=='online';
  }else if(e.type==='ready'){effects.active(true)}
  else if((e.type==='inventory'||e.type==='equipment_delta'&&e.scope==='own'&&e.actor===liveWorld?.player.entity_id&&e.epoch===live.epoch)&&liveWorld){
@@ -134,7 +140,19 @@ live=new window.LiveConnection(hydrateLive,liveUpdate,networkStatus,liveEvent);
 // A BFCache return restores JavaScript objects, but must re-read server state.
 window.addEventListener('pageshow',e=>{if(e.persisted&&liveMode)live.refresh()});
 el('live-connect').onclick=async()=>{try{if(location.protocol!=='http:')throw Error('请通过本机协议网关的 HTTP 地址打开后连接');el('planner').value='native';await live.connect()}catch(e){networkStatus(e.message)}};
-el('live-disconnect').onclick=async()=>{try{await live.disconnect();el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;selfHeal.reset(null);liveUI(false);liveWorld=null;nav.setNpcBlocks([]);window.gameplay?.clear();window.npcUI?.clear();window.shopUI?.clear();window.inventoryTransferUI?.clear();paused=false;reset();el('session-status').textContent='';el('live-fault').disabled=true;networkStatus('已退出在线预览并释放独立游戏会话')}catch(e){networkStatus('下线尚未确认：'+e.message)}};
+async function disconnectOnline(selection=null){if(await live.disconnect(selection)===false)return;el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;selfHeal.reset(null);liveUI(false);liveWorld=null;nav.setNpcBlocks([]);window.gameplay?.clear();window.npcUI?.clear();window.shopUI?.clear();window.inventoryTransferUI?.clear();paused=false;reset();el('session-status').textContent='';el('live-fault').disabled=true;networkStatus('已退出在线预览并释放独立游戏会话')}
+el('live-disconnect').onclick=()=>disconnectOnline().catch(e=>networkStatus('下线尚未确认：'+e.message));
+window.characterSelectionUI=new window.CharacterSelectionUI({container:el('character-selection'),
+ onSelect:body=>{if(body.epoch!==live.epoch||live.ready)throw Error('角色列表已变化，请刷新状态');return live.post('/api/characters/select',body)},
+ onCancel:disconnectOnline});
+el('character-login').onclick=async()=>{
+ try{
+  if(location.protocol!=='http:')throw Error('请通过本机协议网关的 HTTP 地址打开后连接');
+  el('character-login').disabled=true;el('live-connect').disabled=true;
+  el('planner').value='native';await live.connect({selectCharacter:true});
+ }catch(e){networkStatus(e.message);el('character-login').disabled=live.ready;el('live-connect').disabled=live.ready}
+};
+el('live-refresh').onclick=()=>live.attach().catch(e=>networkStatus('同步尚未完成：'+e.message));
 el('live-fault').onclick=()=>live.fault().catch(e=>networkStatus(e.message));
 el('live-talk').onclick=()=>live.post('/api/teleporter',{choice:1,epoch:live.epoch}).catch(e=>networkStatus(e.message));
 async function travelToTeleporter(coast=false){
