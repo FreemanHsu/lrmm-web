@@ -15,7 +15,7 @@
 SELECT idx,type,birth_zone_idx,birth_zone_x,birth_zone_y FROM S_Data.s_npc WHERE birth_zone_idx=57 AND type=4 ORDER BY idx;
 ```
 
-不加额外 schema/count/账号/资产查询。SQL 无 LIMIT，以保持分派的精确语句；传输累计上限65536B、每阶段时间边界、单console 50秒、全任务180秒。工具仅接受0..64条完整5列数字行，idx严格递增唯一/u16、type4、zone57、坐标u8；64为工具安全上限，不是预设NPC数量。NULL、负数、漏列、多列、杂项警告、重复、乱序、越界均拒绝。零行是零行观察，不暗示某个资源或存在两个实体。
+不加额外 schema/count/账号/资产查询。SQL 无 LIMIT，以保持分派的精确语句；传输累计上限65536B、每阶段时间边界、单console 50秒、全任务180秒。工具仅接受0..64条完整5列数字行，idx唯一/u16（root后续纠正排序假设，见下）、type4、zone57、坐标u8；64为工具安全上限，不是预设NPC数量。NULL、负数、漏列、多列、杂项警告、重复、乱序、越界均拒绝。零行是零行观察，不暗示某个资源或存在两个实体。
 
 ## 安全边界
 
@@ -48,3 +48,5 @@ python3 -B tools/check_pet_revive_deployment.py \
 
 ## Root 首轮实际失败与最小诊断补丁
 04e64d8/摘要99250a…1150实际01两console完成并退出、五次offline5/close4采样一致，失败发生在配置本地校验或最后source guard前；8源当前指纹均一致。原报告未保留配置行，因此不能推测字段或放宽限制。root仅新增固定失败枚举、字段名和单个u32范围数字诊断（无原行/异常文本），并将source_guard/配置校验阶段独立记录。该数字仅固定公开NPC配置失败值，绝非已验配置；全部原门禁保留，下一次执行另冻结并登记。失败原报告保留evidence/t220-pet-revive-deployment-01.json。
+
+第二轮4cfd1e0明确失败为configuration_validation/idx_order_or_duplicate，第三行idx16，两console已正常退出；无凭据/原行外泄。先前schema只核列名，没有核idx SQL类型/排序规则，强制数字递增缺乏依据。root改为保留相同固定ORDER BY查询、逐项u16范围及唯一性校验，最后本地按数字canonical sort；不放宽重复/字段/坐标/数量等限制。新增词法式顺序1,118,16与反序测试、原数据不变和跨序重复拒绝；此为工具假设修正，不更改游戏或数据库，也不声称真实SQL类型已知。失败02仍原样保留。

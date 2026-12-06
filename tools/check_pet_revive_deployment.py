@@ -30,6 +30,7 @@ FIELDS = ('idx', 'type', 'birth_zone_idx', 'birth_zone_x', 'birth_zone_y')
 LIMITS = [
     'Root lease, gateway PID and loaded commit are attestations, not locks or process verification.',
     'Only the fixed map57/type4 five-column SELECT and three fixed image paths are read.',
+    'Numeric NPC order is canonicalized locally; SQL column collation/type is not assumed.',
     'Zero through 64 validated rows are allowed; 64 is a safety bound, not an expected NPC count.',
     'Fixed historical Zone PIDs must still match; no process discovery or replacement is attempted.',
     'Image hashes do not establish map routing, Lua VM state or loaded NPC configuration.',
@@ -70,13 +71,13 @@ class NPCValidationError(ValueError):
 def validate_npcs(rows):
     if type(rows) is not list or len(rows) > MAX_ROWS:
         raise NPCValidationError('row_count_or_type')
-    clean, previous = [], -1
+    clean, seen = [], set()
     for position, row in enumerate(rows):
         if type(row) is not list or len(row) != 5 or not all(type(v) is int for v in row):
             raise NPCValidationError('row_shape', position)
         idx, kind, zone, x, y = row
         checks = ((0 <= idx < 65536, 'idx_domain', 'idx', idx),
-                  (previous < idx, 'idx_order_or_duplicate', 'idx', idx),
+                  (idx not in seen, 'duplicate_idx', 'idx', idx),
                   (kind == 4, 'type_mismatch', 'type', kind),
                   (zone == 57, 'zone_mismatch', 'birth_zone_idx', zone),
                   (0 <= x <= 255, 'coordinate_domain', 'birth_zone_x', x),
@@ -84,9 +85,9 @@ def validate_npcs(rows):
         for valid, reason, field, value in checks:
             if not valid:
                 raise NPCValidationError(reason, position, field, value)
-        previous = idx
+        seen.add(idx)
         clean.append(dict(zip(FIELDS, row)))
-    return clean
+    return sorted(clean, key=lambda row: row['idx'])
 
 
 def validate_images(rows):

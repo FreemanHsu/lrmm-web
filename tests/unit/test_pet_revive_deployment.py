@@ -69,13 +69,24 @@ class DeploymentTests(unittest.TestCase):
                     [[1, 4.0, 57, 0, 0]], [[1, 4, 57, 256, 0]], [[1, 4, 57, -1, 0]],
                     [[65536, 4, 57, 0, 0]], [[-1, 4, 57, 0, 0]], [[1, 4, 58, 0, 0]],
                     [[1, 2, 57, 0, 0]], [[1, 4, 57, 0]], [[1, 4, 57, 0, 0, 0]],
-                    [[1, 4, 57, 0, 0]] * 2, list(reversed(rows))):
+                    [[1, 4, 57, 0, 0]] * 2):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 check.validate_npcs(bad)
 
+    def test_sql_order_is_not_assumed_numeric_but_ids_remain_unique(self):
+        # ORDER BY an unverified column type may be lexical, e.g. 1,118,16.
+        rows = [[1,4,57,10,11],[118,4,57,12,13],[16,4,57,14,15]]
+        before = copy.deepcopy(rows)
+        self.assertEqual([r['idx'] for r in check.validate_npcs(rows)],[1,16,118])
+        self.assertEqual(rows,before)
+        self.assertEqual(check.validate_npcs(list(reversed(rows))),check.validate_npcs(rows))
+        with self.assertRaises(check.NPCValidationError) as caught:
+            check.validate_npcs(rows+[rows[0]])
+        self.assertEqual(caught.exception.diagnostic['reason'],'duplicate_idx')
+
     def test_fixed_field_diagnostics_never_publish_configuration(self):
         vectors = (([[65536,4,57,0,0]], 'idx_domain', 'idx', 65536),
-                   ([[1,4,57,0,0],[1,4,57,0,0]], 'idx_order_or_duplicate', 'idx', 1),
+                   ([[1,4,57,0,0],[1,4,57,0,0]], 'duplicate_idx', 'idx', 1),
                    ([[1,2,57,0,0]], 'type_mismatch', 'type', 2),
                    ([[1,4,58,0,0]], 'zone_mismatch', 'birth_zone_idx', 58),
                    ([[1,4,57,256,0]], 'coordinate_domain', 'birth_zone_x', 256),
