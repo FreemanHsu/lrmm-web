@@ -16,9 +16,14 @@ spec.loader.exec_module(probe)
 class CoreRecoveryProbe(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         await test_core_session.CoreSession.asyncSetUp(self)
+        # Shared setup feeds the original 67 records through the dispatcher;
+        # the probe must retain that same private client/world/zone context.
         state = self.b.__dict__
         self.b = probe.Probe()
         self.b.__dict__.update(state)
+        self.assertTrue(self.b._owner_pet_current())
+        self.assertEqual(set(self.b.owner_pets.snapshot()['records']),
+                         set(self.b.world['pets']))
         self.output = patch.object(probe, 'OUT', Path(self.tmp.name))
         self.output.start()
         self.b.intent = copy.deepcopy(self.obj)
@@ -40,6 +45,11 @@ class CoreRecoveryProbe(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(cut['packet'], self.wire.hex())
         self.assertEqual(cut['operation']['status'], 'pending')
         self.assertEqual(cut['new_pet'], self.b.world['pets']['1:3'])
+        current = self.b.owner_pets.snapshot()['records']['1:3']
+        self.assertEqual(cut['new_pet']['generation'], current['generation'])
+        self.assertEqual(cut['new_pet']['origin'], current['projection']['origin'])
+        self.assertEqual(cut['new_pet']['origin']['record_hex'], self.wire[1:].hex())
+        self.assertEqual(cut['new_pet']['provenance'], 'packet')
         self.assertFalse(cut['own_87_applied'])
         self.assertIn('4', self.b.world['drops'])
         self.assertEqual(self.sent, [b'\x81\x04\0'])

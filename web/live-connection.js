@@ -2,18 +2,54 @@
 (function(root){
 'use strict';
 const phaseNames={offline:'已下线',login:'独立登录中',characters:'读取角色列表',entering:'同步入图状态',transitioning:'正在切图，等待服务器重新同步',online:'独立会话在线',reconnecting:'连接中断，正在重新登录',failed:'重试已停止，请检查测试服后重新登录'};
+const ownerError=()=>{throw Error('Invalid owner pet state')};
+const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+const integer=(value,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(value)&&value>=min&&value<=max;
+const copy=value=>JSON.parse(JSON.stringify(value));
+function ownerActor(actor){
+ if(!object(actor)||!integer(actor.slot,1,3)||!integer(actor.generation,1)||!integer(actor.motion_revision,0)
+  ||('active_slot' in actor&&actor.active_slot!==actor.slot-1)
+  ||![actor.cell,actor.target].every(cell=>Array.isArray(cell)&&cell.length===2&&cell.every(v=>integer(v,0,255))))ownerError();
+}
+function ownerRoster(pets,motion){
+ if(!object(pets))ownerError();
+ const active=new Map();
+ for(const [key,row] of Object.entries(pets)){
+  if(!object(row)||!integer(row.storage,0,1)||!integer(row.slot,0,row.storage===0?2:19)
+   ||key!==`${row.storage}:${row.slot}`||!integer(row.generation,1))ownerError();
+  if(row.storage===0)active.set(row.slot+1,row.generation);
+ }
+ for(const [slot,actor] of motion){
+  if(slot===0)continue;
+  ownerActor(actor);
+  if(actor.slot!==slot||active.get(slot)!==actor.generation)ownerError();
+  active.delete(slot);
+ }
+ if(active.size)ownerError();
+}
 class LiveConnection {
- constructor(onState,onUpdate,onStatus,onEvent=()=>{}){Object.assign(this,{onState,onUpdate,onStatus,onEvent,source:null,ready:false,metrics:[],lastId:0,generation:0,offset:0,pending:new Set(),received:[],motion:new Map(),epoch:0,slots:[],queue:Promise.resolve()})}
+ constructor(onState,onUpdate,onStatus,onEvent=()=>{}){Object.assign(this,{onState,onUpdate,onStatus,onEvent,source:null,ready:false,metrics:[],lastId:0,generation:0,offset:0,pending:new Set(),received:[],motion:new Map(),ownerRevision:null,ownerPets:{},epoch:0,slots:[],queue:Promise.resolve()})}
  bridgeNow(){return performance.now()+this.offset}
  async get(path){const begin=performance.now(),r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error('本机协议网关不可用');const data=await r.json();if(data.bridge_ms)this.offset=data.bridge_ms-(begin+performance.now())/2;return data}
  async post(path,data){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Bridge-Token':this.token},body:JSON.stringify(data)});const value=await r.json();if(!r.ok){const error=Error(value.error||'协议网关拒绝请求');error.serverRejected=true;throw error}return value}
  async sync(state,generation,valid=()=>true){
   if(generation!==this.generation||!valid())return;
+  // A snapshot is the baseline for owner deltas. Validate before changing even
+  // readiness or pending state, and detach it from onState's input object.
+  let ownerRevision=null,ownerPets={},latest=state.latest;
+  if(state.world&&Object.hasOwn(state.world,'pet_roster_revision')){
+   ownerRevision=state.world.pet_roster_revision;
+   if(!integer(ownerRevision,0)||!Array.isArray(latest)||latest.some(u=>!object(u)||!integer(u.slot,0,3))
+    ||new Set(latest.map(u=>u.slot)).size!==latest.length)ownerError();
+   ownerRoster(state.world.pets,new Map(latest.map(u=>[u.slot,u])));
+   ownerPets=copy(state.world.pets);latest=copy(latest);
+  }
   this.mode=state.mode||'legacy';this.epoch=state.epoch||0;this.ready=false;this.pending.clear();this.metrics=state.metrics;this.received=[];
-  this.slots=state.latest.map(u=>u.slot).sort((a,b)=>a-b);
-  this.targets=new Map(state.latest.map(u=>[u.slot,u.target]));
-  this.motion=new Map(state.latest.map(u=>[u.slot,u]));
-  this.motionTargetsSeen=new Set(state.latest.filter(u=>u.slot===0).map(u=>JSON.stringify(u.target)));
+  this.ownerRevision=ownerRevision;this.ownerPets=ownerPets;
+  this.slots=latest.map(u=>u.slot).sort((a,b)=>a-b);
+  this.targets=new Map(latest.map(u=>[u.slot,u.target]));
+  this.motion=new Map(latest.map(u=>[u.slot,u]));
+  this.motionTargetsSeen=new Set(latest.filter(u=>u.slot===0).map(u=>JSON.stringify(u.target)));
   this.clockAnchor=state.world?.clock||this.metrics.reduce((a,b)=>!a||b.rtt_ms<a.rtt_ms?b:a,null);
   this.onEvent({type:'phase',phase:state.phase||(state.ready?'online':'offline'),state});
   if(state.ready){
@@ -58,9 +94,40 @@ class LiveConnection {
  }
  async event(e,generation=this.generation,valid=()=>true){
   if(generation!==this.generation||!valid())return;
+  if(e.type==='owner_pets'){
+   if(e.id<=this.lastId||!this.ready||e.epoch!==this.epoch||this.ownerRevision===null)return;
+   if(!integer(e.revision,0))ownerError();
+   if(e.revision<=this.ownerRevision)return;
+   if(![e.actors_added,e.actors_removed,e.pending_cancelled_slots].every(Array.isArray))ownerError();
+   const motion=new Map(this.motion),removed=new Set(),added=new Set(),cancelled=new Set();
+   for(const actor of e.actors_removed){
+    if(!object(actor)||!integer(actor.slot,1,3)||!integer(actor.generation,1)||removed.has(actor.slot)
+     ||motion.get(actor.slot)?.generation!==actor.generation)ownerError();
+    removed.add(actor.slot);motion.delete(actor.slot);
+   }
+   for(const actor of e.actors_added){
+    ownerActor(actor);
+    if(added.has(actor.slot)||motion.has(actor.slot)
+     ||(removed.has(actor.slot)&&actor.generation<=this.motion.get(actor.slot).generation))ownerError();
+    added.add(actor.slot);motion.set(actor.slot,actor);
+   }
+   for(const slot of e.pending_cancelled_slots){
+    if(!integer(slot,1,3)||!removed.has(slot)||cancelled.has(slot))ownerError();
+    cancelled.add(slot);
+   }
+   ownerRoster(e.pets,motion);
+   const pets=copy(e.pets);
+   for(const slot of added)motion.set(slot,copy(motion.get(slot)));
+   this.motion=motion;this.targets=new Map([...motion].map(([slot,actor])=>[slot,actor.target]));
+   this.slots=[...motion.keys()].sort((a,b)=>a-b);this.ownerRevision=e.revision;this.ownerPets=pets;
+   // Local waits can precede POST delivery or differ from the server's pending
+   // set. Every retired actor cancels its local wait, without acknowledging it.
+   for(const slot of removed)this.pending.delete(slot);
+   this.lastId=e.id;this.onEvent(e);return;
+  }
   if(e.id<=this.lastId)return;this.lastId=e.id;
   if(e.epoch!==undefined&&e.epoch<this.epoch)return;
-  if(['equipment_delta','player_stats','skills_state','skill_operation','gold','shop_session','shop_operation'].includes(e.type)&&e.epoch!==this.epoch)return;
+  if(['equipment_delta','player_stats','skills_state','skill_operation','gold','shop_session','shop_operation','pet_notice'].includes(e.type)&&e.epoch!==this.epoch)return;
   if(e.type==='snapshot'){await this.sync(e.state,generation,valid);return}
   if(e.type==='phase'){
    this.epoch=e.epoch;if(e.phase!=='online'){this.ready=false;this.pending.clear();this.motion.clear()}
@@ -71,20 +138,40 @@ class LiveConnection {
    this.metrics.push({request_id:e.request_id,rtt_ms:e.rtt_ms,received_ms:e.received_ms,server_tick:e.deadline});this.metrics=this.metrics.slice(-40);
   }
   if(e.type==='attack_requested'&&e.actor===3&&this.motion.has(0))Object.assign(this.motion.get(0),{position_valid:false,position_requires_resync:true});
-  if(e.type==='update'&&this.ready){this.motion.set(e.slot,e);if(e.slot===0)this.motionTargetsSeen?.add(JSON.stringify(e.target));this.targets.set(e.slot,e.target);this.onUpdate(e);this.pending.delete(e.slot);this.received.push({...e,applied_bridge_ms:this.bridgeNow()});this.received=this.received.slice(-200)}
-  else if(['entity','entity_removed','entity_state','speed','dialog','npc_session','npc_blocks','pet','pet_snapshot','inventory','inventory_delta','inventory_operation','equipment_delta','player_stats','skills_state','skill_operation','gold','shop_session','shop_operation','system_message','drop','drop_removed','pickup','pickup_requested','pickup_unconfirmed','combat','vitals','attack_requested','attack_stopped'].includes(e.type)&&this.ready)this.onEvent(e);
+  if(e.type==='update'&&this.ready){
+   const current=this.motion.get(e.slot);
+   if(!current)return;
+   if(current.generation!==undefined&&(e.epoch!==this.epoch||e.generation!==current.generation
+    ||!integer(e.motion_revision,0)||e.motion_revision<=(current.motion_revision??0)))return;
+   this.motion.set(e.slot,e);if(e.slot===0)this.motionTargetsSeen?.add(JSON.stringify(e.target));this.targets.set(e.slot,e.target);this.onUpdate(e);this.pending.delete(e.slot);this.received.push({...e,applied_bridge_ms:this.bridgeNow()});this.received=this.received.slice(-200)
+  }
+  else if(['entity','entity_removed','entity_state','speed','dialog','npc_session','npc_blocks','pet','pet_snapshot','inventory','inventory_delta','inventory_operation','equipment_delta','player_stats','skills_state','skill_operation','gold','shop_session','shop_operation','system_message','pet_notice','drop','drop_removed','pickup','pickup_requested','pickup_unconfirmed','combat','vitals','attack_requested','attack_stopped'].includes(e.type)&&this.ready)this.onEvent(e);
  }
  serverNow(){const a=this.clockAnchor;return a?(a.server_tick+this.bridgeNow()-a.received_ms+(a.source==='map_entry'?0:a.rtt_ms/2))>>>0:0}
  async move(targets){
   if(!this.ready)throw Error('连接未就绪，等待重新入图');if(this.pending.size)throw Error('正在等待上一条移动确认');
-  const generation=this.generation,epoch=this.epoch;this.pending=new Set(this.slots.filter((slot,i)=>JSON.stringify(this.targets.get(slot))!==JSON.stringify(targets[i])));
-  try{return await this.post('/api/move',{targets,epoch})}catch(e){if(generation===this.generation&&epoch===this.epoch)this.pending.clear();throw e}
+  const generation=this.generation,epoch=this.epoch;
+  let data={targets,epoch},participants=this.slots;
+  if(this.ownerRevision!==null){
+   if(!Array.isArray(targets)||targets.length!==this.slots.length||targets.some(p=>!Array.isArray(p)||p.length!==2||p.some(v=>!integer(v,0,255))))throw Error('无效移动目标');
+   const actors=[];
+   for(const [index,slot] of this.slots.entries()){
+    const motion=this.motion.get(slot),pet=slot?this.ownerPets[`0:${slot-1}`]:null;
+    if(slot&&(!pet||![0,1].includes(pet.variant)))throw Error('当前宠物形态尚不支持共同移动');
+    if(slot&&pet.variant===1)continue;
+    if(!motion||!integer(motion.generation,0)||slot&&pet.generation!==motion.generation)throw Error('宠物状态已变化，请重新同步');
+    actors.push({slot,generation:motion.generation,target:[...targets[index]]});
+   }
+   data={actors,epoch};participants=actors.map(a=>a.slot);
+  }
+  this.pending=new Set(participants.filter(slot=>JSON.stringify(this.targets.get(slot))!==JSON.stringify(targets[this.slots.indexOf(slot)])));
+  try{return await this.post('/api/move',data)}catch(e){if(generation===this.generation&&epoch===this.epoch)this.pending.clear();throw e}
  }
  async delay(ms){return this.post('/api/delay',{ms})}
  async disconnect(){if(this.mode==='standalone')await this.post('/api/logout',{});this.close()}
  refresh(){this.close();this.onEvent({type:'phase',phase:'reconnecting'});this.onStatus('正在重新读取权威状态；不会重发游戏操作');this.openEvents(this.generation)}
  async fault(ms=1500){return this.post('/api/fault',{outage_ms:ms})}
- close(){clearTimeout(this.reconnectTimer);this.generation++;this.source?.close();this.source=null;this.ready=false;this.pending.clear();this.motion.clear();this.queue=Promise.resolve()}
+ close(){clearTimeout(this.reconnectTimer);this.generation++;this.source?.close();this.source=null;this.ready=false;this.pending.clear();this.motion.clear();this.ownerRevision=null;this.ownerPets={};this.queue=Promise.resolve()}
 }
 root.LiveConnection=LiveConnection;
 })(window);

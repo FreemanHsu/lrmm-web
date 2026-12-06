@@ -59,6 +59,32 @@ class PetLifecycle:
                 'retired': {key: record.public()
                             for key, record in state.retired.items()}}
 
+    def observe_state(self, active_slot, status, epoch, sequence):
+        """Apply caller-attributed state only to a currently active generation.
+
+        The caller owns 6E parsing and owner identity checks. Unlike private
+        BC/BD, a public state event cannot be attributed to a retired pet.
+        """
+        _integer(epoch, 'epoch')
+        _integer(sequence, 'sequence')
+        state = self._state
+        if epoch != self._epoch or (state.last_sequence is not None
+                                   and sequence <= state.last_sequence):
+            return None
+        _integer(active_slot, 'active slot')
+        if not 0 <= active_slot <= 2:
+            raise ValueError('Invalid pet lifecycle active slot')
+        key = f'0:{active_slot}'
+        if key not in state.records:
+            raise ValueError('Unknown active pet state source')
+        source = state.records[key]
+        projection = source.projection.updated_state(status)
+        records = dict(state.records)
+        records[key] = _Record(source.generation, projection)
+        self._state = _State(records, state.retired, state.next_generation,
+                             state.revision + 1, sequence)
+        return None
+
     def apply(self, body, epoch, sequence):
         _integer(epoch, 'epoch')
         _integer(sequence, 'sequence')

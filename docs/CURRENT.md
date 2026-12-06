@@ -3,7 +3,7 @@
 
 ## 当前代码与验收
 - 仓库/分支：/Users/jun/Repos/lrmm-web，codex/1707-complete-client；无remote/适用AGENTS。旧Documents仅研究，配置与缓存可用、不入Git。
-- HEAD abd24c5：真实恢复只读页面工具；4039a98：自动恢复transfer历史前后端；34a07f9：pet BD纯模型；3324f24：旧T118/T120/T121实证；78c1e40：纯pet lifecycle。当前backend加载abd24c5。
+- HEAD 54ca64e：OwnerPetSession适配已主审提交；fcf3a9e为CorePickup生命周期基线。ff50fc4：稀疏pet实际槽渲染修复+未接线OwnerMovePlan；712Python+全部JS通过，t131-t132-offline.json。abd24c5：真实恢复只读页面工具；4039a98：自动恢复transfer历史前后端；34a07f9：pet BD纯模型；3324f24：旧T118/T120/T121实证；78c1e40：纯pet lifecycle。当前backend加载abd24c5。
 - 最近默认685Python+全部JS，地图未跳过；t124-final-offline.json。随后T128新增8纯helper测试、原8partial探针测试root通过。T124 UI36groups、T126离线真实Chrome13截图/17坏历史/API0通过。
 - T099用户唯一明确授权806×1/100GP购买已真实执行并SQL保存，T115复核；T113正常split/merge+SQL、T117复核；T118 source85-only恢复/T120 split保存/T121独立merge/T120 merged、T123复核通过。T118旧实验后续重登曾characters重试一次，原因未知。
 - 新T128 abd24c5实服再次单83 source85-only拆1；自动恢复world.inventory_previous旧unconfirmed，Chrome实际GET初始/刷新/重载显示旧未确认+985/1，0POST/WS/error，清理完整。Probe发经济操作，浏览器只读，非SSE增量验收；本次无额外认证重试。新split32 SQL→独立T121新merge单83双85/cache/409/refresh/正常重登→merged31 SQL全部通过。证据t128-history-live、t128-merge-live、t128-split/merged-save；T130独立复核通过。
@@ -11,15 +11,16 @@
 
 ## 运行、角色与资产
 - 当前无游戏/SQL租约，T128序列已结束释放。自有HTTP PID8446、parent8440 scripts/start.sh、工具87910（仅线索），127.0.0.1:18800；cwd已核，加载abd24c5。旧2490/2479已离线后停止并清理自有隧道。
-- HTTP最近offline epoch4、readyfalse/connectedfalse。Probe自己的epoch5是另一计数器。任何操作前重新核实际进程/state，不能照抄历史工具号/epoch。
+- HTTP本轮重新只读核验仍offline epoch4、readyfalse/connectedfalse；lsof确认8446监听loopback18800/cwd本仓库、父8440。Probe自己的epoch5是另一计数器。任何操作前重新核实际进程/state，不能照抄历史工具号/epoch。
 - 最后角色arlen1707，111/(176,116)，gold4172224835，8宠（原6+自然419口袋1:3/1:4）。31物品=20袋+11装备；3704槽18×986，79空；806槽17×1/serial7716259040861298689，未使用/出售。6162槽5×1、107槽6×3、170槽10×1，原重要宠物/装备未操作。
 - 最新t128-merged-save SQL全部31原item稳定字段/serial、8pet查询字段/serial/位置与T113基线一致；仅原duration允许自然变化，选定3704/806 duration0。console已退出。不是全数据库列或完整120字节pet不变的声明。
 
 ## 活跃任务与归属
 - root负责所有公共接口/主接线/矩阵/集成/归档/真实操作。已完成agent不再写源，不能擅自实服。
-- T130已完成独立复核并冻结。T131仅owner_move_plan.py/对应unit/任务单；T132仅gameplay-ui.js的pet/pos及必要类内helper、对应新JS测试/任务单。root独占其余公共接线。
-- T129已交付仅研究任务单，root复验通过，待提交。T128代码已提交并冻结，真实证据现由root归档。
-- 后续宠物接线先明确真实slot/generation与动作参与者契约，再分派独立文件；不让短期agent同时改standalone/world-player等公共文件。
+- T130–T134已完成主审和提交；T137 dispatcher与T138旧fixture适配已交付，root审阅后纳入当前离线回归。全部仅离线宠物控制，未实服。
+- root T135接线已实现：owner dispatcher、core生命周期基线、版本化延迟运动、共同72移动/停止、写锁pet代际、动态前端动作清理与攻击await守卫。T136传输已主审修正本地pending取消并纳入；root补明确actors API。T139独审发现3缺陷均已修复并复验；T140真实Chrome离线10场景通过，生产冻结待提交。
+- 修复后默认检查794 Python+全部JS通过，地图与轨迹未跳过，raw var/t135-reviewed-default-tests.log；源指纹docs/evidence/t135-owner-pet-offline.json。首次接线756 tests有47error/1failure，主要旧fake client缺zone/直接填pets缺生命周期及旧91不支持假设；已按真实入口和新已确认语义修fixture，保留失败var/t135-integration-tests.log。第一次模块调用缺PYTHONPATH亦已纠正，非产品测试通过。
+- T139/T140/T141已交付主审：三缺陷/状态投影修复、离线Chrome及回归归档完成。T140最终04的8截图/报告与3次先前报告保留docs/evidence/t140-owner-pet-browser。当前仅T142准备test_owner_pet_live.py与helper tests及任务单，禁止实服执行；root将持唯一真实操作权运行。
 
 ## 授权与边界
 - 用户本次唯一806/100游戏GP授权已用完，不能再买第二件；T101第二笔partial未执行。普通3704拆合无消耗，可按持续授权调度；未知结果仅同步，不重发/自动补偿。
@@ -28,6 +29,6 @@
 - 历史提示仅同一自动恢复链内最近未确认transfer；手动退出/新登录清除，非永久账本。其它move/use/core/购买各自历史UI仍按矩阵保留。
 
 ## 下一步
-1. 完成T130独立复核、提交本次真实历史提示验收证据和最终资产；整体goal保持active。
-2. 接pet lifecycle到主人状态与动作：真实active槽/generation、53撤除与旧延迟更新、8F显示seed非伪坐标；修72空槽/variant参与集合和前端index误映射，然后召唤收回意图/交互/真实可逆验证。
+1. 提交T135集成；主审T142只读真实Chrome工具，重新核自有网关offline后协调加载本次代码，运行真实登录/宠物快照/刷新/正常重登，最终正常退出。尚不执行宠物管理/经济。整体goal保持active。
+2. 在当前被动生命周期/动作接线验证后，实现明确召唤收回意图和正常UI；按T103条件使用已证明可逆的自然取得普通测试宠，单操作权安排真实验证及serial/存档核对。不得操作旧重要宠物。
 3. 原客户端全功能入口/全地图/成长/其它技能/装备经济/任务活动/多账号社交/Windows关键对照/长时多浏览器仍未完成；逐依赖推进，不把小里程碑当整体完成。

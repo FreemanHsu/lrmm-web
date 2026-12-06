@@ -1,0 +1,20 @@
+{
+  "original": "var/t140-owner-pet-browser-04",
+  "files": {
+    "01-sparse-slot3-offline-synthetic.png": "b693cad458d74ac57733f9fc1154e19745b329e147e755edbef379982a6c173c",
+    "02-detail-switch-offline-synthetic.png": "d2ea24a0d2dc73e1f687cf3fe05f7cab86dadfd9d1e27e03a06cacc15c6444a1",
+    "03-stats-preserve-route-offline-synthetic.png": "3eb9c88396927ee1737c208440762297c9ce1df1213e20c116415fe0a05ee19c",
+    "04-remove-clear-offline-synthetic.png": "3627f522a2ed4d7216a5699fce8b9799abf4fc94f146b0a2c9481dd7f83bdd70",
+    "05-reused-current-generation-moves-offline-synthetic.png": "592d8b0ea2bb9dc25b0976a4bb7fc90ee50218cc112f1955d8b1b132c1790430",
+    "06-snapshot-refresh-offline-synthetic.png": "6806f832db9a1ef2ba4046c44dc2b49cbb792d62af3085e6b5a27b8996a382e0",
+    "07-death-persists-offline-synthetic.png": "9eb5af17ee345b1e2c8e64d52aa7950b837006cdceb7700c53d018cbbeec99af",
+    "08-attack-normal-target-update-offline-synthetic.png": "7ecdff253893f214421b15259c12f548d66eefab5d371551a53036a0c8b17e49",
+    "report.json": "2af849175ce35795be52174ec8ae423d5454d04f39b59b64c91aff30ce7301db",
+    "visual-review.json": "7a4d6fb91cfe1fc19a266977d140e31e308ce99abe37fa4e63e30d900dd0bacb",
+    "prior-run-01-report.json": "e8a16a85dcf1eeed9cc0bb4abaee2a4692e6b6a7fcaae1cd10a0c4a64e4a8875",
+    "prior-run-02-report.json": "623b0db547967a0e7f6b2a45454cf168bf392cf8e1e7f9746baa46076e64f7b1",
+    "prior-run-03-report.json": "9a347e88de3ca7a5c058e6f2bea7b48b880a605aad584e49544d9519c3220b26"
+  },
+  "root_review": "T139 code review plus root source/steps/cleanup review; inspected removal and death screenshots and checked all banner pixels. Actual browser is offline/synthetic, not SSE or game acceptance.",
+  "prior_runs": "01 sandbox bind EPERM; 02 synthetic budget0 could not move; 03 behavior passed but some screenshot banners not composited. Final04 fixes harness only."
+}

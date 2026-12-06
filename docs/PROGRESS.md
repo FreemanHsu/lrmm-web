@@ -123,3 +123,7 @@ T118–T120准备批次已提交：source85-only拆分探针、PetView真实orig
 
 ## T124–T128 恢复历史提示修复及实服
 4039a98新增独立只读world.inventory_previous，自动恢复新66展示旧transfer未确认/冲突，不混入当前request cache或锁，不倒填ACK；手动退出/新登录清除，未知角色不显示。685Python+全部JS（transfer36groups）、T126真实离线Chrome通过。abd24c5实际再做一次source85-only拆1，Chrome只读真实GET首次/refresh/reload显示未确认及当前985+1，0POST/WS/error；正常重登和32行split SQL后，另行新merge单83双85/31行SQL通过。最终HTTP8446 offline4，全部保护资产保持。仅该恢复历史子范围通过，不等于永久操作账本或完整经济。T125宠物BD纯模型与T129原动作/72空槽规则已主复核，尚待主人容器/动作/管理接线。
+
+
+### 主人宠物生命周期与动作接线（T135–T141，离线验收）
+真实slot/generation贯穿主人67/控制/BC/BD/6E投影、核心拾取基线、稀疏72共同移动/停止、写锁守卫、动态页面动作和旧攻击循环。T139独审发现并复验修复写后成员变化丢超时、死亡状态被覆盖、正常目标更新误取消3项缺陷。修复后794 Python及全部默认JS通过；真实Chrome离线10场景、8截图、0真实API/WS通过。见[t135证据](evidence/t135-owner-pet-offline.json)、[T139复核](tasks/T139-pet-integration-review.md)、[T140浏览器](evidence/t140-owner-pet-browser/report.json)。召唤/收回意图、按钮、真实管理及存档尚未验收；整体目标未完成。当前状态仍以CURRENT为准。

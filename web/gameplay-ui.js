@@ -14,7 +14,7 @@ class GameplayUI {
   document.getElementById('battle-attack').onclick=()=>this.run(()=>this.attack());
   document.getElementById('battle-stop').onclick=()=>this.run(async()=>{this.generation++;await this.post('/api/stop',{});this.note('停止攻击请求已发送')});
   document.getElementById('drop-pickup').onclick=()=>this.run(()=>this.pickup());
-  document.getElementById('monster-list').onchange=e=>{this.selected=e.target.value||null;this.paint()};
+  document.getElementById('monster-list').onchange=e=>{this.generation++;this.selected=e.target.value||null;this.paint()};
   document.getElementById('drop-list').onchange=e=>this.selectDrop(e.target.value);
   document.getElementById('drop-cancel').onclick=()=>{this.generation++;this.selectedDrop=null;this.selectedDropSnapshot=null;this.note(this.world?.inventory_operation?.status==='pending'?'已离开选择；已发送的请求仍等待服务器确认，不能撤销。':'已取消选择与自动接近；未发送新的拾取请求。');this.paint()};
   document.getElementById('inventory-use-hp').onclick=()=>this.run(()=>this.useHp());
@@ -41,6 +41,18 @@ class GameplayUI {
   if(e.type==='gold'){if(e.epoch!==this.v.live.epoch||!Number.isInteger(e.gold)||e.gold<0||e.gold>0xffffffff)return;w.player.gold=e.gold}
   if(e.type==='skills_state'){w.skills=e.skills.map(row=>({...row}));w.skill_points=e.skill_points;w.skills_snapshot_complete=e.complete===true}
   if(e.type==='pet')w.pets[`${e.pet.storage}:${e.pet.slot}`]=e.pet;
+  if(e.type==='owner_pets'){
+   if(!this.v.live.ready||e.epoch!==this.v.live.epoch||!Number.isSafeInteger(e.revision)||e.revision<1||e.revision<=(w.pet_roster_revision??0))return;
+   for(const removed of e.actors_removed){
+    const active=removed.slot-1,key=`${active}:${w.player.entity_id}`;
+    this.fighting.delete(active);this.attacks.delete(key);this.hits=this.hits.filter(hit=>hit.source!==key&&hit.target!==key);
+   }
+   const selected=w.pets[this.selectedPet],next=e.pets[this.selectedPet];
+   if(selected&&(!next||next.generation!==selected.generation))this.selectedPet=null;
+   w.pets=structuredClone(e.pets);w.pet_roster_revision=e.revision;
+   this.petDetail();
+  }
+  if(e.type==='pet_notice')this.note('服务器返回宠物提示；状态以同步的宠物栏为准。');
   if(e.type==='pet_snapshot')w.pets_snapshot_complete=e.complete===true;
   if(e.type==='equipment_delta'){
    let equipment=null;
@@ -59,7 +71,7 @@ class GameplayUI {
   if(e.type==='pickup_unconfirmed'){delete w.pickup_pending[e.drop_id];this.note(e.message)}
   if(e.type==='attack_requested'){w.combat.target=e.target;this.fighting.add(e.actor)}
   if(e.type==='attack_stopped'){w.combat.target=null;this.fighting.clear()}
-  if(e.type==='entity_removed'&&e.key===this.selected){this.selected=null;w.combat.target=null;this.fighting.clear()}
+  if(e.type==='entity_removed'&&e.key===this.selected){this.generation++;this.selected=null;w.combat.target=null;this.fighting.clear()}
   if(e.type==='entity'&&e.entity.key===w.combat.target&&e.entity.status===1){w.combat.target=null;this.fighting.clear();this.note(`${this.name(e.entity.resource)}已死亡，攻击结束。`)}
   if(e.type==='entity_state'){
    const [kind,id]=e.key.split(':').map(Number);if(id===w.player.entity_id&&kind<=3){const a=kind===3?w.player:w.pets[`0:${kind}`];if(a){a.status=e.status;if(e.status===1)a.hp=0}}
@@ -73,9 +85,16 @@ class GameplayUI {
  }
  actorName(key){const [kind,id]=key.split(':').map(Number);if(id===this.world?.player.entity_id&&kind<=3)return kind===3?'角色':`宠物 ${kind+1}`;const e=this.world?.entities[key];return e?this.name(e.resource):key}
  async attack(){
-  const target=this.selected,e=this.world?.entities[target];if(!e||e.kind!==4||e.status===1||e.hp===0)throw Error('请选择存活的怪物');
-  this.generation++;await this.post('/api/attack',{target,actor:3});
-  if(document.getElementById('pets-attack').checked)for(const p of Object.values(this.world.pets).filter(p=>p.storage===0&&p.hp>0))await this.post('/api/attack',{target,actor:p.slot});
+  const world=this.world,target=this.selected,e=world?.entities[target];if(!e||e.kind!==4||e.status===1||e.hp===0)throw Error('请选择存活的怪物');
+  const generation=++this.generation,epoch=this.v.live.epoch,stream=this.v.live.generation,resource=e.resource;
+  const pets=document.getElementById('pets-attack').checked?Object.values(world.pets).filter(p=>p.storage===0&&p.hp>0).map(p=>({slot:p.slot,generation:p.generation})):[];
+  const check=()=>{const current=world.entities[target];if(this.world!==world||this.generation!==generation||this.v.live.epoch!==epoch||this.v.live.generation!==stream||!this.v.live.ready||this.selected!==target||!current||current.kind!==4||current.resource!==resource||current.status===1||current.hp===0)throw Error('会话或目标已变化，后续攻击已取消')};
+  check();await this.post('/api/attack',{target,actor:3});check();
+  for(const p of pets){
+   const current=world.pets[`0:${p.slot}`];
+   if(!current||current.generation!==p.generation||current.hp<=0)throw Error('出战宠物已变化，后续攻击已取消');
+   await this.post('/api/attack',{target,actor:p.slot,...(p.generation===undefined?{}:{generation:p.generation})});check();
+  }
   this.note('普通攻击已请求；接近、命中、伤害及死亡由服务器决定。');
  }
  corePositionReady(drop){
@@ -265,7 +284,7 @@ class GameplayUI {
  overlay(){for(const {selection,canvas} of this.petIconNodes)if(selection.tint==='random16_mod65535'&&canvas.isConnected)this.coreIcons.render(selection,canvas);const now=performance.now(),ctx=this.ctx,c=this.v.camera;this.hits=this.hits.filter(e=>now-e.time<1200);for(const e of this.hits){const p=this.pos(e.target);if(!p)continue;ctx.fillStyle=e.target.startsWith('4:')?'#ffe193':'#ff9b9b';ctx.font='bold 20px system-ui';ctx.fillText(e.damage?'-'+e.damage:'MISS',p.x-c.x,p.y-c.y-60-(now-e.time)/25)}}
  pickAt(x,y){if(!this.world||!this.v.live.ready)return false;
   const monsters=Object.values(this.world.entities).filter(e=>e.kind===4).map(e=>({e,p:this.pos(e.key)})).filter(({p})=>p&&Math.abs(p.x-x)<32&&y>p.y-80&&y<p.y+12).sort((a,b)=>Math.abs(a.p.y-y)-Math.abs(b.p.y-y));
-  if(monsters.length){this.selected=monsters[0].e.key;this.paint();return true}
+  if(monsters.length){this.generation++;this.selected=monsters[0].e.key;this.paint();return true}
   const drops=Object.values(this.world.drops).filter(d=>{const p=WorldNavigation.gridToWorld(...d.cell);return Math.abs(p.x-x)<24&&Math.abs(p.y-y)<30});if(drops.length){this.selectDrop(String(drops[0].id));return true}this.generation++;return false;
  }
 }

@@ -51,5 +51,96 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-
  await assert.rejects(transport.post('/api/core/pickup',{}),e=>e.serverRejected===true&&e.message==='local validation rejected');
  global.fetch=async()=>{throw Error('network interrupted')};
  await assert.rejects(transport.post('/api/core/pickup',{}),e=>e.serverRejected===undefined);
+ // T136: full owner rosters and sparse actor identity are one atomic projection.
+ const row=(storage,slot,generation)=>({storage,slot,generation,variant:0,stats:[1,2],origin:{slot},hp:42});
+ const actor=(slot,generation,motion_revision=0)=>({slot,generation,motion_revision,cell:[10,10],target:[10,10],budget:5});
+ const ownerState=()=>({...state,epoch:10,world:{...state.world,pet_roster_revision:1,pets:{'0:2':row(0,2,7),'1:4':row(1,4,8)}},latest:[{slot:0,generation:0,target:[10,10]},actor(3,7)]});
+ let ownerUpdates=[],ownerEvents=[],callbackState;
+ const owner=new window.LiveConnection(()=>{},e=>ownerUpdates.push(e),()=>{},e=>{
+  ownerEvents.push(e);
+  if(e.type==='owner_pets')callbackState={revision:owner.ownerRevision,slots:[...owner.slots],pending:[...owner.pending],pets:copy(owner.ownerPets)};
+ });
+ const copy=value=>JSON.parse(JSON.stringify(value));
+ const observed=()=>copy({revision:owner.ownerRevision,pets:owner.ownerPets,motion:[...owner.motion],targets:[...owner.targets],slots:owner.slots,pending:[...owner.pending],received:owner.received,lastId:owner.lastId,ready:owner.ready,epoch:owner.epoch,updates:ownerUpdates,events:ownerEvents});
+ const initial=ownerState();await owner.sync(initial,owner.generation);
+ assert.equal(owner.ownerRevision,1);assert.deepEqual(owner.slots,[0,3]);
+ initial.world.pets['0:2'].stats[0]=999;initial.latest[1].cell[0]=99;
+ assert.equal(owner.ownerPets['0:2'].stats[0],1);assert.equal(owner.motion.get(3).cell[0],10,'snapshot input cannot mutate transport copies');
+ const ownerEvent=(changes={})=>({type:'owner_pets',id:owner.lastId+1,epoch:10,revision:owner.ownerRevision+1,pets:copy(owner.ownerPets),actors_added:[],actors_removed:[],pending_cancelled_slots:[],...changes});
+ const beforeStats=owner.motion.get(3);owner.pending=new Set([0,3]);
+ const stats=ownerEvent();stats.pets['0:2'].hp=30;await owner.event(stats);
+ assert.equal(owner.motion.get(3),beforeStats,'same-generation stats preserve motion object and route');
+ assert.deepEqual([...owner.pending],[0,3]);assert.equal(owner.ownerPets['0:2'].hp,30);
+ stats.pets['0:2'].stats[0]=999;assert.equal(owner.ownerPets['0:2'].stats[0],1);
+ const malformed=[
+  e=>e.revision=true,e=>e.revision=Number.MAX_SAFE_INTEGER+1,e=>e.revision=2.5,
+  e=>e.pets=null,e=>e.pets=[],e=>e.pets['0:2'].slot=1,e=>e.pets['0:2'].generation=8,
+  e=>e.pets['1:4'].storage=2,e=>e.pets['1:4'].slot=20,e=>e.pets['1:4'].generation=0,
+  e=>e.actors_added=null,e=>e.actors_removed={},e=>e.pending_cancelled_slots=null,
+  e=>e.actors_removed=[{slot:3,generation:6}],e=>e.actors_removed=[{slot:0,generation:0}],
+  e=>e.actors_removed=[{slot:3,generation:7},{slot:3,generation:7}],
+  e=>e.actors_removed=[{slot:3,generation:7}], // active row left dangling
+  e=>e.actors_added=[actor(3,9)],e=>e.actors_added=[actor(2,9)],
+  e=>{delete e.pets['0:2']}, // motion left dangling
+  e=>e.pending_cancelled_slots=[3],e=>e.pending_cancelled_slots=[0],
+  e=>{e.actors_removed=[{slot:3,generation:7}];delete e.pets['0:2'];e.pending_cancelled_slots=[3,3]},
+  e=>{e.actors_removed=[{slot:3,generation:7}];e.actors_added=[actor(3,7)]},
+  e=>{e.pets['0:1']=row(0,1,9);e.actors_added=[actor(2,9),actor(2,9)]},
+  e=>{e.pets['0:1']=row(0,1,9);e.actors_added=[{...actor(2,9),motion_revision:-1}]},
+  e=>{e.pets['0:1']=row(0,1,9);e.actors_added=[{...actor(2,9),cell:[true,2]}]},
+ ];
+ for(const mutate of malformed){const event=ownerEvent(),before=observed();mutate(event);await assert.rejects(owner.event(event),{message:'Invalid owner pet state'});assert.deepEqual(observed(),before,'malformed owner delta must be atomic')}
+ for(const change of [{epoch:9},{epoch:11},{epoch:undefined},{revision:owner.ownerRevision},{revision:0}]){
+  const before=observed();await owner.event(ownerEvent({...change,pets:null}));assert.deepEqual(observed(),before,'stale owner event changes nothing');
+ }
+ for(const [generation,valid] of [[owner.generation-1,()=>true],[owner.generation,()=>false]]){
+  const before=observed();await owner.event(ownerEvent(),generation,valid);assert.deepEqual(observed(),before);
+ }
+ owner.ready=false;let before=observed();await owner.event(ownerEvent({pets:null}));assert.deepEqual(observed(),before);owner.ready=true;
+ const removal=ownerEvent({pets:{'1:4':row(1,4,8)},actors_removed:[{slot:3,generation:7}],pending_cancelled_slots:[3]});
+ await owner.event(removal);
+ assert.deepEqual(owner.slots,[0]);assert.equal(owner.motion.has(3),false);assert.equal(owner.targets.has(3),false);
+ assert.deepEqual([...owner.pending],[0]);assert.equal(owner.received.length,0);assert.equal(ownerUpdates.length,0,'removal is cancellation, never ACK');
+ assert.deepEqual(callbackState.slots,[0]);assert.deepEqual(callbackState.pending,[0]);assert.equal(callbackState.revision,owner.ownerRevision,'callbacks see committed state');
+ const reuse=ownerEvent({pets:{...owner.ownerPets,'0:2':row(0,2,9)},actors_added:[actor(3,9)]});await owner.event(reuse);
+ assert.deepEqual(owner.slots,[0,3]);reuse.actors_added[0].cell[0]=99;assert.equal(owner.motion.get(3).cell[0],10);
+ owner.pending.add(3);
+ const motionState=()=>copy({motion:[...owner.motion],targets:[...owner.targets],received:owner.received,pending:[...owner.pending],updates:ownerUpdates});
+ for(const changes of [{generation:7},{generation:undefined},{motion_revision:0},{motion_revision:-1},{motion_revision:true},{motion_revision:Number.MAX_SAFE_INTEGER+1},{epoch:9},{epoch:11},{epoch:undefined},{slot:2}]){
+  const prior=motionState();await owner.event({type:'update',id:owner.lastId+1,epoch:10,...actor(3,9,1),target:[15,15],...changes});assert.deepEqual(motionState(),prior,'obsolete motion cannot ACK or recreate a slot');
+ }
+ await owner.event({type:'update',id:owner.lastId+1,epoch:10,...actor(3,9,1),target:[15,15]});
+ assert.equal(ownerUpdates.length,1);assert.equal(owner.received.length,1);assert.deepEqual([...owner.pending],[0]);
+ before=motionState();await owner.event({type:'update',id:owner.lastId+1,epoch:10,...actor(3,9,1)});assert.deepEqual(motionState(),before);
+ await owner.event({type:'update',id:owner.lastId+1,epoch:10,slot:0,generation:0,motion_revision:1,target:[12,12]});
+ assert.equal(ownerUpdates.length,2);assert.equal(owner.pending.size,0,'initial owner generation zero accepts first revision');
+ const replacement=ownerEvent({pets:{'0:2':row(0,2,10)},actors_removed:[{slot:3,generation:9}],actors_added:[actor(3,10)]});
+ await owner.event(replacement);assert.equal(owner.motion.get(3).motion_revision,0);assert.equal(owner.motion.get(3).generation,10);
+ for(const mutate of [s=>s.world.pet_roster_revision=-1,s=>s.world.pets=null,s=>s.latest.push(actor(3,7)),s=>s.latest.pop(),s=>s.world.pets['0:2'].generation=99]){
+  const invalid=ownerState();mutate(invalid);const prior=observed();await assert.rejects(owner.sync(invalid,owner.generation),{message:'Invalid owner pet state'});assert.deepEqual(observed(),prior,'invalid snapshot leaves previous projection intact');
+ }
+ owner.close();assert.equal(owner.ownerRevision,null);assert.deepEqual(owner.ownerPets,{});assert.equal(owner.motion.size,0);assert.equal(owner.pending.size,0);
+ await owner.sync(state,owner.generation);assert.equal(owner.ownerRevision,null);assert.deepEqual(owner.ownerPets,{});
+ const updatesBefore=ownerUpdates.length;
+ await owner.event({type:'update',id:owner.lastId+1,epoch:1,slot:2,target:[20,20]});assert.equal(ownerUpdates.length,updatesBefore+1,'legacy existing motion remains compatible');
+ await owner.event({type:'update',id:owner.lastId+1,epoch:1,slot:9,target:[20,20]});assert.equal(owner.motion.has(9),false,'legacy unknown motion also stays absent');
+ await owner.event(ownerEvent({epoch:1}));assert.equal(owner.ownerRevision,null,'legacy snapshots do not opt into owner deltas');owner.close();
+ // Local pending exists before POST/server pending; the diagnostic server
+ // cancellation list can therefore be empty when an actor is removed.
+ let finishMove,localUpdates=0;
+ const localOnly=new window.LiveConnection(()=>{},()=>localUpdates++,()=>{}),localState=ownerState();
+ localState.world.pets['0:0']=row(0,0,11);localState.latest.push(actor(1,11));
+ await localOnly.sync(localState,localOnly.generation);
+ localOnly.post=()=>new Promise(resolve=>finishMove=resolve);
+ const moving=localOnly.move([[11,11],[12,12],[13,13]]);
+ assert.deepEqual([...localOnly.pending],[0,1,3],'move records local waits before the POST resolves');
+ const localPets=copy(localOnly.ownerPets);delete localPets['0:2'];
+ await localOnly.event({type:'owner_pets',id:1,epoch:10,revision:2,pets:localPets,actors_added:[],actors_removed:[{slot:3,generation:7}],pending_cancelled_slots:[]});
+ assert.deepEqual([...localOnly.pending],[0,1],'removal cancels the local wait even when the server cancellation list is empty');
+ await localOnly.event({type:'owner_pets',id:2,epoch:10,revision:3,pets:{...localPets,'0:2':row(0,2,12)},actors_added:[actor(3,12)],actors_removed:[],pending_cancelled_slots:[]});
+ assert.deepEqual(localOnly.slots,[0,1,3]);assert.deepEqual([...localOnly.pending],[0,1],'sparse slot reuse cannot inherit the old generation wait');
+ assert.equal(localOnly.received.length,0);assert.equal(localUpdates,0,'local cancellation and reuse do not manufacture ACKs');
+ finishMove({request_id:1});await moving;assert.deepEqual([...localOnly.pending],[0,1]);localOnly.close();
+ console.log('Owner pet transport: sparse snapshot, stats, removal/reuse, atomic malformed rejection, epoch/generation/revision isolation, legacy and close passed');
  console.log('Browser session: unchanged-pet ACK exclusion, disconnect freeze, epoch isolation, entry clock, SSE hydration races and snapshot retry passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

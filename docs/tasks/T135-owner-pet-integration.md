@@ -1,0 +1,26 @@
+# T135 主人宠物公共接线（root实施中）
+基线ff50fc4，root独占standalone/world-player/live-connection等公共文件；T133仅core_pickup适配已交待主审，T134仅owner_pet_session独占实现。尚无真实宠物管理操作，不宣称完整支持。
+
+已实现首项：authoritative_update在已存在motion有generation时带上该generation并递增motion_revision；延迟交付捕获epoch/client/world/zone/entry_generation/slot，若当前无该slot或版本不同拒绝。同代旧revision也不能越过较新包覆盖；未知slot不会新建actor。legacy无generation时保留旧字段形状，仍校验完整私有上下文。4项受控队列测试与4原standalone tests通过，包含6种私有边界、移除/复用、同代逆序及正常交付。原始收到的wire_update仍保留，丢弃仅针对页面延迟投影；这不能识别复用后才接收且无线代际的旧包。
+
+待接线顺序：
+1. 审查T133/T134，把新66 reset/非online invalidate及67/53/8F/8E/90/91/宠物BC/BD路由接入，原CorePickup只用原67作为新证据；共享入口改from_lifecycle，保护现有屏障。
+2. owner_pets事件接LiveConnection及world-player：真实motion slot/generation动态增删sim，BC/BD不重建路径；动态seed position_valid=false时仅显示推定，不作距离证明；移除同步清前端pending/选择/攻击。
+3. move/stop用OwnerMovePlan并在真实发送锁验证参与slot/generation/variant；前端请求明确actors。兼容旧请求仅考虑本entry从未发生动态active变化的安全窗口，不能在槽复用后凭长度接受旧意图，最终契约root落盘再实施。队形必须按activeSlot而非sim压缩index。
+4. 攻击循环与请求每次await后/写前核pet generation，不攻击复用槽的新宠。然后实现明确召唤/收回意图、正常UI和可逆实服验收。
+
+T128历史提示已实际验收但仅浏览器在恢复后开始GET hydrate/refresh/reload；不是已打开页面亲历中断、SSE增量或退出后DOM验证。当前自有HTTP8446加载abd24c5，后续磁盘改动不自动加载backend。暂无任何游戏/SQL操作权持有者。
+
+
+## 当前主集成与离线结果
+T133/T134已提交fcf3a9e/54ca64e；随后root实际完成上述1–4接线中的被动状态/动作/共同移动及攻击守卫。T136传输子任务已主审收紧：所有removed取消local pending，即使服务器cancelled为空；T137/T138旧fixture按真实私有上下文/67入口调整并增语义测试。召唤/收回意图及按钮仍待下一步。
+新增root test_owner_move_session7项、test_owner_motion_delivery4项、test_owner_pet_presentation与test_owner_move_transport：稀疏72字节、variant1省略、旧代请求与写锁变化拒绝、stop共用计划、动作路径保留/删除清理、旧update与await攻击隔离。首次presentation测试失败为VM跨realm对象prototype导致deepStrictEqual失败，改成JSON规范化比较值并保留独立引用断言，非改产品期望。首次unittest模块路径缺_paths已以PYTHONPATH=tests/unit正确重跑。
+首次默认756测试47 errors+1 failure保留var/t135-integration-tests.log；缺zone fakeclient与无lifecycle手写pets及旧91不支持假设导致，未降低生产守卫。新默认779Python+全部JS PASS，地图/轨迹未跳过，var/t135-integrated-default-tests.log；尚待T139独审与T140Chrome。无新的游戏/SQL操作。后端仍加载abd24c5，不能将磁盘新代码称实服通过。
+
+
+## 独立复核缺陷与修复
+T139发现并复现三项真实实现缺陷（初始140之前97目标测试仍通过）：写后53导致计划失效但未装timeout的剩余pending卡住；6E主人死亡状态被随后全量owner视图覆盖；普通同怪物HP/位置更新被误当对象换代取消宠物攻击。root均确认，保留T139初审FAIL与源哈希，不将779通过冒充无缺陷。
+修复一：原owned/ready且写后guard失效立即仅自身恢复。修复二：T141纯PetView.updated_state/PetLifecycle.observe_state经adapter严格6E主人身份接线，保持显式status和原证据；13新纯测试。修复三：当前目标kind/resource/存活检查替代对象引用；明确移除/重选递增操作代，阻止同key重新选中使旧循环复活。T139新增两个Python及JS复现成为回归。T140 Chrome脚本首次本地bind受sandbox EPERM，保留var/t140-owner-pet-browser-01；按规则升级独立随机loopback端口重新验证，不接18800。
+
+
+最终离线主审：T139三项问题修复后独立153Python+4JS通过，root默认794Python+全部配置JS通过，无地图/轨迹跳过。T140最终04 Chrome159实际10场景PASS，44static GET/0真实API/WS/JS错误，8张标记截图与失败/中间报告字节归档。证据docs/evidence/t135-owner-pet-offline.json与t140-owner-pet-browser/，所有生产源hash明确。root核验当前18800仍旧abd24c5 backend、offline epoch4、PID8446/cwd仓库、parent8440；未在本阶段实际登录或管理宠物。下一T142仅准备被动实服回归，root另调度操作权。

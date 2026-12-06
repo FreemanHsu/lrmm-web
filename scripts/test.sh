@@ -17,6 +17,9 @@ node tests/js/test_shop_ui.js
 node tests/js/test_npc_blocks.js
 node tests/js/test_core_ui.js
 node tests/js/test_pet_actor_slots.js
+node tests/js/test_owner_pet_presentation.js
+node tests/js/test_owner_move_transport.js
+node tests/js/test_owner_pet_review_regressions.js
 if [ -f web/core-icons/core-icons.json ]; then
  LRMM_CORE_ICON_ASSETS=web/core-icons node tests/js/test_core_icons.js
 else

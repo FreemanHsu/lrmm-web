@@ -1,0 +1,23 @@
+'use strict';
+const assert=require('node:assert/strict');global.window=global;require('../../web/live-connection.js');
+(async()=>{
+ const c=new LiveConnection(()=>{},()=>{},()=>{}),sent=[];
+ c.ready=true;c.epoch=8;c.ownerRevision=4;c.slots=[0,1,3];
+ c.ownerPets={'0:0':{storage:0,slot:0,generation:5,variant:0},'0:2':{storage:0,slot:2,generation:7,variant:0}};
+ c.motion=new Map([[0,{generation:0}],[1,{generation:5}],[3,{generation:7}]]);c.targets=new Map(c.slots.map(slot=>[slot,[10,10]]));
+ c.post=async(path,data)=>{sent.push({path,data});return {request_id:2}};
+ await c.move([[11,11],[12,12],[13,13]]);
+ assert.deepEqual(sent[0],{path:'/api/move',data:{epoch:8,actors:[{slot:0,generation:0,target:[11,11]},{slot:1,generation:5,target:[12,12]},{slot:3,generation:7,target:[13,13]}]}});
+ assert.deepEqual([...c.pending],[0,1,3]);c.pending.clear();
+ c.ownerPets['0:0'].variant=1;
+ await c.move([[11,11],[12,12],[13,13]]);
+ assert.deepEqual(sent[1].data.actors.map(a=>a.slot),[0,3]);assert.deepEqual([...c.pending],[0,3]);c.pending.clear();
+ c.ownerPets['0:0'].variant=2;
+ await assert.rejects(c.move([[11,11],[12,12],[13,13]]),/形态/);
+ c.ownerPets['0:0'].variant=0;c.motion.get(3).generation=6;
+ await assert.rejects(c.move([[11,11],[12,12],[13,13]]),/状态已变化/);
+ for(const targets of [[],[[true,10],[10,10],[10,10]],[[10,10],[10,10],[256,10]]])await assert.rejects(c.move(targets),/无效移动目标/);
+ assert.equal(sent.length,2);assert.equal(c.pending.size,0);
+ c.ownerRevision=null;await c.move([[11,11],[12,12],[13,13]]);assert.ok(sent[2].data.targets);assert.equal(sent[2].data.actors,undefined);
+ console.log('owner move transport: explicit sparse generations, variant membership, local rejection and legacy passed');
+})().catch(error=>{console.error(error);process.exitCode=1});

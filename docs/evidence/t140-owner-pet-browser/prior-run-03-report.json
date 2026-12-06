@@ -1,0 +1,185 @@
+{
+  "status": "passed",
+  "started_utc": "2026-12-06T19:42:21.593792+00:00",
+  "offline": true,
+  "synthetic": true,
+  "actual_browser": true,
+  "actual_game_server": false,
+  "source_sha256_start": {
+    "web/index.html": "42f75b72f74125b8dd804858066282fa2c0b3d12c1a5340b9c17b83f9703aa1d",
+    "web/world-player.js": "4ca069c547550e7c8a13b0f0254c85610f806d620a4f88e54d0f036716f17b14",
+    "web/live-connection.js": "dd2cbb30afe6fc1f4475f01545c4c70d1096c162366eb925cbe0d810637a3bf0",
+    "web/gameplay-ui.js": "7d3b3be38b1d210911b55c862cf4253396779ea27c46adaa617b7efb3717662b",
+    "web/navigation.js": "c9449344ffca4a3ec03312a57787143d8fc44cc0cc12597f8753f9c05468706a",
+    "gateway/standalone.py": "750e214d84566f8833eaec0e7382da1092d17b77406d62cdd525620528e2e5c4",
+    "gateway/owner_pet_session.py": "694db994c749208cb46edd125c16c0c5927d10e64cd56ed114d735823f840051",
+    "gateway/pet_view.py": "e844fcfb4f5920910066bf0c16cf15721e5460befd715c630e9d27fc569ab3a8",
+    "gateway/entry.py": "c9cbad163d607de0f98315a80f0b0cd82f34b373e9ca074a99d0c6281a4c3a8f",
+    "docs/CONTRACTS.md": "2defddc4c9f29e632992eb6492bfddbb18d95228f0decedb0364484ae798e1e0",
+    "tests/browser/test_skills_browser.py": "cf049471cf269f6fb8e0049bc4293c82561471bfbd3167f865a61f255c323309",
+    "tests/browser/test_owner_pet_browser.py": "b4b1963a2a63f1740defa93e62987b40cd162740c998a4b3e34c24ee265a9038",
+    "tests/fixtures/entry-packets.json": "b6231da1921141e97d115f110cf9e413300187c1eb11e3691fdaaebd148da63a",
+    "tests/fixtures/gameplay-fixture.json": "94d789eb788b79cbea5ba6de00cd8f3bc27fb8b8255f5babdd0403bb85c2217f",
+    "tests/fixtures/transition-entry-fixture.json": "9b192ebc74e1170fdf9e6636de2db47b38c0617c94200c9655f16c80904ac919"
+  },
+  "commit_start": "54ca64ec5907e8f9b9691648f8935f90f71c3827",
+  "steps": [
+    "Initial actual sync hydrates only player slot 0 and pet motion slot 3; absent slots 1/2 do not alias array index 0.",
+    "Real DOM pocket buttons switch detail from slot 0 to 1; removal closes obsolete detail immediately.",
+    "Synthetic BC stats update changes visible HP while preserving exact actor identity, route, segment, budget and transport motion object.",
+    "Synthetic 53 removes actor immediately, closes active detail, clears pet fighting/attack/hit state and slot 3 pending without manufacturing ACK; player pending survives.",
+    "Synthetic 8F reuses slot 3 with generation 21 and new actor; late old-generation and empty-slot updates have zero motion/ACK effect; owner projection seed has null deadline.",
+    "Current generation revision 1 reaches real sim.applyUpdate; deterministic real simulation advance changes visible pet position.",
+    "Actual worldPreview.command generates explicit actors [0,3], using real slot and generation; variant 1 generates only player [0], with no slot 3 pending or positional targets API.",
+    "Fresh synthetic snapshot through actual LiveConnection.sync rebuilds root sim and DOM at epoch 141/revision 9/generation 31, clearing selections and pending.",
+    "Synthetic 6E death followed by authoritative owner roster containing status=1/hp=0, then another pet stats change, keeps the dead pet dead. This tests correct backend projection consumption, not backend 6E parsing.",
+    "Real DOM attack with pets enabled survives same target entity replacement/HP update during awaited player post; records player actor 3 then sparse pet active slot 2 with correct generation."
+  ],
+  "screenshots": [
+    "01-sparse-slot3-offline-synthetic.png",
+    "02-detail-switch-offline-synthetic.png",
+    "03-stats-preserve-route-offline-synthetic.png",
+    "04-remove-clear-offline-synthetic.png",
+    "05-reused-current-generation-moves-offline-synthetic.png",
+    "06-snapshot-refresh-offline-synthetic.png",
+    "07-death-persists-offline-synthetic.png",
+    "08-attack-normal-target-update-offline-synthetic.png"
+  ],
+  "pageerrors": [],
+  "console_errors": [],
+  "blocked_requests": [],
+  "api_network_attempts": [],
+  "websocket_attempts": [],
+  "static_requests": 44,
+  "cleanup": {
+    "browser_closed": true,
+    "server_closed": true
+  },
+  "limits": [
+    "Historical 66/68/4A/46/67 seed with explicit synthetic owner roster/generation and variant.",
+    "BC/53/8F are labels for synthetic parsed owner_pets events; no backend packet or SSE decoding exercised.",
+    "Movement post is a recorder only; no game command, ACK, login, SQL or real server.",
+    "Refresh is real LiveConnection.sync and root controller hydration, not an HTTP reload or reconnect."
+  ],
+  "static_origin": "http://127.0.0.1:57828",
+  "browser_version": "159.0.8154.58",
+  "sparse_movement_body": {
+    "actors": [
+      {
+        "slot": 0,
+        "generation": 0,
+        "target": [
+          130,
+          113
+        ]
+      },
+      {
+        "slot": 3,
+        "generation": 7,
+        "target": [
+          128,
+          113
+        ]
+      }
+    ],
+    "epoch": 140
+  },
+  "variant1_movement_body": {
+    "actors": [
+      {
+        "slot": 0,
+        "generation": 0,
+        "target": [
+          130,
+          113
+        ]
+      }
+    ],
+    "epoch": 140
+  },
+  "synthetic_posts": [
+    {
+      "path": "/api/move",
+      "body": {
+        "actors": [
+          {
+            "slot": 0,
+            "generation": 0,
+            "target": [
+              130,
+              113
+            ]
+          },
+          {
+            "slot": 3,
+            "generation": 7,
+            "target": [
+              128,
+              113
+            ]
+          }
+        ],
+        "epoch": 140
+      },
+      "synthetic": true
+    },
+    {
+      "path": "/api/move",
+      "body": {
+        "actors": [
+          {
+            "slot": 0,
+            "generation": 0,
+            "target": [
+              130,
+              113
+            ]
+          }
+        ],
+        "epoch": 140
+      },
+      "synthetic": true
+    },
+    {
+      "path": "/api/attack",
+      "body": {
+        "target": "4:27",
+        "actor": 3,
+        "epoch": 140
+      },
+      "synthetic": true
+    },
+    {
+      "path": "/api/attack",
+      "body": {
+        "target": "4:27",
+        "actor": 2,
+        "generation": 7,
+        "epoch": 140
+      },
+      "synthetic": true
+    }
+  ],
+  "source_sha256_end": {
+    "web/index.html": "42f75b72f74125b8dd804858066282fa2c0b3d12c1a5340b9c17b83f9703aa1d",
+    "web/world-player.js": "4ca069c547550e7c8a13b0f0254c85610f806d620a4f88e54d0f036716f17b14",
+    "web/live-connection.js": "dd2cbb30afe6fc1f4475f01545c4c70d1096c162366eb925cbe0d810637a3bf0",
+    "web/gameplay-ui.js": "7d3b3be38b1d210911b55c862cf4253396779ea27c46adaa617b7efb3717662b",
+    "web/navigation.js": "c9449344ffca4a3ec03312a57787143d8fc44cc0cc12597f8753f9c05468706a",
+    "gateway/standalone.py": "750e214d84566f8833eaec0e7382da1092d17b77406d62cdd525620528e2e5c4",
+    "gateway/owner_pet_session.py": "694db994c749208cb46edd125c16c0c5927d10e64cd56ed114d735823f840051",
+    "gateway/pet_view.py": "e844fcfb4f5920910066bf0c16cf15721e5460befd715c630e9d27fc569ab3a8",
+    "gateway/entry.py": "c9cbad163d607de0f98315a80f0b0cd82f34b373e9ca074a99d0c6281a4c3a8f",
+    "docs/CONTRACTS.md": "2defddc4c9f29e632992eb6492bfddbb18d95228f0decedb0364484ae798e1e0",
+    "tests/browser/test_skills_browser.py": "cf049471cf269f6fb8e0049bc4293c82561471bfbd3167f865a61f255c323309",
+    "tests/browser/test_owner_pet_browser.py": "b4b1963a2a63f1740defa93e62987b40cd162740c998a4b3e34c24ee265a9038",
+    "tests/fixtures/entry-packets.json": "b6231da1921141e97d115f110cf9e413300187c1eb11e3691fdaaebd148da63a",
+    "tests/fixtures/gameplay-fixture.json": "94d789eb788b79cbea5ba6de00cd8f3bc27fb8b8255f5babdd0403bb85c2217f",
+    "tests/fixtures/transition-entry-fixture.json": "9b192ebc74e1170fdf9e6636de2db47b38c0617c94200c9655f16c80904ac919"
+  },
+  "commit_end": "54ca64ec5907e8f9b9691648f8935f90f71c3827",
+  "real_api_requests": 0,
+  "real_websockets": 0,
+  "finished_utc": "2026-12-06T19:42:25.137517+00:00",
+  "source_hashes_stable": true
+}

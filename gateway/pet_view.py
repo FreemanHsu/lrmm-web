@@ -1,6 +1,6 @@
 """One immutable owner-pet projection, without containers or lifecycle claims.
 
-Only a complete received 67 supplies origin evidence. Conversion and BC/BD stats
+Only a complete received 67 supplies origin evidence. Conversion, state and BC/BD stats
 derive a view, never another 67 or a hash. Neither origin hash nor revision is
 a permanent pet identity. stats_current describes this view's received stats,
 not completion of synergy refreshes, a transaction, or persistence.
@@ -32,7 +32,7 @@ def _values(values, count, maximum, name):
 
 @dataclass(frozen=True, init=False, eq=False)
 class PetView:
-    """Use from_packet, converted, updated_stats, updated_stat, and public().
+    """Use from_packet, converted, updated_stats, updated_stat, updated_state, public().
 
     Each derivation is independent and leaves its source unchanged. Revision is
     local to a projection chain; a full new 67 starts at zero, even if identical.
@@ -129,3 +129,20 @@ class PetView:
         view = dict(self._view)
         view.update(stats=tuple(stats), hp=stats[10], max_hp=stats[12])
         return self._derived(view, 'stat_delta', self.stats_current)
+
+    def updated_state(self, status):
+        """Apply an attributed active-pet u8 state without inventing recovery HP.
+
+        Death (1) clears both HP representations. Other states retain received
+        stats; a state event neither supplies a full refresh nor changes origin.
+        """
+        if self._view['storage'] != 0:
+            raise ValueError('Pet state update requires an active view')
+        _uint(status, 0xff, 'status')
+        view = dict(self._view)
+        view['status'] = status
+        if status == 1:
+            stats = list(view['stats'])
+            stats[10] = 0
+            view.update(stats=tuple(stats), hp=0)
+        return self._derived(view, 'state', self.stats_current)

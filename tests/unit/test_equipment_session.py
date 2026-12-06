@@ -1,4 +1,4 @@
-"""Offline passive equipment integration; all 8A/8B/BC frames are synthetic.
+"""Offline passive equipment integration; all 67/8A/8B/BC frames are synthetic.
 
 Only the initial 66 and inventory 68 are archived server observations. No
 equipment request, network connection, live process or real asset is used.
@@ -19,6 +19,7 @@ import standalone
 from equipment import equipment_event
 from gameplay import inventory_entry
 from test_equipment import ITEM, equip_frame, unequip_frame, record
+from test_pet_lifecycle import packet as pet_packet, stats as pet_stats
 
 
 def stats_frame(stats=None, free_points=0xabcd, budget=17, kind=3):
@@ -45,7 +46,7 @@ class EquipmentSessionTests(unittest.IsolatedAsyncioTestCase):
         self.sent = []
         async def send(payload):
             self.sent.append(payload)
-        self.b.client = SimpleNamespace(send=send, characters=[], character={'pets': []})
+        self.b.client = SimpleNamespace(send=send, characters=[], character={'pets': []}, zone=object())
         transition = json.loads((_paths.ROOT / 'tests/fixtures/transition-entry-fixture.json').read_text())
         self.entry = next(bytes.fromhex(p) for p in transition['entry_packets'] if p.startswith('66'))
         history = json.loads((_paths.ROOT / 'tests/fixtures/gameplay-fixture.json').read_text())
@@ -177,13 +178,66 @@ class EquipmentSessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(event['stats'][0], 101)
         self.assertEqual(self.b.world['inventory'], original)
 
-    async def test_unimplemented_bc_kinds_never_use_character_layout(self):
+    async def test_unknown_bc_kinds_never_use_character_layout(self):
         before = copy.deepcopy(self.b.world)
-        for kind in (0, 1, 2, 4, 10, 255):
+        for kind in (4, 10, 255):
             for body in (bytes((0xbc, kind)), stats_frame(kind=kind), stats_frame(kind=kind) + b'\0'):
                 await self.b.on_packet(body, 102)
         self.assertEqual(self.b.world, before)
         self.assertFalse(self.events('player_stats'))
+
+    async def test_pet_bc_uses_exact_pet_layout_and_preserves_character_and_motion(self):
+        for active in range(3):
+            await self.b.on_packet(pet_packet(storage=0, slot=active), 102)
+        before_player = copy.deepcopy(self.b.world['player'])
+        before_motion = copy.deepcopy(self.b.latest)
+        before_pets = copy.deepcopy(self.b.world['pets'])
+        self.b.events.clear()
+        for active in range(3):
+            body = pet_stats(active=active, synergy=255 - active)
+            self.assertEqual(len(body), 31)
+            await self.b.on_packet(body, 103)
+            row = self.b.world['pets'][f'0:{active}']
+            original = before_pets[f'0:{active}']
+            self.assertEqual(row['stats'], list(range(200, 214)))
+            self.assertEqual((row['hp'], row['max_hp'], row['synergy']),
+                             (210, 212, 255 - active))
+            self.assertEqual(row['generation'], original['generation'])
+            self.assertEqual(row['origin'], original['origin'])
+            self.assertEqual(row['record_hex'], original['record_hex'])
+            self.assertEqual(row['projection_revision'], original['projection_revision'] + 1)
+            self.assertEqual(row['provenance'], 'stats')
+            self.assertTrue(row['stats_current'])
+        self.assertEqual(self.b.world['player'], before_player)
+        self.assertEqual(self.b.latest, before_motion)
+        self.assertEqual(len(self.events('owner_pets')), 3)
+        self.assertFalse(self.events('player_stats'))
+        self.assertFalse(self.events('speed'))
+        self.assertFalse(self.events('vitals'))
+
+    async def test_malformed_pet_bc_and_character_layout_reject_atomically(self):
+        for active in range(3):
+            await self.b.on_packet(pet_packet(storage=0, slot=active), 102)
+        for active in range(3):
+            valid = pet_stats(active=active)
+            bodies = [valid[:length] for length in range(2, len(valid))]
+            bodies += [valid + b'\0', stats_frame(kind=active)]
+            for body in bodies:
+                before = copy.deepcopy((self.b.world, self.b.latest, self.b.events,
+                                        self.b.owner_pets.snapshot()))
+                with self.subTest(body=body.hex()), self.assertRaises(ValueError):
+                    await self.b.on_packet(body, 103)
+                self.assertEqual((self.b.world, self.b.latest, self.b.events,
+                                  self.b.owner_pets.snapshot()), before)
+
+    async def test_pet_bc_without_known_pet_rejects_instead_of_using_character_layout(self):
+        before = copy.deepcopy((self.b.world, self.b.latest, self.b.events,
+                                self.b.owner_pets.snapshot()))
+        for active in range(3):
+            with self.subTest(active=active), self.assertRaises(ValueError):
+                await self.b.on_packet(pet_stats(active=active), 102)
+            self.assertEqual((self.b.world, self.b.latest, self.b.events,
+                              self.b.owner_pets.snapshot()), before)
 
     async def test_absent_world_and_pre_inventory_deltas_cannot_complete_entry(self):
         self.b.begin_transition(102)

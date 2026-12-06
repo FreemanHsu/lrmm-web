@@ -33,7 +33,7 @@ class GoldStateTests(unittest.IsolatedAsyncioTestCase):
         self.sent = []
         async def send(body):
             self.sent.append(body)
-        self.b.client = SimpleNamespace(characters=[], character={'pets': []}, send=send)
+        self.b.client = SimpleNamespace(characters=[], character={'pets': []}, send=send, zone=object())
         rows = json.loads((_paths.ROOT / 'tests/fixtures/entry-packets.json').read_text())
         self.entry = next(bytes.fromhex(row['data']) for row in rows if row['data'].startswith('66'))
 
@@ -169,7 +169,7 @@ class GoldStateTests(unittest.IsolatedAsyncioTestCase):
                 if change == 'epoch':
                     self.b.epoch += 1
                 elif change == 'client':
-                    self.b.client = SimpleNamespace(characters=[], character={'pets': []})
+                    self.b.client = SimpleNamespace(characters=[], character={'pets': []}, zone=object())
                 else:
                     self.b.world = copy.deepcopy(self.b.world)
                 count = len(self.gold_events())
@@ -184,6 +184,7 @@ class GoldStateTests(unittest.IsolatedAsyncioTestCase):
             def __init__(self, packet, phase, trace):
                 self.packet = packet
                 self.characters = []
+                self.zone = object()
                 clients.append(self)
             async def connect(self):
                 connected.set()
@@ -195,7 +196,7 @@ class GoldStateTests(unittest.IsolatedAsyncioTestCase):
             task = asyncio.create_task(self.b.run_session())
             try:
                 await asyncio.wait_for(connected.wait(), 1)
-                self.b.client = SimpleNamespace(characters=[])
+                self.b.client = SimpleNamespace(characters=[], zone=object())
                 await self.enter(300)
                 before = copy.deepcopy((self.b.world, self.b.events, self.b.seen))
                 await clients[0].packet(balance(999), 102)
@@ -213,6 +214,7 @@ class GoldStateTests(unittest.IsolatedAsyncioTestCase):
             def __init__(self, packet, phase, trace):
                 self.packet = packet
                 self.characters = []
+                self.zone = object()
                 clients.append(self)
             async def connect(self):
                 if len(clients) == 1:

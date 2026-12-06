@@ -9,8 +9,14 @@ from gameplay import ground_entry
 class CoreSession(unittest.IsolatedAsyncioTestCase):
  async def asyncSetUp(self):
   await test_gameplay.GameplaySession.asyncSetUp(self)
-  self.b.world.update(map='112',clock={'server_tick':1000,'received_ms':now()},pets=world_pets(),pets_snapshot_complete=True)
-  self.b.world['player'].update(hp=100,max_hp=100,cell=[10,10]);self.b.pet_snapshot.finish()
+  self.b.world.update(map='112',clock={'server_tick':1000,'received_ms':now()},pets_snapshot_complete=False)
+  self.b.world['player'].update(hp=100,max_hp=100,cell=[10,10])
+  # Exercise the real 67 dispatcher: public rows alone are no longer a valid
+  # core baseline; the private entry lifecycle must own these observations.
+  self.b.reset_owner_pet_entry()
+  for record in world_pets().values():
+   await self.b.on_packet(b'\x67'+bytes.fromhex(record['record_hex']),now())
+  self.b.pet_snapshot.finish();self.b.world['pets_snapshot_complete']=True
   self.b.world['drops']['4']={'id':4,'kind':1,'resource':419,'variant':0,'cell':[11,10],'generation':1,'received_ms':1}
   self.expected={k:v for k,v in self.b.world['drops']['4'].items() if k!='received_ms'}
   self.obj=dict(epoch=1,request_id='core-one',expected=copy.deepcopy(self.expected))
@@ -74,9 +80,24 @@ class CoreSession(unittest.IsolatedAsyncioTestCase):
  async def test_reused_ground_id_and_unknown_pet_refresh_invalidate(self):
   await self.pickup();await self.b.on_packet(struct.pack('<BHIHBB',0x70,(1<<13)|4,419,0,11,10),1)
   self.assertEqual(self.b.world['inventory_operation']['status'],'conflict');self.assertTrue(self.aborted)
- async def test_unhandled_pet_slot_refresh_invalidates_complete_snapshot(self):
-  await self.b.on_packet(b'\x91\x03',1)
+ async def test_pocket_delete_updates_complete_snapshot_without_unneeded_resync(self):
+  before=copy.deepcopy(self.b.world['pets']);actors=copy.deepcopy(self.b.latest)
+  await self.b.on_packet(b'\x91\x00',1)
+  self.assertEqual(self.b.world['pets'],{k:v for k,v in before.items() if k!='1:0'})
+  self.assertNotIn('1:0',self.b.owner_pets.snapshot()['records'])
+  self.assertEqual(self.b.latest,actors)
+  self.assertTrue(self.b.world['pets_snapshot_complete']);self.assertTrue(self.b.ready);self.assertFalse(self.aborted)
+  self.assertEqual(self.sent,[])
+ async def test_core_pending_pocket_delete_projects_state_then_resyncs_unconfirmed(self):
+  await self.pickup();await self.b.on_packet(b'\x91\x00',1)
+  self.assertNotIn('1:0',self.b.world['pets'])
+  self.assertNotIn('1:0',self.b.owner_pets.snapshot()['records'])
+  self.assertEqual(self.b.world['inventory_operation']['status'],'unconfirmed')
   self.assertFalse(self.b.world['pets_snapshot_complete']);self.assertFalse(self.b.ready);self.assertTrue(self.aborted)
+  await self.b.on_packet(self.wire,2);await self.b.on_packet(self.ack,3)
+  self.assertEqual(self.b.world['inventory_operation']['status'],'unconfirmed')
+  self.assertNotIn('1:3',self.b.world['pets'])
+  self.assertEqual(self.sent,[b'\x81\x04\0'])
  async def test_ordinary_foreign_pickup_quarantines_late_unidentified_rejection(self):
   await self.b.api_post('/api/pickup',dict(epoch=1,drop_id=0))
   await self.b.on_packet(b'\x87'+struct.pack('<HH',(3<<13)|23,0),1)

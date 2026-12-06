@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "offline": true,
+  "actual_game_server": false,
+  "baseline": "54ca64ec5907e8f9b9691648f8935f90f71c3827",
+  "python_tests": 794,
+  "javascript": "all configured suites passed",
+  "map_checks_skipped": false,
+  "raw_log": "var/t135-reviewed-default-tests.log",
+  "raw_log_sha256": "73d97b6987378b5e824556e5c3fcc7362c13cdf13c3a89942655f1520635c361",
+  "source_sha256": {
+    "gateway/standalone.py": "750e214d84566f8833eaec0e7382da1092d17b77406d62cdd525620528e2e5c4",
+    "gateway/owner_pet_session.py": "694db994c749208cb46edd125c16c0c5927d10e64cd56ed114d735823f840051",
+    "gateway/owner_move_plan.py": "12af4e70e3d33be890d42c5eca293f658c56c80bed954f00098ae63793decb2f",
+    "gateway/pet_lifecycle.py": "440c4550d652996c82c3256997cbd11bc48cd00b139fe4fa78a8f0cd089eb02e",
+    "gateway/pet_view.py": "e844fcfb4f5920910066bf0c16cf15721e5460befd715c630e9d27fc569ab3a8",
+    "gateway/core_pickup.py": "550a374a4cbc092154752c66cd6866774007d6f08e95203e0c82756ff5e367ec",
+    "web/world-player.js": "4ca069c547550e7c8a13b0f0254c85610f806d620a4f88e54d0f036716f17b14",
+    "web/live-connection.js": "dd2cbb30afe6fc1f4475f01545c4c70d1096c162366eb925cbe0d810637a3bf0",
+    "web/gameplay-ui.js": "7d3b3be38b1d210911b55c862cf4253396779ea27c46adaa617b7efb3717662b",
+    "scripts/test.sh": "a07aa51ab73cc6eefdfc6e6ff0aee968d722260e13b154ef2b893eb4e2602f6a",
+    "tests/unit/test_owner_motion_delivery.py": "8a334dbfa86ffafea5eb3053102a89292854e4d7e4168f8d72beb690990ec6a4",
+    "tests/unit/test_owner_move_session.py": "083b7ed26ff7ed5d9387790e4a59af8b2a64d710e002277e59dd0bd12ae5a0aa",
+    "tests/unit/test_owner_pet_dispatch.py": "1e55d256f875217af1363ed46aa1d15cec66d6c276537a3d8bfa103ee64cccb3",
+    "tests/unit/test_owner_pet_review_regressions.py": "92f1d6eaaa021a8a2611f905fa2ce25ae1062481fd37d91cbce7e5d4fc280a24",
+    "tests/unit/test_pet_state_projection.py": "200c17f9a55e1b22519c693adf9c707e81822a6419b6f0e7227c7953c31c9769",
+    "tests/js/test_owner_pet_presentation.js": "a6f6e7479cc0303566838cb61140246dd3be192d4cc7067cd803940fb0e84237",
+    "tests/js/test_owner_move_transport.js": "8c5ccd4522823a14cd73dc562c1856032ca1c5f7901e0b3eee6cbe360f340909",
+    "tests/js/test_owner_pet_review_regressions.js": "8677ae5fe5cd20988dda728dbd8bcd2001f4fa30bc74697d3abecaad9cac22fe",
+    "tests/js/test_live_connection.js": "0b10ecebd45dc6a5c31b000dc6b6ce6ec7131d82477e70ee8c044f7f2ae3aace"
+  },
+  "independent_review": "docs/tasks/T139-pet-integration-review.md",
+  "browser": "docs/evidence/t140-owner-pet-browser/report.json",
+  "failures_retained": [
+    "var/t135-integration-tests.log",
+    "docs/tasks/T139-pet-integration-review.md",
+    "docs/evidence/t140-owner-pet-browser/prior-run-01-report.json",
+    "docs/evidence/t140-owner-pet-browser/prior-run-02-report.json",
+    "docs/evidence/t140-owner-pet-browser/prior-run-03-report.json"
+  ],
+  "limits": [
+    "No real pet management request or sparse roster was exercised.",
+    "Original Windows comparison, death/revival mechanics and management persistence remain unverified.",
+    "Local generation does not identify a wire packet first received after same-epoch slot reuse."
+  ]
+}

@@ -62,13 +62,38 @@ async function hydrateLive(state,valid=()=>true){
  const updates=[...state.latest].sort((a,b)=>a.slot-b.slot),point=a=>({x:a[0],y:a[1]});
  replay=null;accumulator=0;paused=false;last=null;marker=null;
  sim=new N.Simulation(nav,point(updates[0].cell),point((updates[1]||updates[0]).cell),{petCount:updates.length-1});
- for(const [index,u] of updates.entries()){const a=[sim.player,...sim.pets][index];a.serverSlot=u.slot;a.cell=point(u.cell);a.history=[{...a.cell},{...a.cell},{...a.cell}];a.pos=N.gridToWorld(a.cell.x,a.cell.y);a.target={...a.cell};a.budget=a.storedBudget=u.budget;a.deadline=u.deadline;sim.plan(a,point(u.target));for(let t=0;t<Math.min(300000,Math.max(0,live.bridgeNow()-u.received_ms));t+=25)sim.move(a)}
+ for(const [index,u] of updates.entries()){const a=[sim.player,...sim.pets][index];a.serverSlot=u.slot;a.generation=u.generation;a.motionRevision=u.motion_revision??0;a.cell=point(u.cell);a.history=[{...a.cell},{...a.cell},{...a.cell}];a.pos=N.gridToWorld(a.cell.x,a.cell.y);a.target={...a.cell};a.budget=a.storedBudget=u.budget;a.deadline=u.deadline;sim.plan(a,point(u.target));for(let t=0;t<Math.min(300000,Math.max(0,live.bridgeNow()-u.received_ms));t+=25)sim.move(a)}
  remoteActors.clear();for(const e of Object.values(liveWorld?.entities||{}))upsertRemote(e);
  sim.serverClock=()=>live.serverNow();sim.catchupEnabled=el('catchup').checked;followCamera=true;liveUI(true);window.gameplay?.sync(liveWorld);window.npcUI?.sync(state);window.shopUI?.sync(state);window.inventoryTransferUI?.sync(state);render();
 }
 function liveUpdate(u){
- if(!liveMode)return;if(u.slot===0)selfHeal.cancelPose();const index=[sim.player,...sim.pets].findIndex(a=>a.serverSlot===u.slot);sim.applyUpdate({slot:index<0?u.slot:index,cell:{x:u.cell[0],y:u.cell[1]},target:{x:u.target[0],y:u.target[1]},budget:u.budget,deadline:u.deadline,at:sim.time});
+ if(!liveMode)return;
+ const actors=[sim.player,...sim.pets],index=actors.findIndex(a=>a.serverSlot===u.slot),actor=actors[index];
+ if(!actor||actors.filter(a=>a.serverSlot===u.slot).length!==1)return;
+ if(actor.generation!==undefined&&(u.generation!==actor.generation||!Number.isSafeInteger(u.motion_revision)||u.motion_revision<=actor.motionRevision))return;
+ if(u.slot===0)selfHeal.cancelPose();
+ sim.applyUpdate({slot:index,cell:{x:u.cell[0],y:u.cell[1]},target:{x:u.target[0],y:u.target[1]},budget:u.budget,deadline:u.deadline,at:sim.time});
+ if(actor.generation!==undefined)actor.motionRevision=u.motion_revision;
  el('status').textContent=`收到服务器 ${u.slot?'宠物 '+u.slot:'角色'} 移动确认 · 目标 (${u.target.join(',')}) · 附加延迟 ${u.delay_ms} ms`;
+}
+function ownerPetActors(e){
+ if(!liveMode||!liveWorld||!live.ready||e.epoch!==live.epoch||e.revision<=liveWorld.pet_roster_revision)return;
+ // LiveConnection validated the complete roster atomically. Retain every
+ // unchanged actor object so a stats packet never restarts its path.
+ const removed=new Map(e.actors_removed.map(a=>[a.slot,a.generation]));
+ sim.pets=sim.pets.filter(a=>!removed.has(a.serverSlot)||removed.get(a.serverSlot)!==a.generation);
+ for(const u of e.actors_added){
+  const projected=u.position_source==='owner_projection',cell=projected?{...sim.player.cell}:{x:u.cell[0],y:u.cell[1]};
+  const a=new N.Simulation(nav,cell,cell,{petCount:0}).player;
+  a.serverSlot=u.slot;a.generation=u.generation;a.motionRevision=u.motion_revision;
+  a.budget=a.storedBudget=u.budget;a.deadline=u.deadline;
+  // Original client seeds dynamic pets at the owner's displayed position.
+  // This is only presentation; gateway position_valid remains authoritative.
+  if(projected)a.pos={...sim.player.pos};
+  sim.pets.push(a);
+ }
+ sim.pets.sort((a,b)=>a.serverSlot-b.serverSlot);sim.pet=sim.pets[0];
+ if(e.actors_added.length||e.actors_removed.length){sim.updates=[];sim.petTargets=[]}
 }
 function upsertRemote(e){
  if(!liveWorld)return;liveWorld.entities[e.key]=e;
@@ -78,6 +103,7 @@ function upsertRemote(e){
  remoteActors.set(e.key,r);
 }
 function liveEvent(e){
+ if(e.type==='owner_pets')ownerPetActors(e);
  const oldSkill=liveWorld?.skill_operation;
  window.gameplay?.event(e);window.inventoryTransferUI?.event(e);
  if(e.type==='shop_operation'&&liveWorld){liveWorld.shop_operation=e.operation;window.shopUI?.event(e);return}
@@ -197,7 +223,7 @@ function command(cell){
   if(!live.ready){el('status').textContent='连接未就绪，等待重新入图';return {status:'offline',path:[]}}
   const p=sim.player,start=p.segment?p.route[0]:p.cell,r=sim.find(start,cell);
   if(r.status==='blocked'||r.status==='unreachable'){el('status').textContent='该目标不可通行';return r}
-  const prior=[...p.history].reverse().concat(r.path.slice(0,-1)).reverse(),targets=[cell,...sim.pets.map((a,i)=>prior[Math.min(i,prior.length-1)])];
+  const prior=[...p.history].reverse().concat(r.path.slice(0,-1)).reverse(),targets=[cell,...sim.pets.map(a=>prior[Math.min(a.serverSlot-1,prior.length-1)])];
   marker={...cell,valid:r.status==='ok'};
   live.move(targets.map(p=>[p.x,p.y])).then(()=>{el('status').textContent='移动请求已发送，等待真实服务器确认'}).catch(e=>{el('status').textContent=e.message});return r;
  }

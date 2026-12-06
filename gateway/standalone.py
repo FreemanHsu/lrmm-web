@@ -23,12 +23,14 @@ from dialogs import DialogSession
 from npc_policy import POLICY,capabilities
 from navigation_blocks import apply_npc_block
 from pet_snapshot import PetSnapshot
+from owner_pet_session import OwnerPetSession
+from owner_move_plan import build_owner_move_plan
 from core_pickup import CorePickup,core_pickup_request
 from movement_guard import reported_near
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(InventoryHistory,InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
+class StandaloneBridge(OwnerPetSession,InventoryHistory,InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -39,7 +41,7 @@ class StandaloneBridge(InventoryHistory,InventoryTransferSession,ShopPurchaseSes
   self.capture_packets=capture_packets
   self.inventory_intent=None;self.inventory_requests={}
   self.init_inventory_history()
-  self.pet_snapshot=PetSnapshot();self.skill_change_resync=False;self.init_skill_session()
+  self.pet_snapshot=PetSnapshot();self.skill_change_resync=False;self.init_skill_session();self.init_owner_pet_session()
   self.gold_context=None;self.init_shop_session();self.init_shop_purchase()
   self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
  def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
@@ -47,6 +49,7 @@ class StandaloneBridge(InventoryHistory,InventoryTransferSession,ShopPurchaseSes
   self.phase=phase
   if phase!='online':
    self.entry_generation+=1
+   self.invalidate_owner_pet_context()
    operation=self.inventory_intent
    if operation is not None and self.inventory_requests.get(getattr(operation,'request_id',None),{}).get('status')=='pending':self.finish_inventory('unconfirmed')
    self.invalidate_shop_purchase();self.invalidate_shop_phase()
@@ -158,6 +161,7 @@ class StandaloneBridge(InventoryHistory,InventoryTransferSession,ShopPurchaseSes
    self.reset_skill_entry();self.reset_shop_entry();self.reset_shop_purchase_entry()
    p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0,'position_valid':True}}
    self.motion_proof=True;self.motion_seen_targets={tuple(p['cell'])};self.motion_refresh=None;self.motion_attack_tainted=False
+   self.reset_owner_pet_entry()
    self.emit('entry',map=self.world['map'],cell=p['cell'],budget=p['budget'],entity_id=p['entity_id'],server_tick=self.world['clock']['server_tick'])
    self.emit('gold',gold=p['gold'],received_ms=t)
   elif op==0xbe:
@@ -178,13 +182,15 @@ class StandaloneBridge(InventoryHistory,InventoryTransferSession,ShopPurchaseSes
    self.set_phase('reconnecting',reason='Skill change requires authoritative resync')
    if self.client and self.client.zone:self.client.zone.writer.transport.abort()
    return
-  elif op==0x67 and self.world:
-   pet=pet_entry(b);self.pet_snapshot.observe(pet);pet.update(hp=pet['stats'][10],max_hp=pet['stats'][12]);key=f'{pet["storage"]}:{pet["slot"]}';self.world['pets'][key]=pet
-   self.emit('pet',pet=copy.deepcopy(pet))
-   if isinstance(self.inventory_intent,CorePickup):self.finish_core_observation(self.inventory_intent.observe_pet(pet))
-   if pet['storage']==0:
-    slot=pet['slot']+1;cell=self.world['player']['cell']
-    self.latest[slot]={'slot':slot,'cell':cell,'target':cell,'budget':pet['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0}
+  elif self.world and (op in (0x67,0x53,0x8e,0x8f,0x90,0x91)
+                        or op in (0xbc,0xbd) and len(b)>1 and b[1]<3):
+   pet=self.observe_owner_pet(b,t)
+   if pet is not None and isinstance(self.inventory_intent,CorePickup):
+    self.finish_core_observation(self.inventory_intent.observe_pet(pet))
+   elif op in (0x53,0x8e,0x8f,0x91) and self._owner_pet_current() and isinstance(self.inventory_intent,CorePickup):
+    # A concurrent container mutation is not proof of this core's acquisition.
+    # Preserve the actual state, close the uncertain intent, then resync only.
+    self.finish_inventory('unconfirmed');self.reconcile_inventory()
   elif op in (0x6a,0x6b,0x6c) and self.world:
    e=entity_entry(b);e['received_ms']=t;previous=self.world['entities'].get(e['key'])
    if e['kind']==5 and previous and previous['resource']!=e['resource']:self.invalidate_npc(e['key']);self.invalidate_shop_npc(e['key'])
@@ -194,8 +200,11 @@ class StandaloneBridge(InventoryHistory,InventoryTransferSession,ShopPurchaseSes
   elif op==0x78 and self.world:
    motion=entity_motion(b);e=self.world['entities'].get(motion['key'])
    if e:e.update(motion,received_ms=t);self.remember_npc_block(e);self.emit('entity',entity=dict(e))
-  elif op==0x6e and len(b)==11 and self.world:
+  elif op==0x6e and self.world:
+   if len(b)!=11:raise ValueError('Invalid entity state length')
    identity=int.from_bytes(b[1:3],'little');e=self.world['entities'].get(f'{identity>>13}:{identity&8191}')
+   if identity>>13<3 and identity&8191==self.world['player']['entity_id']:
+    self.observe_owner_pet(b,t)
    if identity==(3<<13|self.world['player']['entity_id']):
     self.world['player']['status']=b[3]
     if b[3]==1:self.world['player']['hp']=0
@@ -272,12 +281,6 @@ class StandaloneBridge(InventoryHistory,InventoryTransferSession,ShopPurchaseSes
     key=next(iter(self.world['pickup_pending']));self.world['pickup_pending'].clear()
     self.emit('pickup_unconfirmed',drop_id=int(key),message='服务器拒绝拾取：物品仍受归属保护。')
    else:self.emit('unattributed_pickup_rejection',opcode=op)
-  elif op==0x91 and self.world:
-   # Slot refresh/removal is not implemented yet. Invalidate the complete
-   # core pocket instead of exposing stale capacity or replaying an intent.
-   self.world['pets_snapshot_complete']=False;self.emit('pet_snapshot',complete=False)
-   if isinstance(self.inventory_intent,CorePickup):self.finish_inventory('unconfirmed')
-   self.reconcile_inventory()
   elif op in (0x7b,0x7c) and self.world:
    event=attack_event(b,self.world['player']['entity_id']);event['received_ms']=t
    e=self.world['entities'].get(event['target'])
@@ -359,6 +362,11 @@ class StandaloneBridge(InventoryHistory,InventoryTransferSession,ShopPurchaseSes
  async def authoritative_update(self,u,received):
   epoch=self.epoch;slot=u['slot'];p=self.pending
   if slot not in self.latest:return
+  client,world,zone=self.client,self.world,getattr(self.client,'zone',None)
+  entry_generation=self.entry_generation
+  previous=self.latest[slot];generation=previous.get('generation')
+  if generation is not None:
+   u.update(generation=generation,motion_revision=previous.get('motion_revision',0)+1)
   if u['budget'] is None:u['budget']=self.world['player']['budget']
   if slot==0:
    target=tuple(u['target']);refresh=self.motion_refresh
@@ -374,14 +382,19 @@ class StandaloneBridge(InventoryHistory,InventoryTransferSession,ShopPurchaseSes
   self.latest[slot]=u;self.emit('wire_update',**u)
   async def deliver():
    await asyncio.sleep(u['delay_ms']/1000)
-   if epoch!=self.epoch or not self.ready:
+   current=self.latest.get(slot)
+   if (epoch!=self.epoch or self.client is not client or self.world is not world
+       or getattr(self.client,'zone',None) is not zone or self.entry_generation!=entry_generation
+       or not self.ready or current is None
+       or generation is not None and (current.get('generation')!=generation or current.get('motion_revision')!=u['motion_revision'])):
     self.dropped_old_updates+=1;return
    self.emit('update',**u,delivered_ms=now())
   self.task(deliver())
- async def send_motion_action(self,payload):
+ async def send_motion_action(self,payload,guard=lambda:True):
   epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone
-  owned=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone
-  try:await asyncio.wait_for(client.send_guarded(payload,lambda:owned() and self.ready),3)
+  entry_generation=self.entry_generation
+  owned=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone and self.entry_generation==entry_generation
+  try:await asyncio.wait_for(client.send_guarded(payload,lambda:owned() and self.ready and guard()),3)
   except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
    if owned():
     self.motion_proof=False;self.motion_refresh=None
@@ -390,8 +403,24 @@ class StandaloneBridge(InventoryHistory,InventoryTransferSession,ShopPurchaseSes
     if client and client.zone:client.zone.writer.transport.abort()
    if isinstance(error,asyncio.CancelledError):raise
    raise ValueError('移动或攻击发送结果不明，正在重新同步') from error
-  if not owned() or not self.ready:raise ValueError('会话已变化，旧移动或攻击结果已丢弃')
- async def send_move(self,targets,source='standalone',epoch=None):
+  if owned() and self.ready and not guard():
+   # The write may already have reached the server. A removed participant can
+   # invalidate the plan before send_move installs its confirmation timeout.
+   self.set_phase('reconnecting',reason='Movement participants changed during send')
+   zone.writer.transport.abort()
+  if not owned() or not self.ready or not guard():raise ValueError('会话或动作成员已变化，旧移动或攻击结果已丢弃')
+ def owner_move_plan(self,targets=None,actors=None):
+  if not self._owner_pet_current():raise ValueError('宠物状态尚未同步')
+  records=self.owner_pets.snapshot()['records']
+  if actors is None:
+   slots=[0]+[slot for slot in sorted(self.latest) if slot and records[f'0:{slot-1}']['projection']['view']['variant']==0]
+   if targets is None:targets=[self.latest[slot]['target'] for slot in slots]
+   if type(targets)is not list or len(targets)!=len(slots):raise ValueError('实体数量与当前出战状态不符')
+   actors=[dict(slot=slot,generation=self.latest[slot]['generation'],target=target) for slot,target in zip(slots,targets)]
+  return build_owner_move_plan(records,self.latest,actors)
+ def owner_plan_current(self,plan):
+  return self._owner_pet_current() and plan.matches(self.owner_pets.snapshot()['records'],self.latest)
+ async def send_move(self,targets=None,source='standalone',epoch=None,actors=None):
   async with self.request_lock:
    if epoch is not None and epoch!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
    if not self.ready or not self.client:raise ValueError('独立会话尚未完成入图')
@@ -400,9 +429,18 @@ class StandaloneBridge(InventoryHistory,InventoryTransferSession,ShopPurchaseSes
    if isinstance(self.inventory_intent,CorePickup):raise ValueError('请等待核心拾取结果同步')
    if isinstance(self.inventory_intent,InventoryTransfer):raise ValueError('请等待拆分或合并结果同步')
    if self.dialog_session.pending or self.dialog_session.uncertain:raise ValueError('请等待NPC对话结果同步')
-   slots=sorted(self.latest)
-   if len(targets)!=len(slots) or any(not isinstance(p,list)or len(p)!=2 for p in targets):raise ValueError('实体数量与当前入图状态不符')
-   payload=movement(targets)
+   plan=None
+   if self.owner_pets is not None:
+    if actors is None and not self.owner_roster_legacy_safe:raise ValueError('出战宠物已变化，请刷新页面后重新选择目标')
+    plan=self.owner_move_plan(targets,actors)
+    rows=plan.public()['actors'];slots=[row['slot'] for row in rows];targets=[row['target'] for row in rows];payload=plan.payload
+   else:
+    # Offline legacy fixtures do not have a real entry lifecycle. Production
+    # always initializes it at 66; explicit versioned intents cannot bypass it.
+    if actors is not None:raise ValueError('宠物状态尚未同步')
+    slots=sorted(self.latest)
+    if not isinstance(targets,list) or len(targets)!=len(slots) or any(not isinstance(p,list)or len(p)!=2 for p in targets):raise ValueError('实体数量与当前入图状态不符')
+    payload=movement(targets)
    if any(x>=self.width or y>=self.height or self.flags[x*self.height+y]&1 for x,y in targets):raise ValueError('目标不可通行')
    e=self.emit('request',targets=targets,source=source)
    if not self.motion_proof:
@@ -411,7 +449,7 @@ class StandaloneBridge(InventoryHistory,InventoryTransferSession,ShopPurchaseSes
    changed=[(slot,target) for slot,target in zip(slots,targets) if target!=self.latest[slot]['target']]
    self.pending={'id':e['id'],'targets':[t for _,t in changed],'slots':[s for s,_ in changed],'received':[],'sent_ms':e['bridge_ms']} if changed else None
    sent_epoch,sent_client,sent_world=self.epoch,self.client,self.world
-   await self.send_motion_action(payload)
+   await self.send_motion_action(payload,lambda:plan is None or self.owner_plan_current(plan))
    self.world['combat']['target']=None;self.emit('attack_stopped')
    async def expire():
     await asyncio.sleep(5)
@@ -534,7 +572,7 @@ class StandaloneBridge(InventoryHistory,InventoryTransferSession,ShopPurchaseSes
    if type(hp)is not int or hp<=0 or self.world['player'].get('status')==1:raise ValueError('角色生命状态尚未就绪')
    if self.pending or self.world['combat']['target']:raise ValueError('请先停止移动和战斗再拾取核心')
    if not self.motion_proof or not reported_near(self.latest[0],drop['cell'],1,self.flags,self.width,self.height):raise ValueError('请靠近核心并等待服务器位置确认')
-   operation=CorePickup(request_id,expected,self.world['pets'],self.world['player']['entity_id'])
+   operation=CorePickup.from_lifecycle(request_id,expected,self.owner_pets,self.world['player']['entity_id'],self.epoch)
    self.world['pickup_pending'][str(identity)]=now()
    return await self.submit_economic(operation,payload)
  def publish_dialog(self,result=None):
@@ -606,7 +644,10 @@ class StandaloneBridge(InventoryHistory,InventoryTransferSession,ShopPurchaseSes
   if path in ('/api/move','/api/teleporter','/api/attack','/api/stop','/api/pickup','/api/core/pickup','/api/inventory/move','/api/inventory/use-hp','/api/npc/open','/api/npc/select','/api/npc/close') and obj.get('epoch')!=self.epoch:
    raise ValueError('地图或会话已变化，请重新同步后操作')
   if path in ('/api/npc/open','/api/npc/select','/api/npc/close'):return await self.npc_action(path,obj)
-  if path=='/api/move':return await self.send_move(obj['targets'],epoch=obj['epoch'])
+  if path=='/api/move':
+   if ('actors'in obj)==('targets'in obj):raise ValueError('请选择一种明确移动意图')
+   if 'actors'in obj and type(obj['actors'])is not list:raise ValueError('无效移动成员')
+   return await self.send_move(obj.get('targets'),epoch=obj['epoch'],actors=obj.get('actors'))
   if path=='/api/inventory/move':return await self.move_inventory(obj)
   if path=='/api/inventory/use-hp':return await self.move_inventory(obj,'use_hp')
   if path=='/api/core/pickup':return await self.pickup_core(obj)
@@ -622,18 +663,28 @@ class StandaloneBridge(InventoryHistory,InventoryTransferSession,ShopPurchaseSes
      key=obj.get('target');e=self.world['entities'].get(key)
      if not e or e['kind']!=4 or e['status']==1 or e.get('hp')==0:raise ValueError('目标已死亡或离开视野')
      actor=obj.get('actor',3)
-     if actor!=3 and f'0:{actor}'not in self.world['pets']:raise ValueError('宠物不在出战栏')
+     if type(actor)is not int or not 0<=actor<=3:raise ValueError('无效攻击成员')
+     pet_generation=None
+     if actor!=3:
+      pet=self.world['pets'].get(f'0:{actor}')
+      if pet is None:raise ValueError('宠物不在出战栏')
+      if self.owner_pets is not None:
+       pet_generation=pet['generation'];expected=obj.get('generation')
+       if expected is None and self.owner_roster_legacy_safe:expected=pet_generation
+       if type(expected)is not int or expected!=pet_generation:raise ValueError('出战宠物已变化，请重新选择')
+     actor_current=lambda:pet_generation is None or self._owner_pet_current() and self.world['pets'].get(f'0:{actor}',{}).get('generation')==pet_generation
      if actor==3:
       self.motion_proof=False;self.motion_refresh=None;self.motion_attack_tainted=True
       self.motion_seen_targets.add(tuple(self.latest[0]['target']));self.latest[0].update(position_valid=False,position_requires_resync=True)
-     await self.send_motion_action(attack_request(e['id'],actor))
+     await self.send_motion_action(attack_request(e['id'],actor),actor_current)
      self.world['combat']['target']=key;self.emit('attack_requested',target=key,actor=actor)
      return {'sent':True}
     if path=='/api/stop':
      if self.pending:raise ValueError('请等待移动确认后停止攻击')
      if not self.motion_proof:self.motion_refresh=None
      # A normal move request clears all reserved attacks, even at the current targets.
-     await self.send_motion_action(movement([u['target']for _,u in sorted(self.latest.items())]))
+     plan=self.owner_move_plan() if self.owner_pets is not None else None
+     await self.send_motion_action(plan.payload if plan else movement([u['target']for _,u in sorted(self.latest.items())]),lambda:plan is None or self.owner_plan_current(plan))
      self.world['combat']['target']=None;self.emit('attack_stopped');return {'sent':True}
     if self.inventory_intent:raise ValueError('背包操作尚未确认，请等待同步后拾取')
     identity=obj.get('drop_id')

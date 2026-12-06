@@ -64,6 +64,7 @@ class OwnerPetSession:
     def init_owner_pet_session(self):
         self.owner_pets = None
         self.owner_pet_context = None
+        self.owner_roster_legacy_safe = False
 
     def reset_owner_pet_entry(self):
         """Called after world/player/latest[0] are installed by a real 66."""
@@ -77,6 +78,7 @@ class OwnerPetSession:
                    self.entry_generation)
         player_motion = dict(self.latest[0], generation=0)
         self.owner_pets = lifecycle
+        self.owner_roster_legacy_safe = True
         self.owner_pet_context = context
         self.world['pets'] = {}
         self.world['pet_roster_revision'] = 0
@@ -141,7 +143,17 @@ class OwnerPetSession:
         elif not snapshot.complete:
             raise ValueError('Owner pet control requires complete entry snapshot')
         candidate = copy.copy(self.owner_pets)
-        notice = candidate.apply(body, self.epoch, self.skill_rx_seq)
+        if body[0] == 0x6e:
+            if len(body) != 11:
+                raise ValueError('Invalid owner pet state length')
+            identity = int.from_bytes(body[1:3], 'little')
+            active, owner = identity >> 13, identity & 8191
+            if active > 2 or owner != self.world['player']['entity_id']:
+                raise ValueError('Invalid owner pet state identity')
+            candidate.observe_state(active, body[3], self.epoch, self.skill_rx_seq)
+            notice = None
+        else:
+            notice = candidate.apply(body, self.epoch, self.skill_rx_seq)
         after = candidate.snapshot()
         old_active, new_active = _active(before['records']), _active(after['records'])
         removed = [{'slot': slot, 'generation': record['generation']}
@@ -168,6 +180,8 @@ class OwnerPetSession:
         # No awaits or further parsing/semantic validation after this point.
         # Keep snapshot identity for the caller's pending 69 write guard.
         self.owner_pets = candidate
+        if snapshot.complete and (removed or added):
+            self.owner_roster_legacy_safe = False
         self.pet_snapshot.records = snapshot.records
         self.world['pets'] = pets
         self.world['pet_roster_revision'] = after['revision']

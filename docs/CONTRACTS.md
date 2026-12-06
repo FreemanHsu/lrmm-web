@@ -113,5 +113,16 @@ T125补充：主人BD严格5B，active0..2/index0..13/absolute u16LE；PetView.u
 调用方提供真实Bridge字段：world、client.zone、epoch、entry_generation、skill_rx_seq、pet_snapshot、latest、pending、loaded、motion_proof/motion_attack_tainted、emit。模块不得自行构造虚拟67、执行重连/游戏请求、把notice变成功ACK或开放新管理接口。
 
 ## T136 浏览器主人pet状态传输（实施契约）
-LiveConnection.sync从world.pet_roster_revision/pets建立独立ownerRevision/ownerPets副本；无此字段的历史fixture/legacy保持原行为。close清空owner状态。仅ready且严格当前epoch接受owner_pets，revision严格安全整数且递增；旧revision零变更。新事件按T134全pets/actors_added/actors_removed/pending_cancelled_slots原子验证再应用：motion槽1..3、generation正安全整数，active行地址/代与motion一致，无重复/悬空动作；移除需匹配当前代，新增后全active集合须有且仅有同代motion。取消槽必须属于移除槽，只删除本地pending等待，不记ACK。先更新motion/targets/slots和owner副本，再调用onEvent给root/GameplayUI做动作/选择清理；不要在LiveConnection直接碰sim或DOM。
+LiveConnection.sync从world.pet_roster_revision/pets建立独立ownerRevision/ownerPets副本；无此字段的历史fixture/legacy保持原行为。close清空owner状态。仅ready且严格当前epoch接受owner_pets，revision严格安全整数且递增；旧revision零变更。新事件按T134全pets/actors_added/actors_removed/pending_cancelled_slots原子验证再应用：motion槽1..3、generation正安全整数，active行地址/代与motion一致，无重复/悬空动作；移除需匹配当前代，新增后全active集合须有且仅有同代motion。取消槽必须属于移除槽，作为服务器诊断；所有移除槽均删除本地pending等待（即使服务器取消列表为空），不记ACK。先更新motion/targets/slots和owner副本，再调用onEvent给root/GameplayUI做动作/选择清理；不要在LiveConnection直接碰sim或DOM。
 update在已有versioned motion时必须同generation且motion_revision严格递增；未知motion slot不重建，旧代/旧序号不更新motion/targets/received/pending/onUpdate。legacy无generation的已有motion保持原更新方式，但未知slot同样忽略。其它事件/manager/技能流不变；本任务不改move/post API，root后续共同移动计划接线。malformed当前owner事件抛固定错误，不能部分修改状态。
+
+
+## T135 主人宠物主接线（离线实现，实服未验）
+66后建立owner生命周期与动作版本，所有非online撤私有上下文；67/53/8E/8F/90/91及主人BC/BD经适配器，玩家/远端原路由保留。CorePickup改用from_lifecycle基线，但取得证据仍是新的原67和本人87；核心pending期间容器控制变更53/8E/8F/91先投影权威状态，再unconfirmed及只同步。普通91是已解码口袋移除，不无故断线。90无请求归因，仅提示；初始完整67→68及其它section屏障不变。
+真实entry后move API推荐仅{epoch,actors:[{slot,generation,target}]}；targets与actors互斥且至少一个，显式actors须list。owner_move_plan与stop共用72参与集合，active variant0消费、variant1省略、其它拒绝；保留真实槽的队形索引、wire紧凑无空洞。为现有测试工具保留legacy targets仅当前entry未发生动态active新增/删除/替换的窗口；一旦变化owner_roster_legacy_safe锁存false至新66，旧长度请求不能借槽复用。真实发送锁内核epoch/client/world/zone/entry_generation/ready与plan成员代际；失败保守重同步、不重发。返回后仍检相同归属。
+宠物攻击带generation，后端验证当前代并在写锁及await后复查；未变更entry兼容旧工具省略generation，变化后必须显式。浏览器一次攻击先捕获世界/epoch/stream/操作代/目标及宠物代，逐await复核，不能在旧攻击循环中采集新宠。角色攻击仍使距离证明失效。
+75/76派生generation与motion_revision，延迟事件在全私有上下文、槽存在、同代且最新revision时才交付；不能识别同epoch槽复用后首次收到且无线代标记的旧服务端包，此界限保留。页面动态事件按真实slot/generation撤除、新建、清选择及战斗引用；BC/BD保留旧动作对象。未知slot update不得按array index回退。动态owner_projection只作显示，使用主人的当前显示坐标，不转为服务器位置证明。当前完整管理意图/召唤收回UI与实服还未开放。
+
+
+T139/T141复核修正：send_motion_action写后await期间成员变化，若原上下文仍online则立即只中断自身连接恢复，避免send_move未安装timeout而遗留永久pending。6E主人kind0..2严格11B并核owner entity_id后经observe_state更新同代PetView：显式status，status1同时hp/stats10=0，其它status不臆造HP；origin不改，同代BC/BD保留status，未知/retired状态来源拒绝，新67新代清派生status。由此另一宠或口袋全量owner事件不擦除死亡状态。此接线不宣称完整6E尾部/复活/死亡移动行为已经验收。
+攻击目标普通entity对象替换并非换代；await后检查当前key存在、kind/resource相符与存活及选中/会话/stream/操作代。明确目标移除、列表重选或画面重选递增操作代，删除→同key重建→重新选中也不能复活旧循环。没有凭kind/resource声称永久身份。
