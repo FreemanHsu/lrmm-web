@@ -17,7 +17,7 @@ from protocol import TABLE, crypt
 
 PROJECT = Path(__file__).resolve().parents[2]
 CLIENT_ROOT = Path(os.environ.get('LRMM_CLIENT_ROOT', CLIENT))
-OUTPUT = PROJECT / 'var/avatar-build/tests'
+OUTPUT = PROJECT / 'var/t197-avatar/tests'
 
 
 class AvatarRejectionTests(unittest.TestCase):

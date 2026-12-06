@@ -1,0 +1,73 @@
+{
+  "kind": "offline source/builder/pixel/JS; no game or Windows visual comparison",
+  "source_sha256": {
+    "tools/build_avatar.py": "95a8b0b92be7ee2d6ffdf6bbdca3e437dbfb072eaebd8c00242211158d9ada03",
+    "tools/build_supported_avatars.py": "9831b5352c8abb90a00821950ad59738e2d74c8bb183133acf93ec54c5f3f72b",
+    "web/avatar.js": "23606583554082c03326b65e4d21531bdefe4be4ef82721ebc07b5a990007b49",
+    "tests/js/test_avatar.js": "f132eeeaaeb0d9dfc0819434bf0235984ec6a7546bfb6aaa5d7244c740e47bc7",
+    "tests/unit/test_avatar_empty_profile.py": "925529d430408fa24d2cae20138b51c69ed751b310c4eee53ea24b15840a7318",
+    "tests/assets/test_avatar.py": "0b89dd76375e41315e963edc213beea7ba27987f6021eff8084a49c83310e8aa",
+    "tests/assets/test_avatar_tint.py": "a9fe2f7d8000f801a5aa8f518f271bd4da7a86c66751e566d1e70db998d7ed92"
+  },
+  "root_checks": {
+    "default_python": 1367,
+    "default_js": "all configured passed",
+    "skips": [],
+    "default_log": "var/t197-default-02.log",
+    "prior_default_failure": "new unit import required unavailable Pillow; fixed lazy decoding/build imports",
+    "selected_asset_tests": 4,
+    "asset_log": "var/t197-root-assets.log",
+    "browser_js_cases": 17
+  },
+  "packs": {
+    "0:0:0:8569": {
+      "layer": 4,
+      "input_format": "RGB555",
+      "output_format": "RGB565 hair; legacy RGB555 untinted layers",
+      "mode": "hair_tint",
+      "intensity": "source_word & 31 (B5)",
+      "formula": "oC = tC * intensity // 31; output565 = (oR << 11) | (oG << 6) | oB",
+      "png_conversion": "R/B = channel5 * 255 // 31; G = channel6 * 255 // 63",
+      "sentinel": "65535 preserves legacy decoded RGB555 pixels and cache key",
+      "scope": "Ordinary AN hair layer 4 only; untinted layers retain legacy RGB555 decoding."
+    },
+    "0:9315:9001:65535": {
+      "layer": 4,
+      "input_format": "RGB555",
+      "output_format": "legacy RGB555",
+      "mode": "original_pixels",
+      "intensity": "source_word & 31 (B5)",
+      "formula": "oC = tC * intensity // 31; output565 = (oR << 11) | (oG << 6) | oB",
+      "png_conversion": "R/B = channel5 * 255 // 31; G = channel6 * 255 // 63",
+      "sentinel": "65535 preserves legacy decoded RGB555 pixels and cache key",
+      "scope": "Ordinary AN hair layer 4 only; untinted layers retain legacy RGB555 decoding."
+    },
+    "0:9315:9001:8569": {
+      "layer": 4,
+      "input_format": "RGB555",
+      "output_format": "RGB565 hair; legacy RGB555 untinted layers",
+      "mode": "hair_tint",
+      "intensity": "source_word & 31 (B5)",
+      "formula": "oC = tC * intensity // 31; output565 = (oR << 11) | (oG << 6) | oB",
+      "png_conversion": "R/B = channel5 * 255 // 31; G = channel6 * 255 // 63",
+      "sentinel": "65535 preserves legacy decoded RGB555 pixels and cache key",
+      "scope": "Ordinary AN hair layer 4 only; untinted layers retain legacy RGB555 decoding."
+    }
+  },
+  "output_sha256": {
+    "appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/atlas.png": "186abe13341ca49c4455bc10d51d7d7fdd3443559fe13ef15fdd4f518a788576",
+    "appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/avatar.json": "36980feb18aa3e2b8911c448d9f3c1cd5f3ea2c4ed7279a4ba26171b171f9df1",
+    "appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/contact-sheet.png": "8fc9c1d6e6aaa3da6be6be64d5d02599970bd98f369c605e79691a2d7ced76cc",
+    "appearance/type0-hb018-hw024-a9001-w9315-c8569-hair-layer4-v2/atlas.png": "ee021aff311d265e025eef3ee1c180ea43aff9284916c2f8e015129598ecf351",
+    "appearance/type0-hb018-hw024-a9001-w9315-c8569-hair-layer4-v2/avatar.json": "bc0760086ee21d2268a3b9b64b712a96ac6b5b652ba7bf27abe4d8f981b8d400",
+    "appearance/type0-hb018-hw024-a9001-w9315-c8569-hair-layer4-v2/contact-sheet.png": "96b9fe4a4fedb923abeae0e3051ab93cf8214ab5d06f07fc7cecf89dd0dfd64b",
+    "appearance/type0-hb018-hw024-a9001-w9315/atlas.png": "14838db062b07d5d976ca5959b66173e7081a4fb83cb53c40dbf5f66801b9cc2",
+    "appearance/type0-hb018-hw024-a9001-w9315/avatar.json": "9b62b7e482b66a85953fcaab40956fdcd842df6842306ed694f6203c24ae6251",
+    "appearance/type0-hb018-hw024-a9001-w9315/contact-sheet.png": "e2f9769fbf32400057391127d24016639068a9b999f6ba3a37aba3014fa28560",
+    "avatar-assets.js": "1f3b4e3f304fcf5103729d632b13b65fddd8e36ac5eadd8cc6bb45f05a2013e5"
+  },
+  "limitations": [
+    "Untinted layers retain legacy RGB555; tinted hair RGB565. Full native display format and original Windows live comparison remain unverified.",
+    "Empty pack is conditional support, not first Zone equipment evidence."
+  ]
+}

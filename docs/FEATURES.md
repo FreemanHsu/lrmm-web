@@ -40,7 +40,7 @@
 |B05 NPC生命周期|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 tools/build_world.py; tools/build_gameplay_assets.py; gateway/entry.py; web/world-player.js|AN/INA/XMP/SCT/渲染|部分支持|待/待/待/待/待|仅已有局部实现，完整行为及当前实服验收待补|
 |B06 其他玩家生命周期|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 tools/build_world.py; tools/build_gameplay_assets.py; gateway/entry.py; web/world-player.js|AN/INA/XMP/SCT/渲染|未调查|待/待/待/待/待|无验收证据；保留范围，先查原版/服务端启用|
 |B07 怪物与宠物生命周期|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 tools/build_world.py; tools/build_gameplay_assets.py; gateway/entry.py; web/world-player.js|AN/INA/XMP/SCT/渲染|部分支持|待/待/待/待/待|仅已有局部实现，完整行为及当前实服验收待补|
-|B08 角色类型与实际装备外观|0x66 type/color + 0x68装备slot1/3|T002/T010/T012；仅body layer1按原RGB565染色|精确type/weapon/armor/color组合；缺失明确占位|部分支持|72方向动作离线/未知组合拒绝/异步取消/旧无染色版本实服恢复/待|新8569染色/es017实服选择、恢复与资产不变通过；其他type、坐骑、原版画面对照待补|
+|B08 角色类型与实际装备外观|66 type/color、68完整装备slot1/3；普通type0及明确空装备条件|T194/T196原指针独审纠正layer4头发染色；T012错层历史不作视觉通过|hair-layer4-v2精确key、旧包拒绝、完整68后才认空槽|部分支持|72clip原word像素/未知与旧包拒绝/异步隔离/新实服待/不适用资源|T197原装备/未装备/混合原资源检查、1367默认及17JS通过；未染层旧555与染发565混合、Windows原画/其他type/特殊外观仍待|
 |B09 坐骑与外观组合|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 tools/build_world.py; tools/build_gameplay_assets.py; gateway/entry.py; web/world-player.js|AN/INA/XMP/SCT/渲染|未调查|待/待/待/待/待|无验收证据；保留范围，先查原版/服务端启用|
 |B10 动作方向与战斗表现|普攻已局部；固定type0自疗action3/方向0/20步交替50/25ms|T064/068/070；沿实际装备图集，不替换裸角色|AvatarRenderer pose step覆盖，750ms返回当前动作|部分支持|T074真实成功/不明不播离线/移动或死亡取消pose离线/刷新重登不重播/不适用|原Windows运行speed/逐帧对照及其它动作尚缺|
 |B11 特效与投射物|已确认appearance17→es017；其他效果待盘点|特殊AN、INA白名单、25ms共享资源时钟与持久pose；T008–T010|20帧贡献像素、before-actor层；action1缺失no-op|部分支持|40组浏览器像素与参考一致/坏资源拒绝/待/待/不适用纯显示|RGB565参考通过；未完成原版动态截图、其他效果/投射物/完整姿态状态|

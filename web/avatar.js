@@ -6,17 +6,26 @@ class AvatarRenderer {
  clear(){this.selectionRevision++;this.selectionKey=null;this.current=null;this.image=null;this.reason='外观尚未同步'}
  async select(world,valid=()=>true){
   this.clear();if(!world)return;
-  const equipment=world.inventory?.equipment||{},key=`${world.player.type}:${equipment[1]?.item||0}:${equipment[3]?.item||0}:${world.player.color}`;
+  const plain=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+  const equipment=world.inventory?.equipment;
+  if(!plain(equipment)||!plain(world.player)){this.reason='外观尚未同步';return}
+  const item=slot=>Object.hasOwn(equipment,slot)?(Number.isInteger(equipment[slot]?.item)&&equipment[slot].item>0?equipment[slot].item:null):0;
+  const weapon=item(1),armor=item(3);
+  if(weapon===null||armor===null){this.reason='装备记录无效，等待服务器同步';return}
+  // 0x68 atomically supplies equipment and completes the pet-entry barrier.
+  // An absent slot is only empty after that authoritative full snapshot.
+  if((weapon===0||armor===0)&&(world.pets_snapshot_complete!==true||!plain(world.inventory.pocket))){this.reason='等待完整装备快照后显示未装备造型';return}
+  const key=`${world.player.type}:${weapon}:${armor}:${world.player.color}`;
   const revision=this.selectionRevision;this.selectionKey=key;
   const selected=()=>this.selectionRevision===revision&&this.selectionKey===key&&valid();
   const pack=this.catalog[key];
-  if(!pack?.supported){if(selected())this.reason='此角色装备与颜色组合尚未导出';return}
+  if(!pack?.supported||pack.render_profile!=='hair-layer4-v2'){if(selected())this.reason='此角色装备与颜色组合尚未导出';return}
   try{
    let image=this.cache.get(key);
    // Completed images are static cache entries; only the latest selection may display them.
    if(!image){image=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('角色资源加载失败'));im.src=pack.atlas});if(!this.cache.has(key)&&this.cache.size>=4)this.cache.delete(this.cache.keys().next().value);this.cache.set(key,image)}
    if(!selected())return;
-   this.current=pack;this.image=image;this.reason='已加载实际铠甲、武器与颜色；坐骑及其他造型仍待还原';
+   this.current=pack;this.image=image;this.reason='已加载实际外观与发色；坐骑及其他造型仍待还原';
   }catch(error){if(selected())this.reason=error.message}
  }
  draw(ctx,actor,camera,action,pose=null){

@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 global.window={};const images=[];
 global.Image=class{constructor(){images.push(this)}set src(value){this.path=value}};
 vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/avatar.js','utf8'));
-const pack={supported:true,atlas:'actual.png',tile_width:164,tile_height:160,atlas_columns:10,anchor:[82,120],clips:[{action:0,direction:0,duration_ms:50,steps:[{tile:11,ms:50}]}]};
+const pack={render_profile:'hair-layer4-v2',supported:true,atlas:'actual.png',tile_width:164,tile_height:160,atlas_columns:10,anchor:[82,120],clips:[{action:0,direction:0,duration_ms:50,steps:[{tile:11,ms:50}]}]};
 const world={epoch:7,player:{type:0,color:8569},inventory:{equipment:{1:{item:9315},3:{item:9001}}}};
 const key='0:9315:9001:8569',nextKey='0:9315:9002:8569';
 const nextWorld={...world,inventory:{equipment:{1:{item:9315},3:{item:9002}}}};
@@ -33,6 +33,24 @@ async function test(name,run){await run();passed++;console.log('Avatar: '+name)}
    await avatar.select(unsupported);assert.equal(avatar.current,null);assert.equal(avatar.image,null);assert.match(avatar.reason,/尚未导出/);
   }
   const count=images.length;await avatar.select(world);assert.equal(images.length,count);assert.equal(avatar.current,pack);
+ });
+ await test('empty equipment requires authoritative complete snapshot and never masks malformed items',async()=>{
+  const nakedPack={...pack,atlas:'naked.png'},avatar=new window.AvatarRenderer({'0:0:0:8569':nakedPack});
+  const naked={...world,pets_snapshot_complete:true,inventory:{pocket:{},equipment:{}}};
+  for(const invalid of [
+   {...naked,pets_snapshot_complete:false},{...naked,pets_snapshot_complete:undefined},
+   {...naked,inventory:undefined},{...naked,inventory:{equipment:{}}},
+   {...naked,inventory:{pocket:{},equipment:[]}},
+   ...[0,null,false,'0',-1,1.5].map(item=>({...naked,inventory:{pocket:{},equipment:{1:{item}}}})),
+  ]){const count=images.length;await avatar.select(invalid);assert.equal(images.length,count);assert.equal(avatar.current,null)}
+  const load=start(avatar,naked);await complete(load);assert.equal(avatar.current,nakedPack);
+  await avatar.select({...naked,pets_snapshot_complete:false});assert.equal(avatar.current,null);assert.equal(avatar.image,null);
+ });
+ await test('old wrong-layer cache cannot display even with matching equipment identity',async()=>{
+  for(const profile of [undefined,'body-layer1','hair-layer4-v1']){
+   const old={...pack,render_profile:profile},avatar=new window.AvatarRenderer({[key]:old}),count=images.length;
+   await avatar.select(world);assert.equal(images.length,count);assert.equal(avatar.current,null);
+  }
  });
  await test('same epoch slow A cannot overwrite fast B even when both remain valid',async()=>{
   const avatar=make(),a=start(avatar,world,()=>true),b=start(avatar,nextWorld,()=>true);

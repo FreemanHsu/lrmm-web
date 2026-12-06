@@ -10,17 +10,25 @@ from pathlib import Path
 import struct
 import sys
 
-from PIL import Image, ImageDraw
-
 try:  # Also allow `from tools.build_avatar import build_avatar`.
-    from .decode import decode as decode_pixels
     from .ina import FormatError, duration_ms, parse_ina, resolve
 except ImportError:
-    from decode import decode as decode_pixels
     from ina import FormatError, duration_ms, parse_ina, resolve
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'gateway'))
 from protocol import TABLE, crypt
+
+
+RENDER_PROFILE = 'hair-layer4-v2'
+
+
+def decode_pixels(payload, width, height):
+    # Pure validation/imports must not require Pillow or local resource config.
+    try:
+        from .decode import decode
+    except ImportError:
+        from decode import decode
+    return decode(payload, width, height)
 
 
 class UnsupportedAppearance(ValueError):
@@ -85,7 +93,12 @@ def _catalog(path):
 
 
 def _equipment(catalog, item, kind):
-    if type(item) is not int or item not in catalog:
+    if type(item) is not int or item < 0:
+        raise UnsupportedAppearance(f'{kind}: expected an explicit nonnegative integer item (not bool/None)')
+    # The original zero branches bypass the item table; zero is not a catalog row.
+    if item == 0:
+        return {'item': 0, 'item_type': None, 'image_number': None, 'empty': True}
+    if item not in catalog:
         raise UnsupportedAppearance(f'{kind}: item {item!r} is absent from item.sct')
     entry = catalog[item]
     limit = 28 if kind == 'weapon' else 19
@@ -96,13 +109,14 @@ def _equipment(catalog, item, kind):
     return entry
 
 
-def _tint_body(image, color):
+def _tint_hair(image, color):
     """Tint a decoded ordinary AN image using the evidenced RGB565 branch.
 
     decode_pixels expands the source B5 to floor(B5*255/31). Ceil(B8*31/255)
     recovers that exact low-five-bit intensity for all 32 possible values.
     RGB555 display mode and effect AN blend paths are outside this contract.
     """
+    from PIL import Image
     if color == 65535:
         return image
     tint = ((color >> 10) & 31, (color >> 5) & 31, color & 31)
@@ -134,29 +148,35 @@ def build_avatar(client_root, output_dir, character_type, weapon_item, armor_ite
         raise UnsupportedAppearance(f'color={color!r}: expected an integer in 0..65535 (not bool)')
     root, output = Path(client_root).expanduser(), Path(output_dir).expanduser()
     catalog_path = root / 'data/script/item.sct'
-    catalog = _catalog(catalog_path)
+    for kind, item in (('weapon', weapon_item), ('armor', armor_item)):
+        if type(item) is not int or item < 0:
+            raise UnsupportedAppearance(f'{kind}: expected an explicit nonnegative integer item (not bool/None)')
+    catalog = _catalog(catalog_path) if weapon_item or armor_item else {}
     weapon = _equipment(catalog, weapon_item, 'weapon')
     armor = _equipment(catalog, armor_item, 'armor')
+    from PIL import Image, ImageDraw
     source = f'hg{character_type}00.ina'
-    weapon_file = f"hw{character_type}{weapon['image_number'] - 1:02d}.an"
-    armor_file = f"hb{character_type}{armor['image_number']:02d}.an"
+    weapon_file = f"hw{character_type}{weapon['image_number'] - 1:02d}.an" if weapon_item else None
+    armor_file = f"hb{character_type}{armor['image_number'] if armor_item else 0:02d}.an"
+    hair_file = f'hh{character_type}00.an'
     mapping = {
-        0: {'file': weapon_file, 'timeline_layer': 2, 'directions': list(range(1, 8))},
         1: {'file': armor_file, 'timeline_layer': 2, 'directions': list(range(8))},
         2: {'file': f'he{character_type}00.an', 'timeline_layer': 2, 'directions': list(range(8))},
-        4: {'file': f'hh{character_type}00.an', 'timeline_layer': 4, 'directions': list(range(8))},
-        5: {'file': weapon_file, 'timeline_layer': 2, 'directions': [0]},
+        4: {'file': hair_file, 'timeline_layer': 4, 'directions': list(range(8))},
     }
+    if weapon_file is not None:
+        mapping[0] = {'file': weapon_file, 'timeline_layer': 2, 'directions': list(range(1, 8))}
+        mapping[5] = {'file': weapon_file, 'timeline_layer': 2, 'directions': [0]}
     sprite = root / 'data/sprite'
     ina = parse_ina(sprite / source)
     if ina['directions'] != 8 or [a['id'] for a in ina['actions']] != list(range(9)):
         raise UnsupportedAppearance('Only the verified 9-action, 8-direction type-0 INA is supported')
     assets = {name: read_an(sprite / name) for name in sorted({m['file'] for m in mapping.values()})}
-    # Keep source images untouched; only dynamic body layer 1 receives this map.
-    tinted_body = ({index: _tint_body(frame['image'], color)
-                    for index, frame in enumerate(assets[armor_file]) if frame is not None}
+    # Keep source images untouched; only hair layer 4 receives this map (T194/T196).
+    tinted_hair = ({index: _tint_hair(frame['image'], color)
+                    for index, frame in enumerate(assets[hair_file]) if frame is not None}
                    if color != 65535 else {})
-    sources = [catalog_path, sprite / source, *(sprite / name for name in assets)]
+    sources = ([catalog_path] if weapon_item or armor_item else []) + [sprite / source, *(sprite / name for name in assets)]
     clips, render_steps, bounds = [], [], []
     # Resolve through the timeline layer: dynamic layers copy its stride/banks,
     # frame/rotation/flags, while sort order continues to use the target layer.
@@ -181,8 +201,8 @@ def build_avatar(client_root, output_dir, character_type, weapon_item, armor_ite
                                           f"{action['id']}, direction {direction}, step {tick}, layer {layer}")
                     frame = frames[index]
                     x, y, image = frame['x'], frame['y'], frame['image']
-                    if layer == 1 and color != 65535:
-                        image = tinted_body[index]
+                    if layer == 4 and color != 65535:
+                        image = tinted_hair[index]
                     if mirror:
                         x = -x - image.width
                         image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
@@ -221,23 +241,25 @@ def build_avatar(client_root, output_dir, character_type, weapon_item, armor_ite
             seen[digest] = len(images)
             images.append(canvas)
         step['tile'] = seen[digest]
-    key = f'type{character_type}-{Path(armor_file).stem}-{Path(weapon_file).stem}-a{armor_item}-w{weapon_item}'
+    weapon_key = Path(weapon_file).stem if weapon_file else 'unarmed'
+    key = f'type{character_type}-{Path(armor_file).stem}-{weapon_key}-a{armor_item}-w{weapon_item}'
     if color != 65535:
-        key += f'-c{color}'
-    result = {'key': key, 'source': source, 'profile': 'player', 'supported': True,
+        key += f'-c{color}-{RENDER_PROFILE}'
+    result = {'key': key, 'source': source, 'profile': 'player', 'render_profile': RENDER_PROFILE, 'supported': True,
               'character_type': character_type, 'equipment': {'weapon': weapon, 'armor': armor},
               'color': color,
               'color_rendering': {
-                  'layer': 1, 'input_format': 'RGB555',
-                  'output_format': 'legacy RGB555' if color == 65535 else 'RGB565',
-                  'mode': 'original_pixels' if color == 65535 else 'body_tint',
+                  'layer': 4, 'input_format': 'RGB555',
+                  'output_format': 'legacy RGB555' if color == 65535 else 'RGB565 hair; legacy RGB555 untinted layers',
+                  'mode': 'original_pixels' if color == 65535 else 'hair_tint',
                   'intensity': 'source_word & 31 (B5)',
                   'formula': 'oC = tC * intensity // 31; output565 = (oR << 11) | (oG << 6) | oB',
                   'png_conversion': 'R/B = channel5 * 255 // 31; G = channel6 * 255 // 63',
                   'sentinel': '65535 preserves legacy decoded RGB555 pixels and cache key',
-                  'scope': 'Ordinary AN dynamic body layer 1 only; RGB555 display branch is unverified.'},
+                  'scope': 'Ordinary AN hair layer 4 only; untinted layers retain legacy RGB555 decoding.'},
               'unsupported': ['appearance_effect_17', 'mounts', 'transformations', 'other_character_types'],
-              'limitations': ['Body tint supports only the RGB565 display branch; RGB555 display mode is unverified.',
+              'limitations': ['Hair tint supports only the RGB565 display branch; RGB555 display mode is unverified.',
+                              'Untinted layers retain legacy RGB555 pixels; mixed output is not full original display-mode fidelity.',
                               'Appearance effect 17 (es017) is not decoded or rendered.',
                               'Mount mapping and transformations are not supported.',
                               'Default INA timing (speed=2) is not calibrated to live attack speed.',

@@ -61,3 +61,9 @@ T190 inspection03已实际观察login/console_logged_out=true，93字节仅分�
 ## T190第二轮已通过、操作权释放
 f8d20c2，digest a088a54eba4a2468068fbf7bd4670ebfb9db951917f20696d7c4f060dbeb177e：stored_creation_observed。固定uid1/slot1/name匹配/type0/head8569/level1/6,5,5,5/skill_point0，serial7716319698333339649；now_zone130/init_layer254/revive130/speed4。六表计数hero1，其余guild/item/pet/quest/skill均0。每次console正常退出、前后offline4/retry0/完整close3不变，root复算全sourcehash；证据t190-created-character-save-02.json。当前游戏与SQL权均释放。只证明此时存档，不证明首入资产/崩溃事务耐久。
 T194+T196已独立确认既有tint错层：动画+0x40层表、+0x50为layer4头发；当前bodylayer1染色错误。旧T002/T010/T012保留并将新增纠正引用。T197独占avatar两个builder、对应assets两测试及unit空装备测试/任务单，修hair-layer4-v2与显式0装备，不写web缓存。root负责前端版本/完整快照门禁、原资源重建与验收。
+
+T197 root已接web profile/完整68空槽门禁，三组资源重建、4项全clip原word像素/17JS通过。默认首次因纯unit导入Pillow失败，修lazy依赖后第二次1367Python+全部JS通过无skip，日志t197-default-02；assets-manifest仅导出正确profile。T198准备独立Chrome三组72clip展示工具，无联网权。T193 root已审29mock，但实际未执行；当前T19002存档报告仅后端/SQLhelper需同源，当前页面/地图由T193独立钉住，不因纯外观修复盲目重复SQL。
+
+当前网关仍加载665360d且gateway代码零改动；静态页面/资源已更新hair-layer4-v2，不存在在线会话。T197第二次重建输出hash与更新manifest一致；旧explicit染body包留在ignored缓存历史但catalog/manifest拒绝。完整Windows显示格式仍单独未验。
+
+T198实际离线Chrome159通过：216clip中点canvas逐字节差异0、11拒绝构造前门禁、零API/外部/WS/页面错误、全部hash稳定；root复算/查看两组图，证据t198-hair-avatar-browser-01。T197修复满足已确认错层及条件空装备支持的离线验收；Windows全格式/全帧、实服显示仍待。下一步冻结本批后root独占T193新角色首次入图，无asset动作。

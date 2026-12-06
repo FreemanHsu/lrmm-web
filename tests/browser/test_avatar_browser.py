@@ -76,7 +76,7 @@ with sync_playwright() as p:
         page.locator('#avatar-contact').screenshot(path=str(OUT / 'all-directions.png'))
     assert not errors, errors
     report.update(status='passed', js_errors=errors,
-                  limits=['body tint mapped to RGB565; RGB555 display branch not accepted', 'effect reference verified separately; mounts and attack timing not accepted',
+                  limits=['hair layer4 tint mapped to RGB565; untinted layers retain legacy RGB555; native full-display fidelity not accepted', 'effect reference verified separately; mounts and attack timing not accepted',
                           'no new original-client screenshot comparison'])
     (OUT / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
     print(json.dumps(report, ensure_ascii=False))
