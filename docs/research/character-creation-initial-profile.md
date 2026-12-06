@@ -100,3 +100,6 @@ GameDBSQL 在 `08078087–08078092` 将全局 `GameDB@081cd780` 交给 `mysql_re
 ```
 
 两模式实际PASS；full-source核对唯一Manager完整SHA及全部9窗。另实际执行坏源SHA、未归档地址、零长度读三个负向检查，均拒绝；语法与三交付文件空白检查通过。没有应用代码变化，不运行无关应用/实服回归。后续root应独立取得实际表列与type0值，再将一次05、重登/入图状态及只读新存档分别验收。
+
+## root当前数据库元数据追加
+T185真实固定gamedata.s_hero未找到（01），随后依据既有S_Data资料固定查S_Data.s_hero（02）：BASE TABLE、30列全varchar且完整计数/ordinal验证。列1 type、4 birth_zone_idx、5 birth_zone_layernum、9–12 base_str/dex/aim/luck、25 make_freepoint、26–28 make_bonus_item0/1/2，与上表0基位置匹配；29 skill_able、30 equip_able。证据docs/evidence/t185-creation-profile-schema-02.json。尚未读取行值，也不因此证明Manager当前内存配置。root已完整退出SQLconsole。

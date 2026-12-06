@@ -56,3 +56,7 @@
 
 ## 当前操作权 T185
 root独占只读SQL配置元数据核对；账号/角色无游戏操作，HTTP要求自有26654已完整离线epoch4/retry0。限定gamedata.s_hero的TABLES/COUNT/COLUMNS三短SELECT，工具指纹dec6f2f7f96efdb91b620b242bb9f64be39f38a6a4e2148953f67e08007cdead；成功/失败均记录console退出状态，结束后释放。T186继续只写工具不得联网。
+
+## T185结果与操作权释放
+第二目标S_Data.s_hero实际schema_observed：BASE TABLE、总列数30、完整ordinal1..30全varchar；出生区/层birth_zone_idx/birth_zone_layernum，四base属性/点数和三make_bonus_item列与T184位置一致。docs/evidence/t185-creation-profile-schema-02.json；console正常退出、offline4/retry0前后不变、root复算源hash。gamedata not_found保留01。当前SQL权已释放；无角色/资产操作。
+T187只准备固定S_Data.s_hero type0..3数值探针（不取name/账号行），root要求varchar原字符串数字有效标志后CAST、分组短SQL/四类型完整性/域检查；agent无实际SQL权。T186仍只准备单次创建工具。当前HEAD9fcd79a，其生产与cab14a3相同；运行网关仍f0c75fe。
