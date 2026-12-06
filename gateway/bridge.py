@@ -18,7 +18,12 @@ class Bridge:
   self.serial+=1;e={'id':self.serial,'type':kind,'bridge_ms':now(),**data};self.events.append(e);self.events=self.events[-2000:]
   with self.log.open('a')as f:f.write(json.dumps(e,separators=(',',':'))+'\n')
   for q in list(self.listeners):
-   if q.full():self.listeners.discard(q)
+   if q.full():
+    # End a lagging stream so EventSource reconnects and fetches a fresh snapshot.
+    # Merely dropping the subscription leaves a live, permanently stale page.
+    self.listeners.discard(q)
+    while not q.empty():q.get_nowait()
+    q.put_nowait(None)
    else:q.put_nowait(e)
   return e
  def state(self):return {'ready':self.active is not None and self.active.mix is not None and len(self.latest)==4,'connected':self.active is not None,'latest':list(self.latest.values()),'bridge_ms':now(),'map':self.map,'delay_ms':self.delay_ms,'pending':self.pending,'metrics':self.metrics[-40:],'last_event_id':self.serial}
@@ -109,9 +114,12 @@ class Bridge:
     q=asyncio.Queue(maxsize=512);self.listeners.add(q)
     writer.write(b'HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-store\r\nConnection: keep-alive\r\n\r\n');await writer.drain()
     while True:
-     try:e=await asyncio.wait_for(q.get(),10);writer.write(('id: '+str(e['id'])+'\ndata: '+json.dumps(e)+'\n\n').encode())
+     try:
+      e=await asyncio.wait_for(q.get(),10)
+      if e is None:break
+      writer.write(('id: '+str(e['id'])+'\ndata: '+json.dumps(e)+'\n\n').encode())
      except asyncio.TimeoutError:writer.write(b': keepalive\n\n')
-     await writer.drain()
+     await asyncio.wait_for(writer.drain(),10)
    elif method=='POST' and path.startswith('/api/'):
     if headers.get('x-bridge-token')!=self.token:await reply('403 Forbidden',{'error':'Invalid local token'});return
     origin=headers.get('origin')
