@@ -1,0 +1,28 @@
+{
+  "read_only": true,
+  "console_logged_out": true,
+  "core_config_hashes": [
+    {
+      "pid": 4894,
+      "file": "zs.cfg",
+      "sha256": "9727ca07569f1dc62d3c5a28aa26f55b537f417cc5990e48bfef839de7431d5c"
+    },
+    {
+      "pid": 4895,
+      "file": "zs.cfg",
+      "sha256": "dde1511471a789ddee0cf3a0dcc91234ceb63a4046b9ece215762cad02d6acd4"
+    }
+  ],
+  "core_config_rates": [
+    {
+      "pid": 4894,
+      "configured_core_rate": "100"
+    },
+    {
+      "pid": 4895,
+      "configured_core_rate": "100"
+    }
+  ],
+  "runtime_multiplier_verified": false,
+  "probe_sha256": "17ade88ec55fcb8c1f67341a1bf5ff89e0d26ff21107fb77f18b0815f63fe380"
+}
