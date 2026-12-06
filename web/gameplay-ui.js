@@ -62,6 +62,10 @@ class GameplayUI {
   if(document.getElementById('pets-attack').checked)for(const p of Object.values(this.world.pets).filter(p=>p.storage===0&&p.hp>0))await this.post('/api/attack',{target,actor:p.slot});
   this.note('普通攻击已请求；接近、命中、伤害及死亡由服务器决定。');
  }
+ corePositionReady(drop){
+  const m=this.v.live.motion?.get(0),distance=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));
+  return !!m&&m.position_valid!==false&&distance(m.cell,drop.cell)<=1&&distance(m.target,drop.cell)<=1&&distance(m.cell,m.target)<=1;
+ }
  async pickup(){
   const id=this.selectedDrop,d=this.world?.drops[id];if(!d)throw Error('请选择仍在地面的物品');if(![0,1].includes(d.kind))throw Error('此地面对象暂不支持拾取');
   const expected=d.kind===1?this.selectedDropSnapshot:null;
@@ -70,17 +74,33 @@ class GameplayUI {
   const valid=()=>world===this.world&&generation===this.generation&&epoch===this.v.live.epoch;
   const check=()=>{if(!valid()||!this.v.live.ready)throw Error('会话或操作已变化，已取消拾取');const current=this.world.drops[id];if(!current)throw Error('物品已离开地面');if(expected){if(JSON.stringify(this.dropExpected(current))!==JSON.stringify(expected))throw Error('地面核心已变化，已取消拾取；请重新选择');const reason=this.coreBlocked();if(reason)throw Error(reason)}};
   check();
+  if(expected&&this.v.live.motion?.get(0)?.position_requires_resync){
+   await this.post('/api/resync',{});this.note('正在重新同步战斗后的位置；恢复后请重新选择地面核心。本次尚未发送拾取请求。');return;
+  }
   this.note('正在靠近物品…');
   let previous=null,repeated=0;
   for(let step=0;step<300;step++){
    check();const s=this.v.sim;if(this.v.live.pending.size||s.player.route.length){await new Promise(r=>setTimeout(r,100));continue}
-   if(Math.max(Math.abs(s.player.cell.x-d.cell[0]),Math.abs(s.player.cell.y-d.cell[1]))<=1)break;
+   if(Math.max(Math.abs(s.player.cell.x-d.cell[0]),Math.abs(s.player.cell.y-d.cell[1]))<=1){
+    if(!expected||this.corePositionReady(d))break;
+    // Natural arrival has no mandatory 75. A different nearby normal target
+    // obtains a fresh movement origin; neither simulation nor tick proves arrival.
+    const old=this.v.live.motion?.get(0)?.target,goal={x:d.cell[0],y:d.cell[1]};
+    const candidates=[goal,...[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>({x:goal.x+x,y:goal.y+y}))];
+    const target=candidates.find(p=>(!old||p.x!==old[0]||p.y!==old[1])&&
+     (this.v.live.motion?.get(0)?.position_valid!==false||!this.v.live.motionTargetsSeen?.has(JSON.stringify([p.x,p.y])))&&
+     this.v.nav.walkable(p)&&this.v.nav.findNative(s.player.cell,p).status==='ok');
+    if(!target)throw Error('无法确认核心旁的位置，请重新选择路线');
+    if(++repeated>6)throw Error('服务器位置尚未确认，自动接近已停止');
+    this.v.command(target);await new Promise(r=>setTimeout(r,250));continue;
+   }
    const position=JSON.stringify(s.player.cell);repeated=position===previous?repeated+1:0;previous=position;if(repeated>=3)throw Error('服务器连续阻止前进，自动接近已停止；请重新选择路线');
    const path=this.v.nav.find(s.player.cell,{x:d.cell[0],y:d.cell[1]});if(path.status!=='ok')throw Error('无法走到物品旁');
    let target=path.path[1];for(let i=Math.min(6,path.path.length-1);i>0;i--){const r=this.v.nav.findNative(s.player.cell,path.path[i]);if(r.status==='ok'&&r.path.length<=9){target=path.path[i];break}}
    this.v.command(target);await new Promise(r=>setTimeout(r,250));
   }
   check();if(Math.max(Math.abs(this.v.sim.player.cell.x-d.cell[0]),Math.abs(this.v.sim.player.cell.y-d.cell[1]))>1)throw Error('尚未走到物品旁，请靠近后重试');
+  if(expected&&!this.corePositionReady(d))throw Error('服务器位置尚未确认，未发送拾取请求');
   if(!expected){await this.post('/api/pickup',{drop_id:Number(id)});if(valid())this.note('拾取请求已发送，等待服务器确认。');return}
   const previousOperation=world.inventory_operation||null,request_id=crypto.randomUUID(),operation={kind:'pickup_core',request_id,drop:expected,status:'pending'};
   const currentRequest=()=>world===this.world&&epoch===this.v.live.epoch&&world.inventory_operation?.request_id===request_id&&world.inventory_operation.status==='pending';

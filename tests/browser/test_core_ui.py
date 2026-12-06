@@ -13,7 +13,7 @@ try:
   page=browser.new_page(viewport={'width':1440,'height':1100});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   page.goto(f'http://127.0.0.1:{server.server_port}/');page.wait_for_function('!!window.gameplay')
   page.evaluate('''()=>{
-   window.corePosts=[];gameplay.v={camera:worldPreview.camera,remoteActors:new Map(),live:{ready:true,epoch:7,pending:new Set(),post:async(path,obj)=>{corePosts.push({path,obj});return {kind:'pickup_core',request_id:obj.request_id,drop:obj.expected,status:'pending'}}},sim:{player:{cell:{x:10,y:10},route:[]}}};
+   window.corePosts=[];gameplay.v={camera:worldPreview.camera,remoteActors:new Map(),live:{ready:true,epoch:7,pending:new Set(),motion:new Map([[0,{cell:[10,10],target:[10,10],position_valid:true}]]),post:async(path,obj)=>{corePosts.push({path,obj});return {kind:'pickup_core',request_id:obj.request_id,drop:obj.expected,status:'pending'}}},sim:{player:{cell:{x:10,y:10},route:[]}}};
    gameplay.sync({player:{hp:10,max_hp:10,entity_id:22},pets:{},pets_snapshot_complete:true,inventory:{pocket:{},equipment:{}},entities:{},drops:{4:{id:4,kind:1,resource:419,variant:0,cell:[10,10],generation:1,received_ms:0}},pickup_pending:{},inventory_operation:null,combat:{}});
   }''')
   page.select_option('#drop-list','4');assert page.locator('#drop-pickup').is_enabled();page.locator('#drop-pickup').click()

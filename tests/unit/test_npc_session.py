@@ -46,7 +46,7 @@ class NpcSessionTests(unittest.IsolatedAsyncioTestCase):
   with self.assertRaises(ValueError):await self.open()
   npc['cell']=[11,11];self.b.world['pickup_pending']['0']=1
   with self.assertRaises(ValueError):await self.open()
-  self.b.world['pickup_pending'].clear();self.b.latest[0].update(target=[11,11],deadline=10000)
+  self.b.world['pickup_pending'].clear();self.b.latest[0].update(cell=[30,30],target=[11,11],deadline=0)
   with self.assertRaises(ValueError):await self.open()
   self.assertFalse(self.sent)
  async def test_pending_dialog_blocks_other_intents(self):

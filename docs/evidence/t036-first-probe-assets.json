@@ -1,0 +1,18 @@
+{
+  "probe_status": "failed",
+  "recovery_cut_verified": false,
+  "ended_offline": true,
+  "existing_seven_serials_and_positions_unchanged": true,
+  "wire_inventory_unchanged_except_duration": true,
+  "pickup_sends": 1,
+  "natural_core_still_visible_after_resync": true,
+  "last_cell": [
+    55,
+    193
+  ],
+  "inputs": {
+    "var/core-recovery/report.json": "cac77ccb0defefea5634201c31d8bd4085a9280e2ffdd2426901fe777dc687e4",
+    "var/core-recovery/after-sql.json": "1b0c054af4e0d275b06511b5cde2321d6e4c569841941590f576fbfa4b71dc1b",
+    "docs/evidence/t031-core-after-sql.json": "2123d4237e43315a2a5cd6edcd751aea5d5c2c2c31b7ae00d2d2e61542a32ada"
+  }
+}

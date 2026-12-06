@@ -15,6 +15,7 @@ from npc_policy import POLICY,capabilities
 from navigation_blocks import apply_npc_block
 from pet_snapshot import PetSnapshot
 from core_pickup import CorePickup,core_pickup_request
+from movement_guard import reported_near
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
@@ -29,6 +30,7 @@ class StandaloneBridge(Bridge):
   self.capture_packets=capture_packets
   self.inventory_intent=None;self.inventory_requests={}
   self.pet_snapshot=PetSnapshot()
+  self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
  def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
  def set_phase(self,phase,**data):
   self.phase=phase
@@ -106,7 +108,8 @@ class StandaloneBridge(Bridge):
    self.seen={0x66};self.pet_snapshot=PetSnapshot()
    self.world=map_entry(b,t);self.characters=self.client.characters
    self.world.update(inventory={'pocket':{},'equipment':{}},drops={},drop_generation=0,combat={'target':None,'events':[]},pickup_pending={},inventory_operation=None,npc_block_centers=[],pets_snapshot_complete=False)
-   p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0}}
+   p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0,'position_valid':True}}
+   self.motion_proof=True;self.motion_seen_targets={tuple(p['cell'])};self.motion_refresh=None;self.motion_attack_tainted=False
    self.emit('entry',map=self.world['map'],cell=p['cell'],budget=p['budget'],entity_id=p['entity_id'],server_tick=self.world['clock']['server_tick'])
   elif op==0x67 and self.world:
    pet=pet_entry(b);self.pet_snapshot.observe(pet);pet.update(hp=pet['stats'][10],max_hp=pet['stats'][12]);key=f'{pet["storage"]}:{pet["slot"]}';self.world['pets'][key]=pet
@@ -250,6 +253,11 @@ class StandaloneBridge(Bridge):
   epoch=self.epoch;slot=u['slot'];p=self.pending
   if slot not in self.latest:return
   if u['budget'] is None:u['budget']=self.world['player']['budget']
+  if slot==0:
+   target=tuple(u['target']);refresh=self.motion_refresh
+   if not self.motion_attack_tainted and not self.motion_proof and refresh and target==refresh['target'] and received>=refresh['sent_ms']:
+    self.motion_proof=True;self.motion_refresh=None
+   self.motion_seen_targets.add(target);u['position_valid']=self.motion_proof;u['position_requires_resync']=self.motion_attack_tainted
   u.update(received_ms=received,delay_ms=self.delay_ms)
   if p and slot in p['slots'] and u['target']==p['targets'][p['slots'].index(slot)]:
    u['request_id']=p['id'];u['rtt_ms']=received-p['sent_ms']
@@ -263,6 +271,18 @@ class StandaloneBridge(Bridge):
     self.dropped_old_updates+=1;return
    self.emit('update',**u,delivered_ms=now())
   self.task(deliver())
+ async def send_motion_action(self,payload):
+  epoch,client,world=self.epoch,self.client,self.world
+  try:await asyncio.wait_for(client.send(payload),3)
+  except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
+   if self.epoch==epoch and self.client is client and self.world is world:
+    self.motion_proof=False;self.motion_refresh=None
+    if 0 in self.latest:self.latest[0]['position_valid']=False
+    self.set_phase('reconnecting',reason='Movement send requires authoritative resync')
+    if client and client.zone:client.zone.writer.transport.abort()
+   if isinstance(error,asyncio.CancelledError):raise
+   raise ValueError('移动或攻击发送结果不明，正在重新同步') from error
+  if self.epoch!=epoch or self.client is not client or self.world is not world:raise ValueError('会话已变化，旧移动或攻击结果已丢弃')
  async def send_move(self,targets,source='standalone',epoch=None):
   async with self.request_lock:
    if epoch is not None and epoch!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
@@ -275,15 +295,17 @@ class StandaloneBridge(Bridge):
    payload=movement(targets)
    if any(x>=self.width or y>=self.height or self.flags[x*self.height+y]&1 for x,y in targets):raise ValueError('目标不可通行')
    e=self.emit('request',targets=targets,source=source)
+   if not self.motion_proof:
+    target=tuple(targets[slots.index(0)])
+    self.motion_refresh={'target':target,'sent_ms':e['bridge_ms']} if target not in self.motion_seen_targets else None
    changed=[(slot,target) for slot,target in zip(slots,targets) if target!=self.latest[slot]['target']]
    self.pending={'id':e['id'],'targets':[t for _,t in changed],'slots':[s for s,_ in changed],'received':[],'sent_ms':e['bridge_ms']} if changed else None
-   try:
-    await self.client.send(payload)
-    self.world['combat']['target']=None;self.emit('attack_stopped')
-   except (OSError,ProtocolError):self.pending=None;raise ValueError('连接已断开，等待重新入图')
+   sent_epoch,sent_client,sent_world=self.epoch,self.client,self.world
+   await self.send_motion_action(payload)
+   self.world['combat']['target']=None;self.emit('attack_stopped')
    async def expire():
     await asyncio.sleep(5)
-    if self.pending and self.pending['id']==e['id']:
+    if self.epoch==sent_epoch and self.client is sent_client and self.world is sent_world and self.pending and self.pending['id']==e['id']:
      self.set_phase('reconnecting',reason='Movement confirmation timeout')
      if self.client and self.client.zone:self.client.zone.writer.transport.abort()
    self.task(expire());return {'request_id':e['id'],'epoch':self.epoch}
@@ -392,9 +414,7 @@ class StandaloneBridge(Bridge):
    hp=self.world['player'].get('hp')
    if type(hp)is not int or hp<=0 or self.world['player'].get('status')==1:raise ValueError('角色生命状态尚未就绪')
    if self.pending or self.world['combat']['target']:raise ValueError('请先停止移动和战斗再拾取核心')
-   motion=self.latest[0];clock=self.world['clock'];server_now=int(clock['server_tick']+now()-clock['received_ms'])&0xffffffff
-   if motion['cell']!=motion['target'] and ((server_now-motion['deadline'])&0xffffffff)>=0x80000000:raise ValueError('请等待角色到达核心旁')
-   if max(abs(motion['target'][i]-drop['cell'][i]) for i in (0,1))>1:raise ValueError('请靠近核心后拾取')
+   if not self.motion_proof or not reported_near(self.latest[0],drop['cell'],1,self.flags,self.width,self.height):raise ValueError('请靠近核心并等待服务器位置确认')
    operation=CorePickup(request_id,expected,self.world['pets'],self.world['player']['entity_id'])
    self.world['pickup_pending'][str(identity)]=now()
    return await self.submit_economic(operation,payload)
@@ -429,11 +449,7 @@ class StandaloneBridge(Bridge):
    if path=='/api/npc/select' and (revision is None or choice not in policy['choices']):raise ValueError('此选项的结果尚未完成核验')
    if self.inventory_intent or self.world['pickup_pending']:raise ValueError('请等待物品操作结果')
    if self.pending or self.world['combat']['target']:raise ValueError('请先停止移动和战斗')
-   movement_state=self.latest[0];clock=self.world['clock']
-   server_now=int(clock['server_tick']+now()-clock['received_ms'])&0xffffffff
-   if movement_state['cell']!=movement_state['target'] and ((server_now-movement_state['deadline'])&0xffffffff)>=0x80000000:raise ValueError('请等待角色实际到达后对话')
-   position=movement_state['target']
-   if max(abs(position[i]-entity['cell'][i])for i in (0,1))>16:raise ValueError('请靠近NPC后对话')
+   if not self.motion_proof or not reported_near(self.latest[0],entity['cell'],16,self.flags,self.width,self.height):raise ValueError('请靠近NPC并等待服务器位置确认')
    result,send=flow.request(obj.get('request_id'),entity['id'],entity['resource'],choice,revision)
    if not send:return result
    self.publish_dialog(result);epoch,client=self.epoch,self.client;request_id=result['request_id']
@@ -451,6 +467,13 @@ class StandaloneBridge(Bridge):
      if uncertain:self.publish_dialog(uncertain);self.reconcile_inventory()
    self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
+  if path=='/api/resync':
+   async with self.request_lock:
+    if obj.get('epoch')!=self.epoch or not self.ready or not self.client:raise ValueError('会话已变化，请等待同步')
+    if self.inventory_intent or self.world['pickup_pending'] or self.dialog_session.pending:raise ValueError('请等待当前操作结束后同步')
+    self.set_phase('reconnecting',reason='Requested authoritative position resync')
+    self.client.zone.writer.transport.abort()
+    return {'resyncing':True,'epoch':self.epoch}
   if path in ('/api/move','/api/teleporter','/api/attack','/api/stop','/api/pickup','/api/core/pickup','/api/inventory/move','/api/inventory/use-hp','/api/npc/open','/api/npc/select','/api/npc/close') and obj.get('epoch')!=self.epoch:
    raise ValueError('地图或会话已变化，请重新同步后操作')
   if path in ('/api/npc/open','/api/npc/select','/api/npc/close'):return await self.npc_action(path,obj)
@@ -469,12 +492,17 @@ class StandaloneBridge(Bridge):
      if not e or e['kind']!=4 or e['status']==1 or e.get('hp')==0:raise ValueError('目标已死亡或离开视野')
      actor=obj.get('actor',3)
      if actor!=3 and f'0:{actor}'not in self.world['pets']:raise ValueError('宠物不在出战栏')
-     await self.client.send(attack_request(e['id'],actor))
+     if actor==3:
+      self.motion_proof=False;self.motion_refresh=None;self.motion_attack_tainted=True
+      self.motion_seen_targets.add(tuple(self.latest[0]['target']));self.latest[0].update(position_valid=False,position_requires_resync=True)
+     await self.send_motion_action(attack_request(e['id'],actor))
      self.world['combat']['target']=key;self.emit('attack_requested',target=key,actor=actor)
      return {'sent':True}
     if path=='/api/stop':
+     if self.pending:raise ValueError('请等待移动确认后停止攻击')
+     if not self.motion_proof:self.motion_refresh=None
      # A normal move request clears all reserved attacks, even at the current targets.
-     await self.client.send(movement([u['target']for _,u in sorted(self.latest.items())]))
+     await self.send_motion_action(movement([u['target']for _,u in sorted(self.latest.items())]))
      self.world['combat']['target']=None;self.emit('attack_stopped');return {'sent':True}
     if self.inventory_intent:raise ValueError('背包操作尚未确认，请等待同步后拾取')
     identity=obj.get('drop_id')

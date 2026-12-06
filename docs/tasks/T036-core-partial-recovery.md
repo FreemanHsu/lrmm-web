@@ -7,3 +7,12 @@
 发送一次/api/core/pickup后，Probe.on_packet先super应用真实67；当armed且67新storage1候选导致operation仍pending时，保存actual hex、epoch、operation、world.pets/inventory，abort自有socket并raise ConnectionResetError，不继续读缓冲87。首次67目标确认成功后只能切一次。
 等待自动重入ready+epoch新且pets_snapshot_complete，新slot/resource只增1，所有旧7宠identity和库存保持（HP/经验可合法变化），81总数始终1，旧epoch请求拒绝；再正常logout/login核对保存。finally正常logout/cancelownedtasks。
 输出status passed仅真实自然核心+切真实67+恢复/重登验证完成，没样本则partial_no_random_sample，绝不假成功/不消费既有新核心。报告含commit和源sha、步进、cut原始非认证67、新记录、单81数量/旧epoch、ended_offline；var/core-recovery独占输出（脚本执行时才写）。主agent负责运行、SQL/serial核对与最终验收。无提交。
+
+主agent已审阅全探针并提交76104b7；2026-12-06启用唯一实服租约，持有者主agent Probe。HTTP72780保持offline，复用其自有隧道，不开第二HTTP服务；初态112/(53,188)、7宠（新419槽1:3）、3704×986。最多150杀/900秒，仅普通战斗取得第二个自然核心，真实新67应用后切一次自有连接。无其它角色执行者。结束正常logout，再SQL比较前7serial。
+
+## 首次主agent执行结果
+76104b7真实1杀取得候选id53/resource419/variant1/(55,194)，唯一81后没有67/87/86，网关3秒unconfirmed自动重同步，七宠未增加且地面核心仍在。40秒切点等待超时，正常下线112/(55,193)，结果failed，不是恢复通过。保留var/core-recovery和docs/evidence/t036-first-probe-{failed,sql,assets}.json。只读SQL七个serial及槽位与T031一致，库存除duration保持。T039独立复核运动时序，探针4项离线应用回归已通过；字节常量均为单字节，无转义错误。
+
+T039修复后探针准备：新--output独占目录/--expected-pets核验当前基线；不把75起始tick当完成，approach按实际cell/target圈内一步确认。攻击后先无经济resync，等新66/68和新的70，核对候选id/kind/resource/variant/cell后显式新epoch重选，原generation不跨epoch复用。这是临时客户端差异；单81与真实67切点仍为唯一可通过标准。
+
+第二次运行租约（主agent）：仅当默认回归通过后启动var/core-recovery-second；同角色7宠、112/(55,193)，HTTP72780保持offline且无其他probe进程。新Probe独占角色；有限150杀/900秒，攻击后先同步位置再显式选新epoch核心，81仅一次，67后切点。无控制台并发。

@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'gateway'))
 from standalone import StandaloneBridge, now
 from entry import pet_entry
+from movement_guard import reported_near
 
 OUT = ROOT / 'var/core-recovery'
 DROP_FIELDS = ('id', 'kind', 'resource', 'variant', 'cell', 'generation')
@@ -131,11 +132,8 @@ def ensure_safe(bridge, epoch):
 
 
 def motion_settled(bridge):
-    clock = bridge.world['clock']
-    server_now = int(clock['server_tick'] + now() - clock['received_ms']) & 0xffffffff
-    return not bridge.pending and all(
-        u['cell'] == u['target'] or ((server_now - u['deadline']) & 0xffffffff) < 0x80000000
-        for u in bridge.latest.values())
+    # Only request acknowledgments, NOT physical arrival. 75 carries a start tick.
+    return not bridge.pending
 
 
 async def settle(bridge, epoch, deadline):
@@ -160,27 +158,37 @@ async def approach_core(bridge, core, epoch, report, hunt_deadline):
     deadline = min(hunt_deadline, time.monotonic() + 30)
     previous = None
     stalled = 0
-    for step in range(4):
+    for step in range(40):
         await settle(bridge, epoch, deadline)
         current = bridge.world['drops'].get(str(core['id']))
         if not current or any(current.get(k) != core[k] for k in DROP_FIELDS):
             raise Partial('Fresh natural core disappeared or changed generation')
-        position = list(bridge.latest[0]['target'])
-        if distance(position, core['cell']) <= 1:
+        position = list(bridge.latest[0]['cell'])
+        if bridge.motion_proof and reported_near(bridge.latest[0],core['cell'],1,bridge.flags,bridge.width,bridge.height):
             return
         if time.monotonic() >= deadline:
             raise Partial('Core approach time budget exhausted')
         stalled = stalled + 1 if position == previous else 0
-        if stalled >= 1:
+        if stalled >= 6:
             raise Partial('No authoritative movement progress; core approach stopped')
         previous = position
         slots = sorted(bridge.latest)
-        targets = [list(core['cell']) for _ in slots]
+        # A different in-range destination makes a naturally arrived hero send
+        # a fresh 75 origin. A same-target no-op is not a position query.
+        candidates = [core['cell']] + [[x+dx,y+dy] for dx,dy in [(1,0),(-1,0),(0,1),(0,-1)]]
+        destination = next((p for p in candidates if p != bridge.latest[0]['target']
+                            and (bridge.motion_proof or tuple(p) not in bridge.motion_seen_targets)
+                            and 0 <= p[0] < bridge.width and 0 <= p[1] < bridge.height
+                            and not bridge.flags[p[0]*bridge.height+p[1]] & 1), None)
+        if destination is None:
+            raise Partial('No nearby walkable position-refresh destination')
+        targets = [list(destination) for _ in slots]
         report['movement'].append({'step': step + 1, 'slots': slots, 'from': position,
                                    'targets': targets, 'epoch': epoch})
         save_report(report)
         await bridge.send_move(targets, source='core-recovery', epoch=epoch)
         await settle(bridge, epoch, deadline)
+        await asyncio.sleep(.4)
     raise Partial('Core approach step budget exhausted')
 
 
@@ -249,6 +257,19 @@ async def hunt(bridge, report, max_kills, max_seconds):
             report['natural_core'] = core
             report['natural_core_kill'] = kill
             save_report(report)
+            if bridge.motion_attack_tainted:
+                report['position_resync_before_pickup']={'epoch':epoch,'natural_core':copy.deepcopy(core),'reason':'Attack movement has no unambiguous terminal 75'}
+                await bridge.api_post('/api/resync',{'epoch':epoch})
+                await wait_for(lambda: bridge.ready and bridge.epoch>epoch and bridge.world['pets_snapshot_complete'])
+                epoch=bridge.epoch
+                ensure_safe(bridge,epoch)
+                await wait_for(lambda: str(core['id']) in bridge.world['drops'],timeout=5)
+                selected=bridge.world['drops'][str(core['id'])]
+                if any(selected.get(k)!=core[k] for k in ('id','kind','resource','variant','cell')):
+                    raise Partial('Natural candidate changed after position resync; no pickup sent')
+                # Explicit fresh selection in a new epoch, never replay an old intent.
+                core=copy.deepcopy(selected);report['reselected_core']=core
+                save_report(report)
             await approach_core(bridge, core, epoch, report, deadline)
             return core
         if len(report['kills']) % 10 == 0:
@@ -261,7 +282,7 @@ def verify_assets(bridge, before, core, new_key):
     assert bridge.ready and world['pets_snapshot_complete'], 'Incomplete authoritative pet snapshot'
     assert world['map'] == '112', 'Unexpected map after recovery'
     assert set(world['pets']) == set(before['pets']) | {new_key}, 'Expected exactly one added pet slot'
-    assert len(world['pets']) == len(before['pets']) + 1 == 8
+    assert len(world['pets']) == len(before['pets']) + 1
     for key, pet in before['pets'].items():
         assert all(world['pets'][key][f] == pet[f] for f in IDENTITY_FIELDS), ('Existing pet identity changed', key)
     new_pet = world['pets'][new_key]
@@ -272,17 +293,25 @@ def verify_assets(bridge, before, core, new_key):
 
 
 async def main():
+    global OUT
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--max-kills', type=int, default=150)
     parser.add_argument('--max-seconds', type=int, default=900)
+    parser.add_argument('--output', type=Path, default=OUT)
+    parser.add_argument('--expected-pets', type=int, default=7)
     args = parser.parse_args()
     if not 1 <= args.max_kills <= 150 or not 1 <= args.max_seconds <= 900:
         parser.error('Budgets must be within 1..150 kills and 1..900 seconds')
-    # Refuse to overwrite evidence. Main agent may archive a prior run first.
+    OUT = args.output.resolve()
+    if not OUT.is_relative_to((ROOT/'var').resolve()):
+        parser.error('Output must be an unused directory within this repository var/')
+    if not 3 <= args.expected_pets <= 22:
+        parser.error('Expected baseline must include active pets and a free pocket slot')
+    # Refuse to overwrite evidence. Never relabel or erase prior failures.
     OUT.mkdir(parents=True, exist_ok=False)
     report = {'status': 'running', 'actual_server': True, 'real_browser': False,
               'steps': [], 'attempts': [], 'kills': [], 'movement': [],
-              'attempt_budget': vars(args), 'ended_offline': False,
+              'attempt_budget': {**vars(args),'output':str(OUT)}, 'ended_offline': False,
               'sql_serial_verification': 'Reserved for main agent; wire identities do not prove SQL serials'}
     bridge = None
 
@@ -302,7 +331,7 @@ async def main():
     try:
         report['commit'] = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         sources = ['gateway/standalone.py', 'gateway/core_pickup.py', 'gateway/client.py',
-                   'gateway/entry.py', 'gateway/gameplay.py', 'gateway/pet_snapshot.py',
+                   'gateway/entry.py', 'gateway/gameplay.py', 'gateway/pet_snapshot.py', 'gateway/movement_guard.py',
                    str(Path(__file__).relative_to(ROOT))]
         report['source_sha256'] = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in sources}
         with urllib.request.urlopen('http://127.0.0.1:18800/api/state', timeout=5) as response:
@@ -314,7 +343,7 @@ async def main():
         await wait_for(lambda: bridge.ready and bridge.world['pets_snapshot_complete'])
         record('before_hunt')
         ensure_safe(bridge, bridge.epoch)
-        assert len(bridge.world['pets']) == 7, 'Expected all seven current pets, including the prior acquired core'
+        assert len(bridge.world['pets']) == args.expected_pets, 'Current pet count differs from the audited baseline'
         before = copy.deepcopy(bridge.world)
         core = await hunt(bridge, report, args.max_kills, args.max_seconds)
         record('fresh_natural_core_before_pickup')
@@ -360,7 +389,7 @@ async def main():
         await wait_for(lambda: bridge.ready and bridge.world['pets_snapshot_complete'])
         verify_assets(bridge, before, core, new_key)
         record('normal_relogin_saved_assets')
-        report.update(status='passed', existing_seven_pet_identity_unchanged=True,
+        report.update(status='passed', existing_pet_identity_unchanged=len(before['pets']),
                       inventory_unchanged_except_duration=True,
                       limits=['Actual new 67 applied before own 87 only; not all disconnect boundaries',
                               'SQL serial preservation requires separate main-agent verification'])

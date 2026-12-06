@@ -7,11 +7,13 @@ QUERIES=[
  'SELECT 102,type,start_base_level,core_rate FROM S_Data.s_monster WHERE type IN (372,373,374,419) ORDER BY type;',
  'SELECT 103,idx,mob_able,min_mob,max_mob,mob_peruser,min_level,max_level FROM S_Data.s_zone WHERE idx=112;']
 if __name__=='__main__':
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--setup-doc',type=Path,required=True);p.add_argument('--report',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--setup-doc',type=Path,required=True);p.add_argument('--report',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+ p.add_argument('--audit-failed-offline',action='store_true',help='Inspect assets after a failed probe that ended offline; does not change its result')
+ a=p.parse_args()
  state=json.load(urllib.request.urlopen('http://127.0.0.1:18800/api/state'))
  if state['phase']!='offline' or state['connected']:raise ValueError('Normal logout required before save inspection')
  source=json.loads(a.report.read_text())
- if source.get('status')!='passed' or not source.get('ended_offline'):raise ValueError('Expected passed live report ending offline')
+ if not source.get('ended_offline') or not (source.get('status')=='passed' or a.audit_failed_offline and source.get('status')=='failed'):raise ValueError('Expected passed report or explicit failed-probe audit, always ending offline')
  r=run_console({**load_credentials(a.setup_doc),'query':' '.join(QUERIES)})
  pets=[row[1:] for row in r['tabular_rows'] if len(row)==7 and row[0]==101]
  monsters=[row[1:] for row in r['tabular_rows'] if len(row)==4 and row[0]==102]
@@ -19,7 +21,7 @@ if __name__=='__main__':
  expected=next(s['pets'] for s in reversed(source['steps']) if s.get('pets'))
  wanted=sorted([1,0,p['storage'],p['slot'],p['resource']] for p in expected.values())
  match=sorted(row[:5] for row in pets)==wanted
- result={'read_only':True,'console_logged_out':r['console_logged_out'],'queries':QUERIES,'pet_columns':['id_idx','hero_order','position','hench_order','monster_type','serial_decimal_string'],
+ result={'read_only':True,'source_status':source.get('status'),'failed_probe_asset_audit':a.audit_failed_offline,'console_logged_out':r['console_logged_out'],'queries':QUERIES,'pet_columns':['id_idx','hero_order','position','hench_order','monster_type','serial_decimal_string'],
   'pet_rows':[row[:5]+[str(row[5])] for row in pets],'monster_columns':['type','start_base_level','core_rate'],'monster_rows':monsters,
   'zone_columns':['idx','mob_able','min_mob','max_mob','mob_peruser','min_level','max_level'],'zone_rows':zones,
   'matches_live_pet_slots_and_species':match,'live_report_sha256':hashlib.sha256(a.report.read_bytes()).hexdigest(),'probe_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}

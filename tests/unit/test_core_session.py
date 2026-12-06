@@ -42,7 +42,7 @@ class CoreSession(unittest.IsolatedAsyncioTestCase):
    with self.assertRaises(ValueError):await self.pickup(dict(self.obj,**patch))
   self.b.latest[0]['target']=[1,1];self.b.latest[0]['cell']=[1,1]
   with self.assertRaises(ValueError):await self.pickup()
-  self.b.latest[0].update(cell=[10,10],target=[11,10],deadline=100000)
+  self.b.latest[0].update(cell=[7,10],target=[11,10],deadline=0)
   with self.assertRaises(ValueError):await self.pickup()
   self.b.latest[0].update(cell=[10,10],target=[10,10]);self.b.world['player']['hp']=0
   with self.assertRaises(ValueError):await self.pickup()
