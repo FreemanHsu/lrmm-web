@@ -154,3 +154,8 @@ root负责client.py/standalone.py/live-connection.js/world-player.js/index.html�
 
 
 T159主审修复：正常选择完成不能cancel可能已消费包头的Manager.recv；未完成read task与已收09计数移交同一连接06等待，直到完整处理原帧，所有已知09共最多64；未知包严格拒绝。取消/失败后不复用连接才cancel read。disconnect在HTTP await前关闭旧页面stream/递增generation，旧hydrate不能恢复ready；仅当前generation收到明确logout成功才投影offline，旧response不能清新页面。选择面板的取消使用POST /api/characters/cancel严格{epoch,selection_id}，在同一request_lock内验证当前lobby后正常logout；JSON null、旧tab/id/epoch不能走无条件logout。旧普通退出/api/logout {}保留兼容。state.transport.last_close={epoch,complete,roles}只记录自有attempt close返回且无不完整标记，未确认不能冒充关闭完成。网页新增“同步当前连接”只GET config/state/SSE、不重新login；页面reload后用此正常入口恢复同epoch选择。
+
+## T165 同一选角Manager读取03（实施中）
+GameClient.selection_templates()只在当前_select_on_manager有效，委托ManagerTemplateRequest单future/缓存。唯一收包循环接03/有界09、选择06前保留未完成read；03发送和响应分别15秒，HTTP waiter取消不取消收包/重发。未知/重复/未请求03拒绝。API /api/characters/templates严格{epoch,selection_id}，当前未提交lobby才能调用；state/SSE selection可附creation_templates={status:loading|ready|unavailable,templates:[解析后公开字段]}。共享请求锁不跨网络等待，loading/unavailable不许选择，当前cancel始终可执行；缓存只有本lobby有效，旧结果不能投影新lobby。此接口不创建角色、不发送05、不自动重认证。
+
+T166复核修正：读取发布由会话拥有独立_load任务，HTTP仅shield等待，同身份loading请求共享；invalidate取消任务，异步失败有消费回调。HTTP await结束后再次在request_lock内核原context/未提交future/task归属，不能将已完成旧结果回给换代后的页面。03发送task与closed事件竞态，finally清理；不等待阻塞drain自然超时才关闭。T162纯CharacterCreationDraft接同会话完整02/03，当前仅已核验完整顺序[0,1,2,3]；valid仅未失效，不代表可创建。外观值为T163确认头发图层RGB555调色，非图片索引。T164静态边界支持原27B创建正文（Manager对象内多读1B不取下一帧，DB只用name前12B）；实际05/持久化仍须独立验证。

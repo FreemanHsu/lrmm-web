@@ -660,6 +660,7 @@ class StandaloneBridge(CharacterSelectionSession,OwnerPetSession,InventoryHistor
    self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
   if path=='/api/characters/select':return await self.select_character(obj)
+  if path=='/api/characters/templates':return await self.read_character_templates(obj)
   if path=='/api/characters/cancel':
    if type(obj)is not dict:raise ValueError('无效选角取消请求')
    await self.logout(selection_guard=obj);return {'offline':True,'epoch':self.epoch}

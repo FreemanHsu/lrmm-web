@@ -68,11 +68,18 @@ class CharacterSelectionSession:
         self._character_selection_serial = 0
         self._character_selection_future = None
         self._character_selection_context = None
+        self._creation_templates = None
+        self._creation_template_task = None
 
     def invalidate_character_selection(self):
         future = self._character_selection_future
         self._character_selection_context = None
         self._character_selection_future = None
+        template_task = self._creation_template_task
+        self._creation_template_task = None
+        if template_task is not None and not template_task.done():
+            template_task.cancel()
+        self._creation_templates = None
         if future is not None and not future.done():
             future.cancel()
         had_selection = self.character_selection is not None
@@ -92,7 +99,56 @@ class CharacterSelectionSession:
             'epoch': context[0], 'selection_id': context[2], 'status': status,
             'characters': deepcopy(context[3]),
         }
+        if self._creation_templates is not None:
+            self.character_selection['creation_templates'] = deepcopy(self._creation_templates)
         self.emit('character_selection', selection=deepcopy(self.character_selection))
+
+    async def _load_character_templates(self, context):
+        try:
+            templates = await context[1].selection_templates()
+            async with self.request_lock:
+                if not self._character_selection_current(context) or context[4].done():
+                    raise ValueError('角色模板会话已变化')
+                self._creation_templates = {'status': 'ready', 'templates': deepcopy(templates)}
+                self._publish_character_selection(context, 'waiting')
+                return deepcopy(self._creation_templates)
+        except (Exception, asyncio.CancelledError):
+            if self._character_selection_current(context) and not context[4].done():
+                self._creation_templates = {'status': 'unavailable', 'templates': []}
+                self._publish_character_selection(context, 'waiting')
+            raise
+
+    async def read_character_templates(self, obj):
+        async with self.request_lock:
+            if (type(obj) is not dict or set(obj) != {'epoch', 'selection_id'}
+                    or type(obj['epoch']) is not int or type(obj['selection_id']) is not int):
+                raise ValueError('角色模板只接受当前选角身份')
+            context = self._character_selection_context
+            if (not self._character_selection_current(context) or context[4].done()
+                    or obj['epoch'] != context[0] or obj['selection_id'] != context[2]):
+                raise ValueError('角色模板会话已变化')
+            if self._creation_templates is not None:
+                if self._creation_templates['status'] == 'ready':
+                    return deepcopy(self._creation_templates)
+                if self._creation_templates['status'] != 'loading':
+                    raise ValueError('角色模板未能读取，请取消当前选角')
+                task = self._creation_template_task
+            else:
+                self._creation_templates = {'status': 'loading', 'templates': []}
+                self._publish_character_selection(context, 'waiting')
+                task = asyncio.create_task(self._load_character_templates(context))
+                self._creation_template_task = task
+                # Consume an unobserved failure if an HTTP caller goes away;
+                # actual awaiters still receive the original exception.
+                task.add_done_callback(lambda done: None if done.cancelled() else done.exception())
+        # Session owns the load/publish task, HTTP owns only its shielded wait.
+        # Scoped cancel still takes request_lock and invalidates this task.
+        result = await asyncio.shield(task)
+        async with self.request_lock:
+            if (not self._character_selection_current(context) or context[4].done()
+                    or self._creation_template_task is not task):
+                raise ValueError('角色模板会话已变化')
+            return deepcopy(result)
 
     async def choose_character(self, client, rows):
         if (client is None or client is not self.client or self.desired is not True
@@ -144,6 +200,8 @@ class CharacterSelectionSession:
             if (not self._character_selection_current(context)
                     or obj['selection_id'] != context[2] or context[4].done()):
                 raise ValueError('角色选择已提交或会话已变化')
+            if self._creation_templates is not None and self._creation_templates['status'] != 'ready':
+                raise ValueError('请等待角色模板读取完成或取消选角')
             if not any(row['slot'] == obj['slot'] and row['name'] == obj['name']
                        for row in context[3]):
                 raise ValueError('角色不在当前列表的对应槽位')
