@@ -7,6 +7,7 @@ class Element {
 }
 const item=(slot,count=10,extra={})=>({slot,item:3704,count,option:0,option_level:0,duration:0,synergy:0,synergy_level:0,...extra});
 const clone=x=>JSON.parse(JSON.stringify(x));
+const history=(status='unconfirmed')=>({original_epoch:6,prior_session:true,operation:{kind:'transfer',request_id:'previous-transfer',source_slot:1,target_slot:2,count:1,item:item(1),target_item:null,mode:'split',status}});
 function fixture(pocket={1:item(1),3:item(3,990)}){
  const nodes=new Map(),calls=[];let serial=0,refreshes=0,eventId=0;
  const document={getElementById(id){if(!nodes.has(id))nodes.set(id,new Element('div'));return nodes.get(id)},createElement(tag){return new Element(tag)}};
@@ -191,6 +192,91 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
    f.ui.sync({epoch:f.live.epoch,world:{...clone(f.w),inventory_operation:replacement==='terminal'?{...op,status:'confirmed'}:null}});
    assert.equal(f.ui.operation?.status,replacement==='terminal'?'confirmed':undefined);assert.equal(f.refreshes,0);
   }
+ });
+ await check('automatic recovery restores independent history without a request or an asset edit',async()=>{
+  for(const outcome of ['pending','confirmed','reject','unknown']){
+   const f=fixture();f.choose();const task=f.ui.confirm(),old=clone(f.ui.operation);
+   f.operation('unconfirmed');f.live.ready=false;f.event({type:'phase',phase:'reconnecting'});
+   f.live.epoch=8;f.live.generation++;f.live.ready=true;
+   const previous={original_epoch:7,prior_session:true,operation:{...old,status:'unconfirmed'}},world={...clone(f.w),inventory:{pocket:{1:item(1,9),2:item(2,1)},equipment:{}},inventory_previous:previous},before=JSON.stringify(world);
+   f.ui.sync({epoch:8,ready:true,world});
+   assert.equal(f.ui.operation,null);assert.equal(f.ui.flight,null);assert.equal(f.ui.uncertain,false);assert.equal(f.ui.locked(),false);assert.equal(f.ui.choice,null);
+   assert.deepEqual(clone(f.ui.previous),previous);assert.match(f.node('status').textContent,/此前操作未完整确认；当前背包已重新同步，请核对后重新选择/);
+   assert.equal(JSON.stringify(world),before);assert.equal(f.ui.pocket[1].count,9);assert.equal(f.ui.pocket[2].count,1);
+   if(outcome==='reject')f.calls[0].reject(rejected());else if(outcome==='unknown')f.calls[0].reject(Error('old'));else f.calls[0].resolve({status:outcome});
+   await task;assert.equal(f.ui.operation,null);assert.equal(f.ui.previous.operation.status,'unconfirmed');assert.equal(f.refreshes,0);assert.equal(f.calls.length,1);
+  }
+ });
+ await check('fresh page restores split and merge history solely from the snapshot',async()=>{
+  for(const status of ['unconfirmed','conflict'])for(const mode of ['split','merge']){
+   const f=fixture(),previous=history(status);if(mode==='merge')Object.assign(previous.operation,{mode,target_slot:3,target_item:item(3,990)});
+   const world={...clone(f.w),inventory_previous:previous};f.ui.sync({epoch:7,ready:true,world});
+   assert.deepEqual(clone(f.ui.previous),previous);assert.equal(f.ui.operation,null);assert.equal(f.ui.locked(),false);assert.match(f.node('status').textContent,/上次记录：/);
+   assert.match(f.node('status').textContent,mode==='merge'?/合并 1 个/:/拆分 1 个/);assert.match(f.node('status').textContent,status==='conflict'?/结果冲突，未完整确认/:/此前操作未完整确认/);
+   assert.equal(f.calls.length,0);assert.equal(f.refreshes,0);
+   previous.operation.status='confirmed';previous.operation.item.count=123;assert.equal(f.ui.previous.operation.status,status);assert.equal(f.ui.previous.operation.item.count,10);
+  }
+ });
+ await check('current intent and its terminal result take precedence over history',async()=>{
+  const f=fixture(),previous=history();f.ui.sync({epoch:7,ready:true,world:{...clone(f.w),inventory_previous:previous}});
+  f.choose();assert.equal(f.node('confirm').disabled,false);assert.match(f.node('status').textContent,/上次记录/);
+  const task=f.ui.confirm();assert.equal(f.calls.length,1);assert.equal(f.ui.operation.status,'pending');assert.doesNotMatch(f.node('status').textContent,/上次记录|当前背包已重新同步/);
+  f.operation('confirmed');f.calls[0].resolve({status:'pending'});await task;
+  assert.match(f.node('status').textContent,/服务器已确认数量转移/);assert.doesNotMatch(f.node('status').textContent,/上次记录/);assert.deepEqual(clone(f.ui.previous),previous);
+  const op=clone(f.ui.operation);f.ui.sync({epoch:7,ready:true,world:{...clone(f.w),inventory_previous:previous,inventory_operation:op}});
+  assert.equal(f.ui.operation.status,'confirmed');assert.doesNotMatch(f.node('status').textContent,/上次记录/);assert.equal(f.refreshes,0);
+ });
+ await check('old HTTP and historical SSE cannot replace a new request after recovery',async()=>{
+  for(const rejectedOld of [true,false]){
+   const f=fixture();f.choose();const first=f.ui.confirm(),old=clone(f.ui.operation);
+   f.ui.clear();f.live.epoch=8;f.live.generation++;
+   const previous={original_epoch:7,prior_session:true,operation:{...old,status:'unconfirmed'}};
+   f.ui.sync({epoch:8,ready:true,world:{...clone(f.w),inventory_previous:previous}});f.choose();const second=f.ui.confirm();
+   const current=clone(f.ui.operation),flight=f.ui.flight;
+   f.event({type:'inventory_operation',operation:{...old,status:'confirmed',epoch:8}});
+   if(rejectedOld)f.calls[0].reject(rejected());else f.calls[0].reject(Error('old network'));
+   await first;assert.deepEqual(clone(f.ui.operation),current);assert.equal(f.ui.flight,flight);assert.equal(f.ui.locked(),true);assert.equal(f.refreshes,0);assert.deepEqual(clone(f.ui.previous),previous);
+   f.operation('confirmed');f.calls[1].resolve({status:'pending'});await second;
+   assert.equal(f.ui.operation.request_id,'uuid-2');assert.equal(f.ui.operation.status,'confirmed');assert.equal(f.ui.previous.operation.status,'unconfirmed');assert.equal(f.calls.length,2);
+  }
+ });
+ await check('late historical events cannot create current intent or rewrite frozen history',async()=>{
+  const f=fixture(),previous=history();f.ui.sync({epoch:7,ready:true,world:{...clone(f.w),inventory_previous:previous},last_event_id:20});
+  for(const epoch of [6,7,8])for(const status of ['pending','confirmed','unconfirmed','conflict']){
+   f.ui.event({type:'inventory_operation',epoch,id:30+['pending','confirmed','unconfirmed','conflict'].indexOf(status),operation:{...previous.operation,status}});
+   assert.equal(f.ui.operation,null);assert.deepEqual(clone(f.ui.previous),previous);assert.equal(f.ui.locked(),false);
+  }
+  f.ui.event({type:'inventory_previous',epoch:7,id:40,previous:history('conflict')});assert.deepEqual(clone(f.ui.previous),previous);
+  f.live.generation++;f.ui.event({type:'inventory_operation',epoch:7,id:41,operation:{...previous.operation,status:'confirmed'}});assert.equal(f.ui.operation,null);
+  assert.equal(f.calls.length,0);assert.equal(f.refreshes,0);
+ });
+ await check('malformed historical envelopes and unsupported terminal states fail closed',async()=>{
+  const bad=[null,[],true,'history',{}, {...history(),extra:true}];
+  for(const epoch of [true,false,'6',6.5,-1,7,8,Number.MAX_SAFE_INTEGER+1])bad.push({...history(),original_epoch:epoch});
+  for(const prior_session of [false,1,'true',null])bad.push({...history(),prior_session});
+  for(const operation of [null,[],true,'history',{},...['pending','confirmed','rejected','<img>'].map(status=>({...history().operation,status}))])bad.push({...history(),operation});
+  for(const extra of [{epoch:7},{epoch:'6'},{request_id:'<img src=x onerror=alert(1)>'},{request_id:'x'.repeat(81)},{kind:'move'},{source_slot:true},{target_slot:1},{target_slot:80},{count:true},{count:10},{item:3704},{item:item(1,10,{duration:1})},{mode:'merge'},{target_item:item(2)}])bad.push({...history(),operation:{...history().operation,...extra}});
+  for(const previous of bad){
+   const f=fixture();f.ui.sync({epoch:7,ready:true,world:{...clone(f.w),inventory_previous:previous}});
+   assert.equal(f.ui.previous,null,JSON.stringify(previous));assert.equal(f.ui.operation,null);assert.equal(f.ui.locked(),false);assert.doesNotMatch(f.node('status').textContent,/上次记录|当前背包已重新同步|<img/);assert.equal(f.calls.length,0);
+  }
+ });
+ await check('history waits for complete live authority and never bypasses existing locks',async()=>{
+  for(const flag of ['pets_snapshot_complete','skills_snapshot_complete']){
+   const f=fixture();f.ui.sync({epoch:7,ready:true,world:{...clone(f.w),inventory_previous:history(),[flag]:false}});
+   assert.doesNotMatch(f.node('status').textContent,/当前背包已重新同步/);assert.equal(f.node('source').disabled,true);assert.equal(f.calls.length,0);
+  }
+  const f=fixture();f.ui.sync({epoch:7,ready:false,world:{...clone(f.w),inventory_previous:history()}});assert.doesNotMatch(f.node('status').textContent,/当前背包已重新同步/);
+  f.ui.sync({epoch:7,ready:true,world:{...clone(f.w),inventory_previous:history(),skill_operation:{status:'pending',request_id:'skill'}}});f.choose();await f.ui.confirm();assert.equal(f.ui.locked(),true);assert.equal(f.calls.length,0);
+ });
+ await check('clear removes history until a fresh snapshot and null or absent history replaces it',async()=>{
+  const f=fixture(),world={...clone(f.w),inventory_previous:history()};f.ui.sync({epoch:7,ready:true,world});f.ui.clear();
+  assert.equal(f.ui.previous,null);assert.doesNotMatch(f.node('status').textContent,/上次记录|当前背包已重新同步/);
+  f.ui.event({type:'ready'});assert.equal(f.ui.previous,null);
+  f.live.generation++;f.ui.sync({epoch:7,ready:true,world});assert.match(f.node('status').textContent,/上次记录/);
+  f.ui.sync({epoch:6,ready:true,world:{...world,inventory_previous:null}});assert.ok(f.ui.previous);
+  f.ui.sync({epoch:7,ready:true,world:{...world,inventory_previous:null}});assert.equal(f.ui.previous,null);
+  f.ui.sync({epoch:7,ready:true,world});f.ui.sync({epoch:7,ready:true,world:clone(f.w)});assert.equal(f.ui.previous,null);assert.equal(f.calls.length,0);assert.equal(f.refreshes,0);
  });
  console.log(`InventoryTransferUI: ${groups} groups passed`);
 })().catch(error=>{console.error(error);process.exitCode=1});

@@ -16,6 +16,7 @@ from shop_purchase_session import ShopPurchaseSession
 from inventory_ops import InventoryMove,move_request
 from inventory_transfer import InventoryTransfer
 from inventory_transfer_session import InventoryTransferSession
+from inventory_history import InventoryHistory
 from consumables import HpItemUse,hp_use_request
 from npc import npc_request,system_message
 from dialogs import DialogSession
@@ -27,7 +28,7 @@ from movement_guard import reported_near
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
+class StandaloneBridge(InventoryHistory,InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -37,6 +38,7 @@ class StandaloneBridge(InventoryTransferSession,ShopPurchaseSession,ShopSession,
   self.transition=None;self.transitions=[];self.dialog=None;self.dialog_session=DialogSession()
   self.capture_packets=capture_packets
   self.inventory_intent=None;self.inventory_requests={}
+  self.init_inventory_history()
   self.pet_snapshot=PetSnapshot();self.skill_change_resync=False;self.init_skill_session()
   self.gold_context=None;self.init_shop_session();self.init_shop_purchase()
   self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
@@ -69,6 +71,7 @@ class StandaloneBridge(InventoryTransferSession,ShopPurchaseSession,ShopSession,
   if role!='zone' or opcode in (0x65,0x64,0x66,0x69,0xa6,0xa7,0xb0,0xb1):self.emit('protocol',direction=direction,role=role,opcode=opcode,bytes=size)
  async def login(self):
   if self.runner and not self.runner.done():return
+  self.init_inventory_history()
   self.desired=True;self.runner=asyncio.create_task(self.run_session())
  async def logout(self):
   self.desired=False;self.epoch+=1
@@ -77,6 +80,7 @@ class StandaloneBridge(InventoryTransferSession,ShopPurchaseSession,ShopSession,
   self.client=None;self.world=None;self.latest={};self.metrics=[];self.delay_ms=0
   self.dialog=None;self.dialog_session=DialogSession()
   self.set_phase('offline')
+  self.init_inventory_history()
  async def run_session(self):
   failures=0
   while self.desired:
@@ -114,6 +118,7 @@ class StandaloneBridge(InventoryTransferSession,ShopPurchaseSession,ShopSession,
    if self.desired:await asyncio.sleep(min(8,2**(failures-1)))
  def begin_transition(self,t):
   if self.transition and not self.loaded:return
+  if self.inventory_intent and self.inventory_requests.get(self.inventory_intent.request_id,{}).get('status')=='pending':self.finish_inventory('unconfirmed')
   self.transition={'from_map':self.world['map']if self.world else None,'started_ms':t,'previous_epoch':self.epoch}
   self.epoch+=1;self.world=None;self.latest={};self.seen=set();self.loaded=False;self.metrics=[];self.dialog=None
   self.inventory_intent=None;self.inventory_requests={};self.dialog_session=DialogSession()
@@ -149,6 +154,7 @@ class StandaloneBridge(InventoryTransferSession,ShopPurchaseSession,ShopSession,
    self.world=map_entry(b,t);self.characters=self.client.characters
    self.gold_context=(self.epoch,self.client,self.world)
    self.world.update(inventory={'pocket':{},'equipment':{}},drops={},drop_generation=0,combat={'target':None,'events':[]},pickup_pending={},inventory_operation=None,npc_block_centers=[],pets_snapshot_complete=False,skills=[],skill_points=None,skills_snapshot_complete=False)
+   self.restore_inventory_history()
    self.reset_skill_entry();self.reset_shop_entry();self.reset_shop_purchase_entry()
    p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0,'position_valid':True}}
    self.motion_proof=True;self.motion_seen_targets={tuple(p['cell'])};self.motion_refresh=None;self.motion_attack_tainted=False
@@ -434,6 +440,7 @@ class StandaloneBridge(InventoryTransferSession,ShopPurchaseSession,ShopSession,
   if not operation:return
   if isinstance(operation,InventoryTransfer) and status in ('unconfirmed','conflict'):operation.finish(status)
   result={**operation.public(),'status':status}
+  self.remember_inventory_history(operation,result)
   self.inventory_requests[operation.request_id]=result
   if self.world:self.world['inventory_operation']=result
   if self.world and isinstance(operation,CorePickup) and status!='pending':self.world['pickup_pending'].pop(str(operation.public()['drop']['id']),None)
@@ -483,6 +490,7 @@ class StandaloneBridge(InventoryTransferSession,ShopPurchaseSession,ShopSession,
   # Caller holds request_lock. All asset intents share deduplication and recovery.
   request_id=operation.request_id
   self.inventory_intent=operation
+  self.start_inventory_history(operation)
   result={**operation.public(),'status':'pending'}
   self.inventory_requests[request_id]=result;self.world['inventory_operation']=result
   self.emit('inventory_operation',operation=copy.deepcopy(result))

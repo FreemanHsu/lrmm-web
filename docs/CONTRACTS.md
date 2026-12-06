@@ -91,3 +91,9 @@ T119初始revision=0、provenance=packet、public()方法深拷贝；revision只
 PetLifecycle(epoch)限定一个明确entry epoch，apply(body,epoch,sequence)接67或T107 owner控制包，snapshot()深拷贝。epoch/sequence严格非bool整数；不匹配epoch或sequence<=last_sequence忽略且零变更；合法新序号的解析/语义错误ValueError并原子零变更。调用方未来负责换entry新建实例与错误重同步，容器不发包、不确认操作。
 状态records按storage:slot保存{generation,projection:PetView.public()}，retired按active槽保留53撤除源预像，next_generation单调本地计数；每个完整67或跨域迁移取得新generation（保守版本，不是永久身份），全局revision/last_sequence仅成功应用后推进。67建立/替换该槽，active67清同槽retired；91移除口袋（重复清空无额外效果）。53将现active移至retired并立即移出records，重复53保留已有retired，未知且无预像拒绝。
 8F要求已知口袋源、空active且无该active未消费retired，采用converted迁移源并新generation。8E严格要求先前53 retired源且active已空、目标口袋空，采用最新retired视图converted后消费预像；后续完整67才替换origin。BC只更新active或其retired视图stats/synergy，generation不变，无已知源拒绝。90只返回无归因notice，不推成功/拒绝意图。重复/乱序conversion不能凭slot猜幂等，语义冲突拒绝。snapshot可含retired供调试/测试，但不把它当出战或可操作口袋；不处理actor渲染/选择/操作ACK，这些由之后主集成负责。
+
+## T124 自动恢复后的只读数量转移历史（实施契约）
+world.inventory_previous 可为null或 {original_epoch:严格整数, prior_session:true, operation:原transfer公开字段}。仅保留已提交transfer意图的unconfirmed/conflict（发送是否完整仍可能未知），不将其混入inventory_operation/request缓存，也不倒填ACK或重发。original_epoch<当前epoch；恢复完整快照时显示“此前操作未完整确认；当前背包已重新同步，请核对后重新选择”，不阻止新明确意图。新当前意图优先，历史自身不拥有flight/锁/选择，不让迟到事件改变旧历史。
+该历史只跨同一自动恢复链/切图，内存一条，手动退出或重新登录起点清除；不同角色/未知所属不显示，不是存档或永久账本。浏览器刷新从当前快照恢复显示。UI新增previous独立状态，clear时清空待新完整快照；验证形状、原epoch和终态，不接受pending/confirmed/错epoch等伪历史。原inventory_operation接口不改。
+
+T125补充：主人BD严格5B，active0..2/index0..13/absolute u16LE；PetView.updated_stat只更新对应stats和hp/max派生，保留origin及原stats_current，不将任意数量增量升级完整屏障。lifecycle在active/retired应用，generation不变；retired更新是本地保守保值策略，不宣称实服观察53后BD。root四源SHA/13机器码锚/BD分派及79pet测试通过，尚未接dispatcher。

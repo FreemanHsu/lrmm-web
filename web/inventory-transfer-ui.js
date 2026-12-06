@@ -11,7 +11,7 @@ const ordinary=(item,index)=>!!item&&slot(index)&&item.slot===index&&Object.keys
 const same=(a,b)=>a===null||b===null?a===b:FIELDS.every(k=>a?.[k]===b?.[k])&&Object.keys(a||{}).length===Object.keys(b||{}).length;
 class InventoryTransferUI {
  constructor(view){
-  this.v=view;this.$=view.$|| (id=>document.getElementById(id));this.generation=0;this.world=null;this.pocket={};this.operation=null;this.flight=null;this.uncertain=false;this.note='';this.lastId=0;this.shared={};this.retired=new Set();this.authoritative=false;this.resetChoice();
+  this.v=view;this.$=view.$|| (id=>document.getElementById(id));this.generation=0;this.world=null;this.pocket={};this.operation=null;this.previous=null;this.flight=null;this.uncertain=false;this.note='';this.lastId=0;this.shared={};this.retired=new Set();this.authoritative=false;this.resetChoice();
   this.$('inventory-transfer-source').onchange=e=>this.selectSource(e.target.value);
   this.$('inventory-transfer-target').onchange=e=>this.selectTarget(e.target.value);
   this.$('inventory-transfer-count').oninput=e=>this.setQuantity(e.target.value);
@@ -27,6 +27,8 @@ class InventoryTransferUI {
   const previous=this.operation,previousFlight=this.flight,previousAuthority=this.authoritative,sameEpoch=this.epoch===epoch;
   if(!sameEpoch){this.retired.clear();this.authoritative=false}
   this.generation++;this.epoch=epoch;this.stream=this.v.live.generation;this.world=state.world||null;this.snapshotReady=state.ready!==false;
+  // Snapshot-only history never becomes the current intent or owns its locks.
+  this.previous=this.validPrevious(this.world?.inventory_previous)?copy(this.world.inventory_previous):null;
   this.lastId=state.last_event_id??this.lastId;this.pocket=copy(this.world?.inventory?.pocket)||{};this.resetChoice();this.flight=null;this.note='';
   this.shared={inventory:this.world?.inventory_operation,skill:this.world?.skill_operation,shop:this.world?.shop_operation,pickup:copy(this.world?.pickup_pending)||{},pets:this.world?.pets_snapshot_complete,skills:this.world?.skills_snapshot_complete};
   const incoming=this.validOperation(this.world?.inventory_operation)?copy(this.world.inventory_operation):null;
@@ -44,7 +46,7 @@ class InventoryTransferUI {
   this.paint();if(this.flight?.outcome)void this.settleFlight(this.flight);
  }
  clear(){
-  this.generation++;this.world=null;this.pocket={};this.resetChoice();this.note='连接变化，等待权威背包同步；不会自动重发。';this.paint();
+  this.generation++;this.world=null;this.pocket={};this.previous=null;this.resetChoice();this.note='连接变化，等待权威背包同步；不会自动重发。';this.paint();
  }
  ready(){return !!this.world&&this.snapshotReady&&this.v.live.ready&&this.epoch===this.v.live.epoch&&this.stream===this.v.live.generation&&this.shared.pets===true&&this.shared.skills===true}
  operationLocked(op){return !!op&&!op.prior_session&&LOCKED.includes(op.status)}
@@ -81,6 +83,9 @@ class InventoryTransferUI {
  validOperation(op){
   return !!op&&op.kind==='transfer'&&typeof op.request_id==='string'&&op.request_id.length>0&&STATES.includes(op.status)&&slot(op.source_slot)&&slot(op.target_slot)&&op.source_slot!==op.target_slot&&ordinary(op.item,op.source_slot)&&Number.isInteger(op.count)&&op.count>=1&&(op.mode==='split'?op.target_item===null&&op.count<op.item.count:op.mode==='merge'&&ordinary(op.target_item,op.target_slot)&&op.count<=op.item.count&&op.target_item.count+op.count<=999);
  }
+ validPrevious(previous){
+  return !!previous&&typeof previous==='object'&&!Array.isArray(previous)&&Object.keys(previous).length===3&&['original_epoch','prior_session','operation'].every(k=>Object.hasOwn(previous,k))&&previous.prior_session===true&&Number.isSafeInteger(this.epoch)&&Number.isSafeInteger(previous.original_epoch)&&previous.original_epoch>=0&&previous.original_epoch<this.epoch&&this.validOperation(previous.operation)&&/^[A-Za-z0-9_-]{1,80}$/.test(previous.operation.request_id)&&['unconfirmed','conflict'].includes(previous.operation.status)&&(previous.operation.epoch===undefined||previous.operation.epoch===previous.original_epoch);
+ }
  event(e){
   if(e.type==='phase'){
    if(e.epoch!==undefined&&e.epoch!==this.v.live.epoch)return;
@@ -100,6 +105,7 @@ class InventoryTransferUI {
   if(e.type==='inventory_operation'){
    const op=e.operation;
    if(op?.epoch!==undefined&&op.epoch!==this.epoch)return;
+   if(op?.request_id===this.previous?.operation.request_id&&op?.request_id!==this.operation?.request_id)return;
    if(op?.kind==='transfer'&&!this.validOperation(op))return;
    if(this.retired.has(op?.request_id))return;
    if(this.operationLocked(this.operation)&&this.operation.request_id!==op?.request_id)return;
@@ -160,7 +166,9 @@ class InventoryTransferUI {
   $('inventory-transfer-preview').textContent=c?`${c.mode==='split'?'拆分':'合并'} ${c.count} 个：源槽 ${c.source_slot} ${s.count} → ${s.count-c.count}；目标槽 ${c.target_slot} ${t?.count||0} → ${(t?.count||0)+c.count}。两槽总数 ${s.count+(t?.count||0)} 不变；确认后发送。`:this.target!==null?`源槽 ${this.source} × ${s.count}；目标槽 ${this.target} × ${t?.count||0}。请输入整数数量 1–${t?Math.min(s.count,999-t.count):s.count-1}。`:'选择普通3704源槽与空槽或兼容堆叠，再输入数量。';
   const messages={pending:'转移待确认：等待服务器同步两个槽位；发送后不能撤销。',confirmed:'服务器已确认数量转移，两个槽位已同步。',rejected:'转移未完成；请核对权威背包后重新选择。',conflict:'转移结果冲突，等待权威状态恢复；不会自动重发。',unconfirmed:'转移未完整确认，等待权威状态恢复；不会自动重发。'};
   const op=this.operation,operationText=op?`${op.prior_session?'上次记录：':''}${op.mode==='split'?'拆分':'合并'} ${op.count} 个（源槽 ${op.source_slot} → 目标槽 ${op.target_slot}）。${messages[op.status]}`:'';
-  $('inventory-transfer-status').textContent=[this.note|| (this.uncertain?'转移结果未明，等待权威状态恢复；不会自动重发。':''),operationText,!ready?'等待连接及完整快照。':locked&&!op?'其他操作尚未结束，请等待同步。':''].filter(Boolean).join(' ');
+  const history=ready&&!op?this.previous?.operation:null;
+  const historyText=history?`上次记录：${history.mode==='split'?'拆分':'合并'} ${history.count} 个（源槽 ${history.source_slot} → 目标槽 ${history.target_slot}）。${history.status==='conflict'?'此前操作结果冲突，未完整确认':'此前操作未完整确认'}；当前背包已重新同步，请核对后重新选择。此记录不会自动重发，也不表示操作成功。`:'';
+  $('inventory-transfer-status').textContent=[this.note|| (this.uncertain?'转移结果未明，等待权威状态恢复；不会自动重发。':''),operationText,historyText,!ready?'等待连接及完整快照。':locked&&!op?'其他操作尚未结束，请等待同步。':''].filter(Boolean).join(' ');
  }
 }
 root.InventoryTransferUI=InventoryTransferUI;

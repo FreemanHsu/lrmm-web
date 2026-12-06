@@ -1,4 +1,4 @@
-"""T111 actual Chrome, OFFLINE/SYNTHETIC transfer integration.
+"""T111/T126 actual Chrome, OFFLINE/SYNTHETIC transfer and recovery history integration.
 
 Inert on import. Requires a fresh --output directory under var/. Serves web/ on a
 random loopback port, never 18800. Browser routes allow only static local GETs;
@@ -27,6 +27,7 @@ SOURCES = [
     'web/gameplay-ui.js', 'web/inventory-transfer-ui.js', 'web/skill-ui.js',
     'web/shop-ui.js', 'web/npc-ui.js', 'web/game-catalog.js',
     'gateway/inventory_transfer.py', 'gateway/inventory_transfer_session.py',
+    'gateway/inventory_history.py',
     'gateway/standalone.py', 'gateway/gameplay.py', 'gateway/entry.py',
     'gateway/skills.py', 'tests/browser/test_skills_browser.py',
     'tests/browser/test_inventory_transfer_browser.py',
@@ -49,13 +50,26 @@ def seed_snapshot():
     seed.update(epoch=111, last_event_id=0)
     world = seed['world']
     world['inventory']['pocket'] = {'18': item(18, 10), '19': item(19, 4)}
-    world.update(inventory_operation=None, skill_operation=None, shop_operation=None,
+    world.update(inventory_operation=None, inventory_previous=None, skill_operation=None, shop_operation=None,
                  entities={}, pets={}, drops={'1': dict(id=1, kind=0, resource=3704,
                  item=3704, count=1, variant=0, generation=1, cell=world['player']['cell'])})
     world['player'].update(name='T111 OFFLINE / SYNTHETIC', hp=100, max_hp=100, gold=1000, status=0)
     world['player']['stats'][10:14] = [100, 100, 100, 100]
     world['skills'] = [dict(skill=6, level=5, allocated_sp=0)]
     return seed
+
+
+def recovery_snapshot(epoch=211):
+    """Parsed synthetic authority, not a replay or evidence of a real 83/85."""
+    state = seed_snapshot()
+    state['epoch'] = epoch
+    state['world']['inventory']['pocket'] = {'18': item(18, 985), '79': item(79, 1)}
+    state['world']['inventory_previous'] = dict(
+        original_epoch=epoch - 1, prior_session=True,
+        operation=dict(kind='transfer', request_id='t126-old-unconfirmed', epoch=epoch - 1,
+                       source_slot=18, target_slot=79, count=1, item=item(18, 986),
+                       target_item=None, mode='split', status='unconfirmed'))
+    return state
 
 
 def main():
@@ -145,7 +159,7 @@ def main():
                   window.operationSynthetic=status=>({...structuredClone(inventoryTransferUI.operation),status});
                   window.assetsSynthetic=()=>JSON.stringify({inventory:gameplay.world.inventory,player:gameplay.world.player,pets:gameplay.world.pets});
                   window.rejectSynthetic=explicit=>{const e=Error(explicit?'OFFLINE late explicit rejection':'OFFLINE late unknown');if(explicit)e.serverRejected=true;syntheticReject(e)};
-                  const badge=document.createElement('p');badge.textContent='T111 OFFLINE / SYNTHETIC · 合成拆分/合并状态 · 未连接游戏服务器';badge.style='background:#6b240d;color:white;padding:12px;font-weight:bold';document.getElementById('inventory-transfer-panel').prepend(badge);
+                  const badge=document.createElement('p');badge.textContent='T111/T126 OFFLINE / SYNTHETIC · 合成拆分/合并及恢复历史 · 未连接游戏服务器';badge.style='background:#6b240d;color:white;padding:12px;font-weight:bold';document.getElementById('inventory-transfer-panel').prepend(badge);
                   await syncSynthetic();
                 }''', seed)
 
@@ -342,6 +356,122 @@ def main():
                 step('Pending request new-epoch replacement clears old local operation; stale HTTP unknown cannot refresh or replay.')
                 assert page.evaluate('inventoryTransferUI.operation===null && inventoryTransferUI.flight===null')
                 assert posts() == start_posts and page.evaluate('syntheticRefreshes') == start_refresh
+                # T126: actual DOM history after automatic recovery. All inputs are synthetic.
+                recovered = recovery_snapshot(page.evaluate('worldPreview.live.epoch') + 2)
+                original = recovery_snapshot(recovered['epoch'] - 1)
+                original['world']['inventory']['pocket'] = {'18': item(18, 986)}
+                original['world']['inventory_previous'] = None
+                original['world']['inventory_operation'] = recovered['world']['inventory_previous']['operation']
+                page.evaluate('syncSynthetic', original)
+                assert '转移未完整确认' in page.locator('#inventory-transfer-status').inner_text()
+                page.evaluate("emitSynthetic({type:'phase',phase:'reconnecting'})")
+                assert page.evaluate('inventoryTransferUI.previous===null && inventoryTransferUI.world===null')
+                history_posts, history_refreshes = posts(), page.evaluate('syntheticRefreshes')
+                for barrier in ('ready', 'pets_snapshot_complete', 'skills_snapshot_complete'):
+                    partial = json.loads(json.dumps(recovered))
+                    if barrier == 'ready':
+                        partial['ready'] = False
+                        partial['phase'] = 'reconnecting'
+                    else:
+                        partial['world'][barrier] = False
+                    page.evaluate('syncSynthetic', partial)
+                    assert '当前背包已重新同步' not in page.locator('#inventory-transfer-status').inner_text(), barrier
+                    assert page.locator('#inventory-transfer-source').is_disabled(), barrier
+                page.evaluate('syncSynthetic', recovered)
+                history = recovered['world']['inventory_previous']
+                history_assets = assets()
+                history_text = page.locator('#inventory-transfer-status').inner_text()
+                assert '此前操作未完整确认；当前背包已重新同步，请核对后重新选择' in history_text
+                assert '不表示操作成功' in history_text and '服务器已确认数量转移' not in history_text
+                assert page.evaluate('inventoryTransferUI.operation===null && inventoryTransferUI.flight===null && !inventoryTransferUI.locked() && !inventoryTransferUI.uncertain && inventoryTransferUI.choice===null')
+                assert page.evaluate('inventoryTransferUI.previous') == history
+                assert page.locator('#inventory-transfer-source').is_enabled()
+                assert page.locator('#bag-grid [data-slot="18"]').get_attribute('aria-label').endswith('× 985')
+                assert page.locator('#bag-grid [data-slot="79"]').get_attribute('aria-label').endswith('× 1')
+                assert posts() == history_posts and page.evaluate('syntheticRefreshes') == history_refreshes
+                shot('10-recovered-history-985-plus-1-offline-synthetic.png')
+                step('T126 automatic recovery: old unconfirmed receipt and new epoch 985+1 with no current operation; all three completeness barriers hide history until ready, then readable non-success history neither locks nor sends a request.')
+
+                page.evaluate('syncSynthetic', recovered)
+                assert page.locator('#inventory-transfer-status').inner_text() == history_text
+                # Simulated page hydration: construct a new real controller on the real DOM,
+                # discard its old in-memory state, then hydrate solely from the snapshot.
+                page.evaluate("""async state=>{
+                  window.previousController=inventoryTransferUI;
+                  window.inventoryTransferUI=new InventoryTransferUI(worldPreview);
+                  const paint=inventoryTransferUI.paint.bind(inventoryTransferUI);
+                  inventoryTransferUI.paint=()=>{paint();gameplay.paint()};
+                  await syncSynthetic(state);
+                }""", recovered)
+                assert page.evaluate('inventoryTransferUI!==previousController && inventoryTransferUI.operation===null')
+                assert page.locator('#inventory-transfer-status').inner_text() == history_text
+                assert page.evaluate('inventoryTransferUI.previous') == history
+                assert assets() == history_assets and posts() == history_posts
+                choose(79, 18, '1')
+                assert page.locator('#inventory-transfer-confirm').is_enabled()
+                page.locator('#inventory-transfer-cancel').click()
+                assert posts() == history_posts and assets() == history_assets
+                assert page.evaluate('inventoryTransferUI.previous') == history
+                assert '已取消选择，未发送转移请求' in page.locator('#inventory-transfer-status').inner_text()
+                shot('11-hydrated-history-local-cancel-offline-synthetic.png')
+                step('T126 same-epoch refresh and simulated fresh controller hydration preserve snapshot history; real DOM local select/cancel sends zero requests and changes no assets.')
+
+                choose(79, 18, '1')
+                page.evaluate("syntheticMode='pending'")
+                submit()
+                page.wait_for_function('inventoryTransferUI.flight===null')
+                new_op = page.evaluate('inventoryTransferUI.operation')
+                assert posts() == history_posts + 1 and new_op['status'] == 'pending'
+                assert new_op['request_id'] != history['operation']['request_id']
+                assert page.evaluate('syntheticPosts.at(-1).body') == dict(
+                    epoch=recovered['epoch'], request_id=new_op['request_id'], source_slot=79,
+                    target_slot=18, count=1, expected_source=item(79, 1), expected_target=item(18, 985))
+                assert '上次记录' not in page.locator('#inventory-transfer-status').inner_text()
+                assert '转移待确认' in page.locator('#inventory-transfer-status').inner_text()
+                assert assets() == history_assets
+                page.evaluate("emitSynthetic({type:'inventory_delta',slot:79,item:null})")
+                page.evaluate("item=>emitSynthetic({type:'inventory_delta',slot:18,item})", item(18, 986))
+                page.evaluate("emitSynthetic({type:'inventory_operation',operation:operationSynthetic('confirmed')})")
+                assert '服务器已确认数量转移' in page.locator('#inventory-transfer-status').inner_text()
+                assert '上次记录' not in page.locator('#inventory-transfer-status').inner_text()
+                assert page.evaluate('inventoryTransferUI.previous') == history
+                assert page.evaluate('gameplay.world.inventory_previous') == history
+                assert page.evaluate('inventoryTransferUI.operation.request_id') == new_op['request_id']
+                assert page.evaluate('inventoryTransferUI.previous.operation.status') == 'unconfirmed'
+                shot('12-new-receipt-history-unchanged-offline-synthetic.png')
+                step('T126 new explicit merge sends one exact mocked request; new pending and confirmed receipt take display precedence while old history remains unconfirmed and unchanged, with no inferred old ACK.')
+
+                page.evaluate("emitSynthetic({type:'phase',phase:'offline'})")
+                assert page.evaluate('inventoryTransferUI.previous===null && inventoryTransferUI.world===null')
+                assert '上次记录' not in page.locator('#inventory-transfer-status').inner_text()
+                assert page.locator('#inventory-transfer-source').is_disabled()
+                shot('13-offline-clears-history-offline-synthetic.png')
+                # A new epoch prevents an unrelated local current receipt from masking bad history.
+                bad_base = recovery_snapshot(recovered['epoch'] + 1)
+                bad_histories = [None, [], {}, dict(history, extra=True),
+                                 dict(history, original_epoch=True), dict(history, original_epoch='1'),
+                                 dict(history, original_epoch=bad_base['epoch']),
+                                 dict(history, original_epoch=bad_base['epoch'] + 1),
+                                 dict(history, prior_session=False)]
+                for status in ('pending', 'confirmed', 'rejected'):
+                    bad_histories.append(dict(history, operation=dict(history['operation'], status=status)))
+                for change in ({'epoch': bad_base['epoch']}, {'request_id': '<img src=x onerror=alert(1)>'},
+                               {'source_slot': True}, {'count': 986}, {'item': 3704}):
+                    bad_histories.append(dict(history, operation=dict(history['operation'], **change)))
+                for malformed in bad_histories:
+                    bad_base['world']['inventory_previous'] = malformed
+                    page.evaluate('syncSynthetic', bad_base)
+                    assert page.evaluate('inventoryTransferUI.previous===null && inventoryTransferUI.operation===null && !inventoryTransferUI.locked()'), malformed
+                    assert '上次记录' not in page.locator('#inventory-transfer-status').inner_text(), malformed
+                    assert '当前背包已重新同步' not in page.locator('#inventory-transfer-status').inner_text(), malformed
+                    assert page.locator('#inventory-transfer-panel img').count() == 0
+                assert posts() == history_posts + 1 and page.evaluate('syntheticRefreshes') == history_refreshes
+                report['history_checks'] = dict(invalid_history_cases=len(bad_histories),
+                    initial_epoch=original['epoch'], recovery_epoch=recovered['epoch'],
+                    prior_receipt=history, recovery_pocket=recovered['world']['inventory']['pocket'],
+                    new_request_id=new_op['request_id'], mocked_new_requests=1,
+                    recovery_requests=0, hydration='new real DOM controller, snapshot only; not browser navigation')
+                step('T126 offline phase clears history and disables selection; 17 malformed or unsupported history envelopes display no prior receipt, parse no HTML, and send zero additional requests.')
                 report['synthetic_posts'] = page.evaluate('syntheticPosts')
                 report['synthetic_refreshes'] = page.evaluate('syntheticRefreshes')
                 assert not report['pageerrors'], report['pageerrors']
