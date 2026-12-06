@@ -95,7 +95,9 @@ def passive_packet_projection(state, opened=False, complete=True):
     require(0 <= received <= sent <= int(opened), 'Unexpected or repeated A6/A7')
     projected = dict(state, packet_counts={k:v for k,v in counts.items()
                                          if k not in ('zone:send:166', 'zone:receive:167')})
-    reentry.audit_packets(projected, selected=state.get('character_selection') is None, complete=complete)
+    # Called only after our one select was dispatched (login has its own audit).
+    # Manager06 can be sent while the old selection projection still exists.
+    reentry.audit_packets(projected, selected=True, complete=complete)
     return projected
 
 

@@ -56,6 +56,13 @@ def view(s):
 
 
 class HarnessTests(unittest.TestCase):
+    def test_dispatched_selection_can_retain_lobby_projection_before_manager_reply(self):
+        state=f.waiting()
+        state['packet_counts']['manager:send:6']=1
+        p.passive_packet_projection(state,complete=False)
+        state['packet_counts']['manager:send:5']=1
+        with self.assertRaises(AssertionError):p.passive_packet_projection(state,complete=False)
+
     def test_empty_quest_evidence_requires_complete_actual_packet_and_title(self):
         for mutate in (lambda s:s['world'].update(quests_snapshot_complete=False),
                        lambda s:s['world'].update(quests={'161':1}),
