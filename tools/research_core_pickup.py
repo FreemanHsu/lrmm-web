@@ -95,8 +95,9 @@ def main():
     for variant in (0, 1):
         body = struct.pack('<BHIHBB', 0x70, 0x2004, 419, variant, 45, 166)
         parsed = ground_entry(body)
-        require((parsed['id'], parsed['kind'], parsed['item'], parsed['count']) ==
+        require((parsed['id'], parsed['kind'], parsed['resource'], parsed['variant']) ==
                 (4, 1, 419, variant), 'Ground parser changed')
+        require('count' not in parsed and 'item' not in parsed, 'Core confused with ordinary item')
     require(struct.pack('<BH', 0x81, 4).hex() == '810400', 'Request vector mismatch')
     for bad in (b'\x67', b'\x67' + bytes(119), b'\x67' + bytes(121)):
         try:

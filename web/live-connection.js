@@ -6,7 +6,7 @@ class LiveConnection {
  constructor(onState,onUpdate,onStatus,onEvent=()=>{}){Object.assign(this,{onState,onUpdate,onStatus,onEvent,source:null,ready:false,metrics:[],lastId:0,generation:0,offset:0,pending:new Set(),received:[],epoch:0,slots:[],queue:Promise.resolve()})}
  bridgeNow(){return performance.now()+this.offset}
  async get(path){const begin=performance.now(),r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error('本机协议网关不可用');const data=await r.json();if(data.bridge_ms)this.offset=data.bridge_ms-(begin+performance.now())/2;return data}
- async post(path,data){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Bridge-Token':this.token},body:JSON.stringify(data)});const value=await r.json();if(!r.ok)throw Error(value.error||'协议网关拒绝请求');return value}
+ async post(path,data){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Bridge-Token':this.token},body:JSON.stringify(data)});const value=await r.json();if(!r.ok){const error=Error(value.error||'协议网关拒绝请求');error.serverRejected=true;throw error}return value}
  async sync(state,generation,valid=()=>true){
   if(generation!==this.generation||!valid())return;
   this.mode=state.mode||'legacy';this.epoch=state.epoch||0;this.ready=false;this.pending.clear();this.metrics=state.metrics;this.received=[];
@@ -68,7 +68,7 @@ class LiveConnection {
    this.metrics.push({request_id:e.request_id,rtt_ms:e.rtt_ms,received_ms:e.received_ms,server_tick:e.deadline});this.metrics=this.metrics.slice(-40);
   }
   if(e.type==='update'&&this.ready){this.targets.set(e.slot,e.target);this.onUpdate(e);this.pending.delete(e.slot);this.received.push({...e,applied_bridge_ms:this.bridgeNow()});this.received=this.received.slice(-200)}
-  else if(['entity','entity_removed','entity_state','speed','dialog','npc_session','npc_blocks','inventory','inventory_delta','inventory_operation','system_message','drop','drop_removed','pickup','pickup_requested','pickup_unconfirmed','combat','vitals','attack_requested','attack_stopped'].includes(e.type)&&this.ready)this.onEvent(e);
+  else if(['entity','entity_removed','entity_state','speed','dialog','npc_session','npc_blocks','pet','pet_snapshot','inventory','inventory_delta','inventory_operation','system_message','drop','drop_removed','pickup','pickup_requested','pickup_unconfirmed','combat','vitals','attack_requested','attack_stopped'].includes(e.type)&&this.ready)this.onEvent(e);
  }
  serverNow(){const a=this.clockAnchor;return a?(a.server_tick+this.bridgeNow()-a.received_ms+(a.source==='map_entry'?0:a.rtt_ms/2))>>>0:0}
  async move(targets){
@@ -78,6 +78,7 @@ class LiveConnection {
  }
  async delay(ms){return this.post('/api/delay',{ms})}
  async disconnect(){if(this.mode==='standalone')await this.post('/api/logout',{});this.close()}
+ refresh(){this.close();this.onEvent({type:'phase',phase:'reconnecting'});this.onStatus('正在重新读取权威状态；不会重发游戏操作');this.openEvents(this.generation)}
  async fault(ms=1500){return this.post('/api/fault',{outage_ms:ms})}
  close(){clearTimeout(this.reconnectTimer);this.generation++;this.source?.close();this.source=null;this.ready=false;this.pending.clear();this.queue=Promise.resolve()}
 }

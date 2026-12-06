@@ -43,6 +43,13 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-
  assert.equal(failedSource.closed,true);assert.equal(retry.ready,false);
  await new Promise(r=>setTimeout(r,300));const recoveredSource=sources.at(-1);
  assert.notEqual(recoveredSource,failedSource);await recoveredSource.onopen();assert.equal(retry.ready,true);
- assert.equal(logins,2,'snapshot retries must not send another game login');retry.close();
+ assert.equal(logins,2,'snapshot retries must not send another game login');
+ const priorGeneration=retry.generation;retry.refresh();assert.equal(recoveredSource.closed,true);assert.equal(retry.ready,false);assert(retry.generation>priorGeneration);
+ await sources.at(-1).onopen();assert.equal(retry.ready,true);assert.equal(logins,2,'explicit snapshot refresh must not send login or replay economic intents');retry.close();
+ const transport=new window.LiveConnection(()=>{},()=>{},()=>{});
+ global.fetch=async()=>({ok:false,json:async()=>({error:'local validation rejected'})});
+ await assert.rejects(transport.post('/api/core/pickup',{}),e=>e.serverRejected===true&&e.message==='local validation rejected');
+ global.fetch=async()=>{throw Error('network interrupted')};
+ await assert.rejects(transport.post('/api/core/pickup',{}),e=>e.serverRejected===undefined);
  console.log('Browser session: unchanged-pet ACK exclusion, disconnect freeze, epoch isolation, entry clock, SSE hydration races and snapshot retry passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

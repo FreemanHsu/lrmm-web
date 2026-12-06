@@ -14,6 +14,7 @@ from dialogs import DialogSession
 from npc_policy import POLICY,capabilities
 from navigation_blocks import apply_npc_block
 from pet_snapshot import PetSnapshot
+from core_pickup import CorePickup,core_pickup_request
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
@@ -92,7 +93,7 @@ class StandaloneBridge(Bridge):
   self.set_phase('transitioning');self.emit('map_leave',**self.transition)
  async def on_packet(self,b,t):
   # Non-authentication fixtures for reproducible map/visibility parser checks.
-  if self.capture_packets and b[0] in (0x66,0x67,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x77,0x7b,0x7c,0x85,0x87,0xbc,0xbd):
+  if self.capture_packets and b[0] in (0x66,0x67,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x77,0x7b,0x7c,0x85,0x86,0x87,0x91,0xbc,0xbd):
    with (RUNTIME/'transition-packets.ndjson').open('a')as f:
     f.write(json.dumps({'epoch':self.epoch,'received_ms':t,'data':b.hex()})+'\n')
   if b[0] in (0xb0,0xb1):
@@ -104,11 +105,13 @@ class StandaloneBridge(Bridge):
   if op==0x66:
    self.seen={0x66};self.pet_snapshot=PetSnapshot()
    self.world=map_entry(b,t);self.characters=self.client.characters
-   self.world.update(inventory={'pocket':{},'equipment':{}},drops={},combat={'target':None,'events':[]},pickup_pending={},inventory_operation=None,npc_block_centers=[],pets_snapshot_complete=False)
+   self.world.update(inventory={'pocket':{},'equipment':{}},drops={},drop_generation=0,combat={'target':None,'events':[]},pickup_pending={},inventory_operation=None,npc_block_centers=[],pets_snapshot_complete=False)
    p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0}}
    self.emit('entry',map=self.world['map'],cell=p['cell'],budget=p['budget'],entity_id=p['entity_id'],server_tick=self.world['clock']['server_tick'])
   elif op==0x67 and self.world:
    pet=pet_entry(b);self.pet_snapshot.observe(pet);pet.update(hp=pet['stats'][10],max_hp=pet['stats'][12]);key=f'{pet["storage"]}:{pet["slot"]}';self.world['pets'][key]=pet
+   self.emit('pet',pet=copy.deepcopy(pet))
+   if isinstance(self.inventory_intent,CorePickup):self.finish_core_observation(self.inventory_intent.observe_pet(pet))
    if pet['storage']==0:
     slot=pet['slot']+1;cell=self.world['player']['cell']
     self.latest[slot]={'slot':slot,'cell':cell,'target':cell,'budget':pet['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0}
@@ -123,6 +126,9 @@ class StandaloneBridge(Bridge):
    if e:e.update(motion,received_ms=t);self.remember_npc_block(e);self.emit('entity',entity=dict(e))
   elif op==0x6e and len(b)==11 and self.world:
    identity=int.from_bytes(b[1:3],'little');e=self.world['entities'].get(f'{identity>>13}:{identity&8191}')
+   if identity==(3<<13|self.world['player']['entity_id']):
+    self.world['player']['status']=b[3]
+    if b[3]==1:self.world['player']['hp']=0
    if e:
     e.update(status=b[3],cell=list(b[4:6]),target=list(b[4:6]),received_ms=t)
     self.remember_npc_block(e)
@@ -150,20 +156,40 @@ class StandaloneBridge(Bridge):
    self.emit('inventory_delta',slot=slot,item=item,before=before)
    self.observe_inventory(slot=slot)
   elif op==0x70 and self.world:
-   drop=ground_entry(b);drop['received_ms']=t;self.world['drops'][str(drop['id'])]=drop
+   drop=ground_entry(b);self.world['drop_generation']=self.world.get('drop_generation',0)+1
+   drop.update(received_ms=t,generation=self.world['drop_generation']);self.world['drops'][str(drop['id'])]=drop
    self.emit('drop',drop=drop)
+   if isinstance(self.inventory_intent,CorePickup) and self.inventory_intent.public()['drop']['id']==drop['id']:
+    self.finish_inventory('conflict');self.reconcile_inventory()
   elif op==0x77 and len(b)==3 and self.world:
    for key,drop in list(self.world['drops'].items()):
     if abs((drop['cell'][0]>>3)-b[1])>2 or abs((drop['cell'][1]>>3)-b[2])>2:
-     self.world['drops'].pop(key,None);self.world['pickup_pending'].pop(key,None);self.emit('drop_removed',drop_id=drop['id'])
+     self.world['drops'].pop(key,None);pending=self.world['pickup_pending'].pop(key,None);self.emit('drop_removed',drop_id=drop['id'])
+     if pending is not None and not isinstance(self.inventory_intent,CorePickup):self.reconcile_inventory()
   elif op==0x71 and len(b)==3 and self.world:
    identity=int.from_bytes(b[1:3],'little')
-   self.world['drops'].pop(str(identity),None);self.world['pickup_pending'].pop(str(identity),None)
+   self.world['drops'].pop(str(identity),None);pending=self.world['pickup_pending'].pop(str(identity),None)
    self.emit('drop_removed',drop_id=identity)
+   if pending is not None and not isinstance(self.inventory_intent,CorePickup):self.reconcile_inventory()
   elif op==0x87 and len(b)==5 and self.world:
    who,identity=struct.unpack_from('<HH',b,1)
-   self.world['drops'].pop(str(identity),None);self.world['pickup_pending'].pop(str(identity),None)
-   self.emit('pickup',actor=f'{who>>13}:{who&8191}',drop_id=identity)
+   drop=self.world['drops'].get(str(identity))
+   self.world['drops'].pop(str(identity),None);pending=self.world['pickup_pending'].pop(str(identity),None)
+   self.emit('pickup',actor=f'{who>>13}:{who&8191}',drop_id=identity,drop_kind=drop.get('kind') if drop else None)
+   if isinstance(self.inventory_intent,CorePickup):self.finish_core_observation(self.inventory_intent.observe_pickup(who>>13,who&8191,identity))
+   elif pending is not None and who!=(3<<13|self.world['player']['entity_id']):self.reconcile_inventory()
+  elif op==0x86 and len(b)==1 and self.world:
+   if isinstance(self.inventory_intent,CorePickup):self.finish_core_observation(self.inventory_intent.reject_ownership())
+   elif len(self.world['pickup_pending'])==1:
+    key=next(iter(self.world['pickup_pending']));self.world['pickup_pending'].clear()
+    self.emit('pickup_unconfirmed',drop_id=int(key),message='服务器拒绝拾取：物品仍受归属保护。')
+   else:self.emit('unattributed_pickup_rejection',opcode=op)
+  elif op==0x91 and self.world:
+   # Slot refresh/removal is not implemented yet. Invalidate the complete
+   # core pocket instead of exposing stale capacity or replaying an intent.
+   self.world['pets_snapshot_complete']=False;self.emit('pet_snapshot',complete=False)
+   if isinstance(self.inventory_intent,CorePickup):self.finish_inventory('unconfirmed')
+   self.reconcile_inventory()
   elif op in (0x7b,0x7c) and self.world:
    event=attack_event(b,self.world['player']['entity_id']);event['received_ms']=t
    e=self.world['entities'].get(event['target'])
@@ -242,6 +268,7 @@ class StandaloneBridge(Bridge):
    if epoch is not None and epoch!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
    if not self.ready or not self.client:raise ValueError('独立会话尚未完成入图')
    if self.pending:raise ValueError('等待上一条服务器确认')
+   if isinstance(self.inventory_intent,CorePickup):raise ValueError('请等待核心拾取结果同步')
    if self.dialog_session.pending or self.dialog_session.uncertain:raise ValueError('请等待NPC对话结果同步')
    slots=sorted(self.latest)
    if len(targets)!=len(slots) or any(not isinstance(p,list)or len(p)!=2 for p in targets):raise ValueError('实体数量与当前入图状态不符')
@@ -262,7 +289,7 @@ class StandaloneBridge(Bridge):
    self.task(expire());return {'request_id':e['id'],'epoch':self.epoch}
  def observe_inventory(self,slot=None,full=False):
   operation=self.inventory_intent
-  if not operation or not self.world:return
+  if not operation or isinstance(operation,CorePickup) or not self.world:return
   outcome=operation.observe(self.world['inventory']['pocket'],slot,full)
   if outcome is None:return
   self.finish_inventory(outcome)
@@ -280,8 +307,13 @@ class StandaloneBridge(Bridge):
   result={**operation.public(),'status':status}
   self.inventory_requests[operation.request_id]=result
   if self.world:self.world['inventory_operation']=result
+  if self.world and isinstance(operation,CorePickup) and status!='pending':self.world['pickup_pending'].pop(str(operation.public()['drop']['id']),None)
   if status in ('confirmed','rejected'):self.inventory_intent=None
   self.emit('inventory_operation',operation=copy.deepcopy(result))
+ def finish_core_observation(self,outcome):
+  if outcome is None or self.world.get('inventory_operation',{}).get('status')!='pending':return
+  self.finish_inventory(outcome)
+  if outcome=='conflict':self.reconcile_inventory()
  def reconcile_inventory(self):
   # No economic retry. Reauthenticate to obtain a complete authoritative inventory.
   self.set_phase('reconnecting',reason='Inventory result requires authoritative resync')
@@ -294,7 +326,7 @@ class StandaloneBridge(Bridge):
    if not isinstance(request_id,str) or not 1<=len(request_id)<=80 or not all(c.isascii() and (c.isalnum() or c in '-_') for c in request_id):raise ValueError('无效背包操作编号')
    if request_id in self.inventory_requests:
     previous=self.inventory_requests[request_id]
-    if (kind,obj.get('source_slot'),obj.get('target_slot'),obj.get('expected'))!=(previous.get('kind','move'),previous['source_slot'],previous.get('target_slot'),previous['item']):raise ValueError('操作编号已用于另一请求')
+    if (kind,obj.get('source_slot'),obj.get('target_slot'),obj.get('expected'))!=(previous.get('kind','move'),previous.get('source_slot'),previous.get('target_slot'),previous.get('item')):raise ValueError('操作编号已用于另一请求')
     return copy.deepcopy(previous)
    if self.inventory_intent:raise ValueError('正在等待背包操作确认')
    if self.dialog_session.pending or self.dialog_session.uncertain:raise ValueError('请等待NPC对话结果同步')
@@ -316,24 +348,56 @@ class StandaloneBridge(Bridge):
     if str(target) in pocket:raise ValueError('当前只支持将整堆物品移到空槽')
     payload=move_request(source,target,item['count'])
     operation=InventoryMove(request_id,source,target,item)
-   self.inventory_intent=operation
-   result={**operation.public(),'status':'pending'}
-   self.inventory_requests[request_id]=result;self.world['inventory_operation']=result
-   self.emit('inventory_operation',operation=copy.deepcopy(result))
-   epoch,client=self.epoch,self.client
-   try:await asyncio.wait_for(client.send(payload),3)
-   except (OSError,ProtocolError,TimeoutError):
-    if self.epoch!=epoch or self.client is not client:raise ValueError('会话已变化，旧操作结果以重新同步的背包为准')
-    if self.inventory_intent is operation:
-     self.finish_inventory('unconfirmed');self.reconcile_inventory()
-    return copy.deepcopy(self.inventory_requests[request_id])
+   return await self.submit_economic(operation,payload)
+ async def submit_economic(self,operation,payload):
+  # Caller holds request_lock. All asset intents share deduplication and recovery.
+  request_id=operation.request_id
+  self.inventory_intent=operation
+  result={**operation.public(),'status':'pending'}
+  self.inventory_requests[request_id]=result;self.world['inventory_operation']=result
+  self.emit('inventory_operation',operation=copy.deepcopy(result))
+  epoch,client=self.epoch,self.client
+  try:await asyncio.wait_for(client.send(payload),3)
+  except (OSError,ProtocolError,TimeoutError):
    if self.epoch!=epoch or self.client is not client:raise ValueError('会话已变化，旧操作结果以重新同步的背包为准')
-   async def expire():
-    await asyncio.sleep(3)
-    if self.epoch==epoch and self.inventory_intent is operation:
-     self.finish_inventory('unconfirmed');self.reconcile_inventory()
-   self.task(expire())
+   if self.inventory_intent is operation and self.inventory_requests.get(request_id,{}).get('status')=='pending':
+    self.finish_inventory('unconfirmed');self.reconcile_inventory()
    return copy.deepcopy(self.inventory_requests[request_id])
+  if self.epoch!=epoch or self.client is not client:raise ValueError('会话已变化，旧操作结果以重新同步的背包为准')
+  async def expire():
+   await asyncio.sleep(3)
+   if self.epoch==epoch and self.inventory_intent is operation and self.inventory_requests.get(request_id,{}).get('status')=='pending':
+    self.finish_inventory('unconfirmed');self.reconcile_inventory()
+  self.task(expire())
+  return copy.deepcopy(self.inventory_requests[request_id])
+ async def pickup_core(self,obj):
+  async with self.request_lock:
+   if obj.get('epoch')!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
+   if not self.ready or not self.world or not self.client:raise ValueError('请等待重新入图')
+   request_id=obj.get('request_id');expected=obj.get('expected')
+   if not isinstance(request_id,str) or not 1<=len(request_id)<=80 or not all(c.isascii() and (c.isalnum() or c in '-_') for c in request_id):raise ValueError('无效核心操作编号')
+   if request_id in self.inventory_requests:
+    previous=self.inventory_requests[request_id]
+    if previous.get('kind')!='pickup_core' or previous.get('drop')!=expected:raise ValueError('操作编号已用于另一请求')
+    return copy.deepcopy(previous)
+   if self.inventory_intent or self.world['pickup_pending']:raise ValueError('请等待物品操作结果')
+   if self.dialog_session.pending or self.dialog_session.uncertain:raise ValueError('请等待NPC对话结果同步')
+   if len(self.inventory_requests)>=256:raise ValueError('本次会话操作较多，请重新登录后继续')
+   if not self.world.get('pets_snapshot_complete'):raise ValueError('宠物口袋尚未完整同步')
+   fields=('id','kind','resource','variant','cell','generation')
+   if not isinstance(expected,dict) or set(expected)!=set(fields):raise ValueError('请选择当前地面核心')
+   identity=expected['id'];payload=core_pickup_request(identity)
+   drop=self.world['drops'].get(str(identity))
+   if not drop or drop.get('kind')!=1 or {k:drop.get(k) for k in fields}!=expected:raise ValueError('地面核心已变化，请重新选择')
+   hp=self.world['player'].get('hp')
+   if type(hp)is not int or hp<=0 or self.world['player'].get('status')==1:raise ValueError('角色生命状态尚未就绪')
+   if self.pending or self.world['combat']['target']:raise ValueError('请先停止移动和战斗再拾取核心')
+   motion=self.latest[0];clock=self.world['clock'];server_now=int(clock['server_tick']+now()-clock['received_ms'])&0xffffffff
+   if motion['cell']!=motion['target'] and ((server_now-motion['deadline'])&0xffffffff)>=0x80000000:raise ValueError('请等待角色到达核心旁')
+   if max(abs(motion['target'][i]-drop['cell'][i]) for i in (0,1))>1:raise ValueError('请靠近核心后拾取')
+   operation=CorePickup(request_id,expected,self.world['pets'],self.world['player']['entity_id'])
+   self.world['pickup_pending'][str(identity)]=now()
+   return await self.submit_economic(operation,payload)
  def publish_dialog(self,result=None):
   self.dialog=copy.deepcopy(self.dialog_session.dialog)
   self.emit('npc_session',state=self.dialog_session.view(),result=result)
@@ -387,17 +451,19 @@ class StandaloneBridge(Bridge):
      if uncertain:self.publish_dialog(uncertain);self.reconcile_inventory()
    self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
-  if path in ('/api/move','/api/teleporter','/api/attack','/api/stop','/api/pickup','/api/inventory/move','/api/inventory/use-hp','/api/npc/open','/api/npc/select','/api/npc/close') and obj.get('epoch')!=self.epoch:
+  if path in ('/api/move','/api/teleporter','/api/attack','/api/stop','/api/pickup','/api/core/pickup','/api/inventory/move','/api/inventory/use-hp','/api/npc/open','/api/npc/select','/api/npc/close') and obj.get('epoch')!=self.epoch:
    raise ValueError('地图或会话已变化，请重新同步后操作')
   if path in ('/api/npc/open','/api/npc/select','/api/npc/close'):return await self.npc_action(path,obj)
   if path=='/api/move':return await self.send_move(obj['targets'],epoch=obj['epoch'])
   if path=='/api/inventory/move':return await self.move_inventory(obj)
   if path=='/api/inventory/use-hp':return await self.move_inventory(obj,'use_hp')
+  if path=='/api/core/pickup':return await self.pickup_core(obj)
   if path in ('/api/attack','/api/stop','/api/pickup'):
    async with self.request_lock:
     if obj.get('epoch')!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
     if not self.ready or not self.world or not self.client:raise ValueError('请等待重新入图')
     if self.dialog_session.pending or self.dialog_session.uncertain:raise ValueError('请等待NPC对话结果同步')
+    if isinstance(self.inventory_intent,CorePickup):raise ValueError('请等待核心拾取结果同步')
     if path=='/api/attack':
      key=obj.get('target');e=self.world['entities'].get(key)
      if not e or e['kind']!=4 or e['status']==1 or e.get('hp')==0:raise ValueError('目标已死亡或离开视野')
@@ -416,16 +482,19 @@ class StandaloneBridge(Bridge):
     key=str(identity);drop=self.world['drops'].get(key)
     if not drop:raise ValueError('物品已消失，请重新同步')
     if drop['kind']!=0:raise ValueError('本轮仅支持物品拾取，宠物核心暂未接入')
-    if key in self.world['pickup_pending']:raise ValueError('正在等待拾取确认')
-    self.world['pickup_pending'][key]=now();epoch=self.epoch
-    try:await self.client.send(struct.pack('<BH',0x81,identity))
-    except (OSError,ProtocolError):
-     self.world['pickup_pending'].pop(key,None);raise ValueError('连接已断开，等待重新入图')
+    if self.world['pickup_pending']:raise ValueError('正在等待上一条拾取确认')
+    self.world['pickup_pending'][key]=now();epoch,client,world=self.epoch,self.client,self.world
+    try:await asyncio.wait_for(client.send(struct.pack('<BH',0x81,identity)),3)
+    except (OSError,ProtocolError,TimeoutError):
+     if self.epoch==epoch and self.client is client and self.world is world:self.reconcile_inventory()
+     raise ValueError('拾取结果不明确，等待重新同步；不会自动重发')
+    if self.epoch!=epoch or self.client is not client:raise ValueError('会话已变化，拾取结果以重新同步为准')
     self.emit('pickup_requested',drop_id=identity)
     async def expire_pickup():
      await asyncio.sleep(2)
-     if self.ready and self.epoch==epoch and self.world['pickup_pending'].pop(key,None)is not None:
-      self.emit('pickup_unconfirmed',drop_id=identity,message='服务器未确认拾取：请靠近物品或等待归属限制解除')
+     if self.ready and self.epoch==epoch and self.client is client and self.world['pickup_pending'].get(key)is not None:
+      self.emit('pickup_unconfirmed',drop_id=identity,message='未收到完整拾取确认，正在重新同步；不会自动重发')
+      self.reconcile_inventory()
     self.task(expire_pickup());return {'sent':True}
   if path=='/api/teleporter':
    if not self.ready or not self.world or self.world['map']!='057':raise ValueError('请先进入 057 马吉利塔')

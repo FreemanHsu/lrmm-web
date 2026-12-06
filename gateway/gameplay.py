@@ -32,7 +32,10 @@ def inventory_delta(body):
 def ground_entry(body):
     if len(body)!=11 or body[0]!=0x70:raise ValueError('Invalid ground item')
     identity,item,count,x,y=struct.unpack_from('<HIHBB',body,1)
-    return {'id':identity&8191,'kind':identity>>13,'item':item,'count':count,'cell':[x,y]}
+    result={'id':identity&8191,'kind':identity>>13,'cell':[x,y]}
+    if result['kind']==1:result.update(resource=item,variant=count)
+    else:result.update(item=item,count=count)
+    return result
 
 def attack_request(target,actor=3):
     if type(target)is not int or not 0<=target<1024 or type(actor)is not int or not 0<=actor<=3:

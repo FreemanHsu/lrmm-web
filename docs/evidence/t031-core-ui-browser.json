@@ -1,0 +1,36 @@
+{
+  "status": "passed",
+  "actual_game_server": false,
+  "synthetic_pet_record": true,
+  "real_browser": true,
+  "posts": [
+    {
+      "path": "/api/core/pickup",
+      "obj": {
+        "request_id": "871b7c3b-cba3-4e25-b519-2375908d241b",
+        "expected": {
+          "id": 4,
+          "kind": 1,
+          "resource": 419,
+          "variant": 0,
+          "cell": [
+            10,
+            10
+          ],
+          "generation": 1
+        },
+        "epoch": 7
+      }
+    }
+  ],
+  "twenty_readonly_slots": true,
+  "raw87_does_not_confirm": true,
+  "literal_pet_name_no_html": true,
+  "phase_invalidates": true,
+  "js_errors": [],
+  "source_sha256": {
+    "web/gameplay-ui.js": "a1bd83d085f66461a475de9e23bc9c31a9d9b8d9beab5e6c6a5b8ca67dc6b4c5",
+    "web/index.html": "0b2adcbea95efdadd3faf24680235aa14ee155635dc64de0cebe025cea654f0d",
+    "tests/browser/test_core_ui.py": "dbcb68261ebb391dca54bbf01efb59ece24ec2e4b2570293cc25a6a7752067ea"
+  }
+}

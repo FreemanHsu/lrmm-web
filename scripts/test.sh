@@ -8,6 +8,7 @@ node tests/js/test_avatar.js
 node tests/js/test_inventory_ui.js
 node tests/js/test_npc_ui.js
 node tests/js/test_npc_blocks.js
+node tests/js/test_core_ui.js
 node tests/js/test_effects.js
 node tests/js/test_catchup.js
 if [ -f web/world.json ]; then

@@ -30,3 +30,11 @@ DialogSession单pending/256ID、防重、资源身份检查；移除或同key换
 - A7 items及顶层text_encoding_valid来自strict GB18030成功与否。原text及ID不改；仅true在显示层将@展开换行，@@为空行；无标记/非法编码安全字面回退。DOM textContent，单项一个按钮，内部换行不改ID/策略。原Windows ACP/字体等差异仍待对照。
 - pet_entry保留完整120字节record_hex与SHA256 raw_hash；storage0槽0..2，storage1槽0..19。variant仅记录record30原数值，不猜业务含义。hash会随HP/经验/时效变化，不能作为永久宠物身份。
 - 新66清空seen并创建PetSnapshot；成功67在初始阶段检查同槽冲突；成功68才设置world.pets_snapshot_complete。零宠允许，缺67不能凭预期数量猜完成。全局ready同时要求完整屏障、REQUIRED及出战槽，不能提前69。任何非online phase将完整标记置false；新client/epoch不能继承。on_packet异常沿已有run_session fail-closed关闭重入。
+
+## 核心拾取意图与跨资产串行（T028–T032，待实服）
+- 70 kind1公开resource/variant，绝不作为item/count；id为裸0..255槽。每次70赋新generation（同epoch单调），expected完整{id,kind,resource,variant,cell,generation}，前端选择/接近/发请求均绑定此版本。
+- /api/core/pickup必须epoch+唯一request_id+expected，ready+完整pets快照、活着、无移动/战斗、距目标≤1、口袋<20；和move/use_hp共用inventory_intent、inventory_requests及request_lock。普通pickup也全局只允许一个pending，避免无ID86误归属。
+- 双证：请求前空storage1槽的新有效67资源相符，以及同drop自己的kind3/id的87；顺序不限。已有宠物HP/经验变化和任意地面消失都不是成功。宠物记录立即独立按服务器同步，不虚构回滚；intent仅报告confirmed/rejected/conflict/unconfirmed，终态不被迟到HTTP/缓冲包覆盖。
+- 86只有唯一请求时可判归属拒绝；已出现partial新记录/own87又86则冲突。drop复用、未知91口袋变更、partial/发送/确认超时都重新认证完整快照，不自动重发81。普通pending遇他人87/71/离开可见也先重同步，不能直接腾出86归属窗口。
+- pet事件携带完整解析记录；pet_snapshot complete=false使UI禁用核心拾取。口袋20槽只读，不提供管理/转移/合成。原六宠没有消费权限。
+- 网页HTTP明确拒绝恢复此前操作视图并显示原因；网络不明refresh只重开SSE/GET快照，无login或经济重试。原始core图标尚未映射，明确占位。
