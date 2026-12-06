@@ -56,6 +56,8 @@ def pet_entry(body):
         raise ValueError('Invalid pet storage or slot')
     return {'storage':b[0],'slot':b[1],'resource':int.from_bytes(b[2:4],'little'),
             'name':b[4:29].split(b'\0')[0].decode('gb18030',errors='replace'),
+            # T223: server H+0x2e -> record35:u16 -> client object+0x146.
+            'level':int.from_bytes(b[35:37],'little'),
             'budget':b[61],'stats':list(struct.unpack_from('<14H',b,62)),
             # T020: raw byte shared with ground-core variant; business meaning unknown.
             'sex':b[29],'variant':b[30],'record91':b[91],'record_hex':b.hex(),'raw_hash':hashlib.sha256(b).hexdigest()}

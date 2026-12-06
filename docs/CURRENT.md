@@ -2,7 +2,7 @@
 完整复现1707原客户端并交付可长期使用的猎人MM网页客户端。整体未完成，不报百分比。统一历史入口PROGRESS、功能范围FEATURES、公共接口CONTRACTS。
 
 ## 仓库与运行事实
-- 仓库 /Users/jun/Repos/lrmm-web，分支 codex/1707-complete-client，无remote/适用AGENTS；不维护旧目录第二份实现。当前已集成436243b（生产c4aaff5）；T216-02归档及T219研究待提交，其他修改以git为准。
+- 仓库 /Users/jun/Repos/lrmm-web，分支 codex/1707-complete-client，无remote/适用AGENTS；不维护旧目录第二份实现。当前已集成250f931（加载生产仍c4aaff5）；T216-02归档/T219研究已提交，T223等级字段待提交，其他修改以git为准。
 - 自有网关PID42453/session18882，cwd本仓库，127.0.0.1:18800；加载c4aaff526341dcb6bf79aa52bf11d1dc0f46621f，gateway与436243b字节相同。旧39791已在offline3/完整close2且核实来源后停止，旧session62225退出143、端口释放后启动本进程。
 - T216-02最后正常退出：offline5/retry0/connectedfalse/readyfalse，last_close epoch4 complete=true、login+manager+zone；root随后GET复核一致。全部实服/SQL操作权释放，再次操作必须先读取实际状态。所有subagent无实服权。
 - 入口 http://127.0.0.1:18800；启动 LRMM_PYTHON=.venv/bin/python sh scripts/start.sh。现有本地配置/缓存可用，不公开、不依赖Windows客户端运行。
@@ -28,9 +28,10 @@
 
 ## 活跃任务与下一步
 - root：公共接口/顺序集成/独立验收/全部真实操作。T215/T218生产及T216菜单工具已集成，T216-02实际结果及T219有限静态证据已审查，归档中。
-- T220：固定057 type4部署只读查询工具+mock，独占check_pet_revive_deployment.py及其测试/报告；无实际操作权。
-- T221：383复合奖励意图、持久journal与后置核验契约，独占任务报告；无代码/实际操作权。
-- T222：9B/9C/9F复活纯codec+unit，独占pet_revive.py及其测试/报告；不接API/报价/实际操作。
+- T220已实际03通过：250f931工具，两固定console正常退出/6次offline5 close4一致/8源指纹稳定。057配置type4资源16@(152,42)、17@(152,155)、28@(119,108)、1348@(150,93)、1420@(148,93)，两Zone映像一致；不是实际kind5/客户端资源/税价证明。01/02失败保留，02定位工具错误数字排序假设，已改为校验唯一后本地排序；无库或游戏修改。全部真实操作权释放。
+- T221复合奖励契约已交付04e64d8：delivery/postcondition/persistence分轴，首版专用首次领取限制不冒称原once规则；配置manifest未核不能报完整结果。纯模型/耐久存储待落地。
+- T222/T224纯codec及服务状态已提交9546366，26新tests通过；T226独立复核中。未接API/报价/实际操作。T223真实等级record35字段已交付，root四源映射复验及99相关tests通过，待提交。
+- T225：奖励配置字段与原loader静态映射，独占task/有限工具；已发现实际表为s_monster而非s_hench，等待完整证据，不猜schema。无实际权限。
 - T219证实服务9B npc 00→严格4B 9C npc 00 tax；tax为百分比原字节兼相等校验。原UI基础价与服务器税后收费有差异；057文字标签不能确定type4资源。root archive/full-source32窗口3341B复验通过，当前税/实体/精确费用未验。
 - 下一步顺序集成纯codec、审查并root执行固定只读配置调查；落实复合奖励耐久意图/核对，再按原规则取得专用样本。choice2持续禁用直到完整实现与安全后置核对准备完毕，不消费旧重要资产。
 - 全范围仍保留：创建拒绝/中断、成长技能、宠物完整管理/合成、经济任务多人、原版视觉、全地图/资源、长期与浏览器兼容。任何单闭环不代表总目标完成。
