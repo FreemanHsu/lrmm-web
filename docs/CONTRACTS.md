@@ -48,3 +48,6 @@ DialogSession单pending/256ID、防重、资源身份检查；移除或同key换
 8A/B裸u16 actor：own只改equipment对应槽及player.appearance；known kind3远端仅equipment_observed和appearance，unknown不创建实体/不写本人。equipment_delta事件字段scope=own/remote、key=null/3:<actor>、actor/slot/item或null/appearance/opcode/reason/received_ms，epoch/id由emit。8B reason2可能时效销毁，不补pocket，不推成功。BC03严格33B：stats[2:30]、free_points u16[30:32]、budget[32]，player_stats携带完整14项和HP；其余actor布局不猜。网页只接受当前epoch/stream，己方equipment或inventory变化重选avatar/effects；不重建远端运动对象。无穿脱意图/按钮或真实正常穿脱验收。
 
 T039后续扩大NPC门禁：对较长段仅在以target为心、floor((D+dx+dy)/2)为半径的整圈都处于NPC16格范围时放行；原native严格降分确保任何阻挡导致的替代步也不越圈。不按时间猜位置；核心radius1不增加长段放行。独立源审复核通过。NPC战斗污染时首次打开也只同步后重选。
+
+## 角色技能只读快照（T048–T050，待当前实服）
+4A全包严格解析，仅发布skill/level/allocated_sp；4B未知尾不输出、不抓包。46是可用技能点，非属性分配点。两个合法section都到达才skills_snapshot_complete，且为69必需屏障。skills_state携带完整skills/skill_points/complete，同epoch/stream投影。所有非online阶段锁存技能输入直到新66；47/49暂未解析时清空、失效并关闭自己的连接取新快照，后续缓冲包不得恢复旧有效性，不发48/98。原目录31项纯原文不推断已学或可用；I键和按钮只查看，输入框/组合键/重复键不触发。角色当前MP仅来自stats11与BD/BC更新，不从静态技能表猜消耗。学习/升级/施放/快捷栏仍另行实施。

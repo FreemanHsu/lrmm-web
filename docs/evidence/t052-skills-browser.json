@@ -1,0 +1,184 @@
+{
+  "status": "passed",
+  "offline": true,
+  "actual_game_server": false,
+  "real_browser": true,
+  "synthetic_snapshot": true,
+  "synthetic_events": true,
+  "commit": "a40d11ce87f59a89d240f4c61137f8fb931a123e",
+  "source_sha256": {
+    "web/index.html": "72f48caa33991e829c6347c69a4f56a1ad7f0607718d4245354f2ce405fe972f",
+    "web/world-player.js": "b0c194560a135216f98672e7959f7bf814373fd9c0341adcf71c2f75cb6e3997",
+    "web/live-connection.js": "d264c571792abfd3a11d5866763289c1b2c1100bfca7f91699a60eac85f48396",
+    "web/gameplay-ui.js": "5129ba3fbd5ea975f838190ead29d79986a80402adb93415698b9a07d5e927e8",
+    "web/skill-ui.js": "2da08315f413a1019dab70e2da54bd3100b689bcc52c9cb4afbae6d0dded5396",
+    "web/skill-catalog.js": "3c2e7299ea3e16733b3b944544c0e9f700f269595b7205b507edc1b4e593d99d",
+    "gateway/entry.py": "237d45b340840ea0443150d109677b701d312bfc9604f168bd4235f73068d424",
+    "gateway/gameplay.py": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe",
+    "gateway/skills.py": "c5f01b4480c3c4b9a7cad0ae8605f318c5ea268ac06a6bc7712bb34ef5ca7955",
+    "tests/fixtures/transition-entry-fixture.json": "9b192ebc74e1170fdf9e6636de2db47b38c0617c94200c9655f16c80904ac919",
+    "tests/fixtures/gameplay-fixture.json": "94d789eb788b79cbea5ba6de00cd8f3bc27fb8b8255f5babdd0403bb85c2217f",
+    "tests/fixtures/entry-packets.json": "b6231da1921141e97d115f110cf9e413300187c1eb11e3691fdaaebd148da63a",
+    "tests/browser/test_skills_browser.py": "c8d39ccae2c1d060daf1ecf13818f4d080d8794189ed60201b844187a7edc4d6"
+  },
+  "steps": [
+    "Historical 66/68/4A/46 seed real live.sync; I opens 18 exact original names/descriptions, levels, allocated SP and 90 available points; no action controls",
+    "I and toggle button both open/close; focused input/textarea/select/contenteditable, Ctrl/Meta/Alt combinations, repeat and composition do not toggle",
+    "Real event chain updates MP via vitals index11 to432 and skill points independently to17",
+    "Old/future epoch skill events, old generation event/snapshot and invalid stream revision callback leave world and panel text unchanged",
+    "Synthetic level0 rows stay visible; omitted catalog ID31 uses numeric fallback; markup/@/@@/& remain exact text with no img/script or script execution",
+    "Incomplete event and sync hide stale populated rows/points; complete empty list is distinct and shows0 points; complete event restores18 rows",
+    "Connection closed clears world, list, points and MP; later same-epoch skill event cannot repopulate while not ready"
+  ],
+  "js_errors": [],
+  "forbidden_requests": [],
+  "local_origin": "http://127.0.0.1:58657",
+  "browser_version": "159.0.8154.58",
+  "baseline": {
+    "skills": [
+      {
+        "skill": 1,
+        "level": 7,
+        "allocated_sp": 60
+      },
+      {
+        "skill": 2,
+        "level": 7,
+        "allocated_sp": 60
+      },
+      {
+        "skill": 3,
+        "level": 5,
+        "allocated_sp": 45
+      },
+      {
+        "skill": 4,
+        "level": 6,
+        "allocated_sp": 105
+      },
+      {
+        "skill": 5,
+        "level": 7,
+        "allocated_sp": 75
+      },
+      {
+        "skill": 6,
+        "level": 5,
+        "allocated_sp": 70
+      },
+      {
+        "skill": 7,
+        "level": 5,
+        "allocated_sp": 50
+      },
+      {
+        "skill": 8,
+        "level": 5,
+        "allocated_sp": 65
+      },
+      {
+        "skill": 11,
+        "level": 1,
+        "allocated_sp": 20
+      },
+      {
+        "skill": 12,
+        "level": 2,
+        "allocated_sp": 45
+      },
+      {
+        "skill": 13,
+        "level": 2,
+        "allocated_sp": 45
+      },
+      {
+        "skill": 23,
+        "level": 3,
+        "allocated_sp": 75
+      },
+      {
+        "skill": 24,
+        "level": 3,
+        "allocated_sp": 75
+      },
+      {
+        "skill": 25,
+        "level": 3,
+        "allocated_sp": 63
+      },
+      {
+        "skill": 26,
+        "level": 2,
+        "allocated_sp": 65
+      },
+      {
+        "skill": 27,
+        "level": 3,
+        "allocated_sp": 63
+      },
+      {
+        "skill": 28,
+        "level": 3,
+        "allocated_sp": 63
+      },
+      {
+        "skill": 29,
+        "level": 2,
+        "allocated_sp": 65
+      }
+    ],
+    "points": 90,
+    "names": [
+      "回避术",
+      "强击术",
+      "反击术",
+      "昏迷术",
+      "抢夺术",
+      "治愈术",
+      "遮蔽术",
+      "火球术",
+      "群体昏迷术",
+      "群体治疗术",
+      "爆裂火焰",
+      "施毒术",
+      "火毒术",
+      "解毒术",
+      "荆棘术",
+      "冰封术",
+      "速攻术",
+      "急行术"
+    ],
+    "descriptions": [
+      "根据技能的熟练阶段无条件地回避的技能",
+      "给对方造成加倍破坏的技能",
+      "还击对方的技能",
+      "使对方陷入昏迷状态的技能",
+      "偷袭对方HP的技能",
+      "恢复体力的技能",
+      "降低双方的攻击伤害的技能",
+      "喷火攻击技能",
+      "使对象周边的敌人陷入昏迷状态",
+      "使对象周边的我方回复HP",
+      "指定区域内使用的喷火攻击技能",
+      "双方防毒素时一定时间内释放伤害的技能",
+      "双方释放火技能时在一定时间内释放伤害的技能",
+      "使对象能够净化毒素",
+      "使对方在一定时间内的移动速度减慢",
+      "使对方在一定时间内的攻击速度减慢",
+      "使对方在一定时间内的攻击速度提高",
+      "使对方在一定时间内的移动速度提高"
+    ],
+    "mp": 915
+  },
+  "isolation": {
+    "worldUnchanged": true,
+    "epoch": 52
+  },
+  "api_requests": 0,
+  "static_requests": 40,
+  "limitations": [
+    "Offline SSE-shaped event projection, not EventSource transport or real server evidence",
+    "No login, skill casting, learning/upgrading, pet skills, shortcut bar, persistence or Windows comparison",
+    "Missing catalog and markup are explicit synthetic UI robustness fixtures, not current server records"
+  ]
+}

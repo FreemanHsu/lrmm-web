@@ -6,6 +6,7 @@ class GameplayUI {
   for(const [id,a]of Object.entries(GAMEPLAY_ASSETS)){const im=new Image();im.src=a.atlas;this.images[id]=im}
   this.icons=new Image();this.icons.src='gameplay/items.png';
   this.petIconNodes=[];this.selectedPet=null;
+  this.skillPanel=window.SkillPanel?new window.SkillPanel():null;
   if(window.CoreIconRenderer&&window.LRMM_CORE_ICONS){
    const renderer=this.coreIcons=new window.CoreIconRenderer(window.LRMM_CORE_ICONS,'core-icons/');
    renderer.load({isCurrent:()=>this.coreIcons===renderer}).then(()=>{this.petSignature=null;this.paint()});
@@ -36,6 +37,7 @@ class GameplayUI {
   if(e.epoch!==undefined&&e.epoch!==this.v.live.epoch)return;
   if(e.type==='phase'){if(e.phase!=='online')this.clear();return}
   const w=this.world;if(!w)return;
+  if(e.type==='skills_state'){w.skills=e.skills.map(row=>({...row}));w.skill_points=e.skill_points;w.skills_snapshot_complete=e.complete===true}
   if(e.type==='pet')w.pets[`${e.pet.storage}:${e.pet.slot}`]=e.pet;
   if(e.type==='pet_snapshot')w.pets_snapshot_complete=e.complete===true;
   if(e.type==='equipment_delta'){
@@ -60,7 +62,7 @@ class GameplayUI {
   if(e.type==='entity_state'){
    const [kind,id]=e.key.split(':').map(Number);if(id===w.player.entity_id&&kind<=3){const a=kind===3?w.player:w.pets[`0:${kind}`];if(a){a.status=e.status;if(e.status===1)a.hp=0}}
   }
-  if(e.type==='vitals'){const a=e.actor_kind===3?w.player:e.actor_kind<3?w.pets[`0:${e.actor_kind}`]:w.entities[`4:${e.entity_id}`];if(a){if(e.index===10)a.hp=e.value;if(e.index===12)a.max_hp=e.value}}
+  if(e.type==='vitals'){const a=e.actor_kind===3?w.player:e.actor_kind<3?w.pets[`0:${e.actor_kind}`]:w.entities[`4:${e.entity_id}`];if(a){if(Array.isArray(a.stats)&&Number.isInteger(e.index)&&e.index>=0&&e.index<14)a.stats[e.index]=e.value;if(e.index===10)a.hp=e.value;if(e.index===12)a.max_hp=e.value}}
   if(e.type==='combat'){
    const now=performance.now();this.attacks.set(e.source,now);this.hits.push({...e,time:now});this.hits=this.hits.slice(-30);
    const line=`${this.actorName(e.source)} → ${this.actorName(e.target)}：${e.damage?'-'+e.damage:'未造成伤害'}`;this.log.push(line);this.log=this.log.slice(-8);
@@ -156,6 +158,7 @@ class GameplayUI {
  }
  paint(){
   const $=id=>document.getElementById(id),w=this.world,ready=!!w&&this.v.live.ready;
+  this.skillPanel?.paint(w,ready);
   const options=(id,rows,value)=>{const node=$(id),signature=JSON.stringify(rows);if(node.dataset.rows!==signature){node.replaceChildren(new Option('请选择…',''),...rows.map(([v,label])=>new Option(label,v)));node.dataset.rows=signature}node.value=value||''};
   const monsters=Object.values(w?.entities||{}).filter(e=>e.kind===4).sort((a,b)=>a.id-b.id);
   options('monster-list',monsters.map(e=>[e.key,`${this.name(e.resource)} #${e.id} · ${e.status===1?'死亡':e.hp+'/'+e.max_hp}`]),this.selected);

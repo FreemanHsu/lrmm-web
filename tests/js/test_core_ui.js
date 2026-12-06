@@ -63,6 +63,6 @@ function operation(w,status){return {...w.inventory_operation,status}}
  }
  for(const state of ['rejected','conflict','unconfirmed']){({u,w,v,sent}=setup());await u.pickup();u.event({type:'inventory_operation',operation:operation(w,state)});assert.ok(!$('battle-status').textContent.includes('已确认取得核心'));assert.equal(Object.keys(w.pets).length,1)}
  ({u,w,v,sent}=setup());w.drops[4]={id:4,kind:0,item:3704,count:2,cell:[10,10],generation:1};u.selectDrop('4');await u.pickup();assert.equal(sent[0].path,'/api/pickup');assert.deepEqual(sent[0].body,{drop_id:4,epoch:7});assert.match($('drop-list').children[1].textContent,/×2/);
- const html=fs.readFileSync(__dirname+'/../../web/index.html','utf8');assert.ok(html.includes('id="pet-pocket-grid"'));assert.ok(html.includes('部分确认切点恢复仍待验收'));
+ const html=fs.readFileSync(__dirname+'/../../web/index.html','utf8');assert.ok(html.includes('id="pet-pocket-grid"'));assert.ok(html.includes('其他切点仍待验收'));
  console.log('Core UI: snapshot/capacity, generation-safe approach, UUID/expected, authoritative pets, event order, stale HTTP/epoch, cancellation and plain-text rendering passed');
 })().catch(error=>{console.error(error);process.exitCode=1});

@@ -8,6 +8,7 @@ from entry import map_entry,pet_entry,entity_entry,npc_dialog,entity_motion
 from protocol import movement,decode_update
 from gameplay import inventory_entry,inventory_delta,ground_entry,attack_request,attack_event
 from equipment import equipment_event
+from skills import skill_list,skill_points
 from inventory_ops import InventoryMove,move_request
 from consumables import HpItemUse,hp_use_request
 from npc import npc_request,system_message
@@ -30,14 +31,16 @@ class StandaloneBridge(Bridge):
   self.transition=None;self.transitions=[];self.dialog=None;self.dialog_session=DialogSession()
   self.capture_packets=capture_packets
   self.inventory_intent=None;self.inventory_requests={}
-  self.pet_snapshot=PetSnapshot()
+  self.pet_snapshot=PetSnapshot();self.skill_change_resync=False
   self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
  def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
  def set_phase(self,phase,**data):
   self.phase=phase
   if phase!='online':
-   self.ready=False;self.pending=None;self.pet_snapshot=PetSnapshot()
-   if self.world:self.world['pets_snapshot_complete']=False
+   self.ready=False;self.pending=None;self.pet_snapshot=PetSnapshot();self.skill_change_resync=True
+   if self.world:
+    self.world['pets_snapshot_complete']=False
+    self.world['skills_snapshot_complete']=False
   self.emit('phase',phase=phase,retry=self.retry,**data)
  def state(self):
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
@@ -104,14 +107,35 @@ class StandaloneBridge(Bridge):
    if b[0]==0xb1:self.transition['new_zone_connection']=True
    return
   if b[0]==0x66 and self.world:self.begin_transition(t)
-  op=b[0];self.seen.add(op)
+  op=b[0]
+  # Uninitialized 4A tails never enter public state or packet captures. Validate
+  # before counting a section toward the entry barrier.
+  if op in (0x4a,0x46,0x47,0x49) and self.skill_change_resync:
+   self.emit('skills_ignored',opcode=op,reason='Waiting for fresh entry after skill change');return
+  parsed_skills=skill_list(b) if op==0x4a else None
+  parsed_points=skill_points(b) if op==0x46 else None
+  self.seen.add(op)
   if op==0x66:
-   self.seen={0x66};self.pet_snapshot=PetSnapshot()
+   self.seen={0x66};self.pet_snapshot=PetSnapshot();self.skill_change_resync=False
    self.world=map_entry(b,t);self.characters=self.client.characters
-   self.world.update(inventory={'pocket':{},'equipment':{}},drops={},drop_generation=0,combat={'target':None,'events':[]},pickup_pending={},inventory_operation=None,npc_block_centers=[],pets_snapshot_complete=False)
+   self.world.update(inventory={'pocket':{},'equipment':{}},drops={},drop_generation=0,combat={'target':None,'events':[]},pickup_pending={},inventory_operation=None,npc_block_centers=[],pets_snapshot_complete=False,skills=[],skill_points=None,skills_snapshot_complete=False)
    p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0,'position_valid':True}}
    self.motion_proof=True;self.motion_seen_targets={tuple(p['cell'])};self.motion_refresh=None;self.motion_attack_tainted=False
    self.emit('entry',map=self.world['map'],cell=p['cell'],budget=p['budget'],entity_id=p['entity_id'],server_tick=self.world['clock']['server_tick'])
+  elif op in (0x4a,0x46) and self.world:
+   if op==0x4a:self.world['skills']=parsed_skills
+   else:self.world['skill_points']=parsed_points
+   self.world['skills_snapshot_complete']={0x4a,0x46}.issubset(self.seen)
+   self.emit('skills_state',skills=copy.deepcopy(self.world['skills']),skill_points=self.world['skill_points'],complete=self.world['skills_snapshot_complete'])
+  elif op in (0x47,0x49) and self.world:
+   # Skill upgrades/learning are not decoded yet. Do not retain a stale usable
+   # list or guess partial changes; recover a full entry without sending 48/98.
+   self.skill_change_resync=True;self.seen.difference_update({0x4a,0x46})
+   self.world.update(skills=[],skill_points=None,skills_snapshot_complete=False)
+   self.emit('skills_state',skills=[],skill_points=None,complete=False)
+   self.set_phase('reconnecting',reason='Skill change requires authoritative resync')
+   if self.client and self.client.zone:self.client.zone.writer.transport.abort()
+   return
   elif op==0x67 and self.world:
    pet=pet_entry(b);self.pet_snapshot.observe(pet);pet.update(hp=pet['stats'][10],max_hp=pet['stats'][12]);key=f'{pet["storage"]}:{pet["slot"]}';self.world['pets'][key]=pet
    self.emit('pet',pet=copy.deepcopy(pet))
@@ -254,7 +278,7 @@ class StandaloneBridge(Bridge):
    if u is not None:await self.authoritative_update(u,t)
   elif self.world and op in REQUIRED:
    self.world['initial_sections'][hex(op)]={'bytes':len(b)-1,'payload_hex':b[1:].hex()}
-  if self.world and not self.loaded and self.pet_snapshot.complete and REQUIRED.issubset(self.seen):
+  if self.world and not self.loaded and self.pet_snapshot.complete and self.world['skills_snapshot_complete'] and REQUIRED.issubset(self.seen):
    expected={p['slot']+1 for p in self.client.character['pets']}
    if not expected.issubset(self.latest):return
    map_file=WEB/('world.json'if self.world['map']=='057'else f'maps/{self.world["map"]}/world.json')

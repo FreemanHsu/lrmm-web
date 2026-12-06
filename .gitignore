@@ -27,3 +27,6 @@ web/*
 !web/effects.js
 
 !web/npc-ui.js
+
+!web/skill-catalog.js
+!web/skill-ui.js
