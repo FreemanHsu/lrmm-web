@@ -44,3 +44,6 @@ python3 -B -m unittest discover -s tests/unit -p 'test_created_character_save.py
 24项测试通过：完整查询/短SQL/固定作用域；真实归档hash/语义；metadata缺失/重复/类型；name与全部固定创建字段不符；数字宽度/NULL/行数；六表计数非零仅观察；首尾owner计数；11个console失败/logout/read-only门禁逐阶段；24个offline样本epoch/retry/phase漂移；完整close；源漂移；凭据清空/加载失败；错误脱敏；执行opt-in/输出新建/符号链接；HTTP固定GET/界限/拒绝跳转；deadline恢复。只从helper抽取纯数字parser表达式验证NULL遗漏，没有运行REMOTE。
 
 这份工具准备交付并不表示SQL已经执行。成功执行也仅证明该时刻固定新角色存储行与请求创建字段相符，并观察相关计数；不是跨语句原子快照、事务提交/崩溃恢复保证、完整初始资产核对、旧角色保存核对、首次Zone入图或项目完成。禁止据失败重发05、删除角色、补偿写库或改删journal。
+
+## root 实际01失败（保留）
+冻结ea2739a、摘要41e868309acaee18d28de49d4e2dc36df4e00aa259fd7792aebe89de7e47595b。执行到最后hero_count_after时console login_or_shell超时；无完整保存结论，hero/count按契约未发布。随后无凭据newline检查和自有控制台Ctrl-C恢复均未识别prompt，HTTPoffline4/retry0完整close不变。证据t190-created-character-save-01.json、t190-console-inspection-01.json、t190-console-recovery-01.json；根因未证。T195评估减少短期重复登录，不放松验证或重发创建。

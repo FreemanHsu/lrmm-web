@@ -45,18 +45,24 @@ COUNT_QUERIES = tuple(
     f'SELECT {1901 + index},COUNT(*) FROM gamedata.{table} WHERE {owner}=1 AND {slot}=1;'
     for index, (table, owner, slot) in enumerate(TABLES)
 )
+# Two bounded single statements reduce console login/logout churn. UNION ALL
+# keeps duplicate transport rows visible to the exact-marker validator.
+COUNT_GROUP_QUERIES = tuple(
+    ' UNION ALL '.join(sql[:-1] for sql in COUNT_QUERIES[start:start + 3]) + ';'
+    for start in (0, 3)
+)
 HERO_QUERY = (
     "SELECT 1900,COALESCE(BINARY name=BINARY '1707120701',0),"
     + ','.join('`' + field + '`' for field in FIELDS)
     + ' FROM gamedata.u_hero WHERE id_idx=1 AND hero_order=1 LIMIT 2;'
 )
-QUERIES = (TABLE_QUERY, OWNER_SCHEMA_QUERY, HERO_SCHEMA_QUERY, *COUNT_QUERIES,
+QUERIES = (TABLE_QUERY, OWNER_SCHEMA_QUERY, HERO_SCHEMA_QUERY, *COUNT_GROUP_QUERIES,
            HERO_QUERY, COUNT_QUERIES[0])
 LIMITS = [
     'Fixed gamedata uid=1/slot=1 only; name is an equality flag, never returned text.',
     'Creation fields are justified by archived T184 INSERT; live selected-column metadata is required.',
     'Six owner-table counts include no item, pet, quest, guild or skill row contents.',
-    'Counts, schema and hero row are separate short SELECTs, not an atomic snapshot.',
+    'Two groups of three counts, schema and hero row are separate SELECTs, not an atomic snapshot.',
     'Matching identity/attributes/head/level/skill_point proves only this observed stored row.',
     'Map/layer/speed/serial are observations, not asserted runtime configuration defaults.',
     'No Zone entry, initial assets, transaction durability, crash recovery or whole-account verification.',
@@ -218,6 +224,20 @@ def validate_count(rows, marker):
     return rows[0][1]
 
 
+def validate_count_group(rows, first_marker):
+    require(type(first_marker) is int and first_marker in (1901, 1904), 'Invalid count group')
+    require(isinstance(rows, list) and len(rows) == 3, 'Expected three owner counts')
+    expected = set(range(first_marker, first_marker + 3))
+    found = {}
+    for row in rows:
+        require(isinstance(row, list) and len(row) == 2 and type(row[0]) is int
+                and row[0] in expected and row[0] not in found,
+                'Unexpected or duplicate count marker')
+        found[row[0]] = validate_count([row], row[0])
+    require(set(found) == expected, 'Incomplete count group')
+    return found
+
+
 def validate_hero(rows):
     require(isinstance(rows, list) and len(rows) == 1 and isinstance(rows[0], list)
             and len(rows[0]) == len(FIELDS) + 2 and all(type(v) is int for v in rows[0]),
@@ -264,10 +284,12 @@ def inspect_save(result, expected_sources, setup_doc, expected_offline):
         owners = validate_owner_schema(query('owners', OWNER_SCHEMA_QUERY, 'npc_columns'))
         schema = validate_hero_schema(query('hero_schema', HERO_SCHEMA_QUERY, 'npc_columns'))
         counts = {}
-        for index, ((table, _, _), sql) in enumerate(zip(TABLES, COUNT_QUERIES)):
-            counts[table] = validate_count(query('count_' + table, sql), 1901 + index)
-            if table == 'u_hero':
-                require(counts[table] == 1, 'Expected exactly one stored hero')
+        for index, sql in enumerate(COUNT_GROUP_QUERIES):
+            group = validate_count_group(query('count_group_' + str(index + 1), sql),
+                                         1901 + 3 * index)
+            counts.update({TABLES[marker - 1901][0]: value for marker, value in group.items()})
+            if index == 0:
+                require(counts['u_hero'] == 1, 'Expected exactly one stored hero')
         hero = validate_hero(query('hero', HERO_QUERY))
         require(validate_count(query('hero_count_after', COUNT_QUERIES[0]), 1901) == 1,
                 'Owner cardinality changed')

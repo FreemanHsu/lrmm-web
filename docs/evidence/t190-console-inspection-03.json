@@ -1,0 +1,47 @@
+{
+  "prompt": "login",
+  "console_logged_out": true,
+  "newline_sent": true,
+  "received_bytes": 93,
+  "known_notices": [],
+  "tool": "T190-console-inspection",
+  "failed_report_sha256": "2bc24a1df65fd8cf94377c01a315ba4abf1d3367c392fc8cc11f128a44220394",
+  "source_sha256": "0346142b1e35a1b195c5dc2ccbbdedf622cc3b31c5e28cbd50bd076f7e326c9f",
+  "offline_before": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 4,
+    "retry": 0,
+    "transport": {
+      "last_close": {
+        "epoch": 3,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager"
+        ]
+      }
+    }
+  },
+  "offline_after": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 4,
+    "retry": 0,
+    "transport": {
+      "last_close": {
+        "epoch": 3,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager"
+        ]
+      }
+    }
+  },
+  "offline_unchanged": true
+}

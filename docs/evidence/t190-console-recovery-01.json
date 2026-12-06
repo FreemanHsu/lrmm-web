@@ -1,0 +1,44 @@
+{
+  "tool": "T190-console-recovery",
+  "console_logged_out": false,
+  "own_query_cancel_requested": true,
+  "prompt_after_cancel": "unrecognized",
+  "offline_before": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 4,
+    "retry": 0,
+    "transport": {
+      "last_close": {
+        "epoch": 3,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager"
+        ]
+      }
+    }
+  },
+  "offline_after": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 4,
+    "retry": 0,
+    "transport": {
+      "last_close": {
+        "epoch": 3,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager"
+        ]
+      }
+    }
+  },
+  "source_sha256": "1d606347e729f07f2a00007ad1982921bf8a5c1ed5cf06b88c2e20ff830b521f",
+  "offline_unchanged": true
+}

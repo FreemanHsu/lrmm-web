@@ -48,3 +48,12 @@
 T192准备离线Chrome四图切换/130显示工具，独占tests/browser/test_map130_offline.py、tests/unit/test_map130_browser_harness.py、docs/tasks/T192-map130-browser.md；无启动权限。T193准备新角色单次06/Zone64+69/只读初始快照/退出工具，独占tests/browser/test_created_character_entry_live.py、tests/unit/test_created_character_entry_harness.py、docs/tasks/T193-created-character-entry.md；需T190存档证据和root审查后才可执行。三agent均禁止真实操作。
 
 T192实际Chrome159离线01通过，3截图/全部web+工具hash已root复核；四次切图、代际隔离、合成零宠位置覆盖/取消和缺图拒绝通过，零API/外部/WS/页面错误。归档docs/evidence/t192-map130-browser-01。T190工具主审与24mock通过，整合默认1323Python+全部JS通过，无资源跳过（var/t191-integrated-default.log）。下一root独占SQL执行T190；目前未查询。T194仅调查未装备type0原外观条件映射，独占任务单/固定研究工具，不推定新角色实际装备。
+
+## 当前操作权 T190
+root独占只读SQL，固定uid1/slot1新角色；冻结ea2739a，digest41e868309acaee18d28de49d4e2dc36df4e00aa259fd7792aebe89de7e47595b。网关仍PID31196/session64741加载665360d，全部gateway源码与当时实测hash相同，web为4e08ee6动态静态文件；查询前后要求offline4/retry0/fullclose3 login+manager。只读11短SELECT，不入图、不触碰journal/旧资产；结束验证console退出并释放。
+
+## T190失败与当前控制台状态
+真实01在11条查询最后hero_count_after初始login_or_shell等待超时；工具未发布部分hero/count，不标保存通过。前10条已完成正常退出由流程位置旁证，不作为单项SQL数据验收。独占控制台仅发送换行的inspection01为unrecognized；随后只清自有输入Ctrl-C、条件root_shell才exit的recovery01仍unrecognized，未停止服务/发SQL/读凭据。两次HTTP仍offline4/retry0/fullclose3不变。失败/检查/恢复已归档，root仍保留控制台操作权，待重新确认login提示后才读SQL，不重发创建。
+T195仅离线缩短T190重复console登录次数：六固定count分两组3条UNION ALL、保持短命令/精确marker与域/逐queryoffline/source/退出检查，不加sleep/重试或延长超时；实际getty/串口原因未证。独占T190 tool/unit及T195任务单，禁止联网。
+
+T190 inspection03已实际观察login/console_logged_out=true，93字节仅分类未存原文；无knownnotice，不能确认getty限流假设。HTTP前后offline4/retry0/fullclose3不变。T195两组三count使总查询7条，29mock/root33相关通过；root继续独占SQL，准备新报告重做，不重发创建。

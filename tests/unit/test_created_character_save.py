@@ -40,7 +40,8 @@ def responses():
     owners = [dict(ordinal=i, name=f'{t}__{c}__int')
               for t, owner, slot in check.TABLES for i, c in enumerate((owner, slot), 1)]
     payloads = [('npc_columns', tables), ('npc_columns', owners), ('npc_columns', schema_rows())]
-    payloads += [('tabular_rows', [[1901 + i, 1 if i == 0 else 0]]) for i in range(6)]
+    payloads += [('tabular_rows', [[1901, 1], [1902, 0], [1903, 0]]),
+                 ('tabular_rows', [[1904, 0], [1905, 0], [1906, 0]])]
     payloads += [('tabular_rows', [hero_row()]), ('tabular_rows', [[1901, 1]])]
     return [dict(read_only=True, console_logged_out=True, **{key: rows}) for key, rows in payloads]
 
@@ -62,6 +63,15 @@ class CreatedCharacterSaveTests(unittest.TestCase):
     def inspect(self):
         check.inspect_save(self.result, self.sources, Path('unused-setup'), offline())
 
+    def assert_no_published_observations(self, result=None):
+        result = self.result if result is None else result
+        self.assertIsNone(result['hero'])
+        self.assertIsNone(result['counts'])
+        self.assertFalse(result['creation_fields_match'])
+        for key in ('base_tables', 'owner_schema', 'creation_schema', 'hero_count_after',
+                    'source_sha256_end'):
+            self.assertNotIn(key, result)
+
     def test_pinned_archived_evidence_has_exact_confirmed_listing(self):
         self.assertEqual(check.validate_evidence(), offline())
 
@@ -72,6 +82,13 @@ class CreatedCharacterSaveTests(unittest.TestCase):
         self.console.assert_not_called()
 
     def test_fixed_query_scopes_and_short_console_lines(self):
+        self.assertEqual(check.TABLES, (
+            ('u_hero', 'id_idx', 'hero_order'),
+            ('u_guildmember', 'HeroIdx', 'HeroOrder'),
+            ('u_item', 'id_idx', 'hero_order'),
+            ('u_hench_1', 'id_idx', 'hero_order'),
+            ('u_hero_quest', 'id_idx', 'hero_order'),
+            ('u_HeroSkill', 'heroIndex', 'heroSocketNum')))
         self.assertEqual(check.HERO_QUERY,
             "SELECT 1900,COALESCE(BINARY name=BINARY '1707120701',0),"
             '`id_idx`,`hero_order`,`serial`,`hero_type`,`avatar_head`,`baselevel`,`str`,`dex`,'
@@ -80,7 +97,20 @@ class CreatedCharacterSaveTests(unittest.TestCase):
         for index, (table, owner, slot) in enumerate(check.TABLES):
             self.assertEqual(check.COUNT_QUERIES[index],
                 f'SELECT {1901 + index},COUNT(*) FROM gamedata.{table} WHERE {owner}=1 AND {slot}=1;')
-        self.assertEqual(len(check.QUERIES), 11)
+        self.assertEqual(len(check.QUERIES), 7)
+        self.assertEqual(check.COUNT_GROUP_QUERIES, (
+            'SELECT 1901,COUNT(*) FROM gamedata.u_hero WHERE id_idx=1 AND hero_order=1'
+            ' UNION ALL SELECT 1902,COUNT(*) FROM gamedata.u_guildmember WHERE HeroIdx=1 AND HeroOrder=1'
+            ' UNION ALL SELECT 1903,COUNT(*) FROM gamedata.u_item WHERE id_idx=1 AND hero_order=1;',
+            'SELECT 1904,COUNT(*) FROM gamedata.u_hench_1 WHERE id_idx=1 AND hero_order=1'
+            ' UNION ALL SELECT 1905,COUNT(*) FROM gamedata.u_hero_quest WHERE id_idx=1 AND hero_order=1'
+            ' UNION ALL SELECT 1906,COUNT(*) FROM gamedata.u_HeroSkill WHERE heroIndex=1 AND heroSocketNum=1;'))
+        self.assertEqual(check.QUERIES, (check.TABLE_QUERY, check.OWNER_SCHEMA_QUERY,
+            check.HERO_SCHEMA_QUERY, *check.COUNT_GROUP_QUERIES, check.HERO_QUERY, check.COUNT_QUERIES[0]))
+        for sql in check.COUNT_GROUP_QUERIES:
+            self.assertLess(len(sql.encode('ascii')), 600)
+            self.assertLess(len(shlex.quote(sql).encode('ascii')), 600)
+            self.assertEqual(sql.count(' UNION ALL '), 2)
         for sql in check.QUERIES:
             self.assertLess(len(shlex.quote(sql)), 1000)
             self.assertTrue(sql.startswith('SELECT '))
@@ -99,14 +129,14 @@ class CreatedCharacterSaveTests(unittest.TestCase):
         self.assertTrue(self.result['hero']['name_exact_match'])
         self.assertNotIn('name', self.result['hero'])
         self.assertEqual(self.credentials, {})
-        self.assertEqual(self.state.call_count, 24)  # before/after each SQL plus outer guards
+        self.assertEqual(self.state.call_count, 16)  # before/after each SQL plus outer guards
         self.assertEqual([c.args[0]['query'] for c in self.console.call_args_list], list(check.QUERIES))
         self.assertTrue(all(c.args[0]['logout_existing'] is True for c in self.console.call_args_list))
         self.assertNotIn('SECRET', json.dumps(self.result))
 
     def test_related_counts_are_observed_not_assumed_empty(self):
         data = responses()
-        data[5]['tabular_rows'] = [[1903, 9]]
+        data[3]['tabular_rows'][2] = [1903, 9]
         self.console.side_effect = data
         self.inspect()
         self.assertEqual(self.result['counts']['u_item'], 9)
@@ -156,18 +186,69 @@ class CreatedCharacterSaveTests(unittest.TestCase):
                      [[1901, True]], [[1901, '1']], [[1901, 2 ** 64]], [[1901, 1, 1]]):
             with self.subTest(rows=rows), self.assertRaises(ValueError): check.validate_count(rows, 1901)
 
+    def test_group_exact_unique_markers_types_and_cardinality(self):
+        for first in (1901, 1904):
+            valid = [[first + i, i] for i in range(3)]
+            self.assertEqual(check.validate_count_group(valid[::-1], first),
+                             {first: 0, first + 1: 1, first + 2: 2})
+            cases = [None, {}, [], valid[:-1], valid + [valid[0]],
+                     valid[:-1] + [valid[0]], valid[:-1] + [[first + 3, 0]],
+                     valid[:-1] + [[1904 if first == 1901 else 1901, 0]]]
+            for value in (None, True, '0', -1, 2 ** 64):
+                cases.append([[first, value], *valid[1:]])
+            for row in (None, {}, [], [first], [first, 0, 0], [True, 0], [str(first), 0]):
+                cases.append([row, *valid[1:]])
+            for rows in cases:
+                with self.subTest(first=first, rows=rows), self.assertRaises(ValueError):
+                    check.validate_count_group(rows, first)
+
+    def test_each_metadata_gate_blocks_every_count_and_hero_query(self):
+        for index in range(3):
+            original = responses()[index]['npc_columns']
+            cases = [None, [], original[:-1], original[:-1] + [original[0]]]
+            wrong_type = copy.deepcopy(original)
+            if index == 0:
+                wrong_type[0]['ordinal'] = 0  # view, not BASE TABLE
+            else:
+                wrong_type[0]['name'] = wrong_type[0]['name'].rsplit('__', 1)[0] + '__text'
+            cases.append(wrong_type)
+            for rows in cases:
+                self.console.reset_mock()
+                data = responses(); data[index]['npc_columns'] = rows
+                self.console.side_effect = data
+                with self.subTest(index=index, rows=rows), self.assertRaises(ValueError):
+                    self.inspect()
+                self.assertEqual(self.console.call_count, index + 1)
+                self.assert_no_published_observations()
+
+    def test_invalid_groups_stop_before_next_query_without_partial_results(self):
+        for index in (3, 4):
+            original = responses()[index]['tabular_rows']
+            for rows in (original[:-1], original[:-1] + [original[0]],
+                         original + [[1999, 0]], [[1999, 0], *original[1:]]):
+                self.console.reset_mock()
+                data = responses(); data[index]['tabular_rows'] = rows
+                self.console.side_effect = data
+                with self.subTest(index=index, rows=rows), self.assertRaises(ValueError):
+                    self.inspect()
+                self.assertEqual(self.console.call_count, index + 1)
+                self.assert_no_published_observations()
+
     def test_owner_count_blocks_row_and_detects_end_change(self):
-        for index in (3, 10):
+        for index in (3, 6):
             for value in (0, 2):
-                data = responses(); data[index]['tabular_rows'] = [[1901, value]]
+                self.console.reset_mock()
+                data = responses(); data[index]['tabular_rows'][0] = [1901, value]
                 self.console.side_effect = data
                 with self.subTest(index=index, value=value), self.assertRaises(ValueError): self.inspect()
                 self.assertIsNone(self.result['hero'])
                 self.assertIsNone(self.result['counts'])
                 self.assertFalse(self.result['creation_fields_match'])
+                self.assertEqual(self.console.call_count, index + 1)
+                self.assert_no_published_observations()
 
     def test_all_console_failures_no_retry_no_partial_claim_and_clear_credentials(self):
-        for index in range(11):
+        for index in range(7):
             self.credentials.update(system_user='SECRET')
             self.console.reset_mock()
             data = responses(); data[index] = RuntimeError('SECRET; stage=query; unsafe details')
@@ -177,10 +258,11 @@ class CreatedCharacterSaveTests(unittest.TestCase):
             self.assertFalse(self.result['console_logged_out'])
             self.assertEqual(self.credentials, {})
             self.assertIsNone(self.result['hero'])
+            self.assert_no_published_observations()
             self.assertNotIn('SECRET', json.dumps(self.result))
 
     def test_readonly_and_logout_strict_before_next_query(self):
-        for index in range(11):
+        for index in range(7):
             for key in ('read_only', 'console_logged_out'):
                 data = responses(); data[index][key] = 1
                 self.console.reset_mock(); self.console.side_effect = data
@@ -188,16 +270,17 @@ class CreatedCharacterSaveTests(unittest.TestCase):
                 self.assertEqual(self.console.call_count, index + 1)
                 self.assertFalse(self.result['console_logged_out'])
                 self.assertIsNone(self.result['hero'])
+                self.assert_no_published_observations()
 
     def test_online_retry_epoch_close_changes_before_and_after_every_query(self):
-        for sample_index in range(24):
+        for sample_index in range(16):
             for key, value in (('epoch', 5), ('retry', 1), ('phase', 'online')):
-                states = [offline() for _ in range(24)]; states[sample_index][key] = value
+                states = [offline() for _ in range(16)]; states[sample_index][key] = value
                 self.state.side_effect = states
                 self.console.reset_mock(); self.console.side_effect = responses()
                 with self.subTest(index=sample_index, key=key), self.assertRaises(ValueError): self.inspect()
-                self.assertLessEqual(self.console.call_count, 11)
-                self.assertIsNone(self.result['hero'])
+                self.assertEqual(self.console.call_count, sample_index // 2)
+                self.assert_no_published_observations()
         for close in ({'complete': False}, {'complete': 1}, {'complete': True},
                       {'complete': True, 'epoch': 3, 'roles': ['login']},
                       {'complete': True, 'SECRET': 'unsafe'}):
@@ -211,7 +294,7 @@ class CreatedCharacterSaveTests(unittest.TestCase):
         self.console.assert_not_called(); self.load.assert_not_called(); self.state.assert_not_called()
 
     def test_source_drift_after_each_query(self):
-        for index in range(11):
+        for index in range(7):
             self.fingerprints.return_value = self.sources
             self.console.reset_mock()
             data = iter(responses())
@@ -222,7 +305,22 @@ class CreatedCharacterSaveTests(unittest.TestCase):
             self.console.side_effect = console
             with self.subTest(index=index), self.assertRaises(ValueError): self.inspect()
             self.assertEqual(self.console.call_count, index + 1)
-            self.assertIsNone(self.result['hero'])
+            self.assert_no_published_observations()
+
+    def test_final_source_check_does_not_publish_partial_results(self):
+        after_final_sample = 0
+        def fingerprints():
+            nonlocal after_final_sample
+            if self.state.call_count == 16:
+                after_final_sample += 1
+                if after_final_sample == 2:
+                    return {'changed': 'hash'}
+            return self.sources
+        self.fingerprints.side_effect = fingerprints
+        with self.assertRaises(ValueError): self.inspect()
+        self.assertEqual(self.console.call_count, 7)
+        self.assertEqual(after_final_sample, 2)
+        self.assert_no_published_observations()
 
     def test_load_failure_stops_before_console(self):
         self.load.side_effect = ValueError('SECRET')
@@ -241,6 +339,13 @@ class CreatedCharacterSaveTests(unittest.TestCase):
         bad = good.replace('\t123\t', '\tNULL\t')
         self.assertEqual(eval(code, {'re': re, 'output': bad}), [])
         with self.assertRaises(ValueError): check.validate_hero([])
+        group = '1903\t0\n1901\t1\n1902\t9\n'
+        parsed = eval(code, {'re': re, 'output': group})
+        self.assertEqual(check.validate_count_group(parsed, 1901), {1901: 1, 1902: 9, 1903: 0})
+        for text in (group.replace('1902\t9', '1902\tNULL'),
+                     group.replace('1902\t9', '1901\t1')):
+            parsed = eval(code, {'re': re, 'output': text})
+            with self.assertRaises(ValueError): check.validate_count_group(parsed, 1901)
 
     def test_output_new_json_only_no_symlinks(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -296,6 +401,26 @@ class CreatedCharacterSaveTests(unittest.TestCase):
             serialized = out.read_text() + stdout.getvalue()
             for forbidden in ('SECRET', 'SELECT ', 'arbitrary console', 'unused-setup'):
                 self.assertNotIn(forbidden, serialized)
+            self.assertEqual(self.credentials, {})
+
+    def test_main_final_console_failure_publishes_no_partial_claims(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve(); out = root / 'var/result.json'
+            data = responses()
+            data[-1] = RuntimeError('SECRET; stage=login_or_shell; arbitrary console')
+            self.console.side_effect = data
+            with patch.object(check, 'ROOT', root), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                self.assertEqual(check.main(self.main_args(out)), 1)
+            report = json.loads(out.read_text())
+            self.assertEqual(report['status'], 'failed')
+            self.assertEqual(report['query_step'], 'hero_count_after')
+            self.assertEqual(report['console_failure_stage'], 'login_or_shell')
+            self.assertFalse(report['console_logged_out'])
+            self.assertEqual(len(report['query_sha256']), 7)
+            self.assertEqual(self.console.call_count, 7)
+            self.assert_no_published_observations(report)
+            for forbidden in ('SECRET', 'SELECT ', 'arbitrary console', 'unused-setup'):
+                self.assertNotIn(forbidden, out.read_text() + stdout.getvalue())
             self.assertEqual(self.credentials, {})
 
     def test_total_deadline_refuses_existing_timer_and_restores_handler(self):
