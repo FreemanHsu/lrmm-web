@@ -1,0 +1,39 @@
+{
+  "status": "failed",
+  "tool": "T098",
+  "mode": "before",
+  "read_only": true,
+  "static_schema": {
+    "ZoneServer_sha256": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+    "u_item.frm_sha256": "d25887b31259cf221e8bc2ef2762780fba4d766476b53947f55f8f53b3e155fb",
+    "u_hero.frm_sha256": "5e3cd6b59ecb5bf5af263c7bf335551181050590984445499f85d9ea31f92b48",
+    "item_column_names_offset": 8913,
+    "hero_column_names_offset": 10065,
+    "item_load_sql_file_offset": 922524,
+    "hero_load_sql_file_offset": 925352,
+    "item_save_sql_file_offset": 927116,
+    "hero_save_sql_file_offset": 927792
+  },
+  "source_sha256_start": {
+    "/Users/jun/Repos/lrmm-web/tools/check_shop_purchase_save.py": "7f6ba7444a01939a402e2e59c28f17d79f2c3d768f76ca32391ded98db84337f",
+    "/Users/jun/Repos/lrmm-web/tools/check_inventory_save.py": "1b22ff51b3886c77ebd98406743ab32b2952f5bc8b881540a3a415cdf97dfcea",
+    "/Users/jun/Repos/lrmm-web/docs/evidence/t036-core-partial-sql.json": "b233a57a83c69b646172ac01937d782572805578a025b9d596cfbf667825c311",
+    "/Users/jun/Repos/lrmm-web/docs/evidence/t036-core-partial-inventory-sql.json": "8ba674d2d4945e30817a37dbb870209975fd5756c6f1868b0ebc555e4ba8f966",
+    "docs/evidence/t090-shop-catalog-live.json": "fe384e4929efb7036eea1ebf55342f4646cc81126f3fe3a678010a8e82098655"
+  },
+  "observed_start_utc": "2026-12-06T17:46:37.075632+00:00",
+  "limits": [
+    "No game protocol transaction identity or ACK proof.",
+    "Existing item durations are recorded but not required equal across elapsed time.",
+    "Pet check preserves serial/position/species, not every growth/vitals field.",
+    "Before mode requires original 30 items and 4172224935 GP; after permits exactly one ordinary 806."
+  ],
+  "offline_before": {
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 0
+  },
+  "error": "RuntimeError",
+  "observed_end_utc": "2026-12-06T17:46:53.194631+00:00"
+}

@@ -26,7 +26,8 @@ def read_until(pattern, timeout=8):
         except socket.timeout:pass
         text=data.decode(errors='replace')
         if re.search(pattern,text):return text
-    raise RuntimeError('Console stage timed out')
+    stage='query' if 'LRMM_QUERY_DONE' in pattern else 'password_prompt' if 'Password:' in pattern else 'login_or_shell' if 'login:' in pattern else 'shell_prompt'
+    raise RuntimeError('Console stage timed out; safe_stage='+stage)
 def send(text):s.sendall((text+'\n').encode())
 try:
     send('')
@@ -123,7 +124,8 @@ def run_console(payload):
     if process.returncode:
         categories=re.search(r'categories=([A-Za-z,]*)',process.stderr)
         sql_codes=re.search(r'sql_codes=([0-9,]*)',process.stderr)
-        raise RuntimeError('Private read-only query failed; safe categories: '+(categories[1] if categories else 'unknown')+'; sql_codes='+(sql_codes[1] if sql_codes else 'unknown')+'; console output suppressed')
+        stage=re.search(r'safe_stage=(query|password_prompt|login_or_shell|shell_prompt)',process.stderr)
+        raise RuntimeError('Private read-only query failed; safe categories: '+(categories[1] if categories else 'unknown')+'; sql_codes='+(sql_codes[1] if sql_codes else 'unknown')+'; stage='+(stage[1] if stage else 'unknown')+'; console output suppressed')
     return json.loads(process.stdout)
 
 
