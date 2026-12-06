@@ -28,6 +28,10 @@ class FakeClient:
     def abort(self):
         self.aborts += 1
 
+    async def send_guarded(self, body, guard):
+        if not guard():raise ValueError('Stale synthetic shop send')
+        await self.send(body)
+
     async def send(self, body):
         self.sent.append(body)
         if self.hook:

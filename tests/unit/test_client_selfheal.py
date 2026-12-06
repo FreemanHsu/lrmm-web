@@ -49,7 +49,7 @@ class ScriptedConnection(transport.Connection):
             raise packet
         return packet, transport.now()
 
-    async def send(self, payload, wrapped=False):
+    async def send(self, payload, wrapped=False, guard=None):
         self.attempts.append((payload, wrapped))
         if payload[:1] == b'\x98':
             self.heal_started.set()
@@ -57,7 +57,7 @@ class ScriptedConnection(transport.Connection):
                 await self.heal_gate.wait()
             if self.heal_error is not None:
                 raise self.heal_error
-        await super().send(payload, wrapped)
+        await super().send(payload, wrapped, guard=guard)
         if payload[:1] == b'\x64':
             self.auth_sent.set()
 
@@ -223,6 +223,7 @@ class ClientSelfHealTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_pending_send_never_switches_socket_or_identity(self):
         client, zone, _, _ = await self.launch()
+        frames_before = len(zone.writer.frames)
         zone.heal_gate = asyncio.Event()
         sending = asyncio.create_task(client.send_self_heal(22))
         await asyncio.wait_for(zone.heal_started.wait(), 1)
@@ -231,7 +232,9 @@ class ClientSelfHealTests(unittest.IsolatedAsyncioTestCase):
         client._self_heal_zone = replacement
         client._self_heal_identity = b'NEWID'
         zone.heal_gate.set()
-        await sending
+        with self.assertRaisesRegex(transport.ProtocolError, 'Self-heal send failed'):
+            await sending
+        self.assertEqual(len(zone.writer.frames), frames_before)
         self.assertEqual(self.heals(zone), [bytes.fromhex('9803060316007856341202')])
         self.assertEqual(self.heals(replacement), [])
 

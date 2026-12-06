@@ -36,6 +36,14 @@ class FakeClient:
     def abort(self):
         self.aborts += 1
 
+    async def send_guarded(self, body, guard):
+        if not guard():raise standalone.ProtocolError('Stale synthetic send')
+        await self.send(body)
+
+    async def send_self_heal_guarded(self, entity, guard):
+        if not guard():raise standalone.ProtocolError('Stale synthetic heal')
+        await self.send_self_heal(entity)
+
     async def send(self, body):
         self.sent.append(body)
 

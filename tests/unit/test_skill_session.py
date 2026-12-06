@@ -16,6 +16,10 @@ class SkillSessionTests(unittest.IsolatedAsyncioTestCase):
   async def send(body):self.sent.append(body)
   def abort():self.aborts+=1
   self.b.client=SimpleNamespace(characters=[],character={'pets':[]},send=send,zone=SimpleNamespace(writer=SimpleNamespace(transport=SimpleNamespace(abort=abort))))
+  async def send_guarded(body,guard):
+   if not guard():raise standalone.ProtocolError('Stale synthetic entry')
+   await self.b.client.send(body)
+  self.b.client.send_guarded=send_guarded
   fixture=json.loads((_paths.ROOT/'tests/fixtures/entry-packets.json').read_text())
   self.frames=[bytes.fromhex(r['data']) for r in fixture]
   self.list=next(b for b in self.frames if b[0]==0x4a)

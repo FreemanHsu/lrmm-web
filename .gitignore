@@ -16,6 +16,7 @@ web/*
 !web/animation.html
 !web/comparison.html
 !web/gameplay-ui.js
+!web/inventory-transfer-ui.js
 !web/index.html
 !web/live-connection.js
 !web/navigation.js

@@ -118,7 +118,7 @@ class ShopPurchaseSession:
    receipt={'intent':deepcopy(obj),'result':deepcopy(result)}
    self.shop_purchase_requests[request_id]=receipt;w['shop_operation']=deepcopy(result)
    self.emit('shop_operation',operation=deepcopy(result))
-   try:await asyncio.wait_for(context[1].send(buy_one_request(catalog['npc'],100,obj['slot'])),SEND_TIMEOUT)
+   try:await asyncio.wait_for(context[1].send_guarded(buy_one_request(catalog['npc'],100,obj['slot']),lambda:self.shop_purchase_current(context) and self.ready and self.shop_purchase_intent is op),SEND_TIMEOUT)
    except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
     if self.shop_purchase_current(context) and self.shop_purchase_intent is op:
      self.finish_shop_purchase('unconfirmed');self.recover_shop_purchase(context)

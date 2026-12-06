@@ -1,0 +1,86 @@
+"""Pure, bounded 1707 owner pet-control codecs; see T103/T107.
+
+No transport, state movement, operation confirmation or permission checks.
+Only the ordinary three-equipment-slot conversion profile is understood;
+other 8F lengths have unknown compatibility and are rejected, not guessed.
+"""
+from entry import Reader
+
+
+def _pocket_slot(value: int) -> None:
+    if type(value) is not int or not 0 <= value < 20:
+        raise ValueError('Invalid pet pocket slot')
+
+
+def _active_slot(value: int) -> None:
+    if type(value) is not int or not 0 <= value < 3:
+        raise ValueError('Invalid pet active slot')
+
+
+def summon_request(pocket_slot: int, active_slot: int) -> bytes:
+    """8D pocket:u8 active:u8; usable source/empty target are caller checks."""
+    _pocket_slot(pocket_slot)
+    _active_slot(active_slot)
+    return bytes((0x8d, pocket_slot, active_slot))
+
+
+def recall_request(active_slot: int) -> bytes:
+    """8C active:u8; the server chooses the first empty pocket destination."""
+    _active_slot(active_slot)
+    return bytes((0x8c, active_slot))
+
+
+def pocket_move_request(source_slot: int, target_slot: int) -> bytes:
+    """83 01 source:u8 target:u8; whole pet movement/swap, with no count."""
+    _pocket_slot(source_slot)
+    _pocket_slot(target_slot)
+    if source_slot == target_slot:
+        raise ValueError('Pet pocket source and target must differ')
+    return bytes((0x83, 1, source_slot, target_slot))
+
+
+def parse_pet_control(body: bytes) -> dict:
+    """Parse one exact owner event into a fresh dict with immutable values.
+
+    Accept bytes/bytearray, as equipment_event does; retain no input buffer.
+    Slot names describe their domains even where 8E/8F reverse wire order.
+    Durations are three little-endian u32 values in wire equipment order.
+    BC exposes fourteen unnamed u16 stats and the full u8 synergy value.
+    Player BC03 and all other BC layouts are outside this parser's scope.
+
+    These events carry no request ID or serial. In particular, 53 alone
+    does not confirm recall: a future lifecycle must preserve the source
+    preimage across 53 -> 8E -> 67. No 67 record/hash is synthesized here.
+    """
+    if not isinstance(body, (bytes, bytearray)) or not body:
+        raise ValueError('Invalid pet control event type or length')
+    opcode = body[0]
+    expected_length = {0x53: 2, 0x8e: 15, 0x8f: 15,
+                       0x90: 2, 0x91: 2, 0xbc: 31}.get(opcode)
+    if expected_length is None or len(body) != expected_length:
+        raise ValueError('Invalid pet control event opcode or length')
+    r = Reader(body)
+    r.u8()
+    event = {'opcode': opcode}
+    if opcode in (0x8e, 0x8f):
+        first, second = r.u8(), r.u8()
+        active, pocket = (first, second) if opcode == 0x8e else (second, first)
+        _active_slot(active)
+        _pocket_slot(pocket)
+        event.update(kind='recall_conversion' if opcode == 0x8e else 'summon_conversion',
+                     active_slot=active, pocket_slot=pocket,
+                     equipment_durations=tuple(r.u32() for _ in range(3)))
+    elif opcode in (0x53, 0xbc):
+        active = r.u8()
+        _active_slot(active)
+        event.update(kind='active_removed' if opcode == 0x53 else 'active_stats',
+                     active_slot=active)
+        if opcode == 0xbc:
+            event.update(stats=tuple(r.u16() for _ in range(14)), synergy=r.u8())
+    else:
+        pocket = r.u8()
+        _pocket_slot(pocket)
+        event.update(kind='summon_level_rejected' if opcode == 0x90 else 'pocket_removed',
+                     pocket_slot=pocket)
+    r.finish()
+    return event

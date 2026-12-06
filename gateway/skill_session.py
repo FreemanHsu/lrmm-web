@@ -16,7 +16,7 @@ class SkillSession:
   self.last_skill_operation=None;self.skill_rx_seq=0;self.skill_cooldown_until=0
 
  def skill_is_current(self,context):
-  return context and self.epoch==context[0] and self.client is context[1] and self.world is context[2]
+  return context and self.epoch==context[0] and self.client is context[1] and self.world is context[2] and getattr(context[1],'zone',None) is context[3]
 
  def check_skill_idle(self):
   if self.skill_intent is not None:raise ValueError('请等待治愈术结果同步')
@@ -42,7 +42,7 @@ class SkillSession:
  def recover_skill(self,context):
   if not self.skill_is_current(context):return
   self.set_phase('reconnecting',reason='Skill result requires authoritative resync')
-  if context[1] and context[1].zone:context[1].zone.writer.transport.abort()
+  if context[3]:context[3].writer.transport.abort()
 
  def observe_skill_stats(self,values):
   if self.skill_intent is None or not self.skill_is_current(self.skill_context):return
@@ -82,12 +82,12 @@ class SkillSession:
    started=now()
    if started<self.skill_cooldown_until:raise ValueError('技能共享冷却尚未结束，请稍后再试')
    operation=SelfHeal(request_id,p['entity_id'],self.skill_rx_seq)
-   context=(self.epoch,self.client,w)
+   context=(self.epoch,self.client,w,self.client.zone)
    self.skill_intent=operation;self.skill_context=context;self.skill_started_ms=started
    result={**operation.public(),'epoch':self.epoch,'started_ms':started}
    self.skill_requests[request_id]=result;w['skill_operation']=copy.deepcopy(result)
    self.emit('skill_operation',operation=copy.deepcopy(result))
-   try:await asyncio.wait_for(context[1].send_self_heal(p['entity_id']),3)
+   try:await asyncio.wait_for(context[1].send_self_heal_guarded(p['entity_id'],lambda:self.skill_is_current(context) and self.ready and self.skill_intent is operation),3)
    except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
     if self.skill_is_current(context) and self.skill_intent is operation:
      self.finish_skill('unconfirmed');self.recover_skill(context)

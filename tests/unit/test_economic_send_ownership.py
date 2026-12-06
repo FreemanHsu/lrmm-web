@@ -61,6 +61,19 @@ class EconomicSendOwnership(unittest.IsolatedAsyncioTestCase):
   self.b.world['inventory']['pocket']={'1':{**item,'count':2}}
   self.b.observe_inventory(slot=1);self.b.observe_item_hp(100)
   self.assertEqual(self.b.world['inventory_operation']['status'],'unconfirmed')
+ async def test_phase_loss_latches_move_and_hp_without_waiting_for_timeout(self):
+  await self.move();self.b.set_phase('reconnecting')
+  self.b.world['inventory']['pocket']={'79':{**self.item,'slot':79}}
+  self.b.observe_inventory(slot=1);self.b.observe_inventory(slot=79)
+  self.assertEqual(self.b.world['inventory_operation']['status'],'unconfirmed')
+  from consumables import HpItemUse
+  item={**self.item,'item':3704};self.b.ready=True;self.b.phase='online'
+  self.b.inventory_intent=HpItemUse('hp-phase',1,item)
+  self.b.inventory_requests['hp-phase']={**self.b.inventory_intent.public(),'status':'pending'}
+  self.b.world['inventory_operation']=copy.deepcopy(self.b.inventory_requests['hp-phase'])
+  self.b.set_phase('reconnecting');self.b.world['inventory']['pocket']={'1':{**item,'count':2}}
+  self.b.observe_inventory(slot=1);self.b.observe_item_hp(100)
+  self.assertEqual(self.b.world['inventory_operation']['status'],'unconfirmed')
  async def test_confirmed_before_send_cancellation_is_not_downgraded(self):
   async def send(body):
    self.sent.append(body);self.b.finish_inventory('confirmed');raise asyncio.CancelledError()

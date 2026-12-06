@@ -1,0 +1,42 @@
+{
+  "status": "passed",
+  "scope": "offline default regression and independent review only",
+  "head": "5b312f5d0c0681d4537520460ca00424abdfbe71",
+  "working_tree_changes": true,
+  "command": "sh scripts/test.sh",
+  "python_tests": 566,
+  "javascript": "all default suites passed, including 28 transfer UI groups",
+  "map_checks_skipped": false,
+  "network_game_operations": 0,
+  "log": "var/t108-final-default-tests-r2.log",
+  "log_sha256": "0fa8c4ad0885111770607ec9de3cd1f908091c680c9990132e2e1f2accf4857c",
+  "source_sha256": {
+    "gateway/client.py": "9505e700302fdc5f4eba4f694df94f47db9f176587d8cddc2c3c0ad536e7c7c8",
+    "gateway/standalone.py": "cd1e1c130b75b6350b83f8ad51592fd2eb12042998523643552c512d5fb55497",
+    "gateway/skill_session.py": "3b61e85d884571b459807842524b7a8db19548a3b203adc98e2fd87ec1335b7e",
+    "gateway/shop_session.py": "f52f3626e493efd2cc40f4b468bc5d760a9397cc254345038a93e4fe379c3352",
+    "gateway/shop_purchase_session.py": "8d8b53833508fa9d6d6c566d9e5edc66f1536e1bf7494dc16c8e1fe3b4ddceba",
+    "gateway/inventory_transfer.py": "36456fecb8ce2cdb317799e436ff7007da781a23f9a55d47683f1f279609687e",
+    "gateway/inventory_transfer_session.py": "ce83fefc334af1144e9929641d410a052fb0efce2a30c505895a583689622754",
+    "gateway/pet_control.py": "7d0de0e92a8a26d7832c82fa9692124346420f8438d9d70216a602fbed62c84c",
+    "web/inventory-transfer-ui.js": "7e59ab80f6405456c8765f5b076c001aa5bd0d4c1513c498969cc0f05f61e0d6",
+    "web/gameplay-ui.js": "8503e65d718bc7b5381d0e0a677801e7dae202908ba2e5179576376c93713b22",
+    "web/world-player.js": "bd92143cc21b8ca6f726093936c94f1d393c93932ea5afcf51adfd8778bf0750",
+    "web/index.html": "42f75b72f74125b8dd804858066282fa2c0b3d12c1a5340b9c17b83f9703aa1d",
+    "scripts/test.sh": "5c6f57ee4f18ae4d3d2282f690f6076b7640fd2028f452abc3b7b57c745b31cc",
+    "tests/unit/test_queued_gateway_sends.py": "d5b95fc2f0ea19f60c2b0bc7de32c1b652deda204580bac76bb69653b7ea32a0",
+    "tests/browser/test_selfheal_recovery.py": "cbedff2dfcfb3b67ec03e1f933967bd0d139c292646a98517c7c0a362f2d2131",
+    "tests/unit/test_selfheal_recovery_probe.py": "e7922f4981fde7e34c4bb513b2bfe70c3f2d8f30c8a5490d1fb74438f56803b7"
+  },
+  "independent_review": "docs/tasks/T109-transfer-review.md: 5 methods/25 queued transport cases passed unchanged after four fixes",
+  "browser": "docs/evidence/t111-inventory-transfer-browser/report.json: 11 synthetic groups, actual Chrome, no real API/game",
+  "prior_failures": [
+    "var/t110-callers-default-tests.log: missing new fake guarded-send interface; adapted fake clients, no production fallback",
+    "var/t108-final-default-tests.log: 9 selfheal recovery probe errors after skill context gained zone; updated probe ownership tuple and added zone replacement case, rerun passed"
+  ],
+  "limits": [
+    "No real transfer83, no live 85 confirmation, persistence or Windows comparison",
+    "Pet control codec only; no lifecycle dispatch or management UI",
+    "Runtime still older 976ccc5, not current disk version"
+  ]
+}

@@ -36,6 +36,11 @@ class FakeClient:
     def abort(self):
         self.aborts += 1
 
+    async def send_self_heal_guarded(self, payload, guard):
+        from client import ProtocolError
+        if not guard():raise ProtocolError('Stale synthetic send')
+        await self.send_self_heal(payload)
+
     async def send_self_heal(self, entity):
         self.heals += 1
         self.owner.trace('send', 'zone', 0x98, 11)
@@ -168,14 +173,18 @@ class RecoveryProbeTests(unittest.IsolatedAsyncioTestCase):
     async def test_stale_epoch_client_world_or_other_request_does_not_cut(self):
         await self.cast()
         saved = (self.b.epoch, self.b.client, self.b.world, self.b.skill_intent)
-        for field in ('epoch', 'client', 'world', 'request'):
+        saved_zone = self.b.client.zone
+        for field in ('epoch', 'client', 'world', 'zone', 'request'):
             self.b.epoch, self.b.client, self.b.world, self.b.skill_intent = saved
+            self.b.client.zone = saved_zone
             if field == 'epoch':
                 self.b.epoch += 1
             elif field == 'client':
                 self.b.client = FakeClient(self.b)
             elif field == 'world':
                 self.b.world = world()
+            elif field == 'zone':
+                self.b.client.zone = FakeClient(self.b).zone
             else:
                 self.b.skill_intent = SelfHeal('different', 17, self.b.skill_rx_seq)
             await self.bd(10, 1000)

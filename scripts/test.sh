@@ -6,6 +6,7 @@ python_bin="${LRMM_PYTHON:-python3}"
 node tests/js/test_live_connection.js
 node tests/js/test_avatar.js
 node tests/js/test_inventory_ui.js
+node tests/js/test_inventory_transfer_ui.js
 node tests/js/test_equipment_ui.js
 node tests/js/test_gold_ui.js
 node tests/js/test_skill_ui.js

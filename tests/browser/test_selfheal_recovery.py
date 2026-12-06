@@ -101,7 +101,7 @@ class Probe(StandaloneBridge):
         require(not self.armed and self.cut is None and self.heal_sends == 0,
                 'Probe can only be armed once before its first send')
         self.intent = copy.deepcopy(intent)
-        self.arm_context = (self.epoch, self.client, self.world)
+        self.arm_context = (self.epoch, self.client, self.world, self.client.zone)
         self.armed = True
 
     async def on_packet(self, body, received):

@@ -1,0 +1,196 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync(__dirname+'/../../web/inventory-transfer-ui.js','utf8');
+class Element {
+ constructor(tag){this.tag=tag;this.children=[];this.value='';this.textContent='';this.disabled=false}
+ set innerHTML(value){throw Error('HTML parsing forbidden')}
+ replaceChildren(...children){this.children=children}
+}
+const item=(slot,count=10,extra={})=>({slot,item:3704,count,option:0,option_level:0,duration:0,synergy:0,synergy_level:0,...extra});
+const clone=x=>JSON.parse(JSON.stringify(x));
+function fixture(pocket={1:item(1),3:item(3,990)}){
+ const nodes=new Map(),calls=[];let serial=0,refreshes=0,eventId=0;
+ const document={getElementById(id){if(!nodes.has(id))nodes.set(id,new Element('div'));return nodes.get(id)},createElement(tag){return new Element(tag)}};
+ const win={},ctx=vm.createContext({window:win,document,crypto:{randomUUID:()=>`uuid-${++serial}`}});vm.runInContext(source,ctx);
+ const live={ready:true,epoch:7,generation:1,post(path,body){let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});calls.push({path,body,resolve,reject});return promise},refresh(){refreshes++}};
+ const w={inventory:{pocket,equipment:{}},player:{hp:100,gold:500},pets_snapshot_complete:true,skills_snapshot_complete:true,pickup_pending:{},inventory_operation:null,skill_operation:null,shop_operation:null};
+ const ui=new win.InventoryTransferUI({live});ui.sync({epoch:7,ready:true,world:w});
+ const node=id=>nodes.get('inventory-transfer-'+id),event=e=>ui.event({epoch:live.epoch,id:++eventId,...e});
+ const choose=(s=1,t=2,q='1')=>{node('source').onchange({target:{value:String(s)}});node('target').onchange({target:{value:String(t)}});node('count').oninput({target:{value:q}})};
+ const operation=(status,extra={})=>{event({type:'inventory_operation',operation:{...clone(ui.operation),status,...extra}})};
+ return {ui,live,w,nodes,node,calls,event,choose,operation,get refreshes(){return refreshes}};
+}
+const rejected=()=>Object.assign(Error('<拒绝> 源槽已经改变'),{serverRejected:true});
+let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS '+name)}
+(async()=>{
+ await check('blank quantity and all selection/cancel actions send zero requests',async()=>{
+  const f=fixture(),before=JSON.stringify(f.w);assert.equal(f.node('count').value,'');assert.equal(f.node('confirm').disabled,true);
+  f.choose();assert.equal(f.node('confirm').disabled,false);assert.match(f.node('preview').textContent,/源槽 1 10 → 9.*目标槽 2 0 → 1.*总数 10 不变/);
+  f.node('cancel').onclick();assert.equal(f.ui.choice,null);assert.equal(f.node('count').value,'');assert.equal(f.calls.length,0);assert.equal(JSON.stringify(f.w),before);
+ });
+ await check('split exact body and no optimistic asset edits',async()=>{
+  for(const count of ['1','9']){
+   const f=fixture(),before=JSON.stringify(f.w);f.choose(1,2,count);const task=f.ui.confirm();
+   assert.equal(f.calls.length,1);assert.equal(f.calls[0].path,'/api/inventory/transfer');
+   assert.deepEqual(clone(f.calls[0].body),{epoch:7,request_id:'uuid-1',source_slot:1,target_slot:2,count:Number(count),expected_source:item(1),expected_target:null});
+   assert.equal(JSON.stringify(f.w),before);assert.equal(f.ui.operation.status,'pending');assert.equal(f.node('confirm').disabled,true);
+   f.calls[0].resolve({status:'pending'});await task;assert.equal(f.ui.operation.status,'pending');assert.equal(JSON.stringify(f.w),before);
+  }
+ });
+ await check('merge allows source exhaustion and capacity equality; exact full records',async()=>{
+  for(const [s,t,q]of [[10,990,'9'],[9,990,'9'],[1,1,'1']]){
+   const f=fixture({1:item(1,s),3:item(3,t)});f.choose(1,3,q);assert.ok(f.ui.choice);
+   assert.match(f.node('preview').textContent,new RegExp(`源槽 1 ${s} → ${s-Number(q)}.*目标槽 3 ${t} → ${t+Number(q)}`));
+   const task=f.ui.confirm();assert.deepEqual(clone(f.calls[0].body),{epoch:7,request_id:'uuid-1',source_slot:1,target_slot:3,count:Number(q),expected_source:item(1,s),expected_target:item(3,t)});
+   f.calls[0].resolve({status:'pending'});await task;
+  }
+ });
+ await check('strict quantities reject bool numeric values whitespace decimals overflow and split-full',async()=>{
+  for(const q of ['', '0','-1','1.0','1e0',' 1','1 ','+1','01','1000','10','999',true,1]){
+   const f=fixture();f.choose(1,2,q);assert.equal(f.ui.choice,null,String(q));await f.ui.confirm();assert.equal(f.calls.length,0,String(q));
+  }
+  for(const q of ['10','11','999']){const f=fixture();f.choose(1,3,q);await f.ui.confirm();assert.equal(f.calls.length,0)}
+  const f=fixture({1:item(1,999)});f.choose(1,2,'998');assert.ok(f.ui.choice);
+ });
+ await check('ordinary fixed source requires all exact zero attributes, bounded counts and slots',async()=>{
+  for(const extra of [{item:806},{option:1},{option_level:1},{duration:1},{synergy:1},{synergy_level:1},{count:0},{count:1000},{count:true},{option:false},{slot:2},{other:0}]){
+   const f=fixture({1:item(1,10,extra)});f.choose();await f.ui.confirm();assert.equal(f.calls.length,0,JSON.stringify(extra));
+  }
+  const f=fixture();for(const index of [-1,80,true,'01','1e0']){f.ui.selectSource(index);assert.equal(f.ui.source,null)}
+ });
+ await check('same slot full target incompatible target and split count-one never confirm',async()=>{
+  for(const target of [item(3,999),item(3,1,{item:806}),item(3,1,{duration:1}),item(3,1,{option:2})]){
+   const f=fixture({1:item(1),3:target});f.choose(1,3);await f.ui.confirm();assert.equal(f.calls.length,0);
+  }
+  const f=fixture();f.choose(1,1);await f.ui.confirm();assert.equal(f.calls.length,0);
+  const one=fixture({1:item(1,1)});one.choose();assert.equal(one.ui.target,null);assert.equal(one.calls.length,0);
+ });
+ await check('changing source target or quantity replaces prior choice and resets quantity on slot change',async()=>{
+  const f=fixture();f.choose();const old=f.ui.choice;f.ui.setQuantity('2');assert.notEqual(f.ui.choice,old);assert.equal(f.ui.choiceValid(old),false);
+  f.ui.selectTarget(3);assert.equal(f.ui.choice,null);assert.equal(f.node('count').value,'');f.ui.setQuantity('2');assert.ok(f.ui.choice);
+  f.ui.selectSource(3);assert.equal(f.ui.target,null);assert.equal(f.ui.choice,null);assert.equal(f.calls.length,0);
+ });
+ await check('authoritative source and target changes invalidate unsent selection',async()=>{
+  for(const slot of [1,2]){const f=fixture();f.choose();f.event({type:'inventory_delta',slot,item:item(slot,3)});assert.equal(f.ui.choice,null);await f.ui.confirm();assert.equal(f.calls.length,0);assert.match(f.node('status').textContent,/已变化/)}
+  const f=fixture();f.choose();f.event({type:'inventory',inventory:{pocket:{1:item(1,11)}}});assert.equal(f.ui.choice,null);
+ });
+ await check('partial 85 and unrelated drop events preserve sent ownership and pending status',async()=>{
+  const f=fixture();f.choose();const task=f.ui.confirm(),before=JSON.stringify(f.w);
+  f.event({type:'inventory_delta',slot:1,item:item(1,9)});f.event({type:'drop_removed',drop_id:1});f.ui.cancel();assert.equal(f.ui.operation.status,'pending');
+  f.calls[0].resolve({status:'pending'});await task;assert.equal(f.ui.operation.status,'pending');assert.equal(f.calls.length,1);assert.equal(JSON.stringify(f.w),before);
+ });
+ await check('close before explicit HTTP rejection retains ownership and unlocks with safe literal reason',async()=>{
+  const f=fixture();f.choose();const task=f.ui.confirm();f.operation('pending');f.w.inventory_operation=clone(f.ui.operation);f.ui.cancel();f.event({type:'inventory_delta',slot:1,item:item(1,9)});
+  f.calls[0].reject(rejected());await task;assert.equal(f.ui.operation.status,'rejected');assert.equal(f.ui.locked(),false);assert.match(f.node('status').textContent,/<拒绝> 源槽已经改变/);assert.equal(f.refreshes,0);
+ });
+ await check('close before unknown HTTP refreshes once without re-posting or changing assets',async()=>{
+  const f=fixture();f.choose();const task=f.ui.confirm(),before=JSON.stringify(f.w);f.ui.cancel();f.calls[0].reject(Error('lost'));await task;
+  assert.equal(f.refreshes,1);assert.equal(f.calls.length,1);assert.equal(f.ui.locked(),true);assert.equal(JSON.stringify(f.w),before);assert.match(f.node('status').textContent,/不会自动重发/);
+ });
+ await check('HTTP terminal payload is not proof; reads authority and remains pending',async()=>{
+  const f=fixture();f.choose();const task=f.ui.confirm();f.calls[0].resolve({...clone(f.ui.operation),status:'confirmed'});await task;
+  assert.equal(f.ui.operation.status,'pending');assert.equal(f.refreshes,1);
+ });
+ await check('SSE terminal beats all late HTTP outcomes and later pending events',async()=>{
+  for(const status of ['confirmed','rejected','conflict','unconfirmed'])for(const result of ['pending','confirmed','reject','unknown']){
+   const f=fixture();f.choose();const task=f.ui.confirm();f.operation(status);f.ui.cancel();
+   if(result==='reject')f.calls[0].reject(rejected());else if(result==='unknown')f.calls[0].reject(Error('lost'));else f.calls[0].resolve({status:result});
+   await task;assert.equal(f.ui.operation.status,status);assert.equal(f.refreshes,0);f.operation('pending');assert.equal(f.ui.operation.status,status);
+  }
+ });
+ await check('new request cannot be overwritten by old ID even after its own terminal',async()=>{
+  const f=fixture();f.choose();const first=f.ui.confirm(),old=clone(f.ui.operation);f.operation('confirmed');f.choose();const second=f.ui.confirm();
+  f.event({type:'inventory_operation',operation:{...old,status:'conflict'}});assert.equal(f.ui.operation.request_id,'uuid-2');
+  f.operation('confirmed');f.event({type:'inventory_operation',operation:{...old,status:'unconfirmed'}});assert.equal(f.ui.operation.request_id,'uuid-2');
+  f.calls[0].reject(Error('old'));f.calls[1].resolve({status:'pending'});await Promise.all([first,second]);assert.equal(f.refreshes,0);
+ });
+ await check('old epoch stream world HTTP and event IDs cannot overwrite replacement snapshot',async()=>{
+  for(const change of ['epoch','stream','world']){
+   const f=fixture();f.choose();const task=f.ui.confirm(),old=clone(f.ui.operation);
+   if(change==='epoch')f.live.epoch++;if(change==='stream')f.live.generation++;
+   f.ui.sync({epoch:f.live.epoch,world:{...clone(f.w),inventory_operation:{...old,status:'confirmed'}},last_event_id:30});
+   const before=JSON.stringify(f.ui.operation);f.calls[0].reject(Error('old'));await task;assert.equal(JSON.stringify(f.ui.operation),before);assert.equal(f.refreshes,0);
+   f.ui.event({type:'inventory_delta',epoch:f.live.epoch,id:29,slot:1,item:item(1,1)});assert.equal(f.ui.pocket[1].count,10);
+   f.ui.event({type:'inventory_delta',epoch:f.live.epoch-1,id:31,slot:1,item:item(1,1)});assert.equal(f.ui.pocket[1].count,10);
+   f.ui.event({type:'inventory_delta',epoch:f.live.epoch+1,id:32,slot:1,item:item(1,1)});assert.equal(f.ui.pocket[1].count,10);
+  }
+ });
+ await check('same epoch refresh retains authority and new epoch never replays old request',async()=>{
+  const f=fixture();f.choose();const task=f.ui.confirm();f.operation('confirmed');const op=clone(f.ui.operation);f.ui.clear();f.live.generation++;
+  f.ui.sync({epoch:7,world:{...clone(f.w),inventory_operation:{...op,status:'pending'}}});assert.equal(f.ui.operation.status,'confirmed');
+  f.live.epoch++;f.ui.sync({epoch:8,world:clone(f.w)});assert.equal(f.ui.operation,null);assert.equal(f.ui.choice,null);assert.equal(f.calls.length,1);
+  f.calls[0].reject(Error('old'));await task;assert.equal(f.refreshes,0);
+ });
+ await check('shared unresolved inventory skill shop and pickup locks block all confirms',async()=>{
+  for(const type of ['inventory_operation','skill_operation','shop_operation'])for(const status of ['pending','conflict','unconfirmed']){
+   const f=fixture();f.choose();f.w[type]={status,request_id:'other'};await f.ui.confirm();assert.equal(f.calls.length,0,`${type} ${status}`);
+  }
+  const f=fixture();f.choose();f.event({type:'pickup_requested',drop_id:0});await f.ui.confirm();assert.equal(f.calls.length,0);
+ });
+ await check('live ready and both complete snapshot barriers fail closed',async()=>{
+  for(const flag of ['pets_snapshot_complete','skills_snapshot_complete']){const f=fixture();f.w[flag]=false;f.ui.sync({epoch:7,world:f.w});f.choose();await f.ui.confirm();assert.equal(f.calls.length,0)}
+  for(const type of ['pet_snapshot','skills_state']){const f=fixture();f.choose();f.event({type,complete:false});await f.ui.confirm();assert.equal(f.calls.length,0)}
+  const f=fixture();f.choose();f.live.ready=false;await f.ui.confirm();assert.equal(f.calls.length,0);
+ });
+
+ await check('terminal authority unlocks even if another consumer still holds its pending projection',async()=>{
+  const f=fixture();f.choose();const task=f.ui.confirm();f.w.inventory_operation=clone(f.ui.operation);f.operation('confirmed');
+  assert.equal(f.ui.locked(),false);f.calls[0].reject(Error('old'));await task;assert.equal(f.refreshes,0);
+ });
+ await check('live refresh synchronously clears UI but preserves pending until same-epoch authority',async()=>{
+  const f=fixture();f.live.refresh=()=>{f.live.generation++;f.live.ready=false;f.ui.event({type:'phase',phase:'reconnecting'})};
+  f.choose();const task=f.ui.confirm();const op=clone(f.ui.operation);f.ui.cancel();f.calls[0].reject(Error('lost'));await task;
+  assert.equal(f.ui.world,null);assert.equal(f.ui.operation.status,'pending');assert.equal(f.calls.length,1);
+  f.ui.sync({epoch:7,ready:true,world:{...clone(f.w),inventory_operation:{...op,status:'unconfirmed'}}});f.live.ready=true;f.ui.event({type:'ready'});
+  assert.equal(f.ui.operation.status,'unconfirmed');assert.equal(f.ui.locked(),true);assert.equal(f.calls.length,1);
+ });
+ await check('refresh failure is readable; malformed operation cannot manufacture success',async()=>{
+  const f=fixture();f.live.refresh=()=>{throw Error('offline')};f.choose();const task=f.ui.confirm();f.calls[0].reject(Error('lost'));await task;
+  assert.match(f.node('status').textContent,/刷新未完成/);assert.equal(f.ui.operation.status,'pending');
+  f.operation('confirmed',{item:3704});assert.equal(f.ui.operation.status,'pending');
+ });
+ await check('same epoch authoritative snapshot supersedes pending and retires older IDs',async()=>{
+  const f=fixture();f.choose();const task=f.ui.confirm(),old=clone(f.ui.operation);
+  f.ui.sync({epoch:7,world:{...clone(f.w),inventory_operation:{...old,request_id:'newer',status:'confirmed'}}});
+  f.event({type:'inventory_operation',operation:{...old,status:'conflict'}});assert.equal(f.ui.operation.request_id,'newer');
+  f.calls[0].reject(rejected());await task;assert.equal(f.ui.operation.status,'confirmed');
+ });
+ await check('full bag still allows compatible merge without free-slot requirement',async()=>{
+  const pocket=Object.fromEntries(Array.from({length:80},(_,i)=>[i,item(i,1,{item:806})]));pocket[1]=item(1,4);pocket[3]=item(3,5);
+  const f=fixture(pocket);f.choose(1,3,'4');assert.ok(f.ui.choice);assert.equal(f.ui.choice.mode,'merge');
+ });
+
+ await check('HTTP rejection is not authority and cannot mask subsequent authoritative snapshot',async()=>{
+  const f=fixture();f.choose();const task=f.ui.confirm(),op=clone(f.ui.operation);f.calls[0].reject(rejected());await task;
+  f.ui.sync({epoch:7,world:{...clone(f.w),inventory_operation:{...op,status:'confirmed'}}});assert.equal(f.ui.operation.status,'confirmed');
+ });
+
+ await check('same epoch snapshot without operation preserves in-flight rejection ownership',async()=>{
+  const f=fixture();f.choose();const task=f.ui.confirm();f.live.generation++;
+  f.ui.sync({epoch:7,world:clone(f.w)});f.calls[0].reject(rejected());await task;
+  assert.equal(f.ui.operation.status,'rejected');assert.equal(f.ui.locked(),false);
+ });
+ await check('same epoch snapshot without operation preserves unknown HTTP recovery',async()=>{
+  const f=fixture();f.choose();const task=f.ui.confirm();f.live.generation++;
+  f.ui.sync({epoch:7,world:clone(f.w)});f.calls[0].reject(Error('lost'));await task;
+  assert.equal(f.refreshes,1);assert.equal(f.calls.length,1);assert.equal(f.ui.locked(),true);
+ });
+
+ await check('HTTP outcomes during refresh are buffered until same-epoch snapshot without replay',async()=>{
+  for(const rejection of [true,false]){
+   const f=fixture();f.choose();const task=f.ui.confirm();f.live.generation++;f.live.ready=false;f.ui.clear();
+   f.calls[0].reject(rejection?rejected():Error('lost'));await task;assert.equal(f.ui.operation.status,'pending');assert.equal(f.refreshes,0);
+   f.ui.sync({epoch:7,world:clone(f.w)});f.live.ready=true;f.ui.event({type:'ready'});await Promise.resolve();
+   assert.equal(f.ui.operation.status,rejection?'rejected':'pending');assert.equal(f.refreshes,rejection?0:1);assert.equal(f.calls.length,1);
+  }
+ });
+ await check('buffered old HTTP cannot overwrite new epoch or authoritative terminal snapshot',async()=>{
+  for(const replacement of ['epoch','terminal']){
+   const f=fixture();f.choose();const task=f.ui.confirm(),op=clone(f.ui.operation);f.live.generation++;f.ui.clear();
+   f.calls[0].reject(rejected());await task;
+   if(replacement==='epoch')f.live.epoch++;
+   f.ui.sync({epoch:f.live.epoch,world:{...clone(f.w),inventory_operation:replacement==='terminal'?{...op,status:'confirmed'}:null}});
+   assert.equal(f.ui.operation?.status,replacement==='terminal'?'confirmed':undefined);assert.equal(f.refreshes,0);
+  }
+ });
+ console.log(`InventoryTransferUI: ${groups} groups passed`);
+})().catch(error=>{console.error(error);process.exitCode=1});

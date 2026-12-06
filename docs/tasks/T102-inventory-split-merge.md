@@ -20,3 +20,6 @@ git diff --check -- docs/research/inventory-split-merge.md docs/tasks/T102-inven
 结果：四源SHA、十机器码锚、3份SCT、数量窗/83分发表、两条未发送合成正文通过；excerpts输出限定函数，内存compile通过。未运行默认测试（无运行时代码修改）；未运行真实浏览器、游戏或数据库测试。原始临时服务端文件需要同SHA副本存在，工具不会下载或恢复它。
 
 研究过程一度将旧客户端 `data/interface/system.dat` 误判为UI布局资源；读取头部后识别为本地登录配置，立即停止，不使用、复制或写入交付文件。最终复验工具只读取明确列举的EXE/ASM/SCT与本仓库cipher table，不读取该文件或任何账户数据表。
+
+## root披露补充
+子agent后续明确确认：误读system.dat时，账号标识和密码值进入该子任务工具输出，不仅是格式头。未写入本任务成果文件或报告；root未重读该配置、未复述敏感值，并已向用户披露。后续任务使用明确EXE/ASM/SCT输入白名单、排除interface/system.dat。该事故不构成当前配置、账号权限或任何经济操作的依据。

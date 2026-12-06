@@ -203,7 +203,7 @@ class ShopSession:
             result, _ = flow.request(request_id, npc, resource)
             self._publish_shop(result)  # Persist and publish before yielding.
             try:
-                await asyncio.wait_for(context[1].send(shop_catalog_request(npc)), 3)
+                await asyncio.wait_for(context[1].send_guarded(shop_catalog_request(npc), lambda: self._shop_is_current(context) and self.ready and flow.pending is not None and flow.pending['request_id']==request_id), 3)
             except (OSError, ProtocolError, TimeoutError, asyncio.CancelledError) as error:
                 self._recover_shop(context, request_id)
                 if isinstance(error, asyncio.CancelledError):

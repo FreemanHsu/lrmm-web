@@ -63,6 +63,11 @@ class FakeClient:
     def abort(self):
         self.aborts += 1
 
+    async def send_guarded(self, payload, guard):
+        from client import ProtocolError
+        if not guard():raise ProtocolError('Stale synthetic send')
+        await self.send(payload)
+
     async def send(self, payload):
         self.sends.append(payload)
         self.owner.trace('send', 'zone', payload[0], len(payload))

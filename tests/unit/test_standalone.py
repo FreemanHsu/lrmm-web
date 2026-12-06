@@ -22,6 +22,10 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
   async def send(payload):self.sent.append(payload)
   def abort():self.aborted=True
   self.b.client=SimpleNamespace(send=send,zone=SimpleNamespace(writer=SimpleNamespace(transport=SimpleNamespace(abort=abort))))
+  async def send_guarded(payload,guard):
+   if not guard():raise standalone.ProtocolError('Stale synthetic send')
+   await self.b.client.send(payload)
+  self.b.client.send_guarded=send_guarded
  async def asyncTearDown(self):
   for task in self.b.tasks:task.cancel()
   await asyncio.gather(*self.b.tasks,return_exceptions=True);self.web_patch.stop();self.tmp.cleanup()

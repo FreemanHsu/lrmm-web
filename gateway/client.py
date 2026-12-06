@@ -21,8 +21,11 @@ class Connection:
         if port not in PORTS:raise ProtocolError('Unrecognized server endpoint')
         r,w=await asyncio.wait_for(asyncio.open_connection('127.0.0.1',PORTS[port]),5)
         return cls(r,w,index,role,trace)
-    async def send(self,payload,wrapped=False):
+    async def send(self,payload,wrapped=False,guard=None):
         async with self.lock:
+            # Ownership can change while queued behind another drain. Keep
+            # this synchronous check before all framing state and write work.
+            if guard is not None and not guard():raise ProtocolError('Send context is no longer current')
             body=payload
             if wrapped and payload:
                 prefix=b''
@@ -145,9 +148,14 @@ class GameClient:
         while True:
             await asyncio.sleep(30);await self.zone.send(b'')
     async def send(self,payload):
-        if self.zone is None:raise ProtocolError('Zone connection is not ready')
-        await self.zone.send(payload,True)
+        await self.send_guarded(payload,lambda:True)
+    async def send_guarded(self,payload,guard):
+        zone=self.zone
+        if self._closed or zone is None:raise ProtocolError('Zone connection is not ready')
+        await zone.send(payload,True,guard=lambda:not self._closed and self.zone is zone and guard())
     async def send_self_heal(self,entity_id):
+        await self.send_self_heal_guarded(entity_id,lambda:True)
+    async def send_self_heal_guarded(self,entity_id,guard):
         """Send fixed skill 6 to self once; the gateway owns intent policy."""
         zone,identity=self.zone,self._self_heal_identity
         if self._closed or zone is None or zone is not self._self_heal_zone or identity is None:
@@ -155,14 +163,20 @@ class GameClient:
         payload=self_heal_request(entity_id,identity)
         # Capture both before the first await: a handoff/close must never pair
         # this payload with a replacement socket or another session's identity.
+        cancelled=False
         try:
-            await zone.send(payload,True)
+            await zone.send(payload,True,guard=lambda:(
+                not self._closed and self.zone is zone and self._self_heal_zone is zone
+                and self._self_heal_identity is identity and guard()))
+        except asyncio.CancelledError:
+            cancelled=True
         except Exception:
             # A transport exception may include its payload; do not expose it.
             pass
         else:
             return
         # Raise outside the handler so even __context__ holds no raw payload.
+        if cancelled:raise asyncio.CancelledError()
         raise ProtocolError('Self-heal send failed')
     async def close(self):
         self._closed=True;self._self_heal_identity=None;self._self_heal_zone=None

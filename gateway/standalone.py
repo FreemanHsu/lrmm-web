@@ -14,6 +14,8 @@ from skill_session import SkillSession
 from shop_session import ShopSession,shop_capabilities
 from shop_purchase_session import ShopPurchaseSession
 from inventory_ops import InventoryMove,move_request
+from inventory_transfer import InventoryTransfer
+from inventory_transfer_session import InventoryTransferSession
 from consumables import HpItemUse,hp_use_request
 from npc import npc_request,system_message
 from dialogs import DialogSession
@@ -25,11 +27,11 @@ from movement_guard import reported_near
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(ShopPurchaseSession,ShopSession,SkillSession,Bridge):
+class StandaloneBridge(InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
-  self.desired=False;self.ready=False;self.retry=0;self.seen=set();self.loaded=False
+  self.desired=False;self.ready=False;self.retry=0;self.seen=set();self.loaded=False;self.entry_generation=0
   self.packet_counts={};self.fault_until=0;self.request_lock=asyncio.Lock();self.move_timeout=None
   self.dropped_old_updates=0;self.characters=[]
   self.transition=None;self.transitions=[];self.dialog=None;self.dialog_session=DialogSession()
@@ -42,6 +44,9 @@ class StandaloneBridge(ShopPurchaseSession,ShopSession,SkillSession,Bridge):
  def set_phase(self,phase,**data):
   self.phase=phase
   if phase!='online':
+   self.entry_generation+=1
+   operation=self.inventory_intent
+   if operation is not None and self.inventory_requests.get(getattr(operation,'request_id',None),{}).get('status')=='pending':self.finish_inventory('unconfirmed')
    self.invalidate_shop_purchase();self.invalidate_shop_phase()
    self.gold_context=None
    self.invalidate_skill()
@@ -326,7 +331,12 @@ class StandaloneBridge(ShopPurchaseSession,ShopSession,SkillSession,Bridge):
    if not map_file.is_file():raise ProtocolError('Map assets not exported for current map')
    data=json.loads(map_file.read_text());self.flags=bytearray(base64.b64decode(data['flags_b64']));self.height=data['height'];self.width=data['width']
    for cell in self.world['npc_block_centers']:apply_npc_block(self.flags,self.width,self.height,cell)
-   await self.client.send(b'\x69');self.loaded=True;self.ready=True;self.phase='online'
+   epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone
+   generation,snapshot=self.entry_generation,self.pet_snapshot
+   current=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone and self.entry_generation==generation and self.pet_snapshot is snapshot and snapshot.complete and world['skills_snapshot_complete'] and REQUIRED.issubset(self.seen)
+   await client.send_guarded(b'\x69',current)
+   if not current():raise ProtocolError('Entry acknowledgment context changed')
+   self.loaded=True;self.ready=True;self.phase='online'
    if self.transition:
     self.transition.update(to_map=self.world['map'],cell=self.world['player']['cell'],epoch=self.epoch,completed_ms=now())
     self.transitions.append(dict(self.transition));self.transitions=self.transitions[-20:]
@@ -363,17 +373,18 @@ class StandaloneBridge(ShopPurchaseSession,ShopSession,SkillSession,Bridge):
    self.emit('update',**u,delivered_ms=now())
   self.task(deliver())
  async def send_motion_action(self,payload):
-  epoch,client,world=self.epoch,self.client,self.world
-  try:await asyncio.wait_for(client.send(payload),3)
+  epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone
+  owned=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone
+  try:await asyncio.wait_for(client.send_guarded(payload,lambda:owned() and self.ready),3)
   except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
-   if self.epoch==epoch and self.client is client and self.world is world:
+   if owned():
     self.motion_proof=False;self.motion_refresh=None
     if 0 in self.latest:self.latest[0]['position_valid']=False
     self.set_phase('reconnecting',reason='Movement send requires authoritative resync')
     if client and client.zone:client.zone.writer.transport.abort()
    if isinstance(error,asyncio.CancelledError):raise
    raise ValueError('移动或攻击发送结果不明，正在重新同步') from error
-  if self.epoch!=epoch or self.client is not client or self.world is not world:raise ValueError('会话已变化，旧移动或攻击结果已丢弃')
+  if not owned() or not self.ready:raise ValueError('会话已变化，旧移动或攻击结果已丢弃')
  async def send_move(self,targets,source='standalone',epoch=None):
   async with self.request_lock:
    if epoch is not None and epoch!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
@@ -381,6 +392,7 @@ class StandaloneBridge(ShopPurchaseSession,ShopSession,SkillSession,Bridge):
    self.check_skill_idle();self.check_shop_idle()
    if self.pending:raise ValueError('等待上一条服务器确认')
    if isinstance(self.inventory_intent,CorePickup):raise ValueError('请等待核心拾取结果同步')
+   if isinstance(self.inventory_intent,InventoryTransfer):raise ValueError('请等待拆分或合并结果同步')
    if self.dialog_session.pending or self.dialog_session.uncertain:raise ValueError('请等待NPC对话结果同步')
    slots=sorted(self.latest)
    if len(targets)!=len(slots) or any(not isinstance(p,list)or len(p)!=2 for p in targets):raise ValueError('实体数量与当前入图状态不符')
@@ -408,7 +420,7 @@ class StandaloneBridge(ShopPurchaseSession,ShopSession,SkillSession,Bridge):
   outcome=operation.observe(self.world['inventory']['pocket'],slot,full)
   if outcome is None:return
   self.finish_inventory(outcome)
-  if outcome=='conflict':self.reconcile_inventory()
+  if outcome in ('conflict','unconfirmed'):self.reconcile_inventory()
  def observe_item_hp(self,value):
   operation=self.inventory_intent
   if not isinstance(operation,HpItemUse) or not self.world:return
@@ -420,6 +432,7 @@ class StandaloneBridge(ShopPurchaseSession,ShopSession,SkillSession,Bridge):
  def finish_inventory(self,status):
   operation=self.inventory_intent
   if not operation:return
+  if isinstance(operation,InventoryTransfer) and status in ('unconfirmed','conflict'):operation.finish(status)
   result={**operation.public(),'status':status}
   self.inventory_requests[operation.request_id]=result
   if self.world:self.world['inventory_operation']=result
@@ -475,7 +488,7 @@ class StandaloneBridge(ShopPurchaseSession,ShopSession,SkillSession,Bridge):
   self.emit('inventory_operation',operation=copy.deepcopy(result))
   epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone
   def current():return self.epoch==epoch and self.client is client and self.world is world and getattr(self.client,'zone',None) is zone
-  try:await asyncio.wait_for(client.send(payload),3)
+  try:await asyncio.wait_for(client.send_guarded(payload,lambda:current() and self.ready and self.inventory_intent is operation and self.inventory_requests.get(request_id,{}).get('status')=='pending'),3)
   except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
    if current() and self.inventory_intent is operation and self.inventory_requests.get(request_id,{}).get('status')=='pending':
     self.finish_inventory('unconfirmed');self.reconcile_inventory()
@@ -551,21 +564,23 @@ class StandaloneBridge(ShopPurchaseSession,ShopSession,SkillSession,Bridge):
    if not self.motion_proof or not reported_near(self.latest[0],entity['cell'],16,self.flags,self.width,self.height):raise ValueError('请靠近NPC并等待服务器位置确认')
    result,send=flow.request(obj.get('request_id'),entity['id'],entity['resource'],choice,revision)
    if not send:return result
-   self.publish_dialog(result);epoch,client=self.epoch,self.client;request_id=result['request_id']
-   try:await asyncio.wait_for(client.send(npc_request(entity['id'],choice)),3)
+   self.publish_dialog(result);epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone;request_id=result['request_id']
+   allowed=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone and self.ready and self.dialog_session is flow and flow.pending is not None and flow.pending['request_id']==request_id
+   try:await asyncio.wait_for(client.send_guarded(npc_request(entity['id'],choice),allowed),3)
    except (OSError,ProtocolError,TimeoutError):
-    if self.epoch!=epoch or self.client is not client or self.dialog_session is not flow:raise ValueError('会话已变化，旧对话已失效')
+    if self.epoch!=epoch or self.client is not client or self.world is not world or getattr(client,'zone',None) is not zone or self.dialog_session is not flow:raise ValueError('会话已变化，旧对话已失效')
     uncertain=flow.expire(request_id)
     if uncertain:self.publish_dialog(uncertain);self.reconcile_inventory()
     return copy.deepcopy(flow.requests[request_id])
-   if self.epoch!=epoch or self.client is not client or self.dialog_session is not flow:raise ValueError('会话已变化，旧对话已失效')
+   if self.epoch!=epoch or self.client is not client or self.world is not world or getattr(client,'zone',None) is not zone or self.dialog_session is not flow:raise ValueError('会话已变化，旧对话已失效')
    async def expire():
     await asyncio.sleep(3)
-    if self.epoch==epoch and self.client is client and self.dialog_session is flow:
+    if self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone and self.dialog_session is flow:
      uncertain=flow.expire(request_id)
      if uncertain:self.publish_dialog(uncertain);self.reconcile_inventory()
    self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
+  if path=='/api/inventory/transfer':return await self.transfer_inventory(obj)
   if path=='/api/shop/buy-one':return await self.buy_shop_item(obj)
   if path in ('/api/shop/open','/api/shop/close'):return await self.shop_action(path,obj)
   if path=='/api/skill/self-heal':return await self.cast_self_heal(obj)
@@ -591,6 +606,7 @@ class StandaloneBridge(ShopPurchaseSession,ShopSession,SkillSession,Bridge):
     if not self.ready or not self.world or not self.client:raise ValueError('请等待重新入图')
     if self.dialog_session.pending or self.dialog_session.uncertain:raise ValueError('请等待NPC对话结果同步')
     if isinstance(self.inventory_intent,CorePickup):raise ValueError('请等待核心拾取结果同步')
+    if isinstance(self.inventory_intent,InventoryTransfer):raise ValueError('请等待拆分或合并结果同步')
     if path=='/api/attack':
      key=obj.get('target');e=self.world['entities'].get(key)
      if not e or e['kind']!=4 or e['status']==1 or e.get('hp')==0:raise ValueError('目标已死亡或离开视野')
@@ -615,16 +631,17 @@ class StandaloneBridge(ShopPurchaseSession,ShopSession,SkillSession,Bridge):
     if not drop:raise ValueError('物品已消失，请重新同步')
     if drop['kind']!=0:raise ValueError('本轮仅支持物品拾取，宠物核心暂未接入')
     if self.world['pickup_pending']:raise ValueError('正在等待上一条拾取确认')
-    self.world['pickup_pending'][key]=now();epoch,client,world=self.epoch,self.client,self.world
-    try:await asyncio.wait_for(client.send(struct.pack('<BH',0x81,identity)),3)
+    self.world['pickup_pending'][key]=now();epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone
+    allowed=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone and self.ready and key in world['pickup_pending']
+    try:await asyncio.wait_for(client.send_guarded(struct.pack('<BH',0x81,identity),allowed),3)
     except (OSError,ProtocolError,TimeoutError):
-     if self.epoch==epoch and self.client is client and self.world is world:self.reconcile_inventory()
+     if self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone:self.reconcile_inventory()
      raise ValueError('拾取结果不明确，等待重新同步；不会自动重发')
-    if self.epoch!=epoch or self.client is not client:raise ValueError('会话已变化，拾取结果以重新同步为准')
+    if self.epoch!=epoch or self.client is not client or self.world is not world or getattr(client,'zone',None) is not zone:raise ValueError('会话已变化，拾取结果以重新同步为准')
     self.emit('pickup_requested',drop_id=identity)
     async def expire_pickup():
      await asyncio.sleep(2)
-     if self.ready and self.epoch==epoch and self.client is client and self.world['pickup_pending'].get(key)is not None:
+     if self.ready and self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone and self.world['pickup_pending'].get(key)is not None:
       self.emit('pickup_unconfirmed',drop_id=identity,message='未收到完整拾取确认，正在重新同步；不会自动重发')
       self.reconcile_inventory()
     self.task(expire_pickup());return {'sent':True}

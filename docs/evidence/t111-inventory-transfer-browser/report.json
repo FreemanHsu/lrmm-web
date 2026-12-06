@@ -1,0 +1,300 @@
+{
+  "status": "passed",
+  "started_utc": "2026-12-06T18:19:35.015518+00:00",
+  "offline": true,
+  "synthetic": true,
+  "actual_browser": true,
+  "actual_game_server": false,
+  "source_sha256_start": {
+    "web/index.html": "42f75b72f74125b8dd804858066282fa2c0b3d12c1a5340b9c17b83f9703aa1d",
+    "web/world-player.js": "bd92143cc21b8ca6f726093936c94f1d393c93932ea5afcf51adfd8778bf0750",
+    "web/live-connection.js": "265c49e65c8ab723dfc03bf08f7ccc7c7b5acf468172bb9829e0676306544cb6",
+    "web/gameplay-ui.js": "8503e65d718bc7b5381d0e0a677801e7dae202908ba2e5179576376c93713b22",
+    "web/inventory-transfer-ui.js": "7e59ab80f6405456c8765f5b076c001aa5bd0d4c1513c498969cc0f05f61e0d6",
+    "web/skill-ui.js": "5826fddec41acf7aad044227e69fe6af0d49811115b77c9a3b40837b526a9955",
+    "web/shop-ui.js": "9d0fbf01904eff1984664055be92470cc3d219a08d1fca4a75fdc69c6a2cbb4b",
+    "web/npc-ui.js": "800904178f09852f0b9e8cc1b5351e0945e86a63a28dc0ae8a9c1463c7a70f26",
+    "web/game-catalog.js": "d3539d447ffd45eb3b64dc69654a0746de74eefd550e86e77339baad2621827f",
+    "gateway/inventory_transfer.py": "36456fecb8ce2cdb317799e436ff7007da781a23f9a55d47683f1f279609687e",
+    "gateway/inventory_transfer_session.py": "ce83fefc334af1144e9929641d410a052fb0efce2a30c505895a583689622754",
+    "gateway/standalone.py": "cd1e1c130b75b6350b83f8ad51592fd2eb12042998523643552c512d5fb55497",
+    "gateway/gameplay.py": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe",
+    "gateway/entry.py": "c9cbad163d607de0f98315a80f0b0cd82f34b373e9ca074a99d0c6281a4c3a8f",
+    "gateway/skills.py": "c5f01b4480c3c4b9a7cad0ae8605f318c5ea268ac06a6bc7712bb34ef5ca7955",
+    "tests/browser/test_skills_browser.py": "cf049471cf269f6fb8e0049bc4293c82561471bfbd3167f865a61f255c323309",
+    "tests/browser/test_inventory_transfer_browser.py": "d69138f41dd760386b4e73f0ce01135b735c3174794e53b9430525e57d6e5aa4",
+    "tests/fixtures/transition-entry-fixture.json": "9b192ebc74e1170fdf9e6636de2db47b38c0617c94200c9655f16c80904ac919",
+    "tests/fixtures/gameplay-fixture.json": "94d789eb788b79cbea5ba6de00cd8f3bc27fb8b8255f5babdd0403bb85c2217f",
+    "tests/fixtures/entry-packets.json": "b6231da1921141e97d115f110cf9e413300187c1eb11e3691fdaaebd148da63a"
+  },
+  "commit_start": "5b312f5d0c0681d4537520460ca00424abdfbe71",
+  "steps": [
+    "Blank and invalid split quantities cannot confirm; visible preview conserves 10; local cancel records zero mocked commands / no real 83.",
+    "Exact split body and UUID; no optimistic assets; before any server operation record, previously enabled shared gameplay actions disable and worldPreview.command sends no movement.",
+    "First synthetic parsed85 updates only source and stays pending; second updates target, still pending until authoritative operation confirmed; late HTTP unknown loses, two-slot total remains 10.",
+    "Full-source merge uses exact existing count 3 and target record, clears consumed source, restores target10, preserves HP, and never invokes item use.",
+    "80 occupied slots still offer compatible target19 and full-source merge10; synthetic authoritative projection leaves79 occupied and total14.",
+    "Explicit mock serverRejected is literal text in real DOM, unlocks local transfer, and leaves all assets unchanged.",
+    "Same-epoch refresh missing operation rebinds flight; late serverRejected unlocks without refresh.",
+    "Same-epoch refresh missing operation rebinds flight; late unknown requests exactly one mocked refresh, stays locked, never retries.",
+    "Immediate unknown transport result also invokes one mocked read refresh with no retry.",
+    "Old epoch, old generation, invalid stream callback and stale sync are ignored by actual LiveConnection pipeline; phase clears local choice/world, ignores late delta, and new-epoch snapshot does not replay.",
+    "Pending request new-epoch replacement clears old local operation; stale HTTP unknown cannot refresh or replay."
+  ],
+  "screenshots": [
+    "01-selection-offline-synthetic.png",
+    "02-partial-pending-offline-synthetic.png",
+    "03-split-confirmed-offline-synthetic.png",
+    "04-merge-confirmed-offline-synthetic.png",
+    "05-full-bag-merge-offline-synthetic.png",
+    "06-literal-rejection-offline-synthetic.png",
+    "07-same-epoch-late-rejection-offline-synthetic.png",
+    "08-same-epoch-late-unknown-offline-synthetic.png",
+    "09-new-epoch-no-replay-offline-synthetic.png"
+  ],
+  "pageerrors": [],
+  "blocked_requests": [],
+  "api_network_attempts": [],
+  "websocket_attempts": [],
+  "static_requests": 44,
+  "limits": [
+    "Historical non-authenticated 66/68/4A/46 fixture seed with explicit synthetic pocket, HP, MP, gold, skills and drops.",
+    "Synthetic parsed events enter actual LiveConnection.event and root reducers; EventSource transport and backend decoding are not exercised.",
+    "Mock post/refresh never open HTTP; mock command counts are not actual 83 packets.",
+    "No real split/merge, game ACK, gateway session, original Windows comparison, serial or persistence evidence."
+  ],
+  "static_origin": "http://127.0.0.1:60812",
+  "browser": "159.0.8154.58",
+  "shared_gates": [
+    "inventory-use-hp",
+    "inventory-move",
+    "inventory-cancel",
+    "drop-pickup",
+    "battle-stop",
+    "skill-self-select",
+    "skill-self-cast"
+  ],
+  "synthetic_posts": [
+    {
+      "path": "/api/inventory/transfer",
+      "body": {
+        "epoch": 111,
+        "request_id": "cceb6211-9cb6-4b41-ad29-b66f0e033b12",
+        "source_slot": 18,
+        "target_slot": 20,
+        "count": 3,
+        "expected_source": {
+          "slot": 18,
+          "item": 3704,
+          "count": 10,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "expected_target": null
+      },
+      "synthetic": true
+    },
+    {
+      "path": "/api/inventory/transfer",
+      "body": {
+        "epoch": 111,
+        "request_id": "1468ecc4-edb1-4fcb-bbc1-eb42d70bf581",
+        "source_slot": 20,
+        "target_slot": 18,
+        "count": 3,
+        "expected_source": {
+          "slot": 20,
+          "item": 3704,
+          "count": 3,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "expected_target": {
+          "slot": 18,
+          "item": 3704,
+          "count": 7,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "synthetic": true
+    },
+    {
+      "path": "/api/inventory/transfer",
+      "body": {
+        "epoch": 112,
+        "request_id": "defd5bc8-d06c-4d4d-b289-96e71144e138",
+        "source_slot": 18,
+        "target_slot": 19,
+        "count": 10,
+        "expected_source": {
+          "slot": 18,
+          "item": 3704,
+          "count": 10,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "expected_target": {
+          "slot": 19,
+          "item": 3704,
+          "count": 4,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "synthetic": true
+    },
+    {
+      "path": "/api/inventory/transfer",
+      "body": {
+        "epoch": 113,
+        "request_id": "ad594819-ade4-4e38-bc11-32596d6aaa28",
+        "source_slot": 18,
+        "target_slot": 20,
+        "count": 3,
+        "expected_source": {
+          "slot": 18,
+          "item": 3704,
+          "count": 10,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "expected_target": null
+      },
+      "synthetic": true
+    },
+    {
+      "path": "/api/inventory/transfer",
+      "body": {
+        "epoch": 114,
+        "request_id": "5df04244-3107-4ecf-8b68-1db7569618ae",
+        "source_slot": 18,
+        "target_slot": 20,
+        "count": 3,
+        "expected_source": {
+          "slot": 18,
+          "item": 3704,
+          "count": 10,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "expected_target": null
+      },
+      "synthetic": true
+    },
+    {
+      "path": "/api/inventory/transfer",
+      "body": {
+        "epoch": 115,
+        "request_id": "6c7aa298-4a94-4b6d-a330-1df59b2d74fa",
+        "source_slot": 18,
+        "target_slot": 20,
+        "count": 3,
+        "expected_source": {
+          "slot": 18,
+          "item": 3704,
+          "count": 10,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "expected_target": null
+      },
+      "synthetic": true
+    },
+    {
+      "path": "/api/inventory/transfer",
+      "body": {
+        "epoch": 116,
+        "request_id": "00839b92-1709-4c9f-95b1-6b2ed1e40b5f",
+        "source_slot": 18,
+        "target_slot": 20,
+        "count": 3,
+        "expected_source": {
+          "slot": 18,
+          "item": 3704,
+          "count": 10,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "expected_target": null
+      },
+      "synthetic": true
+    },
+    {
+      "path": "/api/inventory/transfer",
+      "body": {
+        "epoch": 118,
+        "request_id": "4b2daea1-6df0-46f7-93f0-4d0785729fb6",
+        "source_slot": 18,
+        "target_slot": 20,
+        "count": 3,
+        "expected_source": {
+          "slot": 18,
+          "item": 3704,
+          "count": 10,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "expected_target": null
+      },
+      "synthetic": true
+    }
+  ],
+  "synthetic_refreshes": 2,
+  "source_sha256_end": {
+    "web/index.html": "42f75b72f74125b8dd804858066282fa2c0b3d12c1a5340b9c17b83f9703aa1d",
+    "web/world-player.js": "bd92143cc21b8ca6f726093936c94f1d393c93932ea5afcf51adfd8778bf0750",
+    "web/live-connection.js": "265c49e65c8ab723dfc03bf08f7ccc7c7b5acf468172bb9829e0676306544cb6",
+    "web/gameplay-ui.js": "8503e65d718bc7b5381d0e0a677801e7dae202908ba2e5179576376c93713b22",
+    "web/inventory-transfer-ui.js": "7e59ab80f6405456c8765f5b076c001aa5bd0d4c1513c498969cc0f05f61e0d6",
+    "web/skill-ui.js": "5826fddec41acf7aad044227e69fe6af0d49811115b77c9a3b40837b526a9955",
+    "web/shop-ui.js": "9d0fbf01904eff1984664055be92470cc3d219a08d1fca4a75fdc69c6a2cbb4b",
+    "web/npc-ui.js": "800904178f09852f0b9e8cc1b5351e0945e86a63a28dc0ae8a9c1463c7a70f26",
+    "web/game-catalog.js": "d3539d447ffd45eb3b64dc69654a0746de74eefd550e86e77339baad2621827f",
+    "gateway/inventory_transfer.py": "36456fecb8ce2cdb317799e436ff7007da781a23f9a55d47683f1f279609687e",
+    "gateway/inventory_transfer_session.py": "ce83fefc334af1144e9929641d410a052fb0efce2a30c505895a583689622754",
+    "gateway/standalone.py": "cd1e1c130b75b6350b83f8ad51592fd2eb12042998523643552c512d5fb55497",
+    "gateway/gameplay.py": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe",
+    "gateway/entry.py": "c9cbad163d607de0f98315a80f0b0cd82f34b373e9ca074a99d0c6281a4c3a8f",
+    "gateway/skills.py": "c5f01b4480c3c4b9a7cad0ae8605f318c5ea268ac06a6bc7712bb34ef5ca7955",
+    "tests/browser/test_skills_browser.py": "cf049471cf269f6fb8e0049bc4293c82561471bfbd3167f865a61f255c323309",
+    "tests/browser/test_inventory_transfer_browser.py": "d69138f41dd760386b4e73f0ce01135b735c3174794e53b9430525e57d6e5aa4",
+    "tests/fixtures/transition-entry-fixture.json": "9b192ebc74e1170fdf9e6636de2db47b38c0617c94200c9655f16c80904ac919",
+    "tests/fixtures/gameplay-fixture.json": "94d789eb788b79cbea5ba6de00cd8f3bc27fb8b8255f5babdd0403bb85c2217f",
+    "tests/fixtures/entry-packets.json": "b6231da1921141e97d115f110cf9e413300187c1eb11e3691fdaaebd148da63a"
+  },
+  "commit_end": "5b312f5d0c0681d4537520460ca00424abdfbe71",
+  "api_requests": 0,
+  "finished_utc": "2026-12-06T18:19:38.026192+00:00",
+  "source_hashes_stable": true
+}
