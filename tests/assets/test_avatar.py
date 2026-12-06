@@ -178,7 +178,8 @@ class AvatarSourceTests(unittest.TestCase):
         for relative, digest in self.result['source_sha256'].items():
             self.assertEqual(hashlib.sha256((CLIENT_ROOT / relative).read_bytes()).hexdigest(), digest)
         self.assertIn('appearance_effect_17', self.result['unsupported'])
-        self.assertIn('color_field_8569', self.result['unsupported'])
+        self.assertNotIn('color_field_8569', self.result['unsupported'])
+        self.assertEqual(self.result['color'], 65535)
         self.assertIn('mounts', self.result['unsupported'])
 
     def test_unavailable_equipment_resource_never_uses_default(self):

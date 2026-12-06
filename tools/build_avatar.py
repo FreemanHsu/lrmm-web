@@ -96,7 +96,33 @@ def _equipment(catalog, item, kind):
     return entry
 
 
-def build_avatar(client_root, output_dir, character_type, weapon_item, armor_item):
+def _tint_body(image, color):
+    """Tint a decoded ordinary AN image using the evidenced RGB565 branch.
+
+    decode_pixels expands the source B5 to floor(B5*255/31). Ceil(B8*31/255)
+    recovers that exact low-five-bit intensity for all 32 possible values.
+    RGB555 display mode and effect AN blend paths are outside this contract.
+    """
+    if color == 65535:
+        return image
+    tint = ((color >> 10) & 31, (color >> 5) & 31, color & 31)
+    pixels = []
+    for red, green, blue, alpha in struct.iter_unpack('4B', image.tobytes()):
+        if alpha == 0:
+            pixels.append((red, green, blue, alpha))
+            continue
+        intensity = (blue * 31 + 254) // 255
+        r5, g5, b5 = (channel * intensity // 31 for channel in tint)
+        output565 = (r5 << 11) | (g5 << 6) | b5
+        pixels.append((((output565 >> 11) & 31) * 255 // 31,
+                       ((output565 >> 5) & 63) * 255 // 63,
+                       (output565 & 31) * 255 // 31, alpha))
+    result = Image.new('RGBA', image.size)
+    result.putdata(pixels)
+    return result
+
+
+def build_avatar(client_root, output_dir, character_type, weapon_item, armor_item, color=65535):
     """Return actor-shaped metadata and write atlas/avatar/contact-sheet to output_dir.
 
     `supported` means the ordinary resource combination is compiled; it does not
@@ -104,6 +130,8 @@ def build_avatar(client_root, output_dir, character_type, weapon_item, armor_ite
     """
     if type(character_type) is not int or character_type != 0:
         raise UnsupportedAppearance(f'character_type={character_type!r}: only type 0 is verified')
+    if type(color) is not int or not 0 <= color <= 65535:
+        raise UnsupportedAppearance(f'color={color!r}: expected an integer in 0..65535 (not bool)')
     root, output = Path(client_root).expanduser(), Path(output_dir).expanduser()
     catalog_path = root / 'data/script/item.sct'
     catalog = _catalog(catalog_path)
@@ -124,6 +152,10 @@ def build_avatar(client_root, output_dir, character_type, weapon_item, armor_ite
     if ina['directions'] != 8 or [a['id'] for a in ina['actions']] != list(range(9)):
         raise UnsupportedAppearance('Only the verified 9-action, 8-direction type-0 INA is supported')
     assets = {name: read_an(sprite / name) for name in sorted({m['file'] for m in mapping.values()})}
+    # Keep source images untouched; only dynamic body layer 1 receives this map.
+    tinted_body = ({index: _tint_body(frame['image'], color)
+                    for index, frame in enumerate(assets[armor_file]) if frame is not None}
+                   if color != 65535 else {})
     sources = [catalog_path, sprite / source, *(sprite / name for name in assets)]
     clips, render_steps, bounds = [], [], []
     # Resolve through the timeline layer: dynamic layers copy its stride/banks,
@@ -149,6 +181,8 @@ def build_avatar(client_root, output_dir, character_type, weapon_item, armor_ite
                                           f"{action['id']}, direction {direction}, step {tick}, layer {layer}")
                     frame = frames[index]
                     x, y, image = frame['x'], frame['y'], frame['image']
+                    if layer == 1 and color != 65535:
+                        image = tinted_body[index]
                     if mirror:
                         x = -x - image.width
                         image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
@@ -188,10 +222,22 @@ def build_avatar(client_root, output_dir, character_type, weapon_item, armor_ite
             images.append(canvas)
         step['tile'] = seen[digest]
     key = f'type{character_type}-{Path(armor_file).stem}-{Path(weapon_file).stem}-a{armor_item}-w{weapon_item}'
+    if color != 65535:
+        key += f'-c{color}'
     result = {'key': key, 'source': source, 'profile': 'player', 'supported': True,
               'character_type': character_type, 'equipment': {'weapon': weapon, 'armor': armor},
-              'unsupported': ['color_field_8569', 'appearance_effect_17', 'mounts', 'transformations', 'other_character_types'],
-              'limitations': ['Color field 8569 is not reconstructed; source RGB555 colors are used.',
+              'color': color,
+              'color_rendering': {
+                  'layer': 1, 'input_format': 'RGB555',
+                  'output_format': 'legacy RGB555' if color == 65535 else 'RGB565',
+                  'mode': 'original_pixels' if color == 65535 else 'body_tint',
+                  'intensity': 'source_word & 31 (B5)',
+                  'formula': 'oC = tC * intensity // 31; output565 = (oR << 11) | (oG << 6) | oB',
+                  'png_conversion': 'R/B = channel5 * 255 // 31; G = channel6 * 255 // 63',
+                  'sentinel': '65535 preserves legacy decoded RGB555 pixels and cache key',
+                  'scope': 'Ordinary AN dynamic body layer 1 only; RGB555 display branch is unverified.'},
+              'unsupported': ['appearance_effect_17', 'mounts', 'transformations', 'other_character_types'],
+              'limitations': ['Body tint supports only the RGB565 display branch; RGB555 display mode is unverified.',
                               'Appearance effect 17 (es017) is not decoded or rendered.',
                               'Mount mapping and transformations are not supported.',
                               'Default INA timing (speed=2) is not calibrated to live attack speed.',
@@ -231,6 +277,7 @@ def main():
     parser.add_argument('--character-type', type=int, required=True)
     parser.add_argument('--weapon-item', type=int, required=True)
     parser.add_argument('--armor-item', type=int, required=True)
+    parser.add_argument('--color', type=int, default=65535)
     args = parser.parse_args()
     try:
         result = build_avatar(**vars(args))
