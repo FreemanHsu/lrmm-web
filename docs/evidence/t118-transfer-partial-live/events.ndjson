@@ -1,0 +1,21 @@
+{"id": 2, "type": "phase", "epoch": 1, "bridge_ms": 2008553210.440708, "phase": "login", "retry": 0}
+{"id": 10, "type": "phase", "epoch": 1, "bridge_ms": 2008553260.779166, "phase": "characters", "retry": 0}
+{"id": 21, "type": "phase", "epoch": 1, "bridge_ms": 2008553387.415083, "phase": "entering", "retry": 0}
+{"id": 41, "type": "phase", "epoch": 1, "bridge_ms": 2008553928.307333, "phase": "online", "retry": 0}
+{"id": 42, "type": "inventory_operation", "epoch": 1, "bridge_ms": 2008553946.325416, "operation": {"kind": "transfer", "request_id": "t118-split-once", "source_slot": 18, "target_slot": 79, "count": 1, "item": {"slot": 18, "item": 3704, "count": 986, "option": 0, "option_level": 0, "duration": 0, "synergy": 0, "synergy_level": 0}, "target_item": null, "mode": "split", "status": "pending"}}
+{"id": 51, "type": "inventory_delta", "epoch": 1, "bridge_ms": 2008553989.07275, "slot": 18, "item": {"slot": 18, "item": 3704, "count": 985, "option": 0, "option_level": 0, "duration": 0, "synergy": 0, "synergy_level": 0}, "before": {"slot": 18, "item": 3704, "count": 986, "option": 0, "option_level": 0, "duration": 0, "synergy": 0, "synergy_level": 0}}
+{"id": 52, "type": "inventory_operation", "epoch": 1, "bridge_ms": 2008553991.179333, "operation": {"kind": "transfer", "request_id": "t118-split-once", "source_slot": 18, "target_slot": 79, "count": 1, "item": {"slot": 18, "item": 3704, "count": 986, "option": 0, "option_level": 0, "duration": 0, "synergy": 0, "synergy_level": 0}, "target_item": null, "mode": "split", "status": "unconfirmed"}}
+{"id": 54, "type": "phase", "epoch": 1, "bridge_ms": 2008553991.41, "phase": "reconnecting", "retry": 1, "attempt": 1}
+{"id": 56, "type": "phase", "epoch": 2, "bridge_ms": 2008554994.716666, "phase": "login", "retry": 1}
+{"id": 64, "type": "phase", "epoch": 2, "bridge_ms": 2008555077.437375, "phase": "characters", "retry": 1}
+{"id": 75, "type": "phase", "epoch": 2, "bridge_ms": 2008555230.858208, "phase": "entering", "retry": 1}
+{"id": 95, "type": "phase", "epoch": 2, "bridge_ms": 2008555797.571791, "phase": "online", "retry": 1}
+{"id": 97, "type": "phase", "epoch": 3, "bridge_ms": 2008555832.074625, "phase": "offline", "retry": 1}
+{"id": 99, "type": "phase", "epoch": 4, "bridge_ms": 2008555833.0405, "phase": "login", "retry": 1}
+{"id": 107, "type": "phase", "epoch": 4, "bridge_ms": 2008555889.818875, "phase": "characters", "retry": 1}
+{"id": 112, "type": "phase", "epoch": 4, "bridge_ms": 2008555910.489166, "phase": "reconnecting", "retry": 2, "attempt": 1}
+{"id": 114, "type": "phase", "epoch": 5, "bridge_ms": 2008556914.755333, "phase": "login", "retry": 2}
+{"id": 122, "type": "phase", "epoch": 5, "bridge_ms": 2008556956.123, "phase": "characters", "retry": 2}
+{"id": 133, "type": "phase", "epoch": 5, "bridge_ms": 2008557039.985041, "phase": "entering", "retry": 2}
+{"id": 153, "type": "phase", "epoch": 5, "bridge_ms": 2008557579.746458, "phase": "online", "retry": 2}
+{"id": 155, "type": "phase", "epoch": 6, "bridge_ms": 2008557602.465333, "phase": "offline", "retry": 2}
