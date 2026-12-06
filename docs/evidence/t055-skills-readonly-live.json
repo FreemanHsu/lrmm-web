@@ -1,0 +1,805 @@
+{
+  "status": "passed",
+  "actual_game_server": true,
+  "real_browser": true,
+  "read_only_game_actions": true,
+  "ended_offline": true,
+  "commit": "67b4ae0bd8f56fda25c56e85212c8109fb7cacef",
+  "steps": [
+    {
+      "step": "live_login_read_only",
+      "map": "112",
+      "cell": [
+        78,
+        89
+      ],
+      "pets": {
+        "0:0": {
+          "storage": 0,
+          "slot": 0,
+          "resource": 1318,
+          "name": "樱子",
+          "budget": 0,
+          "stats": [
+            0,
+            379,
+            279,
+            332,
+            294,
+            192,
+            122,
+            369,
+            1313,
+            444,
+            41301,
+            346,
+            60724,
+            705
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "record_hex": "00002605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a000000007b0117014c012601c0007a0071012105bc0149a14e0134edc1020500000000002cf43d030103000000000000000000000000000000000000",
+          "raw_hash": "b751dabcaa186c2e41b4a3bffe07ac428294a7955ff52a6a6801a8cc3d3cd4c3",
+          "hp": 41301,
+          "max_hp": 60724
+        },
+        "0:1": {
+          "storage": 0,
+          "slot": 1,
+          "resource": 2035,
+          "name": "异次元简",
+          "budget": 0,
+          "stats": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            731,
+            65535,
+            1083
+          ],
+          "sex": 1,
+          "variant": 0,
+          "record91": 0,
+          "record_hex": "0001f307d2ecb4ced4aabcf2000000000000000000000000000000000001000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a00710121055103ffffc802ffff3b040500000000002cf43d030103000000000000000000000000000000000000",
+          "raw_hash": "75faeb003b8121f5a092a736c01f79982af94f07418f59d14a08b4e63ef1a860",
+          "hp": 65535,
+          "max_hp": 65535
+        },
+        "0:2": {
+          "storage": 0,
+          "slot": 2,
+          "resource": 2034,
+          "name": "异次元波伊",
+          "budget": 0,
+          "stats": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65417,
+            731,
+            65535,
+            1083
+          ],
+          "sex": 1,
+          "variant": 0,
+          "record91": 0,
+          "record_hex": "0002f207d2ecb4ced4aab2a8d2c100000000000000000000000000000001000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a0000000089029e01e1023402c0007a0071012105510376ffc802ffff3b040500000000002cf43d030103000000000000000000000000000000000000",
+          "raw_hash": "410a66cec64a327fe547cda874754be9b0eb3c5e7e1c4b2910082a4a81136237",
+          "hp": 65417,
+          "max_hp": 65535
+        },
+        "1:0": {
+          "storage": 1,
+          "slot": 0,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            10785,
+            104,
+            65535,
+            211
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "record_hex": "01001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a00870037049201212a6800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+          "raw_hash": "090b26012f5d1037c7c7d285e19d3e09281995d62c506f0f98d33a1cd6d35249",
+          "hp": 10785,
+          "max_hp": 65535
+        },
+        "1:1": {
+          "storage": 1,
+          "slot": 1,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            8848,
+            104,
+            65535,
+            211
+          ],
+          "sex": 1,
+          "variant": 0,
+          "record91": 0,
+          "record_hex": "01011f02bfa8c2b3c0a50000000000000000000000000000000000000001000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920190226800ffffd3000500000000000000000000037d0eef8b00007d0eef8b00007d0eef8b0000",
+          "raw_hash": "30d4eb08da47433c0c66a7e88d6459a8590b757db60e0e738fe3031c083a136b",
+          "hp": 8848,
+          "max_hp": 65535
+        },
+        "1:2": {
+          "storage": 1,
+          "slot": 2,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            6208,
+            104,
+            65535,
+            211
+          ],
+          "sex": 0,
+          "variant": 0,
+          "record91": 0,
+          "record_hex": "01021f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00030000c900c800ca00c9002a002a0087003704920140186800ffffd3000500000000000000000000037d0eee8b00007d0eee8b00007d0eee8b0000",
+          "raw_hash": "7044e7c75897f2f1cebffa682746e46e50dc4ee45a89987c4de164ef723a310c",
+          "hp": 6208,
+          "max_hp": 65535
+        },
+        "1:3": {
+          "storage": 1,
+          "slot": 3,
+          "resource": 419,
+          "name": "雪地狮",
+          "budget": 3,
+          "stats": [
+            0,
+            183,
+            98,
+            283,
+            199,
+            24,
+            24,
+            41,
+            205,
+            147,
+            5006,
+            209,
+            5006,
+            209
+          ],
+          "sex": 0,
+          "variant": 1,
+          "record91": 0,
+          "record_hex": "0103a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000b70062001b01c700180018002900cd0093008e13d1008e13d100050000000000000000000000000000000000000000000000000000000000",
+          "raw_hash": "0dc79efc9194d986c35c268427305b601e5f22552ca1b5b8181d5ad375853ef4",
+          "hp": 5006,
+          "max_hp": 5006
+        },
+        "1:4": {
+          "storage": 1,
+          "slot": 4,
+          "resource": 419,
+          "name": "雪地狮",
+          "budget": 3,
+          "stats": [
+            0,
+            197,
+            104,
+            274,
+            287,
+            24,
+            24,
+            41,
+            205,
+            41,
+            5382,
+            297,
+            5382,
+            297
+          ],
+          "sex": 0,
+          "variant": 1,
+          "record91": 0,
+          "record_hex": "0104a301d1a9b5d8caa8000000000000000000000000000000000000000001000083006a004e0d8624000000004e0d86240000000072e73a2600000000030000c500680012011f01180018002900cd0029000615290106152901040000000000000000000000000000000000000000000000000000000000",
+          "raw_hash": "40e484dc6a480d59a757a061729a63c338a234dfff65ed98c5febe372d07077f",
+          "hp": 5382,
+          "max_hp": 5382
+        }
+      },
+      "inventory": {
+        "pocket": {
+          "0": {
+            "slot": 0,
+            "item": 940,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2420189,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 96,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "2": {
+            "slot": 2,
+            "item": 8115,
+            "count": 6,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "3": {
+            "slot": 3,
+            "item": 1411,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1124189,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "4": {
+            "slot": 4,
+            "item": 1412,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1124189,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "5": {
+            "slot": 5,
+            "item": 6162,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "6": {
+            "slot": 6,
+            "item": 107,
+            "count": 3,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "7": {
+            "slot": 7,
+            "item": 1050,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2420189,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "8": {
+            "slot": 8,
+            "item": 4225,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1037789,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "9": {
+            "slot": 9,
+            "item": 1332,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "10": {
+            "slot": 10,
+            "item": 170,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "11": {
+            "slot": 11,
+            "item": 3746,
+            "count": 995,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1800,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "12": {
+            "slot": 12,
+            "item": 1051,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2420189,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "13": {
+            "slot": 13,
+            "item": 1027,
+            "count": 87,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "14": {
+            "slot": 14,
+            "item": 1018,
+            "count": 94,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 10,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "16": {
+            "slot": 16,
+            "item": 4515,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 43200,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "18": {
+            "slot": 18,
+            "item": 3704,
+            "count": 986,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "23": {
+            "slot": 23,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "equipment": {
+          "1": {
+            "slot": 1,
+            "item": 9315,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578050,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "2": {
+            "slot": 2,
+            "item": 9003,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "3": {
+            "slot": 3,
+            "item": 9001,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578124,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "4": {
+            "slot": 4,
+            "item": 9006,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "5": {
+            "slot": 5,
+            "item": 9007,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "6": {
+            "slot": 6,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "7": {
+            "slot": 7,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "8": {
+            "slot": 8,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "9": {
+            "slot": 9,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "10": {
+            "slot": 10,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "11": {
+            "slot": 11,
+            "item": 9485,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 31960,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      },
+      "player_appearance": 17
+    }
+  ],
+  "js_errors": [],
+  "source_sha256": {
+    "gateway/standalone.py": "82396b3451f0fc3382e7998c93d784f714b47579e3d1218d8db9761432d8ee06",
+    "gateway/entry.py": "237d45b340840ea0443150d109677b701d312bfc9604f168bd4235f73068d424",
+    "gateway/equipment.py": "94773ebfa6b1ee84fcb240fd71c7acd2f596bb0cc80a139569932ce53c31df96",
+    "web/gameplay-ui.js": "5129ba3fbd5ea975f838190ead29d79986a80402adb93415698b9a07d5e927e8",
+    "web/core-icons.js": "03d2a281cc3171cc5d850db26489c7c889621a3dceb5358670515bb0fa3f3a01",
+    "web/avatar.js": "3ba9f8757e74b383940e47f0c302fcaa80c20e83a079ce0cbcd0974d37140f49",
+    "web/world-player.js": "b0c194560a135216f98672e7959f7bf814373fd9c0341adcf71c2f75cb6e3997",
+    "gateway/skills.py": "c5f01b4480c3c4b9a7cad0ae8605f318c5ea268ac06a6bc7712bb34ef5ca7955",
+    "web/skill-ui.js": "2da08315f413a1019dab70e2da54bd3100b689bcc52c9cb4afbae6d0dded5396",
+    "web/skill-catalog.js": "3c2e7299ea3e16733b3b944544c0e9f700f269595b7205b507edc1b4e593d99d",
+    "tests/browser/test_current_client_readonly.py": "06f9ade2fa4bf641e7963d5cc517a8b419f5f2545fe30713668165a8d9d8045b"
+  },
+  "appearance": {
+    "key": "type0-hb018-hw024-a9001-w9315-c8569",
+    "effect": "es017-rgb565-v1",
+    "reason": "已加载实际铠甲、武器与颜色；坐骑及其他造型仍待还原"
+  },
+  "skills": {
+    "list": [
+      {
+        "skill": 1,
+        "level": 7,
+        "allocated_sp": 60
+      },
+      {
+        "skill": 2,
+        "level": 7,
+        "allocated_sp": 60
+      },
+      {
+        "skill": 3,
+        "level": 5,
+        "allocated_sp": 45
+      },
+      {
+        "skill": 4,
+        "level": 6,
+        "allocated_sp": 105
+      },
+      {
+        "skill": 5,
+        "level": 7,
+        "allocated_sp": 75
+      },
+      {
+        "skill": 6,
+        "level": 5,
+        "allocated_sp": 70
+      },
+      {
+        "skill": 7,
+        "level": 5,
+        "allocated_sp": 50
+      },
+      {
+        "skill": 8,
+        "level": 5,
+        "allocated_sp": 65
+      },
+      {
+        "skill": 11,
+        "level": 1,
+        "allocated_sp": 20
+      },
+      {
+        "skill": 12,
+        "level": 2,
+        "allocated_sp": 45
+      },
+      {
+        "skill": 13,
+        "level": 2,
+        "allocated_sp": 45
+      },
+      {
+        "skill": 23,
+        "level": 3,
+        "allocated_sp": 75
+      },
+      {
+        "skill": 24,
+        "level": 3,
+        "allocated_sp": 75
+      },
+      {
+        "skill": 25,
+        "level": 3,
+        "allocated_sp": 63
+      },
+      {
+        "skill": 26,
+        "level": 2,
+        "allocated_sp": 65
+      },
+      {
+        "skill": 27,
+        "level": 3,
+        "allocated_sp": 63
+      },
+      {
+        "skill": 28,
+        "level": 3,
+        "allocated_sp": 63
+      },
+      {
+        "skill": 29,
+        "level": 2,
+        "allocated_sp": 65
+      }
+    ],
+    "available_points": 90,
+    "mp": 915,
+    "first_epoch": 2,
+    "sse_refresh_same_epoch": true,
+    "normal_relogin_same_skills_and_assets": true,
+    "relogin_epoch": 4
+  },
+  "forbidden_send_counts": {
+    "72": 0,
+    "114": 0,
+    "122": 0,
+    "129": 0,
+    "132": 0,
+    "136": 0,
+    "137": 0,
+    "152": 0,
+    "166": 0
+  },
+  "eight_pet_slots_and_species_match_sql": true,
+  "thirty_item_rows_match_sql": true,
+  "original_core_icons_and_portrait_visible": true,
+  "limits": [
+    "Read-only login only; no new live 8A/8B/BC evidence",
+    "No Windows same-scene visual comparison"
+  ],
+  "gateway_phase_observations": [
+    {
+      "epoch": 1,
+      "phase": "login",
+      "reason": null,
+      "attempt": null,
+      "retry": 0
+    },
+    {
+      "epoch": 1,
+      "phase": "characters",
+      "reason": null,
+      "attempt": null,
+      "retry": 0
+    },
+    {
+      "epoch": 1,
+      "phase": "reconnecting",
+      "reason": "LoginRejected",
+      "attempt": 1,
+      "retry": 1
+    },
+    {
+      "epoch": 2,
+      "phase": "login",
+      "reason": null,
+      "attempt": null,
+      "retry": 1
+    },
+    {
+      "epoch": 2,
+      "phase": "characters",
+      "reason": null,
+      "attempt": null,
+      "retry": 1
+    },
+    {
+      "epoch": 2,
+      "phase": "entering",
+      "reason": null,
+      "attempt": null,
+      "retry": 1
+    },
+    {
+      "epoch": 2,
+      "phase": "online",
+      "reason": null,
+      "attempt": null,
+      "retry": 1
+    },
+    {
+      "epoch": 3,
+      "phase": "offline",
+      "reason": null,
+      "attempt": null,
+      "retry": 1
+    },
+    {
+      "epoch": 4,
+      "phase": "login",
+      "reason": null,
+      "attempt": null,
+      "retry": 1
+    },
+    {
+      "epoch": 4,
+      "phase": "characters",
+      "reason": null,
+      "attempt": null,
+      "retry": 1
+    },
+    {
+      "epoch": 4,
+      "phase": "entering",
+      "reason": null,
+      "attempt": null,
+      "retry": 1
+    },
+    {
+      "epoch": 4,
+      "phase": "online",
+      "reason": null,
+      "attempt": null,
+      "retry": 1
+    },
+    {
+      "epoch": 5,
+      "phase": "offline",
+      "reason": null,
+      "attempt": null,
+      "retry": 1
+    }
+  ],
+  "initial_retry": {
+    "stage": "characters",
+    "exception": "LoginRejected",
+    "attempt": 1,
+    "cause": "Not disambiguated; no raw authentication data captured",
+    "recovery": "Automatic retry entered epoch2; later normal relogin entered epoch4"
+  },
+  "gateway_pid": 80826
+}
