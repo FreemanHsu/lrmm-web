@@ -1,0 +1,185 @@
+{
+  "description": "Local generated cache from the validated 2026-12-06 prototype; original game files and generated art are not versioned.",
+  "files": {
+    "animations.js": {
+      "bytes": 464744,
+      "sha256": "10e40cd0a627e9c91d644f63247832a8268fd6d4d25ec3f889b9feab814b1c08"
+    },
+    "animations.json": {
+      "bytes": 1335542,
+      "sha256": "8aeea81efdbd08deae17c9c67284fd30f01d2ff7498f2ff7ac227b828ba9e78d"
+    },
+    "character-ina-atlas.png": {
+      "bytes": 1614785,
+      "sha256": "219686d65301be0166183ef99b17df985e091710b46af6bad02a4f7471776d9f"
+    },
+    "character.webp": {
+      "bytes": 49800,
+      "sha256": "7a9d3d61d1e689d6c13df44d0133b4b57003707324858bcf1f80060c265a613b"
+    },
+    "game-catalog.js": {
+      "bytes": 505363,
+      "sha256": "d3539d447ffd45eb3b64dc69654a0746de74eefd550e86e77339baad2621827f"
+    },
+    "game-catalog.json": {
+      "bytes": 505341,
+      "sha256": "ad0695665853abcda990e53a7f52b0a0a206cb93c469af0d0b60569a73143108"
+    },
+    "gameplay-assets-validation.json": {
+      "bytes": 558,
+      "sha256": "35e7ed8671e771f8eb79cfa0bf7969142bf620aa227fe6c2d85dbe365db5eb23"
+    },
+    "gameplay-assets.js": {
+      "bytes": 267288,
+      "sha256": "e33b7cd5deda803062223ab10c164dafef0b36e753823a25cbca34d872c3bc1f"
+    },
+    "gameplay/1318.png": {
+      "bytes": 1379927,
+      "sha256": "79d88aeeeae5f9b1f7486e19aa05291817c3307ac341027acd1b76ad28c7a5b2"
+    },
+    "gameplay/2034.png": {
+      "bytes": 285251,
+      "sha256": "d395a60afccc8c2f7283b85166d1e16ffa792ab577112c90e9ef9c14c59c075d"
+    },
+    "gameplay/2035.png": {
+      "bytes": 259042,
+      "sha256": "ad2da531d4e65fa9e49c984d067688c468b068b28209bec488dd1275a4d1fdd0"
+    },
+    "gameplay/372.png": {
+      "bytes": 893649,
+      "sha256": "8e432f57cdf4bc4fbf466e3687c12557a2036a62e2017b730014cf54981fead6"
+    },
+    "gameplay/373.png": {
+      "bytes": 334991,
+      "sha256": "104edce39189723ee840be9c9ad06d96bfb7cbb6e88637527ece0a57e2a59083"
+    },
+    "gameplay/374.png": {
+      "bytes": 622145,
+      "sha256": "5b2b94adb133224ed755f37c246953eaf031004d8e1a74ced06fbeea965fdb50"
+    },
+    "gameplay/419.png": {
+      "bytes": 738406,
+      "sha256": "b2dd66b8199ac1994314f65e6468f8d3843c27aa44b99874552a68210ef7c744"
+    },
+    "gameplay/items.png": {
+      "bytes": 2007661,
+      "sha256": "63f99e8a16098706df95f1af139bad25a93ec7fdbaada9dc2f799da92ba9aa3b"
+    },
+    "ground-atlas.png": {
+      "bytes": 730355,
+      "sha256": "d07585d5992aa892f2e4e9fd3797baf91be52cc3e09ceae5aaadd948ad672371"
+    },
+    "ina-directions.png": {
+      "bytes": 56376,
+      "sha256": "0db6b47fff1393c6327f5989988491816d7fa26e607ece16fd9c2eae97c871e9"
+    },
+    "ina-validation.json": {
+      "bytes": 6658,
+      "sha256": "92be285d7ce3c7680a1e2b1d932e9a41635cb2e23f4d814dd969de6ef371b051"
+    },
+    "map-111-check.png": {
+      "bytes": 1811016,
+      "sha256": "a4ccda048d33e07f3359744660826625e3636f2483edf915b7f45deb693e2b43"
+    },
+    "map-112-check.png": {
+      "bytes": 1812636,
+      "sha256": "8573037903561dddde8eabc81aff7dd87ddc8a39a867251c01178091390fc995"
+    },
+    "map-overview.jpg": {
+      "bytes": 570469,
+      "sha256": "a9d7213ab8b3e79f5aaac3b9ce99d40d827abb2173c365dfb122844af367bd67"
+    },
+    "maps/111/ground-atlas.png": {
+      "bytes": 961828,
+      "sha256": "529d51fac6d0accd3728b4065d3e19c6490e01a0e43ef7f4c9c209db21ec1901"
+    },
+    "maps/111/objects-atlas.png": {
+      "bytes": 1217885,
+      "sha256": "2fa01553efc02496d7c55e61dac63286a339956eb76fc33c955201d93a1b5921"
+    },
+    "maps/111/world-data.js": {
+      "bytes": 562852,
+      "sha256": "3c82565bf7d323c824b113106d97ad31e6860f0f2ba4d0f67ce67e4ae3ba26f6"
+    },
+    "maps/111/world-validation.json": {
+      "bytes": 7579,
+      "sha256": "e0b50bcd2ae9a97216bc481766b0da486eae4ba8277ccc707f9bd38f67980d16"
+    },
+    "maps/111/world.json": {
+      "bytes": 562778,
+      "sha256": "52461b644b0801f7e9d87057bce3e6dc6052b760141e151e4d71571c65c17efa"
+    },
+    "maps/112/ground-atlas.png": {
+      "bytes": 727215,
+      "sha256": "f913f296bf3bb8f82472df1d7effa84bac1e79678f39676a57c42be3d156faa5"
+    },
+    "maps/112/objects-atlas.png": {
+      "bytes": 1040776,
+      "sha256": "0563ea0148855fc49c08c331b51a0a2724ffb0cb571f175315edbaf15a8e7a32"
+    },
+    "maps/112/world-data.js": {
+      "bytes": 590493,
+      "sha256": "06e0dc1027ab5931738eda56525e6888a4091b2734028b967f5e9216ea5ab198"
+    },
+    "maps/112/world-validation.json": {
+      "bytes": 3896,
+      "sha256": "306bc0e2917e2c9e2208603da435faa6073a976af95330d451e7a0b2d51020db"
+    },
+    "maps/112/world.json": {
+      "bytes": 590419,
+      "sha256": "ad59d8fd760d900e92af03d9e536452183a7c915ed26a5834bde3361e3f89e48"
+    },
+    "objects-atlas.png": {
+      "bytes": 3157519,
+      "sha256": "d7ac5370acfbb30e5ec10ab047c3c782392410c3d083dae517c8c097f3f2b4c9"
+    },
+    "observed-tree-back-preview.png": {
+      "bytes": 2054562,
+      "sha256": "898770d583c698659df84b7a4f3af04542b978498325bec6997014d1be4a3407"
+    },
+    "observed-tree-front-preview.png": {
+      "bytes": 2080404,
+      "sha256": "48d862fadc273419d2f9f03bbda05bcf848ef25eb93cb12b5c92a44aaa996748"
+    },
+    "original-comparison.json": {
+      "bytes": 14302,
+      "sha256": "c018ebac81e4dcc581426db90269ab5f653a56cfc8cbe57b139fd0880302df77"
+    },
+    "original-map-111-reference.png": {
+      "bytes": 4518713,
+      "sha256": "ec16301e09fc05b342009f0700e107adab070e1e45933268f84d3a07ddd0aa88"
+    },
+    "pet-ina-atlas.png": {
+      "bytes": 357293,
+      "sha256": "194bd890855a018a4b4ce9e3eeeed2f064e3ce454e3f81c888b80b3f59fcf014"
+    },
+    "pet.webp": {
+      "bytes": 18250,
+      "sha256": "a318eced307bd18099eb0d789228fc45b195be01011c03d8f16950bb88e50811"
+    },
+    "runtime-calibration.js": {
+      "bytes": 132473,
+      "sha256": "10d69d0179948cfdff52c4899e163a6d2b4b710c0c441f9e72706b5254b4198c"
+    },
+    "runtime-calibration.json": {
+      "bytes": 477074,
+      "sha256": "a4fc6f0cb566fb4c02044e791cc0203312b2c21fc4deab45de7dd5d1dff25ef7"
+    },
+    "scene.png": {
+      "bytes": 1221394,
+      "sha256": "c1d91cfaf4eb088d0af18c124b11f415836b1c075038abc8d8fb2335f9623679"
+    },
+    "world-data.js": {
+      "bytes": 622525,
+      "sha256": "3ae99c76f400a6c45aa96c5f4bc42db12b3f4ee3d9e9770137206a56e7f35099"
+    },
+    "world-validation.json": {
+      "bytes": 5538,
+      "sha256": "9abdcacb139291a73a7dfe48381e3b162efae69cdc65bd18507893a412622038"
+    },
+    "world.json": {
+      "bytes": 622407,
+      "sha256": "35115855f3ada449b23e122ab2ccf696e8b5a5ea2c7c51bbe2e9ad5963ba9b6c"
+    }
+  }
+}

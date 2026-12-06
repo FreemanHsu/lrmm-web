@@ -1,0 +1,21 @@
+"""Rebuild all current preview assets; keep the browser UI and original files intact."""
+from build_animations import build as build_animations
+from build_world import build as build_world
+from render_scene import render
+from build_gameplay_assets import build as build_gameplay
+
+if __name__ == '__main__':
+    build_animations()
+    build_world()
+    build_world('111')
+    build_world('112')
+    build_gameplay()
+    render()
+    from stage_evidence import stage
+    stage()
+    # Calibrated replay data is a stable, reviewed fixture, not a required Windows capture.
+    import json
+    from decode import PROJECT,OUT
+    replay=(PROJECT/'tests/fixtures/runtime-calibration.json').read_text()
+    (OUT/'runtime-calibration.json').write_text(replay)
+    (OUT/'runtime-calibration.js').write_text('window.RUNTIME_CALIBRATION='+replay+';\n')

@@ -1,0 +1,2344 @@
+{
+  "actual_server": true,
+  "native_client_required": false,
+  "transfer": {
+    "before": {
+      "mode": "standalone",
+      "ready": true,
+      "connected": true,
+      "phase": "online",
+      "epoch": 1,
+      "retry": 0,
+      "world": {
+        "map": "057",
+        "clock": {
+          "server_tick": 145872594,
+          "received_ms": 1982000517.258833,
+          "source": "map_entry"
+        },
+        "player": {
+          "entity_id": 22,
+          "name": "arlen1707",
+          "type": 0,
+          "cell": [
+            73,
+            78
+          ],
+          "level": 200,
+          "budget": 5,
+          "stats": [
+            0,
+            1116,
+            907,
+            716,
+            705,
+            153,
+            83,
+            235,
+            239,
+            0,
+            39543,
+            915,
+            39543,
+            915
+          ],
+          "appearance": 17,
+          "guild": {
+            "id": 0,
+            "name": "",
+            "rank": 0
+          },
+          "effects": []
+        },
+        "pets": {
+          "0:0": {
+            "storage": 0,
+            "slot": 0,
+            "resource": 1318,
+            "name": "樱子",
+            "budget": 0,
+            "stats": [
+              0,
+              379,
+              279,
+              332,
+              294,
+              192,
+              122,
+              369,
+              1313,
+              444,
+              41289,
+              334,
+              60724,
+              705
+            ]
+          },
+          "0:1": {
+            "storage": 0,
+            "slot": 1,
+            "resource": 2035,
+            "name": "异次元简",
+            "budget": 0,
+            "stats": [
+              0,
+              649,
+              414,
+              737,
+              564,
+              192,
+              122,
+              369,
+              1313,
+              849,
+              65535,
+              712,
+              65535,
+              1083
+            ]
+          },
+          "0:2": {
+            "storage": 0,
+            "slot": 2,
+            "resource": 2034,
+            "name": "异次元波伊",
+            "budget": 0,
+            "stats": [
+              0,
+              649,
+              414,
+              737,
+              564,
+              192,
+              122,
+              369,
+              1313,
+              849,
+              65535,
+              712,
+              65535,
+              1083
+            ]
+          },
+          "1:0": {
+            "storage": 1,
+            "slot": 0,
+            "resource": 543,
+            "name": "卡鲁昆",
+            "budget": 3,
+            "stats": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              10785,
+              104,
+              65535,
+              211
+            ]
+          },
+          "1:1": {
+            "storage": 1,
+            "slot": 1,
+            "resource": 543,
+            "name": "卡鲁昆",
+            "budget": 3,
+            "stats": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              8848,
+              104,
+              65535,
+              211
+            ]
+          },
+          "1:2": {
+            "storage": 1,
+            "slot": 2,
+            "resource": 543,
+            "name": "卡鲁昆",
+            "budget": 3,
+            "stats": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              6208,
+              104,
+              65535,
+              211
+            ]
+          }
+        },
+        "entities": {
+          "5:53": {
+            "kind": 5,
+            "id": 53,
+            "direction": 0,
+            "resource": 978,
+            "budget": 1,
+            "status": 0,
+            "cell": [
+              146,
+              93
+            ],
+            "level": 1,
+            "key": "5:53"
+          },
+          "5:59": {
+            "kind": 5,
+            "id": 59,
+            "direction": 0,
+            "resource": 1348,
+            "budget": 1,
+            "status": 0,
+            "cell": [
+              150,
+              93
+            ],
+            "level": 1,
+            "key": "5:59"
+          },
+          "5:60": {
+            "kind": 5,
+            "id": 60,
+            "direction": 0,
+            "resource": 1420,
+            "budget": 1,
+            "status": 0,
+            "cell": [
+              148,
+              93
+            ],
+            "level": 1,
+            "key": "5:60"
+          },
+          "5:40": {
+            "kind": 5,
+            "id": 40,
+            "direction": 0,
+            "resource": 355,
+            "budget": 1,
+            "status": 0,
+            "cell": [
+              159,
+              104
+            ],
+            "level": 1,
+            "key": "5:40"
+          },
+          "5:32": {
+            "kind": 5,
+            "id": 32,
+            "direction": 0,
+            "resource": 283,
+            "budget": 1,
+            "status": 0,
+            "cell": [
+              159,
+              101
+            ],
+            "level": 1,
+            "key": "5:32"
+          },
+          "5:55": {
+            "kind": 5,
+            "id": 55,
+            "direction": 0,
+            "resource": 1128,
+            "budget": 1,
+            "status": 0,
+            "cell": [
+              159,
+              99
+            ],
+            "level": 1,
+            "key": "5:55"
+          },
+          "5:39": {
+            "kind": 5,
+            "id": 39,
+            "direction": 0,
+            "resource": 331,
+            "budget": 1,
+            "status": 0,
+            "cell": [
+              154,
+              93
+            ],
+            "level": 1,
+            "key": "5:39"
+          },
+          "5:38": {
+            "kind": 5,
+            "id": 38,
+            "direction": 0,
+            "resource": 323,
+            "budget": 1,
+            "status": 0,
+            "cell": [
+              162,
+              105
+            ],
+            "level": 1,
+            "key": "5:38"
+          },
+          "5:52": {
+            "kind": 5,
+            "id": 52,
+            "direction": 0,
+            "resource": 975,
+            "budget": 1,
+            "status": 0,
+            "cell": [
+              160,
+              105
+            ],
+            "level": 1,
+            "key": "5:52"
+          },
+          "5:23": {
+            "kind": 5,
+            "id": 23,
+            "direction": 0,
+            "resource": 229,
+            "budget": 1,
+            "status": 0,
+            "cell": [
+              162,
+              96
+            ],
+            "level": 1,
+            "key": "5:23"
+          },
+          "5:20": {
+            "kind": 5,
+            "id": 20,
+            "direction": 0,
+            "resource": 210,
+            "budget": 1,
+            "status": 0,
+            "cell": [
+              163,
+              89
+            ],
+            "level": 1,
+            "key": "5:20"
+          }
+        },
+        "initial_sections": {
+          "0x68": {
+            "bytes": 366,
+            "payload_hex": "1100ac03010000008d2d250000000191216000000000000000000002b31f06000000000000000000038305010000000d6711000000048405010000000d6711000000071a04010000008d2d25000000088110010000008d1510000000093405010000000000000000000aaa00010000000000000000000ba20ee30300000807000000000c1b04010000008d2d250000000d0304570000000000000000000efa035e0000000000000000000f6c030a00000000000000000010a31101000000c0a80000000012780edc030000000000000000177d0e01000000a08c000000000b0163240100080a9c712700c218022b230100080a00000000c2180329230100080ae6712700c218042e230100080a00000000c218052f230100080a00000000c218062c230100080a00000000c218072a230100080a00000000c218082a230100080a00000000c218092d230100080a00000000c2180a2d230100080a00000000c2180b0d2501000000f29700000000"
+          },
+          "0x4a": {
+            "bytes": 145,
+            "payload_hex": "1201073c000618061802073c000618061803052d0006180618040669000618061805074b00061806180605460006180618070532000618061808054100061806180b011400061806180c022d00061806180d022d000618061817034b000618061818034b000618061819033f00061806181a024100061806181b033f00061806181c033f00061806181d02410006180618"
+          },
+          "0x46": {
+            "bytes": 2,
+            "payload_hex": "5a00"
+          },
+          "0x44": {
+            "bytes": 21,
+            "payload_hex": "0a0000000000000000000000000000000000000000"
+          },
+          "0xce": {
+            "bytes": 2,
+            "payload_hex": "0000"
+          }
+        }
+      },
+      "characters": [
+        {
+          "slot": 0,
+          "name": "arlen1707",
+          "type": 0,
+          "level": 200,
+          "stats": [
+            8569,
+            9315,
+            9001
+          ],
+          "status": 0,
+          "status_time": 604800,
+          "pets": [
+            {
+              "slot": 0,
+              "resource": 1318
+            },
+            {
+              "slot": 1,
+              "resource": 2035
+            },
+            {
+              "slot": 2,
+              "resource": 2034
+            }
+          ]
+        }
+      ],
+      "latest": [
+        {
+          "slot": 0,
+          "cell": [
+            157,
+            101
+          ],
+          "target": [
+            157,
+            101
+          ],
+          "deadline": 145891907,
+          "budget": 5,
+          "received_ms": 1982019811.430083,
+          "delay_ms": 0
+        },
+        {
+          "slot": 1,
+          "cell": [
+            157,
+            101
+          ],
+          "target": [
+            157,
+            101
+          ],
+          "deadline": 145892096,
+          "budget": 5,
+          "received_ms": 1982020064.12175,
+          "delay_ms": 0
+        },
+        {
+          "slot": 2,
+          "cell": [
+            149,
+            95
+          ],
+          "target": [
+            157,
+            101
+          ],
+          "deadline": 145889953,
+          "budget": 5,
+          "received_ms": 1982017874.967416,
+          "delay_ms": 0,
+          "request_id": 156,
+          "rtt_ms": 42.46091604232788
+        },
+        {
+          "slot": 3,
+          "cell": [
+            148,
+            95
+          ],
+          "target": [
+            156,
+            100
+          ],
+          "deadline": 145889953,
+          "budget": 5,
+          "received_ms": 1982017875.121458,
+          "delay_ms": 0,
+          "request_id": 156,
+          "rtt_ms": 42.61495804786682
+        }
+      ],
+      "bridge_ms": 1982051320.380708,
+      "map": "057",
+      "delay_ms": 0,
+      "pending": null,
+      "metrics": [
+        {
+          "request_id": 25,
+          "rtt_ms": 136.83141708374023,
+          "received_ms": 1982000714.124375,
+          "server_tick": 145872810,
+          "source": "standalone"
+        },
+        {
+          "request_id": 39,
+          "rtt_ms": 54.92341589927673,
+          "received_ms": 1982001949.222291,
+          "server_tick": 145874044,
+          "source": "standalone"
+        },
+        {
+          "request_id": 49,
+          "rtt_ms": 47.18408393859863,
+          "received_ms": 1982003362.651375,
+          "server_tick": 145875458,
+          "source": "standalone"
+        },
+        {
+          "request_id": 60,
+          "rtt_ms": 41.43166708946228,
+          "received_ms": 1982005082.693,
+          "server_tick": 145877177,
+          "source": "standalone"
+        },
+        {
+          "request_id": 75,
+          "rtt_ms": 34.79170799255371,
+          "received_ms": 1982007000.498416,
+          "server_tick": 145879095,
+          "source": "standalone"
+        },
+        {
+          "request_id": 86,
+          "rtt_ms": 61.686832904815674,
+          "received_ms": 1982008756.043958,
+          "server_tick": 145880851,
+          "source": "standalone"
+        },
+        {
+          "request_id": 97,
+          "rtt_ms": 31.42391610145569,
+          "received_ms": 1982010657.076041,
+          "server_tick": 145882753,
+          "source": "standalone"
+        },
+        {
+          "request_id": 112,
+          "rtt_ms": 31.492166996002197,
+          "received_ms": 1982012582.382208,
+          "server_tick": 145884680,
+          "source": "standalone"
+        },
+        {
+          "request_id": 125,
+          "rtt_ms": 105.3587498664856,
+          "received_ms": 1982014489.105166,
+          "server_tick": 145886514,
+          "source": "standalone"
+        },
+        {
+          "request_id": 140,
+          "rtt_ms": 47.539291858673096,
+          "received_ms": 1982016156.651708,
+          "server_tick": 145888252,
+          "source": "standalone"
+        },
+        {
+          "request_id": 156,
+          "rtt_ms": 24.131333112716675,
+          "received_ms": 1982017856.637833,
+          "server_tick": 145889953,
+          "source": "standalone"
+        }
+      ],
+      "last_event_id": 170,
+      "dropped_old_updates": 0,
+      "transition": null,
+      "transitions": [],
+      "dialog": null,
+      "packet_counts": {
+        "login:send:10": 1,
+        "login:receive:11": 1,
+        "login:send:21": 1,
+        "login:receive:22": 1,
+        "login:send:27": 1,
+        "login:receive:28": 1,
+        "manager:send:0": 1,
+        "manager:receive:7": 1,
+        "manager:receive:0": 1,
+        "manager:send:2": 1,
+        "manager:receive:2": 1,
+        "manager:send:6": 1,
+        "manager:receive:9": 1,
+        "manager:receive:6": 1,
+        "zone:receive:101": 1,
+        "zone:send:100": 1,
+        "zone:receive:188": 36,
+        "zone:receive:102": 1,
+        "zone:receive:67": 1,
+        "zone:receive:103": 6,
+        "zone:receive:104": 1,
+        "zone:receive:74": 1,
+        "zone:receive:70": 1,
+        "zone:receive:68": 1,
+        "zone:receive:206": 1,
+        "zone:send:105": 1,
+        "zone:send:114": 11,
+        "zone:receive:106": 27,
+        "zone:receive:189": 68,
+        "zone:receive:117": 12,
+        "zone:receive:118": 34,
+        "zone:receive:119": 12,
+        "zone:receive:109": 16,
+        "zone:send:None": 1
+      }
+    },
+    "dialog": {
+      "npc": 32,
+      "text": "oh~,我是瞬移能手,以下的区域我都可以为你传送,而且免费哦!",
+      "options": [
+        {
+          "id": 2,
+          "text": "[布鲁迈雪地传送]"
+        },
+        {
+          "id": 3,
+          "text": "[天空1层传送]"
+        },
+        {
+          "id": 4,
+          "text": "[鲁那特地狱1层传送]"
+        },
+        {
+          "id": 5,
+          "text": "[鲁那特地狱5层传送]"
+        },
+        {
+          "id": 6,
+          "text": "[勇气试练地牢1层传送]"
+        },
+        {
+          "id": 7,
+          "text": "[勇气试练地牢4层传送]"
+        }
+      ]
+    },
+    "after": {
+      "mode": "standalone",
+      "ready": true,
+      "connected": true,
+      "phase": "online",
+      "epoch": 2,
+      "retry": 0,
+      "world": {
+        "map": "111",
+        "clock": {
+          "server_tick": 145923892,
+          "received_ms": 1982051828.764208,
+          "source": "map_entry"
+        },
+        "player": {
+          "entity_id": 22,
+          "name": "arlen1707",
+          "type": 0,
+          "cell": [
+            128,
+            113
+          ],
+          "level": 200,
+          "budget": 5,
+          "stats": [
+            0,
+            1116,
+            907,
+            716,
+            705,
+            153,
+            83,
+            235,
+            239,
+            0,
+            39543,
+            915,
+            39543,
+            915
+          ],
+          "appearance": 17,
+          "guild": {
+            "id": 0,
+            "name": "",
+            "rank": 0
+          },
+          "effects": []
+        },
+        "pets": {
+          "0:0": {
+            "storage": 0,
+            "slot": 0,
+            "resource": 1318,
+            "name": "樱子",
+            "budget": 0,
+            "stats": [
+              0,
+              379,
+              279,
+              332,
+              294,
+              192,
+              122,
+              369,
+              1313,
+              444,
+              41289,
+              334,
+              60724,
+              705
+            ]
+          },
+          "0:1": {
+            "storage": 0,
+            "slot": 1,
+            "resource": 2035,
+            "name": "异次元简",
+            "budget": 0,
+            "stats": [
+              0,
+              649,
+              414,
+              737,
+              564,
+              192,
+              122,
+              369,
+              1313,
+              849,
+              65535,
+              712,
+              65535,
+              1083
+            ]
+          },
+          "0:2": {
+            "storage": 0,
+            "slot": 2,
+            "resource": 2034,
+            "name": "异次元波伊",
+            "budget": 0,
+            "stats": [
+              0,
+              649,
+              414,
+              737,
+              564,
+              192,
+              122,
+              369,
+              1313,
+              849,
+              65535,
+              712,
+              65535,
+              1083
+            ]
+          },
+          "1:0": {
+            "storage": 1,
+            "slot": 0,
+            "resource": 543,
+            "name": "卡鲁昆",
+            "budget": 3,
+            "stats": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              10785,
+              104,
+              65535,
+              211
+            ]
+          },
+          "1:1": {
+            "storage": 1,
+            "slot": 1,
+            "resource": 543,
+            "name": "卡鲁昆",
+            "budget": 3,
+            "stats": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              8848,
+              104,
+              65535,
+              211
+            ]
+          },
+          "1:2": {
+            "storage": 1,
+            "slot": 2,
+            "resource": 543,
+            "name": "卡鲁昆",
+            "budget": 3,
+            "stats": [
+              0,
+              201,
+              200,
+              202,
+              201,
+              42,
+              42,
+              135,
+              1079,
+              402,
+              6208,
+              104,
+              65535,
+              211
+            ]
+          }
+        },
+        "entities": {},
+        "initial_sections": {
+          "0x68": {
+            "bytes": 366,
+            "payload_hex": "1100ac03010000005a2d250000000191216000000000000000000002b31f0600000000000000000003830501000000da661100000004840501000000da6611000000071a04010000005a2d25000000088110010000005a1510000000093405010000000000000000000aaa00010000000000000000000ba20ee30300000807000000000c1b04010000005a2d250000000d0304570000000000000000000efa035e0000000000000000000f6c030a00000000000000000010a31101000000c0a80000000012780edc030000000000000000177d0e01000000a08c000000000b0163240100080a69712700c218022b230100080a00000000c2180329230100080ab3712700c218042e230100080a00000000c218052f230100080a00000000c218062c230100080a00000000c218072a230100080a00000000c218082a230100080a00000000c218092d230100080a00000000c2180a2d230100080a00000000c2180b0d2501000000bf9700000000"
+          },
+          "0x4a": {
+            "bytes": 145,
+            "payload_hex": "1201073c000618061802073c000618061803052d0006180618040669000618061805074b00061806180605460006180618070532000618061808054100061806180b011400061806180c022d00061806180d022d000618061817034b000618061818034b000618061819033f00061806181a024100061806181b033f00061806181c033f00061806181d02410006180618"
+          },
+          "0x46": {
+            "bytes": 2,
+            "payload_hex": "5a00"
+          },
+          "0x44": {
+            "bytes": 21,
+            "payload_hex": "0a0000000000000000000000000000000000000000"
+          },
+          "0xce": {
+            "bytes": 2,
+            "payload_hex": "0000"
+          }
+        }
+      },
+      "characters": [
+        {
+          "slot": 0,
+          "name": "arlen1707",
+          "type": 0,
+          "level": 200,
+          "stats": [
+            8569,
+            9315,
+            9001
+          ],
+          "status": 0,
+          "status_time": 604800,
+          "pets": [
+            {
+              "slot": 0,
+              "resource": 1318
+            },
+            {
+              "slot": 1,
+              "resource": 2035
+            },
+            {
+              "slot": 2,
+              "resource": 2034
+            }
+          ]
+        }
+      ],
+      "latest": [
+        {
+          "slot": 0,
+          "cell": [
+            128,
+            113
+          ],
+          "target": [
+            128,
+            113
+          ],
+          "budget": 5,
+          "deadline": 145923892,
+          "received_ms": 1982051828.764208,
+          "delay_ms": 0
+        },
+        {
+          "slot": 1,
+          "cell": [
+            128,
+            113
+          ],
+          "target": [
+            128,
+            113
+          ],
+          "budget": 0,
+          "deadline": 145923892,
+          "received_ms": 1982051829.608041,
+          "delay_ms": 0
+        },
+        {
+          "slot": 2,
+          "cell": [
+            128,
+            113
+          ],
+          "target": [
+            128,
+            113
+          ],
+          "budget": 0,
+          "deadline": 145923892,
+          "received_ms": 1982051829.776208,
+          "delay_ms": 0
+        },
+        {
+          "slot": 3,
+          "cell": [
+            128,
+            113
+          ],
+          "target": [
+            128,
+            113
+          ],
+          "budget": 0,
+          "deadline": 145923892,
+          "received_ms": 1982051829.911833,
+          "delay_ms": 0
+        }
+      ],
+      "bridge_ms": 1982052680.674583,
+      "map": "111",
+      "delay_ms": 0,
+      "pending": null,
+      "metrics": [],
+      "last_event_id": 184,
+      "dropped_old_updates": 0,
+      "transition": {
+        "from_map": "057",
+        "started_ms": 1982051742.018791,
+        "previous_epoch": 1,
+        "to_map": "111",
+        "cell": [
+          128,
+          113
+        ],
+        "epoch": 2,
+        "completed_ms": 1982051837.237208
+      },
+      "transitions": [
+        {
+          "from_map": "057",
+          "started_ms": 1982051742.018791,
+          "previous_epoch": 1,
+          "to_map": "111",
+          "cell": [
+            128,
+            113
+          ],
+          "epoch": 2,
+          "completed_ms": 1982051837.237208
+        }
+      ],
+      "dialog": null,
+      "packet_counts": {
+        "login:send:10": 1,
+        "login:receive:11": 1,
+        "login:send:21": 1,
+        "login:receive:22": 1,
+        "login:send:27": 1,
+        "login:receive:28": 1,
+        "manager:send:0": 1,
+        "manager:receive:7": 1,
+        "manager:receive:0": 1,
+        "manager:send:2": 1,
+        "manager:receive:2": 1,
+        "manager:send:6": 1,
+        "manager:receive:9": 1,
+        "manager:receive:6": 1,
+        "zone:receive:101": 1,
+        "zone:send:100": 1,
+        "zone:receive:188": 72,
+        "zone:receive:102": 2,
+        "zone:receive:67": 2,
+        "zone:receive:103": 12,
+        "zone:receive:104": 2,
+        "zone:receive:74": 2,
+        "zone:receive:70": 2,
+        "zone:receive:68": 2,
+        "zone:receive:206": 2,
+        "zone:send:105": 2,
+        "zone:send:114": 11,
+        "zone:receive:106": 27,
+        "zone:receive:189": 72,
+        "zone:receive:117": 12,
+        "zone:receive:118": 34,
+        "zone:receive:119": 12,
+        "zone:receive:109": 16,
+        "zone:send:None": 1,
+        "zone:send:166": 2,
+        "zone:receive:167": 1,
+        "zone:receive:176": 1
+      }
+    },
+    "js_errors": []
+  },
+  "destination_visibility": {
+    "mode": "standalone",
+    "ready": true,
+    "connected": true,
+    "phase": "online",
+    "epoch": 1,
+    "retry": 0,
+    "world": {
+      "map": "111",
+      "clock": {
+        "server_tick": 146031756,
+        "received_ms": 1982159713.548375,
+        "source": "map_entry"
+      },
+      "player": {
+        "entity_id": 22,
+        "name": "arlen1707",
+        "type": 0,
+        "cell": [
+          128,
+          113
+        ],
+        "level": 200,
+        "budget": 5,
+        "stats": [
+          0,
+          1116,
+          907,
+          716,
+          705,
+          153,
+          83,
+          235,
+          239,
+          0,
+          39543,
+          915,
+          39543,
+          915
+        ],
+        "appearance": 17,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": []
+      },
+      "pets": {
+        "0:0": {
+          "storage": 0,
+          "slot": 0,
+          "resource": 1318,
+          "name": "樱子",
+          "budget": 0,
+          "stats": [
+            0,
+            379,
+            279,
+            332,
+            294,
+            192,
+            122,
+            369,
+            1313,
+            444,
+            41289,
+            334,
+            60724,
+            705
+          ]
+        },
+        "0:1": {
+          "storage": 0,
+          "slot": 1,
+          "resource": 2035,
+          "name": "异次元简",
+          "budget": 0,
+          "stats": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            712,
+            65535,
+            1083
+          ]
+        },
+        "0:2": {
+          "storage": 0,
+          "slot": 2,
+          "resource": 2034,
+          "name": "异次元波伊",
+          "budget": 0,
+          "stats": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            712,
+            65535,
+            1083
+          ]
+        },
+        "1:0": {
+          "storage": 1,
+          "slot": 0,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            10785,
+            104,
+            65535,
+            211
+          ]
+        },
+        "1:1": {
+          "storage": 1,
+          "slot": 1,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            8848,
+            104,
+            65535,
+            211
+          ]
+        },
+        "1:2": {
+          "storage": 1,
+          "slot": 2,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            6208,
+            104,
+            65535,
+            211
+          ]
+        }
+      },
+      "entities": {
+        "5:3": {
+          "kind": 5,
+          "id": 3,
+          "direction": 0,
+          "resource": 75,
+          "budget": 1,
+          "status": 0,
+          "cell": [
+            138,
+            89
+          ],
+          "level": 1,
+          "key": "5:3"
+        },
+        "5:6": {
+          "kind": 5,
+          "id": 6,
+          "direction": 0,
+          "resource": 281,
+          "budget": 1,
+          "status": 0,
+          "cell": [
+            133,
+            89
+          ],
+          "level": 1,
+          "key": "5:6"
+        },
+        "5:8": {
+          "kind": 5,
+          "id": 8,
+          "direction": 0,
+          "resource": 960,
+          "budget": 1,
+          "status": 0,
+          "cell": [
+            118,
+            89
+          ],
+          "level": 1,
+          "key": "5:8"
+        }
+      },
+      "initial_sections": {
+        "0x68": {
+          "bytes": 366,
+          "payload_hex": "1100ac0301000000ee2c250000000191216000000000000000000002b31f06000000000000000000038305010000006e6611000000048405010000006e6611000000071a0401000000ee2c2500000008811001000000ee1410000000093405010000000000000000000aaa00010000000000000000000ba20ee30300000807000000000c1b0401000000ee2c250000000d0304570000000000000000000efa035e0000000000000000000f6c030a00000000000000000010a31101000000c0a80000000012780edc030000000000000000177d0e01000000a08c000000000b0163240100080a0b712700c218022b230100080a00000000c2180329230100080a55712700c218042e230100080a00000000c218052f230100080a00000000c218062c230100080a00000000c218072a230100080a00000000c218082a230100080a00000000c218092d230100080a00000000c2180a2d230100080a00000000c2180b0d2501000000619700000000"
+        },
+        "0x4a": {
+          "bytes": 145,
+          "payload_hex": "1201073c000618061802073c000618061803052d0006180618040669000618061805074b00061806180605460006180618070532000618061808054100061806180b011400061806180c022d00061806180d022d000618061817034b000618061818034b000618061819033f00061806181a024100061806181b033f00061806181c033f00061806181d02410006180618"
+        },
+        "0x46": {
+          "bytes": 2,
+          "payload_hex": "5a00"
+        },
+        "0x44": {
+          "bytes": 21,
+          "payload_hex": "0a0000000000000000000000000000000000000000"
+        },
+        "0xce": {
+          "bytes": 2,
+          "payload_hex": "0000"
+        }
+      }
+    },
+    "characters": [
+      {
+        "slot": 0,
+        "name": "arlen1707",
+        "type": 0,
+        "level": 200,
+        "stats": [
+          8569,
+          9315,
+          9001
+        ],
+        "status": 0,
+        "status_time": 604800,
+        "pets": [
+          {
+            "slot": 0,
+            "resource": 1318
+          },
+          {
+            "slot": 1,
+            "resource": 2035
+          },
+          {
+            "slot": 2,
+            "resource": 2034
+          }
+        ]
+      }
+    ],
+    "latest": [
+      {
+        "slot": 0,
+        "cell": [
+          132,
+          101
+        ],
+        "target": [
+          132,
+          100
+        ],
+        "deadline": 146034279,
+        "budget": 5,
+        "received_ms": 1982162183.152375,
+        "delay_ms": 0,
+        "request_id": 55,
+        "rtt_ms": 114.86691689491272
+      },
+      {
+        "slot": 1,
+        "cell": [
+          132,
+          102
+        ],
+        "target": [
+          132,
+          101
+        ],
+        "deadline": 146034279,
+        "budget": 5,
+        "received_ms": 1982162200.7165,
+        "delay_ms": 0,
+        "request_id": 55,
+        "rtt_ms": 132.43104195594788
+      },
+      {
+        "slot": 2,
+        "cell": [
+          132,
+          103
+        ],
+        "target": [
+          132,
+          102
+        ],
+        "deadline": 146034279,
+        "budget": 5,
+        "received_ms": 1982162201.055208,
+        "delay_ms": 0,
+        "request_id": 55,
+        "rtt_ms": 132.76974987983704
+      },
+      {
+        "slot": 3,
+        "cell": [
+          132,
+          104
+        ],
+        "target": [
+          132,
+          103
+        ],
+        "deadline": 146034279,
+        "budget": 5,
+        "received_ms": 1982162201.197708,
+        "delay_ms": 0,
+        "request_id": 55,
+        "rtt_ms": 132.9122498035431
+      }
+    ],
+    "bridge_ms": 1982162414.407416,
+    "map": "111",
+    "delay_ms": 0,
+    "pending": null,
+    "metrics": [
+      {
+        "request_id": 25,
+        "rtt_ms": 42.7670841217041,
+        "received_ms": 1982159841.3545,
+        "server_tick": 146031937,
+        "source": "standalone"
+      },
+      {
+        "request_id": 37,
+        "rtt_ms": 69.33979105949402,
+        "received_ms": 1982160609.648416,
+        "server_tick": 146032702,
+        "source": "standalone"
+      },
+      {
+        "request_id": 46,
+        "rtt_ms": 34.7419159412384,
+        "received_ms": 1982161362.320791,
+        "server_tick": 146033458,
+        "source": "standalone"
+      },
+      {
+        "request_id": 55,
+        "rtt_ms": 114.86691689491272,
+        "received_ms": 1982162183.152375,
+        "server_tick": 146034279,
+        "source": "standalone"
+      }
+    ],
+    "last_event_id": 63,
+    "dropped_old_updates": 0,
+    "transition": null,
+    "transitions": [],
+    "dialog": null,
+    "packet_counts": {
+      "login:send:10": 1,
+      "login:receive:11": 1,
+      "login:send:21": 1,
+      "login:receive:22": 1,
+      "login:send:27": 1,
+      "login:receive:28": 1,
+      "manager:send:0": 1,
+      "manager:receive:7": 1,
+      "manager:receive:0": 1,
+      "manager:send:2": 1,
+      "manager:receive:2": 1,
+      "manager:send:6": 1,
+      "manager:receive:9": 1,
+      "manager:receive:6": 1,
+      "zone:receive:101": 1,
+      "zone:send:100": 1,
+      "zone:receive:188": 36,
+      "zone:receive:102": 1,
+      "zone:receive:67": 1,
+      "zone:receive:103": 6,
+      "zone:receive:104": 1,
+      "zone:receive:74": 1,
+      "zone:receive:70": 1,
+      "zone:receive:68": 1,
+      "zone:receive:206": 1,
+      "zone:send:105": 1,
+      "zone:receive:189": 4,
+      "zone:send:114": 4,
+      "zone:receive:117": 4,
+      "zone:receive:118": 12,
+      "zone:receive:106": 3,
+      "zone:receive:119": 2
+    }
+  },
+  "expected_npcs": {
+    "75": [
+      138,
+      89
+    ],
+    "281": [
+      133,
+      89
+    ],
+    "960": [
+      118,
+      89
+    ]
+  },
+  "destination_moves": [
+    {
+      "target": [
+        129,
+        109
+      ],
+      "metric": {
+        "request_id": 25,
+        "rtt_ms": 42.7670841217041,
+        "received_ms": 1982159841.3545,
+        "server_tick": 146031937
+      }
+    },
+    {
+      "target": [
+        131,
+        105
+      ],
+      "metric": {
+        "request_id": 37,
+        "rtt_ms": 69.33979105949402,
+        "received_ms": 1982160609.648416,
+        "server_tick": 146032702
+      }
+    },
+    {
+      "target": [
+        132,
+        101
+      ],
+      "metric": {
+        "request_id": 46,
+        "rtt_ms": 34.7419159412384,
+        "received_ms": 1982161362.320791,
+        "server_tick": 146033458
+      }
+    },
+    {
+      "target": [
+        132,
+        100
+      ],
+      "metric": {
+        "request_id": 55,
+        "rtt_ms": 114.86691689491272,
+        "received_ms": 1982162183.152375,
+        "server_tick": 146034279
+      }
+    },
+    {
+      "target": [
+        135,
+        100
+      ],
+      "metric": {
+        "request_id": 64,
+        "rtt_ms": 35.95004105567932,
+        "received_ms": 1982162471.086666,
+        "server_tick": 146034564
+      }
+    },
+    {
+      "target": [
+        132,
+        100
+      ],
+      "metric": {
+        "request_id": 73,
+        "rtt_ms": 43.53683400154114,
+        "received_ms": 1982163062.468625,
+        "server_tick": 146035159
+      }
+    },
+    {
+      "target": [
+        135,
+        100
+      ],
+      "metric": {
+        "request_id": 123,
+        "rtt_ms": 37.56679177284241,
+        "received_ms": 1982168259.418208,
+        "server_tick": 146040355
+      }
+    },
+    {
+      "target": [
+        132,
+        100
+      ],
+      "metric": {
+        "request_id": 130,
+        "rtt_ms": 33.598999977111816,
+        "received_ms": 1982168817.335958,
+        "server_tick": 146040913
+      }
+    }
+  ],
+  "recovered": {
+    "mode": "standalone",
+    "ready": true,
+    "connected": true,
+    "phase": "online",
+    "epoch": 3,
+    "retry": 2,
+    "world": {
+      "map": "111",
+      "clock": {
+        "server_tick": 146040241,
+        "received_ms": 1982168147.703166,
+        "source": "map_entry"
+      },
+      "player": {
+        "entity_id": 22,
+        "name": "arlen1707",
+        "type": 0,
+        "cell": [
+          132,
+          100
+        ],
+        "level": 200,
+        "budget": 5,
+        "stats": [
+          0,
+          1116,
+          907,
+          716,
+          705,
+          153,
+          83,
+          235,
+          239,
+          0,
+          39543,
+          915,
+          39543,
+          915
+        ],
+        "appearance": 17,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": []
+      },
+      "pets": {
+        "0:0": {
+          "storage": 0,
+          "slot": 0,
+          "resource": 1318,
+          "name": "樱子",
+          "budget": 0,
+          "stats": [
+            0,
+            379,
+            279,
+            332,
+            294,
+            192,
+            122,
+            369,
+            1313,
+            444,
+            41289,
+            334,
+            60724,
+            705
+          ]
+        },
+        "0:1": {
+          "storage": 0,
+          "slot": 1,
+          "resource": 2035,
+          "name": "异次元简",
+          "budget": 0,
+          "stats": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            712,
+            65535,
+            1083
+          ]
+        },
+        "0:2": {
+          "storage": 0,
+          "slot": 2,
+          "resource": 2034,
+          "name": "异次元波伊",
+          "budget": 0,
+          "stats": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            712,
+            65535,
+            1083
+          ]
+        },
+        "1:0": {
+          "storage": 1,
+          "slot": 0,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            10785,
+            104,
+            65535,
+            211
+          ]
+        },
+        "1:1": {
+          "storage": 1,
+          "slot": 1,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            8848,
+            104,
+            65535,
+            211
+          ]
+        },
+        "1:2": {
+          "storage": 1,
+          "slot": 2,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            6208,
+            104,
+            65535,
+            211
+          ]
+        }
+      },
+      "entities": {
+        "5:8": {
+          "kind": 5,
+          "id": 8,
+          "direction": 0,
+          "resource": 960,
+          "budget": 1,
+          "status": 0,
+          "cell": [
+            118,
+            89
+          ],
+          "level": 1,
+          "key": "5:8"
+        },
+        "5:6": {
+          "kind": 5,
+          "id": 6,
+          "direction": 0,
+          "resource": 281,
+          "budget": 1,
+          "status": 0,
+          "cell": [
+            133,
+            89
+          ],
+          "level": 1,
+          "key": "5:6"
+        },
+        "5:3": {
+          "kind": 5,
+          "id": 3,
+          "direction": 0,
+          "resource": 75,
+          "budget": 1,
+          "status": 0,
+          "cell": [
+            138,
+            89
+          ],
+          "level": 1,
+          "key": "5:3"
+        }
+      },
+      "initial_sections": {
+        "0x68": {
+          "bytes": 366,
+          "payload_hex": "1100ac0301000000e52c250000000191216000000000000000000002b31f060000000000000000000383050100000065661100000004840501000000656611000000071a0401000000e52c2500000008811001000000e51410000000093405010000000000000000000aaa00010000000000000000000ba20ee30300000807000000000c1b0401000000e52c250000000d0304570000000000000000000efa035e0000000000000000000f6c030a00000000000000000010a31101000000c0a80000000012780edc030000000000000000177d0e01000000a08c000000000b0163240100080a07712700c218022b230100080a00000000c2180329230100080a51712700c218042e230100080a00000000c218052f230100080a00000000c218062c230100080a00000000c218072a230100080a00000000c218082a230100080a00000000c218092d230100080a00000000c2180a2d230100080a00000000c2180b0d25010000005d9700000000"
+        },
+        "0x4a": {
+          "bytes": 145,
+          "payload_hex": "1201073c000618061802073c000618061803052d0006180618040669000618061805074b00061806180605460006180618070532000618061808054100061806180b011400061806180c022d00061806180d022d000618061817034b000618061818034b000618061819033f00061806181a024100061806181b033f00061806181c033f00061806181d02410006180618"
+        },
+        "0x46": {
+          "bytes": 2,
+          "payload_hex": "5a00"
+        },
+        "0x44": {
+          "bytes": 21,
+          "payload_hex": "0a0000000000000000000000000000000000000000"
+        },
+        "0xce": {
+          "bytes": 2,
+          "payload_hex": "0000"
+        }
+      }
+    },
+    "characters": [
+      {
+        "slot": 0,
+        "name": "arlen1707",
+        "type": 0,
+        "level": 200,
+        "stats": [
+          8569,
+          9315,
+          9001
+        ],
+        "status": 0,
+        "status_time": 604800,
+        "pets": [
+          {
+            "slot": 0,
+            "resource": 1318
+          },
+          {
+            "slot": 1,
+            "resource": 2035
+          },
+          {
+            "slot": 2,
+            "resource": 2034
+          }
+        ]
+      }
+    ],
+    "latest": [
+      {
+        "slot": 0,
+        "cell": [
+          132,
+          100
+        ],
+        "target": [
+          132,
+          100
+        ],
+        "budget": 5,
+        "deadline": 146040241,
+        "received_ms": 1982168147.703166,
+        "delay_ms": 0
+      },
+      {
+        "slot": 1,
+        "cell": [
+          132,
+          100
+        ],
+        "target": [
+          132,
+          100
+        ],
+        "budget": 0,
+        "deadline": 146040241,
+        "received_ms": 1982168148.675083,
+        "delay_ms": 0
+      },
+      {
+        "slot": 2,
+        "cell": [
+          132,
+          100
+        ],
+        "target": [
+          132,
+          100
+        ],
+        "budget": 0,
+        "deadline": 146040241,
+        "received_ms": 1982168148.807958,
+        "delay_ms": 0
+      },
+      {
+        "slot": 3,
+        "cell": [
+          132,
+          100
+        ],
+        "target": [
+          132,
+          100
+        ],
+        "budget": 0,
+        "deadline": 146040241,
+        "received_ms": 1982168148.933916,
+        "delay_ms": 0
+      }
+    ],
+    "bridge_ms": 1982168199.099833,
+    "map": "111",
+    "delay_ms": 0,
+    "pending": null,
+    "metrics": [],
+    "last_event_id": 122,
+    "dropped_old_updates": 0,
+    "transition": null,
+    "transitions": [],
+    "dialog": null,
+    "packet_counts": {
+      "login:send:10": 1,
+      "login:receive:11": 1,
+      "login:send:21": 1,
+      "login:receive:22": 1,
+      "login:send:27": 1,
+      "login:receive:28": 1,
+      "manager:send:0": 1,
+      "manager:receive:7": 1,
+      "manager:receive:0": 1,
+      "manager:send:2": 1,
+      "manager:receive:2": 1,
+      "manager:send:6": 1,
+      "manager:receive:9": 1,
+      "manager:receive:6": 1,
+      "zone:receive:101": 1,
+      "zone:send:100": 1,
+      "zone:receive:188": 36,
+      "zone:receive:102": 1,
+      "zone:receive:67": 1,
+      "zone:receive:103": 6,
+      "zone:receive:104": 1,
+      "zone:receive:74": 1,
+      "zone:receive:70": 1,
+      "zone:receive:68": 1,
+      "zone:receive:206": 1,
+      "zone:send:105": 1,
+      "zone:receive:106": 3,
+      "zone:receive:189": 4
+    }
+  },
+  "stale_request_rejected": "地图或会话已变化，请重新同步后操作",
+  "reload_keeps_map": true,
+  "final": {
+    "mode": "standalone",
+    "ready": true,
+    "connected": true,
+    "phase": "online",
+    "epoch": 3,
+    "retry": 2,
+    "world": {
+      "map": "111",
+      "clock": {
+        "server_tick": 146040241,
+        "received_ms": 1982168147.703166,
+        "source": "map_entry"
+      },
+      "player": {
+        "entity_id": 22,
+        "name": "arlen1707",
+        "type": 0,
+        "cell": [
+          132,
+          100
+        ],
+        "level": 200,
+        "budget": 5,
+        "stats": [
+          0,
+          1116,
+          907,
+          716,
+          705,
+          153,
+          83,
+          235,
+          239,
+          0,
+          39543,
+          915,
+          39543,
+          915
+        ],
+        "appearance": 17,
+        "guild": {
+          "id": 0,
+          "name": "",
+          "rank": 0
+        },
+        "effects": []
+      },
+      "pets": {
+        "0:0": {
+          "storage": 0,
+          "slot": 0,
+          "resource": 1318,
+          "name": "樱子",
+          "budget": 0,
+          "stats": [
+            0,
+            379,
+            279,
+            332,
+            294,
+            192,
+            122,
+            369,
+            1313,
+            444,
+            41289,
+            334,
+            60724,
+            705
+          ]
+        },
+        "0:1": {
+          "storage": 0,
+          "slot": 1,
+          "resource": 2035,
+          "name": "异次元简",
+          "budget": 0,
+          "stats": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            712,
+            65535,
+            1083
+          ]
+        },
+        "0:2": {
+          "storage": 0,
+          "slot": 2,
+          "resource": 2034,
+          "name": "异次元波伊",
+          "budget": 0,
+          "stats": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            712,
+            65535,
+            1083
+          ]
+        },
+        "1:0": {
+          "storage": 1,
+          "slot": 0,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            10785,
+            104,
+            65535,
+            211
+          ]
+        },
+        "1:1": {
+          "storage": 1,
+          "slot": 1,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            8848,
+            104,
+            65535,
+            211
+          ]
+        },
+        "1:2": {
+          "storage": 1,
+          "slot": 2,
+          "resource": 543,
+          "name": "卡鲁昆",
+          "budget": 3,
+          "stats": [
+            0,
+            201,
+            200,
+            202,
+            201,
+            42,
+            42,
+            135,
+            1079,
+            402,
+            6208,
+            104,
+            65535,
+            211
+          ]
+        }
+      },
+      "entities": {
+        "5:8": {
+          "kind": 5,
+          "id": 8,
+          "direction": 0,
+          "resource": 960,
+          "budget": 1,
+          "status": 0,
+          "cell": [
+            118,
+            89
+          ],
+          "level": 1,
+          "key": "5:8"
+        },
+        "5:6": {
+          "kind": 5,
+          "id": 6,
+          "direction": 0,
+          "resource": 281,
+          "budget": 1,
+          "status": 0,
+          "cell": [
+            133,
+            89
+          ],
+          "level": 1,
+          "key": "5:6"
+        },
+        "5:3": {
+          "kind": 5,
+          "id": 3,
+          "direction": 0,
+          "resource": 75,
+          "budget": 1,
+          "status": 0,
+          "cell": [
+            138,
+            89
+          ],
+          "level": 1,
+          "key": "5:3"
+        }
+      },
+      "initial_sections": {
+        "0x68": {
+          "bytes": 366,
+          "payload_hex": "1100ac0301000000e52c250000000191216000000000000000000002b31f060000000000000000000383050100000065661100000004840501000000656611000000071a0401000000e52c2500000008811001000000e51410000000093405010000000000000000000aaa00010000000000000000000ba20ee30300000807000000000c1b0401000000e52c250000000d0304570000000000000000000efa035e0000000000000000000f6c030a00000000000000000010a31101000000c0a80000000012780edc030000000000000000177d0e01000000a08c000000000b0163240100080a07712700c218022b230100080a00000000c2180329230100080a51712700c218042e230100080a00000000c218052f230100080a00000000c218062c230100080a00000000c218072a230100080a00000000c218082a230100080a00000000c218092d230100080a00000000c2180a2d230100080a00000000c2180b0d25010000005d9700000000"
+        },
+        "0x4a": {
+          "bytes": 145,
+          "payload_hex": "1201073c000618061802073c000618061803052d0006180618040669000618061805074b00061806180605460006180618070532000618061808054100061806180b011400061806180c022d00061806180d022d000618061817034b000618061818034b000618061819033f00061806181a024100061806181b033f00061806181c033f00061806181d02410006180618"
+        },
+        "0x46": {
+          "bytes": 2,
+          "payload_hex": "5a00"
+        },
+        "0x44": {
+          "bytes": 21,
+          "payload_hex": "0a0000000000000000000000000000000000000000"
+        },
+        "0xce": {
+          "bytes": 2,
+          "payload_hex": "0000"
+        }
+      }
+    },
+    "characters": [
+      {
+        "slot": 0,
+        "name": "arlen1707",
+        "type": 0,
+        "level": 200,
+        "stats": [
+          8569,
+          9315,
+          9001
+        ],
+        "status": 0,
+        "status_time": 604800,
+        "pets": [
+          {
+            "slot": 0,
+            "resource": 1318
+          },
+          {
+            "slot": 1,
+            "resource": 2035
+          },
+          {
+            "slot": 2,
+            "resource": 2034
+          }
+        ]
+      }
+    ],
+    "latest": [
+      {
+        "slot": 0,
+        "cell": [
+          135,
+          100
+        ],
+        "target": [
+          132,
+          100
+        ],
+        "deadline": 146040913,
+        "budget": 5,
+        "received_ms": 1982168817.335958,
+        "delay_ms": 0,
+        "request_id": 130,
+        "rtt_ms": 33.598999977111816
+      },
+      {
+        "slot": 1,
+        "cell": [
+          134,
+          100
+        ],
+        "target": [
+          133,
+          100
+        ],
+        "deadline": 146040913,
+        "budget": 5,
+        "received_ms": 1982168834.00325,
+        "delay_ms": 0,
+        "request_id": 130,
+        "rtt_ms": 50.26629185676575
+      },
+      {
+        "slot": 2,
+        "cell": [
+          133,
+          100
+        ],
+        "target": [
+          134,
+          100
+        ],
+        "deadline": 146040913,
+        "budget": 5,
+        "received_ms": 1982168834.373291,
+        "delay_ms": 0,
+        "request_id": 130,
+        "rtt_ms": 50.636332988739014
+      },
+      {
+        "slot": 3,
+        "cell": [
+          132,
+          100
+        ],
+        "target": [
+          135,
+          100
+        ],
+        "deadline": 146040913,
+        "budget": 5,
+        "received_ms": 1982168834.512916,
+        "delay_ms": 0,
+        "request_id": 130,
+        "rtt_ms": 50.77595806121826
+      }
+    ],
+    "bridge_ms": 1982169840.246708,
+    "map": "111",
+    "delay_ms": 0,
+    "pending": null,
+    "metrics": [
+      {
+        "request_id": 123,
+        "rtt_ms": 37.56679177284241,
+        "received_ms": 1982168259.418208,
+        "server_tick": 146040355,
+        "source": "standalone"
+      },
+      {
+        "request_id": 130,
+        "rtt_ms": 33.598999977111816,
+        "received_ms": 1982168817.335958,
+        "server_tick": 146040913,
+        "source": "standalone"
+      }
+    ],
+    "last_event_id": 138,
+    "dropped_old_updates": 0,
+    "transition": null,
+    "transitions": [],
+    "dialog": null,
+    "packet_counts": {
+      "login:send:10": 1,
+      "login:receive:11": 1,
+      "login:send:21": 1,
+      "login:receive:22": 1,
+      "login:send:27": 1,
+      "login:receive:28": 1,
+      "manager:send:0": 1,
+      "manager:receive:7": 1,
+      "manager:receive:0": 1,
+      "manager:send:2": 1,
+      "manager:receive:2": 1,
+      "manager:send:6": 1,
+      "manager:receive:9": 1,
+      "manager:receive:6": 1,
+      "zone:receive:101": 1,
+      "zone:send:100": 1,
+      "zone:receive:188": 36,
+      "zone:receive:102": 1,
+      "zone:receive:67": 1,
+      "zone:receive:103": 6,
+      "zone:receive:104": 1,
+      "zone:receive:74": 1,
+      "zone:receive:70": 1,
+      "zone:receive:68": 1,
+      "zone:receive:206": 1,
+      "zone:send:105": 1,
+      "zone:receive:106": 3,
+      "zone:receive:189": 4,
+      "zone:send:114": 2,
+      "zone:receive:117": 2,
+      "zone:receive:118": 5
+    }
+  },
+  "js_errors": []
+}

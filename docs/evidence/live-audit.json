@@ -1,0 +1,202 @@
+{
+  "date": "2026-12-06",
+  "checks": [
+    {
+      "request_id": 22,
+      "entities_confirmed": 4,
+      "all_targets_reached": true,
+      "delay_ms": 0,
+      "actual_delivery_delay_ms": [
+        0.565500020980835,
+        0.9987499713897705,
+        0.9500420093536377,
+        0.9320418834686279
+      ],
+      "catchup_budgets": []
+    },
+    {
+      "request_id": 32,
+      "entities_confirmed": 4,
+      "all_targets_reached": true,
+      "delay_ms": 0,
+      "actual_delivery_delay_ms": [
+        0.49341607093811035,
+        0.6562080383300781,
+        0.6235840320587158,
+        0.6131670475006104
+      ],
+      "catchup_budgets": []
+    },
+    {
+      "request_id": 42,
+      "entities_confirmed": 4,
+      "all_targets_reached": true,
+      "delay_ms": 0,
+      "actual_delivery_delay_ms": [
+        0.3842921257019043,
+        0.6814169883728027,
+        0.4795408248901367,
+        0.43774986267089844
+      ],
+      "catchup_budgets": []
+    },
+    {
+      "request_id": 52,
+      "entities_confirmed": 4,
+      "all_targets_reached": true,
+      "delay_ms": 0,
+      "actual_delivery_delay_ms": [
+        0.663707971572876,
+        1.2084169387817383,
+        1.0257501602172852,
+        0.7612080574035645
+      ],
+      "catchup_budgets": []
+    },
+    {
+      "request_id": 62,
+      "entities_confirmed": 4,
+      "all_targets_reached": true,
+      "delay_ms": 0,
+      "actual_delivery_delay_ms": [
+        0.4200420379638672,
+        0.6353750228881836,
+        0.4871251583099365,
+        0.6152079105377197
+      ],
+      "catchup_budgets": []
+    },
+    {
+      "request_id": 72,
+      "entities_confirmed": 4,
+      "all_targets_reached": true,
+      "delay_ms": 0,
+      "actual_delivery_delay_ms": [
+        0.4406249523162842,
+        0.5759999752044678,
+        0.4002089500427246,
+        0.4462919235229492
+      ],
+      "catchup_budgets": []
+    },
+    {
+      "request_id": 82,
+      "entities_confirmed": 4,
+      "all_targets_reached": true,
+      "delay_ms": 250,
+      "actual_delivery_delay_ms": [
+        251.67799997329712,
+        252.04912495613098,
+        251.89579105377197,
+        251.85229110717773
+      ],
+      "catchup_budgets": []
+    },
+    {
+      "request_id": 92,
+      "entities_confirmed": 4,
+      "all_targets_reached": true,
+      "delay_ms": 250,
+      "actual_delivery_delay_ms": [
+        251.53749990463257,
+        251.0810408592224,
+        251.72729206085205,
+        252.0028748512268
+      ],
+      "catchup_budgets": []
+    },
+    {
+      "request_id": 102,
+      "entities_confirmed": 4,
+      "all_targets_reached": true,
+      "delay_ms": 750,
+      "actual_delivery_delay_ms": [
+        752.3458340167999,
+        752.406124830246,
+        752.4089579582214,
+        752.4264998435974
+      ],
+      "catchup_budgets": [
+        7,
+        5
+      ]
+    },
+    {
+      "request_id": 112,
+      "entities_confirmed": 4,
+      "all_targets_reached": true,
+      "delay_ms": 750,
+      "actual_delivery_delay_ms": [
+        751.6011672019958,
+        751.1462500095367,
+        751.0447909832001,
+        751.1306660175323
+      ],
+      "catchup_budgets": []
+    },
+    {
+      "request_id": 122,
+      "entities_confirmed": 4,
+      "all_targets_reached": true,
+      "delay_ms": 1500,
+      "actual_delivery_delay_ms": [
+        1501.7135000228882,
+        1501.774540901184,
+        1501.7380418777466,
+        1501.7789587974548
+      ],
+      "catchup_budgets": [
+        24,
+        5,
+        5
+      ]
+    },
+    {
+      "request_id": 132,
+      "entities_confirmed": 4,
+      "all_targets_reached": true,
+      "delay_ms": 1500,
+      "actual_delivery_delay_ms": [
+        1501.8495001792908,
+        1501.9291670322418,
+        1502.0160841941833,
+        1502.1245000362396
+      ],
+      "catchup_budgets": []
+    }
+  ],
+  "browser_requests": 12,
+  "entity_confirmations": 48,
+  "native_control_after_injection": {
+    "request_ids": [
+      142,
+      151
+    ],
+    "all_four_confirmed": true,
+    "final_target": [
+      70,
+      104
+    ]
+  },
+  "response_ms": {
+    "min": 25.53308415412903,
+    "median": 44.0140415430069,
+    "max": 138.18299984931946
+  },
+  "limitations": [
+    "Existing native login session reused",
+    "Preview-only artificial delay; no native delayed-budget measurement",
+    "One map, one speed state, short idle-to-idle routes",
+    "Movement-confirmation clock estimate; full map-entry synchronization not decoded"
+  ],
+  "sha256": {
+    "output/live-validation.json": "56d80335bd473275bd32e51ec738344dc3c63c76d6bcf664171f9ab50a364e55",
+    "research/runtime/live-events.ndjson": "0ac1551d71b4f4c55a3970e9e572f79e67262f15eed4cb1975fe5dbb8550595d",
+    "output/navigation.js": "b19cdc64e5865127f666e4cf0626030ce1d4ee655a68e4ee8383978a79a6d728",
+    "output/live-connection.js": "d2e10e893184064ab24894915b2c057dae7cb037827d907dab66cd959acedfb5",
+    "output/world-player.js": "29e244b1e9beb10a0d62fb74d1eb7f4e0fee8c1f23e4dd60936a9b8e009ae44a",
+    "live/protocol.py": "d020533e47da6110ae1c55d3c4aa90332973c480972efad1176c4682ae591135",
+    "live/bridge.py": "0154c70ae168211684710a50a410f84b0d69d079dd75eb06305311c387a684e7",
+    "live/cipher-table.json": "6518eedc5346ad3f3bd07fe051a7235e63a5a18888cec212fb1b2fb071927792"
+  }
+}

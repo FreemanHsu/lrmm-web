@@ -1,0 +1,23 @@
+# Local configuration and credentials
+config.local.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+var/
+client-data/
+# Generated assets, reports and screenshots are local cache; source files below are versioned.
+web/*
+!web/animation.html
+!web/comparison.html
+!web/gameplay-ui.js
+!web/index.html
+!web/live-connection.js
+!web/navigation.js
+!web/player.js
+!web/world-player.js

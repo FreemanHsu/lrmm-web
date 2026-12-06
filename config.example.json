@@ -1,0 +1,7 @@
+{
+  "version": 3.855,
+  "account": "REPLACE_WITH_EXISTING_ACCOUNT",
+  "password": "REPLACE_WITH_EXISTING_PASSWORD",
+  "character": "arlen1707",
+  "client_root": "/path/to/original-client"
+}

@@ -1,0 +1,39 @@
+{
+  "offline": true,
+  "switch_sequence": [
+    "111",
+    "112",
+    "057",
+    "111"
+  ],
+  "latest_load_wins": true,
+  "click_to_move": true,
+  "blocked_click": true,
+  "pet_follow": true,
+  "map_111_spawn": [
+    202,
+    115
+  ],
+  "depth_crossing": {
+    "object": 782,
+    "back": {
+      "x": 143,
+      "y": 152
+    },
+    "front": {
+      "x": 139,
+      "y": 156
+    },
+    "order": [
+      true,
+      false
+    ]
+  },
+  "map_112_objects": {
+    "objects": 1014,
+    "drawn": 73
+  },
+  "direct_map_link": true,
+  "comparison_images_loaded": true,
+  "js_errors": []
+}

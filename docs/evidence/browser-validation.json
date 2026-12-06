@@ -1,0 +1,11 @@
+{
+  "offline_file_url": true,
+  "action_direction_combinations": 120,
+  "pause": true,
+  "step": true,
+  "restart": true,
+  "mirror": true,
+  "death_direction_offset": true,
+  "rate_and_one_shot": true,
+  "js_errors": []
+}

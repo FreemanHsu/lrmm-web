@@ -1,0 +1,122 @@
+"""Independent login -> manager -> zone client. Credentials/tickets stay in memory."""
+import asyncio, contextlib, secrets, struct, time
+from pathlib import Path
+from protocol import TABLE,frame,crypt,MAX_FRAME
+from entry import servers,characters
+from settings import account
+
+PORTS={22005:34005,21286:33286,20167:33167,20168:33168}
+now=lambda:time.monotonic_ns()/1e6
+class ProtocolError(Exception): pass
+class LoginRejected(ProtocolError): pass
+
+
+class Connection:
+    def __init__(self,reader,writer,index,role,trace):
+        self.reader,self.writer,self.mix,self.role,self.trace=reader,writer,TABLE[index*2],role,trace
+        self.lock=asyncio.Lock();self.chain=None;self.envelope=b'';self.last_rx=now()
+    @classmethod
+    async def open(cls,port,index,role,trace):
+        if port not in PORTS:raise ProtocolError('Unrecognized server endpoint')
+        r,w=await asyncio.wait_for(asyncio.open_connection('127.0.0.1',PORTS[port]),5)
+        return cls(r,w,index,role,trace)
+    async def send(self,payload,wrapped=False):
+        async with self.lock:
+            body=payload
+            if wrapped and payload:
+                prefix=b''
+                if self.role=='zone':
+                    fresh=secrets.token_bytes(4)
+                    prefix=bytes([fresh[0],self.chain[3],self.chain[0],fresh[3]]) if self.chain else fresh
+                    self.chain=prefix
+                body=prefix+self.envelope+payload
+            self.writer.write(frame(body,secrets.randbelow(255)+1,self.mix));await self.writer.drain()
+            self.trace('send',self.role,payload[0]if payload else None,len(payload))
+    async def recv(self,timeout=15):
+        async def read():
+            header=await self.reader.readexactly(3);size=int.from_bytes(header[:2],'little')
+            if size>MAX_FRAME:raise ProtocolError('Oversized frame')
+            return crypt(await self.reader.readexactly(size),header[2],self.mix)
+        b=await asyncio.wait_for(read(),timeout);self.last_rx=now()
+        self.trace('receive',self.role,b[0]if b else None,len(b));return b,self.last_rx
+    async def close(self):
+        self.writer.close()
+        with contextlib.suppress(OSError):await self.writer.wait_closed()
+
+class GameClient:
+    def __init__(self,on_packet,on_phase,trace,character_name=None):
+        self.on_packet,self.on_phase,self.trace=on_packet,on_phase,trace
+        self.character_name=character_name;self.connections=[];self.zone=None;self.characters=[]
+        self.zone_port=None;self.zone_connections=0;self.handoffs=[]
+    async def connect(self):
+        version,user,password,character=account()
+        self.character_name=self.character_name or character
+        async def open(port,index,role):
+            c=await Connection.open(port,index,role,self.trace);self.connections.append(c);return c
+        self.on_phase('login')
+        login=await open(22005,100,'login')
+        await login.send(b'\x0a'+struct.pack('<f',version));b,_=await login.recv()
+        if b!=b'\x0b':raise LoginRejected('Version handshake rejected')
+        await login.send(b'\x15'+user.ljust(21,b'\0')+password.ljust(33,b'\0'))
+        b,_=await login.recv()
+        if not b or b[0]!=0x16:raise LoginRejected('Account login rejected')
+        available=[s for s in servers(b)if s['enabled']]
+        if not available:raise ProtocolError('No available game server')
+        server=available[0];await login.send(bytes([0x1b,server['id']]));b,_=await login.recv()
+        if len(b)!=9 or b[0]!=0x1c:raise LoginRejected('Server selection rejected')
+        identity=b[1:];uid=identity[:4];await login.close()
+        self.on_phase('characters')
+        manager=await open(server['port'],29,'manager');manager.envelope=uid+b'\0'
+        await manager.send(b'\0'+struct.pack('<I',0x40028f5c)+identity+user.ljust(32,b'\0'),True)
+        while True:
+            b,_=await manager.recv()
+            if not b:continue
+            if b[0]==0:
+                if len(b)!=2 or b[1]!=1:raise LoginRejected('Account is already online or manager rejected authentication')
+                await manager.send(b'\x02',True)
+            elif b[0]==2:self.characters=characters(b);break
+        chosen=next((a for a in self.characters if a['name']==self.character_name),None)
+        if chosen is None:raise LoginRejected('Configured existing character was not found')
+        self.character=chosen;slot=chosen['slot'];manager.envelope=uid+bytes([slot])
+        await manager.send(bytes([6,slot])+chosen['name'].encode('gb18030').ljust(13,b'\0'),True)
+        while True:
+            b,_=await manager.recv()
+            if b and b[0]==6:break
+        if len(b)!=13 or b[1]!=0:raise LoginRejected('Character entry rejected')
+        port=int.from_bytes(b[6:8],'little');index=b[8];ticket=b[9:13];await manager.close()
+        async def enter_zone(port,index,ticket):
+            zone=await open(port,index,'zone');self.zone=zone;zone.envelope=uid+bytes([slot])
+            self.zone_port=port;self.zone_connections+=1
+            b,_=await zone.recv()
+            if b!=b'\x65':raise ProtocolError('Missing zone challenge')
+            # The original client sends this localized protocol string at 0x402e89.
+            await zone.send(b'\x64'+uid+ticket+bytes([slot])+user+b'\0'+bytes.fromhex('bfb5c8f1')+b'\0',True)
+        self.on_phase('entering');await enter_zone(port,index,ticket)
+        heartbeat=asyncio.create_task(self.heartbeat())
+        try:
+            while True:
+                b,received=await self.zone.recv(90)
+                if not b:continue
+                await self.on_packet(b,received)
+                if b[0]==0xb1:
+                    # 0x404ee0: successful handoff carries endpoint, cipher index and ticket.
+                    if len(b)!=13 or b[1]!=1:raise ProtocolError('Map transfer rejected')
+                    destination=int.from_bytes(b[6:8],'little')
+                    if destination not in (20167,20168):raise ProtocolError('Unrecognized map-server endpoint')
+                    handoff={'from_port':self.zone_port,'to_port':destination,'received_ms':received}
+                    # No heartbeat may write to the old socket during replacement.
+                    heartbeat.cancel();await asyncio.gather(heartbeat,return_exceptions=True)
+                    await self.zone.close()
+                    await enter_zone(destination,b[8],b[9:13])
+                    handoff['authenticated_ms']=now();self.handoffs.append(handoff)
+                    heartbeat=asyncio.create_task(self.heartbeat())
+        finally:
+            heartbeat.cancel();await asyncio.gather(heartbeat,return_exceptions=True)
+    async def heartbeat(self):
+        while True:
+            await asyncio.sleep(30);await self.zone.send(b'')
+    async def send(self,payload):
+        if self.zone is None:raise ProtocolError('Zone connection is not ready')
+        await self.zone.send(payload,True)
+    async def close(self):
+        for c in self.connections:await c.close()

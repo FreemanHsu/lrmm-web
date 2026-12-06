@@ -1,0 +1,170 @@
+[
+  {
+    "item": 940,
+    "socket_type": 0,
+    "slot": 0,
+    "count": 1
+  },
+  {
+    "item": 8593,
+    "socket_type": 0,
+    "slot": 1,
+    "count": 96
+  },
+  {
+    "item": 8115,
+    "socket_type": 0,
+    "slot": 2,
+    "count": 6
+  },
+  {
+    "item": 1411,
+    "socket_type": 0,
+    "slot": 3,
+    "count": 1
+  },
+  {
+    "item": 1412,
+    "socket_type": 0,
+    "slot": 4,
+    "count": 1
+  },
+  {
+    "item": 1050,
+    "socket_type": 0,
+    "slot": 7,
+    "count": 1
+  },
+  {
+    "item": 4225,
+    "socket_type": 0,
+    "slot": 8,
+    "count": 1
+  },
+  {
+    "item": 1332,
+    "socket_type": 0,
+    "slot": 9,
+    "count": 1
+  },
+  {
+    "item": 170,
+    "socket_type": 0,
+    "slot": 10,
+    "count": 1
+  },
+  {
+    "item": 3746,
+    "socket_type": 0,
+    "slot": 11,
+    "count": 995
+  },
+  {
+    "item": 1051,
+    "socket_type": 0,
+    "slot": 12,
+    "count": 1
+  },
+  {
+    "item": 1027,
+    "socket_type": 0,
+    "slot": 13,
+    "count": 87
+  },
+  {
+    "item": 1018,
+    "socket_type": 0,
+    "slot": 14,
+    "count": 94
+  },
+  {
+    "item": 876,
+    "socket_type": 0,
+    "slot": 15,
+    "count": 10
+  },
+  {
+    "item": 4515,
+    "socket_type": 0,
+    "slot": 16,
+    "count": 1
+  },
+  {
+    "item": 3704,
+    "socket_type": 0,
+    "slot": 18,
+    "count": 988
+  },
+  {
+    "item": 3709,
+    "socket_type": 0,
+    "slot": 23,
+    "count": 1
+  },
+  {
+    "item": 9315,
+    "socket_type": 2,
+    "slot": 1,
+    "count": 1
+  },
+  {
+    "item": 9003,
+    "socket_type": 2,
+    "slot": 2,
+    "count": 1
+  },
+  {
+    "item": 9001,
+    "socket_type": 2,
+    "slot": 3,
+    "count": 1
+  },
+  {
+    "item": 9006,
+    "socket_type": 2,
+    "slot": 4,
+    "count": 1
+  },
+  {
+    "item": 9007,
+    "socket_type": 2,
+    "slot": 5,
+    "count": 1
+  },
+  {
+    "item": 9004,
+    "socket_type": 2,
+    "slot": 6,
+    "count": 1
+  },
+  {
+    "item": 9002,
+    "socket_type": 2,
+    "slot": 7,
+    "count": 1
+  },
+  {
+    "item": 9002,
+    "socket_type": 2,
+    "slot": 8,
+    "count": 1
+  },
+  {
+    "item": 9005,
+    "socket_type": 2,
+    "slot": 9,
+    "count": 1
+  },
+  {
+    "item": 9005,
+    "socket_type": 2,
+    "slot": 10,
+    "count": 1
+  },
+  {
+    "item": 9485,
+    "socket_type": 2,
+    "slot": 11,
+    "count": 1
+  }
+]

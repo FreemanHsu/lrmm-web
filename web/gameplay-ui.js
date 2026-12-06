@@ -1,0 +1,115 @@
+/* UI projections of server packets. No local combat or inventory outcomes. */
+'use strict';
+class GameplayUI {
+ constructor(view,ctx){
+  this.v=view;this.ctx=ctx;this.selected=null;this.selectedDrop=null;this.generation=0;this.busy=false;this.hits=[];this.attacks=new Map();this.log=[];this.fighting=new Set();this.images={};this.world=null;
+  for(const [id,a]of Object.entries(GAMEPLAY_ASSETS)){const im=new Image();im.src=a.atlas;this.images[id]=im}
+  this.icons=new Image();this.icons.src='gameplay/items.png';
+  document.getElementById('battle-attack').onclick=()=>this.run(()=>this.attack());
+  document.getElementById('battle-stop').onclick=()=>this.run(async()=>{this.generation++;await this.post('/api/stop',{});this.note('停止攻击请求已发送')});
+  document.getElementById('drop-pickup').onclick=()=>this.run(()=>this.pickup());
+  document.getElementById('monster-list').onchange=e=>{this.selected=e.target.value||null;this.paint()};
+  document.getElementById('drop-list').onchange=e=>{this.selectedDrop=e.target.value||null;this.paint()};
+  this.paint();
+ }
+ name(resource){return GAME_CATALOG.monsters[resource]?.name||`外观 ${resource}`}
+ itemName(d){return d.kind===1?`${this.name(d.item)}核心（暂不支持拾取）`:GAME_CATALOG.items[d.item]?.name||`物品 ${d.item}`}
+ async post(path,data){if(!this.v.live.ready)throw Error('连接未就绪');return this.v.live.post(path,{...data,epoch:this.v.live.epoch})}
+ async run(fn){if(this.busy)return;this.busy=true;this.paint();try{await fn()}catch(e){this.note(e.message)}finally{this.busy=false;this.paint()}}
+ note(s){document.getElementById('battle-status').textContent=s}
+ sync(world){this.generation++;this.world=world;this.selected=null;this.selectedDrop=null;this.busy=false;this.attacks.clear();this.fighting.clear();this.hits=[];this.log=[];this.paint();this.note('已从服务器重建战斗、地面物品和背包；请选择怪物。')}
+ clear(){this.sync(null);this.note('连接变化，已清除旧目标与操作；等待入图。')}
+ event(e){
+  if(e.type==='phase'){if(e.phase!=='online')this.clear();return}
+  const w=this.world;if(!w)return;
+  if(e.type==='inventory')w.inventory=e.inventory;
+  if(e.type==='inventory_delta'){if(e.item)w.inventory.pocket[e.slot]=e.item;else delete w.inventory.pocket[e.slot];this.note(`服务器确认背包槽位 ${e.slot}：${e.item?this.itemName(e.item)+' × '+e.item.count:'已清空'}`)}
+  if(e.type==='drop')w.drops[e.drop.id]=e.drop;
+  if(['drop_removed','pickup'].includes(e.type)){delete w.drops[e.drop_id];delete w.pickup_pending[e.drop_id];if(String(e.drop_id)===this.selectedDrop)this.selectedDrop=null;if(e.type==='pickup')this.note('服务器已确认拾取，地面物品已移除。')}
+  if(e.type==='pickup_requested')w.pickup_pending[e.drop_id]=true;
+  if(e.type==='pickup_unconfirmed'){delete w.pickup_pending[e.drop_id];this.note(e.message)}
+  if(e.type==='attack_requested'){w.combat.target=e.target;this.fighting.add(e.actor)}
+  if(e.type==='attack_stopped'){w.combat.target=null;this.fighting.clear()}
+  if(e.type==='entity_removed'&&e.key===this.selected){this.selected=null;w.combat.target=null;this.fighting.clear()}
+  if(e.type==='entity'&&e.entity.key===w.combat.target&&e.entity.status===1){w.combat.target=null;this.fighting.clear();this.note(`${this.name(e.entity.resource)}已死亡，攻击结束。`)}
+  if(e.type==='entity_state'){
+   const [kind,id]=e.key.split(':').map(Number);if(id===w.player.entity_id&&kind<=3){const a=kind===3?w.player:w.pets[`0:${kind}`];if(a){a.status=e.status;if(e.status===1)a.hp=0}}
+  }
+  if(e.type==='vitals'){const a=e.actor_kind===3?w.player:e.actor_kind<3?w.pets[`0:${e.actor_kind}`]:w.entities[`4:${e.entity_id}`];if(a){if(e.index===10)a.hp=e.value;if(e.index===12)a.max_hp=e.value}}
+  if(e.type==='combat'){
+   const now=performance.now();this.attacks.set(e.source,now);this.hits.push({...e,time:now});this.hits=this.hits.slice(-30);
+   const line=`${this.actorName(e.source)} → ${this.actorName(e.target)}：${e.damage?'-'+e.damage:'未造成伤害'}`;this.log.push(line);this.log=this.log.slice(-8);
+  }
+  this.paint();
+ }
+ actorName(key){const [kind,id]=key.split(':').map(Number);if(id===this.world?.player.entity_id&&kind<=3)return kind===3?'角色':`宠物 ${kind+1}`;const e=this.world?.entities[key];return e?this.name(e.resource):key}
+ async attack(){
+  const target=this.selected,e=this.world?.entities[target];if(!e||e.kind!==4||e.status===1||e.hp===0)throw Error('请选择存活的怪物');
+  this.generation++;await this.post('/api/attack',{target,actor:3});
+  if(document.getElementById('pets-attack').checked)for(const p of Object.values(this.world.pets).filter(p=>p.storage===0&&p.hp>0))await this.post('/api/attack',{target,actor:p.slot});
+  this.note('普通攻击已请求；接近、命中、伤害及死亡由服务器决定。');
+ }
+ async pickup(){
+  const id=this.selectedDrop,d=this.world?.drops[id];if(!d)throw Error('请选择仍在地面的物品');if(d.kind!==0)throw Error('本轮仅支持物品拾取，宠物核心暂未接入');
+  const generation=++this.generation,epoch=this.v.live.epoch;
+  const check=()=>{if(generation!==this.generation||epoch!==this.v.live.epoch||!this.v.live.ready)throw Error('会话或操作已变化，已取消拾取');if(!this.world?.drops[id])throw Error('物品已离开地面')};
+  this.note('正在靠近物品…');
+  for(let step=0;step<300;step++){
+   check();const s=this.v.sim;if(this.v.live.pending.size||s.player.route.length){await new Promise(r=>setTimeout(r,100));continue}
+   if(Math.max(Math.abs(s.player.cell.x-d.cell[0]),Math.abs(s.player.cell.y-d.cell[1]))<=1)break;
+   const path=this.v.nav.find(s.player.cell,{x:d.cell[0],y:d.cell[1]});if(path.status!=='ok')throw Error('无法走到物品旁');
+   let target=path.path[1];for(let i=Math.min(6,path.path.length-1);i>0;i--){const r=this.v.nav.findNative(s.player.cell,path.path[i]);if(r.status==='ok'&&r.path.length<=9){target=path.path[i];break}}
+   this.v.command(target);await new Promise(r=>setTimeout(r,250));
+  }
+  check();if(Math.max(Math.abs(this.v.sim.player.cell.x-d.cell[0]),Math.abs(this.v.sim.player.cell.y-d.cell[1]))>1)throw Error('尚未走到物品旁，请靠近后重试');
+  await this.post('/api/pickup',{drop_id:Number(id)});this.note('拾取请求已发送，等待服务器确认。');
+ }
+ paint(){
+  const $=id=>document.getElementById(id),w=this.world,ready=!!w&&this.v.live.ready;
+  const options=(id,rows,value)=>{const node=$(id),signature=JSON.stringify(rows);if(node.dataset.rows!==signature){node.replaceChildren(new Option('请选择…',''),...rows.map(([v,label])=>new Option(label,v)));node.dataset.rows=signature}node.value=value||''};
+  const monsters=Object.values(w?.entities||{}).filter(e=>e.kind===4).sort((a,b)=>a.id-b.id);
+  options('monster-list',monsters.map(e=>[e.key,`${this.name(e.resource)} #${e.id} · ${e.status===1?'死亡':e.hp+'/'+e.max_hp}`]),this.selected);
+  options('drop-list',Object.values(w?.drops||{}).map(d=>[String(d.id),`${this.itemName(d)} ×${d.count} (${d.cell})`]),this.selectedDrop);
+  const target=w?.entities[this.selected];$('target-health').textContent=target?`${this.name(target.resource)} · Lv.${target.level} · HP ${target.hp}/${target.max_hp}${target.status===1?' · 已死亡':''}`:'点击怪物或从列表选择目标';
+  $('battle-attack').disabled=!ready||this.busy||!target||target.status===1||target.hp===0||w?.player.hp===0;
+  $('battle-stop').disabled=!ready||this.busy;$('drop-pickup').disabled=!ready||this.busy||!w?.drops[this.selectedDrop]||!!w?.pickup_pending[this.selectedDrop]||w?.drops[this.selectedDrop]?.kind!==0;
+  $('actor-health').textContent=w?[`角色 ${w.player.hp}/${w.player.max_hp} · ${w.player.hp===0?'死亡':this.fighting.has(3)?'接近／攻击中':'待命'}`,...Object.values(w.pets).filter(p=>p.storage===0).map(p=>`宠物${p.slot+1} ${this.name(p.resource)} ${p.hp}/${p.max_hp} · ${p.hp===0?'死亡':this.fighting.has(p.slot)?'接近／攻击中':'跟随'}`)].join('　｜　'):'未连接真实服务器';
+  $('combat-log').textContent=this.log.join('\n')||'普通攻击结果将在这里显示';
+  const signature=JSON.stringify(w?.inventory||{});if(this.inventorySignature!==signature){this.inventorySignature=signature;this.inventory('bag-grid',w?.inventory?.pocket||{},80);this.inventory('equipment-grid',w?.inventory?.equipment||{},15);$('bag-count').textContent=`背包 ${Object.keys(w?.inventory?.pocket||{}).length}/80 · 槽位编号 0–79`}
+ }
+ inventory(id,items,count){
+  const nodes=[];for(let slot=0;slot<count;slot++){
+   const d=items[slot],node=document.createElement('div');node.className='bag-slot';node.dataset.slot=slot;const num=document.createElement('small');num.textContent=slot;node.append(num);
+   if(d){node.dataset.item=d.item;node.dataset.count=d.count;node.title=`槽位 ${slot} · ${this.itemName(d)} × ${d.count}`;const icon=document.createElement('span'),idx=GAME_CATALOG.items[d.item]?.icon;icon.className='item-icon';if(idx===undefined||idx===null){icon.textContent='?';icon.title='此物品原资源缺少图标';icon.style.backgroundImage='none'}else icon.style.backgroundPosition=`-${idx%32*40}px -${Math.floor(idx/32)*40}px`;node.append(icon);const label=document.createElement('span');label.textContent=this.itemName(d);node.append(label);const qty=document.createElement('b');qty.textContent='×'+d.count;node.append(qty)}
+   nodes.push(node);
+  }document.getElementById(id).replaceChildren(...nodes);
+ }
+ pos(key){const w=this.world;if(!w)return null;const [kind,id]=key.split(':').map(Number);if(id===w.player.entity_id&&kind<=3)return(kind===3?this.v.sim.player:this.v.sim.pets[kind])?.pos;const e=w.entities[key];return this.v.remoteActors.get(key)?.player.pos||(e&&WorldNavigation.gridToWorld(...e.cell))}
+ action(key,fallback=0){return performance.now()-(this.attacks.get(key)||-1e6)<450?2:fallback}
+ sprite(resource,a,status,key){
+  const pack=GAMEPLAY_ASSETS[resource],im=this.images[resource];if(!pack||!im?.complete||!im.naturalWidth)return false;
+  let action=status===1?5:performance.now()-(this.attacks.get(key)||-1e6)<450?2:a?.action||0;
+  const clip=pack.clips[`${action}:${a?.direction||0}`]||pack.clips['0:0'];if(!clip?.steps.length)return false;
+  let t=(a?.elapsed||performance.now())%clip.duration,frame=clip.steps.at(-1);for(const f of clip.steps){if(t<f.ms){frame=f;break}t-=f.ms}
+  const f=pack.textures[frame.texture],p=a.pos,c=this.v.camera;this.ctx.drawImage(im,f.sx,f.sy,f.w,f.h,Math.round(p.x+f.dx-c.x),Math.round(p.y+f.dy-c.y),f.w,f.h);return true;
+ }
+ pet(a,index){const p=this.world?.pets[`0:${index}`];return p&&this.sprite(p.resource,a,p.status,`${index}:${this.world.player.entity_id}`)}
+ drawEntity(e){
+  const ctx=this.ctx,c=this.v.camera,p=this.pos(e.key);if(!p)return;const x=p.x-c.x,y=p.y-c.y;
+  if(x< -180||x>1460||y< -180||y>1000)return;
+  const a=this.v.remoteActors.get(e.key)?.player||{pos:p,direction:e.direction};
+  if(this.selected===e.key){ctx.strokeStyle='#ffe191';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,32,12,0,0,Math.PI*2);ctx.stroke()}
+  if(!this.sprite(e.resource,a,e.status,e.key)){ctx.fillStyle=e.kind===5?'#71c1df':'#df9875';ctx.beginPath();ctx.arc(x,y-12,12,0,Math.PI*2);ctx.fill()}
+  ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='#162827';ctx.lineWidth=3;
+  const label=(e.kind===5?'NPC #'+e.id:this.name(e.resource))+(GAMEPLAY_ASSETS[e.resource]?'':' · 临时标记');ctx.strokeText(label,x,y+20);ctx.fillText(label,x,y+20);
+  if(e.kind===4){ctx.fillStyle='#172628';ctx.fillRect(x-28,y+25,56,5);ctx.fillStyle=e.status===1?'#777':'#e9957d';ctx.fillRect(x-28,y+25,56*Math.max(0,Math.min(1,e.hp/Math.max(1,e.max_hp))),5)}ctx.textAlign='start';
+ }
+ drawDrops(){if(!this.world)return;const ctx=this.ctx,c=this.v.camera;for(const d of Object.values(this.world.drops)){const p=WorldNavigation.gridToWorld(...d.cell),x=p.x-c.x,y=p.y-c.y;ctx.strokeStyle=String(d.id)===this.selectedDrop?'#fff0a0':'#ceba85';ctx.beginPath();ctx.ellipse(x,y,20,9,0,0,Math.PI*2);ctx.stroke();const idx=GAME_CATALOG.items[d.item]?.icon;if(d.kind===0&&idx!==undefined&&this.icons.complete)ctx.drawImage(this.icons,idx%32*40,Math.floor(idx/32)*40,40,40,x-20,y-34,40,40);else{ctx.fillStyle='#9bdfff';ctx.fillRect(x-6,y-12,12,12)}}}
+ overlay(){const now=performance.now(),ctx=this.ctx,c=this.v.camera;this.hits=this.hits.filter(e=>now-e.time<1200);for(const e of this.hits){const p=this.pos(e.target);if(!p)continue;ctx.fillStyle=e.target.startsWith('4:')?'#ffe193':'#ff9b9b';ctx.font='bold 20px system-ui';ctx.fillText(e.damage?'-'+e.damage:'MISS',p.x-c.x,p.y-c.y-60-(now-e.time)/25)}}
+ pickAt(x,y){if(!this.world||!this.v.live.ready)return false;
+  const monsters=Object.values(this.world.entities).filter(e=>e.kind===4).map(e=>({e,p:this.pos(e.key)})).filter(({p})=>p&&Math.abs(p.x-x)<32&&y>p.y-80&&y<p.y+12).sort((a,b)=>Math.abs(a.p.y-y)-Math.abs(b.p.y-y));
+  if(monsters.length){this.selected=monsters[0].e.key;this.paint();return true}
+  const drops=Object.values(this.world.drops).filter(d=>{const p=WorldNavigation.gridToWorld(...d.cell);return Math.abs(p.x-x)<24&&Math.abs(p.y-y)<30});if(drops.length){this.selectedDrop=String(drops[0].id);this.paint();return true}this.generation++;return false;
+ }
+}
+window.GameplayUI=GameplayUI;

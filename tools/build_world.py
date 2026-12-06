@@ -1,0 +1,124 @@
+"""XMP map export, matched to 1707 loader and ground drawing code.
+Never infer collision from the appearance of an image. Original files stay intact.
+"""
+import base64, hashlib, json, re, struct
+from collections import Counter
+from decode import ROOT, OUT, an, tiles
+from ina import parse_ina, resolve
+from PIL import Image
+
+
+def parse_map(data):
+    header_flag, z1, z2, width, height, tile_set, second_set = struct.unpack_from('<B4I2H', data)
+    if header_flag not in (0,3) or not (0 < width <= 256 and 0 < height <= 256) or width%2 or height%2:
+        raise ValueError('Unsupported XMP header or dimensions')
+    if len(data) < 21+width*height*5+4: raise struct.error('Truncated XMP cells')
+    cells = list(struct.iter_unpack('<BHH', data[21:21+width*height*5]))
+    ground = [cells[(x*2+1)*height+y*2+1][2] for x in range(width//2) for y in range(height//2)]
+    p = 21+width*height*5
+    count, = struct.unpack_from('<I', data, p); p += 4
+    names = [data[p+i*16:p+(i+1)*16].split(b'\0')[0].decode('ascii') for i in range(count)]; p += count*16
+    count, = struct.unpack_from('<I', data, p); p += 4
+    objects = []
+    for i in range(count):
+        record = data[p:p+34]
+        if len(record) != 34: raise ValueError('Truncated object record')
+        ref, = struct.unpack_from('<I', record, 5)
+        if ref >= len(names): raise ValueError('Object resource reference outside table')
+        if not re.fullmatch(r'mo[0-9]+\.xsr',names[ref],re.IGNORECASE): raise ValueError(f'Unsupported resource name: {names[ref]}')
+        x, y = struct.unpack_from('<ii', record, 11)
+        # 0x450ec0 resets direction to zero; 0x44fee3 writes +0x44 (speed), not +0x46.
+        action, step, speed = struct.unpack_from('<HHH', record, 19)
+        objects.append(dict(id=i, offset=p, resource='ob'+re.search(r'\d+', names[ref])[0].zfill(3),
+                            x=x, y=y, action=action, step=step, direction=0, speed=speed,
+                            # The loader copies byte 28 into its temporary +38, but
+                            # 0x431a10 never transfers it to the actual map object.
+                            # That object retains constructor 0x450e11's value 1.
+                            visible=True, file_visible=bool(record[28]), category=record[30], fade_enabled=bool(record[33]), raw=list(record)))
+        p += 34
+    return dict(header_flag=header_flag, width=width, height=height, tile_set=tile_set, second_set=second_set,
+                cells=cells, ground=ground, objects=objects, tail_offset=p, tail=data[p:])
+
+
+MAPS = {'057': {'label':'马吉利塔','spawn':[101,85],'pet_spawn':[99,85]},
+        '111': {'label':'布迈','spawn':[202,115],'pet_spawn':[201,115]},
+        '112': {'label':'象牙海岸','spawn':[25,182],'pet_spawn':[26,182]}}
+
+def build(map_id='057'):
+    if map_id not in MAPS: raise ValueError('Map needs an explicit preview spawn')
+    spec=MAPS[map_id]
+    folder=OUT if map_id=='057' else OUT/'maps'/map_id
+    folder.mkdir(parents=True,exist_ok=True)
+    prefix='' if map_id=='057' else f'maps/{map_id}/'
+    path = ROOT/'map'/f'{map_id}.xmp'; m = parse_map(path.read_bytes())
+    frames = tiles(f"{m['tile_set']}.tile")
+    atlas = Image.new('RGBA', (16*128, ((len(frames)+15)//16)*64))
+    for i, frame in enumerate(frames):
+        assert frame.width <= 128 and frame.height <= 64
+        atlas.alpha_composite(frame, (i%16*128, i//16*64))
+    assert all(0 <= n < len(frames) for n in m['ground'])
+    atlas.save(folder/'ground-atlas.png')
+    cache = {}; textures = []; unique = {}; objects = []; source_paths = {path, ROOT/'tile'/f"{m['tile_set']}.tile"}
+    for o in m['objects']:
+        name = o['resource']
+        if name not in cache:
+            ip = ROOT/'objects'/f'{name}.ina'
+            ina = parse_ina(ip)
+            # Every used map object has one enabled image layer in this fixture.
+            assert ina['enabled'] == [1,0,0,0,0,0,0,0], name
+            cache[name] = (ina, an(f'objects/{name}.an'))
+            source_paths.update([ip, ROOT/'objects'/f'{name}.an'])
+        ina, images = cache[name]
+        action = next(a for a in ina['actions'] if a['id'] == o['action'])
+        step = action['steps'][o['step']]
+        assert o['direction'] < ina['directions']
+        idx, flip = resolve(ina, action, step, 0, o['direction'])
+        assert 0 <= idx < len(images), (name, idx)
+        key = (name, idx, flip)
+        if key not in unique:
+            f = images[idx]
+            if f:
+                dx, dy, image = f
+                if flip: dx = -dx-image.width; image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            else: dx = dy = 0; image = Image.new('RGBA', (1,1))
+            unique[key] = len(textures)
+            textures.append(dict(dx=dx,dy=dy,image=image,source=f'{name}.an',frame=idx,mirror=flip))
+        if o['category'] not in (0,1,2): raise ValueError('Unknown draw category')
+        o['texture'] = unique[key]; objects.append(o)
+    # Shelf packing retains original anchor offsets, without padding each object to a giant cell.
+    x = y = row_h = 0; width = 2048
+    for t in textures:
+        im = t['image']
+        if x+im.width > width: x=0; y+=row_h+2; row_h=0
+        t.update(sx=x, sy=y, w=im.width, h=im.height)
+        x += im.width+2; row_h=max(row_h,im.height)
+    packed = Image.new('RGBA', (width,y+row_h))
+    for t in textures: packed.alpha_composite(t.pop('image'), (t['sx'],t['sy']))
+    packed.save(folder/'objects-atlas.png')
+    flags = bytes(c[0] for c in m['cells'])
+    result = dict(map=map_id,label=spec['label'],header_flag=m['header_flag'],width=m['width'],height=m['height'],tile_set=m['tile_set'],
+                  flags_b64=base64.b64encode(flags).decode(),
+                  metadata_b64=base64.b64encode(struct.pack('<'+str(m['width']*m['height'])+'H',*(c[1] for c in m['cells']))).decode(),
+                  ground=m['ground'],textures=textures,objects=objects,
+                  spawn=spec['spawn'],pet_spawn=spec['pet_spawn'],
+                  ground_atlas=prefix+'ground-atlas.png',objects_atlas=prefix+'objects-atlas.png')
+    (folder/'world.json').write_text(json.dumps(result,ensure_ascii=False,separators=(',',':')))
+    (folder/'world-data.js').write_text('window.MAP_WORLDS = window.MAP_WORLDS || {}; window.MAP_WORLDS['+json.dumps(map_id)+'] = '+json.dumps(result,ensure_ascii=False,separators=(',',':'))+';'+('window.MAP_WORLD = window.MAP_WORLDS["057"];' if map_id=='057' else '')+'\n')
+    report = dict(map=map_id,header_flag=m['header_flag'],tile_set=m['tile_set'],grid=[m['width'],m['height']],cells=len(flags),flags=dict(Counter(flags)),
+                  walkable_channel_0=sum(not (f&1) for f in flags),ground_tiles=len(m['ground']),
+                  objects=len(objects),visible_objects=sum(o['visible'] for o in objects),
+                  categories=dict(Counter(o['category'] for o in objects)),fade_enabled_objects=sum(o['fade_enabled'] for o in objects),object_resources=len(cache),
+                  object_textures=len(textures),object_refs_validated=len(objects),tail_offset=m['tail_offset'],
+                  unparsed_tail_bytes=len(m['tail']),
+                  source_sha256={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(source_paths)},
+                  limitations=['Visual and navigation validation is limited to exported maps','Map objects held at XMP initial action/step',
+                               'Fade trigger and 128/255 opacity recovered; Canvas blend differs from native RGB565 rounding; dynamic collision not implemented',
+                               'A* / no corner cutting and pet route planning remain preview policies; integer stepping recovered, runtime speed budgets not calibrated'])
+    (folder/'world-validation.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+    print(json.dumps({k:v for k,v in report.items() if k!='source_sha256'},ensure_ascii=False))
+    return result
+
+if __name__ == '__main__':
+    import argparse
+    parser=argparse.ArgumentParser();parser.add_argument('--map',default='057',choices=MAPS);args=parser.parse_args()
+    build(args.map)

@@ -1,0 +1,60 @@
+# 猎人 MM 网页客户端
+
+连接现有 1707 测试服的网页版客户端。已通过真实「独立登录 → 切图 → 普通攻击 → 怪物死亡 → 随机掉落 → 拾取 → 背包更新」，无需运行原 Windows 客户端。
+
+浏览器 Canvas/JavaScript ⇄ 本机 Python HTTP/SSE 网关 ⇄ SSH 隧道 ⇄ 现有 TCP 游戏服务。伤害、物品和存档以服务器为准。
+
+[当前进展](docs/PROGRESS.md) · [架构与目录](docs/ARCHITECTURE.md) · [协议与复现](docs/VALIDATION.md) · [仓库迁移记录](docs/MIGRATION.md)
+
+## 本机启动
+
+本机已有 `config.local.json` 和 `web/` 资源缓存，可直接：
+
+```sh
+cd /Users/jun/Repos/lrmm-web
+sh scripts/start.sh
+```
+
+打开 <http://127.0.0.1:18800>，点击「独立登录测试服」。启动依赖已可用的 SSH 别名 `mini` 与测试服；启动脚本只建立通道，不启动/修改远端游戏服务。不要同时运行旧项目的网关。退出时先点「退出并下线」，再在终端按 Ctrl+C。
+
+选怪后点击「普通攻击」；可勾选三宠共同参战。选择地面物品后「靠近并拾取」。背包编号为原协议 0–79，装备仅供查看。057 经 NPC 到 111；111 可点「步行前往象牙海岸」跨服到 112。
+
+## 新环境准备
+
+需要 Python 3.10+；构建使用 Pillow，测试还需 Node.js、Playwright 和 Chrome。网关本身仅使用 Python 标准库。
+
+```sh
+sh scripts/bootstrap.sh
+python3 scripts/setup_local.py \
+  --client-root /path/to/original-client \
+  --launcher /path/to/original-client/可改账号登陆器.bat \
+  --preview-output /path/to/previous/resource-lab/output
+```
+
+`--launcher` 可选：它仅从已有启动器导入既有账号。也可复制 `config.example.json` 为 `config.local.json`，填写现有账号并设置权限 `chmod 600 config.local.json`。`--preview-output` 可选，用带 SHA-256 的清单导入本地资源；没有缓存时重建：
+
+```sh
+.venv/bin/python tools/build_preview.py
+```
+
+`client_root` 指向包含 `data/` 和 `MixMaster.exe` 的原客户端目录，只在构建/资源解析测试时读取。日常游戏只需要生成缓存和账号配置。也可用 `LRMM_CLIENT_ROOT` 覆盖资源位置、`LRMM_CONFIG` 覆盖配置文件路径。`LRMM_SSH_HOST` 默认 mini，`LRMM_HTTP_PORT` 默认18800，`LRMM_PYTHON` 可指定 Python。
+
+## 检查
+
+```sh
+sh scripts/test.sh
+.venv/bin/python -m unittest discover -s tests/assets -v
+.venv/bin/python tests/browser/test_world_browser.py
+.venv/bin/python tests/browser/test_multimap_browser.py
+.venv/bin/python tests/browser/test_runtime_browser.py
+```
+
+`tests/unit` 无需账号、网络或原始资源。地图/动画测试需要本地生成缓存；`tests/assets` 还需要原始资源。浏览器默认使用 macOS Chrome，可通过 `LRMM_CHROME` 指定路径。
+
+`tests/browser/test_gameplay_*.py`、`test_crosszone_browser.py`、`test_standalone_browser.py` 等是**真实联网集成测试，会移动、攻击、拾取或断开当前测试角色连接**，不属于默认检查。部分历史脚本要求特定起始地图/坐标，运行前读脚本说明。不会自动创建角色、改库或调用 GM。
+
+## 版本管理范围
+
+Git 保存网页/网关源码、构建与测试工具、精选协议样本、历史验收报告和关键截图。原始客户端、生成图集/地图、账号密码、本机环境、持续抓包与日志不入库。`assets-manifest.json` 记录已验证缓存的指纹；`.gitignore` 保证 `web/` 中只有手写源文件进入版本管理。
+
+当前是本机单测试账号原型，并非公网部署版本。外观、技能和其他边界见进展文档。

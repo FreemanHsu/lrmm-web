@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+python_bin="${LRMM_PYTHON:-python3}"
+"$python_bin" -m unittest discover -s tests/unit -v
+node tests/js/test_live_connection.js
+node tests/js/test_catchup.js
+if [ -f web/world.json ]; then
+ for test_file in tests/js/test_navigation.js tests/js/test_native_behavior.js tests/js/test_multimap.js tests/js/test_runtime_calibration.js; do node "$test_file"; done
+else
+ echo 'Generated assets unavailable: skipped map/trajectory checks; import or build assets to run them.'
+fi

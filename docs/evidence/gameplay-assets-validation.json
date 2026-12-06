@@ -1,0 +1,20 @@
+{
+  "monsters": 1545,
+  "items": 4624,
+  "icon_textures": 2026,
+  "missing_icons": 17,
+  "actors": {
+    "372": "mh521",
+    "373": "mh270",
+    "374": "mh269",
+    "419": "mh537",
+    "1318": "mh766",
+    "2034": "mh735",
+    "2035": "mh731"
+  },
+  "source_sha256": {
+    "monster": "accda570e641c49c31c520dc2965e8d2e5bb0f60cb4b913b0aeee68085ea2820",
+    "item": "57e56750964343f71968dc6ad648c1bef306490dbfcc686a1aaea0ce9896d323"
+  },
+  "scope": "SCT mappings and INA actions 0..5; default INA timing, no claim of full combat-effect/attack-speed fidelity"
+}

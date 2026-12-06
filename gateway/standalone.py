@@ -1,0 +1,287 @@
+"""Loopback web gateway owning its own game session; no Windows/native relay."""
+import asyncio,copy,base64,contextlib,json,time,struct
+from pathlib import Path
+from bridge import Bridge,HTTP_PORT,ROOT,now
+from settings import WEB,RUNTIME
+from client import GameClient,ProtocolError,LoginRejected
+from entry import map_entry,pet_entry,entity_entry,npc_dialog,entity_motion
+from protocol import movement,decode_update
+from gameplay import inventory_entry,inventory_delta,ground_entry,attack_request,attack_event
+
+# These sections precede the original client's map-loaded 0x69 acknowledgment.
+REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
+class StandaloneBridge(Bridge):
+ def __init__(self,capture_packets=False):
+  super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
+  self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
+  self.desired=False;self.ready=False;self.retry=0;self.seen=set();self.loaded=False
+  self.packet_counts={};self.fault_until=0;self.request_lock=asyncio.Lock();self.move_timeout=None
+  self.dropped_old_updates=0;self.characters=[]
+  self.transition=None;self.transitions=[];self.dialog=None
+  self.capture_packets=capture_packets
+ def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
+ def set_phase(self,phase,**data):
+  self.phase=phase
+  if phase!='online':self.ready=False;self.pending=None
+  self.emit('phase',phase=phase,retry=self.retry,**data)
+ def state(self):
+  return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
+   'epoch':self.epoch,'retry':self.retry,'world':self.world,'characters':self.characters,
+   'latest':list(self.latest.values()),'bridge_ms':now(),'map':self.world['map']if self.world else None,
+   'delay_ms':self.delay_ms,'pending':self.pending,'metrics':self.metrics[-40:],
+   'last_event_id':self.serial,'dropped_old_updates':self.dropped_old_updates,
+   'transition':self.transition,'transitions':self.transitions,'dialog':self.dialog,'packet_counts':self.packet_counts,
+   'transport':{'zone_port':getattr(self.client,'zone_port',None),'zone_connections':getattr(self.client,'zone_connections',0),'handoffs':getattr(self.client,'handoffs',[])}}
+ def trace(self,direction,role,opcode,size):
+  # No packet contents, session IDs, passwords, or tickets in logs/API.
+  key=f'{role}:{direction}:{opcode}';self.packet_counts[key]=self.packet_counts.get(key,0)+1
+  if role!='zone' or opcode in (0x65,0x64,0x66,0x69,0xa6,0xa7,0xb0,0xb1):self.emit('protocol',direction=direction,role=role,opcode=opcode,bytes=size)
+ async def login(self):
+  if self.runner and not self.runner.done():return
+  self.desired=True;self.runner=asyncio.create_task(self.run_session())
+ async def logout(self):
+  self.desired=False;self.epoch+=1
+  if self.runner:
+   self.runner.cancel();await asyncio.gather(self.runner,return_exceptions=True);self.runner=None
+  self.client=None;self.world=None;self.latest={};self.metrics=[];self.delay_ms=0
+  self.set_phase('offline')
+ async def run_session(self):
+  failures=0
+  while self.desired:
+   if now()<self.fault_until:await asyncio.sleep((self.fault_until-now())/1000)
+   self.epoch+=1;self.world=None;self.latest={};self.metrics=[];self.seen=set();self.loaded=False
+   self.packet_counts={};self.pending=None;self.ready=False
+   self.dialog=None;self.transition=None
+   async def packet(b,t):
+    if self.client is client:await self.on_packet(b,t)
+   client=GameClient(packet,self.set_phase,self.trace);self.client=client
+   try:
+    await client.connect()
+   except asyncio.CancelledError:raise
+   except (OSError,EOFError,asyncio.IncompleteReadError,TimeoutError,ValueError,ProtocolError) as error:
+    was_online=self.loaded;failures=1 if was_online else failures+1;self.retry+=1
+    self.set_phase('reconnecting',reason=type(error).__name__,attempt=failures)
+   except Exception as error:
+    import traceback
+    traceback.print_exc();self.desired=False
+    self.set_phase('failed',reason='Internal '+type(error).__name__);break
+   finally:
+    await client.close()
+    if self.client is client:self.client=None
+   if failures>=6:
+    self.desired=False;self.set_phase('failed',reason='Repeated login or transport failures');break
+   if self.desired:await asyncio.sleep(min(8,2**(failures-1)))
+ def begin_transition(self,t):
+  if self.transition and not self.loaded:return
+  self.transition={'from_map':self.world['map']if self.world else None,'started_ms':t,'previous_epoch':self.epoch}
+  self.epoch+=1;self.world=None;self.latest={};self.seen=set();self.loaded=False;self.metrics=[];self.dialog=None
+  self.set_phase('transitioning');self.emit('map_leave',**self.transition)
+ async def on_packet(self,b,t):
+  # Non-authentication fixtures for reproducible map/visibility parser checks.
+  if self.capture_packets and b[0] in (0x66,0x67,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x77,0x7b,0x7c,0x85,0x87,0xbc,0xbd):
+   with (RUNTIME/'transition-packets.ndjson').open('a')as f:
+    f.write(json.dumps({'epoch':self.epoch,'received_ms':t,'data':b.hex()})+'\n')
+  if b[0] in (0xb0,0xb1):
+   self.begin_transition(t)
+   if b[0]==0xb1:self.transition['new_zone_connection']=True
+   return
+  if b[0]==0x66 and self.world:self.begin_transition(t)
+  op=b[0];self.seen.add(op)
+  if op==0x66:
+   self.world=map_entry(b,t);self.characters=self.client.characters
+   self.world.update(inventory={'pocket':{},'equipment':{}},drops={},combat={'target':None,'events':[]},pickup_pending={})
+   p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0}}
+   self.emit('entry',map=self.world['map'],cell=p['cell'],budget=p['budget'],entity_id=p['entity_id'],server_tick=self.world['clock']['server_tick'])
+  elif op==0x67 and self.world:
+   pet=pet_entry(b);pet.update(hp=pet['stats'][10],max_hp=pet['stats'][12]);key=f'{pet["storage"]}:{pet["slot"]}';self.world['pets'][key]=pet
+   if pet['storage']==0:
+    slot=pet['slot']+1;cell=self.world['player']['cell']
+    self.latest[slot]={'slot':slot,'cell':cell,'target':cell,'budget':pet['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0}
+  elif op in (0x6a,0x6b,0x6c) and self.world:
+   e=entity_entry(b);e['received_ms']=t;self.world['entities'][e['key']]=e
+   self.emit('entity',entity=dict(e))
+  elif op==0x78 and self.world:
+   motion=entity_motion(b);e=self.world['entities'].get(motion['key'])
+   if e:e.update(motion,received_ms=t);self.emit('entity',entity=dict(e))
+  elif op==0x6e and len(b)==11 and self.world:
+   identity=int.from_bytes(b[1:3],'little');e=self.world['entities'].get(f'{identity>>13}:{identity&8191}')
+   if e:
+    e.update(status=b[3],cell=list(b[4:6]),target=list(b[4:6]),received_ms=t)
+    if b[3]==1:e['hp']=0
+    self.emit('entity',entity=dict(e))
+    if b[3]==1 and self.world['combat']['target']==e['key']:self.world['combat']['target']=None
+   self.emit('entity_state',key=f'{identity>>13}:{identity&8191}',status=b[3],cell=list(b[4:6]))
+  elif op==0x6d and len(b)==3 and self.world:
+   identity=int.from_bytes(b[1:3],'little')
+   # 0x403040: same kind/id/direction packing as 0x6a, not ground-item opcode 0x71.
+   key=f'{identity>>13}:{(identity>>3)&1023}';self.world['entities'].pop(key,None);self.emit('entity_removed',key=key)
+   if self.world['combat']['target']==key:self.world['combat']['target']=None
+  elif op==0x68 and self.world:
+   self.world['inventory']=inventory_entry(b)
+   self.world['initial_sections'][hex(op)]={'bytes':len(b)-1,'payload_hex':b[1:].hex()}
+   self.emit('inventory',inventory=copy.deepcopy(self.world['inventory']))
+  elif op==0x85 and self.world:
+   slot,item=inventory_delta(b);pocket=self.world['inventory']['pocket']
+   before=pocket.get(str(slot))
+   if item:pocket[str(slot)]=item
+   else:pocket.pop(str(slot),None)
+   self.emit('inventory_delta',slot=slot,item=item,before=before)
+  elif op==0x70 and self.world:
+   drop=ground_entry(b);drop['received_ms']=t;self.world['drops'][str(drop['id'])]=drop
+   self.emit('drop',drop=drop)
+  elif op==0x77 and len(b)==3 and self.world:
+   for key,drop in list(self.world['drops'].items()):
+    if abs((drop['cell'][0]>>3)-b[1])>2 or abs((drop['cell'][1]>>3)-b[2])>2:
+     self.world['drops'].pop(key,None);self.world['pickup_pending'].pop(key,None);self.emit('drop_removed',drop_id=drop['id'])
+  elif op==0x71 and len(b)==3 and self.world:
+   identity=int.from_bytes(b[1:3],'little')
+   self.world['drops'].pop(str(identity),None);self.world['pickup_pending'].pop(str(identity),None)
+   self.emit('drop_removed',drop_id=identity)
+  elif op==0x87 and len(b)==5 and self.world:
+   who,identity=struct.unpack_from('<HH',b,1)
+   self.world['drops'].pop(str(identity),None);self.world['pickup_pending'].pop(str(identity),None)
+   self.emit('pickup',actor=f'{who>>13}:{who&8191}',drop_id=identity)
+  elif op in (0x7b,0x7c) and self.world:
+   event=attack_event(b,self.world['player']['entity_id']);event['received_ms']=t
+   e=self.world['entities'].get(event['target'])
+   if e and e.get('hp')is not None:
+    e['hp']=max(0,e['hp']-event['damage']);self.emit('entity',entity=dict(e))
+   self.world['combat']['events']=(self.world['combat']['events']+[event])[-60:]
+   self.emit('combat',**event)
+  elif op==0xbd and self.world and len(b) in (5,7):
+   kind,index,value=b[1],b[2],int.from_bytes(b[3:5],'little')
+   actor=self.world['player']if kind==3 else self.world['pets'].get(f'0:{kind}')if kind<3 else self.world['entities'].get(f'4:{int.from_bytes(b[5:7],"little")}')
+   if actor and index<14:
+    if 'stats'in actor:actor['stats'][index]=value
+    if index==10:actor['hp']=value
+    if index==12:actor['max_hp']=value
+    self.emit('vitals',actor_kind=kind,index=index,value=value,entity_id=actor.get('id'))
+  elif op==0xa7 and self.world:
+   self.dialog=npc_dialog(b);self.emit('dialog',dialog=self.dialog)
+  elif op==0xbc and len(b)==33 and b[1]==3 and self.world:
+   self.world['player'].update(stats=list(struct.unpack_from('<14H',b,2)),hp=int.from_bytes(b[22:24],'little'),max_hp=int.from_bytes(b[26:28],'little'),budget=b[-1])
+   if 0 in self.latest:self.latest[0]['budget']=b[-1]
+   self.emit('speed',slot=0,budget=b[-1])
+   for index in (10,12):self.emit('vitals',actor_kind=3,index=index,value=self.world['player']['stats'][index],entity_id=None)
+  elif op in (0x75,0x76) and self.world:
+   u=decode_update(b)
+   if u is not None:await self.authoritative_update(u,t)
+  elif self.world and op in REQUIRED:
+   self.world['initial_sections'][hex(op)]={'bytes':len(b)-1,'payload_hex':b[1:].hex()}
+  if self.world and not self.loaded and REQUIRED.issubset(self.seen):
+   expected={p['slot']+1 for p in self.client.character['pets']}
+   if not expected.issubset(self.latest):return
+   map_file=WEB/('world.json'if self.world['map']=='057'else f'maps/{self.world["map"]}/world.json')
+   if not map_file.is_file():raise ProtocolError('Map assets not exported for current map')
+   data=json.loads(map_file.read_text());self.flags=base64.b64decode(data['flags_b64']);self.height=data['height'];self.width=data['width']
+   await self.client.send(b'\x69');self.loaded=True;self.ready=True;self.phase='online'
+   if self.transition:
+    self.transition.update(to_map=self.world['map'],cell=self.world['player']['cell'],epoch=self.epoch,completed_ms=now())
+    self.transitions.append(dict(self.transition));self.transitions=self.transitions[-20:]
+   self.emit('snapshot',state=self.state());self.emit('phase',phase='online',retry=self.retry)
+ async def authoritative_update(self,u,received):
+  epoch=self.epoch;slot=u['slot'];p=self.pending
+  if slot not in self.latest:return
+  if u['budget'] is None:u['budget']=self.world['player']['budget']
+  u.update(received_ms=received,delay_ms=self.delay_ms)
+  if p and slot in p['slots'] and u['target']==p['targets'][p['slots'].index(slot)]:
+   u['request_id']=p['id'];u['rtt_ms']=received-p['sent_ms']
+   if slot==0:self.metrics.append({'request_id':p['id'],'rtt_ms':u['rtt_ms'],'received_ms':received,'server_tick':u['deadline'],'source':'standalone'})
+   p['received'].append(slot)
+   if set(p['received'])==set(p['slots']):self.pending=None
+  self.latest[slot]=u;self.emit('wire_update',**u)
+  async def deliver():
+   await asyncio.sleep(u['delay_ms']/1000)
+   if epoch!=self.epoch or not self.ready:
+    self.dropped_old_updates+=1;return
+   self.emit('update',**u,delivered_ms=now())
+  self.task(deliver())
+ async def send_move(self,targets,source='standalone'):
+  async with self.request_lock:
+   if not self.ready or not self.client:raise ValueError('独立会话尚未完成入图')
+   if self.pending:raise ValueError('等待上一条服务器确认')
+   slots=sorted(self.latest)
+   if len(targets)!=len(slots) or any(not isinstance(p,list)or len(p)!=2 for p in targets):raise ValueError('实体数量与当前入图状态不符')
+   payload=movement(targets)
+   if any(x>=self.width or y>=self.height or self.flags[x*self.height+y]&1 for x,y in targets):raise ValueError('目标不可通行')
+   e=self.emit('request',targets=targets,source=source)
+   changed=[(slot,target) for slot,target in zip(slots,targets) if target!=self.latest[slot]['target']]
+   self.pending={'id':e['id'],'targets':[t for _,t in changed],'slots':[s for s,_ in changed],'received':[],'sent_ms':e['bridge_ms']} if changed else None
+   try:
+    await self.client.send(payload)
+    self.world['combat']['target']=None;self.emit('attack_stopped')
+   except (OSError,ProtocolError):self.pending=None;raise ValueError('连接已断开，等待重新入图')
+   async def expire():
+    await asyncio.sleep(5)
+    if self.pending and self.pending['id']==e['id']:
+     self.set_phase('reconnecting',reason='Movement confirmation timeout')
+     if self.client and self.client.zone:self.client.zone.writer.transport.abort()
+   self.task(expire());return {'request_id':e['id'],'epoch':self.epoch}
+ async def api_post(self,path,obj):
+  if path in ('/api/move','/api/teleporter','/api/attack','/api/stop','/api/pickup') and obj.get('epoch')!=self.epoch:
+   raise ValueError('地图或会话已变化，请重新同步后操作')
+  if path in ('/api/attack','/api/stop','/api/pickup'):
+   async with self.request_lock:
+    if not self.ready or not self.world or not self.client:raise ValueError('请等待重新入图')
+    if path=='/api/attack':
+     key=obj.get('target');e=self.world['entities'].get(key)
+     if not e or e['kind']!=4 or e['status']==1 or e.get('hp')==0:raise ValueError('目标已死亡或离开视野')
+     actor=obj.get('actor',3)
+     if actor!=3 and f'0:{actor}'not in self.world['pets']:raise ValueError('宠物不在出战栏')
+     await self.client.send(attack_request(e['id'],actor))
+     self.world['combat']['target']=key;self.emit('attack_requested',target=key,actor=actor)
+     return {'sent':True}
+    if path=='/api/stop':
+     # A normal move request clears all reserved attacks, even at the current targets.
+     await self.client.send(movement([u['target']for _,u in sorted(self.latest.items())]))
+     self.world['combat']['target']=None;self.emit('attack_stopped');return {'sent':True}
+    identity=obj.get('drop_id')
+    if type(identity)is not int or not 0<=identity<256:raise ValueError('无效地面物品')
+    key=str(identity);drop=self.world['drops'].get(key)
+    if not drop:raise ValueError('物品已消失，请重新同步')
+    if drop['kind']!=0:raise ValueError('本轮仅支持物品拾取，宠物核心暂未接入')
+    if key in self.world['pickup_pending']:raise ValueError('正在等待拾取确认')
+    self.world['pickup_pending'][key]=now();epoch=self.epoch
+    try:await self.client.send(struct.pack('<BH',0x81,identity))
+    except (OSError,ProtocolError):
+     self.world['pickup_pending'].pop(key,None);raise ValueError('连接已断开，等待重新入图')
+    self.emit('pickup_requested',drop_id=identity)
+    async def expire_pickup():
+     await asyncio.sleep(2)
+     if self.ready and self.epoch==epoch and self.world['pickup_pending'].pop(key,None)is not None:
+      self.emit('pickup_unconfirmed',drop_id=identity,message='服务器未确认拾取：请靠近物品或等待归属限制解除')
+    self.task(expire_pickup());return {'sent':True}
+  if path=='/api/teleporter':
+   if not self.ready or not self.world or self.world['map']!='057':raise ValueError('请先进入 057 马吉利塔')
+   if self.pending:raise ValueError('请等待移动确认')
+   npc=next((e for e in self.world['entities'].values()if e['kind']==5 and e['resource']==283),None)
+   if not npc:raise ValueError('请先走到瞬移能手附近 (159,101)')
+   target=self.latest[0]['target']
+   if max(abs(target[i]-npc['cell'][i])for i in (0,1))>12:raise ValueError('请靠近瞬移能手')
+   choice=obj.get('choice',1)
+   if choice==2:
+    if not self.dialog or self.dialog['npc']!=npc['id'] or not any(o['id']==2 and '雪地' in o['text']for o in self.dialog['options']):raise ValueError('请先读取真实传送对话')
+   elif choice!=1:raise ValueError('本轮仅验证布迈雪地传送')
+   await self.client.send(struct.pack('<BHH',0xa6,npc['id'],choice))
+   self.emit('npc_request',npc=npc['id'],choice=choice)
+   return {'sent':True}
+  if path=='/api/login':await self.login();return {'started':True,'epoch':self.epoch}
+  if path=='/api/logout':await self.logout();return {'offline':True}
+  if path=='/api/fault':
+   if not self.ready or not self.client or not self.client.zone:raise ValueError('请先独立登录')
+   ms=obj.get('outage_ms',1500)
+   if type(ms)is not int or not 0<=ms<=10000:raise ValueError('Invalid outage duration')
+   self.fault_until=now()+ms;self.emit('fault',action='drop_owned_zone_socket',outage_ms=ms)
+   self.set_phase('reconnecting',reason='Local disconnect experiment');self.client.zone.writer.transport.abort()
+   return {'dropped':True}
+  if path=='/api/arm':raise ValueError('独立模式不需要原客户端校准')
+  return await super().api_post(path,obj)
+async def main():
+ bridge=StandaloneBridge(capture_packets=True);server=await asyncio.start_server(bridge.http,'127.0.0.1',HTTP_PORT,limit=8192)
+ print(f'Independent gateway http://127.0.0.1:{HTTP_PORT}; native client not required',flush=True)
+ try:
+  async with server:await server.serve_forever()
+ finally:await bridge.logout()
+if __name__=='__main__':
+ try:asyncio.run(main())
+ except KeyboardInterrupt:pass
