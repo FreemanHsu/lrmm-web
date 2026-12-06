@@ -15,7 +15,7 @@
 `POST /api/inventory/move`: epoch、request_id、source_slot、target_slot、expected完整源记录；仅整堆→空槽。锁内重验epoch/快照/目标空闲；同ID不重发。同一会话最多保存256个ID，达到上限提示重登。实际协议无事务ID，仅双槽或全量状态后置条件确认，超时/不一致重登取全量。此时阻止拾取/新背包操作；旧操作不跨epoch重放。
 
 ## 当前外观缓存
-`tools/build_supported_avatars.py`默认从已审核非认证历史fixture构建组合；运行中按 `type:weaponItem:armorItem:color` 精确选择，缺失明确占位。图块宽高和anchor来自生成元数据（当前164×160/[82,120]），禁止写死160裁切。异步加载用当前session/stream有效性校验；body layer1颜色按T010/T012 RGB565；es017按T008–T010，坐骑仍未覆盖。
+`tools/build_supported_avatars.py`默认从已审核非认证历史fixture构建组合；运行中按 `type:weaponItem:armorItem:color` 精确选择，缺失明确占位。图块宽高和anchor来自生成元数据（当前164×160/[82,120]），禁止写死160裁切。异步加载用当前session/stream有效性校验；T194/T196纠正：显式head颜色目标为layer4头发；T012旧body层结论作废，颜色算术仍按原RGB565路径；es017按T008–T010，坐骑仍未覆盖。
 
 ## 普通HP药水（待实服验收）
 `POST /api/inventory/use-hp` 接收epoch、request_id、source_slot、expected完整记录；固定普通3704/角色3/1个，不接受任意目标或数量。满HP仍允许并显示消耗提示，死亡或未知/不一致生命状态先同步。与移动和拾取共用资产操作锁/ID空间，HP与源减量都观察到才能confirmed；同值HP合法，不能凭HP增量反推因果。发送异常或确认不全只重取权威状态，不重发、不还原本地数量。迟到HTTP不能覆盖SSE确认或新会话状态。
@@ -173,3 +173,7 @@ GameClient.queue_selection_creation同步预留当前Manager唯一命令；唯�
 Session on_change只当前owner投影selection.creation_operation；HTTP waiter shield并await后重核，成功02换代后可拒绝旧HTTP，不能用它更改新列表。当前创建未完成阻select，明确拒绝可选已有角色；cancel不撤销可能已送05。creation_previous只旧未知跨登录锁新创建，不锁新lobby旧角色；creation_last_result为旧created_unverified+listed旁证，绝不称saved；sameepoch仍同Manager不可再建。creation_unavailable仅禁创建。
 可选CreationJournal固定RUNTIME/character-creation-journal.json：queue prepared、实际write前pending同步0600临时文件flush/fsync/replace/dirfsync，非阻塞flock+磁盘CAS；所有失败终止写。启动pending归unknown且不改盘，水位推进epoch/selectionserial避免旧页面身份复用。损坏不当空记录，旧角色仍可用。单条记录不是SQL保存/全历史request去重/自动业务恢复；未知不可手删重发。
 网页正常onCreate已接live.post，只有当前本地pending且无更强权威状态的not_submitted可保稿解除本地等待；HTTP其他成功不冒充结果。权威unconfirmed终态锁存，普通HTTP未知可被真实结果澄清。同Manager已接受任何意图则不再准备；新登录后known结果可新建，旧未知/记录损坏继续禁创建。分点完成提示已修正。
+
+## T194–197 外观纠正与未装备身份
+原animation指针表+0x40、每层4字节，世界setter+0x50与绘制消费同一layer4对象。显式head染色必须作用hh头发，不能染动态bodylayer1。历史T002/T010/T012错层结论与旧图集保留为已纠正缺陷证据，不当视觉通过。新render_profile=hair-layer4-v2，显式颜色缓存key带版本，catalog和浏览器不接受旧profile。65535保持无显式染色旧像素；当前无染色层仍旧RGB555解码、染色头发RGB565，混合展示与原Windows全帧格式差异明确待验。
+显式整数装备0仅构建条件性未装备资源；未知/None/bool/未知物品不回退0。type0武器0关闭0/5，铠甲0为hb000动态layer1继承timeline2，he000 layer2、hh000 layer4。浏览器只有实际68完成（现pets_snapshot_complete=true同时证明68 inventory解析成功）且完整inventory对象可用时才将缺席装备槽解释为0；未同步/无效记录不选裸装缓存。真实服务器最终装备/颜色仍决定精确key。

@@ -47,3 +47,6 @@ python3 -B -m unittest discover -s tests/unit -p 'test_created_character_save.py
 
 ## root 实际01失败（保留）
 冻结ea2739a、摘要41e868309acaee18d28de49d4e2dc36df4e00aa259fd7792aebe89de7e47595b。执行到最后hero_count_after时console login_or_shell超时；无完整保存结论，hero/count按契约未发布。随后无凭据newline检查和自有控制台Ctrl-C恢复均未识别prompt，HTTPoffline4/retry0完整close不变。证据t190-created-character-save-01.json、t190-console-inspection-01.json、t190-console-recovery-01.json；根因未证。T195评估减少短期重复登录，不放松验证或重发创建。
+
+## root 第二轮真实通过
+f8d20c2/T195七查询版，digest a088a54…b177e，报告docs/evidence/t190-created-character-save-02.json。根复算source一致，stored_creation_observed，完整字段匹配；存档map/revive130、layer254、speed4、skill0，hero1且其余五表0，console全部正常退出、HTTPoffline4/retry0/完整close3不变。当前SQL权释放。不是首入奖励/金币/崩溃事务持久化测试；第一轮失败及各次控制台结果继续保留。

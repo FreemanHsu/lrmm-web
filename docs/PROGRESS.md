@@ -166,3 +166,6 @@ T183 Chrome159离线提交UI：正常onCreate/live.post及真实DOM，API响应�
 ## T184–191 首次角色创建与出生资源
 T184原Manager静态定位初始配置字段；T185/T187只读S_Data.s_hero确认四类出生地图130/层254、四属性4、点数5、三bonus item0，配置不等于运行内存或首入奖励。
 665360d、Chrome159首次真实T186通过：fresh六表空槽后一次05→真实02新角色1707120701/slot1→正常取消→独立只读重登仍listed→完整关闭，旧slot0完整公开行未变，全程零retry/04/06/Zone。root核源码/截图并归档[evidence/t186-character-creation-live-01/report.json](evidence/t186-character-creation-live-01/report.json)。默认1286Python+全部JS通过，无资源跳过。此为部分创建验收，SQL保存/首入图/拒绝/中断仍待；journal保留，不可重跑首次创建工具。T189源检查证实130地图66依赖可解码但当前未注册/导出，T191补构建，T190准备固定新存档只读核对。
+
+T190/T195新角色存档核对：首轮最后console登录超时未发布部分结果；自有提示检查/恢复均归档，后重新观察login。七条短查询版本f8d20c2第二轮通过，固定新行名称/slot/type/head/level/6,5,5,5一致，map/revive130、layer254、speed4；hero1，其余五关联表0。console完整退出、offline4/retry0/source稳定。此为实际只读存档证据，首入游戏仍待。
+T194/T196补充原指针追踪发现历史T012染层错误：+0x50为layer4头发，现有layer1身体染色不符原版。旧证据不删除，T197修正和独立原word像素回归实施中；此重要视觉差异未关闭。
