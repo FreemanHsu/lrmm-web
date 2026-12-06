@@ -1,0 +1,9 @@
+# T224 root：复活服务只读状态
+
+基于e60684c与已审查T222纯codec。仅实现gateway/pet_revive_service.py及tests/unit/test_pet_revive_service.py；没有API、网络适配器、政策、价格、宠物变更或实际请求。
+
+PetReviveService.request(request_id,npc,resource)返回深拷贝收据和是否首次发送；receive(body,current_resource)严格走T222四字节9C解析后才更新。视图service固定pet_revive/npc/mode0/tax_ratio_raw/resource/revision/request_id，不制造items或报价。已关闭pending收到合法回复只生成closed收据，不重开窗口。close不释放pending，expire只针对同ID并锁存uncertain；同ID永不重发、不同身份复用拒绝，256ID上限不淘汰旧ID。视图和返回值深拷贝。
+
+适配器仍须在调用receive之前校验旧epoch/client/world/zone、已核type4和当前NPC资源、唯一pending service及RX归属。9C没有请求ID，纯状态不声称能区分同NPC晚到重复包和后续新请求；跨session缓冲包必须由适配器过滤。普通shop与复活codec长度互斥不等于已证明实体类型。未接任何实际能力，不影响已加载网关。
+
+root运行T224+T222共26项离线通过，覆盖正常原tax、pending关闭、超时后晚包不解锁、重复请求与身份冲突、普通商店错包、深拷贝和容量上限。另T222+pet_control+shop共55项通过。均为合成输入，不能作实际复活或当前税证明。后续需独立复核与适配器/UI集成。

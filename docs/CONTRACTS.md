@@ -196,3 +196,6 @@ T214/T211部署+T213原字节支持383仅choice1菜单，choices空。read_only�
 原43为任务全量：u16 count后每条u16 ID/u8 state，严格长度≤5598；42为4B绝对更新；57为3B主人当前称号u16。完整66 record104:u16给player.nickname初值；44是合成技能，不能替代43。43同包重复ID整体拒绝是网页防歧义策略，不冒称原版也拒绝；未知u16 ID/u8 state保留。
 每66 world.quests={}、quests_snapshot_complete=false；43整体替换并置true，42绝对upsert不把false变true。SSE quests_state全量深拷贝{quests,complete}，nickname{nickname}；不发成功toast或任何请求。五坐标epoch/client/world/zone/entry_generation+receive序号/失效锁存归属，完整新66重建，与旧phase字符串无关；每nononline phase、换连接/切图/退出前撤销。未初始化/旧context包不计seen；畸形当前包先失败不改状态。新增raw capture仅在42/43/57成功有界解析后写入非认证业务日志。
 不改变通用REQUIRED：普通ready不等于任务完整；未来复合经济操作须额外要求quests_snapshot_complete。前端快照及严格epoch/stream SSE仅投影权威值，完整任务目录/面板/任务操作仍未实现，称号名称及全部所有权规则未确认。
+
+## T222/T224 复活服务只读基础（未接API）
+revive_open_request(npc)仅9B npc 00；parse_revive_service仅严格4B 9C npc 00 tax_ratio_raw；revive_one_request仅9F npc tax pocket编码，不能调用即当获准消费。npc0..63/slot0..19/tax0..255严格int。tax是百分比原字节兼相等校验，非独立版本号。纯PetReviveService保持唯一pending、256不淘汰收据、同ID不重发；关窗pending保锁，迟到回复不重开，超时锁存unconfirmed。service视图无报价/items。尚无实际路由/类型政策/精确费用/9F意图；旧上下文过滤与跨服务9C归属须由后续适配器实现，不能凭4B长度推type4。
