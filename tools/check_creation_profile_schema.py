@@ -1,4 +1,4 @@
-"""T185: opt-in fixed gamedata.s_hero metadata only, under root's existing lease.
+"""T185: opt-in fixed S_Data.s_hero metadata only, under root's existing lease.
 
 Import/digest mode is offline. No game/account rows, dynamic SQL or retries.
 The schema name is a bounded hypothesis, not a confirmed Manager database.
@@ -21,22 +21,22 @@ MAX_COLUMNS = 64
 TOTAL_TIMEOUT_SECONDS = 180
 TABLE_QUERY = (
     "SELECT BINARY TABLE_TYPE='BASE TABLE',CONCAT('NPC_COL_',TABLE_SCHEMA,'__',TABLE_NAME) "
-    "FROM information_schema.TABLES WHERE BINARY TABLE_SCHEMA='gamedata' "
+    "FROM information_schema.TABLES WHERE BINARY TABLE_SCHEMA='S_Data' "
     "AND BINARY TABLE_NAME='s_hero' LIMIT 2;"
 )
 COLUMN_COUNT_QUERY = (
-    "SELECT 185,COUNT(*) FROM information_schema.COLUMNS WHERE BINARY TABLE_SCHEMA='gamedata' "
+    "SELECT 185,COUNT(*) FROM information_schema.COLUMNS WHERE BINARY TABLE_SCHEMA='S_Data' "
     "AND BINARY TABLE_NAME='s_hero';"
 )
 # One extra metadata row detects overflow; accepted reports contain at most 64.
 SCHEMA_QUERY = (
     "SELECT ORDINAL_POSITION,CONCAT('NPC_COL_',COLUMN_NAME,'__',DATA_TYPE) "
-    "FROM information_schema.COLUMNS WHERE BINARY TABLE_SCHEMA='gamedata' "
+    "FROM information_schema.COLUMNS WHERE BINARY TABLE_SCHEMA='S_Data' "
     "AND BINARY TABLE_NAME='s_hero' ORDER BY ORDINAL_POSITION LIMIT 65;"
 )
 LIMITS = [
-    'Only metadata for the exact gamedata.s_hero hypothesis is queried.',
-    'not_found means no matching table in gamedata at this observation; no other schema is searched.',
+    'Only metadata for the exact S_Data.s_hero hypothesis is queried.',
+    'not_found means no matching table in S_Data at this observation; no other schema is searched.',
     'No game/account/hero rows, initial values, SELECT *, dynamic data queries or SQL mutations.',
     'At most 64 columns are accepted; the 65th row is an overflow sentinel.',
     'Parsed column count must match the separate fixed metadata COUNT; unsupported tokens fail closed.',
@@ -102,7 +102,7 @@ def validate_table(rows):
     row = rows[0]
     require(isinstance(row, dict) and set(row) == {'ordinal', 'name'}
             and type(row['ordinal']) is int and row['ordinal'] == 1
-            and row['name'] == 'gamedata__s_hero', 'Expected exact base table identity')
+            and row['name'] == 'S_Data__s_hero', 'Expected exact base table identity')
     return True
 
 
@@ -244,7 +244,7 @@ def main(argv=None):
         print(json.dumps({'status': 'refused', 'error': 'preflight_failed'}))
         return 1
     result = dict(tool='T185', status='running', read_only=True,
-                  schema_hypothesis='gamedata', table='s_hero', schema=[], base_table_found=False,
+                  schema_hypothesis='S_Data', table='s_hero', schema=[], base_table_found=False,
                   creation_authorized=False, exclusive_root_lease_attested=True, lock_acquired=False,
                   source_sha256_start=fingerprints, source_digest=args.source_digest,
                   source_commit_attested=args.source_commit,

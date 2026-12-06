@@ -47,3 +47,5 @@ python3 -B -m unittest discover -s tests/unit -p 'test_creation_profile_schema.p
 交付文件：`tools/check_creation_profile_schema.py`、`tests/unit/test_creation_profile_schema.py`、本任务单。完成后停止写入，交 root 审查和另行授权执行。
 
 Root实际01：固定gamedata.s_hero未找到，完整console退出、offline4/retry0不变、源hash起止一致；不是环境不支持创建。现有已归档hp-item/core/shop资料及工具明确使用S_Data配置库，因此下一次另冻结为精确S_Data.s_hero假设查询；不自动遍历其他数据库。01报告保留docs/evidence/t185-creation-profile-schema-01.json。
+
+第二固定目标：依据docs/research/hp-item-use.md、core-save-and-rates.md和已执行过的tools/check_hp_item_data.py中的明确S_Data配置库，将工具固定限定改为S_Data.s_hero。无schema参数或自动遍历；守卫/COUNT/完整列校验不变，原gamedata版本已冻结4d72ed7并保留not_found。新测试继续检验固定目标和异库拒绝。

@@ -38,7 +38,7 @@ class CreationProfileSchemaTests(unittest.TestCase):
         self.result = dict(status='running', schema=[], console_logged_out=False)
         self.credentials = dict(system_user='secret-user', system_password='secret-password',
                                 db_user='secret-db', db_password='secret-db-password')
-        self.responses = [response([{'ordinal': 1, 'name': 'gamedata__s_hero'}]),
+        self.responses = [response([{'ordinal': 1, 'name': 'S_Data__s_hero'}]),
                           dict(read_only=True, console_logged_out=True, tabular_rows=[[185, 28]]),
                           response(metadata())]
         self.stack = contextlib.ExitStack()
@@ -54,29 +54,29 @@ class CreationProfileSchemaTests(unittest.TestCase):
     def test_exact_three_short_metadata_queries(self):
         self.assertEqual(check.TABLE_QUERY,
             "SELECT BINARY TABLE_TYPE='BASE TABLE',CONCAT('NPC_COL_',TABLE_SCHEMA,'__',TABLE_NAME) "
-            "FROM information_schema.TABLES WHERE BINARY TABLE_SCHEMA='gamedata' "
+            "FROM information_schema.TABLES WHERE BINARY TABLE_SCHEMA='S_Data' "
             "AND BINARY TABLE_NAME='s_hero' LIMIT 2;")
         self.assertEqual(check.COLUMN_COUNT_QUERY,
-            "SELECT 185,COUNT(*) FROM information_schema.COLUMNS WHERE BINARY TABLE_SCHEMA='gamedata' "
+            "SELECT 185,COUNT(*) FROM information_schema.COLUMNS WHERE BINARY TABLE_SCHEMA='S_Data' "
             "AND BINARY TABLE_NAME='s_hero';")
         self.assertEqual(check.SCHEMA_QUERY,
             "SELECT ORDINAL_POSITION,CONCAT('NPC_COL_',COLUMN_NAME,'__',DATA_TYPE) "
-            "FROM information_schema.COLUMNS WHERE BINARY TABLE_SCHEMA='gamedata' "
+            "FROM information_schema.COLUMNS WHERE BINARY TABLE_SCHEMA='S_Data' "
             "AND BINARY TABLE_NAME='s_hero' ORDER BY ORDINAL_POSITION LIMIT 65;")
         for sql in (check.TABLE_QUERY, check.COLUMN_COUNT_QUERY, check.SCHEMA_QUERY):
             self.assertLess(len(sql), 300)
             self.assertEqual(sql.count(';'), 1)
             self.assertNotIn('SELECT *', sql)
             self.assertNotIn('JOIN', sql)
-            self.assertNotIn('FROM gamedata', sql)
+            self.assertNotIn('FROM S_Data', sql)
 
     def test_base_table_exact_identity_and_strict_type(self):
         self.assertTrue(check.validate_table(self.responses[0]['npc_columns']))
-        variants = [None, {}, [{'ordinal': 1, 'name': 'gamedata__s_hero'}] * 2]
+        variants = [None, {}, [{'ordinal': 1, 'name': 'S_Data__s_hero'}] * 2]
         for key, value in [('ordinal', 0), ('ordinal', True), ('ordinal', '1'), ('ordinal', 2),
-                           ('name', 'other__s_hero'), ('name', 'gamedata__S_Hero'),
-                           ('name', 'gamedata__u_hero'), ('name', 's_hero'), ('extra', 1)]:
-            row = {'ordinal': 1, 'name': 'gamedata__s_hero'}; row[key] = value
+                           ('name', 'other__s_hero'), ('name', 'S_Data__S_Hero'),
+                           ('name', 'S_Data__u_hero'), ('name', 's_hero'), ('extra', 1)]:
+            row = {'ordinal': 1, 'name': 'S_Data__s_hero'}; row[key] = value
             variants.append([row])
         for rows in variants:
             with self.subTest(rows=rows), self.assertRaises(ValueError):
@@ -142,11 +142,11 @@ class CreationProfileSchemaTests(unittest.TestCase):
                       if isinstance(node, ast.Assign) and any(
                           isinstance(target, ast.Name) and target.id == 'npc_columns' for target in node.targets))
         code = compile(ast.Expression(parser), '<isolated parser>', 'eval')
-        rows = eval(code, {'re': re, 'output': '1\tNPC_COL_gamedata__s_hero\n'})
+        rows = eval(code, {'re': re, 'output': '1\tNPC_COL_S_Data__s_hero\n'})
         self.assertTrue(check.validate_table(rows))
         rows = eval(code, {'re': re, 'output': '1\tNPC_COL_column_1__int\n2\tNPC_COL_column_2__varchar\n'})
         self.assertEqual(len(check.validate_schema(rows, 2)), 2)
-        rows = eval(code, {'re': re, 'output': '0\tNPC_COL_gamedata__s_hero\n'})
+        rows = eval(code, {'re': re, 'output': '0\tNPC_COL_S_Data__s_hero\n'})
         with self.assertRaises(ValueError): check.validate_table(rows)
 
     def test_success_only_three_queries_and_four_state_samples(self):
@@ -173,7 +173,7 @@ class CreationProfileSchemaTests(unittest.TestCase):
         self.assertEqual(self.credentials, {})
 
     def test_view_or_other_schema_prevents_second_query(self):
-        for rows in ([{'ordinal': 0, 'name': 'gamedata__s_hero'}],
+        for rows in ([{'ordinal': 0, 'name': 'S_Data__s_hero'}],
                      [{'ordinal': 1, 'name': 'other__s_hero'}]):
             self.console.reset_mock()
             self.console.side_effect = [response(rows)]
