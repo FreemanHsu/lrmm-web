@@ -58,3 +58,7 @@ python3 -B -m unittest discover -s tests/unit -p test_creation_live_harness.py -
 
 ## root 冻结前复核
 root 阅读工具关键全流程及T188报告，重新运行35项mock通过；默认 sh scripts/test.sh 1286项Python与全部配置JS通过，未跳过资源/地图，日志var/t186-prelive-default.log。T186摘要92ee19bd885dace6b4c2b749198111f97cdf5c8963436585fa1217d423c04d71。当前仍未执行真实05。
+
+## root 首次真实执行与验收
+665360d8fee599ce5571038166ea30fa6fc9047c，Chrome159.0.8154.58，源摘要92ee19bd…c04d71。新网关PID31196/session64741；先fresh T167第五轮六表0/console正常退出/offline0，再正常页面创建固定slot1。唯一05结果0、真实02新列表与实际SSE listed/new selection id；旧HTTP409在权威换代后按既有守卫拒绝，未覆盖成功列表。cancel完整关闭login+manager，再独立登录只读02固定新角色仍在，旧完整公开行hash不变，第二次完整关闭。offline0→selecting1→offline2→selecting3→offline4，retry0，无04/06/Zone。
+root复算全部源码及4截图SHA一致，并查看创建后/重登列表两图；证据docs/evidence/t186-character-creation-live-01。生产journal保留created_unverified/listed，绝不删除重做。此次只验收成功创建/列表/重登/正常关闭；新角色SQL持久化、首入图、实际拒绝/中断及原Windows对照未验收。游戏操作权已释放。

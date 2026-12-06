@@ -162,3 +162,7 @@ e545201工具/生产f0c75fe（gateway/web零差异）：Chrome159同Manager03一
 按当前02/03重建草稿与原policy；单Manager单05→真实02再新selection，HTTP取消隔离、迟到/未知锁存。同步本地journal先pending落盘后write，重启未知保留/身份水位，损坏仅禁创建。正常提交UI已接，明确not_submitted可保稿，权威未知不被迟到结果解锁。1190默认Python+全部JS/3原policy资源通过，root6全链/19journal/18独立reader通过；docs/evidence/t182-character-creation-submit-offline.json。尚无实际05，不能当创建/存档验收。
 
 T183 Chrome159离线提交UI：正常onCreate/live.post及真实DOM，API响应严格本地合成，7机制组/13截图通过（174源码hash稳定）；root复算与抽查图。01沙箱bind拒绝、02工具cancel异步时序失败均保留，03通过。零18800/实服/远程/WS，不能代替真实创建。证据docs/evidence/t183-creation-submit-browser-01..03。
+
+## T184–191 首次角色创建与出生资源
+T184原Manager静态定位初始配置字段；T185/T187只读S_Data.s_hero确认四类出生地图130/层254、四属性4、点数5、三bonus item0，配置不等于运行内存或首入奖励。
+665360d、Chrome159首次真实T186通过：fresh六表空槽后一次05→真实02新角色1707120701/slot1→正常取消→独立只读重登仍listed→完整关闭，旧slot0完整公开行未变，全程零retry/04/06/Zone。root核源码/截图并归档[evidence/t186-character-creation-live-01/report.json](evidence/t186-character-creation-live-01/report.json)。默认1286Python+全部JS通过，无资源跳过。此为部分创建验收，SQL保存/首入图/拒绝/中断仍待；journal保留，不可重跑首次创建工具。T189源检查证实130地图66依赖可解码但当前未注册/导出，T191补构建，T190准备固定新存档只读核对。
