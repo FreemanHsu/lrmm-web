@@ -89,13 +89,41 @@ def validate_static_map(world):
     return dict(map='130',cell=[134,157],walkable=True,source='exported_static_grid_not_live_state')
 
 
+# Exact public result in the byte-pinned T186 archive. This is NOT a journal read.
+CREATION_WATERMARK = dict(active=True,epoch=1,head=8569,listed=True,name='1707120701',
+    phase='completed',request_id='deb012e1-81f9-43d5-80d6-5fa6cd480fe1',selection_id=1,
+    sent=True,slot=1,status='created_unverified',type=0)
+
+
+def exact_fields(actual, expected):
+    return (type(actual) is dict and set(actual) == set(expected)
+            and all(type(actual[k]) is type(v) and actual[k] == v for k,v in expected.items()))
+
+
+def fresh_creation_watermark(state):
+    require(state['epoch'] == 1 and exact_fields(state.get('creation_last_result'),CREATION_WATERMARK),
+            'Fresh startup creation watermark differs from fixed T186')
+    transport=dict(last_close=None,manager_login_result=None,zone_port=None,zone_connections=0,handoffs=[])
+    require(exact_fields(state.get('transport'),transport),'Fresh startup transport has connection evidence')
+    empty=dict(world=None,map=None,characters=[],character_selection=None,creation_operation=None,
+               creation_previous=None,creation_unavailable=False,packet_counts={},latest=[],pending=None,
+               transition=None,transitions=[],dialog=None,dropped_old_updates=0)
+    require(all(k in state and type(state[k]) is type(v) and state[k] == v for k,v in empty.items()),
+            'Fresh startup contains game activity or ambiguous creation state')
+    return dict(kind='fresh_boot_fixed_creation_watermark',epoch=1,creation_record_matches_t186=True,
+                empty_packet_counts=True,no_connection_evidence=True)
+
+
 def offline_preflight(state, expected_epoch):
     require(type(expected_epoch) is int and expected_epoch >= 0 and helper.is_offline(state)
             and state['epoch'] == expected_epoch and type(state.get('retry')) is int and state['retry'] == 0,
             'Expected root-attested offline epoch/retry0 required')
     if expected_epoch:
-        require(state.get('transport',{}).get('last_close',{}).get('complete') is True,
-                'Previous close incomplete')
+        close=state.get('transport',{}).get('last_close')
+        if close is None:
+            return fresh_creation_watermark(state)
+        require(type(close) is dict and close.get('complete') is True,'Previous close incomplete')
+    return dict(kind='offline_prior_close' if expected_epoch else 'offline_zero',epoch=expected_epoch)
 
 
 def initial_snapshot(state, epoch):
@@ -258,7 +286,7 @@ def main(argv=None):
 
     try:
         before=state()  # First network action, before Chrome/config.
-        offline_preflight(before,args.expected_offline_epoch)
+        report['offline_preflight']=offline_preflight(before,args.expected_offline_epoch)
         epoch=before['epoch']+1
         report['ended_offline']=True
         record('offline_before',before)

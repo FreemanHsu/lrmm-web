@@ -20,7 +20,7 @@ T200成功/read_only/console_logged_out及完整阶段、同serial/创建字段�
 
 这些是**历史证据锚，不声明旧SQL执行于新代码，也不要求旧gateway摘要等于新代码**。当前源码/生成资源以本工具独立摘要钉住，包括所有gateway Python、web JS/CSS/HTML、导入helper、地图130和实际web静态资源，另保留实际HTTP200资源文件SHA并结束复核。每正常POST前与执行结束检查source及commit一致。
 
-root必须核实实际加载新backend，再传完整`--source-commit`及`--loaded-source-digest`。磁盘摘要和root声明不是自动证明正在运行进程的版本。本工具不重启网关；当前历史31196旧665360d不被当作加载了6168fa8。root若先核offline并重启自有网关，应传新进程offline0；参数只声明预期epoch，不允许更换目标或动作。
+root必须核实实际加载新backend，再传完整`--source-commit`及`--loaded-source-digest`。磁盘摘要和root声明不是自动证明正在运行进程的版本。本工具不重启网关；当前历史31196旧665360d不被当作加载了6168fa8。新进程的epoch不保证为0：创建适配器会从已完成记录恢复水位。root实际已核48d38eb新版39791/39784启动后offline1/retry0；该1来自固定T186创建epoch1，未发生本次游戏连接。参数必须声明实际预期epoch，不允许更换目标或动作。生产未改，工具修订只需重新冻结，不要求再次重启。
 
 ## 未来执行门禁（本次未执行）
 
@@ -30,11 +30,11 @@ python3 -B tests/browser/test_created_character_reentry_live.py \
   --exclusive-root-lease --allow-passive-reentry \
   --source-commit <root实际冻结并加载的完整40位commit> \
   --loaded-source-digest <上述摘要且root核实已加载> \
-  --expected-offline-epoch 0 \
+  --expected-offline-epoch 1 \
   --output var/t212-created-character-reentry-live-01
 ```
 
-所有参数缺一拒绝；独立digest模式不能混用执行参数。输出必须全新仓库var子目录，拒绝已有目录、越界、符号链接。固定origin`http://127.0.0.1:18800`，第一网络请求只能无代理/无重定向GET state；必须standalone/offline/connected false/ready false、root预期epoch/retry0。已有会话拒绝，不启动Chrome、不关闭他人。非零初始epoch还要求先前完整关闭；正常建议root重启后的0。
+所有参数缺一拒绝；独立digest模式不能混用执行参数。输出必须全新仓库var子目录，拒绝已有目录、越界、符号链接。固定origin`http://127.0.0.1:18800`，第一网络请求只能无代理/无重定向GET state；必须standalone/offline/connected false/ready false、root预期epoch/retry0。已有会话拒绝，不启动Chrome、不关闭他人。非零初始epoch通常要求先前完整关闭；唯一无last_close的例外是下述固定已完成创建水位的新启动状态，不能将任意null close解释为安全。
 
 只允许GET现有静态资源、config/state/events；POST按固定阶段/body/ownerctx；拒绝远程、端口变化、query/fragment、WebSocket、其它方法/路由。login/select各一次预算，logout/cancel共享一次close预算，派发前消费，不因异常补发。真实SSE必须浏览器GET及200；无mock、状态注入或替换页面行为。Manager00/02与唯一06、Zone64/69严格次数，禁止所有其它Zone动作，retry必须全程0。
 
@@ -60,6 +60,22 @@ runtime报告只保存白名单公开摘要/固定路径/状态码/包计数/阶
 python3 -B -m unittest discover -s tests/unit -p test_created_character_reentry_harness.py -v
 ```
 
-**23项通过。** 完整main只在内存HTTP/Chrome mock中运行，覆盖正常三POST/真实接口SSE门禁的合成证据、画面失败保留初始观察再logout、lobby失败仅cancel、owner丢失不清理、初始已有会话零POST/零Chrome/零清理。纯检查覆盖inert import/参数、digest不运行Git/HTTP、offline epoch/retry、固定归档字节、静态格与实际66坐标、旧02保护、空资产、PetUI、NPC实际kind/resource/cell/映射与缺失partial、禁用动作opcode、一次预算、cleanup owner及脱敏。历史fixtures仅导入纯构造器，旧T193 main未调用。临时mock截图字节不是真实图像证据。
+**29项通过。** 完整main只在内存HTTP/Chrome mock中运行，覆盖正常三POST/真实接口SSE门禁的合成证据、画面失败保留初始观察再logout、lobby失败仅cancel、owner丢失不清理、初始已有会话零POST/零Chrome/零清理。纯检查覆盖inert import/参数、digest不运行Git/HTTP、offline epoch/retry、固定归档字节、静态格与实际66坐标、旧02保护、空资产、PetUI、NPC实际kind/resource/cell/映射与缺失partial、禁用动作opcode、一次预算、cleanup owner及脱敏。历史fixtures仅导入纯构造器，旧T193 main未调用。临时mock截图字节不是真实图像证据。
 
 交付后由root审阅冻结；本任务准备不代表新backend加载、实服重登入、召唤、NPC奖励或当前SQL验收。
+
+
+## root重启后水位修正（仍未执行T212实服）
+
+root在48d38eb生产基线重启自有网关后，实际GET公开状态为offline1/retry0/last_close null/packet_counts空。`gateway/character_creation_session.py:42`的`init_character_creation`会用既有完成记录提升epoch和selection序号，故旧“新进程必为offline0、非零必有close”假设错误。本次仅改T212三个文件，没有读取journal/config、执行网络/游戏/SQL或操作进程/Git；生产不变。
+
+`offline_preflight`的固定新启动分支要求：
+
+- root显式预期epoch必须与实际相同，且实际为1；standalone/offline/connected false/ready false/retry0。
+- `creation_last_result`严格字段集合、类型和值等于固定T186归档公开记录：request_id `deb012e1-81f9-43d5-80d6-5fa6cd480fe1`，epoch1/selection_id1/slot1/name1707120701/type0/head8569，status created_unverified、phase completed、listed/sent/active均true。只比公开state，不读取实际journal。
+- transport严格为last_close null、manager_login_result null、zone_port null、zone_connections整数0、handoffs空列表，无缺字段/额外字段或布尔冒充整数。
+- world/map/character_selection/creation_operation/creation_previous/pending/transition/dialog均null；characters/latest/transitions空列表；creation_unavailable false、dropped_old_updates整数0、packet_counts严格空字典（即使计数值0的残留key也拒绝）。
+
+第一GET和实际login派发前都重验，报告保存`offline_preflight.kind=fresh_boot_fixed_creation_watermark`，不复制完整创建记录。任何损坏/不同身份/未完成创建、遗留packet、Zone/Manager连接迹象、世界/选择/动作痕迹均拒绝；last_close存在但complete=false不能走新启动分支。正常完整close分支保持原有边界。
+
+新增6项测试（含字段矩阵subtests）：只用公开值无需文件/网络、新启动锚与T186字节pin一致、完成记录各字段损坏/缺失、包和游戏/创建活动、连接痕迹/缺transport字段，以及完整main mock确认epoch1→2→3且只有login/select/logout。当前总计29项通过；此mock不代表真实网关已登录。

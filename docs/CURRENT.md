@@ -2,9 +2,9 @@
 完整复现1707原客户端并交付可长期使用的猎人MM网页客户端。整体未完成，不报百分比。统一历史入口PROGRESS，范围FEATURES，接口CONTRACTS。阶段历史已移至tasks/T186-199-handoff-history.md及各任务单。
 
 ## 仓库、运行和操作权
-- /Users/jun/Repos/lrmm-web，codex/1707-complete-client，无remote/适用AGENTS；只维护此实现。当前集成6168fa8，之后文档/短任务改动以git为准。
-- 自有网关PID31196/parent31190/session64741，cwd本仓库，127.0.0.1:18800；后端加载665360d，46个gateway文件在T193前与该实际基线完全相同，当前静态web为6168fa8加T210文案，后端仍未重启。不擅停未知进程。
-- T193结束实际offline6/retry0/connectedfalse/readyfalse，last_close epoch5 complete=true、login+manager+zone。游戏及SQL操作权均已释放；下次操作先核当前事实。所有子agent无实服权。
+- /Users/jun/Repos/lrmm-web，codex/1707-complete-client，无remote/适用AGENTS；只维护此实现。当前集成48d38eb与c7e0b61静态证据归档，之后短任务改动以git为准。
+- 自有网关PID39791/parent39784/session62225，cwd本仓库，127.0.0.1:18800；后端已由root启动加载48d38eb（之后仅研究/工具/文档无生产变化）。旧PID31196在offline6完整关闭后停止，session64741退出143、全部旧端口释放。不擅停未知进程。
+- 新进程当前offline1/retry0/connectedfalse/readyfalse、world/selection/last_close为空、packet_counts空、zone_connections0。epoch1来自已完成创建journal watermark（character_creation_session.py），不是登录活动。游戏及SQL权已释放；T212工具修正fresh boot门禁后由root独占执行。所有子agent无实服权。
 - 入口http://127.0.0.1:18800；启动LRMM_PYTHON=.venv/bin/python sh scripts/start.sh。本地配置/缓存可用，不公开、不依赖Windows客户端启动。
 
 ## 最新实际结果与资产
@@ -20,10 +20,10 @@
 - T194/T196纠正显式颜色目标layer4头发；T197支持条件空装备与版本profile拒绝旧错层缓存；1367Python+全部JS无跳过，T198另9unit及Chrome216clip逐像素对比通过。报告evidence/t197-avatar-hair-offline.json与t198-hair-avatar-browser-01。
 - 完整Windows显示格式仍待：未染层旧RGB555与染发RGB565混合。其它type/装备/坐骑/特殊外观及全资源覆盖未完成。
 - T199静态140条原gate无130关联；NPC383/(134,151)choice2包含任务、负物品8423×999、礼物、六次AddHench、称号、传送057/254与复活点写入。不是普通免费传送，不得按283策略放行。当前部署/同名覆盖/完整后置条件待验。
-- T154首次Manager结果0→重试1根因未证；创建实服拒绝/断线/全名称域、多类型及永久未知恢复仍待。T145只有纯召唤双证模型，尚未API/UI/实服。
+- T154首次Manager结果0→重试1根因未证；创建实服拒绝/断线/全名称域、多类型及永久未知恢复仍待。T145纯召唤双证模型已由T205/207接入API/UI，仍无实服召唤证据。
 
 ## 活跃短任务与下一步
-- root：公共接口、审查集成、单一真实操作及总状态。当前集成6168fa8召唤API/UI与NPC383资源；另待提交T210最终文案/真实离线浏览器报告。
+- root：公共接口、审查集成、单一真实操作及总状态。已集成6168fa8召唤API/UI与NPC383资源，bec7249为T210最终文案/实际离线浏览器报告。
 - T211：只读部署工具tools/check_starter_npc_deployment.py、固定Lua绑定研究tools/research_starter_npc_binding.py、unit/task。只准备，不实际console；必须在旧gateway offline6阶段先执行，磁盘新代码与加载665360d分别记录。
 - T212：已有新角色被动重登入图工具/对应unit/task。准备normal login/select/退出，禁止重跑首次T193；待T211后核自有网关离线并协调重启加载冻结新代码，再root运行。
 - T200–210均已交付停写；T205/207/209独审集成，T210真实Chrome8合成场景/7截图通过两轮，零API/外部/WS错误。root复算192源/47缓存/7截图并查看，不算实服召唤。T200后置存档实际已确认、console退出，证据evidence/t200-created-character-entry-save-01.json。
@@ -39,3 +39,5 @@
 root独占只读console，目的核对两Zone脚本、NPC383配置及映像；不登录游戏、不改资产。2026-12-07执行前核实PID31196/parent31190/cwd本仓库，offline6/retry0/完整close5。工具冻结1f0ce564f1e5891ce6ede10312937df41d76733a；加载665360d。结束条件三次读取各退出、离线身份不变、报告复核；未结束前其他执行者不得console或游戏。
 
 T211三次真实只读核验已完成并每次console退出；两Zone各125Lua、NPC383=[383,51,130,134,151]及实际映像一致。8次HTTP离线采样保持offline6/close5。root复算12来源hash并归档evidence/t211-starter-npc-deployment-01.json与static-binding-01.json；不证明VM绑定，不启用choice2。T212已审查23mock通过，待冻结并加载新版。
+
+T213有限原字节归档已集成c7e0b61；root archive-only和显式full-source复验及8unit均通过。59窗口/10,984B+1975B Lua，后续复验不需临时原源；不包括T199地图/gate/NPC表。T214只读审查383菜单接入；T215准备A4纯状态归约，真实T212期间不得修改生产源。

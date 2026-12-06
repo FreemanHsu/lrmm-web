@@ -22,6 +22,15 @@ IDENTITY,OLD_HASH,ASSETS=fixtures.IDENTITY,fixtures.OLD_HASH,fixtures.ASSETS
 Reply,Opener=fixtures.Reply,fixtures.Opener
 waiting,offline=fixtures.waiting,fixtures.offline
 
+def fresh_watermark():
+    return dict(mode='standalone',phase='offline',connected=False,ready=False,epoch=1,retry=0,
+                creation_last_result=copy.deepcopy(p.CREATION_WATERMARK),
+                transport=dict(last_close=None,manager_login_result=None,zone_port=None,zone_connections=0,handoffs=[]),
+                world=None,map=None,characters=[],character_selection=None,creation_operation=None,
+                creation_previous=None,creation_unavailable=False,packet_counts={},latest=[],pending=None,
+                transition=None,transitions=[],dialog=None,dropped_old_updates=0)
+
+
 def online():
     s=fixtures.online()
     s['world']['player']['cell']=[134,157]
@@ -62,6 +71,47 @@ class HarnessTests(unittest.TestCase):
         with self.assertRaises(AssertionError):p.offline_preflight(s,0)
         s=offline();s['transport']['last_close']['complete']=False
         with self.assertRaises(AssertionError):p.offline_preflight(s,4)
+
+    def test_fresh_watermark_public_only(self):
+        with patch.object(p.creation,'read_regular',side_effect=AssertionError),patch('urllib.request.build_opener',side_effect=AssertionError):
+            result=p.offline_preflight(fresh_watermark(),1)
+        self.assertEqual(result['kind'],'fresh_boot_fixed_creation_watermark')
+        self.assertNotIn('request_id',result)
+
+    def test_fresh_watermark_matches_archived_public_record(self):
+        raw=p.creation.read_regular(p.entry.CREATION_REPORT,1024*1024)
+        self.assertEqual(p.hashlib.sha256(raw).hexdigest(),p.entry.CREATION_SHA)
+        self.assertTrue(p.exact_fields(json.loads(raw)['journal']['record'],p.CREATION_WATERMARK))
+
+    def test_fresh_watermark_corrupt_result(self):
+        for key,value in [('request_id','wrong'),('epoch',2),('epoch',True),('selection_id',2),('slot',0),
+                          ('name','arlen1707'),('head',0),('type',1),('status','unconfirmed'),('phase','awaiting_list'),
+                          ('sent',False),('listed',False),('active',False)]:
+            state=fresh_watermark();state['creation_last_result'][key]=value
+            with self.subTest(key=key,value=value),self.assertRaises(AssertionError):p.offline_preflight(state,1)
+        for key in p.CREATION_WATERMARK:
+            state=fresh_watermark();state['creation_last_result'].pop(key)
+            with self.subTest(missing=key),self.assertRaises(AssertionError):p.offline_preflight(state,1)
+
+    def test_fresh_watermark_game_or_creation_activity(self):
+        for key,value in [('world',{}),('map','130'),('characters',[{}]),('character_selection',{}),
+                          ('creation_operation',{}),('creation_previous',{}),('creation_unavailable',True),
+                          ('packet_counts',{'manager:send:0':1}),('packet_counts',{'zone:send:100':0}),
+                          ('latest',[{}]),('pending',{}),('transition',{}),('transitions',[{}]),('dialog',{}),
+                          ('dropped_old_updates',1),('connected',True),('ready',True),('retry',1)]:
+            state=fresh_watermark();state[key]=value
+            with self.subTest(key=key,value=value),self.assertRaises(AssertionError):p.offline_preflight(state,1)
+        state=fresh_watermark();state['epoch']=2
+        with self.assertRaises(AssertionError):p.offline_preflight(state,2)
+
+    def test_fresh_watermark_prior_connection(self):
+        for key,value in [('manager_login_result',1),('zone_port',20170),('zone_connections',1),
+                          ('zone_connections',False),('handoffs',[{}]),('last_close',{'complete':False})]:
+            state=fresh_watermark();state['transport'][key]=value
+            with self.subTest(key=key),self.assertRaises(AssertionError):p.offline_preflight(state,1)
+        for key in fresh_watermark()['transport']:
+            state=fresh_watermark();state['transport'].pop(key)
+            with self.subTest(missing=key),self.assertRaises(AssertionError):p.offline_preflight(state,1)
 
     def test_real_archives_pinned_offline(self):
         # Exact known archived evidence only; no SQL import or execution.
@@ -158,7 +208,13 @@ class HarnessTests(unittest.TestCase):
 class MainMockTests(unittest.TestCase):
     """Run actual main against purely in-memory HTTP/Chrome fixtures."""
     def run_main(self,mode):
-        current=online() if mode=='existing_session' else offline()
+        boot_epoch=1 if mode=='fresh_watermark' else 4
+        identity=dict(IDENTITY,epoch=boot_epoch+1)
+        def waiting_state():
+            state=waiting();state['epoch']=boot_epoch+1;state['character_selection']['epoch']=boot_epoch+1;return state
+        def online_state():
+            state=online();state['epoch']=boot_epoch+1;return state
+        current=(fresh_watermark() if mode=='fresh_watermark' else online() if mode=='existing_session' else offline())
         paths=[]
         callbacks={}
         events=[]
@@ -174,7 +230,7 @@ class MainMockTests(unittest.TestCase):
                     if req.endswith('/api/state'):return Response(req,json.dumps(current).encode())
                     return Response(req,b'{"token":"NEVER_REPORT"}')
                 paths.append(urlsplit_local(req.full_url))
-                current=offline(6,['login','manager','zone'] if mode!='lobby_failure' else ['login','manager'])
+                current=offline(boot_epoch+2,['login','manager','zone'] if mode!='lobby_failure' else ['login','manager'])
                 return Response(req.full_url)
         def dispatch(path,body):
             nonlocal current
@@ -184,13 +240,13 @@ class MainMockTests(unittest.TestCase):
                 def continue_(self):
                     nonlocal current
                     paths.append(path)
-                    if path=='/api/login':current=waiting()
+                    if path=='/api/login':current=waiting_state()
                     elif path=='/api/characters/select':
-                        current=online()
+                        current=online_state()
                         if mode=='lost_owner':current['epoch']=9
                     else:
                         counts=current['packet_counts']
-                        current=offline(6,['login','manager','zone'])
+                        current=offline(boot_epoch+2,['login','manager','zone'])
                         current['packet_counts']=counts
                     callbacks['response'](Response(p.ORIGIN+path))
                 def abort(self):events.append('aborted')
@@ -199,7 +255,7 @@ class MainMockTests(unittest.TestCase):
             def __init__(self,name):self.name=name
             def click(self):
                 if self.name=='#character-login':dispatch('/api/login',{'select_character':True})
-                elif self.name=='confirmButton':dispatch('/api/characters/select',dict(IDENTITY,slot=1,name=p.NEW['name']))
+                elif self.name=='confirmButton':dispatch('/api/characters/select',dict(identity,slot=1,name=p.NEW['name']))
                 elif self.name=='#live-disconnect':dispatch('/api/logout',{})
                 events.append(self.name)
             def check(self):events.append('explicit_slot1')
@@ -217,7 +273,7 @@ class MainMockTests(unittest.TestCase):
             def evaluate_handle(self,script,field):return types.SimpleNamespace(as_element=lambda:Locator(field))
             def evaluate(self,script):
                 if script==p.VIEW:
-                    v=view()
+                    v=view();v['epoch']=boot_epoch+1
                     if mode=='asset_failure':v['avatar_supported']=False
                     return v
                 if script==p.PET_VIEW:return pet_view()
@@ -246,7 +302,7 @@ class MainMockTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             out=Path(temp)/'output'
             args=['--exclusive-root-lease','--allow-passive-reentry','--loaded-source-digest',p.digest(source),
-                  '--source-commit','a'*40,'--expected-offline-epoch','4','--output','var/mock-t212']
+                  '--source-commit','a'*40,'--expected-offline-epoch',str(boot_epoch),'--output','var/mock-t212']
             with patch.object(p,'hashes',return_value=source),patch.object(p.selection,'commit',return_value='a'*40),\
                  patch.object(p,'pinned_creation',return_value=OLD_HASH),patch.object(p.helper,'fresh_output',return_value=out),\
                  patch.object(p.creation,'read_regular',return_value=b'{}'),patch.object(p,'archive_preflight',return_value={}),\
@@ -263,6 +319,16 @@ class MainMockTests(unittest.TestCase):
         self.assertEqual(paths,[])
         self.assertNotIn('browser_close',events)
         self.assertNotIn('cleanup_error',report)
+
+    def test_main_fresh_watermark_single_round(self):
+        code,report,paths,events=self.run_main('fresh_watermark')
+        self.assertEqual(code,0)
+        self.assertEqual(paths,['/api/login','/api/characters/select','/api/logout'])
+        self.assertEqual(report['offline_preflight']['kind'],'fresh_boot_fixed_creation_watermark')
+        self.assertEqual(report['initial_public']['epoch'],2)
+        self.assertEqual(report['closes'][0]['epoch'],2)
+        self.assertTrue(report['ended_offline'])
+        self.assertIn('normal_disconnect_complete',events)
 
     def test_main_success_single_round(self):
         code,report,paths,events=self.run_main('success')
