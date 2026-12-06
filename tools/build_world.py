@@ -3,9 +3,7 @@ Never infer collision from the appearance of an image. Original files stay intac
 """
 import base64, hashlib, json, re, struct
 from collections import Counter
-from decode import ROOT, OUT, an, tiles
 from ina import parse_ina, resolve
-from PIL import Image
 
 
 def parse_map(data):
@@ -42,15 +40,48 @@ def parse_map(data):
 
 MAPS = {'057': {'label':'马吉利塔','spawn':[101,85],'pet_spawn':[99,85]},
         '111': {'label':'布迈','spawn':[202,115],'pet_spawn':[201,115]},
-        '112': {'label':'象牙海岸','spawn':[25,182],'pet_spawn':[26,182]}}
+        '112': {'label':'象牙海岸','spawn':[25,182],'pet_spawn':[26,182]},
+        '130': {'label':'地图130','preview': {
+            'purpose':'offline preview only, not server spawn',
+            'selection':'nearest-center-clear-3x3', 'blocked_mask':7}}}
+
+
+def preview_positions(m, spec):
+    """Choose offline demonstration cells; never infer a server entry position.
+
+    Existing maps retain their calibrated preview points. Automatic selection uses
+    all three collision bits and a clear 3x3 neighborhood for adjacent actors.
+    Squared distance to the grid center, then x/y order, makes ties reproducible.
+    """
+    if 'preview' not in spec:
+        return dict(spawn=spec['spawn'], pet_spawn=spec['pet_spawn'])
+    policy = spec['preview']
+    if policy['selection'] != 'nearest-center-clear-3x3' or policy['blocked_mask'] != 7:
+        raise ValueError('Unsupported offline preview policy')
+    width, height = m['width'], m['height']
+    if len(m['cells']) != width * height:
+        raise ValueError('Incomplete preview collision grid')
+    candidates = ((x, y) for x in range(1, width-1) for y in range(1, height-1)
+                  if all(not (m['cells'][(x+dx)*height+y+dy][0] & 7)
+                         for dx in (-1, 0, 1) for dy in (-1, 0, 1)))
+    point = min(candidates, key=lambda p: ((2*p[0]-width+1)**2 +
+                                         (2*p[1]-height+1)**2, p[0], p[1]),
+                default=None)
+    if point is None:
+        raise ValueError('No clear 3x3 neighborhood for offline preview')
+    x, y = point
+    return dict(spawn=[x, y], pet_spawn=[x-1, y], preview=dict(policy))
 
 def build(map_id='057'):
-    if map_id not in MAPS: raise ValueError('Map needs an explicit preview spawn')
+    if map_id not in MAPS: raise ValueError('Map needs an explicit preview policy')
+    from decode import ROOT, OUT, an, tiles
+    from PIL import Image
     spec=MAPS[map_id]
     folder=OUT if map_id=='057' else OUT/'maps'/map_id
     folder.mkdir(parents=True,exist_ok=True)
     prefix='' if map_id=='057' else f'maps/{map_id}/'
     path = ROOT/'map'/f'{map_id}.xmp'; m = parse_map(path.read_bytes())
+    preview = preview_positions(m, spec)
     frames = tiles(f"{m['tile_set']}.tile")
     atlas = Image.new('RGBA', (16*128, ((len(frames)+15)//16)*64))
     for i, frame in enumerate(frames):
@@ -100,7 +131,7 @@ def build(map_id='057'):
                   flags_b64=base64.b64encode(flags).decode(),
                   metadata_b64=base64.b64encode(struct.pack('<'+str(m['width']*m['height'])+'H',*(c[1] for c in m['cells']))).decode(),
                   ground=m['ground'],textures=textures,objects=objects,
-                  spawn=spec['spawn'],pet_spawn=spec['pet_spawn'],
+                  **preview,
                   ground_atlas=prefix+'ground-atlas.png',objects_atlas=prefix+'objects-atlas.png')
     (folder/'world.json').write_text(json.dumps(result,ensure_ascii=False,separators=(',',':')))
     (folder/'world-data.js').write_text('window.MAP_WORLDS = window.MAP_WORLDS || {}; window.MAP_WORLDS['+json.dumps(map_id)+'] = '+json.dumps(result,ensure_ascii=False,separators=(',',':'))+';'+('window.MAP_WORLD = window.MAP_WORLDS["057"];' if map_id=='057' else '')+'\n')
@@ -114,6 +145,8 @@ def build(map_id='057'):
                   limitations=['Visual and navigation validation is limited to exported maps','Map objects held at XMP initial action/step',
                                'Fade trigger and 128/255 opacity recovered; Canvas blend differs from native RGB565 rounding; dynamic collision not implemented',
                                'A* / no corner cutting and pet route planning remain preview policies; integer stepping recovered, runtime speed budgets not calibrated'])
+    if 'preview' in preview:
+        report.update({key: preview[key] for key in ('spawn', 'pet_spawn', 'preview')})
     (folder/'world-validation.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
     print(json.dumps({k:v for k,v in report.items() if k!='source_sha256'},ensure_ascii=False))
     return result

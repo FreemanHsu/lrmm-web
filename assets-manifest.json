@@ -1,5 +1,5 @@
 {
-  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95.",
+  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95. Includes map130 static original resources with explicitly offline preview coordinates.",
   "files": {
     "animations.js": {
       "bytes": 464744,
@@ -9,6 +9,26 @@
       "bytes": 1335542,
       "sha256": "8aeea81efdbd08deae17c9c67284fd30f01d2ff7498f2ff7ac227b828ba9e78d"
     },
+    "appearance/type0-hb018-hw024-a9001-w9315-c8569/atlas.png": {
+      "bytes": 2244115,
+      "sha256": "d2882c1ad69b39923b2f15250a8a386ccb533d8a518420a5f07fdc8cb54a7683"
+    },
+    "appearance/type0-hb018-hw024-a9001-w9315-c8569/avatar.json": {
+      "bytes": 3763749,
+      "sha256": "5068ba380498bdf29eecf6e6313032664241f5a0c848c03bfe34e5ef13425afa"
+    },
+    "appearance/type0-hb018-hw024-a9001-w9315/atlas.png": {
+      "bytes": 2806074,
+      "sha256": "14838db062b07d5d976ca5959b66173e7081a4fb83cb53c40dbf5f66801b9cc2"
+    },
+    "appearance/type0-hb018-hw024-a9001-w9315/avatar.json": {
+      "bytes": 3763751,
+      "sha256": "4d04bc92af8ada7e4a80baae6dacf8892b4e4776f56be2f4ab68af4d88b475b6"
+    },
+    "avatar-assets.js": {
+      "bytes": 60179,
+      "sha256": "940bf6012dee50fac3c5132ef901f07792bc307cb9a0c1ff4d74cddbbf269db1"
+    },
     "character-ina-atlas.png": {
       "bytes": 1614785,
       "sha256": "219686d65301be0166183ef99b17df985e091710b46af6bad02a4f7471776d9f"
@@ -16,6 +36,46 @@
     "character.webp": {
       "bytes": 49800,
       "sha256": "7a9d3d61d1e689d6c13df44d0133b4b57003707324858bcf1f80060c265a613b"
+    },
+    "core-icons/build-report.json": {
+      "bytes": 1068,
+      "sha256": "83d3f98ff18c6d7171fbad21a5a175eb2d21927fdcf19f3fd0d66e001dbb13b7"
+    },
+    "core-icons/core-icons.js": {
+      "bytes": 301081,
+      "sha256": "930aee680a00369b6f5237660c10090e8a4d78b230641a4605c054054ea0736b"
+    },
+    "core-icons/core-icons.json": {
+      "bytes": 301057,
+      "sha256": "596a3f8d2c78d545d116f67c2df99a73710e0620abbd3230afb23b5bd5baa80e"
+    },
+    "core-icons/fi001-b5.png": {
+      "bytes": 535743,
+      "sha256": "6fc3430a13eac33d8df2c7f94fbe5a3d74d71b99541173c138074f12f7678481"
+    },
+    "core-icons/fi001-pixels.json": {
+      "bytes": 5099396,
+      "sha256": "2d1f6a379f31850b31152d5ea67606e850e9167cca272e2659b2b8e080005ade"
+    },
+    "core-icons/fi001.png": {
+      "bytes": 1200844,
+      "sha256": "87653f73634e710ebf84ff97828a0d42e18a2633ec85ffca832db40e41af2c32"
+    },
+    "core-icons/it001-b5.png": {
+      "bytes": 12907,
+      "sha256": "a3c4f8fe2d61ecfef1e798ea64ce639cab109c583968ff5cbcbc71223d78cff5"
+    },
+    "core-icons/it001-pixels.json": {
+      "bytes": 108775,
+      "sha256": "bfd82fad522dc0f99dc72e9e16b8865e0ca56843a9f4d9ed8b9fd3f02962041f"
+    },
+    "core-icons/it001.png": {
+      "bytes": 23964,
+      "sha256": "50c2136475ca6a72b4e36ddc4c8fef83adbbf313c152f3eeef2c3a984f797c3c"
+    },
+    "effect-assets.js": {
+      "bytes": 1528853,
+      "sha256": "5af9dc5d3d0cc5dfa926f048d93f2205cac127b87dbb30275919969d4164d276"
     },
     "game-catalog.js": {
       "bytes": 505363,
@@ -129,6 +189,26 @@
       "bytes": 590419,
       "sha256": "ad59d8fd760d900e92af03d9e536452183a7c915ed26a5834bde3361e3f89e48"
     },
+    "maps/130/ground-atlas.png": {
+      "bytes": 1562320,
+      "sha256": "91bc017782d7d3955c80a302d29c0fe6bdb7a59989ad7cc3b8b28640e4468e82"
+    },
+    "maps/130/objects-atlas.png": {
+      "bytes": 3260952,
+      "sha256": "666be0faed2773bbc16d8b358bd12338a0a259198251e9f27971fa7619f116e3"
+    },
+    "maps/130/world-data.js": {
+      "bytes": 452971,
+      "sha256": "56cea457c33a7db27c1efa464ec3feac7bb349a2f6b69351b6b81caa8a19cfbc"
+    },
+    "maps/130/world-validation.json": {
+      "bytes": 7227,
+      "sha256": "145c22cc38d8049369cbe91a74c2ae9c713c95febb769093ebf650acbbfe7d5a"
+    },
+    "maps/130/world.json": {
+      "bytes": 452897,
+      "sha256": "afa416965c22c50468142254d45af3e4ae88dbb3519631f4eb41b6d8701e3a3e"
+    },
     "objects-atlas.png": {
       "bytes": 3157519,
       "sha256": "d7ac5370acfbb30e5ec10ab047c3c782392410c3d083dae517c8c097f3f2b4c9"
@@ -169,6 +249,14 @@
       "bytes": 1221394,
       "sha256": "c1d91cfaf4eb088d0af18c124b11f415836b1c075038abc8d8fb2335f9623679"
     },
+    "selfheal/0095.wav": {
+      "bytes": 197548,
+      "sha256": "bfda132b4936c6ff754f2eb055ea39f82cc09c12bb7c50bb7c5eabc6713d69c8"
+    },
+    "selfheal/selfheal-assets.js": {
+      "bytes": 2925599,
+      "sha256": "3830f4d9d7be6b553be64d33022fac1b903fe1758288f25682240914934755fd"
+    },
     "world-data.js": {
       "bytes": 622525,
       "sha256": "3ae99c76f400a6c45aa96c5f4bc42db12b3f4ee3d9e9770137206a56e7f35099"
@@ -180,74 +268,6 @@
     "world.json": {
       "bytes": 622407,
       "sha256": "35115855f3ada449b23e122ab2ccf696e8b5a5ea2c7c51bbe2e9ad5963ba9b6c"
-    },
-    "avatar-assets.js": {
-      "bytes": 60179,
-      "sha256": "940bf6012dee50fac3c5132ef901f07792bc307cb9a0c1ff4d74cddbbf269db1"
-    },
-    "appearance/type0-hb018-hw024-a9001-w9315/atlas.png": {
-      "bytes": 2806074,
-      "sha256": "14838db062b07d5d976ca5959b66173e7081a4fb83cb53c40dbf5f66801b9cc2"
-    },
-    "appearance/type0-hb018-hw024-a9001-w9315/avatar.json": {
-      "bytes": 3763751,
-      "sha256": "4d04bc92af8ada7e4a80baae6dacf8892b4e4776f56be2f4ab68af4d88b475b6"
-    },
-    "effect-assets.js": {
-      "bytes": 1528853,
-      "sha256": "5af9dc5d3d0cc5dfa926f048d93f2205cac127b87dbb30275919969d4164d276"
-    },
-    "appearance/type0-hb018-hw024-a9001-w9315-c8569/atlas.png": {
-      "bytes": 2244115,
-      "sha256": "d2882c1ad69b39923b2f15250a8a386ccb533d8a518420a5f07fdc8cb54a7683"
-    },
-    "appearance/type0-hb018-hw024-a9001-w9315-c8569/avatar.json": {
-      "bytes": 3763749,
-      "sha256": "5068ba380498bdf29eecf6e6313032664241f5a0c848c03bfe34e5ef13425afa"
-    },
-    "core-icons/build-report.json": {
-      "bytes": 1068,
-      "sha256": "83d3f98ff18c6d7171fbad21a5a175eb2d21927fdcf19f3fd0d66e001dbb13b7"
-    },
-    "core-icons/core-icons.js": {
-      "bytes": 301081,
-      "sha256": "930aee680a00369b6f5237660c10090e8a4d78b230641a4605c054054ea0736b"
-    },
-    "core-icons/core-icons.json": {
-      "bytes": 301057,
-      "sha256": "596a3f8d2c78d545d116f67c2df99a73710e0620abbd3230afb23b5bd5baa80e"
-    },
-    "core-icons/fi001-b5.png": {
-      "bytes": 535743,
-      "sha256": "6fc3430a13eac33d8df2c7f94fbe5a3d74d71b99541173c138074f12f7678481"
-    },
-    "core-icons/fi001-pixels.json": {
-      "bytes": 5099396,
-      "sha256": "2d1f6a379f31850b31152d5ea67606e850e9167cca272e2659b2b8e080005ade"
-    },
-    "core-icons/fi001.png": {
-      "bytes": 1200844,
-      "sha256": "87653f73634e710ebf84ff97828a0d42e18a2633ec85ffca832db40e41af2c32"
-    },
-    "core-icons/it001-b5.png": {
-      "bytes": 12907,
-      "sha256": "a3c4f8fe2d61ecfef1e798ea64ce639cab109c583968ff5cbcbc71223d78cff5"
-    },
-    "core-icons/it001-pixels.json": {
-      "bytes": 108775,
-      "sha256": "bfd82fad522dc0f99dc72e9e16b8865e0ca56843a9f4d9ed8b9fd3f02962041f"
-    },
-    "core-icons/it001.png": {
-      "bytes": 23964,
-      "sha256": "50c2136475ca6a72b4e36ddc4c8fef83adbbf313c152f3eeef2c3a984f797c3c"
-    },
-    "selfheal/selfheal-assets.js": {
-      "bytes": 2925599,
-      "sha256": "3830f4d9d7be6b553be64d33022fac1b903fe1758288f25682240914934755fd"
-    },
-    "selfheal/0095.wav": {
-      "bytes": 197548,
-      "sha256": "bfda132b4936c6ff754f2eb055ea39f82cc09c12bb7c50bb7c5eabc6713d69c8"
     }
   }
 }

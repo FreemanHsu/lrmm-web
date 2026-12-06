@@ -1,14 +1,13 @@
 """Rebuild all current preview assets; keep the browser UI and original files intact."""
 from build_animations import build as build_animations
-from build_world import build as build_world
+from build_world import MAPS, build as build_world
 from render_scene import render
 from build_gameplay_assets import build as build_gameplay
 
 if __name__ == '__main__':
     build_animations()
-    build_world()
-    build_world('111')
-    build_world('112')
+    for map_id in MAPS:
+        build_world(map_id)
     build_gameplay()
     from build_supported_avatars import build as build_avatars
     build_avatars()

@@ -65,7 +65,7 @@ sh scripts/test.sh
 
 `tests/unit` 无需账号、网络或原始资源。地图/动画测试需要本地生成缓存；`tests/assets` 还需要原始资源。浏览器默认使用 macOS Chrome，可通过 `LRMM_CHROME` 指定路径。
 
-`tests/browser/test_gameplay_*.py`、`test_crosszone_browser.py`、`test_standalone_browser.py` 等是**真实联网集成测试，会移动、攻击、拾取或断开当前测试角色连接**，不属于默认检查。部分历史脚本要求特定起始地图/坐标，运行前读脚本说明。不会自动创建角色、改库或调用 GM。
+`tests/browser/test_gameplay_*.py`、`test_crosszone_browser.py`、`test_standalone_browser.py` 等是**真实联网集成测试，会移动、攻击、拾取或断开当前测试角色连接**，不属于默认检查。部分历史脚本要求特定起始地图/坐标，运行前读脚本说明。默认检查不会创建角色、改库或调用 GM。专用 `test_character_creation_live.py` 需显式操作权、新鲜空槽证据和一次性创建许可，只用于首次创建验收；已有成功记录后不可重跑。
 
 ## 版本管理范围
 

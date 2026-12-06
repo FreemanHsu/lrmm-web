@@ -20,7 +20,7 @@ try {
 let [ground,objects,character,pet]=await Promise.all([data.ground_atlas,data.objects_atlas,clips.character.atlas,clips.pet.atlas].map(load));
 let sim,camera,followCamera=true,paused=false,hover=null,marker=null,last=null,accumulator=0,frames=0,fps=0,fpsStart=0;
 let dragging=null,drawOrder=[],fadedObjects=[],replay=null,liveMode=false,live=null,liveWorld=null,travelGeneration=0,remoteActors=new Map();
-// Named, measured locations only; normal map entry still uses the exported spawn.
+// Offline comparison points only; live entry always uses server updates.
 const comparisonScenes={'original-start':[70,104],'tree-back':[57,107],'tree-front':[54,110]};
 const sceneKey=new URLSearchParams(location.search).get('scene');
 const comparisonScene=Object.hasOwn(comparisonScenes,sceneKey)?comparisonScenes[sceneKey]:null;
@@ -29,7 +29,7 @@ function reset(){
  const spawn=measured||data.spawn,playerCell={x:spawn[0],y:spawn[1]};
  let petCell={x:data.pet_spawn[0],y:data.pet_spawn[1]};
  if(measured){petCell={x:playerCell.x-1,y:playerCell.y+1};if(!nav.walkable(petCell))petCell={...playerCell}}
- sim=new N.Simulation(nav,playerCell,petCell,{budget:Number(el('movement-budget').value),planner:el('planner').value,petDelay:Number(el('pet-delay').value)});camera={x:sim.player.pos.x-canvas.width/2,y:sim.player.pos.y-canvas.height/2};followCamera=true;marker=null;accumulator=0;replay=null;el('map').value=data.map;el('map-title').textContent='走进还原的'+data.label;el('map-tag').textContent='RESOURCE LAB / WORLD · '+data.map;el('status').textContent=measured?'原版实测位置 · 预算 5 / 25 ms · 原版选路与分开更新':data.label+'地图已加载 · 点击地面开始移动';
+ sim=new N.Simulation(nav,playerCell,petCell,{budget:Number(el('movement-budget').value),planner:el('planner').value,petDelay:Number(el('pet-delay').value)});camera={x:sim.player.pos.x-canvas.width/2,y:sim.player.pos.y-canvas.height/2};followCamera=true;marker=null;accumulator=0;replay=null;el('map').value=data.map;el('map-title').textContent='走进还原的'+data.label;el('map-tag').textContent='RESOURCE LAB / WORLD · '+data.map;el('status').textContent=measured?'原版实测位置 · 预算 5 / 25 ms · 原版选路与分开更新':data.label+'地图已加载'+(data.preview?' · 当前为离线演示点':'')+' · 点击地面开始移动';
 }
 reset();
 let loadGeneration=0;
