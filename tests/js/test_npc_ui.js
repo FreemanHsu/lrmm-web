@@ -75,6 +75,10 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
  assert.equal(nodes.get('npc-options').children[0].textContent,'传送至 马吉利塔.');
  assert.equal(nodes.get('npc-options').children[0].disabled,true,'starter compound reward remains unavailable');
  assert.equal(posts.length,1,'displaying starter menu never sends the reward intent');
+ window.NPC_ASSETS={'npc:383':{name:'莫纳斯'}};
+ ui.world.entities['5:32'].resource=383;ui.paint();
+ assert.equal(nodes.get('npc-list').children[1].textContent,'莫纳斯 · (1,2)');
+ assert.equal(nodes.get('npc-list').children[1].value,'5:32','original names do not replace server identity');
  assert.ok(created.every(tag=>tag==='button'),'untrusted text cannot create markup nodes');
  ui.event({type:'phase',phase:'offline'});assert.equal(nodes.get('npc-text').textContent,'');
  assert.equal(nodes.get('npc-options').children.length,0);assert.equal(nodes.get('npc-dialog').hidden,true);

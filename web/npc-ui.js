@@ -66,8 +66,12 @@ class NpcUI {
  paint(){
   const $=this.$,ready=!!this.world&&this.v.live.ready,d=this.flow.dialog,pending=this.flow.pending;
   const npcs=Object.values(this.world?.entities||{}).filter(e=>e.kind===5).sort((a,b)=>a.id-b.id);
-  const signature=JSON.stringify(npcs.map(n=>[n.key,n.resource,n.cell]));
-  if(this.listSignature!==signature){this.listSignature=signature;$('npc-list').replaceChildren(new Option('请选择…',''),...npcs.map(n=>new Option(`NPC #${n.id} · 资源 ${n.resource} · (${n.cell})`,n.key)))}
+  const labels=npcs.map(n=>{
+   const name=window.NPC_ASSETS?.[`npc:${n.resource}`]?.name;
+   return `${typeof name==='string'&&name?name:`NPC #${n.id}`} · (${n.cell})`;
+  });
+  const signature=JSON.stringify(npcs.map((n,i)=>[n.key,n.resource,n.cell,labels[i]]));
+  if(this.listSignature!==signature){this.listSignature=signature;$('npc-list').replaceChildren(new Option('请选择…',''),...npcs.map((n,i)=>new Option(labels[i],n.key)))}
   if(!npcs.some(n=>n.key===this.selected))this.selected=null;$('npc-list').value=this.selected||'';
   const npc=this.world?.entities[this.selected],canOpen=!!this.capabilities[npc?.resource]?.open;
   $('npc-open').disabled=!ready||this.busy||!!pending||!!this.flow.uncertain||(window.petUI?.busy||this.world?.skill_operation?.status==='pending')||!canOpen;

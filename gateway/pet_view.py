@@ -32,7 +32,7 @@ def _values(values, count, maximum, name):
 
 @dataclass(frozen=True, init=False, eq=False)
 class PetView:
-    """Use from_packet, converted, updated_stats, updated_stat, updated_state, public().
+    """Use from_packet, converted, revived, updated_stats/stat/state, public().
 
     Each derivation is independent and leaves its source unchanged. Revision is
     local to a projection chain; a full new 67 starts at zero, even if identical.
@@ -104,6 +104,24 @@ class PetView:
         view.update(storage=storage, slot=slot, equipment_durations=durations)
         return self._derived(view, 'conversion', False)
 
+    def revived(self):
+        """Apply A4 to a current state1 pocket view; see T206/T215.
+
+        The original client copies prior max HP/MP and clears record30's
+        variant. A4 and owner 6E write the same original object+0x108 byte,
+        so an existing status alias also becomes zero; this is not a made-up
+        6E packet. A4 supplies no new full stats or origin record.
+        """
+        if self._view['storage'] != 1 or self._view['variant'] != 1:
+            raise ValueError('Pet revival requires a state1 pocket view')
+        view = dict(self._view)
+        stats = list(view['stats'])
+        stats[10:12] = stats[12:14]
+        view.update(variant=0, stats=tuple(stats), hp=stats[10])
+        if 'status' in view:
+            view['status'] = 0
+        return self._derived(view, 'revive', self.stats_current)
+
     def updated_stats(self, stats, synergy):
         """Apply one active-pet BC's fourteen u16 stats and full u8 synergy."""
         if self._view['storage'] != 0:
@@ -133,14 +151,16 @@ class PetView:
     def updated_state(self, status):
         """Apply an attributed active-pet u8 state without inventing recovery HP.
 
-        Death (1) clears both HP representations. Other states retain received
-        stats; a state event neither supplies a full refresh nor changes origin.
+        T215 proves owner 6E and record30 share the original object+0x108;
+        variant and the explicit status alias must agree. Death (1) clears both
+        HP representations. Other states retain received stats; this event
+        neither supplies a full refresh nor changes origin.
         """
         if self._view['storage'] != 0:
             raise ValueError('Pet state update requires an active view')
         _uint(status, 0xff, 'status')
         view = dict(self._view)
-        view['status'] = status
+        view.update(status=status, variant=status)
         if status == 1:
             stats = list(view['stats'])
             stats[10] = 0

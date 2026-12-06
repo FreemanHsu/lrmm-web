@@ -170,7 +170,7 @@ class PetControlEventTests(unittest.TestCase):
                     parse_pet_control(body)
 
     def test_unknown_opcodes_rejected_at_each_known_width(self):
-        for opcode in set(range(256)) - {0x53, 0x8e, 0x8f, 0x90, 0x91, 0xbc, 0xbd}:
+        for opcode in set(range(256)) - {0x53, 0x8e, 0x8f, 0x90, 0x91, 0xa4, 0xbc, 0xbd}:
             for width in (2, 5, 15, 31):
                 with self.subTest(opcode=opcode, width=width), self.assertRaises(ValueError):
                     parse_pet_control(bytes((opcode,)) + b'\0' * (width - 1))

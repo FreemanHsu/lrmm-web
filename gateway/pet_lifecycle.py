@@ -114,7 +114,7 @@ class PetLifecycle:
             if opcode in (0x53, 0xbc, 0xbd, 0x8e, 0x8f):
                 active_slot = str(event['active_slot'])
                 active_key = f'0:{active_slot}'
-            if opcode in (0x8e, 0x8f, 0x90, 0x91):
+            if opcode in (0x8e, 0x8f, 0x90, 0x91, 0xa4):
                 pocket_key = f"1:{event['pocket_slot']}"
             if opcode == 0x53:
                 if active_key in records:
@@ -152,6 +152,12 @@ class PetLifecycle:
                     projection = source.projection.updated_stat(event['index'],
                                                                 event['value'])
                 container[key] = _Record(source.generation, projection)
+            elif opcode == 0xa4:
+                if pocket_key not in records:
+                    raise ValueError('Unknown revived pocket pet')
+                source = records[pocket_key]
+                records[pocket_key] = _Record(source.generation,
+                                              source.projection.revived())
             elif opcode == 0x91:
                 records.pop(pocket_key, None)
             elif opcode == 0x90:

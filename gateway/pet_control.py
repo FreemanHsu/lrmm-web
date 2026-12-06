@@ -57,7 +57,7 @@ def parse_pet_control(body: bytes) -> dict:
         raise ValueError('Invalid pet control event type or length')
     opcode = body[0]
     expected_length = {0x53: 2, 0x8e: 15, 0x8f: 15,
-                       0x90: 2, 0x91: 2, 0xbc: 31, 0xbd: 5}.get(opcode)
+                       0x90: 2, 0x91: 2, 0xa4: 2, 0xbc: 31, 0xbd: 5}.get(opcode)
     if expected_length is None or len(body) != expected_length:
         raise ValueError('Invalid pet control event opcode or length')
     r = Reader(body)
@@ -87,7 +87,9 @@ def parse_pet_control(body: bytes) -> dict:
     else:
         pocket = r.u8()
         _pocket_slot(pocket)
-        event.update(kind='summon_level_rejected' if opcode == 0x90 else 'pocket_removed',
+        kinds = {0x90: 'summon_level_rejected', 0x91: 'pocket_removed',
+                 0xa4: 'pocket_revived'}
+        event.update(kind=kinds[opcode],
                      pocket_slot=pocket)
     r.finish()
     return event

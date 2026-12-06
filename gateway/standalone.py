@@ -231,7 +231,7 @@ class StandaloneBridge(PetSummonSession,CharacterCreationSession,CharacterSelect
    self.set_phase('reconnecting',reason='Skill change requires authoritative resync')
    if self.client and self.client.zone:self.client.zone.writer.transport.abort()
    return
-  elif self.world and (op in (0x67,0x53,0x8e,0x8f,0x90,0x91)
+  elif self.world and (op in (0x67,0x53,0x8e,0x8f,0x90,0x91,0xa4)
                         or op in (0xbc,0xbd) and len(b)>1 and b[1]<3):
    pet=self.observe_owner_pet(b,t)
    if pet is not None and isinstance(self.inventory_intent,CorePickup):

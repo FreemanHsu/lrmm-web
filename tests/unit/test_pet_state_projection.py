@@ -24,6 +24,7 @@ class PetStateProjectionTests(unittest.TestCase):
                 with self.subTest(status=status):
                     expected = source.public()
                     expected['view']['status'] = status
+                    expected['view']['variant'] = status
                     if status == 1:
                         expected['view']['hp'] = 0
                         expected['view']['stats'][10] = 0
@@ -97,6 +98,7 @@ class PetStateLifecycleTests(unittest.TestCase):
         after = self.lifecycle.snapshot()
         expected = before['records']['0:1']['projection']
         expected['view']['status'] = 1
+        expected['view']['variant'] = 1
         expected['view']['hp'] = 0
         expected['view']['stats'][10] = 0
         expected.update(revision=1, provenance='state')

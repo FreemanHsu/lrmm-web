@@ -19,6 +19,10 @@ const receipt=(body,status)=>({kind:'pet_summon',request_id:body.request_id,pock
   x=setup();edit(x.world);x.select();await x.ui.submit();assert.equal(x.sent.length,0);
  }
  x=setup();x.select();x.world.pets['1:0']={...x.world.pets['1:0'],generation:8};x.ui.event({type:'owner_pets'});assert.equal(x.ui.selection,null);assert.equal(x.$('pet-summon-confirm').disabled,true);
+ // T215 synthetic owner rows: 6E/recall state1 blocks selection; authoritative
+ // A4 projects the same state byte as variant/status0, then a new choice works.
+ x=setup();Object.assign(x.world.pets['1:0'],{variant:1,status:1,hp:0,projection_revision:2});x.ui.event({type:'owner_pets'});assert.equal(x.ui.sourceSupported(x.world.pets['1:0']),false);x.select();await x.ui.submit();assert.equal(x.sent.length,0);
+ Object.assign(x.world.pets['1:0'],{variant:0,status:0,hp:4,projection_revision:3,provenance:'revive'});x.ui.event({type:'owner_pets'});assert.equal(x.ui.selection,null);assert.equal(x.ui.sourceSupported(x.world.pets['1:0']),true);x.select();await x.ui.submit();assert.equal(x.sent.length,1);assert.equal(x.sent[0].body.expected_source.status,0);assert.equal(x.sent[0].body.expected_source.provenance,'revive');
  for(const finish of ['pending','error','confirmed']){
   x=setup();x.select();let resolve,reject,body;x.live.post=async(path,b)=>{body=b;return new Promise((a,z)=>{resolve=a;reject=z})};
   const flight=x.ui.submit();x.ui.event({type:'pet_operation',epoch:5,operation:receipt(body,'confirmed')});x.$('pet-summon-cancel').onclick();
