@@ -30,3 +30,7 @@
 T098 root取得独占console/只读SQL租约：网关96304已核offline epoch0；固定账号id1/hero0，先只读schema再30物品serial/8宠serial/金币，与T090实时及T036历史比较。凭据仅内存，不改DB、不登录游戏。结束条件console退出及证据保存。
 
 T098 before已PASS并归档：8宠serial、30物品完整身份基线与历史槽数/现金币4172224935一致。首次长schema读超时/下一短探针1045失败均保留；干净提示重试常量成功，短schema查询成功，未改凭据/DB。console退出，SQL租约释放。root即将取得T099唯一游戏租约：HTTP96304加载976ccc5，111/(176,116)，仅一件806/100GP买入不使用，原8宠30物品保护，结束正常offline及SQLafter。
+
+T099实服命令被自动审批拒绝，进程未启动/无9D：review将100GP普通NPC购买判为需用户具体确认的经济存档变更，并援引“付费内容先确认”。已向用户发出仅1件806/100游戏GP的授权问题；不能绕过拒绝或改用间接调用。游戏租约暂不执行，HTTP96304仍预期offline，需只读复核。继续T101离线探针及其他独立工作，整体目标仍active，不能把阻塞当完成。
+
+并行可推进：T101独占purchase_recovery浏览器探针/对应unit/task，仅离线准备第二件partial切点，禁止任何实服执行；第二件尚无具体批准，不能因脚本完成自动购买。T102独占inventory-split-merge研究/工具/任务；T103独占pet-summon-storage研究/工具/任务，均纯原版静态，不碰账号/公共实现。root只读已核HTTP96304 offline epoch0/packet_counts空，确认自动审批拒绝没有产生登录或9D。
