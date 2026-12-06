@@ -1,5 +1,5 @@
 {
-  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95. Includes map130 static original resources with explicitly offline preview coordinates. Avatar catalog now requires hair-layer4-v2; includes conditional ordinary type0 empty equipment/head8569. Obsolete wrong-layer packs are not exported by this manifest.",
+  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95. Includes map130 static original resources with explicitly offline preview coordinates. Avatar catalog now requires hair-layer4-v2; includes conditional ordinary type0 empty equipment/head8569. Obsolete wrong-layer packs are not exported by this manifest. Includes reviewed NPC383 np028 with NPC namespace, original -7 placement and 3s cycle pause.",
   "files": {
     "animations.js": {
       "bytes": 464744,
@@ -228,6 +228,22 @@
     "maps/130/world.json": {
       "bytes": 452897,
       "sha256": "afa416965c22c50468142254d45af3e4ae88dbb3519631f4eb41b6d8701e3a3e"
+    },
+    "npc-assets-validation.json": {
+      "bytes": 923,
+      "sha256": "654f917e1fc609125eac557afc54292b3ef1adc211b5418fbb8ad4350de01931"
+    },
+    "npc-assets.js": {
+      "bytes": 3477,
+      "sha256": "c29284cc0bf899ae9c15fcc21ed164d899f65d019a998c6f2a64b6ec69a12403"
+    },
+    "npc-assets.json": {
+      "bytes": 3458,
+      "sha256": "2bcc90689913b1fca40d358ee7574c14c0da07e72251fde9e9a9652aad7d040d"
+    },
+    "npc/383.png": {
+      "bytes": 94126,
+      "sha256": "ce754eb0d9924dd135d4071b95ff48c1de242f1fc1985916fdd3d8fdfe154ab1"
     },
     "objects-atlas.png": {
       "bytes": 3157519,

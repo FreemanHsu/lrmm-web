@@ -38,3 +38,5 @@ web/*
 
 !web/character-selection-ui.js
 !web/character-creation-ui.js
+
+!web/pet-ui.js

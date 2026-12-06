@@ -58,3 +58,6 @@ python3 -B -m unittest discover -s tests/unit -p test_created_character_entry_sa
 成功也只证明该时刻存储值与固定首次入图快照一致；七条查询非原子事务，不证明崩溃恢复、其它角色、后续重登、所有奖励逻辑或任务内容。此交付不是实服SQL验收。不得据失败重发首次创建/首次入图、删除角色、改journal、补偿写库或重启服务。
 
 root主审：完整读取执行入口、七查询/前后离线和源码检查、schema/数字值/失败脱敏/console退出与凭据清理逻辑；重新运行31项离线mock通过。只绑定T193后端和SQLhelper，当前纯NPC命名空间展示修复另纳入本次源摘要，不因纯网页改动重复首次入图。待冻结后root独占实读。
+
+## root实际查询01
+98181f2/source digest94bd6ed0c81501f836eacfc774c00845a5362ce5f9d73d683517a902c3287f73；2026-12-06T22:56:09–23Z，stored_entry_observed。同serial/创建字段、map130/(134,157)、gold0、init_pos_layer0、revive130/speed4/skill_point0；hero1其它五表0。全部console正常退出、前后offline6/retry0/fullclose5三连接不变。root复算source并归档evidence/t200-created-character-entry-save-01.json，操作权释放。此后T205修改gateway，旧固定工具正确拒绝重跑。默认检查中的正向历史证据unit原先错误依赖当前gateway必须永远相同，改为模拟归档runtime；另加入新gateway文件必须拒绝断言，不放宽生产门禁。首次默认失败保留var/t205-integrated-default-01.log，修复后1434Python+全部配置JS通过，另T209新增10项root通过。

@@ -21,6 +21,8 @@ node tests/js/test_shop_ui.js
 node tests/js/test_npc_blocks.js
 node tests/js/test_core_ui.js
 node tests/js/test_pet_actor_slots.js
+node tests/js/test_pet_ui.js
+node tests/js/test_pet_ui_review.js
 node tests/js/test_entity_resource_namespace.js
 node tests/js/test_owner_pet_presentation.js
 node tests/js/test_owner_move_transport.js

@@ -22,15 +22,15 @@ function operation(w,status){return {...w.inventory_operation,status}}
  let {u,w,v,sent}=setup();const initial=clone(w.drops[4]);
  assert.equal($('drop-pickup').disabled,false);
  assert.equal($('pet-pocket-grid').children.length,20);
- assert.equal($('pet-pocket-count').textContent,'宠物口袋 0/20（只读）');
+ assert.equal($('pet-pocket-count').textContent,'宠物口袋 0/20');
  const label=$('drop-list').children[1].textContent;assert.ok(label.includes('<img src=x>核心种类'));assert.ok(!label.includes('×'));assert.ok(!label.includes('undefined'));
  await u.pickup();assert.equal(sent.length,1);assert.equal(sent[0].path,'/api/core/pickup');assert.equal(sent[0].body.epoch,7);assert.match(sent[0].body.request_id,/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i);
  assert.deepEqual(sent[0].body.expected,{id:4,kind:1,resource:419,variant:0,cell:[10,10],generation:3});assert.equal('drop_id' in sent[0].body,false);assert.deepEqual(w.drops[4],initial);assert.equal(Object.keys(w.pets).length,1);
  u.event({type:'pickup',drop_id:4,actor_kind:3,actor_id:22});assert.equal(Object.keys(w.pets).length,1);assert.match($('battle-status').textContent,/须等待/);assert.equal(w.inventory_operation.status,'pending');
- u.event({type:'pet',pet:pet()});assert.equal(Object.keys(w.pets).length,2);assert.equal($('pet-pocket-count').textContent,'宠物口袋 1/20（只读）');assert.ok($('pet-pocket-grid').children[0].children[1].textContent.includes('<script>alert(1)</script>'));assert.equal(w.inventory_operation.status,'pending');
+ u.event({type:'pet',pet:pet()});assert.equal(Object.keys(w.pets).length,2);assert.equal($('pet-pocket-count').textContent,'宠物口袋 1/20');assert.ok($('pet-pocket-grid').children[0].children[1].textContent.includes('<script>alert(1)</script>'));assert.equal(w.inventory_operation.status,'pending');
  u.event({type:'inventory_operation',operation:operation(w,'confirmed')});assert.match($('battle-status').textContent,/已确认取得核心/);
  u.event({type:'pet',pet:pet()});assert.equal(Object.keys(w.pets).length,2,'duplicate full pet record replaces rather than stacks');
- ({u,w,v,sent}=setup());await u.pickup();u.event({type:'pet',pet:pet()});assert.equal($('pet-pocket-count').textContent,'宠物口袋 1/20（只读）');assert.equal(w.inventory_operation.status,'pending','67 alone cannot prove pickup success');u.event({type:'pickup',drop_id:4});assert.equal(w.inventory_operation.status,'pending','UI does not synthesize success from 67 plus 87');u.event({type:'inventory_operation',operation:operation(w,'confirmed')});assert.match($('battle-status').textContent,/已确认取得核心/);
+ ({u,w,v,sent}=setup());await u.pickup();u.event({type:'pet',pet:pet()});assert.equal($('pet-pocket-count').textContent,'宠物口袋 1/20');assert.equal(w.inventory_operation.status,'pending','67 alone cannot prove pickup success');u.event({type:'pickup',drop_id:4});assert.equal(w.inventory_operation.status,'pending','UI does not synthesize success from 67 plus 87');u.event({type:'inventory_operation',operation:operation(w,'confirmed')});assert.match($('battle-status').textContent,/已确认取得核心/);
  for(const mode of ['snapshot','full','dead','pending','npc']){
   ({u,w,v,sent}=setup());if(mode==='snapshot')u.event({type:'pet_snapshot',complete:false});if(mode==='full')for(let i=0;i<20;i++)w.pets[`1:${i}`]={...pet(),slot:i};if(mode==='dead')w.player.hp=0;if(mode==='pending')w.inventory_operation={status:'pending'};if(mode==='npc')context.window.npcUI={flow:{pending:{closed:true}}};u.paint();assert.equal($('drop-pickup').disabled,true,mode);await assert.rejects(u.pickup());assert.equal(sent.length,0);delete context.window.npcUI;
  }

@@ -28,7 +28,7 @@ class ShopUI {
  context(){return {generation:this.generation,epoch:this.v.live.epoch,version:this.stateVersion}}
  current(c){return c.generation===this.generation&&c.epoch===this.v.live.epoch}
  unchanged(c){return this.current(c)&&c.version===this.stateVersion}
- locked(){return !!(this.purchaseLocked()||this.openFlight||this.intent||this.flow.pending||this.flow.uncertain||this.uncertain||this.closeFlight||this.world?.skill_operation?.status==='pending')}
+ locked(){return !!(window.petUI?.busy||this.purchaseLocked()||this.openFlight||this.intent||this.flow.pending||this.flow.uncertain||this.uncertain||this.closeFlight||this.world?.skill_operation?.status==='pending')}
  remember(map,id,value){if(map.size>=256&&!map.has(id))map.delete(map.keys().next().value);map.set(id,value)}
  async unknown(c){
   if(!this.unchanged(c))return;

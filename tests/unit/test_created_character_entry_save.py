@@ -75,8 +75,16 @@ class CreatedCharacterSaveTests(unittest.TestCase):
             self.assertNotIn(key, result)
 
     def test_pinned_archived_evidence_has_exact_confirmed_listing(self):
-        self.fingerprints.return_value = self.actual_sources
+        # This is a historical acceptance fixture, not a demand to keep future
+        # production code identical to the entry commit. The executable gate
+        # remains strict; model the archived runtime for the positive case.
+        archived = json.loads(check.ENTRY_REPORT.read_text())['source_sha256_end']
+        self.fingerprints.return_value = archived
         self.assertEqual(check.validate_evidence(), offline())
+        changed = dict(archived, **{'gateway/pet_summon_session.py': 'new-runtime'})
+        self.fingerprints.return_value = changed
+        with self.assertRaises(ValueError):
+            check.validate_evidence()
 
     def test_changed_evidence_refused(self):
         with patch.object(check, 'ENTRY_SHA', '0' * 64), self.assertRaises(ValueError):

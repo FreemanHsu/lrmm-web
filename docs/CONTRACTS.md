@@ -177,3 +177,12 @@ Session on_change只当前owner投影selection.creation_operation；HTTP waiter 
 ## T194–197 外观纠正与未装备身份
 原animation指针表+0x40、每层4字节，世界setter+0x50与绘制消费同一layer4对象。显式head染色必须作用hh头发，不能染动态bodylayer1。历史T002/T010/T012错层结论与旧图集保留为已纠正缺陷证据，不当视觉通过。新render_profile=hair-layer4-v2，显式颜色缓存key带版本，catalog和浏览器不接受旧profile。65535保持无显式染色旧像素；当前无染色层仍旧RGB555解码、染色头发RGB565，混合展示与原Windows全帧格式差异明确待验。
 显式整数装备0仅构建条件性未装备资源；未知/None/bool/未知物品不回退0。type0武器0关闭0/5，铠甲0为hb000动态layer1继承timeline2，he000 layer2、hh000 layer4。浏览器只有实际68完成（现pets_snapshot_complete=true同时证明68 inventory解析成功）且完整inventory对象可用时才将缺席装备槽解释为0；未同步/无效记录不选裸装缓存。真实服务器最终装备/颜色仍决定精确key。
+
+## T205 宠物召唤会话/API（离线实现，待实服）
+`POST /api/pets/summon`严格仅epoch/request_id/pocket_slot0..19/active_slot0..2/expected_source当前完整公开扁平宠物行/expected_target:null。源须variant0、equipment_slots3、存活，完整entry屏障、无retired、目标和motion空。独立PetSummonSession收据不混入inventory_intent，但通过共享check_shop_idle与反向检查阻止技能/商店/NPC/背包/拾取/移动/战斗交错。每entry256ID，同ID相同完整请求返回收据不重发；JSON深比较严格区分bool/int/float。
+真实write guard最后标记write_started，逐次核epoch/client/world/zone/entry_generation/owner_context与源/目标。原owner reducer先应用，实际PetLifecycle before/after连同原body观察8F→同代BC双证；90不需owner_pets事件。主人6E先更新权威状态，再将pending保守unconfirmed并只中断本轮恢复；full68不补成功。写前包不归因，旧context仅封存旧私有收据，不发新epoch事件。drain异常/取消/超时不降级已终结结果，未知只重同步、不重发。
+`world.pet_operation`及SSE同名事件公开kind/request_id/pocket_slot/active_slot/source_generation/epoch/status；status为pending/confirmed/rejected/conflict/unconfirmed。confirmed仅通信双证，不是存档；newentry=null，本批未做跨epoch历史展示。前端选择与取消在本地，发送后关闭选择不撤销；同epoch刷新跨stream保留HTTP飞行锁，旧HTTP不覆盖新world/stream/SSE终态，失败只刷新一次。新epoch不继承选择或重发。
+T206明确record30=1需要NPC复活而非放宽召唤：单只9F→BE/A4，A4将已有口袋projection状态置0、HP/MP=max而不伪造67；该流程尚未实现，当前variant0门禁保持。旧重要宠物不得用于腾位或试错。
+
+## T203/204 NPC资源命名空间
+GameplayUI kind5仅查`npc:<resource>`，kind0/1/2/4保留怪物/宠物数字key，kind3/未知不得误用同号怪物包。NPC_ASSETS独立生成与页面加载，当前仅审核383→np028；图集dy已含原y-7。1方向/12×50ms+明确首帧循环hold3000ms，理想25ms逻辑模型；初相/墙钟补步与Windows活动显示模式未验。新资源必须依据原Nxxxx.sct/图像映射审核，不用怪物catalog推NPC。

@@ -51,7 +51,11 @@ python3 scripts/setup_local.py \
 .venv/bin/python tools/build_supported_avatars.py
 ```
 
-完整构建 `tools/build_preview.py` 已包含此步骤。
+完整构建 `tools/build_preview.py` 已包含此步骤及已审核 NPC 资源。NPC383可定向重建：
+
+```sh
+.venv/bin/python tools/build_npc_assets.py --client-root /path/to/original-client --output-dir web
+```
 
 ## 检查
 

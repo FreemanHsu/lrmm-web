@@ -3,7 +3,8 @@
 class GameplayUI {
  constructor(view,ctx){
   this.v=view;this.ctx=ctx;this.selected=null;this.selectedDrop=null;this.generation=0;this.busy=false;this.hits=[];this.attacks=new Map();this.log=[];this.fighting=new Set();this.images={};this.world=null;this.inventorySelection=null;this.inventoryDestination=null;
-  for(const [id,a]of Object.entries(GAMEPLAY_ASSETS)){const im=new Image();im.src=a.atlas;this.images[id]=im}
+  this.actorAssets={...GAMEPLAY_ASSETS,...window.NPC_ASSETS};
+  for(const [id,a]of Object.entries(this.actorAssets)){const im=new Image();im.src=a.atlas;this.images[id]=im}
   this.icons=new Image();this.icons.src='gameplay/items.png';
   this.petIconNodes=[];this.selectedPet=null;
   this.skillPanel=window.SkillPanel?new window.SkillPanel({onCast:()=>this.selfHeal()}):null;
@@ -155,7 +156,7 @@ class GameplayUI {
  }
  inventoryNote(message){document.getElementById('inventory-status').textContent=message}
  selectInventory(slot){
-  if(!this.world||!this.v.live.ready||this.busy||this.world.skill_operation?.status==='pending'||this.world.inventory_operation?.status==='pending')return;
+  if(!this.world||!this.v.live.ready||this.busy||(window.petUI?.busy||this.world.skill_operation?.status==='pending')||this.world.inventory_operation?.status==='pending')return;
   const item=this.world.inventory.pocket[slot];
   if(item){this.inventorySelection={source_slot:slot,expected:JSON.parse(JSON.stringify(item))};this.inventoryDestination=null;this.inventoryNote(`已选择槽 ${slot} 的 ${this.itemName(item)} × ${item.count}；可选择空槽移动${item.item===3704?'，或使用1瓶回复角色HP（满血也会消耗）':''}。`)}
   else if(this.inventorySelection){this.inventoryDestination=slot;this.inventoryNote(`整堆从槽 ${this.inventorySelection.source_slot} 移至 ${slot}，点击“移动整堆”发送。`)}
@@ -193,7 +194,7 @@ class GameplayUI {
   if(result.status==='pending'&&!(this.world?.inventory_operation?.request_id===result.request_id&&this.world.inventory_operation.status!=='pending'))this.inventoryNote('请求已发送，等待服务器确认；物品尚未在页面移动。');
  }
  paint(){
-  const $=id=>document.getElementById(id),w=this.world,ready=!!w&&this.v.live.ready,actionBusy=this.busy||window.inventoryTransferUI?.locked()||w?.skill_operation?.status==='pending';
+  const $=id=>document.getElementById(id),w=this.world,ready=!!w&&this.v.live.ready,actionBusy=this.busy||window.petUI?.busy||window.inventoryTransferUI?.locked()||w?.skill_operation?.status==='pending';
   this.skillPanel?.paint(w,ready,actionBusy);
   const gold=$('gold-balance');if(gold)gold.textContent=ready&&Number.isInteger(w.player.gold)&&w.player.gold>=0&&w.player.gold<=0xffffffff?`金币 ${w.player.gold.toLocaleString('zh-CN')} GP`:'金币等待服务器同步';
   const options=(id,rows,value)=>{const node=$(id),signature=JSON.stringify(rows);if(node.dataset.rows!==signature){node.replaceChildren(new Option('请选择…',''),...rows.map(([v,label])=>new Option(label,v)));node.dataset.rows=signature}node.value=value||''};
@@ -217,7 +218,7 @@ class GameplayUI {
  petPocket(){
   const w=this.world,pets=Object.values(w?.pets||{}).filter(p=>p.storage===1),nodes=[];
   this.petIconNodes=[];
-  document.getElementById('pet-pocket-count').textContent=`宠物口袋 ${pets.length}/20（只读）`;
+  document.getElementById('pet-pocket-count').textContent=`宠物口袋 ${pets.length}/20`;
   document.getElementById('pet-pocket-status').textContent=w?.pets_snapshot_complete===true?'口袋已完整同步；与出战宠物分开显示。':'口袋快照尚未完整同步，暂不能拾取核心。';
   for(let slot=0;slot<20;slot++){
    const key=`1:${slot}`,pet=w?.pets?.[key],node=document.createElement(pet?'button':'div');node.className='bag-slot';node.dataset.slot=slot;
@@ -246,7 +247,7 @@ class GameplayUI {
  }
  inventory(id,items,count){
   const nodes=[];for(let slot=0;slot<count;slot++){
-   const d=items[slot],node=document.createElement(id==='bag-grid'?'button':'div');node.className='bag-slot';if(id==='bag-grid'){node.type='button';node.disabled=!this.v.live.ready||this.busy||this.world?.skill_operation?.status==='pending'||this.world?.inventory_operation?.status==='pending';node.classList.toggle('selected',slot===this.inventorySelection?.source_slot);node.classList.toggle('destination',slot===this.inventoryDestination);node.setAttribute('aria-label',`背包槽 ${slot}${d?' '+this.itemName(d)+' × '+d.count:' 空'}`)}node.dataset.slot=slot;const num=document.createElement('small');num.textContent=slot;node.append(num);
+   const d=items[slot],node=document.createElement(id==='bag-grid'?'button':'div');node.className='bag-slot';if(id==='bag-grid'){node.type='button';node.disabled=!this.v.live.ready||this.busy||(window.petUI?.busy||this.world?.skill_operation?.status==='pending')||this.world?.inventory_operation?.status==='pending';node.classList.toggle('selected',slot===this.inventorySelection?.source_slot);node.classList.toggle('destination',slot===this.inventoryDestination);node.setAttribute('aria-label',`背包槽 ${slot}${d?' '+this.itemName(d)+' × '+d.count:' 空'}`)}node.dataset.slot=slot;const num=document.createElement('small');num.textContent=slot;node.append(num);
    if(d){node.dataset.item=d.item;node.dataset.count=d.count;node.title=`槽位 ${slot} · ${this.itemName(d)} × ${d.count}`;const icon=document.createElement('span'),idx=GAME_CATALOG.items[d.item]?.icon;icon.className='item-icon';if(idx===undefined||idx===null){icon.textContent='?';icon.title='此物品原资源缺少图标';icon.style.backgroundImage='none'}else icon.style.backgroundPosition=`-${idx%32*40}px -${Math.floor(idx/32)*40}px`;node.append(icon);const label=document.createElement('span');label.textContent=this.itemName(d);node.append(label);const qty=document.createElement('b');qty.textContent='×'+d.count;node.append(qty)}
    nodes.push(node);
   }document.getElementById(id).replaceChildren(...nodes);
@@ -263,10 +264,10 @@ class GameplayUI {
   return [0,1,2,4].includes(kind)?String(resource):null;
  }
  sprite(resource,a,status,key,kind=4){
-  const resourceKey=this.actorResourceKey(resource,kind),pack=resourceKey&&GAMEPLAY_ASSETS[resourceKey],im=resourceKey&&this.images[resourceKey];if(!pack||!im?.complete||!im.naturalWidth)return false;
+  const resourceKey=this.actorResourceKey(resource,kind),pack=resourceKey&&(this.actorAssets||GAMEPLAY_ASSETS)[resourceKey],im=resourceKey&&this.images[resourceKey];if(!pack||!im?.complete||!im.naturalWidth)return false;
   let action=status===1?5:performance.now()-(this.attacks.get(key)||-1e6)<450?2:a?.action||0;
   const clip=pack.clips[`${action}:${a?.direction||0}`]||pack.clips['0:0'];if(!clip?.steps.length)return false;
-  let t=(a?.elapsed||performance.now())%clip.duration,frame=clip.steps.at(-1);for(const f of clip.steps){if(t<f.ms){frame=f;break}t-=f.ms}
+  let t=(Number.isFinite(a?.elapsed)?a.elapsed:performance.now())%clip.duration,frame=clip.steps.at(-1);for(const f of clip.steps){if(t<f.ms){frame=f;break}t-=f.ms}
   const f=pack.textures[frame.texture],p=a.pos,c=this.v.camera;this.ctx.drawImage(im,f.sx,f.sy,f.w,f.h,Math.round(p.x+f.dx-c.x),Math.round(p.y+f.dy-c.y),f.w,f.h);return true;
  }
  pet(a,index){
@@ -283,7 +284,7 @@ class GameplayUI {
   const resourceKey=this.actorResourceKey(e.resource,e.kind);
   if(!this.sprite(e.resource,a,e.status,e.key,e.kind)){ctx.fillStyle=e.kind===5?'#71c1df':'#df9875';ctx.beginPath();ctx.arc(x,y-12,12,0,Math.PI*2);ctx.fill()}
   ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='#162827';ctx.lineWidth=3;
-  const label=(e.kind===5?'NPC #'+e.id:this.name(e.resource))+(resourceKey&&GAMEPLAY_ASSETS[resourceKey]?'':' · 临时标记');ctx.strokeText(label,x,y+20);ctx.fillText(label,x,y+20);
+  const label=(e.kind===5?((this.actorAssets||GAMEPLAY_ASSETS)[resourceKey]?.name||'NPC #'+e.id):this.name(e.resource))+(resourceKey&&(this.actorAssets||GAMEPLAY_ASSETS)[resourceKey]?'':' · 临时标记');ctx.strokeText(label,x,y+20);ctx.fillText(label,x,y+20);
   if(e.kind===4){ctx.fillStyle='#172628';ctx.fillRect(x-28,y+25,56,5);ctx.fillStyle=e.status===1?'#777':'#e9957d';ctx.fillRect(x-28,y+25,56*Math.max(0,Math.min(1,e.hp/Math.max(1,e.max_hp))),5)}ctx.textAlign='start';
  }
  drawDrops(){if(!this.world)return;const ctx=this.ctx,c=this.v.camera;for(const d of Object.values(this.world.drops)){const p=WorldNavigation.gridToWorld(...d.cell),x=p.x-c.x,y=p.y-c.y;ctx.strokeStyle=String(d.id)===this.selectedDrop?'#fff0a0':'#ceba85';ctx.beginPath();ctx.ellipse(x,y,20,9,0,0,Math.PI*2);ctx.stroke();const idx=GAME_CATALOG.items[d.item]?.icon;if(d.kind===0&&idx!==undefined&&this.icons.complete)ctx.drawImage(this.icons,idx%32*40,Math.floor(idx/32)*40,40,40,x-20,y-34,40,40);else if(!(d.kind===1&&this.coreIcons?.draw(ctx,this.coreIcons.select(d.resource,d.variant,'ground'),x,y).ok)){ctx.fillStyle='#9bdfff';ctx.fillRect(x-6,y-12,12,12)}}}

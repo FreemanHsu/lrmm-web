@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Offline, explicit-root NPC art builder; verified registry currently contains 383.
+
+Pure mapping/validation imports need neither Pillow nor resource configuration.
+Adding an NPC requires reviewed SCT/INA/AN fingerprints, not a monster-ID fallback.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import struct
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / 'tools'), str(ROOT / 'gateway')]
+from protocol import TABLE, crypt
+from ina import parse_ina_bytes, resolve
+from research_inventory import virtual_read
+from research_core_icons import an_frames
+
+PROFILE = '1707-npc-original-rgb555-v1'
+EXE_SHA256 = '666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a'
+VERIFIED = {
+    383: {
+        'sprite': 28,
+        'files': {
+            'data/script/N0383.sct': 'abde6e37c8ec50328b3ef4c765337ac2730650a5787e14a3748cf3e36f9dc33a',
+            'data/sprite/np028.ina': 'deb35987a9b282173593f307f4f080aebf25ce4d750cfcb66ad1e4980ada63f6',
+            'data/sprite/np028.an': '2200f1a6b64b47886a9e94ec87f1f7fb0db690088aba238477d4f563aa5a9bc0',
+        },
+    },
+}
+LIMITATIONS = [
+    'Only NPC383/np028 is reviewed; other NPCs require registry evidence.',
+    'RGB555 source-color export; active Windows display-mode equivalence unverified.',
+    'Timing is the ideal 25ms logical-tick model, not a Windows runtime capture.',
+    'Initial phase, wall-clock stalls/catch-up and GetTickCount wrap are not reproduced.',
+]
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def npc_key(resource):
+    require(type(resource) is int and 0 < resource < 10000, 'Invalid NPC resource')
+    return f'npc:{resource}'
+
+
+def parse_npc(data, resource):
+    npc_key(resource)
+    lines = crypt(data, 123, TABLE[500]).decode('gb18030').splitlines()
+    require(len(lines) == 1, 'Expected one NPC SCT row')
+    row = lines[0].split('\t')
+    require(len(row) == 7 and int(row[0]) == resource, 'NPC SCT identity/shape mismatch')
+    values = [int(row[i]) for i in (2, 3, 4, 5, 6)]
+    require(0 <= values[0] < 1000, 'Invalid NPC sprite')
+    require(all(0 <= v <= 255 for v in values[1:]), 'Invalid NPC byte field')
+    return dict(resource=resource, name=row[1], sprite=values[0],
+                loop_delay_flag=values[1], raw_fields=row)
+
+
+def verify_exe(data):
+    require(digest(data) == EXE_SHA256, 'Client fingerprint changed')
+    require(struct.unpack('<I', virtual_read(data, 0x45b734, 4))[0] == 0x45aec6,
+            'NPC loader dispatch changed')
+    require(virtual_read(data, 0x51d308, 11) == b'np%03d.ina\0', 'NPC filename changed')
+    require(struct.unpack('<I', virtual_read(data, 0x51bc2c, 4))[0] == 0x41e520,
+            'NPC update vtable changed')
+    require(virtual_read(data, 0x41e555, 6).hex() == '66c746440200', 'NPC threshold changed')
+
+
+def source_references(ina):
+    """Preserve INA order, visibility and direction resolution; no synthetic banks."""
+    result = {}
+    require(len({a['id'] for a in ina['actions']}) == len(ina['actions']), 'Duplicate action')
+    for action in ina['actions']:
+        for direction in range(ina['directions']):
+            timeline = []
+            for step in action['steps']:
+                require(all(v == -1 for v in step['events']), 'Unimplemented NPC event')
+                parts = []
+                for layer, enabled in enumerate(ina['enabled']):
+                    rec = step['layers'][layer]
+                    if not enabled or rec['frame'] == -1 or rec['flags'] & 0xf0 <= 0x10:
+                        continue
+                    require(rec['flags'] == 0x20 and rec['raw_aux'] == [0, 0, 0],
+                            'Unsupported NPC layer effect/offset')
+                    frame, mirror = resolve(ina, action, step, layer, direction)
+                    require(frame >= 0, 'Negative resolved NPC frame')
+                    parts.append(dict(layer=layer, order=rec['order'][direction],
+                                      frame=frame, mirror=mirror, an=ina['names'][layer]))
+                require(len({p['order'] for p in parts}) == len(parts), 'Ambiguous layer order')
+                require(all(0 <= p['order'] < 8 for p in parts), 'Invalid layer order')
+                timeline.append(dict(ina_step_offset=step['offset'],
+                                     parts=sorted(parts, key=lambda p: p['order'])))
+            result[f"{action['id']}:{direction}"] = timeline
+    return result
+
+
+def compile_actor(meta, ina, banks):
+    # Reuse strict ordinary AN pixel codec without importing config-reading decode.py.
+    from PIL import Image
+    from build_core_icons import decode_words
+    references = source_references(ina)
+    textures, images, unique, clips = [], [], {}, {}
+    decoded = {}
+    for name, frames in banks.items():
+        for index, frame in enumerate(frames):
+            if frame is None:
+                continue
+            words = decode_words(frame)
+            im = Image.new('RGBA', (frame['w'], frame['h']))
+            im.putdata([(0, 0, 0, 0) if word is None else
+                        tuple((word >> s & 31) * 255 // 31 for s in (10, 5, 0)) + (255,)
+                        for word in words])
+            decoded[name, index] = im
+    for key, refs in references.items():
+        timeline = []
+        for index, ref in enumerate(refs):
+            signature = json.dumps(ref['parts'], sort_keys=True)
+            if signature not in unique:
+                parts = []
+                for part in ref['parts']:
+                    frames = banks[part['an']]
+                    require(part['frame'] < len(frames), 'NPC frame beyond AN')
+                    frame = frames[part['frame']]
+                    if frame is None:
+                        continue
+                    im = decoded[part['an'], part['frame']]
+                    x, y = frame['x'], frame['y']
+                    if part['mirror']:
+                        x = -x - im.width
+                        im = im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+                    parts.append((x, y, im))
+                bounds = ([min(p[0] for p in parts), min(p[1] for p in parts),
+                           max(p[0] + p[2].width for p in parts),
+                           max(p[1] + p[2].height for p in parts)] if parts else [0, 0, 1, 1])
+                x0, y0, x1, y1 = bounds
+                im = Image.new('RGBA', (x1-x0, y1-y0))
+                for x, y, piece in parts:
+                    im.alpha_composite(piece, (x-x0, y-y0))
+                unique[signature] = len(textures)
+                images.append(im)
+                textures.append(dict(dx=x0, dy=y0-7, w=im.width, h=im.height,
+                                     source_bounds=bounds, anchor=[-x0, 7-y0],
+                                     parts=ref['parts']))
+            timeline.append(dict(texture=unique[signature], ms=50, ina_step=index))
+        if meta['loop_delay_flag']:
+            timeline.append(dict(texture=timeline[0]['texture'], ms=3000, hold='loop_pause'))
+        clips[key] = dict(steps=timeline, duration=sum(s['ms'] for s in timeline),
+                          ina_steps=len(refs), loop_delay_ms=3000 if meta['loop_delay_flag'] else 0)
+    x = y = row = 0
+    for tex in textures:
+        require(tex['w'] <= 2048, 'NPC texture wider than atlas')
+        if x + tex['w'] > 2048:
+            x, y, row = 0, y + row + 2, 0
+        tex.update(sx=x, sy=y)
+        x += tex['w'] + 2
+        row = max(row, tex['h'])
+    atlas = Image.new('RGBA', (min(2048, max(t['sx']+t['w'] for t in textures)), y+row))
+    for tex, im in zip(textures, images):
+        atlas.alpha_composite(im, (tex['sx'], tex['sy']))
+    actor = dict(key=npc_key(meta['resource']), resource=meta['resource'], source=f"np{meta['sprite']:03d}",
+                 name=meta['name'], atlas=f"npc/{meta['resource']}.png", profile=PROFILE,
+                 directions=ina['directions'], clips=clips, textures=textures,
+                 source_references=references, placement_offset=[0, -7],
+                 timing=dict(tick_ms=25, ticks_per_step=2, loop_delay_ms=3000 if meta['loop_delay_flag'] else 0,
+                             basis='41e520 NPC update via 478df2, 47c8bb, 44d7c3; 40Hz at 42f608',
+                             first_cycle='INA steps first, then reset-to-step0 pause; no initial pause',
+                             phase_verified=False), limitations=LIMITATIONS)
+    return actor, atlas
+
+
+def build_npc_assets(client_root, output_dir, resources=(383,)):
+    client_root, output_dir = Path(client_root).resolve(), Path(output_dir).resolve()
+    require(output_dir != client_root and client_root not in output_dir.parents and
+            output_dir not in client_root.parents, 'Output overlaps original client')
+    require(resources and len(set(resources)) == len(resources), 'Empty/duplicate NPC selection')
+    require(all(type(r) is int and r in VERIFIED for r in resources), 'Unreviewed NPC resource')
+    exe = (client_root / 'MixMaster.exe').read_bytes()
+    verify_exe(exe)
+    actors, atlases = {}, {}
+    hashes = {'MixMaster.exe': digest(exe)}
+    for resource in resources:
+        registry = VERIFIED[resource]
+        blobs = {name: (client_root/name).read_bytes() for name in registry['files']}
+        for name, blob in blobs.items():
+            hashes[name] = digest(blob)
+            require(hashes[name] == registry['files'][name], f'Changed source: {name}')
+        meta = parse_npc(blobs[f'data/script/N{resource:04d}.sct'], resource)
+        require(meta['sprite'] == registry['sprite'], 'NPC sprite mapping changed')
+        ina = parse_ina_bytes(blobs[f"data/sprite/np{meta['sprite']:03d}.ina"])
+        names = {ina['names'][i] for i, enabled in enumerate(ina['enabled']) if enabled}
+        require(all(f'data/sprite/{name}.an' in blobs for name in names), 'Unreviewed NPC layer source')
+        banks = {name: an_frames(blobs[f'data/sprite/{name}.an']) for name in names}
+        actor, atlas = compile_actor(meta, ina, banks)
+        actor['source_sha256'] = {name: hashes[name] for name in registry['files']}
+        actors[npc_key(resource)] = actor
+        atlases[resource] = atlas
+    # Publish only after every selected source and reference validates.
+    (output_dir/'npc').mkdir(parents=True, exist_ok=True)
+    for resource, atlas in atlases.items():
+        atlas.save(output_dir/f'npc/{resource}.png')
+    payload = json.dumps(actors, ensure_ascii=False, separators=(',', ':'))
+    (output_dir/'npc-assets.json').write_text(payload+'\n', encoding='utf-8')
+    (output_dir/'npc-assets.js').write_text('window.NPC_ASSETS='+payload+';\n', encoding='utf-8')
+    (output_dir/'npc-assets-validation.json').write_text(json.dumps(dict(
+        profile=PROFILE, resources=list(resources), source_sha256=hashes,
+        scope='Static source/pixel export only; no browser/game/Windows acceptance',
+        limitations=LIMITATIONS), ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+    return actors
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--client-root', type=Path, required=True)
+    parser.add_argument('--output-dir', type=Path, required=True)
+    parser.add_argument('--resource', type=int, action='append')
+    args = parser.parse_args()
+    result = build_npc_assets(args.client_root, args.output_dir, args.resource or (383,))
+    print(json.dumps({k: dict(source=v['source'], textures=len(v['textures']), directions=v['directions'])
+                      for k, v in result.items()}))
+
+
+if __name__ == '__main__':
+    main()

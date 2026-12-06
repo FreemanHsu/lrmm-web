@@ -173,3 +173,7 @@ T194/T196补充原指针追踪发现历史T012染层错误：+0x50为layer4头�
 ## T193 新角色首次入图与T199离村依赖
 92b0b11实际Chrome159正常选新slot1、唯一06，130/(134,157)、零金币/空背包装备宠物技能且完整屏障，当前空装备染发资源实际加载；正常offline6、三连接完整关闭、零重试。root复核85源码/46资源/5截图，证据[evidence/t193-created-character-entry-live-01/report.json](evidence/t193-created-character-entry-live-01/report.json)。首次入图已发生，不得重跑；后置SQL待T200。
 T199原gate140条无130关联，静态NPC383 choice2含任务/物品扣增/六次宠物添加/称号/传送/复活点变更，不能作为普通免费传送放行；具体函数及当前部署待核。当前承接历史移tasks/T186-199-handoff-history.md，CURRENT只保留现状和活跃任务。
+
+## T200–209 专用新角色存档、NPC383资源与召唤接线
+98181f2实际只读T200确认新角退出后130/(134,157)、gold0、同serial、六表hero1其余0；console退出及offline6完整关闭不变，evidence/t200-created-character-entry-save-01.json。T201/T206静态闭合383复合奖励及variant1需先NPC复活的条件，未领取奖励，未开放复活或重复发放。
+NPC资源命名空间修复、383原np028图集/偏移/循环停顿已接；root5unit+5assets通过，T208实际离线Chrome28次像素差异0，截图与源hash已核，非实服NPC或Windows对照。召唤独立后端/API和正常选择/确认/取消/结果UI已实现，T20522项、T209独立10项、T207前端15项通过。默认首次失败为历史T200正向unit错误绑定未来源码；生产门禁未放宽，修复历史fixture后1434Python+全部JS通过，T20910另验。T207发现刷新锁/重复刷新/重绘顺序并FAIL→PASS；root额外明确网关未提交与实服90反馈不同。新代码尚未部署/真实召唤，待T210正常浏览器交互及后续专用样本。

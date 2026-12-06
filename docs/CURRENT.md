@@ -32,3 +32,11 @@
 
 ## 授权与秘密
 本地实现和普通移动/切图/战斗/拾取/关闭自有连接已获授权；不得删除重置、消费重要或不明资产、DB写入、改概率、影响共享服务或无关玩家、付费或公开发布。T102旧system.dat误读已披露，禁止重读/复述；只读精确已知EXE/ASM/SCT/固定镜像成员。凭据仅现有helper内存，绝不stdout/argv/报告/截图。旧证据保留原路径/hash，新记录严格区分静态/离线/合成/真实。
+
+## T200实际存档通过，操作权释放
+已完成root独占console只读SQL，固定uid1/slot1新角，98181f2/digest94bd6ed0c81501f836eacfc774c00845a5362ce5f9d73d683517a902c3287f73。gateway未改仍PID31196加载665360d，必须offline6/retry0/fullclose5三连接。仅7短SELECT；无游戏动作、写库或首次入口重跑。每query核退出，结束释放。T204只写独占tools/tests/task与私有var资源；不改gateway/web/cache/HEAD。T201/T202已交付停写。
+
+T200实际01/98181f2通过：同serial/创建字段、now_zone130/x134/y157/gold0、init_pos_layer已为0、revive130/speed4；六表hero1其余0，全部console退出，HTTP仍offline6/fullclose5。root复算source、归档evidence/t200-created-character-entry-save-01.json，SQL权释放。后端磁盘T205正在改，运行31196仍旧665360d，下一实服必须重新核加载版本。
+活跃：T205独占pet_summon_session.py/standalone.py及session测试任务单，接独立pet_operation/API；T206静态奖励variant1研究；T207独占前端review回归测试任务单；root独占web与总文档，T204交付资源已root重建5unit+5assets通过。当前未提交召唤/UI/NPC资源不冒充实服验证。
+
+T205/T207/T209已冻结交付并root审查：后端22+独审10/前端15，默认修复历史fixture后1434Python+全部JS通过；T204/208 NPC383像素/28实际离线Chrome通过，共享cache已root构建与manifest登记。当前唯一执行子任务T210准备实际离线Chrome召唤操作工具，无启动权；root统筹归档/冻结，实服仍offline6，尚未部署新backend。T206确认奖励variant1须先type4 NPC 9F→BE/A4复活，不能放宽variant0召唤门禁。完整记录见tasks/T205-208-integration.md。
