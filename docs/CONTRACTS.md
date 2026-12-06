@@ -84,3 +84,5 @@ T112：NPC与普通pickup发送取消保留CancelledError重抛，仅在epoch/cl
 ## T119 宠物记录派生视图（纯模块，未接线）
 基于T103/T116，新增gateway/pet_view.py，PetView.from_packet(body67)只接受真实完整67记录；独立origin={record_hex,raw_hash,storage,slot}永远指原收到120字节，public={origin,view,revision,provenance,stats_current}深拷贝。view沿用pet_entry已解字段但移除record_hex/raw_hash，增加hp/max_hp/synergy(record100)、equipment_slots(record101)、equipment_items(102/108/114)、equipment_durations(104/110/116)。不臆造slot count或时效单位。
 converted(storage,slot,durations)返回新PetView，仅合法跨storage1→0或0→1、两个地址域合法、equipment_slots==3、三严格u32；origin不变、继承最新view（含先前BC）、更新位置/durations，revision+1、provenance=conversion、stats_current=false。updated_stats(stats,synergy)仅当前active，14严格u16+完整u8，返回新对象覆盖stats/hp/max_hp/synergy，origin和budget/record91/装备不变，revision+1、provenance=stats、stats_current=true。完整新67从from_packet新建，不把派生字节喂pet_entry；容器代际/53预像保存/请求确认由未来独立lifecycle负责，不在本模块冒充永久身份或成功ACK。
+
+T119初始revision=0、provenance=packet、public()方法深拷贝；revision只为本地投影链，不替代未来容器generation。root17unit及12历史67向量检查通过；未接dispatcher/管理。T118 partial报告的prior_intent_evidence是probe自有旧intent归档，非网关/UI receipt；原cache与原pureintent必须真实锁存unconfirmed，新会话不得倒填confirmed。

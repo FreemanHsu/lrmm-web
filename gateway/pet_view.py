@@ -1,0 +1,115 @@
+"""One immutable owner-pet projection, without containers or lifecycle claims.
+
+Only a complete received 67 supplies origin evidence. Conversion and BC stats
+derive a view, never another 67 or a hash. Neither origin hash nor revision is
+a permanent pet identity. stats_current describes this view's received stats,
+not completion of synergy refreshes, a transaction, or persistence.
+"""
+from dataclasses import dataclass
+from types import MappingProxyType
+
+from entry import pet_entry
+
+
+def _uint(value, maximum, name):
+    if type(value) is not int or not 0 <= value <= maximum:
+        raise ValueError(f'Invalid pet {name}')
+
+
+def _address(storage, slot):
+    _uint(storage, 1, 'storage')
+    _uint(slot, 2 if storage == 0 else 19, 'slot')
+
+
+def _values(values, count, maximum, name):
+    # Bounded concrete sequences only; no coercion or caller-owned references.
+    if type(values) not in (list, tuple) or len(values) != count:
+        raise ValueError(f'Invalid pet {name}')
+    for value in values:
+        _uint(value, maximum, name)
+    return tuple(values)
+
+
+@dataclass(frozen=True, init=False, eq=False)
+class PetView:
+    """Use from_packet, converted, updated_stats, and public().
+
+    Each derivation is independent and leaves its source unchanged. Revision is
+    local to a projection chain; a full new 67 starts at zero, even if identical.
+    """
+    _origin: object
+    _view: object
+    revision: int
+    provenance: str
+    stats_current: bool
+
+    def __init__(self, body67):
+        if not isinstance(body67, (bytes, bytearray)):
+            raise ValueError('Invalid pet record type')
+        body = bytes(body67)
+        view = pet_entry(body)
+        origin = {key: view[key] for key in
+                  ('record_hex', 'raw_hash', 'storage', 'slot')}
+        del view['record_hex'], view['raw_hash']
+        record = body[1:]
+        view.update(hp=view['stats'][10], max_hp=view['stats'][12],
+                    synergy=record[100], equipment_slots=record[101],
+                    equipment_items=tuple(int.from_bytes(record[i:i + 2], 'little')
+                                          for i in (102, 108, 114)),
+                    equipment_durations=tuple(int.from_bytes(record[i:i + 4], 'little')
+                                              for i in (104, 110, 116)))
+        self._initialize(origin, view, 0, 'packet', True)
+
+    @classmethod
+    def from_packet(cls, body67):
+        """Parse exactly opcode 67 + 120 bytes, retaining the original evidence."""
+        return cls(body67)
+
+    def _initialize(self, origin, view, revision, provenance, stats_current):
+        frozen_view = {key: tuple(value) if isinstance(value, (list, tuple)) else value
+                       for key, value in view.items()}
+        object.__setattr__(self, '_origin', MappingProxyType(dict(origin)))
+        object.__setattr__(self, '_view', MappingProxyType(frozen_view))
+        object.__setattr__(self, 'revision', revision)
+        object.__setattr__(self, 'provenance', provenance)
+        object.__setattr__(self, 'stats_current', stats_current)
+
+    def _derived(self, view, provenance, stats_current):
+        result = object.__new__(type(self))
+        result._initialize(self._origin, view, self.revision + 1, provenance, stats_current)
+        return result
+
+    def public(self):
+        """Return independent JSON-shaped evidence and view, including all arrays."""
+        return {'origin': dict(self._origin),
+                'view': {key: list(value) if isinstance(value, tuple) else value
+                         for key, value in self._view.items()},
+                'revision': self.revision, 'provenance': self.provenance,
+                'stats_current': self.stats_current}
+
+    def converted(self, storage, slot, durations):
+        """Derive only pocket->active or active->pocket, with three u32 durations.
+
+        Existence, occupancy, generations and event attribution belong to the
+        future lifecycle caller. Unknown equipment-slot profiles are rejected.
+        """
+        _address(self._view['storage'], self._view['slot'])
+        _address(storage, slot)
+        if storage == self._view['storage']:
+            raise ValueError('Pet conversion must cross storage domains')
+        if self._view['equipment_slots'] != 3:
+            raise ValueError('Unknown pet equipment-slot conversion profile')
+        durations = _values(durations, 3, 0xffffffff, 'equipment durations')
+        view = dict(self._view)
+        view.update(storage=storage, slot=slot, equipment_durations=durations)
+        return self._derived(view, 'conversion', False)
+
+    def updated_stats(self, stats, synergy):
+        """Apply one active-pet BC's fourteen u16 stats and full u8 synergy."""
+        if self._view['storage'] != 0:
+            raise ValueError('Pet stats update requires an active view')
+        stats = _values(stats, 14, 0xffff, 'stats')
+        _uint(synergy, 0xff, 'synergy')
+        view = dict(self._view)
+        view.update(stats=stats, hp=stats[10], max_hp=stats[12], synergy=synergy)
+        return self._derived(view, 'stats', True)

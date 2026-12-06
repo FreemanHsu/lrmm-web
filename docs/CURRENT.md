@@ -3,7 +3,7 @@
 
 ## 当前代码与验收
 - 主仓库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，无remote/适用AGENTS；旧Documents/lrmm仅研究。本地配置/缓存可用，秘密不输出。
-- HEAD fd1e304：T112取消修复；114536a：T105–T111数量拆合、写锁guard、69失效屏障、技能zone归属与离线证据。默认571Python+全部JS通过，地图未跳过；T109原25场景/T112原53场景独立复验通过。T111实际离线Chrome11组通过，证据已归档。
+- HEAD dc614a8：真实拆合证据与T116字段研究已提交；e77a08d购买证据、5577962验收脚本；fd1e304为当前加载backend/T112取消修复；114536a：T105–T111数量拆合、写锁guard、69失效屏障、技能zone归属与离线证据。默认571Python+全部JS通过，地图未跳过；T109原25场景/T112原53场景独立复验通过。T111实际离线Chrome11组通过，证据已归档。
 - 当前实服新证据：fd1e304网关T114两次首次登录；T099唯一806/100GP购买、正常重登、T098after只读保存均PASS。原8宠/30物品身份不变，新增806槽17。详见t099/t098after/t114证据。
 - 新transfer只普通3704拆空槽/兼容合堆，已实现未实服验证；T107仅宠物purecodec，未接生命周期/UI。当前修改仅购买后发现的商店陈旧“只读”文案修正（36JS组通过），不能倒写T099实测指纹。
 - 既有实服子范围：登录/移动/战斗/自然物品与核心、3704使用和partial恢复、固定自疗6lv5和partial恢复及原效音、NPC281只读、66/111目录。按各历史源码指纹理解，不冒称本批重新验过全部。
@@ -14,6 +14,7 @@
 - T115购买证据独立复核已PASS并提交，文件归root。
 - T116字段研究已交付且root四源/26锚/BC分派复验PASS；T119只pet_view纯模块/unit/task按CONTRACTS实现派生视图，禁止公共接线/实服。
 - T118只transfer_recovery探针/unit/task：准备唯一source85-only拆1后断线，禁止实际执行或自动合回。报告中prior_session仅probe证据归档；当前网关重登清空inventory receipt是保留的恢复反馈缺口。
+- T120只check_inventory_transfer_save工具/unit/task：准备split32/merged31固定只读SQL核验，基线t113新SQL，严禁实际读取凭据/SQL/实时API。T118报告标准steps资产/gold供T120关联。
 - 全部agent无18800/游戏/SQL操作权，不写公共生成缓存；共享目录显式文件独占，root顺序集成。
 
 ## 运行与操作权
@@ -40,3 +41,5 @@ T113实服拆合PASS：仅两83，拆1后18×985/79×1正常重登，合回后18
 T113新SQLfinal PASS且console退出，租约释放：与购买后SQL全部31item serial/稳定字段、8pet serial/位置、金币相同（仅自然duration不强求相等）。HTTP2490最后offline epoch15；普通3704仍986，806仍slot17×1。root查看真实split-confirmed及merge-relogin截图，T117独立证据审查进行。新证据t113-inventory-transfer-live/与t113-inventory-transfer-save.json，未将旧SQL当新验收。
 
 T117最终独立审查PASS，17完整快照、真实双槽事件及全部31item/8petserial复算一致。正常拆合子范围可验收，partial/服务端真实拒绝/其它物品/原Windows仍未验；当前无游戏或SQL租约，全部agent离线。下一步T118探针根审及T119纯视图整合。
+
+T118 root8离线tests通过，主审epoch/world误abort缺口已修并复验；还未运行。T119 root17新tests及12历史67向量复验通过，纯模块未接线。T120保存工具纯测试进行；T121新短期agent仅单次网页merge脚本/unit/task，必须先有T118真实partial与T120 splitSQL且root另审另发命令，绝不由T118自动调用。最终合回脚本准备完再调度partial，避免未知状态自动补偿。所有agent仍无真实操作权。
