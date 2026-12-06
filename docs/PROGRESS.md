@@ -127,3 +127,7 @@ T118–T120准备批次已提交：source85-only拆分探针、PetView真实orig
 
 ### 主人宠物生命周期与动作接线（T135–T141，离线验收）
 真实slot/generation贯穿主人67/控制/BC/BD/6E投影、核心拾取基线、稀疏72共同移动/停止、写锁守卫、动态页面动作和旧攻击循环。T139独审发现并复验修复写后成员变化丢超时、死亡状态被覆盖、正常目标更新误取消3项缺陷。修复后794 Python及全部默认JS通过；真实Chrome离线10场景、8截图、0真实API/WS通过。见[t135证据](evidence/t135-owner-pet-offline.json)、[T139复核](tasks/T139-pet-integration-review.md)、[T140浏览器](evidence/t140-owner-pet-browser/report.json)。召唤/收回意图、按钮、真实管理及存档尚未验收；整体目标未完成。当前状态仍以CURRENT为准。
+
+
+### T142 新代码真实被动宠物回归
+生产551e7ee/工具ade9a2c，实际Chrome正常登录→页面reload+refresh复用epoch1→正常退出→再次登录epoch3→正常退出epoch4。8宠/31item/gold4172224835与选定稳定字段一致，3阶段实际SSE GET/200及页面真实槽/代对应、口袋详情通过；zone TX每轮仅64/69各1。报告及3裁剪截图见[evidence/t142-owner-pet-live](evidence/t142-owner-pet-live/report.json)。未诱发召唤/收回、稀疏移动或SQL；后台自然增量与管理验收严格区分。

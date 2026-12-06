@@ -1,0 +1,13 @@
+{
+  "original": "var/t142-owner-pet-live-01",
+  "files": {
+    "report.json": "46c6e4df2e740b509d000439d5cdbc4c574a35a059cde92f429003c3a7dbff99",
+    "reload_refresh-pet-panel.png": "a1bffb3eab348be477ea4f2ccf1a42da2bfefbf70c91673e5343e69cef3d347e",
+    "first_live-pet-panel.png": "a1bffb3eab348be477ea4f2ccf1a42da2bfefbf70c91673e5343e69cef3d347e",
+    "second_live-pet-panel.png": "a1bffb3eab348be477ea4f2ccf1a42da2bfefbf70c91673e5343e69cef3d347e"
+  },
+  "actual_game_server": true,
+  "backend_loaded_commit": "551e7eedddffac9046d3830d147de58ffe7e4b1a",
+  "tool_commit": "ade9a2c3bc1d3c5b1a62323f3d6a7b52b8df0267",
+  "root_review": "Actual Chrome readonly login/reload/relogin, source hashes and full report reviewed; second-live cropped pet-panel screenshot inspected. No serial/SQL or induced pet management evidence."
+}

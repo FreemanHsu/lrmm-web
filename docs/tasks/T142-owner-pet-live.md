@@ -1,4 +1,4 @@
-# T142 被动宠物真实 Chrome 回归工具（准备完成，未实服执行）
+# T142 被动宠物真实 Chrome 回归（root实服通过，T144复核通过）
 
 2026-12-07。准备起点为 `54ca64e` 加冻结 T135–141 接线；root 随后已归档提交 `551e7eedddffac9046d3830d147de58ffe7e4b1a`。本任务只新增 `tests/browser/test_owner_pet_live.py`、`tests/unit/test_owner_pet_live_harness.py` 与本任务单。未修改生产代码、总文档或旧测试，未 commit。已读 CURRENT、CONTRACTS、T135、T141、transfer merge live 工具、standalone browser 示例和真实 LiveConnection/owner UI/entry 模型。
 
@@ -48,3 +48,11 @@ PYTHONPATH=tests/unit python3 -m unittest test_owner_pet_live_harness -v
 13 项纯 helper 测试通过，覆盖导入时禁止 socket/HTTP/process/source read、缺参数拒绝且无网络、摘要模式纯离线、输出越界/已有目录拒绝、origin/method/阶段/空 POST 请求边界、已有会话拒绝、全部非64/69 zone发送 opcode、origin bytes/hash检查及证据白名单、八宠/严格代际/稀疏slot/latest、真实 BD `stat_delta` provenance、自然时效允许但资产数量/位置/resource/gold保护、sim实际slot对应和异常/重定向脱敏。所有 fixture 均合成，未运行 main 的真实执行路径。
 
 root 仍需审阅、冻结提交脚本后按单一租约执行真实 Chrome。此交付只满足工具准备与离线 helper 验证，不宣称浏览器/实服验收成功。
+
+
+## root实际执行（ade9a2c，等待T144独立证据复核）
+root在核旧网关offline后停止自有8446并加载生产551e7ee，新13557/parent13550/cwd本仓库/loopback18800，离线epoch0。冻结工具ade9a2c、loaded-source digest46e8e24a9d151608dcad80d2b0ac71991ed4641a2bf236243c96a1f8bbb344aa，经13helper主复验后实际执行，var/t142-owner-pet-live-01 PASS。
+Chrome159，真实GET/SSE200、两次登录/正常退出及reload复用：0→1→reload1→logout2→3→logout4；retry不增。8pet/31item/gold4172224835、111/(176,116)及所比公共稳定字段一致，资产摘要58a9b720c270a991149d60164377603a83f644d4f02b22e27e7c449dac496fe4；每会话zone TX仅64/69各1，未发任何管理/移动/经济。完整报告和3宠物面板裁剪截图字节归档docs/evidence/t142-owner-pet-live，root审报告/全部源hash与最后截图。最后正常offline4，操作权释放。source/commit前后一致，无浏览器或请求错误。
+这是新代码实际被动快照/页面/SSE连接与正常重登证据；没有诱发动态生命周期、53/8E/8F/6E、稀疏移动、serial/SQL、管理保存或原Windows对照。历史T128 SQL仍是旧独立证据，不充作本轮SQL实测。
+
+T144独立复核限定PASS，见T144任务单：57源码hash（50Git/7生成缓存）、两会话、三个实际SSE GET/200、5在线稳定资产、3阶段动作/15详情与公开快照、3截图和最后offline4均交叉核验；13helper复验。实际后台自然BD被观察，但不扩称动态管理或SSE事件到DOM完整因果验证。
