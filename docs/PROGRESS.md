@@ -19,6 +19,13 @@
 
 [最终验收](evidence/gameplay-delivery.json) · [战斗/物品恢复](evidence/gameplay-recovery-validation.json) · [当前版本跨服](evidence/gameplay-crosszone-validation.json) · [截图](evidence/gameplay-final.png)
 
+## 新主聊天追加 · 当前提交9772a90
+
+- 新增背包整堆移到空槽的可操作界面与权威双槽确认；真实988药水18→79→18，刷新、取消、本地拒绝、防重、旧会话拒绝、重登和只读SQL30条匹配。
+- 在收到第一条真实槽更新后主动断开自有连接，自动重登只同步不重发，恢复原槽并再次核对保存。
+- 修复SSE满队列静默失联、断流旧快照恢复ready、锁等待跨epoch及状态读取失败后挂起；40 Python和默认JS、离线背包浏览器通过。
+- [本次任务及边界](tasks/T005-inventory-move.md)；角色已正常下线，位置112/(36,178)，全部物品/装备数量槽位不变。原版服务器拒绝特殊状态、拆分合并交换仍待补。
+
 ## 部分还原与未覆盖
 
 - 角色仍为演示造型，尚未完整还原存档里的装备、坐骑和光效。三宠和当前怪物已有对应原资源。

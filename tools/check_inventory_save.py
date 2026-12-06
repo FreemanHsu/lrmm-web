@@ -1,0 +1,93 @@
+"""Opt-in read-only inventory SELECT through the existing private VM console.
+
+Credentials are extracted in memory from the local original setup document.
+Neither credentials nor raw console output are printed, saved, or put in argv.
+Run only while holding the game's operation lease and after normal logout.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[1]
+REMOTE = r'''
+import socket,time,re,json,shlex
+p=PAYLOAD
+s=socket.socket(socket.AF_UNIX);s.settimeout(.3);s.connect('/Users/jun/lrmm-1707/console.sock')
+def read_until(pattern, timeout=8):
+    end=time.monotonic()+timeout;data=b''
+    while time.monotonic()<end:
+        try:
+            chunk=s.recv(16384)
+            if not chunk:raise RuntimeError('Console closed')
+            data+=chunk
+        except socket.timeout:pass
+        text=data.decode(errors='replace')
+        if re.search(pattern,text):return text
+    raise RuntimeError('Console stage timed out')
+def send(text):s.sendall((text+'\n').encode())
+try:
+    send('')
+    prompt=read_until(r'login:|\[root@[^\r\n]+# ')
+    logged_in='login:' in prompt
+    if logged_in:
+        send(p['system_user']);read_until(r'Password:');send(p['system_password'])
+        read_until(r'\[root@[^\r\n]+# ')
+    # Bash read -s prevents the database password from being echoed or recorded.
+    command='read -s LRMM_DB_PASSWORD; export MYSQL_PWD="$LRMM_DB_PASSWORD"; mysql -u'+shlex.quote(p['db_user'])+' --batch --skip-column-names -e '+shlex.quote(p['query'])+'; LRMM_DB_STATUS=$?; unset MYSQL_PWD LRMM_DB_PASSWORD; printf "\\nLRMM_QUERY_DONE:%s\\n" "$LRMM_DB_STATUS"'
+    send(command);time.sleep(.3);send(p['db_password'])
+    output=read_until(r'LRMM_QUERY_DONE:[0-9]+',15)
+    match=re.search(r'LRMM_QUERY_DONE:([0-9]+)',output)
+    if not match or match.group(1)!='0':raise RuntimeError('Read-only database query failed')
+    rows=[list(map(int,line.strip().split('\t'))) for line in output.splitlines() if re.fullmatch(r'\d+\t\d+\t\d+\t\d+',line.strip())]
+    if logged_in:send('exit')
+    print(json.dumps({'rows':rows,'read_only':True,'console_logged_out':logged_in}))
+finally:s.close()
+'''
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--setup-doc', type=Path, required=True)
+    parser.add_argument('--report', type=Path, required=True, help='Passed live inventory report to compare')
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    report = json.loads(args.report.read_text())
+    if report.get('status') != 'passed' or not report.get('ended_offline'):
+        raise ValueError('Expected a passed test ending with normal logout')
+    expected = next(step['inventory'] for step in reversed(report['steps']) if step['inventory'])
+    text = subprocess.check_output(['textutil', '-convert', 'txt', '-stdout', str(args.setup_doc)]).decode()
+    system = re.search(r'系统登录账号为([^，。\s]+)，密码(?:为)?([^，。\s]+)', text)
+    database = re.search(r'数据库(?:登录|链接)账号为([^，。\s]+)，密码(?:为)?([^，。\s]+)', text)
+    if not system or not database:
+        raise ValueError('Unable to locate setup credentials; no values displayed')
+    query = (ROOT / 'docs/inventory-check.sql').read_text().strip()
+    expected_query = 'SELECT item_idx,socket_type,socket_num,count FROM gamedata.u_item WHERE id_idx=1 AND hero_order=0 ORDER BY socket_type,socket_num;'
+    if query != expected_query:
+        raise ValueError('Inventory query differs from the reviewed read-only query')
+    payload = dict(system_user=system[1], system_password=system[2], db_user=database[1],
+                   db_password=database[2], query=query)
+    script = REMOTE.replace('PAYLOAD', repr(payload), 1)
+    process = subprocess.run(['ssh', '-o', 'BatchMode=yes', 'mini', 'python3', '-'], input=script,
+                             text=True, capture_output=True, timeout=50)
+    if process.returncode:
+        raise RuntimeError('Private read-only query failed; console output suppressed')
+    result = json.loads(process.stdout)
+    rows = sorted(result['rows'])
+    wanted = sorted([item['item'], kind, int(slot), item['count']]
+                    for name, kind in [('pocket', 0), ('equipment', 2)]
+                    for slot, item in expected[name].items())
+    result.update(query=query, matches_live_inventory=rows == wanted,
+                  expected_rows=len(wanted), actual_rows=len(rows),
+                  live_report_sha256=hashlib.sha256(args.report.read_bytes()).hexdigest())
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+    print(json.dumps({k: result[k] for k in ('read_only', 'matches_live_inventory', 'expected_rows', 'actual_rows')}))
+    if rows != wanted:
+        raise ValueError('Persisted inventory differs; inspect the sanitized result')
+
+
+if __name__ == '__main__':
+    main()

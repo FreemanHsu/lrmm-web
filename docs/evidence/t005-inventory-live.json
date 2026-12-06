@@ -1,0 +1,1996 @@
+{
+  "actual_server": true,
+  "native_client_required": false,
+  "commit": "9772a90a92a4d3999992e88f730ef3bb42359477",
+  "source_sha256": {
+    "gateway/standalone.py": "34ba19daaa233f5aefd8327f4f7b7c1b2b2276bd01d3428e4f3a303b29d2813c",
+    "gateway/protocol.py": "d020533e47da6110ae1c55d3c4aa90332973c480972efad1176c4682ae591135",
+    "gateway/client.py": "b1387f67d52f164029aed265d866edaec627602e4c874c93095c57c603551929",
+    "gateway/bridge.py": "9b4244b27929ec4adeaa1fe0f00f11283efef616d344932d108ba52204228840",
+    "gateway/inventory_ops.py": "f504f5e244d982349b1ec927a3533646aa64796061da16b64e6c37848f3066ea",
+    "gateway/gameplay.py": "4fb4befbc921839a4e6ef6802a382d0c7af3d947108d3dcd4f71453b8efcd351",
+    "gateway/entry.py": "d70a0274dac010cfd7ce30174b81e8cf902158b43b3a1a518421cbd2160b2fb3",
+    "gateway/settings.py": "205b239042b8a2886a84ef8100b38caad7576ebf355d528f09172349a7817917",
+    "web/live-connection.js": "6081fa435507e78fc7930bd5ed4e4c63e94b6442542ed84559c4ac073d32e890",
+    "web/world-player.js": "49d75d0fc36c311235883035872490006999791b0fe2ea10a4777dc49c781c5f",
+    "web/index.html": "47d7326f4b1ee6107734f9c97c3500f93f161f9d3da19e72f6c13aeb08e92e77",
+    "web/runtime-calibration.js": "7d3128fc846b98fb5f5858dc7af9f41d1d27008681b1a945e7ca32039873cfe4",
+    "web/gameplay-ui.js": "f422fb5c16ac40c395dab25029d503fa28cdb6fcddc24d9386648299dbe2586f",
+    "web/comparison.html": "3c9cf9d3f194291cea5a774d459391738554018bc1428d2d2074f3b86e342220",
+    "web/animation.html": "c5e01ce655a5240abf35bed7b10c19e321428ac7770bf800099b2c89a319bd9e",
+    "web/navigation.js": "b19cdc64e5865127f666e4cf0626030ce1d4ee655a68e4ee8383978a79a6d728",
+    "web/player.js": "afe7bf30ece4d1b1bb3e887db466f1dfb1c637240cc351a95700a2295e6db701",
+    "web/world-data.js": "3ae99c76f400a6c45aa96c5f4bc42db12b3f4ee3d9e9770137206a56e7f35099"
+  },
+  "steps": [
+    {
+      "step": "before",
+      "epoch": 1,
+      "phase": "online",
+      "map": "112",
+      "cell": [
+        36,
+        178
+      ],
+      "inventory": {
+        "pocket": {
+          "0": {
+            "slot": 0,
+            "item": 940,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2429860,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 96,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "2": {
+            "slot": 2,
+            "item": 8115,
+            "count": 6,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "3": {
+            "slot": 3,
+            "item": 1411,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1133860,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "4": {
+            "slot": 4,
+            "item": 1412,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1133860,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "5": {
+            "slot": 5,
+            "item": 6162,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "6": {
+            "slot": 6,
+            "item": 107,
+            "count": 3,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "7": {
+            "slot": 7,
+            "item": 1050,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2429860,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "8": {
+            "slot": 8,
+            "item": 4225,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1047460,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "9": {
+            "slot": 9,
+            "item": 1332,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "10": {
+            "slot": 10,
+            "item": 170,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "11": {
+            "slot": 11,
+            "item": 3746,
+            "count": 995,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1800,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "12": {
+            "slot": 12,
+            "item": 1051,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2429860,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "13": {
+            "slot": 13,
+            "item": 1027,
+            "count": 87,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "14": {
+            "slot": 14,
+            "item": 1018,
+            "count": 94,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 10,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "16": {
+            "slot": 16,
+            "item": 4515,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 43200,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "18": {
+            "slot": 18,
+            "item": 3704,
+            "count": 988,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "23": {
+            "slot": 23,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "equipment": {
+          "1": {
+            "slot": 1,
+            "item": 9315,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578687,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "2": {
+            "slot": 2,
+            "item": 9003,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "3": {
+            "slot": 3,
+            "item": 9001,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578761,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "4": {
+            "slot": 4,
+            "item": 9006,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "5": {
+            "slot": 5,
+            "item": 9007,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "6": {
+            "slot": 6,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "7": {
+            "slot": 7,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "8": {
+            "slot": 8,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "9": {
+            "slot": 9,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "10": {
+            "slot": 10,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "11": {
+            "slot": 11,
+            "item": 9485,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 32597,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      },
+      "operation": null
+    },
+    {
+      "step": "moved",
+      "epoch": 1,
+      "phase": "online",
+      "map": "112",
+      "cell": [
+        36,
+        178
+      ],
+      "inventory": {
+        "pocket": {
+          "0": {
+            "slot": 0,
+            "item": 940,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2429860,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 96,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "2": {
+            "slot": 2,
+            "item": 8115,
+            "count": 6,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "3": {
+            "slot": 3,
+            "item": 1411,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1133860,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "4": {
+            "slot": 4,
+            "item": 1412,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1133860,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "5": {
+            "slot": 5,
+            "item": 6162,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "6": {
+            "slot": 6,
+            "item": 107,
+            "count": 3,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "7": {
+            "slot": 7,
+            "item": 1050,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2429860,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "8": {
+            "slot": 8,
+            "item": 4225,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1047460,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "9": {
+            "slot": 9,
+            "item": 1332,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "10": {
+            "slot": 10,
+            "item": 170,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "11": {
+            "slot": 11,
+            "item": 3746,
+            "count": 995,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1800,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "12": {
+            "slot": 12,
+            "item": 1051,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2429860,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "13": {
+            "slot": 13,
+            "item": 1027,
+            "count": 87,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "14": {
+            "slot": 14,
+            "item": 1018,
+            "count": 94,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 10,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "16": {
+            "slot": 16,
+            "item": 4515,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 43200,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "23": {
+            "slot": 23,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "79": {
+            "slot": 79,
+            "item": 3704,
+            "count": 988,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "equipment": {
+          "1": {
+            "slot": 1,
+            "item": 9315,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578687,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "2": {
+            "slot": 2,
+            "item": 9003,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "3": {
+            "slot": 3,
+            "item": 9001,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578761,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "4": {
+            "slot": 4,
+            "item": 9006,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "5": {
+            "slot": 5,
+            "item": 9007,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "6": {
+            "slot": 6,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "7": {
+            "slot": 7,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "8": {
+            "slot": 8,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "9": {
+            "slot": 9,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "10": {
+            "slot": 10,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "11": {
+            "slot": 11,
+            "item": 9485,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 32597,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      },
+      "operation": {
+        "request_id": "c8db8e5a-6895-40bb-97db-faee71d82226",
+        "source_slot": 18,
+        "target_slot": 79,
+        "item": {
+          "slot": 18,
+          "item": 3704,
+          "count": 988,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "confirmed"
+      }
+    },
+    {
+      "step": "page_refreshed",
+      "epoch": 1,
+      "phase": "online",
+      "map": "112",
+      "cell": [
+        36,
+        178
+      ],
+      "inventory": {
+        "pocket": {
+          "0": {
+            "slot": 0,
+            "item": 940,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2429860,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 96,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "2": {
+            "slot": 2,
+            "item": 8115,
+            "count": 6,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "3": {
+            "slot": 3,
+            "item": 1411,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1133860,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "4": {
+            "slot": 4,
+            "item": 1412,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1133860,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "5": {
+            "slot": 5,
+            "item": 6162,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "6": {
+            "slot": 6,
+            "item": 107,
+            "count": 3,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "7": {
+            "slot": 7,
+            "item": 1050,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2429860,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "8": {
+            "slot": 8,
+            "item": 4225,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1047460,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "9": {
+            "slot": 9,
+            "item": 1332,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "10": {
+            "slot": 10,
+            "item": 170,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "11": {
+            "slot": 11,
+            "item": 3746,
+            "count": 995,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1800,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "12": {
+            "slot": 12,
+            "item": 1051,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2429860,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "13": {
+            "slot": 13,
+            "item": 1027,
+            "count": 87,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "14": {
+            "slot": 14,
+            "item": 1018,
+            "count": 94,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 10,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "16": {
+            "slot": 16,
+            "item": 4515,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 43200,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "23": {
+            "slot": 23,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "79": {
+            "slot": 79,
+            "item": 3704,
+            "count": 988,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "equipment": {
+          "1": {
+            "slot": 1,
+            "item": 9315,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578687,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "2": {
+            "slot": 2,
+            "item": 9003,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "3": {
+            "slot": 3,
+            "item": 9001,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578761,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "4": {
+            "slot": 4,
+            "item": 9006,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "5": {
+            "slot": 5,
+            "item": 9007,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "6": {
+            "slot": 6,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "7": {
+            "slot": 7,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "8": {
+            "slot": 8,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "9": {
+            "slot": 9,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "10": {
+            "slot": 10,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "11": {
+            "slot": 11,
+            "item": 9485,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 32597,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      },
+      "operation": {
+        "request_id": "c8db8e5a-6895-40bb-97db-faee71d82226",
+        "source_slot": 18,
+        "target_slot": 79,
+        "item": {
+          "slot": 18,
+          "item": 3704,
+          "count": 988,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "confirmed"
+      }
+    },
+    {
+      "step": "relogged_with_moved_stack",
+      "epoch": 3,
+      "phase": "online",
+      "map": "112",
+      "cell": [
+        36,
+        178
+      ],
+      "inventory": {
+        "pocket": {
+          "0": {
+            "slot": 0,
+            "item": 940,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2429859,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 96,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "2": {
+            "slot": 2,
+            "item": 8115,
+            "count": 6,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "3": {
+            "slot": 3,
+            "item": 1411,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1133859,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "4": {
+            "slot": 4,
+            "item": 1412,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1133859,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "5": {
+            "slot": 5,
+            "item": 6162,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "6": {
+            "slot": 6,
+            "item": 107,
+            "count": 3,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "7": {
+            "slot": 7,
+            "item": 1050,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2429859,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "8": {
+            "slot": 8,
+            "item": 4225,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1047459,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "9": {
+            "slot": 9,
+            "item": 1332,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "10": {
+            "slot": 10,
+            "item": 170,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "11": {
+            "slot": 11,
+            "item": 3746,
+            "count": 995,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1800,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "12": {
+            "slot": 12,
+            "item": 1051,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2429859,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "13": {
+            "slot": 13,
+            "item": 1027,
+            "count": 87,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "14": {
+            "slot": 14,
+            "item": 1018,
+            "count": 94,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 10,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "16": {
+            "slot": 16,
+            "item": 4515,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 43200,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "23": {
+            "slot": 23,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "79": {
+            "slot": 79,
+            "item": 3704,
+            "count": 988,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "equipment": {
+          "1": {
+            "slot": 1,
+            "item": 9315,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578687,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "2": {
+            "slot": 2,
+            "item": 9003,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "3": {
+            "slot": 3,
+            "item": 9001,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578761,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "4": {
+            "slot": 4,
+            "item": 9006,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "5": {
+            "slot": 5,
+            "item": 9007,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "6": {
+            "slot": 6,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "7": {
+            "slot": 7,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "8": {
+            "slot": 8,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "9": {
+            "slot": 9,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "10": {
+            "slot": 10,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "11": {
+            "slot": 11,
+            "item": 9485,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 32597,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      },
+      "operation": null
+    },
+    {
+      "step": "restored_original_slot",
+      "epoch": 3,
+      "phase": "online",
+      "map": "112",
+      "cell": [
+        36,
+        178
+      ],
+      "inventory": {
+        "pocket": {
+          "0": {
+            "slot": 0,
+            "item": 940,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2429859,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 96,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "2": {
+            "slot": 2,
+            "item": 8115,
+            "count": 6,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "3": {
+            "slot": 3,
+            "item": 1411,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1133859,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "4": {
+            "slot": 4,
+            "item": 1412,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1133859,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "5": {
+            "slot": 5,
+            "item": 6162,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "6": {
+            "slot": 6,
+            "item": 107,
+            "count": 3,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "7": {
+            "slot": 7,
+            "item": 1050,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2429859,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "8": {
+            "slot": 8,
+            "item": 4225,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1047459,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "9": {
+            "slot": 9,
+            "item": 1332,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "10": {
+            "slot": 10,
+            "item": 170,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "11": {
+            "slot": 11,
+            "item": 3746,
+            "count": 995,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1800,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "12": {
+            "slot": 12,
+            "item": 1051,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2429859,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "13": {
+            "slot": 13,
+            "item": 1027,
+            "count": 87,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "14": {
+            "slot": 14,
+            "item": 1018,
+            "count": 94,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 10,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "16": {
+            "slot": 16,
+            "item": 4515,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 43200,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "18": {
+            "slot": 18,
+            "item": 3704,
+            "count": 988,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "23": {
+            "slot": 23,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "equipment": {
+          "1": {
+            "slot": 1,
+            "item": 9315,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578687,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "2": {
+            "slot": 2,
+            "item": 9003,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "3": {
+            "slot": 3,
+            "item": 9001,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578761,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "4": {
+            "slot": 4,
+            "item": 9006,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "5": {
+            "slot": 5,
+            "item": 9007,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "6": {
+            "slot": 6,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "7": {
+            "slot": 7,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "8": {
+            "slot": 8,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "9": {
+            "slot": 9,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "10": {
+            "slot": 10,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "11": {
+            "slot": 11,
+            "item": 9485,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 32597,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      },
+      "operation": {
+        "request_id": "47c19b02-1498-455a-839f-0c16fd8f029f",
+        "source_slot": 79,
+        "target_slot": 18,
+        "item": {
+          "slot": 79,
+          "item": 3704,
+          "count": 988,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "status": "confirmed"
+      }
+    },
+    {
+      "step": "relogged_original_inventory",
+      "epoch": 5,
+      "phase": "online",
+      "map": "112",
+      "cell": [
+        36,
+        178
+      ],
+      "inventory": {
+        "pocket": {
+          "0": {
+            "slot": 0,
+            "item": 940,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2429857,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "1": {
+            "slot": 1,
+            "item": 8593,
+            "count": 96,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "2": {
+            "slot": 2,
+            "item": 8115,
+            "count": 6,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "3": {
+            "slot": 3,
+            "item": 1411,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1133857,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "4": {
+            "slot": 4,
+            "item": 1412,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1133857,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "5": {
+            "slot": 5,
+            "item": 6162,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "6": {
+            "slot": 6,
+            "item": 107,
+            "count": 3,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "7": {
+            "slot": 7,
+            "item": 1050,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2429857,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "8": {
+            "slot": 8,
+            "item": 4225,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1047457,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "9": {
+            "slot": 9,
+            "item": 1332,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "10": {
+            "slot": 10,
+            "item": 170,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "11": {
+            "slot": 11,
+            "item": 3746,
+            "count": 995,
+            "option": 0,
+            "option_level": 0,
+            "duration": 1800,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "12": {
+            "slot": 12,
+            "item": 1051,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 2429857,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "13": {
+            "slot": 13,
+            "item": 1027,
+            "count": 87,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "14": {
+            "slot": 14,
+            "item": 1018,
+            "count": 94,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "15": {
+            "slot": 15,
+            "item": 876,
+            "count": 10,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "16": {
+            "slot": 16,
+            "item": 4515,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 43200,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "18": {
+            "slot": 18,
+            "item": 3704,
+            "count": 988,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "23": {
+            "slot": 23,
+            "item": 3709,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 36000,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        },
+        "equipment": {
+          "1": {
+            "slot": 1,
+            "item": 9315,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578686,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "2": {
+            "slot": 2,
+            "item": 9003,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "3": {
+            "slot": 3,
+            "item": 9001,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 2578760,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "4": {
+            "slot": 4,
+            "item": 9006,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "5": {
+            "slot": 5,
+            "item": 9007,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "6": {
+            "slot": 6,
+            "item": 9004,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "7": {
+            "slot": 7,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "8": {
+            "slot": 8,
+            "item": 9002,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "9": {
+            "slot": 9,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "10": {
+            "slot": 10,
+            "item": 9005,
+            "count": 1,
+            "option": 8,
+            "option_level": 10,
+            "duration": 0,
+            "synergy": 194,
+            "synergy_level": 24
+          },
+          "11": {
+            "slot": 11,
+            "item": 9485,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 32596,
+            "synergy": 0,
+            "synergy_level": 0
+          }
+        }
+      },
+      "operation": null
+    },
+    {
+      "step": "normal_logout",
+      "epoch": 6,
+      "phase": "offline",
+      "map": null,
+      "cell": null,
+      "inventory": null,
+      "operation": null
+    }
+  ],
+  "status": "passed",
+  "cancel_without_send": true,
+  "local_occupied_rejection": "当前只支持将整堆物品移到空槽",
+  "duplicate_http_did_not_resend": true,
+  "old_epoch_rejected": "地图或会话已变化，请重新同步后操作",
+  "js_errors": [],
+  "ended_offline": true,
+  "limits": [
+    "server-side silent rejection not induced",
+    "mid-move network loss only tested offline",
+    "SQL verification is a separate step",
+    "only full stack to empty slot; no split/merge/swap"
+  ]
+}
