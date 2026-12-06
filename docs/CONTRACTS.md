@@ -86,3 +86,8 @@ T112：NPC与普通pickup发送取消保留CancelledError重抛，仅在epoch/cl
 converted(storage,slot,durations)返回新PetView，仅合法跨storage1→0或0→1、两个地址域合法、equipment_slots==3、三严格u32；origin不变、继承最新view（含先前BC）、更新位置/durations，revision+1、provenance=conversion、stats_current=false。updated_stats(stats,synergy)仅当前active，14严格u16+完整u8，返回新对象覆盖stats/hp/max_hp/synergy，origin和budget/record91/装备不变，revision+1、provenance=stats、stats_current=true。完整新67从from_packet新建，不把派生字节喂pet_entry；容器代际/53预像保存/请求确认由未来独立lifecycle负责，不在本模块冒充永久身份或成功ACK。
 
 T119初始revision=0、provenance=packet、public()方法深拷贝；revision只为本地投影链，不替代未来容器generation。root17unit及12历史67向量检查通过；未接dispatcher/管理。T118 partial报告的prior_intent_evidence是probe自有旧intent归档，非网关/UI receipt；原cache与原pureintent必须真实锁存unconfirmed，新会话不得倒填confirmed。
+
+## T122 宠物主人容器归约器（纯模块，未接线）
+PetLifecycle(epoch)限定一个明确entry epoch，apply(body,epoch,sequence)接67或T107 owner控制包，snapshot()深拷贝。epoch/sequence严格非bool整数；不匹配epoch或sequence<=last_sequence忽略且零变更；合法新序号的解析/语义错误ValueError并原子零变更。调用方未来负责换entry新建实例与错误重同步，容器不发包、不确认操作。
+状态records按storage:slot保存{generation,projection:PetView.public()}，retired按active槽保留53撤除源预像，next_generation单调本地计数；每个完整67或跨域迁移取得新generation（保守版本，不是永久身份），全局revision/last_sequence仅成功应用后推进。67建立/替换该槽，active67清同槽retired；91移除口袋（重复清空无额外效果）。53将现active移至retired并立即移出records，重复53保留已有retired，未知且无预像拒绝。
+8F要求已知口袋源、空active且无该active未消费retired，采用converted迁移源并新generation。8E严格要求先前53 retired源且active已空、目标口袋空，采用最新retired视图converted后消费预像；后续完整67才替换origin。BC只更新active或其retired视图stats/synergy，generation不变，无已知源拒绝。90只返回无归因notice，不推成功/拒绝意图。重复/乱序conversion不能凭slot猜幂等，语义冲突拒绝。snapshot可含retired供调试/测试，但不把它当出战或可操作口袋；不处理actor渲染/选择/操作ACK，这些由之后主集成负责。
