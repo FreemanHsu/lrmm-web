@@ -175,6 +175,7 @@ function render(){
 }
 function command(cell){
  if(liveMode){
+  if(liveWorld?.skill_operation?.status==='pending'){el('status').textContent='请等待治愈术结果同步';return {status:'pending',path:[]}}
   if(!live.ready){el('status').textContent='连接未就绪，等待重新入图';return {status:'offline',path:[]}}
   const p=sim.player,start=p.segment?p.route[0]:p.cell,r=sim.find(start,cell);
   if(r.status==='blocked'||r.status==='unreachable'){el('status').textContent='该目标不可通行';return r}

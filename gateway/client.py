@@ -4,6 +4,7 @@ from pathlib import Path
 from protocol import TABLE,frame,crypt,MAX_FRAME
 from entry import servers,characters
 from settings import account
+from skill_cast import self_heal_request
 
 PORTS={22005:34005,21286:33286,20167:33167,20168:33168}
 now=lambda:time.monotonic_ns()/1e6
@@ -48,7 +49,18 @@ class GameClient:
         self.on_packet,self.on_phase,self.trace=on_packet,on_phase,trace
         self.character_name=character_name;self.connections=[];self.zone=None;self.characters=[]
         self.zone_port=None;self.zone_connections=0;self.handoffs=[]
+        self._self_heal_identity=None;self._self_heal_zone=None
+        self._connecting=False;self._closed=False
     async def connect(self):
+        if self._connecting:raise ProtocolError('Client connection is already active')
+        self._connecting=True;self._closed=False
+        self._self_heal_identity=None;self._self_heal_zone=None
+        try:
+            await self._connect()
+        finally:
+            self._self_heal_identity=None;self._self_heal_zone=None
+            self._connecting=False
+    async def _connect(self):
         version,user,password,character=account()
         self.character_name=self.character_name or character
         async def open(port,index,role):
@@ -95,8 +107,17 @@ class GameClient:
         heartbeat=asyncio.create_task(self.heartbeat())
         try:
             while True:
-                b,received=await self.zone.recv(90)
+                zone=self.zone
+                b,received=await zone.recv(90)
+                if self._closed or zone is not self.zone:raise ProtocolError('Zone connection is not ready')
                 if not b:continue
+                if b[0]==0x66:
+                    # Only this authenticated client's selected character may
+                    # supply the private 98 tail. Full world readiness is the
+                    # gateway's separate barrier, not implied by this packet.
+                    self._self_heal_identity=uid+bytes([slot]);self._self_heal_zone=zone
+                elif b[0]==0xb1:
+                    self._self_heal_zone=None
                 await self.on_packet(b,received)
                 if b[0]==0xb1:
                     # 0x404ee0: successful handoff carries endpoint, cipher index and ticket.
@@ -118,5 +139,23 @@ class GameClient:
     async def send(self,payload):
         if self.zone is None:raise ProtocolError('Zone connection is not ready')
         await self.zone.send(payload,True)
+    async def send_self_heal(self,entity_id):
+        """Send fixed skill 6 to self once; the gateway owns intent policy."""
+        zone,identity=self.zone,self._self_heal_identity
+        if self._closed or zone is None or zone is not self._self_heal_zone or identity is None:
+            raise ProtocolError('Self-heal connection is not ready')
+        payload=self_heal_request(entity_id,identity)
+        # Capture both before the first await: a handoff/close must never pair
+        # this payload with a replacement socket or another session's identity.
+        try:
+            await zone.send(payload,True)
+        except Exception:
+            # A transport exception may include its payload; do not expose it.
+            pass
+        else:
+            return
+        # Raise outside the handler so even __context__ holds no raw payload.
+        raise ProtocolError('Self-heal send failed')
     async def close(self):
+        self._closed=True;self._self_heal_identity=None;self._self_heal_zone=None
         for c in self.connections:await c.close()

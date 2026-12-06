@@ -1,0 +1,29 @@
+{
+  "status": "passed",
+  "actual_game_server": false,
+  "base_commit": "0f9a1c6",
+  "default_python_tests": 334,
+  "javascript_checks": "all scripts/test.sh passed including44 selfheal UI groups",
+  "map_skips": false,
+  "client_private_tests": 15,
+  "session_tests": 27,
+  "intent_tests": 21,
+  "browser": "docs/evidence/t062-selfheal-browser.json",
+  "source_sha256": {
+    "gateway/client.py": "5d3c311439cf8eb6c86caa9196016781abe4685237bc6914f776de1be4adcc31",
+    "gateway/standalone.py": "0cb0e617c25798781e5a65b0bbda14b05bac128bef90a0d122ad5caf36165b60",
+    "gateway/skill_session.py": "cdb0f3a876d490af8935dfdcb7cede2aa4b9daf068cc7a01fa7ca70bf8fdd33e",
+    "gateway/skill_intent.py": "0a6f443ee6c1d861877e086d4ae22074e7585552fc41c87cf6fd03abe8e3dbab",
+    "web/gameplay-ui.js": "b35e4ff6f502320363fa6eff4887e30246a3aa15c6dee2f4fa1810dae37d85c9",
+    "web/skill-ui.js": "5826fddec41acf7aad044227e69fe6af0d49811115b77c9a3b40837b526a9955",
+    "web/live-connection.js": "52550d82b741d682e771ccf7aceb98ed7025826c5a0eec381934b521dda1f9d3",
+    "web/world-player.js": "bf1e7b83f91a5c913ba3b062adade18955a09df450cbf20037677a7d276fdbd4",
+    "web/npc-ui.js": "800904178f09852f0b9e8cc1b5351e0945e86a63a28dc0ae8a9c1463c7a70f26"
+  },
+  "limits": [
+    "No real98 yet",
+    "No real rejection or partial cut",
+    "No skill animation/sound or Windows comparison"
+  ],
+  "last_ui_note_fix": "After submitting, selection prompt replaced with neutral consumption/cancellation note;44 UI groups and offlineChrome rerun passed"
+}

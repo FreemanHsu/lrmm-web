@@ -135,13 +135,14 @@ def main():
                 assert rows.locator('p').all_text_contents() == DESCRIPTIONS
                 assert page.locator('#skills-points').inner_text() == '可用技能点 90'
                 assert page.locator('#skills-mp').inner_text() == f'角色 MP {state["world"]["player"]["stats"][11]}'
-                assert page.locator('#skills-panel button, #skills-panel input').count() == 0
+                assert page.locator('#skills-panel button').count() == 3
+                assert page.locator('#skill-self-cast').is_disabled()
                 page.evaluate("document.querySelectorAll('#skills-list details').forEach(n=>n.open=true)")
                 page.screenshot(path=str(OUT / '01-offline-baseline.png'), full_page=True)
                 page.locator('#skills-panel').screenshot(path=str(OUT / '01-offline-skills.png'))
                 report['baseline'] = dict(skills=state['world']['skills'], points=90, names=NAMES,
                                           descriptions=DESCRIPTIONS, mp=state['world']['player']['stats'][11])
-                report['steps'].append('Historical 66/68/4A/46 seed real live.sync; I opens 18 exact original names/descriptions, levels, allocated SP and 90 available points; no action controls')
+                report['steps'].append('Historical 66/68/4A/46 seed real live.sync; I opens 18 exact original names/descriptions, levels, allocated SP and 90 available points; no cast without an explicit selection')
                 page.keyboard.press('i')
                 assert page.locator('#skills-panel').is_hidden()
                 page.locator('#skills-toggle').click()

@@ -69,7 +69,7 @@ class NpcUI {
   if(this.listSignature!==signature){this.listSignature=signature;$('npc-list').replaceChildren(new Option('请选择…',''),...npcs.map(n=>new Option(`NPC #${n.id} · 资源 ${n.resource} · (${n.cell})`,n.key)))}
   if(!npcs.some(n=>n.key===this.selected))this.selected=null;$('npc-list').value=this.selected||'';
   const npc=this.world?.entities[this.selected],canOpen=!!this.capabilities[npc?.resource]?.open;
-  $('npc-open').disabled=!ready||this.busy||!!pending||!!this.flow.uncertain||!canOpen;
+  $('npc-open').disabled=!ready||this.busy||!!pending||!!this.flow.uncertain||this.world?.skill_operation?.status==='pending'||!canOpen;
   $('npc-list').disabled=!ready||this.busy||!!pending;
   $('npc-coverage').textContent=npc&&!canOpen?'此NPC服务尚未接入。':'当前开放已确认的对话；未完成核验的选项暂不可选。';
   $('npc-dialog').hidden=!d&&!pending;
@@ -78,7 +78,7 @@ class NpcUI {
   const options=(d?.options||[]).map(option=>{
    const b=document.createElement('button');b.type='button';b.style.whiteSpace='pre-wrap';paintText(b,option.text,option.text_encoding_valid);
    const allowed=(this.capabilities[d.resource]?.choices||[]).includes(option.id)&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
-   b.disabled=!ready||this.busy||!!pending||!allowed;b.dataset.choice=option.id;
+   b.disabled=!ready||this.busy||!!pending||this.world?.skill_operation?.status==='pending'||!allowed;b.dataset.choice=option.id;
    if(!allowed)b.title='此选项的结果尚未完成核验';b.onclick=()=>this.run(()=>this.select(option));return b;
   });$('npc-options').replaceChildren(...options);
  }

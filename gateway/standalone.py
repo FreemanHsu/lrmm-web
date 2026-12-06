@@ -9,6 +9,7 @@ from protocol import movement,decode_update
 from gameplay import inventory_entry,inventory_delta,ground_entry,attack_request,attack_event
 from equipment import equipment_event
 from skills import skill_list,skill_points
+from skill_session import SkillSession
 from inventory_ops import InventoryMove,move_request
 from consumables import HpItemUse,hp_use_request
 from npc import npc_request,system_message
@@ -21,7 +22,7 @@ from movement_guard import reported_near
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(Bridge):
+class StandaloneBridge(SkillSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -31,12 +32,13 @@ class StandaloneBridge(Bridge):
   self.transition=None;self.transitions=[];self.dialog=None;self.dialog_session=DialogSession()
   self.capture_packets=capture_packets
   self.inventory_intent=None;self.inventory_requests={}
-  self.pet_snapshot=PetSnapshot();self.skill_change_resync=False
+  self.pet_snapshot=PetSnapshot();self.skill_change_resync=False;self.init_skill_session()
   self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
  def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
  def set_phase(self,phase,**data):
   self.phase=phase
   if phase!='online':
+   self.invalidate_skill()
    self.ready=False;self.pending=None;self.pet_snapshot=PetSnapshot();self.skill_change_resync=True
    if self.world:
     self.world['pets_snapshot_complete']=False
@@ -98,6 +100,7 @@ class StandaloneBridge(Bridge):
   self.inventory_intent=None;self.inventory_requests={};self.dialog_session=DialogSession()
   self.set_phase('transitioning');self.emit('map_leave',**self.transition)
  async def on_packet(self,b,t):
+  self.skill_rx_seq+=1
   # Non-authentication fixtures for reproducible map/visibility parser checks.
   if self.capture_packets and b[0] in (0x66,0x67,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x77,0x7b,0x7c,0x85,0x86,0x87,0x8a,0x8b,0x91,0xbc,0xbd):
    with (RUNTIME/'transition-packets.ndjson').open('a')as f:
@@ -119,6 +122,7 @@ class StandaloneBridge(Bridge):
    self.seen={0x66};self.pet_snapshot=PetSnapshot();self.skill_change_resync=False
    self.world=map_entry(b,t);self.characters=self.client.characters
    self.world.update(inventory={'pocket':{},'equipment':{}},drops={},drop_generation=0,combat={'target':None,'events':[]},pickup_pending={},inventory_operation=None,npc_block_centers=[],pets_snapshot_complete=False,skills=[],skill_points=None,skills_snapshot_complete=False)
+   self.reset_skill_entry()
    p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0,'position_valid':True}}
    self.motion_proof=True;self.motion_seen_targets={tuple(p['cell'])};self.motion_refresh=None;self.motion_attack_tainted=False
    self.emit('entry',map=self.world['map'],cell=p['cell'],budget=p['budget'],entity_id=p['entity_id'],server_tick=self.world['clock']['server_tick'])
@@ -243,7 +247,12 @@ class StandaloneBridge(Bridge):
     e['hp']=max(0,e['hp']-event['damage']);self.emit('entity',entity=dict(e))
    self.world['combat']['events']=(self.world['combat']['events']+[event])[-60:]
    self.emit('combat',**event)
-  elif op==0xbd and self.world and len(b) in (5,7):
+  elif op==0x99:
+   self.observe_skill_alarm(b)
+  elif op==0xbd:
+   if len(b)<2:raise ValueError('Truncated stats actor kind')
+   if b[1]==3 and (len(b)!=5 or b[2]>=14):raise ValueError('Invalid player stats delta')
+   if not self.world or len(b)not in (5,7):return
    kind,index,value=b[1],b[2],int.from_bytes(b[3:5],'little')
    actor=self.world['player']if kind==3 else self.world['pets'].get(f'0:{kind}')if kind<3 else self.world['entities'].get(f'4:{int.from_bytes(b[5:7],"little")}')
    if actor and index<14:
@@ -251,7 +260,9 @@ class StandaloneBridge(Bridge):
     if index==10:actor['hp']=value
     if index==12:actor['max_hp']=value
     self.emit('vitals',actor_kind=kind,index=index,value=value,entity_id=actor.get('id'))
-    if kind==3 and index==10:self.observe_item_hp(value)
+    if kind==3:
+     if index==10:self.observe_item_hp(value)
+     self.observe_skill_stats({index:value})
   elif op==0xf3 and self.world:
    message=system_message(b)
    self.emit('system_message',**message,message=f"服务器系统提示 {message['message_id']}"+(f"（参数 {message['args']}）" if message['args'] else '')+'；操作结果仍以服务器同步为准。')
@@ -273,6 +284,7 @@ class StandaloneBridge(Bridge):
      self.emit('speed',slot=0,budget=update['budget'])
      for index in (10,12):self.emit('vitals',actor_kind=3,index=index,value=stats[index],entity_id=None)
      self.observe_item_hp(update['hp'])
+     self.observe_skill_stats(dict(enumerate(stats)))
   elif op in (0x75,0x76) and self.world:
    u=decode_update(b)
    if u is not None:await self.authoritative_update(u,t)
@@ -337,6 +349,7 @@ class StandaloneBridge(Bridge):
   async with self.request_lock:
    if epoch is not None and epoch!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
    if not self.ready or not self.client:raise ValueError('独立会话尚未完成入图')
+   self.check_skill_idle()
    if self.pending:raise ValueError('等待上一条服务器确认')
    if isinstance(self.inventory_intent,CorePickup):raise ValueError('请等待核心拾取结果同步')
    if self.dialog_session.pending or self.dialog_session.uncertain:raise ValueError('请等待NPC对话结果同步')
@@ -392,6 +405,7 @@ class StandaloneBridge(Bridge):
   if self.client and self.client.zone:self.client.zone.writer.transport.abort()
  async def move_inventory(self,obj,kind='move'):
   async with self.request_lock:
+   self.check_skill_idle()
    if obj.get('epoch')!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
    if not self.ready or not self.world or not self.client:raise ValueError('请等待重新入图')
    request_id=obj.get('request_id')
@@ -444,6 +458,7 @@ class StandaloneBridge(Bridge):
   return copy.deepcopy(self.inventory_requests[request_id])
  async def pickup_core(self,obj):
   async with self.request_lock:
+   self.check_skill_idle()
    if obj.get('epoch')!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
    if not self.ready or not self.world or not self.client:raise ValueError('请等待重新入图')
    request_id=obj.get('request_id');expected=obj.get('expected')
@@ -482,6 +497,7 @@ class StandaloneBridge(Bridge):
   async with self.request_lock:
    if obj.get('epoch')!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
    if not self.ready or not self.world or not self.client:raise ValueError('请等待重新入图')
+   if path!='/api/npc/close':self.check_skill_idle()
    flow=self.dialog_session
    if path=='/api/npc/close':
     # Closing only hides the local conversation; an in-flight request stays owned.
@@ -517,9 +533,11 @@ class StandaloneBridge(Bridge):
      if uncertain:self.publish_dialog(uncertain);self.reconcile_inventory()
    self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
+  if path=='/api/skill/self-heal':return await self.cast_self_heal(obj)
   if path=='/api/resync':
    async with self.request_lock:
     if obj.get('epoch')!=self.epoch or not self.ready or not self.client:raise ValueError('会话已变化，请等待同步')
+    self.check_skill_idle()
     if self.inventory_intent or self.world['pickup_pending'] or self.dialog_session.pending:raise ValueError('请等待当前操作结束后同步')
     self.set_phase('reconnecting',reason='Requested authoritative position resync')
     self.client.zone.writer.transport.abort()
@@ -533,6 +551,7 @@ class StandaloneBridge(Bridge):
   if path=='/api/core/pickup':return await self.pickup_core(obj)
   if path in ('/api/attack','/api/stop','/api/pickup'):
    async with self.request_lock:
+    self.check_skill_idle()
     if obj.get('epoch')!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
     if not self.ready or not self.world or not self.client:raise ValueError('请等待重新入图')
     if self.dialog_session.pending or self.dialog_session.uncertain:raise ValueError('请等待NPC对话结果同步')
