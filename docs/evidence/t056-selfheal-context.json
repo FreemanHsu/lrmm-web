@@ -1,0 +1,46 @@
+{
+  "read_only": true,
+  "query": "SELECT skill_index,level,consumedMp,maxTargetDistance,targetRange,requireSP,continuityTime,coolTime FROM S_Data.s_SkillData WHERE skill_index=6 AND level=5;",
+  "columns": [
+    "skill_index",
+    "level",
+    "consumedMp",
+    "maxTargetDistance",
+    "targetRange",
+    "requireSP",
+    "continuityTime",
+    "coolTime"
+  ],
+  "rows": [
+    [
+      6,
+      5,
+      70,
+      8,
+      0,
+      70,
+      0,
+      4000
+    ]
+  ],
+  "console_logged_out": true,
+  "fingerprints": [
+    {
+      "sha256": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+      "path": "/proc/4895/exe"
+    },
+    {
+      "sha256": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+      "path": "/proc/4894/exe"
+    },
+    {
+      "sha256": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+      "path": "/root/mm2/server/zs1/ZoneServer"
+    }
+  ],
+  "tool_sha256": "8eb8b6a00e905159a147ae1688d72694524af95a30ad5d86e1f420130af37521",
+  "limits": [
+    "Current database row and running executable hashes; not a process-memory configuration sample",
+    "No skill request, resource consumption, probability edit or database write"
+  ]
+}
