@@ -1,0 +1,125 @@
+{
+  "read_only": true,
+  "console_logged_out": true,
+  "queries": [
+    "SELECT 101,id_idx,hero_order,position,hench_order,monster_type,serial FROM gamedata.u_hench_1 WHERE id_idx=1 AND hero_order=0 ORDER BY position,hench_order,serial;",
+    "SELECT 102,type,start_base_level,core_rate FROM S_Data.s_monster WHERE type IN (372,373,374,419) ORDER BY type;",
+    "SELECT 103,idx,mob_able,min_mob,max_mob,mob_peruser,min_level,max_level FROM S_Data.s_zone WHERE idx=112;"
+  ],
+  "pet_columns": [
+    "id_idx",
+    "hero_order",
+    "position",
+    "hench_order",
+    "monster_type",
+    "serial_decimal_string"
+  ],
+  "pet_rows": [
+    [
+      1,
+      0,
+      0,
+      0,
+      1318,
+      "7714369800713166858"
+    ],
+    [
+      1,
+      0,
+      0,
+      1,
+      2035,
+      "7714369800713166856"
+    ],
+    [
+      1,
+      0,
+      0,
+      2,
+      2034,
+      "7714369800713166855"
+    ],
+    [
+      1,
+      0,
+      1,
+      0,
+      543,
+      "7714369800713166859"
+    ],
+    [
+      1,
+      0,
+      1,
+      1,
+      543,
+      "7714369800713166860"
+    ],
+    [
+      1,
+      0,
+      1,
+      2,
+      543,
+      "7714369800713166861"
+    ],
+    [
+      1,
+      0,
+      1,
+      3,
+      419,
+      "7716205774676955138"
+    ]
+  ],
+  "monster_columns": [
+    "type",
+    "start_base_level",
+    "core_rate"
+  ],
+  "monster_rows": [
+    [
+      372,
+      120,
+      0
+    ],
+    [
+      373,
+      107,
+      0
+    ],
+    [
+      374,
+      101,
+      0
+    ],
+    [
+      419,
+      106,
+      324
+    ]
+  ],
+  "zone_columns": [
+    "idx",
+    "mob_able",
+    "min_mob",
+    "max_mob",
+    "mob_peruser",
+    "min_level",
+    "max_level"
+  ],
+  "zone_rows": [
+    [
+      112,
+      1,
+      100,
+      140,
+      2,
+      1,
+      1000
+    ]
+  ],
+  "matches_live_pet_slots_and_species": true,
+  "live_report_sha256": "e2d7663c9707881dc59588e0901acd2668cfa091b5cfc56ab45a7d8c767489ea",
+  "probe_sha256": "7113c0f73766f3bcb0b3dced088a063f628d315adcf3a48852ccfc2c7ea94f95"
+}

@@ -8,10 +8,29 @@ import unittest
 
 from core_pickup import CorePickup, core_pickup_request
 from entry import pet_entry
+from gameplay import ground_entry
 
 
 DROP = {'id': 4, 'kind': 1, 'resource': 419, 'variant': 0,
         'cell': [45, 166], 'generation': 1}
+
+
+class RealAcquisitionReplay(unittest.TestCase):
+    def test_actual_natural_419_wire_triplet_and_preserved_initial_six(self):
+        fixture=json.loads((_paths.ROOT/'tests/fixtures/core-pickup-fixture.json').read_text())
+        before=[pet_entry(bytes.fromhex(x)) for x in fixture['before_pet_packets']]
+        pets={f'{p["storage"]}:{p["slot"]}':p for p in before}
+        drop=ground_entry(bytes.fromhex(fixture['packets']['ground']['data']))
+        drop['generation']=fixture['drop_generation']
+        who,identity=struct.unpack_from('<HH',bytes.fromhex(fixture['packets']['pickup']['data']),1)
+        op=CorePickup('actual-wire-replay',drop,pets,who&8191)
+        new=pet_entry(bytes.fromhex(fixture['packets']['pet']['data']))
+        self.assertEqual((drop['resource'],drop['variant']),(419,1))
+        self.assertEqual(core_pickup_request(drop['id']),bytes.fromhex('813000'))
+        self.assertIsNone(op.observe_pet(new))
+        self.assertEqual(op.observe_pickup(who>>13,who&8191,identity),'confirmed')
+        self.assertEqual(len(pets),6)
+        self.assertNotIn(fixture['new_pet_key'],pets)
 
 
 def pet(storage=1, slot=3, resource=419, variant=0, changes=None):
