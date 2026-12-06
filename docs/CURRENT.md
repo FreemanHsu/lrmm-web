@@ -4,7 +4,7 @@
 ## 当前代码与验收
 - 仓库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，无remote/适用AGENTS；旧Documents/lrmm仅研究。配置/生成缓存可用且不入Git。
 - HEAD34a07f9：宠物BD纯codec/view/lifecycle，root四SHA/13锚/79pet通过。3324f24归档T118/T120/T121实测，78c1e40为纯pet容器。9fc3812：独立合回脚本及实验操作权。0c108ca：固定split32/merged31只读保存工具。1566c5d：T118中断探针准备、T119纯宠物视图。dc614a8：T113真实拆合证据/T116转换字段研究。5577962为T113脚本，e77a08d为T099单件购买证据及文案修正，fd1e304为当前加载backend。
-- 最新默认635Python+全部JS通过，地图无跳过；证据t118-t120-offline.json。T109旧写出/69屏障/技能zone归属、T112取消恢复/终态优先已独立复核，当前backend真实登录及正常购买/拆合回归通过。
+- 最新默认685Python+全部JS通过，地图无跳过；证据t124-final-offline.json。4039a98含T124/T127历史提示修复，离线Chrome T126通过，待T128真实只读页面验证。T109旧写出/69屏障/技能zone归属、T112取消恢复/终态优先已独立复核，当前backend真实登录及正常购买/拆合回归通过。
 - T099真实唯一9D/806×1/100GP、重登和T098after SQL通过；T115独立复核通过。T113真实两83拆1/合1、每次双85、取消/同ID/旧epoch/刷新、三正常会话重登及新SQL通过；T117独立17快照/事件/全部身份复核通过。正常子范围已验，未宣称partial或完整经济。
 - T116原始四源SHA/26锚/BC分派root复验PASS；equipment duration offsets104/110/116，synergy100。T119纯PetView保留真实67 origin，不造转换后raw_hash；17新unit及12历史67向量root通过，未接容器/dispatcher/UI。
 - T118准备source85-only唯一拆分探针，8unit root通过；主审发现旧epoch/world误abort已修复。T120固定存档工具21纯测试root通过。9fc3812真实T118 source85-only单83、自动恢复/正常重登/32行split SQL通过；T121独立新merge单83/双85/最终31行SQL通过。正常重登曾一次characters重试，原因未确认。网关重登清空inventory receipt的恢复反馈缺口保留；probe prior_session只是独立归档，不冒充UI。
@@ -17,7 +17,7 @@
 - 全部agent无18800/游戏/SQL操作权，不读凭据/system.dat、不写公共生成缓存。共享目录按文件独占；root顺序集成。
 
 ## 运行与操作权
-- 当前无游戏/SQL租约；T118/T120/T121结束并释放。自有HTTP2490、parent2479 scripts/start.sh（工具27736仅线索），127.0.0.1:18800；backend加载fd1e304，所有已加载gateway源仍匹配（后来新增未接线PetView）；静态网页从当前文件读取。最近最终正常offline epoch19、readyfalse/connectedfalse。操作前重新核PID/cwd/state；不能用历史值直接操作。
+- root现持有arlen1707唯一游戏/只读SQL操作权：T128新版history真实一次split源85中断+只读Chrome页面/refresh/reload→T120 split→T121独立新merge→T120 merged。浏览器只GET及本地取消，不登录/下单；T129仅静态资料调查，其他agent不动源码/网络。前次已离线epoch19并核PID2490/cwd/parent2479；现计划重启这一个自有网关加载修复。结束条件最终offline/存档核对/记录并释放。自有HTTP2490、parent2479 scripts/start.sh（工具27736仅线索），127.0.0.1:18800；backend加载fd1e304，所有已加载gateway源仍匹配（后来新增未接线PetView）；静态网页从当前文件读取。最近最终正常offline epoch19、readyfalse/connectedfalse。操作前重新核PID/cwd/state；不能用历史值直接操作。
 - 角色最后arlen1707，111/(176,116)，金币4172224835，8宠（原6+自然419口袋1:3/1:4），31物品=20袋+11装备。普通3704slot18×986，79空；806slot17×1/serial7716259040861298689未使用或出售；6162slot5×1、107slot6×3、170slot10×1，重要原宠装备未动。
 - 最后T120 merged新SQL所有31item serial/稳定字段、8pet serial/位置与T113及购买后T098一致，只有自然duration允许变化；console退出。证据 `t113-inventory-transfer-live/report.json` 与 `t113-inventory-transfer-save.json`。普通3704 serial0允许复制，不套806唯一serial规则。
 

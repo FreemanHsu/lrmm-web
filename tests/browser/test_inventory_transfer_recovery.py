@@ -348,6 +348,7 @@ async def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--allow-one-real-split', action='store_true')
     parser.add_argument('--exclusive-root-lease', action='store_true')
+    parser.add_argument('--verify-recovery-ui', action='store_true', help='Read-only actual Chrome after recovery; no browser game commands')
     parser.add_argument('--baseline-report', type=Path, required=True)
     parser.add_argument('--baseline-save', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
@@ -363,6 +364,8 @@ async def main(argv=None):
     baseline = load_baseline(args.baseline_report.resolve(), args.baseline_save.resolve())
     paths = sorted(ROOT.glob('gateway/*.py')) + [Path(__file__).resolve(),
         args.baseline_report.resolve(), args.baseline_save.resolve()]
+    if args.verify_recovery_ui:
+        paths += sorted(ROOT.glob('web/*.js')) + [ROOT / 'web/index.html', ROOT / 'tests/browser/transfer_history_view.py']
     hashes = lambda: {str(p): digest(p) for p in paths}
     start = hashes()
     output.mkdir(parents=True, exist_ok=False)
@@ -389,6 +392,7 @@ async def main(argv=None):
         if w:
             row.update(inventory=copy.deepcopy(w['inventory']), pets=pets(w), gold=w['player']['gold'],
                 assets=assets(w),
+                inventory_previous=copy.deepcopy(w.get('inventory_previous')),
                 totals=totals(w['inventory']), operation=copy.deepcopy(w.get('inventory_operation')))
         report['steps'].append(row)
         checkpoint()
@@ -422,6 +426,17 @@ async def main(argv=None):
         await wait_for(b, lambda: b.cut and complete(b) and b.epoch > epoch, args.timeout)
         record('automatic_recovery_no_replay')
         verify_recovered(b, baseline, epoch)
+        if args.verify_recovery_ui:
+            stage = 'read_only_real_recovery_ui'
+            from transfer_history_view import verify_history_view
+            report['recovery_ui'] = await verify_history_view(b, output)
+            report['real_browser'] = report['recovery_ui'].get('real_browser') is True
+            require(report['recovery_ui'].get('status') == 'passed' and report['real_browser']
+                    and report['recovery_ui'].get('cleanup_complete') is True,
+                    'Read-only real recovery UI inspection failed')
+            require(hashes() == start, 'Sources changed during read-only recovery UI inspection')
+            verify_recovered(b, baseline, epoch)
+            checkpoint()
         stage = 'normal_logout_relogin_split'
         await asyncio.wait_for(b.logout(), 10)
         record('normal_logout_split')

@@ -42,3 +42,6 @@ Root复审修正：abort_owned改为完整current()守卫；epoch/world更换也
 - `tests/unit/test_inventory_transfer_recovery_probe.py`: `c1e62c56b8eee7d4f367fb93ed454db74bab3397da52c8b62fbb2435fb084eee`
 
 root读完整探针并自行复跑8unit PASS。主审发现abort_owned最初仅client/zone，旧epoch/world变化时可能abort替换上下文；agent改为完整current并补原writer零abort，root复跑通过。verify_assets补明确角色名。当前仍仅准备；必须T120 split存档工具及独立T121单次合回脚本均完成审查，才由root调度partial。没有自动合回或新实服结果。
+
+## 本次实际结果及后续边界
+9fc3812实际一次83/source85-only后恢复通过，旧unconfirmed不倒填；正常重登在characters阶段重试一次后成功。全部证据已归档t118-transfer-partial-live，T123独立审查通过。T124实现后脚本新增可选只读真实Chrome历史提示检查，新的运行尚未执行，不能把旧报告当新UI已验。

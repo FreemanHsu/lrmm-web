@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "offline": true,
+  "actual_game_server": false,
+  "baseline": "4039a9857ce41a943f8fa6cd87698fb4dea3d50c",
+  "command": "sh scripts/test.sh",
+  "python_tests": 685,
+  "javascript": "all passed; InventoryTransferUI 36 groups",
+  "map_checks_skipped": false,
+  "raw_log": "var/t124-final-default-tests.log",
+  "raw_log_sha256": "dcc527c38833a046b9ad442a78e2b9163751bdaa2995ad28f2792cbd9f2ff622",
+  "source_sha256": {
+    "gateway/standalone.py": "fbf36921ce2802f812bebaed45a6bbdccb53423b6a7f3b12a0f256e7c83b6ddd",
+    "gateway/inventory_history.py": "d3bab474e065c55a8f144293768a503a4265a6b29a8b09797349894eac7eaeb1",
+    "gateway/pet_control.py": "acfc3e4022c5cf749fef37258ec0ca44ba719cd4b13885acffcf9b76ac04b94f",
+    "gateway/pet_view.py": "86f3b20d487650aa1c5cca52b0d3ab46929214c7d6246679ae0c0937382fe857",
+    "gateway/pet_lifecycle.py": "f81a57aa7296e696991d6fa6d8b11170e3a3a11b90994462bbdd43a577539bbd",
+    "web/inventory-transfer-ui.js": "06b0a1694ab666b8cee9925381ed48910978171f2e596821087733182058022d",
+    "tests/unit/test_inventory_history.py": "a207318ab8b053410258c53b02a2e2a5f9924dfdb069f10992724de78011e190",
+    "tests/js/test_inventory_transfer_ui.js": "dbc7c4bd779a17d99eed227178f4d917f81d6d193cbb6abd43d1a96ba31ae419",
+    "tests/browser/test_inventory_transfer_browser.py": "0fa78238b308b03cb5589d866da2b7d75c5ac305ab3dad5d4aa7244441d7cb75"
+  },
+  "limits": [
+    "Offline checks only; new transfer history not yet live-verified.",
+    "T125 pure pet modules are not wired into dispatcher."
+  ]
+}

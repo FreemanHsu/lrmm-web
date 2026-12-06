@@ -43,3 +43,6 @@ main先在本地完成报告、固定基线、目标状态和新输出路径检�
 `python3 -B -m unittest discover -s tests/unit -p test_inventory_transfer_save.py -v`：21项通过。仅读取既有安全T113报告并在内存构造数值行；从未执行main。覆盖真实历史merged对账、32条split、状态交叉拒绝、复制零serial、64位上限与精度、旧unknown不变ACK、报告真实性/最终完整性/退出约束、bool及类型拒绝、缺行/多行/重复槽/未知marker/owner、逐稳定字段与serial保护、三个选定duration、8宠/金币保护、基线替换拒绝及惰性import无IO。另以AST解析三个相关Python文件（新脚本/测试及原helper）通过；真实SQL结果仍待root后续执行。
 
 root已读完整257行实现与固定SQL调用边界，21纯测试自行复跑PASS。没有更改原购买核验范围；工具仅支持既定T113基线上的split32/merged31，当前仍未执行SQL。后续输出必须关联真实T118/T121新报告，不以历史T113证据代替中断保存。
+
+## 本次实际结果及后续边界
+实际split32及独立合回后merged31两次固定只读SQL通过，全部31原item稳定字段/serial、8pet查询字段/serial、gold保护；console退出。证据t120-split-save.json和t120-merged-save.json，T123独立复核通过。

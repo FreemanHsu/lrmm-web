@@ -60,3 +60,6 @@ root核实真实租约与实际加载backend后，独立显式执行：
 
 ## root审查
 主agent逐段审查全部脚本，独立运行17项plan测试通过。唯一merge意图、两85确认、失败只正常退出、旧intent保持unconfirmed与T120输入绑定通过准备审查。此时尚未运行实服。
+
+## 本次实际结果及后续边界
+9fc3812实际T118+splitSQL主审后独立执行，单83合1、417pending/418源清/419目标986/420confirmed，cancel0/cache/409/refresh/正常重登/最终SQL通过，offlineepoch19。原拆分意图仍unconfirmed；证据t121-merge-after-recovery-live与t120-merged-save，T123独立复核通过。
