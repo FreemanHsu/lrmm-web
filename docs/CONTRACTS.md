@@ -52,5 +52,5 @@ T039后续扩大NPC门禁：对较长段仅在以target为心、floor((D+dx+dy)/
 ## 角色技能只读快照（T048–T055，只读子范围已实服）
 4A全包严格解析，仅发布skill/level/allocated_sp；4B未知尾不输出、不抓包。46是可用技能点，非属性分配点。两个合法section都到达才skills_snapshot_complete，且为69必需屏障。skills_state携带完整skills/skill_points/complete，同epoch/stream投影。所有非online阶段锁存技能输入直到新66；47/49暂未解析时清空、失效并关闭自己的连接取新快照，后续缓冲包不得恢复旧有效性，不发48/98。原目录31项纯原文不推断已学或可用；I键和按钮只查看，输入框/组合键/重复键不触发。角色当前MP仅来自stats11与BD/BC更新，不从静态技能表猜消耗。学习/升级/施放/快捷栏仍另行实施。
 
-## 固定角色自疗（T057–T062，未实服）
-/api/skill/self-heal仅epoch、request_id、expected={skill6,level5}；私有身份在当前GameClient同zone首66绑定，handoff冻结、关闭清空，不接收/公开HTTP身份或原始98。单pending、256ID幂等、共有请求锁与资产/NPC/移动/战斗互斥；权威HP/MP合法、MP>=70、完整技能6/lv5，4秒本地共享冷却来自T056当前表，server拒绝权威。匹配99(1)+发送前RX屏障后HP10/MP11观察才confirmed，BD03严格5B或BC03完整，HP同值合法；2/4/6拒绝，未知/不全/冲突/异常只重同步不重发、不回滚。所有回调/计时器守护client/world/epoch；非online保留unconfirmed，新66标prior_session，不倒填旧成功。SSE skill_operation只投影当前流，HTTP不得覆盖终态。选择/取消不发请求，显式施放一次UUID，满HP仍消费70MP；尚无真实98/99验证、动画声音或其他技能支持。
+## 固定角色自疗（T057–T063，正常子范围已实服）
+/api/skill/self-heal仅epoch、request_id、expected={skill6,level5}；私有身份在当前GameClient同zone首66绑定，handoff冻结、关闭清空，不接收/公开HTTP身份或原始98。单pending、256ID幂等、共有请求锁与资产/NPC/移动/战斗互斥；权威HP/MP合法、MP>=70、完整技能6/lv5，4秒本地共享冷却来自T056当前表，server拒绝权威。匹配99(1)+发送前RX屏障后HP10/MP11观察才confirmed，BD03严格5B或BC03完整，HP同值合法；2/4/6拒绝，未知/不全/冲突/异常只重同步不重发、不回滚。所有回调/计时器守护client/world/epoch；非online保留unconfirmed，新66标prior_session，不倒填旧成功。SSE skill_operation只投影当前流，HTTP不得覆盖终态。选择/取消不发请求，显式施放一次UUID，满HP仍消费70MP；T063已有唯一98、HP同值→MP-70→99(1)、同ID不重发/旧epoch拒绝/正常重登证据；真实拒绝和partial恢复、动画声音及其他技能仍未验。
