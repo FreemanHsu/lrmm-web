@@ -5,3 +5,5 @@ root新3项真实dispatcher方法+合成消息测试核入图不假冒任务完�
 首次定向命令误写不存在test_gold模块，修正为test_gold_state；随后gold测试暴露新适配器错误附加phase枚举要求（10错误），未改旧gold期望。原模型是非online事件撤销直到新66，新66本身重建上下文；删除无必要phase字符串条件，保留5坐标+latch和显式invalidate，全部68定向测试通过。
 T216正常菜单工具连带验证新43完整空态、66称号前后一致与浏览器投影；新增负例后21mock通过。尚未真实执行，不把本文件作为实服证明。完整回归日志var/t215-218-integrated-default-01.log，结果以root执行完成后记录为准。
 完整默认01跑1578项，有1条T209既有独审失败：set_phase先发quests_state破坏了先封存pet_operation的顺序。root重排为先invalidate_pet_summon后invalidate_quest_context，未改测试期望；13定向通过。失败日志保留，完整02另验。
+
+最终生产c4aaff5：默认02的1578Python及全部配置JS通过，无资源跳过。T216-02真实43完整空表与66称号0由网页/后端双核；仅初态，不证明42/57真实变化或SQL保存。详见T216-root-acceptance.md。

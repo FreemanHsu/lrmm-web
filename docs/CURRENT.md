@@ -2,18 +2,18 @@
 完整复现1707原客户端并交付可长期使用的猎人MM网页客户端。整体未完成，不报百分比。统一历史入口PROGRESS、功能范围FEATURES、公共接口CONTRACTS。
 
 ## 仓库与运行事实
-- 仓库 /Users/jun/Repos/lrmm-web，分支 codex/1707-complete-client，无remote/适用AGENTS；不维护旧目录第二份实现。当前已集成3f3821d；T218及root集成正在冻结，其他修改以git为准。
-- 自有网关PID39791/parent39784/session62225，cwd本仓库，127.0.0.1:18800；加载48d38eb。磁盘后续383菜单/A4/任务状态改动尚未加载。旧PID31196在offline6完整关闭后由root停止，旧脚本64741退出143、端口释放后启动本进程。
-- T212最后正常退出：offline3/retry0/connectedfalse/readyfalse，last_close epoch2 complete=true、login+manager+zone。当前全部实服/SQL操作权释放；再次操作必须先读取实际状态。所有subagent无实服权。
+- 仓库 /Users/jun/Repos/lrmm-web，分支 codex/1707-complete-client，无remote/适用AGENTS；不维护旧目录第二份实现。当前已集成436243b（生产c4aaff5）；T216-02归档及T219研究待提交，其他修改以git为准。
+- 自有网关PID42453/session18882，cwd本仓库，127.0.0.1:18800；加载c4aaff526341dcb6bf79aa52bf11d1dc0f46621f，gateway与436243b字节相同。旧39791已在offline3/完整close2且核实来源后停止，旧session62225退出143、端口释放后启动本进程。
+- T216-02最后正常退出：offline5/retry0/connectedfalse/readyfalse，last_close epoch4 complete=true、login+manager+zone；root随后GET复核一致。全部实服/SQL操作权释放，再次操作必须先读取实际状态。所有subagent无实服权。
 - 入口 http://127.0.0.1:18800；启动 LRMM_PYTHON=.venv/bin/python sh scripts/start.sh。现有本地配置/缓存可用，不公开、不依赖Windows客户端运行。
 - 新进程启动offline1/last_close null来自已完成创建journal水位，不是游戏活动；T212严格门禁核固定T186公开record及空packet/transport，不删除或改写journal。
 
 ## 测试角色与资产
 - 新角色1707120701，uid1/slot1/type0/level1/head8569/属性6,5,5,5，serial7716319698333339649。T186已创建，T193已首次入图；禁止重跑创建/首次入图工具或删除存档。
-- T212新版实际重登仍130/(134,157)，gold0/hp16/max16，空背包装备宠物技能、skillpoint0。资产SHA ff4103795673f4a800c26d609eaf32d0a51eacf4b517e595a9a934914e4bb02c。无移动/攻击/NPC/消耗操作。
+- T216-02新版实际菜单验收后仍130/(134,157)，gold0/hp16/max16，空背包装备宠物技能、skillpoint0。资产SHA ff4103795673f4a800c26d609eaf32d0a51eacf4b517e595a9a934914e4bb02c。无移动/攻击/消耗；仅NPC383打开一次、本地关闭一次。服务器43完整任务表{}、66称号0，网页投影一致。
 - 新角最新SQL仍T200（98181f2）后置只读：同serial、130/(134,157)、gold0、init_layer0/revive130/speed4、hero1其余guild/item/pet/quest/skill五表0。不是T212源码重新SQL验证。
 - 旧arlen1707最新完整入图仍T175：111/(176,116)、gold4172224835、8宠31items（20bag+11equip）；active1318/2035/2034、pocket0/1/2=543、3/4=419。3704槽18×986、79空；806槽17×1未用未卖、6162槽5×1、107槽6×3、170槽10×1。稳定资产SHA58a9b720c270a991149d60164377603a83f644d4f02b22e27e7c449dac496fe4。
-- T212只核旧slot0完整02公开行未变（SHA5ea3a42b09fe03ea9259399dfe6191b5336f46d9ef94c5fffb164a25385b80e9），不是旧资产SQL重验；旧最新SQL仍T128merged。
+- T216-02只核旧slot0完整02公开行未变（SHA5ea3a42b09fe03ea9259399dfe6191b5336f46d9ef94c5fffb164a25385b80e9），不是旧资产SQL重验；旧最新SQL仍T128merged。
 - 用户806×1/100GP许可已在T099执行/T115独审，不再购买。旧806 serial7716259040861298689。
 
 ## 已验与重要边界
@@ -22,15 +22,17 @@
 - T211工具1f0ce56在旧665360d/offline6网关下完成3次固定只读console，各自退出。两Zone各125Lua、NPC383配置[383,51,130,134,151]及映像一致；不证明运行Lua VM。证据evidence/t211-starter-npc-deployment-01.json及static-binding-01.json。
 - 383 choice1基于部署/原脚本只读取名并返回菜单，仍写Lua全局name/req；3f3821d已含open-only策略和原名下拉显示。choice2是25调用的复合奖励/任务/六宠/称号/传送/复活点写入，无整体ACK/回滚，继续禁用，不能冒充普通免费传送。
 - 普通variant0召唤API/UI已接，T210实际离线Chrome8合成场景通过，不是实服召唤；收回/交换主动入口仍待。T215 A4严格口袋variant1→0/HPMP=max接owner投影，原字节证明6E与record30同状态字节，已修死亡variant与A4旧status残留。root75定向tests及alias archive/full-source复验通过；无9F/实际费用/复活/召唤证据。
-- T21359原字节窗口+1975B Lua、T215状态别名17窗口均仓库内可复验；默认不依赖临时原源。T217进一步证明43才是任务全量、44是合成技能；42/57/66称号字段已定位，纯状态接线实施中。
-- 最近默认1506Python+全部配置JS通过（var/t211-213-default-01.log，无资源跳过）；这是T215/T218生产变更前，当前集成后需新回归。
+- T21359原字节窗口+1975B Lua、T215状态别名17窗口均仓库内可复验；默认不依赖临时原源。T217进一步证明43才是任务全量、44是合成技能；42/57/66称号字段已接线；T216-02实际43空表及66称号0通过，未实际触发42/57变化。
+- 最新生产默认1578Python+全部配置JS通过（var/t215-218-integrated-default-02.log，无资源跳过）。01事件顺序回归已修，未改旧期望；436243b仅再修菜单工具选角审计竞态，22mock通过。
+- T216-01工具把已发06但仍有旧lobby误判为未选角，正常清理，无Zone/NPC；保留失败。修正后T216-02实际Chrome159五POST、一个A6/A7、关闭零追加包通过，offline3→online4→offline5，完整三连接关闭。证据evidence/t216-starter-menu-live-01/02；02源码436243b，loadedc4aaff5。只有菜单/初态验收，未奖励/复活/新SQL。
 
 ## 活跃任务与下一步
-- root：公共接口/顺序集成/独立验收/全部真实操作。T215/T216/T217交付已审查集成3f3821d。root已写quests/nickname前端严格epoch/stream投影、真实dispatcher hooks及3 integration tests，等待T218冻结与默认回归。
-- T218已交付：42/43/57/66字段、五坐标/latch、24unit；root接线/3 dispatcher/JS及T216初态联验。初版phase枚举误约束已修；默认01的召唤封存事件顺序回归已修，原测试不改，默认02进行中。
-- T216：固定新角色仅正常login/select/383 open/close/logout工具已交付20mock过，尚未真实执行。待全部生产冻结，root核offline3并仅重启自有39791，登记新PID/加载版本后执行。choice2及其它动作均禁。
-- T219：原type4复活服务入口/9B/9C/税原字节/费用UI只读研究，限专属工具/task，不改生产。中间推断不作为事实，等最终源证据；无实时type4/税配置或费用授权操作。
-- 下一真实操作只安排T216菜单，连带记录新任务/称号初态；随后复合奖励意图及后置核对、type4单只复活和普通召唤，优先专用新角/自然普通样本，不消费旧重要资产。
+- root：公共接口/顺序集成/独立验收/全部真实操作。T215/T218生产及T216菜单工具已集成，T216-02实际结果及T219有限静态证据已审查，归档中。
+- T220：固定057 type4部署只读查询工具+mock，独占check_pet_revive_deployment.py及其测试/报告；无实际操作权。
+- T221：383复合奖励意图、持久journal与后置核验契约，独占任务报告；无代码/实际操作权。
+- T222：9B/9C/9F复活纯codec+unit，独占pet_revive.py及其测试/报告；不接API/报价/实际操作。
+- T219证实服务9B npc 00→严格4B 9C npc 00 tax；tax为百分比原字节兼相等校验。原UI基础价与服务器税后收费有差异；057文字标签不能确定type4资源。root archive/full-source32窗口3341B复验通过，当前税/实体/精确费用未验。
+- 下一步顺序集成纯codec、审查并root执行固定只读配置调查；落实复合奖励耐久意图/核对，再按原规则取得专用样本。choice2持续禁用直到完整实现与安全后置核对准备完毕，不消费旧重要资产。
 - 全范围仍保留：创建拒绝/中断、成长技能、宠物完整管理/合成、经济任务多人、原版视觉、全地图/资源、长期与浏览器兼容。任何单闭环不代表总目标完成。
 
 ## 授权与秘密

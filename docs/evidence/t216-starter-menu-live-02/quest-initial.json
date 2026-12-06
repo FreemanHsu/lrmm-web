@@ -1,0 +1,16 @@
+{
+  "actual_server": true,
+  "source_commit": "436243b21968fc65f43556e64c29a1fc1fe16bf9",
+  "loaded_gateway_commit": "c4aaff526341dcb6bf79aa52bf11d1dc0f46621f",
+  "epoch": 4,
+  "selection": "last matching fixed new-role66 in final200 capture rows, following43",
+  "quest_snapshot_body": "430000",
+  "quest_received_ms": 2026257809.991625,
+  "entry_sha256": "de0d4da381489365c99d38f0ac281e0fd837db4f38cd24c342965e0663a40f7e",
+  "entry_bytes": 120,
+  "nickname_body_offset": 111,
+  "nickname": 0,
+  "limits": [
+    "Raw43 is only empty initial state; no real42/57 reward delta or SQL persistence check."
+  ]
+}
