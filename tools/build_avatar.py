@@ -1,0 +1,243 @@
+"""Compile the evidenced type-0 ordinary equipment layers, entirely offline.
+
+The pixel codec is shared with decode.py; the bounded AN container reader here
+uses the explicit client_root, never decode.ROOT/OUT. No network or cache writes.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import struct
+import sys
+
+from PIL import Image, ImageDraw
+
+try:  # Also allow `from tools.build_avatar import build_avatar`.
+    from .decode import decode as decode_pixels
+    from .ina import FormatError, duration_ms, parse_ina, resolve
+except ImportError:
+    from decode import decode as decode_pixels
+    from ina import FormatError, duration_ms, parse_ina, resolve
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'gateway'))
+from protocol import TABLE, crypt
+
+
+class UnsupportedAppearance(ValueError):
+    """The requested input is outside the verified ordinary appearance scope."""
+
+
+def read_an(path):
+    """Strict AN container reader retaining source offsets for review."""
+    path = Path(path)
+    data = path.read_bytes()
+    pos = 0
+
+    def take(size):
+        nonlocal pos
+        if pos + size > len(data):
+            raise FormatError(f'{path.name}: truncated AN at {pos}, need {size}')
+        value = data[pos:pos + size]
+        pos += size
+        return value
+
+    count, = struct.unpack('<I', take(4))
+    if not 1 <= count <= 100000:
+        raise FormatError(f'{path.name}: invalid frame count {count}')
+    frames = []
+    for index in range(count):
+        offset = pos
+        prefix = take(2)
+        if prefix == b'\x30\x75':
+            frames.append(None)
+            continue
+        x, y, width, height, size = struct.unpack('<hhHHI', prefix + take(10))
+        if not width or not height or width * height > 16777216:
+            raise FormatError(f'{path.name}: invalid dimensions at frame {index}')
+        if size < 2:
+            raise FormatError(f'{path.name}: missing pixel header at frame {index}')
+        payload = take(size)
+        try:
+            image = decode_pixels(payload, width, height)
+            if image.size != (width, height):
+                raise ValueError('Decoded dimensions differ from AN header')
+        except (AssertionError, struct.error, ValueError, IndexError) as exc:
+            raise FormatError(f'{path.name}: unsupported/corrupt pixels at frame {index}') from exc
+        frames.append({'x': x, 'y': y, 'image': image, 'source_offset': offset})
+    if pos != len(data):
+        raise FormatError(f'{path.name}: unexpected AN tail: {len(data) - pos} bytes')
+    return frames
+
+
+def _catalog(path):
+    rows = crypt(path.read_bytes(), 123, TABLE[500]).decode('gb18030').splitlines()
+    result = {}
+    for line in rows:
+        row = line.split('\t')
+        if row[0].isdigit():
+            if len(row) < 7:
+                raise FormatError('item.sct: incomplete item row')
+            item = int(row[0])
+            if item in result:
+                raise FormatError(f'item.sct: duplicate item {item}')
+            result[item] = {'item': item, 'item_type': int(row[5]), 'image_number': int(row[6])}
+    return result
+
+
+def _equipment(catalog, item, kind):
+    if type(item) is not int or item not in catalog:
+        raise UnsupportedAppearance(f'{kind}: item {item!r} is absent from item.sct')
+    entry = catalog[item]
+    limit = 28 if kind == 'weapon' else 19
+    if entry['item_type'] != 1 or not 1 <= entry['image_number'] <= limit:
+        raise UnsupportedAppearance(f'{kind}: unsupported item_type/image_number '
+                                    f"{entry['item_type']}/{entry['image_number']}; "
+                                    'only nonzero ordinary item_type=1 equipment is verified')
+    return entry
+
+
+def build_avatar(client_root, output_dir, character_type, weapon_item, armor_item):
+    """Return actor-shaped metadata and write atlas/avatar/contact-sheet to output_dir.
+
+    `supported` means the ordinary resource combination is compiled; it does not
+    claim complete live appearance fidelity (see limitations/unsupported fields).
+    """
+    if type(character_type) is not int or character_type != 0:
+        raise UnsupportedAppearance(f'character_type={character_type!r}: only type 0 is verified')
+    root, output = Path(client_root).expanduser(), Path(output_dir).expanduser()
+    catalog_path = root / 'data/script/item.sct'
+    catalog = _catalog(catalog_path)
+    weapon = _equipment(catalog, weapon_item, 'weapon')
+    armor = _equipment(catalog, armor_item, 'armor')
+    source = f'hg{character_type}00.ina'
+    weapon_file = f"hw{character_type}{weapon['image_number'] - 1:02d}.an"
+    armor_file = f"hb{character_type}{armor['image_number']:02d}.an"
+    mapping = {
+        0: {'file': weapon_file, 'timeline_layer': 2, 'directions': list(range(1, 8))},
+        1: {'file': armor_file, 'timeline_layer': 2, 'directions': list(range(8))},
+        2: {'file': f'he{character_type}00.an', 'timeline_layer': 2, 'directions': list(range(8))},
+        4: {'file': f'hh{character_type}00.an', 'timeline_layer': 4, 'directions': list(range(8))},
+        5: {'file': weapon_file, 'timeline_layer': 2, 'directions': [0]},
+    }
+    sprite = root / 'data/sprite'
+    ina = parse_ina(sprite / source)
+    if ina['directions'] != 8 or [a['id'] for a in ina['actions']] != list(range(9)):
+        raise UnsupportedAppearance('Only the verified 9-action, 8-direction type-0 INA is supported')
+    assets = {name: read_an(sprite / name) for name in sorted({m['file'] for m in mapping.values()})}
+    sources = [catalog_path, sprite / source, *(sprite / name for name in assets)]
+    clips, render_steps, bounds = [], [], []
+    # Resolve through the timeline layer: dynamic layers copy its stride/banks,
+    # frame/rotation/flags, while sort order continues to use the target layer.
+    for action in ina['actions']:
+        for direction in range(8):
+            steps = []
+            for tick, step in enumerate(action['steps']):
+                refs, parts = [], []
+                layers = sorted(mapping, key=lambda layer: step['layers'][layer]['order'][direction])
+                for layer in layers:
+                    spec = mapping[layer]
+                    if direction not in spec['directions']:
+                        continue
+                    timeline_layer = spec['timeline_layer']
+                    rec = step['layers'][timeline_layer]
+                    if rec['frame'] < 0 or (rec['flags'] & 0xf0) <= 0x10:
+                        continue
+                    index, mirror = resolve(ina, action, step, timeline_layer, direction)
+                    frames = assets[spec['file']]
+                    if not 0 <= index < len(frames) or frames[index] is None:
+                        raise FormatError(f"{spec['file']}: missing frame {index} at action "
+                                          f"{action['id']}, direction {direction}, step {tick}, layer {layer}")
+                    frame = frames[index]
+                    x, y, image = frame['x'], frame['y'], frame['image']
+                    if mirror:
+                        x = -x - image.width
+                        image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+                    bbox = image.getchannel('A').getbbox()
+                    pixel_bounds = None if bbox is None else [x + bbox[0], y + bbox[1], x + bbox[2], y + bbox[3]]
+                    if pixel_bounds is not None:
+                        bounds.append(pixel_bounds)
+                    refs.append({'layer': layer, 'file': spec['file'], 'frame': index, 'mirror': mirror,
+                                 'timeline_layer': timeline_layer, 'order': step['layers'][layer]['order'][direction],
+                                 'source_offset': frame['source_offset'], 'source_xy': [frame['x'], frame['y']],
+                                 'draw_xy': [x, y], 'size': list(image.size), 'alpha_bounds': pixel_bounds,
+                                 'timeline_frame': rec['frame'], 'rotation': rec['rotation'], 'flags': rec['flags']})
+                    parts.append((x, y, image))
+                if not parts:
+                    raise FormatError('Empty avatar step is not supported')
+                steps.append({'ms': duration_ms('player', tick), 'source_offset': step['offset'],
+                              'refs': refs, 'events': step['events']})
+                render_steps.append((steps[-1], parts))
+            clips.append({'action': action['id'], 'direction': direction,
+                          'direction_offset': action['direction_offsets'][direction],
+                          'steps': steps, 'duration_ms': sum(s['ms'] for s in steps)})
+    if not bounds:
+        raise FormatError('All avatar pixels are transparent')
+    left, top = min(b[0] for b in bounds), min(b[1] for b in bounds)
+    right, bottom = max(b[2] for b in bounds), max(b[3] for b in bounds)
+    # Preserve the browser's usual 160x160 anchor if all nontransparent pixels fit.
+    x0, y0, x1, y1 = min(-80, left), min(-120, top), max(80, right), max(40, bottom)
+    width, height, anchor = x1 - x0, y1 - y0, [-x0, -y0]
+    images, seen = [], {}
+    for step, parts in render_steps:
+        canvas = Image.new('RGBA', (width, height))
+        for x, y, image in parts:
+            canvas.alpha_composite(image, (anchor[0] + x, anchor[1] + y))
+        digest = hashlib.sha256(canvas.tobytes()).digest()
+        if digest not in seen:
+            seen[digest] = len(images)
+            images.append(canvas)
+        step['tile'] = seen[digest]
+    key = f'type{character_type}-{Path(armor_file).stem}-{Path(weapon_file).stem}-a{armor_item}-w{weapon_item}'
+    result = {'key': key, 'source': source, 'profile': 'player', 'supported': True,
+              'character_type': character_type, 'equipment': {'weapon': weapon, 'armor': armor},
+              'unsupported': ['color_field_8569', 'appearance_effect_17', 'mounts', 'transformations', 'other_character_types'],
+              'limitations': ['Color field 8569 is not reconstructed; source RGB555 colors are used.',
+                              'Appearance effect 17 (es017) is not decoded or rendered.',
+                              'Mount mapping and transformations are not supported.',
+                              'Default INA timing (speed=2) is not calibrated to live attack speed.',
+                              'Equipment resource mapping only; no claim of complete live appearance fidelity.'],
+              'logic_tick_ms': 25, 'timing_basis': '1707 default player speed=2; not runtime calibrated',
+              'layer_mapping': {str(k): {**v, 'stride': ina['strides'][v['timeline_layer']],
+                                        'banks': ina['banks'][v['timeline_layer']]} for k, v in mapping.items()},
+              'source_sha256': {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(sources)},
+              'atlas': f'appearance/{key}/atlas.png', 'atlas_columns': 10,
+              'tile_width': width, 'tile_height': height, 'anchor': anchor,
+              'bounds': {'alpha': [left, top, right, bottom], 'canvas': [x0, y0, x1, y1],
+                         'expanded_from_160': (width, height, anchor) != (160, 160, [80, 120])},
+              'unique_images': len(images), 'clips': clips}
+    atlas = Image.new('RGBA', (width * 10, height * ((len(images) + 9) // 10)))
+    for index, image in enumerate(images):
+        atlas.alpha_composite(image, ((index % 10) * width, (index // 10) * height))
+    # Midpoint of each action/direction; labels stay outside the rendered tile.
+    sheet = Image.new('RGB', (width * 8, (height + 22) * 9), '#263338')
+    draw = ImageDraw.Draw(sheet)
+    for clip in clips:
+        tick = len(clip['steps']) // 2
+        x, y = clip['direction'] * width, clip['action'] * (height + 22)
+        tile = images[clip['steps'][tick]['tile']]
+        sheet.paste(tile, (x, y + 22), tile)
+        draw.text((x + 4, y + 4), f"A{clip['action']} D{clip['direction']} step {tick}", fill='white')
+    output.mkdir(parents=True, exist_ok=True)
+    atlas.save(output / 'atlas.png')
+    sheet.save(output / 'contact-sheet.png')
+    (output / 'avatar.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--client-root', type=Path, required=True)
+    parser.add_argument('--output-dir', type=Path, required=True)
+    parser.add_argument('--character-type', type=int, required=True)
+    parser.add_argument('--weapon-item', type=int, required=True)
+    parser.add_argument('--armor-item', type=int, required=True)
+    args = parser.parse_args()
+    try:
+        result = build_avatar(**vars(args))
+    except (OSError, ValueError) as exc:
+        parser.exit(2, f'avatar build failed: {exc}\n')
+    print(json.dumps({k: result[k] for k in ('key', 'supported', 'unique_images', 'tile_width', 'tile_height', 'anchor', 'limitations')}, ensure_ascii=False))
+
+
+if __name__ == '__main__':
+    main()

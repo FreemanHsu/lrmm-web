@@ -1,0 +1,197 @@
+"""Offline checks for the bounded type-0 equipment compiler; no live service."""
+import _paths
+import hashlib
+import json
+import os
+from pathlib import Path
+import struct
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from PIL import Image
+from build_avatar import UnsupportedAppearance, build_avatar, read_an
+from decode import CLIENT
+from ina import FormatError, parse_ina, resolve
+from protocol import TABLE, crypt
+
+PROJECT = Path(__file__).resolve().parents[2]
+CLIENT_ROOT = Path(os.environ.get('LRMM_CLIENT_ROOT', CLIENT))
+OUTPUT = PROJECT / 'var/avatar-build/tests'
+
+
+class AvatarRejectionTests(unittest.TestCase):
+    def setUp(self):
+        OUTPUT.mkdir(parents=True, exist_ok=True)
+        self.temp = tempfile.TemporaryDirectory(dir=OUTPUT)
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    def test_other_character_types_are_rejected_before_source_access(self):
+        for value in (1, 2, 3, -1, True, '0'):
+            with self.subTest(value=value), self.assertRaisesRegex(UnsupportedAppearance, 'only type 0'):
+                build_avatar(self.root, self.root / 'out', value, 9315, 9001)
+        self.assertFalse((self.root / 'out').exists())
+
+    def test_missing_items_and_transformations_do_not_fall_back(self):
+        script = self.root / 'data/script'
+        script.mkdir(parents=True)
+        # Only columns 0/5/6 matter for the proven mapping; unknown items fail.
+        rows = '1\tx\t0\t0\t0\t1\t25\n2\tx\t0\t0\t0\t2\t18\n'
+        (script / 'item.sct').write_bytes(crypt(rows.encode(), 123, TABLE[500]))
+        with self.assertRaisesRegex(UnsupportedAppearance, 'absent'):
+            build_avatar(self.root, self.root / 'out', 0, 99, 2)
+        with self.assertRaisesRegex(UnsupportedAppearance, 'unsupported item_type'):
+            build_avatar(self.root, self.root / 'out', 0, 1, 2)
+        self.assertFalse((self.root / 'out').exists())
+
+    def test_an_corruption_and_unknown_pixel_encoding_fail_explicitly(self):
+        path = self.root / 'bad.an'
+        for data in (b'', struct.pack('<I', 1), struct.pack('<I', 1) + b'\x31\x75',
+                     struct.pack('<I', 1) + b'\x30\x75' + b'junk',
+                     struct.pack('<IhhHHI', 1, 0, 0, 1, 1, 0),
+                     struct.pack('<IhhHHI', 1, 0, 0, 1, 1, 2) + b'\0\0'):
+            with self.subTest(data=data), self.assertRaises(FormatError):
+                path.write_bytes(data)
+                read_an(path)
+
+
+class AvatarSourceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        required = ['data/script/item.sct', 'data/sprite/hg000.ina', 'data/sprite/hw024.an',
+                    'data/sprite/hb018.an', 'data/sprite/he000.an', 'data/sprite/hh000.an']
+        missing = [p for p in required if not (CLIENT_ROOT / p).is_file()]
+        if missing:
+            raise unittest.SkipTest('Original client resources unavailable; set LRMM_CLIENT_ROOT: ' + ', '.join(missing))
+        OUTPUT.mkdir(parents=True, exist_ok=True)
+        cls.temp = tempfile.TemporaryDirectory(dir=OUTPUT)
+        cls.addClassCleanup(cls.temp.cleanup)
+        cls.output = Path(cls.temp.name) / 'first'
+        cls.result = build_avatar(CLIENT_ROOT, cls.output, 0, 9315, 9001)
+        cls.ina = parse_ina(CLIENT_ROOT / 'data/sprite/hg000.ina')
+        cls.assets = {name: read_an(CLIENT_ROOT / 'data/sprite' / name)
+                      for name in ['hw024.an', 'hb018.an', 'he000.an', 'hh000.an']}
+
+    def test_sct_resource_mapping_clips_and_every_reference(self):
+        result = self.result
+        self.assertEqual(result['equipment']['weapon']['image_number'], 25)
+        self.assertEqual(result['equipment']['armor']['image_number'], 18)
+        self.assertEqual(result['layer_mapping']['0']['file'], 'hw024.an')
+        self.assertEqual(result['layer_mapping']['1']['file'], 'hb018.an')
+        self.assertEqual(len(result['clips']), 72)
+        count = 0
+        lengths = [15, 24, 18, 20, 18, 1, 19, 21, 17]
+        for clip in result['clips']:
+            action, direction = self.ina['actions'][clip['action']], clip['direction']
+            self.assertEqual(len(clip['steps']), lengths[clip['action']])
+            self.assertEqual(clip['duration_ms'], sum(s['ms'] for s in clip['steps']))
+            for tick, step in enumerate(clip['steps']):
+                original = action['steps'][tick]
+                self.assertEqual(step['source_offset'], original['offset'])
+                self.assertEqual(step['events'], original['events'])
+                self.assertEqual(step['ms'], 50 if tick % 2 == 0 else 25)
+                expected = {1, 2, 4, 5 if direction == 0 else 0}
+                self.assertEqual({r['layer'] for r in step['refs']}, expected)
+                self.assertEqual([r['layer'] for r in step['refs']],
+                                 sorted(expected, key=lambda layer: original['layers'][layer]['order'][direction]))
+                for ref in step['refs']:
+                    timeline = 4 if ref['layer'] == 4 else 2
+                    index, mirror = resolve(self.ina, action, original, timeline, direction)
+                    self.assertEqual((ref['frame'], ref['mirror']), (index, mirror))
+                    self.assertEqual(ref['timeline_layer'], timeline)
+                    self.assertEqual(result['layer_mapping'][str(ref['layer'])]['stride'], 46)
+                    self.assertEqual(result['layer_mapping'][str(ref['layer'])]['banks'], 5)
+                    frame = self.assets[ref['file']][index]
+                    self.assertIsNotNone(frame)
+                    self.assertEqual(ref['source_xy'], [frame['x'], frame['y']])
+                    self.assertEqual(ref['source_offset'], frame['source_offset'])
+                    count += 1
+        self.assertEqual(count, 4896)  # Exactly one weapon, plus body/hair/head, on 1224 steps.
+
+    def test_all_candidate_layers_resolve_with_original_sources(self):
+        count = 0
+        for spec in self.result['layer_mapping'].values():
+            for action in self.ina['actions']:
+                for direction in range(8):
+                    for step in action['steps']:
+                        index, _ = resolve(self.ina, action, step, spec['timeline_layer'], direction)
+                        self.assertGreaterEqual(index, 0)
+                        self.assertLess(index, len(self.assets[spec['file']]))
+                        self.assertIsNotNone(self.assets[spec['file']][index])
+                        count += 1
+        self.assertEqual(count, 6120)  # Includes both candidate weapon layers in every direction.
+
+    def test_atlas_pixels_and_bounds_against_oversized_independent_composition(self):
+        result = self.result
+        width, height = result['tile_width'], result['tile_height']
+        ax, ay = result['anchor']
+        with Image.open(self.output / 'atlas.png') as atlas:
+            self.assertEqual(atlas.size, (width * 10, height * ((result['unique_images'] + 9) // 10)))
+            self.assertIsNotNone(atlas.getchannel('A').getbbox())
+            checked = set()
+            for clip in result['clips']:
+                for step in clip['steps']:
+                    self.assertLess(step['tile'], result['unique_images'])
+                    for ref in step['refs']:
+                        if ref['alpha_bounds'] is None:
+                            continue
+                        left, top, right, bottom = ref['alpha_bounds']
+                        self.assertGreaterEqual(left + ax, 0)
+                        self.assertGreaterEqual(top + ay, 0)
+                        self.assertLessEqual(right + ax, width)
+                        self.assertLessEqual(bottom + ay, height)
+                    # Recompose every distinct source composition on a canvas with
+                    # generous margins. Compare bbox and pixels, not metadata alone.
+                    signature = tuple((r['layer'], r['file'], r['frame'], r['mirror']) for r in step['refs'])
+                    if signature in checked:
+                        continue
+                    checked.add(signature)
+                    pad = 512
+                    wide = Image.new('RGBA', (width + 2 * pad, height + 2 * pad))
+                    for ref in step['refs']:
+                        frame = self.assets[ref['file']][ref['frame']]
+                        x, y, image = frame['x'], frame['y'], frame['image']
+                        if ref['mirror']:
+                            x = -x - image.width
+                            image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+                        wide.alpha_composite(image, (pad + ax + x, pad + ay + y))
+                    bbox = wide.getchannel('A').getbbox()
+                    self.assertGreaterEqual(bbox[0], pad)
+                    self.assertGreaterEqual(bbox[1], pad)
+                    self.assertLessEqual(bbox[2], pad + width)
+                    self.assertLessEqual(bbox[3], pad + height)
+                    tile = step['tile']
+                    x, y = tile % 10 * width, tile // 10 * height
+                    self.assertEqual(atlas.crop((x, y, x + width, y + height)).tobytes(),
+                                     wide.crop((pad, pad, pad + width, pad + height)).tobytes())
+        with Image.open(self.output / 'contact-sheet.png') as sheet:
+            self.assertEqual(sheet.size, (width * 8, (height + 22) * 9))
+
+    def test_rebuild_is_byte_identical_and_provenance_matches(self):
+        second = Path(self.temp.name) / 'second'
+        rebuilt = build_avatar(CLIENT_ROOT, second, 0, 9315, 9001)
+        self.assertEqual(rebuilt, self.result)
+        for name in ('atlas.png', 'avatar.json', 'contact-sheet.png'):
+            self.assertEqual((second / name).read_bytes(), (self.output / name).read_bytes())
+        self.assertEqual(json.loads((second / 'avatar.json').read_text()), self.result)
+        for relative, digest in self.result['source_sha256'].items():
+            self.assertEqual(hashlib.sha256((CLIENT_ROOT / relative).read_bytes()).hexdigest(), digest)
+        self.assertIn('appearance_effect_17', self.result['unsupported'])
+        self.assertIn('color_field_8569', self.result['unsupported'])
+        self.assertIn('mounts', self.result['unsupported'])
+
+    def test_unavailable_equipment_resource_never_uses_default(self):
+        original = read_an
+        def missing_weapon(path):
+            if Path(path).name == 'hw024.an':
+                raise FileNotFoundError('hw024.an missing')
+            return original(path)
+        with patch('build_avatar.read_an', side_effect=missing_weapon):
+            with self.assertRaisesRegex(FileNotFoundError, 'hw024.an'):
+                build_avatar(CLIENT_ROOT, Path(self.temp.name) / 'missing', 0, 9315, 9001)
+        self.assertFalse((Path(self.temp.name) / 'missing').exists())
+
+
+if __name__ == '__main__':
+    unittest.main()
