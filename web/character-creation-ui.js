@@ -8,7 +8,8 @@ const integer=(n,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const uuid=x=>typeof x==='string'&&x.length===36&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x);
 const nameValid=x=>typeof x==='string'&&x.length>=2&&x.length<=12&&!/[^A-Za-z0-9]/.test(x);
-const statuses=['pending','created_unverified','name_taken','slot_occupied','unconfirmed'];
+const statuses=['prepared','queued','pending','created_unverified','name_taken','slot_occupied','unconfirmed','cancelled'];
+const rank=status=>({prepared:0,queued:0,pending:1,unconfirmed:2,created_unverified:3,name_taken:3,slot_occupied:3,cancelled:3}[status]);
 function templates(rows){
  if(!Array.isArray(rows)||rows.length!==4)return null;
  const keys=['type',...STATS,'points'].sort().join(',');
@@ -29,7 +30,7 @@ class CharacterCreationUI {
  constructor({container,onTemplates,onCreate}){
   if(!container?.ownerDocument)throw TypeError('Character creation requires a DOM container');
   this.container=container;this.onTemplates=onTemplates;this.onCreate=onCreate;
-  this.epoch=null;this.identity=null;this.selection=null;this.visible=false;this.valid=false;this.generation=0;this.retired=new Set();this.resetSession();
+  this.epoch=null;this.identity=null;this.selection=null;this.visible=false;this.valid=false;this.generation=0;this.retired=new Set();this.previous=null;this.lastResult=null;this.unavailable=false;this.resetSession();
   const doc=container.ownerDocument,prefix=`character-creation-${++serial}`;
   const make=(tag,text)=>{const el=doc.createElement(tag);if(text!==undefined)el.textContent=text;return el};
   const button=(text,fn)=>{const el=make('button',text);el.type='button';el.onclick=fn;return el};
@@ -57,8 +58,8 @@ class CharacterCreationUI {
   this.nameHint=make('p','当前仅支持 2–12 位 ASCII 字母和数字，保留大小写；名称还须由后端执行实际过滤和重名检查。');this.nameHint.id=prefix+'-name-hint';this.nameInput.setAttribute('aria-describedby',this.nameHint.id);
   this.form.appendChild(nameLabel);this.form.appendChild(this.nameInput);this.form.appendChild(this.nameHint);
   this.submitButton=button('提交创建请求',()=>this.submit());this.backButton=button('返回角色选择',()=>this.back());
-  this.availability=make('p');this.status=make('p');this.status.setAttribute('role','status');this.status.setAttribute('aria-live','polite');this.status.setAttribute('aria-atomic','true');
-  [this.slotFieldset,this.prepareButton,this.form,this.availability,this.status,this.submitButton,this.backButton].forEach(el=>this.panel.appendChild(el));container.replaceChildren(this.panel);this.paint();
+  this.availability=make('p');this.resultStatus=make('p');this.resultStatus.setAttribute('role','status');this.status=make('p');this.status.setAttribute('role','status');this.status.setAttribute('aria-live','polite');this.status.setAttribute('aria-atomic','true');
+  [this.slotFieldset,this.prepareButton,this.form,this.availability,this.status,this.resultStatus,this.submitButton,this.backButton].forEach(el=>this.panel.appendChild(el));container.replaceChildren(this.panel);this.paint();
  }
  resetDraft(){this.generation++;this.selectedSlot=null;this.draft=null;this.preparing=false;this.templateFlight=null;this.note=''}
  resetSession(){this.resetDraft();this.templateStatus=null;this.templates=null;this.templateRequested=false;this.blockedSlots=new Set();this.operation=null;this.createFlight=null;this.retired.clear()}
@@ -72,6 +73,11 @@ class CharacterCreationUI {
   if(this.epoch!==state.epoch||visible&&!sameIdentity)this.resetSession();else if(!same)this.resetDraft();
   if(visible)this.identity={epoch:state.epoch,selection_id:selection.selection_id};
   this.epoch=state.epoch;this.visible=visible;
+  // Recovery facts survive event envelopes that omit them, including a new epoch.
+  for(const [field,key] of [['creation_previous','previous'],['creation_last_result','lastResult'],['creation_unavailable','unavailable']]){
+   if(object(selection)&&Object.hasOwn(selection,field))this[key]=selection[field];
+   else if(Object.hasOwn(state,field))this[key]=state[field];
+  }
   if(!visible){this.selection=null;this.valid=false;this.paint();return}
   const rows=roster(selection.characters);
   this.valid=integer(state.epoch)&&selection.epoch===state.epoch&&integer(selection.selection_id,1)&&selection.status==='waiting'&&rows!==null;
@@ -98,18 +104,19 @@ class CharacterCreationUI {
  receiveOperation(op){
   if(!object(op)||op.epoch!==this.epoch||op.selection_id!==this.selection?.selection_id||!uuid(op.request_id)||!statuses.includes(op.status)||this.retired.has(op.request_id))return;
   if(this.operation&&this.operation.request_id!==op.request_id)return;
-  if(this.operation&&this.operation.status!=='pending'&&op.status==='pending')return;
-  if(this.operation&&['created_unverified','name_taken','slot_occupied'].includes(this.operation.status))return;
+  const previous=this.operation;
+  if(previous?.authoritative&&(rank(op.status)<rank(previous.status)||previous.sent&&op.status==='cancelled'))return;
+  if(previous?.authoritative&&['unconfirmed','created_unverified','name_taken','slot_occupied','cancelled'].includes(previous.status)&&op.status!==previous.status)return;
   const slot=this.operation?.slot??(integer(op.slot,0,2)?op.slot:this.selectedSlot);
   if(op.status==='slot_occupied'){
    // A repeated old 02 snapshot cannot make a server-rejected slot empty again.
    if(integer(slot,0,2))this.blockedSlots.add(slot);else [0,1,2].forEach(n=>this.blockedSlots.add(n));
   }
-  this.operation={epoch:op.epoch,selection_id:op.selection_id,request_id:op.request_id,status:op.status,slot};
+  this.operation={epoch:op.epoch,selection_id:op.selection_id,request_id:op.request_id,status:op.status,slot,name:op.name,authoritative:true,sent:previous?.sent===true||op.sent===true,listed:previous?.listed===true||op.listed===true};
   this.createFlight=null;
  }
  empty(slot){return integer(slot,0,2)&&!this.blockedSlots.has(slot)&&!this.selection?.characters.some(row=>row.slot===slot)}
- locked(){return !this.visible||!this.valid||!!this.operation}
+ locked(){return !this.visible||!this.valid||!!this.operation||!!this.previous||this.unavailable===true||this.lastResult?.epoch===this.epoch}
  editLocked(){return this.locked()||!!this.templateFlight||this.templateStatus!=='ready'}
  selectSlot(slot){if(this.locked()||this.preparing||!this.empty(slot))return;this.selectedSlot=slot;this.note='';this.paint()}
  owns(token){return this.visible&&this.valid&&this.generation===token.generation&&this.epoch===token.epoch&&this.selection?.selection_id===token.selection_id}
@@ -149,20 +156,30 @@ class CharacterCreationUI {
   if(!uuid(request_id)||this.retired.has(request_id)){this.note='无法生成有效且唯一的请求标识，不能提交。';this.paint();return}
   const d=this.draft,body={epoch:this.epoch,selection_id:this.selection.selection_id,slot:this.selectedSlot,type:d.type,head:d.head,attributes:{...d.attributes},name:d.name,request_id};
   const token={generation:this.generation,...body};this.createFlight=token;this.operation={epoch:body.epoch,selection_id:body.selection_id,request_id,status:'pending',slot:body.slot};this.note='';this.paint();
-  try{await this.onCreate(body)}
+  try{
+   const result=await this.onCreate(body);
+   if(this.owns(token)&&this.createFlight===token&&this.operation?.request_id===request_id&&this.operation.status==='pending'&&!this.operation.authoritative&&result?.status==='not_submitted'){
+    this.retired.add(request_id);this.operation=null;this.note=`创建未提交：${typeof result.message==='string'?result.message:'请核对角色草稿'}。请修改草稿后重新提交。`;
+   }
+  }
   catch(error){if(this.owns(token)&&this.createFlight===token&&this.operation?.request_id===request_id){this.operation.status='unconfirmed';this.note=''}}
   finally{if(this.owns(token)&&this.createFlight===token){this.createFlight=null;this.paint()}}
  }
  back(){
   if(!this.visible)return;
   if(this.operation){
-   if(!['name_taken','slot_occupied'].includes(this.operation.status))return;
-   this.retired.add(this.operation.request_id);this.operation=null;this.createFlight=null;
+   if(!['name_taken','slot_occupied','cancelled'].includes(this.operation.status))return;
+   // A Manager accepts only one intent, including a known rejection.
+   this.createFlight=null;
   }
   this.resetDraft();this.paint();
  }
  operationText(){
-  return {pending:'创建请求正在等待服务器结果，请等待正常状态同步；不会重复提交。',created_unverified:'服务器返回创建结果，但存档尚未核验；不会重复创建，也不会自动进入游戏。',name_taken:'服务器返回名称已被占用。请核对后返回角色选择，再准备新的创建请求。',slot_occupied:'服务器返回槽位已被占用。请同步并核对角色列表，再准备新的创建请求。',unconfirmed:'创建结果不明，请等待正常状态同步；不会自动重发。'}[this.operation?.status]||'';
+  if(this.operation)return {prepared:'创建意图已排队，尚未发送；请等待正常状态同步，不会重复提交。',queued:'创建意图已排队，尚未发送；请等待正常状态同步，不会重复提交。',pending:'创建请求正在等待服务器结果，请等待正常状态同步；不会重复提交。',created_unverified:this.operation.listed?'服务器已列出创建角色，存档尚未核验；请等待新角色列表，不会自动进入游戏。':'服务器返回创建结果，但存档尚未核验；不会重复创建，也不会自动进入游戏。',name_taken:'服务器返回名称已被占用。可选择已有角色，或取消选角并重新登录后准备新的创建请求。',slot_occupied:'服务器返回槽位已被占用。可选择已有角色，或取消选角并重新登录后准备新的创建请求。',unconfirmed:'创建结果不明，请等待正常状态同步；不会自动重发。',cancelled:'创建请求已取消；可选择已有角色，或取消选角并重新登录后重新准备。'}[this.operation.status]||'';
+  if(this.unavailable===true)return '创建记录暂不可用，请先核对本地记录；仍可选择已有角色。';
+  if(this.previous)return '此前创建结果不明，请先核对原结果；不能再次创建，仍可选择已有角色。';
+  if(this.lastResult?.epoch===this.epoch)return '本连接已接受创建意图；可选择已有角色，或取消选角并重新登录后准备新的创建请求。';
+  return '';
  }
  paint(){
   this.panel.hidden=!this.visible;this.container.hidden=!this.visible;
@@ -184,9 +201,10 @@ class CharacterCreationUI {
   }
   this.remainingText.textContent=d?`剩余可分配点数：${d.remaining}`:'';this.nameInput.value=d?.name||'';this.nameInput.setAttribute('aria-invalid',String(!!d?.name&&!nameValid(d.name)));
   this.availability.textContent=typeof this.onCreate!=='function'?'创建尚未开放；当前仅可准备角色草稿。':typeof this.crypto()?.randomUUID!=='function'?'当前环境无法生成安全的请求标识，不能提交创建请求。':'名称格式检查仅在本地进行，实际名称过滤与创建结果由后端决定。';
-  this.submitButton.disabled=!this.canSubmit();this.backButton.disabled=!this.visible||!!this.operation&&!['name_taken','slot_occupied'].includes(this.operation.status);
-  this.status.textContent=!this.visible?'':this.operationText()||this.note||(d?'请分配全部点数并输入角色名称。':'请选择当前列表中的空槽，然后准备创建角色。');
-  this.panel.setAttribute('aria-busy',String(this.templateStatus==='loading'||this.operation?.status==='pending'));
+  this.submitButton.disabled=!this.canSubmit();this.backButton.disabled=!this.visible||!!this.operation&&!['name_taken','slot_occupied','cancelled'].includes(this.operation.status);
+  this.status.textContent=!this.visible?'':this.operationText()||this.note||(d?d.remaining!==0?'请分配全部点数。':!nameValid(d.name)?'请输入 2–12 位 ASCII 字母和数字角色名称。':typeof this.onCreate==='function'?'草稿已准备好，可以提交创建请求。':'草稿已准备好；创建尚未开放。':'请选择当前列表中的空槽，然后准备创建角色。');
+  this.resultStatus.textContent=this.visible&&this.lastResult?.status==='created_unverified'&&this.lastResult.listed===true?`服务器已列出${typeof this.lastResult.name==='string'?'角色 '+this.lastResult.name:'创建角色'}，存档尚未核验；可手动选择角色进入游戏。`:'';
+  this.panel.setAttribute('aria-busy',String(this.templateStatus==='loading'||['prepared','queued','pending'].includes(this.operation?.status)));
  }
 }
 if(typeof module==='object'&&module.exports)module.exports=CharacterCreationUI;

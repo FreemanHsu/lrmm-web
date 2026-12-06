@@ -129,5 +129,36 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
    const task=f.ui.confirm();assert.equal(f.calls.length,1);f.calls[0].resolve();await task;
   }
  });
+ await check('current creation locks selection at every unresolved stage but cancellation remains available',async()=>{
+  for(const status of ['prepared','queued','pending','created_unverified','unconfirmed']){
+   const op={epoch:7,selection_id:1,request_id:'request',status},f=fixture();f.choose(0);f.ui.setState(state({}, {creation_operation:op}));
+   assert.equal(f.ui.confirmButton.disabled,true);assert.equal(f.ui.slots[2].input.disabled,true);assert.equal(f.ui.cancelButton.disabled,false);assert.match(f.ui.status.textContent,/创建请求/);f.choose(2);await f.ui.confirm();assert.equal(f.calls.length,0);
+   f.ui.setState(state());assert.equal(f.ui.confirmButton.disabled,true);const task=f.ui.cancel();assert.equal(f.cancels.length,1);f.cancels[0].resolve();await task;
+  }
+ });
+ await check('authoritative creation unknown cannot be replaced by later terminal results to unlock selecting',async()=>{
+  for(const status of ['created_unverified','name_taken','slot_occupied','cancelled']){
+   const op={epoch:7,selection_id:1,request_id:'request',status:'unconfirmed',sent:true},f=fixture(state({}, {creation_operation:op}));
+   f.ui.setState(state({}, {creation_operation:{...op,status,listed:true}}));assert.equal(f.ui.creationOperation.status,'unconfirmed');assert.equal(f.ui.fieldset.disabled,true);assert.equal(f.ui.confirmButton.disabled,true);assert.equal(f.ui.cancelButton.disabled,false);
+   f.choose(0);await f.ui.confirm();assert.equal(f.calls.length,0);
+   f.ui.setState(state({}, {selection_id:2}));f.choose(0);assert.equal(f.ui.confirmButton.disabled,false);
+  }
+ });
+ await check('known rejection and cancellation allow existing roles, while stale pending cannot relock',async()=>{
+  for(const status of ['name_taken','slot_occupied','cancelled']){
+   const op={epoch:7,selection_id:1,request_id:'request',status},f=fixture(state({}, {creation_operation:op}));f.choose(0);assert.equal(f.ui.confirmButton.disabled,false);
+   f.ui.setState(state({}, {creation_operation:{...op,status:'pending'}}));assert.equal(f.ui.confirmButton.disabled,false);const task=f.ui.confirm();assert.equal(f.calls.length,1);f.calls[0].resolve();await task;
+  }
+ });
+ await check('new selection unlocks prior creation; old identities cannot lock it',()=>{
+  const op={epoch:7,selection_id:1,request_id:'request',status:'created_unverified',listed:true},f=fixture(state({}, {creation_operation:op}));assert.equal(f.ui.fieldset.disabled,true);
+  f.ui.setState(state({}, {selection_id:2,creation_last_result:op}));f.choose(2);assert.equal(f.ui.confirmButton.disabled,false);
+  f.ui.setState(state({}, {selection_id:2,creation_operation:op}));assert.equal(f.ui.confirmButton.disabled,false);
+ });
+ await check('previous unknown and unavailable recovery never disable choosing existing roles in a new lobby',async()=>{
+  for(const extra of [{creation_previous:{epoch:6,selection_id:1,status:'unconfirmed',sent:true}},{creation_unavailable:true},{creation_last_result:{epoch:6,selection_id:1,status:'created_unverified',listed:true}}]){
+   const f=fixture(state(extra,extra));f.choose(0);assert.equal(f.ui.confirmButton.disabled,false);assert.equal(f.ui.cancelButton.disabled,false);const task=f.ui.confirm();f.calls[0].resolve();await task;assert.equal(f.calls.length,1);
+  }
+ });
  console.log(`CharacterSelectionUI: ${groups} groups passed`);
 })().catch(error=>{console.error(error);process.exitCode=1});

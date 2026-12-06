@@ -26,7 +26,7 @@ class CharacterSelectionUI {
   this.panel.appendChild(this.fieldset);this.panel.appendChild(this.status);this.panel.appendChild(this.confirmButton);this.panel.appendChild(this.cancelButton);container.replaceChildren(this.panel);this.paint();
  }
  reset(){
-  this.generation++;this.selection=null;this.selectedSlot=null;this.selectedName=null;this.flight=null;this.cancelFlight=null;this.submitted=false;this.uncertain=false;this.note='';this.valid=false;this.templateStatus=null;this.templatesLocked=false;
+  this.generation++;this.selection=null;this.selectedSlot=null;this.selectedName=null;this.flight=null;this.cancelFlight=null;this.submitted=false;this.uncertain=false;this.note='';this.valid=false;this.templateStatus=null;this.templatesLocked=false;this.creationOperation=null;
  }
  setState(state){
   if(!object(state))state={};
@@ -42,6 +42,11 @@ class CharacterSelectionUI {
   const rows=selection.characters;
   this.templateStatus=selection.creation_templates?.status??null;
   this.templatesLocked=selection.creation_templates!=null&&this.templateStatus!=='ready';
+  const op=selection.creation_operation??state.creation_operation;
+  if(object(op)&&op.epoch===state.epoch&&op.selection_id===selection.selection_id){
+   const old=this.creationOperation,rank=status=>({prepared:0,queued:0,pending:1,unconfirmed:2,created_unverified:3,name_taken:3,slot_occupied:3,cancelled:3}[status]??4);
+   if(!old||old.request_id===op.request_id&&rank(op.status)>=rank(old.status)&&(!old.sent||op.status!=='cancelled')&&(!['unconfirmed','created_unverified','name_taken','slot_occupied','cancelled'].includes(old.status)||old.status===op.status))this.creationOperation={request_id:op.request_id,status:op.status,sent:old?.sent===true||op.sent===true};
+  }
   this.valid=integer(state.epoch)&&selection.epoch===state.epoch&&integer(selection.selection_id,1)&&['waiting','submitted'].includes(selection.status)&&Array.isArray(rows)&&rows.length<=3&&rows.every(row=>object(row)&&integer(row.slot)&&row.slot<=2&&typeof row.name==='string'&&row.name.length>0)&&new Set(rows.map(row=>row.slot)).size===rows.length;
   // Keep only scalar presentation/identity data; callers retain their state unchanged.
   this.selection={epoch:selection.epoch,selection_id:selection.selection_id,status:selection.status,characters:this.valid?rows.map(({slot,name,type,level})=>({slot,name,type,level})):[]};
@@ -52,7 +57,8 @@ class CharacterSelectionUI {
   if(this.selectedSlot!==null&&!this.selection.characters.some(row=>row.slot===this.selectedSlot&&row.name===this.selectedName)){this.selectedSlot=null;this.selectedName=null}
   this.paint();
  }
- locked(){return !this.visible||!this.valid||this.templatesLocked||this.submitted||this.uncertain||!!this.flight||!!this.cancelFlight}
+ creationLocked(){return !!this.creationOperation&&!['name_taken','slot_occupied','cancelled'].includes(this.creationOperation.status)}
+ locked(){return !this.visible||!this.valid||this.templatesLocked||this.creationLocked()||this.submitted||this.uncertain||!!this.flight||!!this.cancelFlight}
  selectSlot(slot){
   if(this.locked())return;
   const row=this.selection.characters.find(row=>row.slot===slot);
@@ -97,7 +103,7 @@ class CharacterSelectionUI {
    text.textContent=row?`槽 ${slot} · ${row.name} · ${type} · 等级 ${integer(row.level)?row.level:'未知'}`:`槽 ${slot} · ${this.valid?'空槽':'等待角色列表'}`;
   });
   this.confirmButton.disabled=locked||this.selectedSlot===null||typeof this.onSelect!=='function';this.cancelButton.disabled=!this.visible||!!this.cancelFlight||typeof this.onCancel!=='function';
-  this.status.textContent=!this.visible?'':this.note||(this.templatesLocked?(this.templateStatus==='loading'?'正在读取角色模板，请等待；也可取消选角。':'角色模板尚未就绪，可取消选角后重新开始。'):this.submitted?'选择已提交，等待服务器入图状态。':rows.length?'请选择一个角色，再点击“进入游戏”。':'当前没有可选择的角色，可以取消选角。');
+  this.status.textContent=!this.visible?'':this.note||(this.creationLocked()?'当前创建请求尚未完成，请等待新角色列表；也可取消选角。':this.templatesLocked?(this.templateStatus==='loading'?'正在读取角色模板，请等待；也可取消选角。':'角色模板尚未就绪，可取消选角后重新开始。'):this.submitted?'选择已提交，等待服务器入图状态。':rows.length?'请选择一个角色，再点击“进入游戏”。':'当前没有可选择的角色，可以取消选角。');
  }
 }
 if(typeof module==='object'&&module.exports)module.exports=CharacterSelectionUI;

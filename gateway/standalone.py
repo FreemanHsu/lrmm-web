@@ -25,13 +25,14 @@ from navigation_blocks import apply_npc_block
 from pet_snapshot import PetSnapshot
 from owner_pet_session import OwnerPetSession
 from character_selection_session import CharacterSelectionSession
+from character_creation_session import CharacterCreationSession,CreationNotSubmitted
 from owner_move_plan import build_owner_move_plan
 from core_pickup import CorePickup,core_pickup_request
 from movement_guard import reported_near
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
+class StandaloneBridge(CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -42,6 +43,7 @@ class StandaloneBridge(CharacterSelectionSession,OwnerPetSession,InventoryHistor
   self.capture_packets=capture_packets
   self.inventory_intent=None;self.inventory_requests={}
   self.init_inventory_history();self.init_character_selection()
+  self.init_character_creation(WEB/"character-name-policy"/"character-name-policy.json",RUNTIME/"character-creation-journal.json")
   self.pet_snapshot=PetSnapshot();self.skill_change_resync=False;self.init_skill_session();self.init_owner_pet_session()
   self.gold_context=None;self.init_shop_session();self.init_shop_purchase()
   self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
@@ -66,6 +68,7 @@ class StandaloneBridge(CharacterSelectionSession,OwnerPetSession,InventoryHistor
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
    'epoch':self.epoch,'retry':self.retry,'world':self.world,'characters':self.characters,
    'character_selection':copy.deepcopy(self.character_selection),
+   'creation_operation':copy.deepcopy(self.creation_operation),**self.creation_summary(),
    'latest':list(self.latest.values()),'bridge_ms':now(),'map':self.world['map']if self.world else None,
    'delay_ms':self.delay_ms,'pending':self.pending,'metrics':self.metrics[-40:],
    'last_event_id':self.serial,'dropped_old_updates':self.dropped_old_updates,
@@ -661,6 +664,9 @@ class StandaloneBridge(CharacterSelectionSession,OwnerPetSession,InventoryHistor
  async def api_post(self,path,obj):
   if path=='/api/characters/select':return await self.select_character(obj)
   if path=='/api/characters/templates':return await self.read_character_templates(obj)
+  if path=='/api/characters/create':
+   try:return await self.create_character(obj)
+   except CreationNotSubmitted as error:return {'status':'not_submitted','message':str(error)}
   if path=='/api/characters/cancel':
    if type(obj)is not dict:raise ValueError('无效选角取消请求')
    await self.logout(selection_guard=obj);return {'offline':True,'epoch':self.epoch}

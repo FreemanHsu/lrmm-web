@@ -89,18 +89,28 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
   const f=await prepare(fixture());finish(f);const task=f.ui.submit();f.creates[0].reject(Error('lost'));await task;assert.equal(f.ui.operation.status,'unconfirmed');f.ui.setState(state());f.ui.back();await f.ui.submit();assert.equal(f.creates.length,1);assert.match(f.ui.status.textContent,/结果不明.*不会自动重发/);
   f.operation('created_unverified');assert.equal(f.ui.operation.status,'created_unverified');f.ui.back();assert.equal(f.ui.backButton.disabled,true);
  });
- await check('known rejection allows a deliberate new draft and old operation cannot overwrite it',async()=>{
-  for(const status of ['name_taken','slot_occupied']){
-   const f=await prepare(fixture());finish(f);const first=f.ui.submit();f.operation(status);f.ui.backButton.onclick();assert.equal(f.ui.draft,null);f.choose(2);await f.ui.prepare();finish(f);const second=f.ui.submit();assert.equal(f.creates.length,2);assert.notEqual(f.creates[0].body.request_id,f.creates[1].body.request_id);
-   f.operation(status,uuid(1));assert.equal(f.ui.operation.request_id,uuid(2));f.creates[0].reject(Error('old'));f.creates[1].resolve({});await Promise.all([first,second]);assert.equal(f.ui.operation.status,'pending');
+ await check('authoritative unknown is terminal while local HTTP unknown can accept real results',async()=>{
+  for(const status of ['created_unverified','name_taken','slot_occupied','cancelled']){
+   const locked=await prepare(fixture());finish(locked);const task=locked.ui.submit();locked.operation('unconfirmed',uuid(1),{sent:true});
+   const before=locked.ui.status.textContent;locked.operation(status,uuid(1),{sent:true,listed:true});assert.equal(locked.ui.operation.status,'unconfirmed');assert.equal(locked.ui.operation.authoritative,true);assert.equal(locked.ui.status.textContent,before);assert.equal(locked.ui.submitButton.disabled,true);assert.equal(locked.ui.backButton.disabled,true);
+   locked.creates[0].resolve({status:'not_submitted',message:'late'});await task;assert.equal(locked.ui.operation.status,'unconfirmed');
+   const local=await prepare(fixture());finish(local);const failed=local.ui.submit();local.creates[0].reject(Error('lost'));await failed;assert.equal(local.ui.operation.status,'unconfirmed');assert.notEqual(local.ui.operation.authoritative,true);
+   local.operation(status,uuid(1),{sent:status!=='cancelled'});assert.equal(local.ui.operation.status,status);assert.equal(local.ui.operation.authoritative,true);
   }
  });
- await check('server occupied slot stays blocked across old snapshots and HTTP success until new selection identity',async()=>{
+ await check('known rejection keeps this Manager locked; returning permits only another login to prepare',async()=>{
+  for(const status of ['name_taken','slot_occupied','cancelled']){
+   const f=await prepare(fixture());finish(f);const task=f.ui.submit();f.operation(status);f.ui.backButton.onclick();assert.equal(f.ui.draft,null);
+   f.choose(2);await f.ui.prepare();await f.ui.submit();assert.equal(f.creates.length,1);assert.equal(f.ui.prepareButton.disabled,true);assert.match(f.ui.status.textContent,/重新登录/);
+   f.creates[0].resolve({status:'not_submitted',message:'late'});await task;assert.equal(f.ui.operation.status,status);
+   f.ui.setState(state({epoch:8},{epoch:8,creation_templates:ready()}));f.choose(2);await f.ui.prepare();assert.ok(f.ui.draft);
+  }
+ });
+ await check('server occupied slot and Manager remain blocked across repeated snapshots',async()=>{
   const f=await prepare(fixture());finish(f);const task=f.ui.submit();f.operation('slot_occupied');f.ui.back();f.ui.setState(state({}, {creation_templates:ready()}));
   f.choose(1);await f.ui.prepare();assert.equal(f.ui.draft,null);assert.equal(f.ui.slots[1].input.disabled,true);assert.match(f.ui.slots[1].text.textContent,/服务器报告已占用/);
-  f.creates[0].resolve({});await task;assert.equal(f.ui.slots[1].input.disabled,true);f.ui.setState(state({phase:'offline'}));f.ui.setState(state({}, {creation_templates:ready()}));assert.equal(f.ui.slots[1].input.disabled,true);f.choose(2);await f.ui.prepare();assert.equal(f.ui.selectedSlot,2);assert.ok(f.ui.draft);
-  f.ui.setState(state({}, {selection_id:3,creation_templates:ready()}));f.choose(1);await f.ui.prepare();assert.equal(f.ui.selectedSlot,1);assert.ok(f.ui.draft);
-  const restored=fixture({initial:state({creation_operation:{epoch:7,selection_id:2,request_id:uuid(9),status:'slot_occupied',slot:1}})});restored.ui.back();assert.equal(restored.ui.slots[1].input.disabled,true);assert.equal(restored.ui.slots[2].input.disabled,false);
+  f.creates[0].resolve({});await task;f.ui.setState(state({phase:'offline'}));f.ui.setState(state({}, {creation_templates:ready()}));f.choose(2);await f.ui.prepare();assert.equal(f.ui.draft,null);assert.equal(f.ui.prepareButton.disabled,true);
+  f.ui.setState(state({epoch:8},{epoch:8,selection_id:3,creation_templates:ready()}));f.choose(1);await f.ui.prepare();assert.equal(f.ui.selectedSlot,1);assert.ok(f.ui.draft);
  });
  await check('old template replies cannot reopen after return, new epoch, new id, roster or phase',async()=>{
   for(const change of ['back','epoch','id','roster','phase'])for(const response of ['resolve','reject']){
@@ -155,6 +165,55 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
  await check('zero-budget templates work and saturated attributes never invent spending room',async()=>{
   const data=rows();data[0].points=0;const f=await prepare(fixture(),data);f.name('Zero');assert.equal(f.ui.submitButton.disabled,false);for(const c of Object.values(f.ui.statControls))assert.equal(c.plus.disabled,true);
   const saturated=rows();Object.assign(saturated[0],{str:65535,dex:65535,aim:65535,luck:65535});const g=await prepare(fixture(),saturated);g.name('Full');assert.equal(g.ui.submitButton.disabled,true);assert.equal(g.ui.draft.remaining,2);
+ });
+ await check('validator not_submitted retires only local pending UUID and preserves editable complete draft',async()=>{
+  const f=await prepare(fixture());finish(f);assert.match(f.ui.status.textContent,/草稿已准备好/);assert.doesNotMatch(f.ui.status.textContent,/请分配全部/);
+  const before=clone(f.ui.draft),task=f.ui.submit();f.creates[0].resolve({status:'not_submitted',message:'名称不符合过滤规则'});await task;
+  assert.equal(f.ui.operation,null);assert.deepEqual(clone(f.ui.draft),before);assert.equal(f.ui.submitButton.disabled,false);assert.match(f.ui.status.textContent,/创建未提交.*名称不符合过滤规则.*修改/);assert.equal(f.ui.retired.has(uuid(1)),true);
+  f.operation('pending',uuid(1));assert.equal(f.ui.operation,null);f.name('Corrected');const next=f.ui.submit();assert.equal(f.creates[1].body.request_id,uuid(2));f.creates[1].resolve({});await next;
+ });
+ await check('ordinary HTTP rejection is unknown even with serverRejected marker',async()=>{
+  const f=await prepare(fixture());finish(f);const task=f.ui.submit();f.creates[0].reject(Object.assign(Error('rejected'),{serverRejected:true}));await task;
+  assert.equal(f.ui.operation.status,'unconfirmed');assert.equal(f.ui.submitButton.disabled,true);assert.doesNotMatch(f.ui.status.textContent,/rejected/);
+ });
+ await check('every authoritative operation dominates late not_submitted including queued and pending',async()=>{
+  for(const status of ['prepared','queued','pending','created_unverified','name_taken','slot_occupied','unconfirmed','cancelled']){
+   const f=await prepare(fixture());finish(f);const task=f.ui.submit();f.operation(status,uuid(1),{sent:!['prepared','queued','cancelled'].includes(status)});const before=f.ui.status.textContent;
+   f.creates[0].resolve({status:'not_submitted',message:'late validator'});await task;assert.equal(f.ui.operation.status,status);assert.equal(f.ui.status.textContent,before);assert.equal(f.ui.submitButton.disabled,true);assert.equal(f.ui.retired.has(uuid(1)),false);
+  }
+ });
+ await check('queued refresh advances to sent and terminal; listed evidence upgrades without regressions',async()=>{
+  for(const status of ['prepared','queued']){
+   const f=fixture({initial:state({}, {creation_operation:{epoch:7,selection_id:2,request_id:uuid(3),status,phase:'queued',sent:false},creation_templates:ready()})});
+   f.choose(1);await f.ui.prepare();assert.equal(f.ui.prepareButton.disabled,true);assert.match(f.ui.status.textContent,/排队.*尚未发送/);
+   f.operation('pending',uuid(3),{sent:true});assert.equal(f.ui.operation.status,'pending');assert.equal(f.ui.operation.sent,true);
+   f.operation('prepared',uuid(3),{sent:false});assert.equal(f.ui.operation.status,'pending');f.operation('cancelled',uuid(3),{sent:false});assert.equal(f.ui.operation.status,'pending');
+   f.operation('created_unverified',uuid(3),{sent:true,listed:false});f.operation('created_unverified',uuid(3),{sent:true,listed:true});assert.equal(f.ui.operation.listed,true);assert.match(f.ui.status.textContent,/服务器已列出.*存档尚未核验/);
+   f.operation('pending',uuid(3));f.operation('created_unverified',uuid(3),{sent:false,listed:false});assert.equal(f.ui.operation.sent,true);assert.equal(f.ui.operation.listed,true);
+  }
+ });
+ await check('old validator responses cannot rewrite new epoch selection or phase',async()=>{
+  for(const change of ['epoch','id','phase']){
+   const f=await prepare(fixture());finish(f);const task=f.ui.submit();f.ui.setState(change==='epoch'?state({epoch:8},{epoch:8}):change==='id'?state({}, {selection_id:3}):state({phase:'offline'}));
+   const before=f.ui.status.textContent;f.creates[0].resolve({status:'not_submitted',message:'old validator'});await task;assert.equal(f.ui.status.textContent,before);assert.equal(f.ui.retired.has(uuid(1)),false);
+  }
+ });
+ await check('previous unknown persists across epochs; unavailable blocks preparation without fake operation',async()=>{
+  for(const [field,value,pattern] of [['creation_previous',{epoch:6,selection_id:1,request_id:uuid(8),status:'unconfirmed',sent:true},/此前创建结果不明/],['creation_unavailable',true,/创建记录暂不可用，请先核对本地记录/]]){
+   const f=fixture({initial:state({}, {[field]:value,creation_templates:ready()})});f.choose(1);await f.ui.prepare();assert.equal(f.ui.draft,null);assert.equal(f.ui.operation,null);assert.match(f.ui.status.textContent,pattern);
+   f.ui.setState(state({epoch:8},{epoch:8,creation_templates:ready()}));f.choose(1);await f.ui.prepare();assert.equal(f.ui.prepareButton.disabled,true);assert.match(f.ui.status.textContent,pattern);
+  }
+ });
+ await check('last listed result on new list is safe text, blocks same Manager, permits new epoch',async()=>{
+  const result={epoch:7,selection_id:2,request_id:uuid(4),status:'created_unverified',sent:true,listed:true,name:'<Hero>'};
+  const f=fixture({initial:state({}, {selection_id:3,creation_last_result:result,creation_templates:ready()})});assert.match(f.ui.resultStatus.textContent,/服务器已列出角色 <Hero>，存档尚未核验/);assert.equal(f.ui.prepareButton.disabled,true);assert.equal(f.ui.operation,null);
+  f.ui.setState(state({epoch:8},{epoch:8,selection_id:4,creation_last_result:result,creation_templates:ready()}));f.choose(1);await f.ui.prepare();assert.ok(f.ui.draft);finish(f);assert.equal(f.ui.submitButton.disabled,false);assert.equal(f.creates.length,0);
+ });
+ await check('normal world-player create callback posts exact body and guards epoch or ready without network',async()=>{
+  const player=fs.readFileSync(__dirname+'/../../web/world-player.js','utf8');const callback=player.match(/onCreate:body=>(\{[^\n]+?\})\}/)[1];const calls=[];
+  const live={epoch:7,ready:false,post(path,body){calls.push({path,body});return Promise.resolve({status:'not_submitted'})}};
+  const create=vm.runInNewContext('(body=>'+callback+')',{live});const body={epoch:7,selection_id:2,request_id:uuid(1)};await create(body);assert.equal(calls[0].path,'/api/characters/create');assert.equal(calls[0].body,body);
+  assert.throws(()=>create({...body,epoch:6}));live.ready=true;assert.throws(()=>create(body));assert.equal(calls.length,1);
  });
  console.log(`CharacterCreationUI: ${groups} synthetic groups passed`);
 })().catch(error=>{console.error(error);process.exitCode=1});

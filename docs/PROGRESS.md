@@ -154,3 +154,11 @@ T167前三只读SQL元数据查询失败（query等待超时），root清理自�
 
 ## T175–176 创建准备实测工具与纯命令协调器
 基线5266a31；T175受审工具限制一次03、本地12外观与分点、同原角色06和正常退出，严格禁止04/05；T176纯单意图05→02协调器不接网络。root新增41项与默认检查通过（var/t175-prelive-default.log）。尚待T175新加载源码真实执行，协调器待独立复核/接线，不当作创建完成。
+
+## T175 实际创建准备验收
+e545201工具/生产f0c75fe（gateway/web零差异）：Chrome159同Manager03一次，真实4模板/12预览/点数/未提交名称，reload GET/SSE缓存恢复，原slot0单次06，8宠31物品gold稳定，正常完整logout，offline2→3→4/retry0。docs/evidence/t175-creation-prepare-live-02；首轮因工具漏列历史07失败及完整关闭在01。没有实际05/创建/SQL/原Windows视觉证据。T177纯命令独审8/相关114通过，仍待根接线。
+
+## T178–182 创建提交工作树
+按当前02/03重建草稿与原policy；单Manager单05→真实02再新selection，HTTP取消隔离、迟到/未知锁存。同步本地journal先pending落盘后write，重启未知保留/身份水位，损坏仅禁创建。正常提交UI已接，明确not_submitted可保稿，权威未知不被迟到结果解锁。1190默认Python+全部JS/3原policy资源通过，root6全链/19journal/18独立reader通过；docs/evidence/t182-character-creation-submit-offline.json。尚无实际05，不能当创建/存档验收。
+
+T183 Chrome159离线提交UI：正常onCreate/live.post及真实DOM，API响应严格本地合成，7机制组/13截图通过（174源码hash稳定）；root复算与抽查图。01沙箱bind拒绝、02工具cancel异步时序失败均保留，03通过。零18800/实服/远程/WS，不能代替真实创建。证据docs/evidence/t183-creation-submit-browser-01..03。

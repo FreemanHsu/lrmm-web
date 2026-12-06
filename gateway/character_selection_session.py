@@ -72,6 +72,8 @@ class CharacterSelectionSession:
         self._creation_template_task = None
 
     def invalidate_character_selection(self):
+        if hasattr(self, 'invalidate_character_creation'):
+            self.invalidate_character_creation()
         future = self._character_selection_future
         self._character_selection_context = None
         self._character_selection_future = None
@@ -101,6 +103,8 @@ class CharacterSelectionSession:
         }
         if self._creation_templates is not None:
             self.character_selection['creation_templates'] = deepcopy(self._creation_templates)
+        if hasattr(self, 'creation_summary'):
+            self.character_selection.update(self.creation_summary())
         self.emit('character_selection', selection=deepcopy(self.character_selection))
 
     async def _load_character_templates(self, context):
@@ -200,6 +204,9 @@ class CharacterSelectionSession:
             if (not self._character_selection_current(context)
                     or obj['selection_id'] != context[2] or context[4].done()):
                 raise ValueError('角色选择已提交或会话已变化')
+            if (getattr(self.client, '_selection_refreshing', False)
+                    or hasattr(self, 'creation_blocks_selection') and self.creation_blocks_selection(context)):
+                raise ValueError('角色创建尚未核对完成，请同步或取消当前选角')
             if self._creation_templates is not None and self._creation_templates['status'] != 'ready':
                 raise ValueError('请等待角色模板读取完成或取消选角')
             if not any(row['slot'] == obj['slot'] and row['name'] == obj['name']

@@ -148,7 +148,8 @@ window.characterSelectionUI=new window.CharacterSelectionUI({container:el('chara
  onSelect:body=>{if(body.epoch!==live.epoch||live.ready)throw Error('角色列表已变化，请刷新状态');return live.post('/api/characters/select',body)},
  onCancel:disconnectOnline});
 window.characterCreationUI=new window.CharacterCreationUI({container:el('character-creation'),
- onTemplates:body=>{if(body.epoch!==live.epoch||live.ready)throw Error('角色列表已变化，请同步当前连接');return live.post('/api/characters/templates',body)}});
+ onTemplates:body=>{if(body.epoch!==live.epoch||live.ready)throw Error('角色列表已变化，请同步当前连接');return live.post('/api/characters/templates',body)},
+ onCreate:body=>{if(body.epoch!==live.epoch||live.ready)throw Error('角色列表已变化，请同步当前连接');return live.post('/api/characters/create',body)}});
 el('character-login').onclick=async()=>{
  try{
   if(location.protocol!=='http:')throw Error('请通过本机协议网关的 HTTP 地址打开后连接');

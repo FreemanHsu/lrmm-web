@@ -9,6 +9,7 @@ from skill_cast import self_heal_request
 PORTS={22005:34005,21286:33286,20167:33167,20168:33168}
 CLOSE_TIMEOUT_SECONDS=2
 SELECTION_TEMPLATE_TIMEOUT_SECONDS=15
+SELECTION_CREATION_TIMEOUT_SECONDS=15
 now=lambda:time.monotonic_ns()/1e6
 class ProtocolError(Exception): pass
 class LoginRejected(ProtocolError): pass
@@ -58,6 +59,7 @@ class GameClient:
         self._connecting=False;self._closed=False;self._close_wait_incomplete=False
         self.manager_login_result=None;self.on_login_status=lambda data:None
         self.character_selector=None;self._closed_event=asyncio.Event();self._selection_templates=None
+        self._selection_create_wake=None;self._selection_creation=None;self._selection_refreshing=False
     async def connect(self):
         if self._connecting:raise ProtocolError('Client connection is already active')
         self._connecting=True;self._closed=False;self._close_wait_incomplete=False;self.manager_login_result=None
@@ -161,52 +163,119 @@ class GameClient:
         if self._closed or request is None:raise ProtocolError('No active character selection')
         return await request.get()
 
-    async def _select_on_manager(self,manager):
-        """Wait for a player choice on this authenticated Manager connection.
+    def queue_selection_creation(self,intent,*,on_change,guard):
+        """Queue once on this waiting Manager; the sole reader owns05/02.
 
-        The independent Manager receive task detects disconnects and consumes
-        only validated queued09 notifications. Cancellation closes neither a
-        different client nor a replacement lobby; the session owns shutdown.
+        The session holds its shared request lock while constructing/queuing.
+        guard is rechecked synchronously inside Connection's write lock; no
+        await separates that check, begin and actual writer.write.
         """
+        from manager_creation_command import ManagerCreationCommand
+        if (self._closed or self._selection_create_wake is None
+                or self._selection_templates is None or self._selection_templates.result is None
+                or self._selection_templates.pending or self._selection_creation is not None
+                or not callable(guard) or not guard()):
+            raise ProtocolError('No available Manager creation context')
+        snapshot=intent.public();epoch=snapshot['epoch'];selection_id=snapshot['selection_id']
+        command=ManagerCreationCommand(epoch,selection_id,on_change=on_change)
+        # Reserve this Manager before publishing: a callback cannot queue twice.
+        self._selection_creation=(command,intent,epoch,selection_id,guard)
+        try:command.queue(intent,epoch,selection_id)
+        finally:self._selection_create_wake.set()
+        return command
+
+    async def _select_on_manager(self,manager):
+        """One reader for selection,03 and at most one05 followed by fresh02."""
         from manager_notifications import guild_mark_notice
         from manager_template_request import ManagerTemplateRequest
         templates=ManagerTemplateRequest();self._selection_templates=templates
-        requested=asyncio.create_task(templates.wake.wait());deadline=None
+        self._selection_create_wake=asyncio.Event();self._selection_creation=None
+        requested=asyncio.create_task(templates.wake.wait())
+        creation_requested=asyncio.create_task(self._selection_create_wake.wait())
         choose=asyncio.create_task(self.character_selector(copy.deepcopy(self.characters)))
         closed=asyncio.create_task(self._closed_event.wait())
-        receive=None;notifications=0;transferred=False;send=None
+        deadline=None;receive=None;notifications=0;transferred=False;send=None
+
+        async def send_bounded(payload,guard,timeout):
+            nonlocal send
+            send=asyncio.create_task(manager.send(payload,True,guard=guard))
+            finished,_=await asyncio.wait((send,closed),timeout=timeout,return_when=asyncio.FIRST_COMPLETED)
+            if closed in finished or self._closed:raise ProtocolError('Character selection connection closed')
+            if send not in finished:raise ProtocolError('Manager command send timed out')
+            send.result();send=None
+
+        async def clear_deadline():
+            nonlocal deadline
+            if deadline is not None:
+                deadline.cancel();await asyncio.gather(deadline,return_exceptions=True);deadline=None
+
         try:
             while True:
+                creation=self._selection_creation
+                command=creation[0] if creation is not None else None
+                if command is not None and not command.active:
+                    raise ProtocolError('Character creation command closed')
                 if receive is None:receive=asyncio.create_task(manager.recv(90))
                 waiters=[closed,receive]
-                if not templates.pending:waiters.append(choose)
+                if not templates.pending and not (command and command.pending):waiters.append(choose)
                 if requested is not None:waiters.append(requested)
+                if creation_requested is not None:waiters.append(creation_requested)
                 if deadline is not None:waiters.append(deadline)
                 done,_=await asyncio.wait(waiters,return_when=asyncio.FIRST_COMPLETED)
                 if closed in done or self._closed:raise ProtocolError('Character selection connection closed')
-                if deadline is not None and deadline in done:raise ProtocolError('Character template response timed out')
+                # Queue may have happened while the sole reader was asleep.
+                creation=self._selection_creation
+                command=creation[0] if creation is not None else None
+                if deadline is not None and deadline in done:
+                    if command and command.pending:command.timeout()
+                    raise ProtocolError('Manager command response timed out')
                 if receive in done:
                     body,_=receive.result();receive=None
                     if body:
                         if body[0]==3:
-                            templates.accept(body)
-                            if deadline is not None:
-                                deadline.cancel();await asyncio.gather(deadline,return_exceptions=True);deadline=None
+                            templates.accept(body);await clear_deadline()
+                        elif body[0] in (5,2):
+                            if creation is None:raise ProtocolError('Unsolicited character creation response')
+                            command,intent,epoch,selection_id,guard=creation
+                            if not guard():raise ProtocolError('Character creation context changed')
+                            if body[0]==5:
+                                command.accept_result(body,intent,epoch,selection_id)
+                                await clear_deadline()
+                                if command.needs_list:
+                                    await send_bounded(b'\x02',lambda:not self._closed and command.needs_list and guard(),SELECTION_CREATION_TIMEOUT_SECONDS)
+                                    deadline=asyncio.create_task(asyncio.sleep(SELECTION_CREATION_TIMEOUT_SECONDS))
+                            else:
+                                rows=characters(body)
+                                self._selection_refreshing=True
+                                command.accept_list(rows,intent,epoch,selection_id)
+                                await clear_deadline()
+                                self.characters=copy.deepcopy(rows)
+                                # Old callback owns the old future. Settle its
+                                # cleanup before publishing the fresh02 lobby.
+                                choose.cancel();await asyncio.gather(choose,return_exceptions=True)
+                                choose=asyncio.create_task(self.character_selector(copy.deepcopy(rows)))
+                                self._selection_refreshing=False
                         else:
                             if body[0]!=9:raise ProtocolError('Unexpected character selection notification')
                             guild_mark_notice(body);notifications+=1
                             if notifications>64:raise ProtocolError('Too many Manager notifications')
                 if requested is not None and requested in done:
                     requested=None
-                    if choose.done():raise ProtocolError('Character selection already submitted')
+                    if choose.done() or command and command.pending:raise ProtocolError('Character selection already submitted')
                     templates.sent=True
-                    send=asyncio.create_task(manager.send(b'\x03',True,guard=lambda:not self._closed and templates.active and not choose.done()))
-                    finished,_=await asyncio.wait((send,closed),timeout=SELECTION_TEMPLATE_TIMEOUT_SECONDS,return_when=asyncio.FIRST_COMPLETED)
-                    if closed in finished or self._closed:raise ProtocolError('Character selection connection closed')
-                    if send not in finished:raise ProtocolError('Character template send timed out')
-                    send.result();send=None
+                    await send_bounded(b'\x03',lambda:not self._closed and templates.active and not choose.done(),SELECTION_TEMPLATE_TIMEOUT_SECONDS)
                     deadline=asyncio.create_task(asyncio.sleep(SELECTION_TEMPLATE_TIMEOUT_SECONDS))
-                if choose.done() and not templates.pending:
+                if creation_requested is not None and creation_requested in done:
+                    creation_requested=None
+                    if creation is None:raise ProtocolError('Missing queued character creation')
+                    command,intent,epoch,selection_id,guard=creation
+                    def begin_write():
+                        if self._closed or choose.done() or templates.pending or not guard():return False
+                        command.mark_sending(intent,epoch,selection_id)
+                        return True
+                    await send_bounded(command.payload,begin_write,SELECTION_CREATION_TIMEOUT_SECONDS)
+                    deadline=asyncio.create_task(asyncio.sleep(SELECTION_CREATION_TIMEOUT_SECONDS))
+                if choose.done() and not templates.pending and not (command and command.pending):
                     selected=choose.result()
                     if type(selected)is not dict or set(selected)!={'slot','name'} or type(selected['slot'])is not int or type(selected['name'])is not str:
                         raise ProtocolError('Invalid character selection')
@@ -215,16 +284,20 @@ class GameClient:
                     if not 0<=chosen['slot']<=2 or not chosen['name'] or '\0' in chosen['name'] or '\ufffd' in chosen['name'] or len(chosen['name'].encode('gb18030'))>12:
                         raise ProtocolError('Invalid selected character identity')
                     self.character_name=chosen['name']
-                    # A read may already own a frame header. Transfer it to
-                    # the06 response loop instead of cancelling a partial frame.
+                    # Preserve partial frame ownership into the06 response loop.
                     transferred=True
                     return chosen,receive,notifications
         finally:
             templates.close()
-            if self._selection_templates is templates:self._selection_templates=None
-            tasks=[task for task in (choose,closed,requested,deadline,send,None if transferred else receive) if task is not None]
-            for task in tasks:task.cancel()
-            await asyncio.gather(*tasks,return_exceptions=True)
+            creation=self._selection_creation
+            try:
+                if creation is not None:creation[0].close()
+            finally:
+                self._selection_create_wake=None;self._selection_refreshing=False
+                if self._selection_templates is templates:self._selection_templates=None
+                tasks=[task for task in (choose,closed,requested,creation_requested,deadline,send,None if transferred else receive) if task is not None]
+                for task in tasks:task.cancel()
+                await asyncio.gather(*tasks,return_exceptions=True)
 
     async def _connect(self):
         manager,uid,user=await self._authenticate_manager()

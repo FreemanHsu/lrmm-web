@@ -1,0 +1,13 @@
+{
+  "source": "var/t183-creation-submit-browser-01",
+  "files": {
+    "report.json": "097e0590302e72f67e1f8868fb31aef26f8520df2665e1964571708e1fc45373"
+  },
+  "root_review": {
+    "offline_synthetic": true,
+    "actual_game_server": false,
+    "failed_runs_preserved": true,
+    "source_recomputed_for_passed_03": false,
+    "visual_review_03": []
+  }
+}

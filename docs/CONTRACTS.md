@@ -165,3 +165,11 @@ T168只支持已证ASCII字母数字2–12B，固定原三源与canonical词表d
 T169四类×三完整静态预览只a0/d0/s0，原hb/he/hh图层与555/565路径，生成web/character-creation；build_preview整合两构建器，原源hash必须匹配。Windows显示模式/控件几何尚未对照。
 CharacterCreationUI.onTemplates严格{epoch,selection_id}读同Manager03；onCreate未提供时禁提交。未来提交形状{epoch,selection_id,slot,type,head,attributes:{str,dex,aim,luck},name,request_id}，安全UUID、点数全分完才可发，HTTPresolve不代表创建；creation_operation={epoch,selection_id,request_id,status,slot}状态只当前请求接收，未知不重发，slot_occupied锁该槽直到新selection_id/epoch。已有选角UI在模板loading/unavailable/未知状态禁确认，cancel仍可。
 T171 CharacterCreationIntent只是纯27B编码/结果锁存，不持活Manager/全局重发锁。05未知/异常后owner必须finish_unconfirmed；created_unverified+listed仅05和02内存旁证，不能当SQL耐久成功。owner需共享锁及写前/await后重验client/epoch/selection_id/模板/空槽，保证单一在途，恢复不得重发；准备快照失效需owner丢弃。T172审查及root真实固定policy正向assets通过，未接05实服。
+
+
+## T178–T182 创建提交接线（工作树实施，尚无实际05）
+POST /api/characters/create严格既有草稿body；共享request_lock内用当前完整02/03与固定policy重建CharacterCreationIntent，前端不提供base/budget。仅纯验证在任何queue前失败返回{status:not_submitted,message}，不当创建成功；重复/旧身份/网络/协议错误仍不能当未发送。
+GameClient.queue_selection_creation同步预留当前Manager唯一命令；唯一reader在Connection写锁内同步guard并mark_sending，再write原27B。03/05发送与响应分别有界；0后发送真实02，完整列表严格匹配后更新characters，取消await旧selector清理并启动新selector，产生新selection_id。1/2明确拒绝不请求02；同Manager不再queue任何创建。所有收包仍唯一reader，partial帧转移06、09总数64，未知/错序fail closed。finally即使command.close callback抛错也清理所有自身任务。
+Session on_change只当前owner投影selection.creation_operation；HTTP waiter shield并await后重核，成功02换代后可拒绝旧HTTP，不能用它更改新列表。当前创建未完成阻select，明确拒绝可选已有角色；cancel不撤销可能已送05。creation_previous只旧未知跨登录锁新创建，不锁新lobby旧角色；creation_last_result为旧created_unverified+listed旁证，绝不称saved；sameepoch仍同Manager不可再建。creation_unavailable仅禁创建。
+可选CreationJournal固定RUNTIME/character-creation-journal.json：queue prepared、实际write前pending同步0600临时文件flush/fsync/replace/dirfsync，非阻塞flock+磁盘CAS；所有失败终止写。启动pending归unknown且不改盘，水位推进epoch/selectionserial避免旧页面身份复用。损坏不当空记录，旧角色仍可用。单条记录不是SQL保存/全历史request去重/自动业务恢复；未知不可手删重发。
+网页正常onCreate已接live.post，只有当前本地pending且无更强权威状态的not_submitted可保稿解除本地等待；HTTP其他成功不冒充结果。权威unconfirmed终态锁存，普通HTTP未知可被真实结果澄清。同Manager已接受任何意图则不再准备；新登录后known结果可新建，旧未知/记录损坏继续禁创建。分点完成提示已修正。
