@@ -73,6 +73,29 @@ class DeploymentTests(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 check.validate_npcs(bad)
 
+    def test_fixed_field_diagnostics_never_publish_configuration(self):
+        vectors = (([[65536,4,57,0,0]], 'idx_domain', 'idx', 65536),
+                   ([[1,4,57,0,0],[1,4,57,0,0]], 'idx_order_or_duplicate', 'idx', 1),
+                   ([[1,2,57,0,0]], 'type_mismatch', 'type', 2),
+                   ([[1,4,58,0,0]], 'zone_mismatch', 'birth_zone_idx', 58),
+                   ([[1,4,57,256,0]], 'coordinate_domain', 'birth_zone_x', 256),
+                   ([[1,4,57,0,256]], 'coordinate_domain', 'birth_zone_y', 256))
+        for rows, reason, field, value in vectors:
+            with self.subTest(reason=reason,field=field):
+                self.load.return_value = dict(system_user='SECRET',system_password='SECRET',
+                                              db_user='SECRET',db_password='SECRET')
+                self.console.side_effect = responses(rows)
+                with self.assertRaises(check.NPCValidationError): self.inspect()
+                diagnostic=self.result['configuration_diagnostic']
+                self.assertEqual((diagnostic['reason'],diagnostic['field'],diagnostic['value']),
+                                 (reason,field,value))
+                self.assertEqual(self.result['inspection_stage'],'configuration_validation')
+                self.assert_no_claims()
+        for rows in (None, [['SECRET',4,57,0,0]], [[1,4,57,1<<80,0]]):
+            with self.assertRaises(check.NPCValidationError) as caught: check.validate_npcs(rows)
+            self.assertNotIn('SECRET',json.dumps(caught.exception.diagnostic))
+            self.assertNotIn(str(1<<80),json.dumps(caught.exception.diagnostic))
+
     def test_image_set_is_exact_and_mandatory_before_sql(self):
         original = responses()[0]['fingerprints']
         bad_rows = [original[:-1], original + original[:1], [original[0]] * 3]

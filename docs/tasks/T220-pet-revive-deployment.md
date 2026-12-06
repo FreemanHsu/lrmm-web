@@ -45,3 +45,6 @@ python3 -B tools/check_pet_revive_deployment.py \
 运行 `python3 -B -m unittest discover -s tests/unit -p test_pet_revive_deployment.py -v`：30 tests PASS。测试将 HTTP、凭据加载、console/SSH/socket 全部 mock；适配器协议用内存 FakeSocket覆盖真实函数。覆盖六次offline采样、14处源码门禁、空/64/超限行、类型/范围/排序/重复、固定三映像、未知prompt不发exit、异常后确认shell再退出、logout未确认、传输上界、脱敏、CLI全部授权门禁与输出路径。另仅执行 `--print-source-digest` 离线摘要模式，摘要在交付消息提供；没有真实探针执行。
 
 状态：本地实现待root独立验收；无实际057/type4配置、税或实服交易证据。
+
+## Root 首轮实际失败与最小诊断补丁
+04e64d8/摘要99250a…1150实际01两console完成并退出、五次offline5/close4采样一致，失败发生在配置本地校验或最后source guard前；8源当前指纹均一致。原报告未保留配置行，因此不能推测字段或放宽限制。root仅新增固定失败枚举、字段名和单个u32范围数字诊断（无原行/异常文本），并将source_guard/配置校验阶段独立记录。该数字仅固定公开NPC配置失败值，绝非已验配置；全部原门禁保留，下一次执行另冻结并登记。失败原报告保留evidence/t220-pet-revive-deployment-01.json。

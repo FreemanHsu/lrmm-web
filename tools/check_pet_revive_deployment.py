@@ -54,15 +54,36 @@ def source_fingerprints():
     return {name: sha(no_symlink(ROOT / name).read_bytes()) for name in names}
 
 
+class NPCValidationError(ValueError):
+    """Only fixed field names and bounded numeric SQL diagnostics escape."""
+    def __init__(self, reason, row_index=None, field=None, value=None):
+        super().__init__('NPC configuration validation failed')
+        self.diagnostic = {'reason': reason}
+        if row_index is not None:
+            self.diagnostic['row_index'] = row_index
+        if field is not None:
+            self.diagnostic['field'] = field
+        if type(value) is int and 0 <= value <= 0xffffffff:
+            self.diagnostic['value'] = value
+
+
 def validate_npcs(rows):
-    require(type(rows) is list and len(rows) <= MAX_ROWS, 'Invalid configuration size')
+    if type(rows) is not list or len(rows) > MAX_ROWS:
+        raise NPCValidationError('row_count_or_type')
     clean, previous = [], -1
-    for row in rows:
-        require(type(row) is list and len(row) == 5 and all(type(v) is int for v in row),
-                'Invalid numeric row')
+    for position, row in enumerate(rows):
+        if type(row) is not list or len(row) != 5 or not all(type(v) is int for v in row):
+            raise NPCValidationError('row_shape', position)
         idx, kind, zone, x, y = row
-        require(previous < idx < 65536 and idx >= 0 and kind == 4 and zone == 57
-                and 0 <= x <= 255 and 0 <= y <= 255, 'Unsupported or unordered row')
+        checks = ((0 <= idx < 65536, 'idx_domain', 'idx', idx),
+                  (previous < idx, 'idx_order_or_duplicate', 'idx', idx),
+                  (kind == 4, 'type_mismatch', 'type', kind),
+                  (zone == 57, 'zone_mismatch', 'birth_zone_idx', zone),
+                  (0 <= x <= 255, 'coordinate_domain', 'birth_zone_x', x),
+                  (0 <= y <= 255, 'coordinate_domain', 'birth_zone_y', y))
+        for valid, reason, field, value in checks:
+            if not valid:
+                raise NPCValidationError(reason, position, field, value)
         previous = idx
         clean.append(dict(zip(FIELDS, row)))
     return clean
@@ -227,6 +248,7 @@ def run_console(credentials, operation):
 
 def inspect(result, expected_sources, setup_doc):
     def guard():
+        result['inspection_stage'] = 'source_guard'
         require(source_fingerprints() == expected_sources, 'Source drift')
 
     def sample(label):
@@ -257,7 +279,13 @@ def inspect(result, expected_sources, setup_doc):
     try:
         guard()
         images = validate_images(read('images', 'fingerprints'))
-        npcs = validate_npcs(read('configuration', 'tabular_rows'))
+        rows = read('configuration', 'tabular_rows')
+        result['inspection_stage'] = 'configuration_validation'
+        try:
+            npcs = validate_npcs(rows)
+        except NPCValidationError as error:
+            result['configuration_diagnostic'] = dict(error.diagnostic)
+            raise
         sample('offline_after')
         end = source_fingerprints()
         require(end == expected_sources, 'Source drift at completion')
