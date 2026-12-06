@@ -21,3 +21,5 @@ web/*
 !web/navigation.js
 !web/player.js
 !web/world-player.js
+
+!web/avatar.js

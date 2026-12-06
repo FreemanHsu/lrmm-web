@@ -40,7 +40,7 @@
 |B05 NPC生命周期|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 tools/build_world.py; tools/build_gameplay_assets.py; gateway/entry.py; web/world-player.js|AN/INA/XMP/SCT/渲染|部分支持|待/待/待/待/待|仅已有局部实现，完整行为及当前实服验收待补|
 |B06 其他玩家生命周期|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 tools/build_world.py; tools/build_gameplay_assets.py; gateway/entry.py; web/world-player.js|AN/INA/XMP/SCT/渲染|未调查|待/待/待/待/待|无验收证据；保留范围，先查原版/服务端启用|
 |B07 怪物与宠物生命周期|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 tools/build_world.py; tools/build_gameplay_assets.py; gateway/entry.py; web/world-player.js|AN/INA/XMP/SCT/渲染|部分支持|待/待/待/待/待|仅已有局部实现，完整行为及当前实服验收待补|
-|B08 角色类型与实际装备外观|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 tools/build_world.py; tools/build_gameplay_assets.py; gateway/entry.py; web/world-player.js|AN/INA/XMP/SCT/渲染|部分支持|待/待/待/待/待|仅已有局部实现，完整行为及当前实服验收待补|
+|B08 角色类型与实际装备外观|0x66 type + 0x68装备slot1/3选择资源|原EXE/INA/SCT定位见[T002](research/appearance-mapping.md)；hb018/hw024动态层已还原|精确组合缓存/实际图集/缺失明确占位|部分支持|72组合离线/未知组合拒绝/异步取消/实服重连通过/装备保存沿用T005|[T007](tasks/T007-avatar-build.md)；当前type0实服装备匹配通过；颜色、其他type及原版画面对比未完成|
 |B09 坐骑与外观组合|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 tools/build_world.py; tools/build_gameplay_assets.py; gateway/entry.py; web/world-player.js|AN/INA/XMP/SCT/渲染|未调查|待/待/待/待/待|无验收证据；保留范围，先查原版/服务端启用|
 |B10 动作方向与战斗表现|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 tools/build_world.py; tools/build_gameplay_assets.py; gateway/entry.py; web/world-player.js|AN/INA/XMP/SCT/渲染|部分支持|待/待/待/待/待|仅已有局部实现，完整行为及当前实服验收待补|
 |B11 特效与投射物|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 tools/build_world.py; tools/build_gameplay_assets.py; gateway/entry.py; web/world-player.js|AN/INA/XMP/SCT/渲染|未调查|待/待/待/待/待|无验收证据；保留范围，先查原版/服务端启用|

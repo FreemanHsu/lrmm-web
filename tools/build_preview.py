@@ -10,6 +10,8 @@ if __name__ == '__main__':
     build_world('111')
     build_world('112')
     build_gameplay()
+    from build_supported_avatars import build as build_avatars
+    build_avatars()
     render()
     from stage_evidence import stage
     stage()

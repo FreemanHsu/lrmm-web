@@ -1,0 +1,50 @@
+{
+  "actual_server": true,
+  "commit": "e188c9b844698dd6c11c7033b0afa60b8292940f",
+  "source_sha256": {
+    "web/avatar.js": "17f2a9fd88741a20d292cc2c1db6e1d8a971b56c8004be6c4d670a408bd934cc",
+    "web/world-player.js": "b20f0d8dfe4bb153d3f791db450fecf55c76117e1f358bf7008be3a448b76901",
+    "tools/build_supported_avatars.py": "de585c76f572a5f2f68c802157fcb05a745abd195eacc59278432f224f4c1abc",
+    "tools/build_avatar.py": "e131846c07a3b661b40ebd9568277f62ca02e71960328e531260ec4a1ec9cfd9"
+  },
+  "selected": {
+    "key": "type0-hb018-hw024-a9001-w9315",
+    "equipment": {
+      "weapon": {
+        "item": 9315,
+        "item_type": 1,
+        "image_number": 25
+      },
+      "armor": {
+        "item": 9001,
+        "item_type": 1,
+        "image_number": 18
+      }
+    },
+    "anchor": [
+      82,
+      120
+    ],
+    "width": 164
+  },
+  "real_player_type": 0,
+  "appearance_effect_id": 17,
+  "map": "112",
+  "cell": [
+    36,
+    178
+  ],
+  "recovery_epochs": [
+    7,
+    8
+  ],
+  "inventory_unchanged": true,
+  "ended_offline": true,
+  "status": "passed",
+  "js_errors": [],
+  "limits": [
+    "equipment art mapped; source colors only",
+    "effect, mounts and attack timing are not accepted",
+    "no new original-client screenshot comparison"
+  ]
+}

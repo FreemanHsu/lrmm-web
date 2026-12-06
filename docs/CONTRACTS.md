@@ -10,3 +10,9 @@
 - 全部真实操作由主 agent 登记单一操作权；其他 agent 禁止登录、操纵角色、关连接和重启网关。
 - 本批研究共享只读基线，报告文件独占；后续并行实现优先独立 worktree，共同接口由主 agent 顺序集成。
 - 新任务先读 CURRENT、CONTRACTS 与对应任务文件；研究任务完成仅待验收。
+
+## 已集成背包意图
+`POST /api/inventory/move`: epoch、request_id、source_slot、target_slot、expected完整源记录；仅整堆→空槽。锁内重验epoch/快照/目标空闲；同ID不重发。同一会话最多保存256个ID，达到上限提示重登。实际协议无事务ID，仅双槽或全量状态后置条件确认，超时/不一致重登取全量。此时阻止拾取/新背包操作；旧操作不跨epoch重放。
+
+## 当前外观缓存
+`tools/build_supported_avatars.py`默认从已审核非认证历史fixture构建组合；运行中按 `type:weaponItem:armorItem` 精确选择，缺失明确占位。图块宽高和anchor来自生成元数据（当前164×160/[82,120]），禁止写死160裁切。异步加载用当前session/stream有效性校验；颜色/效果/坐骑边界见T002/T008。

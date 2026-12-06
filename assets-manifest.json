@@ -1,5 +1,5 @@
 {
-  "description": "Local generated cache from the validated 2026-12-06 prototype; original game files and generated art are not versioned.",
+  "description": "Verified local generated cache: original baseline plus evidenced type-0 equipment avatar; raw game files and generated art are not versioned.",
   "files": {
     "animations.js": {
       "bytes": 464744,
@@ -180,6 +180,18 @@
     "world.json": {
       "bytes": 622407,
       "sha256": "35115855f3ada449b23e122ab2ccf696e8b5a5ea2c7c51bbe2e9ad5963ba9b6c"
+    },
+    "avatar-assets.js": {
+      "bytes": 30060,
+      "sha256": "2c09d4cbbfdf53d0eeed4c2c33b075bfc34fb9454d591f040180d3b7cdfd668a"
+    },
+    "appearance/type0-hb018-hw024-a9001-w9315/atlas.png": {
+      "bytes": 2806074,
+      "sha256": "14838db062b07d5d976ca5959b66173e7081a4fb83cb53c40dbf5f66801b9cc2"
+    },
+    "appearance/type0-hb018-hw024-a9001-w9315/avatar.json": {
+      "bytes": 3763224,
+      "sha256": "0bb51eccd0f8b33697bdf4981ac99e8f2b254a51259b515487652142f4e712b0"
     }
   }
 }

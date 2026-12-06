@@ -22,7 +22,7 @@ sub-agent 只改隔离 worktree 的 gateway/inventory_ops.py、tests/unit/test_i
 ## 主agent集成与验收 · 2026-12-06
 协议模块5ce4fa7审查后集成为faead63；HTTP/UI/恢复修复提交9772a90。40 Python和全部默认JS通过，无跳过；离线浏览器选择/取消/无乐观资产变更/断线禁用通过。
 实服Chrome：HP补充药水3704，槽18×988→空槽79→原槽18；源/目标真实0x85确认，刷新复用会话；移走后重登与恢复后重登，全部19背包槽和11装备的item/count/slot/option/synergy一致。取消不发送83；占用目标本地拒绝；重复HTTP请求不重复发83；旧epoch请求拒绝。
-实际恢复实验：收到源槽第一条8500式更新后（实际body 851200，槽18）立即中断本测试自有连接并停止后续读取；当时操作仍pending；自动重登入图重建完整目的槽物品，无83重发；恢复原槽再重登，全部资产一致。具体原包见t005-inventory-recovery.json，不使用此描述代替原始字节。
+实际恢复实验：收到源槽第一条0x85清空更新后（实际body 851200，槽18）立即中断本测试自有连接并停止后续读取；当时操作仍pending；自动重登入图重建完整目的槽物品，无83重发；恢复原槽再重登，全部资产一致。具体原包见t005-inventory-recovery.json，不使用此描述代替原始字节。
 两次正常下线后只读SQL核对30条全部相等。首个SQL比较工具把装备socket_type误写1，实际及既有test_gameplay_final.py都是2；确认是校验映射假设错误，没有实际资产差异。修正后重新SELECT通过。保留原失败输出于var/inventory-live/sql-first-comparison.json。
 证据：docs/evidence/t005-inventory-{live,recovery,sql,ui}.json及restored.png，提交/文件指纹在报告内。
 状态：部分支持；整堆→空槽的正常、取消、本地拒绝、防重、实际断线、刷新及持久化已验收；服务端内部锁/死亡等拒绝未实际诱发。拆分/合并/交换仍未开放，不当作完成。最终arlen1707在112/(36,178)，HP药水18×988，槽79空；6162槽5×1、107槽6×3未变；已正常下线。

@@ -14,3 +14,5 @@
 
 ## 共同约束
 基线 143063a；主仓库 /Users/jun/Repos/lrmm-web；研究来源 /Users/jun/Documents/lrmm 只读。必读 README.md、docs/ARCHITECTURE.md、docs/PROGRESS.md、docs/VALIDATION.md 及 docs/CONTRACTS.md。尚无适用 AGENTS.md。首批是限定输出的静态调查，不改公共代码、不提交、不切分支、不写生成缓存；文件归属互斥。不得登录、移动、攻击、下线、重启网关、注入故障、读取输出凭据、改库或修改原项目。真实服唯一调度者主 agent。结论须定位文件/函数/地址、区分事实和推测；记录原文件 SHA-256、离线验证命令、未验证边界。完成后只标待验收，由主 agent 审查。
+
+主agent审查：已核对限定研究/复核交付与相关代码/证据；研究交付接受，功能实现/实服覆盖仍以FEATURES及对应实施任务为准，不把研究通过视为功能完成。
