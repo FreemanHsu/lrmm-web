@@ -68,7 +68,7 @@ class LiveConnection {
    this.metrics.push({request_id:e.request_id,rtt_ms:e.rtt_ms,received_ms:e.received_ms,server_tick:e.deadline});this.metrics=this.metrics.slice(-40);
   }
   if(e.type==='update'&&this.ready){this.targets.set(e.slot,e.target);this.onUpdate(e);this.pending.delete(e.slot);this.received.push({...e,applied_bridge_ms:this.bridgeNow()});this.received=this.received.slice(-200)}
-  else if(['entity','entity_removed','entity_state','speed','dialog','inventory','inventory_delta','inventory_operation','system_message','drop','drop_removed','pickup','pickup_requested','pickup_unconfirmed','combat','vitals','attack_requested','attack_stopped'].includes(e.type)&&this.ready)this.onEvent(e);
+  else if(['entity','entity_removed','entity_state','speed','dialog','npc_session','inventory','inventory_delta','inventory_operation','system_message','drop','drop_removed','pickup','pickup_requested','pickup_unconfirmed','combat','vitals','attack_requested','attack_stopped'].includes(e.type)&&this.ready)this.onEvent(e);
  }
  serverNow(){const a=this.clockAnchor;return a?(a.server_tick+this.bridgeNow()-a.received_ms+(a.source==='map_entry'?0:a.rtt_ms/2))>>>0:0}
  async move(targets){

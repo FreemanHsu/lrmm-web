@@ -9,6 +9,9 @@ from protocol import movement,decode_update
 from gameplay import inventory_entry,inventory_delta,ground_entry,attack_request,attack_event
 from inventory_ops import InventoryMove,move_request
 from consumables import HpItemUse,hp_use_request
+from npc import npc_request,system_message
+from dialogs import DialogSession
+from npc_policy import POLICY,capabilities
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
@@ -19,7 +22,7 @@ class StandaloneBridge(Bridge):
   self.desired=False;self.ready=False;self.retry=0;self.seen=set();self.loaded=False
   self.packet_counts={};self.fault_until=0;self.request_lock=asyncio.Lock();self.move_timeout=None
   self.dropped_old_updates=0;self.characters=[]
-  self.transition=None;self.transitions=[];self.dialog=None
+  self.transition=None;self.transitions=[];self.dialog=None;self.dialog_session=DialogSession()
   self.capture_packets=capture_packets
   self.inventory_intent=None;self.inventory_requests={}
  def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
@@ -33,7 +36,7 @@ class StandaloneBridge(Bridge):
    'latest':list(self.latest.values()),'bridge_ms':now(),'map':self.world['map']if self.world else None,
    'delay_ms':self.delay_ms,'pending':self.pending,'metrics':self.metrics[-40:],
    'last_event_id':self.serial,'dropped_old_updates':self.dropped_old_updates,
-   'transition':self.transition,'transitions':self.transitions,'dialog':self.dialog,'packet_counts':self.packet_counts,
+   'transition':self.transition,'transitions':self.transitions,'dialog':self.dialog,'npc_session':self.dialog_session.view(),'npc_capabilities':capabilities(),'packet_counts':self.packet_counts,
    'transport':{'zone_port':getattr(self.client,'zone_port',None),'zone_connections':getattr(self.client,'zone_connections',0),'handoffs':getattr(self.client,'handoffs',[])}}
  def trace(self,direction,role,opcode,size):
   # No packet contents, session IDs, passwords, or tickets in logs/API.
@@ -47,6 +50,7 @@ class StandaloneBridge(Bridge):
   if self.runner:
    self.runner.cancel();await asyncio.gather(self.runner,return_exceptions=True);self.runner=None
   self.client=None;self.world=None;self.latest={};self.metrics=[];self.delay_ms=0
+  self.dialog=None;self.dialog_session=DialogSession()
   self.set_phase('offline')
  async def run_session(self):
   failures=0
@@ -55,7 +59,7 @@ class StandaloneBridge(Bridge):
    self.epoch+=1;self.world=None;self.latest={};self.metrics=[];self.seen=set();self.loaded=False
    self.packet_counts={};self.pending=None;self.ready=False
    self.inventory_intent=None;self.inventory_requests={}
-   self.dialog=None;self.transition=None
+   self.dialog=None;self.dialog_session=DialogSession();self.transition=None
    async def packet(b,t):
     if self.client is client:await self.on_packet(b,t)
    client=GameClient(packet,self.set_phase,self.trace);self.client=client
@@ -79,7 +83,7 @@ class StandaloneBridge(Bridge):
   if self.transition and not self.loaded:return
   self.transition={'from_map':self.world['map']if self.world else None,'started_ms':t,'previous_epoch':self.epoch}
   self.epoch+=1;self.world=None;self.latest={};self.seen=set();self.loaded=False;self.metrics=[];self.dialog=None
-  self.inventory_intent=None;self.inventory_requests={}
+  self.inventory_intent=None;self.inventory_requests={};self.dialog_session=DialogSession()
   self.set_phase('transitioning');self.emit('map_leave',**self.transition)
  async def on_packet(self,b,t):
   # Non-authentication fixtures for reproducible map/visibility parser checks.
@@ -103,7 +107,9 @@ class StandaloneBridge(Bridge):
     slot=pet['slot']+1;cell=self.world['player']['cell']
     self.latest[slot]={'slot':slot,'cell':cell,'target':cell,'budget':pet['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0}
   elif op in (0x6a,0x6b,0x6c) and self.world:
-   e=entity_entry(b);e['received_ms']=t;self.world['entities'][e['key']]=e
+   e=entity_entry(b);e['received_ms']=t;previous=self.world['entities'].get(e['key'])
+   if e['kind']==5 and previous and previous['resource']!=e['resource']:self.invalidate_npc(e['key'])
+   self.world['entities'][e['key']]=e
    self.emit('entity',entity=dict(e))
   elif op==0x78 and self.world:
    motion=entity_motion(b);e=self.world['entities'].get(motion['key'])
@@ -121,6 +127,7 @@ class StandaloneBridge(Bridge):
    # 0x403040: same kind/id/direction packing as 0x6a, not ground-item opcode 0x71.
    key=f'{identity>>13}:{(identity>>3)&1023}';self.world['entities'].pop(key,None);self.emit('entity_removed',key=key)
    if self.world['combat']['target']==key:self.world['combat']['target']=None
+   self.invalidate_npc(key)
   elif op==0x68 and self.world:
    self.world['inventory']=inventory_entry(b)
    self.world['initial_sections'][hex(op)]={'bytes':len(b)-1,'payload_hex':b[1:].hex()}
@@ -164,10 +171,14 @@ class StandaloneBridge(Bridge):
     if index==12:actor['max_hp']=value
     self.emit('vitals',actor_kind=kind,index=index,value=value,entity_id=actor.get('id'))
     if kind==3 and index==10:self.observe_item_hp(value)
-  elif op==0xf3 and b==bytes.fromhex('f3050000') and self.world:
-   self.emit('system_message',message_id=5,message='服务器返回系统提示（ID 5）；物品结果仍以服务器同步为准。')
+  elif op==0xf3 and self.world:
+   message=system_message(b)
+   self.emit('system_message',**message,message=f"服务器系统提示 {message['message_id']}"+(f"（参数 {message['args']}）" if message['args'] else '')+'；操作结果仍以服务器同步为准。')
   elif op==0xa7 and self.world:
-   self.dialog=npc_dialog(b);self.emit('dialog',dialog=self.dialog)
+   parsed=npc_dialog(b);entity=self.world['entities'].get(f"5:{parsed['npc']}")
+   result=self.dialog_session.receive(parsed,entity['resource'] if entity else None)
+   if result is not None:self.publish_dialog(result)
+   else:self.emit('npc_ignored',npc=parsed['npc'],reason='No matching visible pending dialog')
   elif op==0xbc and len(b)==33 and b[1]==3 and self.world:
    self.world['player'].update(stats=list(struct.unpack_from('<14H',b,2)),hp=int.from_bytes(b[22:24],'little'),max_hp=int.from_bytes(b[26:28],'little'),budget=b[-1])
    if 0 in self.latest:self.latest[0]['budget']=b[-1]
@@ -212,6 +223,7 @@ class StandaloneBridge(Bridge):
    if epoch is not None and epoch!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
    if not self.ready or not self.client:raise ValueError('独立会话尚未完成入图')
    if self.pending:raise ValueError('等待上一条服务器确认')
+   if self.dialog_session.pending or self.dialog_session.uncertain:raise ValueError('请等待NPC对话结果同步')
    slots=sorted(self.latest)
    if len(targets)!=len(slots) or any(not isinstance(p,list)or len(p)!=2 for p in targets):raise ValueError('实体数量与当前入图状态不符')
    payload=movement(targets)
@@ -266,6 +278,7 @@ class StandaloneBridge(Bridge):
     if (kind,obj.get('source_slot'),obj.get('target_slot'),obj.get('expected'))!=(previous.get('kind','move'),previous['source_slot'],previous.get('target_slot'),previous['item']):raise ValueError('操作编号已用于另一请求')
     return copy.deepcopy(previous)
    if self.inventory_intent:raise ValueError('正在等待背包操作确认')
+   if self.dialog_session.pending or self.dialog_session.uncertain:raise ValueError('请等待NPC对话结果同步')
    if len(self.inventory_requests)>=256:raise ValueError('本次会话操作较多，请重新登录后继续整理')
    if self.world['pickup_pending']:raise ValueError('请等待拾取结果再整理背包')
    source,target=obj.get('source_slot'),obj.get('target_slot')
@@ -302,9 +315,62 @@ class StandaloneBridge(Bridge):
      self.finish_inventory('unconfirmed');self.reconcile_inventory()
    self.task(expire())
    return copy.deepcopy(self.inventory_requests[request_id])
+ def publish_dialog(self,result=None):
+  self.dialog=copy.deepcopy(self.dialog_session.dialog)
+  self.emit('npc_session',state=self.dialog_session.view(),result=result)
+  self.emit('dialog',dialog=copy.deepcopy(self.dialog))
+ def invalidate_npc(self,key):
+  flow=self.dialog_session;active=flow.pending or flow.dialog
+  if not active or key!=f"5:{active['npc']}":return
+  if flow.pending:
+   result=flow.expire(flow.pending['request_id']);self.publish_dialog(result);self.reconcile_inventory()
+  else:flow.close();self.publish_dialog()
+ async def npc_action(self,path,obj):
+  async with self.request_lock:
+   if obj.get('epoch')!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
+   if not self.ready or not self.world or not self.client:raise ValueError('请等待重新入图')
+   flow=self.dialog_session
+   if path=='/api/npc/close':
+    # Closing only hides the local conversation; an in-flight request stays owned.
+    active=flow.pending or flow.dialog
+    if active and obj.get('request_id')!=active['request_id']:raise ValueError('旧对话已失效，不能关闭新窗口')
+    flow.close();self.publish_dialog();return {'closed':True}
+   if not isinstance(obj.get('npc_key'),str) or type(obj.get('expected_resource'))is not int:raise ValueError('无效NPC身份')
+   entity=self.world['entities'].get(obj.get('npc_key'))
+   if not entity or entity['kind']!=5 or entity['resource']!=obj.get('expected_resource'):raise ValueError('NPC已离开或身份已变化')
+   policy=POLICY.get(entity['resource'])
+   if not policy:raise ValueError('此NPC服务尚未完成行为核验')
+   choice=1 if path=='/api/npc/open' else obj.get('choice')
+   revision=None if path=='/api/npc/open' else obj.get('revision')
+   npc_request(entity['id'],choice)
+   if path=='/api/npc/select' and (revision is None or choice not in policy['choices']):raise ValueError('此选项的结果尚未完成核验')
+   if self.inventory_intent or self.world['pickup_pending']:raise ValueError('请等待物品操作结果')
+   if self.pending or self.world['combat']['target']:raise ValueError('请先停止移动和战斗')
+   movement_state=self.latest[0];clock=self.world['clock']
+   server_now=int(clock['server_tick']+now()-clock['received_ms'])&0xffffffff
+   if movement_state['cell']!=movement_state['target'] and ((server_now-movement_state['deadline'])&0xffffffff)>=0x80000000:raise ValueError('请等待角色实际到达后对话')
+   position=movement_state['target']
+   if max(abs(position[i]-entity['cell'][i])for i in (0,1))>16:raise ValueError('请靠近NPC后对话')
+   result,send=flow.request(obj.get('request_id'),entity['id'],entity['resource'],choice,revision)
+   if not send:return result
+   self.publish_dialog(result);epoch,client=self.epoch,self.client;request_id=result['request_id']
+   try:await asyncio.wait_for(client.send(npc_request(entity['id'],choice)),3)
+   except (OSError,ProtocolError,TimeoutError):
+    if self.epoch!=epoch or self.client is not client or self.dialog_session is not flow:raise ValueError('会话已变化，旧对话已失效')
+    uncertain=flow.expire(request_id)
+    if uncertain:self.publish_dialog(uncertain);self.reconcile_inventory()
+    return copy.deepcopy(flow.requests[request_id])
+   if self.epoch!=epoch or self.client is not client or self.dialog_session is not flow:raise ValueError('会话已变化，旧对话已失效')
+   async def expire():
+    await asyncio.sleep(3)
+    if self.epoch==epoch and self.client is client and self.dialog_session is flow:
+     uncertain=flow.expire(request_id)
+     if uncertain:self.publish_dialog(uncertain);self.reconcile_inventory()
+   self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
-  if path in ('/api/move','/api/teleporter','/api/attack','/api/stop','/api/pickup','/api/inventory/move','/api/inventory/use-hp') and obj.get('epoch')!=self.epoch:
+  if path in ('/api/move','/api/teleporter','/api/attack','/api/stop','/api/pickup','/api/inventory/move','/api/inventory/use-hp','/api/npc/open','/api/npc/select','/api/npc/close') and obj.get('epoch')!=self.epoch:
    raise ValueError('地图或会话已变化，请重新同步后操作')
+  if path in ('/api/npc/open','/api/npc/select','/api/npc/close'):return await self.npc_action(path,obj)
   if path=='/api/move':return await self.send_move(obj['targets'],epoch=obj['epoch'])
   if path=='/api/inventory/move':return await self.move_inventory(obj)
   if path=='/api/inventory/use-hp':return await self.move_inventory(obj,'use_hp')
@@ -312,6 +378,7 @@ class StandaloneBridge(Bridge):
    async with self.request_lock:
     if obj.get('epoch')!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
     if not self.ready or not self.world or not self.client:raise ValueError('请等待重新入图')
+    if self.dialog_session.pending or self.dialog_session.uncertain:raise ValueError('请等待NPC对话结果同步')
     if path=='/api/attack':
      key=obj.get('target');e=self.world['entities'].get(key)
      if not e or e['kind']!=4 or e['status']==1 or e.get('hp')==0:raise ValueError('目标已死亡或离开视野')
@@ -343,18 +410,14 @@ class StandaloneBridge(Bridge):
     self.task(expire_pickup());return {'sent':True}
   if path=='/api/teleporter':
    if not self.ready or not self.world or self.world['map']!='057':raise ValueError('请先进入 057 马吉利塔')
-   if self.pending:raise ValueError('请等待移动确认')
    npc=next((e for e in self.world['entities'].values()if e['kind']==5 and e['resource']==283),None)
    if not npc:raise ValueError('请先走到瞬移能手附近 (159,101)')
-   target=self.latest[0]['target']
-   if max(abs(target[i]-npc['cell'][i])for i in (0,1))>12:raise ValueError('请靠近瞬移能手')
    choice=obj.get('choice',1)
-   if choice==2:
-    if not self.dialog or self.dialog['npc']!=npc['id'] or not any(o['id']==2 and '雪地' in o['text']for o in self.dialog['options']):raise ValueError('请先读取真实传送对话')
-   elif choice!=1:raise ValueError('本轮仅验证布迈雪地传送')
-   await self.client.send(struct.pack('<BHH',0xa6,npc['id'],choice))
-   self.emit('npc_request',npc=npc['id'],choice=choice)
-   return {'sent':True}
+   if type(choice)is not int or choice not in (1,2):raise ValueError('当前已验证此NPC的打开和布迈雪地传送')
+   intent={'epoch':obj.get('epoch'),'request_id':obj.get('request_id') or f'legacy-{self.serial+1}',
+           'npc_key':npc['key'],'expected_resource':npc['resource']}
+   if choice==2:intent.update(choice=2,revision=self.dialog_session.dialog.get('revision') if self.dialog_session.dialog else None)
+   return await self.npc_action('/api/npc/open' if choice==1 else '/api/npc/select',intent)
   if path=='/api/login':await self.login();return {'started':True,'epoch':self.epoch}
   if path=='/api/logout':await self.logout();return {'offline':True}
   if path=='/api/fault':

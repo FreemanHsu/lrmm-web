@@ -1,0 +1,47 @@
+{
+  "read_only": true,
+  "query": "SELECT ORDINAL_POSITION,CONCAT('NPC_COL_',COLUMN_NAME) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='S_Data' AND TABLE_NAME='s_npc' ORDER BY ORDINAL_POSITION;",
+  "columns": [
+    {
+      "ordinal": 1,
+      "name": "idx"
+    },
+    {
+      "ordinal": 2,
+      "name": "name"
+    },
+    {
+      "ordinal": 3,
+      "name": "type"
+    },
+    {
+      "ordinal": 4,
+      "name": "birth_zone_idx"
+    },
+    {
+      "ordinal": 5,
+      "name": "birth_zone_x"
+    },
+    {
+      "ordinal": 6,
+      "name": "birth_zone_y"
+    },
+    {
+      "ordinal": 7,
+      "name": "move_zone_layernum"
+    },
+    {
+      "ordinal": 8,
+      "name": "sell_type"
+    },
+    {
+      "ordinal": 9,
+      "name": "sell_ratio"
+    },
+    {
+      "ordinal": 10,
+      "name": "barter_item_idx"
+    }
+  ],
+  "probe_sha256": "219e8c3971bd90c22aae76b5ff86c89ce24792477191d5c305b756db36df3a07"
+}

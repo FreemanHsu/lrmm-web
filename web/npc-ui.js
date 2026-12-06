@@ -1,0 +1,81 @@
+/* Generic server-dialog projection: text and option IDs never execute as code. */
+(function(root){
+'use strict';
+class NpcUI {
+ constructor(view){
+  this.v=view;this.world=null;this.flow={};this.capabilities={};this.selected=null;this.busy=false;this.generation=0;this.stateVersion=0;this.receipts=new Map();
+  this.$=id=>document.getElementById(id);
+  this.$('npc-list').onchange=e=>{this.selected=e.target.value||null;this.paint()};
+  this.$('npc-open').onclick=()=>this.run(()=>this.open());
+  this.$('npc-close').onclick=()=>this.run(()=>this.close());this.paint();
+ }
+ clear(){this.generation++;this.receipts.clear();this.world=null;this.flow={};this.selected=null;this.busy=false;this.status('连接变化，对话已失效。');this.paint()}
+ sync(state){this.generation++;this.receipts.clear();this.world=state.world;this.flow=state.npc_session||{};this.capabilities=state.npc_capabilities||{};this.selected=null;this.busy=false;this.status('靠近NPC后选择对话。');this.paint()}
+ status(text){this.$('npc-status').textContent=text}
+ async run(fn){
+  if(this.busy)return;const generation=this.generation,epoch=this.v.live.epoch,stateVersion=this.stateVersion;
+  const valid=()=>generation===this.generation&&epoch===this.v.live.epoch;
+  this.busy=true;this.paint();try{await fn()}catch(e){if(valid()&&stateVersion===this.stateVersion)this.status(e.message)}finally{if(valid()){this.busy=false;this.paint()}}
+ }
+ async post(path,body){
+  if(!this.v.live.ready)throw Error('请等待重新入图');
+  try{return await this.v.live.post(path,{...body,epoch:this.v.live.epoch})}catch(error){
+   // A late HTTP transport error cannot supersede the same request's A7 receipt.
+   if(path!=='/api/npc/close'&&this.receipts.has(body.request_id))return {status:this.receipts.get(body.request_id)};
+   throw error;
+  }
+ }
+ async open(){
+  const npc=this.world?.entities[this.selected];if(!npc||npc.kind!==5)throw Error('请选择当前可见NPC');
+  await this.post('/api/npc/open',{npc_key:npc.key,expected_resource:npc.resource,request_id:crypto.randomUUID()});
+ }
+ async select(option){
+  const d=this.flow.dialog;if(!d)throw Error('对话已失效');
+  await this.post('/api/npc/select',{npc_key:`5:${d.npc}`,expected_resource:d.resource,request_id:crypto.randomUUID(),revision:d.revision,choice:option.id});
+ }
+ async close(){
+  const active=this.flow.pending||this.flow.dialog;if(!active)return;
+  try{await this.post('/api/npc/close',{request_id:active.request_id})}catch(error){
+   const current=this.flow.pending||this.flow.dialog;
+   if(!current||current.request_id!==active.request_id||this.flow.pending?.closed)return;
+   throw error;
+  }
+ }
+ event(e){
+  if(e.type==='phase'&&e.phase!=='online'){this.clear();return}
+  if(e.type==='npc_session'){
+   this.stateVersion++;this.flow=e.state;
+   const status=e.result?.status;
+   if(['received','closed'].includes(status)){if(this.receipts.size>=256)this.receipts.delete(this.receipts.keys().next().value);this.receipts.set(e.result.request_id,status)}
+   this.status(status==='pending'?'正在等待NPC对话。':status==='received'?'已收到NPC对话；请选择可用选项或关闭。':status==='unconfirmed'?'未收到完整对话，正在重新同步；不会自动重发。':e.state.pending?.closed?'已关闭窗口，等待旧回复结束。':!e.state.dialog?'对话已关闭；未发送游戏取消包。':'');
+  }
+  this.paint();
+ }
+ pickAt(x,y){
+  if(!this.world||!this.v.live.ready)return false;
+  const hit=Object.values(this.world.entities).filter(e=>e.kind===5).map(n=>({n,p:WorldNavigation.gridToWorld(...n.cell)})).find(({p})=>Math.abs(p.x-x)<30&&y>p.y-70&&y<p.y+15);
+  if(!hit)return false;this.selected=hit.n.key;this.status('已选择NPC；靠近后点击“对话”。');this.paint();return true;
+ }
+ paint(){
+  const $=this.$,ready=!!this.world&&this.v.live.ready,d=this.flow.dialog,pending=this.flow.pending;
+  const npcs=Object.values(this.world?.entities||{}).filter(e=>e.kind===5).sort((a,b)=>a.id-b.id);
+  const signature=JSON.stringify(npcs.map(n=>[n.key,n.resource,n.cell]));
+  if(this.listSignature!==signature){this.listSignature=signature;$('npc-list').replaceChildren(new Option('请选择…',''),...npcs.map(n=>new Option(`NPC #${n.id} · 资源 ${n.resource} · (${n.cell})`,n.key)))}
+  if(!npcs.some(n=>n.key===this.selected))this.selected=null;$('npc-list').value=this.selected||'';
+  const npc=this.world?.entities[this.selected],canOpen=!!this.capabilities[npc?.resource]?.open;
+  $('npc-open').disabled=!ready||this.busy||!!pending||!!this.flow.uncertain||!canOpen;
+  $('npc-list').disabled=!ready||this.busy||!!pending;
+  $('npc-coverage').textContent=npc&&!canOpen?'此NPC服务尚未接入。':'当前开放已确认的对话；未完成核验的选项暂不可选。';
+  $('npc-dialog').hidden=!d&&!pending;
+  $('npc-text').textContent=d?.text|| (pending?.closed?'对话窗口已关闭，等待旧回复结束。':pending?'正在等待服务器…':'');
+  $('npc-close').disabled=!ready||this.busy||!(d||pending)||!!pending?.closed;
+  const options=(d?.options||[]).map(option=>{
+   const b=document.createElement('button');b.type='button';b.textContent=option.text;
+   const allowed=(this.capabilities[d.resource]?.choices||[]).includes(option.id)&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
+   b.disabled=!ready||this.busy||!!pending||!allowed;b.dataset.choice=option.id;
+   if(!allowed)b.title='此选项的结果尚未完成核验';b.onclick=()=>this.run(()=>this.select(option));return b;
+  });$('npc-options').replaceChildren(...options);
+ }
+}
+root.NpcUI=NpcUI;
+})(window);

@@ -24,3 +24,5 @@ web/*
 
 !web/avatar.js
 !web/effects.js
+
+!web/npc-ui.js

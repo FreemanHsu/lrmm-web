@@ -38,18 +38,34 @@ try:
     if p.get('operation')=='server_fingerprint':
         command='for LRMM_PID in $(pidof ZoneServer); do sha256sum /proc/$LRMM_PID/exe; done; sha256sum /root/mm2/server/zs1/ZoneServer; printf "\\nLRMM_QUERY_DONE:0\\n"'
         send(command)
+    elif p.get('operation')=='npc_deployment':
+        probe="""import os,glob,binascii,re,pipes
+for process in glob.glob('/proc/[0-9]*'):
+ try:
+  if os.path.basename(os.readlink(process+'/exe'))!='ZoneServer': continue
+  root=os.readlink(process+'/cwd')+'/script'
+  for name in sorted(os.listdir(root)):
+   if not name.endswith('.lua'): continue
+   data=open(root+'/'+name,'rb').read()
+   print('NPC_LUA %s %s %s %s %s' % (process.rsplit('/',1)[1],binascii.hexlify(root),binascii.hexlify(name),os.popen('sha256sum '+pipes.quote(root+'/'+name)).read().split()[0],len(re.findall('NPC_QUEST_295',data))))
+ except OSError: continue
+"""
+        command='python -c '+shlex.quote(probe)+'; LRMM_READ_STATUS=$?; printf "\\nLRMM_QUERY_DONE:%s\\n" "$LRMM_READ_STATUS"'
+        send(command)
     else:
         # Bash read -s prevents the database password from being echoed or recorded.
         command='read -s LRMM_DB_PASSWORD; export MYSQL_PWD="$LRMM_DB_PASSWORD"; mysql -u'+shlex.quote(p['db_user'])+' --batch --skip-column-names -e '+shlex.quote(p['query'])+'; LRMM_DB_STATUS=$?; unset MYSQL_PWD LRMM_DB_PASSWORD; printf "\\nLRMM_QUERY_DONE:%s\\n" "$LRMM_DB_STATUS"'
         send(command);time.sleep(.3);send(p['db_password'])
     output=read_until(r'LRMM_QUERY_DONE:[0-9]+',15)
     match=re.search(r'LRMM_QUERY_DONE:([0-9]+)',output)
-    if not match or match.group(1)!='0':raise RuntimeError('Read-only database query failed')
+    if logged_in or p.get('logout_existing',False):send('exit')
+    if not match or match.group(1)!='0':raise RuntimeError('Read-only query failed; categories='+','.join(sorted(set(re.findall(r'(?:^|\n)(ImportError|SyntaxError|NameError|TypeError|IOError|OSError|AttributeError):',output)))))
     rows=[list(map(int,line.strip().split('\t'))) for line in output.splitlines() if re.fullmatch(r'\d+\t\d+\t\d+\t\d+',line.strip())]
-    if logged_in:send('exit')
     fingerprints=[{'sha256':match[0],'path':match[1]} for match in re.findall(r'(?m)^([a-f0-9]{64})\s+(/(?:proc/[0-9]+/exe|root/mm2/server/zs1/ZoneServer))\s*$',output)]
+    npc_columns=[{'ordinal':int(a),'name':b} for a,b in re.findall(r'(?m)^([0-9]+)\tNPC_COL_([A-Za-z0-9_]+)\s*$',output)]
     tabular_rows=[list(map(int,line.strip().split('\t'))) for line in output.splitlines() if re.fullmatch(r'-?\d+(?:\t-?\d+)+',line.strip())]
-    print(json.dumps({'rows':rows,'tabular_rows':tabular_rows,'fingerprints':fingerprints,'read_only':True,'console_logged_out':logged_in}))
+    npc_scripts=[{'pid':int(a),'root_hex':b,'name_hex':c,'sha256':d,'candidate_295_literals':int(e)} for a,b,c,d,e in re.findall(r'(?m)^NPC_LUA ([0-9]+) ([a-f0-9]+) ([a-f0-9]+) ([a-f0-9]{64}) ([0-9]+)\s*$',output)]
+    print(json.dumps({'rows':rows,'tabular_rows':tabular_rows,'npc_columns':npc_columns,'npc_scripts':npc_scripts,'fingerprints':fingerprints,'read_only':True,'console_logged_out':logged_in}))
 finally:s.close()
 '''
 
@@ -68,7 +84,8 @@ def run_console(payload):
     process = subprocess.run(['ssh', '-o', 'BatchMode=yes', 'mini', 'python3', '-'], input=script,
                              text=True, capture_output=True, timeout=50)
     if process.returncode:
-        raise RuntimeError('Private read-only query failed; console output suppressed')
+        categories=re.search(r'categories=([A-Za-z,]*)',process.stderr)
+        raise RuntimeError('Private read-only query failed; safe categories: '+(categories[1] if categories else 'unknown')+'; console output suppressed')
     return json.loads(process.stdout)
 
 

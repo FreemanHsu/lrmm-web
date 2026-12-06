@@ -83,8 +83,5 @@ def entity_motion(body):
     return {'key':f'{a>>13}:{a&8191}','budget':body[3],'cell':list(body[4:6]),
             'target':list(body[6:8]),'deadline':int.from_bytes(body[8:12],'little')}
 
-def npc_dialog(body):
-    r=Reader(body)
-    if r.u8()!=0xa7:raise ValueError('Invalid NPC dialog')
-    npc=r.u16();items=[{'id':r.u16(),'text':r.string(2048)}for _ in range(r.u8())];r.finish()
-    return {'npc':npc,'text':items[0]['text'] if items else '', 'options':items[1:]}
+# Shared bounded parser preserves raw IDs for generic dialog sessions.
+from npc import npc_dialog
