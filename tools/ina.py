@@ -5,10 +5,14 @@ from pathlib import Path
 class FormatError(ValueError): pass
 
 def parse_ina(path):
-    data=Path(path).read_bytes(); pos=0
+    return parse_ina_bytes(Path(path).read_bytes(), source=str(path))
+
+def parse_ina_bytes(data, source="<bytes>"):
+    """Parse the complete byte stream with the same strict EOF policy."""
+    pos=0
     def take(size):
         nonlocal pos
-        if pos+size>len(data): raise FormatError(f'{path}: truncated at {pos}, need {size}')
+        if pos+size>len(data): raise FormatError(f'{source}: truncated at {pos}, need {size}')
         value=data[pos:pos+size];pos+=size;return value
     def unpack(fmt): return struct.unpack(fmt,take(struct.calcsize(fmt)))
     magic,=unpack('<I')
@@ -32,7 +36,7 @@ def parse_ina(path):
             timeline.append(dict(offset=step_offset,events=events,layers=layers))
         actions.append(dict(id=aid,offset=offset,direction_offsets=direction_offsets,steps=timeline))
     if pos!=len(data): raise FormatError(f'Unexpected tail: {len(data)-pos} bytes')
-    return dict(source=Path(path).name,size=len(data),enabled=enabled,names=names,
+    return dict(source=Path(source).name,size=len(data),enabled=enabled,names=names,
                 strides=strides,banks=banks,directions=directions,actions=actions)
 
 def resolve(ina,action,step,layer,direction):
