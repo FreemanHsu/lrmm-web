@@ -3,7 +3,7 @@
 
 ## 仓库与运行
 - /Users/jun/Repos/lrmm-web，codex/1707-complete-client；无remote/适用AGENTS。旧Documents只研究，不维护第二实现。
-- 最近实测冻结665360d8fee599ce5571038166ea30fa6fc9047c；新增归档/当前记录及T189/T190/T191改动以git实际状态为准，不覆盖。
+- 最近实测冻结665360d8fee599ce5571038166ea30fa6fc9047c，证据185978c；地图130实现冻结4e08ee6。后续工具与当前记录以git实际状态为准，不覆盖。
 - 自有网关PID31196、session64741，127.0.0.1:18800，加载665360d。旧26654/26647在offline4完整关闭后只终止自有子进程，session73188退出143，五端口释放后重启。
 - 当前实际offline4/retry0/connectedfalse/readyfalse，last_close epoch3 complete=true roles login+manager。所有游戏与SQL操作权释放，子agent无实服权。重启或下一操作前仍核实际进程/状态。
 - 可玩入口http://127.0.0.1:18800，LRMM_PYTHON=.venv/bin/python sh scripts/start.sh；本地配置/缓存可用，不公开服务，不依赖原Windows启动。
@@ -25,7 +25,7 @@
 - root：公共接口、顺序集成、真实操作、证据复核与总状态。当前归档T186，准备T190核对和130支持。
 - T189已交付停止，独占docs/tasks/T189-map130-readiness.md：实际精确130.xmp及66依赖解码/466对象引用通过；现有代码仅057/111/112，130尚无缓存/注册/页面脚本，不可直接首次入图。
 - T190准备只读新存档工具：tools/check_created_character_save.py、tests/unit/test_created_character_save.py、docs/tasks/T190-created-character-save.md。只允许固定uid1/slot1，metadata门禁/名字布尔比对/数字字段/六表计数；未联网、root审查后执行。
-- T191实现130构建注册：tools/build_world.py、tools/build_preview.py、tests/assets/test_world.py、tests/unit/test_map_registry.py、docs/tasks/T191-map130-build.md。不构建共享缓存、不改web；root接页面入口并独占构建。预览点只离线演示，真实cell只认66。
+- T191已交付/root集成4e08ee6，130定向构建/8unit+14assets/四图导航通过，五缓存已记manifest；浏览器与实服待验。原修改归属：tools/build_world.py、tools/build_preview.py、tests/assets/test_world.py、tests/unit/test_map_registry.py、docs/tasks/T191-map130-build.md。不构建共享缓存、不改web；root接页面入口并独占构建。预览点只离线演示，真实cell只认66。
 - T178–188均已交付停写。各agent不得改公共文件/运行服务/接管操作权，禁止自动提交；产物由root复核后进入相应状态。
 
 ## 下一步直接推进
@@ -44,3 +44,7 @@
 - 可自主本地开发/普通移动切图战斗拾取/关闭自有连接；不可删除重置存档、消费转移稀有或不明资产、DB写入/改概率、影响共享服务/无关玩家、付费或公开发布。
 - T102旧system.dat误读泄露事件已披露。严禁重读/复述；旧资料仅精确白名单EXE/既知ASM/SCT/过滤文件，镜像仅固定Manager可执行成员。凭据仅既有helper内存，绝不stdout/argv/截图/提交。
 - 新证据区分静态/离线/合成/真实及源码指纹；历史报告/路径/hash保持，不改写过去。
+
+T192准备离线Chrome四图切换/130显示工具，独占tests/browser/test_map130_offline.py、tests/unit/test_map130_browser_harness.py、docs/tasks/T192-map130-browser.md；无启动权限。T193准备新角色单次06/Zone64+69/只读初始快照/退出工具，独占tests/browser/test_created_character_entry_live.py、tests/unit/test_created_character_entry_harness.py、docs/tasks/T193-created-character-entry.md；需T190存档证据和root审查后才可执行。三agent均禁止真实操作。
+
+T192实际Chrome159离线01通过，3截图/全部web+工具hash已root复核；四次切图、代际隔离、合成零宠位置覆盖/取消和缺图拒绝通过，零API/外部/WS/页面错误。归档docs/evidence/t192-map130-browser-01。T190工具主审与24mock通过，整合默认1323Python+全部JS通过，无资源跳过（var/t191-integrated-default.log）。下一root独占SQL执行T190；目前未查询。T194仅调查未装备type0原外观条件映射，独占任务单/固定研究工具，不推定新角色实际装备。
