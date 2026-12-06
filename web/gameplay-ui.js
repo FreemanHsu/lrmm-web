@@ -232,7 +232,11 @@ class GameplayUI {
    nodes.push(node);
   }document.getElementById(id).replaceChildren(...nodes);
  }
- pos(key){const w=this.world;if(!w)return null;const [kind,id]=key.split(':').map(Number);if(id===w.player.entity_id&&kind<=3)return(kind===3?this.v.sim.player:this.v.sim.pets[kind])?.pos;const e=w.entities[key];return this.v.remoteActors.get(key)?.player.pos||(e&&WorldNavigation.gridToWorld(...e.cell))}
+ petActor(slot){
+  if(!Number.isInteger(slot)||slot<1||slot>3||!this.world?.pets?.[`0:${slot-1}`])return null;
+  const actors=this.v.sim.pets.filter(a=>a?.serverSlot===slot);return actors.length===1?actors[0]:null;
+ }
+ pos(key){const w=this.world;if(!w)return null;const [kind,id]=key.split(':').map(Number);if(id===w.player.entity_id&&kind<=3)return kind===3?this.v.sim.player?.pos:this.petActor(kind+1)?.pos??null;const e=w.entities[key];return this.v.remoteActors.get(key)?.player.pos||(e&&WorldNavigation.gridToWorld(...e.cell))}
  action(key,fallback=0){return performance.now()-(this.attacks.get(key)||-1e6)<450?2:fallback}
  sprite(resource,a,status,key){
   const pack=GAMEPLAY_ASSETS[resource],im=this.images[resource];if(!pack||!im?.complete||!im.naturalWidth)return false;
@@ -241,7 +245,12 @@ class GameplayUI {
   let t=(a?.elapsed||performance.now())%clip.duration,frame=clip.steps.at(-1);for(const f of clip.steps){if(t<f.ms){frame=f;break}t-=f.ms}
   const f=pack.textures[frame.texture],p=a.pos,c=this.v.camera;this.ctx.drawImage(im,f.sx,f.sy,f.w,f.h,Math.round(p.x+f.dx-c.x),Math.round(p.y+f.dy-c.y),f.w,f.h);return true;
  }
- pet(a,index){const p=this.world?.pets[`0:${index}`];return p&&this.sprite(p.resource,a,p.status,`${index}:${this.world.player.entity_id}`)}
+ pet(a,index){
+  if(!this.world)return null;
+  // A handled live actor must not fall through to actorDraw's generic pet.
+  if(!a||this.petActor(a.serverSlot)!==a)return true;
+  const active=a.serverSlot-1,p=this.world.pets[`0:${active}`];return this.sprite(p.resource,a,p.status,`${active}:${this.world.player.entity_id}`);
+ }
  drawEntity(e){
   const ctx=this.ctx,c=this.v.camera,p=this.pos(e.key);if(!p)return;const x=p.x-c.x,y=p.y-c.y;
   if(x< -180||x>1460||y< -180||y>1000)return;

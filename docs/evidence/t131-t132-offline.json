@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "actual_game_server": false,
+  "offline": true,
+  "baseline": "819427db635fba5fcfe82940de0967f92a8dc744",
+  "python_tests": 712,
+  "javascript": "all passed including all8 pet subsets/16 orders",
+  "map_checks_skipped": false,
+  "raw_log": "var/t131-t132-default-tests.log",
+  "raw_log_sha256": "cc7f50137b02ba4e5f2a93a35c43a2790b7ca68ecbf84c86cbd10fbd0db6d015",
+  "source_sha256": {
+    "gateway/owner_move_plan.py": "12af4e70e3d33be890d42c5eca293f658c56c80bed954f00098ae63793decb2f",
+    "web/gameplay-ui.js": "dd9ff4ed70aa620d20bf75c386d24c1659190732b66ff04fcb4b1dae39247a8b",
+    "tests/unit/test_owner_move_plan.py": "d8ecd59b8f0482103d56918c8e0b8dc552f78c27cf4ff688d4a224931f962d0b",
+    "tests/js/test_pet_actor_slots.js": "fbfb56e1becbeb353397626678fb01ded406b497c24bca5871f55c1f267c8337",
+    "scripts/test.sh": "d1000824d7db85581d57ffa09c7f132df213ed2fcf50694f1af0871c51e34380"
+  },
+  "limits": [
+    "OwnerMovePlan is not yet wired to move/stop API.",
+    "Sparse pet renderer verified offline only; no pet management request or real sparse roster was tested."
+  ]
+}
