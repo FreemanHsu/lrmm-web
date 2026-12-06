@@ -565,12 +565,15 @@ class StandaloneBridge(InventoryTransferSession,ShopPurchaseSession,ShopSession,
    result,send=flow.request(obj.get('request_id'),entity['id'],entity['resource'],choice,revision)
    if not send:return result
    self.publish_dialog(result);epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone;request_id=result['request_id']
-   allowed=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone and self.ready and self.dialog_session is flow and flow.pending is not None and flow.pending['request_id']==request_id
+   owned=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone and self.dialog_session is flow
+   allowed=lambda:owned() and self.ready and flow.pending is not None and flow.pending['request_id']==request_id
    try:await asyncio.wait_for(client.send_guarded(npc_request(entity['id'],choice),allowed),3)
-   except (OSError,ProtocolError,TimeoutError):
-    if self.epoch!=epoch or self.client is not client or self.world is not world or getattr(client,'zone',None) is not zone or self.dialog_session is not flow:raise ValueError('会话已变化，旧对话已失效')
-    uncertain=flow.expire(request_id)
-    if uncertain:self.publish_dialog(uncertain);self.reconcile_inventory()
+   except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
+    if owned():
+     uncertain=flow.expire(request_id)
+     if uncertain:self.publish_dialog(uncertain);self.reconcile_inventory()
+    if isinstance(error,asyncio.CancelledError):raise
+    if not owned():raise ValueError('会话已变化，旧对话已失效') from error
     return copy.deepcopy(flow.requests[request_id])
    if self.epoch!=epoch or self.client is not client or self.world is not world or getattr(client,'zone',None) is not zone or self.dialog_session is not flow:raise ValueError('会话已变化，旧对话已失效')
    async def expire():
@@ -632,10 +635,14 @@ class StandaloneBridge(InventoryTransferSession,ShopPurchaseSession,ShopSession,
     if drop['kind']!=0:raise ValueError('本轮仅支持物品拾取，宠物核心暂未接入')
     if self.world['pickup_pending']:raise ValueError('正在等待上一条拾取确认')
     self.world['pickup_pending'][key]=now();epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone
-    allowed=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone and self.ready and key in world['pickup_pending']
+    owned=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone
+    allowed=lambda:owned() and self.ready and key in world['pickup_pending']
     try:await asyncio.wait_for(client.send_guarded(struct.pack('<BH',0x81,identity),allowed),3)
-    except (OSError,ProtocolError,TimeoutError):
-     if self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone:self.reconcile_inventory()
+    except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
+     terminal=owned() and key not in world['pickup_pending']
+     if owned() and not terminal:self.reconcile_inventory()
+     if isinstance(error,asyncio.CancelledError):raise
+     if terminal:return {'sent':True}
      raise ValueError('拾取结果不明确，等待重新同步；不会自动重发')
     if self.epoch!=epoch or self.client is not client or self.world is not world or getattr(client,'zone',None) is not zone:raise ValueError('会话已变化，拾取结果以重新同步为准')
     self.emit('pickup_requested',drop_id=identity)

@@ -78,3 +78,5 @@ T039后续扩大NPC门禁：对较长段仅在以target为心、floor((D+dx+dy)/
 Connection.send(payload,wrapped=False,guard=None)取得自身lock后同步检查guard；检查失败不更新chain、不writer.write、不trace发送。GameClient.send默认也绑定捕获zone/未close；send_guarded(payload,guard)叠加调用方epoch/client/world/zone/pending/ready检查。send_self_heal_guarded额外固定私有identity对象与identity-zone；失败及取消公开异常不得携带原98或认证内容。检查与write间无await，已经write后drain失败仍是unknown，不能声称撤回。Gateway69入图、移动、背包/药水/核心、地面拾取、NPC、商店目录/购买、自疗调用方均接相应guard；迟到返回/timer仍独立守护。所有非online phase使仍pending的inventory操作先unknown，后续已缓冲85/HP不倒填确认，实际资产增量继续按服务器投影。
 
 T109最终复核补充：69还捕获entry_generation与pet_snapshot屏障，非online递增generation，写前/await后双检，不能迟到恢复ready。skill_context统一epoch/client/world/zone，恢复仅可abort捕获zone；T067恢复探针同步采用四元上下文并补zone替换检查。
+
+T112：NPC与普通pickup发送取消保留CancelledError重抛，仅在epoch/client/world/zone（NPC另含flow）当前且操作仍pending时进入自身恢复；终态回复优先于迟到发送异常，不新增重发。普通pickup sent:true只是发送层结果，不代替背包存档经济确认。
