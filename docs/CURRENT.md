@@ -60,3 +60,11 @@ root独占只读SQL配置元数据核对；账号/角色无游戏操作，HTTP�
 ## T185结果与操作权释放
 第二目标S_Data.s_hero实际schema_observed：BASE TABLE、总列数30、完整ordinal1..30全varchar；出生区/层birth_zone_idx/birth_zone_layernum，四base属性/点数和三make_bonus_item列与T184位置一致。docs/evidence/t185-creation-profile-schema-02.json；console正常退出、offline4/retry0前后不变、root复算源hash。gamedata not_found保留01。当前SQL权已释放；无角色/资产操作。
 T187只准备固定S_Data.s_hero type0..3数值探针（不取name/账号行），root要求varchar原字符串数字有效标志后CAST、分组短SQL/四类型完整性/域检查；agent无实际SQL权。T186仍只准备单次创建工具。当前HEAD9fcd79a，其生产与cab14a3相同；运行网关仍f0c75fe。
+
+## T187 历史操作权（已释放）
+root独占只读SQL，固定S_Data.s_hero type0..3数字字段；无游戏操作，前后要求自有旧网关offline4/retry0/完整close。冻结5639e83，工具digest2f0c6b327ea4c20e5086c44ba5dc669108195dbc0a7e86dd0dca89287efc90a2。三次短查询，每次验证console退出，结束记录释放；T186/T188无联网权。
+
+## T187 结果、T186 审查与下一实测
+T187 当前只读配置已确认四类型出生地图130、层254、移动速度4、四base属性均4、分配点5、三个bonus item均0。报告 docs/evidence/t187-creation-profile-values-01.json；源码5639e83，console正常退出，前后offline4/retry0及完整关闭不变；SQL操作权释放。层254不是坐标，配置不证明运行Manager已加载或首入图奖励/金币/宠物。
+T186 首次创建工具与T188独立审查已交付并停写，root重跑35项mock通过；没有发送05。目标固定slot1/name1707120701/type0/head8569/6,5,5,5，两轮Manager创建/只读重登，禁06/Zone；首次发送前须重新运行T167六表空槽。未知不重发，不删除journal。
+T189仅独占docs/tasks/T189-map130-readiness.md，研究已有地图130构建/加载依赖，无网络/缓存写权。root接下来冻结工具、确认自有旧网关离线后重启新代码，再fresh T167和单次T186；当前未持有游戏操作权。
