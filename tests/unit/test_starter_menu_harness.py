@@ -29,6 +29,9 @@ RID = 'mock-request-id'
 
 def online():
     s = f.online()
+    s['world'].update(quests={},quests_snapshot_complete=True)
+    s['world']['player']['nickname']=0
+    s['packet_counts']['zone:receive:67']=1
     s['world']['entities']['5:7'] = copy.deepcopy(NPC)
     s['latest'][0].update(target=[134,157],position_valid=True)
     s.update(npc_session=dict(dialog=None,pending=None,uncertain=False),npc_capabilities={'383':dict(open=True,choices=[])})
@@ -46,12 +49,25 @@ def menu(s=None):
 def view(s):
     d = s['npc_session']['dialog']
     return dict(epoch=s['epoch'],ready=True,same_world=True,busy=False,flow=copy.deepcopy(s['npc_session']),
+        quests={},quests_complete=True,nickname=s['world']['player']['nickname'],
         selected='5:7',capability=dict(open=True,choices=[]),motion_safe=True,hidden=False,
         close_disabled=False,text_mode='a7-at-lines-v1',text=d['text'].replace('@','\n'),
         options=[dict(id=2,text=ITEMS[1]['text'],disabled=True)])
 
 
 class HarnessTests(unittest.TestCase):
+    def test_empty_quest_evidence_requires_complete_actual_packet_and_title(self):
+        for mutate in (lambda s:s['world'].update(quests_snapshot_complete=False),
+                       lambda s:s['world'].update(quests={'161':1}),
+                       lambda s:s['packet_counts'].pop('zone:receive:67'),
+                       lambda s:s['world']['player'].update(nickname=True)):
+            state=online();mutate(state)
+            with self.assertRaises(AssertionError):p.snapshot(state,5)
+        state=menu();actual=view(state)
+        for patch in ({'quests_complete':False},{'quests':{'161':2}},{'nickname':1}):
+            with self.assertRaises(AssertionError):
+                p.validate_menu_view(dict(actual,**patch),5,NPC,state['npc_session']['dialog'],0)
+
     def test_import_inert_and_optins_before_io(self):
         with patch('socket.socket',side_effect=AssertionError), patch('subprocess.check_output',side_effect=AssertionError),\
              patch('urllib.request.build_opener',side_effect=AssertionError),patch.object(Path,'read_bytes',side_effect=AssertionError):
@@ -137,12 +153,12 @@ class HarnessTests(unittest.TestCase):
             with self.assertRaises(AssertionError):p.validate_menu(bad,5,NPC,RID,ITEMS)
 
     def test_menu_ui_disabled_choice_and_text_rendering(self):
-        s=menu();d=s['npc_session']['dialog'];p.validate_menu_view(view(s),5,NPC,d)
+        s=menu();d=s['npc_session']['dialog'];p.validate_menu_view(view(s),5,NPC,d,0)
         for key,value in (('epoch',6),('ready',False),('busy',True),('hidden',True),('motion_safe',False),
                           ('text_mode','literal-fallback'),('text','wrong'),('selected','5:8'),
                           ('options',[dict(id=2,text=ITEMS[1]['text'],disabled=False)])):
             v=view(s);v[key]=value
-            with self.subTest(key=key),self.assertRaises(AssertionError):p.validate_menu_view(v,5,NPC,d)
+            with self.subTest(key=key),self.assertRaises(AssertionError):p.validate_menu_view(v,5,NPC,d,0)
 
     def run_main(self, mode='success'):
         callbacks,paths,events={},[],[]

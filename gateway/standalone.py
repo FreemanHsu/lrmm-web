@@ -25,6 +25,7 @@ from navigation_blocks import apply_npc_block
 from pet_snapshot import PetSnapshot
 from owner_pet_session import OwnerPetSession
 from pet_summon_session import PetSummonSession
+from quest_session import QuestSession
 from character_selection_session import CharacterSelectionSession
 from character_creation_session import CharacterCreationSession,CreationNotSubmitted
 from owner_move_plan import build_owner_move_plan
@@ -33,7 +34,7 @@ from movement_guard import reported_near
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(PetSummonSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
+class StandaloneBridge(QuestSession,PetSummonSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -46,6 +47,7 @@ class StandaloneBridge(PetSummonSession,CharacterCreationSession,CharacterSelect
   self.init_inventory_history();self.init_character_selection()
   self.init_character_creation(WEB/"character-name-policy"/"character-name-policy.json",RUNTIME/"character-creation-journal.json")
   self.pet_snapshot=PetSnapshot();self.skill_change_resync=False;self.init_skill_session();self.init_owner_pet_session()
+  self.init_quest_session()
   self.gold_context=None;self.init_shop_session();self.init_shop_purchase();self.init_pet_summon_session()
   self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
  def check_shop_idle(self):
@@ -61,7 +63,7 @@ class StandaloneBridge(PetSummonSession,CharacterCreationSession,CharacterSelect
   return parsed
  def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
  def set_phase(self,phase,**data):
-  if phase!='online':self.invalidate_pet_summon()
+  if phase!='online':self.invalidate_pet_summon();self.invalidate_quest_context()
   if phase!='selecting':self.invalidate_character_selection()
   self.phase=phase
   if phase!='online':
@@ -109,7 +111,7 @@ class StandaloneBridge(PetSummonSession,CharacterCreationSession,CharacterSelect
         or type(obj['epoch'])is not int or type(obj['selection_id'])is not int
         or obj['epoch']!=self.epoch or not self._character_selection_current(context)
         or obj['selection_id']!=context[2]):raise ValueError('旧选角窗口不能取消当前连接，请同步状态')
-   self.invalidate_pet_summon()
+   self.invalidate_pet_summon();self.invalidate_quest_context()
    self.desired=False;self.epoch+=1;self.invalidate_character_selection()
    if self.runner:
     self.runner.cancel();await asyncio.gather(self.runner,return_exceptions=True);self.runner=None
@@ -122,7 +124,7 @@ class StandaloneBridge(PetSummonSession,CharacterCreationSession,CharacterSelect
   failures=0
   while self.desired:
    if now()<self.fault_until:await asyncio.sleep((self.fault_until-now())/1000)
-   self.invalidate_pet_summon()
+   self.invalidate_pet_summon();self.invalidate_quest_context()
    self.epoch+=1;self.world=None;self.latest={};self.metrics=[];self.seen=set();self.loaded=False
    self.packet_counts={};self.pending=None;self.ready=False
    self.gold_context=None
@@ -169,7 +171,7 @@ class StandaloneBridge(PetSummonSession,CharacterCreationSession,CharacterSelect
    if self.desired:await asyncio.sleep(min(8,2**(failures-1)))
  def begin_transition(self,t):
   if self.transition and not self.loaded:return
-  self.invalidate_pet_summon()
+  self.invalidate_pet_summon();self.invalidate_quest_context()
   if self.inventory_intent and self.inventory_requests.get(self.inventory_intent.request_id,{}).get('status')=='pending':self.finish_inventory('unconfirmed')
   self.transition={'from_map':self.world['map']if self.world else None,'started_ms':t,'previous_epoch':self.epoch}
   self.epoch+=1;self.world=None;self.latest={};self.seen=set();self.loaded=False;self.metrics=[];self.dialog=None
@@ -200,6 +202,13 @@ class StandaloneBridge(PetSummonSession,CharacterCreationSession,CharacterSelect
    self.emit('skills_ignored',opcode=op,reason='Waiting for fresh entry after skill change');return
   parsed_skills=skill_list(b) if op==0x4a else None
   parsed_points=skill_points(b) if op==0x46 else None
+  if op in (0x42,0x43,0x57):
+   # No request/ACK semantics: validate and apply only in this entry's context.
+   # Invalid or stale packets cannot satisfy even the diagnostic seen set.
+   if not self.observe_quest(b):return
+   if self.capture_packets:
+    with (RUNTIME/'transition-packets.ndjson').open('a')as f:
+     f.write(json.dumps({'epoch':self.epoch,'received_ms':t,'data':b.hex()})+'\n')
   self.seen.add(op)
   if op==0x66:
    self.seen={0x66};self.pet_snapshot=PetSnapshot();self.skill_change_resync=False
@@ -210,7 +219,7 @@ class StandaloneBridge(PetSummonSession,CharacterCreationSession,CharacterSelect
    self.reset_skill_entry();self.reset_shop_entry();self.reset_shop_purchase_entry()
    p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0,'position_valid':True}}
    self.motion_proof=True;self.motion_seen_targets={tuple(p['cell'])};self.motion_refresh=None;self.motion_attack_tainted=False
-   self.reset_owner_pet_entry();self.reset_pet_summon_entry()
+   self.reset_owner_pet_entry();self.reset_pet_summon_entry();self.reset_quest_entry()
    self.emit('entry',map=self.world['map'],cell=p['cell'],budget=p['budget'],entity_id=p['entity_id'],server_tick=self.world['clock']['server_tick'])
    self.emit('gold',gold=p['gold'],received_ms=t)
   elif op==0xbe:

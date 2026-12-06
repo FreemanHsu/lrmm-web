@@ -102,6 +102,13 @@ def passive_packet_projection(state, opened=False, complete=True):
 def snapshot(state, epoch, opened=False):
     projected = passive_packet_projection(state, opened)
     row = reentry.initial_snapshot(projected, epoch)
+    world=state['world']
+    require(world.get('quests_snapshot_complete') is True and world.get('quests') == {},
+            'Dedicated role requires a complete empty actual43 snapshot')
+    nickname=world['player'].get('nickname')
+    require(type(nickname) is int and 0 <= nickname <= 65535, 'Actual66 title missing')
+    require(selection.counters(state).get('zone:receive:67') == 1, 'One actual43 required')
+    row.update(quests={}, quests_snapshot_complete=True, nickname=nickname)
     row['packet_counts'] = {k:v for k,v in selection.counters(state).items() if k.startswith('zone:')}
     row['initial_public_sha256'] = digest({k:v for k,v in row.items() if k != 'initial_public_sha256'})
     return row
@@ -148,6 +155,7 @@ def validate_menu(state, epoch, npc, request_id, items):
 
 
 MENU_VIEW = '''()=>({epoch:worldPreview.live.epoch,ready:worldPreview.live.ready,
+ quests:gameplay.world.quests,quests_complete:gameplay.world.quests_snapshot_complete,nickname:gameplay.world.player.nickname,
  same_world:npcUI.world===gameplay.world,busy:npcUI.busy,flow:npcUI.flow,
  selected:npcUI.selected,capability:npcUI.capabilities['383'],
  motion_safe:worldPreview.live.motion.get(0)?.position_valid===true&&!worldPreview.live.motion.get(0)?.position_requires_resync,
@@ -157,7 +165,7 @@ MENU_VIEW = '''()=>({epoch:worldPreview.live.epoch,ready:worldPreview.live.ready
  options:[...document.querySelectorAll('#npc-options button')].map(b=>({id:+b.dataset.choice,text:b.textContent,disabled:b.disabled}))})'''
 
 
-def validate_menu_view(view, epoch, npc, dialog):
+def validate_menu_view(view, epoch, npc, dialog, nickname):
     rendered = lambda text: re.sub(r'\r\n?|\n|@', '\n', text)
     require(view.get('epoch') == epoch and view.get('ready') is True and view.get('same_world') is True
             and view.get('motion_safe') is True and view.get('busy') is False and view.get('selected') == npc['key']
@@ -167,6 +175,9 @@ def validate_menu_view(view, epoch, npc, dialog):
             and view.get('text') == rendered(dialog['text'])
             and view.get('options') == [dict(id=2,text=rendered(dialog['options'][0]['text']),disabled=True)],
             'Actual menu UI/disabled choice differs')
+    require(view.get('quests') == {} and view.get('quests_complete') is True
+            and type(view.get('nickname')) is int and view['nickname'] == nickname,
+            'Browser quest/title snapshot differs')
 
 
 def parser():
@@ -357,7 +368,7 @@ class Run:
         self.report['actual_a7'] = dialog  # Strict original constants validated BEFORE persisting text.
         self.page.wait_for_function('!npcUI.busy&&!!npcUI.flow.dialog')
         view = self.page.evaluate(MENU_VIEW)
-        validate_menu_view(view,self.epoch,self.npc,dialog)
+        validate_menu_view(view,self.epoch,self.npc,dialog,self.report['initial_public']['nickname'])
         self.report['menu_ui'] = view
         validate_menu(self.state(),self.epoch,self.npc,self.request_id,self.items)
         file = self.out/'npc383-menu.png'
@@ -373,6 +384,7 @@ class Run:
         self.report['local_close'] = dict(hidden=True,a6_before=1,a6_after=counts['zone:send:166'],game_cancel_sent=False)
         self.report['before_logout_public'] = snapshot(closed,self.epoch,True)
         require(self.report['initial_public']['asset_sha256'] == self.report['before_logout_public']['asset_sha256'], 'Observed assets changed')
+        require(self.report['initial_public']['nickname'] == self.report['before_logout_public']['nickname'], 'Observed title changed')
         self.stage = 'logout'
         self.click('#live-disconnect','/api/logout')
         ended = self.state()

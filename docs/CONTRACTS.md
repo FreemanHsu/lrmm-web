@@ -188,3 +188,11 @@ T206明确record30=1需要NPC复活而非放宽召唤：单只9F→BE/A4，A4将
 GameplayUI kind5仅查`npc:<resource>`，kind0/1/2/4保留怪物/宠物数字key，kind3/未知不得误用同号怪物包。NPC_ASSETS独立生成与页面加载，当前仅审核383→np028；图集dy已含原y-7。1方向/12×50ms+明确首帧循环hold3000ms，理想25ms逻辑模型；初相/墙钟补步与Windows活动显示模式未验。新资源必须依据原Nxxxx.sct/图像映射审核，不用怪物catalog推NPC。
 
 T214/T211部署+T213原字节支持383仅choice1菜单，choices空。read_only指无资产/任务/地图调用，Lua仍写name/req全局；不声称VM直接观测。choice2含复合奖励及存档/切图，绝非283免费传送权限。复用原通用范围/身份/取消/恢复，不新增自定等级或地图规则。
+
+## T215 原版宠物状态与A4
+67 record30、主人6E status在原版同为object+0x108；投影收到6E同时更新variant/status，死亡1清HP，不合成恢复HP。A4严格2B/pocket0..19，仅当前variant1口袋源置variant0，已有status别名同步0，HP/MP取先前权威max；origin/record_hash/generation/stats_current保留，projection revision推进。不是67、BC、召唤或扣款确认。未知/迁走/非1/fresh重复拒绝，旧context/sequence不写；同槽新67后的无线身份歧义保留。9F/费用/UI/请求归因尚未实现。
+
+## T218 任务与称号只读投影
+原43为任务全量：u16 count后每条u16 ID/u8 state，严格长度≤5598；42为4B绝对更新；57为3B主人当前称号u16。完整66 record104:u16给player.nickname初值；44是合成技能，不能替代43。43同包重复ID整体拒绝是网页防歧义策略，不冒称原版也拒绝；未知u16 ID/u8 state保留。
+每66 world.quests={}、quests_snapshot_complete=false；43整体替换并置true，42绝对upsert不把false变true。SSE quests_state全量深拷贝{quests,complete}，nickname{nickname}；不发成功toast或任何请求。五坐标epoch/client/world/zone/entry_generation+receive序号/失效锁存归属，完整新66重建，与旧phase字符串无关；每nononline phase、换连接/切图/退出前撤销。未初始化/旧context包不计seen；畸形当前包先失败不改状态。新增raw capture仅在42/43/57成功有界解析后写入非认证业务日志。
+不改变通用REQUIRED：普通ready不等于任务完整；未来复合经济操作须额外要求quests_snapshot_complete。前端快照及严格epoch/stream SSE仅投影权威值，完整任务目录/面板/任务操作仍未实现，称号名称及全部所有权规则未确认。

@@ -1,0 +1,7 @@
+# T218 root 集成与验收
+基于3f3821d及T218限定交付。root审查42/43/57与66字段、加入StandaloneBridge初始化/新66/非online/切图/退出/重试hooks；旧context在seen之前被忽略，当前畸形包先失败。成功验证后的有限42/43/57才进入既有非认证capture。原全局REQUIRED未改变。
+前端LiveConnection仅当前epoch/stream/ready传递quests_state和nickname，GameplayUI原子有界字段投影与复制，不发任何请求或奖励提示；未实现完整任务界面。
+root新3项真实dispatcher方法+合成消息测试核入图不假冒任务完整、43/42/57权威状态、恶意包不计seen不capture、旧phase锁存与新66重建；JS检验全量替换/未知原值/拒绝畸形/旧epoch或stream/零POST。
+首次定向命令误写不存在test_gold模块，修正为test_gold_state；随后gold测试暴露新适配器错误附加phase枚举要求（10错误），未改旧gold期望。原模型是非online事件撤销直到新66，新66本身重建上下文；删除无必要phase字符串条件，保留5坐标+latch和显式invalidate，全部68定向测试通过。
+T216正常菜单工具连带验证新43完整空态、66称号前后一致与浏览器投影；新增负例后21mock通过。尚未真实执行，不把本文件作为实服证明。完整回归日志var/t215-218-integrated-default-01.log，结果以root执行完成后记录为准。
+完整默认01跑1578项，有1条T209既有独审失败：set_phase先发quests_state破坏了先封存pet_operation的顺序。root重排为先invalidate_pet_summon后invalidate_quest_context，未改测试期望；13定向通过。失败日志保留，完整02另验。

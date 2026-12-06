@@ -40,6 +40,16 @@ class GameplayUI {
   const w=this.world;if(!w)return;
   if(e.type==='skill_operation'){const old=w.skill_operation;if(old?.request_id===e.operation.request_id&&old.status!=='pending'&&e.operation.status==='pending')return;w.skill_operation={...e.operation}}
   if(e.type==='gold'){if(e.epoch!==this.v.live.epoch||!Number.isInteger(e.gold)||e.gold<0||e.gold>0xffffffff)return;w.player.gold=e.gold}
+  if(e.type==='quests_state'){
+   if(e.epoch!==this.v.live.epoch||typeof e.complete!=='boolean'||!e.quests||typeof e.quests!=='object'||Array.isArray(e.quests))return;
+   const rows=Object.entries(e.quests);
+   if(rows.some(([id,state])=>!/^(0|[1-9][0-9]{0,4})$/.test(id)||Number(id)>65535||!Number.isInteger(state)||state<0||state>255))return;
+   w.quests=Object.fromEntries(rows);w.quests_snapshot_complete=e.complete;
+  }
+  if(e.type==='nickname'){
+   if(e.epoch!==this.v.live.epoch||!Number.isInteger(e.nickname)||e.nickname<0||e.nickname>65535)return;
+   w.player.nickname=e.nickname;
+  }
   if(e.type==='skills_state'){w.skills=e.skills.map(row=>({...row}));w.skill_points=e.skill_points;w.skills_snapshot_complete=e.complete===true}
   if(e.type==='pet')w.pets[`${e.pet.storage}:${e.pet.slot}`]=e.pet;
   if(e.type==='owner_pets'){
