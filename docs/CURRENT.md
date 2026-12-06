@@ -34,3 +34,8 @@
 ## 授权与秘密
 本地实现和普通移动/切图/战斗/拾取/关闭自有连接已获授权；不得删除重置、消费重要或不明资产、DB写入、改概率、影响共享服务或无关玩家、付费或公开发布。T102旧system.dat误读已披露，禁止重读/复述；只读精确已知EXE/ASM/SCT/固定镜像成员。凭据仅现有helper内存，绝不stdout/argv/报告/截图。旧证据保留原路径/hash，新记录严格区分静态/离线/合成/真实。
 
+
+## T211 操作权（已释放）
+root独占只读console，目的核对两Zone脚本、NPC383配置及映像；不登录游戏、不改资产。2026-12-07执行前核实PID31196/parent31190/cwd本仓库，offline6/retry0/完整close5。工具冻结1f0ce564f1e5891ce6ede10312937df41d76733a；加载665360d。结束条件三次读取各退出、离线身份不变、报告复核；未结束前其他执行者不得console或游戏。
+
+T211三次真实只读核验已完成并每次console退出；两Zone各125Lua、NPC383=[383,51,130,134,151]及实际映像一致。8次HTTP离线采样保持offline6/close5。root复算12来源hash并归档evidence/t211-starter-npc-deployment-01.json与static-binding-01.json；不证明VM绑定，不启用choice2。T212已审查23mock通过，待冻结并加载新版。
