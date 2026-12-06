@@ -49,6 +49,7 @@ with sync_playwright() as p:
   report['text_projection']={'raw':d['text'],'shown':shown,'option_ids':[o['id'] for o in d['options']]}
   page.screenshot(path=str(OUT/'live.png'));page.locator('#npc-close').click()
   epoch=state()['epoch'];page.evaluate('worldPreview.live.fault(800)');page.wait_for_function('epoch=>worldPreview.live.ready&&worldPreview.live.epoch>epoch',arg=epoch,timeout=40000)
+  page.wait_for_function('worldPreview.liveWorld.npc_block_centers.some(c=>c[0]===133&&c[1]===89)',timeout=15000)
   after=record('recovered');assert after['world']['pets_snapshot_complete'];assert [133,89] in after['world']['npc_block_centers']
   assert not after['npc_session']['dialog'];assert stable(after['world']['inventory'])==initial
   assert set(after['world']['pets'])==set(pets)

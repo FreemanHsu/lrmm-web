@@ -1,0 +1,43 @@
+{
+  "status": "passed",
+  "actual_game_server": false,
+  "real_browser": true,
+  "synthetic_post_intents": [
+    {
+      "path": "/api/npc/open",
+      "obj": {
+        "npc_key": "5:3",
+        "expected_resource": 281,
+        "request_id": "7d042c55-b534-4197-ae2a-a00886e5d6d5",
+        "epoch": 7
+      }
+    },
+    {
+      "path": "/api/npc/close",
+      "obj": {
+        "request_id": "npc-test",
+        "epoch": 7
+      }
+    },
+    {
+      "path": "/api/npc/select",
+      "obj": {
+        "npc_key": "5:3",
+        "expected_resource": 281,
+        "request_id": "0987ead2-3374-4f1b-9c73-ce14f53c9911",
+        "revision": 1,
+        "choice": 256,
+        "epoch": 7
+      }
+    }
+  ],
+  "literal_text_no_html": true,
+  "unreviewed_choices_disabled": true,
+  "phase_clears_menu": true,
+  "js_errors": [],
+  "source_sha256": {
+    "web/npc-ui.js": "3a89903b6732ecf9f554d8b2d26c378af75fe3a73cc0e8f0087f23927f0e0102",
+    "web/world-player.js": "57e1a1f6b97db68066d2eed1e26b60d73988d491b3c0aa3e65a1357d7b460d6a",
+    "web/index.html": "7670748e3637a2e4df74a447dfbe996398c5d892ebae20fa1d7987450949be5b"
+  }
+}
