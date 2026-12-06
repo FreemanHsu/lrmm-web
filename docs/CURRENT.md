@@ -38,3 +38,7 @@ T099实服命令被自动审批拒绝，进程未启动/无9D：review将100GP�
 T104 root修复已复现的既有经济发送取消悬挂、timer的client/world/zone隔离缺口、unknown被迟到库存/HP观察器升级。4新增测试含独立交错由失败转通过；全默认493Python+全部JS通过，无地图跳过；T101 agent小范围独立复核通过。公共源码已变化，T099旧digest不得再直接执行；未来获得授权也必须提交/重新加载已验版本并生成新digest。当前HTTP96304仍976ccc5offline，不加载磁盘变更。
 
 T101恢复探针与18离线测试已root审查/独立交付；要求真实T099通过及T098after才可运行，目前二者尚不存在。T102/T103仅静态研究仍进行。
+
+T102静态交付root全四源/十锚/三SCT复验PASS；拆分复制serial、stack serial可0、超容量不自动截断、满目标正q可能交换。T105新上下文短期agent仅gateway/inventory_transfer.py+unit+任务，固定普通3704纯split/merge；T106计划独立UI模块，root后端/DOM整合。API契约已写CONTRACTS，尚未开放/未发83。最新代码9502dc4（T104/T101），运行HTTP仍976ccc5。
+
+T103已交付且root四源/25锚/9分派复验PASS；T107新短期agent仅pet_control纯codec+unit/task，不改公共状态或开放宠物操作。T103“当前无可用测试宠物”为本批保护所有原8宠的测试约束，不是原环境功能不可用证据；后续管理验证须逐项确定样本与操作范围。T106独占新inventory-transfer-ui.js+JS/task，DOM IDs在任务接口；rootT108未接线mixin已创建，公共路由尚无transfer。

@@ -1,0 +1,20 @@
+{
+  "baseline": "9502dc4",
+  "offline": true,
+  "actual_game_server": false,
+  "root_source_reverification": {
+    "T102": "four full source SHA, ten byte anchors, three SCT and dispatches passed",
+    "T103": "four full source SHA,25 byte anchors,9 dispatches,synthetic requests passed"
+  },
+  "source_sha256": {
+    "docs/research/inventory-split-merge.md": "49e60c652759c24fa28f773f4bf1add38e487018081d0807b6fcbac7dc036b16",
+    "tools/research_inventory_split_merge.py": "0b207112837f97f3d0904c9ac1ba3e40c70b5773ccb1f8ff0ff94e4230c8d29a",
+    "docs/research/pet-summon-storage.md": "e945e2073dd0f3f3df5c3358728efdfa4e276dcb649d145268895fba26df9dfc",
+    "tools/research_pet_summon_storage.py": "0dbc083d140650b91544f14931123dccdbe8443168bf8b114f5ea92353b5aaaa"
+  },
+  "limits": [
+    "No Windows UI or live split/merge/pet control actions",
+    "Source matching does not verify current runtime configuration or persistence",
+    "Current purchase authorization still pending; no live operation authorized by these reports"
+  ]
+}

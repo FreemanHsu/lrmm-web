@@ -70,3 +70,6 @@ T039后续扩大NPC门禁：对较长段仅在以target为心、floor((D+dx+dy)/
 
 ## T104 既有经济发送取消与终态锁存
 背包移动/普通3704/核心共用submit_economic，发送返回、失败、取消和计时器绑定epoch/client/world/zone。取消保持CancelledError，仅本操作pending时标unknown并关闭本连接同步，不能中断新上下文；已确认不降级。非核心库存/HP观察器必须对应request状态pending，终态unknown/conflict不能被同连接迟到包升级；实际权威资产照常投影。该规则不新增任何经济重发。
+
+## T105/T106普通3704数量转移（离线实施中，未开放）
+仅普通3704、maxCnt999、selected记录option/option_level/duration/synergy/synergy_level全0。split目标空且1<=q<源数，merge目标同普通3704且1<=q<=源数、目标+q<=999。通用交换/不同属性/满目标/时效另列未实现，不能误发可能交换的83。POST /api/inventory/transfer仅{epoch,request_id,source_slot,target_slot,count,expected_source,expected_target}，expected_target空槽为null，两槽为完整当前记录。root持有公共接线/锁/后端意图；T105纯InventoryTransfer及unit、T106独立前端模块及JS测试，均无实服权。公开inventory_operation kind=transfer/source_slot/target_slot/count/item/target_item/mode/status，公共事件仍inventory_operation；数量与两槽仅由85/68变动，不乐观写入。两相关85与精确数量后置条件才confirmed；full68不是ACK，原前置可判未完成，否则不倒填确认。关闭发送前选择无83，发送后关闭不撤销，unknown只读刷新/网关恢复不重发。当前未开放API或网页，真实拆合需另调度并检查总数与槽位，stack serial可0/重复，不能套806购买的新增唯一serial规则。
