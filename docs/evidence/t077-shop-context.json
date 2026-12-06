@@ -1,0 +1,91 @@
+{
+  "read_only": true,
+  "observed_utc": "2026-12-06T16:48:46.584560+00:00",
+  "query": "SELECT 1,idx,type,birth_zone_idx,birth_zone_x,birth_zone_y,0,0 FROM S_Data.s_npc WHERE idx=90 UNION ALL SELECT 2,npc_idx,sale_type,sale_idx,buy_ratio,0,0,0 FROM S_Data.s_npc_sale WHERE sale_idx=3704 UNION ALL SELECT 3,idx,type,price,maxCnt,require_level,restrict_type,0 FROM S_Data.s_item WHERE idx=3704;",
+  "rows": [
+    [
+      1,
+      90,
+      2,
+      57,
+      100,
+      104,
+      0,
+      0
+    ],
+    [
+      2,
+      90,
+      2,
+      3704,
+      50,
+      0,
+      0,
+      0
+    ],
+    [
+      3,
+      3704,
+      2,
+      10000,
+      999,
+      0,
+      262,
+      0
+    ]
+  ],
+  "columns": {
+    "1": [
+      "tag",
+      "idx",
+      "type",
+      "map",
+      "x",
+      "y",
+      "padding",
+      "padding"
+    ],
+    "2": [
+      "tag",
+      "npc_idx",
+      "sale_type",
+      "sale_idx",
+      "buy_ratio",
+      "padding",
+      "padding",
+      "padding"
+    ],
+    "3": [
+      "tag",
+      "idx",
+      "type",
+      "price",
+      "maxCnt",
+      "require_level",
+      "restrict_type",
+      "padding"
+    ]
+  },
+  "console_logged_out": true,
+  "fingerprints": [
+    {
+      "sha256": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+      "path": "/proc/4895/exe"
+    },
+    {
+      "sha256": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+      "path": "/proc/4894/exe"
+    },
+    {
+      "sha256": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+      "path": "/root/mm2/server/zs1/ZoneServer"
+    }
+  ],
+  "all_fingerprints_match_research": true,
+  "tool_sha256": "6d94e61edb687a00f13245f6a826a486e4931317bcce11208106453f69af2e73",
+  "limits": [
+    "Current database and running executable hashes, not process-memory catalog or service activity",
+    "Current visible NPC index, 9C order/tax and actual purchase remain unverified",
+    "No gameplay request, asset change, probability edit or DB write"
+  ]
+}
