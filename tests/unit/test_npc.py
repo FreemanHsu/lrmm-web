@@ -55,7 +55,10 @@ class NpcDialogTests(unittest.TestCase):
         self.assertTrue(result['text'].startswith('oh~,'))
         self.assertEqual(result['text'], result['items'][0]['text'])
         self.assertEqual(result['options'], result['items'][1:])
-        self.assertEqual(result['options'][0], {'id': 2, 'text': '[布鲁迈雪地传送]'})
+        self.assertEqual(result['options'][0], {'id': 2, 'text': '[布鲁迈雪地传送]',
+                                              'text_encoding_valid': True})
+        self.assertTrue(result['text_encoding_valid'])
+        self.assertTrue(all(item['text_encoding_valid'] for item in result['items']))
         for length in range(len(packet)):
             with self.subTest(length=length), self.assertRaises(ValueError):
                 npc_dialog(packet[:length])
@@ -63,21 +66,27 @@ class NpcDialogTests(unittest.TestCase):
     def test_zero_items_are_structure_only(self):
         for npc in (0, 63):
             self.assertEqual(npc_dialog(dialog(npc)),
-                             {'npc': npc, 'items': [], 'text': '', 'options': []})
+                             {'npc': npc, 'items': [], 'text': '',
+                              'text_encoding_valid': True, 'options': []})
 
     def test_single_body_preserves_first_id(self):
         self.assertEqual(npc_dialog(dialog(63, [(513, '正文'.encode('gb18030'))])),
-                         {'npc': 63, 'items': [{'id': 513, 'text': '正文'}],
-                          'text': '正文', 'options': []})
+                         {'npc': 63, 'items': [{'id': 513, 'text': '正文',
+                                               'text_encoding_valid': True}],
+                          'text': '正文', 'text_encoding_valid': True, 'options': []})
 
     def test_nonordinal_duplicate_and_zero_option_ids_are_preserved(self):
         packet = dialog(1, [(17, b'body'), (256, b'next'), (0, b''), (256, b'again')])
         result = npc_dialog(packet)
         self.assertEqual(result, {'npc': 1,
-            'items': [{'id': 17, 'text': 'body'}, {'id': 256, 'text': 'next'},
-                      {'id': 0, 'text': ''}, {'id': 256, 'text': 'again'}],
-            'text': 'body', 'options': [{'id': 256, 'text': 'next'},
-                                      {'id': 0, 'text': ''}, {'id': 256, 'text': 'again'}]})
+            'items': [{'id': 17, 'text': 'body', 'text_encoding_valid': True},
+                      {'id': 256, 'text': 'next', 'text_encoding_valid': True},
+                      {'id': 0, 'text': '', 'text_encoding_valid': True},
+                      {'id': 256, 'text': 'again', 'text_encoding_valid': True}],
+            'text': 'body', 'text_encoding_valid': True,
+            'options': [{'id': 256, 'text': 'next', 'text_encoding_valid': True},
+                        {'id': 0, 'text': '', 'text_encoding_valid': True},
+                        {'id': 256, 'text': 'again', 'text_encoding_valid': True}]})
         self.assertEqual(npc_request(result['npc'], result['options'][0]['id']),
                          bytes.fromhex('a601000001'))
 
@@ -85,12 +94,37 @@ class NpcDialogTests(unittest.TestCase):
         result = npc_dialog(dialog(0, [(i, b'') for i in range(255)]))
         self.assertEqual(len(result['items']), 255)
         self.assertEqual(len(result['options']), 254)
-        self.assertEqual(result['items'][-1], {'id': 254, 'text': ''})
+        self.assertEqual(result['items'][-1], {'id': 254, 'text': '', 'text_encoding_valid': True})
 
     def test_gb18030_and_replacement_decoding(self):
         text = '中文𠀀'
         self.assertEqual(npc_dialog(dialog(items=[(0, text.encode('gb18030'))]))['text'], text)
         self.assertEqual(npc_dialog(dialog(items=[(0, b'\xff')]))['text'], '\ufffd')
+
+    def test_encoding_proof_is_per_item_and_never_inferred_from_replacement_character(self):
+        valid = '中文𠀀\ufffd@'.encode('gb18030')
+        result = npc_dialog(dialog(items=[(17, valid), (256, b'\xff@@'), (2, b'\x81@@')]))
+        self.assertTrue(result['text_encoding_valid'])
+        self.assertEqual([item['text_encoding_valid'] for item in result['items']], [True, False, True])
+        self.assertEqual([item['text'] for item in result['items']], ['中文𠀀\ufffd@', '\ufffd@@', '丂@'])
+        self.assertEqual([item['id'] for item in result['items']], [17, 256, 2])
+        self.assertEqual(result['options'], result['items'][1:])
+        result = npc_dialog(dialog(items=[(0, b'\x81@\x81@@\x81'), (2, b'valid@')]))
+        self.assertFalse(result['text_encoding_valid'])
+        self.assertEqual(result['text'], '丂丂@\ufffd')
+        self.assertTrue(result['options'][0]['text_encoding_valid'])
+
+    def test_original_281_text_is_preserved_for_display_projection(self):
+        text = ('arlen1707：@    您好,欢迎您来到<<猎人mm单机版>>@@'
+                '    我是传送师，可以让您传送到想去的地方，但您必须携带传送戒指，'
+                '而且每次传送需要收取500GP的费用。')
+        options = [(i, label.encode('gb18030')) for i, label in enumerate(
+            ('传送至 贝赫鲁', '传送至 黑尔斯波', '传送至 米格瑞塔',
+             '传送至 马吉利塔', '传送至 罗林克斯平原', '传送至 鲁狄斯'), 2)]
+        result = npc_dialog(dialog(items=[(0, text.encode('gb18030')), *options]))
+        self.assertEqual(result['text'], text)
+        self.assertTrue(result['text_encoding_valid'])
+        self.assertEqual([item['id'] for item in result['options']], list(range(2, 8)))
 
     def test_maximum_total_length(self):
         packet = dialog(items=[(65535, b'x' * 993)])

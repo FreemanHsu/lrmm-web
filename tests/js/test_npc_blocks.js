@@ -1,0 +1,25 @@
+const assert=require('node:assert/strict');
+const {Navigation,Simulation}=require('../../web/navigation.js');
+const base=new Uint8Array(256*256);base[133*256+86]=7;
+const nav=new Navigation(256,256,base),start={x:133,y:87},goal={x:132,y:88};
+assert(nav.walkable(goal));assert.equal(nav.findNative(start,goal).status,'ok');
+nav.setNpcBlocks([[133,89]]);
+assert(!nav.walkable(goal));assert(nav.walkable(start));
+assert.equal(nav.find(start,goal).status,'blocked');
+assert.equal(nav.findNative(start,goal).status,'blocked');
+for(const channel of [0,1,2]){assert.equal(nav.nativeStep(start,goal,channel),null);assert.equal(nav.nativeDistance(start,goal,channel),0)}
+assert.equal(base[132*256+88],0);
+const snapshot=Array.from(nav.flags);nav.setNpcBlocks([[133,89],[133,89]]);assert.deepEqual(Array.from(nav.flags),snapshot);
+nav.setNpcBlocks([[133,89],[134,89],[0,0],[255,255]]);
+assert.equal(nav.flags[255*256+255],7);assert.equal(nav.flags[0],7);
+nav.setNpcBlocks([]);assert(nav.walkable(goal));assert(!nav.walkable({x:133,y:86}));
+const sim=new Simulation(nav,start,start,{petCount:0});sim.plan(sim.player,goal);
+nav.setNpcBlocks([[133,89]]);sim.tick();assert.deepEqual(sim.player.cell,start);assert.equal(sim.player.route.length,0);
+nav.setNpcBlocks([]);
+const inFlight=new Simulation(nav,start,start,{petCount:0});inFlight.plan(inFlight.player,goal);inFlight.tick();assert(inFlight.player.segment);
+nav.setNpcBlocks([[133,89]]);
+inFlight.applyUpdate({slot:0,cell:start,target:start,budget:5,deadline:0,at:25});
+for(let i=0;i<100;i++)inFlight.tick();
+assert.deepEqual(inFlight.player.cell,start);assert.deepEqual(inFlight.player.target,start);assert.equal(inFlight.player.route.length,0);
+assert.equal(inFlight.plan(inFlight.player,{x:132,y:87}).status,'ok');
+console.log('NPC placement: authoritative overlay, all channels, reset, overlap and in-flight planning passed');

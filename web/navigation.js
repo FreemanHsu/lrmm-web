@@ -26,7 +26,14 @@ function nativeSort(a,lo=0,hi=a.length-1){
  if(lo<j)nativeSort(a,lo,j);if(i<hi)nativeSort(a,i,hi);return a;
 }
 class Navigation {
- constructor(width,height,flags){this.width=width;this.height=height;this.flags=flags}
+ constructor(width,height,flags){this.width=width;this.height=height;this.baseFlags=Uint8Array.from(flags);this.flags=Uint8Array.from(flags)}
+ setNpcBlocks(centers){
+  this.flags.set(this.baseFlags);
+  for(const [cx,cy] of centers){
+   if(!Number.isInteger(cx)||!Number.isInteger(cy)||cx<0||cy<0||cx>=this.width||cy>=this.height)throw Error('Invalid NPC placement');
+   for(let x=Math.max(0,cx-1);x<Math.min(this.width,cx+2);x++)for(let y=Math.max(0,cy-1);y<Math.min(this.height,cy+2);y++)this.flags[x*this.height+y]|=7;
+  }
+ }
  id(p){return p.x*this.height+p.y}
  cell(i){return point(Math.floor(i/this.height),i%this.height)}
  walkable(p){return Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&p.x<this.width&&p.y<this.height&&!(this.flags[this.id(p)]&1)}
@@ -98,7 +105,13 @@ class Simulation {
  applyUpdate(u){
   const a=[this.player,...this.pets][u.slot];if(!a)return;
   // 0x418690 / 0x416c90: only large (>8 cells) divergence snaps to the server cell.
-  const snap=u.cell&&Math.max(Math.abs(a.cell.x-u.cell.x),Math.abs(a.cell.y-u.cell.y))>8;
+  const channel=a===this.player?1:2;
+  const blocked=p=>!!(p&&(this.nav.flags[this.nav.id(p)]&channel));
+  // Newly learned NPC placement may invalidate an edge already predicted.
+  // A correction to a free authoritative cell must discard that edge even
+  // within eight cells, or planning from its blocked endpoint can never recover.
+  const placementCorrection=u.cell&&!blocked(u.cell)&&(blocked(a.cell)||blocked(a.segment));
+  const snap=u.cell&&(placementCorrection||Math.max(Math.abs(a.cell.x-u.cell.x),Math.abs(a.cell.y-u.cell.y))>8);
   if(snap){a.cell={...u.cell};a.pos=gridToWorld(u.cell.x,u.cell.y);a.route=[];a.segment=null;a.carry=0;a.error=0}
   a.budget=a.storedBudget=u.budget;if(u.deadline!==null)a.deadline=u.deadline;
   if(snap||!same(a.target,u.target)){a.carry=0;this.plan(a,u.target)}
@@ -126,6 +139,9 @@ class Simulation {
   const was=a.action;a.action=a.route.length?1:0;if(a.action!==was)a.elapsed=0;a.elapsed+=25;
   if(!a.route.length){a.carry=0;return}
   const dest=a.route[0],world=gridToWorld(dest.x,dest.y);
+  // A newly observed placement can invalidate an unstarted predicted edge.
+  // Finish an edge already in flight; later authoritative motion reconciles it.
+  if(a.segment!==dest&&(this.nav.flags[this.nav.id(dest)]&(a===this.player?1:2))){a.route=[];a.action=0;a.carry=0;return}
   if(a.segment!==dest){
    a.segment=dest;a.error=0;a.history.unshift({...a.cell});a.history.length=3;
    a.direction=(Math.round(Math.atan2(world.x-a.pos.x,world.y-a.pos.y)/(Math.PI/4))+8)%8;

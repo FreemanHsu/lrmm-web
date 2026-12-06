@@ -18,7 +18,7 @@ class NpcSessionTests(unittest.IsolatedAsyncioTestCase):
  async def test_actual_option_ids_preserved_but_unreviewed_action_cannot_send(self):
   await self.open();self.assertEqual(self.sent,[bytes.fromhex('a603000100')])
   await self.b.on_packet(self.packet(),1)
-  self.assertEqual(self.b.dialog['options'],[dict(id=256,text='next')])
+  self.assertEqual(self.b.dialog['options'],[dict(id=256,text='next',text_encoding_valid=True)])
   self.assertEqual((await self.open())['status'],'received')
   with self.assertRaises(ValueError):await self.b.api_post('/api/npc/select',dict(self.obj,request_id='select',choice=256,revision=self.b.dialog['revision']))
   self.assertEqual(len(self.sent),1)

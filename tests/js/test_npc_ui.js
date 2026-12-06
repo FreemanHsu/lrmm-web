@@ -13,5 +13,64 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
  const superseded=u.run(()=>u.post('/api/npc/open',{request_id:'old-unreceived'}));u.event({type:'npc_session',state:{dialog:{request_id:'other-tab-newer'}},result:{request_id:'other-tab-newer',status:'received'}});const newer=notes.at(-1);reject(Error('old unreceived HTTP error'));await superseded;assert.equal(notes.at(-1),newer,'newer authoritative menu supersedes errors from an older unreceived request');
  const pending=u.run(()=>u.post('/api/npc/open',{request_id:'old-epoch'}));u.generation++;u.v.live.epoch++;u.busy=true;notes.length=0;reject(Error('old epoch'));await pending;
  assert.equal(notes.length,0);assert.equal(u.busy,true,'old finally cannot unlock a new request');
- console.log('NPC UI: request-specific receipt precedence, real-error feedback and epoch isolation passed');
+
+ // Minimal DOM records only trusted element creation; any HTML sink is a test failure.
+ class Element {
+  constructor(tag){this.tag=tag;this.dataset={};this.style={};this.children=[];this.textContent=''}
+  set innerHTML(value){throw Error('HTML parsing is forbidden')}
+  replaceChildren(...nodes){this.children=nodes}
+ }
+ const nodes=new Map(),created=[],posts=[];
+ global.document={getElementById(id){if(!nodes.has(id))nodes.set(id,new Element('div'));return nodes.get(id)},createElement(tag){created.push(tag);return new Element(tag)}};
+ global.Option=class extends Element {constructor(text,value){super('option');this.textContent=text;this.value=value}};
+ const ui=new window.NpcUI({live:{ready:true,epoch:7,async post(path,body){posts.push({path,body})}}});
+ ui.sync({world:{entities:{'5:32':{key:'5:32',kind:5,id:32,resource:281,cell:[1,2]}}},npc_capabilities:{281:{open:true,choices:[]}}});
+ const body='arlen1707：@    您好,欢迎您来到<<猎人mm单机版>>@@    我是传送师，可以让您传送到想去的地方，但您必须携带传送戒指，而且每次传送需要收取500GP的费用。';
+ const labels=['传送至 贝赫鲁','传送至 黑尔斯波','传送至 米格瑞塔','传送至 马吉利塔','传送至 罗林克斯平原','传送至 鲁狄斯'];
+ const menu={npc:32,resource:281,request_id:'text-menu',revision:12,text:body,text_encoding_valid:true,options:labels.map((text,i)=>({id:i+2,text,text_encoding_valid:true}))};
+ ui.flow={dialog:menu};const before=JSON.stringify(menu);ui.paint();
+ assert.deepEqual(nodes.get('npc-text').textContent.split('\n'),[
+  'arlen1707：','    您好,欢迎您来到<<猎人mm单机版>>','',
+  '    我是传送师，可以让您传送到想去的地方，但您必须携带传送戒指，而且每次传送需要收取500GP的费用。']);
+ assert.equal(nodes.get('npc-text').dataset.textMode,'a7-at-lines-v1');
+ assert.deepEqual(nodes.get('npc-options').children.map(b=>b.dataset.choice),[2,3,4,5,6,7]);
+ assert.ok(nodes.get('npc-options').children.every(b=>b.disabled),'281 formatting never grants choice permissions');
+ assert.deepEqual(nodes.get('npc-options').children.map(b=>b.textContent),labels);
+ assert.equal(JSON.stringify(menu),before,'rendering preserves raw dialog strings and IDs');
+ for(const [text,expected] of [
+  ['@ a@@b@','\n a\n\nb\n'],['丂@𠀀','丂\n𠀀'],['\ufffd@','\ufffd\n'],
+  ['a\r\nb\rc\nd','a\nb\nc\nd'],['\\@＠&#64;','\\\n＠&#64;'],
+  ['<img src=x onerror=alert(1)>@<script>x</script>&amp;','<img src=x onerror=alert(1)>\n<script>x</script>&amp;']
+ ]){
+  menu.text=text;menu.text_encoding_valid=true;menu.options=[{id:256,text,text_encoding_valid:true}];ui.paint();
+  assert.equal(nodes.get('npc-text').textContent,expected);
+  assert.equal(nodes.get('npc-options').children[0].textContent,expected);
+  assert.equal(nodes.get('npc-options').children[0].style.whiteSpace,'pre-wrap');
+  assert.equal(menu.text,text);assert.equal(menu.options[0].text,text);
+ }
+ for(const encodingValid of [false,undefined,'true',1]){
+  menu.text='\ufffd@@<b>literal</b>\r\n';menu.text_encoding_valid=encodingValid;
+  menu.options=[{id:256,text:menu.text,text_encoding_valid:encodingValid}];ui.paint();
+  assert.equal(nodes.get('npc-text').textContent,menu.text);
+  assert.equal(nodes.get('npc-text').dataset.textMode,'literal-fallback');
+  assert.equal(nodes.get('npc-options').children[0].textContent,menu.text);
+  assert.equal(nodes.get('npc-options').children[0].dataset.textMode,'literal-fallback');
+ }
+ menu.resource=283;ui.capabilities[283]={open:true,choices:[256]};
+ menu.text='invalid@body';menu.text_encoding_valid=false;
+ menu.options=[{id:256,text:'first@@ last',text_encoding_valid:true}];ui.paint();
+ assert.equal(nodes.get('npc-text').textContent,'invalid@body','body validity is independent of option validity');
+ const button=nodes.get('npc-options').children[0];assert.equal(button.textContent,'first\n\n last');assert.equal(button.disabled,false);
+ assert.equal(nodes.get('npc-options').children.length,1,'multiple visual lines remain one server option');
+ await button.onclick();assert.equal(posts.length,1);
+ assert.equal(posts[0].path,'/api/npc/select');assert.equal(posts[0].body.choice,256);
+ assert.equal(posts[0].body.revision,12);assert.equal(posts[0].body.epoch,7);assert.equal(posts[0].body.expected_resource,283);
+ menu.options.push({...menu.options[0]});ui.paint();
+ assert.ok(nodes.get('npc-options').children.every(b=>b.disabled),'duplicate IDs remain disabled');
+ menu.options=[{id:0,text:'@choose',text_encoding_valid:true}];ui.capabilities[283].choices=[0];ui.paint();
+ assert.ok(nodes.get('npc-options').children[0].disabled,'text never makes choice zero actionable');
+ assert.ok(created.every(tag=>tag==='button'),'untrusted text cannot create markup nodes');
+ ui.event({type:'phase',phase:'offline'});assert.equal(nodes.get('npc-text').textContent,'');
+ assert.equal(nodes.get('npc-options').children.length,0);assert.equal(nodes.get('npc-dialog').hidden,true);
+ console.log('NPC UI: safe A7 projection, encoding fallback, original IDs, capability checks, receipt precedence and epoch isolation passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

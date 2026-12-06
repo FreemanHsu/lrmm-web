@@ -48,6 +48,7 @@ async function hydrateLive(state,valid=()=>true){
  effects.select(state.world?.player.appearance||0);
  el('appearance-status').textContent=avatar.reason+(effects.reason?'；'+effects.reason:'');
  liveWorld=state.world||null;el('travel-status').textContent=id!=='057'?'已进入'+data.label+'；坐标、宠物与周边实体来自服务器。':'可步行到瞬移能手旁，读取真实对话后选择布迈雪地。';el('live-delay').value=String(state.delay_ms);
+ nav.setNpcBlocks(liveWorld?.npc_block_centers||[]);
  el('session-status').textContent=liveWorld?`${liveWorld.player.name} · Lv.${liveWorld.player.level} · 地图 ${id} · 会话第 ${state.epoch} 代 · 入图时钟已同步`:'';
  const updates=[...state.latest].sort((a,b)=>a.slot-b.slot),point=a=>({x:a[0],y:a[1]});
  replay=null;accumulator=0;paused=false;last=null;marker=null;
@@ -77,23 +78,26 @@ function liveEvent(e){
  else if(e.type==='inventory'&&liveWorld){const epoch=live.epoch,world=liveWorld;avatar.select(world,()=>live.ready&&live.epoch===epoch&&liveWorld===world).then(()=>{if(live.ready&&live.epoch===epoch)el('appearance-status').textContent=avatar.reason})}
 
  else if(e.type==='entity'&&liveWorld)upsertRemote(e.entity);
+ else if(e.type==='npc_blocks'&&liveWorld){liveWorld.npc_block_centers=e.centers;nav.setNpcBlocks(e.centers)}
  else if(e.type==='entity_removed'&&liveWorld){delete liveWorld.entities[e.key];remoteActors.delete(e.key)}
  window.gameplay?.paint();window.npcUI?.event(e);
  if(e.type==='speed'){const a=[sim.player,...sim.pets].find(a=>a.serverSlot===e.slot);if(a)a.budget=a.storedBudget=e.budget;}
 }
 live=new window.LiveConnection(hydrateLive,liveUpdate,networkStatus,liveEvent);
 el('live-connect').onclick=async()=>{try{if(location.protocol!=='http:')throw Error('请通过本机协议网关的 HTTP 地址打开后连接');el('planner').value='native';await live.connect()}catch(e){networkStatus(e.message)}};
-el('live-disconnect').onclick=async()=>{try{await live.disconnect();liveUI(false);liveWorld=null;window.gameplay?.clear();paused=false;reset();el('session-status').textContent='';el('live-fault').disabled=true;networkStatus('已退出在线预览并释放独立游戏会话')}catch(e){networkStatus('下线尚未确认：'+e.message)}};
+el('live-disconnect').onclick=async()=>{try{await live.disconnect();liveUI(false);liveWorld=null;nav.setNpcBlocks([]);window.gameplay?.clear();paused=false;reset();el('session-status').textContent='';el('live-fault').disabled=true;networkStatus('已退出在线预览并释放独立游戏会话')}catch(e){networkStatus('下线尚未确认：'+e.message)}};
 el('live-fault').onclick=()=>live.fault().catch(e=>networkStatus(e.message));
 el('live-talk').onclick=()=>live.post('/api/teleporter',{choice:1,epoch:live.epoch}).catch(e=>networkStatus(e.message));
 async function travelToTeleporter(coast=false){
  if(!live.ready||data.map!==(coast?'111':'057'))throw Error('请先进入出发地图');
  const token=++travelGeneration,epoch=live.epoch,goal=coast?{x:209,y:120}:{x:157,y:101};
+ let previous=null,repeated=0;
  for(let step=0;step<150;step++){
   if(token!==travelGeneration||!live.ready||live.epoch!==epoch)throw Error('步行已停止');
   if(live.pending.size||[sim.player,...sim.pets].some(a=>a.action||a.route.length))throw Error('请等待当前移动结束');
   const path=nav.find(sim.player.cell,goal);if(path.status!=='ok')throw Error('无法规划到传送点的通行路线');
   if(path.path.length<=1)break;
+  const position=JSON.stringify(sim.player.cell);repeated=position===previous?repeated+1:0;previous=position;if(repeated>=3)throw Error('服务器连续阻止前进，自动步行已停止');
   let target=path.path[1];
   for(let i=Math.min(8,path.path.length-1);i>=1;i--){const r=nav.findNative(sim.player.cell,path.path[i]);if(r.status==='ok'&&r.path.length<=10){target=path.path[i];break}}
   command(target);el('travel-status').textContent=coast?'正在步行到象牙海岸出口；点击地图可取消。':'正在步行到瞬移能手；点击地图可取消。';

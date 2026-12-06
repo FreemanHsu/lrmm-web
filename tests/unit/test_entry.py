@@ -50,7 +50,7 @@ class EntryTests(unittest.TestCase):
  def test_actual_snow_teleport_dialog(self):
   fixture=json.loads((_paths.ROOT/'tests/fixtures/transition-entry-fixture.json').read_text())
   packet=bytes.fromhex(fixture['dialog_packet']);d=npc_dialog(packet)
-  self.assertEqual(d['npc'],32);self.assertEqual(d['options'][0],{'id':2,'text':'[布鲁迈雪地传送]'})
+  self.assertEqual(d['npc'],32);self.assertEqual(d['options'][0],{'id':2,'text':'[布鲁迈雪地传送]','text_encoding_valid':True})
   for n in range(len(packet)):
    with self.assertRaises(ValueError):npc_dialog(packet[:n])
 if __name__=='__main__':unittest.main()

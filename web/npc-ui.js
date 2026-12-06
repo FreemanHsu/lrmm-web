@@ -1,6 +1,11 @@
 /* Generic server-dialog projection: text and option IDs never execute as code. */
 (function(root){
 'use strict';
+// Project only proven GB18030 text; keep the server's strings and IDs intact.
+function paintText(node,text,encodingValid){
+ node.dataset.textMode=encodingValid===true?'a7-at-lines-v1':'literal-fallback';
+ node.textContent=encodingValid===true?text.replace(/\r\n?|\n|@/g,'\n'):text;
+}
 class NpcUI {
  constructor(view){
   this.v=view;this.world=null;this.flow={};this.capabilities={};this.selected=null;this.busy=false;this.generation=0;this.stateVersion=0;this.receipts=new Map();
@@ -67,10 +72,10 @@ class NpcUI {
   $('npc-list').disabled=!ready||this.busy||!!pending;
   $('npc-coverage').textContent=npc&&!canOpen?'此NPC服务尚未接入。':'当前开放已确认的对话；未完成核验的选项暂不可选。';
   $('npc-dialog').hidden=!d&&!pending;
-  $('npc-text').textContent=d?.text|| (pending?.closed?'对话窗口已关闭，等待旧回复结束。':pending?'正在等待服务器…':'');
+  paintText($('npc-text'),d?d.text:(pending?.closed?'对话窗口已关闭，等待旧回复结束。':pending?'正在等待服务器…':''),d?.text_encoding_valid);
   $('npc-close').disabled=!ready||this.busy||!(d||pending)||!!pending?.closed;
   const options=(d?.options||[]).map(option=>{
-   const b=document.createElement('button');b.type='button';b.textContent=option.text;
+   const b=document.createElement('button');b.type='button';b.style.whiteSpace='pre-wrap';paintText(b,option.text,option.text_encoding_valid);
    const allowed=(this.capabilities[d.resource]?.choices||[]).includes(option.id)&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
    b.disabled=!ready||this.busy||!!pending||!allowed;b.dataset.choice=option.id;
    if(!allowed)b.title='此选项的结果尚未完成核验';b.onclick=()=>this.run(()=>this.select(option));return b;

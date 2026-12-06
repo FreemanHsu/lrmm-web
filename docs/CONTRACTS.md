@@ -24,3 +24,9 @@
 A6固定npc索引0..63和choice两u16；A7原始ID/NUL文字完整保留，F3只作编号/参数提示不归因结果。`/api/npc/open/select/close`带epoch；打开/选择还含request_id、npc_key、expected_resource，选择必须当前revision与服务器唯一非零选项ID。close仅清本地菜单且必须匹配active request_id，不发送choice0。pending关闭仍保留锁直到旧回复或超时，不重新激活。
 DialogSession单pending/256ID、防重、资源身份检查；移除或同key换资源立即使菜单及pending失效。请求超时/发送不明只同步不重发，旧epoch/client/flow不得中断新连接。NPC/移动/战斗/资产意图共享请求锁并校验冲突。菜单收到只表示received，不表示经济结果成功。
 `npc_policy.py`仅记录逐分支证据覆盖，不替代Lua规则；281/295仅打开，未审核选项禁用；283 choice2保留既有免费057→111实服子范围。长时部署版本变更与其它服务仍需后续验证。
+
+## NPC放置阻挡、A7显示及宠物完整快照（T022–T027）
+- world.npc_block_centers 是当前入图epoch内已观察权威kind5位置的去重数组。3×3/mask7叠加私有flags，不修改资源。6d/服务关闭不能清除已观察放置；新66/跨图/重连重建。npc_blocks事件带完整数组，SSE快照恢复覆盖。网页所有通道查询共享叠加flags；已失效预测边遇自由权威位置纠正须丢弃，不能卡在blocked端点。尚未验证动态NPC搬迁/地图服务重载，不推断所有来源。
+- A7 items及顶层text_encoding_valid来自strict GB18030成功与否。原text及ID不改；仅true在显示层将@展开换行，@@为空行；无标记/非法编码安全字面回退。DOM textContent，单项一个按钮，内部换行不改ID/策略。原Windows ACP/字体等差异仍待对照。
+- pet_entry保留完整120字节record_hex与SHA256 raw_hash；storage0槽0..2，storage1槽0..19。variant仅记录record30原数值，不猜业务含义。hash会随HP/经验/时效变化，不能作为永久宠物身份。
+- 新66清空seen并创建PetSnapshot；成功67在初始阶段检查同槽冲突；成功68才设置world.pets_snapshot_complete。零宠允许，缺67不能凭预期数量猜完成。全局ready同时要求完整屏障、REQUIRED及出战槽，不能提前69。任何非online phase将完整标记置false；新client/epoch不能继承。on_packet异常沿已有run_session fail-closed关闭重入。

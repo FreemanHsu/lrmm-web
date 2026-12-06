@@ -19,9 +19,10 @@ try:
   }''')
   page.select_option('#npc-list','5:3');page.locator('#npc-open').click()
   posts=page.evaluate('npcPosts');assert len(posts)==1 and posts[0]['obj']['npc_key']=='5:3' and posts[0]['obj']['expected_resource']==281
-  page.evaluate('''()=>npcUI.event({type:'npc_session',state:{dialog:{npc:3,resource:281,revision:1,request_id:'npc-test',text:'<img src=x onerror=alert(1)>',options:[{id:256,text:'下一页'},{id:0,text:'未确认分支'}]},pending:null},result:{status:'received'}})''')
-  assert page.locator('#npc-text').inner_text()=='<img src=x onerror=alert(1)>'
+  page.evaluate('''()=>npcUI.event({type:'npc_session',state:{dialog:{npc:3,resource:281,revision:1,request_id:'npc-test',text:'<img src=x onerror=alert(1)>@@正文',text_encoding_valid:true,options:[{id:256,text:'下一页@仍是同一选项',text_encoding_valid:true},{id:0,text:'未确认分支'}]},pending:null},result:{status:'received'}})''')
+  assert page.locator('#npc-text').inner_text()=='<img src=x onerror=alert(1)>\n\n正文'
   assert page.locator('#npc-text img').count()==0
+  assert page.locator('#npc-options button').nth(0).inner_text()=='下一页\n仍是同一选项'
   assert page.locator('#npc-options button').count()==2
   assert page.locator('#npc-options button').nth(0).is_disabled() and page.locator('#npc-options button').nth(1).is_disabled()
   page.locator('#npc-close').click();posts=page.evaluate('npcPosts')

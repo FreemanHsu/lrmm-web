@@ -1,4 +1,5 @@
 """Bounded 1707 login/map parsers. Offsets are from the original EXE handlers."""
+import hashlib
 import struct
 
 class Reader:
@@ -49,9 +50,13 @@ def map_entry(body,received_ms):
 def pet_entry(body):
     if len(body)!=121 or body[0]!=0x67:raise ValueError('Invalid pet record')
     b=body[1:]
+    if not ((b[0]==0 and b[1]<3) or (b[0]==1 and b[1]<20)):
+        raise ValueError('Invalid pet storage or slot')
     return {'storage':b[0],'slot':b[1],'resource':int.from_bytes(b[2:4],'little'),
             'name':b[4:29].split(b'\0')[0].decode('gb18030',errors='replace'),
-            'budget':b[61],'stats':list(struct.unpack_from('<14H',b,62))}
+            'budget':b[61],'stats':list(struct.unpack_from('<14H',b,62)),
+            # T020: raw byte shared with ground-core variant; business meaning unknown.
+            'variant':b[30],'record_hex':b.hex(),'raw_hash':hashlib.sha256(b).hexdigest()}
 
 def entity_entry(body):
     if body and body[0]==0x6c:

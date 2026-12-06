@@ -20,6 +20,8 @@ def npc_dialog(body: bytes) -> dict:
 
     Empty menus, zero IDs and duplicate IDs are preserved for caller policy.
     The first item supplies text; only subsequent items are options.
+    Encoding validity is a strict per-item byte check, not a scan for U+FFFD.
+    Text remains unformatted, including when replacement decoding is needed.
     """
     if not isinstance(body, (bytes, bytearray)) or not 4 <= len(body) <= 1000:
         raise ValueError('Invalid NPC dialog length or type')
@@ -38,13 +40,22 @@ def npc_dialog(body: bytes) -> dict:
         end = body.find(b'\0', pos)
         if end < 0:
             raise ValueError('Unterminated NPC text')
-        items.append({'id': item_id,
-                      'text': body[pos:end].decode('gb18030', errors='replace')})
+        raw_text = body[pos:end]
+        try:
+            text = raw_text.decode('gb18030', errors='strict')
+            text_encoding_valid = True
+        except UnicodeDecodeError:
+            text = raw_text.decode('gb18030', errors='replace')
+            text_encoding_valid = False
+        items.append({'id': item_id, 'text': text,
+                      'text_encoding_valid': text_encoding_valid})
         pos = end + 1
     if pos != len(body):
         raise ValueError('Unexpected NPC dialog tail')
     return {'npc': npc, 'items': items,
-            'text': items[0]['text'] if items else '', 'options': items[1:]}
+            'text': items[0]['text'] if items else '',
+            'text_encoding_valid': items[0]['text_encoding_valid'] if items else True,
+            'options': items[1:]}
 
 
 def system_message(body: bytes) -> dict:

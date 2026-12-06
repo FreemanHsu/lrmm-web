@@ -60,9 +60,11 @@ class GameplayUI {
   const generation=++this.generation,epoch=this.v.live.epoch;
   const check=()=>{if(generation!==this.generation||epoch!==this.v.live.epoch||!this.v.live.ready)throw Error('会话或操作已变化，已取消拾取');if(!this.world?.drops[id])throw Error('物品已离开地面')};
   this.note('正在靠近物品…');
+  let previous=null,repeated=0;
   for(let step=0;step<300;step++){
    check();const s=this.v.sim;if(this.v.live.pending.size||s.player.route.length){await new Promise(r=>setTimeout(r,100));continue}
    if(Math.max(Math.abs(s.player.cell.x-d.cell[0]),Math.abs(s.player.cell.y-d.cell[1]))<=1)break;
+   const position=JSON.stringify(s.player.cell);repeated=position===previous?repeated+1:0;previous=position;if(repeated>=3)throw Error('服务器连续阻止前进，自动接近已停止；请重新选择路线');
    const path=this.v.nav.find(s.player.cell,{x:d.cell[0],y:d.cell[1]});if(path.status!=='ok')throw Error('无法走到物品旁');
    let target=path.path[1];for(let i=Math.min(6,path.path.length-1);i>0;i--){const r=this.v.nav.findNative(s.player.cell,path.path[i]);if(r.status==='ok'&&r.path.length<=9){target=path.path[i];break}}
    this.v.command(target);await new Promise(r=>setTimeout(r,250));

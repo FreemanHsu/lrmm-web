@@ -12,6 +12,8 @@ from consumables import HpItemUse,hp_use_request
 from npc import npc_request,system_message
 from dialogs import DialogSession
 from npc_policy import POLICY,capabilities
+from navigation_blocks import apply_npc_block
+from pet_snapshot import PetSnapshot
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
@@ -25,10 +27,13 @@ class StandaloneBridge(Bridge):
   self.transition=None;self.transitions=[];self.dialog=None;self.dialog_session=DialogSession()
   self.capture_packets=capture_packets
   self.inventory_intent=None;self.inventory_requests={}
+  self.pet_snapshot=PetSnapshot()
  def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
  def set_phase(self,phase,**data):
   self.phase=phase
-  if phase!='online':self.ready=False;self.pending=None
+  if phase!='online':
+   self.ready=False;self.pending=None;self.pet_snapshot=PetSnapshot()
+   if self.world:self.world['pets_snapshot_complete']=False
   self.emit('phase',phase=phase,retry=self.retry,**data)
  def state(self):
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
@@ -97,12 +102,13 @@ class StandaloneBridge(Bridge):
   if b[0]==0x66 and self.world:self.begin_transition(t)
   op=b[0];self.seen.add(op)
   if op==0x66:
+   self.seen={0x66};self.pet_snapshot=PetSnapshot()
    self.world=map_entry(b,t);self.characters=self.client.characters
-   self.world.update(inventory={'pocket':{},'equipment':{}},drops={},combat={'target':None,'events':[]},pickup_pending={},inventory_operation=None)
+   self.world.update(inventory={'pocket':{},'equipment':{}},drops={},combat={'target':None,'events':[]},pickup_pending={},inventory_operation=None,npc_block_centers=[],pets_snapshot_complete=False)
    p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0}}
    self.emit('entry',map=self.world['map'],cell=p['cell'],budget=p['budget'],entity_id=p['entity_id'],server_tick=self.world['clock']['server_tick'])
   elif op==0x67 and self.world:
-   pet=pet_entry(b);pet.update(hp=pet['stats'][10],max_hp=pet['stats'][12]);key=f'{pet["storage"]}:{pet["slot"]}';self.world['pets'][key]=pet
+   pet=pet_entry(b);self.pet_snapshot.observe(pet);pet.update(hp=pet['stats'][10],max_hp=pet['stats'][12]);key=f'{pet["storage"]}:{pet["slot"]}';self.world['pets'][key]=pet
    if pet['storage']==0:
     slot=pet['slot']+1;cell=self.world['player']['cell']
     self.latest[slot]={'slot':slot,'cell':cell,'target':cell,'budget':pet['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0}
@@ -110,14 +116,16 @@ class StandaloneBridge(Bridge):
    e=entity_entry(b);e['received_ms']=t;previous=self.world['entities'].get(e['key'])
    if e['kind']==5 and previous and previous['resource']!=e['resource']:self.invalidate_npc(e['key'])
    self.world['entities'][e['key']]=e
+   self.remember_npc_block(e)
    self.emit('entity',entity=dict(e))
   elif op==0x78 and self.world:
    motion=entity_motion(b);e=self.world['entities'].get(motion['key'])
-   if e:e.update(motion,received_ms=t);self.emit('entity',entity=dict(e))
+   if e:e.update(motion,received_ms=t);self.remember_npc_block(e);self.emit('entity',entity=dict(e))
   elif op==0x6e and len(b)==11 and self.world:
    identity=int.from_bytes(b[1:3],'little');e=self.world['entities'].get(f'{identity>>13}:{identity&8191}')
    if e:
     e.update(status=b[3],cell=list(b[4:6]),target=list(b[4:6]),received_ms=t)
+    self.remember_npc_block(e)
     if b[3]==1:e['hp']=0
     self.emit('entity',entity=dict(e))
     if b[3]==1 and self.world['combat']['target']==e['key']:self.world['combat']['target']=None
@@ -130,6 +138,7 @@ class StandaloneBridge(Bridge):
    self.invalidate_npc(key)
   elif op==0x68 and self.world:
    self.world['inventory']=inventory_entry(b)
+   self.pet_snapshot.finish();self.world['pets_snapshot_complete']=True
    self.world['initial_sections'][hex(op)]={'bytes':len(b)-1,'payload_hex':b[1:].hex()}
    self.emit('inventory',inventory=copy.deepcopy(self.world['inventory']))
    self.observe_inventory(full=True)
@@ -190,17 +199,27 @@ class StandaloneBridge(Bridge):
    if u is not None:await self.authoritative_update(u,t)
   elif self.world and op in REQUIRED:
    self.world['initial_sections'][hex(op)]={'bytes':len(b)-1,'payload_hex':b[1:].hex()}
-  if self.world and not self.loaded and REQUIRED.issubset(self.seen):
+  if self.world and not self.loaded and self.pet_snapshot.complete and REQUIRED.issubset(self.seen):
    expected={p['slot']+1 for p in self.client.character['pets']}
    if not expected.issubset(self.latest):return
    map_file=WEB/('world.json'if self.world['map']=='057'else f'maps/{self.world["map"]}/world.json')
    if not map_file.is_file():raise ProtocolError('Map assets not exported for current map')
-   data=json.loads(map_file.read_text());self.flags=base64.b64decode(data['flags_b64']);self.height=data['height'];self.width=data['width']
+   data=json.loads(map_file.read_text());self.flags=bytearray(base64.b64decode(data['flags_b64']));self.height=data['height'];self.width=data['width']
+   for cell in self.world['npc_block_centers']:apply_npc_block(self.flags,self.width,self.height,cell)
    await self.client.send(b'\x69');self.loaded=True;self.ready=True;self.phase='online'
    if self.transition:
     self.transition.update(to_map=self.world['map'],cell=self.world['player']['cell'],epoch=self.epoch,completed_ms=now())
     self.transitions.append(dict(self.transition));self.transitions=self.transitions[-20:]
    self.emit('snapshot',state=self.state());self.emit('phase',phase='online',retry=self.retry)
+ def remember_npc_block(self,entity):
+  if entity['kind']!=5:return
+  centers=self.world.setdefault('npc_block_centers',[]);cell=entity['cell']
+  if cell in centers:return
+  centers.append(list(cell))
+  if self.loaded:
+   # Copy even when an offline test supplied immutable base flags.
+   self.flags=bytearray(self.flags);apply_npc_block(self.flags,self.width,self.height,cell)
+  self.emit('npc_blocks',centers=copy.deepcopy(centers))
  async def authoritative_update(self,u,received):
   epoch=self.epoch;slot=u['slot'];p=self.pending
   if slot not in self.latest:return
