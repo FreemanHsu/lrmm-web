@@ -120,3 +120,6 @@ T118–T120准备批次已提交：source85-only拆分探针、PetView真实orig
 
 ## T118/T120/T121 拆分中断及独立合回
 9fc3812真实单83拆1，在源18的85应用后、目标79未应用时断开自有连接；自动恢复无重发，旧意图保持unconfirmed。正常重登有一次characters阶段重连后成功，不称首试成功；两次完整split快照和32行只读存档通过。之后独立新意图网页79→18合1，双85确认、取消/同ID/旧epoch409/刷新/正常重登通过，最终31物品与8宠serial/位置及金币4172224835只读对账通过，806未动。证据t118-transfer-partial-live、t121-merge-after-recovery-live与t120-split/merged-save；未确认提示在新会话丢失仍待修，探针归档不是玩家UI。
+
+## T124–T128 恢复历史提示修复及实服
+4039a98新增独立只读world.inventory_previous，自动恢复新66展示旧transfer未确认/冲突，不混入当前request cache或锁，不倒填ACK；手动退出/新登录清除，未知角色不显示。685Python+全部JS（transfer36groups）、T126真实离线Chrome通过。abd24c5实际再做一次source85-only拆1，Chrome只读真实GET首次/refresh/reload显示未确认及当前985+1，0POST/WS/error；正常重登和32行split SQL后，另行新merge单83双85/31行SQL通过。最终HTTP8446 offline4，全部保护资产保持。仅该恢复历史子范围通过，不等于永久操作账本或完整经济。T125宠物BD纯模型与T129原动作/72空槽规则已主复核，尚待主人容器/动作/管理接线。

@@ -97,3 +97,7 @@ world.inventory_previous 可为null或 {original_epoch:严格整数, prior_sessi
 该历史只跨同一自动恢复链/切图，内存一条，手动退出或重新登录起点清除；不同角色/未知所属不显示，不是存档或永久账本。浏览器刷新从当前快照恢复显示。UI新增previous独立状态，clear时清空待新完整快照；验证形状、原epoch和终态，不接受pending/confirmed/错epoch等伪历史。原inventory_operation接口不改。
 
 T125补充：主人BD严格5B，active0..2/index0..13/absolute u16LE；PetView.updated_stat只更新对应stats和hp/max派生，保留origin及原stats_current，不将任意数量增量升级完整屏障。lifecycle在active/retired应用，generation不变；retired更新是本地保守保值策略，不宣称实服观察53后BD。root四源SHA/13机器码锚/BD分派及79pet测试通过，尚未接dispatcher。
+
+## T131 主人共同移动计划（实施契约，未接公共API）
+纯 `build_owner_move_plan(records, motions, actors)`：records是PetLifecycle.snapshot()['records']；motions为按整数motion slot0..3的当前动作字典（每个含generation严格非负整数，pet generation须与records吻合）；actors是玩家明确目标列表 `{slot,generation,target:[x,y]}`，不接受多余字段/重复slot/非int或bool/越域坐标。只取player0及active升序、variant==0的宠物；variant==1不消费72坐标，非0/1拒绝。每个active记录需合法storage0/slot与key对应、generation正整数；pocket不参加，不能以hp或effect推参与者。传入actors集合必须精确等于参与集合（缺/多均拒绝）；坐标先以u8边界核验，可通行由caller做。motions可含variant1宠物，但不能含无records的悬空pet。
+返回不可变OwnerMovePlan，public()为深拷贝`{actors:[升序slot/generation/target]}`，payload为protocol.movement的紧凑bytes（不写slot/generation到72）。`matches(records,motions)`纯只读重算参与slot/generation/variant，集合变化或原参与者generation变化false，未参与口袋改动不影响；未知/矛盾输入false而非静默默认。调用方在真实发送锁内检查matches及epoch/client/world/zone/ready。普通move和stop以后共用它，当前协议API尚未改，不能宣称真实稀疏宠物移动通过。

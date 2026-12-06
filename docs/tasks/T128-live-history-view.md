@@ -59,3 +59,10 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/unit -p test_tra
 纯测试使用内存 StreamReader/假 Writer 与 SimpleNamespace，**不建立 socket、不调用 verify_history_view、不启动 Playwright、不导入/构造真实 Probe**。覆盖静态路径和空 query/fragment、所有 POST 无条件拒绝、其他方法/外部Host/Origin/WS/非白名单 API 拒绝、state 委托、历史证据不一致拒绝、SSE取消与所有 owned handler 清理。源码 compile 与范围内空白检查通过。
 
 尚未执行真实浏览器观察，不能据此宣布 T124 实服历史显示通过；交 root 逐段审查后，由其未来 T118 调用返回结果与真实三张截图提供证据。
+
+## root真实执行
+abd24c5 root独占角色，旧PID2490确认offline19后停止并由自身脚本清理，新的HTTP PID8446/parent8440/工具87910加载abd24c5，仅127.0.0.1。T118 --verify-recovery-ui实际单83拆1源85后中断，自动恢复epoch2通过；真实Chrome159首次读取/refresh/reload全部从当前Probe GET state，3 state GET/3 SSE建立/88静态GET，0POST/WS/error，清理完整。截图reload已root目视。没有浏览器发送经济请求，也没有SSE增量验收。
+
+此次初始epoch1→自动恢复2→显式logout3→正常relogin4→offline5，无额外认证重试。自动恢复world.inventory_previous=旧unconfirmed，显式logout后历史按契约清空。T120 split只读32行保存通过；root独立审查后T121新merge一次83/双85，同ID/旧epoch409/refresh/正常重登通过；最终T120 merged31行、原31物品serial/稳定字段、8宠serial/位置及gold4172224835保持。HTTP最终offline epoch4（独立于Probe计数），操作权已释放，普通3704槽18×986/79空，806槽17×1未动。
+
+证据docs/evidence/t128-history-live、t128-merge-live、t128-split-save.json、t128-merged-save.json。新源码与旧T118实验分开，未改历史证据。T130独立审查通过。
