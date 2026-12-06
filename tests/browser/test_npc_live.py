@@ -20,17 +20,19 @@ with sync_playwright() as p:
     'inventory':copy.deepcopy(w['inventory']) if w else None,'npc_session':s.get('npc_session'),'a6_sends':s['packet_counts'].get('zone:send:166',0)})
   (OUT/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n');return s
  def login():page.locator('#live-connect').click();page.wait_for_function('worldPreview.live.ready',timeout=40000)
- def walk(goal,transition=False):
-  return page.evaluate('''async({goal,transition})=>{
-   const w=worldPreview,epoch=w.live.epoch;
+ def walk(goal,transition=False,stop_resource=None):
+  return page.evaluate('''async({goal,transition,stop_resource})=>{
+   const w=worldPreview,epoch=w.live.epoch;let previous=null,repeated=0;
    for(let step=0;step<1000;step++){
     if(w.live.epoch!==epoch&&transition)return 'transition';if(!w.live.ready)throw Error('Walking interrupted');
     if(w.live.pending.size||[w.sim.player,...w.sim.pets].some(a=>a.route.length)){await new Promise(r=>setTimeout(r,100));continue}
+    const near=Object.values(w.liveWorld.entities).find(e=>e.kind===5&&e.resource===stop_resource&&Math.max(Math.abs(e.cell[0]-w.sim.player.cell.x),Math.abs(e.cell[1]-w.sim.player.cell.y))<=12);if(near)return 'within_dialog_range';
+    const position=JSON.stringify(w.sim.player.cell);repeated=position===previous?repeated+1:0;previous=position;if(repeated>=3)throw Error('Server repeatedly prevented movement progress');
     const path=w.nav.find(w.sim.player.cell,goal);if(path.status!=='ok')throw Error('No path to NPC area');if(path.path.length<=1)return 'arrived';
     let target=path.path[1];for(let i=Math.min(6,path.path.length-1);i>0;i--){const q=w.nav.findNative(w.sim.player.cell,path.path[i]);if(q.status==='ok'&&q.path.length<10){target=path.path[i];break}}
     w.command(target);await new Promise(r=>setTimeout(r,250));
    }throw Error('Walk timed out')
-  }''',{'goal':goal,'transition':transition})
+  }''',{'goal':goal,'transition':transition,'stop_resource':stop_resource})
  def open_dialog(key):
   page.select_option('#npc-list',key);page.locator('#npc-open').click()
   page.wait_for_function('npcUI.flow.dialog?.resource===281',timeout=12000)
@@ -43,7 +45,7 @@ with sync_playwright() as p:
    walk({'x':22,'y':178},True);page.wait_for_function('worldPreview.live.ready&&worldPreview.data.map==="111"',timeout=25000)
   assert state()['world']['map']=='111'
   goal=page.evaluate('''()=>{const w=worldPreview;for(let d=1;d<=3;d++)for(let x=133-d;x<=133+d;x++)for(let y=89-d;y<=89+d;y++){const c={x,y};if(w.nav.walkable(c)&&w.nav.find(w.sim.player.cell,c).status==='ok')return c}throw Error('No safe walkable NPC approach')}''')
-  walk(goal);page.wait_for_function('Object.values(npcUI.world.entities).some(e=>e.kind===5&&e.resource===281)',timeout=15000)
+  walk(goal,stop_resource=281);page.wait_for_function('Object.values(npcUI.world.entities).some(e=>e.kind===5&&e.resource===281)',timeout=15000)
   nearby=record('near_npc');npc=next(e for e in nearby['world']['entities'].values() if e['kind']==5 and e['resource']==281)
   assert stable(nearby['world']['inventory'])==initial
   open_dialog(npc['key']);opened=record('menu_received');d=opened['npc_session']['dialog'];count=opened['packet_counts'].get('zone:send:166',0)
