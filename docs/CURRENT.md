@@ -1,52 +1,42 @@
 # 当前持续任务
-完整复现1707原客户端在现有测试服上的功能，交付可长期使用的猎人MM网页新客户端。整体未完成，不报百分比。PROGRESS/FEATURES/CONTRACTS统一入口，历史证据原路径/哈希保留。
+完整复现项目1707原客户端在现有测试服的功能，交付可长期使用的猎人MM网页新客户端。整体仍未完成，不报百分比；统一历史/范围入口为PROGRESS、FEATURES、CONTRACTS。
 
-## 当前代码与验收
-- 仓库/分支：/Users/jun/Repos/lrmm-web，codex/1707-complete-client；无remote/适用AGENTS。旧Documents仅研究，配置与缓存可用、不入Git。
-- HEAD bc762f7：T142真实证据/T143静态调查已归档；ade9a2c：冻结T142工具；551e7ee：T135–141主人宠物状态/动作集成与离线证据；54ca64e：OwnerPetSession适配已主审提交；fcf3a9e为CorePickup生命周期基线。ff50fc4：稀疏pet实际槽渲染修复+未接线OwnerMovePlan；712Python+全部JS通过，t131-t132-offline.json。abd24c5：真实恢复只读页面工具；4039a98：自动恢复transfer历史前后端；34a07f9：pet BD纯模型；3324f24：旧T118/T120/T121实证；78c1e40：纯pet lifecycle。当前backend已协调重启加载551e7ee。
-- 最近默认685Python+全部JS，地图未跳过；t124-final-offline.json。随后T128新增8纯helper测试、原8partial探针测试root通过。T124 UI36groups、T126离线真实Chrome13截图/17坏历史/API0通过。
-- T099用户唯一明确授权806×1/100GP购买已真实执行并SQL保存，T115复核；T113正常split/merge+SQL、T117复核；T118 source85-only恢复/T120 split保存/T121独立merge/T120 merged、T123复核通过。T118旧实验后续重登曾characters重试一次，原因未知。
-- 新T128 abd24c5实服再次单83 source85-only拆1；自动恢复world.inventory_previous旧unconfirmed，Chrome实际GET初始/刷新/重载显示旧未确认+985/1，0POST/WS/error，清理完整。Probe发经济操作，浏览器只读，非SSE增量验收；本次无额外认证重试。新split32 SQL→独立T121新merge单83双85/cache/409/refresh/正常重登→merged31 SQL全部通过。证据t128-history-live、t128-merge-live、t128-split/merged-save；T130独立复核通过。
-- T119/T122/T125纯pet视图/容器/BD：root79pet tests、四源SHA/13BD锚通过。T129研究root四SHA/13动作移动锚/服务器72跳表通过：空active槽编码压缩但队形按真实槽，现UI index映射和同epoch旧动作有缺陷，必须接线时修。尚未开放召唤/收回。
+## 代码与工作树
+- 主仓库/分支：/Users/jun/Repos/lrmm-web，codex/1707-complete-client；无remote/适用AGENTS。以git status/log为准，不回退、不覆盖用户改动。旧Documents仅研究。
+- 最新生产提交7e50d57：Manager03等待兼容严格09公会标记摘要；d253c91：纯PetSummon、角色03/05解析、共享Manager认证/只读模板查询及有限关闭；551e7ee：主人宠物生命周期/稀疏运动接线。
+- 本批文档提交包含T150第二轮实证、T151名称/T153通知静态研究、T152/T155复核、T154两轮真实回归和公共记录。生产源码已冻结于7e50d57；实际HEAD以git log为准。
+- 默认检查sh scripts/test.sh：890 Python+全部配置JS通过，地图/轨迹/核心图标无跳过；var/t153-default-tests.log、docs/evidence/t153-offline.json。上批885及历史794的独立指纹保留，不混写为当前重新实测。
 
-## 运行、角色与资产
-- 当前无活动游戏/SQL会话；T142 root操作权已完成并释放，最后正常logout与实际offline确认。账号由现有本机配置使用不输出，目标arlen1707，目的为新代码被动宠物快照/刷新/正常重登；实际以最后正常logout及offline epoch4确认释放。T128序列已结束释放。自有HTTP PID13557、parent13550 scripts/start.sh、工具7333（仅线索），127.0.0.1:18800；cwd已核，加载551e7ee。旧8446在复核offline后由root停止，父启动脚本清理其自有隧道。
-- 新HTTP经T142两正常会话后offline epoch4、readyfalse/connectedfalse；lsof确认13557监听loopback18800/cwd本仓库、父13550。旧epoch4为前进程最后状态。Probe自己的epoch5是另一计数器。任何操作前重新核实际进程/state，不能照抄历史工具号/epoch。
-- T142新代码再次实际核验角色arlen1707，111/(176,116)，gold4172224835，8宠（原6+自然419口袋1:3/1:4）。31物品=20袋+11装备；3704槽18×986，79空；806槽17×1/serial7716259040861298689，未使用/出售。6162槽5×1、107槽6×3、170槽10×1，原重要宠物/装备未操作。
-- 最新t128-merged-save SQL全部31原item稳定字段/serial、8pet查询字段/serial/位置与T113基线一致；仅原duration允许自然变化，选定3704/806 duration0。console已退出。不是全数据库列或完整120字节pet不变的声明。
+## 自有运行与单一操作权
+- 当前无游戏/SQL操作权持有者，T150两次只读查询和T154两次浏览器验证均已关闭自有账号连接并释放；所有agent仅离线。
+- 自有HTTP PID17856，父17850 scripts/start.sh，工具session91417（仅线索）；127.0.0.1:18800、cwd本仓库，已加载7e50d57。最后实际正常logout后offline epoch7、readyfalse/connectedfalse、累计retry1。操作前重新核实，不能复用历史编号或坐标为当前事实。
+- 旧13557/13550已在实际offline4、cwd/父进程核对后由root仅SIGTERM子进程；启动脚本自行清理自有SSH隧道，确认所有目标端口空闲后才启动新实例。未停止共享服务。
+- 可玩入口http://127.0.0.1:18800；日常启动sh scripts/start.sh，本机配置/资源可用且忽略。未公开端口，无对外发布。
 
-## 活跃任务与归属
-- root负责所有公共接口/主接线/矩阵/集成/归档/真实操作。已完成agent不再写源，不能擅自实服。
-- T130–T134已完成主审和提交；T137 dispatcher与T138旧fixture适配已交付，root审阅后纳入当前离线回归。全部仅离线宠物控制，未实服。
-- root T135接线已实现：owner dispatcher、core生命周期基线、版本化延迟运动、共同72移动/停止、写锁pet代际、动态前端动作清理与攻击await守卫。T136传输已主审修正本地pending取消并纳入；root补明确actors API。T139独审发现3缺陷均已修复并复验；T140真实Chrome离线10场景通过，生产已提交551e7ee。
-- 修复后默认检查794 Python+全部JS通过，地图与轨迹未跳过，raw var/t135-reviewed-default-tests.log；源指纹docs/evidence/t135-owner-pet-offline.json。首次接线756 tests有47error/1failure，主要旧fake client缺zone/直接填pets缺生命周期及旧91不支持假设；已按真实入口和新已确认语义修fixture，保留失败var/t135-integration-tests.log。第一次模块调用缺PYTHONPATH亦已纠正，非产品测试通过。
-- T139/T140/T141已交付主审：三缺陷/状态投影修复、离线Chrome及回归归档完成。T140最终04的8截图/报告与3次先前报告保留docs/evidence/t140-owner-pet-browser。当前T143角色创建静态调查已完成并root35源窗复验通过；03模板/05创建及27/28字节差异、潜在空槽关联资产清理均已记录，未创建角色；T142脚本13helper通过、ade9a2c实服PASS并归档；T144已限定PASS；T145召唤纯意图、T146模板parser、T147原类型/外观研究均已交付，待root复验提交；无任何管理/创建实服。root T148改client.py抽共享私有Manager认证+creation_templates，只允许03只读、不05/06/zone，7新+19旧client测试通过，详任务单。
+## 最新实证与资产
+- T150第二轮7e50d57真实Manager03 PASS：wire types0/1/2/3，四项基础属性各4、points5；角色列表仅slot0/type0/level200；auth1，manager仅00/02/03各一次，09摘要gms_num21/morefalse/count0。无05/06/Zone/SQL。两连接完整关闭，旧HTTP前后offline4、源码稳定。docs/evidence/t150-character-templates-live-02；T152已独立复核。列表空槽不证明无关联遗留资产，也不是创建/保存证明。
+- 首轮T150 d253c91先收到09被严格拒绝；真实失败保留live-01。T153固定Manager证明02后另外排队09，不保证整个09序列先于03。新读取只保留实际收到摘要，不声称完整guild同步/创建门禁已就绪。
+- T154普通入图回归首轮FAIL：manager result0→既有自动恢复→result1/online2，工具因期望初次epoch1而失败，正常退出offline3。脱敏phase链与报告保留docs/evidence/t154-normal-login-live-01；根因未证实；T155独审确认字段/顺序/0拒绝语义未变，不能认定为新回归，亦不能排除时序影响。
+- T154第二轮同版实际Chrome159 PASS：offline3→online4→reload/refresh4→logout5→online6→logout7；累计retry1无新增。每次zone TX仅64/69，8宠/31item/gold及稳定字段一致，资产摘要58a9b720c270a991149d60164377603a83f644d4f02b22e27e7c449dac496fe4；3截图/报告归档live-02，root核源指纹并目视pet面板。第二轮通过不掩盖首轮拒绝。
+- 最近实际角色arlen1707，地图111/(176,116)，gold4172224835；8宠：active0=1318、1=2035、2=2034，pocket0/1/2=543、3/4=419。31item=20袋+11装备；3704槽18×986、79空；806槽17×1未用/未卖，6162槽5×1、107槽6×3、170槽10×1。没有召回/管理/创建或资产消费。
+- 最新SQL仍为历史T128 merged：原31item稳定字段/serial、8pet查询字段/serial/位置与T113/T099基线一致；806 serial7716259040861298689。T150/T154未SQL，不把旧SQL冒充当前重新实测。HP/MP/status/duration等自然变化另记录，不宣称全部120B或DB列不变。
 
-## 授权与边界
-- 用户本次唯一806/100游戏GP授权已用完，不能再买第二件；T101第二笔partial未执行。普通3704拆合无消耗，可按持续授权调度；未知结果仅同步，不重发/自动补偿。
-- 受保护旧稀有宠物、重要装备、未知价值物品不得消费/转移等；管理验证优先自然新419但具体行为仍须证明可逆，不擅自删除/合成/改DB。
-- T102曾误读旧system.dat暴露账号/密码于子任务工具输出，已披露，未入成果；严禁重读/复述。原版静态研究仅固定EXE/ASM/SCT白名单，凭据只由受审工具使用、不输出。
-- 历史提示仅同一自动恢复链内最近未确认transfer；手动退出/新登录清除，非永久账本。其它move/use/core/购买各自历史UI仍按矩阵保留。
+## 本批成果与归属
+- root负责公共接口、主接线、矩阵、集成、真实账号操作、证据归档及最终验收。
+- T145纯PetSummon主审通过：8F迁移+同代完整BC确认，90相关拒绝、partial/冲突/终态锁存；没有API/UI/实服管理。
+- T146创建响应parser、T147四类名称/每类3头像主审通过；T148共享Manager认证/模板查询修复T149关闭阻塞。主体30秒+关闭最多2秒，成功但清理不完整不能通过；明确00认证1/2后才接受02。
+- T150受审单次只读探针、T152独审已完成。T153仅静态固定Manager成员，20源窗root复验通过；研究/工具已冻结。
+- T151名称静态研究/工具已冻结并root full-source通过：固定C/D与两个精确mixmaster*.fil资源、32窗/23事实，7801子串条目/6例外条目；[0-9]{2,12}在固定原资源下可证本地前置/子串通过，T151Probe7也无命中；不代表重名/服务端/原Windows输入实测。非ASCII ACP/例外表装载仍未知。
+- 本批全部agent已交付冻结、无活跃文件写入。T155主审已完成：仅结果0不能区分一次性键检查与billing分支，第二轮PASS不能证明根因消失；不要放宽测试/接受0/固定加sleep。后续如需加固定stage耗时诊断，另限定实现并保留未解决问题。
+
+## 授权与研究边界
+- 用户唯一806×1/100游戏GP许可已在T099执行并保存、T115独审。不得重复购买，T101第二笔partial未执行；无现实支付。
+- 原重要active宠物/装备和未知价值物品受保护；不能召回旧三宠腾位置。自然419尚未管理或消费，优先专用测试角色/明确普通资产。新角色尚未创建；创建前必须核实际槽关联资产、原27B/服务端读28B兼容、单意图/不明不重发/只读存档核验。
+- T102旧system.dat曾误读导致工具输出凭据，历史已披露，严禁重读/复述。原源研究只固定EXE/ASM/已明确SCT或过滤资源；镜像仅受审指定可执行文件成员，不遍历账号/配置。秘密不入提交/报告/截图。
+- 任何公共发布、付费、已有重要资产消耗/转移/删除、DB写入或共享服务中断均未授权。缺少条件先完成可逆实现与验证再提具体必要确认。
 
 ## 下一步
-1. T142实际Chrome被动回归通过：epoch1刷新复用/正常logout2/正常relogin3/logout4，8宠/31items/gold及实际槽对应一致，仅TX64/69。source指纹+3裁剪截图归档docs/evidence/t142-owner-pet-live；T144独审已通过，提交证据。没有实际动态53/8E/8F/6E/稀疏移动或SQL验收。整体goal保持active。
-2. 在当前被动生命周期/动作接线验证后，实现明确召唤收回意图和正常UI；按T103条件使用已证明可逆的自然取得普通测试宠，单操作权安排真实验证及serial/存档核对。不得操作旧重要宠物。
-3. 原客户端全功能入口/全地图/成长/其它技能/装备经济/任务活动/多账号社交/Windows关键对照/长时多浏览器仍未完成；逐依赖推进，不把小里程碑当整体完成。
-
-## 下一批实现边界
-T145仅召唤单意图纯模块，要求8F真实迁移与同代完整BC双证，90相关拒绝、partial只同步不重发；尚未接API/UI。现有出战1318/2035/2034为旧重要宠，不能召回腾位置；普通新419仍保护原状。当前账号公开列表仅slot0，slot1/2的关联资产/实际创建模板尚未核实。创建代码需先只读取模板和准备可审单次流程/存档核对，不能根据05结果0直接判成功或自动重发。
-
-
-## 当前集成批 T145–T151
-T145纯召唤意图/T146创建解析器/T147本地类型外观已root审查；T148共享Manager认证与只读模板查询已修复T149发现的关闭阻塞，77相关离线测试通过，独立复核一致。全部尚未提交；运行backend仍551e7ee，未读取实际03。T150只写tools/probe_character_templates.py、tests/unit/test_character_template_probe.py及自己的任务单，准备固定endpoint/指纹/关闭校验的只读工具；无实服权。T151新短期agent只写character-name-validation研究、research_character_names工具及自己的任务单，白名单静态名称校验调查；无实服权。root独占client.py与公共记录；同账号无活动操作权，下一次只读03需root核进程与offline后独占执行。用户806/100GP许可已在T099消费，明确不重复购买。
-
-Root默认回归sh scripts/test.sh：885 Python+全部配置JS通过，资源/地图/轨迹无跳过；var/t148-t150-default-tests.log及docs/evidence/t145-t150-offline.json源指纹已记录。T150已交付20离线helper通过，T152仅审查工具+任务单，无实服权；root等待独审后单次执行03。
-
-
-## T150本次只读操作权（root持有）
-代码冻结d253c91，digest0459d23d90a02a8f80d0787252ca97121b2d979ebd1795d8b365e36da6f6754a。T152独审PASS，root单次执行只读Manager03：账号仅现有本地配置、不打印；角色不选择、不创建、不入Zone。自有HTTP13557/父13550/cwd本仓库/loopback18800已复核（HTTP生产仍551e7ee，探针直接导入d253c91）。探针先实际GET验证offline/readyfalse/connectedfalse，随后只认证+02+03，结束标准全部自有连接close返回且gateway前后offline同epoch、source稳定。无SQL或资产写操作；其它agent仅离线，无游戏权。
-
-
-T150只读操作权已释放：实际运行01 FAIL，Manager认证1/02成功，单03后收到09/5B被严格拒绝。未取得03模板；无05/06/Zone。两自有连接close返回、_close_wait_incomplete=false，HTTP前后offline epoch4完全一致；源d253c91稳定。失败报告完整归档docs/evidence/t150-character-templates-live-01，T152独立核对。T153（原T150短期agent新有限任务）仅固定Manager镜像成员静态调查09，写manager-notices研究/工具/任务单，无实服权；root等待证据修复有界异步通知接收，不盲目忽略未知消息。
-
-T153 root补严格Manager09摘要接收、保留03独立结果与64通知/30秒边界；890 Python+全部默认JS通过、资源地图无跳过，docs/evidence/t153-offline.json。root固定Manager源20窗口复验通过；等待T152最终复审后冻结再做单次只读查询，不自动重试。
+1. 本批主审与证据归档完成；保留result0未解决问题，不能以重复跑到通过当修复。下一次接续先核HEAD/运行/操作权，再开始角色玩家流程与召唤接线。
+2. 接角色创建的实际模板/原头像/严格名称与属性分配到可操作玩家流程；先明确Manager阶段生命周期/取消/重新登录与原27/28字节、创建门禁及安全测试角色条件。05结果0只created_unverified，不代表保存。
+3. 将T145召唤意图接共享资产锁、写前/await后上下文与代际守卫、实际owner前后模型、正常UI、未确认恢复。当前旧三出战宠保护，不为验证强行召回；收回与存档另按原协议实施。
+4. 继续矩阵其余原版地图/资源、成长/技能、装备经济、NPC任务活动、多自有账号社交、Windows关键对照及长时多浏览器范围。单个只读/纯模型闭环不是整体完成。

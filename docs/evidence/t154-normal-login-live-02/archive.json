@@ -1,0 +1,17 @@
+{
+  "source": "var/t154-normal-login-live-02",
+  "files_sha256": {
+    "report.json": "c1798b6b03131275d8b332c0a5230cc34004ebf0c0dd3969aaf8bff9b8bbfd59",
+    "reload_refresh-pet-panel.png": "a1bffb3eab348be477ea4f2ccf1a42da2bfefbf70c91673e5343e69cef3d347e",
+    "first_live-pet-panel.png": "a1bffb3eab348be477ea4f2ccf1a42da2bfefbf70c91673e5343e69cef3d347e",
+    "second_live-pet-panel.png": "a1bffb3eab348be477ea4f2ccf1a42da2bfefbf70c91673e5343e69cef3d347e"
+  },
+  "root_review": "source/commit/start/end hashes, normal epochs4/6, no additional retry, 8pets/31items/gold/stable digest, only64/69, finaloffline7; second_live panel visually inspected",
+  "retry_limit": "initial cumulative retry1 retained from failed first run; no new retries in second run",
+  "limits": [
+    "first-run auth0 remains unexplained",
+    "not dynamic pet management",
+    "no SQL/serial assertion",
+    "not complete guild or creation behavior"
+  ]
+}

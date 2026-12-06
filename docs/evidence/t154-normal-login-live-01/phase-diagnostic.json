@@ -1,0 +1,81 @@
+{
+  "source": "var/standalone-events.ndjson",
+  "selection": "latest phase login epoch1 through final offline3; fixed metadata only",
+  "events": [
+    {
+      "id": 2,
+      "type": "phase",
+      "phase": "login",
+      "epoch": 1,
+      "bridge_ms": 2014148867.371916
+    },
+    {
+      "id": 10,
+      "type": "phase",
+      "phase": "characters",
+      "epoch": 1,
+      "bridge_ms": 2014148923.250666
+    },
+    {
+      "id": 13,
+      "type": "login_status",
+      "epoch": 1,
+      "stage": "manager_auth",
+      "shape": "valid",
+      "result": 0,
+      "bridge_ms": 2014148955.736416
+    },
+    {
+      "id": 15,
+      "type": "phase",
+      "phase": "reconnecting",
+      "epoch": 1,
+      "reason": "LoginRejected",
+      "bridge_ms": 2014148955.887041
+    },
+    {
+      "id": 17,
+      "type": "phase",
+      "phase": "login",
+      "epoch": 2,
+      "bridge_ms": 2014149959.749125
+    },
+    {
+      "id": 25,
+      "type": "phase",
+      "phase": "characters",
+      "epoch": 2,
+      "bridge_ms": 2014150033.498166
+    },
+    {
+      "id": 29,
+      "type": "login_status",
+      "epoch": 2,
+      "stage": "manager_auth",
+      "shape": "valid",
+      "result": 1,
+      "bridge_ms": 2014150114.841333
+    },
+    {
+      "id": 36,
+      "type": "phase",
+      "phase": "entering",
+      "epoch": 2,
+      "bridge_ms": 2014150179.139625
+    },
+    {
+      "id": 56,
+      "type": "phase",
+      "phase": "online",
+      "epoch": 2,
+      "bridge_ms": 2014150757.524083
+    },
+    {
+      "id": 66,
+      "type": "phase",
+      "phase": "offline",
+      "epoch": 3,
+      "bridge_ms": 2014150931.546541
+    }
+  ]
+}

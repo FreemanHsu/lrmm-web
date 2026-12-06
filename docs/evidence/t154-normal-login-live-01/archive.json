@@ -1,0 +1,7 @@
+{
+  "report_sha256": "60c6b63286e887d293281fca979ed5590db910ebaf0312af791a6bc62a3178d8",
+  "result": "failed strict first-login epoch/no-retry check; auth0 then auth1 recovered",
+  "code": "7e50d57",
+  "ended_offline": true,
+  "scope": "no gameplay/asset action; normal entry via existing automatic retry, no claim clean normal acceptance"
+}

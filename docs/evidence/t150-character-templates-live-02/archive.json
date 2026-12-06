@@ -1,0 +1,16 @@
+{
+  "source": "var/t150-character-templates-live-02/report.json",
+  "report_sha256": "243a7e3313a1463caa343e7253993eb91b5a8e8d597e183a8c67de9c74b985b3",
+  "actual_game_server": true,
+  "result": "passed readonly Manager03 templates; no creation/selection/Zone/SQL",
+  "gateway_loaded_commit": "551e7ee",
+  "probe_commit": "7e50d572351245d1f579a64111d839c9b30687bf",
+  "source_files_checked_by_root": 38,
+  "closure": "both close_returned, incomplete false, gateway offline4 unchanged",
+  "limitations": [
+    "does not prove character creation or persistence",
+    "slot list absence does not exclude orphan slot assets",
+    "received guild notice summaries are not general guild synchronization support",
+    "HTTP gateway still loads previous production code"
+  ]
+}

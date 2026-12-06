@@ -136,3 +136,9 @@ T118–T120准备批次已提交：source85-only拆分探针、PetView真实orig
 ### T145–T153 召唤意图与角色模板接入
 提交d253c91加入纯PetSummon双证意图、03/05响应解析、原四类名称与三头像映射、共享Manager认证和只读模板查询；885 Python+全部默认JS通过。T149发现并修复串行关闭阻挡后续连接的问题，成功查询也必须完整清理。召唤仍未接管理按钮/实服，不把纯模型作为功能完成。
 T150首次真实只读查询auth1/02成功，03之后先遇09被严格拒绝；两连接已关闭、gateway offline4未变，失败证据保留。T153静态追明09为02之后排队的公会标记列表，补严格通知摘要接收后890 Python+全部JS通过，20原Manager源窗主复验通过；修复后实服查询仍待单独证据。T151继续名称词表调查，创建的27/28字节兼容、目标空槽关联资产与耐久保存仍待验，不发送05。
+
+T150第二轮7e50d57真实查询通过：03长54字节，wire type顺序0/1/2/3，均四基础属性4、points5；当前角色列表仅slot0/type0/level200。收到09 gms_num21/morefalse/count0后正常取得03；认证1，manager发送00/02/03各一次，无05/06/Zone。两自有连接关闭返回、清理标记false、HTTP前后offline4、源码稳定；[报告](evidence/t150-character-templates-live-02/report.json)。这是实际模板读取证据，不是角色创建、全guild同步或空槽无遗留资产证明。
+
+
+### T154 新普通入图回归与保留缺陷
+新backend7e50d57加载后首轮真实Chrome登录manager返回0，自动恢复后1/online2，工具按零新增重试要求正确FAIL并退出offline3；失败报告及脱敏phase链保留。第二轮同版PASS：normal4→reload/refresh4→logout5→normal6→logout7，无新增retry，8宠/31item/金币与稳定资产摘要一致，仅64/69。两轮见evidence/t154-normal-login-live-01、02。T155继续定位结果0边界；第二轮通过不能消除首轮未解释拒绝。

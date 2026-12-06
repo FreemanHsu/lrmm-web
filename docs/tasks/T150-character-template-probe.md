@@ -29,3 +29,6 @@
 覆盖独立进程 import/digest 的 socket 审计阻断、无 client/settings 导入；参数无网络及不回显；摘要稳定与变更；fresh var 路径、已有目录、逃逸与符号链接拒绝；固定 loopback GET、空 proxy、redirect拒绝；所有非法 Manager opcode、02/03扩展payload、重复发送及错误端点在原发送/打开前拒绝；原 guard 保留；trace仅metadata；03类型/顺序保留、名单脱敏、错误值拒绝；模拟双层关闭、逐连接关闭兜底、挂起关闭限时与所有writer撤销、客户端粘滞关闭失败拒绝成功；首GET→单次client→末GET顺序、已有输出保持、初始非offline拒绝、前后源码/epoch漂移失败与异常消息脱敏。
 
 仅运行本工具离线测试与语法/空白检查，未启动默认整仓回归或真实 probe。真实模板、Manager结果、角色实际count/slots、当前实服行为仍未验证。root 应在 T149/T150 审查与源码冻结后刷新摘要，再决定单次执行；工具磁盘摘要不证明后台 gateway 已加载哪个版本，但本工具不复用后台 GameClient，也不变更其会话。
+
+
+Root实际验收：首轮d253c91收到02后排队09而严格退出；已完整关闭/HTTP offline4不变，报告t150-character-templates-live-01归档。经T153固定Manager20源窗证明09公会标记消息，root7e50d57修复后第二轮PASS：03四模板（type0..3、四属性4、points5），auth1/实际只发00/02/03各1，close完整、source稳定、HTTP前后offline4。报告t150-character-templates-live-02。无05/06/Zone/SQL，无创建或资产操作；两次操作权均释放。失败未重写为通过，第二次是新冻结版本的单次实验。T152独立实证复核另记。
