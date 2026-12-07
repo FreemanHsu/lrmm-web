@@ -11,7 +11,8 @@ from equipment import equipment_event
 from skills import skill_list,skill_points
 from skill_learning import learned_skill
 from shop import gold_update
-from skill_session import SkillSession
+from self_evasion_session import SelfEvasionSession
+from evasion_profile import profile as evasion_profile
 from skill_effect_session import SkillEffectSession
 from shop_session import ShopSession,shop_capabilities
 from skill_learning_session import SkillLearningSession
@@ -48,7 +49,7 @@ from starter_reward_session import StarterRewardSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,SkillLearningSession,ShopSession,SkillEffectSession,SkillSession,Bridge):
+class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,SkillLearningSession,ShopSession,SkillEffectSession,SelfEvasionSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -93,6 +94,8 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   super()._pet_summon_other_idle();self.check_pet_revive_idle();self.check_starter_reward_idle()
  def _pet_revive_other_idle(self):
   super()._pet_revive_other_idle();self.check_starter_reward_idle()
+ def _evasion_profile(self):
+  return evasion_profile()
  def _skill_learning_profile(self,skill):
   return skill_learning_profile(skill)
  def _skill_allocation_profile(self,skill):
@@ -172,7 +175,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
  def state(self):
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
    'epoch':self.epoch,'retry':self.retry,'world':self.world,'characters':self.characters,
-   'starter_reward':self.starter_reward_summary(),
+   'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),
    'equipment_capabilities':self.equipment_capabilities_view(),'equipment_operation':self.equipment_operation_view(),'equipment_operations':self.equipment_operations_view(),
    'skill_learning':self.skill_learning_view(),
    'skill_allocation_capabilities':self.skill_allocation_capabilities_view(),'skill_allocation_operation':self.skill_allocation_operation_view(),'skill_allocation_operations':self.skill_allocation_operations_view(),
@@ -502,7 +505,8 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    self.world['combat']['events']=(self.world['combat']['events']+[event])[-60:]
    self.emit('combat',**event)
   elif op==0x45:
-   self.observe_skill_effect_state(b)
+   effect=self.observe_skill_effect_state(b)
+   self.observe_evasion_effect(effect)
   elif op==0x99:
    self.observe_skill_alarm(b)
   elif op==0xbd:
@@ -570,6 +574,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    self.check_skill_allocation_continuity()
    self.observe_skill_learning(b,self.skill_rx_seq)
    self.check_skill_learning_continuity()
+   self.check_evasion_continuity()
    if scroll_before is not None and scroll_own and scroll_before[0] is self.world and scroll_before[1] is self.owner_pet_context:
     self.observe_pet_revive_scroll(b,scroll_before[2],self.owner_pets,scroll_before[4],self.world['player'].get('gold'),inventory_before=scroll_before[3],inventory_after=self.world['inventory'])
    self.check_pet_revive_scroll_continuity()
@@ -905,6 +910,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   if path=='/api/shop/sell/one':return await self.sell_shop_item(obj)
   if path=='/api/shop/buy-one':return await self.buy_shop_item(obj)
   if path in ('/api/shop/open','/api/shop/close'):return await self.shop_action(path,obj)
+  if path=='/api/skill/self-evasion':return await self.cast_self_evasion(obj)
   if path=='/api/skill/self-heal':return await self.cast_self_heal(obj)
   if path=='/api/resync':
    async with self.request_lock:

@@ -53,3 +53,5 @@ web/*
 !web/play-shell.css
 
 !web/pet-revive-scroll-ui.js
+
+!web/self-evasion-ui.js

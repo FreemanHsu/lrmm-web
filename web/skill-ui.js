@@ -32,7 +32,7 @@ class SkillPanel {
   document.getElementById('skills-status').textContent=complete?(rows.length?`已同步 ${rows.length} 项角色技能`:'服务器已确认当前没有角色技能'):'等待服务器完整同步技能';
   document.getElementById('skills-points').textContent=complete?`可用技能点 ${points}`:'可用技能点 —';
   document.getElementById('skills-mp').textContent=stats&&Number.isInteger(stats[11])?`角色 MP ${stats[11]}`:'角色 MP —';
-  const operation=world?.skill_operation,pending=operation?.status==='pending';
+  const operation=world?.skill_operation?.kind==='self_heal'?world.skill_operation:null,pending=world?.skill_operation?.status==='pending';
   const messages={pending:'已发送治愈术，等待服务器生命值、MP和施放回复。',confirmed:'服务器已确认治愈术；HP与MP已同步。',rejected:'服务器拒绝施放；请检查当前状态后重选。',unconfirmed:'上次施放未完整确认；重新同步最新状态，不会自动重发。',conflict:'施放结果矛盾；重新同步最新状态，不会自动重发。'};
   const reasons={2:'MP不足',4:'共享冷却未结束',6:'当前状态不能施放'};
   document.getElementById('skill-operation-status').textContent=(operation?.prior_session?'上次施放：':'')+(messages[operation?.status]||'')+(operation?.status==='rejected'&&reasons[operation.raw_result]?`（${reasons[operation.raw_result]}）`:'');

@@ -42,6 +42,7 @@ class QueuedGatewaySends(unittest.IsolatedAsyncioTestCase):
         client._closed = False
         client.send_guarded = types.MethodType(GameClient.send_guarded, client)
         client.send_self_heal_guarded = types.MethodType(GameClient.send_self_heal_guarded, client)
+        client._send_self_skill_guarded = types.MethodType(GameClient._send_self_skill_guarded, client)
         client._self_heal_zone = zone
         client._self_heal_identity = bytes(5)  # Synthetic identity only.
         if family == 'purchase':

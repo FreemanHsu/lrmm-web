@@ -59,6 +59,10 @@ source8e0d1e6，epoch85唯一1SP先收到46，SP2→1，而47尚未被production
 
 T441纯45/66快照模型已集成e350c6b、17项主验通过，尚待生产接线和实际技能生效验收，保留任务树。T442固定查询实服已通过：skill1/lv1为7MP、3000ms持续、5000ms共享冷却、effect1/positive1/targetRangeClass0/effectingStat0、两关系字符串t1110000；报告SHA0dca5cf1a92a818b6e816da74f3d0bdb9edf5391f2a660b14a6ffe31bfeb32f8，不宣称运行内存配置读取。root纯SelfEvasion三证模型7项通过，effect0按原45忽略语义不作为可确认profile。
 
-下一工作T444：将45与完整66效果模型接生产状态和I面板，固定回避术self请求/MP+99+45确认/自然结束/重连，保留原治愈术。旧正常学习和SP实服证据直接复用。T443只读独审已停写；当前T445会话、T446正常I面板两短期agent活跃，均隔离worktree/基线bfa2ffd且无实服权。root独占公共接线/私有98发送/最终验收。T439/T442已主验且停用，本边界两套任务树/分支/附件已清理，三提交完整补丁等价与bundle已核；唯一ignored为有tracked源码的105份可重建pyc，无独有证据。保留main/current与T441待接线验收。见evidence/t439-worktree-cleanup.json。
+下一工作T444：将45与完整66效果模型接生产状态和I面板，固定回避术self请求/MP+99+45确认/自然结束/重连，保留原治愈术。旧正常学习和SP实服证据直接复用。T443只读独审已停写；当前T445会话、T446正常I面板和T447有限原资源表现三短期agent活跃，均隔离worktree/基线bfa2ffd且无实服权。root独占公共接线/私有98发送/最终验收。T439/T442已主验且停用，本边界两套任务树/分支/附件已清理，三提交完整补丁等价与bundle已核；唯一ignored为有tracked源码的105份可重建pyc，无独有证据。保留main/current与T441待接线验收。见evidence/t439-worktree-cleanup.json。
 
 T444生产效果状态已接bfa2ffd：66完整尾表与45权威增删、断线未知；5效果会话+8 entry+4Standalone定向通过。新增固定self-evasion私有98发送并与原heal共享写锁身份保护，22 transport+20 codec+27 heal会话通过；尚无新cast API或UI，因此未开放回避术实服发送。当前仍无运行网关/在线角色，等待整合T445/T446后统一回归和重载，不将disk代码当旧loaded代码。
+
+T444接线前默认回归基线a8b3bc4：3605 Python中排队治疗测试7子项失败，定位为fixture只绑定公开方法而漏绑新增私有helper；补绑定后原5项锁/零写断言通过。初轮不能记全通过，接线后再跑完整回归。默认Node/地图/轨迹单独全部通过，没有资源缺失跳过（日志skip字样为像素语义测试名称）。原日志`var/t444-default-before-cast-01.log`、`var/t444-queued-guard-fix.log`、`var/t444-default-node-01.log`。T447基线a8b3bc4，生成资源仅其独立var目录，不写主cache；task tree `/Users/jun/.codex/worktrees/t447/lrmm-web`。
+
+T445原16a9b00已审查集成21f8912，T446原d4d12ea已集成6e24a76，二者停写、保留待闭环验收；root公共API/状态/SSE/正常I入口与共享锁接线中。T447独立表现资源仍活跃，T448新上下文只读复核会话。尚无新实服cast。

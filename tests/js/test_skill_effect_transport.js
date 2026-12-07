@@ -1,0 +1,20 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+global.window={};
+for(const file of ['gameplay-ui.js','live-connection.js'])vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/'+file,'utf8'));
+(async()=>{
+ const world={player:{entity_id:7,effects:[]}};
+ const ui=Object.create(window.GameplayUI.prototype);let posts=0;
+ const live=new window.LiveConnection(()=>{},()=>{},()=>{},e=>ui.event(e));live.epoch=9;live.ready=true;live.post=()=>posts++;
+ Object.assign(ui,{world,v:{live},attacks:new Map(),fighting:new Set(),paint(){},note(){},inventoryNote(){}});
+ let id=0;const state={epoch:9,kind:3,entity:7,complete:true,effects:[{skill:1,effect:1}],known_absent:[]};
+ const send=(data={},generation=live.generation)=>live.event({id:++id,epoch:9,type:'skill_effects',state,...data},generation);
+ await send();assert.deepEqual(world.player.effects,[{kind:1,slot:1}]);assert.notEqual(world.skill_effects,state);
+ const before=JSON.stringify(world);
+ for(const epoch of [8,10,undefined])await send({epoch});
+ for(const bad of [{...state,entity:8},{...state,kind:0},{...state,epoch:8},{...state,effects:[{skill:1,effect:true}]},{...state,known_absent:[1]},{...state,effects:[{skill:1,effect:1},{skill:2,effect:1}]}])await send({state:bad});
+ await send({},live.generation-1);live.ready=false;await send();assert.equal(JSON.stringify(world),before);
+ live.ready=true;await send({state:{...state,effects:[],known_absent:[1]}});assert.deepEqual(world.player.effects,[]);
+ assert.equal(world.skill_effects.known_absent[0],1);assert.equal(posts,0);
+ console.log('PASS own skill effects use current stream/epoch/actor, complete snapshots and authoritative end; no local expiry or requests.');
+})().catch(e=>{console.error(e);process.exitCode=1});

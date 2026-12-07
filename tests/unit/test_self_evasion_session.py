@@ -69,7 +69,7 @@ class SelfEvasionSessionTests(unittest.IsolatedAsyncioTestCase):
         await self.b.on_packet(body, 200 + self.b.skill_rx_seq)
 
     async def submit(self, **changes):
-        return await self.b.cast_self_evasion(self.obj | changes)
+        return await self.b.api_post('/api/skill/self-evasion', self.obj | changes)
 
     def result(self):
         return deepcopy(self.b.world['skill_operation'])

@@ -37,7 +37,7 @@ class SelfEvasionUI {
   const w=this.world,p=w?.player,s=p?.stats;
   if(!this.v.live.ready||!this.bound()||!int(this.v.live.epoch,Number.MAX_SAFE_INTEGER)||typeof w.map!=='string'||!w.map||!int(p?.entity_id,1023))return '等待当前连接同步。';
   if(this.flight)return '请等待此次回避术结果；结果未明时不会重发。';
-  if(!capability(this.capability))return '当前没有可信的回避术施放配置。';
+  if(!capability(this.capability))return '当前暂不能施放回避术。';
   if(w.skills_snapshot_complete!==true||!Array.isArray(w.skills)||w.skills.filter(r=>r?.skill===1).length!==1||!w.skills.some(r=>r?.skill===1&&r.level===1))return '需完整同步已学的 1 级回避术。';
   if(!Array.isArray(s)||s.length!==14||![10,11,12,13].every(i=>int(s[i]))||s[10]===0||s[10]>s[12]||s[11]>s[13]||p.hp!==s[10]||p.max_hp!==s[12]||p.status===1)return '等待存活角色的完整 HP、MP 同步。';
   if(s[11]<7)return '回避术需要 7 MP，当前 MP 不足。';
