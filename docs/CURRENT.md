@@ -26,11 +26,11 @@ T514实际source/loaded c0a0529，真实Chrome epoch130完整66/六67/68。depos
 
 ## 活跃任务和下一步
 
-- root：唯一实服操作调度、集成和验收；T517已真实完成，金币恢复与所选保存已完成，执行本里程碑安全清理并推进T522宠物模型；不会补偿存回或重发旧UUID。
-- T517：fe5126c→bd05fd5已审集成，62相关专项通过；实际恢复已成功，见末尾。agent停工，树保留至保存子里程碑清理。
-- T518：纯所选存档model b9043c9→0193053已root审查集成，30专项通过。复用11固定SELECT/metadata/身份/计数/普通serial0规则，计划比较P9100/S4199999900/state5/空库/bag2×10；T520已有新实际所选SQL匹配，纯模型本身仍只负责比较。子agent已停止，树/分支保留到恢复保存子里程碑验收清理。
+- root：唯一实服操作调度、集成和验收；T517已真实完成，金币恢复与所选保存已完成，本里程碑清理已完成，推进T522宠物模型；不会补偿存回或重发旧UUID。
+- T517：fe5126c→bd05fd5已审集成，62相关专项通过；实际恢复已成功，见末尾。agent已停工，已验收并清理树/分支/附件。
+- T518：纯所选存档model b9043c9→0193053已root审查集成，30专项通过。复用11固定SELECT/metadata/身份/计数/普通serial0规则，计划比较P9100/S4199999900/state5/空库/bag2×10；T520已有新实际所选SQL匹配，纯模型本身仍只负责比较。子agent已停止，树/分支/附件已在恢复保存子里程碑安全清理。
 - T519：原宠物仓库契约已交付，root核四原源/12窗5671bytes；两个文档，agent停工/无树。T514宠物历史与T517原raw相同，当前以T517为准。
-- T520：/Users/jun/.codex/worktrees/t520/lrmm-web，codex/t520-storage-gold-save-driver，basebd62370；仅三个新只读存档driver/unit/task。4750720→6280224已主审集成，52专项通过；实际一次freshconsole固定11SELECT已完成并匹配，root验收后待清理。
+- T520：/Users/jun/.codex/worktrees/t520/lrmm-web，codex/t520-storage-gold-save-driver，basebd62370；仅三个新只读存档driver/unit/task。4750720→6280224已主审集成，52专项通过；实际一次freshconsole固定11SELECT已完成并匹配，root已验收，树/分支/附件已清理。
 - T521：已独立接受T517有限恢复，130源、四原件、原始66/67/68/BE、完整资产和旧收据全部核验，两个极窄生产路径测试通过。两文档交付已停工，无树。
 - T522：/Users/jun/.codex/worktrees/t522/lrmm-web，codex/t522-storage-pet-model，base27efd2e；仅storage.py请求编码、新storage_pet.py及unit/task四文件。按CONTRACTS末尾固定纯宠物记录/双证模型接口实施中；随后集成会话和正常仓库宠物tab。
 
@@ -38,10 +38,14 @@ T514实际source/loaded c0a0529，真实Chrome epoch130完整66/六67/68。depos
 
 最近默认source d51b63d：4267 Python及全部默认Node/图标/地图轨迹通过、exit0、无资源跳过（evidence/t513-default-regression.json）；后续JS-only68a3c95修复四JS专项及T515复现通过。T514工具12专项、T518模型30专项通过，不冒充上述默认批次或实服。
 
-T511/T512/T513/T514正常金币子里程碑已验收停工并清理树/分支/附件，完整binary patch等价及无独有未存产物已核，verified bundle var/milestone-archives/t511-516/accepted-task-branches.bundle；evidence/t511-516-worktree-cleanup。T507/T508/T509及更早树已同法清理。当前T517/T518/T520已停用待本里程碑安全清理，T522活跃子树；main与主集成保留。每里程碑执行同样安全整理，宠物合同文档任务无树。
+T511/T512/T513/T514正常金币子里程碑已验收停工并清理树/分支/附件，完整binary patch等价及无独有未存产物已核，verified bundle var/milestone-archives/t511-516/accepted-task-branches.bundle；evidence/t511-516-worktree-cleanup。T507/T508/T509及更早树已同法清理。当前T517/T518/T520已清理树/临时分支/附件，仅T522活跃子树；main与主集成保留。每里程碑执行同样安全整理，宠物合同文档任务无树。
 
 当前实际资产P9100/S4199999900，100GP保留携带，没有补偿存回。金币正常子范围及仓库里程碑均不代表完整客户端交付。
 
 ## T517实际恢复追加
 
 source bd05fd5edf7aed3ab0e48108e1144098423a3c94；唯一新UUID4790068c-ef5f-4eda-8a56-5186f0368686已执行，不可重发。132生产BE携带9100单证cut（seq19/barrier18，库金仍42亿）→133自动同角新66/六67/68与明确08，P9100/S4199999900/总4200009000；全public唯一变化为player.gold+100，原六宠raw完全相等。旧receipt保持unconfirmed/prior_session/goldtrue/storedfalse，3.2s无重发，F7仅2open+1withdraw/69×2，normalclose133/offline134。130源/current/Git根核，report/cut/events/offline-before逐字归档于evidence/t517-gold-recovery-01；rootproof t517-root-verification；可重放tools/review_storage_gold_recovery.py。T517工具与T518模型已集成，T521独立实服证据审查已通过，T520实际所选SQL已匹配；T520实际所选SQL现已匹配，见最新SQL段。上文T517计划段保留历史分派含义，实际以本段为准。
+
+## 本里程碑清理结果
+
+T517/T518/T520三个停止任务已核完整binary patch等价与无未存/独有产物，verified bundle var/milestone-archives/t517-521/accepted-task-branches.bundle，证据evidence/t517-521-worktree-cleanup.json；树/临时分支/附件已清。仅保留main、主集成和T522活跃模型树。历史路径只作交付位置，不能当当前活跃。无网关、角色offline134，最新SQL已正常退出，P9100/S4199999900不变。

@@ -439,3 +439,5 @@ sourcec0a0529实际130四新意图，原拒绝3/4各一次与100GP取/存双证�
 2026-12-08：T517 source bd05fd5实际单次withdraw100 BE单证cut→自动新133入图/08，两余额9100/4199999900；完整非金币资产不变、旧receipt未确认、不重发，close133/offline134。130源root核，evidence/t517-gold-recovery-01及t517-root-verification，待独审/所选SQL。
 
 2026-12-08：T521独立接受T517有限金币恢复；T520 source6280224一次freshconsole11固定SELECT/正常logout/命令退出0，P9100/S4199999900/state5/空物品库/bag2普通8115×10所选保存匹配，38源及24守卫根核。进入T519原契约支持的T522宠物仓库纯模型实施；无全量或整体客户端完成声明。
+
+T517/T518/T520已验收并安全清理三个树/临时分支/附件；binary patch等价、无独有产物、verified bundle和cleanup证据齐备，仅T522活跃实现保留。

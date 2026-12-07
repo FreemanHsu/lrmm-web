@@ -1,0 +1,73 @@
+{
+  "rows": [
+    {
+      "task": "T517",
+      "path": "/Users/jun/.codex/worktrees/t517/lrmm-web",
+      "branch": "codex/t517-storage-gold-recovery",
+      "head": "fe5126ccc39108e4f3911afeff1f7402f1f2221a",
+      "proofs": [
+        {
+          "original": "fe5126ccc39108e4f3911afeff1f7402f1f2221a",
+          "integrated": "bd05fd5edf7aed3ab0e48108e1144098423a3c94",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T518",
+      "path": "/Users/jun/.codex/worktrees/t518/lrmm-web",
+      "branch": "codex/t518-storage-gold-save-model",
+      "head": "b9043c9b81a86f99727218259f59b2378c329b5d",
+      "proofs": [
+        {
+          "original": "b9043c9b81a86f99727218259f59b2378c329b5d",
+          "integrated": "0193053dae5deec6157c803f7fb5c6a0900fa070",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T520",
+      "path": "/Users/jun/.codex/worktrees/t520/lrmm-web",
+      "branch": "codex/t520-storage-gold-save-driver",
+      "head": "475072060988df5f122f4c9f60d948a3c502706f",
+      "proofs": [
+        {
+          "original": "475072060988df5f122f4c9f60d948a3c502706f",
+          "integrated": "6280224f831799fafd558979e7a0e2e225971cb9",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "complete": true,
+  "bundle": "var/milestone-archives/t517-521/accepted-task-branches.bundle",
+  "bundle_verified": true,
+  "bundle_sha256": "608a07953c1a1f8e92ed1fac7827e52add81d7324c0009ea48bdcb92d2c2b344",
+  "retained": {
+    "main": "baseline",
+    "codex/1707-complete-client": "current integration",
+    "codex/t522-storage-pet-model": "active finite pet model implementation"
+  }
+}
