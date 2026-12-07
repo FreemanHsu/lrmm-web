@@ -9,6 +9,7 @@ from protocol import movement,decode_update
 from gameplay import inventory_entry,inventory_delta,ground_entry,attack_request,attack_event
 from equipment import equipment_event
 from skills import skill_list,skill_points
+from skill_learning import learned_skill
 from shop import gold_update
 from skill_session import SkillSession
 from shop_session import ShopSession,shop_capabilities
@@ -301,6 +302,17 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    self.emit('skills_ignored',opcode=op,reason='Waiting for fresh entry after skill change');return
   parsed_skills=skill_list(b) if op==0x4a else None
   parsed_points=skill_points(b) if op==0x46 else None
+  parsed_learning=None
+  if op==0x49:
+   try:
+    parsed_learning=learned_skill(b)
+    if (not self.world or not self.ready or self.phase!='online'
+        or not self._skill_allocation_current(self._skill_allocation_context)
+        or self.world.get('skills_snapshot_complete') is not True
+        or any(row['skill']==parsed_learning['skill'] for row in self.world['skills'])):
+     raise ValueError('Learning notification lacks complete current skill context')
+   except ValueError:
+    self.resync_skill_state();return
   parsed_allocation=None
   if op==0x47:
    operation=self.skill_allocation_pending
@@ -364,8 +376,9 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    self.world['skills']=[copy.deepcopy(replacements.get(row['skill'],row)) for row in self.world['skills']]
    self.emit('skills_state',skills=copy.deepcopy(self.world['skills']),skill_points=self.world['skill_points'],complete=self.world['skills_snapshot_complete'])
   elif op==0x49 and self.world:
-   # Skill learning remains unknown: recover the authoritative complete list.
-   self.resync_skill_state();return
+   # Passive authoritative append only; this is not an NPC intent receipt.
+   self.world['skills']=[*self.world['skills'],parsed_learning]
+   self.emit('skills_state',skills=copy.deepcopy(self.world['skills']),skill_points=self.world['skill_points'],complete=True)
   elif self.world and (op in (0x67,0x53,0x8e,0x8f,0x90,0x91,0xa4)
                         or op in (0xbc,0xbd) and len(b)>1 and b[1]<3):
    pet=self.observe_owner_pet(b,t)

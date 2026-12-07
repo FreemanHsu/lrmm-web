@@ -5,8 +5,8 @@
 ## 仓库与运行
 
 - 唯一主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`；main保留143063a，无remote/适用AGENTS；实际HEAD/改动以Git为准。
-- 自有网关 **PID95887，父95870，启动session14452，cwd主库，仅127.0.0.1:18800**。loaded **7363922e9a879b15b7976145e8a664863337f9c5**，82 Python文件逐字核：[运行证据](evidence/t415-loaded-runtime.json)。主库新接线尚未重启加载。
-- 最后实际T415：**offline62/retry0/world=null/ready=false/connected=false，last_close61 complete login/manager/zone，zone_connections0**。root唯一实服/SQL/凭据/进程/cache操作权；T415租约已释放，无在线角色；下次操作须fresh核。
+- 自有网关 **PID98494，父98477，启动session66019，cwd主库，仅127.0.0.1:18800**。loaded **43e15510e7006aa73a0160d00567a5cb6a5563b4**，82 Python文件逐字核：[运行证据](evidence/t419-loaded-runtime.json)。主库新接线尚未重启加载。
+- 最后实际T419重登：**offline66/retry0/world=null/ready=false/connected=false，last_close65 complete login/manager/zone，zone_connections0**。root唯一实服/SQL/凭据/进程/cache操作权；T419租约已释放，无在线角色；下次操作须fresh核。
 - 正常启动 `LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`。配置/生成缓存可用，不依赖Windows客户端启动；不公开服务、不重复迁移。实际浏览器工具用`.venv/bin/python`，系统python缺Playwright。
 
 ## 当前角色与资产
@@ -18,7 +18,7 @@
 
 **专用1707120701**：本批未操作，最后T384 epoch47，uid1/slot1/type0，serial7716319698333339649，057/(107,108)，lv1/HP16/16/GP275，无出战宠/装备。11背包：0=8326×1(duration10800)，1=8593×99，2=8115×9，3空（5904已售），4..6=5905..5907，7/8=5908，9/10=5909，11=5910各1。六口袋：0=208lv16variant0 HP121/121 MP35/35；2/3=208lv16variant1 HP126/136；4=327lv38variant1 HP717；5=278lv35variant1 HP514；19=341lv38variant1 HP689，均无装备。T248奖励墓碑b3162d4e-a9ee-4fa7-85f2-18b4a65e124f不重领；806购买/8115复活均已执行不重做。
 
-**新专用1707120702**：最新T415 epoch61，130，lv6/HP22/22/MP15/15/GP12000/free25/SP5，stats=[0,6,5,5,5,3,3,1,5,0,22,15,22,15]，背包/装备/宠物/技能/任务全空。8段真实移动、1次普通攻击/停止、resource2/lv1死亡，B8五次升级+B6经验700、46/BE自然奖励。随后Y加点被位置门禁HTTP409拒绝，零BB、无消费；已正常离线62/close61。latest69,136→68,135但position_valid=false，保存坐标/升级资产待必要重登。原failed报告[evidence/t415-beginner-growth-01](evidence/t415-beginner-growth-01/README.md)保留。T410创建journal `8e0ff428-50be-494a-82b7-4afa105f0ae7`不可重发，三槽占用；本次已正常核初始所选保存。
+**新专用1707120702**：最新T419 epoch65，130/(68,135)，lv6/HP22/22/MP15/15/GP12000/free24/SP5，stats=[0,7,5,5,5,3,3,1,5,0,22,15,22,15]，背包/装备/宠物/技能/任务全空。T415已真实8段移动、1怪resource2/lv1死亡、五级连升/XP700；当时加点HTTP409零BB原失败保留。修复后T419 epoch63正常Y预览取消零POST，再唯一BB/BC确认力量6→7/free25→24；epoch65正常重登全部所选资产/GP/SP/stats保存一致，正常offline66/close65。[真实证据](evidence/t419-allocate-01/README.md)。T419 reentry01参数误填、登录前零POST失败也保留；reentry02通过。T410创建journal不可重发，三槽占用；旧两角色完整02本次仍不变。
 
 ## 当前实现、证据与未验边界
 
@@ -26,15 +26,15 @@
 - **默认回归3300 Python/102.072秒，全部默认Node/地图/轨迹通过，无资源跳过**：[T406结果](evidence/t406-regression.json)。覆盖恢复修复与T407工具；不等于实服分配验收。
 - **T405真实Chrome159离线合成9组**：正常角色控件、取消/单次意图、消息先于HTTP、B8、历史/旧流/共享锁/390px通过；root核62源/61实际HTTP响应/5图，原报告SHA2d1896fe9bbaf31136b3cdc546fe5c476ec1070374f53ed301fbb3aef047bcc8。[证据](evidence/t405-growth-browser-01/README.md)。仅合成前端。
 - **T407真实角色入口/零点与保存有限核对通过**：source/loaded04ecb1d，root核123源/63实际HTTP静态/2图，只有login/select/logout，四属性/HPMP/自由点显示服务器值，零点禁用与Y正常；3704×985保存及9004/GP所选字段一致。原report SHA1162a34c207421c6c23f9a5c10a62be1fd58eabd877ceacfadc4adf4ea70de84。[证据](evidence/t407-growth-entry-02/README.md)。01系统Python缺Playwright在登录前失败、零POST，原报告保留。
-- **真实成功BB仍待，升级已有样本**：arlen当前0点，不造非零值。T408复用路线/配置证据，专用lv1可召208lv16但缺已证适合目标；不能把112通路等同可升级，T410已正常新建专用角色入130，T415将用fresh低级目标推进。缺口保留，不重复区域研究，不宣称本环境不可用。
+- **真实成功BB与正常保存通过T419**：source b511792/loaded43e1551，唯一BB、匹配BC/current receipt、正常Y取消与确认、二次正常登录保存；root核各173源/64HTTP静态和4图。请求216d170e-27f8-4b0a-a4b4-2c4faf6fbf41，不重发。实际断线未决BB/拒绝/死亡/四属性机制全覆盖与SQL仍未验。
 - **已验旧闭环直接复用**：T392普通9004穿脱/刷新/原包、T394所选SQL、T395有限重登（原failed保留）；T398受伤单瓶37741→39543/986→985及T013恢复；T379出售/T383SQL/T384重登；T354卷轴/T359召唤收回与105秒静默/T370SQL。详情沿历史，不为补图重做资产操作。
 
 ## 活跃任务、归属与下一步
 
-- root：T416技能分配正式入口已离线验收，尚无真实48；T415实际自然成长后暴露加点位置门禁已修，loaded网关尚为7363922（未加载db506d7修复）。负责公共接口/集成/真实测试/证据与清理。
-- **唯一活跃子任务T419**：独立t419树/base db506d7，仅新增成长重登工具、定向unit、任务单。正常选既有slot2核T415 lv6/free25/GP12000/SP5保存，正常Y一次BB与随后重登核消费；无实服/SQL/凭据/进程/cache权限。root审查后执行，不创建/奖励/移动/战斗。
-- T413/T414纯UI/会话已集成、主库独审；T417 Chrome复验8组通过，原失败20文件全归档。T418原件首技能学习路径已确认；T420真实只读成本skill1=3000GP/0SP/无前置组，console退出且offline62未变。新角色已有足够GP/SP，但尚需正常到057及当前NPC267与学习闭环实现。
-- 下一步先完成T419真实BB/保存，随后正常学习→技能分配闭环；只调查具体阻碍项，复用130→057已验机制（383奖励不是免费出口，不能盲重发旧角色墓碑）。
+- root：T419实际成长分配/重登已验，原失败保留；正在接正常学习→技能SP闭环。当前新角色需要先经原383复合奖励走130→057；不是免费出口，旧1707120701墓碑不可复用/删除。
+- T421纯49/学习46+BE+49模型已审查集成146ef80，root已接被动49严格完整当前技能列表append，重复/畸形/旧连接恢复；143相邻技能测试通过。未开放NPC学习发送/未实服49，不把模型当已可学习。
+- T422隔离调查已交付，root公共设计待落实：旧v1规范/墓碑兼容、按当前角色独立领取记录、非零GP/SP保持、切角异步/epoch/UI revision隔离。建议固定两角色白名单不作为长期客户端方案，正式实现需有可持续的当前角色绑定机制。
+- T419/T421/T422均已停写，工作树保留待本批后续验收清理。没有其它agent游戏操作权。下一步落实兼容模型/记录与会话，并在实际菜单/前态下唯一新角色奖励、学习和SP分配，逐步验收。
 
 ## 授权和里程碑清理
 

@@ -62,6 +62,26 @@ class SkillSessionTests(unittest.IsolatedAsyncioTestCase):
    self.assertEqual(self.b.world,before);self.assertNotIn(frame[0],self.b.seen)
    self.assertFalse(self.b.ready);self.assertEqual(self.sent,[])
 
+ async def test_learning_49_appends_current_complete_list_without_sp_guess_or_raw_tail(self):
+  await self.remaining();await self.b.on_packet(self.list,102);await self.b.on_packet(self.points,103)
+  before=copy.deepcopy(self.b.world['skills']);self.sent.clear();self.b.capture_packets=True
+  await self.b.on_packet(bytes.fromhex('4909000000deadbeef'),104)
+  self.assertEqual(self.b.world['skills'],before+[dict(skill=9,level=0,allocated_sp=0)])
+  self.assertEqual(self.b.world['skill_points'],90);self.assertTrue(self.b.ready)
+  self.assertEqual(self.sent,[]);self.assertEqual(self.aborts,0)
+  self.assertFalse((standalone.RUNTIME/'transition-packets.ndjson').exists())
+  event=next(e for e in reversed(self.b.events) if e['type']=='skills_state')
+  self.assertEqual(event['skills'][-1],dict(skill=9,level=0,allocated_sp=0))
+  self.assertIsNone(self.b.skill_allocation_operation_view())
+  await self.b.on_packet(bytes.fromhex('490900000000000000'),105)
+  self.assertFalse(self.b.ready);self.assertFalse(self.b.world['skills_snapshot_complete']);self.assertEqual(self.aborts,1)
+
+ async def test_learning_49_before_complete_entry_cannot_create_usable_skills(self):
+  await self.b.on_packet(bytes.fromhex('4901000000deadbeef'),102)
+  self.assertFalse(self.b.ready);self.assertFalse(self.b.world['skills_snapshot_complete']);self.assertEqual(self.aborts,1)
+  await self.b.on_packet(self.list,103)
+  self.assertFalse(self.b.world['skills_snapshot_complete']);self.assertEqual(self.sent,[])
+
  async def test_unparsed_skill_changes_invalidate_and_resync_without_sends(self):
   for op in (0x47,0x49):
    await self.b.on_packet(self.entry,101)
