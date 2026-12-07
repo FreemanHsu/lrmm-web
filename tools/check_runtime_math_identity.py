@@ -33,13 +33,17 @@ import posix as os
 if not hasattr(os,'popen'):
  sys.stdout.write('T264_GAP:posix_popen\n');sys.exit(1)
 class Rejected(Exception):pass
-def need(ok):
- if not ok:raise Rejected()
+stage='discovery';active_check='process_discovery';ordinal=-1;lib='none'
+def mark(check):
+ global active_check
+ active_check=check
+def need(ok,check):
+ if not ok:raise Rejected(check)
 def read(path,limit):
  f=open(path,'rb')
  try:data=f.read(limit+1)
  finally:f.close()
- need(len(data)<=limit)
+ need(len(data)<=limit,'read_bound')
  return data
 def text(data):
  return data
@@ -51,35 +55,41 @@ def safe(path):
  return path.startswith('/') and len(path)<=512 and not [c for c in path if c not in '/ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.+-'] and '//' not in path and '/./' not in path and '/../' not in path
 def identity(pid):
  base='/proc/'+pid
+ mark('process_identity')
  target=os.readlink(base+'/exe')
- need(target in paths)
+ need(target in paths,'process_identity')
+ mark('process_identity')
  data=text(read(base+'/stat',8192))
  end=data.rfind(')')
- need(end>0 and data[:data.find('(')].strip()==pid)
+ need(end>0 and data[:data.find('(')].strip()==pid,'process_identity')
  fields=data[end+2:].split()
- need(len(fields)>=20 and digits(fields[19]))
+ need(len(fields)>=20 and digits(fields[19]),'process_identity')
  return (target,fields[19])
 def stamp(s):
  return (s.st_dev,s.st_ino,s.st_size,s.st_mtime,s.st_ctime)
 def fingerprint(path,kind):
+ mark('file_stat')
  before=os.stat(path)
- need(before.st_mode & 61440 == 32768 and 52<=before.st_size<=67108864)
+ need(before.st_mode & 61440 == 32768 and 52<=before.st_size<=67108864,'file_stat')
+ mark('elf_header')
  f=open(path,'rb')
  try:
-  need(stamp(os.fstat(f.fileno()))==stamp(before))
+  need(stamp(os.fstat(f.fileno()))==stamp(before),'file_stat')
   header=f.read(52)
  finally:f.close()
  values=[ord(c) for c in header]
  head=''.join(['%02x' % c for c in values])
- need(head[:14]=='7f454c46010101')
- need(values[16:24]==[kind,0,3,0,1,0,0,0] and values[40:42]==[52,0])
- need(safe(path))
+ need(head[:14]=='7f454c46010101','elf_header')
+ need(values[16:24]==[kind,0,3,0,1,0,0,0] and values[40:42]==[52,0],'elf_header')
+ need(safe(path),'sha256')
+ mark('sha256')
  stream=os.popen('sha256sum '+path+' 2>/dev/null','r')
  out=stream.read(2049)
  status=stream.close()
- need(status is None and len(out)<=2048 and len(out)>=64)
- need(hexnum(out[:64]) and out[64:]=='  '+path+'\n')
- need(stamp(os.stat(path))==stamp(before))
+ need(status is None and len(out)<=2048 and len(out)>=64,'sha256')
+ need(hexnum(out[:64]) and out[64:]=='  '+path+'\n','sha256')
+ mark('file_stat')
+ need(stamp(os.stat(path))==stamp(before),'file_stat')
  return (before.st_size,out[:64],head,stamp(before))
 def library_kind(name):
  if name.startswith('libm-') and name.endswith('.so') and name[5:6] in '0123456789' and len(name)>8:return 'libm'
@@ -90,66 +100,86 @@ def library_kind(name):
   if len(prefix)>9 and False not in [digits(p) for p in suffix.split('.')]:return 'libgcc_s'
  return None
 def mappings(pid):
+ global lib
+ lib='none'
+ mark('maps_parse')
  data=text(read('/proc/'+pid+'/maps',1048576))
  found={}
  for line in data.splitlines():
+  lib='none'
   fields=line.split(None,5)
-  need(len(fields)>=5)
+  need(len(fields)>=5,'maps_parse')
   if len(fields)!=6:continue
   path=fields[5]
   candidate=path
   if candidate.endswith(' (deleted)'):candidate=candidate[:-10]
   kind=library_kind(candidate.rsplit('/',1)[-1])
   if kind is None:continue
-  need(candidate==path and safe(path))
+  lib=kind
+  need(candidate==path and safe(path),'maps_parse')
   addr=fields[0].split('-');perm=fields[1]
-  need(len(addr)==2 and hexnum(addr[0]) and hexnum(addr[1]) and int(addr[0],16)<int(addr[1],16))
-  need(len(perm)==4 and perm[0] in 'r-' and perm[1] in 'w-' and perm[2] in 'x-' and perm[3] in 'ps')
-  need(hexnum(fields[2]))
+  need(len(addr)==2 and hexnum(addr[0]) and hexnum(addr[1]) and int(addr[0],16)<int(addr[1],16),'maps_parse')
+  need(len(perm)==4 and perm[0] in 'r-' and perm[1] in 'w-' and perm[2] in 'x-' and perm[3] in 'ps','maps_parse')
+  need(hexnum(fields[2]),'maps_parse')
   dev=fields[3].split(':')
-  need(len(dev)==2 and hexnum(dev[0]) and hexnum(dev[1]) and digits(fields[4]))
+  need(len(dev)==2 and hexnum(dev[0]) and hexnum(dev[1]) and digits(fields[4]),'maps_parse')
   inode=int(fields[4]);major=int(dev[0],16);minor=int(dev[1],16)
+  mark('maps_device_inode')
   st=os.stat(path)
-  need(inode>0 and (os.major(st.st_dev),os.minor(st.st_dev),st.st_ino)==(major,minor,inode))
+  need(inode>0 and (os.major(st.st_dev),os.minor(st.st_dev),st.st_ino)==(major,minor,inode),'maps_device_inode')
   if kind not in found:found[kind]=(path,[])
-  need(found[kind][0]==path)
+  need(found[kind][0]==path,'library_cardinality')
   found[kind][1].append(tuple(fields[:5]))
- need(sorted(found.keys())==['libgcc_s','libm'])
+ lib='none'
+ need(sorted(found.keys())==['libgcc_s','libm'],'library_cardinality')
  return found
 paths=('/root/mm2/server/zs1/ZoneServer','/root/mm2/server/zs2/ZoneServer')
 expected='5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb'
 try:
- entries=os.listdir('/proc');need(len(entries)<=8192)
+ entries=os.listdir('/proc');need(len(entries)<=8192,'process_discovery')
  pids=[p for p in entries if digits(p) and not p.startswith('0')]
- need(len(pids)<=4096)
+ need(len(pids)<=4096,'process_discovery')
  targets={}
  for pid in pids:
+  stage='discovery';ordinal=-1;lib='none'
+  mark('process_identity')
   try:exe=os.readlink('/proc/'+pid+'/exe')
   except OSError:continue
-  need(exe not in [p+' (deleted)' for p in paths])
+  need(exe not in [p+' (deleted)' for p in paths],'process_discovery')
   if exe not in paths:continue
-  need(exe not in targets)
+  ordinal=paths.index(exe)
+  need(exe not in targets,'process_discovery')
+  stage='exe_initial'
   ident=identity(pid);image=fingerprint('/proc/'+pid+'/exe',2)
-  need(image[1]==expected and identity(pid)==ident)
+  need(image[1]==expected and identity(pid)==ident,'exe_hash')
   targets[exe]=(pid,ident,image)
- need(sorted(targets.keys())==sorted(paths))
+ stage='discovery';ordinal=-1;lib='none'
+ need(sorted(targets.keys())==sorted(paths),'process_discovery')
  before={};libraries={}
  for path in paths:
+  ordinal=paths.index(path);lib='none';stage='maps_initial'
   pid,ident,image=targets[path]
-  need(identity(pid)==ident)
+  need(identity(pid)==ident,'stability')
   maps=mappings(pid);before[pid]=maps
   libs={}
   for kind in ['libm','libgcc_s']:
+   stage='library_initial';lib=kind
    libs[kind]=fingerprint(maps[kind][0],3)
   libraries[pid]=libs
  # All first observations finish before any final observations begin.
  for path in paths:
+  ordinal=paths.index(path);lib='none';stage='exe_final'
   pid,ident,image=targets[path]
-  need(identity(pid)==ident and fingerprint('/proc/'+pid+'/exe',2)==image)
-  need(mappings(pid)==before[pid])
+  need(identity(pid)==ident and fingerprint('/proc/'+pid+'/exe',2)==image,'stability')
+  stage='maps_final';lib='none'
+  need(mappings(pid)==before[pid],'stability')
   for kind in ['libm','libgcc_s']:
-   need(fingerprint(before[pid][kind][0],3)==libraries[pid][kind])
-  need(mappings(pid)==before[pid] and identity(pid)==ident)
+   stage='library_final';lib=kind
+   need(fingerprint(before[pid][kind][0],3)==libraries[pid][kind],'stability')
+  stage='maps_final';lib='none'
+  need(mappings(pid)==before[pid] and identity(pid)==ident,'stability')
+ stage='publication';lib='none';ordinal=-1
+ mark('publication')
  rows=[]
  for path in paths:
   pid,ident,image=targets[path]
@@ -158,9 +188,30 @@ try:
    lib=libraries[pid][kind]
    rows.append('T264_LIBRARY\t%s\t%s\t%s\t%s\t%s\t%s' % (pid,kind,before[pid][kind][0],lib[0],lib[1],lib[2]))
  sys.stdout.write('\n'.join(rows)+'\nT264_IDENTITY_STABLE\n')
+except Rejected:
+ check=sys.exc_info()[1].args[0]
+ sys.stdout.write('T264_FAILURE\t%s\t%s\t%s\t%s\n' % (stage,check,ordinal,lib));sys.exit(1)
 except Exception:
- sys.stdout.write('T264_REJECTED\n');sys.exit(1)
+ sys.stdout.write('T264_FAILURE\t%s\t%s\t%s\t%s\n' % (stage,active_check,ordinal,lib));sys.exit(1)
 '''
+
+
+GUEST_STAGES = {'discovery', 'exe_initial', 'maps_initial', 'library_initial',
+                'exe_final', 'maps_final', 'library_final', 'publication'}
+GUEST_CHECKS = {
+    'process_discovery', 'process_identity', 'exe_hash', 'read_bound', 'file_stat', 'elf_header',
+    'sha256', 'maps_parse', 'maps_device_inode', 'library_cardinality', 'stability', 'publication'}
+
+
+def checked_guest_diagnostic(value):
+    if type(value) is not dict or set(value) != {'stage', 'check', 'target_ordinal', 'library_kind'}:
+        raise ValueError('Guest diagnostic shape')
+    if (type(value['stage']) is not str or value['stage'] not in GUEST_STAGES
+            or type(value['check']) is not str or value['check'] not in GUEST_CHECKS
+            or type(value['target_ordinal']) is not int or value['target_ordinal'] not in (-1, 0, 1)
+            or type(value['library_kind']) is not str or value['library_kind'] not in ('none', 'libm', 'libgcc_s')):
+        raise ValueError('Guest diagnostic enum')
+    return dict(value)
 
 
 def remote_main(p):
@@ -177,6 +228,7 @@ def remote_main(p):
     dispatched = False
     shell = r'\[root@[^\r\n]+# '
     reply = {}
+    guest_diagnostic = None
 
     class Refused(Exception):
         pass
@@ -275,6 +327,14 @@ def remote_main(p):
         if body.strip() == 'T264_GAP:posix_popen':
             raise Refused('guest_posix_popen_missing')
         if code != '0':
+            failure = re.fullmatch(r'T264_FAILURE\t([a-z_]+)\t([a-z0-9_]+)\t(-1|0|1)\t(none|libm|libgcc_s)\r?\n?', body)
+            if failure is None:
+                raise Refused('invalid_probe_reply')
+            try:
+                guest_diagnostic = checked_guest_diagnostic(dict(stage=failure[1], check=failure[2],
+                    target_ordinal=int(failure[3]), library_kind=failure[4]))
+            except ValueError:
+                raise Refused('invalid_probe_reply')
             raise Refused('identity_rejected')
         # Host parser revalidates every byte; only these bounded lines may leave.
         lines = body.replace('\r\n', '\n').splitlines()
@@ -285,6 +345,8 @@ def remote_main(p):
         reply['records'] = lines
     except Refused as error:
         reply = {'error': error.args[0]}
+        if error.args[0] == 'identity_rejected' and guest_diagnostic is not None:
+            reply['guest_diagnostic'] = guest_diagnostic
     except Exception:
         reply = {'error': 'transport_or_internal'}
     finally:
@@ -310,13 +372,17 @@ STAGES = {'connect', 'initial_prompt', 'password_prompt', 'login', 'capabilities
 def checked_reply(reply):
     keys = {'read_only', 'console_logged_in', 'console_logged_out', 'failure_stage',
             'probe_dispatched', 'received_bytes'}
-    require(type(reply) is dict and set(reply) in (keys | {'records'}, keys | {'error'}), 'Reply shape')
+    require(type(reply) is dict and set(reply) in (keys | {'records'}, keys | {'error'}, keys | {'error', 'guest_diagnostic'}), 'Reply shape')
     require(reply['read_only'] is True and reply['failure_stage'] in STAGES, 'Reply stage')
     require(all(type(reply[k]) is bool for k in ('console_logged_in', 'console_logged_out', 'probe_dispatched')), 'Reply flags')
     require(type(reply['received_bytes']) is int and 0 <= reply['received_bytes'] <= MAX_BYTES + 16384, 'Reply bytes')
     require(not reply['console_logged_out'] or reply['console_logged_in'], 'Logout ownership')
     if 'error' in reply:
         require(type(reply['error']) is str and reply['error'] in ERRORS, 'Reply error')
+        if 'guest_diagnostic' in reply:
+            require(reply['error'] == 'identity_rejected' and reply['console_logged_out']
+                    and reply['probe_dispatched'] and reply['failure_stage'] == 'result', 'Diagnostic context')
+            checked_guest_diagnostic(reply['guest_diagnostic'])
     else:
         require(reply['console_logged_in'] and reply['console_logged_out'] and reply['probe_dispatched'], 'Incomplete read')
         validate_records(reply['records'])
@@ -330,7 +396,9 @@ def run_console(credentials):
     require(all(type(v) is str and 0 < len(v) <= 256 and not any(c in v for c in '\r\n\0')
                 for v in payload.values()), 'Credential shape')
     try:
-        script = 'GUEST=' + repr(GUEST) + '\n' + pyinspect.getsource(remote_main) + '\nremote_main(' + repr(payload) + ')\n'
+        script = ('GUEST=' + repr(GUEST) + '\nGUEST_STAGES=' + repr(GUEST_STAGES)
+                  + '\nGUEST_CHECKS=' + repr(GUEST_CHECKS) + '\n'
+                  + pyinspect.getsource(checked_guest_diagnostic) + '\n' + pyinspect.getsource(remote_main)) + '\nremote_main(' + repr(payload) + ')\n'
         process = subprocess.run(['ssh', '-o', 'BatchMode=yes', 'mini', 'python3', '-B', '-S', '-'],
                                  input=script, text=True, capture_output=True, timeout=50)
         require(process.returncode == 0 and len(process.stdout) <= MAX_BYTES, 'SSH failed')

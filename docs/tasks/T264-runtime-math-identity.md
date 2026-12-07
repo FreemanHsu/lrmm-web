@@ -47,3 +47,22 @@ mini上的适配器也以 Python3 -B -S 禁止字节码写入及site初始化。
 socket/SSH/HTTP/凭据测试均mock，覆盖单会话/一次退出、已有shell拒绝、marker错序/仅回显、依赖缺口正常退出、退出未知不重试、短命令及源码逐字重组、DB凭据未进入SSH、前后离线不符无部分结论、失败后最终GET、CLI frozen门禁/任意参数拒绝/重复JSON键。额外真实本机 `/bin/bash --noprofile --norc` 只执行收到的短赋值和printf，将组装字面量送回本地验证与原源逐字相同；没有执行 bootstrap 或guest源。
 
 root 后续需独立审查、冻结摘要、确认当前独占及网关状态后才决定是否执行。本工具准备不构成真实执行授权，本报告没有新增实服数学库观察。
+
+## Root 实际01失败与最小诊断补丁
+
+本节真实观察全部来自 root 转交，agent 未读取运行报告、进程或配置。root 告知：冻结 `b676c51816aa0c7abdb590b2a9ac7635ee72a169` 的01执行总耗时4.36秒，完整传输且 console 正常退出；前后 offline6/close5不变。原报告 `var/t264-runtime-math-identity-01.json` 为 `identity_rejected`、`stage=result`、received17192，没有可用库字段。原泛化报告保留不改；这仅说明该版8秒setup实际完成，不能从泛化失败推断任何目标库路径、hash或失败根因。
+
+此次补丁只增加失败定位，原枚举/读取/校验/退出行为及时间预算不变。对原32条 `need` 首参数的AST表达式集合做独立摘要校验，仍为 `970fe98ee16e271f3ffba8968d830fc82b52e8267396e8d5cb761164c5d618cd`，测试固定该摘要，避免以诊断名义放宽条件。
+
+失败记录只含四个严格白名单字段：
+
+- `stage`：discovery、exe_initial、maps_initial、library_initial、exe_final、maps_final、library_final、publication。
+- `check`：process_discovery、process_identity、exe_hash、read_bound、file_stat、elf_header、sha256、maps_parse、maps_device_inode、library_cardinality、stability、publication。
+- `target_ordinal`：-1表示尚未绑定当前目标；0/1分别是固定zs1/zs2顺序，不输出失败阶段的未知PID。
+- `library_kind`：none、libm、libgcc_s。不输出路径或原始观察数值。
+
+显式条件失败报当前固定检查类别；异常只报事先设置的固定操作类别，不含异常类型/正文。该类别标识“失败发生在这项检查或读取”，不把I/O异常断言成已证数据不符。guest的单条失败记录通过完整RESULT/DONE包围及正常退出后，remote和host分别严格检查四键、枚举与类型；未知/重复/附加行返回固定invalid_probe_reply，不保留原文。只有result阶段、probe已发送且正常logout的identity_rejected可携带guest_diagnostic。成功结果不能夹带诊断；未取得库结果时依然不发布部分目标或库结论。
+
+诊断后guest源7012B、编码7210B、151条setup，最长命令仍146B；增加的33轮也不扩大共享8秒setup。01的4.36秒不构成新版本的时限保证，下一次是否执行仍需root重新审查/冻结。
+
+本次离线验证：28 tests PASS，新增真实guest函数失败到remote/host的贯通测试，精确覆盖目标发现、第二目标坏ELF、maps inode/缺库、库ELF、二次映射变化、异常正文脱敏、所有未知诊断字段/类型/上下文拒绝；序列化SSH适配器在独立空globals与假socket中执行，确认白名单依赖完整。原真实Bash仅赋值重组测试继续通过；未真实联网或执行guest探针。修改仍仅原三文件，不提交、不修改原失败报告。
