@@ -26,4 +26,4 @@ T558任务1原源已核：210菜单1..5→6领取，003三怪普通354/355/356�
 
 T564 /Users/jun/.codex/worktrees/t564/lrmm-web、86ecc33已停工待root集成/实际Standalone接线；22有限会话专项，T566独立只读复核dispatcher/A7/共锁未发现可证实缺陷，39纯测试通过。T565 /Users/jun/.codex/worktrees/t565/lrmm-web、c58c145已停工待root审查；仅新QuestActionUI/13组Node/任务记录。两者尚无实际任务写入/浏览器证明。root下一步顺序集成、NPC210只读1..5/独立6/12接口、正常任务入口与共享锁、实际领取/拒绝/随机三珠/提交/恢复/保存。无活跃subagent或分配出去的游戏操作权。
 
-T559/T560/T561/T562/T563本里程碑准备统一清理；先核精确提交/补丁、根已归档var、T560三份复制证据，保留T564/T565待集成树、main/root。清理结果随后写入本文件与证据，不以祖先关系代替cherry-pick等价。
+T559/T560/T561/T562/T563五任务本里程碑已清树/临时分支/附件。精确独有提交/完整patch已核；T560修复代码和测试完整patch等价，任务追加逐字保留并同时保留root失败段。73份独有var归档核字节、三个重复证据逐字核后移除，verified bundle位于var/milestone-archives/t559-563；证据evidence/t559-563-worktree-cleanup.json。仅保留main/root及未集成待验T564/T565树，未改历史或推送。
