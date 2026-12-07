@@ -149,7 +149,7 @@ class LiveConnection {
   }
   if(e.id<=this.lastId)return;this.lastId=e.id;
   if(e.epoch!==undefined&&e.epoch<this.epoch)return;
-  if(['equipment_delta','equipment_operation','growth_operation','player_growth','player_stats','skills_state','skill_operation','gold','quests_state','nickname','shop_session','shop_sale_session','shop_sale_operation','pet_revive_service','pet_revive_operation','pet_revive_scroll_operation','shop_operation','pet_operation','pet_notice'].includes(e.type)&&e.epoch!==this.epoch)return;
+  if(['equipment_delta','equipment_operation','growth_operation','skill_allocation_operation','player_growth','player_stats','skills_state','skill_operation','gold','quests_state','nickname','shop_session','shop_sale_session','shop_sale_operation','pet_revive_service','pet_revive_operation','pet_revive_scroll_operation','shop_operation','pet_operation','pet_notice'].includes(e.type)&&e.epoch!==this.epoch)return;
   if(e.type==='starter_reward'){
    // Durable intent history is independent of world readiness. Its envelope
    // must still belong to the current stream/epoch, never the original action.
@@ -177,7 +177,7 @@ class LiveConnection {
     ||!integer(e.motion_revision,0)||e.motion_revision<=(current.motion_revision??0)))return;
    this.motion.set(e.slot,e);if(e.slot===0)this.motionTargetsSeen?.add(JSON.stringify(e.target));this.targets.set(e.slot,e.target);this.onUpdate(e);this.pending.delete(e.slot);this.received.push({...e,applied_bridge_ms:this.bridgeNow()});this.received=this.received.slice(-200);this.onEvent(e)
   }
-  else if(['entity','entity_removed','entity_state','speed','dialog','npc_session','npc_blocks','pet','pet_snapshot','inventory','inventory_delta','inventory_operation','equipment_delta','equipment_operation','growth_operation','player_growth','player_stats','skills_state','skill_operation','gold','quests_state','nickname','shop_session','shop_sale_session','shop_sale_operation','pet_revive_service','pet_revive_operation','pet_revive_scroll_operation','shop_operation','pet_operation','system_message','pet_notice','drop','drop_removed','pickup','pickup_requested','pickup_unconfirmed','combat','vitals','attack_requested','attack_stopped'].includes(e.type)&&this.ready)this.onEvent(e);
+  else if(['entity','entity_removed','entity_state','speed','dialog','npc_session','npc_blocks','pet','pet_snapshot','inventory','inventory_delta','inventory_operation','equipment_delta','equipment_operation','growth_operation','skill_allocation_operation','player_growth','player_stats','skills_state','skill_operation','gold','quests_state','nickname','shop_session','shop_sale_session','shop_sale_operation','pet_revive_service','pet_revive_operation','pet_revive_scroll_operation','shop_operation','pet_operation','system_message','pet_notice','drop','drop_removed','pickup','pickup_requested','pickup_unconfirmed','combat','vitals','attack_requested','attack_stopped'].includes(e.type)&&this.ready)this.onEvent(e);
  }
  serverNow(){const a=this.clockAnchor;return a?(a.server_tick+this.bridgeNow()-a.received_ms+(a.source==='map_entry'?0:a.rtt_ms/2))>>>0:0}
  async move(targets){

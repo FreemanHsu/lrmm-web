@@ -12,7 +12,9 @@ from skills import skill_list,skill_points
 from shop import gold_update
 from skill_session import SkillSession
 from shop_session import ShopSession,shop_capabilities
-from growth_session import GrowthSession
+from skill_allocation_session import SkillAllocationSession
+from skill_allocation import allocation_result
+from skill_allocation_profiles import profile as skill_allocation_profile
 from player_growth import player_growth_notice
 from equipment_profiles import profile as equipment_profile, hero_mask as equipment_hero_mask
 from shop_sale_price import profile as shop_sale_price
@@ -43,7 +45,7 @@ from starter_reward_session import StarterRewardSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,GrowthSession,ShopSession,SkillSession,Bridge):
+class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,SkillAllocationSession,ShopSession,SkillSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -88,6 +90,16 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   super()._pet_summon_other_idle();self.check_pet_revive_idle();self.check_starter_reward_idle()
  def _pet_revive_other_idle(self):
   super()._pet_revive_other_idle();self.check_starter_reward_idle()
+ def _skill_allocation_profile(self,skill):
+  return skill_allocation_profile(skill)
+ def skill_allocation_capabilities_view(self):
+  return {'skills':{str(skill):skill_allocation_profile(skill) for skill in range(1,32) if skill_allocation_profile(skill) is not None}}
+ def resync_skill_state(self,preserve_rows=False):
+  self.skill_change_resync=True;self.seen.difference_update({0x4a,0x46})
+  if self.world:self.world.update(skills=self.world['skills'] if preserve_rows else [],skill_points=None,skills_snapshot_complete=False)
+  self.emit('skills_state',skills=copy.deepcopy(self.world['skills']) if self.world else [],skill_points=None,complete=False)
+  self.set_phase('reconnecting',reason='Skill change requires authoritative resync')
+  if self.client and self.client.zone:self.client.zone.writer.transport.abort()
  def _equipment_profile(self,item):
   return equipment_profile(item)
  def _equipment_hero_mask(self,hero_type):
@@ -156,6 +168,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    'epoch':self.epoch,'retry':self.retry,'world':self.world,'characters':self.characters,
    'starter_reward':self.starter_reward_summary(),
    'equipment_capabilities':self.equipment_capabilities_view(),'equipment_operation':self.equipment_operation_view(),'equipment_operations':self.equipment_operations_view(),
+   'skill_allocation_capabilities':self.skill_allocation_capabilities_view(),'skill_allocation_operation':self.skill_allocation_operation_view(),'skill_allocation_operations':self.skill_allocation_operations_view(),
    'growth_operation':self.growth_operation_view(),'growth_operations':self.growth_operations_view(),
    'shop_sale_session':self.shop_sale_session_view(),'shop_sale_operation':self.shop_sale_operation_view(),'shop_sale_operations':self.shop_sale_operations_view(),
    'character_selection':copy.deepcopy(self.character_selection),
@@ -288,6 +301,18 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    self.emit('skills_ignored',opcode=op,reason='Waiting for fresh entry after skill change');return
   parsed_skills=skill_list(b) if op==0x4a else None
   parsed_points=skill_points(b) if op==0x46 else None
+  parsed_allocation=None
+  if op==0x47:
+   operation=self.skill_allocation_pending
+   try:
+    parsed_allocation=allocation_result(b)
+    if (not self._skill_allocation_operation_current(operation) or not operation['write_started']
+        or self.skill_rx_seq<=operation['sequence'] or not self.world
+        or not {row['skill'] for row in parsed_allocation['success']} <= {row['skill'] for row in self.world['skills']}):
+     raise ValueError('Unowned or inconsistent skill allocation result')
+   except ValueError:
+    if operation is not None:self._finish_skill_allocation(operation,'conflict')
+    self.resync_skill_state(preserve_rows=operation is not None);return
   if op in (0x42,0x43,0x57):
    # No request/ACK semantics: validate and apply only in this entry's context.
    # Invalid or stale packets cannot satisfy even the diagnostic seen set.
@@ -334,15 +359,13 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    else:self.world['skill_points']=parsed_points
    self.world['skills_snapshot_complete']={0x4a,0x46}.issubset(self.seen)
    self.emit('skills_state',skills=copy.deepcopy(self.world['skills']),skill_points=self.world['skill_points'],complete=self.world['skills_snapshot_complete'])
-  elif op in (0x47,0x49) and self.world:
-   # Skill upgrades/learning are not decoded yet. Do not retain a stale usable
-   # list or guess partial changes; recover a full entry without sending 48/98.
-   self.skill_change_resync=True;self.seen.difference_update({0x4a,0x46})
-   self.world.update(skills=[],skill_points=None,skills_snapshot_complete=False)
-   self.emit('skills_state',skills=[],skill_points=None,complete=False)
-   self.set_phase('reconnecting',reason='Skill change requires authoritative resync')
-   if self.client and self.client.zone:self.client.zone.writer.transport.abort()
-   return
+  elif op==0x47 and self.world:
+   replacements={row['skill']:row for row in parsed_allocation['success']}
+   self.world['skills']=[copy.deepcopy(replacements.get(row['skill'],row)) for row in self.world['skills']]
+   self.emit('skills_state',skills=copy.deepcopy(self.world['skills']),skill_points=self.world['skill_points'],complete=self.world['skills_snapshot_complete'])
+  elif op==0x49 and self.world:
+   # Skill learning remains unknown: recover the authoritative complete list.
+   self.resync_skill_state();return
   elif self.world and (op in (0x67,0x53,0x8e,0x8f,0x90,0x91,0xa4)
                         or op in (0xbc,0xbd) and len(b)>1 and b[1]<3):
    pet=self.observe_owner_pet(b,t)
@@ -522,6 +545,8 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    self.check_equipment_continuity()
    self.observe_growth(b,self.skill_rx_seq)
    self.check_growth_continuity()
+   self.observe_skill_allocation(b,self.skill_rx_seq)
+   self.check_skill_allocation_continuity()
    if scroll_before is not None and scroll_own and scroll_before[0] is self.world and scroll_before[1] is self.owner_pet_context:
     self.observe_pet_revive_scroll(b,scroll_before[2],self.owner_pets,scroll_before[4],self.world['player'].get('gold'),inventory_before=scroll_before[3],inventory_after=self.world['inventory'])
    self.check_pet_revive_scroll_continuity()
@@ -847,6 +872,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   if path=='/api/pets/move':return await self.move_pocket_pet(obj)
   if path=='/api/equipment/equip':return await self.equip_item(obj)
   if path=='/api/equipment/unequip':return await self.unequip_item(obj)
+  if path=='/api/skills/allocate':return await self.allocate_skill_points(obj)
   if path=='/api/player/allocate':return await self.allocate_player_stat(obj)
   if path=='/api/inventory/transfer':return await self.transfer_inventory(obj)
   if path=='/api/shop/sell/open':return await self.open_shop_sale(obj)

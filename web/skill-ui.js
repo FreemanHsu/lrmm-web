@@ -7,8 +7,8 @@ class SkillPanel {
   return !!ready&&!busy&&world?.skill_operation?.status!=='pending'&&world?.skills_snapshot_complete===true&&Array.isArray(world.skills)&&world.skills.some(r=>r.skill===6&&r.level===5)&&
    Array.isArray(s)&&s.length===14&&[10,11,12,13].every(i=>Number.isInteger(s[i])&&s[i]>=0&&s[i]<=65535)&&s[10]>0&&s[10]<=s[12]&&s[11]>=70&&s[11]<=s[13]&&p.hp===s[10]&&p.max_hp===s[12]&&p.status!==1;
  }
- constructor({onCast=()=>{}}={}){
-  this.selected=false;this.onCast=onCast;
+ constructor({onCast=()=>{},onClose=()=>{}}={}){
+  this.selected=false;this.onCast=onCast;this.onClose=onClose;
   this.panel=document.getElementById('skills-panel');
   this.toggle=document.getElementById('skills-toggle');
   this.toggle.onclick=()=>this.open(this.panel.hidden);
@@ -21,7 +21,7 @@ class SkillPanel {
    e.preventDefault();this.open(this.panel.hidden);
   });
  }
- open(show){this.panel.hidden=!show;this.toggle.setAttribute('aria-expanded',String(show))}
+ open(show){if(!show)this.onClose();this.panel.hidden=!show;this.toggle.setAttribute('aria-expanded',String(show))}
  note(message){document.getElementById('skill-self-note').textContent=message}
  paint(world,ready,busy=false){
   if(this.world!==world||!ready){this.selected=false;this.note('满HP施放仍会消耗MP。共享冷却由服务器判定。')}
