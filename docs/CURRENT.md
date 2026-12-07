@@ -1,22 +1,22 @@
 # 当前持续任务
 完整复现1707原客户端并交付可长期使用的猎人MM网页客户端。整体未完成，不报百分比。统一历史入口PROGRESS、功能范围FEATURES、公共接口CONTRACTS。
 
-## 仓库与运行事实
-- 仓库 /Users/jun/Repos/lrmm-web，分支 codex/1707-complete-client，无remote/适用AGENTS；不维护旧目录第二份实现。当前已集成4828d76（T245–T249验收/工具已冻结；加载生产仍c4aaff5）；复活只读接口/UI已集成，后续以git为准，其他修改以git为准。
-- 自有网关PID42453/session18882，cwd本仓库，127.0.0.1:18800；加载c4aaff526341dcb6bf79aa52bf11d1dc0f46621f，gateway与436243b字节相同。旧39791已在offline3/完整close2且核实来源后停止，旧session62225退出143、端口释放后启动本进程。
-- T216-02最后正常退出：offline5/retry0/connectedfalse/readyfalse，last_close epoch4 complete=true、login+manager+zone；root随后GET复核一致。全部实服/SQL操作权释放，再次操作必须先读取实际状态。所有subagent无实服权。
-- 入口 http://127.0.0.1:18800；启动 LRMM_PYTHON=.venv/bin/python sh scripts/start.sh。现有本地配置/缓存可用，不公开、不依赖Windows客户端运行。
-- 新进程启动offline1/last_close null来自已完成创建journal水位，不是游戏活动；T212严格门禁核固定T186公开record及空packet/transport，不删除或改写journal。
+## 当前运行事实（T254，2026-12-07）
+- 仓库分支 codex/1707-complete-client；已提交3041bb8，当前工具修复以git状态为准。主网关PID54500/session46490，127.0.0.1:18800，加载3041bb8。旧42453已核实后正常停止。
+- 最新实际只读GET 01:22:57 UTC：offline4/retry0/readyfalse/connectedfalse/worldnull；完整last_close epoch2，roles login+manager+zone+zone。连接epoch与跨服后的公开epoch不同是实际语义，不能当作未关闭。
+- root持有uid1/slot1角色1707120701唯一操作权；T255/T256仅离线工具/测试，无实服、SQL或进程权限。
+- T248-01首次奖励已经发送且到账，永久禁止重跑领取。原失败报告保留：失败在工具关闭核验，实际已正常关闭。接下来仅T251被动重登和T250只读存档检查。
+- 入口 http://127.0.0.1:18800；启动 LRMM_PYTHON=.venv/bin/python sh scripts/start.sh。现有配置/缓存可用，无公开服务。
 
 ## 测试角色与资产
-- 新角色1707120701，uid1/slot1/type0/level1/head8569/属性6,5,5,5，serial7716319698333339649。T186已创建，T193已首次入图；禁止重跑创建/首次入图工具或删除存档。
-- T216-02新版实际菜单验收后仍130/(134,157)，gold0/hp16/max16，空背包装备宠物技能、skillpoint0。资产SHA ff4103795673f4a800c26d609eaf32d0a51eacf4b517e595a9a934914e4bb02c。无移动/攻击/消耗；仅NPC383打开一次、本地关闭一次。服务器43完整任务表{}、66称号0，网页投影一致。
-- 新角最新SQL仍T200（98181f2）后置只读：同serial、130/(134,157)、gold0、init_layer0/revive130/speed4、hero1其余guild/item/pet/quest/skill五表0。不是T212源码重新SQL验证。
-- 旧arlen1707最新完整入图仍T175：111/(176,116)、gold4172224835、8宠31items（20bag+11equip）；active1318/2035/2034、pocket0/1/2=543、3/4=419。3704槽18×986、79空；806槽17×1未用未卖、6162槽5×1、107槽6×3、170槽10×1。稳定资产SHA58a9b720c270a991149d60164377603a83f644d4f02b22e27e7c449dac496fe4。
-- T216-02只核旧slot0完整02公开行未变（SHA5ea3a42b09fe03ea9259399dfe6191b5336f46d9ef94c5fffb164a25385b80e9），不是旧资产SQL重验；旧最新SQL仍T128merged。
-- 用户806×1/100GP许可已在T099执行/T115独审，不再购买。旧806 serial7716259040861298689。
+- 专用1707120701 uid1/slot1/type0，serial7716319698333339649；T186创建、T193首次入图已完成，禁止重跑。
+- T248-01首次奖励目的地实际epoch3：057/(93,111)、gold0、称号1。背包12槽：0=8326×1(duration10800)，1=8593×99，2=8115×10，3..6=5904..5907各1，7/8=5908各1，9/10=5909各1，11=5910×1。
+- 6宠均storage1/variant1：208×3（level16），341（38），327（38），278（35）；实际随机记录在原报告和journal，尚未复活/召唤/消耗/装备奖励。
+- 新角最新SQL仍历史T200，不能证明新奖励保存；首次目的地匹配也不等于重登/SQL通过。
+- 旧arlen1707最新完整入图T175：111/(176,116)、gold4172224835、8宠31items（20bag+11equip）；3704槽18×986、79空、806槽17×1未用未卖、6162槽5×1、107槽6×3、170槽10×1。稳定资产SHA58a9b720c270a991149d60164377603a83f644d4f02b22e27e7c449dac496fe4。
+- T248本次只核旧slot0完整02保护摘要未变；不声明旧资产SQL重验。旧最新SQL仍T128merged。用户806×1/100GP许可已在T099执行/T115独审，不再购买。
 
-## 已验与重要边界
+## 历史已验与重要边界（时态以各任务原记录为准）
 - T193首次新角入图及T200后置SQL已归档；T212实际Chrome159在a0733cf工具/48d38eb同字节生产下被动重登，1→2→3、正常三POST/三连接关闭、零retry。root复算246源/49资源/6图并查看，evidence/t212-created-character-reentry-live-01。
 - T212实际kind5/383/(134,151)映射np028成功加载；截图仅当前renderer孤立帧，非世界合成或Windows视觉。T208为28合成时点像素检查，二者不混称完整视觉验收。
 - T211工具1f0ce56在旧665360d/offline6网关下完成3次固定只读console，各自退出。两Zone各125Lua、NPC383配置[383,51,130,134,151]及映像一致；不证明运行Lua VM。证据evidence/t211-starter-npc-deployment-01.json及static-binding-01.json。
@@ -26,7 +26,7 @@
 - 最新完整默认回归1958Python+全部配置JS通过（var/t250-253-integrated-default-01.log，无资源跳过；基线4828d76+本次T250–T253准备/规则接线）；运行网关尚未加载此批。01事件顺序回归已修，未改旧期望；436243b仅再修菜单工具选角审计竞态，22mock通过。
 - T216-01工具把已发06但仍有旧lobby误判为未选角，正常清理，无Zone/NPC；保留失败。修正后T216-02实际Chrome159五POST、一个A6/A7、关闭零追加包通过，offline3→online4→offline5，完整三连接关闭。证据evidence/t216-starter-menu-live-01/02；02源码436243b，loadedc4aaff5。只有菜单/初态验收，未奖励/复活/新SQL。
 
-## 活跃任务与下一步
+## 前序任务索引（历史状态）
 - root：公共接口/顺序集成/独立验收/全部真实操作。至T234基础模块已顺序集成；真实操作权释放，尚未重启42453。
 - T220已实际03通过：250f931工具，两固定console正常退出/6次offline5 close4一致/8源指纹稳定。057配置type4资源16@(152,42)、17@(152,155)、28@(119,108)、1348@(150,93)、1420@(148,93)，两Zone映像一致；不是实际kind5/客户端资源/税价证明。01/02失败保留，02定位工具错误数字排序假设，已改为校验唯一后本地排序；无库或游戏修改。全部真实操作权释放。
 - T221复合奖励契约已交付04e64d8：delivery/postcondition/persistence分轴，首版专用首次领取限制不冒称原once规则；配置manifest未核不能报完整结果。T233/T234纯模型/耐久存储已落地，T236具体业务journal实施中。
@@ -50,7 +50,10 @@ T230只读复活适配器已交付19新tests/92相关，root已接Standalone公�
 
 T240发现旧test_standalone共有fixture只patch WEB，constructor会读真实创建journal/加固sidecar；root已将standalone.RUNTIME和bridge.RUNTIME双重指向独立已resolve临时目录，20相关tests通过。未修改创建数据；后续本批故障测试不访问运行journal。尚未做新实服操作。
 
-## 2026-12-07 01:09 UTC 当前复核
-root只读GET再次核：offline5/retry0/connectedfalse/readyfalse/worldnull，last_close4完整login+manager+zone，当前没有starter_reward能力字段。lsof确认为PID42453、本仓库cwd、127.0.0.1:18800；ps确认PPID42447/Python。未重启或POST/SQL；var/t248-runtime-preflight-01.json为本次有限摘要，loaded c4提交沿用此前启动证据，不把进程名当源码证明。新活跃T250固定SQLdriver、T251仅观察重登工具、T252物品8326时效精确静态链研究；均无实服/SQL/进程权限，root继续独占后续真实操作。
-
-T250/T251/T252现已交付停止修改，无活跃subagent。root审查及T253集成完成：63组合tests通过，8326/type1未改变背包规则静态闭合为10800秒；T248与T251等真实工具仍未运行。下一步完整默认/冻结后，root再次核offline并协调自有网关加载新代码，再只执行一次专用奖励正常路径，失败只观察不重发；正常close后固定只读SQL核对。
+## 活跃任务与下一步
+- T254 root：唯一首次领取已执行；保留失败报告，修复跨服关闭工具假设，只观察重登与后置只读SQL。
+- T255已交付且root验收离线实现；T248关闭/清理严格核验及14项新tests通过。
+- T256/T257已交付且root审查；25项driver及5项独立反例通过。所有subagent停止修改。
+- root：T251观察工具显式关闭坐标和生产加载来源证明，顺序集成、回归、实际观察与证据审查。
+- 当前修复默认回归1984Python+全部JS通过、无资源跳过（var/t254-257-integrated-default-01.log，3041bb8+本次工作树；后续新增定向检查另记）。另最终66项定向通过，var/t254-257-targeted-02.log；差异已审查。
+- 全范围总目标仍未完成；阶段研究和单条奖励闭环不代替其它功能验收。

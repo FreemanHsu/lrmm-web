@@ -29,7 +29,8 @@ FIELDS = ('epoch','map','player','inventory','pets','skills','skill_points','que
 
 def hashes():
     result = menu.hashes()
-    for path in (Path(__file__), ROOT/'tests/unit/test_starter_reward_live_harness.py'):
+    for path in (Path(__file__), ROOT/'tests/unit/test_starter_reward_live_harness.py',
+                 ROOT/'tests/unit/test_starter_reward_cross_zone_close.py'):
         result[path.relative_to(ROOT).as_posix()] = hashlib.sha256(creation.read_regular(path,128*1024*1024)).hexdigest()
     return result
 
@@ -176,6 +177,85 @@ class Budget:
         self.used.add(key)
 
 
+def close_identity(connection_epoch, last_public_epoch, zone_connections):
+    """A connection attempt can survive one map epoch change, with 0..2 Zones."""
+    require(type(connection_epoch) is int and connection_epoch > 0
+            and type(last_public_epoch) is int
+            and connection_epoch <= last_public_epoch <= connection_epoch+1
+            and type(zone_connections) is int and 0 <= zone_connections <= 2,
+            'Invalid bounded close identity')
+    require((zone_connections != 2 or last_public_epoch == connection_epoch+1)
+            and (zone_connections != 0 or last_public_epoch == connection_epoch),
+            'Zone connections differ from map transition bounds')
+
+
+def validate_closed(state, connection_epoch, last_public_epoch, zone_connections):
+    """Pure close proof: attempt epoch, final public epoch and actual Zone count."""
+    close_identity(connection_epoch, last_public_epoch, zone_connections)
+    require(helper.is_offline(state) and type(state.get('epoch')) is int
+            and state['epoch'] == last_public_epoch+1
+            and type(state.get('retry')) is int and state['retry'] == 0
+            and state.get('world') is None, 'Wrong current close epoch/retry/world')
+    close = state.get('transport', {}).get('last_close')
+    require(type(close) is dict and type(close.get('epoch')) is int
+            and close['epoch'] == connection_epoch and close.get('complete') is True
+            and type(close.get('roles')) is list
+            and close['roles'] == ['login','manager']+['zone']*zone_connections,
+            'Matching complete ordered connection close required')
+    return {k:json.loads(json.dumps(close[k])) for k in ('epoch','complete','roles')}
+
+
+def current_close_identity(state, connection_epoch, last_public_epoch):
+    require(selection.owned_context(state, last_public_epoch, 0)
+            and state.get('connected') is True and state.get('phase') != 'offline',
+            'Cleanup withheld: ownership changed')
+    world = state.get('world')
+    if world:
+        require(world.get('player',{}).get('name') == '1707120701', 'Fixed owner changed')
+    zones = state.get('transport', {}).get('zone_connections')
+    close_identity(connection_epoch, last_public_epoch, zones)
+    return zones
+
+
+def cleanup_owned(opener, read_state, connection_epoch, last_public_epoch,
+                  zone_connections, budget, record):
+    """Validate an already closed attempt, or authenticate one owned close only."""
+    current = read_state()
+    if helper.is_offline(current):
+        return validate_closed(current, connection_epoch, last_public_epoch, zone_connections)
+    require(current_close_identity(current, connection_epoch, last_public_epoch) == zone_connections,
+            'Cleanup Zone count changed')
+    selected = current.get('character_selection')
+    identity = {k:selected.get(k) for k in ('epoch','selection_id')} if type(selected) is dict else None
+    cancel = (selection.cancel_body(identity) and identity['epoch'] == last_public_epoch
+              and selected.get('status') == 'waiting')
+    if cancel:
+        require(zone_connections == 0, 'Waiting selection already has a Zone')
+    path, body = ('/api/characters/cancel', identity) if cancel else ('/api/logout', {})
+    with opener.open(ORIGIN+'/api/config', timeout=5) as reply:
+        require(reply.status == 200 and reply.geturl() == ORIGIN+'/api/config', 'Config response differs')
+        raw = reply.read(65537)
+    require(len(raw) <= 65536, 'Config size bound exceeded')
+    token = json.loads(raw, object_pairs_hook=creation.unique_pairs).get('token')
+    require(type(token) is str and bool(token), 'Cleanup authentication unavailable')
+    latest = read_state()
+    if helper.is_offline(latest):
+        return validate_closed(latest, connection_epoch, last_public_epoch, zone_connections)
+    require(current_close_identity(latest, connection_epoch, last_public_epoch) == zone_connections,
+            'Cleanup Zone count changed before dispatch')
+    if cancel:
+        require(all((latest.get('character_selection') or {}).get(k) == v for k,v in identity.items())
+                and latest['character_selection'].get('status') == 'waiting', 'Cleanup lobby changed')
+    budget.claim(path)  # Consume before dispatch, including uncertain delivery.
+    request = urllib.request.Request(ORIGIN+path, data=json.dumps(body).encode(), method='POST',
+                                    headers={'Content-Type':'application/json','X-Bridge-Token':token})
+    record(path)
+    with opener.open(request, timeout=15) as reply:
+        require(reply.status == 200 and reply.geturl() == ORIGIN+path, 'Cleanup HTTP failed')
+        reply.read(4096)
+    return validate_closed(read_state(), connection_epoch, last_public_epoch, zone_connections)
+
+
 def audit(state, cycle, rewarded, selected=True):
     counts = selection.counters(state)
     for key,count in counts.items():
@@ -199,6 +279,7 @@ class Run(menu.Run):
         self.cycle = 0
         self.intent = None
         self.source_epoch = None
+        self.close_observation = None
         self.report.update(tool='T248',first_grant=True,steps=[],requests=[],responses=[],closes=[],
             limits=['One dedicated first grant, then one passive explicit reentry; no resend, random result invented, SQL, revive, or consumption.',
                     'Visible destination/reentry and durable delivery records are not database save or revive-point proof.',
@@ -209,7 +290,8 @@ class Run(menu.Run):
         if self.cycle == 0 and self.intent is not None and (0,REWARD) in self.budget.used:
             allowed.add(self.source_epoch+1)
         require(s.get('mode') == 'standalone' and type(s.get('epoch')) is int
-                and s['epoch'] in allowed and s.get('retry') == 0, 'Owned epoch/retry changed')
+                and s['epoch'] in allowed and type(s.get('retry')) is int and s['retry'] == 0
+                and s['epoch'] >= getattr(self, 'epoch', self.source_epoch), 'Owned epoch/retry changed')
         world=s.get('world')
         if world: require(world.get('player',{}).get('name')=='1707120701','Fixed owner changed')
         self.epoch=s['epoch']
@@ -261,6 +343,7 @@ class Run(menu.Run):
                             and reentry.exact_fields(body,dict(summary['candidate'],request_id=body['request_id'])),
                             'Reward candidate changed')
                     self.report['reward_intent']=body
+                if path=='/api/logout':self.observe_close(s)
                 self.budget.claim(self.cycle,path)  # Before forwarding, including uncertain delivery.
                 if path=='/api/login':self.owned=True;self.report['ended_offline']=False
             if req.method=='POST' or path in reentry.READ_API:
@@ -278,6 +361,7 @@ class Run(menu.Run):
         before=self.state()
         reentry.offline_preflight(before,self.offline_epoch)
         self.source_epoch=self.epoch=before['epoch']+1
+        self.close_observation=None
         self.identity=None
         self.stage='login'
         self.page.locator('#character-login').click()
@@ -294,11 +378,20 @@ class Run(menu.Run):
         self.page.wait_for_function('worldPreview.live.ready&&starterRewardUI.world===gameplay.world')
         return online
 
+    def observe_close(self, state):
+        self.owned_state(state)
+        zones=current_close_identity(state,self.source_epoch,self.epoch)
+        self.close_observation=dict(connection_epoch=self.source_epoch,
+                                    last_public_epoch=self.epoch,zone_connections=zones)
+        self.report['close_observation']=dict(self.close_observation)
+        return self.close_observation
+
     def close_normal(self):
+        self.observe_close(self.state())
         self.stage='logout'
         self.click('#live-disconnect','/api/logout')
         ended=self.state()
-        self.report['closes'].append(reentry.validate_closed(ended,self.epoch,['login','manager','zone']))
+        self.report['closes'].append(validate_closed(ended,**self.close_observation))
         self.page.wait_for_function("document.getElementById('network-status').textContent.includes('已退出在线预览并释放独立游戏会话')")
         self.owned=False;self.report['ended_offline']=True;self.offline_epoch=ended['epoch']
         self.record('normal_closed_cycle_'+str(self.cycle),ended)
@@ -393,17 +486,17 @@ class Run(menu.Run):
             if self.owned:
                 self.stage='cleanup'
                 try:
-                    self.owned_state(self.state())
+                    current=self.state()
+                    if not helper.is_offline(current):self.observe_close(current)
+                    observation=getattr(self,'close_observation',None)
+                    require(type(observation) is dict, 'No observed owned close identity')
                     owner=self
                     class CurrentBudget:
                         def claim(self,path):owner.budget.claim(owner.cycle,path)
                     def record(path):
                         self.report['requests'].append(dict(method='POST',path=path,stage='cleanup',cycle=self.cycle));self.save()
-                    # The existing helper obtains the bridge token in memory,
-                    # rechecks epoch ownership, and uses guarded lobby cancel
-                    # when selection is still pending. No secret is recorded.
-                    self.report['closes'].append(reentry.cleanup_owned(
-                        self.opener,self.state,self.epoch,CurrentBudget(),record))
+                    self.report['closes'].append(cleanup_owned(
+                        self.opener,self.state,**observation,budget=CurrentBudget(),record=record))
                     self.report['ended_offline']=True;self.owned=False
                 except BaseException as e:self.report.update(cleanup_error=safe_error(e),root_action_required=True)
             for obj,method in ((self.browser,'close'),(self.playwright,'stop')):

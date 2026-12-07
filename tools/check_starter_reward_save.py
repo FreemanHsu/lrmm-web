@@ -8,6 +8,7 @@ import importlib.util
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +25,8 @@ total_deadline = prior.total_deadline
 MAX_REPORT_BYTES = 4 * 1024 * 1024
 MAX_CONSOLE_BYTES = 2 * 1024 * 1024
 MAX_REPORT_AGE_SECONDS = 1800
+RECOVERY_COMMIT = '3041bb8fa927e84d8a9a4b8fd8fdd681b5a4ab6a'
+RECOVERY_NEW_SOURCE = 'tests/unit/test_starter_reward_cross_zone_close.py'
 QUERY_PLAN = (
     ('tables', model.TABLE_QUERY, 'npc_columns'),
     *((f'schema_{t}', model.METADATA_QUERIES[t], 'npc_columns') for t in model.TABLES),
@@ -103,27 +106,42 @@ def t248():
 
 
 def source_fingerprints():
-    result = t248().hashes()  # Fixed source/assets only; no commit/process call.
-    paths = (Path(__file__).resolve(), ROOT / 'tools/starter_reward_save_model.py', ROOT / 'tools/research_item_duration.py',
+    result = t251().hashes()  # Fixed source/assets only; no commit/process call.
+    paths = (Path(__file__).resolve(), ROOT / 'gateway/cipher-table.json', ROOT / 'tools/starter_reward_save_model.py', ROOT / 'tools/research_item_duration.py',
              ROOT / 'tests/unit/test_starter_reward_save_driver.py',
-             ROOT / 'docs/tasks/T250-starter-reward-save-driver.md')
+             ROOT / 'docs/tasks/T250-starter-reward-save-driver.md',
+             ROOT / 'docs/tasks/T256-reward-save-recovery.md')
     for path in paths:
         result[path.relative_to(ROOT).as_posix()] = sha(prior.no_symlink(path).read_bytes())
     return result
 
 
-def expected_offline(epoch, close_epoch):
+def t251():
+    spec = importlib.util.spec_from_file_location('t256_reward_observe',
+        ROOT / 'tests/browser/test_starter_reward_observe_live.py')
+    value = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(value)
+    return value
+
+
+def expected_offline(epoch, close_epoch, zone_connections=1):
     require(type(epoch) is int and type(close_epoch) is int
-            and 1 <= close_epoch < epoch < 2**32 and epoch == close_epoch + 1,
-            'Explicit offline/close epochs required')
+            and type(zone_connections) is int and zone_connections in (1, 2)
+            and 1 <= close_epoch < epoch < 2**32 and epoch == close_epoch + zone_connections,
+            'Explicit offline/connection epochs and zone count required')
     return dict(mode='standalone', phase='offline', connected=False, ready=False,
                 epoch=epoch, retry=0, transport={'last_close': dict(epoch=close_epoch,
-                    complete=True, roles=['login', 'manager', 'zone'])})
+                    complete=True, roles=['login', 'manager'] + ['zone'] * zone_connections)})
 
 
 def strict_offline(state, expected):
-    clean = prior.require_offline(state)
-    require(clean == expected and clean['retry'] == 0, 'Offline identity changed')
+    # Connection ownership survives a transfer; the public epoch advances.
+    close = expected['transport']['last_close']
+    t248().validate_closed(state, close['epoch'], expected['epoch'] - 1,
+                           close['roles'].count('zone'))
+    clean = {key: state[key] for key in ('mode', 'phase', 'connected', 'ready', 'epoch', 'retry')}
+    clean['transport'] = {'last_close': state['transport']['last_close']}
+    require(clean == expected, 'Offline identity changed')
     return clean
 
 
@@ -191,17 +209,197 @@ def validate_evidence(report, sources, commit, expected, now):
         destination_receipt=report['destination_receipt'], destination_public=report['destination_public'])
     require(checked == operation, 'Extracted operation differs')
     closes = report['closes']
-    wanted_closes = [expected_offline(s['epoch'] + 1, s['epoch'])['transport']['last_close']
-                     for s in (destination, reentry)]
-    require(closes == wanted_closes and closes[-1] == expected['transport']['last_close']
+    connection_epoch = report['reward_intent']['epoch']
+    require(destination['epoch'] == connection_epoch + 1, 'Reward transfer epoch differs')
+    wanted_states = [expected_offline(destination['epoch'] + 1, connection_epoch, 2),
+                     expected_offline(reentry['epoch'] + 1, reentry['epoch'])]
+    wanted_closes = [s['transport']['last_close'] for s in wanted_states]
+    require(closes == wanted_closes and wanted_states[-1] == expected
             and reentry['epoch'] == destination['epoch'] + 2, 'Two normal close epochs required')
     steps = report['steps']
     normal = [s for s in steps if s.get('step', '').startswith('normal_closed_cycle_')]
     require([s['step'] for s in normal] == ['normal_closed_cycle_0', 'normal_closed_cycle_1']
             and steps[-1] == normal[-1], 'Final normal closes missing')
-    for step, close in zip(normal, closes):
-        strict_offline(dict(step, transport={'last_close': close}),
-                       expected_offline(close['epoch'] + 1, close['epoch']))
+    for step, wanted in zip(normal, wanted_states):
+        strict_offline(dict(step, transport=wanted['transport']), wanted)
+    snapshot = {key: reentry[key] for key in SNAPSHOT_KEYS}
+    require(model.normalize_snapshot(snapshot)['complete'] is True, 'Complete canonical snapshot required')
+    return snapshot
+
+
+def git_fingerprints(commit, paths):
+    """Read immutable local objects only; never fetch or execute historical code."""
+    require(type(commit) is str and re.fullmatch('[0-9a-f]{40}', commit), 'Full commit required')
+    require(all(type(p) is str and p and not p.startswith('/') and '..' not in Path(p).parts
+                for p in paths), 'Invalid source path')
+    tree = subprocess.run(['git', 'ls-tree', '-r', '--name-only', commit], cwd=ROOT,
+        check=True, capture_output=True, timeout=20).stdout.decode().splitlines()
+    tracked = set(tree)
+    result = {}
+    for path in sorted(set(paths) & tracked):
+        raw = subprocess.run(['git', 'show', commit + ':' + path], cwd=ROOT,
+            check=True, capture_output=True, timeout=20).stdout
+        result[path] = sha(raw)
+    # Generated web cache is intentionally absent from Git. All other inputs
+    # must be immutable tracked objects, never an arbitrary untracked script.
+    require(all(p in result or p.startswith('web/') for p in paths), 'Untracked source refused')
+    return result
+
+
+def report_sources(report, expected_sources, commit, current):
+    source = report.get('source_sha256_start')
+    require(type(source) is dict and source and source == report.get('source_sha256_end')
+            and set(source) == set(expected_sources)
+            and report.get('source_digest') == prior.source_digest(source)
+            and report.get('commit_start') == report.get('commit_end') == commit,
+            'Report source envelope differs')
+    tracked = git_fingerprints(commit, source)
+    require(all(source[p] == tracked.get(p, current.get(p)) for p in source),
+            'Report committed source or generated asset differs')
+    require(type(report.get('assets')) is dict and report['assets'] and all(
+        source.get('web/' + p.lstrip('/')) == value == current.get('web/' + p.lstrip('/'))
+        for p, value in report['assets'].items()), 'Loaded assets differ')
+
+
+def report_times(report):
+    start, end = (datetime.fromisoformat(report[k]) for k in ('started_utc', 'finished_utc'))
+    require(start.utcoffset() is not None and end.utcoffset() is not None and start <= end,
+            'Report chronology invalid')
+    return start, end
+
+
+def request_trace(report, paths, stages, *, cycle=None):
+    rows = report['requests']
+    require(type(rows) is list and all(type(r) is dict and r.get('method') in ('GET', 'POST')
+            and r.get('stage') != 'cleanup' for r in rows), 'Unrelated or cleanup request')
+    posts = [r for r in rows if r['method'] == 'POST']
+    require([r['path'] for r in posts] == paths and [r['stage'] for r in posts] == stages
+            and (cycle is None or all(type(r.get('cycle')) is int and r['cycle'] == cycle for r in rows)),
+            'Exact completed request trace required')
+    require(all(r['path'] in ('/api/config', '/api/events', '/api/state') for r in rows if r['method'] == 'GET'),
+            'Unrelated read request')
+    responses = report['responses']
+    require([(r['path'], r['stage'], r['status']) for r in responses if r['path'] in paths]
+            == list(zip(paths, stages, [200] * len(paths))), 'Completed POST responses required')
+    require(any(r['method'] == 'GET' and r['path'] == '/api/events' for r in rows)
+            and any(r['path'] == '/api/events' and r['status'] == 200 for r in responses),
+            'Actual event stream required')
+
+
+def validate_recovery_evidence(report, observation, reward_sha, sources, commit, expected, now):
+    """Narrow logout-validator recovery, never a general failed-report override.
+
+    Only the pinned T248 five-POST destination followed immediately by one T251
+    three-POST new reentry qualifies. Both journal envelopes are extracted
+    evidence from T251, not live files and not reconstructed original bytes.
+    """
+    live, observe = t248(), t251()
+    for value in (report, observation):
+        require(type(value) is dict and value.get('actual_game_server') is True
+                and value.get('synthetic_events') is False and value.get('errors') == []
+                and value.get('source_hashes_stable') is True and value.get('assets_stable') is True
+                and value.get('exclusive_root_lease_attested') is True
+                and value.get('loaded_source_attested_by_root') is True
+                and value.get('fixed_target') == prior.FIXED_TARGET,
+                'Actual stable fixed-role root reports required')
+    require(report.get('status') == 'failed' and report.get('failed_stage') == 'logout'
+            and report.get('error') == {'type': 'HarnessFailure', 'message': 'Matching complete owned close required'}
+            and report.get('cleanup_error') == {'type': 'HarnessFailure', 'message': 'Owned epoch/retry changed'}
+            and report.get('root_action_required') is True and report.get('ended_offline') is False
+            and report.get('closes') == [] and report.get('first_grant') is True
+            and all(report.get(k) is None for k in ('journal_evidence', 'journal_sha256', 'reentry_receipt', 'reentry_public')),
+            'Only original cross-zone logout validation failure is recoverable')
+    require(observation.get('tool') == 'T251' and observation.get('status') == 'observed'
+            and observation.get('first_grant') is False and observation.get('observation_only') is True
+            and observation.get('ended_offline') is True and observation.get('prior_may_have_sent_proven') is True
+            and observation.get('prior_reentry_present') is False
+            and not any(observation.get(k) for k in ('cleanup_error', 'root_action_required', 'error', 'failed_stage'))
+            and observation.get('prior_report_sha256') == reward_sha,
+            'Successful immediate passive observation required')
+    original_commit = report['commit_start']
+    require(original_commit == RECOVERY_COMMIT, 'Only reviewed original logout-validator build is recoverable')
+    original_sources = report['source_sha256_start']
+    require(set(original_sources) <= set(sources)
+            and {'gateway/standalone.py', 'tests/browser/test_starter_reward_live.py'} <= set(original_sources),
+            'Original source inventory missing')
+    # T255 adds exactly this close regression file to T248's hash inventory.
+    # Do not weaken the old inventory to an arbitrary subset of current inputs.
+    original_inventory = {p: h for p, h in live.hashes().items() if p != RECOVERY_NEW_SOURCE}
+    report_sources(report, original_inventory, original_commit, sources)
+    report_sources(observation, observe.hashes(), commit, sources)
+    require(all(sources.get(p) == h for p, h in observe.hashes().items()), 'Current observer sources differ')
+    frozen = git_fingerprints(commit, sources)
+    require(all(sources[p] == h for p, h in frozen.items()), 'Current tools differ from frozen commit')
+    loaded = observation.get('loaded_gateway_sha256')
+    require(observation.get('loaded_gateway_commit') == original_commit and type(loaded) is dict and loaded
+            and loaded == observe.loaded_gateway_sources(original_commit)
+            and all(loaded[p] == sources.get(p) for p in loaded)
+            and all(loaded.get(p) == h for p, h in original_sources.items() if p.startswith('gateway/')),
+            'Root-attested loaded gateway differs from original committed gateway')
+    _, original_end = report_times(report)
+    observe_start, observe_end = report_times(observation)
+    require(original_end <= observe_start <= observe_end <= now
+            and 0 <= (now - observe_end).total_seconds() <= MAX_REPORT_AGE_SECONDS,
+            'Ordered fresh passive observation required')
+    request_trace(report, POST_PATHS[:5], ['login', 'select', 'open', 'submit', 'logout'], cycle=0)
+    request_trace(observation, POST_PATHS[5:], ['login', 'select', 'logout'])
+    identity = report['reward_intent']['request_id']
+    earlier = observe.prior_evidence(report, identity)
+    require(observation.get('request_id') == identity and observation.get('reward_intent') == earlier['intent']
+            and observation.get('prior_receipts') == earlier['receipts'], 'Fixed original intent differs')
+    for key in ('prior_journal_sha256', 'journal_sha256'):
+        require(type(observation.get(key)) is str and re.fullmatch('[0-9a-f]{64}', observation[key]),
+                'Journal byte-hash attestation missing')
+    require(observation['prior_journal_sha256'] != observation['journal_sha256'], 'New reentry must advance journal bytes')
+    initial, operation = (observation[k] for k in ('prior_journal_evidence', 'journal_evidence'))
+    envelopes = []
+    for metadata, op in ((observation['prior_journal_metadata'], initial),
+                         (observation['final_journal_metadata'], operation)):
+        require(type(metadata) is dict and set(metadata) == {'schema', 'profile', 'revision', 'epoch_high_water', 'tombstone'},
+                'Extracted journal metadata required')
+        envelopes.append(observe.validate_journal(dict(metadata, operations=[op])))
+    require(observe.operation_evidence(envelopes[0], earlier) == initial
+            and initial['postcondition']['reentry'] is None and initial['source']['state'] == 'sealed',
+            'Original permanent operation incomplete')
+    original_receipt = report['destination_receipt']
+    require(type(original_receipt.get('operation_revision')) is int
+            and original_receipt['operation_revision'] == initial['revision']
+            and type(original_receipt.get('journal_revision')) is int
+            and initial['revision'] <= original_receipt['journal_revision'] <= envelopes[0]['revision'],
+            'Original receipt revision provenance differs')
+    checked, comparison = observe.journal_evidence(envelopes[1], earlier, initial,
+        observation['observed_receipt'], observation['current_public'])
+    require(checked == operation and observation['reentry_receipt'] == observation['observed_receipt']
+            and observation.get('current_public_comparison') == comparison
+            and comparison['kind'] == 'new_reentry' and comparison['differences'] == []
+            and observation.get('current_public_matches_stored_snapshot') is True
+            and observation.get('stored_reentry_state') == 'visible_targets_match',
+            'Current complete new reentry differs')
+    require(live.journal_evidence(envelopes[1], identity, observation['reentry_receipt'],
+        observation['current_public'], intent=earlier['intent'], destination_receipt=report['destination_receipt'],
+        destination_public=report['destination_public']) == operation, 'Original destination/public chain differs')
+    destination, reentry = (operation['postcondition'][k]['snapshot'] for k in ('destination_entry', 'reentry'))
+    require(all(operation['postcondition'][k]['state'] == 'visible_targets_match' for k in ('destination_entry', 'reentry'))
+            and destination['world']['inventory'] == reentry['world']['inventory'], 'Untouched visible inventory chain required')
+    connection = earlier['intent']['epoch']
+    require(destination['epoch'] == connection + 1 and reentry['epoch'] == connection + 3,
+            'No intervening login or map epoch permitted')
+    before, after = expected_offline(connection + 2, connection, 2), expected_offline(connection + 4, connection + 3)
+    require(after == expected and observation.get('expected_offline_epoch') == before['epoch']
+            and observation.get('prior_close_attestation') == dict(offline_epoch=before['epoch'],
+                connection_epoch=connection, zone_connections=2, close=before['transport']['last_close'])
+            and observation['closes'] == [after['transport']['last_close']], 'Exact prior and final owned close required')
+    steps = observation['steps']
+    require([s['step'] for s in steps] == ['offline_before', 'protected_actual02', 'normally_closed'],
+            'One normal observation cycle required')
+    require(steps[0].get('world_empty') is True and steps[-1].get('world_empty') is True,
+            'Empty world at both closes required')
+    strict_offline(dict(steps[0], transport=before['transport']), before)
+    strict_offline(dict(steps[-1], transport=after['transport']), after)
+    require(steps[1]['epoch'] == reentry['epoch'] and steps[1]['retry'] == 0
+            and envelopes[0]['epoch_high_water'] == before['epoch']
+            and envelopes[1]['epoch_high_water'] == after['epoch']
+            and envelopes[1]['revision'] > envelopes[0]['revision'], 'Journal/session chronology differs')
     snapshot = {key: reentry[key] for key in SNAPSHOT_KEYS}
     require(model.normalize_snapshot(snapshot)['complete'] is True, 'Complete canonical snapshot required')
     return snapshot
@@ -292,9 +490,9 @@ def argument_parser():
     parser = prior.SafeParser(description=__doc__)
     for name in ('exclusive-root-lease', 'loaded-source-attested', 'read-only', 'print-source-digest'):
         parser.add_argument('--' + name, action='store_true')
-    for name in ('source-digest', 'source-commit', 'reward-report-sha256'):
+    for name in ('source-digest', 'source-commit', 'reward-report-sha256', 'observation-report-sha256'):
         parser.add_argument('--' + name)
-    for name in ('setup-doc', 'reward-report', 'output'):
+    for name in ('setup-doc', 'reward-report', 'observation-report', 'output'):
         parser.add_argument('--' + name, type=Path)
     for name in ('expected-offline-epoch', 'expected-close-epoch'):
         parser.add_argument('--' + name, type=int)
@@ -310,7 +508,11 @@ def main(argv=None):
             require(not any(options.values()), 'Mixed digest mode refused')
             print(prior.source_digest(source_fingerprints()))
             return 0
+        for key in ('observation_report', 'observation_report_sha256'):
+            options.pop(key)
         require(all(options.values()), 'All root execution opt-ins required')
+        require((args.observation_report is None) == (args.observation_report_sha256 is None),
+                'Both observation report and byte SHA required')
         require(re.fullmatch('[0-9a-f]{64}', args.source_digest)
                 and re.fullmatch('[0-9a-f]{40}', args.source_commit), 'Frozen source required')
         expected = expected_offline(args.expected_offline_epoch, args.expected_close_epoch)
@@ -319,17 +521,24 @@ def main(argv=None):
         sources = source_fingerprints()
         require(prior.source_digest(sources) == args.source_digest, 'Reviewed sources differ')
         report = read_report(args.reward_report, args.reward_report_sha256)
-        snapshot = validate_evidence(report, sources, args.source_commit, expected, datetime.now(timezone.utc))
+        observation = None
+        if args.observation_report is not None:
+            observation = read_report(args.observation_report, args.observation_report_sha256)
+            snapshot = validate_recovery_evidence(report, observation, args.reward_report_sha256,
+                sources, args.source_commit, expected, datetime.now(timezone.utc))
+        else:
+            snapshot = validate_evidence(report, sources, args.source_commit, expected, datetime.now(timezone.utc))
     except Exception:
         print(json.dumps(dict(status='refused', error='preflight_failed')))
         return 1
+    final_evidence = observation if observation is not None else report
     result = dict(tool='T250', status='running', read_only=True, uid=1, slot=1,
         serial=str(model.SERIAL), selected_fields_match=False, inspection_complete=False,
         persistence='partial_field_observation', game_actions=False, retries=0,
         exclusive_root_lease_attested=True, loaded_source_attested_by_root=True, lock_acquired=False,
         source_sha256_start=sources, source_digest=args.source_digest, source_commit_attested=args.source_commit,
-        reward_report_sha256=args.reward_report_sha256, journal_sha256_attested=report['journal_sha256'],
-        snapshot_digest=report['journal_evidence']['postcondition']['reentry']['snapshot']['digest'],
+        reward_report_sha256=args.reward_report_sha256, journal_sha256_attested=final_evidence['journal_sha256'],
+        snapshot_digest=final_evidence['journal_evidence']['postcondition']['reentry']['snapshot']['digest'],
         console_logged_out=False, queries_dispatched=0, maximum_queries=len(QUERY_PLAN),
         query_sha256=[sha(sql.encode()) for sql in QUERIES],
         total_timeout_seconds=prior.TOTAL_TIMEOUT_SECONDS, maximum_console_bytes=MAX_CONSOLE_BYTES,
@@ -338,11 +547,21 @@ def main(argv=None):
                 'Selected field matches are not persistence verified or a 25-call reward ACK.',
                 'Only untouched pocket8326 uses T252 exact seconds; other durations, unmapped pet fields and crash durability remain unknown.',
                 'Root lease/loaded-source/report provenance attestations are not process verification.',
-                'Original journal SHA is attested by pinned T248; no live journal is opened.'])
+                'Journal byte hashes are attested by pinned reports; no live journal is opened.'])
+    result['evidence_mode'] = 'T248_logout_T251_new_reentry' if observation is not None else 'T248_normal_eight_posts'
+    if observation is not None:
+        result.update(observation_report_sha256=args.observation_report_sha256,
+            prior_journal_sha256_attested=observation['prior_journal_sha256'],
+            original_reward_commit=report['commit_start'], loaded_gateway_commit=observation['loaded_gateway_commit'],
+            loaded_gateway_sha256=observation['loaded_gateway_sha256'],
+            loaded_gateway_provenance='root_attestation_and_local_git_byte_comparison_not_process_self_proof')
     try:
         def evidence_guard():
             require(read_report(args.reward_report, args.reward_report_sha256) == report, 'Report changed')
-            age = (datetime.now(timezone.utc) - datetime.fromisoformat(report['finished_utc'])).total_seconds()
+            if observation is not None:
+                require(read_report(args.observation_report, args.observation_report_sha256) == observation,
+                        'Observation report changed')
+            age = (datetime.now(timezone.utc) - datetime.fromisoformat(final_evidence['finished_utc'])).total_seconds()
             require(0 <= age <= MAX_REPORT_AGE_SECONDS, 'Report freshness expired')
         with total_deadline():
             inspect_save(result, sources, args.setup_doc, expected, snapshot, evidence_guard)

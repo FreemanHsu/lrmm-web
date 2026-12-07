@@ -22,7 +22,8 @@ import test_starter_reward_snapshot as vectors
 import test_starter_reward_journal as journal_vectors
 import test_starter_reward_save_model as sql_vectors
 
-SOURCES = {'gateway/synthetic.py': 'a' * 64, 'web/index.html': 'b' * 64}
+SOURCES = {'gateway/standalone.py': 'a' * 64, 'web/index.html': 'b' * 64,
+           'tests/browser/test_starter_reward_live.py': 'c' * 64}
 COMMIT = 'c' * 40
 NOW = datetime(2026, 12, 7, tzinfo=timezone.utc)
 CREDENTIALS = {k: 'SECRET_SENTINEL' for k in ('system_user', 'system_password', 'db_user', 'db_password')}
@@ -40,15 +41,19 @@ class DriverTests(unittest.TestCase):
         journal.seal_source('once', 'entry_changed')
         journal.record_postcondition('once', vectors.destination(), 'destination_entry')
         destination_receipt = journal.get('once')
+        journal.advance_epoch(12)
+        initial_envelope = json.loads(path.read_bytes())
         journal.record_postcondition('once', vectors.destination(epoch=13, generation=1), 'reentry')
         reentry_receipt = journal.get('once')
+        journal.advance_epoch(14)
+        final_envelope = json.loads(path.read_bytes())
         def public(epoch):
             return live.public_snapshot(dict(epoch=epoch, ready=True, phase='online', retry=0,
                 world=vectors.destination(epoch=epoch)['world']))
         operation = live.journal_evidence(json.loads(path.read_bytes()), 'once', reentry_receipt,
             public(13), intent=reentry_receipt['intent'], destination_receipt=destination_receipt,
             destination_public=public(11))
-        states = [driver.expected_offline(12, 11), driver.expected_offline(14, 13)]
+        states = [driver.expected_offline(12, 10, 2), driver.expected_offline(14, 13)]
         report = dict(tool='T248', status='passed', first_grant=True, actual_game_server=True,
             synthetic_events=False, ended_offline=True, source_hashes_stable=True, assets_stable=True,
             errors=[], exclusive_root_lease_attested=True, loaded_source_attested_by_root=True,
@@ -60,6 +65,7 @@ class DriverTests(unittest.TestCase):
             reward_intent=reentry_receipt['intent'], journal_evidence=operation,
             destination_receipt=destination_receipt, destination_public=public(11),
             reentry_receipt=reentry_receipt, reentry_public=public(13),
+            _initial_envelope=initial_envelope, _final_envelope=final_envelope,
             closes=[s['transport']['last_close'] for s in states],
             steps=[dict(s, step='normal_closed_cycle_'+str(i)) for i,s in enumerate(states)])
         live.hashes = lambda: copy.deepcopy(SOURCES)
@@ -96,6 +102,159 @@ class DriverTests(unittest.TestCase):
         for i, mutate in enumerate(mutations):
             changed = copy.deepcopy(report); mutate(changed)
             with self.subTest(i=i), self.assertRaises(Exception):self.validate(changed, live)
+
+    def recovery(self):
+        report, live = self.evidence()
+        observe = driver.t251()
+        initial = report.pop('_initial_envelope')
+        final = report.pop('_final_envelope')
+        observed_receipt = report.pop('reentry_receipt')
+        public = report.pop('reentry_public')
+        operation = report.pop('journal_evidence')
+        report.pop('journal_sha256')
+        report.update(status='failed', failed_stage='logout',
+            error={'type':'HarnessFailure','message':'Matching complete owned close required'},
+            cleanup_error={'type':'HarnessFailure','message':'Owned epoch/retry changed'},
+            root_action_required=True, ended_offline=False, closes=[], steps=[],
+            commit_start=driver.RECOVERY_COMMIT, commit_end=driver.RECOVERY_COMMIT,
+            started_utc=(NOW-timedelta(hours=2)).isoformat(),
+            finished_utc=(NOW-timedelta(hours=1)).isoformat())
+        def trace(paths, stages, cycle=None):
+            rows=[dict(method='POST',path=p,stage=s) for p,s in zip(paths,stages)]
+            rows.insert(0,dict(method='GET',path='/api/events',stage='login'))
+            if cycle is not None:
+                for row in rows:row['cycle']=cycle
+            replies=[dict(path=p,stage=s,status=200) for p,s in zip(paths,stages)]
+            replies.insert(0,dict(path='/api/events',stage='login',status=200))
+            return rows,replies
+        report['requests'],report['responses']=trace(driver.POST_PATHS[:5],['login','select','open','submit','logout'],0)
+        current=dict(SOURCES, **{'tests/browser/test_starter_reward_live.py':'e'*64,
+                               driver.RECOVERY_NEW_SOURCE:'f'*64})
+        live.hashes=lambda:copy.deepcopy(current)
+        observe.hashes=lambda:copy.deepcopy(current)
+        observe.loaded_gateway_sources=lambda commit:{'gateway/standalone.py':SOURCES['gateway/standalone.py']}
+        earlier=observe.prior_evidence(report,'once')
+        _,comparison=observe.journal_evidence(final,earlier,initial['operations'][0],observed_receipt,public)
+        before,after=driver.expected_offline(12,10,2),driver.expected_offline(14,13)
+        observation=dict(tool='T251', status='observed', first_grant=False, observation_only=True,
+            actual_game_server=True, synthetic_events=False, ended_offline=True,
+            source_hashes_stable=True, assets_stable=True, errors=[],
+            exclusive_root_lease_attested=True, loaded_source_attested_by_root=True,
+            fixed_target=driver.prior.FIXED_TARGET, prior_report_sha256='1'*64,
+            request_id='once', reward_intent=earlier['intent'], prior_receipts=earlier['receipts'],
+            prior_may_have_sent_proven=True, prior_reentry_present=False,
+            source_sha256_start=current, source_sha256_end=current, source_digest=live.digest(current),
+            commit_start=COMMIT, commit_end=COMMIT, assets=report['assets'],
+            loaded_gateway_commit=driver.RECOVERY_COMMIT,
+            loaded_gateway_sha256=observe.loaded_gateway_sources(driver.RECOVERY_COMMIT),
+            started_utc=(NOW-timedelta(minutes=2)).isoformat(), finished_utc=(NOW-timedelta(minutes=1)).isoformat(),
+            prior_journal_sha256='2'*64, journal_sha256='3'*64,
+            prior_journal_evidence=initial['operations'][0], journal_evidence=operation,
+            prior_journal_metadata=observe.journal_metadata(initial), final_journal_metadata=observe.journal_metadata(final),
+            observed_receipt=observed_receipt, reentry_receipt=observed_receipt, current_public=public,
+            current_public_comparison=comparison, current_public_matches_stored_snapshot=True,
+            stored_reentry_state='visible_targets_match', expected_offline_epoch=12,
+            prior_close_attestation=dict(offline_epoch=12,connection_epoch=10,zone_connections=2,close=before['transport']['last_close']),
+            closes=[after['transport']['last_close']], steps=[dict(before,step='offline_before',world_empty=True),
+                dict(step='protected_actual02',epoch=13,retry=0),dict(after,step='normally_closed',world_empty=True)])
+        observation['requests'],observation['responses']=trace(driver.POST_PATHS[5:],['login','select','logout'])
+        return report,observation,live,observe,current
+
+    def validate_recovery(self, values):
+        report,observation,live,observe,current=values
+        def committed(commit,paths):
+            source=SOURCES if commit==driver.RECOVERY_COMMIT else current
+            return {p:source[p] for p in paths}
+        with patch.object(driver,'t248',return_value=live),patch.object(driver,'t251',return_value=observe), \
+             patch.object(driver,'git_fingerprints',side_effect=committed), \
+             patch.object(Path,'open',side_effect=AssertionError('no live journal or report open')), \
+             patch.object(subprocess,'run',side_effect=AssertionError('no external process')):
+            return driver.validate_recovery_evidence(report,observation,'1'*64,current,COMMIT,
+                driver.expected_offline(14,13),NOW)
+
+    def test_dual_report_old_failure_current_new_reentry_separate_source_builds(self):
+        values=self.recovery()
+        snapshot=self.validate_recovery(values)
+        self.assertEqual(snapshot['epoch'],13)
+        self.assertTrue(driver.model.normalize_snapshot(snapshot)['complete'])
+        self.assertNotEqual(values[0]['commit_start'],values[1]['commit_start'])
+        self.assertEqual(values[0]['commit_start'],values[1]['loaded_gateway_commit'])
+
+    def test_recovery_rejects_any_other_failure_or_post_sequence(self):
+        values=self.recovery()
+        mutations=[
+            lambda r,o:r.update(failed_stage='submit'), lambda r,o:r.update(error={'type':'TimeoutError'}),
+            lambda r,o:r.update(cleanup_error=None), lambda r,o:r.update(ended_offline=True),
+            lambda r,o:r.update(reentry_public=o['current_public']),
+            lambda r,o:r['requests'].append(dict(method='POST',path='/api/logout',stage='cleanup',cycle=0)),
+            lambda r,o:r['requests'][-1].update(cycle=1),
+            lambda r,o:r['responses'][-1].update(status=500),
+            lambda r,o:o['requests'].append(dict(method='POST',path='/api/inventory/use-hp',stage='observe')),
+            lambda r,o:o['requests'][-1].update(stage='cleanup'),
+            lambda r,o:o['requests'][0].update(method='PUT'),
+            lambda r,o:o['responses'][-1].update(stage='select'),
+            lambda r,o:o.update(status='failed'), lambda r,o:o.update(prior_reentry_present=True),
+            lambda r,o:o.update(prior_report_sha256='9'*64),
+        ]
+        for index,mutate in enumerate(mutations):
+            r,o=copy.deepcopy(values[:2]);mutate(r,o)
+            with self.subTest(index=index),self.assertRaises(Exception):self.validate_recovery((r,o,*values[2:]))
+
+    def test_recovery_rejects_journal_identity_stage_receipt_and_close_tampering(self):
+        values=self.recovery()
+        mutations=[
+            lambda r,o:o['prior_journal_metadata'].update(tombstone='another'),
+            lambda r,o:o['final_journal_metadata'].update(epoch_high_water=15),
+            lambda r,o:o['prior_journal_metadata'].update(epoch_high_water=11),
+            lambda r,o:o['prior_journal_evidence']['source'].update(reason='restart'),
+            lambda r,o:r['destination_receipt'].update(operation_revision=99),
+            lambda r,o:r['destination_receipt'].update(journal_revision=9999),
+            lambda r,o:o['journal_evidence']['request'].update(menu_revision=99),
+            lambda r,o:o['journal_evidence']['postcondition']['destination_entry']['snapshot']['world']['player'].update(gold=1),
+            lambda r,o:o['journal_evidence']['postcondition']['reentry']['snapshot']['barriers']['pets'].update(complete=False),
+            lambda r,o:o['observed_receipt'].update(prior_session=True),
+            lambda r,o:o['current_public']['player'].update(gold=1),
+            lambda r,o:o['current_public_comparison'].update(current_barriers_inferred=True),
+            lambda r,o:o['prior_close_attestation']['close'].update(epoch=11),
+            lambda r,o:o['prior_close_attestation']['close'].update(roles=['login','manager','zone']),
+            lambda r,o:o['closes'][0].update(complete=False),
+            lambda r,o:o['steps'][0].update(retry=1),
+            lambda r,o:o['steps'][-1].update(epoch=15),
+            lambda r,o:o['steps'][0].update(world_empty=False),
+            lambda r,o:o.update(journal_sha256=o['prior_journal_sha256']),
+            lambda r,o:o.update(stored_reentry_state='mismatch'),
+        ]
+        for index,mutate in enumerate(mutations):
+            r,o=copy.deepcopy(values[:2]);mutate(r,o)
+            with self.subTest(index=index),self.assertRaises(Exception):self.validate_recovery((r,o,*values[2:]))
+
+    def test_recovery_rejects_provenance_inventory_and_chronology_drift(self):
+        values=self.recovery()
+        mutations=[
+            lambda r,o:r.update(commit_start='8'*40,commit_end='8'*40),
+            lambda r,o:r['source_sha256_start'].pop('web/index.html'),
+            lambda r,o:o.update(loaded_gateway_commit=COMMIT),
+            lambda r,o:o['loaded_gateway_sha256'].update({'gateway/standalone.py':'9'*64}),
+            lambda r,o:o.update(source_digest='9'*64),
+            lambda r,o:o.update(commit_end='9'*40),
+            lambda r,o:o.update(started_utc=(NOW-timedelta(hours=3)).isoformat()),
+            lambda r,o:o.update(finished_utc=(NOW-timedelta(hours=1)).isoformat()),
+            lambda r,o:o.update(finished_utc=(NOW+timedelta(seconds=1)).isoformat()),
+            lambda r,o:o.update(finished_utc='2026-12-07T00:00:00'),
+            lambda r,o:o['assets'].update({'/index.html':'9'*64}),
+        ]
+        for index,mutate in enumerate(mutations):
+            r,o=copy.deepcopy(values[:2]);mutate(r,o)
+            with self.subTest(index=index),self.assertRaises(Exception):self.validate_recovery((r,o,*values[2:]))
+
+    def test_offline_connection_identity_allows_exact_two_zone_transfer_only(self):
+        state=driver.expected_offline(12,10,2)
+        self.assertEqual(driver.strict_offline(state,state),state)
+        for key,value in [('epoch',11),('retry',True),('connected',True),('world',{})]:
+            changed=copy.deepcopy(state);changed[key]=value
+            with self.subTest(key=key),self.assertRaises(Exception):driver.strict_offline(changed,state)
+        for args in [(12,11,2),(12,10,1),(12,10,True),(12,9,3)]:
+            with self.subTest(args=args),self.assertRaises(ValueError):driver.expected_offline(*args)
 
     def test_report_bytes_hash_duplicate_keys_size_and_symlink_bound(self):
         folder = tempfile.TemporaryDirectory(); self.addCleanup(folder.cleanup)
@@ -254,9 +413,57 @@ class DriverTests(unittest.TestCase):
             self.assertEqual(driver.main([]),1)
             self.assertEqual(driver.main(['--read-only']),1)
             self.assertEqual(driver.main(['--print-source-digest','--read-only']),1)
+            self.assertEqual(driver.main(['--observation-report','var/observe.json']),1)
+            self.assertEqual(driver.main(['--observation-report-sha256','1'*64]),1)
             self.assertEqual(driver.main(['--print-source-digest']),0)
             with self.assertRaises(SystemExit) as stopped:driver.main(['--help'])
             self.assertEqual(stopped.exception.code,0)
+
+    def test_recovery_main_rechecks_both_pinned_reports_and_preserves_loaded_build(self):
+        folder=tempfile.TemporaryDirectory();self.addCleanup(folder.cleanup)
+        root=Path(folder.name).resolve();out=root/'var/result.json'
+        report,observation,*_=self.recovery()
+        observation['finished_utc']=datetime.now(timezone.utc).isoformat()
+        args=['--exclusive-root-lease','--loaded-source-attested','--read-only',
+            '--source-digest',driver.prior.source_digest(SOURCES),'--source-commit',COMMIT,
+            '--reward-report-sha256','1'*64,'--observation-report-sha256','4'*64,
+            '--setup-doc',str(root/'private.doc'),'--reward-report',str(root/'var/reward.json'),
+            '--observation-report',str(root/'var/observe.json'),'--output',str(out),
+            '--expected-offline-epoch','14','--expected-close-epoch','13']
+        def read(path,digest):return report if digest=='1'*64 else observation
+        def inspect(result,sources,setup,expected,snapshot,guard):
+            guard();guard()
+            result.update(status='selected_fields_observed',inspection_complete=True,selected_fields_match=True)
+        with patch.object(driver.prior,'ROOT',root),patch.object(driver,'source_fingerprints',return_value=SOURCES), \
+             patch.object(driver,'read_report',side_effect=read) as reader, \
+             patch.object(driver,'validate_recovery_evidence',return_value={}) as validator, \
+             patch.object(driver,'validate_evidence',side_effect=AssertionError('normal mode forbidden')), \
+             patch.object(driver,'total_deadline',return_value=nullcontext()), \
+             patch.object(driver,'inspect_save',side_effect=inspect), \
+             patch.object(driver,'load_credentials',side_effect=AssertionError('credentials forbidden')), \
+             patch.object(driver,'offline_state',side_effect=AssertionError('network forbidden')),patch('sys.stdout',io.StringIO()):
+            self.assertEqual(driver.main(args),0)
+        self.assertEqual([call.args[1] for call in reader.call_args_list],['1'*64,'4'*64]*3)
+        validator.assert_called_once()
+        saved=json.loads(out.read_bytes())
+        self.assertEqual(saved['evidence_mode'],'T248_logout_T251_new_reentry')
+        self.assertEqual(saved['loaded_gateway_commit'],driver.RECOVERY_COMMIT)
+        self.assertEqual(saved['source_commit_attested'],COMMIT)
+        self.assertEqual(saved['observation_report_sha256'],'4'*64)
+        self.assertEqual(saved['journal_sha256_attested'],observation['journal_sha256'])
+
+    def test_git_source_verification_only_local_fixed_objects_and_generated_web(self):
+        replies=[SimpleNamespace(stdout=b'gateway/a.py\ntools/a.py\n'),
+                 SimpleNamespace(stdout=b'gateway bytes'),SimpleNamespace(stdout=b'tool bytes')]
+        with patch.object(subprocess,'run',side_effect=replies) as process:
+            actual=driver.git_fingerprints(COMMIT,['gateway/a.py','tools/a.py','web/generated.png'])
+        self.assertEqual(actual,{'gateway/a.py':driver.sha(b'gateway bytes'),'tools/a.py':driver.sha(b'tool bytes')})
+        self.assertEqual([c.args[0][:2] for c in process.call_args_list],[['git','ls-tree'],['git','show'],['git','show']])
+        with patch.object(subprocess,'run',return_value=SimpleNamespace(stdout=b'')):
+            with self.assertRaises(ValueError):driver.git_fingerprints(COMMIT,['tools/untracked.py'])
+        with patch.object(subprocess,'run',side_effect=AssertionError('process forbidden')):
+            for commit,paths in [('HEAD',['gateway/a.py']),(COMMIT,['../private'])]:
+                with self.assertRaises(ValueError):driver.git_fingerprints(commit,paths)
 
     def test_import_is_inert_without_credentials_process_network_or_report_reads(self):
         spec=importlib.util.spec_from_file_location('t250_inert_import',driver.__file__)

@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import subprocess
 import time
 from urllib.parse import urlsplit
 
@@ -27,13 +28,39 @@ JOURNAL = ROOT/'var/starter-reward-journal.json'
 
 def hashes():
     result = reward.hashes()
-    for path in (Path(__file__), ROOT/'tests/unit/test_starter_reward_observe_harness.py'):
+    for path in (Path(__file__), ROOT/'tests/unit/test_starter_reward_observe_harness.py',
+                 ROOT/'tests/unit/test_starter_reward_observe_review.py'):
         result[path.relative_to(ROOT).as_posix()] = hashlib.sha256(creation.read_regular(path,128*1024*1024)).hexdigest()
     return result
 
 
 def unchanged(source, head):
     require(hashes() == source and selection.commit() == head, 'Frozen source changed')
+
+
+
+def loaded_gateway_sources(commit):
+    """Compare current gateway bytes to the separately attested loaded commit.
+
+    Git proves local byte identity; the root operator attests process provenance.
+    No process identity or source loading is inferred from these hashes alone.
+    """
+    require(type(commit) is str and re.fullmatch('[0-9a-f]{40}',commit), 'Loaded gateway commit required')
+    names=subprocess.check_output(['git','ls-tree','-r','--name-only',commit,'--','gateway/'],cwd=ROOT,text=True).splitlines()
+    require(names and len(names)==len(set(names)), 'Tracked gateway sources required')
+    result={}
+    for name in names:
+        require(name.startswith('gateway/') and '..' not in Path(name).parts, 'Unexpected gateway path')
+        original=subprocess.check_output(['git','show',commit+':'+name],cwd=ROOT)
+        current=creation.read_regular(ROOT/name,128*1024*1024)
+        require(original==current,'Loaded gateway source bytes differ')
+        result[name]=hashlib.sha256(current).hexdigest()
+    return result
+
+
+def journal_metadata(data):
+    checked=validate_journal(data)
+    return {k:checked[k] for k in ('schema','profile','revision','epoch_high_water','tombstone')}
 
 
 def prior_evidence(value, request_id):
@@ -192,10 +219,13 @@ def journal_evidence(data, prior, initial, receipt, public):
 
 class Run(menu.Run):
     # Reuse only transport/report helpers. T216/T248 normal/execute are never run.
-    def __init__(self,out,source,head,old_hash,offline_epoch,prior,prior_sha):
+    def __init__(self,out,source,head,old_hash,offline_epoch,prior,prior_sha,*,close_epoch=None,zone_connections=1,loaded_gateway_commit=None,loaded_gateway_sha256=None):
         super().__init__(out,source,head,old_hash,[],offline_epoch)
         self.budget = reentry.Once()
         self.prior = prior
+        self.close_epoch = offline_epoch-1 if close_epoch is None else close_epoch
+        self.zone_connections = zone_connections
+        self.report.update(loaded_gateway_commit=loaded_gateway_commit,loaded_gateway_sha256=loaded_gateway_sha256)
         self.report.update(tool='T251',first_grant=False,observation_only=True,
             prior_report_sha256=prior_sha,request_id=prior['intent']['request_id'],
             reward_intent=prior['intent'],prior_receipts=prior['receipts'],
@@ -224,6 +254,7 @@ class Run(menu.Run):
                 state=self.state()
                 if path=='/api/login':reentry.offline_preflight(state,self.offline_epoch)
                 else:self.owned_state(state)
+                if path=='/api/logout':reentry.audit_packets(state,selected=True)
                 if path=='/api/characters/select':
                     require(reentry.lobby(state,self.epoch,self.old_hash)==self.identity,'Selection changed')
                 self.budget.claim(path)
@@ -255,9 +286,16 @@ class Run(menu.Run):
         require(type(before.get('starter_reward')) is dict and before['starter_reward'].get('storage_fault') is False,
                 'Healthy reward observation capability required')
         require(self.offline_epoch>0,'Prior grant requires a completed earlier session')
-        reentry.validate_closed(before,self.offline_epoch-1,['login','manager','zone'])
+        require(type(self.zone_connections) is int and self.zone_connections in (1,2),'One or two prior Zone connections required')
+        close=reward.validate_closed(before,self.close_epoch,self.offline_epoch-1,self.zone_connections)
+        self.report['prior_close_attestation']=dict(offline_epoch=self.offline_epoch,connection_epoch=self.close_epoch,
+            zone_connections=self.zone_connections,close=close)
         raw=creation.read_regular(JOURNAL,1024*1024)  # First GET has proved normal offline closure.
-        self.initial_operation=operation_evidence(json.loads(raw,object_pairs_hook=creation.unique_pairs),self.prior)
+        initial_data=json.loads(raw,object_pairs_hook=creation.unique_pairs)
+        self.initial_operation=operation_evidence(initial_data,self.prior)
+        metadata=journal_metadata(initial_data)
+        require(metadata['epoch_high_water']==before['epoch'],'Initial journal epoch differs from closed session')
+        self.report.update(prior_journal_evidence=self.initial_operation,prior_journal_metadata=metadata)
         self.report.update(prior_journal_sha256=hashlib.sha256(raw).hexdigest(),
             prior_may_have_sent_proven=True,prior_reentry_present=self.initial_operation['postcondition']['reentry'] is not None)
         self.epoch=before['epoch']+1
@@ -309,11 +347,17 @@ class Run(menu.Run):
         ended=self.state()
         self.report['closes'].append(reentry.validate_closed(ended,self.epoch,['login','manager','zone']))
         self.owned=False;self.report['ended_offline']=True
+        reentry.audit_packets(ended,selected=True)
         self.page.wait_for_function("document.getElementById('network-status').textContent.includes('已退出在线预览并释放独立游戏会话')")
         self.record('normally_closed',ended)
         self.stage='journal'
         raw=creation.read_regular(JOURNAL,1024*1024)  # Only after the normal owned close above.
-        evidence,comparison=journal_evidence(json.loads(raw,object_pairs_hook=creation.unique_pairs),
+        final_data=json.loads(raw,object_pairs_hook=creation.unique_pairs)
+        metadata=journal_metadata(final_data)
+        require(metadata['epoch_high_water']==ended['epoch'] and metadata['revision']>self.report['prior_journal_metadata']['revision'],
+            'Final journal epoch or revision differs from completed observation')
+        self.report['final_journal_metadata']=metadata
+        evidence,comparison=journal_evidence(final_data,
             self.prior,self.initial_operation,row,self.report['current_public'])
         self.report.update(journal_evidence=evidence,current_public_comparison=comparison,
             current_public_matches_stored_snapshot=comparison['current_public_matches_stored_snapshot'])
@@ -359,23 +403,25 @@ def parser():
     p=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
     for flag in ('exclusive-root-lease','allow-passive-observation','print-source-digest'):p.add_argument('--'+flag,action='store_true')
     for flag in ('source-commit','loaded-source-digest','request-id','prior-report','prior-report-sha256','output'):p.add_argument('--'+flag)
-    p.add_argument('--expected-offline-epoch',type=int)
+    for flag in ('expected-offline-epoch','expected-close-epoch','expected-zone-connections'):p.add_argument('--'+flag,type=int)
+    p.add_argument('--loaded-gateway-commit')
     return p
 
 
 def main(argv=None):
     args=parser().parse_args(argv)
     optins=(args.exclusive_root_lease,args.allow_passive_observation,args.source_commit,args.loaded_source_digest,
-            args.request_id,args.prior_report,args.prior_report_sha256,args.output)
+            args.request_id,args.prior_report,args.prior_report_sha256,args.output,args.loaded_gateway_commit)
     if args.print_source_digest:
-        if any(optins) or args.expected_offline_epoch is not None:parser().error('Digest-only cannot execute')
+        if any(optins) or any(v is not None for v in (args.expected_offline_epoch,args.expected_close_epoch,args.expected_zone_connections)):parser().error('Digest-only cannot execute')
         print(digest(hashes()));return 0
-    if not all(optins) or args.expected_offline_epoch is None or args.expected_offline_epoch<0:
+    if not all(optins) or args.expected_offline_epoch is None or args.expected_offline_epoch<0 or args.expected_close_epoch is None or args.expected_zone_connections not in (1,2):
         parser().error('Root lease, passive permission, frozen source, offline epoch, fixed request ID and pinned prior report required')
     require(re.fullmatch('[0-9a-f]{40}',args.source_commit) is not None,'Full frozen commit required')
     require(re.fullmatch(r'[A-Za-z0-9_-]{1,80}',args.request_id) is not None,'Fixed request ID required')
     source=hashes();head=selection.commit()
     require(head==args.source_commit and digest(source)==args.loaded_source_digest,'Frozen source differs')
+    loaded=loaded_gateway_sources(args.loaded_gateway_commit)
     prior=read_prior(ROOT/args.prior_report,args.prior_report_sha256,args.request_id)
     old_hash=reentry.pinned_creation()
     out=(ROOT/args.output).resolve()
@@ -383,7 +429,9 @@ def main(argv=None):
             'Fresh dedicated output required')
     require(not any(p.is_symlink() for p in (ROOT/args.output,*(ROOT/args.output).parents)),'Output symlink refused')
     out.mkdir(exist_ok=False)
-    return Run(out,source,head,old_hash,args.expected_offline_epoch,prior,args.prior_report_sha256).execute()
+    return Run(out,source,head,old_hash,args.expected_offline_epoch,prior,args.prior_report_sha256,
+        close_epoch=args.expected_close_epoch,zone_connections=args.expected_zone_connections,
+        loaded_gateway_commit=args.loaded_gateway_commit,loaded_gateway_sha256=loaded).execute()
 
 
 if __name__=='__main__':

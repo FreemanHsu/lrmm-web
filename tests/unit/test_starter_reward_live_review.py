@@ -73,8 +73,8 @@ class RewardLiveReviewTests(unittest.TestCase):
                           closes=[], ended_offline=False)
         run.save = lambda: None
         run.normal = lambda: (_ for _ in ()).throw(RuntimeError('synthetic failure'))
-        online = dict(mode='standalone', epoch=11, retry=0, phase='online',
-                      world={'player': {'name': '1707120701'}})
+        online = dict(mode='standalone', epoch=11, retry=0, phase='online', connected=True, ready=True,
+                      transport={'zone_connections':1}, world={'player': {'name': '1707120701'}})
         closed = dict(mode='standalone', epoch=12, retry=0, phase='offline',
                       connected=False, ready=False,
                       transport={'last_close': {'epoch': 11, 'complete': True,

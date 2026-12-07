@@ -89,6 +89,19 @@ class PureTests(unittest.TestCase):
              patch.object(p,'Run',side_effect=AssertionError),contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(p.main(['--print-source-digest']),0)
 
+    def test_loaded_gateway_is_separately_pinned_to_actual_git_bytes(self):
+        commit='a'*40
+        with patch.object(p.subprocess,'check_output',side_effect=['gateway/a.py\n',b'content']),\
+             patch.object(p.creation,'read_regular',return_value=b'content'):
+            self.assertEqual(p.loaded_gateway_sources(commit),{'gateway/a.py':hashlib.sha256(b'content').hexdigest()})
+        for original,current in ((b'old',b'new'),):
+            with patch.object(p.subprocess,'check_output',side_effect=['gateway/a.py\n',original]),\
+                 patch.object(p.creation,'read_regular',return_value=current),self.assertRaises(Exception):
+                p.loaded_gateway_sources(commit)
+        for invalid in ('main','a'*39,'a'*40+':gateway/a.py'):
+            with patch.object(p.subprocess,'check_output',side_effect=AssertionError),self.assertRaises(Exception):
+                p.loaded_gateway_sources(invalid)
+
     def test_marked_journal_qualifies_without_destination_or_prior_receipt(self):
         initial,_,_=evidence()
         prior=p.prior_evidence(prior_report(initial),ID)
@@ -214,6 +227,8 @@ class DriverTests(unittest.TestCase):
             return value
         current=on() if mode=='existing_session' else off()
         current['starter_reward']=dict(storage_fault=False,operations=[])
+        if mode=='cross_zone_prior_close':
+            current['transport']['last_close']=dict(epoch=11,complete=True,roles=['login','manager','zone','zone'])
         if mode=='incomplete_close':current['transport']['last_close']['complete']=False
         if mode=='unsent':
             initial['tombstone']=None
@@ -247,7 +262,11 @@ class DriverTests(unittest.TestCase):
                 paths.append(path)
                 if path=='/api/login':current=wait_state()
                 elif path=='/api/characters/select':current=on()
-                else:current=entry_vectors.offline(15,['login','manager','zone']);events.append('normal_close')
+                else:
+                    retained_counts=copy.deepcopy(current['packet_counts'])
+                    current=entry_vectors.offline(15,['login','manager','zone'])
+                    current['packet_counts']=retained_counts
+                    events.append('normal_close')
                 callbacks['response'](Reply(p.ORIGIN+path))
             callbacks['route'](SimpleNamespace(request=SimpleNamespace(method='POST',url=p.ORIGIN+path,post_data_json=body),
                 continue_=forwarded,abort=lambda:events.append('abort')))
@@ -314,7 +333,9 @@ class DriverTests(unittest.TestCase):
                  patch.object(p.reward,'main',side_effect=AssertionError('Never call T248 main')),\
                  patch.object(StarterRewardJournal,'__init__',side_effect=AssertionError('Never construct store')),\
                  patch.dict('sys.modules',{'playwright.sync_api':playwright}),contextlib.redirect_stdout(io.StringIO()):
-                run=p.Run(out,{},'synthetic',entry_vectors.OLD_HASH,13,prior,'a'*64)
+                run=p.Run(out,{},'synthetic',entry_vectors.OLD_HASH,13,prior,'a'*64,
+                    close_epoch=11 if mode=='cross_zone_prior_close' else 12,
+                    zone_connections=2 if mode=='cross_zone_prior_close' else 1)
                 code=run.execute()
                 report=json.loads((out/'report.json').read_text())
         self.assertNotIn('MEMORY_ONLY_TOKEN',json.dumps(report));self.assertNotIn('SECRET_EXCEPTION_TEXT',json.dumps(report))
@@ -330,6 +351,18 @@ class DriverTests(unittest.TestCase):
         self.assertEqual(report['status'],'observed')
         self.assertIsNone(report['journal_evidence']['postcondition']['destination_entry'])
         self.assertTrue(report['ended_offline'])
+
+    def test_cross_zone_prior_close_only_observes_and_preserves_actual_metadata(self):
+        code,report,paths,events,reads=self.run_driver('cross_zone_prior_close')
+        self.assertEqual(code,0,report)
+        self.assertEqual(paths,['/api/login','/api/characters/select','/api/logout'])
+        self.assertEqual(report['prior_close_attestation'],dict(offline_epoch=13,connection_epoch=11,
+            zone_connections=2,close=dict(epoch=11,complete=True,roles=['login','manager','zone','zone'])))
+        initial,final,_=evidence()
+        self.assertEqual(report['prior_journal_evidence'],initial['operations'][0])
+        for key,data in (('prior_journal_metadata',initial),('final_journal_metadata',final)):
+            self.assertEqual(report[key],{k:v for k,v in data.items() if k!='operations'})
+        self.assertEqual(len(reads),2)
 
     def test_stored_post_does_not_skip_current_ready_or_full_barriers(self):
         for mode in ('not_ready_once','missing_barrier_once'):
