@@ -1,0 +1,140 @@
+{
+  "status": "failed_driver_run_with_verified_actual_kill_growth_and_random_drops_no_pickup",
+  "source_commit": "964d59bcc0005f70a74064ce87772b0c4a475a6a",
+  "report_sha256": "b55bfee6ce340010019a388c7397fd1fd63755ee2d75d20e27352ab4c60f5b40",
+  "terminal_sha256": "c65a22d187d4a2fbbe7ccf244c2d4e9efba20858f3ca9d4b182cc480682d52fe",
+  "actual_game_server": true,
+  "actual_browser": true,
+  "source_files_checked": 214,
+  "tracked_equal_git": 155,
+  "loaded_static_files": 86,
+  "raw_non_auth_packets": 70,
+  "raw_sha256": "07f82ccf90dc97a1a25e0135c26ca3d6680531cd369bb75351744a2e06199521",
+  "kill": {
+    "key": "4:258",
+    "resource": 252,
+    "entry_generation": 12,
+    "start_hp": 20,
+    "end_hp": 0,
+    "status": 1,
+    "own_damage": [
+      3,
+      7,
+      7,
+      0,
+      5
+    ]
+  },
+  "natural_drops": [
+    {
+      "id": 0,
+      "kind": 0,
+      "cell": [
+        152,
+        154
+      ],
+      "item": 4367,
+      "count": 1
+    },
+    {
+      "id": 1,
+      "kind": 0,
+      "cell": [
+        151,
+        155
+      ],
+      "item": 5904,
+      "count": 1
+    },
+    {
+      "id": 2,
+      "kind": 0,
+      "cell": [
+        151,
+        155
+      ],
+      "item": 356,
+      "count": 1
+    },
+    {
+      "id": 3,
+      "kind": 1,
+      "cell": [
+        152,
+        155
+      ],
+      "resource": 252,
+      "variant": 1
+    }
+  ],
+  "player_final": {
+    "name": "1707120702",
+    "level": 8,
+    "hp": 25,
+    "max_hp": 25,
+    "gold": 56295,
+    "free_points": 34,
+    "experience": "1900",
+    "base_experience": "1400",
+    "next_experience": "2100",
+    "stats": [
+      0,
+      7,
+      5,
+      5,
+      5,
+      3,
+      3,
+      1,
+      5,
+      0,
+      25,
+      15,
+      25,
+      15
+    ]
+  },
+  "skill_points_final": 3,
+  "full_other_assets_unchanged": true,
+  "all_growth_fields_matched_actual_events": true,
+  "gold": {
+    "before": 4100,
+    "after": 56295,
+    "actual_be_values": [
+      56295
+    ],
+    "delta": 52195,
+    "formula_not_inferred": true
+  },
+  "terminal": {
+    "epoch": 176,
+    "retry": 0,
+    "closed_attempt": 175
+  },
+  "last_reported_segment": {
+    "map": "003",
+    "cell": [
+      148,
+      156
+    ],
+    "target": [
+      151,
+      155
+    ]
+  },
+  "root_inspected_screenshots": [
+    "01-failure.png"
+  ],
+  "process": {
+    "gateway_pid": 44277,
+    "verified_offline_before_sigterm": true,
+    "wrapper_exit": 143,
+    "all_five_ports_free": true
+  },
+  "limits": [
+    "Driver failed; no pickup, recovery or postkill persistence acceptance.",
+    "Actual server BE during bounded combat was wrongly rejected by driver fixed-gold expectation; original report remains failed.",
+    "Last75 is a segment, not saved cell. Fresh66 and read-only save checks still needed.",
+    "Header still shows Lv6 although world growth reaches Lv8; normal HUD refresh defect remains to fix."
+  ]
+}
