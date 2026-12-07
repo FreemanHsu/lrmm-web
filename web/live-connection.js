@@ -161,7 +161,7 @@ class LiveConnection {
    if(!current)return;
    if(current.generation!==undefined&&(e.epoch!==this.epoch||e.generation!==current.generation
     ||!integer(e.motion_revision,0)||e.motion_revision<=(current.motion_revision??0)))return;
-   this.motion.set(e.slot,e);if(e.slot===0)this.motionTargetsSeen?.add(JSON.stringify(e.target));this.targets.set(e.slot,e.target);this.onUpdate(e);this.pending.delete(e.slot);this.received.push({...e,applied_bridge_ms:this.bridgeNow()});this.received=this.received.slice(-200)
+   this.motion.set(e.slot,e);if(e.slot===0)this.motionTargetsSeen?.add(JSON.stringify(e.target));this.targets.set(e.slot,e.target);this.onUpdate(e);this.pending.delete(e.slot);this.received.push({...e,applied_bridge_ms:this.bridgeNow()});this.received=this.received.slice(-200);this.onEvent(e)
   }
   else if(['entity','entity_removed','entity_state','speed','dialog','npc_session','npc_blocks','pet','pet_snapshot','inventory','inventory_delta','inventory_operation','equipment_delta','player_stats','skills_state','skill_operation','gold','quests_state','nickname','shop_session','pet_revive_service','shop_operation','pet_operation','system_message','pet_notice','drop','drop_removed','pickup','pickup_requested','pickup_unconfirmed','combat','vitals','attack_requested','attack_stopped'].includes(e.type)&&this.ready)this.onEvent(e);
  }

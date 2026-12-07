@@ -602,6 +602,57 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(r.shot.call_count,2)
         browser.close.assert_called_once();playwright.stop.assert_called_once()
 
+    def fresh_state(self):
+        s = closed(epoch=10, prior=9)
+        s.update(creation_last_result=p.copy(p.reentry.CREATION_WATERMARK),
+            transport=dict(last_close=None,manager_login_result=None,zone_port=None,zone_connections=0,handoffs=[]),
+            world=None,map=None,characters=[],character_selection=None,creation_operation=None,
+            creation_previous=None,creation_unavailable=False,packet_counts={},latest=[],pending=None,
+            transition=None,transitions=[],dialog=None,dropped_old_updates=0)
+        return s
+
+    def test_fresh_start_requires_empty_transport_and_every_empty_state_field(self):
+        s = self.fresh_state()
+        self.assertEqual(p.fresh_start_preflight(s,10)['prior_close_observed'],False)
+        mutations = [('epoch',9),('retry',True),('world',{}),('map','057'),('characters',[{}]),
+            ('packet_counts',{'zone:receive:106':1}),('latest',[{}]),('pending',{}),
+            ('creation_previous',{}),('creation_unavailable',True),('dialog',{}),
+            ('transitions',[{}]),('dropped_old_updates',True),('ready',True),('connected',True)]
+        for key,value in mutations:
+            bad=p.copy(s);bad[key]=value
+            with self.subTest(key=key),self.assertRaises(Exception):p.fresh_start_preflight(bad,10)
+        for key,value in [('last_close',dict(epoch=9,complete=True)),('zone_connections',1),('handoffs',[{}]),('manager_login_result',0)]:
+            bad=p.copy(s);bad['transport'][key]=value
+            with self.subTest(key=key),self.assertRaises(Exception):p.fresh_start_preflight(bad,10)
+        bad=p.copy(s);bad['creation_last_result']['name']='another'
+        with self.assertRaises(Exception):p.fresh_start_preflight(bad,10)
+
+    def test_fresh_start_requires_actual_current_journal_and_never_fakes_close(self):
+        r=self.run_fixture();r.fresh_start=True;r.offline_epoch=10;r.close_epoch=None;r.prior_zones=0
+        r.journal=Mock(return_value=({'fixed':'operation'},'hash'))
+        proof,close=r.offline_preflight(self.fresh_state())
+        self.assertIsNone(close);self.assertEqual(proof['epoch'],10)
+        r.journal.assert_called_once_with(10)
+        r.initial_operation={'fixed':'changed'}
+        with self.assertRaises(Exception):r.offline_preflight(self.fresh_state())
+        del r.initial_operation;r.journal.side_effect=ValueError('watermark mismatch')
+        with self.assertRaises(Exception):r.offline_preflight(self.fresh_state())
+        r.journal.side_effect=None;r.close_epoch=9
+        with self.assertRaises(Exception):r.offline_preflight(self.fresh_state())
+        r.fresh_start=False
+        with self.assertRaises(Exception):r.offline_preflight(self.fresh_state())
+
+    def test_fresh_cli_cannot_mix_close_or_nonzero_zone_attestation(self):
+        base=['--exclusive-root-lease','--read-only-service','--fresh-start',
+              '--expected-offline-epoch','10','--output','var/t266-pet-revive-read-x',
+              '--source-commit','a'*40,'--source-digest','b'*64,'--loaded-gateway-commit','c'*40]
+        for tail in ([],['--expected-zone-connections','1'],['--expected-zone-connections','0','--expected-close-epoch','9']):
+            with self.subTest(tail=tail),self.assertRaises(Exception):p.main(base+tail)
+        with patch.object(p,'hashes',return_value={}),patch.object(p,'digest',return_value='b'*64),patch.object(p.selection,'commit',return_value='a'*40),patch.object(p.observe,'loaded_gateway_sources',return_value={}),patch.object(p.reentry,'pinned_creation',return_value='old'),patch.object(p,'fresh_output',return_value=Mock()),patch.object(p,'Run') as run:
+            run.return_value.execute.return_value=0
+            self.assertEqual(p.main(base+['--expected-zone-connections','0']),0)
+            self.assertTrue(run.call_args.kwargs['fresh_start'])
+
     def test_output_requires_new_direct_child_and_refuses_symlinks(self):
         with patch.object(Path,'is_symlink',return_value=False),patch.object(Path,'exists',return_value=False):
             self.assertEqual(p.fresh_output('var/t266-pet-revive-read-01').name,'t266-pet-revive-read-01')

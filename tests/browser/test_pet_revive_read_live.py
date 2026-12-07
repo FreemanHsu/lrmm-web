@@ -55,7 +55,7 @@ def safe_error(error):
     tb = error.__traceback__
     while tb:
         path = Path(tb.tb_frame.f_code.co_filename)
-        if path.is_relative_to(ROOT) and tb.tb_frame.f_code.co_name not in ('require', 'gate'):
+        if any(path.is_relative_to(ROOT/part) for part in ('tests', 'tools')) and tb.tb_frame.f_code.co_name not in ('require', 'gate'):
             result.update(source=path.name, lineno=tb.tb_lineno)
         tb = tb.tb_next
     return result
@@ -92,6 +92,33 @@ def unchanged(source, head):
 
 def cell(value):
     return type(value) is list and len(value) == 2 and all(type(v) is int and 0 <= v <= 255 for v in value)
+
+
+def fresh_start_preflight(state, epoch):
+    """Explicit restarted gateway: durable watermark, no connection history.
+
+    Does not manufacture a prior close. The caller separately authenticates the
+    unchanged historical reward operation and exact current journal watermark.
+    """
+    require(type(epoch) is int and epoch > 0 and helper.is_offline(state)
+            and type(state.get('epoch')) is int and state['epoch'] == epoch
+            and type(state.get('retry')) is int and state['retry'] == 0,
+            'Fresh startup offline identity differs')
+    require(reentry.exact_fields(state.get('creation_last_result'), reentry.CREATION_WATERMARK),
+            'Fixed historical creation record differs')
+    transport = dict(last_close=None, manager_login_result=None, zone_port=None,
+                     zone_connections=0, handoffs=[])
+    require(reentry.exact_fields(state.get('transport'), transport),
+            'Fresh startup contains connection evidence')
+    empty = dict(world=None, map=None, characters=[], character_selection=None,
+                 creation_operation=None, creation_previous=None, creation_unavailable=False,
+                 packet_counts={}, latest=[], pending=None, transition=None,
+                 transitions=[], dialog=None, dropped_old_updates=0)
+    require(all(k in state and type(state[k]) is type(v) and state[k] == v
+                for k, v in empty.items()), 'Fresh startup contains game activity')
+    unselected_receipts(state)
+    return dict(kind='fresh_boot_reward_watermark', epoch=epoch,
+                no_connection_evidence=True, prior_close_observed=False)
 
 
 def owner(state, epoch):
@@ -340,6 +367,8 @@ PLAN = r'''({epoch,npc,hint})=>{
   return {mode:actual?'actual':'hint',body,target:[c.x,c.y],start:[p.cell.x,p.cell.y],native_steps:route.path.length-1,x:screen.x*rect.width/canvas.width,y:screen.y*rect.height/canvas.height};
  }throw Error('no bounded visible route');
 }'''
+UI_BINDING_OBSERVATION = "/* Read-only bounded diagnostic. No arbitrary text, entity lists or world copies. */\n({epoch,key})=>{\n const wp=window.worldPreview,live=wp?.live,ui=window.petReviveUI,g=window.gameplay;\n const num=v=>Number.isSafeInteger(v)&&v>=0?v:null;\n const world=w=>!!w&&typeof w==='object';\n const entity=w=>{\n  const n=w?.entities?.[key];\n  return {present:!!n,kind:num(n?.kind),id:num(n?.id),resource:num(n?.resource),\n   key_matches:n?.key===key,cell:Array.isArray(n?.cell)&&n.cell.length===2&&n.cell.every(x=>Number.isInteger(x)&&x>=0&&x<=255)?[...n.cell]:null};\n };\n const rw=ui?.world,gw=g?.world,pw=wp?.liveWorld;\n const list=document.getElementById('pet-revive-list');\n const keyOnly=v=>typeof v==='string'&&/^5:(?:[0-9]|[1-5][0-9]|6[0-3])$/.test(v)?v:null;\n return {expected_epoch:num(epoch),live_epoch:num(live?.epoch),bound_epoch:num(ui?.boundEpoch),\n  ready:live?.ready===true,live_mode:wp?.liveMode===true,stream:num(live?.generation),\n  revive_present:!!ui,gameplay_present:!!g,revive_world:world(rw),gameplay_world:world(gw),preview_world:world(pw),\n  revive_gameplay_same:rw===gw,revive_preview_same:rw===pw,gameplay_preview_same:gw===pw,\n  epoch_matches:live?.epoch===epoch,resource_matches:rw?.entities?.[key]?.resource===28,\n  busy:{revive:ui?.busy===true,flight:!!ui?.flight,intent:!!ui?.intent,revive_pending:!!ui?.flow?.pending,\n   revive_uncertain:!!ui?.flow?.uncertain,local_unknown:!!ui?.localUnknown,close_flight:!!ui?.closeFlight,\n   starter:window.starterRewardUI?.busy===true,pet:window.petUI?.busy===true,\n   motion_pending:num(live?.pending?.size),skill:rw?.skill_operation?.status==='pending',shop_operation:rw?.shop_operation?.status==='pending',\n   inventory:['pending','conflict','unconfirmed'].includes(rw?.inventory_operation?.status),combat:!!rw?.combat?.target,\n   pickup:!!Object.keys(rw?.pickup_pending||{}).length,shop_pending:!!window.shopUI?.flow?.pending,shop_uncertain:!!window.shopUI?.flow?.uncertain,\n   shop_open:!!window.shopUI?.openFlight,shop_buy:!!window.shopUI?.buyFlight,shop_buy_uncertain:!!window.shopUI?.buyUncertain,\n   npc_pending:!!window.npcUI?.flow?.pending,npc_uncertain:!!window.npcUI?.flow?.uncertain,npc_busy:!!window.npcUI?.busy,\n   inventory_transfer:window.inventoryTransferUI?.locked?.()===true},\n  revive_entity:entity(rw),gameplay_entity:entity(gw),preview_entity:entity(pw),\n  list_has_target:Array.from(list?.options||[]).some(o=>o.value===key),\n  list_options:Array.from(list?.options||[]).slice(0,65).map(o=>keyOnly(o.value)),\n  list_option_count:num(list?.options?.length),list_selected:keyOnly(list?.value),selected_key:keyOnly(ui?.selected?.key),\n  list_disabled:list?.disabled===true,\n  open_disabled:document.getElementById('pet-revive-open')?.disabled===true};\n}\n"
+
 UI_READY = '''()=>!!window.petReviveUI&&!!window.characterSelectionUI&&!!window.worldPreview&&!!window.gameplay'''
 UI_IDLE = '''()=>worldPreview.live.ready&&!worldPreview.live.pending.size&&!worldPreview.sim.updates.length&&!worldPreview.sim.player.action&&!worldPreview.sim.player.route.length'''
 
@@ -355,11 +384,12 @@ class BoundedOpener:
 
 
 class Run(menu.Run):
-    def __init__(self, out, source, head, old_hash, offline_epoch, close_epoch, zones, loaded_commit, loaded_sources):
+    def __init__(self, out, source, head, old_hash, offline_epoch, close_epoch, zones, loaded_commit, loaded_sources, *, fresh_start=False):
         super().__init__(out, source, head, old_hash, [], offline_epoch)
         self.opener = BoundedOpener(self.opener)
         self.budget = Budget()
         self.close_epoch, self.prior_zones = close_epoch, zones
+        self.fresh_start = fresh_start
         self.close_observation = self.baseline = self.planned = None
         self.closed_epoch = self.plan_start = None
         self.hint = self.plan_mode = None
@@ -367,13 +397,25 @@ class Run(menu.Run):
         self.report.update(tool='T266', read_only_service=True, target_resource=28, mode=0,
             first_grant=False, exact_target_fee_verified=False, revived=False,
             loaded_gateway_commit=loaded_commit, loaded_gateway_sha256=loaded_sources,
-            loaded_gateway_is_root_attestation=True, walks=[], npc_observations=[],
+            loaded_gateway_is_root_attestation=True, fresh_start_attested=fresh_start, walks=[], npc_observations=[],
             limits=['Only one normal login/slot1 selection, up to 12 player-only moves, one resource28 mode0 open/close and logout.',
                     'Pinned T220-03 historical119,108 may guide navigation only; current unique map057 entity/cell is required for service.',
                     'Tax is a raw observed service ratio, not an exact fee, revive result, or payment permission.',
                     'Root attests loaded process/lease separately. No SQL/process/console/log/capture or secret file reads.',
                     'Original reward operation must remain byte-equivalent as canonical JSON; journal envelope revision may advance.',
                     'No same-NPC delayed-wire-reply attribution, reconnect, pending-close, persistence or original Windows comparison claim.'])
+
+    def offline_preflight(self, state):
+        if self.fresh_start:
+            require(self.close_epoch is None and self.prior_zones == 0, 'Mixed fresh/closed attestation')
+            proof = fresh_start_preflight(state, self.offline_epoch)
+            operation, _ = self.journal(self.offline_epoch)
+            if hasattr(self, 'initial_operation'):
+                require(digest(operation) == digest(self.initial_operation), 'Startup reward changed')
+            return proof, None
+        proof = reentry.offline_preflight(state, self.offline_epoch)
+        close = reward.validate_closed(state, self.close_epoch, self.offline_epoch-1, self.prior_zones)
+        return proof, close
 
     def check_time(self):
         require(time.monotonic() < self.opener.end, 'Run deadline exceeded')
@@ -486,8 +528,7 @@ class Run(menu.Run):
                 unchanged(self.source, self.head)
                 s = self.state()
                 if path == '/api/login':
-                    reentry.offline_preflight(s, self.offline_epoch)
-                    reward.validate_closed(s, self.close_epoch, self.offline_epoch-1, self.prior_zones)
+                    self.offline_preflight(s)
                 else:
                     self.inspect(s)
                 if path == '/api/characters/select':
@@ -555,7 +596,7 @@ class Run(menu.Run):
             require(not self.report['errors'], 'Browser error; never retry')
             s = self.state()
             if self.stage == 'login' and s.get('epoch') == self.offline_epoch:
-                reentry.offline_preflight(s, self.offline_epoch)
+                self.offline_preflight(s)
             else:
                 self.inspect(s)
                 if predicate(s):
@@ -576,8 +617,7 @@ class Run(menu.Run):
 
     def normal(self):
         before = self.state()
-        self.report['offline_preflight'] = reentry.offline_preflight(before, self.offline_epoch)
-        self.report['prior_close'] = reward.validate_closed(before, self.close_epoch, self.offline_epoch-1, self.prior_zones)
+        self.report['offline_preflight'], self.report['prior_close'] = self.offline_preflight(before)
         self.epoch = self.offline_epoch+1
         self.report['ended_offline'] = True
         self.closed_epoch = self.offline_epoch
@@ -621,8 +661,30 @@ class Run(menu.Run):
         s = self.walk_to_target(s)
         self.report['before_open_public'] = public_assets(s, self.epoch)
         self.report['range_proof'] = {k:copy(motion(s).get(k)) for k in ('slot','cell','target','position_valid','position_requires_resync')}
-        self.page.wait_for_function('v=>petReviveUI.world===gameplay.world&&worldPreview.live.epoch===v.epoch&&petReviveUI.world.entities[v.key]?.resource===28', arg=dict(epoch=self.epoch,key=self.npc['key']))
-        self.page.locator('#pet-revive-list').select_option(self.npc['key'])
+        def observe_binding(reason):
+            row = dict(reason=reason)
+            try:
+                row['fields'] = self.page.evaluate(UI_BINDING_OBSERVATION, dict(epoch=self.epoch,key=self.npc['key']))
+            except Exception:
+                row['observation_unavailable'] = True
+            self.report.setdefault('ui_binding_observations', []).append(row)
+            self.save()
+        self.stage = 'ui_bind_wait'
+        observe_binding('before_wait')
+        try:
+            self.page.wait_for_function('v=>petReviveUI.world===gameplay.world&&worldPreview.live.epoch===v.epoch&&petReviveUI.world.entities[v.key]?.resource===28', arg=dict(epoch=self.epoch,key=self.npc['key']))
+        except Exception:
+            observe_binding('wait_failed')
+            raise
+        observe_binding('wait_passed')
+        self.stage = 'ui_select'
+        observe_binding('before_select')
+        try:
+            self.page.locator('#pet-revive-list').select_option(self.npc['key'])
+        except Exception:
+            observe_binding('select_failed')
+            raise
+        observe_binding('select_passed')
         self.stage = 'open'
         self.click('#pet-revive-open', OPEN)
         s = self.wait(lambda s:s.get('pet_revive_service', {}).get('service') is not None)
@@ -728,7 +790,7 @@ def fresh_output(value):
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    for name in ('exclusive-root-lease','read-only-service','print-source-digest'):
+    for name in ('exclusive-root-lease','read-only-service','print-source-digest','fresh-start'):
         p.add_argument('--'+name, action='store_true')
     for name in ('source-commit','source-digest','loaded-gateway-commit','output'):
         p.add_argument('--'+name)
@@ -749,11 +811,14 @@ def main(argv=None):
         return 0
     require(args.exclusive_root_lease and args.read_only_service and args.output
             and type(args.expected_offline_epoch) is int and args.expected_offline_epoch > 0
-            and type(args.expected_close_epoch) is int and args.expected_close_epoch > 0
-            and args.expected_zone_connections in (1,2), 'Explicit root lease/read-only/offline/close attestation required')
+            and ((args.fresh_start and args.expected_close_epoch is None and args.expected_zone_connections == 0)
+                 or (not args.fresh_start and type(args.expected_close_epoch) is int
+                     and args.expected_close_epoch > 0 and args.expected_zone_connections in (1,2))),
+            'Explicit root lease/read-only/offline and fresh-or-closed attestation required')
     require(type(args.source_commit) is str and re.fullmatch('[0-9a-f]{40}',args.source_commit)
             and type(args.source_digest) is str and re.fullmatch('[0-9a-f]{64}',args.source_digest), 'Frozen source identity required')
-    reward.close_identity(args.expected_close_epoch, args.expected_offline_epoch-1, args.expected_zone_connections)
+    if not args.fresh_start:
+        reward.close_identity(args.expected_close_epoch, args.expected_offline_epoch-1, args.expected_zone_connections)
     source, head = hashes(), selection.commit()
     require(head == args.source_commit and digest(source) == args.source_digest, 'Frozen source mismatch')
     loaded = observe.loaded_gateway_sources(args.loaded_gateway_commit)
@@ -761,7 +826,7 @@ def main(argv=None):
     out = fresh_output(args.output)
     out.mkdir(exist_ok=False)
     return Run(out,source,head,old_hash,args.expected_offline_epoch,args.expected_close_epoch,
-               args.expected_zone_connections,args.loaded_gateway_commit,loaded).execute()
+               args.expected_zone_connections,args.loaded_gateway_commit,loaded,fresh_start=args.fresh_start).execute()
 
 
 if __name__ == '__main__':
