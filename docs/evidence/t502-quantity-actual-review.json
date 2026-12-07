@@ -1,0 +1,18 @@
+{
+  "status": "accepted_normal_quantity_roundtrip",
+  "source_commit": "f35fd8b2bd987b7fd8e59834a70f906688f3ab50",
+  "report_sha256": "f1bfd1d172dab95e4dfe5c19da180a501eceea68afa0ea8fd00a62600afec884",
+  "source_files": 246,
+  "gateway_files": 98,
+  "http_files": 76,
+  "screenshots": 5,
+  "all_non_target_public_exact": true,
+  "normal_close": true,
+  "offline_epoch": 123,
+  "headless_real_chrome": true,
+  "limits": [
+    "No SQL, economic disconnect, crash atomicity or other item/NPC89 transfer claim",
+    "Known temporary NPC scene markers not visual parity",
+    "Per-value invalid input feedback asserted by frozen driver, no separate screenshots"
+  ]
+}
