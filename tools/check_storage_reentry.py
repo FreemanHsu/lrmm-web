@@ -28,6 +28,11 @@ VERIFIED_SHA = '9257262cc751c2d130d65c45c4df00b9129e821f248a78c7d4ee0b2037d4b5fd
 RECEIPT_KEYS = ('storage_operation','storage_operations','storage_purchase_operation','storage_purchase_operations')
 CATALOG = dict(unowned=0,pet_capacity=40,pets={},item_capacity=40,items={},stored_gold=4200000000)
 STATIC = storage.STATIC | {'/gameplay-ui.js','/growth-ui.js'}
+ATTEMPT = 'docs/evidence/t474-reentry-01/report.json'
+ATTEMPT_SHA = '8c682ec882b5ade83b520a8f5151babcd3def081e0e4810e8842e0847356e3a4'
+ATTEMPT_VERIFIED = 'docs/evidence/t474-root-verification-01.json'
+ATTEMPT_VERIFIED_SHA = 'c0e67b922ef1c1a70f34ad15f74beb7c80c1be77aa01bff6abe6afa10109c06e'
+ATTEMPT_COMMIT = 'a55bb5a77b43ac46f6b40e6c86021f01857c8993'
 
 
 def pinned_prior():
@@ -55,15 +60,57 @@ def pinned_prior():
     return reference, copy(r['listed_full_rows'][:2]), copy(r['receipts'])
 
 
-def hashes():
+def validate_attempt(r,v):
+    require(r['tool'] == 'T474' and r['status'] == 'failed' and r['failed_stage'] == 'select'
+        and r['error'] == dict(type='HarnessFailure',message='Unique actual kind5 NPC84 required')
+        and r['actual_game_server'] is True and r['synthetic_events'] is False
+        and r['prior_report_sha256'] == PRIOR_SHA and r['expected_offline_epoch'] == 102
+        and r['commit_start'] == r['commit_end'] == ATTEMPT_COMMIT
+        and r['source_hashes_stable'] is True and r['assets_stable'] is True
+        and r['ended_offline'] is True and not r['errors'], 'Only pinned T47401 NPC-entry failure can authorize offline104')
+    expected_counts={LOGIN:1,SELECT:1,'close':1}
+    require(r['post_counts'] == expected_counts
+        and [row['path'] for row in r['requests'] if row['method'] == 'POST'] == [LOGIN,SELECT,LOGOUT],
+        'Prior attempt must have zero warehouse/economic/movement requests')
+    b=Budget(); b.claim(LOGIN); b.claim(SELECT); b.claim(LOGOUT)
+    audit(dict(packet_counts=r['final_packet_counts']),b,True)
+    close=dict(epoch=103,complete=True,roles=['login','manager','zone'])
+    require(r['closes'] == [close] and base.validate_closed(r['last_terminal_state'],103,1) == close,
+        'Prior attempt normal close103/offline104 required')
+    reference,protected,_=pinned_prior(); storage.stable(reference,r['last_public'])
+    require(r['last_public']['epoch'] == 103 and r['last_public']['player']['cell'] == [75,92]
+        and r['listed_full_rows'][:2] == protected, 'Prior attempt complete reentry/protected assets differ')
+    require(v['report_sha256'] == ATTEMPT_SHA and v['source_commit'] == ATTEMPT_COMMIT
+        and v['status'] == 'failed_before_warehouse_read' and v['zero_economic_and_movement'] is True
+        and v['post_counts'] == expected_counts and v['normal_close'] == close and v['offline_epoch'] == 104
+        and v['lease'] == 'released', 'Root-confirmed T47401 close and released lease required')
+
+
+def pinned_attempt():
+    raw,verified=base.read_regular(ROOT/ATTEMPT),base.read_regular(ROOT/ATTEMPT_VERIFIED)
+    require(hashlib.sha256(raw).hexdigest() == ATTEMPT_SHA and hashlib.sha256(verified).hexdigest() == ATTEMPT_VERIFIED_SHA,
+        'Pinned T47401 report/root verification changed')
+    validate_attempt(json.loads(raw),json.loads(verified))
+    return {ATTEMPT:ATTEMPT_SHA,ATTEMPT_VERIFIED:ATTEMPT_VERIFIED_SHA}
+
+
+def runtime_boundary(args):
+    expected=(104,103) if args.after_t474_01 else (102,101)
+    require((args.expected_offline_epoch,args.expected_close_epoch) == expected and args.expected_zone_connections == 1,
+        'Only original102/101 or explicitly pinned T47401 successor104/103 allowed')
+    return expected
+
+
+def hashes(after_t474_01=False):
     result = storage.hashes()
     for name in (*OWN, PRIOR, VERIFIED): result[name] = hashlib.sha256(base.read_regular(ROOT/name)).hexdigest()
     require(result[PRIOR] == PRIOR_SHA and result[VERIFIED] == VERIFIED_SHA, 'Pinned T471 evidence changed')
+    if after_t474_01: result.update(pinned_attempt())
     return result
 
 
-def unchanged(source, head):
-    require(hashes() == source and selection.commit() == head, 'Frozen sources changed')
+def unchanged(source, head, after_t474_01=False):
+    require(hashes(after_t474_01) == source and selection.commit() == head, 'Frozen sources changed')
 
 
 def public(state, epoch, actor=None):
@@ -149,10 +196,12 @@ class Run(base.Run):
     def __init__(self,*args,reference,protected,prior_receipts):
         super().__init__(*args)
         self.reference,self.protected,self.prior_receipts = reference,protected,prior_receipts
+        self.after_t474_01=self.args.after_t474_01
         self.budget=Budget(); self.actor=None; self.npc=None; self.receipt_baseline=None
         self.remaining=3000; self.end=time.monotonic()+180
         self.report.update(tool='T474',prior_report=PRIOR,prior_report_sha256=PRIOR_SHA,prior_status='failed_refresh_only',
-            exclusive_root_lease=self.args.exclusive_root_lease,expected_offline_epoch=self.args.expected_offline_epoch,ui=[],
+            exclusive_root_lease=self.args.exclusive_root_lease,expected_offline_epoch=self.args.expected_offline_epoch,ui=[],npc_observations=[],
+            after_t474_01=self.after_t474_01,prior_attempt_dependency=pinned_attempt() if self.after_t474_01 else None,
             limits=['One normal slot2 entry; two explicit empty-directory reads and two local closes; no economic/move/fault POST.',
                 'Hard page.reload uses normal startup GET/SSE only, same epoch and one Zone connection; no driver attach/marker writes.',
                 'Durable public projection allows natural MP, new entity/epoch and actual persisted position; old92,112 is not final movement.',
@@ -177,7 +226,7 @@ class Run(base.Run):
             self.bounded(); path=urlsplit(req.url).path; body=req.post_data_json if req.method == 'POST' else None
             require(permitted(req.method,req.url,self.static,self.stage,self.owned,body), 'Outside passive storage allowlist')
             if req.method == 'POST':
-                require(not self.report['errors'],'Earlier browser error'); unchanged(self.source,self.head); s=self.state()
+                require(not self.report['errors'],'Earlier browser error'); unchanged(self.source,self.head,getattr(self,'after_t474_01',False)); s=self.state()
                 if path == LOGIN: self.preflight(s)
                 else: self.inspect(s)
                 if path == SELECT: require(body == first.growth.lobby(s,self.epoch,self.protected), 'Exact protected slot2 selection required')
@@ -195,6 +244,23 @@ class Run(base.Run):
     def response(self,reply):
         super().response(reply)
         if urlsplit(reply.url).path in (OPEN,CLOSE): self.report['responses'].append(dict(path=urlsplit(reply.url).path,status=reply.status,stage=self.stage))
+
+    def wait_for_npc(self):
+        self.stage='npc_wait'
+        def present(state):
+            entities=state['world']['entities']
+            rows=[copy(e) for e in entities.values() if e.get('kind') == 5 and e.get('resource') == 84]
+            self.report.setdefault('npc_observations',[]).append(dict(epoch=state['epoch'],
+                last_event_id=state.get('last_event_id'),entity_count=len(entities),
+                kind5_count=sum(e.get('kind') == 5 for e in entities.values()),
+                candidates=rows,packet_counts=selection.counters(state)))
+            self.save()
+            if not rows: return False
+            # A missing late spawn may wait; duplicates/bad identity/near proof
+            # fail immediately, never wait until contradictory evidence vanishes.
+            self.npc=storage.npc_target(state,True)
+            return True
+        return self.wait(present)
 
     def read(self):
         self.stage='open'; before=selection.counters(self.inspect(self.state())); self.click('#storage-open',OPEN)
@@ -246,12 +312,13 @@ class Run(base.Run):
             self.page.locator('#character-selection').get_by_role('button',name='进入游戏',exact=True).click()
         require(reply.value.status == 200,'Selection unknown; never retry')
         s=self.wait(lambda s:s.get('ready') is True and all(s.get('world',{}).get(k) is True for k in base.FIELDS[-3:]))
-        self.baseline=public(s,self.epoch); self.actor=self.baseline['player']['entity_id']; self.npc=storage.npc_target(s,True)
+        self.baseline=public(s,self.epoch); self.actor=self.baseline['player']['entity_id']
         motion=[m for m in s['latest'] if m.get('slot') == 0]
         require(len(motion) == 1 and motion[0]['cell'] == motion[0]['target'] == self.baseline['player']['cell'], 'Actual stationary new66 position required; no movement fallback')
         self.receipt_baseline=receipts(s,self.prior_receipts)
         self.report.update(reentry_matches=True,actual_entry_cell=copy(self.baseline['player']['cell']),reentry_receipts=self.receipt_baseline)
         self.snapshot('new_complete_entry_matches_T471_final',s)
+        s=self.wait_for_npc(); self.snapshot('actual_NPC84_near16_observed',s)
         self.page.wait_for_function('e=>worldPreview.live.ready&&worldPreview.live.epoch===e&&storageUI.world===gameplay.world',arg=self.epoch)
         self.page.locator('[data-panel-target="storage-panel"]').click(); self.page.locator('#storage-list').select_option(self.npc['key'])
         self.read(); entry.Run.shot_panel(self,'#storage-panel','01-reentry-empty-storage.png'); closed=self.close_storage()
@@ -314,7 +381,7 @@ class Run(base.Run):
                     try: getattr(obj,method)()
                     except BaseException as error: self.report['errors'].append(dict(source='browser_cleanup',error=safe_error(error)))
             try:
-                unchanged(self.source,self.head); pinned_prior()
+                unchanged(self.source,self.head,getattr(self,'after_t474_01',False)); pinned_prior()
                 require(all(hashlib.sha256(base.read_regular(ROOT/('web/index.html' if p == '/' else 'web/'+p.lstrip('/')))).hexdigest() == sha
                     for p,sha in self.report['assets'].items()),'Observed HTTP source changed')
                 self.report.update(source_hashes_stable=True,assets_stable=True,source_sha256_end=self.source,commit_end=self.head)
@@ -338,16 +405,18 @@ def fresh_output(value):
 def main(argv=None):
     argv=list(sys.argv[1:] if argv is None else argv); flags=[v.split('=',1)[0] for v in argv if v.startswith('--')]
     require(len(flags) == len(set(flags)),'Duplicate option refused'); parser=base.parser(); parser.description=__doc__
-    parser.add_argument('--execute',action='store_true'); args=parser.parse_args(argv)
+    parser.add_argument('--execute',action='store_true'); parser.add_argument('--after-t474-01',action='store_true'); args=parser.parse_args(argv)
     if args.print_source_digest:
-        require(all(v in (None,False) for k,v in vars(args).items() if k != 'print_source_digest'),'Digest cannot execute')
-        print(digest(hashes())); return 0
+        require(all(v in (None,False) for k,v in vars(args).items() if k not in ('print_source_digest','after_t474_01')),'Digest cannot execute')
+        print(digest(hashes(args.after_t474_01))); return 0
     require(args.execute and args.exclusive_root_lease and args.output and not args.fresh_start
         and args.gateway_owner_cwd == str(ROOT) and type(args.gateway_owner_pid) is int and args.gateway_owner_pid > 0
-        and args.expected_offline_epoch == 102 and args.expected_close_epoch == 101 and args.expected_zone_connections == 1,
-        'Explicit root lease and pinned T471 offline102/normal close101/one-zone runtime required')
-    source,head=hashes(),selection.commit(); require(head == args.source_commit and digest(source) == args.source_digest,'Frozen source mismatch')
+        and type(args.expected_offline_epoch) is int and type(args.expected_close_epoch) is int,
+        'Explicit root lease and complete offline runtime required')
+    runtime_boundary(args)
+    source,head=hashes(args.after_t474_01),selection.commit(); require(head == args.source_commit and digest(source) == args.source_digest,'Frozen source mismatch')
     tracked=base.tree_sources(source,head); require(set(OWN) <= tracked.keys(),'Committed driver required')
+    if args.after_t474_01: require({ATTEMPT,ATTEMPT_VERIFIED} <= tracked.keys(),'Committed T47401 evidence dependency required')
     loaded=base.tree_sources(source,args.loaded_gateway_commit,gateway_only=True)
     reference,protected,prior_receipts=pinned_prior(); out=fresh_output(args.output); out.mkdir()
     run=Run(args,source,head,loaded,out,reference=reference,protected=protected,prior_receipts=prior_receipts)

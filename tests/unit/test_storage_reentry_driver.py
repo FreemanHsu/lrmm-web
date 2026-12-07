@@ -46,6 +46,25 @@ def runner(s):
     return r
 
 
+def attempt_fixture():
+    current=online(); current['world']['player']['cell']=[75,92]
+    close=dict(epoch=103,complete=True,roles=['login','manager','zone'])
+    _,protected,_=d.pinned_prior()
+    r=dict(tool='T474',status='failed',failed_stage='select',
+        error=dict(type='HarnessFailure',message='Unique actual kind5 NPC84 required'),
+        actual_game_server=True,synthetic_events=False,prior_report_sha256=d.PRIOR_SHA,expected_offline_epoch=102,
+        commit_start=d.ATTEMPT_COMMIT,commit_end=d.ATTEMPT_COMMIT,source_hashes_stable=True,assets_stable=True,
+        ended_offline=True,errors=[],post_counts={d.LOGIN:1,d.SELECT:1,'close':1},
+        requests=[dict(method='POST',path=p) for p in (d.LOGIN,d.SELECT,d.LOGOUT)],
+        final_packet_counts=current['packet_counts'],closes=[close],last_public=d.public(current,103),
+        listed_full_rows=protected+[dict(slot=2)],
+        last_terminal_state=dict(mode='standalone',phase='offline',epoch=104,retry=0,connected=False,ready=False,world=None,
+            transport=dict(last_close=close,zone_connections=0)))
+    v=dict(report_sha256=d.ATTEMPT_SHA,source_commit=d.ATTEMPT_COMMIT,status='failed_before_warehouse_read',
+        zero_economic_and_movement=True,post_counts=d.copy(r['post_counts']),normal_close=close,offline_epoch=104,lease='released')
+    return r,v
+
+
 class StorageReentryTests(unittest.TestCase):
     def test_pinned_failed_refresh_bridges_only_verified_final_assets(self):
         reference,protected,receipts=d.pinned_prior()
@@ -178,6 +197,57 @@ class StorageReentryTests(unittest.TestCase):
         calls=[]; r.opener=types.SimpleNamespace(open=lambda *a,**k:calls.append(a))
         with self.assertRaises(d.helper.HarnessFailure): r.cleanup()
         self.assertEqual(calls,[]); self.assertNotIn('close',r.budget.used)
+
+    def test_npc_wait_accepts_late_spawn_and_preserves_candidate_observations(self):
+        final=online(); missing=d.copy(final); missing['world']['entities']={}
+        r=runner(missing); states=iter([missing,final]); r.state=lambda:next(states)
+        waits=[]; r.page=types.SimpleNamespace(wait_for_timeout=lambda ms:waits.append(ms))
+        self.assertIs(r.wait_for_npc(),final)
+        self.assertEqual(r.npc['key'],'5:17'); self.assertEqual(waits,[100])
+        self.assertEqual([len(x['candidates']) for x in r.report['npc_observations']],[0,1])
+
+    def test_npc_wait_rejects_duplicates_and_bad_identity_without_retry(self):
+        for kind in ('duplicate','bad_cell','bad_id','bad_near'):
+            s=online()
+            if kind=='duplicate': s['world']['entities']['5:18']=dict(s['world']['entities']['5:17'],key='5:18',id=18)
+            elif kind=='bad_cell': s['world']['entities']['5:17']['cell']=[73,82]
+            elif kind=='bad_id': s['world']['entities']['5:17']['id']=99
+            else: s['latest'][0]['position_requires_resync']=True
+            r=runner(s); calls=[]; r.page=types.SimpleNamespace(wait_for_timeout=lambda ms:calls.append(ms))
+            with self.assertRaises(d.helper.HarnessFailure): r.wait_for_npc()
+            self.assertEqual(calls,[]); self.assertEqual(len(r.report['npc_observations']),1)
+
+    def test_absent_npc_times_out_with_existing_wait_deadline(self):
+        s=online(); s['world']['entities']={}; r=runner(s)
+        r.page=types.SimpleNamespace(wait_for_timeout=lambda ms:None)
+        with patch.object(d.base.time,'monotonic',side_effect=[0,0,26]):
+            with self.assertRaises(d.helper.HarnessFailure): r.wait_for_npc()
+        self.assertEqual(r.report['npc_observations'][0]['candidates'],[])
+        self.assertNotIn(d.OPEN,r.budget.used)
+
+    def test_only_root_verified_zero_business_attempt_can_bridge_to104(self):
+        r,v=attempt_fixture(); d.validate_attempt(r,v)
+        for kind in ('economic','move','unclosed','wrong_failure','wrong_asset','unverified','lease'):
+            bad,verify=d.copy(r),d.copy(v)
+            if kind=='economic': bad['final_packet_counts']['zone:send:247']=1
+            elif kind=='move': bad['final_packet_counts']['zone:send:114']=1
+            elif kind=='unclosed': bad['last_terminal_state']['epoch']=105
+            elif kind=='wrong_failure': bad['failed_stage']='open'
+            elif kind=='wrong_asset': bad['last_public']['inventory']['pocket']['1']['count']-=1
+            elif kind=='unverified': verify['zero_economic_and_movement']=False
+            else: verify['lease']='active'
+            with self.assertRaises(d.helper.HarnessFailure): d.validate_attempt(bad,verify)
+        with patch.object(d.base,'read_regular',return_value=b'altered'):
+            with self.assertRaises(d.helper.HarnessFailure): d.pinned_attempt()
+
+    def test_followup_boundary_cannot_authorize_arbitrary_retries(self):
+        for follow,epoch,close,valid in ((False,102,101,True),(True,104,103,True),(False,104,103,False),(True,102,101,False),(True,106,105,False)):
+            args=types.SimpleNamespace(after_t474_01=follow,expected_offline_epoch=epoch,expected_close_epoch=close,expected_zone_connections=1)
+            if valid: self.assertEqual(d.runtime_boundary(args),(epoch,close))
+            else:
+                with self.assertRaises(d.helper.HarnessFailure): d.runtime_boundary(args)
+        with patch.object(d,'pinned_attempt',side_effect=d.helper.HarnessFailure('missing pinned report')):
+            with self.assertRaises(d.helper.HarnessFailure): d.hashes(True)
 
     def test_failure_cleanup_is_independent_bounded_and_never_upgrades_failed_report(self):
         s=online(); r=runner(s); r.stage='refresh'; r.owned=True; r.browser=r.playwright=None; r.source={}; r.head='test'

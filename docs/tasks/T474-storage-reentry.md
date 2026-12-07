@@ -35,3 +35,24 @@ python3 -B tools/check_storage_reentry.py --execute --exclusive-root-lease \
 ## 里程碑清理
 
 交付commit后停止写入；root在仓库可玩里程碑验收时统一核停用、实际集成/补丁等价、无未提交或独有成果，先归档必要var与可复现材料，再清理符合条件的任务worktree和临时本地分支。保留活跃/待验收/未集成、用户分支、主集成分支和main；不改历史或推送。本任务离线开发无独有实服var产物。
+
+
+## T47401 后续有限修正
+
+root 实际01 source a55bb5a 在 select 后因 NPC84 尚未出现在当前实体表而失败；新66位置[75,92]、GP9000及完整所选资产已一致，观察到3个6A。零F7/移动/经济，正常close103/offline104，root独立确认lease released。原报告固定 SHA `8c682ec882b5ade83b520a8f5151babcd3def081e0e4810e8842e0847356e3a4`，归档 `docs/evidence/t474-reentry-01/report.json`；主核 `docs/evidence/t474-root-verification-01.json` SHA `c0e67b922ef1c1a70f34ad15f74beb7c80c1be77aa01bff6abe6afa10109c06e`。不把该次失败冒充仓库或刷新通过。
+
+新增 NPC 等待仅沿既有25秒结果等待、全局180秒/3000次观察上限。每次观察保存epoch/event_id、实体/kind5数、NPC84候选与包计数；零候选可以等待，多个候选或错误id/key/cell/status/near16立即拒绝，完整资产与连接检查每次照常执行。等待不触发move/open，也不靠忽略矛盾等待下一帧。
+
+只有显式 `--after-t474-01` 才允许offline104/close103/zone1；同时逐字校验上述两份固定归档、原报告的零业务包/仅login-select-logout/完整关闭、原资产与root确认。依赖加入源码hash及Git冻结核验，未提供该选项仍只允许原102/101；不会泛化到106或自动再次登录。新的root调用：
+
+```sh
+python3 -B tools/check_storage_reentry.py --print-source-digest --after-t474-01
+python3 -B tools/check_storage_reentry.py --execute --exclusive-root-lease --after-t474-01 \
+  --source-commit FULL_CURRENT_SHA --source-digest PRINTED_DIGEST \
+  --loaded-gateway-commit 79dc9c84aaf1a7da4b9ae85c2bffd6b1d8dd97b6 \
+  --gateway-owner-pid 44012 --gateway-owner-cwd /Users/jun/Repos/lrmm-web \
+  --expected-offline-epoch 104 --expected-close-epoch 103 --expected-zone-connections 1 \
+  --output var/t474-reentry-02
+```
+
+本补丁仅离线实现；新增延迟NPC、重复/错误候选立即失败、缺席超时、固定失败依赖与限定后续边界测试，新增5项后共19项全部通过（0.180秒）；另只读主库实际归档执行pinned_attempt，两个固定SHA及完整依赖校验通过。不访问API或重复任何经济操作，提交后停写。
