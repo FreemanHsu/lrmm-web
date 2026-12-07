@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline, explicit-root NPC art builder for reviewed NPC16/17/28/383.
+"""Offline, explicit-root NPC art builder for reviewed NPC16/17/28/267/383.
 
 Pure mapping/validation imports need neither Pillow nor resource configuration.
 Adding an NPC requires reviewed SCT/INA/AN fingerprints, not a monster-ID fallback.
@@ -34,6 +34,10 @@ VERIFIED = {
     28: {'sprite': 3, 'menu_type': 4, 'files': {
         'data/script/N0028.sct': 'fde02623c2873603aaf4d7ef114ccdf7e1b8c8e643b7dbefd05eeecd3c5a3e6b',
         **NP003_FILES}},
+    267: {'sprite': 56, 'menu_type': 51, 'files': {
+        'data/script/N0267.sct': '43c629e68d6f2be3e3d598a20d9a1a9528410f74d5c5bdfb3d02eb3924936bf5',
+        'data/sprite/np056.ina': '89dd0c311c40509852d2df5de1a8881d6ff1c08c2f166d1193c6af33999929b8',
+        'data/sprite/np056.an': '501e23d6b91d9bc4b99c8157132055ba3bafbd5b5ab0523d0a11d239335056cb'}},
     383: {
         'sprite': 28,
         'menu_type': 51,
@@ -45,7 +49,7 @@ VERIFIED = {
     },
 }
 LIMITATIONS = [
-    'Only NPC16/17/28 (np003) and NPC383 (np028) art is reviewed; no service authorization implied.',
+    'Only explicitly fingerprinted NPC art is reviewed; no service authorization implied.',
     'RGB555 source-color export; active Windows display-mode equivalence unverified.',
     'Timing is the ideal 25ms logical-tick model, not a Windows runtime capture.',
     'Initial phase, wall-clock stalls/catch-up and GetTickCount wrap are not reproduced.',
