@@ -26,7 +26,7 @@ T531/16f7af5真实138新双向操作各confirmed，263源/201Git/102loaded/76HTT
 
 - root：归档正常宠物里程碑，安全清理已停用集成树，随后宠物只读存档基线及单证恢复；保持唯一实服操作权。
 - T522/523/524/526/527/530/531均停工且集成，正常流程有限范围已验收，已核完整binary patch等价/无独有产物并清理七树、七临时分支和附件。
-- T532 b36e0d8，tree /Users/jun/.codex/worktrees/t532/lrmm-web、codex/t532-storage-pet-save-model：纯九SELECT所选模型b36e0d8→756729e已root审集成，10新专项及27旧save专项通过；T533独审无阻断。保留树到存档子里程碑。不是实际SQL。
+- T532 b36e0d8，tree /Users/jun/.codex/worktrees/t532/lrmm-web、codex/t532-storage-pet-save-model：纯九SELECT所选模型b36e0d8→756729e已root审集成，10新专项及27旧save专项通过；T533独审无阻断。已随存档子里程碑清理树/临时分支/附件。不是实际SQL。
 - T533：独立复核T532已完成且停工，无阻断；18模型专项、内存九段stream及错误分片提前停止通过，报告tasks/T533-storage-pet-save-review.md。
 - T529静态表范围/FRM/八ELF窗已root核验；最新宠物SQL为T534/6171bf9：一次九SELECT，实际三表/15列metadata、唯一角色/shard1前置门禁通过；六口袋slot0..5/resource208,208,208,341,327,278与空库匹配。实际六serial记录于evidence/t534-pet-save-01.json，目标宠5 serial7716543578150952972；首次SQL仅建当前serial基线，不倒推T531历史连续性。49源/current/Git与20registry守卫根核，normal consolelogout/exit0；evidence/t534-root-verification。金币/物品SQL仍T520历史样本。
 
@@ -38,4 +38,6 @@ T531/16f7af5真实138新双向操作各confirmed，263源/201Git/102loaded/76HTT
 T534 /Users/jun/.codex/worktrees/t534/lrmm-web、codex/t534-storage-pet-save-driver，base756729e：三新文件固定九SELECT实际driver/unit/task，仅离线实施，root执行实际SQL。T535 /Users/jun/.codex/worktrees/t535/lrmm-web、codex/t535-storage-pet-deposit-recovery，同base：四新文件单deposit宠5→库0、真实F80701单证cut/唯一自动重入/明确08+03/旧receipt未决/正常close工具；仅离线实施，不预设未来SQL。root先T534实际基线，再审验T535，存入后留库0供第二存档样本，不自动取回。
 现场复核registry139ready、五端口空闲、历史terminal SHA d3d159ae142c288c8ff3291516ffe431ffee8cbba8b4e81b59ed18622f043bab，未发生新实服/SQL操作。
 
-T534 c6de543→6171bf9已主审集成，15专项+实际预检/九SELECT/原件与源根核均通过，停工待本存档子里程碑清理；T532同。T535仍离线实施，未启动游戏，registry139ready保持。root T536/894a90b新增U背包/T宠物快捷入口，复用原help证据，焦点/未决保留Node通过，未做新Chrome/Windows按键验收。
+T534 c6de543→6171bf9已主审集成，15专项+实际预检/九SELECT/原件与源根核均通过，停工且本存档子里程碑已清理树/临时分支/附件；T532同。T535仍离线实施，未启动游戏，registry139ready保持。root T536/894a90b新增U背包/T宠物快捷入口，复用原help证据，焦点/未决保留Node通过，未做新Chrome/Windows按键验收。
+
+T532/T534两树、临时分支及附件已核完整binary patch等价与无独有产物、verified bundle后清理，evidence/t532-534-worktree-cleanup.json。当前仅主库+活跃T535任务树，main与主集成保留。
