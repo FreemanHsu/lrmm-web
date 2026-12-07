@@ -285,3 +285,9 @@ NPC kind5：6A消费至少16B，合法正常包每次一次shared placement；6B
 ## T336 单只复活纯确认（尚未开放发送）
 
 PetReviveIntent(request_id,pocket_slot,lifecycle,*,expected_source,service,expected_service,fee,gold,sequence)冻结完整当前源/代次、服务NPC/resource/tax/open request/revision和可信报价/金币/RX floor，payload复用9F codec。fee不能来自HTTP任意金额。observe(body,before,after,epoch,sequence,*,gold_before,gold_after)观察每条实际BE及每次主人生命周期改变；BE→A4并准确生命周期重演才confirmed，单证/静默/超时unconfirmed、来源变化或不一致conflict。不重发、不本地退款、不伪造67；fee0也要真实BE和A4。绝对余额未扣前等值BE不推进，扣款后同值不重复记账，回退冲突。适配器仍须负责type4/距离、完整资产、entry/服务失效、共享锁、可信报价和恢复。
+
+## T339/T340 单只复活服务与界面接线
+
+snapshot.pet_revive_service保持service/pending/uncertain，另有quotes数组：{pocket_slot,source_generation,level,fee,price_profile,affordable}。报价只由服务器端可信provider产生；无可靠费用则不提供正报价，保留查询。service仍是原七字段，不把quotes混进服务身份。snapshot顶层pet_revive_operation与SSE同名事件operation含T336 public+status。
+
+POST /api/pets/revive/one仅{epoch,request_id,pocket_slot,expected_source,expected_service,expected_fee,expected_gold}；source是完整公开world.pets行，fee/gold是预览回显，锁内与发送前均重新核可信报价、源/服务/NPC对象位置、金币与全共享锁。界面选源→本地预览→唯一确认；取消预览零请求、收起不撤销。HTTP仅传输反馈，snapshot/SSE为操作状态；只有明确未提交且无权威收据可解本地等待。write_started后异常必须收据不明/冲突并恢复，不能伪装普通未提交400。

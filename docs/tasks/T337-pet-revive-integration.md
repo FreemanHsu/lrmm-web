@@ -19,3 +19,13 @@ T335继续固定原kernel指令探针，T338在base45c3033独立树准备root运
 T336子提交d567e2e→主库86d8f65，root逐行读模型、25项新测试独立复跑通过（0.042秒）。使用T266真实脱敏六宠67前像，BE/A4/fee是明确合成离线事件。完整源/服务绑定、fee0实际BE要求、重复绝对余额、未扣款/不明不认拒绝、部分与旧epoch隔离、来源变化/revision缺口及其他资产不变均覆盖。agent的176定向组合为其执行结果，root没有冒称再次跑176。
 
 没有人为新增packet/revision0限制；但当前公开生命周期没有stats_current=true且variant1的派生口袋正例，记录此事实而非私有造链。仍未接9F发送API或支付界面，不能标D09已实现/已验收；数学执行与实际资金前置仍保留。
+
+## 原数学指令探针主审
+
+T335第二提交f08c275d→主库e148f34。root逐行审生成器、适配器汇编、原kernel反汇编/PIC/常量和6项测试；主库复跑6tests/0.823秒、实际离线构建通过，输出var/t335-root-math-probe。ELF163840B SHA5b68569692aad9598499ceacd0c74f3bf6df10673ff8e6faae8640fcfc3a5f9e；292B适配器SHA45488bfb21d2317f1a4c4c1cf8765bab76d46fadf5cf23cdd744ca1e42536068；681个原数学字节、12模式×65536输入。每case FNINIT、实际CW回读、f32位型与64位截断保存。仅write/exit syscalls，无loader/网络/游戏程序。此时未执行，6tests里的全输出是明确parser合成输入，不当数学结果。
+
+## T338执行冻结前主审
+
+已主读613行运行器及13项测试。初版69c8c24的shell ulimit文件块单位歧义由root指出，修复9024d23使用child resource按字节设CORE0/CPU20/FSIZE13631488后直接exec固定probe，并记录自有nonce目录方便失败接续；主库18f5b23/f56f478。root13tests/1.431秒通过。来源只有固定T335 profile；前后仅GET离线，无服务进程/DB读取，完整12MiB在guest校验，只返回摘要/36样本。
+
+06:52:53.974664UTC root独立GET与ps/lsof核自有PID28996/父28978、主库cwd、18800唯一监听，loaded f18b30a的65个Python源全部相同；现场仍offline32/retry1/worldnull/close31完整。var/t337-math-preflight.json。root保留唯一console/数学probe执行权，其它agent只离线。下一步冻结当前源后执行一次，尚无实际数学结果。

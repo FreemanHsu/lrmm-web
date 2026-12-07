@@ -45,9 +45,11 @@
 - T320–329与T331已交付、顺序集成并主审，agent均停写。旧归属/历史见tasks/T330-current-before-acceptance.md，不作为当前活跃任务。
 - T330已主验并归档evidence/t330-map-collision-live-01；正常移动057/(107,108)→(108,108)→返回、受阻反馈、刷新及一次恢复通过。实际17条6A、零EE，不宣称EE实测。root108源/55响应/五步资产与最终离线复核通过。默认2765Python及全部JS、Chrome离线证据复用，无重复跑旧资产实验。
 - T332已集成26806ce，T333独审已集成，T334实际Chrome主验通过。六面板/技能I/输入焦点/桌面首屏与390px布局/实际画布点击均过；evidence/t334-play-shell-offline。两agent均停写。网关Python仍loaded f18b30a，静态网页已更新，不把不同代码混作T330实测。
-- T335税阶段已集成1528e93并主审8tests/归档分类；原i386探针进行中：独立worktree t335-revive-fee-library/base45c3033，复用T277实际库符号结论，闭合税阶段CW敏感性并准备固定原i386数学探针；只原库读取/自身工具测试记录，无live权。
+- T335税阶段已集成1528e93并主审8tests/归档分类；原i386探针已集成e148f34并主审6tests/离线构建，待T338执行：独立worktree t335-revive-fee-library/base45c3033，复用T277实际库符号结论，闭合税阶段CW敏感性并准备固定原i386数学探针；只原库读取/自身工具测试记录，无live权。
 - T336已集成86d8f65并root主审/25tests通过，agent停写。pet_revive_intent纯模型严格完整当前源/服务前像、可信fee/gold、BE→A4双证与冲突/未确认；API/UI尚未接，费用未证不能发9F。
-- T338进行中：独立worktree t338-math-probe-runner/base45c3033，仅固定探针root运行器/测试/任务，协调T335格式；禁止agent实际console或服务操作。
+- T338已集成18f5b23/f56f478并root主审13tests，agent停写；固定探针/资源限制/清理与退出记录已准备。06:52:53UTC独立现场核验仍自有PID28996/offline32/retry1/close31，65个loaded源一致。root下一步执行一次隔离数学probe，无游戏动作。
+- T339进行中：worktree t339-revive-ui/basee148f34，仅pet-revive-ui/index复活窗口内部/自身JS测试任务；按可信quotes与实际operation接正常预览/取消/确认，禁止本地算价和实服。
+- T340进行中：worktree t340-revive-session/basee148f34，仅新payment mixin、现revive session/standalone必要接线和专属测试；root维护web live-connection白名单/公共合同与可信价格provider。费用未证时provider不得正报价，所有子任务均无live权。
 - root负责T337复活集成/原价与服务器结果契约、后续实际探针运行调度；目前未发任何新游戏请求/console/收费。专用角色gold0/六variant1是T330历史最新事实，禁止绕过复活/改库或处置不明资产筹资。区域研究收束，已验闭环不重复。
 - root唯一实服/进程/共享cache权，当前无在线角色。D09精确复活费用、召唤收回真实管理、技能、经济、任务、多人、全图/视觉/长时兼容均仍在总目标。
 
