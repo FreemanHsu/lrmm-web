@@ -1,5 +1,5 @@
 {
-  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95. Includes map130 static original resources with explicitly offline preview coordinates. Avatar catalog now requires hair-layer4-v2; includes conditional ordinary type0 empty equipment/head8569. Obsolete wrong-layer packs are not exported by this manifest. Includes reviewed NPC383 np028 with NPC namespace, original -7 placement and 3s cycle pause. Includes reviewed NPC16/17/28 np003 with separate resource identities and 3800ms logical cycles; service authorization is independent. Four registered worlds now include verified optional region/static-label metadata; map057 retains its 108-byte opaque suffix. Runtime dynamic-region acceptance is recorded separately. Includes original map130 observed monster resources 1–5 and 204–206; default INA timing remains an explicit visual limitation. Includes pinned fixed self-evasion ef413 native RGB565 OR/16-bit overflow and original WAV88; authoritative state lifetime remains separate. Includes original NPC84 np004 (16 steps/3800ms) and NPC90 np044 (23 steps/4150ms); service authorization unchanged. Includes original map003 (马吉利塔北部) static resources and registered region metadata; live entry acceptance is separate.",
+  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95. Includes map130 static original resources with explicitly offline preview coordinates. Avatar catalog now requires hair-layer4-v2; includes conditional ordinary type0 empty equipment/head8569. Obsolete wrong-layer packs are not exported by this manifest. Includes reviewed NPC383 np028 with NPC namespace, original -7 placement and 3s cycle pause. Includes reviewed NPC16/17/28 np003 with separate resource identities and 3800ms logical cycles; service authorization is independent. Four registered worlds now include verified optional region/static-label metadata; map057 retains its 108-byte opaque suffix. Runtime dynamic-region acceptance is recorded separately. Includes original map130 observed monster resources 1–5 and 204–206; default INA timing remains an explicit visual limitation. Includes pinned fixed self-evasion ef413 native RGB565 OR/16-bit overflow and original WAV88; authoritative state lifetime remains separate. Includes original NPC84 np004 (16 steps/3800ms) and NPC90 np044 (23 steps/4150ms); service authorization unchanged. Includes original map003 (马吉利塔北部) static resources and registered region metadata; live entry acceptance is separate. Includes original NPC210 np005 and map003 quest monsters149/201/252; selection is original configuration, actual gameplay acceptance remains separate.",
   "files": {
     "animations.js": {
       "bytes": 464744,
@@ -114,12 +114,12 @@
       "sha256": "ad0695665853abcda990e53a7f52b0a0a206cb93c469af0d0b60569a73143108"
     },
     "gameplay-assets-validation.json": {
-      "bytes": 9744,
-      "sha256": "85d36037fb7e966263692b553e79162d11d9b480afdad3748dfd6fb38b742a42"
+      "bytes": 11828,
+      "sha256": "80c13ca3648c2bbdd26faf03e17570adc678780ef1241356ad1e28f268681fc0"
     },
     "gameplay-assets.js": {
-      "bytes": 549813,
-      "sha256": "e6c4136fd2652251a6f9e2a7ef100f5f4981c10f75fc7e9741fc39d11c3eefe8"
+      "bytes": 644800,
+      "sha256": "691a482dd90eca765679e420c599aa2af3302a0bdf31b4823f254930016837aa"
     },
     "gameplay/1.png": {
       "bytes": 311306,
@@ -290,16 +290,16 @@
       "sha256": "1721e6ed79077492d2864857d1e6b276d5d6046248c676f7ccb647ba0990ddf0"
     },
     "npc-assets-validation.json": {
-      "bytes": 2342,
-      "sha256": "160d9eea32c53be0ed704e9cacb165ee26c77ad849278bec65bf74be5735e129"
+      "bytes": 2641,
+      "sha256": "cee0eb2a61544f70e54ace5da97ba910b58f1991a2970e9575c2c6d2a0a65b50"
     },
     "npc-assets.js": {
-      "bytes": 26506,
-      "sha256": "7edd83e14a685d6e4d79b7332f9c8ec92653aa57d6ff6f7d3f330a838bfdedd9"
+      "bytes": 31102,
+      "sha256": "88f67989590941e524a13631b2661eecae71b867137d9f4d6afb84189d631163"
     },
     "npc-assets.json": {
-      "bytes": 26487,
-      "sha256": "8826eb5ef7f5d1240647ed87d5b072afea89ef7a5fcaffd474e476f8c34da865"
+      "bytes": 31083,
+      "sha256": "522a76adb31fa7becd7cb4dbb914032204bc4301d6fff95913d0f31d8e537b11"
     },
     "npc/16.png": {
       "bytes": 13106,
@@ -388,6 +388,22 @@
     "world.json": {
       "bytes": 624018,
       "sha256": "9ec3b77d9fd4fb064e8f9073196bceb957ace727e3d69167a8fc483b2f755c95"
+    },
+    "gameplay/149.png": {
+      "bytes": 300475,
+      "sha256": "15948168d66f87137095dab06969131f0eeaa2deae0fa697ef7a9f51d501a075"
+    },
+    "gameplay/201.png": {
+      "bytes": 325379,
+      "sha256": "a120bce81b2264da7eafe081741504b0641d71d365c3f01354fe67d7f1df54d9"
+    },
+    "gameplay/252.png": {
+      "bytes": 329131,
+      "sha256": "0bcd26239b6c599f3b45cbeb9ac9d573c47d3fc1e3c0c703be78fb568bac8d1f"
+    },
+    "npc/210.png": {
+      "bytes": 23295,
+      "sha256": "bd459de3f6e35a8eced2620b85369c89c13dafada50d006560dc73b3c49f841d"
     }
   }
 }

@@ -40,4 +40,6 @@ T562 /Users/jun/.codex/worktrees/t562/lrmm-web、codex/t562-quest-action-model�
 
 T555(0c11fdd→1148754)、T556(e33991b→e06b942)、T557(88bd08d→8ba11f2)、T558(a3f8fb1→7a6808d)均停工、集成且各限定子范围主验。T555独有20文件已核并复制var/milestone-archives/t555/source-assets，T556独有单元日志已逐字复制var/milestone-archives/t556/unit；T557/T558无必需独有var。本里程碑已核精确独有提交/完整binary patch等价/无未保存成果，verified Git bundle归档var/milestone-archives/t555-558后清四树、临时分支及附件，evidence/t555-558-worktree-cleanup.json。保留root、待验T559及活跃T560/T561/T562树；保留main/root与用户分支，不推送或改历史。
 
-T563 活跃于 /Users/jun/.codex/worktrees/t563/lrmm-web，基线8e61084，仅NPC210与任务怪物149/201/252资源映射/构建和指定测试；自己的var产物，不能写主缓存或操作实服。T564 活跃于 /Users/jun/.codex/worktrees/t564/lrmm-web，同基线，仅新增QuestActionSession与专项单元；root负责公共接线和验收。两任务均不得在T560实服冻结期间集成。
+T563 已停工，e8c1a36→b7e3c2a已集成于 /Users/jun/.codex/worktrees/t563/lrmm-web，基线8e61084，仅NPC210与任务怪物149/201/252资源映射/构建和指定测试；自己的var产物，不能写主缓存或操作实服。T564 活跃于 /Users/jun/.codex/worktrees/t564/lrmm-web，同基线，仅新增QuestActionSession与专项单元；root负责公共接线和验收。两任务均不得在T560实服冻结期间集成。
+
+T563 root39专项20.373s无skip通过；主NPC/怪物缓存重建与原源证所有SHA一致，旧7NPC/15怪物完整actor/PNG不变。manifest定向更新，独有67文件已校验归档var/milestone-archives/t563/source-assets（manifest列66项加自身）。实际显示/任务玩法仍待验，保留树。
