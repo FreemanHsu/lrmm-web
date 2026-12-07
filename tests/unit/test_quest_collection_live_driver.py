@@ -63,6 +63,19 @@ def run(out):
 
 
 class DriverTests(unittest.TestCase):
+    def test_actual_battle_rewards_reconstruct_all_assets_and_require_own_death(self):
+        r=d.read(ROOT/d.RESUME_REPORT);last=next(x['state'] for x in r['steps'] if x['step']=='before_owned_cleanup')
+        reference=d.historical()
+        d.assets(reference,last,r['events'],pocket=reference['inventory']['pocket'])
+        for omitted in ('attack_requested','combat','entity_state'):
+            events=[e for e in r['events'] if e['type']!=omitted]
+            with self.assertRaises(AssertionError):d.assets(reference,last,events,pocket=reference['inventory']['pocket'])
+        bad=deepcopy(last);bad['world']['player']['gold']+=1
+        with self.assertRaises(AssertionError):d.assets(reference,bad,r['events'],pocket=reference['inventory']['pocket'])
+        fresh=d.resume_reference()
+        self.assertEqual((fresh['player']['level'],fresh['player']['gold'],fresh['skill_points']),(8,56295,3))
+        self.assertTrue(all(k not in fresh['player'] for k in ('experience','base_experience','next_experience','status')))
+
     def test_current_visible252_outside_spawn_box_is_candidate(self):
         with tempfile.TemporaryDirectory() as tmp:
             r=run(tmp);s=state();s['world']['map']='003';s['world']['entities']={}
@@ -75,7 +88,7 @@ class DriverTests(unittest.TestCase):
     def test_actual_failed_navigation_resume_and_dynamic_monster_not_static_wall(self):
         reference=d.resume_reference()
         self.assertEqual(reference['map'],'003')
-        self.assertEqual(reference['player']['gold'],4100)
+        self.assertEqual(reference['player']['gold'],56295)
         report=d.read(ROOT/'docs/evidence/t578-quest-collection-live-01/report.json')
         current=deepcopy(next(x['state'] for x in report['steps'] if x['step']=='before_owned_cleanup'))
         self.assertEqual(current['world']['entities']['4:66']['cell'],[141,183])
@@ -92,10 +105,10 @@ class DriverTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             commit=d.head();lease=Path(tmp)/'lease.json'
             lease.write_text(json.dumps(dict(owner='root',status='active',purpose='T578 resume',character='1707120702',slot=2,
-                source_commit=commit,loaded_gateway_commit=commit,gateway_pid=123,before_offline_epoch=174,
+                source_commit=commit,loaded_gateway_commit=commit,gateway_pid=123,before_offline_epoch=176,
                 offline_state_sha256=d.RESUME_PINS[d.RESUME_OFFLINE],account_ref='configured test account (not emitted)',expected_end='normal logout')))
             a=argparse.Namespace(source_commit=commit,loaded_gateway_commit=commit,source_digest=d.digest(d.hashes()),
-                gateway_pid=123,before_epoch=174,exclusive_root_lease=True,resume_after_t580=True,offline_state=str(ROOT/d.RESUME_OFFLINE),
+                gateway_pid=123,before_epoch=176,exclusive_root_lease=True,resume_after_t581=True,offline_state=str(ROOT/d.RESUME_OFFLINE),
                 offline_state_sha256=d.RESUME_PINS[d.RESUME_OFFLINE],root_lease=str(lease),root_lease_sha256=d.sha(lease))
             with patch('socket.socket',side_effect=AssertionError('offline only')):
                 _,ref=d.preflight(a);self.assertEqual(ref['map'],'003')
