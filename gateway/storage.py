@@ -40,6 +40,18 @@ def storage_item_request(npc, action, slot, count):
     return struct.pack('<BBBBBH', 0xf7, npc, 4, action, slot, count)
 
 
+def storage_pet_request(npc, action, slot):
+    """1 deposits a pocket pet; 2 withdraws; 3 reads storage detail.
+
+    Slots are source addresses, independent of purchased capacity. The server
+    selects the destination; ownership and eligibility belong to the caller.
+    """
+    npc = _integer(npc, 63, 'NPC index')
+    action = _integer(action, 3, 'pet action', 1)
+    slot = _integer(slot, 19 if action == 1 else 59, 'pet source slot')
+    return bytes((0xf7, npc, 6, action, slot))
+
+
 def storage_gold_request(npc, action, amount):
     """1 deposits carried gold; 2 withdraws stored gold (T509).
 
