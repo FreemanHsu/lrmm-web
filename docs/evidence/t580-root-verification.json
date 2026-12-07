@@ -1,0 +1,197 @@
+{
+  "status": "partial_actual003_movement_and_recovery_no_collection",
+  "source_commit": "f2dc0d15f40ae83aa19fb2d3576f5a857773c43f",
+  "report_sha256": "a200edea75d8fd6265b1cb8214a408cf293774877bc00d2ef222d30d156e68b9",
+  "terminal_sha256": "f8a3026d248c9e5fc6360009a99d5f594a191d3fcb8055577915d2d3c8cf8b21",
+  "actual_game_server": true,
+  "actual_browser": true,
+  "source_files_checked": 214,
+  "tracked_equal_git": 155,
+  "loaded_static_files": 86,
+  "raw_non_auth_packets": 129,
+  "raw_sha256": "d6e467d58f64a34bd87fad3844e2b49e791c4a5aa4feb7240973402825867a3c",
+  "actual_entries": [
+    {
+      "map": "003",
+      "cell": [
+        140,
+        180
+      ]
+    },
+    {
+      "map": "003",
+      "cell": [
+        148,
+        156
+      ]
+    }
+  ],
+  "unique_actual_move_replies": 5,
+  "full_original_assets_unchanged": true,
+  "normal_recovery_verified": true,
+  "terminal": {
+    "epoch": 174,
+    "retry": 1,
+    "closed_attempt": 173,
+    "map": "003",
+    "cell": [
+      148,
+      156
+    ]
+  },
+  "observed_resource252": [
+    {
+      "epoch": 172,
+      "entity": {
+        "key": "4:261",
+        "resource": 252,
+        "cell": [
+          142,
+          178
+        ],
+        "target": null,
+        "level": 3,
+        "hp": 20,
+        "max_hp": 20,
+        "entry_generation": 4
+      }
+    },
+    {
+      "epoch": 172,
+      "entity": {
+        "key": "4:254",
+        "resource": 252,
+        "cell": [
+          127,
+          197
+        ],
+        "target": null,
+        "level": 3,
+        "hp": 19,
+        "max_hp": 19,
+        "entry_generation": 9
+      }
+    },
+    {
+      "epoch": 172,
+      "entity": {
+        "key": "4:249",
+        "resource": 252,
+        "cell": [
+          142,
+          198
+        ],
+        "target": null,
+        "level": 3,
+        "hp": 19,
+        "max_hp": 19,
+        "entry_generation": 11
+      }
+    },
+    {
+      "epoch": 172,
+      "entity": {
+        "key": "4:249",
+        "resource": 252,
+        "cell": [
+          142,
+          198
+        ],
+        "target": [
+          145,
+          199
+        ],
+        "level": 3,
+        "hp": 19,
+        "max_hp": 19,
+        "entry_generation": 11
+      }
+    },
+    {
+      "epoch": 172,
+      "entity": {
+        "key": "4:254",
+        "resource": 252,
+        "cell": [
+          127,
+          197
+        ],
+        "target": [
+          126,
+          199
+        ],
+        "level": 3,
+        "hp": 19,
+        "max_hp": 19,
+        "entry_generation": 9
+      }
+    },
+    {
+      "epoch": 172,
+      "entity": {
+        "key": "4:261",
+        "resource": 252,
+        "cell": [
+          142,
+          178
+        ],
+        "target": [
+          141,
+          178
+        ],
+        "level": 3,
+        "hp": 20,
+        "max_hp": 20,
+        "entry_generation": 4
+      }
+    },
+    {
+      "epoch": 172,
+      "entity": {
+        "key": "4:261",
+        "resource": 252,
+        "cell": [
+          141,
+          178
+        ],
+        "target": [
+          137,
+          181
+        ],
+        "level": 3,
+        "hp": 20,
+        "max_hp": 20,
+        "entry_generation": 4
+      }
+    },
+    {
+      "epoch": 172,
+      "entity": {
+        "key": "4:257",
+        "resource": 252,
+        "cell": [
+          153,
+          128
+        ],
+        "target": null,
+        "level": 3,
+        "hp": 20,
+        "max_hp": 20,
+        "entry_generation": 26
+      }
+    }
+  ],
+  "limits": [
+    "No attack, random drop, pickup or new SQL acceptance.",
+    "Driver reason no_current_resource252_in_finite_search describes rejected candidates: actual252 existed outside hardcoded spawn box. Do not infer server unavailability."
+  ],
+  "process": {
+    "gateway_pid": 43876,
+    "verified_offline_before_sigterm": true,
+    "wrapper_exit": 143,
+    "all_five_ports_free": true
+  },
+  "root_inspected_screenshots": [
+    "02-recovered.png"
+  ]
+}

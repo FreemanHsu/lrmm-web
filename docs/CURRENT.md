@@ -5,7 +5,11 @@
 ## 仓库、授权与操作权
 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client，HEAD以Git为准；main143063a保留，无remote。root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作权。所有测试服虚拟资产已授权，无须逐笔询问；不现实付费、不删除重置存档、不改DB/服务端/GM规则、不影响无关玩家、不公开服务。每里程碑清理已停工/集成/验收且必要产物已归档的工作树与临时分支；核精确独有提交、完整补丁等价及独有var，不仅看祖先关系。
 
-## 当前实际：offline171（T578有限采集01失败后已关闭）
+## 当前实际：offline174（T580限定移动与恢复完成，无采集）
+
+T580冻结f2dc0d1：fresh171→172新66实际003[140,180]，5次真实75至[148,156]；一次resync关闭attempt172，新173完整66/68/43确认003[148,156]/任务1=1/全部资产不变；正常logout关闭173→offline174/retry1。零attack/pickup，脚本报partial/no_current_resource252_in_finite_search。root核214源/155Git/129原包及恢复截图，evidence/t580-root-verification.json。实际事件中252曾在142178等位置，但被driver固定出生框排除；不得以此说服务器没有任务怪。下一次按当前可见实体选择而非出生框。自有43876已在offline后停止，wrapper143、五端口free、lease released。
+
+以下T578为此前失败记录（非当前epoch）：
 
 T578冻结855757e：fresh168→169新66确认057[169,89]，正常B0新003[23,179]/public170，18次真实75移动；随后脚本额外三格避怪门禁因resource5走近旧路径中止，零攻击/拾取/恢复。实际最后75为003[142,182]→[140,180]，最终保存落点待下一新66核，不能用旧player.cell23,179或target冒充存档坐标。全部原资产/HP22/GP4100/任务1=1不变；正常logout关闭attempt169→offline171/retry0。root源/静态/18wire/327非认证包/完整前后资产已核，evidence/t578-root-verification.json。自有43163在offline后SIGTERM、wrapper143、五端口free，lease released，无网关。
 
@@ -51,3 +55,5 @@ T578 a9273e5/91eff79已顺序集成2ba6a55/b09fb76，root16纯测试通过；T57
 T578实际01未通过采集，失败是driver额外动态3格避让与已发送路径混用，非已证生产寻路故障；原生路径142182→141181→140180 statusok，普通resource5当前141183触发。下一次取消driver额外怪物距离禁行，保留原地图碰撞/门禁、当前目标绑定和半血停止；从当前003新66恢复继续，不重走057。root归档失败后准备有限续跑修正，不停止总目标。
 
 T580 root已为现有driver增加只接受T578证据的offline171续跑，初始新66要求003与最后实际native段一致；去除额外动态避怪墙，保留原地图与半血门禁。待18专项后冻结新HEAD，root唯一实跑；其它agent停工，T578树仍待最终验收。
+
+T580实际partial已归档，已确认新003保存/五次移动/真实恢复；仍无攻击/随机/拾取。下一步去除driver固定出生框筛选，按当前resource252+entry代次+距离/native路径选择，从offline174/003148156继续。保留半血与有限预算，未把任何未完成项排除。
