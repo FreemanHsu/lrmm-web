@@ -1,0 +1,200 @@
+{
+  "milestone": "T416 skill allocation implementation/Chrome acceptance, not overall feature live completion",
+  "utc": "2026-12-07T11:55:57.041858+00:00",
+  "tasks": [
+    {
+      "task": "t410",
+      "path": "/Users/jun/.codex/worktrees/t410/lrmm-web",
+      "branch": "codex/t410-new-growth-hero",
+      "original_commit": "ac2f56048f00ba5c0672b1035d61a4143176b00c",
+      "integrated_commit": "52ac5e4b92e7236fc5c0ad5b555529750d8ebea5",
+      "patch_sha256": "cbb7e73b99106dc2542436fb59ecbf2a56c25f17b019503d0044693405325fe1",
+      "clean": true,
+      "stopped": true,
+      "var_files": [],
+      "removed": true
+    },
+    {
+      "task": "t411",
+      "path": "/Users/jun/.codex/worktrees/t411/lrmm-web",
+      "branch": "codex/t411-skill-allocation-intent",
+      "original_commit": "b25da78e8f517c9e4b777e4f5feb325a336ec57f",
+      "integrated_commit": "44add282660b5f8b0f1d1fe827aaac10056f307d",
+      "patch_sha256": "75b681cbdb4c0baa8d5a4f2874e0250b409eb6f126e20be105d044b21bff52d6",
+      "clean": true,
+      "stopped": true,
+      "var_files": [],
+      "removed": true
+    },
+    {
+      "task": "t413",
+      "path": "/Users/jun/.codex/worktrees/t413/lrmm-web",
+      "branch": "codex/t413-skill-allocation-ui",
+      "original_commit": "bb360822be1bab77d5eacd23e61ddd478e75c432",
+      "integrated_commit": "80521a24a33a502cfbc2141067b27459056f46e1",
+      "patch_sha256": "eaeea5de04f7815b0cad34c7e4a8bec37a88113abe8444d0d00ad2432375c7f8",
+      "clean": true,
+      "stopped": true,
+      "var_files": [],
+      "removed": true
+    },
+    {
+      "task": "t414",
+      "path": "/Users/jun/.codex/worktrees/t414/lrmm-web",
+      "branch": "codex/t414-skill-allocation-session",
+      "original_commit": "c56a5cdbdcfff7fd64c0a2b765a233c50bf3cf74",
+      "integrated_commit": "d1173dc4889deece6a935281d594a78c267af114",
+      "patch_sha256": "0fc8a3355cccb1e3fb4dcc20c6051bac371fc81a0b6010080e97f1fca8e0b876",
+      "clean": true,
+      "stopped": true,
+      "var_files": [],
+      "removed": true
+    },
+    {
+      "task": "t415",
+      "path": "/Users/jun/.codex/worktrees/t415/lrmm-web",
+      "branch": "codex/t415-beginner-growth",
+      "original_commit": "38ff4b0a3c8cea702015a427ec695640e648504b",
+      "integrated_commit": "69d269bd51c4d6402e7ecd2ca3f3ace3a1307d8a",
+      "patch_sha256": "b1b40e8c45318325ed63a32335efb6dba423e2bda1995079e50ed1c49519be33",
+      "clean": true,
+      "stopped": true,
+      "var_files": [],
+      "removed": true
+    },
+    {
+      "task": "t417",
+      "path": "/Users/jun/.codex/worktrees/t417/lrmm-web",
+      "branch": "codex/t417-skill-allocation-browser",
+      "original_commit": "973270aa1d3e7543ca71976e7c6258c6104b6103",
+      "integrated_commit": "1f67852ab841bccddb7bbe069d0f28b98b5c02d4",
+      "patch_sha256": "b4b4deaaea979a4d3a9352c9818d8a426e5cb9bc24374b478c0f3a709f91ca62",
+      "clean": true,
+      "stopped": true,
+      "var_files": [
+        {
+          "source": "/Users/jun/.codex/worktrees/t417/lrmm-web/var/t417-skill-allocation-browser-01/01-desktop-skill-preview.png",
+          "archive": "docs/evidence/t417-skill-allocation-browser-01/01-desktop-skill-preview.png",
+          "sha256": "1112b92ea40d1cb5be2610215d80f6f0d4d26abba51bb19d81bad4c1be9da89b"
+        },
+        {
+          "source": "/Users/jun/.codex/worktrees/t417/lrmm-web/var/t417-skill-allocation-browser-01/report.json",
+          "archive": "docs/evidence/t417-skill-allocation-browser-01/report.json",
+          "sha256": "6bd75f888303d59c8e2d999139a10a0fdbdc70be14d8ee2bf9f6e675664cef71"
+        },
+        {
+          "source": "/Users/jun/.codex/worktrees/t417/lrmm-web/var/t417-skill-allocation-browser-01/02-46-projection-still-pending.png",
+          "archive": "docs/evidence/t417-skill-allocation-browser-01/02-46-projection-still-pending.png",
+          "sha256": "4216a5fd74c55b4bc16a186209f5840befa2385d5f7810eaca57f17735f85627"
+        },
+        {
+          "source": "/Users/jun/.codex/worktrees/t417/lrmm-web/var/t417-skill-allocation-browser-01/03-sse-confirmed-before-http.png",
+          "archive": "docs/evidence/t417-skill-allocation-browser-01/03-sse-confirmed-before-http.png",
+          "sha256": "2e1f14324af4389f61301c3263d095e9a8d15e707dd10630318c5d1dc5ee35dc"
+        },
+        {
+          "source": "/Users/jun/.codex/worktrees/t417/lrmm-web/var/t417-skill-allocation-browser-01/failure.png",
+          "archive": "docs/evidence/t417-skill-allocation-browser-01/failure.png",
+          "sha256": "b3156d98ee634006a504ab8491d3fb96736cb334208bf774a423f08737335231"
+        },
+        {
+          "source": "/Users/jun/.codex/worktrees/t417/lrmm-web/var/t417-skill-allocation-browser-02/01-desktop-skill-preview.png",
+          "archive": "docs/evidence/t417-skill-allocation-browser-02/01-desktop-skill-preview.png",
+          "sha256": "19e0234e2a7f3fc344a406826486147dad715c8d7e30fb63cdb9704bd0a4f3bc"
+        },
+        {
+          "source": "/Users/jun/.codex/worktrees/t417/lrmm-web/var/t417-skill-allocation-browser-02/report.json",
+          "archive": "docs/evidence/t417-skill-allocation-browser-02/report.json",
+          "sha256": "1eb00ab26efd7d3bf727b793db6b01242c61d2268713decf8b57447230d57483"
+        },
+        {
+          "source": "/Users/jun/.codex/worktrees/t417/lrmm-web/var/t417-skill-allocation-browser-02/test-source.py",
+          "archive": "docs/evidence/t417-skill-allocation-browser-02/test-source.py",
+          "sha256": "5b6caec90a991a96d89ed98d5824c0a6240389a4dcfc5faa393fd28daafaac40"
+        },
+        {
+          "source": "/Users/jun/.codex/worktrees/t417/lrmm-web/var/t417-skill-allocation-browser-02/05-narrow-unknown-readonly.png",
+          "archive": "docs/evidence/t417-skill-allocation-browser-02/05-narrow-unknown-readonly.png",
+          "sha256": "7b8451063f198316d77318dc4c368763fd072fb4ae8aab54be855fa93e8bd62e"
+        },
+        {
+          "source": "/Users/jun/.codex/worktrees/t417/lrmm-web/var/t417-skill-allocation-browser-02/02-46-projection-still-pending.png",
+          "archive": "docs/evidence/t417-skill-allocation-browser-02/02-46-projection-still-pending.png",
+          "sha256": "3f78ec3dbe44bb7717d02fb516b5fa7e2950181772e83c3791899ac640b120de"
+        },
+        {
+          "source": "/Users/jun/.codex/worktrees/t417/lrmm-web/var/t417-skill-allocation-browser-02/03-sse-confirmed-before-http.png",
+          "archive": "docs/evidence/t417-skill-allocation-browser-02/03-sse-confirmed-before-http.png",
+          "sha256": "fc5f8c4af26a573e9e81bcc1e499ec737da254287ff1ef74cad49420ad36bf12"
+        },
+        {
+          "source": "/Users/jun/.codex/worktrees/t417/lrmm-web/var/t417-skill-allocation-browser-02/failure.png",
+          "archive": "docs/evidence/t417-skill-allocation-browser-02/failure.png",
+          "sha256": "07f1595ee2ae95ebb377d833019f6a007c261448a9835777b30fc040f3e69d64"
+        },
+        {
+          "source": "/Users/jun/.codex/worktrees/t417/lrmm-web/var/t417-skill-allocation-browser-02/04-narrow-capped-preview.png",
+          "archive": "docs/evidence/t417-skill-allocation-browser-02/04-narrow-capped-preview.png",
+          "sha256": "5725c0e6184dfb773157416c5dc33df987abb0294cca89d91f17980180956416"
+        },
+        {
+          "source": "/Users/jun/.codex/worktrees/t417/lrmm-web/var/t417-skill-allocation-browser-03/01-desktop-skill-preview.png",
+          "archive": "docs/evidence/t417-skill-allocation-browser-03/01-desktop-skill-preview.png",
+          "sha256": "0e30cfd0b5931813229affbe15b9feb5ee6127a4594424ed3cb2818df0485038"
+        },
+        {
+          "source": "/Users/jun/.codex/worktrees/t417/lrmm-web/var/t417-skill-allocation-browser-03/report.json",
+          "archive": "docs/evidence/t417-skill-allocation-browser-03/report.json",
+          "sha256": "890535640e9a271f0a65dc600f2f1af6954c85232747507f80aae0e04c9b1c31"
+        },
+        {
+          "source": "/Users/jun/.codex/worktrees/t417/lrmm-web/var/t417-skill-allocation-browser-03/test-source.py",
+          "archive": "docs/evidence/t417-skill-allocation-browser-03/test-source.py",
+          "sha256": "cf7cde617520c694f83a0f03138e293ca03d9eb618088a86cddc2702912adbf0"
+        },
+        {
+          "source": "/Users/jun/.codex/worktrees/t417/lrmm-web/var/t417-skill-allocation-browser-03/05-narrow-unknown-readonly.png",
+          "archive": "docs/evidence/t417-skill-allocation-browser-03/05-narrow-unknown-readonly.png",
+          "sha256": "5789e504ca036454344d6d6b918810908a5c15982a574c601a66e5847e2163e8"
+        },
+        {
+          "source": "/Users/jun/.codex/worktrees/t417/lrmm-web/var/t417-skill-allocation-browser-03/02-46-projection-still-pending.png",
+          "archive": "docs/evidence/t417-skill-allocation-browser-03/02-46-projection-still-pending.png",
+          "sha256": "b787a9e63e0d02202d13f5ab4daa6b6f29149881bce624dd2f748d0e4331e1f8"
+        },
+        {
+          "source": "/Users/jun/.codex/worktrees/t417/lrmm-web/var/t417-skill-allocation-browser-03/03-sse-confirmed-before-http.png",
+          "archive": "docs/evidence/t417-skill-allocation-browser-03/03-sse-confirmed-before-http.png",
+          "sha256": "b6a597073e44d620eded8d72f3bf2101a509c09d562036ba117e1f534318dd0b"
+        },
+        {
+          "source": "/Users/jun/.codex/worktrees/t417/lrmm-web/var/t417-skill-allocation-browser-03/04-narrow-capped-preview.png",
+          "archive": "docs/evidence/t417-skill-allocation-browser-03/04-narrow-capped-preview.png",
+          "sha256": "842d37e772db233f957aa4d6990ad9073aed24fc36fbdd1ac59b0bd8c2198883"
+        }
+      ],
+      "removed": true
+    },
+    {
+      "task": "t418",
+      "path": "/Users/jun/.codex/worktrees/t418/lrmm-web",
+      "branch": "codex/t418-first-skill",
+      "original_commit": "6d0bc165c5648edcf73c544c47252afc06d9f521",
+      "integrated_commit": "2019d1ef7d0aa9f4232fa5a8ea296e2eb560e2db",
+      "patch_sha256": "4e589fb1a00089ecc3f17bb24e1819fc210f09703df7b79be4aedce46371957f",
+      "clean": true,
+      "stopped": true,
+      "var_files": [],
+      "removed": true
+    }
+  ],
+  "bundle": "var/milestone-archives/t416/accepted-task-branches.bundle",
+  "bundle_sha256": "34da23263d0163eaa37d116430fab0f3268e31be88de4cfe4ac8b14e58e8679e",
+  "bundle_verified": true,
+  "preserved": [
+    "main",
+    "codex/1707-complete-client",
+    "codex/t419-growth-reentry"
+  ],
+  "reason": "T419 active; main/current user branches retained; all removed tasks stopped, patch-equivalent integrated, clean, necessary var archived"
+}
