@@ -185,7 +185,7 @@ Session on_change只当前owner投影selection.creation_operation；HTTP waiter 
 T206明确record30=1需要NPC复活而非放宽召唤：单只9F→BE/A4，A4将已有口袋projection状态置0、HP/MP=max而不伪造67；该流程尚未实现，当前variant0门禁保持。旧重要宠物不得用于腾位或试错。
 
 ## T203/204 NPC资源命名空间
-GameplayUI kind5仅查`npc:<resource>`，kind0/1/2/4保留怪物/宠物数字key，kind3/未知不得误用同号怪物包。NPC_ASSETS独立生成与页面加载，当前仅审核383→np028；图集dy已含原y-7。1方向/12×50ms+明确首帧循环hold3000ms，理想25ms逻辑模型；初相/墙钟补步与Windows活动显示模式未验。新资源必须依据原Nxxxx.sct/图像映射审核，不用怪物catalog推NPC。
+GameplayUI kind5仅查`npc:<resource>`，kind0/1/2/4保留怪物/宠物数字key，kind3/未知不得误用同号怪物包。NPC_ASSETS独立生成与页面加载，当前审核383→np028及16/17/28→np003（T265）；图集dy已含原y-7。均1方向，383为12×50ms、三名np003为16×50ms，另加明确首帧循环hold3000ms，理想25ms逻辑模型；初相/墙钟补步与Windows活动显示模式未验。新资源必须依据原Nxxxx.sct/图像映射审核，不用怪物catalog推NPC。
 
 T214/T211部署+T213原字节支持383仅choice1菜单，choices空。read_only指无资产/任务/地图调用，Lua仍写name/req全局；不声称VM直接观测。choice2含复合奖励及存档/切图，绝非283免费传送权限。复用原通用范围/身份/取消/恢复，不新增自定等级或地图规则。
 

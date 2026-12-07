@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline, explicit-root NPC art builder; verified registry currently contains 383.
+"""Offline, explicit-root NPC art builder for reviewed NPC16/17/28/383.
 
 Pure mapping/validation imports need neither Pillow nor resource configuration.
 Adding an NPC requires reviewed SCT/INA/AN fingerprints, not a monster-ID fallback.
@@ -20,9 +20,23 @@ from research_core_icons import an_frames
 
 PROFILE = '1707-npc-original-rgb555-v1'
 EXE_SHA256 = '666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a'
+NP003_FILES = {
+    'data/sprite/np003.ina': '54f471c1034d20bc4b91e6389fb35ea2728084f491ec55fdc3c0b06e8d52803d',
+    'data/sprite/np003.an': '3b7b36d5eaac871ed924999c3e45a38a0d31ce5cf6fc4e2ad09c9992cbd778c8',
+}
 VERIFIED = {
+    16: {'sprite': 3, 'menu_type': 4, 'files': {
+        'data/script/N0016.sct': '188286fd7d8d33474513f5ebb04b2c50aa48fe176c8ff50cea2329d443178914',
+        **NP003_FILES}},
+    17: {'sprite': 3, 'menu_type': 4, 'files': {
+        'data/script/N0017.sct': 'a3118879511c898cc9805bd878e4111d60b79703b2903cde875d2de6e254b93e',
+        **NP003_FILES}},
+    28: {'sprite': 3, 'menu_type': 4, 'files': {
+        'data/script/N0028.sct': 'fde02623c2873603aaf4d7ef114ccdf7e1b8c8e643b7dbefd05eeecd3c5a3e6b',
+        **NP003_FILES}},
     383: {
         'sprite': 28,
+        'menu_type': 51,
         'files': {
             'data/script/N0383.sct': 'abde6e37c8ec50328b3ef4c765337ac2730650a5787e14a3748cf3e36f9dc33a',
             'data/sprite/np028.ina': 'deb35987a9b282173593f307f4f080aebf25ce4d750cfcb66ad1e4980ada63f6',
@@ -31,7 +45,7 @@ VERIFIED = {
     },
 }
 LIMITATIONS = [
-    'Only NPC383/np028 is reviewed; other NPCs require registry evidence.',
+    'Only NPC16/17/28 (np003) and NPC383 (np028) art is reviewed; no service authorization implied.',
     'RGB555 source-color export; active Windows display-mode equivalence unverified.',
     'Timing is the ideal 25ms logical-tick model, not a Windows runtime capture.',
     'Initial phase, wall-clock stalls/catch-up and GetTickCount wrap are not reproduced.',
@@ -55,14 +69,26 @@ def npc_key(resource):
 def parse_npc(data, resource):
     npc_key(resource)
     lines = crypt(data, 123, TABLE[500]).decode('gb18030').splitlines()
-    require(len(lines) == 1, 'Expected one NPC SCT row')
+    require(lines, 'Missing NPC SCT header')
     row = lines[0].split('\t')
     require(len(row) == 7 and int(row[0]) == resource, 'NPC SCT identity/shape mismatch')
     values = [int(row[i]) for i in (2, 3, 4, 5, 6)]
     require(0 <= values[0] < 1000, 'Invalid NPC sprite')
     require(all(0 <= v <= 255 for v in values[1:]), 'Invalid NPC byte field')
+    # T227/T265 reviewed layouts only. Never silently discard trailing text or
+    # infer a service policy from an art registry entry.
+    menu_type, body_count = values[3:]
+    text_rows = [line.split('\t') for line in lines[1:]]
+    require(all(len(r) == 7 and r[1:] == [''] * 6 for r in text_rows),
+            'Invalid NPC SCT text row')
+    if menu_type == 4:
+        require(len(text_rows) == body_count + 1, 'NPC SCT body/menu count mismatch')
+    else:
+        require(menu_type == 51 and body_count == 0 and not text_rows,
+                'Unsupported NPC SCT layout')
     return dict(resource=resource, name=row[1], sprite=values[0],
-                loop_delay_flag=values[1], raw_fields=row)
+                loop_delay_flag=values[1], raw_field4=values[2], menu_type=menu_type,
+                body_count=body_count, raw_fields=row)
 
 
 def verify_exe(data):
@@ -177,7 +203,8 @@ def compile_actor(meta, ina, banks):
     return actor, atlas
 
 
-def build_npc_assets(client_root, output_dir, resources=(383,)):
+def build_npc_assets(client_root, output_dir, resources=None):
+    resources = tuple(VERIFIED) if resources is None else tuple(resources)
     client_root, output_dir = Path(client_root).resolve(), Path(output_dir).resolve()
     require(output_dir != client_root and client_root not in output_dir.parents and
             output_dir not in client_root.parents, 'Output overlaps original client')
@@ -195,6 +222,7 @@ def build_npc_assets(client_root, output_dir, resources=(383,)):
             require(hashes[name] == registry['files'][name], f'Changed source: {name}')
         meta = parse_npc(blobs[f'data/script/N{resource:04d}.sct'], resource)
         require(meta['sprite'] == registry['sprite'], 'NPC sprite mapping changed')
+        require(meta['menu_type'] == registry['menu_type'], 'NPC menu type changed')
         ina = parse_ina_bytes(blobs[f"data/sprite/np{meta['sprite']:03d}.ina"])
         names = {ina['names'][i] for i, enabled in enumerate(ina['enabled']) if enabled}
         require(all(f'data/sprite/{name}.an' in blobs for name in names), 'Unreviewed NPC layer source')
@@ -223,7 +251,7 @@ def main():
     parser.add_argument('--output-dir', type=Path, required=True)
     parser.add_argument('--resource', type=int, action='append')
     args = parser.parse_args()
-    result = build_npc_assets(args.client_root, args.output_dir, args.resource or (383,))
+    result = build_npc_assets(args.client_root, args.output_dir, args.resource)
     print(json.dumps({k: dict(source=v['source'], textures=len(v['textures']), directions=v['directions'])
                       for k, v in result.items()}))
 

@@ -9,12 +9,16 @@ class NpcMappingTests(unittest.TestCase):
     def test_namespaced_identity_and_reviewed_scope(self):
         self.assertEqual(npc_key(383), 'npc:383')
         self.assertEqual(VERIFIED[383]['sprite'], 28)
-        self.assertEqual(set(VERIFIED), {383})
+        self.assertEqual(set(VERIFIED), {16,17,28,383})
+        for resource in (16,17,28):
+            self.assertEqual(npc_key(resource), f'npc:{resource}')
+            self.assertEqual((VERIFIED[resource]['sprite'], VERIFIED[resource]['menu_type']), (3,4))
         for bad in [True, 0, -1, '383', 10000]:
             with self.assertRaises(ValueError):
                 npc_key(bad)
-        with self.assertRaisesRegex(ValueError, 'Unreviewed'):
-            build_npc_assets('/does-not-exist', '/tmp/npc-not-written', [384])
+        for resource in (384,1348,1420):
+            with self.assertRaisesRegex(ValueError, 'Unreviewed'):
+                build_npc_assets('/does-not-exist', '/tmp/npc-not-written', [resource])
 
     def test_import_does_not_load_pillow_or_configuration(self):
         # Execute module with an import guard even if the suite already loaded PIL.
@@ -34,6 +38,23 @@ class NpcMappingTests(unittest.TestCase):
         for row in ["384\t名字\t28\t5\t0\t51\t0", "383\t名字\t28"]:
             with self.assertRaises(ValueError):
                 parse_npc(crypt(row.encode("gb18030"), 123, TABLE[500]), 383)
+
+    def test_type4_multiline_header_keeps_name_and_type(self):
+        row = '28\t恢复宠物\t3\t5\t0\t4\t1\r\n正文\t\t\t\t\t\t\r\n恢复宠物@合成\t\t\t\t\t\t\r\n'
+        meta = parse_npc(crypt(row.encode('gb18030'),123,TABLE[500]),28)
+        self.assertEqual((meta['resource'],meta['sprite'],meta['menu_type'],meta['body_count']), (28,3,4,1))
+        self.assertEqual(meta['name'], '恢复宠物')
+        self.assertEqual(meta['loop_delay_flag'], 5)
+
+    def test_multiline_rejects_missing_extra_or_malformed_rows(self):
+        header = '28\t恢复宠物\t3\t5\t0\t4\t1\r\n'
+        text = '正文\t\t\t\t\t\t\r\n'
+        for row in ('', header, header+text, header+text*3,
+                    header+text+'菜单\tBAD\t\t\t\t\t\r\n',
+                    header.replace('\t4\t1', '\t51\t1')+text*2,
+                    header.replace('\t4\t1', '\t2\t1')+text*2):
+            with self.subTest(row=row), self.assertRaises(ValueError):
+                parse_npc(crypt(row.encode('gb18030'),123,TABLE[500]),28)
 
     def fixture(self):
         layers = [dict(frame=-1, flags=0, raw_aux=[0,0,0], rotation=0, order=[i]*8) for i in range(8)]

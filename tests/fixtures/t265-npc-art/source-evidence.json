@@ -1,0 +1,1776 @@
+{
+  "scope": "Reviewed NPC art only, static evidence; no service/browser/Windows/live acceptance",
+  "resources": [
+    16,
+    17,
+    28,
+    383
+  ],
+  "source_sha256": {
+    "MixMaster.exe": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
+    "client-disassembly.txt": "baf6da4632682219be218b9c93bc0eec3509d4d57eb50c6ababb8c4647518f0e",
+    "data/script/N0016.sct": "188286fd7d8d33474513f5ebb04b2c50aa48fe176c8ff50cea2329d443178914",
+    "data/sprite/np003.ina": "54f471c1034d20bc4b91e6389fb35ea2728084f491ec55fdc3c0b06e8d52803d",
+    "data/sprite/np003.an": "3b7b36d5eaac871ed924999c3e45a38a0d31ce5cf6fc4e2ad09c9992cbd778c8",
+    "data/script/N0017.sct": "a3118879511c898cc9805bd878e4111d60b79703b2903cde875d2de6e254b93e",
+    "data/script/N0028.sct": "fde02623c2873603aaf4d7ef114ccdf7e1b8c8e643b7dbefd05eeecd3c5a3e6b",
+    "data/script/N0383.sct": "abde6e37c8ec50328b3ef4c765337ac2730650a5787e14a3748cf3e36f9dc33a",
+    "data/sprite/np028.ina": "deb35987a9b282173593f307f4f080aebf25ce4d750cfcb66ad1e4980ada63f6",
+    "data/sprite/np028.an": "2200f1a6b64b47886a9e94ec87f1f7fb0db690088aba238477d4f563aa5a9bc0"
+  },
+  "mappings": {
+    "npc:16": {
+      "metadata": {
+        "resource": 16,
+        "name": "合成助手",
+        "sprite": 3,
+        "loop_delay_flag": 5,
+        "raw_field4": 0,
+        "menu_type": 4,
+        "body_count": 8,
+        "raw_fields": [
+          "16",
+          "合成助手",
+          "3",
+          "5",
+          "0",
+          "4",
+          "8"
+        ]
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "names": [
+        "np003",
+        "Layer 2 ( image 없음 )",
+        "Layer 3 ( image 없음 )",
+        "Layer 4 ( image 없음 )",
+        "Layer 5 ( image 없음 )",
+        "Layer 6 ( image 없음 )",
+        "Layer 7 ( image 없음 )",
+        "Layer 8 ( image 없음 )"
+      ],
+      "strides": [
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "banks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "references": {
+        "0:0": [
+          {
+            "ina_step_offset": 496,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 0,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 570,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 0,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 644,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 0,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 718,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 0,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 792,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 1,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 866,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 1,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 940,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 1,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1014,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 1,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1088,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 2,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1162,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 2,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1236,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 2,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1310,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 2,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1384,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 3,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1458,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 3,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1532,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 3,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1606,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 3,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          }
+        ]
+      },
+      "an_frames": {
+        "np003": [
+          {
+            "bounds": [
+              -15,
+              -94,
+              39,
+              102
+            ],
+            "source_pixels_sha256": "95a5687f9b7df5d9997853f5fd520783446cb2368cea33c846ea5411eb9a981f",
+            "opaque_pixels": 2178
+          },
+          {
+            "bounds": [
+              -15,
+              -94,
+              37,
+              102
+            ],
+            "source_pixels_sha256": "705aeffd62d899ecea92fd9f739fc641241ae592fa9d2a3694e44bf94ce11f9e",
+            "opaque_pixels": 2171
+          },
+          {
+            "bounds": [
+              -15,
+              -94,
+              36,
+              102
+            ],
+            "source_pixels_sha256": "aaa0cdd2cae0ba98fe8dbf518c572a76e7350aeb3ee065be99ba89c96b5a3043",
+            "opaque_pixels": 2162
+          },
+          {
+            "bounds": [
+              -15,
+              -94,
+              37,
+              102
+            ],
+            "source_pixels_sha256": "f6c49f7bf266badfd400f46975f6fcab17cd07d2d6cf4aa2736f600fc9b998ae",
+            "opaque_pixels": 2171
+          }
+        ]
+      }
+    },
+    "npc:17": {
+      "metadata": {
+        "resource": 17,
+        "name": "合成助手",
+        "sprite": 3,
+        "loop_delay_flag": 5,
+        "raw_field4": 0,
+        "menu_type": 4,
+        "body_count": 7,
+        "raw_fields": [
+          "17",
+          "合成助手",
+          "3",
+          "5",
+          "0",
+          "4",
+          "7"
+        ]
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "names": [
+        "np003",
+        "Layer 2 ( image 없음 )",
+        "Layer 3 ( image 없음 )",
+        "Layer 4 ( image 없음 )",
+        "Layer 5 ( image 없음 )",
+        "Layer 6 ( image 없음 )",
+        "Layer 7 ( image 없음 )",
+        "Layer 8 ( image 없음 )"
+      ],
+      "strides": [
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "banks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "references": {
+        "0:0": [
+          {
+            "ina_step_offset": 496,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 0,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 570,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 0,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 644,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 0,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 718,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 0,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 792,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 1,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 866,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 1,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 940,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 1,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1014,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 1,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1088,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 2,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1162,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 2,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1236,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 2,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1310,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 2,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1384,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 3,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1458,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 3,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1532,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 3,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1606,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 3,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          }
+        ]
+      },
+      "an_frames": {
+        "np003": [
+          {
+            "bounds": [
+              -15,
+              -94,
+              39,
+              102
+            ],
+            "source_pixels_sha256": "95a5687f9b7df5d9997853f5fd520783446cb2368cea33c846ea5411eb9a981f",
+            "opaque_pixels": 2178
+          },
+          {
+            "bounds": [
+              -15,
+              -94,
+              37,
+              102
+            ],
+            "source_pixels_sha256": "705aeffd62d899ecea92fd9f739fc641241ae592fa9d2a3694e44bf94ce11f9e",
+            "opaque_pixels": 2171
+          },
+          {
+            "bounds": [
+              -15,
+              -94,
+              36,
+              102
+            ],
+            "source_pixels_sha256": "aaa0cdd2cae0ba98fe8dbf518c572a76e7350aeb3ee065be99ba89c96b5a3043",
+            "opaque_pixels": 2162
+          },
+          {
+            "bounds": [
+              -15,
+              -94,
+              37,
+              102
+            ],
+            "source_pixels_sha256": "f6c49f7bf266badfd400f46975f6fcab17cd07d2d6cf4aa2736f600fc9b998ae",
+            "opaque_pixels": 2171
+          }
+        ]
+      }
+    },
+    "npc:28": {
+      "metadata": {
+        "resource": 28,
+        "name": "恢复宠物",
+        "sprite": 3,
+        "loop_delay_flag": 5,
+        "raw_field4": 0,
+        "menu_type": 4,
+        "body_count": 1,
+        "raw_fields": [
+          "28",
+          "恢复宠物",
+          "3",
+          "5",
+          "0",
+          "4",
+          "1"
+        ]
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "names": [
+        "np003",
+        "Layer 2 ( image 없음 )",
+        "Layer 3 ( image 없음 )",
+        "Layer 4 ( image 없음 )",
+        "Layer 5 ( image 없음 )",
+        "Layer 6 ( image 없음 )",
+        "Layer 7 ( image 없음 )",
+        "Layer 8 ( image 없음 )"
+      ],
+      "strides": [
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "banks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "references": {
+        "0:0": [
+          {
+            "ina_step_offset": 496,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 0,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 570,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 0,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 644,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 0,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 718,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 0,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 792,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 1,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 866,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 1,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 940,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 1,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1014,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 1,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1088,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 2,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1162,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 2,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1236,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 2,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1310,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 2,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1384,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 3,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1458,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 3,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1532,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 3,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1606,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 3,
+                "mirror": false,
+                "an": "np003"
+              }
+            ]
+          }
+        ]
+      },
+      "an_frames": {
+        "np003": [
+          {
+            "bounds": [
+              -15,
+              -94,
+              39,
+              102
+            ],
+            "source_pixels_sha256": "95a5687f9b7df5d9997853f5fd520783446cb2368cea33c846ea5411eb9a981f",
+            "opaque_pixels": 2178
+          },
+          {
+            "bounds": [
+              -15,
+              -94,
+              37,
+              102
+            ],
+            "source_pixels_sha256": "705aeffd62d899ecea92fd9f739fc641241ae592fa9d2a3694e44bf94ce11f9e",
+            "opaque_pixels": 2171
+          },
+          {
+            "bounds": [
+              -15,
+              -94,
+              36,
+              102
+            ],
+            "source_pixels_sha256": "aaa0cdd2cae0ba98fe8dbf518c572a76e7350aeb3ee065be99ba89c96b5a3043",
+            "opaque_pixels": 2162
+          },
+          {
+            "bounds": [
+              -15,
+              -94,
+              37,
+              102
+            ],
+            "source_pixels_sha256": "f6c49f7bf266badfd400f46975f6fcab17cd07d2d6cf4aa2736f600fc9b998ae",
+            "opaque_pixels": 2171
+          }
+        ]
+      }
+    },
+    "npc:383": {
+      "metadata": {
+        "resource": 383,
+        "name": "莫纳斯",
+        "sprite": 28,
+        "loop_delay_flag": 5,
+        "raw_field4": 0,
+        "menu_type": 51,
+        "body_count": 0,
+        "raw_fields": [
+          "383",
+          "莫纳斯",
+          "28",
+          "5",
+          "0",
+          "51",
+          "0"
+        ]
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "names": [
+        "np028",
+        "Layer 2 ( image 없음 )",
+        "Layer 3 ( image 없음 )",
+        "Layer 4 ( image 없음 )",
+        "Layer 5 ( image 없음 )",
+        "Layer 6 ( image 없음 )",
+        "Layer 7 ( image 없음 )",
+        "Layer 8 ( image 없음 )"
+      ],
+      "strides": [
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "banks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "references": {
+        "0:0": [
+          {
+            "ina_step_offset": 496,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 0,
+                "mirror": false,
+                "an": "np028"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 570,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 0,
+                "mirror": false,
+                "an": "np028"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 644,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 0,
+                "mirror": false,
+                "an": "np028"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 718,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 1,
+                "mirror": false,
+                "an": "np028"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 792,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 1,
+                "mirror": false,
+                "an": "np028"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 866,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 1,
+                "mirror": false,
+                "an": "np028"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 940,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 2,
+                "mirror": false,
+                "an": "np028"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1014,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 2,
+                "mirror": false,
+                "an": "np028"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1088,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 2,
+                "mirror": false,
+                "an": "np028"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1162,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 3,
+                "mirror": false,
+                "an": "np028"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1236,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 3,
+                "mirror": false,
+                "an": "np028"
+              }
+            ]
+          },
+          {
+            "ina_step_offset": 1310,
+            "parts": [
+              {
+                "layer": 0,
+                "order": 0,
+                "frame": 3,
+                "mirror": false,
+                "an": "np028"
+              }
+            ]
+          }
+        ]
+      },
+      "an_frames": {
+        "np028": [
+          {
+            "bounds": [
+              -97,
+              -137,
+              178,
+              176
+            ],
+            "source_pixels_sha256": "6f451168923ec7e5727b736fb5c2fa9836de60dd7f368e0352ccc3da4d8f8a75",
+            "opaque_pixels": 21210
+          },
+          {
+            "bounds": [
+              -97,
+              -137,
+              178,
+              176
+            ],
+            "source_pixels_sha256": "79690965919963a32bef56015dd3cf9062b668b705d6ea6130720687f4617fdd",
+            "opaque_pixels": 21195
+          },
+          {
+            "bounds": [
+              -97,
+              -137,
+              178,
+              176
+            ],
+            "source_pixels_sha256": "3ed17fd50d1dd4cea8b18b948f67b243431df12aa1d90b0b4b681818b7bd9432",
+            "opaque_pixels": 21162
+          },
+          {
+            "bounds": [
+              -97,
+              -137,
+              178,
+              176
+            ],
+            "source_pixels_sha256": "657b3da38fac562811b3a76d1aaea7dd5608aad1263d43a31e8cfa39544726fe",
+            "opaque_pixels": 21200
+          }
+        ]
+      }
+    }
+  },
+  "excerpts": {
+    "sct_mapping": [
+      "004215d0 mov eax, dword ptr [esp + 0x14]",
+      "004215d4 push eax",
+      "004215d5 lea ecx, [esp + 0x34]",
+      "004215d9 push 0x51be60",
+      "004215de push ecx",
+      "004215df call 0x4f7304",
+      "004215e4 lea edx, [esp + 0x3c]",
+      "004215e8 push 0x51bd24",
+      "004215ed push edx",
+      "004215ee call 0x4f8de1",
+      "004215f3 mov ebx, eax",
+      "004215f5 add esp, 0x14",
+      "004215f8 test ebx, ebx",
+      "004215fa je 0x421823",
+      "00421600 mov eax, dword ptr [ebx + 0x10]",
+      "00421603 push eax",
+      "00421604 call 0x4f9088",
+      "00421609 mov esi, eax",
+      "0042160b lea edi, [esi + 1]",
+      "0042160e push edi",
+      "0042160f call 0x4f5b50",
+      "00421614 mov edx, eax",
+      "00421616 mov ecx, edi",
+      "00421618 mov dword ptr [esp + 0x28], edx",
+      "0042161c mov edi, edx",
+      "0042161e mov edx, ecx",
+      "00421620 shr ecx, 2",
+      "00421623 xor eax, eax",
+      "00421625 rep stosd dword ptr es:[edi], eax",
+      "00421627 mov ecx, edx",
+      "00421629 push ebx",
+      "0042162a and ecx, 3",
+      "0042162d push 1",
+      "0042162f rep stosb byte ptr es:[edi], al",
+      "00421631 mov edi, dword ptr [esp + 0x30]",
+      "00421635 push esi",
+      "00421636 push edi",
+      "00421637 call 0x4f8cce",
+      "0042163c add esp, 0x18",
+      "0042163f push edi",
+      "00421640 push edi",
+      "00421641 push esi",
+      "00421642 push 0x7b",
+      "00421644 lea ecx, [esp + 0x34]",
+      "00421648 call 0x446920",
+      "0042164d push ebx",
+      "0042164e mov byte ptr [edi + esi], 0",
+      "00421652 call 0x4f8c78",
+      "00421657 lea eax, [esp + 0x10]",
+      "0042165b push eax",
+      "0042165c push edi",
+      "0042165d call 0x4f8fd1",
+      "00421662 push eax",
+      "00421663 call 0x4f8f53",
+      "00421668 mov ebx, dword ptr [esp + 0x28]",
+      "0042166c lea ecx, [esp + 0x1c]",
+      "00421670 push ecx",
+      "00421671 push 0",
+      "00421673 mov word ptr [ebx - 2], ax",
+      "00421677 call 0x4f8fd1",
+      "0042167c add esp, 0x18",
+      "0042167f mov ecx, ebx",
+      "00421681 mov dl, byte ptr [eax]",
+      "00421683 inc eax",
+      "00421684 mov byte ptr [ecx], dl",
+      "00421686 inc ecx",
+      "00421687 test dl, dl",
+      "00421689 jne 0x421681",
+      "0042168b lea edx, [esp + 0xc]",
+      "0042168f push edx",
+      "00421690 push 0",
+      "00421692 call 0x4f8fd1",
+      "00421697 push eax",
+      "00421698 call 0x4f8f53",
+      "0042169d mov word ptr [ebx + 0x3c], ax",
+      "004216a1 lea eax, [esp + 0x18]",
+      "004216a5 push eax",
+      "004216a6 push 0",
+      "004216a8 call 0x4f8fd1",
+      "004216ad push eax",
+      "004216ae call 0x4f8f53",
+      "004216b3 lea ecx, [esp + 0x24]",
+      "004216b7 push ecx",
+      "004216b8 push 0",
+      "004216ba mov byte ptr [ebx + 0x3e], al",
+      "004216bd call 0x4f8fd1",
+      "004216c2 push eax",
+      "004216c3 call 0x4f8f53",
+      "004216c8 lea edx, [esp + 0x30]",
+      "004216cc push edx",
+      "004216cd push 0"
+    ],
+    "sct_type_body_menu": [
+      "004216cf mov byte ptr [ebx + 0x3f], al",
+      "004216d2 call 0x4f8fd1",
+      "004216d7 push eax",
+      "004216d8 call 0x4f8f53",
+      "004216dd mov byte ptr [ebx + 0x40], al",
+      "004216e0 lea eax, [esp + 0x3c]",
+      "004216e4 push eax",
+      "004216e5 push 0",
+      "004216e7 call 0x4f8fd1",
+      "004216ec push eax",
+      "004216ed call 0x4f8f53",
+      "004216f2 add esp, 0x3c",
+      "004216f5 test al, al",
+      "004216f7 mov byte ptr [ebx + 0x41], al",
+      "004216fa mov dword ptr [esp + 0x1c], 0",
+      "00421702 jbe 0x4217a4",
+      "00421708 lea ecx, [ebx + 0x44]",
+      "0042170b mov dword ptr [esp + 0x10], ecx",
+      "0042170f nop ",
+      "00421710 lea edx, [esp + 0xc]",
+      "00421714 push edx",
+      "00421715 push 0",
+      "00421717 call 0x4f8fd1",
+      "0042171c add esp, 8",
+      "0042171f lea edx, [esp + 0x130]",
+      "00421726 mov cl, byte ptr [eax]",
+      "00421728 inc eax",
+      "00421729 mov byte ptr [edx], cl",
+      "0042172b inc edx",
+      "0042172c test cl, cl",
+      "0042172e jne 0x421726",
+      "00421730 lea eax, [esp + 0x130]",
+      "00421737 lea edx, [eax + 1]",
+      "0042173a lea ebx, [ebx]",
+      "00421740 mov cl, byte ptr [eax]",
+      "00421742 inc eax",
+      "00421743 test cl, cl",
+      "00421745 jne 0x421740",
+      "00421747 sub eax, edx",
+      "00421749 lea esi, [eax + 1]",
+      "0042174c push esi",
+      "0042174d call 0x4f5b50",
+      "00421752 mov edx, dword ptr [esp + 0x14]",
+      "00421756 mov edi, eax",
+      "00421758 mov ecx, esi",
+      "0042175a shr ecx, 2",
+      "0042175d xor eax, eax",
+      "0042175f mov dword ptr [edx], edi",
+      "00421761 rep stosd dword ptr es:[edi], eax",
+      "00421763 mov ecx, esi",
+      "00421765 add esp, 4",
+      "00421768 and ecx, 3",
+      "0042176b rep stosb byte ptr es:[edi], al",
+      "0042176d mov ecx, dword ptr [edx]",
+      "0042176f lea eax, [esp + 0x130]",
+      "00421776 mov dl, byte ptr [eax]",
+      "00421778 inc eax",
+      "00421779 mov byte ptr [ecx], dl",
+      "0042177b inc ecx",
+      "0042177c test dl, dl",
+      "0042177e jne 0x421776",
+      "00421780 mov eax, dword ptr [esp + 0x1c]",
+      "00421784 mov esi, dword ptr [esp + 0x10]",
+      "00421788 movzx ecx, byte ptr [ebx + 0x41]",
+      "0042178c inc eax",
+      "0042178d add esi, 4",
+      "00421790 cmp eax, ecx",
+      "00421792 mov dword ptr [esp + 0x1c], eax",
+      "00421796 mov dword ptr [esp + 0x10], esi",
+      "0042179a jl 0x421710",
+      "004217a0 mov edi, dword ptr [esp + 0x20]",
+      "004217a4 mov al, byte ptr [ebx + 0x40]",
+      "004217a7 cmp al, 1",
+      "004217a9 jbe 0x4217ce",
+      "004217ab cmp al, 0x33",
+      "004217ad jae 0x4217ce",
+      "004217af lea edx, [esp + 0xc]",
+      "004217b3 push edx",
+      "004217b4 push 0",
+      "004217b6 call 0x4f8fd1",
+      "004217bb add esp, 8",
+      "004217be lea edx, [ebx + 0xc4]",
+      "004217c4 mov cl, byte ptr [eax]",
+      "004217c6 inc eax",
+      "004217c7 mov byte ptr [edx], cl",
+      "004217c9 inc edx",
+      "004217ca test cl, cl",
+      "004217cc jne 0x4217c4"
+    ],
+    "kind5_sprite": [
+      "004115e3 cmp bl, 5",
+      "004115e6 jne 0x4116f8",
+      "004115ec push 0x120",
+      "004115f1 call 0x4f5aac",
+      "004115f6 add esp, 4",
+      "004115f9 mov dword ptr [esp + 0x34], eax",
+      "004115fd test eax, eax",
+      "004115ff mov dword ptr [esp + 0x88], 3",
+      "0041160a je 0x411617",
+      "0041160c mov ecx, eax",
+      "0041160e call 0x41ec60",
+      "00411613 mov esi, eax",
+      "00411615 jmp 0x411619",
+      "00411617 xor esi, esi",
+      "00411619 movzx edx, word ptr [esp + 0x24]",
+      "0041161e movzx ebx, bp",
+      "00411621 mov eax, ebx",
+      "00411623 imul eax, eax, 0x4c8",
+      "00411629 mov dword ptr [esp + 0x38], eax",
+      "0041162d movzx eax, word ptr [eax + 0x6370e0]",
+      "00411634 lea ecx, [eax*4 + 0x5387c0]",
+      "0041163b push ecx",
+      "0041163c push 0x8bc6a8",
+      "00411641 push 5",
+      "00411643 push edx",
+      "00411644 push 6",
+      "00411646 mov ecx, esi",
+      "00411648 mov dword ptr [esp + 0x9c], 0xffffffff"
+    ],
+    "npc_registration_and_loader": [
+      "0042d550 sub esp, 0x108",
+      "0042d556 mov eax, dword ptr [0x52e43c]",
+      "0042d55b xor eax, esp",
+      "0042d55d push esi",
+      "0042d55e push edi",
+      "0042d55f mov edi, dword ptr [esp + 0x118]",
+      "0042d566 movzx esi, word ptr [edi + 0xe0]",
+      "0042d56d imul esi, esi, 0x4c8",
+      "0042d573 lea esi, [esi + 0x6370e0]",
+      "0042d579 mov dword ptr [esp + 0x10c], eax",
+      "0042d580 mov ax, word ptr [esi]",
+      "0042d583 movzx ecx, ax",
+      "0042d586 mov edx, dword ptr [ecx*4 + 0x5387c0]",
+      "0042d58d test edx, edx",
+      "0042d58f je 0x42d59d",
+      "0042d591 cmp ax, 0x14",
+      "0042d595 jb 0x42d5f0",
+      "0042d597 cmp ax, 0x1b",
+      "0042d59b ja 0x42d5f0",
+      "0042d59d push ecx",
+      "0042d59e lea eax, [esp + 0x10]",
+      "0042d5a2 push 0x51c1b8",
+      "0042d5a7 push eax",
+      "0042d5a8 call 0x4f7304",
+      "0042d5ad movzx ecx, word ptr [esi]",
+      "0042d5b0 lea edx, [ecx*4 + 0x5387c0]",
+      "0042d5b7 push edx",
+      "0042d5b8 call 0x421910",
+      "0042d5bd movzx eax, word ptr [esi]",
+      "0042d5c0 mov ecx, dword ptr [eax*4 + 0x5387c0]",
+      "0042d5c7 add esp, 0x10",
+      "0042d5ca mov dword ptr [ecx + 0x28], 0",
+      "0042d5d1 movzx edx, word ptr [esi]",
+      "0042d5d4 push 2",
+      "0042d5d6 push edx",
+      "0042d5d7 push 0",
+      "0042d5d9 mov ecx, 0x19f6668",
+      "0042d5de call 0x45ade0",
+      "0042d5e3 movzx ecx, word ptr [esi]",
+      "0042d5e6 mov edx, dword ptr [ecx*4 + 0x5387c0]",
+      "0042d5ed mov dword ptr [edx + 0x28], eax",
+      "0042d5f0 lea eax, [esp + 0x114]",
+      "0042d5f7 push eax",
+      "0042d5f8 lea ecx, [esp + 0xc]",
+      "0042d5fc push ecx",
+      "0042d5fd mov ecx, 0xd25328",
+      "0042d602 call 0x40d230",
+      "0042d607 mov edx, dword ptr [eax]",
+      "0042d609 cmp edx, dword ptr [0xd2532c]",
+      "0042d60f je 0x42d621",
+      "0042d611 mov eax, dword ptr [esp + 0x114]",
+      "0042d618 push eax",
+      "0042d619 call 0x42b220",
+      "0042d61e add esp, 4",
+      "0042d621 lea ecx, [esp + 0x114]",
+      "0042d628 push ecx",
+      "0042d629 mov ecx, 0xd25328",
+      "0042d62e call 0x42cef0",
+      "0042d633 mov dword ptr [eax], edi",
+      "0042d635 mov esi, dword ptr [0x8a124c]",
+      "0042d63b mov eax, dword ptr [esi + 4]",
+      "0042d63e lea edx, [esp + 8]",
+      "0042d642 push edx",
+      "0042d643 push eax",
+      "0042d644 push esi",
+      "0042d645 mov ecx, 0x8a1248",
+      "0042d64a mov dword ptr [esp + 0x14], edi",
+      "0042d64e call 0x427990",
+      "0042d653 push 1",
+      "0042d655 mov ecx, 0x8a1248",
+      "0042d65a mov edi, eax",
+      "0042d65c call 0x429820",
+      "0042d661 mov dword ptr [esi + 4], edi",
+      "0042d664 mov ecx, dword ptr [edi + 4]",
+      "0042d667 mov dword ptr [ecx], edi"
+    ],
+    "np_loader_case": [
+      "0045aec6 push esi",
+      "0045aec7 push 0x51d308",
+      "0045aecc jmp 0x45b1aa"
+    ],
+    "npc_update": [
+      "0041e520 push esi",
+      "0041e521 mov esi, ecx",
+      "0041e523 movzx eax, word ptr [esi + 0xe0]",
+      "0041e52a imul eax, eax, 0x4c8",
+      "0041e530 mov cl, byte ptr [eax + 0x6370e3]",
+      "0041e536 test cl, cl",
+      "0041e538 push edi",
+      "0041e539 je 0x41e53f",
+      "0041e53b mov byte ptr [esi + 0x39], 1",
+      "0041e53f movzx cx, byte ptr [esi + 0x8e]",
+      "0041e547 movzx dx, byte ptr [esi + 0x88]",
+      "0041e54f mov edi, dword ptr [0x51b220]",
+      "0041e555 mov word ptr [esi + 0x44], 2",
+      "0041e55b mov word ptr [esi + 0x46], cx",
+      "0041e55f mov word ptr [esi + 0x40], dx",
+      "0041e563 mov cl, byte ptr [eax + 0x6370e2]",
+      "0041e569 test cl, cl",
+      "0041e56b je 0x41e577",
+      "0041e56d call edi",
+      "0041e56f cmp dword ptr [esi + 0xe4], eax",
+      "0041e575 jae 0x41e5cb",
+      "0041e577 mov eax, dword ptr [esi + 0x24]",
+      "0041e57a cmp dword ptr [eax], 0",
+      "0041e57d je 0x41e5cb",
+      "0041e57f inc word ptr [esi + 0x42]",
+      "0041e583 mov cx, word ptr [esi + 0x42]",
+      "0041e587 cmp cx, word ptr [esi + 0x44]",
+      "0041e58b jl 0x41e5cb",
+      "0041e58d mov eax, dword ptr [eax]",
+      "0041e58f mov eax, dword ptr [eax + 0x28]",
+      "0041e592 test eax, eax",
+      "0041e594 je 0x41e5c5",
+      "0041e596 inc word ptr [esi + 0x3e]",
+      "0041e59a movsx edx, word ptr [esi + 0x40]",
+      "0041e59e mov cx, word ptr [esi + 0x3e]",
+      "0041e5a2 mov eax, dword ptr [eax + edx*4 + 0x80]",
+      "0041e5a9 mov edx, dword ptr [eax]",
+      "0041e5ab movsx ecx, cx",
+      "0041e5ae cmp ecx, edx",
+      "0041e5b0 jl 0x41e5c5",
+      "0041e5b2 mov word ptr [esi + 0x3e], 0",
+      "0041e5b8 call edi",
+      "0041e5ba add eax, 0xbb8",
+      "0041e5bf mov dword ptr [esi + 0xe4], eax",
+      "0041e5c5 mov word ptr [esi + 0x42], 0",
+      "0041e5cb pop edi",
+      "0041e5cc pop esi",
+      "0041e5cd ret "
+    ],
+    "npc_draw_offset": [
+      "0041e8a0 mov eax, ecx",
+      "0041e8a2 mov ecx, dword ptr [eax + 0x24]",
+      "0041e8a5 mov ecx, dword ptr [ecx]",
+      "0041e8a7 test ecx, ecx",
+      "0041e8a9 je 0x41e8e0",
+      "0041e8ab mov ecx, dword ptr [ecx + 0x28]",
+      "0041e8ae test ecx, ecx",
+      "0041e8b0 je 0x41e8e0",
+      "0041e8b2 mov edx, dword ptr [eax + 0x20]",
+      "0041e8b5 push esi",
+      "0041e8b6 movsx esi, word ptr [eax + 0x3e]",
+      "0041e8ba push edi",
+      "0041e8bb mov edi, dword ptr [edx + 0xc]",
+      "0041e8be push esi",
+      "0041e8bf movsx esi, word ptr [eax + 0x46]",
+      "0041e8c3 push esi",
+      "0041e8c4 movsx esi, word ptr [eax + 0x40]",
+      "0041e8c8 push esi",
+      "0041e8c9 mov esi, dword ptr [eax + 0x34]",
+      "0041e8cc mov eax, dword ptr [eax + 0x30]",
+      "0041e8cf sub esi, edi",
+      "0041e8d1 sub esi, 7",
+      "0041e8d4 push esi",
+      "0041e8d5 sub eax, dword ptr [edx + 8]",
+      "0041e8d8 push eax",
+      "0041e8d9 call 0x45cc00",
+      "0041e8de pop edi",
+      "0041e8df pop esi",
+      "0041e8e0 ret 4"
+    ],
+    "npc_tick_dispatch": [
+      "00478dd1 mov eax, dword ptr [0x8a124c]",
+      "00478dd6 mov esi, dword ptr [eax]",
+      "00478dd8 cmp esi, eax",
+      "00478dda je 0x478dff",
+      "00478ddc lea esp, [esp]",
+      "00478de0 mov ecx, dword ptr [esi + 8]",
+      "00478de3 mov eax, dword ptr [ecx]",
+      "00478de5 call dword ptr [eax + 8]",
+      "00478de8 mov ecx, dword ptr [esi + 8]",
+      "00478deb cmp dword ptr [ecx + 0x24], ebx",
+      "00478dee je 0x478df5",
+      "00478df0 mov edx, dword ptr [ecx]",
+      "00478df2 call dword ptr [edx + 0xc]",
+      "00478df5 mov esi, dword ptr [esi]",
+      "00478df7 cmp esi, dword ptr [0x8a124c]",
+      "00478dfd jne 0x478de0"
+    ],
+    "scene_tick": [
+      "0047c8b9 mov ecx, esi",
+      "0047c8bb call 0x478da0"
+    ],
+    "clock_config": [
+      "0042f608 push 0x28",
+      "0042f60a mov ecx, 0x5effb0",
+      "0042f60f call 0x44d740"
+    ],
+    "tick_period": [
+      "0044d740 mov eax, 0x3e8",
+      "0044d745 cdq ",
+      "0044d746 idiv dword ptr [esp + 4]",
+      "0044d74a mov dword ptr [ecx + 0x18], eax",
+      "0044d74d ret 4"
+    ],
+    "scheduler": [
+      "0044d780 mov edi, dword ptr [0x51b220]",
+      "0044d786 call edi",
+      "0044d788 mov edx, dword ptr [esi + 0x2c]",
+      "0044d78b mov ecx, dword ptr [esi + 0x18]",
+      "0044d78e mov ebx, dword ptr [esi + 0x28]",
+      "0044d791 sub ecx, edx",
+      "0044d793 mov edx, eax",
+      "0044d795 sub edx, ebx",
+      "0044d797 cmp edx, ecx",
+      "0044d799 mov dword ptr [0x19f65b8], eax",
+      "0044d79e jl 0x44d7e0",
+      "0044d7a0 mov ebx, dword ptr [esi + 0x28]",
+      "0044d7a3 mov edx, dword ptr [esi + 0x18]",
+      "0044d7a6 mov ecx, eax",
+      "0044d7a8 sub ecx, ebx",
+      "0044d7aa mov ebx, dword ptr [esi + 0x2c]",
+      "0044d7ad sub ecx, edx",
+      "0044d7af mov edx, dword ptr [esi]",
+      "0044d7b1 add ebx, ecx",
+      "0044d7b3 mov ecx, esi",
+      "0044d7b5 mov dword ptr [esi + 0x2c], ebx",
+      "0044d7b8 mov dword ptr [esi + 0x28], eax",
+      "0044d7bb call dword ptr [edx + 8]",
+      "0044d7be mov ecx, dword ptr [esi + 0xc]",
+      "0044d7c1 mov eax, dword ptr [ecx]",
+      "0044d7c3 call dword ptr [eax + 8]",
+      "0044d7c6 call edi",
+      "0044d7c8 mov edx, dword ptr [esi + 0x2c]",
+      "0044d7cb mov ecx, dword ptr [esi + 0x18]",
+      "0044d7ce mov ebx, dword ptr [esi + 0x28]",
+      "0044d7d1 sub ecx, edx",
+      "0044d7d3 mov edx, eax",
+      "0044d7d5 sub edx, ebx",
+      "0044d7d7 cmp edx, ecx",
+      "0044d7d9 mov dword ptr [0x19f65b8], eax",
+      "0044d7de jge 0x44d7a0"
+    ],
+    "npc_ina_draw": [
+      "0045cc80 mov eax, dword ptr [esp + 0x1c]",
+      "0045cc84 xor ebx, ebx",
+      "0045cc86 movsx edx, byte ptr [eax]",
+      "0045cc89 cmp edx, edi",
+      "0045cc8b je 0x45cc9b",
+      "0045cc8d inc ebx",
+      "0045cc8e add eax, 0x28",
+      "0045cc91 cmp ebx, 8",
+      "0045cc94 jl 0x45cc86",
+      "0045cc96 jmp 0x45ce15",
+      "0045cc9b cmp ebx, -1",
+      "0045cc9e je 0x45ce15",
+      "0045cca4 mov eax, dword ptr [esi + ebx*4 + 0x40]",
+      "0045cca8 test eax, eax",
+      "0045ccaa mov dword ptr [esp + 0x14], eax",
+      "0045ccae je 0x45ce15",
+      "0045ccb4 mov edx, dword ptr [eax + 0x38]",
+      "0045ccb7 test edx, edx",
+      "0045ccb9 je 0x45ce15",
+      "0045ccbf cmp byte ptr [eax + 1], 0",
+      "0045ccc3 je 0x45ce15",
+      "0045ccc9 cmp byte ptr [eax + 2], 0",
+      "0045cccd je 0x45ce15",
+      "0045ccd3 cmp byte ptr [edx], 0",
+      "0045ccd6 jne 0x45ce15",
+      "0045ccdc cmp byte ptr [eax], 0",
+      "0045ccdf jne 0x45cce9",
+      "0045cce1 lea eax, [ebx + ebx*4]",
+      "0045cce4 lea ebp, [ecx + eax*8]",
+      "0045cce7 jmp 0x45ccec",
+      "0045cce9 lea ebp, [ecx + 0x50]",
+      "0045ccec cmp word ptr [ebp + 2], -1",
+      "0045ccf1 je 0x45ce15",
+      "0045ccf7 mov dl, byte ptr [ebp]",
+      "0045ccfa and dl, 0xf0",
+      "0045ccfd cmp dl, 0x10",
+      "0045cd00 jbe 0x45ce15",
+      "0045cd06 mov ecx, dword ptr [esi + 0x210]",
+      "0045cd0c mov eax, dword ptr [esp + 0x54]",
+      "0045cd10 mov eax, dword ptr [esi + eax*4 + 0x80]",
+      "0045cd17 mov edx, dword ptr [esp + 0x58]",
+      "0045cd1b mov eax, dword ptr [eax + edx*4 + 4]",
+      "0045cd1f add eax, ecx",
+      "0045cd21 add eax, edx",
+      "0045cd23 cdq ",
+      "0045cd24 idiv ecx",
+      "0045cd26 movsx eax, byte ptr [ebp + 1]",
+      "0045cd2a add edx, ecx",
+      "0045cd2c add eax, edx",
+      "0045cd2e cdq ",
+      "0045cd2f idiv ecx",
+      "0045cd31 mov ecx, dword ptr [esp + 0x50]",
+      "0045cd35 push ecx",
+      "0045cd36 lea ecx, [esp + 0x38]",
+      "0045cd3a mov edi, edx",
+      "0045cd3c mov edx, dword ptr [esp + 0x50]",
+      "0045cd40 push edx",
+      "0045cd41 call 0x451980",
+      "0045cd46 mov ecx, dword ptr [eax + 4]",
+      "0045cd49 mov edx, dword ptr [eax]",
+      "0045cd4b push ecx",
+      "0045cd4c push edx",
+      "0045cd4d push edi",
+      "0045cd4e push ebp",
+      "0045cd4f lea eax, [esp + 0x3c]",
+      "0045cd53 push eax",
+      "0045cd54 mov ecx, esi",
+      "0045cd56 mov byte ptr [esp + 0x58], 1",
+      "0045cd5b call 0x458f40",
+      "0045cd60 mov ecx, dword ptr [eax]",
+      "0045cd62 mov dword ptr [esp + 0x24], ecx",
+      "0045cd66 mov edx, dword ptr [eax + 4]",
+      "0045cd69 lea ecx, [esp + 0x2c]",
+      "0045cd6d mov dword ptr [esp + 0x28], edx",
+      "0045cd71 call 0x451970",
+      "0045cd76 lea ecx, [esp + 0x34]",
+      "0045cd7a mov byte ptr [esp + 0x44], 0",
+      "0045cd7f call 0x451970",
+      "0045cd84 mov ecx, dword ptr [esi + ebx*4 + 0x60]",
+      "0045cd88 test ecx, ecx",
+      "0045cd8a mov edx, dword ptr [esp + 0x24]",
+      "0045cd8e mov eax, dword ptr [esp + 0x28]",
+      "0045cd92 mov dword ptr [esp + 0x4c], edx",
+      "0045cd96 mov dword ptr [esp + 0x50], eax",
+      "0045cd9a je 0x45cdd6",
+      "0045cd9c cmp edi, ecx",
+      "0045cd9e jl 0x45cdc0",
+      "0045cda0 mov ebx, ecx",
+      "0045cda2 lea eax, [ebx - 1]",
+      "0045cda5 mov dword ptr [esp + 0x20], eax",
+      "0045cda9 mov eax, edi",
+      "0045cdab mov edi, dword ptr [esp + 0x20]",
+      "0045cdaf cdq ",
+      "0045cdb0 idiv edi",
+      "0045cdb2 mov byte ptr [esp + 0x13], 1",
+      "0045cdb7 sub ebx, edx",
+      "0045cdb9 mov edx, dword ptr [esp + 0x24]",
+      "0045cdbd dec ebx",
+      "0045cdbe mov edi, ebx",
+      "0045cdc0 test ecx, ecx",
+      "0045cdc2 je 0x45cdd6",
+      "0045cdc4 mov ecx, dword ptr [esp + 0x14]",
+      "0045cdc8 mov eax, dword ptr [ecx + 0x3c]",
+      "0045cdcb movsx ecx, word ptr [ebp + 2]",
+      "0045cdcf imul eax, edi",
+      "0045cdd2 add eax, ecx",
+      "0045cdd4 jmp 0x45cdda",
+      "0045cdd6 movsx eax, word ptr [ebp + 2]",
+      "0045cdda mov ecx, dword ptr [esp + 0x14]",
+      "0045cdde mov ecx, dword ptr [ecx + 0x38]",
+      "0045cde1 cmp eax, dword ptr [ecx + 0x20]",
+      "0045cde4 jge 0x45ce4b",
+      "0045cde6 test eax, eax",
+      "0045cde8 jl 0x45ce4b",
+      "0045cdea mov ecx, dword ptr [ecx + 0x24]",
+      "0045cded mov eax, dword ptr [ecx + eax*4]",
+      "0045cdf0 mov ecx, dword ptr [esp + 0x28]",
+      "0045cdf4 mov bl, byte ptr [esp + 0x13]",
+      "0045cdf8 test bl, bl",
+      "0045cdfa push eax",
+      "0045cdfb push ecx",
+      "0045cdfc mov ecx, esi",
+      "0045cdfe push edx",
+      "0045cdff je 0x45ce08",
+      "0045ce01 call 0x458170",
+      "0045ce06 jmp 0x45ce0d",
+      "0045ce08 call 0x456b20",
+      "0045ce0d mov ecx, dword ptr [esp + 0x18]",
+      "0045ce11 mov edi, dword ptr [esp + 0x5c]",
+      "0045ce15 inc edi"
+    ]
+  },
+  "code_sha256": {
+    "sct_mapping": "e90326f7f0e2c8fb3c55e6cf42cb02d71bc632e887e87b14f6f1e2302824f31b",
+    "sct_type_body_menu": "1a4dbef123ced9dfc55afd1e1ab760d5c6db7a709f065c9e59c2f7e00facc4c3",
+    "kind5_sprite": "755396bd65bb089376d9776717c9590637ccb0d90a951af3e872561a019691b5",
+    "npc_registration_and_loader": "07869dab539c9064c4b4822ba44ce7159cc0f5229ca6204a10b0b0070b1863aa",
+    "np_loader_case": "d4a4dde48652f12a2d9e7794d9d50bbec66a7107c2ee24f18460ccf722483efc",
+    "npc_update": "01e45424cc9238a48a9b85cc922544be45d4c72ec2bcde83f5a221d1ff0afcde",
+    "npc_draw_offset": "fd8bbc63abc7354d4272ae1063ce7db2b0258a564fc7020c3750a7e588fa1e34",
+    "npc_tick_dispatch": "66a1a14012fc2841dc5d723e1e09c12c60ad988037b44256ca24eff5c44d5a0a",
+    "scene_tick": "7c260735cd45769204d238399de582d61cf2d39f2ecf56991275d7c9ff9b76b2",
+    "clock_config": "9e5f5c70d8b6a2c1c5cf6f136a912de9ddc461ad29ed513206023e912d9b7e35",
+    "tick_period": "e3c4dd45304a59804415222c7ab70b7623a153cfea7af273be4e82acc7b81ec1",
+    "scheduler": "0360cfe460050d648ee62a83337f0778e584e9fd3ed34ddc1d003a12fc4081b2",
+    "npc_ina_draw": "fbe96d63b94784b4a8a07c406826175ae059ffed4b42e9f25b84794d1236af0e"
+  }
+}

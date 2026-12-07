@@ -31,7 +31,8 @@
 - root：T254首次奖励、被动重登、选中存档字段这一限定闭环验收完成；F07仍部分支持，合法重复/部分失败/长时效/实际复活等范围保留。永久禁止重跑首次领取工具。
 - T263独立证据审查已交付并由root验收；只支持三报告归档范围，未补造原始SQL行或进程加载证明。
 - T264离线准备实际运行libm/libgcc身份只读工具，独占tools/check_runtime_math_identity.py、对应unit与任务记录；未获实服执行权。
-- T265离线扩展NPC16/17/28原资源映射及builder/tests，独占已分派四源码文件、fixture及任务记录；只构建var/t265-npc-assets-build，不改公共缓存。1348/1420类型冲突继续保留。
+- T265原资源实现经root复核10源/13窗口及7unit+10assets通过，公共web缓存和manifest已更新四NPC。T267扩展四资源离线Chrome检查，独占原test_npc_art_offline.py及任务记录；1348/1420类型冲突继续保留。
+- T266准备专用角色对NPC28的正常UI只读服务实服harness，独占新browser/unit/任务记录，不获联网操作权；不发送9F或消费。
 - root后续顺序审查/集成两项，必要检查后再调度实际只读服务。powf依赖libm.so.6:GLIBC_2.0、转换依赖libgcc_s.so.1:GCC_3.0；SONAME不是实际库路径或版本，精确收费/FPU仍未证，无9F。
 - 来源分别记录原奖励3041、观察ade5307、最终SQL工具23bc840；T251原30分钟有效期已不作为未来操作凭据，不因文档验收而重登或重读SQL。
 
