@@ -39,3 +39,9 @@ raw_result 原样保留在 operation：3显示“仓库已经满了，不能再�
 本地没有发送中请求且现有记录已 confirmed/rejected 或属于 prior_session 时，接受当前 epoch/session/generation 的新 canonical pending，覆盖旧展示记录并立即进入 busy；这覆盖另一个自有标签触发操作的情况。已有当前 pending/unconfirmed/conflict 收到不同 request_id 的 pending 时保留现有记录、阻止操作并只触发一次读取恢复，不覆盖成另一交易或发送业务。旧 session 和迟到旧 terminal 继续忽略。模拟新增第二标签 pending→本地禁用→同请求 terminal 解锁、历史记录替换、竞争 pending 保守恢复。
 
 玩家成功提示简化为“金币存取已确认。”；预览风险只说明对应携带/仓库金币不足或 4200000000 GP 上限，不展示底层通知术语。金额与 MAX、可提交规则不变。追加修正通过金币 UI 与原仓库 UI 专项、`git diff --check`，无新增实服或浏览器验收声明。
+
+## T515 独审后的快照衔接修正
+
+完整快照可同时含本窗口发送中 A 的 confirmed 历史与另一标签当前 B pending。`sync` 在消费 A 历史并结束本地 flight 后，继续将 canonical `storage_gold_operation` 的 pending 送入同一 receipt 校验路径；保留 A 原历史终态，验证 B 当前 epoch/session/generation 且非 prior_session，恢复 B 的真实未决展示与操作锁。未结束的 A 不让位，既有不同未决身份仍采用保守读取恢复；旧 session/旧终态和晚 HTTP 防护不变。
+
+新增一条完整模拟：A confirmed + B pending 快照→B busy/按钮禁用/无新业务请求→A 晚 HTTP 与迟到 terminal 不覆盖→B confirmed 正常解锁，并断言输入历史 A 未被改写。仅运行 `test_storage_gold_ui.js`、`test_storage_ui.js` 与 diff 检查，均通过；不重复 root 正在运行的大套件，不新增实服/浏览器声明。完成追加提交后停写，仍无未跟踪必要产物。

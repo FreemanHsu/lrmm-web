@@ -46,7 +46,12 @@ class StorageUI {
   if(old&&old.epoch!==this.v.live.epoch)this.operationFlight=null;
   const rows=[...(state.storage_operations||[]),...(state.storage_purchase_operations||[]),...(state.storage_gold_operations||[])];
   const own=old&&rows.find(r=>r.request_id===old.id&&r.epoch===old.epoch&&!r.prior_session);
-  if(own)this.receipt(own);else if(!this.operationFlight){
+  if(own){
+   this.receipt(own);
+   // This tab's completed history can coexist with another tab's current intent.
+   const current=state.storage_gold_operation;
+   if(!this.operationFlight&&current?.kind==='storage_gold'&&current.status==='pending')this.receipt(current);
+  }else if(!this.operationFlight){
    const latest=[state.storage_gold_operation,state.storage_purchase_operation,state.storage_operation].filter(Boolean);
    const next=latest.find(op=>!op.prior_session&&op.epoch===this.v.live.epoch&&['pending','unconfirmed','conflict'].includes(op.status))||latest[0]||null;
    if(!(next?.kind==='storage_gold'&&this.operation?.request_id===next.request_id&&this.operation.status!=='pending'&&!next.prior_session&&this.operation.epoch===next.epoch))this.operation=next;
