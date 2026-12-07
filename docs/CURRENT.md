@@ -54,3 +54,5 @@
 ## 最新实际T308-02（优先于上方准备状态）
 
 冻结工具/loaded均ccb2f2c21d13cdfa33b93c6b254b965837dad84b；新进程实际fresh offline26/closeNone/Zone0，独立fresh-before真实watermark归档；仅login/select/logout三POST，online27，正常offline28/close27/retry0。全部六宠120B与T304after、其他资产严格一致，仅三个会话字段归一，原receipt/operation不变。root298源/129当前Git blobs/64loaded/54实际静态body与比较器重新复核通过。报告evidence/t308-pet-pocket-swap-reentry-live-02/report.json SHA2b4f27217198bd70da49a48ce7820a6bb0624fa95c5a45bd5b74ac5b3f1a6def。原01失败保留；本次不证明原auth0根因解决。交换后SQL仍待，T310正在钉真实新报告，不重复重登或交换。
+
+T310实际成功pins已冻结、root31unit/5.646秒通过；T318独立历史/fresh/执行流程审查无阻断，尚待当前提交后的无mock来源门禁及唯一九SELECT。T319继续独立EE区域更新与176配置研究，无实服权。
