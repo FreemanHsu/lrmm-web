@@ -1,0 +1,63 @@
+{
+  "task": "T385 root static review",
+  "source_sha256": {
+    "client": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
+    "server": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+    "client_asm": "baf6da4632682219be218b9c93bc0eec3509d4d57eb50c6ababb8c4647518f0e",
+    "server_asm": "dbe1821a4583aade4e683a6f4bb54a0e67f5abb2d42d6472a5305c8b7d524dea"
+  },
+  "windows": [
+    {
+      "source": "server",
+      "start": "080bcb4e",
+      "end": "080bcb8d",
+      "sha256": "b2a322545f8046b46ceb545f05db6b6956df0205d0c55143ba0f74e1aa36cc11"
+    },
+    {
+      "source": "server",
+      "start": "080847dd",
+      "end": "080847fd",
+      "sha256": "25c89ef9e736a5ad2e5e84c357c9abb4bff59775592318f64b954ea68f45a3a4"
+    },
+    {
+      "source": "server",
+      "start": "080b3548",
+      "end": "080b3593",
+      "sha256": "331987ae9e29c51807d334bb331101adb6b428b6a03611bcfe53a48c8500c36a"
+    },
+    {
+      "source": "client",
+      "start": "00481895",
+      "end": "004818a9",
+      "sha256": "5eae397b19def694d6e9c12bbfdb26f7291bb2d5dc49ef551957f5cfe7de4ed8"
+    },
+    {
+      "source": "client",
+      "start": "004818c0",
+      "end": "004818f3",
+      "sha256": "2c9fd53bf542de0d2f3c5093828db3bf802e32371696ad2cb3151813e86b9a7d"
+    },
+    {
+      "source": "server",
+      "start": "080bce5e",
+      "end": "080bce7f",
+      "sha256": "c97b7a5159c4ce6a04859d515996327378fc61e2357eb5b40582965326946a79"
+    },
+    {
+      "source": "server",
+      "start": "080ac918",
+      "end": "080ac98c",
+      "sha256": "25eea5dd8c6ea0f4fbb000902cf6927e33c304818676c555a23194b943df39d3"
+    },
+    {
+      "source": "server",
+      "start": "08092c09",
+      "end": "08092c7a",
+      "sha256": "6cdd1332fe90c70341da5262a740310b92acfe834e154fc50ad5dca3266ec633"
+    }
+  ],
+  "task_document_sha256": "eed04800ab086e21223ce57a734a4bbd04f1d82c520de58a28da7582575b7401",
+  "historical_arlen_report_sha256": "1aaa98f5a306330c841470f7a76ee11cbe5c866dc8f2154e8f895d90bd5d1236",
+  "actual_game_action": false,
+  "current_equipment_configuration_verified": false
+}

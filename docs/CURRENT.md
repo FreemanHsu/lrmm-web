@@ -33,7 +33,8 @@
 - 跨entry复用T359解析功能状态；只有已解释wire96..99差异，保留原包/哈希，不把T369失败改passed。T379当前entry交易全720B无排除。
 - **T383固定九SELECT已root实测主验**：工具e0782d8，361源指纹/20次offline46/close45采样稳定，九查询且console正常退出；GP275、11物品/槽3已无记录、6宠及其它所选字段零differences。evidence/t383-shop-sale-save-01.json SHA4ac0374a45eee42742a0c48a6e9c5233bfbd917e76d2e35001520181e76d0e28。仅selected fields，不冒充原子队列/未选列/崩溃耐久或重登。agent已停写，无需重复SQL。
 - **T384实际正常重登已root主验**：工具8171938/loadedc550099，唯一login/select/logout，epoch47真实入图，正常商店历史只读收据、背包GP275/11槽且3空全部可见；所有解析资产及本次全720B一致。正常offline48/close47完整，无9B/9E/资产操作。root核311源/59响应/2图；evidence/t384-shop-sale-reentry-live-01/report.json SHA472d6e6adacae1157a89f6f1d52941dfcce3da88c0d5f1466de654eb8b50ecae。agent已停写，不重复重登。
-- **T385 / t385_equipment_intent活跃**：仅docs/tasks/T385-equipment-intent.md及必要有界research工具，原版普通装备穿脱窄调查；无实服权、不改生产。
+- **T385调查已停写并root主审**：docs/tasks/T385-equipment-intent.md，root重核4完整原源SHA/8机器窗口/旧T175报告，evidence/t385-root-static.json。88源85→角色BC→自己8A→可能宠物BC；89返首空85→角色BC/可能宠物BC→8B。普通不交换，level/type限制必须显示；专用lv1现有奖励装备需5级，arlen旧lv200的6162候选需先正常脱槽6的9004，必须fresh读资产，不用旧坐标/装备当现况。
+- **T386 / t386_equipment_intent活跃**：隔离worktree `/Users/jun/.codex/worktrees/t386-equipment-intent/lrmm-web`，branch codex/t386-equipment-intent，base05aa504；仅新gateway/equipment_intent.py、专属unit/doc。实现普通88/89资产双证纯模型，复用现codec，不联网无运行cache；不把资产双证冒充全部宠物效果或存档。root之后公共session/UI接线。
 - T375 UI65ad75a→6833f3b、T376 session ce2e049→15af005已主验集成c550099生产接线；两个旧工作树及分支/附件本里程碑已安全清理。T381只读审查停写，关键问题已解决；T382实际Chrome8组合成离线验收通过，报告evidence/t382-sale-browser-02。两文件浏览器结束后仅busy提示改正有精确差异记录，不冒充全源码重测。
 - 默认3079Python/102.702s通过；首JS卷轴旧夹具缺新sale组件失败，改真组件后完整默认JS重跑通过，无资源跳过；新增HTTP/mode隔离后176shoptests通过；T379工具13专项通过。测试日志var/t380-*，详tasks/T380-sale-production-integration.md。生产可信价格来自T378当前只读配置，实际9C倍率50和85/BE权威结果本次均核实。
 
@@ -43,6 +44,6 @@ T347已实际只读配置：057/111 mob_able0，112/130为1，<=3级8个候选�
 
 ## 里程碑清理与授权
 
-T358已清理31旧任务worktree/分支/附件，T374已清理1套。本里程碑T380再清理T375/T376两套：已停止、原提交与cherry-pick逐文件/patch-id相同、无未提交/未跟踪/忽略产物，Git bundle先保存var/milestone-archives/t380，再非force移除tree及相应本地分支并取消附件；evidence/t380-sale-worktree-cleanup.json。现仅主库worktree、main及codex/1707-complete-client保留；T383/T384在主库的独占成果已集成，无独立树；T385调查仍活跃并保留。
+T358已清理31旧任务worktree/分支/附件，T374已清理1套。本里程碑T380再清理T375/T376两套：已停止、原提交与cherry-pick逐文件/patch-id相同、无未提交/未跟踪/忽略产物，Git bundle先保存var/milestone-archives/t380，再非force移除tree及相应本地分支并取消附件；evidence/t380-sale-worktree-cleanup.json。清理时仅主库worktree、main及codex/1707-complete-client保留；随后按下一任务创建T386活跃隔离树/分支，必须保留；T383/T384在主库的独占成果已集成，无独立树；T385已停写归档，T386活跃保留。
 
 用户已明确允许测试服任意虚拟资产使用，无需逐次审批；仍不得现实付费、删除重置角色存档、DB/规则概率/GM写入、共享中断、无关玩家交互或对外发布。凭据仅既有helper内存/输入流，不进stdout/argv/报告/截图。不修改旧目录，不重跑已完成操作凑证据。
