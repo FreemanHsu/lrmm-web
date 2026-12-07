@@ -418,6 +418,34 @@ class PetRevivePaymentTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.b.last_pet_revive_operation, last)
         self.assertEqual(self.sent, [b'\x9f\x07\x64\0'])
 
+    async def test_snapshot_recovers_earlier_receipt_after_another_tab_starts(self):
+        await self.revive()
+        await self.confirmed()
+        obj = copy.deepcopy(self.obj)
+        obj.update(request_id='another-tab', pocket_slot=1,
+                   expected_source=copy.deepcopy(self.b.world['pets']['1:1']),
+                   expected_gold=3976)
+        await self.revive(obj)
+        view = self.b.state()
+        receipts = view['pet_revive_operations']
+        self.assertEqual([(r['request_id'], r['status']) for r in receipts],
+                         [('revive', 'confirmed'), ('another-tab', 'pending')])
+        self.assertEqual(view['pet_revive_operation']['request_id'], 'another-tab')
+        self.assertNotIn('intent', receipts[0])
+        self.assertNotIn('expected_source', receipts[0])
+        self.assertEqual(set(receipts[0]), set(view['pet_revive_operation']))
+        receipts[0]['status'] = 'conflict'
+        self.assertEqual(self.b.pet_revive_operations_view()[0]['status'], 'confirmed')
+        await self.b.on_packet(be(2952), 106)
+        await self.b.on_packet(b'\xa4\1', 107)
+        self.assertEqual([r['status'] for r in self.b.pet_revive_operations_view()],
+                         ['confirmed', 'confirmed'])
+        self.b.epoch += 1
+        self.assertEqual(self.b.pet_revive_operations_view(), [])
+        self.b.reset_pet_revive_entry()
+        self.assertEqual(self.b.pet_revive_payment_requests, {})
+        self.assertEqual(self.b.pet_revive_operations_view(), [])
+
     async def test_owner6e_applies_then_unconfirmed_without_replaying_unsupported_event(self):
         await self.b.on_packet(packet(storage=0, slot=2), 104)
         await self.revive()

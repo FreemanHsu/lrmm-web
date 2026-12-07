@@ -37,6 +37,17 @@ class PetReviveUI {
   this.serial++;this.version++;this.boundEpoch=state.epoch;this.world=state.world;this.capabilities=state.pet_revive_capabilities||{};
   if(!sameEpoch){this.flight=null;this.hidden.clear();this.paymentFlight=null;this.paymentRequest=null;this.paymentUnknown=false;this.operation=null;this.previousOperation=null;this.superseded.clear()}
   this.choice=null;this.paymentNote='';
+  // A different tab may have advanced the latest receipt while this page
+  // missed its own terminal SSE. Recover that exact request first. An
+  // unrelated latest receipt cannot release an unresolved local request.
+  const waiting=this.paymentRequest||(this.operation?.status==='pending'?this.operation:null);
+  const receipts=state.pet_revive_operations;
+  if(waiting&&Array.isArray(receipts)&&receipts.length<=256&&
+     receipts.every(r=>this.validOperation(r)&&r.prior_session!==true)&&
+     new Set(receipts.map(r=>r.request_id)).size===receipts.length){
+   const match=receipts.find(r=>r.request_id===waiting.request_id);
+   if(match)this.applyOperation(match);
+  }
   const op=state.pet_revive_operation;
   // Prior-session receipts are snapshot-only history, never an ACK or lock.
   if(op?.prior_session===true){

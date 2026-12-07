@@ -123,6 +123,13 @@ class PetRevivePaymentSession(PetReviveSession):
         result = self.pet_revive_operation
         return deepcopy(result) if result and (result['epoch'] == self.epoch or result.get('prior_session') is True) else None
 
+    def pet_revive_operations_view(self):
+        # Recover a missed terminal receipt even when another tab has since
+        # started a newer operation. Never expose private intent/source data.
+        return [deepcopy(receipt['result'])
+                for receipt in self.pet_revive_payment_requests.values()
+                if receipt['result']['epoch'] == self.epoch]
+
     def _publish_pet_revive_payment(self, operation):
         if self._pet_revive_payment_current(operation):
             self.pet_revive_operation = deepcopy(operation['receipt']['result'])

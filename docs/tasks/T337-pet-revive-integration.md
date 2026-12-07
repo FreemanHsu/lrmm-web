@@ -29,3 +29,11 @@ T335第二提交f08c275d→主库e148f34。root逐行审生成器、适配器汇
 已主读613行运行器及13项测试。初版69c8c24的shell ulimit文件块单位歧义由root指出，修复9024d23使用child resource按字节设CORE0/CPU20/FSIZE13631488后直接exec固定probe，并记录自有nonce目录方便失败接续；主库18f5b23/f56f478。root13tests/1.431秒通过。来源只有固定T335 profile；前后仅GET离线，无服务进程/DB读取，完整12MiB在guest校验，只返回摘要/36样本。
 
 06:52:53.974664UTC root独立GET与ps/lsof核自有PID28996/父28978、主库cwd、18800唯一监听，loaded f18b30a的65个Python源全部相同；现场仍offline32/retry1/worldnull/close31完整。var/t337-math-preflight.json。root保留唯一console/数学probe执行权，其它agent只离线。下一步冻结当前源后执行一次，尚无实际数学结果。
+
+## 2026-12-07 实际探针失败与支付接线集成
+
+T338-01在06:56:57–06:57:23UTC实际运行，工具0de921d/source digest b6d31b31a8d4a2859cefebb21d63b07fafed8c9647d6e7bf3bf2025309716b0e，网关loaded f18b30a/PID28996。child正常exit0，但guest_stage=output校验失败，原工具未保留细分原因，不能断言为数学差异或限时。临时目录清理与自有console退出已确认，前后offline32/retry1/close31且worldnull。原报告完整归档evidence/t338-revive-math-probe-01.json；无新游戏动作/DB/服务进程访问。T338 agent仅离线细分诊断，禁止自动重放。
+
+root已读T339 UI差异和T340全部300行付款适配/Standalone接线，顺序集成c25ca0b/dc1930f。报价默认None、不启用支付；API/UI是中间进展，非真实复活验收。222项复活相关Python/0.870秒、17组新支付UI、10组旧查询UI、live_connection通过。Python日志末尾failed launch_chrome JSON来自单元fixture的故意失败路径，不是本次启动真实Chrome。scripts/test.sh加入新支付UI检查。T341独立复核经济接线与恢复，T342实际Chrome离线支付场景。
+
+整批默认检查在补收据列表前通过：2846 Python/75.039秒 +全部配置JS，无资源跳过，var/t337-integrated-default-01.log。T341独审实际复现P2：A完成事件丢失且另一标签页接续B，同epoch刷新只含B时本页仍卡A pending。root补snapshot当前entry最多256公开result列表，UI先匹配A完整身份恢复其终态再接B；未放宽SSE/未重发/未暴露intent。新增真实Standalone离线A/B序列及JS有效/缺失/重复/旧epoch/坏元数据列表检查，30会话tests与19支付UI组/10查询组通过。T342继续最终Chrome版本检查，T341复核该修复。

@@ -4,7 +4,7 @@
 
 ## 代码、运行与单一操作权
 
-- 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，无remote/适用AGENTS。最新86d8f65（复活纯确认）/1528e93（有界税阶段模型）/45c3033（正常游玩交付）；f18b30a（实服冻结）、a6b3981（T331审查）、61b1958（网页通行投影）、cd7f916（网关区域状态）、5b56277（正常构建与缓存）、d5666af（四图独审）、c291836（NPC调用表）、82bff80（统一计数原语）、2a566bc（跨模块审查）、59c6ecd（四图区域导出）、714887f（176可选区域导出）、e741257（共享碰撞证据/EE更正）、569c3ee（纯区域主计数引擎）、6b0f2e1（EE研究契约）、19ab720（实际交换SQL归档）、4ef010c（SQL工具冻结）、f571f87（尾部研究）、55f639e（实际重登归档）、ccb2f2c（恢复工具）、3fec7bd（五图Chrome验收）。未提交以Git当前事实为准，不覆盖。
+- 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，无remote/适用AGENTS。最新dc1930f（复活付款适配）/c25ca0b（复活正常UI）/0de921d（运行冻结）/86d8f65（复活纯确认）/1528e93（有界税阶段模型）/45c3033（正常游玩交付）；f18b30a（实服冻结）、a6b3981（T331审查）、61b1958（网页通行投影）、cd7f916（网关区域状态）、5b56277（正常构建与缓存）、d5666af（四图独审）、c291836（NPC调用表）、82bff80（统一计数原语）、2a566bc（跨模块审查）、59c6ecd（四图区域导出）、714887f（176可选区域导出）、e741257（共享碰撞证据/EE更正）、569c3ee（纯区域主计数引擎）、6b0f2e1（EE研究契约）、19ab720（实际交换SQL归档）、4ef010c（SQL工具冻结）、f571f87（尾部研究）、55f639e（实际重登归档）、ccb2f2c（恢复工具）、3fec7bd（五图Chrome验收）。未提交以Git当前事实为准，不覆盖。
 - 自有网关PID28996/父28978/session30994，cwd主库，loaded f18b30a1e50b66279b090b494dd1a4b7a0ee3c56，65个gateway Python文件已核；入口 http://127.0.0.1:18800 ，仅回环。旧自有5061/5054/5059正常退出及五端口释放后启动。
 - 最新实际状态：T330结束offline32/retry1/connectedfalse/readyfalse/worldnull，close31 complete ordered login+manager+zone；06:21:18.413606UTC只读GET再次确认。下次操作先重新GET，不能复用旧epoch/位置当现场。
 - root持唯一实服/SQL/console/进程/共享cache操作权，目前实际操作已结束。所有agent只有各自文件及离线权限。不得重跑T186创建、T193首次入图、T248奖励、T292空槽移动、T304交换、T312取消，或重复已完成T308-02/T310正常观察凑证据。
@@ -34,7 +34,7 @@
 - T317原尾部研究：176=41有序矩形+背景0、412B精确EOF；全228：187精确、40opaque、070非布尔值2，全部2496矩形。root16unit及原源全扫同SHA，evidence/t317-root-original.json。原loader背景==1候选77图，不等同secondary。
 - T319：EE=mode:u8/count:u16/4B records；post69才发初始mode0，空表不发，不能加pre69 REQUIRED。176 SCT第六字段static_label0。计数回绕、减0、同label重叠重复、op1清0不恢复、signed16静态101..32767均有原字节。root5源/26窗/4常量复验，evidence/t319-root-original.json。
 - T320主审通过：EE handler局部54 00实际未入发送队列，T319错误文字已更正；NPC与EE共primary，次计数受switch控制但关闭不清残留。root18unit及4原源36新窗/3常量/20复用窗通过，evidence/t320-root-original.json。T321已集成569c3ee，root29unit/最大输入通过；两者均不是完整生产碰撞验收。
-- 最近完整默认 `sh scripts/test.sh` 已退出0：2765 Python/74.731秒+全部配置JS，无资源跳过，var/t328-330-integrated-default-01.log。T332展示层追加局部shell/技能Node及T334实际Chrome，未重复未改后端。相关纯模型/工具已独审，T310无mock当前冻结已实际通过。
+- 最近完整默认 `sh scripts/test.sh` 已退出0：2846 Python/75.039秒+全部配置JS，无资源跳过，var/t337-integrated-default-01.log（T341收据恢复补丁前）；该补丁另30会话tests/19支付UI组/10查询组通过。T332展示层追加局部shell/技能Node及T334实际Chrome，未重复未改后端。相关纯模型/工具已独审，T310无mock当前冻结已实际通过。
 
 ## 当前推进重心（用户侧聊追加指示）
 
@@ -47,10 +47,11 @@
 - T332已集成26806ce，T333独审已集成，T334实际Chrome主验通过。六面板/技能I/输入焦点/桌面首屏与390px布局/实际画布点击均过；evidence/t334-play-shell-offline。两agent均停写。网关Python仍loaded f18b30a，静态网页已更新，不把不同代码混作T330实测。
 - T335税阶段已集成1528e93并主审8tests/归档分类；原i386探针已集成e148f34并主审6tests/离线构建，待T338执行：独立worktree t335-revive-fee-library/base45c3033，复用T277实际库符号结论，闭合税阶段CW敏感性并准备固定原i386数学探针；只原库读取/自身工具测试记录，无live权。
 - T336已集成86d8f65并root主审/25tests通过，agent停写。pet_revive_intent纯模型严格完整当前源/服务前像、可信fee/gold、BE→A4双证与冲突/未确认；API/UI尚未接，费用未证不能发9F。
-- T338已集成18f5b23/f56f478并root主审13tests，agent停写；固定探针/资源限制/清理与退出记录已准备。06:52:53UTC独立现场核验仍自有PID28996/offline32/retry1/close31，65个loaded源一致。root下一步执行一次隔离数学probe，无游戏动作。
-- T339进行中：worktree t339-revive-ui/basee148f34，仅pet-revive-ui/index复活窗口内部/自身JS测试任务；按可信quotes与实际operation接正常预览/取消/确认，禁止本地算价和实服。
-- T340进行中：worktree t340-revive-session/basee148f34，仅新payment mixin、现revive session/standalone必要接线和专属测试；root维护web live-connection白名单/公共合同与可信价格provider。费用未证时provider不得正报价，所有子任务均无live权。
-- root负责T337复活集成/原价与服务器结果契约、后续实际探针运行调度；目前未发任何新游戏请求/console/收费。专用角色gold0/六variant1是T330历史最新事实，禁止绕过复活/改库或处置不明资产筹资。区域研究收束，已验闭环不重复。
+- T338已集成18f5b23/f56f478并root主审13tests，agent停写；固定探针/资源限制/清理与退出记录已准备。06:52:53UTC独立现场核验仍自有PID28996/offline32/retry1/close31，65个loaded源一致。root已执行T338-01，child退出0但output检验失败，临时文件清理/console退出均确认，前后offline32稳定；失败报告已原样归档。正在离线细分诊断，不冒称费用已证。
+- T339已交付并集成c25ca0b：worktree t339-revive-ui/basee148f34，仅pet-revive-ui/index复活窗口内部/自身JS测试任务；按可信quotes与实际operation接正常预览/取消/确认，禁止本地算价和实服。
+- T340已交付并集成dc1930f：worktree t340-revive-session/basee148f34，仅新payment mixin、现revive session/standalone必要接线和专属测试；root维护web live-connection白名单/公共合同与可信价格provider。费用未证时provider不得正报价，所有子任务均无live权。
+- root负责T337复活集成/原价与服务器结果契约、后续实际探针运行调度；未发任何新游戏请求/收费；T338-01为自有独立数学进程，未访问游戏服务进程或数据库。专用角色gold0/六variant1是T330历史最新事实，禁止绕过复活/改库或处置不明资产筹资。区域研究收束，已验闭环不重复。
+- T341独立审查T339/T340接线；T342实际Chrome离线支付交互验证；T338修复失败诊断，三者均仅离线。root已复跑222项复活相关Python、17组支付UI、10组旧查询UI及连接JS通过（Python日志最后failed JSON是测试内预设失败路径，不是实际Chrome运行结果）。报价provider仍None、支付禁用。
 - root唯一实服/进程/共享cache权，当前无在线角色。D09精确复活费用、召唤收回真实管理、技能、经济、任务、多人、全图/视觉/长时兼容均仍在总目标。
 
 ## 授权边界

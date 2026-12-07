@@ -100,6 +100,32 @@ test('same epoch refresh preserves flight and missing receipt lock until authori
  r.reject(Object.assign(Error('old stream'),{serverRejected:true}));await p;assert.equal(x.ui.busy,true);assert.equal(x.refreshes,1);
  const s=state();s.pet_revive_operation=receipt(r.body,'confirmed');x.ui.sync(s);assert.equal(x.ui.busy,false);assert.equal(x.calls.length,1);
 });
+test('snapshot recovers own missed terminal before accepting another tab latest receipt',async()=>{
+ for(const status of ['pending','confirmed']){
+  const x=setup();x.choose();const p=x.ui.confirm(),r=x.calls[0];x.event(receipt(r.body));
+  const own=receipt(r.body,'confirmed'),other={...own,request_id:'another-tab',status};
+  const s=state();s.pet_revive_operations=[own,other];s.pet_revive_operation=other;
+  x.live.generation++;x.ui.sync(s);
+  assert.equal(x.ui.operation.request_id,'another-tab');assert.equal(x.ui.operation.status,status);
+  assert.equal(x.ui.busy,status==='pending');assert.equal(x.ui.paymentRequest,null);
+  x.event(own);assert.equal(x.ui.operation.request_id,'another-tab');
+  r.reject(Object.assign(Error('late old failure'),{serverRejected:true}));await p;
+  assert.equal(x.ui.operation.request_id,'another-tab');assert.equal(x.calls.length,1);assert.equal(x.refreshes,0);
+ }
+});
+test('snapshot cannot release own waiting request using missing, pending, mismatched or malformed history',async()=>{
+ const edits=[rows=>[],rows=>[{...rows[0],status:'pending'},rows[1]],
+  rows=>[{...rows[0],fee:0},rows[1]],rows=>[{...rows[0],epoch:2},rows[1]],
+  rows=>[rows[0],rows[0],rows[1]],rows=>[{...rows[0],prior_session:true},rows[1]],
+  rows=>[{...rows[0],status:'rejected'},rows[1]],rows=>Array(257).fill(rows[0])];
+ for(const edit of edits){
+  const x=setup();x.choose();const p=x.ui.confirm(),r=x.calls[0];x.event(receipt(r.body));
+  const own=receipt(r.body,'confirmed'),other={...own,request_id:'another-tab'};
+  const s=state();s.pet_revive_operations=edit([own,other]);s.pet_revive_operation=other;x.ui.sync(s);
+  assert.equal(x.ui.operation.request_id,r.body.request_id);assert.equal(x.ui.operation.status,'pending');assert.equal(x.ui.busy,true);
+  r.resolve({});await p;assert.equal(x.calls.length,1);
+ }
+});
 test('old epoch HTTP and events never change replacement world or refresh it',async()=>{
  const x=setup();x.choose();const p=x.ui.confirm(),r=x.calls[0];x.live.epoch=4;x.live.generation++;const s=state();s.epoch=4;x.ui.sync(s);
  x.ui.event({type:'pet_revive_operation',epoch:3,operation:receipt(r.body,'confirmed')});r.reject(Error('old'));await p;assert.equal(x.ui.operation,null);assert.equal(x.ui.busy,false);assert.equal(x.refreshes,0);
