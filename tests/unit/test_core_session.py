@@ -70,9 +70,9 @@ class CoreSession(unittest.IsolatedAsyncioTestCase):
  async def test_owner_reject_and_ordinary_unique_pickup_rejection(self):
   await self.pickup();await self.b.on_packet(b'\x86',1)
   self.assertEqual(self.b.world['inventory_operation']['status'],'rejected');self.assertFalse(self.aborted)
-  await self.b.api_post('/api/pickup',dict(epoch=1,drop_id=0))
+  await self.b.api_post('/api/pickup',test_gameplay.prepare_ordinary(self.b))
   self.b.world['drops']['2']=dict(self.b.world['drops']['0'],id=2)
-  with self.assertRaises(ValueError):await self.b.api_post('/api/pickup',dict(epoch=1,drop_id=2))
+  with self.assertRaises(ValueError):await self.b.api_post('/api/pickup',test_gameplay.ordinary_request(self.b,2,'ordinary-two'))
   await self.b.on_packet(b'\x86',2);self.assertFalse(self.b.world['pickup_pending'])
  async def test_partial_then_owner_reject_resyncs_as_conflict(self):
   await self.pickup();await self.b.on_packet(self.wire,1);await self.b.on_packet(b'\x86',2)
@@ -99,13 +99,16 @@ class CoreSession(unittest.IsolatedAsyncioTestCase):
   self.assertNotIn('1:3',self.b.world['pets'])
   self.assertEqual(self.sent,[b'\x81\x04\0'])
  async def test_ordinary_foreign_pickup_quarantines_late_unidentified_rejection(self):
-  await self.b.api_post('/api/pickup',dict(epoch=1,drop_id=0))
+  await self.b.api_post('/api/pickup',test_gameplay.prepare_ordinary(self.b))
   await self.b.on_packet(b'\x87'+struct.pack('<HH',(3<<13)|23,0),1)
   self.assertTrue(self.aborted);self.assertFalse(self.b.ready)
   with self.assertRaises(ValueError):await self.pickup()
-  await self.b.on_packet(b'\x86',2);self.assertIsNone(self.b.inventory_intent)
+  old=self.b.inventory_intent;receipt=copy.deepcopy(self.b.world['inventory_operation'])
+  await self.b.on_packet(b'\x86',2)
+  self.assertIs(self.b.inventory_intent,old);self.assertEqual(receipt['status'],'conflict')
+  self.assertEqual(self.b.world['inventory_operation'],receipt);self.assertFalse(self.b.ready)
  async def test_ordinary_disappearance_without_own_ack_requires_resync(self):
-  await self.b.api_post('/api/pickup',dict(epoch=1,drop_id=0))
+  await self.b.api_post('/api/pickup',test_gameplay.prepare_ordinary(self.b))
   await self.b.on_packet(b'\x71\0\0',1)
   self.assertTrue(self.aborted);self.assertFalse(self.b.ready)
   with self.assertRaises(ValueError):await self.pickup()

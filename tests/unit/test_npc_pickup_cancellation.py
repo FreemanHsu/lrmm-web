@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from client import Connection, GameClient
 import test_npc_session
+import test_gameplay
 
 
 class MemoryWriter:
@@ -64,8 +65,8 @@ class NpcPickupCancellation(unittest.IsolatedAsyncioTestCase):
         h.b.client = GameClient(None, None, lambda *args: None)
         h.b.client.character = selected
         h.b.client.zone = zone
-        action = h.open if family == 'npc' else lambda: h.b.api_post(
-            '/api/pickup', {'epoch': 1, 'drop_id': 0})
+        obj = test_gameplay.prepare_ordinary(h.b) if family == 'pickup' else None
+        action = h.open if family == 'npc' else lambda: h.b.api_post('/api/pickup', obj)
         return h, zone, writer, action
 
     async def begin(self, zone, writer, action, queued=False):
@@ -112,6 +113,9 @@ class NpcPickupCancellation(unittest.IsolatedAsyncioTestCase):
         if outcome == 'npc':
             packet = h.packet()
         elif outcome == 'own87':
+            # A broadcast alone is no longer a complete economic result.
+            await h.b.on_packet(test_gameplay.packet(0x85), 99)
+            self.assertEqual(h.b.world['inventory_operation']['status'], 'pending')
             packet = b'\x87' + struct.pack('<HH', (3 << 13) | 22, 0)
         else:
             packet = b'\x86'

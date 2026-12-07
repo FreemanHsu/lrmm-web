@@ -9,3 +9,7 @@
 先真实Standalone/Connection合成包/共锁集成测试及现有核心/拆合/背包回归，再正常离线Chrome校验；这些不是实服样本。完整默认只在生产变更集成后一次。真实采集另建有限driver，复用T560导航/新66/75与T415正常战斗，角色能力未知先有界实测；随机三珠不保证产生，若没出不能冒充完成。需包含实际目标代次、单次81、85+本人87和资产保存恢复。
 
 root下一采集路线离线试算：只复用T560实际003 active collision，Navigation.find禁止metadata>=100，旧入口附近26,183到layer2候选143,154路径140格，到157,105为153格；到layer5的165,39/183,38为205/206格。仅旧静态图可达性，不含当前动态实体/新位置/安全战力或新实服移动证明。优先layer2近区寻找当前resource252，driver须实时重算双native及实体范围，不能把这些规划坐标写成当前事实。
+
+root已完成生产接线：T573b84a371/626ccc8→6a4bfce/72582d9，T574cc0d651/285cbc6→552899a/7a3b867；新的/api/pickup与真实Standalone packet-tail、single inventory lock/history、生命周期、目标复用/86/71/77/87、movement/combat共锁已接。history保持原envelope并保留已确认后矛盾的recovery_required。readiness五坐标与写guard由新mixin处理；通用submit_economic退役旧watch，独立经济域由持久request ID集合识别。
+
+root45 ordinary专项（39子任务+6真实Standalone合成分发）0.086s、16core session、5历史gameplay、5真实Connection写锁取消/迟到通过。旧弱pickup fixture已升级明确完整合成前态和expected；广播单证不再作terminal，取消测试先历史85再本人87。原他人拾取测试旧assert intent=None不适用新不明锁，现断言原conflict intent/receipt保持且迟到86不改变，不仅删除断言。首次文本编辑在写文件前因精确替换计数触发停止，无部分生产修改；后续接线完成。完整默认/Chrome/实服仍待，当前无gateway/SQL，offline168保持。

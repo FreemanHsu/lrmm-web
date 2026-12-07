@@ -42,6 +42,8 @@ from character_selection_session import CharacterSelectionSession
 from character_creation_session import CharacterCreationSession,CreationNotSubmitted
 from owner_move_plan import build_owner_move_plan
 from core_pickup import CorePickup,core_pickup_request
+from ordinary_pickup import OrdinaryPickup
+from ordinary_pickup_session import OrdinaryPickupSession
 from movement_guard import reported_near
 from map_collision import MapCollisionSession
 from starter_reward_snapshot_adapter import StarterRewardSnapshotAdapter
@@ -53,7 +55,7 @@ from storage_pet_session import StoragePetSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,SelfEvasionSession,Bridge):
+class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,SelfEvasionSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -63,6 +65,7 @@ class StandaloneBridge(StoragePetSession,StorageGoldSession,StoragePurchaseSessi
   self.transition=None;self.transitions=[];self.dialog=None;self.dialog_session=DialogSession()
   self.capture_packets=capture_packets
   self.inventory_intent=None;self.inventory_requests={}
+  self.init_ordinary_pickup()
   self.init_inventory_history();self.init_character_selection()
   self.init_character_creation(WEB/"character-name-policy"/"character-name-policy.json",RUNTIME/"character-creation-journal.json")
   self.pet_snapshot=PetSnapshot();self.skill_change_resync=False;self.init_skill_session();self.init_skill_effects();self.init_owner_pet_session()
@@ -213,6 +216,7 @@ class StandaloneBridge(StoragePetSession,StorageGoldSession,StoragePurchaseSessi
    self.invalidate_owner_pet_context()
    operation=self.inventory_intent
    if operation is not None and self.inventory_requests.get(getattr(operation,'request_id',None),{}).get('status')=='pending':self.finish_inventory('unconfirmed')
+   self.init_ordinary_pickup()
    self.invalidate_shop_purchase();self.invalidate_shop_phase();self.invalidate_pet_revive_phase()
    self.gold_context=None
    self.invalidate_skill()
@@ -418,7 +422,7 @@ class StandaloneBridge(StoragePetSession,StorageGoldSession,StoragePurchaseSessi
    self.reset_map_collision(data)
    self.gold_context=(self.epoch,self.client,self.world)
    self.world.update(inventory={'pocket':{},'equipment':{}},drops={},drop_generation=0,combat={'target':None,'events':[]},pickup_pending={},inventory_operation=None,npc_block_centers=[],pets_snapshot_complete=False,skills=[],skill_points=None,skills_snapshot_complete=False)
-   self.restore_inventory_history()
+   self.restore_inventory_history();self.init_ordinary_pickup()
    self.reset_skill_entry();self.reset_skill_effect_entry();self.reset_shop_entry();self.reset_shop_purchase_entry();self.reset_storage_entry()
    p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0,'position_valid':True}}
    self.motion_proof=True;self.motion_seen_targets={tuple(p['cell'])};self.motion_refresh=None;self.motion_attack_tainted=False
@@ -541,21 +545,22 @@ class StandaloneBridge(StoragePetSession,StorageGoldSession,StoragePurchaseSessi
    for key,drop in list(self.world['drops'].items()):
     if abs((drop['cell'][0]>>3)-b[1])>2 or abs((drop['cell'][1]>>3)-b[2])>2:
      self.world['drops'].pop(key,None);pending=self.world['pickup_pending'].pop(key,None);self.emit('drop_removed',drop_id=drop['id'])
-     if pending is not None and not isinstance(self.inventory_intent,CorePickup):self.reconcile_inventory()
+     if pending is not None and not isinstance(self.inventory_intent,(CorePickup,OrdinaryPickup)):self.reconcile_inventory()
   elif op==0x71 and len(b)==3 and self.world:
    identity=int.from_bytes(b[1:3],'little')
    self.world['drops'].pop(str(identity),None);pending=self.world['pickup_pending'].pop(str(identity),None)
    self.emit('drop_removed',drop_id=identity)
-   if pending is not None and not isinstance(self.inventory_intent,CorePickup):self.reconcile_inventory()
+   if pending is not None and not isinstance(self.inventory_intent,(CorePickup,OrdinaryPickup)):self.reconcile_inventory()
   elif op==0x87 and len(b)==5 and self.world:
    who,identity=struct.unpack_from('<HH',b,1)
    drop=self.world['drops'].get(str(identity))
    self.world['drops'].pop(str(identity),None);pending=self.world['pickup_pending'].pop(str(identity),None)
    self.emit('pickup',actor=f'{who>>13}:{who&8191}',drop_id=identity,drop_kind=drop.get('kind') if drop else None)
    if isinstance(self.inventory_intent,CorePickup):self.finish_core_observation(self.inventory_intent.observe_pickup(who>>13,who&8191,identity))
-   elif pending is not None and who!=(3<<13|self.world['player']['entity_id']):self.reconcile_inventory()
+   elif pending is not None and not isinstance(self.inventory_intent,OrdinaryPickup) and who!=(3<<13|self.world['player']['entity_id']):self.reconcile_inventory()
   elif op==0x86 and len(b)==1 and self.world:
    if isinstance(self.inventory_intent,CorePickup):self.finish_core_observation(self.inventory_intent.reject_ownership())
+   elif isinstance(self.inventory_intent,OrdinaryPickup) or self._ordinary_pickup_active_watch() is not None:pass
    elif len(self.world['pickup_pending'])==1:
     key=next(iter(self.world['pickup_pending']));self.world['pickup_pending'].clear()
     self.emit('pickup_unconfirmed',drop_id=int(key),message='服务器拒绝拾取：物品仍受归属保护。')
@@ -637,6 +642,7 @@ class StandaloneBridge(StoragePetSession,StorageGoldSession,StoragePurchaseSessi
    self.check_skill_allocation_continuity()
    self.observe_skill_learning(b,self.skill_rx_seq)
    self.check_skill_learning_continuity()
+   self.observe_ordinary_pickup(b);self.check_ordinary_pickup_continuity()
    self.check_evasion_continuity();self.check_storage_item_continuity();self.check_storage_purchase_continuity();self.check_storage_gold_continuity();self.check_storage_pet_continuity()
    if scroll_before is not None and scroll_own and scroll_before[0] is self.world and scroll_before[1] is self.owner_pet_context:
     self.observe_pet_revive_scroll(b,scroll_before[2],self.owner_pets,scroll_before[4],self.world['player'].get('gold'),inventory_before=scroll_before[3],inventory_after=self.world['inventory'])
@@ -740,7 +746,7 @@ class StandaloneBridge(StoragePetSession,StorageGoldSession,StoragePurchaseSessi
    if not self.ready or not self.client:raise ValueError('独立会话尚未完成入图')
    self.check_skill_idle();self.check_shop_idle()
    if self.pending:raise ValueError('等待上一条服务器确认')
-   if isinstance(self.inventory_intent,CorePickup):raise ValueError('请等待核心拾取结果同步')
+   if isinstance(self.inventory_intent,(CorePickup,OrdinaryPickup)):raise ValueError('请等待拾取结果同步')
    if isinstance(self.inventory_intent,InventoryTransfer):raise ValueError('请等待拆分或合并结果同步')
    if self.dialog_session.pending or self.dialog_session.uncertain:raise ValueError('请等待NPC对话结果同步')
    plan=None
@@ -774,7 +780,7 @@ class StandaloneBridge(StoragePetSession,StorageGoldSession,StoragePurchaseSessi
    self.task(expire());return {'request_id':e['id'],'epoch':self.epoch}
  def observe_inventory(self,slot=None,full=False):
   operation=self.inventory_intent
-  if not operation or isinstance(operation,CorePickup) or not self.world:return
+  if not operation or isinstance(operation,(CorePickup,OrdinaryPickup)) or not self.world:return
   if self.inventory_requests.get(operation.request_id,{}).get('status')!='pending':return
   outcome=operation.observe(self.world['inventory']['pocket'],slot,full)
   if outcome is None:return
@@ -791,12 +797,13 @@ class StandaloneBridge(StoragePetSession,StorageGoldSession,StoragePurchaseSessi
  def finish_inventory(self,status):
   operation=self.inventory_intent
   if not operation:return
-  if isinstance(operation,InventoryTransfer) and status in ('unconfirmed','conflict'):operation.finish(status)
+  if isinstance(operation,(InventoryTransfer,OrdinaryPickup)) and status in ('unconfirmed','conflict'):operation.finish(status)
+  if isinstance(operation,OrdinaryPickup):status=operation.status
   result={**operation.public(),'status':status}
   self.remember_inventory_history(operation,result)
   self.inventory_requests[operation.request_id]=result
   if self.world:self.world['inventory_operation']=result
-  if self.world and isinstance(operation,CorePickup) and status!='pending':self.world['pickup_pending'].pop(str(operation.public()['drop']['id']),None)
+  if self.world and isinstance(operation,(CorePickup,OrdinaryPickup)) and status!='pending':self.world['pickup_pending'].pop(str(operation.public()['drop']['id']),None)
   if status in ('confirmed','rejected'):self.inventory_intent=None
   self.emit('inventory_operation',operation=copy.deepcopy(result))
  def finish_core_observation(self,outcome):
@@ -841,6 +848,7 @@ class StandaloneBridge(StoragePetSession,StorageGoldSession,StoragePurchaseSessi
    return await self.submit_economic(operation,payload)
  async def submit_economic(self,operation,payload):
   # Caller holds request_lock. All asset intents share deduplication and recovery.
+  self.retire_ordinary_pickup_watch()
   request_id=operation.request_id
   self.inventory_intent=operation
   self.start_inventory_history(operation)
@@ -1001,13 +1009,14 @@ class StandaloneBridge(StoragePetSession,StorageGoldSession,StoragePurchaseSessi
   if path=='/api/inventory/move':return await self.move_inventory(obj)
   if path=='/api/inventory/use-hp':return await self.move_inventory(obj,'use_hp')
   if path=='/api/core/pickup':return await self.pickup_core(obj)
-  if path in ('/api/attack','/api/stop','/api/pickup'):
+  if path=='/api/pickup':return await self.pickup_item(obj)
+  if path in ('/api/attack','/api/stop'):
    async with self.request_lock:
     self.check_skill_idle();self.check_shop_idle()
     if obj.get('epoch')!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
     if not self.ready or not self.world or not self.client:raise ValueError('请等待重新入图')
     if self.dialog_session.pending or self.dialog_session.uncertain:raise ValueError('请等待NPC对话结果同步')
-    if isinstance(self.inventory_intent,CorePickup):raise ValueError('请等待核心拾取结果同步')
+    if isinstance(self.inventory_intent,(CorePickup,OrdinaryPickup)):raise ValueError('请等待拾取结果同步')
     if isinstance(self.inventory_intent,InventoryTransfer):raise ValueError('请等待拆分或合并结果同步')
     if path=='/api/attack':
      key=obj.get('target');e=self.world['entities'].get(key)
@@ -1037,31 +1046,6 @@ class StandaloneBridge(StoragePetSession,StorageGoldSession,StoragePurchaseSessi
      collision_token=self.collision_move_token()
      await self.send_motion_action(plan.payload if plan else movement([u['target']for _,u in sorted(self.latest.items())]),lambda:self.collision_move_current(collision_token) and (plan is None or self.owner_plan_current(plan)))
      self.world['combat']['target']=None;self.emit('attack_stopped');return {'sent':True}
-    if self.inventory_intent:raise ValueError('背包操作尚未确认，请等待同步后拾取')
-    identity=obj.get('drop_id')
-    if type(identity)is not int or not 0<=identity<256:raise ValueError('无效地面物品')
-    key=str(identity);drop=self.world['drops'].get(key)
-    if not drop:raise ValueError('物品已消失，请重新同步')
-    if drop['kind']!=0:raise ValueError('本轮仅支持物品拾取，宠物核心暂未接入')
-    if self.world['pickup_pending']:raise ValueError('正在等待上一条拾取确认')
-    self.world['pickup_pending'][key]=now();epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone
-    owned=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone
-    allowed=lambda:owned() and self.ready and key in world['pickup_pending']
-    try:await asyncio.wait_for(client.send_guarded(struct.pack('<BH',0x81,identity),allowed),3)
-    except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
-     terminal=owned() and key not in world['pickup_pending']
-     if owned() and not terminal:self.reconcile_inventory()
-     if isinstance(error,asyncio.CancelledError):raise
-     if terminal:return {'sent':True}
-     raise ValueError('拾取结果不明确，等待重新同步；不会自动重发')
-    if self.epoch!=epoch or self.client is not client or self.world is not world or getattr(client,'zone',None) is not zone:raise ValueError('会话已变化，拾取结果以重新同步为准')
-    self.emit('pickup_requested',drop_id=identity)
-    async def expire_pickup():
-     await asyncio.sleep(2)
-     if self.ready and self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone and self.world['pickup_pending'].get(key)is not None:
-      self.emit('pickup_unconfirmed',drop_id=identity,message='未收到完整拾取确认，正在重新同步；不会自动重发')
-      self.reconcile_inventory()
-    self.task(expire_pickup());return {'sent':True}
   if path=='/api/teleporter':
    if not self.ready or not self.world or self.world['map']!='057':raise ValueError('请先进入 057 马吉利塔')
    npc=next((e for e in self.world['entities'].values()if e['kind']==5 and e['resource']==283),None)

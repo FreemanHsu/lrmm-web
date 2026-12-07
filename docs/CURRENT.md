@@ -34,3 +34,5 @@ T564/T565/T568/T569清理完成：五个独有提交完整二进制补丁逐一�
 三者无联网/Chrome/SQL/API/进程/配置/registry/共享缓存操作权，root当前仍offline168无服务。共同POST/API契约见CONTRACTS新增暂定段；新代码交付先待验收。主agent同时准备集成点及有限自然采集步骤，不重复已验领取。
 
 T572已集成7ea25d8→5cb8426，root8纯测试及实际01五固定SELECT通过：任务1 state1/start1796684025/end0/end_count0，switch1000=1/time0，7/8缺行；27源/12列metadata/身份前后/正常console退出已核。没有SQL前态，不声称隐藏增量。证据evidence/t572-root-verification.json，lease released、无SQL/网关、offline168保持。T572停工树保留到当前批统一清理。T574cc0d651→552899a、285cbc6→7a3b867已审查集成并过ordinary/core/inventory Node；真实history envelope缺陷已修，仍待后端/Chrome/实服集成。T573当前实现后端，T576基线6236d70独立树codex/t576-ordinary-pickup-browser仅编写新离线Chrome driver/纯测试/task，禁止自行Chrome联网；root独占实际执行。尚未启动新生产网关，前后端接线待T575。
+
+T575 root已接T573普通pickup会话与Standalone packet-tail/history/生命周期/共享锁，45普通+16core+5gameplay+5Connection取消专项通过；完整默认/Chrome/实际采集仍待，不启动新游戏直到后端前端一起验收。T573已停工，T5768aae13f仅离线Chrome driver交付待root审查集成/实跑；所有agent当前停工。下一步独立复核、完整默认及Chrome，然后有限003自然采集。

@@ -7,6 +7,19 @@ from entry import entity_entry
 import test_standalone
 FIX=json.loads((_paths.ROOT/'tests/fixtures/gameplay-fixture.json').read_text())
 def packet(op):return next(bytes.fromhex(r['data'])for r in FIX if int(r['data'][:2],16)==op)
+def prepare_ordinary(b):
+ # Complete synthetic entry ownership for strict ordinary pickup integration.
+ # Captured deltas remain original packets; this is not a new live acquisition.
+ b.world['player'].update(name=b.client.character['name'],type=0,gold=4100,hp=100,max_hp=100,cell=[10,10])
+ b.world.setdefault('map','112');b.world.update(skills=[],skill_points=0,quests={},skills_snapshot_complete=True,pets_snapshot_complete=True)
+ b.seen.update((0x66,0x68));b.motion_proof=True;b.motion_attack_tainted=False
+ if not b._owner_pet_current():b.reset_owner_pet_entry()
+ b.world['drops']['0'].update(count=1,cell=[10,10],generation=1)
+ b.world['drop_generation']=max(1,b.world.get('drop_generation',0))
+ return ordinary_request(b)
+def ordinary_request(b,identity=0,request_id='ordinary-one'):
+ d=b.world['drops'][str(identity)]
+ return dict(epoch=b.epoch,request_id=request_id,expected={k:d[k] for k in ('id','kind','item','count','cell','generation')})
 class GameplayParsers(unittest.TestCase):
  def test_live_inventory_and_stack_updates(self):
   inv=inventory_entry(packet(0x68));self.assertEqual(inv['pocket']['1']['count'],96);self.assertEqual(len(inv['equipment']),11)
@@ -33,11 +46,15 @@ class GameplaySession(unittest.IsolatedAsyncioTestCase):
   self.b.world.update(player={'budget':5,'entity_id':22},pets={'0:0':{}},entities={'4:27':{'id':27,'kind':4,'status':0,'hp':100,'key':'4:27'}},inventory={'pocket':{},'equipment':{}},drops={'0':{'id':0,'kind':0,'item':6162}},pickup_pending={})
  async def asyncTearDown(self):await test_standalone.SessionTests.asyncTearDown(self)
  async def test_pickup_only_changes_inventory_on_server_update(self):
-  await self.b.api_post('/api/pickup',{'epoch':1,'drop_id':0});self.assertEqual(self.sent,[b'\x81\0\0']);self.assertEqual(self.b.world['inventory']['pocket'],{})
+  obj=prepare_ordinary(self.b)
+  await self.b.api_post('/api/pickup',obj);self.assertEqual(self.sent,[b'\x81\0\0']);self.assertEqual(self.b.world['inventory']['pocket'],{})
   with self.assertRaises(ValueError):await self.b.api_post('/api/pickup',{'epoch':1,'drop_id':0})
   await self.b.on_packet(packet(0x85),100);self.assertEqual(self.b.world['inventory']['pocket']['5']['item'],6162)
+  self.assertEqual(self.b.world['inventory_operation']['status'],'pending')
   await self.b.on_packet(b'\x87'+struct.pack('<HH',3<<13|22,0),101)
   self.assertFalse(self.b.world['drops']);self.assertFalse(self.b.world['pickup_pending'])
+  self.assertEqual(self.b.world['inventory_operation']['status'],'confirmed')
+  self.assertEqual((await self.b.api_post('/api/pickup',obj))['status'],'confirmed');self.assertEqual(len(self.sent),1)
   with self.assertRaises(ValueError):await self.b.api_post('/api/pickup',{'epoch':1,'drop_id':0})
  async def test_old_epoch_attacks_pickups_rejected_and_move_cancels(self):
   for path,obj in [('/api/attack',{'target':'4:27'}),('/api/pickup',{'drop_id':0}),('/api/stop',{})]:

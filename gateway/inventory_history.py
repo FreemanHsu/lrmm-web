@@ -1,6 +1,7 @@
 """One read-only transfer receipt across automatic recovery, never a retry log."""
 from copy import deepcopy
 from inventory_transfer import InventoryTransfer
+from ordinary_pickup import OrdinaryPickup
 
 
 class InventoryHistory:
@@ -18,11 +19,12 @@ class InventoryHistory:
 
  def start_inventory_history(self,operation):
   owner=self.inventory_history_owner()
-  self._inventory_history_context=(operation,self.epoch,owner) if isinstance(operation,InventoryTransfer) and owner else None
+  self._inventory_history_context=(operation,self.epoch,owner) if isinstance(operation,(InventoryTransfer,OrdinaryPickup)) and owner else None
 
  def remember_inventory_history(self,operation,result):
   context=self._inventory_history_context
-  if not context or context[0] is not operation or result.get('status') not in ('unconfirmed','conflict'):return
+  uncertain=result.get('status') in ('unconfirmed','conflict') or isinstance(operation,OrdinaryPickup) and result.get('recovery_required') is True
+  if not context or context[0] is not operation or not uncertain:return
   # The first terminal receipt is immutable even if later snapshots match.
   if self._inventory_previous and self._inventory_previous[1]['original_epoch']==context[1] and self._inventory_previous[1]['operation']['request_id']==result['request_id']:return
   self._inventory_previous=(context[2],dict(original_epoch=context[1],prior_session=True,operation=deepcopy(result)))

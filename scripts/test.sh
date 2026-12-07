@@ -47,6 +47,7 @@ node tests/js/test_starter_reward_ui.js
 node tests/js/test_npc_blocks.js
 node tests/js/test_map_collision.js
 node tests/js/test_core_ui.js
+node tests/js/test_ordinary_pickup_ui.js
 node tests/js/test_pet_actor_slots.js
 node tests/js/test_pet_ui.js
 node tests/js/test_pet_ui_review.js
