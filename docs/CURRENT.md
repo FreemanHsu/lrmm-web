@@ -4,7 +4,7 @@
 
 ## 当前代码与运行
 - 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client，无remote/适用AGENTS；最新事实以git为准，不覆盖未提交改动。
-- 已集成T275零至三开放装备槽e3452d0、T270纯收回确认2bb748b、T276移动ACK后UI通知及T279新启动验收76043f3；T277有限数学符号研究ee343c7。收回API已集成82572cd，正式UI仍待。
+- 已集成T275零至三开放装备槽e3452d0、T270纯收回确认2bb748b、T276移动ACK后UI通知及T279新启动验收76043f3；T277有限数学符号研究ee343c7。收回API已集成82572cd，T282正式UI已集成9d406b7（离线验，实服待）。
 - 自有网关PID75043/父75036/session83547，cwd主库，回环127.0.0.1:18800，已正常更新并加载8b7d068f24e21cb4aaee79240089f976c659f5b6，62个gateway文件与该提交匹配。旧session46490已正常退出130，不再使用。自有start.sh管理自己的SSH转发，禁止抢未知端口/停止未知进程。
 - 最新原始GET 2026-12-07T03:04:03.381745UTC：offline13/retry0/connectedfalse/readyfalse/worldnull，close12 complete、roles login+manager+zone。T274实际02:46:45前后helper离线投影仍10/9，console正常退出。helper投影不含world，不能替代前述原始GET。
 - 入口http://127.0.0.1:18800；启动LRMM_PYTHON=.venv/bin/python sh scripts/start.sh。配置/缓存可用，不公开服务、不依赖Windows客户端运行。
@@ -28,13 +28,15 @@
 - 最新整合默认：2168 Python（39.175秒）+全部配置JS通过、无资源跳过，var/t270-275-integrated-default-01.log；之后T276 JS/真实离线Chrome、T279 51 mocks、T277 18项分别通过。更新后的默认2217 Python（40.837秒）+全部配置JS通过、无资源跳过，var/t276-280-integrated-default-01.log。
 
 ## 活跃任务及下一步
-- T278已提交bb4e644并主审cherry-pick82572cd，root50会话定向与完整默认通过；独立worktree干净停写，无实服证据。T282基线82572cd在/Users/jun/.codex/worktrees/t282-pet-recall-ui/lrmm-web实现同PetUI收回选择/确认/取消/恢复，无主树写权/实服权。
+- T278已提交bb4e644并主审cherry-pick82572cd，root50会话定向与完整默认通过；独立worktree干净停写，无实服证据。T282已交b9b89bc并主审cherry-pick9d406b7，worktree干净停写；root离线Chrome7场景/53静态SHA通过，6图已归档，默认2239 Python（39.396秒）+全部配置JS通过无资源跳过。
 - T280已独立审查76043f3工具/通知并通过51 mocks/多份JS/额外fresh登录guard模拟；仅限离线，root已读完整报告，已停写。
 - T281全228 XMP引用扫描器已主审：22 unit及完整9,082,291B报告与agent SHA一致；107名字规则拒绝、72 secondary未解、2 INA/4 AN解析失败。无新增地图支持；tail未解析是该扫描器边界，复用T085已有arrival layer研究。
-- root：T266-03已通过正常只读服务，审查归档完成；下一步审查T281全图引用和T282收回UI，相关回归后安排下一有限验证；每次真实操作前重新核身份，失败不盲重发，不改原证据。新NPC实体仍须当次可见，119,108旧配置只作导航hint。
-- T275工作树codex/t275-open-pet-slots已干净停写，d313222已cherry-pick；不删旧分支/工作树。T270正式纯模块已支持0..3，API已离线验，UI/真实收回仍未验。FPU缺口单独保留，不阻断其它玩法开发。
+- root：T266-03已通过正常只读服务，审查归档完成；T281全图引用与T282收回UI已有限验收，T285独审中；每次真实操作前重新核身份，失败不盲重发，不改原证据。新NPC实体仍须当次可见，119,108旧配置只作导航hint。
+- T275工作树codex/t275-open-pet-slots已干净停写，d313222已cherry-pick；不删旧分支/工作树。T270正式纯模块已支持0..3，API/UI已离线验，真实收回仍未验。FPU缺口单独保留，不阻断其它玩法开发。
 
 ## 授权与保护
 本地开发/离线验证及普通移动、切图、战斗、拾取、关闭自有连接已授权。禁止删重置角色/存档、消费重要或不明价值旧资产、DB写入/改规则概率/GM、共享服务中断、无关玩家交互、付费和对外发布。凭据只在既有helper内存使用，不进stdout/argv/报告/截图；禁止重读T102旧system.dat。子任务交付只待主验收，工具/进程代码与历史证据分别记录。
 
 最新T266-03工具/loaded8b7d068，277源/62gateway/2截图已root核验。fresh11→online12→offline13/close12，唯一9B/9C，NPC28税100，五POST、零move/9F/消费；12物品/6宠及原operation不变。evidence/t266-pet-revive-read-03/report.json SHA38f8b237a83566b4464a680aaae0ab9b12a1e2522dc9460e5e9d68a8397ab1e6。只读正常子范围验收，不含真实拒绝/中断/复活/保存；零move不追认02失败根因。
+
+当前文件归属：T283 tools/build_world.py仅名字规则+新增研究/测试/fixture，T284新tools/an_container.py及marked AN研究/测试/fixture，T285仅新增收回review测试/任务单；root公共文档、audit映射适配、集成。三者无实服或共享缓存权；基线2e2c5d9/9d406b7，不同时改生产公共文件。

@@ -39,3 +39,5 @@ Node 合成 DOM/transport 执行生产 PetUI、LiveConnection 与正常 world-pl
 ## 未验证边界
 
 正常页面的 UI 与实际 reducer/锁路径已做离线 Chrome 检查，但宠物、快照、HTTP 收据和事件全部明确合成；截图将实际两个 panel 放入 OFFLINE/SYNTHETIC 包装区，不是整个页面布局验收，也不证明 8C、真实 53→8E→完整67、真实静默拒绝/断线恢复、Windows 显示或数据库保存。未访问18800、实际网关、游戏、账号、SQL、console、进程管理、秘密或运行 journal；未重启网关，未执行任何真实召唤/收回/复活/消费。永久宠物身份、保存重登与实服操作仍由 root 后续单独授权验收。
+
+root集成9d406b7后重新运行实际离线Chrome：7场景、4内存POST/1GET、53本地静态文件SHA核对全部通过；查看选择和未确认两图。报告evidence/t282-pet-recall-browser-root01/report.json SHA c00dd278c52a1bee8d9fdfb93e4d8a7b723a105dbf0f78b925ef55ca2a5e1d15，6截图原字节归档。默认2239 Python（39.396秒）及全部配置JS通过，无资源跳过；var/t281-282-integrated-default-01.log。仅离线UI子范围，T285独审中，实际8C及持久化未验。
