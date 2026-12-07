@@ -1,0 +1,155 @@
+{
+  "source_path": "/private/tmp/lrmm-growth.eTFN7n/ZoneServer",
+  "source_sha256": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+  "mapping": "PT_LOAD reviewed VA - 0x08048000 for these ranges",
+  "windows": [
+    {
+      "name": "login_account_and_slot",
+      "virtual_start": "0x80e15ef",
+      "virtual_end_exclusive": "0x80e1609",
+      "file_offset": 628207,
+      "bytes": 26,
+      "hex": "8b4da0a1dc051009894c02040fb64dab884c0208c70424e06a25",
+      "sha256": "0e079269c6c6426cc37c0b5974210cfe66227ec6f002b21edf973725c1e2da41"
+    },
+    {
+      "name": "login_identity_check",
+      "virtual_start": "0x808cbe5",
+      "virtual_end_exclusive": "0x808cbfc",
+      "file_offset": 281573,
+      "bytes": 23,
+      "hex": "3b78040f8552ffffff85ff0f844affffffc6400102c704",
+      "sha256": "905aa19abc5af18cd21fe9032dd2458f8603161bc2c7bd4960e4bf55623408de"
+    },
+    {
+      "name": "db_queue_account_slot",
+      "virtual_start": "0x808ccdc",
+      "virtual_end_exclusive": "0x808cd12",
+      "file_offset": 281820,
+      "bytes": 54,
+      "hex": "897c2404c70424a0a82408e854070400a1dc0510090fb6440308c70424a0a8240889442404e8cafa0300c70424a0a82408e80e4bffff",
+      "sha256": "e99e79b7c8ff4742c8bb894bbe54c80604b5988eec4c6410bb619453b5663146"
+    },
+    {
+      "name": "db_heroload_arguments",
+      "virtual_start": "0x8087338",
+      "virtual_end_exclusive": "0x808739b",
+      "file_offset": 258872,
+      "bytes": 99,
+      "hex": "e843600400891c2489c6e819600400891c2489c7e89f54040089c38d85f425feff890424e85f8f02008d95f425feff891424e8a18902000fb6db899df025feff8b95f025feff0fb7de8d85f425feff8944240c897c240489542408891c24e865c6fdff",
+      "sha256": "b840a40294200facf89905b0f5d53870719725a254e55cba7d1ba06b8753ce93"
+    },
+    {
+      "name": "member_info_key",
+      "virtual_start": "0x805543c",
+      "virtual_end_exclusive": "0x8055453",
+      "file_offset": 54332,
+      "bytes": 23,
+      "hex": "8b4510c7442404b4821208891c2489442408e82570ffff",
+      "sha256": "b58b3aade82fd1337ab2b28f26b77b4c8c4fec61f72cf51e82336349f5069f5c"
+    },
+    {
+      "name": "hero_account_and_slot",
+      "virtual_start": "0x8063917",
+      "virtual_end_exclusive": "0x806393f",
+      "file_offset": 112919,
+      "bytes": 40,
+      "hex": "8b450c899de0fbffff895c240cc745f00000000089442408c7442404a89e1208893c24e8398bfeff",
+      "sha256": "81199c19843b4c797780d0f5d7f627d03b1ac7902c717733b275a547cd9c5e47"
+    },
+    {
+      "name": "store_load_arguments",
+      "virtual_start": "0x8063aca",
+      "virtual_end_exclusive": "0x8063af0",
+      "file_offset": 113354,
+      "bytes": 38,
+      "hex": "8b45148b95e0fbffff8b7d0c8944240c8b85d8fbffff89542408897c2404890424e820f6ffff",
+      "sha256": "66b3a06f481f9f44ffa5fa0eca254b1297491766828b19028abe58cd7dcab73c"
+    },
+    {
+      "name": "store_where_account",
+      "virtual_start": "0x806313c",
+      "virtual_end_exclusive": "0x806315a",
+      "file_offset": 110908,
+      "bytes": 30,
+      "hex": "8b450c891c24c745f400000000c7442404409e120889442408e81e93feff",
+      "sha256": "75f069fbc6bd5b62140b066e68be3a0f76c16f02e6701d824277580ddfa88b66"
+    },
+    {
+      "name": "store_item_load_arguments",
+      "virtual_start": "0x8063c48",
+      "virtual_end_exclusive": "0x8063c6e",
+      "file_offset": 113736,
+      "bytes": 38,
+      "hex": "8b45148b95e0fbffff8b7d0c8944240c8b85d8fbffff89542408897c2404890424e832c9ffff",
+      "sha256": "5d383be7b4621fdc1a5362e017b196e7337ad6ed7cee4397d62bd8da18575275"
+    },
+    {
+      "name": "store_item_where_account",
+      "virtual_start": "0x80605c9",
+      "virtual_end_exclusive": "0x80605e7",
+      "file_offset": 99785,
+      "bytes": 30,
+      "hex": "8b450cc745f400000000c744240494921208891c2489442408e891befeff",
+      "sha256": "2254add16bab88ebd0aa46633d756b2f671ddb082fcea66e1b9410be995d1b00"
+    },
+    {
+      "name": "save_struct_account_slot",
+      "virtual_start": "0x8056bae",
+      "virtual_end_exclusive": "0x8056bbb",
+      "file_offset": 60334,
+      "bytes": 13,
+      "hex": "0fb652088b430488570489070f",
+      "sha256": "e23d2ab8faf949c5f056ef1a236336a585eef047d8936a492ee827ddb924fdf5"
+    },
+    {
+      "name": "store_save_key",
+      "virtual_start": "0x80835c1",
+      "virtual_end_exclusive": "0x80835d9",
+      "file_offset": 243137,
+      "bytes": 24,
+      "hex": "8b07893424894424088d87fc64000089442404e8d76bfeff",
+      "sha256": "22bd2e46a832d38403eda937db4732571c9c1dd3c36d52cc8eb35a3d722da87d"
+    },
+    {
+      "name": "store_item_save_key",
+      "virtual_start": "0x8083678",
+      "virtual_end_exclusive": "0x8083690",
+      "file_offset": 243320,
+      "bytes": 24,
+      "hex": "8b07893424894424088d430c83c32089442404e89068feff",
+      "sha256": "684436d3ab3dc2d77c403a105a24fd49f4e28c6ab81d7e752d8430213986f0a7"
+    }
+  ],
+  "sql_constants": {
+    "0x81282b4": "SELECT Passwd_A, nYear FROM Player WHERE id_idx = %d",
+    "0x8129ea8": "select serial, class, name, hero_type, now_zone_idx,now_zone_x,now_zone_y,init_pos_layer,revive_zone_idx,baselevel,gold,exp,speed_move,str,dex,aim,luck,ap,dp,hc,hd,hp,mp,abil_freepoint,avatar_head, avatar_body,avatar_foot, return_time, limit_zone_idx, nickname, UNIX_TIMESTAMP(last_logout_time), skill_point from u_hero WHERE id_idx=%u AND hero_order=%d",
+    "0x812a534": "insert into u_store_item values(%u,%llu,%u,%d,%d,%d,%d,%u,FROM_UNIXTIME(%u), %d, %d)"
+  },
+  "root_review": "ASM account/slot separation, DB queue and save chain inspected; pure original evidence, not live database result",
+  "schema_original": {
+    "u_store": [
+      "id_idx",
+      "store_gold",
+      "store_state",
+      "last_store_time"
+    ],
+    "u_store_item": [
+      "id_idx",
+      "serial",
+      "item_idx",
+      "socket_num",
+      "count",
+      "opt",
+      "opt_level",
+      "duration",
+      "last_check_time",
+      "synergy",
+      "synergy_level"
+    ]
+  },
+  "frm_sha256": {
+    "u_store": "7aede73b61dd7133ae785ba7947d0220b3c56eae884c47703af9e100d2b11391",
+    "u_store_item": "38d99b2ec9f249aa3303d31a832aa94ba8752463f8d2694d33d1a6215af1e4ed"
+  }
+}

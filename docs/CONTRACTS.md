@@ -456,3 +456,5 @@ snapshot顶层storage_session/storage_capabilities/storage_operation/storage_ope
 开通POST /api/storage/purchase严格epoch/request_id/session_id/generation/revision/expected_quote/expected_gold，quote完整{request_id,current_state,price}，T466校验原档位/旧容量/费用关联；F803旧容量+BE精确扣费才confirmed，标capacity_refresh_required且清旧quote/目录完整性，玩家显式08刷新新容量。局部close只隐藏，经济私有前像和锁持续到终态。旧读取timer必须先核原pending对象，不能终结新经济操作。
 
 root共享gate不得反调storage_idle；所有存取/开通与其他资产操作互斥，真实writeguard再核身份/范围/前像/接收屏障。F8先归约独立库，再经济hook；85先归约背包，再存取observer；BE先更新GP，再购买observer；每包末检查相关连续性，新68不倒填旧收据。根基类顺序StoragePurchaseSession→StorageItemSession→StorageSession。同角色prior_session只读历史，不跨角色继承，不自动重发。
+
+T472已闭合原加载/保存身份：u_store及u_store_item.id_idx为账号，仓库在同gamedata库内由同账号角色共享，无hero_order；区别于receipt的当前角色隔离。旧“不明是否共享”由原代码证据更新，尚无本轮实服跨角色证明；后续存档查询不得按角色serial或额外hero_order筛仓库。证据T472及evidence/t472-storage-ownership-source.json。

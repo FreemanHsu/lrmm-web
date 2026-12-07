@@ -62,3 +62,5 @@ T468公共接线实施中：正常仓库面板和F8/85生产适配已写，首�
 T470 8417e2f→d2685be已集成并停写；root已接完整仓库read/item/purchase API和正常UI，新增经济预览取消与唯一确认。实际Chrome04离线5组通过，02/03页面加载超时零API失败保留；最终默认检查正在var/t468-storage-final-default.log执行。仍无实服仓库操作，所有任务树保留待本里程碑验收。下一步单一root操作权下正常仓库开通/存取与重登/持久化验证。
 
 最终默认检查sh scripts/test.sh已完整退出0：3857 Python/112.606秒及全部默认Node、资源、地图、轨迹通过，无资源跳过；见evidence/t468-regression.json。实际Chrome04的5源与75实际静态响应逐字核到728016e，截图已主审，见evidence/t468-root-browser-verification.json。只证明离线实现及回归，实服仓库尚待T471。
+
+当前自有网关已由root启动：PID44012，cwd主库，session14012，loaded commit79dc9c84aaf1a7da4b9ae85c2bffd6b1d8dd97b6，全部gateway/*.py与该提交逐字核对。启动前五端口空闲；新实际GET确认offline/epoch100/connected=false/ready=false/world=null，尚未登录或发仓库动作。唯一root操作权reserved，登记var/t471-root-lease.json；禁止其他agent调用API/SQL或重启。T471在独立tree t471/base728016e编写正常Chrome验收驱动，离线；T472只读研究已收束，原库账号共享归属及字段记录见任务/证据，未执行新SQL。根assets-manifest.json存在（不是web子目录）。
