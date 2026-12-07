@@ -6,16 +6,16 @@
 
 - 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`；main保留143063a，无remote/适用AGENTS。当前HEAD以Git为准；a7c2622包含T360续验工具，9de3520保存最新资产授权，60693f5为卷轴产品实现。
 - 自有网关PID55097/父55091/session60411，cwd主库，loaded529347ed8eddb6791230c72d3bd002e22e59ca96，70个gateway Python源已核，证明var/t364-loaded-runtime.json。仅回环 http://127.0.0.1:18800 。源码修改不会自动变更加载代码。
-- **最新fresh：offline40/retry0、connected=false/ready=false/world=null，last_close=null、zone_connections0。** root先新GET核T361旧offline40/retry4/完整close39后正常停止43715/43709，旧启动session退出143、五端口释放后启动修复版；不要混淆旧offline40和新fresh40。下次操作前重新GET核事实，不重复旧会话编号。
+- **最新T359结束并新GET：offline42/retry0、connected=false/ready=false/world=null，last_close41完整三连接关闭。** 修复版fresh40→online41，唯一正常召唤→收回、刷新和105.029秒零Zone入站/3次空心跳、无重连后正常退出。报告evidence/t359-pet-management-live-01，SHA480b5ac73273481e78f6ce45c674a54db407b7d75c751ff3818c2441358bb3a0。
 - root唯一实服/SQL/console/进程/共享cache操作权；所有sub-agent只有明确文件及离线权。目前无在线角色。不得停止未知进程、争抢端口或重复已完成操作凑证据。
 - 启动：`LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`。独立配置/缓存可用，无Windows客户端运行依赖。T364已通过默认2984 Python/90.065秒及全部JS、无资源跳过，独立T367审查通过；已协调重启并核loaded/fresh来源。
 
 ## 最近实际角色与资产
 
-专用uid1/slot1/type0/name1707120701，hero serial7716319698333339649。T361实际恢复epoch39：057/(107,108)、level1、HP16/16、gold0、称号1、无出战宠、装备空。
+专用uid1/slot1/type0/name1707120701，hero serial7716319698333339649。T359实际epoch41：057/(107,108)、level1、HP16/16、gold0、称号1、无出战宠、装备空。
 
 - 背包12项：槽0=8326×1(duration10800)，1=8593×99，**2=8115×9**，3..6=5904..5907各1，7/8=5908各1，9/10=5909各1，11=5910×1。
-- 六只口袋宠：**槽1=208 lv16 variant0、HP121/121 MP35/35，已复活**；2=208 lv16 variant1 HP126，3=208 lv16 variant1 HP136，4=327 lv38 variant1 HP717，5=278 lv35 variant1 HP514，19=341 lv38 variant1 HP689。全部装备槽0。T304交换布局未改变；generation/hash不是永久身份。
+- 六只口袋宠：**槽0=208 lv16 variant0、HP121/121 MP35/35，已复活并从出战0收回（服务器首空0）**；2=208 lv16 variant1 HP126，3=208 lv16 variant1 HP136，4=327 lv38 variant1 HP717，5=278 lv35 variant1 HP514，19=341 lv38 variant1 HP689。全部装备槽0。其余T304交换布局未改变；generation/hash不是永久身份。
 - T354只发一次C3，operation `1b7488a1-5264-4117-b4ce-4535ddd6e0e4`，A4→85 confirmed；卷轴10→9，其他资产不变。之后4次恢复未重发，T361新入图完整120B仅原variant与HP/MP按复活语义变更。此为重登入图观察，**没有本轮新SQL保存核验**。
 - 原T248奖励墓碑 `b3162d4e-a9ee-4fa7-85f2-18b4a65e124f` / SHA704a1dcb3dedcc3f9d47034fef8627876ead173c0ee0e9b37cf7bd27a0cfdb43 保留，不再次领取；旧806购买授权已执行，不重复消费。
 - arlen1707未动：历史T175为111/(176,116)、gold4172224835、8宠31物品；806槽17未使用，3704槽18×986，6162槽5×1，107槽6×3，170槽10×1。旧SQL T128不冒充新核验。
@@ -31,9 +31,9 @@
 ## 活跃任务与下一步
 
 1. **T364已529347e集成**：完整69成功才允许在线静默、首字节后有限完整帧期限、监督心跳发送和双任务清理；20新传输+54既有client回归、默认2984 Python与全部JS通过，T367独审。初次全量与T366编辑并行导致两处工具mock失败保留，稳定第二次全部通过。
-2. **T359/T366正常管理与105秒观察工具已交付**，root21定向tests/0.561秒通过，T365独审P2首GET耗时计入静默窗已修并独立复验。全部agent停写。仅root使用口袋1→出战0→收回首空0，正常刷新同步后从首完整GET起观察105秒再退出；准确90拒绝单独记录，不消费更多卷轴。
-3. **T363已99b6d21集成**，共享cleanup4MiB合法完整状态界限及归属检查通过；T354原失败保持。新工具与当前源冻结提交后执行；root独占专用1707120701，其他agent无操作权。
-4. 后续按可玩功能闭环推进，必要的拒绝、断线、重登/只读存档和资源表现仍待补。首次正常管理与静默观察未实测前不得标通过；未完成项保留矩阵。
+2. **T359/T366真实已主验**：82ca3d8工具/loaded529347e，08:35:33–08:37:23 UTC，口袋1→出战0收到8F+BC确认，再一次8C→53/8E/67收回首空0。取消零POST，正常reload显式同步通过；从首完整GET起105.029秒零Zone接收、3次空心跳，同epoch41/retry0/全资产收据不变，正常offline42。root295源/58实际响应/6图SHA核验，实际收回图已目视。原T354failed不改、没有再次C3。
+3. 下一批：**T368**修复已确认后仍残留“已选择，请确认”的旧UI提示；**T369**只观察本次收回后的正常重登/保存，不再召唤、收回或消费凑证据；新增原始结果以T359为基线。相关异常/故障注入、全部模式/Windows外观、SQL保存未全验，继续保留矩阵。
+4. root唯一实服权，当前无在线角色；T364/T359/T365/T367均已停写，无未集工作树。当前里程碑清理检查：仍仅主库和main/当前分支，新增短任务采用明确文件归属，无新临时分支可清理。
 
 ## 里程碑清理与授权
 
