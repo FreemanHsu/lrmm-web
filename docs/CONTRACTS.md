@@ -251,4 +251,4 @@ ina_enabled_projection.load_map_ina默认strict，仅name ob138且显式profile 
 
 ## 地图区域EE：T319已确认、生产尚未接入
 
-完整body为EE/mode:u8/count:u16le/4B×count(label,operation,value,opaque)。mode0/1 apply，2及其他native clear；op1属性写/清0（不还原原属性、不减旧附加计数），op2低3mask主byte计数增回绕/减0饱和；同label重叠矩形按顺序重复访问。同payload不同TCP事件仍各应用，只有同接收事件投影按context+rx序隔离。静态attr signed16>=101仅raw101..32767加计数，动态value为u8。原EE初始在69之后且空表不发，禁止加pre69 REQUIRED或假造完成marker；mode0也不重置。176客户端SCT初始标签0，不能因此假设无动态区域。原54 00反应、第二计数及NPC贡献尚待；不能把研究子模型当完整移动网格。现MAX_FRAME5598限制完整入站body。原证据T317/T319，当前实现缺口保留。
+完整body为EE/mode:u8/count:u16le/4B×count(label,operation,value,opaque)。mode0/1 apply，2及其他native clear；op1属性写/清0（不还原原属性、不减旧附加计数），op2低3mask主byte计数增回绕/减0饱和；同label重叠矩形按顺序重复访问。同payload不同TCP事件仍各应用，只有同接收事件投影按context+rx序隔离。静态attr signed16>=101仅raw101..32767加计数，动态value为u8。原EE初始在69之后且空表不发，禁止加pre69 REQUIRED或假造完成marker；mode0也不重置。176客户端SCT初始标签0，不能因此假设无动态区域。T320复查指出EE handler仅构造54 00后调用451910，真实发送未证实，禁止据T319文字添加发包；析构/实际send对照正复核。NPC与EE共primary计数的新证据正在主审，不能假定独立OR。第二计数及完整NPC生命周期尚待；不能把研究子模型当完整移动网格。现MAX_FRAME5598限制完整入站body。原证据T317/T319，当前实现缺口保留。
