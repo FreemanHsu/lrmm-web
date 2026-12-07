@@ -1,0 +1,39 @@
+{
+  "rows": [
+    {
+      "task": "T490",
+      "path": "/Users/jun/.codex/worktrees/t490/lrmm-web",
+      "branch": "codex/t490-storage-stack-model",
+      "head": "a34a25ce00d3f74e412513caeca17110261316f6",
+      "proofs": [
+        {
+          "original": "1075500007a81bcdb62fd20a212498da686d781f",
+          "integrated": "64a0aecef97896c6a3fad78d15c2316b84b46f5c",
+          "full_binary_patch_equal": true
+        },
+        {
+          "original": "a34a25ce00d3f74e412513caeca17110261316f6",
+          "integrated": "7e15a42a2a1c945aa86aed3fb2f76ac80d65e300",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "complete": true,
+  "bundle": "var/milestone-archives/t490/accepted-task-branches.bundle",
+  "bundle_verified": true,
+  "bundle_sha256": "02485cc040f3cb824f7d4ce2a7a84120325289844b7eb5316ab116ea8144aabe",
+  "retained": {
+    "main": "baseline",
+    "codex/1707-complete-client": "current integration",
+    "codex/t489-storage-expansion-recovery": "pending real acceptance",
+    "codex/t493-expansion-duration-recovery": "active timed-comparison fix"
+  }
+}

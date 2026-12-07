@@ -29,7 +29,7 @@
 
 - **T488所选保存实测及独立验收通过、已清理任务树**：树`/Users/jun/.codex/worktrees/t488/lrmm-web`，分支`codex/t488-storage-expansion-save`，基线aaf70f0。固定主角slot0，核本次扩容state4、GP4171724835、空物品库/存金42亿必要保存字段，复用T475单fresh console有限SELECT。四新文件；root额外授权其独占修改`tools/check_storage_save.py`最小keyword-only参数化，默认T475语义不变。无实服权，交付主审后root单次SQL。
 - **T489已交付、主审及T492独审中**：树`/Users/jun/.codex/worktrees/t489/lrmm-web`，分支`codex/t489-storage-expansion-recovery`，同基线。仅四个新Probe/wrapper/test/task文件，准备主角新state4/2500000GP→60扩容单证切断恢复，严格不是旧500000购买重发。先完整fresh前像/新目录报价，一次intent、单证后自有cut、一次重入、新60及精确GP、旧receipt不补证、正常下线。切点须production及服务端依据，切不中停止不重发；实际尚未执行。root将在T488后安排。
-- **T490已交付、待顺序集成**：树`/Users/jun/.codex/worktrees/t490/lrmm-web`，分支`codex/t490-storage-stack-model`，基线6359cb9。仅storage_transfer纯模型、新专项及任务文档，增加可选可信stack_limit的普通无附加/时效堆叠双域确认，默认原普通单件不变；不改会话/UI/资格profile，不上线或实服。root待后续完整正常堆叠入口集成，不能把纯模型当完整支持。
+- **T490纯模型已主验集成、树已清理，尚未上线**：树`/Users/jun/.codex/worktrees/t490/lrmm-web`，分支`codex/t490-storage-stack-model`，基线6359cb9。仅storage_transfer纯模型、新专项及任务文档，增加可选可信stack_limit的普通无附加/时效堆叠双域确认，默认原普通单件不变；不改会话/UI/资格profile，不上线或实服。root待后续完整正常堆叠入口集成，不能把纯模型当完整支持。
 - root继续集成/独审/验收与正常UI完善。仓库其他物品/堆叠/宠物/金币等完整矩阵仍待，不移出范围。
 
 ## 当前角色资产
@@ -54,3 +54,6 @@ T489交付7eab908，33新+33购买回归通过，四新文件无production改动
 T489执行前：root实际GET确认offline116/close115，再核PID57817/cwd/命令后SIGTERM仅空闲自有gateway；session42991退出143，五端口18800/34005/33286/33167/33168均无监听、持久116ready。当前无普通HTTP网关或在线角色，root lease var/t489-root-lease.json active，准备独占Probe。T492独立无阻断/7纯检查通过，root33专项通过，T489 7eab908→3f29586。下一次是新2500000请求，不重做旧500000。
 
 T48901实际sourceccd5c02在fresh117完整66/8pet67/68后的前像比较停止：6背包type2时效少1037秒、3装备type1少9秒，其他稳定资产/GP4171724835/位置144,127不变，宠物raw120B全部与旧原文相同，仅active投影HPMP恢复到新67。未发任何F7、未创建购买intent/cut；正常close117/offline118，wrapper1。原报告/125+源逐字核验归档evidence/t489-expansion-recovery-01，具体rootproof t489-root-verification-01.json。T252已有秒量纲及type1装备/type2背包路径，12个当前限时ID的原静态行已持久归档t489-timed-profile-source.json（非新SQL）。接下来只修驱动跨重登的有限时效比较，不改服务器/资产或盲重发。当前无网关，lease released。
+
+T490两提交1075500→64a0aec、a34a25c→7e15a42已集成；root36transfer专项通过，4窗899B与原ELF逐字节一致。只增加内部可选stack_limit、默认单件与public形状不变，尚无资格profile/会话/UI调用。1树/分支/附件清理、两patch等价/bundle归档，evidence/t490-model-review.json及t490-worktree-cleanup.json。
+T493活跃：树/Users/jun/.codex/worktrees/t493/lrmm-web，base9609bfe；仅修T489driver/test并任务文档，已确认profile下跨entry按真实观测时间预算验证递减，type1口袋不减、未知或增长/超预算拒绝。下一次最早offline118/close117，当前五端口无监听/registry118ready已核，未发新购买。
