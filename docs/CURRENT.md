@@ -29,7 +29,7 @@
 - **T475所选存档字段已验收并清理任务树**：09d0f4b→cb5b1a4、a496648→34ccc67，43相关离线项通过；实际02单fresh console执行固定11 SELECT，全部正常退出，26源/Git逐字核验。store_state3/空物品库/存金4200000000、专用bag3普通5904×1/GP9000与T471/T474一致，身份/计数前后一致，offline106保持。证据evidence/t475-storage-save-02.json及t475-root-verification-02.json；01失败原样保留。只证明所选字段，不含宠物SQL、完整存档/崩溃/原子性。
 
 - **T477真实单次存入恢复已主验，T481独立验收通过**：0323ba1→f076afb，74相关离线项/T480代码独审通过；实际sourcec83188b，epoch107唯一新532dc2ce-f98a-431b-ad0d-d17a1b4dec64，production应用F8库目标单证后cut，自动108完整68、明确08/详情核唯一5904在库0且bag3无，GP9000/其余所选资产/库金42亿不变；旧receipt维持unconfirmed/prior_session、不补来源证据、3.2秒迟timer无重发。F7=2open+1detail+1deposit，normalclose108/offline109。根核124源与report/cut/events，evidence/t477-root-verification.json及t481-deposit-recovery-review.json。agent已停写，树已完成里程碑清理。没有新SQL/浏览器/崩溃/原子性声明。
-- **T482活跃**：树`/Users/jun/.codex/worktrees/t482/lrmm-web`、分支`codex/t482-storage-withdraw-recovery`，基线3212c0c；以当前库0普通5904×1为完整前像，独立新取回验证85目标单证后/F8来源清除前断线恢复。仅四个新driver/wrapper/test/task文件，无实服权。唯一新请求，不是补发存入或自动补偿；当前尚未执行。
+- **T482已集成、待单次实服验收**：树`/Users/jun/.codex/worktrees/t482/lrmm-web`、分支`codex/t482-storage-withdraw-recovery`，基线3212c0c；以当前库0普通5904×1为完整前像，独立新取回验证85目标单证后/F8来源清除前断线恢复。仅四个新driver/wrapper/test/task文件，无实服权。唯一新请求，不是补发存入或自动补偿；1a0b6f1→91f62d8，29专项及45相关离线通过，root复跑29通过，T484独立审查8项通过且无阻断。当前尚未执行。
 
 - **T483活跃**：树`/Users/jun/.codex/worktrees/t483/lrmm-web`、分支`codex/t483-storage-expansion-live`，基线f749aa6；只做正常Chrome扩容验证driver/test/task，不改production或实服。准备arlen1707 slot0现有GP足够时，在map111动态NPC89报价state3/500000GP、预览取消零发、唯一扩容F803旧40+BE扣款、显式新08读50/50、刷新/退出。专用slot2 GP9000不足，全部测试服资产使用授权仍有效。当前主角色位置/资产以未来fresh入图为准，不能沿历史猜测；此时尚无扩容请求，与T482实服严格顺序。
 - root负责T477集成/证据/实服顺序；当前仓库所选保存已通过，继续未决恢复，然后进入下一可玩完整功能。购买扩容、其他物品/堆叠、宠物/金币仓库及完整功能矩阵范围仍待，不能随本次代码清理标完成功能。

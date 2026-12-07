@@ -1,0 +1,23 @@
+{
+  "task": "T484",
+  "scope": "T482 new ordinary5904 withdrawal destination-only recovery driver",
+  "source_commit": "1a0b6f1591b00c428b284d0651b834c338c1a07f",
+  "integrated_commit": "91f62d88467b87567895b8177cfea71466653eac",
+  "review": "passed_no_high_priority_blocker",
+  "offline_checks": [
+    "8 independent read-only checks passed",
+    "root 29 dedicated unit tests passed; shell syntax and source digest passed",
+    "45 unchanged production checks reused from T482 delivery"
+  ],
+  "findings": [
+    "unique intent before first await, exact full source details and protected assets",
+    "real production85 destination-only application, actual server bag slot0..79, abort owned connection and raise before bufferedF8",
+    "one full reentry66/68 and explicit empty08; old receipt remains unconfirmed/prior_session through3.2s",
+    "actual offline109/retry1 accepted; new login retry0 and exactly one recovery",
+    "F7 exactly open2/detail1/withdraw1; private loopback SSH ControlPath and owned cleanup"
+  ],
+  "not_tested": [
+    "real cut hit and final assets",
+    "SQL durability, browser parity, server atomicity"
+  ]
+}
