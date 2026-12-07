@@ -17,7 +17,7 @@ class GameplayUI {
   document.getElementById('drop-pickup').onclick=()=>this.run(()=>this.pickup());
   document.getElementById('monster-list').onchange=e=>{this.generation++;this.selected=e.target.value||null;this.paint()};
   document.getElementById('drop-list').onchange=e=>this.selectDrop(e.target.value);
-  document.getElementById('drop-cancel').onclick=()=>{this.generation++;this.selectedDrop=null;this.selectedDropSnapshot=null;this.note(this.world?.inventory_operation?.status==='pending'?'已离开选择；已发送的请求仍等待服务器确认，不能撤销。':'已取消选择与自动接近；未发送新的拾取请求。');this.paint()};
+  document.getElementById('drop-cancel').onclick=()=>{this.generation++;this.selectedDrop=null;this.selectedDropSnapshot=null;this.note(['pending','conflict','unconfirmed'].includes(this.world?.inventory_operation?.status)?'已离开选择；已发送的请求仍等待服务器确认，不能撤销。':'已取消选择与自动接近；未发送新的拾取请求。');this.paint()};
   document.getElementById('inventory-use-hp').onclick=()=>this.run(()=>this.useHp());
   document.getElementById('inventory-move').onclick=()=>this.run(()=>this.moveInventory());
   document.getElementById('inventory-cancel').onclick=()=>{this.inventorySelection=null;this.inventoryDestination=null;this.inventoryNote('已取消选择；未发送移动请求。');this.paint()};
@@ -26,13 +26,14 @@ class GameplayUI {
  }
  name(resource){return GAME_CATALOG.monsters[resource]?.name||`外观 ${resource}`}
  itemName(d){return d.kind===1?`${this.name(d.resource)}核心`:GAME_CATALOG.items[d.item]?.name||`物品 ${d.item}`}
- dropExpected(d){return {id:d.id,kind:d.kind,resource:d.resource,variant:d.variant,cell:[...d.cell],generation:d.generation}}
- selectDrop(id){this.generation++;this.selectedDrop=id||null;const d=this.world?.drops[this.selectedDrop];this.selectedDropSnapshot=d?.kind===1?this.dropExpected(d):null;this.paint()}
+ dropExpected(d){return {id:d.id,kind:d.kind,...(d.kind===0?{item:d.item,count:d.count}:{resource:d.resource,variant:d.variant}),cell:[...d.cell],generation:d.generation}}
+ selectDrop(id){this.generation++;this.selectedDrop=id||null;const d=this.world?.drops[this.selectedDrop];this.selectedDropSnapshot=d&&[0,1].includes(d.kind)?this.dropExpected(d):null;this.selectedDropContext={world:this.world,epoch:this.v.live.epoch,stream:this.v.live.generation};this.paint()}
+ ordinaryPickupBlocked(){const w=this.world,p=w?.player;if(!Number.isInteger(p?.hp)||p.hp<=0||p.status===1)return '角色未处于可拾取的存活状态';if(w?.combat?.target||this.fighting.size)return '请先停止战斗，再拾取物品';if(['inventory_operation','shop_operation','pet_operation','skill_operation'].some(k=>!w?.[k]?.prior_session&&['pending','conflict','unconfirmed'].includes(w?.[k]?.status))||Object.keys(w?.pickup_pending||{}).length||window.npcUI?.flow?.pending||window.npcUI?.flow?.uncertain)return '请等待当前操作结束或重新同步';return ''}
  coreBlocked(){const w=this.world,p=w?.player;if(w?.skill_operation?.status==='pending')return '请等待技能结果同步';if(w?.pets_snapshot_complete!==true)return '宠物口袋尚未完整同步';if(!Number.isInteger(p?.hp)||p.hp<=0||p.status===1)return '角色未处于可拾取的存活状态';if(Object.values(w.pets||{}).filter(p=>p.storage===1).length>=20)return '宠物口袋已满（20/20）';if(['pending','conflict','unconfirmed'].includes(w.inventory_operation?.status)||Object.keys(w.pickup_pending||{}).length||window.npcUI?.flow?.pending||window.npcUI?.flow?.uncertain)return '请等待当前操作结束或重新同步';return ''}
  async post(path,data){if(!this.v.live.ready)throw Error('连接未就绪');if((window.growthUI?.busy||window.skillAllocationUI?.busy||window.selfEvasionUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy))throw Error('请先结束当前角色或技能操作');if(window.equipmentUI?.busy)throw Error('请等待装备结果同步');if(window.shopSaleUI?.busy)throw Error('请等待出售结果同步');if(window.storageUI?.busy||window.starterRewardUI?.busy)throw Error('请先取消奖励预览或等待奖励状态同步');return this.v.live.post(path,{...data,epoch:this.v.live.epoch})}
- async run(fn){if(this.busy)return;const world=this.world,epoch=this.v.live.epoch,valid=()=>this.world===world&&this.v.live.epoch===epoch;this.busy=true;this.paint();try{await fn()}catch(e){if(valid())this.note(e.message)}finally{if(valid()){this.busy=false;this.paint()}}}
+ async run(fn){if(this.busy)return;const world=this.world,epoch=this.v.live.epoch,stream=this.v.live.generation,valid=()=>this.world===world&&this.v.live.epoch===epoch&&this.v.live.generation===stream;this.busy=true;this.paint();try{await fn()}catch(e){if(valid())this.note(e.message)}finally{if(valid()){this.busy=false;this.paint()}}}
  note(s){document.getElementById('battle-status').textContent=s}
- sync(world){this.selectedPet=null;this.inventorySelection=null;this.inventoryDestination=null;this.generation++;this.world=world;this.selected=null;this.selectedDrop=null;this.selectedDropSnapshot=null;this.busy=false;this.attacks.clear();this.fighting.clear();this.hits=[];this.log=[];this.paint();this.note('已从服务器重建战斗、地面物品、背包和宠物口袋；请选择目标。');this.inventoryNote('背包已从服务器同步。点击物品，再选择一个空槽。')}
+ sync(world){this.selectedPet=null;this.inventorySelection=null;this.inventoryDestination=null;this.generation++;this.world=world;this.selected=null;this.selectedDrop=null;this.selectedDropSnapshot=null;this.busy=false;this.attacks.clear();this.fighting.clear();this.hits=[];this.log=[];this.paint();this.note('已从服务器重建战斗、地面物品、背包和宠物口袋；请选择目标。');this.inventoryNote('背包已从服务器同步。点击物品，再选择一个空槽。');const previous=world?.inventory_previous;if(previous?.kind==='pickup_item'){const status={pending:'等待确认',confirmed:'已确认',rejected:'已拒绝',conflict:'结果冲突',unconfirmed:'确认不完整'}[previous.status]||'结果待核对';const message=`上次普通拾取记录：${status}，仅供核对；新快照不会补记旧请求成功。`;this.note(message);this.inventoryNote(message)}if(world?.inventory_operation?.kind==='pickup_item'&&!world.inventory_operation.prior_session)this.event({type:'inventory_operation',epoch:this.v.live.epoch,operation:world.inventory_operation})}
  clear(){this.sync(null);this.note('连接变化，已清除旧目标与操作；等待入图。')}
  event(e){
   if(e.epoch!==undefined&&e.epoch!==this.v.live.epoch)return;
@@ -85,10 +86,10 @@ class GameplayUI {
   }
   if(e.type==='inventory')w.inventory=e.inventory;
   if(e.type==='inventory_delta'){if(e.item)w.inventory.pocket[e.slot]=e.item;else delete w.inventory.pocket[e.slot];this.note(`服务器确认背包槽位 ${e.slot}：${e.item?this.itemName(e.item)+' × '+e.item.count:'已清空'}`)}
-  if(e.type==='inventory_operation'){if(w.inventory_operation?.request_id===e.operation.request_id&&w.inventory_operation.status!=='pending'&&e.operation.status==='pending')return;w.inventory_operation=e.operation;const messages={pending:'已发送移动请求，等待服务器确认两个槽位。',confirmed:'服务器已确认整堆移动。',rejected:'服务器返回的背包未改变，移动未完成。',conflict:'背包结果与请求不一致，正在重新同步；不会自动重发。',unconfirmed:'未收到完整确认，正在重新同步；不会自动重发。'};if(e.operation.kind==='transfer'){messages.pending='已发送数量转移，等待服务器确认两个槽位。';messages.confirmed='服务器已确认拆分或合并，两个槽位数量已同步。';messages.rejected='服务器返回的数量未改变，转移未完成。'}if(e.operation.kind==='use_hp'){messages.pending='已发送药水请求，等待服务器同步生命值与数量。';messages.confirmed='服务器已确认消耗1瓶HP药水，生命值已同步。'}if(e.operation.kind==='pickup_core'){Object.assign(messages,{pending:'核心拾取已请求，等待新宠物口袋记录与自己的拾取确认。',confirmed:'服务器已确认取得核心；新宠物口袋记录已同步。',rejected:'服务器拒绝核心拾取，未取得核心。',conflict:'核心拾取结果不一致，正在重新同步；不会自动重发。',unconfirmed:'核心拾取确认不完整，正在重新同步；不会自动重发。'});this.note(messages[e.operation.status]||'正在同步核心拾取结果')}this.inventoryNote(messages[e.operation.status]||'正在同步背包');if(e.operation.status!=='pending'){this.inventorySelection=null;this.inventoryDestination=null}}
+  if(e.type==='inventory_operation'){if(e.operation.kind==='pickup_item'&&(e.operation.prior_session||(e.operation.epoch!==undefined&&e.operation.epoch!==this.v.live.epoch)))return;if(w.inventory_operation?.request_id===e.operation.request_id&&w.inventory_operation.status!=='pending'&&e.operation.status==='pending')return;w.inventory_operation=e.operation;const messages={pending:'已发送移动请求，等待服务器确认两个槽位。',confirmed:'服务器已确认整堆移动。',rejected:'服务器返回的背包未改变，移动未完成。',conflict:'背包结果与请求不一致，正在重新同步；不会自动重发。',unconfirmed:'未收到完整确认，正在重新同步；不会自动重发。'};if(e.operation.kind==='transfer'){messages.pending='已发送数量转移，等待服务器确认两个槽位。';messages.confirmed='服务器已确认拆分或合并，两个槽位数量已同步。';messages.rejected='服务器返回的数量未改变，转移未完成。'}if(e.operation.kind==='use_hp'){messages.pending='已发送药水请求，等待服务器同步生命值与数量。';messages.confirmed='服务器已确认消耗1瓶HP药水，生命值已同步。'}if(e.operation.kind==='pickup_item'){Object.assign(messages,{pending:'普通拾取已请求，等待背包增量与自己的拾取确认。',confirmed:'服务器已确认取得物品；背包增量与自己的拾取确认已同步。',rejected:'服务器拒绝普通拾取，未取得物品。',conflict:'普通拾取结果不一致，正在重新同步；不会自动重发。',unconfirmed:'普通拾取确认不完整，正在重新同步；不会自动重发。'});this.note(messages[e.operation.status]||'正在同步普通拾取结果')}if(e.operation.kind==='pickup_core'){Object.assign(messages,{pending:'核心拾取已请求，等待新宠物口袋记录与自己的拾取确认。',confirmed:'服务器已确认取得核心；新宠物口袋记录已同步。',rejected:'服务器拒绝核心拾取，未取得核心。',conflict:'核心拾取结果不一致，正在重新同步；不会自动重发。',unconfirmed:'核心拾取确认不完整，正在重新同步；不会自动重发。'});this.note(messages[e.operation.status]||'正在同步核心拾取结果')}this.inventoryNote(messages[e.operation.status]||'正在同步背包');if(e.operation.status!=='pending'){this.inventorySelection=null;this.inventoryDestination=null}}
   if(e.type==='system_message')this.note(e.message);
   if(e.type==='drop')w.drops[e.drop.id]=e.drop;
-  if(['drop_removed','pickup'].includes(e.type)){const core=w.drops[e.drop_id]?.kind===1||(w.inventory_operation?.kind==='pickup_core'&&w.inventory_operation.drop?.id===e.drop_id);delete w.drops[e.drop_id];delete w.pickup_pending[e.drop_id];if(String(e.drop_id)===this.selectedDrop){this.selectedDrop=null;this.selectedDropSnapshot=null}if(e.type==='pickup'&&!(core&&w.inventory_operation?.status==='confirmed'))this.note(core?'已收到地面核心拾取广播；是否取得须等待完整的个人确认。':'服务器已确认拾取，地面物品已移除。')}
+  if(['drop_removed','pickup'].includes(e.type)){const core=w.drops[e.drop_id]?.kind===1||(w.inventory_operation?.kind==='pickup_core'&&w.inventory_operation.drop?.id===e.drop_id);delete w.drops[e.drop_id];delete w.pickup_pending[e.drop_id];if(String(e.drop_id)===this.selectedDrop){this.selectedDrop=null;this.selectedDropSnapshot=null}if(e.type==='pickup'&&!(w.inventory_operation?.drop?.id===e.drop_id&&['pickup_core','pickup_item'].includes(w.inventory_operation?.kind)&&w.inventory_operation.status==='confirmed'))this.note(core?'已收到地面核心拾取广播；是否取得须等待完整的个人确认。':'已收到地面物品拾取广播；是否取得须等待完整的个人确认。')}
   if(e.type==='pickup_requested')w.pickup_pending[e.drop_id]=true;
   if(e.type==='pickup_unconfirmed'){delete w.pickup_pending[e.drop_id];this.note(e.message)}
   if(e.type==='attack_requested'){w.combat.target=e.target;this.fighting.add(e.actor)}
@@ -125,21 +126,23 @@ class GameplayUI {
  }
  async pickup(){
   const id=this.selectedDrop,d=this.world?.drops[id];if(!d)throw Error('请选择仍在地面的物品');if(![0,1].includes(d.kind))throw Error('此地面对象暂不支持拾取');
-  const expected=d.kind===1?this.selectedDropSnapshot:null;
-  if(d.kind===1&&!expected)throw Error('请重新选择核心');
-  const world=this.world,generation=++this.generation,epoch=this.v.live.epoch;
-  const valid=()=>world===this.world&&generation===this.generation&&epoch===this.v.live.epoch;
-  const check=()=>{if(!valid()||!this.v.live.ready)throw Error('会话或操作已变化，已取消拾取');const current=this.world.drops[id];if(!current)throw Error('物品已离开地面');if(expected){if(JSON.stringify(this.dropExpected(current))!==JSON.stringify(expected))throw Error('地面核心已变化，已取消拾取；请重新选择');const reason=this.coreBlocked();if(reason)throw Error(reason)}};
+  const expected=this.selectedDropSnapshot,core=d.kind===1,label=core?'核心':'物品';
+  if(!expected||expected.kind!==d.kind||!Number.isSafeInteger(expected.generation)||expected.generation<=0)throw Error('请重新选择'+label);
+  const selection=this.selectedDropContext;if(!selection||selection.world!==this.world||selection.epoch!==this.v.live.epoch||selection.stream!==this.v.live.generation)throw Error('会话已变化，请重新选择'+label);
+  const world=this.world,generation=++this.generation,epoch=this.v.live.epoch,stream=this.v.live.generation;
+  const contextCurrent=()=>world===this.world&&epoch===this.v.live.epoch&&stream===this.v.live.generation;
+  const valid=()=>contextCurrent()&&generation===this.generation;
+  const check=()=>{if(!valid()||!this.v.live.ready)throw Error('会话或操作已变化，已取消拾取');const current=this.world.drops[id];if(!current)throw Error('物品已离开地面');if(JSON.stringify(this.dropExpected(current))!==JSON.stringify(expected))throw Error('地面'+label+'已变化，已取消拾取；请重新选择');const reason=core?this.coreBlocked():this.ordinaryPickupBlocked();if(reason)throw Error(reason)};
   check();
-  if(expected&&this.v.live.motion?.get(0)?.position_requires_resync){
-   await this.post('/api/resync',{});this.note('正在重新同步战斗后的位置；恢复后请重新选择地面核心。本次尚未发送拾取请求。');return;
+  if(this.v.live.motion?.get(0)?.position_requires_resync){
+   await this.post('/api/resync',{});if(valid())this.note('正在重新同步战斗后的位置；恢复后请重新选择地面'+label+'。本次尚未发送拾取请求。');return;
   }
   this.note('正在靠近物品…');
   let previous=null,repeated=0;
   for(let step=0;step<300;step++){
    check();const s=this.v.sim;if(this.v.live.pending.size||s.player.route.length){await new Promise(r=>setTimeout(r,100));continue}
    if(Math.max(Math.abs(s.player.cell.x-d.cell[0]),Math.abs(s.player.cell.y-d.cell[1]))<=1){
-    if(!expected||this.corePositionReady(d))break;
+    if(this.corePositionReady(d))break;
     // Natural arrival has no mandatory 75. A different nearby normal target
     // obtains a fresh movement origin; neither simulation nor tick proves arrival.
     const old=this.v.live.motion?.get(0)?.target,goal={x:d.cell[0],y:d.cell[1]};
@@ -147,7 +150,7 @@ class GameplayUI {
     const target=candidates.find(p=>(!old||p.x!==old[0]||p.y!==old[1])&&
      (this.v.live.motion?.get(0)?.position_valid!==false||!this.v.live.motionTargetsSeen?.has(JSON.stringify([p.x,p.y])))&&
      this.v.nav.walkable(p)&&this.v.nav.findNative(s.player.cell,p).status==='ok');
-    if(!target)throw Error('无法确认核心旁的位置，请重新选择路线');
+    if(!target)throw Error('无法确认'+label+'旁的位置，请重新选择路线');
     if(++repeated>6)throw Error('服务器位置尚未确认，自动接近已停止');
     this.v.command(target);await new Promise(r=>setTimeout(r,250));continue;
    }
@@ -157,21 +160,22 @@ class GameplayUI {
    this.v.command(target);await new Promise(r=>setTimeout(r,250));
   }
   check();if(Math.max(Math.abs(this.v.sim.player.cell.x-d.cell[0]),Math.abs(this.v.sim.player.cell.y-d.cell[1]))>1)throw Error('尚未走到物品旁，请靠近后重试');
-  if(expected&&!this.corePositionReady(d))throw Error('服务器位置尚未确认，未发送拾取请求');
-  if(!expected){await this.post('/api/pickup',{drop_id:Number(id)});if(valid())this.note('拾取请求已发送，等待服务器确认。');return}
-  const previousOperation=world.inventory_operation||null,request_id=crypto.randomUUID(),operation={kind:'pickup_core',request_id,drop:expected,status:'pending'};
-  const currentRequest=()=>world===this.world&&epoch===this.v.live.epoch&&world.inventory_operation?.request_id===request_id&&world.inventory_operation.status==='pending';
+  if(!this.corePositionReady(d))throw Error('服务器位置尚未确认，未发送拾取请求');
+  check();
+  const previousOperation=world.inventory_operation||null,request_id=crypto.randomUUID(),operation={kind:core?'pickup_core':'pickup_item',request_id,drop:expected,status:'pending'};
+  const currentRequest=()=>contextCurrent()&&world.inventory_operation?.request_id===request_id&&world.inventory_operation.status==='pending';
   this.event({type:'inventory_operation',operation});
   try{
-   const result=await this.post('/api/core/pickup',{request_id,expected});
+   const result=await this.post(core?'/api/core/pickup':'/api/pickup',{request_id,expected});
    if(!currentRequest())return;
+   if(!core&&(!result||result.kind!=='pickup_item'||result.request_id!==request_id||result.prior_session||(result.epoch!==undefined&&result.epoch!==epoch)||JSON.stringify(this.dropExpected(result.drop||{}))!==JSON.stringify(expected)||!['pending','confirmed','rejected','conflict','unconfirmed'].includes(result.status)))throw Error('普通拾取回执不匹配');
    this.event({type:'inventory_operation',operation:result});
   }catch(error){
    if(!currentRequest())return;
    if(error.serverRejected){world.inventory_operation=previousOperation;this.note(error.message);this.inventoryNote(error.message);this.paint();return}
    this.event({type:'inventory_operation',operation:{...operation,status:'unconfirmed'}});
    try{await this.v.live.refresh()}catch(refreshError){
-    if(world===this.world&&epoch===this.v.live.epoch&&world.inventory_operation?.request_id===request_id&&world.inventory_operation.status==='unconfirmed'){const message='核心拾取结果尚不明确，权威状态刷新未完成；请等待连接恢复，不会自动重发。';this.note(message);this.inventoryNote(message)}
+    if(contextCurrent()&&world.inventory_operation?.request_id===request_id&&world.inventory_operation.status==='unconfirmed'){const message=label+'拾取结果尚不明确，权威状态刷新未完成；请等待连接恢复，不会自动重发。';this.note(message);this.inventoryNote(message)}
    }
   }
  }
@@ -228,7 +232,7 @@ class GameplayUI {
   options('drop-list',Object.values(w?.drops||{}).map(d=>[String(d.id),`${this.itemName(d)}${d.kind===1?'':' ×'+d.count} (${d.cell})`]),this.selectedDrop);
   const target=w?.entities[this.selected];$('target-health').textContent=target?`${this.name(target.resource)} · Lv.${target.level} · HP ${target.hp}/${target.max_hp}${target.status===1?' · 已死亡':''}`:'点击怪物或从列表选择目标';
   $('battle-attack').disabled=!ready||actionBusy||!target||target.status===1||target.hp===0||w?.player.hp===0;
-  const drop=w?.drops[this.selectedDrop],coreReason=drop?.kind===1?this.coreBlocked():'';
+  const drop=w?.drops[this.selectedDrop],coreReason=drop?.kind===1?this.coreBlocked():drop?.kind===0?this.ordinaryPickupBlocked():'';
   $('battle-stop').disabled=!ready||actionBusy;$('drop-pickup').disabled=!ready||actionBusy||!drop||!!w?.pickup_pending[this.selectedDrop]||w?.inventory_operation?.status==='pending'||![0,1].includes(drop?.kind)||!!coreReason;
   $('drop-pickup').title=coreReason;$('drop-cancel').disabled=!this.selectedDrop;$('drop-list').disabled=!ready||actionBusy;
   $('actor-health').textContent=w?[`角色 ${w.player.hp}/${w.player.max_hp} · ${w.player.hp===0?'死亡':this.fighting.has(3)?'接近／攻击中':'待命'}`,...Object.values(w.pets).filter(p=>p.storage===0).map(p=>`宠物${p.slot+1} ${this.name(p.resource)} ${p.hp}/${p.max_hp} · ${p.hp===0?'死亡':this.fighting.has(p.slot)?'接近／攻击中':'跟随'}`)].join('　｜　'):'未连接真实服务器';

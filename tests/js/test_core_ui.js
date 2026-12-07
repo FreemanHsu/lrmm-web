@@ -62,7 +62,7 @@ function operation(w,status){return {...w.inventory_operation,status}}
   refreshReject(Error('snapshot failed'));await refreshing;assert.equal(v.live.refreshCalls,1);if(completion==='failed')assert.match($('battle-status').textContent,/刷新未完成/);else assert.equal($('battle-status').textContent,text,'late refresh error must not overwrite authoritative terminal or new world');
  }
  for(const state of ['rejected','conflict','unconfirmed']){({u,w,v,sent}=setup());await u.pickup();u.event({type:'inventory_operation',operation:operation(w,state)});assert.ok(!$('battle-status').textContent.includes('已确认取得核心'));assert.equal(Object.keys(w.pets).length,1)}
- ({u,w,v,sent}=setup());w.drops[4]={id:4,kind:0,item:3704,count:2,cell:[10,10],generation:1};u.selectDrop('4');await u.pickup();assert.equal(sent[0].path,'/api/pickup');assert.deepEqual(sent[0].body,{drop_id:4,epoch:7});assert.match($('drop-list').children[1].textContent,/×2/);
+ ({u,w,v,sent}=setup());w.drops[4]={id:4,kind:0,item:3704,count:2,cell:[10,10],generation:1};u.selectDrop('4');await u.pickup();assert.equal(sent[0].path,'/api/pickup');assert.deepEqual(sent[0].body,{request_id:sent[0].body.request_id,expected:{id:4,kind:0,item:3704,count:2,cell:[10,10],generation:1},epoch:7});assert.match($('drop-list').children[1].textContent,/×2/);
  const html=fs.readFileSync(__dirname+'/../../web/index.html','utf8');assert.ok(html.includes('id="pet-pocket-grid"'));assert.ok(html.includes('其他切点仍待验收'));
  console.log('Core UI: snapshot/capacity, generation-safe approach, UUID/expected, authoritative pets, event order, stale HTTP/epoch, cancellation and plain-text rendering passed');
 })().catch(error=>{console.error(error);process.exitCode=1});

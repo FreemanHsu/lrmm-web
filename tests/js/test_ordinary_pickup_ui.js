@@ -1,0 +1,64 @@
+/* Synthetic UI contract checks only: no gateway, browser or live-server evidence. */
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto');
+const copy=x=>x==null?x:JSON.parse(JSON.stringify(x));
+class Element {
+ constructor(){this.children=[];this.dataset={};this.style={};this.classList={toggle(){}};this.textContent=''}
+ append(...nodes){this.children.push(...nodes)}
+ replaceChildren(...nodes){this.children=nodes}
+ setAttribute(k,v){this[k]=v}
+ set innerHTML(_){throw Error('plain text only')}
+}
+function fixture(cell=[10,10]){
+ const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id)},calls=[];
+ let onWait=()=>{},refreshes=0;
+ const context={window:{},document:{getElementById:$,createElement:()=>new Element()},Image:class{},Option:class extends Element{constructor(text,value){super();this.textContent=text;this.value=value}},crypto,GAMEPLAY_ASSETS:{},GAME_CATALOG:{monsters:{},items:{354:{name:'<珠>'}}},performance:{now:()=>0},setTimeout(fn){onWait();fn()}};
+ vm.createContext(context);vm.runInContext(fs.readFileSync(__dirname+'/../../web/gameplay-ui.js','utf8'),context);
+ const live={ready:true,epoch:7,generation:1,pending:new Set(),motion:new Map([[0,{cell:[10,10],target:[10,10],position_valid:true}]]),refresh:async()=>{refreshes++},post:async(path,body)=>{calls.push({path,body:copy(body)});return {kind:'pickup_item',request_id:body.request_id,drop:copy(body.expected),epoch:body.epoch,status:'pending'}}};
+ const view={live,sim:{player:{cell:{x:10,y:10},route:[]}},nav:{walkable:()=>true,find:()=>({status:'ok',path:[{x:10,y:10},{x:11,y:10}]}),findNative:()=>({status:'ok',path:[{},{}]})},command(){}};
+ const world={map:'003',player:{hp:22,max_hp:22,entity_id:22},pets:{},pets_snapshot_complete:true,inventory:{pocket:{},equipment:{}},entities:{},drops:{4:{id:4,kind:0,item:354,count:1,cell,generation:3}},pickup_pending:{},inventory_operation:null,combat:{target:null}};
+ const ui=new context.window.GameplayUI(view,{});ui.sync(world);ui.selectDrop('4');
+ return {ui,world,view,live,calls,$,context,set wait(fn){onWait=fn},get refreshes(){return refreshes},receipt(status){return {...copy(world.inventory_operation),epoch:7,status}},event(operation){ui.event({type:'inventory_operation',epoch:7,operation})}};
+}
+function deferred(x){let resolve,reject;x.live.post=(path,body)=>new Promise((a,b)=>{x.calls.push({path,body:copy(body)});resolve=a;reject=b});return {resolve:v=>resolve(v),reject:e=>reject(e)}}
+const item={slot:0,item:354,count:1,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
+(async()=>{
+ let x=fixture(),before=copy(x.world);await x.ui.pickup();
+ assert.equal(x.calls.length,1);assert.equal(x.calls[0].path,'/api/pickup');assert.deepEqual(Object.keys(x.calls[0].body).sort(),['epoch','expected','request_id']);assert.match(x.calls[0].body.request_id,/^[a-f0-9-]{36}$/);assert.deepEqual(x.calls[0].body.expected,before.drops[4]);assert.deepEqual(copy(x.world.inventory),before.inventory);assert.deepEqual(copy(x.world.drops),before.drops);assert.match(x.$('drop-list').children[1].textContent,/<珠> ×1/);
+ // UI projects each authoritative packet, but never combines packet hints into an ACK.
+ for(const order of ['85-first','87-first']){
+  x=fixture();await x.ui.pickup();const delta={type:'inventory_delta',epoch:7,slot:0,item:copy(item)},broadcast={type:'pickup',epoch:7,drop_id:4,actor_kind:3,actor_id:22};
+  for(const e of order==='85-first'?[delta,broadcast]:[broadcast,delta]){x.ui.event(e);assert.equal(x.world.inventory_operation.status,'pending');assert.doesNotMatch(x.$('battle-status').textContent,/已确认取得|服务器已确认拾取/)}
+  assert.deepEqual(copy(x.world.inventory.pocket[0]),item);assert.equal(x.world.drops[4],undefined);x.event(x.receipt('confirmed'));assert.match(x.$('battle-status').textContent,/已确认取得物品/);
+  const note=x.$('battle-status').textContent;x.ui.event(broadcast);assert.equal(x.$('battle-status').textContent,note);
+ }
+ for(const status of ['rejected','conflict','unconfirmed']){x=fixture();await x.ui.pickup();x.event(x.receipt(status));assert.equal(x.world.inventory_operation.status,status);assert.doesNotMatch(x.$('battle-status').textContent,/已确认取得/);assert.deepEqual(copy(x.world.inventory.pocket),{});assert.equal(x.$('drop-pickup').disabled,status!=='rejected')}
+ // Selecting a reused slot, including an identical item/count, never retargets intent.
+ for(const when of ['before-click','approach','before-send']){
+  x=fixture(when==='approach'?[20,10]:[10,10]);const replace=()=>{x.world.drops[4]={...x.world.drops[4],generation:4}};
+  if(when==='before-click')replace();if(when==='approach')x.wait=replace;if(when==='before-send'){const ready=x.ui.corePositionReady.bind(x.ui);let n=0;x.ui.corePositionReady=d=>{if(++n===2)replace();return ready(d)}}
+  await assert.rejects(x.ui.pickup(),/地面物品已变化/);assert.equal(x.calls.length,0);
+ }
+ for(const reason of ['dead','combat','shared-lock']){x=fixture();if(reason==='dead')x.world.player.hp=0;if(reason==='combat')x.world.combat.target='4:2';if(reason==='shared-lock')x.world.inventory_operation={kind:'transfer',status:'unconfirmed'};x.ui.paint();assert.equal(x.$('drop-pickup').disabled,true);await assert.rejects(x.ui.pickup());assert.equal(x.calls.length,0)}
+ x=fixture();x.live.motion.get(0).cell=[2,10];await assert.rejects(x.ui.pickup(),/位置尚未确认/);assert.equal(x.calls.length,0,'predicted arrival is insufficient');
+ x=fixture();x.live.motion.get(0).position_requires_resync=true;await x.ui.pickup();assert.deepEqual(x.calls.map(c=>c.path),['/api/resync']);assert.equal(x.world.inventory_operation,null);
+ for(const change of ['cancel','epoch','stream','world']){x=fixture([20,10]);let once=false;x.wait=()=>{if(once)return;once=true;if(change==='cancel')x.$('drop-cancel').onclick();if(change==='epoch')x.live.epoch++;if(change==='stream')x.live.generation++;if(change==='world')x.ui.sync({...x.world})};await assert.rejects(x.ui.pickup());assert.equal(x.calls.length,0)}
+ for(const change of ['epoch','stream']){x=fixture();x.live[change==='epoch'?'epoch':'generation']++;await assert.rejects(x.ui.pickup(),/会话已变化/);assert.equal(x.calls.length,0,'selection belongs to the original session')}
+ // Once sent, cancelling selection does not cancel or resubmit the economic operation.
+ x=fixture();let flight=deferred(x),pending=x.ui.pickup();x.$('drop-cancel').onclick();assert.match(x.$('battle-status').textContent,/不能撤销/);flight.resolve(x.receipt('confirmed'));await pending;assert.equal(x.world.inventory_operation.status,'confirmed');assert.equal(x.calls.length,1);
+ for(const terminal of ['confirmed','rejected','conflict','unconfirmed'])for(const late of ['pending','error','server-rejection']){
+  x=fixture();flight=deferred(x);pending=x.ui.pickup();x.event(x.receipt(terminal));const note=x.$('battle-status').textContent;
+  if(late==='pending')flight.resolve(x.receipt('pending'));else flight.reject(Object.assign(Error('late'),{serverRejected:late==='server-rejection'}));await pending;assert.equal(x.world.inventory_operation.status,terminal);assert.equal(x.$('battle-status').textContent,note);assert.equal(x.refreshes,0);
+ }
+ for(const change of ['epoch','stream','world'])for(const late of ['pending','error']){
+  x=fixture();flight=deferred(x);pending=x.ui.pickup();const old=x.receipt('pending');if(change==='epoch')x.live.epoch++;if(change==='stream')x.live.generation++;if(change==='world')x.ui.sync({...x.world,inventory_operation:null});const note=x.$('battle-status').textContent;
+  if(late==='pending')flight.resolve(old);else flight.reject(Error('old'));await pending;assert.equal(x.$('battle-status').textContent,note);assert.equal(x.refreshes,0);if(change==='world')assert.equal(x.ui.world.inventory_operation,null);
+ }
+ x=fixture();flight=deferred(x);pending=x.ui.pickup();flight.reject(Error('unknown'));await pending;assert.equal(x.calls.length,1);assert.equal(x.refreshes,1);assert.equal(x.world.inventory_operation.status,'unconfirmed');await assert.rejects(x.ui.pickup());assert.equal(x.calls.length,1);
+ x=fixture();flight=deferred(x);pending=x.ui.pickup();flight.reject(Object.assign(Error('此物品尚不支持可靠确认'),{serverRejected:true}));await pending;assert.equal(x.world.inventory_operation,null);assert.equal(x.refreshes,0);assert.match(x.$('battle-status').textContent,/尚不支持/);
+ x=fixture();flight=deferred(x);pending=x.ui.pickup();flight.resolve({...x.receipt('confirmed'),request_id:'wrong'});await pending;assert.equal(x.world.inventory_operation.status,'unconfirmed');assert.equal(x.refreshes,1);
+ x=fixture();const previous={kind:'pickup_item',request_id:'old',epoch:6,status:'unconfirmed',prior_session:true,drop:copy(x.world.drops[4])};x.world.inventory_previous=previous;x.world.inventory.pocket[0]=copy(item);x.ui.sync(x.world);assert.equal(x.world.inventory_operation,null);assert.match(x.$('battle-status').textContent,/仅供核对.*不会补记旧请求成功/);x.ui.event({type:'inventory_operation',epoch:6,operation:{...previous,status:'confirmed'}});assert.equal(x.world.inventory_operation,null);
+ x.ui.event({type:'inventory_operation',epoch:7,operation:{...previous,status:'confirmed'}});assert.equal(x.world.inventory_operation,null,'prior-session receipt cannot become the active result');
+ x=fixture();await x.ui.pickup();x.world.inventory_operation.status='unconfirmed';x.ui.sync(x.world);assert.match(x.$('battle-status').textContent,/确认不完整/);assert.equal(x.calls.length,1,'snapshot projects its receipt without another POST');
+ console.log('Ordinary pickup UI: UUID/expected, generation-bound approach, position proof, shared lock, receipts, old context, cancellation and unknown refresh passed (synthetic only)');
+})().catch(error=>{console.error(error);process.exitCode=1});
