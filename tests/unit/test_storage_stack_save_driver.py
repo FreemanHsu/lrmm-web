@@ -169,13 +169,14 @@ class DriverTests(unittest.TestCase):
         self.assertTrue(result['comparison_provisional_until_normal_logout']);self.assertEqual(creds,{})
         self.assertIn('identity_after',result['step_observations'])
 
-    def test_serial_review_and_mismatch_are_observed_but_not_passed(self):
-        for field,value,expected in [('serial',U64-1,'requires_serial_review'),('count',3,'mismatch')]:
+    def test_t113_t120_serial_overlap_observed_and_count_mismatch_not_passed(self):
+        for field,value,expected in [('serial',U64-1,'compared_fields_match'),('count',3,'mismatch')]:
             rows=synthetic_data();rows['items'][0][0 if field=='serial' else 3]=value
             result,_,_,error,_,_,_=self.invoke(values=rows)
             self.assertIsNone(error);self.assertTrue(result['inspection_complete'])
             self.assertEqual(result['comparison']['state'],expected)
-            self.assertFalse(result['selected_fields_match'])
+            # T113/T120 establish repeated item serials; preserve original value/diagnostic.
+            self.assertEqual(result['selected_fields_match'],field=='serial')
             if field=='serial':self.assertEqual(result['comparison']['diagnostics']['cross_domain_duplicate_serials'],[str(U64-1)])
 
     def test_validation_failure_preserves_actual_values_before_stop(self):

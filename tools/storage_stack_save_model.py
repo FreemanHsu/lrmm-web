@@ -2,7 +2,8 @@
 
 Input is the complete integer/NULL row mapping for QUERY_PLAN, not a report with
 stringified serials. T475 supplies strict schema, identity and field parsers.
-Split-stack cross-domain serial uniqueness is not an established server rule.
+T113/T120 and T250 establish that ordinary item serials can be zero/repeated.
+T507 retains addresses as keys and serials as observations, not unique identity.
 """
 import storage_save_model as prior
 
@@ -31,6 +32,17 @@ def ordinary(record, *, slot, count, inventory=False):
     return observed == expected
 
 
+def item(serial, item_idx, slot, count, opt, opt_level, duration, synergy, synergy_level, *, maximum_slot=60):
+    """T113/T120 item serial semantics; role/pet identity rules are unchanged."""
+    prior.require(prior.uint(serial, 64) and prior.uint(item_idx, 16) and item_idx > 0
+                  and prior.uint(slot, 8) and slot < maximum_slot and prior.uint(count, 16) and count > 0
+                  and all(prior.uint(n, 8) for n in (opt, opt_level, synergy, synergy_level))
+                  and prior.uint(duration), 'Item bounds')
+    return dict(serial=str(serial), slot=slot, item=item_idx, count=count,
+                option=opt, option_level=opt_level, duration=duration,
+                synergy=synergy, synergy_level=synergy_level)
+
+
 def selected_records(data):
     """Narrow T475 field-parser composition, without its empty-store comparison."""
     serial = identity(data['identity_before'])
@@ -49,21 +61,20 @@ def selected_records(data):
                         last_store_time=prior.timestamp(null, time))
     items = []
     for row in stored:
-        record = prior.item(*row[:7], *row[9:])
+        record = item(*row[:7], *row[9:])
         record['last_check_time'] = prior.timestamp(row[7], row[8])
         items.append(record)
-    prior.require(len({r['slot'] for r in items}) == len(items)
-                  and len({r['serial'] for r in items}) == len(items), 'Duplicate storage slot/serial')
+    prior.require(len({r['slot'] for r in items}) == len(items), 'Duplicate storage slot')
     items.sort(key=lambda r: (r['slot'], int(r['serial'])))
     inventory = []
     for row in bag:
         prior.require(row[2] in (0, 2), 'Bag socket type')
-        record = prior.item(row[0], row[1], row[3], *row[4:], maximum_slot=80)
+        record = item(row[0], row[1], row[3], *row[4:], maximum_slot=80)
         record['socket_type'] = row[2]
         prior.require(row[2] == 0 or row[3] < 15, 'Fixed bag/equipment slot')
         inventory.append(record)
-    prior.require(len({(r['socket_type'], r['slot']) for r in inventory}) == len(inventory)
-                  and len({r['serial'] for r in inventory}) == len(inventory), 'Duplicate selected inventory')
+    prior.require(len({(r['socket_type'], r['slot']) for r in inventory}) == len(inventory),
+                  'Duplicate selected inventory address')
     inventory.sort(key=lambda r: (r['socket_type'], r['slot'], int(r['serial'])))
     role_serial, slot, kind, role_gold = hero[0]
     prior.require(prior.uint(role_serial, 64) and str(role_serial) == serial and slot == SLOT
@@ -76,8 +87,8 @@ def compare(data):
     """Parse all eleven bounded results and compare a *planned* selected state.
 
     Malformed/ambiguous input raises ValueError. Valid but unexpected assets are
-    returned intact with state=mismatch. Cross-domain serial overlap requires
-    explicit review, not a corruption assertion. No result proves execution, normal
+    returned intact with state=mismatch. Item serial overlap is observational,
+    following T113/T120, not a corruption assertion. No result proves execution, normal
     logout, a save barrier, or that T503 has happened; a root-owned driver must
     independently establish those prerequisites before claiming an observation.
     """
@@ -96,14 +107,15 @@ def compare(data):
         capacity_state=parsed['store']['store_state'] == 5,
         role_gp=parsed['character']['gold'] == 9000,
     )
-    state = ('requires_serial_review' if shared_serials else 'compared_fields_match') if all(checks.values()) else 'mismatch'
+    state = 'compared_fields_match' if all(checks.values()) else 'mismatch'
     return dict(
         state=state, checks=checks,
         persistence='partial_field_observation', shared_account_warehouse=True,
         character=parsed['character'], store=parsed['store'], items=items,
         selected_inventory=bag, counts=parsed['counts'],
         diagnostics=dict(cross_domain_duplicate_serials=shared_serials,
-                         serial_overlap_requires_explanation=bool(shared_serials)),
+                         serial_overlap_requires_explanation=False,
+                         item_serial_zero_or_repeated_allowed=True),
         limits=dict(
             planned_post_deposit_state=True,
             execution_or_t503_success_verified=False,

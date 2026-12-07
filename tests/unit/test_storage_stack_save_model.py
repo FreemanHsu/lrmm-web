@@ -128,25 +128,47 @@ class StackSaveModelTests(unittest.TestCase):
         value = synthetic_data(); value['bag'] *= 3; sync_counts(value)
         with self.assertRaises(ValueError): m.compare(value)
 
-    def test_duplicate_slot_and_same_domain_serial_rejected(self):
-        for field, column in (('items', 0), ('items', 2), ('bag', 0), ('bag', 3)):
+    def test_duplicate_addresses_rejected_independent_of_serial(self):
+        for field, column in (('items', 2), ('bag', 3)):
             value = synthetic_data()
             extra = value[field][0].copy(); extra[0] = 4; extra[2 if field == 'items' else 3] = 4
             extra[column] = value[field][0][column]
             value[field].append(extra); sync_counts(value)
             with self.subTest(field=field, column=column), self.assertRaises(ValueError): m.compare(value)
 
-    def test_cross_domain_serial_overlap_retained_for_review_not_called_corruption(self):
+    def test_cross_domain_serial_overlap_is_observation_per_t113_t120(self):
         value = synthetic_data(); value['items'][0][0] = value['bag'][0][0]
         before = copy.deepcopy(value); result = m.compare(value)
-        self.assertEqual(result['state'], 'requires_serial_review')
+        self.assertEqual(result['state'], 'compared_fields_match')
         self.assertTrue(all(result['checks'].values()))
         self.assertEqual(result['diagnostics']['cross_domain_duplicate_serials'], [str(U64-1)])
-        self.assertTrue(result['diagnostics']['serial_overlap_requires_explanation'])
+        self.assertFalse(result['diagnostics']['serial_overlap_requires_explanation'])
+        self.assertTrue(result['diagnostics']['item_serial_zero_or_repeated_allowed'])
         self.assertEqual(result['items'][0]['serial'], result['selected_inventory'][0]['serial'])
         self.assertEqual(value, before)
         value['bag'][0][4] = 9
         self.assertEqual(m.compare(value)['state'], 'mismatch')
+
+    def test_zero_and_repeated_item_serials_preserved_with_unique_addresses(self):
+        for serial in (0, U64):
+            value = synthetic_data()
+            value['items'][0][0] = value['bag'][0][0] = serial
+            result = m.compare(value)
+            self.assertEqual(result['state'], 'compared_fields_match')
+            self.assertEqual(result['items'][0]['serial'], str(serial))
+            self.assertEqual(result['selected_inventory'][0]['serial'], str(serial))
+            self.assertEqual(result['diagnostics']['cross_domain_duplicate_serials'], [str(serial)])
+            for field in ('items', 'bag'):
+                extra = value[field][0].copy(); extra[2 if field == 'items' else 3] = 4
+                value[field].append(extra); sync_counts(value)
+            result = m.compare(value)
+            self.assertEqual(result['state'], 'mismatch')  # Extra assets remain visible, not silently accepted.
+            self.assertEqual([v['serial'] for v in result['items']], [str(serial)]*2)
+            self.assertEqual([v['serial'] for v in result['selected_inventory']], [str(serial)]*2)
+        for key, index in (('identity_before', 5), ('identity_after', 5), ('hero', 0)):
+            value = synthetic_data(); value[key][0][index] = 0
+            with self.assertRaises(ValueError): m.compare(value)
+        with self.assertRaises(ValueError): prior.item(0, 8115, 0, 2, 0, 0, 0, 0, 0)
 
     def test_numeric_null_bool_string_overwidth_and_bad_row_shapes_rejected(self):
         for field in ('identity_before', 'identity_after', 'counts_before', 'counts_after',
@@ -165,7 +187,7 @@ class StackSaveModelTests(unittest.TestCase):
                 with self.subTest(field=field, change=change), self.assertRaises(ValueError): m.compare(value)
 
     def test_integer_bounds_are_not_merely_mismatches(self):
-        for field, column, bad in (('items', 0, 0), ('items', 1, 2**16), ('items', 2, 60),
+        for field, column, bad in (('items', 0, -1), ('items', 1, 2**16), ('items', 2, 60),
                                   ('items', 3, 0), ('items', 3, 2**16), ('items', 4, 256),
                                   ('items', 6, 2**32), ('bag', 3, 80), ('bag', 2, 1),
                                   ('store', 0, 2**32), ('store', 1, 6), ('hero', 3, -1)):
