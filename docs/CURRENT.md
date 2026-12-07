@@ -12,7 +12,7 @@
 
 slot2 1707120702最新141，057/[75,91]、lv6、HP22/22、MP15、GP9100、storedGP4199999900、总4200009000。free24/SP1、技能1lv1/已分4、12背包、无装备/出战宠/任务；bag2普通8115×10、bag3普通5904×1及其余背包保持。当前五口袋0..4；原口袋5的resource278/lv35/variant1在仓库0，真实storage2详情与140源仅地址0/1两字节不同，96..99均0。仓库容量60/60、items空。完整当前public/store见t535-pet-deposit-recovery-01/report.json的before_normal_close.state。余五宠fullraw与非目标public资产（实际MP也相同）保持。
 
-T534实际SQL是存入前139样本：六口袋0..5/空库，目标5 serial7716543578150952972；其它五serial在evidence/t534-pet-save-01.json。尚未查询存入后SQL，不能推断永久编号已经保持。
+T534实际SQL是存入前139样本：六口袋0..5/空库，目标5 serial7716543578150952972；其它五serial在evidence/t534-pet-save-01.json。T538/b3b4574现已实际九SELECT核存入后：五原口袋行完整保持，库0 serial7716543578150952972与原口袋5相同，角色serial与全部六serial集合不变。59源/current/Git、20registry守卫根核，normalconsolelogout/session85119 exit0，lease released；evidence/t538-pet-recovery-save-01.json及t538-root-verification。仅所选存档连续性，不补旧ACK，不等于全部成长/时效或原子性。
 arlen1707 slot0最后120，111/[144,127]、GP4169224835，仅历史无新登录；slot1旧复活/806购买已执行，不重做。T527/T531全部UUID及T535新229c2845-c4ff-4129-833d-1eda82d91a66均已用，不重发；不补偿存入100GP或自动取回宠物。
 
 ## 已验子范围与边界
@@ -21,13 +21,13 @@ arlen1707 slot0最后120，111/[144,127]、GP4169224835，仅历史无新登录�
 
 T532 b36e0d8→756729e纯所选模型，10新+27旧save root专项通过；T533独审无阻断。T534 c6de543→6171bf9真实一次九SELECT、三表15列metadata、唯一角色/shard1前置门禁，六口袋布局/资源与空库匹配，六serial首次当前基线。49源/current/Git及20registry守卫根核、正常consolelogout/session47637退出0；evidence/t534-root-verification，非历史serial连续性/全成长保存/原子性。金币物品SQL仍T520历史样本。
 
-T535 6652c64→5dbab57真实140生产F80701单证seq19/barrier18 cut，source=false/destination=true pending，未分派91。141唯一自动新66/五67/68、新08+storage2详情，目标非地址118B一致；旧receipt始终unconfirmed/prior_session，实际等待3229.759ms无重发，F7仅2open+1deposit+1detail/69×2。正常close141/offline142。136源及原包根核 tools/review_storage_pet_deposit_recovery.py / t535-root-verification；T537独立原包重解析/完整资产/旧收据/源Git复核接受，无阻断。所有原件已归档t535-pet-deposit-recovery-01。仍待后态SQL/跨容器serial、取回单证恢复和实际拒绝；非完整仓库或完整客户端验收。
+T535 6652c64→5dbab57真实140生产F80701单证seq19/barrier18 cut，source=false/destination=true pending，未分派91。141唯一自动新66/五67/68、新08+storage2详情，目标非地址118B一致；旧receipt始终unconfirmed/prior_session，实际等待3229.759ms无重发，F7仅2open+1deposit+1detail/69×2。正常close141/offline142。136源及原包根核 tools/review_storage_pet_deposit_recovery.py / t535-root-verification；T537独立原包重解析/完整资产/旧收据/源Git复核接受，无阻断。所有原件已归档t535-pet-deposit-recovery-01。后态SQL/跨容器serial已由T538补齐；取回单证恢复和实际拒绝仍待；非完整仓库或完整客户端验收。
 
 T536/894a90b已接U背包/T宠物快捷入口，依据原help/h004，复用现有面板；输入/IME/修饰/重复键不抢，未决操作不撤销，Node焦点与状态保留通过；未做新Chrome/Windows按键验收。
 
 ## 活跃任务与顺序
 
-- root：串行调度、集成、实际查询/游戏和验收。先T538存入后SQL，验收后T539取回单证实验，不并发同账号。
+- root：串行调度、集成、实际查询/游戏和验收。T538存入后SQL已验收，接着T539取回单证实验，不并发同账号。
 - T535已停工集成并实服/独审通过，树 /Users/jun/.codex/worktrees/t535/lrmm-web 暂保留至存入恢复+存档子里程碑；无独有var。
 - T537独立复核已交两文件停工，无树；只读离线，不声称独立进程检查或实际SQL。
 - T538 /Users/jun/.codex/worktrees/t538/lrmm-web，codex/t538-storage-pet-recovery-save，basefd05a0d；三新文件后恢复只读九SELECTdriver/unit/task。绑定已存在142/close141及T535/前样本T534原件；核五口袋+库0布局，目标serial从口袋5→库0、余五及全serial集合一致。仅离线实施，root执行。
@@ -38,3 +38,5 @@ T536/894a90b已接U背包/T宠物快捷入口，依据原help/h004，复用现�
 3152361默认4399 Python及全部Node/资源/地图轨迹通过，无跳过；T530后688仓库专项通过，UI修复四JS+实际离线Chrome03通过，T53415driver、T53532probe root专项和各实际预检通过。每证据保留自己的source，不能冒充全套当前实测。
 
 每里程碑核停用、完整binary patch等价（含继承独有提交）、无未保存/独有产物，先归档var必要证据与verified bundle再清树/临时分支/附件，保留main/主集成/活跃/待验，不只按祖先关系删cherry-pick树。T522/523/524/526/527/530/531七树已清，t522-531-worktree-cleanup；T532/T534两树已清，t532-534-worktree-cleanup。当前保留T535待存档子里程碑、T538/T539活跃树；main/主集成保留。新里程碑结束按同规则继续清理。
+
+T538 3c330c0→b3b4574已主审集成，13专项+实际预检/九SELECT+serial连续性通过，已停工待本存入恢复/保存里程碑清理。T535/T538树可统一清理，T539仍离线实施保留。当前offline142未改变。
