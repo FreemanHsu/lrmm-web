@@ -16,5 +16,20 @@
     "actual normalconsolelogout",
     "fullsave atomicity crash recovery"
   ],
-  "read_only": true
+  "read_only": true,
+  "actual_result_review": {
+    "accepted": true,
+    "report": "docs/evidence/t488-storage-expansion-save-01.json",
+    "verified": [
+      "var/archive bytes and rootproof SHA",
+      "8completeframes/3tables/10metadata/unsignedserial",
+      "identity beforeafter and store1/items0, store4200000000/state4, slot0GP4171724835",
+      "all4checks, nonprovisional, singleconsole8steps normallogout, retry0, no rootaction",
+      "31source fingerprints stable and18offline116close115 samples"
+    ],
+    "limits": [
+      "selected fields only",
+      "not fullsave/atomicity/disconnect/crash durability"
+    ]
+  }
 }

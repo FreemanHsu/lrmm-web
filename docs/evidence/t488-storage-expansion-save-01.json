@@ -1,0 +1,924 @@
+{
+  "tool": "T488",
+  "schema_version": 2,
+  "status": "selected_fields_observed",
+  "read_only": true,
+  "fixed_target": {
+    "name": "arlen1707",
+    "slot": 0,
+    "type": 0
+  },
+  "baseline": {
+    "source_status": "observed",
+    "root_verified": true,
+    "expansion_request_id": "3d3c2e79-9a7e-4061-8673-e620d0f443fc",
+    "expansion_confirmed": true,
+    "single_price": 500000,
+    "store_state": 4,
+    "capacity": 50,
+    "stored_gold": 4200000000,
+    "empty_item_warehouse": true,
+    "gold": 4171724835,
+    "normal_close": {
+      "epoch": 115,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    },
+    "offline_epoch": 116
+  },
+  "baseline_report_sha256": "409870810fec728ca79d14ff46740f1b49b5ef13c02041f9ff6a80cf7ff074fd",
+  "baseline_root_proof_sha256": "209d86353d6883ed5f979f6d49b4dbcf0899a4768a7dde6760b25e3458525209",
+  "baseline_unchanged_attested": true,
+  "exclusive_root_lease_attested": true,
+  "lock_acquired": false,
+  "source_commit": "4a78a203f7d617a07c5dbf846731f0220e67f008",
+  "source_digest": "5b77fb04dae62b36f27b26940bf943bc70824b3aa3658d69006eda1507bbb5d2",
+  "source_sha256_start": {
+    "docs/evidence/t460-storage-source.json": "f74b88da6d701ae4b8b8c941dbcfb0b895362e23a2ffd19b542ab8b3f9fcdadc",
+    "docs/evidence/t472-storage-ownership-source.json": "efd27ba1372bed816cbaeb10be72302e61d6fcfedc705dc1442a9cdf29736203",
+    "docs/evidence/t483-root-verification-02.json": "209d86353d6883ed5f979f6d49b4dbcf0899a4768a7dde6760b25e3458525209",
+    "docs/evidence/t483-storage-expansion-02/report.json": "409870810fec728ca79d14ff46740f1b49b5ef13c02041f9ff6a80cf7ff074fd",
+    "docs/tasks/T460-storage-server-contract.md": "9e22b6c5d05ca0b95d8fb7452494e8e0a8e3af7370d6c78f4a1c1fd1b08f40bd",
+    "docs/tasks/T461-storage-configuration.md": "dc2680db1f11e4dd4250ad7946cf5deecbb5eb9751ba5dc3bb798ea953d43d7d",
+    "docs/tasks/T472-storage-save-ownership.md": "1d3792763ca3413497f5089010dfa133b51c3ee986adf79761382dac1f9a6581",
+    "docs/tasks/T475-storage-save.md": "fa11e1e7404fc42d388340855492f8f86a47119ebd77e684d441d057583ac456",
+    "docs/tasks/T488-storage-expansion-save.md": "3a3503e289fedef303a3915b4142c1be5663a6c2d96c76d8a718a9f898035ea6",
+    "gateway/entry.py": "7bb47f7e31fc409809e1bd2f373c0db6438138f8ec1af5d54c73cd674d008285",
+    "gateway/npc.py": "a78a94dfd1ccc5fece3f6e3f14320f383ff60205f3072e56106bc394d95d6e32",
+    "gateway/pet_view.py": "77fe15c5943c3ef9b1bf479d13137cf258772c1dc76555271354941193ba0e63",
+    "gateway/skill_effects.py": "9d9719c72a06063596495660fa0c957c8b0c862e223ee7d46a7a83b8be370150",
+    "gateway/starter_reward_manifest.py": "0f5ee97c3eebc7c0af36979fcf3f413a3e9a1f3e825761a52adaa81e5aeaf58c",
+    "gateway/starter_reward_snapshot.py": "da1c4c23fbe2758fcb0caee7247014f4603d504e11d6f0f32b8b337d4feb844d",
+    "tests/unit/test_storage_configuration.py": "ca8eb152ad12ecd4893fe0191d8e91bb2e1319d8469a68a684bb72a2a9f298f7",
+    "tests/unit/test_storage_expansion_save.py": "b2eb7ae5161601163daca65330ea80de44b20663c653a2bf9bc546e3618b02e0",
+    "tests/unit/test_storage_save.py": "67442e46a67d4281dd233a5da425353d8f5ceb7ddaf6063ac0fb1dd524490c8c",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "tools/check_evasion_configuration.py": "00b8bcb44471ffe2a84072e2f7e7db267e3ef2857a8de37d9bac9e50d707020d",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_npc_configuration.py": "2082c952cc75df83bef10ecaa4b048b0d8104a6dbe75013351f41ea593ee16be",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_storage_configuration.py": "3731cf83d2a33d85e3c8893ac2ac1b26f51c752e2827612c4a01cf46bccae26c",
+    "tools/check_storage_expansion_save.py": "590fc75eb95ad1cd31ae80cb9649e99b93632df8a153617c6eb23bcd9a6bee0e",
+    "tools/check_storage_save.py": "fe93953bfaea33a6f6aa0e3349565e6ac315179e67874c3ff3f391b6bb43a051",
+    "tools/research_item_duration.py": "a3ba87303d070977dcc2d879ad3eeca551e4ebdbf90fdd9ea31a5e80de93eb34",
+    "tools/starter_reward_save_model.py": "e35105940689fd4e7afeb771e0dcccb39e49e470f9019a3fba42a01d3f565861",
+    "tools/storage_expansion_save_model.py": "4da2904afbfb29f8b9abfbcb695d2b047c4f12a5a6350d6a722492b6a56b942b",
+    "tools/storage_save_model.py": "d291f9a831a963b37cccde9dde3b543f2e302a2a57a2fd47f4f51dd739fc3fbe"
+  },
+  "expected_offline": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 116,
+    "retry": 0,
+    "transport": {
+      "last_close": {
+        "epoch": 115,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    }
+  },
+  "selected_fields_match": true,
+  "inspection_complete": true,
+  "console_logged_out": true,
+  "queries_dispatched": 8,
+  "maximum_queries": 8,
+  "query_sha256": [
+    "ddc757d9da2818ede681f01b3173c733016ad9fe24f4133c810baadf3b9ee4c8",
+    "cc306a2ba8cabc81f8c9a3014de61ccfb0c2b955665abca515fbd095e3e1e28f",
+    "6453ae055b1107fce767c13dbd7a278effb8bcb16cce534ca717b1b7b9d2195f",
+    "270d2c6c4f66fc4be4f4a1ae1d5ea07276b64b3443d3a28678867fdf5bc3e256",
+    "65e35e66172e02cd68b5712989087e9b9e0844f48fdd31f99c87b66178ef64ba",
+    "1681df2f97c6cfdcb7ffb99200159db583959390c3f891bf68e39a21a9e9d846",
+    "270d2c6c4f66fc4be4f4a1ae1d5ea07276b64b3443d3a28678867fdf5bc3e256",
+    "6453ae055b1107fce767c13dbd7a278effb8bcb16cce534ca717b1b7b9d2195f"
+  ],
+  "retries": 0,
+  "game_actions": false,
+  "service_process_access": false,
+  "persistence": "partial_field_observation",
+  "limits": [
+    "Only fixed arlen1707/slot0/type0 resolves the account; no account key is output.",
+    "Shared-account u_store/u_store_item; not character-exclusive storage or a cross-character test.",
+    "Pinned T48302 report and root proof cover the one completed 500000 GP expansion. Never repeat it.",
+    "Only state4/capacity50, GP4171724835, stored gold4200000000 and empty item count are compared.",
+    "No bag, equipment, pet, item detail or timestamp SQL; complete asset protection stays in T48302.",
+    "No full-save, atomic snapshot, queue barrier, disconnect recovery or crash durability claim.",
+    "Serials are decimal strings and NULL is explicit in observations; missing numeric fields fail.",
+    "Root lease and unchanged selected baseline are attestations, not an acquired lock or process verification.",
+    "One fresh console login; host gates each SELECT and persists each result before final logout. No automatic retry.",
+    "Unknown console logout keeps provisional observations but requires root resolution before further console use."
+  ],
+  "maximum_console_sessions": 1,
+  "console_sessions_started": 1,
+  "console_completed_steps": 8,
+  "root_action_required": false,
+  "observed_start_utc": "2026-12-07T16:50:22.580557+00:00",
+  "offline_samples": [
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 116,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 115,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 116,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 115,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 116,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 115,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 116,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 115,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 116,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 115,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 116,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 115,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 116,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 115,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 116,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 115,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 116,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 115,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 116,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 115,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 116,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 115,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 116,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 115,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 116,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 115,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 116,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 115,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 116,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 115,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 116,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 115,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 116,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 115,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 116,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 115,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    }
+  ],
+  "query_step": "identity_after",
+  "step_observations": {
+    "tables": {
+      "result_frame": "complete",
+      "row_count": 3,
+      "rows": [
+        [
+          3,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    "schema": {
+      "result_frame": "complete",
+      "row_count": 10,
+      "rows": [
+        [
+          301,
+          1,
+          4,
+          1,
+          0
+        ],
+        [
+          302,
+          2,
+          1,
+          1,
+          0
+        ],
+        [
+          304,
+          3,
+          5,
+          1,
+          0
+        ],
+        [
+          305,
+          5,
+          7,
+          0,
+          0
+        ],
+        [
+          303,
+          6,
+          1,
+          1,
+          0
+        ],
+        [
+          306,
+          13,
+          4,
+          1,
+          0
+        ],
+        [
+          101,
+          1,
+          4,
+          1,
+          0
+        ],
+        [
+          102,
+          2,
+          4,
+          1,
+          0
+        ],
+        [
+          103,
+          3,
+          1,
+          1,
+          0
+        ],
+        [
+          201,
+          1,
+          4,
+          1,
+          0
+        ]
+      ]
+    },
+    "identity_before": {
+      "result_frame": "complete",
+      "row_count": 1,
+      "rows": [
+        [
+          4880,
+          1,
+          1,
+          0,
+          1,
+          "7714368378726649857",
+          0,
+          0
+        ]
+      ]
+    },
+    "counts_before": {
+      "result_frame": "complete",
+      "row_count": 2,
+      "rows": [
+        [
+          4881,
+          1
+        ],
+        [
+          4882,
+          0
+        ]
+      ]
+    },
+    "store": {
+      "result_frame": "complete",
+      "row_count": 1,
+      "rows": [
+        [
+          4200000000,
+          4
+        ]
+      ]
+    },
+    "hero": {
+      "result_frame": "complete",
+      "row_count": 1,
+      "rows": [
+        [
+          "7714368378726649857",
+          0,
+          0,
+          4171724835
+        ]
+      ]
+    },
+    "counts_after": {
+      "result_frame": "complete",
+      "row_count": 2,
+      "rows": [
+        [
+          4881,
+          1
+        ],
+        [
+          4882,
+          0
+        ]
+      ]
+    },
+    "identity_after": {
+      "result_frame": "complete",
+      "row_count": 1,
+      "rows": [
+        [
+          4880,
+          1,
+          1,
+          0,
+          1,
+          "7714368378726649857",
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "metadata": [
+    {
+      "table": "u_hero",
+      "column": "id_idx",
+      "ordinal": 1,
+      "type": "int",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_hero",
+      "column": "hero_order",
+      "ordinal": 2,
+      "type": "tinyint",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_hero",
+      "column": "serial",
+      "ordinal": 3,
+      "type": "bigint",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_hero",
+      "column": "name",
+      "ordinal": 5,
+      "type": "varchar",
+      "unsigned": false,
+      "nullable": false
+    },
+    {
+      "table": "u_hero",
+      "column": "hero_type",
+      "ordinal": 6,
+      "type": "tinyint",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_hero",
+      "column": "gold",
+      "ordinal": 13,
+      "type": "int",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_store",
+      "column": "id_idx",
+      "ordinal": 1,
+      "type": "int",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_store",
+      "column": "store_gold",
+      "ordinal": 2,
+      "type": "int",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_store",
+      "column": "store_state",
+      "ordinal": 3,
+      "type": "tinyint",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_store_item",
+      "column": "id_idx",
+      "ordinal": 1,
+      "type": "int",
+      "unsigned": true,
+      "nullable": false
+    }
+  ],
+  "comparison": {
+    "state": "compared_fields_match",
+    "checks": {
+      "empty_item_warehouse": true,
+      "stored_gold": true,
+      "capacity_state": true,
+      "role_gp": true
+    },
+    "persistence": "partial_field_observation",
+    "empty_item_warehouse_observed": true,
+    "item_details_sql_verified": false,
+    "pet_storage_sql_verified": false,
+    "shared_account_warehouse": true,
+    "character": {
+      "name": "arlen1707",
+      "slot": 0,
+      "type": 0,
+      "serial": "7714368378726649857",
+      "gold": 4171724835
+    },
+    "store": {
+      "stored_gold": 4200000000,
+      "store_state": 4
+    },
+    "expected_capacity": 50,
+    "counts": {
+      "store": 1,
+      "items": 0
+    }
+  },
+  "comparison_provisional_until_normal_logout": false,
+  "source_sha256_end": {
+    "docs/evidence/t460-storage-source.json": "f74b88da6d701ae4b8b8c941dbcfb0b895362e23a2ffd19b542ab8b3f9fcdadc",
+    "docs/evidence/t472-storage-ownership-source.json": "efd27ba1372bed816cbaeb10be72302e61d6fcfedc705dc1442a9cdf29736203",
+    "docs/evidence/t483-root-verification-02.json": "209d86353d6883ed5f979f6d49b4dbcf0899a4768a7dde6760b25e3458525209",
+    "docs/evidence/t483-storage-expansion-02/report.json": "409870810fec728ca79d14ff46740f1b49b5ef13c02041f9ff6a80cf7ff074fd",
+    "docs/tasks/T460-storage-server-contract.md": "9e22b6c5d05ca0b95d8fb7452494e8e0a8e3af7370d6c78f4a1c1fd1b08f40bd",
+    "docs/tasks/T461-storage-configuration.md": "dc2680db1f11e4dd4250ad7946cf5deecbb5eb9751ba5dc3bb798ea953d43d7d",
+    "docs/tasks/T472-storage-save-ownership.md": "1d3792763ca3413497f5089010dfa133b51c3ee986adf79761382dac1f9a6581",
+    "docs/tasks/T475-storage-save.md": "fa11e1e7404fc42d388340855492f8f86a47119ebd77e684d441d057583ac456",
+    "docs/tasks/T488-storage-expansion-save.md": "3a3503e289fedef303a3915b4142c1be5663a6c2d96c76d8a718a9f898035ea6",
+    "gateway/entry.py": "7bb47f7e31fc409809e1bd2f373c0db6438138f8ec1af5d54c73cd674d008285",
+    "gateway/npc.py": "a78a94dfd1ccc5fece3f6e3f14320f383ff60205f3072e56106bc394d95d6e32",
+    "gateway/pet_view.py": "77fe15c5943c3ef9b1bf479d13137cf258772c1dc76555271354941193ba0e63",
+    "gateway/skill_effects.py": "9d9719c72a06063596495660fa0c957c8b0c862e223ee7d46a7a83b8be370150",
+    "gateway/starter_reward_manifest.py": "0f5ee97c3eebc7c0af36979fcf3f413a3e9a1f3e825761a52adaa81e5aeaf58c",
+    "gateway/starter_reward_snapshot.py": "da1c4c23fbe2758fcb0caee7247014f4603d504e11d6f0f32b8b337d4feb844d",
+    "tests/unit/test_storage_configuration.py": "ca8eb152ad12ecd4893fe0191d8e91bb2e1319d8469a68a684bb72a2a9f298f7",
+    "tests/unit/test_storage_expansion_save.py": "b2eb7ae5161601163daca65330ea80de44b20663c653a2bf9bc546e3618b02e0",
+    "tests/unit/test_storage_save.py": "67442e46a67d4281dd233a5da425353d8f5ceb7ddaf6063ac0fb1dd524490c8c",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "tools/check_evasion_configuration.py": "00b8bcb44471ffe2a84072e2f7e7db267e3ef2857a8de37d9bac9e50d707020d",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_npc_configuration.py": "2082c952cc75df83bef10ecaa4b048b0d8104a6dbe75013351f41ea593ee16be",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_storage_configuration.py": "3731cf83d2a33d85e3c8893ac2ac1b26f51c752e2827612c4a01cf46bccae26c",
+    "tools/check_storage_expansion_save.py": "590fc75eb95ad1cd31ae80cb9649e99b93632df8a153617c6eb23bcd9a6bee0e",
+    "tools/check_storage_save.py": "fe93953bfaea33a6f6aa0e3349565e6ac315179e67874c3ff3f391b6bb43a051",
+    "tools/research_item_duration.py": "a3ba87303d070977dcc2d879ad3eeca551e4ebdbf90fdd9ea31a5e80de93eb34",
+    "tools/starter_reward_save_model.py": "e35105940689fd4e7afeb771e0dcccb39e49e470f9019a3fba42a01d3f565861",
+    "tools/storage_expansion_save_model.py": "4da2904afbfb29f8b9abfbcb695d2b047c4f12a5a6350d6a722492b6a56b942b",
+    "tools/storage_save_model.py": "d291f9a831a963b37cccde9dde3b543f2e302a2a57a2fd47f4f51dd739fc3fbe"
+  },
+  "observed_end_utc": "2026-12-07T16:50:27.708182+00:00"
+}
