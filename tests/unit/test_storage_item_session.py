@@ -31,7 +31,7 @@ class Host(StorageItemSession, ReadHost):
     def __init__(self):
         super().__init__()
         self.client.character = {'slot': 1, 'name': 'synthetic'}
-        self.world['player'] = {'name': 'synthetic', 'type': 1}
+        self.world['player'] = {'name': 'synthetic', 'type': 1, 'gold': 500}
         self.world['inventory'] = {'pocket': {'3': record()}, 'equipment': {}}
         self.seen = {0x68}
         self.allow_item = True
@@ -178,6 +178,8 @@ class StorageItemSessionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_guard_rechecks_complete_before_owner_npc_range_and_shared_lock(self):
         mutations = [lambda h: h.world['inventory']['pocket']['3'].update(option=9),
+            lambda h: h.world['player'].update(gold=400),
+            lambda h: h.world['inventory']['equipment'].update({'0': record(slot=0)}),
             lambda h: h.storage_state.item_details.update({'0': record(slot=0)}),
             lambda h: h.storage_state.catalog.update(item_capacity=30),
             lambda h: h.world['entities'].clear(), lambda h: setattr(h, 'busy', True),
@@ -192,6 +194,32 @@ class StorageItemSessionTests(unittest.IsolatedAsyncioTestCase):
             result = await h.transfer_storage_item(h.transfer_body())
             self.assertEqual(result['status'], 'unconfirmed')
             self.assertEqual(len(h.client.zone.sent), 1)
+
+    async def test_gold_equipment_continuity_before_confirmation_and_each_packet(self):
+        for mutation in (lambda h: h.world['player'].update(gold=400),
+                         lambda h: h.world['inventory']['equipment'].update({'0': record(slot=0)})):
+            for observer in ('store', 'pocket', 'continuity'):
+                h = await self.host()
+                await h.transfer_storage_item(h.transfer_body())
+                if observer == 'store':
+                    h.pocket(packet(record(count=1), 'pocket'))
+                elif observer == 'pocket':
+                    h.receive(packet(record(slot=7, count=1)))
+                mutation(h)
+                if observer == 'store':
+                    h.receive(packet(record(slot=7, count=1)))
+                elif observer == 'pocket':
+                    h.pocket(packet(record(count=1), 'pocket'))
+                else:
+                    self.assertFalse(h.check_storage_item_continuity())
+                self.assertEqual(h.storage_operation_view()['status'], 'conflict')
+                self.assertEqual(h.client.zone.aborts, 1)
+        h = await self.host()
+        await h.transfer_storage_item(h.transfer_body())
+        h.world['player'].update(hp=99, mp=20, exp=1000)
+        self.assertTrue(h.check_storage_item_continuity())
+        self.updates(h, 'deposit')
+        self.assertEqual(h.storage_operation_view()['status'], 'confirmed')
 
     async def test_actual_write_barrier_stale_packet_and_queued_guard(self):
         h = await self.host()

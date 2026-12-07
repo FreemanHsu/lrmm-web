@@ -4,7 +4,7 @@
 
 ## root 接线接口
 
-`StorageItemSession(StorageSession)` 覆盖 `init_storage_session/reset_storage_entry/invalidate_storage_phase/invalidate_storage_npc/check_storage_idle/observe_storage/observe_storage_operation`，新增 `async transfer_storage_item(obj)`、`observe_storage_pocket(body)`、`storage_operation_view()`、`storage_operations_view()`。活动经济对象是 `storage_item_pending`；唯一同域 busy 检查仍是 `check_storage_idle()`，host 的 `check_storage_shared_idle()` 只检查其他域，禁止反调仓库 idle。
+`StorageItemSession(StorageSession)` 覆盖 `init_storage_session/reset_storage_entry/invalidate_storage_phase/invalidate_storage_npc/check_storage_idle/observe_storage/observe_storage_operation`，新增 `async transfer_storage_item(obj)`、`observe_storage_pocket(body)`、`check_storage_item_continuity()`、`storage_operation_view()`、`storage_operations_view()`。活动经济对象是 `storage_item_pending`；唯一同域 busy 检查仍是 `check_storage_idle()`，host 的 `check_storage_shared_idle()` 只检查其他域，禁止反调仓库 idle。
 
 root 将 `/api/storage/item` 路由至 `transfer_storage_item`，body 精确为 `{epoch,request_id,session_id,generation,revision,direction,source_slot,quantity,expected_source}`。direction 仅 deposit/withdraw，expected_source 是完整八字段含 slot 记录；拒绝 bool/缺字段/额外字段、超源数量及错代际。每 entry 最多 256 个经济 request ID，不淘汰；同完整 body 返回缓存，异意图拒绝。只读请求缓存独立沿用 T465。root snapshot 增加 `storage_operation=storage_operation_view()`、`storage_operations=storage_operations_view()`；进度和终态统一 SSE `storage_operation`，参数 `operation`。公开结果使用 T464.public 加 epoch/session_id/generation，完全副本隔离。本模块不改 world，包括不在 world 写收据字段。
 
@@ -13,6 +13,8 @@ root 将 `/api/storage/item` 路由至 `transfer_storage_item`，body 精确为 
 `_storage_item_policy(item_id)` 默认 False，必须由 root 用可信原配置提供。准备及实际写锁 guard 均要求完整68（self.seen含0x68）、当前完整仓库目录和所有非空槽详情与摘要一致、原NPC/地图/服务资格、原范围16/真实位置证明、ready/online和同epoch/client/world/zone/entry。角色绑定参照 InventoryHistory：client.character.name必须等于非空world.player.name，slot为严格0..255，另带player.type；未知身份拒绝创建操作。
 
 T464负责无时效源、目的无同ID、容量/空位及所有完整记录合法性。发送前保留完整双域前像；真实 `GameClient.send_guarded` 写锁内再次逐字段比较前像、资格/目标/身份/revision和其他域锁，然后重新建立 T464 模型，冻结当时skill_rx_seq。只发一次 `F7 npc 04 action(1/2) source_slot quantity:u16LE`，不发目标槽，不预测服务器空位，不改资产，不构造退款。
+
+额外冻结严格u32的player.gold和完整inventory.equipment（物理0..14、完整record），在实际guard及每个F8/85经济观察前重验。root在每条生产包应用末尾调用 `check_storage_item_continuity()`，活动期间出现GP或装备变化立即conflict恢复，避免F8+85确认遗漏中间BE/装备变化；不比较player整对象，HP/MP/经验等无关定时更新不会误冲突。owner_pets稳定子集由root接入，不在本模块直接冻结含生命投影变化的整份宠物snapshot。
 
 ## 关闭、确认和恢复
 
@@ -24,9 +26,9 @@ T465本地 close 会 invalidate 可见StorageState并清详情，而且 closed �
 
 ## 离线验证与未验边界
 
-`python3 -B -m unittest discover -s tests/unit -p 'test_storage*.py'`：85项PASS，其中T467新增13项。使用真实GameClient.send_guarded、生产codec/StorageState/T464和离线fake Connection；临时RUNTIME，既有configuration测试为mock，不进行真实远程查询。
+`python3 -B -m unittest discover -s tests/unit -p 'test_storage*.py'`：86项PASS，其中T467新增14项。使用真实GameClient.send_guarded、生产codec/StorageState/T464和离线fake Connection；临时RUNTIME，既有configuration测试为mock，不进行真实远程查询。
 
-新增验证涵盖两个方向/双方先后、精确请求、无world预测、关闭后完整迟回与锁、严格输入/完整68/全部详情/资格/同ID/时效/容量、实际写锁前全前像/原NPC/共享锁/角色变化、接收屏障及旧malformed包、已知拒绝/partial冲突/mode7、未知和未应用85、实际短时send timeout/取消/发送错误/成功赢过错误、单边与静默超时、旧epoch/client/world/zone/entry/timer隔离、同角色prior_session及跨角色清空、256ID和副本隔离。
+新增验证涵盖两个方向/双方先后、精确请求、无world预测、关闭后完整迟回与锁、严格输入/完整68/全部详情/资格/同ID/时效/容量、实际写锁前全前像/原NPC/共享锁/角色变化、接收屏障及旧malformed包、已知拒绝/partial冲突/mode7、未知和未应用85、实际短时send timeout/取消/发送错误/成功赢过错误、单边与静默超时、旧epoch/client/world/zone/entry/timer隔离、同角色prior_session及跨角色清空、256ID和副本隔离。追加验证覆盖guard内GP/装备变化、F8或85最终确认前GP/装备变化、每包末连续性入口，以及HP/MP/经验变化不误判。
 
 root继续接入现有地图玩家入口、可信原配置、实际移动反馈、真实存1/取1、关闭重开/重登以及单边断线恢复；本任务不重复已经可靠的原规则研究，不以此阶段交付为审批节点。
 

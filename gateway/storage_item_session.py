@@ -139,6 +139,28 @@ class StorageItemSession(StorageSession):
             raise ValueError('此物品尚未完成原版可存资格核验')
         return pocket, stored, state.catalog['item_capacity']
 
+    def _storage_item_assets(self):
+        gold = self.world.get('player', {}).get('gold')
+        _int(gold, 0, 4294967295)
+        equipment = self.world.get('inventory', {}).get('equipment')
+        _records(equipment, 14)
+        return dict(gold=gold, equipment=equipment)
+
+    def check_storage_item_continuity(self):
+        """Host calls after every applied packet; HP/MP are not assets here."""
+        operation = self.storage_item_pending
+        if operation is None:
+            return True
+        if not self._storage_current(operation['context']):
+            return False
+        try:
+            matches = self._storage_item_assets() == operation['assets']
+        except (ValueError, KeyError, TypeError):
+            matches = False
+        if not matches:
+            self._recover_storage_item(operation, 'conflict')
+        return matches
+
     def _storage_item_observable(self, operation):
         if (operation is None or not self._storage_current(operation['context'])
                 or self._storage_character() != operation['character']):
@@ -149,6 +171,8 @@ class StorageItemSession(StorageSession):
         if self.skill_rx_seq <= operation['last_rx']:
             return False
         operation['last_rx'] = self.skill_rx_seq
+        if not self.check_storage_item_continuity():
+            return False
         try:
             self._storage_target(operation['context'], operation['npc_key'], operation['resource'])
         except (ValueError, NotImplementedError):
@@ -170,6 +194,8 @@ class StorageItemSession(StorageSession):
                 and self.skill_rx_seq <= operation['last_rx']):
             # The read-session barrier knows only read requests. Economic
             # barriers must also precede parsing and visible state reduction.
+            return
+        if operation is not None and not self.check_storage_item_continuity():
             return
         return super().observe_storage(body, t)
 
@@ -245,6 +271,7 @@ class StorageItemSession(StorageSession):
             key, resource = self.storage_npc_key, self.storage_resource
             self._storage_target(context, key, resource)
             before = self._storage_item_before(obj)
+            assets = self._storage_item_assets()
             character = self._storage_character()
             if character is None:
                 raise ValueError('角色身份尚未完整同步')
@@ -254,6 +281,7 @@ class StorageItemSession(StorageSession):
             operation = dict(model=model, receipt=receipt, context=context,
                 character=character, npc_key=key, resource=resource,
                 state=deepcopy(self.storage_state), before=deepcopy(before),
+                assets=deepcopy(assets),
                 write_started=False, last_rx=self.skill_rx_seq,
                 metadata=dict(epoch=self.epoch, session_id=self.storage_session_id,
                               generation=self.storage_generation))
@@ -267,7 +295,8 @@ class StorageItemSession(StorageSession):
                 try:
                     self._storage_target(context, key, resource)
                     if (self._storage_character() != character
-                            or self._storage_item_before(obj) != operation['before']):
+                            or self._storage_item_before(obj) != operation['before']
+                            or self._storage_item_assets() != operation['assets']):
                         return False
                 except (ValueError, NotImplementedError):
                     return False
