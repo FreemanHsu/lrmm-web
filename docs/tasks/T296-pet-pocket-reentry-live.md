@@ -56,3 +56,11 @@ python3 -B tests/browser/test_pet_pocket_reentry_live.py
 只能由root实际持有单一操作权执行。真正入图/保存、实服拒绝/断线/未知恢复、SQL、Windows视觉、原子性/崩溃恢复均未验。匹配只能说明本次正常重登可见后态保持，不能证明数据库字段或永久宠物身份；服务端合法时效变化也会保守失败，不降低字节比较。未执行live，未commit，到此停写。
 
 Root已读完整工具及实际helper继承路径；复跑自身20与相邻T292/T294共52项离线mocks，0.887秒通过，var/t296-root-unit-01.log。没有生产源修改，上一2363默认和最终Chrome来源不变。本工具尚待一次实际被动执行，loaded仍f002a6a而工具将冻结到新提交，二者必须分开记录。
+
+## Root真实被动运行01
+
+2026-12-07T03:59:21.123668UTC结束；工具5cc6d9f19eb6b98d214b850eb608cb7f813b7878、loaded仍f002a6ab63fdd096348f9d1b01b50c610f0ff525/PID83716/session46143，没有重启或改生产。执行前重新GET证实offline16/close15，source digest a6aa11fc90f1dee2547283a8db1517e71a6977864734ff6c19c223b5b7a8d396。
+
+实际只发login/select/logout三POST，专用角色epoch17被动完整入图，未发送83/移动/召唤/复活/消费。六宠槽1/2/3/4/5/19、槽0空，全部120B与T292 after逐字节一致；跨会话仅epoch/player.entity_id/pet generation归一，角色位置107,108、12物品、gold0及其余公开资产一致。原奖励operation SHA704a1dcb…db43保持；normal close17 login/manager/zone complete，offline18。root03:59:55.568575UTC独立GET再次证实offline18/worldnull/retry0，evidence/t296-after-live-state.json。
+
+report SHA72566263efefbfec14510b15c83992c75f156fc3c82aebbdc2a93d0ba886bd5e归档evidence/t296-pet-pocket-reentry-live-01/report.json；root复算285源前后、116 frozen tracked内容SHA、64已声明gateway、54实际HTTP body SHA并再次严格比较public，通过。正常UI重登后petUI/world/全部pets一致性等待通过；本任务未截图、不声称原Windows视觉。当前数据是实服新观察，不是原journal私有snapshot；没有伪造owner/barrier。只接受可见重登保持，未查询SQL、未证明事务/崩溃持久性或永久线上身份。一次正常路径已完成，不重复登录凑样本。

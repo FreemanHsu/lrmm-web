@@ -3,16 +3,16 @@
 完整复现1707原客户端，交付长期可用的猎人MM网页客户端；整体未完成，不报百分比。PROGRESS为历史入口，FEATURES为范围矩阵，CONTRACTS为公共接口。旧CURRENT本批移至tasks/T280-291-current-history.md；此前历史索引保留于该文件。
 
 ## 当前代码与运行
-- 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client，无remote/适用AGENTS。最新文档提交ea3cd0e（地图缺口）、fe3df52（唯一实际移动证据）；生产冻结f002a6a（T293修复/工具冻结）、2141ecd（地图主验收）和3e25802（T290 UI）；此前76e498a（独审/历史样本）、208f351（T286地图绘制）、aea48d7（T289 API）、362adb6（T287纯确认）、eeb6eaf（T288原绘制研究）。当前T299主树独占新纯核对模型/测试可能未提交，实际以git为准，不能覆盖。
+- 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client，无remote/适用AGENTS。最新工具提交5cc6d9f（被动重登）；ea3cd0e（地图缺口）、fe3df52（唯一实际移动证据）；生产冻结f002a6a（T293修复/工具冻结）、2141ecd（地图主验收）和3e25802（T290 UI）；此前76e498a（独审/历史样本）、208f351（T286地图绘制）、aea48d7（T289 API）、362adb6（T287纯确认）、eeb6eaf（T288原绘制研究）。当前T299主树独占新纯核对模型/测试可能未提交，实际以git为准，不能覆盖。
 - 自有网关PID83716/父83710/session46143，cwd主库，回环127.0.0.1:18800，已加载f002a6ab63fdd096348f9d1b01b50c610f0ff525/64个gateway文件。旧session83547已正常退出130、原五端口已证实释放后新启动；旧session46490更早已退出。不得抢未知端口/停未知进程。
-- 最新真实只读GET 2026-12-07T03:50:08.427848UTC：offline16/retry0/connectedfalse/readyfalse/worldnull；transport.close15 complete、roles login+manager+zone。evidence/t292-after-live-state.json。T292实际普通口袋移动已正常结束，下一次必须重新GET。
+- 最新真实只读GET 2026-12-07T03:59:55.568575UTC：offline18/retry0/connectedfalse/readyfalse/worldnull；transport.close17 complete、roles login+manager+zone。evidence/t296-after-live-state.json。T296实际被动重登已正常结束，下一次必须重新GET。
 - 入口http://127.0.0.1:18800；启动LRMM_PYTHON=.venv/bin/python sh scripts/start.sh。配置/缓存可用；没有公开服务，不依赖Windows客户端启动。
 
 ## 单一操作权与资产
 - root持唯一操作权，专用uid1/slot1/type0/name1707120701。T292唯一0→空19移动已完成并释放角色连接，当前无活动游戏或console操作；禁止重跑T292同次移动或恢复原槽来重做证据。其余agent无实服、SQL、console、进程、共享缓存权限。
 - 新角创建T186/首次入图T193已完成，永久禁止重跑创建/首次入图。serial7716319698333339649。
 - T248唯一首领383奖励已到账，原failed仅工具误判关闭；永久禁止重跑领取。request_id b3162d4e-a9ee-4fa7-85f2-18b4a65e124f，耐久墓碑保留。
-- 最近T292-01实际入图epoch15，057/(107,108)、零角色移动、正常下线offline16/close15。gold0、level1、HP16/16、称号1；12物品/6宠总数不变。唯一宠物resource208/level16从口袋0→19，其余1..5保持；raw118非地址字节全部一致，target generation7只属该次入图。未交换/复活/召唤/使用/装备/转移所有权。尚未重登或查询该次移动后SQL。
+- 最近T292-01实际入图epoch15，057/(107,108)、零角色移动、正常下线offline16/close15。gold0、level1、HP16/16、称号1；12物品/6宠总数不变。唯一宠物resource208/level16从口袋0→19，其余1..5保持；raw118非地址字节全部一致，target generation7只属该次入图。未交换/复活/召唤/使用/装备/转移所有权。T296后续实际epoch17被动重登全部120B与资产一致，正常offline18/close17；尚未查询移动后SQL。
 - 背包0=8326×1(duration10800)，1=8593×99，2=8115×10，3..6=5904..5907各1，7/8=5908各1，9/10=5909各1，11=5910×1。六宠当前槽1/2/3/4/5/19，storage1/variant1/equipment_slots0：208×3 level16、341 level38、327 level38、278 level35。完整原始120B在T248/T251/T266报告；hash非永久身份。
 - 新角最新SQL为T250-04：hero1/item12/pet6/quest0/skill0及已映射字段匹配T251；仅partial_field_observation，无原子性/崩溃或未知字段证明。旧arlen1707未操作：T175最新完整资产111/(176,116)，gold4172224835，8宠31items；806槽17×1未用未卖、3704槽18×986、6162槽5×1、107槽6×3、170槽10×1；旧SQL最新T128。稳定资产SHA58a9b720c270a991149d60164377603a83f644d4f02b22e27e7c449dac496fe4。
 - 806×1/100GP授权已在T099使用、T115独审；延迟答复已核记录，禁止重复购买。
@@ -27,7 +27,7 @@
 - 最近实际T266-03 loaded/tool8b7d068：专用角色正常NPC28只读服务唯一9B/9C税100，五POST零move/9F/消费，12物品6宠/奖励operation不变，正常offline13/close12。277源/62gateway/两图已核，evidence/t266-pet-revive-read-03/report.json SHA38f8b237a83566b4464a680aaae0ab9b12a1e2522dc9460e5e9d68a8397ab1e6。真实拒绝/中断/复活/保存尚待。
 - 收回与召唤API/UI已离线实现，实际管理尚待。复活费用FPU/正确舍入待闭合，T274实际两库字节只在var；不能报价或发送9F。此阻塞不妨碍普通口袋位置管理。
 
-- T292-01真实正常UI取消零POST、唯一83、唯一91/67增量及权威confirmed；四POST login/select/move/logout，完整118B与其他资产不变，正常close15。工具/loaded均f002a6a，282源/113 tracked/64gateway/54实际静态body/三图root复验；report SHAbb4ca5094e6c14df0637dfda150de0b17ddbb60b59846000f1a5072410edbe96，evidence/t292-pet-pocket-move-live-01。原奖励operation SHA704a1dcb…db43不变。没有raw wire捕获；顺序来自已验证生产确认器，计数不单独证明顺序。已目视确认面板；保存/重登/SQL未验。
+- T292-01真实正常UI取消零POST、唯一83、唯一91/67增量及权威confirmed；四POST login/select/move/logout，完整118B与其他资产不变，正常close15。工具/loaded均f002a6a，282源/113 tracked/64gateway/54实际静态body/三图root复验；report SHAbb4ca5094e6c14df0637dfda150de0b17ddbb60b59846000f1a5072410edbe96，evidence/t292-pet-pocket-move-live-01。原奖励operation SHA704a1dcb…db43不变。没有raw wire捕获；顺序来自已验证生产确认器，计数不单独证明顺序。已目视确认面板；后续重登见T296，SQL尚待。
 
 ## 活跃任务与下一步
 - root负责公共文件、集成/回归、所有真实操作。当前无游戏操作租约已发给子agent。
@@ -35,11 +35,11 @@
 - T292/T294已完成停写，root复跑25+7 mocks通过；实际唯一执行T292-01已正常关闭并归档，禁止重跑；等待独立重登/保存工具。
 - T293独立UI审查已完成停写：旧SSE覆盖后续pending与HTTP终态不paint两缺陷均修，17独立JS及相邻53通过。root实际Chrome最终8场景/54静态响应通过，evidence/t290-pet-pocket-move-browser-root05；02–04失败均保留。
 - T295已完成并root复验13原窗口/17图/207组2870对象/48个ob138完整启用记录。固定ob138仅缺disabled尾12B，可做显式兼容投影；ob362/越界/缺动作保留拒绝。
-- T296已交付停写、root读全工具且52定向mocks（自身20+相邻32）通过。只读取固定T292 after_public，普通login/select/logout三POST，禁止83/第二次移动/SQL/消费；仅epoch/entity_id/pet generation归一、120B完全一致。root预留唯一被动重登操作权，执行前重新GET并冻结来源，其他agent无实服权。
+- T296实际01已完成并释放连接：工具5cc6d9f/loaded f002a6a，offline16→online17→offline18/close17；三POST恰login/select/logout，零83/任何消费。285源/116 tracked/64gateway/54响应SHA复核、全部六宠120B/其余资产严格匹配T292 after，仅epoch/entity_id/pet generation归一。report SHA72566263efefbfec14510b15c83992c75f156fc3c82aebbdc2a93d0ba886bd5e，evidence/t296-pet-pocket-reentry-live-01。没有新私有owner/barrier snapshot；仅保留直接公开context。SQL/事务持久性仍待。禁止为同一正常路径无故重复重登。
 - T297独立worktree /Users/jun/.codex/worktrees/t297-ob138-enabled-projection/lrmm-web，分支codex/t297-ob138-enabled-projection，基线ea3cd0e已关联chat。实施profile ob138-enabled-tail-v1，通用strict不变；build/audit须显式选择、单列incomplete/compat诊断；源资源不改、不扩正式MAPS、不写主缓存。接口已root批准，未交付。
 - T298已独立审查完成停写：37归档核对和三图目视通过；root已读结论，未越界宣称保存。
 - T299纯SQL字段核对模型在主树独占新tools/pet_pocket_save_model.py及对应unit/fixture/任务单；复用固定查询元数据验证，当前无执行器、无SQL/实服权。
-- 接续：T292通信及取消子范围已核；马上准备被动重登/只读存档核对，后续交换/拒绝恢复仍待。不得再次执行旧0→19工具或恢复原槽凑重复样本。全地图资源/技能/经济/任务/多人等矩阵范围继续保留。
+- 接续：T292通信及取消子范围已核；被动重登已验，接续纯SQL模型及只读存档核对，后续交换/拒绝恢复仍待。不得再次执行旧0→19工具或恢复原槽凑重复样本。全地图资源/技能/经济/任务/多人等矩阵范围继续保留。
 
 ## 授权与保护
 本地开发/离线验证及普通移动、切图、战斗、拾取、关闭自有连接已授权。禁止删重置角色/存档、消费重要或不明价值旧资产、DB写入/改规则概率/GM、共享服务中断、无关玩家交互、付费和对外发布。凭据只在既有helper内存使用，不进stdout/argv/报告/截图；禁止重读T102旧system.dat。子任务交付只待主验收，工具/进程代码与历史证据分别记录。
