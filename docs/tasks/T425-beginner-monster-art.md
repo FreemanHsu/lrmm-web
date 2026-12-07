@@ -44,7 +44,7 @@ LRMM_CONFIG=/Users/jun/Repos/lrmm-web/config.local.json PYTHONDONTWRITEBYTECODE=
  --actors 2 --output-dir var/t425-beginner-monster-art/explicit
 ```
 
-四项定向测试 **4/4通过，10.129秒，无跳过**。真实原文件通过独立`research_core_icons.an_frames/pixels`解码，与导出每个纹理逐像素比对RGBA，同时验证anchor、flip、atlas边界、每个INA动作/方向/步对最终texture引用以及源/产物哈希。所有15资源共 **3,256纹理 / 720 clips / 10,888步引用**；新增8个各212纹理、48 clips、672步引用。缺失动作、空原帧、越界frame引用均为空。非法ID/未知ID零发布；CLI显式覆盖2并重复2产生单资源且像素/metadata与默认包一致。
+四项定向测试 **4/4通过，10.129秒，无跳过**。真实原文件通过独立`research_core_icons.an_frames/pixels`解码，与导出每个纹理逐像素比对RGBA，同时验证anchor、flip、atlas边界、每个INA动作/方向/步对最终texture引用以及源/产物哈希。所有15资源共 **3,256纹理 / 720 clips / 10,888步引用**；新增8个各212纹理、48 clips、688步引用。缺失动作、空原帧、越界frame引用均为空。非法ID/未知ID零发布；CLI显式覆盖2并重复2产生单资源且像素/metadata与默认包一致。
 
 旧基线构建保存`baseline/`及`baseline-builder.py`：原7张PNG、items.png、game-catalog.js/json逐字节不变，原7个actor metadata完整相等。默认输出与`--add-actors 2`去重重建所有输出（含validation）逐字节相同。保留原物品图标缺失17项：349、350、351、352、353、385、406、407、408、409、416、418、433、434、442、443、444；本任务未改变其映射。
 
