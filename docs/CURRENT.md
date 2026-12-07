@@ -60,3 +60,5 @@ T358清31套、T374清1套、T380清T375/T376两套；**本T390实现里程碑�
 T405实际Chrome离线9组合成正常角色页面已通过，root待核源码/报告/截图；T406独审发现并复核修复切图未决收据丢失，保留最新unconfirmed不退回旧confirmed，53成长及驱动测试通过。T407准备正常角色零点/本瓶985保存核对，仅login/select/logout，不发BB或资产操作。
 
 T405已主验集成0d400e9（原89913b8）：root核62源/61HTTP响应/5图；9组合成Chrome通过，归档evidence/t405-growth-browser-01。T406已提交9fae5b9并独审通过，完整默认复跑正在var/t406-default-regression.log；t405子树已停且var证据已归档，待本里程碑统一清理。
+
+T403里程碑清理已执行：t400/t401/t402/t405四树及本地任务分支移除，逐个原提交/cherry完整patch相等，T405六份var材料先已归档，bundle已verify（var/milestone-archives/t403）；保留main/current，无活跃工作树。T406后完整默认回归3300Python/102.072秒及全部Node/地图/轨迹通过，无跳过，evidence/t406-regression.json。实服仍待加载本修复，不改旧loaded记录。

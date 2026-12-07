@@ -1,0 +1,116 @@
+{
+  "milestone": "T403 growth implementation/offline acceptance",
+  "bundle": "var/milestone-archives/t403/accepted-growth-task-branches.bundle",
+  "bundle_sha256": "9a7039fd9872f1ff1350a178710c247bed31dfcc89e39c0efd748fdcf35dfacf",
+  "branches": [
+    {
+      "task": "t400",
+      "path": "/Users/jun/.codex/worktrees/t400/lrmm-web",
+      "branch": "codex/t400-growth-intent",
+      "head": "3e5e947e28d28e97b0bbf42e09381ef701bbb798",
+      "status_clean": true,
+      "patches": [
+        {
+          "source": "3e5e947e28d28e97b0bbf42e09381ef701bbb798",
+          "integrated": "b00ad6b73735b773d8c761fa4708a7c595d8994b",
+          "patch_sha256": "8482d631a4fb9fb3fd3f58a3371db0702158db2fb758ae23168d6a8b4e2074ab"
+        }
+      ],
+      "archived_ignored": [],
+      "disposable_pyc": 0,
+      "removed": true
+    },
+    {
+      "task": "t401",
+      "path": "/Users/jun/.codex/worktrees/t401/lrmm-web",
+      "branch": "codex/t401-growth-ui",
+      "head": "ab02f9c4d29828cd6da827221f97e44f9e61d0d6",
+      "status_clean": true,
+      "patches": [
+        {
+          "source": "ab02f9c4d29828cd6da827221f97e44f9e61d0d6",
+          "integrated": "97c9264719a2a002eb0b7a62933964def1ddebf9",
+          "patch_sha256": "b76d43575c6c3da4af19810af9449f3106b02b894fd9a37d142c021c687c2144"
+        }
+      ],
+      "archived_ignored": [],
+      "disposable_pyc": 0,
+      "removed": true
+    },
+    {
+      "task": "t402",
+      "path": "/Users/jun/.codex/worktrees/t402/lrmm-web",
+      "branch": "codex/t402-growth-session",
+      "head": "a4da3c6e8412cf20c99a9fc05c713a6258ee9899",
+      "status_clean": true,
+      "patches": [
+        {
+          "source": "cc337c0f05031c8874fc802f88ad3e4583d917dd",
+          "integrated": "b00ad6b73735b773d8c761fa4708a7c595d8994b",
+          "patch_sha256": "8482d631a4fb9fb3fd3f58a3371db0702158db2fb758ae23168d6a8b4e2074ab"
+        },
+        {
+          "source": "a4da3c6e8412cf20c99a9fc05c713a6258ee9899",
+          "integrated": "cce27c6f58095fd2a1dcabc47fead16604552bcb",
+          "patch_sha256": "4284e7771b9f0cb6e30488b997ce60ddc28c50bad1de86d1584a1039124e5586"
+        }
+      ],
+      "archived_ignored": [],
+      "disposable_pyc": 0,
+      "removed": true
+    },
+    {
+      "task": "t405",
+      "path": "/Users/jun/.codex/worktrees/t405/lrmm-web",
+      "branch": "codex/t405-growth-browser",
+      "head": "89913b8b65c5ad19a01eafda47cb9df954239496",
+      "status_clean": true,
+      "patches": [
+        {
+          "source": "89913b8b65c5ad19a01eafda47cb9df954239496",
+          "integrated": "0d400e9f3951fdecaa9052ee526c6f61782a35de",
+          "patch_sha256": "2c70af8418e91117256ac0e5cdbd6ce42680cfac6d6ca2a7ce6a6f46f34f589a"
+        }
+      ],
+      "archived_ignored": [
+        {
+          "path": "var/t405-growth-browser-01/01-desktop-growth-preview.png",
+          "archive": "docs/evidence/t405-growth-browser-01/01-desktop-growth-preview.png",
+          "sha256": "2d652f0af4df15255b00a4a2292a0eb892027f9c6a6a90c800abaf6806dac044"
+        },
+        {
+          "path": "var/t405-growth-browser-01/02-bc-before-receipt-pending.png",
+          "archive": "docs/evidence/t405-growth-browser-01/02-bc-before-receipt-pending.png",
+          "sha256": "93425e8b91591b0e233f64cfb0b6ff2039325b7b82dc4d9b53a248ad5a4fca9b"
+        },
+        {
+          "path": "var/t405-growth-browser-01/03-matching-receipt-confirmed.png",
+          "archive": "docs/evidence/t405-growth-browser-01/03-matching-receipt-confirmed.png",
+          "sha256": "af9c69c8e36b075878e70cc556ffb5b817528584e61e9728824d73a811dc88ff"
+        },
+        {
+          "path": "var/t405-growth-browser-01/04-narrow-b8-next-preview.png",
+          "archive": "docs/evidence/t405-growth-browser-01/04-narrow-b8-next-preview.png",
+          "sha256": "ac61daf0482ccce606c8f2a2293d8b6b5e1d61edd2b2fe604c2d08886700d6dd"
+        },
+        {
+          "path": "var/t405-growth-browser-01/05-narrow-unconfirmed-readonly.png",
+          "archive": "docs/evidence/t405-growth-browser-01/05-narrow-unconfirmed-readonly.png",
+          "sha256": "35184f367c76afe271bfdb6376438d940ffa50dfc88393bab7af13a1578e33be"
+        },
+        {
+          "path": "var/t405-growth-browser-01/report.json",
+          "archive": "docs/evidence/t405-growth-browser-01/report.json",
+          "sha256": "2d1896fe9bbaf31136b3cdc546fe5c476ec1070374f53ed301fbb3aef047bcc8"
+        }
+      ],
+      "disposable_pyc": 0,
+      "removed": true
+    }
+  ],
+  "retained": [
+    "main",
+    "codex/1707-complete-client"
+  ],
+  "reason": "main/current integration retained; no active worktrees; T408 read-only report remains in main"
+}
