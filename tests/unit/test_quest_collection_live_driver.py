@@ -63,6 +63,21 @@ def run(out):
 
 
 class DriverTests(unittest.TestCase):
+    def test_atomic_drain_never_erases_events_arriving_after_read(self):
+        # Execute the exact production driver drain in JS. A later callback must
+        # append to the new array, even while Python processes the previous batch.
+        program="""const vm=require('vm'),assert=require('node:assert/strict');
+const script=JSON.parse(require('fs').readFileSync(0,'utf8'));
+const window={t578Events:[{id:1,type:'vitals',value:21}],t578Overflow:false};
+const ctx=vm.createContext({window});const first=vm.runInContext('('+script+')()',ctx);
+window.t578Events.push({id:2,type:'vitals',value:16});
+assert.equal(first.rows.length,1);assert.equal(first.rows[0].id,1);
+const second=vm.runInContext('('+script+')()',ctx);
+assert.equal(second.rows.length,1);assert.equal(second.rows[0].id,2);
+assert.equal(window.t578Events.length,0);
+"""
+        d.subprocess.run(['node','-e',program],input=json.dumps(d.DRAIN_EVENTS),text=True,check=True)
+
     def test_actual_battle_rewards_reconstruct_all_assets_and_require_own_death(self):
         r=d.read(ROOT/d.RESUME_REPORT);last=next(x['state'] for x in r['steps'] if x['step']=='before_owned_cleanup')
         reference=d.historical()
@@ -343,13 +358,13 @@ class DriverTests(unittest.TestCase):
                 if damage=='map':current['world']['map']='057'
                 if damage=='retry':current['retry']=3
                 if damage=='zones':current['transport']['zone_connections']=2
-                r.state=Mock(return_value=current);r.page=Mock();r.save=Mock();r.safe_save=Mock();r.snapshot=Mock()
+                r.state=Mock(return_value=current);r.page=Mock();r.page.evaluate.return_value={'rows':[],'overflow':False};r.save=Mock();r.safe_save=Mock();r.snapshot=Mock()
                 final=deepcopy(d.read(ROOT/d.OFFLINE));final.update(epoch=173,retry=2)
                 final['transport']['last_close']=dict(epoch=172,complete=True,roles=['login','manager','zone'])
                 r.wait=Mock(return_value=final)
                 if damage is None:
                     r.cleanup();self.assertFalse(r.owned);self.assertEqual(r.report['close_identity']['attempt'],172)
-                    r.page.evaluate.assert_called_once_with('() => worldPreview.live.disconnect()')
+                    self.assertEqual([c.args[0] for c in r.page.evaluate.call_args_list],[d.DRAIN_EVENTS,'() => worldPreview.live.disconnect()'])
                     self.assertEqual(r.budget.counts[d.PICKUP],1);self.assertFalse(r.report['automatic_pickup_cleanup']['business_retries_allowed'])
                 else:
                     with self.assertRaises(AssertionError):r.cleanup()

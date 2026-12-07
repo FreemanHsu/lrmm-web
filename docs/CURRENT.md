@@ -33,7 +33,7 @@ root核214源/155Git（最终以证据数字为准）、106非认证包、原BD/
 ## 执行者与归属
 root独占主库与所有真实操作。T578停止，树/Users/jun/.codex/worktrees/t578/lrmm-web/codex/t578-quest-collection-live，a9273e5/91eff79已集成2ba6a55/b09fb76；root后续修正均在主库，待本次真实采集验收后清理。T583停止，树t583/codex/t583-growth-hud，caebfc2→ed6b38d，待真实HUD验收。
 
-T584只读短审活跃：检查T582事件捕获/资产重放时序，禁止网络/Chrome/API/SQL/进程/配置/registry/cache，不改文件、不建树。root修driver、归档证据，与其无写冲突。所有其它agent停工。
+T584只读短审已停工：检查T582事件捕获/资产重放时序，禁止网络/Chrome/API/SQL/进程/配置/registry/cache，不改文件、不建树。root已修单evaluate原子drain、首次资产失败完整快照及cleanup补收事件；21专项通过后提交。独立审查未发现额外快照边界缺陷，effects潜在缺口本次无45不扩修，详T584。所有其它agent停工。
 
 T572/573/574/576在073b520里程碑已清理四树/分支/附件，六独有提交完整patch等价，无独有var，完整bundle var/milestone-archives/t572-576已验证。main/root/T578/T583保留。更早T564/565/568/569、T559–563已清，不重复。
 

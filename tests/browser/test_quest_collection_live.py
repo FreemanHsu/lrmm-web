@@ -24,6 +24,7 @@ ORIGIN='http://127.0.0.1:18800'
 LOGIN,SELECT,MOVE,ATTACK,STOP,PICKUP,RESYNC,LOGOUT=('/api/'+p for p in
     ('login','characters/select','move','attack','stop','pickup','resync','logout'))
 POSTS={LOGIN,SELECT,MOVE,ATTACK,STOP,PICKUP,RESYNC,LOGOUT}
+DRAIN_EVENTS = '() => {const rows=window.t578Events||[];window.t578Events=[];return {rows,overflow:!!window.t578Overflow}}'
 MAX_MOVES=80
 RESUME_REPORT,RESUME_PROOF,RESUME_OFFLINE=('docs/evidence/t581-quest-collection-live-01/report.json', 'docs/evidence/t581-root-verification.json', 'docs/evidence/t581-offline-final-state.json')
 RESUME_PINS={'docs/evidence/t581-quest-collection-live-01/report.json': 'b55bfee6ce340010019a388c7397fd1fd63755ee2d75d20e27352ab4c60f5b40', 'docs/evidence/t581-root-verification.json': '04ecabf306ea1e29a7ca9d292d3db87e419a667e873eb73e43f01f937a24467e', 'docs/evidence/t581-offline-final-state.json': 'c65a22d187d4a2fbbe7ccf244c2d4e9efba20858f3ca9d4b182cc480682d52fe'}
@@ -564,6 +565,10 @@ class Run:
             require(self.budget.counts.get(LOGOUT)==1 and 'close_identity' in self.report, 'Unattributed offline closure')
             identity=self.report['close_identity']
         else:
+            try:
+                self.page.wait_for_function('id => (window.t578LastSeen||0)>=id',arg=s['last_event_id'],timeout=3000)
+                self.collect()
+            except Exception as error:self.report['cleanup_event_capture_error']=safe_error(error)
             attempt=automatic['attempt'] if automatic else self.attempt
             if self.recover_pending and s['epoch']==self.epoch+1:
                 previous=next(x['state'] for x in reversed(self.report['steps']) if x['step']=='before_resync')
@@ -626,7 +631,13 @@ class Run:
         require(not self.report['errors'] and time.monotonic()<self.end,'Browser error/deadline; cleanup only')
         require(s['mode']=='standalone' and s['epoch']==self.epoch and s['retry']==self.retry and s['phase']=='online'
             and s['ready'] is True and s['connected'] is True and s['pending'] is None,'Exact owned ready context required')
-        assets(self.reference,s,self.report['events'],pocket=self.pocket);collision(s)
+        try:assets(self.reference,s,self.report['events'],pocket=self.pocket)
+        except AssertionError:
+            self.report.setdefault('first_asset_failure',dict(state=deepcopy(s),reference=deepcopy(self.reference),
+                expected_pocket=deepcopy(self.pocket),captured_event_count=len(self.report['events']),
+                captured_last_event_id=max((e.get('id',0) for e in self.report['events']),default=0)))
+            self.safe_save();raise
+        collision(s)
         op=s['world'].get('inventory_operation')
         require(not op or op.get('prior_session') or op['status'] not in ('unconfirmed','conflict') and not op.get('recovery_required'),
             'Unknown economic outcome: close only, never retry')
@@ -712,12 +723,11 @@ class Run:
 
     def collect(self):
         if self.page is None:return
-        value=self.page.evaluate('() => ({rows:window.t578Events||[],overflow:!!window.t578Overflow})')
+        value=self.page.evaluate(DRAIN_EVENTS)
         require(not value['overflow'] and len(self.report['events'])+len(value['rows'])<32768,'Finite SSE evidence overflow')
         for e in value['rows']:
             token=(e.get('epoch'),e.get('id'))
             if token not in self.seen_events:self.report['events'].append(e);self.seen_events.add(token)
-        self.page.evaluate('() => {window.t578Events=[]}')
         self.save()
 
     def entry(self,s,*,initial=False):
