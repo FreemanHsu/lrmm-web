@@ -1,0 +1,25 @@
+{
+  "command": "sh scripts/test.sh",
+  "exit_code": 0,
+  "python_tests": 3857,
+  "python_seconds": 112.606,
+  "python": "passed",
+  "node": "passed",
+  "resource_map_trajectory": "passed",
+  "resource_skips": false,
+  "log_path": "var/t468-storage-final-default-02.log",
+  "log_sha256": "4d5e5dcd0ec001e9ad2b9512a2adf62f9cc9d8f80be062466a4df8bda5e12f9f",
+  "base_commit": "728016e2c1eff022f1fbeee2ac5167cc03dc6461",
+  "source_sha256": {
+    "gateway/standalone.py": "dc5377bddcf705a6c739990b5279cffa3a51cf38729cab564fd9278412df73c0",
+    "gateway/storage_purchase_session.py": "59e07dca17026c838c99b98d0ecdd28bcd45d668750d72002d14b78f8406915c",
+    "gateway/storage_item_session.py": "a85428376c33ef3d1753d6dca062dcf39306cf3fe49e325c872bdb2a634442cf",
+    "scripts/test.sh": "63def56e76f9364fac86b8f5a57bfa16ff308fe6d3405b176c77cf0bab516fa0"
+  },
+  "prior_failures_preserved": [
+    "var/t468-storage-wiring-default.log",
+    "var/t468-storage-final-default.log",
+    "var/t468-storage-wiring-js.log",
+    "var/t468-storage-wiring-js-02.log"
+  ]
+}

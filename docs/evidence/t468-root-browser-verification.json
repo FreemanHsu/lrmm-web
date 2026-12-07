@@ -1,0 +1,21 @@
+{
+  "actual_game_server": false,
+  "synthetic_authority": true,
+  "report_status": "passed",
+  "report_sha256": "9e446a26434eaf3e030a0c3f3470583866c5909b8ccde1d11517347b665ee7fa",
+  "source_match_commit": "728016e2c1eff022f1fbeee2ac5167cc03dc6461",
+  "explicit_sources_verified": 5,
+  "http_responses_verified": 75,
+  "checks": [
+    "Normal warehouse panel sends one open; pending HTTP cannot unlock",
+    "Summary selection requests current revision; full detail displayed only after authority",
+    "Actual withdraw controls: preview cancel zero POST, explicit confirm one POST, only synthetic receipt unlocks",
+    "Quote displays server price; explicit close hides; one explicitly confirmed synthetic item request; no actual game connection",
+    "Connection change clears interactive warehouse state"
+  ],
+  "screenshot_visually_reviewed": true,
+  "limits": [
+    "No actual game server, persistence, native visual comparison or recovery acceptance.",
+    "Original02/03 timeout failures are retained; exact underlying cause was not proven."
+  ]
+}

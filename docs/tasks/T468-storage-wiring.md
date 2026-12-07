@@ -20,3 +20,8 @@ T470开通会话8417e2f→d2685be已主审集成，正常API、BE observer及每
 T470审阅指出T467旧read timer可能先终结较新的item操作再被基类拒绝，root在_recover_storage入口先核pending对象，新增针对性回归通过；不改变协议/重试策略。
 
 浏览器02在goto等待load超时，03在等待页面初始化超时，均零API操作；失败原报告保留，不据此断言游戏代码缺陷或确切根因。验证器改为静态服务记录实际传输SHA并直接继续GET，增加页面捕获错误诊断；04实际Chrome通过5组，包含正常取回预览取消零POST/唯一确认/合成权威收据；仍是离线合成，不是实服。当前没有实际仓库交易。
+
+
+最终集成默认3857Python中1项失败：没有仓库操作的新entry发送了storage_purchase_operation:null，使普通余额测试观察到不应出现的操作事件。root改为只发布真实非空收据；新entry空值通过snapshot同步，未修改原测试期望。其余3856通过，定向及后续默认结果另记。有效非认证F8加入既有capture_packets可选采集，仍不含认证包。
+
+最终默认检查sh scripts/test.sh已完整退出0：3857 Python/112.606秒及全部默认Node、资源、地图、轨迹通过，无资源跳过；见evidence/t468-regression.json。实际Chrome04的5源与75实际静态响应逐字核到728016e，截图已主审，见evidence/t468-root-browser-verification.json。只证明离线实现及回归，实服仓库尚待T471。

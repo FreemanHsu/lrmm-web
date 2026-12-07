@@ -63,7 +63,9 @@ class StoragePurchaseSession:
             operation['receipt']['result'] = deepcopy(result)
             self._storage_purchase_result = result
             self._storage_purchase_character = operation['character']
-        self.emit('storage_purchase_operation', operation=self.storage_purchase_operation_view())
+        view = self.storage_purchase_operation_view()
+        if view is not None:
+            self.emit('storage_purchase_operation', operation=view)
 
     def _purchase_current(self, operation):
         return (operation is not None and self.storage_purchase_pending is operation

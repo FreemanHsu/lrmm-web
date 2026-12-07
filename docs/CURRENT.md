@@ -60,3 +60,5 @@ T462 codec c2a8b37已审集成c0575d5，11codec+既有5gameplay通过；root目�
 T468公共接线实施中：正常仓库面板和F8/85生产适配已写，首个普通5904存取候选复用T378配置、T469原字段证据。T467 7d4fc0a→dc76196、3a46cd5→6161e09已主审集成停写；T466 9376ece→1f782b6已集成停写；T470 tree t470/base1f782b6独占storage_purchase_session.py及对应测试/文档，仍离线实现。root单独维护公共文件和UI。T468真实Chrome离线4组通过、生产存取集成10项通过；失败及修复记录见T468，不冒充实服。
 
 T470 8417e2f→d2685be已集成并停写；root已接完整仓库read/item/purchase API和正常UI，新增经济预览取消与唯一确认。实际Chrome04离线5组通过，02/03页面加载超时零API失败保留；最终默认检查正在var/t468-storage-final-default.log执行。仍无实服仓库操作，所有任务树保留待本里程碑验收。下一步单一root操作权下正常仓库开通/存取与重登/持久化验证。
+
+最终默认检查sh scripts/test.sh已完整退出0：3857 Python/112.606秒及全部默认Node、资源、地图、轨迹通过，无资源跳过；见evidence/t468-regression.json。实际Chrome04的5源与75实际静态响应逐字核到728016e，截图已主审，见evidence/t468-root-browser-verification.json。只证明离线实现及回归，实服仓库尚待T471。
