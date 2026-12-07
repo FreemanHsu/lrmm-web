@@ -28,7 +28,7 @@ T536/894a90b已接U背包/T宠物快捷入口，依据原help/h004，复用现�
 ## 活跃任务与顺序
 
 - root：串行调度、集成、实际查询/游戏和验收。T538存入后SQL已验收，接着T539取回单证实验，不并发同账号。
-- T535已停工集成并实服/独审通过，树 /Users/jun/.codex/worktrees/t535/lrmm-web 暂保留至存入恢复+存档子里程碑；无独有var。
+- T535已停工集成并实服/独审通过，树 /Users/jun/.codex/worktrees/t535/lrmm-web 已在存入恢复+存档子里程碑清理树/临时分支/附件；无独有var。
 - T537独立复核已交两文件停工，无树；只读离线，不声称独立进程检查或实际SQL。
 - T538 /Users/jun/.codex/worktrees/t538/lrmm-web，codex/t538-storage-pet-recovery-save，basefd05a0d；三新文件后恢复只读九SELECTdriver/unit/task。绑定已存在142/close141及T535/前样本T534原件；核五口袋+库0布局，目标serial从口袋5→库0、余五及全serial集合一致。仅离线实施，root执行。
 - T539 /Users/jun/.codex/worktrees/t539/lrmm-web，codex/t539-storage-pet-withdraw-recovery，同base；四新文件probe/unit/wrapper/task。新143五宠+08/03→唯一withdraw库0→口袋5，生产67-only cut后144六宠+新08空库，旧收据单证未决，预计正常offline145；这是计划不是已发生。等待T538验收后root执行，不pin未来SQL，不自动再存。仅离线实施。
@@ -39,4 +39,6 @@ T536/894a90b已接U背包/T宠物快捷入口，依据原help/h004，复用现�
 
 每里程碑核停用、完整binary patch等价（含继承独有提交）、无未保存/独有产物，先归档var必要证据与verified bundle再清树/临时分支/附件，保留main/主集成/活跃/待验，不只按祖先关系删cherry-pick树。T522/523/524/526/527/530/531七树已清，t522-531-worktree-cleanup；T532/T534两树已清，t532-534-worktree-cleanup。当前保留T535待存档子里程碑、T538/T539活跃树；main/主集成保留。新里程碑结束按同规则继续清理。
 
-T538 3c330c0→b3b4574已主审集成，13专项+实际预检/九SELECT+serial连续性通过，已停工待本存入恢复/保存里程碑清理。T535/T538树可统一清理，T539仍离线实施保留。当前offline142未改变。
+T538 3c330c0→b3b4574已主审集成，13专项+实际预检/九SELECT+serial连续性通过，已停工待本存入恢复/保存里程碑清理。T535/T538树/临时分支/附件已核等价、归档verified bundle后清理，evidence/t535-538-worktree-cleanup.json；T539仍离线实施保留。当前offline142未改变。
+
+最近清理：T535/T538两树/两临时分支/附件已清，原报告/cut/events/SQL与独审均先归档，完整补丁等价和无独有产物、bundle验证通过。当前仅主库与活跃T539工作树，main与主集成保留。
