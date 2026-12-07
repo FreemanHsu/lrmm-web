@@ -17,3 +17,7 @@ root运行顺序：提交集成全部四文件，确保T451实际报告成功；
 测试覆盖生产dispatcher应用MP后raise阻断同buffer后包、完整BC/BD、单个99或45先到、两ACK先到但无MP绝不cut（MP最后导致confirmed时实验失败而不伪造partial）、错误扣费、失效owner不abort替换连接、一次attempt消费/取消drain、当前完整效果恢复与旧history/迟timer隔离、checkpoint失败正常关闭、末尾多98/其它动作拒绝、source/HEAD/prior/offline变化、fresh epoch/null close、真实脚本help/digest/坏参数不调用SSH。socket封锁下使用历史entry及合成帧，RUNTIME/WEB均临时隔离；没有真实施放或恢复成功声明。
 
 已只读验证root提供的实际T45102 `docs/evidence/t451-evasion-02/report.json`，SHA `22dd0a80e784daf6880c5ff1f0c574b8e6d300b07e8ba778fd7f2c4bdec8e9aa`。其真实字段status=observed、完整entry/cast/after_public、三证receipt、closes=[epoch90 complete login/manager/zone]、final_packet_counts唯一98、ended_offline/source_hashes_stable/assets_stable均适配。报告MP9只作前态记录；恢复入图MP可能自然回复，不要求9。CLI仍必须提供`--prior-report`与`--prior-report-sha256`，不会隐式读取未产出的实服成果。
+
+## root实际环境修正
+
+01失败暴露正常MP增长冲突，生产已以T456相邻精确扣费修正；02零98前置失败保留：选角前一次自动恢复后完整入图仍有旧效果，MP3。后续允许最多两次选角前恢复（仍唯一显式专用选角），记录cast_retry作为后续恢复的相对起点；完整入图后有界被动等待权威效果为空/MP>=7，不要求满MP，不发送任何准备动作。等待期间跨epoch或资产变化仍失败。首次真正施放后仍只允许一次恢复、原旧收据不能倒填；新增terminal_state保存实际正常下线快照。初版fixture漏新增cast_retry出现两项失败，修正合成端点并新增相对retry检查后重新定向验证。

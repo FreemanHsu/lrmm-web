@@ -119,6 +119,7 @@ class Probe(base.Probe):
         self.cast_sends = 0
         self.effect_observations = []
         self.last_boundary_packet = None
+        self.cast_retry = None
         super().__init__(*args, **kwargs)
 
     def trace(self, direction, role, opcode, size):
@@ -129,6 +130,10 @@ class Probe(base.Probe):
 
     def emit(self, kind, **data):
         event = super().emit(kind, **data)
+        if kind == 'phase' and self.output and data.get('reason') in (
+                'ProtocolError', 'ConnectionResetError', 'TimeoutError', 'ConnectionError', 'OSError'):
+            with (self.output / 'events.ndjson').open('a') as stream:
+                stream.write(base.json.dumps(dict(event, reason_type=data['reason'])) + '\n')
         if kind == 'skill_operation' and self.output:
             with (self.output / 'events.ndjson').open('a') as stream:
                 stream.write(base.json.dumps(dict(event, operation=deepcopy(data.get('operation')))) + '\n')
@@ -143,6 +148,7 @@ class Probe(base.Probe):
         require(self._selected_character == IDENTITY, 'Dedicated selected character required')
         self.arm_context = (self.epoch, self.client, self.world, self.client.zone)
         require(self.skill_is_current(self.arm_context), 'Current skill context required')
+        self.cast_retry = self.retry
         self.intent, self.armed = deepcopy(intent), True
 
     async def cast_self_evasion(self, obj):
@@ -227,7 +233,7 @@ async def wait_for(bridge, predicate, timeout):
 
 
 def verify_recovered(bridge, reference, old_epoch):
-    require(bridge.cut is not None and bridge.epoch == old_epoch + 1 and bridge.retry == 1
+    require(bridge.cut is not None and bridge.epoch == old_epoch + 1 and bridge.retry == bridge.cast_retry + 1
             and bridge.entry_generation > bridge.cut['entry_generation'] and bridge.cast_sends == 1
             and bridge.send_epochs == [old_epoch], 'One actual cast and new automatic epoch required')
     verify_assets(bridge, reference)
@@ -319,7 +325,7 @@ async def main(argv=None):
         if bridge:
             report.update(cast_sends=bridge.cast_sends, send_epochs=bridge.send_epochs, zone_sends=bridge.zone_sends,
                           cut=bridge.cut, boundary_failure=bridge.boundary_failure, selections=bridge.selections,
-                          cast_attempted=bridge.attempted, effect_observations=bridge.effect_observations,
+                          cast_attempted=bridge.attempted, cast_retry=bridge.cast_retry, effect_observations=bridge.effect_observations,
                           send_count_is_completed_trace=True)
         save_json(output / 'report.json', report)
 
@@ -353,8 +359,16 @@ async def main(argv=None):
         await bridge.select_character(dict(epoch=bridge.epoch, selection_id=bridge.character_selection['selection_id'], **IDENTITY))
         await wait_for(bridge, lambda: complete(bridge), args.timeout)
         verify_assets(bridge, reference)
-        require(bridge.retry == 0 and bridge.epoch == args.expected_offline_epoch + 1 and len(bridge.selections) == 1
-                and bridge.zone_sends == {'105': 1} and effect_view(bridge)['effects'] == [], 'Fresh idle cast entry required')
+        require(0 <= bridge.retry <= 2 and bridge.epoch == args.expected_offline_epoch + 1 + bridge.retry
+                and len(bridge.selections) == 1 and bridge.zone_sends == {'105': 1}, 'Bounded fresh selected entry required')
+        record('complete_entry_before_passive_preparation')
+        entry_epoch, entry_retry = bridge.epoch, bridge.retry
+        stage = 'passive_authoritative_effect_end_and_mp_eligibility'
+        await wait_for(bridge, lambda: complete(bridge) and not effect_view(bridge)['effects']
+                       and bridge.world['player']['stats'][11] >= 7, args.timeout)
+        verify_assets(bridge, reference)
+        require(bridge.epoch == entry_epoch and bridge.retry == entry_retry
+                and bridge.zone_sends == {'105': 1}, 'Entry changed during passive preparation')
         record('before_cast')
         epoch = bridge.epoch
         intent = dict(epoch=epoch, request_id=str(uuid.uuid4()), expected=dict(skill=1, level=1, mp=bridge.world['player']['stats'][11]))
@@ -379,6 +393,7 @@ async def main(argv=None):
     finally:
         if bridge:
             await cleanup_owned(bridge, report, record)
+            report['terminal_state'] = deepcopy(bridge.state())
             report['single_send_budget_verified'] = (bridge.cast_sends <= 1
                 and bridge.zone_sends.get('152', 0) == bridge.cast_sends
                 and set(bridge.zone_sends) <= {'105', '152'})

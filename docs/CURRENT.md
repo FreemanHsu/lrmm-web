@@ -34,3 +34,5 @@
 
 
 T456默认检查：3722 Python/118.873秒全部通过；Node在T207旧dispatcher fixture缺selfEvasion表现桩时3项失败，补同既有selfHeal的无操作表现桩后，T207及后续全部默认Node/地图/轨迹通过，无资源跳过。原日志保留，不称首轮整体通过；额外maxMP/证据锁存三项包含于127定向项。
+
+T45202 source241e1e0零施放前置失败：epoch94选角前一次重连，epoch95完整入图MP3/15且66效果1；零98/无intent，正常close95/offline96。root修正驱动准备流程，等待权威效果结束和MP>=7并核完整资产，以实际cast_retry为相对恢复基准。原02报告归档保留，不宣称恢复成功。

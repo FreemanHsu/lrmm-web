@@ -400,7 +400,7 @@ class PreflightTests(unittest.IsolatedAsyncioTestCase):
         bridge = SimpleNamespace(world=world, phase='online', ready=True, loaded=True, pending=None,
             _selected_character=deepcopy(probe.IDENTITY), client=SimpleNamespace(character=dict(**probe.IDENTITY, type=0)),
             _skill_effect_state=SimpleNamespace(public=lambda: deepcopy(state)),
-            cut=dict(operation=receipt, epoch=92, entry_generation=2), epoch=93, retry=1, entry_generation=5,
+            cut=dict(operation=receipt, epoch=92, entry_generation=2), epoch=93, retry=1, cast_retry=0, entry_generation=5,
             cast_sends=1, send_epochs=[92], last_connection_close=dict(epoch=92, complete=True, roles=['login','manager','zone']),
             last_skill_operation=history, skill_intent=None, skill_requests={}, _evasion_active=lambda: None,
             selections=[dict(automatic=False),dict(automatic=True)], zone_sends={'105':2,'152':1},
@@ -419,6 +419,13 @@ class PreflightTests(unittest.IsolatedAsyncioTestCase):
         bridge.world['skill_effects']['complete'] = False
         with self.assertRaises(AssertionError):
             probe.verify_recovered(bridge, reference, 92)
+
+    def test_recovered_retry_is_relative_to_precast_baseline(self):
+        bridge,reference=self.endpoint_bridge()
+        bridge.cast_retry=1;bridge.retry=2
+        probe.verify_recovered(bridge,reference,92)
+        bridge.retry=1
+        with self.assertRaises(AssertionError):probe.verify_recovered(bridge,reference,92)
 
     def test_recovered_rejects_missing_complete66_or_changed_stable_assets(self):
         bridge, reference = self.endpoint_bridge()
