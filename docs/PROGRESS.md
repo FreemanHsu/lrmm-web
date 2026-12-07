@@ -437,3 +437,5 @@ T511双余额模型、T512正常金币UI、T513协作会话和root公共接线�
 sourcec0a0529实际130四新意图，原拒绝3/4各一次与100GP取/存双证、两方向MAX/取消零请求、硬reload同连接零业务，close130/offline131。完整public前后相等，254源/192Git/100loaded/76HTTP及三图根核，T516独立接受。正常金币子里程碑清理T511/T512/T513/T514四树/分支/附件，先核完整patch等价/无未存独有成果/verified bundle，保留T517单证恢复和T518纯所选存档模型；未将金币恢复、SQL或整体客户端标完成。
 
 2026-12-08：T517 source bd05fd5实际单次withdraw100 BE单证cut→自动新133入图/08，两余额9100/4199999900；完整非金币资产不变、旧receipt未确认、不重发，close133/offline134。130源root核，evidence/t517-gold-recovery-01及t517-root-verification，待独审/所选SQL。
+
+2026-12-08：T521独立接受T517有限金币恢复；T520 source6280224一次freshconsole11固定SELECT/正常logout/命令退出0，P9100/S4199999900/state5/空物品库/bag2普通8115×10所选保存匹配，38源及24守卫根核。进入T519原契约支持的T522宠物仓库纯模型实施；无全量或整体客户端完成声明。

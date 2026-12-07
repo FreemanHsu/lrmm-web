@@ -1,0 +1,1078 @@
+{
+  "tool": "T520",
+  "schema_version": 1,
+  "status": "selected_fields_observed",
+  "read_only": true,
+  "fixed_target": {
+    "name": "1707120702",
+    "slot": 2,
+    "type": 0
+  },
+  "baseline": {
+    "source_commit": "bd05fd5edf7aed3ab0e48108e1144098423a3c94",
+    "request_id": "4790068c-ef5f-4eda-8a56-5186f0368686",
+    "old_receipt": "unconfirmed/prior_session",
+    "entry_epochs": [
+      132,
+      133
+    ],
+    "offline_epoch": 134,
+    "normal_close": {
+      "epoch": 133,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    },
+    "selected_bag": {
+      "slot": 2,
+      "item": 8115,
+      "count": 10,
+      "option": 0,
+      "option_level": 0,
+      "duration": 0,
+      "synergy": 0,
+      "synergy_level": 0
+    },
+    "shared_items": [],
+    "gold": 9100,
+    "stored_gold": 4199999900,
+    "total_gold": 4200009000,
+    "wire_capacity": 60,
+    "sql_store_state": 5
+  },
+  "baseline_report_sha256": "5b8cc272bc8fea3d57e457589ce2ee821cbab7d72c0ccca5799d238e31e00a89",
+  "baseline_root_proof_sha256": "a4559a432ce6fee1a8cf77ff72a245c81c54b5948565e00b51e3bcf3551a2eef",
+  "baseline_unchanged_attested": true,
+  "exclusive_root_lease_attested": true,
+  "gateway_stopped_attested": true,
+  "fixed_selects_authorized": true,
+  "lock_acquired": false,
+  "source_commit": "6280224f831799fafd558979e7a0e2e225971cb9",
+  "source_digest": "da815aa9f2ab8cac132331aaf466ca90a06afb7aeb4eb7ef001212feb909878e",
+  "source_sha256_start": {
+    "docs/evidence/t517-gold-recovery-01/report.json": "5b8cc272bc8fea3d57e457589ce2ee821cbab7d72c0ccca5799d238e31e00a89",
+    "docs/evidence/t517-root-verification.json": "a4559a432ce6fee1a8cf77ff72a245c81c54b5948565e00b51e3bcf3551a2eef",
+    "docs/tasks/T461-storage-configuration.md": "dc2680db1f11e4dd4250ad7946cf5deecbb5eb9751ba5dc3bb798ea953d43d7d",
+    "docs/tasks/T475-storage-save.md": "fa11e1e7404fc42d388340855492f8f86a47119ebd77e684d441d057583ac456",
+    "docs/tasks/T505-stack-save-model.md": "5b7f8efdcd6c87dbb380eefaf71d848ace56d65fba0a205a77d910089809e3e7",
+    "docs/tasks/T518-storage-gold-save-model.md": "547589576f89baa096280583448be174c751e5b17548563562c4e5662d2abd18",
+    "docs/tasks/T520-storage-gold-save-driver.md": "25e9f2d0836e896d9c98df32ea6a40a1889036dd0974e75ca26100fddc5f8737",
+    "gateway/durable_json_store.py": "db9678bd5f076eb911924a323f26f5d73a183e060997c73e7b718e852f80447d",
+    "gateway/entry.py": "7bb47f7e31fc409809e1bd2f373c0db6438138f8ec1af5d54c73cd674d008285",
+    "gateway/npc.py": "a78a94dfd1ccc5fece3f6e3f14320f383ff60205f3072e56106bc394d95d6e32",
+    "gateway/pet_view.py": "77fe15c5943c3ef9b1bf479d13137cf258772c1dc76555271354941193ba0e63",
+    "gateway/settings.py": "205b239042b8a2886a84ef8100b38caad7576ebf355d528f09172349a7817917",
+    "gateway/skill_effects.py": "9d9719c72a06063596495660fa0c957c8b0c862e223ee7d46a7a83b8be370150",
+    "gateway/standalone.py": "38fe0755d422618e2f3b61050cfa7011b81c2bf28779c16eca7d529deb2d2873",
+    "gateway/starter_reward_journal.py": "26a107f4884caf50a759ce312658f2334af460ec2503aa7d1c385672d41b37b9",
+    "gateway/starter_reward_manifest.py": "0f5ee97c3eebc7c0af36979fcf3f413a3e9a1f3e825761a52adaa81e5aeaf58c",
+    "gateway/starter_reward_registry.py": "60209afa1cfb493c2fcdfc54806843eab1d2f399e2b5dbbf749e99eeedad2e92",
+    "gateway/starter_reward_session.py": "d8218f523e7cf146add240f2b2040b6a0880f670f4e09a3e0df6335248fa970d",
+    "gateway/starter_reward_snapshot.py": "da1c4c23fbe2758fcb0caee7247014f4603d504e11d6f0f32b8b337d4feb844d",
+    "tests/unit/test_storage_configuration.py": "ca8eb152ad12ecd4893fe0191d8e91bb2e1319d8469a68a684bb72a2a9f298f7",
+    "tests/unit/test_storage_gold_save_driver.py": "742c0dbca11321303930082caeabf18bb5856ed61212b54e3a32126c210d5514",
+    "tests/unit/test_storage_gold_save_model.py": "4f988dfb1ebe091c42e906137aeb3e06b75c82a3d9d32ae8afa95476621d5f94",
+    "tests/unit/test_storage_save.py": "67442e46a67d4281dd233a5da425353d8f5ceb7ddaf6063ac0fb1dd524490c8c",
+    "tests/unit/test_storage_stack_save_model.py": "59a7d03250e6efa5e689796644a13b0abe5ee2238cde073c7584764e4e843a92",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "tools/check_evasion_configuration.py": "00b8bcb44471ffe2a84072e2f7e7db267e3ef2857a8de37d9bac9e50d707020d",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_npc_configuration.py": "2082c952cc75df83bef10ecaa4b048b0d8104a6dbe75013351f41ea593ee16be",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_storage_configuration.py": "3731cf83d2a33d85e3c8893ac2ac1b26f51c752e2827612c4a01cf46bccae26c",
+    "tools/check_storage_gold_save.py": "30a14293c638fcdeca46ca11cf89722dbb2710de372b67069618811bfc5ce8d0",
+    "tools/check_storage_save.py": "fe93953bfaea33a6f6aa0e3349565e6ac315179e67874c3ff3f391b6bb43a051",
+    "tools/research_item_duration.py": "a3ba87303d070977dcc2d879ad3eeca551e4ebdbf90fdd9ea31a5e80de93eb34",
+    "tools/starter_reward_save_model.py": "e35105940689fd4e7afeb771e0dcccb39e49e470f9019a3fba42a01d3f565861",
+    "tools/storage_gold_save_model.py": "600e1a50582308ebd2baa835e55f06bc4bf5f6c9303ef4fb61025718b37287b4",
+    "tools/storage_save_model.py": "d291f9a831a963b37cccde9dde3b543f2e302a2a57a2fd47f4f51dd739fc3fbe",
+    "tools/storage_stack_save_model.py": "65f09f5d89477342787e0aba88cbca150e72a3039dc6402412dc97dfa8711efd"
+  },
+  "offline_evidence": {
+    "kind": "pinned_historical_T517_terminal",
+    "epoch": 134,
+    "close_epoch": 133,
+    "retry": 1,
+    "sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495",
+    "live_http_sample": false
+  },
+  "selected_fields_match": true,
+  "inspection_complete": true,
+  "comparison_provisional_until_normal_logout": false,
+  "console_logged_out": true,
+  "queries_dispatched": 11,
+  "maximum_queries": 11,
+  "query_sha256": [
+    "71f48c76526346a167ece6567f2894b5b5188c231a697c499f861c5d76c1e82a",
+    "a834da4d2adfda437b1988d2a3f0ff340f9805fc071253e59178aa2d367b28ba",
+    "41dbbc6584aed6977d3a25d73fab57c436fcf2d0a2f63da7d57535c8179a614b",
+    "1752c782dd248b2629cdf9323d729611847cdc5d7a87364dbb57cb7b2004ba02",
+    "dc0d1c6c9888c49f5b2d01dcf646ff420c25d9d85b7b43bd5c5ebf1dc3212f9b",
+    "7acb4659097889bd4080b4db3b7f1bfc27c577819a08fb3bbbb929b844242dc3",
+    "dbae237fa7b8bf9cd7d4d2bea7ee8b6bd20e435d99f5579a37437720bd421935",
+    "1b8cb2a85fb820df696ecf7c5deba759eee63a16fdca3e0404d456f3154b316f",
+    "01359f80eba05bfac26bec93253c438dfe9afb78f838724bed35059af447ea42",
+    "dc0d1c6c9888c49f5b2d01dcf646ff420c25d9d85b7b43bd5c5ebf1dc3212f9b",
+    "1752c782dd248b2629cdf9323d729611847cdc5d7a87364dbb57cb7b2004ba02"
+  ],
+  "retries": 0,
+  "game_actions": false,
+  "service_process_access": false,
+  "gateway_access": false,
+  "persistence": "partial_field_observation",
+  "limits": [
+    "Fixed name1707120702/slot2/type0 resolves account only inside SQL; no account key output.",
+    "Only T505 eleven bounded SELECTs; shared-account warehouse is not character-private.",
+    "Pinned T517 completed one withdraw100/recovery; P9100/S4199999900, bag2x10, empty warehouse.",
+    "Root exclusivity, stopped owned gateway and unchanged assets are attestations, not locks or process checks.",
+    "Offline134/close133 file is pinned historical T517 terminal state, NOT a live HTTP offline sample.",
+    "Read-only registry134/ready and unchanged bytes cannot prove no external login or writer.",
+    "Root must check owned gateway PID and five ports before execution; this tool never starts a gateway.",
+    "One fresh console, each dispatch checkpointed and numeric result saved before validation; no retry.",
+    "Provisional until all eleven steps and normal console logout; unknown logout requires root action.",
+    "Only selected fields observed; no full inventory/pet save, atomic snapshot, queue barrier or crash durability.",
+    "Timestamps are real observations, not exact comparisons; unsigned serials are decimal strings.",
+    "Ordinary item serial0 or repeats are valid; container addresses and positive character identity stay checked."
+  ],
+  "maximum_console_sessions": 1,
+  "console_sessions_started": 1,
+  "console_completed_steps": 11,
+  "root_action_required": false,
+  "observed_start_utc": "2026-12-07T18:39:09.173009+00:00",
+  "registry_before": {
+    "epoch_high_water": 134,
+    "epoch_state": "ready",
+    "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82"
+  },
+  "local_guard_samples": [
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:09.674412+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:10.533561+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:10.624336+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:11.539190+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:11.641475+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:12.701785+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:12.796752+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:12.995183+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:13.083344+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:13.413790+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:13.500284+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:13.706642+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:13.795791+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:14.021551+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:14.106083+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:14.231698+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:14.313454+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:14.567704+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:14.650774+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:14.978364+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:15.067191+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:15.285584+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:15.382284+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    },
+    {
+      "epoch_high_water": 134,
+      "epoch_state": "ready",
+      "sha256": "4ae5f069b32985ff6ac8aac77fc896872bd40fbc5e2319692b25af15d38f0a82",
+      "checked_utc": "2026-12-07T18:39:16.526241+00:00",
+      "offline_file_sha256": "7314ef2c2336650404899a1a9fccd5783959b7b5fdbb89ee9a64344fe3bfc495"
+    }
+  ],
+  "query_step": "identity_after",
+  "step_observations": {
+    "tables": {
+      "result_frame": "complete",
+      "row_count": 4,
+      "rows": [
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    "storage_schema": {
+      "result_frame": "complete",
+      "row_count": 15,
+      "rows": [
+        [
+          101,
+          1,
+          4,
+          1,
+          0
+        ],
+        [
+          102,
+          2,
+          4,
+          1,
+          0
+        ],
+        [
+          103,
+          3,
+          1,
+          1,
+          0
+        ],
+        [
+          104,
+          4,
+          6,
+          0,
+          0
+        ],
+        [
+          201,
+          1,
+          4,
+          1,
+          0
+        ],
+        [
+          202,
+          2,
+          5,
+          1,
+          0
+        ],
+        [
+          203,
+          3,
+          4,
+          1,
+          0
+        ],
+        [
+          204,
+          4,
+          1,
+          1,
+          0
+        ],
+        [
+          205,
+          5,
+          2,
+          1,
+          0
+        ],
+        [
+          206,
+          6,
+          1,
+          1,
+          0
+        ],
+        [
+          207,
+          7,
+          1,
+          1,
+          0
+        ],
+        [
+          208,
+          8,
+          4,
+          1,
+          1
+        ],
+        [
+          209,
+          9,
+          6,
+          0,
+          0
+        ],
+        [
+          210,
+          10,
+          1,
+          1,
+          1
+        ],
+        [
+          211,
+          11,
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    "role_schema": {
+      "result_frame": "complete",
+      "row_count": 18,
+      "rows": [
+        [
+          301,
+          1,
+          4,
+          1,
+          0
+        ],
+        [
+          302,
+          2,
+          1,
+          1,
+          0
+        ],
+        [
+          304,
+          3,
+          5,
+          1,
+          0
+        ],
+        [
+          305,
+          5,
+          9,
+          0,
+          0
+        ],
+        [
+          303,
+          6,
+          1,
+          1,
+          0
+        ],
+        [
+          306,
+          13,
+          4,
+          1,
+          0
+        ],
+        [
+          401,
+          1,
+          4,
+          1,
+          0
+        ],
+        [
+          402,
+          2,
+          1,
+          1,
+          0
+        ],
+        [
+          403,
+          3,
+          5,
+          1,
+          0
+        ],
+        [
+          404,
+          4,
+          4,
+          1,
+          0
+        ],
+        [
+          405,
+          5,
+          1,
+          1,
+          0
+        ],
+        [
+          406,
+          6,
+          1,
+          1,
+          0
+        ],
+        [
+          407,
+          7,
+          2,
+          1,
+          0
+        ],
+        [
+          408,
+          8,
+          1,
+          1,
+          0
+        ],
+        [
+          409,
+          9,
+          1,
+          1,
+          0
+        ],
+        [
+          410,
+          10,
+          4,
+          1,
+          1
+        ],
+        [
+          411,
+          12,
+          1,
+          1,
+          1
+        ],
+        [
+          412,
+          13,
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    "identity_before": {
+      "result_frame": "complete",
+      "row_count": 1,
+      "rows": [
+        [
+          4750,
+          1,
+          1,
+          0,
+          1,
+          "7716523971272904706",
+          2,
+          0
+        ]
+      ]
+    },
+    "counts_before": {
+      "result_frame": "complete",
+      "row_count": 3,
+      "rows": [
+        [
+          4751,
+          1
+        ],
+        [
+          4752,
+          0
+        ],
+        [
+          4753,
+          1
+        ]
+      ]
+    },
+    "store": {
+      "result_frame": "complete",
+      "row_count": 1,
+      "rows": [
+        [
+          4199999900,
+          5,
+          0,
+          1796668273
+        ]
+      ]
+    },
+    "items": {
+      "result_frame": "complete",
+      "row_count": 0,
+      "rows": []
+    },
+    "hero": {
+      "result_frame": "complete",
+      "row_count": 1,
+      "rows": [
+        [
+          "7716523971272904706",
+          2,
+          0,
+          9100
+        ]
+      ]
+    },
+    "bag": {
+      "result_frame": "complete",
+      "row_count": 1,
+      "rows": [
+        [
+          "0",
+          8115,
+          0,
+          2,
+          10,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "counts_after": {
+      "result_frame": "complete",
+      "row_count": 3,
+      "rows": [
+        [
+          4751,
+          1
+        ],
+        [
+          4752,
+          0
+        ],
+        [
+          4753,
+          1
+        ]
+      ]
+    },
+    "identity_after": {
+      "result_frame": "complete",
+      "row_count": 1,
+      "rows": [
+        [
+          4750,
+          1,
+          1,
+          0,
+          1,
+          "7716523971272904706",
+          2,
+          0
+        ]
+      ]
+    }
+  },
+  "metadata": [
+    {
+      "table": "u_store",
+      "column": "id_idx",
+      "ordinal": 1,
+      "type": "int",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_store",
+      "column": "store_gold",
+      "ordinal": 2,
+      "type": "int",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_store",
+      "column": "store_state",
+      "ordinal": 3,
+      "type": "tinyint",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_store",
+      "column": "last_store_time",
+      "ordinal": 4,
+      "type": "datetime",
+      "unsigned": false,
+      "nullable": false
+    },
+    {
+      "table": "u_store_item",
+      "column": "id_idx",
+      "ordinal": 1,
+      "type": "int",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_store_item",
+      "column": "serial",
+      "ordinal": 2,
+      "type": "bigint",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_store_item",
+      "column": "item_idx",
+      "ordinal": 3,
+      "type": "int",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_store_item",
+      "column": "socket_num",
+      "ordinal": 4,
+      "type": "tinyint",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_store_item",
+      "column": "count",
+      "ordinal": 5,
+      "type": "smallint",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_store_item",
+      "column": "opt",
+      "ordinal": 6,
+      "type": "tinyint",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_store_item",
+      "column": "opt_level",
+      "ordinal": 7,
+      "type": "tinyint",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_store_item",
+      "column": "duration",
+      "ordinal": 8,
+      "type": "int",
+      "unsigned": true,
+      "nullable": true
+    },
+    {
+      "table": "u_store_item",
+      "column": "last_check_time",
+      "ordinal": 9,
+      "type": "datetime",
+      "unsigned": false,
+      "nullable": false
+    },
+    {
+      "table": "u_store_item",
+      "column": "synergy",
+      "ordinal": 10,
+      "type": "tinyint",
+      "unsigned": true,
+      "nullable": true
+    },
+    {
+      "table": "u_store_item",
+      "column": "synergy_level",
+      "ordinal": 11,
+      "type": "tinyint",
+      "unsigned": true,
+      "nullable": true
+    },
+    {
+      "table": "u_hero",
+      "column": "id_idx",
+      "ordinal": 1,
+      "type": "int",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_hero",
+      "column": "hero_order",
+      "ordinal": 2,
+      "type": "tinyint",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_hero",
+      "column": "serial",
+      "ordinal": 3,
+      "type": "bigint",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_hero",
+      "column": "name",
+      "ordinal": 5,
+      "type": "varchar",
+      "unsigned": false,
+      "nullable": false
+    },
+    {
+      "table": "u_hero",
+      "column": "hero_type",
+      "ordinal": 6,
+      "type": "tinyint",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_hero",
+      "column": "gold",
+      "ordinal": 13,
+      "type": "int",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_item",
+      "column": "id_idx",
+      "ordinal": 1,
+      "type": "int",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_item",
+      "column": "hero_order",
+      "ordinal": 2,
+      "type": "tinyint",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_item",
+      "column": "serial",
+      "ordinal": 3,
+      "type": "bigint",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_item",
+      "column": "item_idx",
+      "ordinal": 4,
+      "type": "int",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_item",
+      "column": "socket_type",
+      "ordinal": 5,
+      "type": "tinyint",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_item",
+      "column": "socket_num",
+      "ordinal": 6,
+      "type": "tinyint",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_item",
+      "column": "count",
+      "ordinal": 7,
+      "type": "smallint",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_item",
+      "column": "opt",
+      "ordinal": 8,
+      "type": "tinyint",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_item",
+      "column": "opt_level",
+      "ordinal": 9,
+      "type": "tinyint",
+      "unsigned": true,
+      "nullable": false
+    },
+    {
+      "table": "u_item",
+      "column": "duration",
+      "ordinal": 10,
+      "type": "int",
+      "unsigned": true,
+      "nullable": true
+    },
+    {
+      "table": "u_item",
+      "column": "synergy",
+      "ordinal": 12,
+      "type": "tinyint",
+      "unsigned": true,
+      "nullable": true
+    },
+    {
+      "table": "u_item",
+      "column": "synergy_level",
+      "ordinal": 13,
+      "type": "tinyint",
+      "unsigned": true,
+      "nullable": true
+    }
+  ],
+  "comparison": {
+    "state": "compared_fields_match",
+    "checks": {
+      "empty_item_warehouse": true,
+      "selected_bag_8115": true,
+      "stored_gold": true,
+      "capacity_state": true,
+      "role_gp": true,
+      "total_gold": true
+    },
+    "persistence": "partial_field_observation",
+    "shared_account_warehouse": true,
+    "character": {
+      "name": "1707120702",
+      "slot": 2,
+      "type": 0,
+      "serial": "7716523971272904706",
+      "gold": 9100
+    },
+    "store": {
+      "stored_gold": 4199999900,
+      "store_state": 5,
+      "last_store_time": {
+        "is_null": false,
+        "unix_seconds": 1796668273
+      }
+    },
+    "items": [],
+    "selected_inventory": [
+      {
+        "serial": "0",
+        "slot": 2,
+        "item": 8115,
+        "count": 10,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0,
+        "socket_type": 0
+      }
+    ],
+    "counts": {
+      "store": 1,
+      "items": 0,
+      "bag": 1
+    },
+    "total_gold": 4200009000,
+    "diagnostics": {
+      "cross_domain_duplicate_serials": [],
+      "serial_overlap_requires_explanation": false,
+      "item_serial_zero_or_repeated_allowed": true
+    },
+    "limits": {
+      "planned_post_withdraw_state": true,
+      "execution_or_t517_success_verified": false,
+      "normal_logout_verified": false,
+      "pet_storage_sql_verified": false,
+      "other_inventory_sql_verified": false,
+      "serials_observed_not_pinned": true,
+      "split_stack_serial_rule_verified": false,
+      "timestamps_observed_not_compared": true,
+      "transaction_atomicity_verified": false,
+      "crash_durability_verified": false,
+      "save_queue_barrier_verified": false
+    }
+  },
+  "source_sha256_end": {
+    "docs/evidence/t517-gold-recovery-01/report.json": "5b8cc272bc8fea3d57e457589ce2ee821cbab7d72c0ccca5799d238e31e00a89",
+    "docs/evidence/t517-root-verification.json": "a4559a432ce6fee1a8cf77ff72a245c81c54b5948565e00b51e3bcf3551a2eef",
+    "docs/tasks/T461-storage-configuration.md": "dc2680db1f11e4dd4250ad7946cf5deecbb5eb9751ba5dc3bb798ea953d43d7d",
+    "docs/tasks/T475-storage-save.md": "fa11e1e7404fc42d388340855492f8f86a47119ebd77e684d441d057583ac456",
+    "docs/tasks/T505-stack-save-model.md": "5b7f8efdcd6c87dbb380eefaf71d848ace56d65fba0a205a77d910089809e3e7",
+    "docs/tasks/T518-storage-gold-save-model.md": "547589576f89baa096280583448be174c751e5b17548563562c4e5662d2abd18",
+    "docs/tasks/T520-storage-gold-save-driver.md": "25e9f2d0836e896d9c98df32ea6a40a1889036dd0974e75ca26100fddc5f8737",
+    "gateway/durable_json_store.py": "db9678bd5f076eb911924a323f26f5d73a183e060997c73e7b718e852f80447d",
+    "gateway/entry.py": "7bb47f7e31fc409809e1bd2f373c0db6438138f8ec1af5d54c73cd674d008285",
+    "gateway/npc.py": "a78a94dfd1ccc5fece3f6e3f14320f383ff60205f3072e56106bc394d95d6e32",
+    "gateway/pet_view.py": "77fe15c5943c3ef9b1bf479d13137cf258772c1dc76555271354941193ba0e63",
+    "gateway/settings.py": "205b239042b8a2886a84ef8100b38caad7576ebf355d528f09172349a7817917",
+    "gateway/skill_effects.py": "9d9719c72a06063596495660fa0c957c8b0c862e223ee7d46a7a83b8be370150",
+    "gateway/standalone.py": "38fe0755d422618e2f3b61050cfa7011b81c2bf28779c16eca7d529deb2d2873",
+    "gateway/starter_reward_journal.py": "26a107f4884caf50a759ce312658f2334af460ec2503aa7d1c385672d41b37b9",
+    "gateway/starter_reward_manifest.py": "0f5ee97c3eebc7c0af36979fcf3f413a3e9a1f3e825761a52adaa81e5aeaf58c",
+    "gateway/starter_reward_registry.py": "60209afa1cfb493c2fcdfc54806843eab1d2f399e2b5dbbf749e99eeedad2e92",
+    "gateway/starter_reward_session.py": "d8218f523e7cf146add240f2b2040b6a0880f670f4e09a3e0df6335248fa970d",
+    "gateway/starter_reward_snapshot.py": "da1c4c23fbe2758fcb0caee7247014f4603d504e11d6f0f32b8b337d4feb844d",
+    "tests/unit/test_storage_configuration.py": "ca8eb152ad12ecd4893fe0191d8e91bb2e1319d8469a68a684bb72a2a9f298f7",
+    "tests/unit/test_storage_gold_save_driver.py": "742c0dbca11321303930082caeabf18bb5856ed61212b54e3a32126c210d5514",
+    "tests/unit/test_storage_gold_save_model.py": "4f988dfb1ebe091c42e906137aeb3e06b75c82a3d9d32ae8afa95476621d5f94",
+    "tests/unit/test_storage_save.py": "67442e46a67d4281dd233a5da425353d8f5ceb7ddaf6063ac0fb1dd524490c8c",
+    "tests/unit/test_storage_stack_save_model.py": "59a7d03250e6efa5e689796644a13b0abe5ee2238cde073c7584764e4e843a92",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "tools/check_evasion_configuration.py": "00b8bcb44471ffe2a84072e2f7e7db267e3ef2857a8de37d9bac9e50d707020d",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_npc_configuration.py": "2082c952cc75df83bef10ecaa4b048b0d8104a6dbe75013351f41ea593ee16be",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_storage_configuration.py": "3731cf83d2a33d85e3c8893ac2ac1b26f51c752e2827612c4a01cf46bccae26c",
+    "tools/check_storage_gold_save.py": "30a14293c638fcdeca46ca11cf89722dbb2710de372b67069618811bfc5ce8d0",
+    "tools/check_storage_save.py": "fe93953bfaea33a6f6aa0e3349565e6ac315179e67874c3ff3f391b6bb43a051",
+    "tools/research_item_duration.py": "a3ba87303d070977dcc2d879ad3eeca551e4ebdbf90fdd9ea31a5e80de93eb34",
+    "tools/starter_reward_save_model.py": "e35105940689fd4e7afeb771e0dcccb39e49e470f9019a3fba42a01d3f565861",
+    "tools/storage_gold_save_model.py": "600e1a50582308ebd2baa835e55f06bc4bf5f6c9303ef4fb61025718b37287b4",
+    "tools/storage_save_model.py": "d291f9a831a963b37cccde9dde3b543f2e302a2a57a2fd47f4f51dd739fc3fbe",
+    "tools/storage_stack_save_model.py": "65f09f5d89477342787e0aba88cbca150e72a3039dc6402412dc97dfa8711efd"
+  },
+  "observed_end_utc": "2026-12-07T18:39:16.527503+00:00"
+}
