@@ -1,0 +1,19 @@
+{
+  "mode": "standalone",
+  "phase": "offline",
+  "connected": false,
+  "ready": false,
+  "epoch": 28,
+  "retry": 0,
+  "transport": {
+    "last_close": {
+      "epoch": 27,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    }
+  }
+}

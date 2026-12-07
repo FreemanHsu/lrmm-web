@@ -17,7 +17,7 @@
 - 12物品：槽0=8326×1(duration10800)，1=8593×99，2=8115×10，3..6=5904..5907各1，7/8=5908各1，9/10=5909各1，11=5910×1。
 - 六宠storage1/variant1/equipment_slots0，槽1/2/3=208 lv16 sex1，4=327 lv38 sex1，5=278 lv35 sex1，19=341 lv38 sex0。variant1不等于零HP；实际交换两宠HP为136/136和689/689。hash/generation不是永久身份。
 - T304唯一19↔3已正常确认，两67/双方118非地址字节与其余资产全等；取消预览零POST。正常offline20/close19。工具367c3fd、loaded f002；报告evidence/t304-pet-pocket-swap-live-01/report.json，SHA6fdb8336bbe6da8dd87629c325b28dfc5412800f03f6eb80a645517f45fa2cf1。不得反向恢复凑重复证据。
-- 最新SQL仍为交换前T300-01：hero1/item12/pet6/quest0/skill0；内部serial7716366045677772801当时order19，7716366045677772804当时order3。T304交换后SQL尚未观察。T300只证明partial_field_observation，不是原子/崩溃持久性；报告evidence/t300-pet-pocket-save-01.json，SHA8bbbd6f625520222f0fabacf47f3e5b631d5015fdb53de569ce02a6ae7562302。
+- 最新实际SQL为T310-01：hero1/item12/pet6/quest0/skill0；内部serial7716366045677772801已order3，7716366045677772804已order19，其余选定字段与交换前T300严格一致。九SELECT/20离线采样、console正常退出，仅partial_field_observation，不是原子/崩溃持久性。报告evidence/t310-pet-pocket-swap-save-01.json，SHA5e02ab1f23900ff0c4c782bb3237f63215f9fb5a41dd9dfdeb0aeadf55e9e991；旧T300证据保留。
 - 原T248 operation UUID b3162d4e-a9ee-4fa7-85f2-18b4a65e124f、SHA704a1dcb3dedcc3f9d47034fef8627876ead173c0ee0e9b37cf7bd27a0cfdb43，必须永久保持，不重复领取。
 - 旧arlen1707未操作：历史T175为111/(176,116)、gold4172224835、8宠31items；806槽17×1未用未卖、3704槽18×986、6162槽5×1、107槽6×3、170槽10×1。旧SQL最新T128，资产SHA58a9b720c270a991149d60164377603a83f644d4f02b22e27e7c449dac496fe4。
 - 用户延迟的806×1/100GP授权已在T099使用、T115独审，禁止重复购买。
@@ -56,3 +56,7 @@
 冻结工具/loaded均ccb2f2c21d13cdfa33b93c6b254b965837dad84b；新进程实际fresh offline26/closeNone/Zone0，独立fresh-before真实watermark归档；仅login/select/logout三POST，online27，正常offline28/close27/retry0。全部六宠120B与T304after、其他资产严格一致，仅三个会话字段归一，原receipt/operation不变。root298源/129当前Git blobs/64loaded/54实际静态body与比较器重新复核通过。报告evidence/t308-pet-pocket-swap-reentry-live-02/report.json SHA2b4f27217198bd70da49a48ce7820a6bb0624fa95c5a45bd5b74ac5b3f1a6def。原01失败保留；本次不证明原auth0根因解决。交换后SQL仍待，T310正在钉真实新报告，不重复重登或交换。
 
 T310实际成功pins已冻结、root31unit/5.646秒通过；T318独立历史/fresh/执行流程审查无阻断，尚待当前提交后的无mock来源门禁及唯一九SELECT。T319继续独立EE区域更新与176配置研究，无实服权。
+
+## 最新实际T310-01与接续
+
+工具4ef010c71daf4264850aa00f93e6aaa5bb01768d、loaded仍ccb2f2c；2026-12-07T05:22:12.728348–05:22:43.475175UTC完成九SELECT。root无mock320源/151Git blobs门禁先通过，实际结果source start/end逐项重核，20离线28/close27样本一致，唯一两处order交换，计数1/12/6/0/0不变，console正常退出。报告SHA5e02ab1f…e991，evidence/t310-pet-pocket-swap-save-01.json；after-closed与freeze另归档。实际操作权已释放，无需重复重登/交换/SQL。T318独审已停写。下一优先T319区域更新证据主审与有限生产实现，随后本批默认回归；完整客户端仍未完成。

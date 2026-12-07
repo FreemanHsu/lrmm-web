@@ -78,3 +78,7 @@ main全流程另用真实报告/current_public与明确synthetic SQL/HTTP/creden
 最终driver/test/task与验证日志SHA见 `var/t310/pinned-delivery-sha256.json`。本轮完成停写，待root主审/当前source冻结和独占唯一九SELECT。此任务本身没有新SQL观察，不能称交换存档、原子性或崩溃耐久已验证。
 
 Root已读最终完整driver、复用console链与T318独立审查；主库31项/5.646秒通过。准备提交后以当前完整320源及真实Git冻结无mock再验证，之后独占执行固定九SELECT。当前仍没有新数据库结果。
+
+## Root实际只读执行
+
+已在4ef010c执行唯一T310-01，root当前完整320源/151Git blobs无mock预检通过（var/t310-root-frozen-preflight-01.json），真实九SELECT/20离线样本、console退出及选定字段match通过。2026-12-07T05:22:12.728348至05:22:43.475175UTC。两serial对应order19→3与3→19，其余selected字段一致；root另核当前offline28/retry0/close27和source start/end。报告docs/evidence/t310-pet-pocket-swap-save-01.json SHA5e02ab1f23900ff0c4c782bb3237f63215f9fb5a41dd9dfdeb0aeadf55e9e991。报告中工具历史source以4ef010c Git blobs为准，本追加文字不是该执行时的源。只接受partial_field_observation，结束操作权，无需重复查询。
