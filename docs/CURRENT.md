@@ -5,7 +5,11 @@
 ## 仓库、授权与操作权
 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client，HEAD以Git为准；main143063a保留，无remote。root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作权。所有测试服虚拟资产已授权，无须逐笔询问；不现实付费、不删除重置存档、不改DB/服务端/GM规则、不影响无关玩家、不公开服务。每里程碑清理已停工/集成/验收且必要产物已归档的工作树与临时分支；核精确独有提交、完整补丁等价及独有var，不仅看祖先关系。
 
-## 当前实际：offline168
+## 当前实际：offline171（T578有限采集01失败后已关闭）
+
+T578冻结855757e：fresh168→169新66确认057[169,89]，正常B0新003[23,179]/public170，18次真实75移动；随后脚本额外三格避怪门禁因resource5走近旧路径中止，零攻击/拾取/恢复。实际最后75为003[142,182]→[140,180]，最终保存落点待下一新66核，不能用旧player.cell23,179或target冒充存档坐标。全部原资产/HP22/GP4100/任务1=1不变；正常logout关闭attempt169→offline171/retry0。root源/静态/18wire/327非认证包/完整前后资产已核，evidence/t578-root-verification.json。自有43163在offline后SIGTERM、wrapper143、五端口free，lease released，无网关。
+
+以下T569为此前可靠资产与任务基线，当前连接epoch以上段为准：
 T569实际01冻结cda70de82f7360f0400f0656ddef38e1eccda800：fresh165→166正常slot2新66确认057[177,87]，一次真实75到[169,89]；当前NPC210为5:20/[163,89]。正常1..5→6预览取消零POST后领取一次，42/1/1与原A7确认；重开1→12缺三珠提交一次被原A7拒绝、无额外42。刷新零POST，一次自有resync关闭attempt166，新167的43保持task1=1，旧拒绝收据prior_session不补ACK；正常logout关闭attempt167→offline168/retry1。实际终点057[169,89]。
 
 root核207源/148Git/84静态、47原非认证包、两完整66、两43和一42、八A7，完整其它资产不变，目视领取/拒绝/恢复三图。原driver首次预览截图被第二次覆盖的缺口保留；8存留图可核，取消另有零POST证据，后续命名已修复，不重做领取。证据evidence/t569-root-verification.json及t569-quest-live-01，终态t569-offline-final-state.json；可离线运行tools/review_quest_acceptance_live.py。driver62639 exit0；确认offline168后只停止自有idle35951，wrapper65651 exit143，五端口free；var/t569-root-lease.json released。当前无网关、在线角色或SQL会话，registry168ready按需重核。
@@ -43,3 +47,5 @@ T572/573/574/576和T577复核均停工；前四树/分支已逐提交完整补�
 T578首交付a9273e5/13纯测试已停后续接有限修正；T579独立只读复核发现临发旧state、HTTP等待未计20s、自动恢复后cleanup继承三问题，任务详T579。root尚未集成/启动网关，T578仅修这三项再交，不扩大研究；T579已停工。registry168ready与五端口free已重核。
 
 T578 a9273e5/91eff79已顺序集成2ba6a55/b09fb76，root16纯测试通过；T579三处限定修正已审，临发观测非原子限制保留。T578已停工，树待实际验收，不清理。root准备本次实际01，唯一操作者root，slot2 1707120702，起点offline168/057[169,89]，不重做任务领取；按T578有限计划移动/最多三战三拾取/一次恢复/正常关闭。启动前冻结本提交、源指纹与PID，私有lease记var/t578-root-lease.json，运行结果var/t578-quest-collection-live-01。任何失败先保留并精确关闭自有连接，不重发经济意图。
+
+T578实际01未通过采集，失败是driver额外动态3格避让与已发送路径混用，非已证生产寻路故障；原生路径142182→141181→140180 statusok，普通resource5当前141183触发。下一次取消driver额外怪物距离禁行，保留原地图碰撞/门禁、当前目标绑定和半血停止；从当前003新66恢复继续，不重走057。root归档失败后准备有限续跑修正，不停止总目标。

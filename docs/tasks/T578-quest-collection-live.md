@@ -56,3 +56,6 @@ lease必需owner=root/status=active/character=1707120702/slot=2/current source_c
 20秒攻击预算从点击前开始，HTTP等待消耗同一预算；超时不重新发攻击，也不另起20秒，只按已证明身份关闭。拾取不明若触发生产自动恢复，失败清理仅在已派发同attempt拾取、旧public/attempt/retry、精确last_close、当前online ready、同角色/type/map及单Zone继承全部吻合时关闭一次新连接；不产生第二次显式resync或任何业务重试。自动恢复尚未ready、身份或拓扑不能证明时仍保留root_action_required，交root处理。
 
 修正后16项纯测试通过（1.867秒），新增Mock当前state半血/死亡/换代/resource/epoch/读取失败均零continue，MOVE健康和PICKUP代次变化零continue；模拟HTTP耗时15秒验证总攻击仍20秒；自动恢复关闭及旧close/角色/map/retry/Zone异常拒绝均覆盖。未启动浏览器或服务、未访问实服或共享状态，仍无独有var。
+
+## root实际01（失败保留）
+855757e实际fresh168→169057169,89→B0/public17000323,179，18move后driver Unsafe reported path，零attack/pickup/resync，正常logout/closeattempt169→offline171/retry0。最后75为142182→140180，原native路径ok，resource5/4:66走近141183触发额外3格避让。原HP22/GP4100/所有13物品/六宠/技能/任务均保持；327非认证包、源码和加载静态及18唯一wire由root核。此失败不改判成功。evidence/t578-root-verification.json与原报告；root只在offline后停自有43163，五端口已free。下一次以新66核真实保存落点，从003继续，不把旧player.cell当当前位置；取消driver虚构动态禁行但保留地图规则与健康停止。
