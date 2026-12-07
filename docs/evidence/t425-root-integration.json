@@ -22,8 +22,14 @@
   "limitations": [
     "Observed resources only, not all monsters",
     "Existing default INA timing; no full combat effect or attack-speed fidelity claim",
-    "Actual normal page acceptance pending next owned login"
+    "Actual map page observed; original Windows visual/timing comparison remains pending"
   ],
   "payload_hashes_verified": 63,
-  "archive_manifest_sha256": "6ec666d08ce22f1d50aeef637b3bbfd70ed8ab409f25e07a0c362162f39ed3ac"
+  "archive_manifest_sha256": "6ec666d08ce22f1d50aeef637b3bbfd70ed8ab409f25e07a0c362162f39ed3ac",
+  "actual_normal_page": {
+    "report": "t429-grant-02/report.json",
+    "source_commit": "d94d290",
+    "eight_atlases_loaded": true,
+    "root_viewed": "t429-grant-02/01-normal-map.png"
+  }
 }

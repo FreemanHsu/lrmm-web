@@ -33,3 +33,5 @@ fresh进程没有last_close时用`--fresh-start --expected-zone-connections 0`�
 3cc7525/loaded777ad87 的grant01：epoch67入130/(68,135)，T419全部所选前态一致、8个新增怪物atlas实际加载、正常截图已root查看；第一次点击等待MOVE超时，只有login/select/logout，零MOVE/零A6/零奖励。offline68/close67完整，原报告和console在var/t429-grant-01，不能视为奖励通过。静态独审T430确认原PLAN未排除NPC/monster/drop或DOM遮挡；具体点击截获对象因原报告未记录尚不能确认。
 
 驱动在原PLAN之外只读选择当前空地：按现有pickAt命中区域筛选、DOM elementFromPoint为canvas、坐标反算同格；受挡时选择原路径较短段，最长仍6格。正常pointerup发送，HTTP阶段仍用原PLAN独立重验，不绕过生产选择逻辑。NPC面板延后到靠近时正常打开；实际pointerup另记录选择对象与状态，失败不补发。新增Node测试直接调用生产NPC/怪物pickAt作为选择是否被截获的独立判据，覆盖实体/掉落/DOM遮挡、缩放坐标和own-pending。
+
+主验收：d94d290 grant02与独立reentry01真实通过，10段72/75、唯一383choice2、057完整后态和正常关闭，GP/SP及资产重登保存；root独立journal字节/严格schema/两阶段完整public一致，旧journal未变。原grant01失败保留。证据与边界见../evidence/t429-grant-02/README.md。T429工作树/分支已核干净、完整补丁等价、无独有var，bundle验证后清理；没有推送。

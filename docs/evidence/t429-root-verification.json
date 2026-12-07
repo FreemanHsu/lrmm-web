@@ -1,0 +1,47 @@
+{
+  "scope": "Actual T429 reward, normal reentry and local durable-byte audit; not SQL/crash/complete original-rule coverage",
+  "reports": {
+    "t429-grant-01": {
+      "status": "failed",
+      "sha256": "e63d45c7b5a431143f03b9148281cf6a45f12ec70947ba06551747355aa1d178",
+      "source_commit": "3cc75257b8c6a700f90dd50ee0f0090ce7ea51b7",
+      "loaded_gateway_commit": "777ad8716d09b929b7ac41b7aee7d8add671591b",
+      "sources": 203,
+      "http_assets": 72,
+      "screenshots": 1
+    },
+    "t429-grant-02": {
+      "status": "observed",
+      "sha256": "e5bb0234fbca7353370fe6e12395d7bc532452b7d6003839ab8c377877f9c996",
+      "source_commit": "d94d290d76aec74e9a9b389d322b09beab2185bb",
+      "loaded_gateway_commit": "777ad8716d09b929b7ac41b7aee7d8add671591b",
+      "sources": 203,
+      "http_assets": 72,
+      "screenshots": 3
+    },
+    "t429-reentry-01": {
+      "status": "observed",
+      "sha256": "20d144acec4855fd41e181d268d2449c639afc8aed342bd76accccd45bef13ad",
+      "source_commit": "d94d290d76aec74e9a9b389d322b09beab2185bb",
+      "loaded_gateway_commit": "777ad8716d09b929b7ac41b7aee7d8add671591b",
+      "sources": 203,
+      "http_assets": 70,
+      "screenshots": 1
+    }
+  },
+  "journal": {
+    "identity": {
+      "slot": 2,
+      "name": "1707120702",
+      "type": 0
+    },
+    "request_id": "a33bb9a7-fee3-45cc-9ad6-5eafbbf73fc3",
+    "sha256": "71b654366b66a57e389477d898c06a798de1842fc2cf41e405495af07cbee586",
+    "registry_sha256": "7fde5371a77871594de768d88b68ed03e3126a5e8f8625992e43efcf2c3e1b57",
+    "legacy_sha256_unchanged": "5686f870df5799bb204aad8871b368974d57a716e517b4c657d3ed3a0fafe32d",
+    "epoch_high_water": 73,
+    "destination_and_reentry_equal_public": true,
+    "full_stored_world_equal_actual_reports": true,
+    "private_archive": "var/milestone-archives/t429"
+  }
+}

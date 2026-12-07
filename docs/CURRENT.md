@@ -6,7 +6,7 @@
 
 - 唯一主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`；main保留143063a，无remote/适用AGENTS；实际HEAD/改动以Git为准。
 - 自有网关 **PID7824，父7804，启动session8069，cwd主库，仅127.0.0.1:18800**。loaded **777ad8716d09b929b7ac41b7aee7d8add671591b**，84 Python文件逐字核：[运行证据](evidence/t429-loaded-runtime.json)。旧自有PID98494在fresh核offline66/close65后正常TERM退出，五端口无占用才重启。旧奖励原文件SHA5686f870…仍逐字未变。
-- 当前fresh事实：**offline68/retry0/world=null/ready=false/connected=false，last_close67完整关闭login/manager/zone，zone_connections0**。T429 grant01在第一次地图点击等待MOVE时超时，只有login/select/logout，零MOVE/零A6/零奖励；原失败报告保留于`var/t429-grant-01`。正常地图已观察8种新增怪物atlas加载，但点击具体截获原因尚未实证。root持有T429唯一操作权，租约`var/t429-root-lease.json` active，目标slot2/1707120702、一次383奖励/130→057、正常关闭及独立重登。工具须fresh核T419保存的完整前态，未通过前不发奖励。其它agent均停写、无实服权限。
+- 当前最后实测：**offline73/close72完整login/manager/zone，zone_connections0**，T429 grant02正常跨服关闭close69后独立reentry01正常结束；root当前未持有在线角色。唯一奖励请求a33bb9a7-fee3-45cc-9ad6-5eafbbf73fc3已执行，不重发；证据与独立journal核对见[evidence/t429-grant-02/README.md](evidence/t429-grant-02/README.md)。
 - 正常启动 `LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`。配置/生成缓存可用，不依赖Windows客户端启动；不公开服务、不重复迁移。实际浏览器工具用`.venv/bin/python`，系统python缺Playwright。
 
 ## 当前角色与资产
@@ -18,7 +18,7 @@
 
 **专用1707120701**：本批未操作，最后T384 epoch47，uid1/slot1/type0，serial7716319698333339649，057/(107,108)，lv1/HP16/16/GP275，无出战宠/装备。11背包：0=8326×1(duration10800)，1=8593×99，2=8115×9，3空（5904已售），4..6=5905..5907，7/8=5908，9/10=5909，11=5910各1。六口袋：0=208lv16variant0 HP121/121 MP35/35；2/3=208lv16variant1 HP126/136；4=327lv38variant1 HP717；5=278lv35variant1 HP514；19=341lv38variant1 HP689，均无装备。T248奖励墓碑b3162d4e-a9ee-4fa7-85f2-18b4a65e124f不重领；806购买/8115复活均已执行不重做。
 
-**新专用1707120702**：最新T419 epoch65，130/(68,135)，lv6/HP22/22/MP15/15/GP12000/free24/SP5，stats=[0,7,5,5,5,3,3,1,5,0,22,15,22,15]，背包/装备/宠物/技能/任务全空。T415已真实8段移动、1怪resource2/lv1死亡、五级连升/XP700；当时加点HTTP409零BB原失败保留。修复后T419 epoch63正常Y预览取消零POST，再唯一BB/BC确认力量6→7/free25→24；epoch65正常重登全部所选资产/GP/SP/stats保存一致，正常offline66/close65。[真实证据](evidence/t419-allocate-01/README.md)。T419 reentry01参数误填、登录前零POST失败也保留；reentry02通过。T410创建journal不可重发，三槽占用；旧两角色完整02本次仍不变。
+**新专用1707120702**：最新T429 epoch72，057/(92,112)，lv6/HP22/22/MP15/15/GP12000/free24/SP5，stats=[0,7,5,5,5,3,3,1,5,0,22,15,22,15]，称号1，无装备/出战宠/技能/任务。12背包：0=8326×1(duration10800)，1=8593×99，2=8115×10，3..6=5904..5907各1，7/8=5908，9/10=5909，11=5910各1。六口袋宠均variant1：槽0/1/2=208lv16 HP122/131/121；槽3=341lv38 HP606，槽4=327lv38 HP699，槽5=278lv35 HP610，各HP=maxHP，原完整记录在报告。T429真实10段移动→383原菜单取消零发送→唯一奖励/130→057→正常下线→独立正常重登保存通过，旧两角色完整02仍不变。角色独立journal唯一墓碑a33bb9a7-fee3-45cc-9ad6-5eafbbf73fc3已严格校验并与实际public逐字段一致，旧slot1journal原字节未变。T419力量分配216d170e-27f8-4b0a-a4b4-2c4faf6fbf41保存复用；T410创建journal不可重发，三槽占用。
 
 ## 当前实现、证据与未验边界
 
@@ -31,11 +31,11 @@
 
 ## 活跃任务、归属与下一步
 
-- root：T427角色独立奖励会话/Standalone已实现，T424模型与T426持久注册表已审查集成；默认回归已通过、已重载；T429 grant01移动前失败，已正常下线，尚未发送新奖励；root修复驱动的空地点击检查并补点击诊断。真实旧journal字节复制到临时目录严格校验、全局水位推进后旧投影和墓碑不变，实际源未写：[兼容证据](evidence/t427-legacy-compatibility.json)。
-- 定向96项生产Connection/会话/注册测试通过；新增6项覆盖A→B→A保存未知结果与匹配重登。扩大回归发现旧合成fixture省略选角身份/entering生命周期，新门禁正确拒绝；已补真实fixture身份和阶段，不放松生产门禁。相关56项通过；最终默认3461 Python/113.318秒及全部默认Node/地图/轨迹通过，无资源跳过，失败日志保留。详见[T427](tasks/T427-character-reward-integration.md)。
-- T425已集成af604c6/832b087，主cache/manifest补130实际已见8种怪物（合计15种），原像素/方向/动作引用4项root检查通过，无跳过；63份任务产物已归档，真实正常页面随下次入图核验。[证据](evidence/t425-root-integration.json)。
-- T429已交付停写：原82f743e集成eef657d，root全文审查并复跑14项定向通过；独占工具/测试/记录均已主库。工作树`t429`保留供本次实服验收边界。正常登录slot2→实际移动靠近383→原菜单→唯一奖励/130→057→正常退出；独立重登验证保存。公共UI/API既有形状不变，root另核私有耐久字节。agent无实服操作权。
-- T421纯学习49/46+BE模型已集成、被动49投影已接；正常NPC267学习发送仍未开放，后续接通真实学习和SP分配。T419/T421/T422/T424/T425/T426/T428均停写；T427已清6套旧worktree/分支，7对提交补丁逐字等价、干净、独有var先归档；保留本批待实服验收T429、main和主分支。
+- T427–429正常奖励里程碑已主审：角色独立journal/注册表、非零GP/SP首次前态、原NPC和真实随机结果、重登保存通过；主基线d94d290/loaded777ad87。三报告各203源、72/72/70实际HTTP静态哈希、五图已核，原grant01移动前零业务失败保留。见[T429独立核验](evidence/t429-root-verification.json)。没有本轮SQL、故障注入或崩溃耐久声明，重复领取仍未接入。
+- T427默认3461 Python/113.318秒及全部默认Node/地图/轨迹通过，无资源跳过；后续仅驱动点击修复新增实际pickAt oracle定向15项通过。T430只读独审结束，未证实原第一次点击具体截获对象，不将假设写成实测。
+- T425已集成、主cache/manifest补130实际已见8种怪物（合计15种），原像素/方向/动作引用4项root检查通过，无跳过；T429真实正常页面已查看8atlas加载，Windows动作时序/全资源仍待。
+- root接续正常NPC267学习回避术→I面板SP分配→恢复/保存。T418原路径、T420成本和T421纯49/46+BE已足够实施，不重复全量研究。学习发送尚未开放。
+- T429子任务和T430独审均停用；T429工作树干净、无ignored/untracked、原82f743e与集成eef657d完整binary补丁等价；分支bundle已验证，任务树/临时分支/附件已清理。保留main/current。此前T427六套已清，不重复清理。
 
 ## 授权和里程碑清理
 
