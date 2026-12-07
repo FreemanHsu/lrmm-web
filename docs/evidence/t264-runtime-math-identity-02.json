@@ -1,0 +1,80 @@
+{
+  "tool": "T264",
+  "status": "failed",
+  "read_only": true,
+  "console_logged_out": true,
+  "identity_consistent": false,
+  "exact_target_fee_verified": false,
+  "fpu_state_known": false,
+  "library_bytes_archived": false,
+  "game_actions": false,
+  "maximum_console_logins": 1,
+  "exclusive_root_lease_attested": true,
+  "lock_acquired": false,
+  "gateway_pid_attested": 54500,
+  "gateway_loaded_commit_attested": "3041bb8fa927e84d8a9a4b8fd8fdd681b5a4ab6a",
+  "tool_disk_commit_attested": "398bee19f40841d9b48b4e638eae1bb276a7ee4e",
+  "source_digest": "40d59eb4cc227f8d16fdaddf4f11b530ec0469d493a7fe989645c521c7eb7a12",
+  "source_sha256_start": {
+    "tools/check_runtime_math_identity.py": "a4d076ecfc4d6acb012aa5d6af2a4f34257706252b2c197227cf0ccfbb8b4da5",
+    "tests/unit/test_runtime_math_identity.py": "6cbf1184c50df06e3e103ceffc681e35e316d29380b644201d1e3d1dfbd6a46f",
+    "docs/tasks/T264-runtime-math-identity.md": "889b217dd24dfe65bd71bf714f8aa25e2ca9ce12d6ec4350850654d14aa807ba",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "docs/tasks/T258-pet-revive-fee.md": "d14c49d4095740c2d14e0604282b00fa8f7a86c54b9475ca6fcf8b183a69ddf3",
+    "docs/tasks/T261-reward-console-transport.md": "71be6f6ae580dc94378afe942b1feef76622d039d4fe3cb3e8f24094b0eb3890",
+    "docs/evidence/t211-starter-npc-deployment-01.json": "63a2f640bc45137ea03aad8e3e65f41c841eba3602f611426b42be847829f4a9"
+  },
+  "observed_start_utc": "2026-12-07T02:21:49.475012+00:00",
+  "offline_before": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 6,
+    "retry": 0,
+    "transport": {
+      "last_close": {
+        "epoch": 5,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    }
+  },
+  "error": "identity_rejected",
+  "guest_diagnostic": {
+    "stage": "discovery",
+    "check": "process_identity",
+    "target_ordinal": -1,
+    "library_kind": "none"
+  },
+  "console_logged_in": true,
+  "failure_stage": "result",
+  "probe_dispatched": true,
+  "received_bytes": 22210,
+  "offline_after": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 6,
+    "retry": 0,
+    "transport": {
+      "last_close": {
+        "epoch": 5,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    }
+  },
+  "observed_end_utc": "2026-12-07T02:21:54.617159+00:00"
+}

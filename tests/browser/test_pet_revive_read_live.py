@@ -1,0 +1,650 @@
+"""T266 PREPARED ONLY: root-owned, bounded normal-UI resource28 read.
+
+Import/help/digest are offline. This file does not grant a live lease. No 9F,
+reward, NPC choice, summon, consumption, SQL, console, process discovery, or
+synthetic game/UI state. A failed/unknown read is never resubmitted.
+"""
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import re
+import time
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parents[2]
+_spec = importlib.util.spec_from_file_location('t266_observe', Path(__file__).with_name('test_starter_reward_observe_live.py'))
+observe = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(observe)
+reward, menu, reentry = observe.reward, observe.menu, observe.reentry
+selection, creation, helper = observe.selection, observe.creation, observe.helper
+require, digest, ORIGIN = observe.require, observe.digest, observe.ORIGIN
+OPEN, CLOSE, MOVE = '/api/pets/revive/open', '/api/pets/revive/close', '/api/move'
+POSTS = reentry.POST_API | {OPEN, CLOSE, MOVE}
+REWARD_ID = 'b3162d4e-a9ee-4fa7-85f2-18b4a65e124f'
+MAX_MOVES, DEADLINE = 12, 240
+
+
+def copy(value):
+    return json.loads(json.dumps(value, allow_nan=False))
+
+
+def safe_error(error):
+    # Never store browser/HTTP/exception text, headers, config, or auth tickets.
+    return {'type': type(error).__name__}
+
+
+def hashes():
+    result = observe.hashes()
+    for path in (Path(__file__), ROOT/'tests/unit/test_pet_revive_read_live_harness.py'):
+        result[path.relative_to(ROOT).as_posix()] = hashlib.sha256(creation.read_regular(path, 128*1024*1024)).hexdigest()
+    return result
+
+
+def unchanged(source, head):
+    require(hashes() == source and selection.commit() == head, 'Frozen source changed')
+
+
+def cell(value):
+    return type(value) is list and len(value) == 2 and all(type(v) is int and 0 <= v <= 255 for v in value)
+
+
+def owner(state, epoch):
+    require(type(epoch) is int and selection.owned_context(state, epoch, 0), 'Owned epoch/retry changed')
+    require(state.get('phase') not in ('failed', 'reconnecting'), 'Recovery is outside this run')
+    world = state.get('world')
+    if world:
+        require(world.get('map') == '057' and world.get('player', {}).get('name') == '1707120701'
+                and type(world['player'].get('type')) is int and world['player']['type'] == 0,
+                'Fixed map/character changed')
+    return state
+
+
+def public_assets(state, epoch):
+    owner(state, epoch)
+    value = reward.public_snapshot(state)
+    require(state.get('connected') is True and state.get('transport', {}).get('zone_connections') == 1,
+            'One current Zone required')
+    # Full own public snapshots, including all 120B pet records, are retained.
+    require(type(value['player'].get('gold')) is int and value['player']['gold'] == 0 and len(value['inventory'].get('pocket', {})) == 12
+            and value['inventory'].get('equipment') == {} and len(value['pets']) == 6,
+            'Dedicated asset cardinality/gold differs')
+    require(all(type(p.get('storage')) is int and p['storage'] == 1
+                and type(p.get('variant')) is int and p['variant'] == 1 for p in value['pets'].values()),
+            'Only six dormant pocket pets allowed')
+    return value
+
+
+def asset_values(snapshot):
+    result = copy(snapshot)
+    result.pop('epoch')
+    # These two positional fields may legitimately change during normal walking.
+    for key in ('cell', 'direction'):
+        result['player'].pop(key, None)
+    return result
+
+
+def assert_assets(before, after):
+    require(digest(asset_values(before)) == digest(asset_values(after)), 'Own assets changed')
+
+
+def original_receipt(state):
+    require(state.get('phase') == 'online' and state.get('ready') is True
+            and type(state.get('world')) is dict, 'Receipt requires selected ready identity')
+    row = reward.receipt(state, REWARD_ID)
+    require(len(state['starter_reward']['operations']) == 1
+            and row.get('identity') == {'slot':1,'name':'1707120701','type':0}
+            and row.get('blocks_actions') is False, 'Original receipt unavailable or blocks actions')
+    result = copy(row)
+    result.pop('journal_revision', None)  # Envelope watermark advances normally.
+    return result
+
+
+def unselected_receipts(state):
+    summary = state.get('starter_reward')
+    require(state.get('phase') in ('offline','selecting') and state.get('world') is None
+            and type(summary) is dict and summary.get('storage_fault') is False
+            and summary.get('operations') == [], 'Unselected public receipt projection differs')
+
+
+def target(state, epoch):
+    owner(state, epoch)
+    require(state.get('ready') is True and state.get('phase') == 'online', 'Online world required')
+    rows = [e for e in state['world'].get('entities', {}).values()
+            if e.get('kind') == 5 and e.get('resource') == 28]
+    require(len(rows) == 1, 'Exactly one current visible resource28 required')
+    n = rows[0]
+    require(type(n.get('id')) is int and 0 <= n['id'] <= 63 and n.get('key') == '5:'+str(n['id'])
+            and cell(n.get('cell')), 'Current NPC identity/cell invalid')
+    require(reentry.exact_fields(state.get('pet_revive_capabilities', {}).get('28'),
+                dict(map='057', name='恢复宠物', open=True, read_only=True)), 'Read-only capability missing')
+    return {k:copy(n[k]) for k in ('key', 'kind', 'id', 'resource', 'cell')}
+
+
+def motion(state):
+    rows = state.get('latest')
+    require(type(rows) is list and len(rows) == 1 and rows[0].get('slot') == 0,
+            'Only player motion allowed')
+    m = rows[0]
+    require(cell(m.get('cell')) and cell(m.get('target')) and m.get('position_valid') is True
+            and m.get('position_requires_resync', False) is False and state.get('pending') is None,
+            'Authoritative movement proof unavailable')
+    return m
+
+
+def near(state, npc):
+    m = motion(state)
+    a, b = m['cell'], m['target']
+    distance = lambda p: max(abs(p[i]-npc['cell'][i]) for i in (0, 1))
+    dx, dy = (abs(a[i]-b[i]) for i in (0, 1))
+    # Same conservative score bound as gateway/movement_guard.reported_near;
+    # browser additionally verifies both endpoints on the actual overlaid grid.
+    return (distance(a) <= 16 and distance(b) <= 16
+            and (max(dx, dy) <= 1 or distance(b)+(max(dx, dy)+dx+dy)//2 <= 16))
+
+
+def idle(state):
+    m = motion(state)
+    w, p = state['world'], state['world']['player']
+    require(type(p.get('hp')) is int and type(p.get('max_hp')) is int and 0 < p['hp'] <= p['max_hp']
+            and p.get('status') != 1, 'Alive proof missing')
+    require(not w.get('combat', {}).get('target') and not w.get('pickup_pending')
+            and all(w.get(k) is None for k in ('inventory_operation', 'skill_operation', 'shop_operation', 'pet_operation')),
+            'Concurrent action blocks service')
+    for key in ('npc_session', 'shop_session'):
+        flow = state.get(key, {})
+        require(flow.get('pending') is None and flow.get('uncertain') is False, 'Other service not idle')
+    return m
+
+
+def audit(state, moves=0, opened=False, selected=True, complete=False):
+    counts = selection.counters(state)
+    require(counts.get('zone:send:114', 0) <= moves <= MAX_MOVES
+            and counts.get('zone:send:155', 0) <= int(opened)
+            and counts.get('zone:receive:156', 0) <= int(opened), 'Unexpected movement/service packet budget')
+    projected = dict(state, packet_counts={k:v for k,v in counts.items() if k not in ('zone:send:114', 'zone:send:155')})
+    reentry.audit_packets(projected, selected=selected, complete=complete)
+    return counts
+
+
+def received(state, epoch, npc, request_id):
+    require(target(state, epoch) == npc and near(state, npc), 'Service target/range changed')
+    flow = state.get('pet_revive_service', {})
+    s = flow.get('service')
+    require(flow.get('pending') is None and flow.get('uncertain') is False and type(s) is dict
+            and set(s) == {'service','npc','resource','mode','tax_ratio_raw','revision','request_id'}
+            and s.get('service') == 'pet_revive' and s.get('npc') == npc['id']
+            and s.get('resource') == 28 and s.get('mode') == 0 and s.get('request_id') == request_id
+            and type(s.get('tax_ratio_raw')) is int and 0 <= s['tax_ratio_raw'] <= 255
+            and type(s.get('revision')) is int and s['revision'] > 0, 'Fresh current service missing')
+    counts = selection.counters(state)
+    require(counts.get('zone:send:155') == 1 and counts.get('zone:receive:156') == 1, 'One actual 9B/9C required')
+    return copy(s)
+
+
+class Budget:
+    def __init__(self):
+        self.used, self.moves = set(), 0
+
+    def claim(self, path):
+        require(path in POSTS, 'Unknown request')
+        if path == MOVE:
+            require(self.moves < MAX_MOVES, 'Movement budget exhausted')
+            self.moves += 1
+            return
+        key = 'close' if path in ('/api/logout', '/api/characters/cancel') else path
+        require(key not in self.used, 'Attempt already budgeted; never resend')
+        self.used.add(key)
+
+
+def permitted(method, url, static, stage, owned, body=None, identity=None, npc=None, request_id=None, planned=None):
+    if method != 'POST' or urlsplit(url).path not in (OPEN, CLOSE, MOVE):
+        return reentry.permitted_request(method, url, static, stage, owned, body, identity)
+    path = urlsplit(url).path
+    if url != ORIGIN+path or not owned or not selection.cancel_body(identity) or type(body) is not dict:
+        return False
+    if path == MOVE:
+        return (stage == 'walk' and type(planned) is dict and valid_move(body, identity['epoch'])
+                and reentry.exact_fields(body, planned))
+    if type(body.get('request_id')) is not str or re.fullmatch(r'[A-Za-z0-9_-]{1,80}', body['request_id']) is None:
+        return False
+    expected = dict(epoch=identity['epoch'], request_id=body['request_id'])
+    if path == OPEN:
+        if stage != 'open' or type(npc) is not dict or npc.get('resource') != 28:
+            return False
+        expected.update(npc_key=npc['key'], expected_resource=28)
+    elif stage != 'close_service' or body['request_id'] != request_id:
+        return False
+    return reentry.exact_fields(body, expected)
+
+
+def valid_move(body, epoch):
+    if type(body) is not dict or type(body.get('epoch')) is not int or body['epoch'] != epoch:
+        return False
+    if set(body) == {'epoch','targets'}:
+        return type(body['targets']) is list and len(body['targets']) == 1 and cell(body['targets'][0])
+    if set(body) != {'epoch','actors'} or type(body['actors']) is not list or len(body['actors']) != 1:
+        return False
+    a = body['actors'][0]
+    return (type(a) is dict and set(a) == {'slot','generation','target'}
+            and type(a['slot']) is int and a['slot'] == 0 and type(a['generation']) is int
+            and a['generation'] >= 0 and cell(a['target']))
+
+
+def journal_operation(data, public_epoch):
+    checked = observe.validate_journal(data)
+    require(checked['epoch_high_water'] == public_epoch and checked['tombstone'] == REWARD_ID,
+            'Current journal watermark/tombstone differs')
+    require(len(checked['operations']) == 1, 'Unique original reward required')
+    op = checked['operations'][0]
+    require(op['request']['request_id'] == REWARD_ID and op['delivery'] == {'state':'may_have_sent', 'reason':None}
+            and op['baseline']['snapshot']['identity'] == {'slot':1, 'name':'1707120701', 'type':0}
+            and all(op['postcondition'][k] is not None
+                    and op['postcondition'][k]['state'] == 'visible_targets_match'
+                    and op['postcondition'][k]['snapshot']['epoch'] < public_epoch
+                    for k in ('destination_entry', 'reentry')), 'Completed historical original operation required')
+    return copy(op)
+
+
+# Pure reads of production renderer/navigation inputs. Never command(), move(),
+# post(), event(), sync(), or fabricated state. Actual action is a pointer click.
+PLAN = r'''({epoch,npc})=>{
+ const w=worldPreview,p=w.sim.player,m=w.live.motion.get(0),n=w.liveWorld?.entities?.[npc.key];
+ if(!w.liveMode||!w.live.ready||w.live.epoch!==epoch||w.data.map!=='057'||!n||n.resource!==28||JSON.stringify(n.cell)!==JSON.stringify(npc.cell))throw Error('context');
+ if(w.live.slots.length!==1||w.live.slots[0]!==0||w.sim.pets.length||w.live.pending.size||w.sim.updates.length||p.action||p.route.length||m?.position_valid!==true||m?.position_requires_resync)throw Error('motion');
+ if(![m.cell,m.target].every(c=>w.nav.walkable({x:c[0],y:c[1]}))||p.cell.x!==m.target[0]||p.cell.y!==m.target[1])throw Error('endpoints');
+ const goals=[];
+ for(const r of [8,12])for(const [x,y] of [[-r,0],[r,0],[0,-r],[0,r],[-r,-r],[-r,r],[r,-r],[r,r]]){
+  const c={x:npc.cell[0]+x,y:npc.cell[1]+y};if(!w.nav.walkable(c))continue;
+  const route=w.nav.find(p.cell,c);if(route.status==='ok'&&route.path.length>1&&route.path.length<=81)goals.push(route.path);
+ }
+ goals.sort((a,b)=>a.length-b.length);
+ for(const path of goals)for(let i=Math.min(6,path.length-1);i>0;i--){
+  const c=path[i],route=w.nav.findNative(p.cell,c);if(route.status!=='ok'||route.path.length>9)continue;
+  const pos=WorldNavigation.gridToWorld(c.x,c.y);
+  const entities=Object.values(w.liveWorld.entities);
+  if(entities.some(e=>{const q=e.kind===4?gameplay.pos(e.key):e.kind===5?WorldNavigation.gridToWorld(...e.cell):null;return q&&Math.abs(q.x-pos.x)<33&&pos.y>q.y-81&&pos.y<q.y+16}))continue;
+  if(Object.values(w.liveWorld.drops||{}).some(d=>{const q=WorldNavigation.gridToWorld(...d.cell);return Math.abs(q.x-pos.x)<25&&Math.abs(q.y-pos.y)<31}))continue;
+  const screen=w.screen(c),canvas=document.getElementById('world'),rect=canvas.getBoundingClientRect();
+  if(screen.x<4||screen.y<4||screen.x>canvas.width-4||screen.y>canvas.height-4)continue;
+  const body=w.live.ownerRevision===null?{epoch,targets:[[c.x,c.y]]}:{epoch,actors:[{slot:0,generation:m.generation,target:[c.x,c.y]}]};
+  return {body,target:[c.x,c.y],start:[p.cell.x,p.cell.y],native_steps:route.path.length-1,x:screen.x*rect.width/canvas.width,y:screen.y*rect.height/canvas.height};
+ }throw Error('no bounded visible route');
+}'''
+UI_READY = '''()=>!!window.petReviveUI&&!!window.characterSelectionUI&&!!window.worldPreview&&!!window.gameplay'''
+UI_IDLE = '''()=>worldPreview.live.ready&&!worldPreview.live.pending.size&&!worldPreview.sim.updates.length&&!worldPreview.sim.player.action&&!worldPreview.sim.player.route.length'''
+
+
+class BoundedOpener:
+    def __init__(self, opener):
+        self.opener, self.end, self.remaining = opener, time.monotonic()+DEADLINE, 900
+
+    def open(self, *args, timeout=5, **kwargs):
+        require(self.remaining > 0 and time.monotonic() < self.end, 'HTTP/time budget exhausted')
+        self.remaining -= 1
+        return self.opener.open(*args, timeout=min(timeout, max(.1, self.end-time.monotonic())), **kwargs)
+
+
+class Run(menu.Run):
+    def __init__(self, out, source, head, old_hash, offline_epoch, close_epoch, zones, loaded_commit, loaded_sources):
+        super().__init__(out, source, head, old_hash, [], offline_epoch)
+        self.opener = BoundedOpener(self.opener)
+        self.budget = Budget()
+        self.close_epoch, self.prior_zones = close_epoch, zones
+        self.close_observation = self.baseline = self.planned = None
+        self.closed_epoch = self.plan_start = None
+        self.http_count = 0
+        self.report.update(tool='T266', read_only_service=True, target_resource=28, mode=0,
+            first_grant=False, exact_target_fee_verified=False, revived=False,
+            loaded_gateway_commit=loaded_commit, loaded_gateway_sha256=loaded_sources,
+            loaded_gateway_is_root_attestation=True, walks=[],
+            limits=['Only one normal login/slot1 selection, up to 12 player-only moves, one resource28 mode0 open/close and logout.',
+                    'Current map057 entity/cell required; historical119,108 is not used.',
+                    'Tax is a raw observed service ratio, not an exact fee, revive result, or payment permission.',
+                    'Root attests loaded process/lease separately. No SQL/process/console/log/capture or secret file reads.',
+                    'Original reward operation must remain byte-equivalent as canonical JSON; journal envelope revision may advance.',
+                    'No same-NPC delayed-wire-reply attribution, reconnect, pending-close, persistence or original Windows comparison claim.'])
+
+    def check_time(self):
+        require(time.monotonic() < self.opener.end, 'Run deadline exceeded')
+
+    def inspect(self, s):
+        owner(s, self.epoch)
+        audit(s, self.budget.moves, OPEN in self.budget.used, selected=self.stage != 'login')
+        if self.baseline is not None and s.get('ready') is True:
+            current = public_assets(s, self.epoch)
+            self.report['last_public'] = current  # Retain the changed assets before failing.
+            self.save()
+            assert_assets(self.baseline, current)
+        if hasattr(self, 'initial_receipt') and s.get('phase') == 'online' and s.get('ready') is True:
+            current_receipt = original_receipt(s)
+            self.report['original_receipt_last'] = current_receipt
+            require(digest(current_receipt) == digest(self.initial_receipt), 'Original public receipt changed')
+        return s
+
+    def capture_close(self, s):
+        zones = reward.current_close_identity(s, self.epoch, self.epoch)
+        self.close_observation = (self.epoch, self.epoch, zones)
+        self.report['owned_close_identity'] = dict(connection_epoch=self.epoch, last_public_epoch=self.epoch, zone_connections=zones)
+
+    def guard(self, route):
+        req = route.request
+        try:
+            self.check_time()
+            self.http_count += 1
+            require(self.http_count <= 1200, 'Browser HTTP budget exhausted')
+            body = req.post_data_json if req.method == 'POST' else None
+            path = urlsplit(req.url).path
+            require(permitted(req.method, req.url, self.static, self.stage, self.owned, body,
+                              self.identity, self.npc, self.request_id, self.planned), 'Request outside allowlist')
+            if req.method == 'POST':
+                require(not self.report['errors'], 'Previous browser error')
+                unchanged(self.source, self.head)
+                s = self.state()
+                if path == '/api/login':
+                    reentry.offline_preflight(s, self.offline_epoch)
+                    reward.validate_closed(s, self.close_epoch, self.offline_epoch-1, self.prior_zones)
+                else:
+                    self.inspect(s)
+                if path == '/api/characters/select':
+                    require(reentry.lobby(s, self.epoch, self.old_hash) == self.identity, 'Lobby changed')
+                if path in (OPEN, CLOSE, MOVE):
+                    require(target(s, self.epoch) == self.npc, 'Target changed')
+                    idle(s)
+                    if path == MOVE:
+                        require(s.get('pet_revive_service') == dict(service=None,pending=None,uncertain=False), 'Service is not idle')
+                        m = motion(s)
+                        require(m['target'] == self.plan_start, 'Planned starting position changed')
+                        actors = body.get('actors')
+                        if actors is not None:
+                            require(len(actors) == 1 and actors[0]['slot'] == 0
+                                    and type(actors[0]['generation']) is int and actors[0]['generation'] == m.get('generation'), 'Actor generation changed')
+                    else:
+                        require(near(s, self.npc), 'Range not proven')
+                        if path == OPEN:
+                            require(s.get('pet_revive_service') == dict(service=None,pending=None,uncertain=False), 'Prior service exists')
+                        else:
+                            received(s, self.epoch, self.npc, self.request_id)
+                if path == '/api/logout':
+                    self.capture_close(s)
+                self.budget.claim(path)  # Before forwarding, including unknown delivery.
+                if path == OPEN:
+                    self.request_id = body['request_id']
+                    self.report['open_intent'] = dict(body, mode=0)
+                if path == '/api/login':
+                    self.owned, self.report['ended_offline'] = True, False
+                    self.closed_epoch = None
+                self.report['requests'].append(dict(method='POST', path=path, stage=self.stage, body=copy(body)))
+                self.save()
+            elif path in reentry.READ_API:
+                self.report['requests'].append(dict(method='GET', path=path, stage=self.stage))
+            route.continue_()
+        except Exception:
+            self.report['errors'].append(dict(source='blocked_request', stage=self.stage))
+            route.abort()
+
+    def response(self, reply):
+        path = urlsplit(reply.url).path
+        if path in reentry.READ_API | POSTS:
+            self.report['responses'].append(dict(path=path, status=reply.status, stage=self.stage))
+        if reply.status >= 400 and path != '/favicon.ico':
+            self.report['errors'].append(dict(source='http_status', status=reply.status, stage=self.stage))
+        if reply.status == 200 and path in self.static and path != '/favicon.ico':
+            try:
+                name = 'web/index.html' if path == '/' else 'web/'+path.lstrip('/')
+                raw = reply.body()
+                require(len(raw) <= 128*1024*1024, 'Static HTTP response too large')
+                observed = hashlib.sha256(raw).hexdigest()
+                self.report['assets'][path] = observed  # Actual response bytes, not a disk substitute.
+                require(self.source.get(name) == observed, 'Served static bytes differ from frozen source')
+            except Exception:
+                self.report['errors'].append(dict(source='asset_fingerprint'))
+
+    def wait(self, predicate):
+        end = min(self.opener.end, time.monotonic()+40)
+        while time.monotonic() < end:
+            require(not self.report['errors'], 'Browser error; never retry')
+            s = self.state()
+            if self.stage == 'login' and s.get('epoch') == self.offline_epoch:
+                reentry.offline_preflight(s, self.offline_epoch)
+            else:
+                self.inspect(s)
+                if predicate(s):
+                    return s
+            self.page.wait_for_timeout(200)
+        raise AssertionError('Observation timed out; never resend')
+
+    def journal(self, epoch):
+        raw = creation.read_regular(observe.JOURNAL, 1024*1024)
+        op = journal_operation(json.loads(raw, object_pairs_hook=creation.unique_pairs), epoch)
+        return op, hashlib.sha256(raw).hexdigest()
+
+    def shot(self, name):
+        # Only this service panel; never world/login/config/other-player screenshots.
+        path = self.out/name
+        self.page.locator('#pet-revive-panel').screenshot(path=str(path), timeout=5000)
+        self.report['screenshots'].append(dict(file=name, sha256=hashlib.sha256(path.read_bytes()).hexdigest(), kind='pet_revive_panel_only'))
+
+    def normal(self):
+        before = self.state()
+        self.report['offline_preflight'] = reentry.offline_preflight(before, self.offline_epoch)
+        self.report['prior_close'] = reward.validate_closed(before, self.close_epoch, self.offline_epoch-1, self.prior_zones)
+        self.epoch = self.offline_epoch+1
+        self.report['ended_offline'] = True
+        self.closed_epoch = self.offline_epoch
+        self.initial_operation, raw_hash = self.journal(self.offline_epoch)
+        unselected_receipts(before)
+        self.report.update(original_reward_operation_sha256=digest(self.initial_operation), journal_sha256_before=raw_hash)
+        self.record('offline_before', before)
+        from playwright.sync_api import sync_playwright
+        self.playwright = sync_playwright().start()
+        self.browser = self.playwright.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless=True, timeout=15000, args=['--disable-background-networking'])
+        context = self.browser.new_context(viewport={'width':1440,'height':1100}, service_workers='block')
+        context.route('**/*', self.guard)
+        context.route_web_socket('**/*', lambda ws:(self.report['errors'].append(dict(source='blocked_websocket')), ws.close()))
+        self.report['browser'] = dict(version=self.browser.version)
+        self.page = context.new_page()
+        self.page.set_default_timeout(10000)
+        self.page.on('pageerror', lambda e:self.report['errors'].append(dict(source='pageerror', **safe_error(e))))
+        self.page.on('response', self.response)
+        self.page.goto(ORIGIN+'/')
+        self.page.wait_for_function(UI_READY)
+        self.stage = 'login'
+        self.click('#character-login', '/api/login')
+        waiting = self.wait(lambda s:s.get('phase') == 'selecting' and s.get('character_selection') is not None)
+        unselected_receipts(waiting)
+        self.identity = reentry.lobby(waiting, self.epoch, self.old_hash)
+        self.capture_close(waiting)
+        self.record('actual02_protected_identity', waiting)
+        self.page.wait_for_function('id=>characterSelectionUI.visible&&characterSelectionUI.valid&&characterSelectionUI.selection?.selection_id===id', arg=self.identity['selection_id'])
+        self.stage = 'select'
+        self.page.locator('#character-selection input[type="radio"][value="1"]').check()
+        with self.page.expect_response(lambda r:urlsplit(r.url).path == '/api/characters/select') as reply:
+            self.page.locator('#character-selection').get_by_role('button', name='进入游戏', exact=True).click()
+        require(reply.value.status == 200, 'Selection HTTP failed')
+        s = self.wait(lambda s:s.get('phase') == 'online' and s.get('ready') is True)
+        self.capture_close(s)
+        self.baseline = public_assets(s, self.epoch)
+        self.report['before_public'] = self.baseline
+        self.initial_receipt = original_receipt(s)
+        self.report['original_receipt_before'] = self.initial_receipt
+        self.save()
+        self.npc = target(s, self.epoch)  # No historical coordinates or substitute resource.
+        self.report['current_target'] = self.npc
+        self.stage = 'walk'
+        for step in range(MAX_MOVES+1):
+            self.check_time()
+            self.page.wait_for_function(UI_IDLE)
+            s = self.inspect(self.state())
+            require(target(s, self.epoch) == self.npc, 'Target disappeared or moved')
+            idle(s)
+            require(self.page.evaluate('()=>[worldPreview.live.motion.get(0).cell,worldPreview.live.motion.get(0).target].every(c=>worldPreview.nav.walkable({x:c[0],y:c[1]}))'), 'Reported endpoint blocked')
+            if near(s, self.npc):
+                break
+            require(step < MAX_MOVES, 'Movement limit reached')
+            plan = self.page.evaluate(PLAN, dict(epoch=self.epoch,npc=self.npc))
+            require(cell(plan['target']) and cell(plan['start']) and plan['target'] != plan['start']
+                    and plan['start'] == motion(s)['target'] and type(plan['native_steps']) is int
+                    and 1 <= plan['native_steps'] <= 8, 'Bounded plan differs')
+            self.planned = plan['body']
+            self.plan_start = plan['start']
+            self.report['walks'].append(copy(plan))
+            self.save()
+            with self.page.expect_response(lambda r:urlsplit(r.url).path == MOVE) as reply:
+                self.page.locator('#world').click(position=dict(x=plan['x'],y=plan['y']))
+            require(reply.value.status == 200, 'Movement outcome unknown')
+            self.wait(lambda s:s.get('pending') is None and motion(s)['target'] == plan['target'])
+            self.planned = None
+        self.report['before_open_public'] = public_assets(s, self.epoch)
+        self.report['range_proof'] = {k:copy(motion(s).get(k)) for k in ('slot','cell','target','position_valid','position_requires_resync')}
+        self.page.wait_for_function('v=>petReviveUI.world===gameplay.world&&worldPreview.live.epoch===v.epoch&&petReviveUI.world.entities[v.key]?.resource===28', arg=dict(epoch=self.epoch,key=self.npc['key']))
+        self.page.locator('#pet-revive-list').select_option(self.npc['key'])
+        self.stage = 'open'
+        self.click('#pet-revive-open', OPEN)
+        s = self.wait(lambda s:s.get('pet_revive_service', {}).get('service') is not None)
+        service = received(s, self.epoch, self.npc, self.request_id)
+        self.report['service'] = service
+        self.report['tax_observed'] = True
+        self.page.wait_for_function('s=>petReviveUI.world===gameplay.world&&JSON.stringify(petReviveUI.flow.service)===JSON.stringify(s)&&!document.getElementById("pet-revive-window").hidden&&document.getElementById("pet-revive-tax").textContent===`服务费率：${s.tax_ratio_raw}%（100% 为基础费用）`', arg=service)
+        self.shot('01-received-tax.png')
+        self.stage = 'close_service'
+        self.click('#pet-revive-close', CLOSE)
+        s = self.wait(lambda s:s.get('pet_revive_service') == dict(service=None,pending=None,uncertain=False))
+        self.page.wait_for_function('()=>document.getElementById("pet-revive-window").hidden&&petReviveUI.flow.service===null&&petReviveUI.flow.pending===null')
+        self.shot('02-closed-service.png')
+        self.report['after_public'] = public_assets(s, self.epoch)
+        self.report['original_receipt_after'] = original_receipt(s)
+        require(digest(self.report['original_receipt_after']) == digest(self.initial_receipt), 'Original online receipt changed')
+        assert_assets(self.baseline, self.report['after_public'])
+        audit(s, self.budget.moves, True, complete=True)
+        self.report['packet_counts_before_logout'] = selection.counters(s)
+        self.stage = 'logout'
+        self.click('#live-disconnect', '/api/logout')
+        ended = self.state()
+        self.report['closes'].append(reward.validate_closed(ended, *self.close_observation))
+        self.owned, self.report['ended_offline'] = False, True
+        self.closed_epoch = ended['epoch']
+        audit(ended, self.budget.moves, True, complete=True)
+        unselected_receipts(ended)
+        self.report['offline_public_operations_empty'] = True
+        self.record('normally_closed', ended)
+        final, raw_hash = self.journal(ended['epoch'])
+        self.report.update(original_reward_operation_sha256_after=digest(final), journal_sha256_after=raw_hash)
+        require(digest(final) == digest(self.initial_operation), 'Original reward operation changed')
+        paths = [r['path'] for r in self.report['requests'] if r['method'] == 'POST']
+        require(paths == ['/api/login','/api/characters/select']+[MOVE]*self.budget.moves+[OPEN,CLOSE,'/api/logout'], 'POST sequence differs')
+        require(any(r['path'] == '/api/events' and r['status'] == 200 for r in self.report['responses']), 'Actual SSE missing')
+        self.report.update(status='observed', assets_unchanged=True, original_reward_unchanged=True, tax_observed=True)
+
+    def cleanup(self):
+        # One T255 close budget, separate 35s cleanup allowance. Never take over
+        # a new epoch/retry/role or infer that offline means our close succeeded.
+        self.opener.end, self.opener.remaining = time.monotonic()+35, 8
+        current = self.state()
+        if not helper.is_offline(current):
+            self.capture_close(current)
+        require(self.close_observation is not None, 'No captured owned close identity')
+        def record(path):
+            self.report['requests'].append(dict(method='POST',path=path,stage='cleanup'))
+            self.save()
+        close = reward.cleanup_owned(self.opener, self.state, *self.close_observation, self.budget, record)
+        self.report['closes'].append(close)
+        self.owned, self.report['ended_offline'] = False, True
+        self.closed_epoch = self.epoch+1
+
+    def execute(self):
+        try:
+            self.normal()
+        except BaseException as error:
+            self.report.update(status='failed', failed_stage=self.stage, error=safe_error(error))
+        finally:
+            if self.owned:
+                self.stage = 'cleanup'
+                try:
+                    self.cleanup()
+                except BaseException as error:
+                    self.report.update(cleanup_error=safe_error(error), root_action_required=True)
+            for obj, method in ((self.browser,'close'),(self.playwright,'stop')):
+                if obj:
+                    try:
+                        getattr(obj,method)()
+                    except BaseException as error:
+                        self.report['errors'].append(dict(source='browser_cleanup', **safe_error(error)))
+            if self.closed_epoch is not None and hasattr(self, 'initial_operation'):
+                try:
+                    final, raw_hash = self.journal(self.closed_epoch)
+                    self.report.update(original_reward_operation_sha256_after=digest(final), journal_sha256_after=raw_hash)
+                    require(digest(final) == digest(self.initial_operation), 'Original reward operation changed')
+                    self.report['original_reward_unchanged'] = True
+                except BaseException as error:
+                    self.report.update(status='failed', reward_integrity_error=safe_error(error))
+            try:
+                unchanged(self.source, self.head)
+                require(all(hashlib.sha256(creation.read_regular(ROOT/('web/index.html' if p == '/' else 'web/'+p.lstrip('/')),128*1024*1024)).hexdigest() == h
+                            for p,h in self.report['assets'].items()), 'Loaded static bytes changed')
+                self.report.update(source_hashes_stable=True, assets_stable=True, source_sha256_end=self.source, commit_end=self.head)
+            except BaseException as error:
+                self.report.update(status='failed', source_hashes_stable=False, source_error=safe_error(error))
+            if not self.report['ended_offline'] or self.report['errors']:
+                self.report['status'] = 'failed'
+            self.report['finished_utc'] = datetime.now(timezone.utc).isoformat()
+            self.save()
+            print(json.dumps({k:self.report.get(k) for k in ('status','failed_stage','ended_offline','root_action_required')}))
+        return 0 if self.report['status'] == 'observed' else 1
+
+
+def fresh_output(value):
+    path = ROOT/value
+    require(not any(p.is_symlink() for p in (path,*path.parents)), 'Output symlink refused')
+    out = path.resolve()
+    require(out.parent == ROOT/'var' and re.fullmatch(r't266-pet-revive-read-[A-Za-z0-9_-]+', out.name)
+            and not out.exists(), 'Fresh dedicated var directory required')
+    return out
+
+
+def parser():
+    p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    for name in ('exclusive-root-lease','read-only-service','print-source-digest'):
+        p.add_argument('--'+name, action='store_true')
+    for name in ('source-commit','source-digest','loaded-gateway-commit','output'):
+        p.add_argument('--'+name)
+    for name in ('expected-offline-epoch','expected-close-epoch','expected-zone-connections'):
+        p.add_argument('--'+name, type=int)
+    return p
+
+
+def main(argv=None):
+    import sys
+    argv = list(sys.argv[1:] if argv is None else argv)
+    flags = [s.split('=',1)[0] for s in argv if s.startswith('--')]
+    require(len(flags) == len(set(flags)), 'Duplicate option refused')
+    args = parser().parse_args(argv)
+    if args.print_source_digest:
+        require(all(v in (None,False) for k,v in vars(args).items() if k != 'print_source_digest'), 'Digest cannot execute')
+        print(digest(hashes()))
+        return 0
+    require(args.exclusive_root_lease and args.read_only_service and args.output
+            and type(args.expected_offline_epoch) is int and args.expected_offline_epoch > 0
+            and type(args.expected_close_epoch) is int and args.expected_close_epoch > 0
+            and args.expected_zone_connections in (1,2), 'Explicit root lease/read-only/offline/close attestation required')
+    require(type(args.source_commit) is str and re.fullmatch('[0-9a-f]{40}',args.source_commit)
+            and type(args.source_digest) is str and re.fullmatch('[0-9a-f]{64}',args.source_digest), 'Frozen source identity required')
+    reward.close_identity(args.expected_close_epoch, args.expected_offline_epoch-1, args.expected_zone_connections)
+    source, head = hashes(), selection.commit()
+    require(head == args.source_commit and digest(source) == args.source_digest, 'Frozen source mismatch')
+    loaded = observe.loaded_gateway_sources(args.loaded_gateway_commit)
+    old_hash = reentry.pinned_creation()
+    out = fresh_output(args.output)
+    out.mkdir(exist_ok=False)
+    return Run(out,source,head,old_hash,args.expected_offline_epoch,args.expected_close_epoch,
+               args.expected_zone_connections,args.loaded_gateway_commit,loaded).execute()
+
+
+if __name__ == '__main__':
+    try:
+        raise SystemExit(main())
+    except Exception as error:
+        print(json.dumps(dict(status='failed', failed_stage='preflight', error=safe_error(error))))
+        raise SystemExit(1)

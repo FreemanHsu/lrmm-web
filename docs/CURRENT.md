@@ -30,9 +30,10 @@
 ## 活跃任务和下一步
 - root：T254首次奖励、被动重登、选中存档字段这一限定闭环验收完成；F07仍部分支持，合法重复/部分失败/长时效/实际复活等范围保留。永久禁止重跑首次领取工具。
 - T263独立证据审查已交付并由root验收；只支持三报告归档范围，未补造原始SQL行或进程加载证明。
-- T264工具已root完整审查、复跑21 mocks、三交付SHA一致。当前GET仍offline6/close5/worldnull，60项gateway磁盘字节与loaded3041一致；b676c51实际01在02:16:38–42 UTC完整传输且正常console退出，但identity_rejected，未取得库身份；原失败已归档。T264子任务只补离线白名单诊断，未改变校验条件，待root再审。
+- T264工具已root完整审查、复跑21 mocks、三交付SHA一致。当前GET仍offline6/close5/worldnull，60项gateway磁盘字节与loaded3041一致；b676c51实际01在02:16:38–42 UTC完整传输且正常console退出，但identity_rejected，未取得库身份；原失败已归档。诊断版398bee1实际02正常退出但discovery/process_identity/ordinal-1拒绝；root发现诊断新增tuple.index旧Python兼容疑点，T264离线修复及固定异常类别诊断，不能据此推断01同因。两次均未取得库身份，原报告保留。
 - T265原资源实现经root复核10源/13窗口及7unit+10assets通过，公共web缓存和manifest已更新四NPC。T267四资源实际离线Chrome480像素检查通过，root200源/4图复核，evidence/t267-npc-browser-01；1348/1420类型冲突继续保留。
-- T266准备专用角色对NPC28的正常UI只读服务实服harness，独占新browser/unit/任务记录，不获联网操作权；不发送9F或消费。
+- T266正常UI只读服务工具已root完整审查并复跑36 mocks、4交付SHA核验；T269独审发现的HTTP实际字节来源及离线receipt阶段问题已修。尚未执行实服，不发送9F或消费。
+- T270研究收回8C的纯确认器，候选实现/unit暂放var/t270-recall-work，正式源码冻结到root完成T266为止；无联网操作权。
 - T268修复三项历史缓存清单漂移，未改生成文件；79项清单当前字节均匹配，证据已归档。
 - root后续顺序审查T264/T266，必要检查后再调度实际只读服务。powf依赖libm.so.6:GLIBC_2.0、转换依赖libgcc_s.so.1:GCC_3.0；SONAME不是实际库路径或版本，精确收费/FPU仍未证，无9F。
 - 来源分别记录原奖励3041、观察ade5307、最终SQL工具23bc840；T251原30分钟有效期已不作为未来操作凭据，不因文档验收而重登或重读SQL。
