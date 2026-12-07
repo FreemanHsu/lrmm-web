@@ -46,7 +46,7 @@ def sha(path):
 
 def hashes():
     result = first.hashes()
-    for name in (*OWN, BASELINE, VERIFICATION):
+    for name in (*OWN, BASELINE, VERIFICATION, 'scripts/check_skill_allocation_recovery.sh'):
         result[name] = sha(ROOT / name)
     require(result[BASELINE] == BASELINE_SHA, 'Pinned T436 reentry changed')
     return result

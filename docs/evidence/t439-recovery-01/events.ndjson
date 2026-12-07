@@ -1,0 +1,14 @@
+{"id": 3, "type": "phase", "epoch": 78, "bridge_ms": 2076234108.07725, "phase": "login", "retry": 0}
+{"id": 6, "type": "phase", "epoch": 78, "bridge_ms": 2076234108.503208, "phase": "reconnecting", "retry": 1, "attempt": 1}
+{"id": 9, "type": "phase", "epoch": 79, "bridge_ms": 2076235147.895958, "phase": "login", "retry": 1}
+{"id": 12, "type": "phase", "epoch": 79, "bridge_ms": 2076235148.343875, "phase": "reconnecting", "retry": 2, "attempt": 2}
+{"id": 15, "type": "phase", "epoch": 80, "bridge_ms": 2076237205.483125, "phase": "login", "retry": 2}
+{"id": 18, "type": "phase", "epoch": 80, "bridge_ms": 2076237205.948, "phase": "reconnecting", "retry": 3, "attempt": 3}
+{"id": 21, "type": "phase", "epoch": 81, "bridge_ms": 2076241260.2055, "phase": "login", "retry": 3}
+{"id": 24, "type": "phase", "epoch": 81, "bridge_ms": 2076241260.674833, "phase": "reconnecting", "retry": 4, "attempt": 4}
+{"id": 27, "type": "phase", "epoch": 82, "bridge_ms": 2076249317.66525, "phase": "login", "retry": 4}
+{"id": 30, "type": "phase", "epoch": 82, "bridge_ms": 2076249318.153791, "phase": "reconnecting", "retry": 5, "attempt": 5}
+{"id": 33, "type": "phase", "epoch": 83, "bridge_ms": 2076257375.0615, "phase": "login", "retry": 5}
+{"id": 36, "type": "phase", "epoch": 83, "bridge_ms": 2076257375.55875, "phase": "reconnecting", "retry": 6, "attempt": 6}
+{"id": 39, "type": "phase", "epoch": 83, "bridge_ms": 2076257375.681083, "phase": "failed", "retry": 6}
+{"id": 42, "type": "phase", "epoch": 84, "bridge_ms": 2076257464.596083, "phase": "offline", "retry": 6}

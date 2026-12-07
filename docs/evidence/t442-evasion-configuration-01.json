@@ -1,0 +1,148 @@
+{
+  "tool": "T442",
+  "schema_version": 1,
+  "configuration_profile": "evasion-skill-1-level-1-configuration-v1",
+  "status": "configuration_observed",
+  "read_only": true,
+  "queries": [
+    "SELECT COALESCE(d.skill_index,-1),COALESCE(d.level,-1),COALESCE(d.consumedMp,-1),COALESCE(d.maxTargetDistance,-1),COALESCE(d.targetRange,-1),COALESCE(d.requireSP,-1),COALESCE(d.continuityTime,-1),COALESCE(d.coolTime,-1),COALESCE(p.skillIndex,-1),COALESCE(p.targetRangeClass,-1),COALESCE(p.positiveEffect,-1),COALESCE(p.effectIndex,-1),COALESCE(p.effectingStat,-1),COALESCE(LENGTH(p.targetClass),-1),COALESCE(ASCII(SUBSTRING(CAST(p.targetClass AS BINARY),1,1)),-1),COALESCE(ASCII(SUBSTRING(CAST(p.targetClass AS BINARY),2,1)),-1),COALESCE(ASCII(SUBSTRING(CAST(p.targetClass AS BINARY),3,1)),-1),COALESCE(ASCII(SUBSTRING(CAST(p.targetClass AS BINARY),4,1)),-1),COALESCE(ASCII(SUBSTRING(CAST(p.targetClass AS BINARY),5,1)),-1),COALESCE(ASCII(SUBSTRING(CAST(p.targetClass AS BINARY),6,1)),-1),COALESCE(ASCII(SUBSTRING(CAST(p.targetClass AS BINARY),7,1)),-1),COALESCE(ASCII(SUBSTRING(CAST(p.targetClass AS BINARY),8,1)),-1),COALESCE(LENGTH(p.pkTargetClass),-1),COALESCE(ASCII(SUBSTRING(CAST(p.pkTargetClass AS BINARY),1,1)),-1),COALESCE(ASCII(SUBSTRING(CAST(p.pkTargetClass AS BINARY),2,1)),-1),COALESCE(ASCII(SUBSTRING(CAST(p.pkTargetClass AS BINARY),3,1)),-1),COALESCE(ASCII(SUBSTRING(CAST(p.pkTargetClass AS BINARY),4,1)),-1),COALESCE(ASCII(SUBSTRING(CAST(p.pkTargetClass AS BINARY),5,1)),-1),COALESCE(ASCII(SUBSTRING(CAST(p.pkTargetClass AS BINARY),6,1)),-1),COALESCE(ASCII(SUBSTRING(CAST(p.pkTargetClass AS BINARY),7,1)),-1),COALESCE(ASCII(SUBSTRING(CAST(p.pkTargetClass AS BINARY),8,1)),-1),(SELECT COUNT(*) FROM (SELECT skill_index FROM S_Data.s_SkillData WHERE skill_index=1 AND level=1 LIMIT 2) dc),(SELECT COUNT(*) FROM (SELECT skillIndex FROM S_Data.s_SkillProperty WHERE skillIndex=1 LIMIT 2) pc) FROM (SELECT skill_index,level,consumedMp,maxTargetDistance,targetRange,requireSP,continuityTime,coolTime FROM S_Data.s_SkillData WHERE skill_index=1 AND level=1 LIMIT 2) d CROSS JOIN (SELECT skillIndex,targetRangeClass,positiveEffect,effectIndex,effectingStat,targetClass,pkTargetClass FROM S_Data.s_SkillProperty WHERE skillIndex=1 LIMIT 2) p;"
+  ],
+  "maximum_console_logins": 1,
+  "game_actions": false,
+  "service_process_access": false,
+  "runtime_loaded_verified": false,
+  "live_service_verified": false,
+  "skill_execution_verified": false,
+  "observation_scope": "database_snapshot_only_not_runtime_memory",
+  "queries_sha256": [
+    "dd79ccbc21dcbce57de98f0cecb3b630ab8d227ab78f6156efd2dee2e88733ca"
+  ],
+  "original_schema_sha256": {
+    "s_SkillData.frm": "9f4bf2563f0bf8269510253dc9993031daaade0ff3ae376fbe3ebc32900c0835",
+    "s_SkillProperty.frm": "3cf2b4ec7c827d37cd1ec66daec5b8824086071c7418fdd8fc0e5136dcecdb60"
+  },
+  "packet_success_verified": false,
+  "persistence_verified": false,
+  "source_digest": "9890b687ef7663327ffbe98488075a566f4b9433f4f4a163bc79e4eb3cd148cb",
+  "source_sha256_start": {
+    "tools/check_evasion_configuration.py": "00b8bcb44471ffe2a84072e2f7e7db267e3ef2857a8de37d9bac9e50d707020d",
+    "tests/unit/test_evasion_configuration.py": "ce5be763214a76deffa1597f31e3ac781ff5bfe53c20fa6ae214a2e350d1f315",
+    "docs/tasks/T442-evasion-configuration.md": "94214ce1be818a2109e934eb584f8066a94985eba71ace7b87b8c65bc2eb85ab",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "tools/run_revive_math_probe.py": "6f16759e4a3454e92e27f4caa4e8ee08a350cdddfbbff419affcce2f35af0777",
+    "tools/starter_reward_save_model.py": "e35105940689fd4e7afeb771e0dcccb39e49e470f9019a3fba42a01d3f565861"
+  },
+  "tool_disk_commit_attested": "e85084e5fd512f8d4177e7059295f189f9eeb4b6",
+  "gateway_loaded_commit_attested": "6ac6e91c2d0ac6c9be04bc3b5f5cd08039cd3a9a",
+  "gateway_pid_attested": 15456,
+  "exclusive_root_lease_attested": true,
+  "console_logged_in": true,
+  "console_logged_out": true,
+  "observed_start_utc": "2026-12-07T13:34:55.292046+00:00",
+  "offline_before": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 77,
+    "retry": 0,
+    "transport": {
+      "last_close": {
+        "epoch": 76,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    },
+    "world": null
+  },
+  "offline_before_console": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 77,
+    "retry": 0,
+    "transport": {
+      "last_close": {
+        "epoch": 76,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    },
+    "world": null
+  },
+  "configuration_read_start_utc": "2026-12-07T13:34:55.374048+00:00",
+  "configuration": {
+    "schema_version": 1,
+    "profile": "evasion-skill-1-level-1-configuration-v1",
+    "skill": 1,
+    "level": 1,
+    "skill_data": {
+      "skill_index": 1,
+      "level": 1,
+      "consumedMp": 7,
+      "maxTargetDistance": 8,
+      "targetRange": 0,
+      "requireSP": 3,
+      "continuityTime": 3000,
+      "coolTime": 5000
+    },
+    "skill_property": {
+      "skillIndex": 1,
+      "targetRangeClass": 0,
+      "positiveEffect": 1,
+      "effectIndex": 1,
+      "effectingStat": 0,
+      "targetClass": "t1110000",
+      "pkTargetClass": "t1110000"
+    },
+    "bounded_row_counts": {
+      "skill_data": 1,
+      "skill_property": 1
+    }
+  },
+  "configuration_read_end_utc": "2026-12-07T13:34:57.973498+00:00",
+  "offline_after": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 77,
+    "retry": 0,
+    "transport": {
+      "last_close": {
+        "epoch": 76,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    },
+    "world": null
+  },
+  "source_sha256_end": {
+    "tools/check_evasion_configuration.py": "00b8bcb44471ffe2a84072e2f7e7db267e3ef2857a8de37d9bac9e50d707020d",
+    "tests/unit/test_evasion_configuration.py": "ce5be763214a76deffa1597f31e3ac781ff5bfe53c20fa6ae214a2e350d1f315",
+    "docs/tasks/T442-evasion-configuration.md": "94214ce1be818a2109e934eb584f8066a94985eba71ace7b87b8c65bc2eb85ab",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "tools/run_revive_math_probe.py": "6f16759e4a3454e92e27f4caa4e8ee08a350cdddfbbff419affcce2f35af0777",
+    "tools/starter_reward_save_model.py": "e35105940689fd4e7afeb771e0dcccb39e49e470f9019a3fba42a01d3f565861"
+  },
+  "observed_end_utc": "2026-12-07T13:34:57.993728+00:00"
+}
