@@ -120,3 +120,5 @@ PY
 ```
 
 Root实施：重验上述4源SHA及9机器窗，entry.map_entry加入record97:u16LE真实字段。8个entry测试通过，包含非零/65535/端序/邻79与nickname隔离；T395实际66离线回放0。运行PID80279仍loaded2f19f85，不能将离线回放写成新代码实服执行。
+
+后续root默认回归3231Python/102.246s+全部默认Node/地图/轨迹通过，无资源跳过；docs/evidence/t396-regression.json。仅关闭自有offline54旧网关，正常启动85268/父85261/session55913，loaded ec29cd8/76Python指纹相符，fresh offline54/close null；尚未在新进程入图。

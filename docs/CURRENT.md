@@ -5,8 +5,8 @@
 ## 仓库、运行与单一操作权
 
 - 主库/唯一集成位置 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，main保留143063a，无remote/适用AGENTS。当前HEAD/未提交改动以Git为准；最近add92a8归档真实装备穿脱，e593c10修验收完整槽范围，b2a6999驱动，007d1e4运行/清理，2f19f85生产接线。
-- 自有网关**PID80279/父80184/session41464**，cwd主库，仅回环http://127.0.0.1:18800；**实际loaded 2f19f8560649cf1941a542b849235f69803d6bbc，76 Python文件逐字核**。证明[evidence/t390-loaded-runtime.json](evidence/t390-loaded-runtime.json)。后续工具/文档提交不改变loaded事实。
-- 最近真实状态T395-01：**offline54/retry0/world=null/connected=false/ready=false，last_close53 complete（login/manager/zone），zone_connections0**。下一操作仍须fresh GET。原72437/72427已退出，旧session19552 exit143；五端口无监听后新启动。首轮端口普通bind的TIME_WAIT阻止已解释，未停未知进程。
+- 自有网关**PID85268/父85261/session55913**，cwd主库，仅回环http://127.0.0.1:18800；**实际loaded ec29cd8d1c8261a08d0a11f441401d4375c3c0fa，76 Python文件逐字核**。证明[evidence/t396-loaded-runtime.json](evidence/t396-loaded-runtime.json)。后续工具/文档提交不改变loaded事实。
+- 最近运行状态T396启动：**offline54/retry0/world=null/connected=false/ready=false，last_close=null（fresh启动），zone_connections0**。旧T395正常close53已归档，不是新进程的last_close。下一操作仍须fresh GET。旧80279仅在fresh核offline54/close53后停止，session41464 exit143，start.sh清理其SSH；五回环端口可用才正常启动新进程。未停未知进程。
 - root唯一游戏/SQL/console/进程/cache操作权；当前无在线角色。**root保留arlen1707槽0下一受伤药水验证操作权**；T394只读保存、T395正常重登均已结束，不能并行同账号。子agent全部仅离线。
 - 正常启动 `LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`；配置与缓存可用，无Windows运行依赖；不公开服务、不重复迁移。
 
@@ -40,9 +40,11 @@
 
 - **T394 root已完成真实只读保存核对**：工具baff88f/loaded2f19f85，8固定SELECT、18次offline52/close51核验、console退出。31物品全部槽/数量/附加/归属与角色GP/HP/MP/位置等所选字段匹配，9004 duration0匹配；其它duration原值留证不解释，不证明宠物SQL/derived maxHP/崩溃耐久。[原报告](evidence/t394-equipment-save-02.json)，SHA e9f9c0b9b5649900c5a3050fef2e9bbebf8bf68c1b6e903cd70c99dc33e08d88；01预检失败零SQL保留。root核313开始/结束源码SHA。
 - **T395-01自动报告仍failed**：仅login/select/logout，入图后HP+66导致严格相等检查停止，正常offline54。root核119源码、已有capture中66 HP37609→BD030a2b93 HP37675，因而**有限装备正常重登相符**：9004完整附加/槽6、19空、GP与非计时物品字段/八宠原始record均一致；不把HP变化归因于未研究的特定算法。9项时效减少保留未解释；正常bag/reload未到达，不声称新增这两步验收，复用T392成功证据。[原失败与独立主审](evidence/t395-equipment-reentry-01/README.md)。不为截图重复装备或重登。
-- **T396已停写，root实施入图free_points**：原服66 record97:u16LE与BC03同XHERO+0xb6，原Windows同client+0x312。root重验4源SHA/9机器窗；entry.py已加真实读取，非零/端序/邻字段回归8通过。T395实际66离线回放为0；该代码尚未加载到PID80279，不能声称实服已运行新解析器。现默认回归待运行。
-- **T397 / t397_injured_potion 离线文档交付中**：仅docs/tasks/T397-injured-potion.md，复用旧HP药水真实成功/断线/SQL证据，准备自然受伤时单瓶3704净回血缺口；不访问实服/凭据，不改生产。root独占生产/总状态/验收与真实操作。
-- 无任务worktree；T394/T395工具已集成，当前生产改动仅T396，历史loaded仍2f19f85。下一步完成T396回归并归档，受伤药水单瓶正常入口验证，复用已有地图/移动/恢复证据；不把阶段报告当审批。
+- **T396已停写，root实施入图free_points**：原服66 record97:u16LE与BC03同XHERO+0xb6，原Windows同client+0x312。root重验4源SHA/9机器窗；entry.py已加真实读取，非零/端序/邻字段回归8通过。T395实际66离线回放为0；默认3231Python/102.246s、全部默认Node/地图/轨迹通过，无资源跳过，日志var/t396-default-regression.log；已loaded新PID85268，尚无新进程真实入图。
+- **T397 已交付停写**：仅docs/tasks/T397-injured-potion.md，复用旧HP药水真实成功/断线/SQL证据，准备自然受伤时单瓶3704净回血缺口；不访问实服/凭据，不改生产。root独占生产/总状态/验收与真实操作。
+- **T398 / t398_injured_potion_driver 活跃离线**：独占新增tools/check_injured_potion.py、tests/unit/test_injured_potion_driver.py、docs/tasks/T398-injured-potion-driver.md；正常登录/选角/单瓶受伤3704/退出，fresh发送前HP与全源、单次84双确认，不重复旧故障/保存操作。新网关fresh启动参数由root核。
+- **T399 / t399_growth_allocation 活跃离线**：独占新增docs/tasks/T399-growth-allocation.md，必要时新tools/research_growth_allocation.py；只查原成长按钮BB/BC分配的具体阻碍，不接实服/生产。
+- 无任务worktree；T394/T395工具已集成，当前生产修复T396已loaded。下一步主审单瓶药水driver并实际验证，复用既有地图/移动/恢复证据；成长分配证据足够即实施，不把阶段报告当审批。
 
 ## 授权与里程碑清理
 
