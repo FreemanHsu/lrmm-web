@@ -1,0 +1,28 @@
+{
+  "tool": "T475-root-verification",
+  "status": "selected_fields_verified",
+  "report_sha256": "532f604fe73cbd3b37db78323dc7dbd344fe3c42c664c29cb08ae667ea8f72d7",
+  "source_commit": "34ccc67f133aa18e2c728ee6c1f6cb7a7cb5b4e2",
+  "source_count": 26,
+  "one_fresh_console_session": true,
+  "fixed_queries": 11,
+  "normal_console_logout": true,
+  "offline_epoch": 106,
+  "normal_close_epoch": 105,
+  "checks": {
+    "storage_state": 3,
+    "empty_item_storage": true,
+    "stored_gold": 4200000000,
+    "pocket_slot3_item": 5904,
+    "pocket_slot3_count": 1,
+    "pocket_selected_attributes_zero": true,
+    "character_gold": 9000,
+    "identity_and_counts_stable": true
+  },
+  "limits": [
+    "selected fields only, not full save or pet storage SQL",
+    "no new gameplay or SQL write",
+    "no crash durability, server atomicity or cross-character run",
+    "T47501 failed logout retained; later console prompt cannot change its status"
+  ]
+}

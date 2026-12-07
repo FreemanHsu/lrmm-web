@@ -26,13 +26,14 @@
 
 ## 当前任务和下一步
 
-- **T475活跃**：树`/Users/jun/.codex/worktrees/t475/lrmm-web`，分支`codex/t475-storage-save`。初版09d0f4b→cb5b1a4已集成/18单测通过，实际01共11次fresh console登录约30秒，最后logout超时，未产出comparison。正在改一次fresh console会话内固定11 SELECT、逐步offline/source及schema/identity校验、即时保存脱敏样本；不接受未知已有shell、不重试。原因疑似getty频率限制但未证。root审查后在offline106执行新固定只读核验。
+- **T475所选存档字段已验收并清理任务树**：09d0f4b→cb5b1a4、a496648→34ccc67，43相关离线项通过；实际02单fresh console执行固定11 SELECT，全部正常退出，26源/Git逐字核验。store_state3/空物品库/存金4200000000、专用bag3普通5904×1/GP9000与T471/T474一致，身份/计数前后一致，offline106保持。证据evidence/t475-storage-save-02.json及t475-root-verification-02.json；01失败原样保留。只证明所选字段，不含宠物SQL、完整存档/崩溃/原子性。
+
 - **T477活跃**：树`/Users/jun/.codex/worktrees/t477/lrmm-web`，分支`codex/t477-storage-deposit-recovery`，基线cb5b1a4。限定一个新UUID普通5904存入，production F8目标单证后abort自有zone并raise，自动重入、新68+明确08/详情只核当前资产，旧收据unconfirmed/prior_session不补ACK，晚timer无重发，最后正常下线且物品留库。尚无实际新请求；不得自动取回作为补偿。T476切点依据见tasks/T476-storage-recovery-boundary.md。
-- root负责两任务集成/证据/实服顺序；当前仍优先收束仓库保存及未决恢复，然后进入下一可玩完整功能。购买扩容、其他物品/堆叠、宠物/金币仓库及完整功能矩阵范围仍待，不能随本次代码清理标完成功能。
+- root负责T477集成/证据/实服顺序；当前仓库所选保存已通过，继续未决恢复，然后进入下一可玩完整功能。购买扩容、其他物品/堆叠、宠物/金币仓库及完整功能矩阵范围仍待，不能随本次代码清理标完成功能。
 
 ## 本里程碑清理
 
-T461/T462/T464/T465/T466/T467/T470/T471/T473/T474共10树及对应临时分支、附件已清理。13个原提交与集成提交完整binary补丁逐字等价，所有独有提交均有对应集成；十树干净、无untracked或ignored独有产物。bundle已验证归档`var/milestone-archives/t474/accepted-task-branches.bundle`；证据evidence/t474-worktree-cleanup.json。保留main、主集成、活跃T475/T477。子任务代码成果验收不等于尚未实服的扩容/购买等功能验收。
+T461/T462/T464/T465/T466/T467/T470/T471/T473/T474共10树及对应临时分支、附件已清理。13个原提交与集成提交完整binary补丁逐字等价，所有独有提交均有对应集成；十树干净、无untracked或ignored独有产物。bundle已验证归档`var/milestone-archives/t474/accepted-task-branches.bundle`；证据evidence/t474-worktree-cleanup.json。随后T475保存有限里程碑也已清1树/分支/附件，两提交patch等价、无独有产物、bundle验证，evidence/t475-worktree-cleanup.json。当前只保留main、主集成、活跃T477。子任务代码成果验收不等于尚未实服的扩容/购买等功能验收。
 
 ## 当前角色与资产
 
