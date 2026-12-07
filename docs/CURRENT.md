@@ -10,11 +10,11 @@
 
 T553实际dbca784ebdb58a9390b978ce13f33186cd84ab0d，直接production session154一次新3704×1购买，真实85槽12从2→3单证（尚无BE、钱包仍9100）后断开自有zone，唯一自动155重入66/六67/68确认钱包4100/槽12×3；旧model/cache/last/world收据始终unconfirmed，prior_session=true，不由新快照补ACK。观察3212.863ms无重发，normalclose155→offline156/retry1/zerozone。单9D、单9B、两69、零72，原13槽除目标count外/六宠/装备/成长/技能/任务保持。root核67来源全部与提交一致、原85/新66和68/事件/资产及关闭，evidence/t553-root-verification.json与t553-stack-purchase-recovery-01。wrapper20529 exit0、自有SSH转发清理，五端口18800/34005/33286/33167/33168 free；无HTTP gateway/在线role/SQL。registry156ready，var/t553-root-lease.json released；当前输入evidence/t553-offline-final-state.json（SHA见根证），旧153非当前。
 
-slot2 1707120702/type0；154/155实际66均确认057/[86,90]。lv6 HP22/22 MP15、自由点24/SP1/技能1lv1已分4；六口袋宠0..5，无出战宠/装备/任务。钱包4100；仓库GP4199989900和容量60/60/空物品宠物为T552最近实际F8，T553未重开仓库，不冒称新目录；下一SQL核当前保存。两余额预期和4199994000。
+slot2 1707120702/type0；154/155实际66均确认057/[86,90]。lv6 HP22/22 MP15、自由点24/SP1/技能1lv1已分4；六口袋宠0..5，无出战宠/装备/任务。钱包4100；仓库GP4199989900和容量60/60/空物品宠物为T552最近实际F8，T553未重开仓库，不冒称新目录；T554已核当前selected保存一致。两余额预期和4199994000。
 
 原槽0:8326×1、1:8593×99、2:8115×10、3:5904、4:5905、5:5906、6:5907、7/8:5908各1、9/10:5909各1、11:5910保持；槽12普通3704×3、五附加字段0，首空13。完整最新public取T553报告before_normal_close.state。
 
-已执行UUID：T552取款dbb3a694-c0c0-41a1-9727-1e3acbb54858、购买762707b4-e27d-45d1-a3ec-23aa27088e72；T553购买97ca6759-7919-4f58-af22-36733805972a。均禁止重发或补偿。T553旧购买收据不能改成confirmed。宠物永久serial最新SQL仍T541六口袋7716543578150952967..972（宠5为972），charserial7716523971272904706；本轮T554已在2aee38d上一次freshconsole执行11固定SELECT并正常退出；29来源current/Git、13次registry156字节守卫、全部数字行根重验通过，evidence/t554-root-verification.json。最终selected保存钱包4100、store4199989900/state5、13槽（3704×3/serial0合法）、六宠永久serial与位置/resource、空库一致，不声称全成长/原子性，也不补旧购买ACK。主角slot0/slot1均未操作，历史状态见前述接力文件。
+已执行UUID：T552取款dbb3a694-c0c0-41a1-9727-1e3acbb54858、购买762707b4-e27d-45d1-a3ec-23aa27088e72；T553购买97ca6759-7919-4f58-af22-36733805972a。均禁止重发或补偿。T553旧购买收据不能改成confirmed。宠物永久serial最新T554 SQL与T541一致六口袋7716543578150952967..972（宠5为972），charserial7716523971272904706；本轮T554已在2aee38d上一次freshconsole执行11固定SELECT并正常退出；29来源current/Git、13次registry156字节守卫、全部数字行根重验通过，evidence/t554-root-verification.json。最终selected保存钱包4100、store4199989900/state5、13槽（3704×3/serial0合法）、六宠永久serial与位置/resource、空库一致，不声称全成长/原子性，也不补旧购买ACK。主角slot0/slot1均未操作，历史状态见前述接力文件。
 
 ## 已验子范围与待验
 
@@ -28,6 +28,10 @@ T553 /Users/jun/.codex/worktrees/t553/lrmm-web、codex/t553-stack-purchase-recov
 
 T554 /Users/jun/.codex/worktrees/t554/lrmm-web、codex/t554-purchase-save-observation：9533ffd→bc2f15c已集成，agent停工。固定11SELECT/单freshconsole/零retry，仅选定身份、钱包/storeGPstate、13物品字段、六宠serial与空库。root已绑定实际T553/offline156/count3执行通过，command34274 exit0/11 SELECT/正常console退出，var/t554-root-lease.json released。绝不写DB或用SQL补旧ACK；已核补丁等价并归档bundle，清树、分支及附件。
 
-T555 /Users/jun/.codex/worktrees/t555/lrmm-web、codex/t555-service-npc-appearance：0c11fdd未集成、待验收，agent停工。两已用服务NPC84→np004/90→np044原外观，29离线专项通过（agent结果，root尚未重建/浏览器验收），旧5NPC导出不变。独有20文件已root核manifest8625547b...并复制var/milestone-archives/t555/source-assets，原树保留。经济恢复/SQL验收后顺序集成、根专项/正常缓存构建及浏览器/实图核验，不改服务规则。
+T555 /Users/jun/.codex/worktrees/t555/lrmm-web、codex/t555-service-npc-appearance：0c11fdd→1148754已集成、待视觉验收，agent停工。两服务NPC84→np004/90→np044原外观；root29专项通过（8 unit/21 assets，无skip），已独占定向重建web正常缓存并更新assets-manifest，旧5NPC完整actor/PNG保持，evidence/t555-root-cache-build.json。20独有文件已复制核验var/milestone-archives/t555/source-assets，原树保留。尚无新Chrome/实服视觉结论。
 
-每里程碑核停止/完整binary patch等价及精确独有提交/无独有未存成果，归档必要var和verified Git bundle后清树/临时分支/附件；保留main、root、活跃/待验/用户分支。T552已清，evidence/t552-worktree-cleanup；T553/T554已清，见evidence/t553-554-worktree-cleanup；当前仅保留root及待验T555树，不重建旧树，不推送或重写历史。
+T556 /Users/jun/.codex/worktrees/t556/lrmm-web、codex/t556-service-npc-browser：基线1148754，活跃。仅新tests/browser/test_service_npc_art_offline.py、tests/unit/test_service_npc_browser_driver.py、tasks/T556-service-npc-browser.md。离线准备正常GameplayUI.sprite的两NPC原帧时钟/锚点像素Chrome工具；无真实操作/浏览器/共享缓存权，root执行。
+
+T557 /Users/jun/.codex/worktrees/t557/lrmm-web、codex/t557-service-npc-live：基线1148754，活跃。仅新tests/browser/test_service_npc_live.py、tests/unit/test_service_npc_live_driver.py、tasks/T557-service-npc-live.md。准备真实正常UI单次登录slot2/正常鼠标拖动相机看84/90/刷新零POST/正常退出；root执行。预计fresh156→157→158，当前仍156未执行。不移动、不打开服务或经济操作；复用T552实际75及T553恢复，不重复已验流程。
+
+每里程碑核停止/完整binary patch等价及精确独有提交/无独有未存成果，归档必要var和verified Git bundle后清树/临时分支/附件；保留main、root、活跃/待验/用户分支。T552已清，evidence/t552-worktree-cleanup；T553/T554已清，见evidence/t553-554-worktree-cleanup；当前保留root、待验T555及活跃T556/T557树，不重建旧树，不推送或重写历史。

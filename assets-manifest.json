@@ -1,5 +1,5 @@
 {
-  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95. Includes map130 static original resources with explicitly offline preview coordinates. Avatar catalog now requires hair-layer4-v2; includes conditional ordinary type0 empty equipment/head8569. Obsolete wrong-layer packs are not exported by this manifest. Includes reviewed NPC383 np028 with NPC namespace, original -7 placement and 3s cycle pause. Includes reviewed NPC16/17/28 np003 with separate resource identities and 3800ms logical cycles; service authorization is independent. Four registered worlds now include verified optional region/static-label metadata; map057 retains its 108-byte opaque suffix. Runtime dynamic-region acceptance is recorded separately. Includes original map130 observed monster resources 1–5 and 204–206; default INA timing remains an explicit visual limitation. Includes pinned fixed self-evasion ef413 native RGB565 OR/16-bit overflow and original WAV88; authoritative state lifetime remains separate.",
+  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95. Includes map130 static original resources with explicitly offline preview coordinates. Avatar catalog now requires hair-layer4-v2; includes conditional ordinary type0 empty equipment/head8569. Obsolete wrong-layer packs are not exported by this manifest. Includes reviewed NPC383 np028 with NPC namespace, original -7 placement and 3s cycle pause. Includes reviewed NPC16/17/28 np003 with separate resource identities and 3800ms logical cycles; service authorization is independent. Four registered worlds now include verified optional region/static-label metadata; map057 retains its 108-byte opaque suffix. Runtime dynamic-region acceptance is recorded separately. Includes original map130 observed monster resources 1–5 and 204–206; default INA timing remains an explicit visual limitation. Includes pinned fixed self-evasion ef413 native RGB565 OR/16-bit overflow and original WAV88; authoritative state lifetime remains separate. Includes original NPC84 np004 (16 steps/3800ms) and NPC90 np044 (23 steps/4150ms); service authorization unchanged.",
   "files": {
     "animations.js": {
       "bytes": 464744,
@@ -97,6 +97,14 @@
       "bytes": 1528853,
       "sha256": "5af9dc5d3d0cc5dfa926f048d93f2205cac127b87dbb30275919969d4164d276"
     },
+    "evasion/0088.wav": {
+      "bytes": 123040,
+      "sha256": "076a03932244b78d123afdbcc84b1e45890dc8fd2ef3cb9a01005037e1232f93"
+    },
+    "evasion/evasion-assets.js": {
+      "bytes": 2676866,
+      "sha256": "8d768d4b2eeb87568fe168e7db8ce3815fea30bddbf74f8c4b335a86059e44d0"
+    },
     "game-catalog.js": {
       "bytes": 505363,
       "sha256": "d3539d447ffd45eb3b64dc69654a0746de74eefd550e86e77339baad2621827f"
@@ -113,9 +121,17 @@
       "bytes": 549813,
       "sha256": "e6c4136fd2652251a6f9e2a7ef100f5f4981c10f75fc7e9741fc39d11c3eefe8"
     },
+    "gameplay/1.png": {
+      "bytes": 311306,
+      "sha256": "e8a166a9a531c9a4eea03608aae39c7c33a34bfda7349128827dbc65051c646a"
+    },
     "gameplay/1318.png": {
       "bytes": 1379927,
       "sha256": "79d88aeeeae5f9b1f7486e19aa05291817c3307ac341027acd1b76ad28c7a5b2"
+    },
+    "gameplay/2.png": {
+      "bytes": 296458,
+      "sha256": "9c1e2834e8dd05ebf8409d74b70f3373609747644f88d9d8a3d06dad933afb7a"
     },
     "gameplay/2034.png": {
       "bytes": 285251,
@@ -124,6 +140,22 @@
     "gameplay/2035.png": {
       "bytes": 259042,
       "sha256": "ad2da531d4e65fa9e49c984d067688c468b068b28209bec488dd1275a4d1fdd0"
+    },
+    "gameplay/204.png": {
+      "bytes": 240698,
+      "sha256": "7f9987d783281b413d27ef5176b3d7c310772af5b3ffe82a2b3be769518bf734"
+    },
+    "gameplay/205.png": {
+      "bytes": 181271,
+      "sha256": "46fa25f12c557cb52eaf81fe5af8bb5e637f223d2b0adcc0807820ab24cdb190"
+    },
+    "gameplay/206.png": {
+      "bytes": 286425,
+      "sha256": "15c6854ffb06182044ae64dea2eb3a7ee2ce2c6ab45da1ea9d81dc4cd75b8599"
+    },
+    "gameplay/3.png": {
+      "bytes": 331226,
+      "sha256": "a31d239ec70ecd8eea2b7d1a329a1b6032639572b162ef7bde5684afd1b7f796"
     },
     "gameplay/372.png": {
       "bytes": 893649,
@@ -137,9 +169,17 @@
       "bytes": 622145,
       "sha256": "5b2b94adb133224ed755f37c246953eaf031004d8e1a74ced06fbeea965fdb50"
     },
+    "gameplay/4.png": {
+      "bytes": 335438,
+      "sha256": "cb15a25f5965bb21faf348fcde39c2a898481f1442c84dae8e80c2e6e0bde601"
+    },
     "gameplay/419.png": {
       "bytes": 738406,
       "sha256": "b2dd66b8199ac1994314f65e6468f8d3843c27aa44b99874552a68210ef7c744"
+    },
+    "gameplay/5.png": {
+      "bytes": 240237,
+      "sha256": "ddcb8b5a8d6d22c0bfe9efd90f0f38c18c3154f98203ca582c8af51e996b42f9"
     },
     "gameplay/items.png": {
       "bytes": 2007661,
@@ -230,16 +270,16 @@
       "sha256": "616fd75c58bc7c035dc81b23450b4ec1a4213c1d8d346e176b097c4261f0fab2"
     },
     "npc-assets-validation.json": {
-      "bytes": 1746,
-      "sha256": "a95b85ea5892d66eed10126893c36c171337f8fb55ed8e3ae8a7da5f5f17c83d"
+      "bytes": 2342,
+      "sha256": "160d9eea32c53be0ed704e9cacb165ee26c77ad849278bec65bf74be5735e129"
     },
     "npc-assets.js": {
-      "bytes": 16962,
-      "sha256": "5ed81eca7ecc5b90c23994f01e70ede02963b3281b6c02e02ea80d9e54fb13ab"
+      "bytes": 26506,
+      "sha256": "7edd83e14a685d6e4d79b7332f9c8ec92653aa57d6ff6f7d3f330a838bfdedd9"
     },
     "npc-assets.json": {
-      "bytes": 16943,
-      "sha256": "1d4ec0e3a6db94a91317e5e3883f6b151d5425ccc0ff34971a87259e738f2a96"
+      "bytes": 26487,
+      "sha256": "8826eb5ef7f5d1240647ed87d5b072afea89ef7a5fcaffd474e476f8c34da865"
     },
     "npc/16.png": {
       "bytes": 13106,
@@ -249,6 +289,10 @@
       "bytes": 13106,
       "sha256": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c"
     },
+    "npc/267.png": {
+      "bytes": 19539,
+      "sha256": "4165eac1d7727d638959a3832ff3c7670cc22a2d257576a72b9201467a227e6e"
+    },
     "npc/28.png": {
       "bytes": 13106,
       "sha256": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c"
@@ -256,6 +300,14 @@
     "npc/383.png": {
       "bytes": 94126,
       "sha256": "ce754eb0d9924dd135d4071b95ff48c1de242f1fc1985916fdd3d8fdfe154ab1"
+    },
+    "npc/84.png": {
+      "bytes": 12844,
+      "sha256": "de251d34ebac04628b08996dd89f7114f69d4dd0a67ab6e3c456dfaff549a9d0"
+    },
+    "npc/90.png": {
+      "bytes": 29130,
+      "sha256": "da030f58f49aaae4f9763c507a0942de26a1f3e43760be7319fa0544da9ad10f"
     },
     "objects-atlas.png": {
       "bytes": 3157519,
@@ -316,50 +368,6 @@
     "world.json": {
       "bytes": 624018,
       "sha256": "c14cbf6e4777464bfca190b2d7c6f109ceed758761ae2f3d4e3f4a1eab812554"
-    },
-    "gameplay/1.png": {
-      "bytes": 311306,
-      "sha256": "e8a166a9a531c9a4eea03608aae39c7c33a34bfda7349128827dbc65051c646a"
-    },
-    "gameplay/2.png": {
-      "bytes": 296458,
-      "sha256": "9c1e2834e8dd05ebf8409d74b70f3373609747644f88d9d8a3d06dad933afb7a"
-    },
-    "gameplay/3.png": {
-      "bytes": 331226,
-      "sha256": "a31d239ec70ecd8eea2b7d1a329a1b6032639572b162ef7bde5684afd1b7f796"
-    },
-    "gameplay/4.png": {
-      "bytes": 335438,
-      "sha256": "cb15a25f5965bb21faf348fcde39c2a898481f1442c84dae8e80c2e6e0bde601"
-    },
-    "gameplay/5.png": {
-      "bytes": 240237,
-      "sha256": "ddcb8b5a8d6d22c0bfe9efd90f0f38c18c3154f98203ca582c8af51e996b42f9"
-    },
-    "gameplay/204.png": {
-      "bytes": 240698,
-      "sha256": "7f9987d783281b413d27ef5176b3d7c310772af5b3ffe82a2b3be769518bf734"
-    },
-    "gameplay/205.png": {
-      "bytes": 181271,
-      "sha256": "46fa25f12c557cb52eaf81fe5af8bb5e637f223d2b0adcc0807820ab24cdb190"
-    },
-    "gameplay/206.png": {
-      "bytes": 286425,
-      "sha256": "15c6854ffb06182044ae64dea2eb3a7ee2ce2c6ab45da1ea9d81dc4cd75b8599"
-    },
-    "npc/267.png": {
-      "bytes": 19539,
-      "sha256": "4165eac1d7727d638959a3832ff3c7670cc22a2d257576a72b9201467a227e6e"
-    },
-    "evasion/0088.wav": {
-      "bytes": 123040,
-      "sha256": "076a03932244b78d123afdbcc84b1e45890dc8fd2ef3cb9a01005037e1232f93"
-    },
-    "evasion/evasion-assets.js": {
-      "bytes": 2676866,
-      "sha256": "8d768d4b2eeb87568fe168e7db8ce3815fea30bddbf74f8c4b335a86059e44d0"
     }
   }
 }

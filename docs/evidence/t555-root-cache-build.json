@@ -1,0 +1,86 @@
+{
+  "source_commit": "11487547b462f494ca236cc5e4750a9d8f3133fa",
+  "actual_game_server": false,
+  "builder": "tools/build_npc_assets.py",
+  "builder_sha256": "325e987d36ce9af10a0c1376baffa77b083c018d9b627cbc73078945c4355937",
+  "before": {
+    "npc-assets.json": {
+      "bytes": 16943,
+      "sha256": "1d4ec0e3a6db94a91317e5e3883f6b151d5425ccc0ff34971a87259e738f2a96"
+    },
+    "npc-assets.js": {
+      "bytes": 16962,
+      "sha256": "5ed81eca7ecc5b90c23994f01e70ede02963b3281b6c02e02ea80d9e54fb13ab"
+    },
+    "npc-assets-validation.json": {
+      "bytes": 1746,
+      "sha256": "a95b85ea5892d66eed10126893c36c171337f8fb55ed8e3ae8a7da5f5f17c83d"
+    },
+    "npc/16.png": {
+      "bytes": 13106,
+      "sha256": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c"
+    },
+    "npc/17.png": {
+      "bytes": 13106,
+      "sha256": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c"
+    },
+    "npc/28.png": {
+      "bytes": 13106,
+      "sha256": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c"
+    },
+    "npc/84.png": null,
+    "npc/90.png": null,
+    "npc/267.png": {
+      "bytes": 19539,
+      "sha256": "4165eac1d7727d638959a3832ff3c7670cc22a2d257576a72b9201467a227e6e"
+    },
+    "npc/383.png": {
+      "bytes": 94126,
+      "sha256": "ce754eb0d9924dd135d4071b95ff48c1de242f1fc1985916fdd3d8fdfe154ab1"
+    }
+  },
+  "after": {
+    "npc-assets.json": {
+      "bytes": 26487,
+      "sha256": "8826eb5ef7f5d1240647ed87d5b072afea89ef7a5fcaffd474e476f8c34da865"
+    },
+    "npc-assets.js": {
+      "bytes": 26506,
+      "sha256": "7edd83e14a685d6e4d79b7332f9c8ec92653aa57d6ff6f7d3f330a838bfdedd9"
+    },
+    "npc-assets-validation.json": {
+      "bytes": 2342,
+      "sha256": "160d9eea32c53be0ed704e9cacb165ee26c77ad849278bec65bf74be5735e129"
+    },
+    "npc/16.png": {
+      "bytes": 13106,
+      "sha256": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c"
+    },
+    "npc/17.png": {
+      "bytes": 13106,
+      "sha256": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c"
+    },
+    "npc/28.png": {
+      "bytes": 13106,
+      "sha256": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c"
+    },
+    "npc/84.png": {
+      "bytes": 12844,
+      "sha256": "de251d34ebac04628b08996dd89f7114f69d4dd0a67ab6e3c456dfaff549a9d0"
+    },
+    "npc/90.png": {
+      "bytes": 29130,
+      "sha256": "da030f58f49aaae4f9763c507a0942de26a1f3e43760be7319fa0544da9ad10f"
+    },
+    "npc/267.png": {
+      "bytes": 19539,
+      "sha256": "4165eac1d7727d638959a3832ff3c7670cc22a2d257576a72b9201467a227e6e"
+    },
+    "npc/383.png": {
+      "bytes": 94126,
+      "sha256": "ce754eb0d9924dd135d4071b95ff48c1de242f1fc1985916fdd3d8fdfe154ab1"
+    }
+  },
+  "old_five_actors_identical": true,
+  "manifest_sha256": "ab01d64b8314660acc189ba8d6598d1bb9ce239c5f286e735b31078399fda0cc"
+}

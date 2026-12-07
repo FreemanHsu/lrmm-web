@@ -47,3 +47,7 @@ cd /Users/jun/.codex/worktrees/t555/lrmm-web
 ## 里程碑归档交接
 
 独有输出都在 `var/t555-assets/`：baseline/ 是修改前旧5NPC导出，catalog/ 是7NPC导出，tests.log 为29项实际运行日志，archive-manifest.json记录除自身外全部文件字节数与SHA。临时测试目录已自动清理。root 清理此树前需先归档该目录和本任务提交、核实成果集成等价及无独有未存成果。此agent完成提交后停工，不删除工作树/分支，不进行实服或缓存验收。下一交付边界是root重建正常缓存并在实际地图确认两者图集显示、正常移动反馈与恢复流程；不为此重复已通过的离线历史研究。
+
+## root 集成与缓存（1148754 后）
+
+0c11fdd已cherry-pick为1148754；root独立跑8 mapping unit、10 NPC asset、5 skill NPC asset、6 service NPC asset，29通过无skip（分别0.027/0.755/0.675/0.267s）。以显式原client-root、--output-dir web定向构建成功；assets-manifest只更新三NPC目录文件并加入84/90 atlas，旧5PNG及完整actor JSON逐字/结构核对不变。根证evidence/t555-root-cache-build.json记录来源、前后产物及manifest指纹。无网关或实服操作；T556/T557分别准备离线像素及真实地图显示验收，未因资源检查通过宣称视觉完成。
