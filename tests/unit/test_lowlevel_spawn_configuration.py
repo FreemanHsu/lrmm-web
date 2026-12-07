@@ -24,6 +24,13 @@ def rows(group=5):
 
 
 class ConfigurationTests(unittest.TestCase):
+    def test_real_offline_source_digest_has_existing_dependencies(self):
+        sources = driver.source_fingerprints()
+        self.assertIn('tools/starter_reward_save_model.py', sources)
+        with patch('sys.stdout', io.StringIO()) as out:
+            self.assertEqual(driver.main(['--print-source-digest']), 0)
+        self.assertRegex(out.getvalue().strip(), r'^[0-9a-f]{64}$')
+
     def setUp(self):
         self.stack = ExitStack()
         self.addCleanup(self.stack.close)

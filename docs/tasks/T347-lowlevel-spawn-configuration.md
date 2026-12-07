@@ -29,3 +29,7 @@ root 执行前自行新核当前自有网关/独占操作权与 loaded 源；PID
 本文件交付是**查询准备，不是当前配置结论**。实际查询后也仅证明所选数据库配置，不证明当前 ZoneServer 已加载、实体位置/存活、lv1/HP16可安全击杀、正 GP、1024 GP 足额、收费成功或恢复持久性。`runtime_spawns_verified/combat_safety_verified/funds_obtained` 始终 false；真正战斗和资金闭环由 root 在正常玩法授权内另行判断。
 
 root离线主审：固定三部分UNION ALL SELECT与192字节既有REMOTE复用已读，6tests/0.146秒复跑通过。未执行新SQL，未核当前数据库空值/非目标zone哨兵域；若将来固定解析域不符必须保留失败，不能把缺行当无候选。当前优先核8115原用途。
+
+## T359后root启用前修复
+
+召唤收回已真实完成，root准备使用本固定只读查询为下一普通战斗/GP闭环选择现有地图目标。首次离线`--print-source-digest`拒绝，定位到source_fingerprints误写gateway/starter_reward_save_model.py，实际在tools/；原6项全mock未触及真实路径。改正确目录并新增真实文件摘要测试后，暴露`--print-source-digest --expected-retry 0`被truthiness误接受，改按None/False身份判断混合参数。最终7tests/0.147秒通过，实际digest成功；均发生在任何SQL/凭据读取前，不属于实服失败。

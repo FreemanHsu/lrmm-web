@@ -113,7 +113,7 @@ def source_fingerprints():
         'docs/tasks/T347-lowlevel-spawn-configuration.md',
         'tools/check_starter_reward_save.py', 'tools/check_created_character_save.py',
         'tools/check_inventory_save.py', 'tools/check_creation_slot.py',
-        'tools/run_revive_math_probe.py', 'gateway/starter_reward_save_model.py')
+        'tools/run_revive_math_probe.py', 'tools/starter_reward_save_model.py')
     return {name: prior.sha(prior.no_symlink(ROOT / name).read_bytes()) for name in names}
 
 
@@ -162,7 +162,8 @@ def main(argv=None):
             ap.add_argument('--' + name, type=Path)
         args = ap.parse_args(argv)
         if args.print_source_digest:
-            require(not any(v for k, v in vars(args).items() if k != 'print_source_digest'), 'Mixed mode')
+            require(not any(v is not None and v is not False for k, v in vars(args).items()
+                            if k != 'print_source_digest'), 'Mixed mode')
             print(prior.source_digest(source_fingerprints())); return 0
         require(args.execute_fixed_query and args.exclusive_root_lease
             and type(args.gateway_pid) is int and 0 < args.gateway_pid < 2**31
