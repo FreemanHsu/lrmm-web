@@ -4,9 +4,9 @@
 
 ## 代码、运行与单一操作权
 
-- 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，无remote/适用AGENTS。最新b93f9b8（低级刷怪只读工具备用，未执行）/368cca2（费用常显及真实报价证据）/14d8c5d（当前报价实服工具）/14cd121（有界三等级价格）/e14ba35（原数学实际证据）/0730f11（探针诊断修复）/dc3407b（实际Chrome工具）/6610de9（修复独审）/2bec2df（多标签收据恢复）/dc1930f（复活付款适配）/c25ca0b（复活正常UI）/0de921d（运行冻结）/86d8f65（复活纯确认）/1528e93（有界税阶段模型）/45c3033（正常游玩交付）；f18b30a（实服冻结）、a6b3981（T331审查）、61b1958（网页通行投影）、cd7f916（网关区域状态）、5b56277（正常构建与缓存）、d5666af（四图独审）、c291836（NPC调用表）、82bff80（统一计数原语）、2a566bc（跨模块审查）、59c6ecd（四图区域导出）、714887f（176可选区域导出）、e741257（共享碰撞证据/EE更正）、569c3ee（纯区域主计数引擎）、6b0f2e1（EE研究契约）、19ab720（实际交换SQL归档）、4ef010c（SQL工具冻结）、f571f87（尾部研究）、55f639e（实际重登归档）、ccb2f2c（恢复工具）、3fec7bd（五图Chrome验收）。未提交以Git当前事实为准，不覆盖。
-- 自有网关PID38181/父38175/session12646，cwd主库，loaded 8eb385d3d04965e9eb48fc00df0aa4d3f70bcafd，68个gateway Python文件与该提交已核；入口 http://127.0.0.1:18800 ，仅回环。旧自有28996/28978在再次核offline32/close31后SIGTERM正常退出、五端口释放；新进程07:17:56UTC核验记录var/t345-loaded-runtime.json。
-- 最新实际状态：T345真实报价检查正常结束offline34/retry0/connectedfalse/readyfalse/worldnull，close33 complete login+manager+zone；07:50:00UTC只读GET再核（var/t351-offline-before-integration.json），当前无在线角色。新进程fresh32的last_close=null与旧进程offline32/close31明确区别。下次先新GET。
+- 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，无remote/适用AGENTS。最新60693f5（普通卷轴完整接线、独审修复及Chrome离线证据）/b93f9b8（低级刷怪只读工具备用，未执行）/368cca2（费用常显及真实报价证据）/14d8c5d（当前报价实服工具）/14cd121（有界三等级价格）/e14ba35（原数学实际证据）/0730f11（探针诊断修复）/dc3407b（实际Chrome工具）/6610de9（修复独审）/2bec2df（多标签收据恢复）/dc1930f（复活付款适配）/c25ca0b（复活正常UI）/0de921d（运行冻结）/86d8f65（复活纯确认）/1528e93（有界税阶段模型）/45c3033（正常游玩交付）；f18b30a（实服冻结）、a6b3981（T331审查）、61b1958（网页通行投影）、cd7f916（网关区域状态）、5b56277（正常构建与缓存）、d5666af（四图独审）、c291836（NPC调用表）、82bff80（统一计数原语）、2a566bc（跨模块审查）、59c6ecd（四图区域导出）、714887f（176可选区域导出）、e741257（共享碰撞证据/EE更正）、569c3ee（纯区域主计数引擎）、6b0f2e1（EE研究契约）、19ab720（实际交换SQL归档）、4ef010c（SQL工具冻结）、f571f87（尾部研究）、55f639e（实际重登归档）、ccb2f2c（恢复工具）、3fec7bd（五图Chrome验收）。未提交以Git当前事实为准，不覆盖。
+- 自有网关PID43715/父43709/session39789，cwd主库，loaded60693f5b7ae298b5ba7170d01f8ecdd17bde1dce；70个gateway Python文件与该提交已核。仅回环 http://127.0.0.1:18800 。旧38181/38175在新GET核offline34/retry0/close33完整后正常SIGTERM退出（session12646 exit143），五端口释放才启动新进程。当前运行证明var/t354-loaded-runtime.json。
+- 最新实际状态：新进程fresh offline34/retry0/connectedfalse/readyfalse/worldnull、last_close=null、zone_connections0，新scroll operation=null/history=[]。没有登录游戏或使用卷轴。旧进程T345正常结束offline34/close33与本fresh34必须区分，下次操作前新GET。原运行事实var/t345-loaded-runtime.json与var/t354-old-gateway-before-stop.json保留。
 - root持唯一实服/SQL/console/进程/共享cache操作权，目前实际操作已结束。所有agent只有各自文件及离线权限。不得重跑T186创建、T193首次入图、T248奖励、T292空槽移动、T304交换、T312取消，或重复已完成T308-02/T310正常观察凑证据。
 - 启动 `LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`；配置/缓存可用，服务仅回环，不依赖Windows原客户端运行。不能停止未知进程或争抢端口。
 
@@ -53,9 +53,13 @@
 - T344已交付普通击杀直接GP机制与低级目标缺口，未实操；T345显式当前quotes工具已交付并root58tests通过。两agent已停写，T345已实际通过：一次9B/9C税100，六宠1024/7247/8901GP且全余额不足，零9F/消费；evidence/t345-revive-quotes-live-01。T346修复费用藏在禁用select的显示问题，root实际Chrome离线11场景通过，未重跑实服查询。T347固定只读工具已交付/root6tests通过，当前保留备用、未执行。root发现专用奖励槽2的8115×10名为“宠物复活卷轴”；T348仅确认其原目标/请求/消耗/响应规则，独占新task和必要research tool/unit，禁止实操。优先推进原物品复活→召唤入口，NPC正价/完整等级仍保留待验。
 - root负责T337复活集成/原价与服务器结果契约、已更新自有网关，真实报价/不可支付UI已验，T348已确认8115适用当前variant1口袋宠物，下一步完成正常卷轴界面及双证验收；未发任何收费请求；T338-01为自有独立数学进程，未访问游戏服务进程或数据库。专用角色gold0/六variant1是T345最新实际观察，禁止绕过复活/改库或处置不明资产筹资。区域研究收束，已验闭环不重复。
 - T341独审及P2修复复核均通过（b8cff3d/6610de9），T342实际Chrome最终03已主审，10场景/7图/58源稳定，报告SHA5f450c25fcb8d6920c12536b0e9a2e80b58a0b067375dd9dec8ecf7e8213282c；两agent停写。root251相关Python/3.754秒、19支付UI组/10查询组通过。T338已结束。T343有界三等级provider已集成14cd121并接Standalone，root64相关tests通过；只16/35/38可报价，其他None。费用依当前9C税率，当前新网关已实际查询报价并正常退出，尚未实际收费。
-- T348原8115路径已确认并root核4源/14机器码窗；T349纯确认、T350正常UI、T351会话已交付/root接Standalone与网页，当前未提交，以Git为准。root34卷轴Python+18JS组通过；T351追加owner6E后22会话和既有相关共122用例通过。未发任何C3/未用卷轴。T352 agent只审查/new任务文档，T353只新离线Chrome工具/报告，T354只新单次实服工具及离线tests，全部无实服权限；公共文件root独占，T353运行期间web暂冻结。完整默认2903Python/76.556秒及全部JS已通过，无资源跳过；后续paint/CSS用19卷轴UI/21支付UI/shell与Chrome05九场景覆盖。T352唯一P2已修/独立复核；T353 root已核59源/6图，evidence/t353-revive-scroll-browser，01–04失败保留。T355仅复用既有召唤等级条件证据；不做系统扩展研究。
+- T348原8115路径已确认并root核4源/14机器码窗；T349纯确认、T350正常UI、T351会话已交付/root接Standalone与网页，已60693f5提交，以Git实际改动为准。root34卷轴Python+18JS组通过；T351追加owner6E后22会话和既有相关共122用例通过。未发任何C3/未用卷轴。T352 agent只审查/new任务文档，T353只新离线Chrome工具/报告，T354只新单次实服工具及离线tests，全部无实服权限；公共文件root独占，T353已完成，web冻结解除。完整默认2903Python/76.556秒及全部JS已通过，无资源跳过；后续paint/CSS用19卷轴UI/21支付UI/shell与Chrome05九场景覆盖。T352唯一P2已修/独立复核；T353 root已核59源/6图，evidence/t353-revive-scroll-browser，01–04失败保留。T355已确认原地区模式决定召唤等级差15或5，hero1/pet16是否可召唤尚缺当前模式；T356仅准备只读固定Zone进程cwd/zs.cfg模式工具（无实操权），T357独审T354真实工具。T354单次工具已交付/17离线tests过，T357发现异常清理漏最终观测已修并独立复核，未执行；具体卷轴消费授权尚未取得，不复用旧806授权。
 - root唯一实服/进程/共享cache权，当前无在线角色。D09精确复活费用、召唤收回真实管理、技能、经济、任务、多人、全图/视觉/长时兼容均仍在总目标。
 
 ## 授权边界
 
 本地开发/解析/离线测试与普通移动、切图、战斗、拾取、自有连接恢复已授权。不得删重置角色/存档、消费重要或不明价值资产、DB写入/规则概率修改/GM、共享中断、无关玩家交互、付费或对外发布。凭据只用既有helper内存，不进stdout/argv/报告/截图；不重读T102旧system.dat。所有子任务仅待主验收，整体持续任务保持未完成。
+
+## 每里程碑清理约定
+
+用户明确要求每个里程碑验收后整理任务分支/worktree，规则见CONTRACTS末节。T358仅只读审计31个旧任务工作树，root归档与清理；当前活跃agent均主库有明确文件归属，不占用旧worktree。保留main、codex/1707-complete-client及任何活跃/待验/未集/用户成果；cherry-pick按patch等价或实际集成记录核验，var必要产物先归档。当前尚未删除工作树或分支，等待审计结果。

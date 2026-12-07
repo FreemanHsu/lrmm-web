@@ -307,3 +307,9 @@ POST /api/pets/revive/scroll严格{epoch,request_id,item_slot,pocket_slot,expect
 公开snapshot pet_revive_scroll_operation与pet_revive_scroll_operations（当前entry最多256个公开result），SSE pet_revive_scroll_operation {operation,epoch}。public为kind:'pet_revive_scroll',request_id,epoch,item_slot,pocket_slot,source_generation,item_count_before,gold_before,status。samecharacter prior_session仅历史；snapshot精确恢复原请求A后才接最新B，SSE归属不放宽。UI source→target→明确消耗1张预览→确认/取消；取消零POST、收起不撤已发、HTTP只传输、snapshot/SSE终态优先迟HTTP、未知只同步不重发、旧epoch隔离。单独get busy只看本UI自身状态，root纳入既有petReviveUI.busy和全共享门禁；未获实际权威结果不能自动召唤。
 
 PetReviveScrollSession继承PetRevivePaymentSession，init/reset/invalidate_pet_revive_payment/check_pet_revive_idle覆盖兼容既有生命周期接线；方法revive_pet_with_scroll、两operation views，observer observe_pet_revive_scroll(body,before,after,gold_before,gold_after,*,inventory_before,inventory_after)须在真实owner/背包/金币先应用后调用；check_pet_revive_scroll_continuity每packet末尾。root负责Standalone接口及网页连接接线。
+
+## 里程碑后的任务分支与工作树清理（用户2026-12-07追加）
+
+每个里程碑验收后由root统一整理，不等总项目结束。先核任务停止使用、成果已主验并集成；cherry-pick必须记录补丁等价或实际集成证据，不能只看祖先。检查tracked/untracked/ignored与仅在子worktree var的必要产物，先归档可复现材料；凭据/原始私有输出只进忽略的主库var，禁止进入提交。没有未保存的独有成果且证据明确才删除对应任务worktree和临时本地codex/tXXX分支，并移除已清理worktree的chat attachment。
+
+保留main、当前主集成分支、用户分支、活跃任务、待验收或未集成果；禁止强制重置、改写历史、覆盖未提交改动或清理未知进程。不以一个cherry-pick后的非祖先状态自动认定有独有工作，也不以patch-id相同自动忽略未跟踪产物。每次任务记录列出原路径/HEAD、集成依据、归档位置、实际清理结果及保留原因。未满足条件的单独保留，不阻止其余可靠候选清理。T358负责首批只读审计，root执行归档和删除；已授权例行清理无需逐批重问许可。
