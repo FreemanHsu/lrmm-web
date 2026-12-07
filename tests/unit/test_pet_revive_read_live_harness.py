@@ -66,6 +66,28 @@ def service_state():
     return s
 
 
+def quote_state(opened=True):
+    """Synthetic current six slots; amounts fixed for tax123, not live evidence."""
+    s = service_state() if opened else online()
+    s['pet_revive_capabilities']['28'].update(read_only=False, single_revive=True)
+    s['world']['pets'] = {f'1:{slot}':dict(storage=1,slot=slot,variant=1,
+        resource=208,record_hex='00'*120,raw_hash='a'*64,level=level,
+        generation=slot+10,stats_current=True,equipment_slots=0)
+        for slot,level in p.QUOTE_LEVELS.items()}
+    fees = {16:1260, 35:8914, 38:10948}
+    s['pet_revive_service']['quotes'] = [dict(pocket_slot=slot,source_generation=slot+10,
+        level=level,fee=fees[level],price_profile=p.QUOTE_PROFILE,affordable=False)
+        for slot,level in p.QUOTE_LEVELS.items()] if opened else []
+    return s
+
+
+def quote_ui():
+    return dict(epoch_matches=True,service_matches=True,quotes_match=True,window_visible=True,
+        source_disabled=True,confirm_disabled=True,no_choice=True,option_count=7,
+        rows=[dict(pocket_slot=slot,unique=True,disabled=True,slot_label_matches=True,
+            level_fee_balance_matches=True) for slot in p.QUOTE_LEVELS])
+
+
 class Reply(io.BytesIO):
     status = 200
     def __init__(self, url, body):
@@ -105,8 +127,8 @@ class HarnessTests(unittest.TestCase):
         self.stack.enter_context(patch.object(p.menu.urllib.request,'build_opener',return_value=Mock()))
         self.stack.enter_context(patch.object(p,'unchanged'))
 
-    def run_fixture(self, opener=None):
-        r = p.Run(Path('/synthetic/var/t266-pet-revive-read-test'),{},'a'*40,'b'*64,6,5,1,'c'*40,{})
+    def run_fixture(self, opener=None, current=False):
+        r = p.Run(Path('/synthetic/var/t266-pet-revive-read-test'),{},'a'*40,'b'*64,6,5,1,'c'*40,{},verify_current_quotes=current)
         r.epoch, r.identity, r.npc, r.stage, r.owned = 7,p.copy(ID),p.copy(NPC),'open',True
         r.save = Mock()
         r.record = Mock()
@@ -548,16 +570,29 @@ class HarnessTests(unittest.TestCase):
         self.assertEqual(r.report['errors'],[])
 
     def test_full_normal_ui_sequence_with_only_mocked_browser_and_http(self):
-        r=self.run_fixture();r.owned=False;r.epoch=None;r.stage='preflight';r.close_observation=None
+        self.normal_ui_sequence()
+
+    def test_current_quotes_normal_ui_sequence_keeps_same_five_posts(self):
+        self.normal_ui_sequence(current=True)
+
+    def normal_ui_sequence(self, current=False):
+        r=self.run_fixture(current=current);r.owned=False;r.epoch=None;r.stage='preflight';r.close_observation=None
         r.opener.opener.state=closed(6,5)
         r.journal=Mock(return_value=({'immutable':'original'},'a'*64))
         r.shot=Mock()
+        navigation=[]
         class Element:
             def __init__(self, selector):self.selector=selector
             def check(self):pass
-            def select_option(self, value):self.value=value
+            def select_option(self, value):
+                if current:
+                    assert navigation == ['pet-revive-panel'], 'Normal panel navigation must precede selection'
+                self.value=value
             def get_by_role(self,*args,**kwargs):return self
             def click(self,**kwargs):
+                if self.selector == '[data-panel-target="pet-revive-panel"]':
+                    navigation.append('pet-revive-panel')
+                    return
                 path={'#character-login':'/api/login','#character-selection':'/api/characters/select',
                       '#pet-revive-open':p.OPEN,'#pet-revive-close':p.CLOSE,'#live-disconnect':'/api/logout'}[self.selector]
                 body={'/api/login':{'select_character':True},'/api/characters/select':dict(ID,slot=1,name='1707120701'),
@@ -570,10 +605,12 @@ class HarnessTests(unittest.TestCase):
                     s=online();s.update(phase='selecting',ready=False,world=None,latest=[],character_selection=dict(ID,status='waiting'),starter_reward=reward_summary(False,selecting=True))
                     s['transport']={'zone_connections':0}
                     s['packet_counts']={k:v for k,v in s['packet_counts'].items() if not k.startswith('zone:') and not k.endswith(':6')}
-                elif path=='/api/characters/select':s=online()
-                elif path==p.OPEN:s=service_state()
+                elif path=='/api/characters/select':s=quote_state(False) if current else online()
+                elif path==p.OPEN:s=quote_state() if current else service_state()
                 elif path==p.CLOSE:
                     s=service_state();s['pet_revive_service']['service']=None
+                    if current:
+                        s=quote_state(False);s['packet_counts']=service_state()['packet_counts']
                 else:
                     s=closed();s['packet_counts']=service_state()['packet_counts']
                 r.opener.opener.state=s
@@ -583,7 +620,8 @@ class HarnessTests(unittest.TestCase):
             def goto(self,*args):r.report['responses'].append(dict(path='/api/events',status=200))
             def wait_for_function(self,*args,**kwargs):pass
             def wait_for_timeout(self,*args):pass
-            def evaluate(self,*args,**kwargs):return True
+            def evaluate(self,script,*args,**kwargs):
+                return quote_ui() if script == p.QUOTE_UI_OBSERVATION else True
             def locator(self,selector):return Element(selector)
             def expect_response(self,*args,**kwargs):
                 return contextlib.nullcontext(SimpleNamespace(value=SimpleNamespace(status=200)))
@@ -599,8 +637,91 @@ class HarnessTests(unittest.TestCase):
         self.assertTrue(r.report['original_reward_unchanged'])
         self.assertTrue(r.report['assets_unchanged'])
         self.assertTrue(r.report['ended_offline'])
+        self.assertEqual(r.report['current_quote_math_verified'],current)
+        self.assertEqual(r.report['insufficient_balance_ui_verified'],current)
+        self.assertFalse(r.report['actual_charge_verified'])
+        self.assertFalse(r.report['payment_attempted'])
+        self.assertFalse(r.report['exact_target_fee_verified'])
+        if current:
+            self.assertEqual(r.report['tool'],'T345')
+            self.assertTrue(r.report['normal_service_navigation'])
+            self.assertTrue(r.report['zero_9f_observed'])
+            self.assertEqual(r.report['current_quotes']['quotes'],quote_state()['pet_revive_service']['quotes'])
         self.assertEqual(r.shot.call_count,2)
         browser.close.assert_called_once();playwright.stop.assert_called_once()
+
+    def test_current_mode_is_explicit_and_keeps_historical_idle_capability(self):
+        self.assertFalse(p.parser().parse_args([]).verify_current_quotes)
+        self.assertTrue(p.parser().parse_args(['--verify-current-quotes']).verify_current_quotes)
+        self.assertTrue(p.service_idle(online()))
+        self.assertFalse(p.service_idle(quote_state(False)))
+        self.assertTrue(p.service_idle(quote_state(False),True))
+        self.assertFalse(p.service_idle(online(),True))
+        self.assertEqual(p.target(quote_state(),7,verify_current_quotes=True),NPC)
+        with self.assertRaises(Exception):p.target(quote_state(),7)
+        with self.assertRaises(Exception):p.target(online(),7,verify_current_quotes=True)
+        for args in (['--verify-current-quotes'],['--verify-current-quotes','--print-source-digest']):
+            with self.subTest(args=args),patch.object(p,'hashes') as hashes,patch.object(p,'Run') as run:
+                with self.assertRaises(Exception):p.main(args)
+                hashes.assert_not_called();run.assert_not_called()
+
+    def test_quote_validation_requires_actual_unique_complete_source_bound_rows(self):
+        good=quote_state()
+        self.assertEqual(p.current_quotes(good,7,NPC,'read-1'),good['pet_revive_service']['quotes'])
+        mutations = [lambda s:s['pet_revive_service'].pop('quotes'),
+            lambda s:s['pet_revive_service'].update(quotes=[]),
+            lambda s:s['pet_revive_service']['quotes'].__setitem__(1,p.copy(s['pet_revive_service']['quotes'][0])),
+            lambda s:s['pet_revive_service']['service'].update(tax_ratio_raw=124),
+            lambda s:s['world']['player'].update(gold=1),
+            lambda s:s['world']['pets']['1:1'].update(level=17),
+            lambda s:s['world']['pets']['1:1'].update(stats_current=False),
+            lambda s:s['world']['pets']['1:1'].update(generation=True),
+            lambda s:s['world']['pets']['1:1'].update(equipment_slots=1)]
+        for key,value in [('pocket_slot',True),('source_generation',12),('source_generation',True),
+                          ('level',17),('fee',1261),('fee',True),('price_profile','untrusted'),
+                          ('affordable',True),('affordable',0),('unknown',1)]:
+            mutations.append(lambda s,k=key,v=value:s['pet_revive_service']['quotes'][0].update({k:v}))
+        for i,mutate in enumerate(mutations):
+            bad=p.copy(good);mutate(bad)
+            with self.subTest(case=i),self.assertRaises(Exception):p.current_quotes(bad,7,NPC,'read-1')
+
+    def test_zero_tax_does_not_fabricate_insufficient_balance_result(self):
+        s=quote_state();s['pet_revive_service']['service']['tax_ratio_raw']=0
+        for row in s['pet_revive_service']['quotes']:row.update(fee=0,affordable=True)
+        with self.assertRaises(Exception):p.current_quotes(s,7,NPC,'read-1')
+
+    def test_quote_ui_requires_all_six_disabled_labels_and_confirm(self):
+        good=quote_ui();self.assertTrue(p.quote_ui_matches(good))
+        for key in ('epoch_matches','service_matches','quotes_match','window_visible',
+                    'source_disabled','confirm_disabled','no_choice','option_count'):
+            bad=p.copy(good);bad[key]=False
+            self.assertFalse(p.quote_ui_matches(bad),key)
+        for key in ('unique','disabled','slot_label_matches','level_fee_balance_matches'):
+            bad=p.copy(good);bad['rows'][0][key]=False
+            self.assertFalse(p.quote_ui_matches(bad),key)
+        bad=p.copy(good);bad['rows'][1]=p.copy(bad['rows'][0])
+        self.assertFalse(p.quote_ui_matches(bad))
+
+    def test_quote_observation_failure_preserves_math_scope_without_click(self):
+        r=self.run_fixture();r.verify_current_quotes=True;r.budget.claim(p.OPEN)
+        r.request_id='read-1';r.opener.opener.state=quote_state()
+        r.page=Mock();r.page.evaluate.return_value=quote_ui()
+        r.page.evaluate.return_value['confirm_disabled']=False
+        with self.assertRaises(Exception):r.verify_quotes(r.state(),r.state()['pet_revive_service']['service'])
+        self.assertTrue(r.report['current_quote_math_verified'])
+        self.assertFalse(r.report['insufficient_balance_ui_verified'])
+        self.assertEqual(r.page.evaluate.call_count,p.WAIT_SAMPLES)
+        r.page.locator.assert_not_called()
+        self.assertEqual(r.report['requests'],[])
+
+    def test_new_mode_never_allows_payment_http_or_9f_even_when_verifying(self):
+        r=self.run_fixture();r.verify_current_quotes=True;r.stage='verify_current_quotes'
+        r.state=Mock(side_effect=AssertionError('must block before state'))
+        route=Mock(request=SimpleNamespace(method='POST',url=p.ORIGIN+'/api/pets/revive/one',post_data_json={}))
+        r.guard(route);route.abort.assert_called_once();r.state.assert_not_called()
+        self.assertNotIn('/api/pets/revive/one',p.POSTS)
+        s=quote_state();s['packet_counts']['zone:send:159']=1
+        with self.assertRaises(Exception):p.audit(s,opened=True)
 
     def fresh_state(self):
         s = closed(epoch=10, prior=9)
@@ -652,6 +773,9 @@ class HarnessTests(unittest.TestCase):
             run.return_value.execute.return_value=0
             self.assertEqual(p.main(base+['--expected-zone-connections','0']),0)
             self.assertTrue(run.call_args.kwargs['fresh_start'])
+            self.assertFalse(run.call_args.kwargs['verify_current_quotes'])
+            self.assertEqual(p.main(base+['--expected-zone-connections','0','--verify-current-quotes']),0)
+            self.assertTrue(run.call_args.kwargs['verify_current_quotes'])
 
     def test_output_requires_new_direct_child_and_refuses_symlinks(self):
         with patch.object(Path,'is_symlink',return_value=False),patch.object(Path,'exists',return_value=False):

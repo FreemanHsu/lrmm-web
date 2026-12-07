@@ -25,6 +25,9 @@ OPEN, CLOSE, MOVE = '/api/pets/revive/open', '/api/pets/revive/close', '/api/mov
 POSTS = reentry.POST_API | {OPEN, CLOSE, MOVE}
 REWARD_ID = 'b3162d4e-a9ee-4fa7-85f2-18b4a65e124f'
 MAX_MOVES, DEADLINE = 12, 240
+QUOTE_PROFILE = 't343-original-libm-levels-16-35-38-tax-u8-v1'
+QUOTE_BASES = {16: 1024, 35: 7247, 38: 8901}
+QUOTE_LEVELS = {1: 16, 2: 16, 3: 16, 4: 38, 5: 35, 19: 38}
 HINT_SOURCE = 'docs/evidence/t220-pet-revive-deployment-03.json'
 HINT_SHA256 = 'a217df6263b40a8c23be6ae09395ab77054d2a7128cd77627c0bcf4fe603eb29'
 WAIT_SAMPLES, STEP_SAMPLES, SAMPLE_MS = 16, 6, 200
@@ -199,12 +202,15 @@ def npc_diagnostic(state):
     return rows
 
 
-def target(state, epoch, allow_missing=False):
+def target(state, epoch, allow_missing=False, verify_current_quotes=False):
     owner(state, epoch)
     gate(state.get('ready') is True and state.get('phase') == 'online', 'NPC_ONLINE_REQUIRED')
     rows = [(key,e) for key,e in visible_npcs(state) if e.get('resource') == 28]
-    gate(reentry.exact_fields(state.get('pet_revive_capabilities', {}).get('28'),
-                dict(map='057', name='恢复宠物', open=True, read_only=True)), 'NPC_CAPABILITY_MISMATCH')
+    capability = dict(map='057', name='恢复宠物', open=True, read_only=True)
+    if verify_current_quotes:
+        capability.update(read_only=False, single_revive=True)
+    gate(reentry.exact_fields(state.get('pet_revive_capabilities', {}).get('28'), capability),
+         'NPC_CAPABILITY_MISMATCH')
     gate(len(rows) <= 1, 'NPC_DUPLICATE')
     if not rows and allow_missing:
         return None
@@ -262,8 +268,9 @@ def audit(state, moves=0, opened=False, selected=True, complete=False):
     return counts
 
 
-def received(state, epoch, npc, request_id):
-    require(target(state, epoch) == npc and near(state, npc), 'Service target/range changed')
+def received(state, epoch, npc, request_id, verify_current_quotes=False):
+    require(target(state, epoch, verify_current_quotes=verify_current_quotes) == npc
+            and near(state, npc), 'Service target/range changed')
     flow = state.get('pet_revive_service', {})
     s = flow.get('service')
     require(flow.get('pending') is None and flow.get('uncertain') is False and type(s) is dict
@@ -275,6 +282,77 @@ def received(state, epoch, npc, request_id):
     counts = selection.counters(state)
     require(counts.get('zone:send:155') == 1 and counts.get('zone:receive:156') == 1, 'One actual 9B/9C required')
     return copy(s)
+
+
+def service_idle(state, verify_current_quotes=False):
+    expected = dict(service=None, pending=None, uncertain=False)
+    if verify_current_quotes:
+        expected['quotes'] = []
+    return state.get('pet_revive_service') == expected
+
+
+def current_quotes(state, epoch, npc, request_id):
+    """Compare actual gateway quotes; never supply quotes or authorize payment."""
+    service = received(state, epoch, npc, request_id, verify_current_quotes=True)
+    public_assets(state, epoch)
+    pets = state['world']['pets']
+    require(set(pets) == {f'1:{slot}' for slot in QUOTE_LEVELS}, 'Current six pocket slots differ')
+    rows = state['pet_revive_service'].get('quotes')
+    require(type(rows) is list and len(rows) == 6, 'Six actual current quotes required')
+    seen = set()
+    for row in rows:
+        require(type(row) is dict and set(row) == {'pocket_slot', 'source_generation', 'level',
+                'fee', 'price_profile', 'affordable'}, 'Quote shape differs')
+        slot = row['pocket_slot']
+        require(type(slot) is int and slot in QUOTE_LEVELS and slot not in seen, 'Quote slot differs')
+        seen.add(slot)
+        pet = pets[f'1:{slot}']
+        level = QUOTE_LEVELS[slot]
+        require(type(pet.get('slot')) is int and pet['slot'] == slot
+                and type(pet.get('level')) is int and pet['level'] == level
+                and pet.get('stats_current') is True
+                and type(pet.get('equipment_slots')) is int and pet['equipment_slots'] == 0
+                and type(pet.get('generation')) is int and 0 < pet['generation'] <= 2**53-1,
+                'Current pet quote source differs')
+        fee = (QUOTE_BASES[level]*service['tax_ratio_raw']+50)//100
+        require(type(row['source_generation']) is int and row['source_generation'] == pet['generation']
+                and type(row['level']) is int and row['level'] == level
+                and type(row['fee']) is int and row['fee'] == fee and row['fee'] > 0
+                and row['price_profile'] == QUOTE_PROFILE and row['affordable'] is False,
+                'Current quote math/source/insufficient balance differs')
+    return copy(rows)
+
+
+# Only compare existing state and DOM with the GET observation. No writes/events.
+QUOTE_UI_OBSERVATION = r'''({epoch,service,quotes})=>{
+ const ui=window.petReviveUI,source=document.getElementById('pet-revive-source'),
+ confirm=document.getElementById('pet-revive-confirm'),panel=document.getElementById('pet-revive-window');
+ const options=Array.from(source?.options||[]);
+ return {epoch_matches:worldPreview.live.epoch===epoch&&ui?.boundEpoch===epoch,
+  service_matches:JSON.stringify(ui?.flow?.service)===JSON.stringify(service),
+  quotes_match:JSON.stringify(ui?.flow?.quotes)===JSON.stringify(quotes),
+  window_visible:panel?.hidden===false,source_disabled:source?.disabled===true,
+  confirm_disabled:confirm?.disabled===true,no_choice:ui?.choice===null,
+  option_count:options.length,
+  rows:quotes.map(q=>{const found=options.filter(o=>o.value===String(q.pocket_slot)),o=found[0];
+   return {pocket_slot:q.pocket_slot,unique:found.length===1,disabled:o?.disabled===true,
+    slot_label_matches:o?.textContent.startsWith(`口袋槽 ${q.pocket_slot} · `)===true,
+    level_fee_balance_matches:o?.textContent.endsWith(` · 等级 ${q.level} · 费用 ${q.fee} GP · 余额不足`)===true};})};
+}'''
+
+
+def quote_ui_matches(observed):
+    flags = ('epoch_matches','service_matches','quotes_match','window_visible',
+             'source_disabled','confirm_disabled','no_choice')
+    row_flags = ('unique','disabled','slot_label_matches','level_fee_balance_matches')
+    return (type(observed) is dict and set(observed) == set(flags) | {'option_count','rows'}
+            and all(observed[k] is True for k in flags)
+            and type(observed['option_count']) is int and observed['option_count'] == 7
+            and type(observed['rows']) is list and len(observed['rows']) == 6
+            and all(type(row) is dict and set(row) == set(row_flags) | {'pocket_slot'}
+                    and type(row['pocket_slot']) is int and row['pocket_slot'] in QUOTE_LEVELS
+                    and all(row[k] is True for k in row_flags) for row in observed['rows'])
+            and len({row['pocket_slot'] for row in observed['rows']}) == 6)
 
 
 class Budget:
@@ -384,12 +462,13 @@ class BoundedOpener:
 
 
 class Run(menu.Run):
-    def __init__(self, out, source, head, old_hash, offline_epoch, close_epoch, zones, loaded_commit, loaded_sources, *, fresh_start=False):
+    def __init__(self, out, source, head, old_hash, offline_epoch, close_epoch, zones, loaded_commit, loaded_sources, *, fresh_start=False, verify_current_quotes=False):
         super().__init__(out, source, head, old_hash, [], offline_epoch)
         self.opener = BoundedOpener(self.opener)
         self.budget = Budget()
         self.close_epoch, self.prior_zones = close_epoch, zones
         self.fresh_start = fresh_start
+        self.verify_current_quotes = verify_current_quotes
         self.close_observation = self.baseline = self.planned = None
         self.closed_epoch = self.plan_start = None
         self.hint = self.plan_mode = None
@@ -404,6 +483,16 @@ class Run(menu.Run):
                     'Root attests loaded process/lease separately. No SQL/process/console/log/capture or secret file reads.',
                     'Original reward operation must remain byte-equivalent as canonical JSON; journal envelope revision may advance.',
                     'No same-NPC delayed-wire-reply attribution, reconnect, pending-close, persistence or original Windows comparison claim.'])
+
+        self.report.update(verify_current_quotes=verify_current_quotes,
+            current_quote_math_verified=False, insufficient_balance_ui_verified=False,
+            actual_charge_verified=False, payment_attempted=False)
+        if verify_current_quotes:
+            self.report['tool'] = 'T345'
+            self.report['limits'][2] = ('Current gateway quotes are compared only for six observed pets at levels '
+                '16/35/38 and the actual 9C tax. Exact charged fees, BE/A4 and persistence are not verified.')
+            self.report['limits'].append('All six fees must be positive and unaffordable at gold0; '
+                'normal source options and confirm must be disabled. Never click confirm or send 9F.')
 
     def offline_preflight(self, state):
         if self.fresh_start:
@@ -446,7 +535,7 @@ class Run(menu.Run):
         rows.append(dict(reason=reason, epoch=self.epoch, move_count=self.budget.moves,
                          npcs=npc_diagnostic(s), receive_6a=selection.counters(s).get('zone:receive:106',0)))
         self.save()  # Preserve the current finite list even if a target gate fails.
-        current = target(s, self.epoch, allow_missing=True)
+        current = target(s, self.epoch, allow_missing=True, verify_current_quotes=self.verify_current_quotes)
         if self.npc is not None:
             gate(current == self.npc, 'NPC_CHANGED')
         elif current is not None:
@@ -541,7 +630,7 @@ class Run(menu.Run):
                         gate(current is not None and current == self.npc, 'NPC_CHANGED')
                     idle(s)
                     if path == MOVE:
-                        require(s.get('pet_revive_service') == dict(service=None,pending=None,uncertain=False), 'Service is not idle')
+                        require(service_idle(s, self.verify_current_quotes), 'Service is not idle')
                         m = motion(s)
                         require(m['target'] == self.plan_start, 'Planned starting position changed')
                         actors = body.get('actors')
@@ -551,9 +640,9 @@ class Run(menu.Run):
                     else:
                         require(near(s, self.npc), 'Range not proven')
                         if path == OPEN:
-                            require(s.get('pet_revive_service') == dict(service=None,pending=None,uncertain=False), 'Prior service exists')
+                            require(service_idle(s, self.verify_current_quotes), 'Prior service exists')
                         else:
-                            received(s, self.epoch, self.npc, self.request_id)
+                            received(s, self.epoch, self.npc, self.request_id, self.verify_current_quotes)
                 if path == '/api/logout':
                     self.capture_close(s)
                 self.budget.claim(path)  # Before forwarding, including unknown delivery.
@@ -661,6 +750,11 @@ class Run(menu.Run):
         s = self.walk_to_target(s)
         self.report['before_open_public'] = public_assets(s, self.epoch)
         self.report['range_proof'] = {k:copy(motion(s).get(k)) for k in ('slot','cell','target','position_valid','position_requires_resync')}
+        if self.verify_current_quotes:
+            self.stage = 'ui_navigation'
+            self.page.locator('[data-panel-target="pet-revive-panel"]').click()
+            self.page.wait_for_function('()=>document.getElementById("pet-revive-panel").hidden===false')
+            self.report['normal_service_navigation'] = True
         def observe_binding(reason):
             row = dict(reason=reason)
             try:
@@ -688,14 +782,16 @@ class Run(menu.Run):
         self.stage = 'open'
         self.click('#pet-revive-open', OPEN)
         s = self.wait(lambda s:s.get('pet_revive_service', {}).get('service') is not None)
-        service = received(s, self.epoch, self.npc, self.request_id)
+        service = received(s, self.epoch, self.npc, self.request_id, self.verify_current_quotes)
         self.report['service'] = service
         self.report['tax_observed'] = True
         self.page.wait_for_function('s=>petReviveUI.world===gameplay.world&&JSON.stringify(petReviveUI.flow.service)===JSON.stringify(s)&&!document.getElementById("pet-revive-window").hidden&&document.getElementById("pet-revive-tax").textContent===`服务费率：${s.tax_ratio_raw}%（100% 为基础费用）`', arg=service)
+        if self.verify_current_quotes:
+            self.verify_quotes(s, service)
         self.shot('01-received-tax.png')
         self.stage = 'close_service'
         self.click('#pet-revive-close', CLOSE)
-        s = self.wait(lambda s:s.get('pet_revive_service') == dict(service=None,pending=None,uncertain=False))
+        s = self.wait(lambda s:service_idle(s, self.verify_current_quotes))
         self.page.wait_for_function('()=>document.getElementById("pet-revive-window").hidden&&petReviveUI.flow.service===null&&petReviveUI.flow.pending===null')
         self.shot('02-closed-service.png')
         self.report['after_public'] = public_assets(s, self.epoch)
@@ -721,6 +817,35 @@ class Run(menu.Run):
         require(paths == ['/api/login','/api/characters/select']+[MOVE]*self.budget.moves+[OPEN,CLOSE,'/api/logout'], 'POST sequence differs')
         require(any(r['path'] == '/api/events' and r['status'] == 200 for r in self.report['responses']), 'Actual SSE missing')
         self.report.update(status='observed', assets_unchanged=True, original_reward_unchanged=True, tax_observed=True)
+
+    def verify_quotes(self, state, service):
+        self.stage = 'verify_current_quotes'
+        quotes = current_quotes(state, self.epoch, self.npc, self.request_id)
+        self.report['current_quotes'] = dict(service=copy(service), gold=state['world']['player']['gold'],
+            quotes=quotes, scope='gateway_quote_math_and_disabled_ui_only', price_profile=QUOTE_PROFILE)
+        self.report['current_quote_math_verified'] = True
+        self.save()
+        args = dict(epoch=self.epoch, service=service, quotes=quotes)
+        # Wait only for production UI to catch up to the GET observation.
+        for attempt in range(WAIT_SAMPLES):
+            self.check_time()
+            require(not self.report['errors'], 'Browser error during quote observation')
+            observed = self.page.evaluate(QUOTE_UI_OBSERVATION, args)
+            self.report['current_quote_ui'] = observed
+            self.save()
+            if quote_ui_matches(observed):
+                break
+            if attempt+1 < WAIT_SAMPLES:
+                self.page.wait_for_timeout(SAMPLE_MS)
+        require(quote_ui_matches(observed), 'Current quote UI/insufficient balance differs')
+        latest = self.inspect(self.state())
+        require(current_quotes(latest, self.epoch, self.npc, self.request_id) == quotes
+                and received(latest, self.epoch, self.npc, self.request_id, True) == service,
+                'Quotes/service changed during UI observation')
+        self.report.update(insufficient_balance_ui_verified=True,
+            zero_9f_observed=selection.counters(latest).get('zone:send:159', 0) == 0)
+        require(self.report['zero_9f_observed'], 'Payment packet forbidden')
+        self.save()
 
     def cleanup(self):
         # One T255 close budget, separate 35s cleanup allowance. Never take over
@@ -790,7 +915,7 @@ def fresh_output(value):
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    for name in ('exclusive-root-lease','read-only-service','print-source-digest','fresh-start'):
+    for name in ('exclusive-root-lease','read-only-service','print-source-digest','fresh-start','verify-current-quotes'):
         p.add_argument('--'+name, action='store_true')
     for name in ('source-commit','source-digest','loaded-gateway-commit','output'):
         p.add_argument('--'+name)
@@ -826,7 +951,8 @@ def main(argv=None):
     out = fresh_output(args.output)
     out.mkdir(exist_ok=False)
     return Run(out,source,head,old_hash,args.expected_offline_epoch,args.expected_close_epoch,
-               args.expected_zone_connections,args.loaded_gateway_commit,loaded,fresh_start=args.fresh_start).execute()
+               args.expected_zone_connections,args.loaded_gateway_commit,loaded,fresh_start=args.fresh_start,
+               verify_current_quotes=args.verify_current_quotes).execute()
 
 
 if __name__ == '__main__':

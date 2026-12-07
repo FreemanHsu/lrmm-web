@@ -47,3 +47,7 @@ T341修复独审已集成6610de9，root追加251相关tests/3.754秒通过。T34
 三当前等级16/35/38的12模式基础分别1024/7247/8901一致；全raw_u16只有164一致、65372不一致，首个差异9，不能外推三等级。T343 agent独立核profile/libm/36位型与税证据，689d685→14cd121提供无外部依赖有界quote；root读全模块/6tests，64价格+适配+dispatch+Standalone定向tests/1.315秒通过。Standalone绑定当前level/tax，capability标single_revive/read_only=false；基础mixin仍默认None。专用gold0报价affordable=false/零9F门禁另test通过。此为原规则计算支持，不是当前服务器实际扣款/GOT/CW/完整等级支持。
 
 T345仅工具离线准备下一次新加载下的六宠真实报价与余额不足正常UI验证，根不允许9F；T344仅读自然金币取得证据。root将按现有流程确认旧自有网关离线再更新，不重跑旧奖励/购买或动重要资产。
+
+T345工具显式当前quotes模式已交付，root审查新增报价/DOM检查、原POST allowlist和导航接线，复跑58harness tests通过（var/t345-root-harness.log）；实际root执行仍待。T344已收束直接GP来源：原主角solo击杀可SetAsyncGold→BE，但现有四图/目录缺低级出生配置、112已知高等级，不宣称新角色可安全筹足1024GP；普通玩法授权有效，暂未认定需要新资产授权。
+
+root再次核旧PID28996离线32/retry1后正常SIGTERM，父28978及五端口完整退出；scripts/start.sh启动新PID38181/父38175/session12646，loaded8eb385d，68Python与Git提交逐项一致。07:17:56UTC新fresh offline32/retry0/worldnull、last_close=null/zone0已核，var/t345-loaded-runtime.json；与旧相同数值epoch但不同进程/空历史明确区分。准备唯一正常报价观察，不允许9F或任何消费。
