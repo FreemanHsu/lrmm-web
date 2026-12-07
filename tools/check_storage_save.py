@@ -189,7 +189,7 @@ def offline_state():
 
 class ConsoleStream:
     """One owned SSH child; bounded bytes/time, no raw output persisted."""
-    def __init__(self, credentials):
+    def __init__(self, credentials, *, remote=None):
         keys = {'system_user', 'system_password', 'db_user', 'db_password'}
         require(type(credentials) is dict and set(credentials) == keys and all(
             type(v) is str and 0 < len(v) <= 1024 and not any(c in v for c in '\r\n\0')
@@ -203,7 +203,8 @@ class ConsoleStream:
                                             stderr=subprocess.DEVNULL, bufsize=0)
             os.set_blocking(self.process.stdin.fileno(), False)
             os.set_blocking(self.process.stdout.fileno(), False)
-            self.send('exec('+repr(REMOTE.replace('PAYLOAD', repr(credentials), 1))+')\n')
+            script = REMOTE if remote is None else remote
+            self.send('exec('+repr(script.replace('PAYLOAD', repr(credentials), 1))+')\n')
         except Exception:
             self.close()
             raise transport.transport_failure('transport_error') from None
@@ -259,34 +260,37 @@ class ConsoleStream:
                 if stream and not stream.closed:stream.close()
 
 
-def checked_final(reply, result):
+def checked_final(reply, result, *, query_plan=None):
+    query_plan = QUERY_PLAN if query_plan is None else query_plan
     require(type(reply) is dict and set(reply) == {'kind','read_only','console_logged_out',
         'completed','stopped','diagnostic'} and reply['kind']=='final' and reply['read_only'] is True
         and type(reply['console_logged_out']) is bool and type(reply['stopped']) is bool
-        and type(reply['completed']) is int and 0 <= reply['completed'] <= len(QUERY_PLAN), 'Final envelope')
+        and type(reply['completed']) is int and 0 <= reply['completed'] <= len(query_plan), 'Final envelope')
     if reply['diagnostic'] is not None:
         diagnostic=transport.checked_diagnostic(reply['diagnostic'])
         require(diagnostic['console_logged_out']==reply['console_logged_out'], 'Final logout mismatch')
         result['console_diagnostic']=diagnostic
     else:
         require(reply['console_logged_out'] is True and reply['stopped'] is False
-                and reply['completed']==len(QUERY_PLAN), 'Complete successful final')
+                and reply['completed']==len(query_plan), 'Complete successful final')
     result.update(console_logged_out=reply['console_logged_out'], console_completed_steps=reply['completed'],
                   root_action_required=not reply['console_logged_out'])
     return reply
 
 
-def run_console(credentials, before_query, observe, result, checkpoint):
+def run_console(credentials, before_query, observe, result, checkpoint, *, query_plan=None, stream_factory=None):
     """One fresh console; host gates every fixed SELECT and every result."""
+    query_plan = QUERY_PLAN if query_plan is None else query_plan
+    stream_factory = ConsoleStream if stream_factory is None else stream_factory
     stream=None; final=None; failure=None
     result.update(console_sessions_started=1,console_logged_out=False,root_action_required=True)
     checkpoint()
     try:
-        stream=ConsoleStream(credentials)
-        for index,(step,sql) in enumerate(QUERY_PLAN):
+        stream=stream_factory(credentials)
+        for index,(step,sql) in enumerate(query_plan):
             reply=stream.receive()
             if type(reply) is dict and reply.get('kind')=='final':
-                final=checked_final(reply,result)
+                final=checked_final(reply,result,query_plan=query_plan)
                 raise ValueError('Remote stopped before fixed plan completed')
             require(type(reply) is dict and reply==dict(kind='ready',index=index)
                     and type(reply['index']) is int, 'Ordered ready required')
@@ -294,7 +298,7 @@ def run_console(credentials, before_query, observe, result, checkpoint):
             stream.send('CONTINUE '+str(index)+'\n')
             reply=stream.receive()
             if type(reply) is dict and reply.get('kind')=='final':
-                final=checked_final(reply,result)
+                final=checked_final(reply,result,query_plan=query_plan)
                 raise ValueError('Remote query failed')
             require(type(reply) is dict and set(reply)=={'kind','index','frame','rows'}
                 and reply['kind']=='rows' and type(reply['index']) is int and reply['index']==index
@@ -302,8 +306,8 @@ def run_console(credentials, before_query, observe, result, checkpoint):
                 'Ordered result frame required')
             observe(index,step,reply['frame'],reply['rows'])
             stream.send('CONTINUE '+str(index)+'\n')
-        final=checked_final(stream.receive(),result)
-        require(final['diagnostic'] is None and final['completed']==len(QUERY_PLAN), 'Normal final logout required')
+        final=checked_final(stream.receive(),result,query_plan=query_plan)
+        require(final['diagnostic'] is None and final['completed']==len(query_plan), 'Normal final logout required')
         stream.finish()
     except Exception as error:
         failure=error
@@ -317,7 +321,7 @@ def run_console(credentials, before_query, observe, result, checkpoint):
                 for _ in range(3):
                     reply=stream.receive()
                     if type(reply) is dict and reply.get('kind')=='final':
-                        final=checked_final(reply,result)
+                        final=checked_final(reply,result,query_plan=query_plan)
                         stream.finish()
                         break
                 require(final is not None,'Missing stop acknowledgement')
