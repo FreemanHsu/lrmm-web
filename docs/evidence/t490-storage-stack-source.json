@@ -1,0 +1,94 @@
+{
+  "schema": "lrmm-original-code-windows-v1",
+  "server_sha256": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+  "server_format": "ELF32 little-endian EM_386",
+  "original_source_path": "/private/tmp/lrmm-growth.eTFN7n/ZoneServer",
+  "source_path_role": "Provenance only: all necessary instruction bytes for these claims are embedded below; no dependency on the temporary source path for review or disassembly.",
+  "address_convention": "Virtual addresses; end_va exclusive. file_offset mapped through a file-backed PT_LOAD segment.",
+  "windows": [
+    {
+      "label": "AddMyPocketItem: stack limit, ascending first fitting stack, special type60 overflow",
+      "function_va": "0x80a3ff0",
+      "va": "0x80a3ff0",
+      "end_va": "0x80a40cf",
+      "file_offset": "0x5bff0",
+      "byte_length": 223,
+      "hex": "5589e583ec388b450c895df48975f8897dfc8b480481f91f4e00007612b8ffffffff8b5df48b75f88b7dfc89ec5dc369c1b8000000ba010000000fb7b8b2cf3c086685ff7507bf0100000031d28b450c0fb740146639c7668945f272c031f684d28b45080f848500000089c20fb745f20fb7ff89d381c3d08a0100897de88945ec69c1b80000008945e4eb168d74260083c60183c32883c22883fe500f84c600000080babc8a01000074e53b8ac08a010075dd0fb7bad08a01000fb7c70345ec3b45e80f8ef00000008b45e480b8b1cf3c083c75bbb8feffffffe943ffffff",
+      "sha256": "4a8f25655e831c4564aa6d0c1a9170fd29a4265dc56dcf25052e1107ad978dd4",
+      "claims": [
+        "0x80a401f..0x80a404b: maxCnt zero selects nonstack; requested count must fit maxCnt.",
+        "0x80a4080..0x80a40b3: scan slots 0..79; occupied same ID and full count+quantity<=maxCnt selects first fitting stack.",
+        "0x80a40b9..0x80a40ca: insufficient same-ID stack with item type byte 0x3c returns -2; ordinary types continue scan."
+      ]
+    },
+    {
+      "label": "AddMyPocketItem: first-empty fallback, merge update and duration dispatch",
+      "function_va": "0x80a3ff0",
+      "va": "0x80a4121",
+      "end_va": "0x80a41e6",
+      "file_offset": "0x5c121",
+      "byte_length": 197,
+      "hex": "69c1b800000080b802d03c08020f848d00000089f00fb6d88b5508c744240800000000895c2404891424e8f0b7ffff0fbfc6e9bafeffff8b45086631f6eb0f83c60183c02883fe500f849efeffff80b8bc8a01000075e88b450c8b5508894424048d04b68d84c2bc8a0100890424e83c0efcff8b45088080ba8a0100018b550c8b4a04e978ffffff0fb755f283fe508d04176689030f8565ffffffe94cfeffff8b450889f20fb6da894c240c895c2408c744240400000000890424e8cffaffffe953ffffff",
+      "sha256": "46aabe48275fa077f366780bf31394f3031f2196424135e7055fe82f6fadd5dc",
+      "claims": [
+        "0x80a4121..0x80a412e: duration_type byte 2 branches to AddDuration path at 0x80a41c1.",
+        "0x80a4158..0x80a418f: after no fitting stack, scan from slot0 for first empty and copy incoming record.",
+        "0x80a41a9..0x80a41b3: merge adds complete incoming quantity to selected destination count."
+      ]
+    },
+    {
+      "label": "AddMyStoreItem: stack limit, capacity, ascending first fitting stack and special branches",
+      "function_va": "0x80a41f0",
+      "va": "0x80a41f0",
+      "end_va": "0x80a4342",
+      "file_offset": "0x5c1f0",
+      "byte_length": 338,
+      "hex": "5589e583ec788975f88b750c897dfc8b7d08895df48b560481fa1f4e00007612b8ffffffff8b5df48b75f88b7dfc89ec5dc369c2b8000000c6459c010fb780b2cf3c086685c07506b001c6459c000fb74e146639c872c90fb69f35d8010080fb3c895db4885db377b7807d9c000f84df0000000fb6db85db895dbcc745c0000000000f8e8a0000000fb7d90fb7c0895dac69dab80000008945a88d8754970100897d9cc745c0000000008945a0895da4eb148345c0018b5dc08345a02883459c28395db4744c8b459c80b8409701000074e03b904497010075d80fb798549701000fb7c30345ac3b45a866895db07e168b45a480b8b1cf3c083c75b6b8feffffffe91fffffff0fb745b001c88b4da06689018b45c03945bc0f847d01000069c2b800000080b802d03c08020f84490100000fb65dc0c744240800000000895c2404893c24e807c6ffff0fbf45c0e9d3feffff",
+      "sha256": "c4a2ade2e9dc1d0244617ef8be68a5c80b5faa1159db5f180bab63ebd7b029ac",
+      "claims": [
+        "0x80a4222..0x80a4245: maxCnt zero selects nonstack; requested count must fit maxCnt.",
+        "0x80a4247..0x80a4272: storage capacity bounds target scan.",
+        "0x80a42a2..0x80a42de: ascending occupied same-ID scan; first full count+quantity<=maxCnt selects target.",
+        "0x80a42e0..0x80a42f1: insufficient same-ID stack with item type byte 0x3c returns -2.",
+        "0x80a42f6..0x80a42ff: destination receives complete incoming quantity.",
+        "0x80a430e..0x80a431b: duration_type byte 2 branches to AddDuration path at 0x80a446a."
+      ]
+    },
+    {
+      "label": "AddMyStoreItem: duration handler and capacity-bounded first-empty fallback",
+      "function_va": "0x80a41f0",
+      "va": "0x80a446a",
+      "end_va": "0x80a44f7",
+      "file_offset": "0x5c46a",
+      "byte_length": 141,
+      "hex": "0fb65dc08954240cc744240401000000893c24895c2408e82af8ffffe99afeffff85c07e5c80bf4097010000c745c000000000742789fac745c0000000008345c0018b4dbc394dc00f8458fdffff0fb6826897010083c22884c075e28b55c0897424048d04928d84c740970100890424e8f10afcff80873c97010001e99bfeffffc745c000000000e98ffeffff",
+      "sha256": "30699542288c584eb8181a062c73d50f4fe5fc198738ab66dd55303d92507af7",
+      "claims": [
+        "0x80a446a..0x80a4481: excluded duration_type2 invokes AddDuration.",
+        "0x80a448b..0x80a44da: after no fitting stack, scan from slot0 to capacity for first empty, then copy incoming record."
+      ]
+    }
+  ],
+  "reused_evidence": [
+    {
+      "path": "docs/evidence/t460-storage-source.json",
+      "window_label": "Store_Item",
+      "va": "0x80a8f20",
+      "end_va": "0x80a9437",
+      "sha256": "4f98f458056b9e654d9ba61751917fff19ef859814eb04f290559440d28a6d64",
+      "claims": [
+        "0x80a9077..0x80a907e: occupied pocket count>79 branches to refusal path 0x80a929e before attempting merge."
+      ]
+    }
+  ],
+  "reproduction": {
+    "verify": "For each window decode bytes.fromhex(hex); assert len(data)==byte_length==int(end_va,16)-int(va,16) and sha256(data)==sha256.",
+    "disassemble": "Decode each hex string to a binary file, then use an x86 32-bit disassembler with origin=va; for GNU binutils: objdump -D -b binary -m i386 --adjust-vma=<va> <window.bin>.",
+    "original_crosscheck": "If the original ELF is available, first verify server_sha256, then compare the embedded bytes with ELF[file_offset:file_offset+byte_length]."
+  },
+  "limits": [
+    "Original static code only; no current server configuration, runtime transfer, SQL persistence or transaction-causality claim.",
+    "Only ordinary no-attribute no-duration stacks are modeled; trusted caller profile must exclude special type60 and duration_type2.",
+    "The same-ID scan does not compare option/synergy fields; this is not evidence that special attributes can safely merge."
+  ]
+}
