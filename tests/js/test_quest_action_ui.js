@@ -42,6 +42,17 @@ test('accept confirms once with exact body and submit may lack beads; refusal is
   assert.match(x.node('status').textContent,action==='submit'?/服务器未接受此次提交.*<img.*声音的传播/:/已确认领取任务1/);
  }
 });
+test('complete quest log displays absent, active, completed and unknown states without receipts',async()=>{
+ for(const [value,pattern] of [[undefined,/未领取（以当前任务日志为准）/],[1,/进行中.*声音的起源 × 3/],[2,/已完成（以当前任务日志为准）/],[0,/状态尚无法识别/],[255,/状态尚无法识别/]]){
+  const s=state();s.quest_action={candidate:null,operation:null};s.npc_session={dialog:null};if(value!==undefined)s.world.quests['1']=value;
+  const x=setup(s);assert.match(x.node('status').textContent,pattern);assert.equal(x.ui.operation,null);assert.equal(x.ui.previousOperation,null);assert.equal(x.ui.busy,false);assert.equal(x.calls.length,0);
+  assert.doesNotMatch(x.node('status').textContent,/服务器已确认.*任务1|3000|上次任务操作记录/);
+ }
+ for(const change of [s=>s.world.quests_snapshot_complete=false,s=>s.world.quests['1']='2',s=>s.world.quests=null]){
+  const s=state();s.world.quests['1']=2;s.quest_action={candidate:null,operation:null};change(s);const x=setup(s);assert.match(x.node('status').textContent,/等待完整任务列表同步/);assert.doesNotMatch(x.node('status').textContent,/已完成|未领取/);
+ }
+ const s=state();s.quest_action={candidate:null,operation:null};const x=setup(s);x.live.generation++;x.ui.clear();const restored=state();restored.last_event_id=20;restored.world.quests['1']=2;restored.quest_action={candidate:null,operation:null};x.ui.sync(restored);assert.match(x.node('status').textContent,/已完成（以当前任务日志为准）/);assert.equal(x.calls.length,0);assert.equal(x.ui.operation,null);
+});
 test('shared lock fails closed and busy does not recurse into root gate',async()=>{
  const x=setup();delete x.view.questActionGate;assert.equal(x.preview(),false);x.view.questActionGate=()=>'';x.preview();x.view.questActionGate=()=>{throw Error('recursive busy')};assert.equal(x.ui.busy,true);
  for(const gate of [null,undefined,false,'正在移动']){x.view.questActionGate=()=>gate;await x.ui.confirm();assert.equal(x.calls.length,0)}

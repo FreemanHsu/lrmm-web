@@ -162,13 +162,20 @@ class QuestActionUI {
    return `${name} × ${count}`;
   }).join('；')+'。以上为当前背包普通物品数量，待服务器核验。';
  }
+ questText(){
+  const title='任务1「传说的序章」',w=this.world;
+  if(!this.bound()||w.quests_snapshot_complete!==true||!quests(w.quests))return title+'等待完整任务列表同步。';
+  if(!Object.hasOwn(w.quests,'1'))return title+'未领取（以当前任务日志为准）。';
+  if(w.quests['1']===1)return title+'进行中。'+this.beadText();
+  if(w.quests['1']===2)return title+'已完成（以当前任务日志为准）。';
+  return title+'状态尚无法识别，请与德比对话核对。';
+ }
  paint(){
   if(this.draft&&!this.draftValid()){this.draft=null;this.note='菜单、角色状态或连接已变化，请重新选择任务操作。'}
   const c=this.draft?.candidate,gate=this.gate();this.$('preview').hidden=!c;
   this.$('details').textContent=c?`${c.action==='accept'?'领取':'提交'}任务1「传说的序章」。${this.beadText()} ${c.action==='accept'?'前往马吉利塔北部，从天使蜜蜂、刺球和尖甲虫处寻找三颗珠子，再返回德比处提交。':'提交后由服务器检查任务条件；缺少物品时仍可提交查看德比的回复。'} 确认后提交一次，实际任务状态与资产以服务器为准。`:'';
   this.$('confirm').disabled=!c||!!gate;this.$('cancel').disabled=!c;
-  const progress=this.bound()&&this.world.quests_snapshot_complete===true&&this.world.quests?.['1']===1?'任务1「传说的序章」进行中。'+this.beadText():'';
-  this.$('status').textContent=[this.operationText(),progress,this.note,gate].filter(Boolean).join(' ');
+  this.$('status').textContent=[this.operationText(),this.questText(),this.note,gate].filter(Boolean).join(' ');
  }
 
 }
