@@ -20,3 +20,13 @@ T328/T329公共合同见CONTRACTS末段。缺metadata旧缓存有限兼容，存
 
 ## 集成冻结前检查
 网关cd7f916/网页61b1958已顺序集成；默认2765 Python/74.731秒+全部配置JS退出0，无资源跳过。root Chrome159离线专项通过，evidence/t329-root-offline；T331独立检查的四个harness问题已修复，未执行实服。正常build/profile/cache/source已齐；下一步只关闭已确认离线的自有PID5061/session76513，释放自己的5端口后启动当前冻结源，核新PID/cwd/空状态并运行T330一次。root保持独占直到正常退出并归档最终状态。
+
+## 实际验收（2026-12-07）
+
+已主验正常移动/刷新/一次恢复子范围。冻结源及loaded均f18b30a1e50b66279b090b494dd1a4b7a0ee3c56，source digest44568e52b942bd14218b0b877021f3cf7129fd9775445379a711d217617b295c。旧自有进程确认离线后正常关闭，五端口释放；新PID28996/父28978/session30994，65个gateway Python文件已核，fresh offline29/retry0。
+
+真实Chrome159.0.8154.58于06:16:46.578212–06:16:53.373029 UTC执行一次：epoch30专用1707120701地图057从(107,108)→(108,108)→(107,108)，两次72/两次75确认，网页等待实际到达。受阻(95,99)提示“该目标不可通行”且无72。实际17条6A推进revision0→17；刷新保持entry4/revision17、无POST；800ms自有断线后epoch31/retry1/entry9/revision17重建，最终offline32/close31完整。六POST严格login/select/move/move/fault/logout，没有奖励/购买/宠物操作/SQL。五步金币、12槽背包除自然duration外所有字段及六宠完整120B全等；原奖励状态不变。
+
+root独立核108源与55实际静态响应SHA、逐步资产、请求序列及最终只读GET；零浏览器错误。证据evidence/t330-map-collision-live-01，report SHA54c1366fff7607063125fdffd6f53fb8baa50b3c5a31ae40a8564484c2a97f38。movement.png可见角色、地图与受阻反馈；recovered.png仅截到页面顶部，恢复坐标/投影依据工具实际浏览器状态断言，不冒充截图视觉证据。报告顶层move_target被回程更新为(107,108)，出程目标准确依据adjacent_move_confirmed.latest.target=(108,108)，原报告不改写。
+
+本次无EE实际消息，initial_list_observed=false/complete=false保持准确；只实测057，不宣称四图全测、所有实体碰撞、长期断网或经济持久性。仅6.8秒定向闭环，不是长时稳定性。不得重跑凑证据。后续转正常游玩布局与已有功能入口，区域纯研究收束。

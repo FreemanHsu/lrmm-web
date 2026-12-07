@@ -4,15 +4,15 @@
 
 ## 代码、运行与单一操作权
 
-- 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，无remote/适用AGENTS。最新a6b3981（T331审查）、61b1958（网页通行投影）、cd7f916（网关区域状态）、5b56277（正常构建与缓存）、d5666af（四图独审）、c291836（NPC调用表）、82bff80（统一计数原语）、2a566bc（跨模块审查）、59c6ecd（四图区域导出）、714887f（176可选区域导出）、e741257（共享碰撞证据/EE更正）、569c3ee（纯区域主计数引擎）、6b0f2e1（EE研究契约）、19ab720（实际交换SQL归档）、4ef010c（SQL工具冻结）、f571f87（尾部研究）、55f639e（实际重登归档）、ccb2f2c（恢复工具）、3fec7bd（五图Chrome验收）。未提交以Git当前事实为准，不覆盖。
-- 自有网关PID5061/父5054/session76513，cwd主库，loaded `ccb2f2c21d13cdfa33b93c6b254b965837dad84b`/64 gateway文件。SSH回环四端口PID5059；入口 http://127.0.0.1:18800 。旧PID83716/session46143已正常退出130、五端口释放后才新启动。
-- 最新实际状态：offline28/retry0/connectedfalse/readyfalse/worldnull，close27 complete ordered roles login+manager+zone。T308-02正常退出及T310前后20次采样/额外root GET均一致，evidence/t310-after-closed-01.json。无游戏或console会话；下次操作前重新GET，不把此坐标/epoch当永远有效。
+- 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，无remote/适用AGENTS。最新f18b30a（实服冻结）、a6b3981（T331审查）、61b1958（网页通行投影）、cd7f916（网关区域状态）、5b56277（正常构建与缓存）、d5666af（四图独审）、c291836（NPC调用表）、82bff80（统一计数原语）、2a566bc（跨模块审查）、59c6ecd（四图区域导出）、714887f（176可选区域导出）、e741257（共享碰撞证据/EE更正）、569c3ee（纯区域主计数引擎）、6b0f2e1（EE研究契约）、19ab720（实际交换SQL归档）、4ef010c（SQL工具冻结）、f571f87（尾部研究）、55f639e（实际重登归档）、ccb2f2c（恢复工具）、3fec7bd（五图Chrome验收）。未提交以Git当前事实为准，不覆盖。
+- 自有网关PID28996/父28978/session30994，cwd主库，loaded f18b30a1e50b66279b090b494dd1a4b7a0ee3c56，65个gateway Python文件已核；入口 http://127.0.0.1:18800 ，仅回环。旧自有5061/5054/5059正常退出及五端口释放后启动。
+- 最新实际状态：T330结束offline32/retry1/connectedfalse/readyfalse/worldnull，close31 complete ordered login+manager+zone；06:21:18.413606UTC只读GET再次确认。下次操作先重新GET，不能复用旧epoch/位置当现场。
 - root持唯一实服/SQL/console/进程/共享cache操作权，目前实际操作已结束。所有agent只有各自文件及离线权限。不得重跑T186创建、T193首次入图、T248奖励、T292空槽移动、T304交换、T312取消，或重复已完成T308-02/T310正常观察凑证据。
 - 启动 `LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`；配置/缓存可用，服务仅回环，不依赖Windows原客户端运行。不能停止未知进程或争抢端口。
 
 ## 最近角色和资产证据
 
-- 专用uid1/slot1/type0/name1707120701，hero serial7716319698333339649。最近实际游戏观察T308-02 epoch27：057/(107,108)，level1，HP16/16，gold0，称号1，无active宠。资产与T304交换后完全一致。
+- 专用uid1/slot1/type0/name1707120701，hero serial7716319698333339649。最近实际游戏观察T330 epoch31：057/(107,108)，level1，HP16/16，gold0，称号1，无active宠。资产与T304交换后完全一致。
 - 背包12项：槽0=8326×1(duration10800)，1=8593×99，2=8115×10，3..6=5904..5907各1，7/8=5908各1，9/10=5909各1，11=5910×1。
 - 六宠storage1/variant1/equipment_slots0：槽1/2/3=208 lv16 sex1，4=327 lv38 sex1，5=278 lv35 sex1，19=341 lv38 sex0。variant1不等于零HP；交换两宠实际HP136/136及689/689。hash/generation不是永久身份。
 - 原T248 operation UUID `b3162d4e-a9ee-4fa7-85f2-18b4a65e124f`，SHA `704a1dcb3dedcc3f9d47034fef8627876ead173c0ee0e9b37cf7bd27a0cfdb43`，永久墓碑保留，不再次领取。
@@ -42,19 +42,10 @@
 
 ## 活跃任务、归属和下一步
 
-- T320已主审归档，agent停写；纯原机制研究，无实服操作。
-- T321已集成并主审，agent停写。worktree `/Users/jun/.codex/worktrees/t321-map-region-core/lrmm-web`，branch `codex/t321-map-region-core`，基线6b0f2e1，已附chat。仅新gateway/map_regions纯模块/unit/任务；严格EE解析/frozen结构，RegionGrid主计数/channel0/attrs，无flags/nav/NPC/会话/54。同body不同事件各作用，输入不可变、拒绝原子、MAX_FRAME5598；已批准按label逐格访问次数优化但跨record保持顺序。var不可入Git。
-- T322已集成714887f（子8a1fe01），root55相关unit/0.861秒及3原资源assets/13.011秒通过；176原41矩形/label0，原171源不变，四图20产物与已核baseline字节一致，evidence/t322-root-verification。可选profile默认关，未注册176/未改cache/未接实服。
-- T323已集成82bff80并主审21unit，agent停写。worktree `/Users/jun/.codex/worktrees/t323-native-counter-primitives/lrmm-web`，branch codex/t323-native-counter-primitives，基线714887f，已附chat。只统一共享primary/NPC与已证channel0次计数纯原语、新unit/任务；先提API合同，root确认后实现。禁会话/UI/资源cache/任何live。
-- T324已集成c291836并主审23unit及原源核验，agent停写。worktree `/Users/jun/.codex/worktrees/t324-npc-placement-events/lrmm-web`，branch codex/t324-npc-placement-events，基线714887f，已附chat。只新NPC消息→原placement调用映射研究工具/fixture/unit/任务，完整6A/6B/6C/78及替换/移动/移除边界，原源只读。
-- T325已集成2a566bc并主审4assets，agent停写。worktree `/Users/jun/.codex/worktrees/t325-region-integration-review/lrmm-web`，branch codex/t325-region-integration-review，基线714887f，已附chat。独立审查T321/T322并做原176→RegionGrid集成assets；只新审查测试/任务、自身var，不改生产。
-- T326 root独占主库tools/build_world.py、map_region_assets.py、新map_registered_regions模块/manifest、unit/assets/fixture/task及var/t326；把当前四图原区域表接入显式可选profile，057的108B opaque尾保留，不改变默认cache/注册项。62相关unit/四图原源1assets与旧176三assets通过，167原源/默认四图20产物不变，057 opaque108保留。evidence/t326-root-verification；独立审查待。
-- T327已集成d5666af并主审：独立6unit/1定向assets与55原源核验通过，复用现有完整构建证据。
-- T328已集成cd7f916，主审/默认回归通过，agent停写。工作树 `/Users/jun/.codex/worktrees/t328-map-collision-session/lrmm-web`、branch codex/t328-map-collision-session、基线8242af9；独占gateway standalone/entry/map_collision/必要移动guard与专属unit/task。实现当前四图真实计数投影/导航、entry/rx与移动revision隔离，无live权。
-- T329已集成61b1958，主审/Chrome离线通过，agent停写。工作树 `/Users/jun/.codex/worktrees/t329-map-collision-ui/lrmm-web`、branch codex/t329-map-collision-ui、基线8242af9；独占web导航/live/world及辅助/index、新JS/browser/task。正常移动反馈、全投影替换、刷新/hydrate竞态；无live权。
-- T330 root独占build_preview/build_playable_maps、正常README/assets-manifest、必要旧NPC synthetic样本修正、实服验收工具/任务与共享cache。四图12文字缓存已安装，8atlas不变；默认2765 Python/74.731秒+全部JS通过、Chrome离线通过。T331审查及harness修正完成；尚未加载新网关/实服测试。将关闭自有PID5061/session76513、核端口后启动冻结源；当前最新现场仍旧ccb2/offline28/retry0。
-- root维护公共契约、审查/顺序集成、相关回归和真实操作。接受子任务前核原证据与代码；下一步将资源输入和区域引擎接入严格entry会话状态，再实现前端当前投影替换，原NPC计数及完整碰撞必须先闭合，不只解析原包就宣称地图支持。
-- D09复活精确FPU/舍入尚未闭合，T266只读tax100不等于精确报价或9F；召唤收回实服、技能、经济、任务、多人、全图/视觉/长时兼容等仍在总目标，不因受阻移除。历史已验切片见FEATURES/PROGRESS及evidence，不冒充当前重新实测。
+- T320–329与T331已交付、顺序集成并主审，agent均停写。旧归属/历史见tasks/T330-current-before-acceptance.md，不作为当前活跃任务。
+- T330已主验并归档evidence/t330-map-collision-live-01；正常移动057/(107,108)→(108,108)→返回、受阻反馈、刷新及一次恢复通过。实际17条6A、零EE，不宣称EE实测。root108源/55响应/五步资产与最终离线复核通过。默认2765Python及全部JS、Chrome离线证据复用，无重复跑旧资产实验。
+- 下一批：正常页面让地图、登录、移动/战斗/拾取直接可见；已有背包、宠物、技能和NPC服务可从清晰入口打开；调试控件独立收起。只改变展示与本地面板切换，服务器意图/确认/资产权限不变；不冒充原版视觉完成。
+- root唯一实服/进程/共享cache权，当前无在线角色。D09精确复活费用、召唤收回真实管理、技能、经济、任务、多人、全图/视觉/长时兼容均仍在总目标。
 
 ## 授权边界
 
