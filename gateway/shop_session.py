@@ -200,6 +200,9 @@ class ShopSession:
                                          self.flags, self.width, self.height)):
                 raise ValueError('请靠近商店并等待服务器位置确认')
 
+            close_sale = getattr(self, 'close_shop_sale_for_handoff', None)
+            if close_sale is not None:
+                close_sale()
             result, _ = flow.request(request_id, npc, resource)
             self._publish_shop(result)  # Persist and publish before yielding.
             try:

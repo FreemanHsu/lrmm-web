@@ -296,6 +296,9 @@ class ShopSaleSession(ShopPurchaseSession):
             if self.shop_session.catalog is not None:
                 self.shop_session.close()
                 self._publish_shop()
+            if self.pet_revive_flow.service is not None:
+                self.pet_revive_flow.close()
+                self._publish_pet_revive()
             result = dict(request_id=obj['request_id'], npc=npc, resource=90, status='pending', closed=False)
             receipt = dict(intent=deepcopy(obj), result=deepcopy(result))
             opened = dict(receipt=receipt, context=self._sale_context, key=obj['npc_key'],

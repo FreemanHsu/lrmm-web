@@ -22,6 +22,7 @@ node tests/js/test_selfheal_ui.js
 node tests/js/test_selfheal_presentation.js
 node tests/js/test_npc_ui.js
 node tests/js/test_shop_ui.js
+node tests/js/test_shop_sale_ui.js
 node tests/js/test_pet_revive_ui.js
 node tests/js/test_pet_revive_payment_ui.js
 node tests/js/test_pet_revive_scroll_ui.js

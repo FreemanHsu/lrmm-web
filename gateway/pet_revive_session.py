@@ -225,6 +225,9 @@ class PetReviveSession:
             entity = self._pet_revive_entity(key, npc, resource)
             if type(self.skill_rx_seq) is not int or self.skill_rx_seq < 0:
                 raise ValueError('无效服务接收屏障')
+            close_sale = getattr(self, 'close_shop_sale_for_handoff', None)
+            if close_sale is not None:
+                close_sale()
             result, _ = flow.request(request_id, npc, resource)
             operation = {'request_id': request_id, 'key': key, 'entity': entity,
                          'cell': tuple(entity['cell']), 'write_started': False,

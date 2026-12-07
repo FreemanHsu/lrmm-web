@@ -12,7 +12,8 @@ from skills import skill_list,skill_points
 from shop import gold_update
 from skill_session import SkillSession
 from shop_session import ShopSession,shop_capabilities
-from shop_purchase_session import ShopPurchaseSession
+from shop_sale_session import ShopSaleSession
+from shop_sale_price import profile as shop_sale_price
 from inventory_ops import InventoryMove,move_request
 from inventory_transfer import InventoryTransfer
 from inventory_transfer_session import InventoryTransferSession
@@ -40,7 +41,7 @@ from starter_reward_session import StarterRewardSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
+class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,ShopSaleSession,ShopSession,SkillSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -85,11 +86,23 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   super()._pet_summon_other_idle();self.check_pet_revive_idle();self.check_starter_reward_idle()
  def _pet_revive_other_idle(self):
   super()._pet_revive_other_idle();self.check_starter_reward_idle()
+ def _shop_sale_profile(self,item):
+  return shop_sale_price(item)
  def _pet_revive_quote(self,level,tax):
   return pet_revive_price(level,tax)
  def invalidate_shop_npc(self,key):
   super().invalidate_shop_npc(key);self.invalidate_pet_revive_npc(key)
  def observe_npc_service(self,body,t):
+  sale_pending=self.shop_sale_session['pending'] is not None
+  if sum((sale_pending,self.pet_revive_flow.pending is not None,self.shop_session.pending is not None))>1:
+   raise ValueError("Conflicting pending NPC services")
+  if len(body)>2 and body[2]==1:
+   result=self.receive_shop_sale_offer(body)
+   if result is not None and self.capture_packets:
+    with (RUNTIME/"transition-packets.ndjson").open("a")as f:
+     f.write(json.dumps({"epoch":self.epoch,"received_ms":t,"data":body.hex()})+"\n")
+   return
+  if sale_pending:return  # A mode-zero catalog cannot satisfy a sale service.
   if self.pet_revive_flow.pending is not None:
    if self.shop_session.pending is not None:raise ValueError("Conflicting pending NPC services")
    result=self.observe_pet_revive_service(body,t)
@@ -136,6 +149,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
    'epoch':self.epoch,'retry':self.retry,'world':self.world,'characters':self.characters,
    'starter_reward':self.starter_reward_summary(),
+   'shop_sale_session':self.shop_sale_session_view(),'shop_sale_operation':self.shop_sale_operation_view(),'shop_sale_operations':self.shop_sale_operations_view(),
    'character_selection':copy.deepcopy(self.character_selection),
    'creation_operation':copy.deepcopy(self.creation_operation),**self.creation_summary(),
    'latest':list(self.latest.values()),'bridge_ms':now(),'map':self.world['map']if self.world else None,
@@ -236,7 +250,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   parsed_gold=gold_update(b) if b[0]==0xbe else None
   self.skill_rx_seq+=1
   # Non-authentication fixtures for reproducible map/visibility parser checks.
-  if self.capture_packets and b[0] in (0x66,0x67,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x77,0x7b,0x7c,0x85,0x86,0x87,0x8a,0x8b,0x91,0xbc,0xbd):
+  if self.capture_packets and b[0] in (0x66,0x67,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x77,0x7b,0x7c,0x85,0x86,0x87,0x8a,0x8b,0x91,0xbc,0xbd,0xbe):
    with (RUNTIME/'transition-packets.ndjson').open('a')as f:
     f.write(json.dumps({'epoch':self.epoch,'received_ms':t,'data':b.hex()})+'\n')
   if b[0] in (0xb0,0xb1):
@@ -245,6 +259,9 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    return
   if b[0]==0x66 and self.world:self.begin_transition(t)
   op=b[0]
+  sale_before=None
+  if self.world and self.shop_sale_pending is not None and op in (0xbe,0x68,0x85,0x8a,0x8b):
+   sale_before=(self.world,self.owner_pet_context,copy.deepcopy(self.world['inventory']),self.world['player'].get('gold'))
   scroll_before=None
   if self.world and self.pet_revive_scroll_pending is not None and op in (0xbe,0x68,0x85,0x8a,0x8b):
    scroll_before=(self.world,self.owner_pet_context,self.owner_pets,copy.deepcopy(self.world['inventory']),self.world['player'].get('gold'))
@@ -477,6 +494,9 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   elif self.world and op in REQUIRED:
    self.world['initial_sections'][hex(op)]={'bytes':len(b)-1,'payload_hex':b[1:].hex()}
   if self.world:
+   if sale_before is not None and scroll_own and sale_before[0] is self.world and sale_before[1] is self.owner_pet_context:
+    self.observe_shop_sale(b,inventory_before=sale_before[2],inventory_after=self.world['inventory'],gold_before=sale_before[3],gold_after=self.world['player'].get('gold'))
+   self.check_shop_sale_continuity()
    if scroll_before is not None and scroll_own and scroll_before[0] is self.world and scroll_before[1] is self.owner_pet_context:
     self.observe_pet_revive_scroll(b,scroll_before[2],self.owner_pets,scroll_before[4],self.world['player'].get('gold'),inventory_before=scroll_before[3],inventory_after=self.world['inventory'])
    self.check_pet_revive_scroll_continuity()
@@ -763,6 +783,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    if self.inventory_intent or self.world['pickup_pending']:raise ValueError('请等待物品操作结果')
    if self.pending or self.world['combat']['target']:raise ValueError('请先停止移动和战斗')
    if not self.motion_proof or not reported_near(self.latest[0],entity['cell'],16,self.flags,self.width,self.height):raise ValueError('请靠近NPC并等待服务器位置确认')
+   self.close_shop_sale_for_handoff()
    result,send=flow.request(obj.get('request_id'),entity['id'],entity['resource'],choice,revision)
    if not send:return result
    self.publish_dialog(result);epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone;request_id=result['request_id']
@@ -800,6 +821,9 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   if path=='/api/pets/recall':return await self.recall_pet(obj)
   if path=='/api/pets/move':return await self.move_pocket_pet(obj)
   if path=='/api/inventory/transfer':return await self.transfer_inventory(obj)
+  if path=='/api/shop/sell/open':return await self.open_shop_sale(obj)
+  if path=='/api/shop/sell/close':return await self.close_shop_sale(obj)
+  if path=='/api/shop/sell/one':return await self.sell_shop_item(obj)
   if path=='/api/shop/buy-one':return await self.buy_shop_item(obj)
   if path in ('/api/shop/open','/api/shop/close'):return await self.shop_action(path,obj)
   if path=='/api/skill/self-heal':return await self.cast_self_heal(obj)

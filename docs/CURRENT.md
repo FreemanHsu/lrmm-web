@@ -29,6 +29,8 @@
 
 ## 当前出售批次与文件归属
 
+**T380集成进行中**：T375已65ad75a→6833f3b、T376已ce2e049→15af005，两个原agent停止写入；root正在主库接线（未提交，以Git状态为准）。24项sale session已改走生产dispatcher通过，24组JS通过；默认回归运行var/t380-sale-integration-default-01.log。T379仅tools/check_shop_sale_live.py、专属unit/doc；T381只读审查/专属doc；T382仅tests/browser/test_shop_sale_offline.py、专属doc与var/t382-*，三者均离线无实服权。详情tasks/T380-sale-production-integration.md。
+
 1. **T375 / t375_sale_ui**：worktree `/Users/jun/.codex/worktrees/t375-sale-ui/lrmm-web`，branch codex/t375-sale-ui，base6c3f6b7，独占新web/shop-sale-ui.js、自己的JS测试/任务文档。正常NPC→出售→单件预览/取消/确认、未知只读同步与历史隔离；root负责index/dispatcher/shared busy/单向paint接线。
 2. **T376 / t376_sale_session**：worktree `/Users/jun/.codex/worktrees/t376-sale-session/lrmm-web`，branch codex/t376-sale-session，同base6c3f6b7，独占新gateway/shop_sale_session.py、自己的unit/doc。按CONTRACTS继承ShopPurchaseSession，独立mode1服务与SaleIntent、实际write guard/完整资产连续、超时未知不重发；已知完整旧9C后可以关闭并正常重开，未决关闭仍锁，不能加非原版“一NPC每entry只能开一次”规则。
 3. **T378已root实际主验**：固定只读查询正常退出，三次offline44不变。NPC90=057/(100,104)/type2/sell_type2/ratio50；5904–5907price550、5908–5910price825，其余普通profile符合T372/T377。evidence/t378-npc-sale-configuration-01.json SHAba0e38436b1e736b7d04a4aa760a158b2633b477f6a377c9cc59b15563ba15d8。root新增shop_sale_price.profile及3测试通过，尚未接入运行网关，不是实际成交。

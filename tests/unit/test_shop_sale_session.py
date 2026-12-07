@@ -20,30 +20,12 @@ from test_owner_pet_session import packet
 from test_shop_sale import row, delta, full, be
 
 
-class SaleBridge(ShopSaleSession, StandaloneBridge):
+class SaleBridge(StandaloneBridge):
     def _shop_sale_profile(self, item):
         return (dict(item=item, base_price=550 if item < 5908 else 825,
                      max_count=0, duration=0, duration_type=0, restrict_type=2,
                      price_profile='synthetic-current-profile') if 5904 <= item <= 5910 else None)
 
-    async def on_packet(self, body, t):
-        if body[0] == 0x9c and len(body) > 2 and body[2] == 1:
-            self.skill_rx_seq += 1
-            result = self.receive_shop_sale_offer(body)
-            self.check_shop_sale_continuity()
-            return result
-        w, owner = self.world, self.owner_pet_context
-        before = deepcopy(w['inventory']) if w and 'inventory' in w else None
-        gold = w['player'].get('gold') if w else None
-        own = body[0] not in (0x8a, 0x8b)
-        if not own and w:
-            own = equipment_event(body)['actor'] == w['player']['entity_id']
-        await super().on_packet(body, t)
-        if (self.world is w and self.owner_pet_context is owner and before is not None
-                and body[0] in (0x85, 0x68, 0xbe, 0x8a, 0x8b) and own):
-            self.observe_shop_sale(body, inventory_before=before,
-                inventory_after=w['inventory'], gold_before=gold, gold_after=w['player']['gold'])
-        self.check_shop_sale_continuity()
 
 
 class SaleSessionTests(unittest.IsolatedAsyncioTestCase):
@@ -73,6 +55,21 @@ class SaleSessionTests(unittest.IsolatedAsyncioTestCase):
 
     async def asyncTearDown(self):
         await fixture.PetSummonSessionTests.asyncTearDown(self)
+
+    async def test_production_http_route_state_and_mode_isolation(self):
+        result = await self.b.api_post('/api/shop/sell/open', self.open_obj)
+        self.assertEqual(result['status'], 'pending')
+        # An actual mode-zero reply must not be parsed as the five-byte offer.
+        await self.b.on_packet(b'\x9c\x03\x00\x00\x00', 103)
+        self.assertIsNotNone(self.b.state()['shop_sale_session']['pending'])
+        await self.b.on_packet(b'\x9c\x03\x01\x02\x32', 104)
+        state = self.b.state()
+        self.assertEqual(state['shop_sale_session']['offer']['quotes'][0]['revenue'], 275)
+        self.assertIsNone(state['shop_sale_operation'])
+        self.assertEqual(state['shop_sale_operations'], [])
+        self.assertEqual(await self.b.api_post('/api/shop/sell/close',
+            dict(epoch=self.b.epoch, request_id='service')), {'closed': True})
+        self.assertIsNone(self.b.state()['shop_sale_session']['offer'])
 
     async def opened(self):
         await self.b.open_shop_sale(self.open_obj)
