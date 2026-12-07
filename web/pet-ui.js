@@ -7,7 +7,7 @@ const actions = {pet_summon:'召唤',pet_recall:'收回',pet_pocket_move:'口袋
 const labels = {pending:'等待服务器完整确认{action}；发送后无法撤销。',confirmed:'服务器已确认{action}。',rejected:'服务器拒绝了本次{action}。',conflict:'{action}状态发生冲突，请同步后核对。',unconfirmed:'{action}结果未确认，请同步当前宠物状态；不会自动重发。'};
 class PetUI {
  constructor(view){
-  this.v=view;this.world=null;this.selection=null;this.sending=false;this.flight=null;this.message='等待服务器同步';
+  this.v=view;this.world=null;this.selection=null;this.sending=false;this.flight=null;this.setMessage('等待服务器同步');
   this.receiptEpoch=null;this.superseded=new Set();
   this.el=id=>document.getElementById(id);
   this.el('pet-summon-source').onchange=()=>this.select();
@@ -18,10 +18,11 @@ class PetUI {
   this.el('pet-move-source').onchange=()=>this.select('pet_pocket_move');
   this.el('pet-move-target').onchange=()=>this.select('pet_pocket_move');
   this.el('pet-move-confirm').onclick=()=>this.submit('pet_pocket_move');
-  for(const kind of ['summon','recall','move'])this.el(`pet-${kind}-cancel`).onclick=()=>{this.selection=null;this.message=this.busy?'已关闭选择，已发送的宠物操作仍等待服务器结果。':'已取消选择，未发送请求。';this.paint()};
+  for(const kind of ['summon','recall','move'])this.el(`pet-${kind}-cancel`).onclick=()=>{this.selection=null;this.setMessage(this.busy?'已关闭选择，已发送的宠物操作仍等待服务器结果。':'已取消选择，未发送请求。',this.busy?this.world?.pet_operation?.request_id:null);this.paint()};
   this.paint();
  }
  get busy(){return this.sending||['pending','conflict','unconfirmed'].includes(this.world?.pet_operation?.status)}
+ setMessage(message,requestId=null){this.message=message;this.messageRequestId=requestId}
  current(c){return this.world===c.world&&this.v.live.epoch===c.epoch&&this.v.live.generation===c.stream}
  sourceSupported(p){return p?.storage===1&&Number.isInteger(p.slot)&&p.slot>=0&&p.slot<20&&Number.isSafeInteger(p.generation)&&p.generation>0&&p.variant===0&&Number.isInteger(p.equipment_slots)&&p.equipment_slots>=0&&p.equipment_slots<=3&&Number.isInteger(p.hp)&&p.hp>0&&p.status!==1}
  recallSupported(p){return p?.storage===0&&Number.isInteger(p.slot)&&p.slot>=0&&p.slot<3&&Number.isSafeInteger(p.generation)&&p.generation>0&&[0,1].includes(p.variant)&&Number.isInteger(p.equipment_slots)&&p.equipment_slots>=0&&p.equipment_slots<=3}
@@ -58,12 +59,12 @@ class PetUI {
     const row=this.world.pets?.[`1:${source}`],targetSlot=Number(target),other=this.world.pets?.[`1:${target}`]??null;
     if(row?.slot===Number(source)&&this.movePair(row,other,targetSlot))this.selection={kind,world:this.world,epoch:this.v.live.epoch,stream:this.v.live.generation,source:copy(row),target:copy(other),targetSlot};
    }
-   this.message=this.selection?'请核对整只移动或双方交换预览，再确认。':'请选择不同的口袋槽；双方须有完整原始记录，不能只凭时效区分。';this.paint();return;
+   this.setMessage(this.selection?'请核对整只移动或双方交换预览，再确认。':'请选择不同的口袋槽；双方须有完整原始记录，不能只凭时效区分。');this.paint();return;
   }
   if(kind==='pet_recall'){
    this.selection=null;const value=this.el('pet-recall-source').value,active=Number(value),row=this.world.pets?.[`0:${active}`],pocket=this.firstPocket();
    if(/^[0-2]$/.test(value)&&this.recallSupported(row)&&row.slot===active&&pocket!==null)this.selection={kind,world:this.world,epoch:this.v.live.epoch,stream:this.v.live.generation,pocket,active,source:copy(row)};
-   this.message=this.selection?'已选择出战宠物，请确认收回。':pocket===null?'口袋已满，无法收回；请先腾出空位。':'请选择可收回的出战宠物。';this.paint();return;
+   this.setMessage(this.selection?'已选择出战宠物，请确认收回。':pocket===null?'口袋已满，无法收回；请先腾出空位。':'请选择可收回的出战宠物。');this.paint();return;
   }
   const source=this.el('pet-summon-source').value,target=this.el('pet-summon-target').value;
   this.selection=null;
@@ -71,7 +72,7 @@ class PetUI {
    const pocket=Number(source),active=Number(target),row=this.world.pets?.[`1:${pocket}`];
    if(this.sourceSupported(row)&&!this.world.pets?.[`0:${active}`])this.selection={kind,world:this.world,epoch:this.v.live.epoch,stream:this.v.live.generation,pocket,active,source:copy(row)};
   }
-  this.message=this.selection?'已选择宠物和空出战槽，请确认召唤。':'请选择可召唤的口袋宠物和空出战槽。';this.paint();
+  this.setMessage(this.selection?'已选择宠物和空出战槽，请确认召唤。':'请选择可召唤的口袋宠物和空出战槽。');this.paint();
  }
  sync(state){
   const sameEpoch=this.receiptEpoch===this.v.live.epoch;
@@ -84,9 +85,9 @@ class PetUI {
    if(incoming)this.apply(incoming);
   }
   if(!keep)this.flight=null;
-  this.message='请选择宠物进行召唤、收回或口袋移动／交换。';this.paint();
+  this.setMessage('请选择宠物进行召唤、收回或口袋移动／交换。');this.paint();
  }
- clear(){this.world=null;this.selection=null;this.sending=false;this.flight=null;this.receiptEpoch=null;this.superseded.clear();this.message='等待服务器同步';this.paint()}
+ clear(){this.world=null;this.selection=null;this.sending=false;this.flight=null;this.receiptEpoch=null;this.superseded.clear();this.setMessage('等待服务器同步');this.paint()}
  event(e){
   if(e.type==='phase'&&e.phase!=='online'){this.selection=null;this.paint();return}
   if(e.type==='pet_operation'){
@@ -122,12 +123,15 @@ class PetUI {
   this.world.pet_operation=copy(op);this.finishFlight(op);return true;
  }
  finishFlight(op){
+  // HTTP pending may already have released flight. Retain feedback ownership
+  // until its own known result, without clearing a newer choice or sync hint.
+  if(['confirmed','rejected'].includes(op.status)&&this.messageRequestId===op.request_id)this.setMessage('');
   if(this.flight?.request_id===op.request_id&&terminal.has(op.status)){
    this.flight=null;this.sending=false;this.selection=null;
   }
  }
  async submit(kind='pet_summon'){
-  if(this.gate()||!this.validSelection()||this.selection.kind!==kind){this.message='宠物或目标槽已变化，请重新选择。';this.paint();return}
+  if(this.gate()||!this.validSelection()||this.selection.kind!==kind){this.setMessage('宠物或目标槽已变化，请重新选择。',this.busy?this.world?.pet_operation?.request_id:null);this.paint();return}
   const s=this.selection,id=crypto.randomUUID(),move=kind==='pet_pocket_move',body={epoch:s.epoch,request_id:id,expected_source:copy(s.source)};
   if(move)Object.assign(body,{source_slot:s.source.slot,target_slot:s.targetSlot,expected_target:copy(s.target)});
   else body.active_slot=s.active;
@@ -137,7 +141,7 @@ class PetUI {
   const pending={kind,request_id:id,source_generation:s.source.generation,epoch:s.epoch,status:'pending',...(move?{source_slot:s.source.slot,target_slot:s.targetSlot,target_generation:s.target?.generation??null}:{pocket_slot:s.pocket,active_slot:s.active})};
   let refreshStarted=false;
   s.request_id=id;s.receiptReceived=false;
-  this.flight=s;this.sending=true;this.world.pet_operation=pending;this.paint();
+  this.flight=s;this.sending=true;this.world.pet_operation=pending;this.setMessage(this.message,id);this.paint();
   try{
    const result=await this.v.live.post(move?'/api/pets/move':kind==='pet_recall'?'/api/pets/recall':'/api/pets/summon',body);
    if(!this.current(s))return;
@@ -147,12 +151,12 @@ class PetUI {
    this.paint();
   }catch(error){
    if(!this.current(s)||this.world.pet_operation?.request_id!==id||terminal.has(this.world.pet_operation.status))return;
-   if(error.serverRejected){this.world.pet_operation=previousOperation;this.message='网关未提交'+actions[kind]+'：'+error.message}
-   else{this.apply({...this.world.pet_operation,status:'unconfirmed'});this.message='请求未取得完整确认，正在同步当前状态。'}
+   if(error.serverRejected){this.world.pet_operation=previousOperation;this.setMessage('网关未提交'+actions[kind]+'：'+error.message)}
+   else{this.apply({...this.world.pet_operation,status:'unconfirmed'});this.setMessage('请求未取得完整确认，正在同步当前状态。')}
    this.paint();
    try{refreshStarted=true;await this.v.live.refresh()}catch{
     if(this.current(s)&&this.world.pet_operation?.request_id===id&&this.world.pet_operation.status==='unconfirmed'){
-     this.message='同步未完成，请使用“同步当前连接”核对；不要重复提交。';this.paint();
+     this.setMessage('同步未完成，请使用“同步当前连接”核对；不要重复提交。');this.paint();
     }
    }
   }finally{
@@ -160,7 +164,7 @@ class PetUI {
     this.flight=null;this.sending=false;this.selection=null;
     if(!refreshStarted&&!this.current(s)&&this.world&&this.v.live.epoch===s.epoch){
      if(this.world.pet_operation?.request_id===id&&this.world.pet_operation.status==='pending')this.apply({...this.world.pet_operation,status:'unconfirmed'});
-     try{await this.v.live.refresh()}catch{if(this.v.live.epoch===s.epoch&&this.v.live.generation===s.stream)this.message='同步未完成，请核对宠物状态后再操作。'}
+     try{await this.v.live.refresh()}catch{if(this.v.live.epoch===s.epoch&&this.v.live.generation===s.stream)this.setMessage('同步未完成，请核对宠物状态后再操作。')}
     }
     this.paint();
    }
