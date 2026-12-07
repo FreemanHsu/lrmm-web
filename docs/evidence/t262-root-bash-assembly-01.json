@@ -1,0 +1,60 @@
+{
+  "synthetic_local_only": true,
+  "sql_executed": false,
+  "cases": [
+    {
+      "name": "tables",
+      "fragments": 5,
+      "max_command_bytes": 120,
+      "query_sha256": "715f6ef3a63b55d42fb1d9958bcb9ab7569eab4bbcb9eeac20f3e73ffe1d9ae1"
+    },
+    {
+      "name": "schemas",
+      "fragments": 35,
+      "max_command_bytes": 149,
+      "query_sha256": "44c7368e93424b0999fd9a83affe924c1fe7f54eafea1035f9802e54ab0a9b13"
+    },
+    {
+      "name": "counts_before",
+      "fragments": 9,
+      "max_command_bytes": 96,
+      "query_sha256": "21436b11659e066ef73825d5fadbfe445ba507cd2f5112234203bdb49e72f666"
+    },
+    {
+      "name": "data_u_hero",
+      "fragments": 6,
+      "max_command_bytes": 100,
+      "query_sha256": "7ef79a738626253864d6d8b31ebed547481979a31e642a4956b044a307342a0b"
+    },
+    {
+      "name": "data_u_item",
+      "fragments": 6,
+      "max_command_bytes": 96,
+      "query_sha256": "12633956254dddc16d06bc736b5ccffca68aa421e38b7ade3eb1e0b66d5e3679"
+    },
+    {
+      "name": "data_u_hench_1",
+      "fragments": 11,
+      "max_command_bytes": 96,
+      "query_sha256": "ec8631d1578a3afa9ee0dd986369a3991abd078cee1f153cfede15e96677aefe"
+    },
+    {
+      "name": "data_u_hero_quest",
+      "fragments": 4,
+      "max_command_bytes": 96,
+      "query_sha256": "067a8430e21f7bc202f35c653206c373f716c342866dd88c4559aa9e7a053c05"
+    },
+    {
+      "name": "data_u_HeroSkill",
+      "fragments": 4,
+      "max_command_bytes": 96,
+      "query_sha256": "80bce6f020671a259373a0c6590619c1d75ed0cc15d07d79d05d7468f026a296"
+    },
+    {
+      "name": "counts_after",
+      "fragments": 9,
+      "max_command_bytes": 96,
+      "query_sha256": "21436b11659e066ef73825d5fadbfe445ba507cd2f5112234203bdb49e72f666"
+    }
+  ]
+}

@@ -29,7 +29,7 @@ RECOVERY_COMMIT = '3041bb8fa927e84d8a9a4b8fd8fdd681b5a4ab6a'
 RECOVERY_NEW_SOURCE = 'tests/unit/test_starter_reward_cross_zone_close.py'
 QUERY_PLAN = (
     ('tables', model.TABLE_QUERY, 'npc_columns'),
-    *((f'schema_{t}', model.METADATA_QUERIES[t], 'npc_columns') for t in model.TABLES),
+    ('schemas', model.METADATA_GROUP_QUERY, 'npc_columns'),
     ('counts_before', model.COUNT_QUERY, 'tabular_rows'),
     *((f'data_{t}', model.DATA_QUERIES[t], 'tabular_rows') for t in model.TABLES),
     ('counts_after', model.COUNT_QUERY, 'tabular_rows'),
@@ -252,7 +252,8 @@ def source_fingerprints():
              ROOT / 'docs/tasks/T250-starter-reward-save-driver.md',
              ROOT / 'docs/tasks/T256-reward-save-recovery.md',
              ROOT / 'docs/tasks/T260-reward-sql-diagnostics.md',
-             ROOT / 'docs/tasks/T261-reward-console-transport.md')
+             ROOT / 'docs/tasks/T261-reward-console-transport.md',
+             ROOT / 'docs/tasks/T262-reward-save-schema-group.md')
     for path in paths:
         result[path.relative_to(ROOT).as_posix()] = sha(prior.no_symlink(path).read_bytes())
     return result
@@ -632,7 +633,7 @@ def inspect_save(result, sources, setup_doc, expected, snapshot, evidence_guard)
         credentials = load_credentials(setup_doc)
         tables = query('tables')
         model.validate_tables(tables)
-        metadata = {t: query('schema_' + t) for t in model.TABLES}
+        metadata = model.split_metadata_group(query('schemas'))
         model.validate_metadata(metadata)  # Gate all data SELECTs on current schema.
         before = query('counts_before')
         counts = model.validate_counts(before)

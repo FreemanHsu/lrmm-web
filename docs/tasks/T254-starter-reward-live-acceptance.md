@@ -33,3 +33,12 @@ T260诊断修复与T258有限静态研究已交付并经root审查，所有subag
 ca1fbac冻结后T250-02仍在第4schema_u_hench_1失败，白名单诊断：stage=query、console_timeout、received_bytes1429、last_promptother、query_donefalse、SQLerrornull。9次offline6/close5不变；root277历史源指纹按ca1fbac Git/缓存复验通过，原报告SHA ce1638de9bbac779b4470005cac881a45368ffe4e58988ef4affe20df658b23f。不能认定SQL报错或资产变动。
 T259-02只发空行识别本次自有shell，随后再次确认并唯一exit，回login已确认；源码/两个报告按字节归档evidence/t259-reward-console-recovery-02。未中断服务/写库/重登。
 T261把固定SQL放入短片段变量、逐段marker确认，关闭echo后READY握手再读密码，恢复TTY后才执行最终短mysql命令；SQL13条及一次预算保持不变。root57项定向通过（driver36/model18/probe3），另本机Bash实际重组全部13条SQL逐字节一致且没有执行SQL，var/t261-root-bash-assembly-01.json；不是实服已修复声明。
+
+## 第三次读取与既有同类记录
+0d192f0工具实际T250-03在01:50:45–01:51:18UTC完成表结构、counts_before及hero/item/hench数据查询，至第11 data_u_hero_quest的SQL完成code0后logout等待超时。诊断query_done/command_sent true、echo disabled/restored true、last_promptother；23次offline6/close5稳定。失败路径按原策略不发布局部rows，不能称完整存档核对通过。原报告SHA c14ed220a34eab1d0ef56e64a3b812fb6a784708e88a5a1aa458e51e4d4aa6d8保留。
+T259-03扩展固定失败前提，仅空行分类，返回unknown/1byte，未发exit或控制信号/服务命令；当前console是否回login尚未证明。执行源码及报告归档evidence/t259-reward-console-recovery-03。
+随后按关键词定位已有T195同类第11会话后prompt消失记录及已实测通过的7查询分组方案。getty respawn节流仍只是候选解释，不宣称诊断已证。T262独立任务将5个metadata查询合成一个严格固定SELECT，降低总会话数13→9，每组前后门禁/正常退出保留，单行仍走T261短片段；不重启共享服务，不修改服务端规则，不重登或重发奖励。
+
+随后T259-04仅再次发送一行空行，已观察login/92B/commands_sent0，确认console自然可登录。没有服务重启、信号、init设置或额外exit。03/04及执行源码同目录保留，不能据此把getty节流候选写成已证根因。
+
+T262最终root59项定向通过（var/t262-targeted-02.log，7.141秒）；早跑编辑中11失败日志01保留。root复算新的8条不变SELECT SHA与实际T250-03逐项一致；全部9条用本机Bash重组逐字节一致（无mysql/SQL执行），evidence/t262-root-bash-assembly-01.json。分组schema唯一新查询，65字段/LIMIT66、所有原校验保留。冻结后只做第四次有限只读，不重登；T251原观察仍有效，来源字节不变。

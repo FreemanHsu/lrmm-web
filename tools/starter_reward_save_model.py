@@ -51,6 +51,21 @@ METADATA_QUERIES = MappingProxyType({table:
     + ','.join("'" + c + "'" for c in COLUMNS[table] + (('name',) if table == 'u_hero' else ()))
     + ') ORDER BY ORDINAL_POSITION LIMIT ' + str(len(COLUMNS[table]) + (2 if table == 'u_hero' else 1)) + ';'
     for table in TABLES})
+# Independent fixed table tags let the grouped transport retain and cross-check
+# the original owner encoded by MySQL. Keep the standalone queries as evidence.
+METADATA_TAGS = MappingProxyType({table: str(2620 + i) for i, table in enumerate(TABLES)})
+METADATA_ROW_COUNT = sum(len(COLUMNS[t]) + (t == 'u_hero') for t in TABLES)
+METADATA_GROUP_QUERY = (
+    "SELECT ORDINAL_POSITION,CONCAT('NPC_COL_',CASE BINARY TABLE_NAME "
+    + ' '.join("WHEN '" + t + "' THEN '" + METADATA_TAGS[t] + "'" for t in TABLES)
+    + " END,'__',TABLE_NAME,'__',COLUMN_NAME,'__',DATA_TYPE,'__',"
+      "(COLUMN_TYPE LIKE '%unsigned%'),'__',(IS_NULLABLE='YES')) "
+      "FROM information_schema.COLUMNS WHERE "
+    + ' OR '.join("(BINARY TABLE_SCHEMA='gamedata' AND BINARY TABLE_NAME='" + t
+        + "' AND BINARY COLUMN_NAME IN ("
+        + ','.join("'" + c + "'" for c in COLUMNS[t] + (('name',) if t == 'u_hero' else ()))
+        + '))' for t in TABLES)
+    + ' ORDER BY BINARY TABLE_NAME,ORDINAL_POSITION LIMIT ' + str(METADATA_ROW_COUNT + 1) + ';')
 COUNT_QUERY = ' UNION ALL '.join(
     f'SELECT {2480+i},COUNT(*) FROM gamedata.{table} WHERE {owner}=1 AND {slot}=1'
     for i, (table, (owner, slot)) in enumerate(zip(TABLES, OWNERS))) + ';'
@@ -119,6 +134,29 @@ def validate_metadata(metadata):
             ordinals.add(ordinal)
         result[table] = seen
     return result
+
+
+def split_metadata_group(rows):
+    """Strict grouped npc_columns -> original metadata API, with no defaults.
+
+    Tags and embedded table names must agree; all original schema checks run
+    before the caller may issue any data SELECT. Repeated ordinals are legal
+    across tables, never within one table.
+    """
+    _require(type(rows) is list and len(rows) == METADATA_ROW_COUNT,
+             'Missing/extra grouped metadata')
+    owners = {tag: table for table, tag in METADATA_TAGS.items()}
+    grouped = {table: [] for table in TABLES}
+    for row in rows:
+        _require(type(row) is dict and set(row) == {'ordinal', 'name'}
+                 and type(row['name']) is str and len(row['name']) <= 166,
+                 'Invalid grouped metadata row')
+        parts = row['name'].split('__', 1)
+        _require(len(parts) == 2 and parts[0] in owners, 'Unknown metadata tag')
+        table = owners[parts[0]]
+        grouped[table].append(dict(ordinal=row['ordinal'], name=parts[1]))
+    validate_metadata(grouped)
+    return grouped
 
 
 def validate_counts(rows):

@@ -1,6 +1,8 @@
 """T247 synthetic SQL rows only; no actual choice2 or database samples."""
 import _paths
 import copy
+import ast
+import re
 import unittest
 
 import starter_reward_save_model as model
@@ -46,12 +48,102 @@ def fixture():
                         counts_before=counts, counts_after=copy.deepcopy(counts))
 
 
+def grouped_metadata(data):
+    return [dict(ordinal=row['ordinal'], name=model.METADATA_TAGS[table] + '__' + row['name'])
+            for table in model.TABLES for row in data['metadata'][table]]
+
+
 def set_field(data, table, field, value, index=0):
     offset = 2 if table == 'u_hero' else 1
     data['rows'][table][index][model.COLUMNS[table].index(field) + offset] = value
 
 
 class StarterRewardSaveModelTests(unittest.TestCase):
+    def test_grouped_sql_exact_predicates_tags_and_total_row_bound(self):
+        # Independent columns protect against accidental changes shared by the
+        # SQL generator and model constants. One SELECT, including all 65 fields.
+        columns = {
+            'u_hero': 'id_idx,hero_order,serial,hero_type,nickname,now_zone_idx,now_zone_x,now_zone_y,revive_zone_idx,gold,skill_point,name',
+            'u_item': 'id_idx,hero_order,serial,item_idx,socket_type,socket_num,count,opt,opt_level,duration,synergy,synergy_level',
+            'u_hench_1': 'id_idx,hero_order,serial,position,hench_order,monster_type,sex,state,mixnum,baselevel,max_baselevel,exp,str,dex,aim,luck,hp,mp,growthtype,race_val,enchant_grade,item_slot_total,item_idx_0,item_serial_0,item_duration_0,item_idx_1,item_serial_1,item_duration_1,item_idx_2,item_serial_2,item_duration_2,duration',
+            'u_hero_quest': 'id_idx,hero_order,switch_number,success_count',
+            'u_HeroSkill': 'heroIndex,heroSocketNum,skillIndex,skillLevel,skillPoint',
+        }
+        expected = "SELECT ORDINAL_POSITION,CONCAT('NPC_COL_',CASE BINARY TABLE_NAME "
+        expected += ' '.join(f"WHEN '{t}' THEN '{2620+i}'" for i,t in enumerate(columns))
+        expected += " END,'__',TABLE_NAME,'__',COLUMN_NAME,'__',DATA_TYPE,'__',(COLUMN_TYPE LIKE '%unsigned%'),'__',(IS_NULLABLE='YES')) FROM information_schema.COLUMNS WHERE "
+        expected += ' OR '.join("(BINARY TABLE_SCHEMA='gamedata' AND BINARY TABLE_NAME='" + t
+            + "' AND BINARY COLUMN_NAME IN (" + ','.join("'" + c + "'" for c in names.split(',')) + '))'
+            for t,names in columns.items())
+        expected += ' ORDER BY BINARY TABLE_NAME,ORDINAL_POSITION LIMIT 66;'
+        self.assertEqual(model.METADATA_ROW_COUNT,65)
+        self.assertEqual(model.METADATA_GROUP_QUERY,expected)
+        self.assertEqual(expected.count('SELECT '),1)
+        self.assertEqual(expected.count(';'),1)
+        for table,sql in model.METADATA_QUERIES.items():
+            predicate=sql.split(' WHERE ',1)[1].split(' ORDER BY ',1)[0]
+            self.assertIn('('+predicate+')',expected)
+
+    def test_grouped_metadata_preserves_legacy_format_and_checks_all_rows(self):
+        _,data=fixture()
+        rows=grouped_metadata(data)
+        self.assertEqual(model.split_metadata_group(rows),data['metadata'])
+        reversed_groups=model.split_metadata_group(list(reversed(rows)))
+        self.assertEqual(model.validate_metadata(reversed_groups),model.validate_metadata(data['metadata']))
+        mutations = {
+            'missing': lambda r:r.pop(),
+            'extra': lambda r:r.append(dict(r[0])),
+            'duplicate': lambda r:r.__setitem__(-1,dict(r[-2])),
+            'missing_table': lambda r:r.__setitem__(slice(-5,None),copy.deepcopy(r[:5])),
+            'cross_table': lambda r:r[0].update(name=r[0]['name'].replace('2620__','2621__')),
+            'unknown_tag': lambda r:r[0].update(name=r[0]['name'].replace('2620','9999')),
+            'tag_case': lambda r:r[0].update(name=r[0]['name'].replace('u_hero','U_HERO')),
+            'column_case': lambda r:r[0].update(name=r[0]['name'].replace('id_idx','ID_IDX')),
+            'unknown_column': lambda r:r[0].update(name=r[0]['name'].replace('id_idx','other')),
+            'type_case': lambda r:r[0].update(name=r[0]['name'].replace('bigint','BIGINT')),
+            'unsupported_type': lambda r:r[0].update(name=r[0]['name'].replace('bigint','decimal')),
+            'unsigned': lambda r:r[0].update(name=r[0]['name'].replace('__1__0','__2__0')),
+            'null_bit': lambda r:r[0].update(name=r[0]['name'].replace('__1__0','__1__NULL')),
+            'missing_bit': lambda r:r[0].update(name=r[0]['name'].rsplit('__',1)[0]),
+            'extra_bit': lambda r:r[0].update(name=r[0]['name']+'__0'),
+            'duplicate_ordinal': lambda r:r[1].update(ordinal=1),
+            'bool_ordinal': lambda r:r[0].update(ordinal=True),
+            'float_ordinal': lambda r:r[0].update(ordinal=1.0),
+            'str_ordinal': lambda r:r[0].update(ordinal='1'),
+            'null_ordinal': lambda r:r[0].update(ordinal=None),
+            'zero_ordinal': lambda r:r[0].update(ordinal=0),
+            'large_ordinal': lambda r:r[0].update(ordinal=4097),
+            'null_name': lambda r:r[0].update(name=None),
+            'extra_key': lambda r:r[0].update(extra=1),
+            'missing_key': lambda r:r[0].pop('ordinal'),
+            'wrong_row': lambda r:r.__setitem__(0,[]),
+        }
+        for name,mutate in mutations.items():
+            changed=copy.deepcopy(rows);mutate(changed)
+            with self.subTest(name=name),self.assertRaises(ValueError):
+                model.split_metadata_group(changed)
+        for wrong in (None,{},tuple(rows),True):
+            with self.subTest(wrong_type=type(wrong)),self.assertRaises(ValueError):
+                model.split_metadata_group(wrong)
+
+    def test_remote_parser_actual_expression_preserves_grouped_model_input(self):
+        import check_starter_reward_save as driver
+        _,data=fixture()
+        rows=grouped_metadata(data)
+        # Extract only the actual parser expression; never execute REMOTE I/O.
+        tree=ast.parse(driver.REMOTE)
+        node=next(n for n in ast.walk(tree) if isinstance(n,ast.Assign)
+                  and any(isinstance(t,ast.Name) and t.id=='columns' for t in n.targets))
+        parser=compile(ast.Expression(node.value),'<synthetic-parser>','eval')
+        output='\r\n'.join(str(r['ordinal'])+'\tNPC_COL_'+r['name'] for r in reversed(rows))
+        parsed=eval(parser,{'re':re,'output':output})
+        self.assertEqual(model.validate_metadata(model.split_metadata_group(parsed)),
+                         model.validate_metadata(data['metadata']))
+        for corrupted in (output+'\r\n1\tNPC_COL_'+rows[0]['name'],
+                          output.replace('1\tNPC_COL_2620__u_hero__id_idx','NULL\tNPC_COL_2620__u_hero__id_idx')):
+            with self.assertRaises(ValueError):
+                model.split_metadata_group(eval(parser,{'re':re,'output':corrupted}))
+
     def test_synthetic_match_keeps_unresolved_axes_and_real_numeric_evidence(self):
         public, data = fixture()
         original = copy.deepcopy((public, data))
@@ -256,7 +348,7 @@ class StarterRewardSaveModelTests(unittest.TestCase):
         self.assertEqual(model.compare_save(public, **data)['state'], 'mismatch')
 
     def test_fixed_queries_are_select_only_no_filter_hides_extra_rows(self):
-        queries = [model.TABLE_QUERY, model.COUNT_QUERY, *model.METADATA_QUERIES.values(), *model.DATA_QUERIES.values()]
+        queries = [model.TABLE_QUERY, model.COUNT_QUERY, model.METADATA_GROUP_QUERY, *model.METADATA_QUERIES.values(), *model.DATA_QUERIES.values()]
         for query in queries:
             self.assertTrue(query.startswith('SELECT '))
             self.assertEqual(query.count(';'), 1)

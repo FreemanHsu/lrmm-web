@@ -28,7 +28,7 @@ try:
   except socket.timeout:pass
  text=data.decode(errors='replace')
  kind='unknown'
- for name,pattern in [('login',r'login:\s*$'),('shell',r'\[root@[^\r\n]+#\s*$'),('password',r'Password:\s*$'),('mysql',r'mysql>\s*$')]:
+ for name,pattern in [('respawn_throttled',r'respawning too fast'),('login',r'login:\s*$'),('shell',r'\[root@[^\r\n]+#\s*$'),('password',r'Password:\s*$'),('mysql',r'mysql>\s*$')]:
   if re.search(pattern,text):kind=name;break
  closed=False
  if CLOSE_OWNED:
@@ -60,8 +60,13 @@ def main(argv=None):
     a=p.parse_args(argv)
     save.require(a.exclusive_root_lease,'Exclusive existing operation lease required')
     report=save.read_report(a.failed_report,a.failed_report_sha256)
-    save.require(report.get('tool')=='T250' and report.get('status')=='failed'
-        and report.get('query_step')=='schema_u_hench_1' and report.get('queries_dispatched')==4
+    known_failure=(report.get('query_step')=='schema_u_hench_1' and report.get('queries_dispatched')==4)
+    if report.get('query_step')=='data_u_hero_quest' and report.get('queries_dispatched')==11:
+        d=report.get('console_diagnostic',{})
+        known_failure=(d.get('stage')=='logout' and d.get('code')=='console_timeout'
+            and d.get('console_logged_in') is True and d.get('console_echo_restored') is True
+            and d.get('query_done') is True and d.get('query_exit_code')==0)
+    save.require(report.get('tool')=='T250' and report.get('status')=='failed' and known_failure
         and report.get('root_action_required') is True and report.get('read_only') is True,
         'Fixed prior owned failure required')
     out=save.prior.validate_output(a.output)
@@ -79,7 +84,7 @@ def main(argv=None):
     save.require(result.returncode==0 and len(result.stdout)<1024,'Prompt classification failed; raw output suppressed')
     prompt=json.loads(result.stdout,object_pairs_hook=save.unique_pairs)
     save.require(set(prompt)=={'prompt_kind','bytes_received','empty_lines_sent','commands_sent','owned_shell_closed'}
-        and prompt['prompt_kind'] in ('login','shell','password','mysql','unknown')
+        and prompt['prompt_kind'] in ('login','shell','password','mysql','respawn_throttled','unknown')
         and prompt['empty_lines_sent']==1 and prompt['commands_sent']==int(a.close_owned_shell),'Unexpected prompt result')
     after=save.strict_offline(save.offline_state(),expected)
     value=dict(tool='T259',failed_report_sha256=a.failed_report_sha256,

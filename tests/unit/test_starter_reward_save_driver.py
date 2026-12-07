@@ -311,7 +311,7 @@ class DriverTests(unittest.TestCase):
         expected = driver.expected_offline(14,13)
         credentials = dict(CREDENTIALS)
         replies = [dict(npc_columns=data['table_rows'],tabular_rows=[])]
-        replies += [dict(npc_columns=data['metadata'][t],tabular_rows=[]) for t in driver.model.TABLES]
+        replies += [dict(npc_columns=sql_vectors.grouped_metadata(data),tabular_rows=[])]
         replies += [dict(npc_columns=[],tabular_rows=data['counts_before'])]
         replies += [dict(npc_columns=[],tabular_rows=data['rows'][t]) for t in driver.model.TABLES]
         replies += [dict(npc_columns=[],tabular_rows=data['counts_after'])]
@@ -319,23 +319,28 @@ class DriverTests(unittest.TestCase):
         if mutate_reply:mutate_reply(replies)
         result = dict(console_logged_out=False, selected_fields_match=False, inspection_complete=False)
         with ExitStack() as stack:
-            stack.enter_context(patch.object(driver,'source_fingerprints',side_effect=mutate_sources or (lambda:SOURCES)))
+            sources_mock=stack.enter_context(patch.object(driver,'source_fingerprints',side_effect=mutate_sources or (lambda:SOURCES)))
             stack.enter_context(patch.object(driver,'offline_state',side_effect=mutate_state or (lambda:copy.deepcopy(expected))))
             credential_mock=stack.enter_context(patch.object(driver,'load_credentials',return_value=credentials))
             query_mock=stack.enter_context(patch.object(driver,'run_console',side_effect=replies))
             guard=stack.enter_context(patch.object(driver,'read_report'))
             try:
                 driver.inspect_save(result,SOURCES,Path('/synthetic-private-doc'),expected,snapshot,guard)
+                self.assertEqual(guard.call_count,20)
+                self.assertEqual(sources_mock.call_count,40)
             except Exception as exc:
                 return result,query_mock,credential_mock,credentials,exc
         return result,query_mock,credential_mock,credentials,None
 
-    def test_thirteen_fixed_queries_guarded_both_sides_preserve_numeric_model_observations(self):
+    def test_nine_fixed_queries_guarded_both_sides_preserve_numeric_model_observations(self):
         result, queries, loader, credentials, error=self.inspect()
         self.assertIsNone(error)
         self.assertEqual([c.args[0]['query'] for c in queries.call_args_list],list(driver.QUERIES))
-        self.assertEqual(len(result['offline_samples']),28)
-        self.assertEqual(result['queries_dispatched'],13)
+        self.assertEqual(len(result['offline_samples']),20)
+        self.assertEqual(result['queries_dispatched'],9)
+        self.assertEqual([step for step,_,_ in driver.QUERY_PLAN],
+            ['tables','schemas','counts_before','data_u_hero','data_u_item',
+             'data_u_hench_1','data_u_hero_quest','data_u_HeroSkill','counts_after'])
         self.assertTrue(result['selected_fields_match'])
         self.assertEqual(result['comparison']['stored']['u_hero'][0]['serial'],str(driver.model.SERIAL))
         self.assertEqual(result['comparison']['stored']['u_item'][0]['serial'],str(2**63+1))
@@ -345,17 +350,50 @@ class DriverTests(unittest.TestCase):
         self.assertEqual(credentials,{})
         loader.assert_called_once()
 
+    def test_all_twenty_offline_samples_stop_at_exact_budget(self):
+        for sample_index in range(20):
+            for changed in ('epoch','retry','connected'):
+                calls=[0]
+                def state():
+                    value=driver.expected_offline(14,13)
+                    if calls[0]==sample_index:
+                        value[changed]=True if changed=='connected' else value[changed]+1
+                    calls[0]+=1
+                    return value
+                with self.subTest(sample=sample_index,changed=changed):
+                    result,queries,loader,credentials,error=self.inspect(mutate_state=state)
+                    self.assertIsNotNone(error)
+                    self.assertEqual(queries.call_count,min(sample_index//2,9))
+                    if sample_index:self.assertEqual(credentials,{})
+                    else:loader.assert_not_called()
+                    self.assertNotIn('comparison',result)
+
+    def test_each_query_failure_logout_or_read_only_stops_without_partial_results(self):
+        for index in range(9):
+            for failure in ('exception','logout','read_only'):
+                def mutate(replies):
+                    if failure=='exception':replies[index]=driver.transport_failure('ssh_timeout')
+                    else:replies[index]['console_logged_out' if failure=='logout' else 'read_only']=False
+                with self.subTest(index=index,failure=failure):
+                    result,queries,_,credentials,error=self.inspect(mutate)
+                    self.assertIsNotNone(error)
+                    self.assertEqual(queries.call_count,index+1)
+                    self.assertEqual(len(result['offline_samples']),2*(index+1)+1)
+                    self.assertEqual(credentials,{})
+                    for key in ('metadata','counts_before','counts_after','comparison'):
+                        self.assertNotIn(key,result)
+
     def test_metadata_count_parse_and_logout_failures_stop_without_retry(self):
         cases = [
             (lambda r:r[0].update(npc_columns=[]),1),
-            (lambda r:r[1]['npc_columns'][0].update(name='wrong'),6),
-            (lambda r:r[6]['tabular_rows'][0].__setitem__(1,2),7),
-            (lambda r:r[7].update(tabular_rows=[]),8),
-            (lambda r:r[8]['tabular_rows'][0].__setitem__(2,None),9),
+            (lambda r:r[1]['npc_columns'][0].update(name='wrong'),2),
+            (lambda r:r[2]['tabular_rows'][0].__setitem__(1,2),3),
+            (lambda r:r[3].update(tabular_rows=[]),4),
+            (lambda r:r[4]['tabular_rows'][0].__setitem__(2,None),5),
             (lambda r:r[0].update(console_logged_out=False),1),
             (lambda r:r[0].update(read_only=False),1),
             (lambda r:r[0].update(npc_columns=[{}]*1867),1),
-            (lambda r:r[12]['tabular_rows'][1].__setitem__(1,0),13),
+            (lambda r:r[8]['tabular_rows'][1].__setitem__(1,0),9),
         ]
         for mutation,count in cases:
             with self.subTest(count=count):
@@ -409,9 +447,9 @@ class DriverTests(unittest.TestCase):
     def test_mismatch_preserves_actual_fields_and_unknown_without_success(self):
         def changed(replies):
             index=driver.model.HERO_COLUMNS.index('now_zone_x')+2
-            replies[7]['tabular_rows'][0][index]+=1
+            replies[3]['tabular_rows'][0][index]+=1
         result,queries,_,credentials,error=self.inspect(changed)
-        self.assertIsNone(error);self.assertEqual(queries.call_count,13)
+        self.assertIsNone(error);self.assertEqual(queries.call_count,9)
         self.assertEqual(result['status'],'selected_fields_observed')
         self.assertFalse(result['selected_fields_match'])
         self.assertEqual(result['comparison']['state'],'mismatch')
@@ -449,7 +487,9 @@ class DriverTests(unittest.TestCase):
     def test_main_fourth_query_failure_archives_safe_diagnostic_and_logout_state(self):
         _,data=sql_vectors.fixture()
         normal=[dict(read_only=True,console_logged_out=True,npc_columns=rows,tabular_rows=[])
-                for rows in [data['table_rows'], *[data['metadata'][t] for t in driver.model.TABLES[:2]]]]
+                for rows in [data['table_rows'], sql_vectors.grouped_metadata(data)]]
+        normal.append(dict(read_only=True,console_logged_out=True,npc_columns=[],
+                           tabular_rows=data['counts_before']))
         for code,logged_out in [('query_failed',True),('console_timeout',False)]:
             with self.subTest(code=code),tempfile.TemporaryDirectory() as folder:
                 root=Path(folder).resolve();out=root/'var/result.json'
@@ -479,11 +519,13 @@ class DriverTests(unittest.TestCase):
                     self.assertEqual(driver.main(args),1)
                 saved=json.loads(out.read_bytes())
                 self.assertEqual(saved['status'],'failed')
-                self.assertEqual(saved['query_step'],'schema_u_hench_1')
+                self.assertEqual(saved['query_step'],'data_u_hero')
                 self.assertEqual(saved['console_diagnostic'],diagnostic)
                 self.assertEqual(saved['console_logged_out'],logged_out)
                 self.assertEqual(saved['root_action_required'],not logged_out)
                 self.assertEqual(saved['queries_dispatched'],4)
+                self.assertEqual(saved['maximum_queries'],9)
+                self.assertEqual(saved['query_sha256'],[driver.sha(sql.encode()) for sql in driver.QUERIES])
                 self.assertEqual(len(saved['offline_samples']),9)
                 self.assertEqual(ssh.call_count,4);self.assertEqual(reports.call_count,10)
                 self.assertEqual(credentials,{})
@@ -582,7 +624,7 @@ class DriverTests(unittest.TestCase):
              patch.object(Path,'read_bytes',side_effect=AssertionError('report read forbidden')), \
              patch.object(driver.prior,'load_credentials',side_effect=AssertionError('credentials forbidden')):
             spec.loader.exec_module(module)
-        self.assertEqual(len(module.QUERY_PLAN),13)
+        self.assertEqual(len(module.QUERY_PLAN),9)
 
     def test_console_adapter_fixed_query_credentials_stdin_only_and_redacted_errors(self):
         payload=dict(CREDENTIALS,query=driver.QUERIES[0])
@@ -692,7 +734,7 @@ class RemoteOwnershipTests(unittest.TestCase):
         return json.loads(output.getvalue())
 
     def test_all_fixed_queries_reassemble_exactly_in_short_confirmed_commands(self):
-        self.assertEqual(len(driver.QUERY_PLAN),13)
+        self.assertEqual(len(driver.QUERY_PLAN),9)
         for name,sql,_ in driver.QUERY_PLAN:
             with self.subTest(query=name):
                 fake=FakeSocket(split=True)
@@ -719,7 +761,7 @@ class RemoteOwnershipTests(unittest.TestCase):
         self.assertTrue(all(len(f)<=48 for f in fake.fragments))
 
     def test_fragment_failure_never_resends_or_sends_password_query_or_exit(self):
-        sql=driver.model.METADATA_QUERIES['u_hench_1']
+        sql=driver.model.METADATA_GROUP_QUERY
         for mode in ('wrong_marker','no_prompt','unknown_prompt','echo_only','trailing_data'):
             with self.subTest(mode=mode):
                 fake=FakeSocket(setup_failure=3,setup_mode=mode)
