@@ -6,13 +6,13 @@
 
 - 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`；main保留143063a，无remote/适用AGENTS。当前HEAD以Git为准；a7c2622包含T360续验工具，9de3520保存最新资产授权，60693f5为卷轴产品实现。
 - 自有网关PID55097/父55091/session60411，cwd主库，loaded529347ed8eddb6791230c72d3bd002e22e59ca96，70个gateway Python源已核，证明var/t364-loaded-runtime.json。仅回环 http://127.0.0.1:18800 。源码修改不会自动变更加载代码。
-- **最新T359结束并新GET：offline42/retry0、connected=false/ready=false/world=null，last_close41完整三连接关闭。** 修复版fresh40→online41，唯一正常召唤→收回、刷新和105.029秒零Zone入站/3次空心跳、无重连后正常退出。报告evidence/t359-pet-management-live-01，SHA480b5ac73273481e78f6ce45c674a54db407b7d75c751ff3818c2441358bb3a0。
+- **最新T369异常清理结束：offline44/retry0、connected=false/ready=false/world=null，last_close43完整三连接关闭。** 修复版fresh40→online41，唯一正常召唤→收回、刷新和105.029秒零Zone入站/3次空心跳、无重连后正常退出。报告evidence/t359-pet-management-live-01，SHA480b5ac73273481e78f6ce45c674a54db407b7d75c751ff3818c2441358bb3a0。
 - root唯一实服/SQL/console/进程/共享cache操作权；所有sub-agent只有明确文件及离线权。目前无在线角色。不得停止未知进程、争抢端口或重复已完成操作凑证据。
 - 启动：`LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`。独立配置/缓存可用，无Windows客户端运行依赖。T364已通过默认2984 Python/90.065秒及全部JS、无资源跳过，独立T367审查通过；已协调重启并核loaded/fresh来源。
 
 ## 最近实际角色与资产
 
-专用uid1/slot1/type0/name1707120701，hero serial7716319698333339649。T359实际epoch41：057/(107,108)、level1、HP16/16、gold0、称号1、无出战宠、装备空。
+专用uid1/slot1/type0/name1707120701，hero serial7716319698333339649。T369实际epoch43（最后完整公开前像）：057/(107,108)、level1、HP16/16、gold0、称号1、无出战宠、装备空。
 
 - 背包12项：槽0=8326×1(duration10800)，1=8593×99，**2=8115×9**，3..6=5904..5907各1，7/8=5908各1，9/10=5909各1，11=5910×1。
 - 六只口袋宠：**槽0=208 lv16 variant0、HP121/121 MP35/35，已复活并从出战0收回（服务器首空0）**；2=208 lv16 variant1 HP126，3=208 lv16 variant1 HP136，4=327 lv38 variant1 HP717，5=278 lv35 variant1 HP514，19=341 lv38 variant1 HP689。全部装备槽0。其余T304交换布局未改变；generation/hash不是永久身份。
@@ -42,3 +42,13 @@
 用户明确授权测试服任意虚拟资产使用，无需逐次审批；仍保持真实规则、单一操作权、前后数量归属核验、不盲重发。未扩大到现实付费、角色存档删除重置、DB/规则概率/GM写入、共享中断、无关玩家交互或对外发布。凭据仅既有helper内存，不进stdout/argv/报告/截图。
 
 T347固定只读配置查询已实际成功：四图中057/111 mob_able0、112/130为1，<=3级八个候选全部在130，resource1/2/3/4/5/204/205/206，基础级1、组0/layer1..4/appear12。evidence/t347-lowlevel-spawns-01.json SHA70fb0634f1a607f8acb4c91255f4a91db17d88ca13cf6b7f5e05eaee50d0dd2d；单次console正常退出，前后offline42不变。仅配置，尚未证当前生成/位置/安全/收入；后续正常战斗入口选择据此推进，不改概率或DB。
+
+## T369首次重登差异与当前下一步
+
+T369工具01869d8/loaded529347e已实际正常登录选专用角色，在完整入图后比较FAILED（select阶段line73），只多出一项：槽0宠物raw bytes96..99从0x002e9120到0；其他六宠记录字节、所有公有资产、GP0/8115×9/槽0/variant0/HP121MP35一致。工具先保存last_public再失败，唯一正常cleanup logout后offline44/close43complete，无重发/额外资产操作。原报告evidence/t369-pet-management-reentry-live-01/report.json SHA81cd440e106c0b32a2cc88b42f75f387e7319c5993c69fc6952001d491332e0b保持failed，root核299源及58实际响应稳定。不能把该字段未解释直接忽略，也不为换passed标签重复登录。
+
+T373 / t369_pet_management_reentry：只静态确认该4B字段在原入图/收回/保存代码中的读写与初始化，独占新任务记录；T370 / t370_pet_management_save：五个新SQL适配文件已交付停写、14离线tests通过，待T373证明后root协调最小门禁，尚未执行新SQL；T372 / t372_npc_sale_semantics：只读普通NPC出售机制调查，尽快给普通单件请求/权威价格与结果契约，root准备接实现。T371路线调查已收束，仅新文档待集成，无已证057→130入口，不能称本环境不可用。root继续唯一真实操作权，当前没有在线角色。
+
+T373已主验：wire96..99取局部封包对象而非真实H+58，客户端不消费此4B作功能状态；root核四原源/五完整窗/12锚。仅接受固定T369失败记录的功能资产重入观察，原failed及raw保留，未证明SQL last_check_time归零。T370正在按固定两SHA/固定槽0/确切20912e00→00000000差异加入最小失败证据桥，仍未执行SQL。
+
+T372普通NPC出售已确认并主审原源，见任务文档；9B mode1→5B服务type2/ratio，单件6B9E→85清槽→BE收入、cap4200000000。当前配置/真实售卖未验。T374 / t374_sale_intent活跃，仅在/Users/jun/.codex/worktrees/t374-sale-intent/lrmm-web、codex/t374-sale-intent、base01869d8实现新shop_sale.py+专属tests/doc；已绑定chat，不改主库或缓存。新worktree因活跃未集成保留，里程碑验收集成后再清理。其余前批31树清理不撤销。

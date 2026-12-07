@@ -1,0 +1,37 @@
+{
+  "source_sha256": {
+    "client": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
+    "server": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+    "client_asm": "baf6da4632682219be218b9c93bc0eec3509d4d57eb50c6ababb8c4647518f0e",
+    "server_asm": "dbe1821a4583aade4e683a6f4bb54a0e67f5abb2d42d6472a5305c8b7d524dea"
+  },
+  "windows": [
+    [
+      "0x8095210",
+      "0x80957d2",
+      "347a2de0e02e9ddc663decc9634e45ba991c1bfeb4a7438539309fb21e16def9"
+    ],
+    [
+      "0x8094ab0",
+      "0x8094c4c",
+      "60795de17a200d1a1dc3dc58e12d720f295b1e4cf385d81bd6d7a57e452d1d25"
+    ],
+    [
+      "0x80abc0d",
+      "0x80abc65",
+      "c31f26918bedb515e3bf443f82ec8f8fdcb1840a75666c5a252ce19e1ce207fd"
+    ],
+    [
+      "0x8062110",
+      "0x8062d48",
+      "965eec1bd3c645bf4560b5c979065ef675752ee6e5306ba9e69e09c042575bf1"
+    ],
+    [
+      "0x806a330",
+      "0x806a7f0",
+      "892215af5b58b187df7f214fd16f588d0cb9c59012f1fbc73171d285e7a0480e"
+    ]
+  ],
+  "anchors_verified": 12,
+  "record_scope": "Only fixed T359 to T369 raw96..99 difference; reports unchanged; no SQL result claimed"
+}
