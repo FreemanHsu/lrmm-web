@@ -22,6 +22,15 @@ def self_heal_request(entity: int, identity: bytes) -> bytes:
     return struct.pack('<BBBBH', 0x98, 3, 6, 3, entity) + identity
 
 
+def self_evasion_request(entity: int, identity: bytes) -> bytes:
+    """Fixed skill1/self only, same privately owned five-byte session identity."""
+    if type(entity) is not int or not 0 <= entity <= 1023:
+        raise ValueError('Invalid self-evasion entity')
+    if type(identity) is not bytes or len(identity) != 5:
+        raise ValueError('Invalid self-evasion identity type or length')
+    return struct.pack('<BBBBH', 0x98, 3, 1, 3, entity) + identity
+
+
 def _packet(packet: bytes, opcode: int, length: int) -> bytes:
     if not isinstance(packet, (bytes, bytearray)) or len(packet) != length:
         raise ValueError('Invalid skill reply type or length')

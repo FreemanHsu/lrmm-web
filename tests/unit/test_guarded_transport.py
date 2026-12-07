@@ -151,6 +151,24 @@ class GuardedTransportTests(unittest.IsolatedAsyncioTestCase):
         await self.reject_queued(self.client.send_self_heal(22),
                                  lambda: setattr(self.client, 'zone', self.connection()))
 
+    async def test_fixed_evasion_uses_own_identity_and_correct_skill(self):
+        await self.client.send_self_evasion_guarded(22, lambda: True)
+        self.assertEqual(len(self.zone.writer.frames),1)
+        wire=self.zone.writer.frames[0]
+        self.assertEqual(crypt(wire[3:],wire[2],self.zone.mix)[4:],
+                         b'ENV!!'+bytes.fromhex('980301031600')+self.identity)
+
+    async def test_evasion_rejects_identity_change_under_actual_write_lock(self):
+        await self.reject_queued(self.client.send_self_evasion_guarded(22, lambda: True),
+                                 lambda: setattr(self.client,'_self_heal_identity',b'OTHER'))
+
+    async def test_evasion_private_payload_error_is_sanitized(self):
+        self.zone.writer.error=RuntimeError(repr(transport.self_evasion_request(22,self.identity)))
+        with self.assertRaises(transport.ProtocolError) as caught:
+            await self.client.send_self_evasion_guarded(22,lambda:True)
+        self.assertEqual(str(caught.exception),'Self-evasion send failed')
+        self.assertIsNone(caught.exception.__context__)
+
     async def test_self_heal_rejects_identity_replacement_on_same_zone(self):
         await self.reject_queued(self.client.send_self_heal_guarded(22, lambda: True),
                                  lambda: setattr(self.client, '_self_heal_identity', b'OTHER'))

@@ -4,7 +4,7 @@ from pathlib import Path
 from protocol import TABLE,frame,crypt,MAX_FRAME
 from entry import servers,characters
 from settings import account
-from skill_cast import self_heal_request
+from skill_cast import self_heal_request,self_evasion_request
 
 PORTS={22005:34005,21286:33286,20167:33167,20168:33168}
 CLOSE_TIMEOUT_SECONDS=2
@@ -395,10 +395,15 @@ class GameClient:
         await self.send_self_heal_guarded(entity_id,lambda:True)
     async def send_self_heal_guarded(self,entity_id,guard):
         """Send fixed skill 6 to self once; the gateway owns intent policy."""
+        await self._send_self_skill_guarded(entity_id,guard,self_heal_request,'Self-heal')
+    async def send_self_evasion_guarded(self,entity_id,guard):
+        """Send fixed skill1 to self; no caller-supplied target or skill ID."""
+        await self._send_self_skill_guarded(entity_id,guard,self_evasion_request,'Self-evasion')
+    async def _send_self_skill_guarded(self,entity_id,guard,encode,label):
         zone,identity=self.zone,self._self_heal_identity
         if self._closed or zone is None or zone is not self._self_heal_zone or identity is None:
-            raise ProtocolError('Self-heal connection is not ready')
-        payload=self_heal_request(entity_id,identity)
+            raise ProtocolError(label+' connection is not ready')
+        payload=encode(entity_id,identity)
         # Capture both before the first await: a handoff/close must never pair
         # this payload with a replacement socket or another session's identity.
         cancelled=False
@@ -415,7 +420,7 @@ class GameClient:
             return
         # Raise outside the handler so even __context__ holds no raw payload.
         if cancelled:raise asyncio.CancelledError()
-        raise ProtocolError('Self-heal send failed')
+        raise ProtocolError(label+' send failed')
     async def close(self):
         self._closed=True;self._closed_event.set();self._self_heal_identity=None;self._self_heal_zone=None;self._idle_ready_zone=None
         # Revoke every writer before awaiting any shutdown. One stalled login
