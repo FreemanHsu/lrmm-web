@@ -32,13 +32,17 @@ T514实际source/loaded c0a0529，真实Chrome epoch130完整66/六67/68。depos
 - T519：原宠物仓库契约已交付，root核四原源/12窗5671bytes；两个文档，agent停工/无树。T514宠物历史与T517原raw相同，当前以T517为准。
 - T520：/Users/jun/.codex/worktrees/t520/lrmm-web，codex/t520-storage-gold-save-driver，basebd62370；仅三个新只读存档driver/unit/task。4750720→6280224已主审集成，52专项通过；实际一次freshconsole固定11SELECT已完成并匹配，root已验收，树/分支/附件已清理。
 - T521：已独立接受T517有限恢复，130源、四原件、原始66/67/68/BE、完整资产和旧收据全部核验，两个极窄生产路径测试通过。两文档交付已停工，无树。
-- T522：/Users/jun/.codex/worktrees/t522/lrmm-web，codex/t522-storage-pet-model，base27efd2e；仅storage.py请求编码、新storage_pet.py及unit/task四文件。按CONTRACTS末尾固定纯宠物记录/双证模型接口实施中；随后集成会话和正常仓库宠物tab。
+- T522：6b1ebb8→d996ad7已root审查集成；独立record120、5B请求、双证模型，16新专项；随root详情接线86相关Python通过。agent已停工，树保留到宠物功能里程碑验收。
+- T523：/Users/jun/.codex/worktrees/t523/lrmm-web，codex/t523-storage-pet-session，baseaf17766；仅新storage_pet_session.py/unit/task。按CONTRACTS冻结会话/资产/旧请求及F8预期失效处理，离线实施。
+- T524：/Users/jun/.codex/worktrees/t524/lrmm-web，codex/t524-storage-pet-ui，同base；仅storage-ui.js/新JS-test/task。正常管理员窗口宠物tab/详情/单只预览确认取消/多标签互斥，离线实施。
+- T525 root：af17766已接独立pet_details与pet_detail只读会话/HTTP；86相关Python通过。保留standalone/live-connection/gate/生产路由接线和完整实际验证；当前尚无宠物经济入口实服，不开放cap直到完整接线。
+
 
 ## 验证与分支清理
 
 最近默认source d51b63d：4267 Python及全部默认Node/图标/地图轨迹通过、exit0、无资源跳过（evidence/t513-default-regression.json）；后续JS-only68a3c95修复四JS专项及T515复现通过。T514工具12专项、T518模型30专项通过，不冒充上述默认批次或实服。
 
-T511/T512/T513/T514正常金币子里程碑已验收停工并清理树/分支/附件，完整binary patch等价及无独有未存产物已核，verified bundle var/milestone-archives/t511-516/accepted-task-branches.bundle；evidence/t511-516-worktree-cleanup。T507/T508/T509及更早树已同法清理。当前T517/T518/T520已清理树/临时分支/附件，仅T522活跃子树；main与主集成保留。每里程碑执行同样安全整理，宠物合同文档任务无树。
+T511/T512/T513/T514正常金币子里程碑已验收停工并清理树/分支/附件，完整binary patch等价及无独有未存产物已核，verified bundle var/milestone-archives/t511-516/accepted-task-branches.bundle；evidence/t511-516-worktree-cleanup。T507/T508/T509及更早树已同法清理。当前T517/T518/T520已清理树/临时分支/附件，T522待验收保留，T523/T524活跃子树；main与主集成保留。每里程碑执行同样安全整理，宠物合同文档任务无树。
 
 当前实际资产P9100/S4199999900，100GP保留携带，没有补偿存回。金币正常子范围及仓库里程碑均不代表完整客户端交付。
 
@@ -48,4 +52,4 @@ source bd05fd5edf7aed3ab0e48108e1144098423a3c94；唯一新UUID4790068c-ef5f-4ed
 
 ## 本里程碑清理结果
 
-T517/T518/T520三个停止任务已核完整binary patch等价与无未存/独有产物，verified bundle var/milestone-archives/t517-521/accepted-task-branches.bundle，证据evidence/t517-521-worktree-cleanup.json；树/临时分支/附件已清。仅保留main、主集成和T522活跃模型树。历史路径只作交付位置，不能当当前活跃。无网关、角色offline134，最新SQL已正常退出，P9100/S4199999900不变。
+T517/T518/T520三个停止任务已核完整binary patch等价与无未存/独有产物，verified bundle var/milestone-archives/t517-521/accepted-task-branches.bundle，证据evidence/t517-521-worktree-cleanup.json；树/临时分支/附件已清。当前保留main、主集成、T522待整体验收模型树及T523/T524活跃实现树。历史路径只作交付位置，不能当当前活跃。无网关、角色offline134，最新SQL已正常退出，P9100/S4199999900不变。

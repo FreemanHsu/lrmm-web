@@ -107,6 +107,12 @@ class StandaloneBridge(StorageGoldSession,StoragePurchaseSession,StorageItemSess
   # T494 three fixed SELECTs: type4/maxCnt999/duration0/type0/restrict262,
   # synergy0. T490 original insertion rules; server still owns both results.
   return 999 if type(item)is int and item==8115 else None
+ def _storage_pet_policy(self,resource):
+  # T228 actual monster configuration + T519 original Store_Hench conditions.
+  # Internal bounded support; never take eligibility from the HTTP caller.
+  if type(resource)is int and resource in (208,278,327,341):
+   return dict(duration_type=0,duration=0,restrict_type=2)
+  return None
  def _storage_item_before(self,obj):
   before=super()._storage_item_before(obj);source=obj['expected_source']
   limit=self._storage_stack_limit(source['item'])
