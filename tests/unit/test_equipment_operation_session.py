@@ -1,7 +1,7 @@
 """Offline integration: real Connection lock, Standalone reducers and pure intent.
 
 Synthetic equipment packets over historical entry fixtures; no live operations.
-The temporary base replacement is exactly the root integration seam.
+Root integration uses the actual production bases, providers and packet hooks.
 """
 import _paths
 import asyncio
@@ -21,34 +21,13 @@ from test_equipment_intent import row, delta, equip, unequip, full
 
 
 class EquipmentBridge(StandaloneBridge):
-    def _equipment_profile(self, item):
-        return profile(item)
-
-    def _equipment_hero_mask(self, hero_type):
-        return hero_mask(hero_type)
-
-    async def on_packet(self, body, t):
-        before = None
-        if self.world and self.equipment_pending is not None:
-            before = (self.world, self.owner_pet_context,
-                      deepcopy(self.world['inventory']), self.world['player'].get('gold'))
-        await super().on_packet(body, t)
-        if (before is not None and before[0] is self.world
-                and before[1] is self.owner_pet_context):
-            self.observe_equipment(body, inventory_before=before[2],
-                inventory_after=self.world['inventory'], gold_before=before[3],
-                gold_after=self.world['player'].get('gold'))
-        if self.world:
-            self.check_equipment_continuity()
+    # Keep a dedicated test class for provider rejection tests without replacing
+    # the production packet dispatcher or the real EquipmentSession MRO.
+    pass
 
 
 class EquipmentSessionTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        bases = tuple(EquipmentSession if base is ShopSaleSession else base
-                      for base in StandaloneBridge.__bases__)
-        original_bases = StandaloneBridge.__bases__
-        StandaloneBridge.__bases__ = bases
-        self.addCleanup(setattr, StandaloneBridge, '__bases__', original_bases)
         with patch.object(test_standalone, 'StandaloneBridge', EquipmentBridge):
             await fixture.PetSummonSessionTests.asyncSetUp(self)
         self.b.world['player'].update(level=200, type=0)
@@ -77,7 +56,7 @@ class EquipmentSessionTests(unittest.IsolatedAsyncioTestCase):
         return self.b.equipment_operation_view()
 
     async def submit(self, **changes):
-        return await self.b.equip_item(self.obj | changes)
+        return await self.b.api_post('/api/equipment/equip', self.obj | changes)
 
     async def receive(self, body):
         await self.b.on_packet(body, 110 + self.b.skill_rx_seq)
@@ -124,6 +103,10 @@ class EquipmentSessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.b.world['pets']['0:2']['synergy'], 255)
         self.assertEqual(len(self.frames), 1)
         self.assertFalse(self.aborted)
+        snapshot = self.b.state()
+        self.assertEqual(snapshot['equipment_operation'], result)
+        self.assertEqual(snapshot['equipment_operations'], [result])
+        self.assertTrue(snapshot['equipment_capabilities']['items']['9004']['can_equip_type'])
         result['item']['option'] = 0
         history = self.b.equipment_operations_view()
         history[0]['status'] = 'pending'
@@ -133,7 +116,7 @@ class EquipmentSessionTests(unittest.IsolatedAsyncioTestCase):
     async def test_unequip_server_first_empty_level_mask_irrelevant_and_pet_stats(self):
         obj = await self.prepare_unequip()
         self.b.world['player'].update(level=1, type=255)
-        result = await self.b.unequip_item(obj)
+        result = await self.b.api_post('/api/equipment/unequip', obj)
         self.assertEqual(result['pocket_slot'], 1)
         self.assertEqual(self.sent, [b'\x89\x06'])
         await self.receive(delta(1, row(1)))

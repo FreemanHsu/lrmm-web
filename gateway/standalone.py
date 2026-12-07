@@ -12,7 +12,8 @@ from skills import skill_list,skill_points
 from shop import gold_update
 from skill_session import SkillSession
 from shop_session import ShopSession,shop_capabilities
-from shop_sale_session import ShopSaleSession
+from equipment_session import EquipmentSession
+from equipment_profiles import profile as equipment_profile, hero_mask as equipment_hero_mask
 from shop_sale_price import profile as shop_sale_price
 from inventory_ops import InventoryMove,move_request
 from inventory_transfer import InventoryTransfer
@@ -41,7 +42,7 @@ from starter_reward_session import StarterRewardSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,ShopSaleSession,ShopSession,SkillSession,Bridge):
+class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,EquipmentSession,ShopSession,SkillSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -86,6 +87,10 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   super()._pet_summon_other_idle();self.check_pet_revive_idle();self.check_starter_reward_idle()
  def _pet_revive_other_idle(self):
   super()._pet_revive_other_idle();self.check_starter_reward_idle()
+ def _equipment_profile(self,item):
+  return equipment_profile(item)
+ def _equipment_hero_mask(self,hero_type):
+  return equipment_hero_mask(hero_type)
  def _shop_sale_profile(self,item):
   return shop_sale_price(item)
  def _pet_revive_quote(self,level,tax):
@@ -149,6 +154,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
    'epoch':self.epoch,'retry':self.retry,'world':self.world,'characters':self.characters,
    'starter_reward':self.starter_reward_summary(),
+   'equipment_capabilities':self.equipment_capabilities_view(),'equipment_operation':self.equipment_operation_view(),'equipment_operations':self.equipment_operations_view(),
    'shop_sale_session':self.shop_sale_session_view(),'shop_sale_operation':self.shop_sale_operation_view(),'shop_sale_operations':self.shop_sale_operations_view(),
    'character_selection':copy.deepcopy(self.character_selection),
    'creation_operation':copy.deepcopy(self.creation_operation),**self.creation_summary(),
@@ -259,6 +265,9 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    return
   if b[0]==0x66 and self.world:self.begin_transition(t)
   op=b[0]
+  equipment_before=None
+  if self.world and self.equipment_pending is not None:
+   equipment_before=(self.world,self.owner_pet_context,copy.deepcopy(self.world['inventory']),self.world['player'].get('gold'))
   sale_before=None
   if self.world and self.shop_sale_pending is not None and op in (0xbe,0x68,0x85,0x8a,0x8b):
    sale_before=(self.world,self.owner_pet_context,copy.deepcopy(self.world['inventory']),self.world['player'].get('gold'))
@@ -497,6 +506,9 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    if sale_before is not None and scroll_own and sale_before[0] is self.world and sale_before[1] is self.owner_pet_context:
     self.observe_shop_sale(b,inventory_before=sale_before[2],inventory_after=self.world['inventory'],gold_before=sale_before[3],gold_after=self.world['player'].get('gold'))
    self.check_shop_sale_continuity()
+   if equipment_before is not None and equipment_before[0] is self.world and equipment_before[1] is self.owner_pet_context:
+    self.observe_equipment(b,inventory_before=equipment_before[2],inventory_after=self.world['inventory'],gold_before=equipment_before[3],gold_after=self.world['player'].get('gold'))
+   self.check_equipment_continuity()
    if scroll_before is not None and scroll_own and scroll_before[0] is self.world and scroll_before[1] is self.owner_pet_context:
     self.observe_pet_revive_scroll(b,scroll_before[2],self.owner_pets,scroll_before[4],self.world['player'].get('gold'),inventory_before=scroll_before[3],inventory_after=self.world['inventory'])
    self.check_pet_revive_scroll_continuity()
@@ -820,6 +832,8 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   if path=='/api/pets/summon':return await self.summon_pet(obj)
   if path=='/api/pets/recall':return await self.recall_pet(obj)
   if path=='/api/pets/move':return await self.move_pocket_pet(obj)
+  if path=='/api/equipment/equip':return await self.equip_item(obj)
+  if path=='/api/equipment/unequip':return await self.unequip_item(obj)
   if path=='/api/inventory/transfer':return await self.transfer_inventory(obj)
   if path=='/api/shop/sell/open':return await self.open_shop_sale(obj)
   if path=='/api/shop/sell/close':return await self.close_shop_sale(obj)
