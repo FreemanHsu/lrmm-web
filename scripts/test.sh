@@ -25,6 +25,7 @@ node tests/js/test_skill_effect_transport.js
 node tests/js/test_growth_ui.js
 node tests/js/test_growth_transport.js
 node tests/js/test_player_growth_ui.js
+node tests/js/test_growth_hud.js
 node tests/js/test_gold_ui.js
 node tests/js/test_quest_state_ui.js
 node tests/js/test_quest_action_ui.js

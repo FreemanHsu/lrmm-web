@@ -69,3 +69,5 @@ T581 root仅修改验收driver：当前252实体不再受静态出生框限制�
 下一步T582：driver按实际BE记录战斗自然金币，不预测奖励，未授权POST仍由action audit拒绝；从固定T581证据offline176恢复，先新66核成长/资产与位置。当前可见珠优先拾取，否则最多有限新252战斗；不得复用旧drop代次/旧请求。T583可独立补正常HUD等级摘要更新，不改协议或实服。旧已验地图/任务领取不重复。
 
 T582 root完成战斗BE归因ledger/固定T581的offline176续跑/已知新66不可见字段处理，20专项通过，待冻结实际运行。T583独立树codex/t583-growth-hud基线18387bc，仅world-player.js/新Node/task，修正常HUD等级摘要增长更新；无实服权。root仍offline176无服务。
+
+T583 caebfc2已审查集成ed6b38d：正常HUD复用paintSessionStatus，当前player_growth归约后更新，旧epoch/stream保留。root将新Node加入默认入口，专项通过后与T582一起实际验收；不重复无关Python全量。T583停工待验收树保留。
