@@ -281,3 +281,5 @@ T307已主审集成为33efd2a：root94unit、5原资源测试/50.139秒及70对�
 T315主库root01独立Chrome正常world验证通过：五图53场景/70目标派发、68atlas原RGBA、33普通canvas像素+15全canvas无写入、66实际响应SHA与109输入/9源码稳定；4截图已目视，证据evidence/t315-map-initial-reference-root01。未注册正式MAPS、不包含Windows/实服或其它缺帧机制。
 
 T308-02于ccb2f2c新自有进程实际通过：fresh26→online27→offline28/close27，retry0；三POST login/select/logout、六宠完整120B与T304after和其余资产相同，原reward receipt/operation不变。root298源/129Git blobs/64loaded/54响应重新核验，证据evidence/t308-pet-pocket-swap-reentry-live-02。原T308-01失败及T312关闭桥接保留，本轮不宣称auth0根因解决；后续交换SQL观察仍待。
+
+T317有限尾部结构主审通过：root16unit与原EXE/反汇编/228图复跑，176为41×10B矩形+计数/背景字节，187精确布局、40opaque、070非布尔末值保留。矩形参与条件碰撞/属性更新，背景开关==1共77图候选，不能混同secondary。证据evidence/t317-root-original.json；尚未接生产，T319继续消息/配置调查。
