@@ -1,0 +1,13 @@
+{
+  "status": "accepted_pure_selected_pet_save_model",
+  "original_commit": "b36e0d8c66a923715a2f2d4cfe590e2d6675cfeb",
+  "integrated_commit": "756729eb9ea20a7f5d00a080c65c3825723e911b",
+  "root_new_model_tests": 10,
+  "root_existing_save_tests": 27,
+  "independent_review": "docs/tasks/T533-storage-pet-save-review.md",
+  "actual_sql": false,
+  "limits": [
+    "Nine-step driver must gate metadata and unique shard1 identity before counts/pocket/stored.",
+    "First SQL sample observes current serials only; no prior serial continuity claim."
+  ]
+}
