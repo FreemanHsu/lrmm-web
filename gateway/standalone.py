@@ -15,7 +15,7 @@ from self_evasion_session import SelfEvasionSession
 from evasion_profile import profile as evasion_profile
 from skill_effect_session import SkillEffectSession
 from shop_session import ShopSession,shop_capabilities
-from skill_learning_session import SkillLearningSession
+from quest_action_session import QuestActionSession
 from skill_learning_profiles import profile as skill_learning_profile
 from skill_allocation import allocation_result
 from skill_allocation_profiles import profile as skill_allocation_profile
@@ -53,7 +53,7 @@ from storage_pet_session import StoragePetSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,SkillLearningSession,ShopSession,SkillEffectSession,SelfEvasionSession,Bridge):
+class StandaloneBridge(StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,SelfEvasionSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -233,7 +233,7 @@ class StandaloneBridge(StoragePetSession,StorageGoldSession,StoragePurchaseSessi
    'storage_gold_operation':self.storage_gold_operation_view(),'storage_gold_operations':self.storage_gold_operations_view(),
    'storage_pet_operation':self.storage_pet_operation_view(),'storage_pet_operations':self.storage_pet_operations_view(),
    'equipment_capabilities':self.equipment_capabilities_view(),'equipment_operation':self.equipment_operation_view(),'equipment_operations':self.equipment_operations_view(),
-   'skill_learning':self.skill_learning_view(),
+   'skill_learning':self.skill_learning_view(),'quest_action':self.quest_action_view(),
    'skill_allocation_capabilities':self.skill_allocation_capabilities_view(),'skill_allocation_operation':self.skill_allocation_operation_view(),'skill_allocation_operations':self.skill_allocation_operations_view(),
    'growth_operation':self.growth_operation_view(),'growth_operations':self.growth_operations_view(),
    'shop_sale_session':self.shop_sale_session_view(),'shop_sale_operation':self.shop_sale_operation_view(),'shop_sale_operations':self.shop_sale_operations_view(),
@@ -965,6 +965,7 @@ class StandaloneBridge(StoragePetSession,StorageGoldSession,StoragePurchaseSessi
   if path=='/api/pets/move':return await self.move_pocket_pet(obj)
   if path=='/api/equipment/equip':return await self.equip_item(obj)
   if path=='/api/equipment/unequip':return await self.unequip_item(obj)
+  if path=='/api/quests/action':return await self.quest_action(obj)
   if path=='/api/skills/learn':return await self.skill_learning_action(obj)
   if path=='/api/skills/allocate':return await self.allocate_skill_points(obj)
   if path=='/api/player/allocate':return await self.allocate_player_stat(obj)

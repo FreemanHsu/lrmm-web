@@ -68,7 +68,7 @@ async function hydrateLive(state,valid=()=>true){
  for(const [index,u] of updates.entries()){const a=[sim.player,...sim.pets][index];a.serverSlot=u.slot;a.generation=u.generation;a.motionRevision=u.motion_revision??0;a.cell=point(u.cell);a.history=[{...a.cell},{...a.cell},{...a.cell}];a.pos=N.gridToWorld(a.cell.x,a.cell.y);a.target={...a.cell};a.budget=a.storedBudget=u.budget;a.deadline=u.deadline;sim.plan(a,point(u.target));for(let t=0;t<Math.min(300000,Math.max(0,live.bridgeNow()-u.received_ms));t+=25)sim.move(a)}
  remoteActors.clear();for(const e of Object.values(liveWorld?.entities||{}))upsertRemote(e);
  el('status').textContent=`${data.label}已同步 · 当前位置来自服务器 · 点击地面移动`;
- sim.serverClock=()=>live.serverNow();sim.catchupEnabled=el('catchup').checked;followCamera=true;liveUI(true);window.gameplay?.sync(liveWorld);window.npcUI?.sync(state);window.shopUI?.sync(state);window.storageUI?.sync(state);window.shopSaleUI?.sync(state);window.equipmentUI?.sync(state);window.growthUI?.sync(state);window.skillAllocationUI?.sync(state);window.skillLearningUI?.sync(state);window.selfEvasionUI?.sync(state);window.petReviveUI?.sync(state);window.petReviveScrollUI?.sync(state);window.inventoryTransferUI?.sync(state);window.petUI?.sync(state);window.starterRewardUI?.sync(state);render();
+ sim.serverClock=()=>live.serverNow();sim.catchupEnabled=el('catchup').checked;followCamera=true;liveUI(true);window.gameplay?.sync(liveWorld);window.npcUI?.sync(state);window.shopUI?.sync(state);window.storageUI?.sync(state);window.shopSaleUI?.sync(state);window.equipmentUI?.sync(state);window.growthUI?.sync(state);window.skillAllocationUI?.sync(state);window.skillLearningUI?.sync(state);window.questActionUI?.sync(state);window.selfEvasionUI?.sync(state);window.petReviveUI?.sync(state);window.petReviveScrollUI?.sync(state);window.inventoryTransferUI?.sync(state);window.petUI?.sync(state);window.starterRewardUI?.sync(state);render();
 }
 function applyMapCollision(replan=false){
  const current=live.collision?.current;
@@ -126,7 +126,7 @@ function liveEvent(e){
  }
  if(e.type==='owner_pets')ownerPetActors(e);
  const oldSkill=liveWorld?.skill_operation;
- window.gameplay?.event(e);window.inventoryTransferUI?.event(e);window.selfEvasionUI?.event(e);
+ window.gameplay?.event(e);window.questActionUI?.event(e);window.inventoryTransferUI?.event(e);window.selfEvasionUI?.event(e);
  if(e.type==='shop_operation'&&liveWorld){liveWorld.shop_operation=e.operation;window.shopUI?.event(e);window.shopSaleUI?.event(e);window.equipmentUI?.event(e);window.growthUI?.event(e);window.skillAllocationUI?.event(e);window.petReviveUI?.event(e);window.petReviveScrollUI?.event(e);window.petUI?.event(e);return}
  if(e.type==='skill_operation'&&live.ready&&healContext?.world===liveWorld&&healContext.epoch===e.epoch&&healContext.generation===live.generation&&e.operation.request_id!==healSnapshotTerminal&&(!oldSkill||oldSkill.request_id!==e.operation.request_id||['pending','confirmed'].includes(oldSkill.status))){
   if(selfHeal.observe(e.operation,healContext)||selfEvasion.observe(e.operation,healContext))sim.player.direction=0;
@@ -156,7 +156,7 @@ live=new window.LiveConnection(hydrateLive,liveUpdate,networkStatus,liveEvent);
 // A BFCache return restores JavaScript objects, but must re-read server state.
 window.addEventListener('pageshow',e=>{if(e.persisted&&liveMode)live.refresh()});
 el('live-connect').onclick=async()=>{try{if(location.protocol!=='http:')throw Error('请通过本机协议网关的 HTTP 地址打开后连接');el('planner').value='native';await live.connect()}catch(e){networkStatus(e.message)}};
-async function disconnectOnline(selection=null){if(await live.disconnect(selection)===false)return;el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;selfHeal.reset(null);selfEvasion.reset(null);liveUI(false);liveWorld=null;nav.clearCollision();nav.setNpcBlocks([]);meta=new DataView(decode(data.metadata_b64).buffer);window.gameplay?.clear();window.npcUI?.clear();window.shopUI?.clear();window.storageUI?.clear();window.shopSaleUI?.clear();window.equipmentUI?.clear();window.growthUI?.clear();window.skillAllocationUI?.clear();window.skillLearningUI?.clear();window.selfEvasionUI?.clear();window.petReviveUI?.clear();window.petReviveScrollUI?.clear();window.inventoryTransferUI?.clear();window.petUI?.clear();window.starterRewardUI?.clear();paused=false;reset();el('session-status').textContent='';el('live-fault').disabled=true;networkStatus('已退出在线预览并释放独立游戏会话')}
+async function disconnectOnline(selection=null){if(await live.disconnect(selection)===false)return;el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;selfHeal.reset(null);selfEvasion.reset(null);liveUI(false);liveWorld=null;nav.clearCollision();nav.setNpcBlocks([]);meta=new DataView(decode(data.metadata_b64).buffer);window.gameplay?.clear();window.npcUI?.clear();window.shopUI?.clear();window.storageUI?.clear();window.shopSaleUI?.clear();window.equipmentUI?.clear();window.growthUI?.clear();window.skillAllocationUI?.clear();window.skillLearningUI?.clear();window.questActionUI?.clear();window.selfEvasionUI?.clear();window.petReviveUI?.clear();window.petReviveScrollUI?.clear();window.inventoryTransferUI?.clear();window.petUI?.clear();window.starterRewardUI?.clear();paused=false;reset();el('session-status').textContent='';el('live-fault').disabled=true;networkStatus('已退出在线预览并释放独立游戏会话')}
 el('live-disconnect').onclick=()=>disconnectOnline().catch(e=>networkStatus('下线尚未确认：'+e.message));
 window.characterSelectionUI=new window.CharacterSelectionUI({container:el('character-selection'),
  onSelect:body=>{if(body.epoch!==live.epoch||live.ready)throw Error('角色列表已变化，请刷新状态');return live.post('/api/characters/select',body)},
@@ -173,7 +173,7 @@ el('character-login').onclick=async()=>{
 };
 el('live-refresh').onclick=()=>live.attach().catch(e=>networkStatus('同步尚未完成：'+e.message));
 el('live-fault').onclick=()=>live.fault().catch(e=>networkStatus(e.message));
-function requireRewardIdle(){if((window.growthUI?.busy||window.skillAllocationUI?.busy||window.selfEvasionUI?.busy||window.skillLearningUI?.busy))throw Error('请先结束当前角色或技能操作');if(window.equipmentUI?.busy)throw Error('请等待装备结果同步');if(window.shopSaleUI?.busy)throw Error('请等待出售结果同步');if(window.starterRewardUI?.busy)throw Error('请先取消奖励预览或等待奖励状态同步')}
+function requireRewardIdle(){if((window.growthUI?.busy||window.skillAllocationUI?.busy||window.selfEvasionUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy))throw Error('请先结束当前角色或技能操作');if(window.equipmentUI?.busy)throw Error('请等待装备结果同步');if(window.shopSaleUI?.busy)throw Error('请等待出售结果同步');if(window.starterRewardUI?.busy)throw Error('请先取消奖励预览或等待奖励状态同步')}
 async function talkToTeleporter(){requireRewardIdle();return live.post('/api/teleporter',{choice:1,epoch:live.epoch})}
 el('live-talk').onclick=()=>talkToTeleporter().catch(e=>networkStatus(e.message));
 async function travelToTeleporter(coast=false){
@@ -252,7 +252,7 @@ function render(){
   ctx.strokeStyle='#ffffff';ctx.lineWidth=2;
   for(const a of replay.actors){const samples=a.samples;let p=a.initial.world;for(const sample of samples){if(sample.ms>sim.time)break;p=sample.world}ctx.beginPath();ctx.arc(p[0]-camera.x,p[1]-camera.y,5,0,Math.PI*2);ctx.stroke()}
  }
- const rewardBusy=!!(window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy||(window.growthUI?.busy||window.skillAllocationUI?.busy||window.selfEvasionUI?.busy||window.skillLearningUI?.busy));
+ const rewardBusy=!!(window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy||(window.growthUI?.busy||window.skillAllocationUI?.busy||window.selfEvasionUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy));
  el('live-coast').disabled=rewardBusy||!liveMode||!live.ready||data.map!=='111';el('live-travel').disabled=rewardBusy||!liveMode||!live.ready||data.map!=='057';el('live-talk').disabled=rewardBusy||!liveMode||!live.ready||data.map!=='057';
  el('position').textContent=`角色 (${sim.player.cell.x}, ${sim.player.cell.y}) · 宠物 ${sim.pets.map(a=>'('+a.cell.x+','+a.cell.y+')').join(' ')}`;
  el('motion').textContent=`${paused?'已暂停':sim.player.action?'行走中':'待机'} · ${followCamera?'镜头跟随':'自由查看'} · 剩余 ${sim.player.route.length} 格 · 主轴 ${sim.player.budget*40} px/s · 待应用更新 ${sim.updates.length} · ${liveMode?'真实服务器':replay?'实测回放':'离线模拟'}`;
@@ -262,7 +262,7 @@ function render(){
 function command(cell){
  if(liveMode){
   if(window.starterRewardUI?.busy){el('status').textContent='请先取消奖励预览或等待奖励状态同步';return {status:'pending',path:[]}}
-  if((window.growthUI?.busy||window.skillAllocationUI?.busy||window.selfEvasionUI?.busy||window.skillLearningUI?.busy)){el('status').textContent='请先结束当前角色或技能操作';return {status:'pending',path:[]}}
+  if((window.growthUI?.busy||window.skillAllocationUI?.busy||window.selfEvasionUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy)){el('status').textContent='请先结束当前角色或技能操作';return {status:'pending',path:[]}}
   if(window.equipmentUI?.busy){el('status').textContent='请等待装备结果同步';return {status:'pending',path:[]}}
   if(window.shopSaleUI?.busy){el('status').textContent='请等待出售结果同步';return {status:'pending',path:[]}}
   if(window.petUI?.busy||window.petReviveUI?.busy){el('status').textContent='请等待宠物操作同步';return {status:'pending',path:[]}}
@@ -341,18 +341,20 @@ const allocationSharedGate=(storageOwner=false)=>{
  if(['inventory_operation','shop_operation','pet_operation','skill_operation'].some(k=>w[k]&&!w[k].prior_session&&['pending','unconfirmed','conflict'].includes(w[k].status)))return '请等待当前操作重新同步';
  return '';
 };
-window.worldPreview.storageGate=()=>window.growthUI?.busy||window.skillAllocationUI?.busy||window.skillLearningUI?.busy||window.selfEvasionUI?.busy?'请先结束角色或技能操作':allocationSharedGate(true);
-window.worldPreview.growthGate=()=>window.selfEvasionUI?.busy||window.skillLearningUI?.busy?'请先结束当前技能操作':window.skillAllocationUI?.busy?'请先结束技能点分配':allocationSharedGate();
-window.worldPreview.skillAllocationGate=()=>window.selfEvasionUI?.busy||window.skillLearningUI?.busy?'请先结束当前技能操作':window.growthUI?.busy?'请先结束角色属性分配':allocationSharedGate();
-window.worldPreview.selfEvasionGate=()=>window.gameplay?.skillPanel?.selected?'请先取消治愈术选择':window.growthUI?.busy||window.skillAllocationUI?.busy||window.skillLearningUI?.busy?'请先结束其它角色或技能操作':allocationSharedGate();
-window.worldPreview.skillLearningGate=()=>window.selfEvasionUI?.busy?'请先结束回避术操作':window.growthUI?.busy||window.skillAllocationUI?.busy?'请先结束属性或技能点分配':allocationSharedGate();
+window.worldPreview.storageGate=()=>window.growthUI?.busy||window.skillAllocationUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy||window.selfEvasionUI?.busy?'请先结束角色或技能操作':allocationSharedGate(true);
+window.worldPreview.growthGate=()=>window.selfEvasionUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy?'请先结束当前技能操作':window.skillAllocationUI?.busy?'请先结束技能点分配':allocationSharedGate();
+window.worldPreview.skillAllocationGate=()=>window.selfEvasionUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy?'请先结束当前技能操作':window.growthUI?.busy?'请先结束角色属性分配':allocationSharedGate();
+window.worldPreview.selfEvasionGate=()=>window.gameplay?.skillPanel?.selected?'请先取消治愈术选择':window.growthUI?.busy||window.skillAllocationUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy?'请先结束其它角色或技能操作':allocationSharedGate();
+window.worldPreview.skillLearningGate=()=>window.selfEvasionUI?.busy||window.questActionUI?.busy?'请先结束回避术操作':window.growthUI?.busy||window.skillAllocationUI?.busy?'请先结束属性或技能点分配':allocationSharedGate();
+window.worldPreview.questActionGate=()=>window.growthUI?.busy||window.skillAllocationUI?.busy||window.skillLearningUI?.busy||window.selfEvasionUI?.busy?'请先结束角色或技能操作':allocationSharedGate();
+window.questActionUI=new window.QuestActionUI(window.worldPreview);
 window.growthUI=new window.GrowthUI(window.worldPreview);
 window.skillAllocationUI=new window.SkillAllocationUI(window.worldPreview);
 window.skillLearningUI=new window.SkillLearningUI(window.worldPreview);
 window.selfEvasionUI=new window.SelfEvasionUI(window.worldPreview);
 // Capture original paints once. Each completion repaints siblings directly;
 // legacy sibling notifications during this pass are already covered.
-const actionUIs=[window.storageUI,window.npcUI,window.shopUI,window.shopSaleUI,window.equipmentUI,window.growthUI,window.skillAllocationUI,window.skillLearningUI,window.selfEvasionUI,
+const actionUIs=[window.storageUI,window.npcUI,window.shopUI,window.shopSaleUI,window.equipmentUI,window.growthUI,window.skillAllocationUI,window.skillLearningUI,window.questActionUI,window.selfEvasionUI,
  window.petUI,window.petReviveUI,window.petReviveScrollUI,window.gameplay,
  window.inventoryTransferUI,window.starterRewardUI];
 const actionPaints=actionUIs.map(ui=>ui.paint.bind(ui));

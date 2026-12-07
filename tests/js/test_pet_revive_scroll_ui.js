@@ -128,6 +128,8 @@ test('production sibling paint propagation releases scroll controls after late H
  x.w.skillAllocationUI=new x.w.SkillAllocationUI(x.ui.v);x.w.skillAllocationUI.sync(state());
  vm.runInContext(fs.readFileSync(__dirname+'/../../web/skill-learning-ui.js','utf8'),x.context);
  x.w.skillLearningUI=new x.w.SkillLearningUI(x.ui.v);x.w.skillLearningUI.sync(state());
+ vm.runInContext(fs.readFileSync(__dirname+'/../../web/quest-action-ui.js','utf8'),x.context);
+ x.w.questActionUI=new x.w.QuestActionUI(x.ui.v);x.w.questActionUI.sync(state());
  vm.runInContext(fs.readFileSync(__dirname+'/../../web/self-evasion-ui.js','utf8'),x.context);
  x.w.selfEvasionUI=new x.w.SelfEvasionUI(x.ui.v);x.w.selfEvasionUI.sync(state());
  x.w.storageUI={paint(){}};

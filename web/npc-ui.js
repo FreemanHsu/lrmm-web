@@ -24,7 +24,7 @@ class NpcUI {
  }
  async post(path,body){
   if(!this.v.live.ready)throw Error('请等待重新入图');
-  if(path!=='/api/npc/close'&&(window.growthUI?.busy||window.skillAllocationUI?.busy||window.selfEvasionUI?.busy||window.skillLearningUI?.busy))throw Error('请先结束当前角色或技能操作');
+  if(path!=='/api/npc/close'&&(window.growthUI?.busy||window.skillAllocationUI?.busy||window.selfEvasionUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy))throw Error('请先结束当前角色或技能操作');
   if(path!=='/api/npc/close'&&window.equipmentUI?.busy)throw Error('请等待装备结果同步');
   if(path!=='/api/npc/close'&&window.shopSaleUI?.busy)throw Error('请等待出售结果同步');
   if(path!=='/api/npc/close'&&window.storageUI?.busy||window.starterRewardUI?.busy)throw Error('请先取消奖励预览或等待奖励状态同步');
@@ -40,12 +40,17 @@ class NpcUI {
   if(this.v.live.motion?.get(0)?.position_requires_resync){await this.post('/api/resync',{});this.status('正在同步战斗后的位置；恢复后请重新选择NPC。');return}
   await this.post('/api/npc/open',{npc_key:npc.key,expected_resource:npc.resource,request_id:crypto.randomUUID()});
  }
+ previewQuest(dialog){
+  if(!window.questActionUI?.preview(dialog)){this.status('任务条件已变化，请重新打开当前菜单。');return}
+  if(document.getElementById('quest-panel').hidden)document.querySelector('[data-panel-target="quest-panel"]').click();
+ }
  previewLearning(dialog){
   if(!window.skillLearningUI?.preview(dialog)){this.status('学习条件已变化，请重新打开当前菜单。');return}
   if(document.getElementById('skill-learning-panel').hidden)document.querySelector('[data-panel-target="skill-learning-panel"]').click();
  }
  async select(option){
   const d=this.flow.dialog;if(!d)throw Error('对话已失效');
+  if(d.resource===210&&[6,12].includes(option.id)){this.previewQuest(d);return}
   if(d.resource===267&&option.id===201){this.previewLearning(d);return}
   if(d.resource===383&&option.id===2){
    if(!window.starterRewardUI?.preview(d))throw Error('首次奖励条件已变化，请同步后重新打开菜单');
@@ -87,7 +92,7 @@ class NpcUI {
   if(this.listSignature!==signature){this.listSignature=signature;$('npc-list').replaceChildren(new Option('请选择…',''),...npcs.map((n,i)=>new Option(labels[i],n.key)))}
   if(!npcs.some(n=>n.key===this.selected))this.selected=null;$('npc-list').value=this.selected||'';
   const npc=this.world?.entities[this.selected],canOpen=!!this.capabilities[npc?.resource]?.open;
-  $('npc-open').disabled=!ready||this.busy||!!pending||!!this.flow.uncertain||((window.petUI?.busy||(window.petReviveUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy||(window.growthUI?.busy||window.skillAllocationUI?.busy||window.selfEvasionUI?.busy||window.skillLearningUI?.busy))))||this.world?.skill_operation?.status==='pending')||!canOpen;
+  $('npc-open').disabled=!ready||this.busy||!!pending||!!this.flow.uncertain||((window.petUI?.busy||(window.petReviveUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy||(window.growthUI?.busy||window.skillAllocationUI?.busy||window.selfEvasionUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||!canOpen;
   $('npc-list').disabled=!ready||this.busy||!!pending;
   $('npc-coverage').textContent=npc&&!canOpen?'此NPC服务尚未接入。':'当前开放已确认的对话；未完成核验的选项暂不可选。';
   $('npc-dialog').hidden=!d&&!pending;
@@ -95,9 +100,9 @@ class NpcUI {
   $('npc-close').disabled=!ready||this.busy||!(d||pending)||!!pending?.closed;
   const options=(d?.options||[]).map(option=>{
    const b=document.createElement('button');b.type='button';b.style.whiteSpace='pre-wrap';paintText(b,option.text,option.text_encoding_valid);
-   const allowed=((this.capabilities[d.resource]?.choices||[]).includes(option.id)||d.resource===383&&option.id===2&&window.starterRewardUI?.canPreview(d)||d.resource===267&&option.id===201&&window.skillLearningUI?.canPreview(d))&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
-   b.disabled=!ready||this.busy||!!pending||((window.petUI?.busy||(window.petReviveUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy||(window.growthUI?.busy||window.skillAllocationUI?.busy||window.selfEvasionUI?.busy||window.skillLearningUI?.busy))))||this.world?.skill_operation?.status==='pending')||!allowed;b.dataset.choice=option.id;
-   if(!allowed)b.title='此选项的结果尚未完成核验';b.onclick=d.resource===267&&option.id===201?()=>this.previewLearning(d):()=>this.run(()=>this.select(option));return b;
+   const allowed=((this.capabilities[d.resource]?.choices||[]).includes(option.id)||d.resource===383&&option.id===2&&window.starterRewardUI?.canPreview(d)||d.resource===267&&option.id===201&&window.skillLearningUI?.canPreview(d)||d.resource===210&&[6,12].includes(option.id)&&window.questActionUI?.canPreview(d))&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
+   b.disabled=!ready||this.busy||!!pending||((window.petUI?.busy||(window.petReviveUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy||(window.growthUI?.busy||window.skillAllocationUI?.busy||window.selfEvasionUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||!allowed;b.dataset.choice=option.id;
+   if(!allowed)b.title='此选项的结果尚未完成核验';b.onclick=d.resource===210&&[6,12].includes(option.id)?()=>this.previewQuest(d):d.resource===267&&option.id===201?()=>this.previewLearning(d):()=>this.run(()=>this.select(option));return b;
   });$('npc-options').replaceChildren(...options);
  }
 }

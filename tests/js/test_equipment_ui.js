@@ -189,12 +189,14 @@ test('actual page paint group releases equipment and sibling locks without legac
  x.w.skillAllocationUI=new x.w.SkillAllocationUI(x.ui.v);x.w.skillAllocationUI.sync(state());
  vm.runInContext(fs.readFileSync(__dirname+'/../../web/skill-learning-ui.js','utf8'),x.context);
  x.w.skillLearningUI=new x.w.SkillLearningUI(x.ui.v);x.w.skillLearningUI.sync(state());
+ vm.runInContext(fs.readFileSync(__dirname+'/../../web/quest-action-ui.js','utf8'),x.context);
+ x.w.questActionUI=new x.w.QuestActionUI(x.ui.v);x.w.questActionUI.sync(state());
  vm.runInContext(fs.readFileSync(__dirname+'/../../web/self-evasion-ui.js','utf8'),x.context);
  x.w.selfEvasionUI=new x.w.SelfEvasionUI(x.ui.v);x.w.selfEvasionUI.sync(state());
  x.w.storageUI={paint(){}};
  const start=source.indexOf('const actionUIs='),end=source.indexOf('function loop(time)');assert.ok(start>=0&&end>start);
  vm.runInContext(source.slice(start,end),x.context);
- for(const [ui,key] of [[x.w.npcUI,'busy'],[x.w.shopUI,'openFlight'],[x.w.petUI,'sending'],[x.w.gameplay,'busy'],[x.w.inventoryTransferUI,'uncertain'],[x.w.shopSaleUI,'unknown'],[x.w.petReviveScrollUI,'unknown'],[x.w.growthUI,'unknown'],[x.w.skillAllocationUI,'unknown'],[x.w.skillLearningUI,'unknown'],[x.w.selfEvasionUI,'flight']]){
+ for(const [ui,key] of [[x.w.npcUI,'busy'],[x.w.shopUI,'openFlight'],[x.w.petUI,'sending'],[x.w.gameplay,'busy'],[x.w.inventoryTransferUI,'uncertain'],[x.w.shopSaleUI,'unknown'],[x.w.petReviveScrollUI,'unknown'],[x.w.growthUI,'unknown'],[x.w.skillAllocationUI,'unknown'],[x.w.skillLearningUI,'unknown'],[x.w.questActionUI,'unknown'],[x.w.selfEvasionUI,'flight']]){
   ui[key]=true;ui.paint();assert.equal(x.node('source').disabled,true);ui[key]=false;ui.paint();assert.equal(x.node('source').disabled,false);
  }
  x.choose();const p=x.ui.confirm(),r=x.calls[0];assert.equal(x.w.shopUI.locked(),true);assert.equal(x.w.inventoryTransferUI.locked(),true);assert.match(x.w.petUI.gate(),/装备/);

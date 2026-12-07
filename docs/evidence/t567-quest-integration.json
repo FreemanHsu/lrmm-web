@@ -1,0 +1,29 @@
+{
+  "baseline_commit": "880e6694057c7ce88ea87b91e7cd04127eb88b3c",
+  "phase": "root integration worktree",
+  "python_related": {
+    "tests": 105,
+    "seconds": 1.216
+  },
+  "quest_repeat_after_wiring": {
+    "tests": 42,
+    "seconds": 0.161
+  },
+  "direct_default_node_suites": 58,
+  "node_log": "var/t567-ui-node-regression-02.log",
+  "node_log_sha256": "7ab47fbca40a7e586695c8bbe8c445e6a8c75f40ad799f890da1acf339a19e21",
+  "checks": [
+    "Actual Standalone/Connection synthetic42+A7 receive orders, plain NPC writes denied, pending movement lock, late conflicting42 recovery",
+    "Existing learning/quest projection regression",
+    "All direct default Node suites including actual sibling paint group with new quest owner and current epoch/stream SSE filter"
+  ],
+  "failures_resolved": [
+    "New root fixture passed options as scalar and used nonexistent move method; corrected test to real api_post",
+    "Old exact shell panel list and two sibling paint fixtures lacked new owner; extended without removing old assertions",
+    "Root added quest_action to production SSE route/epoch filter before final Node validation"
+  ],
+  "limits": [
+    "Offline synthetic integration only; browser and actual server task still pending",
+    "Default map/cache loops reused prior c037134 full default; not counted as rerun here"
+  ]
+}
