@@ -1,0 +1,240 @@
+{
+  "rows": [
+    {
+      "task": "T461",
+      "path": "/Users/jun/.codex/worktrees/t461/lrmm-web",
+      "branch": "codex/t461-storage-configuration",
+      "head": "5d5d12263d8c64b6c843cecb7d7e605341bb5a90",
+      "proofs": [
+        {
+          "original": "f5ab8e0816ccc534fafed1b4f93bc14b0bd6017f",
+          "integrated": "29b6a7f12e44ad170eb299294f37aecab2d9a247",
+          "full_binary_patch_equal": true
+        },
+        {
+          "original": "5d5d12263d8c64b6c843cecb7d7e605341bb5a90",
+          "integrated": "dfecc7e82efa571189824fa21e05dfbd981fcfeb",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "accepted_scope": "reviewed task implementation; actual 5904 normal loop and hard reload; purchase/SQL/economic recovery remain unaccepted feature scopes",
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T462",
+      "path": "/Users/jun/.codex/worktrees/t462/lrmm-web",
+      "branch": "codex/t462-storage-codec",
+      "head": "c2a8b37554081cf19a1fbfe72b380cedbc7525c5",
+      "proofs": [
+        {
+          "original": "c2a8b37554081cf19a1fbfe72b380cedbc7525c5",
+          "integrated": "c0575d5653d05efa10a136ee13ea5a1fb2a98b05",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "accepted_scope": "reviewed task implementation; actual 5904 normal loop and hard reload; purchase/SQL/economic recovery remain unaccepted feature scopes",
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T464",
+      "path": "/Users/jun/.codex/worktrees/t464/lrmm-web",
+      "branch": "codex/t464-storage-transfer",
+      "head": "f8d8074bdfe49096dc172d15025ca3ef9201416e",
+      "proofs": [
+        {
+          "original": "f8d8074bdfe49096dc172d15025ca3ef9201416e",
+          "integrated": "3c38a22742487da4a35aa5d5bd4240b5da56534b",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "accepted_scope": "reviewed task implementation; actual 5904 normal loop and hard reload; purchase/SQL/economic recovery remain unaccepted feature scopes",
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T465",
+      "path": "/Users/jun/.codex/worktrees/t465/lrmm-web",
+      "branch": "codex/t465-storage-read-session",
+      "head": "f9658561e6e50b369cc4ec0b7422303035371b68",
+      "proofs": [
+        {
+          "original": "f9658561e6e50b369cc4ec0b7422303035371b68",
+          "integrated": "8ec51983cff7bfbfcd0392092ee82ebc7f16c11a",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "accepted_scope": "reviewed task implementation; actual 5904 normal loop and hard reload; purchase/SQL/economic recovery remain unaccepted feature scopes",
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T466",
+      "path": "/Users/jun/.codex/worktrees/t466/lrmm-web",
+      "branch": "codex/t466-storage-purchase",
+      "head": "9376eced9232c1efe9f4753c6f43158928449902",
+      "proofs": [
+        {
+          "original": "9376eced9232c1efe9f4753c6f43158928449902",
+          "integrated": "1f782b6791380746c8458c7be1cb52cce984c00a",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "accepted_scope": "reviewed task implementation; actual 5904 normal loop and hard reload; purchase/SQL/economic recovery remain unaccepted feature scopes",
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T467",
+      "path": "/Users/jun/.codex/worktrees/t467/lrmm-web",
+      "branch": "codex/t467-storage-item-session",
+      "head": "3a46cd55da42ef928ab5a8fa9d5a2a624e93e8af",
+      "proofs": [
+        {
+          "original": "7d4fc0af17891f3287610ac9b0971a9f1b181705",
+          "integrated": "dc761963d87e150a56fa73e76a0c386e82f83435",
+          "full_binary_patch_equal": true
+        },
+        {
+          "original": "3a46cd55da42ef928ab5a8fa9d5a2a624e93e8af",
+          "integrated": "6161e090053b8c2e86d0e70779c330d6abc76af7",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "accepted_scope": "reviewed task implementation; actual 5904 normal loop and hard reload; purchase/SQL/economic recovery remain unaccepted feature scopes",
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T470",
+      "path": "/Users/jun/.codex/worktrees/t470/lrmm-web",
+      "branch": "codex/t470-storage-purchase-session",
+      "head": "8417e2fa50f53d90e46fcc5fdfe6d94263358f8b",
+      "proofs": [
+        {
+          "original": "8417e2fa50f53d90e46fcc5fdfe6d94263358f8b",
+          "integrated": "d2685be7d5cf2086c6f273e5383ad6c4ded33fe3",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "accepted_scope": "reviewed task implementation; actual 5904 normal loop and hard reload; purchase/SQL/economic recovery remain unaccepted feature scopes",
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T471",
+      "path": "/Users/jun/.codex/worktrees/t471/lrmm-web",
+      "branch": "codex/t471-storage-live",
+      "head": "04699d26022f87c52c5f90cbc488d6cb72371be6",
+      "proofs": [
+        {
+          "original": "04699d26022f87c52c5f90cbc488d6cb72371be6",
+          "integrated": "eceff69577b2dccfc9da42f680ee83bb715df01e",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "accepted_scope": "reviewed task implementation; actual 5904 normal loop and hard reload; purchase/SQL/economic recovery remain unaccepted feature scopes",
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T473",
+      "path": "/Users/jun/.codex/worktrees/t473/lrmm-web",
+      "branch": "codex/t473-hard-reload-resume",
+      "head": "16ef7582002827b6eade5067291789a9a6be8b5d",
+      "proofs": [
+        {
+          "original": "16ef7582002827b6eade5067291789a9a6be8b5d",
+          "integrated": "f2a9ded63cbf32bd5fe361b8fc3c3d2a60962508",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "accepted_scope": "reviewed task implementation; actual 5904 normal loop and hard reload; purchase/SQL/economic recovery remain unaccepted feature scopes",
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T474",
+      "path": "/Users/jun/.codex/worktrees/t474/lrmm-web",
+      "branch": "codex/t474-storage-reentry",
+      "head": "1d86a83ead2f526740bd38fda597317db0f72987",
+      "proofs": [
+        {
+          "original": "28c5c91c28f839dd86f5fda7e77e39434e6c0823",
+          "integrated": "a55bb5a77b43ac46f6b40e6c86021f01857c8993",
+          "full_binary_patch_equal": true
+        },
+        {
+          "original": "1d86a83ead2f526740bd38fda597317db0f72987",
+          "integrated": "5a84e0e1a1dccf2e1b5ea35cd9b83ce27aa7e8c3",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "accepted_scope": "reviewed task implementation; actual 5904 normal loop and hard reload; purchase/SQL/economic recovery remain unaccepted feature scopes",
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "complete": true,
+  "bundle": "var/milestone-archives/t474/accepted-task-branches.bundle",
+  "bundle_verified": true,
+  "bundle_sha256": "c048ec1c54d1bc9951af0e6e5fea88d90dbd432455d327f90c5dde40e12e69ad",
+  "retained": {
+    "main": "baseline",
+    "codex/1707-complete-client": "current integration",
+    "codex/t475-storage-save": "active single-console SQL implementation and pending real acceptance",
+    "codex/t477-storage-deposit-recovery": "active partial-result recovery implementation"
+  },
+  "attachments_removed": true
+}
