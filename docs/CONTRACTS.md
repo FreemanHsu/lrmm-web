@@ -225,3 +225,12 @@ T254–T257观察来源：首次失败报告保留原字节；观察工具只允
 
 ## T270/T278 宠物收回接线（纯模块已集成，API待实施）
 PetRecall已支持严格0..3开放槽，8C仅active槽，目的地由服务器首空口袋决定；纯确认必须53→8E三duration→完整新67，保留111B字段比较、原始120B与新generation，不以旧快照猜成功。后续POST /api/pets/recall只接受epoch/request_id/active_slot/expected_source完整当前源记录，不允许指定目的地；收据kind=pet_recall保留pure.public首空pocket_slot。复用现PetSummonSession的同一pending/请求ID空间/256限制及pet_operation投影，跨召唤收回同ID不同意图拒绝；不另建可并发锁。复用完整入图、角色alive、共锁、六坐标context、写前source/首空及所有更早占用记录重验、发送/回复有限超时、自有重同步与终态锁存。宠物自身variant0/1都可收回，不要求宠物alive；无90收回拒绝推断，6E/未观察生命周期变化保守未确认恢复。T278可独立PetRecallSession继承现PetSummonSession，Standalone替换为该子类以复用既有生命周期hook/其他系统门禁，避免改所有公共锁；旧字段命名仅内部兼容，用户文案须涵盖宠物操作。真实请求/保存和正式UI尚未验。
+
+
+### T287/T289 宠物口袋整只移动与交换（离线接入，实服待）
+
+`POST /api/pets/move` 精确六字段 `{epoch,request_id,source_slot,target_slot,expected_source,expected_target}`；source/target严格口袋0..19且不同，完整预期source，target空为null、占用为完整行。请求表达整只移动/交换，无数量，不走inventory意图。回执kind=`pet_pocket_move`，source_slot/target_slot/source_generation/target_generation(null空)/epoch及status，共用pet_operation、pet_summon_requests/last/pending及同一256 ID空间、操作锁、sender与恢复，不另开可并发通道。
+
+只有当前真实packet/revision0/stats_current/variant0或1/equipment_slots0..3双方可准备；派生记录或仅槽及自身/装备时效不同的双宠交换明确不支持。空目标必须实际91源→完整67目标，交换必须完整67源(原目标)→67目标(原源)，完整118非地址字节相等。当前所有duration参与成功核对但不能单独作为两宠区分量。失败枚举不判成功或显式rejected；原始源/目标代及整个lifecycle观察连续。时效合法变化可能保守conflict，不冒称失败。终态仅confirmed/conflict/unconfirmed；不重发、不回滚、不由重登补造确认。
+
+完整entry/角色存活/共享操作门禁和写前实际lifecycle全snapshot+world全rows相等由session保证。旧context回调不写新world；未知结果只自有连接恢复。UI尚待接入、真实83/拒绝/中断/保存未验，不能据离线确认矩阵称宠物管理已完成。

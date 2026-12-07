@@ -24,7 +24,7 @@ from npc_policy import POLICY,capabilities
 from navigation_blocks import apply_npc_block
 from pet_snapshot import PetSnapshot
 from owner_pet_session import OwnerPetSession
-from pet_recall_session import PetRecallSession
+from pet_pocket_move_session import PetPocketMoveSession
 from pet_revive_session import PetReviveSession,pet_revive_capabilities
 from quest_session import QuestSession
 from character_selection_session import CharacterSelectionSession
@@ -37,7 +37,7 @@ from starter_reward_session import StarterRewardSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveSession,QuestSession,PetRecallSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
+class StandaloneBridge(StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -755,6 +755,7 @@ class StandaloneBridge(StarterRewardSession,StarterRewardSnapshotAdapter,PetRevi
   if path in ('/api/pets/revive/open','/api/pets/revive/close'):return await self.pet_revive_action(path,obj)
   if path=='/api/pets/summon':return await self.summon_pet(obj)
   if path=='/api/pets/recall':return await self.recall_pet(obj)
+  if path=='/api/pets/move':return await self.move_pocket_pet(obj)
   if path=='/api/inventory/transfer':return await self.transfer_inventory(obj)
   if path=='/api/shop/buy-one':return await self.buy_shop_item(obj)
   if path in ('/api/shop/open','/api/shop/close'):return await self.shop_action(path,obj)
