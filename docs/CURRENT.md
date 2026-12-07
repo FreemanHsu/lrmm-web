@@ -2,7 +2,7 @@
 完整复现1707原客户端并交付可长期使用的猎人MM网页客户端。整体未完成，不报百分比。统一历史入口PROGRESS、功能范围FEATURES、公共接口CONTRACTS。
 
 ## 仓库与运行事实
-- 仓库 /Users/jun/Repos/lrmm-web，分支 codex/1707-complete-client，无remote/适用AGENTS；不维护旧目录第二份实现。当前已集成d5b87fa（加载生产仍c4aaff5）；复活只读接口/UI已集成，后续以git为准，其他修改以git为准。
+- 仓库 /Users/jun/Repos/lrmm-web，分支 codex/1707-complete-client，无remote/适用AGENTS；不维护旧目录第二份实现。当前已集成88b3d9b（加载生产仍c4aaff5）；复活只读接口/UI已集成，后续以git为准，其他修改以git为准。
 - 自有网关PID42453/session18882，cwd本仓库，127.0.0.1:18800；加载c4aaff526341dcb6bf79aa52bf11d1dc0f46621f，gateway与436243b字节相同。旧39791已在offline3/完整close2且核实来源后停止，旧session62225退出143、端口释放后启动本进程。
 - T216-02最后正常退出：offline5/retry0/connectedfalse/readyfalse，last_close epoch4 complete=true、login+manager+zone；root随后GET复核一致。全部实服/SQL操作权释放，再次操作必须先读取实际状态。所有subagent无实服权。
 - 入口 http://127.0.0.1:18800；启动 LRMM_PYTHON=.venv/bin/python sh scripts/start.sh。现有本地配置/缓存可用，不公开、不依赖Windows客户端运行。
@@ -36,7 +36,8 @@
 - T232已交付并root独立验收04：真实离线Chrome10组/9guard，196源/48缓存/10图一致，root查看税率/关闭迟包/同epoch飞行锁截图。03暴露仅提示缺陷，root修复后04通过；01/02失败和03修复前证据完整保留。T233/T234已集成45b2936，root24+26定向tests过，均未接API。
 - T235独立复核59项/937整数子向量未发现确定缺陷，root另跑9项通过并集成4e1cfe8。T237固定证据loader已集成fe59c34，3tests过。
 - T236/T238已集成d7e7505：root24journal、43snapshot测试通过；T239接五坐标和成功包屏障，5实际dispatcher测试及11相关旧回归通过，已提交d5b87fa。运行网关尚未加载，仍无领取API。
-- 活跃T240独立审查journal/快照接线，拥有review tests/task；T241首次奖励owner session，拥有starter_reward_session.py/tests/task；T242正常奖励UI，拥有starter-reward-ui.js/JS tests/task。root维护Standalone/公共接口/HTML事件接线/总记录。所有agent无实服权。
+- T240独立审查完成，7新组合/105相关tests通过，root另跑7项通过；未发现journal/snapshot当前生产确定缺陷，旧fixture隔离遗漏已修并5/5临时路径独证。
+- 活跃T241首次奖励owner session，拥有starter_reward_session.py/tests/task；T242正常奖励UI，拥有starter-reward-ui.js/JS tests/task。root维护Standalone/公共接口/HTML事件接线/总记录。所有agent无实服权。
 - 下一步审查T240/T241/T242，然后集成唯一奖励意图、UI和完整恢复门禁；按原规则取得专用样本。choice2持续禁用直到完整实现与安全后置核对准备完毕，不消费旧重要资产。
 - 全范围仍保留：创建拒绝/中断、成长技能、宠物完整管理/合成、经济任务多人、原版视觉、全地图/资源、长期与浏览器兼容。任何单闭环不代表总目标完成。
 
