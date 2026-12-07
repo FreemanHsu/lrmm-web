@@ -4,6 +4,7 @@ Never infer collision from the appearance of an image. Original files stay intac
 import base64, hashlib, json, re, struct
 from collections import Counter
 from ina import parse_ina, resolve
+from map_object_assets import decode_map_an, map_texture
 
 
 def xsr_resource(name):
@@ -86,9 +87,11 @@ def preview_positions(m, spec):
     x, y = point
     return dict(spawn=[x, y], pet_spawn=[x-1, y], preview=dict(policy))
 
-def build(map_id='057'):
+def build(map_id='057', output_dir=None):
     if map_id not in MAPS: raise ValueError('Map needs an explicit preview policy')
-    from decode import ROOT, OUT, an, tiles
+    from decode import ROOT, OUT, tiles
+    from pathlib import Path
+    OUT = Path(output_dir) if output_dir is not None else OUT
     from PIL import Image
     spec=MAPS[map_id]
     folder=OUT if map_id=='057' else OUT/'maps'/map_id
@@ -111,7 +114,7 @@ def build(map_id='057'):
             ina = parse_ina(ip)
             # Every used map object has one enabled image layer in this fixture.
             assert ina['enabled'] == [1,0,0,0,0,0,0,0], name
-            cache[name] = (ina, an(f'objects/{name}.an'))
+            cache[name] = (ina, decode_map_an((ROOT/'objects'/f'{name}.an').read_bytes()))
             source_paths.update([ip, ROOT/'objects'/f'{name}.an'])
         ina, images = cache[name]
         action = next(a for a in ina['actions'] if a['id'] == o['action'])
@@ -121,24 +124,25 @@ def build(map_id='057'):
         assert 0 <= idx < len(images), (name, idx)
         key = (name, idx, flip)
         if key not in unique:
-            f = images[idx]
-            if f:
-                dx, dy, image = f
-                if flip: dx = -dx-image.width; image = image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-            else: dx = dy = 0; image = Image.new('RGBA', (1,1))
             unique[key] = len(textures)
-            textures.append(dict(dx=dx,dy=dy,image=image,source=f'{name}.an',frame=idx,mirror=flip))
+            textures.append(map_texture(images[idx], name, idx, flip, o, ina))
+        elif isinstance(images[idx], dict):
+            # Validate every marked placement; ordinary atlas images (including
+            # mirrors) are still materialized only once per unique texture.
+            map_texture(images[idx], name, idx, flip, o, ina)
         if o['category'] not in (0,1,2): raise ValueError('Unknown draw category')
         o['texture'] = unique[key]; objects.append(o)
     # Shelf packing retains original anchor offsets, without padding each object to a giant cell.
     x = y = row_h = 0; width = 2048
     for t in textures:
+        if 'render_kind' in t: continue
         im = t['image']
         if x+im.width > width: x=0; y+=row_h+2; row_h=0
         t.update(sx=x, sy=y, w=im.width, h=im.height)
         x += im.width+2; row_h=max(row_h,im.height)
-    packed = Image.new('RGBA', (width,y+row_h))
-    for t in textures: packed.alpha_composite(t.pop('image'), (t['sx'],t['sy']))
+    packed = Image.new('RGBA', (width,max(1,y+row_h)))
+    for t in textures:
+        if 'image' in t: packed.alpha_composite(t.pop('image'), (t['sx'],t['sy']))
     packed.save(folder/'objects-atlas.png')
     flags = bytes(c[0] for c in m['cells'])
     result = dict(map=map_id,label=spec['label'],header_flag=m['header_flag'],width=m['width'],height=m['height'],tile_set=m['tile_set'],
@@ -167,5 +171,5 @@ def build(map_id='057'):
 
 if __name__ == '__main__':
     import argparse
-    parser=argparse.ArgumentParser();parser.add_argument('--map',default='057',choices=MAPS);args=parser.parse_args()
-    build(args.map)
+    parser=argparse.ArgumentParser();parser.add_argument('--map',default='057',choices=MAPS);parser.add_argument('--output-dir');args=parser.parse_args()
+    build(args.map, output_dir=args.output_dir)

@@ -17,6 +17,7 @@ let nav=new N.Navigation(data.width,data.height,decode(data.flags_b64));
 let meta=new DataView(decode(data.metadata_b64).buffer);
 const load=src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error(src));im.src=src});
 try {
+window.MapObjectRenderer.validateWorld(data);
 let [ground,objects,character,pet]=await Promise.all([data.ground_atlas,data.objects_atlas,clips.character.atlas,clips.pet.atlas].map(load));
 let sim,camera,followCamera=true,paused=false,hover=null,marker=null,last=null,accumulator=0,frames=0,fps=0,fpsStart=0;
 let dragging=null,drawOrder=[],fadedObjects=[],replay=null,liveMode=false,live=null,liveWorld=null,travelGeneration=0,remoteActors=new Map();
@@ -36,7 +37,7 @@ let loadGeneration=0;
 async function switchMap(id,valid=()=>true){
  const candidate=worlds[id];if(!candidate)throw Error('Unknown map '+id);
  const token=++loadGeneration;el('status').textContent='正在加载 '+candidate.label+'…';
- try{const images=await Promise.all([candidate.ground_atlas,candidate.objects_atlas].map(load));
+ try{window.MapObjectRenderer.validateWorld(candidate);const images=await Promise.all([candidate.ground_atlas,candidate.objects_atlas].map(load));
   if(token!==loadGeneration||!valid())return;
   // Commit only after both textures load; one renderer/timer serves all maps.
   data=candidate;[ground,objects]=images;nav=new N.Navigation(data.width,data.height,decode(data.flags_b64));meta=new DataView(decode(data.metadata_b64).buffer);
@@ -218,7 +219,7 @@ function render(){
  for(const o of data.objects){if(!o.visible)continue;const t=data.textures[o.texture];if(!visible(o.x+t.dx,o.y+t.dy,t.w,t.h))continue;layers[o.category].push(o)}
  layers[2].sort((a,b)=>a.y-b.y||a.id-b.id);
  fadedObjects=[];
- function drawObject(o){const t=data.textures[o.texture],opacity=N.objectOpacity(o,t,sim.player.pos);if(opacity<1)fadedObjects.push(o.id);ctx.globalAlpha=opacity;ctx.drawImage(objects,t.sx,t.sy,t.w,t.h,Math.round(o.x+t.dx-camera.x),Math.round(o.y+t.dy-camera.y),t.w,t.h);ctx.globalAlpha=1;if(el('anchors').checked)anchor(o,`#${o.id} · ${o.category} · Y${o.y}`,'#8be6d0')}
+ function drawObject(o){const t=data.textures[o.texture],opacity=N.objectOpacity(o,t,sim.player.pos);if(opacity<1)fadedObjects.push(o.id);window.MapObjectRenderer.draw(ctx,objects,o,t,camera,opacity);if(el('anchors').checked)anchor(o,`#${o.id} · ${o.category} · Y${o.y}`,'#8be6d0')}
  for(const o of layers[2])drawObject(o);
  window.gameplay?.drawDrops();
  if(el('collision').checked){

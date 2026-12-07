@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+global.window={};for(const name of ['effects','map-object-renderer'])vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/'+name+'.js','utf8'));
+const R=window.MapObjectRenderer;
+const t={render_kind:'marked-rgb565-v1',dx:0,dy:0,w:3,h:1,mirror:false,sparse_frame:{records:2,payload_bytes:20,pixels:[[0,0,28,0x21],[1,0,29,0]]}};
+const obj={x:0,y:0,texture:0,fade_enabled:false};
+R.validateWorld({textures:[t],objects:[obj]});
+for(const changed of [{...t,render_kind:'unknown'},{...t,mirror:true},{...t,w:0},{...t,sparse_frame:{...t.sparse_frame,pixels:[[3,0,0,0]]}},{...t,sparse_frame:{...t.sparse_frame,pixels:[[0,0,29,32767]]}}])assert.throws(()=>R.validateWorld({textures:[changed],objects:[obj]}));
+assert.throws(()=>R.validateWorld({textures:[t],objects:[{...obj,fade_enabled:true}]}));
+let output,read;
+const ctx={canvas:{width:3,height:1},getImageData:(x,y,w,h)=>(read=[x,y,w,h],{width:w,height:h,data:new Uint8ClampedArray(w*h*4).fill(255)}),putImageData:r=>output=[...r.data]};
+R.draw(ctx,null,obj,t,{x:0,y:0},1);
+assert.deepEqual(output,[231,235,239,255,239,235,239,255,255,255,255,255]);
+R.draw(ctx,null,obj,t,{x:1,y:0},1);assert.deepEqual(read,[0,0,2,1]);assert.deepEqual(output,[239,235,239,255,255,255,255,255]);
+let calls=0;const noCalls={canvas:{width:3,height:1},getImageData:()=>{calls++;throw Error('unexpected')}};
+R.draw(noCalls,null,obj,{...t,w:0,h:0},{x:0,y:0},1);R.draw(noCalls,null,obj,t,{x:100,y:0},1);assert.equal(calls,0);
+let args;const ordinary={dx:-2,dy:-3,sx:4,sy:5,w:6,h:7};const ordinaryCtx={drawImage:(...a)=>args=a};R.validateWorld({textures:[ordinary],objects:[obj]});R.draw(ordinaryCtx,'atlas',obj,ordinary,{x:0.4,y:0.4},0.5);assert.deepEqual(args,['atlas',4,5,6,7,-2,-3,6,7]);assert.equal(ordinaryCtx.globalAlpha,1);
+console.log('Map objects: strict selection, black/skip RGB565, clipping, no-op zero extent and legacy atlas passed');
