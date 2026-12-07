@@ -252,7 +252,8 @@ def hashes():
                   'tests/browser/test_shop90_catalog_current.py',
                   'tests/browser/test_stack_purchase_recovery_live.py',
                   'tests/unit/test_stack_purchase_recovery_live_driver.py',
-                  'docs/tasks/T553-stack-purchase-recovery.md'))
+                  'docs/tasks/T553-stack-purchase-recovery.md',
+                  'scripts/check_stack_purchase_recovery_live.sh'))
     return {p: sha(ROOT/p) for p in sorted(paths)}
 
 

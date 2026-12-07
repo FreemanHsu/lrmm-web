@@ -25,3 +25,5 @@ python3 -B tests/browser/test_stack_purchase_recovery_live.py --preflight-only \
 离线交付验证：11项专项通过（0.888s），help/digest与语法读取通过。初始测试临时目录经macOS符号链接导致临时registry拒绝，改为resolve()并用临时selected-character绑定后验证；不是生产回归，也未读取实际runtime。full68的生产恢复与probe止损可各abort一次，测试校验至少一次关闭，不伪称仅一次。原4A有未初始化尾部，不在原包白名单；技能完整性由生产解析state与ready屏障核对。T552 report终态与额外离线GET的bridge_ms不同，两文件各自SHA绑定并独立验证同153/close152稳定字段，不更改历史证据。
 
 本轮只创建driver/unit/task三文件；可复现SSH自清包装由root另建，agent未执行SSH、Chrome、网络、游戏或SQL。真实包序、154/155恢复、最终4100/槽12×3及156正常下线仍须root实测，离线通过不作该结论。
+
+root接线：新增scripts/check_stack_purchase_recovery_live.sh，help/digest/preflight直接纯离线分派；执行先将唯一execution参数改为preflight在独立进程核验，再创建自己的SSH control socket/四个127.0.0.1转发，运行Probe，EXIT关闭自己control master。根先核端口空闲，wrapper不停止其他进程；本地HTTP18800不启动。实际命令用LRMM_PYTHON=.venv/bin/python sh scripts/check_stack_purchase_recovery_live.sh及上列execution参数。wrapper纳入driver来源指纹。
