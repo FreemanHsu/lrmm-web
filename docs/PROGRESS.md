@@ -195,3 +195,5 @@ T220实际057 type4配置：01/02两console正常退出但本地排序门禁失�
 
 T228 d7341c1实际五轮只读通过：两Zone映像、s_item50列/s_monster31列、11item/4monster目标数值完整，12次offline5/close4一致，每轮console退出。root12源复核后归档evidence/t228-starter-manifest-01.json（SHA7a0f1a0c87f244ea21e14b35af111f6aca21b9cf09f9d36ee4932dcd025ad739）。T229独立模型从真实配置派生清单ea037220…454，仍非实际奖励：8593/8115容量999，8326有duration180/type1，六宠配置等级参数16/38/38/35等，不伪造样本或存档。
 T230/T231只读复活接口/正常查询窗口/跨服务路由与锁已接，全部不发送9F。root4全链合成测试、10 JS机制组通过；默认1706Python+全部配置JS无跳过（var/t230-231-integrated-default-01.log）。真实Chrome与新加载实服仍待；运行网关保持c4aaff5。
+
+T232真实离线Chrome04十组通过，root复核196源/48缓存/10图并查看关键截图；03关闭后迟到响应提示不准，由root修复为“窗口已关闭；先前查询已结束。”，01/02失败及03原样保留。evidence/t232-pet-revive-browser-01..04，不是实服税率/9F/付费复活。45b2936集成T233完整快照比较及T234同步原子存储，root24+26定向tests通过；T237固定证据加载器3tests过，未开放领取。T235独立复核与T236业务journal继续实施，运行42453仍c4aaff5且角色未操作。

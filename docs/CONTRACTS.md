@@ -197,8 +197,13 @@ T214/T211部署+T213原字节支持383仅choice1菜单，choices空。read_only�
 每66 world.quests={}、quests_snapshot_complete=false；43整体替换并置true，42绝对upsert不把false变true。SSE quests_state全量深拷贝{quests,complete}，nickname{nickname}；不发成功toast或任何请求。五坐标epoch/client/world/zone/entry_generation+receive序号/失效锁存归属，完整新66重建，与旧phase字符串无关；每nononline phase、换连接/切图/退出前撤销。未初始化/旧context包不计seen；畸形当前包先失败不改状态。新增raw capture仅在42/43/57成功有界解析后写入非认证业务日志。
 不改变通用REQUIRED：普通ready不等于任务完整；未来复合经济操作须额外要求quests_snapshot_complete。前端快照及严格epoch/stream SSE仅投影权威值，完整任务目录/面板/任务操作仍未实现，称号名称及全部所有权规则未确认。
 
-## T222/T224 复活服务只读基础（未接API）
-revive_open_request(npc)仅9B npc 00；parse_revive_service仅严格4B 9C npc 00 tax_ratio_raw；revive_one_request仅9F npc tax pocket编码，不能调用即当获准消费。npc0..63/slot0..19/tax0..255严格int。tax是百分比原字节兼相等校验，非独立版本号。纯PetReviveService保持唯一pending、256不淘汰收据、同ID不重发；关窗pending保锁，迟到回复不重开，超时锁存unconfirmed。service视图无报价/items。尚无实际路由/类型政策/精确费用/9F意图；旧上下文过滤与跨服务9C归属须由后续适配器实现，不能凭4B长度推type4。
+## T222/T224 复活服务只读基础（T230已接API）
+revive_open_request(npc)仅9B npc 00；parse_revive_service仅严格4B 9C npc 00 tax_ratio_raw；revive_one_request仅9F npc tax pocket编码，不能调用即当获准消费。npc0..63/slot0..19/tax0..255严格int。tax是百分比原字节兼相等校验，非独立版本号。纯PetReviveService保持唯一pending、256不淘汰收据、同ID不重发；关窗pending保锁，迟到回复不重开，超时锁存unconfirmed。service视图无报价/items。T230/T231已接实际路由/类型政策/旧上下文过滤及跨服务9C归属；仍无精确费用/9F意图，不能凭4B长度推type4。
 
-## 复活只读适配器接线约定（T230待实现）
+## 复活只读适配器接线约定（T230/T231已实现，未实服验收）
 基于T220-03+T227，map057/resource16,17,28仅候选type4/mode0打开；1348/1420客户端51与服务端4冲突暂不开放，保留待解释差异。新增PetReviveSession独立mixin拥有pet_revive_flow、捕获epoch/client/world/flow/zone/entry_generation上下文；init/reset/invalidate/check_idle/observe/action与其他service一致，9C由root按唯一pending service路由，52/NPC移除统一失效。POST /api/pets/revive/open带epoch/request_id/npc_key/expected_resource，close仅epoch/request_id；关窗无游戏包，旧close不可关闭新request。open写前重验实体对象/范围/源上下文/所有共锁，先取请求ID收据避免重复发送；当前服务仅显示tax原值，不计算报价或提供9F。T226同NPC迟包歧义明确保留，不能靠本地revision伪造服务端事务ID。
+
+## T233/T234/T237 奖励基础边界
+完整快照使用T233精确白名单投影和当前entry屏障，visible_targets_match只为协议可见目标，不是整体ACK或存档；等级输入/历史落点仅诊断。120B随机宠物原文完整保留，hash不作跨重登身份。
+AtomicJSONStore使用原始bytes CAS、同步文件fsync→replace→目录fsync；任何触盘故障永久锁存，最后缓存不证明磁盘旧值。业务防重由T236独立journal实施，禁止把重新构造store作为自动恢复。
+load_starter_configuration仅读取固定T228/T229字节摘要证据并重推完整manifest；缺失/改变/推导漂移均失败。返回archived_configuration_only，live_configuration_verified/actual_reward_verified恒false，不接受用户选路径、不自动更新配置。

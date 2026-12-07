@@ -34,7 +34,7 @@ class PetReviveUI {
   if(!validFlow(flow)){this.flow={service:null,pending:null,uncertain:true};this.localUnknown=true;this.message='服务状态无法确认，请同步当前连接。';return}
   this.flow=copy(flow);
   if(flow.pending?.closed)this.hidden.add(flow.pending.request_id);
-  this.message=flow.uncertain?'服务查询结果未明，请等待状态同步；不会自动重发。':flow.pending?.closed?'窗口已关闭，仍在等待先前查询结束。':flow.pending?'正在等待服务回复。':flow.service?'已收到服务费率。':'选择附近的恢复宠物服务。';
+  this.message=flow.uncertain?'服务查询结果未明，请等待状态同步；不会自动重发。':flow.pending?.closed?'窗口已关闭，仍在等待先前查询结束。':flow.pending?'正在等待服务回复。':flow.service&&this.hidden.has(flow.service.request_id)?'窗口已关闭；先前查询已结束。':flow.service?'已收到服务费率。':'选择附近的恢复宠物服务。';
  }
  supported(n){const cap=this.capabilities[n?.resource];return !!cap?.open&&cap.map===this.world?.map&&n?.kind===5&&integer(n.id,63)&&n.key===`5:${n.id}`}
  matches(row){const n=this.world?.entities?.[`5:${row?.npc}`];return !!row&&this.supported(n)&&n.resource===row.resource}

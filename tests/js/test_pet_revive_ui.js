@@ -32,7 +32,7 @@ let groups=0;async function check(name,run){await run();groups++;console.log('PA
   const c=f.ui.close();f.event({...empty(),pending:pending('id-1',true)});
   assert.equal(f.node('open').disabled,true);f.event({...empty(),service:service('id-1')});
   assert.equal(f.node('window').hidden,true);f.calls[0].resolve({status:'received'});f.calls[1].resolve({closed:true});await Promise.all([a,c]);
-  assert.equal(f.calls.length,2);
+  assert.equal(f.calls.length,2);assert.equal(f.node('status').textContent,'窗口已关闭；先前查询已结束。');
  });
  await check('received SSE wins over late HTTP error',async()=>{
   const f=fixture();f.select();const p=f.ui.open();f.event({...empty(),service:service('id-1')});

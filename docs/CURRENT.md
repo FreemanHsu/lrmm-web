@@ -2,7 +2,7 @@
 完整复现1707原客户端并交付可长期使用的猎人MM网页客户端。整体未完成，不报百分比。统一历史入口PROGRESS、功能范围FEATURES、公共接口CONTRACTS。
 
 ## 仓库与运行事实
-- 仓库 /Users/jun/Repos/lrmm-web，分支 codex/1707-complete-client，无remote/适用AGENTS；不维护旧目录第二份实现。当前已集成5280b0e（加载生产仍c4aaff5）；T223等级字段已提交，后续以git为准，其他修改以git为准。
+- 仓库 /Users/jun/Repos/lrmm-web，分支 codex/1707-complete-client，无remote/适用AGENTS；不维护旧目录第二份实现。当前已集成45b2936（加载生产仍c4aaff5）；复活只读接口/UI已集成，后续以git为准，其他修改以git为准。
 - 自有网关PID42453/session18882，cwd本仓库，127.0.0.1:18800；加载c4aaff526341dcb6bf79aa52bf11d1dc0f46621f，gateway与436243b字节相同。旧39791已在offline3/完整close2且核实来源后停止，旧session62225退出143、端口释放后启动本进程。
 - T216-02最后正常退出：offline5/retry0/connectedfalse/readyfalse，last_close epoch4 complete=true、login+manager+zone；root随后GET复核一致。全部实服/SQL操作权释放，再次操作必须先读取实际状态。所有subagent无实服权。
 - 入口 http://127.0.0.1:18800；启动 LRMM_PYTHON=.venv/bin/python sh scripts/start.sh。现有本地配置/缓存可用，不公开、不依赖Windows客户端运行。
@@ -23,17 +23,19 @@
 - 383 choice1基于部署/原脚本只读取名并返回菜单，仍写Lua全局name/req；3f3821d已含open-only策略和原名下拉显示。choice2是25调用的复合奖励/任务/六宠/称号/传送/复活点写入，无整体ACK/回滚，继续禁用，不能冒充普通免费传送。
 - 普通variant0召唤API/UI已接，T210实际离线Chrome8合成场景通过，不是实服召唤；收回/交换主动入口仍待。T215 A4严格口袋variant1→0/HPMP=max接owner投影，原字节证明6E与record30同状态字节，已修死亡variant与A4旧status残留。root75定向tests及alias archive/full-source复验通过；无9F/实际费用/复活/召唤证据。
 - T21359原字节窗口+1975B Lua、T215状态别名17窗口均仓库内可复验；默认不依赖临时原源。T217进一步证明43才是任务全量、44是合成技能；42/57/66称号字段已接线；T216-02实际43空表及66称号0通过，未实际触发42/57变化。
-- 最新磁盘代码默认1643Python+全部配置JS通过（var/t220-224-integrated-default-01.log，无资源跳过）；运行网关尚未加载此批。01事件顺序回归已修，未改旧期望；436243b仅再修菜单工具选角审计竞态，22mock通过。
+- 最近完整默认回归1706Python+全部配置JS通过（var/t230-231-integrated-default-01.log，无资源跳过；不包含后续T232–237）；运行网关尚未加载此批。01事件顺序回归已修，未改旧期望；436243b仅再修菜单工具选角审计竞态，22mock通过。
 - T216-01工具把已发06但仍有旧lobby误判为未选角，正常清理，无Zone/NPC；保留失败。修正后T216-02实际Chrome159五POST、一个A6/A7、关闭零追加包通过，offline3→online4→offline5，完整三连接关闭。证据evidence/t216-starter-menu-live-01/02；02源码436243b，loadedc4aaff5。只有菜单/初态验收，未奖励/复活/新SQL。
 
 ## 活跃任务与下一步
-- root：公共接口/顺序集成/独立验收/全部真实操作。T215/T218生产及T216菜单工具已集成，T216-02实际结果及T219有限静态证据已审查，归档中。
+- root：公共接口/顺序集成/独立验收/全部真实操作。至T234基础模块已顺序集成；真实操作权释放，尚未重启42453。
 - T220已实际03通过：250f931工具，两固定console正常退出/6次offline5 close4一致/8源指纹稳定。057配置type4资源16@(152,42)、17@(152,155)、28@(119,108)、1348@(150,93)、1420@(148,93)，两Zone映像一致；不是实际kind5/客户端资源/税价证明。01/02失败保留，02定位工具错误数字排序假设，已改为校验唯一后本地排序；无库或游戏修改。全部真实操作权释放。
-- T221复合奖励契约已交付04e64d8：delivery/postcondition/persistence分轴，首版专用首次领取限制不冒称原once规则；配置manifest未核不能报完整结果。纯模型/耐久存储待落地。
+- T221复合奖励契约已交付04e64d8：delivery/postcondition/persistence分轴，首版专用首次领取限制不冒称原once规则；配置manifest未核不能报完整结果。T233/T234纯模型/耐久存储已落地，T236具体业务journal实施中。
 - T222/T224纯codec及服务状态已提交9546366，26新tests通过；T226独立复核通过，未接线前提已记录。未接API/报价/实际操作。T223真实等级record35字段已交付，root四源映射复验及99相关tests通过，已集成5280b0e。
-- T225已交付：原s_item/s_monster loader与13窗口1722B，root full-source通过；当前11item/4monster值未读。T228实现固定schema/目标行只读探针，独占工具/测试/task，不实际执行。T227核真实5候选客户端SCT，已知16/17/28为type4，1348/1420为51冲突，等待最终归档。无subagent实际权限。
+- T225已交付：原s_item/s_monster loader与13窗口1722B，root full-source通过；当前11item/4monster值未读。T228工具及root实际配置已完成并归档。T227完整1456B已归档87bf7c7，16/17/28为type4，1348/1420为51冲突待解释。无subagent实服权限。
 - T219证实服务9B npc 00→严格4B 9C npc 00 tax；tax为百分比原字节兼相等校验。原UI基础价与服务器税后收费有差异；057文字标签不能确定type4资源。root archive/full-source32窗口3341B复验通过，当前税/实体/精确费用未验。
-- 下一步顺序集成纯codec、审查并root执行固定只读配置调查；落实复合奖励耐久意图/核对，再按原规则取得专用样本。choice2持续禁用直到完整实现与安全后置核对准备完毕，不消费旧重要资产。
+- T232已交付并root独立验收04：真实离线Chrome10组/9guard，196源/48缓存/10图一致，root查看税率/关闭迟包/同epoch飞行锁截图。03暴露仅提示缺陷，root修复后04通过；01/02失败和03修复前证据完整保留。T233/T234已集成45b2936，root24+26定向tests过，均未接API。
+- 活跃T235：基于45b2936独立审查快照/存储，只拥有review tests/task；T236：业务耐久journal，仅starter_reward_journal.py/tests/task。root T237固定配置证据加载器已实现3tests通过，待提交。所有agent无实服权。
+- 下一步审查T235/T236，然后接复合奖励意图、完整屏障适配与耐久防重；按原规则取得专用样本。choice2持续禁用直到完整实现与安全后置核对准备完毕，不消费旧重要资产。
 - 全范围仍保留：创建拒绝/中断、成长技能、宠物完整管理/合成、经济任务多人、原版视觉、全地图/资源、长期与浏览器兼容。任何单闭环不代表总目标完成。
 
 ## 授权与秘密
@@ -41,4 +43,4 @@
 
 ## 最新配置与实施中接线
 T228实际d7341c1工具通过，五console退出/12次offline5 close4保持/12源指纹一致；操作权全部释放，evidence/t228-starter-manifest-01.json。11item/4monster列和值已核；8326 duration180/type1，8593/8115 maxCnt999，5904..5910 nonstackable，pet配置208等级输入16、278=35、327/341=38，sp62；不是生成样本/运行内存。T229 pure模型从该证据派生configuration_supported，真实奖励仍未领取；完整manifest归档独立文件。
-T230只读复活适配器已交付19新tests/92相关，root已接Standalone公共门禁/路由；T231 root新查询UI/10 JS场景已过，全链4项与1706默认Python/全部JS通过，待冻结后Chrome离线验收。尚未冻结/实服加载，不可将当前新代码声明真实通过。1348/1420类型冲突保留待解释，未移出总目标。
+T230只读复活适配器已交付19新tests/92相关，root已接Standalone公共门禁/路由；T231 root新查询UI/10 JS场景已过，全链4项与1706默认Python/全部JS通过，待冻结后Chrome离线验收。378ff24已冻结代码，尚未实服加载，不可将当前新代码声明真实通过。1348/1420类型冲突保留待解释，未移出总目标。

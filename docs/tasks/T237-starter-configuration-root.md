@@ -1,0 +1,13 @@
+# T237 — 固定奖励配置证据加载与本批集成
+
+root；2026-12-07，基线45b2936。新增 starter_reward_configuration.py 与3项unit测试；不接发送或真实网关。
+
+固定读取T228实际只读配置报告（SHA 7a0f1a0c87f244ea21e14b35af111f6aca21b9cf09f9d36ee4932dcd025ad739）和T229归档推导（SHA 5bf959c0477369d353eea066fade6fa27bd1f6b8ee8c4d41ec653f73a7b9e302），逐文件有界读取且先核字节摘要，再用当前manifest模型完整重推比较。无HTTP选路径、网络、凭据、默认值或静默更新。接口load_starter_configuration()返回独立manifest及证据引用/观察时间/归档模型提交；scope始终archived_configuration_only，live_configuration_verified和actual_reward_verified为false。部署配置变化后需要新证据及审查绑定，不能把归档当当前内存证明。
+
+3项测试通过：实际固定证据推导与独立副本；缺失/更改/超限拒绝；证据完整但模型漂移拒绝。当前未接业务入口，不表示奖励可领取。
+
+同批root独立复跑T233的24项、T234的26项；阅读实际代码与owner PetView接口。T235另行独立审查进行中，最终结果写自己的任务报告；T236业务journal实施中。
+
+T232额外验收：root修正关闭后的迟到服务响应提示；JS10组通过，agent重新真实离线Chrome04十组通过。root复算04的196源码、48缓存、10截图均一致，查看税率、关闭迟包、同epoch飞行锁截图。03在修复前196源码一致；修复后UI摘要用378ff24原文件复核，其余缓存一致、10图一致。报告03 SHA 3de52debed6233ce7548aa1c58602e047b29c4b258f04b3984c414b510f24fcd；04 SHA 26f31e59c56e57492ab97564e0c78c727272bbcb2532e40b8922a6baf759a103。四轮原报告/截图整体复制到docs/evidence/t232-pet-revive-browser-01..04，未改写内部历史路径或摘要。root临时核验脚本最初误将URL缓存路径和截图basename当本地路径，纠正为web/与原报告同目录后完成核验；不是产品或harness失败。
+
+全部为本地纯测试/合成Chrome；没有新的角色、资产、SQL或运行网关状态验证。当前choice2与9F仍未执行。
