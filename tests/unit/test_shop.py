@@ -2,7 +2,7 @@
 import _paths
 import unittest
 
-from shop import buy_one_request, gold_update, shop_catalog, shop_catalog_request
+from shop import buy_request, buy_one_request, gold_update, shop_catalog, shop_catalog_request
 
 
 CATALOG = bytes.fromhex(
@@ -144,6 +144,25 @@ class ShopRequestTests(unittest.TestCase):
                 result = buy_one_request(*args)
                 self.assertIs(type(result), bytes)
                 self.assertEqual(result, bytes.fromhex(packet))
+
+    def test_general_single_row_quantity_vectors_and_legacy_equivalence(self):
+        for quantity, expected in ((1, '0100'), (256, '0001'), (65535, 'ffff')):
+            self.assertEqual(buy_request(23, 100, 99, quantity),
+                             bytes.fromhex('9d17640163' + expected))
+        self.assertEqual(buy_request(23, 100, 99, 1), buy_one_request(23, 100, 99))
+
+    def test_general_request_rejects_invalid_quantity_and_other_fields(self):
+        class Number(int):
+            pass
+        for index, maximum in enumerate((63, 255, 99, 65535)):
+            invalid = (-1, maximum + 1, True, False, 1.0, '1', None, Number(1))
+            if index == 3:
+                invalid += (0,)
+            for value in invalid:
+                args = [23, 100, 0, 4]
+                args[index] = value
+                with self.subTest(index=index, value=value), self.assertRaises(ValueError):
+                    buy_request(*args)
 
     def test_request_tuple_uses_current_catalog_identity_tax_and_row(self):
         catalog = shop_catalog(CATALOG)

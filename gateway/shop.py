@@ -18,17 +18,20 @@ def shop_catalog_request(npc: int) -> bytes:
     return bytes((0x9b, _integer(npc, 63, 'NPC index'), 0))
 
 
-def buy_one_request(npc: int, tax_ratio: int, catalog_slot: int) -> bytes:
-    """Encode one 9D row with quantity 1 using a caller-validated catalog.
-
-    The caller must bind NPC, tax ratio and slot to the same fresh catalog
-    and validate the current session and purchase policy before sending.
-    This function establishes neither availability nor a successful purchase.
-    """
+def buy_request(npc: int, tax_ratio: int, catalog_slot: int, quantity: int) -> bytes:
+    """Encode one 9D row; the caller validates fresh catalog and purchase policy."""
     npc = _integer(npc, 63, 'NPC index')
     tax_ratio = _integer(tax_ratio, 255, 'tax ratio')
     catalog_slot = _integer(catalog_slot, 99, 'catalog slot')
-    return struct.pack('<BBBBBH', 0x9d, npc, tax_ratio, 1, catalog_slot, 1)
+    quantity = _integer(quantity, 65535, 'quantity')
+    if quantity == 0:
+        raise ValueError('Invalid shop quantity')
+    return struct.pack('<BBBBBH', 0x9d, npc, tax_ratio, 1, catalog_slot, quantity)
+
+
+def buy_one_request(npc: int, tax_ratio: int, catalog_slot: int) -> bytes:
+    """Compatibility wrapper for one row with quantity one; no purchase grant."""
+    return buy_request(npc, tax_ratio, catalog_slot, 1)
 
 
 def shop_catalog(payload: bytes) -> dict:
