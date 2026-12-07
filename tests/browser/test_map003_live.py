@@ -28,6 +28,12 @@ PINS = {REPORT: 'f97d68c51ac7be1503fe98b6fedad970e7ff09e1436832cee9c8e8e29b2cf91
         PROOF: 'c708845fae820cf883cc25ba48d03da4adf4bbe750b8066909379309c53d4d93'}
 FIELDS = ('map', 'player', 'inventory', 'pets', 'skills', 'skill_points', 'quests',
           'pets_snapshot_complete', 'skills_snapshot_complete', 'quests_snapshot_complete')
+RESUME_REPORT = 'docs/evidence/t560-map003-live-01/report.json'
+RESUME_OFFLINE = 'docs/evidence/t560-offline-final-state.json'
+RESUME_PROOF = 'docs/evidence/t560-root-failure-01.json'
+RESUME_PINS = {RESUME_REPORT: '7b0a02e7e65a3c47971bd839f0bec6945c4fe29963a11528f1d99b927c596a0f',
+    RESUME_OFFLINE: '472966df2d9ccace2299300df5a4bc14fdcf777d3dea9bafda817be89efc7d91',
+    RESUME_PROOF: 'aca75ff4cc622f156f0e5eb216ae38590729e97550e1929210210af52c73dccb'}
 PROFILE = 'registered-map-regions-static-label-v1'
 GATES = {'057': (101, (179,181,83,86), '003', (22,26,178,186)),
          '003': (103, (19,21,179,187), '057', (173,177,81,89))}
@@ -50,13 +56,19 @@ def head():
     return subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
 
 def safe_error(e):
-    return dict(type=type(e).__name__, **({'message': str(e)[:220]} if type(e) is AssertionError else {}))
+    result=dict(type=type(e).__name__)
+    if type(e) is AssertionError: result['message']=str(e)[:220]
+    if isinstance(e,subprocess.CalledProcessError) and isinstance(e.stderr,str):
+        # Emit only this driver's fixed diagnostic, never raw command/input/stderr.
+        for reason in ('Unsafe reported path','Unbounded pacing estimate','No safe bounded gate/entry route','No new bounded native segment'):
+            if '\nError: '+reason+'\n' in e.stderr: result['message']=reason; break
+    return result
 
 def hashes():
     paths = set((ROOT/'gateway').glob('*.py')) | set((ROOT/'web').rglob('*.js'))
     paths |= set((ROOT/'web').glob('*.css')) | set((ROOT/'web').glob('*.json')) | set((ROOT/'web').glob('maps/*/world.json'))
     if (ROOT/'assets-manifest.json').is_file(): paths.add(ROOT/'assets-manifest.json')
-    paths |= {ROOT/p for p in (*PINS, 'web/index.html', 'gateway/cipher-table.json',
+    paths |= {ROOT/p for p in (*PINS, *RESUME_PINS, 'web/index.html', 'gateway/cipher-table.json',
         'tools/map-registered-regions.json', 'tests/browser/test_map003_live.py',
         'tests/unit/test_map003_live_driver.py', 'docs/tasks/T560-map003-live.md')}
     return {p.relative_to(ROOT).as_posix(): sha(p) for p in sorted(paths)}
@@ -94,6 +106,29 @@ def historical():
         and not w['inventory']['equipment'] and set(w['pets']) == {'1:'+str(i) for i in range(6)}
         and not w['quests'], 'Exact current slot2 assets required')
     return w
+
+
+def first_failure():
+    require(all(sha(ROOT/p)==value for p,value in RESUME_PINS.items()), 'Exact first T560 failure evidence required')
+    r,p,terminal=[read(ROOT/x) for x in (RESUME_REPORT,RESUME_PROOF,RESUME_OFFLINE)]
+    require(r['status']=='failed' and r['actual_game_server'] is True and r['synthetic_events'] is False
+        and r['ended_offline'] is True and r['terminal_state']==terminal and r['error']['type']=='CalledProcessError'
+        and p['status']=='failed_not_accepted' and p['report_sha256']==RESUME_PINS[RESUME_REPORT]
+        and p['terminal_sha256']==RESUME_PINS[RESUME_OFFLINE] and p['assets_unchanged'] is True
+        and p['normal_cleanup'] is True and p['source_hashes_stable'] is True and p['actual_moves']==4,
+        'First failure must have protected assets and verified own normal cleanup')
+    offline(terminal,160,attempt=159,zones=1)
+    states=[x['state'] for x in r['steps'] if x['step']=='before_owned_cleanup']
+    require(len(states)==1 and len(r['walks'])==4, 'Exact failed-run state required')
+    s=states[0]; assets(historical(),s); audit(s,entries=1,moves=4)
+    require(s['epoch']==159 and s['retry']==0 and s['world']['map']=='057'
+        and s['latest'][0]['cell']==[122,86] and s['latest'][0]['target']==[134,87], 'Known first failure motion required')
+    path=r['walks'][-1]['plan']['path']
+    require(path==[[122,86],[123,87],[124,87],[125,87],[126,87],[127,88],[128,88],[129,88],
+        [130,87],[131,87],[132,87],[133,87],[134,87]], 'Known actual75 bounded route required')
+    counts={key:sum(row['path']==key for row in r['requests']) for key in POSTS}
+    require(counts=={LOGIN:1,SELECT:1,MOVE:4,RESYNC:0,LOGOUT:1}, 'No hidden first-run intent permitted')
+    return deepcopy(path)
 
 
 def assets(reference, s):
@@ -242,14 +277,29 @@ if(v.pacing){process.stdout.write(JSON.stringify(info));process.exit(0)}
 const safe=new Navigation(256,256,Buffer.from(v.flags,'base64'));
 for(let y=0;y<256;y++)for(let x=0;x<256;x++)if(!allowed({x,y}))safe.flags[x*256+y]|=7;
 const route=safe.find(reference,goal);if(route.status!=='ok')throw Error('No safe bounded gate/entry route');
-let result=null;
-for(let i=Math.min(12,route.path.length-1);i>0;i--){const target=route.path[i];
- if(prior.path.some(c=>same(c,target)))continue;
+const candidate=(target,source)=>{
+ if(!allowed(target)||prior.path.some(c=>same(c,target)))return null;
  const native=nav.findNative(reference,target),reported=nav.findNative(start,target);
- if(native.status==='ok'&&native.path.length<=17&&native.path.every(allowed)
-  &&reported.status==='ok'&&reported.path.length<=49&&reported.path.every(allowed)){
-  result={...info,target:arr(target),path:native.path.map(arr),request_path_from_reported:reported.path.map(arr)};break;
- }}
+ if(native.status!=='ok'||native.path.length>17||!native.path.every(allowed)
+  ||reported.status!=='ok'||reported.path.length>49||!reported.path.every(allowed))return null;
+ return {...info,target:arr(target),path:native.path.map(arr),request_path_from_reported:reported.path.map(arr),candidate_source:source};
+};
+let result=null;
+for(let i=Math.min(12,route.path.length-1);i>0;i--){
+ result=candidate(route.path[i],'goal_prefix');if(result)break;
+}
+if(!result){
+ // A stale75 start can approach an obstacle from another side than the paced
+ // reference. Retain BOTH native proofs; only broaden the finite candidate set.
+ const adjacent=[];
+ for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)if(dx||dy){
+  const target={x:reference.x+dx,y:reference.y+dy};
+  if(dist(target,goal)<=dist(reference,goal))adjacent.push(target);
+ }
+ adjacent.sort((a,b)=>dist(a,goal)-dist(b,goal)
+  ||(Math.abs(a.x-goal.x)+Math.abs(a.y-goal.y))-(Math.abs(b.x-goal.x)+Math.abs(b.y-goal.y))||a.x-b.x||a.y-b.y);
+ for(const target of adjacent){result=candidate(target,'adjacent_fallback');if(result)break;}
+}
 if(!result)throw Error('No new bounded native segment');process.stdout.write(JSON.stringify(result));
 '''
 
@@ -286,14 +336,17 @@ def preflight(a):
     source=hashes(); current=head(); reference=historical()
     require(re.fullmatch('[0-9a-f]{40}',a.source_commit or '') and a.source_commit == current
         and a.loaded_gateway_commit == current and a.source_digest == digest(source), 'Frozen loaded source attestation differs')
-    require(a.before_epoch == 158 and type(a.gateway_pid) is int and a.gateway_pid > 1 and a.exclusive_root_lease,
-        'This finite run starts fresh158 under explicit root lease')
-    require(sha(Path(a.offline_state).resolve()) == a.offline_state_sha256 == PINS[OFFLINE], 'Current T557 offline proof required')
-    offline(read(Path(a.offline_state).resolve()),158,attempt=157,zones=1)
+    resume=getattr(a,'resume_first_failure',False); before=160 if resume else 158
+    if resume: first_failure()
+    require(a.before_epoch == before and type(a.gateway_pid) is int and a.gateway_pid > 1 and a.exclusive_root_lease,
+        'This finite run requires the exact first-entry or first-failure offline epoch')
+    expected_offline=RESUME_PINS[RESUME_OFFLINE] if resume else PINS[OFFLINE]
+    require(sha(Path(a.offline_state).resolve()) == a.offline_state_sha256 == expected_offline, 'Exact mode-specific offline proof required')
+    offline(read(Path(a.offline_state).resolve()),before,attempt=before-1,zones=1)
     require(sha(Path(a.root_lease).resolve()) == a.root_lease_sha256, 'Root lease SHA differs')
     lease=read(Path(a.root_lease).resolve())
     expected=dict(owner='root',status='active',character='1707120702',slot=2,source_commit=current,
-        loaded_gateway_commit=current,gateway_pid=a.gateway_pid,before_offline_epoch=158,
+        loaded_gateway_commit=current,gateway_pid=a.gateway_pid,before_offline_epoch=before,
         offline_state_sha256=a.offline_state_sha256,account_ref='configured test account (not emitted)')
     require(all(lease.get(k)==v for k,v in expected.items()) and 'T560' in lease.get('purpose','')
         and isinstance(lease.get('expected_end'),str) and bool(lease['expected_end']), 'Current exclusive root lease required')
@@ -304,10 +357,12 @@ class Run:
     def __init__(self,a,source,reference,out):
         self.args,self.source,self.reference,self.out=a,source,reference,out
         self.epoch=self.attempt=a.before_epoch+1; self.retry=0; self.entries=0; self.moves=0
+        self.initial_cells=first_failure() if getattr(a,'resume_first_failure',False) else [[86,90]]
         self.budget=Budget(); self.armed=None; self.plan=None; self.before=None
         self.page=None; self.owned=False; self.end=time.monotonic()+600; self.cross_pending=False; self.recover_pending=False
         self.report=dict(tool='T560',status='running',actual_game_server=True,real_browser=True,synthetic_events=False,
-            before_epoch=a.before_epoch,source_commit=a.source_commit,source_digest=digest(source),source_sha256=source,
+            before_epoch=a.before_epoch,resume_first_failure=getattr(a,'resume_first_failure',False),
+            initial_allowed_actual66_cells=deepcopy(self.initial_cells),source_commit=a.source_commit,source_digest=digest(source),source_sha256=source,
             loaded_gateway_commit_attested=a.loaded_gateway_commit,gateway_pid_attested=a.gateway_pid,
             root_lease_sha256=a.root_lease_sha256,offline_state_sha256=a.offline_state_sha256,
             requests=[],responses=[],reads={},static_sha256={},steps=[],walks=[],events=[],errors=[],screenshots=[],
@@ -465,7 +520,7 @@ class Run:
         self.inspect(s); m=s['latest'][0]; p=s['world']['player']
         require(m['cell']==m['target']==p['cell'] and m['position_valid'] is True
             and not m.get('position_requires_resync') and 'request_id' not in m, 'Fresh66 position, no old movement receipt')
-        if initial: require(s['world']['map']=='057' and p['cell']==[86,90], 'Current saved057 position differs')
+        if initial: require(s['world']['map']=='057' and p['cell'] in self.initial_cells, 'Fresh66 saved057 position outside pinned allowed route')
         v=self.view(s)
         require(v['sim']==p['cell'] and all('request_id' not in x for x in v['motion'])
             and not v['received'], 'Fresh UI entry must discard old motion/request state')
@@ -617,7 +672,7 @@ class Run:
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
-    for name in ('print-source-digest','preflight-only','execute-map003-live','exclusive-root-lease'):
+    for name in ('print-source-digest','preflight-only','execute-map003-live','exclusive-root-lease','resume-first-failure'):
         p.add_argument('--'+name,action='store_true')
     for name in ('source-commit','source-digest','loaded-gateway-commit','offline-state','offline-state-sha256','root-lease','root-lease-sha256','output'):
         p.add_argument('--'+name)

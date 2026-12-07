@@ -39,3 +39,19 @@ python3 -B tests/browser/test_map003_live.py --help
 
 ## root实际01（未验收）
 源83ffaf1，16单元0.880s通过后执行Chrome。四次057真实75已匹配；随后下一段native候选为空，未进入003。最新collision离线重现No new bounded native segment，属driver规划假定待修，不能称地图功能失败或验收通过。唯一正常logout完成至offline160/retry0，完整资产不变。docs/evidence/t560-root-failure-01.json与t560-map003-live-01保留原report/两截图，root目视失败截图显示057[134,87]正常画面；保存位置仍需fresh66。自有网关30240及隧道已释放，五端口free。修复后续跑须使用新离线基线，不重用158或重发旧request。
+
+## 实际首轮失败后的有限修复与续跑入口
+
+root在83ffaf1真实执行01：四次75正常且资产保持，后续离线规划失败；未进入003，没有刷新/resync。自有正常cleanup记录attempt159/offline160/retry0，旧失败保持failed，不追加成功解释。已归档证据由root提交cca542c；本补丁依赖其中三个精确JSON，子树仅复制供离线测试，不提交副本。
+
+实际报告SHA `7b0a02e7e65a3c47971bd839f0bec6945c4fe29963a11528f1d99b927c596a0f`。重放before_owned_cleanup完整碰撞revision23：pacing成功，参考点[134,87]；`No new bounded native segment`来自候选集仅为单一A*路径前缀。[135,86]至[146,83]的12候选从参考点均native成功，但从实际75旧起点[122,86]均stalled于[123,84]/[126,86]。相对entry revision0增加115阻挡格，其中NPC207/[128,86]在x127..129/y86..87的六格由0变7；该NPC在第四次发送前已出现，第四段已正确绕行。后来观察的NPC978/1348/1420均在y93，不能归因为第四段突然失效。
+
+最小修复保留全部gate/怪物/边界、旧reported路线和两端native证明；原候选全拒绝时，另试参考点8个相邻格，限不增加距出口的Chebyshev距离、仍排除旧reported路径。真实fixture选[135,87]，参考native为[134,87]→[135,87]，旧reported native仍从[122,86]绕过NPC抵达，不移除任何原安全校验。下一次动作仍要求新的真实75，不重发120或前四个请求。失败摘要仅允许四条固定导航stderr原因，不输出任意stderr/命令参数。
+
+新增显式`--resume-first-failure`只接受上述失败、`docs/evidence/t560-offline-final-state.json` SHA `472966df2d9ccace2299300df5a4bc14fdcf777d3dea9bafda817be89efc7d91`、root失败复核SHA `aca75ff4cc622f156f0e5eb216ae38590729e97550e1929210210af52c73dccb`，三个pin加入源摘要。必须`--before-epoch 160`和对应新root lease，fresh gateway无继承last_close。初始fresh66只能是057且落在上次实际75明确native路径[122,86]→[134,87]之一；不能把target当保存位置。资产仍逐字段对T557。无通用任意resume，不跳过本轮真实登录/移动/003刷新/唯一恢复/回057/退出。
+
+root以原运行命令加`--resume-first-failure`，更换before epoch为160、offline文件及SHA为上述值，使用新的提交/摘要/lease和fresh输出目录。新epoch预期161→162、resync attempt163、回057公开164、offline165，仍按实际动态验证。续跑位置不在固定路径或资产变动即失败并自有清理，不扩大允许坐标。
+
+新增真实fixture回归不使用实服：从root已归档report读取完整collision+75，确认旧候选法必败、修复目标双native通过；验证resume初始fresh66仅接受路径中的起点/中间点/终点、拒绝preview及任意邻点；显式mode、exact160和pin约束。尚未真实执行修复后的移动，不能将离线回归称已解决实服完整闭环。
+
+本补丁实际纯测试命令同上：19项通过（1.180s，无skip），其中3项为首轮真实失败/限定resume新增回归。未执行Chrome、网络、游戏或新资产操作。

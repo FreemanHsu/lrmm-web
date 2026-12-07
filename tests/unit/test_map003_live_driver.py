@@ -7,6 +7,7 @@ import importlib.util
 import json
 from pathlib import Path
 import struct
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
@@ -195,6 +196,66 @@ class DriverTests(unittest.TestCase):
             r.owned=True;r.page.reset_mock();s['transport']['last_close']['epoch']=160
             with self.assertRaises(AssertionError):r.cleanup()
             r.page.evaluate.assert_not_called()
+
+    def test_real_failure_collision_prefix_dead_end_has_safe_adjacent_native_target(self):
+        self.assertEqual(d.first_failure()[0],[122,86])
+        r=d.read(ROOT/d.RESUME_REPORT)
+        s=next(x['state'] for x in r['steps'] if x['step']=='before_owned_cleanup')
+        c=s['world']['map_collision'];m=s['latest'][0]
+        first=next(x['state'] for x in r['steps'] if x['step']=='entry_057_159')['world']['map_collision']
+        original,current=map(base64.b64decode,(first['flags_b64'],c['flags_b64']))
+        self.assertEqual((first['revision'],c['revision']),(0,23))
+        self.assertEqual(sum(a!=b for a,b in zip(original,current)),115)
+        for x in (127,128,129):
+            for y in (86,87):self.assertEqual((original[x*256+y],current[x*256+y]),(0,7))
+        prefix_only=d.NAV[:d.NAV.index('if(!result){\n // A stale75')]+d.NAV[d.NAV.index("if(!result)throw Error('No new bounded native segment');"):]
+        data=dict(flags=c['flags_b64'],metadata=c['metadata_b64'],motion=m,elapsed_ms=s['bridge_ms']-m['received_ms'],
+            pacing=False,goal=[180,84],map='057',gate=101,monsters=[])
+        with self.assertRaises(subprocess.CalledProcessError) as caught:
+            subprocess.check_output(['node','-e',prefix_only],input=json.dumps(data),cwd=ROOT,text=True,stderr=subprocess.PIPE,timeout=5)
+        self.assertEqual(d.safe_error(caught.exception)['message'],'No new bounded native segment')
+        paced=d.navigation(s,[180,84],gate=101,pacing=True)
+        self.assertEqual((paced['planning_cell'],paced['remaining_ms']),([134,87],0))
+        plan=d.navigation(s,[180,84],gate=101)
+        self.assertEqual((plan['candidate_source'],plan['target']),('adjacent_fallback',[135,87]))
+        self.assertEqual(plan['path'],[[134,87],[135,87]])
+        self.assertEqual(plan['request_path_from_reported'][0],[122,86])
+        self.assertEqual(plan['request_path_from_reported'][-1],[135,87])
+        self.assertNotIn(plan['target'],plan['reported_path'])
+        self.assertEqual(d.safe_error(subprocess.CalledProcessError(1,['private'],stderr='secret token')),
+            {'type':'CalledProcessError'})
+
+    def test_first_failure_resume_entry_accepts_only_fresh66_on_known_actual75_route(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r=run(tmp);r.initial_cells=d.first_failure();r.inspect=lambda s:s
+            r.collect=r.snapshot=r.shot=Mock()
+            for cell in ([122,86],[127,88],[134,87]):
+                s=state();s['world']['player']['cell']=cell;s['latest'][0].update(cell=cell,target=cell)
+                r.view=lambda s:dict(sim=s['world']['player']['cell'],motion=[s['latest'][0]],received=[])
+                r.entry(s,initial=True)
+            for cell in ([127,127],[135,87],[86,90]):
+                s=state();s['world']['player']['cell']=cell;s['latest'][0].update(cell=cell,target=cell)
+                with self.assertRaises(AssertionError):r.entry(s,initial=True)
+
+    def test_resume_preflight_requires_explicit_mode_exact_offline160_and_pinned_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'lease.json';current=d.head()
+            lease=dict(owner='root',status='active',character='1707120702',slot=2,source_commit=current,
+                loaded_gateway_commit=current,gateway_pid=123,before_offline_epoch=160,
+                offline_state_sha256=d.RESUME_PINS[d.RESUME_OFFLINE],account_ref='configured test account (not emitted)',
+                purpose='T560 resume first failure pure fixture',expected_end='bounded fixture')
+            path.write_text(json.dumps(lease))
+            a=argparse.Namespace(source_commit=current,loaded_gateway_commit=current,source_digest=d.digest(d.hashes()),
+                resume_first_failure=True,before_epoch=160,gateway_pid=123,exclusive_root_lease=True,
+                offline_state=str(ROOT/d.RESUME_OFFLINE),offline_state_sha256=d.RESUME_PINS[d.RESUME_OFFLINE],
+                root_lease=str(path),root_lease_sha256=d.sha(path))
+            with patch('socket.socket',side_effect=AssertionError('No network')):d.preflight(a)
+            resumed=d.Run(a,{},d.historical(),Path(tmp))
+            self.assertEqual(resumed.attempt,161);self.assertEqual(resumed.initial_cells,d.first_failure())
+            a.resume_first_failure=False
+            with self.assertRaises(AssertionError):d.preflight(a)
+            a.resume_first_failure=True;a.before_epoch=162
+            with self.assertRaises(AssertionError):d.preflight(a)
 
     def test_refresh_counts_ignore_passive_neighbours_not_75_or_actions(self):
         s=state();v=deepcopy(s);v['packet_counts']['zone:receive:106']=25;v['packet_counts']['zone:send:None']=8
