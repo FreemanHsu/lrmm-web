@@ -31,3 +31,5 @@ T552首次01 db968ec入150后因有限NAV只搜NPC3..6格导致找不到仓库�
 T552两提交bccd761→db968ec、5da3406→a31cba1已集成且真实02有限验收；agent停工，已核完整binary patch/精确独有提交/无独有产物，归档verified bundle，清除T552树/分支/附件，见evidence/t552-worktree-cleanup.json。活跃T553 /Users/jun/.codex/worktrees/t553/lrmm-web、codex/t553-stack-purchase-recovery、base d9579c0：当前153→新154，实际新目录只买3704×1（预计5000，P9100→4100、袋12从2→3），在实际85单证后断开自有zone，自动155完整入图核资产/旧收据不补ACK/零重发，正常156；这是有条件计划尚未执行，实际初态/目录不符停止。无需再次取款。随后必要只读存档核对。
 
 每里程碑核停止、完整binary patch等价/独有提交集、无未提交或独有产物，归档必要var和verified bundle后清任务树/临时分支/附件；保留main、当前主集成、活跃/待验/用户分支。此前T543/T544/T546/T550及T539/T541已清；本里程碑T552已清，只留主库及活跃T553树；不等整体项目结束。
+
+并行离线T554：/Users/jun/.codex/worktrees/t554/lrmm-web，codex/t554-purchase-save-observation，base477959c，准备最终购买所选存档核对工具。只准备工具，不执行SQL；等T553实际最终报告与正常下线后root绑定当次前态/账面数量再执行。T553/T554均无实服操作权，当前root保持offline153。
