@@ -1,5 +1,5 @@
 #!/bin/sh
-# Root only, current145 after T539/T541 acceptance. Preflight never starts SSH.
+# Root only, current147 after failed T546; one new148 entry / normal149 close. Preflight never starts SSH.
 set -eu
 cd "$(dirname "$0")/.."
 python_bin="${LRMM_PYTHON:-python3}"
