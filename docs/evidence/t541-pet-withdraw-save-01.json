@@ -1,0 +1,890 @@
+{
+  "tool": "T541",
+  "schema_version": 1,
+  "status": "selected_fields_observed",
+  "read_only": true,
+  "fixed_target": {
+    "name": "1707120702",
+    "slot": 2,
+    "type": 0
+  },
+  "baseline": {
+    "source_commit": "f157f6275ac801614994bb879012f9e4992050b8",
+    "original_report_status": "passed",
+    "acceptance": "verified_single_pet_withdraw_recovery",
+    "entry_epoch": 144,
+    "offline_epoch": 145,
+    "normal_close": {
+      "epoch": 144,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    },
+    "pocket": [
+      {
+        "storage": 1,
+        "slot": 0,
+        "resource": 208
+      },
+      {
+        "storage": 1,
+        "slot": 1,
+        "resource": 208
+      },
+      {
+        "storage": 1,
+        "slot": 2,
+        "resource": 208
+      },
+      {
+        "storage": 1,
+        "slot": 3,
+        "resource": 341
+      },
+      {
+        "storage": 1,
+        "slot": 4,
+        "resource": 327
+      },
+      {
+        "storage": 1,
+        "slot": 5,
+        "resource": 278
+      }
+    ],
+    "stored": [],
+    "old_receipt": {
+      "kind": "storage_pet",
+      "request_id": "baad66be-c3e4-4e75-b9e8-7831e691ba6e",
+      "direction": "withdraw",
+      "source_slot": 0,
+      "target_slot": 5,
+      "expected_source_record_hex": "02001601cde7c6a4c7f200000000000000000000000000000000000000000100003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+      "destination_record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000100003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0280000000000000000000000000000000000000000000000",
+      "source_observed": false,
+      "destination_observed": true,
+      "raw_result": null,
+      "status": "unconfirmed",
+      "reason": "incomplete_evidence",
+      "epoch": 143,
+      "session_id": "539ef792-510c-46c9-b7d3-8375566fc1d3",
+      "generation": 1,
+      "revision": 2,
+      "npc_key": "5:15",
+      "npc_resource": 84,
+      "prior_session": true
+    },
+    "prior_sql_report_sha256": "06ed4df4a02a208184c8170e30839d16b480760fd12c554c6baf0f6d177b1141"
+  },
+  "baseline_report_sha256": "ea1a3029ccfb0111e68bbfb8b65675d27629f51384b5c25119e0b2d516042f4b",
+  "baseline_root_proof_sha256": "a52a2d16df06aa6082482747f00b9af0542e367f576e113a0112a33005f58340",
+  "baseline_unchanged_attested": true,
+  "exclusive_root_lease_attested": true,
+  "gateway_stopped_attested": true,
+  "fixed_selects_authorized": true,
+  "lock_acquired": false,
+  "source_commit": "e7c89f9ed1ddfa807ad2154d90c24997c2c75e2f",
+  "source_digest": "28bc1785cf2f068683c6c54f0ac2ee511831340f2d6eac8c0785eeea3b91cb1d",
+  "source_sha256_start": {
+    "docs/evidence/t517-gold-recovery-01/report.json": "5b8cc272bc8fea3d57e457589ce2ee821cbab7d72c0ccca5799d238e31e00a89",
+    "docs/evidence/t517-root-verification.json": "a4559a432ce6fee1a8cf77ff72a245c81c54b5948565e00b51e3bcf3551a2eef",
+    "docs/evidence/t529-storage-pet-save-schema.json": "bcc67c5de21a03187efa56e97d6c397788c4e9c10659b9f1628bf02a4fd7f8e5",
+    "docs/evidence/t531-offline-final-state.json": "d3d159ae142c288c8ff3291516ffe431ffee8cbba8b4e81b59ed18622f043bab",
+    "docs/evidence/t531-pet-live-01/report.json": "d9b16e7ef94a371fa380b9e5ebf6bc0a1236554f68a3ba0ec2d7c0aa59d140db",
+    "docs/evidence/t531-root-verification.json": "f820fc76333ab4e53bf86603c7befce8380bc1d8e933ae6f3489238cab3f88d3",
+    "docs/evidence/t534-pet-save-01.json": "c0481cce1d862f9b6e1746bcb753cdd7d6203832472147c04f78afd359e96878",
+    "docs/evidence/t534-root-verification.json": "3b4f084ff0ce7da3618d06ae42aa9001d45114e9cf9ab7c092caebf9e8e7ae0f",
+    "docs/evidence/t535-offline-final-state.json": "f57f3421b9fd4a9e59e7c844eb0c13bc500c1017e5b97726bc251dc777634231",
+    "docs/evidence/t535-pet-deposit-recovery-01/cut.json": "887d4e2f38ae887a9cb0e742346bd58e3ec6d7e10d4a2c1010ed7b4806d95cf6",
+    "docs/evidence/t535-pet-deposit-recovery-01/events.ndjson": "5003560d52e96cc8cbfe57eab805fb8e7f129b70f67b21a2c16c8e63d8008a6c",
+    "docs/evidence/t535-pet-deposit-recovery-01/report.json": "21d0199830dda0184a4fa75ca51107055efa2bf20b8505a2b546a88c44cc54a9",
+    "docs/evidence/t535-root-verification.json": "631305d772c874519f0a38c51eae4f5b79dc77cfedf8274483fbf5c4cd4c98c2",
+    "docs/evidence/t538-pet-recovery-save-01.json": "06ed4df4a02a208184c8170e30839d16b480760fd12c554c6baf0f6d177b1141",
+    "docs/evidence/t538-root-verification.json": "588364878cab6a85062f71ed59ff41e9eb3fa773987986703796b2fe26f8a9ac",
+    "docs/evidence/t539-offline-final-state.json": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4",
+    "docs/evidence/t539-pet-withdraw-recovery-01/cut.json": "7d732aea572a214039b189b16564a0b2ca26db6177385158c3c86b779baf0aa5",
+    "docs/evidence/t539-pet-withdraw-recovery-01/events.ndjson": "a05b973f4efa91f096906c74928fe71ad5468a790d473c81f8d6e6fcb7b4f000",
+    "docs/evidence/t539-pet-withdraw-recovery-01/report.json": "ea1a3029ccfb0111e68bbfb8b65675d27629f51384b5c25119e0b2d516042f4b",
+    "docs/evidence/t539-root-verification.json": "a52a2d16df06aa6082482747f00b9af0542e367f576e113a0112a33005f58340",
+    "docs/tasks/T461-storage-configuration.md": "dc2680db1f11e4dd4250ad7946cf5deecbb5eb9751ba5dc3bb798ea953d43d7d",
+    "docs/tasks/T475-storage-save.md": "fa11e1e7404fc42d388340855492f8f86a47119ebd77e684d441d057583ac456",
+    "docs/tasks/T505-stack-save-model.md": "5b7f8efdcd6c87dbb380eefaf71d848ace56d65fba0a205a77d910089809e3e7",
+    "docs/tasks/T518-storage-gold-save-model.md": "547589576f89baa096280583448be174c751e5b17548563562c4e5662d2abd18",
+    "docs/tasks/T520-storage-gold-save-driver.md": "25e9f2d0836e896d9c98df32ea6a40a1889036dd0974e75ca26100fddc5f8737",
+    "docs/tasks/T529-storage-pet-save-scope.md": "5fcb78b4ed4ba71f712b4fa535ed0733798447c75433e868ca639d5636af5f75",
+    "docs/tasks/T532-storage-pet-save-model.md": "362233b0a0288cb3a77512a8b2713ab42457855fb1816bb423e69b7084c15246",
+    "docs/tasks/T534-storage-pet-save-driver.md": "203dbf0d3d8056e984a73d7c511cda44182aca05edf537799814de95f3599bbf",
+    "docs/tasks/T538-storage-pet-recovery-save.md": "d95703a246731a944f0b8c61706393effeb2bd0219232cd4b3e8511e30a5fa89",
+    "docs/tasks/T541-storage-pet-withdraw-save.md": "9af850cc6b0d7663d9f1259be69da258436b05f48c2924b118b359dcb271eb15",
+    "gateway/durable_json_store.py": "db9678bd5f076eb911924a323f26f5d73a183e060997c73e7b718e852f80447d",
+    "gateway/entry.py": "7bb47f7e31fc409809e1bd2f373c0db6438138f8ec1af5d54c73cd674d008285",
+    "gateway/npc.py": "a78a94dfd1ccc5fece3f6e3f14320f383ff60205f3072e56106bc394d95d6e32",
+    "gateway/pet_view.py": "77fe15c5943c3ef9b1bf479d13137cf258772c1dc76555271354941193ba0e63",
+    "gateway/settings.py": "205b239042b8a2886a84ef8100b38caad7576ebf355d528f09172349a7817917",
+    "gateway/skill_effects.py": "9d9719c72a06063596495660fa0c957c8b0c862e223ee7d46a7a83b8be370150",
+    "gateway/standalone.py": "45eb2272013f837041305d76d9b2e10f8e72a73387fef43e88b47ab26d6566af",
+    "gateway/starter_reward_journal.py": "26a107f4884caf50a759ce312658f2334af460ec2503aa7d1c385672d41b37b9",
+    "gateway/starter_reward_manifest.py": "0f5ee97c3eebc7c0af36979fcf3f413a3e9a1f3e825761a52adaa81e5aeaf58c",
+    "gateway/starter_reward_registry.py": "60209afa1cfb493c2fcdfc54806843eab1d2f399e2b5dbbf749e99eeedad2e92",
+    "gateway/starter_reward_session.py": "d8218f523e7cf146add240f2b2040b6a0880f670f4e09a3e0df6335248fa970d",
+    "gateway/starter_reward_snapshot.py": "da1c4c23fbe2758fcb0caee7247014f4603d504e11d6f0f32b8b337d4feb844d",
+    "tests/unit/test_storage_configuration.py": "ca8eb152ad12ecd4893fe0191d8e91bb2e1319d8469a68a684bb72a2a9f298f7",
+    "tests/unit/test_storage_gold_save_driver.py": "742c0dbca11321303930082caeabf18bb5856ed61212b54e3a32126c210d5514",
+    "tests/unit/test_storage_gold_save_model.py": "4f988dfb1ebe091c42e906137aeb3e06b75c82a3d9d32ae8afa95476621d5f94",
+    "tests/unit/test_storage_pet_recovery_save_driver.py": "091511dd1a15d75f513a6978d94da2bf8aea97edaa5187d7980c0ddd5bdc2985",
+    "tests/unit/test_storage_pet_save_driver.py": "c6728d06181e7c8e490c3d2163d40ee7a8fd9fa6db514bb4f6957a83dce6a408",
+    "tests/unit/test_storage_pet_save_model.py": "1abbd91864c44fb57841300fd37d5b264e24cadbecc9e5377150103c7e2417c3",
+    "tests/unit/test_storage_pet_withdraw_save_driver.py": "6c8b6c375646b405e6681ce6d56ba90791a30251da10df13af56a0daf4b89952",
+    "tests/unit/test_storage_save.py": "67442e46a67d4281dd233a5da425353d8f5ceb7ddaf6063ac0fb1dd524490c8c",
+    "tests/unit/test_storage_stack_save_model.py": "59a7d03250e6efa5e689796644a13b0abe5ee2238cde073c7584764e4e843a92",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "tools/check_evasion_configuration.py": "00b8bcb44471ffe2a84072e2f7e7db267e3ef2857a8de37d9bac9e50d707020d",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_npc_configuration.py": "2082c952cc75df83bef10ecaa4b048b0d8104a6dbe75013351f41ea593ee16be",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_storage_configuration.py": "3731cf83d2a33d85e3c8893ac2ac1b26f51c752e2827612c4a01cf46bccae26c",
+    "tools/check_storage_gold_save.py": "30a14293c638fcdeca46ca11cf89722dbb2710de372b67069618811bfc5ce8d0",
+    "tools/check_storage_pet_recovery_save.py": "0caafcb8d7f22b93332a15dc6da2a3ffc139618ce98ee1d929965b0cac61f06b",
+    "tools/check_storage_pet_save.py": "7fd29c56a091e0e1d7e493db62dd1f318a2893f6abc8b7e1087a9aad0cfe2218",
+    "tools/check_storage_pet_withdraw_save.py": "cffacc05e8dcd4be8e993b10290d4d1aa21d082232ca6c8952f8add9aa217959",
+    "tools/check_storage_save.py": "fe93953bfaea33a6f6aa0e3349565e6ac315179e67874c3ff3f391b6bb43a051",
+    "tools/research_item_duration.py": "a3ba87303d070977dcc2d879ad3eeca551e4ebdbf90fdd9ea31a5e80de93eb34",
+    "tools/starter_reward_save_model.py": "e35105940689fd4e7afeb771e0dcccb39e49e470f9019a3fba42a01d3f565861",
+    "tools/storage_gold_save_model.py": "600e1a50582308ebd2baa835e55f06bc4bf5f6c9303ef4fb61025718b37287b4",
+    "tools/storage_pet_save_model.py": "2847ff67fcb19cded87c53fcc4249f6f86fa5de38e36c6eb48deef8eca93a2dc",
+    "tools/storage_save_model.py": "d291f9a831a963b37cccde9dde3b543f2e302a2a57a2fd47f4f51dd739fc3fbe",
+    "tools/storage_stack_save_model.py": "65f09f5d89477342787e0aba88cbca150e72a3039dc6402412dc97dfa8711efd"
+  },
+  "offline_evidence": {
+    "kind": "pinned_historical_T539_terminal",
+    "epoch": 145,
+    "close_epoch": 144,
+    "retry": 1,
+    "sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4",
+    "live_http_sample": false
+  },
+  "selected_fields_match": true,
+  "serial_continuity_match": true,
+  "inspection_complete": true,
+  "comparison_provisional_until_normal_logout": false,
+  "console_logged_out": true,
+  "queries_dispatched": 9,
+  "maximum_queries": 9,
+  "query_sha256": [
+    "c5d54f83457c87a4fc9d8679d48055b676e5667648b2e108b0873fa87aa13e49",
+    "b1598b276c716df95859dc6ae55471438c243b9d923c1e1d48cc85293fbbce88",
+    "2abdcb844fe470dfeb1aa686911a1ff5c1aadc750152260fc1ef4265e4e224ba",
+    "49700675e27b34a7fb7bb867d5c2ac3319bc1b4ea9e9242d376e7b533ad9f7ce",
+    "8c7ff1ccfbe3c7bc4c9e1376461b6dc60e9e37716c6be5a9ec32343c5b49a665",
+    "7b03052bf93c3dbced6c832a58c0443b0856ce1af694c89df56f820386894200",
+    "23064af269ec9891f400eea0b87fd194290f30027ed4074713b54d3efb3cbbde",
+    "8c7ff1ccfbe3c7bc4c9e1376461b6dc60e9e37716c6be5a9ec32343c5b49a665",
+    "49700675e27b34a7fb7bb867d5c2ac3319bc1b4ea9e9242d376e7b533ad9f7ce"
+  ],
+  "retries": 0,
+  "game_actions": false,
+  "service_process_access": false,
+  "gateway_access": false,
+  "persistence": "partial_field_observation",
+  "limits": [
+    "Fixed name1707120702/slot2/type0; account resolved only inside SQL, never output.",
+    "Exactly nine bounded SELECTs; actual three-table metadata and unique shard1 identity gate before pet reads.",
+    "T539 full before_normal_close public/catalog; pinned historical offline145/normal close144/retry1, no live HTTP.",
+    "Root exclusive lease/stopped gateway/unchanged assets are attestations, not locks or process checks.",
+    "Root must check owned gateway and five ports; read-only registry145/ready byte guard cannot exclude external writers.",
+    "One fresh console, zero retries; each dispatch and numeric result checkpointed before validation.",
+    "Provisional until all nine results, normal console logout and final local guards; unknown logout requires root action.",
+    "T538 actual five-pocket/store0 numeric sample anchors selected SQL serial/layout/resource continuity.",
+    "Old withdrawal remains unconfirmed/prior_session source=false/destination=true; SQL never supplies missing ACK.",
+    "No full growth/equipment/duration or other-assets SQL, wire permanent serial binding, atomic snapshot, queue barrier or crash durability."
+  ],
+  "maximum_console_sessions": 1,
+  "console_sessions_started": 1,
+  "console_completed_steps": 9,
+  "root_action_required": false,
+  "observed_start_utc": "2026-12-07T20:28:02.877993+00:00",
+  "registry_before": {
+    "epoch_high_water": 145,
+    "epoch_state": "ready",
+    "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f"
+  },
+  "local_guard_samples": [
+    {
+      "epoch_high_water": 145,
+      "epoch_state": "ready",
+      "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f",
+      "checked_utc": "2026-12-07T20:28:03.773366+00:00",
+      "offline_file_sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4"
+    },
+    {
+      "epoch_high_water": 145,
+      "epoch_state": "ready",
+      "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f",
+      "checked_utc": "2026-12-07T20:28:04.643025+00:00",
+      "offline_file_sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4"
+    },
+    {
+      "epoch_high_water": 145,
+      "epoch_state": "ready",
+      "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f",
+      "checked_utc": "2026-12-07T20:28:04.745147+00:00",
+      "offline_file_sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4"
+    },
+    {
+      "epoch_high_water": 145,
+      "epoch_state": "ready",
+      "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f",
+      "checked_utc": "2026-12-07T20:28:05.220807+00:00",
+      "offline_file_sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4"
+    },
+    {
+      "epoch_high_water": 145,
+      "epoch_state": "ready",
+      "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f",
+      "checked_utc": "2026-12-07T20:28:05.326490+00:00",
+      "offline_file_sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4"
+    },
+    {
+      "epoch_high_water": 145,
+      "epoch_state": "ready",
+      "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f",
+      "checked_utc": "2026-12-07T20:28:06.040527+00:00",
+      "offline_file_sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4"
+    },
+    {
+      "epoch_high_water": 145,
+      "epoch_state": "ready",
+      "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f",
+      "checked_utc": "2026-12-07T20:28:06.139402+00:00",
+      "offline_file_sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4"
+    },
+    {
+      "epoch_high_water": 145,
+      "epoch_state": "ready",
+      "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f",
+      "checked_utc": "2026-12-07T20:28:06.368870+00:00",
+      "offline_file_sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4"
+    },
+    {
+      "epoch_high_water": 145,
+      "epoch_state": "ready",
+      "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f",
+      "checked_utc": "2026-12-07T20:28:06.465155+00:00",
+      "offline_file_sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4"
+    },
+    {
+      "epoch_high_water": 145,
+      "epoch_state": "ready",
+      "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f",
+      "checked_utc": "2026-12-07T20:28:06.715914+00:00",
+      "offline_file_sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4"
+    },
+    {
+      "epoch_high_water": 145,
+      "epoch_state": "ready",
+      "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f",
+      "checked_utc": "2026-12-07T20:28:06.829207+00:00",
+      "offline_file_sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4"
+    },
+    {
+      "epoch_high_water": 145,
+      "epoch_state": "ready",
+      "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f",
+      "checked_utc": "2026-12-07T20:28:07.026765+00:00",
+      "offline_file_sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4"
+    },
+    {
+      "epoch_high_water": 145,
+      "epoch_state": "ready",
+      "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f",
+      "checked_utc": "2026-12-07T20:28:07.126059+00:00",
+      "offline_file_sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4"
+    },
+    {
+      "epoch_high_water": 145,
+      "epoch_state": "ready",
+      "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f",
+      "checked_utc": "2026-12-07T20:28:07.341222+00:00",
+      "offline_file_sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4"
+    },
+    {
+      "epoch_high_water": 145,
+      "epoch_state": "ready",
+      "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f",
+      "checked_utc": "2026-12-07T20:28:07.437311+00:00",
+      "offline_file_sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4"
+    },
+    {
+      "epoch_high_water": 145,
+      "epoch_state": "ready",
+      "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f",
+      "checked_utc": "2026-12-07T20:28:07.669622+00:00",
+      "offline_file_sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4"
+    },
+    {
+      "epoch_high_water": 145,
+      "epoch_state": "ready",
+      "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f",
+      "checked_utc": "2026-12-07T20:28:07.764426+00:00",
+      "offline_file_sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4"
+    },
+    {
+      "epoch_high_water": 145,
+      "epoch_state": "ready",
+      "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f",
+      "checked_utc": "2026-12-07T20:28:07.998137+00:00",
+      "offline_file_sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4"
+    },
+    {
+      "epoch_high_water": 145,
+      "epoch_state": "ready",
+      "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f",
+      "checked_utc": "2026-12-07T20:28:08.098638+00:00",
+      "offline_file_sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4"
+    },
+    {
+      "epoch_high_water": 145,
+      "epoch_state": "ready",
+      "sha256": "00c8e4e19c08e26aa4ea2f64dc8c5e039e22bea3bcc811ff0697adf291e8551f",
+      "checked_utc": "2026-12-07T20:28:09.241338+00:00",
+      "offline_file_sha256": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4"
+    }
+  ],
+  "query_step": "identity_after",
+  "step_observations": {
+    "tables": {
+      "result_frame": "complete",
+      "row_count": 3,
+      "rows": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          3,
+          1
+        ]
+      ]
+    },
+    "role_schema": {
+      "result_frame": "complete",
+      "row_count": 5,
+      "rows": [
+        [
+          101,
+          1,
+          4,
+          1,
+          0
+        ],
+        [
+          102,
+          2,
+          1,
+          1,
+          0
+        ],
+        [
+          104,
+          3,
+          5,
+          1,
+          0
+        ],
+        [
+          105,
+          5,
+          9,
+          0,
+          0
+        ],
+        [
+          103,
+          6,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    "pet_schema": {
+      "result_frame": "complete",
+      "row_count": 10,
+      "rows": [
+        [
+          201,
+          1,
+          4,
+          1,
+          0
+        ],
+        [
+          202,
+          2,
+          1,
+          1,
+          0
+        ],
+        [
+          203,
+          3,
+          5,
+          1,
+          0
+        ],
+        [
+          204,
+          4,
+          1,
+          1,
+          0
+        ],
+        [
+          205,
+          5,
+          1,
+          1,
+          0
+        ],
+        [
+          206,
+          6,
+          2,
+          1,
+          0
+        ],
+        [
+          301,
+          1,
+          4,
+          1,
+          0
+        ],
+        [
+          302,
+          2,
+          5,
+          1,
+          0
+        ],
+        [
+          303,
+          3,
+          1,
+          1,
+          0
+        ],
+        [
+          304,
+          4,
+          2,
+          1,
+          0
+        ]
+      ]
+    },
+    "identity_before": {
+      "result_frame": "complete",
+      "row_count": 1,
+      "rows": [
+        [
+          4750,
+          1,
+          1,
+          0,
+          1,
+          "7716523971272904706",
+          2,
+          0,
+          1
+        ]
+      ]
+    },
+    "counts_before": {
+      "result_frame": "complete",
+      "row_count": 2,
+      "rows": [
+        [
+          5321,
+          6
+        ],
+        [
+          5322,
+          0
+        ]
+      ]
+    },
+    "pocket": {
+      "result_frame": "complete",
+      "row_count": 6,
+      "rows": [
+        [
+          "7716543578150952967",
+          1,
+          0,
+          208
+        ],
+        [
+          "7716543578150952968",
+          1,
+          1,
+          208
+        ],
+        [
+          "7716543578150952969",
+          1,
+          2,
+          208
+        ],
+        [
+          "7716543578150952970",
+          1,
+          3,
+          341
+        ],
+        [
+          "7716543578150952971",
+          1,
+          4,
+          327
+        ],
+        [
+          "7716543578150952972",
+          1,
+          5,
+          278
+        ]
+      ]
+    },
+    "stored": {
+      "result_frame": "complete",
+      "row_count": 0,
+      "rows": []
+    },
+    "counts_after": {
+      "result_frame": "complete",
+      "row_count": 2,
+      "rows": [
+        [
+          5321,
+          6
+        ],
+        [
+          5322,
+          0
+        ]
+      ]
+    },
+    "identity_after": {
+      "result_frame": "complete",
+      "row_count": 1,
+      "rows": [
+        [
+          4750,
+          1,
+          1,
+          0,
+          1,
+          "7716523971272904706",
+          2,
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "metadata": [
+    {
+      "table": "u_hero",
+      "column": "id_idx",
+      "type": "int",
+      "unsigned": 1,
+      "nullable": 0
+    },
+    {
+      "table": "u_hero",
+      "column": "hero_order",
+      "type": "tinyint",
+      "unsigned": 1,
+      "nullable": 0
+    },
+    {
+      "table": "u_hero",
+      "column": "serial",
+      "type": "bigint",
+      "unsigned": 1,
+      "nullable": 0
+    },
+    {
+      "table": "u_hero",
+      "column": "name",
+      "type": "varchar",
+      "unsigned": 0,
+      "nullable": 0
+    },
+    {
+      "table": "u_hero",
+      "column": "hero_type",
+      "type": "tinyint",
+      "unsigned": 1,
+      "nullable": 0
+    },
+    {
+      "table": "u_hench_1",
+      "column": "id_idx",
+      "type": "int",
+      "unsigned": 1,
+      "nullable": 0
+    },
+    {
+      "table": "u_hench_1",
+      "column": "hero_order",
+      "type": "tinyint",
+      "unsigned": 1,
+      "nullable": 0
+    },
+    {
+      "table": "u_hench_1",
+      "column": "serial",
+      "type": "bigint",
+      "unsigned": 1,
+      "nullable": 0
+    },
+    {
+      "table": "u_hench_1",
+      "column": "position",
+      "type": "tinyint",
+      "unsigned": 1,
+      "nullable": 0
+    },
+    {
+      "table": "u_hench_1",
+      "column": "hench_order",
+      "type": "tinyint",
+      "unsigned": 1,
+      "nullable": 0
+    },
+    {
+      "table": "u_hench_1",
+      "column": "monster_type",
+      "type": "smallint",
+      "unsigned": 1,
+      "nullable": 0
+    },
+    {
+      "table": "u_store_hench_1",
+      "column": "id_idx",
+      "type": "int",
+      "unsigned": 1,
+      "nullable": 0
+    },
+    {
+      "table": "u_store_hench_1",
+      "column": "serial",
+      "type": "bigint",
+      "unsigned": 1,
+      "nullable": 0
+    },
+    {
+      "table": "u_store_hench_1",
+      "column": "hench_order",
+      "type": "tinyint",
+      "unsigned": 1,
+      "nullable": 0
+    },
+    {
+      "table": "u_store_hench_1",
+      "column": "monster_type",
+      "type": "smallint",
+      "unsigned": 1,
+      "nullable": 0
+    }
+  ],
+  "comparison": {
+    "state": "compared_fields_match",
+    "selected_fields_match": true,
+    "checks": {
+      "pocket_layout_resources": true,
+      "stored_layout_resources": true
+    },
+    "persistence": "partial_field_observation",
+    "shared_account_warehouse": true,
+    "character": {
+      "name": "1707120702",
+      "slot": 2,
+      "type": 0,
+      "serial": "7716523971272904706"
+    },
+    "counts": {
+      "pocket": 6,
+      "stored": 0
+    },
+    "pocket": [
+      {
+        "serial": "7716543578150952967",
+        "storage": 1,
+        "slot": 0,
+        "resource": 208
+      },
+      {
+        "serial": "7716543578150952968",
+        "storage": 1,
+        "slot": 1,
+        "resource": 208
+      },
+      {
+        "serial": "7716543578150952969",
+        "storage": 1,
+        "slot": 2,
+        "resource": 208
+      },
+      {
+        "serial": "7716543578150952970",
+        "storage": 1,
+        "slot": 3,
+        "resource": 341
+      },
+      {
+        "serial": "7716543578150952971",
+        "storage": 1,
+        "slot": 4,
+        "resource": 327
+      },
+      {
+        "serial": "7716543578150952972",
+        "storage": 1,
+        "slot": 5,
+        "resource": 278
+      }
+    ],
+    "stored": [],
+    "limitations": {
+      "serials_observed_not_pinned": true,
+      "wire_permanent_serial_binding_verified": false,
+      "prior_serial_continuity_verified": false,
+      "all_growth_equipment_duration_fields_verified": false,
+      "other_assets_sql_verified": false,
+      "execution_and_normal_close_verified": false,
+      "atomic_snapshot_verified": false,
+      "save_queue_barrier_verified": false,
+      "crash_durability_verified": false
+    }
+  },
+  "serial_continuity": {
+    "match": true,
+    "checks": {
+      "character": true,
+      "five_pocket_rows": true,
+      "target_pocket5": true,
+      "empty_store": true,
+      "serial_set_unchanged": true,
+      "serials_unique": true,
+      "count_transition": true
+    },
+    "previous_report_sha256": "06ed4df4a02a208184c8170e30839d16b480760fd12c554c6baf0f6d177b1141",
+    "previous_character": {
+      "name": "1707120702",
+      "slot": 2,
+      "type": 0,
+      "serial": "7716523971272904706"
+    },
+    "before_counts": {
+      "pocket": 5,
+      "stored": 1
+    },
+    "after_counts": {
+      "pocket": 6,
+      "stored": 0
+    },
+    "prior_target": {
+      "serial": "7716543578150952972",
+      "storage": 2,
+      "slot": 0,
+      "resource": 278
+    },
+    "old_receipt_confirmed": false,
+    "wire_permanent_serial_binding_verified": false
+  },
+  "source_sha256_end": {
+    "docs/evidence/t517-gold-recovery-01/report.json": "5b8cc272bc8fea3d57e457589ce2ee821cbab7d72c0ccca5799d238e31e00a89",
+    "docs/evidence/t517-root-verification.json": "a4559a432ce6fee1a8cf77ff72a245c81c54b5948565e00b51e3bcf3551a2eef",
+    "docs/evidence/t529-storage-pet-save-schema.json": "bcc67c5de21a03187efa56e97d6c397788c4e9c10659b9f1628bf02a4fd7f8e5",
+    "docs/evidence/t531-offline-final-state.json": "d3d159ae142c288c8ff3291516ffe431ffee8cbba8b4e81b59ed18622f043bab",
+    "docs/evidence/t531-pet-live-01/report.json": "d9b16e7ef94a371fa380b9e5ebf6bc0a1236554f68a3ba0ec2d7c0aa59d140db",
+    "docs/evidence/t531-root-verification.json": "f820fc76333ab4e53bf86603c7befce8380bc1d8e933ae6f3489238cab3f88d3",
+    "docs/evidence/t534-pet-save-01.json": "c0481cce1d862f9b6e1746bcb753cdd7d6203832472147c04f78afd359e96878",
+    "docs/evidence/t534-root-verification.json": "3b4f084ff0ce7da3618d06ae42aa9001d45114e9cf9ab7c092caebf9e8e7ae0f",
+    "docs/evidence/t535-offline-final-state.json": "f57f3421b9fd4a9e59e7c844eb0c13bc500c1017e5b97726bc251dc777634231",
+    "docs/evidence/t535-pet-deposit-recovery-01/cut.json": "887d4e2f38ae887a9cb0e742346bd58e3ec6d7e10d4a2c1010ed7b4806d95cf6",
+    "docs/evidence/t535-pet-deposit-recovery-01/events.ndjson": "5003560d52e96cc8cbfe57eab805fb8e7f129b70f67b21a2c16c8e63d8008a6c",
+    "docs/evidence/t535-pet-deposit-recovery-01/report.json": "21d0199830dda0184a4fa75ca51107055efa2bf20b8505a2b546a88c44cc54a9",
+    "docs/evidence/t535-root-verification.json": "631305d772c874519f0a38c51eae4f5b79dc77cfedf8274483fbf5c4cd4c98c2",
+    "docs/evidence/t538-pet-recovery-save-01.json": "06ed4df4a02a208184c8170e30839d16b480760fd12c554c6baf0f6d177b1141",
+    "docs/evidence/t538-root-verification.json": "588364878cab6a85062f71ed59ff41e9eb3fa773987986703796b2fe26f8a9ac",
+    "docs/evidence/t539-offline-final-state.json": "9c62065602d15be99db84c72f68946f020e2f1315afc446df793a25e2eb4e8b4",
+    "docs/evidence/t539-pet-withdraw-recovery-01/cut.json": "7d732aea572a214039b189b16564a0b2ca26db6177385158c3c86b779baf0aa5",
+    "docs/evidence/t539-pet-withdraw-recovery-01/events.ndjson": "a05b973f4efa91f096906c74928fe71ad5468a790d473c81f8d6e6fcb7b4f000",
+    "docs/evidence/t539-pet-withdraw-recovery-01/report.json": "ea1a3029ccfb0111e68bbfb8b65675d27629f51384b5c25119e0b2d516042f4b",
+    "docs/evidence/t539-root-verification.json": "a52a2d16df06aa6082482747f00b9af0542e367f576e113a0112a33005f58340",
+    "docs/tasks/T461-storage-configuration.md": "dc2680db1f11e4dd4250ad7946cf5deecbb5eb9751ba5dc3bb798ea953d43d7d",
+    "docs/tasks/T475-storage-save.md": "fa11e1e7404fc42d388340855492f8f86a47119ebd77e684d441d057583ac456",
+    "docs/tasks/T505-stack-save-model.md": "5b7f8efdcd6c87dbb380eefaf71d848ace56d65fba0a205a77d910089809e3e7",
+    "docs/tasks/T518-storage-gold-save-model.md": "547589576f89baa096280583448be174c751e5b17548563562c4e5662d2abd18",
+    "docs/tasks/T520-storage-gold-save-driver.md": "25e9f2d0836e896d9c98df32ea6a40a1889036dd0974e75ca26100fddc5f8737",
+    "docs/tasks/T529-storage-pet-save-scope.md": "5fcb78b4ed4ba71f712b4fa535ed0733798447c75433e868ca639d5636af5f75",
+    "docs/tasks/T532-storage-pet-save-model.md": "362233b0a0288cb3a77512a8b2713ab42457855fb1816bb423e69b7084c15246",
+    "docs/tasks/T534-storage-pet-save-driver.md": "203dbf0d3d8056e984a73d7c511cda44182aca05edf537799814de95f3599bbf",
+    "docs/tasks/T538-storage-pet-recovery-save.md": "d95703a246731a944f0b8c61706393effeb2bd0219232cd4b3e8511e30a5fa89",
+    "docs/tasks/T541-storage-pet-withdraw-save.md": "9af850cc6b0d7663d9f1259be69da258436b05f48c2924b118b359dcb271eb15",
+    "gateway/durable_json_store.py": "db9678bd5f076eb911924a323f26f5d73a183e060997c73e7b718e852f80447d",
+    "gateway/entry.py": "7bb47f7e31fc409809e1bd2f373c0db6438138f8ec1af5d54c73cd674d008285",
+    "gateway/npc.py": "a78a94dfd1ccc5fece3f6e3f14320f383ff60205f3072e56106bc394d95d6e32",
+    "gateway/pet_view.py": "77fe15c5943c3ef9b1bf479d13137cf258772c1dc76555271354941193ba0e63",
+    "gateway/settings.py": "205b239042b8a2886a84ef8100b38caad7576ebf355d528f09172349a7817917",
+    "gateway/skill_effects.py": "9d9719c72a06063596495660fa0c957c8b0c862e223ee7d46a7a83b8be370150",
+    "gateway/standalone.py": "45eb2272013f837041305d76d9b2e10f8e72a73387fef43e88b47ab26d6566af",
+    "gateway/starter_reward_journal.py": "26a107f4884caf50a759ce312658f2334af460ec2503aa7d1c385672d41b37b9",
+    "gateway/starter_reward_manifest.py": "0f5ee97c3eebc7c0af36979fcf3f413a3e9a1f3e825761a52adaa81e5aeaf58c",
+    "gateway/starter_reward_registry.py": "60209afa1cfb493c2fcdfc54806843eab1d2f399e2b5dbbf749e99eeedad2e92",
+    "gateway/starter_reward_session.py": "d8218f523e7cf146add240f2b2040b6a0880f670f4e09a3e0df6335248fa970d",
+    "gateway/starter_reward_snapshot.py": "da1c4c23fbe2758fcb0caee7247014f4603d504e11d6f0f32b8b337d4feb844d",
+    "tests/unit/test_storage_configuration.py": "ca8eb152ad12ecd4893fe0191d8e91bb2e1319d8469a68a684bb72a2a9f298f7",
+    "tests/unit/test_storage_gold_save_driver.py": "742c0dbca11321303930082caeabf18bb5856ed61212b54e3a32126c210d5514",
+    "tests/unit/test_storage_gold_save_model.py": "4f988dfb1ebe091c42e906137aeb3e06b75c82a3d9d32ae8afa95476621d5f94",
+    "tests/unit/test_storage_pet_recovery_save_driver.py": "091511dd1a15d75f513a6978d94da2bf8aea97edaa5187d7980c0ddd5bdc2985",
+    "tests/unit/test_storage_pet_save_driver.py": "c6728d06181e7c8e490c3d2163d40ee7a8fd9fa6db514bb4f6957a83dce6a408",
+    "tests/unit/test_storage_pet_save_model.py": "1abbd91864c44fb57841300fd37d5b264e24cadbecc9e5377150103c7e2417c3",
+    "tests/unit/test_storage_pet_withdraw_save_driver.py": "6c8b6c375646b405e6681ce6d56ba90791a30251da10df13af56a0daf4b89952",
+    "tests/unit/test_storage_save.py": "67442e46a67d4281dd233a5da425353d8f5ceb7ddaf6063ac0fb1dd524490c8c",
+    "tests/unit/test_storage_stack_save_model.py": "59a7d03250e6efa5e689796644a13b0abe5ee2238cde073c7584764e4e843a92",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "tools/check_evasion_configuration.py": "00b8bcb44471ffe2a84072e2f7e7db267e3ef2857a8de37d9bac9e50d707020d",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_npc_configuration.py": "2082c952cc75df83bef10ecaa4b048b0d8104a6dbe75013351f41ea593ee16be",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_storage_configuration.py": "3731cf83d2a33d85e3c8893ac2ac1b26f51c752e2827612c4a01cf46bccae26c",
+    "tools/check_storage_gold_save.py": "30a14293c638fcdeca46ca11cf89722dbb2710de372b67069618811bfc5ce8d0",
+    "tools/check_storage_pet_recovery_save.py": "0caafcb8d7f22b93332a15dc6da2a3ffc139618ce98ee1d929965b0cac61f06b",
+    "tools/check_storage_pet_save.py": "7fd29c56a091e0e1d7e493db62dd1f318a2893f6abc8b7e1087a9aad0cfe2218",
+    "tools/check_storage_pet_withdraw_save.py": "cffacc05e8dcd4be8e993b10290d4d1aa21d082232ca6c8952f8add9aa217959",
+    "tools/check_storage_save.py": "fe93953bfaea33a6f6aa0e3349565e6ac315179e67874c3ff3f391b6bb43a051",
+    "tools/research_item_duration.py": "a3ba87303d070977dcc2d879ad3eeca551e4ebdbf90fdd9ea31a5e80de93eb34",
+    "tools/starter_reward_save_model.py": "e35105940689fd4e7afeb771e0dcccb39e49e470f9019a3fba42a01d3f565861",
+    "tools/storage_gold_save_model.py": "600e1a50582308ebd2baa835e55f06bc4bf5f6c9303ef4fb61025718b37287b4",
+    "tools/storage_pet_save_model.py": "2847ff67fcb19cded87c53fcc4249f6f86fa5de38e36c6eb48deef8eca93a2dc",
+    "tools/storage_save_model.py": "d291f9a831a963b37cccde9dde3b543f2e302a2a57a2fd47f4f51dd739fc3fbe",
+    "tools/storage_stack_save_model.py": "65f09f5d89477342787e0aba88cbca150e72a3039dc6402412dc97dfa8711efd"
+  },
+  "source_commit_end": "e7c89f9ed1ddfa807ad2154d90c24997c2c75e2f",
+  "source_hashes_stable": true,
+  "observed_end_utc": "2026-12-07T20:28:09.263397+00:00"
+}

@@ -1,0 +1,68 @@
+{
+  "status": "verified_pet_withdraw_save_serial_continuity",
+  "source_commit": "e7c89f9ed1ddfa807ad2154d90c24997c2c75e2f",
+  "report_sha256": "34c70a22dbcbc20c4d53da560207a78c13d87e6367e9d180509e42dd40f05e58",
+  "source_count": 69,
+  "source_git_verified": true,
+  "source_current_verified": true,
+  "registry_guard_samples": 20,
+  "actual_selects": 9,
+  "selected_fields_match": true,
+  "normal_console_logout_verified": true,
+  "pocket": [
+    {
+      "serial": "7716543578150952967",
+      "storage": 1,
+      "slot": 0,
+      "resource": 208
+    },
+    {
+      "serial": "7716543578150952968",
+      "storage": 1,
+      "slot": 1,
+      "resource": 208
+    },
+    {
+      "serial": "7716543578150952969",
+      "storage": 1,
+      "slot": 2,
+      "resource": 208
+    },
+    {
+      "serial": "7716543578150952970",
+      "storage": 1,
+      "slot": 3,
+      "resource": 341
+    },
+    {
+      "serial": "7716543578150952971",
+      "storage": 1,
+      "slot": 4,
+      "resource": 327
+    },
+    {
+      "serial": "7716543578150952972",
+      "storage": 1,
+      "slot": 5,
+      "resource": 278
+    }
+  ],
+  "stored": [],
+  "offline_epoch": 145,
+  "serial_continuity_verified": true,
+  "previous_report_sha256": "06ed4df4a02a208184c8170e30839d16b480760fd12c554c6baf0f6d177b1141",
+  "old_receipt_confirmed": false,
+  "limitations": [
+    "T538-to-T541 selected SQL serial continuity only; no wire serial binding or earlier historical claim.",
+    "Selected layout/resources only; no full growth/equipment/duration/other-assets SQL.",
+    "No atomic snapshot, save queue barrier or crash durability."
+  ],
+  "actual_command_exit_code": 0,
+  "command_session": 71726,
+  "root_process_checks": {
+    "previous_gateway_stopped": true,
+    "five_ports_free_before": true,
+    "no_game_session_started": true
+  },
+  "evidence_kind": "actual_read_only_SQL_with_offline_root_recomputation"
+}

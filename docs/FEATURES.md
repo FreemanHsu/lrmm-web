@@ -169,3 +169,5 @@ T178–182补充A05/I：工作树已接正常创建提交、同Manager一次05�
 T330补充I01/I02/I06：实际057投影刷新无重放、单次800ms自有断线新epoch/entry及网页位置恢复通过；旧事件竞态由定向离线覆盖。证据t330-map-collision-live-01。不是长时断网、多标签、多地图或全恢复验收。
 
 T332–334补充H02/H03/H04/H09/H10：正常首屏地图+战斗拾取、六个可达面板及默认收起调试区已实现；root Chrome桌面/390px、实际画布比例点击、I及输入焦点、零API检查通过，evidence/t334-play-shell-offline。原业务操作语义不变，未冒充原版美术/完整快捷键/新实服服务验收。
+
+E10-P追加：T539实际取回目的67单证恢复、T540独审、T541最终九SELECT/六serial回迁均通过；证据t539-root-verification、t540-storage-pet-withdraw-review、t541-root-verification。保持部分支持，实际拒绝及其它宠物机制仍待，不补旧ACK。

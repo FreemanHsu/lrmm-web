@@ -130,3 +130,5 @@ LRMM_CLIENT_ROOT=/path/to/original-client .venv/bin/python -B -m unittest discov
 「宠物复活服务」可选择057地图两个「合成助手」或「恢复宠物」，靠近后点「查询服务」。窗口显示费率和当前宠物费用；仅16、35、38级的已核验报价范围可选择符合条件的口袋宠物，预览后点「确认付费复活」，或点「取消预览」。「查询服务」和「关闭窗口」不扣款，确认后等待金币及宠物状态同步。支付入口已接入，真实查询与费用显示已验，**NPC实际收费复活、拒绝及中断仍待实服验收**；不估算未支持等级的费用。
 
 回避术（固定1级自用）原表现缓存可独立重建：`python3 -B tools/build_evasion_assets.py --client-root /path/to/original-client --output-dir web/evasion`。总构建也包含此项；原稀疏RGB565写入和0088.wav由源指纹校验，不改原文件。功能/实服验收状态仍以docs/FEATURES.md与CURRENT.md为准。
+
+宠物仓库补充验证：普通宠取回在实际67单证后断线，经唯一自动重入恢复完整六口袋/空仓库；旧收据保留未确认。T539/T540及取回后真实只读T541验证所选存档与六只永久编号连续性，见 [当前进展](docs/CURRENT.md)。这不覆盖所有宠物机制或完整客户端。
