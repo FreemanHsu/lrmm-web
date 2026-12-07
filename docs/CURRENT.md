@@ -64,3 +64,5 @@ T45203 sourcecdb3f5d：epoch98唯一98/requesta32f41ef-2777-496f-9e5b-ed18532f6d
 T473 16ef758→f2a9ded已主审集成，root在全部UI初始化后接只读resumeIfRequested；sessionStorage仅布尔意图，GET/SSE恢复，无标记零请求，无自动login/经济重发。18组专项及既有transport/UI通过；root全部默认Node/资源/地图回归记录var/t473-node-regression.log。真实硬刷新仍待T474，不能把离线结果当实服通过。T473停写；T474只写独立只读浏览器驱动和测试；T475只写固定只读存档工具和测试，两者无实服操作权。root独占公共UI/状态记录和真实操作。root仓库界面使用已有NPC/物品名称，旧收据明确显示历史。
 
 T47401 sourcea55bb5a真实新入图epoch103，完整所选资产与T471最终一致，持久位置057/[75,92]、GP9000/5904bag3×1。首次ready后NPC84尚未观察到，驱动过早前置失败；零F7/零移动/经济，正常close103/offline104，整体failed/select保留。root核243源/75HTTP/98loaded，evidence/t474-root-verification-01.json。T474继续有限实体等待和基于本次无资产动作报告的104重入前置；尚未执行硬刷新。T475存档工具继续独立离线实现。
+
+T47501 sourcecb5b1a4固定只读SQL派发11步，最后identity_after查询exit0但logout等待超时；整体failed，未产出comparison，不称存档通过。root单次newline无凭据/SQL/exit检查仅1字节、prompt unrecognized，console退出仍未证，暂停SQL，var/t475-root-lease.json为pending_console_logout（SQL进程已结束）。失败与检查归档evidence/t475-storage-save-01.json及t475-console-inspection-01.json。游戏仍offline104/close103；T474可独立继续只读游戏流程，T475离线修正重复console登录和样本保留。

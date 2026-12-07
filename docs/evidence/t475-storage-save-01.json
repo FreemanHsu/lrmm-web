@@ -1,0 +1,977 @@
+{
+  "tool": "T475",
+  "schema_version": 1,
+  "status": "failed",
+  "read_only": true,
+  "fixed_target": {
+    "name": "1707120702",
+    "slot": 2,
+    "type": 0
+  },
+  "baseline": {
+    "source_status": "failed",
+    "source_failed_stage": "refresh",
+    "roundtrip_confirmed": true,
+    "catalog": {
+      "unowned": 0,
+      "pet_capacity": 40,
+      "pets": {},
+      "item_capacity": 40,
+      "items": {},
+      "stored_gold": 4200000000
+    },
+    "bag": {
+      "slot": 3,
+      "item": 5904,
+      "count": 1,
+      "option": 0,
+      "option_level": 0,
+      "duration": 0,
+      "synergy": 0,
+      "synergy_level": 0
+    },
+    "gold": 9000
+  },
+  "baseline_report_sha256": "14cdc98b439c76a7de4145050e544a585012318374a1682b593b06bf7b5d8e88",
+  "baseline_unchanged_attested": true,
+  "exclusive_root_lease_attested": true,
+  "lock_acquired": false,
+  "source_commit": "cb5b1a43bc436e53477e1aca2820271925e536a2",
+  "source_digest": "3abc686c34e11cb39b1053c246ad4f79743f31d0042f24dfdeee0a6d79beda61",
+  "source_sha256_start": {
+    "docs/evidence/t460-storage-source.json": "f74b88da6d701ae4b8b8c941dbcfb0b895362e23a2ffd19b542ab8b3f9fcdadc",
+    "docs/evidence/t471-storage-01/report.json": "14cdc98b439c76a7de4145050e544a585012318374a1682b593b06bf7b5d8e88",
+    "docs/evidence/t472-storage-ownership-source.json": "efd27ba1372bed816cbaeb10be72302e61d6fcfedc705dc1442a9cdf29736203",
+    "docs/tasks/T460-storage-server-contract.md": "9e22b6c5d05ca0b95d8fb7452494e8e0a8e3af7370d6c78f4a1c1fd1b08f40bd",
+    "docs/tasks/T461-storage-configuration.md": "dc2680db1f11e4dd4250ad7946cf5deecbb5eb9751ba5dc3bb798ea953d43d7d",
+    "docs/tasks/T472-storage-save-ownership.md": "1d3792763ca3413497f5089010dfa133b51c3ee986adf79761382dac1f9a6581",
+    "docs/tasks/T475-storage-save.md": "365d8c7f8f8a7d7521bb1190523e53e16ebd7d13c04a774256ad4d050fa633db",
+    "gateway/entry.py": "7bb47f7e31fc409809e1bd2f373c0db6438138f8ec1af5d54c73cd674d008285",
+    "gateway/npc.py": "a78a94dfd1ccc5fece3f6e3f14320f383ff60205f3072e56106bc394d95d6e32",
+    "gateway/pet_view.py": "77fe15c5943c3ef9b1bf479d13137cf258772c1dc76555271354941193ba0e63",
+    "gateway/skill_effects.py": "9d9719c72a06063596495660fa0c957c8b0c862e223ee7d46a7a83b8be370150",
+    "gateway/starter_reward_manifest.py": "0f5ee97c3eebc7c0af36979fcf3f413a3e9a1f3e825761a52adaa81e5aeaf58c",
+    "gateway/starter_reward_snapshot.py": "da1c4c23fbe2758fcb0caee7247014f4603d504e11d6f0f32b8b337d4feb844d",
+    "tests/unit/test_storage_configuration.py": "ca8eb152ad12ecd4893fe0191d8e91bb2e1319d8469a68a684bb72a2a9f298f7",
+    "tests/unit/test_storage_save.py": "6fffc280c672361d7ad5d4af8eab059500ee4c6da1b8982575ccccebe9f5333c",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "tools/check_evasion_configuration.py": "00b8bcb44471ffe2a84072e2f7e7db267e3ef2857a8de37d9bac9e50d707020d",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_npc_configuration.py": "2082c952cc75df83bef10ecaa4b048b0d8104a6dbe75013351f41ea593ee16be",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_storage_configuration.py": "3731cf83d2a33d85e3c8893ac2ac1b26f51c752e2827612c4a01cf46bccae26c",
+    "tools/check_storage_save.py": "1867d9964f967eb0974ea5457493dd5e7cfadcfc6e0dbe22d030816fb30ccd27",
+    "tools/research_item_duration.py": "a3ba87303d070977dcc2d879ad3eeca551e4ebdbf90fdd9ea31a5e80de93eb34",
+    "tools/starter_reward_save_model.py": "e35105940689fd4e7afeb771e0dcccb39e49e470f9019a3fba42a01d3f565861",
+    "tools/storage_save_model.py": "d291f9a831a963b37cccde9dde3b543f2e302a2a57a2fd47f4f51dd739fc3fbe"
+  },
+  "expected_offline": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 104,
+    "retry": 0,
+    "transport": {
+      "last_close": {
+        "epoch": 103,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    }
+  },
+  "selected_fields_match": false,
+  "inspection_complete": false,
+  "console_logged_out": false,
+  "queries_dispatched": 11,
+  "maximum_queries": 11,
+  "query_sha256": [
+    "71f48c76526346a167ece6567f2894b5b5188c231a697c499f861c5d76c1e82a",
+    "a834da4d2adfda437b1988d2a3f0ff340f9805fc071253e59178aa2d367b28ba",
+    "41dbbc6584aed6977d3a25d73fab57c436fcf2d0a2f63da7d57535c8179a614b",
+    "1752c782dd248b2629cdf9323d729611847cdc5d7a87364dbb57cb7b2004ba02",
+    "937916b2a39f293a5a2cc2fb1d93d611266a112c7857b9398ff6ea72c04b15e4",
+    "7acb4659097889bd4080b4db3b7f1bfc27c577819a08fb3bbbb929b844242dc3",
+    "dbae237fa7b8bf9cd7d4d2bea7ee8b6bd20e435d99f5579a37437720bd421935",
+    "1b8cb2a85fb820df696ecf7c5deba759eee63a16fdca3e0404d456f3154b316f",
+    "754bcdfef768f705290853998cffd8e2fa7104b963212cccc58b76110721114b",
+    "937916b2a39f293a5a2cc2fb1d93d611266a112c7857b9398ff6ea72c04b15e4",
+    "1752c782dd248b2629cdf9323d729611847cdc5d7a87364dbb57cb7b2004ba02"
+  ],
+  "retries": 0,
+  "game_actions": false,
+  "service_process_access": false,
+  "persistence": "partial_field_observation",
+  "limits": [
+    "Only fixed name1707120702/slot2/type0 resolves the account; no account key is output.",
+    "Shared-account u_store/u_store_item; not character-exclusive storage or a cross-character test.",
+    "Pinned T471 failed/refresh remains failed; only its dual-confirmed roundtrip and selected final fields are reused.",
+    "Comparison expects an empty item warehouse, state3/capacity40, stored gold4200000000, bag3 ordinary5904x1 and GP9000.",
+    "No u_store_hench/pet SQL, other inventory, full-save, atomic snapshot, queue barrier or crash durability claim.",
+    "Nonempty warehouse rows are observed and mismatch the fixed baseline; no full-detail wire comparison is inferred.",
+    "Serials are decimal strings; wire has no permanent serial/time identity. NULL timestamps remain explicit.",
+    "Root lease and unchanged selected baseline are attestations, not an acquired lock or process verification.",
+    "No automatic retry. Unknown console logout requires root resolution before further console use."
+  ],
+  "observed_start_utc": "2026-12-07T15:55:26.055398+00:00",
+  "offline_samples": [
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    },
+    {
+      "mode": "standalone",
+      "phase": "offline",
+      "connected": false,
+      "ready": false,
+      "epoch": 104,
+      "retry": 0,
+      "transport": {
+        "last_close": {
+          "epoch": 103,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "zone_connections": 0,
+        "handoffs": [],
+        "manager_login_result": null,
+        "zone_port": null
+      },
+      "world": null,
+      "character_selection": null,
+      "pending": null
+    }
+  ],
+  "query_step": "identity_after",
+  "metadata_observations": {
+    "storage_schema": [
+      [
+        101,
+        1,
+        4,
+        1,
+        0
+      ],
+      [
+        102,
+        2,
+        4,
+        1,
+        0
+      ],
+      [
+        103,
+        3,
+        1,
+        1,
+        0
+      ],
+      [
+        104,
+        4,
+        6,
+        0,
+        0
+      ],
+      [
+        201,
+        1,
+        4,
+        1,
+        0
+      ],
+      [
+        202,
+        2,
+        5,
+        1,
+        0
+      ],
+      [
+        203,
+        3,
+        4,
+        1,
+        0
+      ],
+      [
+        204,
+        4,
+        1,
+        1,
+        0
+      ],
+      [
+        205,
+        5,
+        2,
+        1,
+        0
+      ],
+      [
+        206,
+        6,
+        1,
+        1,
+        0
+      ],
+      [
+        207,
+        7,
+        1,
+        1,
+        0
+      ],
+      [
+        208,
+        8,
+        4,
+        1,
+        1
+      ],
+      [
+        209,
+        9,
+        6,
+        0,
+        0
+      ],
+      [
+        210,
+        10,
+        1,
+        1,
+        1
+      ],
+      [
+        211,
+        11,
+        1,
+        1,
+        1
+      ]
+    ],
+    "role_schema": [
+      [
+        301,
+        1,
+        4,
+        1,
+        0
+      ],
+      [
+        302,
+        2,
+        1,
+        1,
+        0
+      ],
+      [
+        304,
+        3,
+        5,
+        1,
+        0
+      ],
+      [
+        305,
+        5,
+        9,
+        0,
+        0
+      ],
+      [
+        303,
+        6,
+        1,
+        1,
+        0
+      ],
+      [
+        306,
+        13,
+        4,
+        1,
+        0
+      ],
+      [
+        401,
+        1,
+        4,
+        1,
+        0
+      ],
+      [
+        402,
+        2,
+        1,
+        1,
+        0
+      ],
+      [
+        403,
+        3,
+        5,
+        1,
+        0
+      ],
+      [
+        404,
+        4,
+        4,
+        1,
+        0
+      ],
+      [
+        405,
+        5,
+        1,
+        1,
+        0
+      ],
+      [
+        406,
+        6,
+        1,
+        1,
+        0
+      ],
+      [
+        407,
+        7,
+        2,
+        1,
+        0
+      ],
+      [
+        408,
+        8,
+        1,
+        1,
+        0
+      ],
+      [
+        409,
+        9,
+        1,
+        1,
+        0
+      ],
+      [
+        410,
+        10,
+        4,
+        1,
+        1
+      ],
+      [
+        411,
+        12,
+        1,
+        1,
+        1
+      ],
+      [
+        412,
+        13,
+        1,
+        1,
+        1
+      ]
+    ]
+  },
+  "console_diagnostic": {
+    "stage": "logout",
+    "code": "console_timeout",
+    "console_logged_in": true,
+    "console_logged_out": false,
+    "received_bytes": 1803,
+    "console_echo_disabled": true,
+    "console_echo_restored": true,
+    "last_prompt": "other",
+    "query_done": true,
+    "query_command_sent": true,
+    "query_exit_code": 0,
+    "sql_error_code": null
+  },
+  "error": "inspection_failed",
+  "root_action_required": true,
+  "observed_end_utc": "2026-12-07T15:55:56.070163+00:00"
+}
