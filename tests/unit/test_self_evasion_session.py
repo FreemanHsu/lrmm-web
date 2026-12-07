@@ -84,6 +84,17 @@ class SelfEvasionSessionTests(unittest.IsolatedAsyncioTestCase):
     async def effect(self, action=0, skill=1, effect=1):
         await self.receive(struct.pack('<BBHBBBB', 0x45, 3, self.b.world['player']['entity_id'], action, 1, skill, effect))
 
+    async def test_visual_diagnostic_only_matches_current_success_without_tail_value(self):
+        await self.submit()
+        await self.alarm(skill=6)
+        self.assertFalse([e for e in self.b.events if e.get('type')=='self_evasion_visual'])
+        await self.alarm()
+        rows=[e for e in self.b.events if e.get('type')=='self_evasion_visual']
+        self.assertEqual(len(rows),1)
+        self.assertFalse(rows[0]['zero_value'])
+        self.assertNotIn('value',rows[0])
+        self.assertEqual(self.result()['status'],'pending')
+
     async def confirm(self):
         await self.mp()
         await self.alarm()

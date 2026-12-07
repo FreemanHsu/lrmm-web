@@ -19,6 +19,7 @@ node tests/js/test_skill_allocation_transport.js
 node tests/js/test_skill_learning_ui.js
 node tests/js/test_skill_learning_transport.js
 node tests/js/test_self_evasion_ui.js
+node tests/js/test_self_evasion_presentation.js
 node tests/js/test_skill_effect_transport.js
 node tests/js/test_growth_ui.js
 node tests/js/test_growth_transport.js

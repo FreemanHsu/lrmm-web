@@ -1,0 +1,41 @@
+{
+  "status": "offline_checked_live_pending",
+  "source_commit": "0a9d267",
+  "python": {
+    "tests": 3669,
+    "seconds": 110.334,
+    "result": "passed"
+  },
+  "default_node_initial": {
+    "result": "failed",
+    "cause": "paint-group fixture omitted new selfEvasionUI instance",
+    "test": "test_equipment_ui.js"
+  },
+  "node_after_fixture_fix": {
+    "result": "passed",
+    "command": "sh -eu var/t444-default-node.sh",
+    "scope": "same existing default node/map/trajectory commands; new evasion22 groups and effect-transport separately passed",
+    "resources_skipped": false
+  },
+  "api_evasion_session": {
+    "tests": 64,
+    "result": "passed"
+  },
+  "original_resource_checks": {
+    "full_source": "passed",
+    "asset_tests": 6,
+    "result": "passed"
+  },
+  "limits": [
+    "All checks offline; no cast/natural end/recovery/save/Windows playback claims",
+    "First pre-wiring Python run had 7 fixture subtest failures; corrected queued private-helper binding, subsequent 3669 passed",
+    "Initial Node failure preserved; repaired fixtures instantiate actual new UI, assertions unchanged plus new sibling lock assertion"
+  ],
+  "logs": {
+    "var/t444-full-wired-01.log": "833c9a4442112a3535490de207df24f728f21f36224ee3aeb25639145c59669a",
+    "var/t444-node-fixture-fixed-01.log": "a959eddb338e440164b2bfab0dd334d42291f5b8d3d4f68f55420de47cbf5745",
+    "var/t444-api-session.log": "8032702b9da7007d9afae424fca777f869757f9195a3aa78357c7d3bf10dac73",
+    "var/t447-root-source-verify.log": "38c3d7ea34f9e09b7de8ac538b2790c8846103cab17fcc19c471c8a3ad8c7908",
+    "var/t447-root-assets-test.log": "a13a7bf8bc4220a8931032f2c76f4dd065d740d7f48a27fde678fd113250143a"
+  }
+}

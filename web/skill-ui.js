@@ -21,7 +21,7 @@ class SkillPanel {
    e.preventDefault();this.open(this.panel.hidden);
   });
  }
- open(show){if(!show){this.selected=false;this.onClose();this.onSelectionChange()}this.panel.hidden=!show;this.toggle.setAttribute('aria-expanded',String(show))}
+ open(show){if(!show){this.selected=false;this.note('已取消未发送的技能选择；已发送的施放结果仍以服务器为准。');this.onClose();this.onSelectionChange()}this.panel.hidden=!show;this.toggle.setAttribute('aria-expanded',String(show))}
  note(message){document.getElementById('skill-self-note').textContent=message}
  paint(world,ready,busy=false){
   if(this.world!==world||!ready){this.selected=false;this.note('满HP施放仍会消耗MP。共享冷却由服务器判定。')}

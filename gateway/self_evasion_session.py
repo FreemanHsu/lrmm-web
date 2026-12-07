@@ -307,6 +307,13 @@ class SelfEvasionSession(SkillSession):
             return
         try:
             self._evasion_consistent(operation)
+            if (alarm['caster_kind'] == 3 and alarm['target_kind'] == 3
+                    and alarm['target_id'] == operation['pure'].entity_id
+                    and alarm['skill'] == 1 and alarm['raw_result'] == 1):
+                # Original success writes this output; rejection tails remain
+                # unread. Only archive a zero predicate for visual parity.
+                self.emit('self_evasion_visual', request_id=operation['pure'].request_id,
+                          skill=1, level=1, zero_value=packet[6:8] == b'\0\0')
             outcome = operation['pure'].observe_alarm(alarm, self.skill_rx_seq)
             if operation['pure'].success_observed:
                 self.skill_cooldown_until = max(self.skill_cooldown_until,

@@ -66,3 +66,7 @@ T444生产效果状态已接bfa2ffd：66完整尾表与45权威增删、断线�
 T444接线前默认回归基线a8b3bc4：3605 Python中排队治疗测试7子项失败，定位为fixture只绑定公开方法而漏绑新增私有helper；补绑定后原5项锁/零写断言通过。初轮不能记全通过，接线后再跑完整回归。默认Node/地图/轨迹单独全部通过，没有资源缺失跳过（日志skip字样为像素语义测试名称）。原日志`var/t444-default-before-cast-01.log`、`var/t444-queued-guard-fix.log`、`var/t444-default-node-01.log`。T447基线a8b3bc4，生成资源仅其独立var目录，不写主cache；task tree `/Users/jun/.codex/worktrees/t447/lrmm-web`。
 
 T445原16a9b00已审查集成21f8912，T446原d4d12ea已集成6e24a76，二者停写、保留待闭环验收；root公共API/状态/SSE/正常I入口与共享锁接线中。T447独立表现资源仍活跃，T448新上下文只读复核会话。尚无新实服cast。
+
+T444接线后基线0a9d267：3669 Python/110.334秒全部通过；Node首轮装备paint-group fixture缺新增SelfEvasionUI实例，root补真实实例并增加回避flight共享门禁断言，两相关fixture同步修正。随后默认Node/地图/轨迹用sh -eu独立全部通过，无资源跳过；新增22 UI组及effects transport另通过。原源/6项资源检查通过，主cache两新生成文件与T447原产物字节一致并先行归档到var/milestone-archives/t444/t447/assets。见evidence/t444-wired-offline.json。当前T449表现模块、T450正常页面合成浏览器、T451有限真实驱动三个隔离agent活跃；root独占实服，尚未施放。
+
+T450正常Chrome03合成六组通过，发现并修复heal选择未及时更新兄弟按钮（root0f53d71）；原01失败保留，02放宽可见断言只诊断，03严格通过。root另修关闭I后heal旧选择文案。T449表现模块fedce64已集成c28b02d，20组含真实pin资源检查主验；目前root已把原ef413/WAV88接地图、动作、声音开关、移动取消姿态和连接失效清理，正在对新公共接线做浏览器回归。成功99尾只记录零值布尔诊断，不暴露未初始化拒绝值；65会话API项通过，新增测试首轮错用了wire帧而非事件容器的fixture错误已修并保留日志。

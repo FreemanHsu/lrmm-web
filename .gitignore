@@ -55,3 +55,4 @@ web/*
 !web/pet-revive-scroll-ui.js
 
 !web/self-evasion-ui.js
+!web/self-evasion-presentation.js

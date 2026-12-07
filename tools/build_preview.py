@@ -21,6 +21,8 @@ if __name__ == '__main__':
     build_npc_assets(CLIENT, OUT)
     from build_selfheal_assets import build_selfheal_assets
     build_selfheal_assets(CLIENT, OUT/'selfheal')
+    from build_evasion_assets import build_evasion_assets
+    build_evasion_assets(CLIENT, OUT/'evasion')
     from build_character_creation_preview import build_character_creation_preview
     from build_character_name_policy import build_policy
     build_character_creation_preview(CLIENT, OUT/'character-creation')

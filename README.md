@@ -118,3 +118,5 @@ LRMM_CLIENT_ROOT=/path/to/original-client .venv/bin/python -B -m unittest discov
 完整build_preview已包含两步。名称当前仅支持已核验ASCII字母数字子集，完整原版名称输入仍在实现。
 
 “宠物复活服务”窗口可选择当前地图的已核验服务，查询费率并关闭窗口。当前仅接入057地图的两个“合成助手”和“恢复宠物”；具体目标必须在服务器可见范围内。此窗口尚不提供选择宠物、扣款或实际复活，查询和关闭不会消耗金币。原图像资源及真实服务回复验收状态见功能矩阵。
+
+回避术（固定1级自用）原表现缓存可独立重建：`python3 -B tools/build_evasion_assets.py --client-root /path/to/original-client --output-dir web/evasion`。总构建也包含此项；原稀疏RGB565写入和0088.wav由源指纹校验，不改原文件。功能/实服验收状态仍以docs/FEATURES.md与CURRENT.md为准。

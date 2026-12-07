@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build only pinned skill1/lv1 self-cast resources into var/t447-evasion."""
+"""Build only pinned skill1/lv1 self-cast resources into an isolated build or the production evasion cache."""
 import argparse
 import hashlib
 import io
@@ -89,7 +89,8 @@ def javascript(pack):
 def build_evasion_assets(client_root, output_dir):
     source, output = Path(client_root).resolve(), Path(output_dir).resolve()
     isolated = ROOT.resolve() / 'var/t447-evasion'
-    require(output.is_relative_to(isolated), 'Output must be under this checkout var/t447-evasion')
+    require(output.is_relative_to(isolated) or output == ROOT.resolve() / 'web/evasion',
+            'Output must be under this checkout var/t447-evasion or exactly web/evasion')
     require(not output.is_relative_to(source) and not source.is_relative_to(output), 'Output overlaps source')
     for name in ('evasion-assets.js', '0088.wav'):
         path = output / name

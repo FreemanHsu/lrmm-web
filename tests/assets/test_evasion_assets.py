@@ -103,7 +103,7 @@ class EvasionTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256((out / name).read_bytes()).hexdigest(), expected)
         self.assertEqual((out / '0088.wav').read_bytes(), self.wav)
         self.assertEqual((out / 'evasion-assets.js').read_text(), javascript(self.pack))
-        for path in [ROOT / 'web/evasion', self.base / '../../../../escape', CLIENT]:
+        for path in [ROOT / 'web/not-evasion', self.base / '../../../../escape', CLIENT]:
             with self.assertRaises(FormatError):
                 build_evasion_assets(CLIENT, path)
         link = self.base / 'escape-link'
