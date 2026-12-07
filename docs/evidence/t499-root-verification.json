@@ -1,0 +1,44 @@
+{
+  "status": "verified_normal_quantity_roundtrip",
+  "source_commit": "f35fd8b2bd987b7fd8e59834a70f906688f3ab50",
+  "source_files": 246,
+  "tracked_git_files": 184,
+  "loaded_gateway_files": 98,
+  "http_files": 76,
+  "all_current_git_loaded_http_bytes_verified": true,
+  "report_sha256": "f1bfd1d172dab95e4dfe5c19da180a501eceea68afa0ea8fd00a62600afec884",
+  "files_sha256": {
+    "deposit2-confirmed.png": "540c7b2280ea45f85a20d595efa1d470adb5993c0331b6111a108ec4e6cf2fab",
+    "withdraw4-confirmed.png": "1f2ff87375156d90079bfd058974cc0d6f5b62ce22d4c3f7dd0ef43ae26684e5",
+    "report.json": "f1bfd1d172dab95e4dfe5c19da180a501eceea68afa0ea8fd00a62600afec884",
+    "01-arrival.png": "e7c4c5d9b50930946bdc87f5f843d64e9952771f05f4482a9e85e04d223256fe",
+    "withdraw1-confirmed.png": "df150a70b3127fc096299724b0c73c835160b0e451c83f12b6dab8049fd61526",
+    "deposit3-confirmed.png": "c4c75ea62b3c9ac096015631e53f83f5380b5fc622c1bfff23b7a127728b022d"
+  },
+  "epoch": 122,
+  "offline_epoch": 123,
+  "normal_close": {
+    "epoch": 122,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "gold": 9000,
+  "bag2_8115": 10,
+  "store_items": {},
+  "stored_gold": 4200000000,
+  "quantities": [
+    2,
+    3,
+    1,
+    4
+  ],
+  "screenshots_reviewed": 5,
+  "limits": [
+    "normal same-session UI/refresh only; not economic disconnect or SQL",
+    "scene still contains known temporary NPC placeholders; full visual parity not accepted"
+  ]
+}
