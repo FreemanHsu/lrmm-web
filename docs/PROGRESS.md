@@ -458,3 +458,5 @@ T532/T534存档基线子里程碑验收后，两任务树/临时分支/附件已
 2026-12-08：T538/b3b4574实际一次九SELECT已补齐T535存入恢复后存档；五原口袋行保持、目标serial7716543578150952972从口袋5→库0、全部六serial集合和角色serial不变。59源+20守卫根核，正常consolelogout/session85119退出0，当前offline142不变。旧deposit收据仍单证未确认，不由SQL补ACK；不宣称全成长/时效/原子性。
 
 存入恢复及后态serial存档子里程碑结束：T535/T538两树、临时分支和附件按补丁等价/原件归档/无独有产物/verified bundle规则清理；保留T539活跃树、main和主集成，evidence/t535-538-worktree-cleanup.json。
+
+2026-12-08：T539/f157f62真实取回单证恢复通过：143新03源→实际67目的后seq19/barrier18 cut，144六宠+新08空库；非目标完整public相同，旧receipt单证未决且3.2s无重发。140源根核、实际packet白名单通过，正常close144/offline145，wrapper3207退出0/五端口free。后态SQL/serial尚待，T540独审进行，不借T538前态存档完成本次后态。

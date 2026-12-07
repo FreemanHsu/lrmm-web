@@ -42,3 +42,11 @@ T536/894a90b已接U背包/T宠物快捷入口，依据原help/h004，复用现�
 T538 3c330c0→b3b4574已主审集成，13专项+实际预检/九SELECT+serial连续性通过，已停工待本存入恢复/保存里程碑清理。T535/T538树/临时分支/附件已核等价、归档verified bundle后清理，evidence/t535-538-worktree-cleanup.json；T539仍离线实施保留。当前offline142未改变。
 
 最近清理：T535/T538两树/两临时分支/附件已清，原报告/cut/events/SQL与独审均先归档，完整补丁等价和无独有产物、bundle验证通过。当前仅主库与活跃T539工作树，main与主集成保留。
+
+## 最新T539真实取回恢复：offline145（取代142）
+
+source f157f6275ac801614994bb879012f9e4992050b8；143唯一新withdraw UUID baad66be-c3e4-4e75-b9e8-7831e691ba6e已执行不可重发。新08/03原文2:0来源，生产67(1:5)后seq19/barrier18 cut、source=false/destination=true pending，目的除地址与96=40外其余严格；没有分派F80700。144唯一自动重入新66/六67/68、新08空库；新目标raw96回0且与源非地址118B全同，余五完整pet行及所有非目标public完全相同。旧receipt保持unconfirmed/prior_session，3232.828ms无重发；F7仅2open+1detail+1withdraw/69×2。raw诊断已限定66/67/68/F8/91，其它消息仅opcode/size/seq/阶段，修复在实服前完成。
+
+正常close144/offline145/retry1、zerozone、registry145ready，wrapper3207退出0清自有forward，五portsfree，无HTTP/在线/SQL，lease released。当前slot2六口袋0..5，目标宠5 resource278/lv35/variant1回口袋，仓库pets/items均空60/60；P9100/S4199999900及其余资产保持。完整before_normal_close在evidence/t539-pet-withdraw-recovery-01/report.json，最新terminal evidence/t539-offline-final-state.json。旧142/139不是下一前态。
+
+root140源/current/Git、实际03/67/入口分流/全部资产/旧收据与正常close核验通过，tools/review_storage_pet_withdraw_recovery.py及t539-root-verification；T540独立复核进行。取回后SQL/永久serial连续性仍待，T538只证明取回前store0。T53954fc452→f157f62已集成，root25专项/预检通过、实际通过；停工树保留至取回恢复与存档里程碑。下一有限任务绑定145和已存在T539/T538证据，用九SELECT核最终六宠/空库及serial回迁，不重发经济操作。
