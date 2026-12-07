@@ -29,6 +29,8 @@ class Guest:
         self.cwd, self.created, self.removed = '/', False, False
         self.status, self.cleanup_error = status, cleanup_error
         self.kills = []
+        self.child_actions = []
+        self.fork_result, self.child_branch = 4242, False
         rows = []
         for mode, cw in enumerate(runner.CONTROL_WORDS):
             block = bytearray()
@@ -86,7 +88,8 @@ class Guest:
 
     def fork(self):
         self.files[DIRECTORY + '/output'] = self.output
-        return 4242
+        self.child_branch = self.fork_result == 0
+        return self.fork_result
 
     def kill(self, pid, sig):
         assert pid == 4242 and sig == 9
@@ -102,12 +105,29 @@ class Guest:
         assert path == DIRECTORY
         self.removed = True
 
-    def run(self):
+    def run(self, child_mode=False, resource_missing=False):
+        class ImageReplaced(BaseException): pass
+        class ChildStopped(BaseException): pass
+        def execve(path, argv, env):
+            self.child_actions.append(('execve', path, argv, env))
+            raise ImageReplaced()
+        def stopped(code):
+            self.child_actions.append(('exit', code))
+            raise ChildStopped()
+        self.fork_result = 0 if child_mode else 4242
+        self.os.execve = execve
+        self.os._exit = stopped
+        self.os.dup2 = lambda fd, target: self.child_actions.append(('dup2', fd, target))
+        self.os.close = lambda fd: self.child_actions.append(('close', fd)) if self.child_branch else None
         modules = {'sys': SimpleNamespace(stdout=self.stdout, exc_info=sys.exc_info),
                    'posix': self.os,
                    'time': SimpleNamespace(time=lambda: 10, sleep=lambda seconds: None),
-                   'struct': SimpleNamespace(unpack=lambda fmt, data: struct.unpack(fmt, data.encode('latin1')))}
+                   'struct': SimpleNamespace(unpack=lambda fmt, data: struct.unpack(fmt, data.encode('latin1'))),
+                   'resource': SimpleNamespace(RLIMIT_CORE=4, RLIMIT_CPU=0, RLIMIT_FSIZE=1,
+                       setrlimit=lambda kind, values: self.child_actions.append(('limit', kind, values)))}
         def imported(name, *args, **kwargs):
+            if name == 'resource' and resource_missing:
+                raise ImportError('Synthetic missing resource')
             assert name in modules, name
             return modules[name]
         import builtins
@@ -216,7 +236,23 @@ class RunnerTests(unittest.TestCase):
         self.assertFalse(any(isinstance(node, ast.Try) and node.handlers and node.finalbody for node in ast.walk(tree)))
         self.assertNotIn('/proc', runner.GUEST_BODY)
         self.assertNotIn('ZoneServer', runner.GUEST_BODY)
-        self.assertIn('ulimit -t 20 && ulimit -f 13312', runner.GUEST_BODY)
+        self.assertIn('resource.RLIMIT_FSIZE,(13631488,13631488)', runner.GUEST_BODY)
+        self.assertNotIn('/bin/sh', runner.GUEST_BODY)
+
+    def test_owned_child_limits_precede_fixed_exec_and_missing_resource_refuses(self):
+        guest = Guest()
+        guest.run(child_mode=True)
+        self.assertEqual(guest.child_actions, [
+            ('limit', 4, (0, 0)), ('limit', 0, (20, 20)),
+            ('limit', 1, (13631488, 13631488)),
+            ('dup2', 4, 1), ('dup2', 4, 2), ('close', 4),
+            ('execve', DIRECTORY+'/probe', [DIRECTORY+'/probe'], {'LC_ALL': 'C'})])
+        missing = Guest()
+        missing.run(child_mode=True, resource_missing=True)
+        self.assertEqual(missing.child_actions, [('exit', 125)])
+        result = runner.parse_records(['T338_META\tchild\t1\t1\t32000\t0\t1\t0'])
+        self.assertTrue(result['child_resource_unavailable'])
+        self.assertTrue(result['probe_not_executed'])
 
     def test_explicit_retry_and_null_world(self):
         expected = runner.expected_offline(32, 31, 1)

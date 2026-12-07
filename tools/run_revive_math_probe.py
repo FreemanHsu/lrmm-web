@@ -35,7 +35,7 @@ def profile():
     return value
 
 
-# Python 2.4 compatible. Only sys, posix, time and struct; no source generated.
+# Python 2.4 compatible. Standard resource is imported only in the owned child.
 # The manifest is generated from the one hash-pinned T335 profile, never CLI.
 GUEST_BODY = r'''
 import sys
@@ -106,12 +106,16 @@ try:
   except:
    os.close(out);raise
   if child==0:
+   try:import resource
+   except Exception:os._exit(125)
    try:
+    resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+    resource.setrlimit(resource.RLIMIT_CPU,(20,20))
+    resource.setrlimit(resource.RLIMIT_FSIZE,(13631488,13631488))
     os.dup2(out,1);os.dup2(out,2)
     if out>2:os.close(out)
-    # Limits inherited only by this owned child. No unbounded core files.
-    os.execve('/bin/sh',['sh','-c','ulimit -c 0 && ulimit -t 20 && ulimit -f 13312 && exec ./probe'],{'PATH':'/bin:/usr/bin','LC_ALL':'C'})
-   except:os._exit(126)
+    os.execve(DIRECTORY+'/probe',[DIRECTORY+'/probe'],{'LC_ALL':'C'})
+   except Exception:os._exit(126)
   os.close(out)
   while True:
    got,status=os.waitpid(child,1)
@@ -346,6 +350,9 @@ def parse_records(lines):
     stage, created, waited, code, timeout, cleanup, success = match.groups()
     result = dict(guest_stage=stage, guest_directory_created=created == '1',
                   child_reaped=waited == '1', child_wait_status=int(code),
+                  child_resource_unavailable=int(code) == (125 << 8),
+                  probe_not_executed=True if int(code) in (125 << 8, 126 << 8)
+                    else False if int(code) == 0 else None,
                   child_wall_timeout=timeout == '1', guest_cleanup_confirmed=cleanup == '1',
                   guest_probe_complete=success == '1')
     require((waited == '1') == (int(code) >= 0), 'Wait status')
@@ -566,12 +573,14 @@ def main(argv=None):
         sources = source_fingerprints()
         require(prior.source_digest(sources) == args.source_digest, 'Source digest')
         import secrets
-        guest = build_guest(secrets.token_hex(16))
+        nonce = secrets.token_hex(16)
+        guest = build_guest(nonce)
     except Exception:
         print(json.dumps(dict(status='refused', error='preflight_failed'))); return 1
     result = dict(tool='T338', status='running', game_actions=False, database_access=False,
                   service_process_access=False, maximum_console_logins=1,
                   profile_sha256=PROFILE_SHA256, elf_sha256=profile()['elf_sha256'],
+                  guest_directory='/tmp/lrmm-t338-' + nonce,
                   libm_sha256=LIBM[2], control_words=list(CONTROL_WORDS),
                   execution_limits=dict(child_cpu_seconds=20, child_wall_seconds=30,
                     child_file_limit_max_bytes=13631488, parse_wall_seconds=20,
