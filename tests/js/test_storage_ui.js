@@ -30,5 +30,12 @@ function fixture(){
  const id=f.calls[0].body.request_id;f.ui.event({type:'storage_operation',epoch:4,operation:{kind:'storage_item',request_id:id,epoch:4,status:'confirmed'}});f.calls[0].reject(Error('late economic error'));await p;assert.equal(f.ui.operation.status,'confirmed');assert.equal(f.refreshes,0);assert.equal(f.ui.operationFlight,null);
  f.ui.event({type:'storage_operation',epoch:4,operation:{kind:'storage_item',request_id:id,epoch:4,status:'pending'}});assert.equal(f.ui.operation.status,'confirmed');
  f=fixture();f.world.player={gold:9000};const purchase=f.flow({npc_key:'5:7',resource:84,quote:{request_id:'quote',current_state:0,price:1000}});Object.assign(purchase.state.catalog,{unowned:1,item_capacity:0,pet_capacity:0});f.event(purchase);f.ui.preview('purchase');assert.ok(f.ui.choice);f.world.player.gold=8999;await f.ui.confirm();assert.equal(f.calls.length,0,'changed balance invalidates preview');
+ f=fixture();const expanded=f.flow({npc_key:'5:7',resource:84});Object.assign(expanded.state,{epoch:4});Object.assign(expanded.state.catalog,{item_capacity:50,pet_capacity:50});
+ const paid={kind:'storage_purchase',request_id:'paid',status:'confirmed',epoch:4,npc_key:'5:7',npc_resource:84,catalog_before:{item_capacity:40,pet_capacity:40}};
+ f.ui.selected=null;f.ui.sync({world:f.world,storage_capabilities:f.ui.capabilities,storage_session:expanded,storage_purchase_operation:paid});
+ assert.equal(f.ui.selected,'5:7');assert.equal(f.nodes.get('storage-status').textContent,'仓库目录已同步。');assert.match(f.nodes.get('storage-operation-status').textContent,/当前容量已同步/);assert.equal(f.calls.length,0,'restore display sends nothing');
+ expanded.state.complete=false;f.ui.paint();assert.match(f.nodes.get('storage-operation-status').textContent,/请重新打开/);
+ expanded.state.complete=true;f.ui.operation={...paid,prior_session:true};f.ui.paint();assert.doesNotMatch(f.nodes.get('storage-operation-status').textContent,/当前容量已同步/);
+ f.ui.operation=paid;expanded.state.epoch=3;f.ui.paint();assert.doesNotMatch(f.nodes.get('storage-operation-status').textContent,/当前容量已同步/);
  console.log('PASS storage UI: pending lock, explicit close, SSE/HTTP ordering, unknown/no retry, refusal, detail revision and old epoch');
 })().catch(e=>{console.error(e);process.exitCode=1});

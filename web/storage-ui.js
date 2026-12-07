@@ -17,6 +17,9 @@ class StorageUI {
  clear(){this.version++;this.world=null;this.flow={};this.capabilities={};this.selected=null;this.flight=null;this.uncertain=false;this.choice=null;this.operationFlight=null;this.operation=null;this.note='靠近仓库管理员后打开仓库。';this.paint()}
  sync(state){
   const old=this.operationFlight;this.version++;this.world=state.world;this.flow=state.storage_session||{};this.capabilities=state.storage_capabilities||{};this.flight=null;this.uncertain=false;this.choice=null;
+  this.note='';
+  const bound=this.world?.entities?.[this.flow.npc_key];
+  if(!this.supported(this.world?.entities?.[this.selected])&&!this.flow.closed&&this.supported(bound)&&bound.resource===this.flow.resource)this.selected=bound.key;
   if(old&&old.epoch!==this.v.live.epoch)this.operationFlight=null;
   const rows=[...(state.storage_operations||[]),...(state.storage_purchase_operations||[])];
   const own=old&&rows.find(r=>r.request_id===old.id&&r.epoch===old.epoch&&!r.prior_session);
@@ -138,7 +141,8 @@ class StorageUI {
   $('storage-confirm-text').textContent=this.choice?(this.choice.kind==='purchase'?`确认支付 ${this.choice.body.expected_quote.price} GP 开通／扩容仓库？`:`确认${this.choice.kind==='deposit'?'存入':'取回'} 1 件${this.itemName(this.choice.body.expected_source.item)}？`):'';
   $('storage-confirm').disabled=!this.choice||!!this.operationFlight||!!this.gate();$('storage-cancel').disabled=!!this.operationFlight;
   const op=this.operation;
-  $('storage-operation-status').textContent=(op?.prior_session?'上次操作记录：':'')+(this.operationFlight?'等待服务器结果；不会重复发送。':op?({pending:'等待服务器结果。',confirmed:op.kind==='storage_purchase'?'开通／扩容扣款已确认，请重新打开仓库读取新容量。':'仓库与背包变更已确认。',rejected:'服务器拒绝本次操作。',unconfirmed:'操作结果未明，请重新进入后核对资产；不会重发。',conflict:'资产结果不一致，正在重新同步；不会重发。'}[op.status]||''):'');
+  const capacityRead=op?.kind==='storage_purchase'&&!op.prior_session&&op.epoch===this.v.live.epoch&&s?.epoch===op.epoch&&s.complete&&f.npc_key===op.npc_key&&f.resource===op.npc_resource&&c.item_capacity>op.catalog_before?.item_capacity&&c.pet_capacity>op.catalog_before?.pet_capacity;
+  $('storage-operation-status').textContent=(op?.prior_session?'上次操作记录：':'')+(this.operationFlight?'等待服务器结果；不会重复发送。':op?({pending:'等待服务器结果。',confirmed:op.kind==='storage_purchase'?(capacityRead?'开通／扩容扣款已确认；当前容量已同步。':'开通／扩容扣款已确认，请重新打开仓库读取新容量。'):'仓库与背包变更已确认。',rejected:'服务器拒绝本次操作。',unconfirmed:'操作结果未明，请重新进入后核对资产；不会重发。',conflict:'资产结果不一致，正在重新同步；不会重发。'}[op.status]||''):'');
  }
 }
 root.StorageUI=StorageUI;

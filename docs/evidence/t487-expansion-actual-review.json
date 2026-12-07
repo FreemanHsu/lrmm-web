@@ -1,0 +1,25 @@
+{
+  "task": "T487",
+  "accepted": true,
+  "scope": "T483-02 normal browser40to50 expansion",
+  "source_commit": "2d86cee681edcbb96994ac9dac40acdda01b4a5a",
+  "report_sha256": "409870810fec728ca79d14ff46740f1b49b5ef13c02041f9ff6a80cf7ff074fd",
+  "verified": [
+    "242source/180Git/98loaded/78HTTP/fiveimages and canonical digest",
+    "5normalcanvas, player75x5/pet76x15, actual target144,127 and pets145,126/146,126/147,126; public.cell remains entry170,119",
+    "21public/UI snapshots:20bag/11equipment/8pets/18skills/SP90/quest169 preserved; only500000GP plus three active pets naturalHP/MP and projection metadata",
+    "unique3d3c2e79-9a7e-4061-8673-e620d0f443fc, F803old40 plusBE confirmed, explicit08new50, storedgold4200000000 and emptyitems/pets",
+    "cancelPOST9to9, reloadPOST11to11/sameepoch115/transport, localclosezero business, normalclose115/offline116"
+  ],
+  "offline_assertions": 23,
+  "nonblocking_findings": [
+    "refresh NPC selection/note not restored",
+    "receipt still says reopen after new50 observed"
+  ],
+  "limits": [
+    "noSQL durability",
+    "noexpansion disconnect recovery",
+    "nocrash/atomicity/raworder orallwarehouseclaim"
+  ],
+  "read_only": true
+}
