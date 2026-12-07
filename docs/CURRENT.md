@@ -26,4 +26,6 @@ arlen1707 slot0：最新120，111/[144,127]、lv200、GP4169224835；20bag/11equ
 
 数量存取：已接通8115普通数量UI、可信配置/模型/会话。准备正常Chrome专用slot2拆量存入、追加合并、部分取回及全取恢复原数量，逐次双域结果与总量/槽位/非目标资产核对，取消/非法输入/刷新零重发；随后相关断线和保存。原5904单件保持。root调度实际操作，短期agent仅离线有限driver/独审。
 
-每里程碑核验子任务停写、完整binary补丁等价、无未保存独有成果，必要证据与verified bundle先归档再清临时树/分支/附件；保留main、主集成、活跃/待验收/用户成果。T489/T493/T494/T495本批准备安全清理，未执行前不得标已删除。整体其它系统范围见FEATURES，未完成不移出目标。
+每里程碑核验子任务停写、完整binary补丁等价、无未保存独有成果，必要证据与verified bundle先归档再清临时树/分支/附件；保留main、主集成、活跃/待验收/用户成果。T489/T493/T494/T495四树/临时分支/附件已清，完整patch等价与verified bundle见evidence/t489-498-worktree-cleanup.json；保留main/主集成和新活跃T499。整体其它系统范围见FEATURES，未完成不移出目标。
+
+活跃T499：树/Users/jun/.codex/worktrees/t499/lrmm-web，branch codex/t499-storage-stack-browser，base6223ed8，仅三个新driver/test/task文件，离线准备slot2正常Chrome四次数量存取(2存/3追加/1取/4全取)，无购买/消耗。T500仅只读离线复核生产整合，无文件归属和实服权。root正在执行默认无联网回归var/t496-default-regression.log；结束前不称通过。
