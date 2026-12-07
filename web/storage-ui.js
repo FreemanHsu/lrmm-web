@@ -61,7 +61,7 @@ class StorageUI {
    const next=latest.find(op=>!op.prior_session&&op.epoch===this.v.live.epoch&&op.status==='pending')||latest.find(op=>!op.prior_session&&op.epoch===this.v.live.epoch&&['unconfirmed','conflict'].includes(op.status))||latest[0]||null;
    const terminal=['storage_gold','storage_pet'].includes(next?.kind)&&this.operation?.request_id===next.request_id&&this.operation.status!=='pending'&&!next.prior_session&&this.operation.epoch===next.epoch;
    if(!terminal){
-    if(next?.kind==='storage_pet'&&!next.prior_session)this.receipt(next);
+    if(next?.kind==='storage_pet'&&!next.prior_session)this.receipt(next,true);
     else if(this.operation&&!this.operation.prior_session&&this.operation.epoch===this.v.live.epoch&&['pending','unconfirmed','conflict'].includes(this.operation.status)){
      // A snapshot without this result cannot turn a single observation into success.
      if(next)this.receipt(next);
@@ -90,13 +90,18 @@ class StorageUI {
   if(flight&&(op.request_id!==flight.id||op.kind!==flight.kind))return;
   if(['storage_gold','storage_pet'].includes(op.kind)){
    const body=flight?.body;
-   if(op.session_id!==(body?.session_id??this.flow.session_id)||op.generation!==(body?.generation??this.flow.generation))return;
+   if(flight&&(op.session_id!==body?.session_id||op.generation!==body?.generation))return;
    const outsideWindow=op.session_id!==this.flow.session_id||op.generation!==this.flow.generation||op.status==='confirmed'&&this.flow.closed;
    // Only full snapshot history can settle this exact old flight after another
    // tab reopens the warehouse. Live events keep their current-window guard.
    const refusal=op.status==='rejected'&&(op.kind==='storage_pet'?[2,3,4,5,6].includes(op.raw_result)&&op.source_observed===false&&op.destination_observed===false:[2,3,4,9].includes(op.raw_result)&&op.gold_observed===false&&op.stored_gold_observed===false);
    const history=outsideWindow&&fromSnapshot&&flight&&flight.epoch===op.epoch&&(op.status==='confirmed'||refusal);
-   if(outsideWindow&&!history)return;
+   // A fresh tab can show the authoritative completed receipt from an earlier
+   // warehouse opening. It must never displace an unresolved local operation.
+   const restored=op.kind==='storage_pet'&&outsideWindow&&fromSnapshot&&!flight&&!this.operation&&
+    (op.status==='confirmed'||refusal)&&Number.isInteger(op.generation)&&op.generation<this.flow.generation&&
+    op.npc_key===this.flow.npc_key&&op.npc_resource===this.flow.resource;
+   if(outsideWindow&&!history&&!restored)return;
    if(history&&(op.revision!==body.revision||op.npc_key!==flight.npc_key||op.npc_resource!==flight.npc_resource))return;
    if(op.kind==='storage_gold'&&body&&(op.direction!==body.direction||op.amount!==body.amount||op.gold_before!==body.expected_gold||op.stored_gold_before!==body.expected_stored_gold))return;
    if(op.kind==='storage_pet'){

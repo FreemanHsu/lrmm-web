@@ -107,6 +107,24 @@ function fixture(){
  // New epoch/session/connection generation isolate late HTTP as well as SSE.
  for(const mutate of [f=>f.live.generation++,f=>{f.flow.session_id='reopened';f.flow.generation++}]){f=fixture();f.ui.tabs.pets.onclick();f.click('deposit');p=f.confirm();const old=f.receipt('confirmed');mutate(f);if(f.flow.generation>1)f.event(old);f.calls[0].reject(Object.assign(Error('old HTTP'),{serverRejected:true}));await p;assert.ok(f.ui.operationFlight);assert.equal(f.refreshes,0)}
  f=fixture();f.ui.tabs.pets.onclick();f.click('deposit');p=f.confirm();const old=f.receipt('confirmed');f.live.epoch=5;f.live.generation++;f.flow.state.epoch=5;f.ui.sync(f.state);f.click('deposit');const next=f.confirm();f.event(old);f.calls[0].reject(Object.assign(Error('old HTTP'),{serverRejected:true}));await p;assert.equal(f.ui.operationFlight.id,f.calls[1].body.request_id);f.event(f.receipt('confirmed'));f.calls[1].resolve({});await next;
+ // Actual T531 hard reload: current directory generation3, confirmed withdrawal
+ // generation2. Replay is offline and does not change the original failed run.
+ const actualReport=JSON.parse(fs.readFileSync('docs/evidence/t531-pet-live-01/report.json','utf8'));
+ assert.equal(actualReport.status,'failed');assert.equal(actualReport.failed_stage,'refresh');
+ const actualState=actualReport.steps.filter(row=>row.step==='open').at(-1).state;
+ f=fixture();f.live.epoch=actualState.epoch;f.ui.sync(actualState);
+ assert.equal(f.ui.operation.request_id,actualState.storage_pet_operation.request_id);
+ assert.equal(f.ui.operation.status,'confirmed');assert.equal(f.ui.busy,false);
+ assert.match(f.nodes.get('storage-operation-status').textContent,/当前仓库目录已同步/);
+ assert.equal(f.calls.length,0);assert.equal(f.serial,0);
+ for(const change of [{source_observed:false},{destination_observed:false},{generation:actualState.storage_session.generation+1},{npc_key:'5:63'},{status:'unconfirmed'},{status:'conflict'}]){
+  f=fixture();f.live.epoch=actualState.epoch;f.ui.sync({...actualState,storage_pet_operation:{...actualState.storage_pet_operation,...change}});
+  assert.equal(f.ui.operation,null,'invalid old-window history must not settle a new tab');
+ }
+ f=fixture();f.live.epoch=actualState.epoch;f.ui.flow=actualState.storage_session;
+ f.event(actualState.storage_pet_operation);assert.equal(f.ui.operation,null,'late SSE cannot use snapshot-only restoration');
+ const pending={...actualState.storage_pet_operation,request_id:'actual-replay-B',session_id:actualState.storage_session.session_id,generation:actualState.storage_session.generation,status:'pending',source_observed:false,destination_observed:false};
+ f.ui.sync({...actualState,storage_pet_operation:pending});assert.equal(f.ui.operation.request_id,pending.request_id);assert.ok(f.ui.busy);assert.equal(f.calls.length,0);
  // Snapshot-only hard reload produces no request, UUID, or locally invented raw record.
  f=fixture();f.ui.sync(f.state);assert.equal(f.calls.length,0);assert.equal(f.serial,0);assert.equal(f.world.pets['1:5'].record_hex,pet(1,5).record_hex);
  console.log('PASS storage pet UI: normal tabs/buttons, both exact payloads, zero-POST cancel, raw/detail refresh, variant1, unsupported assets, context invalidation, dual evidence, all-economic two-tab pending, old HTTP/SSE and unknown recovery');

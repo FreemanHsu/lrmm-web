@@ -1,0 +1,47 @@
+{
+  "status": "accepted_actual_roundtrip_limited_refresh_receipt_defect",
+  "report_sha256": "d9b16e7ef94a371fa380b9e5ebf6bc0a1236554f68a3ba0ec2d7c0aa59d140db",
+  "original_report_status": "failed",
+  "source_commit": "16f7af5aec83c459ef56c9c067c66e59295745d0",
+  "actual_game_server": true,
+  "actual_browser": true,
+  "source_count": 263,
+  "git_count": 201,
+  "loaded_git_count": 102,
+  "http_source_count": 76,
+  "fresh_epoch": 138,
+  "deposit_dual_verified": true,
+  "withdraw_dual_verified": true,
+  "final_pet_slot": 5,
+  "final_stored_pets": {},
+  "gold": 9100,
+  "stored_gold": 4199999900,
+  "packet_time_observed_change": {
+    "original_record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000100003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+    "actual_record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000100003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0280000000000000000000000000000000000000000000000",
+    "differing_offsets": [
+      96
+    ],
+    "address_offsets": [],
+    "packet_time_offsets": [
+      96
+    ],
+    "excluded_packet_time_range": [
+      96,
+      100
+    ],
+    "full120_equal": false
+  },
+  "hard_reload_actual_assets_same": true,
+  "hard_reload_three_gets_observed": true,
+  "hard_reload_history_display_failed": true,
+  "no_economic_replay": true,
+  "normal_close_epoch": 138,
+  "offline_epoch": 139,
+  "persistence_sql_verified": false,
+  "limits": [
+    "Raw96..99 retained and compared separately; remaining nonaddress bytes and business fields unchanged.",
+    "Original report remains failed due missing old-generation terminal receipt after hardreload. Root UI fix is separately verified with exact captured snapshot replay; no repeated economic operation for display repair.",
+    "No intentional single-evidence recovery or SQL acceptance from this normal pair."
+  ]
+}

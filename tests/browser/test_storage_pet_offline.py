@@ -288,6 +288,24 @@ def scenarios(page, out, report):
     require(page.locator('#storage-content').is_hidden(), 'phase clears interaction')
     require(len(requests)==before+1, 'phase cleanup no economic request')
     report['checks'].append('Local fold zero POST keeps pending; explicit close hides without settling; unknown protected; phase clears context without resend')
+    # Replay the exact captured T531 hardreload snapshot offline. This does not
+    # promote its failed live report or send another real economic action.
+    replay_path=ROOT/'docs/evidence/t531-pet-live-01/report.json'
+    replay_bytes=replay_path.read_bytes()
+    require(digest(replay_bytes)=='d9b16e7ef94a371fa380b9e5ebf6bc0a1236554f68a3ba0ec2d7c0aa59d140db','fixed real snapshot')
+    replay=json.loads(replay_bytes)
+    actual=[row['state'] for row in replay['steps'] if row['step']=='open'][-1]
+    before=len(requests)
+    page.evaluate('(state)=>__t526.snapshot(state)',actual)
+    check('storageUI.operation?.status==="confirmed" && !storageUI.busy')
+    require(page.evaluate('storageUI.operation.request_id')==actual['storage_pet_operation']['request_id'],'actual historical receipt restored')
+    require('当前仓库目录已同步' in page.locator('#storage-operation-status').inner_text(),'current directory feedback')
+    if page.locator('#storage-panel').is_hidden():page.locator('[data-panel-target="storage-panel"]').click()
+    page.locator('#storage-tab-pets').click()
+    capture('08-actual138-snapshot-offline-replay.png')
+    require(len(requests)==before,'actual snapshot replay never posts')
+    report['checks'].append('Offline replay of exact T531 epoch138/generation3 snapshot restores generation2 confirmed receipt; zero new POST, original live report stays failed')
+    report['actual_snapshot_replay_sha256']=digest(replay_bytes)
     report['final_synthetic_state'] = page.evaluate('()=>({ready:worldPreview.live.ready,epoch:worldPreview.live.epoch,flow:storageUI.flow,operation:storageUI.operation,forbidden:__t526Forbidden})')
     require(len([r for r in requests if r['path']=='/api/storage/pet'])==5, 'five explicit economic clicks only')
     ids = [r['body']['request_id'] for r in requests if 'request_id' in r['body']]
