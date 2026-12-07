@@ -47,3 +47,12 @@ lease必需owner=root/status=active/character=1707120702/slot=2/current source_c
 `python3 -B -W error -m unittest discover -s tests/unit -p test_quest_collection_live_driver.py -v`：13项纯测试通过，无skip。覆盖80包含stop/3攻击/3拾取/单恢复/UUID与目标不重复；实际entry代次与移动变化；全部角色/原物品/宠物/技能漂移；真实双证/SSE/槽守恒与未知新属性；旧堆全部字段与新68不得补ACK；fresh/历史offline区别；B0 public/attempt自有清理与logout不重发；离线门禁；无怪partial及半血无恢复；三个经验字段精确可见性；禁止raw/API副作用。复用旧T560实际003碰撞只做离线首段试算25,183→37,183，不是新实际移动证据。
 
 未执行Chrome/实服/API/SQL/凭据/registry/config/缓存访问或修改、进程发现与服务控制；仅读取允许的已归档证据/源码，未生成共享地图缓存。没有独有var产物。提交后停工，root集成/有限验收后依里程碑规则核补丁等价、无活跃使用和独有成果，先归档必要实际证据再清理本树/临时分支，不推送、不改main。
+
+
+## T579复核后的有限修正
+
+临发POST门禁现在重新GET当前公开state；ATTACK保持原epoch/key/entry_generation/resource/level/max_hp绑定，并重验当前存活与角色半血门槛，绝不用新target替换原绑定。MOVE核原latest/collision未变及当前健康；PICKUP核当前健康、完整drop代次和实际近距证明。读取失败或任一变化阻断请求并只自有关闭。报告保留紧凑`dispatch_observation`（epoch/retry/phase/HP、目标或drop、latest、collision代次/摘要）；完整before快照仍保留。这是临发公开观察，**与服务器实际处理不原子**，不宣称消除了全部竞态。
+
+20秒攻击预算从点击前开始，HTTP等待消耗同一预算；超时不重新发攻击，也不另起20秒，只按已证明身份关闭。拾取不明若触发生产自动恢复，失败清理仅在已派发同attempt拾取、旧public/attempt/retry、精确last_close、当前online ready、同角色/type/map及单Zone继承全部吻合时关闭一次新连接；不产生第二次显式resync或任何业务重试。自动恢复尚未ready、身份或拓扑不能证明时仍保留root_action_required，交root处理。
+
+修正后16项纯测试通过（1.867秒），新增Mock当前state半血/死亡/换代/resource/epoch/读取失败均零continue，MOVE健康和PICKUP代次变化零continue；模拟HTTP耗时15秒验证总攻击仍20秒；自动恢复关闭及旧close/角色/map/retry/Zone异常拒绝均覆盖。未启动浏览器或服务、未访问实服或共享状态，仍无独有var。

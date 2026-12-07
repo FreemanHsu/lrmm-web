@@ -160,7 +160,8 @@ class DriverTests(unittest.TestCase):
         s['latest'][0]['position_requires_resync']=True
         with self.assertRaises(AssertionError):d.expected_post(d.PICKUP,s,169,body,drop=v)
         e=enemy(s);t=d.target(s,e['key'],[]);self.assertEqual(d.expected_post(d.ATTACK,s,169,{},enemy=t)['actor'],3)
-        e['hp']=29
+        e['hp']=29;d.expected_post(d.ATTACK,s,169,{},enemy=t)
+        e['hp']=0
         with self.assertRaises(AssertionError):d.expected_post(d.ATTACK,s,169,{},enemy=t)
         s['world']['player']['hp']=11
         with self.assertRaises(AssertionError):d.expected_post(d.ATTACK,s,169,{},enemy=t)
@@ -223,6 +224,84 @@ class DriverTests(unittest.TestCase):
             route.request.post_data_json=dict(epoch=169,request_id=str(uuid.uuid4()),expected=r.drop)
             r.guard(route);route.abort.assert_called_once();route.continue_.assert_not_called()
             self.assertEqual(r.report['requests'],[])
+
+    def test_guard_reads_live_state_and_preserves_original_attack_binding(self):
+        mutations=[lambda s:s['world']['player'].update(hp=11),
+            lambda s:s['world']['entities']['4:8'].update(entry_generation=8),
+            lambda s:s['world']['entities']['4:8'].update(resource=149),
+            lambda s:s['world']['entities']['4:8'].update(hp=0),lambda s:s.update(epoch=170)]
+        for mutate in mutations+[None,'read_failure']:
+            with tempfile.TemporaryDirectory() as out:
+                r=run(out);r.budget=started();r.before=state();e=enemy(r.before)
+                r.enemy=d.target(r.before,e['key'],[]);original=deepcopy(r.enemy)
+                r.attack_deadline=d.time.monotonic()+20;r.armed=d.ATTACK
+                current=deepcopy(r.before)
+                if callable(mutate):mutate(current)
+                r.state=Mock(side_effect=RuntimeError('read failed')) if mutate=='read_failure' else Mock(return_value=current)
+                r.frozen=Mock();r.save=Mock();r.safe_save=Mock()
+                route=Mock();route.request.method='POST';route.request.url=d.ORIGIN+d.ATTACK
+                route.request.post_data_json=dict(epoch=169,target='4:8',actor=3)
+                r.guard(route);r.state.assert_called_once();self.assertEqual(r.enemy,original)
+                if mutate is None:
+                    route.continue_.assert_called_once();route.abort.assert_not_called()
+                    observed=r.report['requests'][0]['dispatch_observation']
+                    self.assertEqual(observed['player']['hp'],current['world']['player']['hp'])
+                    self.assertEqual(observed['target']['entry_generation'],original['entry_generation'])
+                    self.assertNotIn('flags_b64',observed['collision'])
+                    self.assertFalse(r.report['requests'][0]['dispatch_check_atomic'])
+                else:route.continue_.assert_not_called();route.abort.assert_called_once();self.assertEqual(r.report['requests'],[])
+        for path in (d.MOVE,d.PICKUP):
+            with tempfile.TemporaryDirectory() as out:
+                r=run(out);r.before=state();r.budget=started();r.armed=path;r.plan=dict(target=[170,89]);r.drop=drop(r.before)
+                if path==d.PICKUP:claim(r.budget,d.RESYNC)
+                current=deepcopy(r.before)
+                if path==d.MOVE:current['world']['player']['hp']=11
+                else:current['world']['drops']['8']['generation']+=1
+                r.state=Mock(return_value=current);r.frozen=Mock();r.save=Mock();r.safe_save=Mock()
+                route=Mock();route.request.method='POST';route.request.url=d.ORIGIN+path
+                route.request.post_data_json=d.expected_post(path,r.before,169,dict(request_id=str(uuid.uuid4())),r.plan,drop=r.drop)
+                r.guard(route);route.continue_.assert_not_called();route.abort.assert_called_once()
+
+    def test_attack_http_latency_consumes_original_twenty_second_budget(self):
+        with tempfile.TemporaryDirectory() as out:
+            r=run(out);s=state();e=enemy(s);r.enemy=d.target(s,e['key'],[])
+            r.page=Mock();r.page.locator.return_value.is_checked.return_value=False
+            r.state=Mock(return_value=s);r.inspect=Mock(side_effect=lambda v:v)
+            r.panel=Mock();r.snapshot=Mock();r.stop=Mock();r.shot=Mock();r.end=1000
+            clock=[100.0]
+            r.click=Mock(side_effect=lambda *args:clock.__setitem__(0,clock[0]+15))
+            r.page.wait_for_timeout.side_effect=lambda delay:clock.__setitem__(0,clock[0]+delay/1000)
+            with patch.object(d.time,'monotonic',side_effect=lambda:clock[0]),patch.object(d.subprocess,'check_output',return_value=json.dumps(dict(status='ok',path=[dict(x=169,y=89)]))):
+                with self.assertRaises(d.Partial):r.fight(r.enemy)
+            self.assertLess(clock[0],120.2);self.assertEqual(r.report['fights'][0]['deadline_monotonic'],120)
+            r.click.assert_called_once();r.stop.assert_called_once()
+
+    def test_automatic_pickup_reentry_cleanup_has_exact_inheritance_no_business_retry(self):
+        for damage in (None,'last_close','character','map','retry','zones'):
+            with tempfile.TemporaryDirectory() as out:
+                r=run(out);r.owned=True;r.epoch=r.attempt=171;r.retry=1;r.budget=started();claim(r.budget,d.RESYNC)
+                uid=str(uuid.uuid4());claim(r.budget,d.PICKUP,token=(171,8,4),request_id=uid);r.budget.poisoned=True
+                old=state();old.update(epoch=171,retry=1);old['world']['map']='003'
+                r.report['steps']=[dict(step='before_pickup_0',state=old)]
+                r.report['requests']=[dict(path=d.PICKUP,attempt=171,body=dict(epoch=171,request_id=uid),dispatch_may_have_executed=True)]
+                current=deepcopy(old);current.update(epoch=172,retry=2)
+                current['transport']['last_close']=dict(epoch=171,complete=True,roles=['login','manager','zone'])
+                if damage=='last_close':current['transport']['last_close']['epoch']=170
+                if damage=='character':current['world']['player']['name']='other'
+                if damage=='map':current['world']['map']='057'
+                if damage=='retry':current['retry']=3
+                if damage=='zones':current['transport']['zone_connections']=2
+                r.state=Mock(return_value=current);r.page=Mock();r.save=Mock();r.safe_save=Mock();r.snapshot=Mock()
+                final=deepcopy(d.read(ROOT/d.OFFLINE));final.update(epoch=173,retry=2)
+                final['transport']['last_close']=dict(epoch=172,complete=True,roles=['login','manager','zone'])
+                r.wait=Mock(return_value=final)
+                if damage is None:
+                    r.cleanup();self.assertFalse(r.owned);self.assertEqual(r.report['close_identity']['attempt'],172)
+                    r.page.evaluate.assert_called_once_with('() => worldPreview.live.disconnect()')
+                    self.assertEqual(r.budget.counts[d.PICKUP],1);self.assertFalse(r.report['automatic_pickup_cleanup']['business_retries_allowed'])
+                else:
+                    with self.assertRaises(AssertionError):r.cleanup()
+                    r.page.evaluate.assert_not_called();self.assertTrue(r.owned)
 
     def test_offline_preflight_no_sensitive_io_and_source_digest(self):
         with tempfile.TemporaryDirectory() as out:

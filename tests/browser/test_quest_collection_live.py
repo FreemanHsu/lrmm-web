@@ -365,8 +365,8 @@ def expected_post(path,s,epoch,body,plan=None,enemy=None,drop=None):
         require(plan is not None,'Bounded native plan required')
         return dict(epoch=epoch,actors=[dict(slot=0,generation=s['latest'][0]['generation'],target=plan['target'])])
     if path==ATTACK:
-        require(enemy is not None and enemy['epoch']==epoch and s['world']['entities'].get(enemy['entity']['key'])==enemy['entity'],
-            'Exact current target HP/identity required')
+        require(enemy is not None and enemy['epoch']==epoch,'Original attack binding required')
+        target(s,enemy['entity']['key'],(),enemy)  # Revalidate original generation; never replace intent.
         return dict(epoch=epoch,target=enemy['entity']['key'],actor=3)
     require(path==PICKUP and drop==drop_expected(s,drop['id']) and not s['world']['combat']['target']
         and not s['world']['pickup_pending'],'Exact current peaceful bead required')
@@ -374,6 +374,20 @@ def expected_post(path,s,epoch,body,plan=None,enemy=None,drop=None):
     require(m.get('position_valid') is True and not m.get('position_requires_resync')
         and reported_near(m,drop['cell'],1,base64.b64decode(c['flags_b64']),256,256),'Actual nearby position required')
     return dict(epoch=epoch,request_id=body.get('request_id'),expected=drop)
+
+
+def dispatch_observation(s,path,enemy=None,drop=None):
+    w=s['world'];p=w['player'];c=w['map_collision']
+    value=dict(epoch=s['epoch'],retry=s['retry'],phase=s['phase'],map=w['map'],
+        player={k:deepcopy(p.get(k)) for k in ('name','type','entity_id','hp','max_hp','status')},
+        latest=deepcopy(s['latest']),collision={k:deepcopy(c[k]) for k in ('epoch','entry_generation','map','map_sha256')},
+        collision_projection_sha256=digest(c))
+    if path==ATTACK:
+        value['target']=deepcopy(w['entities'][enemy['entity']['key']])
+        value['original_target_binding']=dict(epoch=enemy['epoch'],key=enemy['entity']['key'],
+            entry_generation=enemy['entry_generation'],resource=enemy['entity']['resource'])
+    if path==PICKUP:value['drop']=drop_expected(s,drop['id'])
+    return value
 
 
 def box(cell,bounds):return bounds[0]<=cell[0]<=bounds[1] and bounds[2]<=cell[1]<=bounds[3]
@@ -412,7 +426,7 @@ class Run:
         self.epoch=self.attempt=a.before_epoch+1;self.retry=0
         self.budget=Budget();self.armed=None;self.before=None;self.plan=None;self.enemy=None;self.drop=None
         self.page=None;self.owned=False;self.end=time.monotonic()+870  # Reserve30s within900s for owned close.
-        self.cross_pending=False;self.recover_pending=False;self.economic_pending=False
+        self.cross_pending=False;self.recover_pending=False;self.economic_pending=False;self.attack_deadline=None
         self.pocket=deepcopy(reference['inventory']['pocket']);self.seen_events=set()
         self.report=dict(tool='T578',status='running',actual_game_server=True,real_browser=True,synthetic_events=False,
             source_commit=a.source_commit,source_digest=digest(source),source_sha256=source,
@@ -476,19 +490,44 @@ class Run:
         self.report.setdefault('views',[]).append({k:x for k,x in v.items() if k!='projection'}); self.save()
         return v
 
+    def automatic_pickup_cleanup_context(self,s):
+        """A failed dispatched pickup may trigger production recovery, never a retry permit."""
+        if self.recover_pending or not self.budget.poisoned or self.budget.counts.get(LOGOUT):return None
+        if s.get('epoch')!=self.epoch+1 or s.get('retry')!=self.retry+1:return None
+        requests=[r for r in self.report['requests'] if r['path']==PICKUP and r.get('attempt')==self.attempt]
+        before=[r['state'] for r in self.report['steps'] if r['step'].startswith('before_pickup_')]
+        require(requests and before,'Automatic cleanup lacks dispatched pickup context')
+        old=before[-1];w=s.get('world');zones=old['transport']['zone_connections']
+        require(old['epoch']==self.epoch and old['retry']==self.retry and zones==1
+            and old['world']['player']['name']=='1707120702' and old['world']['player']['type']==0
+            and requests[-1]['body']['epoch']==self.epoch and requests[-1]['dispatch_may_have_executed'] is True
+            and s['phase']=='online' and s['ready'] is True and s['connected'] is True and w is not None
+            and w['player']['name']==old['world']['player']['name'] and w['player']['type']==old['world']['player']['type']
+            and w['map']==old['world']['map'] and s['transport']['zone_connections']==zones
+            and not s['transport']['handoffs'] and not old['transport']['handoffs']
+            and s['transport']['last_close']==dict(epoch=self.attempt,complete=True,roles=['login','manager','zone']),
+            'Automatic recovery cleanup lacks exact prior close/character/zone inheritance')
+        proof=dict(old_attempt=self.attempt,old_public=self.epoch,old_retry=self.retry,
+            new_attempt=s['epoch'],new_public=s['epoch'],new_retry=s['retry'],
+            character=w['player']['name'],map=w['map'],zones=zones,pickup_request_id=requests[-1]['body']['request_id'],
+            last_close=deepcopy(s['transport']['last_close']),business_retries_allowed=False)
+        self.report['automatic_pickup_cleanup']=proof
+        return dict(attempt=s['epoch'],public=s['epoch'],zones=zones,retry=s['retry'])
+
     def cleanup(self):
         if not self.owned:return
         s=self.state(); self.report['terminal_state']=deepcopy(s); self.safe_save()
+        automatic=self.automatic_pickup_cleanup_context(s)
         require(s['mode']=='standalone' and type(s['retry']) is int
-            and s['retry'] in ({self.retry,self.retry+1} if self.recover_pending else {self.retry})
-            and s['epoch'] in ({self.epoch,self.epoch+1} if self.cross_pending or self.recover_pending or self.budget.counts.get(LOGOUT) else {self.epoch})
+            and (automatic is not None or s['retry'] in ({self.retry,self.retry+1} if self.recover_pending else {self.retry})
+            and s['epoch'] in ({self.epoch,self.epoch+1} if self.cross_pending or self.recover_pending or self.budget.counts.get(LOGOUT) else {self.epoch}))
             and (s.get('world') is None or s['world']['player']['name']=='1707120702'), 'Cleanup withheld: ownership changed')
         if s['phase']=='offline':
             # A consumed logout is never repeated, even if transport/close proof is incomplete.
             require(self.budget.counts.get(LOGOUT)==1 and 'close_identity' in self.report, 'Unattributed offline closure')
             identity=self.report['close_identity']
         else:
-            attempt=self.attempt
+            attempt=automatic['attempt'] if automatic else self.attempt
             if self.recover_pending and s['epoch']==self.epoch+1:
                 previous=next(x['state'] for x in reversed(self.report['steps']) if x['step']=='before_resync')
                 require(s['transport']['last_close']==dict(epoch=self.attempt,complete=True,
@@ -597,13 +636,24 @@ class Run:
                 self.report['reads'][path]=self.report['reads'].get(path,0)+1
             else:
                 require(req.method=='POST' and path in POSTS and path==self.armed,'Unarmed/forbidden POST blocked')
-                if path!=LOGOUT:self.frozen()
-                expected=expected_post(path,self.before,self.epoch,req.post_data_json,self.plan,self.enemy,self.drop)
+                current=self.before
+                if path!=LOGOUT:
+                    self.frozen()
+                    current=self.state()  # Last public observation before dispatch, deliberately not atomic with server processing.
+                    require(current['mode']=='standalone' and current['retry']==self.retry,'Dispatch ownership/retry changed')
+                    if path==LOGIN:offline(current,self.args.before_epoch)
+                    if path==MOVE:
+                        require(current['latest']==self.before['latest'] and current['world']['map_collision']==self.before['world']['map_collision'],
+                            'Movement proof changed after planning')
+                    if path==ATTACK:
+                        require(self.attack_deadline is not None and time.monotonic()<self.attack_deadline,'Attack budget already expired')
+                expected=expected_post(path,current,self.epoch,req.post_data_json,self.plan,self.enemy,self.drop)
                 token=(self.enemy['epoch'],self.enemy['entity']['key'],self.enemy['entry_generation']) if path==ATTACK else (self.epoch,self.drop['id'],self.drop['generation']) if path==PICKUP else None
                 self.budget.claim(path,req.post_data_json,expected,token=token);self.armed=None
                 if path==LOGIN:self.owned=True
                 self.report['requests'].append(dict(path=path,body=deepcopy(req.post_data_json),attempt=self.attempt,
-                    dispatch_may_have_executed=True))
+                    dispatch_may_have_executed=True,dispatch_observation=dispatch_observation(current,path,self.enemy,self.drop) if path in (MOVE,ATTACK,PICKUP) else None,
+                    dispatch_check_atomic=False))
                 self.safe_save() if path==LOGOUT else self.save()
             route.continue_()
         except Exception as e:
@@ -721,8 +771,11 @@ class Run:
         require(not self.page.locator('#pets-attack').is_checked(),'No battle pets allowed')
         self.snapshot('before_attack_'+str(len(self.report['fights'])),s)
         row=dict(target=deepcopy(self.enemy),before=deepcopy(s),approach=proof,reason=None,kill_verified=False)
-        self.report['fights'].append(row);self.click('#battle-attack',ATTACK,s)
-        deadline=min(self.end-30,time.monotonic()+20);reason='no_bounded_kill';after=s;last_hp=self.enemy['entity']['hp']
+        self.report['fights'].append(row)
+        started=time.monotonic();self.attack_deadline=min(self.end-30,started+20)
+        row.update(started_monotonic=started,deadline_monotonic=self.attack_deadline)
+        self.click('#battle-attack',ATTACK,s)  # HTTP wait consumes this same20s budget; unknown response closes only.
+        deadline=self.attack_deadline;reason='no_bounded_kill';after=s;last_hp=self.enemy['entity']['hp']
         while time.monotonic()<deadline:
             after=self.inspect(self.state())
             if not healthy(after):reason='half_health_or_death';break
