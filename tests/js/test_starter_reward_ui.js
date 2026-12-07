@@ -117,5 +117,14 @@ let groups=0;async function check(name,run){await run();groups++;console.log('PA
    f.ui.event({type:'phase',phase,state:s});assert.equal(f.calls.length,0);assert.equal(f.node('history').children.length,1);
   }
  });
+ await check('new character epoch accepts lower independent journal revision but same epoch cannot regress',async()=>{
+  const f=fixture(),old=observed();old.revision=90;old.operations[0].journal_revision=90;
+  f.event(old);assert.equal(f.ui.state.revision,90);assert.equal(f.ui.busy,true);
+  f.live.epoch=4;f.live.generation++;const fresh=summary();fresh.revision=2;fresh.candidate.epoch=4;
+  f.ui.sync(f.snapshot(fresh));assert.equal(f.ui.state.revision,2);assert.equal(f.ui.busy,false);assert.equal(f.ui.state.operations.length,0);
+  f.event({...fresh,revision:1,available:false,candidate:null});assert.equal(f.ui.state.revision,2);assert.equal(f.ui.state.available,true);
+  f.ui.event({type:'starter_reward',epoch:3,state:old});assert.equal(f.ui.state.revision,2);assert.equal(f.ui.state.operations.length,0);
+  assert.equal(f.calls.length,0);
+ });
  console.log(`${groups} starter reward UI groups passed; synthetic DOM and transport only.`);
 })().catch(e=>{console.error(e);process.exitCode=1});

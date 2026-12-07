@@ -21,7 +21,7 @@ function summary(s){return exact(s,'profile,available,reason,candidate,operation
  (s.reason===null||typeof s.reason==='string'&&/^[a-z][a-z0-9_]{0,79}$/.test(s.reason))&&(s.candidate===null||candidate(s.candidate))&&(!s.available||s.candidate!==null)&&
  Array.isArray(s.operations)&&s.operations.length<=256&&s.operations.every(r=>receipt(r,s.revision))&&new Set(s.operations.map(r=>r.request_id)).size===s.operations.length}
 const empty=()=>({profile:PROFILE,available:false,reason:null,candidate:null,operations:[],storage_fault:false,revision:0});
-const DETAILS='当前仅开放专用角色 1707120701 首次领取；这是网页首版限制，重复领取尚未接入。\n原奖励包含复合物品、六只口袋宠物、称号，以及传送和复活点变化；这些是脚本目标，并非实际到账证明。\n口袋宠物需另行复活后再核对召唤条件。本次不会自动复活或召唤。\n确认后至多提交一次；结果不明只同步，不自动重发。可见后态、复活点和存档分别核验。';
+const DETAILS='仅在当前所选角色符合首次领取条件时开放；重复领取尚未接入。\n原奖励包含复合物品、六只口袋宠物、称号，以及传送和复活点变化；这些是脚本目标，并非实际到账证明。\n口袋宠物需另行复活后再核对召唤条件。本次不会自动复活或召唤。\n确认后至多提交一次；结果不明只同步，不自动重发。可见后态、复活点和存档分别核验。';
 class StarterRewardUI {
  constructor(view){
   this.v=view;this.$=id=>document.getElementById('starter-reward-'+id);this.serial=0;this.flight=null;this.refreshFlight=null;this.boundEpoch=null;this.clear();
@@ -38,7 +38,7 @@ class StarterRewardUI {
   const same=this.boundEpoch===s.epoch,hasSummary=Object.prototype.hasOwnProperty.call(s,'starter_reward');
   const unresolved=!!(this.flight||this.unknown||this.invalid||this.state.storage_fault||this.state.operations.some(r=>r.blocks_actions||r.storage_fault));
   this.serial++;this.boundEpoch=s.epoch;
-  if(!same){this.flight=null;this.refreshFlight=null;this.unknown=false}
+  if(!same){this.flight=null;this.refreshFlight=null;this.unknown=false;this.state=empty();this.invalid=false}
   this.world=s.world;this.dialog=copy(s.npc_session?.dialog||null);this.draft=null;
   if(!hasSummary){
    // Old gateways have no reward capability. Do not block unrelated gameplay,
