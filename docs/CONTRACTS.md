@@ -281,3 +281,7 @@ NPC kind5：6A消费至少16B，合法正常包每次一次shared placement；6B
 ## T332–334 正常游玩页面壳
 
 地图和登录/同步/退出/跟随在正常首屏；战斗与拾取邻近地图。新增导航仅操作本地面板hidden/aria，原DOM id唯一、原onclick与服务器动作保持；技能I及选角/创建由原模块管理，不得被外层隐藏屏蔽。收起服务窗口不等于取消游戏操作，不调用原close/cancel、不清未确认意图。异步对话/奖励及地图选择NPC需有可见可达入口；重复paint不能抢焦点/反复开窗。调试故障/模拟速度/回放/计数与研究输出集中默认关闭details。无新增接口/协议/自动网络动作；离线页面显式与真实在线状态区分。原版视觉和快捷键完整性另行验收。
+
+## T336 单只复活纯确认（尚未开放发送）
+
+PetReviveIntent(request_id,pocket_slot,lifecycle,*,expected_source,service,expected_service,fee,gold,sequence)冻结完整当前源/代次、服务NPC/resource/tax/open request/revision和可信报价/金币/RX floor，payload复用9F codec。fee不能来自HTTP任意金额。observe(body,before,after,epoch,sequence,*,gold_before,gold_after)观察每条实际BE及每次主人生命周期改变；BE→A4并准确生命周期重演才confirmed，单证/静默/超时unconfirmed、来源变化或不一致conflict。不重发、不本地退款、不伪造67；fee0也要真实BE和A4。绝对余额未扣前等值BE不推进，扣款后同值不重复记账，回退冲突。适配器仍须负责type4/距离、完整资产、entry/服务失效、共享锁、可信报价和恢复。
