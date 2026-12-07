@@ -199,3 +199,6 @@ T214/T211部署+T213原字节支持383仅choice1菜单，choices空。read_only�
 
 ## T222/T224 复活服务只读基础（未接API）
 revive_open_request(npc)仅9B npc 00；parse_revive_service仅严格4B 9C npc 00 tax_ratio_raw；revive_one_request仅9F npc tax pocket编码，不能调用即当获准消费。npc0..63/slot0..19/tax0..255严格int。tax是百分比原字节兼相等校验，非独立版本号。纯PetReviveService保持唯一pending、256不淘汰收据、同ID不重发；关窗pending保锁，迟到回复不重开，超时锁存unconfirmed。service视图无报价/items。尚无实际路由/类型政策/精确费用/9F意图；旧上下文过滤与跨服务9C归属须由后续适配器实现，不能凭4B长度推type4。
+
+## 复活只读适配器接线约定（T230待实现）
+基于T220-03+T227，map057/resource16,17,28仅候选type4/mode0打开；1348/1420客户端51与服务端4冲突暂不开放，保留待解释差异。新增PetReviveSession独立mixin拥有pet_revive_flow、捕获epoch/client/world/flow/zone/entry_generation上下文；init/reset/invalidate/check_idle/observe/action与其他service一致，9C由root按唯一pending service路由，52/NPC移除统一失效。POST /api/pets/revive/open带epoch/request_id/npc_key/expected_resource，close仅epoch/request_id；关窗无游戏包，旧close不可关闭新request。open写前重验实体对象/范围/源上下文/所有共锁，先取请求ID收据避免重复发送；当前服务仅显示tax原值，不计算报价或提供9F。T226同NPC迟包歧义明确保留，不能靠本地revision伪造服务端事务ID。
