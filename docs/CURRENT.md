@@ -5,9 +5,9 @@
 ## 仓库、运行与操作权
 
 - 主库/唯一集成位置 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`；main仍保留143063a，无remote/适用AGENTS。当前提交以Git为准，最近6c3f6b7接受保存与出售契约、d0be34c出售纯模型、1654516 SQL工具、75fa55e重登差异、01869d8重登工具、d4b3b9f旧提示修复、529347e在线静默修复。
-- 自有网关PID55097/父55091/session60411，cwd主库，仅回环http://127.0.0.1:18800，**实际loaded529347ed8eddb6791230c72d3bd002e22e59ca96（70 Python文件）**。证明evidence/t364-loaded-runtime.json。主库已有新shop_sale.py尚未加载，不能将磁盘新代码当运行代码；正常网页静态文件已随主库更新。
-- 最新实况T369 cleanup及T370查询全过程：**offline44/retry0/world=null/connected=false/ready=false，last_close43三连接完整，zone_connections0**。T370前root再次核PID/cwd/离线，查询20次离线采样保持。任何下一真实操作仍须新GET，不能复用旧会话编号。
-- root唯一游戏/SQL/console/进程/cache操作权；目前无在线角色，子agent仅离线。普通运行`LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`，配置与缓存可用，无Windows运行依赖，不停止未知进程或抢占端口。完成出售接线后才协调重启自有离线网关。
+- 自有网关**PID72437/父72427/session19552**，cwd主库，仅回环http://127.0.0.1:18800，**实际loaded c5500996fa3e8d2dbda6eb8b9df4f61cd5fe55ad（73 Python文件）**。root已对每文件与commit逐字核对，证明evidence/t380-loaded-runtime.json。原55097/55091在fresh offline44/close43完整复核后已退出，旧session60411 exit143、五端口释放后才新启动。
+- 最新fresh运行实况：**offline44/retry0/world=null/connected=false/ready=false，last_close=null，zone_connections0，sale session/operation/history全空**。不是旧close43；新的游戏操作仍须fresh GET。当前尚未出售任何物品。
+- root唯一游戏/SQL/console/进程/cache操作权；目前无在线角色，子agent仅离线。普通运行`LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`，配置与缓存可用，无Windows运行依赖，不停止未知进程或抢占端口。出售生产接线已运行，待T379冻结工具后root单次实服。
 
 ## 最新角色资产与保存
 
@@ -29,7 +29,7 @@
 
 ## 当前出售批次与文件归属
 
-**T380集成进行中**：T375已65ad75a→6833f3b、T376已ce2e049→15af005，两个原agent停止写入；root正在主库接线（未提交，以Git状态为准）。24项sale session已改走生产dispatcher通过，24组JS通过；默认回归运行var/t380-sale-integration-default-01.log。T379仅tools/check_shop_sale_live.py、专属unit/doc；T381只读审查/专属doc；T382仅tests/browser/test_shop_sale_offline.py、专属doc与var/t382-*，三者均离线无实服权。详情tasks/T380-sale-production-integration.md。
+**T380集成进行中**：T375已65ad75a→6833f3b、T376已ce2e049→15af005，两个原agent停止写入；root生产接线已提交c550099并加载。24项sale session已改走生产dispatcher通过，24组JS通过；默认3079Python通过；JS首遍旧scroll夹具缺sale组件失败，修为真实组件后完整默认JS重跑通过，var/t380-sale-integration-js-02.log。T382实际Chrome8组通过，root核60源码/5图；其中两源码在结束后仅修出售忙锁提示，精确差异已记evidence/t382-sale-browser-02/README.md。T379仅tools/check_shop_sale_live.py、专属unit/doc；T381只读审查/专属doc；T382仅tests/browser/test_shop_sale_offline.py、专属doc与var/t382-*，三者均离线无实服权。T381/T382已停写主验；新增T383仅tools/check_shop_sale_save.py、可选model、专属unit/doc准备九SELECT保存核对，无实服权。详情tasks/T380-sale-production-integration.md。
 
 1. **T375 / t375_sale_ui**：worktree `/Users/jun/.codex/worktrees/t375-sale-ui/lrmm-web`，branch codex/t375-sale-ui，base6c3f6b7，独占新web/shop-sale-ui.js、自己的JS测试/任务文档。正常NPC→出售→单件预览/取消/确认、未知只读同步与历史隔离；root负责index/dispatcher/shared busy/单向paint接线。
 2. **T376 / t376_sale_session**：worktree `/Users/jun/.codex/worktrees/t376-sale-session/lrmm-web`，branch codex/t376-sale-session，同base6c3f6b7，独占新gateway/shop_sale_session.py、自己的unit/doc。按CONTRACTS继承ShopPurchaseSession，独立mode1服务与SaleIntent、实际write guard/完整资产连续、超时未知不重发；已知完整旧9C后可以关闭并正常重开，未决关闭仍锁，不能加非原版“一NPC每entry只能开一次”规则。

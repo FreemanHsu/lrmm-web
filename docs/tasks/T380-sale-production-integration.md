@@ -15,3 +15,7 @@ T379计划以新ready完整前像作同entry资产基线；历史跨entry仅比�
 主验追加：默认首遍3079 Python/102.702秒全部通过，JS运行至旧卷轴paint夹具失败（仅创建scroll未创建新sale组件）；补实际ShopSaleUI组件并让夹具执行完整salePaint/scrollPaint接线，原共享按钮断言不变，19组通过。重新运行默认脚本完整JS部分var/t380-sale-integration-js-02.log退出0，含现有资源/地图/轨迹检查，无缓存缺失跳过。生产HTTP/snapshot/mode0隔离新增专项后，176项test_shop*.py通过。T381独审建议的成功归属9C抓包已补，BE为已验证纯余额包亦留存；卖未决提示误写奖励的低优先级文案已按锁来源修复。以上不是新实服。
 
 root最新只读ps/lsof/API确认原PID55097/父55091、cwd主库，offline44/retry0、last_close43完整且zone0/worldnull。该事实只用于即将协调重启，不把磁盘新代码声明已运行。
+
+T382实际Chrome8组通过，root目视390px预览、核60源/5图。浏览器结束后二源码仅分别修出售busy提示；已按精确逆补丁验证报告hash，没有把c550099全源码宣称原样重新浏览器实测。原报告/截图保存evidence/t382-sale-browser-02。
+
+自有网关旧55097/55091退出143，五端口空闲后正常脚本启动PID72437/父72427/session19552，loadedc550099，73个gateway源码逐字一致；fresh offline44/retry0/last_close null/worldnull/zone0。记录evidence/t380-loaded-runtime.json；无真实出售。
