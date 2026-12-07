@@ -20,14 +20,15 @@ for(const match of html.matchAll(/<button[^>]+data-panel-(target|close)="([^"]+)
  const button=new Node();button.dataset[match[1]==='target'?'panelTarget':'panelClose']=match[2];
  (match[1]==='target'?buttons:closes).push(button);
 }
-assert.equal(buttons.length,6);assert.equal(closes.length,6);
+assert.equal(buttons.length,7);assert.equal(closes.length,7);
 const $=id=>nodes.get(id);
 let originalCalls=0;
 const original=()=>originalCalls++;
 for(const id of ['skills-toggle','npc-close','shop-close','pet-revive-close','starter-reward-cancel'])$(id).onclick=original;
 const forbidden=()=>{throw Error('Shell must not make requests or invoke game commands')};
+const documentEvents={};
 vm.runInNewContext(source,{
- document:{getElementById:$,querySelectorAll:s=>s==='[data-panel-target]'?buttons:closes},
+ document:{getElementById:$,querySelectorAll:s=>s==='[data-panel-target]'?buttons:closes,addEventListener:(name,fn)=>{documentEvents[name]=fn}},
  MutationObserver:class {constructor(fn){this.fn=fn}observe(node){observers.push({node,fn:this.fn})}},
  fetch:forbidden,XMLHttpRequest:forbidden,EventSource:forbidden,WebSocket:forbidden
 });
@@ -58,4 +59,13 @@ $('npc-status').textContent='连接变化，对话已失效。';mutate('npc-stat
 $('skills-panel').hidden=false;mutate('skills-panel');assert.equal($('skills-panel').focusCount,1);mutate('skills-panel');assert.equal($('skills-panel').focusCount,1);
 for(const id of ['skills-toggle','npc-close','shop-close','pet-revive-close','starter-reward-cancel'])assert.equal($(id).onclick,original);
 assert.equal(originalCalls,0);
-console.log('Play shell: six local panels, pending-state preservation, dialog/reward transitions, repeated NPC selection, skill visibility and original handlers passed; no game requests.');
+let prevented=0;
+const key=options=>documentEvents.keydown({key:'y',target:{tagName:'BODY'},preventDefault(){prevented++},...options});
+for(const target of [{tagName:'INPUT'},{tagName:'TEXTAREA'},{tagName:'SELECT'},{isContentEditable:true}])key({target});
+for(const option of ['ctrlKey','altKey','metaKey','repeat','isComposing','defaultPrevented'])key({[option]:true});
+assert.equal(prevented,0);assert.equal($('role-panel').hidden,true);
+key({key:'Y'});assert.equal($('role-panel').hidden,false);assert.equal(prevented,1);
+$('growth-status').textContent='等待服务器确认';
+key({});assert.equal($('role-panel').hidden,true);assert.equal(prevented,2);
+assert.equal($('growth-status').textContent,'等待服务器确认');
+console.log('Play shell: seven local panels, role Y focus guards, pending-state preservation, dialog/reward transitions, repeated NPC selection, skill visibility and original handlers passed; no game requests.');

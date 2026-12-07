@@ -183,9 +183,11 @@ test('production equipment dispatcher rejects stale future duplicate and unready
 });
 test('actual page paint group releases equipment and sibling locks without legacy recursion',async()=>{
  const x=setup(state(),true),source=fs.readFileSync(__dirname+'/../../web/world-player.js','utf8');x.w.starterRewardUI={paint(){}};
+ vm.runInContext(fs.readFileSync(__dirname+'/../../web/growth-ui.js','utf8'),x.context);
+ x.w.growthUI=new x.w.GrowthUI(x.ui.v);x.w.growthUI.sync(state());
  const start=source.indexOf('const actionUIs='),end=source.indexOf('function loop(time)');assert.ok(start>=0&&end>start);
  vm.runInContext(source.slice(start,end),x.context);
- for(const [ui,key] of [[x.w.npcUI,'busy'],[x.w.shopUI,'openFlight'],[x.w.petUI,'sending'],[x.w.gameplay,'busy'],[x.w.inventoryTransferUI,'uncertain'],[x.w.shopSaleUI,'unknown'],[x.w.petReviveScrollUI,'unknown']]){
+ for(const [ui,key] of [[x.w.npcUI,'busy'],[x.w.shopUI,'openFlight'],[x.w.petUI,'sending'],[x.w.gameplay,'busy'],[x.w.inventoryTransferUI,'uncertain'],[x.w.shopSaleUI,'unknown'],[x.w.petReviveScrollUI,'unknown'],[x.w.growthUI,'unknown']]){
   ui[key]=true;ui.paint();assert.equal(x.node('source').disabled,true);ui[key]=false;ui.paint();assert.equal(x.node('source').disabled,false);
  }
  x.choose();const p=x.ui.confirm(),r=x.calls[0];assert.equal(x.w.shopUI.locked(),true);assert.equal(x.w.inventoryTransferUI.locked(),true);assert.match(x.w.petUI.gate(),/装备/);

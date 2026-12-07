@@ -33,7 +33,7 @@ test('all four previews lock locally, cancellation sends nothing, exact single P
  }
 });
 test('unknown points differ from zero and all malformed states fail closed',async()=>{
- const edits=[s=>delete s.world.player.free_points,s=>s.world.player.free_points=0,s=>s.world.player.free_points=true,s=>s.world.player.free_points='3',s=>s.world.player.free_points=65536,s=>s.world.player.level=-1,s=>s.world.player.entity_id='22',s=>s.world.player.stats=[],s=>s.world.player.stats[1]=false,s=>s.world.player.stats[10]=0,s=>s.world.player.stats[10]=20,s=>s.world.player.status=1,s=>s.world.pets_snapshot_complete=false,s=>s.world.skills_snapshot_complete=false,s=>delete s.world.inventory.equipment];
+ const edits=[s=>delete s.world.player.free_points,s=>s.world.player.free_points=0,s=>s.world.player.free_points=true,s=>s.world.player.free_points='3',s=>s.world.player.free_points=65536,s=>s.world.player.level=-1,s=>s.world.player.level=0,s=>s.world.player.entity_id='22',s=>s.world.player.stats=[],s=>s.world.player.stats[1]=false,s=>s.world.player.stats[10]=0,s=>s.world.player.stats[10]=20,s=>s.world.player.status=1,s=>s.world.pets_snapshot_complete=false,s=>s.world.skills_snapshot_complete=false,s=>delete s.world.inventory.equipment];
  for(const edit of edits){const s=state();edit(s);const x=setup(s);for(const f of fields)assert.equal(x.node('growth-'+f).disabled,true);x.choose();await x.ui.confirm();assert.equal(x.calls.length,0)}
  const s=state();delete s.world.player.free_points;assert.equal(setup(s).node('role-free-points').textContent,'待同步');s.world.player.free_points=0;assert.equal(setup(s).node('role-free-points').textContent,'0');
  const x=setup();x.live.ready=false;x.choose();await x.ui.confirm();assert.equal(x.calls.length,0);

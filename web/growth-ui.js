@@ -8,7 +8,7 @@ const exact=(o,keys)=>object(o)&&Object.keys(o).length===keys.length&&keys.every
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const fields={power:[1,'力量'],quick:[2,'敏捷'],accuracy:[3,'准确'],luck:[4,'幸运']};
 const stats=x=>Array.isArray(x)&&x.length===14&&x.every(n=>integer(n,65535));
-const expected=x=>exact(x,['level','free_points','stats'])&&integer(x.level,65535)&&integer(x.free_points,65535)&&stats(x.stats);
+const expected=x=>exact(x,['level','free_points','stats'])&&integer(x.level,65535)&&x.level>0&&integer(x.free_points,65535)&&stats(x.stats);
 const requestId=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(x);
 const labels={pending:'已提交，等待服务器确认；发送后不能撤销。',confirmed:'服务器已确认消耗 1 自由属性点，实际属性以同步数值为准。',unconfirmed:'结果未确认，请同步当前连接核对；不会自动重发。',conflict:'状态变化使结果无法确认，请同步当前连接核对；不会自动重发。'};
 const unsettled=op=>op&&['pending','unconfirmed','conflict'].includes(op.status);

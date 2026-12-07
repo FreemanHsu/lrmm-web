@@ -1,8 +1,7 @@
 """Offline growth session + real Connection lock; no live assets or traffic.
 
-This composition tests session semantics against production packet reducers.
-receive explicitly invokes the NEW observer, rather than replacing on_packet;
-root must separately validate its production API/snapshot/dispatcher wiring.
+Root integration now uses the production GrowthSession MRO and packet hooks.
+No observer or dispatcher is replaced by the test.
 """
 import _paths
 import asyncio
@@ -11,14 +10,13 @@ import struct
 import unittest
 from unittest.mock import patch
 
-from growth_session import GrowthSession
 from standalone import StandaloneBridge
 import test_standalone
 import test_pet_summon_session as fixture
 from test_owner_pet_session import packet, stats as pet_stats, delta as pet_delta
 
 
-class GrowthBridge(GrowthSession, StandaloneBridge):
+class GrowthBridge(StandaloneBridge):
     pass
 
 
@@ -57,8 +55,6 @@ class GrowthSessionTests(unittest.IsolatedAsyncioTestCase):
 
     async def receive(self, body):
         await self.b.on_packet(body, 110 + self.b.skill_rx_seq)
-        self.b.observe_growth(body, self.b.skill_rx_seq)
-        self.b.check_growth_continuity()
 
     def bc(self, points=None, changed=False):
         player = self.b.world['player']

@@ -41,6 +41,7 @@ class PetUI {
   if(!this.v.live.ready||!w||w.pets_snapshot_complete!==true||w.skills_snapshot_complete!==true)return '等待完整入图同步';
   if(!Number.isInteger(p?.hp)||!Number.isInteger(p?.max_hp)||p.hp<=0||p.hp>p.max_hp||p.status===1)return '角色未处于可操作的存活状态';
   if(this.busy)return this.sending||this.world?.pet_operation?.status==='pending'?'正在等待宠物操作结果':'请同步当前连接并核对宠物状态';
+  if(window.growthUI?.busy)return '请等待角色属性分配结果同步';
   if(window.equipmentUI?.busy)return '请等待装备结果同步';
   if(['pending','conflict','unconfirmed'].includes(w.inventory_operation?.status)||w.skill_operation?.status==='pending'||w.shop_operation?.status==='pending'||Object.keys(w.pickup_pending||{}).length||this.v.live.pending?.size||w.combat?.target||window.npcUI?.flow?.pending||window.npcUI?.flow?.uncertain||window.shopUI?.locked()||window.inventoryTransferUI?.locked()||window.npcUI?.busy||window.gameplay?.busy)return '请先结束当前操作并等待状态同步';
   return '';

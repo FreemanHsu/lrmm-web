@@ -215,6 +215,11 @@ class GrowthSession(EquipmentSession):
             self._growth_other_idle()
             if not isinstance(body, (bytes, bytearray)) or not body:
                 raise ValueError('Invalid growth observation packet')
+            # T404: XP/level/free-point refreshes are a distinct growth path,
+            # including same-value XP or same-level B8. Never claim their BC
+            # belongs to this single-point window. Projection remains applied.
+            if body[0] in (0xb6, 0xb8) and (len(body) < 2 or body[1] == 3):
+                raise ValueError('Concurrent player growth notification')
             # Only BC/BD may evolve the role in this window, never an equipment
             # appearance or other identity change. Replay, rather than predict +1.
             role = (self._equipment_expected_role(operation, body)

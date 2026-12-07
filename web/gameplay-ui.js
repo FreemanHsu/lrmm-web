@@ -29,7 +29,7 @@ class GameplayUI {
  dropExpected(d){return {id:d.id,kind:d.kind,resource:d.resource,variant:d.variant,cell:[...d.cell],generation:d.generation}}
  selectDrop(id){this.generation++;this.selectedDrop=id||null;const d=this.world?.drops[this.selectedDrop];this.selectedDropSnapshot=d?.kind===1?this.dropExpected(d):null;this.paint()}
  coreBlocked(){const w=this.world,p=w?.player;if(w?.skill_operation?.status==='pending')return '请等待治愈术结果同步';if(w?.pets_snapshot_complete!==true)return '宠物口袋尚未完整同步';if(!Number.isInteger(p?.hp)||p.hp<=0||p.status===1)return '角色未处于可拾取的存活状态';if(Object.values(w.pets||{}).filter(p=>p.storage===1).length>=20)return '宠物口袋已满（20/20）';if(['pending','conflict','unconfirmed'].includes(w.inventory_operation?.status)||Object.keys(w.pickup_pending||{}).length||window.npcUI?.flow?.pending||window.npcUI?.flow?.uncertain)return '请等待当前操作结束或重新同步';return ''}
- async post(path,data){if(!this.v.live.ready)throw Error('连接未就绪');if(window.equipmentUI?.busy)throw Error('请等待装备结果同步');if(window.shopSaleUI?.busy)throw Error('请等待出售结果同步');if(window.starterRewardUI?.busy)throw Error('请先取消奖励预览或等待奖励状态同步');return this.v.live.post(path,{...data,epoch:this.v.live.epoch})}
+ async post(path,data){if(!this.v.live.ready)throw Error('连接未就绪');if(window.growthUI?.busy)throw Error('请等待角色属性分配结果同步');if(window.equipmentUI?.busy)throw Error('请等待装备结果同步');if(window.shopSaleUI?.busy)throw Error('请等待出售结果同步');if(window.starterRewardUI?.busy)throw Error('请先取消奖励预览或等待奖励状态同步');return this.v.live.post(path,{...data,epoch:this.v.live.epoch})}
  async run(fn){if(this.busy)return;const world=this.world,epoch=this.v.live.epoch,valid=()=>this.world===world&&this.v.live.epoch===epoch;this.busy=true;this.paint();try{await fn()}catch(e){if(valid())this.note(e.message)}finally{if(valid()){this.busy=false;this.paint()}}}
  note(s){document.getElementById('battle-status').textContent=s}
  sync(world){this.selectedPet=null;this.inventorySelection=null;this.inventoryDestination=null;this.generation++;this.world=world;this.selected=null;this.selectedDrop=null;this.selectedDropSnapshot=null;this.busy=false;this.attacks.clear();this.fighting.clear();this.hits=[];this.log=[];this.paint();this.note('已从服务器重建战斗、地面物品、背包和宠物口袋；请选择目标。');this.inventoryNote('背包已从服务器同步。点击物品，再选择一个空槽。')}
@@ -72,6 +72,12 @@ class GameplayUI {
    if(equipment){if(e.item===null)delete equipment[e.slot];else equipment[e.slot]={...e.item}}
   }
   if(e.type==='player_stats'&&e.actor_kind===3){w.player.stats=[...e.stats];Object.assign(w.player,{free_points:e.free_points,budget:e.budget,hp:e.hp,max_hp:e.max_hp})}
+  if(e.type==='player_growth'&&e.actor_kind===3){
+   const u16=v=>Number.isInteger(v)&&v>=0&&v<=65535,u64=v=>typeof v==='string'&&/^(0|[1-9][0-9]{0,19})$/.test(v)&&(v.length<20||v<='18446744073709551615');
+   if(e.epoch!==this.v.live.epoch)return;
+   if(Object.hasOwn(e,'experience')){if(!u64(e.experience)||Object.hasOwn(e,'stats'))return;w.player.experience=e.experience}
+   else{if(!u16(e.level)||!u16(e.free_points)||!u64(e.base_experience)||!u64(e.next_experience)||!Array.isArray(e.stats)||e.stats.length!==14||!e.stats.every(u16))return;Object.assign(w.player,{level:e.level,free_points:e.free_points,base_experience:e.base_experience,next_experience:e.next_experience,stats:[...e.stats],hp:e.stats[10],max_hp:e.stats[12]})}
+  }
   if(e.type==='inventory')w.inventory=e.inventory;
   if(e.type==='inventory_delta'){if(e.item)w.inventory.pocket[e.slot]=e.item;else delete w.inventory.pocket[e.slot];this.note(`服务器确认背包槽位 ${e.slot}：${e.item?this.itemName(e.item)+' × '+e.item.count:'已清空'}`)}
   if(e.type==='inventory_operation'){if(w.inventory_operation?.request_id===e.operation.request_id&&w.inventory_operation.status!=='pending'&&e.operation.status==='pending')return;w.inventory_operation=e.operation;const messages={pending:'已发送移动请求，等待服务器确认两个槽位。',confirmed:'服务器已确认整堆移动。',rejected:'服务器返回的背包未改变，移动未完成。',conflict:'背包结果与请求不一致，正在重新同步；不会自动重发。',unconfirmed:'未收到完整确认，正在重新同步；不会自动重发。'};if(e.operation.kind==='transfer'){messages.pending='已发送数量转移，等待服务器确认两个槽位。';messages.confirmed='服务器已确认拆分或合并，两个槽位数量已同步。';messages.rejected='服务器返回的数量未改变，转移未完成。'}if(e.operation.kind==='use_hp'){messages.pending='已发送药水请求，等待服务器同步生命值与数量。';messages.confirmed='服务器已确认消耗1瓶HP药水，生命值已同步。'}if(e.operation.kind==='pickup_core'){Object.assign(messages,{pending:'核心拾取已请求，等待新宠物口袋记录与自己的拾取确认。',confirmed:'服务器已确认取得核心；新宠物口袋记录已同步。',rejected:'服务器拒绝核心拾取，未取得核心。',conflict:'核心拾取结果不一致，正在重新同步；不会自动重发。',unconfirmed:'核心拾取确认不完整，正在重新同步；不会自动重发。'});this.note(messages[e.operation.status]||'正在同步核心拾取结果')}this.inventoryNote(messages[e.operation.status]||'正在同步背包');if(e.operation.status!=='pending'){this.inventorySelection=null;this.inventoryDestination=null}}
@@ -166,13 +172,14 @@ class GameplayUI {
  }
  inventoryNote(message){document.getElementById('inventory-status').textContent=message}
  selectInventory(slot){
-  if(!this.world||!this.v.live.ready||this.busy||((window.petUI?.busy||(window.petReviveUI?.busy||(window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy)))||this.world.skill_operation?.status==='pending')||this.world.inventory_operation?.status==='pending')return;
+  if(!this.world||!this.v.live.ready||this.busy||((window.petUI?.busy||(window.petReviveUI?.busy||(window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy||window.growthUI?.busy)))||this.world.skill_operation?.status==='pending')||this.world.inventory_operation?.status==='pending')return;
   const item=this.world.inventory.pocket[slot];
   if(item){this.inventorySelection={source_slot:slot,expected:JSON.parse(JSON.stringify(item))};this.inventoryDestination=null;this.inventoryNote(`已选择槽 ${slot} 的 ${this.itemName(item)} × ${item.count}；可选择空槽移动${item.item===3704?'，或使用1瓶回复角色HP（满血也会消耗）':''}。`)}
   else if(this.inventorySelection){this.inventoryDestination=slot;this.inventoryNote(`整堆从槽 ${this.inventorySelection.source_slot} 移至 ${slot}，点击“移动整堆”发送。`)}
   this.paint();
  }
  async selfHeal(){
+  if(window.growthUI?.busy){this.skillPanel?.note('请等待角色属性分配结果同步。');return}
   if(window.equipmentUI?.busy){this.skillPanel?.note('请等待装备结果同步。');return}
   if(window.shopSaleUI?.busy){this.skillPanel?.note('请等待出售结果同步。');return}
   if(window.starterRewardUI?.busy){this.skillPanel?.note('请先取消奖励预览或等待奖励状态同步。');return}
@@ -207,7 +214,7 @@ class GameplayUI {
   if(result.status==='pending'&&!(this.world?.inventory_operation?.request_id===result.request_id&&this.world.inventory_operation.status!=='pending'))this.inventoryNote('请求已发送，等待服务器确认；物品尚未在页面移动。');
  }
  paint(){
-  const $=id=>document.getElementById(id),w=this.world,ready=!!w&&this.v.live.ready,actionBusy=this.busy||(window.petUI?.busy||(window.petReviveUI?.busy||(window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy)))||window.inventoryTransferUI?.locked()||w?.skill_operation?.status==='pending';
+  const $=id=>document.getElementById(id),w=this.world,ready=!!w&&this.v.live.ready,actionBusy=this.busy||(window.petUI?.busy||(window.petReviveUI?.busy||(window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy||window.growthUI?.busy)))||window.inventoryTransferUI?.locked()||w?.skill_operation?.status==='pending';
   this.skillPanel?.paint(w,ready,actionBusy);
   const gold=$('gold-balance');if(gold)gold.textContent=ready&&Number.isInteger(w.player.gold)&&w.player.gold>=0&&w.player.gold<=0xffffffff?`金币 ${w.player.gold.toLocaleString('zh-CN')} GP`:'金币等待服务器同步';
   const options=(id,rows,value)=>{const node=$(id),signature=JSON.stringify(rows);if(node.dataset.rows!==signature){node.replaceChildren(new Option('请选择…',''),...rows.map(([v,label])=>new Option(label,v)));node.dataset.rows=signature}node.value=value||''};
@@ -260,7 +267,7 @@ class GameplayUI {
  }
  inventory(id,items,count){
   const nodes=[];for(let slot=0;slot<count;slot++){
-   const d=items[slot],node=document.createElement(id==='bag-grid'?'button':'div');node.className='bag-slot';if(id==='bag-grid'){node.type='button';node.disabled=!this.v.live.ready||this.busy||((window.petUI?.busy||(window.petReviveUI?.busy||(window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy)))||this.world?.skill_operation?.status==='pending')||this.world?.inventory_operation?.status==='pending';node.classList.toggle('selected',slot===this.inventorySelection?.source_slot);node.classList.toggle('destination',slot===this.inventoryDestination);node.setAttribute('aria-label',`背包槽 ${slot}${d?' '+this.itemName(d)+' × '+d.count:' 空'}`)}node.dataset.slot=slot;const num=document.createElement('small');num.textContent=slot;node.append(num);
+   const d=items[slot],node=document.createElement(id==='bag-grid'?'button':'div');node.className='bag-slot';if(id==='bag-grid'){node.type='button';node.disabled=!this.v.live.ready||this.busy||((window.petUI?.busy||(window.petReviveUI?.busy||(window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy||window.growthUI?.busy)))||this.world?.skill_operation?.status==='pending')||this.world?.inventory_operation?.status==='pending';node.classList.toggle('selected',slot===this.inventorySelection?.source_slot);node.classList.toggle('destination',slot===this.inventoryDestination);node.setAttribute('aria-label',`背包槽 ${slot}${d?' '+this.itemName(d)+' × '+d.count:' 空'}`)}node.dataset.slot=slot;const num=document.createElement('small');num.textContent=slot;node.append(num);
    if(d){node.dataset.item=d.item;node.dataset.count=d.count;node.title=`槽位 ${slot} · ${this.itemName(d)} × ${d.count}`;const icon=document.createElement('span'),idx=GAME_CATALOG.items[d.item]?.icon;icon.className='item-icon';if(idx===undefined||idx===null){icon.textContent='?';icon.title='此物品原资源缺少图标';icon.style.backgroundImage='none'}else icon.style.backgroundPosition=`-${idx%32*40}px -${Math.floor(idx/32)*40}px`;node.append(icon);const label=document.createElement('span');label.textContent=this.itemName(d);node.append(label);const qty=document.createElement('b');qty.textContent='×'+d.count;node.append(qty)}
    nodes.push(node);
   }document.getElementById(id).replaceChildren(...nodes);

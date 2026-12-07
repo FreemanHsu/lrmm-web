@@ -27,6 +27,13 @@
    $('panel-notice').textContent='面板已收起；已发送的操作没有撤销。请重新打开相应面板查看服务器结果。';
   });
  }
+ // Original role shortcut; text entry and modified/repeated keys stay local.
+ document.addEventListener('keydown',event=>{
+  const target=event.target;
+  if(event.defaultPrevented||event.repeat||event.isComposing||event.ctrlKey||event.altKey||event.metaKey||String(event.key).toLowerCase()!=='y'||target?.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(target?.tagName))return;
+  if(!buttons.has('role-panel'))return;
+  event.preventDefault();show('role-panel',$('role-panel').hidden,true);
+ });
  // Reveal newly opened nested dialogs without taking ownership of their state.
  for(const [child,parent] of [['npc-dialog','npc-panel'],['starter-reward-preview','starter-reward-panel']]){
   let hidden=$(child).hidden;

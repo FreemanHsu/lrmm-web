@@ -12,7 +12,8 @@ from skills import skill_list,skill_points
 from shop import gold_update
 from skill_session import SkillSession
 from shop_session import ShopSession,shop_capabilities
-from equipment_session import EquipmentSession
+from growth_session import GrowthSession
+from player_growth import player_growth_notice
 from equipment_profiles import profile as equipment_profile, hero_mask as equipment_hero_mask
 from shop_sale_price import profile as shop_sale_price
 from inventory_ops import InventoryMove,move_request
@@ -42,7 +43,7 @@ from starter_reward_session import StarterRewardSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,EquipmentSession,ShopSession,SkillSession,Bridge):
+class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,GrowthSession,ShopSession,SkillSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -155,6 +156,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    'epoch':self.epoch,'retry':self.retry,'world':self.world,'characters':self.characters,
    'starter_reward':self.starter_reward_summary(),
    'equipment_capabilities':self.equipment_capabilities_view(),'equipment_operation':self.equipment_operation_view(),'equipment_operations':self.equipment_operations_view(),
+   'growth_operation':self.growth_operation_view(),'growth_operations':self.growth_operations_view(),
    'shop_sale_session':self.shop_sale_session_view(),'shop_sale_operation':self.shop_sale_operation_view(),'shop_sale_operations':self.shop_sale_operations_view(),
    'character_selection':copy.deepcopy(self.character_selection),
    'creation_operation':copy.deepcopy(self.creation_operation),**self.creation_summary(),
@@ -256,7 +258,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   parsed_gold=gold_update(b) if b[0]==0xbe else None
   self.skill_rx_seq+=1
   # Non-authentication fixtures for reproducible map/visibility parser checks.
-  if self.capture_packets and b[0] in (0x66,0x67,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x77,0x7b,0x7c,0x85,0x86,0x87,0x8a,0x8b,0x91,0xbc,0xbd,0xbe):
+  if self.capture_packets and b[0] in (0x66,0x67,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x77,0x7b,0x7c,0x85,0x86,0x87,0x8a,0x8b,0x91,0xb6,0xb8,0xbc,0xbd,0xbe):
    with (RUNTIME/'transition-packets.ndjson').open('a')as f:
     f.write(json.dumps({'epoch':self.epoch,'received_ms':t,'data':b.hex()})+'\n')
   if b[0] in (0xb0,0xb1):
@@ -497,6 +499,15 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
      for index in (10,12):self.emit('vitals',actor_kind=3,index=index,value=stats[index],entity_id=None)
      self.observe_item_hp(update['hp'])
      self.observe_skill_stats(dict(enumerate(stats)))
+  elif op in (0xb6,0xb8):
+   update=player_growth_notice(b)
+   if update is None:
+    self.emit('growth_notice_unsupported',opcode=op,actor_kind=b[1],bytes=len(b))
+   elif self.world:
+    self.world['player'].update(update)
+    self.emit('player_growth',actor_kind=3,received_ms=t,**copy.deepcopy(update))
+    if op==0xb8:
+     for index in (10,12):self.emit('vitals',actor_kind=3,index=index,value=update['stats'][index],entity_id=None)
   elif op in (0x75,0x76) and self.world:
    u=decode_update(b)
    if u is not None:await self.authoritative_update(u,t)
@@ -509,6 +520,8 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    if equipment_before is not None and equipment_before[0] is self.world and equipment_before[1] is self.owner_pet_context:
     self.observe_equipment(b,inventory_before=equipment_before[2],inventory_after=self.world['inventory'],gold_before=equipment_before[3],gold_after=self.world['player'].get('gold'))
    self.check_equipment_continuity()
+   self.observe_growth(b,self.skill_rx_seq)
+   self.check_growth_continuity()
    if scroll_before is not None and scroll_own and scroll_before[0] is self.world and scroll_before[1] is self.owner_pet_context:
     self.observe_pet_revive_scroll(b,scroll_before[2],self.owner_pets,scroll_before[4],self.world['player'].get('gold'),inventory_before=scroll_before[3],inventory_after=self.world['inventory'])
    self.check_pet_revive_scroll_continuity()
@@ -834,6 +847,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   if path=='/api/pets/move':return await self.move_pocket_pet(obj)
   if path=='/api/equipment/equip':return await self.equip_item(obj)
   if path=='/api/equipment/unequip':return await self.unequip_item(obj)
+  if path=='/api/player/allocate':return await self.allocate_player_stat(obj)
   if path=='/api/inventory/transfer':return await self.transfer_inventory(obj)
   if path=='/api/shop/sell/open':return await self.open_shop_sale(obj)
   if path=='/api/shop/sell/close':return await self.close_shop_sale(obj)

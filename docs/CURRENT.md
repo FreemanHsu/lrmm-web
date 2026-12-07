@@ -44,10 +44,15 @@
 - **T397 已交付停写**：仅docs/tasks/T397-injured-potion.md，复用旧HP药水真实成功/断线/SQL证据，准备自然受伤时单瓶3704净回血缺口；不访问实服/凭据，不改生产。root独占生产/总状态/验收与真实操作。
 - **T398 root真实验收通过**：单瓶3704受伤净回血37741→39543，986→985，唯一84/BD→85双确认、正常bag显示与下线；119源/62静态/两图核验，原包补证。报告[evidence/t398-injured-potion-01](evidence/t398-injured-potion-01/README.md) SHA 71c962e515de5907afb468d96ae64d1035b37c3635d5e655a8772460aec0310e。仅新增此样本，未重复旧T013恢复，新数量下次必要重登顺带核。
 - **T399 已交付停写，root核6源SHA/19窗/BB及事件分派**：独占新增docs/tasks/T399-growth-allocation.md，必要时新tools/research_growth_allocation.py；BB03/index1..4单点规则与BC stats[1..4]已确认，公共契约已写CONTRACTS；T398已结束，接下来分派T400–402纯模型/正常角色UI/会话实现，root负责公共接线和验收。
-- 无任务worktree；T394/T395工具已集成，当前生产修复T396已loaded。下一步实现角色单点成长分配完整正常入口，复用既有地图/移动/恢复证据，不把阶段报告当审批。
+- **T400已主审集成b00ad6b（原3e5e947）**：14纯模型测试通过；t400工作树/分支保留至本实现里程碑完成，执行者已停。
+- **T401已主审集成97c9264（原ab02f9c）**：19UI组通过；工作树/分支t401，base3256d99，执行者已停。root追加level0门禁与生产共享门禁。
+- **T402已主审集成cce27c6（原a4da3c6，T400依赖cc337c0）**：工作树/分支t402，执行者已停；root已切换原Standalone MRO、去掉旧测试显式observer，47成长/4通知Python通过。
+- **T403 root集成中**：主库公共HTML/Standalone/dispatcher/gates/play-shell及接线测试由root独占。正常role面板/Y、3秒单次BB/BC观察、history/旧上下文恢复接线完成，12个相关UI文件回归通过；默认回归正在运行var/t403-default-regression.log，实际Chrome正常页面待。T404 root核4源/15窗/3分派，B6/B8角色成长通知及pending冲突已实现，不误将自然升级当加点确认；真实升级/分配成功均待。
+- 三任务树位于/Users/jun/.codex/worktrees/t400、t401、t402下lrmm-web；当前均已停写、成果已集成，但保留至本里程碑回归/页面验收结束，先归档再清理。主库磁盘为未提交成长集成，运行仍PID85268 loaded ec29cd8（76Python），offline56/close55；无活跃实服操作。
+- 下一步完整角色页面离线Chrome、真实零点门禁与正常入图核本瓶985保存；真实有点前件不得造假。复用既有地图/移动/恢复证据，不把阶段报告当审批。
 
 ## 授权与里程碑清理
 
 用户明确允许测试服**任意虚拟资产使用无需逐次审批**；仍不得现实付费、删除/重置角色存档、DB/规则/概率/GM写入、共享中断、无关玩家交互或对外公开。凭据仅既有helper内存/输入流，不进stdout/argv/报告/截图。不修改旧研究目录。
 
-T358清31套、T374清1套、T380清T375/T376两套；**本T390实现里程碑又清T386/T388/T389三套**。所有执行者已停、原提交与cherry-pick完整patch/文件等价、tree无tracked/untracked/ignored改动且无var产物；先保存并verify var/milestone-archives/t390/accepted-equipment-task-branches.bundle，再非force remove和expected-SHA条件删对应任务ref、解除附件。[清理证据](evidence/t390-equipment-worktree-cleanup.json)。保留main/current；活跃T394/T395无独立分支，主库文件保留。后续每里程碑继续同样清理，不等完整项目结束。
+T358清31套、T374清1套、T380清T375/T376两套；**本T390实现里程碑又清T386/T388/T389三套**。所有执行者已停、原提交与cherry-pick完整patch/文件等价、tree无tracked/untracked/ignored改动且无var产物；先保存并verify var/milestone-archives/t390/accepted-equipment-task-branches.bundle，再非force remove和expected-SHA条件删对应任务ref、解除附件。[清理证据](evidence/t390-equipment-worktree-cleanup.json)。保留main/current；T400–402三套新树待本实现里程碑验收后整理。后续每里程碑继续同样清理，不等完整项目结束。

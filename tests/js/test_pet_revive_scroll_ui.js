@@ -122,6 +122,8 @@ test('production sibling paint propagation releases scroll controls after late H
  x.w.shopSaleUI=new x.w.ShopSaleUI(x.ui.v);x.w.shopSaleUI.sync(state());
  vm.runInContext(fs.readFileSync(__dirname+'/../../web/equipment-ui.js','utf8'),x.context);
  x.w.equipmentUI=new x.w.EquipmentUI(x.ui.v);x.w.equipmentUI.sync(state());
+ vm.runInContext(fs.readFileSync(__dirname+'/../../web/growth-ui.js','utf8'),x.context);
+ x.w.growthUI=new x.w.GrowthUI(x.ui.v);x.w.growthUI.sync(state());
  const paintStart=source.indexOf('const actionUIs='),paintEnd=source.indexOf('function loop(time)');
  assert.ok(paintStart>=0&&paintEnd>paintStart);
  vm.runInContext(source.slice(paintStart,paintEnd),x.context);
