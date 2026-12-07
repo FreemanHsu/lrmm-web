@@ -72,7 +72,7 @@ class StorageStateTests(unittest.TestCase):
 
     def test_quote_success_and_refusal_are_not_catalog_or_economic_acks(self):
         before = deepcopy(self.s.public())
-        for kind in ('quote', 'purchase', 'item_refusal', 'pet_refusal', 'pet_detail'):
+        for kind in ('quote', 'purchase', 'item_refusal', 'pet_refusal'):
             self.assertFalse(self.observe(dict(kind=kind)))
         self.assertEqual(self.s.public(), before)
 

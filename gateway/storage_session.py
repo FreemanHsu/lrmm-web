@@ -11,7 +11,8 @@ import re
 from client import ProtocolError
 from movement_guard import reported_near
 from storage import (storage_event, storage_item_request, storage_list_request,
-                     storage_quote_request)
+                     storage_quote_request, storage_pet_request)
+from storage_pet import decode_storage_pet, matches_summary
 from storage_state import StorageState
 
 
@@ -161,6 +162,20 @@ class StorageSession:
             raise ValueError('仓库物品摘要已变化')
         return item
 
+    def _storage_pet_detail(self, obj):
+        state = self.storage_state
+        if (self.storage_closed or state is None or not state.complete
+                or obj['session_id'] != self.storage_session_id
+                or obj['generation'] != self.storage_generation
+                or obj['revision'] != state.revision):
+            raise ValueError('仓库目录已变化，请重新选择')
+        pet = state.catalog['pets'].get(str(obj['slot']))
+        expected = obj['expected']
+        if (pet is None or type(expected) is not dict or set(expected) != set(pet)
+                or any(type(expected[k]) is not type(v) or expected[k] != v for k,v in pet.items())):
+            raise ValueError('仓库宠物摘要已变化')
+        return pet
+
     def observe_storage(self, body, t):
         context = self._storage_context
         if not self._storage_current(context) or self.skill_rx_seq <= self._storage_last_rx:
@@ -195,7 +210,8 @@ class StorageSession:
                 return
         kind = event['kind']
         if pending is not None:
-            expected_kind = {'open': 'list', 'quote': 'quote', 'detail': 'item_detail'}[pending['action']]
+            expected_kind = {'open': 'list', 'quote': 'quote', 'detail': 'item_detail',
+                             'pet_detail': 'pet_detail'}[pending['action']]
             valid = kind == expected_kind
             if valid and kind == 'item_detail':
                 obj = self.storage_requests[pending['request_id']]['body']
@@ -206,6 +222,16 @@ class StorageSession:
                         self._storage_detail(obj)
                     except ValueError:
                         valid = False
+            elif valid and kind == 'pet_detail':
+                obj = self.storage_requests[pending['request_id']]['body']
+                try:
+                    record = decode_storage_pet(event['record_hex'], expected_storage=2,
+                                                expected_slot=obj['slot'])
+                    valid = (event['slot'] == obj['slot'] and matches_summary(record, obj['expected']))
+                    if not pending['closed']:
+                        self._storage_pet_detail(obj)
+                except ValueError:
+                    valid = False
             if not valid:
                 if (kind in ('item_update', 'item_remove', 'pet_update', 'pet_remove', 'gold_update')
                         and self.storage_state is not None and not self.storage_closed):
@@ -246,6 +272,7 @@ class StorageSession:
                 'quote': {'epoch', 'request_id', 'npc_key', 'expected_resource'},
                 'close': {'epoch', 'session_id'},
                 'detail': {'epoch', 'request_id', 'session_id', 'generation', 'revision', 'slot', 'expected'},
+                'pet_detail': {'epoch', 'request_id', 'session_id', 'generation', 'revision', 'slot', 'expected'},
             }
             if (path != '/api/storage/' + action or action not in fields
                     or type(obj) is not dict or set(obj) != fields[action]):
@@ -273,10 +300,13 @@ class StorageSession:
                 for field in ('generation', 'revision'):
                     _int(obj[field], 0, 2**53-1)
                 _int(obj['slot'], 0, 59)
-                if type(obj['expected']) is not dict or set(obj['expected']) != {'item', 'count'}:
-                    raise ValueError('无效仓库物品摘要')
-                for value in obj['expected'].values():
-                    _int(value, 1, 65535)
+                if action == 'detail':
+                    if type(obj['expected']) is not dict or set(obj['expected']) != {'item', 'count'}:
+                        raise ValueError('无效仓库物品摘要')
+                    for value in obj['expected'].values():
+                        _int(value, 1, 65535)
+                elif type(obj['expected']) is not dict:
+                    raise ValueError('无效仓库宠物摘要')
                 key, resource = self.storage_npc_key, self.storage_resource
             request_id = obj['request_id']
             previous = self.storage_requests.get(request_id)
@@ -290,6 +320,8 @@ class StorageSession:
             context = self._storage_context
             if action == 'detail':
                 self._storage_detail(obj)
+            elif action == 'pet_detail':
+                self._storage_pet_detail(obj)
             self._storage_target(context, key, resource)
             if (action == 'open' or (action == 'quote' and
                     (self.storage_closed or self.storage_session_id is None
@@ -305,6 +337,7 @@ class StorageSession:
                 self.storage_quote = None
             payload = (storage_list_request(int(key[2:])) if action == 'open' else
                        storage_quote_request(int(key[2:])) if action == 'quote' else
+                       storage_pet_request(int(key[2:]), 3, obj['slot']) if action == 'pet_detail' else
                        storage_item_request(int(key[2:]), 3, obj['slot'], obj['expected']['count']))
             result = dict(request_id=request_id, action=action, status='pending',
                           session_id=self.storage_session_id, generation=self.storage_generation)
@@ -321,6 +354,8 @@ class StorageSession:
                     self._storage_target(context, key, resource)
                     if action == 'detail':
                         self._storage_detail(obj)
+                    elif action == 'pet_detail':
+                        self._storage_pet_detail(obj)
                 except (ValueError, NotImplementedError):
                     return False
                 pending['rx_barrier'] = self.skill_rx_seq

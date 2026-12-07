@@ -5,6 +5,7 @@ events. This model has no network, timers, inventory writes or economic ACKs.
 """
 from copy import deepcopy
 import re
+from storage_pet import decode_storage_pet, matches_summary
 
 
 class StorageState:
@@ -20,19 +21,22 @@ class StorageState:
         self.complete = False
         self.catalog = None
         self.item_details = {}
+        self.pet_details = {}
         self.invalid_reason = None
 
     def public(self):
         return deepcopy(dict(epoch=self.epoch, generation=self.generation,
             npc_key=self.npc_key, resource=self.resource, revision=self.revision,
             complete=self.complete, catalog=self.catalog,
-            item_details=self.item_details, invalid_reason=self.invalid_reason))
+            item_details=self.item_details, pet_details=self.pet_details,
+            invalid_reason=self.invalid_reason))
 
     def invalidate(self, reason):
         if reason not in ('closed', 'disconnected', 'pet_update', 'pet_remove', 'unexpected_detail'):
             raise ValueError('Invalid warehouse invalidation')
         self.complete = False
         self.item_details = {}
+        self.pet_details = {}
         self.invalid_reason = reason
         self.revision += 1
 
@@ -51,6 +55,7 @@ class StorageState:
             self.catalog = deepcopy({k: event[k] for k in
                 ('unowned', 'pet_capacity', 'pets', 'item_capacity', 'items', 'stored_gold')})
             self.item_details = {}
+            self.pet_details = {}
             self.complete = True
             self.invalid_reason = None
         elif kind in ('closed', 'pet_update', 'pet_remove'):
@@ -84,7 +89,21 @@ class StorageState:
                 else:
                     self.catalog['items'][slot] = summary
                 self.item_details[slot] = item
-        elif kind in ('quote', 'purchase', 'item_refusal', 'pet_refusal', 'pet_detail'):
+        elif kind == 'pet_detail':
+            if not self.complete:
+                return False
+            if type(detail_revision) is not int:
+                raise ValueError('Explicit pet detail read revision required')
+            if detail_revision != self.revision:
+                return False
+            record = decode_storage_pet(event['record_hex'], expected_storage=2,
+                                        expected_slot=event['slot'])
+            summary = self.catalog['pets'].get(str(event['slot']))
+            if summary is None or not matches_summary(record, summary):
+                self.invalidate('unexpected_detail')
+                raise ValueError('Warehouse pet detail differs from current summary')
+            self.pet_details[str(event['slot'])] = record
+        elif kind in ('quote', 'purchase', 'item_refusal', 'pet_refusal'):
             # Session-level replies, never snapshot or transaction confirmation.
             return False
         else:
@@ -98,3 +117,10 @@ class StorageState:
         if not self.complete:
             return None
         return deepcopy(self.item_details.get(str(slot)))
+
+    def detailed_pet(self, slot):
+        if type(slot) is not int or not 0 <= slot < 60:
+            raise ValueError('Invalid warehouse pet slot')
+        if not self.complete:
+            return None
+        return deepcopy(self.pet_details.get(str(slot)))

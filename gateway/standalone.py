@@ -961,7 +961,7 @@ class StandaloneBridge(StorageGoldSession,StoragePurchaseSession,StorageItemSess
   if path=='/api/storage/purchase':return await self.purchase_storage(obj)
   if path=='/api/storage/item':return await self.transfer_storage_item(obj)
   if path=='/api/storage/gold':return await self.transfer_storage_gold(obj)
-  if path in ('/api/storage/open','/api/storage/quote','/api/storage/detail','/api/storage/close'):return await self.storage_action(path,obj)
+  if path in ('/api/storage/open','/api/storage/quote','/api/storage/detail','/api/storage/pet_detail','/api/storage/close'):return await self.storage_action(path,obj)
   if path=='/api/shop/sell/open':return await self.open_shop_sale(obj)
   if path=='/api/shop/sell/close':return await self.close_shop_sale(obj)
   if path=='/api/shop/sell/one':return await self.sell_shop_item(obj)

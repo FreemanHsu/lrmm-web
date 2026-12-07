@@ -502,3 +502,19 @@ T522只负责storage.py新增`storage_pet_request(npc, action, slot)`，严格F7
 `observe_storage(event, sequence)`接已解析实际F8 pet_update/remove/refusal，`observe_owner(kind, slot, record_hex, sequence)`中kind仅entry/remove：entry为真实生产67归约后完整record原文，remove为真实91归约后且record_hex=None。两者单调接收序号>写屏障、每包一次；重复/旧序号忽略，终态不再变化。deposit目的必须F80701外槽等于首空且内原文完整等于源；源为91精确源槽。withdraw目的67地址1/目标槽、118非地址bytes严格等于仓库源；源为F80700精确库槽。不靠列表、详情、完整重入快照填ACK。未知/矛盾证据封为unconfirmed/conflict；已知2..6拒绝只能无部分证据时rejected，保留raw_result，不窄化06为死亡。两真实域都匹配才confirmed。`finish(status)`限unconfirmed/conflict；`public()`深复制kind=storage_pet/request_id/direction/source_slot/target_slot/expected_source_record_hex/source_observed/destination_observed/raw_result/status/reason。方法返回None或终态status，与既有纯模型风格一致。
 
 全资产前像、归约后实际owner比对、NPC/epoch/角色/写锁/读互斥/旧请求和恢复由未来会话承担；纯模型不写world/state、不开网络。F80701不能构造完整目录，保留state既有pet_update invalidation，经济hook必须容许已归属的预期失效；confirmed后显式新08和目标03才开放下一经济操作。详情缓存与API/会话/UI由root在纯模型交付后一次冻结，未授权各子任务自行改共享接口。当前严格原文差异若实服出现必须记录和核实，禁止泛化忽略92..99或盲重发。
+
+## T523/T524 宠物仓库会话、详情与正常界面接口
+
+root已接`StorageState.pet_details`（str仓库槽->独立decode_storage_pet结果），public同步此字段；任何新完整目录/关闭/断线/宠物变更清详情。`POST /api/storage/pet_detail`字段为epoch/request_id/session_id/generation/revision/slot/expected，expected是当前F809完整宠物摘要原对象（逐字段及类型一致，不重新拼造）。只读F70603；返回必须F80708外/内storage2同槽、已证摘要字段一致。共享唯一读锁、旧revision隔离和正常取消沿既有StorageSession。新详情不是经济ACK。root专项test_storage_pet_detail覆盖。
+
+经济`POST /api/storage/pet`严格字段epoch/request_id/session_id/generation/revision/direction/source_slot/expected_source；direction deposit/withdraw。deposit expected_source严格{record_hex,generation,projection_revision}对应当次完整world.pets['1:'+slot]且仍有同地址原文；withdraw严格{record_hex,raw_hash}对应当前pet_details[slot]。没有数量/目标/serial/客户端profile。rootcap在完整接线后为已有NPC配置增加pet_transfer:true/pet_ids:[208,278,327,341]；详情可读其它库宠，未支持转移资格必须明确保留，不冒充全宠物实现。内部`_storage_pet_policy(resource)`仅由root返回可信T228四resource duration_type0/restrict2配置；无装备仅equipment_slots/items/durations全0，不因variant1拒绝。
+
+T523新无父类协作mixin `StoragePetSession`排在Gold/Purchase/Item/Storage之前。入口`transfer_storage_pet(obj)`；view`storage_pet_operation_view()/storage_pet_operations_view()`；SSE`storage_pet_operation`含operation。model public字段外加epoch/session_id/generation/revision/npc_key/npc_resource；旧同角色最后收据prior_session保留、当前数组仅本entry（重入空），不同角色不继承。正常logout清空。唯一pending、请求ID缓存最多256、不重复发送；数据异常/部分证据/发送超时只恢复不补偿。
+
+root原owner派发在实际生命周期变更且当前owner/last_sequence一致后调用`observe_storage_pet_owner(body,before,after)`，before/after为不可变PetLifecycle；仅真实67/91供模型。root每currentpacket末尾调用`check_storage_pet_continuity()`；完整68遇pending先封未决并恢复，不作为ACK。F8经既有StorageSession归约后调用`observe_storage_operation`，pet_update/remove是预期目录失效（completefalse/原因对应kind/revision+1，详情清空、旧catalog保留），不能因该预期失效误终止唯一宠物意图；反之无归属目录变化或错误revision须恢复。
+
+会话冻结完整非目标资产（背包/装备/金币/技能/SP/任务、所有非目标口袋宠原文和版本、出战宠稳定归属），只容许目标pet的实际owner新增/移除；天然出战HPMP沿既有稳定投影，不制造错误冲突。初始要求完整66/宠物快照/68/技能、当前NPC/位置、空闲健康玩家；源宠物不套召唤健康门禁。写锁内再次核全前像，观察后核实际owner归约。仓库整个catalog、物品详情和宠物详情冻结，仅目标F8导致的预期失效允许；存取成功后必须显式新08/必要03核真实新目录，禁止用F80701源record捏造完整目录。共享锁包括原物品/金币/扩容、移动战斗等；旧read timeout/旧其他操作token不能终止新pet或原gold/purchase意图。未决关闭不释放保护，允许保守恢复，不能自动重发。
+
+T524只改web/storage-ui.js及新pet UI专项/task：现有正常管理员窗口内物品/宠物tab、20口袋来源/真实仓库摘要、独立详情、单只存取预览/确认/取消；没有数量。沿上述API，字段从真实snapshot/SSE取值，不在UI改world或伪造记录。确认前冻结完整上下文；新收到pet/source/catalog/版本变化撤销尚未发送预览。拒绝2/3/4/5/6分别显示原码原因范围，06不叫死亡。confirmed提示“宠物存取已确认，请重新打开仓库读取当前状态”，按钮仅用户点击新08/详情恢复。current pending优先于任一旧终态历史（包括本标签终态A与另一标签pendingB同快照），所有storage经济类型共享busy；旧epoch/session/generation/迟HTTP隔离，无隐式经济重试。
+
+root保留standalone/live-connection/shared-gate接线、生产全链路测试/默认回归/Chrome与唯一实服权；T523仅新module/unit/task，T524仅storage-ui/newJS-test/task。正常原版宠物tab完整视觉、全部类型/真实拒绝/单证恢复/保存仍待本功能接通后真实验收，不把纯模型或详情接口标成功能完成。
