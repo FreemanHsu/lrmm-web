@@ -58,3 +58,5 @@
 T358清31套、T374清1套、T380清T375/T376两套；**本T390实现里程碑又清T386/T388/T389三套**。所有执行者已停、原提交与cherry-pick完整patch/文件等价、tree无tracked/untracked/ignored改动且无var产物；先保存并verify var/milestone-archives/t390/accepted-equipment-task-branches.bundle，再非force remove和expected-SHA条件删对应任务ref、解除附件。[清理证据](evidence/t390-equipment-worktree-cleanup.json)。保留main/current；T400–402三套新树待本实现里程碑验收后整理。后续每里程碑继续同样清理，不等完整项目结束。
 
 T405实际Chrome离线9组合成正常角色页面已通过，root待核源码/报告/截图；T406独审发现并复核修复切图未决收据丢失，保留最新unconfirmed不退回旧confirmed，53成长及驱动测试通过。T407准备正常角色零点/本瓶985保存核对，仅login/select/logout，不发BB或资产操作。
+
+T405已主验集成0d400e9（原89913b8）：root核62源/61HTTP响应/5图；9组合成Chrome通过，归档evidence/t405-growth-browser-01。T406已提交9fae5b9并独审通过，完整默认复跑正在var/t406-default-regression.log；t405子树已停且var证据已归档，待本里程碑统一清理。
