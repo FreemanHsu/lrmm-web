@@ -259,3 +259,5 @@ T293独审发现旧confirmed SSE覆盖新pending，root按epoch隔离已替代ID
 T292-01唯一真实口袋移动已核：工具/loaded f002a6a，新自有PID83716/session46143；fresh14→online15→offline16/close15。正常UI取消零POST后一次0→空19，唯一83/91/67、完整118B及其余五宠/12物品/金币不变，原奖励operation未变。root282源/113 tracked/64gateway/54响应及三图复算并目视，report SHAbb4ca5094e6c14df0637dfda150de0b17ddbb60b59846000f1a5072410edbe96。禁止重跑旧移动工具；重登/SQL/中断/交换待独立验收。
 
 T296-01真实被动重登已验：工具5cc6d9f/loaded f002a6a，offline16→online17→offline18/close17；只三POST登录/选角/退出，零83。六宠位置1/2/3/4/5/19和全部120B及其余资产与T292 after一致，仅三类会话字段归一；原reward operation不变。root285源/116 tracked/64gateway/54响应复算，report SHA72566263efefbfec14510b15c83992c75f156fc3c82aebbdc2a93d0ba886bd5e。移动后SQL仍待，不把重登保持等同事务持久性。
+
+T297显式ob138投影已root审集成b7a2946，71unit+5原资源tests通过，四原图8文件字节一致，182组2714对象单列compat，未注册072。T299纯SQL比较已主审，T301独审8边界通过；T300固定九SELECT工具已root读传输/守卫并38定向通过。最终默认2425Python/47.925秒+全部配置JS通过，无资源跳过。下一步root一次限定只读查询；尚无新SQL结果。

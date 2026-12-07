@@ -3,7 +3,7 @@
 完整复现1707原客户端，交付长期可用的猎人MM网页客户端；整体未完成，不报百分比。PROGRESS为历史入口，FEATURES为范围矩阵，CONTRACTS为公共接口。旧CURRENT本批移至tasks/T280-291-current-history.md；此前历史索引保留于该文件。
 
 ## 当前代码与运行
-- 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client，无remote/适用AGENTS。最新工具提交5cc6d9f（被动重登）；ea3cd0e（地图缺口）、fe3df52（唯一实际移动证据）；生产冻结f002a6a（T293修复/工具冻结）、2141ecd（地图主验收）和3e25802（T290 UI）；此前76e498a（独审/历史样本）、208f351（T286地图绘制）、aea48d7（T289 API）、362adb6（T287纯确认）、eeb6eaf（T288原绘制研究）。当前T299主树独占新纯核对模型/测试可能未提交，实际以git为准，不能覆盖。
+- 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client，无remote/适用AGENTS。最新e9560c0（纯SQL核对模型）、b7a2946（显式ob138投影）、9670776（被动重登证据）；工具5cc6d9f（被动重登）；ea3cd0e（地图缺口）、fe3df52（唯一实际移动证据）；生产冻结f002a6a（T293修复/工具冻结）、2141ecd（地图主验收）和3e25802（T290 UI）；此前76e498a（独审/历史样本）、208f351（T286地图绘制）、aea48d7（T289 API）、362adb6（T287纯确认）、eeb6eaf（T288原绘制研究）。当前T300/T301已交付停写，root正冻结本批集成记录；未提交情况，实际以git为准，不能覆盖。
 - 自有网关PID83716/父83710/session46143，cwd主库，回环127.0.0.1:18800，已加载f002a6ab63fdd096348f9d1b01b50c610f0ff525/64个gateway文件。旧session83547已正常退出130、原五端口已证实释放后新启动；旧session46490更早已退出。不得抢未知端口/停未知进程。
 - 最新真实只读GET 2026-12-07T03:59:55.568575UTC：offline18/retry0/connectedfalse/readyfalse/worldnull；transport.close17 complete、roles login+manager+zone。evidence/t296-after-live-state.json。T296实际被动重登已正常结束，下一次必须重新GET。
 - 入口http://127.0.0.1:18800；启动LRMM_PYTHON=.venv/bin/python sh scripts/start.sh。配置/缓存可用；没有公开服务，不依赖Windows客户端启动。
@@ -22,7 +22,7 @@
 - T288 root复核原EXE十窗口与全228图：1563 marked对象/73图/178组，四INA单方向单帧、实际均无fade/mirror；marked分支不使用普通对象128淡化因子。13 unit及全扫SHA f05edc3197e5d04ba780e269927426dcdee31e1aa4cfc1272204f76c232f03c0。T281/283/284旧报告不改写；扫描器仍需placement验证、72 secondary/tail边界保留。
 - T287/T289纯口袋移动/交换与共享会话API已集成：83 01源目标，空槽91→67/交换67→67，全部118非地址字节严格核验；variant0/1、开放装备槽0..3、真实packet完整行；时效无法归因时拒绝或不确认。T291独审9项、root实际历史T266六记录准备1项通过；纯/会话离线完成；真实正常空槽移动见下方T292，交换/断线等仍待。
 - T290正常UI已集成3e25802，HTML冲突人工保留T286脚本及新面板。root新JS15/15、T285 7/7及实际Chrome7场景通过，54静态响应字节/源码前后SHA复核；evidence/t290-pet-pocket-move-browser-root01/report.json SHA8d31eaacf84f9ebf0c66388535cb81e1a6783b5dfb1e95811e750a9ad4992a37。六截图、交换预览已人工查看；组件合成验证，不是完整Windows布局或实服证据。
-- 集成默认var/t286-291-integrated-default-01.log为失败：2331Python/16失败，全部旧召唤提示匹配失效。root已将共享锁文案按实际kind显示，保留旧门禁测试；首修只显示动作导致19项较新通用文案断言失败，第二修同时保留“宠物操作”和具体动作，77项通过（2.176秒）。随后2356Python/41.841秒+全部配置JS通过、无资源跳过；第三次最终默认2363Python/41.653秒+全部配置JS通过，无资源跳过，var/t286-294-integrated-default-03.log。
+- 集成默认var/t286-291-integrated-default-01.log为失败：2331Python/16失败，全部旧召唤提示匹配失效。root已将共享锁文案按实际kind显示，保留旧门禁测试；首修只显示动作导致19项较新通用文案断言失败，第二修同时保留“宠物操作”和具体动作，77项通过（2.176秒）。随后2356Python/41.841秒+全部配置JS通过、无资源跳过；第三次此前默认2363Python/41.653秒通过；最新T296–301整合默认2425Python/47.925秒+全部配置JS通过，无资源跳过，var/t296-301-integrated-default-01.log。
 - 本批更早默认2271Python+全部配置JS通过、无资源跳过（var/t283-285-integrated-default-01.log），不能代替本批完整回归。
 - 最近实际T266-03 loaded/tool8b7d068：专用角色正常NPC28只读服务唯一9B/9C税100，五POST零move/9F/消费，12物品6宠/奖励operation不变，正常offline13/close12。277源/62gateway/两图已核，evidence/t266-pet-revive-read-03/report.json SHA38f8b237a83566b4464a680aaae0ab9b12a1e2522dc9460e5e9d68a8397ab1e6。真实拒绝/中断/复活/保存尚待。
 - 收回与召唤API/UI已离线实现，实际管理尚待。复活费用FPU/正确舍入待闭合，T274实际两库字节只在var；不能报价或发送9F。此阻塞不妨碍普通口袋位置管理。
@@ -36,9 +36,11 @@
 - T293独立UI审查已完成停写：旧SSE覆盖后续pending与HTTP终态不paint两缺陷均修，17独立JS及相邻53通过。root实际Chrome最终8场景/54静态响应通过，evidence/t290-pet-pocket-move-browser-root05；02–04失败均保留。
 - T295已完成并root复验13原窗口/17图/207组2870对象/48个ob138完整启用记录。固定ob138仅缺disabled尾12B，可做显式兼容投影；ob362/越界/缺动作保留拒绝。
 - T296实际01已完成并释放连接：工具5cc6d9f/loaded f002a6a，offline16→online17→offline18/close17；三POST恰login/select/logout，零83/任何消费。285源/116 tracked/64gateway/54响应SHA复核、全部六宠120B/其余资产严格匹配T292 after，仅epoch/entity_id/pet generation归一。report SHA72566263efefbfec14510b15c83992c75f156fc3c82aebbdc2a93d0ba886bd5e，evidence/t296-pet-pocket-reentry-live-01。没有新私有owner/barrier snapshot；仅保留直接公开context。SQL/事务持久性仍待。禁止为同一正常路径无故重复重登。
-- T297独立worktree /Users/jun/.codex/worktrees/t297-ob138-enabled-projection/lrmm-web，分支codex/t297-ob138-enabled-projection，基线ea3cd0e已关联chat。实施profile ob138-enabled-tail-v1，通用strict不变；build/audit须显式选择、单列incomplete/compat诊断；源资源不改、不扩正式MAPS、不写主缓存。接口已root批准，未交付。
+- T297已交付17f42be并主审cherry为b7a2946；隔离worktree干净停写保留。显式ob138-enabled-tail-v1、默认strict不变；root71unit+5assets通过，四原图8关键文件不变，48帧与原解码像素相符，072仅var离线构建；未注册地图/未浏览器。evidence/t297-root-verification/report.json SHA c6fa23d83ee438eb4f1c075ae88fedbdebc2f0072befedb6716b8b57ce9d3603。
 - T298已独立审查完成停写：37归档核对和三图目视通过；root已读结论，未越界宣称保存。
-- T299纯SQL字段核对模型在主树独占新tools/pet_pocket_save_model.py及对应unit/fixture/任务单；复用固定查询元数据验证，当前无执行器、无SQL/实服权。
+- T299纯SQL字段核对模型已root审271行/14tests通过并提交e9560c0；复用固定五表查询/metadata验证，全部selected列守恒，仅原slot0内部serial的hench_order→19及hero旧坐标→当前107108。新SQL未执行，结果只允许partial_field_observation。
+- T300已交付停写，root读完整driver/新raw world-null wrapper及实际复用console链；root自身16+T29914+T3018共38定向mocks通过（7.597秒），真实归档门禁在离线校验内通过。只固定九SELECT、不动DB；源码/历史Git blobs/当前offline18/close17/30分钟freshness先于凭据；root拟独占一次只读存档查询，尚未执行。
+- T301已独审完成停写，8额外边界及22组合通过；模型运行逻辑无缺陷，root仅修正文档中ValueError/mismatch分类。最终模型SHAd5b91e0e…76cb2。
 - 接续：T292通信及取消子范围已核；被动重登已验，接续纯SQL模型及只读存档核对，后续交换/拒绝恢复仍待。不得再次执行旧0→19工具或恢复原槽凑重复样本。全地图资源/技能/经济/任务/多人等矩阵范围继续保留。
 
 ## 授权与保护

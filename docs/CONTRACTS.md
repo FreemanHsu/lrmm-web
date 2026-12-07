@@ -240,3 +240,7 @@ PetRecall已支持严格0..3开放槽，8C仅active槽，目的地由服务器�
 正常pet-move-panel使用同一个PetUI selection/flight/sending和world.pet_operation；只发T289精确六字段，原始双方行深拷贝，空目标null。完整packet variant0/1、0..3开放装备槽可选择，HP0可管理；不可归因时效交换禁用。取消未发选择不请求，发送后不撤销/补偿，结果以权威收据为准。
 
 同epoch维护被新操作替换的请求ID。新本地pending或新的合法外部收据替换旧请求后，旧ID的SSE及同epoch快照不能倒写新操作；该保护在HTTP pending已结束后仍有效。新epoch/明确clear重置此集合。未决HTTP下缺收据快照仍保留锁；无未决HTTP的空快照沿用原有空状态语义。HTTP终态和SSE终态都必须立即paint，不能等重复事件才更新按钮。不同kind/槽/代仍严格匹配，move没有明确rejected协议状态。这里只约束前端操作收据，不制造资产结果或永久宠物身份。
+
+## T297显式地图INA启用层投影
+
+ina_enabled_projection.load_map_ina默认strict，仅name ob138且显式profile ob138-enabled-tail-v1接固定双SHA投影。保留source_incomplete/missing12，48动作steps.layers仅真实layer0，不补disabled字段；build与Auditor均显式参数选择，生成world的ina_projections留诊断。audit状态compat_enabled_projection及compat_enabled_references_in_bounds与parsed/bounds分列。未知profile或源拒绝，其它INA和正式MAPS不变。此接口不代表072–075实服支持或完整INA解析。

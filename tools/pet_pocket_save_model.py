@@ -200,8 +200,9 @@ def compare_pocket_save(current_public, *, old_sql_report_bytes, move_report_byt
                         table_rows, metadata, rows, counts_before, counts_after):
     """Compare one passive reentry and a new fixed five-table observation.
 
-    Malformed/unsupported inputs raise ValueError; valid selected-field changes
-    return mismatch with actual rows. Only epoch/entity_id/pet generation vary
+    Invalid history, SQL structure or pet packets raise ValueError; other
+    public/selected-field changes may return mismatch with actual rows.
+    Only epoch/entity_id/pet generation vary
     across public entries. Cell remains exactly T292 (107,108). SHA pins identify
     historical documents, not authority, freshness, or permanent pet identities.
     The driver must separately establish source/owner/close/freshness and trace.

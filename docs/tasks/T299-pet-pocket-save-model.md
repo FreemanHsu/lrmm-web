@@ -23,7 +23,7 @@ compare_pocket_save(
 
 查询与验证只复用 T247 的 `TABLE_QUERY/METADATA_QUERIES/METADATA_GROUP_QUERY/COUNT_QUERY/DATA_QUERIES`、`validate_tables/validate_metadata/validate_counts/validate_rows/split_metadata_group` 以及原固定 columns/capacities/markers。没有新增 SQL、列、动态 owner、槽位或表参数。后续独立 driver 须在发 data SELECT 前完成本次表类型及 metadata 门禁，再读前 count、原五表数据和读后 count；本模型只验证已提供的内存结果，不能保证调用顺序。仍为五张表 `u_hero/u_item/u_hench_1/u_hero_quest/u_HeroSkill`。
 
-坏 metadata、缺表/缺列、重复、NULL/截断导致计数不符、错误 owner/slot/name/type、非法地址、bool/float/string、位宽错误等沿原 validator 拒绝。所有新 SQL 数值输入必须为精确 Python int，serial/exp 输出仍为十进制字符串；不把 JS 浮点值转回整数当作证据。正常结构中的选定值差异返回 `mismatch` 和字段路径，未支持或不完整公开形状直接 ValueError；不会静默略过字段而发布 match。
+坏 metadata、缺表/缺列、重复、NULL/截断导致计数不符、错误 owner/slot/name/type、非法地址、bool/float/string、位宽错误等沿原 validator 拒绝。所有新 SQL 数值输入必须为精确 Python int，serial/exp 输出仍为十进制字符串；不把 JS 浮点值转回整数当作证据。选定值或部分嵌套公开形状漂移返回 `mismatch` 和字段路径；历史身份、SQL结构和完整pet packet等门禁失败则ValueError；不会静默略过字段而发布 match。
 
 ## 历史源钉与内部序号
 
@@ -58,3 +58,5 @@ T250 存储结果中原 `(position=1,hench_order=0)` 唯一宠物的实际内部
 `python3 -B -m unittest discover -s tests/unit -p test_pet_pocket_save_model.py -v`：14项通过（首轮3.005秒）。包含348个 SQL 选定值逐一变异、118个非地址字节逐一变异并重算自洽 packet、真实 T296 public＋**合成新 SQL**、仅三字段归一、任意新坐标与SQL同步变化仍拒绝、同resource宠物serial互换、时效差异、非空任务技能、schema/count/NULL/64位类型门禁、来源SHA漂移、别名/副本隔离、禁止文件/网络/进程/旧snapshot函数调用。无专用fixture复制历史证据；直接只读已有归档，未读取认证资料。
 
 所有所谓“新 SQL 行”均在测试内从旧归档显式合成槽位/坐标差异，不是实服测量。真实T296 public仅证明模型能处理已归档实际形状，不代替后续新 SQL 或操作轨迹验证。交付后停写，后续独立driver和实服只读执行由root/新任务负责。
+
+Root读完整纯模型，14项独立复跑3.007秒通过。T301发现部分inventory嵌套形状漂移以mismatch拒绝而非ValueError，root仅修正文档和函数说明，不改运行行为；不能把错误分类差异描述为漏验或match。

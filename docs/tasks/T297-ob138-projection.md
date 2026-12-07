@@ -73,3 +73,5 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/tools" \
 71项unit、5项assets全部通过，日志 `var/t297/unit-final.log`、`var/t297/assets-final.log`。工具stdout报告 `var/t297/verification-01.json` 64045B/SHA `b9d7cc747f7a6f6447fbd176430b8a00d8bd36a693b0da98a0bd48fc95059a84`；assets重复核对报告 `var/t297/asset-verification.json` 64044B/SHA `c6fa23d83ee438eb4f1c075ae88fedbdebc2f0072befedb6716b8b57ce9d3603`，两者仅stdout末尾换行不同。报告保留全部182组对象id、逐帧RGBA SHA、17图源身份及诊断。可选 `--atlas-dir "$PWD/var/t297/<new-folder>"` 只允许本树var/t297下尚不存在的新目录。
 
 没有新增Windows验证、浏览器正常renderer场景验收、四图完整绘制、secondary/tail语义、动画/动态生命周期或实服可进入承诺。默认scripts/公共CONTRACTS/CURRENT/FEATURES均未修改，正式地图注册与后续接线由root独立决定。
+
+Root已逐行审投影及build/audit变更，17f42be顺序集成b7a2946。主树71unit（0.110秒）与5实际资源tests（13.832秒）全部通过，日志var/t297-root-unit-01.log和var/t297-root-assets-01.log。root实际重建报告var/t297/asset-verification.json 64044B/SHA c6fa23d83ee438eb4f1c075ae88fedbdebc2f0072befedb6716b8b57ce9d3603与agent同字节，已归档evidence/t297-root-verification/report.json。报告包含13原窗口/1157B及48帧像素/anchor、17图仅182组变化；原四图8文件SHA一致。root目视agent联络图并复算SHA ec6fc2fa…da2a；主树assets未生成联络图，不混称root新产物。未运行浏览器或开放072，边界保持。
