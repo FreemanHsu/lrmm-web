@@ -1,0 +1,68 @@
+{
+  "status": "verified_normal_gold_browser_four_intents",
+  "source_commit": "c0a05294484ceb5f7929c6134de3062b4f0595fd",
+  "loaded_gateway_commit": "c0a05294484ceb5f7929c6134de3062b4f0595fd",
+  "gateway_pid": 84394,
+  "gateway_cwd": "/Users/jun/Repos/lrmm-web",
+  "source_current_verified": true,
+  "source_count": 254,
+  "tracked_git_count": 192,
+  "loaded_git_count": 100,
+  "http_source_count": 76,
+  "files_sha256": {
+    "report.json": "053e2691cbffc545ad50089cec458670a3c217c2fa4214378f1ac803884db1e1",
+    "deposit1_refused.png": "546068eb5a2b167197df262554032c78ea04bae7699de250e2e7ceb6206e3086",
+    "withdraw100.png": "666fc4c55bc2cb83013d668baba71a1a2ba404e37a3149274bbcdc8e8e5f8672",
+    "deposit100.png": "3a577c1b744d488b9babd693469cb6ff330cbbced464d81b6b6c868420a4e2b5"
+  },
+  "all_three_images_visually_reviewed": true,
+  "actual_entry_epoch": 130,
+  "actual_entry_cell": [
+    75,
+    91
+  ],
+  "movement": "No new movement; T499 reliable movement evidence reused and actual NPC near16 checked",
+  "normal_close": {
+    "epoch": 130,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "offline_epoch": 131,
+  "registry_epoch": 131,
+  "driver_exit_code": 0,
+  "final_gold": 9000,
+  "final_stored_gold": 4200000000,
+  "final_bag2_8115": 10,
+  "all_non_gold_public_exact": true,
+  "full_public_before_after_exact": true,
+  "refusals": [
+    3,
+    4
+  ],
+  "four_intents": {
+    "deposit1_refused": "727e6d5f-95fc-45b4-b071-71e16be6be9d",
+    "withdraw4200000000_refused": "f6dfe978-2f2a-409b-a939-6bb465d6e095",
+    "withdraw100": "3fbccd49-a8e4-4891-9154-c15a3354074f",
+    "deposit100": "51f894bc-7936-4691-a2c9-d2095321a30b"
+  },
+  "hard_reload_zero_business": true,
+  "limits": [
+    "Normal Chrome UI and server-authoritative dual balances/refusal3/4 only.",
+    "No source-insufficient9 sample; total above cap makes destination overflow precede insufficiency.",
+    "No gold partial-receipt disconnect/reentry, selected SQL, or crash atomicity yet."
+  ],
+  "actual_final_http_offline_verified": true,
+  "owned_gateway_stopped": true,
+  "owned_gateway_exit_code": 143,
+  "ports_free": [
+    18800,
+    34005,
+    33286,
+    33167,
+    33168
+  ]
+}

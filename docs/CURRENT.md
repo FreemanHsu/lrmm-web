@@ -6,13 +6,13 @@
 
 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client；main143063a保留，无远程，实际HEAD以Git为准。root唯一实服/API/SQL/进程/缓存执行者。全部测试服虚拟资产已授权，不逐项审批；仍不现实付费、不删/重置存档、不写DB/服务端规则/GM、不影响无关用户、不公开服务。每里程碑清理已停用、验收、集成并归档的任务树/分支，核完整binary patch等价与所有独有成果，保留main/主集成/活跃/待验。
 
-现在无网关或在线角色。旧自有网关68705已在offline123完整close122后停止；最新T508 wrapper session11631退出0、自有四forward释放。实际normalclose128（login/manager/zone）、offline129/retry1/zone_connections0，registry129ready，18800/34005/33286/33167/33168全空闲。T507/T508 lease均released。最新完整terminal_state为evidence/t508-stack-withdraw-01/report.json；旧var/t507、t508-offline-before只为126执行前状态，不用于下一次实服。启动新操作前仍核实际端口/代数/代码来源。
+现在无网关或在线角色。最新T514正常Chrome工具session23573退出0，角色完整close130（login/manager/zone）、offline131/retry0/zone_connections0，registry131ready。自有网关PID84394/cwd主库/loadedc0a0529，现场再次GET确认offline131后停止，session96112退出143，四条自有forward释放；五端口18800/34005/33286/33167/33168均空闲。T514 lease released。最新报告terminal为evidence/t514-gold-01/report.json，最新实际关闭前GET完整副本var/t517-offline-before.json。旧T508的129以及T507的126均不可作下一操作前态。启动前仍核实际状态，不复用旧session或坐标。
 
 最新SQL为T507 source dcddec52的11固定SELECT，一次fresh console全部返回并正常logout；无SQL未决。原正serial假设导致本地failed，原报告保留，修复后纯离线核对已匹配，没重复查询。SQL对应取回前bag8/store2，不能写成取回后新保存证明。
 
 ## 当前角色与资产
 
-- 1707120702 slot2：最新T508 epoch128，057/[75,91]、lv6、HP22/22、MP15、GP9000/free24/SP1、技能1lv1/已分4；12背包，无装备/出战宠，六口袋宠，无任务。bag2普通8115×10，bag3普通5904×1；bag0=8326时效10800、bag1=8593×99、4..11原5905..5910保持。完整原值见T508 late_timers_inert。最新共享仓库60/60、items/pets空、stored_gold4200000000。
+- 1707120702 slot2：最新T514 epoch130，057/[75,91]、lv6、HP22/22、MP15、GP9000/free24/SP1、技能1lv1/已分4；12背包，无装备/出战宠，六口袋宠，无任务。bag2普通8115×10，bag3普通5904×1；bag0=8326时效10800、bag1=8593×99、4..11原5905..5910保持。完整原值见T514 storage_closed/last_public，前后完整public一致。最新共享仓库60/60、items/pets空、stored_gold4200000000。
 - arlen1707 slot0最后入图120，111/[144,127]、GP4169224835；20bag/11equip/8pets（3active）、18skills/SP90/任务169，仅已证时效及自然HPMP变化，装备11=9485 duration31880（历史120值）。没有后来主角登录，不能把坐标/时效当新观测；共享仓库以slot2当前结果为准。
 - 1707120701 slot1本批未操作，旧8115复活/806购买均已执行不重做。
 
@@ -35,7 +35,7 @@ T489扩容中断/T483正常扩容/T488所选保存/T471-T482普通5904正常、�
 - T511：de5dfd1→ff1331d模型/codec/state已根审，45相关专项通过，未实服；/Users/jun/.codex/worktrees/t511/lrmm-web，codex/t511-storage-gold-model，basea9b1cd2；仅codec/state/纯双证模型及专项，已停工待金币接线验收。
 - T512：/Users/jun/.codex/worktrees/t512/lrmm-web，codex/t512-storage-gold-ui，同base；40c7998→1a8aa3e、9ec1a4f→8f12125已根审集成，空金额/MAX/取消/确认/拒绝及多标签未决保护，金币/原仓库/连接/面板JS通过；已停工待整体验收。
 - T513：/Users/jun/.codex/worktrees/t513/lrmm-web，codex/t513-storage-gold-session，baseff1331d；ca57704→87e5fb7金币mixin已根审集成，修复拦截旧purchase恢复token问题，已停工待实服。root公共接线与7个实际生产dispatch合成专项已实现，合计107相关测试通过。
-- root：负责金币公共路由/锁/状态接线、集成与完整实服正常/拒绝/恢复/保存验收。新增cap gold:true/max_gold4200000000；gold receipt含epoch/session_id/generation/npc_key/npc_resource/revision及CONTRACTS模型字段。现阶段无金币实服动作。T514在独立树/Users/jun/.codex/worktrees/t514/lrmm-web（codex/t514-storage-gold-browser，base8f12125）离线准备唯一正常Chrome四新意图：deposit1拒绝3、withdraw42亿拒绝4、withdraw100、deposit100；缺结果停止不重发。T514无实服权。
+- root：负责金币公共路由/锁/状态接线、集成与完整实服正常/拒绝/恢复/保存验收。新增cap gold:true/max_gold4200000000；gold receipt含epoch/session_id/generation/npc_key/npc_resource/revision及CONTRACTS模型字段。T514正常金币实服已执行，见末尾；单证中断恢复与保存仍待。T514在独立树/Users/jun/.codex/worktrees/t514/lrmm-web（codex/t514-storage-gold-browser，base8f12125）离线准备唯一正常Chrome四新意图：deposit1拒绝3、withdraw42亿拒绝4、withdraw100、deposit100；缺结果停止不重发。T514无实服权。
 - T510独立实际验收完成且已停工，无树。T507/T508/T509已验收、停止并清理树/分支/附件；T507仅var独有review已完整归档。
 
 ## 验证与清理
@@ -48,4 +48,8 @@ T489扩容中断/T483正常扩容/T488所选保存/T471-T482普通5904正常、�
 
 生产接线d51b63d已提交，107相关Python通过；默认全套4267 Python/121.022s及全部默认Node/图标/地图轨迹通过，退出0、无资源跳过，evidence/t513-default-regression.json。新增goldJS已纳入scripts/test.sh。此结果不替代实服。
 
-T515独立审查发现P2：本窗口A终态历史与另一标签B当前pending同一快照时，UI漏恢复B。0d6ab4a→68a3c95已修复，根四JS专项通过，T515原复现极窄复核通过，B pending正确锁定并随后终态解锁；原finding/复现保留。生产双证、F805唯一归属、旧purchase恢复及资产连续性无其它新增阻断。T514 c1b48c54→81f094e固定四意图真实Chrome工具已根审/集成，12专项root通过，尚未执行；当前仍offline129、无gateway、没有金币实服动作。
+T515独立审查发现P2：本窗口A终态历史与另一标签B当前pending同一快照时，UI漏恢复B。0d6ab4a→68a3c95已修复，根四JS专项通过，T515原复现极窄复核通过，B pending正确锁定并随后终态解锁；原finding/复现保留。生产双证、F805唯一归属、旧purchase恢复及资产连续性无其它新增阻断。T514 c1b48c54→81f094e固定四意图真实Chrome工具已根审/集成，12专项root通过，已执行见下；当前offline131，无gateway。
+
+## T514 正常金币真实网页结果（待独立实际验收）
+
+source/loaded c0a05294484ceb5f7929c6134de3062b4f0595fd，Chrome真实DOM、实际130全66/六67/68和新NPC84目录。唯一新deposit1→F80503拒绝、withdraw4200000000→F80504拒绝，两余额不变；withdraw100→P9100/S4199999900双BE/F80B，deposit100→P9000/S4200000000双证。四UUID/四金钱F7、总F7=5（含open1），无移动/额外经济。两方向空初值/MAX/非法/取消零POST，硬reload自动GET/SSE同连接零业务，close130/offline131。254源/current、192Git、100loaded、76HTTP及三截图根核；完整所有非目标public和raw宠物相等，前后完整public相等。evidence/t514-gold-01、t514-root-verification。源不足9无实服样本，当前P+S>C导致目的超限先发生，不为覆盖制造消费。没有金币断线/重登保存/SQL或崩溃原子性声明，四个UUID已用不得重发。
