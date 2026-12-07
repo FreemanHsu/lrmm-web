@@ -16,7 +16,16 @@ LEGACY_ACTORS=(372,373,374,419,1318,2034,2035)
 # Actual kind4 resources in T415 entry/latest_visible_entities and T419
 # allocate/reentry visible entities; NPC383 uses the separate NPC namespace.
 BEGINNER_ACTORS=(1,2,3,4,5,204,205,206)
-DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS
+# T558 original s_mob configuration for quest1 on map003; NOT live captures.
+QUEST_ROUTE_ACTORS=(149,201,252)
+QUEST_ROUTE_SOURCE='docs/evidence/t558-quest-entry-source.json (original configuration; not live observed)'
+QUEST_ROUTE_VERIFIED={
+ 149: (44,'3c3ddc620fd84f619612ab325b09b2defe2818ffdc0af88d106f0647cf83aa80','b14d705fc8f667ad9249485bb070748437fd2d7c0398913fa47bef120767d32e'),
+ 201: (63,'002b7c18a3e022568913bcfb56fadf08b91380b92af89777c936a4b468393f1c','3896a59c85bd93cea50b20493bfb512d9149802537cd958ce79bd930444d664e'),
+ 252: (97,'d17736892ebbf81579abcf22cf7c5ebaa8d299157ed026178ed6f6f782c6b884','08aa9b71ebf32183c192d8a8f0e79582c4528c40ed420cf0016bb7a8907430e1'),
+}
+QUEST_MONSTER_SCT_SHA256='accda570e641c49c31c520dc2965e8d2e5bb0f60cb4b913b0aeee68085ea2820'
+DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS
 
 
 def rows(name):
@@ -43,6 +52,13 @@ def positive_id(value):
 
 def load_actor(resource,meta):
  name=f"mh{meta['sprite']:03d}"
+ if resource in QUEST_ROUTE_VERIFIED:
+  sprite,ina_sha,an_sha=QUEST_ROUTE_VERIFIED[resource]
+  if meta['sprite']!=sprite or sha256(ROOT/'script/monster.sct')!=QUEST_MONSTER_SCT_SHA256:
+   raise ValueError(f'actor {resource}: changed quest Monster SCT mapping')
+  for ext,expected in (('ina',ina_sha),('an',an_sha)):
+   if sha256(ROOT/'sprite'/f'{name}.{ext}')!=expected:
+    raise ValueError(f'actor {resource}: changed quest sprite {name}.{ext}')
  ina=parse_ina(ROOT/'sprite'/f'{name}.ina');imgs=an(name+'.an')
  enabled=[i for i,v in enumerate(ina['enabled'])if v]
  if len(enabled)!=1:
@@ -137,6 +153,7 @@ def build(actors=None,output_dir=None):
  output_files=['game-catalog.json','game-catalog.js','gameplay-assets.js','gameplay/items.png']+[f'gameplay/{r}.png'for r in selected]
  report={'monsters':len(catalog['monsters']),'items':len(catalog['items']),'icon_textures':len(icons),'missing_icons':sum(i['icon']is None for i in catalog['items'].values()),
          'actors':{k:v['source']for k,v in packs.items()},'actor_coverage':coverage,
+         'quest_route_selection_sources':{str(r):QUEST_ROUTE_SOURCE for r in selected if r in QUEST_ROUTE_ACTORS},
          'source_sha256':{n:sha256(ROOT/'script'/f'{n}.sct')for n in ['monster','item']},
          'sprite_source_sha256':{n:sha256(ROOT/n)for n in source_files},
          'output_sha256':{n:sha256(out/n)for n in output_files},
@@ -150,7 +167,7 @@ def main():
  parser=argparse.ArgumentParser(description=__doc__)
  group=parser.add_mutually_exclusive_group()
  group.add_argument('--actors',type=positive_id,nargs='+',help='replace default actor selection with these SCT resource IDs')
- group.add_argument('--add-actors',type=positive_id,nargs='+',help='extend the default 7 legacy + 8 observed map130 actors')
+ group.add_argument('--add-actors',type=positive_id,nargs='+',help='extend the default 7 legacy + 8 observed map130 + 3 original quest-route actors')
  parser.add_argument('--output-dir',type=Path,default=OUT,help='generated cache directory (default: worktree web)')
  args=parser.parse_args()
  selected=args.actors if args.actors is not None else DEFAULT_ACTORS+tuple(args.add_actors or [])

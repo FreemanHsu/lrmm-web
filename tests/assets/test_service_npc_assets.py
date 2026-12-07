@@ -113,7 +113,7 @@ class ServiceNpcAssetTests(unittest.TestCase):
                 self.assertEqual(frame_at(now),actor['source_references']['0:0'][index]['parts'][0]['frame'],(n,now))
 
     def test_default_catalog_and_all_five_baseline_actors_unchanged(self):
-        self.assertEqual(set(self.actors),{'npc:16','npc:17','npc:28','npc:84','npc:90','npc:267','npc:383'})
+        self.assertEqual(set(self.actors),{'npc:16','npc:17','npc:28','npc:84','npc:90','npc:210','npc:267','npc:383'})
         self.assertEqual(json.loads((self.out/'npc-assets.json').read_text()),self.actors)
         self.assertEqual((self.out/'npc-assets.js').read_text(),
             'window.NPC_ASSETS='+json.dumps(self.actors,ensure_ascii=False,separators=(',',':'))+';\n')
