@@ -33,3 +33,5 @@ T552两提交bccd761→db968ec、5da3406→a31cba1已集成且真实02有限验�
 每里程碑核停止、完整binary patch等价/独有提交集、无未提交或独有产物，归档必要var和verified bundle后清任务树/临时分支/附件；保留main、当前主集成、活跃/待验/用户分支。此前T543/T544/T546/T550及T539/T541已清；本里程碑T552已清，只留主库及活跃T553树；不等整体项目结束。
 
 并行离线T554：/Users/jun/.codex/worktrees/t554/lrmm-web，codex/t554-purchase-save-observation，base477959c，准备最终购买所选存档核对工具。只准备工具，不执行SQL；等T553实际最终报告与正常下线后root绑定当次前态/账面数量再执行。T553/T554均无实服操作权，当前root保持offline153。
+
+并行离线T555：/Users/jun/.codex/worktrees/t555/lrmm-web，codex/t555-service-npc-appearance，base d2b6d71；仅两名当前057服务NPC84/90原版SCT→INA/AN外观映射与独立资源输出。不得改主库缓存或服务协议，待root在经济恢复/SQL验收之后集成并核正常浏览器。其余活跃树均保留，T552已清不重建。
