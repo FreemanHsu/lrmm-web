@@ -25,6 +25,7 @@ node tests/js/test_pet_revive_ui.js
 node tests/js/test_starter_reward_transport.js
 node tests/js/test_starter_reward_ui.js
 node tests/js/test_npc_blocks.js
+node tests/js/test_map_collision.js
 node tests/js/test_core_ui.js
 node tests/js/test_pet_actor_slots.js
 node tests/js/test_pet_ui.js

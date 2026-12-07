@@ -1,0 +1,38 @@
+{
+  "offline": true,
+  "synthetic": true,
+  "actual_game_server": false,
+  "status": "passed",
+  "errors": [],
+  "forbidden": [],
+  "checks": [
+    "Blocked target feedback; unblocked normal move intent once; legacy overlay isolation; no invented position or resend",
+    "Snapshot refresh while avatar pending keeps newer full projection",
+    "Malformed current projection fails closed; valid full snapshot restores navigation",
+    "Map switch and old entry isolation",
+    "Actual canvas mouse click rejects blocked cell with visible feedback and zero extra requests",
+    "Close clears collision identity"
+  ],
+  "console": [],
+  "source_sha256": {
+    "web/map-collision.js": "8b78aa874cb8051ac3f8ced2632bbf3ac9e74106ee64de6ead8a32d2d5392313",
+    "web/navigation.js": "347f745ad29dff7be9b249206b6a6b20b74bba958545843182db594cfc9672a4",
+    "web/live-connection.js": "e3b39714ae059fa4250a1c1f570990da33a5220439021ceb35e893c88ee5892c",
+    "web/world-player.js": "db523580ffb6217269111140ec5e1e3c0c97619d2b7e6bac0a36d2412cdf224b",
+    "web/index.html": "af36c9495e8e88a3b83fb54f1d405256926e6253c1e11c559d1e36e1c6ff7e8b"
+  },
+  "browser_version": "159.0.8154.58",
+  "posts": 1,
+  "start": {
+    "x": 128,
+    "y": 113
+  },
+  "target": {
+    "x": 129,
+    "y": 113
+  },
+  "click": {
+    "x": 751.95,
+    "y": 1997.36875
+  }
+}

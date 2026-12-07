@@ -81,6 +81,7 @@ def main(argv=None):
     p.add_argument('--print-source-digest', action='store_true')
     args = p.parse_args(argv)
     source = sources()
+    asset_manifest = json.loads((ROOT/'assets-manifest.json').read_text())['files']
     if args.print_source_digest:
         require(not any((args.exclusive_root_lease,args.allow_move_and_recovery,args.loaded_source_digest,args.output)),
                 'Fingerprint mode is offline only')
@@ -138,18 +139,21 @@ def main(argv=None):
         wait(lambda s:s['phase']=='online' and s['ready'])
         page.wait_for_function('worldPreview.live.ready && worldPreview.liveWorld?.map_collision?.status === "active"')
     def matching_view():
-        s=state();c=collision(s)
-        result=page.evaluate('''c=>{const w=worldPreview,bytes=Uint8Array.from(atob(c.flags_b64),x=>x.charCodeAt(0));
-          return {flags:bytes.length===w.nav.flags.length&&bytes.every((v,i)=>v===w.nav.flags[i]),
-            source:w.data.region_metadata.source_sha256['map/'+c.map+'.xmp']===c.map_sha256,
-            name:w.liveWorld.player.name,cell:[w.sim.player.cell.x,w.sim.player.cell.y]};}''',c)
-        require(result['flags'] and result['source'] and result['name']==NAME,'Browser and gateway navigation differ')
-        # Field ordering may differ between snapshots and SSE; compare values, not JSON key order.
-        view=page.evaluate('worldPreview.liveWorld.map_collision')
-        require(view==c,'Browser collision projection differs')
-        return result
+        deadline=time.monotonic()+15
+        while time.monotonic()<deadline:
+            s=state();c=collision(s)
+            result=page.evaluate('''c=>{const w=worldPreview,bytes=Uint8Array.from(atob(c.flags_b64),x=>x.charCodeAt(0));
+              return {flags:bytes.length===w.nav.flags.length&&bytes.every((v,i)=>v===w.nav.flags[i]),
+                source:w.data.region_metadata?.source_sha256['map/'+c.map+'.xmp']===c.map_sha256,
+                ready:w.live.ready&&w.live.epoch===c.epoch,name:w.liveWorld?.player.name,
+                projection:w.liveWorld?.map_collision,cell:[w.sim.player.cell.x,w.sim.player.cell.y]};}''',c)
+            if result['flags'] and result['source'] and result['ready'] and result.get('name')==NAME and result.get('projection')==c:
+                return {k:v for k,v in result.items() if k!='projection'}
+            page.wait_for_timeout(100)
+        raise ValueError('Browser did not receive the current authoritative collision projection')
     def click_cell(cell):
-        xy=page.evaluate('c=>worldPreview.screen({x:c[0],y:c[1]})',cell)
+        xy=page.evaluate('''c=>{const p=worldPreview.screen({x:c[0],y:c[1]}),canvas=document.getElementById('world'),r=canvas.getBoundingClientRect();
+          return {x:p.x*r.width/canvas.width,y:p.y*r.height/canvas.height};}''',cell)
         page.locator('#world').click(position=xy)
     def move_to(cell):
         count=state()['packet_counts'].get('zone:send:114',0)
@@ -191,7 +195,12 @@ def main(argv=None):
     def response(r):
         path=urlsplit(r.url).path
         if r.status==200 and not path.startswith('/api'):
-            report['static_response_sha256'][path]=hashlib.sha256(r.body()).hexdigest()
+            observed=hashlib.sha256(r.body()).hexdigest()
+            relative='index.html' if path=='/' else path.lstrip('/')
+            expected=source.get('web/'+relative) or asset_manifest.get(relative,{}).get('sha256')
+            if expected is not None and expected!=observed:
+                report['errors'].append({'static_response_mismatch':path})
+            report['static_response_sha256'][path]=observed
     try:
         before=state()
         require(before['phase']=='offline' and before['world'] is None and not before['connected'] and not before['ready'],
@@ -228,18 +237,25 @@ def main(argv=None):
             stage='move_out';report['move_target']=target;move_to(target);record('adjacent_move_confirmed')
             stage='move_back';report['move_target']=initial_cell;move_to(initial_cell);record('returned_confirmed')
             # Normal UI rejection. No protocol injection and no direct API movement bypass.
-            stage='blocked';before_counts=state()['packet_counts'].copy()
+            stage='blocked';before_move_count=state()['packet_counts'].get('zone:send:114',0)
             rejected=page.evaluate('''()=>{const w=worldPreview,p=w.sim.player.cell;
               for(let dx=-12;dx<=12;dx++)for(let dy=-12;dy<=12;dy++){const c={x:p.x+dx,y:p.y+dy};
                 if(c.x>=0&&c.y>=0&&c.x<256&&c.y<256&&!w.nav.walkable(c))return {cell:c,result:w.command(c).status};}return null;}''')
             require(rejected and rejected['result']=='blocked','Nearby blocked target required')
-            require(state()['packet_counts']==before_counts,'Blocked UI unexpectedly sent a game packet')
+            require(state()['packet_counts'].get('zone:send:114',0)==before_move_count,'Blocked UI unexpectedly sent movement')
             report['blocked_feedback']={'selection':rejected,'text':page.locator('#status').text_content()}
             page.screenshot(path=str(out/'movement.png'))
-            prior=copy.deepcopy(collision(state()));stage='refresh'
+            before_refresh=state();prior=copy.deepcopy(collision(before_refresh));stage='refresh'
             page.reload();page.wait_for_function('!!window.worldPreview');page.locator('#live-refresh').click()
             page.wait_for_function('worldPreview.live.ready');matching_view()
-            require(collision(state())==prior,'Refresh changed gateway counters')
+            after_refresh=state();current=collision(after_refresh)
+            require((current['epoch'],current['entry_generation'])==(prior['epoch'],prior['entry_generation'])
+                    and current['revision']>=prior['revision'],'Refresh changed entry or rolled back counters')
+            if current['revision']==prior['revision']:
+                require(current==prior,'Same revision changed during refresh')
+            else:
+                received=lambda s:sum(s['packet_counts'].get(k,0) for k in ('zone:receive:106','zone:receive:238'))
+                require(received(after_refresh)>received(before_refresh),'Refresh advanced without a relevant server event')
             record('refresh_replaced_same_projection')
             old_epoch=state()['epoch'];old_retry=state()['retry'];stage='fault'
             page.evaluate('worldPreview.live.fault(800)')
@@ -248,7 +264,9 @@ def main(argv=None):
             else:wait(lambda s:s['ready'])
             require(state()['retry']==old_retry+1,'Unexpected extra retry during one controlled recovery')
             require(state()['world']['player']['cell']==initial_cell,'Reentry server coordinate differs')
-            matching_view();record('new_entry_recovered')
+            recovered_view=matching_view()
+            require(recovered_view['cell']==initial_cell,'Recovered displayed coordinate differs from server entry')
+            record('new_entry_recovered')
             page.screenshot(path=str(out/'recovered.png'))
             require(not report['errors'],'Browser errors or disallowed requests')
             frozen();report['status']='observed'

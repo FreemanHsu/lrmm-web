@@ -4,7 +4,7 @@
 
 ## 代码、运行与单一操作权
 
-- 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，无remote/适用AGENTS。最新c291836（NPC调用表）、82bff80（统一计数原语）、2a566bc（跨模块审查）、59c6ecd（四图区域导出）、714887f（176可选区域导出）、e741257（共享碰撞证据/EE更正）、569c3ee（纯区域主计数引擎）、6b0f2e1（EE研究契约）、19ab720（实际交换SQL归档）、4ef010c（SQL工具冻结）、f571f87（尾部研究）、55f639e（实际重登归档）、ccb2f2c（恢复工具）、3fec7bd（五图Chrome验收）。未提交以Git当前事实为准，不覆盖。
+- 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，无remote/适用AGENTS。最新a6b3981（T331审查）、61b1958（网页通行投影）、cd7f916（网关区域状态）、5b56277（正常构建与缓存）、d5666af（四图独审）、c291836（NPC调用表）、82bff80（统一计数原语）、2a566bc（跨模块审查）、59c6ecd（四图区域导出）、714887f（176可选区域导出）、e741257（共享碰撞证据/EE更正）、569c3ee（纯区域主计数引擎）、6b0f2e1（EE研究契约）、19ab720（实际交换SQL归档）、4ef010c（SQL工具冻结）、f571f87（尾部研究）、55f639e（实际重登归档）、ccb2f2c（恢复工具）、3fec7bd（五图Chrome验收）。未提交以Git当前事实为准，不覆盖。
 - 自有网关PID5061/父5054/session76513，cwd主库，loaded `ccb2f2c21d13cdfa33b93c6b254b965837dad84b`/64 gateway文件。SSH回环四端口PID5059；入口 http://127.0.0.1:18800 。旧PID83716/session46143已正常退出130、五端口释放后才新启动。
 - 最新实际状态：offline28/retry0/connectedfalse/readyfalse/worldnull，close27 complete ordered roles login+manager+zone。T308-02正常退出及T310前后20次采样/额外root GET均一致，evidence/t310-after-closed-01.json。无游戏或console会话；下次操作前重新GET，不把此坐标/epoch当永远有效。
 - root持唯一实服/SQL/console/进程/共享cache操作权，目前实际操作已结束。所有agent只有各自文件及离线权限。不得重跑T186创建、T193首次入图、T248奖励、T292空槽移动、T304交换、T312取消，或重复已完成T308-02/T310正常观察凑证据。
@@ -50,9 +50,9 @@
 - T325已集成2a566bc并主审4assets，agent停写。worktree `/Users/jun/.codex/worktrees/t325-region-integration-review/lrmm-web`，branch codex/t325-region-integration-review，基线714887f，已附chat。独立审查T321/T322并做原176→RegionGrid集成assets；只新审查测试/任务、自身var，不改生产。
 - T326 root独占主库tools/build_world.py、map_region_assets.py、新map_registered_regions模块/manifest、unit/assets/fixture/task及var/t326；把当前四图原区域表接入显式可选profile，057的108B opaque尾保留，不改变默认cache/注册项。62相关unit/四图原源1assets与旧176三assets通过，167原源/默认四图20产物不变，057 opaque108保留。evidence/t326-root-verification；独立审查待。
 - T327已集成d5666af并主审：独立6unit/1定向assets与55原源核验通过，复用现有完整构建证据。
-- T328工作树 `/Users/jun/.codex/worktrees/t328-map-collision-session/lrmm-web`、branch codex/t328-map-collision-session、基线8242af9；独占gateway standalone/entry/map_collision/必要移动guard与专属unit/task。实现当前四图真实计数投影/导航、entry/rx与移动revision隔离，无live权。
-- T329工作树 `/Users/jun/.codex/worktrees/t329-map-collision-ui/lrmm-web`、branch codex/t329-map-collision-ui、基线8242af9；独占web导航/live/world及辅助/index、新JS/browser/task。正常移动反馈、全投影替换、刷新/hydrate竞态；无live权。
-- T330 root独占build_preview/build_playable_maps、正常README/assets-manifest、必要旧NPC synthetic样本修正、实服验收工具/任务与共享cache。四图12文字缓存已安装，8atlas不变；新代码未加载、未实服测试。最新现场仍PID5061旧ccb2/offline28/retry0，详任务记录。
+- T328已集成cd7f916，主审/默认回归通过，agent停写。工作树 `/Users/jun/.codex/worktrees/t328-map-collision-session/lrmm-web`、branch codex/t328-map-collision-session、基线8242af9；独占gateway standalone/entry/map_collision/必要移动guard与专属unit/task。实现当前四图真实计数投影/导航、entry/rx与移动revision隔离，无live权。
+- T329已集成61b1958，主审/Chrome离线通过，agent停写。工作树 `/Users/jun/.codex/worktrees/t329-map-collision-ui/lrmm-web`、branch codex/t329-map-collision-ui、基线8242af9；独占web导航/live/world及辅助/index、新JS/browser/task。正常移动反馈、全投影替换、刷新/hydrate竞态；无live权。
+- T330 root独占build_preview/build_playable_maps、正常README/assets-manifest、必要旧NPC synthetic样本修正、实服验收工具/任务与共享cache。四图12文字缓存已安装，8atlas不变；默认2765 Python/74.731秒+全部JS通过、Chrome离线通过。T331审查及harness修正完成；尚未加载新网关/实服测试。将关闭自有PID5061/session76513、核端口后启动冻结源；当前最新现场仍旧ccb2/offline28/retry0。
 - root维护公共契约、审查/顺序集成、相关回归和真实操作。接受子任务前核原证据与代码；下一步将资源输入和区域引擎接入严格entry会话状态，再实现前端当前投影替换，原NPC计数及完整碰撞必须先闭合，不只解析原包就宣称地图支持。
 - D09复活精确FPU/舍入尚未闭合，T266只读tax100不等于精确报价或9F；召唤收回实服、技能、经济、任务、多人、全图/视觉/长时兼容等仍在总目标，不因受阻移除。历史已验切片见FEATURES/PROGRESS及evidence，不冒充当前重新实测。
 

@@ -40,3 +40,6 @@ python3 -B -m unittest test_map_collision_session test_owner_pet_dispatch \
 ## 交付范围
 
 本任务只改 standalone、entry、新map_collision、专属unit及本文。没有改web、构建工具、公共合同、共享资源cache、凭据、journal或其他agent的tests；没有SQL、SSH、实服、进程控制或游戏动作。root仍需集成 T329、启用正常四图生成并验证实际移动反馈、刷新和重连恢复。当前 scope 明确仅 static_regions_and_observed_npc_primary，缺全部实体次计数和完整同步完成证明，不称完整碰撞/完整原版复现已经完成。
+
+## 主 agent 集成
+生产已逐段主审并集成cd7f916；T329已集成61b1958。主库现有四图新metadata缓存环境下，默认2765 Python/74.731秒及全部配置JS退出0，无资源跳过，var/t328-330-integrated-default-01.log。四个旧synthetic NPC fixture补足原专属byte到16B；未放宽parser、未更改真实包。新网关尚未加载，实服由T330继续。

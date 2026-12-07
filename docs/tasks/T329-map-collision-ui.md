@@ -36,3 +36,6 @@ Chrome `159.0.8154.58` 使用当前手写页面源码、只读主库生成图集
 ## 剩余边界
 
 T328 网关集成、正常资源构建、真实服务器移动/刷新恢复由 root 继续。上述 Chrome 仅证明真实浏览器中的离线接线；不冒称实际 EE/NPC、完整碰撞或服务器移动验收。仍保留 `complete=false` / `static_regions_and_observed_npc_primary` 范围；不新增玩法或协议动作。
+
+## 主 agent 集成
+root逐读helper/LiveConnection/world/nav，集成61b1958，登记默认Node专项与源码ignore白名单。主库完整default2765 Python+全部JS通过；root实际Chrome159离线专项通过，图像已目视，明确离线合成标记，零API/JS/console错误。归档evidence/t329-root-offline；不冒充实服。

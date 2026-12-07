@@ -46,3 +46,5 @@ web/*
 !web/starter-reward-ui.js
 
 !web/map-object-renderer.js
+
+!web/map-collision.js

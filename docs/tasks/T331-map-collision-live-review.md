@@ -28,3 +28,6 @@
 ## 离线验证与交付
 
 已解析 harness AST；仅提取导入和 require/assets 函数执行离线断言，验证 duration 例外、数量保护、输入不变，构造 receive-only 计数变化并核 CSS 比例。没有运行 `main()`、指纹模式或任何实服场景（本隔离工作树未安装共享资源缓存）。脚本尚不能据此声称实服通过。关键发现已先行发 root，后续由 root 做最小修改并完成冻结版本下的实际移动/恢复闭环。
+
+## root修正
+已按审查修改T330：CSS坐标换算；受阻仅比send114；matching_view有界等待浏览器ready/epoch/完整projection；恢复核浏览器坐标；刷新仅同revision要求全等，推进须有相关实际6A/EE收包且同entry不回滚。响应SHA现在与本次冻结手写源或资产manifest映射比较，未知静态响应仍只记录。没有增加游戏动作或重复已有验证。
