@@ -64,6 +64,14 @@ def receipt(state, identity):
     return row
 
 
+def stage_ready(state,identity,stage):
+    world=state.get('world')
+    return (state.get('ready') is True and state.get('phase')=='online' and type(world) is dict
+            and all(world.get(k) is True for k in FIELDS[-3:])
+            and any(r.get('request_id')==identity and r.get('postcondition',{}).get(stage) is not None
+                    for r in state.get('starter_reward',{}).get('operations',[])))
+
+
 def journal_evidence(data, identity, expected_receipt, public, *, intent=None,
                      destination_receipt=None, destination_public=None):
     # Pure validation, never constructs a store or touches a lock file.
@@ -295,6 +303,14 @@ class Run(menu.Run):
         self.owned=False;self.report['ended_offline']=True;self.offline_epoch=ended['epoch']
         self.record('normal_closed_cycle_'+str(self.cycle),ended)
 
+    def wait_view(self,state,stage):
+        expected=receipt(state,self.intent['request_id'])['postcondition'][stage]
+        self.page.wait_for_function("""({epoch,identity,stage,digest,map})=>worldPreview.live.ready&&
+            worldPreview.live.epoch===epoch&&gameplay.world?.map===map&&starterRewardUI.world===gameplay.world&&
+            starterRewardUI.state.operations.some(r=>r.request_id===identity&&r.postcondition?.[stage]?.digest===digest)""",
+            arg=dict(epoch=state['epoch'],identity=self.intent['request_id'],stage=stage,
+                     digest=expected['digest'],map=state['world']['map']))
+
     def capture(self,name):
         path=self.out/(name+'.png')
         self.page.locator('#starter-reward-panel').screenshot(path=str(path))
@@ -342,22 +358,20 @@ class Run(menu.Run):
         self.stage='submit'
         self.click('#starter-reward-confirm',REWARD)
         self.stage='destination'
-        destination=self.wait(lambda s: any(r.get('request_id')==self.intent['request_id']
-            and r.get('postcondition',{}).get('destination_entry') is not None
-            for r in s.get('starter_reward',{}).get('operations',[])))
+        destination=self.wait(lambda s:stage_ready(s,self.intent['request_id'],'destination_entry'))
         self.report['destination_receipt']=receipt(destination,self.intent['request_id'])
         self.report['destination_public']=public_snapshot(destination)
+        self.wait_view(destination,'destination_entry')
         self.capture('02-destination')
         self.save()
         require(self.report['destination_receipt']['postcondition']['destination_entry']['state']=='visible_targets_match','Destination differs; retain evidence, never retry')
         self.close_normal()
         self.cycle=1
         entered=self.enter()
-        current=self.wait(lambda s:any(r.get('request_id')==self.intent['request_id']
-            and r.get('postcondition',{}).get('reentry') is not None
-            for r in s.get('starter_reward',{}).get('operations',[])))
+        current=self.wait(lambda s:stage_ready(s,self.intent['request_id'],'reentry'))
         self.report['reentry_receipt']=receipt(current,self.intent['request_id'])
         self.report['reentry_public']=public_snapshot(current)
+        self.wait_view(current,'reentry')
         self.capture('03-reentry');self.save()
         require(self.report['reentry_receipt']['postcondition']['reentry']['state']=='visible_targets_match','Reentry differs; retain evidence')
         self.close_normal()

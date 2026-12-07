@@ -113,6 +113,27 @@ class StarterRewardSaveModelTests(unittest.TestCase):
         self.assertIn('duration_units_and_elapsed_time', result['unknown'])
         self.assertNotEqual(result['persistence'], 'verified')
 
+    def test_untouched_8326_requires_exact_seconds_in_public_and_saved_rows(self):
+        public,data=fixture()
+        item=next(v for v in public['world']['inventory']['pocket'].values() if v['item']==8326)
+        at=next(i for i,r in enumerate(data['rows']['u_item']) if r[1+model.ITEM_COLUMNS.index('item_idx')]==8326)
+        item['duration']=10800
+        set_field(data,'u_item','duration',10800,at)
+        result=model.compare_save(public,**data,untouched_starter_reward=True)
+        self.assertEqual(result['state'],'compared_fields_match')
+        self.assertEqual(result['item_duration_rule']['units'],'config_minutes_to_internal_and_wire_and_sql_seconds')
+        self.assertIn('other_item_and_pet_duration_units_and_elapsed_time',result['unknown'])
+        for side in ('public','sql','both'):
+            p,d=copy.deepcopy(public),copy.deepcopy(data)
+            if side in ('public','both'):next(v for v in p['world']['inventory']['pocket'].values() if v['item']==8326)['duration']=10740
+            if side in ('sql','both'):set_field(d,'u_item','duration',10740,at)
+            with self.subTest(side=side):
+                checked=model.compare_save(p,**d,untouched_starter_reward=True)
+                self.assertEqual(checked['state'],'mismatch')
+                self.assertNotEqual(checked['persistence'],'verified')
+        # The explicit evidence flag is never inferred from an empty equip map.
+        self.assertEqual(model.compare_save(public,**data)['item_duration_rule'],None)
+
     def test_saved_base_stats_do_not_alias_packet_display_stats(self):
         public, data = fixture()
         for field in ('str', 'dex', 'aim', 'luck', 'race_val', 'max_baselevel'):

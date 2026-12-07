@@ -10,6 +10,7 @@ from collections import Counter
 from types import MappingProxyType
 
 from starter_reward_snapshot import normalize_snapshot
+from research_item_duration import verify as verify_item_duration
 
 
 SERIAL = 7716319698333339649
@@ -202,13 +203,18 @@ def validate_rows(metadata, rows, counts_before, counts_after):
     return result
 
 
-def compare_save(snapshot, *, table_rows, metadata, rows, counts_before, counts_after):
+def compare_save(snapshot, *, table_rows, metadata, rows, counts_before, counts_after,
+                 untouched_starter_reward=False):
     """Compare complete T233 raw snapshot with fixed, bounded stored rows.
 
     This is a selected-field observation, not a reward receipt, overall ACK,
     transaction, timestamp interpretation or authentication of external data.
     Call after the driver verifies its frozen final public snapshot and close.
+    untouched_starter_reward requires a proven first-grant-only operation trace
+    with no item equip/use/transfer; never infer it from an empty equipment bag.
     """
+    _require(type(untouched_starter_reward) is bool, 'Explicit untouched-path evidence flag required')
+    duration_rule = verify_item_duration() if untouched_starter_reward else None
     tables = validate_tables(table_rows)
     stored = validate_rows(metadata, rows, counts_before, counts_after)
     current = normalize_snapshot(snapshot)
@@ -221,7 +227,10 @@ def compare_save(snapshot, *, table_rows, metadata, rows, counts_before, counts_
                            'pet_base_stats_race_and_max_level_public_mapping',
                            'pet_serial_to_wire_permanent_identity',
                            'save_queue_atomicity_and_crash_durability'],
-                  reward_target_evaluation='external_T233_manifest_comparison')
+                  reward_target_evaluation='external_T233_manifest_comparison',
+                  item_duration_rule=duration_rule)
+    if duration_rule is not None:
+        result['unknown'][0] = 'other_item_and_pet_duration_units_and_elapsed_time'
     if not current['complete']:
         result['missing'] = list(current['missing'])
         return result
@@ -245,9 +254,15 @@ def compare_save(snapshot, *, table_rows, metadata, rows, counts_before, counts_
         for col, field in (('item_idx', 'item'), ('count', 'count'), ('opt', 'option'),
                            ('opt_level', 'option_level'), ('synergy', 'synergy'), ('synergy_level', 'synergy_level')):
             check(f'items.{address[0]}:{address[1]}.{col}', public[field], sql[col])
+        interpretation = 'unresolved'
+        if duration_rule is not None and address[0] == 0 and public['item'] == sql['item_idx'] == 8326:
+            expected = duration_rule['new_internal_duration']
+            check(f'items.{address[0]}:{address[1]}.public_duration', expected, public['duration'])
+            check(f'items.{address[0]}:{address[1]}.stored_duration', expected, sql['duration'])
+            interpretation = 'T252_type1_untouched_pocket_seconds_no_elapsed_deduction'
         result['duration_observations'].append(dict(kind='item', address=list(address),
             serial=sql['serial'], public_raw=public['duration'], stored_raw=sql['duration'],
-            raw_equal=public['duration'] == sql['duration'], interpretation='unresolved'))
+            raw_equal=public['duration'] == sql['duration'], interpretation=interpretation))
     public_pets = {(p['storage'], p['slot']): p for p in world['pets'].values()}
     sql_pets = {(r['position'], r['hench_order']): r for r in stored['u_hench_1']}
     check('pets.addresses', [list(k) for k in sorted(public_pets)], [list(k) for k in sorted(sql_pets)])

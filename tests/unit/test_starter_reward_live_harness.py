@@ -64,6 +64,16 @@ class RewardHarnessTests(unittest.TestCase):
         for args in ((state(166,3),0,True),(state(166),1,False),(state(105,2),1,False)):
             with self.assertRaises(Exception):p.audit(*args)
 
+    def test_durable_post_before_69_ready_does_not_end_observation(self):
+        raw=vectors.destination()
+        state=dict(ready=False,phase='transitioning',world=raw['world'],
+            starter_reward={'operations':[{'request_id':'once','postcondition':{'destination_entry':{'state':'visible_targets_match'}}}]})
+        self.assertFalse(p.stage_ready(state,'once','destination_entry'))
+        state.update(ready=True,phase='online')
+        self.assertTrue(p.stage_ready(state,'once','destination_entry'))
+        state['world']['quests_snapshot_complete']=False
+        self.assertFalse(p.stage_ready(state,'once','destination_entry'))
+
     def test_public_projection_never_includes_other_entities_or_auth(self):
         raw=vectors.destination()
         s=dict(epoch=raw['epoch'],phase='online',ready=True,retry=0,world=copy.deepcopy(raw['world']),token='SECRET_SENTINEL')

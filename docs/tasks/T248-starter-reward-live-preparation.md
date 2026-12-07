@@ -15,3 +15,5 @@
 T249独立复核发现工具两处确定缺陷：异常清理原实现没有Bridge认证头；journal核对原只比digest，未核API意图身份。root修为复用既有内存token/ownership重核/guarded选角取消的cleanup helper，并从落盘操作重建公开意图/源/发送状态及完整postcondition投影，实际调用另外核两个stage各自public与原提交意图。T2493项复验通过，root新增双stage及保留digest但改字段的反例，工具现10项+独审3项+存档模型17项=30项定向通过。修复前未执行本工具，未留下真实在线会话。
 
 冻结前全默认1911Python（28.683秒）+全部JS通过，无资源跳过（var/t245-249-integrated-default-01.log），包括root对T24717项的再执行。真实运行仍须固定SQL后置driver及异常仅观察流程准备完备、当前网关源/离线/独占权重新核实。
+
+root依据T245“完整post先于69 drain”的已验事实继续修工具读取竞态：目的态轮询必须同时ready/online及三个完整资产标志，再取得public；截图前等待实际页面epoch/map/收据digest一致，不能在后态刚落盘但69未完成时把其当UI就绪。新增反例后工具11项+T2493项通过；未实际运行。
