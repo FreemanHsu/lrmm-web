@@ -86,6 +86,22 @@ function fixture(){
   f.event(a);assert.equal(f.ui.operation.request_id,b.request_id,'late A SSE cannot replace B');f.calls[0].reject(Object.assign(Error('late A HTTP'),{serverRejected:true}));await p;assert.equal(f.refreshes,0);assert.ok(f.ui.busy);
   f.event({...b,status:'confirmed',source_observed:true,destination_observed:true,gold_observed:true,stored_gold_observed:true});assert.equal(f.ui.operation.request_id,b.request_id);assert.equal(f.ui.operation.status,'confirmed');assert.equal(f.ui.busy,false,'current B terminal releases shared protection');assert.equal(f.calls.length,1,'history recovery never resends');
  }
+ // Explicit zero-evidence rejection is also a terminal history record, with
+ // known refusal codes only. A partial/unknown refusal cannot unlock old A.
+ for(const kind of ['storage_pet','storage_gold']){
+  f=fixture();f.ui.tabs.pets.onclick();if(kind==='storage_pet')f.click('deposit');else{f.ui.goldButtons.deposit.onclick();f.ui.editGold('10000')}
+  p=f.confirm();const request=f.calls[0].body;
+  const a=kind==='storage_pet'?f.receipt('rejected',{raw_result:6}):{kind,epoch:4,request_id:request.request_id,session_id:request.session_id,generation:request.generation,revision:request.revision,npc_key:'5:7',npc_resource:84,direction:request.direction,amount:request.amount,gold_before:request.expected_gold,stored_gold_before:request.expected_stored_gold,status:'rejected',raw_result:9,gold_observed:false,stored_gold_observed:false,transfer_possible:false};
+  f.flow.session_id='after-rejection';f.flow.generation=2;f.flow.state.revision=0;
+  const b={...a,request_id:'B-after-rejection',session_id:f.flow.session_id,generation:2,revision:0,status:'pending',raw_result:null};
+  const hydrate=row=>f.ui.sync({...f.state,[`${kind}_operations`]:[row],[`${kind}_operation`]:b});
+  f.event(a);assert.equal(f.ui.operationFlight.id,a.request_id,'old rejected SSE is still isolated');
+  for(const delta of [{raw_result:7},{raw_result:String(a.raw_result)},{raw_result:null},{status:'unconfirmed'},{status:'conflict'},{revision:99},{session_id:'wrong'},kind==='storage_pet'?{source_observed:true}:{gold_observed:true},kind==='storage_pet'?{destination_observed:true}:{stored_gold_observed:true},kind==='storage_pet'?{source_observed:undefined}:{gold_observed:undefined},kind==='storage_pet'?{expected_source_record_hex:'00'.repeat(120)}:{stored_gold_before:999}]){
+   hydrate({...a,...delta});assert.equal(f.ui.operationFlight.id,a.request_id,'only exact known zero-evidence rejection settles');assert.ok(f.ui.busy);
+  }
+  hydrate(a);assert.equal(f.ui.operationFlight,null);assert.equal(f.ui.operation.request_id,b.request_id);assert.ok(f.ui.busy);f.calls[0].reject(Object.assign(Error('late rejected A HTTP'),{serverRejected:true}));await p;f.event(a);assert.equal(f.ui.operation.request_id,b.request_id);assert.equal(f.refreshes,0);
+  f.event({...b,status:'rejected',raw_result:a.raw_result});assert.equal(f.ui.operation.status,'rejected');assert.equal(f.ui.busy,false,'new-window B rejection completes normally');assert.equal(f.calls.length,1);
+ }
  // Other tabs' pending gold already blocks the pet entry on initial hydration.
  f=fixture();f.ui.sync({...f.state,storage_gold_operation:{kind:'storage_gold',epoch:4,session_id:'warehouse',generation:1,request_id:'other',status:'pending'}});f.ui.tabs.pets.onclick();assert.ok(f.ui.busy);assert.equal(f.button('deposit').disabled,true);assert.equal(f.calls.length,0);
  // New epoch/session/connection generation isolate late HTTP as well as SSE.

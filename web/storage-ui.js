@@ -94,7 +94,8 @@ class StorageUI {
    const outsideWindow=op.session_id!==this.flow.session_id||op.generation!==this.flow.generation||op.status==='confirmed'&&this.flow.closed;
    // Only full snapshot history can settle this exact old flight after another
    // tab reopens the warehouse. Live events keep their current-window guard.
-   const history=outsideWindow&&fromSnapshot&&flight&&flight.epoch===op.epoch&&op.status==='confirmed';
+   const refusal=op.status==='rejected'&&(op.kind==='storage_pet'?[2,3,4,5,6].includes(op.raw_result)&&op.source_observed===false&&op.destination_observed===false:[2,3,4,9].includes(op.raw_result)&&op.gold_observed===false&&op.stored_gold_observed===false);
+   const history=outsideWindow&&fromSnapshot&&flight&&flight.epoch===op.epoch&&(op.status==='confirmed'||refusal);
    if(outsideWindow&&!history)return;
    if(history&&(op.revision!==body.revision||op.npc_key!==flight.npc_key||op.npc_resource!==flight.npc_resource))return;
    if(op.kind==='storage_gold'&&body&&(op.direction!==body.direction||op.amount!==body.amount||op.gold_before!==body.expected_gold||op.stored_gold_before!==body.expected_stored_gold))return;

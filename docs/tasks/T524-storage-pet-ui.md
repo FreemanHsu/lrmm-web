@@ -36,3 +36,8 @@ root独占接入 live-connection/standalone/API/provider/shared gate、默认回
 root极窄复现：本标签 A 的终态 SSE 丢失，另一标签完成 A 后重开同 NPC（新 session_id/generation），再发 B；完整快照虽然含 A confirmed，原收据当前窗口检查会将 A 拒绝，留下旧 flight 阻塞 B。追加仅对 `sync` 找到的原 flight confirmed 历史开放恢复：保留并核原请求 epoch/session/generation/revision/NPC、kind/request_id、方向及精确源/金币前像，且两域标志真实完整，才结束旧等待并接纳新窗口当前 B。SSE不获得此例外；缺失、单证、未明、错误 metadata/原文/金额仍不能解除旧保护，迟 A HTTP/SSE 不影响 B。flight 新增冻结原 NPC 身份，不依赖新窗口补造。
 
 新增四组宠物/金币 A→宠物/金币 B 窄回归：同NPC新 generation/session、原 A 的旧SSE先拒绝、缺历史及多种错字段/单证逐一拒绝、精确历史接纳 B、B当前终态解除 busy、全程只原1次POST。四项既有相关 JS 与 diff-check 再次通过；无新实服操作。
+
+
+### 明确拒绝历史的同路径补齐
+
+第二次根复核补齐 A=明确 rejected 的相同窗口换代场景。只有原 flight 的完整身份/意图匹配、pet 原码 2..6 或 gold 原码 2/3/4/9、对应两个 observed 字段严格 false，才允许完整 snapshot 结束旧 A 并接纳新窗口 B。未知码、字符串码、缺字段、单证 rejected、unconfirmed/conflict均不获得此例外；SSE未放宽。新增宠物/金币各一条 rejected A→新代 pending B→B拒绝终态解锁，并逐一覆盖上述负例及旧SSE/迟HTTP。四项相关 JS 和 diff-check 全通过，限定三文件，提交后停写。
