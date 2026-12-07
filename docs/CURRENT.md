@@ -1,39 +1,26 @@
 # 当前任务与运行状态
 
-完整1707复现仍未完成；FEATURES列范围，CONTRACTS列公共约定。优先完整玩家流程，复用可靠证据。历史细节tasks/T560-current-history.md、T557-current-history.md。
+完整1707复现仍未完成；FEATURES列范围，CONTRACTS列公共约定。优先完整玩家流程，复用可靠证据，具体未知点才继续研究。历史详见tasks/T569-current-history.md、T560-current-history.md。
 
 ## 仓库、授权与操作权
-主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client，HEAD以Git为准；main143063a保留，无remote。root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作权。所有测试服虚拟资产已授权，无须逐笔询问；不现实付费、不删除重置存档、不改DB/服务端/GM规则、不影响无关玩家、不公开服务。每里程碑清理已停工/集成/验收且已归档工作树与临时分支。
+主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client，HEAD以Git为准；main143063a保留，无remote。root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作权。所有测试服虚拟资产已授权，无须逐笔询问；不现实付费、不删除重置存档、不改DB/服务端/GM规则、不影响无关玩家、不公开服务。每里程碑清理已停工/集成/验收且必要产物已归档的工作树与临时分支；核精确独有提交、完整补丁等价及独有var，不仅看祖先关系。
 
-## 当前实际：offline165
-T560实际02在552e3f9ae0f260031dbba8daf3687aa3c5a5f681正常Chrome：fresh160→161新66确认057[134,87]→B0进入003[25,183]/公开162→小移动[26,183]→刷新零POST→一次自有resync关闭attempt161，163新66恢复003[26,183]且零旧移动重发→B0返回057[177,87]/公开164→正常logout，close attempt163→offline165/retry1。全程仅login/select/resync/logout各一次、六move，完整资产不变。root核208源/149Git/85静态、92原非认证包及四实际66，目视003入图/刷新/恢复和返回057四图；evidence/t560-root-verification.json与t560-map003-live-02。driver5536 exit0；只停已离线自有32179，wrapper50065 exit143并释放自有隧道，五端口free。var/t560-02-root-lease.json released，当前无网关/在线角色/SQL。最新离线输入evidence/t560-02-offline-final-state.json；registry165ready应按需重核，不使用160作为当前。
+## 当前实际：offline168
+T569实际01冻结cda70de82f7360f0400f0656ddef38e1eccda800：fresh165→166正常slot2新66确认057[177,87]，一次真实75到[169,89]；当前NPC210为5:20/[163,89]。正常1..5→6预览取消零POST后领取一次，42/1/1与原A7确认；重开1→12缺三珠提交一次被原A7拒绝、无额外42。刷新零POST，一次自有resync关闭attempt166，新167的43保持task1=1，旧拒绝收据prior_session不补ACK；正常logout关闭attempt167→offline168/retry1。实际终点057[169,89]。
 
-首轮01保留失败：159四move后driver候选路径过窄，正常清理160；8fbe6ef→1f90026保留双native证明，仅加入八邻格有限候选，root19专项通过。02起点由fresh66确认，不假定前次target已经保存。此次只验入口通路、显示/移动/刷新/恢复，两向均B0同服，未验完整003战斗/任务掉落或新SQL。
+root核207源/148Git/84静态、47原非认证包、两完整66、两43和一42、八A7，完整其它资产不变，目视领取/拒绝/恢复三图。原driver首次预览截图被第二次覆盖的缺口保留；8存留图可核，取消另有零POST证据，后续命名已修复，不重做领取。证据evidence/t569-root-verification.json及t569-quest-live-01，终态t569-offline-final-state.json；可离线运行tools/review_quest_acceptance_live.py。driver62639 exit0；确认offline168后只停止自有idle35951，wrapper65651 exit143，五端口free；var/t569-root-lease.json released。当前无网关、在线角色或SQL会话，registry168ready按需重核。
 
-角色slot2 1707120702/type0/lv6，HP22/22 MP15、free24/SP1、技能1lv1已分4。无出战宠/装备/任务，六口袋宠0..5。钱包4100；完整最新public在T557报告before_normal_close.state，与T553保持。仓库GP4199989900/state5/60×60容量/空物品宠物库为T554最新selected SQL，T557未重开仓库或新做SQL，不冒充新目录；两余额和4199994000。
+角色slot2 1707120702/type0/lv6，HP22/22 MP15、free24/SP1、技能1lv1已分4；钱包4100，无装备/出战宠，六口袋宠0..5。任务1进行中，三珠354/355/356均0。最新完整public在T569报告before_normal_close.state。原槽0:8326×1 duration10800、1:8593×99、2:8115×10、3:5904、4:5905、5:5906、6:5907、7/8:5908各1、9/10:5909各1、11:5910；槽12普通3704×3/五附加字段0，首空13。完整其它资产与T560/T557保持。
 
-原槽0:8326×1 duration10800、1:8593×99、2:8115×10、3:5904、4:5905、5:5906、6:5907、7/8:5908各1、9/10:5909各1、11:5910保持；槽12普通3704×3、五附加字段0，首空13。T554六宠永久serial7716543578150952967..972，char7716523971272904706；普通物品serial0合法。未操作slot0/slot1，历史状态见接力文件。
+最新selected SQL仍T554：charserial7716523971272904706；六宠serial7716543578150952967..972（resources208,208,208,341,327,278）；仓库GP4199989900/state5/60×60/空物品宠物库。T569没有新SQL，不冒充本轮观察。未操作slot0/slot1。
 
-已用UUID禁止重发：T552取10000 dbb3a694-c0c0-41a1-9727-1e3acbb54858、买3704×2 762707b4-e27d-45d1-a3ec-23aa27088e72；T553合堆买×1 97ca6759-7919-4f58-af22-36733805972a。T553旧收据必须保持unconfirmed，不由T557新快照补ACK。
+已用请求禁止重发：T569accept e427ef8e-923c-4375-a720-76f01d98d5aa，submit e2abb611-d2e8-4763-8740-f8736302a99a；T552取10000 dbb3a694-c0c0-41a1-9727-1e3acbb54858、买3704×2 762707b4-e27d-45d1-a3ec-23aa27088e72；T553买×1 97ca6759-7919-4f58-af22-36733805972a。旧收据不得由新快照补ACK。
 
+## 已验范围与下一步
+T559/560/561已验原003资源接入、057↔003实际B0往返、小移动/刷新/恢复；仅入口通道，非全003战斗。T563原NPC210及三怪149/201/252资源已全引用检查、缓存接入；NPC210实际可见，三怪实际表现仍待。T567已集成任务会话/正常UI/共锁/SSE/当前状态，87451fb完整默认4720Python/150.075s及全部Node/资源/五图无skip通过；之后仅增加验收工具、文档及截图命名修正，无新生产变更，不重复全量。
 
-资产数值保持T557/T553，当前坐标以本次164新66的057[177,87]为准。T554 selected SQL仍为最近持久化核对，不冒充本轮新SQL。
+T56486ecc33→56d345e；T565c58c145→aec58b4、c1f76042→880e669；T568c9b1aae→ec72001；T569df89005→7a893db。有限交付已由root离线/真实Chrome/本次实服验收，四agent均停工、四树待本里程碑安全清理；完整任务未因此完成。T566独立审查无可证实接线缺陷。T568明确合成Chrome7组/8图，T569真实证据独立。
 
-## 已集成与下一步
-T559原003五产物/15region已接正常加载与严格collision，旧四图保持；T561离线Chrome四次切图通过；T560本次真实往返恢复通过。T563 e8c1a36→b7e3c2a原NPC210与三怪149/201/252缓存已接，root39资源专项/旧22actor和PNG保持，独有68文件（manifest67项加自身）已核归档var/milestone-archives/t563/source-assets。实际返回057可见NPC210德比kind5:20/[163,89]原图；未做其全循环/三怪实服动作验收。c037134默认4692Python/150.690s及全部Node/资源/五图检查exit0无skip，evidence/t563-default-regression.json。
+T570已确认双表保存：u_QuestLog公开日志，u_hero_quest隐藏开关；固定原源/有限只读查询在tasks/T570-quest-save-scope.md。下一步补任务1限定SQL保存观察，然后进入003真实三珠自然采集/成功提交。没有before SQL不可声称隐藏switch增量。原Lua完成不扣珠、不实际给3000GP。
 
-T558任务1原源已核：210菜单1..5→6领取，003三怪普通354/355/356自然掉落，回210的12提交；原Lua不扣三珠、不实际给3000GP。隐藏switch与实际当前部署仍需42/A7及真实结果确认。T56275a516c→057c5db纯结果模型已验17单元，无运行写入。
-
-T564 /Users/jun/.codex/worktrees/t564/lrmm-web、86ecc33已停工待root集成/实际Standalone接线；22有限会话专项，T566独立只读复核dispatcher/A7/共锁未发现可证实缺陷，39纯测试通过。T565 /Users/jun/.codex/worktrees/t565/lrmm-web、c58c145已停工待root审查；仅新QuestActionUI/13组Node/任务记录。两者尚无实际任务写入/浏览器证明。root下一步顺序集成、NPC210只读1..5/独立6/12接口、正常任务入口与共享锁、实际领取/拒绝/随机三珠/提交/恢复/保存。无活跃subagent或分配出去的游戏操作权。
-
-T559/T560/T561/T562/T563五任务本里程碑已清树/临时分支/附件。精确独有提交/完整patch已核；T560修复代码和测试完整patch等价，任务追加逐字保留并同时保留root失败段。73份独有var归档核字节、三个重复证据逐字核后移除，verified bundle位于var/milestone-archives/t559-563；证据evidence/t559-563-worktree-cleanup.json。仅保留main/root及未集成待验T564/T565树，未改历史或推送。
-
-T567 root已完成T564/T565生产接线，105相关Python、42最终任务专项、58默认直接Node套件通过；独立实际Standalone/Connection合成包覆盖双序/共锁/拒绝/迟到恢复。任务UI重启后依据43显示完成已补齐，未增加未经依据快捷键。证据evidence/t567-quest-integration.json，实际Chrome/实服任务尚待。当前仍offline165，未操作资产。T564/T565保留待浏览器/实际子范围验收。
-
-T568 /Users/jun/.codex/worktrees/t568/lrmm-web codex/t568-quest-browser 与T569 /Users/jun/.codex/worktrees/t569/lrmm-web codex/t569-quest-live，均基线1fcdfa0、活跃；只各自新driver/pure测试/task。T568准备实际全页面合成Chrome交互接线检查；T569准备唯一root执行的真实领取一次/缺珠提交拒绝一次/刷新/自有resync/正常下线。无agent联网权，当前仍offline165。root负责默认回归及实际运行，不把driver交付当验收。
-
-T567完整默认87451fb：4720Python/150.075s及全部默认Node/资源/五图检查exit0、无skip，evidence/t567-default-regression.json；命令18687已收集完成，无root运行命令。
-
-T568 c9b1aae→ec72001已集成，agent停工，root6单元及实际离线Chrome01的7组/9合成API/8图通过，88源/36Git网页/84响应指纹，390px布局无溢出；四图主验，server/Chrome关闭。evidence/t568-root-verification.json。T569仍活跃准备实服有限driver；实际offline165不变。T570已只读查明任务日志u_QuestLog与隐藏switch的u_hero_quest分表，精确来源/存档核对范围待root归档；没有新SQL。
-
-T569 df89005→7a893db已停工并顺序集成；root审查完整有限driver及11纯测试0.520s通过。当前无活跃agent；T564/T565/T568/T569四树保留待任务子里程碑验收。root即将独占启动当前提交网关：offline165→预计166领取/缺珠拒绝→167恢复→168退出，实际以新响应为准；允许task1空→1，所有其它资产严格保持。不重复任何历史经济请求。T570存档双表边界已归档f85482e，没有新SQL。
+T571只读短任务已停工：复用现成003地图/原出生区域、T560导航与T415战斗，不重查资源；lv6裸装对三任务怪战力未知，需要有界真实观察。发现普通拾取目前无当前drop generation绑定和85+本人87合并收据；下一批补最小生产缺口并准备自然采集。随机未掉落必须保留未完成，不伪造/改概率。详细交付落tasks/T571-quest-collection-route.md。当前无活跃agent；root统一下一批接口与分派。

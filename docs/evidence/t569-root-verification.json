@@ -1,0 +1,122 @@
+{
+  "status": "verified_actual_task1_accept_refusal_and_recovery",
+  "source_commit": "cda70de82f7360f0400f0656ddef38e1eccda800",
+  "actual_game_server": true,
+  "actual_browser": true,
+  "report_sha256": "ae39298cbd79be71d5f21d7e06d6c67de997233dce12b4bd116250214ee55d53",
+  "source_files_checked": 207,
+  "tracked_equal_git": 148,
+  "loaded_static_files": 84,
+  "raw_non_auth_packets": 47,
+  "raw_sha256": "91f0c25a74667432822af23b6cad9eeef23037233fb63a68d12a4dee4fd6fa64",
+  "entries": [
+    {
+      "epoch": 166,
+      "map": "057",
+      "cell": [
+        177,
+        87
+      ]
+    },
+    {
+      "epoch": 167,
+      "map": "057",
+      "cell": [
+        169,
+        89
+      ]
+    }
+  ],
+  "raw_quest_snapshots": [
+    [
+      166,
+      {}
+    ],
+    [
+      167,
+      {
+        "1": 1
+      }
+    ]
+  ],
+  "raw_quest_updates": [
+    [
+      166,
+      {
+        "quest": 1,
+        "state": 1
+      }
+    ]
+  ],
+  "original_dialog_count": 8,
+  "full_other_assets_unchanged": true,
+  "cancel_zero_POST": true,
+  "same_session_refresh_zero_POST": true,
+  "recovery": {
+    "prior_connection_close": {
+      "epoch": 166,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    },
+    "public_epoch": 167,
+    "new_entry_cell": [
+      169,
+      89
+    ],
+    "new43_preserves_task": true,
+    "prior_receipt_unchanged": true,
+    "no_old_POST_replay": true
+  },
+  "post_budget": {
+    "counts": {
+      "/api/login": 1,
+      "/api/characters/select": 1,
+      "/api/move": 1,
+      "/api/npc/open": 2,
+      "/api/npc/select": 4,
+      "/api/quests/action": 2,
+      "/api/npc/close": 2,
+      "/api/resync": 1,
+      "/api/logout": 1
+    },
+    "poisoned": false
+  },
+  "offline_epoch": 168,
+  "retry": 1,
+  "screenshots_verified": {
+    "entry-166.png": "11cd4eae9c2b9a62c912e9392e0166e000fd3024c846cbbd865f13293c5016d9",
+    "preview-6.png": "44aba9c80c4970ca359a07ee15796353b535b1e5dc7ac3541cad6bc47127fbb4",
+    "accept-terminal.png": "16b43cef567079aa463a455d32aa2ea43f7efead57a238a3699524d62b9dd26a",
+    "preview-12.png": "ef90fdf37a20d72d758c9cc3bbd3c1e7af9c5de7957cd6c88625eb361c480f17",
+    "submit-terminal.png": "d67077c80cb16287f25ba1a3be2a2a4290db12ea409366ffa91ebaedfa5c3668",
+    "quest-refreshed.png": "9b80d9849ec0b6773e0607bc75d58f0362636c8d15e7f7933f5f77e5b51c56dd",
+    "entry-167.png": "456ba17361c1d6e97c5d05c7beb7a87c99af559b3758d7f4bed17f201bcb235b",
+    "quest-recovered.png": "8e1684406ca26c4a4371ed4dd671a5e29cda924cccf8de3bbf068043221b1af7"
+  },
+  "unavailable_screenshots": [
+    {
+      "index": 1,
+      "file": "preview-6.png",
+      "sha256": "5763c6a0b90ed13f70ed24f809e0a4e3a5b57e17e8e43fd130eb1434671a94cb",
+      "reason": "Overwritten by second preview; original image unavailable"
+    }
+  ],
+  "limits": [
+    "No natural bead drops or completed quest submission yet.",
+    "No new SQL save observation or hidden-switch delta claim.",
+    "First cancelled preview screenshot overwritten; cancellation verified by state/request evidence."
+  ],
+  "root_inspected_screenshots": [
+    "accept-terminal.png",
+    "submit-terminal.png",
+    "quest-recovered.png"
+  ],
+  "terminal_sha256": "01c354aa7660e527a455be12a0b43ecc114192ba9639d73be0db72d3620c213a",
+  "driver_exit_code": 0,
+  "gateway_wrapper_exit_code": 143,
+  "ports_released": true
+}

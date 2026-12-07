@@ -40,3 +40,13 @@ lease必需字段：owner=root/status=active/character=1707120702/slot=2/source_
 纯测试覆盖具体有风险边界：完整资产漂移、独立42/A7/精确拒绝、当前menu/NPC绑定、单次有序预算、未知结果封锁、恢复旧收据不可回填、gate/怪物安全导航、预检无网络及自有清理。`python3 -B -W error -m unittest discover -s tests/unit -p test_quest_action_live_driver.py -v`：11项通过，0.471s，无skip。当前实际02 collision离线试算177,87→169,89共8步，两条native证明相同、无gate且reported_near成立；不是新实服移动。纯digest和diff检查通过。初次测试仅新fixture把skills列表误作dict，已修正，不涉及生产代码。
 
 无必要独有var产物。提交后停工，root实际范围验收集成后按每里程碑要求核补丁等价/集成记录、无活跃使用或独有未保存成果，归档必要实服材料后清理本任务树及临时分支；保留主集成分支/main与未验收成果，不对外推送或改main推进方式。
+
+## root实际01验收
+
+实际冻结cda70de82f7360f0400f0656ddef38e1eccda800：fresh165→166，正常slot2新66确认057[177,87]，一次实际75移动至[169,89]，当前NPC210为5:20。正常菜单1..5、6预览取消零POST，唯一accept e427ef8e-923c-4375-a720-76f01d98d5aa由42/1/1+原A7确认；重开1→12，唯一submit e2abb611-d2e8-4763-8740-f8736302a99a由缺三珠A7拒绝、无新42。两UUID不可重发。刷新零POST；一次自有resync关闭attempt166，新167的43={1:1}，旧拒绝收据prior_session不补ACK。正常logout关闭attempt167→offline168/retry1。全其它角色/库存/六宠/技能保持，钱包4100，终点057[169,89]。
+
+root复核207源、148跟踪源码与84静态文件、47原非认证包、两完整66与两个43/一个42、8原A7；实际跟踪数以evidence/t569-root-verification.json为准。目视领取/拒绝/恢复三图。driver62639 exit0，idle自有gateway35951在确认offline168后SIGTERM，wrapper65651 exit143，五端口释放。原报告及原包/八张存留PNG已归档evidence/t569-quest-live-01；终态t569-offline-final-state.json，review_quest_acceptance_live.py可离线复核。
+
+证据缺口：原driver两次preview6复用文件名，首次取消前截图被第二次覆盖；原报告不改写，root证明明确保存缺失SHA与原因，不能宣称九图均可验证。取消零POST有独立state/request证据。后续代码已改为preview-6-cancel/confirm分别命名，不重做已领取操作。root审核脚本最初忽略公开player派生hp/max_hp，已按生产stats[10]/[12]完整映射后通过；没有削弱字段核对。
+
+此次仅领取/缺珠拒绝/刷新/恢复子范围验收，随机三珠、齐珠成功提交、SQL保存与完整任务仍待。T564/T565/T568/T569代码与有限交付已验收集成，停工树可按里程碑核对后清理，不因此标完整功能完成。

@@ -486,3 +486,5 @@ T560 source552e3f9真实Chrome完成057→003入口小移动/同会话零POST刷
 T567任务1已接真实Standalone/HTTP/state/SSE和正式任务面板/NPC预览/公共锁，T564/T565顺序集成、独立T566复核；105相关Python、14UI组与真实dispatcher合成包验证通过。87451fb完整默认4720Python/150.075s及全部Node/资源/五图无skip。任务仍“已实现未实服验证”，T568/T569准备正常Chrome与唯一root实服有限领取/拒绝/恢复；当前offline165不变，随机三珠/完整交付/保存仍待。
 
 T568实际离线Chrome完整普通页面通过7组任务交互（正常NPC1..5、6/12预览/取消、pending共锁、生产事件归约、缺珠拒绝、unknown一次GET不重发、真实document reload后无收据完整日志、390px布局）；root88源/36Git/84响应与四图复核，evidence/t568-root-verification。全部游戏数据及stream生命周期明确合成，不当作任务联网证明。
+
+T569真实任务1领取/缺三珠拒绝/刷新/自有恢复子闭环通过：cda70de冻结、166→167→offline168，42+A7双证，旧收据不补ACK，完整其它资产保持。207源/84静态/47原包复核；8张存留图，首个预览被覆盖的缺口明确保留并修复未来命名。证据evidence/t569-root-verification.json。随机三珠、齐珠提交及SQL保存仍待；不代表完整任务完成。

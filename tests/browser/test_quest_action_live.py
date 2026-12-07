@@ -575,7 +575,7 @@ class Run:
         s=self.inspect(self.state());menu(s,choice);self.choice=choice;count=len(self.report['requests'])
         self.panel('npc-panel');self.page.locator(f'#npc-options button[data-choice="{choice}"]').click()
         self.page.wait_for_function('() => !!window.questActionUI?.draft && !document.getElementById("quest-action-preview").hidden')
-        require(len(self.report['requests'])==count,'Preview must send zero POST');self.shot('preview-'+str(choice))
+        require(len(self.report['requests'])==count,'Preview must send zero POST');self.shot('preview-'+str(choice)+('-cancel' if cancel else '-confirm'))
         if cancel:
             self.page.locator('#quest-action-cancel').click();self.page.wait_for_function('() => !questActionUI.draft')
             after=self.inspect(self.state());require(len(self.report['requests'])==count and after['quest_action']==s['quest_action']
