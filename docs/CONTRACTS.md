@@ -219,3 +219,6 @@ T253后置核对：T250只读driver要求真实T248正常8POST/两完整close，
 
 T255关闭核验：run_session的attempt_epoch属于连接会话，begin_transition推进公开epoch但可能保留同一GameClient；last_close.epoch使用前者，roles完整保留每个Zone连接，不能去重。有界验收工具以显式connection_epoch、last_public_epoch、实际zone_connections分别核对offline epoch=last_public+1与完整有序关闭角色。已经完整关闭的失败清理不再发POST。
 T254–T257观察来源：首次失败报告保留原字节；观察工具只允许login/select/logout，初始及最终journal元数据分别绑定对应offline epoch，退出前后审计实际包计数。工具commit与root确认已加载的gateway commit分开记录；本机Git字节一致不能冒充进程自证。T256只为已确认的跨服关闭工具失败提供原5POST+后3POST双报告核验，不放宽普通失败为成功，也不重发奖励。
+
+## T273/T275 宠物开放装备槽与转换（待实施/实服）
+原record101为开放装备槽数，严格整数0..3；0是新核心合法值，A4不改变。8F正文仅3/7/11/15B，对应源count的0..3个duration；8E仍固定15B/三duration，67仍120B。codec返回真实传输tuple，lifecycle必须匹配已归属源count与generation；不补零或放宽其它长度。8F view只覆写传输前缀，三格公开形状尾部继承先前投影并保留origin；8E更新三值。转换stats_current=false，BC才更新完整属性。summon纯意图/session/UI统一接受0..3，其余状态/HP/锁/完整expected/8F→BC双证不变；T270收回候选同样须扩范围但保留53→8E→完整67及count一致性。原客户端固定三次读取越出短8F正文，网页不模拟未定义缓冲尾。>3拒绝；增槽/穿戴业务并未因此支持。T273 root核26窗口/7锚/四原源SHA通过，真实0..2槽转换及恢复保存仍未验。

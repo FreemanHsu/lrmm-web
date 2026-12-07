@@ -5,7 +5,7 @@
 ## 仓库和运行状态
 - /Users/jun/Repos/lrmm-web，分支codex/1707-complete-client，无remote/适用AGENTS；选中字段SQL工具冻结23bc840，当前变更以git为准，不覆盖旧提交/用户改动。
 - 自有网关PID54500/session46490，cwd本仓库，127.0.0.1:18800；加载3041bb8fa927e84d8a9a4b8fd8fdd681b5a4ab6a，之后仅修改工具/测试/研究/记录，未重启。
-- 最新实际GET为2026-12-07T02:02:58.479148Z（evidence/t254-final-offline-01.json），并与T250-04二十次只读GET一致：offline6/retry0/connectedfalse/readyfalse/worldnull；last_close epoch5 complete=true，roles login+manager+zone。新的真实操作前仍须刷新核验。
+- 最新原始实际GET为2026-12-07T02:31:22.109932Z（evidence/t266-after-01-offline.json）：offline8/retry0/connectedfalse/readyfalse/worldnull；last_close epoch7 complete=true，roles login+manager+zone。新的真实操作前仍须刷新核验。
 - root现持有T266账号/角色唯一操作权：uid1/slot1角色1707120701，首轮已正常关闭至offline8/close7（02:31:22实际GET worldnull），保留root独占准备T272修复；目的为正常UI登录、有限走近当前NPC28、一次只读服务open/close、正常logout并核资产/原奖励记录不变。console03已正常退出，无遗留自有shell；停止条件为正常关闭核证或未知结果后有限自有连接清理。没有agent实服/SQL/console/进程权限。
 - T250-01/02/03失败及console恢复为历史，原报告均保留；T250-04九条固定SELECT全部完成并正常退出，无遗留自有console会话。未发控制信号/服务重启命令。
 - 启动LRMM_PYTHON=.venv/bin/python sh scripts/start.sh，入口http://127.0.0.1:18800；配置/资源缓存可用，不公开服务、不依赖Windows客户端运行。
@@ -41,3 +41,5 @@
 
 ## 授权与保护
 普通本地开发/离线测试/移动/切图/战斗/拾取/关闭自有连接已授权。禁止删除重置角色、消费重要或不明价值旧资产、DB写入/改规则概率/GM、共享服务中断、无关玩家交互、付费和公开发布。凭据只在既有helper内存使用，不进stdout/argv/报告/截图。禁止重读T102旧system.dat。公共代码由root协调；子任务交付仅待验收。
+
+T273有限研究已root审查，准备T275独立worktree适配0..3开放槽；不改原始奖励或资产。T272已交付，root48 mocks复跑通过且正在审查；T266-02尚未执行。延迟到达的806×1/100GP答复已核T099/T115唯一成交记录，不新增购买。
