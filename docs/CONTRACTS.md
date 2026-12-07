@@ -445,3 +445,5 @@ T444表现诊断：仅当前实际写锁后/本人匹配skill1成功99，发`sel
 独立gateway/storage.py负责F7安全构造及F8严格解码，不改现有inventory/pet解析。首阶段开放编码仅list、quote、purchase、item(action1/2/3)；pet/gold请求不因能解析而开放。返回事件kind为list/quote/purchase/item_update/item_remove/item_detail/item_refusal/pet_update/pet_remove/pet_detail/pet_refusal/closed，保留原action/mode数字；宠物完整120B只作为独立record_hex，不送现pet_entry。列表含unowned、pet_capacity、pets（string slot keyed摘要）、item_capacity、items（string slot keyed仅slot/item/count）、stored_gold。详情和增量为slot+item完整record（含slot）。特殊remove mode7不得混普通0。拒绝保留raw_result不夸大具体原因。无NPC/requestid回显，session唯一pending归属由root接入。
 
 当前只取得静态行为证据，不把解析器当完整仓库。下一session/UI应区分摘要/详情，缺字段不补零；服务器选目标而非83指定目标；跨域双证、总量/字段核对、未决重同步不重发；开仓成功回执容量为旧值，必须重新08。真实仓库容量/最低等级/可存物品/共享归属与保存等待实服及只读配置确认。
+
+T463 root独立StorageState已实现（未接生产）：绑定epoch/generation/NPC身份、每次新目录清空旧详情，item_detail须明确读取revision且摘要id/count完全匹配；迟详情不覆盖新delta，错详情标未知。关闭/断线后旧对象不能被迟目录复活，重新打开必须新generation对象。item更新/普通或特殊清除只同步独立仓库，不确认经济事务；未实现宠物变更使目录未知，拒绝/报价/购买不冒充新目录。状态仅接受已由storage codec验证事件，公开深拷贝，不改world.inventory/pets。
