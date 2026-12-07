@@ -1,0 +1,33 @@
+{
+  "epoch": 85,
+  "entry_generation": 4,
+  "opcode": 70,
+  "received_ms": 2076436048.079333,
+  "operation": {
+    "kind": "allocate_skill_sp",
+    "request_id": "d29b386f-abca-4538-9581-d104d67831f7",
+    "skill": 1,
+    "points": 1,
+    "expected": {
+      "level": 1,
+      "allocated_sp": 3,
+      "skill_points": 2
+    },
+    "status": "pending",
+    "observed": {
+      "skill_points": 1,
+      "result": null
+    },
+    "epoch": 85
+  },
+  "skill_points": 1,
+  "skills": [
+    {
+      "skill": 1,
+      "level": 1,
+      "allocated_sp": 3
+    }
+  ],
+  "gold": 9000,
+  "allocation_sends": 1
+}

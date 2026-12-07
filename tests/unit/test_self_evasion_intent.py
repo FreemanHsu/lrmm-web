@@ -68,7 +68,7 @@ class SelfEvasionTests(unittest.TestCase):
         self.assertEqual(op.finish('unconfirmed'),'confirmed')
 
     def test_invalid_inputs_and_public_copy(self):
-        for change in ({'mp':True},{'cost':0},{'cost':16},{'effect':256},{'entity_id':1024}):
+        for change in ({'mp':True},{'cost':0},{'cost':16},{'effect':0},{'effect':256},{'entity_id':1024}):
             kwargs=dict(request_id='x',entity_id=7,barrier=0,mp=15,cost=7,effect=2);kwargs.update(change)
             with self.assertRaises(ValueError):SelfEvasion(**kwargs)
         op=self.make()

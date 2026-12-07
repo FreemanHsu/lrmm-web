@@ -318,6 +318,13 @@ def verify_recovered(bridge, reference, old_epoch):
             and bridge.zone_sends.get('105') == 2, 'Unexpected Zone action or entry replay')
 
 
+def verify_final_budget(bridge):
+    """Include normal logout/cleanup in the lifetime no-replay assertion."""
+    require(bridge.attempted and bridge.cut is not None and bridge.allocation_sends == 1
+            and bridge.send_epochs == [bridge.cut['epoch']]
+            and bridge.zone_sends == {'105': 2, '72': 1}, 'Final cleanup exceeded the one-allocation budget')
+
+
 async def cleanup_owned(bridge, report, record):
     bridge.armed = bridge.desired = False
     client = bridge.client
@@ -474,6 +481,13 @@ async def main(argv=None):
     finally:
         if bridge:
             await cleanup_owned(bridge, report, record)
+            if report['status'] == 'passed':
+                try:
+                    verify_final_budget(bridge)
+                    report['final_budget_verified'] = True
+                except BaseException as error:
+                    report.update(status='failed', final_budget_verified=False,
+                                  final_budget_error_type=type(error).__name__)
         try:
             report['source_sha256_end'], report['commit_end'] = hashes(), commit()
             report['source_hashes_stable'] = report['source_sha256_end'] == sources and report['commit_end'] == head

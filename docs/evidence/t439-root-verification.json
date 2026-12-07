@@ -1,0 +1,29 @@
+{
+  "scope": "Actual46-first SP allocation interruption and automatic saved reentry; no browser/SQL/crash claim",
+  "source_commit": "8e0d1e61ea53bbe170bc0bd30e5157342e4ec49a",
+  "sources": 220,
+  "request_id": "d29b386f-abca-4538-9581-d104d67831f7",
+  "files": {
+    "report.json": "c85470eaff0971ac92d4c115bb80f7659cc181ac0d1fd206a710725d6e2fd325",
+    "events.ndjson": "732ccc17de5d1d507a07740d17d53624cf62a27292c36675e13e56ba0ebf7bd9",
+    "cut.json": "97c5d484e7963db46c3a27038393e590a628b740617d6498687b77644ebfda61"
+  },
+  "cut_epoch": 85,
+  "recovery_epoch": 86,
+  "final_offline_epoch": 87,
+  "one_send": true,
+  "old_partial_retained": true,
+  "final": {
+    "character": "1707120702",
+    "gold": 9000,
+    "skill_points": 1,
+    "skills": [
+      {
+        "skill": 1,
+        "level": 1,
+        "allocated_sp": 4
+      }
+    ]
+  },
+  "other_selected_assets_unchanged": true
+}

@@ -5,8 +5,8 @@
 ## 仓库与运行
 
 - 唯一主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`；main保留143063a，无remote/适用AGENTS；实际HEAD/改动以Git为准。
-- 自有网关 **PID15456，父15449，启动session80033，cwd主库，仅127.0.0.1:18800**。loaded **6ac6e91c2d0ac6c9be04bc3b5f5cd08039cd3a9a**，86 Python文件逐字核：[运行证据](evidence/t436-loaded-runtime.json)。旧自有PID7824在fresh核offline73/close72后正常TERM退出143；首次普通bind遇关闭地址占用，未启动，查无监听后全部五端口正常SO_REUSEADDR可bind再启动，未停止未知进程。
-- 最新T436正常重登后 **offline77/world=null/ready=false/connected=false/retry0，close76完整login/manager/zone**。root唯一操作权已完成本轮并释放（`var/t436-root-lease.json`）；当前无在线角色。唯一学习0165e6b5-2466-4955-8fbd-3b3a65c11366及分配040eca12-4413-4b03-936a-bb04a456af19均已执行，不重发；旧奖励墓碑亦不重发。
+- 当前无网关或游戏会话运行。旧PID15456/session80033在offline77/close76后正常停止；fresh仅HTTP PID20059/session73748在实际读取offline84/null-close后正常停止。T439 Probe02由专属脚本管理四条回环转发，已退出并释放；最后实际 **offline87、close86完整login/manager/zone**，五个本地端口检查无监听。下一正常网关须从当前代码重新启动并记录loaded指纹，不能复用旧PID。
+- root操作权已释放`var/t439-root-lease.json`。T439唯一1SP请求d29b386f-abca-4538-9581-d104d67831f7已执行，禁止重复；旧T436学习/3SP和奖励均已执行，不重跑旧run。
 - 正常启动 `LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`。配置/生成缓存可用，不依赖Windows客户端启动；不公开服务、不重复迁移。实际浏览器工具用`.venv/bin/python`，系统python缺Playwright。
 
 ## 当前角色与资产
@@ -18,7 +18,7 @@
 
 **专用1707120701**：本批未操作，最后T384 epoch47，uid1/slot1/type0，serial7716319698333339649，057/(107,108)，lv1/HP16/16/GP275，无出战宠/装备。11背包：0=8326×1(duration10800)，1=8593×99，2=8115×9，3空（5904已售），4..6=5905..5907，7/8=5908，9/10=5909，11=5910各1。六口袋：0=208lv16variant0 HP121/121 MP35/35；2/3=208lv16variant1 HP126/136；4=327lv38variant1 HP717；5=278lv35variant1 HP514；19=341lv38variant1 HP689，均无装备。T248奖励墓碑b3162d4e-a9ee-4fa7-85f2-18b4a65e124f不重领；806购买/8115复活均已执行不重做。
 
-**新专用1707120702**：最新T436 epoch76，057/(92,112)，lv6/HP22/22/MP15/15/GP9000/free24/SP2，stats=[0,7,5,5,5,3,3,1,5,0,22,15,22,15]，称号1，无装备/出战宠/任务；回避术skill1等级1/累计3SP。12背包：0=8326×1(duration10800)，1=8593×99，2=8115×10，3..6=5904..5907各1，7/8=5908，9/10=5909，11=5910各1。六口袋宠均variant1：槽0/1/2=208lv16 HP122/131/121；槽3=341lv38 HP606，槽4=327lv38 HP699，槽5=278lv35 HP610，各HP=maxHP，原完整记录在报告。T429真实10段移动→383原菜单取消零发送→唯一奖励/130→057→正常下线→独立正常重登保存通过，旧两角色完整02仍不变。角色独立journal唯一墓碑a33bb9a7-fee3-45cc-9ad6-5eafbbf73fc3已严格校验并与实际public逐字段一致，旧slot1journal原字节未变。T419力量分配216d170e-27f8-4b0a-a4b4-2c4faf6fbf41保存复用；T410创建journal不可重发，三槽占用。
+**新专用1707120702**：最新T439 epoch86，057/(92,112)，lv6/HP22/22/MP15/15/GP9000/free24/SP1，stats=[0,7,5,5,5,3,3,1,5,0,22,15,22,15]，称号1，无装备/出战宠/任务；回避术skill1等级1/累计4SP。12背包：0=8326×1(duration10800)，1=8593×99，2=8115×10，3..6=5904..5907各1，7/8=5908，9/10=5909，11=5910各1。六口袋宠均variant1：槽0/1/2=208lv16 HP122/131/121；槽3=341lv38 HP606，槽4=327lv38 HP699，槽5=278lv35 HP610，各HP=maxHP，原完整记录在报告。T429真实10段移动→383原菜单取消零发送→唯一奖励/130→057→正常下线→独立正常重登保存通过，旧两角色完整02仍不变。角色独立journal唯一墓碑a33bb9a7-fee3-45cc-9ad6-5eafbbf73fc3已严格校验并与实际public逐字段一致，旧slot1journal原字节未变。T419力量分配216d170e-27f8-4b0a-a4b4-2c4faf6fbf41保存复用；T410创建journal不可重发，三槽占用。
 
 ## 当前实现、证据与未验边界
 
@@ -49,6 +49,14 @@
 
 正常学习和单项SP分配已验：source e5539d7/loaded6ac6e91，实际NPC5:30/resource267原菜单1→53→72→82→121，201预览取消零发送再唯一确认；46/BE/49及匹配A7，GP12000→9000、skill1 level0；I面板3SP取消零发送再唯一48、47/46确认level1/allocated3/SP2。epoch76独立重登所选完整资产与成长保存，旧两角色完整02不变。六图root已查看，各212源/72HTTP哈希已复核，T438独审无阻断。[主核验](evidence/t436-root-verification.json)。这是正常路径子里程碑，未决断线、SQL、完整技能范围不冒充完成。
 
-3520 Python及全部默认Node/地图/轨迹、T435实际Chrome159合成9组、T437会话独审已有证据复用。T432/433/434/435/436五套任务树/临时分支/附件已清理：完整binary补丁等价、干净无独有未保存成果，32份ignored产物逐字归档，五分支bundle验证通过。[清理证据](evidence/t431-worktree-cleanup.json)。保留main/current和活跃T439。T438/T440只读任务已停写；T440确认回避术为主动持续效果，后续接MP/99/45开始结束，不能借自疗HP确认。T439独立任务树基线41b1f35，仅实现一次1SP未决断线恢复探针；agent无实服权，root待交付后调度。
+3520 Python及全部默认Node/地图/轨迹、T435实际Chrome159合成9组、T437会话独审已有证据复用。T432/433/434/435/436五套任务树/临时分支/附件已清理：完整binary补丁等价、干净无独有未保存成果，32份ignored产物逐字归档，五分支bundle验证通过。[清理证据](evidence/t431-worktree-cleanup.json)。保留main/current和活跃T439。T438/T440只读任务已停写；T440确认回避术为主动持续效果，后续接MP/99/45开始结束，不能借自疗HP确认。T439后续已实际验收，见下节。
 
-T441独立树2b6b2f0实现45与完整66效果快照纯codec/状态；T442同基线实现skill1/lv1固定只读配置工具，均无实服权。root先落SelfEvasion三证纯确认7项离线通过，未接生产或开放施放。T439待交付；真实gateway仍loaded6ac6e91/offline77，查询需先用其fresh离线前态，Probe执行前再协调停机。
+T441/T442均已交付集成，实际状态与后续见下节。
+
+### T439 恢复主验与回避术后续
+
+source8e0d1e6，epoch85唯一1SP先收到46，SP2→1，而47尚未被production接收循环解析/应用、原技能allocated3；此处abort/raise终止本次缓冲循环。自动epoch86入图allocated4/level1/SP1/GP9000及其余所选完整资产一致。旧请求始终unconfirmed/prior_session且result=null，未被新66倒填，迟到计时器未重发。正常close86/offline87。root核220源和report/cut/events，T443独审通过；原01因停止gateway一并关闭forward导致登录前失败、attemptfalse，原件保留。不能排除47已在内核或reader缓冲，亦非SQL/浏览器/崩溃耐久。见t439-root-verification.json。T443发现工具cleanup后未再assert预算，root补最终预算检查并23项定向通过；本次最终原计数已为唯一48，不重复消耗验证。
+
+T441纯45/66快照模型已集成e350c6b、17项主验通过，尚待生产接线和实际技能生效验收，保留任务树。T442固定查询实服已通过：skill1/lv1为7MP、3000ms持续、5000ms共享冷却、effect1/positive1/targetRangeClass0/effectingStat0、两关系字符串t1110000；报告SHA0dca5cf1a92a818b6e816da74f3d0bdb9edf5391f2a660b14a6ffe31bfeb32f8，不宣称运行内存配置读取。root纯SelfEvasion三证模型7项通过，effect0按原45忽略语义不作为可确认profile。
+
+下一工作T444：将45与完整66效果模型接生产状态和I面板，固定回避术self请求/MP+99+45确认/自然结束/重连，保留原治愈术。旧正常学习和SP实服证据直接复用。当前无活跃sub-agent；T443只读独审已停写，后续按明确实现范围重派。T439/T442已主验且停用，本边界安全清理；T441保留待接线验收。

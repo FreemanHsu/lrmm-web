@@ -17,7 +17,7 @@ class SelfEvasion:
                 or not all(c.isascii() and (c.isalnum() or c in '-_') for c in request_id)
                 or not integer(entity_id, 0, 1023) or not integer(barrier, 0, 2**63-1)
                 or not integer(mp, 0, 65535) or not integer(cost, 1, 65535)
-                or cost > mp or not integer(effect, 0, 255)):
+                or cost > mp or not integer(effect, 1, 255)):
             raise ValueError('Invalid self evasion intent')
         self.request_id = request_id
         self.entity_id = entity_id

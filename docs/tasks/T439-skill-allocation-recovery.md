@@ -33,3 +33,5 @@ root 执行前需取得独占lease，保存最新完整脱敏 `/api/state` JSON�
 后续有限修订：增加上述显式fresh预检，22项T439离线驱动测试通过；未重跑既有广泛会话测试。root告知实服01因停止旧gateway同时撤销SSH转发而在选角/分配前失败，原件由root保留；本修订不将发送trace为0单独当作未发送证明，也不改变一次预算或未知结果禁止重发规则。
 
 root追加运行包装器scripts/check_skill_allocation_recovery.sh，独占创建四个回环SSH forwards与控制socket，EXIT只关闭自己的control；既有gateway脚本退出会清理其forward，原01因此登录前失败，已原样归档。包装器也纳入driver源码指纹。fresh重试必须先实际起只HTTP网关读API离线state再停机，不能修改前态文件假造close。
+
+实际主验02已通过source8e0d1e6，唯一ID d29b386f-abca-4538-9581-d104d67831f7，cut46/epoch85，恢复86，正常offline87；T443独审无本次结果阻断。root补cleanup后最终发送预算断言及1组反例，23项定向通过，不改原证据、不重跑1SP。01失败与修复、完整限制见evidence/t439-recovery-01及02。

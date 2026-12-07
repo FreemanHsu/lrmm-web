@@ -368,5 +368,17 @@ class PreflightTests(unittest.TestCase):
             probe.verify_recovered(bridge, value, 78)
 
 
+class FinalBudgetTests(unittest.TestCase):
+    def test_business_send_during_cleanup_cannot_keep_passed(self):
+        good = dict(attempted=True, cut={'epoch':85}, allocation_sends=1,
+                    send_epochs=[85], zone_sends={'105':2, '72':1})
+        probe.verify_final_budget(SimpleNamespace(**good))
+        for changed in ({'allocation_sends':2}, {'send_epochs':[85,86]},
+                        {'zone_sends':{'105':2,'72':1,'166':1}},
+                        {'zone_sends':{'105':2,'72':2}}, {'attempted':False}):
+            with self.subTest(changed=changed), self.assertRaises(AssertionError):
+                probe.verify_final_budget(SimpleNamespace(**(good|changed)))
+
+
 if __name__ == '__main__':
     unittest.main()
