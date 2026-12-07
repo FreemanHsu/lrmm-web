@@ -339,3 +339,16 @@ ShopSaleSession继承ShopPurchaseSession，负责独立出售服务生命周期�
 ShopSaleUI独立新模块，sync(state)/event(event)/clear()/select(entity)/paint()，busy只反映自身未决状态；root把busy纳入全共享门禁并按单向paint通知，避免互递归。挂载现有商店正常面板内section#shop-sale-panel（root集成HTML）；局部id shop-sale-open/close/source/preview/confirm/cancel/status。选NPC→出售服务→选一件→明确物品/数量/收入预览→取消零POST或确认一次→权威结果；服务关闭、HTTP不明只读同步一次、旧epoch和旧事件隔离、刷新不重发。调试工具不能代替正常入口，界面不显示源码/provider等实现细节。
 
 T376内部provider `_shop_sale_profile(item)`严格返回{item,base_price,max_count,duration,duration_type,restrict_type,price_profile}或None；profile标识为非空来源字符串，不给前端显示。root的shop_sale_price.profile已绑定T378真实配置SHA ba0e38436b1e736b7d04a4aa760a158b2633b477f6a377c9cc59b15563ba15d8，7项非堆叠无时效/限制bit0未设、550/825；仍要求当次9C sell_type2/实际ratio与实际85/BE。此配置是本环境观察，不声称今后配置不可变；若结果不符必须unknown/conflict同步，不重发、不退款。
+
+## T386/T388 普通装备穿脱首批公共接口
+
+原版依据T035/T385，复用现88/89和8A/8B codecs。首可配置profile仅5910/6162/9004（普通、无时效、非堆叠、槽6）；当前配置由T387核实后root注入。未获可信profile的物品不发送。5910需5级、6162需102级、9004需140级；当前专用角色lv1只可显示限制，不伪造成功。旧arlen200级仅候选，真实操作先fresh资产。普通不自动替换/交换，不串发脱穿；89不接收客户端目标背包槽。
+
+- POST `/api/equipment/equip`严格 `{epoch,request_id,pocket_slot,equipment_slot,expected_item}`；unequip用`/api/equipment/unequip`严格 `{epoch,request_id,equipment_slot,expected_item}`。expected_item为源完整8字段公开记录；后端锁内冻结全背包/装备/角色/宠物身份与黄金余额，真实写锁重验；首空由后端计算。
+- 顶层snapshot `equipment_capabilities: {items: {"5910": {item:5910,required_level:5,allowed_slots:[6],ordinary:true,can_equip_type:true}, ...}}`。只暴露当前可信内部profile及当前角色mask结果；无profile为items空。type不允许仍可显示原因；unequip不以当前等级/角色mask阻止合法普通脱下。客户端不能提交/改写profile权限。item count1/duration0，option/synergy完整保留，不把9004误当五附加0。
+- 顶层 `equipment_operation`、`equipment_operations`（当前entry最多256；same-character `prior_session:true`历史只读）。SSE `equipment_operation {operation,epoch}`，保持现epoch/generation/event ID守卫。
+- pure `EquipmentIntent.public()`精确 `{kind:'equip'|'unequip',request_id,epoch,actor,pocket_slot,equipment_slot,item,status:'pending'|'assets_confirmed'|'unconfirmed'|'conflict',inventory_observed,equipment_observed,assets_confirmed,stats_observed}`。item是发送前源记录；unequip公开pocket_slot为服务端预期首空，构造参数不接受指定落点。stats_observed只窗口中合法BC03收据。
+- session公开op沿上述字段，额外`assets_status`保留纯状态，`status`转换为`pending|confirmed|unconfirmed|conflict`。仅资产双证且角色BC03已观察才可confirmed；confirm表示装备资产与角色同步子范围，**不宣称8A之后全部宠物效果或存档已完成**。无BC/单侧/68/expiry2/意外资产/未知超时均恢复不重发，不rollback，不以HTTP成功代替SSE收据。宠物合法BC变化不能按“全宠物数据必须不变”误判。
+- `EquipmentUI(view)`提供`sync(state)/event(e)/clear()/paint()`与只看自身的`busy`getter。正常bag面板内`#equipment-panel`，控件`equipment-source`（背包）、`equipment-worn`（已装）、`equipment-preview`、`equipment-confirm`、`equipment-cancel`、`equipment-status`。选择源产生单步预览，已装选项脱下预览；取消零POST，确认只发一次，关闭外层仅隐藏。不同候选普通装备默认取第一个空allowed_slot，满占用提示先脱下而非隐式交换。脱下只提示由服务器选择首空，不能允许用户指定目标。
+- UI只根据gateway profile和权威快照显示等级/type/目标占用/满包/死亡/未就绪等限制，最终由session重验；其他资产操作共享busy锁，所有paint通知单向调用原始bound函数。未知一次只读refresh、迟HTTP不能盖权威终态、同epoch多tab先找自身history、旧entry只读，不自动重发。
+- root独占Standalone/HTTP/SSE/provider、HTML/dispatcher/shared gates与正常页面接线。T386仅纯模型/专属test/doc；T388仅新UI/专属JS/doc；子任务无实服/SQL/进程/cache权限。每项完成仅待root验收，真实操作使用唯一操作权与现有长期虚拟资产授权。
