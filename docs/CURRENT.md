@@ -39,7 +39,7 @@
 - **T388已交付停写并集成**（52a7d21→fe24d18，root审152行/定向24组和全部42条默认Node通过；原子任务22组）：worktree `/Users/jun/.codex/worktrees/t388-equipment-ui/lrmm-web`，branch codex/t388-equipment-ui，base d5abfb4；仅新web/equipment-ui.js、既有tests/js/test_equipment_ui.js追加保留原被动测试、专属doc。正常bag内单步穿脱/限制/取消/收据恢复；无实服权，root持HTML/dispatcher/shared gate所有权。
 - **T390 root公共接线**：前端已6de777c，正常bag穿脱入口、snapshot/SSE、sharedbusy、同步防重入paint；gateway/standalone.py已接T389真实生产链待提交，已loaded 2f19f85，尚未实服验证。记录tasks/T390-equipment-production-integration.md。
 - **T391已root主验并停写**（Chrome159离线7组、61源/5图核验、390px可达、零错误，已归档evidence/t391-equipment-browser-04）：主库独占新增tests/browser/test_equipment_offline.py、专属doc与var/t391-equipment-browser-*，基线6de777c前端，只本机离线Chrome合成数据，无实服/SQL/凭据权，不改生产；root保留后台与总文档所有权。
-- **T392 / t392_equipment_live_driver活跃**：主库仅新增tools/check_equipment_live.py、tests/unit/test_equipment_live_driver.py与专属doc，离线编写root用9004单次脱下/单次穿回浏览器驱动；必须fresh资产、未知停止后续，不允许子agent运行实服。
+- **T392已交付停写待root执行**（root审550行正常UI/请求预算/完整前像/清理，11专属离线测试通过）：主库仅新增tools/check_equipment_live.py、tests/unit/test_equipment_live_driver.py与专属doc，离线编写root用9004单次脱下/单次穿回浏览器驱动；必须fresh资产、未知停止后续，不允许子agent运行实服。
 - **T393已只读复核停写**：实际Standalone blob与2f19f85相同，无新增阻断；额外2项实际单次观察/新66撤销旧pending验证通过，专属doc归档。无实服权。
 - **T389已交付停写并集成**（248a28b→052defb；root删除测试临时接线后实际95相关通过，完整默认3178Python/101.815秒和全部JS/资源通过，无跳过）：worktree `/Users/jun/.codex/worktrees/t389-equipment-session/lrmm-web`，branch codex/t389-equipment-session，base1614216；仅新gateway/equipment_session.py、tests/unit/test_equipment_operation_session.py、专属doc。继承ShopSaleSession保持旧生命周期，共锁/真实write guard/资产双证+BC03/合法宠物属性投影/未知恢复；root持Standalone/HTTP/SSE/provider接线权，子agent无实服权。
 - T375 UI65ad75a→6833f3b、T376 session ce2e049→15af005已主验集成c550099生产接线；两个旧工作树及分支/附件本里程碑已安全清理。T381只读审查停写，关键问题已解决；T382实际Chrome8组合成离线验收通过，报告evidence/t382-sale-browser-02。两文件浏览器结束后仅busy提示改正有精确差异记录，不冒充全源码重测。
@@ -58,3 +58,7 @@ T358已清理31旧任务worktree/分支/附件，T374已清理1套。本里程�
 ## T390实现里程碑清理追加
 
 T386/T388/T389三个任务实现已root审查集成并通过当前默认回归、T391离线Chrome、T393独审；不代表实服装备已验。三个执行者全部停写、tree无tracked/untracked/ignored改动且无var，原提交与cherry-pick完整patch/文件一致；先保存var/milestone-archives/t390/accepted-equipment-task-branches.bundle并verify，再非force remove worktree和expected-SHA条件删除仅对应task refs，附件已解除。证据evidence/t390-equipment-worktree-cleanup.json。仅保留main/current集成分支，T392活跃无独立树、主库独占三文件保留。上述条目的worktree路径仅历史证据，不再是活跃目录。
+
+## 当前实服操作安排
+
+root独占现有自有账号的slot0 arlen1707，目的仅验证当前9004槽6单次脱下、独立确认后单次穿回、刷新及正常退出。使用PID80279/父80184/session41464、loaded2f19f85；开始前仍需fresh offline48/last_close null核验。旧T175资产仅候选，必须以此次入图前像为准；不重复其它购买/卷轴/奖励/出售。第一步结果不明即不执行第二步，保留现况并恢复核对。T392其它执行者无任何实服权，脚本尚未运行。
