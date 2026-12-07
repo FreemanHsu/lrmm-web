@@ -159,7 +159,7 @@ def confirmation(state, epoch, body, before_counts):
 # Read current navigation and geometry only; no command(), post(), simulation tick or state writes.
 PLAN = """goal=>{const v=worldPreview,p=v.sim.player,c=document.getElementById('world');
  if(!v.live.ready||v.liveWorld.map!=='130'||v.live.collision?.status!=='active')throw Error('Unsynced current collision');
- if(v.live.pending.size||p.route.length||p.action)return null;
+ if((v.live.pending.size&&!(goal.inFlight===true&&v.live.pending.size===1&&v.live.pending.has(0)))||p.route.length||p.action)return null;
  const route=v.nav.find(p.cell,goal);if(route.status!=='ok')throw Error('No current walkable route');
  if(route.path.length<=1)return {arrived:true};
  for(let i=Math.min(6,route.path.length-1);i>0;i--){const next=route.path[i],r=v.nav.findNative(p.cell,next);
@@ -217,7 +217,7 @@ class Run(base.Run):
                     require(healthy(public(state,self.epoch,self.actor)), 'Death/half-health threshold; close only')
                 if path==MOVE:
                     require(self.plan and digest(body)==digest(dict(epoch=self.epoch,actors=self.plan['actors'])) and state.get('pending') is None, 'Exact current DOM movement intent required')
-                    live=self.page.evaluate(PLAN,self.plan['next'])
+                    live=self.page.evaluate(PLAN,dict(self.plan['next'],inFlight=True))
                     require(live and all(live.get(k)==self.plan[k] for k in ('epoch','map','actor','origin','next','actors'))
                         and 1<len(live['native'])<=7, 'Navigation/collision context changed')
                 if path==ATTACK:

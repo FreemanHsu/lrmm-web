@@ -3,6 +3,7 @@ import _paths
 import importlib.util
 import json
 import types
+import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -140,6 +141,23 @@ class DriverTests(unittest.TestCase):
         for opcode in (5,72,74,129,136,187):
             state=online();state['packet_counts'][f'zone:send:{opcode}']=1
             with self.assertRaises(d.helper.HarnessFailure):d.audit(state,d.Budget(),ready=True)
+
+    def test_plan_allows_only_own_inflight_http_guard_after_live_move_reserved_slot(self):
+        js = """
+const assert=require('node:assert/strict');
+const p={cell:{x:1,y:1},route:[],action:null};
+global.document={getElementById:()=>({width:500,height:500,getBoundingClientRect:()=>({left:0,top:0,width:500,height:500})})};
+global.worldPreview={sim:{player:p},liveWorld:{map:'130',player:{entity_id:22}},
+ live:{ready:true,epoch:3,collision:{status:'active'},pending:new Set([0]),motion:new Map([[0,{generation:0}]])},
+ nav:{find:(a,b)=>({status:'ok',path:[a,{x:b.x,y:b.y}]}),findNative:(a,b)=>({status:'ok',path:[a,b]})},screen:()=>({x:10,y:10})};
+const plan=PLAN;
+assert.equal(plan({x:2,y:1}),null);
+assert.equal(plan({x:2,y:1,inFlight:true}).actors[0].slot,0);
+worldPreview.live.pending=new Set([1]);assert.equal(plan({x:2,y:1,inFlight:true}),null);
+worldPreview.live.pending=new Set([0,1]);assert.equal(plan({x:2,y:1,inFlight:true}),null);
+worldPreview.live.pending=new Set();p.route=[{}];assert.equal(plan({x:2,y:1,inFlight:true}),null);
+""".replace('PLAN', '('+d.PLAN+')')
+        subprocess.run(['node', '-e', js], check=True, capture_output=True, text=True)
 
     def test_normal_canvas_intent_matches_current_navigation_not_fabricated_coordinates(self):
         state=online();plan=dict(epoch=EPOCH,map='130',actor=22,origin={'x':134,'y':157},next={'x':130,'y':154},

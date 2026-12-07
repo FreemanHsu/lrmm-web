@@ -32,3 +32,5 @@ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python tools/check_beginner_growth.py \
 任何partial后先保留原报告，由root据实际结果决定后续；工具不自动重登、重发加点或创建。交付后停写；里程碑root核成果集成/无独有内容，归档必要var证据再清任务树/分支。子任务不执行删除或推送。
 
 离线结果：8项定向unit通过（含完整02/缺4A、错误hero/map/actor/epoch、死亡/半血、危险/失效目标、加点重复及缺BC、正常画布意图、换代清理零POST）；help、digest及diff检查通过。未运行全量回归，未执行实服或声称自然升级完成。
+
+root审查补正：LiveConnection.move在HTTP发出前先登记本地slot0 pending，guard重核导航原本会误判为上一动作未结束；仅guard允许恰好自身slot0 pending（服务端pending仍须空、实际origin/target/generation/native短路不变），规划下一段仍须全idle。新增执行原PLAN JavaScript的离线回归覆盖自身/其它/多个pending和route，避免首次移动被工具误挡。
