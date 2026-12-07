@@ -1,8 +1,9 @@
-"""Pure, partial 1707 EE state: channel0, primary counters and attributes only.
+"""Pure, partial 1707 EE state and explicit native counter primitives.
 
-This is NOT a collision/navigation grid. Secondary counters, NPC/entity
-contributions and post-update player reactions are outside this scope. Callers own
-resource provenance, entry identity and once-per-receive-event delivery.
+This is NOT a collision/navigation grid. Only channel0 secondary operations are
+supported; complete entity lifecycles and player reactions remain outside scope.
+Callers own resource provenance, entry identity, actual native call mapping and
+once-per-receive-event delivery.
 Identical bodies from different receives must each be applied; mode0 is additive.
 No IO, resources, configuration, session state or research imports live here.
 """
@@ -15,9 +16,11 @@ MAX_REGION_RECORDS = (MAX_REGION_BODY - 4) // 4
 _REGION_KEYS = ('label', 'xmin', 'xmax', 'ymin', 'ymax')
 _INC = tuple(bytes((n + visits) & 255 for n in range(256)) for visits in range(256))
 _DEC = tuple(bytes(max(0, n - visits) for n in range(256)) for visits in range(256))
-PARTIAL_SCOPE = 'channel0_primary_counters_attributes_only'
-UNIMPLEMENTED = ('secondary_counters', 'npc_entity_contributions',
-                 'post_update_player_reaction_unverified', 'complete_collision', 'region_sync_completion')
+PARTIAL_SCOPE = 'shared_primary_channel0_secondary_attributes_partial'
+UNIMPLEMENTED = ('channel1_channel2_secondary_counters', 'npc_entity_lifecycle_mapping',
+                 'post_update_player_reactions', 'complete_collision', 'region_sync_completion')
+_NATIVE_KINDS = ('primary_in', 'primary_out', 'npc_place', 'channel0_switch',
+                 'channel0_in', 'channel0_out')
 
 
 def _integer(value, maximum, name, minimum=0):
@@ -94,10 +97,35 @@ def parse_region_update(body):
 
 
 @dataclass(frozen=True, slots=True)
+class NativeCounterOperation:
+    """One explicit native call, without packet/entity identity or deduplication.
+
+    primary_in/out: value is a raw u8 mask (only low 1/2/4 bits act).
+    npc_place: one actual placement's fixed-grid neighbourhood increment.
+    channel0_switch: value is the raw u8 switch; no secondary reset/rescan.
+    npc_place and channel0_in/out require value=0, not an amount or channel.
+    """
+    kind: str
+    x: int
+    y: int
+    value: int = 0
+
+    def __post_init__(self):
+        if type(self.kind) is not str or self.kind not in _NATIVE_KINDS:
+            raise ValueError('Unknown native counter primitive')
+        _integer(self.x, 255, 'native x')
+        _integer(self.y, 255, 'native y')
+        _integer(self.value, 255, 'native value')
+        if self.kind in ('npc_place', 'channel0_in', 'channel0_out') and self.value != 0:
+            raise ValueError('Unused native value must be zero')
+
+
+@dataclass(frozen=True, slots=True)
 class RegionSnapshot:
     """Detached x-major partial state; primary names denote flag masks 1/2/4.
 
-    channel0 is native cell+0, NOT primary_1 or a walkability boolean.
+    channel0 is native cell+0 (switch), NOT primary_1 or a walkability boolean.
+    secondary_0 is cell+2. The other two secondary channels are unimplemented.
     No flags/navflags or movement decision can be derived without the missing
     contributors. attributes retain raw unsigned16 values from initialization.
     """
@@ -108,6 +136,7 @@ class RegionSnapshot:
     primary_2: bytes
     primary_4: bytes
     attributes: tuple[int, ...]
+    secondary_0: bytes
     scope: str = PARTIAL_SCOPE
     unimplemented: tuple[str, ...] = UNIMPLEMENTED
 
@@ -155,8 +184,11 @@ class RegionGrid:
     at most 255 exact dictionaries with label,xmin,xmax,ymin,ymax integer keys.
     Bounds are inclusive; repeated rectangles and labels remain in order.
     static_label0 skips channel0 initialization even if label0 regions exist.
+    All native primitives and channel0_counter require a full 256x256 grid;
+    smaller dimensions remain supported only by the existing EE engine.
     """
-    __slots__ = ('_width', '_height', '_regions', '_visits', '_channel0', '_primary', '_attributes')
+    __slots__ = ('_width', '_height', '_regions', '_visits', '_channel0',
+                 '_primary', '_attributes', '_secondary_0')
 
     def __init__(self, width, height, flags, attributes, ordered_regions, static_label=0):
         _integer(width, 256, 'width', 1)
@@ -188,6 +220,7 @@ class RegionGrid:
         self._regions = tuple(regions)
         self._visits = _compile_visits(self._regions, height)
         self._channel0 = bytearray(size)
+        self._secondary_0 = bytearray(size)
         self._primary = [bytearray(int(bool(f & mask)) for f in flags) for mask in (1, 2, 4)]
         self._attributes = list(attributes)
         for i, value in enumerate(attributes):
@@ -235,6 +268,69 @@ class RegionGrid:
         self._primary, self._attributes = primary, attributes
         return packet
 
+    def _native_index(self, x, y):
+        if self._width != 256 or self._height != 256:
+            raise ValueError('Native counter primitives require a 256x256 grid')
+        _integer(x, 255, 'native x')
+        _integer(y, 255, 'native y')
+        return x * 256 + y
+
+    def apply_native(self, operation):
+        """Apply one validated native call atomically; return the operation.
+
+        NPC placement shares all three primary buffers with EE and static data.
+        It has no source protection, remove counterpart, identity or deduplication.
+        Secondary calls affect channel0 only and require its switch to be nonzero.
+        Closing a switch preserves secondary residue; reopening does not rescan.
+        Validation and fixed-grid checks precede all writes; detached buffers
+        commit only after the single operation completes. No batch/lifecycle API.
+        """
+        if type(operation) is not NativeCounterOperation:
+            raise ValueError('Expected NativeCounterOperation')
+        operation.__post_init__()
+        index = self._native_index(operation.x, operation.y)
+        kind, value = operation.kind, operation.value
+        if kind in ('primary_in', 'primary_out', 'npc_place'):
+            primary = [bytearray(channel) for channel in self._primary]
+            if kind == 'npc_place':
+                indices = (x * 256 + y
+                           for x in range(max(0, operation.x - 1), min(255, operation.x + 1) + 1)
+                           for y in range(max(0, operation.y - 1), min(255, operation.y + 1) + 1))
+                mask = 7
+            else:
+                indices, mask = (index,), value
+            for i in indices:
+                for channel, bit in zip(primary, (1, 2, 4)):
+                    if mask & bit:
+                        channel[i] = max(0, channel[i] - 1) if kind == 'primary_out' else (channel[i] + 1) & 255
+            self._primary = primary
+        elif kind == 'channel0_switch':
+            switches = bytearray(self._channel0)
+            switches[index] = value
+            self._channel0 = switches
+        else:
+            secondary = bytearray(self._secondary_0)
+            if self._channel0[index]:
+                secondary[index] = ((secondary[index] + 1) & 255 if kind == 'channel0_in'
+                                    else max(0, secondary[index] - 1))
+            self._secondary_0 = secondary
+        return operation
+
+    def channel0_counter(self, x, y):
+        """Return partial current primary_1 OR secondary_0, NOT movement permission.
+
+        This ignores the switch, including when it is closed with residue.
+        Coordinates and 256x256 dimensions are strict; unlike the native query's
+        out-of-grid return value, invalid coordinates raise ValueError.
+        """
+        index = self._native_index(x, y)
+        return self._primary[0][index] | self._secondary_0[index]
+
     def snapshot(self):
-        return RegionSnapshot(self._width, self._height, bytes(self._channel0),
-                              *(bytes(c) for c in self._primary), tuple(self._attributes))
+        return RegionSnapshot(width=self._width, height=self._height,
+                              channel0=bytes(self._channel0),
+                              primary_1=bytes(self._primary[0]),
+                              primary_2=bytes(self._primary[1]),
+                              primary_4=bytes(self._primary[2]),
+                              attributes=tuple(self._attributes),
+                              secondary_0=bytes(self._secondary_0))
