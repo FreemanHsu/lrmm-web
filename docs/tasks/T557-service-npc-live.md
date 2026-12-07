@@ -30,3 +30,7 @@ python -B tests/browser/test_service_npc_live.py --print-source-digest
 测试命令：`/Users/jun/Repos/lrmm-web/.venv/bin/python -B -m unittest discover -s tests/unit -p test_service_npc_live_driver.py -v`。覆盖实际历史/新入图边界、完整资产保护、三POST/异常清理、误点击请求阻断、缩放拖拽/失败不释放、离线惰性preflight。不连接Chrome或gateway；真实请求、画布显示及原Windows差异均由root后续验证。
 
 本子树无必需生成资产。完成提交后停工，root按里程碑核集成等价后清理；实服报告/截图会由root写入主树指定新var目录，应归档后再清理其执行材料。
+
+## root 真实验收
+
+88bd08d集成为8ba11f2，root8离线测试0.166s通过。实际source ef95fa4，driver10643 exit0：157真实入图057/[86,90]，正常拖动相机两NPC及同会话刷新，各57自然样本，84/90观察到4/8原帧。仅三个正常POST、零移动/经济动作，完整public资产保持，normalclose157/offline158/retry0。root核157来源/143Git/78静态源、12截图hash并目视四主图，19非认证原包中66/两NPC6A与状态/UI一致；报告及截图归档evidence/t557-service-npc-live-01，主核t557-root-verification.json，terminal t557-offline-final-state.json。已下线自有PID25930 SIGTERM释放，wrapper35349 exit143及五端口free，lease released；未做新SQL或Windows比对。

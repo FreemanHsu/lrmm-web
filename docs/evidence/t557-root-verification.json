@@ -1,0 +1,86 @@
+{
+  "status": "accepted_selected_live_NPC_appearance",
+  "source_commit": "ef95fa4d0b2aadf614c745d05822c5004da7dcc0",
+  "actual_browser": true,
+  "actual_game_server": true,
+  "synthetic_events": false,
+  "source_files_checked": 157,
+  "tracked_files_equal_git": 143,
+  "loaded_static_files": 78,
+  "report_sha256": "f97d68c51ac7be1503fe98b6fedad970e7ff09e1436832cee9c8e8e29b2cf918",
+  "terminal_sha256": "9396ec92cd1a3b384d562d66993b4829da73b8a8495f026afda04a09acfd54e5",
+  "entry_epoch": 157,
+  "offline_epoch": 158,
+  "retry": 0,
+  "normal_close": {
+    "epoch": 157,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "actual_new66_cell": [
+    86,
+    90
+  ],
+  "assets_unchanged": true,
+  "wallet": 4100,
+  "inventory12": {
+    "slot": 12,
+    "item": 3704,
+    "count": 3,
+    "option": 0,
+    "option_level": 0,
+    "duration": 0,
+    "synergy": 0,
+    "synergy_level": 0
+  },
+  "pet_count": 6,
+  "three_normal_POSTs_only": true,
+  "game_movement_and_economic_actions": 0,
+  "same_session_refresh_zero_POST": true,
+  "root_inspected_screenshots": [
+    "entry-npc84.png",
+    "entry-npc90.png",
+    "refresh-npc84.png",
+    "refresh-npc90.png"
+  ],
+  "source_frames_observed": {
+    "84": 4,
+    "90": 8
+  },
+  "natural_samples_per_view": 57,
+  "driver_exit_code": 0,
+  "gateway_wrapper_exit_code": 143,
+  "gateway_release": "SIGTERM only owned idle PID25930 after normal157/offline158; wrapper released owned SSH forwards",
+  "five_ports_free": true,
+  "files_sha256": {
+    "entry-npc84-texture1.png": "f65571f37487414d6013f189a71db3b5d0848c88d56a134f37745d16393c28d3",
+    "entry-npc84-texture0.png": "112bdeb089d9a96ad24fd476beab2f5343f1bcfd7d3cec52dc5e782fe9660e32",
+    "entry-npc90-texture2.png": "f1fa3720341a8d546228cd5ca8ff324ebd7cc41e0c9c373857b4e031dedb1af8",
+    "report.json": "f97d68c51ac7be1503fe98b6fedad970e7ff09e1436832cee9c8e8e29b2cf918",
+    "entry-npc90-texture0.png": "496b43139d6bb3e97fda099ca2ebe829f69f5eb23441e453df336c7787dd7c0b",
+    "refresh-npc90.png": "92c73565b4f9bfba274e7e5dac94025ba975bdf75a951354abdb93ffd1f12e90",
+    "refresh-npc84.png": "623cdab8c01f17b6d069fd566befbbdba1b1780ce4ce97900747bada97521074",
+    "entry-npc90.png": "496b43139d6bb3e97fda099ca2ebe829f69f5eb23441e453df336c7787dd7c0b",
+    "entry-npc84.png": "112bdeb089d9a96ad24fd476beab2f5343f1bcfd7d3cec52dc5e782fe9660e32",
+    "refresh-npc90-texture1.png": "14e71c274830349312d0b684ca6f16f49ee844266582a1bad9dabbb8ce5e433b",
+    "refresh-npc90-texture0.png": "92c73565b4f9bfba274e7e5dac94025ba975bdf75a951354abdb93ffd1f12e90",
+    "refresh-npc84-texture1.png": "4ea20db4502892b7d27ea33617e2ee3e3a34a42facacb844e851a53ddb981797",
+    "refresh-npc84-texture0.png": "623cdab8c01f17b6d069fd566befbbdba1b1780ce4ce97900747bada97521074",
+    "transition-packets-epoch157.ndjson": "eca0595308af5b1109865dfe482e854a4756ad6dfd30eb8b2ef245b6eb9dd18b"
+  },
+  "limits": [
+    "NPC84/90 normal-map view and same-session refresh only; reuse T552/T553 movement/economy/recovery.",
+    "No Windows pixel/timing equivalence, service/menu/movement/SQL or disconnect injection.",
+    "PID/loaded source/exclusivity attested by root; no process/config/registry inspection.",
+    "Canvas crop changes plus normal loaded drawing path require root screenshot review; no pixel-equivalence claim.",
+    "Other NPC resources remain placeholders; no claim of complete NPC resource/lifecycle coverage.",
+    "No new SQL because this run changes no assets; T554 selected-save proof remains historical latest."
+  ],
+  "original_non_auth_packets": 19,
+  "raw66_and_both_actual_NPC_entries_match": true,
+  "root_review_note": "Initial archival whitelist omitted separately captured non-auth43 and stopped before writing; checked production capture branches, then archived only actual66/67/68/6A/43. No game or source change."
+}

@@ -472,3 +472,5 @@ source a31cba1729d42990ce249d36532232b7f7409daf，root实际Chrome02通过：两
 T553 actual dbca784：154唯一3704×1/5000GP，槽12的真实85×3单证后断线，自动155新66/68确认GP4100/×3；旧收据未确认、不补ACK，3212.863ms零重发、normal156，root67来源/原包/资产验收。T554 actual2aee38d：一次11只读SELECT/正常console退出，29源/13守卫根核，13物品字段、钱包4100/仓库4199989900/state5、空库、六宠永久serial与位置保持。证据t553-root-verification、t554-root-verification。仅所选字段和该切点，不称完整商店/客户端或全存档原子性。
 
 T555原仓库NPC84/普通商人90外观已接正常资源缓存，旧五NPC输出不变；root29专项与a12b5c1默认4628Python及全部Node/资源/地图无skip通过。T556实际离线Chrome774次生产绘制零差、12原帧RGBA/锚点/时钟匹配，227源/42Git及两截图已主核归档；真实地图显示仍由T557验证，不称Windows或完整NPC覆盖完成。
+
+T557实际source ef95fa4正常Chrome157入图与同会话刷新确认NPC84/90原外观及全部4/8帧自然变化；仅login/select/logout三POST，零移动经济、完整资产保持，normalclose157/offline158。root核157源/143Git/78静态/12截图指纹、四图目视及19原非认证包，evidence/t557-root-verification.json；自有网关与转发均释放。T555/T556/T557当前两服务NPC外观子范围验收，其他NPC仍待。T558任务1源契约已主核；下一003地图与210领取/进度/交付按玩家流程实施，真实随机三珠与任务状态尚未完成。
