@@ -237,3 +237,5 @@ T264实际03确认Python2.4.3，正常退出；明确发现原一exe一路径一
 T271 b2560a1实际T264-04成功按cwd绑定两个ZoneServer；均使用zs1/ZoneServer及相同libm-2.5.so(206372B)/libgcc_s-4.1.2-20070626.so.1(45064B)，完整SHA与ELF头已归档evidence/t264-runtime-math-identity-04.json，root12源Git指纹核对，console正常退出、前后offline8/close7。仅身份观察，不证明函数/FPU/精确收费；T274准备有限取库字节。
 
 T273静态契约已审查：新宠开放装备槽0合法，8F按count0..3发3/7/11/15B，8E固定15B；四原源/26窗口/7锚复核，T275独立实现中。T272实际T266-02已获取真实NPC28并三段移动，但前端联合条件等待超时，零服务/消费请求，正常offline10/close9；原报告及前后状态归档，T276离线定位。T274固定两库取字节工具root审查/65项通过，尚未执行。
+
+T274固定两库实际只读取证通过，16源/root完整文件SHA复核，console正常退出、offline10/close9稳定。原报告归档t274-runtime-math-bytes-01.json；静态符号实现和FPU仍待闭合，不当作精确费用或复活通过。

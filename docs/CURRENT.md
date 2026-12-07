@@ -45,3 +45,5 @@
 T273有限研究已root审查，准备T275独立worktree适配0..3开放槽；不改原始奖励或资产。T272已交付，root48 mocks复跑通过且正在审查；T266-02尚未执行。延迟到达的806×1/100GP答复已核T099/T115唯一成交记录，不新增购买。
 
 最新T266-02（34850b6/loaded3041）已真实三段move到057目标(107,108)，绑定当前NPC28=5:6/(119,108)。前端联合状态等待超时，尚无open/9B/9F；正常offline10/close9，02:45:32.849529UTC原始GET确认worldnull。12物品/6宠及原奖励不变；T276只写离线候选定位，未授权实服。T275在独立worktree实施0..3槽；root随后持唯一console操作权准备T274固定数学库读取，不执行库、不写DB/服务或消费。
+
+T274实际01（工具b8c8a43/loaded3041）已在02:46:45.981484UTC成功，前后offline10/close9且自有console正常退出。16源与Git逐项一致，544339B控制台有界接收，两库251436B完整SHA与T264-04相同；只在var/t274-runtime-math-bytes-01/artifacts保留库，脱敏报告evidence/t274-runtime-math-bytes-01.json SHAef043c8376df27e828e53e5bcbeb70706501aa4aae89a289414d9407304a0e1e。未执行库，FPU/实际符号调用/精确收费仍未证。

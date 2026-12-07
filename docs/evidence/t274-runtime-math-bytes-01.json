@@ -1,0 +1,199 @@
+{
+  "tool": "T274",
+  "profile": "fixed_runtime_math_bytes_for_offline_disassembly",
+  "status": "libraries_archived",
+  "read_only": true,
+  "console_logged_out": true,
+  "identity_consistent": true,
+  "exact_target_fee_verified": false,
+  "fpu_state_known": false,
+  "library_functions_verified": false,
+  "library_bytes_archived": true,
+  "game_actions": false,
+  "maximum_console_logins": 1,
+  "payload_reads_per_library": 1,
+  "exclusive_root_lease_attested": true,
+  "lock_acquired": false,
+  "gateway_pid_attested": 54500,
+  "gateway_loaded_commit_attested": "3041bb8fa927e84d8a9a4b8fd8fdd681b5a4ab6a",
+  "tool_disk_commit_attested": "b8c8a434dab92af5fc3d131a93a9076bd95a7146",
+  "source_digest": "a4b40ae78443c09d3bec1612e0cb3df6748be897d0e62507c81b4f392c8f3008",
+  "identity_archive_sha256": "8365f9edb9b49dcf213cb8c5eba38e21a072162312bdadf1be36dae5c7e98334",
+  "source_sha256_start": {
+    "tools/check_runtime_math_identity.py": "84917948a552d6b32823086552ed1c0d0df0bb9a33e9e0ad1b69f84cb3684c75",
+    "tests/unit/test_runtime_math_identity.py": "f81036f742c980e436c108fa7b97d0eb2ee98e9e0538d2b20a9314b774cb52ba",
+    "docs/tasks/T264-runtime-math-identity.md": "6768adc9f74cb4b418ea4cdd24114c09471a0cf0cb33a40721e77874f4f9d50f",
+    "docs/tasks/T271-runtime-zone-binding.md": "25673753718ce6806ad93259c2363f17103f4943008212b5f87ae78e4064afcd",
+    "tools/check_starter_npc_deployment.py": "2c61cbc34d1720c85fc62c1a1d4d4c32296f75c4839d30313203870cb50263d0",
+    "docs/tasks/T211-starter-npc-deployment.md": "dd17ae42e7a8374ca34c325fde34b5f2c60e0ac0c5ede1b4d48c08501e37952c",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "docs/tasks/T258-pet-revive-fee.md": "d14c49d4095740c2d14e0604282b00fa8f7a86c54b9475ca6fcf8b183a69ddf3",
+    "docs/tasks/T261-reward-console-transport.md": "71be6f6ae580dc94378afe942b1feef76622d039d4fe3cb3e8f24094b0eb3890",
+    "docs/evidence/t211-starter-npc-deployment-01.json": "63a2f640bc45137ea03aad8e3e65f41c841eba3602f611426b42be847829f4a9",
+    "tools/extract_runtime_math_libraries.py": "52df695f7835b8ccf1ac9ae698d6c2ba0aef42f4128aa958f12c6050867f1627",
+    "tests/unit/test_runtime_math_extract.py": "c7abe2994b09b45832f81ecfcf27341f81836c7197eca655801e890875be8556",
+    "docs/tasks/T274-runtime-math-extract.md": "e4942e8f3c62520670348241aec29e634384858b553888d9cffbe059134dca78",
+    "docs/evidence/t264-runtime-math-identity-04.json": "8365f9edb9b49dcf213cb8c5eba38e21a072162312bdadf1be36dae5c7e98334"
+  },
+  "budgets": {
+    "setup_seconds": 8,
+    "transfer_seconds": 100,
+    "ssh_seconds": 135,
+    "total_seconds": 180,
+    "maximum_console_bytes": 2097152
+  },
+  "observed_start_utc": "2026-12-07T02:46:37.095078+00:00",
+  "offline_identity_root_attested": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 10,
+    "retry": 0,
+    "transport": {
+      "last_close": {
+        "epoch": 9,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    }
+  },
+  "offline_before": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 10,
+    "retry": 0,
+    "transport": {
+      "last_close": {
+        "epoch": 9,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    }
+  },
+  "guest_python_version": [
+    2,
+    4,
+    3
+  ],
+  "console_logged_in": true,
+  "failure_stage": "result",
+  "probe_dispatched": true,
+  "received_bytes": 544339,
+  "offline_after": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 10,
+    "retry": 0,
+    "transport": {
+      "last_close": {
+        "epoch": 9,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    }
+  },
+  "processes": [
+    {
+      "pid": 4894,
+      "role": "zones-a",
+      "cwd": "/root/mm2/server/zones-a",
+      "exe_path": "/root/mm2/server/zs1/ZoneServer",
+      "starttime_ticks": "1840318",
+      "exe_sha256": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+      "libraries": [
+        {
+          "kind": "libm",
+          "path": "/lib/libm-2.5.so",
+          "size": 206372,
+          "sha256": "e56441932057c122b093d6a110a41960bcad19a4c77801c775b8c34f2d576db3",
+          "elf_header_hex": "7f454c46010101000000000000000000030003000100000010340000340000008420030000000000340020000900280024002300"
+        },
+        {
+          "kind": "libgcc_s",
+          "path": "/lib/libgcc_s-4.1.2-20070626.so.1",
+          "size": 45064,
+          "sha256": "49c890d780e19824f4f59a8bc13827bd9692a01aeb2a6abfab1b86c841e635b4",
+          "elf_header_hex": "7f454c4601010100000000000000000003000300010000006016000034000000d0ab00000000000034002000050028001b001a00"
+        }
+      ],
+      "identity_consistent": true
+    },
+    {
+      "pid": 4895,
+      "role": "zones-b",
+      "cwd": "/root/mm2/server/zones-b",
+      "exe_path": "/root/mm2/server/zs1/ZoneServer",
+      "starttime_ticks": "1840318",
+      "exe_sha256": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+      "libraries": [
+        {
+          "kind": "libm",
+          "path": "/lib/libm-2.5.so",
+          "size": 206372,
+          "sha256": "e56441932057c122b093d6a110a41960bcad19a4c77801c775b8c34f2d576db3",
+          "elf_header_hex": "7f454c46010101000000000000000000030003000100000010340000340000008420030000000000340020000900280024002300"
+        },
+        {
+          "kind": "libgcc_s",
+          "path": "/lib/libgcc_s-4.1.2-20070626.so.1",
+          "size": 45064,
+          "sha256": "49c890d780e19824f4f59a8bc13827bd9692a01aeb2a6abfab1b86c841e635b4",
+          "elf_header_hex": "7f454c4601010100000000000000000003000300010000006016000034000000d0ab00000000000034002000050028001b001a00"
+        }
+      ],
+      "identity_consistent": true
+    }
+  ],
+  "source_sha256_end": {
+    "tools/check_runtime_math_identity.py": "84917948a552d6b32823086552ed1c0d0df0bb9a33e9e0ad1b69f84cb3684c75",
+    "tests/unit/test_runtime_math_identity.py": "f81036f742c980e436c108fa7b97d0eb2ee98e9e0538d2b20a9314b774cb52ba",
+    "docs/tasks/T264-runtime-math-identity.md": "6768adc9f74cb4b418ea4cdd24114c09471a0cf0cb33a40721e77874f4f9d50f",
+    "docs/tasks/T271-runtime-zone-binding.md": "25673753718ce6806ad93259c2363f17103f4943008212b5f87ae78e4064afcd",
+    "tools/check_starter_npc_deployment.py": "2c61cbc34d1720c85fc62c1a1d4d4c32296f75c4839d30313203870cb50263d0",
+    "docs/tasks/T211-starter-npc-deployment.md": "dd17ae42e7a8374ca34c325fde34b5f2c60e0ac0c5ede1b4d48c08501e37952c",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "docs/tasks/T258-pet-revive-fee.md": "d14c49d4095740c2d14e0604282b00fa8f7a86c54b9475ca6fcf8b183a69ddf3",
+    "docs/tasks/T261-reward-console-transport.md": "71be6f6ae580dc94378afe942b1feef76622d039d4fe3cb3e8f24094b0eb3890",
+    "docs/evidence/t211-starter-npc-deployment-01.json": "63a2f640bc45137ea03aad8e3e65f41c841eba3602f611426b42be847829f4a9",
+    "tools/extract_runtime_math_libraries.py": "52df695f7835b8ccf1ac9ae698d6c2ba0aef42f4128aa958f12c6050867f1627",
+    "tests/unit/test_runtime_math_extract.py": "c7abe2994b09b45832f81ecfcf27341f81836c7197eca655801e890875be8556",
+    "docs/tasks/T274-runtime-math-extract.md": "e4942e8f3c62520670348241aec29e634384858b553888d9cffbe059134dca78",
+    "docs/evidence/t264-runtime-math-identity-04.json": "8365f9edb9b49dcf213cb8c5eba38e21a072162312bdadf1be36dae5c7e98334"
+  },
+  "observed_end_utc": "2026-12-07T02:46:45.981484+00:00",
+  "artifacts": [
+    {
+      "kind": "libm",
+      "file": "libm-2.5.so",
+      "size": 206372,
+      "sha256": "e56441932057c122b093d6a110a41960bcad19a4c77801c775b8c34f2d576db3"
+    },
+    {
+      "kind": "libgcc_s",
+      "file": "libgcc_s-4.1.2-20070626.so.1",
+      "size": 45064,
+      "sha256": "49c890d780e19824f4f59a8bc13827bd9692a01aeb2a6abfab1b86c841e635b4"
+    }
+  ]
+}
