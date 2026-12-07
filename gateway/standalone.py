@@ -25,7 +25,8 @@ from navigation_blocks import apply_npc_block
 from pet_snapshot import PetSnapshot
 from owner_pet_session import OwnerPetSession
 from pet_pocket_move_session import PetPocketMoveSession
-from pet_revive_session import PetReviveSession,pet_revive_capabilities
+from pet_revive_session import pet_revive_capabilities
+from pet_revive_payment_session import PetRevivePaymentSession
 from quest_session import QuestSession
 from character_selection_session import CharacterSelectionSession
 from character_creation_session import CharacterCreationSession,CreationNotSubmitted
@@ -38,7 +39,7 @@ from starter_reward_session import StarterRewardSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
+class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetRevivePaymentSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -100,12 +101,15 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   if (after is not before and context is self.owner_pet_context and self._owner_pet_current()
       and after.snapshot()['last_sequence']==self.skill_rx_seq):
    self.observe_pet_summon(body,before,after)
+   gold=self.world['player'].get('gold')
+   self.observe_pet_revive_payment(body,before,after,gold,gold)
+   self.publish_pet_revive_quotes()
   return parsed
  def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
  def set_phase(self,phase,**data):
   if phase!='online':self.invalidate_map_collision();self.invalidate_starter_reward('disconnected')
   if phase!='online':self.invalidate_starter_snapshot_context()
-  if phase!='online':self.invalidate_pet_summon();self.invalidate_quest_context()
+  if phase!='online':self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_quest_context()
   if phase!='selecting':self.invalidate_character_selection()
   self.phase=phase
   if phase!='online':
@@ -131,7 +135,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    'latest':list(self.latest.values()),'bridge_ms':now(),'map':self.world['map']if self.world else None,
    'delay_ms':self.delay_ms,'pending':self.pending,'metrics':self.metrics[-40:],
    'last_event_id':self.serial,'dropped_old_updates':self.dropped_old_updates,
-   'transition':self.transition,'transitions':self.transitions,'dialog':self.dialog,'npc_session':self.dialog_session.view(),'npc_capabilities':capabilities(),'shop_session':self.shop_session.view(),'shop_capabilities':shop_capabilities(),'pet_revive_service':self.pet_revive_flow.view(),'pet_revive_capabilities':pet_revive_capabilities(),'packet_counts':self.packet_counts,
+   'transition':self.transition,'transitions':self.transitions,'dialog':self.dialog,'npc_session':self.dialog_session.view(),'npc_capabilities':capabilities(),'shop_session':self.shop_session.view(),'shop_capabilities':shop_capabilities(),'pet_revive_service':self.pet_revive_service_view(),'pet_revive_operation':self.pet_revive_operation_view(),'pet_revive_capabilities':pet_revive_capabilities(),'packet_counts':self.packet_counts,
    'transport':{'last_close':copy.deepcopy(self.last_connection_close),'manager_login_result':getattr(self.client,'manager_login_result',None),'zone_port':getattr(self.client,'zone_port',None),'zone_connections':getattr(self.client,'zone_connections',0),'handoffs':getattr(self.client,'handoffs',[])}}
  def trace(self,direction,role,opcode,size):
   # No packet contents, session IDs, passwords, or tickets in logs/API.
@@ -155,7 +159,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
         or type(obj['epoch'])is not int or type(obj['selection_id'])is not int
         or obj['epoch']!=self.epoch or not self._character_selection_current(context)
         or obj['selection_id']!=context[2]):raise ValueError('旧选角窗口不能取消当前连接，请同步状态')
-   self.invalidate_starter_reward('logout');self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_quest_context()
+   self.invalidate_starter_reward('logout');self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_quest_context()
    self.desired=False;self.epoch+=1;self.advance_starter_reward_epoch();self.invalidate_character_selection()
    if self.runner:
     self.runner.cancel();await asyncio.gather(self.runner,return_exceptions=True);self.runner=None
@@ -168,7 +172,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   failures=0
   while self.desired:
    if now()<self.fault_until:await asyncio.sleep((self.fault_until-now())/1000)
-   self.invalidate_starter_reward('disconnected');self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_quest_context()
+   self.invalidate_starter_reward('disconnected');self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_quest_context()
    self.epoch+=1;self.advance_starter_reward_epoch();self.world=None;self.latest={};self.metrics=[];self.seen=set();self.loaded=False
    self.packet_counts={};self.pending=None;self.ready=False
    self.gold_context=None
@@ -215,7 +219,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    if self.desired:await asyncio.sleep(min(8,2**(failures-1)))
  def begin_transition(self,t):
   if self.transition and not self.loaded:return
-  self.invalidate_starter_reward('entry_changed');self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_quest_context()
+  self.invalidate_starter_reward('entry_changed');self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_quest_context()
   if self.inventory_intent and self.inventory_requests.get(self.inventory_intent.request_id,{}).get('status')=='pending':self.finish_inventory('unconfirmed')
   self.transition={'from_map':self.world['map']if self.world else None,'started_ms':t,'previous_epoch':self.epoch}
   self.epoch+=1;self.advance_starter_reward_epoch();self.world=None;self.latest={};self.seen=set();self.loaded=False;self.metrics=[];self.dialog=None
@@ -281,9 +285,12 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    self.emit('entry',map=self.world['map'],cell=p['cell'],budget=p['budget'],entity_id=p['entity_id'],server_tick=self.world['clock']['server_tick'])
    self.emit('gold',gold=p['gold'],received_ms=t)
   elif op==0xbe:
+   gold_before=self.world['player'].get('gold')
    self.world['player']['gold']=parsed_gold
    self.emit('gold',gold=parsed_gold,received_ms=t)
    self.observe_shop_purchase_gold(parsed_gold)
+   self.observe_pet_revive_payment(b,self.owner_pets,self.owner_pets,gold_before,parsed_gold)
+   self.publish_pet_revive_quotes()
   elif op in (0x4a,0x46) and self.world:
    if op==0x4a:self.world['skills']=parsed_skills
    else:self.world['skill_points']=parsed_points
@@ -351,6 +358,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    self.observe_inventory(full=True);self.observe_shop_purchase_inventory(full=True)
    if operation is not None:
     self.finish_pet_summon(operation);self.recover_pet_summon(operation)
+   self.abort_pet_revive_payment()
   elif op==0x85 and self.world:
    slot,item=inventory_delta(b);pocket=self.world['inventory']['pocket']
    before=pocket.get(str(slot))
@@ -458,6 +466,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   elif self.world and op in REQUIRED:
    self.world['initial_sections'][hex(op)]={'bytes':len(b)-1,'payload_hex':b[1:].hex()}
   if self.world:
+   self.check_pet_revive_payment_continuity()
    self.record_starter_snapshot(b)
    self.observe_starter_reward_packet(b)
    if self.starter_snapshot_error is None:self.compare_starter_reward_entry()
@@ -770,6 +779,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   if path=='/api/characters/cancel':
    if type(obj)is not dict:raise ValueError('无效选角取消请求')
    await self.logout(selection_guard=obj);return {'offline':True,'epoch':self.epoch}
+  if path=='/api/pets/revive/one':return await self.revive_one_pet(obj)
   if path in ('/api/pets/revive/open','/api/pets/revive/close'):return await self.pet_revive_action(path,obj)
   if path=='/api/pets/summon':return await self.summon_pet(obj)
   if path=='/api/pets/recall':return await self.recall_pet(obj)

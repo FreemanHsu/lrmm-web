@@ -1,4 +1,4 @@
-"""Bounded type4/mode0 read adapter. No quote, 9F, or pet mutation.
+"""Bounded type4/mode0 read adapter; payment lives in its separate adapter.
 
 The owner routes 9C by the unique pending service, filters callbacks by their
 connection, resets only after a real 66, and invalidates on non-online phases.
@@ -62,8 +62,13 @@ class PetReviveSession:
                 and type(self.entry_generation) is int
                 and self.entry_generation == context[5])
 
+    def pet_revive_service_view(self):
+        return {**self.pet_revive_flow.view(), 'quotes': []}
+
     def _publish_pet_revive(self, result=None):
-        self.emit('pet_revive_service', state=self.pet_revive_flow.view(),
+        state = self.pet_revive_service_view()
+        self._pet_revive_last_view = deepcopy(state)
+        self.emit('pet_revive_service', state=state,
                   result=deepcopy(result))
 
     def invalidate_pet_revive_phase(self):
