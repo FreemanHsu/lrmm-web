@@ -1,0 +1,28 @@
+{
+  "status": "verified_pre_purchase_driver_failure",
+  "source_commit": "e69953d0319625345dbb2446a713a26799943620",
+  "report_sha256": "972dc6015d5da79349c38c3acd0fe58a72fe15f3bfe9bff0f8457c991eb34df9",
+  "source_count": 242,
+  "tracked_count": 180,
+  "loaded_gateway_count": 98,
+  "http_count": 78,
+  "one_actual_move": true,
+  "actual_player75": 1,
+  "actual_pet76": 3,
+  "no_f7_or_purchase": true,
+  "normal_close": {
+    "epoch": 113,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "offline_epoch": 114,
+  "cause": "driver required player-only position_valid on pets and counted all four actors as75; production real pet76 lacks player proof flags",
+  "limits": [
+    "No purchase, expansion or whole movement harness success",
+    "Original failed report unchanged"
+  ]
+}

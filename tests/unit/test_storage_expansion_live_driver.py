@@ -333,4 +333,24 @@ console.log(JSON.stringify({out,inFlight,ghost}));'''
         with self.assertRaises(d.helper.HarnessFailure):r.inspect(s)
 
 
+    def test_real_player75_pet76_shape_and_independent_confirmation_guards(self):
+        actual=json.loads((d.ROOT/'docs/evidence/t483-storage-expansion-01/report.json').read_text())
+        actors=actual['movement'][0]['plan']['actors']
+        old={m['slot']:m for m in actual['steps'][0]['latest']}
+        counts=actual['steps'][0]['packet_counts']
+        state=dict(pending=None,latest=d.copy(actual['last_motion']),packet_counts=d.copy(actual['final_packet_counts']))
+        self.assertEqual(state['packet_counts']['zone:receive:117'],1)
+        self.assertEqual(state['packet_counts']['zone:receive:118'],3)
+        self.assertTrue(all('position_valid' not in m for m in state['latest'] if m['slot']))
+        self.assertTrue(d.movement_confirmed(state,actors,old,counts))
+        for slot,key,value in ((0,'position_valid',False),(0,'position_requires_resync',True),(1,'generation',99),(2,'target',[0,0]),(3,'received_ms',old[3]['received_ms'])):
+            bad=d.copy(state);next(m for m in bad['latest'] if m['slot']==slot)[key]=value
+            self.assertFalse(d.movement_confirmed(bad,actors,old,counts))
+        for opcode in (117,118):
+            bad=d.copy(state);bad['packet_counts'][f'zone:receive:{opcode}']=0
+            self.assertFalse(d.movement_confirmed(bad,actors,old,counts))
+        bad=d.copy(state);bad['pending']={'id':71}
+        self.assertFalse(d.movement_confirmed(bad,actors,old,counts))
+
+
 if __name__=='__main__':unittest.main()

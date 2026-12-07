@@ -195,6 +195,22 @@ def audit(state,budget,ready=False):
     return counts
 
 
+
+def movement_confirmed(state,actors,old_motion,before_counts):
+    """Actual 75 player / 76 pets have different position-proof fields."""
+    changed=[a for a in actors if old_motion[a['slot']]['target']!=a['target']]
+    latest={m['slot']:m for m in state['latest']}
+    if not changed or state.get('pending') is not None:return False
+    for actor in actors:
+        m=latest.get(actor['slot'],{})
+        if m.get('generation')!=actor['generation'] or m.get('target')!=actor['target']:return False
+        if actor['slot']==0 and (m.get('position_valid') is not True or m.get('position_requires_resync')):return False
+    if any(latest[a['slot']].get('received_ms',0)<=old_motion[a['slot']]['received_ms'] for a in changed):return False
+    counts=selection.counters(state)
+    return all(counts.get(key,0)-before_counts.get(key,0)>=sum((a['slot']==0)==player for a in changed)
+        for key,player in (('zone:receive:117',True),('zone:receive:118',False)))
+
+
 def permitted(method,url,static,stage,owned,body=None):
     if method=='POST' and urlsplit(url).path not in POSTS:return False
     return storage.permitted(method,url,static,stage,owned,body)
@@ -259,7 +275,7 @@ class Run(base.Run):
         self.report.update(tool='T483',movement=[],intents={},preimages={},receipts={},ui=[],npc_observations=[],
             exclusive_root_lease=self.args.exclusive_root_lease,expected_offline_epoch=self.args.expected_offline_epoch,
             limits=['One explicit slot0 arlen1707 login; fresh complete current roster and all selected assets, eight pets.',
-                'At most16 normal canvas steps with actual player and accompanying pet75; dynamic NPC89/map111 near16.',
+                'At most16 normal canvas steps with actual player75 and accompanying pet76; dynamic NPC89/map111 near16.',
                 'One state3/500000GP purchase; old40 F803 and BE receipt, then explicit08 new50; no other economic action.',
                 'Hard reload normal automatic GET/SSE only; same epoch, no attach/marker injection or economic resend.',
                 'HP/MP are natural current vitals; original pet records and stable ownership/assets/timers remain frozen.',
@@ -369,10 +385,7 @@ class Run(base.Run):
             actors=copy(self.plan['actors']);old_motion={m['slot']:m for m in s['latest']}
             changed=[a for a in actors if old_motion[a['slot']]['target']!=a['target']]
             require(changed,'Movement must request a new target')
-            s=self.wait(lambda s:s.get('pending') is None and all(any(m.get('slot') == actor['slot'] and m.get('generation') == actor['generation'] and m.get('target') == actor['target']
-                and m.get('position_valid') is True and not m.get('position_requires_resync') for m in s['latest']) for actor in actors)
-                and all(next(m for m in s['latest'] if m['slot']==a['slot'])['received_ms']>old_motion[a['slot']]['received_ms'] for a in changed)
-                and selection.counters(s).get('zone:receive:117',0)-counts.get('zone:receive:117',0)>=len(changed))
+            s=self.wait(lambda s:movement_confirmed(s,actors,old_motion,counts))
             self.report['movement'][-1].update(changed_actors=changed,authoritative_latest=copy(s['latest']),public=public(s,self.epoch,self.actor),counts=selection.counters(s)); self.save()
             self.page.wait_for_function('()=>[worldPreview.sim.player,...worldPreview.sim.pets].every(a=>!a.route.length&&!a.action)&&!worldPreview.live.pending.size')
         require(False,'Bounded arrival wait exhausted')

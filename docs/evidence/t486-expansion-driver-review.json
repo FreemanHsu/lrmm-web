@@ -16,5 +16,15 @@
     "actual browser and purchase",
     "SQL durability",
     "expansion disconnect recovery"
-  ]
+  ],
+  "superseded_by_actual_finding": {
+    "task": "T483-01",
+    "correction": "Original no-blocker conclusion missed actual pet motion shape. Player75 has proof fields; pet76 does not. Root fixed both field and separate opcode-count predicates; reviewer independently confirmed production lines.",
+    "production": [
+      "gateway/protocol.py:35",
+      "gateway/standalone.py:600",
+      "gateway/standalone.py:662"
+    ],
+    "validation": "23 root offline tests pass, including unchanged actual01 report movement shape and negative guards"
+  }
 }

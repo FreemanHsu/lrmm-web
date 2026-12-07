@@ -8,7 +8,7 @@
 
 正常Chrome登录一次，显式选择slot0 arlen1707/type0/lv200。新完整02三个角色记录写报告，slot1/2以本次实际完整行保护并在选择前重新核对，绝不拿旧slot2装备/GP当当前事实。主角必须新完整66/68、八个67、完整背包/装备/宠物/技能/任务，地图111；当前GP至少500000。T407仅供离线fixture参考，驱动无历史主角资产比较，不固定旧GP4172224835或[176,116]。
 
-使用普通canvas点击≤16段接近真实NPC89/[134,137]；实际kind5索引动态取得，首次实体未到允许有界等待，错误/重复实体立即失败。复用原navigation/collision/native/点击命中检查，同时只读按world-player.command/live.move当前历史与随动宠slot/generation计算完整actors；不调用command或直接post，不改simulation。每段要求真实75、每个改目标actor的新received_ms与实际target/generation、服务器pending清空；最后原reported_near证明完整路径near16。HP/MP自然变化单独容许，原始宠物记录、generation/归属/装备/时效与其余stats冻结；口袋宠HP/MP仍严格保持，所有完整实际字段保留在快照中。
+使用普通canvas点击≤16段接近真实NPC89/[134,137]；实际kind5索引动态取得，首次实体未到允许有界等待，错误/重复实体立即失败。复用原navigation/collision/native/点击命中检查，同时只读按world-player.command/live.move当前历史与随动宠slot/generation计算完整actors；不调用command或直接post，不改simulation。每段要求角色75/宠物76、每个改目标actor的新received_ms与实际target/generation、服务器pending清空；最后原reported_near证明完整路径near16。HP/MP自然变化单独容许，原始宠物记录、generation/归属/装备/时效与其余stats冻结；口袋宠HP/MP仍严格保持，所有完整实际字段保留在快照中。
 
 初始显式08只接受owned40/40、stored_gold4200000000、pets空；items为空或仅slot0普通5904×1。若有物品先明确详情读取完整record，附加/协同/时效全0。T477旧未决存入不重发；T482可能已取回，但只看本次fresh目录，不假定其成功。冻结目录与完整详情，后续无普通存取/宠物/库金/物品使用出售/其他消费。
 
@@ -46,3 +46,7 @@ fresh新进程使用`--fresh-start --expected-zone-connections 0`并省略close�
 ## 里程碑清理
 
 提交后停写，root验收并集成后统一核实际集成/完整补丁等价、agent停用、无未保存独有成果；先归档必要证据与可复现材料（含仅存var的产物），再清任务worktree/临时本地分支。每个有限里程碑执行，不等完整项目结束。保留活跃/未集成/用户/main/当前主集成；不改历史、不对外推送。本离线交付无var实服产物。
+
+## root首次实服失败与修复
+
+sourcee69953d实际01 fresh113从111/[176,116]正常canvas移动一次，真实角色75与三宠76分别1/3，目标170,119及随动目标均返回；驱动误要求所有actor的position_valid并将宠物计为75，结果move超时。尚未F7/报价/购买，自动正常close113/offline114，原failed报告/242源/180Git/98loaded/78HTTP核验完整保留。T486原无阻断结论被实际问题纠正。root仅修改driver谓词：slot0核位置证明，所有槽核target/generation/新received_ms，75和76分别计数，pending为空；采用原实际报告回归及反例，23项通过。生产代码未改，未重发经济动作。下一次从实际offline114/close113继续正常新登录，仍只有一次可执行购买。
