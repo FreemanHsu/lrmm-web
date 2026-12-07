@@ -94,3 +94,9 @@ LRMM_T286_CACHE_ROOT=/Users/jun/Repos/lrmm-web/web /Users/jun/Repos/lrmm-web/.ve
 - `var/t286/source-fingerprints.json`：`2b50dcae96246d189025f6f072064a56bce9babb6ef72bba3a0fe7ce2a720187`
 - `var/t286/source-tests.log`：`989cfa9fcf0116813bb4f16ca35a22522afbaa14d24f2edf8369c1b9e261ff2e`
 - `var/t286/unit-tests.log`：`e681e7b07e033672a0e2cdab3964574ed79a433f0dcdb7050e4c2cf4e7066210`
+
+## Root集成与复验
+
+隔离提交afb964ec36b3cda12d843dcd45a81351b037a74f已主审cherry为208f351。root原资源test_map_object*.py三项56.299秒通过，输出只在主库var/t286/current及marked，未覆盖web缓存。node renderer通过。实际Chrome159.0.8154.58：32像素比较、4生产draw场景、57 fulfilled字节及59文件与7源前后SHA独立核验，browser_closed=true、零error/forbidden。report SHA ba47d66055b0e5cc358433b816771588074a4e462601e0b488598eeac0f08803，归档evidence/t286-marked-map-browser-root01；root目视039 ob900/103 ob881。工具在本地响应index中注入仅测试039/103脚本及offline角色位置，非实服或正式MAPS。原三非空图源无RGB555黑色record，黑写仅合成/T008证据，不冒充实际源样本。零像素902未造1×1像素。
+
+当前扫描器状态从marked_unimplemented改为marked_requires_placement_validation，避免新实现后仍称未实现；保留扫描器仅容器边界语义，未改旧报告。23项audit测试通过。root补git忽略例外追踪map-object-renderer.js及默认JS入口。228图/73 marked图仍未全构建或实服，Windows对照和性能/未支持mirror等边界保持。

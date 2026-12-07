@@ -55,7 +55,7 @@ def container(data, kind):
             raise AuditError(str(exc)) from exc
         for frame in result['frames']:
             frame['empty'] = frame['kind'] == 'empty_marker'
-        result['renderer_profile'] = ('marked_unimplemented' if result['marked_seen'] else 'ordinary')
+        result['renderer_profile'] = ('marked_requires_placement_validation' if result['marked_seen'] else 'ordinary')
         result['validation'] = 'container boundaries only; RLE/pixels not validated'
         return result
     if kind != 'tile':
@@ -187,7 +187,7 @@ class Auditor:
             layer_paths[layer] = f'objects/{an_name}.an'
             self.get_container(layer_paths[layer], 'an')
             if self.containers[layer_paths[layer]].get('marked_seen'):
-                result['issues'].append('marked_an_rendering_unimplemented')
+                result['issues'].append('marked_requires_placement_validation')
             if layer == 0 and an_name != name:
                 result['issues'].append('ina_name_differs_from_exporter_an')
         result['layer_an'] = layer_paths
@@ -347,7 +347,7 @@ class Auditor:
                 'Out-of-bounds/resolve failures across all INA directions are not necessarily map initial-state failures; negative frames may be unverified sentinels.',
                 'Offline research candidates are ranked by object count; unresolved tails still block full mechanism acceptance.',
                 'AN/tile payloads checked for bounds, not RLE validity or pixel dimensions.',
-                'Marked AN containers are recognized, but the map renderer does not yet implement their RGB565 background-dependent writes.',
+                'T286 renders four pinned marked sources; this inventory checks only container bounds and leaves marked placement validation to build_world.',
                 'Map object direction is the existing loader interpretation (zero). Animation playback/events/fade/dynamic collision not implemented here.'],
             summary=summary, maps=maps, resources=dict(sorted(self.resources.items())),
             containers=dict(sorted(self.containers.items())), files=dict(sorted(self.files.items())))

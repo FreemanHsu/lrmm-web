@@ -160,10 +160,10 @@ class MapReferenceAuditTest(unittest.TestCase):
         report = self.scan()
         item = report['containers']['objects/ob001.an']
         self.assertEqual(item['status'], 'container_valid')
-        self.assertEqual(item['renderer_profile'], 'marked_unimplemented')
+        self.assertEqual(item['renderer_profile'], 'marked_requires_placement_validation')
         self.assertEqual(item['frames'][0]['dimensions'], [0, 0])
         self.assertFalse(item['frames'][0]['empty'])
-        self.assertIn('marked_an_rendering_unimplemented', report['resources']['ob001']['issues'])
+        self.assertIn('marked_requires_placement_validation', report['resources']['ob001']['issues'])
         self.assertEqual(report['summary']['offline_research_candidates'], [])
 
     def test_ground_frame_out_of_bounds(self):

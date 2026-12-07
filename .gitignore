@@ -44,3 +44,5 @@ web/*
 !web/pet-revive-ui.js
 
 !web/starter-reward-ui.js
+
+!web/map-object-renderer.js
