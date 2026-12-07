@@ -1,0 +1,39 @@
+{
+  "mode": "standalone",
+  "phase": "offline",
+  "epoch": 8,
+  "retry": 0,
+  "ready": false,
+  "connected": false,
+  "world": null,
+  "pet_revive_capabilities": {
+    "16": {
+      "map": "057",
+      "name": "合成助手",
+      "open": true,
+      "read_only": true
+    },
+    "17": {
+      "map": "057",
+      "name": "合成助手",
+      "open": true,
+      "read_only": true
+    },
+    "28": {
+      "map": "057",
+      "name": "恢复宠物",
+      "open": true,
+      "read_only": true
+    }
+  },
+  "observed_utc": "2026-12-07T02:44:22.070762+00:00",
+  "last_close": {
+    "epoch": 7,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  }
+}
