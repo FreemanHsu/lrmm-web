@@ -30,10 +30,12 @@ T559 /Users/jun/.codex/worktrees/t559/lrmm-web、codex/t559-map003-playable，�
 
 root已接gateway/map_collision.py manifestSHA、web/map-collision.js白名单和正常003地图脚本/离线选项；独占定向重建003与五产物原SHA一致，旧四图仅metadata的manifestSHA更新、8atlas/网格/对象保持。五图runtime collision严格消费者、36注册/资源测试、17碰撞会话和Node通行/五图导航通过；003离线48路径4101边/4跟随。evidence/t559-root-cache-build.json记录边界，003独有五产物已复制并核验var/milestone-archives/t559/source-assets。随后接任务210原菜单/任务面板与领取提交结果，实际057↔003移动/战斗/三珠随机样本和相关恢复一起验收；不等全任务盘点才实施。其它完整范围仍在矩阵保留。
 
-T560 /Users/jun/.codex/worktrees/t560/lrmm-web、codex/t560-map003-live，基线b4a176c，活跃。仅新实际003浏览器driver/unit/任务，离线准备057→003小移动/刷新/一次自有连接恢复→057→正常下线；root执行，当前仍158未启动。无经济/战斗/NPC，保护完整资产，动态处理公开map epoch与连接attempt epoch。
+T560 /Users/jun/.codex/worktrees/t560/lrmm-web、codex/t560-map003-live，基线b4a176c，e0c63c→329a0d5已集成，agent停工。仅新实际003浏览器driver/unit/任务，离线准备057→003小移动/刷新/一次自有连接恢复→057→正常下线；root执行，当前仍158未启动。无经济/战斗/NPC，保护完整资产，动态处理公开map epoch与连接attempt epoch。
 
-T561 /Users/jun/.codex/worktrees/t561/lrmm-web、codex/t561-map003-browser，基线b4a176c，活跃。a30d767→56a576b已集成，agent停工，root7单元0.008s及实际离线Chrome01通过。正常dropdown057→003→111→003，四图与五产物hash/完整网格/metadata/正常draw通过；229来源/39Git根核、两003截图目视，server/Chrome全关闭，evidence/t561-root-verification.json。无synthetic hydration/实服动作；保留待003里程碑统一清理。
+T561 /Users/jun/.codex/worktrees/t561/lrmm-web、codex/t561-map003-browser，基线b4a176c。a30d767→56a576b已集成，agent停工，root7单元0.008s及实际离线Chrome01通过。正常dropdown057→003→111→003，四图与五产物hash/完整网格/metadata/正常draw通过；229来源/39Git根核、两003截图目视，server/Chrome全关闭，evidence/t561-root-verification.json。无synthetic hydration/实服动作；保留待003里程碑统一清理。
 
-T562 /Users/jun/.codex/worktrees/t562/lrmm-web、codex/t562-quest-action-model，基线7a2f48d，75a516c已顺序集成（实际root commit见Git），agent停工。仅gateway/quest_action.py/tests/unit/test_quest_action.py及任务单；任务1 accept/submit纯42+A7结果模型root17单元通过，零网络/运行接线。调用前由适配器核完整资产及非目标任务，偏移先finish(conflict)，没有新增双序号observe_world。root后续协调会话五坐标、菜单revision、共锁、去重及真实任务结果；当前尚未开放210写选项。
+T562 /Users/jun/.codex/worktrees/t562/lrmm-web、codex/t562-quest-action-model，基线7a2f48d，75a516c→057c5db已顺序集成，agent停工。仅gateway/quest_action.py/tests/unit/test_quest_action.py及任务单；任务1 accept/submit纯42+A7结果模型root17单元0.007s通过，零网络/运行接线。调用前由适配器核完整资产及非目标任务，偏移先finish(conflict)，没有新增双序号observe_world。root后续协调会话五坐标、菜单revision、共锁、去重及真实任务结果；当前尚未开放210写选项。
 
 T555(0c11fdd→1148754)、T556(e33991b→e06b942)、T557(88bd08d→8ba11f2)、T558(a3f8fb1→7a6808d)均停工、集成且各限定子范围主验。T555独有20文件已核并复制var/milestone-archives/t555/source-assets，T556独有单元日志已逐字复制var/milestone-archives/t556/unit；T557/T558无必需独有var。本里程碑已核精确独有提交/完整binary patch等价/无未保存成果，verified Git bundle归档var/milestone-archives/t555-558后清四树、临时分支及附件，evidence/t555-558-worktree-cleanup.json。保留root、待验T559及活跃T560/T561/T562树；保留main/root与用户分支，不推送或改历史。
+
+T563 活跃于 /Users/jun/.codex/worktrees/t563/lrmm-web，基线8e61084，仅NPC210与任务怪物149/201/252资源映射/构建和指定测试；自己的var产物，不能写主缓存或操作实服。T564 活跃于 /Users/jun/.codex/worktrees/t564/lrmm-web，同基线，仅新增QuestActionSession与专项单元；root负责公共接线和验收。两任务均不得在T560实服冻结期间集成。
