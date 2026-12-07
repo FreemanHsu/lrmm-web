@@ -110,6 +110,9 @@ class StorageItemSession(StorageSession):
             self._recover_storage(operation['context'])
 
     def _recover_storage(self, context, pending=None):
+        # An expired read timer cannot terminate a later economic reservation.
+        if pending is not None and self.storage_pending is not pending:
+            return False
         if self._storage_current(context):
             self._finish_storage_item('unconfirmed')
         return super()._recover_storage(context, pending)

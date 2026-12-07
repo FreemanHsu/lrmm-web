@@ -51,8 +51,12 @@ T462 codec c2a8b37已审集成c0575d5，11codec+既有5gameplay通过；root目�
 
 ## 活跃仓库子任务与文件归属
 
-- T461配置查询：tree t461，原f5ab8e0→主29b6a7f；当前增量修复只写check_storage_configuration.py/test_storage_configuration.py/T461任务文档，root暂不碰三文件。未联网授权；下一读取由root等提交后执行。原01失败及独立prompt确认已归档，当前无自有console/游戏连接。
-- T462 codec：原c2a8b37→主c0575d5，已停写，保留待仓库完整里程碑验收后清理；无独有var材料。
-- T464纯物品双域确认：tree t464/basec0575d5，仅storage_transfer.py/test_storage_transfer.py/T464任务文档；支持无时效源、目的无同ID堆的首个存/取闭环，服务器决定目标槽，尚无网络接口。
-- T465只读仓库会话：tree t465/basec0575d5，仅storage_session.py/test_storage_session.py/T465任务文档；open/detail/quote/close，不发购买/存取，public接线由root负责。
-- root独占公共CONTRACTS/standalone/client/API/dispatcher/state/SSE/UI、StorageState与真实测试服；当前无仓库请求或资产消费。T459/T460已停。所有基线来自共同已提交codec和state，子任务不依赖其他未交付代码。
+- T461配置查询03 sourcefd53c1f已成功，17源按Git及字节复核，console正常退出、lease released。配置仅057/resource84/(72,82)、111/resource89/(134,137)两行；不是当前kind5索引或运行内存证明。原01/02失败保持归档。03证据evidence/t461-storage-configuration-03.json。
+- T462 codec已集成c0575d5；T464双域模型f8d8074→3c38a22、T465只读会话f965856→8ec5198已集成，72仓库离线检查通过。四个任务都停写，无独有var，保留到完整仓库里程碑验收。
+- T466 tree t466/base8ec5198：仅storage_purchase.py及对应测试/任务文档，开仓纯双证确认模型，不发包。
+- T467 tree t467/base8ec5198：仅storage_item_session.py及对应测试/任务文档，物品存取会话，继承已交付StorageSession，不碰公共文件。
+- root独占公共CONTRACTS/standalone/client/API/dispatcher/state/SSE/UI、StorageState与实服；正在接仓库正常地图入口。当前游戏offline100，无仓库游戏请求或新资产消费。所有agent禁止实服/API/SQL/进程/缓存操作。
+
+T468公共接线实施中：正常仓库面板和F8/85生产适配已写，首个普通5904存取候选复用T378配置、T469原字段证据。T467 7d4fc0a→dc76196、3a46cd5→6161e09已主审集成停写；T466 9376ece→1f782b6已集成停写；T470 tree t470/base1f782b6独占storage_purchase_session.py及对应测试/文档，仍离线实现。root单独维护公共文件和UI。T468真实Chrome离线4组通过、生产存取集成10项通过；失败及修复记录见T468，不冒充实服。
+
+T470 8417e2f→d2685be已集成并停写；root已接完整仓库read/item/purchase API和正常UI，新增经济预览取消与唯一确认。实际Chrome04离线5组通过，02/03页面加载超时零API失败保留；最终默认检查正在var/t468-storage-final-default.log执行。仍无实服仓库操作，所有任务树保留待本里程碑验收。下一步单一root操作权下正常仓库开通/存取与重登/持久化验证。

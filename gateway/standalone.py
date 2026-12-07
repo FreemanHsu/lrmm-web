@@ -46,10 +46,12 @@ from movement_guard import reported_near
 from map_collision import MapCollisionSession
 from starter_reward_snapshot_adapter import StarterRewardSnapshotAdapter
 from starter_reward_session import StarterRewardSession
+from storage_item_session import StorageItemSession
+from storage_purchase_session import StoragePurchaseSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,SkillLearningSession,ShopSession,SkillEffectSession,SelfEvasionSession,Bridge):
+class StandaloneBridge(StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,SkillLearningSession,ShopSession,SkillEffectSession,SelfEvasionSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -62,7 +64,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   self.init_inventory_history();self.init_character_selection()
   self.init_character_creation(WEB/"character-name-policy"/"character-name-policy.json",RUNTIME/"character-creation-journal.json")
   self.pet_snapshot=PetSnapshot();self.skill_change_resync=False;self.init_skill_session();self.init_skill_effects();self.init_owner_pet_session()
-  self.init_quest_session();self.init_map_collision()
+  self.init_quest_session();self.init_map_collision();self.init_storage_session()
   self.init_starter_snapshot_adapter();self.starter_snapshot_error=None
   self.gold_context=None;self.init_shop_session();self.init_shop_purchase();self.init_pet_summon_session();self.init_pet_revive_session()
   self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
@@ -89,11 +91,43 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    self.emit('starter_snapshot_unavailable',reason=self.starter_snapshot_error,opcode=body[0])
  def check_shop_idle(self):
   # Historical shop gate is shared by all mutually exclusive asset/actions.
-  super().check_shop_idle();self.check_pet_summon_idle();self.check_pet_revive_idle();self.check_starter_reward_idle()
+  super().check_shop_idle();self.check_pet_summon_idle();self.check_pet_revive_idle();self.check_starter_reward_idle();self.check_storage_idle()
+ def _storage_policy(self,resource,mapid):
+  # T461 observed deployment + T459 original native type3 menu. Runtime still
+  # requires the actual current kind5 object and the server's acceptance.
+  return (mapid,resource) in (('057',84),('111',89))
+ def storage_capabilities_view(self):
+  return {'84':{'map':'057','open':True,'item_ids':[5904]},'89':{'map':'111','open':True,'item_ids':[5904]}}
+ def _storage_item_policy(self,item):
+  # T378 actual configuration restrict_type2; original IsStored tests bit0x08.
+  return type(item)is int and item==5904
+ def _storage_item_before(self,obj):
+  before=super()._storage_item_before(obj);source=obj['expected_source']
+  if (source['count']!=1 or obj['quantity']!=1 or any(source[k]!=0 for k in ('option','option_level','duration','synergy','synergy_level'))):
+   raise ValueError('当前仅开放普通5904单件仓库存取')
+  if not self.world.get('pets_snapshot_complete') or not self._owner_pet_current():
+   raise ValueError('请等待宠物资产完整同步')
+  return before
+ def _storage_item_assets(self):
+  assets=super()._storage_item_assets()
+  # Stable ownership/origin and equipment are invariant; natural HP/MP updates
+  # are not pet transfers and must not create false conflicts.
+  assets['pets']={key:{'generation':row['generation'],'origin':row['projection']['origin'],
+    'view':{name:row['projection']['view'].get(name) for name in ('resource','storage','slot','variant','equipment_slots','equipment_items')}}
+    for key,row in self.owner_pets.snapshot()['records'].items()}
+  return assets
+ def check_storage_shared_idle(self):
+  # Skip only our own storage lock; check all other shared owners, including
+  # movement, at preparation AND the real Connection write guard.
+  super().check_shop_idle();self.check_skill_idle();self.check_pet_summon_idle();self.check_pet_revive_idle();self.check_starter_reward_idle()
+  if (not self.world or self.pending is not None or self.world['combat']['target']
+      or self.inventory_intent is not None or self.world['pickup_pending']
+      or self.dialog_session.pending is not None or self.dialog_session.uncertain):
+   raise ValueError('请先等待移动、战斗及其他操作结束')
  def _pet_summon_other_idle(self):
-  super()._pet_summon_other_idle();self.check_pet_revive_idle();self.check_starter_reward_idle()
+  super()._pet_summon_other_idle();self.check_pet_revive_idle();self.check_starter_reward_idle();self.check_storage_idle()
  def _pet_revive_other_idle(self):
-  super()._pet_revive_other_idle();self.check_starter_reward_idle()
+  super()._pet_revive_other_idle();self.check_starter_reward_idle();self.check_storage_idle()
  def _evasion_profile(self):
   return evasion_profile()
  def _skill_learning_profile(self,skill):
@@ -154,7 +188,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
  def set_phase(self,phase,**data):
   if phase!='online':self.invalidate_map_collision();self.invalidate_starter_reward('disconnected')
   if phase!='online':self.invalidate_starter_snapshot_context()
-  if phase!='online':self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_quest_context()
+  if phase!='online':self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_quest_context();self.invalidate_storage_phase()
   if phase!='selecting':self.invalidate_character_selection()
   self.phase=phase
   if phase!='online':
@@ -176,6 +210,9 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
    'epoch':self.epoch,'retry':self.retry,'world':self.world,'characters':self.characters,
    'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),
+   'storage_session':self.storage_session_view(),'storage_capabilities':self.storage_capabilities_view(),
+   'storage_operation':self.storage_operation_view(),'storage_operations':self.storage_operations_view(),
+   'storage_purchase_operation':self.storage_purchase_operation_view(),'storage_purchase_operations':self.storage_purchase_operations_view(),
    'equipment_capabilities':self.equipment_capabilities_view(),'equipment_operation':self.equipment_operation_view(),'equipment_operations':self.equipment_operations_view(),
    'skill_learning':self.skill_learning_view(),
    'skill_allocation_capabilities':self.skill_allocation_capabilities_view(),'skill_allocation_operation':self.skill_allocation_operation_view(),'skill_allocation_operations':self.skill_allocation_operations_view(),
@@ -362,17 +399,19 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    self.gold_context=(self.epoch,self.client,self.world)
    self.world.update(inventory={'pocket':{},'equipment':{}},drops={},drop_generation=0,combat={'target':None,'events':[]},pickup_pending={},inventory_operation=None,npc_block_centers=[],pets_snapshot_complete=False,skills=[],skill_points=None,skills_snapshot_complete=False)
    self.restore_inventory_history()
-   self.reset_skill_entry();self.reset_skill_effect_entry();self.reset_shop_entry();self.reset_shop_purchase_entry()
+   self.reset_skill_entry();self.reset_skill_effect_entry();self.reset_shop_entry();self.reset_shop_purchase_entry();self.reset_storage_entry()
    p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0,'position_valid':True}}
    self.motion_proof=True;self.motion_seen_targets={tuple(p['cell'])};self.motion_refresh=None;self.motion_attack_tainted=False
    self.reset_owner_pet_entry();self.reset_pet_summon_entry();self.reset_quest_entry();self.reset_pet_revive_entry()
    self.emit('entry',map=self.world['map'],cell=p['cell'],budget=p['budget'],entity_id=p['entity_id'],server_tick=self.world['clock']['server_tick'])
    self.emit('gold',gold=p['gold'],received_ms=t)
+  elif op==0xf8 and self.world:
+   self.observe_storage(b,t)
   elif op==0xbe:
    gold_before=self.world['player'].get('gold')
    self.world['player']['gold']=parsed_gold
    self.emit('gold',gold=parsed_gold,received_ms=t)
-   self.observe_shop_purchase_gold(parsed_gold)
+   self.observe_shop_purchase_gold(parsed_gold);self.observe_storage_purchase_gold(parsed_gold)
    self.observe_pet_revive_payment(b,self.owner_pets,self.owner_pets,gold_before,parsed_gold)
    self.publish_pet_revive_quotes()
   elif op in (0x4a,0x46) and self.world:
@@ -399,7 +438,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
     self.finish_inventory('unconfirmed');self.reconcile_inventory()
   elif op in (0x6a,0x6b,0x6c) and self.world:
    e=parsed_entity if op in (0x6a,0x6b) else entity_entry(b);e['received_ms']=t;previous=self.world['entities'].get(e['key'])
-   if e['kind']==5 and previous:self.invalidate_pet_revive_npc(e['key'])
+   if e['kind']==5 and previous:self.invalidate_pet_revive_npc(e['key']);self.invalidate_storage_npc(e['key'])
    if e['kind']==5 and previous and previous['resource']!=e['resource']:self.invalidate_npc(e['key']);self.invalidate_shop_npc(e['key'])
    if op==0x6a:self.observe_map_collision(b,e)
    self.world['entities'][e['key']]=e
@@ -439,6 +478,8 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    self.world['initial_sections'][hex(op)]={'bytes':len(b)-1,'payload_hex':b[1:].hex()}
    self.emit('inventory',inventory=copy.deepcopy(self.world['inventory']))
    self.observe_inventory(full=True);self.observe_shop_purchase_inventory(full=True)
+   if self.storage_item_pending is not None:self._recover_storage_item(self.storage_item_pending)
+   if self.storage_purchase_pending is not None:self._recover_storage(self._storage_context,self.storage_purchase_pending)
    if operation is not None:
     self.finish_pet_summon(operation);self.recover_pet_summon(operation)
    self.abort_pet_revive_payment()
@@ -448,7 +489,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    if item:pocket[str(slot)]=item
    else:pocket.pop(str(slot),None)
    self.emit('inventory_delta',slot=slot,item=item,before=before)
-   self.observe_inventory(slot=slot);self.observe_shop_purchase_inventory(slot)
+   self.observe_inventory(slot=slot);self.observe_shop_purchase_inventory(slot);self.observe_storage_pocket(b)
   elif op in (0x8a,0x8b):
    event=equipment_event(b)  # Validate the entire frame before any world mutation.
    if not self.world:
@@ -574,7 +615,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    self.check_skill_allocation_continuity()
    self.observe_skill_learning(b,self.skill_rx_seq)
    self.check_skill_learning_continuity()
-   self.check_evasion_continuity()
+   self.check_evasion_continuity();self.check_storage_item_continuity();self.check_storage_purchase_continuity()
    if scroll_before is not None and scroll_own and scroll_before[0] is self.world and scroll_before[1] is self.owner_pet_context:
     self.observe_pet_revive_scroll(b,scroll_before[2],self.owner_pets,scroll_before[4],self.world['player'].get('gold'),inventory_before=scroll_before[3],inventory_after=self.world['inventory'])
    self.check_pet_revive_scroll_continuity()
@@ -834,6 +875,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   self.emit('npc_session',state=self.dialog_session.view(),result=result)
   self.emit('dialog',dialog=copy.deepcopy(self.dialog))
  def invalidate_npc(self,key):
+  self.invalidate_storage_npc(key)
   flow=self.dialog_session;active=flow.pending or flow.dialog
   if not active or key!=f"5:{active['npc']}":return
   if flow.pending:
@@ -905,6 +947,9 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   if path=='/api/skills/allocate':return await self.allocate_skill_points(obj)
   if path=='/api/player/allocate':return await self.allocate_player_stat(obj)
   if path=='/api/inventory/transfer':return await self.transfer_inventory(obj)
+  if path=='/api/storage/purchase':return await self.purchase_storage(obj)
+  if path=='/api/storage/item':return await self.transfer_storage_item(obj)
+  if path in ('/api/storage/open','/api/storage/quote','/api/storage/detail','/api/storage/close'):return await self.storage_action(path,obj)
   if path=='/api/shop/sell/open':return await self.open_shop_sale(obj)
   if path=='/api/shop/sell/close':return await self.close_shop_sale(obj)
   if path=='/api/shop/sell/one':return await self.sell_shop_item(obj)

@@ -56,3 +56,5 @@ web/*
 
 !web/self-evasion-ui.js
 !web/self-evasion-presentation.js
+
+!web/storage-ui.js

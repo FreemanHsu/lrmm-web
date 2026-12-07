@@ -1,0 +1,141 @@
+/* Warehouse summaries and full details remain separate server observations. */
+(function(root){
+'use strict';
+class StorageUI {
+ constructor(view){
+  this.v=view;this.$=id=>document.getElementById(id);this.version=0;this.clear();
+  this.$('storage-list').onchange=e=>{this.selected=e.target.value;this.paint()};
+  this.$('storage-open').onclick=()=>this.read('open');
+  this.$('storage-quote').onclick=()=>this.read('quote');
+  this.$('storage-close').onclick=()=>this.close();
+  this.$('storage-buy').onclick=()=>this.preview('purchase');
+  this.$('storage-confirm').onclick=()=>this.confirm();
+  this.$('storage-cancel').onclick=()=>{if(!this.operationFlight){this.choice=null;this.paint()}};
+ }
+ get busy(){return !!((this.operation&&!this.operation.prior_session&&['pending','unconfirmed','conflict'].includes(this.operation.status))||this.choice||this.operationFlight||this.flight||this.uncertain||this.flow?.pending||this.flow?.uncertain)}
+ clear(){this.version++;this.world=null;this.flow={};this.capabilities={};this.selected=null;this.flight=null;this.uncertain=false;this.choice=null;this.operationFlight=null;this.operation=null;this.note='靠近仓库管理员后打开仓库。';this.paint()}
+ sync(state){
+  const old=this.operationFlight;this.version++;this.world=state.world;this.flow=state.storage_session||{};this.capabilities=state.storage_capabilities||{};this.flight=null;this.uncertain=false;this.choice=null;
+  if(old&&old.epoch!==this.v.live.epoch)this.operationFlight=null;
+  const rows=[...(state.storage_operations||[]),...(state.storage_purchase_operations||[])];
+  const own=old&&rows.find(r=>r.request_id===old.id&&r.epoch===old.epoch&&!r.prior_session);
+  if(own)this.receipt(own);else if(!this.operationFlight)this.operation=state.storage_purchase_operation||state.storage_operation||null;
+  this.paint();
+ }
+ supported(n){return !!n&&n.kind===5&&Number.isInteger(n.id)&&n.id>=0&&n.id<64&&n.key===`5:${n.id}`&&this.capabilities[n.resource]?.open===true&&this.capabilities[n.resource].map===this.world?.map}
+ select(n){if(this.supported(n)){this.selected=n.key;this.paint()}}
+ event(e){
+  if(e.type==='phase'&&e.phase!=='online'){this.clear();return}
+  if(e.epoch!==this.v.live.epoch)return;
+  if(['storage_operation','storage_purchase_operation'].includes(e.type))this.receipt(e.operation);
+  if(e.type==='storage_session'){this.version++;this.flow=e.state||{};this.flight=null;this.uncertain=false;this.note=e.result?.status==='unconfirmed'?'请求结果未明，等待重新同步；不会自动重发。':''}
+  this.paint();
+ }
+ gate(){return this.v.storageGate?.()||''}
+ receipt(op){
+  if(!op||!['storage_item','storage_purchase'].includes(op.kind)||!['pending','confirmed','rejected','unconfirmed','conflict'].includes(op.status)||op.epoch!==this.v.live.epoch||op.prior_session)return;
+  const flight=this.operationFlight;
+  if(flight&&(op.request_id!==flight.id||op.kind!==flight.kind))return;
+  if(this.operation?.request_id===op.request_id&&this.operation.status!=='pending')return;
+  this.operation=structuredClone(op);
+  if(flight){flight.observed=true;if(op.status!=='pending')this.operationFlight=null}
+  this.choice=null;
+ }
+ candidate(kind,slot){
+  const f=this.flow,s=f.state,c=s?.catalog,w=this.world;
+  if(!this.v.live.ready||f.closed||f.uncertain||f.pending||!s?.complete||!w)return null;
+  const n=w.entities?.[f.npc_key];if(!this.supported(n)||n.resource!==f.resource)return null;
+  const common={epoch:this.v.live.epoch,session_id:f.session_id,generation:f.generation,revision:s.revision};
+  if(kind==='purchase'){
+   const q=f.quote,prices=[1000,20000,100000,500000,2500000],caps=[0,20,30,40,50];
+   if(!q||!Number.isInteger(q.current_state)||q.current_state<0||q.current_state>4||q.price!==prices[q.current_state]||c.item_capacity!==caps[q.current_state]||c.pet_capacity!==caps[q.current_state]||c.unowned!==(q.current_state===0?1:0)||!Number.isInteger(w.player?.gold)||w.player.gold<q.price)return null;
+   return {...common,expected_quote:structuredClone(q),expected_gold:w.player.gold};
+  }
+  if(c.unowned||!Number.isInteger(c.item_capacity)||c.item_capacity<1)return null;
+  if(Object.keys(c.items).some(k=>{const r=s.item_details?.[k],a=c.items[k];return !r||r.slot!==a.slot||r.item!==a.item||r.count!==a.count}))return null;
+  const pocket=w.inventory?.pocket||{},stored=s.item_details||{},source=(kind==='deposit'?pocket:stored)[slot],dest=kind==='deposit'?stored:pocket,limit=kind==='deposit'?c.item_capacity:80;
+  if(!source||!(this.capabilities[n.resource]?.item_ids||[]).includes(source.item)||source.count!==1||['option','option_level','duration','synergy','synergy_level'].some(k=>source[k]!==0)||Object.values(dest).some(r=>r.item===source.item)||Array.from({length:limit},(_,i)=>i).every(i=>dest[i]))return null;
+  return {...common,direction:kind,source_slot:source.slot,quantity:1,expected_source:structuredClone(source)};
+ }
+ preview(kind,slot){
+  if(this.busy||this.gate())return;
+  const body=this.candidate(kind,slot);if(!body)return;
+  this.choice={kind,slot,body};this.paint();
+ }
+ async confirm(){
+  const choice=this.choice;if(!choice||this.operationFlight||this.gate())return;
+  const current=this.candidate(choice.kind,choice.slot);
+  if(!current||JSON.stringify(current)!==JSON.stringify(choice.body)){this.choice=null;this.note='仓库或资产已变化，请重新选择。';this.paint();return}
+  const id=crypto.randomUUID(),kind=choice.kind==='purchase'?'storage_purchase':'storage_item',flight={id,kind,epoch:this.v.live.epoch,observed:false};
+  this.operationFlight=flight;this.choice=null;this.note='正在等待服务器操作结果。';this.paint();
+  try{await this.v.live.post('/api/storage/'+(choice.kind==='purchase'?'purchase':'item'),{...current,request_id:id})}
+  catch(error){
+   if(this.operationFlight!==flight||this.v.live.epoch!==flight.epoch)return;
+   if(error.serverRejected&&!flight.observed){this.operationFlight=null;this.note=error.message}
+   else{this.note='操作结果未明，正在读取权威状态；不会重发。';try{await this.v.live.refresh()}catch(_){}}
+  }finally{this.paint()}
+ }
+ async request(action,body){
+  const epoch=this.v.live.epoch,version=this.version,token={};this.flight=token;this.note='正在等待服务器。';this.paint();
+  let release=false;
+  try{const result=await this.v.live.post('/api/storage/'+action,{epoch,...body});release=result?.closed===true||result?.status&&result.status!=='pending'}
+  catch(error){
+   if(epoch!==this.v.live.epoch||version!==this.version||this.flight!==token)return;
+   release=!!error.serverRejected;this.note=error.message;
+   if(!error.serverRejected){this.uncertain=true;this.note='请求结果未明，正在读取当前状态；不会自动重发。';try{await this.v.live.refresh()}catch(_){}}
+  }finally{if(this.flight===token){if(release)this.flight=null;this.paint()}}
+ }
+ async read(action){
+  if(!this.v.live.ready||this.busy)return;
+  const gate=this.gate();if(gate){this.note=gate;this.paint();return}
+  const n=this.world?.entities?.[this.selected];if(!this.supported(n))return;
+  await this.request(action,{request_id:crypto.randomUUID(),npc_key:n.key,expected_resource:n.resource});
+ }
+ async detail(slot){
+  const f=this.flow,s=f.state,row=s?.catalog?.items?.[slot];
+  if(!this.v.live.ready||this.busy||f.closed||!s?.complete||!row)return;
+  const gate=this.gate();if(gate){this.note=gate;this.paint();return}
+  await this.request('detail',{request_id:crypto.randomUUID(),session_id:f.session_id,generation:f.generation,revision:s.revision,slot:row.slot,expected:{item:row.item,count:row.count}});
+ }
+ async close(){
+  if(!this.v.live.ready||!this.flow.session_id||this.flow.closed)return;
+  await this.request('close',{session_id:this.flow.session_id});
+ }
+ paint(){
+  const $=this.$;if(!$||!$('storage-list'))return;
+  const npcs=Object.values(this.world?.entities||{}).filter(n=>this.supported(n)).sort((a,b)=>a.id-b.id);
+  const signature=JSON.stringify(npcs.map(n=>[n.key,n.resource,n.cell]));
+  if(signature!==this.listSignature){this.listSignature=signature;$('storage-list').replaceChildren(new Option('请选择仓库管理员…',''),...npcs.map(n=>new Option(`仓库管理员 ${n.resource}（${n.cell.join(',')}）`,n.key)))}
+  if(!npcs.some(n=>n.key===this.selected))this.selected=null;$('storage-list').value=this.selected||'';
+  const ready=!!this.world&&this.v.live.ready,blocked=!ready||this.busy||!!this.gate();
+  $('storage-list').disabled=this.busy;
+  $('storage-open').disabled=blocked||!this.selected;$('storage-quote').disabled=blocked||!this.selected;
+  const f=this.flow,s=f.state,c=s?.catalog,visible=ready&&!f.closed;
+  $('storage-close').disabled=!visible||!f.session_id;
+  $('storage-content').hidden=!visible;
+  $('storage-status').textContent=f.uncertain||this.uncertain?'仓库状态未明，等待重新同步；不会自动重发。':f.pending?'正在等待服务器仓库回复。':this.note||(!f.closed&&s?.complete?'仓库目录已同步。':'仓库窗口已关闭。');
+  $('storage-summary').textContent=!visible?'':s?.complete?(c.unowned?'尚未开通仓库。':`物品容量 ${c.item_capacity}，已用 ${Object.keys(c.items).length}；宠物容量 ${c.pet_capacity}。`):'尚未读取完整目录。';
+  $('storage-price').textContent=visible&&f.quote?`服务器报价：${f.quote.price} GP（当前阶段 ${f.quote.current_state}）`:'';
+  const rows=visible&&s?.complete?Object.values(c.items).sort((a,b)=>a.slot-b.slot):[];
+  const nodes=rows.map(row=>{
+   const line=document.createElement('div'),button=document.createElement('button'),detail=s.item_details?.[row.slot];
+   button.type='button';button.textContent=`槽 ${row.slot} · 物品 ${row.item} × ${row.count}${detail?' · 详情已同步':' · 查看详情'}`;button.disabled=blocked;button.onclick=()=>this.detail(row.slot);line.append(button);
+   if(detail){const text=document.createElement('span');text.textContent=` 附加 ${detail.option}/${detail.option_level}，协同 ${detail.synergy}/${detail.synergy_level}，时效 ${detail.duration}`;line.append(text)}
+   return line;
+  });$('storage-items').replaceChildren(...nodes);
+  for(let i=0;i<nodes.length;i++){
+   const row=rows[i],button=document.createElement('button');button.type='button';button.textContent='取回';button.disabled=blocked||!this.candidate('withdraw',row.slot);button.onclick=()=>this.preview('withdraw',row.slot);nodes[i].append(button);
+  }
+  const deposit=Object.values(this.world?.inventory?.pocket||{}).filter(r=>this.candidate('deposit',r.slot)).map(row=>{
+   const button=document.createElement('button');button.type='button';button.textContent=`存入 ${root.GAME_CATALOG?.items?.[row.item]?.name||('物品 '+row.item)}（背包槽 ${row.slot}）`;button.disabled=blocked;button.onclick=()=>this.preview('deposit',row.slot);return button;
+  });$('storage-deposit').replaceChildren(...deposit);
+  $('storage-buy').disabled=blocked||!this.candidate('purchase');
+  $('storage-confirmation').hidden=!this.choice;
+  $('storage-confirm-text').textContent=this.choice?(this.choice.kind==='purchase'?`确认支付 ${this.choice.body.expected_quote.price} GP 开通／扩容仓库？`:`确认${this.choice.kind==='deposit'?'存入':'取回'} 1 件物品 ${this.choice.body.expected_source.item}？`):'';
+  $('storage-confirm').disabled=!this.choice||!!this.operationFlight||!!this.gate();$('storage-cancel').disabled=!!this.operationFlight;
+  const op=this.operation;
+  $('storage-operation-status').textContent=this.operationFlight?'等待服务器结果；不会重复发送。':op?({pending:'等待服务器结果。',confirmed:op.kind==='storage_purchase'?'开通／扩容扣款已确认，请重新打开仓库读取新容量。':'仓库与背包变更已确认。',rejected:'服务器拒绝本次操作。',unconfirmed:'操作结果未明，请重新进入后核对资产；不会重发。',conflict:'资产结果不一致，正在重新同步；不会重发。'}[op.status]||''):'';
+ }
+}
+root.StorageUI=StorageUI;
+})(window);

@@ -66,6 +66,16 @@ class StorageItemSessionTests(unittest.IsolatedAsyncioTestCase):
         runtime_patch.start()
         self.addCleanup(runtime_patch.stop)
 
+    async def test_obsolete_read_timer_does_not_finish_new_economic_owner(self):
+        h = await self.host()
+        obj = h.transfer_body()
+        await h.transfer_storage_item(obj)
+        operation = h.storage_item_pending
+        self.assertFalse(h._recover_storage(h._storage_context, {'request_id': 'old-read'}))
+        self.assertIs(h.storage_item_pending, operation)
+        self.assertEqual(operation['model'].public()['status'], 'pending')
+        self.assertEqual(h.client.zone.aborts, 0)
+
     async def host(self, direction='deposit'):
         h = Host()
         self.addCleanup(h.cleanup)

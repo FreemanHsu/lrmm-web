@@ -447,3 +447,12 @@ T444表现诊断：仅当前实际写锁后/本人匹配skill1成功99，发`sel
 当前只取得静态行为证据，不把解析器当完整仓库。下一session/UI应区分摘要/详情，缺字段不补零；服务器选目标而非83指定目标；跨域双证、总量/字段核对、未决重同步不重发；开仓成功回执容量为旧值，必须重新08。真实仓库容量/最低等级/可存物品/共享归属与保存等待实服及只读配置确认。
 
 T463 root独立StorageState已实现（未接生产）：绑定epoch/generation/NPC身份、每次新目录清空旧详情，item_detail须明确读取revision且摘要id/count完全匹配；迟详情不覆盖新delta，错详情标未知。关闭/断线后旧对象不能被迟目录复活，重新打开必须新generation对象。item更新/普通或特殊清除只同步独立仓库，不确认经济事务；未实现宠物变更使目录未知，拒绝/报价/购买不冒充新目录。状态仅接受已由storage codec验证事件，公开深拷贝，不改world.inventory/pets。
+
+
+## T468/T470 仓库公共接线
+
+snapshot顶层storage_session/storage_capabilities/storage_operation/storage_operations/storage_purchase_operation/storage_purchase_operations。SSE storage_session用state/result，storage_operation及storage_purchase_operation用operation，当前epoch/stream隔离。读取API沿T465；物品POST /api/storage/item严格epoch/request_id/session_id/generation/revision/direction/source_slot/quantity/expected_source完整record；首普通5904×1，附加全0/无时效/目的无同ID/全部仓库详情完整，服务器选目标。
+
+开通POST /api/storage/purchase严格epoch/request_id/session_id/generation/revision/expected_quote/expected_gold，quote完整{request_id,current_state,price}，T466校验原档位/旧容量/费用关联；F803旧容量+BE精确扣费才confirmed，标capacity_refresh_required且清旧quote/目录完整性，玩家显式08刷新新容量。局部close只隐藏，经济私有前像和锁持续到终态。旧读取timer必须先核原pending对象，不能终结新经济操作。
+
+root共享gate不得反调storage_idle；所有存取/开通与其他资产操作互斥，真实writeguard再核身份/范围/前像/接收屏障。F8先归约独立库，再经济hook；85先归约背包，再存取observer；BE先更新GP，再购买observer；每包末检查相关连续性，新68不倒填旧收据。根基类顺序StoragePurchaseSession→StorageItemSession→StorageSession。同角色prior_session只读历史，不跨角色继承，不自动重发。
