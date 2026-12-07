@@ -1,0 +1,55 @@
+{
+  "rows": [
+    {
+      "task": "T503",
+      "path": "/Users/jun/.codex/worktrees/t503/lrmm-web",
+      "branch": "codex/t503-stack-deposit-recovery",
+      "head": "07a32eaec8f2d7596edd8ece8c6359e68c179504",
+      "proofs": [
+        {
+          "original": "07a32eaec8f2d7596edd8ece8c6359e68c179504",
+          "integrated": "085ebb1106efa647b8be34a8eaf2f0f660ad535f",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T505",
+      "path": "/Users/jun/.codex/worktrees/t505/lrmm-web",
+      "branch": "codex/t505-stack-save-model",
+      "head": "a5ab3921cc78dd5959abb66a580b77a023bf10e3",
+      "proofs": [
+        {
+          "original": "a5ab3921cc78dd5959abb66a580b77a023bf10e3",
+          "integrated": "12fc504b95d290f03619a00c23f1fa0da3940acb",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "complete": true,
+  "bundle": "var/milestone-archives/t503-506/accepted-task-branches.bundle",
+  "bundle_verified": true,
+  "bundle_sha256": "799713a5ca245c435ea585d315c7ccc904e133f2f9e8c8f12be862d142cf7ccd",
+  "retained": {
+    "main": "baseline",
+    "codex/1707-complete-client": "current integration",
+    "codex/t507-stack-save-driver": "active fixed save verification",
+    "codex/t508-stack-withdraw-recovery": "active merge withdrawal recovery"
+  },
+  "app_attachments_removed": true
+}
