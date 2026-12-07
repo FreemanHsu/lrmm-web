@@ -1,6 +1,10 @@
 /* Warehouse summaries and full details remain separate server observations. */
 (function(root){
 'use strict';
+function frozen(value){
+ if(value&&typeof value==='object'){Object.values(value).forEach(frozen);Object.freeze(value)}
+ return value;
+}
 class StorageUI {
  constructor(view){
   this.v=view;this.$=id=>document.getElementById(id);this.version=0;this.clear();
@@ -11,6 +15,12 @@ class StorageUI {
   this.$('storage-buy').onclick=()=>this.preview('purchase');
   this.$('storage-confirm').onclick=()=>this.confirm();
   this.$('storage-cancel').onclick=()=>{if(!this.operationFlight){this.choice=null;this.paint()}};
+  const label=document.createElement('label'),input=document.createElement('input'),error=document.createElement('p');
+  label.textContent='数量 ';input.id='storage-quantity';input.type='number';input.min='1';input.step='1';
+  error.id='storage-quantity-error';error.setAttribute('role','status');input.setAttribute('aria-describedby',error.id);
+  label.append(input);const confirmation=this.$('storage-confirmation');confirmation.insertBefore(label,this.$('storage-confirm'));confirmation.insertBefore(error,this.$('storage-confirm'));
+  this.quantityLabel=label;this.quantityInput=input;this.quantityError=error;
+  input.oninput=()=>this.editQuantity(input.value);this.paint();
  }
  itemName(item){return root.GAME_CATALOG?.items?.[item]?.name||('物品 '+item)}
  get busy(){return !!((this.operation&&!this.operation.prior_session&&['pending','unconfirmed','conflict'].includes(this.operation.status))||this.choice||this.operationFlight||this.flight||this.uncertain||this.flow?.pending||this.flow?.uncertain)}
@@ -45,7 +55,9 @@ class StorageUI {
   if(flight){flight.observed=true;if(op.status!=='pending')this.operationFlight=null}
   this.choice=null;
  }
- candidate(kind,slot){
+ invalidateChoice(){if(this.choice){this.choice=null;this.note='仓库或资产已变化，请重新选择。'}}
+ context(){const f=this.flow;return {epoch:this.v.live.epoch,map:this.world?.map,npc:this.world?.entities?.[f.npc_key],session_id:f.session_id,generation:f.generation,closed:f.closed,uncertain:f.uncertain,pending:f.pending,state:f.state,pocket:this.world?.inventory?.pocket,capabilities:this.capabilities}}
+ candidate(kind,slot,quantity=1){
   const f=this.flow,s=f.state,c=s?.catalog,w=this.world;
   if(!this.v.live.ready||f.closed||f.uncertain||f.pending||!s?.complete||!w)return null;
   const n=w.entities?.[f.npc_key];if(!this.supported(n)||n.resource!==f.resource)return null;
@@ -53,23 +65,49 @@ class StorageUI {
   if(kind==='purchase'){
    const q=f.quote,prices=[1000,20000,100000,500000,2500000],caps=[0,20,30,40,50];
    if(!q||!Number.isInteger(q.current_state)||q.current_state<0||q.current_state>4||q.price!==prices[q.current_state]||c.item_capacity!==caps[q.current_state]||c.pet_capacity!==caps[q.current_state]||c.unowned!==(q.current_state===0?1:0)||!Number.isInteger(w.player?.gold)||w.player.gold<q.price)return null;
-   return {...common,expected_quote:structuredClone(q),expected_gold:w.player.gold};
+   return frozen(structuredClone({...common,expected_quote:q,expected_gold:w.player.gold}));
   }
-  if(c.unowned||!Number.isInteger(c.item_capacity)||c.item_capacity<1)return null;
+  if(!['deposit','withdraw'].includes(kind)||c.unowned||!Number.isInteger(c.item_capacity)||c.item_capacity<1||c.item_capacity>60)return null;
   if(Object.keys(c.items).some(k=>{const r=s.item_details?.[k],a=c.items[k];return !r||r.slot!==a.slot||r.item!==a.item||r.count!==a.count}))return null;
   const pocket=w.inventory?.pocket||{},stored=s.item_details||{},source=(kind==='deposit'?pocket:stored)[slot],dest=kind==='deposit'?stored:pocket,limit=kind==='deposit'?c.item_capacity:80;
-  if(!source||!(this.capabilities[n.resource]?.item_ids||[]).includes(source.item)||source.count!==1||['option','option_level','duration','synergy','synergy_level'].some(k=>source[k]!==0)||Object.values(dest).some(r=>r.item===source.item)||Array.from({length:limit},(_,i)=>i).every(i=>dest[i]))return null;
-  return {...common,direction:kind,source_slot:source.slot,quantity:1,expected_source:structuredClone(source)};
+  if(Object.keys(stored).length!==Object.keys(c.items).length)return null;
+  const cap=this.capabilities[n.resource],stackLimit=cap?.stack_limits?.[source?.item];
+  const ordinary=r=>Number.isInteger(r.count)&&r.count>=1&&r.count<=65535&&['option','option_level','duration','synergy','synergy_level'].every(k=>r[k]===0);
+  if(!Number.isInteger(slot)||slot<0||slot>=(kind==='deposit'?80:c.item_capacity)||!source||source.slot!==slot||!(cap?.item_ids||[]).includes(source.item)||!ordinary(source)||!Number.isInteger(quantity)||quantity<1||quantity>source.count)return null;
+  const slots=Array.from({length:limit},(_,i)=>i),empty=slots.find(i=>!dest[i]),same=Object.values(dest).filter(r=>r.item===source.item);
+  let targetSlot=empty;
+  if(stackLimit===undefined){
+   if(source.count!==1||quantity!==1||same.length)return null;
+  }else{
+   if(!Number.isInteger(stackLimit)||stackLimit<1||stackLimit>65535||source.count>stackLimit||same.some(r=>!ordinary(r)||r.count>stackLimit))return null;
+   if(kind==='withdraw'&&empty===undefined)return null;
+   targetSlot=slots.find(i=>dest[i]?.item===source.item&&dest[i].count+quantity<=stackLimit)??empty;
+  }
+  if(targetSlot===undefined)return null;
+  return frozen(structuredClone({...common,direction:kind,source_slot:source.slot,quantity,expected_source:source}));
  }
  preview(kind,slot){
   if(this.busy||this.gate())return;
   const body=this.candidate(kind,slot);if(!body)return;
-  this.choice={kind,slot,body};this.paint();
+  this.choice={kind,slot,body,context:frozen(structuredClone(this.context())),quantityText:'1',error:''};this.paint();
+ }
+ editQuantity(value){
+  const choice=this.choice;if(!choice||choice.kind==='purchase'||this.operationFlight)return;
+  if(JSON.stringify(choice.context)!==JSON.stringify(this.context())){this.invalidateChoice();this.paint();return}
+  choice.quantityText=value;
+  const quantity=/^[0-9]+$/.test(value)?Number(value):NaN,max=choice.body.expected_source.count;
+  choice.error=!Number.isInteger(quantity)||quantity<1||quantity>max?`请输入 1 至 ${max} 的整数数量。`:'';
+  if(!choice.error){
+   const candidate=this.candidate(choice.kind,choice.slot,quantity);
+   if(candidate)choice.body=candidate;
+   else choice.error='目的地无法容纳本次数量，请减少数量或取消。';
+  }
+  this.paint();
  }
  async confirm(){
-  const choice=this.choice;if(!choice||this.operationFlight||this.gate())return;
-  const current=this.candidate(choice.kind,choice.slot);
-  if(!current||JSON.stringify(current)!==JSON.stringify(choice.body)){this.choice=null;this.note='仓库或资产已变化，请重新选择。';this.paint();return}
+  const choice=this.choice;if(!choice||choice.error||this.operationFlight||this.gate())return;
+  const current=this.candidate(choice.kind,choice.slot,choice.body.quantity);
+  if(!current||JSON.stringify(current)!==JSON.stringify(choice.body)||JSON.stringify(this.context())!==JSON.stringify(choice.context)){this.invalidateChoice();this.paint();return}
   const id=crypto.randomUUID(),kind=choice.kind==='purchase'?'storage_purchase':'storage_item',flight={id,kind,epoch:this.v.live.epoch,observed:false};
   this.operationFlight=flight;this.choice=null;this.note='正在等待服务器操作结果。';this.paint();
   try{await this.v.live.post('/api/storage/'+(choice.kind==='purchase'?'purchase':'item'),{...current,request_id:id})}
@@ -107,6 +145,7 @@ class StorageUI {
  }
  paint(){
   const $=this.$;if(!$||!$('storage-list'))return;
+  if(this.choice&&JSON.stringify(this.choice.context)!==JSON.stringify(this.context()))this.invalidateChoice();
   const npcs=Object.values(this.world?.entities||{}).filter(n=>this.supported(n)).sort((a,b)=>a.id-b.id);
   const labels=npcs.map(n=>`${root.NPC_ASSETS?.[`npc:${n.resource}`]?.name||'仓库管理员'}（${n.cell.join(',')}）`);
   const signature=JSON.stringify(npcs.map((n,i)=>[n.key,n.resource,n.cell,labels[i]]));
@@ -138,8 +177,15 @@ class StorageUI {
   });$('storage-deposit').replaceChildren(...deposit);
   $('storage-buy').disabled=blocked||!this.candidate('purchase');
   $('storage-confirmation').hidden=!this.choice;
-  $('storage-confirm-text').textContent=this.choice?(this.choice.kind==='purchase'?`确认支付 ${this.choice.body.expected_quote.price} GP 开通／扩容仓库？`:`确认${this.choice.kind==='deposit'?'存入':'取回'} 1 件${this.itemName(this.choice.body.expected_source.item)}？`):'';
-  $('storage-confirm').disabled=!this.choice||!!this.operationFlight||!!this.gate();$('storage-cancel').disabled=!!this.operationFlight;
+  $('storage-confirm-text').textContent=this.choice?(this.choice.kind==='purchase'?`确认支付 ${this.choice.body.expected_quote.price} GP 开通／扩容仓库？`:(this.choice.error?'请填写可用的存取数量。':`确认${this.choice.kind==='deposit'?'存入':'取回'} ${this.choice.body.quantity} 件${this.itemName(this.choice.body.expected_source.item)}？`)):'';
+  if(this.quantityInput){
+   const itemChoice=this.choice&&this.choice.kind!=='purchase';
+   this.quantityLabel.hidden=!itemChoice;this.quantityError.hidden=!itemChoice;
+   this.quantityInput.disabled=!itemChoice||!!this.operationFlight;
+   this.quantityInput.value=itemChoice?this.choice.quantityText:'';this.quantityInput.max=itemChoice?String(this.choice.body.expected_source.count):'';
+   this.quantityInput.setAttribute('aria-invalid',String(!!this.choice?.error));this.quantityError.textContent=this.choice?.error||'';
+  }
+  $('storage-confirm').disabled=!this.choice||!!this.choice.error||!!this.operationFlight||!!this.gate();$('storage-cancel').disabled=!!this.operationFlight;
   const op=this.operation;
   const capacityRead=op?.kind==='storage_purchase'&&!op.prior_session&&op.epoch===this.v.live.epoch&&s?.epoch===op.epoch&&s.complete&&f.npc_key===op.npc_key&&f.resource===op.npc_resource&&c.item_capacity>op.catalog_before?.item_capacity&&c.pet_capacity>op.catalog_before?.pet_capacity;
   $('storage-operation-status').textContent=(op?.prior_session?'上次操作记录：':'')+(this.operationFlight?'等待服务器结果；不会重复发送。':op?({pending:'等待服务器结果。',confirmed:op.kind==='storage_purchase'?(capacityRead?'开通／扩容扣款已确认；当前容量已同步。':'开通／扩容扣款已确认，请重新打开仓库读取新容量。'):'仓库与背包变更已确认。',rejected:'服务器拒绝本次操作。',unconfirmed:'操作结果未明，请重新进入后核对资产；不会重发。',conflict:'资产结果不一致，正在重新同步；不会重发。'}[op.status]||''):'');

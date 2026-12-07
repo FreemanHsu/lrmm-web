@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-class Element{constructor(){this.children=[];this.textContent='';this.hidden=false;this.disabled=false}replaceChildren(...v){this.children=v}append(...v){this.children.push(...v)}}
+class Element{constructor(){this.children=[];this.textContent='';this.hidden=false;this.disabled=false;this.attributes={}}replaceChildren(...v){this.children=v}append(...v){this.children.push(...v)}insertBefore(v,target){const i=this.children.indexOf(target);this.children.splice(i<0?this.children.length:i,0,v)}setAttribute(k,v){this.attributes[k]=v}}
 function fixture(){
  const nodes=new Map(),calls=[];let serial=0,refreshes=0;const window={};
  const document={getElementById(id){if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id)},createElement(){return new Element()}};
@@ -13,6 +13,18 @@ function fixture(){
  const event=(state,extra={})=>ui.event({type:'storage_session',epoch:4,state,...extra});
  return {ui,live,world,calls,nodes,flow,event,get refreshes(){return refreshes}};
 }
+const item=(slot,item=8115,count=10,extra={})=>({slot,item,count,option:0,option_level:0,duration:0,synergy:0,synergy_level:0,...extra});
+function stacked(direction='deposit'){
+ const f=fixture();f.world.inventory={pocket:direction==='deposit'?{3:item(3)}:{}};
+ Object.assign(f.ui.capabilities[84],{item_ids:[5904,8115],stack_limits:{8115:999}});
+ const flow=f.flow({npc_key:'5:7',resource:84});
+ if(direction==='withdraw'){flow.state.catalog.items={3:{slot:3,item:8115,count:10}};flow.state.item_details={3:item(3)}}
+ f.event(flow);return f;
+}
+function stored(f,records,capacity=20){
+ f.ui.flow.state.item_details=records;f.ui.flow.state.catalog.items=Object.fromEntries(Object.entries(records).map(([k,r])=>[k,{slot:r.slot,item:r.item,count:r.count}]));f.ui.flow.state.catalog.item_capacity=capacity;
+}
+function quantity(f,value){f.ui.quantityInput.value=value;f.ui.quantityInput.oninput()}
 (async()=>{
  let f=fixture(),p=f.ui.read('open');assert.equal(f.calls.length,1);assert.equal(f.calls[0].path,'/api/storage/open');assert.equal(f.calls[0].body.expected_resource,84);
  f.calls[0].resolve({status:'pending'});await p;assert.ok(f.ui.busy);await f.ui.read('open');assert.equal(f.calls.length,1,'HTTP pending cannot unlock another request');
@@ -37,5 +49,60 @@ function fixture(){
  expanded.state.complete=false;f.ui.paint();assert.match(f.nodes.get('storage-operation-status').textContent,/请重新打开/);
  expanded.state.complete=true;f.ui.operation={...paid,prior_session:true};f.ui.paint();assert.doesNotMatch(f.nodes.get('storage-operation-status').textContent,/当前容量已同步/);
  f.ui.operation=paid;expanded.state.epoch=3;f.ui.paint();assert.doesNotMatch(f.nodes.get('storage-operation-status').textContent,/当前容量已同步/);
- console.log('PASS storage UI: pending lock, explicit close, SSE/HTTP ordering, unknown/no retry, refusal, detail revision and old epoch');
+ // A trusted capability enables local quantity editing; no asset predictions or POSTs.
+ f=stacked();const before=JSON.stringify(f.world);f.ui.preview('deposit',3);
+ assert.equal(f.ui.quantityInput.value,'1');assert.equal(f.ui.quantityInput.max,'10');assert.equal(f.ui.quantityLabel.hidden,false);
+ assert.ok(Object.isFrozen(f.ui.choice.body.expected_source));assert.ok(Object.isFrozen(f.ui.choice.context.state.catalog));
+ quantity(f,'7');assert.equal(f.ui.choice.body.quantity,7);assert.match(f.nodes.get('storage-confirm-text').textContent,/7 件/);
+ for(const value of ['', '0', '-1', '11', '1.5', '1e0', 'NaN', 'Infinity', 'true']){
+  quantity(f,value);assert.equal(f.nodes.get('storage-confirm').disabled,true,value);assert.match(f.ui.quantityError.textContent,/1 至 10/);await f.ui.confirm();assert.equal(f.calls.length,0);
+ }
+ quantity(f,'10');assert.equal(f.nodes.get('storage-confirm').disabled,false);assert.equal(JSON.stringify(f.world),before);
+ f.nodes.get('storage-cancel').onclick();assert.equal(f.ui.choice,null);assert.equal(f.calls.length,0);assert.equal(f.ui.quantityLabel.hidden,true);
+ for(const direction of ['deposit','withdraw']){
+  f=stacked(direction);f.ui.preview(direction,3);quantity(f,'6');p=f.ui.confirm();await f.ui.confirm();assert.equal(f.calls.length,1);
+  assert.equal(f.calls[0].body.quantity,6);assert.equal(f.calls[0].body.expected_source.count,10);assert.equal(f.calls[0].body.direction,direction);
+  assert.deepEqual(Object.keys(f.calls[0].body).sort(),['direction','epoch','expected_source','generation','quantity','request_id','revision','session_id','source_slot']);
+  const requestId=f.calls[0].body.request_id;
+  f.ui.event({type:'storage_operation',epoch:4,operation:{kind:'storage_item',epoch:4,request_id:requestId,status:'confirmed'}});
+  f.calls[0].reject(Error('late'));await p;assert.equal(f.refreshes,0);assert.equal(f.ui.operation.status,'confirmed');
+ }
+ // Full storage may merge, but quantity cannot be split across multiple heaps.
+ f=stacked();stored(f,{0:item(0,8115,998),1:item(1,8115,994)},2);
+ assert.ok(f.ui.candidate('deposit',3,5),'skip insufficient first stack, use later fitting stack');
+ assert.equal(f.ui.candidate('deposit',3,6),null,'do not split quantity over two stacks');
+ f.ui.preview('deposit',3);quantity(f,'6');assert.match(f.ui.quantityError.textContent,/目的地无法容纳/);assert.equal(f.nodes.get('storage-confirm').disabled,true);
+ quantity(f,'5');assert.equal(f.nodes.get('storage-confirm').disabled,false);
+ stored(f,{0:item(0,8115,999)},2);assert.ok(f.ui.candidate('deposit',3,10),'fallback to empty slot');
+ stored(f,{0:item(0,5904,1)},1);assert.equal(f.ui.candidate('deposit',3,1),null,'full without merge target');
+ stored(f,{2:item(2,8115,900),0:item(0,5904,1)},1);assert.equal(f.ui.candidate('deposit',3,1),null,'capacity-external heap is not a merge target');
+ // Every same-ID target must be ordinary and bounded, including out-of-capacity records.
+ for(const field of ['option','option_level','duration','synergy','synergy_level']){
+  f=stacked();stored(f,{30:item(30,8115,1,{[field]:1})});assert.equal(f.ui.candidate('deposit',3),null,field);
+ }
+ f=stacked();stored(f,{0:item(0,8115,1000)});assert.equal(f.ui.candidate('deposit',3),null);
+ f=stacked();f.world.inventory.pocket[3].count=1000;assert.equal(f.ui.candidate('deposit',3),null);
+ f=stacked();delete f.ui.capabilities[84].stack_limits;assert.equal(f.ui.candidate('deposit',3),null,'absence never enables a stack');
+ for(const limit of [null,0,-1,1.5,'999',true,65536]){f=stacked();f.ui.capabilities[84].stack_limits[8115]=limit;assert.equal(f.ui.candidate('deposit',3),null)}
+ f=stacked();f.ui.capabilities[84].item_ids=[5904];assert.equal(f.ui.candidate('deposit',3),null,'limit alone is insufficient');
+ f=stacked('withdraw');f.ui.flow.state.catalog.items={};assert.equal(f.ui.candidate('withdraw',3),null,'details absent from the current directory are not a source');
+ f=stacked('withdraw');f.ui.flow.state.item_details={};assert.equal(f.ui.candidate('withdraw',3),null,'summary alone is not a complete source');
+ f=stacked('withdraw');f.world.inventory.pocket=Object.fromEntries(Array.from({length:80},(_,i)=>[i,item(i,i===0?8115:5904,1)]));
+ assert.equal(f.ui.candidate('withdraw',3,5),null,'full 80-slot pocket refuses even if a heap fits');delete f.world.inventory.pocket[79];assert.ok(f.ui.candidate('withdraw',3,5));
+ // Frozen before-images cover unrelated assets as well as the source and directory.
+ for(const mutate of [f=>{f.world.inventory.pocket[3].count--},f=>{f.world.inventory.pocket[4]=item(4,5904,1)},f=>{f.ui.flow.state.revision++},f=>{f.ui.flow.generation++},f=>{f.live.epoch++},f=>{f.ui.capabilities[84].stack_limits[8115]=500}]){
+  f=stacked();f.ui.preview('deposit',3);mutate(f);await f.ui.confirm();assert.equal(f.calls.length,0);assert.equal(f.ui.choice,null);
+ }
+ f=stacked();f.ui.preview('deposit',3);quantity(f,'4');f.event(structuredClone(f.ui.flow));assert.equal(f.ui.choice.body.quantity,4,'same directory SSE is harmless');
+ const newer=structuredClone(f.ui.flow);newer.state.revision++;f.event(newer);assert.equal(f.ui.choice,null);assert.match(f.nodes.get('storage-status').textContent,/重新选择/);
+ f=stacked();f.ui.preview('deposit',3);f.ui.sync({world:f.world,storage_capabilities:f.ui.capabilities,storage_session:f.ui.flow});assert.equal(f.ui.choice,null,'refresh invalidates preview');
+ f=stacked();f.ui.preview('deposit',3);p=f.ui.confirm();f.calls[0].reject(Error('unknown'));await p;assert.equal(f.refreshes,1);await f.ui.confirm();f.ui.preview('deposit',3);assert.equal(f.calls.length,1,'unknown never retries');assert.ok(f.ui.busy);
+ f=stacked();f.ui.preview('deposit',3);p=f.ui.confirm();f.live.epoch=5;f.ui.sync({world:f.world,storage_capabilities:f.ui.capabilities,storage_session:f.ui.flow});f.ui.preview('deposit',3);const next=f.ui.confirm();
+ f.calls[0].reject(Object.assign(Error('old'),{serverRejected:true}));await p;assert.equal(f.ui.operationFlight.id,f.calls[1].body.request_id);assert.equal(f.refreshes,0);
+ f.ui.event({type:'storage_operation',epoch:4,operation:{kind:'storage_item',epoch:4,request_id:f.calls[0].body.request_id,status:'confirmed'}});assert.ok(f.ui.operationFlight);
+ f.ui.event({type:'storage_operation',epoch:5,operation:{kind:'storage_item',epoch:5,request_id:f.calls[1].body.request_id,status:'confirmed'}});f.calls[1].resolve({});await next;
+ // Existing 500k purchase semantics remain separate from item quantity controls.
+ f=fixture();f.world.player={gold:500000};const upgrade=f.flow({npc_key:'5:7',resource:84,quote:{request_id:'upgrade',current_state:3,price:500000}});Object.assign(upgrade.state.catalog,{item_capacity:40,pet_capacity:40});f.event(upgrade);f.ui.preview('purchase');assert.ok(f.ui.choice);assert.equal(f.ui.quantityLabel.hidden,true);
+ p=f.ui.confirm();assert.equal(f.calls[0].path,'/api/storage/purchase');assert.equal(f.calls[0].body.expected_quote.price,500000);assert.equal('quantity' in f.calls[0].body,false);f.calls[0].resolve({});await p;
+ console.log('PASS storage UI: quantity editing/cancel/single POST, trusted stack bounds/merge/full pocket, frozen previews, refresh/epoch/SSE/HTTP races, unknown/no retry and purchase regressions');
 })().catch(e=>{console.error(e);process.exitCode=1});
