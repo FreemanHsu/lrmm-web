@@ -1,6 +1,7 @@
 """Root production API, packet and snapshot wiring; synthetic offline traffic."""
 import _paths
 import copy
+import json
 import struct
 import unittest
 
@@ -108,6 +109,35 @@ class GrowthIntegrationTests(unittest.IsolatedAsyncioTestCase):
         await self.b.on_packet(notice,1007)
         self.assertEqual(self.b.state()['growth_operation']['status'],'conflict')
         self.assertTrue(self.aborted)
+
+    async def test_transition_retains_latest_unknown_not_older_confirmed_history(self):
+        await self.submit()
+        await self.b.on_packet(self.bc(2),1008)
+        self.request['request_id']='second-growth'
+        self.request['expected']={k:copy.deepcopy(self.b.world['player'][k]) for k in ('level','free_points','stats')}
+        await self.submit()
+        old=self.b.growth_pending
+        self.assertEqual(len(self.frames),2)
+        old_epoch=self.b.epoch
+        await self.b.on_packet(b'\xb0',1009)
+        self.assertEqual(self.b.last_growth_operation['request_id'],'second-growth')
+        self.assertEqual(self.b.last_growth_operation['status'],'unconfirmed')
+        self.assertIsNone(self.b.growth_pending)
+        self.assertFalse(any(e['type']=='growth_operation' and e['epoch']>old_epoch for e in self.b.events))
+        fixture_path=_paths.ROOT/'tests/fixtures/transition-entry-fixture.json'
+        for body in json.loads(fixture_path.read_text())['entry_packets']:
+            await self.b.on_packet(bytes.fromhex(body),1010)
+        self.assertTrue(self.b.ready)
+        current=self.b.state()['growth_operation']
+        self.assertEqual(current['request_id'],'second-growth')
+        self.assertEqual(current['status'],'unconfirmed')
+        self.assertTrue(current['prior_session'])
+        self.assertEqual(current['epoch'],old_epoch)
+        self.assertEqual(self.b.state()['growth_operations'],[])
+        sent_after_entry=len(self.frames)  # Normal entry also sends its ready packet.
+        self.b._finish_growth(old,'confirmed')
+        self.assertEqual(self.b.state()['growth_operation'],current)
+        self.assertEqual(len(self.frames),sent_after_entry)
 
 
 if __name__ == '__main__': unittest.main()

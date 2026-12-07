@@ -68,6 +68,13 @@ class GrowthSession(EquipmentSession):
                 self.growth_operation = deepcopy(operation['receipt']['result'])
                 self.emit('growth_operation', operation=deepcopy(self.growth_operation))
             if self.growth_pending is operation:
+                # A map transition may already have replaced epoch/world before
+                # this lifecycle hook. Retain the revoked active request as
+                # history, without publishing it into the new entry. Identity
+                # of the pending pointer prevents an old callback replacing a
+                # newer request; reset exposes history only to the same hero.
+                self.last_growth_operation = deepcopy(operation['receipt']['result'])
+                self._last_growth_character = operation['character']
                 self.growth_pending = None
         self._growth_context = None
 

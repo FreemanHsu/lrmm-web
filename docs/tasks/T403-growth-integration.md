@@ -7,3 +7,5 @@ base3256d99；T400已cherry3e5e947→b00ad6b，T401/T402待验收。root独占St
 Root已顺序集成T400 3e5e947→b00ad6b、T401 ab02f9c→97c9264、T402 a4da3c6→cce27c6。原agent会话测试组合GrowthSession+旧Standalone在主库新MRO下重复继承，root改为仅原StandaloneBridge，并移除显式observer调用；不是改业务断言。47成长测试（含7原生产接线）+4独立通知解析测试通过；19GrowthUI组、真实transport与7面板Y焦点、12项相关UI文件回归通过。增加新UI后两个旧paint-group fixture缺growth实例，已加载真实GrowthUI修复，保留所有旧共享锁断言，并新增growth锁联动。
 
 T404 root重验4源/15机器窗/3分派，新增player_growth.py严格B6/B8 owner3投影，u64字符串，pending遇自己经验/成长通知冲突（即便同值）；非pendingB8更新真实level/free_points和实际stats，不让旧level进入下一次加点。实际升级无需BC的缺口已从代码修复，仍无真实新升级或分配样本。default回归、实际Chrome页面及真实零点/下一次入图核对后续，不把合成非零当服务器可用点数。
+
+默认回归3294Python/101.754秒、全部默认Node/地图/轨迹通过，无资源跳过，见evidence/t403-regression.json。T406独审捕获B0/66更换epoch/world先于invalidate导致未决记录丢失，root在精确pending身份撤销时保存只读历史，仍保留全部发布/恢复context门禁。新增正常entry回放回归及53成长/驱动测试通过。实际Chrome T405正在主验；尚无真实BB。
