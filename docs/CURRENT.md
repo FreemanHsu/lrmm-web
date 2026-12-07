@@ -50,3 +50,5 @@ T488 4cb7ba7→cdd235c，18新+27旧T475+16传输共61离线通过，root复跑�
 
 T488实际source4a78a20，单fresh console八SELECT通过：state4、主角GP4171724835、存金42亿、前后空items全匹配，18offline116/close115样本不变，正常logout、非provisional。31源/current/Git根核与T491独立结果accept；证据evidence/t488-storage-expansion-save-01.json及t488-root-verification-01.json。1树/分支/附件已清，补丁等价/bundle归档，保留T489/T490。此SQL仅对应下一档购买前的state4，不是未来60格的新保存证明。
 T489交付7eab908，33新+33购买回归通过，四新文件无production改动；跨entry active67仅82..85自然HPMP可变且实际hash/origin自洽，其余116B及pocket120B严格，同entry不变。T490交付1075500+a34a25c，291仓库测试通过，4原代码持久窗口899B补齐；尚未集成/上线，任务树保留有待集成果。
+
+T489执行前：root实际GET确认offline116/close115，再核PID57817/cwd/命令后SIGTERM仅空闲自有gateway；session42991退出143，五端口18800/34005/33286/33167/33168均无监听、持久116ready。当前无普通HTTP网关或在线角色，root lease var/t489-root-lease.json active，准备独占Probe。T492独立无阻断/7纯检查通过，root33专项通过，T489 7eab908→3f29586。下一次是新2500000请求，不重做旧500000。
