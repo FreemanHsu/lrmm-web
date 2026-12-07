@@ -1,0 +1,1197 @@
+{
+  "tool": "T554",
+  "status": "selected_fields_observed",
+  "read_only": true,
+  "source_commit": "2aee38d6915838594eb4f428a157be2d143814c1",
+  "source_digest": "21c8293b9f0534b76ab8c86063bde88af00194d2988675c3a40f6efe1fccdafe",
+  "source_sha256_start": {
+    "docs/evidence/t541-pet-withdraw-save-01.json": "34c70a22dbcbc20c4d53da560207a78c13d87e6367e9d180509e42dd40f05e58",
+    "docs/evidence/t541-root-verification.json": "55cda2ec18f3c445136aa871b8b6b8874025a6711e98fbc165a9b41ab0483144",
+    "docs/evidence/t552-ordinary-purchase-live-02/report.json": "832260de7c4239badd00117562d613f2bb8e81cffdf9b85242dffe3d2d7b3092",
+    "docs/evidence/t552-root-verification-02.json": "5a01a84f9e3eaafe0a2253212957dc1370372e2e805641d41a70c23a4de5e146",
+    "docs/tasks/T554-stack-purchase-save.md": "d9b7845a8387e7cde9ff66fb161499e4382aff501417f479004908d95aaf038e",
+    "gateway/durable_json_store.py": "db9678bd5f076eb911924a323f26f5d73a183e060997c73e7b718e852f80447d",
+    "gateway/entry.py": "7bb47f7e31fc409809e1bd2f373c0db6438138f8ec1af5d54c73cd674d008285",
+    "gateway/npc.py": "a78a94dfd1ccc5fece3f6e3f14320f383ff60205f3072e56106bc394d95d6e32",
+    "gateway/pet_view.py": "77fe15c5943c3ef9b1bf479d13137cf258772c1dc76555271354941193ba0e63",
+    "gateway/skill_effects.py": "9d9719c72a06063596495660fa0c957c8b0c862e223ee7d46a7a83b8be370150",
+    "gateway/starter_reward_journal.py": "26a107f4884caf50a759ce312658f2334af460ec2503aa7d1c385672d41b37b9",
+    "gateway/starter_reward_manifest.py": "0f5ee97c3eebc7c0af36979fcf3f413a3e9a1f3e825761a52adaa81e5aeaf58c",
+    "gateway/starter_reward_registry.py": "60209afa1cfb493c2fcdfc54806843eab1d2f399e2b5dbbf749e99eeedad2e92",
+    "gateway/starter_reward_snapshot.py": "da1c4c23fbe2758fcb0caee7247014f4603d504e11d6f0f32b8b337d4feb844d",
+    "tests/unit/test_ordinary_purchase_configuration.py": "aa58b36080f12413df27b8089735538c485e8d42400ab3bf122ef70500b355bd",
+    "tests/unit/test_stack_purchase_save_driver.py": "9ea56d1d6e7329087bfc87f8dce50a0aa68fbc04639d1b55bbb17c85a3843a50",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_ordinary_purchase_configuration.py": "6ff73397e56f653aca7c22ca416d2deefbef92a12b764b32fad5369beaf31a4f",
+    "tools/check_stack_purchase_save.py": "c4ce60e9d3b2fbc0f3488485cf94352b71d08c39ab16fd878373b427e130e04e",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_storage_configuration.py": "3731cf83d2a33d85e3c8893ac2ac1b26f51c752e2827612c4a01cf46bccae26c",
+    "tools/check_storage_save.py": "fe93953bfaea33a6f6aa0e3349565e6ac315179e67874c3ff3f391b6bb43a051",
+    "tools/research_item_duration.py": "a3ba87303d070977dcc2d879ad3eeca551e4ebdbf90fdd9ea31a5e80de93eb34",
+    "tools/starter_reward_save_model.py": "e35105940689fd4e7afeb771e0dcccb39e49e470f9019a3fba42a01d3f565861",
+    "tools/storage_pet_save_model.py": "2847ff67fcb19cded87c53fcc4249f6f86fa5de38e36c6eb48deef8eca93a2dc",
+    "tools/storage_save_model.py": "d291f9a831a963b37cccde9dde3b543f2e302a2a57a2fd47f4f51dd739fc3fbe",
+    "tools/storage_stack_save_model.py": "65f09f5d89477342787e0aba88cbca150e72a3039dc6402412dc97dfa8711efd"
+  },
+  "live_report_sha256": "06c825de34753242a10d0dd511820318ac0460f55663221fef54c02c549945db",
+  "offline_file_sha256": "d4f6921d834cefd6ee42240f0d2ef6c799383d2c1086d2472ebb23ccf17c5ecb",
+  "root_lease_sha256": "06bc1efc0d59c0cf2275d0e0eafa4933ee8e2df6e9909428b8d09beb8fcdec62",
+  "offline_epoch": 156,
+  "expected_count": 3,
+  "maximum_queries": 11,
+  "maximum_console_sessions": 1,
+  "retries": 0,
+  "queries_dispatched": 11,
+  "queries": [
+    "SELECT CASE BINARY TABLE_NAME WHEN 'u_hero' THEN 1 WHEN 'u_item' THEN 2 WHEN 'u_store' THEN 3 WHEN 'u_store_item' THEN 4 WHEN 'u_store_hench_1' THEN 5 WHEN 'u_hench_1' THEN 6 END,BINARY TABLE_TYPE='BASE TABLE' FROM information_schema.TABLES WHERE BINARY TABLE_SCHEMA='gamedata' AND BINARY TABLE_NAME IN ('u_hero','u_item','u_store','u_store_item','u_store_hench_1','u_hench_1') LIMIT 7;",
+    "SELECT CASE WHEN BINARY TABLE_NAME='u_hero' AND BINARY COLUMN_NAME='id_idx' THEN 101 WHEN BINARY TABLE_NAME='u_hero' AND BINARY COLUMN_NAME='hero_order' THEN 102 WHEN BINARY TABLE_NAME='u_hero' AND BINARY COLUMN_NAME='hero_type' THEN 103 WHEN BINARY TABLE_NAME='u_hero' AND BINARY COLUMN_NAME='serial' THEN 104 WHEN BINARY TABLE_NAME='u_hero' AND BINARY COLUMN_NAME='name' THEN 105 WHEN BINARY TABLE_NAME='u_hero' AND BINARY COLUMN_NAME='gold' THEN 106 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='id_idx' THEN 201 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='hero_order' THEN 202 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='serial' THEN 203 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='item_idx' THEN 204 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='socket_type' THEN 205 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='socket_num' THEN 206 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='count' THEN 207 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='opt' THEN 208 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='opt_level' THEN 209 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='duration' THEN 210 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='synergy' THEN 211 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='synergy_level' THEN 212 END,ORDINAL_POSITION,CASE DATA_TYPE WHEN 'tinyint' THEN 1 WHEN 'smallint' THEN 2 WHEN 'mediumint' THEN 3 WHEN 'int' THEN 4 WHEN 'bigint' THEN 5 WHEN 'datetime' THEN 6 WHEN 'timestamp' THEN 7 WHEN 'char' THEN 8 WHEN 'varchar' THEN 9 ELSE 0 END,(COLUMN_TYPE LIKE '%unsigned%'),(IS_NULLABLE='YES') FROM information_schema.COLUMNS WHERE (BINARY TABLE_SCHEMA='gamedata' AND BINARY TABLE_NAME='u_hero' AND BINARY COLUMN_NAME IN ('id_idx','hero_order','hero_type','serial','name','gold')) OR (BINARY TABLE_SCHEMA='gamedata' AND BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME IN ('id_idx','hero_order','serial','item_idx','socket_type','socket_num','count','opt','opt_level','duration','synergy','synergy_level')) LIMIT 19;",
+    "SELECT CASE WHEN BINARY TABLE_NAME='u_store' AND BINARY COLUMN_NAME='id_idx' THEN 301 WHEN BINARY TABLE_NAME='u_store' AND BINARY COLUMN_NAME='store_gold' THEN 302 WHEN BINARY TABLE_NAME='u_store' AND BINARY COLUMN_NAME='store_state' THEN 303 WHEN BINARY TABLE_NAME='u_store_item' AND BINARY COLUMN_NAME='id_idx' THEN 401 WHEN BINARY TABLE_NAME='u_store_hench_1' AND BINARY COLUMN_NAME='id_idx' THEN 501 END,ORDINAL_POSITION,CASE DATA_TYPE WHEN 'tinyint' THEN 1 WHEN 'smallint' THEN 2 WHEN 'mediumint' THEN 3 WHEN 'int' THEN 4 WHEN 'bigint' THEN 5 WHEN 'datetime' THEN 6 WHEN 'timestamp' THEN 7 WHEN 'char' THEN 8 WHEN 'varchar' THEN 9 ELSE 0 END,(COLUMN_TYPE LIKE '%unsigned%'),(IS_NULLABLE='YES') FROM information_schema.COLUMNS WHERE (BINARY TABLE_SCHEMA='gamedata' AND BINARY TABLE_NAME='u_store' AND BINARY COLUMN_NAME IN ('id_idx','store_gold','store_state')) OR (BINARY TABLE_SCHEMA='gamedata' AND BINARY TABLE_NAME='u_store_item' AND BINARY COLUMN_NAME IN ('id_idx')) OR (BINARY TABLE_SCHEMA='gamedata' AND BINARY TABLE_NAME='u_store_hench_1' AND BINARY COLUMN_NAME IN ('id_idx')) LIMIT 6;",
+    "SELECT CASE WHEN BINARY TABLE_NAME='u_hench_1' AND BINARY COLUMN_NAME='id_idx' THEN 601 WHEN BINARY TABLE_NAME='u_hench_1' AND BINARY COLUMN_NAME='hero_order' THEN 602 WHEN BINARY TABLE_NAME='u_hench_1' AND BINARY COLUMN_NAME='serial' THEN 603 WHEN BINARY TABLE_NAME='u_hench_1' AND BINARY COLUMN_NAME='position' THEN 604 WHEN BINARY TABLE_NAME='u_hench_1' AND BINARY COLUMN_NAME='hench_order' THEN 605 WHEN BINARY TABLE_NAME='u_hench_1' AND BINARY COLUMN_NAME='monster_type' THEN 606 END,ORDINAL_POSITION,CASE DATA_TYPE WHEN 'tinyint' THEN 1 WHEN 'smallint' THEN 2 WHEN 'mediumint' THEN 3 WHEN 'int' THEN 4 WHEN 'bigint' THEN 5 WHEN 'datetime' THEN 6 WHEN 'timestamp' THEN 7 WHEN 'char' THEN 8 WHEN 'varchar' THEN 9 ELSE 0 END,(COLUMN_TYPE LIKE '%unsigned%'),(IS_NULLABLE='YES') FROM information_schema.COLUMNS WHERE (BINARY TABLE_SCHEMA='gamedata' AND BINARY TABLE_NAME='u_hench_1' AND BINARY COLUMN_NAME IN ('id_idx','hero_order','serial','position','hench_order','monster_type')) LIMIT 7;",
+    "SELECT 4750,COUNT(*),COUNT(DISTINCT id_idx),SUM(id_idx IS NULL OR id_idx<=0 OR id_idx>4294967295),COUNT(DISTINCT serial),MIN(serial),MIN(hero_order),MIN(hero_type),MIN(MOD(id_idx,10)=1) FROM (SELECT id_idx,serial,hero_order,hero_type FROM gamedata.u_hero WHERE BINARY name=BINARY '1707120702' AND hero_order=2 AND hero_type=0 LIMIT 2) fixed_identity;",
+    "SELECT serial,hero_order,hero_type,gold FROM gamedata.u_hero WHERE BINARY name=BINARY '1707120702' AND hero_order=2 AND hero_type=0 LIMIT 2;",
+    "SELECT store_gold,store_state FROM gamedata.u_store WHERE id_idx=(SELECT id_idx FROM gamedata.u_hero WHERE BINARY name=BINARY '1707120702' AND hero_order=2 AND hero_type=0) LIMIT 2;",
+    "SELECT serial,item_idx,socket_type,socket_num,count,opt,opt_level,duration,synergy,synergy_level FROM gamedata.u_item WHERE id_idx=(SELECT id_idx FROM gamedata.u_hero WHERE BINARY name=BINARY '1707120702' AND hero_order=2 AND hero_type=0) AND hero_order=2 ORDER BY socket_type,socket_num,serial LIMIT 14;",
+    "SELECT serial,position,hench_order,monster_type FROM gamedata.u_hench_1 WHERE id_idx=(SELECT id_idx FROM gamedata.u_hero WHERE BINARY name=BINARY '1707120702' AND hero_order=2 AND hero_type=0) AND hero_order=2 ORDER BY position,hench_order,serial LIMIT 7;",
+    "SELECT 1,COUNT(*) FROM gamedata.u_store_item WHERE id_idx=(SELECT id_idx FROM gamedata.u_hero WHERE BINARY name=BINARY '1707120702' AND hero_order=2 AND hero_type=0) UNION ALL SELECT 2,COUNT(*) FROM gamedata.u_store_hench_1 WHERE id_idx=(SELECT id_idx FROM gamedata.u_hero WHERE BINARY name=BINARY '1707120702' AND hero_order=2 AND hero_type=0) LIMIT 2;",
+    "SELECT 4750,COUNT(*),COUNT(DISTINCT id_idx),SUM(id_idx IS NULL OR id_idx<=0 OR id_idx>4294967295),COUNT(DISTINCT serial),MIN(serial),MIN(hero_order),MIN(hero_type),MIN(MOD(id_idx,10)=1) FROM (SELECT id_idx,serial,hero_order,hero_type FROM gamedata.u_hero WHERE BINARY name=BINARY '1707120702' AND hero_order=2 AND hero_type=0 LIMIT 2) fixed_identity;"
+  ],
+  "query_sha256": [
+    "d34aab34d6f4751e8ef570de99f992fa0dfab4d57b2ef6b56df6ffc3ee3da5c2",
+    "a92bdbf030805faa344e62476f6908b354f4a3abd34f30f19f4a06e677eb8f5a",
+    "e53623f7178b9f3a7dc28d5b716478d5d22df98854620c4e6bc359b3c95e485b",
+    "b15be5e0d897a53a7b298a5da3e5edeb0f4c6bb5778820809c51fe1bce79dba6",
+    "49700675e27b34a7fb7bb867d5c2ac3319bc1b4ea9e9242d376e7b533ad9f7ce",
+    "1b8cb2a85fb820df696ecf7c5deba759eee63a16fdca3e0404d456f3154b316f",
+    "fe01c3a726d9b7f132623e6b15526f343f10058421d91c8ac955b0fbd24b36eb",
+    "123189c910ab6b65c610e35554012546845ad58b2c5acbc8d1c7250425439d4e",
+    "12c41bba7c852cd5e525ed96fec6b4b4f9db012558a3b37512476a82d6787bad",
+    "1a64add85a4c7a46b48d1d525781153140582a168fd891d5cbc3dbf08cd10efd",
+    "49700675e27b34a7fb7bb867d5c2ac3319bc1b4ea9e9242d376e7b533ad9f7ce"
+  ],
+  "dispatch_may_have_executed": true,
+  "console_sessions_started": 1,
+  "console_completed_steps": 11,
+  "console_logged_out": true,
+  "inspection_complete": true,
+  "observation_provisional": false,
+  "source_hashes_stable": true,
+  "root_action_required": false,
+  "limits": [
+    "Selected fields only; no full growth/raw pet records, atomic snapshot, save barrier or crash durability.",
+    "Fixed name/slot/type resolves account internally; unique character serial and owner shard gate asset reads.",
+    "Thirteen pocket gameplay fields, empty equipment, wallet, shared-account GP/capacity and empty stores.",
+    "Six pet locations/resources/permanent serials compared with actual T541; no wire serial binding.",
+    "Item serials are observations, including zero/repeats; no permanent item-serial continuity claim.",
+    "Warehouse expectation is T552 actual F8, not a new directory observation by the later purchase.",
+    "Root lease/stopped gateway are attestations, not locks/process checks; root checks ports/processes.",
+    "One console/fixed SELECTs/zero retries; no mutation, game, HTTP or process discovery.",
+    "Incomplete results/unknown logout remain provisional and require root action; never resend SQL."
+  ],
+  "expected": {
+    "gold": 4100,
+    "inventory": [
+      {
+        "slot": 0,
+        "item": 8326,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 10800,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 1,
+        "item": 8593,
+        "count": 99,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 2,
+        "item": 8115,
+        "count": 10,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 3,
+        "item": 5904,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 4,
+        "item": 5905,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 5,
+        "item": 5906,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 6,
+        "item": 5907,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 7,
+        "item": 5908,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 8,
+        "item": 5908,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 9,
+        "item": 5909,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 10,
+        "item": 5909,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 11,
+        "item": 5910,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 12,
+        "item": 3704,
+        "count": 3,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      }
+    ],
+    "pets": [
+      {
+        "storage": 1,
+        "slot": 0,
+        "resource": 208
+      },
+      {
+        "storage": 1,
+        "slot": 1,
+        "resource": 208
+      },
+      {
+        "storage": 1,
+        "slot": 2,
+        "resource": 208
+      },
+      {
+        "storage": 1,
+        "slot": 3,
+        "resource": 341
+      },
+      {
+        "storage": 1,
+        "slot": 4,
+        "resource": 327
+      },
+      {
+        "storage": 1,
+        "slot": 5,
+        "resource": 278
+      }
+    ],
+    "snapshot_epoch": 155,
+    "report_source_commit": "dbca784ebdb58a9390b978ce13f33186cd84ab0d",
+    "stored_gold": 4199989900,
+    "store_state": 5,
+    "historical_pets": [
+      {
+        "serial": "7716543578150952967",
+        "storage": 1,
+        "slot": 0,
+        "resource": 208
+      },
+      {
+        "serial": "7716543578150952968",
+        "storage": 1,
+        "slot": 1,
+        "resource": 208
+      },
+      {
+        "serial": "7716543578150952969",
+        "storage": 1,
+        "slot": 2,
+        "resource": 208
+      },
+      {
+        "serial": "7716543578150952970",
+        "storage": 1,
+        "slot": 3,
+        "resource": 341
+      },
+      {
+        "serial": "7716543578150952971",
+        "storage": 1,
+        "slot": 4,
+        "resource": 327
+      },
+      {
+        "serial": "7716543578150952972",
+        "storage": 1,
+        "slot": 5,
+        "resource": 278
+      }
+    ]
+  },
+  "observed_start_utc": "2026-12-07T21:38:20.964773+00:00",
+  "registry_before": {
+    "epoch_high_water": 156,
+    "epoch_state": "ready",
+    "sha256": "faab93048720fc3150a537c33dfb5770891e7be3b892c82811dbff82d95ee5dd"
+  },
+  "local_guard_samples": [
+    {
+      "registry": {
+        "epoch_high_water": 156,
+        "epoch_state": "ready",
+        "sha256": "faab93048720fc3150a537c33dfb5770891e7be3b892c82811dbff82d95ee5dd"
+      },
+      "offline_sha256": "d4f6921d834cefd6ee42240f0d2ef6c799383d2c1086d2472ebb23ccf17c5ecb",
+      "lease_sha256": "06bc1efc0d59c0cf2275d0e0eafa4933ee8e2df6e9909428b8d09beb8fcdec62",
+      "checked_utc": "2026-12-07T21:38:21.351094+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 156,
+        "epoch_state": "ready",
+        "sha256": "faab93048720fc3150a537c33dfb5770891e7be3b892c82811dbff82d95ee5dd"
+      },
+      "offline_sha256": "d4f6921d834cefd6ee42240f0d2ef6c799383d2c1086d2472ebb23ccf17c5ecb",
+      "lease_sha256": "06bc1efc0d59c0cf2275d0e0eafa4933ee8e2df6e9909428b8d09beb8fcdec62",
+      "checked_utc": "2026-12-07T21:38:22.686717+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 156,
+        "epoch_state": "ready",
+        "sha256": "faab93048720fc3150a537c33dfb5770891e7be3b892c82811dbff82d95ee5dd"
+      },
+      "offline_sha256": "d4f6921d834cefd6ee42240f0d2ef6c799383d2c1086d2472ebb23ccf17c5ecb",
+      "lease_sha256": "06bc1efc0d59c0cf2275d0e0eafa4933ee8e2df6e9909428b8d09beb8fcdec62",
+      "checked_utc": "2026-12-07T21:38:24.134112+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 156,
+        "epoch_state": "ready",
+        "sha256": "faab93048720fc3150a537c33dfb5770891e7be3b892c82811dbff82d95ee5dd"
+      },
+      "offline_sha256": "d4f6921d834cefd6ee42240f0d2ef6c799383d2c1086d2472ebb23ccf17c5ecb",
+      "lease_sha256": "06bc1efc0d59c0cf2275d0e0eafa4933ee8e2df6e9909428b8d09beb8fcdec62",
+      "checked_utc": "2026-12-07T21:38:25.099120+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 156,
+        "epoch_state": "ready",
+        "sha256": "faab93048720fc3150a537c33dfb5770891e7be3b892c82811dbff82d95ee5dd"
+      },
+      "offline_sha256": "d4f6921d834cefd6ee42240f0d2ef6c799383d2c1086d2472ebb23ccf17c5ecb",
+      "lease_sha256": "06bc1efc0d59c0cf2275d0e0eafa4933ee8e2df6e9909428b8d09beb8fcdec62",
+      "checked_utc": "2026-12-07T21:38:26.054123+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 156,
+        "epoch_state": "ready",
+        "sha256": "faab93048720fc3150a537c33dfb5770891e7be3b892c82811dbff82d95ee5dd"
+      },
+      "offline_sha256": "d4f6921d834cefd6ee42240f0d2ef6c799383d2c1086d2472ebb23ccf17c5ecb",
+      "lease_sha256": "06bc1efc0d59c0cf2275d0e0eafa4933ee8e2df6e9909428b8d09beb8fcdec62",
+      "checked_utc": "2026-12-07T21:38:26.717171+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 156,
+        "epoch_state": "ready",
+        "sha256": "faab93048720fc3150a537c33dfb5770891e7be3b892c82811dbff82d95ee5dd"
+      },
+      "offline_sha256": "d4f6921d834cefd6ee42240f0d2ef6c799383d2c1086d2472ebb23ccf17c5ecb",
+      "lease_sha256": "06bc1efc0d59c0cf2275d0e0eafa4933ee8e2df6e9909428b8d09beb8fcdec62",
+      "checked_utc": "2026-12-07T21:38:27.257855+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 156,
+        "epoch_state": "ready",
+        "sha256": "faab93048720fc3150a537c33dfb5770891e7be3b892c82811dbff82d95ee5dd"
+      },
+      "offline_sha256": "d4f6921d834cefd6ee42240f0d2ef6c799383d2c1086d2472ebb23ccf17c5ecb",
+      "lease_sha256": "06bc1efc0d59c0cf2275d0e0eafa4933ee8e2df6e9909428b8d09beb8fcdec62",
+      "checked_utc": "2026-12-07T21:38:27.821920+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 156,
+        "epoch_state": "ready",
+        "sha256": "faab93048720fc3150a537c33dfb5770891e7be3b892c82811dbff82d95ee5dd"
+      },
+      "offline_sha256": "d4f6921d834cefd6ee42240f0d2ef6c799383d2c1086d2472ebb23ccf17c5ecb",
+      "lease_sha256": "06bc1efc0d59c0cf2275d0e0eafa4933ee8e2df6e9909428b8d09beb8fcdec62",
+      "checked_utc": "2026-12-07T21:38:28.437359+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 156,
+        "epoch_state": "ready",
+        "sha256": "faab93048720fc3150a537c33dfb5770891e7be3b892c82811dbff82d95ee5dd"
+      },
+      "offline_sha256": "d4f6921d834cefd6ee42240f0d2ef6c799383d2c1086d2472ebb23ccf17c5ecb",
+      "lease_sha256": "06bc1efc0d59c0cf2275d0e0eafa4933ee8e2df6e9909428b8d09beb8fcdec62",
+      "checked_utc": "2026-12-07T21:38:29.038251+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 156,
+        "epoch_state": "ready",
+        "sha256": "faab93048720fc3150a537c33dfb5770891e7be3b892c82811dbff82d95ee5dd"
+      },
+      "offline_sha256": "d4f6921d834cefd6ee42240f0d2ef6c799383d2c1086d2472ebb23ccf17c5ecb",
+      "lease_sha256": "06bc1efc0d59c0cf2275d0e0eafa4933ee8e2df6e9909428b8d09beb8fcdec62",
+      "checked_utc": "2026-12-07T21:38:29.721916+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 156,
+        "epoch_state": "ready",
+        "sha256": "faab93048720fc3150a537c33dfb5770891e7be3b892c82811dbff82d95ee5dd"
+      },
+      "offline_sha256": "d4f6921d834cefd6ee42240f0d2ef6c799383d2c1086d2472ebb23ccf17c5ecb",
+      "lease_sha256": "06bc1efc0d59c0cf2275d0e0eafa4933ee8e2df6e9909428b8d09beb8fcdec62",
+      "checked_utc": "2026-12-07T21:38:30.360739+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 156,
+        "epoch_state": "ready",
+        "sha256": "faab93048720fc3150a537c33dfb5770891e7be3b892c82811dbff82d95ee5dd"
+      },
+      "offline_sha256": "d4f6921d834cefd6ee42240f0d2ef6c799383d2c1086d2472ebb23ccf17c5ecb",
+      "lease_sha256": "06bc1efc0d59c0cf2275d0e0eafa4933ee8e2df6e9909428b8d09beb8fcdec62",
+      "checked_utc": "2026-12-07T21:38:31.960887+00:00"
+    }
+  ],
+  "step_observations": {
+    "tables": {
+      "result_frame": "complete",
+      "row_count": 6,
+      "rows": [
+        [
+          6,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "role_schema": {
+      "result_frame": "complete",
+      "row_count": 18,
+      "rows": [
+        [
+          101,
+          1,
+          4,
+          1,
+          0
+        ],
+        [
+          102,
+          2,
+          1,
+          1,
+          0
+        ],
+        [
+          104,
+          3,
+          5,
+          1,
+          0
+        ],
+        [
+          105,
+          5,
+          9,
+          0,
+          0
+        ],
+        [
+          103,
+          6,
+          1,
+          1,
+          0
+        ],
+        [
+          106,
+          13,
+          4,
+          1,
+          0
+        ],
+        [
+          201,
+          1,
+          4,
+          1,
+          0
+        ],
+        [
+          202,
+          2,
+          1,
+          1,
+          0
+        ],
+        [
+          203,
+          3,
+          5,
+          1,
+          0
+        ],
+        [
+          204,
+          4,
+          4,
+          1,
+          0
+        ],
+        [
+          205,
+          5,
+          1,
+          1,
+          0
+        ],
+        [
+          206,
+          6,
+          1,
+          1,
+          0
+        ],
+        [
+          207,
+          7,
+          2,
+          1,
+          0
+        ],
+        [
+          208,
+          8,
+          1,
+          1,
+          0
+        ],
+        [
+          209,
+          9,
+          1,
+          1,
+          0
+        ],
+        [
+          210,
+          10,
+          4,
+          1,
+          1
+        ],
+        [
+          211,
+          12,
+          1,
+          1,
+          1
+        ],
+        [
+          212,
+          13,
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    "store_schema": {
+      "result_frame": "complete",
+      "row_count": 5,
+      "rows": [
+        [
+          301,
+          1,
+          4,
+          1,
+          0
+        ],
+        [
+          302,
+          2,
+          4,
+          1,
+          0
+        ],
+        [
+          303,
+          3,
+          1,
+          1,
+          0
+        ],
+        [
+          501,
+          1,
+          4,
+          1,
+          0
+        ],
+        [
+          401,
+          1,
+          4,
+          1,
+          0
+        ]
+      ]
+    },
+    "pet_schema": {
+      "result_frame": "complete",
+      "row_count": 6,
+      "rows": [
+        [
+          601,
+          1,
+          4,
+          1,
+          0
+        ],
+        [
+          602,
+          2,
+          1,
+          1,
+          0
+        ],
+        [
+          603,
+          3,
+          5,
+          1,
+          0
+        ],
+        [
+          604,
+          4,
+          1,
+          1,
+          0
+        ],
+        [
+          605,
+          5,
+          1,
+          1,
+          0
+        ],
+        [
+          606,
+          6,
+          2,
+          1,
+          0
+        ]
+      ]
+    },
+    "identity_before": {
+      "result_frame": "complete",
+      "row_count": 1,
+      "rows": [
+        [
+          4750,
+          1,
+          1,
+          0,
+          1,
+          "7716523971272904706",
+          2,
+          0,
+          1
+        ]
+      ]
+    },
+    "hero": {
+      "result_frame": "complete",
+      "row_count": 1,
+      "rows": [
+        [
+          "7716523971272904706",
+          2,
+          0,
+          4100
+        ]
+      ]
+    },
+    "store": {
+      "result_frame": "complete",
+      "row_count": 1,
+      "rows": [
+        [
+          4199989900,
+          5
+        ]
+      ]
+    },
+    "bag": {
+      "result_frame": "complete",
+      "row_count": 13,
+      "rows": [
+        [
+          "7716543578150952973",
+          8326,
+          0,
+          0,
+          1,
+          0,
+          0,
+          10800,
+          0,
+          0
+        ],
+        [
+          "0",
+          8593,
+          0,
+          1,
+          99,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "0",
+          8115,
+          0,
+          2,
+          10,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "7716543578150952974",
+          5904,
+          0,
+          3,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "7716543578150952975",
+          5905,
+          0,
+          4,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "7716543578150952976",
+          5906,
+          0,
+          5,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "7716543578150952977",
+          5907,
+          0,
+          6,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "7716543578150952978",
+          5908,
+          0,
+          7,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "7716543578150952979",
+          5908,
+          0,
+          8,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "7716543578150952980",
+          5909,
+          0,
+          9,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "7716543578150952981",
+          5909,
+          0,
+          10,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "7716543578150952982",
+          5910,
+          0,
+          11,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          "0",
+          3704,
+          0,
+          12,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "pets": {
+      "result_frame": "complete",
+      "row_count": 6,
+      "rows": [
+        [
+          "7716543578150952967",
+          1,
+          0,
+          208
+        ],
+        [
+          "7716543578150952968",
+          1,
+          1,
+          208
+        ],
+        [
+          "7716543578150952969",
+          1,
+          2,
+          208
+        ],
+        [
+          "7716543578150952970",
+          1,
+          3,
+          341
+        ],
+        [
+          "7716543578150952971",
+          1,
+          4,
+          327
+        ],
+        [
+          "7716543578150952972",
+          1,
+          5,
+          278
+        ]
+      ]
+    },
+    "empty_stores": {
+      "result_frame": "complete",
+      "row_count": 2,
+      "rows": [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ]
+    },
+    "identity_after": {
+      "result_frame": "complete",
+      "row_count": 1,
+      "rows": [
+        [
+          4750,
+          1,
+          1,
+          0,
+          1,
+          "7716523971272904706",
+          2,
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "comparison": {
+    "selected_fields_match": true,
+    "character": {
+      "name": "1707120702",
+      "slot": 2,
+      "type": 0,
+      "serial": "7716523971272904706",
+      "gold": 4100
+    },
+    "stored_gold": 4199989900,
+    "store_state": 5,
+    "inventory": [
+      {
+        "serial": "7716543578150952973",
+        "slot": 0,
+        "item": 8326,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 10800,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "serial": "0",
+        "slot": 1,
+        "item": 8593,
+        "count": 99,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "serial": "0",
+        "slot": 2,
+        "item": 8115,
+        "count": 10,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "serial": "7716543578150952974",
+        "slot": 3,
+        "item": 5904,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "serial": "7716543578150952975",
+        "slot": 4,
+        "item": 5905,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "serial": "7716543578150952976",
+        "slot": 5,
+        "item": 5906,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "serial": "7716543578150952977",
+        "slot": 6,
+        "item": 5907,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "serial": "7716543578150952978",
+        "slot": 7,
+        "item": 5908,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "serial": "7716543578150952979",
+        "slot": 8,
+        "item": 5908,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "serial": "7716543578150952980",
+        "slot": 9,
+        "item": 5909,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "serial": "7716543578150952981",
+        "slot": 10,
+        "item": 5909,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "serial": "7716543578150952982",
+        "slot": 11,
+        "item": 5910,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "serial": "0",
+        "slot": 12,
+        "item": 3704,
+        "count": 3,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      }
+    ],
+    "pets": [
+      {
+        "serial": "7716543578150952967",
+        "storage": 1,
+        "slot": 0,
+        "resource": 208
+      },
+      {
+        "serial": "7716543578150952968",
+        "storage": 1,
+        "slot": 1,
+        "resource": 208
+      },
+      {
+        "serial": "7716543578150952969",
+        "storage": 1,
+        "slot": 2,
+        "resource": 208
+      },
+      {
+        "serial": "7716543578150952970",
+        "storage": 1,
+        "slot": 3,
+        "resource": 341
+      },
+      {
+        "serial": "7716543578150952971",
+        "storage": 1,
+        "slot": 4,
+        "resource": 327
+      },
+      {
+        "serial": "7716543578150952972",
+        "storage": 1,
+        "slot": 5,
+        "resource": 278
+      }
+    ],
+    "warehouse_items_empty": true,
+    "warehouse_pets_empty": true,
+    "warehouse_expectation_source": "docs/evidence/t552-ordinary-purchase-live-02/report.json",
+    "item_serials_observed_not_pinned": true
+  },
+  "source_sha256_end": {
+    "docs/evidence/t541-pet-withdraw-save-01.json": "34c70a22dbcbc20c4d53da560207a78c13d87e6367e9d180509e42dd40f05e58",
+    "docs/evidence/t541-root-verification.json": "55cda2ec18f3c445136aa871b8b6b8874025a6711e98fbc165a9b41ab0483144",
+    "docs/evidence/t552-ordinary-purchase-live-02/report.json": "832260de7c4239badd00117562d613f2bb8e81cffdf9b85242dffe3d2d7b3092",
+    "docs/evidence/t552-root-verification-02.json": "5a01a84f9e3eaafe0a2253212957dc1370372e2e805641d41a70c23a4de5e146",
+    "docs/tasks/T554-stack-purchase-save.md": "d9b7845a8387e7cde9ff66fb161499e4382aff501417f479004908d95aaf038e",
+    "gateway/durable_json_store.py": "db9678bd5f076eb911924a323f26f5d73a183e060997c73e7b718e852f80447d",
+    "gateway/entry.py": "7bb47f7e31fc409809e1bd2f373c0db6438138f8ec1af5d54c73cd674d008285",
+    "gateway/npc.py": "a78a94dfd1ccc5fece3f6e3f14320f383ff60205f3072e56106bc394d95d6e32",
+    "gateway/pet_view.py": "77fe15c5943c3ef9b1bf479d13137cf258772c1dc76555271354941193ba0e63",
+    "gateway/skill_effects.py": "9d9719c72a06063596495660fa0c957c8b0c862e223ee7d46a7a83b8be370150",
+    "gateway/starter_reward_journal.py": "26a107f4884caf50a759ce312658f2334af460ec2503aa7d1c385672d41b37b9",
+    "gateway/starter_reward_manifest.py": "0f5ee97c3eebc7c0af36979fcf3f413a3e9a1f3e825761a52adaa81e5aeaf58c",
+    "gateway/starter_reward_registry.py": "60209afa1cfb493c2fcdfc54806843eab1d2f399e2b5dbbf749e99eeedad2e92",
+    "gateway/starter_reward_snapshot.py": "da1c4c23fbe2758fcb0caee7247014f4603d504e11d6f0f32b8b337d4feb844d",
+    "tests/unit/test_ordinary_purchase_configuration.py": "aa58b36080f12413df27b8089735538c485e8d42400ab3bf122ef70500b355bd",
+    "tests/unit/test_stack_purchase_save_driver.py": "9ea56d1d6e7329087bfc87f8dce50a0aa68fbc04639d1b55bbb17c85a3843a50",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_ordinary_purchase_configuration.py": "6ff73397e56f653aca7c22ca416d2deefbef92a12b764b32fad5369beaf31a4f",
+    "tools/check_stack_purchase_save.py": "c4ce60e9d3b2fbc0f3488485cf94352b71d08c39ab16fd878373b427e130e04e",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_storage_configuration.py": "3731cf83d2a33d85e3c8893ac2ac1b26f51c752e2827612c4a01cf46bccae26c",
+    "tools/check_storage_save.py": "fe93953bfaea33a6f6aa0e3349565e6ac315179e67874c3ff3f391b6bb43a051",
+    "tools/research_item_duration.py": "a3ba87303d070977dcc2d879ad3eeca551e4ebdbf90fdd9ea31a5e80de93eb34",
+    "tools/starter_reward_save_model.py": "e35105940689fd4e7afeb771e0dcccb39e49e470f9019a3fba42a01d3f565861",
+    "tools/storage_pet_save_model.py": "2847ff67fcb19cded87c53fcc4249f6f86fa5de38e36c6eb48deef8eca93a2dc",
+    "tools/storage_save_model.py": "d291f9a831a963b37cccde9dde3b543f2e302a2a57a2fd47f4f51dd739fc3fbe",
+    "tools/storage_stack_save_model.py": "65f09f5d89477342787e0aba88cbca150e72a3039dc6402412dc97dfa8711efd"
+  },
+  "observed_end_utc": "2026-12-07T21:38:31.960951+00:00"
+}
