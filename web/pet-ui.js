@@ -3,7 +3,7 @@
 const copy = value => JSON.parse(JSON.stringify(value));
 const equal = (a,b) => JSON.stringify(a)===JSON.stringify(b);
 const terminal = new Set(['confirmed','rejected','conflict','unconfirmed']);
-const actions = {pet_summon:'召唤',pet_recall:'收回'};
+const actions = {pet_summon:'召唤',pet_recall:'收回',pet_pocket_move:'口袋移动／交换'};
 const labels = {pending:'等待服务器完整确认{action}；发送后无法撤销。',confirmed:'服务器已确认{action}。',rejected:'服务器拒绝了本次{action}。',conflict:'{action}状态发生冲突，请同步后核对。',unconfirmed:'{action}结果未确认，请同步当前宠物状态；不会自动重发。'};
 class PetUI {
  constructor(view){
@@ -14,13 +14,25 @@ class PetUI {
   this.el('pet-summon-confirm').onclick=()=>this.submit();
   this.el('pet-recall-source').onchange=()=>this.select('pet_recall');
   this.el('pet-recall-confirm').onclick=()=>this.submit('pet_recall');
-  for(const kind of ['summon','recall'])this.el(`pet-${kind}-cancel`).onclick=()=>{this.selection=null;this.message=this.busy?'已关闭选择，已发送的宠物操作仍等待服务器结果。':'已取消选择，未发送请求。';this.paint()};
+  this.el('pet-move-source').onchange=()=>this.select('pet_pocket_move');
+  this.el('pet-move-target').onchange=()=>this.select('pet_pocket_move');
+  this.el('pet-move-confirm').onclick=()=>this.submit('pet_pocket_move');
+  for(const kind of ['summon','recall','move'])this.el(`pet-${kind}-cancel`).onclick=()=>{this.selection=null;this.message=this.busy?'已关闭选择，已发送的宠物操作仍等待服务器结果。':'已取消选择，未发送请求。';this.paint()};
   this.paint();
  }
  get busy(){return this.sending||['pending','conflict','unconfirmed'].includes(this.world?.pet_operation?.status)}
  current(c){return this.world===c.world&&this.v.live.epoch===c.epoch&&this.v.live.generation===c.stream}
  sourceSupported(p){return p?.storage===1&&Number.isInteger(p.slot)&&p.slot>=0&&p.slot<20&&Number.isSafeInteger(p.generation)&&p.generation>0&&p.variant===0&&Number.isInteger(p.equipment_slots)&&p.equipment_slots>=0&&p.equipment_slots<=3&&Number.isInteger(p.hp)&&p.hp>0&&p.status!==1}
  recallSupported(p){return p?.storage===0&&Number.isInteger(p.slot)&&p.slot>=0&&p.slot<3&&Number.isSafeInteger(p.generation)&&p.generation>0&&[0,1].includes(p.variant)&&Number.isInteger(p.equipment_slots)&&p.equipment_slots>=0&&p.equipment_slots<=3}
+ moveSupported(p){
+  return p?.storage===1&&Number.isInteger(p.slot)&&p.slot>=0&&p.slot<20&&Number.isSafeInteger(p.generation)&&p.generation>0&&[0,1].includes(p.variant)&&Number.isInteger(p.equipment_slots)&&p.equipment_slots>=0&&p.equipment_slots<=3&&p.provenance==='packet'&&p.projection_revision===0&&p.stats_current===true&&p.origin?.storage===1&&p.origin.slot===p.slot&&typeof p.origin.record_hex==='string'&&/^[0-9a-f]{240}$/i.test(p.origin.record_hex)&&p.record_hex===p.origin.record_hex;
+ }
+ moveDistinct(a,b){
+  // Same non-time bytes cannot distinguish a swap from a failed refresh.
+  const key=p=>{const hex=p.origin.record_hex.toLowerCase();return hex.slice(4,184)+hex.slice(200,208)+hex.slice(216,220)+hex.slice(228,232)};
+  return key(a)!==key(b);
+ }
+ movePair(source,target,slot){return this.moveSupported(source)&&source.slot!==slot&&(!target||(this.moveSupported(target)&&target.slot===slot&&this.moveDistinct(source,target)))}
  firstPocket(){for(let slot=0;slot<20;slot++)if(!this.world?.pets?.[`1:${slot}`])return slot;return null}
  gate(){
   const w=this.world,p=w?.player;
@@ -33,11 +45,20 @@ class PetUI {
  validSelection(){
   const s=this.selection;
   if(!s||!this.current(s))return false;
+  if(s.kind==='pet_pocket_move')return this.movePair(s.source,s.target,s.targetSlot)&&equal(this.world.pets?.[`1:${s.source.slot}`],s.source)&&equal(this.world.pets?.[`1:${s.targetSlot}`]??null,s.target);
   if(s.kind==='pet_recall')return this.recallSupported(s.source)&&s.source.slot===s.active&&equal(this.world.pets?.[`0:${s.active}`],s.source)&&this.firstPocket()!==null;
   return this.sourceSupported(s.source)&&equal(this.world.pets?.[`1:${s.pocket}`],s.source)&&!this.world.pets?.[`0:${s.active}`];
  }
  select(kind='pet_summon'){
   if(this.gate())return;
+  if(kind==='pet_pocket_move'){
+   this.selection=null;const source=this.el('pet-move-source').value,target=this.el('pet-move-target').value;
+   if(/^(?:[0-9]|1[0-9])$/.test(source)&&/^(?:[0-9]|1[0-9])$/.test(target)){
+    const row=this.world.pets?.[`1:${source}`],targetSlot=Number(target),other=this.world.pets?.[`1:${target}`]??null;
+    if(row?.slot===Number(source)&&this.movePair(row,other,targetSlot))this.selection={kind,world:this.world,epoch:this.v.live.epoch,stream:this.v.live.generation,source:copy(row),target:copy(other),targetSlot};
+   }
+   this.message=this.selection?'请核对整只移动或双方交换预览，再确认。':'请选择不同的口袋槽；双方须有完整原始记录，不能只凭时效区分。';this.paint();return;
+  }
   if(kind==='pet_recall'){
    this.selection=null;const value=this.el('pet-recall-source').value,active=Number(value),row=this.world.pets?.[`0:${active}`],pocket=this.firstPocket();
    if(/^[0-2]$/.test(value)&&this.recallSupported(row)&&row.slot===active&&pocket!==null)this.selection={kind,world:this.world,epoch:this.v.live.epoch,stream:this.v.live.generation,pocket,active,source:copy(row)};
@@ -60,7 +81,7 @@ class PetUI {
    if(incoming)this.apply(incoming);
   }
   if(!keep)this.flight=null;
-  this.message='请选择宠物进行召唤或收回。';this.paint();
+  this.message='请选择宠物进行召唤、收回或口袋移动／交换。';this.paint();
  }
  clear(){this.world=null;this.selection=null;this.sending=false;this.flight=null;this.message='等待服务器同步';this.paint()}
  event(e){
@@ -73,12 +94,21 @@ class PetUI {
   this.paint();
  }
  apply(op){
-  if(!this.world||!op||typeof op!=='object'||Array.isArray(op)||typeof op.kind!=='string'||!Object.hasOwn(actions,op.kind)||!Number.isSafeInteger(op.epoch)||op.epoch<0||op.epoch!==this.v.live.epoch||typeof op.status!=='string'||!Object.hasOwn(labels,op.status)||typeof op.request_id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)||!Number.isInteger(op.pocket_slot)||op.pocket_slot<0||op.pocket_slot>19||!Number.isInteger(op.active_slot)||op.active_slot<0||op.active_slot>2||!Number.isSafeInteger(op.source_generation)||op.source_generation<=0)return false;
-  // Recall starts with a preview; the first server receipt fixes its destination.
-  const old=this.world.pet_operation,provisional=this.flight?.request_id===op.request_id&&!this.flight.receiptReceived;
-  if(this.flight?.request_id===op.request_id&&(this.flight.kind!==op.kind||this.flight.active!==op.active_slot||this.flight.source.generation!==op.source_generation))return false;
+  if(!this.world||!op||typeof op!=='object'||Array.isArray(op)||typeof op.kind!=='string'||!Object.hasOwn(actions,op.kind)||!Number.isSafeInteger(op.epoch)||op.epoch<0||op.epoch!==this.v.live.epoch||typeof op.status!=='string'||!Object.hasOwn(labels,op.status)||typeof op.request_id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)||!Number.isSafeInteger(op.source_generation)||op.source_generation<=0)return false;
+  const move=op.kind==='pet_pocket_move',slot=(n,max)=>Number.isInteger(n)&&n>=0&&n<max;
+  if(move){
+   if(!slot(op.source_slot,20)||!slot(op.target_slot,20)||op.source_slot===op.target_slot||!(op.target_generation===null||(Number.isSafeInteger(op.target_generation)&&op.target_generation>0))||op.status==='rejected'||Object.hasOwn(op,'pocket_slot')||Object.hasOwn(op,'active_slot'))return false;
+  }else if(!slot(op.pocket_slot,20)||!slot(op.active_slot,3)||['source_slot','target_slot','target_generation'].some(key=>Object.hasOwn(op,key)))return false;
+  // Recall's first server receipt fixes its preview destination. Move metadata
+  // is fixed at selection, including the target's generation (or empty null).
+  const old=this.world.pet_operation,flight=this.flight,provisional=flight?.request_id===op.request_id&&!flight.receiptReceived;
+  if(flight?.request_id===op.request_id){
+   if(flight.kind!==op.kind||flight.source.generation!==op.source_generation)return false;
+   if(move?(flight.source.slot!==op.source_slot||flight.targetSlot!==op.target_slot||(flight.target?.generation??null)!==op.target_generation):(flight.active!==op.active_slot||(op.kind==='pet_summon'&&flight.pocket!==op.pocket_slot)))return false;
+  }
   if(old?.request_id===op.request_id){
-   if(old.kind!==op.kind||old.active_slot!==op.active_slot||old.source_generation!==op.source_generation||(old.pocket_slot!==op.pocket_slot&&(op.kind==='pet_summon'||!provisional)))return false;
+   if(old.kind!==op.kind||old.source_generation!==op.source_generation)return false;
+   if(move?['source_slot','target_slot','target_generation'].some(key=>old[key]!==op[key]):(old.active_slot!==op.active_slot||(old.pocket_slot!==op.pocket_slot&&(op.kind==='pet_summon'||!provisional))))return false;
    if(terminal.has(old.status)){this.finishFlight(old);return true;}
   }
   if(this.flight?.request_id===op.request_id)this.flight.receiptReceived=true;
@@ -90,18 +120,20 @@ class PetUI {
   }
  }
  async submit(kind='pet_summon'){
-  if(this.gate()||!this.validSelection()||this.selection.kind!==kind){this.message='宠物或出战槽已变化，请重新选择。';this.paint();return}
-  const s=this.selection,id=crypto.randomUUID(),body={epoch:s.epoch,request_id:id,active_slot:s.active,expected_source:copy(s.source)};
+  if(this.gate()||!this.validSelection()||this.selection.kind!==kind){this.message='宠物或目标槽已变化，请重新选择。';this.paint();return}
+  const s=this.selection,id=crypto.randomUUID(),move=kind==='pet_pocket_move',body={epoch:s.epoch,request_id:id,expected_source:copy(s.source)};
+  if(move)Object.assign(body,{source_slot:s.source.slot,target_slot:s.targetSlot,expected_target:copy(s.target)});
+  else body.active_slot=s.active;
   if(kind==='pet_summon')Object.assign(body,{pocket_slot:s.pocket,expected_target:null});
   const previousOperation=this.world.pet_operation||null;
-  const pending={kind,request_id:id,pocket_slot:s.pocket,active_slot:s.active,source_generation:s.source.generation,epoch:s.epoch,status:'pending'};
+  const pending={kind,request_id:id,source_generation:s.source.generation,epoch:s.epoch,status:'pending',...(move?{source_slot:s.source.slot,target_slot:s.targetSlot,target_generation:s.target?.generation??null}:{pocket_slot:s.pocket,active_slot:s.active})};
   let refreshStarted=false;
   s.request_id=id;s.receiptReceived=false;
   this.flight=s;this.sending=true;this.world.pet_operation=pending;this.paint();
   try{
-   const result=await this.v.live.post(kind==='pet_recall'?'/api/pets/recall':'/api/pets/summon',body);
+   const result=await this.v.live.post(move?'/api/pets/move':kind==='pet_recall'?'/api/pets/recall':'/api/pets/summon',body);
    if(!this.current(s))return;
-   if(this.world.pet_operation?.request_id===id&&(result?.kind!==kind||result?.request_id!==id||(kind==='pet_summon'&&result?.pocket_slot!==s.pocket)||result?.active_slot!==s.active||result?.source_generation!==s.source.generation||!this.apply(result)))throw Error('Invalid pet operation receipt');
+   if(this.world.pet_operation?.request_id===id&&(result?.kind!==kind||result?.request_id!==id||!this.apply(result)))throw Error('Invalid pet operation receipt');
   }catch(error){
    if(!this.current(s)||this.world.pet_operation?.request_id!==id||terminal.has(this.world.pet_operation.status))return;
    if(error.serverRejected){this.world.pet_operation=previousOperation;this.message='网关未提交'+actions[kind]+'：'+error.message}
@@ -136,14 +168,28 @@ class PetUI {
   recall.replaceChildren(option('','请选择出战宠物'));
   for(let slot=0;slot<3;slot++){const p=this.world?.pets?.[`0:${slot}`];if(!p)continue;const o=option(String(slot),`出战槽 ${slot+1} · ${p.name||'宠物 #'+p.resource} · HP ${p.hp}/${p.max_hp}`);o.disabled=!this.recallSupported(p);recall.append(o)}
   recall.value=keepRecall;const pocket=this.firstPocket();recall.disabled=!!reason||pocket===null;
-  for(const action of ['summon','recall']){
-   this.el(`pet-${action}-confirm`).disabled=!!reason||!this.validSelection()||this.selection?.kind!==`pet_${action}`;
-   this.el(`pet-${action}-cancel`).disabled=this.selection?.kind!==`pet_${action}`;
+  const moveSource=this.el('pet-move-source'),moveTarget=this.el('pet-move-target'),keepMoveSource=moveSource.value,keepMoveTarget=moveTarget.value;
+  const petName=p=>p.name||'宠物 #'+p.resource;
+  moveSource.replaceChildren(option('','请选择源宠物'));
+  for(let slot=0;slot<20;slot++){const p=this.world?.pets?.[`1:${slot}`];if(!p)continue;const supported=this.moveSupported(p),o=option(String(slot),`槽 ${slot} · ${petName(p)} · HP ${p.hp}/${p.max_hp}${supported?'':' · 待完整记录'}`);o.disabled=!supported;moveSource.append(o)}
+  moveSource.value=keepMoveSource;
+  const selectedSource=this.world?.pets?.[`1:${moveSource.value}`];
+  moveTarget.replaceChildren(option('','请选择目标口袋槽'));
+  for(let slot=0;slot<20;slot++){const p=this.world?.pets?.[`1:${slot}`],o=option(String(slot),`槽 ${slot} · ${p?petName(p)+'（交换）':'空（整只移动）'}`);o.disabled=!this.movePair(selectedSource,p,slot);moveTarget.append(o)}
+  moveTarget.value=keepMoveTarget;moveSource.disabled=!!reason;moveTarget.disabled=!!reason||!this.moveSupported(selectedSource);
+  const choice=this.selection?.kind==='pet_pocket_move'&&this.validSelection()?this.selection:null;
+  this.el('pet-move-preview').textContent=choice?(choice.target?`交换双方：槽 ${choice.source.slot}「${petName(choice.source)}」→ 槽 ${choice.targetSlot}；槽 ${choice.targetSlot}「${petName(choice.target)}」→ 槽 ${choice.source.slot}。`:`整只移动：槽 ${choice.source.slot}「${petName(choice.source)}」→ 空口袋槽 ${choice.targetSlot}。`):'选择源与目标后显示整只移动或交换双方的预览；未确认不会发送。';
+  this.el('pet-move-confirm').textContent=choice?.target?'确认交换双方':'确认整只移动';
+  for(const action of ['summon','recall','move']){
+   const kind=action==='move'?'pet_pocket_move':`pet_${action}`;
+   this.el(`pet-${action}-confirm`).disabled=!!reason||!this.validSelection()||this.selection?.kind!==kind;
+   this.el(`pet-${action}-cancel`).disabled=this.selection?.kind!==kind;
   }
   const op=this.world?.pet_operation,operationLabel=Object.hasOwn(actions,op?.kind||'')?(labels[op.status]||'').replace('{action}',actions[op.kind]):'';
   const status=[operationLabel,reason,(!reason||/^(网关未提交|同步未完成)/.test(this.message))?this.message:''].filter(Boolean).join(' ');
   this.el('pet-summon-status').textContent=status;
   this.el('pet-recall-status').textContent=status;
+  this.el('pet-move-status').textContent=status;
   this.el('pet-recall-preview').textContent=this.world?.pets_snapshot_complete!==true?'等待口袋同步。':pocket===null?'口袋已满（20/20），无法收回。':`当前首空口袋槽 ${pocket}（预览）；实际位置由服务器决定，收到完整确认前不代表收回成功。`;
   window.gameplay?.paint();window.shopUI?.paint();window.npcUI?.paint();window.inventoryTransferUI?.paint();
  }
