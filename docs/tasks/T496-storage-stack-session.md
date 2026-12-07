@@ -1,0 +1,7 @@
+# T496 普通堆叠会话接线（root）
+
+基于T490的已核纯模型，StorageItemSession新增内部`_storage_stack_limit(item_id)`，默认None保留全部原单件/无同ID目的行为。可信host返回正整数时，初次预检及实际Connection写锁屏障各构建StackTransfer，冻结所用limit；写前重新读取profile，类型或值变化均不发送。HTTP字段不新增，客户端不能指定stack_limit。完整前像、共享锁、真实85/F8双域、拒绝/单证/恢复/历史规则不变，目标槽仍服务器选择。
+
+当前Standalone仍仅5904单件，未覆盖hook，没有新增实服入口。后续只在T494实际8115资格核验后由root启用，并与T495正常数量UI统一验收。capability约定原item_ids保留，可选stack_limits映射`{"8115":999}`，由服务端可信profile生成；前端不通过物品名/数量推断资格。
+
+新增3项会话专项：两方向/两顺序真实GameClient守卫与production codec、源精确减2/目的已有堆加2，完整双证与单次发送/同ID缓存；写锁中profile值/类型变更零经济发送；HTTP注入stack_limit拒绝。原15项会话回归一并通过。无实服、资格配置、持久化或正常堆叠操作成功声明。

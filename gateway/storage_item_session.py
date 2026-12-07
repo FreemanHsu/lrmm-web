@@ -1,4 +1,4 @@
-"""Bounded, non-stacking storage transfers using authoritative F8/85 evidence.
+"""Bounded storage transfers using authoritative F8/85 evidence.
 
 The host dispatches current-connection packets only, applies 85 before the
 pocket hook, invalidates on replacement full 68, and projects the two views
@@ -69,6 +69,10 @@ class StorageItemSession(StorageSession):
 
     def _storage_item_policy(self, item_id):
         return False
+
+    def _storage_stack_limit(self, item_id):
+        """Internal trusted profile only; None retains the original path."""
+        return None
 
     def storage_operation_view(self):
         return deepcopy(self.storage_item_operation)
@@ -278,13 +282,14 @@ class StorageItemSession(StorageSession):
             character = self._storage_character()
             if character is None:
                 raise ValueError('角色身份尚未完整同步')
+            stack_limit = self._storage_stack_limit(obj['expected_source']['item'])
             model = StorageTransfer(obj['request_id'], obj['direction'], obj['source_slot'],
-                                    obj['quantity'], *before, self.skill_rx_seq)
+                                    obj['quantity'], *before, self.skill_rx_seq, stack_limit=stack_limit)
             receipt = {'body': obj, 'result': None}
             operation = dict(model=model, receipt=receipt, context=context,
                 character=character, npc_key=key, resource=resource,
                 state=deepcopy(self.storage_state), before=deepcopy(before),
-                assets=deepcopy(assets),
+                assets=deepcopy(assets), stack_limit=stack_limit,
                 write_started=False, last_rx=self.skill_rx_seq,
                 metadata=dict(epoch=self.epoch, session_id=self.storage_session_id,
                               generation=self.storage_generation))
@@ -297,7 +302,9 @@ class StorageItemSession(StorageSession):
                     return False
                 try:
                     self._storage_target(context, key, resource)
-                    if (self._storage_character() != character
+                    current_limit = self._storage_stack_limit(obj['expected_source']['item'])
+                    if (type(current_limit) is not type(stack_limit) or current_limit != stack_limit
+                            or self._storage_character() != character
                             or self._storage_item_before(obj) != operation['before']
                             or self._storage_item_assets() != operation['assets']):
                         return False
@@ -305,7 +312,8 @@ class StorageItemSession(StorageSession):
                     return False
                 # Instantiate at the real transport write barrier, not enqueue.
                 operation['model'] = StorageTransfer(obj['request_id'], obj['direction'],
-                    obj['source_slot'], obj['quantity'], *operation['before'], self.skill_rx_seq)
+                    obj['source_slot'], obj['quantity'], *operation['before'], self.skill_rx_seq,
+                    stack_limit=operation['stack_limit'])
                 operation['write_started'] = True
                 operation['last_rx'] = self.skill_rx_seq
                 return True

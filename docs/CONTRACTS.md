@@ -471,3 +471,7 @@ T472已闭合原加载/保存身份：u_store及u_store_item.id_idx为账号，�
 仓库购买的异常收据与物品存取不同：StoragePurchaseSession._finish_storage_purchase(abnormal=True)在已有reply_observed或gold_observed任一证据时保持`conflict`，零证据才`unconfirmed`。本处conflict包含未完整核对的部分结果，不能由状态名断言资产已丢失。T489应保存实际单证cut后conflict/prior_session，不为迎合最初任务措辞改成unconfirmed；新完整66/68及明确08/余额只是当前资产核对，不补旧ACK、不回填另一单证、不重发。下一档新2500000GP购买与已confirmed的T483500000请求完全独立。
 
 正常UI刷新可恢复当前完整目录绑定的管理员选择，不发新请求；只有当前epoch/NPC明确新目录容量大于购买前像时，收据补“当前容量已同步”。尚未读新目录或prior_session不得假称新容量已观察；服务器容量仍来自显式08。
+
+## T494–496 普通堆叠接线约定（未启用）
+
+仍沿原storage item请求字段，quantity为选择的整数数量。后端内部`_storage_stack_limit(item_id)`默认None；仅可信已核profile正整数启用T490普通堆叠确认，实际写锁重验类型和值，不能来自HTTP。capabilities保留item_ids，可选stack_limits映射如{"8115":999}供正常数量UI选择；无声明时旧单件行为不变。资格须实际配置与已知原type/限制/无时效/无特殊合并机制核对，不凭maxCnt或名字开放。root在T494实际只读核验后统一启用；当前无8115实服存取支持声明。

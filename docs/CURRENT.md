@@ -57,3 +57,5 @@ T48901实际sourceccd5c02在fresh117完整66/8pet67/68后的前像比较停止�
 
 T490两提交1075500→64a0aec、a34a25c→7e15a42已集成；root36transfer专项通过，4窗899B与原ELF逐字节一致。只增加内部可选stack_limit、默认单件与public形状不变，尚无资格profile/会话/UI调用。1树/分支/附件清理、两patch等价/bundle归档，evidence/t490-model-review.json及t490-worktree-cleanup.json。
 T493活跃：树/Users/jun/.codex/worktrees/t493/lrmm-web，base9609bfe；仅修T489driver/test并任务文档，已确认profile下跨entry按真实观测时间预算验证递减，type1口袋不减、未知或增长/超预算拒绝。下一次最早offline118/close117，当前五端口无监听/registry118ready已核，未发新购买。
+
+并行后续：T494树/codex/t494-storage-stack-profile（base54f9cee）只实现固定8115三步只读资格工具，无网络/SQL权；T495树/codex/t495-storage-quantity-ui（同base）只改storage-ui及JS专项/任务文档，实现可信stack_limits下数量预览，保持旧接口，不改index/gateway。root T496仅会话内部stack_limit hook接线，默认None/Standalone5904未启用新物品；3新+15旧会话测试通过。公共cap约定见CONTRACTS，待T494实际配置及T495集成后才验正常堆叠。T493恢复修复优先，三项均无实服权。
