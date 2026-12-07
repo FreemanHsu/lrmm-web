@@ -6,7 +6,7 @@
 - /Users/jun/Repos/lrmm-web，分支codex/1707-complete-client，无remote/适用AGENTS；最近工具冻结23bc840，当前变更以git为准，不覆盖旧提交/用户改动。
 - 自有网关PID54500/session46490，cwd本仓库，127.0.0.1:18800；加载3041bb8fa927e84d8a9a4b8fd8fdd681b5a4ab6a，之后仅修改工具/测试/研究/记录，未重启。
 - 最新实际GET为2026-12-07T02:02:58.479148Z（evidence/t254-final-offline-01.json），并与T250-04二十次只读GET一致：offline6/retry0/connectedfalse/readyfalse/worldnull；last_close epoch5 complete=true，roles login+manager+zone。新的真实操作前仍须刷新核验。
-- T254操作权已释放：账号uid1/slot1角色1707120701正常离线，T250-04所有自有console正常退出；下次真实操作仅root重新登记、刷新核验后执行。没有agent实服/SQL/console/进程权限。
+- root现为T264一次运行库身份读取重新持有console/账号离线保护权：uid1/slot1角色1707120701仍offline6/close5；本次无游戏登录或资产动作，结束条件为有限读取并退出console/记录失败。没有agent实服/SQL/console/进程权限。
 - T250-01/02/03失败及console恢复为历史，原报告均保留；T250-04九条固定SELECT全部完成并正常退出，无遗留自有console会话。未发控制信号/服务重启命令。
 - 启动LRMM_PYTHON=.venv/bin/python sh scripts/start.sh，入口http://127.0.0.1:18800；配置/资源缓存可用，不公开服务、不依赖Windows客户端运行。
 
@@ -30,7 +30,7 @@
 ## 活跃任务和下一步
 - root：T254首次奖励、被动重登、选中存档字段这一限定闭环验收完成；F07仍部分支持，合法重复/部分失败/长时效/实际复活等范围保留。永久禁止重跑首次领取工具。
 - T263独立证据审查已交付并由root验收；只支持三报告归档范围，未补造原始SQL行或进程加载证明。
-- T264离线准备实际运行libm/libgcc身份只读工具，独占tools/check_runtime_math_identity.py、对应unit与任务记录；未获实服执行权。
+- T264工具已root完整审查、复跑21 mocks、三交付SHA一致。当前GET仍offline6/close5/worldnull，60项gateway磁盘字节与loaded3041一致；root冻结工具后执行一次有限只读，subagent已停写。
 - T265原资源实现经root复核10源/13窗口及7unit+10assets通过，公共web缓存和manifest已更新四NPC。T267四资源实际离线Chrome480像素检查通过，root200源/4图复核，evidence/t267-npc-browser-01；1348/1420类型冲突继续保留。
 - T266准备专用角色对NPC28的正常UI只读服务实服harness，独占新browser/unit/任务记录，不获联网操作权；不发送9F或消费。
 - T268修复三项历史缓存清单漂移，未改生成文件；79项清单当前字节均匹配，证据已归档。

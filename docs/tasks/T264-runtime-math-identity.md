@@ -1,0 +1,49 @@
+# T264 — 目标运行数学库身份只读工具（离线待审）
+
+2026-12-07；root 分派共同 HEAD `23bc840`。只新增本工具、独立单测及本文，未提交、未改公共 helper/生产代码/缓存。未连接 HTTP、SSH、console、SQL，未读取配置秘密、运行 journal、本机或目标进程，未下载或执行目标数学库。本地 Bash 验证只重组文本，不执行 guest 程序。已读 CURRENT/CONTRACTS、T258、T211/T220、T259/T261/T262；CURRENT 中旧 T250 失败状态不代替 root 交接的 T250-04 完整九 SELECT，也不把交接状态视为以后自动可用。
+
+## 外层门禁和身份声明
+
+执行须 root 独占且另行冻结/审查：`--exclusive-root-lease --read-only`、固定网关 PID54500、完整 loaded commit `3041bb8fa927e84d8a9a4b8fd8fdd681b5a4ab6a`、40位工具 commit 声明、当前固定源码摘要及既有安装文档/新 var JSON 路径。commit/PID/lease 是声明，不是自动 Git 核验、进程证明或取得锁。工具源码与实际网关加载版本分别记录。
+
+复用已审本地 GET/no-proxy/no-redirect、严格离线投影及全局180秒 deadline；console 前后分别 GET，要求 standalone/offline6/retry0/connected=false/ready=false，last_close epoch5/complete=true/roles 精确 login、manager、zone。每次采样前后核源码，console 前和发布前也核源码；漂移拒绝，不自动更新预期。失败也尽力完成最终 GET，若网络/总 deadline 阻断则不能声称收尾已验证。helper 的投影不含 world，不额外声称独立验证 world 字段。
+
+CLI 不接受任意 guest 路径、PID、shell、SQL 或查询参数；拒绝重复/缩写/混合 digest 模式，输出只允许新建非符号链接 var JSON。`--setup-doc` 是既有 helper 的本机私有凭据文档参数，不是 guest 文件选择器。load_credentials 原 helper 在内存提取四项，但本工具仅把 system_user/system_password 送入 SSH stdin；数据库用户名和密码均不传输，无数据库操作。凭据字典 finally 清除；不归档安装文档、原始 console、完整命令或异常正文。
+
+## 一次自有 console 与固定输入
+
+mini上的适配器也以 Python3 -B -S 禁止字节码写入及site初始化。只连接固定 mini/console.sock 一次。初始只发空行并识别完整 login；已有 shell 拒绝，绝不接管或 exit。只有完整 Password prompt 后发送系统密码，再确认新 shell。系统认证沿 T261 的 login/Password 握手；没有数据库密码读取，故无需 T261 的额外 stty/read/export 凭据阶段，也不更改 TTY 状态。
+
+先用两个固定 `command -v` 检查 python 和 sha256sum，缺项正常退出后只报对应固定 gap。guest 源被编码成 `repr` 生成的单行 ASCII Python 字符串字面量；片段最多48编码字符，经 shlex.quote 后每条命令（含换行）最多192B。收到独立递增 SETUP marker 和完整 shell prompt 才发下一片。编码中的换行均为反斜杠序列，shell 实际输入不含物理换行/PS2；源码中引号也不改变组装结果。固定 Python bootstrap 只在空 builtins 的 eval 环境解码这个内部固定字面量，再执行其源，不接收任意用户程序。
+
+当前 guest 5498B，字面量5654B，118条准备命令，实际最大命令146B。保持 T261 的共享8秒 setup、15秒 probe、50秒 SSH、180秒全局 deadline、2MiB累计 console 接收限制；BEGIN 握手最多8秒，其余普通prompt阶段最多8秒。118次响应是否能在真实8秒内完成尚未验证；现有公共 T261/T262材料没有逐片延迟依据，因此没有为方便运行扩大预算。root 若认为预算不足应先独立审查，不能在超时后自动重试或就地放宽。
+
+执行结果无论正常还是明确失败，都在确认 DONE+shell 后仅发送一次 exit，确认 login 才归档成功。未知 prompt、错marker、仅命令回显、传输异常和logout未确认均停止、只关闭本次socket；无盲exit、重试、信号、服务写入或恢复动作。一次会话避免 T259/T262 所记录的反复登录退出抖动；不声称该历史问题根因已证。
+
+## 旧 guest 的最小内建依赖
+
+既有 T211/部署 helper 证明该环境曾执行 `python -c` 并导入 os/glob/pipes；这些公开证据没有 Python 具体版本。不能据此声称有 hashlib/json，也不能强加只支持 Python2.6 的 dont_write_bytecode 门禁。
+
+本 guest 用 `python -S` 禁止 site 初始化，仅导入 sys 和确认存在于 `sys.builtin_module_names` 的 posix。文件读取、数字/字符串解析、ELF头拆解均用内建功能，不导入 os/re/struct/stat/subprocess/binascii/codec，也不做字符串 decode；避免旧 Python 导入 .py 时写 pyc。SHA 借旧 posix.popen 调用固定 sha256sum，返回 close() 必须为 None（旧Python成功约定）；非零或整数0均拒绝。命令文件参数只来自已绑定的固定 proc exe 或映射路径，且仅 ASCII 绝对路径安全字符 `/A-Za-z0-9_.+-`，拒绝空白、引号、反斜杠、美元/反引号/分号及 `//`、`/./`、`/../`，不接受 shell 元字符。
+
+如果缺 python、sha256sum、内建 posix 或 posix.popen，报告对应固定 gap 并正常退出。这里只记录待 root 决定的缺口；不安装、更换解释器、修改服务、寻找其它目录或降级执行。Python2.4 兼容性来自所用语法/内建API选择和mock逻辑，尚未在真实 guest 验证；不声称 Python3 的 posix 有 popen。
+
+## 绑定、读取与一致性
+
+1. 有限枚举 `/proc` 的数字条目，最多8192总条目、4096数字PID；只对数字条目读 `/proc/PID/exe` 链接，不读 cmdline/environ/cwd。仅精确链接到 `/root/mm2/server/zs1/ZoneServer` 与 `/root/mm2/server/zs2/ZoneServer` 的两个目标可继续；缺失、重复或目标deleted链接失败。不沿用4894/4895。
+2. 对这两个目标读取 stat 的 starttime（正确越过含空格/括号的 comm）、exe ELF32小端/i386/ET_EXEC头及完整 SHA。只有两者 SHA 均为 `5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb` 后才读取任何 maps。
+3. 每个目标仅读取其精确 maps（每份最多1MiB）。按已映射 basename 提取 libm 与 libgcc_s，各必须唯一绝对路径；允许同库多段映射，不允许多个候选文件、deleted或不安全路径。需要 maps 的dev/inode与该文件 stat 相符，避免当前磁盘同路径已替换却仍冒充映射文件。
+4. 只读这些映射文件的字节数、完整SHA和52B必要ELF头。文件须普通文件、52B..64MiB，ELF32/小端/i386/ET_DYN、版本1、ehsize52。fstat/stat的dev/inode/size/mtime/ctime前后相等；sha256sum的唯一输出必须精确对应当前路径。没有扫描/lib目录、猜发行版或从SONAME推断路径。
+5. 第一轮两个目标全部读完后，第二轮逐目标重新核starttime/exe路径/hash、映射路径/段/dev/inode、库size/hash/header与stat元数据，再核maps及starttime/exe。任何变化、读取失败或来源不一致都不发布部分目标/库结果。重复观察不是原子快照，也不能排除两次观察间短暂变化。
+
+成功输出仅两个绑定PID/exe路径/starttime/固定SHA，各自两库的路径/字节数/SHA/52B ELF头及一致性标志，外加必要门禁、来源指纹和固定诊断。raw maps只在guest内存，不传出、不归档；不输出地址段/无关映射/原命令或密码。
+
+文件身份不能证明页内存未被修改、运行时符号插入/PLT解析、powf实现返回精度、FPU控制字、精确收费或实际9C税。`exact_target_fee_verified=false`、`fpu_state_known=false`、`library_bytes_archived=false`保持不变。本次size/hash仅作为后续root有限取库依据；无库下载/函数调用/游戏动作或消费许可。
+
+## 离线验证
+
+`python3 -B -m unittest discover -s tests/unit -p test_runtime_math_identity.py -v`：21 tests PASS。真实guest逻辑在假builtin posix、内存/proc文件和假popen上执行，未读本机/proc。覆盖新PID绑定、精确exe路径、重复目标、ELF64/坏头、缺库/多库/deleted/错inode/路径注入、前后starttime/maps/hash变化、popen None/非None状态、严格输出及源漂移。
+
+socket/SSH/HTTP/凭据测试均mock，覆盖单会话/一次退出、已有shell拒绝、marker错序/仅回显、依赖缺口正常退出、退出未知不重试、短命令及源码逐字重组、DB凭据未进入SSH、前后离线不符无部分结论、失败后最终GET、CLI frozen门禁/任意参数拒绝/重复JSON键。额外真实本机 `/bin/bash --noprofile --norc` 只执行收到的短赋值和printf，将组装字面量送回本地验证与原源逐字相同；没有执行 bootstrap 或guest源。
+
+root 后续需独立审查、冻结摘要、确认当前独占及网关状态后才决定是否执行。本工具准备不构成真实执行授权，本报告没有新增实服数学库观察。
