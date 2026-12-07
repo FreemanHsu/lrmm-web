@@ -1,0 +1,20 @@
+{
+  "task": "T491",
+  "review": "passed_no_blocker",
+  "source_commit": "4cb7ba746ffcf5fe51bc568a5c1f0e82512a10cf",
+  "integrated_commit": "cdd235cab8ff12a7e5fd3f08c56ecd890771a605",
+  "verified": [
+    "fixed8SELECT and3tables/10metadata/unique main slot0 identity before shared account query",
+    "exact T48302 report and rootproof pins, one500000 purchase state4/GP4171724835/emptyitems/storedgold4200000000",
+    "singlefresh console, each result checkpoint before gates, source/offline beforeafter, finalnormal logout",
+    "unknownlogout provisional withrootaction/noautoretry; oldT475 default11steps unchanged"
+  ],
+  "reused_tests": "agent61 and root45; no redundant tests in review",
+  "not_tested": [
+    "actual deployed schema",
+    "actual selected saved fields",
+    "actual normalconsolelogout",
+    "fullsave atomicity crash recovery"
+  ],
+  "read_only": true
+}

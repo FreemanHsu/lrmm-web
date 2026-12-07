@@ -27,7 +27,7 @@
 
 ## 活跃任务和下一步
 
-- **T488离线实施**：树`/Users/jun/.codex/worktrees/t488/lrmm-web`，分支`codex/t488-storage-expansion-save`，基线aaf70f0。固定主角slot0，核本次扩容state4、GP4171724835、空物品库/存金42亿必要保存字段，复用T475单fresh console有限SELECT。四新文件；root额外授权其独占修改`tools/check_storage_save.py`最小keyword-only参数化，默认T475语义不变。无实服权，交付主审后root单次SQL。
+- **T488已集成、主审及T491独审通过，待单次SQL**：树`/Users/jun/.codex/worktrees/t488/lrmm-web`，分支`codex/t488-storage-expansion-save`，基线aaf70f0。固定主角slot0，核本次扩容state4、GP4171724835、空物品库/存金42亿必要保存字段，复用T475单fresh console有限SELECT。四新文件；root额外授权其独占修改`tools/check_storage_save.py`最小keyword-only参数化，默认T475语义不变。无实服权，交付主审后root单次SQL。
 - **T489离线实施**：树`/Users/jun/.codex/worktrees/t489/lrmm-web`，分支`codex/t489-storage-expansion-recovery`，同基线。仅四个新Probe/wrapper/test/task文件，准备主角新state4/2500000GP→60扩容单证切断恢复，严格不是旧500000购买重发。先完整fresh前像/新目录报价，一次intent、单证后自有cut、一次重入、新60及精确GP、旧receipt不补证、正常下线。切点须production及服务端依据，切不中停止不重发；实际尚未执行。root将在T488后安排。
 - **T490离线实施**：树`/Users/jun/.codex/worktrees/t490/lrmm-web`，分支`codex/t490-storage-stack-model`，基线6359cb9。仅storage_transfer纯模型、新专项及任务文档，增加可选可信stack_limit的普通无附加/时效堆叠双域确认，默认原普通单件不变；不改会话/UI/资格profile，不上线或实服。root待后续完整正常堆叠入口集成，不能把纯模型当完整支持。
 - root继续集成/独审/验收与正常UI完善。仓库其他物品/堆叠/宠物/金币等完整矩阵仍待，不移出范围。
@@ -45,3 +45,5 @@
 T482、T483各1树/临时分支/附件已清，完整patch等价与verified bundle、无独有产物证据分别evidence/t482-worktree-cleanup.json及t483-worktree-cleanup.json。T483报告五图全部先归档。保留main、主集成、活跃T488/T489；后新增T490模型树。此前T461等10树及T475/T477清理沿历史，不重复清。
 
 T489契约澄清：按真实production购买abnormal规则，F803单证后旧结果为conflict/prior_session（零证据才unconfirmed），不改生产或伪造状态；当前资产核对仍与旧ACK分离。T460已确认服务端F803旧容量→BE→更新state顺序，选择F803后cut有依据。详CONTRACTS最新补充。
+
+T488 4cb7ba7→cdd235c，18新+27旧T475+16传输共61离线通过，root复跑前45通过，提交字节preflight通过。T491无阻断，复用既有console生命周期证据。root接下来按实际offline116/close115独占执行8固定SELECT，尚未执行。
