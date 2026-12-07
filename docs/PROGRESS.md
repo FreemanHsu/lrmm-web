@@ -231,3 +231,5 @@ T267实际Chrome159.0.8154.58四NPC各120次像素检查通过，root复算200�
 T264 b676c51实际单console只读01在4.36秒内完成传输及正常退出，前后offline6/close5稳定，但guest返回identity_rejected，不能称实际库身份已证。root按Git复核9源并保留evidence/t264-runtime-math-identity-01.json；下一步仅补白名单诊断定位，不放宽验证。
 
 T266只读服务harness与T269独审交付，root36项复跑通过；已修真实HTTP静态字节来源及offline/selecting公开receipt空投影两处工具缺陷。T264旧tuple接口修复及固定异常/三整数Python版本诊断后，本批默认2088Python（37.876秒）+全部配置JS通过，无资源跳过（var/t264-269-integrated-default-01.log）。尚未实际打开复活服务。
+
+T264实际03确认Python2.4.3，正常退出；明确发现原一exe一路径一进程的假设不符，T271转用已有T211的zones-a/zones-b cwd身份依据修复，仍无真实库身份结论。T266实际01仅login/select/cleanup logout，入图target门禁失败、无move/9B，已正常offline8/close7；root核来源及12物品/6宠与T251相等、永久operation不变，原报告evidence/t266-pet-revive-read-01。T272补有限实体观察与基于旧DB位置且明确非当前事实的探索，实际service仍待。

@@ -1,0 +1,2187 @@
+{
+  "tool": "T266",
+  "status": "failed",
+  "actual_game_server": true,
+  "synthetic_events": false,
+  "started_utc": "2026-12-07T02:29:53.098886+00:00",
+  "source_sha256_start": {
+    "docs/evidence/t186-character-creation-live-01/report.json": "a7805fb183e21708bbc9841cbe0574345eb30c7cc2f02baa09467c775b75c168",
+    "gateway/bridge.py": "8359a3e1a75256871a5fab7406dfd33042207da38084018c31887a8dad7757ad",
+    "gateway/character_creation.py": "bbca0b14f72627b64b1545b2344cd07b6f4e4cb36010418c6caf3c7d759db7c6",
+    "gateway/character_creation_draft.py": "79344a246048c093d016af82e89e555cdc29e179aa322ff31c3d51a28e29bcc7",
+    "gateway/character_creation_intent.py": "e4d36c19b2185f493171754e4f2f8b2e9a64ab80fbc0c03de2d601b44b89fe25",
+    "gateway/character_creation_journal.py": "31d72dc68c52efe49360ca4a775d26fd94c534c999b90008b9808a3ea037e811",
+    "gateway/character_creation_request.py": "6c4fa91a735bf5c8cdb90ac9a71efb7d0475ab938002fd23bd320284949cef27",
+    "gateway/character_creation_session.py": "022f2a70786ab3fc6b655b67b0a03f9211eb2187e464abce92db0e720f0e66e0",
+    "gateway/character_name_policy.py": "56be541430202dadc031278187e7d9e01ea714cd34e41346371d8ff92e021cd8",
+    "gateway/character_selection_session.py": "7fc08002a478eb9e69351848551d7abb5796c2fe092fc4db75bd5d0f8d425716",
+    "gateway/client.py": "ec1b5de726998a6a5c6e818b07b3f526f1354f851e99eeab3f585069c919e3d6",
+    "gateway/consumables.py": "de98c87fc8344a614d6ed49a1185132855b9a32631d34d8a98ba6179512b0f5d",
+    "gateway/core_pickup.py": "550a374a4cbc092154752c66cd6866774007d6f08e95203e0c82756ff5e367ec",
+    "gateway/dialogs.py": "2dadb8e45b8907fc4d01310ad26c7cab503678bef31dba7dce370dc27758735a",
+    "gateway/durable_json_store.py": "db9678bd5f076eb911924a323f26f5d73a183e060997c73e7b718e852f80447d",
+    "gateway/entry.py": "67ee30db5af32a22e77a837bb4e3900ac36f1823c20d1647e39db9d9d682dd60",
+    "gateway/equipment.py": "94773ebfa6b1ee84fcb240fd71c7acd2f596bb0cc80a139569932ce53c31df96",
+    "gateway/gameplay.py": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe",
+    "gateway/inventory_history.py": "d3bab474e065c55a8f144293768a503a4265a6b29a8b09797349894eac7eaeb1",
+    "gateway/inventory_ops.py": "f504f5e244d982349b1ec927a3533646aa64796061da16b64e6c37848f3066ea",
+    "gateway/inventory_transfer.py": "36456fecb8ce2cdb317799e436ff7007da781a23f9a55d47683f1f279609687e",
+    "gateway/inventory_transfer_session.py": "ce83fefc334af1144e9929641d410a052fb0efce2a30c505895a583689622754",
+    "gateway/manager_creation_command.py": "47e48ad9f8ee472531e7465bbf0b0e8028c659be778fe6b59ed3ce7c25852091",
+    "gateway/manager_notifications.py": "598870964c2144244745690d357e3b44fd5f6f9133adb0ec3e2f5261f701f89f",
+    "gateway/manager_template_request.py": "29eb2dbc5908bdfc7ba9b4c02f9d0b5992e98bb3f6a890059e204b805d4d29c1",
+    "gateway/movement_guard.py": "f1c5b414bd6e8fd2f93e238cc9cac4eeae0ab653c6313f60c619366679bca79e",
+    "gateway/navigation_blocks.py": "7150539d23802ffe238430e46bc23331be24bec67eee79d323ee4914d628d9b6",
+    "gateway/npc.py": "a78a94dfd1ccc5fece3f6e3f14320f383ff60205f3072e56106bc394d95d6e32",
+    "gateway/npc_policy.py": "ab61f831440b4f5fc91edc3b1bd526069713df7802e82a7617fcada1d82c7d21",
+    "gateway/owner_move_plan.py": "12af4e70e3d33be890d42c5eca293f658c56c80bed954f00098ae63793decb2f",
+    "gateway/owner_pet_session.py": "694db994c749208cb46edd125c16c0c5927d10e64cd56ed114d735823f840051",
+    "gateway/pet_control.py": "32895ea1ff579414ef7312b3ec8c03ac6019ccd428ae44116442d5feb6d2492f",
+    "gateway/pet_lifecycle.py": "8100cc59ed8485f4731914dc177b7887ef8ad79cd52d01b65512f4da0461c2cb",
+    "gateway/pet_revive.py": "4fa2276b7d65b92a15fc66796e72c332c100cd5083984755f4df58363b6d1cb0",
+    "gateway/pet_revive_service.py": "13435d1dd09bb08f602a10266252f0b6d5b2208ca9ffc5bc3ed5f1de6382d73f",
+    "gateway/pet_revive_session.py": "0e356246bd1ed8a28bc1d4ad861348db20467cd02a27b9dc03cb1d708f41f48c",
+    "gateway/pet_snapshot.py": "52729815508c0db783c58859d7996a1fff9d9817c708832f356681ef04e1c6aa",
+    "gateway/pet_summon.py": "f4b0d4873b05edc0668fc711c72b0afe741c328813f02fa9a4f70e65b67d8a55",
+    "gateway/pet_summon_session.py": "a3706c451d4416dec51dd2ef41d719dc6f6329360a39e6cc1b688e6f1e76a957",
+    "gateway/pet_view.py": "41ebf15bbc145e197a50dcafea13cb18e9cf1276da7d7d8f43228e0dfacc50e6",
+    "gateway/protocol.py": "d020533e47da6110ae1c55d3c4aa90332973c480972efad1176c4682ae591135",
+    "gateway/quest_session.py": "cab2380d3b983f06247ac3678f439cbe9f466d367dacb436fc0ed3f489113404",
+    "gateway/quest_state.py": "56b7879ed17222fe3e87caa91fc8871c95a800194c94b21cff06a01e8226c866",
+    "gateway/settings.py": "205b239042b8a2886a84ef8100b38caad7576ebf355d528f09172349a7817917",
+    "gateway/shop.py": "e69f731f0c15c2024a13b53fa8d366235fc2decabe1e0302ad1587ee7ad69c5c",
+    "gateway/shop_catalog_session.py": "8853101dd76fd643fe1a90c535c89a739acce6740f3a2728cef41bcae8273886",
+    "gateway/shop_purchase.py": "9fd778db26ef02271ffdc1ea5af44802a36e91c7e5ff913bf607670eb770a256",
+    "gateway/shop_purchase_session.py": "8d8b53833508fa9d6d6c566d9e5edc66f1536e1bf7494dc16c8e1fe3b4ddceba",
+    "gateway/shop_session.py": "f52f3626e493efd2cc40f4b468bc5d760a9397cc254345038a93e4fe379c3352",
+    "gateway/skill_cast.py": "a5cec7ce9ca4b0177fa4c63c2b6d8e4f37e5f31494f002fba338dc97865f2796",
+    "gateway/skill_intent.py": "0a6f443ee6c1d861877e086d4ae22074e7585552fc41c87cf6fd03abe8e3dbab",
+    "gateway/skill_session.py": "3b61e85d884571b459807842524b7a8db19548a3b203adc98e2fd87ec1335b7e",
+    "gateway/skills.py": "c5f01b4480c3c4b9a7cad0ae8605f318c5ea268ac06a6bc7712bb34ef5ca7955",
+    "gateway/standalone.py": "429388f447bcaa6e7cce0a23755311ddd3348c7b143dc0ba1c6bb5a79e56e7df",
+    "gateway/starter_reward_configuration.py": "a371a615b69debefe28ebb2dd9b6c1d18d4433559d7166e4ff0e999af2ac9003",
+    "gateway/starter_reward_journal.py": "2df05aee9f9ff8c759877c06e69d6a12b0bd08de05f6b03866378176032ccffd",
+    "gateway/starter_reward_manifest.py": "0f5ee97c3eebc7c0af36979fcf3f413a3e9a1f3e825761a52adaa81e5aeaf58c",
+    "gateway/starter_reward_session.py": "303521be240643a7ebff5ee7c67f2912f60dde177baf281fbb8f7b92932b9750",
+    "gateway/starter_reward_snapshot.py": "1e2c5bd601fc7909a022261a0f3652020da4bbec9d83246db0cb9da61fd9bf1d",
+    "gateway/starter_reward_snapshot_adapter.py": "c326108bc24ce7c25a3098b2a0094c066b78f69585170c3c3d19c3eae9e9aafd",
+    "tests/browser/test_character_creation_live.py": "dba2b745e665533d7bfbe4eae39e284fc13f0a50f4e9f4d60cf58e1aaa10180c",
+    "tests/browser/test_character_creation_prepare_live.py": "00bd2161e7bdaec67d3fc32080f6938937ee7b3c25d94567468843d9ec517f05",
+    "tests/browser/test_character_selection_live.py": "f6d439e9bce51f093eb69f5265c96ded6986582d67159397f48f9b3877f6709d",
+    "tests/browser/test_created_character_entry_live.py": "c21fc2ddc1cf03da791e4257bbda6a267ffe8a8a402ce61d7bdd2afce3b67ed9",
+    "tests/browser/test_owner_pet_live.py": "d3298c57bcf6e5473ae21527f9539dbca013d930495c6d6ae01ce616653dab0e",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/research_creation_initial_profile.py": "b75cbc6b47a453463dcd9d6a7994d080f6855b428e5a81cf96d736be195110cc",
+    "web/animations.js": "10e40cd0a627e9c91d644f63247832a8268fd6d4d25ec3f889b9feab814b1c08",
+    "web/avatar-assets.js": "1f3b4e3f304fcf5103729d632b13b65fddd8e36ac5eadd8cc6bb45f05a2013e5",
+    "web/avatar.js": "23606583554082c03326b65e4d21531bdefe4be4ef82721ebc07b5a990007b49",
+    "web/character-creation-ui.js": "2180ed41c053ac99cca147063d3cba18b2debb7e13ad911e720ad16fcebe36f2",
+    "web/character-selection-ui.js": "9f567bd9b0ccd6693e033ce168c4e7b128ac36700e8d94a512a140594f0c9220",
+    "web/core-icons.js": "03d2a281cc3171cc5d850db26489c7c889621a3dceb5358670515bb0fa3f3a01",
+    "web/effect-assets.js": "5af9dc5d3d0cc5dfa926f048d93f2205cac127b87dbb30275919969d4164d276",
+    "web/effects.js": "779d841095a502f4a56b5ebd38e5cfb3482c7eaec6abf02e9b9528da4b6c8771",
+    "web/game-catalog.js": "d3539d447ffd45eb3b64dc69654a0746de74eefd550e86e77339baad2621827f",
+    "web/gameplay-assets.js": "e33b7cd5deda803062223ab10c164dafef0b36e753823a25cbca34d872c3bc1f",
+    "web/gameplay-ui.js": "a73c5d735da0e676e85d95a964ac58f7007b2d0c83c16c82a76ba9a85ac237a1",
+    "web/index.html": "8942ccbeda0226d44cfc885281ceb13d3283b677f7cba4ddd1c61d501695cf38",
+    "web/inventory-transfer-ui.js": "0a3c0fc79d99791560f2a71146b8627ba8c02c753fd59e2ace94524a89d9a7a9",
+    "web/live-connection.js": "f7a56d16db0cd284895052eb0bb3a24c4416e1c37d509ff5864e474e976646aa",
+    "web/maps/130/ground-atlas.png": "91bc017782d7d3955c80a302d29c0fe6bdb7a59989ad7cc3b8b28640e4468e82",
+    "web/maps/130/objects-atlas.png": "666be0faed2773bbc16d8b358bd12338a0a259198251e9f27971fa7619f116e3",
+    "web/maps/130/world-data.js": "56cea457c33a7db27c1efa464ec3feac7bb349a2f6b69351b6b81caa8a19cfbc",
+    "web/maps/130/world-validation.json": "145c22cc38d8049369cbe91a74c2ae9c713c95febb769093ebf650acbbfe7d5a",
+    "web/maps/130/world.json": "afa416965c22c50468142254d45af3e4ae88dbb3519631f4eb41b6d8701e3a3e",
+    "web/navigation.js": "c9449344ffca4a3ec03312a57787143d8fc44cc0cc12597f8753f9c05468706a",
+    "web/npc-assets.js": "c50a31ae74c48189e21d58e5535717304e6fab9310ba30bc5c361cde893bbe96",
+    "web/npc-ui.js": "554bdd0e2342107c6672c1865ebeea46a751af068d59233e5d80975ff1c21326",
+    "web/pet-revive-ui.js": "66d697c8d74e9299f3b00f021f1480461206096496a678f4bcfeb310a15966af",
+    "web/pet-ui.js": "9287201313560ce01bb3a68b8c71edc333367dcd96aa2dee996187ba3fbe578e",
+    "web/player.js": "afe7bf30ece4d1b1bb3e887db466f1dfb1c637240cc351a95700a2295e6db701",
+    "web/runtime-calibration.js": "7d3128fc846b98fb5f5858dc7af9f41d1d27008681b1a945e7ca32039873cfe4",
+    "web/selfheal-presentation.js": "84cc2c408e32db1a7f9f98987c7fd7a4b5ad89ff992e5f36550a096671b8116c",
+    "web/shop-ui.js": "98c62d24c7392c9b4584fc836c9d086d6bba77a3e4a919f727602c62bc749444",
+    "web/skill-catalog.js": "3c2e7299ea3e16733b3b944544c0e9f700f269595b7205b507edc1b4e593d99d",
+    "web/skill-ui.js": "5826fddec41acf7aad044227e69fe6af0d49811115b77c9a3b40837b526a9955",
+    "web/starter-reward-ui.js": "53c73d3e0826b037b83ece97278cda625eca2cb6ea443b10833e1d06070143f4",
+    "web/world-data.js": "3ae99c76f400a6c45aa96c5f4bc42db12b3f4ee3d9e9770137206a56e7f35099",
+    "web/world-player.js": "9d297d196e117c43c2ffca8585b12157fa1e7e368042a5618b43457b500da19d",
+    "docs/evidence/t193-created-character-entry-live-01/report.json": "9b815deda1b8f59b938add894b1e7c2d19a87e8dac573589f683e23bffc8fc9a",
+    "docs/evidence/t200-created-character-entry-save-01.json": "7ca5527da66b88d64a4bc76d3d2d415a3b10b05c3d3db7adddf35aa772d6082b",
+    "tests/browser/test_created_character_reentry_live.py": "b3c91a2897212bb5f0d45a6c74db28b6b1ffce63375dd5265ea178d4eaa55c8f",
+    "web/animation.html": "c5e01ce655a5240abf35bed7b10c19e321428ac7770bf800099b2c89a319bd9e",
+    "web/animations.json": "8aeea81efdbd08deae17c9c67284fd30f01d2ff7498f2ff7ac227b828ba9e78d",
+    "web/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/atlas.png": "186abe13341ca49c4455bc10d51d7d7fdd3443559fe13ef15fdd4f518a788576",
+    "web/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/avatar.json": "36980feb18aa3e2b8911c448d9f3c1cd5f3ea2c4ed7279a4ba26171b171f9df1",
+    "web/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/contact-sheet.png": "8fc9c1d6e6aaa3da6be6be64d5d02599970bd98f369c605e79691a2d7ced76cc",
+    "web/appearance/type0-hb018-hw024-a9001-w9315/atlas.png": "14838db062b07d5d976ca5959b66173e7081a4fb83cb53c40dbf5f66801b9cc2",
+    "web/appearance/type0-hb018-hw024-a9001-w9315/avatar.json": "9b62b7e482b66a85953fcaab40956fdcd842df6842306ed694f6203c24ae6251",
+    "web/appearance/type0-hb018-hw024-a9001-w9315/contact-sheet.png": "e2f9769fbf32400057391127d24016639068a9b999f6ba3a37aba3014fa28560",
+    "web/appearance/type0-hb018-hw024-a9001-w9315-c8569/atlas.png": "d2882c1ad69b39923b2f15250a8a386ccb533d8a518420a5f07fdc8cb54a7683",
+    "web/appearance/type0-hb018-hw024-a9001-w9315-c8569/avatar.json": "5068ba380498bdf29eecf6e6313032664241f5a0c848c03bfe34e5ef13425afa",
+    "web/appearance/type0-hb018-hw024-a9001-w9315-c8569/contact-sheet.png": "c92b0e6928fc5bdeba71330386bb2fe9476039a5797d40cc3a5a6a459f72087a",
+    "web/appearance/type0-hb018-hw024-a9001-w9315-c8569-hair-layer4-v2/atlas.png": "ee021aff311d265e025eef3ee1c180ea43aff9284916c2f8e015129598ecf351",
+    "web/appearance/type0-hb018-hw024-a9001-w9315-c8569-hair-layer4-v2/avatar.json": "bc0760086ee21d2268a3b9b64b712a96ac6b5b652ba7bf27abe4d8f981b8d400",
+    "web/appearance/type0-hb018-hw024-a9001-w9315-c8569-hair-layer4-v2/contact-sheet.png": "96b9fe4a4fedb923abeae0e3051ab93cf8214ab5d06f07fc7cecf89dd0dfd64b",
+    "web/browser-check.png": "ed67774049c04c11c83a4ded11be2070bb13354c540d418c49796806fc454494",
+    "web/browser-validation.json": "9ca52adff3afb490f869710a2bdb1912643095b0034b8bb97e8a96401af60c4b",
+    "web/character-atlas.png": "916e5bc20a58eaa51c3d45520d5730b60afdcbda5f77642182aebf874024e0a2",
+    "web/character-creation/build-report.json": "70d6750b067d70f52d4310dc19672ef482b02daa582010e1f1878014e1ccf7f3",
+    "web/character-creation/character-creation-preview.json": "3dd63510f3f69ab9a7075d6496d77b1ca20d3b281a5147c68f08c6cfe4a7273d",
+    "web/character-creation/creation-preview-pixels.json": "6bf3e9c2cf9d415880c23e510d0a2898ca37057d38180be66e9188559dc7c959",
+    "web/character-creation/creation-preview-rgb555.png": "090de8117547aae661a8591773c243b451bced1b156c6476e67d23868cb57e17",
+    "web/character-creation/creation-preview-rgb565.png": "ba5ab2f613a70d67291a90426649f0530b672a628822cb97c54d73a1969317b6",
+    "web/character-creation/type0-head22176-rgb555.png": "5b6a0618d60bed0a4dee9245a1fc1e2d87dcff104b043881b7a872dc92424ec0",
+    "web/character-creation/type0-head22176-rgb565.png": "52df08e334087ff0340ea2d78f630066bdc4a7c05f94fb10da36f2b740248159",
+    "web/character-creation/type0-head23017-rgb555.png": "d930dc4fb32c0dc3f141fdeb2e2867e6d0f37be332dd13f19e33109727f2842b",
+    "web/character-creation/type0-head23017-rgb565.png": "079c9b05d2b828ae544fd27b143baec3d29b87fc6b96c71148339be1bf098688",
+    "web/character-creation/type0-head8569-rgb555.png": "b10355bb6eaf3f46015ce324ba649b8d55ad80df7d1ae690e696593f89ea2ba2",
+    "web/character-creation/type0-head8569-rgb565.png": "84cce0b39d36ad4d7f47c85e9817dadafb9f6a2256944c5ecb3de7e47c85a3cf",
+    "web/character-creation/type1-head10719-rgb555.png": "79c788e65cbda186b2aa61ffd8449404a9b8245070c6490f67a2c14c56c5acfa",
+    "web/character-creation/type1-head10719-rgb565.png": "6bdc8b3d59e26caeca4e9aca2c0e44c8c1dc270c98299c8aff01727779c4e4aa",
+    "web/character-creation/type1-head23938-rgb555.png": "b47eada226dbba5fd9fd3ce5ac24ccfb9dc14b2cfa28245ccd5d5e6885d890d7",
+    "web/character-creation/type1-head23938-rgb565.png": "be111296811ddc3e4ee88d32ea0fcb90255bf133be2fdbf387a4a9dabae50a42",
+    "web/character-creation/type1-head32736-rgb555.png": "ea721de1fa5ccc38bc6c94e0e8a8973d40f2a61c719f0ebf907912ef138477f5",
+    "web/character-creation/type1-head32736-rgb565.png": "2536bcd5ae5553f9bd95cefecc1a1a42a137ceb2a23263eac7ac220d3ab3c0e4",
+    "web/character-creation/type2-head19008-rgb555.png": "40f521591741fd3f39aa27d43b2b7a8a69d309bceb708cf9339802e2049c110a",
+    "web/character-creation/type2-head19008-rgb565.png": "c0b87520ea6781559b19ddd531812034126f795b2ef36d90ab4c788969575779",
+    "web/character-creation/type2-head19848-rgb555.png": "88ce9ef6a7bb8e8b2ac2e6aaf936759a91e3a23d85a266e2e3e902749514ae22",
+    "web/character-creation/type2-head19848-rgb565.png": "63182686a69108a251aa9a947c017114a2b60bc55e920738dc550e432f6e716e",
+    "web/character-creation/type2-head5624-rgb555.png": "c7e32da2097165814d2a5998fbb56e70217d8f11bf51469c35a3c1331af45742",
+    "web/character-creation/type2-head5624-rgb565.png": "c6240cecfa448da8f80e31284052ee2a597bfe0ce6f8cef2b796f5ddb582c0eb",
+    "web/character-creation/type3-head21928-rgb555.png": "058da34f2e8207fd1a3bad32abf7fa9aba7b0908c18d03e3df62efded6e0160c",
+    "web/character-creation/type3-head21928-rgb565.png": "118721e6d147d735868461ab2c7d903be4149cb4f5f2b06e3fcf2a9018cebcf9",
+    "web/character-creation/type3-head24288-rgb555.png": "eda1b7d30e0f816f928bddb2d5714bccbfc4bfd2172bbb0db6de48501649c005",
+    "web/character-creation/type3-head24288-rgb565.png": "31974b8a8a5f150b8db5bdd3330c11ec9755c6a4a3eede933b783588b3578751",
+    "web/character-creation/type3-head605-rgb555.png": "a5b95eaf2f7b2998b1e37dcfa4cb32c7f08c828d50cfd14d11b6afc0331530cd",
+    "web/character-creation/type3-head605-rgb565.png": "da8cf4116ad67a26c4990c86a1143852b0400ea2700e39f6f77287ac7abf1cb9",
+    "web/character-ina-atlas.png": "219686d65301be0166183ef99b17df985e091710b46af6bad02a4f7471776d9f",
+    "web/character-name-policy/build-report.json": "e0f8bb6fbbc73384ce90a9f93e2cd5d7767eeb46a48030433fc2bcfe81e998a5",
+    "web/character-name-policy/character-name-policy.json": "bf52e09b14ad029d9d9996ec1ce6affb56cf9890143dbe8b3aea53290956c6ba",
+    "web/character.webp": "7a9d3d61d1e689d6c13df44d0133b4b57003707324858bcf1f80060c265a613b",
+    "web/combat-first-probe.json": "fbb03968f9aa6606ed99bac9ed8a209faf86a666d90bf1f2a038f340e4556326",
+    "web/comparison.html": "3c9cf9d3f194291cea5a774d459391738554018bc1428d2d2074f3b86e342220",
+    "web/core-icons/build-report.json": "83d3f98ff18c6d7171fbad21a5a175eb2d21927fdcf19f3fd0d66e001dbb13b7",
+    "web/core-icons/core-icons.js": "930aee680a00369b6f5237660c10090e8a4d78b230641a4605c054054ea0736b",
+    "web/core-icons/core-icons.json": "596a3f8d2c78d545d116f67c2df99a73710e0620abbd3230afb23b5bd5baa80e",
+    "web/core-icons/fi001-b5.png": "6fc3430a13eac33d8df2c7f94fbe5a3d74d71b99541173c138074f12f7678481",
+    "web/core-icons/fi001-pixels.json": "2d1f6a379f31850b31152d5ea67606e850e9167cca272e2659b2b8e080005ade",
+    "web/core-icons/fi001.png": "87653f73634e710ebf84ff97828a0d42e18a2633ec85ffca832db40e41af2c32",
+    "web/core-icons/it001-b5.png": "a3c4f8fe2d61ecfef1e798ea64ce639cab109c583968ff5cbcbc71223d78cff5",
+    "web/core-icons/it001-pixels.json": "bfd82fad522dc0f99dc72e9e16b8865e0ca56843a9f4d9ed8b9fd3f02962041f",
+    "web/core-icons/it001.png": "50c2136475ca6a72b4e36ddc4c8fef83adbbf313c152f3eeef2c3a984f797c3c",
+    "web/crosszone-audit.json": "1bf8f5a3eb3af1a32b731cb56bec511e61edc9936b9cb92a5e5444b0e644b420",
+    "web/crosszone-final-view.json": "fca1916ff18e864efd54fe948755f27ee91b420a36a63b8acd8dd1682c3a14bf",
+    "web/crosszone-first-pass.json": "97357b1abb6e68afc44eceaa9828fe844c621205215bd0bda065b10ad5cd90ab",
+    "web/crosszone-first-pass.png": "dd0cc40a4778ff768e00d3496d73aba7a37b3c983db90e7f730a9c56df23fe4b",
+    "web/crosszone-server-check.png": "6e81586c8c95f253f0a487016e4e0f74ace9b12735aac30ee301d2c68f26261b",
+    "web/crosszone-validation.json": "47bcdd720032f9b588cc088567aa99f84c2cd01491f60c265215b32cf6863906",
+    "web/game-catalog.json": "ad0695665853abcda990e53a7f52b0a0a206cb93c469af0d0b60569a73143108",
+    "web/gameplay/1318.png": "79d88aeeeae5f9b1f7486e19aa05291817c3307ac341027acd1b76ad28c7a5b2",
+    "web/gameplay/2034.png": "d395a60afccc8c2f7283b85166d1e16ffa792ab577112c90e9ef9c14c59c075d",
+    "web/gameplay/2035.png": "ad2da531d4e65fa9e49c984d067688c468b068b28209bec488dd1275a4d1fdd0",
+    "web/gameplay/372.png": "8e432f57cdf4bc4fbf466e3687c12557a2036a62e2017b730014cf54981fead6",
+    "web/gameplay/373.png": "104edce39189723ee840be9c9ad06d96bfb7cbb6e88637527ece0a57e2a59083",
+    "web/gameplay/374.png": "5b2b94adb133224ed755f37c246953eaf031004d8e1a74ced06fbeea965fdb50",
+    "web/gameplay/419.png": "b2dd66b8199ac1994314f65e6468f8d3843c27aa44b99874552a68210ef7c744",
+    "web/gameplay/items.png": "63f99e8a16098706df95f1af139bad25a93ec7fdbaada9dc2f799da92ba9aa3b",
+    "web/gameplay-assets-validation.json": "35e7ed8671e771f8eb79cfa0bf7969142bf620aa227fe6c2d85dbe365db5eb23",
+    "web/gameplay-before-final-logout.json": "5bf29cd8be78fbb3e5a787458e8b506d7172bb43bee239e4313c5442710dbbd6",
+    "web/gameplay-browser-validation.json": "2dc2e5ebfcfd597eac99b940c782582f15d9626fc81da1c6f33627339ccae437",
+    "web/gameplay-crosszone-validation.json": "9a450dbb00726b5d3f3c00080bd01846ba10b318099d08a982b3066493016c2b",
+    "web/gameplay-crosszone.png": "a058b164d3248da48ed113db5ba9793b8ed7d05d9815e9ca02ee8e5ae9b8d18b",
+    "web/gameplay-delivery.json": "587f2cbfac9136dc1c7972dc41dc9c28380ac8095d73a441a8630f0e1258ad79",
+    "web/gameplay-final-inventory.png": "cf485404fca7e0a011a821dfaf13da635cb8219fbc03cb0b986fef676e43ef76",
+    "web/gameplay-final-world.png": "0d13b92d93b68603412164cb85f36488313d6fcd0daf02e3a56b746b2a556593",
+    "web/gameplay-final.png": "ad15a0ccc7bc5bc0caa3e459f45c6eccfce9e7b5d7714172cd02f8e89d10be69",
+    "web/gameplay-kill-1.png": "6337de04608f6f867826c46196201d1a9f8b8fa55f3a24218c3c6877f3ef3409",
+    "web/gameplay-kill-2.png": "0cc2c2d0228fe96e75d52887c8608fa2f2365c4c6c4cfa8c3741963c9c8a0166",
+    "web/gameplay-playable.png": "5f0ce5941c43f7e325262234d2fcee24fb306e74463c073bf93b5c8779c6b9c2",
+    "web/gameplay-recovery-validation.json": "942ed20238ab851635cd709bbf5cf37dde9aa5126b183c905c95f99a653a2c65",
+    "web/gameplay-ui-first.png": "645b961a2e106364358e4084e5c20b1cdf756e0f2421ca83354efdf6762c474b",
+    "web/ground-atlas.png": "d07585d5992aa892f2e4e9fd3797baf91be52cc3e09ceae5aaadd948ad672371",
+    "web/ina-directions.png": "0db6b47fff1393c6327f5989988491816d7fa26e607ece16fd9c2eae97c871e9",
+    "web/ina-validation.json": "92be285d7ce3c7680a1e2b1d932e9a41635cb2e23f4d814dd969de6ef371b051",
+    "web/inventory-sql-before.json": "58e8a75095da798f3f40ead9d8f6a9fb9b9ba7a96d604bbf6288b1b73beffaae",
+    "web/inventory-sql-final.json": "89bf86c4f8e9e3cce730d573043b00396b2bc7b3ab1426a9ac35b62f24ff4f4a",
+    "web/live-audit.json": "c1bdbd722e8cd8f7cd6fa3238b4409813099e6fe7c219f4ea4d2310921d9c3a9",
+    "web/live-server-check.png": "1ddbdf28729cb98153e760d212aae54ab3f3ee66d62cc0bed663102a7c3b8e2e",
+    "web/live-validation.json": "56d80335bd473275bd32e51ec738344dc3c63c76d6bcf664171f9ab50a364e55",
+    "web/map-111-check.png": "a4ccda048d33e07f3359744660826625e3636f2483edf915b7f45deb693e2b43",
+    "web/map-111-debug-check.png": "ff1f20b7d5a331c9d6fe83d1b9538b8937b821f67601e493b5aab9cf8cdf9403",
+    "web/map-111-occlusion-back.png": "4b2352ea6b36c5f91bc23a84af7cb826a013430c1452a00164b802d824754a62",
+    "web/map-111-occlusion-front.png": "bde37c1405c055315133f23fe106bd42581f4f760c13f33cb8b952a1b82c7df6",
+    "web/map-112-check.png": "8573037903561dddde8eabc81aff7dd87ddc8a39a867251c01178091390fc995",
+    "web/map-overview.jpg": "1cb85be0ab461e0199fb001c06a34c382ce01a6c5cc9f095ab846037fd92ffbe",
+    "web/maps/111/ground-atlas.png": "529d51fac6d0accd3728b4065d3e19c6490e01a0e43ef7f4c9c209db21ec1901",
+    "web/maps/111/objects-atlas.png": "2fa01553efc02496d7c55e61dac63286a339956eb76fc33c955201d93a1b5921",
+    "web/maps/111/world-data.js": "3c82565bf7d323c824b113106d97ad31e6860f0f2ba4d0f67ce67e4ae3ba26f6",
+    "web/maps/111/world-validation.json": "e0b50bcd2ae9a97216bc481766b0da486eae4ba8277ccc707f9bd38f67980d16",
+    "web/maps/111/world.json": "52461b644b0801f7e9d87057bce3e6dc6052b760141e151e4d71571c65c17efa",
+    "web/maps/112/ground-atlas.png": "f913f296bf3bb8f82472df1d7effa84bac1e79678f39676a57c42be3d156faa5",
+    "web/maps/112/objects-atlas.png": "0563ea0148855fc49c08c331b51a0a2724ffb0cb571f175315edbaf15a8e7a32",
+    "web/maps/112/world-data.js": "06e0dc1027ab5931738eda56525e6888a4091b2734028b967f5e9216ea5ab198",
+    "web/maps/112/world-validation.json": "306bc0e2917e2c9e2208603da435faa6073a976af95330d451e7a0b2d51020db",
+    "web/maps/112/world.json": "ad59d8fd760d900e92af03d9e536452183a7c915ed26a5834bde3361e3f89e48",
+    "web/multimap-browser-validation.json": "a3b8403a45fe225c6fdd1cb854bd8f7acaede2017fb4b8d79eaf1812dbf6e632",
+    "web/multimap-navigation-validation.json": "b916d5fcf8ad2f2ee327c264ae9c8e47961d0ae173b3c1cabea19bd029efc9e8",
+    "web/native-behavior-validation.json": "79be13bd85d1684a9e2e4db46e7fb3e9c0b76d8192fa04bbe58b3418fe13c643",
+    "web/native-browser-validation.json": "696fd453c1bdeac9c6ef333668a726b16c67606bc46120bd834bf5001635b860",
+    "web/navigation-validation.json": "53dc0c816b0463f37bb77458b3213899a46e77585afc86a184633063eda2a96c",
+    "web/npc/16.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "web/npc/17.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "web/npc/28.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "web/npc/383.png": "ce754eb0d9924dd135d4071b95ff48c1de242f1fc1985916fdd3d8fdfe154ab1",
+    "web/npc-assets-validation.json": "afea1d5a93621812f75890d4e9a89493eaecbefcaf5295ef46c98c5cc1423c01",
+    "web/npc-assets.json": "0474c490cb40277455460d9c8b479e1a8431877c8356cc35465b8fac57a120df",
+    "web/objects-atlas.png": "d7ac5370acfbb30e5ec10ab047c3c782392410c3d083dae517c8c097f3f2b4c9",
+    "web/observed-tree-back-preview.png": "898770d583c698659df84b7a4f3af04542b978498325bec6997014d1be4a3407",
+    "web/observed-tree-front-preview.png": "48d862fadc273419d2f9f03bbda05bcf848ef25eb93cb12b5c92a44aaa996748",
+    "web/occlusion-back.png": "5eb64353f3df6c74a380e2fedcdae531dd5a5e87b435fddfdb52f3e7dcf01b16",
+    "web/occlusion-front.png": "592720f9dea01a9a111631e0bfd499c7c93a0380c0a4ec65271cc2813d90d933",
+    "web/original-comparison.json": "c018ebac81e4dcc581426db90269ab5f653a56cfc8cbe57b139fd0880302df77",
+    "web/original-map-111-reference.png": "ec16301e09fc05b342009f0700e107adab070e1e45933268f84d3a07ddd0aa88",
+    "web/pet-atlas.png": "b161c5aa080c958fd5c54c9726c2ddac22f9e5a30d090c18557ead2a4eedeab5",
+    "web/pet-ina-atlas.png": "194bd890855a018a4b4ce9e3eeeed2f064e3ce454e3f81c888b80b3f59fcf014",
+    "web/pet.webp": "a318eced307bd18099eb0d789228fc45b195be01011c03d8f16950bb88e50811",
+    "web/pickup-first-probe.json": "9ee01851ba1a56a59621cd1f421057c665e735e9ee71e7ef6e75decaf5851723",
+    "web/preview.png": "2a0f41133bbf3d38c46aae11bcf16501629500e741a8d8a2e8e8c1cdda5c671e",
+    "web/runtime-browser-validation.json": "d3be2d9af707b28c41050ae15ae870e4835a0a0bdc216bae8e7ce2ad3d6d4d01",
+    "web/runtime-calibration.json": "a4fc6f0cb566fb4c02044e791cc0203312b2c21fc4deab45de7dd5d1dff25ef7",
+    "web/runtime-replay-check.png": "5873062dc57714e42695836ce5bb0eb34d201b6689a3538cd7b0580ea01e8478",
+    "web/runtime-validation.json": "fbd0cdcc96b19a97eeec400d442d5306294d869e2d06b0c00fde5f5b3c546b3b",
+    "web/scene.png": "97e1a7ca1e51c2bb3e1f564154d59fce813489606feb15ff61a926350ca8f4f6",
+    "web/selfheal/selfheal-assets.js": "3830f4d9d7be6b553be64d33022fac1b903fe1758288f25682240914934755fd",
+    "web/standalone-audit.json": "1dca8598afb1507d7cef30bea69b370befb875898b6a9328efa01a461b3d2612",
+    "web/standalone-server-check.png": "6cfbc0e5b67eda2f8eec096359b817cfc078ade4bedb24b33d5956c92f6e6132",
+    "web/standalone-validation.json": "b2093b52ba0592da297f7d110928676742420ec1d8bdf30bb415ce4e92a9c7d5",
+    "web/transition-audit.json": "fd916cbbb12ec46bb8bacbd20cda6c6531a248188e820ef6e298f9b67733a4c4",
+    "web/transition-dialog-check.png": "08927990a286d1f181f2237f05b41d3f899ca5a499dc9914ed1220e562411536",
+    "web/transition-first-pass.json": "ab8027f6c0f88a2a442ef078f5593bd7d3bb45404229c591428d9257405891bc",
+    "web/transition-first-pass.png": "7ecae120085e1e391d775c23bf38e0bb8d29a38ae3735b49289126828636b865",
+    "web/transition-server-check.png": "3692e4086b7105068ba6d7c098647f1c0c0736afbf8650db98c2839635dc878a",
+    "web/transition-validation.json": "76d21a14b84d4ae9aa1f5a04843624945d3a99d2ae27dc0e9108cf8ba61528cb",
+    "web/validation.json": "24f87b55bf6f42c2a21157e53b2471800a910797dc9d3b261533139197339460",
+    "web/world-browser-validation.json": "c8c50b5e683f5cd16629d875c60cce0520ea67694f0086ce462f71d6348bd7b7",
+    "web/world-check.png": "d8ad499367ea28dcf930d45d0960f19d4b8a5086c3113994f28f975b222b6ab9",
+    "web/world-debug-check.png": "ae322e8d2c5721fcdfb8ef5aef2eb78bc33234ad6f261d58dbbd786feb8568db",
+    "web/world-validation.json": "9abdcacb139291a73a7dfe48381e3b162efae69cdc65bd18507893a412622038",
+    "web/world.json": "35115855f3ada449b23e122ab2ccf696e8b5a5ea2c7c51bbe2e9ad5963ba9b6c",
+    "tests/browser/test_starter_menu_live.py": "ee00d169d641c63de3553f272c3dfaeb25b57153a3cd9657dd1a45bae580d579",
+    "tools/verify_starter_source_archive.py": "e85f77bda41a1e5c7d82f8d1f01340f486382f33bef7d471c1a1a0ab1a6d22dd",
+    "tests/fixtures/starter-source-evidence.json": "df34ed4dd2d18e7d55c7514d1e833b47c075b0936d9c00d8b686f840a130b7db",
+    "tests/browser/test_starter_reward_live.py": "507b4ae2eb93ac270f4fb491aec1214c28d4270d75c97462d3277bf005550192",
+    "tests/unit/test_starter_reward_live_harness.py": "42a70469e9d1724af0876d37b6595767d7ce06643290c8ce224f77364566f3b5",
+    "tests/unit/test_starter_reward_cross_zone_close.py": "a09285ce0bc5b8e5e6daa9765465ecd4ac9293c818a55a9ca939c95257991932",
+    "tests/browser/test_starter_reward_observe_live.py": "38808daf5659d2949103577107b18df7e8f8d2061a0e02422fb89fae1a5936df",
+    "tests/unit/test_starter_reward_observe_harness.py": "7edc06f8efd9d347470d40c91f7e203dde6a96fff36ec2db11128ba129fffeee",
+    "tests/unit/test_starter_reward_observe_review.py": "37565585d078c4fcab87d6d242c5aac689664af587033553717e29dffb59c9f3",
+    "tests/browser/test_pet_revive_read_live.py": "6e48d8c23d72c008c82f3761f0a2797326b5156eef665e4b6c30781a22c47434",
+    "tests/unit/test_pet_revive_read_live_harness.py": "e9add5c7906ec618be4d5efb107b07540e964ba2f0dace964ae606eae5c8fb38"
+  },
+  "commit_start": "f887bf6ac144f9e33e8a2520a4f41392ce9c00ea",
+  "source_digest": "727805f3b66716293864aae5d938aa84a2d5e9a51bdf40fe5b1b64530047edc5",
+  "fixed_target": {
+    "slot": 1,
+    "name": "1707120701",
+    "type": 0,
+    "level": 1
+  },
+  "protected_full_public_row_sha256": "5ea3a42b09fe03ea9259399dfe6191b5336f46d9ef94c5fffb164a25385b80e9",
+  "exclusive_root_lease_attested": true,
+  "loaded_source_attested_by_root": true,
+  "expected_offline_epoch": 6,
+  "first_entry": false,
+  "sql_reexecuted": false,
+  "steps": [
+    {
+      "step": "offline_before",
+      "mode": "standalone",
+      "phase": "offline",
+      "epoch": 6,
+      "retry": 0,
+      "connected": false,
+      "ready": false,
+      "packet_counts": {
+        "login:send:10": 1,
+        "login:receive:11": 1,
+        "login:send:21": 1,
+        "login:receive:22": 1,
+        "login:send:27": 1,
+        "login:receive:28": 1,
+        "manager:send:0": 1,
+        "manager:receive:7": 1,
+        "manager:receive:0": 1,
+        "manager:send:2": 1,
+        "manager:receive:2": 1,
+        "manager:receive:9": 1,
+        "manager:send:6": 1,
+        "manager:receive:6": 1,
+        "zone:receive:101": 1,
+        "zone:send:100": 1,
+        "zone:receive:102": 1,
+        "zone:receive:67": 1,
+        "zone:receive:103": 6,
+        "zone:receive:104": 1,
+        "zone:receive:74": 1,
+        "zone:receive:70": 1,
+        "zone:receive:68": 1,
+        "zone:receive:206": 1,
+        "zone:send:105": 1,
+        "zone:receive:106": 12
+      },
+      "selection_id": null,
+      "world_empty": true,
+      "latest_count": 0,
+      "characters": []
+    },
+    {
+      "step": "actual02_protected_identity",
+      "mode": "standalone",
+      "phase": "selecting",
+      "epoch": 7,
+      "retry": 0,
+      "connected": true,
+      "ready": false,
+      "packet_counts": {
+        "login:send:10": 1,
+        "login:receive:11": 1,
+        "login:send:21": 1,
+        "login:receive:22": 1,
+        "login:send:27": 1,
+        "login:receive:28": 1,
+        "manager:send:0": 1,
+        "manager:receive:7": 1,
+        "manager:receive:0": 1,
+        "manager:send:2": 1,
+        "manager:receive:2": 1,
+        "manager:receive:9": 1
+      },
+      "selection_id": 4,
+      "world_empty": true,
+      "latest_count": 0,
+      "characters": [
+        {
+          "slot": 0,
+          "name": "arlen1707",
+          "type": 0,
+          "level": 200
+        },
+        {
+          "slot": 1,
+          "name": "1707120701",
+          "type": 0,
+          "level": 1
+        }
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/config",
+      "stage": "login"
+    },
+    {
+      "method": "POST",
+      "path": "/api/login",
+      "stage": "login",
+      "body": {
+        "select_character": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/events",
+      "stage": "login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/state",
+      "stage": "login"
+    },
+    {
+      "method": "POST",
+      "path": "/api/characters/select",
+      "stage": "select",
+      "body": {
+        "epoch": 7,
+        "selection_id": 4,
+        "slot": 1,
+        "name": "1707120701"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/logout",
+      "stage": "cleanup"
+    }
+  ],
+  "responses": [
+    {
+      "path": "/api/config",
+      "status": 200,
+      "stage": "login"
+    },
+    {
+      "path": "/api/login",
+      "status": 200,
+      "stage": "login"
+    },
+    {
+      "path": "/api/events",
+      "status": 200,
+      "stage": "login"
+    },
+    {
+      "path": "/api/state",
+      "status": 200,
+      "stage": "login"
+    },
+    {
+      "path": "/api/characters/select",
+      "status": 200,
+      "stage": "select"
+    }
+  ],
+  "errors": [],
+  "assets": {
+    "/": "8942ccbeda0226d44cfc885281ceb13d3283b677f7cba4ddd1c61d501695cf38",
+    "/animations.js": "10e40cd0a627e9c91d644f63247832a8268fd6d4d25ec3f889b9feab814b1c08",
+    "/world-data.js": "3ae99c76f400a6c45aa96c5f4bc42db12b3f4ee3d9e9770137206a56e7f35099",
+    "/navigation.js": "c9449344ffca4a3ec03312a57787143d8fc44cc0cc12597f8753f9c05468706a",
+    "/live-connection.js": "f7a56d16db0cd284895052eb0bb3a24c4416e1c37d509ff5864e474e976646aa",
+    "/maps/111/world-data.js": "3c82565bf7d323c824b113106d97ad31e6860f0f2ba4d0f67ce67e4ae3ba26f6",
+    "/npc-assets.js": "c50a31ae74c48189e21d58e5535717304e6fab9310ba30bc5c361cde893bbe96",
+    "/runtime-calibration.js": "7d3128fc846b98fb5f5858dc7af9f41d1d27008681b1a945e7ca32039873cfe4",
+    "/skill-catalog.js": "3c2e7299ea3e16733b3b944544c0e9f700f269595b7205b507edc1b4e593d99d",
+    "/core-icons.js": "03d2a281cc3171cc5d850db26489c7c889621a3dceb5358670515bb0fa3f3a01",
+    "/maps/130/world-data.js": "56cea457c33a7db27c1efa464ec3feac7bb349a2f6b69351b6b81caa8a19cfbc",
+    "/skill-ui.js": "5826fddec41acf7aad044227e69fe6af0d49811115b77c9a3b40837b526a9955",
+    "/maps/112/world-data.js": "06e0dc1027ab5931738eda56525e6888a4091b2734028b967f5e9216ea5ab198",
+    "/gameplay-assets.js": "e33b7cd5deda803062223ab10c164dafef0b36e753823a25cbca34d872c3bc1f",
+    "/gameplay-ui.js": "a73c5d735da0e676e85d95a964ac58f7007b2d0c83c16c82a76ba9a85ac237a1",
+    "/core-icons/core-icons.js": "930aee680a00369b6f5237660c10090e8a4d78b230641a4605c054054ea0736b",
+    "/pet-ui.js": "9287201313560ce01bb3a68b8c71edc333367dcd96aa2dee996187ba3fbe578e",
+    "/avatar.js": "23606583554082c03326b65e4d21531bdefe4be4ef82721ebc07b5a990007b49",
+    "/effects.js": "779d841095a502f4a56b5ebd38e5cfb3482c7eaec6abf02e9b9528da4b6c8771",
+    "/avatar-assets.js": "1f3b4e3f304fcf5103729d632b13b65fddd8e36ac5eadd8cc6bb45f05a2013e5",
+    "/selfheal-presentation.js": "84cc2c408e32db1a7f9f98987c7fd7a4b5ad89ff992e5f36550a096671b8116c",
+    "/npc-ui.js": "554bdd0e2342107c6672c1865ebeea46a751af068d59233e5d80975ff1c21326",
+    "/shop-ui.js": "98c62d24c7392c9b4584fc836c9d086d6bba77a3e4a919f727602c62bc749444",
+    "/pet-revive-ui.js": "66d697c8d74e9299f3b00f021f1480461206096496a678f4bcfeb310a15966af",
+    "/game-catalog.js": "d3539d447ffd45eb3b64dc69654a0746de74eefd550e86e77339baad2621827f",
+    "/starter-reward-ui.js": "53c73d3e0826b037b83ece97278cda625eca2cb6ea443b10833e1d06070143f4",
+    "/inventory-transfer-ui.js": "0a3c0fc79d99791560f2a71146b8627ba8c02c753fd59e2ace94524a89d9a7a9",
+    "/character-selection-ui.js": "9f567bd9b0ccd6693e033ce168c4e7b128ac36700e8d94a512a140594f0c9220",
+    "/character-creation-ui.js": "2180ed41c053ac99cca147063d3cba18b2debb7e13ad911e720ad16fcebe36f2",
+    "/world-player.js": "9d297d196e117c43c2ffca8585b12157fa1e7e368042a5618b43457b500da19d",
+    "/effect-assets.js": "5af9dc5d3d0cc5dfa926f048d93f2205cac127b87dbb30275919969d4164d276",
+    "/selfheal/selfheal-assets.js": "3830f4d9d7be6b553be64d33022fac1b903fe1758288f25682240914934755fd",
+    "/ground-atlas.png": "d07585d5992aa892f2e4e9fd3797baf91be52cc3e09ceae5aaadd948ad672371",
+    "/character-ina-atlas.png": "219686d65301be0166183ef99b17df985e091710b46af6bad02a4f7471776d9f",
+    "/pet-ina-atlas.png": "194bd890855a018a4b4ce9e3eeeed2f064e3ce454e3f81c888b80b3f59fcf014",
+    "/objects-atlas.png": "d7ac5370acfbb30e5ec10ab047c3c782392410c3d083dae517c8c097f3f2b4c9",
+    "/gameplay/372.png": "8e432f57cdf4bc4fbf466e3687c12557a2036a62e2017b730014cf54981fead6",
+    "/gameplay/373.png": "104edce39189723ee840be9c9ad06d96bfb7cbb6e88637527ece0a57e2a59083",
+    "/gameplay/374.png": "5b2b94adb133224ed755f37c246953eaf031004d8e1a74ced06fbeea965fdb50",
+    "/gameplay/419.png": "b2dd66b8199ac1994314f65e6468f8d3843c27aa44b99874552a68210ef7c744",
+    "/gameplay/1318.png": "79d88aeeeae5f9b1f7486e19aa05291817c3307ac341027acd1b76ad28c7a5b2",
+    "/gameplay/2034.png": "d395a60afccc8c2f7283b85166d1e16ffa792ab577112c90e9ef9c14c59c075d",
+    "/gameplay/2035.png": "ad2da531d4e65fa9e49c984d067688c468b068b28209bec488dd1275a4d1fdd0",
+    "/npc/16.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "/npc/17.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "/npc/28.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "/npc/383.png": "ce754eb0d9924dd135d4071b95ff48c1de242f1fc1985916fdd3d8fdfe154ab1",
+    "/gameplay/items.png": "63f99e8a16098706df95f1af139bad25a93ec7fdbaada9dc2f799da92ba9aa3b",
+    "/core-icons/it001.png": "50c2136475ca6a72b4e36ddc4c8fef83adbbf313c152f3eeef2c3a984f797c3c",
+    "/core-icons/it001-b5.png": "a3c4f8fe2d61ecfef1e798ea64ce639cab109c583968ff5cbcbc71223d78cff5",
+    "/core-icons/fi001.png": "87653f73634e710ebf84ff97828a0d42e18a2633ec85ffca832db40e41af2c32",
+    "/core-icons/fi001-b5.png": "6fc3430a13eac33d8df2c7f94fbe5a3d74d71b99541173c138074f12f7678481",
+    "/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/atlas.png": "186abe13341ca49c4455bc10d51d7d7fdd3443559fe13ef15fdd4f518a788576"
+  },
+  "screenshots": [],
+  "closes": [
+    {
+      "epoch": 7,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    }
+  ],
+  "ended_offline": true,
+  "limits": [
+    "Only one normal login/slot1 selection, up to 12 player-only moves, one resource28 mode0 open/close and logout.",
+    "Current map057 entity/cell required; historical119,108 is not used.",
+    "Tax is a raw observed service ratio, not an exact fee, revive result, or payment permission.",
+    "Root attests loaded process/lease separately. No SQL/process/console/log/capture or secret file reads.",
+    "Original reward operation must remain byte-equivalent as canonical JSON; journal envelope revision may advance.",
+    "No same-NPC delayed-wire-reply attribution, reconnect, pending-close, persistence or original Windows comparison claim."
+  ],
+  "read_only_service": true,
+  "target_resource": 28,
+  "mode": 0,
+  "first_grant": false,
+  "exact_target_fee_verified": false,
+  "revived": false,
+  "loaded_gateway_commit": "3041bb8fa927e84d8a9a4b8fd8fdd681b5a4ab6a",
+  "loaded_gateway_sha256": {
+    "gateway/bridge.py": "8359a3e1a75256871a5fab7406dfd33042207da38084018c31887a8dad7757ad",
+    "gateway/character_creation.py": "bbca0b14f72627b64b1545b2344cd07b6f4e4cb36010418c6caf3c7d759db7c6",
+    "gateway/character_creation_draft.py": "79344a246048c093d016af82e89e555cdc29e179aa322ff31c3d51a28e29bcc7",
+    "gateway/character_creation_intent.py": "e4d36c19b2185f493171754e4f2f8b2e9a64ab80fbc0c03de2d601b44b89fe25",
+    "gateway/character_creation_journal.py": "31d72dc68c52efe49360ca4a775d26fd94c534c999b90008b9808a3ea037e811",
+    "gateway/character_creation_request.py": "6c4fa91a735bf5c8cdb90ac9a71efb7d0475ab938002fd23bd320284949cef27",
+    "gateway/character_creation_session.py": "022f2a70786ab3fc6b655b67b0a03f9211eb2187e464abce92db0e720f0e66e0",
+    "gateway/character_name_policy.py": "56be541430202dadc031278187e7d9e01ea714cd34e41346371d8ff92e021cd8",
+    "gateway/character_selection_session.py": "7fc08002a478eb9e69351848551d7abb5796c2fe092fc4db75bd5d0f8d425716",
+    "gateway/cipher-table.json": "6518eedc5346ad3f3bd07fe051a7235e63a5a18888cec212fb1b2fb071927792",
+    "gateway/client.py": "ec1b5de726998a6a5c6e818b07b3f526f1354f851e99eeab3f585069c919e3d6",
+    "gateway/consumables.py": "de98c87fc8344a614d6ed49a1185132855b9a32631d34d8a98ba6179512b0f5d",
+    "gateway/core_pickup.py": "550a374a4cbc092154752c66cd6866774007d6f08e95203e0c82756ff5e367ec",
+    "gateway/dialogs.py": "2dadb8e45b8907fc4d01310ad26c7cab503678bef31dba7dce370dc27758735a",
+    "gateway/durable_json_store.py": "db9678bd5f076eb911924a323f26f5d73a183e060997c73e7b718e852f80447d",
+    "gateway/entry.py": "67ee30db5af32a22e77a837bb4e3900ac36f1823c20d1647e39db9d9d682dd60",
+    "gateway/equipment.py": "94773ebfa6b1ee84fcb240fd71c7acd2f596bb0cc80a139569932ce53c31df96",
+    "gateway/gameplay.py": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe",
+    "gateway/inventory_history.py": "d3bab474e065c55a8f144293768a503a4265a6b29a8b09797349894eac7eaeb1",
+    "gateway/inventory_ops.py": "f504f5e244d982349b1ec927a3533646aa64796061da16b64e6c37848f3066ea",
+    "gateway/inventory_transfer.py": "36456fecb8ce2cdb317799e436ff7007da781a23f9a55d47683f1f279609687e",
+    "gateway/inventory_transfer_session.py": "ce83fefc334af1144e9929641d410a052fb0efce2a30c505895a583689622754",
+    "gateway/manager_creation_command.py": "47e48ad9f8ee472531e7465bbf0b0e8028c659be778fe6b59ed3ce7c25852091",
+    "gateway/manager_notifications.py": "598870964c2144244745690d357e3b44fd5f6f9133adb0ec3e2f5261f701f89f",
+    "gateway/manager_template_request.py": "29eb2dbc5908bdfc7ba9b4c02f9d0b5992e98bb3f6a890059e204b805d4d29c1",
+    "gateway/movement_guard.py": "f1c5b414bd6e8fd2f93e238cc9cac4eeae0ab653c6313f60c619366679bca79e",
+    "gateway/navigation_blocks.py": "7150539d23802ffe238430e46bc23331be24bec67eee79d323ee4914d628d9b6",
+    "gateway/npc.py": "a78a94dfd1ccc5fece3f6e3f14320f383ff60205f3072e56106bc394d95d6e32",
+    "gateway/npc_policy.py": "ab61f831440b4f5fc91edc3b1bd526069713df7802e82a7617fcada1d82c7d21",
+    "gateway/owner_move_plan.py": "12af4e70e3d33be890d42c5eca293f658c56c80bed954f00098ae63793decb2f",
+    "gateway/owner_pet_session.py": "694db994c749208cb46edd125c16c0c5927d10e64cd56ed114d735823f840051",
+    "gateway/pet_control.py": "32895ea1ff579414ef7312b3ec8c03ac6019ccd428ae44116442d5feb6d2492f",
+    "gateway/pet_lifecycle.py": "8100cc59ed8485f4731914dc177b7887ef8ad79cd52d01b65512f4da0461c2cb",
+    "gateway/pet_revive.py": "4fa2276b7d65b92a15fc66796e72c332c100cd5083984755f4df58363b6d1cb0",
+    "gateway/pet_revive_service.py": "13435d1dd09bb08f602a10266252f0b6d5b2208ca9ffc5bc3ed5f1de6382d73f",
+    "gateway/pet_revive_session.py": "0e356246bd1ed8a28bc1d4ad861348db20467cd02a27b9dc03cb1d708f41f48c",
+    "gateway/pet_snapshot.py": "52729815508c0db783c58859d7996a1fff9d9817c708832f356681ef04e1c6aa",
+    "gateway/pet_summon.py": "f4b0d4873b05edc0668fc711c72b0afe741c328813f02fa9a4f70e65b67d8a55",
+    "gateway/pet_summon_session.py": "a3706c451d4416dec51dd2ef41d719dc6f6329360a39e6cc1b688e6f1e76a957",
+    "gateway/pet_view.py": "41ebf15bbc145e197a50dcafea13cb18e9cf1276da7d7d8f43228e0dfacc50e6",
+    "gateway/protocol.py": "d020533e47da6110ae1c55d3c4aa90332973c480972efad1176c4682ae591135",
+    "gateway/quest_session.py": "cab2380d3b983f06247ac3678f439cbe9f466d367dacb436fc0ed3f489113404",
+    "gateway/quest_state.py": "56b7879ed17222fe3e87caa91fc8871c95a800194c94b21cff06a01e8226c866",
+    "gateway/settings.py": "205b239042b8a2886a84ef8100b38caad7576ebf355d528f09172349a7817917",
+    "gateway/shop.py": "e69f731f0c15c2024a13b53fa8d366235fc2decabe1e0302ad1587ee7ad69c5c",
+    "gateway/shop_catalog_session.py": "8853101dd76fd643fe1a90c535c89a739acce6740f3a2728cef41bcae8273886",
+    "gateway/shop_purchase.py": "9fd778db26ef02271ffdc1ea5af44802a36e91c7e5ff913bf607670eb770a256",
+    "gateway/shop_purchase_session.py": "8d8b53833508fa9d6d6c566d9e5edc66f1536e1bf7494dc16c8e1fe3b4ddceba",
+    "gateway/shop_session.py": "f52f3626e493efd2cc40f4b468bc5d760a9397cc254345038a93e4fe379c3352",
+    "gateway/skill_cast.py": "a5cec7ce9ca4b0177fa4c63c2b6d8e4f37e5f31494f002fba338dc97865f2796",
+    "gateway/skill_intent.py": "0a6f443ee6c1d861877e086d4ae22074e7585552fc41c87cf6fd03abe8e3dbab",
+    "gateway/skill_session.py": "3b61e85d884571b459807842524b7a8db19548a3b203adc98e2fd87ec1335b7e",
+    "gateway/skills.py": "c5f01b4480c3c4b9a7cad0ae8605f318c5ea268ac06a6bc7712bb34ef5ca7955",
+    "gateway/standalone.py": "429388f447bcaa6e7cce0a23755311ddd3348c7b143dc0ba1c6bb5a79e56e7df",
+    "gateway/starter_reward_configuration.py": "a371a615b69debefe28ebb2dd9b6c1d18d4433559d7166e4ff0e999af2ac9003",
+    "gateway/starter_reward_journal.py": "2df05aee9f9ff8c759877c06e69d6a12b0bd08de05f6b03866378176032ccffd",
+    "gateway/starter_reward_manifest.py": "0f5ee97c3eebc7c0af36979fcf3f413a3e9a1f3e825761a52adaa81e5aeaf58c",
+    "gateway/starter_reward_session.py": "303521be240643a7ebff5ee7c67f2912f60dde177baf281fbb8f7b92932b9750",
+    "gateway/starter_reward_snapshot.py": "1e2c5bd601fc7909a022261a0f3652020da4bbec9d83246db0cb9da61fd9bf1d",
+    "gateway/starter_reward_snapshot_adapter.py": "c326108bc24ce7c25a3098b2a0094c066b78f69585170c3c3d19c3eae9e9aafd"
+  },
+  "loaded_gateway_is_root_attestation": true,
+  "walks": [],
+  "offline_preflight": {
+    "kind": "offline_prior_close",
+    "epoch": 6
+  },
+  "prior_close": {
+    "epoch": 5,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "original_reward_operation_sha256": "704a1dcb3dedcc3f9d47034fef8627876ead173c0ee0e9b37cf7bd27a0cfdb43",
+  "journal_sha256_before": "aa16a99c551f1dcf71107a600a1adfd3009a474215464029a0ebb444fff070b6",
+  "browser": {
+    "version": "159.0.8154.58"
+  },
+  "owned_close_identity": {
+    "connection_epoch": 7,
+    "last_public_epoch": 7,
+    "zone_connections": 1
+  },
+  "before_public": {
+    "map": "057",
+    "player": {
+      "entity_id": 22,
+      "name": "1707120701",
+      "type": 0,
+      "cell": [
+        93,
+        111
+      ],
+      "level": 1,
+      "gold": 0,
+      "nickname": 1,
+      "budget": 4,
+      "stats": [
+        0,
+        6,
+        5,
+        5,
+        5,
+        3,
+        3,
+        1,
+        5,
+        0,
+        16,
+        15,
+        16,
+        15
+      ],
+      "color": 8569,
+      "appearance": 0,
+      "guild": {
+        "id": 0,
+        "name": "",
+        "rank": 0
+      },
+      "effects": [],
+      "hp": 16,
+      "max_hp": 16
+    },
+    "inventory": {
+      "pocket": {
+        "0": {
+          "slot": 0,
+          "item": 8326,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 10800,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "1": {
+          "slot": 1,
+          "item": 8593,
+          "count": 99,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "2": {
+          "slot": 2,
+          "item": 8115,
+          "count": 10,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "3": {
+          "slot": 3,
+          "item": 5904,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "4": {
+          "slot": 4,
+          "item": 5905,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "5": {
+          "slot": 5,
+          "item": 5906,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "6": {
+          "slot": 6,
+          "item": 5907,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "7": {
+          "slot": 7,
+          "item": 5908,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "8": {
+          "slot": 8,
+          "item": 5908,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "9": {
+          "slot": 9,
+          "item": 5909,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "10": {
+          "slot": 10,
+          "item": 5909,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "11": {
+          "slot": 11,
+          "item": 5910,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "equipment": {}
+    },
+    "pets": {
+      "1:0": {
+        "storage": 1,
+        "slot": 0,
+        "resource": 208,
+        "name": "变异邦迪",
+        "level": 16,
+        "budget": 3,
+        "stats": [
+          0,
+          27,
+          14,
+          41,
+          27,
+          4,
+          4,
+          4,
+          12,
+          26,
+          136,
+          37,
+          136,
+          37
+        ],
+        "sex": 1,
+        "variant": 1,
+        "record91": 0,
+        "hp": 136,
+        "max_hp": 136,
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "generation": 1,
+        "origin": {
+          "record_hex": "0100d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000101000029001000115c000000000000115c00000000000021780000000000000300001b000e0029001b000400040004000c001a0088002500880025000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "68bd1164c6169b2cc542cde08992d39b7fa9d5fb02cb2d7879760b8af6c9242d",
+          "storage": 1,
+          "slot": 0
+        },
+        "projection_revision": 0,
+        "provenance": "packet",
+        "stats_current": true,
+        "record_hex": "0100d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000101000029001000115c000000000000115c00000000000021780000000000000300001b000e0029001b000400040004000c001a0088002500880025000500d2dab3b0000000000000000000000000000000000000000000000000",
+        "raw_hash": "68bd1164c6169b2cc542cde08992d39b7fa9d5fb02cb2d7879760b8af6c9242d"
+      },
+      "1:1": {
+        "storage": 1,
+        "slot": 1,
+        "resource": 208,
+        "name": "变异邦迪",
+        "level": 16,
+        "budget": 3,
+        "stats": [
+          0,
+          23,
+          12,
+          36,
+          25,
+          4,
+          4,
+          4,
+          12,
+          24,
+          121,
+          35,
+          121,
+          35
+        ],
+        "sex": 1,
+        "variant": 1,
+        "record91": 0,
+        "hp": 121,
+        "max_hp": 121,
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "generation": 2,
+        "origin": {
+          "record_hex": "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000101000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "ae0c0a7b57b186f2acfb54825fe7aff8a4ad0db6dec442741c673439f4a94276",
+          "storage": 1,
+          "slot": 1
+        },
+        "projection_revision": 0,
+        "provenance": "packet",
+        "stats_current": true,
+        "record_hex": "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000101000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+        "raw_hash": "ae0c0a7b57b186f2acfb54825fe7aff8a4ad0db6dec442741c673439f4a94276"
+      },
+      "1:2": {
+        "storage": 1,
+        "slot": 2,
+        "resource": 208,
+        "name": "变异邦迪",
+        "level": 16,
+        "budget": 3,
+        "stats": [
+          0,
+          23,
+          28,
+          36,
+          25,
+          4,
+          4,
+          4,
+          12,
+          8,
+          126,
+          35,
+          126,
+          35
+        ],
+        "sex": 1,
+        "variant": 1,
+        "record91": 0,
+        "hp": 126,
+        "max_hp": 126,
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "generation": 3,
+        "origin": {
+          "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000101000029001000115c000000000000115c000000000000217800000000000003000017001c00240019000400040004000c0008007e0023007e0023000200d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "87e858c58fc7c48bcde3c40cf71c82ef0155d5010ea4afc882d8e5131d9d1fe5",
+          "storage": 1,
+          "slot": 2
+        },
+        "projection_revision": 0,
+        "provenance": "packet",
+        "stats_current": true,
+        "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000101000029001000115c000000000000115c000000000000217800000000000003000017001c00240019000400040004000c0008007e0023007e0023000200d2dab3b0000000000000000000000000000000000000000000000000",
+        "raw_hash": "87e858c58fc7c48bcde3c40cf71c82ef0155d5010ea4afc882d8e5131d9d1fe5"
+      },
+      "1:3": {
+        "storage": 1,
+        "slot": 3,
+        "resource": 341,
+        "name": "变异大眼",
+        "level": 38,
+        "budget": 3,
+        "stats": [
+          0,
+          61,
+          27,
+          126,
+          55,
+          8,
+          8,
+          9,
+          36,
+          14,
+          689,
+          65,
+          689,
+          65
+        ],
+        "sex": 0,
+        "variant": 1,
+        "record91": 0,
+        "hp": 689,
+        "max_hp": 689,
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "generation": 4,
+        "origin": {
+          "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000100003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003d001b007e00370008000800090024000e00b1024100b10241000300d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "4fb492b3a3d3ceff8f276cfcab1dc795888a86515e598e1db4f7d1339d6f3328",
+          "storage": 1,
+          "slot": 3
+        },
+        "projection_revision": 0,
+        "provenance": "packet",
+        "stats_current": true,
+        "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000100003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003d001b007e00370008000800090024000e00b1024100b10241000300d2dab3b0000000000000000000000000000000000000000000000000",
+        "raw_hash": "4fb492b3a3d3ceff8f276cfcab1dc795888a86515e598e1db4f7d1339d6f3328"
+      },
+      "1:4": {
+        "storage": 1,
+        "slot": 4,
+        "resource": 327,
+        "name": "斯芬克思",
+        "level": 38,
+        "budget": 3,
+        "stats": [
+          0,
+          100,
+          26,
+          93,
+          56,
+          8,
+          8,
+          9,
+          36,
+          16,
+          717,
+          66,
+          717,
+          66
+        ],
+        "sex": 1,
+        "variant": 1,
+        "record91": 0,
+        "hp": 717,
+        "max_hp": 717,
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "generation": 5,
+        "origin": {
+          "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000010100003f002600bd0d1b0000000000bd0d1b0000000000caa11e000000000003000064001a005d00380008000800090024001000cd024200cd0242000100d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "c564f93ed4986c09dc2f53e1243b20ab33d7849bdce8fec671386299b96eb1b7",
+          "storage": 1,
+          "slot": 4
+        },
+        "projection_revision": 0,
+        "provenance": "packet",
+        "stats_current": true,
+        "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000010100003f002600bd0d1b0000000000bd0d1b0000000000caa11e000000000003000064001a005d00380008000800090024001000cd024200cd0242000100d2dab3b0000000000000000000000000000000000000000000000000",
+        "raw_hash": "c564f93ed4986c09dc2f53e1243b20ab33d7849bdce8fec671386299b96eb1b7"
+      },
+      "1:5": {
+        "storage": 1,
+        "slot": 5,
+        "resource": 278,
+        "name": "顽皮球",
+        "level": 35,
+        "budget": 3,
+        "stats": [
+          0,
+          56,
+          64,
+          80,
+          52,
+          7,
+          7,
+          8,
+          32,
+          14,
+          514,
+          62,
+          514,
+          62
+        ],
+        "sex": 1,
+        "variant": 1,
+        "record91": 0,
+        "hp": 514,
+        "max_hp": 514,
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "generation": 6,
+        "origin": {
+          "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000010100003c002300c312120000000000c312120000000000e2cc140000000000030000380040005000340007000700080020000e0002023e0002023e000200d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "d7f9085420147a850610af8edcb8867b802dab1fd2122c4609260975bef5dd41",
+          "storage": 1,
+          "slot": 5
+        },
+        "projection_revision": 0,
+        "provenance": "packet",
+        "stats_current": true,
+        "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000010100003c002300c312120000000000c312120000000000e2cc140000000000030000380040005000340007000700080020000e0002023e0002023e000200d2dab3b0000000000000000000000000000000000000000000000000",
+        "raw_hash": "d7f9085420147a850610af8edcb8867b802dab1fd2122c4609260975bef5dd41"
+      }
+    },
+    "skills": [],
+    "skill_points": 0,
+    "quests": {},
+    "pets_snapshot_complete": true,
+    "skills_snapshot_complete": true,
+    "quests_snapshot_complete": true,
+    "epoch": 7
+  },
+  "original_receipt_before": {
+    "request_id": "b3162d4e-a9ee-4fa7-85f2-18b4a65e124f",
+    "profile": "starter383-first-grant-v1",
+    "original_epoch": 2,
+    "intent": {
+      "epoch": 2,
+      "request_id": "b3162d4e-a9ee-4fa7-85f2-18b4a65e124f",
+      "profile": "starter383-first-grant-v1",
+      "npc_key": "5:0",
+      "expected_resource": 383,
+      "revision": 1,
+      "baseline_digest": "667fb590183795e9f159d8627323fb1b7717374101512477f47a167def5a1099"
+    },
+    "identity": {
+      "slot": 1,
+      "name": "1707120701",
+      "type": 0
+    },
+    "operation_revision": 29,
+    "delivery": {
+      "state": "may_have_sent",
+      "reason": null
+    },
+    "stored_delivery": {
+      "state": "may_have_sent",
+      "reason": null
+    },
+    "source": {
+      "state": "sealed",
+      "reason": "entry_changed",
+      "write_sequence": 9,
+      "last_sequence": 28,
+      "observation_count": 19
+    },
+    "postcondition": {
+      "destination_entry": {
+        "stage": "destination_entry",
+        "state": "visible_targets_match",
+        "checks": [
+          {
+            "path": "identity",
+            "expected": {
+              "slot": 1,
+              "name": "1707120701",
+              "type": 0
+            },
+            "actual": {
+              "slot": 1,
+              "name": "1707120701",
+              "type": 0
+            },
+            "matches": true
+          },
+          {
+            "path": "map",
+            "expected": "057",
+            "actual": "057",
+            "matches": true
+          },
+          {
+            "path": "player.nickname",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "player.gold",
+            "expected": 0,
+            "actual": 0,
+            "matches": true
+          },
+          {
+            "path": "skills",
+            "expected": [],
+            "actual": [],
+            "matches": true
+          },
+          {
+            "path": "skill_points",
+            "expected": 0,
+            "actual": 0,
+            "matches": true
+          },
+          {
+            "path": "inventory.equipment",
+            "expected": {},
+            "actual": {},
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.5904",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.5905",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.5906",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.5907",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.5908",
+            "expected": 2,
+            "actual": 2,
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.5909",
+            "expected": 2,
+            "actual": 2,
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.5910",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.8115",
+            "expected": 10,
+            "actual": 10,
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.8326",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.8423",
+            "expected": 0,
+            "actual": 0,
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.8593",
+            "expected": 99,
+            "actual": 99,
+            "matches": true
+          },
+          {
+            "path": "pets.pocket.resource.208",
+            "expected": 3,
+            "actual": 3,
+            "matches": true
+          },
+          {
+            "path": "pets.pocket.resource.278",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.pocket.resource.327",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.pocket.resource.341",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:0.storage",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:0.variant",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:1.storage",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:1.variant",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:2.storage",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:2.variant",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:3.storage",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:3.variant",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:4.storage",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:4.variant",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:5.storage",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:5.variant",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.pocket_order",
+            "expected": [
+              208,
+              208,
+              208,
+              341,
+              327,
+              278
+            ],
+            "actual": [
+              208,
+              208,
+              208,
+              341,
+              327,
+              278
+            ],
+            "matches": true
+          },
+          {
+            "path": "pets.pocket_slots",
+            "expected": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "actual": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "matches": true
+          },
+          {
+            "path": "quests",
+            "expected": {},
+            "actual": {},
+            "matches": true
+          }
+        ],
+        "differences": [],
+        "diagnostics": [
+          {
+            "path": "historical_layer254_bounds",
+            "actual_cell": [
+              93,
+              111
+            ],
+            "historical_bounds": {
+              "x": [
+                88,
+                94
+              ],
+              "y": [
+                107,
+                113
+              ]
+            },
+            "within_historical_bounds": true,
+            "status": "historical_reference_only_not_current_rule_or_layer_ack"
+          },
+          {
+            "path": "pets.1:0.level",
+            "actual": 16,
+            "configuration_parameters": {
+              "current_level_u16": 16,
+              "maximum_level_u16": 41,
+              "b_plus_25_untruncated": 41,
+              "addition_overflow": false,
+              "restricted_to_base": false
+            },
+            "equals_current_parameter": true,
+            "status": "generation_input_not_verified_final_level"
+          },
+          {
+            "path": "pets.1:1.level",
+            "actual": 16,
+            "configuration_parameters": {
+              "current_level_u16": 16,
+              "maximum_level_u16": 41,
+              "b_plus_25_untruncated": 41,
+              "addition_overflow": false,
+              "restricted_to_base": false
+            },
+            "equals_current_parameter": true,
+            "status": "generation_input_not_verified_final_level"
+          },
+          {
+            "path": "pets.1:2.level",
+            "actual": 16,
+            "configuration_parameters": {
+              "current_level_u16": 16,
+              "maximum_level_u16": 41,
+              "b_plus_25_untruncated": 41,
+              "addition_overflow": false,
+              "restricted_to_base": false
+            },
+            "equals_current_parameter": true,
+            "status": "generation_input_not_verified_final_level"
+          },
+          {
+            "path": "pets.1:3.level",
+            "actual": 38,
+            "configuration_parameters": {
+              "current_level_u16": 38,
+              "maximum_level_u16": 63,
+              "b_plus_25_untruncated": 63,
+              "addition_overflow": false,
+              "restricted_to_base": false
+            },
+            "equals_current_parameter": true,
+            "status": "generation_input_not_verified_final_level"
+          },
+          {
+            "path": "pets.1:4.level",
+            "actual": 38,
+            "configuration_parameters": {
+              "current_level_u16": 38,
+              "maximum_level_u16": 63,
+              "b_plus_25_untruncated": 63,
+              "addition_overflow": false,
+              "restricted_to_base": false
+            },
+            "equals_current_parameter": true,
+            "status": "generation_input_not_verified_final_level"
+          },
+          {
+            "path": "pets.1:5.level",
+            "actual": 35,
+            "configuration_parameters": {
+              "current_level_u16": 35,
+              "maximum_level_u16": 60,
+              "b_plus_25_untruncated": 60,
+              "addition_overflow": false,
+              "restricted_to_base": false
+            },
+            "equals_current_parameter": true,
+            "status": "generation_input_not_verified_final_level"
+          }
+        ],
+        "revive": "unknown",
+        "persistence": "unverified",
+        "digest": "4efd604dc18aa8745733c53b9efc696eb6c06baa0aecd5317f4a53afcad0b82c",
+        "epoch": 3,
+        "entry_generation": 5
+      },
+      "reentry": {
+        "stage": "reentry",
+        "state": "visible_targets_match",
+        "checks": [
+          {
+            "path": "identity",
+            "expected": {
+              "slot": 1,
+              "name": "1707120701",
+              "type": 0
+            },
+            "actual": {
+              "slot": 1,
+              "name": "1707120701",
+              "type": 0
+            },
+            "matches": true
+          },
+          {
+            "path": "map",
+            "expected": "057",
+            "actual": "057",
+            "matches": true
+          },
+          {
+            "path": "player.nickname",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "player.gold",
+            "expected": 0,
+            "actual": 0,
+            "matches": true
+          },
+          {
+            "path": "skills",
+            "expected": [],
+            "actual": [],
+            "matches": true
+          },
+          {
+            "path": "skill_points",
+            "expected": 0,
+            "actual": 0,
+            "matches": true
+          },
+          {
+            "path": "inventory.equipment",
+            "expected": {},
+            "actual": {},
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.5904",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.5905",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.5906",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.5907",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.5908",
+            "expected": 2,
+            "actual": 2,
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.5909",
+            "expected": 2,
+            "actual": 2,
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.5910",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.8115",
+            "expected": 10,
+            "actual": 10,
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.8326",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.8423",
+            "expected": 0,
+            "actual": 0,
+            "matches": true
+          },
+          {
+            "path": "inventory.pocket.resource.8593",
+            "expected": 99,
+            "actual": 99,
+            "matches": true
+          },
+          {
+            "path": "pets.pocket.resource.208",
+            "expected": 3,
+            "actual": 3,
+            "matches": true
+          },
+          {
+            "path": "pets.pocket.resource.278",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.pocket.resource.327",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.pocket.resource.341",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:0.storage",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:0.variant",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:1.storage",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:1.variant",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:2.storage",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:2.variant",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:3.storage",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:3.variant",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:4.storage",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:4.variant",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:5.storage",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.1:5.variant",
+            "expected": 1,
+            "actual": 1,
+            "matches": true
+          },
+          {
+            "path": "pets.pocket_order",
+            "expected": [
+              208,
+              208,
+              208,
+              341,
+              327,
+              278
+            ],
+            "actual": [
+              208,
+              208,
+              208,
+              341,
+              327,
+              278
+            ],
+            "matches": true
+          },
+          {
+            "path": "pets.pocket_slots",
+            "expected": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "actual": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "matches": true
+          },
+          {
+            "path": "quests",
+            "expected": {},
+            "actual": {},
+            "matches": true
+          }
+        ],
+        "differences": [],
+        "diagnostics": [
+          {
+            "path": "historical_layer254_bounds",
+            "actual_cell": [
+              93,
+              111
+            ],
+            "historical_bounds": {
+              "x": [
+                88,
+                94
+              ],
+              "y": [
+                107,
+                113
+              ]
+            },
+            "within_historical_bounds": true,
+            "status": "historical_reference_only_not_current_rule_or_layer_ack"
+          },
+          {
+            "path": "pets.1:0.level",
+            "actual": 16,
+            "configuration_parameters": {
+              "current_level_u16": 16,
+              "maximum_level_u16": 41,
+              "b_plus_25_untruncated": 41,
+              "addition_overflow": false,
+              "restricted_to_base": false
+            },
+            "equals_current_parameter": true,
+            "status": "generation_input_not_verified_final_level"
+          },
+          {
+            "path": "pets.1:1.level",
+            "actual": 16,
+            "configuration_parameters": {
+              "current_level_u16": 16,
+              "maximum_level_u16": 41,
+              "b_plus_25_untruncated": 41,
+              "addition_overflow": false,
+              "restricted_to_base": false
+            },
+            "equals_current_parameter": true,
+            "status": "generation_input_not_verified_final_level"
+          },
+          {
+            "path": "pets.1:2.level",
+            "actual": 16,
+            "configuration_parameters": {
+              "current_level_u16": 16,
+              "maximum_level_u16": 41,
+              "b_plus_25_untruncated": 41,
+              "addition_overflow": false,
+              "restricted_to_base": false
+            },
+            "equals_current_parameter": true,
+            "status": "generation_input_not_verified_final_level"
+          },
+          {
+            "path": "pets.1:3.level",
+            "actual": 38,
+            "configuration_parameters": {
+              "current_level_u16": 38,
+              "maximum_level_u16": 63,
+              "b_plus_25_untruncated": 63,
+              "addition_overflow": false,
+              "restricted_to_base": false
+            },
+            "equals_current_parameter": true,
+            "status": "generation_input_not_verified_final_level"
+          },
+          {
+            "path": "pets.1:4.level",
+            "actual": 38,
+            "configuration_parameters": {
+              "current_level_u16": 38,
+              "maximum_level_u16": 63,
+              "b_plus_25_untruncated": 63,
+              "addition_overflow": false,
+              "restricted_to_base": false
+            },
+            "equals_current_parameter": true,
+            "status": "generation_input_not_verified_final_level"
+          },
+          {
+            "path": "pets.1:5.level",
+            "actual": 35,
+            "configuration_parameters": {
+              "current_level_u16": 35,
+              "maximum_level_u16": 60,
+              "b_plus_25_untruncated": 60,
+              "addition_overflow": false,
+              "restricted_to_base": false
+            },
+            "equals_current_parameter": true,
+            "status": "generation_input_not_verified_final_level"
+          }
+        ],
+        "revive": "unknown",
+        "persistence": "unverified",
+        "digest": "19c7c1a2418b46fc95c763c7ab993803c8939ff0649f5b6d770802a2d64ac6ce",
+        "epoch": 5,
+        "entry_generation": 10
+      }
+    },
+    "expected_manifest": {
+      "state": "configuration_derived",
+      "digest": "ea037220bd68c05736cd90982f769bc3b863e02758edec08fb1084d54e19d454",
+      "provenance": "external_loader_responsibility"
+    },
+    "persistence": {
+      "state": "unverified"
+    },
+    "prior_session": false,
+    "storage_fault": false,
+    "blocks_actions": false,
+    "prevents_profile_repeat": true
+  },
+  "failed_stage": "select",
+  "error": {
+    "type": "HarnessFailure"
+  },
+  "original_reward_operation_sha256_after": "704a1dcb3dedcc3f9d47034fef8627876ead173c0ee0e9b37cf7bd27a0cfdb43",
+  "journal_sha256_after": "9dc6795e6f1e9da5948c692f3e64addf3521301c946d06f9ece97e0b3b2bf37e",
+  "original_reward_unchanged": true,
+  "source_hashes_stable": true,
+  "assets_stable": true,
+  "source_sha256_end": {
+    "docs/evidence/t186-character-creation-live-01/report.json": "a7805fb183e21708bbc9841cbe0574345eb30c7cc2f02baa09467c775b75c168",
+    "gateway/bridge.py": "8359a3e1a75256871a5fab7406dfd33042207da38084018c31887a8dad7757ad",
+    "gateway/character_creation.py": "bbca0b14f72627b64b1545b2344cd07b6f4e4cb36010418c6caf3c7d759db7c6",
+    "gateway/character_creation_draft.py": "79344a246048c093d016af82e89e555cdc29e179aa322ff31c3d51a28e29bcc7",
+    "gateway/character_creation_intent.py": "e4d36c19b2185f493171754e4f2f8b2e9a64ab80fbc0c03de2d601b44b89fe25",
+    "gateway/character_creation_journal.py": "31d72dc68c52efe49360ca4a775d26fd94c534c999b90008b9808a3ea037e811",
+    "gateway/character_creation_request.py": "6c4fa91a735bf5c8cdb90ac9a71efb7d0475ab938002fd23bd320284949cef27",
+    "gateway/character_creation_session.py": "022f2a70786ab3fc6b655b67b0a03f9211eb2187e464abce92db0e720f0e66e0",
+    "gateway/character_name_policy.py": "56be541430202dadc031278187e7d9e01ea714cd34e41346371d8ff92e021cd8",
+    "gateway/character_selection_session.py": "7fc08002a478eb9e69351848551d7abb5796c2fe092fc4db75bd5d0f8d425716",
+    "gateway/client.py": "ec1b5de726998a6a5c6e818b07b3f526f1354f851e99eeab3f585069c919e3d6",
+    "gateway/consumables.py": "de98c87fc8344a614d6ed49a1185132855b9a32631d34d8a98ba6179512b0f5d",
+    "gateway/core_pickup.py": "550a374a4cbc092154752c66cd6866774007d6f08e95203e0c82756ff5e367ec",
+    "gateway/dialogs.py": "2dadb8e45b8907fc4d01310ad26c7cab503678bef31dba7dce370dc27758735a",
+    "gateway/durable_json_store.py": "db9678bd5f076eb911924a323f26f5d73a183e060997c73e7b718e852f80447d",
+    "gateway/entry.py": "67ee30db5af32a22e77a837bb4e3900ac36f1823c20d1647e39db9d9d682dd60",
+    "gateway/equipment.py": "94773ebfa6b1ee84fcb240fd71c7acd2f596bb0cc80a139569932ce53c31df96",
+    "gateway/gameplay.py": "35bb4291ac4787cbcac597645d9c6774b8f0654426875a04b05236395acc15fe",
+    "gateway/inventory_history.py": "d3bab474e065c55a8f144293768a503a4265a6b29a8b09797349894eac7eaeb1",
+    "gateway/inventory_ops.py": "f504f5e244d982349b1ec927a3533646aa64796061da16b64e6c37848f3066ea",
+    "gateway/inventory_transfer.py": "36456fecb8ce2cdb317799e436ff7007da781a23f9a55d47683f1f279609687e",
+    "gateway/inventory_transfer_session.py": "ce83fefc334af1144e9929641d410a052fb0efce2a30c505895a583689622754",
+    "gateway/manager_creation_command.py": "47e48ad9f8ee472531e7465bbf0b0e8028c659be778fe6b59ed3ce7c25852091",
+    "gateway/manager_notifications.py": "598870964c2144244745690d357e3b44fd5f6f9133adb0ec3e2f5261f701f89f",
+    "gateway/manager_template_request.py": "29eb2dbc5908bdfc7ba9b4c02f9d0b5992e98bb3f6a890059e204b805d4d29c1",
+    "gateway/movement_guard.py": "f1c5b414bd6e8fd2f93e238cc9cac4eeae0ab653c6313f60c619366679bca79e",
+    "gateway/navigation_blocks.py": "7150539d23802ffe238430e46bc23331be24bec67eee79d323ee4914d628d9b6",
+    "gateway/npc.py": "a78a94dfd1ccc5fece3f6e3f14320f383ff60205f3072e56106bc394d95d6e32",
+    "gateway/npc_policy.py": "ab61f831440b4f5fc91edc3b1bd526069713df7802e82a7617fcada1d82c7d21",
+    "gateway/owner_move_plan.py": "12af4e70e3d33be890d42c5eca293f658c56c80bed954f00098ae63793decb2f",
+    "gateway/owner_pet_session.py": "694db994c749208cb46edd125c16c0c5927d10e64cd56ed114d735823f840051",
+    "gateway/pet_control.py": "32895ea1ff579414ef7312b3ec8c03ac6019ccd428ae44116442d5feb6d2492f",
+    "gateway/pet_lifecycle.py": "8100cc59ed8485f4731914dc177b7887ef8ad79cd52d01b65512f4da0461c2cb",
+    "gateway/pet_revive.py": "4fa2276b7d65b92a15fc66796e72c332c100cd5083984755f4df58363b6d1cb0",
+    "gateway/pet_revive_service.py": "13435d1dd09bb08f602a10266252f0b6d5b2208ca9ffc5bc3ed5f1de6382d73f",
+    "gateway/pet_revive_session.py": "0e356246bd1ed8a28bc1d4ad861348db20467cd02a27b9dc03cb1d708f41f48c",
+    "gateway/pet_snapshot.py": "52729815508c0db783c58859d7996a1fff9d9817c708832f356681ef04e1c6aa",
+    "gateway/pet_summon.py": "f4b0d4873b05edc0668fc711c72b0afe741c328813f02fa9a4f70e65b67d8a55",
+    "gateway/pet_summon_session.py": "a3706c451d4416dec51dd2ef41d719dc6f6329360a39e6cc1b688e6f1e76a957",
+    "gateway/pet_view.py": "41ebf15bbc145e197a50dcafea13cb18e9cf1276da7d7d8f43228e0dfacc50e6",
+    "gateway/protocol.py": "d020533e47da6110ae1c55d3c4aa90332973c480972efad1176c4682ae591135",
+    "gateway/quest_session.py": "cab2380d3b983f06247ac3678f439cbe9f466d367dacb436fc0ed3f489113404",
+    "gateway/quest_state.py": "56b7879ed17222fe3e87caa91fc8871c95a800194c94b21cff06a01e8226c866",
+    "gateway/settings.py": "205b239042b8a2886a84ef8100b38caad7576ebf355d528f09172349a7817917",
+    "gateway/shop.py": "e69f731f0c15c2024a13b53fa8d366235fc2decabe1e0302ad1587ee7ad69c5c",
+    "gateway/shop_catalog_session.py": "8853101dd76fd643fe1a90c535c89a739acce6740f3a2728cef41bcae8273886",
+    "gateway/shop_purchase.py": "9fd778db26ef02271ffdc1ea5af44802a36e91c7e5ff913bf607670eb770a256",
+    "gateway/shop_purchase_session.py": "8d8b53833508fa9d6d6c566d9e5edc66f1536e1bf7494dc16c8e1fe3b4ddceba",
+    "gateway/shop_session.py": "f52f3626e493efd2cc40f4b468bc5d760a9397cc254345038a93e4fe379c3352",
+    "gateway/skill_cast.py": "a5cec7ce9ca4b0177fa4c63c2b6d8e4f37e5f31494f002fba338dc97865f2796",
+    "gateway/skill_intent.py": "0a6f443ee6c1d861877e086d4ae22074e7585552fc41c87cf6fd03abe8e3dbab",
+    "gateway/skill_session.py": "3b61e85d884571b459807842524b7a8db19548a3b203adc98e2fd87ec1335b7e",
+    "gateway/skills.py": "c5f01b4480c3c4b9a7cad0ae8605f318c5ea268ac06a6bc7712bb34ef5ca7955",
+    "gateway/standalone.py": "429388f447bcaa6e7cce0a23755311ddd3348c7b143dc0ba1c6bb5a79e56e7df",
+    "gateway/starter_reward_configuration.py": "a371a615b69debefe28ebb2dd9b6c1d18d4433559d7166e4ff0e999af2ac9003",
+    "gateway/starter_reward_journal.py": "2df05aee9f9ff8c759877c06e69d6a12b0bd08de05f6b03866378176032ccffd",
+    "gateway/starter_reward_manifest.py": "0f5ee97c3eebc7c0af36979fcf3f413a3e9a1f3e825761a52adaa81e5aeaf58c",
+    "gateway/starter_reward_session.py": "303521be240643a7ebff5ee7c67f2912f60dde177baf281fbb8f7b92932b9750",
+    "gateway/starter_reward_snapshot.py": "1e2c5bd601fc7909a022261a0f3652020da4bbec9d83246db0cb9da61fd9bf1d",
+    "gateway/starter_reward_snapshot_adapter.py": "c326108bc24ce7c25a3098b2a0094c066b78f69585170c3c3d19c3eae9e9aafd",
+    "tests/browser/test_character_creation_live.py": "dba2b745e665533d7bfbe4eae39e284fc13f0a50f4e9f4d60cf58e1aaa10180c",
+    "tests/browser/test_character_creation_prepare_live.py": "00bd2161e7bdaec67d3fc32080f6938937ee7b3c25d94567468843d9ec517f05",
+    "tests/browser/test_character_selection_live.py": "f6d439e9bce51f093eb69f5265c96ded6986582d67159397f48f9b3877f6709d",
+    "tests/browser/test_created_character_entry_live.py": "c21fc2ddc1cf03da791e4257bbda6a267ffe8a8a402ce61d7bdd2afce3b67ed9",
+    "tests/browser/test_owner_pet_live.py": "d3298c57bcf6e5473ae21527f9539dbca013d930495c6d6ae01ce616653dab0e",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/research_creation_initial_profile.py": "b75cbc6b47a453463dcd9d6a7994d080f6855b428e5a81cf96d736be195110cc",
+    "web/animations.js": "10e40cd0a627e9c91d644f63247832a8268fd6d4d25ec3f889b9feab814b1c08",
+    "web/avatar-assets.js": "1f3b4e3f304fcf5103729d632b13b65fddd8e36ac5eadd8cc6bb45f05a2013e5",
+    "web/avatar.js": "23606583554082c03326b65e4d21531bdefe4be4ef82721ebc07b5a990007b49",
+    "web/character-creation-ui.js": "2180ed41c053ac99cca147063d3cba18b2debb7e13ad911e720ad16fcebe36f2",
+    "web/character-selection-ui.js": "9f567bd9b0ccd6693e033ce168c4e7b128ac36700e8d94a512a140594f0c9220",
+    "web/core-icons.js": "03d2a281cc3171cc5d850db26489c7c889621a3dceb5358670515bb0fa3f3a01",
+    "web/effect-assets.js": "5af9dc5d3d0cc5dfa926f048d93f2205cac127b87dbb30275919969d4164d276",
+    "web/effects.js": "779d841095a502f4a56b5ebd38e5cfb3482c7eaec6abf02e9b9528da4b6c8771",
+    "web/game-catalog.js": "d3539d447ffd45eb3b64dc69654a0746de74eefd550e86e77339baad2621827f",
+    "web/gameplay-assets.js": "e33b7cd5deda803062223ab10c164dafef0b36e753823a25cbca34d872c3bc1f",
+    "web/gameplay-ui.js": "a73c5d735da0e676e85d95a964ac58f7007b2d0c83c16c82a76ba9a85ac237a1",
+    "web/index.html": "8942ccbeda0226d44cfc885281ceb13d3283b677f7cba4ddd1c61d501695cf38",
+    "web/inventory-transfer-ui.js": "0a3c0fc79d99791560f2a71146b8627ba8c02c753fd59e2ace94524a89d9a7a9",
+    "web/live-connection.js": "f7a56d16db0cd284895052eb0bb3a24c4416e1c37d509ff5864e474e976646aa",
+    "web/maps/130/ground-atlas.png": "91bc017782d7d3955c80a302d29c0fe6bdb7a59989ad7cc3b8b28640e4468e82",
+    "web/maps/130/objects-atlas.png": "666be0faed2773bbc16d8b358bd12338a0a259198251e9f27971fa7619f116e3",
+    "web/maps/130/world-data.js": "56cea457c33a7db27c1efa464ec3feac7bb349a2f6b69351b6b81caa8a19cfbc",
+    "web/maps/130/world-validation.json": "145c22cc38d8049369cbe91a74c2ae9c713c95febb769093ebf650acbbfe7d5a",
+    "web/maps/130/world.json": "afa416965c22c50468142254d45af3e4ae88dbb3519631f4eb41b6d8701e3a3e",
+    "web/navigation.js": "c9449344ffca4a3ec03312a57787143d8fc44cc0cc12597f8753f9c05468706a",
+    "web/npc-assets.js": "c50a31ae74c48189e21d58e5535717304e6fab9310ba30bc5c361cde893bbe96",
+    "web/npc-ui.js": "554bdd0e2342107c6672c1865ebeea46a751af068d59233e5d80975ff1c21326",
+    "web/pet-revive-ui.js": "66d697c8d74e9299f3b00f021f1480461206096496a678f4bcfeb310a15966af",
+    "web/pet-ui.js": "9287201313560ce01bb3a68b8c71edc333367dcd96aa2dee996187ba3fbe578e",
+    "web/player.js": "afe7bf30ece4d1b1bb3e887db466f1dfb1c637240cc351a95700a2295e6db701",
+    "web/runtime-calibration.js": "7d3128fc846b98fb5f5858dc7af9f41d1d27008681b1a945e7ca32039873cfe4",
+    "web/selfheal-presentation.js": "84cc2c408e32db1a7f9f98987c7fd7a4b5ad89ff992e5f36550a096671b8116c",
+    "web/shop-ui.js": "98c62d24c7392c9b4584fc836c9d086d6bba77a3e4a919f727602c62bc749444",
+    "web/skill-catalog.js": "3c2e7299ea3e16733b3b944544c0e9f700f269595b7205b507edc1b4e593d99d",
+    "web/skill-ui.js": "5826fddec41acf7aad044227e69fe6af0d49811115b77c9a3b40837b526a9955",
+    "web/starter-reward-ui.js": "53c73d3e0826b037b83ece97278cda625eca2cb6ea443b10833e1d06070143f4",
+    "web/world-data.js": "3ae99c76f400a6c45aa96c5f4bc42db12b3f4ee3d9e9770137206a56e7f35099",
+    "web/world-player.js": "9d297d196e117c43c2ffca8585b12157fa1e7e368042a5618b43457b500da19d",
+    "docs/evidence/t193-created-character-entry-live-01/report.json": "9b815deda1b8f59b938add894b1e7c2d19a87e8dac573589f683e23bffc8fc9a",
+    "docs/evidence/t200-created-character-entry-save-01.json": "7ca5527da66b88d64a4bc76d3d2d415a3b10b05c3d3db7adddf35aa772d6082b",
+    "tests/browser/test_created_character_reentry_live.py": "b3c91a2897212bb5f0d45a6c74db28b6b1ffce63375dd5265ea178d4eaa55c8f",
+    "web/animation.html": "c5e01ce655a5240abf35bed7b10c19e321428ac7770bf800099b2c89a319bd9e",
+    "web/animations.json": "8aeea81efdbd08deae17c9c67284fd30f01d2ff7498f2ff7ac227b828ba9e78d",
+    "web/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/atlas.png": "186abe13341ca49c4455bc10d51d7d7fdd3443559fe13ef15fdd4f518a788576",
+    "web/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/avatar.json": "36980feb18aa3e2b8911c448d9f3c1cd5f3ea2c4ed7279a4ba26171b171f9df1",
+    "web/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/contact-sheet.png": "8fc9c1d6e6aaa3da6be6be64d5d02599970bd98f369c605e79691a2d7ced76cc",
+    "web/appearance/type0-hb018-hw024-a9001-w9315/atlas.png": "14838db062b07d5d976ca5959b66173e7081a4fb83cb53c40dbf5f66801b9cc2",
+    "web/appearance/type0-hb018-hw024-a9001-w9315/avatar.json": "9b62b7e482b66a85953fcaab40956fdcd842df6842306ed694f6203c24ae6251",
+    "web/appearance/type0-hb018-hw024-a9001-w9315/contact-sheet.png": "e2f9769fbf32400057391127d24016639068a9b999f6ba3a37aba3014fa28560",
+    "web/appearance/type0-hb018-hw024-a9001-w9315-c8569/atlas.png": "d2882c1ad69b39923b2f15250a8a386ccb533d8a518420a5f07fdc8cb54a7683",
+    "web/appearance/type0-hb018-hw024-a9001-w9315-c8569/avatar.json": "5068ba380498bdf29eecf6e6313032664241f5a0c848c03bfe34e5ef13425afa",
+    "web/appearance/type0-hb018-hw024-a9001-w9315-c8569/contact-sheet.png": "c92b0e6928fc5bdeba71330386bb2fe9476039a5797d40cc3a5a6a459f72087a",
+    "web/appearance/type0-hb018-hw024-a9001-w9315-c8569-hair-layer4-v2/atlas.png": "ee021aff311d265e025eef3ee1c180ea43aff9284916c2f8e015129598ecf351",
+    "web/appearance/type0-hb018-hw024-a9001-w9315-c8569-hair-layer4-v2/avatar.json": "bc0760086ee21d2268a3b9b64b712a96ac6b5b652ba7bf27abe4d8f981b8d400",
+    "web/appearance/type0-hb018-hw024-a9001-w9315-c8569-hair-layer4-v2/contact-sheet.png": "96b9fe4a4fedb923abeae0e3051ab93cf8214ab5d06f07fc7cecf89dd0dfd64b",
+    "web/browser-check.png": "ed67774049c04c11c83a4ded11be2070bb13354c540d418c49796806fc454494",
+    "web/browser-validation.json": "9ca52adff3afb490f869710a2bdb1912643095b0034b8bb97e8a96401af60c4b",
+    "web/character-atlas.png": "916e5bc20a58eaa51c3d45520d5730b60afdcbda5f77642182aebf874024e0a2",
+    "web/character-creation/build-report.json": "70d6750b067d70f52d4310dc19672ef482b02daa582010e1f1878014e1ccf7f3",
+    "web/character-creation/character-creation-preview.json": "3dd63510f3f69ab9a7075d6496d77b1ca20d3b281a5147c68f08c6cfe4a7273d",
+    "web/character-creation/creation-preview-pixels.json": "6bf3e9c2cf9d415880c23e510d0a2898ca37057d38180be66e9188559dc7c959",
+    "web/character-creation/creation-preview-rgb555.png": "090de8117547aae661a8591773c243b451bced1b156c6476e67d23868cb57e17",
+    "web/character-creation/creation-preview-rgb565.png": "ba5ab2f613a70d67291a90426649f0530b672a628822cb97c54d73a1969317b6",
+    "web/character-creation/type0-head22176-rgb555.png": "5b6a0618d60bed0a4dee9245a1fc1e2d87dcff104b043881b7a872dc92424ec0",
+    "web/character-creation/type0-head22176-rgb565.png": "52df08e334087ff0340ea2d78f630066bdc4a7c05f94fb10da36f2b740248159",
+    "web/character-creation/type0-head23017-rgb555.png": "d930dc4fb32c0dc3f141fdeb2e2867e6d0f37be332dd13f19e33109727f2842b",
+    "web/character-creation/type0-head23017-rgb565.png": "079c9b05d2b828ae544fd27b143baec3d29b87fc6b96c71148339be1bf098688",
+    "web/character-creation/type0-head8569-rgb555.png": "b10355bb6eaf3f46015ce324ba649b8d55ad80df7d1ae690e696593f89ea2ba2",
+    "web/character-creation/type0-head8569-rgb565.png": "84cce0b39d36ad4d7f47c85e9817dadafb9f6a2256944c5ecb3de7e47c85a3cf",
+    "web/character-creation/type1-head10719-rgb555.png": "79c788e65cbda186b2aa61ffd8449404a9b8245070c6490f67a2c14c56c5acfa",
+    "web/character-creation/type1-head10719-rgb565.png": "6bdc8b3d59e26caeca4e9aca2c0e44c8c1dc270c98299c8aff01727779c4e4aa",
+    "web/character-creation/type1-head23938-rgb555.png": "b47eada226dbba5fd9fd3ce5ac24ccfb9dc14b2cfa28245ccd5d5e6885d890d7",
+    "web/character-creation/type1-head23938-rgb565.png": "be111296811ddc3e4ee88d32ea0fcb90255bf133be2fdbf387a4a9dabae50a42",
+    "web/character-creation/type1-head32736-rgb555.png": "ea721de1fa5ccc38bc6c94e0e8a8973d40f2a61c719f0ebf907912ef138477f5",
+    "web/character-creation/type1-head32736-rgb565.png": "2536bcd5ae5553f9bd95cefecc1a1a42a137ceb2a23263eac7ac220d3ab3c0e4",
+    "web/character-creation/type2-head19008-rgb555.png": "40f521591741fd3f39aa27d43b2b7a8a69d309bceb708cf9339802e2049c110a",
+    "web/character-creation/type2-head19008-rgb565.png": "c0b87520ea6781559b19ddd531812034126f795b2ef36d90ab4c788969575779",
+    "web/character-creation/type2-head19848-rgb555.png": "88ce9ef6a7bb8e8b2ac2e6aaf936759a91e3a23d85a266e2e3e902749514ae22",
+    "web/character-creation/type2-head19848-rgb565.png": "63182686a69108a251aa9a947c017114a2b60bc55e920738dc550e432f6e716e",
+    "web/character-creation/type2-head5624-rgb555.png": "c7e32da2097165814d2a5998fbb56e70217d8f11bf51469c35a3c1331af45742",
+    "web/character-creation/type2-head5624-rgb565.png": "c6240cecfa448da8f80e31284052ee2a597bfe0ce6f8cef2b796f5ddb582c0eb",
+    "web/character-creation/type3-head21928-rgb555.png": "058da34f2e8207fd1a3bad32abf7fa9aba7b0908c18d03e3df62efded6e0160c",
+    "web/character-creation/type3-head21928-rgb565.png": "118721e6d147d735868461ab2c7d903be4149cb4f5f2b06e3fcf2a9018cebcf9",
+    "web/character-creation/type3-head24288-rgb555.png": "eda1b7d30e0f816f928bddb2d5714bccbfc4bfd2172bbb0db6de48501649c005",
+    "web/character-creation/type3-head24288-rgb565.png": "31974b8a8a5f150b8db5bdd3330c11ec9755c6a4a3eede933b783588b3578751",
+    "web/character-creation/type3-head605-rgb555.png": "a5b95eaf2f7b2998b1e37dcfa4cb32c7f08c828d50cfd14d11b6afc0331530cd",
+    "web/character-creation/type3-head605-rgb565.png": "da8cf4116ad67a26c4990c86a1143852b0400ea2700e39f6f77287ac7abf1cb9",
+    "web/character-ina-atlas.png": "219686d65301be0166183ef99b17df985e091710b46af6bad02a4f7471776d9f",
+    "web/character-name-policy/build-report.json": "e0f8bb6fbbc73384ce90a9f93e2cd5d7767eeb46a48030433fc2bcfe81e998a5",
+    "web/character-name-policy/character-name-policy.json": "bf52e09b14ad029d9d9996ec1ce6affb56cf9890143dbe8b3aea53290956c6ba",
+    "web/character.webp": "7a9d3d61d1e689d6c13df44d0133b4b57003707324858bcf1f80060c265a613b",
+    "web/combat-first-probe.json": "fbb03968f9aa6606ed99bac9ed8a209faf86a666d90bf1f2a038f340e4556326",
+    "web/comparison.html": "3c9cf9d3f194291cea5a774d459391738554018bc1428d2d2074f3b86e342220",
+    "web/core-icons/build-report.json": "83d3f98ff18c6d7171fbad21a5a175eb2d21927fdcf19f3fd0d66e001dbb13b7",
+    "web/core-icons/core-icons.js": "930aee680a00369b6f5237660c10090e8a4d78b230641a4605c054054ea0736b",
+    "web/core-icons/core-icons.json": "596a3f8d2c78d545d116f67c2df99a73710e0620abbd3230afb23b5bd5baa80e",
+    "web/core-icons/fi001-b5.png": "6fc3430a13eac33d8df2c7f94fbe5a3d74d71b99541173c138074f12f7678481",
+    "web/core-icons/fi001-pixels.json": "2d1f6a379f31850b31152d5ea67606e850e9167cca272e2659b2b8e080005ade",
+    "web/core-icons/fi001.png": "87653f73634e710ebf84ff97828a0d42e18a2633ec85ffca832db40e41af2c32",
+    "web/core-icons/it001-b5.png": "a3c4f8fe2d61ecfef1e798ea64ce639cab109c583968ff5cbcbc71223d78cff5",
+    "web/core-icons/it001-pixels.json": "bfd82fad522dc0f99dc72e9e16b8865e0ca56843a9f4d9ed8b9fd3f02962041f",
+    "web/core-icons/it001.png": "50c2136475ca6a72b4e36ddc4c8fef83adbbf313c152f3eeef2c3a984f797c3c",
+    "web/crosszone-audit.json": "1bf8f5a3eb3af1a32b731cb56bec511e61edc9936b9cb92a5e5444b0e644b420",
+    "web/crosszone-final-view.json": "fca1916ff18e864efd54fe948755f27ee91b420a36a63b8acd8dd1682c3a14bf",
+    "web/crosszone-first-pass.json": "97357b1abb6e68afc44eceaa9828fe844c621205215bd0bda065b10ad5cd90ab",
+    "web/crosszone-first-pass.png": "dd0cc40a4778ff768e00d3496d73aba7a37b3c983db90e7f730a9c56df23fe4b",
+    "web/crosszone-server-check.png": "6e81586c8c95f253f0a487016e4e0f74ace9b12735aac30ee301d2c68f26261b",
+    "web/crosszone-validation.json": "47bcdd720032f9b588cc088567aa99f84c2cd01491f60c265215b32cf6863906",
+    "web/game-catalog.json": "ad0695665853abcda990e53a7f52b0a0a206cb93c469af0d0b60569a73143108",
+    "web/gameplay/1318.png": "79d88aeeeae5f9b1f7486e19aa05291817c3307ac341027acd1b76ad28c7a5b2",
+    "web/gameplay/2034.png": "d395a60afccc8c2f7283b85166d1e16ffa792ab577112c90e9ef9c14c59c075d",
+    "web/gameplay/2035.png": "ad2da531d4e65fa9e49c984d067688c468b068b28209bec488dd1275a4d1fdd0",
+    "web/gameplay/372.png": "8e432f57cdf4bc4fbf466e3687c12557a2036a62e2017b730014cf54981fead6",
+    "web/gameplay/373.png": "104edce39189723ee840be9c9ad06d96bfb7cbb6e88637527ece0a57e2a59083",
+    "web/gameplay/374.png": "5b2b94adb133224ed755f37c246953eaf031004d8e1a74ced06fbeea965fdb50",
+    "web/gameplay/419.png": "b2dd66b8199ac1994314f65e6468f8d3843c27aa44b99874552a68210ef7c744",
+    "web/gameplay/items.png": "63f99e8a16098706df95f1af139bad25a93ec7fdbaada9dc2f799da92ba9aa3b",
+    "web/gameplay-assets-validation.json": "35e7ed8671e771f8eb79cfa0bf7969142bf620aa227fe6c2d85dbe365db5eb23",
+    "web/gameplay-before-final-logout.json": "5bf29cd8be78fbb3e5a787458e8b506d7172bb43bee239e4313c5442710dbbd6",
+    "web/gameplay-browser-validation.json": "2dc2e5ebfcfd597eac99b940c782582f15d9626fc81da1c6f33627339ccae437",
+    "web/gameplay-crosszone-validation.json": "9a450dbb00726b5d3f3c00080bd01846ba10b318099d08a982b3066493016c2b",
+    "web/gameplay-crosszone.png": "a058b164d3248da48ed113db5ba9793b8ed7d05d9815e9ca02ee8e5ae9b8d18b",
+    "web/gameplay-delivery.json": "587f2cbfac9136dc1c7972dc41dc9c28380ac8095d73a441a8630f0e1258ad79",
+    "web/gameplay-final-inventory.png": "cf485404fca7e0a011a821dfaf13da635cb8219fbc03cb0b986fef676e43ef76",
+    "web/gameplay-final-world.png": "0d13b92d93b68603412164cb85f36488313d6fcd0daf02e3a56b746b2a556593",
+    "web/gameplay-final.png": "ad15a0ccc7bc5bc0caa3e459f45c6eccfce9e7b5d7714172cd02f8e89d10be69",
+    "web/gameplay-kill-1.png": "6337de04608f6f867826c46196201d1a9f8b8fa55f3a24218c3c6877f3ef3409",
+    "web/gameplay-kill-2.png": "0cc2c2d0228fe96e75d52887c8608fa2f2365c4c6c4cfa8c3741963c9c8a0166",
+    "web/gameplay-playable.png": "5f0ce5941c43f7e325262234d2fcee24fb306e74463c073bf93b5c8779c6b9c2",
+    "web/gameplay-recovery-validation.json": "942ed20238ab851635cd709bbf5cf37dde9aa5126b183c905c95f99a653a2c65",
+    "web/gameplay-ui-first.png": "645b961a2e106364358e4084e5c20b1cdf756e0f2421ca83354efdf6762c474b",
+    "web/ground-atlas.png": "d07585d5992aa892f2e4e9fd3797baf91be52cc3e09ceae5aaadd948ad672371",
+    "web/ina-directions.png": "0db6b47fff1393c6327f5989988491816d7fa26e607ece16fd9c2eae97c871e9",
+    "web/ina-validation.json": "92be285d7ce3c7680a1e2b1d932e9a41635cb2e23f4d814dd969de6ef371b051",
+    "web/inventory-sql-before.json": "58e8a75095da798f3f40ead9d8f6a9fb9b9ba7a96d604bbf6288b1b73beffaae",
+    "web/inventory-sql-final.json": "89bf86c4f8e9e3cce730d573043b00396b2bc7b3ab1426a9ac35b62f24ff4f4a",
+    "web/live-audit.json": "c1bdbd722e8cd8f7cd6fa3238b4409813099e6fe7c219f4ea4d2310921d9c3a9",
+    "web/live-server-check.png": "1ddbdf28729cb98153e760d212aae54ab3f3ee66d62cc0bed663102a7c3b8e2e",
+    "web/live-validation.json": "56d80335bd473275bd32e51ec738344dc3c63c76d6bcf664171f9ab50a364e55",
+    "web/map-111-check.png": "a4ccda048d33e07f3359744660826625e3636f2483edf915b7f45deb693e2b43",
+    "web/map-111-debug-check.png": "ff1f20b7d5a331c9d6fe83d1b9538b8937b821f67601e493b5aab9cf8cdf9403",
+    "web/map-111-occlusion-back.png": "4b2352ea6b36c5f91bc23a84af7cb826a013430c1452a00164b802d824754a62",
+    "web/map-111-occlusion-front.png": "bde37c1405c055315133f23fe106bd42581f4f760c13f33cb8b952a1b82c7df6",
+    "web/map-112-check.png": "8573037903561dddde8eabc81aff7dd87ddc8a39a867251c01178091390fc995",
+    "web/map-overview.jpg": "1cb85be0ab461e0199fb001c06a34c382ce01a6c5cc9f095ab846037fd92ffbe",
+    "web/maps/111/ground-atlas.png": "529d51fac6d0accd3728b4065d3e19c6490e01a0e43ef7f4c9c209db21ec1901",
+    "web/maps/111/objects-atlas.png": "2fa01553efc02496d7c55e61dac63286a339956eb76fc33c955201d93a1b5921",
+    "web/maps/111/world-data.js": "3c82565bf7d323c824b113106d97ad31e6860f0f2ba4d0f67ce67e4ae3ba26f6",
+    "web/maps/111/world-validation.json": "e0b50bcd2ae9a97216bc481766b0da486eae4ba8277ccc707f9bd38f67980d16",
+    "web/maps/111/world.json": "52461b644b0801f7e9d87057bce3e6dc6052b760141e151e4d71571c65c17efa",
+    "web/maps/112/ground-atlas.png": "f913f296bf3bb8f82472df1d7effa84bac1e79678f39676a57c42be3d156faa5",
+    "web/maps/112/objects-atlas.png": "0563ea0148855fc49c08c331b51a0a2724ffb0cb571f175315edbaf15a8e7a32",
+    "web/maps/112/world-data.js": "06e0dc1027ab5931738eda56525e6888a4091b2734028b967f5e9216ea5ab198",
+    "web/maps/112/world-validation.json": "306bc0e2917e2c9e2208603da435faa6073a976af95330d451e7a0b2d51020db",
+    "web/maps/112/world.json": "ad59d8fd760d900e92af03d9e536452183a7c915ed26a5834bde3361e3f89e48",
+    "web/multimap-browser-validation.json": "a3b8403a45fe225c6fdd1cb854bd8f7acaede2017fb4b8d79eaf1812dbf6e632",
+    "web/multimap-navigation-validation.json": "b916d5fcf8ad2f2ee327c264ae9c8e47961d0ae173b3c1cabea19bd029efc9e8",
+    "web/native-behavior-validation.json": "79be13bd85d1684a9e2e4db46e7fb3e9c0b76d8192fa04bbe58b3418fe13c643",
+    "web/native-browser-validation.json": "696fd453c1bdeac9c6ef333668a726b16c67606bc46120bd834bf5001635b860",
+    "web/navigation-validation.json": "53dc0c816b0463f37bb77458b3213899a46e77585afc86a184633063eda2a96c",
+    "web/npc/16.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "web/npc/17.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "web/npc/28.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "web/npc/383.png": "ce754eb0d9924dd135d4071b95ff48c1de242f1fc1985916fdd3d8fdfe154ab1",
+    "web/npc-assets-validation.json": "afea1d5a93621812f75890d4e9a89493eaecbefcaf5295ef46c98c5cc1423c01",
+    "web/npc-assets.json": "0474c490cb40277455460d9c8b479e1a8431877c8356cc35465b8fac57a120df",
+    "web/objects-atlas.png": "d7ac5370acfbb30e5ec10ab047c3c782392410c3d083dae517c8c097f3f2b4c9",
+    "web/observed-tree-back-preview.png": "898770d583c698659df84b7a4f3af04542b978498325bec6997014d1be4a3407",
+    "web/observed-tree-front-preview.png": "48d862fadc273419d2f9f03bbda05bcf848ef25eb93cb12b5c92a44aaa996748",
+    "web/occlusion-back.png": "5eb64353f3df6c74a380e2fedcdae531dd5a5e87b435fddfdb52f3e7dcf01b16",
+    "web/occlusion-front.png": "592720f9dea01a9a111631e0bfd499c7c93a0380c0a4ec65271cc2813d90d933",
+    "web/original-comparison.json": "c018ebac81e4dcc581426db90269ab5f653a56cfc8cbe57b139fd0880302df77",
+    "web/original-map-111-reference.png": "ec16301e09fc05b342009f0700e107adab070e1e45933268f84d3a07ddd0aa88",
+    "web/pet-atlas.png": "b161c5aa080c958fd5c54c9726c2ddac22f9e5a30d090c18557ead2a4eedeab5",
+    "web/pet-ina-atlas.png": "194bd890855a018a4b4ce9e3eeeed2f064e3ce454e3f81c888b80b3f59fcf014",
+    "web/pet.webp": "a318eced307bd18099eb0d789228fc45b195be01011c03d8f16950bb88e50811",
+    "web/pickup-first-probe.json": "9ee01851ba1a56a59621cd1f421057c665e735e9ee71e7ef6e75decaf5851723",
+    "web/preview.png": "2a0f41133bbf3d38c46aae11bcf16501629500e741a8d8a2e8e8c1cdda5c671e",
+    "web/runtime-browser-validation.json": "d3be2d9af707b28c41050ae15ae870e4835a0a0bdc216bae8e7ce2ad3d6d4d01",
+    "web/runtime-calibration.json": "a4fc6f0cb566fb4c02044e791cc0203312b2c21fc4deab45de7dd5d1dff25ef7",
+    "web/runtime-replay-check.png": "5873062dc57714e42695836ce5bb0eb34d201b6689a3538cd7b0580ea01e8478",
+    "web/runtime-validation.json": "fbd0cdcc96b19a97eeec400d442d5306294d869e2d06b0c00fde5f5b3c546b3b",
+    "web/scene.png": "97e1a7ca1e51c2bb3e1f564154d59fce813489606feb15ff61a926350ca8f4f6",
+    "web/selfheal/selfheal-assets.js": "3830f4d9d7be6b553be64d33022fac1b903fe1758288f25682240914934755fd",
+    "web/standalone-audit.json": "1dca8598afb1507d7cef30bea69b370befb875898b6a9328efa01a461b3d2612",
+    "web/standalone-server-check.png": "6cfbc0e5b67eda2f8eec096359b817cfc078ade4bedb24b33d5956c92f6e6132",
+    "web/standalone-validation.json": "b2093b52ba0592da297f7d110928676742420ec1d8bdf30bb415ce4e92a9c7d5",
+    "web/transition-audit.json": "fd916cbbb12ec46bb8bacbd20cda6c6531a248188e820ef6e298f9b67733a4c4",
+    "web/transition-dialog-check.png": "08927990a286d1f181f2237f05b41d3f899ca5a499dc9914ed1220e562411536",
+    "web/transition-first-pass.json": "ab8027f6c0f88a2a442ef078f5593bd7d3bb45404229c591428d9257405891bc",
+    "web/transition-first-pass.png": "7ecae120085e1e391d775c23bf38e0bb8d29a38ae3735b49289126828636b865",
+    "web/transition-server-check.png": "3692e4086b7105068ba6d7c098647f1c0c0736afbf8650db98c2839635dc878a",
+    "web/transition-validation.json": "76d21a14b84d4ae9aa1f5a04843624945d3a99d2ae27dc0e9108cf8ba61528cb",
+    "web/validation.json": "24f87b55bf6f42c2a21157e53b2471800a910797dc9d3b261533139197339460",
+    "web/world-browser-validation.json": "c8c50b5e683f5cd16629d875c60cce0520ea67694f0086ce462f71d6348bd7b7",
+    "web/world-check.png": "d8ad499367ea28dcf930d45d0960f19d4b8a5086c3113994f28f975b222b6ab9",
+    "web/world-debug-check.png": "ae322e8d2c5721fcdfb8ef5aef2eb78bc33234ad6f261d58dbbd786feb8568db",
+    "web/world-validation.json": "9abdcacb139291a73a7dfe48381e3b162efae69cdc65bd18507893a412622038",
+    "web/world.json": "35115855f3ada449b23e122ab2ccf696e8b5a5ea2c7c51bbe2e9ad5963ba9b6c",
+    "tests/browser/test_starter_menu_live.py": "ee00d169d641c63de3553f272c3dfaeb25b57153a3cd9657dd1a45bae580d579",
+    "tools/verify_starter_source_archive.py": "e85f77bda41a1e5c7d82f8d1f01340f486382f33bef7d471c1a1a0ab1a6d22dd",
+    "tests/fixtures/starter-source-evidence.json": "df34ed4dd2d18e7d55c7514d1e833b47c075b0936d9c00d8b686f840a130b7db",
+    "tests/browser/test_starter_reward_live.py": "507b4ae2eb93ac270f4fb491aec1214c28d4270d75c97462d3277bf005550192",
+    "tests/unit/test_starter_reward_live_harness.py": "42a70469e9d1724af0876d37b6595767d7ce06643290c8ce224f77364566f3b5",
+    "tests/unit/test_starter_reward_cross_zone_close.py": "a09285ce0bc5b8e5e6daa9765465ecd4ac9293c818a55a9ca939c95257991932",
+    "tests/browser/test_starter_reward_observe_live.py": "38808daf5659d2949103577107b18df7e8f8d2061a0e02422fb89fae1a5936df",
+    "tests/unit/test_starter_reward_observe_harness.py": "7edc06f8efd9d347470d40c91f7e203dde6a96fff36ec2db11128ba129fffeee",
+    "tests/unit/test_starter_reward_observe_review.py": "37565585d078c4fcab87d6d242c5aac689664af587033553717e29dffb59c9f3",
+    "tests/browser/test_pet_revive_read_live.py": "6e48d8c23d72c008c82f3761f0a2797326b5156eef665e4b6c30781a22c47434",
+    "tests/unit/test_pet_revive_read_live_harness.py": "e9add5c7906ec618be4d5efb107b07540e964ba2f0dace964ae606eae5c8fb38"
+  },
+  "commit_end": "f887bf6ac144f9e33e8a2520a4f41392ce9c00ea",
+  "finished_utc": "2026-12-07T02:29:56.201740+00:00"
+}
