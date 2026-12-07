@@ -29,3 +29,5 @@ T564 /Users/jun/.codex/worktrees/t564/lrmm-web、86ecc33已停工待root集成/�
 T559/T560/T561/T562/T563五任务本里程碑已清树/临时分支/附件。精确独有提交/完整patch已核；T560修复代码和测试完整patch等价，任务追加逐字保留并同时保留root失败段。73份独有var归档核字节、三个重复证据逐字核后移除，verified bundle位于var/milestone-archives/t559-563；证据evidence/t559-563-worktree-cleanup.json。仅保留main/root及未集成待验T564/T565树，未改历史或推送。
 
 T567 root已完成T564/T565生产接线，105相关Python、42最终任务专项、58默认直接Node套件通过；独立实际Standalone/Connection合成包覆盖双序/共锁/拒绝/迟到恢复。任务UI重启后依据43显示完成已补齐，未增加未经依据快捷键。证据evidence/t567-quest-integration.json，实际Chrome/实服任务尚待。当前仍offline165，未操作资产。T564/T565保留待浏览器/实际子范围验收。
+
+T568 /Users/jun/.codex/worktrees/t568/lrmm-web codex/t568-quest-browser 与T569 /Users/jun/.codex/worktrees/t569/lrmm-web codex/t569-quest-live，均基线1fcdfa0、活跃；只各自新driver/pure测试/task。T568准备实际全页面合成Chrome交互接线检查；T569准备唯一root执行的真实领取一次/缺珠提交拒绝一次/刷新/自有resync/正常下线。无agent联网权，当前仍offline165。root负责默认回归及实际运行，不把driver交付当验收。
