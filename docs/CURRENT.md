@@ -1,51 +1,40 @@
 # 当前任务与运行状态
 
-完整复现1707原客户端，交付长期可用猎人MM网页客户端。整体未完成，不报百分比。[功能矩阵](FEATURES.md)、[公共契约](CONTRACTS.md)、[进展](PROGRESS.md)。上一批历史完整保留在tasks/T522-531-current-history.md。
+完整复现1707原客户端，交付长期可用猎人MM网页客户端。整体未完成，不报百分比。[功能矩阵](FEATURES.md)、[公共契约](CONTRACTS.md)、[进展](PROGRESS.md)。上批历史：tasks/T522-531-current-history.md、T532-537-current-history.md。
 
-## 运行、授权与操作权
+## 授权与操作权
 
-主库 /Users/jun/Repos/lrmm-web，codex/1707-complete-client；main143063a保留，无远程，HEAD以Git为准。root唯一实服/API/SQL/进程/缓存执行者。用户已授权所有测试服虚拟资产使用；仍不现实付费、不删/重置存档、不写DB/规则/GM、不影响无关玩家、不公开服务。按完整可玩功能推进，复用可靠证据，只有阻碍闭环的具体未知继续研究。
+主库 /Users/jun/Repos/lrmm-web，codex/1707-complete-client；main143063a保留，无远程，HEAD以Git为准。root唯一实服/API/SQL/进程/缓存执行者；子agent离线实施。用户已授权所有测试服虚拟资产使用，不逐项确认；仍不现实付费、不删/重置存档、不写DB/服务端规则/GM、不影响无关玩家、不公开服务。按完整可玩功能推进，复用可靠证据，只有阻碍闭环的具体未知继续研究。
 
-当前无网关/在线角色/SQL连接。T534一次freshconsole九SELECT已正常退出，session47637退出0，lease released。最近真实T531 source/loaded16f7af5，epoch138，正常close138/login+manager+zone，offline139/retry0/zone_connections0，registry139ready。gateway99080及wrapper99073已退出，session26336退出143，自有forward释放，五端口18800/34005/33286/33167/33168无监听（结束时核验）；var/t531-root-lease.json released。下一前态用evidence/t531-offline-final-state.json，旧137/134非当前事实。
+## 当前运行与实际资产
 
-## 当前角色与资产
+无HTTP网关/在线角色/SQL连接。最新T535 source5dbab574181f07916b2d84d46945868c1c54f69d，正常close141/login+manager+zone，offline142/retry1/zerozone，registry142ready；wrapper session16129退出0，四自有SSH转发释放、五端口18800/34005/33286/33167/33168结束时核free。var/t535-root-lease.json released。下一前态evidence/t535-offline-final-state.json；旧139/138/137/134不是当前前态。此前自有gateway99080已退出。
 
-1707120702 slot2，最新138，057/[75,91]、lv6、HP22/22、MP15、GP9100、storedGP4199999900、总4200009000。free24/SP1、技能1lv1/已分4、12背包、无装备/出战宠/任务、六口袋宠0..5；bag2普通8115×10、bag3普通5904×1，其余保持。最新完整前像为evidence/t531-pet-live-01/report.json最后open.state。仓库60/60、物品和宠物皆空。
-目标宠5 resource278/lv35/variant1实际取回record96..99=28000000，之前为00000000；该4B封包局部时间不是存档字段。其余非地址原文及业务字段相同，其他五宠fullraw与非目标资产完全相同。不得把全120B写成相同。
-arlen1707 slot0最后120，111/[144,127]、GP4169224835，仅历史无新登录；slot1旧复活/806购买已执行，不重做。禁止重发T527/T531已用UUID，不补偿存入100GP。
+slot2 1707120702最新141，057/[75,91]、lv6、HP22/22、MP15、GP9100、storedGP4199999900、总4200009000。free24/SP1、技能1lv1/已分4、12背包、无装备/出战宠/任务；bag2普通8115×10、bag3普通5904×1及其余背包保持。当前五口袋0..4；原口袋5的resource278/lv35/variant1在仓库0，真实storage2详情与140源仅地址0/1两字节不同，96..99均0。仓库容量60/60、items空。完整当前public/store见t535-pet-deposit-recovery-01/report.json的before_normal_close.state。余五宠fullraw与非目标public资产（实际MP也相同）保持。
 
-## 当前里程碑与证据
+T534实际SQL是存入前139样本：六口袋0..5/空库，目标5 serial7716543578150952972；其它五serial在evidence/t534-pet-save-01.json。尚未查询存入后SQL，不能推断永久编号已经保持。
+arlen1707 slot0最后120，111/[144,127]、GP4169224835，仅历史无新登录；slot1旧复活/806购买已执行，不重做。T527/T531全部UUID及T535新229c2845-c4ff-4129-833d-1eda82d91a66均已用，不重发；不补偿存入100GP或自动取回宠物。
 
-宠物仓库普通208/278/327/341无装备范围已有正常玩家入口、预览取消、实际存入和取回双证、独立08目录与storage2详情。T527首轮真实取回因96差异conflict，原failed保留；恢复136读目录/六宠完整、正常offline137。T373原行为复用支持T530仅排除目的96..99，源身份/fullraw和92..95仍严格。T530/e3cc2cb + root会话集成67宠物/688仓库专项通过。
+## 已验子范围与边界
 
-T531/16f7af5真实138新双向操作各confirmed，263源/201Git/102loaded/76HTTP根核；最终空库、资产保持。硬reload同连接/状态正常，但旧代终态回执未显示，原report保持failed。42afc89修仅完整snapshot、无本地操作、同NPC的明确历史终态恢复；旧SSE/单证/未知/Bpending仍隔离。实际138快照JS回放及四JS通过。2c0ccbe离线Chrome03七组/10POST/8图/76HTTP通过，含真实快照离线重放零新增POST；root已目视回执与已同步目录。证据t531-root-verification及t526-browser-03-root-verification。离线02静态server队列不足加载失败原件保留，不冒充实服重测。
+普通208/278/327/341无装备宠物的正常仓库UI已接。T531/16f7af5真实138宠5→库0→宠5各双证confirmed、最终空库资产保持。原报告failed于reload终态显示；42afc89修复完整snapshot旧代明确终态恢复，T526 Chrome03真实138快照离线回放零额外POST，非新的实服经济。T527首次96差异conflict失败保留；T373原版证据支持T530仅排目的96..99封包局部时间，源身份/fullraw与92..95仍严格，原始目的记录保存。
 
-这批只验收正常存取与刷新显示修复。宠物刻意单证断线、重登存档serial连续性、实际拒绝仍待；不能声称全部仓库或整个客户端完成。此前金币/数量存取及恢复、所选SQL已验收，复用FEATURES与历史证据。
+T532 b36e0d8→756729e纯所选模型，10新+27旧save root专项通过；T533独审无阻断。T534 c6de543→6171bf9真实一次九SELECT、三表15列metadata、唯一角色/shard1前置门禁，六口袋布局/资源与空库匹配，六serial首次当前基线。49源/current/Git及20registry守卫根核、正常consolelogout/session47637退出0；evidence/t534-root-verification，非历史serial连续性/全成长保存/原子性。金币物品SQL仍T520历史样本。
 
-## 活跃任务和下一步
+T535 6652c64→5dbab57真实140生产F80701单证seq19/barrier18 cut，source=false/destination=true pending，未分派91。141唯一自动新66/五67/68、新08+storage2详情，目标非地址118B一致；旧receipt始终unconfirmed/prior_session，实际等待3229.759ms无重发，F7仅2open+1deposit+1detail/69×2。正常close141/offline142。136源及原包根核 tools/review_storage_pet_deposit_recovery.py / t535-root-verification；T537独立原包重解析/完整资产/旧收据/源Git复核接受，无阻断。所有原件已归档t535-pet-deposit-recovery-01。仍待后态SQL/跨容器serial、取回单证恢复和实际拒绝；非完整仓库或完整客户端验收。
 
-- root：归档正常宠物里程碑，安全清理已停用集成树，随后宠物只读存档基线及单证恢复；保持唯一实服操作权。
-- T522/523/524/526/527/530/531均停工且集成，正常流程有限范围已验收，已核完整binary patch等价/无独有产物并清理七树、七临时分支和附件。
-- T532 b36e0d8，tree /Users/jun/.codex/worktrees/t532/lrmm-web、codex/t532-storage-pet-save-model：纯九SELECT所选模型b36e0d8→756729e已root审集成，10新专项及27旧save专项通过；T533独审无阻断。已随存档子里程碑清理树/临时分支/附件。不是实际SQL。
-- T533：独立复核T532已完成且停工，无阻断；18模型专项、内存九段stream及错误分片提前停止通过，报告tasks/T533-storage-pet-save-review.md。
-- T529静态表范围/FRM/八ELF窗已root核验；最新宠物SQL为T534/6171bf9：一次九SELECT，实际三表/15列metadata、唯一角色/shard1前置门禁通过；六口袋slot0..5/resource208,208,208,341,327,278与空库匹配。实际六serial记录于evidence/t534-pet-save-01.json，目标宠5 serial7716543578150952972；首次SQL仅建当前serial基线，不倒推T531历史连续性。49源/current/Git与20registry守卫根核，normal consolelogout/exit0；evidence/t534-root-verification。金币/物品SQL仍T520历史样本。
+T536/894a90b已接U背包/T宠物快捷入口，依据原help/h004，复用现有面板；输入/IME/修饰/重复键不抢，未决操作不撤销，Node焦点与状态保留通过；未做新Chrome/Windows按键验收。
 
-## 验证和清理约定
+## 活跃任务与顺序
 
-3152361默认4399 Python及全部Node/资源/地图轨迹通过，无跳过。T530之后688仓库专项通过；UI修复四JS及实际离线Chrome03通过。每项证据有自己的source，不冒充全套新实测。
-每个里程碑核停用、完整binary patch等价（含被继承的独有提交）、无未保存成果，先归档必要var和验证bundle再清树/临时分支/附件。保留main、主集成、活跃和待验，不能只按祖先关系删cherry-pick树。此前T517/518/520等已清理；本批七树/七分支/附件已安全清理；evidence/t522-531-worktree-cleanup.json记录完整补丁等价（含T526继承294d591）及verified bundle。保留T532待验、main和主集成。
+- root：串行调度、集成、实际查询/游戏和验收。先T538存入后SQL，验收后T539取回单证实验，不并发同账号。
+- T535已停工集成并实服/独审通过，树 /Users/jun/.codex/worktrees/t535/lrmm-web 暂保留至存入恢复+存档子里程碑；无独有var。
+- T537独立复核已交两文件停工，无树；只读离线，不声称独立进程检查或实际SQL。
+- T538 /Users/jun/.codex/worktrees/t538/lrmm-web，codex/t538-storage-pet-recovery-save，basefd05a0d；三新文件后恢复只读九SELECTdriver/unit/task。绑定已存在142/close141及T535/前样本T534原件；核五口袋+库0布局，目标serial从口袋5→库0、余五及全serial集合一致。仅离线实施，root执行。
+- T539 /Users/jun/.codex/worktrees/t539/lrmm-web，codex/t539-storage-pet-withdraw-recovery，同base；四新文件probe/unit/wrapper/task。新143五宠+08/03→唯一withdraw库0→口袋5，生产67-only cut后144六宠+新08空库，旧收据单证未决，预计正常offline145；这是计划不是已发生。等待T538验收后root执行，不pin未来SQL，不自动再存。仅离线实施。
 
-T534 /Users/jun/.codex/worktrees/t534/lrmm-web、codex/t534-storage-pet-save-driver，base756729e：三新文件固定九SELECT实际driver/unit/task，仅离线实施，root执行实际SQL。T535 /Users/jun/.codex/worktrees/t535/lrmm-web、codex/t535-storage-pet-deposit-recovery，同base：四新文件单deposit宠5→库0、真实F80701单证cut/唯一自动重入/明确08+03/旧receipt未决/正常close工具；仅离线实施，不预设未来SQL。root先T534实际基线，再审验T535，存入后留库0供第二存档样本，不自动取回。
-现场复核registry139ready、五端口空闲、历史terminal SHA d3d159ae142c288c8ff3291516ffe431ffee8cbba8b4e81b59ed18622f043bab，未发生新实服/SQL操作。
+## 回归和里程碑清理
 
-T534 c6de543→6171bf9已主审集成，15专项+实际预检/九SELECT/原件与源根核均通过，停工且本存档子里程碑已清理树/临时分支/附件；T532同。T535仍离线实施，未启动游戏，registry139ready保持。root T536/894a90b新增U背包/T宠物快捷入口，复用原help证据，焦点/未决保留Node通过，未做新Chrome/Windows按键验收。
+3152361默认4399 Python及全部Node/资源/地图轨迹通过，无跳过；T530后688仓库专项通过，UI修复四JS+实际离线Chrome03通过，T53415driver、T53532probe root专项和各实际预检通过。每证据保留自己的source，不能冒充全套当前实测。
 
-T532/T534两树、临时分支及附件已核完整binary patch等价与无独有产物、verified bundle后清理，evidence/t532-534-worktree-cleanup.json。当前仅主库+活跃T535任务树，main与主集成保留。
-
-## 最新T535真实恢复：offline142（取代139前态）
-
-source5dbab574181f07916b2d84d46945868c1c54f69d，140唯一新deposit UUID229c2845-c4ff-4129-833d-1eda82d91a66已执行不可重发。生产F80701外库0/内口袋1:5，seq19/barrier18后cut、source=false/destination=true pending，未分派91。141唯一自动同角新66/五67/68，新08及真实storage2/0详情，目标非地址118B完全相同，余五宠fullraw及全部非目标public资产（含实际MP）相同；旧receipt始终unconfirmed/prior_session，3.2秒无重发，F7仅2open+1deposit+1detail/69×2。正常close141/offline142/retry1，zerozone，registry142ready，wrapper16129退出0并清自有转发，五端口free，无HTTP网关/在线角色/SQL，lease released。
-
-当前slot2仍057/[75,91]、P9100/S4199999900、12bag/无equip/activepets/任务，口袋只0..4，原宠5 resource278/lv35/variant1现在仓库0，仓库items空、容量60/60。完整before_normal_close在evidence/t535-pet-deposit-recovery-01/report.json，terminal为evidence/t535-offline-final-state.json，旧139/138不作下一前态。源136/current/Git及实际原包/资产/旧收据根核见t535-root-verification；T537独立复核进行中。仍待存入后第二SQL验证跨容器serial；T534当前前样本target serial7716543578150952972，不以wire猜测已保持。不自动取回或补偿操作。
-
-T535 6652c64→5dbab57已审集成，root32专项及预检通过，实际恢复通过有限范围；停工树保留到独审及存档子里程碑。T537只写独审task/proof，禁止实服。下一任务固定后恢复九SELECT，绑定新的真实142前态及已归档原件，不修改T534历史工具。
+每里程碑核停用、完整binary patch等价（含继承独有提交）、无未保存/独有产物，先归档var必要证据与verified bundle再清树/临时分支/附件，保留main/主集成/活跃/待验，不只按祖先关系删cherry-pick树。T522/523/524/526/527/530/531七树已清，t522-531-worktree-cleanup；T532/T534两树已清，t532-534-worktree-cleanup。当前保留T535待存档子里程碑、T538/T539活跃树；main/主集成保留。新里程碑结束按同规则继续清理。

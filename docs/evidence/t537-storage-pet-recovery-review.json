@@ -1,0 +1,206 @@
+{
+  "task": "T537",
+  "status": "accepted_actual_destination_only_cut_and_fresh_recovery",
+  "review_mode": "bounded_independent_offline_review",
+  "source_commit": "5dbab574181f07916b2d84d46945868c1c54f69d",
+  "source_digest_reported": "bc3288d7166b6f5f275a5f51f774da35633b179464b1e770a31916da66f2996c",
+  "source_files_verified_against_git_and_working_bytes": 136,
+  "source_start_end_equal": true,
+  "input_sha256": {
+    "var/t535-pet-deposit-recovery-01/report.json": "21d0199830dda0184a4fa75ca51107055efa2bf20b8505a2b546a88c44cc54a9",
+    "var/t535-pet-deposit-recovery-01/cut.json": "887d4e2f38ae887a9cb0e742346bd58e3ec6d7e10d4a2c1010ed7b4806d95cf6",
+    "var/t535-pet-deposit-recovery-01/events.ndjson": "5003560d52e96cc8cbfe57eab805fb8e7f129b70f67b21a2c16c8e63d8008a6c"
+  },
+  "report_original_status": "passed",
+  "report_modified": false,
+  "cut_embedded_and_standalone_equal": true,
+  "entries": [
+    {
+      "epoch": 140,
+      "entry_generation": 4,
+      "opcodes": [
+        "66",
+        "67",
+        "67",
+        "67",
+        "67",
+        "67",
+        "67",
+        "68"
+      ],
+      "sequences": [
+        1,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "raw66_67_68_match_public": true
+    },
+    {
+      "epoch": 141,
+      "entry_generation": 8,
+      "opcodes": [
+        "66",
+        "67",
+        "67",
+        "67",
+        "67",
+        "67",
+        "68"
+      ],
+      "sequences": [
+        20,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "raw66_67_68_match_public": true
+    }
+  ],
+  "cut": {
+    "epoch": 140,
+    "entry_generation": 4,
+    "receive_sequence": 19,
+    "write_barrier": 18,
+    "body_hex": "f807010001051601cde7c6a4c7f200000000000000000000000000000000000000000100003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+    "source_record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000100003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+    "production_applied_before_cut": true,
+    "boundary": "post_production_apply_before_next_buffered_frame",
+    "source_observed": false,
+    "destination_observed": true,
+    "status": "pending",
+    "storage_invalid_reason": "pet_update",
+    "storage_revision_before": 1,
+    "storage_revision_after": 2,
+    "all_same_entry_public_assets_exact": true,
+    "dispatched_91_count": 0
+  },
+  "recovery": {
+    "epoch": 141,
+    "entry_generation": 8,
+    "retry": 1,
+    "automatic_same_character": true,
+    "fresh_catalog_sequence": 36,
+    "fresh_detail_sequence": 37,
+    "pocket_slots": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "storage_slot": 0,
+    "stored_record_hex": "02001601cde7c6a4c7f200000000000000000000000000000000000000000100003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+    "target_raw_differing_offsets": [
+      0,
+      1
+    ],
+    "target_packet_time_differences": [],
+    "other_five_pet_full_public_and_raw_exact": true,
+    "non_target_assets_equal_after_only_entity_id_and_natural_mp_exclusions": true,
+    "actual_cross_entry_changed_top_level_fields": [],
+    "protected_character_rows_equal": true,
+    "summary_matches_detail": true,
+    "raw53_raw54_not_claimed_as_record_mapping": true
+  },
+  "receipt": {
+    "request_id": "229c2845-c4ff-4129-833d-1eda82d91a66",
+    "not_prior_four_uuids": true,
+    "status": "unconfirmed",
+    "prior_session": true,
+    "source_observed": false,
+    "destination_observed": true,
+    "event_ids": [
+      72,
+      73,
+      76,
+      118
+    ],
+    "old_receipt_not_backfilled": true,
+    "current_operations_empty": true
+  },
+  "budget": {
+    "f7_writes": {
+      "open": 2,
+      "deposit": 1,
+      "pet_detail": 1
+    },
+    "f7_completed_sends": {
+      "open": 2,
+      "deposit": 1,
+      "pet_detail": 1
+    },
+    "zone_application_sends": {
+      "105": 2,
+      "247": 4
+    },
+    "send_epochs": [
+      140
+    ],
+    "wait_observed_ms": 3229.759290933609,
+    "packet_counts_unchanged_during_wait": true,
+    "no_replay_or_new_economy": true
+  },
+  "close": {
+    "last_close": {
+      "epoch": 141,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    },
+    "offline_epoch": 142,
+    "retry": 1,
+    "zone_connections": 0,
+    "world": null,
+    "current_receipt_cleared": true
+  },
+  "checks": {
+    "raw_packet_reparse": "entry.map_entry / entry.pet_entry / gameplay.inventory_entry / storage.storage_event / storage_pet.decode_storage_pet",
+    "read_only_git": "git show <source_commit>:<path>; SHA256 each of 136 manifest entries",
+    "new_tests_run": 0,
+    "full_suite_run": false,
+    "network_or_runtime_probe_run": false,
+    "audit_harness_adjustment": "Catalog comparison excludes codec envelope action/kind; first assertion exposed action=9 envelope, not a production discrepancy."
+  },
+  "limitations": [
+    "Review consumes recorded server packets and source; it does not independently contact the server or certify capture provenance cryptographically.",
+    "No claim that91 was absent from transport or server output; only no dispatch before controlled abort.",
+    "3.2-second hold and reused offline timer coverage prove this bounded path, not all possible races.",
+    "Only current protocol-visible recovery state; T534 SQL is the earlier six-pocket/empty-store baseline, not post-T535 persistence or permanent serial validation.",
+    "No real browser, visual, whole-type pet, new refusal, withdrawal recovery, crash atomicity or database persistence acceptance.",
+    "Root exclusive lease/stopped gateway and command exit0 remain root attestations; this review did not inspect process state or a command-exit artifact."
+  ],
+  "followup": {
+    "root_archive_required": [
+      "var/t535-pet-deposit-recovery-01/report.json",
+      "var/t535-pet-deposit-recovery-01/cut.json",
+      "var/t535-pet-deposit-recovery-01/events.ndjson"
+    ],
+    "no_compensating_withdrawal": true,
+    "branch_or_worktree_cleanup": "root only after evidence archival, acceptance/integration equivalence and inactive/no-unsaved checks"
+  },
+  "prior_t531_to_initial140_raw_differences": {
+    "1:0": [],
+    "1:1": [],
+    "1:2": [],
+    "1:3": [],
+    "1:4": [],
+    "1:5": [
+      96
+    ]
+  },
+  "prior_target_byte96_change": [
+    40,
+    0
+  ]
+}
