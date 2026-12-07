@@ -277,3 +277,7 @@ T326新可选profile registered-map-regions-static-label-v1仅现有四图057/11
 NPC kind5：6A消费至少16B，合法正常包每次一次shared placement；6B更新可见对象不增加；6D移除不减少；6C/6E/78原路径忽略kind5状态/坐标/计数。这里只先补明确缺失byte的严格下限，不以研究合成exact16冒充native尾部拒绝语义。所有已验普通NPC对话/接近/旧角色流程仍回归。active projection时self.flags及浏览器导航都来自同一当前投影，旧npc_blocks不得再OR覆盖；对旧cache仅兼容现有有限旧路径，明确unavailable。位置/移动确认仍来自真实服务器；受阻不造移动成功、不自动切图或重发动作。pending移动遇投影换代须检查当前身份/路径，不能发送旧检查的计划。
 
 浏览器按当前epoch/map/entry_generation/profile/map_sha256和递增revision拒绝旧/错资源结果；strict base64长度/整数/固定scope检查先于导航/metadata任何写入。刷新或SSE恢复取最新快照替换，重复事件不累计；切图/退出清身份。现有cache缺metadata走旧兼容，错误projection不能默默忽略后继续假定可用。正常操作界面给出可理解的受阻/未同步反馈，不暴露原计数调试细节。没有新增发包或玩法。
+
+## T332–334 正常游玩页面壳
+
+地图和登录/同步/退出/跟随在正常首屏；战斗与拾取邻近地图。新增导航仅操作本地面板hidden/aria，原DOM id唯一、原onclick与服务器动作保持；技能I及选角/创建由原模块管理，不得被外层隐藏屏蔽。收起服务窗口不等于取消游戏操作，不调用原close/cancel、不清未确认意图。异步对话/奖励及地图选择NPC需有可见可达入口；重复paint不能抢焦点/反复开窗。调试故障/模拟速度/回放/计数与研究输出集中默认关闭details。无新增接口/协议/自动网络动作；离线页面显式与真实在线状态区分。原版视觉和快捷键完整性另行验收。

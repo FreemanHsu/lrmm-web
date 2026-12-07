@@ -30,7 +30,7 @@ function reset(){
  const spawn=measured||data.spawn,playerCell={x:spawn[0],y:spawn[1]};
  let petCell={x:data.pet_spawn[0],y:data.pet_spawn[1]};
  if(measured){petCell={x:playerCell.x-1,y:playerCell.y+1};if(!nav.walkable(petCell))petCell={...playerCell}}
- sim=new N.Simulation(nav,playerCell,petCell,{budget:Number(el('movement-budget').value),planner:el('planner').value,petDelay:Number(el('pet-delay').value)});camera={x:sim.player.pos.x-canvas.width/2,y:sim.player.pos.y-canvas.height/2};followCamera=true;marker=null;accumulator=0;replay=null;el('map').value=data.map;el('map-title').textContent='走进还原的'+data.label;el('map-tag').textContent='RESOURCE LAB / WORLD · '+data.map;el('status').textContent=measured?'原版实测位置 · 预算 5 / 25 ms · 原版选路与分开更新':data.label+'地图已加载'+(data.preview?' · 当前为离线演示点':'')+' · 点击地面开始移动';
+ sim=new N.Simulation(nav,playerCell,petCell,{budget:Number(el('movement-budget').value),planner:el('planner').value,petDelay:Number(el('pet-delay').value)});camera={x:sim.player.pos.x-canvas.width/2,y:sim.player.pos.y-canvas.height/2};followCamera=true;marker=null;accumulator=0;replay=null;el('map').value=data.map;el('map-title').textContent=data.label;el('map-tag').textContent='猎人 MM · 地图 '+data.map;el('status').textContent=measured?'原版实测位置 · 预算 5 / 25 ms · 原版选路与分开更新':data.label+'地图已加载'+(data.preview?' · 当前为离线演示点':'')+' · 点击地面开始移动';
 }
 reset();
 let loadGeneration=0;
