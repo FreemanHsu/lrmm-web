@@ -13,7 +13,7 @@ function bytes(value,length){
 function resource(data){
  const m=data?.region_metadata;
  if(m===undefined)return null;
- if(!object(m)||m.schema!==1||m.profile!==PROFILE||m.map!==data.map||!['057','111','112','130'].includes(m.map)
+ if(!object(m)||m.schema!==1||m.profile!==PROFILE||m.map!==data.map||!['003','057','111','112','130'].includes(m.map)
   ||data.width!==256||data.height!==256||m.static_label!==0||m.scope!=='region_geometry_and_static_label_only'
   ||!object(m.source_sha256)||! /^[a-f0-9]{64}$/.test(m.source_sha256[`map/${data.map}.xmp`]||''))fail();
  return m.source_sha256[`map/${data.map}.xmp`];

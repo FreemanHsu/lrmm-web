@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
 const N=require('../../web/navigation.js');
 const reports=[];
-for(const file of ['world.json','maps/111/world.json','maps/112/world.json','maps/130/world.json']){
+for(const file of ['world.json','maps/111/world.json','maps/112/world.json','maps/130/world.json','maps/003/world.json']){
  const d=JSON.parse(fs.readFileSync(__dirname+'/../../web/'+file)),flags=Buffer.from(d.flags_b64,'base64'),nav=new N.Navigation(d.width,d.height,flags);
  const start={x:d.spawn[0],y:d.spawn[1]},pet={x:d.pet_spawn[0],y:d.pet_spawn[1]};assert(nav.walkable(start));assert(nav.walkable(pet));
  // Independent breadth-first reachability, including the diagonal corner constraint.

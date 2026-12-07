@@ -1,0 +1,376 @@
+{
+  "source_commit_at_build": "b057da4c97f62ed76c1f9f27d9baafbf615e86f0",
+  "working_tree_integration": true,
+  "command": ".venv/bin/python -B tools/build_playable_maps.py --map 003 --output-dir web",
+  "old_maps": {
+    "world.json": {
+      "before": {
+        "bytes": 624018,
+        "sha256": "c14cbf6e4777464bfca190b2d7c6f109ceed758761ae2f3d4e3f4a1eab812554"
+      },
+      "after": {
+        "bytes": 624018,
+        "sha256": "9ec3b77d9fd4fb064e8f9073196bceb957ace727e3d69167a8fc483b2f755c95"
+      },
+      "only_manifest_provenance_changed": true,
+      "unchanged": false
+    },
+    "world-data.js": {
+      "before": {
+        "bytes": 624136,
+        "sha256": "b7309fda7c58911bfeedbcbb074acbba9bd3fc7ddb72f73b60fc09d102f14a93"
+      },
+      "after": {
+        "bytes": 624136,
+        "sha256": "d36ac1e7f1ccae54c8db736ee6f1fe0aadf7308ff77d3092a398b62a89a35304"
+      },
+      "only_manifest_provenance_changed": true,
+      "unchanged": false
+    },
+    "world-validation.json": {
+      "before": {
+        "bytes": 8046,
+        "sha256": "1043e864e1a41b7654695580e5e27753aebb58dc70e85cc8e68eaa38c7658816"
+      },
+      "after": {
+        "bytes": 8046,
+        "sha256": "13f111dd877ba5689deed53739468da78f05cc20bccf4a50683895fc56e2f25e"
+      },
+      "only_manifest_provenance_changed": true,
+      "unchanged": false
+    },
+    "ground-atlas.png": {
+      "before": {
+        "bytes": 730355,
+        "sha256": "d07585d5992aa892f2e4e9fd3797baf91be52cc3e09ceae5aaadd948ad672371"
+      },
+      "after": {
+        "bytes": 730355,
+        "sha256": "d07585d5992aa892f2e4e9fd3797baf91be52cc3e09ceae5aaadd948ad672371"
+      },
+      "only_manifest_provenance_changed": false,
+      "unchanged": true
+    },
+    "objects-atlas.png": {
+      "before": {
+        "bytes": 3157519,
+        "sha256": "d7ac5370acfbb30e5ec10ab047c3c782392410c3d083dae517c8c097f3f2b4c9"
+      },
+      "after": {
+        "bytes": 3157519,
+        "sha256": "d7ac5370acfbb30e5ec10ab047c3c782392410c3d083dae517c8c097f3f2b4c9"
+      },
+      "only_manifest_provenance_changed": false,
+      "unchanged": true
+    },
+    "maps/111/world.json": {
+      "before": {
+        "bytes": 564052,
+        "sha256": "939a16c28076692fdadc237de6705d21cd70db5e428284f04e470e2a7974fbf7"
+      },
+      "after": {
+        "bytes": 564052,
+        "sha256": "48949e248346dd4587d4655fa159234d788fd9042b0b8d66151bc31e29f5fb4f"
+      },
+      "only_manifest_provenance_changed": true,
+      "unchanged": false
+    },
+    "maps/111/world-data.js": {
+      "before": {
+        "bytes": 564126,
+        "sha256": "7ee942e58ab7269df860ea594992cbfc5f3ce074e79a851f4d8101c2850e81e1"
+      },
+      "after": {
+        "bytes": 564126,
+        "sha256": "25a2af2eb3e4ee68409b0412a0092547e32348a1f23fe9770c73e0931bdacac5"
+      },
+      "only_manifest_provenance_changed": true,
+      "unchanged": false
+    },
+    "maps/111/world-validation.json": {
+      "before": {
+        "bytes": 9525,
+        "sha256": "d11879ffcd2c50d40b6b26e7a3ebf406ac9e516d0ddd579c00a27e80856f29b6"
+      },
+      "after": {
+        "bytes": 9525,
+        "sha256": "977bf6a23ffe6411d819f3ae3ce9fe99ed2614310495778600072d8e977d1804"
+      },
+      "only_manifest_provenance_changed": true,
+      "unchanged": false
+    },
+    "maps/111/ground-atlas.png": {
+      "before": {
+        "bytes": 961828,
+        "sha256": "529d51fac6d0accd3728b4065d3e19c6490e01a0e43ef7f4c9c209db21ec1901"
+      },
+      "after": {
+        "bytes": 961828,
+        "sha256": "529d51fac6d0accd3728b4065d3e19c6490e01a0e43ef7f4c9c209db21ec1901"
+      },
+      "only_manifest_provenance_changed": false,
+      "unchanged": true
+    },
+    "maps/111/objects-atlas.png": {
+      "before": {
+        "bytes": 1217885,
+        "sha256": "2fa01553efc02496d7c55e61dac63286a339956eb76fc33c955201d93a1b5921"
+      },
+      "after": {
+        "bytes": 1217885,
+        "sha256": "2fa01553efc02496d7c55e61dac63286a339956eb76fc33c955201d93a1b5921"
+      },
+      "only_manifest_provenance_changed": false,
+      "unchanged": true
+    },
+    "maps/112/world.json": {
+      "before": {
+        "bytes": 591962,
+        "sha256": "f0a2e796a550fab02d9755d2c3b553560fc786035d0eed1f2b1b0cba876e2d30"
+      },
+      "after": {
+        "bytes": 591962,
+        "sha256": "cd1d5ddff2ec4b15f6b2d9d739fb39a81e9acc7df5825306c1bec004c3765e7a"
+      },
+      "only_manifest_provenance_changed": true,
+      "unchanged": false
+    },
+    "maps/112/world-data.js": {
+      "before": {
+        "bytes": 592036,
+        "sha256": "1c4fb7b3b8d00bd67e165eed13b0bbfecd81dbe6b637ad1397b2deacc8da5703"
+      },
+      "after": {
+        "bytes": 592036,
+        "sha256": "cd4b9535941db8515289d49c3c09ebf7c15f466a9d5545b70cebad64fc2e1afd"
+      },
+      "only_manifest_provenance_changed": true,
+      "unchanged": false
+    },
+    "maps/112/world-validation.json": {
+      "before": {
+        "bytes": 6431,
+        "sha256": "114df5f0f4484ae4bdaf77f792477d917b799540bb3ea61a2f22fdf56a681931"
+      },
+      "after": {
+        "bytes": 6431,
+        "sha256": "090b3a2d835c190803fd02d3471838ec5e7a7608fea9f24f8a5f21c528f7a5f7"
+      },
+      "only_manifest_provenance_changed": true,
+      "unchanged": false
+    },
+    "maps/112/ground-atlas.png": {
+      "before": {
+        "bytes": 727215,
+        "sha256": "f913f296bf3bb8f82472df1d7effa84bac1e79678f39676a57c42be3d156faa5"
+      },
+      "after": {
+        "bytes": 727215,
+        "sha256": "f913f296bf3bb8f82472df1d7effa84bac1e79678f39676a57c42be3d156faa5"
+      },
+      "only_manifest_provenance_changed": false,
+      "unchanged": true
+    },
+    "maps/112/objects-atlas.png": {
+      "before": {
+        "bytes": 1040776,
+        "sha256": "0563ea0148855fc49c08c331b51a0a2724ffb0cb571f175315edbaf15a8e7a32"
+      },
+      "after": {
+        "bytes": 1040776,
+        "sha256": "0563ea0148855fc49c08c331b51a0a2724ffb0cb571f175315edbaf15a8e7a32"
+      },
+      "only_manifest_provenance_changed": false,
+      "unchanged": true
+    },
+    "maps/130/world.json": {
+      "before": {
+        "bytes": 454327,
+        "sha256": "616fd75c58bc7c035dc81b23450b4ec1a4213c1d8d346e176b097c4261f0fab2"
+      },
+      "after": {
+        "bytes": 454327,
+        "sha256": "1721e6ed79077492d2864857d1e6b276d5d6046248c676f7ccb647ba0990ddf0"
+      },
+      "only_manifest_provenance_changed": true,
+      "unchanged": false
+    },
+    "maps/130/world-data.js": {
+      "before": {
+        "bytes": 454401,
+        "sha256": "053da169b84cd4b760ec44196d40267c3ac6d726da5c667a36717f3412c7d131"
+      },
+      "after": {
+        "bytes": 454401,
+        "sha256": "80b7305ed7605194bcedbff814a4fddce70f47867c13813b0e2189204a789c67"
+      },
+      "only_manifest_provenance_changed": true,
+      "unchanged": false
+    },
+    "maps/130/world-validation.json": {
+      "before": {
+        "bytes": 9521,
+        "sha256": "2765da6cf7b02bac1101bcc3e8e118fc016b6da40192cc3f4aaa0e90ecd862cc"
+      },
+      "after": {
+        "bytes": 9521,
+        "sha256": "c252286b82299a604e9ae751c3d6d6aec31a73cac28f12ddecb3bca2435e25b5"
+      },
+      "only_manifest_provenance_changed": true,
+      "unchanged": false
+    },
+    "maps/130/ground-atlas.png": {
+      "before": {
+        "bytes": 1562320,
+        "sha256": "91bc017782d7d3955c80a302d29c0fe6bdb7a59989ad7cc3b8b28640e4468e82"
+      },
+      "after": {
+        "bytes": 1562320,
+        "sha256": "91bc017782d7d3955c80a302d29c0fe6bdb7a59989ad7cc3b8b28640e4468e82"
+      },
+      "only_manifest_provenance_changed": false,
+      "unchanged": true
+    },
+    "maps/130/objects-atlas.png": {
+      "before": {
+        "bytes": 3260952,
+        "sha256": "666be0faed2773bbc16d8b358bd12338a0a259198251e9f27971fa7619f116e3"
+      },
+      "after": {
+        "bytes": 3260952,
+        "sha256": "666be0faed2773bbc16d8b358bd12338a0a259198251e9f27971fa7619f116e3"
+      },
+      "only_manifest_provenance_changed": false,
+      "unchanged": true
+    }
+  },
+  "new_map": {
+    "maps/003/objects-atlas.png": "76cef952afb3b6e223d80eb9a7a4a9f085c6f925e65ceb3da4b8cfd291789dd6",
+    "maps/003/ground-atlas.png": "aecccd1a39a976ae2ec64bbdda8ba5e9cb13f668d69e85070746d4036ad17f46",
+    "maps/003/world.json": "7087bdf8f5d77134dc6284845c299d3f983061bc711913ccc0efb35623646b5e",
+    "maps/003/world-validation.json": "65c72847952501736cd9ffe4372781ca83c4124de5949e2dcd401d268b0680f6",
+    "maps/003/world-data.js": "65017130254dc65b655faa44f23a776d267b0155e688d302f7bbccdbf66ed988"
+  },
+  "old_manifest_sha256": "f0960f08f6a836a7c26f3499c4c1ae4ca7af16748f863d23eea3716af2266603",
+  "new_manifest_sha256": "3dd93449869fdd3d977fe222f400495f5fbe269906f0c045cab86490999b9d9d",
+  "cache_manifest_sha256": "cb5b09806a0a4603d2086bd0166ce4b5e2d4f10a2f4130fdbb617f867c1fddfb",
+  "actual_game_server": false,
+  "five_runtime_collision_profiles_accepted": [
+    {
+      "map": "057",
+      "source_sha256": "8d964d7ecbf035e6b6a21e9a315651bdd3f583c90d714c74da4427c1c11d7076",
+      "cells": 65536,
+      "regions": 5
+    },
+    {
+      "map": "111",
+      "source_sha256": "1379048beba7012b73763738d78d15cd41c95b00e3d2dc78f3c6c7401707cc76",
+      "cells": 65536,
+      "regions": 3
+    },
+    {
+      "map": "112",
+      "source_sha256": "a2bcd3b33481c67d5be04ddc68978436fbc660917467170822ffb3e0f617907d",
+      "cells": 65536,
+      "regions": 8
+    },
+    {
+      "map": "130",
+      "source_sha256": "3bb94fc3b4762ecd5024292709b76bbb6b938a96d3054b7449d3d6d2de4330e8",
+      "cells": 65536,
+      "regions": 6
+    },
+    {
+      "map": "003",
+      "source_sha256": "4ecae0ae58ca452b4b479b14e8257105f7714c0fd858c5c1a0f99d39b48603ef",
+      "cells": 65536,
+      "regions": 15
+    }
+  ],
+  "new_map_matches_agent_five_artifacts": true,
+  "root_tests": {
+    "map_unit_and_assets": 36,
+    "map_seconds": 1.444,
+    "collision_session_unit": 17,
+    "collision_seconds": 0.84,
+    "node_collision": "passed",
+    "multimap": [
+      {
+        "map": "057",
+        "reachable_component": 29978,
+        "paths": 48,
+        "checked_edges": 3499,
+        "follow_routes": 4,
+        "follow_simulated_ms": [
+          12775,
+          9375,
+          22775,
+          15375
+        ],
+        "disconnected_case": true,
+        "single_channel_block_checked": false
+      },
+      {
+        "map": "111",
+        "reachable_component": 12729,
+        "paths": 48,
+        "checked_edges": 3928,
+        "follow_routes": 4,
+        "follow_simulated_ms": [
+          2575,
+          22175,
+          16175,
+          19975
+        ],
+        "disconnected_case": true,
+        "single_channel_block_checked": true
+      },
+      {
+        "map": "112",
+        "reachable_component": 26407,
+        "paths": 48,
+        "checked_edges": 4378,
+        "follow_routes": 4,
+        "follow_simulated_ms": [
+          26575,
+          8375,
+          21375,
+          26975
+        ],
+        "disconnected_case": true,
+        "single_channel_block_checked": false
+      },
+      {
+        "map": "130",
+        "reachable_component": 8035,
+        "paths": 48,
+        "checked_edges": 2265,
+        "follow_routes": 4,
+        "follow_simulated_ms": [
+          9175,
+          18175,
+          7775,
+          11775
+        ],
+        "disconnected_case": true,
+        "single_channel_block_checked": false
+      },
+      {
+        "map": "003",
+        "reachable_component": 29327,
+        "paths": 48,
+        "checked_edges": 4101,
+        "follow_routes": 4,
+        "follow_simulated_ms": [
+          23775,
+          11575,
+          32575,
+          33775
+        ],
+        "disconnected_case": true,
+        "single_channel_block_checked": false
+      }
+    ]
+  },
+  "root_test_correction": "Initial new consumer test was inserted before existing method tail, causing test-only NameError; moved it after whole method, preserved original assertions, then36 passed."
+}

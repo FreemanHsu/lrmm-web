@@ -48,3 +48,7 @@ PYTHONPATH=tests/unit:tests/assets:tools \
 4. 本树独有var仅五文件：`var/t559-assets/maps/003/{ground-atlas.png,objects-atlas.png,world.json,world-data.js,world-validation.json}`。清树前root核证据SHA并归档/集成；无其它独有var。测试默认读web，复验本树时设 `LRMM_MAP003_EXPORT_ROOT=var/t559-assets`。
 
 尚未证明正常网页003视觉、实际003入图/移动/EE/恢复、任务或怪物玩法；原静态初始action/step与完整动态碰撞限制仍在。交付后停止写入，不因阶段报告另设审批节点。
+
+## root 集成阶段
+
+59e94bd集成为b057da4；root更新网关manifestSHA、网页collision白名单、index正常003资源脚本与离线选项。定向构建003五文件与agent来源指纹完全相同。旧四图12个文字文件仅全局manifestSHA替换，原网格/对象及8atlas保持，备份var/t559-cache-before；assets-manifest已更新。五图严格网关collision消费者通过，root36注册/资源与17会话测试、Node collision及五图导航通过，003有48路径4101边/4跟随；新增消费者测试首轮插入位置错误导致NameError，修正位置后原断言全保留。主核evidence/t559-root-cache-build.json；仍未实服或浏览器验收。

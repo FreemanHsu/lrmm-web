@@ -53,6 +53,7 @@ class Map003ExportTest(unittest.TestCase):
         self.assertEqual(self.report['unparsed_tail_bytes'], 0)
         self.assertEqual(self.report['source_sha256'], self.evidence['source_sha256'])
         self.assertEqual(len(self.report['source_sha256']), 17)
+
         for relative, digest in self.report['source_sha256'].items():
             self.assertEqual(regions.sha((ROOT/relative).read_bytes()), digest, relative)
         self.assertEqual(preview_positions(self.original, MAPS['003']), self.evidence['preview'])
@@ -67,6 +68,14 @@ class Map003ExportTest(unittest.TestCase):
         prefix = 'window.MAP_WORLDS = window.MAP_WORLDS || {}; window.MAP_WORLDS["003"] = '
         self.assertTrue(js.startswith(prefix))
         self.assertEqual(json.loads(js[len(prefix):-2]), w)
+
+    def test_runtime_collision_consumer_accepts_current_export(self):
+        from map_collision import load_collision
+        grid, flags, source = load_collision(self.world, '003')
+        self.assertEqual(flags, base64.b64decode(self.world['flags_b64']))
+        self.assertEqual(source, self.evidence['source']['sha256'])
+        self.assertEqual(list(grid.snapshot().attributes),
+                         list(struct.unpack('<65536H', base64.b64decode(self.world['metadata_b64']))))
 
     def test_all_498_placements_resolve_to_original_initial_frames(self):
         self.assertEqual(len(self.world['objects']), 498)
