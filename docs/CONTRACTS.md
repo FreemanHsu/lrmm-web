@@ -462,3 +462,12 @@ T472已闭合原加载/保存身份：u_store及u_store_item.id_idx为账号，�
 ## T473 页面硬刷新恢复
 
 正常启动只在同标签sessionStorage布尔键lrmm.resume.1707.v1为1时调用LiveConnection.resumeIfRequested，走attach GET config/SSE/state；不自动login或重发游戏操作。标记不含凭据/角色/资产，connect在明确standalone且将发送登录前建立；显式attach可建立；当前成功logout/cancel或有效offline快照清除。旧generation/stream/epoch不得清新标记。无标记或存储拒绝零启动API，保持静态浏览器能力；手动同步可用。resolve true仅表示接回流，ready及资产仍以服务器快照为准。
+
+
+## T483/T489 当前仓库运行契约补充
+
+上述T459–470实施前措辞保留为设计历史；当前读取/报价/购买/普通5904存取已接生产与正常网页，有限真实验收见FEATURES与CURRENT，不意味着其他物品/堆叠/库宠/库金已开放。实际移动确认区分玩家75与宠物76；只有slot0当前motion带position_valid/position_requires_resync证明，宠物实际回包不含这两字段。按各槽target/generation/新received_ms及相应opcode增量和pending清空核验，不把seed字段当回包必有字段。
+
+仓库购买的异常收据与物品存取不同：StoragePurchaseSession._finish_storage_purchase(abnormal=True)在已有reply_observed或gold_observed任一证据时保持`conflict`，零证据才`unconfirmed`。本处conflict包含未完整核对的部分结果，不能由状态名断言资产已丢失。T489应保存实际单证cut后conflict/prior_session，不为迎合最初任务措辞改成unconfirmed；新完整66/68及明确08/余额只是当前资产核对，不补旧ACK、不回填另一单证、不重发。下一档新2500000GP购买与已confirmed的T483500000请求完全独立。
+
+正常UI刷新可恢复当前完整目录绑定的管理员选择，不发新请求；只有当前epoch/NPC明确新目录容量大于购买前像时，收据补“当前容量已同步”。尚未读新目录或prior_session不得假称新容量已观察；服务器容量仍来自显式08。

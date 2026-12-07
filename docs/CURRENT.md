@@ -42,3 +42,5 @@
 ## 本里程碑清理
 
 T482、T483各1树/临时分支/附件已清，完整patch等价与verified bundle、无独有产物证据分别evidence/t482-worktree-cleanup.json及t483-worktree-cleanup.json。T483报告五图全部先归档。保留main、主集成、活跃T488/T489。此前T461等10树及T475/T477清理沿历史，不重复清。
+
+T489契约澄清：按真实production购买abnormal规则，F803单证后旧结果为conflict/prior_session（零证据才unconfirmed），不改生产或伪造状态；当前资产核对仍与旧ACK分离。T460已确认服务端F803旧容量→BE→更新state顺序，选择F803后cut有依据。详CONTRACTS最新补充。
