@@ -20,7 +20,7 @@ slot2 1707120702/type0；154/155实际66均确认057/[86,90]。lv6 HP22/22 MP15�
 
 普通购买通用模型/会话/正常数量UI+原版至少1空槽门禁已接；仅806/3704可信普通生成profile，9C动态价格/槽位/税、server结果、未知不重发。T552-02实际Chrome正常3704×2/10000GP新槽12、先仓库取10000、两75/取消零POST/数量4不足禁确认/同会话refresh零重发/正常153通过；根核真实原85/BE/F8和画面。首次01规划候选过窄失败零72/零经济保留，扩3..15合法候选后02通过。T553本次合堆购买真实85单证恢复通过，直接API/session证据，不重复称Chrome。当前最终selected SQL保存已通过，其他拒绝/切点/商品/零价/税/随机时效/多行等保留范围；不称完整商店或客户端完成。
 
-T549独审/T551空槽规则、T547离线Chrome原门禁证据复用。最新完整默认仍282988b 4560Python及Node/资源/地图无skip；T551后143Python/48JS、3704profile后144Python。T552root10专项；T553root11专项0.909s；T554root12专项0.497s通过。没有把旧完整回归称当前全套重跑。
+T549独审/T551空槽规则、T547离线Chrome原门禁证据复用。最新完整默认a12b5c1：4628Python/149.345s及全部默认Node/资源/地图通过无skip，evidence/t555-default-regression.json；此前282988b为4560Python。T551后143Python/48JS、3704profile后144Python。T552root10专项；T553root11专项0.909s；T554root12专项0.497s通过。本次默认未包含后续T556/T557尚未集成交付。
 
 ## 当前子任务与下一步
 
@@ -34,4 +34,6 @@ T556 /Users/jun/.codex/worktrees/t556/lrmm-web、codex/t556-service-npc-browser�
 
 T557 /Users/jun/.codex/worktrees/t557/lrmm-web、codex/t557-service-npc-live：基线1148754，活跃。仅新tests/browser/test_service_npc_live.py、tests/unit/test_service_npc_live_driver.py、tasks/T557-service-npc-live.md。准备真实正常UI单次登录slot2/正常鼠标拖动相机看84/90/刷新零POST/正常退出；root执行。预计fresh156→157→158，当前仍156未执行。不移动、不打开服务或经济操作；复用T552实际75及T553恢复，不重复已验流程。
 
-每里程碑核停止/完整binary patch等价及精确独有提交/无独有未存成果，归档必要var和verified Git bundle后清树/临时分支/附件；保留main、root、活跃/待验/用户分支。T552已清，evidence/t552-worktree-cleanup；T553/T554已清，见evidence/t553-554-worktree-cleanup；当前保留root、待验T555及活跃T556/T557树，不重建旧树，不推送或重写历史。
+T558 /Users/jun/.codex/worktrees/t558/lrmm-web、codex/t558-quest-playable-entry：基线a12b5c1，活跃。有限只读定位当前角色可做的一条真实任务领取→进度→提交流程，复用43/42已证字段与已有任务逻辑研究；仅任务单/精选来源证据，必要有限提取工具先说明。无网络/游戏/浏览器/SQL/共享缓存权，不把383初始奖励冒充完整任务。
+
+每里程碑核停止/完整binary patch等价及精确独有提交/无独有未存成果，归档必要var和verified Git bundle后清树/临时分支/附件；保留main、root、活跃/待验/用户分支。T552已清，evidence/t552-worktree-cleanup；T553/T554已清，见evidence/t553-554-worktree-cleanup；当前保留root、待验T555及活跃T556/T557/T558树，不重建旧树，不推送或重写历史。
