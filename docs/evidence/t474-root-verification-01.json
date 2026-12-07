@@ -1,0 +1,44 @@
+{
+  "report_sha256": "8c682ec882b5ade83b520a8f5151babcd3def081e0e4810e8842e0847356e3a4",
+  "source_commit": "a55bb5a77b43ac46f6b40e6c86021f01857c8993",
+  "status": "failed_before_warehouse_read",
+  "source_count": 243,
+  "http_count": 75,
+  "loaded_gateway_count": 98,
+  "complete_entry_cell": [
+    75,
+    92
+  ],
+  "ordinary_5904_bag3": {
+    "slot": 3,
+    "item": 5904,
+    "count": 1,
+    "option": 0,
+    "option_level": 0,
+    "duration": 0,
+    "synergy": 0,
+    "synergy_level": 0
+  },
+  "gold": 9000,
+  "post_counts": {
+    "/api/login": 1,
+    "/api/characters/select": 1,
+    "close": 1
+  },
+  "zero_economic_and_movement": true,
+  "normal_close": {
+    "epoch": 103,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "offline_epoch": 104,
+  "lease": "released",
+  "limits": [
+    "NPC84 not present at first complete entry check; not yet proven never appears",
+    "no warehouse read, hard reload, SQL or economic recovery performed"
+  ]
+}

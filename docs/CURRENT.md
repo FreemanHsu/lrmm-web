@@ -5,7 +5,7 @@
 ## 当前仓库与操作权
 
 - 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client；main保留143063a，无远程。HEAD以Git为准。配置/资源缓存可用；启动`LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`，无需Windows客户端。
-- root自有网关PID44012/session14012仍运行，loaded79dc9c8；最新T471正常close101/offline102、lease released，详情见下方当前运行。没有未决资产请求，禁止重发历史confirmed或未知请求。
+- root自有网关PID44012/session14012仍运行，loaded79dc9c8；最新T47401正常close103/offline104、lease released，详情见下方当前运行。没有未决资产请求，禁止重发历史confirmed或未知请求。
 - 用户授权全部测试服虚拟资产使用，无须逐项审批；仍禁止现实付费、删/重置角色、DB/规则/概率/GM写入、共享中断、无关玩家交互及公开服务。秘密仅既有helper内存输入，不进报告。
 
 ## 当前里程碑和下一步
@@ -51,7 +51,7 @@ T45203 sourcecdb3f5d：epoch98唯一98/requesta32f41ef-2777-496f-9e5b-ed18532f6d
 
 ## 当前运行与任务归属
 
-- root独占实服；自有网关PID44012，cwd主库，session14012，loaded_gateway_commit79dc9c84aaf1a7da4b9ae85c2bffd6b1d8dd97b6。启动前五端口无监听，所有gateway/*.py按该提交逐字核对。新实际GET确认offline/epoch102/connected=false/ready=false/world=null；T47101已正常close101。唯一root lease为released，var/t471-root-lease.json。不得由其他agent调用API/SQL或重启。
+- root独占实服；自有网关PID44012，cwd主库，session14012，loaded_gateway_commit79dc9c84aaf1a7da4b9ae85c2bffd6b1d8dd97b6。启动前五端口无监听，所有gateway/*.py按该提交逐字核对。最新实际GET确认offline/epoch104/connected=false/ready=false/world=null；T47401正常close103。唯一root lease为released，var/t474-root-lease.json。不得由其他agent调用API/SQL或重启。
 - T471 04699d2→eceff69已审集成、16离线项通过且停写。实际01 sourceeceff69正常存/取5904各一次，库原已开通40格且存金4200000000未动，GP9000；硬页面reload超时，报告保持failed/refresh，正常close101/offline102。后续仅补只读硬刷新、重登/SQL与必要恢复，不重复两笔confirmed存取。
 - T461/T462/T464/T465/T466/T467/T470全部停写且成果已集成（映射见各任务和Git）；八个已停写仓库task树先保留到完整里程碑验收，届时root核补丁等价、独有产物、归档bundle后清理。T469/T472只读短任务无树且已结束。
 - root负责公共接口、生产/UI接线、源码冻结、真实测试服、证据与验收。当前工作树/HEAD以Git实时为准；根assets-manifest.json及本地配置/生成cache可用。
@@ -62,3 +62,5 @@ T45203 sourcecdb3f5d：epoch98唯一98/requesta32f41ef-2777-496f-9e5b-ed18532f6d
 ## T473–475 当前刷新修复
 
 T473 16ef758→f2a9ded已主审集成，root在全部UI初始化后接只读resumeIfRequested；sessionStorage仅布尔意图，GET/SSE恢复，无标记零请求，无自动login/经济重发。18组专项及既有transport/UI通过；root全部默认Node/资源/地图回归记录var/t473-node-regression.log。真实硬刷新仍待T474，不能把离线结果当实服通过。T473停写；T474只写独立只读浏览器驱动和测试；T475只写固定只读存档工具和测试，两者无实服操作权。root独占公共UI/状态记录和真实操作。root仓库界面使用已有NPC/物品名称，旧收据明确显示历史。
+
+T47401 sourcea55bb5a真实新入图epoch103，完整所选资产与T471最终一致，持久位置057/[75,92]、GP9000/5904bag3×1。首次ready后NPC84尚未观察到，驱动过早前置失败；零F7/零移动/经济，正常close103/offline104，整体failed/select保留。root核243源/75HTTP/98loaded，evidence/t474-root-verification-01.json。T474继续有限实体等待和基于本次无资产动作报告的104重入前置；尚未执行硬刷新。T475存档工具继续独立离线实现。
