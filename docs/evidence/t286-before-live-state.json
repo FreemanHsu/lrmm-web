@@ -1,0 +1,21 @@
+{
+  "observed_at": "2026-12-07T03:20:10.452049+00:00",
+  "purpose": "read-only handoff state; no game action",
+  "state": {
+    "phase": "offline",
+    "epoch": 13,
+    "retry": 0,
+    "connected": false,
+    "ready": false
+  },
+  "world_is_null": true,
+  "last_close": {
+    "epoch": 12,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  }
+}
