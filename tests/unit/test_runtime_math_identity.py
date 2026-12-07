@@ -38,8 +38,8 @@ def version_line():
 
 def records():
     rows = []
-    for pid, path in zip(('555', '666'), check.ZONE_PATHS):
-        rows.append('\t'.join(('T264_PROCESS', pid, path, '12345', check.ZONE_SHA)))
+    for pid, path, cwd in zip(('555', '666'), check.ZONE_PATHS, check.ZONE_CWDS):
+        rows.append('\t'.join(('T264_PROCESS', pid, path, '12345', check.ZONE_SHA, cwd)))
         for kind, path in (('libm', '/guest/libm-2.3.2.so'), ('libgcc_s', '/guest/libgcc_s.so.1')):
             rows.append('\t'.join(('T264_LIBRARY', pid, kind, path, '128', 'a' * 64, header().hex())))
     return rows + ['T264_IDENTITY_STABLE']
@@ -55,7 +55,10 @@ class GuestFS:
     """Execute the reviewed guest code with every I/O surface replaced."""
     def __init__(self):
         self.links = {'/proc/555/exe': check.ZONE_PATHS[0], '/proc/666/exe': check.ZONE_PATHS[1],
-                      '/proc/777/exe': '/unrelated/program'}
+                      '/proc/777/exe': '/unrelated/program',
+                      '/proc/555/cwd': check.ZONE_CWDS[0], '/proc/666/cwd': check.ZONE_CWDS[1]}
+        self.link_reads = []
+        self.link_mutation = None
         self.files = {}
         self.stats = {}
         self.reads = []
@@ -75,6 +78,12 @@ class GuestFS:
             inode = 100 if 'libm-' in path else 200 if 'libgcc' in path else 300
             self.stats[path] = os.stat_result((0o100644, inode, os.makedev(8, 1), 1, 0, 0, len(data), 1, 1, 1))
         self.fds = {}
+
+    def readlink(self, path):
+        self.link_reads.append(path)
+        if self.link_mutation:
+            self.link_mutation(self, path)
+        return self.links[path]
 
     def open(self, path, mode):
         self.reads.append(path)
@@ -100,7 +109,7 @@ class GuestFS:
         output = io.StringIO()
         fake = types.ModuleType('posix')
         fake.listdir = lambda p: ['555', '666', '777', 'self'] if p == '/proc' else self.fail()
-        fake.readlink = lambda p: self.links[p]
+        fake.readlink = self.readlink
         fake.stat = lambda p: self.stats[p]
         fake.fstat = lambda fd: self.fds[fd]
         fake.major, fake.minor = os.major, os.minor
@@ -142,6 +151,76 @@ class GuestTests(unittest.TestCase):
         self.assertEqual([p['pid'] for p in check.validate_records(out.splitlines()[2:])], [555, 666])
         self.assertFalse(any('777' in p or 'cmdline' in p or 'environ' in p for p in fs.reads))
         self.assertEqual(len(fs.calls), 12)
+        self.assertNotIn('/proc/777/cwd', fs.link_reads)
+
+    def test_shared_exe_paths_bind_unique_cwd_roles_in_fixed_order(self):
+        for shared in check.ZONE_PATHS:
+            fs = GuestFS()
+            fs.links['/proc/555/exe'] = fs.links['/proc/666/exe'] = shared
+            # Discovery order does not determine publication role order.
+            fs.links['/proc/555/cwd'], fs.links['/proc/666/cwd'] = reversed(check.ZONE_CWDS)
+            out = fs.run()
+            self.assertEqual(fs.exit_code, 0)
+            processes = check.validate_records(out.splitlines()[2:])
+            self.assertEqual([p['pid'] for p in processes], [666, 555])
+            self.assertEqual([p['role'] for p in processes], ['zones-a', 'zones-b'])
+            self.assertEqual([p['cwd'] for p in processes], list(check.ZONE_CWDS))
+            self.assertEqual([p['exe_path'] for p in processes], [shared, shared])
+            self.assertEqual([p['exe_sha256'] for p in processes], [check.ZONE_SHA] * 2)
+
+    def test_duplicate_unknown_deleted_or_missing_cwd_rejects_before_maps(self):
+        for cwd in (check.ZONE_CWDS[0], '/unknown/zone', check.ZONE_CWDS[1] + ' (deleted)', None):
+            fs = GuestFS()
+            if cwd is None: del fs.links['/proc/666/cwd']
+            else: fs.links['/proc/666/cwd'] = cwd
+            self.assert_rejected(fs)
+            self.assertFalse(any(p.endswith('/maps') for p in fs.reads))
+        # A third whitelisted candidate must not be silently ignored.
+        for cwd in (check.ZONE_CWDS[0], '/unknown/zone'):
+            fs = GuestFS()
+            fs.links['/proc/777/exe'] = check.ZONE_PATHS[0]
+            fs.links['/proc/777/cwd'] = cwd
+            value = self.assert_rejected(fs)
+            self.assertEqual(value['check'], 'process_discovery')
+            self.assertFalse(any(p.endswith('/maps') for p in fs.reads))
+
+    def test_cwd_change_at_each_identity_boundary_rejects(self):
+        # Discovery, initial identity, post-hash, pre-maps, final exe, final maps.
+        for occurrence in range(2, 7):
+            fs = GuestFS()
+            def mutate(f, path, occurrence=occurrence):
+                if path == '/proc/555/cwd' and f.link_reads.count(path) == occurrence:
+                    f.links[path] = check.ZONE_CWDS[1]
+            fs.link_mutation = mutate
+            with self.subTest(occurrence=occurrence): self.assert_rejected(fs)
+
+    def test_exe_change_before_cwd_read_rechecks_whitelist(self):
+        fs = GuestFS()
+        def mutate(f, path):
+            if path == '/proc/555/exe' and f.link_reads.count(path) == 2:
+                f.links[path] = '/unknown/ZoneServer'
+        fs.link_mutation = mutate
+        self.assert_rejected(fs)
+        self.assertEqual(fs.link_reads.count('/proc/555/cwd'), 1)
+        self.assertFalse(any(p.endswith('/maps') for p in fs.reads))
+
+    def test_target_exe_hash_mismatch_or_second_pass_change_rejects(self):
+        for fail_call in (1, 2):
+            fs = GuestFS()
+            original = fs.popen
+            count = [0]
+            def popen(command, mode):
+                stream = original(command, mode)
+                if command == 'sha256sum /proc/555/exe 2>/dev/null':
+                    count[0] += 1
+                    if count[0] == fail_call:
+                        stream = io.StringIO('b' * 64 + '  /proc/555/exe\n')
+                        stream.close = lambda: None
+                return stream
+            fs.popen = popen
+            self.assert_rejected(fs)
+            if fail_call == 1:
+                self.assertFalse(any(p.endswith('/maps') for p in fs.reads))
 
     def test_wrong_executable_path_never_reads_its_maps(self):
         fs = GuestFS(); fs.links['/proc/555/exe'] = '/other/ZoneServer'
@@ -180,6 +259,7 @@ class GuestTests(unittest.TestCase):
 
     def test_duplicate_target_and_elf64_are_rejected(self):
         fs = GuestFS(); fs.links['/proc/777/exe'] = check.ZONE_PATHS[0]
+        fs.links['/proc/777/cwd'] = check.ZONE_CWDS[0]
         self.assert_rejected(fs)
         fs = GuestFS(); fs.files['/proc/555/exe'] = b'\x7fELF\x02' + fs.files['/proc/555/exe'][5:]
         self.assert_rejected(fs)
@@ -213,8 +293,10 @@ class GuestTests(unittest.TestCase):
         declaration = "paths=('/root/mm2/server/zs1/ZoneServer','/root/mm2/server/zs2/ZoneServer')"
         self.assertEqual(check.GUEST.count(declaration), 1)
         source = check.GUEST.replace(declaration, 'paths=legacy_paths', 1)
+        cwd_declaration = "cwds=('/root/mm2/server/zones-a','/root/mm2/server/zones-b')"
+        source = source.replace(cwd_declaration, 'cwds=legacy_cwds', 1)
         fs = GuestFS()
-        out = fs.run(source, {'legacy_paths': paths})
+        out = fs.run(source, {'legacy_paths': paths, 'legacy_cwds': LegacyTuple(check.ZONE_CWDS)})
         self.assertEqual(fs.exit_code, 0)
         self.assertEqual(out.splitlines(), ['T264_RESULT', version_line()] + records())
 
@@ -243,13 +325,13 @@ class GuestTests(unittest.TestCase):
         imports = [alias.name for n in ast.walk(tree) if isinstance(n, ast.Import) for alias in n.names]
         self.assertEqual(imports, ['sys', 'posix'])
 
-    def test_original_32_validation_predicates_unchanged(self):
-        predicates = [ast.dump(n.args[0], include_attributes=False)
-                      for n in ast.walk(ast.parse(check.GUEST)) if isinstance(n, ast.Call)
-                      and isinstance(n.func, ast.Name) and n.func.id == 'need']
-        self.assertEqual(len(predicates), 32)
-        self.assertEqual(hashlib.sha256('\n'.join(sorted(predicates)).encode()).hexdigest(),
-                         '970fe98ee16e271f3ffba8968d830fc82b52e8267396e8d5cb761164c5d618cd')
+    def test_all_library_and_file_validation_functions_unchanged(self):
+        names = {'read', 'digits', 'hexnum', 'safe', 'stamp', 'fingerprint', 'library_kind', 'mappings'}
+        functions = [ast.dump(n, include_attributes=False) for n in ast.parse(check.GUEST).body
+                     if isinstance(n, ast.FunctionDef) and n.name in names]
+        self.assertEqual(len(functions), len(names))
+        self.assertEqual(hashlib.sha256('\n'.join(functions).encode()).hexdigest(),
+                         'e9357ef07de686d84ab0486bd36d04c9c07e540da18a0fc34a0e25602d89b221')
 
     def test_actual_guest_diagnostics_identify_stage_target_and_library(self):
         cases = []
@@ -497,6 +579,10 @@ class HostTests(unittest.TestCase):
         mutations = [lambda r: r.pop(), lambda r: r.append('SECRET'),
                      lambda r: r.__setitem__(0, r[0].replace(check.ZONE_SHA, '0' * 64)),
                      lambda r: r.__setitem__(3, r[3].replace('666', '555')),
+                     lambda r: r.__setitem__(3, r[3].replace(check.ZONE_CWDS[1], check.ZONE_CWDS[0])),
+                     lambda r: r.__setitem__(0, r[0].replace(check.ZONE_CWDS[0], '/unknown/zone')),
+                     lambda r: r.__setitem__(0, r[0].replace(check.ZONE_PATHS[0], '/unknown/ZoneServer')),
+                     lambda r: r.__setitem__(slice(0, 6), r[3:6] + r[0:3]),
                      lambda r: r.__setitem__(1, r[1].replace('/guest/', '/guest/../')),
                      lambda r: r.__setitem__(1, r[1].replace('7f454c4601', '7f454c4602')),
                      lambda r: r.__setitem__(1, r[1].replace('\t128\t', '\t99999999\t'))]
@@ -509,16 +595,16 @@ class HostTests(unittest.TestCase):
             sources = {'source': 'hash'}
             result = {}
             credentials = dict(system_user='system-user', system_password='system-secret', db_password='db-secret')
-            state = check.expected_offline(); changed = copy.deepcopy(state); changed['epoch'] = 7
+            state = check.expected_offline(6, 5); changed = copy.deepcopy(state); changed['epoch'] = 7
             with patch.object(check, 'source_fingerprints', return_value=sources), \
                  patch.object(check.prior, 'offline_state', side_effect=[state, changed if drift else state]) as get, \
                  patch.object(check.prior, 'load_credentials', return_value=credentials), \
                  patch.object(check, 'run_console', return_value=reply()) as console:
                 if drift:
-                    with self.assertRaises(ValueError): check.inspect(result, sources, Path('unused'))
+                    with self.assertRaises(ValueError): check.inspect(result, sources, Path('unused'), 6, 5)
                     self.assertNotIn('processes', result)
                 else:
-                    check.inspect(result, sources, Path('unused'))
+                    check.inspect(result, sources, Path('unused'), 6, 5)
                     self.assertEqual(result['status'], 'identity_observed')
                 self.assertEqual(get.call_count, 2); self.assertEqual(console.call_count, 1)
                 self.assertEqual(credentials, {})
@@ -529,10 +615,10 @@ class HostTests(unittest.TestCase):
         failed['guest_diagnostic'] = dict(stage='maps_initial', check='library_cardinality', target_ordinal=0, library_kind='none', exception_kind='none')
         result = {}
         with patch.object(check, 'source_fingerprints', return_value={}), \
-             patch.object(check.prior, 'offline_state', side_effect=check.expected_offline) as get, \
+             patch.object(check.prior, 'offline_state', side_effect=lambda: check.expected_offline(6, 5)) as get, \
              patch.object(check.prior, 'load_credentials', return_value={}), \
              patch.object(check, 'run_console', return_value=failed):
-            with self.assertRaises(ValueError): check.inspect(result, {}, Path('unused'))
+            with self.assertRaises(ValueError): check.inspect(result, {}, Path('unused'), 6, 5)
         self.assertEqual(get.call_count, 2)
         self.assertEqual(result['guest_diagnostic'], failed['guest_diagnostic'])
         self.assertNotIn('processes', result)
@@ -550,13 +636,13 @@ class HostTests(unittest.TestCase):
              patch.object(check.prior, 'load_credentials') as credentials, \
              patch.object(check, 'run_console') as console, \
              patch.object(check.prior, 'offline_state') as state:
-            with self.assertRaises(ValueError): check.inspect({}, {}, Path('unused'))
+            with self.assertRaises(ValueError): check.inspect({}, {}, Path('unused'), 6, 5)
         credentials.assert_not_called(); console.assert_not_called(); state.assert_not_called()
 
     def test_frozen_gate_rejects_stale_gateway_and_digest(self):
         base = ['--exclusive-root-lease', '--read-only', '--gateway-pid', str(check.GATEWAY_PID),
                 '--loaded-source-commit', check.LOADED_COMMIT, '--source-commit', 'a' * 40,
-                '--source-digest', 'b' * 64, '--setup-doc', '/unused', '--output', 'var/test.json']
+                '--source-digest', 'b' * 64, '--expected-offline-epoch', '6', '--expected-close-epoch', '5', '--setup-doc', '/unused', '--output', 'var/test.json']
         for key, wrong in (('--gateway-pid', '1'), ('--loaded-source-commit', 'old'),
                            ('--source-commit', 'short'), ('--source-digest', 'c' * 64)):
             args = list(base); args[args.index(key) + 1] = wrong
@@ -567,6 +653,67 @@ class HostTests(unittest.TestCase):
                  contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(check.main(args), 1)
                 inspect.assert_not_called()
+
+    def test_explicit_offline_epoch_is_strict_and_never_follows_observed_change(self):
+        for value in ('0', '-1', '+8', '08', '8.0', ' 8', '8 ', '4294967296', 'True'):
+            with self.assertRaises(ValueError): check.positive_epoch(value)
+        self.assertEqual(check.positive_epoch('8'), 8)
+        for pair in ((True, 0), (8, True), (0, -1), (1, 0), (8, 6), (8, 8), (8, 9), (2**32, 2**32-1)):
+            with self.assertRaises(ValueError): check.expected_offline(*pair)
+        for pair in ((6, 5), (8, 7)):
+            state = check.expected_offline(*pair)
+            with patch.object(check, 'source_fingerprints', return_value={}), \
+                 patch.object(check.prior, 'offline_state', return_value=state), \
+                 patch.object(check.prior, 'load_credentials', return_value={}), \
+                 patch.object(check, 'run_console', return_value=reply()):
+                result = {}
+                check.inspect(result, {}, Path('unused'), *pair)
+                self.assertEqual(result['offline_identity_root_attested'], state)
+                self.assertEqual(result['offline_before'], result['offline_after'])
+        for changed in (check.expected_offline(6, 5), check.expected_offline(10, 9),
+                        dict(check.expected_offline(8, 7), retry=1),
+                        dict(check.expected_offline(8, 7), transport={'last_close': {
+                            'epoch': 7, 'complete': True, 'roles': ['login', 'manager', 'zone', 'zone']}})):
+            with patch.object(check, 'source_fingerprints', return_value={}), \
+                 patch.object(check.prior, 'offline_state', return_value=changed), \
+                 patch.object(check.prior, 'load_credentials') as credentials, \
+                 patch.object(check, 'run_console') as console:
+                with self.assertRaises(ValueError): check.inspect({}, {}, Path('unused'), 8, 7)
+                credentials.assert_not_called(); console.assert_not_called()
+
+    def test_missing_invalid_or_duplicate_cli_epochs_fail_before_sources(self):
+        base = ['--exclusive-root-lease', '--read-only', '--gateway-pid', str(check.GATEWAY_PID),
+                '--loaded-source-commit', check.LOADED_COMMIT, '--source-commit', 'a' * 40,
+                '--source-digest', 'b' * 64, '--setup-doc', '/unused', '--output', 'var/test.json']
+        for suffix in ([], ['--expected-offline-epoch', '8'], ['--expected-close-epoch', '7'],
+                       ['--expected-offline-epoch', '8', '--expected-close-epoch', '5'],
+                       ['--expected-offline-epoch', '+8', '--expected-close-epoch', '7'],
+                       ['--expected-offline-epoch', '8', '--expected-close-epoch', '7', '--expected-close-epoch', '7']):
+            with patch.object(check, 'source_fingerprints') as sources, \
+                 patch.object(check, 'inspect') as inspect, contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(check.main(base + suffix), 1)
+                sources.assert_not_called(); inspect.assert_not_called()
+
+    def test_t211_fixed_script_root_hashes_bind_cwds_and_evidence_sources(self):
+        evidence = json.loads((ROOT / 'docs/evidence/t211-starter-npc-deployment-01.json').read_text())
+        self.assertEqual(evidence['status'], 'disk_configuration_observed')
+        expected_hashes = [hashlib.sha256((cwd + '/script').encode()).hexdigest() for cwd in check.ZONE_CWDS]
+        self.assertEqual(expected_hashes, [
+            'b93c8d1d397960489b10b8c3a216e407daf7247206fc366a3f268a98a4103929',
+            'aadaf80f13ff624ae5415749ed9b30a12d8070af362ee991f8d7e25e25f1b664'])
+        self.assertEqual({s['script_root_sha256'] for s in evidence['servers']}, set(expected_hashes))
+        self.assertEqual({s['pid'] for s in evidence['servers']}, {p['pid'] for p in evidence['images']['processes']})
+        self.assertTrue(all(p['sha256'] == check.ZONE_SHA for p in evidence['images']['processes']))
+        tree = ast.parse((ROOT / 'tools/check_starter_npc_deployment.py').read_text())
+        roots = next(ast.literal_eval(n.value.args[0]) for n in tree.body if isinstance(n, ast.Assign)
+                     and any(isinstance(t, ast.Name) and t.id == 'EXPECTED_ROOTS' for t in n.targets))
+        self.assertEqual(set(roots), {cwd + '/script' for cwd in check.ZONE_CWDS})
+        sources = check.source_fingerprints()
+        self.assertEqual(len(sources), 12)
+        self.assertTrue({'tools/check_starter_npc_deployment.py', 'docs/tasks/T211-starter-npc-deployment.md',
+                         'docs/evidence/t211-starter-npc-deployment-01.json',
+                         'docs/tasks/T264-runtime-math-identity.md',
+                         'docs/tasks/T271-runtime-zone-binding.md'} <= set(sources))
 
     def test_host_diagnostic_whitelist_types_and_context(self):
         valid = dict(stage='maps_initial', check='library_cardinality', target_ordinal=0, library_kind='none', exception_kind='none')

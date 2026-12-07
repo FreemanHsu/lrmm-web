@@ -30,7 +30,7 @@
 ## 活跃任务和下一步
 - root：T254首次奖励、被动重登、选中存档字段这一限定闭环验收完成；F07仍部分支持，合法重复/部分失败/长时效/实际复活等范围保留。永久禁止重跑首次领取工具。
 - T263独立证据审查已交付并由root验收；只支持三报告归档范围，未补造原始SQL行或进程加载证明。
-- T264三次有限只读均正常console退出、游戏offline6不变，仍无库身份。03明确Python2.4.3及同exe候选重复；原01/02/03报告保留。T271依据既有T211 zones-a/zones-b工作目录重做唯一角色绑定、保留exe SHA及两轮稳定，不选择首个进程；离线修复中。
+- T264三次有限只读均正常console退出、游戏offline6不变，仍无库身份。03明确Python2.4.3及同exe候选重复；原01/02/03报告保留。T271已按既有T211 zones-a/zones-b cwd绑定，root审查并41 tests复跑通过；允许共享exe但每cwd唯一，保留SHA/两轮稳定。root在offline8/close7下先做一次只读身份检查，T272尚未再次登录。
 - T265原资源实现经root复核10源/13窗口及7unit+10assets通过，公共web缓存和manifest已更新四NPC。T267四资源实际离线Chrome480像素检查通过，root200源/4图复核，evidence/t267-npc-browser-01；1348/1420类型冲突继续保留。
 - T266正常UI只读服务工具已root完整审查并复跑36 mocks、4交付SHA核验；T269独审发现的HTTP实际字节来源及离线receipt阶段问题已修。f887bf6实际01在入图后target门禁失败，只有login/select/cleanup logout三POST；没有move/9B/9F。初始资产与T251 inventory/pets逐项相等、原reward operation不变、正常offline8/close7；原报告归档。T272离线修有界实体等待/导航hint探索及固定诊断，仍须当次实体才可发服务。
 - T270研究收回8C的纯确认器，候选实现/unit暂放var/t270-recall-work，正式源码冻结到root完成T266为止；无联网操作权。

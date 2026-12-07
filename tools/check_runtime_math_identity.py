@@ -19,11 +19,13 @@ require = prior.require
 GATEWAY_PID = 54500
 LOADED_COMMIT = '3041bb8fa927e84d8a9a4b8fd8fdd681b5a4ab6a'
 ZONE_PATHS = ('/root/mm2/server/zs1/ZoneServer', '/root/mm2/server/zs2/ZoneServer')
+ZONE_CWDS = ('/root/mm2/server/zones-a', '/root/mm2/server/zones-b')
 ZONE_SHA = '5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb'
 MAX_BYTES = 2 * 1024 * 1024
 # Python 2.4 builtin-only guest program: -S prevents site imports/pyc writes.
-# Only the exact two discovered executables and their mapped library files are
-# opened. No cmdline, environ, cwd, arbitrary directory traversal or dlopen.
+# Only exact executable candidates may have their cwd symlink read. The two
+# fixed cwd roles may share one whitelisted exe. No cmdline, environ, config,
+# arbitrary directory traversal or dlopen; mapped library checks remain strict.
 GUEST = r'''
 import sys
 sys.stdout.write('T264_RESULT\n')
@@ -40,9 +42,9 @@ def mark(check):
  active_check=check
 def need(ok,check):
  if not ok:raise Rejected(check)
-def ordinal_for(path):
- if path==paths[0]:return 0
- if path==paths[1]:return 1
+def ordinal_for(cwd):
+ if cwd==cwds[0]:return 0
+ if cwd==cwds[1]:return 1
  return -1
 def exception_kind(error):
  for cls,label in ((AssertionError,'AssertionError'),(AttributeError,'AttributeError'),(NameError,'NameError'),(TypeError,'TypeError'),(OSError,'OSError'),(IOError,'IOError'),(ValueError,'ValueError')):
@@ -67,13 +69,15 @@ def identity(pid):
  mark('process_identity')
  target=os.readlink(base+'/exe')
  need(target in paths,'process_identity')
+ cwd=os.readlink(base+'/cwd')
+ need(cwd in cwds,'process_identity')
  mark('process_identity')
  data=text(read(base+'/stat',8192))
  end=data.rfind(')')
  need(end>0 and data[:data.find('(')].strip()==pid,'process_identity')
  fields=data[end+2:].split()
  need(len(fields)>=20 and digits(fields[19]),'process_identity')
- return (target,fields[19])
+ return (target,fields[19],cwd)
 def stamp(s):
  return (s.st_dev,s.st_ino,s.st_size,s.st_mtime,s.st_ctime)
 def fingerprint(path,kind):
@@ -143,6 +147,7 @@ def mappings(pid):
  need(sorted(found.keys())==['libgcc_s','libm'],'library_cardinality')
  return found
 paths=('/root/mm2/server/zs1/ZoneServer','/root/mm2/server/zs2/ZoneServer')
+cwds=('/root/mm2/server/zones-a','/root/mm2/server/zones-b')
 expected='5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb'
 try:
  entries=os.listdir('/proc');need(len(entries)<=8192,'process_discovery')
@@ -156,18 +161,22 @@ try:
   except OSError:continue
   need(exe not in [p+' (deleted)' for p in paths],'process_discovery')
   if exe not in paths:continue
-  ordinal=ordinal_for(exe)
-  need(exe not in targets,'process_discovery')
+  cwd=os.readlink('/proc/'+pid+'/cwd')
+  need(cwd in cwds,'process_discovery')
+  ordinal=ordinal_for(cwd)
+  need(cwd not in targets,'process_discovery')
   stage='exe_initial'
-  ident=identity(pid);image=fingerprint('/proc/'+pid+'/exe',2)
+  ident=identity(pid)
+  need(ident[0]==exe and ident[2]==cwd,'process_identity')
+  image=fingerprint('/proc/'+pid+'/exe',2)
   need(image[1]==expected and identity(pid)==ident,'exe_hash')
-  targets[exe]=(pid,ident,image)
+  targets[cwd]=(pid,ident,image)
  stage='discovery';ordinal=-1;lib='none'
- need(sorted(targets.keys())==sorted(paths),'process_discovery')
+ need(sorted(targets.keys())==sorted(cwds),'process_discovery')
  before={};libraries={}
- for path in paths:
-  ordinal=ordinal_for(path);lib='none';stage='maps_initial'
-  pid,ident,image=targets[path]
+ for cwd in cwds:
+  ordinal=ordinal_for(cwd);lib='none';stage='maps_initial'
+  pid,ident,image=targets[cwd]
   need(identity(pid)==ident,'stability')
   maps=mappings(pid);before[pid]=maps
   libs={}
@@ -176,9 +185,9 @@ try:
    libs[kind]=fingerprint(maps[kind][0],3)
   libraries[pid]=libs
  # All first observations finish before any final observations begin.
- for path in paths:
-  ordinal=ordinal_for(path);lib='none';stage='exe_final'
-  pid,ident,image=targets[path]
+ for cwd in cwds:
+  ordinal=ordinal_for(cwd);lib='none';stage='exe_final'
+  pid,ident,image=targets[cwd]
   need(identity(pid)==ident and fingerprint('/proc/'+pid+'/exe',2)==image,'stability')
   stage='maps_final';lib='none'
   need(mappings(pid)==before[pid],'stability')
@@ -190,9 +199,9 @@ try:
  stage='publication';lib='none';ordinal=-1
  mark('publication')
  rows=[]
- for path in paths:
-  pid,ident,image=targets[path]
-  rows.append('T264_PROCESS\t%s\t%s\t%s\t%s' % (pid,path,ident[1],image[1]))
+ for cwd in cwds:
+  pid,ident,image=targets[cwd]
+  rows.append('T264_PROCESS\t%s\t%s\t%s\t%s\t%s' % (pid,ident[0],ident[1],image[1],cwd))
   for kind in ['libm','libgcc_s']:
    entry=libraries[pid][kind]
    rows.append('T264_LIBRARY\t%s\t%s\t%s\t%s\t%s\t%s' % (pid,kind,before[pid][kind][0],entry[0],entry[1],entry[2]))
@@ -461,9 +470,10 @@ def validate_records(lines):
             and lines[-1] == 'T264_IDENTITY_STABLE', 'Records shape')
     processes = []
     seen = set()
-    for i, expected_path in enumerate(ZONE_PATHS):
+    for i, expected_cwd in enumerate(ZONE_CWDS):
         fields = lines[i * 3].split('\t')
-        require(len(fields) == 5 and fields[0] == 'T264_PROCESS' and fields[2] == expected_path
+        require(len(fields) == 6 and fields[0] == 'T264_PROCESS' and fields[2] in ZONE_PATHS
+                and fields[5] == expected_cwd
                 and fields[4] == ZONE_SHA and re.fullmatch(r'[1-9][0-9]{0,9}', fields[1])
                 and re.fullmatch(r'[1-9][0-9]{0,19}', fields[3]), 'Process record')
         pid = int(fields[1])
@@ -483,32 +493,47 @@ def validate_records(lines):
             require(data[:7] == b'\x7fELF\x01\x01\x01' and struct.unpack('<HHI', data[16:24]) == (3, 3, 1)
                     and struct.unpack('<H', data[40:42])[0] == 52, 'Library ELF32 x86')
             libraries.append(dict(kind=kind, path=path, size=int(size), sha256=digest, elf_header_hex=header))
-        processes.append(dict(pid=pid, exe_path=expected_path, starttime_ticks=fields[3],
+        processes.append(dict(pid=pid, role=expected_cwd.rsplit('/', 1)[-1], cwd=expected_cwd,
+                              exe_path=fields[2], starttime_ticks=fields[3],
                               exe_sha256=ZONE_SHA, libraries=libraries, identity_consistent=True))
     return processes
 
 
-def expected_offline():
+def positive_epoch(value):
+    require(type(value) is str and re.fullmatch(r'[1-9][0-9]{0,9}', value), 'Invalid expected epoch')
+    result = int(value)
+    require(result < 2 ** 32, 'Invalid expected epoch')
+    return result
+
+
+def expected_offline(offline_epoch, close_epoch):
+    require(type(offline_epoch) is int and type(close_epoch) is int
+            and 0 < close_epoch < offline_epoch < 2 ** 32
+            and close_epoch == offline_epoch - 1, 'Invalid expected epoch pair')
     return dict(mode='standalone', phase='offline', connected=False, ready=False,
-                epoch=6, retry=0, transport={'last_close': {
-                    'epoch': 5, 'complete': True, 'roles': ['login', 'manager', 'zone']}})
+                epoch=offline_epoch, retry=0, transport={'last_close': {
+                    'epoch': close_epoch, 'complete': True, 'roles': ['login', 'manager', 'zone']}})
 
 
 def source_fingerprints():
     names = ('tools/check_runtime_math_identity.py', 'tests/unit/test_runtime_math_identity.py',
-             'docs/tasks/T264-runtime-math-identity.md', 'tools/check_created_character_save.py',
+             'docs/tasks/T264-runtime-math-identity.md', 'docs/tasks/T271-runtime-zone-binding.md',
+             'tools/check_starter_npc_deployment.py', 'docs/tasks/T211-starter-npc-deployment.md',
+             'tools/check_created_character_save.py',
              'tools/check_inventory_save.py', 'tools/check_creation_slot.py',
              'docs/tasks/T258-pet-revive-fee.md', 'docs/tasks/T261-reward-console-transport.md',
              'docs/evidence/t211-starter-npc-deployment-01.json')
     return {name: prior.sha(prior.no_symlink(ROOT / name).read_bytes()) for name in names}
 
 
-def inspect(result, sources, setup_doc):
+def inspect(result, sources, setup_doc, offline_epoch, close_epoch):
+    expected = expected_offline(offline_epoch, close_epoch)
+    result['offline_identity_root_attested'] = expected
     def sample(label):
         require(source_fingerprints() == sources, 'Source drift')
         state = prior.offline_state()
-        require(prior.require_offline(state) == expected_offline(), 'Offline changed')
-        result[label] = expected_offline()
+        require(prior.require_offline(state) == expected, 'Offline changed')
+        result[label] = expected
         require(source_fingerprints() == sources, 'Source drift')
     sample('offline_before')
     credentials = prior.load_credentials(setup_doc)
@@ -538,6 +563,8 @@ def main(argv=None):
         for name in ('print-source-digest', 'exclusive-root-lease', 'read-only'):
             ap.add_argument('--' + name, action='store_true')
         ap.add_argument('--gateway-pid', type=int)
+        ap.add_argument('--expected-offline-epoch', type=positive_epoch)
+        ap.add_argument('--expected-close-epoch', type=positive_epoch)
         for name in ('loaded-source-commit', 'source-commit', 'source-digest'):
             ap.add_argument('--' + name)
         for name in ('setup-doc', 'output'):
@@ -550,6 +577,7 @@ def main(argv=None):
                 and args.loaded_source_commit == LOADED_COMMIT and args.setup_doc and args.output
                 and re.fullmatch('[0-9a-f]{40}', args.source_commit or '')
                 and re.fullmatch('[0-9a-f]{64}', args.source_digest or ''), 'Opt-ins required')
+        expected_offline(args.expected_offline_epoch, args.expected_close_epoch)
         output = prior.validate_output(args.output)
         prior.no_symlink(args.setup_doc)
         sources = source_fingerprints()
@@ -565,7 +593,7 @@ def main(argv=None):
                   source_sha256_start=sources, observed_start_utc=datetime.now(timezone.utc).isoformat())
     try:
         with prior.total_deadline():
-            inspect(result, sources, args.setup_doc)
+            inspect(result, sources, args.setup_doc, args.expected_offline_epoch, args.expected_close_epoch)
     except Exception:
         result.update(status='failed', error=result.get('error', 'inspection_failed'))
     result['observed_end_utc'] = datetime.now(timezone.utc).isoformat()
