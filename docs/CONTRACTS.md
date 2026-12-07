@@ -222,3 +222,6 @@ T254–T257观察来源：首次失败报告保留原字节；观察工具只允
 
 ## T273/T275 宠物开放装备槽与转换（待实施/实服）
 原record101为开放装备槽数，严格整数0..3；0是新核心合法值，A4不改变。8F正文仅3/7/11/15B，对应源count的0..3个duration；8E仍固定15B/三duration，67仍120B。codec返回真实传输tuple，lifecycle必须匹配已归属源count与generation；不补零或放宽其它长度。8F view只覆写传输前缀，三格公开形状尾部继承先前投影并保留origin；8E更新三值。转换stats_current=false，BC才更新完整属性。summon纯意图/session/UI统一接受0..3，其余状态/HP/锁/完整expected/8F→BC双证不变；T270收回候选同样须扩范围但保留53→8E→完整67及count一致性。原客户端固定三次读取越出短8F正文，网页不模拟未定义缓冲尾。>3拒绝；增槽/穿戴业务并未因此支持。T273 root核26窗口/7锚/四原源SHA通过，真实0..2槽转换及恢复保存仍未验。
+
+## T270/T278 宠物收回接线（纯模块已集成，API待实施）
+PetRecall已支持严格0..3开放槽，8C仅active槽，目的地由服务器首空口袋决定；纯确认必须53→8E三duration→完整新67，保留111B字段比较、原始120B与新generation，不以旧快照猜成功。后续POST /api/pets/recall只接受epoch/request_id/active_slot/expected_source完整当前源记录，不允许指定目的地；收据kind=pet_recall保留pure.public首空pocket_slot。复用现PetSummonSession的同一pending/请求ID空间/256限制及pet_operation投影，跨召唤收回同ID不同意图拒绝；不另建可并发锁。复用完整入图、角色alive、共锁、六坐标context、写前source/首空及所有更早占用记录重验、发送/回复有限超时、自有重同步与终态锁存。宠物自身variant0/1都可收回，不要求宠物alive；无90收回拒绝推断，6E/未观察生命周期变化保守未确认恢复。T278可独立PetRecallSession继承现PetSummonSession，Standalone替换为该子类以复用既有生命周期hook/其他系统门禁，避免改所有公共锁；旧字段命名仅内部兼容，用户文案须涵盖宠物操作。真实请求/保存和正式UI尚未验。

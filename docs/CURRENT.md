@@ -47,3 +47,5 @@ T273有限研究已root审查，准备T275独立worktree适配0..3开放槽；�
 最新T266-02（34850b6/loaded3041）已真实三段move到057目标(107,108)，绑定当前NPC28=5:6/(119,108)。前端联合状态等待超时，尚无open/9B/9F；正常offline10/close9，02:45:32.849529UTC原始GET确认worldnull。12物品/6宠及原奖励不变；T276只写离线候选定位，未授权实服。T275在独立worktree实施0..3槽；root随后持唯一console操作权准备T274固定数学库读取，不执行库、不写DB/服务或消费。
 
 T274实际01（工具b8c8a43/loaded3041）已在02:46:45.981484UTC成功，前后offline10/close9且自有console正常退出。16源与Git逐项一致，544339B控制台有界接收，两库251436B完整SHA与T264-04相同；只在var/t274-runtime-math-bytes-01/artifacts保留库，脱敏报告evidence/t274-runtime-math-bytes-01.json SHAef043c8376df27e828e53e5bcbeb70706501aa4aae89a289414d9407304a0e1e。未执行库，FPU/实际符号调用/精确收费仍未证。
+
+生产变更更新：T275已主审cherry-pick e3452d0；T270纯收回确认已集成2bb748b，root131定向及默认回归通过（var/t270-275-integrated-default-01.log，详见最终计数）。磁盘gateway已变，PID54500仍加载旧3041，后续真实操作前须由root正常替换自有离线网关并记录新进程/epoch，不能冒称已加载。T278将在独立worktree实现共享宠物锁的收回API；T276继续UI失效离线复现，主库无实服操作。
