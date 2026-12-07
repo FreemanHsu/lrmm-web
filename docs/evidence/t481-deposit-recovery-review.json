@@ -1,0 +1,27 @@
+{
+  "task": "T481",
+  "scope": "one real storage deposit destination-only recovery",
+  "accepted": true,
+  "source_commit": "c83188b6be2ed2dd994ec21169cddf860697a0f0",
+  "source_count": 124,
+  "source_digest": "4dd96c341ac3f6bfc845f937f19a6ab55ac07f523443b8534a6d5f3befd425df",
+  "report_sha256": "f6d32e4125470a8a1854cef130a9c9990f2e703c639410d5a9965b1ada70930c",
+  "checks": [
+    "report/cut/events hashes and duplicate cut equality",
+    "unique request532dc2ce and pending-none→destination-only→unconfirmed event72/73/76",
+    "actual production apply+abort+raise before next buffered85",
+    "automatic same slot2 epoch108 fresh66/68 generation4→8",
+    "all public fields across four recovered stages exactly equal before except removed bag3",
+    "full item in store0,40/40 and gold/other assets unchanged",
+    "actual F7 open2/detail1/deposit1 and69x2, zero replay",
+    "receipt exact unconfirmed/prior_session through offline",
+    "3.2sec late timer; detail to offline3296.44ms",
+    "normalclose108/offline109"
+  ],
+  "limitations": [
+    "not original request confirmed",
+    "not SQL/crash/atomicity/browser/Windows",
+    "runtime ports/registry proof separately root-observed in t477-runtime-final.json"
+  ],
+  "frozen_task_doc": "T477 task text describes pre-run implementation; actual acceptance is recorded here and CURRENT without rewriting the original running source"
+}

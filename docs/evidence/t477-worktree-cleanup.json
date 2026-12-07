@@ -1,0 +1,34 @@
+{
+  "rows": [
+    {
+      "task": "T477",
+      "path": "/Users/jun/.codex/worktrees/t477/lrmm-web",
+      "branch": "codex/t477-storage-deposit-recovery",
+      "head": "0323ba1d3513f34647d1a307fd22fd19b29caea3",
+      "proofs": [
+        {
+          "original": "0323ba1d3513f34647d1a307fd22fd19b29caea3",
+          "integrated": "f076afb38b3a475d519b6cee02391bd1115fda83",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "complete": true,
+  "bundle": "var/milestone-archives/t477/accepted-task-branches.bundle",
+  "bundle_verified": true,
+  "bundle_sha256": "98e4e877969fcb3b361703b4dc12c06ebcae85b5384cbe8b537a8fcc6da9ceed",
+  "retained": {
+    "main": "baseline",
+    "codex/1707-complete-client": "current integration",
+    "codex/t482-storage-withdraw-recovery": "active independent withdrawal recovery implementation"
+  },
+  "attachment_removed": true
+}
