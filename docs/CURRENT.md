@@ -42,8 +42,8 @@
 - **T395-01自动报告仍failed**：仅login/select/logout，入图后HP+66导致严格相等检查停止，正常offline54。root核119源码、已有capture中66 HP37609→BD030a2b93 HP37675，因而**有限装备正常重登相符**：9004完整附加/槽6、19空、GP与非计时物品字段/八宠原始record均一致；不把HP变化归因于未研究的特定算法。9项时效减少保留未解释；正常bag/reload未到达，不声称新增这两步验收，复用T392成功证据。[原失败与独立主审](evidence/t395-equipment-reentry-01/README.md)。不为截图重复装备或重登。
 - **T396已停写，root实施入图free_points**：原服66 record97:u16LE与BC03同XHERO+0xb6，原Windows同client+0x312。root重验4源SHA/9机器窗；entry.py已加真实读取，非零/端序/邻字段回归8通过。T395实际66离线回放为0；默认3231Python/102.246s、全部默认Node/地图/轨迹通过，无资源跳过，日志var/t396-default-regression.log；已loaded新PID85268，尚无新进程真实入图。
 - **T397 已交付停写**：仅docs/tasks/T397-injured-potion.md，复用旧HP药水真实成功/断线/SQL证据，准备自然受伤时单瓶3704净回血缺口；不访问实服/凭据，不改生产。root独占生产/总状态/验收与真实操作。
-- **T398 / t398_injured_potion_driver 活跃离线**：独占新增tools/check_injured_potion.py、tests/unit/test_injured_potion_driver.py、docs/tasks/T398-injured-potion-driver.md；正常登录/选角/单瓶受伤3704/退出，fresh发送前HP与全源、单次84双确认，不重复旧故障/保存操作。新网关fresh启动参数由root核。
-- **T399 / t399_growth_allocation 活跃离线**：独占新增docs/tasks/T399-growth-allocation.md，必要时新tools/research_growth_allocation.py；只查原成长按钮BB/BC分配的具体阻碍，不接实服/生产。
+- **T398 已交付停写，root主审12项离线测试通过**：独占新增tools/check_injured_potion.py、tests/unit/test_injured_potion_driver.py、docs/tasks/T398-injured-potion-driver.md；正常登录/选角/单瓶受伤3704/退出，fresh发送前HP与全源、单次84双确认，不重复旧故障/保存操作。root即将在新网关fresh offline54执行，期间冻结代码。
+- **T399 已交付停写，root核6源SHA/19窗/BB及事件分派**：独占新增docs/tasks/T399-growth-allocation.md，必要时新tools/research_growth_allocation.py；BB03/index1..4单点规则与BC stats[1..4]已确认，公共契约已写CONTRACTS；T398结束后分派T400–402实施，不在实测冻结期间改gateway/web。
 - 无任务worktree；T394/T395工具已集成，当前生产修复T396已loaded。下一步主审单瓶药水driver并实际验证，复用既有地图/移动/恢复证据；成长分配证据足够即实施，不把阶段报告当审批。
 
 ## 授权与里程碑清理

@@ -354,3 +354,17 @@ T376内部provider `_shop_sale_profile(item)`严格返回{item,base_price,max_co
 - root独占Standalone/HTTP/SSE/provider、HTML/dispatcher/shared gates与正常页面接线。T386仅纯模型/专属test/doc；T388仅新UI/专属JS/doc；子任务无实服/SQL/进程/cache权限。每项完成仅待root验收，真实操作使用唯一操作权与现有长期虚拟资产授权。
 
 T387现服配置已实际核对，证据`evidence/t387-equipment-configuration-01.json` SHA `1aabc8865782aa83e79d2dbf6ee8a150f25062b70e081c1d036e95adf3e412fd`。root内部provider `equipment_profiles.profile(item)`返回实际查询18字段及`configuration_profile='t387-'+SHA`（全19字段），未知None；`hero_mask(type)`仅strict int0返回201318434，其余None。session内部注入点`_equipment_profile(item)`/`_equipment_hero_mask(type)`默认None，root接production provider。不能把静态配置观察当88/89实测，也不把ech_type6全0误称9004全部效果0。
+
+## T400–402 角色单点成长分配
+
+依据T399双端原字节/原角色Y入口。只角色3、原四项power/quick/accuracy/luck映射index1/2/3/4，正文BB0301..04，无count/任意source/index。原服无index校验，网关严格枚举，非法值不发送。66/BC的free_points不是46技能点；BC stats[1..4]为四项实际值，不假设派生值只+1。无点/未知值不发送，服务器静默不能伪称明确拒绝。原界面直接加点；网页版单次预览/确认是防误操作交互差异，需记录。
+
+POST `/api/player/allocate` 严格{epoch,request_id,attribute,expected}，expected为{level,free_points,stats}，stats完整14*u16，严格int拒bool。发送前与真实写锁guard核当前本人/epoch/client/world/zone/entry_generation、完整expected、free_points>0、ready/alive、无移动战斗/技能/NPC/其它经济未决。冻结前像后只发送一次，256当前entry IDs不逐出；同ID同语义返回原收据，异语义拒绝。readonly历史只限同角色prior_session，旧entry不能触发新发送。
+
+纯模型 `GrowthIntent(request_id,attribute,expected,*,sequence)`：内部BB编码严格四枚举；`observe(body,*,sequence,level)`只处理当前观察序号以上的严格33B BC03，level须保持前值；自由点P→P−1才可confirmed，P不变仍pending，其它自由点差异/level变化conflict；BD不作为确认。不得依实际属性必须+1确认，保留完整BC后stats/free_points/budget。`finish()`把pending变unconfirmed。public精确{kind:'allocate_stat',request_id,attribute,expected,status:'pending|confirmed|unconfirmed|conflict',observed}，observed为null或{stats,free_points,budget}的副本。此确认是串行窗口的消费观察，没有线上事务ACK，无法唯一归因的并发成长应conflict；不能新66倒填旧成功。
+
+session公开沿纯public加epoch；顶层snapshot `growth_operation`、`growth_operations`（当前entry最多256），SSE `growth_operation {operation,epoch}`。未知/发送中断/超时均保持不明并恢复权威状态，不重发BB/不补点/不回滚；BC可能早于HTTP完成，迟到发送异常不得降级已确认收据。冻结全物品/GP/owner宠物来源布局，非预期变化冲突，真实宠BC/BD可由既有lifecycle合法更新，不能把合法HP变化当丢宠。root每包成功投影后喂observer，检查完整状态归属/level/资产连续性，旧observer/timer不可写新world。
+
+`GrowthSession(EquipmentSession)`复用既有init_shop_purchase/reset_shop_purchase_entry/invalidate_shop_purchase/check_shop_purchase_idle链；提供allocate_player_stat、growth_operation_view、growth_operations_view、observe_growth(body,sequence)、check_growth_continuity。独立三秒发送/结果deadline、实际Zone写锁guard；任何实际send应从当前client.zone.send使用同级既有guard约定，不绕过Connection锁。root负责Standalone基类切换、observer/snapshot/API与UI dispatcher共享门禁；agent不修改公共文件。完整HTTP失败与本地校验按既有serverRejected语义区分，经济操作结果不明只同步不自动重放。
+
+`GrowthUI(view)`独立web/growth-ui.js，sync(state)/event(event)/clear()/paint()/busy；busy仅自己的预览或pending/unknown，不读取别的UI再回递归。正常新角色面板`#role-panel`的`#role-name/#role-level/#role-vitals/#role-free-points/#role-power/#role-quick/#role-accuracy/#role-luck`，四按钮`#growth-power/#growth-quick/#growth-accuracy/#growth-luck`，`#growth-preview/#growth-confirm/#growth-cancel/#growth-status`。只读四值由实际stats[1..4]，未知显示待同步不是0，HP/MP来自实际stats。选一项→预览消耗1自由点→取消零请求或确认一次；关闭面板不撤已发；权威SSE/snapshot收据先于迟HTTP，未知一次只读refresh不重发，旧epoch/generation/eventID隔离，同epoch多标签优先恢复本请求history。root接角色toolbar/Y快捷键和全部共享busy门禁；输入焦点不抢Y。T400纯模型、T401UI、T402会话独占各自新文件，最终root集成验收，不以离线结果标实服完成。
