@@ -266,3 +266,5 @@ T297显式ob138投影已root审集成b7a2946，71unit+5原资源tests通过，�
 T300-01真实只读SQL已完成：工具7743a40/loaded f002a6a，04:13:11.011595–04:13:36.955757UTC；固定九SELECT、20次offline18/close17采样、零游戏动作/重试，console正常退出。原内部pet serial7716366045677772801已存槽19，其余宠物/12物品/金币及所查角色列保持，坐标107/108匹配T296。root复核302来源（133 Git blobs、169生成资源）及报告SHA8bbbd6f625520222f0fabacf47f3e5b631d5015fdb53de569ce02a6ae7562302；归档evidence/t300-pet-pocket-save-01.json与前后状态。04:14:59.514711UTC仍offline18/worldnull/close17。结果仅partial_field_observation，不证明原子事务/崩溃耐久/未知字段或永久wire身份；无需重复查询。T302独立审查、T303正常072离线浏览器、T304有限交换工具并行准备，均无实服权。
 
 T302独立T300证据链专项10项经root复跑通过（11.821秒），依赖生成缓存和历史Git，已移tests/assets避免破坏无资源默认检查；170微秒诊断age差保留。T303 root实际离线Chrome235像素/51场景通过，072的47引用帧、398实际对象、15遮挡witness与54实际响应SHA核验，四图归档evidence/t303-ob138-browser-root01；无新增正式地图/实服证据。T304准备一次19↔3交换工具，T306调查缺动作原生命周期；无子agent实服权。
+
+T304单次占用口袋交换工具22 mocks经root复跑通过；T305独立9边界经root复跑通过，无新增阻断。整合默认2456Python/48.550秒+全部配置JS通过、无资源跳过，T306后落盘研究不在本次默认内。root将独占核对当前offline18/close17并进行一次19↔3交换；尚未产生新实服结果。
