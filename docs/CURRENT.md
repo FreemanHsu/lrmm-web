@@ -30,12 +30,13 @@
 ## 活跃任务和下一步
 - root：T254首次奖励、被动重登、选中存档字段这一限定闭环验收完成；F07仍部分支持，合法重复/部分失败/长时效/实际复活等范围保留。永久禁止重跑首次领取工具。
 - T263独立证据审查已交付并由root验收；只支持三报告归档范围，未补造原始SQL行或进程加载证明。
-- T264三次有限只读均正常console退出、游戏offline6不变，仍无库身份。03明确Python2.4.3及同exe候选重复；原01/02/03报告保留。T271已按既有T211 zones-a/zones-b cwd绑定，root审查并41 tests复跑通过；允许共享exe但每cwd唯一，保留SHA/两轮稳定。root在offline8/close7下先做一次只读身份检查，T272尚未再次登录。
+- T264前三次有限只读均正常console退出、当时游戏offline6不变，未取得库身份。03明确Python2.4.3及同exe候选重复；原01/02/03报告保留。T271已按既有T211 zones-a/zones-b cwd绑定，root审查并41 tests复跑通过；允许共享exe但每cwd唯一，保留SHA/两轮稳定。b2560a1实际04于02:34:31 UTC成功，前后offline8/close7；PID4894/4895按cwd绑定且均用zs1/ZoneServer，同一libm-2.5.so 206372B SHAe5644193…6db3、libgcc_s-4.1.2-20070626.so.1 45064B SHA49c890d7…35b4。root12源Git指纹/两角色记录复核，原证据归档；console正常退出，未取库字节/FPU/精确收费。T272尚未再次登录。
 - T265原资源实现经root复核10源/13窗口及7unit+10assets通过，公共web缓存和manifest已更新四NPC。T267四资源实际离线Chrome480像素检查通过，root200源/4图复核，evidence/t267-npc-browser-01；1348/1420类型冲突继续保留。
 - T266正常UI只读服务工具已root完整审查并复跑36 mocks、4交付SHA核验；T269独审发现的HTTP实际字节来源及离线receipt阶段问题已修。f887bf6实际01在入图后target门禁失败，只有login/select/cleanup logout三POST；没有move/9B/9F。初始资产与T251 inventory/pets逐项相等、原reward operation不变、正常offline8/close7；原报告归档。T272离线修有界实体等待/导航hint探索及固定诊断，仍须当次实体才可发服务。
-- T270研究收回8C的纯确认器，候选实现/unit暂放var/t270-recall-work，正式源码冻结到root完成T266为止；无联网操作权。
+- T270三槽收回候选已交付var/t270-recall-work（28 tests+邻接共123），root审查中，正式源码冻结。T273已发现真实六新宠装备开放槽数0且A4不改变，8F按0..3槽发3/7/11/15B、8E固定15B；调查原客户端读边界及适配契约，不能忽略这一阻断。
 - T268修复三项历史缓存清单漂移，未改生成文件；79项清单当前字节均匹配，证据已归档。
-- root后续顺序审查T271/T272，必要检查后再调度实际只读服务。powf依赖libm.so.6:GLIBC_2.0、转换依赖libgcc_s.so.1:GCC_3.0；SONAME不是实际库路径或版本，精确收费/FPU仍未证，无9F。
+- T274准备已固定两份数学库的字节提取工具，仅离线编写/mock，不执行库、不改变服务；实际取库仍待root审查。
+- root后续顺序审查T272/T273/T274，必要检查后再调度实际只读服务。powf依赖libm.so.6:GLIBC_2.0、转换依赖libgcc_s.so.1:GCC_3.0；SONAME不是实际库路径或版本，精确收费/FPU仍未证，无9F。
 - 来源分别记录原奖励3041、观察ade5307、最终SQL工具23bc840；T251原30分钟有效期已不作为未来操作凭据，不因文档验收而重登或重读SQL。
 
 ## 授权与保护
