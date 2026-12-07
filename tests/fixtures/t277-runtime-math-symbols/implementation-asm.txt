@@ -1,0 +1,432 @@
+Auxiliary LLVM objdump text; authenticate raw bytes with source-windows.json.
+
+# libm; file-relative VAs, not runtime memory addresses
+
+# [fa40, fca5)
+    fa40: d9 44 24 08                  	fld	dword ptr [esp + 0x8]
+    fa44: d9 e5                        	fxam
+    fa46: e8 5a 8b ff ff               	call	0x85a5 <__i686.get_pc_thunk.cx>
+    fa4b: 81 c1 a9 65 01 00            	add	ecx, 0x165a9
+    fa51: df e0                        	fnstsw	ax
+    fa53: 88 e2                        	mov	dl, ah
+    fa55: 80 e4 45                     	and	ah, 0x45
+    fa58: 80 fc 40                     	cmp	ah, 0x40
+    fa5b: 0f 84 df 00 00 00            	je	0xfb40 <__ieee754_powf+0x100>
+    fa61: 80 fc 05                     	cmp	ah, 0x5
+    fa64: 0f 84 e6 00 00 00            	je	0xfb50 <__ieee754_powf+0x110>
+    fa6a: 80 fc 01                     	cmp	ah, 0x1
+    fa6d: 74 6d                        	je	0xfadc <__ieee754_powf+0x9c>
+    fa6f: d9 44 24 04                  	fld	dword ptr [esp + 0x4]
+    fa73: 83 ec 04                     	sub	esp, 0x4
+    fa76: d9 e5                        	fxam
+    fa78: df e0                        	fnstsw	ax
+    fa7a: 88 e6                        	mov	dh, ah
+    fa7c: 80 e4 45                     	and	ah, 0x45
+    fa7f: 80 fc 40                     	cmp	ah, 0x40
+    fa82: 0f 84 98 01 00 00            	je	0xfc20 <__ieee754_powf+0x1e0>
+    fa88: 80 fc 05                     	cmp	ah, 0x5
+    fa8b: 0f 84 0f 01 00 00            	je	0xfba0 <__ieee754_powf+0x160>
+    fa91: d9 c9                        	fxch	st(1)
+    fa93: d9 c0                        	fld	st(0)
+    fa95: d9 e1                        	fabs
+    fa97: dc 99 2c a3 ff ff            	fcomp	qword ptr [ecx - 0x5cd4]
+    fa9d: df e0                        	fnstsw	ax
+    fa9f: 9e                           	sahf
+    faa0: 73 5e                        	jae	0xfb00 <__ieee754_powf+0xc0>
+    faa2: d9 c0                        	fld	st(0)
+    faa4: db 1c 24                     	fistp	dword ptr [esp]
+    faa7: db 04 24                     	fild	dword ptr [esp]
+    faaa: dd e9                        	fucomp	st(1)
+    faac: df e0                        	fnstsw	ax
+    faae: 9e                           	sahf
+    faaf: 75 4f                        	jne	0xfb00 <__ieee754_powf+0xc0>
+    fab1: 5a                           	pop	edx
+    fab2: 83 ca 00                     	or	edx, 0x0
+    fab5: dd d8                        	fstp	st(0)
+    fab7: 79 08                        	jns	0xfac1 <__ieee754_powf+0x81>
+    fab9: dc b9 1c a3 ff ff            	fdivr	qword ptr [ecx - 0x5ce4]
+    fabf: f7 da                        	neg	edx
+    fac1: dd 81 1c a3 ff ff            	fld	qword ptr [ecx - 0x5ce4]
+    fac7: d9 c9                        	fxch	st(1)
+    fac9: d1 ea                        	shr	edx
+    facb: 73 06                        	jae	0xfad3 <__ieee754_powf+0x93>
+    facd: d9 c9                        	fxch	st(1)
+    facf: d8 c9                        	fmul	st, st(1)
+    fad1: d9 c9                        	fxch	st(1)
+    fad3: d8 c8                        	fmul	st, st(0)
+    fad5: 85 d2                        	test	edx, edx
+    fad7: 75 f0                        	jne	0xfac9 <__ieee754_powf+0x89>
+    fad9: dd d8                        	fstp	st(0)
+    fadb: c3                           	ret
+    fadc: d9 44 24 04                  	fld	dword ptr [esp + 0x4]
+    fae0: dd 81 1c a3 ff ff            	fld	qword ptr [ecx - 0x5ce4]
+    fae6: dd e9                        	fucomp	st(1)
+    fae8: df e0                        	fnstsw	ax
+    faea: 9e                           	sahf
+    faeb: 74 02                        	je	0xfaef <__ieee754_powf+0xaf>
+    faed: d9 c9                        	fxch	st(1)
+    faef: dd d9                        	fstp	st(1)
+    faf1: c3                           	ret
+    faf2: 8d b4 26 00 00 00 00         	lea	esi, [esi + eiz]
+    faf9: 8d bc 27 00 00 00 00         	lea	edi, [edi + eiz]
+    fb00: d9 c9                        	fxch	st(1)
+    fb02: dd 81 1c a3 ff ff            	fld	qword ptr [ecx - 0x5ce4]
+    fb08: dd 81 24 a3 ff ff            	fld	qword ptr [ecx - 0x5cdc]
+    fb0e: d9 c2                        	fld	st(2)
+    fb10: d8 e2                        	fsub	st, st(2)
+    fb12: d9 e1                        	fabs
+    fb14: da e9                        	fucompp
+    fb16: df e0                        	fnstsw	ax
+    fb18: d9 c9                        	fxch	st(1)
+    fb1a: 9e                           	sahf
+    fb1b: 77 06                        	ja	0xfb23 <__ieee754_powf+0xe3>
+    fb1d: d8 e1                        	fsub	st, st(1)
+    fb1f: d9 f9                        	fyl2xp1
+    fb21: eb 02                        	jmp	0xfb25 <__ieee754_powf+0xe5>
+    fb23: d9 f1                        	fyl2x
+    fb25: d8 c9                        	fmul	st, st(1)
+    fb27: dd d1                        	fst	st(1)
+    fb29: d9 fc                        	frndint
+    fb2b: dc e9                        	fsub	st(1), st
+    fb2d: d9 c9                        	fxch	st(1)
+    fb2f: d9 f0                        	f2xm1
+    fb31: dc 81 1c a3 ff ff            	fadd	qword ptr [ecx - 0x5ce4]
+    fb37: d9 fd                        	fscale
+    fb39: 83 c4 04                     	add	esp, 0x4
+    fb3c: dd d9                        	fstp	st(1)
+    fb3e: c3                           	ret
+    fb3f: 90                           	nop
+    fb40: dd d8                        	fstp	st(0)
+    fb42: dd 81 1c a3 ff ff            	fld	qword ptr [ecx - 0x5ce4]
+    fb48: c3                           	ret
+    fb49: 8d b4 26 00 00 00 00         	lea	esi, [esi + eiz]
+    fb50: dd d8                        	fstp	st(0)
+    fb52: dd 81 1c a3 ff ff            	fld	qword ptr [ecx - 0x5ce4]
+    fb58: d9 44 24 04                  	fld	dword ptr [esp + 0x4]
+    fb5c: d9 e1                        	fabs
+    fb5e: da e9                        	fucompp
+    fb60: df e0                        	fnstsw	ax
+    fb62: 80 e4 45                     	and	ah, 0x45
+    fb65: 80 fc 45                     	cmp	ah, 0x45
+    fb68: 74 26                        	je	0xfb90 <__ieee754_powf+0x150>
+    fb6a: 80 fc 40                     	cmp	ah, 0x40
+    fb6d: 74 11                        	je	0xfb80 <__ieee754_powf+0x140>
+    fb6f: d0 e4                        	shl	ah
+    fb71: 30 e2                        	xor	dl, ah
+    fb73: 83 e2 02                     	and	edx, 0x2
+    fb76: dd 84 91 fc a2 ff ff         	fld	qword ptr [ecx + 4*edx - 0x5d04]
+    fb7d: c3                           	ret
+    fb7e: 66 90                        	nop
+    fb80: dd 81 1c a3 ff ff            	fld	qword ptr [ecx - 0x5ce4]
+    fb86: c3                           	ret
+    fb87: 89 f6                        	mov	esi, esi
+    fb89: 8d bc 27 00 00 00 00         	lea	edi, [edi + eiz]
+    fb90: d9 44 24 04                  	fld	dword ptr [esp + 0x4]
+    fb94: c3                           	ret
+    fb95: 8d 74 26 00                  	lea	esi, [esi + eiz]
+    fb99: 8d bc 27 00 00 00 00         	lea	edi, [edi + eiz]
+    fba0: dd d8                        	fstp	st(0)
+    fba2: f6 c6 02                     	test	dh, 0x2
+    fba5: 74 39                        	je	0xfbe0 <__ieee754_powf+0x1a0>
+    fba7: d9 c0                        	fld	st(0)
+    fba9: db 1c 24                     	fistp	dword ptr [esp]
+    fbac: db 04 24                     	fild	dword ptr [esp]
+    fbaf: da e9                        	fucompp
+    fbb1: df e0                        	fnstsw	ax
+    fbb3: 9e                           	sahf
+    fbb4: 75 4a                        	jne	0xfc00 <__ieee754_powf+0x1c0>
+    fbb6: 5a                           	pop	edx
+    fbb7: f6 c2 01                     	test	dl, 0x1
+    fbba: 74 4a                        	je	0xfc06 <__ieee754_powf+0x1c6>
+    fbbc: 89 d0                        	mov	eax, edx
+    fbbe: 09 d2                        	or	edx, edx
+    fbc0: 79 02                        	jns	0xfbc4 <__ieee754_powf+0x184>
+    fbc2: f7 d8                        	neg	eax
+    fbc4: 3d 00 00 00 01               	cmp	eax, 0x1000000
+    fbc9: 77 3b                        	ja	0xfc06 <__ieee754_powf+0x1c6>
+    fbcb: c1 ea 1f                     	shr	edx, 0x1f
+    fbce: dd 84 d1 0c a3 ff ff         	fld	qword ptr [ecx + 8*edx - 0x5cf4]
+    fbd5: c3                           	ret
+    fbd6: 8d 76 00                     	lea	esi, [esi]
+    fbd9: 8d bc 27 00 00 00 00         	lea	edi, [edi + eiz]
+    fbe0: dc 99 04 a3 ff ff            	fcomp	qword ptr [ecx - 0x5cfc]
+    fbe6: 83 c4 04                     	add	esp, 0x4
+    fbe9: df e0                        	fnstsw	ax
+    fbeb: c1 e8 05                     	shr	eax, 0x5
+    fbee: 83 e0 08                     	and	eax, 0x8
+    fbf1: dd 84 01 fc a2 ff ff         	fld	qword ptr [ecx + eax - 0x5d04]
+    fbf8: c3                           	ret
+    fbf9: 8d b4 26 00 00 00 00         	lea	esi, [esi + eiz]
+    fc00: c1 e2 1e                     	shl	edx, 0x1e
+    fc03: 83 c4 04                     	add	esp, 0x4
+    fc06: c1 ea 1f                     	shr	edx, 0x1f
+    fc09: dd 84 d1 fc a2 ff ff         	fld	qword ptr [ecx + 8*edx - 0x5d04]
+    fc10: c3                           	ret
+    fc11: eb 0d                        	jmp	0xfc20 <__ieee754_powf+0x1e0>
+    fc13: 90                           	nop
+    fc14: 90                           	nop
+    fc15: 90                           	nop
+    fc16: 90                           	nop
+    fc17: 90                           	nop
+    fc18: 90                           	nop
+    fc19: 90                           	nop
+    fc1a: 90                           	nop
+    fc1b: 90                           	nop
+    fc1c: 90                           	nop
+    fc1d: 90                           	nop
+    fc1e: 90                           	nop
+    fc1f: 90                           	nop
+    fc20: dd d8                        	fstp	st(0)
+    fc22: f6 c2 02                     	test	dl, 0x2
+    fc25: 74 49                        	je	0xfc70 <__ieee754_powf+0x230>
+    fc27: f6 c6 02                     	test	dh, 0x2
+    fc2a: 74 2c                        	je	0xfc58 <__ieee754_powf+0x218>
+    fc2c: d9 c0                        	fld	st(0)
+    fc2e: db 1c 24                     	fistp	dword ptr [esp]
+    fc31: db 04 24                     	fild	dword ptr [esp]
+    fc34: da e9                        	fucompp
+    fc36: df e0                        	fnstsw	ax
+    fc38: 9e                           	sahf
+    fc39: 75 1f                        	jne	0xfc5a <__ieee754_powf+0x21a>
+    fc3b: 5a                           	pop	edx
+    fc3c: f6 c2 01                     	test	dl, 0x1
+    fc3f: 74 1c                        	je	0xfc5d <__ieee754_powf+0x21d>
+    fc41: 81 fa 00 00 00 ff            	cmp	edx, 0xff000000
+    fc47: 76 14                        	jbe	0xfc5d <__ieee754_powf+0x21d>
+    fc49: dd 81 1c a3 ff ff            	fld	qword ptr [ecx - 0x5ce4]
+    fc4f: dc b1 04 a3 ff ff            	fdiv	qword ptr [ecx - 0x5cfc]
+    fc55: d9 e0                        	fchs
+    fc57: c3                           	ret
+    fc58: dd d8                        	fstp	st(0)
+    fc5a: 83 c4 04                     	add	esp, 0x4
+    fc5d: dd 81 1c a3 ff ff            	fld	qword ptr [ecx - 0x5ce4]
+    fc63: dc b1 04 a3 ff ff            	fdiv	qword ptr [ecx - 0x5cfc]
+    fc69: c3                           	ret
+    fc6a: 8d b6 00 00 00 00            	lea	esi, [esi]
+    fc70: f6 c6 02                     	test	dh, 0x2
+    fc73: 74 24                        	je	0xfc99 <__ieee754_powf+0x259>
+    fc75: d9 c0                        	fld	st(0)
+    fc77: db 1c 24                     	fistp	dword ptr [esp]
+    fc7a: db 04 24                     	fild	dword ptr [esp]
+    fc7d: da e9                        	fucompp
+    fc7f: df e0                        	fnstsw	ax
+    fc81: 9e                           	sahf
+    fc82: 75 17                        	jne	0xfc9b <__ieee754_powf+0x25b>
+    fc84: 5a                           	pop	edx
+    fc85: f6 c2 01                     	test	dl, 0x1
+    fc88: 74 14                        	je	0xfc9e <__ieee754_powf+0x25e>
+    fc8a: 81 fa 00 00 00 ff            	cmp	edx, 0xff000000
+    fc90: 73 0c                        	jae	0xfc9e <__ieee754_powf+0x25e>
+    fc92: dd 81 14 a3 ff ff            	fld	qword ptr [ecx - 0x5cec]
+    fc98: c3                           	ret
+    fc99: dd d8                        	fstp	st(0)
+    fc9b: 83 c4 04                     	add	esp, 0x4
+    fc9e: dd 81 04 a3 ff ff            	fld	qword ptr [ecx - 0x5cfc]
+    fca4: c3                           	ret
+
+# [12130, 122fb)
+   12130: 55                           	push	ebp
+   12131: 89 e5                        	mov	ebp, esp
+   12133: 83 ec 28                     	sub	esp, 0x28
+   12136: 89 5d f4                     	mov	dword ptr [ebp - 0xc], ebx
+   12139: 8b 45 08                     	mov	eax, dword ptr [ebp + 0x8]
+   1213c: e8 96 13 ff ff               	call	0x34d7 <__i686.get_pc_thunk.bx>
+   12141: 81 c3 b3 3e 01 00            	add	ebx, 0x13eb3
+   12147: 89 7d fc                     	mov	dword ptr [ebp - 0x4], edi
+   1214a: 8b 7d 0c                     	mov	edi, dword ptr [ebp + 0xc]
+   1214d: 89 75 f8                     	mov	dword ptr [ebp - 0x8], esi
+   12150: 89 04 24                     	mov	dword ptr [esp], eax
+   12153: 89 7c 24 04                  	mov	dword ptr [esp + 0x4], edi
+   12157: e8 e4 d8 ff ff               	call	0xfa40 <__ieee754_powf>
+   1215c: 8b 83 e4 ff ff ff            	mov	eax, dword ptr [ebx - 0x1c]
+   12162: d9 5d ec                     	fstp	dword ptr [ebp - 0x14]
+   12165: 8b 75 ec                     	mov	esi, dword ptr [ebp - 0x14]
+   12168: 83 38 ff                     	cmp	dword ptr [eax], -0x1
+   1216b: 74 0c                        	je	0x12179 <powf+0x49>
+   1216d: 89 3c 24                     	mov	dword ptr [esp], edi
+   12170: e8 5b 26 00 00               	call	0x147d0 <isnanf>
+   12175: 85 c0                        	test	eax, eax
+   12177: 74 17                        	je	0x12190 <powf+0x60>
+   12179: 89 75 ec                     	mov	dword ptr [ebp - 0x14], esi
+   1217c: 8b 5d f4                     	mov	ebx, dword ptr [ebp - 0xc]
+   1217f: 8b 75 f8                     	mov	esi, dword ptr [ebp - 0x8]
+   12182: 8b 7d fc                     	mov	edi, dword ptr [ebp - 0x4]
+   12185: d9 45 ec                     	fld	dword ptr [ebp - 0x14]
+   12188: 89 ec                        	mov	esp, ebp
+   1218a: 5d                           	pop	ebp
+   1218b: c3                           	ret
+   1218c: 8d 74 26 00                  	lea	esi, [esi + eiz]
+   12190: 8b 45 08                     	mov	eax, dword ptr [ebp + 0x8]
+   12193: 89 04 24                     	mov	dword ptr [esp], eax
+   12196: e8 35 26 00 00               	call	0x147d0 <isnanf>
+   1219b: 85 c0                        	test	eax, eax
+   1219d: 75 42                        	jne	0x121e1 <powf+0xb1>
+   1219f: d9 45 08                     	fld	dword ptr [ebp + 0x8]
+   121a2: d9 ee                        	fldz
+   121a4: d9 c9                        	fxch	st(1)
+   121a6: df e9                        	fucompi	st, st(1)
+   121a8: 0f 85 95 00 00 00            	jne	0x12243 <powf+0x113>
+   121ae: 0f 8a 8f 00 00 00            	jp	0x12243 <powf+0x113>
+   121b4: 89 7d ec                     	mov	dword ptr [ebp - 0x14], edi
+   121b7: d9 45 ec                     	fld	dword ptr [ebp - 0x14]
+   121ba: db e9                        	fucomi	st, st(1)
+   121bc: dd d9                        	fstp	st(1)
+   121be: 75 42                        	jne	0x12202 <powf+0xd2>
+   121c0: 7a 40                        	jp	0x12202 <powf+0xd2>
+   121c2: c7 44 24 10 78 00 00 00      	mov	dword ptr [esp + 0x10], 0x78
+   121ca: dd 5c 24 08                  	fstp	qword ptr [esp + 0x8]
+   121ce: d9 45 08                     	fld	dword ptr [ebp + 0x8]
+   121d1: dd 1c 24                     	fstp	qword ptr [esp]
+   121d4: e8 07 13 ff ff               	call	0x34e0 <__kernel_standard>
+   121d9: d9 5d f0                     	fstp	dword ptr [ebp - 0x10]
+   121dc: 8b 75 f0                     	mov	esi, dword ptr [ebp - 0x10]
+   121df: eb 98                        	jmp	0x12179 <powf+0x49>
+   121e1: d9 ee                        	fldz
+   121e3: 89 7d ec                     	mov	dword ptr [ebp - 0x14], edi
+   121e6: d9 45 ec                     	fld	dword ptr [ebp - 0x14]
+   121e9: db e9                        	fucomi	st, st(1)
+   121eb: dd d9                        	fstp	st(1)
+   121ed: 74 04                        	je	0x121f3 <powf+0xc3>
+   121ef: dd d8                        	fstp	st(0)
+   121f1: eb 86                        	jmp	0x12179 <powf+0x49>
+   121f3: 7a fa                        	jp	0x121ef <powf+0xbf>
+   121f5: c7 44 24 10 8e 00 00 00      	mov	dword ptr [esp + 0x10], 0x8e
+   121fd: 8d 76 00                     	lea	esi, [esi]
+   12200: eb c8                        	jmp	0x121ca <powf+0x9a>
+   12202: dd d8                        	fstp	st(0)
+   12204: 89 3c 24                     	mov	dword ptr [esp], edi
+   12207: e8 e4 25 00 00               	call	0x147f0 <finitef>
+   1220c: 85 c0                        	test	eax, eax
+   1220e: 0f 84 65 ff ff ff            	je	0x12179 <powf+0x49>
+   12214: d9 ee                        	fldz
+   12216: 89 7d ec                     	mov	dword ptr [ebp - 0x14], edi
+   12219: d9 45 ec                     	fld	dword ptr [ebp - 0x14]
+   1221c: d9 c9                        	fxch	st(1)
+   1221e: df e9                        	fucompi	st, st(1)
+   12220: 76 cd                        	jbe	0x121ef <powf+0xbf>
+   12222: 8b 45 08                     	mov	eax, dword ptr [ebp + 0x8]
+   12225: 85 c0                        	test	eax, eax
+   12227: 79 08                        	jns	0x12231 <powf+0x101>
+   12229: 85 f6                        	test	esi, esi
+   1222b: 0f 88 aa 00 00 00            	js	0x122db <powf+0x1ab>
+   12231: dd d8                        	fstp	st(0)
+   12233: 89 7d ec                     	mov	dword ptr [ebp - 0x14], edi
+   12236: c7 44 24 10 8f 00 00 00      	mov	dword ptr [esp + 0x10], 0x8f
+   1223e: d9 45 ec                     	fld	dword ptr [ebp - 0x14]
+   12241: eb 87                        	jmp	0x121ca <powf+0x9a>
+   12243: dd d8                        	fstp	st(0)
+   12245: 89 34 24                     	mov	dword ptr [esp], esi
+   12248: e8 a3 25 00 00               	call	0x147f0 <finitef>
+   1224d: 85 c0                        	test	eax, eax
+   1224f: 74 50                        	je	0x122a1 <powf+0x171>
+   12251: 89 75 ec                     	mov	dword ptr [ebp - 0x14], esi
+   12254: d9 45 ec                     	fld	dword ptr [ebp - 0x14]
+   12257: d9 ee                        	fldz
+   12259: d9 c9                        	fxch	st(1)
+   1225b: df e9                        	fucompi	st, st(1)
+   1225d: dd d8                        	fstp	st(0)
+   1225f: 0f 85 14 ff ff ff            	jne	0x12179 <powf+0x49>
+   12265: 0f 8a 0e ff ff ff            	jp	0x12179 <powf+0x49>
+   1226b: 8b 45 08                     	mov	eax, dword ptr [ebp + 0x8]
+   1226e: 89 04 24                     	mov	dword ptr [esp], eax
+   12271: e8 7a 25 00 00               	call	0x147f0 <finitef>
+   12276: 85 c0                        	test	eax, eax
+   12278: 0f 84 fb fe ff ff            	je	0x12179 <powf+0x49>
+   1227e: 89 3c 24                     	mov	dword ptr [esp], edi
+   12281: e8 6a 25 00 00               	call	0x147f0 <finitef>
+   12286: 85 c0                        	test	eax, eax
+   12288: 0f 84 eb fe ff ff            	je	0x12179 <powf+0x49>
+   1228e: 89 7d ec                     	mov	dword ptr [ebp - 0x14], edi
+   12291: d9 45 ec                     	fld	dword ptr [ebp - 0x14]
+   12294: c7 44 24 10 7a 00 00 00      	mov	dword ptr [esp + 0x10], 0x7a
+   1229c: e9 29 ff ff ff               	jmp	0x121ca <powf+0x9a>
+   122a1: 8b 45 08                     	mov	eax, dword ptr [ebp + 0x8]
+   122a4: 89 04 24                     	mov	dword ptr [esp], eax
+   122a7: e8 44 25 00 00               	call	0x147f0 <finitef>
+   122ac: 85 c0                        	test	eax, eax
+   122ae: 74 a1                        	je	0x12251 <powf+0x121>
+   122b0: 89 3c 24                     	mov	dword ptr [esp], edi
+   122b3: e8 38 25 00 00               	call	0x147f0 <finitef>
+   122b8: 85 c0                        	test	eax, eax
+   122ba: 74 95                        	je	0x12251 <powf+0x121>
+   122bc: 89 34 24                     	mov	dword ptr [esp], esi
+   122bf: e8 0c 25 00 00               	call	0x147d0 <isnanf>
+   122c4: 85 c0                        	test	eax, eax
+   122c6: 74 20                        	je	0x122e8 <powf+0x1b8>
+   122c8: 89 7d ec                     	mov	dword ptr [ebp - 0x14], edi
+   122cb: d9 45 ec                     	fld	dword ptr [ebp - 0x14]
+   122ce: c7 44 24 10 7c 00 00 00      	mov	dword ptr [esp + 0x10], 0x7c
+   122d6: e9 ef fe ff ff               	jmp	0x121ca <powf+0x9a>
+   122db: c7 44 24 10 7b 00 00 00      	mov	dword ptr [esp + 0x10], 0x7b
+   122e3: e9 e2 fe ff ff               	jmp	0x121ca <powf+0x9a>
+   122e8: 89 7d ec                     	mov	dword ptr [ebp - 0x14], edi
+   122eb: d9 45 ec                     	fld	dword ptr [ebp - 0x14]
+   122ee: c7 44 24 10 79 00 00 00      	mov	dword ptr [esp + 0x10], 0x79
+   122f6: e9 cf fe ff ff               	jmp	0x121ca <powf+0x9a>
+
+# [147d0, 14801)
+   147d0: 55                           	push	ebp
+   147d1: b8 00 00 80 7f               	mov	eax, 0x7f800000
+   147d6: 89 e5                        	mov	ebp, esp
+   147d8: 8b 55 08                     	mov	edx, dword ptr [ebp + 0x8]
+   147db: 5d                           	pop	ebp
+   147dc: 81 e2 ff ff ff 7f            	and	edx, 0x7fffffff
+   147e2: 29 d0                        	sub	eax, edx
+   147e4: c1 e8 1f                     	shr	eax, 0x1f
+   147e7: c3                           	ret
+   147e8: 90                           	nop
+   147e9: 90                           	nop
+   147ea: 90                           	nop
+   147eb: 90                           	nop
+   147ec: 90                           	nop
+   147ed: 90                           	nop
+   147ee: 90                           	nop
+   147ef: 90                           	nop
+   147f0: 8b 44 24 04                  	mov	eax, dword ptr [esp + 0x4]
+   147f4: b9 ff ff 7f ff               	mov	ecx, 0xff7fffff
+   147f9: 29 c1                        	sub	ecx, eax
+   147fb: 31 c8                        	xor	eax, ecx
+   147fd: c1 e8 1f                     	shr	eax, 0x1f
+   14800: c3                           	ret
+
+# libgcc; file-relative VAs, not runtime memory addresses
+
+# [40f0, 4156)
+    40f0: 55                           	push	ebp
+    40f1: 89 e5                        	mov	ebp, esp
+    40f3: e8 2a fc ff ff               	call	0x3d22 <__floatundidf+0x32>
+    40f8: 81 c1 2c 79 00 00            	add	ecx, 0x792c
+    40fe: 57                           	push	edi
+    40ff: 31 ff                        	xor	edi, edi
+    4101: 56                           	push	esi
+    4102: 83 ec 10                     	sub	esp, 0x10
+    4105: d9 7d f6                     	fnstcw	word ptr [ebp - 0xa]
+    4108: dd 45 08                     	fld	qword ptr [ebp + 0x8]
+    410b: 57                           	push	edi
+    410c: d9 81 fc d6 ff ff            	fld	dword ptr [ecx - 0x2904]
+    4112: 0f b7 45 f6                  	movzx	eax, word ptr [ebp - 0xa]
+    4116: d8 c9                        	fmul	st, st(1)
+    4118: b4 0c                        	mov	ah, 0xc
+    411a: 66 89 45 f4                  	mov	word ptr [ebp - 0xc], ax
+    411e: d9 6d f4                     	fldcw	word ptr [ebp - 0xc]
+    4121: df 7d e8                     	fistp	qword ptr [ebp - 0x18]
+    4124: d9 6d f6                     	fldcw	word ptr [ebp - 0xa]
+    4127: 8b 45 e8                     	mov	eax, dword ptr [ebp - 0x18]
+    412a: 50                           	push	eax
+    412b: 89 c6                        	mov	esi, eax
+    412d: df 2c 24                     	fild	qword ptr [esp]
+    4130: 89 f7                        	mov	edi, esi
+    4132: be 00 00 00 00               	mov	esi, 0x0
+    4137: d8 89 00 d7 ff ff            	fmul	dword ptr [ecx - 0x2900]
+    413d: 89 fa                        	mov	edx, edi
+    413f: de c1                        	faddp	st(1), st
+    4141: d9 6d f4                     	fldcw	word ptr [ebp - 0xc]
+    4144: df 7d e8                     	fistp	qword ptr [ebp - 0x18]
+    4147: d9 6d f6                     	fldcw	word ptr [ebp - 0xa]
+    414a: 8b 45 e8                     	mov	eax, dword ptr [ebp - 0x18]
+    414d: 83 c4 18                     	add	esp, 0x18
+    4150: 09 f0                        	or	eax, esi
+    4152: 5e                           	pop	esi
+    4153: 5f                           	pop	edi
+    4154: 5d                           	pop	ebp
+    4155: c3                           	ret
