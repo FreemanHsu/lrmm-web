@@ -50,15 +50,17 @@ T489扩容中断/T483正常扩容/T488所选保存/T471-T482普通5904正常、�
 
 T515独立审查发现P2：本窗口A终态历史与另一标签B当前pending同一快照时，UI漏恢复B。0d6ab4a→68a3c95已修复，根四JS专项通过，T515原复现极窄复核通过，B pending正确锁定并随后终态解锁；原finding/复现保留。生产双证、F805唯一归属、旧purchase恢复及资产连续性无其它新增阻断。T514 c1b48c54→81f094e固定四意图真实Chrome工具已根审/集成，12专项root通过，已执行见下；当前offline131，无gateway。
 
-## T514 正常金币真实网页结果（待独立实际验收）
+## T514 正常金币真实网页结果（T516独立接受）
 
 source/loaded c0a05294484ceb5f7929c6134de3062b4f0595fd，Chrome真实DOM、实际130全66/六67/68和新NPC84目录。唯一新deposit1→F80503拒绝、withdraw4200000000→F80504拒绝，两余额不变；withdraw100→P9100/S4199999900双BE/F80B，deposit100→P9000/S4200000000双证。四UUID/四金钱F7、总F7=5（含open1），无移动/额外经济。两方向空初值/MAX/非法/取消零POST，硬reload自动GET/SSE同连接零业务，close130/offline131。254源/current、192Git、100loaded、76HTTP及三截图根核；完整所有非目标public和raw宠物相等，前后完整public相等。evidence/t514-gold-01、t514-root-verification。源不足9无实服样本，当前P+S>C导致目的超限先发生，不为覆盖制造消费。没有金币断线/重登保存/SQL或崩溃原子性声明，四个UUID已用不得重发。
 
 
 ## 活跃接续（金币正常范围之后）
 
-- T516只读独立审查已归档T514实际四意图/刷新/关闭及完整资产，不执行实时检查。正常金币子里程碑验收后，root清理已停用集成的T511/T512/T513/T514工作树，保留下一恢复任务；这不代表金币全范围或整体客户端完成。
+- T516已独立接受T514正常金币子范围，254源/192Git/100loaded/76HTTP、三图/全资产/原SSE计数/close逐项通过；证据t516-gold-browser-actual-review。root已完成本子里程碑清理T511/T512/T513/T514四树/临时分支/附件，完整binary patch等价、无独有未存产物，verified bundle var/milestone-archives/t511-516/accepted-task-branches.bundle，证据t511-516-worktree-cleanup。保留T517/T518活跃任务，main/主集成不变；这不代表金币全范围或整体客户端完成。
 - T517：/Users/jun/.codex/worktrees/t517/lrmm-web，codex/t517-storage-gold-recovery，base4651d5b；仅四新Probe/wrapper/unit/task文件，离线准备唯一新withdraw100在生产BE携带9100已归约、库金仍42亿时cut，自动一次重入+明确08核9100/4199999900及原全物宠；旧gold receipt unconfirmed/prior_session保留goldtrue/storedfalse，不补ACK、不自动存回。当前尚未执行。root最新完整离线文件var/t517-offline-before.json SHA9c458ceb4878a8ceb44a6102e79d2f2f8d21677f3a60904d0836607b1b89d6da（实时GET，非报告terminal逐字相同要求），当前offline131/retry0/close130，旧网关84394已停止。
 - T518：/Users/jun/.codex/worktrees/t518/lrmm-web，codex/t518-storage-gold-save-model，同base；仅纯所选存档model/unit/task，复用已验11固定SELECT及serial0规则，比较计划P9100/S4199999900/bag2×10/空库/state5。T517未执行前不宣称此状态发生或保存，无网络。root将在实际恢复结束并归档后再安排固定SQL执行器。
 
 T514四UUID（727e6d5f…/f6dfe978…/3fbccd49…/51f894bc…）均已执行，任何后续不重发。此阶段最后真实资产仍P9000/S4200000000，计划9100绝非当前事实。
+
+上述T511/T512/T513/T514路径现在仅为已清理的历史交付位置，不再活跃。当前唯一活跃子树为T517/T518。无在线角色/网关，当前资产仍为T514末态，恢复Probe尚未执行。

@@ -1,0 +1,104 @@
+{
+  "rows": [
+    {
+      "task": "T511",
+      "path": "/Users/jun/.codex/worktrees/t511/lrmm-web",
+      "branch": "codex/t511-storage-gold-model",
+      "head": "de5dfd1ffb0d6e2bbdd231e2e53f137437fcfdfa",
+      "proofs": [
+        {
+          "original": "de5dfd1ffb0d6e2bbdd231e2e53f137437fcfdfa",
+          "integrated": "ff1331db8affb4d4ebcf5daf7fc1d622c1b02f1f",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T512",
+      "path": "/Users/jun/.codex/worktrees/t512/lrmm-web",
+      "branch": "codex/t512-storage-gold-ui",
+      "head": "0d6ab4a824f5080125562b86a486b59006e7eb16",
+      "proofs": [
+        {
+          "original": "40c79986adfa9cd5864922992d643e4f6920db0f",
+          "integrated": "1a8aa3e39605ee8e0ebf2861424057af43c3bc3c",
+          "full_binary_patch_equal": true
+        },
+        {
+          "original": "9ec1a4f317930c3fb0aa5d9e1c4f710d01869fdb",
+          "integrated": "8f121258b62348d361d83c8505e29b4798de0066",
+          "full_binary_patch_equal": true
+        },
+        {
+          "original": "0d6ab4a824f5080125562b86a486b59006e7eb16",
+          "integrated": "68a3c95c3f137ec0911f2e2bc4d8bf08819b89a6",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T513",
+      "path": "/Users/jun/.codex/worktrees/t513/lrmm-web",
+      "branch": "codex/t513-storage-gold-session",
+      "head": "ca57704c7e6420fcc65b8f7caebe58b537b72c83",
+      "proofs": [
+        {
+          "original": "ca57704c7e6420fcc65b8f7caebe58b537b72c83",
+          "integrated": "87e5fb73b9af9930abefa163b3e888366e7cd41d",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T514",
+      "path": "/Users/jun/.codex/worktrees/t514/lrmm-web",
+      "branch": "codex/t514-storage-gold-browser",
+      "head": "c1b48c54c051fba529cc5967f524a98632bc28a9",
+      "proofs": [
+        {
+          "original": "c1b48c54c051fba529cc5967f524a98632bc28a9",
+          "integrated": "81f094e237f9f436c19af64a6400538270c7905d",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "clean": true,
+      "untracked": [],
+      "ignored_rebuildable_bytecode": [],
+      "unique_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "complete": true,
+  "bundle": "var/milestone-archives/t511-516/accepted-task-branches.bundle",
+  "bundle_verified": true,
+  "bundle_sha256": "4f4ee4ef53f6e9bc5aa270515730e7db07147261ccfe846f1b5bb45a2595a908",
+  "retained": {
+    "main": "baseline",
+    "codex/1707-complete-client": "current integration",
+    "codex/t517-storage-gold-recovery": "active single-domain gold recovery probe",
+    "codex/t518-storage-gold-save-model": "active selected gold save model"
+  }
+}
