@@ -60,7 +60,7 @@
 - T312 root唯一cancel(epoch24/selection7)实际成功offline25/close24/零Zone，原工具因retry3未归零报failed，原报告SHA8faf63db…fd7保留；独立零POST关闭观察SHA1d5e0113…685确认真实离线及原reward operation不变。禁止重跑取消或旧交换。
 - 最新游戏资产仍T304after（3=208、19=341），本次没有选择角色/入图/消费；最新SQL仍交换前T300。PID83716/session46143继续运行但离线。
 - T310只读SQL driver非依赖部分18mocks已交付，未有成功T308 pin，默认拒绝。T311独立纯SQL模型8+原20通过，待root收尾审查。
-- T307 worktree交付ef75df6干净停写，已主审并集成为33efd2a；root94unit/5assets（50.139秒）及Node真实70对象420调用通过。37原资源稳定、68原像素一致、2固定no-write，原四图8产物不变；evidence/t307-root-verification。T315正常Chrome专项待主审，未原Windows/实服验收。
+- T307 worktree交付ef75df6干净停写，已主审并集成为33efd2a；root94unit/5assets（50.139秒）及Node真实70对象420调用通过。37原资源稳定、68原像素一致、2固定no-write，原四图8产物不变；evidence/t307-root-verification。T315正常Chrome专项已主审，root独立53场景/70目标通过，未原Windows/实服验收。
 - 接续重登需明确处理fresh自有进程或有证据的retry基线；不能给旧报告改epoch/抹retry/造Zone1。先归档关闭桥接，再准备新入口；无需重复已完成19↔3或0→19。
 
 ## 当前验收更新（T307/T311）

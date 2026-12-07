@@ -277,3 +277,5 @@ T306原行为研究经root38原源/25窗口与17tests复验：70原missing-actio
 T308-01被动重登失败在login：首管理服拒绝码0，自动retry选角与后续等待超时；没有select/游戏动作。T312 root单次身份绑定cancel在epoch24/selection7实际关闭至offline25/close24；原工具因retry3累计值不满足旧retry0断言而failed，原报告保留。独立零POST观察确认完整关闭及reward operation未变，证据evidence/t312-retry-lobby-close。未产生交换重登或新SQL通过；当前自有网关离线。
 
 T307已主审集成为33efd2a：root94unit、5原资源测试/50.139秒及70对象420实际world绘制通过；68原像素与2固定no-write严格分开，原四图8产物不变，五图未加入正式MAPS。主库证据evidence/t307-root-verification。最新默认2555 Python/62.544秒OK及全部配置JS输出完整，无资源跳过；T311独审8项与T309原20项root复跑通过，仅纯比较模型。T314鲜明标记新进程恢复入口、T315正常离线Chrome专项进行中，真实角色连接仍离线25/retry3。
+
+T315主库root01独立Chrome正常world验证通过：五图53场景/70目标派发、68atlas原RGBA、33普通canvas像素+15全canvas无写入、66实际响应SHA与109输入/9源码稳定；4截图已目视，证据evidence/t315-map-initial-reference-root01。未注册正式MAPS、不包含Windows/实服或其它缺帧机制。
