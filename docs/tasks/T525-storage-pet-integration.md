@@ -22,3 +22,5 @@ T523 f49699e→a476cf9、85d0e9f→2064da3；T524 294d591→3c44262、54fde4a→
 跨窗口修复已审：完整快照仅精确原flight身份与正文的双证confirmed，或已知拒绝码且双证严格false，可结束旧flight并接纳当前B pending。迟SSE、未知/冲突、单证保持隔离。原P2的confirmed和rejected两类均已涵盖。
 
 T526正在独立准备离线实际Chrome正常DOM测试工具，仅synthetic authority；root将实际执行。下一实服只用slot2当前入图新证据，普通pocket5整只存入/取回，不重发旧UUID，不复活，不补偿金币。仍无新网关/实服/SQL，本批未改变offline134资产。
+
+T527首实服已执行并失败留证：见CURRENT最新段及t527-root-partial-verification。取回实际record96差异与T373既有未使用局部时间证据一致，T530契约限定修复目的证据比较，严格保留92..95、源raw/hash和地址。原失败与新重入观察单独验收，不改整报告status。当前offline137，无网关，六宠原文保持、空库、P9100/S4199999900。

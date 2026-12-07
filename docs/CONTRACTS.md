@@ -518,3 +518,11 @@ root原owner派发在实际生命周期变更且当前owner/last_sequence一致�
 T524只改web/storage-ui.js及新pet UI专项/task：现有正常管理员窗口内物品/宠物tab、20口袋来源/真实仓库摘要、独立详情、单只存取预览/确认/取消；没有数量。沿上述API，字段从真实snapshot/SSE取值，不在UI改world或伪造记录。确认前冻结完整上下文；新收到pet/source/catalog/版本变化撤销尚未发送预览。拒绝2/3/4/5/6分别显示原码原因范围，06不叫死亡。confirmed提示“宠物存取已确认，请重新打开仓库读取当前状态”，按钮仅用户点击新08/详情恢复。current pending优先于任一旧终态历史（包括本标签终态A与另一标签pendingB同快照），所有storage经济类型共享busy；旧epoch/session/generation/迟HTTP隔离，无隐式经济重试。
 
 root保留standalone/live-connection/shared-gate接线、生产全链路测试/默认回归/Chrome与唯一实服权；T523仅新module/unit/task，T524仅storage-ui/newJS-test/task。正常原版宠物tab完整视觉、全部类型/真实拒绝/单证恢复/保存仍待本功能接通后真实验收，不把纯模型或详情接口标成功能完成。
+
+### T530 普通仓库宠物封包时间差异的有限裁决
+
+T527实际135：存入双证与真实storage2详情成功，取回67与详情除地址外只有record96字节0→40；没有收到源F80700前即因严格模型conflict触发恢复。136完整重入该字节回0，六原record与135初入完全一致；明确08空库，close136/offline137。旧withdraw收据保持conflict/prior_session，不补ACK，原报告failed不可改判。
+
+复用T373同SHA原MakeHenchPacketData完整函数及原客户端41d360..41d67d：record96..99为未确定来源局部时间，不是实际H.last_check_time，原客户端不读取其功能值；record92..95由客户端消费，仍逐字节严格。此证据加T527实际差异，允许当前受可信profile门禁的普通无装备仓库存取，在新目的packet证据匹配时只排除96..99四字节。不是忽略92..99，不改源raw/观测raw/hash，不扩大时效宠物范围，不推断数据库时间。
+
+准备实现：纯模型提供明确comparison helper，仅针对已严格decode的record120：deposit地址仍完全等于原pocket地址，withdraw地址仍严格storage1/服务器首空slot；其它字段（包括92..95、所有装备及未知字段）全部相等。API expected_source、详情缓存版本/原文、同ID复用与owner当前源一致性仍全raw exact，不能用比较helper替代这些身份门禁。成功观察保存完整destination_record_hex到receipt，便于诊断差异；在确认源端之前仍pending。任何非96..99差异维持conflict、不重发；独立root原失败raw回放应只证明修复后的新目的证据可被识别，不能凭离线重算把旧运行变confirmed。

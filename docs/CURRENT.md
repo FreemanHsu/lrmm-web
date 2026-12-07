@@ -63,3 +63,10 @@ T526 /Users/jun/.codex/worktrees/t526/lrmm-web，codex/t526-storage-pet-browser�
 
 3152361最终默认回归4399 Python/125.225s及全部默认Node/图标/地图/轨迹通过，exit0、无资源跳过，evidence/t525-default-regression。T528独立只读审查无实服前阻断，未联网，已停止无树。T526 ac29643→651f6e4已审集成，root实际Chrome01六组/10POST（5合成经济）/7截图通过，76HTTP body与源相同、7源/Git根核，浏览器/随机本地server已关闭；部分截图与合成状态归档evidence/t526-storage-pet-browser-01及root-verification。不是实服证据。root目视发现读完目录后仍提示重开，随后仅修正状态文案并通过四JS；原截图/报告保留，不伪称新版本截图。
 T527 /Users/jun/.codex/worktrees/t527/lrmm-web，codex/t527-storage-pet-live，base3152361，准备正常Chrome宠5→库0→宠5实服工具（tools/check_storage_pet_live.py/unit/task三文件），agent不实际运行。T526已停工无独有var，待本宠物功能验收后统一清树；T522/523/524同。此时五端口核无监听，仍无网关/角色在线，offline134资产不变。
+
+## T527 实服差异与当前最终状态（取代offline134）
+
+source/loaded f6a269e、gateway96188：135真实Chrome取消零POST、宠5→库0双证confirmed、明确新08和storage2详情成功。取回新UUID5cbc2aef-8682-46ce-8eac-2e8b29c8d332已执行：真实67返回pocket5，除地址外仅record96 0→40，模型conflict/pocket_destination_mismatch触发136自动恢复；未观察F80700源确认，不允许重发此UUID或旧deposit。原报告failed归档evidence/t527-pet-live-01。
+root新只读核对136完整六宠raw均恢复135初入原文，GP9100、12bag/无装备/技能任务保持，明确一次08为空60/60库、库金4199999900；旧收据仍conflict/prior_session。正常close136/offline137/zerozone，gateway96188停止、wrapper72707退出143并清自有forward，五端口无监听，lease released。下一入图前态137，旧134已经过时。
+root观察工具首轮误用retry0函数，在发read前失败；cleanup明确403（漏本地token），无实际游戏请求。第二轮修工具retry1与本地token后唯一read08+正常logout通过，两原件均归档。非完整正常往返验收，未SQL。
+T373既有原函数与此次实际差异足以限定排除目的证据的96..99封包局部时间；其它116B（含92..95）及源身份全raw门禁不变。契约T530已冻结，准备小修复后用新UUID重新正常往返；不会冒充本次已通过。当前T522/523/524/526/527树已停用集成但功能待验收，保留。
