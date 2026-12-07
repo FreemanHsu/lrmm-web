@@ -12,17 +12,21 @@ def integer(value, low, high):
 
 
 class SelfEvasion:
-    def __init__(self, request_id, entity_id, barrier, *, mp, cost, effect):
+    def __init__(self, request_id, entity_id, barrier, *, mp, cost, effect, max_mp):
         if (not isinstance(request_id, str) or not 1 <= len(request_id) <= 80
                 or not all(c.isascii() and (c.isalnum() or c in '-_') for c in request_id)
                 or not integer(entity_id, 0, 1023) or not integer(barrier, 0, 2**63-1)
                 or not integer(mp, 0, 65535) or not integer(cost, 1, 65535)
-                or cost > mp or not integer(effect, 1, 255)):
+                or cost > mp or not integer(effect, 1, 255)
+                or not integer(max_mp, 0, 65535) or mp > max_mp):
             raise ValueError('Invalid self evasion intent')
         self.request_id = request_id
         self.entity_id = entity_id
         self.barrier = barrier
         self.mp = mp
+        self.last_authoritative_mp = mp
+        self.max_mp = max_mp
+        self.mp_evidence = None
         self.cost = cost
         self.effect = effect
         self.status = 'pending'
@@ -56,11 +60,24 @@ class SelfEvasion:
             return self._result()
         if type(values) is not dict or any(not integer(k, 0, 13) or not integer(v, 0, 65535) for k, v in values.items()):
             raise ValueError('Invalid own stats')
+        if 13 in values and values[13] != self.max_mp:
+            self.status = 'conflict'
+            return self._result()
         if 11 in values:
             value = values[11]
-            if value == self.mp-self.cost:
+            previous = self.last_authoritative_mp
+            if value > self.max_mp:
+                self.status = 'conflict'
+            elif value >= previous:
+                # Absolute updates have no reason/transaction ID. Increases are
+                # authoritative state, never evidence of a skill debit.
+                self.last_authoritative_mp = value
+            elif not self.mp_observed and previous - value == self.cost:
                 self.mp_observed = True
-            elif value != self.mp or self.mp_observed:
+                self.mp_evidence = dict(before=previous, after=value, sequence=sequence)
+                self.last_authoritative_mp = value
+            else:
+                # Never infer a debit from net change or accept a second debit.
                 self.status = 'conflict'
         return self._result()
 

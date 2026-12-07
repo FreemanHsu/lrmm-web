@@ -329,6 +329,55 @@ class SelfEvasionSessionTests(unittest.IsolatedAsyncioTestCase):
         await self.effect()
         self.assertEqual(self.result()['status'], 'confirmed')
 
+    async def test_authoritative_growth_before_and_after_debit_keeps_three_proofs(self):
+        self.b.world['player']['stats'][11]=90
+        self.obj['expected']['mp']=90
+        await self.submit()
+        await self.mp(91)
+        self.assertEqual(self.result()['status'],'pending')
+        self.assertFalse(self.result()['mp_observed'])
+        self.assertFalse(self.aborted)
+        stats=self.b.world['player']['stats'][:];stats[11]=84
+        player=self.b.world['player']
+        await self.receive(struct.pack('<BB14HHB',0xbc,3,*stats,player['free_points'],player['budget']))
+        await self.mp(85)
+        self.assertTrue(self.result()['mp_observed'])
+        await self.alarm();await self.effect()
+        self.assertEqual(self.result()['status'],'confirmed')
+        self.assertEqual(self.result()['expected']['mp'],90)
+        self.assertEqual(len(self.writes),1)
+        self.assertFalse(self.aborted)
+
+    async def test_max_mp_change_cannot_create_debit_evidence(self):
+        await self.submit()
+        await self.receive(struct.pack('<BBBH',0xbd,3,13,101))
+        self.assertEqual(self.result()['status'],'conflict')
+        self.assertFalse(self.result()['mp_observed'])
+        self.assertTrue(self.aborted)
+
+    async def test_full_stats_max_change_plus_debit_conflicts(self):
+        await self.submit()
+        stats=self.b.world['player']['stats'][:];stats[11]=93;stats[13]=101
+        player=self.b.world['player']
+        await self.receive(struct.pack('<BB14HHB',0xbc,3,*stats,player['free_points'],player['budget']))
+        self.assertEqual(self.result()['status'],'conflict')
+        self.assertFalse(self.result()['mp_observed'])
+        self.assertTrue(self.aborted)
+
+    async def test_growth_without_exact_drop_does_not_confirm(self):
+        self.b.world['player']['stats'][11]=90;self.obj['expected']['mp']=90
+        await self.submit();await self.mp(91);await self.alarm();await self.effect()
+        self.assertEqual(self.result()['status'],'pending')
+        await self.expire()
+        self.assertEqual(self.result()['status'],'unconfirmed')
+        self.assertTrue(self.aborted)
+
+    async def test_growth_then_nonadjacent_net_cost_is_conflict(self):
+        self.b.world['player']['stats'][11]=90;self.obj['expected']['mp']=90
+        await self.submit();await self.mp(91);await self.mp(83)
+        self.assertEqual(self.result()['status'],'conflict')
+        self.assertFalse(self.result()['mp_observed'])
+
     async def test_mp_mismatch_conflicts_and_late_success_cannot_rewrite(self):
         await self.submit()
         await self.mp(92)

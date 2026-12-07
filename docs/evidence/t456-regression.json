@@ -1,0 +1,15 @@
+{
+  "python": {
+    "passed": 3722,
+    "seconds": 118.873,
+    "log": "var/t456-default-01.log"
+  },
+  "initial_default_complete": false,
+  "node_failure": "T207 old extracted dispatcher fixture lacked selfEvasion presentation stub (3/15 failed)",
+  "fix": "same inert presentation hooks as existing selfHeal; no production change",
+  "remaining_default_node_map_trajectory": "passed",
+  "remaining_log": "var/t456-remaining-node.log",
+  "resource_skips": false,
+  "targeted_final": 127,
+  "targeted_log": "var/t456-evasion-regression-02.log"
+}

@@ -1,0 +1,11 @@
+{"id": 3, "type": "phase", "epoch": 92, "bridge_ms": 2079254687.863083, "phase": "login", "retry": 0}
+{"id": 12, "type": "phase", "epoch": 92, "bridge_ms": 2079254746.9605, "phase": "characters", "retry": 0}
+{"id": 21, "type": "phase", "epoch": 92, "bridge_ms": 2079254874.615083, "phase": "selecting", "retry": 0}
+{"id": 30, "type": "phase", "epoch": 92, "bridge_ms": 2079254934.746291, "phase": "entering", "retry": 0}
+{"id": 56, "type": "phase", "epoch": 92, "bridge_ms": 2079255517.437041, "phase": "online", "retry": 0}
+{"id": 59, "type": "skill_operation", "epoch": 92, "bridge_ms": 2079255616.027416, "operation": {"kind": "self_evasion", "request_id": "c63a1dd9-7564-4946-8ad5-478ad532c28f", "skill": 1, "level": 1, "target": "self", "status": "pending", "expected": {"mp": 9, "cost": 7, "effect": 1}, "mp_observed": false, "success_observed": false, "effect_observed": false, "epoch": 92, "started_ms": 2079255615.957}}
+{"id": 60, "type": "skill_operation", "epoch": 92, "bridge_ms": 2079255616.824958, "operation": {"kind": "self_evasion", "request_id": "c63a1dd9-7564-4946-8ad5-478ad532c28f", "skill": 1, "level": 1, "target": "self", "status": "pending", "expected": {"mp": 9, "cost": 7, "effect": 1}, "mp_observed": false, "success_observed": false, "effect_observed": false, "epoch": 92, "started_ms": 2079255616.807541}}
+{"id": 84, "type": "skill_operation", "epoch": 92, "bridge_ms": 2079255740.217666, "operation": {"kind": "self_evasion", "request_id": "c63a1dd9-7564-4946-8ad5-478ad532c28f", "skill": 1, "level": 1, "target": "self", "status": "conflict", "expected": {"mp": 9, "cost": 7, "effect": 1}, "mp_observed": false, "success_observed": false, "effect_observed": false, "epoch": 92, "started_ms": 2079255616.807541}}
+{"id": 88, "type": "phase", "epoch": 92, "bridge_ms": 2079255740.876125, "phase": "reconnecting", "retry": 0}
+{"id": 91, "type": "phase", "epoch": 92, "bridge_ms": 2079255742.498875, "phase": "reconnecting", "retry": 1, "attempt": 1}
+{"id": 96, "type": "phase", "epoch": 93, "bridge_ms": 2079255813.856583, "phase": "offline", "retry": 1}

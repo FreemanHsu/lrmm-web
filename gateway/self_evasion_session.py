@@ -226,7 +226,7 @@ class SelfEvasionSession(SkillSession):
             from bridge import now
             started = now()
             pure = SelfEvasion(obj['request_id'], frozen['role']['entity_id'], self.skill_rx_seq,
-                              mp=obj['expected']['mp'], cost=frozen['profile']['mp_cost'],
+                              mp=obj['expected']['mp'], max_mp=frozen['role']['stats'][13], cost=frozen['profile']['mp_cost'],
                               effect=frozen['profile']['effect'])
             context = (self.epoch, self.client, self.world, self.client.zone)
             operation = dict(pure=pure, context=context, generation=self.entry_generation,
@@ -244,7 +244,7 @@ class SelfEvasionSession(SkillSession):
                 try:
                     self._evasion_selection(obj, frozen)
                     replacement = SelfEvasion(obj['request_id'], frozen['role']['entity_id'], self.skill_rx_seq,
-                        mp=obj['expected']['mp'], cost=frozen['profile']['mp_cost'], effect=frozen['profile']['effect'])
+                        mp=obj['expected']['mp'], max_mp=frozen['role']['stats'][13], cost=frozen['profile']['mp_cost'], effect=frozen['profile']['effect'])
                 except ValueError:
                     return False
                 operation['pure'] = self.skill_intent = replacement

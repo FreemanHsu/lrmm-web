@@ -435,3 +435,7 @@ T445提供 `cast_self_evasion(obj)`、`observe_evasion_effect(parsed45)`、`chec
 T446独立 `SelfEvasionUI(view)`，接口sync(state)/event(e)/clear()/paint()/busy；snapshot含world/evasion_capability，权威结果仍SSE skill_operation、world.skill_operation，模块只处理kind=self_evasion/匹配request。普通I面板挂 `#self-evasion-panel`，控件self-evasion-select/cast/cancel/status，先选择自己→明确7MP预览→取消零POST或确认一次。view.selfEvasionGate()由root给出其他操作门禁，禁止递归读取自己的busy；模块busy只自己预览/flight。HTTP迟到不得盖SSE终态，未知只读refresh一次不重发，epoch/generation/actor换代隔离，prior_session展示历史不复发，当前MP只服务器stats11。效果由world.skill_effects的complete和effects显示开始/结束；无权威剩余时间，不本地到期。root独占index.html/GameplayUI/LiveConnection/world-player/shared busy接线，T446不改这些文件。
 
 T444表现诊断：仅当前实际写锁后/本人匹配skill1成功99，发`self_evasion_visual {request_id,skill:1,level:1,zero_value:boolean}`；布尔只用于原无数字表现前提审查，不进收据、不替代三证，拒绝/他人/旧上下文不读取或输出尾数值。原成功输出初始化依据evidence/t444-evasion-success-value.json。普通UI不依赖诊断。
+
+## T456 回避术相邻MP证据修正
+
+原服自然增长与技能扣费共用BD03/index11绝对值，无事务/原因。发送前像expected.mp仍不可变，写前guard仍精确重验；发送屏障后私有游标跟随同值/增长，不构成成功证据。首次相邻权威值精确下降已审核cost7才锁存MP证据，之后增长不撤销；其余下降、第二次下降、超原maxMP或maxMP变化为冲突。仍须当前本人99成功与45开始三证，缺证超时未知，拒绝和旧epoch保持终态，不拿重连66倒填，不重发。私有mp_evidence保存before/after/receive sequence供恢复探针核验，公共HTTP字段不变。该策略不声称识别每条增长原因。T452-01原失败保持原样。

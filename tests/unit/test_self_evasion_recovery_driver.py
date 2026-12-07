@@ -80,6 +80,18 @@ class BoundaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.frames), 1)
         self.assertNotIn('FAKE', json.dumps(self.b.cut))
 
+    async def test_growth_waits_then_exact_adjacent_debit_cuts(self):
+        self.b.world['player']['stats'][11]=90;self.obj['expected']['mp']=90
+        await self.send();await self.mp(91)
+        self.assertIsNone(self.b.cut)
+        self.assertFalse(self.aborted)
+        with self.assertRaises(ConnectionResetError):await self.mp(84)
+        self.assertEqual(self.b.cut['mp_evidence']['before'],91)
+        self.assertEqual(self.b.cut['mp_evidence']['after'],84)
+        self.assertEqual(self.b.cut['stats'][11],84)
+        self.assertTrue(self.b.cut['operation']['mp_observed'])
+        self.assertEqual(self.b.cut['operation']['expected']['mp'],90)
+
     async def test_full_bc_can_supply_actual_mp_boundary(self):
         await self.send()
         stats = deepcopy(self.b.world['player']['stats'])

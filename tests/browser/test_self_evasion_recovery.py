@@ -118,6 +118,7 @@ class Probe(base.Probe):
     def __init__(self, *args, **kwargs):
         self.cast_sends = 0
         self.effect_observations = []
+        self.last_boundary_packet = None
         super().__init__(*args, **kwargs)
 
     def trace(self, direction, role, opcode, size):
@@ -153,6 +154,7 @@ class Probe(base.Probe):
     def fail_boundary(self, reason, operation=None):
         self.armed = self.desired = False
         self.boundary_failure = dict(reason=reason, epoch=self.epoch,
+                                     packet=deepcopy(self.last_boundary_packet),
                                      operation=deepcopy(operation['result']) if operation else None)
         try:
             self.checkpoint()
@@ -168,12 +170,17 @@ class Probe(base.Probe):
                     and operation['result']['request_id'] == self.intent['request_id'])
         if watching and not eligible:
             self.fail_boundary('Pending cast context lost before boundary', operation)
+        if watching:
+            self.last_boundary_packet = dict(opcode=body[0], received_ms=received,
+                mp_before=self.world['player']['stats'][11])
         try:
             await base.StandaloneBridge.on_packet(self, body, received)
         except (ValueError, IndexError):
             if watching:
                 self.fail_boundary('Invalid packet before requested boundary', operation)
             raise
+        if watching:
+            self.last_boundary_packet['mp_after'] = self.world['player']['stats'][11]
         if body[0] in (0x66, 0x45) and self.world and self.world.get('skill_effects'):
             self.effect_observations.append(dict(opcode=body[0], epoch=self.epoch, received_ms=received,
                 state=deepcopy(self.world['skill_effects'])))
@@ -186,7 +193,10 @@ class Probe(base.Probe):
         if not receipt['mp_observed']:
             return
         if not (body[0] in (0xBD, 0xBC) and self.cast_sends == 1
-                and self.world['player']['stats'][11] == self.intent['expected']['mp'] - 7
+                and operation['pure'].mp_evidence is not None
+                and operation['pure'].mp_evidence['before'] - operation['pure'].mp_evidence['after'] == 7
+                and operation['pure'].mp_evidence['sequence'] == self.skill_rx_seq
+                and self.world['player']['stats'][11] == operation['pure'].mp_evidence['after']
                 and not (receipt['success_observed'] and receipt['effect_observed'])):
             self.fail_boundary('No exact applied partial MP boundary', operation)
         try:
@@ -197,6 +207,7 @@ class Probe(base.Probe):
         self.cut = dict(epoch=self.epoch, entry_generation=self.entry_generation, opcode=body[0],
                         received_ms=received, operation=receipt, stats=deepcopy(self.world['player']['stats']),
                         effects=current_effects, cast_sends=self.cast_sends,
+                        mp_evidence=deepcopy(operation['pure'].mp_evidence),
                         boundary='post_production_apply_before_next_buffered_frame')
         try:
             if self.output:
@@ -368,6 +379,11 @@ async def main(argv=None):
     finally:
         if bridge:
             await cleanup_owned(bridge, report, record)
+            report['single_send_budget_verified'] = (bridge.cast_sends <= 1
+                and bridge.zone_sends.get('152', 0) == bridge.cast_sends
+                and set(bridge.zone_sends) <= {'105', '152'})
+            if not report['single_send_budget_verified']:
+                report['status'] = 'failed'
             try:
                 verify_final_budget(bridge)
                 report['final_budget_verified'] = True

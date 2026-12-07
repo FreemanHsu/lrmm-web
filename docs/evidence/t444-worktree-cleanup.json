@@ -1,0 +1,218 @@
+{
+  "rows": [
+    {
+      "task": "T446",
+      "path": "/Users/jun/.codex/worktrees/t446/lrmm-web",
+      "branch": "codex/t446-self-evasion-ui",
+      "original": "d4d12ea17b0c67e71204f1e83084dc808e7f9db3",
+      "integrated": "6e24a768583b591e4343a17d47d4725abcc25cb4",
+      "stopped": true,
+      "accepted_scope": "T451 normal cast/UI/presentation and T454 offline audio; recovery remains pending",
+      "full_binary_patch_equal": true,
+      "clean": true,
+      "archived_files": {},
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T447",
+      "path": "/Users/jun/.codex/worktrees/t447/lrmm-web",
+      "branch": "codex/t447-evasion-presentation",
+      "original": "00a6019a99ced89214134d18c6de417b4c2facc6",
+      "integrated": "0a9d267c28adc2dbae840c5515b279d9e0adace9",
+      "stopped": true,
+      "accepted_scope": "T451 normal cast/UI/presentation and T454 offline audio; recovery remains pending",
+      "full_binary_patch_equal": true,
+      "clean": true,
+      "archived_files": {
+        "var/t447-evasion/assets/0088.wav": {
+          "size": 123040,
+          "sha256": "076a03932244b78d123afdbcc84b1e45890dc8fd2ef3cb9a01005037e1232f93"
+        },
+        "var/t447-evasion/assets/evasion-assets.js": {
+          "size": 2676866,
+          "sha256": "8d768d4b2eeb87568fe168e7db8ce3815fea30bddbf74f8c4b335a86059e44d0"
+        }
+      },
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T449",
+      "path": "/Users/jun/.codex/worktrees/t449/lrmm-web",
+      "branch": "codex/t449-evasion-renderer",
+      "original": "fedce64cfbe96998a8715bcc2635017f3f77b7c0",
+      "integrated": "c28b02dca8005ed8d07e0a473206c06a422cd0c3",
+      "stopped": true,
+      "accepted_scope": "T451 normal cast/UI/presentation and T454 offline audio; recovery remains pending",
+      "full_binary_patch_equal": true,
+      "clean": true,
+      "archived_files": {},
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T450",
+      "path": "/Users/jun/.codex/worktrees/t450/lrmm-web",
+      "branch": "codex/t450-evasion-browser",
+      "original": "0cfdee70e1d4589cd0ab3b89f46520434e13baf0",
+      "integrated": "b373865d78dd3c2050f4bba6cfdd695fb66748af",
+      "stopped": true,
+      "accepted_scope": "T451 normal cast/UI/presentation and T454 offline audio; recovery remains pending",
+      "full_binary_patch_equal": true,
+      "clean": true,
+      "archived_files": {
+        "var/t450-offline-01/01-normal-i-preview.png": {
+          "size": 103774,
+          "sha256": "915f560030afd35f3390c04be6862a848a96814b87b55007395d76ed50e83f03"
+        },
+        "var/t450-offline-01/failure.png": {
+          "size": 128708,
+          "sha256": "8da7291151746f4b9772d385dacff07c71852b5dc63cf48257aaf0663f2fdb0d"
+        },
+        "var/t450-offline-01/report.json": {
+          "size": 24279,
+          "sha256": "154076b1cc7a4b5a18b19b581464b0033b44f65d1f44f5e711e439db86d09b5a"
+        },
+        "var/t450-offline-01/test-source.py": {
+          "size": 24590,
+          "sha256": "4958865d0f6ab1d3f2bb4fc2f4ebcc86801ce002fcd2d68aa730c2b8ff97cb2d"
+        },
+        "var/t450-offline-02/01-normal-i-preview.png": {
+          "size": 103774,
+          "sha256": "915f560030afd35f3390c04be6862a848a96814b87b55007395d76ed50e83f03"
+        },
+        "var/t450-offline-02/02-three-observations-active.png": {
+          "size": 119006,
+          "sha256": "7d4601ddeab2cdba75f240788546b26482ce4c7be175fc97dec6bff82b199da3"
+        },
+        "var/t450-offline-02/03-authoritative-effect-ended.png": {
+          "size": 116523,
+          "sha256": "acaae8f39f5993d6a9db3fd9f215968d474793130c5e31fdc2d0da7fa6d2a7b3"
+        },
+        "var/t450-offline-02/04-unknown-locked-readonly-refresh.png": {
+          "size": 116487,
+          "sha256": "8a97fc3a22ba9877a499e378393871c194fc8f0e09a1059ed1dae76132df6366"
+        },
+        "var/t450-offline-02/05-new-entry-history-only.png": {
+          "size": 113671,
+          "sha256": "6aaecd969240c38692d18907f804b802ff09489cbc5d6b7b613090a59527cde5"
+        },
+        "var/t450-offline-02/06-narrow-normal-preview.png": {
+          "size": 124984,
+          "sha256": "64ab9e54e1bc4d19cdd77c82c43a3922427587f1fa1ece5d84dfefb161b144e3"
+        },
+        "var/t450-offline-02/report.json": {
+          "size": 35089,
+          "sha256": "b8ee14b5ecb52f1654c19852a131a7abe49b3abae1279c7a15f6573eccf16c27"
+        },
+        "var/t450-offline-02/test-source.py": {
+          "size": 24821,
+          "sha256": "df5400890db9235df38e36af8ead023dffbba5334cef1e46af27dfc8b66ba6aa"
+        },
+        "var/t450-offline-03/01-normal-i-preview.png": {
+          "size": 103774,
+          "sha256": "915f560030afd35f3390c04be6862a848a96814b87b55007395d76ed50e83f03"
+        },
+        "var/t450-offline-03/02-three-observations-active.png": {
+          "size": 123659,
+          "sha256": "b6697cb4c94c13b01118de2edd6d1e4f8f45ac730d1439e063c28d2f0512f951"
+        },
+        "var/t450-offline-03/03-authoritative-effect-ended.png": {
+          "size": 121141,
+          "sha256": "b8d02825f3b95b67732eeafa598b20b3b4276c0a8d7019664489f88e53f3e27e"
+        },
+        "var/t450-offline-03/04-unknown-locked-readonly-refresh.png": {
+          "size": 116487,
+          "sha256": "8a97fc3a22ba9877a499e378393871c194fc8f0e09a1059ed1dae76132df6366"
+        },
+        "var/t450-offline-03/05-new-entry-history-only.png": {
+          "size": 113671,
+          "sha256": "6aaecd969240c38692d18907f804b802ff09489cbc5d6b7b613090a59527cde5"
+        },
+        "var/t450-offline-03/06-narrow-normal-preview.png": {
+          "size": 124984,
+          "sha256": "64ab9e54e1bc4d19cdd77c82c43a3922427587f1fa1ece5d84dfefb161b144e3"
+        },
+        "var/t450-offline-03/report.json": {
+          "size": 35052,
+          "sha256": "dff77135f1a107d5869b3cbc38814791c8959d997fb97062d77f6e953225da1b"
+        },
+        "var/t450-offline-03/test-source.py": {
+          "size": 24841,
+          "sha256": "1f2da67ca0fdd0a8ef5c78f78d8b29ce1423aa9baf207d7f4ddee6a82201cd98"
+        },
+        "var/t450-offline-evidence.tar.gz": {
+          "size": 1593964,
+          "sha256": "f42cd86f1c768613d1a03a078a019e2a56013005f3850f7bad2be01017658cc9"
+        }
+      },
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T451",
+      "path": "/Users/jun/.codex/worktrees/t451/lrmm-web",
+      "branch": "codex/t451-evasion-live",
+      "original": "ea89e4a85181649ed359b9e40892b9b75ee0437e",
+      "integrated": "4f2b047aea3a2faa4561265f1d61d39798e4444f",
+      "stopped": true,
+      "accepted_scope": "T451 normal cast/UI/presentation and T454 offline audio; recovery remains pending",
+      "full_binary_patch_equal": true,
+      "clean": true,
+      "archived_files": {},
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T454",
+      "path": "/Users/jun/.codex/worktrees/t454/lrmm-web",
+      "branch": "codex/t454-evasion-audio",
+      "original": "23bf913a00ebea975ffe6b37d2e2c1d8d1a15a1f",
+      "integrated": "3f6b5bf5d61be98d73162c82c8c3e25b5459825f",
+      "stopped": true,
+      "accepted_scope": "T451 normal cast/UI/presentation and T454 offline audio; recovery remains pending",
+      "full_binary_patch_equal": true,
+      "clean": true,
+      "archived_files": {
+        "var/t454-audio-01/fixture-source.py": {
+          "size": 26142,
+          "sha256": "70861af8d6a6e9a4f992497ac82673f440ed4689adb22a65dfcc429f45eb7dfc"
+        },
+        "var/t454-audio-01/report.json": {
+          "size": 32523,
+          "sha256": "3db21c0fd4553b5382203afb7f8572d485fb7c78ec77fc6b2a4a13b507b3813d"
+        },
+        "var/t454-audio-01/test-source.py": {
+          "size": 18476,
+          "sha256": "58a279adb6722c69e959ad8398e3f2f59024b0147d5acaf0a3da083274bfd48e"
+        },
+        "var/t454-audio-02/fixture-source.py": {
+          "size": 26142,
+          "sha256": "70861af8d6a6e9a4f992497ac82673f440ed4689adb22a65dfcc429f45eb7dfc"
+        },
+        "var/t454-audio-02/report.json": {
+          "size": 39771,
+          "sha256": "7f888f8d32408693b821fdc8fa41ddf198c30b1ba4788138f0dfad5e9f9dab53"
+        },
+        "var/t454-audio-02/test-source.py": {
+          "size": 18507,
+          "sha256": "caed2838e2b70535b02188a5aeb116015e1d82e755a766329f8a0db79e3f270a"
+        }
+      },
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "retained": [
+    "main",
+    "codex/1707-complete-client",
+    "codex/t441-evasion-effects",
+    "codex/t445-self-evasion-session",
+    "codex/t452-evasion-recovery"
+  ],
+  "complete": true,
+  "bundle": "var/milestone-archives/t444/cleanup/accepted-task-branches.bundle",
+  "bundle_verified": true,
+  "bundle_sha256": "35395b9493c1a70f982877dfafc3a3c8e2481077109b9d6565b7a1bc99dfb7a8"
+}
