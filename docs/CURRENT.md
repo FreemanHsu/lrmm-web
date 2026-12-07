@@ -32,8 +32,10 @@ T555 /Users/jun/.codex/worktrees/t555/lrmm-web、codex/t555-service-npc-appearan
 
 T556 /Users/jun/.codex/worktrees/t556/lrmm-web、codex/t556-service-npc-browser：e33991b→e06b942已集成，agent停工。root10单元0.013s和实际离线Chrome01通过：84/90分别324/450次生产绘制、12原帧RGBA/锚点/时钟匹配，227来源/42Git源及两截图根核；browser/staticserver均关闭，evidence/t556-root-verification.json。纯offline/synthetic，未实服；保留树及独有var/t556-unit-01待本里程碑统一清理。
 
-T557 /Users/jun/.codex/worktrees/t557/lrmm-web、codex/t557-service-npc-live：基线1148754，活跃。仅新tests/browser/test_service_npc_live.py、tests/unit/test_service_npc_live_driver.py、tasks/T557-service-npc-live.md。准备真实正常UI单次登录slot2/正常鼠标拖动相机看84/90/刷新零POST/正常退出；root执行。预计fresh156→157→158，当前仍156未执行。不移动、不打开服务或经济操作；复用T552实际75及T553恢复，不重复已验流程。
+T557 /Users/jun/.codex/worktrees/t557/lrmm-web、codex/t557-service-npc-live：88bd08d→8ba11f2已集成，agent停工。root8离线专项0.166s通过，真实正常UI仅login/select/logout及鼠标相机拖动，保护完整资产/零移动经济/正常清理。准备root独占fresh156→157→158检查NPC84/90及刷新；当前仍156未执行，真实操作记录var/t557-root-lease.json（开始时创建）。
 
-T558 /Users/jun/.codex/worktrees/t558/lrmm-web、codex/t558-quest-playable-entry：基线a12b5c1，活跃。有限只读定位当前角色可做的一条真实任务领取→进度→提交流程，复用43/42已证字段与已有任务逻辑研究；仅任务单/精选来源证据，必要有限提取工具先说明。无网络/游戏/浏览器/SQL/共享缓存权，不把383初始奖励冒充完整任务。
+T558 /Users/jun/.codex/worktrees/t558/lrmm-web、codex/t558-quest-playable-entry：a3f8fb1→7a6808d已集成，agent停工，root重新运行有限提取工具与47568B源证逐字相同。选定任务1「传说的序章」057 NPC210德比→003三怪掉落物品354/355/356→返回12提交；脚本不扣珠、不实际发3000GP（原文保留），实际状态/隐藏switch仍服务器决定。当前部署/实服任务未验，不把静态来源当运行成功。无独有var，待里程碑清理。
 
-每里程碑核停止/完整binary patch等价及精确独有提交/无独有未存成果，归档必要var和verified Git bundle后清树/临时分支/附件；保留main、root、活跃/待验/用户分支。T552已清，evidence/t552-worktree-cleanup；T553/T554已清，见evidence/t553-554-worktree-cleanup；当前保留root、待验T555及待清T556及活跃T557/T558树，不重建旧树，不推送或重写历史。
+T559 /Users/jun/.codex/worktrees/t559/lrmm-web、codex/t559-map003-playable：基线4c57d7a，活跃。按任务1玩家路径接003原地图构建，独占tools/build_world.py/map_registered_regions.py/map-registered-regions.json/build_playable_maps.py及新003专项/任务/源证。只写自身var/t559-assets，复用既有解析/region/metadata机制；无web/网关/root缓存及真实操作权。root后续接网页路由、正常缓存及实服入图，不宣称未验支持。已协调扩大8个既有map测试文件的集合兼容更新，旧四图断言保留；gateway map_collision manifestSHA和web map-collision白名单由root后续统一更新。
+
+每里程碑核停止/完整binary patch等价及精确独有提交/无独有未存成果，归档必要var和verified Git bundle后清树/临时分支/附件；保留main、root、活跃/待验/用户分支。T552已清，evidence/t552-worktree-cleanup；T553/T554已清，见evidence/t553-554-worktree-cleanup；当前保留root、待验T555及待清T556/T558、待验T557及活跃T559树，不重建旧树，不推送或重写历史。
