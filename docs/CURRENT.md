@@ -3,7 +3,7 @@
 完整复现1707原客户端，交付可长期使用的猎人MM网页客户端。整体未完成，不报百分比。PROGRESS为历史入口，FEATURES为范围矩阵，CONTRACTS为公共约定；前序CURRENT历史已移tasks/T254-260-current-history.md。
 
 ## 仓库和运行状态
-- /Users/jun/Repos/lrmm-web，分支codex/1707-complete-client，无remote/适用AGENTS；最近工具冻结23bc840，当前变更以git为准，不覆盖旧提交/用户改动。
+- /Users/jun/Repos/lrmm-web，分支codex/1707-complete-client，无remote/适用AGENTS；选中字段SQL工具冻结23bc840，当前变更以git为准，不覆盖旧提交/用户改动。
 - 自有网关PID54500/session46490，cwd本仓库，127.0.0.1:18800；加载3041bb8fa927e84d8a9a4b8fd8fdd681b5a4ab6a，之后仅修改工具/测试/研究/记录，未重启。
 - 最新实际GET为2026-12-07T02:02:58.479148Z（evidence/t254-final-offline-01.json），并与T250-04二十次只读GET一致：offline6/retry0/connectedfalse/readyfalse/worldnull；last_close epoch5 complete=true，roles login+manager+zone。新的真实操作前仍须刷新核验。
 - root为T264诊断继续保留console/账号离线保护权：uid1/slot1角色1707120701仍offline6/close5；本次无游戏登录或资产动作，结束条件为有限读取并退出console/记录失败。没有agent实服/SQL/console/进程权限。
@@ -25,7 +25,7 @@
 - T250-01/02第4长输入超时；T261分段后03前10查询完成且正常退出，第11 SQL完成code0后logout超时，23次offline不变。三个失败原报告保留，局部rows未发布，不是保存验收通过。T195有第11会话同类记录，减少会话曾通过；节流只是候选解释。
 - T250-04工具23bc840/loaded3041，源digest bc7005b15ae316bbe8bbbadfc0ba70d132a6c05756beeaa1d3970a2dcba51a1b；9SELECT/20离线采样完成，selected_fields_match=true。evidence/t250-starter-reward-save-04.json SHA5b2ab1911e4619aec3187aaee767fb0ce79f5b10fbe0178c2e1d3135bd25745e，结束02:00:20 UTC。root核279源及实际归档字段，T263独立复核接受。原始SQL行/姓名判等位未归档，不能独立重放它们；宠名/部分基础字段/永久wire身份/其他时效/保存原子性仍未知。
 - T258已root验收有限静态链：四原源/22窗口/8935B、六SHA、12tests通过；精确收费仍缺实际libm/libgcc与FPU依据，所有模型exact_target_fee_verified=false，未接9F。
-- 最新默认2006Python（34.791秒）+全部JS通过、无资源跳过，var/t258-260-integrated-default-01.log；45项定向另过。T261定向57项、T262最终定向59项通过；当前T265编辑未纳入该默认回归。
+- 最新默认2088Python（37.876秒）+全部配置JS通过、无资源跳过，var/t264-269-integrated-default-01.log；包含T264最新33项、T266最终36项及T265代码。T267实际离线Chrome独立通过。
 
 ## 活跃任务和下一步
 - root：T254首次奖励、被动重登、选中存档字段这一限定闭环验收完成；F07仍部分支持，合法重复/部分失败/长时效/实际复活等范围保留。永久禁止重跑首次领取工具。

@@ -27,6 +27,7 @@ MAX_BYTES = 2 * 1024 * 1024
 GUEST = r'''
 import sys
 sys.stdout.write('T264_RESULT\n')
+sys.stdout.write('T264_VERSION\t%d\t%d\t%d\n' % sys.version_info[:3])
 if 'posix' not in sys.builtin_module_names:
  sys.stdout.write('T264_GAP:posix_builtin\n');sys.exit(1)
 import posix as os
@@ -39,6 +40,14 @@ def mark(check):
  active_check=check
 def need(ok,check):
  if not ok:raise Rejected(check)
+def ordinal_for(path):
+ if path==paths[0]:return 0
+ if path==paths[1]:return 1
+ return -1
+def exception_kind(error):
+ for cls,label in ((AssertionError,'AssertionError'),(AttributeError,'AttributeError'),(NameError,'NameError'),(TypeError,'TypeError'),(OSError,'OSError'),(IOError,'IOError'),(ValueError,'ValueError')):
+  if isinstance(error,cls):return label
+ return 'other'
 def read(path,limit):
  f=open(path,'rb')
  try:data=f.read(limit+1)
@@ -147,7 +156,7 @@ try:
   except OSError:continue
   need(exe not in [p+' (deleted)' for p in paths],'process_discovery')
   if exe not in paths:continue
-  ordinal=paths.index(exe)
+  ordinal=ordinal_for(exe)
   need(exe not in targets,'process_discovery')
   stage='exe_initial'
   ident=identity(pid);image=fingerprint('/proc/'+pid+'/exe',2)
@@ -157,7 +166,7 @@ try:
  need(sorted(targets.keys())==sorted(paths),'process_discovery')
  before={};libraries={}
  for path in paths:
-  ordinal=paths.index(path);lib='none';stage='maps_initial'
+  ordinal=ordinal_for(path);lib='none';stage='maps_initial'
   pid,ident,image=targets[path]
   need(identity(pid)==ident,'stability')
   maps=mappings(pid);before[pid]=maps
@@ -168,7 +177,7 @@ try:
   libraries[pid]=libs
  # All first observations finish before any final observations begin.
  for path in paths:
-  ordinal=paths.index(path);lib='none';stage='exe_final'
+  ordinal=ordinal_for(path);lib='none';stage='exe_final'
   pid,ident,image=targets[path]
   need(identity(pid)==ident and fingerprint('/proc/'+pid+'/exe',2)==image,'stability')
   stage='maps_final';lib='none'
@@ -185,14 +194,15 @@ try:
   pid,ident,image=targets[path]
   rows.append('T264_PROCESS\t%s\t%s\t%s\t%s' % (pid,path,ident[1],image[1]))
   for kind in ['libm','libgcc_s']:
-   lib=libraries[pid][kind]
-   rows.append('T264_LIBRARY\t%s\t%s\t%s\t%s\t%s\t%s' % (pid,kind,before[pid][kind][0],lib[0],lib[1],lib[2]))
+   entry=libraries[pid][kind]
+   rows.append('T264_LIBRARY\t%s\t%s\t%s\t%s\t%s\t%s' % (pid,kind,before[pid][kind][0],entry[0],entry[1],entry[2]))
  sys.stdout.write('\n'.join(rows)+'\nT264_IDENTITY_STABLE\n')
 except Rejected:
  check=sys.exc_info()[1].args[0]
- sys.stdout.write('T264_FAILURE\t%s\t%s\t%s\t%s\n' % (stage,check,ordinal,lib));sys.exit(1)
+ sys.stdout.write('T264_FAILURE\t%s\t%s\t%s\t%s\tnone\n' % (stage,check,ordinal,lib));sys.exit(1)
 except Exception:
- sys.stdout.write('T264_FAILURE\t%s\t%s\t%s\t%s\n' % (stage,active_check,ordinal,lib));sys.exit(1)
+ kind=exception_kind(sys.exc_info()[1])
+ sys.stdout.write('T264_FAILURE\t%s\t%s\t%s\t%s\t%s\n' % (stage,active_check,ordinal,lib,kind));sys.exit(1)
 '''
 
 
@@ -202,14 +212,25 @@ GUEST_CHECKS = {
     'process_discovery', 'process_identity', 'exe_hash', 'read_bound', 'file_stat', 'elf_header',
     'sha256', 'maps_parse', 'maps_device_inode', 'library_cardinality', 'stability', 'publication'}
 
+GUEST_EXCEPTION_KINDS = {'none', 'AssertionError', 'AttributeError', 'NameError', 'TypeError',
+                         'OSError', 'IOError', 'ValueError', 'other'}
+
+
+def checked_guest_version(value):
+    if (type(value) is not list or len(value) != 3
+            or not all(type(n) is int and 0 <= n <= 255 for n in value)):
+        raise ValueError('Guest version shape')
+    return list(value)
+
 
 def checked_guest_diagnostic(value):
-    if type(value) is not dict or set(value) != {'stage', 'check', 'target_ordinal', 'library_kind'}:
+    if type(value) is not dict or set(value) != {'stage', 'check', 'target_ordinal', 'library_kind', 'exception_kind'}:
         raise ValueError('Guest diagnostic shape')
     if (type(value['stage']) is not str or value['stage'] not in GUEST_STAGES
             or type(value['check']) is not str or value['check'] not in GUEST_CHECKS
             or type(value['target_ordinal']) is not int or value['target_ordinal'] not in (-1, 0, 1)
-            or type(value['library_kind']) is not str or value['library_kind'] not in ('none', 'libm', 'libgcc_s')):
+            or type(value['library_kind']) is not str or value['library_kind'] not in ('none', 'libm', 'libgcc_s')
+            or type(value['exception_kind']) is not str or value['exception_kind'] not in GUEST_EXCEPTION_KINDS):
         raise ValueError('Guest diagnostic enum')
     return dict(value)
 
@@ -229,6 +250,7 @@ def remote_main(p):
     shell = r'\[root@[^\r\n]+# '
     reply = {}
     guest_diagnostic = None
+    guest_version = None
 
     class Refused(Exception):
         pass
@@ -322,17 +344,25 @@ def remote_main(p):
         if len(match) != 1:
             raise Refused('invalid_probe_reply')
         body, code = match[0]
+        version_line, separator, body = body.replace('\r\n', '\n').partition('\n')
+        version = re.fullmatch(r'T264_VERSION\t([0-9]{1,3})\t([0-9]{1,3})\t([0-9]{1,3})', version_line)
+        if not separator or version is None:
+            raise Refused('invalid_probe_reply')
+        try:
+            guest_version = checked_guest_version([int(n) for n in version.groups()])
+        except ValueError:
+            raise Refused('invalid_probe_reply')
         if body.strip() == 'T264_GAP:posix_builtin':
             raise Refused('guest_posix_builtin_missing')
         if body.strip() == 'T264_GAP:posix_popen':
             raise Refused('guest_posix_popen_missing')
         if code != '0':
-            failure = re.fullmatch(r'T264_FAILURE\t([a-z_]+)\t([a-z0-9_]+)\t(-1|0|1)\t(none|libm|libgcc_s)\r?\n?', body)
+            failure = re.fullmatch(r'T264_FAILURE\t([a-z_]+)\t([a-z0-9_]+)\t(-1|0|1)\t(none|libm|libgcc_s)\t([A-Za-z]+)\r?\n?', body)
             if failure is None:
                 raise Refused('invalid_probe_reply')
             try:
                 guest_diagnostic = checked_guest_diagnostic(dict(stage=failure[1], check=failure[2],
-                    target_ordinal=int(failure[3]), library_kind=failure[4]))
+                    target_ordinal=int(failure[3]), library_kind=failure[4], exception_kind=failure[5]))
             except ValueError:
                 raise Refused('invalid_probe_reply')
             raise Refused('identity_rejected')
@@ -356,6 +386,8 @@ def remote_main(p):
             except Exception:
                 pass
         p.clear()
+    if guest_version is not None:
+        reply['guest_python_version'] = guest_version
     reply.update(read_only=True, console_logged_in=logged_in, console_logged_out=logged_out,
                  failure_stage=stage, probe_dispatched=dispatched, received_bytes=received)
     print(json.dumps(reply))
@@ -372,11 +404,15 @@ STAGES = {'connect', 'initial_prompt', 'password_prompt', 'login', 'capabilities
 def checked_reply(reply):
     keys = {'read_only', 'console_logged_in', 'console_logged_out', 'failure_stage',
             'probe_dispatched', 'received_bytes'}
-    require(type(reply) is dict and set(reply) in (keys | {'records'}, keys | {'error'}, keys | {'error', 'guest_diagnostic'}), 'Reply shape')
+    require(type(reply) is dict and set(reply) in (keys | {'records', 'guest_python_version'}, keys | {'error'},
+            keys | {'error', 'guest_python_version'}, keys | {'error', 'guest_diagnostic', 'guest_python_version'}), 'Reply shape')
     require(reply['read_only'] is True and reply['failure_stage'] in STAGES, 'Reply stage')
     require(all(type(reply[k]) is bool for k in ('console_logged_in', 'console_logged_out', 'probe_dispatched')), 'Reply flags')
     require(type(reply['received_bytes']) is int and 0 <= reply['received_bytes'] <= MAX_BYTES + 16384, 'Reply bytes')
     require(not reply['console_logged_out'] or reply['console_logged_in'], 'Logout ownership')
+    if 'guest_python_version' in reply:
+        require(reply['console_logged_out'] and reply['probe_dispatched'] and reply['failure_stage'] == 'result', 'Version context')
+        checked_guest_version(reply['guest_python_version'])
     if 'error' in reply:
         require(type(reply['error']) is str and reply['error'] in ERRORS, 'Reply error')
         if 'guest_diagnostic' in reply:
@@ -397,7 +433,9 @@ def run_console(credentials):
                 for v in payload.values()), 'Credential shape')
     try:
         script = ('GUEST=' + repr(GUEST) + '\nGUEST_STAGES=' + repr(GUEST_STAGES)
-                  + '\nGUEST_CHECKS=' + repr(GUEST_CHECKS) + '\n'
+                  + '\nGUEST_CHECKS=' + repr(GUEST_CHECKS)
+                  + '\nGUEST_EXCEPTION_KINDS=' + repr(GUEST_EXCEPTION_KINDS) + '\n'
+                  + pyinspect.getsource(checked_guest_version) + '\n'
                   + pyinspect.getsource(checked_guest_diagnostic) + '\n' + pyinspect.getsource(remote_main)) + '\nremote_main(' + repr(payload) + ')\n'
         process = subprocess.run(['ssh', '-o', 'BatchMode=yes', 'mini', 'python3', '-B', '-S', '-'],
                                  input=script, text=True, capture_output=True, timeout=50)

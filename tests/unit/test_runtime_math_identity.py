@@ -32,6 +32,10 @@ def header(kind=3):
     return bytes(data)
 
 
+def version_line():
+    return 'T264_VERSION\t%d\t%d\t%d' % sys.version_info[:3]
+
+
 def records():
     rows = []
     for pid, path in zip(('555', '666'), check.ZONE_PATHS):
@@ -43,7 +47,8 @@ def records():
 
 def reply():
     return dict(records=records(), read_only=True, console_logged_in=True, console_logged_out=True,
-                failure_stage='result', probe_dispatched=True, received_bytes=1500)
+                failure_stage='result', probe_dispatched=True, received_bytes=1500,
+                guest_python_version=list(sys.version_info[:3]))
 
 
 class GuestFS:
@@ -91,7 +96,7 @@ class GuestFS:
         stream.close = lambda: None
         return stream
 
-    def run(self):
+    def run(self, source=None, extra_globals=None):
         output = io.StringIO()
         fake = types.ModuleType('posix')
         fake.listdir = lambda p: ['555', '666', '777', 'self'] if p == '/proc' else self.fail()
@@ -106,7 +111,7 @@ class GuestFS:
             try:
                 # Fake file reads return Python 2 byte strings (Python 3 str);
                 # guest functions themselves execute unchanged.
-                exec(check.GUEST, {})
+                exec(check.GUEST if source is None else source, dict(extra_globals or {}))
             except SystemExit as exc:
                 self.exit_code = exc.code
             else:
@@ -119,12 +124,13 @@ class GuestTests(unittest.TestCase):
         out = fs.run()
         self.assertEqual(fs.exit_code, 1)
         lines = out.splitlines()
-        self.assertEqual(len(lines), 2)
+        self.assertEqual(len(lines), 3)
         self.assertEqual(lines[0], 'T264_RESULT')
-        fields = lines[1].split('\t')
+        self.assertEqual(lines[1], version_line())
+        fields = lines[2].split('\t')
         self.assertEqual(fields[0], 'T264_FAILURE')
-        self.assertEqual(len(fields), 5)
-        diagnostic = dict(stage=fields[1], check=fields[2], target_ordinal=int(fields[3]), library_kind=fields[4])
+        self.assertEqual(len(fields), 6)
+        diagnostic = dict(stage=fields[1], check=fields[2], target_ordinal=int(fields[3]), library_kind=fields[4], exception_kind=fields[5])
         check.checked_guest_diagnostic(diagnostic)
         return diagnostic
 
@@ -132,8 +138,8 @@ class GuestTests(unittest.TestCase):
         fs = GuestFS()
         out = fs.run()
         self.assertEqual(fs.exit_code, 0)
-        self.assertEqual(out.splitlines(), ['T264_RESULT'] + records())
-        self.assertEqual([p['pid'] for p in check.validate_records(out.splitlines()[1:])], [555, 666])
+        self.assertEqual(out.splitlines(), ['T264_RESULT', version_line()] + records())
+        self.assertEqual([p['pid'] for p in check.validate_records(out.splitlines()[2:])], [555, 666])
         self.assertFalse(any('777' in p or 'cmdline' in p or 'environ' in p for p in fs.reads))
         self.assertEqual(len(fs.calls), 12)
 
@@ -197,6 +203,46 @@ class GuestTests(unittest.TestCase):
             self.assert_rejected(fs)
             self.assertFalse(any('/guest' in command for command in fs.calls))
 
+    def test_legacy_tuple_without_index_completes_guest(self):
+        class LegacyTuple(tuple):
+            def __getattribute__(self, name):
+                if name == 'index': raise AttributeError('tuple has no index')
+                return tuple.__getattribute__(self, name)
+        paths = LegacyTuple(check.ZONE_PATHS)
+        with self.assertRaises(AttributeError): paths.index(check.ZONE_PATHS[0])
+        declaration = "paths=('/root/mm2/server/zs1/ZoneServer','/root/mm2/server/zs2/ZoneServer')"
+        self.assertEqual(check.GUEST.count(declaration), 1)
+        source = check.GUEST.replace(declaration, 'paths=legacy_paths', 1)
+        fs = GuestFS()
+        out = fs.run(source, {'legacy_paths': paths})
+        self.assertEqual(fs.exit_code, 0)
+        self.assertEqual(out.splitlines(), ['T264_RESULT', version_line()] + records())
+
+    def test_guest_legacy_syntax_and_builtin_surface(self):
+        tree = ast.parse(check.GUEST)
+        # Syntax introduced after Python 2.4 must not enter the guest string.
+        forbidden = (ast.IfExp, ast.With, ast.AsyncWith, ast.AsyncFor, ast.AsyncFunctionDef,
+                     ast.AnnAssign, ast.NamedExpr, ast.JoinedStr, ast.Set, ast.SetComp,
+                     ast.DictComp, ast.Nonlocal, ast.Raise)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Raise):
+                self.assertIsNone(node.cause)
+                continue
+            self.assertNotIsInstance(node, forbidden)
+            if isinstance(node, ast.Try):
+                # Combined try/except/finally syntax arrived in Python 2.5.
+                self.assertFalse(node.handlers and node.finalbody)
+            if isinstance(node, ast.ExceptHandler): self.assertIsNone(node.name)
+        attributes = {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
+        self.assertEqual(attributes, {
+            'append', 'args', 'builtin_module_names', 'close', 'endswith', 'exc_info', 'exit',
+            'fileno', 'find', 'fstat', 'join', 'keys', 'listdir', 'major', 'minor', 'popen',
+            'read', 'readlink', 'rfind', 'rsplit', 'split', 'splitlines', 'st_ctime', 'st_dev',
+            'st_ino', 'st_mode', 'st_mtime', 'st_size', 'startswith', 'stat', 'stdout', 'strip', 'write', 'version_info'})
+        self.assertNotIn('index', attributes)
+        imports = [alias.name for n in ast.walk(tree) if isinstance(n, ast.Import) for alias in n.names]
+        self.assertEqual(imports, ['sys', 'posix'])
+
     def test_original_32_validation_predicates_unchanged(self):
         predicates = [ast.dump(n.args[0], include_attributes=False)
                       for n in ast.walk(ast.parse(check.GUEST)) if isinstance(n, ast.Call)
@@ -234,7 +280,7 @@ class GuestTests(unittest.TestCase):
             if path == '/proc/555/maps': raise OSError('SECRET unknown-path password command raw-maps')
         fs.mutation = mutate
         value = self.assert_rejected(fs)
-        self.assertEqual(value, dict(stage='maps_initial', check='maps_parse', target_ordinal=0, library_kind='none'))
+        self.assertEqual(value, dict(stage='maps_initial', check='maps_parse', target_ordinal=0, library_kind='none', exception_kind='OSError'))
         self.assertNotIn('SECRET', json.dumps(value))
 
 
@@ -273,10 +319,12 @@ class FakeSocket:
         elif value.startswith('python -S -c '):
             body = '\r\n'.join(records())
             code = '0'
-            if self.fail == 'identity': body, code = 'T264_FAILURE\tmap' + 's_initial\tlibrary_cardinality\t0\tnone', '1'
+            if self.fail == 'identity': body, code = 'T264_FAILURE\tmap' + 's_initial\tlibrary_cardinality\t0\tnone\tnone', '1'
             if self.fail == 'stdlib': body, code = 'T264_GAP:posix_builtin', '1'
             if self.fail == 'bytecode': body, code = 'T264_GAP:posix_popen', '1'
             if self.probe_body is not None: body, code = self.probe_body.rstrip('\r\n'), self.probe_code
+            if not body.startswith('T264_VERSION'):
+                body = version_line() + '\r\n' + body
             response = '\r\nT264_RESULT\r\n' + body + '\r\n\r\nT264_DONE:' + code + '\r\n' + self.prompt
         elif value == 'exit': response = 'guest login: ' if self.fail != 'logout' else 'unknown'
         else: raise AssertionError('Unexpected command')
@@ -355,17 +403,66 @@ class ConsoleTests(unittest.TestCase):
         self.assertEqual(fs.exit_code, 1)
         value, sock = self.run_console(probe_body=output.split('T264_RESULT\n', 1)[1])
         self.assertEqual(value['guest_diagnostic'], dict(stage='library_initial', check='elf_header',
-                                                       target_ordinal=0, library_kind='libm'))
+                                                       target_ordinal=0, library_kind='libm', exception_kind='none'))
         self.assertEqual(value['error'], 'identity_rejected')
         self.assertTrue(value['console_logged_out'])
         self.assertEqual(sock.sent.count('exit'), 1)
         self.assertNotIn('records', value)
 
+    def test_direct_guest_exception_kinds_reach_remote_and_host(self):
+        class LegacyIOError(Exception): pass  # Python 2 IOError is distinct from OSError.
+        cases = ((AssertionError, 'AssertionError'), (AttributeError, 'AttributeError'),
+                 (NameError, 'NameError'), (TypeError, 'TypeError'), (OSError, 'OSError'),
+                 (LegacyIOError, 'IOError'), (ValueError, 'ValueError'), (RuntimeError, 'other'))
+        for exception, expected in cases:
+            fs = GuestFS()
+            def mutate(f, path, exception=exception):
+                if path == '/proc/555/maps': raise exception('SECRET unknown path command map password')
+            fs.mutation = mutate
+            output = fs.run(extra_globals={'IOError': LegacyIOError})
+            self.assertEqual(fs.exit_code, 1)
+            self.assertNotIn('SECRET', output)
+            value, sock = self.run_console(probe_body=output.split('T264_RESULT\n', 1)[1])
+            self.assertEqual(value['guest_diagnostic'], dict(stage='maps_initial', check='maps_parse',
+                target_ordinal=0, library_kind='none', exception_kind=expected))
+            self.assertEqual(value['error'], 'identity_rejected')
+            self.assertEqual(sock.sent.count('exit'), 1)
+            self.assertTrue(value['console_logged_out'])
+            self.assertNotIn('SECRET', json.dumps(value))
+
+    def test_guest_version_success_and_clear_failure_are_retained(self):
+        value, _ = self.run_console()
+        self.assertEqual(value['guest_python_version'], list(sys.version_info[:3]))
+        fs = GuestFS()
+        def unavailable_sorted(*args): raise NameError('SECRET missing builtin')
+        with patch.object(sys, 'version_info', (2, 3, 4, 'final', 0)):
+            output = fs.run(extra_globals={'sorted': unavailable_sorted})
+        self.assertEqual(fs.exit_code, 1)
+        value, _ = self.run_console(probe_body=output.split('T264_RESULT\n', 1)[1])
+        self.assertEqual(value['guest_python_version'], [2, 3, 4])
+        self.assertEqual(value['guest_diagnostic']['exception_kind'], 'NameError')
+        self.assertTrue(value['console_logged_out'])
+        self.assertNotIn('SECRET', json.dumps(value))
+
+    def test_remote_and_host_version_bounds_are_strict(self):
+        failure = 'T264_FAILURE\tdiscovery\tprocess_discovery\t-1\tnone\tnone'
+        for line in ('T264_VERSION\t256\t3\t4', 'T264_VERSION\t2\t-1\t4',
+                     'T264_VERSION\t2\t3', 'T264_VERSION\t2\t3\tSECRET',
+                     'T264_VERSION\t2\t3\t4\t0'):
+            value, _ = self.run_console(probe_body=line + '\n' + failure)
+            self.assertEqual(value['error'], 'invalid_probe_reply')
+            self.assertNotIn('guest_python_version', value)
+            self.assertNotIn('SECRET', json.dumps(value))
+        for version in ([True, 3, 4], [2, 3, 256], [2, -1, 4], (2, 3, 4), [2, 3], ['2', 3, 4]):
+            with self.assertRaises(ValueError): check.checked_guest_version(version)
+        check.checked_guest_version([0, 255, 0])
+
     def test_remote_rejects_unknown_or_extra_diagnostic_bytes(self):
-        valid = 'T264_FAILURE\tmaps_initial\tmaps_parse\t0\tnone'
+        valid = 'T264_FAILURE\tmaps_initial\tmaps_parse\t0\tnone\tnone'
         for body in (valid.replace('maps_initial', 'SECRET'), valid.replace('maps_parse', 'secret'),
                      valid.replace('\t0\t', '\t2\t'), valid.replace('none', 'secret'),
-                     valid + '\nSECRET', valid + '\n' + valid, 'T264_REJECTED'):
+                     valid + '\nSECRET', valid + '\n' + valid, 'T264_REJECTED',
+                     valid.rsplit('\t', 1)[0] + '\tKeyError', valid.rsplit('\t', 1)[0]):
             value, sock = self.run_console(probe_body=body)
             self.assertEqual(value['error'], 'invalid_probe_reply')
             self.assertNotIn('guest_diagnostic', value)
@@ -382,7 +479,7 @@ class ConsoleTests(unittest.TestCase):
         with patch.object(subprocess, 'run', side_effect=transport):
             value = check.run_console(dict(system_user='system-user', system_password='system-secret'))
         self.assertEqual(value['guest_diagnostic'], dict(stage='maps_initial', check='library_cardinality',
-                                                       target_ordinal=0, library_kind='none'))
+                                                       target_ordinal=0, library_kind='none', exception_kind='none'))
         self.assertTrue(value['console_logged_out'])
 
     def test_no_db_secrets_in_ssh_payload_or_argv(self):
@@ -429,7 +526,7 @@ class HostTests(unittest.TestCase):
 
     def test_failed_console_still_checks_final_offline(self):
         failed = reply(); failed.pop('records'); failed['error'] = 'identity_rejected'
-        failed['guest_diagnostic'] = dict(stage='maps_initial', check='library_cardinality', target_ordinal=0, library_kind='none')
+        failed['guest_diagnostic'] = dict(stage='maps_initial', check='library_cardinality', target_ordinal=0, library_kind='none', exception_kind='none')
         result = {}
         with patch.object(check, 'source_fingerprints', return_value={}), \
              patch.object(check.prior, 'offline_state', side_effect=check.expected_offline) as get, \
@@ -472,9 +569,10 @@ class HostTests(unittest.TestCase):
                 inspect.assert_not_called()
 
     def test_host_diagnostic_whitelist_types_and_context(self):
-        valid = dict(stage='maps_initial', check='library_cardinality', target_ordinal=0, library_kind='none')
+        valid = dict(stage='maps_initial', check='library_cardinality', target_ordinal=0, library_kind='none', exception_kind='none')
         for key, bad in (('stage', 'SECRET'), ('check', 'raw'), ('target_ordinal', True),
-                         ('target_ordinal', 2), ('library_kind', '/secret'), ('extra', 'SECRET')):
+                         ('target_ordinal', 2), ('library_kind', '/secret'), ('extra', 'SECRET'),
+                         ('exception_kind', 'KeyError'), ('exception_kind', None)):
             value = dict(valid); value[key] = bad
             with self.assertRaises(ValueError): check.checked_guest_diagnostic(value)
         failed = reply(); failed.pop('records')

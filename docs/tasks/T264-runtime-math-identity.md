@@ -66,3 +66,19 @@ root 后续需独立审查、冻结摘要、确认当前独占及网关状态后
 诊断后guest源7012B、编码7210B、151条setup，最长命令仍146B；增加的33轮也不扩大共享8秒setup。01的4.36秒不构成新版本的时限保证，下一次是否执行仍需root重新审查/冻结。
 
 本次离线验证：28 tests PASS，新增真实guest函数失败到remote/host的贯通测试，精确覆盖目标发现、第二目标坏ELF、maps inode/缺库、库ELF、二次映射变化、异常正文脱敏、所有未知诊断字段/类型/上下文拒绝；序列化SSH适配器在独立空globals与假socket中执行，确认白名单依赖完整。原真实Bash仅赋值重组测试继续通过；未真实联网或执行guest探针。修改仍仅原三文件，不提交、不修改原失败报告。
+
+## Root 实际02与旧 Python 兼容修正
+
+root 转交：02冻结 `398bee1` 正常退出、耗时5.14秒，前后offline6稳定；诊断为discovery/process_identity/ordinal=-1/library_kind=none。agent没有独立读取实际报告、guest进程、配置或解释器版本。root指出新诊断调用了 `paths.index(...)`，而旧Python的tuple没有该方法；该调用可在尚未设置ordinal时抛AttributeError，与02阶段相符。**这是新补丁的兼容性缺陷，不能据此声称02根因已在guest证明；01没有该调用，更不能将01归为同因。**
+
+三处tuple.index改成固定两路径比较的 `ordinal_for`，仅用普通if/return返回0、1或未绑定-1；不使用Python2.5才加入的条件表达式。测试把paths换成明确拒绝index属性的LegacyTuple，直接运行完整guest逻辑并取得原成功记录，证明工具不再依赖tuple.index。原32条need谓词摘要仍完全不变。
+
+已逐项检查guest语法/API：无with、条件表达式、结合except/finally的try、except-as、集合字面量、集合/字典推导、格式化字符串、注解、nonlocal或现代异常链语法；只保留sys/内建posix导入，普通列表推导、元组切片/解包、旧式except及百分号格式化。字符串方法限startswith/endswith/find/rfind/strip/split/rsplit/splitlines/join，列表append、字典keys，文件read/close/fileno及既有posix API；sorted和str.rsplit按Python2.4下界选择。这个静态审查和mock不等同于运行真实Python2.4，更不证明guest实际版本；若实际更旧或缺某项API，保持拒绝并报告固定类别。
+
+新增第五个guest_diagnostic字段 `exception_kind`，只允许none、AssertionError、AttributeError、NameError、TypeError、OSError、IOError、ValueError、other。none专用于显式need拒绝；异常按固定内建类判断，只有不匹配者为other，不读取或输出异常名称字符串、正文、参数或traceback。Python2的IOError/OSError在测试中分别模拟，不用当前Python3的别名关系冒充旧行为。publication阶段也不再把诊断用的库kind变量覆写为指纹tuple，确保异常诊断字段仍是固定枚举。
+
+按root追加要求，同一次guest运行在RESULT后输出固定T264_VERSION标记，仅携带 `sys.version_info[:3]` 的major/minor/micro。remote和host严格要求恰三个0..255整数（bool也拒绝）；成功及确认正常退出的明确guest失败保存为guest_python_version。没有sys.version字符串、路径、编译信息或额外console。模拟版本2.3.4且sorted缺失的guest失败贯通测试同时保留三整数及NameError，说明后续可区分版本缺口与显式身份拒绝，**该版本仅测试fixture，非实际guest观察**。
+
+本次33 tests PASS，包括旧tuple无index的成功路径、guest全部8类异常到remote/host贯通、显式拒绝与异常区分、未知异常类型/额外字段拒绝、版本元数据成功/明确失败保留、越界/缺项/字符串/bool版本拒绝、独立序列化适配器，以及真实Bash只重组文本验证。当前guest7521B、编码7735B、162条setup，最长命令146B；共享8秒setup及所有既有预算不变，不能用02耗时保证下一版时限。
+
+本次仍只改原三文件，未提交、联网、实服操作或修改01/02原报告。实际guest版本、01失败原因、目标数学库身份仍待root另行审查冻结后有限读取；不提前宣称已证明。

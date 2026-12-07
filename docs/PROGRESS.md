@@ -229,3 +229,5 @@ T265扩展NPC16/17/28→np003原资源，root核10源/13窗口、7unit+10assets�
 T267实际Chrome159.0.8154.58四NPC各120次像素检查通过，root复算200源/4截图并验图，evidence/t267-npc-browser-01；仍为离线合成renderer，未冒充Windows或实服地图视觉。T268仅修复3项历史manifest摘要漂移，当前79项缓存全匹配，无生成文件变更。
 
 T264 b676c51实际单console只读01在4.36秒内完成传输及正常退出，前后offline6/close5稳定，但guest返回identity_rejected，不能称实际库身份已证。root按Git复核9源并保留evidence/t264-runtime-math-identity-01.json；下一步仅补白名单诊断定位，不放宽验证。
+
+T266只读服务harness与T269独审交付，root36项复跑通过；已修真实HTTP静态字节来源及offline/selecting公开receipt空投影两处工具缺陷。T264旧tuple接口修复及固定异常/三整数Python版本诊断后，本批默认2088Python（37.876秒）+全部配置JS通过，无资源跳过（var/t264-269-integrated-default-01.log）。尚未实际打开复活服务。
