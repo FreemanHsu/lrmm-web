@@ -1,0 +1,70 @@
+{
+  "status": "verified_actual_recovered_movement_and_shop90_catalog",
+  "source_commit": "e925291aae9f6038f4b7fd46bd6e9c037454aad7",
+  "source_count": 146,
+  "source_current_verified": true,
+  "source_git_verified": true,
+  "files_sha256": {
+    "report.json": "7df262e23c4dc4f7b8584f20602c4d483deac5994db5fc059d56c30cf6bf3c4d",
+    "events.ndjson": "4a6aaa6b350c96fbe0c0e49716ca3e202b2fe237bf82862dc4541621b5f884f5"
+  },
+  "terminal_sha256": "02dba30b12a788a2d790ed7b710dbe22d4f030d9549dc31deed437cd354dfa20",
+  "actual_entry_cell": [
+    81,
+    92
+  ],
+  "observed_moves": [
+    {
+      "source": [
+        81,
+        92
+      ],
+      "target": [
+        93,
+        97
+      ],
+      "request_id": 82
+    },
+    {
+      "source": [
+        93,
+        97
+      ],
+      "target": [
+        94,
+        98
+      ],
+      "request_id": 96
+    }
+  ],
+  "catalog_count": 44,
+  "tax_ratio": 100,
+  "npc_index": 16,
+  "npc_resource": 90,
+  "item3704_row": {
+    "slot": 14,
+    "kind": 2,
+    "resource": 3704,
+    "base_price": 5000
+  },
+  "actual_zone_sends": {
+    "105": 1,
+    "114": 2,
+    "155": 1
+  },
+  "assets_unchanged": true,
+  "normal_close_epoch": 148,
+  "offline_epoch": 149,
+  "retry": 0,
+  "economic_operations": 0,
+  "limits": [
+    "No purchase or SQL persistence of current position; original failed T546 retained.",
+    "75 start/target and conservative range, not inferred arrival; next new66 provides saved cell.",
+    "Quantity UI/browser proof separate offline evidence, not actual purchase."
+  ],
+  "wrapper_exit_code": 0,
+  "command_session": 27139,
+  "five_ports_free_after": true,
+  "registry_epoch": 149,
+  "registry_state": "ready"
+}

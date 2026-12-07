@@ -1,6 +1,6 @@
 """Reviewed ordinary purchase generation profiles, independent of sale eligibility.
 
-Only 806 is enabled from existing T091/T092/T099 evidence. Current 9C owns
+806 uses T091/T092/T099; 3704 uses T066/T548 and actual T550 catalog. Current 9C owns
 availability and price; this static provider cannot assert live configuration.
 Unknown items stay unsupported until separately reviewed evidence is added.
 """
@@ -32,6 +32,20 @@ _PROFILES = {
                           'roll_spell_idx': 0, 'roll_spell_level': 0,
                           'rarity': 0, 'barter_price': 0},
     },
+}
+
+# T548's full22 numeric fields match the ordinary zero-generation branch;
+# T550 observed3704 in merchant90's actual directory. Neither fixes future quotes.
+_PROFILES[3704] = {
+    **copy.deepcopy(_PROFILES[806]),
+    'profile_id': 'ordinary-3704-v1', 'item': 3704,
+    'raw_max_count': 999, 'max_count': 999, 'restrict_type': 262,
+    'evidence_sha': 'aec65c1611411509079070ff0f7685ce3be9c041295d60635da92d74139da863',
+    'evidence': ['docs/evidence/t548-ordinary-purchase-configuration-01.json',
+                 'docs/research/basic-shop.md',
+                 'docs/evidence/t550-root-verification.json'],
+    'configuration': {**_PROFILES[806]['configuration'], 'idx': 3704,
+                      'price': 10000, 'maxCnt': 999, 'restrict_type': 262},
 }
 
 

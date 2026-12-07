@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class OrdinaryPurchaseProfileTests(unittest.TestCase):
-    def test_only_reviewed_806_is_enabled_and_raw_zero_normalizes_to_one(self):
+    def test_reviewed_806_raw_zero_normalizes_to_one(self):
         value = ordinary_purchase_profile(806)
         self.assertEqual(value['profile_id'], 'ordinary-806-v1')
         self.assertEqual(value['item'], 806)
@@ -22,8 +22,22 @@ class OrdinaryPurchaseProfileTests(unittest.TestCase):
         self.assertEqual(value['expected_new_fields'], {
             'option': 0, 'option_level': 0, 'duration': 0,
             'synergy': 0, 'synergy_level': 0})
-        for item in (0, 807, 808, 3704, 5904, 8115, 60000, 65536):
+        for item in (0, 807, 808, 5904, 8115, 60000, 65536):
             self.assertIsNone(ordinary_purchase_profile(item))
+
+    def test_3704_profile_uses_actual_configuration_and_real_catalog_without_fixed_quote(self):
+        value=ordinary_purchase_profile(3704)
+        evidence=json.loads((ROOT/value['evidence'][0]).read_text())
+        self.assertEqual(hashlib.sha256((ROOT/value['evidence'][0]).read_bytes()).hexdigest(),value['evidence_sha'])
+        self.assertTrue(evidence['console_logged_out'] and evidence['inspection_complete'])
+        self.assertEqual(value['configuration'],evidence['configuration']['item'])
+        self.assertEqual((value['item'],value['raw_max_count'],value['max_count'],value['restrict_type']),(3704,999,999,262))
+        self.assertEqual(value['profile_id'],'ordinary-3704-v1')
+        observed=json.loads((ROOT/value['evidence'][2]).read_text())
+        self.assertEqual(observed['status'],'verified_actual_recovered_movement_and_shop90_catalog')
+        self.assertEqual(observed['item3704_row']['resource'],3704)
+        self.assertNotIn('unit_price',value)
+        self.assertNotIn('catalog_slot',value)
 
     def test_invalid_types_are_not_coerced(self):
         class Number(int):
@@ -42,10 +56,10 @@ class OrdinaryPurchaseProfileTests(unittest.TestCase):
 
     def test_enumeration_is_canonical_and_deeply_isolated(self):
         values = ordinary_purchase_profiles()
-        self.assertEqual(values, {'806': ordinary_purchase_profile(806)})
+        self.assertEqual(values, {str(i): ordinary_purchase_profile(i) for i in (806,3704)})
         values['806']['expected_new_fields']['duration'] = 9
         values.clear()
-        self.assertEqual(ordinary_purchase_profiles(), {'806': ordinary_purchase_profile(806)})
+        self.assertEqual(ordinary_purchase_profiles(), {str(i): ordinary_purchase_profile(i) for i in (806,3704)})
 
     def test_evidence_hash_current_fields_and_server_version_match_archive(self):
         value = ordinary_purchase_profile(806)

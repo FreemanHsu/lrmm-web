@@ -45,3 +45,9 @@ T549独立经济复核已接受当前范围、无阻断（74纯Python/47JS/13内
 T548 source8b823b7已实际执行一次固定SELECT，3704type2/max999/price10000/restrict262，其余所选生成条件均0；23源/Git与3次registry147字节守卫通过，session29328 exit0/normalconsolelogout，lease released。原件及root核验已归档；生产仍仅806，等待T550实际目录。T550独立树/Users/jun/.codex/worktrees/t550/lrmm-web、base8b823b7，正在有限修复T546探针从旧75起点规划反向短目标，准备新148入图恢复位置/真实目录/149下线；这仍是计划，不冒称已发生。
 
 T551根审追加发现原客户端mode0结账单行亦需1空槽；T549基于T075跳表/48d2f0复核确认。UI及公共HTTP锁内已补门禁，纯后端模型仍可表达满袋合堆；143购买Python+48JS通过，修后Chrome待运行。T548真实配置不受影响，3704仍未生产启用。
+
+## 最新T550实际目录恢复：offline149（取代147）
+
+sourcee925291，148新66实际保存坐标81,92（未猜旧75,91）；两段72均收到匹配75：81,92→93,97，下一75真实起点93,97→94,98，reported_near通过，实际NPC90/index16单9B→9C44行/tax100。3704当次slot14/base5000，重复806行保留。完整非位置资产/六宠保持，未任何交易。正常close148/offline149/retry0、registry149ready，wrapper27139 exit0、五端口free、lease released。当前最后服务器运动起点93,97/目标94,98；不把估算到达当保存坐标，下一新66核。完整原件t550-shop90-catalog-01、root146源/current/Git和原包核验t550-root-verification，最新terminal t550-offline-final-state.json SHA02dba30b12a788a2d790ed7b710dbe22d4f030d9549dc31deed437cd354dfa20。
+
+root依据T066+T548实际22字段+T550实际目录将3704加入通用可信profile（max999），不硬编码目录槽或价格；准备真实数量购买闭环，当前GP9100不足2×5000，需先通过既有仓库取款功能取得测试预算（用户全部虚拟资产使用授权已覆盖），不通过DB改钱。原空槽门禁已T551恢复；当前只是代码开放，未称3704成交通过。
