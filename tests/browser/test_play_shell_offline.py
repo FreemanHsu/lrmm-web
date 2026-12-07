@@ -74,13 +74,26 @@ def main():
             report['desktop_canvas'] = bounds
             page.screenshot(path=str(out / 'desktop.png'))
 
+            # Exercise the actual proportional canvas pointer path after CSS resizing.
+            target = page.evaluate('''()=>{const v=worldPreview,c=v.sim.player.cell;
+              const t=[{x:c.x+1,y:c.y},{x:c.x-1,y:c.y},{x:c.x,y:c.y+1}].find(t=>v.nav.walkable(t));
+              if(!t)throw Error('No adjacent offline walkable cell');
+              const p=v.screen(t),canvas=document.getElementById('world'),r=canvas.getBoundingClientRect();
+              return {cell:t,x:r.left+p.x*r.width/canvas.width,y:r.top+p.y*r.height/canvas.height}}''')
+            page.mouse.click(target['x'], target['y'])
+            page.wait_for_function('t=>worldPreview.sim.player.cell.x===t.x&&worldPreview.sim.player.cell.y===t.y', arg=target['cell'])
+            report['checks'].append('Actual resized canvas click moves offline actor to the selected cell; no game request')
+
             # SkillPanel owns this shortcut; wrapping it must not conceal its panel.
             page.locator('body').click(position={'x': 5, 'y': 5})
             page.keyboard.press('i')
             assert page.locator('#skills-panel').is_visible(), 'I must reveal skills'
             page.keyboard.press('i')
             assert not page.locator('#skills-panel').is_visible()
-            report['checks'].append('Existing I shortcut opens and closes visible skills without API')
+            page.locator('#sound-volume').focus()
+            page.keyboard.press('i')
+            assert not page.locator('#skills-panel').is_visible(), 'I inside input must not open skills'
+            report['checks'].append('Existing I shortcut works and preserves input focus exclusion without API')
 
             # Every shell trigger must reveal its actual controlled container,
             # without bypassing the existing game action handlers.
@@ -93,6 +106,9 @@ def main():
                 button.click()
                 assert page.locator('#' + controlled).is_visible(), controlled
                 report['checks'].append('Panel navigation: ' + controlled)
+                page.locator('[data-panel-close="' + controlled + '"]').click()
+                assert not page.locator('#' + controlled).is_visible()
+                assert button.get_attribute('aria-expanded') == 'false'
 
             page.set_viewport_size({'width': 390, 'height': 844})
             page.evaluate('window.scrollTo(0,0)')

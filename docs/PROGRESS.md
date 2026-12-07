@@ -300,3 +300,6 @@ T320–322默认2691 Python/70.421秒+全部配置JS通过，无资源跳过。r
 
 
 T330-01实际通过057正常移动、受阻反馈、刷新及一次800ms断线恢复：冻结/loaded f18b30a，Chrome159；30/entry4/rev17→31/entry9/rev17→offline32/close31/retry1。两72/两75、17条NPC6A、零EE；六POST只有登录/选角/往返移动/故障/退出，资产五步一致、108源/55响应SHA通过。证据evidence/t330-map-collision-live-01/report.json SHA54c1366fff7607063125fdffd6f53fb8baa50b3c5a31ae40a8564484c2a97f38。未把无EE/其他地图/经济存档当通过，恢复截图仅页面顶部、状态断言另记。区域研究收束，下一批改善正常游玩入口与调试分离。
+
+
+T332布局集成26806ce、T333独审通过；T334主库Chrome159正常首屏地图/侧边战斗、六面板开关、技能I与输入焦点、390px无横溢及实际缩放画布点击通过，无API/JS错误。证据evidence/t334-play-shell-offline，原操作handler与138ID保留，调试默认收起；不重复T330实服，也不把离线图当服务器状态。root已目视截图，默认检查纳入shell局部回归。

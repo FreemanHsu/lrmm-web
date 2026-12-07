@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "actual_game_server": false,
+  "synthetic_events": false,
+  "source_sha256": {
+    "web/index.html": "28f478bfe54c97041929dc2bfebe0e46dc2c2f7da0e261533e1485e5c63f62ac",
+    "web/world-player.js": "89d9f0a53b648485bfcb3c2172bc2ef4722daed7f6e9bed8b8530cf61a440355",
+    "web/play-shell.js": "d062fd0c02b02f147c4f8c2d817eb0a5d00aa1060ea04a018308d9891c0f8d55",
+    "web/play-shell.css": "882c8b1e9814bce7581e46ecf09bcd846e146553606fbc2d47e4d4461639943d",
+    "tests/browser/test_play_shell_offline.py": "4cac6a8deb754089e29671549e409bef30edc88692240f104c489eb50e9286f1"
+  },
+  "checks": [
+    "Desktop map visible first; login/camera present; debug closed; unique IDs",
+    "Actual resized canvas click moves offline actor to the selected cell; no game request",
+    "Existing I shortcut works and preserves input focus exclusion without API",
+    "Panel navigation: bag-panel",
+    "Panel navigation: pets-panel",
+    "Panel navigation: npc-panel",
+    "Panel navigation: shop-panel",
+    "Panel navigation: pet-revive-panel",
+    "Panel navigation: starter-reward-panel",
+    "390px viewport has no page-wide overflow"
+  ],
+  "errors": [],
+  "forbidden": [],
+  "browser": "159.0.8154.58",
+  "desktop_canvas": {
+    "x": 81,
+    "y": 261.09375,
+    "width": 986,
+    "height": 631.65625
+  }
+}

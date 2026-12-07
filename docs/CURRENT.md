@@ -4,7 +4,7 @@
 
 ## 代码、运行与单一操作权
 
-- 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，无remote/适用AGENTS。最新f18b30a（实服冻结）、a6b3981（T331审查）、61b1958（网页通行投影）、cd7f916（网关区域状态）、5b56277（正常构建与缓存）、d5666af（四图独审）、c291836（NPC调用表）、82bff80（统一计数原语）、2a566bc（跨模块审查）、59c6ecd（四图区域导出）、714887f（176可选区域导出）、e741257（共享碰撞证据/EE更正）、569c3ee（纯区域主计数引擎）、6b0f2e1（EE研究契约）、19ab720（实际交换SQL归档）、4ef010c（SQL工具冻结）、f571f87（尾部研究）、55f639e（实际重登归档）、ccb2f2c（恢复工具）、3fec7bd（五图Chrome验收）。未提交以Git当前事实为准，不覆盖。
+- 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，无remote/适用AGENTS。最新26806ce（正常游玩布局）及其独审/验收文档提交；f18b30a（实服冻结）、a6b3981（T331审查）、61b1958（网页通行投影）、cd7f916（网关区域状态）、5b56277（正常构建与缓存）、d5666af（四图独审）、c291836（NPC调用表）、82bff80（统一计数原语）、2a566bc（跨模块审查）、59c6ecd（四图区域导出）、714887f（176可选区域导出）、e741257（共享碰撞证据/EE更正）、569c3ee（纯区域主计数引擎）、6b0f2e1（EE研究契约）、19ab720（实际交换SQL归档）、4ef010c（SQL工具冻结）、f571f87（尾部研究）、55f639e（实际重登归档）、ccb2f2c（恢复工具）、3fec7bd（五图Chrome验收）。未提交以Git当前事实为准，不覆盖。
 - 自有网关PID28996/父28978/session30994，cwd主库，loaded f18b30a1e50b66279b090b494dd1a4b7a0ee3c56，65个gateway Python文件已核；入口 http://127.0.0.1:18800 ，仅回环。旧自有5061/5054/5059正常退出及五端口释放后启动。
 - 最新实际状态：T330结束offline32/retry1/connectedfalse/readyfalse/worldnull，close31 complete ordered login+manager+zone；06:21:18.413606UTC只读GET再次确认。下次操作先重新GET，不能复用旧epoch/位置当现场。
 - root持唯一实服/SQL/console/进程/共享cache操作权，目前实际操作已结束。所有agent只有各自文件及离线权限。不得重跑T186创建、T193首次入图、T248奖励、T292空槽移动、T304交换、T312取消，或重复已完成T308-02/T310正常观察凑证据。
@@ -34,7 +34,7 @@
 - T317原尾部研究：176=41有序矩形+背景0、412B精确EOF；全228：187精确、40opaque、070非布尔值2，全部2496矩形。root16unit及原源全扫同SHA，evidence/t317-root-original.json。原loader背景==1候选77图，不等同secondary。
 - T319：EE=mode:u8/count:u16/4B records；post69才发初始mode0，空表不发，不能加pre69 REQUIRED。176 SCT第六字段static_label0。计数回绕、减0、同label重叠重复、op1清0不恢复、signed16静态101..32767均有原字节。root5源/26窗/4常量复验，evidence/t319-root-original.json。
 - T320主审通过：EE handler局部54 00实际未入发送队列，T319错误文字已更正；NPC与EE共primary，次计数受switch控制但关闭不清残留。root18unit及4原源36新窗/3常量/20复用窗通过，evidence/t320-root-original.json。T321已集成569c3ee，root29unit/最大输入通过；两者均不是完整生产碰撞验收。
-- 本批最新默认 `sh scripts/test.sh` 已退出0：2691 Python/70.421秒+全部配置JS，无资源跳过，var/t320-322-integrated-default-01.log。覆盖T320–322；不含后续T323–326。相关纯模型/工具已独审，T310无mock当前冻结已实际通过。
+- 最近完整默认 `sh scripts/test.sh` 已退出0：2765 Python/74.731秒+全部配置JS，无资源跳过，var/t328-330-integrated-default-01.log。T332展示层追加局部shell/技能Node及T334实际Chrome，未重复未改后端。相关纯模型/工具已独审，T310无mock当前冻结已实际通过。
 
 ## 当前推进重心（用户侧聊追加指示）
 
@@ -44,8 +44,8 @@
 
 - T320–329与T331已交付、顺序集成并主审，agent均停写。旧归属/历史见tasks/T330-current-before-acceptance.md，不作为当前活跃任务。
 - T330已主验并归档evidence/t330-map-collision-live-01；正常移动057/(107,108)→(108,108)→返回、受阻反馈、刷新及一次恢复通过。实际17条6A、零EE，不宣称EE实测。root108源/55响应/五步资产与最终离线复核通过。默认2765Python及全部JS、Chrome离线证据复用，无重复跑旧资产实验。
-- T332进行中：工作树/Users/jun/.codex/worktrees/t332-playable-shell/lrmm-web，branch codex/t332-playable-shell，base b470267；独占index及新play-shell JS/CSS、白名单和自身测试/任务，正常游玩布局与调试收起。T333独立审查同base隔离树t333-shell-review，仅自身审查任务/测试；两者均无live/cache权。root T334负责正常浏览器集成验证、公共文档和验收。
-- 当前实现目标：正常页面让地图、登录、移动/战斗/拾取直接可见；已有背包、宠物、技能和NPC服务可从清晰入口打开；调试控件独立收起。只改变展示与本地面板切换，服务器意图/确认/资产权限不变；不冒充原版视觉完成。
+- T332已集成26806ce，T333独审已集成，T334实际Chrome主验通过。六面板/技能I/输入焦点/桌面首屏与390px布局/实际画布点击均过；evidence/t334-play-shell-offline。两agent均停写。网关Python仍loaded f18b30a，静态网页已更新，不把不同代码混作T330实测。
+- 下一步继续完整可玩功能：优先从已确认NPC与宠物管理依赖选择可闭合缺口；现有地图区域研究收束，EE无样本/完整碰撞仍保留矩阵，不重做T330/T304等已验实验。新实现先按原规则及现有合同，不为绕过variant1复活前置擅自改状态/资产。
 - root唯一实服/进程/共享cache权，当前无在线角色。D09精确复活费用、召唤收回真实管理、技能、经济、任务、多人、全图/视觉/长时兼容均仍在总目标。
 
 ## 授权边界
