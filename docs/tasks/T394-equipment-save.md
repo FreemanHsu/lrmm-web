@@ -13,3 +13,7 @@
 root先审查提交三个新文件、确认源freeze和自有PID80279/loaded2f19f8560649cf1941a542b849235f69803d6bbc，再用离线`--print-source-digest`取得摘要。实际执行参数：`--exclusive-root-lease --loaded-source-attested --read-only --source-digest <64hex> --source-commit <当前40hex> --loaded-gateway-commit 2f19f8560649cf1941a542b849235f69803d6bbc --gateway-owner-pid 80279 --expected-offline-epoch 52 --expected-close-epoch 51 --setup-doc <既有私有路径> --output var/t394-equipment-save-01.json`。没有SQL/目标/报告替换参数。输出必须新的T394 var JSON；操作全过程不登录游戏角色。
 
 离线验证：`PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m unittest discover -s tests/unit -p test_equipment_save_driver.py -v` 最终25项通过/0.252秒；覆盖8查询/18采样、两端身份歧义/变化、完整slot11、GP/HP/MP、9004 duration非零、其他timed值未映射保留、各附加/数量差异、重复/NULL/越界、源漂移/离线漂移、console诊断及不重试、stdin凭据与输出脱敏、非法CLI/任意SQL拒绝。首遍20项中2项失败仅因为测试误期待ValueError而既有离线守卫抛HarnessFailure(AssertionError)，修正测试异常类型后通过；守卫未放宽。离线digest模式亦通过。额外只读核313个源指纹，实际报告115个原源全部未变；loaded Python范围76项与固定报告完全一致。共享freeze另含cipher-table.json，仍保留源冻结，但不扩充历史loaded Python清单；此边界另有专项回归。未执行真实查询，未读取setup凭据，未修改生产/既有报告/cache，未提交。
+
+## root运行前守卫修正
+
+首轮03151ec在首个offline sample即拒绝，queries_dispatched=0，未读取凭据/未访问console，原失败报告evidence/t394-equipment-save-01.json保留。原因是复用的transport.offline_state已裁成旧summary，丢失实际world/zone_connections/handoffs，而本工具随后要求这些实际字段；单元夹具提供了完整字段，未暴露适配问题。root改为本工具固定有界GET，在legacy summary前核实际world=null/zone0/handoffs=[]，再只返回脱敏选字段；缺字段仍拒绝，不取消守卫。新增真实GET适配测试含缺world/活跃Zone/缺handoffs反例。后续新输出执行，不覆盖01、不重发已发SQL（首轮零查询）。

@@ -186,6 +186,25 @@ class EquipmentSaveTests(unittest.TestCase):
         self.rows['u_item'][1]=self.rows['u_item'][0][:]
         with self.assertRaises(ValueError): self.compare()
 
+    def test_actual_fixed_get_validates_fields_before_legacy_summary_strips_them(self):
+        state=copy.deepcopy(d.expected_offline(52,51));state['world']=None
+        state['transport'].update(zone_connections=0,handoffs=[])
+        reply=Mock();reply.status=200;reply.geturl.return_value=d.prior.STATE_URL
+        reply.__enter__=Mock(return_value=reply);reply.__exit__=Mock(return_value=False)
+        opener=Mock();opener.open.return_value=reply
+        with patch.object(d.urllib.request,'build_opener',return_value=opener):
+            reply.read.return_value=json.dumps(state).encode()
+            actual=d.offline_state()
+            self.assertIsNone(actual['world']);self.assertEqual(actual['transport']['zone_connections'],0)
+            self.assertEqual(opener.open.call_args.args[0].get_method(),'GET')
+            self.assertEqual(opener.open.call_args.args[0].full_url,d.prior.STATE_URL)
+            missing=copy.deepcopy(state);del missing['world']
+            active=copy.deepcopy(state);active['transport']['zone_connections']=1
+            omitted=copy.deepcopy(state);del omitted['transport']['handoffs']
+            for bad in (missing,active,omitted):
+                reply.read.return_value=json.dumps(bad).encode()
+                with self.assertRaises(ValueError):d.offline_state()
+
     def test_timed_duration_difference_retained_as_unmapped(self):
         pos=1+d.COLUMNS['u_item'].index('duration'); self.rows['u_item'][0][pos]+=100
         result=self.compare()

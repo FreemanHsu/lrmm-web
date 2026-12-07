@@ -8,13 +8,14 @@ import json
 from pathlib import Path
 import re
 import sys
+import urllib.request
 import check_starter_reward_save as transport
 import check_equipment_live as live
 
 ROOT = Path(__file__).resolve().parents[1]
 prior = transport.prior
 require, sha = prior.require, prior.sha
-load_credentials, offline_state = transport.load_credentials, transport.offline_state
+load_credentials = transport.load_credentials
 strict_offline, expected_offline = transport.strict_offline, transport.expected_offline
 REPORT = 'docs/evidence/t392-equipment-live-02/report.json'
 REPORT_SHA = 'e5e8f86bbc5d828943c07af0f406092aa4ef4771478da6db069cc4e8238fc14c'
@@ -60,6 +61,26 @@ unique_pairs = transport.unique_pairs
 checked_diagnostic = transport.checked_diagnostic
 transport_failure = transport.transport_failure
 ConsoleFailure = transport.ConsoleFailure
+
+
+def offline_state():
+    # Inspect the actual response before a legacy summary drops world/Zone data.
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), prior.NoRedirect())
+    request = urllib.request.Request(prior.STATE_URL, method='GET')
+    with opener.open(request, timeout=5) as response:
+        require(response.status == 200 and response.geturl() == prior.STATE_URL, 'Unexpected state response')
+        raw = response.read(transport.MAX_REPORT_BYTES + 1)
+    require(len(raw) <= transport.MAX_REPORT_BYTES, 'State response too large')
+    state = json.loads(raw, object_pairs_hook=unique_pairs)
+    require(type(state) is dict and 'world' in state and state['world'] is None,
+            'Actual empty offline world required')
+    require(type(state.get('transport')) is dict
+            and state['transport'].get('zone_connections') == 0
+            and state['transport'].get('handoffs') == [], 'Actual closed Zone required')
+    clean = prior.require_offline(state)
+    clean['world'] = None
+    clean['transport'].update(zone_connections=0, handoffs=[])
+    return clean
 
 
 def source_fingerprints():
