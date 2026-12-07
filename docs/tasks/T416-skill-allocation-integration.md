@@ -7,3 +7,5 @@
 定向62 Python（实际生产dispatcher）+20组UI+SSE运输隔离已过；默认回归进行中。尚无实际48发送/成功、Chrome完整接线、拒绝/断线/保存实服验收，不称完整技能升级已完成。
 
 root生产独审：T414实际dispatcher9场景通过，未拥有/未write_started/畸形/重复47/矛盾双证/共享锁/旧连接，无raw47capture。默认Python3368/102.582秒通过；Node先因两个旧测试只初始化旧paint成员而失败（无生产报错），补真实SkillAllocationUI成员并增加其互斥断言后两个24/19组通过；从growth_ui到末尾所有Node/地图轨迹继续通过，无资源跳过。完整首轮失败日志保留var/t416-default-regression.log，修正结果var/t416-equipment-js.log、t416-scroll-js.log、t416-remaining-js.log。未重复已通过Python。
+
+T417真实离线Chrome发现390px长选项label最小宽度导致520px横溢，已约束该section label flex/min-width和select/input宽度，待复验。T415实服发现成长错误继承装备空间位置门禁：T399原件BB只当前hero/index，不依赖位置；独立_growth_ready保留原当前上下文/完整资产/活着/共享忙碌，删除非本机制的静止位置要求，不改变空间证明；新增两回归和28成长+36技能session通过。真实成功BB仍待。

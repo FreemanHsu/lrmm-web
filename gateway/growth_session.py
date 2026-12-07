@@ -128,10 +128,18 @@ class GrowthSession(EquipmentSession):
         if self._growth_owned(context) and context[3] is not None:
             context[3].writer.transport.abort()
 
+    def _growth_ready(self):
+        if not self._growth_current(self._growth_context):
+            raise ValueError('请等待重新入图')
+        # BB has no position parameter. Attack revokes spatial proof, not the
+        # right to allocate stats. Preserve complete assets/alive/owner checks;
+        # _growth_other_idle rejects active movement/combat and pending actions.
+        return self._sale_ready()
+
     def _growth_selection(self, obj, frozen=None):
         if not self._growth_current(self._growth_context):
             raise ValueError('请等待重新入图')
-        snapshot = self._equipment_ready()
+        snapshot = self._growth_ready()
         self._growth_other_idle()
         player = self.world['player']
         expected = {key: player.get(key) for key in ('level', 'free_points', 'stats')}
@@ -218,7 +226,7 @@ class GrowthSession(EquipmentSession):
         if type(sequence) is not int or sequence <= operation['sequence']:
             return
         try:
-            snapshot = self._equipment_ready()
+            snapshot = self._growth_ready()
             self._growth_other_idle()
             if not isinstance(body, (bytes, bytearray)) or not body:
                 raise ValueError('Invalid growth observation packet')
@@ -256,7 +264,7 @@ class GrowthSession(EquipmentSession):
         if not self._growth_operation_current(operation) or not operation['write_started']:
             return
         try:
-            snapshot = self._equipment_ready()
+            snapshot = self._growth_ready()
             self._growth_other_idle()
             if (not strict_equal(snapshot, operation['observed_pets'].snapshot())
                     or not strict_equal(self.world['player'], operation['observed_role'])

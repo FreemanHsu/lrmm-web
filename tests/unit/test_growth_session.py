@@ -69,6 +69,25 @@ class GrowthSessionTests(unittest.IsolatedAsyncioTestCase):
                            player.get('free_points', 0) if points is None else points,
                            player['budget'])
 
+    async def test_finished_attack_without_position_proof_can_allocate_nonspatial_stats(self):
+        self.b.motion_proof = False
+        self.b.motion_attack_tainted = True
+        self.b.latest[0].update(position_valid=False, position_requires_resync=True)
+        self.assertEqual((await self.submit())['status'], 'pending')
+        await self.receive(self.bc(points=2, changed=True))
+        self.assertEqual(self.result()['status'], 'confirmed')
+        self.assertEqual(self.sent, [b'\xbb\x03\x01'])
+        self.assertFalse(self.b.motion_proof)
+        self.assertTrue(self.b.motion_attack_tainted)
+
+    async def test_nonspatial_growth_still_blocks_active_combat_and_pending_movement(self):
+        self.b.world['combat']['target'] = '4:16'
+        with self.assertRaises(ValueError): await self.submit()
+        self.b.world['combat']['target'] = None
+        self.b.pending = {'target': [1, 2]}
+        with self.assertRaises(ValueError): await self.submit()
+        self.assertEqual(self.sent, [])
+
     async def expire(self):
         with patch('growth_session.REPLY_TIMEOUT', 0):
             await self.timers.pop()
