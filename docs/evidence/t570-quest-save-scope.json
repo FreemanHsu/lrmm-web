@@ -1,0 +1,29 @@
+{
+  "status": "static_business_scope_only",
+  "game_actions": 0,
+  "sql_executed": false,
+  "source_cache": "var/milestone-archives/t570",
+  "source_sha256": {
+    "ZoneServer": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+    "ZoneServer.asm": "dbe1821a4583aade4e683a6f4bb54a0e67f5abb2d42d6472a5305c8b7d524dea"
+  },
+  "image": "/Users/jun/Documents/lrmm/server-test/run/root-read.raw",
+  "member": "/root/mm2/server/zs1/ZoneServer",
+  "reader": "tools/research_core_save.py Ext3Snapshot.file",
+  "assembly": "Preserved prior auxiliary file; original generation command/version unknown. Regenerate semantic disassembly from pinned ELF; text hash may differ.",
+  "schemas": {
+    "var/lib/mysql/gamedata/u_QuestLog.frm": {
+      "size": 8814,
+      "sha256": "276ea597c2443b2deebb2f785aaeec53c48a2f160bfd0d498fc9ef9ef1a9c04a"
+    },
+    "var/lib/mysql/gamedata/u_hero_quest.frm": {
+      "size": 8748,
+      "sha256": "879f2e21013b3e408ccd1e7c71fd93881b18fcc1e524985f15687d4e8760d895"
+    }
+  },
+  "limits": [
+    "Schema members and static binary, not current DB query",
+    "Separate quest log and hidden switches; no packet or atomic durability ACK",
+    "No whole image hash or user/account record read"
+  ]
+}
