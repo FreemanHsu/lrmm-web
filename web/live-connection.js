@@ -2,6 +2,7 @@
 (function(root){
 'use strict';
 const phaseNames={offline:'已下线',login:'独立登录中',characters:'读取角色列表',selecting:'请选择要进入游戏的角色',entering:'同步入图状态',transitioning:'正在切图，等待服务器重新同步',online:'独立会话在线',reconnecting:'连接中断，正在重新登录',failed:'重试已停止，请检查测试服后重新登录'};
+const resumeKey='lrmm.resume.1707.v1';
 const ownerError=()=>{throw Error('Invalid owner pet state')};
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const integer=(value,min,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(value)&&value>=min&&value<=max;
@@ -29,6 +30,19 @@ function ownerRoster(pets,motion){
 }
 class LiveConnection {
  constructor(onState,onUpdate,onStatus,onEvent=()=>{}){Object.assign(this,{onState,onUpdate,onStatus,onEvent,source:null,ready:false,metrics:[],lastId:0,generation:0,offset:0,pending:new Set(),received:[],motion:new Map(),ownerRevision:null,ownerPets:{},epoch:0,slots:[],queue:Promise.resolve()});this.collision=root.MapCollision&&root.MAP_WORLDS?new root.MapCollision.Store(root.MAP_WORLDS):null}
+ // Only same-tab user intent survives reload; credentials and game state do not.
+ resumeRequested(){try{return root.sessionStorage?.getItem(resumeKey)==='1'}catch(_){return false}}
+ setResumeRequested(requested,generation=this.generation){
+  if(generation!==this.generation)return;
+  try{if(requested)root.sessionStorage?.setItem(resumeKey,'1');else root.sessionStorage?.removeItem(resumeKey)}catch(_){}
+ }
+ resumeIfRequested(){
+  if(this.resumePromise)return this.resumePromise;
+  // Startup must never replace a connection already chosen by the user.
+  if(this.generation!==0||!this.resumeRequested())return this.resumePromise=Promise.resolve(false);
+  const attaching=this.attach(),generation=this.generation;
+  return this.resumePromise=attaching.then(()=>generation===this.generation);
+ }
  bridgeNow(){return performance.now()+this.offset}
  async get(path){const begin=performance.now(),r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error('本机协议网关不可用');const data=await r.json();if(data.bridge_ms)this.offset=data.bridge_ms-(begin+performance.now())/2;return data}
  async post(path,data){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Bridge-Token':this.token},body:JSON.stringify(data)});const value=await r.json();if(!r.ok){const error=Error(value.error||'协议网关拒绝请求');error.serverRejected=true;throw error}return value}
@@ -58,6 +72,7 @@ class LiveConnection {
   this.motion=new Map(latest.map(u=>[u.slot,u]));
   this.motionTargetsSeen=new Set(latest.filter(u=>u.slot===0).map(u=>JSON.stringify(u.target)));
   this.clockAnchor=state.world?.clock||this.metrics.reduce((a,b)=>!a||b.rtt_ms<a.rtt_ms?b:a,null);
+  if(state.phase==='offline')this.setResumeRequested(false,generation);
   this.onEvent({type:'phase',phase:state.phase||(state.ready?'online':'offline'),state});
   if(state.ready){
    if(!this.clockAnchor)throw Error('缺少服务器时钟同步');
@@ -73,7 +88,7 @@ class LiveConnection {
   if(typeof selectCharacter!=='boolean')throw Error('无效选角登录方式');
   this.close();const generation=this.generation;const config=await this.get('/api/config');if(generation!==this.generation)return;
   this.token=config.token;this.mode=config.mode||'legacy';
-  if(this.mode==='standalone')await this.post('/api/login',selectCharacter?{select_character:true}:{});
+  if(this.mode==='standalone'){this.setResumeRequested(true,generation);await this.post('/api/login',selectCharacter?{select_character:true}:{});}
   else if(selectCharacter)throw Error('当前连接模式不支持独立选角');
   if(generation!==this.generation)return;
   this.openEvents(generation);
@@ -82,7 +97,9 @@ class LiveConnection {
   this.close();const generation=this.generation;
   this.onEvent({type:'phase',phase:'reconnecting'});this.onStatus('正在同步当前连接，不会重新登录');
   const config=await this.get('/api/config');if(generation!==this.generation)return;
-  this.token=config.token;this.mode=config.mode||'legacy';this.openEvents(generation);
+  this.token=config.token;this.mode=config.mode||'legacy';
+  if(this.mode==='standalone')this.setResumeRequested(true,generation);
+  this.openEvents(generation);
  }
  openEvents(generation,attempt=0){
   if(generation!==this.generation)return;
@@ -212,6 +229,7 @@ class LiveConnection {
    throw error;
   }
   if(generation!==this.generation)return false;
+  this.setResumeRequested(false,generation);
   this.onEvent({type:'phase',phase:'offline',epoch:this.epoch});this.onStatus('已下线');return true;
  }
  refresh(){this.close();this.onEvent({type:'phase',phase:'reconnecting'});this.onStatus('正在重新读取权威状态；不会重发游戏操作');this.openEvents(this.generation)}
