@@ -35,6 +35,7 @@
 - **T384实际正常重登已root主验**：工具8171938/loadedc550099，唯一login/select/logout，epoch47真实入图，正常商店历史只读收据、背包GP275/11槽且3空全部可见；所有解析资产及本次全720B一致。正常offline48/close47完整，无9B/9E/资产操作。root核311源/59响应/2图；evidence/t384-shop-sale-reentry-live-01/report.json SHA472d6e6adacae1157a89f6f1d52941dfcce3da88c0d5f1466de654eb8b50ecae。agent已停写，不重复重登。
 - **T385调查已停写并root主审**：docs/tasks/T385-equipment-intent.md，root重核4完整原源SHA/8机器窗口/旧T175报告，evidence/t385-root-static.json。88源85→角色BC→自己8A→可能宠物BC；89返首空85→角色BC/可能宠物BC→8B。普通不交换，level/type限制必须显示；专用lv1现有奖励装备需5级，arlen旧lv200的6162候选需先正常脱槽6的9004，必须fresh读资产，不用旧坐标/装备当现况。
 - **T386 / t386_equipment_intent活跃**：隔离worktree `/Users/jun/.codex/worktrees/t386-equipment-intent/lrmm-web`，branch codex/t386-equipment-intent，base05aa504；仅新gateway/equipment_intent.py、专属unit/doc。实现普通88/89资产双证纯模型，复用现codec，不联网无运行cache；不把资产双证冒充全部宠物效果或存档。root之后公共session/UI接线。
+- **T387 / t387_equipment_config活跃**：仅tools/check_equipment_configuration.py、专属unit/doc，复用T378固定只读查询框架准备5910/6162/9004与type0 equip_able现服配置核对；无实服权、不读凭据，root之后单一执行。
 - T375 UI65ad75a→6833f3b、T376 session ce2e049→15af005已主验集成c550099生产接线；两个旧工作树及分支/附件本里程碑已安全清理。T381只读审查停写，关键问题已解决；T382实际Chrome8组合成离线验收通过，报告evidence/t382-sale-browser-02。两文件浏览器结束后仅busy提示改正有精确差异记录，不冒充全源码重测。
 - 默认3079Python/102.702s通过；首JS卷轴旧夹具缺新sale组件失败，改真组件后完整默认JS重跑通过，无资源跳过；新增HTTP/mode隔离后176shoptests通过；T379工具13专项通过。测试日志var/t380-*，详tasks/T380-sale-production-integration.md。生产可信价格来自T378当前只读配置，实际9C倍率50和85/BE权威结果本次均核实。
 
