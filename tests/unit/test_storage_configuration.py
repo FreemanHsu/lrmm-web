@@ -1,8 +1,10 @@
 """T461 synthetic-only fixed SQL, console and root opt-in boundary checks."""
 import _paths
+import ast
 import copy
 import importlib
 import io
+import itertools
 import json
 import socket
 from pathlib import Path
@@ -21,7 +23,7 @@ ROWS = [[0, 3, 57, 0, 255], [65535, 3, 130, 255, 0]]
 
 
 def reply(rows=None):
-    return dict(read_only=True, console_logged_out=True, npc_columns=[],
+    return dict(read_only=True, console_logged_out=True, npc_columns=[], result_frame="complete",
                 tabular_rows=copy.deepcopy(ROWS if rows is None else rows))
 
 
@@ -34,7 +36,18 @@ class StorageConfigurationTests(unittest.TestCase):
         self.assertEqual(d.QUERY, 'SELECT idx,type,birth_zone_idx,birth_zone_x,birth_zone_y '
             'FROM S_Data.s_npc WHERE type=3 AND birth_zone_idx IN (57,111,112,130) '
             'ORDER BY birth_zone_idx,idx LIMIT 65;')
-        self.assertEqual(d.REMOTE, d.transport.REMOTE.replace(d.OLD_ROWS, d.NEW_ROWS, 1))
+        expected = d.transport.REMOTE
+        for old, new in ((d.OLD_ROWS, d.NEW_ROWS), (d.OLD_COMMAND_PREFIX, d.NEW_COMMAND_PREFIX),
+                         (d.OLD_REPLY, d.NEW_REPLY)):
+            expected = expected.replace(old, new, 1)
+        self.assertEqual(d.REMOTE, expected)
+        commands = [n.args[0].value for n in ast.walk(ast.parse(d.REMOTE))
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+            and n.func.id == 'command' and n.args and isinstance(n.args[0], ast.Constant)
+            and isinstance(n.args[0].value, str) and 'mysql -u' in n.args[0].value]
+        self.assertEqual(len(commands), 1)
+        self.assertEqual(len((commands[0]+'\n').encode()), 160)
+        self.assertNotIn('\n', commands[0])
         compile(d.REMOTE.replace('PAYLOAD', repr(dict(CREDS, query=d.QUERY)), 1), '<remote>', 'exec')
 
     def test_unsigned_bounds_zero_and_all_maps(self):
@@ -65,7 +78,7 @@ class StorageConfigurationTests(unittest.TestCase):
             with self.assertRaises(ValueError): d.parse_rows(bad)
         rows = [[i, 3, 57, 0, 0] for i in range(65)]
         self.assertEqual(d.parse_rows(rows[:64])['row_count'], 64)
-        with self.assertRaisesRegex(ValueError, 'row bound'): d.parse_rows(rows)
+        with self.assertRaisesRegex(ValueError, 'row_limit'): d.parse_rows(rows)
 
     def test_remote_parser_keeps_null_negative_malformed_and_overflow(self):
         # Execute the actual replacement body, not a separate test-side parser.
@@ -75,7 +88,7 @@ class StorageConfigurationTests(unittest.TestCase):
             ('1\t3\t57\t-1\t1', [[1,3,57,-1,1]]), ('NULL', [[None]]),
             ('1\t3\t57\t1\tprivate', [[1,3,57,1,None]]), ('1', [[1]]),
             ('1\t3\t57\t1\t' + '9'*100, [[1,3,57,1,None]])):
-            scope = dict(output=output, re=d.re)
+            scope = dict(output='LRMM_ROWS_BEGIN\n'+output+'\nLRMM_QUERY_DONE:0\n', re=d.re)
             exec(body, scope)
             self.assertEqual(scope['rows'], expected)
             if expected and expected != [[1,3,57,0,255]]:
@@ -104,30 +117,102 @@ class StorageConfigurationTests(unittest.TestCase):
                     self.pending = b'LRMM_CREDENTIAL_READY\r\n'
                 elif text == CREDS['db_password']:
                     self.pending = b'LRMM_CREDENTIAL_SET\r\n' + self.prompt
-                elif text.startswith('mysql -u'):
-                    self.pending = self.data + b'LRMM_QUERY_DONE:0\r\n' + self.prompt
+                elif text.startswith("printf '\\nLRMM_ROWS_BEGIN"):
+                    self.pending = self.data + self.prompt
                 elif text == 'exit': self.pending = b'login: '
                 else: raise AssertionError('Unexpected console input')
             def recv(self, count):
                 value = self.pending; self.pending = b''
-                if not value: raise AssertionError('Unexpected console read')
+                if not value: raise socket.timeout()
                 return value
             def close(self): self.closed = True
-        for data in (b'', b'1\t3\t57\tNULL\t1\r\n', b'1\t3\t57\t0\t255\r\n'):
+        start = b'LRMM_ROWS_BEGIN\r\n'
+        end = b'LRMM_QUERY_DONE:0\r\n'
+        valid = b'1\t3\t57\t0\t255\r\n'
+        echo = b'printf echo\tPRIVATE_SENTINEL\r\n1\tNPC_COL_private_echo\r\n'
+        cases = [
+            (echo+start+end, None, 0),
+            (echo+start+valid+end, None, 1),
+            (start+b'1\t3\t57\tNULL\t1\r\n'+end, 'non_integer', 1),
+            (start+b'PRIVATE_SENTINEL\r\n'+end, 'row_length', 1),
+            (start+b'1\t3\t57\t256\t1\r\n'+end, 'field_bounds', 1),
+            (start+b''.join(f'{i}\t3\t57\t1\t1\n'.encode() for i in range(65))+end, 'row_limit', 65),
+            (valid+end, 'missing_begin', None),
+            (start+start+valid+end, 'repeated_begin', None),
+            (start+valid+end+end, 'repeated_done', None),
+            (end+start+end, 'repeated_done', None),
+        ]
+        for data, reason, count in cases:
+            with self.subTest(reason=reason):
+                fake = Console(data)
+                with patch.object(socket, 'socket', return_value=fake), patch('sys.stdout', io.StringIO()) as out:
+                    exec(d.REMOTE.replace('PAYLOAD', repr(dict(CREDS, query=d.QUERY)), 1), {})
+                value = json.loads(out.getvalue())
+                self.assertTrue(value['console_logged_out'])
+                self.assertEqual(fake.sent[-1], 'exit')
+                self.assertTrue(fake.closed)
+                self.assertEqual(sum(v.startswith("printf '\\nLRMM_ROWS_BEGIN") for v in fake.sent), 1)
+                self.assertTrue(all(len((v+'\n').encode()) <= 192 for v in fake.sent))
+                with patch.object(d.subprocess, 'run', return_value=process(value)):
+                    if reason is None:
+                        self.assertEqual(d.run_console(dict(CREDS))['row_count'], count)
+                    else:
+                        with self.assertRaises(d.ConfigurationFailure) as caught: d.run_console(dict(CREDS))
+                        self.assertEqual(caught.exception.diagnostic['reason'], reason)
+                        self.assertEqual(caught.exception.diagnostic['row_count'], count)
+                        self.assertNotIn('PRIVATE_SENTINEL', json.dumps(caught.exception.diagnostic))
+
+        for data in (start+valid, end+start):
             fake = Console(data)
-            with patch.object(socket, 'socket', return_value=fake), patch('sys.stdout', io.StringIO()) as out:
-                exec(d.REMOTE.replace('PAYLOAD', repr(dict(CREDS, query=d.QUERY)), 1), {})
-            value = json.loads(out.getvalue())
-            self.assertTrue(value['console_logged_out'])
-            self.assertEqual(fake.sent[-1], 'exit')
+            with patch.object(socket,'socket',return_value=fake), \
+                 patch('time.monotonic',side_effect=itertools.count(0,.01)), \
+                 patch('sys.stdout',io.StringIO()) as out:
+                exec(d.REMOTE.replace('PAYLOAD',repr(dict(CREDS,query=d.QUERY)),1),{})
+            value=json.loads(out.getvalue())
+            self.assertEqual(value['diagnostic']['code'],'console_timeout')
+            self.assertEqual(value['diagnostic']['stage'],'query')
+            self.assertFalse(value['console_logged_out'])
+            self.assertNotIn('exit',fake.sent)
             self.assertTrue(fake.closed)
-            self.assertEqual(sum(v.startswith('mysql -u') for v in fake.sent), 1)
-            self.assertTrue(all(len((v+'\n').encode()) <= 192 for v in fake.sent))
-            if b'NULL' in data:
-                self.assertIsNone(value['tabular_rows'][0][3])
-                with self.assertRaises(ValueError): d.parse_rows(value['tabular_rows'])
-            else:
-                self.assertEqual(d.parse_rows(value['tabular_rows'])['row_count'], int(bool(data)))
+
+    def test_frame_missing_duplicate_and_order_never_become_empty_success(self):
+        body = '\n'.join(line[4:] for line in d.NEW_ROWS.splitlines())
+        for output, reason in (
+            ('', 'missing_begin'), ('LRMM_ROWS_BEGIN\n', 'missing_done'),
+            ('LRMM_QUERY_DONE:0\nLRMM_ROWS_BEGIN\n', 'marker_order'),
+            ('LRMM_ROWS_BEGIN\nLRMM_ROWS_BEGIN\nLRMM_QUERY_DONE:0\n', 'repeated_begin'),
+            ('LRMM_ROWS_BEGIN\nLRMM_QUERY_DONE:0\nLRMM_QUERY_DONE:0\n', 'repeated_done')):
+            scope = dict(output=output, re=d.re)
+            exec(body, scope)
+            self.assertEqual(scope['result_frame'], reason)
+            value = reply(scope['rows']); value['result_frame'] = scope['result_frame']
+            with patch.object(d.subprocess, 'run', return_value=process(value)), \
+                 self.assertRaises(d.ConfigurationFailure) as caught:
+                d.run_console(dict(CREDS))
+            self.assertEqual(caught.exception.diagnostic['reason'], reason)
+
+    def test_configuration_diagnostic_preserves_logout_and_never_raw_text(self):
+        args = SimpleNamespace(source_commit='a'*40, setup_doc=Path('/synthetic'))
+        cases = [([[1,3,57,None,1]], 'non_integer', 1, 1, 5),
+                 ([[1,3,57,256,1]], 'field_bounds', 1, 1, 5),
+                 ([[1,3,57,1,1],[1,3,111,1,1]], 'duplicate_idx', 2, 2, 5),
+                 ([[2,3,57,1,1],[1,3,57,1,1]], 'row_order', 2, 2, 5),
+                 ([['PRIVATE_SENTINEL']], 'row_length', 1, 1, 1),
+                 ([[i,3,57,1,1] for i in range(65)], 'row_limit', 65, 65, 5)]
+        for rows, reason, count, number, columns in cases:
+            credentials = dict(CREDS)
+            with patch.object(d,'source_fingerprints',return_value={'source':'hash'}), \
+                 patch.object(d,'verify_source_commit'), \
+                 patch.object(d.prior,'load_credentials',return_value=credentials), \
+                 patch.object(d.subprocess,'run',return_value=process(reply(rows))), \
+                 self.assertRaises(d.ConfigurationFailure):
+                result={}; d.run(result,args,{'source':'hash'})
+            self.assertTrue(result['console_logged_out'])
+            self.assertTrue(result['console_logged_in'])
+            self.assertEqual(result['diagnostic'], dict(stage='configuration_rows', reason=reason,
+                row_count=count, first_failure_row=number, column_count=columns))
+            self.assertNotIn('PRIVATE_SENTINEL', json.dumps(result))
+            self.assertEqual(credentials,{})
 
     def test_console_one_attempt_private_stdin_and_zero_rows(self):
         def ssh(argv, **kw):
@@ -144,7 +229,7 @@ class StorageConfigurationTests(unittest.TestCase):
     def test_success_requires_logout_exact_keys_and_valid_rows(self):
         for modify in (lambda r: r.update(console_logged_out=False), lambda r: r.update(extra='private'),
                        lambda r: r.update(read_only=1), lambda r: r.update(npc_columns=[1]),
-                       lambda r: r.update(tabular_rows=[[1,3,57,None,1]])):
+                       lambda r: r.update(result_frame='PRIVATE_SENTINEL')):
             value = reply(); modify(value)
             with patch.object(d.subprocess, 'run', return_value=process(value)), \
                  self.assertRaises(d.transport.ConsoleFailure) as error:

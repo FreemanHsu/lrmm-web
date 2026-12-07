@@ -22,18 +22,38 @@ MAX_ROWS = 64
 QUERY = ('SELECT idx,type,birth_zone_idx,birth_zone_x,birth_zone_y '
          'FROM S_Data.s_npc WHERE type=3 AND birth_zone_idx IN (57,111,112,130) '
          'ORDER BY birth_zone_idx,idx LIMIT 65;')
-# The reviewed transport's numeric-only filter silently drops NULL rows. Keep
-# every tabular line (and malformed one-column numeric/NULL lines), then reject
-# missing/non-numeric cells locally. Authentication/SQL/logout code is unchanged.
+# Frame data independently of command echo/prompt. Every nonempty framed line
+# remains visible to the strict five-column validator; NULL is never filtered.
 OLD_ROWS = "    rows=[list(map(int,line.strip().split('\\t'))) for line in output.splitlines() if re.fullmatch(r'-?\\d+(?:\\t-?\\d+)+',line.strip())]"
-NEW_ROWS = r"""    rows=[]
-    for line in output.splitlines():
-        line=line.strip('\r')
-        if '\t' in line or re.fullmatch(r'-?[0-9]+|NULL',line):
-            rows.append([int(v) if re.fullmatch(r'-?[0-9]{1,20}',v) else None
-                         for v in line.split('\t')])"""
-require(transport.REMOTE.count(OLD_ROWS) == 1, 'Reviewed transport parser changed')
-REMOTE = transport.REMOTE.replace(OLD_ROWS, NEW_ROWS, 1)
+NEW_ROWS = r"""    columns=[]
+    rows=[]
+    lines=output.splitlines()
+    begins=[i for i,line in enumerate(lines) if line=='LRMM_ROWS_BEGIN']
+    ends=[i for i,line in enumerate(lines) if re.fullmatch(r'LRMM_QUERY_DONE:[0-9]+',line)]
+    result_frame='complete'
+    if not begins:result_frame='missing_begin'
+    elif len(begins)!=1:result_frame='repeated_begin'
+    elif not ends:result_frame='missing_done'
+    elif len(ends)!=1:result_frame='repeated_done'
+    elif begins[0]>=ends[0]:result_frame='marker_order'
+    else:
+        for line in lines[begins[0]+1:ends[0]]:
+            if line!='':
+                rows.append([int(v) if re.fullmatch(r'-?[0-9]{1,20}',v) else None
+                             for v in line.split('\t')])"""
+OLD_COMMAND_PREFIX = '    command("mysql -u'
+NEW_COMMAND_PREFIX = r"""    command("printf '\\nLRMM_ROWS_BEGIN\\n'; mysql -u"""
+OLD_REPLY = "reply={'npc_columns':columns,'tabular_rows':rows,'read_only':True,'console_logged_out':True}"
+NEW_REPLY = "reply={'npc_columns':columns,'tabular_rows':rows,'result_frame':result_frame,'read_only':True,'console_logged_out':True}"
+REMOTE = transport.REMOTE
+for _old, _new in ((OLD_ROWS, NEW_ROWS), (OLD_COMMAND_PREFIX, NEW_COMMAND_PREFIX),
+                   (OLD_REPLY, NEW_REPLY)):
+    require(REMOTE.count(_old) == 1, 'Reviewed transport changed')
+    REMOTE = REMOTE.replace(_old, _new, 1)
+FRAME_REASONS = frozenset(('complete', 'missing_begin', 'repeated_begin',
+                          'missing_done', 'repeated_done', 'marker_order'))
+ROW_REASONS = frozenset(('rows_type', 'row_limit', 'row_length', 'non_integer',
+                        'field_bounds', 'duplicate_idx', 'row_order'))
 SOURCE_NAMES = (
     'tools/check_storage_configuration.py', 'tests/unit/test_storage_configuration.py',
     'docs/tasks/T461-storage-configuration.md',
@@ -55,19 +75,39 @@ LIMITS = (
 )
 
 
+class ConfigurationFailure(ValueError):
+    """Only fixed enums and bounded counts; never raw values or exception text."""
+    def __init__(self, reason, *, row_count=None, first_failure_row=None, column_count=None):
+        require(reason in (ROW_REASONS | (FRAME_REASONS - {'complete'})), 'Diagnostic reason')
+        for value in (row_count, first_failure_row, column_count):
+            require(value is None or type(value) is int
+                    and 0 <= value <= transport.MAX_CONSOLE_BYTES, 'Diagnostic bound')
+        self.diagnostic = dict(stage='configuration_rows' if reason in ROW_REASONS else 'result_frame',
+            reason=reason, row_count=row_count, first_failure_row=first_failure_row,
+            column_count=column_count)
+        super().__init__(reason)
+
+
 def parse_rows(rows):
-    require(type(rows) is list and len(rows) <= MAX_ROWS, 'Configuration row bound exceeded')
+    if type(rows) is not list:
+        raise ConfigurationFailure('rows_type')
+    if len(rows) > MAX_ROWS:
+        raise ConfigurationFailure('row_limit', row_count=len(rows), first_failure_row=65,
+            column_count=len(rows[64]) if type(rows[64]) is list else None)
     seen = set()
     previous = None
-    for row in rows:
-        require(type(row) is list and len(row) == len(FIELDS), 'Five numeric columns required')
-        require(all(type(v) is int for v in row), 'Strict integer configuration')
+    for number, row in enumerate(rows, 1):
+        def reject(reason):
+            raise ConfigurationFailure(reason, row_count=len(rows), first_failure_row=number,
+                column_count=len(row) if type(row) is list else None)
+        if type(row) is not list or len(row) != len(FIELDS): reject('row_length')
+        if not all(type(v) is int for v in row): reject('non_integer')
         idx, kind, zone, x, y = row
-        require(0 <= idx <= 65535 and kind == 3 and zone in MAPS
-                and 0 <= x <= 255 and 0 <= y <= 255, 'Configuration field bounds')
+        if not (0 <= idx <= 65535 and kind == 3 and zone in MAPS
+                and 0 <= x <= 255 and 0 <= y <= 255): reject('field_bounds')
         key = (zone, idx)
-        require(idx not in seen and (previous is None or previous < key),
-                'Unique NPC identity and ordered rows required')
+        if idx in seen: reject('duplicate_idx')
+        if previous is not None and previous >= key: reject('row_order')
         seen.add(idx)
         previous = key
     return dict(profile=PROFILE, fields=list(FIELDS), rows=[list(row) for row in rows],
@@ -96,18 +136,26 @@ def run_console(credentials):
         require(len(process.stdout.encode()) <= 32768, 'Reply bound')
         reply = json.loads(process.stdout, object_pairs_hook=transport.unique_pairs)
         require(type(reply) is dict and reply.get('read_only') is True, 'Reply shape')
+        diagnostic = None
         if 'diagnostic' in reply:
             require(set(reply) == {'read_only', 'console_logged_out', 'diagnostic'}, 'Failure keys')
             diagnostic = transport.checked_diagnostic(reply['diagnostic'])
             require(type(reply['console_logged_out']) is bool
                     and reply['console_logged_out'] == diagnostic['console_logged_out'], 'Logout differs')
         else:
-            require(set(reply) == {'read_only', 'console_logged_out', 'npc_columns', 'tabular_rows'}
+            require(set(reply) == {'read_only', 'console_logged_out', 'npc_columns', 'tabular_rows', 'result_frame'}
                     and reply['console_logged_out'] is True and reply['npc_columns'] == [], 'Numeric reply')
-            return parse_rows(reply['tabular_rows'])
+            require(type(reply['result_frame']) is str and reply['result_frame'] in FRAME_REASONS,
+                    'Result frame enum')
     except Exception:
         raise transport.transport_failure('invalid_reply') from None
-    raise transport.ConsoleFailure(diagnostic)
+    if diagnostic is not None:
+        raise transport.ConsoleFailure(diagnostic)
+    # A complete success envelope already proves normal console logout. Keep
+    # configuration/frame failures distinct instead of discarding that fact.
+    if reply['result_frame'] != 'complete':
+        raise ConfigurationFailure(reply['result_frame'])
+    return parse_rows(reply['tabular_rows'])
 
 
 def source_fingerprints():
@@ -141,6 +189,9 @@ def run(result, args, sources):
         result['configuration'] = run_console(credentials)
         result['configuration_read_end_utc'] = datetime.now(timezone.utc).isoformat()
         result.update(console_logged_in=True, console_logged_out=True)
+    except ConfigurationFailure as error:
+        result.update(diagnostic=error.diagnostic, console_logged_in=True, console_logged_out=True)
+        raise
     except transport.ConsoleFailure as error:
         result['diagnostic'] = error.diagnostic
         for name in ('console_logged_in', 'console_logged_out'):
