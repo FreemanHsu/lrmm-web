@@ -3,7 +3,7 @@
 完整复现1707原客户端，交付长期可用的猎人MM网页客户端；整体未完成，不报百分比。PROGRESS为历史入口，FEATURES为范围矩阵，CONTRACTS为公共接口。旧CURRENT本批移至tasks/T280-291-current-history.md；此前历史索引保留于该文件。
 
 ## 当前代码与运行
-- 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client，无remote/适用AGENTS。最新7743a40（固定只读SQL工具与审查冻结）、e9560c0（纯SQL核对模型）、b7a2946（显式ob138投影）、9670776（被动重登证据）；工具5cc6d9f（被动重登）；ea3cd0e（地图缺口）、fe3df52（唯一实际移动证据）；生产冻结f002a6a（T293修复/工具冻结）、2141ecd（地图主验收）和3e25802（T290 UI）；此前76e498a（独审/历史样本）、208f351（T286地图绘制）、aea48d7（T289 API）、362adb6（T287纯确认）、eeb6eaf（T288原绘制研究）。T300实际只读SQL已完成，T302独审/T303离线浏览器/T304交换工具准备并行中；未提交情况，实际以git为准，不能覆盖。
+- 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client，无remote/适用AGENTS。最新89a56a0（玩家说明）、c113438（实际SQL归档）、7743a40（固定只读SQL工具与审查冻结）、e9560c0（纯SQL核对模型）、b7a2946（显式ob138投影）、9670776（被动重登证据）；工具5cc6d9f（被动重登）；ea3cd0e（地图缺口）、fe3df52（唯一实际移动证据）；生产冻结f002a6a（T293修复/工具冻结）、2141ecd（地图主验收）和3e25802（T290 UI）；此前76e498a（独审/历史样本）、208f351（T286地图绘制）、aea48d7（T289 API）、362adb6（T287纯确认）、eeb6eaf（T288原绘制研究）。T300实际只读SQL已完成，T302独审/T303浏览器已主验收，T304交换工具与T306缺动作研究实施中；未提交情况，实际以git为准，不能覆盖。
 - 自有网关PID83716/父83710/session46143，cwd主库，回环127.0.0.1:18800，已加载f002a6ab63fdd096348f9d1b01b50c610f0ff525/64个gateway文件。旧session83547已正常退出130、原五端口已证实释放后新启动；旧session46490更早已退出。不得抢未知端口/停未知进程。
 - 最新真实只读GET 2026-12-07T04:14:59.514711UTC：offline18/retry0/connectedfalse/readyfalse/worldnull；transport.close17 complete、roles login+manager+zone。evidence/t300-after-read-only-sql.json。T300只读SQL及console正常退出，下一次必须重新GET。
 - 入口http://127.0.0.1:18800；启动LRMM_PYTHON=.venv/bin/python sh scripts/start.sh。配置/缓存可用；没有公开服务，不依赖Windows客户端启动。
@@ -36,13 +36,15 @@
 - T293独立UI审查已完成停写：旧SSE覆盖后续pending与HTTP终态不paint两缺陷均修，17独立JS及相邻53通过。root实际Chrome最终8场景/54静态响应通过，evidence/t290-pet-pocket-move-browser-root05；02–04失败均保留。
 - T295已完成并root复验13原窗口/17图/207组2870对象/48个ob138完整启用记录。固定ob138仅缺disabled尾12B，可做显式兼容投影；ob362/越界/缺动作保留拒绝。
 - T296实际01已完成并释放连接：工具5cc6d9f/loaded f002a6a，offline16→online17→offline18/close17；三POST恰login/select/logout，零83/任何消费。285源/116 tracked/64gateway/54响应SHA复核、全部六宠120B/其余资产严格匹配T292 after，仅epoch/entity_id/pet generation归一。report SHA72566263efefbfec14510b15c83992c75f156fc3c82aebbdc2a93d0ba886bd5e，evidence/t296-pet-pocket-reentry-live-01。没有新私有owner/barrier snapshot；仅保留直接公开context。后续T300选定SQL观察匹配；事务/崩溃持久性仍未证明。禁止为同一正常路径无故重复重登。
-- T297已交付17f42be并主审cherry为b7a2946；隔离worktree干净停写保留。显式ob138-enabled-tail-v1、默认strict不变；root71unit+5assets通过，四原图8关键文件不变，48帧与原解码像素相符，072仅var离线构建；未注册地图/未浏览器。evidence/t297-root-verification/report.json SHA c6fa23d83ee438eb4f1c075ae88fedbdebc2f0072befedb6716b8b57ce9d3603。
+- T297已交付17f42be并主审cherry为b7a2946；隔离worktree干净停写保留。显式ob138-enabled-tail-v1、默认strict不变；root71unit+5assets通过，四原图8关键文件不变，48帧与原解码像素相符，072仅var离线构建；后续T303有限正常浏览器已过，未注册地图/实服。evidence/t297-root-verification/report.json SHA c6fa23d83ee438eb4f1c075ae88fedbdebc2f0072befedb6716b8b57ce9d3603。
 - T298已独立审查完成停写：37归档核对和三图目视通过；root已读结论，未越界宣称保存。
 - T299纯SQL字段核对模型已root审271行/14tests通过并提交e9560c0；复用固定五表查询/metadata验证，全部selected列守恒，仅原slot0内部serial的hench_order→19及hero旧坐标→当前107108。T300实际新SQL已交模型匹配，结果只允许partial_field_observation。
 - T300已交付停写，root读完整driver/新raw world-null wrapper及实际复用console链；root自身16+T29914+T3018共38定向mocks通过（7.597秒），真实归档门禁在离线校验内通过。只固定九SELECT、不动DB；源码/历史Git blobs/当前offline18/close17/30分钟freshness先于凭据；实际T300-01在7743a40执行成功，九SELECT/20离线采样，无游戏动作/重试，console正常退出；root302文件/133 Git blobs复验通过。报告SHA8bbbd6f625520222f0fabacf47f3e5b631d5015fdb53de569ce02a6ae7562302，evidence/t300-pet-pocket-save-01.json。操作权已释放，无需重跑查询。
 - T301已独审完成停写，8额外边界及22组合通过；模型运行逻辑无缺陷，root仅修正文档中ValueError/mismatch分类。最终模型SHAd5b91e0e…76cb2。
-- T302独立核对T292→T296→T300归档链，独占新review test及任务记录；T303独占新ob138浏览器test及var/t303，真实072正常world离线渲染；T304独占新宠物交换driver/mocks及var/t304，准备19↔3普通宠物内部位置交换，不执行真实模式。所有任务共同基线7743a40，仅新增文件，禁止修改公共生产文件；没有任何实服/SQL/进程/共享缓存操作权。
-- 接续：T292通信/取消、T296正常重登、T300选定SQL子范围已核；等待独立证据审查，交换/拒绝恢复仍待。不得再次执行旧0→19工具或恢复原槽凑重复样本。全地图资源/技能/经济/任务/多人等矩阵范围继续保留。
+- T302独立证据审查已主验收：10项/11.821秒，133历史Git blobs+169生成资源；before诊断年龄170微秒独立采样差保留，无阻断。测试依赖缓存/完整Git，移至tests/assets显式专项，不污染默认unit。
+- T303 root01已独立通过：235像素/51正常场景，398不同ob138实际对象，15遮挡witness，54响应/58文件/9源稳定；四图目视。归档evidence/t303-ob138-browser-root01/report.json SHA f2608bd1d7f7a237635f5c8c6c58e677d894aa6c780b47773f714f3fd01a05c3。072仅frame0..46（47未引用），未验证全部522对象、Windows/实服/未解释tail，正式MAPS不变。
+- T304独占新交换driver/mocks/var/t304，准备19↔3普通宠物内部交换，仅正常closed启动，不执行真实模式；root已读全driver，等待mocks与独审。T306独占新缺动作研究工具/fixture/test/任务/var，研究7组70对象的native初始与动画生命周期，不先宽泛skip。共同生产基线7743a40，仅新增文件；root以外均无实服/SQL/进程/共享缓存权。
+- 接续：T292通信/取消、T296正常重登、T300选定SQL子范围已核；独立证据审查已验，交换/拒绝恢复仍待。不得再次执行旧0→19工具或恢复原槽凑重复样本。全地图资源/技能/经济/任务/多人等矩阵范围继续保留。
 
 ## 授权与保护
 本地开发/离线验证及普通移动、切图、战斗、拾取、关闭自有连接已授权。禁止删重置角色/存档、消费重要或不明价值旧资产、DB写入/改规则概率/GM、共享服务中断、无关玩家交互、付费和对外发布。凭据只在既有helper内存使用，不进stdout/argv/报告/截图；禁止重读T102旧system.dat。子任务交付只待主验收，工具/进程代码与历史证据分别记录。
