@@ -37,3 +37,7 @@ python3 -B tools/check_self_evasion_live.py --execute --exclusive-root-lease \
 里程碑验收集成后由root核补丁等价、无活跃写入及独有成果，先归档真实report/SSE/截图再清理任务树和临时分支。离线交付必要材料均为跟踪文件，没有仅存于var的独有成果。
 
 离线结果：22项专属单测通过，包括实际Node VM执行被动SSE监听器、一次100ms采样和溢出保护；socket.connect硬阻断下import/digest成功，help成功。未运行任何真实浏览器/实服cast。
+
+## root首轮预览前失败与修复
+
+source4f2b047/loaded498d7be，实际epoch88登录并选中专用角色，完整前态与T439相符（MP15）。勾选声音后input保有焦点，I键按既有输入保护不打开面板；driver预览断言失败，未产生cast intent、零98，最终仅login/select/logout，close88三角色连接完整。原var/t451-evasion-01/report.json保留，不能当施法通过。root把驱动打开步骤改为正常技能toolbar按钮；不修改产品热键保护。下一次只在独立核对zero98与当前离线关闭状态后允许执行此前未发生的一次cast。

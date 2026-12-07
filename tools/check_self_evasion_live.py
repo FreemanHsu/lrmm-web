@@ -264,7 +264,9 @@ class Run(base.Run):
         self.page.wait_for_function('e=>worldPreview.live.ready&&worldPreview.live.epoch===e&&selfEvasionUI.world===gameplay.world',arg=self.epoch)
         self.page.evaluate(OBSERVE)
         if self.page.locator('#sound-enabled').count():self.page.locator('#sound-enabled').check()
-        self.stage='preview';self.page.keyboard.press('i')
+        # Sound checkbox retains input focus; original hotkey guard correctly
+        # ignores I there. Use the normal toolbar instead of synthesizing focus.
+        self.stage='preview';self.page.locator('#skills-toggle').click()
         require(self.page.locator('#skills-panel').is_visible(),'Normal I panel required')
         self.page.locator('#self-evasion-select').click();self.page.wait_for_function('()=>selfEvasionUI.previewValid()&&!document.getElementById("self-evasion-cast").disabled')
         entry.Run.shot_panel(self,'#skills-panel','01-evasion-preview.png')
