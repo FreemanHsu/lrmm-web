@@ -221,3 +221,5 @@ T254在3041bb8网关/工具下实际仅发送一次专用383首次奖励：目�
 T254后续：ade5307工具在loaded3041网关下完成T251-01实际被动重登，仅3POST，online5完整资产与奖励目标匹配并正常offline6/close5。269源/60gateway字节/49缓存/1图root复验，归档evidence/t251-starter-reward-observe-01。T250-01只读检查在第4宠物表结构查询失败，未到资产数据；9次offline6/close5稳定。root T259仅prompt分类及自有shell正常exit到login，原失败和恢复证据归档，T260补诊断后继续；不重发奖励。
 
 T258有限复活收费研究闭合22窗口/8935B与外部powf/__fixunsdfdi依赖；root四原源/六交付SHA及12tests复核通过，但真实目标库/FPU未证，绝不当精确收费。T260给SQL失败增加严格白名单诊断，并允许driver更新时继续核验字节不变的原T251观察，root45项定向及默认2006Python+全部JS通过，无资源跳过；下一次只读检查仍未执行。
+
+T261短片段console传输及T262九条固定查询分组集成后，T250-04实际只读核对完成，12物品槽/6宠及已映射字段与T251新重登相符、counts前后一致、全部自有console正常退出，root279源及T263独审完成。evidence/t250-starter-reward-save-04.json保留原字节；前三次失败及自然console恢复报告不改写。T254限定首次奖励→重登→选中存档字段闭环验收完成，操作权释放，最终offline6/close5；生产网关仍3041。未证字段/实际死亡复活/保存原子性等继续保留，F07部分支持。T264运行库身份工具与T265复活NPC资源离线实施继续，无新增消费或9F。

@@ -1,4 +1,4 @@
-# T254 — root首次奖励实际验收调度（实施中）
+# T254 — root首次奖励实际验收调度（限定闭环已验收）
 
 冻结代码3041bb8；默认1958Python+全部JS、独立业务/工具审查、实际离线Chrome08已通过。操作权持有root，配置测试账号（数据库uid1），仅专用slot1角色1707120701。其他agent没有游戏/SQL/console/进程权限。
 
@@ -42,3 +42,9 @@ T259-03扩展固定失败前提，仅空行分类，返回unknown/1byte，未发
 随后T259-04仅再次发送一行空行，已观察login/92B/commands_sent0，确认console自然可登录。没有服务重启、信号、init设置或额外exit。03/04及执行源码同目录保留，不能据此把getty节流候选写成已证根因。
 
 T262最终root59项定向通过（var/t262-targeted-02.log，7.141秒）；早跑编辑中11失败日志01保留。root复算新的8条不变SELECT SHA与实际T250-03逐项一致；全部9条用本机Bash重组逐字节一致（无mysql/SQL执行），evidence/t262-root-bash-assembly-01.json。分组schema唯一新查询，65字段/LIMIT66、所有原校验保留。冻结后只做第四次有限只读，不重登；T251原观察仍有效，来源字节不变。
+
+## 最终只读核对与限定验收
+2026-12-07 01:59:58–02:00:20 UTC，23bc840338ada798ab9eb886790afa51ad2ddc42工具完成T250-04全部9SELECT/正常console退出，20次offline6/close5一致；selected_fields_observed、selected_fields_match=true、inspection_complete=true。源digest bc7005b15ae316bbe8bbbadfc0ba70d132a6c05756beeaa1d3970a2dcba51a1b，279源起止一致且root逐项核对。原字节归档evidence/t250-starter-reward-save-04.json，SHA5b2ab1911e4619aec3187aaee767fb0ce79f5b10fbe0178c2e1d3135bd25745e。
+五表counts前后hero1/item12/pet6/quest0/skill0；已映射物品/宠物/hero字段与T251实际新重登相符，differences=[]。hero称号1/map57/(93,111)/revive_zone_idx57/gold0；未使用8326背包duration10800单独核对。六宠真实记录保持，未复活/召唤，奖励未使用/装备/转移。此为partial_field_observation，不是保存队列原子性、崩溃耐久或全部字段验证。
+root审阅T263独立审查并接受限定结论。原始SQL行、姓名判等位、table元数据原行未归档，不能补造或称独立完整重放；宠名、部分基础属性映射、wire永久身份及其他时效未证。revive_zone_idx57只为读取时数据库字段，不是实际死亡复活。T248原工具failed及T250前三次失败均保留，不改写为通过；生产网关仍loaded3041。
+最新root只读GET 02:02:58.479148 UTC保持offline6/retry0/readyfalse/connectedfalse/worldnull，close5完整login/manager/zone，归档evidence/t254-final-offline-01.json。本限定闭环验收完成并释放root账号/console操作权；无遗留自有console。新真实操作须重新登记、核验当前状态。整体F07与完整客户端仍未完成。
