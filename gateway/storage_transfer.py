@@ -1,4 +1,4 @@
-"""Pure post-send evidence for one non-stacking, untimed storage transfer.
+"""Pure post-send evidence for one untimed storage transfer.
 
 The caller owns complete before-images, item storage eligibility, the sole
 pending operation, shared asset lock, NPC/character/epoch and the send barrier.
@@ -13,6 +13,7 @@ _BOUNDS = {'slot': 79, 'item': 65535, 'count': 65535, 'option': 255,
            'option_level': 255, 'duration': 4294967295, 'synergy': 255,
            'synergy_level': 255}
 _REFUSALS = (2, 3, 4, 5, 10, 11)
+_ZERO = ('option', 'option_level', 'duration', 'synergy', 'synergy_level')
 
 
 def _integer(value, low, high=None):
@@ -32,6 +33,37 @@ def _records(value, maximum):
             raise ValueError('Invalid storage transfer record')
 
 
+def _stack_destination(source, destination, quantity, limit, stack_limit, direction):
+    """Expected ordinary server selection; never a client-selected target.
+
+    The caller's trusted profile must exclude special types (including type60)
+    and duration behavior. Wire attributes alone cannot prove that eligibility.
+    Same-ID nonordinary records are refused because the original ID-only merge
+    must not be generalized into attribute-preserving special-item semantics.
+    """
+    related = [source] + [record for record in destination.values()
+                          if record['item'] == source['item']]
+    if (not _integer(stack_limit, 1, 65535)
+            or any(record['count'] > stack_limit
+                   or any(record[field] != 0 for field in _ZERO)
+                   for record in related)):
+        raise ValueError('Storage stack transfer requires ordinary bounded records')
+    empty = next((slot for slot in range(limit) if str(slot) not in destination), None)
+    if direction == 'withdraw' and empty is None:
+        raise ValueError('Storage withdrawal requires an empty pocket slot')
+    target = next((slot for slot in range(limit)
+                   if str(slot) in destination
+                   and destination[str(slot)]['item'] == source['item']
+                   and destination[str(slot)]['count'] + quantity <= stack_limit), empty)
+    if target is None:
+        raise ValueError('Storage stack transfer requires destination capacity')
+    previous = destination.get(str(target))
+    after = copy.deepcopy(destination)
+    after[str(target)] = {**source, 'slot': target,
+                          'count': quantity + (previous['count'] if previous else 0)}
+    return target, after
+
+
 class StorageTransfer:
     """Latch exact dual-domain observed postconditions, not causal/SQL proof.
 
@@ -42,7 +74,12 @@ class StorageTransfer:
     """
 
     def __init__(self, request_id, direction, source_slot, quantity, pocket,
-                 stored, capacity, barrier):
+                 stored, capacity, barrier, *, stack_limit=None):
+        """stack_limit opts into a caller-verified ordinary stack profile.
+
+        None retains the original no-same-ID/empty-target behavior. A positive
+        limit is internal trusted configuration, never arbitrary HTTP input.
+        """
         if (type(request_id) is not str
                 or re.fullmatch(r'[A-Za-z0-9_-]{1,80}', request_id) is None
                 or direction not in ('deposit', 'withdraw')):
@@ -63,7 +100,11 @@ class StorageTransfer:
                 or not _integer(quantity, 1, source['count'])):
             raise ValueError('Storage transfer requires an untimed source and valid quantity')
         destination = before[destination_domain]
-        if (any(record['item'] == source['item'] for record in destination.values())
+        self._stack_target = self._stack_after = None
+        if stack_limit is not None:
+            self._stack_target, self._stack_after = _stack_destination(
+                source, destination, quantity, destination_limit, stack_limit, direction)
+        elif (any(record['item'] == source['item'] for record in destination.values())
                 or all(str(slot) in destination for slot in range(destination_limit))):
             raise ValueError('Storage transfer requires no same-ID destination and an empty slot')
         self._request_id, self._direction = request_id, direction
@@ -131,6 +172,12 @@ class StorageTransfer:
             if records != self._source_after or changed_slot != self._source_slot:
                 return self.finish('conflict')
             self._source_observed = True
+        elif self._stack_after is not None:
+            if records != self._stack_after or changed_slot != self._stack_target:
+                return self.finish('conflict')
+            self._destination_after = copy.deepcopy(records)
+            self._target_slot = changed_slot
+            self._destination_observed = True
         else:
             added = set(records) - set(before)
             if (len(added) != 1
