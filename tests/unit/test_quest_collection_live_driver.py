@@ -63,11 +63,20 @@ def run(out):
 
 
 class DriverTests(unittest.TestCase):
+    def test_current_visible252_outside_spawn_box_is_candidate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r=run(tmp);s=state();s['world']['map']='003';s['world']['entities']={}
+            s['latest'][0]['target']=[140,180]
+            e=enemy(s);e['cell']=[142,178]
+            self.assertEqual([x['entity']['key'] for x in r.candidates(s)],[e['key']])
+            e['resource']=149;self.assertEqual(r.candidates(s),[])
+            e['resource']=252;e['cell']=[127,197];self.assertEqual(r.candidates(s),[])
+
     def test_actual_failed_navigation_resume_and_dynamic_monster_not_static_wall(self):
         reference=d.resume_reference()
         self.assertEqual(reference['map'],'003')
         self.assertEqual(reference['player']['gold'],4100)
-        report=d.read(ROOT/d.RESUME_REPORT)
+        report=d.read(ROOT/'docs/evidence/t578-quest-collection-live-01/report.json')
         current=deepcopy(next(x['state'] for x in report['steps'] if x['step']=='before_owned_cleanup'))
         self.assertEqual(current['world']['entities']['4:66']['cell'],[141,183])
         result=d.navigation(current,[143,154],pacing=True)
@@ -83,10 +92,10 @@ class DriverTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             commit=d.head();lease=Path(tmp)/'lease.json'
             lease.write_text(json.dumps(dict(owner='root',status='active',purpose='T578 resume',character='1707120702',slot=2,
-                source_commit=commit,loaded_gateway_commit=commit,gateway_pid=123,before_offline_epoch=171,
+                source_commit=commit,loaded_gateway_commit=commit,gateway_pid=123,before_offline_epoch=174,
                 offline_state_sha256=d.RESUME_PINS[d.RESUME_OFFLINE],account_ref='configured test account (not emitted)',expected_end='normal logout')))
             a=argparse.Namespace(source_commit=commit,loaded_gateway_commit=commit,source_digest=d.digest(d.hashes()),
-                gateway_pid=123,before_epoch=171,exclusive_root_lease=True,resume_after_t578=True,offline_state=str(ROOT/d.RESUME_OFFLINE),
+                gateway_pid=123,before_epoch=174,exclusive_root_lease=True,resume_after_t580=True,offline_state=str(ROOT/d.RESUME_OFFLINE),
                 offline_state_sha256=d.RESUME_PINS[d.RESUME_OFFLINE],root_lease=str(lease),root_lease_sha256=d.sha(lease))
             with patch('socket.socket',side_effect=AssertionError('offline only')):
                 _,ref=d.preflight(a);self.assertEqual(ref['map'],'003')

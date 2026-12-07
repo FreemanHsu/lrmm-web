@@ -25,8 +25,8 @@ LOGIN,SELECT,MOVE,ATTACK,STOP,PICKUP,RESYNC,LOGOUT=('/api/'+p for p in
     ('login','characters/select','move','attack','stop','pickup','resync','logout'))
 POSTS={LOGIN,SELECT,MOVE,ATTACK,STOP,PICKUP,RESYNC,LOGOUT}
 MAX_MOVES=80
-RESUME_REPORT,RESUME_PROOF,RESUME_OFFLINE=('docs/evidence/t578-quest-collection-live-01/report.json', 'docs/evidence/t578-root-verification.json', 'docs/evidence/t578-offline-final-state.json')
-RESUME_PINS={'docs/evidence/t578-quest-collection-live-01/report.json': 'a070ffced8aeed6876ae08f18f5efd4c0ce51a1978bb15aa968090977793a198', 'docs/evidence/t578-root-verification.json': '5ea308731ae4c8afb21757e7cd4f1b09e94920b56db2cf1c66b36259f7aa065f', 'docs/evidence/t578-offline-final-state.json': '1f8e88f21ebac0f5cb8eacf7aad78b58c388f989df088344dd727692abf96e18'}
+RESUME_REPORT,RESUME_PROOF,RESUME_OFFLINE=('docs/evidence/t580-quest-collection-live-01/report.json', 'docs/evidence/t580-root-verification.json', 'docs/evidence/t580-offline-final-state.json')
+RESUME_PINS={'docs/evidence/t580-quest-collection-live-01/report.json': 'a200edea75d8fd6265b1cb8214a408cf293774877bc00d2ef222d30d156e68b9', 'docs/evidence/t580-root-verification.json': 'd6ebcd60bcbfa8eb55cc8393e27234e4acb79920295ee11810b24f34f4232c47', 'docs/evidence/t580-offline-final-state.json': 'f8a3026d248c9e5fc6360009a99d5f594a191d3fcb8055577915d2d3c8cf8b21'}
 REPORT='docs/evidence/t569-quest-live-01/report.json'
 OFFLINE='docs/evidence/t569-offline-final-state.json'
 PROOF='docs/evidence/t569-root-verification.json'
@@ -109,7 +109,7 @@ const fs=require('fs'),{Navigation,Simulation}=require('./web/navigation.js');
 const v=JSON.parse(fs.readFileSync(0,'utf8')),nav=new Navigation(256,256,Buffer.from(v.flags,'base64'));
 const meta=Buffer.from(v.metadata,'base64'),p=c=>({x:c[0],y:c[1]}),arr=c=>[c.x,c.y];
 const same=(a,b)=>a.x===b.x&&a.y===b.y,dist=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
-const m=v.motion,start=p(m.cell),old=p(m.target),goal=p(v.goal),bounds=v.map==='057'?[155,181,75,100]:[19,175,135,190];
+const m=v.motion,start=p(m.cell),old=p(m.target),goal=p(v.goal),bounds=v.map==='057'?[155,181,75,100]:[19,175,99,205];
 const allowed=c=>c.x>=bounds[0]&&c.x<=bounds[1]&&c.y>=bounds[2]&&c.y<=bounds[3]
  &&(meta.readUInt16LE(2*(c.x*256+c.y))<100||v.gate===meta.readUInt16LE(2*(c.x*256+c.y)));
 const prior=nav.findNative(start,old);
@@ -174,13 +174,13 @@ def hashes():
     return {p.relative_to(ROOT).as_posix():sha(p) for p in sorted(paths)}
 
 def preflight(a):
-    source=hashes();current=head();resume=getattr(a,'resume_after_t578',False);reference=resume_reference() if resume else historical()
-    expected_epoch=171 if resume else 168;proof_path=RESUME_OFFLINE if resume else OFFLINE;proof_pins=RESUME_PINS if resume else PINS
+    source=hashes();current=head();resume=getattr(a,'resume_after_t580',False);reference=resume_reference() if resume else historical()
+    expected_epoch=174 if resume else 168;proof_path=RESUME_OFFLINE if resume else OFFLINE;proof_pins=RESUME_PINS if resume else PINS
     require(re.fullmatch('[0-9a-f]{40}',a.source_commit or '') and a.source_commit==current
         and a.loaded_gateway_commit==current and a.source_digest==digest(source),'Frozen loaded source attestation differs')
     require(a.before_epoch==expected_epoch and type(a.gateway_pid) is int and a.gateway_pid>1 and a.exclusive_root_lease,'Exact pinned offline epoch/PID/root lease required')
     require(sha(Path(a.offline_state).resolve())==a.offline_state_sha256==proof_pins[proof_path],'Latest pinned offline proof required')
-    offline(read(Path(a.offline_state).resolve()),expected_epoch,attempt=169 if resume else 167,zones=1,retry=0 if resume else 1)
+    offline(read(Path(a.offline_state).resolve()),expected_epoch,attempt=173 if resume else 167,zones=1,retry=1)
     require(sha(Path(a.root_lease).resolve())==a.root_lease_sha256,'Root lease SHA differs')
     lease=read(Path(a.root_lease).resolve())
     expected=dict(owner='root',status='active',character='1707120702',slot=2,source_commit=current,
@@ -221,21 +221,23 @@ def historical():
 
 
 def resume_reference():
-    require(all(sha(ROOT/p)==v for p,v in RESUME_PINS.items()),'Pinned T578 actual evidence changed')
+    require(all(sha(ROOT/p)==v for p,v in RESUME_PINS.items()),'Pinned T580 actual evidence changed')
     r,p,t=[read(ROOT/x) for x in (RESUME_REPORT,RESUME_PROOF,RESUME_OFFLINE)]
-    require(r['status']=='failed' and r['ended_offline'] and not r['root_action_required']
-        and r['error']==dict(type='CalledProcessError',message='Unsafe reported path')
+    require(r['status']=='partial' and r['ended_offline'] and r['normal_close_verified']
+        and r['source_hashes_stable'] and not r['root_action_required'] and not r['errors']
+        and r['stop_reason']=='no_current_resource252_in_finite_search'
         and r['terminal_state']==t and p['report_sha256']==RESUME_PINS[RESUME_REPORT]
         and p['terminal_sha256']==RESUME_PINS[RESUME_OFFLINE]
-        and p['full_original_assets_unchanged'] is True and not r['fights'] and not r['pickups']
-        and r['budget']['counts']=={'/api/login':1,'/api/characters/select':1,'/api/move':18,'/api/logout':1},
-        'Only exact verified failed navigation run may resume')
-    offline(t,171,attempt=169,zones=1,retry=0)
-    rows=[x['state'] for x in r['steps'] if x['step']=='before_owned_cleanup']
+        and p['full_original_assets_unchanged'] is True and p['normal_recovery_verified'] is True
+        and not r['fights'] and not r['pickups']
+        and r['budget']['counts']=={'/api/login':1,'/api/characters/select':1,'/api/move':5,'/api/resync':1,'/api/logout':1},
+        'Only exact verified latest partial run may resume')
+    offline(t,174,attempt=173,zones=1,retry=1)
+    rows=[x['state'] for x in r['steps'] if x['step']=='before_normal_close']
     require(len(rows)==1,'Unique preclose state required')
     s=rows[0];ref=historical();assets(ref,s,r['events'],pocket=ref['inventory']['pocket'])
-    require(s['world']['map']=='003' and s['latest'][0]['cell']==[142,182]
-        and s['latest'][0]['target']==[140,180],'Exact last observed segment required')
+    require(s['world']['map']=='003' and s['world']['player']['cell']==[148,156]
+        and s['latest'][0]['cell']==s['latest'][0]['target']==[148,156],'Exact recovered003 cell required')
     return {k:deepcopy(s['world'][k]) for k in FIELDS}
 
 
@@ -709,9 +711,9 @@ class Run:
         require(m['cell']==m['target']==p['cell'] and m.get('position_valid') is True
             and not m.get('position_requires_resync') and 'request_id' not in m,'Fresh66 position required')
         if initial:
-            if getattr(self.args,'resume_after_t578',False):
-                require(s['world']['map']=='003' and p['cell'] in ([142,182],[141,181],[140,180]),
-                    'New66 must confirm saved cell on last actual003 native segment')
+            if getattr(self.args,'resume_after_t580',False):
+                require(s['world']['map']=='003' and p['cell']==[148,156],
+                    'New66 must confirm saved003148,156')
             else:require(p['cell']==[169,89] and s['world']['map']=='057','Latest saved057169,89 required')
         self.view(s);self.snapshot('entry_'+str(s['epoch']),s);self.shot('entry-'+str(s['epoch']))
 
@@ -773,7 +775,6 @@ class Run:
             try:
                 item=target(s,key,self.report['events'])
                 if any(f['target']['entity']['key']==key for f in self.report['fights']):continue
-                if not box(item['entity']['cell'],(141,151,145,158)):continue
                 if max(abs(item['entity']['cell'][i]-s['latest'][0]['target'][i]) for i in (0,1))>12:continue
                 result.append(item)
             except AssertionError:continue
@@ -917,11 +918,11 @@ class Run:
         s=self.wait(lambda v:v['ready'],timeout=45);self.entry(s,initial=True)
         reason=None
         try:
-            if not getattr(self.args,'resume_after_t578',False):
+            if not getattr(self.args,'resume_after_t580',False):
                 for _ in range(12):
                     if self.walk([180,84],gate=101):break
                 else:raise Partial('no_gate_within_finite_budget')
-            for goal in ([143,154],[146,150],[148,156]):
+            for goal in ([153,128],[142,178],[157,108]):
                 for _ in range(24):
                     s=self.inspect(self.state())
                     if not healthy(s):raise Partial('half_health_or_death')
@@ -960,7 +961,7 @@ class Run:
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
-    for n in ('print-source-digest','preflight-only','execute-collection-live','exclusive-root-lease','resume-after-t578'):p.add_argument('--'+n,action='store_true')
+    for n in ('print-source-digest','preflight-only','execute-collection-live','exclusive-root-lease','resume-after-t580'):p.add_argument('--'+n,action='store_true')
     for n in ('source-commit','source-digest','loaded-gateway-commit','offline-state','offline-state-sha256','root-lease','root-lease-sha256','output'):p.add_argument('--'+n)
     p.add_argument('--before-epoch',type=int,default=168);p.add_argument('--gateway-pid',type=int);a=p.parse_args(argv)
     if a.print_source_digest:print(digest(hashes()));return 0
