@@ -11,3 +11,14 @@ root追加：独立详情公共状态变更后完整test_storage*.py 643项/11.4
 T524首提交294d591未集成时root发现并复现P2：本窗口A经济flight结束事件丢失，另一标签在A已完成后重开仓库得到新session/generation并发B；完整snapshot含A confirmed与B pending，旧sync因当前flow代际不同拒绝A，flight长期留A并挡B。用该子树fixture构造得到flight=pet-1/current缺失/busy=true/posts1。已发回同一短agent追加有限修复：只有完整快照中精确匹配原flight的终态可结束等待，然后接受当前B；旧SSE/迟HTTP、缺失收据、单证不能解除保护。未集成原提交，尚待修复及root复验，不写成生产已修。
 
 T523代码早审追加：需要quests_snapshot_complete真实43；已证非目标资产漂移以conflict封存，缺证/超时仍unconfirmed；不依赖full68归约前后顺序，生产同包同步recover不得补ACK。agent正在补实现与有限测试。root工作树tests/unit/test_storage_pet_integration.py为5项待执行生产链路测试，尚未提交或运行；需T523集成与root派发接线后再验。不能现在将默认测试失败误归现有基线。
+
+
+## 生产集成追加
+
+T523 f49699e→a476cf9、85d0e9f→2064da3；T524 294d591→3c44262、54fde4a→5f5db76、f404203→449c4fd顺序集成。root已接Standalone MRO、HTTP经济路由、完整state/SSE、实际owner归约后观察、full68未知恢复、逐包连续性、可信四资源cap及默认JS检查。当前是已实现未实服验证。
+
+登出早审发现原mixin.logout会被Standalone.logout遮蔽；改同步helper并在成功offline的同一request_lock内显式清理。旧选角guard异常不清除当前操作。root新增第6项直接生产logout测试，不靠shim代替生产。52宠物Python及四JS（pet/gold/item/play_shell）通过。最初root5项fixture缺initial_sections而报KeyError，补齐真实world所需字段后通过；生产未因fixture放宽。中间671仓库专项只有尚未集成helper的登出AttributeError，记录为接线进行中的失败，不称整批通过；最终默认回归另记录。
+
+跨窗口修复已审：完整快照仅精确原flight身份与正文的双证confirmed，或已知拒绝码且双证严格false，可结束旧flight并接纳当前B pending。迟SSE、未知/冲突、单证保持隔离。原P2的confirmed和rejected两类均已涵盖。
+
+T526正在独立准备离线实际Chrome正常DOM测试工具，仅synthetic authority；root将实际执行。下一实服只用slot2当前入图新证据，普通pocket5整只存入/取回，不重发旧UUID，不复活，不补偿金币。仍无新网关/实服/SQL，本批未改变offline134资产。

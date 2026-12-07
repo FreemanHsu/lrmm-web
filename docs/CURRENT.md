@@ -53,3 +53,9 @@ source bd05fd5edf7aed3ab0e48108e1144098423a3c94；唯一新UUID4790068c-ef5f-4ed
 ## 本里程碑清理结果
 
 T517/T518/T520三个停止任务已核完整binary patch等价与无未存/独有产物，verified bundle var/milestone-archives/t517-521/accepted-task-branches.bundle，证据evidence/t517-521-worktree-cleanup.json；树/临时分支/附件已清。当前保留main、主集成、T522待整体验收模型树及T523/T524活跃实现树。历史路径只作交付位置，不能当当前活跃。无网关、角色offline134，最新SQL已正常退出，P9100/S4199999900不变。
+
+
+## 宠物生产接线最新覆盖
+
+T523/T524已由root审查顺序集成，含新代际历史收据和显式logout修正，映射及边界见T525。root六项实际Standalone派发集成、全宠物52 Python及四JS通过；默认回归待本次最终生产提交后执行。pet_transfer cap已接普通208/278/327/341无装备范围，状态为已实现未实服验证，不宣称接受全部宠物。T522/T523/T524均停工待功能验收，树保留。
+T526 /Users/jun/.codex/worktrees/t526/lrmm-web，codex/t526-storage-pet-browser，base294d591，准备两新文件（离线Chrome runner/task），agent不执行浏览器/网络。root独占实际执行。此前T523/T524“活跃实施”文字已由本段取代。运行及资产仍offline134/P9100/S4199999900。
