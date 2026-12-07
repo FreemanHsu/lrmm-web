@@ -24,10 +24,10 @@ T549独审/T551空槽规则、T547离线Chrome原门禁证据复用。最新完�
 
 ## 当前子任务与下一步
 
-T553 /Users/jun/.codex/worktrees/t553/lrmm-web、codex/t553-stack-purchase-recovery：5151bde→0d1109f已集成，root额外dbca784加自有SSH生命周期wrapper并指纹；agent停工，真实恢复root已验，待本里程碑与SQL一起清理。无独有var产物。
+T553 /Users/jun/.codex/worktrees/t553/lrmm-web、codex/t553-stack-purchase-recovery：5151bde→0d1109f已集成，root额外dbca784加自有SSH生命周期wrapper并指纹；agent停工，真实恢复root已验，已在本里程碑核补丁等价/归档bundle后清树、分支及附件。无独有var产物。
 
-T554 /Users/jun/.codex/worktrees/t554/lrmm-web、codex/t554-purchase-save-observation：9533ffd→bc2f15c已集成，agent停工。固定11SELECT/单freshconsole/零retry，仅选定身份、钱包/storeGPstate、13物品字段、六宠serial与空库。root已绑定实际T553/offline156/count3执行通过，command34274 exit0/11 SELECT/正常console退出，var/t554-root-lease.json released。绝不写DB或用SQL补旧ACK；待里程碑安全清理。
+T554 /Users/jun/.codex/worktrees/t554/lrmm-web、codex/t554-purchase-save-observation：9533ffd→bc2f15c已集成，agent停工。固定11SELECT/单freshconsole/零retry，仅选定身份、钱包/storeGPstate、13物品字段、六宠serial与空库。root已绑定实际T553/offline156/count3执行通过，command34274 exit0/11 SELECT/正常console退出，var/t554-root-lease.json released。绝不写DB或用SQL补旧ACK；已核补丁等价并归档bundle，清树、分支及附件。
 
 T555 /Users/jun/.codex/worktrees/t555/lrmm-web、codex/t555-service-npc-appearance：0c11fdd未集成、待验收，agent停工。两已用服务NPC84→np004/90→np044原外观，29离线专项通过（agent结果，root尚未重建/浏览器验收），旧5NPC导出不变。独有20文件已root核manifest8625547b...并复制var/milestone-archives/t555/source-assets，原树保留。经济恢复/SQL验收后顺序集成、根专项/正常缓存构建及浏览器/实图核验，不改服务规则。
 
-每里程碑核停止/完整binary patch等价及精确独有提交/无独有未存成果，归档必要var和verified Git bundle后清树/临时分支/附件；保留main、root、活跃/待验/用户分支。T552已清，evidence/t552-worktree-cleanup；当前保留root及T553/T554/T555三待验/待清树，不重建旧树，不推送或重写历史。
+每里程碑核停止/完整binary patch等价及精确独有提交/无独有未存成果，归档必要var和verified Git bundle后清树/临时分支/附件；保留main、root、活跃/待验/用户分支。T552已清，evidence/t552-worktree-cleanup；T553/T554已清，见evidence/t553-554-worktree-cleanup；当前仅保留root及待验T555树，不重建旧树，不推送或重写历史。
