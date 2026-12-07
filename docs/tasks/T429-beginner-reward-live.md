@@ -27,3 +27,9 @@ fresh进程没有last_close时用`--fresh-start --expected-zone-connections 0`�
 离线验证使用主库venv、只本任务源码与系统临时文件。完成后交root复核再实服执行；本任务不宣称实服通过。里程碑root确认停用、验收及集成/补丁等价，归档必要var产物后清理工作树与临时分支，保护活跃/未集成果、main和当前主分支；不推送。
 
 离线交付结果：新增14项全部通过；合并T419/T415/跨服关闭共47项通过（0.204秒），11个内联页面只读JS表达式经Node语法检查。help/source digest通过。未运行浏览器、网关或实服。初轮2个测试失败来自重复helper import的异常类区别与macOS临时目录symlink，均修夹具后通过，未降低生产拒绝条件。必要原始报告由root实际运行时留档，本树没有var产物。
+
+## root 首次实服失败与点击修复
+
+3cc7525/loaded777ad87 的grant01：epoch67入130/(68,135)，T419全部所选前态一致、8个新增怪物atlas实际加载、正常截图已root查看；第一次点击等待MOVE超时，只有login/select/logout，零MOVE/零A6/零奖励。offline68/close67完整，原报告和console在var/t429-grant-01，不能视为奖励通过。静态独审T430确认原PLAN未排除NPC/monster/drop或DOM遮挡；具体点击截获对象因原报告未记录尚不能确认。
+
+驱动在原PLAN之外只读选择当前空地：按现有pickAt命中区域筛选、DOM elementFromPoint为canvas、坐标反算同格；受挡时选择原路径较短段，最长仍6格。正常pointerup发送，HTTP阶段仍用原PLAN独立重验，不绕过生产选择逻辑。NPC面板延后到靠近时正常打开；实际pointerup另记录选择对象与状态，失败不补发。新增Node测试直接调用生产NPC/怪物pickAt作为选择是否被截获的独立判据，覆盖实体/掉落/DOM遮挡、缩放坐标和own-pending。

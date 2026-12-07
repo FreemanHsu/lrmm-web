@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 import types
+import subprocess
 import unittest
 from unittest.mock import patch
 import test_starter_reward_snapshot as fixture
@@ -211,6 +212,36 @@ class RewardDriverTests(unittest.TestCase):
         r=object.__new__(d.Run);r.epoch=r.connection_epoch=EPOCH;r.budget=d.Budget();s=online();s['world']['player']['name']='arlen1707'
         r.state=lambda:s;r.opener=types.SimpleNamespace(open=lambda *a,**k:self.fail('No request under wrong owner'))
         with self.assertRaises(d.helper.HarnessFailure):r.cleanup()
+
+    def test_canvas_planner_skips_actual_selection_regions_and_dom_overlays(self):
+        # Real navigation and production pickAt implementations are the oracle;
+        # the tool must choose a normal click that neither selector consumes.
+        script = r"""
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+global.window=global;global.WorldNavigation=require('./web/navigation.js');
+vm.runInThisContext(fs.readFileSync('./web/gameplay-ui.js','utf8'));
+vm.runInThisContext(fs.readFileSync('./web/npc-ui.js','utf8'));
+const N=WorldNavigation,origin={x:20,y:20},nav=new N.Navigation(64,64,new Uint8Array(4096));
+const camera={x:800,y:-300},canvas={width:1280,height:820,getBoundingClientRect:()=>({left:80,top:30,width:640,height:410})};
+let overlay=false;global.document={getElementById:()=>canvas,elementFromPoint:()=>overlay?{}:canvas};
+global.worldPreview={live:{ready:true,epoch:5,collision:{status:'active'},pending:new Map(),motion:new Map([[0,{generation:0}]])},
+ liveWorld:{map:'130',player:{entity_id:7}},sim:{player:{cell:origin,route:[],action:0}},nav,camera,
+ screen(cell){const p=N.gridToWorld(cell.x,cell.y);return {x:p.x-camera.x,y:p.y-camera.y}}};
+const world={entities:{},drops:{}};
+global.gameplay=Object.assign(Object.create(GameplayUI.prototype),{world,v:worldPreview,generation:0,pos:key=>N.gridToWorld(...world.entities[key].cell),paint(){throw Error('Hit monster');},selectDrop(){throw Error('Hit drop');}});
+global.npcUI=Object.assign(Object.create(NpcUI.prototype),{world,v:worldPreview,status(){throw Error('Hit NPC');},paint(){throw Error('Hit NPC');}});
+const choose=eval(process.argv[1]),goal={x:26,y:20};
+function verify(p){const b=canvas.getBoundingClientRect(),x=(p.click.x-b.left)*canvas.width/b.width+camera.x,y=(p.click.y-b.top)*canvas.height/b.height+camera.y;
+ assert.deepEqual(N.worldToGrid(x,y),p.next);assert.equal(npcUI.pickAt(x,y),false);assert.equal(gameplay.pickAt(x,y),false);assert.ok(p.native.length<=7);}
+const empty=choose(goal);verify(empty);assert.deepEqual(empty.next,goal);
+for(const kind of [4,5]){world.entities={[''+kind+':1']:{kind,key:kind+':1',cell:[26,20]}};const p=choose(goal);verify(p);assert.notDeepEqual(p.next,goal);}
+world.entities={};world.drops={1:{id:1,cell:[26,20]}};verify(choose(goal));
+world.drops={};overlay=true;assert.throws(()=>choose(goal),/unoccupied/);overlay=false;
+worldPreview.live.pending.set(0,{});assert.equal(choose(goal),null);
+verify(choose({...goal,inFlight:true}));worldPreview.live.pending.set(1,{});assert.equal(choose({...goal,inFlight:true}),null);
+"""
+        result=subprocess.run(['node','-e',script,d.CLICK_PLAN],cwd=_paths.ROOT,capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
 
     def test_reused_plan_keeps_existing_pending_nuance(self):
         self.assertIs(d.PLAN,d.walk.PLAN)

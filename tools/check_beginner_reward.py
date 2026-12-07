@@ -235,9 +235,30 @@ def read_grant(path, sha, manifest):
 EVENTS = """()=>{window.t429Events=[];const prior=worldPreview.live.onEvent;
  worldPreview.live.onEvent=e=>{if(['update','player_stats','player_growth','starter_reward','map','phase','entity_state'].includes(e.type)){
  const row={};for(const k of ['id','type','epoch','map','slot','cell','target','position_valid','stats','free_points','key','hp','max_hp'])if(e[k]!==undefined)row[k]=structuredClone(e[k]);
- t429Events.push(row);if(t429Events.length>3000)t429Events.shift();}return prior(e)};}"""
+ t429Events.push(row);if(t429Events.length>3000)t429Events.shift();}return prior(e)};
+ window.t429Clicks=[];document.getElementById('world').addEventListener('pointerup',e=>{
+ const c=e.currentTarget,b=c.getBoundingClientRect(),v=worldPreview;
+ t429Clicks.push({cell:WorldNavigation.worldToGrid((e.clientX-b.left)*c.width/b.width+v.camera.x,(e.clientY-b.top)*c.height/b.height+v.camera.y),
+ selectedMonster:gameplay.selected,selectedNpc:npcUI.selected,status:document.getElementById('status').textContent});
+ if(t429Clicks.length>64)t429Clicks.shift();});}"""
 
 PLAN = walk.PLAN  # Existing own-HTTP-pending nuance, without another implementation.
+# Current read-only hit tests mirror the actual pointerup selection regions.
+# Keep PLAN as the independent navigation guard after a real DOM request exists.
+CLICK_PLAN = """goal=>{const plan=("""+PLAN+""");const first=plan(goal);if(!first||first.arrived)return first;
+ const v=worldPreview,c=document.getElementById('world'),b=c.getBoundingClientRect(),N=WorldNavigation;
+ for(let i=first.native.length-1;i>0;i--){const candidate=plan({...first.native[i],inFlight:goal.inFlight});if(!candidate||candidate.arrived)continue;
+ const center=N.gridToWorld(candidate.next.x,candidate.next.y);
+ for(const [dx,dy] of [[0,0],[12,0],[-12,0],[0,6],[0,-6],[20,0],[-20,0],[0,10],[0,-10]]){
+ const x=center.x+dx,y=center.y+dy,cell=N.worldToGrid(x,y),sx=x-v.camera.x,sy=y-v.camera.y;
+ if(cell.x!==candidate.next.x||cell.y!==candidate.next.y||sx<4||sy<4||sx>c.width-4||sy>c.height-4)continue;
+ const click={x:b.left+sx*b.width/c.width,y:b.top+sy*b.height/c.height};
+ if(document.elementFromPoint(click.x,click.y)!==c)continue;
+ if(Object.values(npcUI.world?.entities||{}).some(e=>{const p=N.gridToWorld(...e.cell);return e.kind===5&&Math.abs(p.x-x)<30&&y>p.y-70&&y<p.y+15}))continue;
+ if(Object.values(gameplay.world?.entities||{}).some(e=>{const p=gameplay.pos(e.key);return e.kind===4&&p&&Math.abs(p.x-x)<32&&y>p.y-80&&y<p.y+12}))continue;
+ if(Object.values(gameplay.world?.drops||{}).some(d=>{const p=N.gridToWorld(...d.cell);return Math.abs(p.x-x)<24&&Math.abs(p.y-y)<30}))continue;
+ return {...candidate,click,hit_check:{cell,canvas:true,entity:false,drop:false}};}}
+ throw Error('No visible unoccupied bounded canvas step');}"""
 APPROACH = """cell=>{const v=worldPreview,p=v.sim.player.cell;let candidates=[];
  for(let x=cell[0]-10;x<=cell[0]+10;x++)for(let y=cell[1]-10;y<=cell[1]+10;y++){
   if(!v.nav.walkable({x,y}))continue;const r=v.nav.find(p,{x,y});if(r.status==='ok')candidates.push({x,y,n:r.path.length});}
@@ -332,11 +353,14 @@ class Run(base.Run):
             elif self.npc is not None: require(False,'Bound actual NPC disappeared; close only')
             require(self.budget.counts.get(MOVE,0)<MAX_MOVES,'Movement budget exhausted')
             self.page.locator('#world').scroll_into_view_if_needed()
-            goal=self.page.evaluate(APPROACH,self.npc['cell'] if self.npc else [134,151]);self.plan=self.page.evaluate(PLAN,goal)
+            goal=self.page.evaluate(APPROACH,self.npc['cell'] if self.npc else [134,151]);self.plan=self.page.evaluate(CLICK_PLAN,goal)
             if not self.plan:self.page.wait_for_timeout(100);continue
             require(not self.plan.get('arrived'),'No proven stationary in-range arrival')
             counts=selection.counters(s);self.report['movement'].append(dict(plan=copy(self.plan),npc=copy(self.npc)))
-            with self.page.expect_response(lambda r:r.url==ORIGIN+MOVE) as reply:self.page.mouse.click(**self.plan['click'])
+            try:
+                with self.page.expect_response(lambda r:r.url==ORIGIN+MOVE) as reply:self.page.mouse.click(**self.plan['click'])
+            finally:
+                self.report['canvas_clicks']=self.page.evaluate('()=>structuredClone(window.t429Clicks||[])');self.save()
             require(reply.value.status==200,'Movement unknown; never retry')
             target=self.plan['actors'][0]['target']
             s=self.wait(lambda s:s.get('pending') is None and any(u.get('slot')==0 and u.get('target')==target and u.get('position_valid') is True for u in s['latest'])
@@ -376,13 +400,13 @@ class Run(base.Run):
         self.baseline=public(s,self.epoch);self.actor=self.baseline['player']['entity_id'];self.report['entry_public']=copy(self.baseline)
         self.report['entry_visible_entities']=entry.visible_entities(s)
         self.page.wait_for_function('e=>worldPreview.live.ready&&worldPreview.live.epoch===e&&starterRewardUI.world===gameplay.world',arg=self.epoch)
-        self.page.locator('[data-panel-target="npc-panel"]').click()
         if self.args.mode=='grant':
             before_reward(self.baseline,self.prior['after_public'])
             self.page.wait_for_function('ids=>ids.every(id=>gameplay.images[String(id)]?.complete&&gameplay.images[String(id)]?.naturalWidth>0)',arg=list(MONSTERS))
             self.report['monster_atlases']=self.page.evaluate(ART,list(MONSTERS))
             require(all(r['loaded'] and '/'+r['atlas'].lstrip('/') in self.report['assets'] for r in self.report['monster_atlases']),'Eight actual original atlas responses required')
             entry.Run.shot_panel(self,'#world','01-normal-map.png');self.walk()
+            if not self.page.locator('#npc-panel').is_visible():self.page.locator('[data-panel-target="npc-panel"]').click()
             self.page.locator('#npc-list').select_option(self.npc['key'])
             self.stage='open';self.click('#npc-open',OPEN)
             s=self.wait(lambda s:(s.get('npc_session') or {}).get('dialog') is not None)

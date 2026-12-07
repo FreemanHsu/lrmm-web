@@ -6,7 +6,7 @@
 
 - 唯一主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`；main保留143063a，无remote/适用AGENTS；实际HEAD/改动以Git为准。
 - 自有网关 **PID7824，父7804，启动session8069，cwd主库，仅127.0.0.1:18800**。loaded **777ad8716d09b929b7ac41b7aee7d8add671591b**，84 Python文件逐字核：[运行证据](evidence/t429-loaded-runtime.json)。旧自有PID98494在fresh核offline66/close65后正常TERM退出，五端口无占用才重启。旧奖励原文件SHA5686f870…仍逐字未变。
-- 新进程fresh事实：**offline66/retry0/world=null/ready=false/connected=false，last_close=null，zone_connections0**。历史T419关闭仍为close65。root持有T429唯一操作权，租约`var/t429-root-lease.json` active，目标slot2/1707120702、一次383奖励/130→057、正常关闭及独立重登。工具须fresh核T419保存的完整前态，未通过前不发奖励。其它agent均停写、无实服权限。
+- 当前fresh事实：**offline68/retry0/world=null/ready=false/connected=false，last_close67完整关闭login/manager/zone，zone_connections0**。T429 grant01在第一次地图点击等待MOVE时超时，只有login/select/logout，零MOVE/零A6/零奖励；原失败报告保留于`var/t429-grant-01`。正常地图已观察8种新增怪物atlas加载，但点击具体截获原因尚未实证。root持有T429唯一操作权，租约`var/t429-root-lease.json` active，目标slot2/1707120702、一次383奖励/130→057、正常关闭及独立重登。工具须fresh核T419保存的完整前态，未通过前不发奖励。其它agent均停写、无实服权限。
 - 正常启动 `LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`。配置/生成缓存可用，不依赖Windows客户端启动；不公开服务、不重复迁移。实际浏览器工具用`.venv/bin/python`，系统python缺Playwright。
 
 ## 当前角色与资产
@@ -31,7 +31,7 @@
 
 ## 活跃任务、归属与下一步
 
-- root：T427角色独立奖励会话/Standalone已实现，T424模型与T426持久注册表已审查集成；默认回归已通过、已重载；T429实际grant即将执行，尚未发送新奖励。真实旧journal字节复制到临时目录严格校验、全局水位推进后旧投影和墓碑不变，实际源未写：[兼容证据](evidence/t427-legacy-compatibility.json)。
+- root：T427角色独立奖励会话/Standalone已实现，T424模型与T426持久注册表已审查集成；默认回归已通过、已重载；T429 grant01移动前失败，已正常下线，尚未发送新奖励；root修复驱动的空地点击检查并补点击诊断。真实旧journal字节复制到临时目录严格校验、全局水位推进后旧投影和墓碑不变，实际源未写：[兼容证据](evidence/t427-legacy-compatibility.json)。
 - 定向96项生产Connection/会话/注册测试通过；新增6项覆盖A→B→A保存未知结果与匹配重登。扩大回归发现旧合成fixture省略选角身份/entering生命周期，新门禁正确拒绝；已补真实fixture身份和阶段，不放松生产门禁。相关56项通过；最终默认3461 Python/113.318秒及全部默认Node/地图/轨迹通过，无资源跳过，失败日志保留。详见[T427](tasks/T427-character-reward-integration.md)。
 - T425已集成af604c6/832b087，主cache/manifest补130实际已见8种怪物（合计15种），原像素/方向/动作引用4项root检查通过，无跳过；63份任务产物已归档，真实正常页面随下次入图核验。[证据](evidence/t425-root-integration.json)。
 - T429已交付停写：原82f743e集成eef657d，root全文审查并复跑14项定向通过；独占工具/测试/记录均已主库。工作树`t429`保留供本次实服验收边界。正常登录slot2→实际移动靠近383→原菜单→唯一奖励/130→057→正常退出；独立重登验证保存。公共UI/API既有形状不变，root另核私有耐久字节。agent无实服操作权。
