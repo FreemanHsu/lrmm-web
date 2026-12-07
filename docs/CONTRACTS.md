@@ -544,3 +544,9 @@ T562仅准备gateway/quest_action.py纯模型及tests/unit/test_quest_action.py�
 来源只复用T558固定Lua/样本及既有42/43/A7解析；精确原文字应进入有限profile常量并保留来源hash，不能把全部历史研究JSON当运行依赖。新任务面板和收集进度后续接当前权威背包354/355/356；本地准备齐全仅提示，服务器choice12裁决。缺人工/材料不移除完整目标，但普通测试服虚拟资产已获长期授权。
 
 T567已接运行接口：POST /api/quests/action exact epoch/request_id/npc_key/expected_resource/revision/action/expected；state与SSE quest_action={candidate,operation}，operation在纯模型字段上加epoch/npc_key/revision/write_started，跨entry的旧收据加prior_session。NPC210普通select仅2..5，6/12只走单次写意图。生产web先投影world再处理quest_action，全部动作共锁纳入任务pending/unknown/preview；任务自身gate不读自身busy。当前实现已离线集成，真实任务验证待。
+
+## T573/T574普通拾取接线约定（实施中，尚非已实现）
+
+正常/api/pickup升级exact {epoch,request_id,expected:{id,kind:0,item,count,cell,generation}}；旧仅drop_id请求不能绕过当前代次绑定。保持原裸81消息、当前inventory_intent/requests/request_lock，不另设资产锁。公开inventory_operation.kind=pickup_item，request_id/drop/status/observed；UI不得把87地面广播或HTTP200当个人取得确认。实际85完整背包唯一槽增量及本人87双证，两个顺序都支持；70无附加字段，不猜新增属性为零。T573有限核对原AddMyPocketItem单槽机制；按结果机制支持全部可表示普通item/count，不将生产限为三珠白名单。非堆叠count归一、type60溢出/无85等不满足双证时保守不明恢复，不能宣称取得；不根据当前证据猜测最大堆或目标槽。
+
+预选/接近/发送前绑定drop代次，停止战斗、存活、reported_near位置证明、共锁、完整前像及当前五坐标；发送guard内复核并建立RX屏障。未知结果不得重发，恢复新68不补旧ACK。86/其它玩家87/目标复用/迟到矛盾保留权威状态并明确拒绝或不明结果。root统一standalone包尾/finish/history/生命周期接线，T573只新增模型/mixin，T574只改正常UI。此段不宣称实现或实服通过。

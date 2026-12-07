@@ -26,3 +26,9 @@ T570已确认双表保存：u_QuestLog公开日志，u_hero_quest隐藏开关；
 T571只读短任务已停工：复用现成003地图/原出生区域、T560导航与T415战斗，不重查资源；lv6裸装对三任务怪战力未知，需要有界真实观察。发现普通拾取目前无当前drop generation绑定和85+本人87合并收据；下一批补最小生产缺口并准备自然采集。随机未掉落必须保留未完成，不伪造/改概率。详细交付落tasks/T571-quest-collection-route.md。当前无活跃agent；root统一下一批接口与分派。
 
 T564/T565/T568/T569清理完成：五个独有提交完整二进制补丁逐一等价，全部工作区干净且无独有var，verified完整Git bundle保留var/milestone-archives/t564-569；证据evidence/t564-569-worktree-cleanup.json。仅保留main与主集成分支，未推送/重写。
+
+## 当前活跃任务（共同基线a5e6602）
+- T572树/Users/jun/.codex/worktrees/t572/lrmm-web，codex/t572-quest-save：仅新任务1有限只读SQL工具/纯测试/任务说明，禁止联网与凭据；root后续唯一实跑。
+- T573树t573，codex/t573-ordinary-pickup：仅新ordinary_pickup纯模型、session mixin及专项测试/任务文档；root独占standalone/history/公共接线。
+- T574树t574，codex/t574-ordinary-pickup-ui：仅gameplay-ui.js与专用Node测试/任务文档；保持核心分支，普通代次绑定/双证提示/取消恢复。
+三者无联网/Chrome/SQL/API/进程/配置/registry/共享缓存操作权，root当前仍offline168无服务。共同POST/API契约见CONTRACTS新增暂定段；新代码交付先待验收。主agent同时准备集成点及有限自然采集步骤，不重复已验领取。

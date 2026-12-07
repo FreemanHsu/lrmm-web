@@ -1,0 +1,9 @@
+# T575 root：普通拾取完整玩家闭环集成
+
+基线a5e6602。root拥有gateway/standalone.py、inventory_history.py、默认测试入口及实际Standalone集成测试；T573仅新模型/mixin，T574仅gameplay-ui.js及专用测试；T572仅只读SQL工具，无文件冲突。三agent均无实服权。当前实际offline168/057[169,89]/任务1进行中，见CURRENT；未开始采集。
+
+待root接线点：Standalone MRO添加OrdinaryPickupSession；init及入图/断线/close/invalidate生命周期清旧watch；当前on_packet归约后observe_ordinary_pickup(body)+continuity，保持85/87等世界权威不被receipt阻断。observe_inventory跳过OrdinaryPickup以避免普通转移模型错误调用；finish_inventory调用OrdinaryPickup.finish并清pending；movement/attack/stop锁加入当前ordinary意图；/api/pickup改走exact请求方法并移除旧drop_id-only路径。history扩展已确定的owner/epoch普通旧收据，重连新68不补ACK。
+
+复核77/71提前移除pickup_pending的旧恢复分支应交新模型而非提前恢复；86已有else不要同时发旧错误事件。70同槽复用需冲突；终态迟到矛盾仍权威应用并只恢复当前自有zone。初始68不能被当旧85确认。发送写锁guard期间无await前像/代次复核，未知发送不重发；guard拒绝未发与发送不明区分。
+
+先真实Standalone/Connection合成包/共锁集成测试及现有核心/拆合/背包回归，再正常离线Chrome校验；这些不是实服样本。完整默认只在生产变更集成后一次。真实采集另建有限driver，复用T560导航/新66/75与T415正常战斗，角色能力未知先有界实测；随机三珠不保证产生，若没出不能冒充完成。需包含实际目标代次、单次81、85+本人87和资产保存恢复。
