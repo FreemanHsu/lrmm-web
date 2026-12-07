@@ -1,7 +1,7 @@
 """One entry's ordinary pet summon, using only received owner transitions.
 
-Receipts are independent of inventory intents. No recall, retry, persistent pet
-identity, or inference from a later entry is provided here.
+Receipts are independent of inventory intents; subclasses share this reservation
+and receipt space. No retry or inference from a later entry is provided here.
 """
 import asyncio
 from copy import deepcopy
@@ -48,7 +48,7 @@ class PetSummonSession:
 
     def check_pet_summon_idle(self):
         if self.pet_summon_pending is not None:
-            raise ValueError('请等待宠物召唤结果同步；不要重复召唤')
+            raise ValueError('请等待宠物操作（召唤或收回）结果同步；不要重复提交')
 
     def _publish_pet_summon(self, operation):
         if self.pet_summon_current(operation):
@@ -83,7 +83,7 @@ class PetSummonSession:
         if not self.pet_summon_current(operation):
             return
         zone = operation['context'][3]
-        self.set_phase('reconnecting', reason='Pet summon requires authoritative resync')
+        self.set_phase('reconnecting', reason='Pet operation requires authoritative resync')
         zone.writer.transport.abort()
 
     def observe_pet_summon(self, body, before, after):
@@ -172,10 +172,10 @@ class PetSummonSession:
             cached = self.pet_summon_requests.get(obj['request_id'])
             if cached is not None:
                 if not strict_equal(cached['intent'], obj):
-                    raise ValueError('召唤编号已用于不同确认')
+                    raise ValueError('宠物操作编号已用于不同确认')
                 return deepcopy(cached['result'])
             if len(self.pet_summon_requests) >= 256:
-                raise ValueError('本次入图召唤请求已达上限')
+                raise ValueError('本次入图宠物操作请求已达上限')
             self.check_shop_idle()
             self._pet_summon_ready()
             self._pet_summon_other_idle()
@@ -189,34 +189,40 @@ class PetSummonSession:
             self.pet_summon_pending = self.pet_summon_last = operation
             self._publish_pet_summon(operation)
 
-            def guard():
-                if not self.pet_summon_current(operation) or self.pet_summon_pending is not operation:
-                    return False
-                try:
-                    self._pet_summon_ready()
-                    self._pet_summon_other_idle()
-                    self._pet_summon_selection(receipt['intent'], source)
-                except ValueError:
-                    return False
-                # No await from here through Connection framing/writer.write.
-                operation['write_started'] = True
-                return True
+            return await self._send_pet_summon(
+                operation, lambda: self._pet_summon_selection(receipt['intent'], source))
 
+    async def _send_pet_summon(self, operation, selection_guard):
+        """Shared bounded send; selection_guard is synchronous under zone.lock."""
+        receipt, pure = operation['receipt'], operation['pure']
+        def guard():
+            if not self.pet_summon_current(operation) or self.pet_summon_pending is not operation:
+                return False
             try:
-                await asyncio.wait_for(operation['context'][1].send_guarded(pure.payload, guard), SEND_TIMEOUT)
-            except (OSError, ProtocolError, TimeoutError, asyncio.CancelledError) as error:
+                self._pet_summon_ready()
+                self._pet_summon_other_idle()
+                selection_guard()
+            except ValueError:
+                return False
+            # No await from here through Connection framing/writer.write.
+            operation['write_started'] = True
+            return True
+
+        try:
+            await asyncio.wait_for(operation['context'][1].send_guarded(pure.payload, guard), SEND_TIMEOUT)
+        except (OSError, ProtocolError, TimeoutError, asyncio.CancelledError) as error:
+            if receipt['result']['status'] == 'pending':
+                self.finish_pet_summon(operation)
+                self.recover_pet_summon(operation)
+            if isinstance(error, asyncio.CancelledError):
+                raise
+        if not self.pet_summon_current(operation):
+            self.finish_pet_summon(operation)
+        if self.pet_summon_pending is operation:
+            async def expire():
+                await asyncio.sleep(REPLY_TIMEOUT)
                 if receipt['result']['status'] == 'pending':
                     self.finish_pet_summon(operation)
                     self.recover_pet_summon(operation)
-                if isinstance(error, asyncio.CancelledError):
-                    raise
-            if not self.pet_summon_current(operation):
-                self.finish_pet_summon(operation)
-            if self.pet_summon_pending is operation:
-                async def expire():
-                    await asyncio.sleep(REPLY_TIMEOUT)
-                    if receipt['result']['status'] == 'pending':
-                        self.finish_pet_summon(operation)
-                        self.recover_pet_summon(operation)
-                self.task(expire())
-            return deepcopy(receipt['result'])
+            self.task(expire())
+        return deepcopy(receipt['result'])
