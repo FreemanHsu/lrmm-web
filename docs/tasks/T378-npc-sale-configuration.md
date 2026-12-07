@@ -42,3 +42,9 @@ source_fingerprints只含本工具/测试/任务单和既有`check_starter_rewar
 已执行`PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m unittest discover -s tests/unit -p test_npc_sale_configuration.py`：9 tests / 0.146s，OK。真实`--help`退出0、`--print-source-digest`产生64位摘要；真实仅`--execute-fixed-query`缺配置拒绝退出1，真实`--print-source-digest --expected-retry 0`混合模式拒绝退出1，均仅输出固定preflight_failed，不读凭据/联网。早期8项通过后新增source drift门禁测试，最终为9项；不是实服查询运行次数。
 
 无生产改动，未跑全套生产回归或真实查询。交付后停写，由root审查、提交本三个新文件并读取最终digest；主agent未执行前，不将合成行作为服务器配置。
+
+## root实际主验
+
+17b317e工具、loaded529347e，root在专用角色offline44/close43时执行一次固定查询，configuration_observed、console正常退出，前/中/后三离线状态完全相同。NPC90位于057/(100,104)，type2/sell_type2/sell_ratio50；5904–5907price550、5908–5910price825，七者type1/maxCnt0/duration0/duration_type0/restrict2/make_synergy_type0/level0。root重新核9源前后摘要一致。证据evidence/t378-npc-sale-configuration-01.json SHAba0e38436b1e736b7d04a4aa760a158b2633b477f6a377c9cc59b15563ba15d8。
+
+root新增shop_sale_price.profile内部7项有界provider，三项测试绑定实际证据/未知item拒绝/不可变返回通过。没有成交、没有9E，也不把DB配置当当前进程内存或未来配置保证；正式接线后仍要求真实9C与85→BE双证。

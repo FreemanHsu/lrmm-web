@@ -31,10 +31,10 @@
 
 1. **T375 / t375_sale_ui**：worktree `/Users/jun/.codex/worktrees/t375-sale-ui/lrmm-web`，branch codex/t375-sale-ui，base6c3f6b7，独占新web/shop-sale-ui.js、自己的JS测试/任务文档。正常NPC→出售→单件预览/取消/确认、未知只读同步与历史隔离；root负责index/dispatcher/shared busy/单向paint接线。
 2. **T376 / t376_sale_session**：worktree `/Users/jun/.codex/worktrees/t376-sale-session/lrmm-web`，branch codex/t376-sale-session，同base6c3f6b7，独占新gateway/shop_sale_session.py、自己的unit/doc。按CONTRACTS继承ShopPurchaseSession，独立mode1服务与SaleIntent、实际write guard/完整资产连续、超时未知不重发；已知完整旧9C后可以关闭并正常重开，未决关闭仍锁，不能加非原版“一NPC每entry只能开一次”规则。
-3. **T378 / t372_npc_sale_semantics**：主库仅新tools/check_npc_sale_configuration.py、自己的unit/doc。准备NPC90及5904..5910固定当前配置只读查询，复用现REMOTE，无实际SQL权；只有root运行。当前静态价格不是当前服务器报价。
+3. **T378已root实际主验**：固定只读查询正常退出，三次offline44不变。NPC90=057/(100,104)/type2/sell_type2/ratio50；5904–5907price550、5908–5910price825，其余普通profile符合T372/T377。evidence/t378-npc-sale-configuration-01.json SHAba0e38436b1e736b7d04a4aa760a158b2633b477f6a377c9cc59b15563ba15d8。root新增shop_sale_price.profile及3测试通过，尚未接入运行网关，不是实际成交。
 4. root：主审/公共契约/集成/价格provider/唯一实服；T374纯模型已37ec7df→d0be34c主验22tests。provider默认None不得卖，当前配置核验+真实9C后才启用；预计普通5904候选275GP但尚无真实成交。全部虚拟资产已授权，无需再次询问出售许可。UI/provider状态不能成为假成功。
 
-T372/T377原证据已主验：9B npc01→5B9C type/ratio，单件6B9E→85mode0→BE，GPcap4200000000；5904..5910非堆叠count1、附加全0、base550/825、原SCT列19=0不触发值2禁售、restrict列20=2的bit0未设。真实配置待T378，收入由后端可信profile+当前9C给UI，不用购买tax/count解析卖回复。现完整出售功能仍未交付。
+T372/T377原证据已主验：9B npc01→5B9C type/ratio，单件6B9E→85mode0→BE，GPcap4200000000；5904..5910非堆叠count1、附加全0、base550/825、原SCT列19=0不触发值2禁售、restrict列20=2的bit0未设。真实配置已T378核，仍须当次9C；收入由后端可信profile+当前9C给UI，不用购买tax/count解析卖回复。现完整出售功能仍未交付。
 
 T347已实际只读配置：057/111 mob_able0，112/130为1，<=3级8个候选都在130（resource1/2/3/4/5/204/205/206、基础级1）。T371未发现已证057→130正常回路，保留缺口、不判本环境不可用；不重复SQL确认旧gate或扩大地图调查，优先NPC出售正常经济闭环。原057→111→112路线可用但112战斗安全未证。
 
