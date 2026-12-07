@@ -1,0 +1,25 @@
+{
+  "mode": "standalone",
+  "phase": "offline",
+  "epoch": 34,
+  "retry": 0,
+  "connected": false,
+  "ready": false,
+  "transport": {
+    "last_close": {
+      "epoch": 33,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    },
+    "manager_login_result": null,
+    "zone_port": null,
+    "zone_connections": 0,
+    "handoffs": []
+  },
+  "world_is_null": true,
+  "observed_utc": "2026-12-07T07:23:38.300817+00:00"
+}

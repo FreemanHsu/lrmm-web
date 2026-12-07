@@ -191,13 +191,22 @@ class PetReviveUI {
  paintPayment(){
   if(this.choice&&!this.choiceValid()){this.choice=null;this.paymentNote='宠物、报价、服务或金币已变化，请重新选择。'}
   const option=(value,text,disabled=false)=>{const o=document.createElement('option');o.value=value;o.textContent=text;o.disabled=disabled;return o};
-  const rows=[];let available=false;
+  const rows=[],costs=[],showCosts=this.v.live.ready&&this.serviceReady(),gold=this.world?.player?.gold;let available=false;
   for(let slot=0;slot<20;slot++){
    const p=this.world?.pets?.[`1:${slot}`];if(!p)continue;
    const q=this.quoteFor(slot),afford=!!q?.affordable&&integer(this.world?.player?.gold,4294967295)&&this.world.player.gold>=q.fee;
    if(afford)available=true;
    rows.push(option(String(slot),`口袋槽 ${slot} · ${p.name||'宠物 #'+p.resource} · 等级 ${p.level??'?'} · ${q?`费用 ${q.fee} GP${afford?'':' · 余额不足'}`:'暂无可信报价'}`,!afford));
+   // Keep authoritative costs visible even when no option can be selected.
+   // Rebuild from the current source/quote; never retain a closed service's list.
+   if(showCosts){
+    const row=document.createElement('li');
+    row.textContent=`口袋槽 ${slot} · ${p.name||'宠物 #'+p.resource} · 等级 ${p.level??'?'} · ${q?`费用 ${q.fee} GP${!integer(gold,4294967295)?' · 余额待同步':afford?'':' · 余额不足'}`:'暂未取得费用'}`;
+    costs.push(row);
+   }
   }
+  this.$('balance').textContent=showCosts?(integer(gold,4294967295)?`当前金币：${gold} GP。以下为当前服务报价，确认前请核对费用。`:'当前金币尚未完整同步。'):'';
+  this.$('costs').replaceChildren(...costs);
   const gate=this.paymentGate(),c=this.choice;
   this.$('source').replaceChildren(option('','请选择口袋宠物…'),...rows);this.$('source').value=c?String(c.source.slot):'';this.$('source').disabled=!!gate||!available;
   this.$('preview').textContent=c?`口袋槽 ${c.source.slot}「${c.source.name||'宠物 #'+c.source.resource}」 · 等级 ${c.source.level} · 复活费用 ${c.quote.fee} GP · 当前金币 ${c.gold} GP。`:'选择有可信报价的宠物后显示支付预览。';

@@ -30,8 +30,36 @@ test('no quote keeps read service available, never estimates or submits',async()
  for(const quotes of [undefined,[],null,{}]){
   const s=state();s.pet_revive_service.quotes=quotes;const x=setup(s);
   assert.equal(x.node('window').hidden,false);assert.equal(x.node('source').disabled,true);assert.match(x.node('payment-status').textContent,/无可支付报价/);
+  assert.match(x.node('costs').children[0].textContent,/暂未取得费用/);assert.doesNotMatch(x.node('costs').children[0].textContent,/费用 \d+ GP/);
   x.choose();await x.ui.confirm();assert.equal(x.calls.length,0);assert.equal(x.node('confirm').disabled,true);
  }
+});
+test('zero balance shows every quoted cost outside the disabled select without selecting or submitting',async()=>{
+ const s=state(),pet=s.world.pets['1:1'];s.world.player.gold=0;s.world.pets={};s.pet_revive_service.quotes=[];
+ const fees=[1024,8901,7247,1024,8901,7247],levels=[16,38,35,16,38,35];
+ for(let slot=0;slot<fees.length;slot++){
+  s.world.pets[`1:${slot}`]={...copy(pet),slot,generation:slot+1,level:levels[slot],name:slot===0?'<img onerror=bad>':`合成宠物 ${slot}`};
+  s.pet_revive_service.quotes.push({...quote(),pocket_slot:slot,source_generation:slot+1,level:levels[slot],fee:fees[slot],affordable:false});
+ }
+ const x=setup(s),before=copy(x.ui.world);
+ assert.match(x.node('balance').textContent,/当前金币：0 GP/);assert.equal(x.node('costs').children.length,6);
+ for(let slot=0;slot<fees.length;slot++)assert.equal(x.node('costs').children[slot].textContent,`口袋槽 ${slot} · ${s.world.pets[`1:${slot}`].name} · 等级 ${levels[slot]} · 费用 ${fees[slot]} GP · 余额不足`);
+ assert.equal(x.node('source').disabled,true);assert.equal(x.node('confirm').disabled,true);assert.equal(x.ui.choice,null);
+ await x.ui.confirm();assert.equal(x.calls.length,0);assert.deepEqual(copy(x.ui.world),before);
+});
+test('cost display follows current source and balance, and clears when service is unavailable',async()=>{
+ const x=setup();assert.match(x.node('costs').children[0].textContent,/1024 GP/);
+ x.ui.world.pets['1:1'].generation++;x.ui.world.pets['1:1'].name='替换后的宠物';x.ui.paint();
+ assert.match(x.node('costs').children[0].textContent,/替换后的宠物.*暂未取得费用/);assert.doesNotMatch(x.node('costs').children[0].textContent,/1024 GP/);
+ const next=copy(x.ui.flow);next.quotes[0].source_generation++;next.quotes[0].fee=37;
+ x.ui.event({type:'pet_revive_service',epoch:3,state:next});
+ assert.match(x.node('costs').children[0].textContent,/费用 37 GP/);
+ x.ui.world.player.gold=0;x.ui.paint();assert.match(x.node('balance').textContent,/当前金币：0 GP/);assert.match(x.node('costs').children[0].textContent,/余额不足/);
+ delete x.ui.world.pets['1:1'];x.ui.paint();assert.equal(x.node('costs').children.length,0);assert.equal(x.calls.length,0);
+ for(const invalidate of [y=>y.live.ready=false,y=>delete y.ui.world.entities['5:7'],y=>y.ui.flow.uncertain=true,y=>y.ui.clear(),y=>y.ui.event({type:'pet_revive_service',epoch:3,state:{service:null,pending:null,uncertain:false,quotes:[quote()]}})]){
+  const y=setup();invalidate(y);y.ui.paint();assert.equal(y.node('costs').children.length,0);assert.equal(y.node('balance').textContent,'');assert.equal(y.calls.length,0);
+ }
+ const y=setup(),closing=y.ui.close();assert.equal(y.node('costs').children.length,0);assert.equal(y.node('balance').textContent,'');y.calls[0].resolve({closed:true});await closing;assert.equal(y.calls.length,1);
 });
 test('quoted preview copies entire source and service, cancel has zero requests',async()=>{
  const x=setup();x.choose();assert.equal(x.node('confirm').disabled,false);assert.match(x.node('preview').textContent,/1024 GP/);assert.match(x.node('preview').textContent,/5000 GP/);assert.match(x.node('preview').textContent,/等级 16/);assert.match(x.node('preview').textContent,/<img/);

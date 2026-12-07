@@ -51,3 +51,15 @@ T345仅工具离线准备下一次新加载下的六宠真实报价与余额不�
 T345工具显式当前quotes模式已交付，root审查新增报价/DOM检查、原POST allowlist和导航接线，复跑58harness tests通过（var/t345-root-harness.log）；实际root执行仍待。T344已收束直接GP来源：原主角solo击杀可SetAsyncGold→BE，但现有四图/目录缺低级出生配置、112已知高等级，不宣称新角色可安全筹足1024GP；普通玩法授权有效，暂未认定需要新资产授权。
 
 root再次核旧PID28996离线32/retry1后正常SIGTERM，父28978及五端口完整退出；scripts/start.sh启动新PID38181/父38175/session12646，loaded8eb385d，68Python与Git提交逐项一致。07:17:56UTC新fresh offline32/retry0/worldnull、last_close=null/zone0已核，var/t345-loaded-runtime.json；与旧相同数值epoch但不同进程/空历史明确区分。准备唯一正常报价观察，不允许9F或任何消费。
+
+## T345真实当前报价、余额不足门禁通过
+
+工具14d8c5d/source digest f5d80891949f368819293b14438a43d92011bbfdef0e86a6ff41bec4f0f07e66，loaded8eb385d/PID38181。2026-12-07T07:22:10.074004–07:22:14.308395UTC实际Chrome159.0.8154.58，fresh32→online33→正常offline34/retry0/close33完整login+manager+zone。唯一NPC28当前index6、税100、一次9B/9C，五POST login/select/open/close/logout，无移动、零9F/付款。六宠槽1/2/3=1024GP、4/19=8901GP、5=7247GP，与当前等级/代次和原规则provider一致；gold0且全affordablefalse/选项与确认禁用。不是实际收费/BE→A4/SQL或原Windows对照。
+
+root逐项核288源码、57实际静态响应、69加载来源条目（含68Python与辅助来源）、两截图SHA，四步完整公共资产及原reward一致；目视实际服务截图。evidence/t345-revive-quotes-live-01/report.json SHA85abec118c7f112f9f26ec895486d8d9456ecfbdf4ca3a7477d47f245a5a1062，原报告/截图/loaded-runtime/旧自有停止前记录/最终只读GET均归档。07:23:38UTC再次确认offline34/worldnull/close33完整。角色057/(107,108)、level1 HP16、gold0、12items/六variant1宠保持当前实测；旧角色未动。
+
+## T346常显费用反馈
+
+实际T345截图暴露费用只藏在禁用select中，不可直接阅读。T346仅给正常窗口加只读当前金币/每宠费用列表，仍由当前quoteFor与源身份生成，未报价明确显示、关闭/失效清空；未变更请求/确认/支付门禁。root审三文件逻辑并复跑21支付UI组/10查询组；增加既有T342工具的实际DOM可见性断言与截图，rootChrome离线11场景/3.565秒通过，源稳定、零实际API，evidence/t346-revive-cost-display-offline。已目视桌面0GP费用与390px布局。该显示修改晚于T345真实验收，不冒称新列表已实服展示，也不为此重跑同一查询。
+
+T347准备一个有界只读当前四图低级出生配置观察，用于确认自然筹资候选；只这一未知点，不扩展完整伤害/全域怪物研究，不操作角色。

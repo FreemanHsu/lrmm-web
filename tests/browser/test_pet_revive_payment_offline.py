@@ -100,6 +100,12 @@ def scenarios(page, out, report):
     assert '余额不足' in page.locator('#pet-revive-source option[value="1"]').inner_text()
     check('__t342.posts.length===0')
     done('insufficient balance explicitly disables source and confirmation')
+    assert '当前金币：0 GP' in page.locator('#pet-revive-balance').inner_text()
+    assert page.locator('#pet-revive-costs li').count() == 1
+    assert '费用 1024 GP · 余额不足' in page.locator('#pet-revive-costs li').inner_text()
+    assert page.locator('#pet-revive-costs').is_visible()
+    capture('00-insufficient-balance-cost.png')
+    done('cost and current balance remain visible outside the disabled selector')
 
     seed(344)
     choose()
@@ -198,7 +204,7 @@ def scenarios(page, out, report):
     capture('07-narrow-other-tab-confirmed.png')
     done('missed A terminal recovered by exact receipt list before showing B pending and B confirmed; no repeat POST')
     report['synthetic_results']=page.evaluate('()=>({checks:__t342.checks,posts:__t342.posts,events:__t342.events,reads:__t342.reads,refreshes:__t342.refreshes,all_http_settled:__t342.settlers.every(s=>s.done),recovery_snapshot:__t342.recoverySnapshot,forbidden:__t342Forbidden})')
-    assert len(report['synthetic_results']['checks'])==10
+    assert len(report['synthetic_results']['checks'])==11
     assert report['synthetic_results']['all_http_settled']
     assert not report['synthetic_results']['forbidden']
 

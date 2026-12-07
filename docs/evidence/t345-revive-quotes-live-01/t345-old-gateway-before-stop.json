@@ -1,0 +1,28 @@
+{
+  "observed_utc": "2026-12-07T07:17:10.608140+00:00",
+  "offline": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 32,
+    "retry": 1,
+    "transport": {
+      "last_close": {
+        "epoch": 31,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    },
+    "world": null
+  },
+  "process": "28996 28978 /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+  "cwd": "p28996\nfcwd\nn/Users/jun/Repos/lrmm-web",
+  "listener_pids": "28996",
+  "signal": "SIGTERM",
+  "ownership": "root T330 session30994 loaded f18b30a"
+}
