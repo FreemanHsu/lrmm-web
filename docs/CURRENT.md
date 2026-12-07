@@ -55,3 +55,5 @@ root补正常仓库报价的金币不足文字：显示尚缺多少GP，保留�
 T482里程碑清理：1树/分支/附件已移除，1a0b6f1→91f62d8完整binary补丁等价、无独有产物、bundle已验证归档，evidence/t482-worktree-cleanup.json；保留main、当前主集成及待实服T483。T483 3d942a6→5977de7，root复跑22专项通过，T486只读审查20项通过且无阻断，准备单次正常实服。
 
 T483-01 sourcee69953d：真实113正常移动一段，玩家75×1/宠物76×3；driver错误套用玩家位置字段和75计数导致move超时，尚无F7/报价/购买，cleanup正常close113/offline114。报告与root核验归档evidence/t483-storage-expansion-01及t483-root-verification-01.json。23专项含实际返回shape回归通过，T486纠正原审查结论；修复仅driver，准备新正常登录继续唯一购买。网关PID57817/session42991仍自有，loaded5326b35不变。
+
+T483-02 source2d86cee实际正常扩容已主核：epoch115五段普通canvas，玩家75×5/三宠76×15至111/[144,127]、NPC89动态5:4；唯一3d3c2e79-9a7e-4061-8673-e620d0f443fc扣500000GP（4172224835→4171724835），原40 F803+BE双证confirmed，新08物品/宠物容量50、空库/存金42亿保持，预览取消零发、hardreload同epoch/transport零POST，正常close115/offline116；独审T487进行中。242源/180Git/98loaded/78HTTP/五图已根核归档evidence/t483-storage-expansion-02。截图新容量正确，收据仍说重新打开的文字待小修，不改变扣款/目录语义。未做SQL/扩容断线恢复。网关PID57817依旧自有空闲，lease released。

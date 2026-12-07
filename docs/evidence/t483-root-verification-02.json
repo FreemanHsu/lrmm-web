@@ -1,0 +1,45 @@
+{
+  "status": "verified_single_normal_expansion",
+  "source_commit": "2d86cee681edcbb96994ac9dac40acdda01b4a5a",
+  "report_sha256": "409870810fec728ca79d14ff46740f1b49b5ef13c02041f9ff6a80cf7ff074fd",
+  "source_count": 242,
+  "tracked_count": 180,
+  "loaded_gateway_count": 98,
+  "http_count": 78,
+  "screenshot_count": 5,
+  "normal_canvas_moves": 5,
+  "actual_player75": 5,
+  "actual_pet76": 15,
+  "request_id": "3d3c2e79-9a7e-4061-8673-e620d0f443fc",
+  "gold_before": 4172224835,
+  "gold_after": 4171724835,
+  "price": 500000,
+  "old_capacity": 40,
+  "new_capacity": 50,
+  "stored_gold": 4200000000,
+  "items_empty": true,
+  "pets_empty": true,
+  "purchase_confirmed": true,
+  "preview_cancel_zero_post": true,
+  "hard_reload_zero_post": true,
+  "hard_reload_same_transport": true,
+  "normal_close": {
+    "epoch": 115,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "offline_epoch": 116,
+  "visual_note": "New50 capacity rendered correctly, but confirmed receipt still asks reopen; follow-up UI wording fix pending.",
+  "limits": [
+    "One explicit slot0 arlen1707 login; fresh complete current roster and all selected assets, eight pets.",
+    "At most16 normal canvas steps with actual player75 and accompanying pet76; dynamic NPC89/map111 near16.",
+    "One state3/500000GP purchase; old40 F803 and BE receipt, then explicit08 new50; no other economic action.",
+    "Hard reload normal automatic GET/SSE only; same epoch, no attach/marker injection or economic resend.",
+    "HP/MP are natural current vitals; original pet records and stable ownership/assets/timers remain frozen.",
+    "No raw wire/order proof, SQL persistence, disconnect recovery or crash claim. PID/cwd are root attestations."
+  ]
+}
