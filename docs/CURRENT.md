@@ -44,3 +44,7 @@
 **T427里程碑已清6套：t419/t421/t422/t424/t425/t426**。T425含manifest共64档案文件逐字归档，63payload hash复核，六分支bundle验证；附件已解除。保留main/current及本批待实服验收t429。[清理证据](evidence/t427-worktree-cleanup.json)。
 
 **T416里程碑已清7套任务工作树/临时分支：t410/t411/t413/t414/t415/t417/t418**。全部停写、工作树干净、原提交与cherry完整补丁逐字等价；T417全部20份var先归档；bundle已verify。保留main/current与活跃t419，不推送、不改历史。[清理证据](evidence/t416-worktree-cleanup.json)，bundle `var/milestone-archives/t416/accepted-task-branches.bundle`，附件已解除。更早T403清理沿历史记录。已清任务成果仍在主库，整体功能真实验收缺口不随清理消失。
+
+### 当前接线批次 T431–433
+
+root T431：可信费用配置、公共接线、集成和真实学习/SP/恢复验收；T432后端独立会话，T433独立学习UI。共同契约见CONTRACTS末节。隔离任务默认无本地配置/cache，无实服权限。新milestone未验收，不清活跃任务树。

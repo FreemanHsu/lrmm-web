@@ -404,3 +404,14 @@ T413独立SkillAllocationUI(view)，sync(state,generation)/event(e,generation)/c
 operation与post-entry捕获journal对象及身份，所有异步发送/计时/恢复/发布核当前owner上下文，切角保留原operation/fault便于同角色重登核对。旧异角callback只能封自己的原源，不能写新journal或abort新连接。正常offline/client=None可精确读取原envelope历史收据，另一当前身份不能读取/重用。新epoch UI revision可从0起，同epoch不回退。
 
 注册/水位中断或文件缺失/损坏不能重建空本或重试奖励；T426保守锁定、正常退出保持可用。当前本地配置单账号部署范围，不把slot/name/type hash当身份认证；改账号/删角重建等需后续明确归属机制，同tuple当前保守沿旧墓碑。原重复奖励/非空资产分支保留范围，不能以当前空资产安全门禁声称全部支持。
+
+## T431–433 首个正常NPC技能学习（root协调，待实现/验收）
+
+复用T418原路径与T420已读配置、T421纯意图；首个配置skill1/group0/3000GP/0SP。不是将全部NPC或技能标为支持。实际角色slot2已在057有GP12000/SP5、未学技能，T429奖励禁止重发。
+
+- 原菜单按open1→53→72→82→121，当前原A7的201进入网页预览，202“否”仍走原菜单；201不加入普通npc_policy choices。常规安全选择仅53/72/82/121/202；返回1采用正常重新open即可。服务端仍核当前菜单revision与唯一选项；额外记录同epoch/client/world/zone/flow/NPC的完整已收到路径，不允许跳页选择201。当前NPC必须实际可见kind5/resource267、距离原门禁16内且无移动/战斗。
+- 公共state/SSE `skill_learning` 形状 `{candidate,operation}`。candidate可空，否则精确 `{epoch,npc_key,expected_resource:267,revision,skill:1,expected:{gold,skill_points,skills},cost:{gold,skill_points}}`。cost来自内部可信配置；未满足完整前态/同上下文原菜单路径/共享门禁时candidate=null。operation为T421 pure.public加epoch、npc_key、revision和可选prior_session；pending/confirmed/conflict/unconfirmed。完整角色重入后同角色保留历史、不同角色不能显示旧收据；历史不是当前发送许可。
+- `POST /api/skills/learn` 精确candidate除cost，再加request_id；不接受客户端费用。重复同ID同意图回旧结果、不同意图拒绝，不自动重发。唯一发送仍原A6(npc.id,201)，dialog_session.request/receive复用。必须同时实际看到46、BE、49与本次当前A7收到才confirmed；A7文本不作经济成功或拒绝证据。任一未确认、畸形、冲突、旧上下文无权改新世界；3秒期限、共享锁、恢复重入检查、零自动重试。
+- 新 `gateway/skill_learning_session.py` 的 `SkillLearningSession(SkillAllocationSession)` 负责生命周期/共享门禁，`_skill_learning_profile(skill)`默认None供root覆盖；`skill_learning_action(obj)`、`skill_learning_view()`、`observe_skill_learning_dialog(result=None)`、`observe_skill_learning(body,t)`、`check_skill_learning_continuity()`。现有init/reset/invalidate_shop_purchase重写调用super；既有role owner/技能/背包/宠物完整屏障复用，纯意图RX floor使用skill_rx_seq。root在Standalone类、publish_dialog、packet接线、state/API/SSE处集成。
+- 独立 `web/skill-learning-ui.js` 暴露 `SkillLearningUI(view)`：sync(state)、event(e)、clear()、canPreview(dialog)、preview(dialog)、busy getter。正常NPC201分支只打开预览；预览不POST、取消零POST、确认发送一次、服务端收据先HTTP后到不能被迟错覆盖；旧epoch/旧candidate禁止发送，新epoch history仅观测。HTML所需id由UI任务记录，root接工具栏、npc-ui、live-connection、世界共享锁/事件。客户端不预测GP、SP或技能。
+- root唯一实服权；agent仅隔离代码/合成测试，不读配置凭据或真实journal、不联网、不碰缓存/进程/主库公共文件。子交付为待验收；真实多菜单、学习、SP分配和恢复/保存均后续root调度。用户已允许测试服任意虚拟资产使用，不反复审批。
