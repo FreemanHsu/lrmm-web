@@ -39,3 +39,5 @@ T572/573/574/576和T577复核均停工；前四树/分支已逐提交完整补�
 4. 继续三珠成功提交、相关保存与其它完整功能，整体1707复现远未完成。
 
 本阶段历史与失败解释：tasks/T575-current-history.md、T575-ordinary-pickup-integration.md、T577-ordinary-pickup-review.md。公共接口见CONTRACTS；完整范围见FEATURES。
+
+T578首交付a9273e5/13纯测试已停后续接有限修正；T579独立只读复核发现临发旧state、HTTP等待未计20s、自动恢复后cleanup继承三问题，任务详T579。root尚未集成/启动网关，T578仅修这三项再交，不扩大研究；T579已停工。registry168ready与五端口free已重核。
