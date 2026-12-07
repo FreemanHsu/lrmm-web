@@ -1,0 +1,57 @@
+{
+  "status": "partial_observation_not_full_acceptance",
+  "overall_report": "failed_refresh_timeout",
+  "actual_game_server": true,
+  "source_count": 238,
+  "loaded_gateway_sources": 98,
+  "tracked_source_count": 176,
+  "http_sources": 76,
+  "report_sha256": "14cdc98b439c76a7de4145050e544a585012318374a1682b593b06bf7b5d8e88",
+  "source_commit": "eceff69577b2dccfc9da42f680ee83bb715df01e",
+  "loaded_gateway_commit": "79dc9c84aaf1a7da4b9ae85c2bffd6b1d8dd97b6",
+  "normal_deposit_withdraw_confirmed": true,
+  "purchase_executed": false,
+  "warehouse_capacity": 40,
+  "warehouse_gold_unchanged": 4200000000,
+  "final_GP": 9000,
+  "final_bag_5904_slot": 3,
+  "final_motion": [
+    {
+      "slot": 0,
+      "cell": [
+        76,
+        94
+      ],
+      "target": [
+        75,
+        92
+      ],
+      "deadline": 247159309,
+      "budget": 4,
+      "generation": 0,
+      "motion_revision": 4,
+      "position_valid": true,
+      "position_requires_resync": false,
+      "received_ms": 2083286709.774875,
+      "delay_ms": 0,
+      "request_id": 127,
+      "rtt_ms": 50.58383393287659
+    }
+  ],
+  "normal_close": {
+    "epoch": 101,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "offline_epoch": 102,
+  "lease": "released",
+  "remaining": [
+    "Hard page refresh failed to resume; no automatic attach on startup in current code.",
+    "Independent reentry, SQL persistence and partial-result disconnect recovery not yet tested.",
+    "No repeated economic operation allowed for the two confirmed request IDs."
+  ]
+}

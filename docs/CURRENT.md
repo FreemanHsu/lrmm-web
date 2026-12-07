@@ -43,7 +43,7 @@ T45203 sourcecdb3f5d：epoch98唯一98/requesta32f41ef-2777-496f-9e5b-ed18532f6d
 
 ## 当前仓库可玩闭环
 
-- 生产基线728016e已接原地图仓库正常UI与read/item/purchase API；79dc9c8修复无操作entry的空收据并归档完整回归。目标是普通5904一件存入/取回及必要初次1000GP开通；其他物品/堆叠、宠物及金币仓库仍属于总目标，尚未开放。当前仓库真实请求数为0，不宣称实服验收。
+- 生产基线728016e已接原地图仓库正常UI与read/item/purchase API；79dc9c8修复无操作entry的空收据并归档完整回归。目标是普通5904一件存入/取回及必要初次1000GP开通；其他物品/堆叠、宠物及金币仓库仍属于总目标，尚未开放。T47101真实存取各一次双证确认，整体硬刷新失败；完整仓库仍待验收。
 - T461配置03 sourcefd53c1f，console正常退出且17源逐字核验：057/resource84/(72,82)、111/resource89/(134,137)。只证明DB配置，不替代当前kind5索引或运行服务；01/02失败原件保留。T469复用T378现服5904 restrict_type2及原IsStored位0x08规则，无新增SQL。
 - T472原加载/保存链已主审：仓库id_idx为账号，同gamedata同账号角色共享，无hero_order；记录/13源窗口在T472/evidence。尚未本轮实服跨角色或持久化验证，不把角色receipt隔离误作仓库角色独占。
 - 公开仓库摘要/详情分离，完整5904普通前像才允许存取。真实F8/85跨域双证确认；初次开通F803旧容量+BE扣费确认后必须明确08刷新新容量。关闭只隐藏，未决不重发；新68不倒填；旧read timer先核原pending对象。root追加GP/装备及宠物稳定归属连续性。
@@ -52,8 +52,10 @@ T45203 sourcecdb3f5d：epoch98唯一98/requesta32f41ef-2777-496f-9e5b-ed18532f6d
 
 ## 当前运行与任务归属
 
-- root独占实服；自有网关PID44012，cwd主库，session14012，loaded_gateway_commit79dc9c84aaf1a7da4b9ae85c2bffd6b1d8dd97b6。启动前五端口无监听，所有gateway/*.py按该提交逐字核对。新实际GET确认offline/epoch100/connected=false/ready=false/world=null；尚未登录、无资产操作。唯一root lease为reserved，var/t471-root-lease.json。不得由其他agent调用API/SQL或重启。
-- T471唯一活跃实现：tree t471/base728016e，tools/check_storage_live.py、test_storage_live_driver.py、T471任务文档；只写离线驱动，root审后执行正常Chrome仓库流程。最多一次purchase/deposit/withdraw；未知或拒绝只记录并正常退出，不自动重发。
+- root独占实服；自有网关PID44012，cwd主库，session14012，loaded_gateway_commit79dc9c84aaf1a7da4b9ae85c2bffd6b1d8dd97b6。启动前五端口无监听，所有gateway/*.py按该提交逐字核对。新实际GET确认offline/epoch102/connected=false/ready=false/world=null；T47101已正常close101。唯一root lease为released，var/t471-root-lease.json。不得由其他agent调用API/SQL或重启。
+- T471 04699d2→eceff69已审集成、16离线项通过且停写。实际01 sourceeceff69正常存/取5904各一次，库原已开通40格且存金4200000000未动，GP9000；硬页面reload超时，报告保持failed/refresh，正常close101/offline102。后续仅补只读硬刷新、重登/SQL与必要恢复，不重复两笔confirmed存取。
 - T461/T462/T464/T465/T466/T467/T470全部停写且成果已集成（映射见各任务和Git）；八个仓库task树含活跃T471先保留到完整里程碑验收，届时root核补丁等价、独有产物、归档bundle后清理。T469/T472只读短任务无树且已结束。
 - root负责公共接口、生产/UI接线、源码冻结、真实测试服、证据与验收。当前工作树/HEAD以Git实时为准；根assets-manifest.json及本地配置/生成cache可用。
 - 下一步：T471审集成→同角色正常移动与仓库开通/存取→关闭/重开/刷新→正常下线；再按实际结果补必要重登/只读存档与未决恢复。无未确认资产动作需要补发，旧T451/T452等请求禁止重跑。
+
+最新实际角色1707120702/epoch101：四次移动，最后75为cell[76,94]→target[75,92]，最终持久位置待重登核对，不沿用入图player.cell[92,112]。5904回背包3×1，GP9000，其余所选资产不变；最后操作观察MP6/15（之后自然增长未在此声称最终值）。共享仓库容量40/40、物品与宠物空、stored_gold4200000000原样。存入92821260-e804-49b4-81e8-6d1cdb7ffedc与取回937fd091-952a-417a-b24e-bdbc88305393已完成，禁止重发。根核验报告evidence/t471-root-verification.json，原失败与五图完整保留。

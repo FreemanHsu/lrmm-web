@@ -38,3 +38,14 @@ python3 -B tools/check_storage_live.py --execute --exclusive-root-lease \
 ## 里程碑清理
 
 交付后停止写入。root于仓库可玩里程碑验收后核agent已停、补丁等价/实际集成记录、无未提交或独有未保存成果，先归档必要var证据再清理worktree与临时任务分支。本文任务离线测试不产生独有var实服材料；保留主集成分支、main、用户及活跃/未集成任务，不改历史或推送。
+
+
+## root真实01（部分通过，完整run失败）
+
+sourceeceff69577b2dccfc9da42f680ee83bb715df01e、loaded79dc9c8/PID44012；2026-12-07T15:33:01.789960–15:33:25.351378Z。选专用1707120702/epoch101，四次正常地图移动，四条真实75；最后已确认路径cell[76,94]→target[75,92]，非虚构arrival，整段near16。world.player.cell仍为入图原值[92,112]，不能拿它当最终位置；下次重登核持久位置。
+
+实际NPC84仓库原已开通，物品/宠物容量各40，空物品/宠物目录，stored_gold4200000000。未查询开仓报价/未购买/未扣GP。普通5904背包3×1→仓库0×1，request92821260-e804-49b4-81e8-6d1cdb7ffedc；再仓库0×1→背包3×1，request937fd091-952a-417a-b24e-bdbc88305393。各一次F7、独立F8/85双证、唯一原SSE confirmed；取消均零POST，完整双域记录守恒，非目标所选资产/GP9000不变。两笔均已执行且禁止重发。
+
+关闭→明确重开目录仍为空40格、stored_gold不变，再次本地关闭均零游戏包。最终总F7×4/F8×4/85×2，分别两open+两item。页面硬reload后等待ready超时，整体报告保持failed/failed_stage=refresh。源码显示当前页面仅BFCache返回或手动同步会attach，普通硬reload没有启动attach；旧T451仅测试同步按钮，不能冒充硬刷新通过。接下来实现仅GET/SSE恢复，不重新发登录或经济操作，并独立重登验证，不重跑本轮存取。
+
+失败清理正常关闭epoch101的login/manager/zone，独立fresh GET确认offline102；lease released，自有网关仍运行。root逐字核238源、98loaded gateway、176tracked Git、76HTTP，并重建存/取两次完整前后记录。原report SHA14cdc98b439c76a7de4145050e544a585012318374a1682b593b06bf7b5d8e88及五图归档evidence/t471-storage-01；主核evidence/t471-root-verification.json。正常闭环有限证据有效，但未硬刷新/重登/SQL/未决恢复验收。第一次root核验误取顶层last_connection_close字段，未进行游戏操作或改变证据；改按实际transport.last_close完成核验。
