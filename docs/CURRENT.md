@@ -6,7 +6,7 @@
 
 - 主库/唯一集成位置 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`；main仍保留143063a，无remote/适用AGENTS。当前提交以Git为准，最近6c3f6b7接受保存与出售契约、d0be34c出售纯模型、1654516 SQL工具、75fa55e重登差异、01869d8重登工具、d4b3b9f旧提示修复、529347e在线静默修复。
 - 自有网关**PID80279/父80184/session41464**，cwd主库，仅回环http://127.0.0.1:18800，**实际loaded 2f19f8560649cf1941a542b849235f69803d6bbc（76 Python文件）**。root已逐字核所有网关源与该commit，证明evidence/t390-loaded-runtime.json。原72437/72427在fresh offline48/close47完整复核后退出，旧session19552 exit143；首轮普通bind受刚关闭TCP TIME_WAIT影响，实际无任何监听，SO_REUSEADDR五端口均可用后正常脚本启动，未停止未知进程。
-- **T392首轮后offline50/retry0/world=null/connected=false/ready=false，last_close49 complete（三连接），zone_connections0**，装备capabilities/operation/history已公开；尚无本批实服88/89，不把加载成功当玩法验收。旧offline48/close47是前进程历史。下一操作须fresh GET，root唯一执行。
+- **T392正常穿脱后offline52/retry0/world=null/connected=false/ready=false，last_close51 complete（三连接），zone_connections0**，装备capabilities/operation/history已公开；尚无本批实服88/89，不把加载成功当玩法验收。旧offline48/close47是前进程历史。下一操作须fresh GET，root唯一执行。
 - root唯一游戏/SQL/console/进程/cache操作权；目前无在线角色，子agent仅离线。普通运行`LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`，配置与缓存可用，无Windows运行依赖，不停止未知进程或抢占端口。出售生产接线已运行，T379单次实服已主验，T383存档与T384正常重登已核，下一普通装备穿脱。
 
 ## 最新角色资产与保存
@@ -64,3 +64,5 @@ T386/T388/T389三个任务实现已root审查集成并通过当前默认回归�
 root独占现有自有账号的slot0 arlen1707，目的仅验证当前9004槽6单次脱下、独立确认后单次穿回、刷新及正常退出。使用PID80279/父80184/session41464、loaded2f19f85；开始前仍需fresh offline48/last_close null核验。旧T175资产仅候选，必须以此次入图前像为准；不重复其它购买/卷轴/奖励/出售。第一步结果不明即不执行第二步，保留现况并恢复核对。T392其它执行者无任何实服权，脚本尚未运行。
 
 T392-01实际入图epoch49正常退出，无装备POST：工具误把完整装备范围裁为0–10而拒绝合法slot11，已修14并新增回归；原failed报告归档。当前arlen实读111/(176,116)/level200/GP4172224835/HP39543/39543，背包20槽、装备11（槽6=9004×1 option8/10 synergy194/24 duration0），8宠；这仅本轮入图观察。尚未执行穿脱，下一轮fresh状态为准。正常offline50/close49，root仍持下一步唯一操作权。
+
+T392-02普通9004穿脱真实主验已通过（工具e593c10/loaded2f19f85，10:17:38–43UTC）：epoch51，equipment6→pocket19→equipment6，双完整收据各一次，normal reload零重发，正常offline52/close51三连接complete/zone0/retry0。115源/62实际静态/6图核验和实际12包顺序均root核，evidence/t392-equipment-live-02/report.json SHA e5e8f86bbc5d828943c07af0f406092aa4ef4771478da6db069cc4e8238fc14c. 最终arlen111/(176,116)、GP4172224835、20背包/11装备全部布局恢复，9004完整附加不变；HP37609/max39543（脱下上限降低，穿回不治疗），8宠合法BC已投影，身份/原始source不变。具体pet最新数值见报告after_public，不沿旧T175 HP。SQL/重登尚待；不要重复穿脱只为补图。
