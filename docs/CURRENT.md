@@ -70,3 +70,5 @@ source/loaded f6a269e、gateway96188：135真实Chrome取消零POST、宠5→库
 root新只读核对136完整六宠raw均恢复135初入原文，GP9100、12bag/无装备/技能任务保持，明确一次08为空60/60库、库金4199999900；旧收据仍conflict/prior_session。正常close136/offline137/zerozone，gateway96188停止、wrapper72707退出143并清自有forward，五端口无监听，lease released。下一入图前态137，旧134已经过时。
 root观察工具首轮误用retry0函数，在发read前失败；cleanup明确403（漏本地token），无实际游戏请求。第二轮修工具retry1与本地token后唯一read08+正常logout通过，两原件均归档。非完整正常往返验收，未SQL。
 T373既有原函数与此次实际差异足以限定排除目的证据的96..99封包局部时间；其它116B（含92..95）及源身份全raw门禁不变。契约T530已冻结，准备小修复后用新UUID重新正常往返；不会冒充本次已通过。当前T522/523/524/526/527树已停用集成但功能待验收，保留。
+
+T530 /Users/jun/.codex/worktrees/t530/lrmm-web、codex/t530-storage-pet-wire-time；T531 /Users/jun/.codex/worktrees/t531/lrmm-web、codex/t531-storage-pet-live-followup，均base1d019fe。前者只model/test/task，按T530契约修目的记录96..99；后者只现有live runner/test和新task，绑定新的offline137，不重发T527。root继续独占实际操作。T529已完成所选宠物SQL复用与仓库表键/列有限静态核实，root8窗+FRM核验通过，未新SQL。
