@@ -1,0 +1,28 @@
+{
+  "source_commit": "e06b942207245860c0e5f15aa842e7602011868a",
+  "actual_browser": true,
+  "actual_game_server": false,
+  "synthetic": true,
+  "source_files_checked": 227,
+  "tracked_files_equal_git": 42,
+  "pixel_checks": 774,
+  "different_pixel_bytes": 0,
+  "all_12_original_frame_rgba_hashes_match": true,
+  "screenshots_inspected_by_root": true,
+  "cleanup": {
+    "browser": "closed",
+    "playwright": "closed",
+    "server": "closed"
+  },
+  "files_sha256": {
+    "report.json": "becaa61d63046b35c21290142bb28fdf747fb5441d28d90eb63a739160ea3a04",
+    "npc-90-offline-synthetic.png": "d2736cfafa725c28b46ef4e4f6a5b2d754b4cacac944e10a3c2f18be8cd82b3e",
+    "npc-84-offline-synthetic.png": "83fba4aeb1e33f078cda05dfaaa0573c76a21479cde05e0092d9950e56fc378e"
+  },
+  "limitations": [
+    "Offline synthetic entities do not prove live presence, movement, service authorization or recovery.",
+    "T555 frozen original frame RGBA hashes and INA references; no new resource decode or Windows comparison.",
+    "Injected elapsed times prove selection boundaries, not initial phase, real wall-clock catch-up or tick wrap.",
+    "Browser request isolation is not an operating-system network audit."
+  ]
+}

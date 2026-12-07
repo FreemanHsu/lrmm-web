@@ -470,3 +470,5 @@ source a31cba1729d42990ce249d36532232b7f7409daf，root实际Chrome02通过：两
 ## T553/T554 · 普通合堆购买恢复与所选保存
 
 T553 actual dbca784：154唯一3704×1/5000GP，槽12的真实85×3单证后断线，自动155新66/68确认GP4100/×3；旧收据未确认、不补ACK，3212.863ms零重发、normal156，root67来源/原包/资产验收。T554 actual2aee38d：一次11只读SELECT/正常console退出，29源/13守卫根核，13物品字段、钱包4100/仓库4199989900/state5、空库、六宠永久serial与位置保持。证据t553-root-verification、t554-root-verification。仅所选字段和该切点，不称完整商店/客户端或全存档原子性。
+
+T555原仓库NPC84/普通商人90外观已接正常资源缓存，旧五NPC输出不变；root29专项与a12b5c1默认4628Python及全部Node/资源/地图无skip通过。T556实际离线Chrome774次生产绘制零差、12原帧RGBA/锚点/时钟匹配，227源/42Git及两截图已主核归档；真实地图显示仍由T557验证，不称Windows或完整NPC覆盖完成。

@@ -28,12 +28,12 @@ T553 /Users/jun/.codex/worktrees/t553/lrmm-web、codex/t553-stack-purchase-recov
 
 T554 /Users/jun/.codex/worktrees/t554/lrmm-web、codex/t554-purchase-save-observation：9533ffd→bc2f15c已集成，agent停工。固定11SELECT/单freshconsole/零retry，仅选定身份、钱包/storeGPstate、13物品字段、六宠serial与空库。root已绑定实际T553/offline156/count3执行通过，command34274 exit0/11 SELECT/正常console退出，var/t554-root-lease.json released。绝不写DB或用SQL补旧ACK；已核补丁等价并归档bundle，清树、分支及附件。
 
-T555 /Users/jun/.codex/worktrees/t555/lrmm-web、codex/t555-service-npc-appearance：0c11fdd→1148754已集成、待视觉验收，agent停工。两服务NPC84→np004/90→np044原外观；root29专项通过（8 unit/21 assets，无skip），已独占定向重建web正常缓存并更新assets-manifest，旧5NPC完整actor/PNG保持，evidence/t555-root-cache-build.json。20独有文件已复制核验var/milestone-archives/t555/source-assets，原树保留。尚无新Chrome/实服视觉结论。
+T555 /Users/jun/.codex/worktrees/t555/lrmm-web、codex/t555-service-npc-appearance：0c11fdd→1148754已集成、待视觉验收，agent停工。两服务NPC84→np004/90→np044原外观；root29专项通过（8 unit/21 assets，无skip），已独占定向重建web正常缓存并更新assets-manifest，旧5NPC完整actor/PNG保持，evidence/t555-root-cache-build.json。20独有文件已复制核验var/milestone-archives/t555/source-assets，原树保留。T556实际离线Chrome774绘制检查已通过；尚无新实服视觉结论。
 
-T556 /Users/jun/.codex/worktrees/t556/lrmm-web、codex/t556-service-npc-browser：基线1148754，活跃。仅新tests/browser/test_service_npc_art_offline.py、tests/unit/test_service_npc_browser_driver.py、tasks/T556-service-npc-browser.md。离线准备正常GameplayUI.sprite的两NPC原帧时钟/锚点像素Chrome工具；无真实操作/浏览器/共享缓存权，root执行。
+T556 /Users/jun/.codex/worktrees/t556/lrmm-web、codex/t556-service-npc-browser：e33991b→e06b942已集成，agent停工。root10单元0.013s和实际离线Chrome01通过：84/90分别324/450次生产绘制、12原帧RGBA/锚点/时钟匹配，227来源/42Git源及两截图根核；browser/staticserver均关闭，evidence/t556-root-verification.json。纯offline/synthetic，未实服；保留树及独有var/t556-unit-01待本里程碑统一清理。
 
 T557 /Users/jun/.codex/worktrees/t557/lrmm-web、codex/t557-service-npc-live：基线1148754，活跃。仅新tests/browser/test_service_npc_live.py、tests/unit/test_service_npc_live_driver.py、tasks/T557-service-npc-live.md。准备真实正常UI单次登录slot2/正常鼠标拖动相机看84/90/刷新零POST/正常退出；root执行。预计fresh156→157→158，当前仍156未执行。不移动、不打开服务或经济操作；复用T552实际75及T553恢复，不重复已验流程。
 
 T558 /Users/jun/.codex/worktrees/t558/lrmm-web、codex/t558-quest-playable-entry：基线a12b5c1，活跃。有限只读定位当前角色可做的一条真实任务领取→进度→提交流程，复用43/42已证字段与已有任务逻辑研究；仅任务单/精选来源证据，必要有限提取工具先说明。无网络/游戏/浏览器/SQL/共享缓存权，不把383初始奖励冒充完整任务。
 
-每里程碑核停止/完整binary patch等价及精确独有提交/无独有未存成果，归档必要var和verified Git bundle后清树/临时分支/附件；保留main、root、活跃/待验/用户分支。T552已清，evidence/t552-worktree-cleanup；T553/T554已清，见evidence/t553-554-worktree-cleanup；当前保留root、待验T555及活跃T556/T557/T558树，不重建旧树，不推送或重写历史。
+每里程碑核停止/完整binary patch等价及精确独有提交/无独有未存成果，归档必要var和verified Git bundle后清树/临时分支/附件；保留main、root、活跃/待验/用户分支。T552已清，evidence/t552-worktree-cleanup；T553/T554已清，见evidence/t553-554-worktree-cleanup；当前保留root、待验T555及待清T556及活跃T557/T558树，不重建旧树，不推送或重写历史。

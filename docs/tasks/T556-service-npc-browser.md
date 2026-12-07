@@ -36,3 +36,7 @@ NPC84 为4帧16步、800ms播放+3000ms停顿=3800ms；NPC90 为8帧23步、首�
 ```
 
 唯一独有产物目录 `var/t556-unit-01/`，包含 `tests.log` 和 `archive-manifest.json`；manifest记录日志字节数/SHA，临时单元目录自动清除。首次普通sandbox写日志因任务树不在可写root被拒，未启动检查；随后按分派授权提升该离线写入并执行成功，未调整环境或读取主树缓存。root验收集成后按里程碑规则归档必要日志，再统一核对补丁等价和无独有成果、清理本任务worktree/分支；agent提交后停工。
+
+## root 实际离线验收
+
+原e33991b集成为e06b942；root10单元0.013s通过。该提交实际Chrome var/t556-service-npc-browser-01 exit0，84/90分别324/450生产sprite检查，12帧RGBA/锚点/时钟及774次绘制像素零差；root检查两张截图，227来源完整当前一致、42 tracked与Git一致，browser/Playwright/staticserver全关闭。报告截图原样归档evidence/t556-service-npc-browser-01，主核evidence/t556-root-verification.json。未登录服务器，不等于实图/Windows原客户端视觉验收。
