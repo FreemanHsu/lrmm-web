@@ -6,7 +6,7 @@
 
 主库 /Users/jun/Repos/lrmm-web，codex/1707-complete-client；main143063a保留，无远程，HEAD以Git为准。root唯一实服/API/SQL/进程/缓存执行者。用户已授权所有测试服虚拟资产使用；仍不现实付费、不删/重置存档、不写DB/规则/GM、不影响无关玩家、不公开服务。按完整可玩功能推进，复用可靠证据，只有阻碍闭环的具体未知继续研究。
 
-当前无网关/在线角色/SQL连接。最近真实T531 source/loaded16f7af5，epoch138，正常close138/login+manager+zone，offline139/retry0/zone_connections0，registry139ready。gateway99080及wrapper99073已退出，session26336退出143，自有forward释放，五端口18800/34005/33286/33167/33168无监听（结束时核验）；var/t531-root-lease.json released。下一前态用evidence/t531-offline-final-state.json，旧137/134非当前事实。
+当前无网关/在线角色/SQL连接。T534一次freshconsole九SELECT已正常退出，session47637退出0，lease released。最近真实T531 source/loaded16f7af5，epoch138，正常close138/login+manager+zone，offline139/retry0/zone_connections0，registry139ready。gateway99080及wrapper99073已退出，session26336退出143，自有forward释放，五端口18800/34005/33286/33167/33168无监听（结束时核验）；var/t531-root-lease.json released。下一前态用evidence/t531-offline-final-state.json，旧137/134非当前事实。
 
 ## 当前角色与资产
 
@@ -28,7 +28,7 @@ T531/16f7af5真实138新双向操作各confirmed，263源/201Git/102loaded/76HTT
 - T522/523/524/526/527/530/531均停工且集成，正常流程有限范围已验收，已核完整binary patch等价/无独有产物并清理七树、七临时分支和附件。
 - T532 b36e0d8，tree /Users/jun/.codex/worktrees/t532/lrmm-web、codex/t532-storage-pet-save-model：纯九SELECT所选模型b36e0d8→756729e已root审集成，10新专项及27旧save专项通过；T533独审无阻断。保留树到存档子里程碑。不是实际SQL。
 - T533：独立复核T532已完成且停工，无阻断；18模型专项、内存九段stream及错误分片提前停止通过，报告tasks/T533-storage-pet-save-review.md。
-- T529静态表范围/FRM/八ELF窗已root核验；现有最新SQL仍T520十一SELECT，只含金币和物品，不含宠物。下一真实SQL必须先核唯一身份/分片，再读取宠物表，第一样本只建当前serial基线，不倒推T531历史连续性。
+- T529静态表范围/FRM/八ELF窗已root核验；最新宠物SQL为T534/6171bf9：一次九SELECT，实际三表/15列metadata、唯一角色/shard1前置门禁通过；六口袋slot0..5/resource208,208,208,341,327,278与空库匹配。实际六serial记录于evidence/t534-pet-save-01.json，目标宠5 serial7716543578150952972；首次SQL仅建当前serial基线，不倒推T531历史连续性。49源/current/Git与20registry守卫根核，normal consolelogout/exit0；evidence/t534-root-verification。金币/物品SQL仍T520历史样本。
 
 ## 验证和清理约定
 
@@ -37,3 +37,5 @@ T531/16f7af5真实138新双向操作各confirmed，263源/201Git/102loaded/76HTT
 
 T534 /Users/jun/.codex/worktrees/t534/lrmm-web、codex/t534-storage-pet-save-driver，base756729e：三新文件固定九SELECT实际driver/unit/task，仅离线实施，root执行实际SQL。T535 /Users/jun/.codex/worktrees/t535/lrmm-web、codex/t535-storage-pet-deposit-recovery，同base：四新文件单deposit宠5→库0、真实F80701单证cut/唯一自动重入/明确08+03/旧receipt未决/正常close工具；仅离线实施，不预设未来SQL。root先T534实际基线，再审验T535，存入后留库0供第二存档样本，不自动取回。
 现场复核registry139ready、五端口空闲、历史terminal SHA d3d159ae142c288c8ff3291516ffe431ffee8cbba8b4e81b59ed18622f043bab，未发生新实服/SQL操作。
+
+T534 c6de543→6171bf9已主审集成，15专项+实际预检/九SELECT/原件与源根核均通过，停工待本存档子里程碑清理；T532同。T535仍离线实施，未启动游戏，registry139ready保持。root T536/894a90b新增U背包/T宠物快捷入口，复用原help证据，焦点/未决保留Node通过，未做新Chrome/Windows按键验收。
