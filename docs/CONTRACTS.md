@@ -244,3 +244,7 @@ PetRecall已支持严格0..3开放槽，8C仅active槽，目的地由服务器�
 ## T297显式地图INA启用层投影
 
 ina_enabled_projection.load_map_ina默认strict，仅name ob138且显式profile ob138-enabled-tail-v1接固定双SHA投影。保留source_incomplete/missing12，48动作steps.layers仅真实layer0，不补disabled字段；build与Auditor均显式参数选择，生成world的ina_projections留诊断。audit状态compat_enabled_projection及compat_enabled_references_in_bounds与parsed/bounds分列。未知profile或源拒绝，其它INA和正式MAPS不变。此接口不代表072–075实服支持或完整INA解析。
+
+## T307固定初始动作投影（已分派，尚未集成）
+
+基线00e894e/T306原行为证明。与ina_profile独立的显式reference_profile，仅固定五图70完整placement和前驱INA来源；source_action/raw诊断必须保留，effective_action来自原loader signed上限限制。68实例用有效普通frame；仅056 ob016对象533/534允许native-static-bounds-no-write-v1，保留category/id/尺寸查询frame5的anchor[-10,-11]/[22,21]，实际frame7越界无像素，不能用查询frame替代画图。默认strict/正式MAPS不变，未知源/动态改动拒绝；不泛化至其它missing_action或bounds。T307独立worktree实现，主库无此运行能力，实际接口待root审查集成。

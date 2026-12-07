@@ -3,7 +3,7 @@
 完整复现1707原客户端，交付长期可用的猎人MM网页客户端；整体未完成，不报百分比。PROGRESS为历史入口，FEATURES为范围矩阵，CONTRACTS为公共接口。旧CURRENT本批移至tasks/T280-291-current-history.md；此前历史索引保留于该文件。
 
 ## 当前代码与运行
-- 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client，无remote/适用AGENTS。最新d0eade0（实际交换归档）、367c3fd（T305独审/实服冻结）、82218f6（T304准备工具）、7788357（T302/T303专项验收）、89a56a0（玩家说明）、c113438（实际SQL归档）、7743a40（固定只读SQL工具与审查冻结）、e9560c0（纯SQL核对模型）、b7a2946（显式ob138投影）、9670776（被动重登证据）；工具5cc6d9f（被动重登）；ea3cd0e（地图缺口）、fe3df52（唯一实际移动证据）；生产冻结f002a6a（T293修复/工具冻结）、2141ecd（地图主验收）和3e25802（T290 UI）；此前76e498a（独审/历史样本）、208f351（T286地图绘制）、aea48d7（T289 API）、362adb6（T287纯确认）、eeb6eaf（T288原绘制研究）。T300实际只读SQL已完成，T302独审/T303浏览器已主验收，T304/T305已主验收，T304-01实际交换已正常关闭，T306原行为已主审，T308重登工具/T309纯SQL模型实施中；未提交情况，实际以git为准，不能覆盖。
+- 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client，无remote/适用AGENTS。最新00e894e（T306原行为证据）、d0eade0（实际交换归档）、367c3fd（T305独审/实服冻结）、82218f6（T304准备工具）、7788357（T302/T303专项验收）、89a56a0（玩家说明）、c113438（实际SQL归档）、7743a40（固定只读SQL工具与审查冻结）、e9560c0（纯SQL核对模型）、b7a2946（显式ob138投影）、9670776（被动重登证据）；工具5cc6d9f（被动重登）；ea3cd0e（地图缺口）、fe3df52（唯一实际移动证据）；生产冻结f002a6a（T293修复/工具冻结）、2141ecd（地图主验收）和3e25802（T290 UI）；此前76e498a（独审/历史样本）、208f351（T286地图绘制）、aea48d7（T289 API）、362adb6（T287纯确认）、eeb6eaf（T288原绘制研究）。T300实际只读SQL已完成，T302独审/T303浏览器已主验收，T304/T305已主验收，T304-01实际交换已正常关闭，T306原行为已主审，T308重登工具/T309纯SQL模型已主审，T311独审进行中；未提交情况，实际以git为准，不能覆盖。
 - 自有网关PID83716/父83710/session46143，cwd主库，回环127.0.0.1:18800，已加载f002a6ab63fdd096348f9d1b01b50c610f0ff525/64个gateway文件。旧session83547已正常退出130、原五端口已证实释放后新启动；旧session46490更早已退出。不得抢未知端口/停未知进程。
 - 最新真实只读GET 2026-12-07T04:33:30.703268UTC：offline20/retry0/connectedfalse/readyfalse/worldnull；transport.close19 complete、roles login+manager+zone。evidence/t304-pet-pocket-swap-live-01/after-live-01.json。T304实际交换正常退出，下一次必须重新GET。
 - 入口http://127.0.0.1:18800；启动LRMM_PYTHON=.venv/bin/python sh scripts/start.sh。配置/缓存可用；没有公开服务，不依赖Windows客户端启动。
@@ -51,6 +51,6 @@
 本地开发/离线验证及普通移动、切图、战斗、拾取、关闭自有连接已授权。禁止删重置角色/存档、消费重要或不明价值旧资产、DB写入/改规则概率/GM、共享服务中断、无关玩家交互、付费和对外发布。凭据只在既有helper内存使用，不进stdout/argv/报告/截图；禁止重读T102旧system.dat。子任务交付只待主验收，工具/进程代码与历史证据分别记录。
 
 ## 下一批具体分工
-- T308新passive swap reentry driver仅三POST，固定T304 after120B与资产，当前预计offline20/close19→21→offline22/close21；只准备离线，不持实服权。独占新browser driver/unit/task及var/t308。
-- T309纯交换后SQL模型，固定T300和T304报告，只容许内部serial7716366045677772801槽19→3与7716366045677772804槽3→19；其余selected字段全等，current必须新epoch且等T304 after（仅三个会话字段归一）。仅新model/unit/task，禁止执行器/实服。
-- T306已主验收：68引用必须按原loader clamp绘制；仅056 ob016对象533/534为固定静态bounds无像素。38源/25窗口/3263前驱28正count排除高字污染，17tests通过；证据evidence/t306-root-original.json。T307将基于已提交证据在隔离worktree实现显式投影，raw诊断保留，默认strict/正式MAPS不变；不得通用skip。
+- T308新passive swap reentry driver已root全审/30 mocks通过，root准备独占一次仅三POST，固定T304 after120B与资产，当前预计offline20/close19→21→offline22/close21；只准备离线，不持实服权。独占新browser driver/unit/task及var/t308。
+- T309纯交换后SQL模型已root读136行/20tests通过，T311独审进行中；固定T300和T304报告，只容许内部serial7716366045677772801槽19→3与7716366045677772804槽3→19；其余selected字段全等，current必须新epoch且等T304 after（仅三个会话字段归一）。仅新model/unit/task，禁止执行器/实服。
+- T306已主验收：68引用必须按原loader clamp绘制；仅056 ob016对象533/534为固定静态bounds无像素。38源/25窗口/3263前驱28正count排除高字污染，17tests通过；证据evidence/t306-root-original.json。T307已启动：隔离worktree /Users/jun/.codex/worktrees/t307-map-initial-reference/lrmm-web，branch codex/t307-map-initial-reference，共同基线00e894e、已附本chat；实现显式投影，raw诊断保留，默认strict/正式MAPS不变；不得通用skip。
