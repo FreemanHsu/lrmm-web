@@ -255,3 +255,5 @@ T286固定四源marked地图对象已接生产构建和world绘制；root资源3
 T293独审发现旧confirmed SSE覆盖新pending，root按epoch隔离已替代ID；实际Chrome又发现HTTP终态不重绘，root补即时paint。空快照首修回归已收窄，失败02–04保留，最终root05八场景/54响应SHA/七图通过，report SHAac55885ef73e600884e19bf87ddc3184481998c2fab71f32fc75fc32f35fa52a。独立JS17+相邻53通过。T292一次有限口袋移动工具25 mocks和T294独审7项通过，尚未发送真实83。
 
 最终本批默认2363Python（41.653秒）+全部配置JS通过，无资源跳过，var/t286-294-integrated-default-03.log。root预留T292唯一有限实服操作权；更新前03:47:02UTC实际原始GET仍offline13/transport.close12完整，PID75043主库回环18800归属核验，尚无新游戏请求。
+
+T292-01唯一真实口袋移动已核：工具/loaded f002a6a，新自有PID83716/session46143；fresh14→online15→offline16/close15。正常UI取消零POST后一次0→空19，唯一83/91/67、完整118B及其余五宠/12物品/金币不变，原奖励operation未变。root282源/113 tracked/64gateway/54响应及三图复算并目视，report SHAbb4ca5094e6c14df0637dfda150de0b17ddbb60b59846000f1a5072410edbe96。禁止重跑旧移动工具；重登/SQL/中断/交换待独立验收。

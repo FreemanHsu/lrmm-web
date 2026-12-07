@@ -64,3 +64,13 @@ python3 -B tests/browser/test_pet_pocket_move_live.py
 明确重启后的 T279 模式改用 `--fresh-start --expected-zone-connections 0`，不传 expected-close-epoch；仍必须明确当次正offline epoch，严格空transport及当前journal watermark，不制造prior close。CLI声明不能自行取得操作权。
 
 未验证真实83/91/67、UI时序与实服拒绝/中断/自动恢复、服务端时效字段实际保持、Windows视觉、保存/重登或SQL、跨服/所有权/交换/召唤/复活。合法服务端时效变化也会保守失败，不降低118B完整比较。T266-03只读历史和本次synthetic mocks不当新实测。本任务到此停写待root审查。
+
+## Root唯一真实运行01（禁止重跑）
+
+2026-12-07T03:49:07.927129UTC结束。root先重新核原PID75043/offline13/close12，正常终止自有session83547 exit130；五端口释放后start.sh启动session46143/PID83716父83710/cwd主库/回环18800，工具与loaded同f002a6ab63fdd096348f9d1b01b50c610f0ff525，64gateway字节匹配。fresh epoch14/transport全空、永久operation SHA704a1dcb3dedcc3f9d47034fef8627876ead173c0ee0e9b37cf7bd27a0cfdb43未变。source digest951809d8685516945bd5f63eb9e18a04d1984b440cf0f762ee183351df0c0a2a。
+
+实际专用角色epoch15、057/(107,108)；正常UI槽0→空19预览后取消，零POST；再次预览后只点一次确认。四POST恰login/select/move/logout，83 TX/91 RX/67 RX各增量1，当前fd827a87-0881-4699-bb95-1b636f030f3b confirmed；源消失，目标resource208/level16/variant1/count0、generation7，完整118非地址字节未变，其余五宠/12物品/金币0/角色/技能/任务与入图基线一致。原奖励operation不变。没有角色移动、交换/复活/召唤/消费或所有权转移，没有第二次移动或补偿。
+
+正常close15 roles login/manager/zone complete，offline16。root03:50:08.427848UTC独立原始GET再次验证offline16/worldnull/retry0，evidence/t292-after-live-state.json。report SHAbb4ca5094e6c14df0637dfda150de0b17ddbb60b59846000f1a5072410edbe96归档evidence/t292-pet-pocket-move-live-01；root复算282源码前后、113 tracked blob、64gateway、54静态HTTP body及三截图SHA，并再次调用完整前后比较器通过。已目视03-confirmed。无raw wire捕获，包顺序依据生产确认器，不从计数虚构顺序。
+
+当前槽0已空、19已占用，永久禁止重跑此一次工具或恢复原槽来重做。只验收正常空槽移动通信及未发取消；真实失败/交换/中断/重登/持久化仍未验，交后续被动工具。原T266-03与新T292是独立事实，不替代旧证据。
