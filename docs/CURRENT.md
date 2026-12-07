@@ -43,3 +43,9 @@ T489扩容中断/T483正常扩容/T488所选保存/T471-T482普通5904正常、�
 最近默认source41ccbbd：4095 Python及全部默认Node/图标/地图轨迹通过，退出0，无资源跳过；首次14项失败为旧扩容工具的无关5904-only cap假设，原失败日志保留并修复，63专项通过。其后仅新增工具/文档：T499另17、T503另36、T505原15、T507修复后42、T50835专项通过；不把新增专项冒充该默认批次。新生产金币接线后须相关回归及默认检查。
 
 已安全清理T489/T493/T494/T495、T499/T501、T503/T505，均有对应cleanup evidence和verified bundle。本轮T507/T508/T509三树/分支/附件已清理：完整binary patch等价、无未保存成果，T507独有review逐字归档，verified bundle var/milestone-archives/t507-510/accepted-task-branches.bundle；证据t507-510-worktree-cleanup.json。T511模型待整体验收、T512/T513活跃保留。整个客户端仍有大量FEATURES未完成，金币或仓库里程碑不代表整体交付。
+
+## 金币接线追加检查
+
+生产接线d51b63d已提交，107相关Python通过；默认全套4267 Python/121.022s及全部默认Node/图标/地图轨迹通过，退出0、无资源跳过，evidence/t513-default-regression.json。新增goldJS已纳入scripts/test.sh。此结果不替代实服。
+
+T515独立审查发现P2：本窗口A终态历史与另一标签B当前pending同一快照时，UI漏恢复B。0d6ab4a→68a3c95已修复，根四JS专项通过，T515原复现极窄复核通过，B pending正确锁定并随后终态解锁；原finding/复现保留。生产双证、F805唯一归属、旧purchase恢复及资产连续性无其它新增阻断。T514 c1b48c54→81f094e固定四意图真实Chrome工具已根审/集成，12专项root通过，尚未执行；当前仍offline129、无gateway、没有金币实服动作。

@@ -427,3 +427,7 @@ T507 dcddec52唯一fresh console完成11固定SELECT并正常logout。实际bag2
 T507原failed保留，以普通物品serial0/重复既有证据修复，42专项通过，根独立离线重读原11结果匹配；无新SQL。T508 a9b1cd2唯一新withdraw2实际通过127→128目的85单证后恢复、bag2×10/空库、旧unconfirmed不补ACK、完整其他资产不变及close128/offline129；130源/current/Git根核，T510独审中。Gold下一完整入口T511/T512按T509契约并行实施，无实服声明。
 
 T510独立实际验收T508通过，完整public唯一bag2.count8→10，含raw67无其它差异。本里程碑已清理T507/T508/T509三工作树、临时分支和附件；完整补丁等价、独有T507复核报告归档及bundle验证均通过。T511模型待金币接线验收、T512/T513活跃保留。
+
+### T511–T515 金币生产接线与独立复核
+
+T511双余额模型、T512正常金币UI、T513协作会话和root公共接线已集成d51b63d，107相关Python通过；默认4267 Python/121.022s及全部默认Node/图标/地图轨迹通过，exit0无资源跳过，evidence/t513-default-regression。T515独审发现P2多标签快照A历史终态漏跟B当前pending；0d6ab4a→68a3c95修复，根4JS和原窄复现再审通过，保留旧finding/输出。T514固定四意图工具c1b48c54→81f094e、12专项通过，尚无金币实服。

@@ -17,7 +17,7 @@ HTTP 精确字段为 epoch/request_id/session_id/generation/revision/direction/a
 1. 主类 MRO 前置 `StorageGoldSession`；快照挂两个 view，SSE `storage_gold_operation` 的载荷键为 operation；POST `/api/storage/gold` 调 `transfer_storage_gold`。
 2. BE 当前客户端包先应用 world 携带金币，再调 `observe_storage_gold(value)`；保留现有 purchase BE hook。两者被共享锁隔离。
 3. `StorageSession.observe_storage` 的两处资产 delta 集合加入 `gold_update`。F8 必须先 strict decode，再 `StorageState.observe`，最后 `observe_storage_operation`。金币会话只允许这次已归约 0B 带来的库金绝对值与 revision 恰好加一；不会允许其它目录/详情漂移。重复同值 0B 可推进目录版本但不能补 BE 证据。接收序号屏障也在 decode/state reduction 前阻止旧包。
-4. 每个当前客户端包末调用 `check_storage_gold_continuity()`；不能只在 BE/F8 后检查。替换完整68前若 `storage_gold_pending` 存在，调用 `_recover_storage(_storage_context, storage_gold_pending)` 并终止本次旧意图处理，重入后的68/08仅核当前状态。完整66继续现有 reset_storage_entry 路径。保持旧 client 包的主机过滤。
+4. 每个当前客户端包末调用 `check_storage_gold_continuity()`；不能只在 BE/F8 后检查。完整68不得用于补金币回执；若 `storage_gold_pending` 存在须同步调用 `_recover_storage(_storage_context, storage_gold_pending)` 封存旧意图。root最终生产接线沿既有路径先安装权威inventory，随后在同一处理步骤且无中间await时恢复pending；7项生产dispatch专项和T515复核已确认其结果为unconfirmed，不会凭68补成功。重入后的68/08仅核当前状态。完整66继续现有 reset_storage_entry 路径。保持旧 client 包的主机过滤。
 5. 主机共享 asset gates 仍调用 `check_storage_idle()`；仓库的 `check_storage_shared_idle()` 不能递归调用它。金币 guard 跳过自身预约，但继续 purchase/item/read 和主机全部共享门禁。
 
 F8/05 与物品共用：有金币 pending 时先由金币会话独占路由，禁止先调用 purchase/item observer。还检查 item/purchase 不存在竞争 pending，任何歧义恢复；无金币 pending 时原 super 路径保持不变。root 单独的生产 dispatcher/router 测试验证公共接线，本任务不修改其文件。
