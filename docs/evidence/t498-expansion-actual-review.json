@@ -1,0 +1,33 @@
+{
+  "status": "accepted_single_reply_cut_recovery",
+  "source_commit": "19ef683367923234aea8b3e59d63827fa8dad157",
+  "independent_reviewer": "T498",
+  "source_files_verified": 134,
+  "complete_public_assets_verified": true,
+  "epochs": [
+    119,
+    120
+  ],
+  "offline_epoch": 121,
+  "old_receipt": "conflict/prior_session unchanged except terminal status",
+  "duration_deltas": {
+    "historical": [
+      1999,
+      10
+    ],
+    "recovery": [
+      2,
+      1
+    ]
+  },
+  "f7_writes": {
+    "open": 2,
+    "quote": 1,
+    "purchase": 1
+  },
+  "normal_close": true,
+  "limits": [
+    "no SQL durability/crash atomicity/browser claim",
+    "active HP/MP natural changes do not prove persistence"
+  ]
+}

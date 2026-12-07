@@ -475,3 +475,5 @@ T472已闭合原加载/保存身份：u_store及u_store_item.id_idx为账号，�
 ## T494–496 普通堆叠接线约定（未启用）
 
 仍沿原storage item请求字段，quantity为选择的整数数量。后端内部`_storage_stack_limit(item_id)`默认None；仅可信已核profile正整数启用T490普通堆叠确认，实际写锁重验类型和值，不能来自HTTP。capabilities保留item_ids，可选stack_limits映射如{"8115":999}供正常数量UI选择；无声明时旧单件行为不变。资格须实际配置与已知原type/限制/无时效/无特殊合并机制核对，不凭maxCnt或名字开放。root在T494实际只读核验后统一启用；当前无8115实服存取支持声明。
+
+T496实际接入：Standalone普通8115仅可信server-side999上限，cap item_ids含5904/8115及stack_limits={8115:999}；字段仍不接受客户端stack_limit。T494当前配置证据通过，实际F8/85仍双域权威，不由UI模拟。完整数量实服尚待。

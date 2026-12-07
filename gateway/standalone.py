@@ -97,14 +97,22 @@ class StandaloneBridge(StoragePurchaseSession,StorageItemSession,MapCollisionSes
   # requires the actual current kind5 object and the server's acceptance.
   return (mapid,resource) in (('057',84),('111',89))
  def storage_capabilities_view(self):
-  return {'84':{'map':'057','open':True,'item_ids':[5904]},'89':{'map':'111','open':True,'item_ids':[5904]}}
+  return {str(resource):{'map':mapid,'open':True,'item_ids':[5904,8115],'stack_limits':{'8115':999}}
+    for resource,mapid in ((84,'057'),(89,'111'))}
  def _storage_item_policy(self,item):
-  # T378 actual configuration restrict_type2; original IsStored tests bit0x08.
-  return type(item)is int and item==5904
+  # T378/T494 actual configuration; original IsStored tests restrict bit0x08.
+  return type(item)is int and item in (5904,8115)
+ def _storage_stack_limit(self,item):
+  # T494 three fixed SELECTs: type4/maxCnt999/duration0/type0/restrict262,
+  # synergy0. T490 original insertion rules; server still owns both results.
+  return 999 if type(item)is int and item==8115 else None
  def _storage_item_before(self,obj):
   before=super()._storage_item_before(obj);source=obj['expected_source']
-  if (source['count']!=1 or obj['quantity']!=1 or any(source[k]!=0 for k in ('option','option_level','duration','synergy','synergy_level'))):
-   raise ValueError('当前仅开放普通5904单件仓库存取')
+  limit=self._storage_stack_limit(source['item'])
+  if (any(source[k]!=0 for k in ('option','option_level','duration','synergy','synergy_level'))
+      or (limit is None and (source['count']!=1 or obj['quantity']!=1))
+      or (limit is not None and not 1<=obj['quantity']<=source['count']<=limit)):
+   raise ValueError('请选择已支持的普通物品及有效存取数量')
   if not self.world.get('pets_snapshot_complete') or not self._owner_pet_current():
    raise ValueError('请等待宠物资产完整同步')
   return before

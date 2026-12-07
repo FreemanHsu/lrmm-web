@@ -75,6 +75,41 @@ class StorageIntegrationTests(unittest.IsolatedAsyncioTestCase):
   self.assertEqual(self.b.storage_state.detailed_item(0)['item'],5904)
   self.assertEqual(self.b.world['inventory']['pocket'],{})
   self.assertEqual((await self.b.api_post('/api/storage/item',obj))['status'],'confirmed');self.assertEqual(len(self.sent),2)
+ async def test_8115_partial_deposit_and_merge_withdraw_through_production_dispatch(self):
+  obj=await self.prepare_transfer()
+  row=dict(obj['expected_source'],item=8115,count=10)
+  self.b.world['inventory']['pocket']['3']=row
+  obj.update(expected_source=copy.deepcopy(row),quantity=2)
+  cap=self.b.storage_capabilities_view()['84']
+  self.assertEqual(cap['stack_limits'],{'8115':999})
+  self.assertEqual(cap['item_ids'],[5904,8115])
+  for bad in (dict(row,duration=1),dict(row,count=1000),dict(row,item=8116)):
+   self.b.world['inventory']['pocket']['3']=bad
+   with self.assertRaises(ValueError):await self.b.api_post('/api/storage/item',dict(obj,expected_source=copy.deepcopy(bad)))
+  self.b.world['inventory']['pocket']['3']=row
+  await self.b.api_post('/api/storage/item',obj)
+  self.assertEqual(self.sent[-1],bytes.fromhex('f7070401030200'))
+  def stored(count):return bytes.fromhex('f8050100')+struct.pack('<HHBBIBB',8115,count,0,0,0,0,0)
+  def pocket(count):return bytes.fromhex('850301')+struct.pack('<HHBBIBB',8115,count,0,0,0,0,0)
+  await self.b.on_packet(stored(2),101)
+  self.assertEqual(self.b.storage_operation_view()['status'],'pending')
+  await self.b.on_packet(pocket(8),102)
+  self.assertEqual(self.b.storage_operation_view()['status'],'confirmed')
+  f=self.b.storage_session_view()
+  obj.update(request_id='withdraw-stack',direction='withdraw',source_slot=0,quantity=1,
+    expected_source=self.b.storage_state.detailed_item(0),revision=f['state']['revision'])
+  await self.b.api_post('/api/storage/item',obj)
+  await self.b.on_packet(pocket(9),103)
+  self.assertEqual(self.b.storage_operation_view()['status'],'pending')
+  await self.b.on_packet(stored(1),104)
+  op=self.b.storage_operation_view()
+  self.assertEqual((op['status'],op['target_slot']),('confirmed',3))
+  self.assertEqual(self.b.world['inventory']['pocket']['3']['count'],9)
+  self.assertEqual(self.b.storage_state.detailed_item(0)['count'],1)
+  sent=len(self.sent)
+  self.assertEqual((await self.b.api_post('/api/storage/item',obj))['status'],'confirmed')
+  self.assertEqual(len(self.sent),sent)
+
  async def test_economic_close_retains_private_evidence(self):
   obj=await self.prepare_transfer();await self.b.api_post('/api/storage/item',obj)
   await self.b.api_post('/api/storage/close',{'epoch':1,'session_id':obj['session_id']})
