@@ -17,7 +17,9 @@ def main():
   def do_POST(self):self.send_error(403)
   def copyfile(self,source,target):
    data=source.read();report['http_sources'][urlsplit(self.path).path]=hashlib.sha256(data).hexdigest();target.write(data)
- server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler);threading.Thread(target=server.serve_forever,daemon=True).start();origin=f'http://127.0.0.1:{server.server_port}'
+ class Server(http.server.ThreadingHTTPServer):
+  request_queue_size=128
+ server=Server(('127.0.0.1',0),Handler);threading.Thread(target=server.serve_forever,daemon=True).start();origin=f'http://127.0.0.1:{server.server_port}'
  try:
   with sync_playwright() as p:
    browser=p.chromium.launch(executable_path=os.environ.get('LRMM_CHROME','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'),headless=True)
@@ -30,7 +32,7 @@ def main():
     elif r.request.url.startswith(origin+'/api/storage/') and r.request.method=='POST':
      obj=r.request.post_data_json;report['requests'].append({'path':path,'body':obj});r.fulfill(status=200,content_type='application/json',body=json.dumps({'status':'pending','request_id':obj.get('request_id')}))
     else:report['errors'].append('Unexpected request '+r.request.method+' '+path);r.abort()
-   page.route('**/*',route);page.goto(origin+'/',wait_until='domcontentloaded');page.wait_for_function('!!window.storageUI&&!!window.gameplay || document.getElementById("status").textContent.startsWith("资源加载失败")');report['startup_status']=page.locator('#status').inner_text();assert page.evaluate('!!window.gameplay'),report['startup_status']
+   page.route('**/*',route);page.goto(origin+'/',wait_until='domcontentloaded');page.wait_for_function('!!window.storageUI&&!!window.selfEvasionUI || document.getElementById("status").textContent.startsWith("资源加载失败")');report['startup_status']=page.locator('#status').inner_text();assert page.evaluate('!!window.selfEvasionUI') and not report['errors'],report['startup_status']
    page.evaluate('''()=>{
     const banner=document.createElement('p');banner.textContent='T468 离线合成仓库状态 · 无真实游戏连接';document.body.prepend(banner);
     worldPreview.live.ready=true;worldPreview.live.epoch=468;worldPreview.storageGate=()=>'';

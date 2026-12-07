@@ -34,3 +34,7 @@ live.resumeIfRequested().catch(e=>networkStatus('同步尚未完成：'+e.messag
 ## 里程碑清理
 
 提交交付后本子任务停止写入。无独有 var 实服材料。root 在里程碑验收后统一核对 agent 停用、补丁等价/实际集成、无未保存独有成果并归档必要材料后清理本任务 worktree/临时分支；保留主集成、main、用户及活跃/未验收分支，不重写历史或推送。
+
+## root 集成追加
+
+16ef758→f2a9ded，root接线f6f09f5；全部默认Node/资源/地图/轨迹通过，无资源跳过，证据evidence/t473-root-integration.json。实际Chrome离线01捕获3个ERR_CONNECTION_RESET导致SkillAllocationUI缺失，报告failed原件保留；测试server沿已有音频/回避术测试扩大backlog到128，初始化门禁改为最终selfEvasionUI且零错误，02五组通过，页面无意图标记零API启动。此测试仅合成权威状态，不能证明实服硬刷新。两轮报告/截图见evidence/t473-storage-offline-01/02；root逐字核5个源和全部HTTP响应。
