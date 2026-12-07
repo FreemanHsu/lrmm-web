@@ -43,7 +43,7 @@ class ScriptedConnection(transport.Connection):
         self.heal_gate = None
         self.heal_error = None
 
-    async def recv(self, timeout=15):
+    async def recv(self, timeout=15, *, idle=False):
         packet = await self.incoming.get()
         if isinstance(packet, Exception):
             raise packet

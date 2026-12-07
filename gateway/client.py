@@ -10,6 +10,9 @@ PORTS={22005:34005,21286:33286,20167:33167,20168:33168}
 CLOSE_TIMEOUT_SECONDS=2
 SELECTION_TEMPLATE_TIMEOUT_SECONDS=15
 SELECTION_CREATION_TIMEOUT_SECONDS=15
+ZONE_RECEIVE_TIMEOUT_SECONDS=90
+HEARTBEAT_INTERVAL_SECONDS=30
+HEARTBEAT_SEND_TIMEOUT_SECONDS=3
 now=lambda:time.monotonic_ns()/1e6
 class ProtocolError(Exception): pass
 class LoginRejected(ProtocolError): pass
@@ -39,9 +42,12 @@ class Connection:
                 body=prefix+self.envelope+payload
             self.writer.write(frame(body,secrets.randbelow(255)+1,self.mix));await self.writer.drain()
             self.trace('send',self.role,payload[0]if payload else None,len(payload))
-    async def recv(self,timeout=15):
+    async def recv(self,timeout=15,*,idle=False):
+        # An online peer may be silent: its empty keepalive has no pong.
+        # Once any byte arrives, the remaining header and body share one bound.
+        first=await self.reader.readexactly(1) if idle else b''
         async def read():
-            header=await self.reader.readexactly(3);size=int.from_bytes(header[:2],'little')
+            header=first+await self.reader.readexactly(3-len(first));size=int.from_bytes(header[:2],'little')
             if size>MAX_FRAME:raise ProtocolError('Oversized frame')
             return crypt(await self.reader.readexactly(size),header[2],self.mix)
         b=await asyncio.wait_for(read(),timeout);self.last_rx=now()
@@ -56,6 +62,7 @@ class GameClient:
         self.character_name=character_name;self.connections=[];self.zone=None;self.characters=[]
         self.zone_port=None;self.zone_connections=0;self.handoffs=[]
         self._self_heal_identity=None;self._self_heal_zone=None
+        self._idle_ready_zone=None
         self._connecting=False;self._closed=False;self._close_wait_incomplete=False
         self.manager_login_result=None;self.on_login_status=lambda data:None
         self.character_selector=None;self._closed_event=asyncio.Event();self._selection_templates=None
@@ -64,11 +71,13 @@ class GameClient:
         if self._connecting:raise ProtocolError('Client connection is already active')
         self._connecting=True;self._closed=False;self._close_wait_incomplete=False;self.manager_login_result=None
         self._self_heal_identity=None;self._self_heal_zone=None
+        self._idle_ready_zone=None
         self._closed_event.clear()
         try:
             await self._connect()
         finally:
             self._self_heal_identity=None;self._self_heal_zone=None
+            self._idle_ready_zone=None
             self._connecting=False
     async def _open(self,port,index,role):
         if self._closed:raise ProtocolError('Client connection is closed')
@@ -325,6 +334,7 @@ class GameClient:
         if len(b)!=13 or b[1]!=0:raise LoginRejected('Character entry rejected')
         port=int.from_bytes(b[6:8],'little');index=b[8];ticket=b[9:13];await manager.close()
         async def enter_zone(port,index,ticket):
+            self._idle_ready_zone=None
             zone=await self._open(port,index,'zone');self.zone=zone;zone.envelope=uid+bytes([slot])
             self.zone_port=port;self.zone_connections+=1
             b,_=await zone.recv()
@@ -332,11 +342,20 @@ class GameClient:
             # The original client sends this localized protocol string at 0x402e89.
             await zone.send(b'\x64'+uid+ticket+bytes([slot])+user+b'\0'+bytes.fromhex('bfb5c8f1')+b'\0',True)
         self.on_phase('entering');await enter_zone(port,index,ticket)
-        heartbeat=asyncio.create_task(self.heartbeat())
+        heartbeat=asyncio.create_task(self.heartbeat(self.zone));receive=None
+        async def stop_io():
+            tasks=[task for task in (receive,heartbeat) if task is not None]
+            for task in tasks:task.cancel()
+            await asyncio.gather(*tasks,return_exceptions=True)
         try:
             while True:
                 zone=self.zone
-                b,received=await zone.recv(90)
+                receive=asyncio.create_task(zone.recv(ZONE_RECEIVE_TIMEOUT_SECONDS,idle=self._idle_ready_zone is zone))
+                done,_=await asyncio.wait((receive,heartbeat),return_when=asyncio.FIRST_COMPLETED)
+                if heartbeat in done:
+                    await heartbeat
+                    raise ProtocolError('Zone heartbeat stopped')
+                b,received=await receive;receive=None
                 if self._closed or zone is not self.zone:raise ProtocolError('Zone connection is not ready')
                 if not b:continue
                 if b[0]==0x66:
@@ -345,7 +364,7 @@ class GameClient:
                     # gateway's separate barrier, not implied by this packet.
                     self._self_heal_identity=uid+bytes([slot]);self._self_heal_zone=zone
                 elif b[0]==0xb1:
-                    self._self_heal_zone=None
+                    self._self_heal_zone=None;self._idle_ready_zone=None
                 await self.on_packet(b,received)
                 if b[0]==0xb1:
                     # 0x404ee0: successful handoff carries endpoint, cipher index and ticket.
@@ -354,22 +373,24 @@ class GameClient:
                     if destination not in (20167,20168):raise ProtocolError('Unrecognized map-server endpoint')
                     handoff={'from_port':self.zone_port,'to_port':destination,'received_ms':received}
                     # No heartbeat may write to the old socket during replacement.
-                    heartbeat.cancel();await asyncio.gather(heartbeat,return_exceptions=True)
+                    await stop_io()
                     await self.zone.close()
                     await enter_zone(destination,b[8],b[9:13])
                     handoff['authenticated_ms']=now();self.handoffs.append(handoff)
-                    heartbeat=asyncio.create_task(self.heartbeat())
+                    heartbeat=asyncio.create_task(self.heartbeat(self.zone))
         finally:
-            heartbeat.cancel();await asyncio.gather(heartbeat,return_exceptions=True)
-    async def heartbeat(self):
+            await stop_io()
+    async def heartbeat(self,zone):
         while True:
-            await asyncio.sleep(30);await self.zone.send(b'')
+            await asyncio.sleep(HEARTBEAT_INTERVAL_SECONDS)
+            await asyncio.wait_for(zone.send(b'',guard=lambda:not self._closed and self.zone is zone),HEARTBEAT_SEND_TIMEOUT_SECONDS)
     async def send(self,payload):
         await self.send_guarded(payload,lambda:True)
     async def send_guarded(self,payload,guard):
         zone=self.zone
         if self._closed or zone is None:raise ProtocolError('Zone connection is not ready')
         await zone.send(payload,True,guard=lambda:not self._closed and self.zone is zone and guard())
+        if payload==b'\x69' and not self._closed and self.zone is zone:self._idle_ready_zone=zone
     async def send_self_heal(self,entity_id):
         await self.send_self_heal_guarded(entity_id,lambda:True)
     async def send_self_heal_guarded(self,entity_id,guard):
@@ -396,7 +417,7 @@ class GameClient:
         if cancelled:raise asyncio.CancelledError()
         raise ProtocolError('Self-heal send failed')
     async def close(self):
-        self._closed=True;self._closed_event.set();self._self_heal_identity=None;self._self_heal_zone=None
+        self._closed=True;self._closed_event.set();self._self_heal_identity=None;self._self_heal_zone=None;self._idle_ready_zone=None
         # Revoke every writer before awaiting any shutdown. One stalled login
         # transport must not retain the Manager/Zone connection or its account.
         failed=False

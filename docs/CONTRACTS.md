@@ -317,3 +317,9 @@ PetReviveScrollSession继承PetRevivePaymentSession，init/reset/invalidate_pet_
 ## 测试服虚拟资产追加授权（用户2026-12-07明确答复）
 
 用户明确允许本次专用角色槽2普通8115使用1张（10→9），并授权后续所有测试服虚拟资产使用无需逐次审批。不再因重要/稀有/价值不明这一资产分类阻塞功能验证或重复询问；仍遵守真实服务器规则、单一操作权、明确前像/数量/归属核对、不盲重发及证据归档。此授权不扩大到现实付费、修改数据库/服务规则概率、重置角色存档、中断共享服务、影响无关玩家或对外发布。
+
+## T364 在线接收与单向心跳
+
+`Connection.recv(timeout=15, *, idle=False)`默认握手期限不变；仅当前Zone成功发69后允许idle=True。idle只放宽等待首字节，首字节到达后的余下头部和body共用完整90秒期限；EOF/畸形/半帧超时向上终止，禁止吞掉超时重新从body解码。
+
+GameClient._idle_ready_zone绑定当前Zone，connect/close/handoff重置；69写入失败、取消、guard失效或期间换Zone不开放。每Zone单一reader与捕获该Zone的heartbeat共同FIRST_COMPLETED监督；空心跳30秒一次、锁等待和drain共3秒期限，旧Zone/closed guard拒绝。切图/finally取消并await旧任务。原服无pong；零入站包不是断线证据，成功drain也不是端到端存活保证。无声TCP黑洞检测仍依赖传输层错误，不宣称固定90秒检测承诺。
