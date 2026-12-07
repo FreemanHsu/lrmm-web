@@ -44,3 +44,5 @@
 **T403里程碑已清t400/t401/t402/t405四工作树及临时本地分支**，原提交与集成cherry完整补丁等价、所有执行者已停、无未提交/独有成果，T405六份var材料先归档，bundle已verify。该次保留main/current；本批新增活跃工作树见上文。[清理证据](evidence/t403-worktree-cleanup.json)，bundle var/milestone-archives/t403/accepted-growth-task-branches.bundle。附件已解除。以后每里程碑同样先归档、核等价与归属再清理，不等完整项目结束。
 
 T415真实失败定位：成长会话复用了装备静止位置门禁；T399原件BB无位置参数/要求，root改为独立成长ready保留完整资产/活着/共享未决检查，空间位置证明仍false供NPC等使用，未把未知位置改真。新增2回归与28成长/36技能会话通过。T417发现390px技能select长选项撑到520px，root CSS约束label/control，待独立Chrome复验。T418原件首技能候选已交付未集成：057 NPC267菜单回避术skill1，真实价格/学习前件需固定只读核验；新角色现有GP12000/SP5，勿沿旧GP0判断。
+
+T417浏览器已root验收集成1f67852，db506d7 CSS复验8组/390px无溢、63source/62HTTP/5图，20个原件（含01/02失败）归档。T418研究集成2019d1e并root full-source通过；T420固定SQL实际skill1=无前置组/3000GP/0SP，已归档、只读console退出，offline62未变。T419正在独立t419树/base db506d7实现既有slot2成长重登/一次BB/保存核对工具（仅新增三指定文件、无实服权限）；t417/t418停写。当前准备T416阶段任务树清理，不等完整项目结束。

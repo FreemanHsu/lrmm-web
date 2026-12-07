@@ -1,0 +1,5 @@
+# T417 正常技能面板独立Chrome验收
+
+生产db506d7，Chrome159，8组合成前端场景通过；390px无横溢，0页面/console错误、0禁止访问。root复核63source/62实际HTTP body、独立工具与正常页面接线，目视封顶预览与确认收据截图。source/结果均合成标示，**无真实48/消费/存档证据**。
+
+01、02原失败目录完整归档，长技能选项导致父label撑到520px；db506d7按section约束flex/min-width后03为390px。20文件全归档，不抹去失败。03报告SHA890535640e9a271f0a65dc600f2f1af6954c85232747507f80aae0e04c9b1c31。测试源cf7cde617520c694f83a0f03138e293ca03d9eb618088a86cddc2702912adbf0；原报告内工作树路径留作历史，test-source.py保存各阶段工具。全部Chrome/随机静态服务已关闭。
