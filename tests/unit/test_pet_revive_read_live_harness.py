@@ -125,6 +125,165 @@ class HarnessTests(unittest.TestCase):
         s['world']['entities']['5:3']['cell'] = [44,99]
         self.assertEqual(p.target(s,7)['cell'],[44,99])
 
+    def acquisition_fixture(self, appear_after=None, initial_cell=(93,111), stride=6, actual_npc=NPC):
+        r=self.run_fixture();r.npc=None;r.stage='walk'
+        s=r.opener.opener.state;s['world']['entities']={}
+        s['latest'][0].update(cell=list(initial_cell),target=list(initial_cell))
+        s['world']['player']['cell']=list(initial_cell)
+        r.baseline=p.public_assets(s,7);r.initial_receipt=p.original_receipt(s)
+        hint=dict(kind='navigation_hint',source=p.HINT_SOURCE,sha256=p.HINT_SHA256,
+                  map='057',resource=28,cell=[119,108],current_entity=False)
+        self.stack.enter_context(patch.object(p,'navigation_hint',return_value=hint))
+        def evaluate(script, arg=None):
+            if script!=p.PLAN:return True
+            start=s['latest'][0]['target'];end=[start[0]+stride,start[1]]
+            return dict(mode='actual' if r.npc else 'hint',body=dict(epoch=7,actors=[dict(slot=0,generation=1,target=end)]),
+                        start=start[:],target=end,native_steps=stride,x=200,y=200)
+        def click(**kwargs):
+            route=Mock(request=SimpleNamespace(method='POST',url=p.ORIGIN+p.MOVE,post_data_json=p.copy(r.planned)))
+            r.guard(route)
+            if not route.continue_.called:raise AssertionError('mock move blocked')
+            end=r.planned['actors'][0]['target'][:]
+            s['latest'][0].update(cell=end,target=end)
+            s['world']['player']['cell']=end
+            s['packet_counts']['zone:send:114']=r.budget.moves
+            if appear_after is not None and r.budget.moves>=appear_after:
+                s['world']['entities']={actual_npc['key']:p.copy(actual_npc)}
+                s['packet_counts']['zone:receive:106']=1
+        r.page=Mock()
+        r.page.evaluate.side_effect=evaluate
+        r.page.locator.return_value.click.side_effect=click
+        r.page.expect_response.side_effect=lambda *a,**k:contextlib.nullcontext(SimpleNamespace(value=SimpleNamespace(status=200)))
+        return r
+
+    def test_ready_then_delayed_6a_is_observed_without_move_or_hint(self):
+        r=self.acquisition_fixture();s=r.opener.opener.state
+        def arrive(ms):
+            s['world']['entities']={NPC['key']:p.copy(NPC)}
+            s['packet_counts']['zone:receive:106']=1
+            s['latest'][0].update(cell=[110,110],target=[110,110])
+        r.page.wait_for_timeout.side_effect=arrive
+        r.walk_to_target(r.state())
+        self.assertEqual(r.npc,NPC);self.assertEqual(r.budget.moves,0)
+        self.assertIsNone(r.hint)
+        self.assertEqual([x['receive_6a'] for x in r.report['npc_observations'][:2]],[0,1])
+        self.assertEqual(r.report['npc_observations'][0]['npcs'],[])
+
+    def test_invisible_hint_walk_then_current_entity_binds_only_actual_cell(self):
+        r=self.acquisition_fixture(appear_after=2)
+        s=r.walk_to_target(r.state())
+        self.assertEqual(r.budget.moves,2);self.assertEqual(r.npc,NPC)
+        self.assertEqual([v['mode'] for v in r.report['walks']],['hint','hint'])
+        self.assertNotEqual(r.npc['cell'],r.hint['cell'])
+        self.assertTrue(p.near(s,r.npc))
+        self.assertNotIn(p.OPEN,r.budget.used)
+        self.assertEqual(r.report['current_target'],NPC)
+        self.assertTrue(any(x['reason']=='after_move' and x['npcs'] for x in r.report['npc_observations']))
+
+    def test_hint_never_authorizes_open_or_receipt(self):
+        r=self.acquisition_fixture();r.hint=p.navigation_hint();r.stage='open'
+        body=dict(epoch=7,request_id='read-1',npc_key='5:28',expected_resource=28)
+        route=Mock(request=SimpleNamespace(method='POST',url=p.ORIGIN+p.OPEN,post_data_json=body))
+        r.guard(route);route.abort.assert_called_once();self.assertNotIn(p.OPEN,r.budget.used)
+        with self.assertRaises(p.AcquisitionFailure):p.received(r.state(),7,r.hint,'read-1')
+
+    def test_hint_and_actual_segments_share_single_move_budget(self):
+        actual=dict(NPC,cell=[140,110])
+        r=self.acquisition_fixture(appear_after=2,actual_npc=actual)
+        s=r.walk_to_target(r.state())
+        self.assertTrue(p.near(s,actual));self.assertEqual(r.npc,actual)
+        modes=[v['mode'] for v in r.report['walks']]
+        self.assertEqual(modes[:2],['hint','hint'])
+        self.assertTrue(all(mode=='actual' for mode in modes[2:]));self.assertGreater(len(modes),2)
+        self.assertEqual(r.budget.moves,len(modes));self.assertLessEqual(r.budget.moves,12)
+
+    def test_hint_vicinity_missing_entity_stops_with_owned_cleanup(self):
+        r=self.acquisition_fixture();r.normal=lambda:r.walk_to_target(r.state())
+        self.assertEqual(self.execute(r),1)
+        self.assertEqual(r.report['error']['code'],'HINT_REACHED_WITHOUT_ENTITY')
+        self.assertTrue(r.report['ended_offline']);self.assertEqual(r.budget.moves,3)
+        self.assertNotIn(p.OPEN,r.budget.used)
+        self.assertEqual(r.opener.opener.posts,[p.ORIGIN+'/api/logout'])
+        self.assertIsNone(r.npc)
+
+    def test_missing_entity_move_limit_and_wait_limit_are_shared_and_finite(self):
+        r=self.acquisition_fixture(initial_cell=(0,111),stride=1)
+        r.normal=lambda:r.walk_to_target(r.state())
+        self.assertEqual(self.execute(r),1)
+        self.assertEqual(r.report['error']['code'],'MOVE_LIMIT')
+        self.assertEqual(r.budget.moves,12);self.assertTrue(r.report['ended_offline'])
+        self.assertLessEqual(r.page.wait_for_timeout.call_count,p.WAIT_SAMPLES+12*p.STEP_SAMPLES)
+        self.assertLess(len(r.report['npc_observations']),512)
+        self.assertNotIn(p.OPEN,r.budget.used)
+
+    def test_duplicate_invalid_capability_and_unknown_cell_do_not_fallback_to_hint(self):
+        cases=[('NPC_DUPLICATE',lambda s:s['world'].update(entities={'5:3':p.copy(NPC),'5:4':dict(NPC,key='5:4',id=4)})),
+               ('NPC_IDENTITY_INVALID',lambda s:s['world'].update(entities={'5:3':dict(NPC,cell=None)})),
+               ('NPC_IDENTITY_INVALID',lambda s:s['world'].update(entities={'5:4':p.copy(NPC)})),
+               ('NPC_CAPABILITY_MISMATCH',lambda s:s.update(pet_revive_capabilities={}))]
+        for code,mutate in cases:
+            with self.subTest(code=code):
+                r=self.acquisition_fixture();mutate(r.opener.opener.state)
+                with self.assertRaises(p.AcquisitionFailure) as error:r.walk_to_target(r.state())
+                self.assertEqual(error.exception.code,code)
+                self.assertIsNone(r.hint);self.assertEqual(r.budget.moves,0)
+                self.assertEqual(len(r.report['npc_observations']),1)
+
+    def test_old_epoch_or_target_movement_during_wait_is_rejected(self):
+        r=self.acquisition_fixture()
+        r.page.wait_for_timeout.side_effect=lambda ms:r.opener.opener.state.update(epoch=8)
+        with self.assertRaises(Exception):r.walk_to_target(r.state())
+        self.assertEqual(r.budget.moves,0)
+        r=self.run_fixture();s=r.state();s['world']['entities']['5:3']['cell']=[121,110]
+        with self.assertRaises(p.AcquisitionFailure) as error:r.observe_target(s,'after_move')
+        self.assertEqual(error.exception.code,'NPC_CHANGED')
+        self.assertEqual(r.report['npc_observations'][-1]['npcs'][0]['cell'],[121,110])
+
+    def test_hint_guard_refuses_entity_arrival_and_changed_generation_before_forward(self):
+        for mutation in ('appeared','generation'):
+            r=self.acquisition_fixture();r.hint=p.navigation_hint();r.plan_mode='hint';r.plan_start=[93,111]
+            r.planned=dict(epoch=7,actors=[dict(slot=0,generation=1,target=[99,111])])
+            if mutation=='appeared':r.opener.opener.state['world']['entities']={'5:3':p.copy(NPC)}
+            else:r.opener.opener.state['latest'][0]['generation']=2
+            route=Mock(request=SimpleNamespace(method='POST',url=p.ORIGIN+p.MOVE,post_data_json=r.planned))
+            r.guard(route);route.abort.assert_called_once();self.assertEqual(r.budget.moves,0)
+
+    def test_wait_preserves_asset_and_original_receipt_protection(self):
+        for kind in ('pet','receipt'):
+            r=self.acquisition_fixture()
+            def mutate(ms):
+                s=r.opener.opener.state
+                if kind=='pet':s['world']['pets']['1:0']['record_hex']='ff'*120
+                else:s['starter_reward']['operations'][0]['operation_revision']=9
+            r.page.wait_for_timeout.side_effect=mutate
+            r.normal=lambda:r.walk_to_target(r.state())
+            self.assertEqual(self.execute(r),1);self.assertTrue(r.report['ended_offline'])
+            self.assertEqual(r.budget.moves,0);self.assertNotIn(p.OPEN,r.budget.used)
+
+    def test_diagnostic_is_bounded_kind5_only_and_error_has_no_text(self):
+        s=online();s['world']['entities'].update({'3:1':dict(kind=3,name='private-player',cell=[1,2]),
+            'bad':dict(kind=5,key='secret-token',id='secret',resource='private',cell=['hidden',1])})
+        rows=p.npc_diagnostic(s)
+        self.assertEqual(len(rows),2);self.assertEqual(rows[-1],dict(key=None,id=None,resource=None,cell=None))
+        self.assertNotIn('private',json.dumps(rows));self.assertNotIn('secret',json.dumps(rows))
+        try:p.target(dict(s,pet_revive_capabilities={}),7)
+        except Exception as e:error=p.safe_error(e)
+        self.assertEqual(error['code'],'NPC_CAPABILITY_MISMATCH')
+        self.assertEqual(error['source'],SOURCE.name);self.assertIsInstance(error['lineno'],int)
+        self.assertNotIn('message',error)
+        s['world']['entities']={str(i):dict(NPC,id=i,key='5:'+str(i)) for i in range(65)}
+        with self.assertRaises(p.AcquisitionFailure):p.npc_diagnostic(s)
+
+    def test_pinned_hint_requires_exact_evidence_bytes_and_actual_row(self):
+        raw=(p.ROOT/p.HINT_SOURCE).read_bytes()  # Public immutable fixture only.
+        hint=p.navigation_hint(raw)
+        self.assertEqual(hint['cell'],[119,108]);self.assertFalse(hint['current_entity'])
+        with self.assertRaises(p.AcquisitionFailure):p.navigation_hint(raw+b' ')
+        data=json.loads(raw);next(r for r in data['npcs'] if r['idx']==28)['type']=51
+        changed=json.dumps(data).encode()
+        with patch.object(p,'HINT_SHA256',hashlib.sha256(changed).hexdigest()),self.assertRaises(p.AcquisitionFailure):
+            p.navigation_hint(changed)
+
     def test_no_target_duplicate_or_other_resource_stops(self):
         for entities in ({},{'5:1':dict(NPC,key='5:1',id=1,resource=16)},
                          {'5:3':NPC,'5:4':dict(NPC,key='5:4',id=4)}):
@@ -370,11 +529,12 @@ class HarnessTests(unittest.TestCase):
         self.assertNotIn('119,108',p.PLAN)
 
     def test_source_digest_covers_helper_chain_and_new_unit_file(self):
-        with patch.object(p.observe,'hashes',return_value={'prior.py':'h'}),patch.object(p.creation,'read_regular',return_value=b'synthetic'):
+        with patch.object(p.observe,'hashes',return_value={'prior.py':'h'}),patch.object(p.creation,'read_regular',return_value=b'synthetic'),patch.object(p,'navigation_hint'):
             result=p.hashes()
         self.assertIn('prior.py',result)
         self.assertIn('tests/browser/test_pet_revive_read_live.py',result)
         self.assertIn('tests/unit/test_pet_revive_read_live_harness.py',result)
+        self.assertEqual(result[p.HINT_SOURCE],p.HINT_SHA256)
 
     def test_actual_http_static_bytes_compared_to_frozen_disk_not_substituted(self):
         r=self.run_fixture();r.static={'/'}

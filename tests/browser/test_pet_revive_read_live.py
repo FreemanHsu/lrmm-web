@@ -25,6 +25,24 @@ OPEN, CLOSE, MOVE = '/api/pets/revive/open', '/api/pets/revive/close', '/api/mov
 POSTS = reentry.POST_API | {OPEN, CLOSE, MOVE}
 REWARD_ID = 'b3162d4e-a9ee-4fa7-85f2-18b4a65e124f'
 MAX_MOVES, DEADLINE = 12, 240
+HINT_SOURCE = 'docs/evidence/t220-pet-revive-deployment-03.json'
+HINT_SHA256 = 'a217df6263b40a8c23be6ae09395ab77054d2a7128cd77627c0bcf4fe603eb29'
+WAIT_SAMPLES, STEP_SAMPLES, SAMPLE_MS = 16, 6, 200
+FAILURE_CODES = frozenset(('NPC_ABSENT', 'NPC_DUPLICATE', 'NPC_IDENTITY_INVALID',
+    'NPC_LIST_INVALID', 'NPC_LIST_LIMIT', 'NPC_ONLINE_REQUIRED', 'NPC_CAPABILITY_MISMATCH',
+    'NPC_CHANGED', 'HINT_EVIDENCE_INVALID', 'HINT_REACHED_WITHOUT_ENTITY',
+    'MOVE_LIMIT', 'PLAN_REJECTED', 'OBSERVATION_LIMIT', 'HINT_CONTEXT_CHANGED'))
+
+
+class AcquisitionFailure(AssertionError):
+    def __init__(self, code):
+        self.code = code if code in FAILURE_CODES else 'PLAN_REJECTED'
+        super().__init__(self.code)
+
+
+def gate(condition, code):
+    if not condition:
+        raise AcquisitionFailure(code)
 
 
 def copy(value):
@@ -33,13 +51,38 @@ def copy(value):
 
 def safe_error(error):
     # Never store browser/HTTP/exception text, headers, config, or auth tickets.
-    return {'type': type(error).__name__}
+    result = {'type': type(error).__name__, 'code': error.code if isinstance(error, AcquisitionFailure) else 'HARNESS_GATE_FAILED'}
+    tb = error.__traceback__
+    while tb:
+        path = Path(tb.tb_frame.f_code.co_filename)
+        if path.is_relative_to(ROOT) and tb.tb_frame.f_code.co_name not in ('require', 'gate'):
+            result.update(source=path.name, lineno=tb.tb_lineno)
+        tb = tb.tb_next
+    return result
+
+
+def navigation_hint(raw=None):
+    if raw is None:
+        raw = creation.read_regular(ROOT/HINT_SOURCE, 1024*1024)
+    gate(hashlib.sha256(raw).hexdigest() == HINT_SHA256, 'HINT_EVIDENCE_INVALID')
+    data = json.loads(raw, object_pairs_hook=creation.unique_pairs)
+    expected = dict(idx=28, type=4, birth_zone_idx=57, birth_zone_x=119, birth_zone_y=108)
+    rows = data.get('npcs')
+    gate(data.get('status') == 'configuration_observed' and data.get('read_only') is True
+         and data.get('console_logged_out') is True and type(rows) is list
+         and len(rows) == data.get('observed_row_count')
+         and [r for r in rows if r.get('idx') == 28] == [expected]
+         and all(type(v) is int for r in rows for v in r.values()), 'HINT_EVIDENCE_INVALID')
+    return dict(kind='navigation_hint', source=HINT_SOURCE, sha256=HINT_SHA256,
+                map='057', resource=28, cell=[119,108], current_entity=False)
 
 
 def hashes():
     result = observe.hashes()
     for path in (Path(__file__), ROOT/'tests/unit/test_pet_revive_read_live_harness.py'):
         result[path.relative_to(ROOT).as_posix()] = hashlib.sha256(creation.read_regular(path, 128*1024*1024)).hexdigest()
+    navigation_hint()  # Pinned history is navigation evidence, never an entity.
+    result[HINT_SOURCE] = HINT_SHA256
     return result
 
 
@@ -109,17 +152,40 @@ def unselected_receipts(state):
             and summary.get('operations') == [], 'Unselected public receipt projection differs')
 
 
-def target(state, epoch):
+def visible_npcs(state):
+    entities = state.get('world', {}).get('entities')
+    gate(type(entities) is dict and all(type(e) is dict for e in entities.values()), 'NPC_LIST_INVALID')
+    rows = [(key,e) for key,e in entities.items() if e.get('kind') == 5]
+    gate(len(rows) <= 64, 'NPC_LIST_LIMIT')
+    return rows
+
+
+def npc_diagnostic(state):
+    # Only kind5 fields; malformed values become null, never arbitrary strings.
+    rows = []
+    for _, n in visible_npcs(state):
+        key = n.get('key')
+        rows.append(dict(key=key if type(key) is str and re.fullmatch(r'5:[0-9]{1,4}',key) else None,
+            id=n.get('id') if type(n.get('id')) is int and 0 <= n['id'] <= 1023 else None,
+            resource=n.get('resource') if type(n.get('resource')) is int and 0 <= n['resource'] <= 65535 else None,
+            cell=copy(n['cell']) if cell(n.get('cell')) else None))
+    return rows
+
+
+def target(state, epoch, allow_missing=False):
     owner(state, epoch)
-    require(state.get('ready') is True and state.get('phase') == 'online', 'Online world required')
-    rows = [e for e in state['world'].get('entities', {}).values()
-            if e.get('kind') == 5 and e.get('resource') == 28]
-    require(len(rows) == 1, 'Exactly one current visible resource28 required')
-    n = rows[0]
-    require(type(n.get('id')) is int and 0 <= n['id'] <= 63 and n.get('key') == '5:'+str(n['id'])
-            and cell(n.get('cell')), 'Current NPC identity/cell invalid')
-    require(reentry.exact_fields(state.get('pet_revive_capabilities', {}).get('28'),
-                dict(map='057', name='恢复宠物', open=True, read_only=True)), 'Read-only capability missing')
+    gate(state.get('ready') is True and state.get('phase') == 'online', 'NPC_ONLINE_REQUIRED')
+    rows = [(key,e) for key,e in visible_npcs(state) if e.get('resource') == 28]
+    gate(reentry.exact_fields(state.get('pet_revive_capabilities', {}).get('28'),
+                dict(map='057', name='恢复宠物', open=True, read_only=True)), 'NPC_CAPABILITY_MISMATCH')
+    gate(len(rows) <= 1, 'NPC_DUPLICATE')
+    if not rows and allow_missing:
+        return None
+    gate(len(rows) == 1, 'NPC_ABSENT')
+    key, n = rows[0]
+    gate(type(n.get('kind')) is int and type(n.get('resource')) is int
+         and type(n.get('id')) is int and 0 <= n['id'] <= 63 and n.get('key') == key == '5:'+str(n['id'])
+         and cell(n.get('cell')), 'NPC_IDENTITY_INVALID')
     return {k:copy(n[k]) for k in ('key', 'kind', 'id', 'resource', 'cell')}
 
 
@@ -134,15 +200,15 @@ def motion(state):
     return m
 
 
-def near(state, npc):
+def near(state, npc, radius=16):
     m = motion(state)
     a, b = m['cell'], m['target']
     distance = lambda p: max(abs(p[i]-npc['cell'][i]) for i in (0, 1))
     dx, dy = (abs(a[i]-b[i]) for i in (0, 1))
     # Same conservative score bound as gateway/movement_guard.reported_near;
     # browser additionally verifies both endpoints on the actual overlaid grid.
-    return (distance(a) <= 16 and distance(b) <= 16
-            and (max(dx, dy) <= 1 or distance(b)+(max(dx, dy)+dx+dy)//2 <= 16))
+    return (distance(a) <= radius and distance(b) <= radius
+            and (max(dx, dy) <= 1 or distance(b)+(max(dx, dy)+dx+dy)//2 <= radius))
 
 
 def idle(state):
@@ -250,27 +316,28 @@ def journal_operation(data, public_epoch):
 
 # Pure reads of production renderer/navigation inputs. Never command(), move(),
 # post(), event(), sync(), or fabricated state. Actual action is a pointer click.
-PLAN = r'''({epoch,npc})=>{
- const w=worldPreview,p=w.sim.player,m=w.live.motion.get(0),n=w.liveWorld?.entities?.[npc.key];
- if(!w.liveMode||!w.live.ready||w.live.epoch!==epoch||w.data.map!=='057'||!n||n.resource!==28||JSON.stringify(n.cell)!==JSON.stringify(npc.cell))throw Error('context');
+PLAN = r'''({epoch,npc,hint})=>{
+ const w=worldPreview,p=w.sim.player,m=w.live.motion.get(0),entities=Object.values(w.liveWorld?.entities||{}),rows=entities.filter(e=>e.kind===5&&e.resource===28);
+ const actual=npc!==null,goal=actual?npc:hint,n=actual?w.liveWorld?.entities?.[npc.key]:null;
+ if(!w.liveMode||!w.live.ready||w.live.epoch!==epoch||w.data.map!=='057'||!goal)throw Error('context');
+ if(actual?rows.length!==1||!n||n.kind!==5||n.id!==npc.id||n.key!==npc.key||n.resource!==28||JSON.stringify(n.cell)!==JSON.stringify(npc.cell):rows.length!==0||hint.kind!=='navigation_hint'||hint.current_entity!==false||hint.map!=='057'||hint.resource!==28)throw Error('target');
  if(w.live.slots.length!==1||w.live.slots[0]!==0||w.sim.pets.length||w.live.pending.size||w.sim.updates.length||p.action||p.route.length||m?.position_valid!==true||m?.position_requires_resync)throw Error('motion');
  if(![m.cell,m.target].every(c=>w.nav.walkable({x:c[0],y:c[1]}))||p.cell.x!==m.target[0]||p.cell.y!==m.target[1])throw Error('endpoints');
  const goals=[];
- for(const r of [8,12])for(const [x,y] of [[-r,0],[r,0],[0,-r],[0,r],[-r,-r],[-r,r],[r,-r],[r,r]]){
-  const c={x:npc.cell[0]+x,y:npc.cell[1]+y};if(!w.nav.walkable(c))continue;
+ for(const r of (actual?[8,12]:[8]))for(const [x,y] of [[-r,0],[r,0],[0,-r],[0,r],[-r,-r],[-r,r],[r,-r],[r,r]]){
+  const c={x:goal.cell[0]+x,y:goal.cell[1]+y};if(!w.nav.walkable(c))continue;
   const route=w.nav.find(p.cell,c);if(route.status==='ok'&&route.path.length>1&&route.path.length<=81)goals.push(route.path);
  }
  goals.sort((a,b)=>a.length-b.length);
  for(const path of goals)for(let i=Math.min(6,path.length-1);i>0;i--){
   const c=path[i],route=w.nav.findNative(p.cell,c);if(route.status!=='ok'||route.path.length>9)continue;
   const pos=WorldNavigation.gridToWorld(c.x,c.y);
-  const entities=Object.values(w.liveWorld.entities);
   if(entities.some(e=>{const q=e.kind===4?gameplay.pos(e.key):e.kind===5?WorldNavigation.gridToWorld(...e.cell):null;return q&&Math.abs(q.x-pos.x)<33&&pos.y>q.y-81&&pos.y<q.y+16}))continue;
   if(Object.values(w.liveWorld.drops||{}).some(d=>{const q=WorldNavigation.gridToWorld(...d.cell);return Math.abs(q.x-pos.x)<25&&Math.abs(q.y-pos.y)<31}))continue;
   const screen=w.screen(c),canvas=document.getElementById('world'),rect=canvas.getBoundingClientRect();
   if(screen.x<4||screen.y<4||screen.x>canvas.width-4||screen.y>canvas.height-4)continue;
   const body=w.live.ownerRevision===null?{epoch,targets:[[c.x,c.y]]}:{epoch,actors:[{slot:0,generation:m.generation,target:[c.x,c.y]}]};
-  return {body,target:[c.x,c.y],start:[p.cell.x,p.cell.y],native_steps:route.path.length-1,x:screen.x*rect.width/canvas.width,y:screen.y*rect.height/canvas.height};
+  return {mode:actual?'actual':'hint',body,target:[c.x,c.y],start:[p.cell.x,p.cell.y],native_steps:route.path.length-1,x:screen.x*rect.width/canvas.width,y:screen.y*rect.height/canvas.height};
  }throw Error('no bounded visible route');
 }'''
 UI_READY = '''()=>!!window.petReviveUI&&!!window.characterSelectionUI&&!!window.worldPreview&&!!window.gameplay'''
@@ -295,13 +362,14 @@ class Run(menu.Run):
         self.close_epoch, self.prior_zones = close_epoch, zones
         self.close_observation = self.baseline = self.planned = None
         self.closed_epoch = self.plan_start = None
+        self.hint = self.plan_mode = None
         self.http_count = 0
         self.report.update(tool='T266', read_only_service=True, target_resource=28, mode=0,
             first_grant=False, exact_target_fee_verified=False, revived=False,
             loaded_gateway_commit=loaded_commit, loaded_gateway_sha256=loaded_sources,
-            loaded_gateway_is_root_attestation=True, walks=[],
+            loaded_gateway_is_root_attestation=True, walks=[], npc_observations=[],
             limits=['Only one normal login/slot1 selection, up to 12 player-only moves, one resource28 mode0 open/close and logout.',
-                    'Current map057 entity/cell required; historical119,108 is not used.',
+                    'Pinned T220-03 historical119,108 may guide navigation only; current unique map057 entity/cell is required for service.',
                     'Tax is a raw observed service ratio, not an exact fee, revive result, or payment permission.',
                     'Root attests loaded process/lease separately. No SQL/process/console/log/capture or secret file reads.',
                     'Original reward operation must remain byte-equivalent as canonical JSON; journal envelope revision may advance.',
@@ -329,6 +397,80 @@ class Run(menu.Run):
         self.close_observation = (self.epoch, self.epoch, zones)
         self.report['owned_close_identity'] = dict(connection_epoch=self.epoch, last_public_epoch=self.epoch, zone_connections=zones)
 
+    def observe_target(self, s, reason):
+        self.inspect(s)
+        rows = self.report['npc_observations']
+        gate(len(rows) < 512, 'OBSERVATION_LIMIT')
+        rows.append(dict(reason=reason, epoch=self.epoch, move_count=self.budget.moves,
+                         npcs=npc_diagnostic(s), receive_6a=selection.counters(s).get('zone:receive:106',0)))
+        self.save()  # Preserve the current finite list even if a target gate fails.
+        current = target(s, self.epoch, allow_missing=True)
+        if self.npc is not None:
+            gate(current == self.npc, 'NPC_CHANGED')
+        elif current is not None:
+            self.npc = current
+            self.report['current_target'] = copy(current)
+            self.save()
+        return current
+
+    def await_target(self, s, reason, samples):
+        # ready has no complete-6A barrier. This is only finite observation;
+        # elapsed time never proves that all NPCs have arrived.
+        for i in range(samples):
+            self.check_time()
+            require(not self.report['errors'], 'Browser error; never retry')
+            if self.observe_target(s, reason) is not None:
+                return s
+            if i+1 < samples:
+                self.page.wait_for_timeout(SAMPLE_MS)
+                s = self.state()
+        return s
+
+    def walk_to_target(self, s):
+        self.stage = 'walk'
+        self.npc = None
+        s = self.await_target(s, 'initial_wait', WAIT_SAMPLES)
+        if self.npc is None:
+            self.hint = navigation_hint()
+            self.report['navigation_hint'] = copy(self.hint)
+            self.save()
+        for step in range(MAX_MOVES+1):
+            self.check_time()
+            self.page.wait_for_function(UI_IDLE)
+            s = self.state()
+            self.observe_target(s, 'before_plan')
+            idle(s)
+            require(self.page.evaluate('()=>[worldPreview.live.motion.get(0).cell,worldPreview.live.motion.get(0).target].every(c=>worldPreview.nav.walkable({x:c[0],y:c[1]}))'), 'Reported endpoint blocked')
+            if self.npc is not None and near(s, self.npc):
+                return s
+            # This stops exploration at the hint; it is NOT a service range proof.
+            if self.npc is None and max(abs(motion(s)['target'][i]-self.hint['cell'][i]) for i in (0,1)) <= 8:
+                s = self.await_target(s, 'hint_vicinity_wait', WAIT_SAMPLES)
+                gate(self.npc is not None, 'HINT_REACHED_WITHOUT_ENTITY')
+                # New actual position may differ from the historical hint.
+                if near(s, self.npc):
+                    return s
+            gate(step < MAX_MOVES, 'MOVE_LIMIT')
+            self.plan_mode = 'actual' if self.npc is not None else 'hint'
+            try:
+                plan = self.page.evaluate(PLAN, dict(epoch=self.epoch,npc=self.npc,hint=self.hint))
+            except Exception:
+                raise AcquisitionFailure('PLAN_REJECTED') from None
+            gate(type(plan) is dict and plan.get('mode') == self.plan_mode
+                 and cell(plan.get('target')) and cell(plan.get('start')) and plan['target'] != plan['start']
+                 and plan['start'] == motion(s)['target'] and type(plan.get('native_steps')) is int
+                 and 1 <= plan['native_steps'] <= 8 and valid_move(plan.get('body'),self.epoch), 'PLAN_REJECTED')
+            self.planned, self.plan_start = plan['body'], plan['start']
+            self.report['walks'].append(copy(plan))
+            self.save()
+            with self.page.expect_response(lambda r:urlsplit(r.url).path == MOVE) as reply:
+                self.page.locator('#world').click(position=dict(x=plan['x'],y=plan['y']))
+            require(reply.value.status == 200, 'Movement outcome unknown')
+            s = self.wait(lambda s:s.get('pending') is None and motion(s)['target'] == plan['target'])
+            self.planned = None
+            s = self.await_target(s, 'after_move', STEP_SAMPLES)
+        raise AcquisitionFailure('MOVE_LIMIT')
+
     def guard(self, route):
         req = route.request
         try:
@@ -351,7 +493,11 @@ class Run(menu.Run):
                 if path == '/api/characters/select':
                     require(reentry.lobby(s, self.epoch, self.old_hash) == self.identity, 'Lobby changed')
                 if path in (OPEN, CLOSE, MOVE):
-                    require(target(s, self.epoch) == self.npc, 'Target changed')
+                    current = self.observe_target(s, 'http_guard')
+                    if path == MOVE and self.plan_mode == 'hint':
+                        gate(current is None and self.npc is None and self.hint is not None, 'HINT_CONTEXT_CHANGED')
+                    else:
+                        gate(current is not None and current == self.npc, 'NPC_CHANGED')
                     idle(s)
                     if path == MOVE:
                         require(s.get('pet_revive_service') == dict(service=None,pending=None,uncertain=False), 'Service is not idle')
@@ -381,8 +527,9 @@ class Run(menu.Run):
             elif path in reentry.READ_API:
                 self.report['requests'].append(dict(method='GET', path=path, stage=self.stage))
             route.continue_()
-        except Exception:
-            self.report['errors'].append(dict(source='blocked_request', stage=self.stage))
+        except Exception as error:
+            self.report['errors'].append(dict(source='blocked_request', stage=self.stage, error=safe_error(error)))
+            self.save()
             route.abort()
 
     def response(self, reply):
@@ -471,32 +618,7 @@ class Run(menu.Run):
         self.initial_receipt = original_receipt(s)
         self.report['original_receipt_before'] = self.initial_receipt
         self.save()
-        self.npc = target(s, self.epoch)  # No historical coordinates or substitute resource.
-        self.report['current_target'] = self.npc
-        self.stage = 'walk'
-        for step in range(MAX_MOVES+1):
-            self.check_time()
-            self.page.wait_for_function(UI_IDLE)
-            s = self.inspect(self.state())
-            require(target(s, self.epoch) == self.npc, 'Target disappeared or moved')
-            idle(s)
-            require(self.page.evaluate('()=>[worldPreview.live.motion.get(0).cell,worldPreview.live.motion.get(0).target].every(c=>worldPreview.nav.walkable({x:c[0],y:c[1]}))'), 'Reported endpoint blocked')
-            if near(s, self.npc):
-                break
-            require(step < MAX_MOVES, 'Movement limit reached')
-            plan = self.page.evaluate(PLAN, dict(epoch=self.epoch,npc=self.npc))
-            require(cell(plan['target']) and cell(plan['start']) and plan['target'] != plan['start']
-                    and plan['start'] == motion(s)['target'] and type(plan['native_steps']) is int
-                    and 1 <= plan['native_steps'] <= 8, 'Bounded plan differs')
-            self.planned = plan['body']
-            self.plan_start = plan['start']
-            self.report['walks'].append(copy(plan))
-            self.save()
-            with self.page.expect_response(lambda r:urlsplit(r.url).path == MOVE) as reply:
-                self.page.locator('#world').click(position=dict(x=plan['x'],y=plan['y']))
-            require(reply.value.status == 200, 'Movement outcome unknown')
-            self.wait(lambda s:s.get('pending') is None and motion(s)['target'] == plan['target'])
-            self.planned = None
+        s = self.walk_to_target(s)
         self.report['before_open_public'] = public_assets(s, self.epoch)
         self.report['range_proof'] = {k:copy(motion(s).get(k)) for k in ('slot','cell','target','position_valid','position_requires_resync')}
         self.page.wait_for_function('v=>petReviveUI.world===gameplay.world&&worldPreview.live.epoch===v.epoch&&petReviveUI.world.entities[v.key]?.resource===28', arg=dict(epoch=self.epoch,key=self.npc['key']))
