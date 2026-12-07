@@ -339,7 +339,9 @@ class Run(base.Run):
         self.read(); entry.Run.shot_panel(self,'#storage-panel','02-reload-explicit-open.png')
         self.page.locator('[data-panel-target="role-panel"]').click(); entry.Run.shot_panel(self,'#role-panel','03-reloaded-role.png')
         self.page.locator('[data-panel-target="bag-panel"]').click(); entry.Run.shot_panel(self,'#bag-panel','04-reloaded-bag.png')
-        self.page.locator('[data-panel-target="storage-panel"]').click(); self.close_storage(); self.report['normal_ui_matches']=True
+        if self.page.locator('#storage-panel').is_hidden():
+            self.page.locator('[data-panel-target="storage-panel"]').click()
+        self.close_storage(); self.report['normal_ui_matches']=True
         self.stage='logout'; self.click('#live-disconnect',LOGOUT); ended=self.state()
         self.report['closes'].append(base.validate_closed(ended,self.epoch,1)); self.owned=False; self.report['ended_offline']=True
         self.report['final_packet_counts']=audit(ended,self.budget,True); self.report['status']='observed'

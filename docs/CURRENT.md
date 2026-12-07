@@ -5,7 +5,7 @@
 ## 当前仓库与操作权
 
 - 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client；main保留143063a，无远程。HEAD以Git为准。配置/资源缓存可用；启动`LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`，无需Windows客户端。
-- root自有网关PID44012/session14012仍运行，loaded79dc9c8；最新T47401正常close103/offline104、lease released，详情见下方当前运行。没有未决资产请求，禁止重发历史confirmed或未知请求。
+- root自有网关PID44012/session14012仍运行，loaded79dc9c8；最新T47402正常close105/offline106、游戏lease released，详情见下方当前运行。没有未决资产请求，禁止重发历史confirmed或未知请求。
 - 用户授权全部测试服虚拟资产使用，无须逐项审批；仍禁止现实付费、删/重置角色、DB/规则/概率/GM写入、共享中断、无关玩家交互及公开服务。秘密仅既有helper内存输入，不进报告。
 
 ## 当前里程碑和下一步
@@ -51,7 +51,7 @@ T45203 sourcecdb3f5d：epoch98唯一98/requesta32f41ef-2777-496f-9e5b-ed18532f6d
 
 ## 当前运行与任务归属
 
-- root独占实服；自有网关PID44012，cwd主库，session14012，loaded_gateway_commit79dc9c84aaf1a7da4b9ae85c2bffd6b1d8dd97b6。启动前五端口无监听，所有gateway/*.py按该提交逐字核对。最新实际GET确认offline/epoch104/connected=false/ready=false/world=null；T47401正常close103。唯一root lease为released，var/t474-root-lease.json。不得由其他agent调用API/SQL或重启。
+- root独占实服；自有网关PID44012，cwd主库，session14012，loaded_gateway_commit79dc9c84aaf1a7da4b9ae85c2bffd6b1d8dd97b6。启动前五端口无监听，所有gateway/*.py按该提交逐字核对。最新实际GET确认offline/epoch106/connected=false/ready=false/world=null；T47402正常close105。游戏root lease released，var/t474-root-lease-02.json；SQL控制台退出另待确认，不能混同。不得由其他agent调用API/SQL或重启。
 - T471 04699d2→eceff69已审集成、16离线项通过且停写。实际01 sourceeceff69正常存/取5904各一次，库原已开通40格且存金4200000000未动，GP9000；硬页面reload超时，报告保持failed/refresh，正常close101/offline102。后续仅补只读硬刷新、重登/SQL与必要恢复，不重复两笔confirmed存取。
 - T461/T462/T464/T465/T466/T467/T470全部停写且成果已集成（映射见各任务和Git）；八个已停写仓库task树先保留到完整里程碑验收，届时root核补丁等价、独有产物、归档bundle后清理。T469/T472只读短任务无树且已结束。
 - root负责公共接口、生产/UI接线、源码冻结、真实测试服、证据与验收。当前工作树/HEAD以Git实时为准；根assets-manifest.json及本地配置/生成cache可用。
@@ -66,3 +66,7 @@ T473 16ef758→f2a9ded已主审集成，root在全部UI初始化后接只读resu
 T47401 sourcea55bb5a真实新入图epoch103，完整所选资产与T471最终一致，持久位置057/[75,92]、GP9000/5904bag3×1。首次ready后NPC84尚未观察到，驱动过早前置失败；零F7/零移动/经济，正常close103/offline104，整体failed/select保留。root核243源/75HTTP/98loaded，evidence/t474-root-verification-01.json。T474继续有限实体等待和基于本次无资产动作报告的104重入前置；尚未执行硬刷新。T475存档工具继续独立离线实现。
 
 T47501 sourcecb5b1a4固定只读SQL派发11步，最后identity_after查询exit0但logout等待超时；整体failed，未产出comparison，不称存档通过。root单次newline无凭据/SQL/exit检查仅1字节、prompt unrecognized，console退出仍未证，暂停SQL，var/t475-root-lease.json为pending_console_logout（SQL进程已结束）。失败与检查归档evidence/t475-storage-save-01.json及t475-console-inspection-01.json。游戏仍offline104/close103；T474可独立继续只读游戏流程，T475离线修正重复console登录和样本保留。
+
+T47402 source5a84e0e实际epoch105：有界等待见0实体→4个kind5/NPC84，证实01前置确实过早；完整重登资产与T471最终一致，[75,92]。硬reload由正常启动GET/SSE自动接回，同epoch/transport、零POST/业务变化，两次实际F708/F809目录40/40空库，四次UI/API核对、4截图已主审。整报告仍failed/close：最后驱动无条件toggle收起已展开仓库面板，第二次localclose未发，正常logout105/offline106。root修为仅hidden时展开，19项通过，不重跑已取得刷新证据；T478独立审有限验收。原失败及根核验evidence/t474-reentry-02、t474-root-verification-02.json。T477独立实现一次新存入的destination-only断线恢复Probe，尚无实服权或新经济动作；T475改一次fresh console会话内固定有界SELECT与逐步证据保留。
+
+T475控制台阻塞已解除：第二次独立无凭据/SQL/exit的newline观察得到login提示/console_logged_out=true，92字节；见evidence/t475-console-inspection-02.json。原SQL失败仍保留、不据此倒填存档比较，原因仅疑似频繁登录后的getty限制，未证。root SQL lease released；当前唯一实际游戏状态offline106/normalclose105。待T475单fresh会话修复后再执行固定只读查询。

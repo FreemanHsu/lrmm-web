@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import subprocess
 from inspect_creation_console import REMOTE
@@ -13,13 +14,16 @@ PIN='4622717abcebc4d7893481de7a005e2f3215090e40dce227922fc66877802bf4'
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--root-owned-console',action='store_true')
+    p.add_argument('--output',default='var/t475-console-inspection-01.json')
     a=p.parse_args()
     failed=ROOT/'var/t475-storage-save-01.json'
     raw=failed.read_bytes();r=json.loads(raw)
     if not (a.root_owned_console and hashlib.sha256(raw).hexdigest()==PIN
             and r['tool']=='T475' and r['status']=='failed' and r['read_only']
             and r['exclusive_root_lease_attested']):raise ValueError('Exact failed root operation required')
-    output=ROOT/'var/t475-console-inspection-01.json'
+    if not re.fullmatch(r'var/t475-console-inspection-[0-9]{2}\.json',a.output):
+        raise ValueError('Dedicated output required')
+    output=ROOT/a.output
     if output.exists():raise ValueError('Existing inspection must be reviewed, not repeated')
     proc=subprocess.run(['ssh','-o','BatchMode=yes','-o','ConnectTimeout=5','mini','python3','-'],
         input=REMOTE,text=True,capture_output=True,timeout=20)

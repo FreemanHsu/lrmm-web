@@ -56,3 +56,7 @@ python3 -B tools/check_storage_reentry.py --execute --exclusive-root-lease --aft
 ```
 
 本补丁仅离线实现；新增延迟NPC、重复/错误候选立即失败、缺席超时、固定失败依赖与限定后续边界测试，新增5项后共19项全部通过（0.180秒）；另只读主库实际归档执行pinned_attempt，两个固定SHA及完整依赖校验通过。不访问API或重复任何经济操作，提交后停写。
+
+## root 实际02与驱动面板修正
+
+1d86a83→5a84e0e；02在真实epoch105明确看到实体0→4及NPC84，首次过早ready前置已解释。硬reload正常启动GET/SSE接回，同epoch/transport零POST，目录/资产/UI一致，4图归档。最后无条件点击仓库面板toggle将原已展开的面板收起，第二次localclose按钮不可见，整报告failed/close保留；cleanup完整close105/offline106。root改为仅hidden时展开，19项离线通过，未为此重复重登和读取。有限硬刷新/资产重登验收依实际已完成步骤及独立T478审查，不将failed报告改写observed；SQL和经济中断恢复仍未验收。
