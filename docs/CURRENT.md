@@ -7,7 +7,7 @@
 - 主库/唯一集成位置 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`；main仍保留143063a，无remote/适用AGENTS。当前提交以Git为准，最近6c3f6b7接受保存与出售契约、d0be34c出售纯模型、1654516 SQL工具、75fa55e重登差异、01869d8重登工具、d4b3b9f旧提示修复、529347e在线静默修复。
 - 自有网关**PID72437/父72427/session19552**，cwd主库，仅回环http://127.0.0.1:18800，**实际loaded c5500996fa3e8d2dbda6eb8b9df4f61cd5fe55ad（73 Python文件）**。root已对每文件与commit逐字核对，证明evidence/t380-loaded-runtime.json。原55097/55091在fresh offline44/close43完整复核后已退出，旧session60411 exit143、五端口释放后才新启动。
 - 最新T379正常退出实况：**offline46/retry0/world=null/connected=false/ready=false，last_close45三连接complete，zone_connections0**。原fresh44状态为启动历史；下一操作须fresh GET。唯一一次出售已confirmed并正常刷新无重发。
-- root唯一游戏/SQL/console/进程/cache操作权；目前无在线角色，子agent仅离线。普通运行`LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`，配置与缓存可用，无Windows运行依赖，不停止未知进程或抢占端口。出售生产接线已运行，T379单次实服已主验，下一T383只读存档、T384正常重登。
+- root唯一游戏/SQL/console/进程/cache操作权；目前无在线角色，子agent仅离线。普通运行`LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`，配置与缓存可用，无Windows运行依赖，不停止未知进程或抢占端口。出售生产接线已运行，T379单次实服已主验，T383存档已核，下一T384正常重登。
 
 ## 最新角色资产与保存
 
@@ -31,12 +31,13 @@
 
 - **T379真实单件正常闭环已主验**：工具76aa669/loadedc550099，09:34:18–23UTC。NPC90实例16，唯一9E；实际原包9c10010232→850300→be13010000，源槽3移除且GP0→275，其他11物品与六宠全720B严格不变。正常预览取消零POST、reload后同步相同收据/零动作、正常退出offline46/close45。报告evidence/t379-shop-sale-live-01/report.json SHA c5c24499ffd9c9d744815b473dfc8b6f2a2aad1c03f60b04ce3a22a7d7f9d8b9，root核307源/59响应/4图并额外保存原包。收据0012b8cc-c3b8-4e28-9424-a3544af11443；**不再为验收重复出售**。
 - 跨entry复用T359解析功能状态；只有已解释wire96..99差异，保留原包/哈希，不把T369失败改passed。T379当前entry交易全720B无排除。
-- **T383 / t383_sale_save活跃**：仅新增tools/check_shop_sale_save.py、tools/shop_sale_save_model.py、专属unit/doc，准备T370先前SQL→T379售后固定九SELECT；无实服权。root执行前冻结工具/来源/报告SHA，SQL尚未执行。
+- **T383固定九SELECT已root实测主验**：工具e0782d8，361源指纹/20次offline46/close45采样稳定，九查询且console正常退出；GP275、11物品/槽3已无记录、6宠及其它所选字段零differences。evidence/t383-shop-sale-save-01.json SHA4ac0374a45eee42742a0c48a6e9c5233bfbd917e76d2e35001520181e76d0e28。仅selected fields，不冒充原子队列/未选列/崩溃耐久或重登。agent已停写，无需重复SQL。
 - **T384 / t384_sale_reentry活跃**：仅tools/check_shop_sale_reentry.py、专属unit/doc，准备只登录选角/读完整资产/正常退出，不打开服务、不9E；无实服权。重登尚未执行。
+- **T385 / t385_equipment_intent活跃**：仅docs/tasks/T385-equipment-intent.md及必要有界research工具，原版普通装备穿脱窄调查；无实服权、不改生产。
 - T375 UI65ad75a→6833f3b、T376 session ce2e049→15af005已主验集成c550099生产接线；两个旧工作树及分支/附件本里程碑已安全清理。T381只读审查停写，关键问题已解决；T382实际Chrome8组合成离线验收通过，报告evidence/t382-sale-browser-02。两文件浏览器结束后仅busy提示改正有精确差异记录，不冒充全源码重测。
 - 默认3079Python/102.702s通过；首JS卷轴旧夹具缺新sale组件失败，改真组件后完整默认JS重跑通过，无资源跳过；新增HTTP/mode隔离后176shoptests通过；T379工具13专项通过。测试日志var/t380-*，详tasks/T380-sale-production-integration.md。生产可信价格来自T378当前只读配置，实际9C倍率50和85/BE权威结果本次均核实。
 
-T372/T377原证据已主验：9B npc01→5B9C type/ratio，单件6B9E→85mode0→BE，GPcap4200000000；5904..5910非堆叠count1、附加全0、base550/825、原SCT列19=0不触发值2禁售、restrict列20=2的bit0未设。真实配置已T378核，仍须当次9C；收入由后端可信profile+当前9C给UI，不用购买tax/count解析卖回复。当前仅普通5904–5910单件机制及一件5904真实正常/刷新子范围；SQL、重登、真实拒绝/未决断网及其它出售机制仍待，不称完整出售系统已验收。
+T372/T377原证据已主验：9B npc01→5B9C type/ratio，单件6B9E→85mode0→BE，GPcap4200000000；5904..5910非堆叠count1、附加全0、base550/825、原SCT列19=0不触发值2禁售、restrict列20=2的bit0未设。真实配置已T378核，仍须当次9C；收入由后端可信profile+当前9C给UI，不用购买tax/count解析卖回复。当前仅普通5904–5910单件机制及一件5904真实正常/刷新子范围；重登、真实拒绝/未决断网及其它出售机制仍待，SQL所选字段已核，不称完整出售系统已验收。
 
 T347已实际只读配置：057/111 mob_able0，112/130为1，<=3级8个候选都在130（resource1/2/3/4/5/204/205/206、基础级1）。T371未发现已证057→130正常回路，保留缺口、不判本环境不可用；不重复SQL确认旧gate或扩大地图调查，优先NPC出售正常经济闭环。原057→111→112路线可用但112战斗安全未证。
 

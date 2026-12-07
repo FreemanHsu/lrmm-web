@@ -19,3 +19,5 @@ root最新只读ps/lsof/API确认原PID55097/父55091、cwd主库，offline44/re
 T382实际Chrome8组通过，root目视390px预览、核60源/5图。浏览器结束后二源码仅分别修出售busy提示；已按精确逆补丁验证报告hash，没有把c550099全源码宣称原样重新浏览器实测。原报告/截图保存evidence/t382-sale-browser-02。
 
 自有网关旧55097/55091退出143，五端口空闲后正常脚本启动PID72437/父72427/session19552，loadedc550099，73个gateway源码逐字一致；fresh offline44/retry0/last_close null/worldnull/zone0。记录evidence/t380-loaded-runtime.json；无真实出售。
+
+T383工具e0782d8固定九SELECT实际selected_fields_observed/match，root核361源、20offline46/close45样本、9查询及console正常退出。存档GP275、u_item11行且原槽3已无记录、六宠和全部其它所选字段零differences，evidence/t383-shop-sale-save-01.json SHA4ac0374a45eee42742a0c48a6e9c5233bfbd917e76d2e35001520181e76d0e28。不是原子保存队列/未选列/崩溃耐久或后续浏览器重登证明。T384独立重登仍待；不重复SQL凑证据。
