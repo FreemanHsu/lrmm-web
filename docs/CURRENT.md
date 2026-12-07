@@ -5,8 +5,8 @@
 ## 仓库、运行与操作权
 
 - 主库/唯一集成位置 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`；main仍保留143063a，无remote/适用AGENTS。当前提交以Git为准，最近6c3f6b7接受保存与出售契约、d0be34c出售纯模型、1654516 SQL工具、75fa55e重登差异、01869d8重登工具、d4b3b9f旧提示修复、529347e在线静默修复。
-- 自有网关**PID72437/父72427/session19552**，cwd主库，仅回环http://127.0.0.1:18800，**实际loaded c5500996fa3e8d2dbda6eb8b9df4f61cd5fe55ad（73 Python文件）**。root已对每文件与commit逐字核对，证明evidence/t380-loaded-runtime.json。原55097/55091在fresh offline44/close43完整复核后已退出，旧session60411 exit143、五端口释放后才新启动。
-- 最新T384正常重登退出实况：**offline48/retry0/world=null/connected=false/ready=false，last_close47三连接complete，zone_connections0**。原fresh44状态为启动历史；下一操作须fresh GET。唯一一次出售已confirmed并正常刷新无重发。磁盘新增equipment_intent.py/equipment_profiles.py尚未加载，不能把新模型当运行能力。
+- 自有网关**PID80279/父80184/session41464**，cwd主库，仅回环http://127.0.0.1:18800，**实际loaded 2f19f8560649cf1941a542b849235f69803d6bbc（76 Python文件）**。root已逐字核所有网关源与该commit，证明evidence/t390-loaded-runtime.json。原72437/72427在fresh offline48/close47完整复核后退出，旧session19552 exit143；首轮普通bind受刚关闭TCP TIME_WAIT影响，实际无任何监听，SO_REUSEADDR五端口均可用后正常脚本启动，未停止未知进程。
+- **新启动fresh offline48/retry0/world=null/connected=false/ready=false，last_close=null，zone_connections0**，装备capabilities/operation/history已公开；尚无本批实服88/89，不把加载成功当玩法验收。旧offline48/close47是前进程历史。下一操作须fresh GET，root唯一执行。
 - root唯一游戏/SQL/console/进程/cache操作权；目前无在线角色，子agent仅离线。普通运行`LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`，配置与缓存可用，无Windows运行依赖，不停止未知进程或抢占端口。出售生产接线已运行，T379单次实服已主验，T383存档与T384正常重登已核，下一普通装备穿脱。
 
 ## 最新角色资产与保存
@@ -37,7 +37,7 @@
 - **T386纯模型已集成待本批清理**：隔离worktree `/Users/jun/.codex/worktrees/t386-equipment-intent/lrmm-web`，branch codex/t386-equipment-intent，base05aa504；仅新gateway/equipment_intent.py、专属unit/doc。已fa8a515→e2b98ab，agent停止/树干净无ignored，root审完整模型并64项装备相关通过。复用现codec；assets_confirmed仅双证，不是全宠物效果/保存。树暂留装备里程碑清理，不再写。root之后公共session/UI接线。
 - **T387当前配置已root实际主验**：工具a902434固定一次查询/3offline48样本/正常console退出，三物品等级5/102/140、普通无时效slot6条件及hero0 mask201318434与原版静态预期一致；evidence/t387-equipment-configuration-01.json SHA1aabc8865782aa83e79d2dbf6ee8a150f25062b70e081c1d036e95adf3e412fd。root新增equipment_profiles内部provider与2测试通过，未接入运行网关。无需重复SQL。
 - **T388已交付停写并集成**（52a7d21→fe24d18，root审152行/定向24组和全部42条默认Node通过；原子任务22组）：worktree `/Users/jun/.codex/worktrees/t388-equipment-ui/lrmm-web`，branch codex/t388-equipment-ui，base d5abfb4；仅新web/equipment-ui.js、既有tests/js/test_equipment_ui.js追加保留原被动测试、专属doc。正常bag内单步穿脱/限制/取消/收据恢复；无实服权，root持HTML/dispatcher/shared gate所有权。
-- **T390 root公共接线**：前端已6de777c，正常bag穿脱入口、snapshot/SSE、sharedbusy、同步防重入paint；gateway/standalone.py已接T389真实生产链待提交，当前loaded仍c550099，不称装备运行已可用。记录tasks/T390-equipment-production-integration.md。
+- **T390 root公共接线**：前端已6de777c，正常bag穿脱入口、snapshot/SSE、sharedbusy、同步防重入paint；gateway/standalone.py已接T389真实生产链待提交，已loaded 2f19f85，尚未实服验证。记录tasks/T390-equipment-production-integration.md。
 - **T391已root主验并停写**（Chrome159离线7组、61源/5图核验、390px可达、零错误，已归档evidence/t391-equipment-browser-04）：主库独占新增tests/browser/test_equipment_offline.py、专属doc与var/t391-equipment-browser-*，基线6de777c前端，只本机离线Chrome合成数据，无实服/SQL/凭据权，不改生产；root保留后台与总文档所有权。
 - **T392 / t392_equipment_live_driver活跃**：主库仅新增tools/check_equipment_live.py、tests/unit/test_equipment_live_driver.py与专属doc，离线编写root用9004单次脱下/单次穿回浏览器驱动；必须fresh资产、未知停止后续，不允许子agent运行实服。
 - **T393已只读复核停写**：实际Standalone blob与2f19f85相同，无新增阻断；额外2项实际单次观察/新66撤销旧pending验证通过，专属doc归档。无实服权。
@@ -54,3 +54,7 @@ T347已实际只读配置：057/111 mob_able0，112/130为1，<=3级8个候选�
 T358已清理31旧任务worktree/分支/附件，T374已清理1套。本里程碑T380再清理T375/T376两套：已停止、原提交与cherry-pick逐文件/patch-id相同、无未提交/未跟踪/忽略产物，Git bundle先保存var/milestone-archives/t380，再非force移除tree及相应本地分支并取消附件；evidence/t380-sale-worktree-cleanup.json。清理时仅主库worktree、main及codex/1707-complete-client保留；随后按下一任务创建T386活跃隔离树/分支，必须保留；T383/T384在主库的独占成果已集成，无独立树；T385已停写归档，T386活跃保留。
 
 用户已明确允许测试服任意虚拟资产使用，无需逐次审批；仍不得现实付费、删除重置角色存档、DB/规则概率/GM写入、共享中断、无关玩家交互或对外发布。凭据仅既有helper内存/输入流，不进stdout/argv/报告/截图。不修改旧目录，不重跑已完成操作凑证据。
+
+## T390实现里程碑清理追加
+
+T386/T388/T389三个任务实现已root审查集成并通过当前默认回归、T391离线Chrome、T393独审；不代表实服装备已验。三个执行者全部停写、tree无tracked/untracked/ignored改动且无var，原提交与cherry-pick完整patch/文件一致；先保存var/milestone-archives/t390/accepted-equipment-task-branches.bundle并verify，再非force remove worktree和expected-SHA条件删除仅对应task refs，附件已解除。证据evidence/t390-equipment-worktree-cleanup.json。仅保留main/current集成分支，T392活跃无独立树、主库独占三文件保留。上述条目的worktree路径仅历史证据，不再是活跃目录。

@@ -19,3 +19,7 @@ T389原248a28b→052defb，root审完整389行会话及29项测试。主接线�
 T391实际Chrome159.0.8154.58离线7组已root主验：61源/资源+5图SHA全部重核，390px document/scrollWidth均390，console/pageerror/blocked为空，自建服务及浏览器全部关闭。正常页面装备/脱下/取消/非零附加/资产及BC事件投影/迟HTTP/旧entry/未知一次read/兄弟HTTP finally解锁均合成验证。归档evidence/t391-equipment-browser-04；不称实服穿脱。
 
 root fresh只读现网关PID72437/父72427/cwd主库与offline48/retry0/worldnull/close47 complete/zone0一致。尚未重启，loaded仍c550099；T392实服驱动离线编写，T393独立关键路径审查进行中。
+
+T393独审已核实际standalone/test blob与2f19f85完全相同，无新增阻断。新自有网关已正常启动PID80279/父80184/session41464，76Python逐字对应2f19f85，fresh offline48/last_close null/zone0；新运行证明evidence/t390-loaded-runtime.json。原自有72437/72427已正常释放，初次端口bind检查因TIME_WAIT失败，后核无监听且正常复用可用才启动。
+
+实现里程碑已清理T386/T388/T389三套停止且集成等价的任务树/分支/附件；先归档bundle，无独有var/未保存产物，保留main/当前集成及主库活跃T392。清理证明evidence/t390-equipment-worktree-cleanup.json。实服阶段仍待，不把实现验收等同功能全验。
