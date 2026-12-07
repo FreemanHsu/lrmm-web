@@ -40,7 +40,7 @@
 - **T390 root公共接线**：前端已6de777c，正常bag穿脱入口、snapshot/SSE、sharedbusy、同步防重入paint；gateway/standalone.py已接T389真实生产链待提交，当前loaded仍c550099，不称装备运行已可用。记录tasks/T390-equipment-production-integration.md。
 - **T391已root主验并停写**（Chrome159离线7组、61源/5图核验、390px可达、零错误，已归档evidence/t391-equipment-browser-04）：主库独占新增tests/browser/test_equipment_offline.py、专属doc与var/t391-equipment-browser-*，基线6de777c前端，只本机离线Chrome合成数据，无实服/SQL/凭据权，不改生产；root保留后台与总文档所有权。
 - **T392 / t392_equipment_live_driver活跃**：主库仅新增tools/check_equipment_live.py、tests/unit/test_equipment_live_driver.py与专属doc，离线编写root用9004单次脱下/单次穿回浏览器驱动；必须fresh资产、未知停止后续，不允许子agent运行实服。
-- **T393 / t393_equipment_review活跃**：只读关键后台审查，最多新增专属doc；无实服权。
+- **T393已只读复核停写**：实际Standalone blob与2f19f85相同，无新增阻断；额外2项实际单次观察/新66撤销旧pending验证通过，专属doc归档。无实服权。
 - **T389已交付停写并集成**（248a28b→052defb；root删除测试临时接线后实际95相关通过，完整默认3178Python/101.815秒和全部JS/资源通过，无跳过）：worktree `/Users/jun/.codex/worktrees/t389-equipment-session/lrmm-web`，branch codex/t389-equipment-session，base1614216；仅新gateway/equipment_session.py、tests/unit/test_equipment_operation_session.py、专属doc。继承ShopSaleSession保持旧生命周期，共锁/真实write guard/资产双证+BC03/合法宠物属性投影/未知恢复；root持Standalone/HTTP/SSE/provider接线权，子agent无实服权。
 - T375 UI65ad75a→6833f3b、T376 session ce2e049→15af005已主验集成c550099生产接线；两个旧工作树及分支/附件本里程碑已安全清理。T381只读审查停写，关键问题已解决；T382实际Chrome8组合成离线验收通过，报告evidence/t382-sale-browser-02。两文件浏览器结束后仅busy提示改正有精确差异记录，不冒充全源码重测。
 - 默认3079Python/102.702s通过；首JS卷轴旧夹具缺新sale组件失败，改真组件后完整默认JS重跑通过，无资源跳过；新增HTTP/mode隔离后176shoptests通过；T379工具13专项通过。测试日志var/t380-*，详tasks/T380-sale-production-integration.md。生产可信价格来自T378当前只读配置，实际9C倍率50和85/BE权威结果本次均核实。
