@@ -207,3 +207,7 @@ T240独立复核7项实际dispatcher/journal组合与105相关tests通过，root
 T241已提交acd3fb2（27session tests），T242交付19组UI组件测试；T243工作树接入专属首次奖励API、成功包观察/完整后态、生命周期、共享动作锁与正常NPC预览确认。root新增4项真实Standalone合成dispatcher检查通过，发现并修复关闭菜单的镜像/SSE残留。全默认/Chrome/独审继续，当前未发送真实choice2、没有新资产/复活/SQL证据。T244并行审计离线Probe目录隔离。
 
 T243冻结前默认回归1864Python（28.157秒）+全部JS通过，无资源跳过，日志var/t243-integrated-default-01.log。T244交付并root审查4个recovery fixture路径隔离，已纳入此回归；独立业务复核和Chrome是后续验收，不宣称已实际领取。
+
+T245独立7项/15个实际动作路由子向量通过，root复跑及6源SHA一致。T246实际离线Chrome08最终11组/196源/53缓存/11图通过，root验图和哈希并归档01–08失败/修复轮次；已修旧传送按钮锁及同epoch飞行提示。T247纯存档模型17tests和root原ELF13窗口通过，保持partial_field_observation。T248首次normalUI奖励+重登工具已准备，T249修前发现缺少清理认证及receipt意图核对，root修后10+3工具tests通过；均未实服执行。
+
+本批完整默认1911Python（28.683秒）及全部JS通过，无资源跳过；日志var/t245-249-integrated-default-01.log。尚未重启旧网关或执行真实奖励；按持久记录继续准备固定SQL后置driver和异常仅观察恢复。

@@ -58,7 +58,7 @@ class StarterRewardUI {
   this.validateDraft();this.message=s.storage_fault?'奖励记录存储异常，结果待核。':s.available?'可从新手 NPC 菜单预览首次奖励。':s.operations.length?'奖励记录已同步；请查看下方分项结果。':'当前没有可领取的首次奖励。';
  }
  get busy(){return !!(this.flight||this.draft||this.unknown||this.invalid||this.state.storage_fault||this.state.operations.some(r=>r.blocks_actions||r.storage_fault))}
- externalBusy(){const w=this.world;return !!(root.gameplay?.busy||root.petUI?.busy||root.petReviveUI?.busy||root.shopUI?.flow?.pending||root.shopUI?.flow?.uncertain||root.shopUI?.openFlight||root.shopUI?.buyFlight||root.shopUI?.buyUncertain||root.inventoryTransferUI?.localBusy?.()||w?.skill_operation?.status==='pending'||w?.shop_operation?.status==='pending'||['pending','conflict','unconfirmed'].includes(w?.inventory_operation?.status)||this.v.live.pending?.size||w?.combat?.target||Object.keys(w?.pickup_pending||{}).length)}
+ externalBusy(){const w=this.world;return !!(root.npcUI?.flow?.pending||root.npcUI?.flow?.uncertain||root.gameplay?.busy||root.petUI?.busy||root.petReviveUI?.busy||root.shopUI?.flow?.pending||root.shopUI?.flow?.uncertain||root.shopUI?.openFlight||root.shopUI?.buyFlight||root.shopUI?.buyUncertain||root.inventoryTransferUI?.localBusy?.()||w?.skill_operation?.status==='pending'||w?.shop_operation?.status==='pending'||['pending','conflict','unconfirmed'].includes(w?.inventory_operation?.status)||this.v.live.pending?.size||w?.combat?.target||Object.keys(w?.pickup_pending||{}).length)}
  matches(d){
   const c=this.state.candidate,n=this.world?.entities?.[c?.npc_key];
   return !!(this.v.live.ready&&this.world&&!this.invalid&&this.state.available&&!this.state.storage_fault&&candidate(c)&&c.epoch===this.v.live.epoch&&
@@ -111,7 +111,7 @@ class StarterRewardUI {
  paint(){
   this.validateDraft();this.$('preview').hidden=!this.draft;this.$('details').textContent=DETAILS;
   this.$('confirm').disabled=!this.draft||!!this.flight||this.unknown||this.invalid||this.externalBusy();this.$('cancel').disabled=!this.draft;
-  this.$('refresh').disabled=!!this.refreshFlight;this.$('status').textContent=this.message;
+  this.$('refresh').disabled=!!this.refreshFlight;this.$('status').textContent=this.flight&&!this.invalid&&!this.state.storage_fault?'首次奖励请求仍在处理中；等待状态核对，不会重复提交。':this.message;
   const rows=this.state.operations.map(r=>{
    const el=document.createElement('p'),p=r.postcondition.reentry||r.postcondition.destination_entry;
    const delivery={prepared:'意图已登记，发送边界待核',may_have_sent:'可能已发送，不代表奖励成功',not_sent:'记录为未发送'}[r.delivery.state];

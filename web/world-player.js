@@ -160,12 +160,16 @@ el('character-login').onclick=async()=>{
 };
 el('live-refresh').onclick=()=>live.attach().catch(e=>networkStatus('同步尚未完成：'+e.message));
 el('live-fault').onclick=()=>live.fault().catch(e=>networkStatus(e.message));
-el('live-talk').onclick=()=>live.post('/api/teleporter',{choice:1,epoch:live.epoch}).catch(e=>networkStatus(e.message));
+function requireRewardIdle(){if(window.starterRewardUI?.busy)throw Error('请先取消奖励预览或等待奖励状态同步')}
+async function talkToTeleporter(){requireRewardIdle();return live.post('/api/teleporter',{choice:1,epoch:live.epoch})}
+el('live-talk').onclick=()=>talkToTeleporter().catch(e=>networkStatus(e.message));
 async function travelToTeleporter(coast=false){
+ requireRewardIdle();
  if(!live.ready||data.map!==(coast?'111':'057'))throw Error('请先进入出发地图');
  const token=++travelGeneration,epoch=live.epoch,goal=coast?{x:209,y:120}:{x:157,y:101};
  let previous=null,repeated=0;
  for(let step=0;step<150;step++){
+  requireRewardIdle();
   if(token!==travelGeneration||!live.ready||live.epoch!==epoch)throw Error('步行已停止');
   if(live.pending.size||[sim.player,...sim.pets].some(a=>a.action||a.route.length))throw Error('请等待当前移动结束');
   const path=nav.find(sim.player.cell,goal);if(path.status!=='ok')throw Error('无法规划到传送点的通行路线');
@@ -177,6 +181,7 @@ async function travelToTeleporter(coast=false){
   const end=performance.now()+15000;
   while(true){
    await new Promise(r=>setTimeout(r,100));
+   requireRewardIdle();
    if(coast&&live.epoch!==epoch){el('travel-status').textContent='已触发步行出口，等待新地图同步。';return}
    if(token!==travelGeneration||!live.ready||live.epoch!==epoch)throw Error('连接或地图已变化，自动步行停止');
    if(!live.pending.size&&sim.player.cell.x===target.x&&sim.player.cell.y===target.y&&[sim.player,...sim.pets].every(a=>!a.action&&!a.route.length))break;
@@ -186,7 +191,7 @@ async function travelToTeleporter(coast=false){
  if(sim.player.cell.x!==goal.x||sim.player.cell.y!==goal.y)throw Error('自动步行未抵达传送点');
  if(coast){el('travel-status').textContent='已走入出口，等待服务器切图。';return}
  el('travel-status').textContent='已到传送点，正在读取真实 NPC 对话。';
- await live.post('/api/teleporter',{choice:1,epoch:live.epoch});
+ await talkToTeleporter();
 }
 el('live-coast').onclick=()=>travelToTeleporter(true).catch(e=>{el('travel-status').textContent=e.message});
 el('live-travel').onclick=()=>travelToTeleporter().catch(e=>{el('travel-status').textContent=e.message});
@@ -234,7 +239,8 @@ function render(){
   ctx.strokeStyle='#ffffff';ctx.lineWidth=2;
   for(const a of replay.actors){const samples=a.samples;let p=a.initial.world;for(const sample of samples){if(sample.ms>sim.time)break;p=sample.world}ctx.beginPath();ctx.arc(p[0]-camera.x,p[1]-camera.y,5,0,Math.PI*2);ctx.stroke()}
  }
- el('live-coast').disabled=!liveMode||!live.ready||data.map!=='111';el('live-travel').disabled=!liveMode||!live.ready||data.map!=='057';el('live-talk').disabled=!liveMode||!live.ready||data.map!=='057';
+ const rewardBusy=!!window.starterRewardUI?.busy;
+ el('live-coast').disabled=rewardBusy||!liveMode||!live.ready||data.map!=='111';el('live-travel').disabled=rewardBusy||!liveMode||!live.ready||data.map!=='057';el('live-talk').disabled=rewardBusy||!liveMode||!live.ready||data.map!=='057';
  el('position').textContent=`角色 (${sim.player.cell.x}, ${sim.player.cell.y}) · 宠物 ${sim.pets.map(a=>'('+a.cell.x+','+a.cell.y+')').join(' ')}`;
  el('motion').textContent=`${paused?'已暂停':sim.player.action?'行走中':'待机'} · ${followCamera?'镜头跟随':'自由查看'} · 剩余 ${sim.player.route.length} 格 · 主轴 ${sim.player.budget*40} px/s · 待应用更新 ${sim.updates.length} · ${liveMode?'真实服务器':replay?'实测回放':'离线模拟'}`;
  if(liveMode&&live.ready&&live.metrics.length){const m=live.metrics.at(-1),c=sim.catchupEvents.at(-1);networkStatus(`请求→角色确认 ${m.rtt_ms.toFixed(1)} ms · 待确认 ${live.pending.size} · ${c?'追赶预算 '+c.budget+' / 基础 '+c.base+'，迟到 '+c.lateMs+' ms':'尚未触发追赶'}`)}

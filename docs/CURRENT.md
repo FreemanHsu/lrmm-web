@@ -2,7 +2,7 @@
 完整复现1707原客户端并交付可长期使用的猎人MM网页客户端。整体未完成，不报百分比。统一历史入口PROGRESS、功能范围FEATURES、公共接口CONTRACTS。
 
 ## 仓库与运行事实
-- 仓库 /Users/jun/Repos/lrmm-web，分支 codex/1707-complete-client，无remote/适用AGENTS；不维护旧目录第二份实现。当前已集成acd3fb2（T243完整回归已通过，随本次提交冻结；加载生产仍c4aaff5）；复活只读接口/UI已集成，后续以git为准，其他修改以git为准。
+- 仓库 /Users/jun/Repos/lrmm-web，分支 codex/1707-complete-client，无remote/适用AGENTS；不维护旧目录第二份实现。当前已集成a2f5466（T245–T249验收/工具准备随下一提交冻结；加载生产仍c4aaff5）；复活只读接口/UI已集成，后续以git为准，其他修改以git为准。
 - 自有网关PID42453/session18882，cwd本仓库，127.0.0.1:18800；加载c4aaff526341dcb6bf79aa52bf11d1dc0f46621f，gateway与436243b字节相同。旧39791已在offline3/完整close2且核实来源后停止，旧session62225退出143、端口释放后启动本进程。
 - T216-02最后正常退出：offline5/retry0/connectedfalse/readyfalse，last_close epoch4 complete=true、login+manager+zone；root随后GET复核一致。全部实服/SQL操作权释放，再次操作必须先读取实际状态。所有subagent无实服权。
 - 入口 http://127.0.0.1:18800；启动 LRMM_PYTHON=.venv/bin/python sh scripts/start.sh。现有本地配置/缓存可用，不公开、不依赖Windows客户端运行。
@@ -23,7 +23,7 @@
 - 383 choice1基于部署/原脚本只读取名并返回菜单，仍写Lua全局name/req；3f3821d已含open-only策略和原名下拉显示。choice2是25调用的复合奖励/任务/六宠/称号/传送/复活点写入，无整体ACK/回滚。普通npc/select仍禁用；T243专属首次入口已接工作树，运行网关未加载，不能冒充普通免费传送。
 - 普通variant0召唤API/UI已接，T210实际离线Chrome8合成场景通过，不是实服召唤；收回/交换主动入口仍待。T215 A4严格口袋variant1→0/HPMP=max接owner投影，原字节证明6E与record30同状态字节，已修死亡variant与A4旧status残留。root75定向tests及alias archive/full-source复验通过；无9F/实际费用/复活/召唤证据。
 - T21359原字节窗口+1975B Lua、T215状态别名17窗口均仓库内可复验；默认不依赖临时原源。T217进一步证明43才是任务全量、44是合成技能；42/57/66称号字段已接线；T216-02实际43空表及66称号0通过，未实际触发42/57变化。
-- 最新完整默认回归1864Python+全部配置JS通过（var/t243-integrated-default-01.log，无资源跳过；基线acd3fb2+本次T242/T243/T244集成）；运行网关尚未加载此批。01事件顺序回归已修，未改旧期望；436243b仅再修菜单工具选角审计竞态，22mock通过。
+- 最新完整默认回归1911Python+全部配置JS通过（var/t245-249-integrated-default-01.log，无资源跳过；基线a2f5466+本次T245–T249验收/修复/工具准备）；运行网关尚未加载此批。01事件顺序回归已修，未改旧期望；436243b仅再修菜单工具选角审计竞态，22mock通过。
 - T216-01工具把已发06但仍有旧lobby误判为未选角，正常清理，无Zone/NPC；保留失败。修正后T216-02实际Chrome159五POST、一个A6/A7、关闭零追加包通过，offline3→online4→offline5，完整三连接关闭。证据evidence/t216-starter-menu-live-01/02；02源码436243b，loadedc4aaff5。只有菜单/初态验收，未奖励/复活/新SQL。
 
 ## 活跃任务与下一步
@@ -37,8 +37,8 @@
 - T235独立复核59项/937整数子向量未发现确定缺陷，root另跑9项通过并集成4e1cfe8。T237固定证据loader已集成fe59c34，3tests过。
 - T236/T238已集成d7e7505：root24journal、43snapshot测试通过；T239接五坐标和成功包屏障，5实际dispatcher测试及11相关旧回归通过，已提交d5b87fa。运行网关尚未加载，仍无领取API。
 - T240独立审查完成，7新组合/105相关tests通过，root另跑7项通过；未发现journal/snapshot当前生产确定缺陷，旧fixture隔离遗漏已修并5/5临时路径独证。
-- T241已交付并提交acd3fb2，27session tests通过；T242已交付19组组件tests。root T243已接Standalone/公共接口/HTML事件，新增4项API/dispatcher通过，修关闭菜单镜像/SSE残留；完整默认已通过，尚待Chrome/独审。T244已交付4个recovery fixture隔离修复、45定向tests/74次构造路径审计，root已审差异并纳入完整默认，所有agent无实服权。
-- 下一步以冻结的T243共同提交启动短期agent独立复核与实际离线Chrome验收；准备完整真实后态及只读存档核对后，再调度专用首次领取。尚未取得真实奖励样本，不消费旧重要资产。
+- T241已交付并提交acd3fb2，27session tests通过；T242已交付19组组件tests。root T243已接Standalone/公共接口/HTML事件，新增4项API/dispatcher通过，修关闭菜单镜像/SSE残留；T245独审7项（15个动作路由子向量）root复跑并6源SHA复算一致；T246实际离线Chrome08共11组已由root验图及全SHA，修传送按钮锁/处理中提示，01–08已归档。T244已交付4个recovery fixture隔离修复、45定向tests/74次构造路径审计，root已审差异并纳入完整默认，所有agent无实服权。
+- T247纯只读存档模型17tests/root13字节窗口full-source已过，时效及部分宠物映射仍unknown。T248首次normalUI领取+重登工具已写，T249独审发现两工具缺陷并由root修复，10+3定向过，尚未运行。当前无活跃subagent。下一步冻结本批，组装T247固定只读SQL执行driver及故障后的仅观察入口，准备后重新核网关/操作权再调度首次领取。尚未取得真实奖励样本，不消费旧重要资产。
 - 全范围仍保留：创建拒绝/中断、成长技能、宠物完整管理/合成、经济任务多人、原版视觉、全地图/资源、长期与浏览器兼容。任何单闭环不代表总目标完成。
 
 ## 授权与秘密

@@ -61,7 +61,7 @@ let groups=0;async function check(name,run){await run();groups++;console.log('PA
  });
  await check('same epoch clear and refresh preserve flight until settled',async()=>{
   const f=fixture();f.ui.preview(dialog());const p=f.ui.confirm();f.live.generation++;f.ui.clear();f.ui.sync(f.snapshot());
-  assert.equal(f.ui.busy,true);assert.equal(f.ui.preview(dialog()),false);f.calls[0].resolve({status:'not_submitted'});await p;
+  assert.equal(f.ui.busy,true);assert.equal(f.node('status').textContent,'首次奖励请求仍在处理中；等待状态核对，不会重复提交。');assert.equal(f.ui.preview(dialog()),false);f.calls[0].resolve({status:'not_submitted'});await p;
   assert.equal(f.refreshes,1);assert.equal(f.ui.busy,true);assert.equal(f.calls.length,1);
   f.ui.sync(f.snapshot());assert.equal(f.ui.busy,false);
  });
