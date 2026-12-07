@@ -273,3 +273,5 @@ T304单次占用口袋交换工具22 mocks经root复跑通过；T305独立9边�
 T304-01实际一次19↔3交换通过：工具367c3fd61a8b66cd96c7a884d841bc122fb644dd/loaded f002a6a，2026-12-07T04:32:48.465383–04:32:51.952594UTC；offline18→online19→offline20/close19。正常UI取消零POST后唯一83、两67/零91，双方118非地址字节全等，其余四宠/12物品/金币/玩家/技能/任务不变；四POST恰login/select/move/logout。槽3现resource208、槽19现resource341；原奖励operation SHA704a1dcb…db43未变。root292源/123 Git blobs/64gateway/54实际静态响应SHA/三图复验，三图目视，report SHA6fdb8336bbe6da8dd87629c325b28dfc5412800f03f6eb80a645517f45fa2cf1。归档evidence/t304-pet-pocket-swap-live-01；04:33:30.703268UTC只读GET确认offline20/retry0/close19完整。请求09ff65c3-9230-44b9-a0b1-16614195ffdf，仅本次代源6/目标3→新7/8；不是永久身份。无raw wire捕获，顺序依据原生产确认器，不单据计数推断。交换后重登/SQL/拒绝/中断仍待，不重复T304、不交换回来凑样本。
 
 T306原行为研究经root38原源/25窗口与17tests复验：70原missing-action经loader限制，68为有效帧引用，2为固定静态frame越界零写入；五图3263前驱/28正count闭合一次清零的高字风险。原诊断保留，接受隔离显式投影实现依据，不直接跳过70对象。T308准备实际交换后的仅被动重登，T309准备纯SQL模型，root唯一实服权。
+
+T308-01被动重登失败在login：首管理服拒绝码0，自动retry选角与后续等待超时；没有select/游戏动作。T312 root单次身份绑定cancel在epoch24/selection7实际关闭至offline25/close24；原工具因retry3累计值不满足旧retry0断言而failed，原报告保留。独立零POST观察确认完整关闭及reward operation未变，证据evidence/t312-retry-lobby-close。未产生交换重登或新SQL通过；当前自有网关离线。
