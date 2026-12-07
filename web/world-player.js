@@ -364,5 +364,6 @@ for(const ui of actionUIs)ui.paint=()=>{
 };
 function loop(time){if(last!==null&&!paused){accumulator+=Math.min(time-last,200);while(accumulator>=25){sim.tick(25);for(const r of remoteActors.values())r.tick(25);accumulator-=25}}last=time;frames++;if(time-fpsStart>=1000){fps=Math.round(frames*1000/(time-fpsStart));frames=0;fpsStart=time}render();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
+live.resumeIfRequested().catch(e=>networkStatus('同步尚未完成：'+e.message));
 }catch(e){el('status').textContent='资源加载失败：'+e.message;console.error(e)}
 })();

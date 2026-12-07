@@ -458,3 +458,7 @@ snapshot顶层storage_session/storage_capabilities/storage_operation/storage_ope
 root共享gate不得反调storage_idle；所有存取/开通与其他资产操作互斥，真实writeguard再核身份/范围/前像/接收屏障。F8先归约独立库，再经济hook；85先归约背包，再存取observer；BE先更新GP，再购买observer；每包末检查相关连续性，新68不倒填旧收据。根基类顺序StoragePurchaseSession→StorageItemSession→StorageSession。同角色prior_session只读历史，不跨角色继承，不自动重发。
 
 T472已闭合原加载/保存身份：u_store及u_store_item.id_idx为账号，仓库在同gamedata库内由同账号角色共享，无hero_order；区别于receipt的当前角色隔离。旧“不明是否共享”由原代码证据更新，尚无本轮实服跨角色证明；后续存档查询不得按角色serial或额外hero_order筛仓库。证据T472及evidence/t472-storage-ownership-source.json。
+
+## T473 页面硬刷新恢复
+
+正常启动只在同标签sessionStorage布尔键lrmm.resume.1707.v1为1时调用LiveConnection.resumeIfRequested，走attach GET config/SSE/state；不自动login或重发游戏操作。标记不含凭据/角色/资产，connect在明确standalone且将发送登录前建立；显式attach可建立；当前成功logout/cancel或有效offline快照清除。旧generation/stream/epoch不得清新标记。无标记或存储拒绝零启动API，保持静态浏览器能力；手动同步可用。resolve true仅表示接回流，ready及资产仍以服务器快照为准。

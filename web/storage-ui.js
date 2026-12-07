@@ -12,6 +12,7 @@ class StorageUI {
   this.$('storage-confirm').onclick=()=>this.confirm();
   this.$('storage-cancel').onclick=()=>{if(!this.operationFlight){this.choice=null;this.paint()}};
  }
+ itemName(item){return root.GAME_CATALOG?.items?.[item]?.name||('物品 '+item)}
  get busy(){return !!((this.operation&&!this.operation.prior_session&&['pending','unconfirmed','conflict'].includes(this.operation.status))||this.choice||this.operationFlight||this.flight||this.uncertain||this.flow?.pending||this.flow?.uncertain)}
  clear(){this.version++;this.world=null;this.flow={};this.capabilities={};this.selected=null;this.flight=null;this.uncertain=false;this.choice=null;this.operationFlight=null;this.operation=null;this.note='靠近仓库管理员后打开仓库。';this.paint()}
  sync(state){
@@ -104,8 +105,9 @@ class StorageUI {
  paint(){
   const $=this.$;if(!$||!$('storage-list'))return;
   const npcs=Object.values(this.world?.entities||{}).filter(n=>this.supported(n)).sort((a,b)=>a.id-b.id);
-  const signature=JSON.stringify(npcs.map(n=>[n.key,n.resource,n.cell]));
-  if(signature!==this.listSignature){this.listSignature=signature;$('storage-list').replaceChildren(new Option('请选择仓库管理员…',''),...npcs.map(n=>new Option(`仓库管理员 ${n.resource}（${n.cell.join(',')}）`,n.key)))}
+  const labels=npcs.map(n=>`${root.NPC_ASSETS?.[`npc:${n.resource}`]?.name||'仓库管理员'}（${n.cell.join(',')}）`);
+  const signature=JSON.stringify(npcs.map((n,i)=>[n.key,n.resource,n.cell,labels[i]]));
+  if(signature!==this.listSignature){this.listSignature=signature;$('storage-list').replaceChildren(new Option('请选择仓库管理员…',''),...npcs.map((n,i)=>new Option(labels[i],n.key)))}
   if(!npcs.some(n=>n.key===this.selected))this.selected=null;$('storage-list').value=this.selected||'';
   const ready=!!this.world&&this.v.live.ready,blocked=!ready||this.busy||!!this.gate();
   $('storage-list').disabled=this.busy;
@@ -115,11 +117,11 @@ class StorageUI {
   $('storage-content').hidden=!visible;
   $('storage-status').textContent=f.uncertain||this.uncertain?'仓库状态未明，等待重新同步；不会自动重发。':f.pending?'正在等待服务器仓库回复。':this.note||(!f.closed&&s?.complete?'仓库目录已同步。':'仓库窗口已关闭。');
   $('storage-summary').textContent=!visible?'':s?.complete?(c.unowned?'尚未开通仓库。':`物品容量 ${c.item_capacity}，已用 ${Object.keys(c.items).length}；宠物容量 ${c.pet_capacity}。`):'尚未读取完整目录。';
-  $('storage-price').textContent=visible&&f.quote?`服务器报价：${f.quote.price} GP（当前阶段 ${f.quote.current_state}）`:'';
+  $('storage-price').textContent=visible&&f.quote?`服务器报价：${f.quote.price} GP`:'';
   const rows=visible&&s?.complete?Object.values(c.items).sort((a,b)=>a.slot-b.slot):[];
   const nodes=rows.map(row=>{
    const line=document.createElement('div'),button=document.createElement('button'),detail=s.item_details?.[row.slot];
-   button.type='button';button.textContent=`槽 ${row.slot} · 物品 ${row.item} × ${row.count}${detail?' · 详情已同步':' · 查看详情'}`;button.disabled=blocked;button.onclick=()=>this.detail(row.slot);line.append(button);
+   button.type='button';button.textContent=`槽 ${row.slot} · ${this.itemName(row.item)} × ${row.count}${detail?' · 详情已同步':' · 查看详情'}`;button.disabled=blocked;button.onclick=()=>this.detail(row.slot);line.append(button);
    if(detail){const text=document.createElement('span');text.textContent=` 附加 ${detail.option}/${detail.option_level}，协同 ${detail.synergy}/${detail.synergy_level}，时效 ${detail.duration}`;line.append(text)}
    return line;
   });$('storage-items').replaceChildren(...nodes);
@@ -127,14 +129,14 @@ class StorageUI {
    const row=rows[i],button=document.createElement('button');button.type='button';button.textContent='取回';button.disabled=blocked||!this.candidate('withdraw',row.slot);button.onclick=()=>this.preview('withdraw',row.slot);nodes[i].append(button);
   }
   const deposit=Object.values(this.world?.inventory?.pocket||{}).filter(r=>this.candidate('deposit',r.slot)).map(row=>{
-   const button=document.createElement('button');button.type='button';button.textContent=`存入 ${root.GAME_CATALOG?.items?.[row.item]?.name||('物品 '+row.item)}（背包槽 ${row.slot}）`;button.disabled=blocked;button.onclick=()=>this.preview('deposit',row.slot);return button;
+   const button=document.createElement('button');button.type='button';button.textContent=`存入 ${this.itemName(row.item)}（背包槽 ${row.slot}）`;button.disabled=blocked;button.onclick=()=>this.preview('deposit',row.slot);return button;
   });$('storage-deposit').replaceChildren(...deposit);
   $('storage-buy').disabled=blocked||!this.candidate('purchase');
   $('storage-confirmation').hidden=!this.choice;
-  $('storage-confirm-text').textContent=this.choice?(this.choice.kind==='purchase'?`确认支付 ${this.choice.body.expected_quote.price} GP 开通／扩容仓库？`:`确认${this.choice.kind==='deposit'?'存入':'取回'} 1 件物品 ${this.choice.body.expected_source.item}？`):'';
+  $('storage-confirm-text').textContent=this.choice?(this.choice.kind==='purchase'?`确认支付 ${this.choice.body.expected_quote.price} GP 开通／扩容仓库？`:`确认${this.choice.kind==='deposit'?'存入':'取回'} 1 件${this.itemName(this.choice.body.expected_source.item)}？`):'';
   $('storage-confirm').disabled=!this.choice||!!this.operationFlight||!!this.gate();$('storage-cancel').disabled=!!this.operationFlight;
   const op=this.operation;
-  $('storage-operation-status').textContent=this.operationFlight?'等待服务器结果；不会重复发送。':op?({pending:'等待服务器结果。',confirmed:op.kind==='storage_purchase'?'开通／扩容扣款已确认，请重新打开仓库读取新容量。':'仓库与背包变更已确认。',rejected:'服务器拒绝本次操作。',unconfirmed:'操作结果未明，请重新进入后核对资产；不会重发。',conflict:'资产结果不一致，正在重新同步；不会重发。'}[op.status]||''):'';
+  $('storage-operation-status').textContent=(op?.prior_session?'上次操作记录：':'')+(this.operationFlight?'等待服务器结果；不会重复发送。':op?({pending:'等待服务器结果。',confirmed:op.kind==='storage_purchase'?'开通／扩容扣款已确认，请重新打开仓库读取新容量。':'仓库与背包变更已确认。',rejected:'服务器拒绝本次操作。',unconfirmed:'操作结果未明，请重新进入后核对资产；不会重发。',conflict:'资产结果不一致，正在重新同步；不会重发。'}[op.status]||''):'');
  }
 }
 root.StorageUI=StorageUI;

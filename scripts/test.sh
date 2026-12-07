@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 python_bin="${LRMM_PYTHON:-python3}"
 "$python_bin" -m unittest discover -s tests/unit -v
 node tests/js/test_live_connection.js
+node tests/js/test_hard_reload_resume.js
 node tests/js/test_move_ui_notification.js
 node tests/js/test_character_selection_ui.js
 node tests/js/test_character_creation_ui.js

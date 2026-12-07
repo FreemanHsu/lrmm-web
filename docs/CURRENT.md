@@ -5,8 +5,7 @@
 ## 当前仓库与操作权
 
 - 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client；main保留143063a，无远程。HEAD以Git为准。配置/资源缓存可用；启动`LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`，无需Windows客户端。
-- 当前无自有网关或在线角色。T451正常close90/offline91后PID26057/session84720退出143，四条自有转发关闭。T452独立Probe实验已结束，最新T45203 normal close99完整login/manager/zone、offline100；wrapper退出0并清理自有转发，五端口root复核无监听。未知进程不得停止。
-- root为唯一实服执行者；T451及T452三次lease均released。最新唯一施放a32f41ef-2777-496f-9e5b-ed18532f6d27已实际扣7并完成未决恢复，禁止重发；早先c63a1dd9-7564-4946-8ad5-478ad532c28f结果未知亦不得重发。旧T451正常施放9c122ef1-da21-4d50-80a6-79c52f1d50ac、T439分配、T436学习/分配及奖励均不得重跑。
+- root自有网关PID44012/session14012仍运行，loaded79dc9c8；最新T471正常close101/offline102、lease released，详情见下方当前运行。没有未决资产请求，禁止重发历史confirmed或未知请求。
 - 用户授权全部测试服虚拟资产使用，无须逐项审批；仍禁止现实付费、删/重置角色、DB/规则/概率/GM写入、共享中断、无关玩家交互及公开服务。秘密仅既有helper内存输入，不进报告。
 
 ## 当前里程碑和下一步
@@ -54,8 +53,12 @@ T45203 sourcecdb3f5d：epoch98唯一98/requesta32f41ef-2777-496f-9e5b-ed18532f6d
 
 - root独占实服；自有网关PID44012，cwd主库，session14012，loaded_gateway_commit79dc9c84aaf1a7da4b9ae85c2bffd6b1d8dd97b6。启动前五端口无监听，所有gateway/*.py按该提交逐字核对。新实际GET确认offline/epoch102/connected=false/ready=false/world=null；T47101已正常close101。唯一root lease为released，var/t471-root-lease.json。不得由其他agent调用API/SQL或重启。
 - T471 04699d2→eceff69已审集成、16离线项通过且停写。实际01 sourceeceff69正常存/取5904各一次，库原已开通40格且存金4200000000未动，GP9000；硬页面reload超时，报告保持failed/refresh，正常close101/offline102。后续仅补只读硬刷新、重登/SQL与必要恢复，不重复两笔confirmed存取。
-- T461/T462/T464/T465/T466/T467/T470全部停写且成果已集成（映射见各任务和Git）；八个仓库task树含活跃T471先保留到完整里程碑验收，届时root核补丁等价、独有产物、归档bundle后清理。T469/T472只读短任务无树且已结束。
+- T461/T462/T464/T465/T466/T467/T470全部停写且成果已集成（映射见各任务和Git）；八个已停写仓库task树先保留到完整里程碑验收，届时root核补丁等价、独有产物、归档bundle后清理。T469/T472只读短任务无树且已结束。
 - root负责公共接口、生产/UI接线、源码冻结、真实测试服、证据与验收。当前工作树/HEAD以Git实时为准；根assets-manifest.json及本地配置/生成cache可用。
-- 下一步：T471审集成→同角色正常移动与仓库开通/存取→关闭/重开/刷新→正常下线；再按实际结果补必要重登/只读存档与未决恢复。无未确认资产动作需要补发，旧T451/T452等请求禁止重跑。
+- 下一步：T474只读重登→正常打开仓库→硬刷新自动恢复→关闭/重开→正常下线，核持久位置/全资产；T475并行准备固定只读存档核验。T471两笔已确认存取不重复，当前仓库已开通不再次购买。其后只补必要未决恢复。
 
 最新实际角色1707120702/epoch101：四次移动，最后75为cell[76,94]→target[75,92]，最终持久位置待重登核对，不沿用入图player.cell[92,112]。5904回背包3×1，GP9000，其余所选资产不变；最后操作观察MP6/15（之后自然增长未在此声称最终值）。共享仓库容量40/40、物品与宠物空、stored_gold4200000000原样。存入92821260-e804-49b4-81e8-6d1cdb7ffedc与取回937fd091-952a-417a-b24e-bdbc88305393已完成，禁止重发。根核验报告evidence/t471-root-verification.json，原失败与五图完整保留。
+
+## T473–475 当前刷新修复
+
+T473 16ef758→f2a9ded已主审集成，root在全部UI初始化后接只读resumeIfRequested；sessionStorage仅布尔意图，GET/SSE恢复，无标记零请求，无自动login/经济重发。18组专项及既有transport/UI通过；root全部默认Node/资源/地图回归记录var/t473-node-regression.log。真实硬刷新仍待T474，不能把离线结果当实服通过。T473停写；T474只写独立只读浏览器驱动和测试；T475只写固定只读存档工具和测试，两者无实服操作权。root独占公共UI/状态记录和真实操作。root仓库界面使用已有NPC/物品名称，旧收据明确显示历史。
