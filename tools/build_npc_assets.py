@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline, explicit-root NPC art builder for reviewed NPC16/17/28/267/383.
+"""Offline, explicit-root NPC art builder for reviewed NPC16/17/28/84/90/267/383.
 
 Pure mapping/validation imports need neither Pillow nor resource configuration.
 Adding an NPC requires reviewed SCT/INA/AN fingerprints, not a monster-ID fallback.
@@ -34,6 +34,14 @@ VERIFIED = {
     28: {'sprite': 3, 'menu_type': 4, 'files': {
         'data/script/N0028.sct': 'fde02623c2873603aaf4d7ef114ccdf7e1b8c8e643b7dbefd05eeecd3c5a3e6b',
         **NP003_FILES}},
+    84: {'sprite': 4, 'menu_type': 3, 'files': {
+        'data/script/N0084.sct': '1ba90506ae40cb2f71d92103af2c378a85b5dc3f0acd8ae5a3ad1d00a6be3ed0',
+        'data/sprite/np004.ina': '02ab2e70b3a165affbab138d8a0b05063a0906ce50434ede266282cb4a423146',
+        'data/sprite/np004.an': '6d34fb427cbe802898e965d57e0328a21b2d5f5bc5386e2c30410fcf4ee7cdb6'}},
+    90: {'sprite': 44, 'menu_type': 2, 'files': {
+        'data/script/N0090.sct': 'd7c22ff9e23de84093b99ac4404d26f987338f82de272eceede160294a208925',
+        'data/sprite/np044.ina': '917e7a6bd4a3e1bbcb6318e8cdc55b89c93ff46afc44f4281a8c5351b4eaea68',
+        'data/sprite/np044.an': '66e0869ffa2317eb0f4c50ae995556e44f282b263ce5690169674c20f7e6379c'}},
     267: {'sprite': 56, 'menu_type': 51, 'files': {
         'data/script/N0267.sct': '43c629e68d6f2be3e3d598a20d9a1a9528410f74d5c5bdfb3d02eb3924936bf5',
         'data/sprite/np056.ina': '89dd0c311c40509852d2df5de1a8881d6ff1c08c2f166d1193c6af33999929b8',
@@ -79,17 +87,30 @@ def parse_npc(data, resource):
     values = [int(row[i]) for i in (2, 3, 4, 5, 6)]
     require(0 <= values[0] < 1000, 'Invalid NPC sprite')
     require(all(0 <= v <= 255 for v in values[1:]), 'Invalid NPC byte field')
-    # T227/T265 reviewed layouts only. Never silently discard trailing text or
-    # infer a service policy from an art registry entry.
+    # Only reviewed layouts; this parser never establishes a service policy.
     menu_type, body_count = values[3:]
     text_rows = [line.split('\t') for line in lines[1:]]
-    require(all(len(r) == 7 and r[1:] == [''] * 6 for r in text_rows),
-            'Invalid NPC SCT text row')
-    if menu_type == 4:
-        require(len(text_rows) == body_count + 1, 'NPC SCT body/menu count mismatch')
+    if menu_type in (2, 3):
+        # T555: original strtok delimiter bytes are TAB/CR/LF (4215b3).
+        # N0084 has one empty physical row; N0090 has unpadded text rows.
+        # Keep exact observed shapes instead of accepting every type2/3 SCT.
+        layouts = {84: (3, 4, [7]*6, [2]), 90: (2, 2, [1, 6, 7], [])}
+        require(resource in layouts, 'Unsupported NPC SCT layout')
+        kind, count, widths, blanks = layouts[resource]
+        require((menu_type, body_count) == (kind, count) and
+                [len(r) for r in text_rows] == widths and
+                [i for i, r in enumerate(text_rows) if not r[0]] == blanks and
+                all(not any(r[1:]) for r in text_rows), 'Invalid service NPC SCT shape')
+        require(sum(bool(r[0]) for r in text_rows) == body_count + 1,
+                'NPC SCT body/menu count mismatch')
     else:
-        require(menu_type == 51 and body_count == 0 and not text_rows,
-                'Unsupported NPC SCT layout')
+        require(all(len(r) == 7 and r[1:] == [''] * 6 for r in text_rows),
+                'Invalid NPC SCT text row')
+        if menu_type == 4:
+            require(len(text_rows) == body_count + 1, 'NPC SCT body/menu count mismatch')
+        else:
+            require(menu_type == 51 and body_count == 0 and not text_rows,
+                    'Unsupported NPC SCT layout')
     return dict(resource=resource, name=row[1], sprite=values[0],
                 loop_delay_flag=values[1], raw_field4=values[2], menu_type=menu_type,
                 body_count=body_count, raw_fields=row)

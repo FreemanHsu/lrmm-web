@@ -9,7 +9,7 @@ class NpcMappingTests(unittest.TestCase):
     def test_namespaced_identity_and_reviewed_scope(self):
         self.assertEqual(npc_key(383), 'npc:383')
         self.assertEqual(VERIFIED[383]['sprite'], 28)
-        self.assertEqual(set(VERIFIED), {16,17,28,267,383})
+        self.assertEqual(set(VERIFIED), {16,17,28,84,90,267,383})
         for resource in (16,17,28):
             self.assertEqual(npc_key(resource), f'npc:{resource}')
             self.assertEqual((VERIFIED[resource]['sprite'], VERIFIED[resource]['menu_type']), (3,4))
@@ -55,6 +55,25 @@ class NpcMappingTests(unittest.TestCase):
                     header.replace('\t4\t1', '\t2\t1')+text*2):
             with self.subTest(row=row), self.assertRaises(ValueError):
                 parse_npc(crypt(row.encode('gb18030'),123,TABLE[500]),28)
+
+    def test_service_layouts_are_exact_and_do_not_accept_other_type2_or3_npcs(self):
+        cases = ((84, 3, 4, ['正文','正文','','正文','正文','菜单'], [7]*6),
+                 (90, 2, 2, ['正文','正文','菜单'], [1,6,7]))
+        for resource, kind, count, texts, widths in cases:
+            header = f'{resource}\t名字\t4\t5\t0\t{kind}\t{count}\r\n'
+            rows = [text+'\t'*(width-1) for text,width in zip(texts,widths)]
+            valid = header+'\r\n'.join(rows)+'\r\n'
+            encode = lambda text: crypt(text.encode('gb18030'),123,TABLE[500])
+            self.assertEqual(parse_npc(encode(valid),resource)['menu_type'],kind)
+            mutations = [header+'\r\n'.join(rows[:-1]), valid+'额外\t\t\t\t\t\t\r\n',
+                         valid.replace('菜单','菜单\tBAD'), valid.replace('正文','正文\t',1),
+                         valid.replace(f'\t{kind}\t{count}', f'\t{kind}\t{count+1}',1),
+                         valid.replace(str(resource)+'\t','85\t',1)]
+            if resource == 84:
+                mutations.append(valid.replace('\r\n'+rows[2]+'\r\n','\r\n',1))
+            for text in mutations:
+                with self.subTest(resource=resource,text=text), self.assertRaises(ValueError):
+                    parse_npc(encode(text),resource if not text.startswith('85\t') else 85)
 
     def fixture(self):
         layers = [dict(frame=-1, flags=0, raw_aux=[0,0,0], rotation=0, order=[i]*8) for i in range(8)]
