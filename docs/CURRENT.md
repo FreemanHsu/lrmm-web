@@ -1,37 +1,33 @@
 # 当前任务与运行状态
 
-完整1707客户端复现目标仍未完成；统一范围见FEATURES.md，公共约定CONTRACTS.md。按可操作入口、权威结果和必要异常闭环推进；复用已有证据，不重做迁移或泛滥核验。历史接续见tasks/T552-current-history.md及T543-551-current-history.md。
+完整1707网页客户端复现仍未完成；范围FEATURES.md、约定CONTRACTS.md。按玩家入口/权威结果/相关异常闭环交付，复用已有可靠证据，不重复迁移或无关大规模检查。最近历史tasks/T553-current-history.md、T552-current-history.md。
 
-## 仓库、权限与操作权
+## 仓库与授权
 
-主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client，HEAD以Git为准；main143063a保留、无remote。root唯一实服/API/SQL/Chrome/进程/配置/缓存执行者，短期agents仅离线分派范围。用户已授权任意测试服虚拟资产使用，不需逐笔审批；仍不现实付费、不删重置存档、不写DB/服务端/GM、不影响无关玩家、不公开服务。
+/Users/jun/Repos/lrmm-web，codex/1707-complete-client，HEAD以Git为准；main143063a保留，无remote。root唯一真实游戏/API/SQL/浏览器/进程/配置/缓存操作权；短期agents只在独立树做离线分派文件。用户授权所有测试服虚拟资产使用，不逐笔再问；仍不现实付费、不删除重置存档、不DB/服务端/GM写入、不影响无关玩家、不公开服务。
 
-## 当前实际：offline153，无运行服务
+## 当前实际：offline156
 
-最新真实T552-02 source a31cba1729d42990ce249d36532232b7f7409daf：Chrome正常152登录/两次75移动/仓库10000GP取回/3704数量2购买/本地取消/余额不足禁确认/同会话刷新/normalclose152→offline153、retry0、zerozone。driver41695 exit0。root核实际66/68/六67/85/两个BE/F8、完整非目标资产、159来源其中145与Git提交一致，原截图及完整报告归档evidence/t552-ordinary-purchase-live-02，根证evidence/t552-root-verification-02.json。正常下线后停止自有gateway19272，wrapper60643 exit143（SIGTERM仅离线进程以免main finally再logout增epoch）；forward19271自清、五端口18800/34005/33286/33167/33168 free，registry153ready，var/t552-root-lease-02.json released。无SQL连接。当前离线输入evidence/t552-offline-final-state-02.json，摘要见根证；旧151/149非当前。
+T553实际dbca784ebdb58a9390b978ce13f33186cd84ab0d，直接production session154一次新3704×1购买，真实85槽12从2→3单证（尚无BE、钱包仍9100）后断开自有zone，唯一自动155重入66/六67/68确认钱包4100/槽12×3；旧model/cache/last/world收据始终unconfirmed，prior_session=true，不由新快照补ACK。观察3212.863ms无重发，normalclose155→offline156/retry1/zerozone。单9D、单9B、两69、零72，原13槽除目标count外/六宠/装备/成长/技能/任务保持。root核67来源全部与提交一致、原85/新66和68/事件/资产及关闭，evidence/t553-root-verification.json与t553-stack-purchase-recovery-01。wrapper20529 exit0、自有SSH转发清理，五端口18800/34005/33286/33167/33168 free；无HTTP gateway/在线role/SQL。registry156ready，var/t553-root-lease.json released；当前输入evidence/t553-offline-final-state.json（SHA见根证），旧153非当前。
 
-角色slot2 1707120702/type0：152新66确认保存位置057/[94,98]，两次真实75：94,98→87,91、87,91→86,90；最后报告起点87,91/目标86,90，不能据画面估算宣称已保存目标，下一66确认。lv6 HP22/22 MP15，自由点24/SP1/技能1lv1已分4、六口袋宠0..5、无出战宠/装备/任务保持。GP9100，仓库GP4199989900，总4200009000减已实际购买10000=4199999000。仓库目录为空物品/宠物、容量60/60。
+slot2 1707120702/type0；154/155实际66均确认057/[86,90]。lv6 HP22/22 MP15、自由点24/SP1/技能1lv1已分4；六口袋宠0..5，无出战宠/装备/任务。钱包4100；仓库GP4199989900和容量60/60/空物品宠物为T552最近实际F8，T553未重开仓库，不冒称新目录；下一SQL核当前保存。两余额预期和4199994000。
 
-原12背包槽全部保持：0:8326×1、1:8593×99、2:8115×10、3:5904、4:5905、5:5906、6:5907、7/8:5908各1、9/10:5909各1、11:5910。新增槽12普通3704×2（五附加字段0），首空13。完整当前状态取02报告before_normal_close.state。取款UUID dbb3a694-c0c0-41a1-9727-1e3acbb54858、购买UUID 762707b4-e27d-45d1-a3ec-23aa27088e72均已执行，禁止重发/补偿取款/卖或使用来伪造前态。
+原槽0:8326×1、1:8593×99、2:8115×10、3:5904、4:5905、5:5906、6:5907、7/8:5908各1、9/10:5909各1、11:5910保持；槽12普通3704×3、五附加字段0，首空13。完整最新public取T553报告before_normal_close.state。
 
-宠物永久serial最近SQL仍T541：六口袋serial7716543578150952967..972，宠5 resource278/lv35/variant1 serial7716543578150952972，目标由库0回袋5、余五与全集合保持。T552未SQL，不将T541作本轮新存档证据。slot0 arlen1707最后120/111/[144,127]/GP4169224835、slot1此前复活/806购买均历史未重做。
+已执行UUID：T552取款dbb3a694-c0c0-41a1-9727-1e3acbb54858、购买762707b4-e27d-45d1-a3ec-23aa27088e72；T553购买97ca6759-7919-4f58-af22-36733805972a。均禁止重发或补偿。T553旧购买收据不能改成confirmed。宠物永久serial最新SQL仍T541六口袋7716543578150952967..972（宠5为972），charserial7716523971272904706；本轮SQL尚未执行。主角slot0/slot1均未操作，历史状态见前述接力文件。
 
-## 已验子范围与边界
+## 已验子范围与待验
 
-T543通用单行数量购买模型/codec/profile→901b363；T544正常数量UI→48936ce；root282988b会话接线；T549独审与T551原UI至少1空槽门禁/d56091f。provider806历史资格，3704由T548实际22字段/T066原生成逻辑/T550真实44行目录批准662c722。实际价格每次取9C，T552-02本次slot14/base5000/tax100，quantity2/new-slot分支现在实服通过。不宣称其他商品/非100税/零价/随机时效/特殊生成/多行已支持。
+普通购买通用模型/会话/正常数量UI+原版至少1空槽门禁已接；仅806/3704可信普通生成profile，9C动态价格/槽位/税、server结果、未知不重发。T552-02实际Chrome正常3704×2/10000GP新槽12、先仓库取10000、两75/取消零POST/数量4不足禁确认/同会话refresh零重发/正常153通过；根核真实原85/BE/F8和画面。首次01规划候选过窄失败零72/零经济保留，扩3..15合法候选后02通过。T553本次合堆购买真实85单证恢复通过，直接API/session证据，不重复称Chrome。当前待最终selected SQL保存，其他拒绝/切点/商品/零价/税/随机时效/多行等保留范围；不称完整商店或客户端完成。
 
-T552首次01 db968ec入150后因有限NAV只搜NPC3..6格导致找不到仓库路线，零72/零经济，正常151；失败原件和根核保留。5da3406→a31cba1仅扩候选到3..15并参数化epoch，保留原地图/有界路径/实际75/reported_near。第二次真实成功，不修改失败报告。根复核首次调用误传整个world给FIELDS比较，改正确投影后同一数据通过，记录于根证。
+T549独审/T551空槽规则、T547离线Chrome原门禁证据复用。最新完整默认仍282988b 4560Python及Node/资源/地图无skip；T551后143Python/48JS、3704profile后144Python。T552root10专项；T553root11专项0.909s；T554root12专项0.497s通过。没有把旧完整回归称当前全套重跑。
 
-已验正常UI取消零POST、余额不足本地禁确认、真实F7/F8/BE双余额、9D/85/BE双证、刷新保持同152/收据/资产/零新增业务发送。刷新不等于真实断线恢复或SQL保存；下一步补合堆购买单证断线恢复及最终存档。其他实际拒绝、特殊经济机制保留范围。原窗口视觉对照未完成，NPC临时标记等已知外观缺口仍在。
+## 当前子任务与下一步
 
-## 回归与协作
+T553 /Users/jun/.codex/worktrees/t553/lrmm-web、codex/t553-stack-purchase-recovery：5151bde→0d1109f已集成，root额外dbca784加自有SSH生命周期wrapper并指纹；agent停工，真实恢复root已验，待本里程碑与SQL一起清理。无独有var产物。
 
-默认完整回归仍282988b的4560 Python及全部Node/资源/地图无skip；不冒称当前重新全量。T551后143购买Python/48JS，3704资格后144Python；T547 Chrome03原门禁合成通过。T552首交付及有限修后root10项均通过（最终0.185s），真实Chrome159的02通过。无生产规则改动，不重复无关套件。
+T554 /Users/jun/.codex/worktrees/t554/lrmm-web、codex/t554-purchase-save-observation：9533ffd→bc2f15c已集成，agent停工。固定11SELECT/单freshconsole/零retry，仅选定身份、钱包/storeGPstate、13物品字段、六宠serial与空库。下一root绑定实际T553成功report/offline156/expected_count3和lease，预检后只读执行；绝不写DB或用SQL补旧ACK。
 
-T552两提交bccd761→db968ec、5da3406→a31cba1已集成且真实02有限验收；agent停工，已核完整binary patch/精确独有提交/无独有产物，归档verified bundle，清除T552树/分支/附件，见evidence/t552-worktree-cleanup.json。活跃T553 /Users/jun/.codex/worktrees/t553/lrmm-web、codex/t553-stack-purchase-recovery、base d9579c0：当前153→新154，实际新目录只买3704×1（预计5000，P9100→4100、袋12从2→3），在实际85单证后断开自有zone，自动155完整入图核资产/旧收据不补ACK/零重发，正常156；这是有条件计划尚未执行，实际初态/目录不符停止。无需再次取款。随后必要只读存档核对。
+T555 /Users/jun/.codex/worktrees/t555/lrmm-web、codex/t555-service-npc-appearance：0c11fdd未集成、待验收，agent停工。两已用服务NPC84→np004/90→np044原外观，29离线专项通过（agent结果，root尚未重建/浏览器验收），旧5NPC导出不变。独有20文件已root核manifest8625547b...并复制var/milestone-archives/t555/source-assets，原树保留。经济恢复/SQL验收后顺序集成、根专项/正常缓存构建及浏览器/实图核验，不改服务规则。
 
-每里程碑核停止、完整binary patch等价/独有提交集、无未提交或独有产物，归档必要var和verified bundle后清任务树/临时分支/附件；保留main、当前主集成、活跃/待验/用户分支。此前T543/T544/T546/T550及T539/T541已清；本里程碑T552已清，只留主库及活跃T553树；不等整体项目结束。
-
-并行离线T554：/Users/jun/.codex/worktrees/t554/lrmm-web，codex/t554-purchase-save-observation，base477959c，准备最终购买所选存档核对工具。只准备工具，不执行SQL；等T553实际最终报告与正常下线后root绑定当次前态/账面数量再执行。T553/T554均无实服操作权，当前root保持offline153。
-
-并行离线T555：/Users/jun/.codex/worktrees/t555/lrmm-web，codex/t555-service-npc-appearance，base d2b6d71；仅两名当前057服务NPC84/90原版SCT→INA/AN外观映射与独立资源输出。不得改主库缓存或服务协议，待root在经济恢复/SQL验收之后集成并核正常浏览器。其余活跃树均保留，T552已清不重建。
+每里程碑核停止/完整binary patch等价及精确独有提交/无独有未存成果，归档必要var和verified Git bundle后清树/临时分支/附件；保留main、root、活跃/待验/用户分支。T552已清，evidence/t552-worktree-cleanup；当前保留root及T553/T554/T555三待验/待清树，不重建旧树，不推送或重写历史。
