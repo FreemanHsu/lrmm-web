@@ -54,8 +54,11 @@ class PetUI {
  sync(state){
   const flight=this.flight,keep=flight&&flight.epoch===this.v.live.epoch,old=this.world?.pet_operation;
   this.world=state?.world||null;this.selection=null;this.sending=!!keep;
-  if(keep&&this.world?.pet_operation?.request_id===flight.request_id)flight.receiptReceived=true;
-  if(keep&&this.world&&!this.world.pet_operation&&old)this.world.pet_operation=copy(old);
+  if(keep&&this.world){
+   const incoming=this.world.pet_operation;
+   this.world.pet_operation=old?copy(old):null;
+   if(incoming)this.apply(incoming);
+  }
   if(!keep)this.flight=null;
   this.message='请选择宠物进行召唤或收回。';this.paint();
  }
@@ -73,12 +76,18 @@ class PetUI {
   if(!this.world||!op||typeof op!=='object'||Array.isArray(op)||typeof op.kind!=='string'||!Object.hasOwn(actions,op.kind)||!Number.isSafeInteger(op.epoch)||op.epoch<0||op.epoch!==this.v.live.epoch||typeof op.status!=='string'||!Object.hasOwn(labels,op.status)||typeof op.request_id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)||!Number.isInteger(op.pocket_slot)||op.pocket_slot<0||op.pocket_slot>19||!Number.isInteger(op.active_slot)||op.active_slot<0||op.active_slot>2||!Number.isSafeInteger(op.source_generation)||op.source_generation<=0)return false;
   // Recall starts with a preview; the first server receipt fixes its destination.
   const old=this.world.pet_operation,provisional=this.flight?.request_id===op.request_id&&!this.flight.receiptReceived;
+  if(this.flight?.request_id===op.request_id&&(this.flight.kind!==op.kind||this.flight.active!==op.active_slot||this.flight.source.generation!==op.source_generation))return false;
   if(old?.request_id===op.request_id){
    if(old.kind!==op.kind||old.active_slot!==op.active_slot||old.source_generation!==op.source_generation||(old.pocket_slot!==op.pocket_slot&&(op.kind==='pet_summon'||!provisional)))return false;
-   if(terminal.has(old.status))return true;
+   if(terminal.has(old.status)){this.finishFlight(old);return true;}
   }
   if(this.flight?.request_id===op.request_id)this.flight.receiptReceived=true;
-  this.world.pet_operation=copy(op);return true;
+  this.world.pet_operation=copy(op);this.finishFlight(op);return true;
+ }
+ finishFlight(op){
+  if(this.flight?.request_id===op.request_id&&terminal.has(op.status)){
+   this.flight=null;this.sending=false;this.selection=null;
+  }
  }
  async submit(kind='pet_summon'){
   if(this.gate()||!this.validSelection()||this.selection.kind!==kind){this.message='宠物或出战槽已变化，请重新选择。';this.paint();return}
@@ -99,7 +108,9 @@ class PetUI {
    else{this.apply({...this.world.pet_operation,status:'unconfirmed'});this.message='请求未取得完整确认，正在同步当前状态。'}
    this.paint();
    try{refreshStarted=true;await this.v.live.refresh()}catch{
-    if(this.current(s)&&this.world.pet_operation?.request_id===id&&this.world.pet_operation.status==='unconfirmed')this.message='同步未完成，请使用“同步当前连接”核对；不要重复提交。';
+    if(this.current(s)&&this.world.pet_operation?.request_id===id&&this.world.pet_operation.status==='unconfirmed'){
+     this.message='同步未完成，请使用“同步当前连接”核对；不要重复提交。';this.paint();
+    }
    }
   }finally{
    if(this.flight===s){

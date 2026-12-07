@@ -1,0 +1,14 @@
+{
+  "report_sha256": "676b785af50badd092cf81ea972e805ea64b8511228def62bad998d3783e2dcd",
+  "source_files_verified": 53,
+  "pet_ui_sha256": "4190700deef5491dc55d6778987f915a511f2fe254111817c56ec17e0d0a9904",
+  "screenshots": {
+    "01-selected-dead-zero-slot-pet.png": "7c41181ff0dc7100f06eed6489878b50862c1a22ffe686d12bf1cd4e72771eba",
+    "02-pending-shared-lock.png": "213a71766394d5acef0bc054326c4408435fe99a431082a01935da7a092c7c7c",
+    "03-confirmed-receipt.png": "02123bfd18b932203cec9c71ac185d8c674c4d7605cf35e38d3c9d46004f92a5",
+    "04-full-pocket.png": "95daa9bd3bddd0b000071690378be145e0a497f5b3fade04be226b60e0083315",
+    "05-rejected.png": "1c51e11b6210b50ba6a0bed924b71dce59e557885252a7562810d72bc2e309b3",
+    "06-unknown-read-refresh.png": "eb0a196bb4343076aa118acb7cde2beda0223b18c446b608bba2f1786c600bcb"
+  },
+  "scope": "same seven T282 offline browser scenarios after T285 fix; new terminal-before-HTTP regression is Node, not newly exercised live server"
+}
