@@ -1,4 +1,4 @@
-"""Optional, pinned region prefixes for the four already registered maps.
+"""Optional, pinned region prefixes for explicitly registered maps.
 
 057's 108 opaque suffix bytes are preserved, not decoded or declared complete.
 No IO on import; no registry changes, collision simulation or research imports.
@@ -11,9 +11,9 @@ from map_region_assets import (CIPHER_SHA256, SCT_SHA256, SCT_PLAIN_SHA256,
                                REGION_FIELDS, decode_static_sct, require, sha)
 
 PROFILE = 'registered-map-regions-static-label-v1'
-MAP_IDS = ('057', '111', '112', '130')
+MAP_IDS = ('057', '111', '112', '130', '003')
 MANIFEST = Path(__file__).with_name('map-registered-regions.json')
-MANIFEST_SHA256 = 'f0960f08f6a836a7c26f3499c4c1ae4ca7af16748f863d23eea3716af2266603'
+MANIFEST_SHA256 = '3dd93449869fdd3d977fe222f400495f5fbe269906f0c045cab86490999b9d9d'
 
 
 def validate_profile(profile, *, map_id=None, ina_profile=None, reference_profile=None):

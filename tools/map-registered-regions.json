@@ -1,5 +1,27 @@
 {
   "maps": {
+    "003": {
+      "background_byte": 0,
+      "bytes": 344953,
+      "header_flag": 0,
+      "height": 256,
+      "name_count": 10,
+      "object_count": 498,
+      "region_count": 15,
+      "sct_row": {
+        "hex": "3309c2edbcaac0fbcbfeb1b1b2bf093438370935333809340930093009300d0a",
+        "line": 3,
+        "offset": 60
+      },
+      "second_set": 0,
+      "sha256": "4ecae0ae58ca452b4b479b14e8257105f7714c0fd858c5c1a0f99d39b48603ef",
+      "suffix_bytes": 0,
+      "suffix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tail_offset": 344801,
+      "tail_sha256": "e28f839e534aaa2a4cca3359ad4a1c90defbff578e0bc47325877662591770a7",
+      "tile_set": 8,
+      "width": 256
+    },
     "057": {
       "background_byte": 9,
       "bytes": 366213,

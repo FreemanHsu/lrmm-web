@@ -62,6 +62,9 @@ MAPS = {'057': {'label':'马吉利塔','spawn':[101,85],'pet_spawn':[99,85]},
         '112': {'label':'象牙海岸','spawn':[25,182],'pet_spawn':[26,182]},
         '130': {'label':'地图130','preview': {
             'purpose':'offline preview only, not server spawn',
+            'selection':'nearest-center-clear-3x3', 'blocked_mask':7}},
+        '003': {'label':'马吉利塔北部','preview': {
+            'purpose':'offline preview only, not server spawn',
             'selection':'nearest-center-clear-3x3', 'blocked_mask':7}}}
 
 

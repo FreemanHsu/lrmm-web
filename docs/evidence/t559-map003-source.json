@@ -1,0 +1,227 @@
+{
+  "actual_resources": [
+    "ob009",
+    "ob018",
+    "ob034",
+    "ob043",
+    "ob087",
+    "ob351",
+    "ob353"
+  ],
+  "export_summary": {
+    "flags": {
+      "0": 36507,
+      "4": 2657,
+      "7": 26372
+    },
+    "ground_tiles": 16384,
+    "object_refs_validated": 498,
+    "object_resources": 7,
+    "object_textures": 52,
+    "objects": 498,
+    "unparsed_tail_bytes": 0
+  },
+  "ground_frame_count": 208,
+  "manifest_sha256": "3dd93449869fdd3d977fe222f400495f5fbe269906f0c045cab86490999b9d9d",
+  "map": "003",
+  "ordered_regions": [
+    {
+      "label": 5,
+      "xmax": 192,
+      "xmin": 181,
+      "ymax": 42,
+      "ymin": 27
+    },
+    {
+      "label": 5,
+      "xmax": 172,
+      "xmin": 165,
+      "ymax": 40,
+      "ymin": 32
+    },
+    {
+      "label": 4,
+      "xmax": 48,
+      "xmin": 36,
+      "ymax": 84,
+      "ymin": 72
+    },
+    {
+      "label": 4,
+      "xmax": 102,
+      "xmin": 89,
+      "ymax": 44,
+      "ymin": 31
+    },
+    {
+      "label": 1,
+      "xmax": 65,
+      "xmin": 47,
+      "ymax": 156,
+      "ymin": 137
+    },
+    {
+      "label": 1,
+      "xmax": 74,
+      "xmin": 61,
+      "ymax": 186,
+      "ymin": 170
+    },
+    {
+      "label": 2,
+      "xmax": 169,
+      "xmin": 151,
+      "ymax": 117,
+      "ymin": 99
+    },
+    {
+      "label": 2,
+      "xmax": 151,
+      "xmin": 141,
+      "ymax": 158,
+      "ymin": 145
+    },
+    {
+      "label": 3,
+      "xmax": 201,
+      "xmin": 183,
+      "ymax": 137,
+      "ymin": 118
+    },
+    {
+      "label": 3,
+      "xmax": 221,
+      "xmin": 211,
+      "ymax": 136,
+      "ymin": 122
+    },
+    {
+      "label": 254,
+      "xmax": 35,
+      "xmin": 27,
+      "ymax": 184,
+      "ymin": 176
+    },
+    {
+      "label": 4,
+      "xmax": 55,
+      "xmin": 43,
+      "ymax": 52,
+      "ymin": 40
+    },
+    {
+      "label": 101,
+      "xmax": 230,
+      "xmin": 226,
+      "ymax": 39,
+      "ymin": 29
+    },
+    {
+      "label": 102,
+      "xmax": 77,
+      "xmin": 70,
+      "ymax": 36,
+      "ymin": 33
+    },
+    {
+      "label": 103,
+      "xmax": 26,
+      "xmin": 22,
+      "ymax": 186,
+      "ymin": 178
+    }
+  ],
+  "output_sha256": {
+    "ground-atlas.png": "aecccd1a39a976ae2ec64bbdda8ba5e9cb13f668d69e85070746d4036ad17f46",
+    "objects-atlas.png": "76cef952afb3b6e223d80eb9a7a4a9f085c6f925e65ceb3da4b8cfd291789dd6",
+    "world-data.js": "65017130254dc65b655faa44f23a776d267b0155e688d302f7bbccdbf66ed988",
+    "world-validation.json": "65c72847952501736cd9ffe4372781ca83c4124de5949e2dcd401d268b0680f6",
+    "world.json": "7087bdf8f5d77134dc6284845c299d3f983061bc711913ccc0efb35623646b5e"
+  },
+  "preview": {
+    "pet_spawn": [
+      126,
+      127
+    ],
+    "preview": {
+      "blocked_mask": 7,
+      "purpose": "offline preview only, not server spawn",
+      "selection": "nearest-center-clear-3x3"
+    },
+    "spawn": [
+      127,
+      127
+    ]
+  },
+  "previous_manifest_sha256": "f0960f08f6a836a7c26f3499c4c1ae4ca7af16748f863d23eea3716af2266603",
+  "schema": 1,
+  "scope": "offline source identity, original references, atlas pixels and registered region export; no real entry or server movement",
+  "sct": {
+    "label": "马吉利塔北部",
+    "plain_sha256": "eb79c4e84f414f26f0cd79439ff483286984406414c34126e094ab8cb62e978d",
+    "source_sha256": "2b120932f2d623a2e87e5df7ab197e6abb9e707e53dcb85e2540e7e1ed3e2e87",
+    "static_label": 0
+  },
+  "source": {
+    "background_byte": 0,
+    "bytes": 344953,
+    "header_flag": 0,
+    "height": 256,
+    "name_count": 10,
+    "object_count": 498,
+    "region_count": 15,
+    "sct_row": {
+      "hex": "3309c2edbcaac0fbcbfeb1b1b2bf093438370935333809340930093009300d0a",
+      "line": 3,
+      "offset": 60
+    },
+    "second_set": 0,
+    "sha256": "4ecae0ae58ca452b4b479b14e8257105f7714c0fd858c5c1a0f99d39b48603ef",
+    "suffix_bytes": 0,
+    "suffix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tail_offset": 344801,
+    "tail_sha256": "e28f839e534aaa2a4cca3359ad4a1c90defbff578e0bc47325877662591770a7",
+    "tile_set": 8,
+    "width": 256
+  },
+  "source_sha256": {
+    "map/003.xmp": "4ecae0ae58ca452b4b479b14e8257105f7714c0fd858c5c1a0f99d39b48603ef",
+    "objects/ob009.an": "ac6259288a65c80478755f29a311bd3d57fc22dc581feffb70152c3f29b4b8db",
+    "objects/ob009.ina": "0535c1b0688eeef2c2c100239bbb00fc3cc9474d7f426b5978536753b8a5854e",
+    "objects/ob018.an": "acc6c22618f9359b1d30af43934506c292e3877542a81b156feabc195f1d598c",
+    "objects/ob018.ina": "c9f45de0692ccc1884dd25c4498a999acc1637576d4ea0e4d54e06ba0a933ff9",
+    "objects/ob034.an": "a3d373eac0d7d193f348a43338c77f36bebfa1524f8f33b633a3befc44cee25e",
+    "objects/ob034.ina": "5ec916ca5c19625b9290d1438de732422b06bdd7dc841c450acb07ecb1f4fde2",
+    "objects/ob043.an": "972e748c59121ae5a235c6901259a220a60229f899f436a4e6f4be497131fd91",
+    "objects/ob043.ina": "8009d45dc256f319b3c984c4cff5908447d38047fe400af8286cbac6a2be2b4a",
+    "objects/ob087.an": "01aac88e5173d1c559a7a76b0ebd9e5bb713e56567d1fbfc7ba0b582d7000614",
+    "objects/ob087.ina": "4d193314444760e1c4ad347831f6cb8a2d659c8cbda988909d6a2f64023cd012",
+    "objects/ob351.an": "e8ba8714fb2af7ce4b32eaf96220f6094d9056e5e07a473241833c25d3463d3b",
+    "objects/ob351.ina": "5d7c6cfce8a717431166a2ab70fa9c536eff88696530e9acee52d18a962d43d0",
+    "objects/ob353.an": "3dc25dc6dbb2683f71ac8f5c86905a3f5dea86b7ae1a609d03847d7b69caa278",
+    "objects/ob353.ina": "5570a711e0ce281d27965ae585ce54363dae56bd64aae7c461af86bcc1f18c8d",
+    "script/map.sct": "2b120932f2d623a2e87e5df7ab197e6abb9e707e53dcb85e2540e7e1ed3e2e87",
+    "tile/8.tile": "49ae5277010b979e462fa69f5e727babffcfaaaa9d6d0acf31eda5026543178e"
+  },
+  "tail_hex": "0f0500b500c0001b002a000500a500ac0020002800040024003000480054000400590066001f002c0001002f00410089009c0001003d004a00aa00ba0002009700a9006300750002008d00970091009e000300b700c900760089000300d300dd007a008800fe001b002300b000b80004002b003700280034006500e200e6001d002700660046004d0021002400670016001a00b200ba0000",
+  "unverified": [
+    "Normal webpage route and gateway integration are root-owned pending work",
+    "No live map003 entry, movement, dynamic EE updates, recovery, quests or monsters were exercised",
+    "Static object initial action/step only; complete collision/entity lifecycles are not claimed"
+  ],
+  "verification": {
+    "all_208_ground_tile_pixels": true,
+    "all_498_initial_references": true,
+    "all_52_object_texture_pixels_and_anchors": true,
+    "all_65536_flags_and_metadata_cells": true,
+    "asset_tests": 6,
+    "duration_seconds": 1.417,
+    "legacy_evidence_path": "docs/evidence/t327-review/review.json",
+    "legacy_evidence_sha256": "804080126bfbaceebf2271dc8c9785f37b0e3349e0e38539ec3acf532a5f15d1",
+    "old_four_manifest_specs_unchanged_from": "4c57d7a",
+    "old_four_region_metadata": "Full equality to T327 archived metadata after changing only decoder_provenance.profile_manifest_sha256",
+    "status": "passed",
+    "tests": 35,
+    "unit_tests": 29
+  }
+}

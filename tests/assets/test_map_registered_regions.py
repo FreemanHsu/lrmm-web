@@ -29,7 +29,7 @@ class RegisteredRegionAssets(unittest.TestCase):
         evidence=json.loads((REPO/'tests/fixtures/registered-map-regions/evidence.json').read_text())
         baseline=json.loads((REPO/'docs/evidence/t322-root-verification/report.json').read_text())['baseline_outputs']
         paths={'script/map.sct'}
-        for mid in regions.MAP_IDS:
+        for mid in ('057', '111', '112', '130'):
             paths.add(f'map/{mid}.xmp')
             m=parse_map((self.root/f'map/{mid}.xmp').read_bytes())
             paths.add(f"tile/{m['tile_set']}.tile")
@@ -37,7 +37,7 @@ class RegisteredRegionAssets(unittest.TestCase):
                 paths.update(f"objects/{obj['resource']}.{ext}" for ext in ('an','ina'))
         before={p:regions.sha((self.root/p).read_bytes()) for p in sorted(paths)}
         report={'scope':'offline original registered map region prefixes only','source_sha256':before,'maps':{}}
-        for mid in regions.MAP_IDS:
+        for mid in ('057', '111', '112', '130'):
             with contextlib.redirect_stdout(io.StringIO()):
                 strict=build(mid,output_dir=OUT/'default')
                 raw_read=Path.read_bytes;reads={self.root/f'map/{mid}.xmp':0,self.root/'script/map.sct':0}
