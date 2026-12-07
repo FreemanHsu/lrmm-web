@@ -534,3 +534,11 @@ T527实际135：存入双证与真实storage2详情成功，取回67与详情除
 shop_capabilities[resource].purchase_profiles 为按item字符串索引的轻量可信profile：profile_id/item/max_count/generation。当前服务身份仍POLICY；任何实际目录kind2且可信profile、tax100/正baseprice均可选，不据caps虚构目录。/api/shop/buy 顶层保持epoch/request_id/npc_key/expected_resource/revision/slot/expected；expected增加profile_id，并有kind/resource/base_price/tax_ratio/quantity/total。旧/api/shop/buy-one仅接受原固定六项806预期结构，最终也走新严格模型。HTTP意图不是报价或确认；会话重新查profile/目录/完整资产，真实85+BE后像双证。旧shop_buy_one仅历史receipt兼容显示。新的模型严格首可容同ID堆/首空；旧允许任意空槽的合成测试需改成原规则正确槽并增加错误槽拒绝，不能仅改结果来掩盖失败。
 
 T551补充原版客户端前置条件：T075 mode0跳表→48d2b2、48d2f0空槽数≥购物车行数；单行必须至少1空槽，合堆不豁免。UI和公共HTTP锁内都拒绝满80槽，零9D；纯模型保留服务端可合堆结果验证。T542关于满袋可合堆只描述后端能力，不能作为玩家入口权限。
+
+## 任务1的有限写操作契约（T558/T562，尚未实服）
+
+下一目标为057 NPC210的任务1，公开任务日志与隐藏switch分开。普通菜单1–5可沿现有NPC通道；6领取/12提交必须独立写意图、同一NPC菜单revision及角色/连接/世界/zone/entry五坐标、完整43、独占请求锁、接收序号屏障与去重。当前原脚本不消耗三珠/不发3000GP；保持原A7文字，以服务器状态为准。不能因UI文案补金币，也不把日志42等同隐藏switch原子提交。具体HTTP接线由root在纯模型交付后统一确定，当前不开放任意choice。
+
+T562仅准备gateway/quest_action.py纯模型及tests/unit/test_quest_action.py与本任务单：QuestActionIntent(request_id, action, expected, *, npc, sequence)，action固定accept/submit、quest固定1；expected包含完整quests字典与gold/inventory前态，不接受任意目标/奖励。accept要求原表无1，submit要求原表1=1；提交可缺珠以观察原服拒绝，不能本地假定成功。public/observe(body,sequence=...)/finish接口沿SkillLearningIntent的纯函数风格，无网络/时钟/全局状态副作用。只有写屏障后的当前42目标变化与对应NPC的精确原A7成功分支都到达才confirmed，任意43全量不能补旧ACK；另一任务42也不能确认当前任务。独立保留已观察日志与对话，不将两个消息说成隐藏switch事务凭证。原脚本确证的缺物品分支可在未发生目标变化且前态一致时拒绝；未知文字、相反日志或资产偏移不得误报成功。终态稳定、序号单调、畸形无部分修改、断线finish保留unconfirmed/conflict且不重发。适配器负责唯一归属、全部非目标资产和菜单关联、失败重同步、新43恢复与不回填旧收据，模型不能单独提供实服归因。
+
+来源只复用T558固定Lua/样本及既有42/43/A7解析；精确原文字应进入有限profile常量并保留来源hash，不能把全部历史研究JSON当运行依赖。新任务面板和收集进度后续接当前权威背包354/355/356；本地准备齐全仅提示，服务器choice12裁决。缺人工/材料不移除完整目标，但普通测试服虚拟资产已获长期授权。

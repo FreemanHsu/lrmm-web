@@ -30,4 +30,8 @@ T559 /Users/jun/.codex/worktrees/t559/lrmm-web、codex/t559-map003-playable，�
 
 root已接gateway/map_collision.py manifestSHA、web/map-collision.js白名单和正常003地图脚本/离线选项；独占定向重建003与五产物原SHA一致，旧四图仅metadata的manifestSHA更新、8atlas/网格/对象保持。五图runtime collision严格消费者、36注册/资源测试、17碰撞会话和Node通行/五图导航通过；003离线48路径4101边/4跟随。evidence/t559-root-cache-build.json记录边界，003独有五产物已复制并核验var/milestone-archives/t559/source-assets。随后接任务210原菜单/任务面板与领取提交结果，实际057↔003移动/战斗/三珠随机样本和相关恢复一起验收；不等全任务盘点才实施。其它完整范围仍在矩阵保留。
 
-T555(0c11fdd→1148754)、T556(e33991b→e06b942)、T557(88bd08d→8ba11f2)、T558(a3f8fb1→7a6808d)均停工、集成且各限定子范围主验。T555独有20文件已核并复制var/milestone-archives/t555/source-assets，T556独有单元日志已逐字复制var/milestone-archives/t556/unit；T557/T558无必需独有var。本里程碑已核精确独有提交/完整binary patch等价/无未保存成果，verified Git bundle归档var/milestone-archives/t555-558后清四树、临时分支及附件，evidence/t555-558-worktree-cleanup.json。仅保留root及待验T559树；保留main/root与用户分支，不推送或改历史。
+T560 /Users/jun/.codex/worktrees/t560/lrmm-web、codex/t560-map003-live，基线b4a176c，活跃。仅新实际003浏览器driver/unit/任务，离线准备057→003小移动/刷新/一次自有连接恢复→057→正常下线；root执行，当前仍158未启动。无经济/战斗/NPC，保护完整资产，动态处理公开map epoch与连接attempt epoch。
+
+T561 /Users/jun/.codex/worktrees/t561/lrmm-web、codex/t561-map003-browser，基线b4a176c，活跃。仅新有限003离线Chrome工具/边界单元/任务；正常页面下拉切图和真实canvas/cache核验，不注入假在线状态。root运行浏览器，agent无浏览器/网络/共享缓存权。
+
+T555(0c11fdd→1148754)、T556(e33991b→e06b942)、T557(88bd08d→8ba11f2)、T558(a3f8fb1→7a6808d)均停工、集成且各限定子范围主验。T555独有20文件已核并复制var/milestone-archives/t555/source-assets，T556独有单元日志已逐字复制var/milestone-archives/t556/unit；T557/T558无必需独有var。本里程碑已核精确独有提交/完整binary patch等价/无未保存成果，verified Git bundle归档var/milestone-archives/t555-558后清四树、临时分支及附件，evidence/t555-558-worktree-cleanup.json。保留root、待验T559及活跃T560/T561树；保留main/root与用户分支，不推送或改历史。
