@@ -6,7 +6,7 @@
 
 - 唯一主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`；main保留143063a，无remote/适用AGENTS；实际HEAD/改动以Git为准。
 - 自有网关 **PID15456，父15449，启动session80033，cwd主库，仅127.0.0.1:18800**。loaded **6ac6e91c2d0ac6c9be04bc3b5f5cd08039cd3a9a**，86 Python文件逐字核：[运行证据](evidence/t436-loaded-runtime.json)。旧自有PID7824在fresh核offline73/close72后正常TERM退出143；首次普通bind遇关闭地址占用，未启动，查无监听后全部五端口正常SO_REUSEADDR可bind再启动，未停止未知进程。
-- 新进程fresh事实：**offline73/world=null/ready=false/connected=false，last_close=null，zone_connections0，skill_learning={candidate:null,operation:null}**。T429历史close72完整；T436 root持有唯一测试操作权`var/t436-root-lease.json` active，但尚未登录/学习/分配。唯一奖励请求a33bb9a7-fee3-45cc-9ad6-5eafbbf73fc3已执行，绝不重发。
+- 最新T436正常重登后 **offline77/world=null/ready=false/connected=false/retry0，close76完整login/manager/zone**。root唯一操作权已完成本轮并释放（`var/t436-root-lease.json`）；当前无在线角色。唯一学习0165e6b5-2466-4955-8fbd-3b3a65c11366及分配040eca12-4413-4b03-936a-bb04a456af19均已执行，不重发；旧奖励墓碑亦不重发。
 - 正常启动 `LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`。配置/生成缓存可用，不依赖Windows客户端启动；不公开服务、不重复迁移。实际浏览器工具用`.venv/bin/python`，系统python缺Playwright。
 
 ## 当前角色与资产
@@ -18,7 +18,7 @@
 
 **专用1707120701**：本批未操作，最后T384 epoch47，uid1/slot1/type0，serial7716319698333339649，057/(107,108)，lv1/HP16/16/GP275，无出战宠/装备。11背包：0=8326×1(duration10800)，1=8593×99，2=8115×9，3空（5904已售），4..6=5905..5907，7/8=5908，9/10=5909，11=5910各1。六口袋：0=208lv16variant0 HP121/121 MP35/35；2/3=208lv16variant1 HP126/136；4=327lv38variant1 HP717；5=278lv35variant1 HP514；19=341lv38variant1 HP689，均无装备。T248奖励墓碑b3162d4e-a9ee-4fa7-85f2-18b4a65e124f不重领；806购买/8115复活均已执行不重做。
 
-**新专用1707120702**：最新T429 epoch72，057/(92,112)，lv6/HP22/22/MP15/15/GP12000/free24/SP5，stats=[0,7,5,5,5,3,3,1,5,0,22,15,22,15]，称号1，无装备/出战宠/技能/任务。12背包：0=8326×1(duration10800)，1=8593×99，2=8115×10，3..6=5904..5907各1，7/8=5908，9/10=5909，11=5910各1。六口袋宠均variant1：槽0/1/2=208lv16 HP122/131/121；槽3=341lv38 HP606，槽4=327lv38 HP699，槽5=278lv35 HP610，各HP=maxHP，原完整记录在报告。T429真实10段移动→383原菜单取消零发送→唯一奖励/130→057→正常下线→独立正常重登保存通过，旧两角色完整02仍不变。角色独立journal唯一墓碑a33bb9a7-fee3-45cc-9ad6-5eafbbf73fc3已严格校验并与实际public逐字段一致，旧slot1journal原字节未变。T419力量分配216d170e-27f8-4b0a-a4b4-2c4faf6fbf41保存复用；T410创建journal不可重发，三槽占用。
+**新专用1707120702**：最新T436 epoch76，057/(92,112)，lv6/HP22/22/MP15/15/GP9000/free24/SP2，stats=[0,7,5,5,5,3,3,1,5,0,22,15,22,15]，称号1，无装备/出战宠/任务；回避术skill1等级1/累计3SP。12背包：0=8326×1(duration10800)，1=8593×99，2=8115×10，3..6=5904..5907各1，7/8=5908，9/10=5909，11=5910各1。六口袋宠均variant1：槽0/1/2=208lv16 HP122/131/121；槽3=341lv38 HP606，槽4=327lv38 HP699，槽5=278lv35 HP610，各HP=maxHP，原完整记录在报告。T429真实10段移动→383原菜单取消零发送→唯一奖励/130→057→正常下线→独立正常重登保存通过，旧两角色完整02仍不变。角色独立journal唯一墓碑a33bb9a7-fee3-45cc-9ad6-5eafbbf73fc3已严格校验并与实际public逐字段一致，旧slot1journal原字节未变。T419力量分配216d170e-27f8-4b0a-a4b4-2c4faf6fbf41保存复用；T410创建journal不可重发，三槽占用。
 
 ## 当前实现、证据与未验边界
 
@@ -34,7 +34,7 @@
 - T427–429正常奖励里程碑已主审：角色独立journal/注册表、非零GP/SP首次前态、原NPC和真实随机结果、重登保存通过；主基线d94d290/loaded777ad87。三报告各203源、72/72/70实际HTTP静态哈希、五图已核，原grant01移动前零业务失败保留。见[T429独立核验](evidence/t429-root-verification.json)。没有本轮SQL、故障注入或崩溃耐久声明，重复领取仍未接入。
 - T427默认3461 Python/113.318秒及全部默认Node/地图/轨迹通过，无资源跳过；后续仅驱动点击修复新增实际pickAt oracle定向15项通过。T430只读独审结束，未证实原第一次点击具体截获对象，不将假设写成实测。
 - T425已集成、主cache/manifest补130实际已见8种怪物（合计15种），原像素/方向/动作引用4项root检查通过，无跳过；T429真实正常页面已查看8atlas加载，Windows动作时序/全资源仍待。
-- root接续正常NPC267学习回避术→I面板SP分配→恢复/保存。T418原路径、T420成本和T421纯49/46+BE已足够实施，不重复全量研究。学习发送尚未开放。
+- T436正常267学习回避术→I面板3SP→独立重登已主验，T438只读独审通过；当前继续未决分配的真实断线恢复，T440只读确认回避术实际生效方式，不重复已验消费。
 - T429子任务和T430独审均停用；T429工作树干净、无ignored/untracked、原82f743e与集成eef657d完整binary补丁等价；分支bundle已验证，任务树/临时分支/附件已清理。保留main/current。此前T427六套已清，不重复清理。
 
 ## 授权和里程碑清理
@@ -45,6 +45,8 @@
 
 **T416里程碑已清7套任务工作树/临时分支：t410/t411/t413/t414/t415/t417/t418**。全部停写、工作树干净、原提交与cherry完整补丁逐字等价；T417全部20份var先归档；bundle已verify。保留main/current与活跃t419，不推送、不改历史。[清理证据](evidence/t416-worktree-cleanup.json)，bundle `var/milestone-archives/t416/accepted-task-branches.bundle`，附件已解除。更早T403清理沿历史记录。已清任务成果仍在主库，整体功能真实验收缺口不随清理消失。
 
-### 当前接线批次 T431–433
+### 当前里程碑 T431–438
 
-root T431：可信费用已接809ddd4，公共后端接线199783b，3520Python/107.584秒及全部默认Node/地图/轨迹已过，T437独审无具体阻断，集成和真实学习/SP/恢复验收；T432会话已集成a33a8ce，主线实际接线43项复验通过，已停写；T433 UI已审查集成14d1e23/3c88ca0，19组主复验通过，已停写待整体验收；T434 NPC267原图集已集成7d0db04并root5项复验/主cache重建，16文件已私档，已停写待浏览器验收。T435基于3c88ca0正常Chrome159离线9组已主核通过（五图/73源/72HTTP，三轮含原夹具失败均归档，前端冻结已解除），T436同基线编写单次学习→3SP分配及被动重登工具，唯一活跃子任务；T437独审已停写。共同契约见CONTRACTS末节；全部agent无实服权限。当前无在线角色，自有网关已重载6ac6e91，fresh offline73；实服驱动待T436交付。新milestone未验收，不清活跃/待验收任务树。
+正常学习和单项SP分配已验：source e5539d7/loaded6ac6e91，实际NPC5:30/resource267原菜单1→53→72→82→121，201预览取消零发送再唯一确认；46/BE/49及匹配A7，GP12000→9000、skill1 level0；I面板3SP取消零发送再唯一48、47/46确认level1/allocated3/SP2。epoch76独立重登所选完整资产与成长保存，旧两角色完整02不变。六图root已查看，各212源/72HTTP哈希已复核，T438独审无阻断。[主核验](evidence/t436-root-verification.json)。这是正常路径子里程碑，未决断线、SQL、完整技能范围不冒充完成。
+
+3520 Python及全部默认Node/地图/轨迹、T435实际Chrome159合成9组、T437会话独审已有证据复用。T432/433/434/435/436均已集成停写且当前子范围主验，准备按里程碑清理；T434/435独有产物已归档，清理时再次核查。T438已停写，T440只读短期任务确认skill1主动/被动及最小玩家入口差距。全部子agent无实服权限。下一任务T439为经济操作未决恢复，独立新范围，不在旧任务树续写。

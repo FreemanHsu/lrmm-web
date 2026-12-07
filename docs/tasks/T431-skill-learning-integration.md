@@ -9,3 +9,5 @@
 当前已集成T432原5ddf68b→a33a8ce、T433原7943392→14d1e23、T434原a709094→7d0db04；root可信配置809ddd4、正常NPC/UI共享锁3c88ca0，后端MRO/state/API/对话/包观察已接。根复验43项会话、19组UI、5项新NPC像素、10项既有NPC资产与7映射测试通过；原NP267输出与agent目录逐字一致，16档案文件已复制var/milestone-archives/t431/t434-npc-art。T435只读主web3c88ca0做正常Chrome，T436只编写实服驱动，无角色操作权。默认完整回归和独审待，旧网关仍loaded777ad87/offline73，尚无本轮学习或SP实际发送。
 
 扩大检查：生产199783b的3520项Python/107.584秒通过；默认Node先遇equipment/scroll旧夹具漏新UI，再遇shell旧固定七面板假设，补真实新增owner并显式列八面板，保留全部原行为断言后默认Node/地图/轨迹完整通过，无资源跳过。原两失败日志保留，未放松生产门禁。T437冻结199783b独审/43项独立复跑无具体阻断。T435 Chrome159正常前端9组/390px/石碑图像通过，root核73源+72HTTP+五图，原两个harness假设失败及最终pass均逐字归档。实服学习/分配/恢复仍待，T436正在交付驱动。
+
+T436主验：2026-12-07 source e5539d7/loaded6ac6e91，epoch74实际菜单/唯一学习/唯一3SP及两取消通过，epoch76独立重登全所选字段保存。T438独立报告核对通过；两原report和六图已归档，verify_first_skill_evidence.py首次和check-only复核通过。当前offline77，角色057/(92,112)、GP9000/SP2、skill1 level1 allocated3，其余所选资产不变。恢复故障注入/SQL/其他技能仍明确未验。原基线段落是历史前态，不能用于重复run。
