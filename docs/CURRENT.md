@@ -42,3 +42,6 @@
 T409原件full-source root复核通过，48/47单项flag0/46双证与封顶裁减契约已收束，准备T411纯模型。T410在独立worktree t410（basefc7db70）实现root-only新slot2/1707120702正常创建/同Manager首入工具；先核fresh02空槽及既有两角色不变，正常模板4×4+5以5次DOM点分得到6/5/5/5，不修改旧角色。尚未执行创建。130新手出生将绕开既有专用角色无返130普通路的具体前件，不重新调查区域。
 
 当前活跃实现：T410工作树/分支codex/t410-new-growth-hero，basefc7db70，仅新建root-only创建工具/定向unit/任务单；T411工作树/分支codex/t411-skill-allocation-intent，baseb479ee7，仅新gateway/skill_allocation.py及定向unit/任务单。两树均已attach。T409研究已停且root full-source通过；无其他游戏执行者。T407租约已释放，运行仍offline58/close57/PID89801 loaded04ecb1d，不因新文档提交改变loaded。
+
+**最新运行覆盖前述旧PID**：root已正常停止offline58的89801/89794并核五端口无监听，启动session12764，PID93082/父93052/cwd主库，loaded db96cf5a824683bdbacae161addf1bb4208c7a8c，81Python逐字核，evidence/t410-loaded-runtime.json。T410实际唯一创建slot2/1707120702并同Manager首入130/(134,157)，lv1 HP16/16 MP15/15/free0 GP0、空全部资产，原两角色完整02未变；正常offline60/close59，root租约已释放。journal8e0ff428-50be-494a-82b7-4afa105f0ae7不可重发。root核163源/64静态/3图，evidence/t410-growth-hero-creation-01。后续自然成长必要重登顺带核保存。
+T413 UI与T414会话正分别在独立t413/t414树（basedb96cf5）实施，只改分派新文件，root独占公共接线；T410/T411树已停且提交集成，待新手/技能里程碑清理。
