@@ -1,4 +1,4 @@
-/* Server-owned shop catalog and narrowly capability-gated single-item purchase. */
+/* Server-owned shop catalog and capability-gated ordinary single-row purchase. */
 (function(root){
 'use strict';
 class ShopUI {
@@ -6,6 +6,7 @@ class ShopUI {
   this.v=view;this.$=id=>document.getElementById(id);this.generation=0;this.stateVersion=0;
   this.reset();
   this.$('shop-list').onchange=e=>{const n=this.world?.entities[e.target.value];this.selected=n?{key:n.key,resource:n.resource}:null;this.paint()};
+  this.$('shop-buy-quantity').oninput=e=>this.changeQuantity(e.target.value);
   this.$('shop-buy-confirm').onclick=()=>this.confirmBuy();this.$('shop-buy-cancel').onclick=()=>this.cancelBuy();
   this.$('shop-open').onclick=()=>this.open();this.$('shop-close').onclick=()=>this.close();this.paint();
  }
@@ -95,28 +96,62 @@ class ShopUI {
   // Entity events only validate the existing projection; they never create receipts.
   this.paint();
  }
- validOperation(op){return !!op&&op.kind==='shop_buy_one'&&op.item===806&&op.quantity===1&&op.total_price===100&&typeof op.request_id==='string'&&['pending','confirmed','conflict','unconfirmed'].includes(op.status)}
- purchaseLocked(){return !!(this.buyFlight||this.buyUncertain||(this.purchase&&!this.purchase.prior_session&&['pending','conflict','unconfirmed'].includes(this.purchase.status)))}
- buyCapability(d,item){
-  const cap=this.capabilities[d?.resource]?.buy_one;
-  return !!cap&&d?.resource===66&&this.world?.map==='111'&&this.matches(d)&&cap.item===806&&cap.quantity===1&&cap.base_price===100&&cap.tax_ratio===100&&cap.total===100&&d.tax_ratio===cap.tax_ratio&&item?.kind===2&&item.resource===cap.item&&item.base_price===cap.base_price&&Number.isInteger(item.slot)&&item.slot>=0&&Number.isInteger(d.revision)&&typeof d.request_id==='string';
+ integer(value,max=4294967295){return Number.isInteger(value)&&value>=0&&value<=max}
+ itemName(item){return root.GAME_CATALOG?.items?.[item]?.name||`未知物品 ${item}`}
+ validOperation(op){
+  if(!op||typeof op.request_id!=='string'||!['pending','confirmed','conflict','unconfirmed'].includes(op.status))return false;
+  if(op.kind==='shop_buy_one')return op.item===806&&op.quantity===1&&op.total_price===100;
+  return op.kind==='shop_purchase'&&this.integer(op.item)&&op.item>0&&this.integer(op.quantity,65535)&&op.quantity>0&&this.integer(op.unit_price)&&op.unit_price>0&&this.integer(op.total_price)&&op.total_price===op.quantity*op.unit_price&&typeof op.profile_id==='string'&&!!op.profile_id;
  }
+ purchaseLocked(){return !!(this.buyFlight||this.buyUncertain||(this.purchase&&!this.purchase.prior_session&&['pending','conflict','unconfirmed'].includes(this.purchase.status)))}
+ purchaseProfile(d,item){
+  const service=this.capabilities[d?.resource];
+  // Presence of the generic provider is authoritative, including an empty/invalid provider.
+  if(service&&Object.hasOwn(service,'purchase_profiles')){
+   const profiles=service.purchase_profiles,p=profiles&&Object.hasOwn(profiles,item?.resource)?profiles[item.resource]:null;
+   if(!p||p.item!==item?.resource||!this.integer(p.item)||p.item===0||typeof p.profile_id!=='string'||!p.profile_id||p.generation!=='ordinary-zero-v1'||!this.integer(p.max_count,65535)||p.max_count===0)return null;
+   return {profile_id:p.profile_id,item:p.item,max_count:p.max_count,generation:p.generation,legacy:false};
+  }
+  // Compatibility for old snapshots only; new providers never fall back to this legacy contract.
+  const cap=service?.buy_one;
+  if(cap&&d?.resource===66&&this.world?.map==='111'&&cap.item===806&&cap.quantity===1&&cap.base_price===100&&cap.tax_ratio===100&&cap.total===100&&item?.resource===806&&item.base_price===100)return {item:806,max_count:1,legacy:true};
+  return null;
+ }
+ buyReason(d,item){
+  if(!this.matches(d)||d.mode!==0||!this.integer(item?.slot,99)||!this.integer(d.revision)||typeof d.request_id!=='string')return '目录尚未就绪';
+  if(item.kind!==2)return '此类商品尚未开放购买';
+  if(!this.purchaseProfile(d,item))return '此商品尚未开放购买';
+  if(d.tax_ratio!==100)return '此税率尚未开放购买';
+  if(!this.integer(item.base_price)||item.base_price===0)return '此价格尚未开放购买';
+  return '';
+ }
+ buyCapability(d,item){return !this.buyReason(d,item)}
  catalogVisible(d){const active=this.active();return !!this.v.live.ready&&!!d&&active?.request_id===d.request_id&&!this.hidden.has(d.request_id)&&!this.invalid.has(d.request_id)&&!this.flow.pending?.closed&&this.matches(d)}
  rowKey(item){return JSON.stringify([item?.slot,item?.kind,item?.resource,item?.base_price])}
- bindChoice(d,item){return {...this.context(),world:this.world,npc:this.world.entities[`5:${d.npc}`],catalog:d,request_id:d.request_id,revision:d.revision,slot:item.slot,row:this.rowKey(item),total:this.capabilities[d.resource].buy_one.total}}
+ bindChoice(d,item){const profile=this.purchaseProfile(d,item);return {...this.context(),world:this.world,npc:this.world.entities[`5:${d.npc}`],catalog:d,map:this.world.map,serviceResource:d.resource,npcKey:`5:${d.npc}`,request_id:d.request_id,revision:d.revision,slot:item.slot,row:this.rowKey(item),profile,profileKey:JSON.stringify(profile),tax:d.tax_ratio,item:item.resource,unit:item.base_price,quantity:1,quantityText:'1'}}
  choiceValid(choice){
   const d=this.flow.catalog,item=d?.items.find(row=>row.slot===choice?.slot);
-  return !!choice&&this.current(choice)&&choice.world===this.world&&choice.catalog===d&&choice.request_id===d?.request_id&&choice.revision===d?.revision&&choice.npc===this.world?.entities[`5:${d?.npc}`]&&choice.row===this.rowKey(item)&&this.catalogVisible(d)&&this.buyCapability(d,item);
+  return !!choice&&this.current(choice)&&choice.world===this.world&&choice.map===this.world.map&&choice.serviceResource===d?.resource&&choice.npcKey===`5:${d?.npc}`&&choice.catalog===d&&choice.request_id===d?.request_id&&choice.revision===d?.revision&&choice.npc===this.world?.entities[`5:${d?.npc}`]&&choice.row===this.rowKey(item)&&choice.tax===d.tax_ratio&&choice.profileKey===JSON.stringify(this.purchaseProfile(d,item))&&this.catalogVisible(d)&&this.buyCapability(d,item);
  }
- canAfford(){const gold=this.world?.player?.gold;return Number.isInteger(gold)&&gold>=100&&gold<=4294967295}
+ affordableMax(choice){const gold=this.world?.player?.gold;return choice&&this.integer(gold)?Math.min(choice.profile.max_count,Math.floor(gold/choice.unit),Math.floor(4294967295/choice.unit)):0}
+ quantityReason(choice){
+  if(!choice||!this.integer(choice.quantity,65535)||choice.quantity<1||choice.quantity>choice.profile.max_count)return '请输入允许范围内的整数数量。';
+  if(choice.quantity*choice.unit>4294967295)return '购买总价超出允许范围。';
+  if(choice.quantity>this.affordableMax(choice))return '余额不足或尚未同步。';
+  return '';
+ }
  chooseBuy(choice){
-  this.paint();if(this.locked()||!this.choiceValid(choice)||!this.canAfford())return;
+  this.paint();if(this.locked()||!this.choiceValid(choice)||this.quantityReason(choice))return;
   this.choice=choice;this.purchaseNote='';this.paint();
+ }
+ changeQuantity(value){
+  if(!this.choiceValid(this.choice)||this.locked())return;
+  this.choice.quantityText=String(value);this.choice.quantity=/^[0-9]+$/.test(this.choice.quantityText)?Number(this.choice.quantityText):NaN;this.paintPurchase();
  }
  cancelBuy(){if(!this.choice||this.purchaseLocked())return;this.choice=null;this.purchaseNote='已取消选择，未发送购买请求。';this.paint()}
  async confirmBuy(){
   this.paint();const choice=this.choice;
-  if(!this.choiceValid(choice)||this.locked()||!this.canAfford())return;
+  if(!this.choiceValid(choice)||this.locked()||this.quantityReason(choice))return;
   const c=this.context(),version=this.buyVersion,request_id=crypto.randomUUID(),token={request_id},d=this.flow.catalog;
   this.buyFlight=token;this.buyRequest=request_id;this.buyUncertain=true;this.purchaseNote='已发送购买请求，等待服务器背包与金币双证确认；发送后不能撤销。';this.paint();
   // Catalog close/replacement invalidates selection, not the result of an already sent purchase.
@@ -127,7 +162,9 @@ class ShopUI {
    try{await this.v.live.refresh()}catch(error){if(current())this.purchaseNote='购买结果未明，权威状态刷新未完成；不会自动重发购买。'}
   };
   try{
-   const result=await this.v.live.post('/api/shop/buy-one',{epoch:c.epoch,request_id,npc_key:choice.npc.key,expected_resource:d.resource,revision:choice.revision,slot:choice.slot,expected:{kind:2,resource:806,base_price:100,tax_ratio:100,quantity:1,total:choice.total}});
+   const expected={kind:2,resource:choice.item,base_price:choice.unit,tax_ratio:choice.tax,quantity:choice.quantity,total:choice.quantity*choice.unit};
+   if(!choice.profile.legacy)expected.profile_id=choice.profile.profile_id;
+   const result=await this.v.live.post(choice.profile.legacy?'/api/shop/buy-one':'/api/shop/buy',{epoch:c.epoch,request_id,npc_key:choice.npc.key,expected_resource:d.resource,revision:choice.revision,slot:choice.slot,expected});
    if(!current())return;
    if(result?.status==='unconfirmed')await unknown();
    else {this.choice=null;this.buyUncertain=true;this.purchaseNote='购买请求已提交，等待服务器背包与金币双证确认。'}
@@ -140,12 +177,15 @@ class ShopUI {
  paintPurchase(){
   if(this.choice&&!this.choiceValid(this.choice))this.choice=null;
   const $=this.$,choice=this.choice,op=this.purchase;
-  const messages={pending:'购买待确认：等待服务器背包与金币双证。',confirmed:'服务器已确认购买1件，背包与金币已同步。',conflict:'购买结果冲突；等待权威状态恢复，不会自动重发。',unconfirmed:'购买未完整确认；等待权威状态恢复，不会自动重发。'};
-  $('shop-purchase-status').textContent=this.purchaseNote||(op?(op.prior_session?'上次购买记录：':'')+messages[op.status]:'');
+  const messages={pending:'购买待确认：等待服务器背包与金币双证。',confirmed:'服务器已确认购买，背包与金币已同步。',conflict:'购买结果冲突；等待权威状态恢复，不会自动重发。',unconfirmed:'购买未完整确认；等待权威状态恢复，不会自动重发。'};
+  const detail=op?`${this.itemName(op.item)} · 数量${op.quantity} · 单价${op.kind==='shop_buy_one'?op.total_price:op.unit_price} GP · 总价${op.total_price} GP。`:'';
+  $('shop-purchase-status').textContent=this.purchaseNote||(op?(op.prior_session?'上次购买记录：':'')+messages[op.status]+detail:'');
   $('shop-confirmation').hidden=!choice||this.purchaseLocked();
-  const name=root.GAME_CATALOG?.items?.[806]?.name||'未知物品 806';
-  $('shop-confirmation-detail').textContent=choice?`${name} · 数量1 · 费用${choice.total} GP · 买入不使用。`:'';
-  $('shop-buy-confirm').disabled=!choice||this.locked()||!this.canAfford();
+  const reason=choice?this.quantityReason(choice):'',total=choice&&this.integer(choice.quantity,65535)&&choice.quantity>0?choice.quantity*choice.unit:null;
+  $('shop-confirmation-detail').textContent=choice?`${this.itemName(choice.item)} · 数量${Number.isInteger(choice.quantity)?choice.quantity:'待填写'} · 单价${choice.unit} GP · 费用${total===null?'待填写':total} GP · 买入不使用。`:'';
+  const quantity=$('shop-buy-quantity');quantity.value=choice?.quantityText||'';quantity.min='1';quantity.max=String(choice?this.affordableMax(choice):0);quantity.disabled=!choice||this.locked()||choice.profile.max_count===1;
+  $('shop-quantity-status').textContent=choice?`按余额与商品上限最多可选${this.affordableMax(choice)}件；商品单次数量上限${choice.profile.max_count}。${reason}`:'';
+  $('shop-buy-confirm').disabled=!choice||this.locked()||!!reason;
   $('shop-buy-cancel').disabled=!choice||this.purchaseLocked();
  }
  paint(){
@@ -164,8 +204,8 @@ class ShopUI {
   }
   $('shop-list').value=this.selected?.key||'';$('shop-list').disabled=!ready||this.locked();
   $('shop-open').disabled=!ready||this.locked()||!this.selected||!this.supported(selected);
-  const buyEnabled=this.capabilities[66]?.buy_one;
-  $('shop-coverage').textContent=buyEnabled?'仅已核验目录中的806可选择购买1件；买入不使用。':'靠近已核验的商人后查看商品；当前只开放目录，尚不能购买。';
+  const buyEnabled=Object.values(this.capabilities).some(cap=>Object.hasOwn(cap,'purchase_profiles')?Object.keys(cap.purchase_profiles||{}).length:cap.buy_one);
+  $('shop-coverage').textContent=buyEnabled?'选择已开放的普通商品与数量，确认后等待服务器背包与金币结果；买入不使用。':'靠近已核验的商人后查看商品；当前只开放目录，尚不能购买。';
   const d=this.flow.catalog,hidden=active&&(this.hidden.has(active.request_id)||this.invalid.has(active.request_id)||this.flow.pending?.closed);
   const show=ready&&d&&d.request_id===active?.request_id&&!hidden&&this.matches(d);
   $('shop-catalog').hidden=!show;
@@ -177,10 +217,11 @@ class ShopUI {
    row.textContent=`${name} · 基础价格：${item.base_price}`;
    if(this.buyCapability(d,item)){
     const button=document.createElement('button'),label=document.createElement('span');
-    label.textContent=row.textContent;button.type='button';button.textContent='选择1件';button.disabled=this.locked()||!this.canAfford();
-    const choice=this.bindChoice(d,item);button.onclick=()=>this.chooseBuy(choice);row.replaceChildren(label,button);
-    if(!this.canAfford()){const reason=document.createElement('span');reason.textContent='余额不足或尚未同步';row.replaceChildren(label,button,reason)}
-   }
+    const choice=this.bindChoice(d,item);
+    label.textContent=row.textContent;button.type='button';button.textContent='选择购买';button.disabled=this.locked()||!!this.quantityReason(choice);
+    button.onclick=()=>this.chooseBuy(choice);row.replaceChildren(label,button);
+    if(this.quantityReason(choice)){const reason=document.createElement('span');reason.textContent=this.quantityReason(choice);row.replaceChildren(label,button,reason)}
+   }else row.textContent+=` · ${this.buyReason(d,item)}`;
    return row;
   }):[];
   if(show&&!rows.length){const row=document.createElement('div');row.textContent='服务器返回空目录。';rows.push(row)}

@@ -30,6 +30,18 @@ function buyFixture(){
  f.operation=(status,id=f.calls.find(c=>c.path==='/api/shop/buy-one')?.body.request_id||'snapshot-buy',extra={})=>f.ui.event({type:'shop_operation',operation:{kind:'shop_buy_one',item:806,quantity:1,total_price:100,slot:13,status,request_id:id,epoch:f.live.epoch,...extra}});
  return f;
 }
+// Synthetic stacking capability exercises the generic contract; it is NOT a production approval for 3704.
+function ordinaryFixture(){
+ const f=fixture(),w=world(),caps=capabilities();
+ caps[90].purchase_profiles={'3704':{profile_id:'TEST-ONLY-stack-v1',item:3704,max_count:20,generation:'ordinary-zero-v1'}};
+ w.player.gold=10000;w.inventory={pocket:{2:{slot:2,item:3704,count:3,option:0,option_level:0,duration:0,synergy:0,synergy_level:0}}};
+ const d={...catalog('ordinary-catalog',[{slot:3,kind:2,resource:3704,base_price:125},{slot:8,kind:2,resource:3704,base_price:200}]),tax_ratio:100};
+ f.ui.sync({world:w,shop_capabilities:caps,shop_session:{...empty(),catalog:d}});f.select();
+ f.choose=(index=0)=>f.node('items').children[index].children.find(n=>n.tag==='button').onclick();
+ f.quantity=value=>f.node('buy-quantity').oninput({target:{value:String(value)}});
+ f.operation=(status,id=f.calls.find(c=>c.path==='/api/shop/buy')?.body.request_id||'snapshot-ordinary',extra={})=>f.ui.event({type:'shop_operation',operation:{kind:'shop_purchase',item:3704,quantity:4,unit_price:125,total_price:500,profile_id:'TEST-ONLY-stack-v1',slot:3,status,request_id:id,epoch:f.live.epoch,...extra}});
+ return f;
+}
 const rejected=()=>Object.assign(Error('范围不足'),{serverRejected:true});
 let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS '+name)}
 (async()=>{
@@ -42,7 +54,7 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
   const before=JSON.stringify(d);f.event({...empty(),catalog:d},{request_id:'uuid-1',status:'received'});
   assert.equal(f.node('catalog').hidden,false);assert.match(f.node('meta').textContent,/税率（服务器原值）：50/);
   const rows=f.node('items').children.map(n=>n.textContent);
-  assert.match(rows[0],/HP药水 · 基础价格：10000/);assert.match(rows[1],/未知物品 4294967295.*4294967295$/);assert.match(rows[2],/未知类型 255/);assert.doesNotMatch(rows[2],/HP药水/);assert.equal(JSON.stringify(d),before);
+  assert.match(rows[0],/HP药水 · 基础价格：10000/);assert.match(rows[1],/未知物品 4294967295.*4294967295/);assert.match(rows[2],/未知类型 255/);assert.doesNotMatch(rows[2],/HP药水/);assert.equal(JSON.stringify(d),before);
   assert.doesNotMatch(f.node('meta').textContent+rows.join(' '),/mode|revision|base_price|tax_ratio|kind|resource/);
   assert.match(rows[2],/未知类型 255 · 资源 3704/);
   d.items=[];f.ui.paint();assert.equal(f.node('items').children[0].textContent,'服务器返回空目录。');
@@ -273,6 +285,87 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
    fail?f.calls[0].reject(rejected()):f.calls[0].resolve({status:'unconfirmed'});await old;
    assert.equal(f.ui.buyFlight.request_id,id);assert.equal(f.ui.buyRequest,id);assert.equal(f.ui.purchaseLocked(),true);assert.equal(f.refreshes,0);f.operation('confirmed',id);f.calls[1].reject(rejected());await next;assert.equal(f.ui.purchase.status,'confirmed');assert.equal(f.ui.purchaseLocked(),false);
   }
+ });
+ await check('ordinary stack selection, quantity edits and cancel are local; exact row quote submits once',async()=>{
+  for(const [index,slot,price] of [[0,3,125],[1,8,200]]){
+   const f=ordinaryFixture(),before=JSON.stringify(f.ui.world);f.choose(index);f.quantity(4);
+   assert.equal(f.node('buy-quantity').disabled,false);assert.equal(f.node('buy-quantity').max,'20');
+   assert.match(f.node('confirmation-detail').textContent,new RegExp(`HP药水.*数量4.*单价${price} GP.*费用${price*4} GP`));
+   assert.equal(f.calls.length,0);f.ui.cancelBuy();assert.equal(f.calls.length,0);assert.equal(f.node('confirmation').hidden,true);
+   f.choose(index);f.quantity(4);const p=f.ui.confirmBuy();await f.ui.confirmBuy();f.quantity(5);
+   assert.equal(f.calls.length,1);assert.equal(f.calls[0].path,'/api/shop/buy');
+   assert.deepEqual(JSON.parse(JSON.stringify(f.calls[0].body)),{epoch:9,request_id:'uuid-1',npc_key:'5:7',expected_resource:90,revision:1,slot,expected:{kind:2,resource:3704,base_price:price,tax_ratio:100,quantity:4,total:price*4,profile_id:'TEST-ONLY-stack-v1'}});
+   f.calls[0].resolve({status:'pending'});await p;assert.equal(JSON.stringify(f.ui.world),before);assert.equal(f.ui.purchaseLocked(),true);
+  }
+ });
+ await check('ordinary quantities reject blanks, fractions, signs, exponents, overflow and excess without POST',async()=>{
+  for(const q of ['',0,-1,'1.5','1e1','+1',' 1',21,65536,'999999999999999999999',true,'NaN']){
+   const f=ordinaryFixture();f.choose();f.quantity(q);assert.equal(f.node('buy-confirm').disabled,true,String(q));await f.ui.confirmBuy();assert.equal(f.calls.length,0);
+  }
+  for(const gold of [499,null,undefined,-1,4294967296]){
+   const f=ordinaryFixture();f.choose();f.quantity(4);f.ui.world.player.gold=gold;f.ui.paint();assert.equal(f.node('buy-confirm').disabled,true);await f.ui.confirmBuy();assert.equal(f.calls.length,0);
+  }
+  const f=ordinaryFixture();f.ui.flow.catalog.items[0].base_price=2147483648;f.ui.world.player.gold=4294967295;f.ui.paint();f.choose();f.quantity(2);
+  assert.equal(f.node('buy-quantity').max,'1');assert.match(f.node('quantity-status').textContent,/总价超出/);await f.ui.confirmBuy();assert.equal(f.calls.length,0);
+ });
+ await check('ordinary valid u16 boundary and exact affordability use integer quantities and row prices',async()=>{
+  const f=ordinaryFixture();f.ui.capabilities[90].purchase_profiles[3704].max_count=65535;f.ui.flow.catalog.items[0].base_price=1;f.ui.world.player.gold=65535;f.ui.paint();f.choose();f.quantity(65535);
+  assert.equal(f.node('buy-quantity').max,'65535');assert.equal(f.node('buy-confirm').disabled,false);const p=f.ui.confirmBuy();assert.equal(f.calls[0].body.expected.quantity,65535);assert.equal(f.calls[0].body.expected.total,65535);f.calls[0].reject(rejected());await p;
+  const g=ordinaryFixture();g.ui.world.player.gold=499;g.ui.paint();g.choose();assert.equal(g.node('buy-quantity').max,'3');g.quantity(3);assert.equal(g.node('buy-confirm').disabled,false);g.quantity(4);assert.equal(g.node('buy-confirm').disabled,true);assert.equal(g.calls.length,0);
+ });
+ await check('generic profiles take precedence over legacy fallback and unknown terms explain why unavailable',async()=>{
+  for(const profiles of [{},null,{'806':{profile_id:'bad',item:806,max_count:1,generation:'unknown'}}]){
+   const f=buyFixture();f.ui.capabilities[66].purchase_profiles=profiles;f.ui.paint();assert.equal(f.node('items').children[0].children.length,0);assert.match(f.node('items').children[0].textContent,/尚未开放购买/);
+  }
+  for(const mutate of [f=>f.ui.flow.catalog.tax_ratio=99,f=>f.ui.flow.catalog.items[0].base_price=0,f=>f.ui.flow.catalog.items[0].base_price=4294967296,f=>f.ui.flow.catalog.items[0].kind=1,f=>f.ui.capabilities[90].purchase_profiles[3704].max_count=65536,f=>f.ui.capabilities[90].purchase_profiles[3704].max_count=true,f=>f.ui.capabilities[90].purchase_profiles[3704].item=806]){
+   const f=ordinaryFixture();mutate(f);f.ui.paint();assert.equal(f.node('items').children[0].children.length,0);assert.match(f.node('items').children[0].textContent,/尚未开放购买/);await f.ui.confirmBuy();assert.equal(f.calls.length,0);
+  }
+  const f=buyFixture();f.ui.capabilities[66].purchase_profiles={'806':{profile_id:'ordinary-806-v1',item:806,max_count:1,generation:'ordinary-zero-v1'}};f.ui.flow.catalog.items[0].base_price=101;f.ui.paint();f.choose();assert.equal(f.node('buy-quantity').disabled,true);
+  const p=f.ui.confirmBuy();assert.equal(f.calls[0].path,'/api/shop/buy');assert.equal(f.calls[0].body.expected.total,101);assert.equal(f.calls[0].body.expected.profile_id,'ordinary-806-v1');f.calls[0].resolve({status:'pending'});await p;
+ });
+ await check('ordinary selection invalidates on profile, catalog, row, epoch, world or NPC change',async()=>{
+  for(const mutate of [f=>f.ui.capabilities[90].purchase_profiles[3704].profile_id='changed',f=>f.ui.capabilities[90].purchase_profiles[3704].max_count=19,f=>f.ui.flow.catalog={...f.ui.flow.catalog},f=>f.ui.flow.catalog.request_id='changed',f=>f.ui.flow.catalog.revision++,f=>f.ui.flow.catalog.items[0].base_price++,f=>f.ui.flow.catalog.tax_ratio=99,f=>f.live.epoch++,f=>f.ui.world={...f.ui.world},f=>f.ui.world.entities['5:7']={...f.ui.world.entities['5:7']},f=>f.ui.world.map='111']){
+   const f=ordinaryFixture();f.choose();f.quantity(4);mutate(f);f.ui.paint();assert.equal(f.node('confirmation').hidden,true);await f.ui.confirmBuy();assert.equal(f.calls.length,0);
+  }
+  const f=ordinaryFixture(),old=f.node('items').children[0].children[1];f.ui.capabilities[90].purchase_profiles[3704].profile_id='new';old.onclick();assert.equal(f.ui.choice,null);
+ });
+ await check('ordinary terminal SSE defeats late HTTP and never changes assets locally',async()=>{
+  for(const status of ['confirmed','conflict','unconfirmed'])for(const response of ['pending','unknown','reject']){
+   const f=ordinaryFixture(),before=JSON.stringify(f.ui.world);f.choose();f.quantity(4);const p=f.ui.confirmBuy();f.operation('pending');f.operation(status);const note=f.node('purchase-status').textContent;
+   response==='reject'?f.calls[0].reject(rejected()):f.calls[0].resolve({status:response==='unknown'?'unconfirmed':'pending'});await p;
+   assert.equal(f.node('purchase-status').textContent,note);assert.match(note,/HP药水.*数量4.*单价125 GP.*总价500 GP/);assert.equal(f.refreshes,0);assert.equal(JSON.stringify(f.ui.world),before);f.operation('pending');assert.equal(f.node('purchase-status').textContent,note);
+  }
+ });
+ await check('ordinary unknown or disconnected recovery only refreshes and retains historical evidence',async()=>{
+  for(const pending of [true,false]){
+   const f=ordinaryFixture();f.choose();f.quantity(4);const p=f.ui.confirmBuy();if(pending)f.operation('pending');f.calls[0].reject(Error('network'));await p;
+   assert.equal(f.refreshes,1);await f.ui.confirmBuy();await f.ui.open();assert.equal(f.calls.length,1);assert.match(f.node('purchase-status').textContent,/不会自动重发/);
+  }
+  const f=ordinaryFixture();f.choose();f.quantity(4);const p=f.ui.confirmBuy();f.operation('pending');f.ui.event({type:'phase',phase:'offline'});
+  const op={...f.ui.purchase};assert.equal(op.status,'unconfirmed');assert.equal(op.prior_session,true);const fresh=ordinaryFixture();fresh.ui.world.shop_operation=op;
+  f.live.epoch++;f.ui.sync({world:fresh.ui.world,shop_capabilities:fresh.ui.capabilities,shop_session:fresh.ui.flow});const note=f.node('purchase-status').textContent;
+  assert.match(note,/上次购买记录.*未完整确认.*HP药水.*数量4/);f.calls[0].resolve({status:'confirmed'});await p;assert.equal(f.node('purchase-status').textContent,note);assert.equal(f.calls.length,1);assert.equal(f.refreshes,0);
+  f.operation('confirmed',op.request_id,{epoch:op.epoch,prior_session:true});assert.equal(f.node('purchase-status').textContent,note);
+ });
+ await check('ordinary same-epoch replacement and closed catalog keep purchase ownership separate',async()=>{
+  for(const response of ['reject','unknown']){
+   const f=ordinaryFixture();f.choose();f.quantity(4);const old=f.ui.confirmBuy();f.ui.sync({world:f.ui.world,shop_capabilities:f.ui.capabilities,shop_session:{...empty(),catalog:{...f.ui.flow.catalog,request_id:'new'}}});f.choose(1);f.quantity(3);const next=f.ui.confirmBuy(),id=f.calls[1].body.request_id;
+   response==='reject'?f.calls[0].reject(rejected()):f.calls[0].resolve({status:'unconfirmed'});await old;assert.equal(f.ui.buyFlight.request_id,id);assert.equal(f.refreshes,0);f.operation('confirmed',id,{quantity:3,unit_price:200,total_price:600});f.calls[1].resolve({status:'pending'});await next;
+  }
+  const f=ordinaryFixture();f.choose();f.quantity(4);const p=f.ui.confirmBuy(),closing=f.ui.close();f.event(empty(),{request_id:'ordinary-catalog',status:'closed'});f.calls[1].resolve({});await closing;
+  f.operation('confirmed');f.calls[0].reject(Error('late'));await p;assert.equal(f.node('catalog').hidden,true);assert.match(f.node('purchase-status').textContent,/已确认购买.*数量4/);assert.deepEqual(f.calls.map(c=>c.path),['/api/shop/buy','/api/shop/close']);
+ });
+ await check('ordinary explicit rejection preserves quantity and subsequent explicit confirmation uses new UUID',async()=>{
+  const f=ordinaryFixture();f.choose();f.quantity(4);const p=f.ui.confirmBuy();f.calls[0].reject(rejected());await p;assert.equal(f.node('buy-quantity').value,'4');assert.equal(f.node('confirmation').hidden,false);assert.equal(f.refreshes,0);
+  const next=f.ui.confirmBuy();assert.notEqual(f.calls[0].body.request_id,f.calls[1].body.request_id);assert.equal(f.calls[1].body.expected.quantity,4);f.calls[1].reject(rejected());await next;
+ });
+ await check('new and historical receipts display without present-day profile approval; malformed totals cannot unlock',async()=>{
+  const f=ordinaryFixture();f.operation('confirmed','history',{prior_session:true,epoch:2});const op={...f.ui.purchase};f.ui.sync({world:{...f.ui.world,shop_operation:op},shop_capabilities:{},shop_session:empty()});assert.match(f.node('purchase-status').textContent,/上次购买记录.*已确认购买.*数量4.*总价500/);assert.equal(f.calls.length,0);
+  const g=buyFixture();g.operation('confirmed','old',{prior_session:true,epoch:2});assert.match(g.node('purchase-status').textContent,/上次购买记录.*原名染色药.*数量1.*总价100/);
+  const h=ordinaryFixture();h.choose();h.quantity(4);const p=h.ui.confirmBuy();for(const extra of [{total_price:501},{quantity:0},{quantity:65536},{unit_price:0},{profile_id:''},{item:-1}]){h.operation('confirmed',undefined,extra);assert.equal(h.ui.purchase,null);assert.equal(h.ui.purchaseLocked(),true)}h.operation('confirmed');h.calls[0].resolve({status:'pending'});await p;
+ });
+ await check('ordinary quantity control exists in actual shop DOM with integer bounds and accessible help',async()=>{
+  const html=fs.readFileSync(__dirname+'/../../web/index.html','utf8');assert.match(html,/<input id="shop-buy-quantity" type="number" min="1" max="1" step="1" inputmode="numeric" aria-describedby="shop-quantity-status" disabled>/);assert.match(html,/<p id="shop-quantity-status" role="status"><\/p>/);assert.match(html,/<button id="shop-buy-confirm" disabled>确认购买<\/button>/);
  });
  console.log(`Shop UI: ${groups} offline behavioral groups passed; no game/network calls`);
 })().catch(e=>{console.error(e);process.exitCode=1});
