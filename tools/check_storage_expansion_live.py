@@ -122,7 +122,10 @@ def npc_target(state, near=False):
     n = rows[0]
     require(type(n.get('id')) is int and 0 <= n['id'] < 64 and n.get('key') == f"5:{n['id']}"
         and n.get('cell') == [134,137] and n.get('status') != 1, 'Actual configured NPC89 differs')
-    require(state.get('storage_capabilities', {}).get('89') == dict(open=True,map='111',item_ids=[5904]), 'Storage policy differs')
+    # Opening/expanding this warehouse does not depend on transfer item profiles.
+    # Actual contents, quote and exact debit are validated separately below.
+    cap=state.get('storage_capabilities', {}).get('89')
+    require(type(cap) is dict and cap.get('open') is True and cap.get('map')=='111', 'Storage policy differs')
     if near:
         rows = [m for m in state['latest'] if m.get('slot') == 0]
         require(len(rows) == 1, 'One current own motion required')

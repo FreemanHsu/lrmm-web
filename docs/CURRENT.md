@@ -29,3 +29,5 @@ arlen1707 slot0：最新120，111/[144,127]、lv200、GP4169224835；20bag/11equ
 每里程碑核验子任务停写、完整binary补丁等价、无未保存独有成果，必要证据与verified bundle先归档再清临时树/分支/附件；保留main、主集成、活跃/待验收/用户成果。T489/T493/T494/T495四树/临时分支/附件已清，完整patch等价与verified bundle见evidence/t489-498-worktree-cleanup.json；保留main/主集成和新活跃T499。整体其它系统范围见FEATURES，未完成不移出目标。
 
 活跃T499：树/Users/jun/.codex/worktrees/t499/lrmm-web，branch codex/t499-storage-stack-browser，base6223ed8，仅三个新driver/test/task文件，离线准备slot2正常Chrome四次数量存取(2存/3追加/1取/4全取)，无购买/消耗。T500仅只读离线复核生产整合，无文件归属和实服权。root正在执行默认无联网回归var/t496-default-regression.log；结束前不称通过。
+
+运行更新：root自有正常网关PID68705/tool session3867，cwd主库、loaded source672008e，98 gateway文件冻结var/t499-gateway-owner.json；实际GET offline121/无角色，正常cap包含8115。未登录/转移。T500有限独审无阻断。默认首轮4094 Python中14失败定位旧扩容driver5904-only cap假设，root已修实际不必要依赖，63相关专项通过；待完整回归二轮，原失败日志保留。

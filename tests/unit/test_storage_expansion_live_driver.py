@@ -158,6 +158,14 @@ class StorageExpansionTests(unittest.TestCase):
         f=online()['storage_session'];f['state']['item_details']['0']['option']=1
         with self.assertRaises(d.helper.HarnessFailure):d.catalog(f,40,details=True)
 
+    def test_expansion_requires_open_map_policy_not_unrelated_transfer_profile(self):
+        state=online()
+        state['storage_capabilities']['89']=dict(open=True,map='111',item_ids=[5904,8115],stack_limits={'8115':999})
+        self.assertEqual(d.npc_target(state,True)['resource'],89)
+        for cap in (None,{},dict(open=False,map='111'),dict(open=1,map='111'),dict(open=True,map='057')):
+            bad=d.copy(state);bad['storage_capabilities']['89']=cap
+            with self.assertRaises(d.helper.HarnessFailure):d.npc_target(bad,True)
+
     def test_exact_current_quote_purchase_body_and_sufficient_current_gold(self):
         s=online();n=d.npc_target(s,True);i=intent(s);d.request(s,d.PURCHASE,i,n)
         for kind in ('old_price','old_state','low_gold','wrong_body','missing_details','wrong_revision'):
