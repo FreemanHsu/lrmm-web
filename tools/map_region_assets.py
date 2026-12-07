@@ -54,7 +54,7 @@ def parse_tail(data, width, height, *, offset):
         region_count=41, background_byte=0, background_offset=offset+411, suffix_bytes=0)
 
 
-def static_label(data):
+def decode_static_sct(data):
     require(type(data) is bytes and len(data) == 6238 and sha(data) == SCT_SHA256,
             'SCT source identity mismatch')
     table_raw = (Path(__file__).resolve().parents[1]/'gateway/cipher-table.json').read_bytes()
@@ -64,6 +64,11 @@ def static_label(data):
     plain = bytes(v ^ table[511-2*(i & 255)] ^ table[247] ^ table[500]
                   for i, v in enumerate(data))
     require(sha(plain) == SCT_PLAIN_SHA256, 'SCT decoded identity mismatch')
+    return plain
+
+
+def static_label(data):
+    plain = decode_static_sct(data)
     lines = plain.splitlines(keepends=True)
     require(len(lines) >= 146 and lines[145] == SCT_ROW and
             plain[4317:4343] == SCT_ROW and

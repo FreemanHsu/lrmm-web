@@ -8,6 +8,7 @@ from ina_enabled_projection import PROFILE, load_map_ina, validate_profile
 from map_object_assets import decode_map_an, map_texture, static_bounds_texture
 import map_initial_reference as initial_reference
 import map_region_assets as region_assets
+import map_registered_regions as registered_regions
 
 
 def xsr_resource(name):
@@ -91,7 +92,8 @@ def preview_positions(m, spec):
     return dict(spawn=[x, y], pet_spawn=[x-1, y], preview=dict(policy))
 
 def build(map_id='057', output_dir=None, *, ina_profile=None, reference_profile=None, region_profile=None):
-    region_assets.validate_profile(region_profile, map_id=map_id, ina_profile=ina_profile,
+    region_export = registered_regions if region_profile == registered_regions.PROFILE else region_assets
+    region_export.validate_profile(region_profile, map_id=map_id, ina_profile=ina_profile,
                                    reference_profile=reference_profile)
     validate_profile(ina_profile)
     initial_reference.validate_profile(reference_profile)
@@ -105,7 +107,7 @@ def build(map_id='057', output_dir=None, *, ina_profile=None, reference_profile=
     folder.mkdir(parents=True,exist_ok=True)
     prefix='' if map_id=='057' else f'maps/{map_id}/'
     path = ROOT/'map'/f'{map_id}.xmp'; map_data = path.read_bytes(); m = parse_map(map_data)
-    regions = region_assets.prepare(map_id, map_data, m,
+    regions = region_export.prepare(map_id, map_data, m,
         lambda relative: (ROOT/relative).read_bytes(), profile=region_profile)
     references = initial_reference.prepare(map_id, map_data, m,
         lambda relative: (ROOT/relative).read_bytes(), profile=reference_profile)
@@ -207,8 +209,10 @@ def build(map_id='057', output_dir=None, *, ina_profile=None, reference_profile=
                                'A* / no corner cutting and pet route planning remain preview policies; integer stepping recovered, runtime speed budgets not calibrated'])
     if regions:
         report['region_metadata'] = regions
-        report['unparsed_tail_bytes'] = 0
+        report['unparsed_tail_bytes'] = regions['tail']['suffix_bytes']
         report['limitations'].append('Region export covers geometry and static label only; dynamic EE updates and complete collision are not implemented; background rendering is unverified')
+        if regions['tail']['suffix_bytes']:
+            report['limitations'].append('Opaque bytes after the region table/background byte are preserved without interpretation')
     if projections:
         report['ina_projections'] = projections
     if references:
@@ -221,5 +225,5 @@ def build(map_id='057', output_dir=None, *, ina_profile=None, reference_profile=
 
 if __name__ == '__main__':
     import argparse
-    parser=argparse.ArgumentParser();parser.add_argument('--map',default='057',choices=MAPS);parser.add_argument('--output-dir');parser.add_argument('--ina-profile', choices=[PROFILE]);parser.add_argument('--reference-profile', choices=[initial_reference.PROFILE]);parser.add_argument('--region-profile', choices=[region_assets.PROFILE]);args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--map',default='057',choices=MAPS);parser.add_argument('--output-dir');parser.add_argument('--ina-profile', choices=[PROFILE]);parser.add_argument('--reference-profile', choices=[initial_reference.PROFILE]);parser.add_argument('--region-profile', choices=[region_assets.PROFILE,registered_regions.PROFILE]);args=parser.parse_args()
     build(args.map, output_dir=args.output_dir, ina_profile=args.ina_profile, reference_profile=args.reference_profile, region_profile=args.region_profile)

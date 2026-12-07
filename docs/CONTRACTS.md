@@ -258,3 +258,10 @@ ina_enabled_projection.load_map_ina默认strict，仅name ob138且显式profile 
 生产 gateway/map_regions.py 已集成569c3ee。parse_region_update严格完整bytes/4..5598/精确count，保留未知mode/op/opaque诊断；frozen输入重验。RegionGrid复制资源，x-major，原有序重复矩形逐格访问次数压缩，跨record保持顺序；apply先验证后原子提交，不做body去重。snapshot只含channel0/三个primary/原u16属性，无flags或导航结论。root29unit及最大包/65536格/255重叠精确比较通过；不是动态会话或实服碰撞验收。
 
 T320次计数按对应switch非0才in回绕/out减0；switch关掉不清残留次计数，再开启不扫描实体。查询primary OR secondary，switch本身不等于阻挡。kind3注册/坐标setter/逐帧/移除有独立out/in调用；NPC6A/6B等完整生命周期映射尚未闭合。后续收包适配必须按原实际调用顺序和context/rx一次应用；SSE仅替换当前投影，不枚举实体重新累加。原176 label0仅静态初始化事实，不代表完整碰撞或EE同步完成。
+
+
+## T322 可选176区域资源
+build_world.build(region_profile=None)默认无新读取/字段。唯一xmp176-regions-static-label-v1只精确字符串176、不可混INA/reference；完整XMP/SCT/cipher/plain/tail SHA及字段验证。world.region_metadata schema1包含原41有序五字段矩形、static_label0、source_sha256、tail及独立decoder_provenance，scope仅geometry_and_static_label。XMP/SCT各只读一次，报告复用已消费hash；不注册176。root3原资源检查及四图20产物baseline比较通过，尚无动态EE/完整碰撞/进入条件验收。
+
+
+T326新可选profile registered-map-regions-static-label-v1仅现有四图057/111/112/130，独立固定manifest SHA核完整XMP/SCT行。区域数5/3/8/6，static_label均0，原顺序/重复保留。057背景位置byte9只记录；108B opaque suffix以hex/SHA保留，report unparsed_tail_bytes=108；其它三图0。默认与旧176 profile产物严格不变，未改共享cache/导航。新profile与INA/reference混用拒绝，不把未知tail或源版本放宽接纳。

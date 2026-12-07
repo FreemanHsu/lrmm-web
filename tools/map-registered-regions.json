@@ -1,0 +1,94 @@
+{
+  "maps": {
+    "057": {
+      "background_byte": 9,
+      "bytes": 366213,
+      "header_flag": 3,
+      "height": 256,
+      "name_count": 25,
+      "object_count": 1116,
+      "region_count": 5,
+      "sct_row": {
+        "hex": "353709c2edbcaac0fbcbfe0934363109353635093130310930093009300d0a",
+        "line": 41,
+        "offset": 1228
+      },
+      "second_set": 3,
+      "sha256": "8d964d7ecbf035e6b6a21e9a315651bdd3f583c90d714c74da4427c1c11d7076",
+      "suffix_bytes": 108,
+      "suffix_sha256": "6e6e7cf9ca2d14962ad572467262dd59324fbff9742f0d714f30bc829ada6bf6",
+      "tail_offset": 366053,
+      "tail_sha256": "b23e43ac941a9274cfe236680fa225fa2f205f51dcb9bed1c8b76576662818d1",
+      "tile_set": 2,
+      "width": 256
+    },
+    "111": {
+      "background_byte": 0,
+      "bytes": 358975,
+      "header_flag": 0,
+      "height": 256,
+      "name_count": 46,
+      "object_count": 897,
+      "region_count": 3,
+      "sct_row": {
+        "hex": "31313109b2bcc2f50939300932353509380930093009300d0a",
+        "line": 86,
+        "offset": 2513
+      },
+      "second_set": 0,
+      "sha256": "1379048beba7012b73763738d78d15cd41c95b00e3d2dc78f3c6c7401707cc76",
+      "suffix_bytes": 0,
+      "suffix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tail_offset": 358943,
+      "tail_sha256": "bb63f6f6b8ec692cc0b6fa2c5848a982f1df3604fb540ebf2eb2a0f18fe97a7d",
+      "tile_set": 7,
+      "width": 256
+    },
+    "112": {
+      "background_byte": 0,
+      "bytes": 362539,
+      "header_flag": 0,
+      "height": 256,
+      "name_count": 17,
+      "object_count": 1014,
+      "region_count": 8,
+      "sct_row": {
+        "hex": "31313209cff3d1c0baa3b0b6093137380932343109380930093009300d0a",
+        "line": 87,
+        "offset": 2538
+      },
+      "second_set": 0,
+      "sha256": "a2bcd3b33481c67d5be04ddc68978436fbc660917467170822ffb3e0f617907d",
+      "suffix_bytes": 0,
+      "suffix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tail_offset": 362457,
+      "tail_sha256": "9f52f04c70d0dcaa41a441035a6531fa006f85f28a90048767d58c20b9ef1099",
+      "tile_set": 12,
+      "width": 256
+    },
+    "130": {
+      "background_byte": 0,
+      "bytes": 344143,
+      "header_flag": 0,
+      "height": 256,
+      "name_count": 33,
+      "object_count": 466,
+      "region_count": 6,
+      "sct_row": {
+        "hex": "31333009d0c2cad6c7f80930093009310930093009300d0a",
+        "line": 105,
+        "offset": 3071
+      },
+      "second_set": 0,
+      "sha256": "3bb94fc3b4762ecd5024292709b76bbb6b938a96d3054b7449d3d6d2de4330e8",
+      "suffix_bytes": 0,
+      "suffix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tail_offset": 344081,
+      "tail_sha256": "048d4930861fcd998756de9493ab6d58d8ccd689b95b6950aca57a827e4326ed",
+      "tile_set": 6,
+      "width": 256
+    }
+  },
+  "schema": 1,
+  "scope": "registered-map-region-prefix-only"
+}

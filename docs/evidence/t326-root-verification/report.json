@@ -1,0 +1,30 @@
+{
+  "base_commit": "714887f",
+  "original_176_regression": {
+    "count": 3,
+    "report_sha256": "cbfdc9f66e3641013ce881cae09a8fdbbb5c9fd5dbdcf14750e2b176c22f88c6",
+    "seconds": 13.39
+  },
+  "original_assets": {
+    "count": 1,
+    "default_output_count_unchanged": 20,
+    "maps": 4,
+    "original_sources": 167,
+    "seconds": 22.507,
+    "sources_unchanged": true
+  },
+  "scope": "optional export only, no deployed cache, gateway, browser or live game change",
+  "source_sha256": {
+    "tests/assets/test_map_registered_regions.py": "fc927f4346d2c935e147797becd0737680577fcc508ed373594da4eabc8c0504",
+    "tests/fixtures/registered-map-regions/evidence.json": "8c0bface5c1d763f5cf7b4955e218c348255d7af8d0e4d7c4c14b7128ea4c3ff",
+    "tests/unit/test_map_registered_regions.py": "a4ded4393ad163b19825a7830c90116dfe771edc5fd94f8dd8a362991a23d68e",
+    "tools/build_world.py": "600608512ce4ae3a1030af33adffbe2c63c05c953bd2dc2e9629dd50ee6675aa",
+    "tools/map-registered-regions.json": "f0960f08f6a836a7c26f3499c4c1ae4ca7af16748f863d23eea3716af2266603",
+    "tools/map_region_assets.py": "38520b653efdbbecb8556ad0e6ffd16a618f39f09d118d59e166418ee6172259",
+    "tools/map_registered_regions.py": "694aca020830717c5f69423ddbc9161b76128c13a88353edcf496d47b1aba579"
+  },
+  "unit": {
+    "count": 62,
+    "seconds": 0.929
+  }
+}

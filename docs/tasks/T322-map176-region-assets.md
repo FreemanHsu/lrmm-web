@@ -86,4 +86,7 @@ LRMM_CONFIG="$PWD/var/t322/config-must-not-exist.json" \
 
 ## 未验证范围
 
-未注册176、未改变页面或 gateway、未接动态EE、未实现完整碰撞/实体叠加/背景绘制，未验证真实区域同步结束边界、当前服务器配置、出生点/出口、可达性、Windows或浏览器。静态标签0不表示无阻挡或无动态区域。T320指出 T319“EE后发送54 00”表述过度：原 handler 只证实构造后调用451910，真实发送未证实；本任务不添加任何自动动作。T321实际整合验证由 root 单独安排。本分支本地提交后停写，等待 root 审查。
+未注册176、未改变页面或 gateway、未接动态EE、未实现完整碰撞/实体叠加/背景绘制，未验证真实区域同步结束边界、当前服务器配置、出生点/出口、可达性、Windows或浏览器。静态标签0不表示无阻挡或无动态区域。T320指出 T319“EE后发送54 00”表述过度：T320主审已确认原 handler 构造后调用451910清长度，未入发送队列；本任务不添加任何自动动作。T321实际整合验证由 root 单独安排。本分支本地提交后停写，等待 root 审查。
+
+## 主 agent 验收
+主库集成714887f；root逐读模块/接线/8unit/3assets测试，独立55相关unit/0.861秒、3原资源assets/13.011秒通过。171原源前后相同；root重建四图20产物与agent baseline实际文件逐字节SHA一致，并核baseline构建器精确等于git6b0f2e1源blob。baseline运行由agent执行，root不冒充自行运行旧构建器。归档evidence/t322-root-verification/assets.json与report.json，明确离线范围。

@@ -1,0 +1,53 @@
+{
+  "baseline_builder_matches_git_blob": true,
+  "baseline_outputs": {
+    "057": {
+      "ground-atlas.png": "d07585d5992aa892f2e4e9fd3797baf91be52cc3e09ceae5aaadd948ad672371",
+      "objects-atlas.png": "d7ac5370acfbb30e5ec10ab047c3c782392410c3d083dae517c8c097f3f2b4c9",
+      "world-data.js": "3ae99c76f400a6c45aa96c5f4bc42db12b3f4ee3d9e9770137206a56e7f35099",
+      "world-validation.json": "9abdcacb139291a73a7dfe48381e3b162efae69cdc65bd18507893a412622038",
+      "world.json": "35115855f3ada449b23e122ab2ccf696e8b5a5ea2c7c51bbe2e9ad5963ba9b6c"
+    },
+    "111": {
+      "ground-atlas.png": "529d51fac6d0accd3728b4065d3e19c6490e01a0e43ef7f4c9c209db21ec1901",
+      "objects-atlas.png": "2fa01553efc02496d7c55e61dac63286a339956eb76fc33c955201d93a1b5921",
+      "world-data.js": "3c82565bf7d323c824b113106d97ad31e6860f0f2ba4d0f67ce67e4ae3ba26f6",
+      "world-validation.json": "e0b50bcd2ae9a97216bc481766b0da486eae4ba8277ccc707f9bd38f67980d16",
+      "world.json": "52461b644b0801f7e9d87057bce3e6dc6052b760141e151e4d71571c65c17efa"
+    },
+    "112": {
+      "ground-atlas.png": "f913f296bf3bb8f82472df1d7effa84bac1e79678f39676a57c42be3d156faa5",
+      "objects-atlas.png": "0563ea0148855fc49c08c331b51a0a2724ffb0cb571f175315edbaf15a8e7a32",
+      "world-data.js": "06e0dc1027ab5931738eda56525e6888a4091b2734028b967f5e9216ea5ab198",
+      "world-validation.json": "306bc0e2917e2c9e2208603da435faa6073a976af95330d451e7a0b2d51020db",
+      "world.json": "ad59d8fd760d900e92af03d9e536452183a7c915ed26a5834bde3361e3f89e48"
+    },
+    "130": {
+      "ground-atlas.png": "91bc017782d7d3955c80a302d29c0fe6bdb7a59989ad7cc3b8b28640e4468e82",
+      "objects-atlas.png": "666be0faed2773bbc16d8b358bd12338a0a259198251e9f27971fa7619f116e3",
+      "world-data.js": "56cea457c33a7db27c1efa464ec3feac7bb349a2f6b69351b6b81caa8a19cfbc",
+      "world-validation.json": "145c22cc38d8049369cbe91a74c2ae9c713c95febb769093ebf650acbbfe7d5a",
+      "world.json": "afa416965c22c50468142254d45af3e4ae88dbb3519631f4eb41b6d8701e3a3e"
+    }
+  },
+  "code_baseline": "714887f346d3d22e568703015dbed81812f5c2ab",
+  "default_baseline": "6b0f2e1",
+  "root_assets": {
+    "count": 3,
+    "elapsed_seconds": 13.011,
+    "report_sha256": "cbfdc9f66e3641013ce881cae09a8fdbbb5c9fd5dbdcf14750e2b176c22f88c6"
+  },
+  "root_rebuilt_registered_outputs_equal_agent_baseline": 20,
+  "root_related_unit": {
+    "count": 55,
+    "elapsed_seconds": 0.861
+  },
+  "scope": "offline original-resource rebuild; baseline build performed by agent, actual outputs and baseline builder bytes independently checked by root; no browser/Windows/live/registration",
+  "source_sha256": {
+    "gateway/map_regions.py": "2a9c524cae71347a74f7865ed9d65b0d131a7f6395443ea634166f52a38dc71f",
+    "tests/assets/test_map_region_assets.py": "a36822ed336ca35772c5b1a02b35f68982ac424fcfd35b22646521a8700ecb8b",
+    "tests/unit/test_map_region_assets.py": "ff1e646007297bbbc3dfae0187f5a7061065a75aaa5f1b9c158c68dd1b3859a5",
+    "tools/build_world.py": "53ef505a634c9f87fc170a8d0c0ca04d9f42f628399366f09f84b8e1eae9de7f",
+    "tools/map_region_assets.py": "26cc4c586ee11cb129b2873a5a69f674e278aba67e2446227f3d56b89c8b772c"
+  }
+}

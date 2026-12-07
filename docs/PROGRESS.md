@@ -289,3 +289,7 @@ T310-01实际只读SQL通过，工具4ef010c/loaded ccb2f2c：九SELECT/20离线
 T319已主审：原1707 EE格式/初始post69发送路径/176 SCT标签0与精确计数、signed16边界确认；原5源26窗复验一致，evidence/t319-root-original.json。尚未接生产EE。T307–319本批默认2636Python/64.937秒和全部配置JS退出0，无资源跳过；T308-02与T310-01正常重登及选定SQL证据均已归档，真实操作结束。
 
 T320主审18unit及原4源36新窗/3常量/20复用窗通过，明确更正T319：EE构造5400后清局部长度，实际没有发送。NPC/区域共享主计数、次计数switch残留规则确认；证据evidence/t320-root-original.json。T321纯区域引擎已集成569c3ee、root29unit通过，尚未接会话/导航/实服。
+
+T322可选176区域元数据已集成714887f，root55相关unit/3原资源assets通过；41有序矩形、static_label0、原171源不变、四正式图20产物与核验baseline字节一致。evidence/t322-root-verification；未注册176或开放动态导航。下一批T323统一计数原语、T324 NPC实际调用映射、T325独立资源→引擎审查已在714887f隔离工作树启动。
+
+T320–322默认2691 Python/70.421秒+全部配置JS通过，无资源跳过。root T326补现有四图可选区域资源输入：62相关unit/四图原资源1assets/旧176三assets通过；167源不变，四图默认20产物与baseline相同。057108B opaque尾完整保留，尚未独审/部署或接实服；evidence/t326-root-verification。
