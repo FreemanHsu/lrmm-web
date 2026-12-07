@@ -50,3 +50,5 @@
 正常学习和单项SP分配已验：source e5539d7/loaded6ac6e91，实际NPC5:30/resource267原菜单1→53→72→82→121，201预览取消零发送再唯一确认；46/BE/49及匹配A7，GP12000→9000、skill1 level0；I面板3SP取消零发送再唯一48、47/46确认level1/allocated3/SP2。epoch76独立重登所选完整资产与成长保存，旧两角色完整02不变。六图root已查看，各212源/72HTTP哈希已复核，T438独审无阻断。[主核验](evidence/t436-root-verification.json)。这是正常路径子里程碑，未决断线、SQL、完整技能范围不冒充完成。
 
 3520 Python及全部默认Node/地图/轨迹、T435实际Chrome159合成9组、T437会话独审已有证据复用。T432/433/434/435/436五套任务树/临时分支/附件已清理：完整binary补丁等价、干净无独有未保存成果，32份ignored产物逐字归档，五分支bundle验证通过。[清理证据](evidence/t431-worktree-cleanup.json)。保留main/current和活跃T439。T438/T440只读任务已停写；T440确认回避术为主动持续效果，后续接MP/99/45开始结束，不能借自疗HP确认。T439独立任务树基线41b1f35，仅实现一次1SP未决断线恢复探针；agent无实服权，root待交付后调度。
+
+T441独立树2b6b2f0实现45与完整66效果快照纯codec/状态；T442同基线实现skill1/lv1固定只读配置工具，均无实服权。root先落SelfEvasion三证纯确认7项离线通过，未接生产或开放施放。T439待交付；真实gateway仍loaded6ac6e91/offline77，查询需先用其fresh离线前态，Probe执行前再协调停机。

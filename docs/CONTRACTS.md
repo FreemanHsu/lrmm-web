@@ -415,3 +415,11 @@ operation与post-entry捕获journal对象及身份，所有异步发送/计时/�
 - 新 `gateway/skill_learning_session.py` 的 `SkillLearningSession(SkillAllocationSession)` 负责生命周期/共享门禁，`_skill_learning_profile(skill)`默认None供root覆盖；`skill_learning_action(obj)`、`skill_learning_view()`、`observe_skill_learning_dialog(result=None)`、`observe_skill_learning(body,t)`、`check_skill_learning_continuity()`。现有init/reset/invalidate_shop_purchase重写调用super；既有role owner/技能/背包/宠物完整屏障复用，纯意图RX floor使用skill_rx_seq。root在Standalone类、publish_dialog、packet接线、state/API/SSE处集成。
 - 独立 `web/skill-learning-ui.js` 暴露 `SkillLearningUI(view)`：sync(state)、event(e)、clear()、canPreview(dialog)、preview(dialog)、busy getter。正常NPC201分支只打开预览；预览不POST、取消零POST、确认发送一次、服务端收据先HTTP后到不能被迟错覆盖；旧epoch/旧candidate禁止发送，新epoch history仅观测。HTML所需id由UI任务记录，root接工具栏、npc-ui、live-connection、世界共享锁/事件。客户端不预测GP、SP或技能。
 - root唯一实服权；agent仅隔离代码/合成测试，不读配置凭据或真实journal、不联网、不碰缓存/进程/主库公共文件。子交付为待验收；真实多菜单、学习、SP分配和恢复/保存均后续root调度。用户已允许测试服任意虚拟资产使用，不反复审批。
+
+## T440–442 回避术self接入中的接口
+
+原版skill1/lv1为主动持续效果，当前生产尚未开放施放。T441独立codec `skill_effects(body)` → {kind,entity,action,effects:[{skill,effect}]}，严格完整45，action0开始/1结束，原client按effect槽顺序替换/删除（结束不比较skill）；完整66尾count+(skill,effect)列表为恢复全量依据。只有完整66可标complete；45不是全量，无服务器剩余时间不做本地权威到期。root拥有entry/standalone/web接线。
+
+root纯 `SelfEvasion(request_id,entity_id,barrier,*,mp,cost,effect)` 使用内部可信配置参数，strict skill1/lv1/self；`observe_stats`当前本人MP精确减cost，`observe_alarm`匹配99成功，`observe_effect`同owner45开始含当前effect/skill1，三证齐才confirmed，不要求HP更新。任一缺失未决，新66不能补旧确认；余额异常/已见成功后矛盾回复conflict，尚未核完整拒绝profile时保留unconfirmed，不假退款或重发。public含expected MP/cost/effect和三观察标志，不含私有身份；序号必须由实际写锁send barrier给定。当前纯模型离线通过但不代表已开放或实服验收。
+
+T442固定只读查询仅skill1/lv1参数和该property，静态候选7MP/3000ms持续/5000ms共享冷却不先写为运行配置。T439仅一次1SP未决恢复，使用独立无监听Probe、同角色自动重连、root独占且先停自有旧gateway；不与配置查询或新正常cast实服并行。

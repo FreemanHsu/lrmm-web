@@ -1,0 +1,114 @@
+"""Pure skill1/level1 self-cast evidence; no transport, timers or world writes.
+
+The session supplies an internal verified cost/effect profile and observations
+strictly after its actual send barrier. Snapshot recovery cannot complete this
+old receipt. HP is unrelated; success needs MP, matching 99 and effect-start45.
+"""
+from copy import deepcopy
+
+
+def integer(value, low, high):
+    return type(value) is int and low <= value <= high
+
+
+class SelfEvasion:
+    def __init__(self, request_id, entity_id, barrier, *, mp, cost, effect):
+        if (not isinstance(request_id, str) or not 1 <= len(request_id) <= 80
+                or not all(c.isascii() and (c.isalnum() or c in '-_') for c in request_id)
+                or not integer(entity_id, 0, 1023) or not integer(barrier, 0, 2**63-1)
+                or not integer(mp, 0, 65535) or not integer(cost, 1, 65535)
+                or cost > mp or not integer(effect, 0, 255)):
+            raise ValueError('Invalid self evasion intent')
+        self.request_id = request_id
+        self.entity_id = entity_id
+        self.barrier = barrier
+        self.mp = mp
+        self.cost = cost
+        self.effect = effect
+        self.status = 'pending'
+        self.mp_observed = False
+        self.success_observed = False
+        self.effect_observed = False
+        self.raw_result = None
+
+    def public(self):
+        result = dict(kind='self_evasion', request_id=self.request_id, skill=1, level=1,
+            target='self', status=self.status, expected=dict(mp=self.mp, cost=self.cost, effect=self.effect),
+            mp_observed=self.mp_observed, success_observed=self.success_observed, effect_observed=self.effect_observed)
+        if self.raw_result is not None:
+            result['raw_result'] = self.raw_result
+        return deepcopy(result)
+
+    def _accept(self, sequence):
+        if self.status != 'pending':
+            return False
+        if not integer(sequence, 0, 2**63-1):
+            raise ValueError('Invalid receive sequence')
+        return sequence > self.barrier
+
+    def _result(self):
+        if self.status == 'pending' and self.mp_observed and self.success_observed and self.effect_observed:
+            self.status = 'confirmed'
+        return None if self.status == 'pending' else self.status
+
+    def observe_stats(self, values, sequence):
+        if not self._accept(sequence):
+            return self._result()
+        if type(values) is not dict or any(not integer(k, 0, 13) or not integer(v, 0, 65535) for k, v in values.items()):
+            raise ValueError('Invalid own stats')
+        if 11 in values:
+            value = values[11]
+            if value == self.mp-self.cost:
+                self.mp_observed = True
+            elif value != self.mp or self.mp_observed:
+                self.status = 'conflict'
+        return self._result()
+
+    def observe_alarm(self, alarm, sequence):
+        if not self._accept(sequence):
+            return self._result()
+        bounds = dict(caster_kind=(0,3), target_kind=(0,4), target_id=(0,1023), skill=(1,31), raw_result=(0,255))
+        if type(alarm) is not dict or any(not integer(alarm.get(k), *b) for k, b in bounds.items()):
+            raise ValueError('Invalid skill alarm')
+        if (alarm['caster_kind'],alarm['target_kind'],alarm['target_id'],alarm['skill']) != (3,3,self.entity_id,1):
+            return None
+        self.raw_result = alarm['raw_result']
+        if self.raw_result == 1:
+            self.success_observed = True
+        else:
+            # No fixed evasion rejection profile has yet been established.
+            # Unknown replies never imply a refund, safe retry or no effect.
+            self.status = 'conflict' if self.success_observed or self.mp_observed or self.effect_observed else 'unconfirmed'
+        return self._result()
+
+    def observe_effect(self, event, sequence):
+        if not self._accept(sequence):
+            return self._result()
+        if (type(event) is not dict or set(event) != {'kind','entity','action','effects'}
+                or not integer(event['kind'],0,255) or not integer(event['entity'],0,65535)
+                or not integer(event['action'],0,255) or type(event['effects']) is not list
+                or len(event['effects']) > 255
+                or any(type(row) is not dict or set(row) != {'skill','effect'}
+                    or not integer(row['skill'],0,255) or not integer(row['effect'],0,255) for row in event['effects'])):
+            raise ValueError('Invalid effect delta')
+        if event['kind'] != 3 or event['entity'] != self.entity_id:
+            return None
+        if event['action'] not in (0,1):
+            self.status = 'conflict'
+        elif event['action'] == 0:
+            # Original client applies same-slot rows in order. A later different
+            # skill in this same frame cannot establish our expected effect.
+            slots = {r['effect']:r['skill'] for r in event['effects']}
+            if self.effect in slots:
+                if slots[self.effect] == 1:
+                    self.effect_observed = True
+                else:
+                    self.status = 'conflict'
+        return self._result()
+
+    def finish(self, status):
+        if self.status == 'pending':
+            if status not in ('unconfirmed','conflict'):
+                raise ValueError('Invalid terminal status')
+            self.status = status
+        return self.status
