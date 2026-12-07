@@ -14,3 +14,7 @@
 首轮8项中1测试错误：原测试期望恢复后旧ID还能返回缓存；实际set_phase(reconnecting)失效owner context，既有入图门禁拒绝旧身份。检查owner_pet_current及现有召回恢复契约后改为要求拒绝并保留原unconfirmed收据、零重发；未改生产逻辑来凑通过。网关仍运行loaded8b7d068，此API磁盘接入不等于已部署。
 
 追加历史真实输入检查：从固定SHA T266-03 after_public提取6份原120B（starter-records.json），验证variant1/零装备槽均可离线准备0..5→空19，0→3不同resource交换也可准备；未生成响应、未发送请求、未声称当次资产或实服成功。test_pet_pocket_move_samples 1项通过，生命周期输入保持不变。
+
+## Root集成默认回归发现与修复
+
+var/t286-291-integrated-default-01.log记录2331Python/16失败，均为T289将共享锁提示统一后丢失“召唤”，旧召唤门禁断言不匹配。未删除或改松原测试。root改为按真实pending receipt.kind显示具体动作；首修只用动作名又触发19个通用“宠物操作”断言（var/t289-busy-message-regression-01.log），最终“请等待宠物操作（召唤／收回／口袋移动／交换）结果同步”同时保留一般类型与具体操作。77真实Standalone/会话离线测试2.176秒通过，var/t289-busy-message-regression-02.log。无协议或锁逻辑变更。随后默认2356Python/41.841秒及全部配置JS通过、无资源跳过，var/t286-293-integrated-default-02.log；T293后续UI更新另行复验。

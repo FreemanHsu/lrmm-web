@@ -8,6 +8,7 @@ const labels = {pending:'等待服务器完整确认{action}；发送后无法�
 class PetUI {
  constructor(view){
   this.v=view;this.world=null;this.selection=null;this.sending=false;this.flight=null;this.message='等待服务器同步';
+  this.receiptEpoch=null;this.superseded=new Set();
   this.el=id=>document.getElementById(id);
   this.el('pet-summon-source').onchange=()=>this.select();
   this.el('pet-summon-target').onchange=()=>this.select();
@@ -73,9 +74,11 @@ class PetUI {
   this.message=this.selection?'已选择宠物和空出战槽，请确认召唤。':'请选择可召唤的口袋宠物和空出战槽。';this.paint();
  }
  sync(state){
-  const flight=this.flight,keep=flight&&flight.epoch===this.v.live.epoch,old=this.world?.pet_operation;
+  const sameEpoch=this.receiptEpoch===this.v.live.epoch;
+  if(!sameEpoch){this.superseded.clear();this.receiptEpoch=this.v.live.epoch;}
+  const flight=this.flight,keep=flight&&flight.epoch===this.v.live.epoch,old=sameEpoch?this.world?.pet_operation:null;
   this.world=state?.world||null;this.selection=null;this.sending=!!keep;
-  if(keep&&this.world){
+  if(this.world&&(keep||(sameEpoch&&this.world.pet_operation))){
    const incoming=this.world.pet_operation;
    this.world.pet_operation=old?copy(old):null;
    if(incoming)this.apply(incoming);
@@ -83,7 +86,7 @@ class PetUI {
   if(!keep)this.flight=null;
   this.message='请选择宠物进行召唤、收回或口袋移动／交换。';this.paint();
  }
- clear(){this.world=null;this.selection=null;this.sending=false;this.flight=null;this.message='等待服务器同步';this.paint()}
+ clear(){this.world=null;this.selection=null;this.sending=false;this.flight=null;this.receiptEpoch=null;this.superseded.clear();this.message='等待服务器同步';this.paint()}
  event(e){
   if(e.type==='phase'&&e.phase!=='online'){this.selection=null;this.paint();return}
   if(e.type==='pet_operation'){
@@ -102,6 +105,9 @@ class PetUI {
   // Recall's first server receipt fixes its preview destination. Move metadata
   // is fixed at selection, including the target's generation (or empty null).
   const old=this.world.pet_operation,flight=this.flight,provisional=flight?.request_id===op.request_id&&!flight.receiptReceived;
+  // HTTP may finish A before its SSE arrives. Once B supersedes A, late A
+  // events/snapshots must not replace B, even after B's HTTP pending returns.
+  if(this.superseded.has(op.request_id))return false;
   if(flight?.request_id===op.request_id){
    if(flight.kind!==op.kind||flight.source.generation!==op.source_generation)return false;
    if(move?(flight.source.slot!==op.source_slot||flight.targetSlot!==op.target_slot||(flight.target?.generation??null)!==op.target_generation):(flight.active!==op.active_slot||(op.kind==='pet_summon'&&flight.pocket!==op.pocket_slot)))return false;
@@ -112,6 +118,7 @@ class PetUI {
    if(terminal.has(old.status)){this.finishFlight(old);return true;}
   }
   if(this.flight?.request_id===op.request_id)this.flight.receiptReceived=true;
+  if(old?.request_id&&old.request_id!==op.request_id)this.superseded.add(old.request_id);
   this.world.pet_operation=copy(op);this.finishFlight(op);return true;
  }
  finishFlight(op){
@@ -126,6 +133,7 @@ class PetUI {
   else body.active_slot=s.active;
   if(kind==='pet_summon')Object.assign(body,{pocket_slot:s.pocket,expected_target:null});
   const previousOperation=this.world.pet_operation||null;
+  if(previousOperation?.request_id)this.superseded.add(previousOperation.request_id);
   const pending={kind,request_id:id,source_generation:s.source.generation,epoch:s.epoch,status:'pending',...(move?{source_slot:s.source.slot,target_slot:s.targetSlot,target_generation:s.target?.generation??null}:{pocket_slot:s.pocket,active_slot:s.active})};
   let refreshStarted=false;
   s.request_id=id;s.receiptReceived=false;
@@ -134,6 +142,9 @@ class PetUI {
    const result=await this.v.live.post(move?'/api/pets/move':kind==='pet_recall'?'/api/pets/recall':'/api/pets/summon',body);
    if(!this.current(s))return;
    if(this.world.pet_operation?.request_id===id&&(result?.kind!==kind||result?.request_id!==id||!this.apply(result)))throw Error('Invalid pet operation receipt');
+   // A terminal HTTP receipt can clear flight before finally; update controls
+   // now as well as on SSE, without waiting for a duplicate server event.
+   this.paint();
   }catch(error){
    if(!this.current(s)||this.world.pet_operation?.request_id!==id||terminal.has(this.world.pet_operation.status))return;
    if(error.serverRejected){this.world.pet_operation=previousOperation;this.message='网关未提交'+actions[kind]+'：'+error.message}

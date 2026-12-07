@@ -48,7 +48,10 @@ class PetSummonSession:
 
     def check_pet_summon_idle(self):
         if self.pet_summon_pending is not None:
-            raise ValueError('请等待宠物操作结果同步；不要重复提交')
+            kind = self.pet_summon_pending['receipt']['result']['kind']
+            action = {'pet_summon': '召唤', 'pet_recall': '收回',
+                      'pet_pocket_move': '口袋移动／交换'}.get(kind, '操作')
+            raise ValueError(f'请等待宠物操作（{action}）结果同步；不要重复提交')
 
     def _publish_pet_summon(self, operation):
         if self.pet_summon_current(operation):

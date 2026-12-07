@@ -154,6 +154,27 @@ def main(argv=None):
                 page.evaluate("""async()=>{const h=__t210,b=h.requests.filter(r=>r.method==='POST')[3].body;h.settle(3,'confirmed');await Promise.resolve();await h.emit('pet_operation',{operation:h.receipt(b,'confirmed'),epoch:290});await h.emit('pet_operation',{operation:{...h.receipt(b,'confirmed'),epoch:291}},h.oldStream)}""")
                 check('!h.ui.world.pet_operation&&!h.ui.busy&&h.count()===4')
                 report['checks'].append('old epoch HTTP and old stream SSE leave new world untouched')
+                seed(292);choose();page.locator('#pet-move-confirm').click()
+                page.evaluate("""async()=>{const h=__t210,pets=structuredClone(h.ui.world.pets),row=pets['1:0'];
+                  await h.emit('pet_operation',{operation:h.receipt(h.requests.filter(r=>r.method==='POST')[4].body,'pending')});
+                  delete pets['1:0'];await h.owner(pets);
+                  row.slot=row.origin.slot=1;row.generation=100;
+                  row.record_hex=row.origin.record_hex='0101'+row.record_hex.slice(4);
+                  pets['1:1']=row;await h.owner(pets);h.settle(4,'confirmed');}""")
+                page.wait_for_function('!petUI.busy')
+                report['race_probe'] = page.evaluate('()=>({gate:petUI.gate(),ready:worldPreview.live.ready,sourceDisabled:document.getElementById("pet-move-source").disabled,selection:!!petUI.selection,operation:petUI.world.pet_operation})')
+                assert not report['race_probe']['gate'] and not report['race_probe']['sourceDisabled'], report['race_probe']
+                page.locator('#pet-move-source').select_option('19')
+                page.locator('#pet-move-target').select_option('2')
+                page.locator('#pet-move-confirm').click()
+                page.evaluate("""async()=>{const h=__t210,a=h.requests.filter(r=>r.method==='POST')[4].body;
+                  await h.emit('pet_operation',{operation:h.receipt(a,'confirmed')});h.settle(5,'pending');}""")
+                page.wait_for_function('!petUI.sending')
+                check("h.ui.busy&&h.ui.world.pet_operation.request_id===h.requests.filter(r=>r.method==='POST')[5].body.request_id&&inventoryTransferUI.locked()")
+                page.evaluate("async()=>{const h=__t210;await h.emit('pet_operation',{operation:h.receipt(h.requests.filter(r=>r.method==='POST')[4].body,'confirmed')})}")
+                check("h.ui.busy&&h.ui.world.pet_operation.status==='pending'&&h.count()===6")
+                capture('07-old-confirmed-sse-cannot-unlock-new-pending')
+                report['checks'].append('HTTP-confirmed A then new B pending: delayed A SSE cannot unlock B before or after B HTTP settles')
                 report['synthetic_results'] = page.evaluate('()=>({requests:__t210.requests,events:__t210.events,forbidden:__t210Forbidden,settled:__t210.settlers.every(s=>s.done)})')
                 assert report['synthetic_results']['settled']
                 assert not report['synthetic_results']['forbidden']

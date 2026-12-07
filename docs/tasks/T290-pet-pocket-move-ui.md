@@ -52,3 +52,11 @@ Chrome **159.0.8154.58**，7 场景、6 截图、4 内存 POST + 1 内存 GET，
 没有访问18800、真实网关、游戏服务、SQL、console、进程管理、账号凭据或运行journal；没有真实移动/交换/召唤/收回/复活/消费。页面级请求隔离不等于OS全网络审计。真实83、91→67/67→67、失败枚举/时效变化/断线恢复、保存重登、跨会话永久身份仍未验证。确认文案仅代表服务器通信确认，不表示数据库持久化。
 
 可审本地 commit 交 root 集成，不推送；交付后停止写入。
+
+## Root集成与实际浏览器复核
+
+隔离67f208a已审查并cherry为3e25802。单行index冲突人工保留T286地图脚本及T290面板。root01实际Chrome7场景/54静态响应、6图，源前后及实际响应bodySHA复核，report SHA8d31eaacf84f9ebf0c66388535cb81e1a6783b5dfb1e95811e750a9ad4992a37，evidence/t290-pet-pocket-move-browser-root01；不是最终T293修复后验证。
+
+T293独审发现A HTTP confirmed后B pending被迟到A SSE覆写、提前解锁；root按epoch退役旧request ID并保护快照。root02实际Chrome发现首修过度保留无未决HTTP时的空快照，已恢复原空快照语义；root03新场景进一步发现HTTP confirmed本身释放flight后finally不paint，root04明确gate为空但按钮disabled=true，属于生产刷新缺陷。root在成功HTTP处理后立即paint。失败报告分别保留evidence/t290-pet-pocket-move-browser-root02/03/04/report.json，不改写通过。
+
+最终root05实际Chrome159.0.8154.58 **8场景/7图/54静态响应**通过，包含正常owner移除和新目标投影后HTTP A confirmed→新B pending→迟到A SSE，在B HTTP返回前后都不能解除B共享锁。六内存POST/一GET，零真实业务网络、零pageerror/blocked/forbidden，全部promise已结算、浏览器关闭。root复算5源前后和54实际加载bodySHA，report SHA ac55885ef73e600884e19bf87ddc3184481998c2fab71f32fc75fc32f35fa52a，归档evidence/t290-pet-pocket-move-browser-root05；已目视第7图pending共锁。最终pet-ui SHA24e18380c9eb260378322ab4e35211503f43b5f09a3a4706484f32e0d8d0373d，harness SHA2b10be9ba3f89573f59823fcdfe53d51bf2a7324314fcea548e9e67b4ddd5d91。全程无实服、无83、无保存验收。

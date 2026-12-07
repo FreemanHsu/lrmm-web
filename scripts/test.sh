@@ -10,6 +10,7 @@ node tests/js/test_character_creation_ui.js
 node tests/js/test_character_selection_transport.js
 node tests/js/test_character_selection_review.js
 node tests/js/test_avatar.js
+node tests/js/test_map_object_renderer.js
 node tests/js/test_inventory_ui.js
 node tests/js/test_inventory_transfer_ui.js
 node tests/js/test_equipment_ui.js
@@ -30,6 +31,8 @@ node tests/js/test_pet_ui.js
 node tests/js/test_pet_ui_review.js
 node tests/js/test_pet_recall_ui.js
 node tests/js/test_pet_recall_review.js
+node tests/js/test_pet_pocket_move_ui.js
+node tests/js/test_pet_pocket_move_review.js
 node tests/js/test_entity_resource_namespace.js
 node tests/js/test_owner_pet_presentation.js
 node tests/js/test_owner_move_transport.js

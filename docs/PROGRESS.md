@@ -249,3 +249,9 @@ T281全228 XMP/138377对象引用清单已主审，22 unit与root全扫报告SHA
 T282正常收回UI已主审集成9d406b7：首空槽仅预览，4字段意图，与召唤共锁，完整收据才确认。root实际离线Chrome7场景/53静态SHA及默认2239 Python（39.396秒）+全部JS通过，无资源跳过。evidence/t282-pet-recall-browser-root01；没有实际8C/存档证据。T283/284继续处理地图名字与marked AN共性缺口，T285独审收回。
 
 T283原loader名字→十进制→type8 ob%03d.ina已接公共parser，228图全对象解析通过、原121图引用不变。T284四AN证实marked格式，纯容器已接audit，577容器通过/1缺失；73图178组特殊绘制仍待。T285独审发现终态被未结束HTTP锁住，root修复且7回归/原UI通过，Chrome七场景复验通过。默认2271 Python（40.830秒）+全部JS通过，无资源跳过；未操作实服或改资源缓存。
+
+T286固定四源marked地图对象已接生产构建和world绘制；root资源3项、Chrome32像素/4场景及57响应SHA通过，039/103仅独立输出未开放实服。T288原绘制分支与全图配置已核。T287/T289口袋移动确认/API及T290正常UI已集成，root Chrome7场景/54静态SHA通过，T291独审9项。尚无真实83/保存。初次完整默认2331Python中16失败均共享锁提示失去“召唤”，root按kind保留具体动作修复后77定向通过；完整回归待重跑，原失败日志保留。
+
+T293独审发现旧confirmed SSE覆盖新pending，root按epoch隔离已替代ID；实际Chrome又发现HTTP终态不重绘，root补即时paint。空快照首修回归已收窄，失败02–04保留，最终root05八场景/54响应SHA/七图通过，report SHAac55885ef73e600884e19bf87ddc3184481998c2fab71f32fc75fc32f35fa52a。独立JS17+相邻53通过。T292一次有限口袋移动工具25 mocks和T294独审7项通过，尚未发送真实83。
+
+最终本批默认2363Python（41.653秒）+全部配置JS通过，无资源跳过，var/t286-294-integrated-default-03.log。root预留T292唯一有限实服操作权；更新前03:47:02UTC实际原始GET仍offline13/transport.close12完整，PID75043主库回环18800归属核验，尚无新游戏请求。

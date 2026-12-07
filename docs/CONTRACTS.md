@@ -234,3 +234,9 @@ PetRecall已支持严格0..3开放槽，8C仅active槽，目的地由服务器�
 只有当前真实packet/revision0/stats_current/variant0或1/equipment_slots0..3双方可准备；派生记录或仅槽及自身/装备时效不同的双宠交换明确不支持。空目标必须实际91源→完整67目标，交换必须完整67源(原目标)→67目标(原源)，完整118非地址字节相等。当前所有duration参与成功核对但不能单独作为两宠区分量。失败枚举不判成功或显式rejected；原始源/目标代及整个lifecycle观察连续。时效合法变化可能保守conflict，不冒称失败。终态仅confirmed/conflict/unconfirmed；不重发、不回滚、不由重登补造确认。
 
 完整entry/角色存活/共享操作门禁和写前实际lifecycle全snapshot+world全rows相等由session保证。旧context回调不写新world；未知结果只自有连接恢复。UI尚待接入、真实83/拒绝/中断/保存未验，不能据离线确认矩阵称宠物管理已完成。
+
+## T290/T293正常口袋UI与跨请求收据顺序
+
+正常pet-move-panel使用同一个PetUI selection/flight/sending和world.pet_operation；只发T289精确六字段，原始双方行深拷贝，空目标null。完整packet variant0/1、0..3开放装备槽可选择，HP0可管理；不可归因时效交换禁用。取消未发选择不请求，发送后不撤销/补偿，结果以权威收据为准。
+
+同epoch维护被新操作替换的请求ID。新本地pending或新的合法外部收据替换旧请求后，旧ID的SSE及同epoch快照不能倒写新操作；该保护在HTTP pending已结束后仍有效。新epoch/明确clear重置此集合。未决HTTP下缺收据快照仍保留锁；无未决HTTP的空快照沿用原有空状态语义。HTTP终态和SSE终态都必须立即paint，不能等重复事件才更新按钮。不同kind/槽/代仍严格匹配，move没有明确rejected协议状态。这里只约束前端操作收据，不制造资产结果或永久宠物身份。
