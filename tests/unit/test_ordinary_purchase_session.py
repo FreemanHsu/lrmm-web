@@ -58,8 +58,8 @@ class OrdinarySession(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             await self.buy(dict(self.obj,expected=dict(self.obj['expected'],quantity=4,total=28)))
 
-    async def test_full_bag_can_add_to_first_fully_fitting_stack(self):
-        pocket={str(i):record(i,item=123) for i in range(80)}
+    async def test_native_checkout_with_empty_slot_adds_to_first_fully_fitting_stack(self):
+        pocket={str(i):record(i,item=123) for i in range(79)}
         pocket['0']=record(0,count=98)
         pocket['4']=record(4,count=95)
         pocket['7']=record(7,count=10)
@@ -69,6 +69,12 @@ class OrdinarySession(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.operation()['slot'],4)
         self.assertEqual(pocket['0']['count'],98)
         self.assertEqual(pocket['7']['count'],10)
+
+    async def test_native_single_row_checkout_refuses_full_bag_even_with_stack_capacity(self):
+        self.b.world['inventory']['pocket']={str(i):record(i,count=1) for i in range(80)}
+        with self.assertRaisesRegex(ValueError,'至少一个空背包槽'):await self.buy()
+        self.assertEqual(self.sent,[])
+        self.assertIsNone(self.b.shop_purchase_intent)
 
     async def test_partial_stacks_do_not_split_and_fall_back_to_first_empty(self):
         self.b.world['inventory']['pocket']={'0':record(0,count=98),'2':record(2,count=98)}

@@ -133,6 +133,8 @@ class ShopPurchaseSession:
    if g is None or g[0]!=self.epoch or g[1] is not self.client or g[2] is not w:raise ValueError('请等待当前会话的金币同步')
    quote=purchase_quote(profile,expected['quantity'],row['base_price'],p.get('gold'))
    if quote['total_price']!=expected['total']:raise ValueError('购买合计已变化，请重新选择')
+   # Native mode0 checkout48d2f0 requires empty slots >= cart rows, even for a merge.
+   if len(w['inventory']['pocket'])>=80:raise ValueError('购买前请保留至少一个空背包槽')
    op=OrdinaryPurchase(request_id,w['inventory']['pocket'],p.get('gold'),self.skill_rx_seq,
                        profile=profile,quantity=expected['quantity'],unit_price=row['base_price'])
    context=(self.epoch,self.client,w,self.client.zone,flow)

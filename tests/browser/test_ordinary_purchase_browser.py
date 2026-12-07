@@ -87,6 +87,11 @@ def main():
                 assert '服务器已确认购买' in page.locator('#shop-purchase-status').inner_text()
                 assert page.evaluate('assetString()')==initial
                 report['steps'].append('One exact synthetic quantity3 request; pending and terminal receipt do not mutate projected inventory or gold.')
+                page.evaluate('async()=>{await resetSynthetic()}');choose(0)
+                page.evaluate("()=>{shopUI.world.inventory.pocket=Object.fromEntries(Array.from({length:80},(_,slot)=>[String(slot),{slot,item:3704,count:1,option:0,option_level:0,duration:0,synergy:0,synergy_level:0}]));shopUI.paint()}")
+                assert page.locator('#shop-buy-confirm').is_disabled() and page.evaluate('syntheticPosts.length')==1
+                assert '至少一个空背包槽' in page.locator('#shop-quantity-status').inner_text()
+                report['steps'].append('Native one-row checkout: full synthetic80-slot pocket disables purchase even with merge capacity; zero additional command.')
                 page.evaluate("async()=>{await resetSynthetic();syntheticMode='unknown'}");choose(0);q.fill('2');page.locator('#shop-buy-confirm').click()
                 page.wait_for_function('syntheticRefreshes===1 && shopUI.buyFlight===null')
                 assert page.evaluate('syntheticPosts.length')==2 and page.evaluate('assetString()')==initial

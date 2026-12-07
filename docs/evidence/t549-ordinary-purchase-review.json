@@ -143,5 +143,66 @@
   "writes": [
     "docs/tasks/T549-ordinary-purchase-review.md",
     "docs/evidence/t549-ordinary-purchase-review.json"
+  ],
+  "addenda": [
+    {
+      "topic": "native_mode0_single_line_empty_slot_preflight",
+      "date": "2026-12-08",
+      "decision": "confirmed_applicable_single_line_requires_one_empty_slot",
+      "effective_review_scope": "Initial accept applies to server outcome model and existing nonstack806 production scope. Native player-entry parity needs an empty-slot preflight before enabling stack purchases; does not block catalog recovery.",
+      "finding": "282988b generic player purchase route can send from a full pocket if a stack fits, whereas archived native mode0 confirmation rejects before 9D when empty_slots < cart_line_count.",
+      "source_report_sha256": {
+        "docs/research/basic-shop.md": "d5f3f0f78b5c5b89fa494b215453dd0084288648eb56fa2293c07e2fc1b57e89",
+        "docs/research/ordinary-shop-ui.md": "a6588cd8eaf0f4b7358de8a228f17394dbf91fced0cf5d74fae61ad7d7d86e1c"
+      },
+      "original_source_sha256": {
+        "client": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
+        "client_asm": "baf6da4632682219be218b9c93bc0eec3509d4d57eb50c6ababb8c4647518f0e",
+        "npc_sct": "d7c22ff9e23de84093b99ac4404d26f987338f82de272eceede160294a208925"
+      },
+      "verified_archived_anchors": [
+        {
+          "address": "0048d29c",
+          "hex": "8b3d78729f0183ff040f87d3000000ff24bdfc2449008b35e4729f0133d23bf57e16b8400889008bce0fb758040faf1803d383c0144975f133c9b8dc1c8900eb038d490080380075014183c0183d5c2489007cf03bce7c7483ff03742a83ff0474253b15301a8900770fe8154cffff68b1010000e9d30c0000",
+          "sha256": "e7338d95f0b8478b248ad20be80bbf87e3ec013ee438b57fb80156612639b1ef",
+          "assembly": "0048d29c mov edi, dword ptr [0x19f7278]\n0048d2a2 cmp edi, 4\n0048d2a5 ja 0x48d37e\n0048d2ab jmp dword ptr [edi*4 + 0x4924fc]\n0048d2b2 mov esi, dword ptr [0x19f72e4]\n0048d2b8 xor edx, edx\n0048d2ba cmp esi, ebp\n0048d2bc jle 0x48d2d4\n0048d2be mov eax, 0x890840\n0048d2c3 mov ecx, esi\n0048d2c5 movzx ebx, word ptr [eax + 4]\n0048d2c9 imul ebx, dword ptr [eax]\n0048d2cc add edx, ebx\n0048d2ce add eax, 0x14\n0048d2d1 dec ecx\n0048d2d2 jne 0x48d2c5\n0048d2d4 xor ecx, ecx\n0048d2d6 mov eax, 0x891cdc\n0048d2db jmp 0x48d2e0\n0048d2dd lea ecx, [ecx]\n0048d2e0 cmp byte ptr [eax], 0\n0048d2e3 jne 0x48d2e6\n0048d2e5 inc ecx\n0048d2e6 add eax, 0x18\n0048d2e9 cmp eax, 0x89245c\n0048d2ee jl 0x48d2e0\n0048d2f0 cmp ecx, esi\n0048d2f2 jl 0x48d368\n0048d2f4 cmp edi, 3\n0048d2f7 je 0x48d323\n0048d2f9 cmp edi, 4\n0048d2fc je 0x48d323\n0048d2fe cmp edx, dword ptr [0x891a30]\n0048d304 ja 0x48d315\n0048d306 call 0x481f20\n0048d30b push 0x1b1\n0048d310 jmp 0x48dfe8\n",
+          "assembly_sha256": "e9d7bf3246d98831e7f1a5e9084a8a7934863d9752f88dc2ed56bf8470db53ca"
+        },
+        {
+          "address": "0048d349",
+          "hex": "6a01e8401efaff83c40850b9d0405d00e82255faff68b1010000e9800c000068000000ff6820ffffff68bd000000ebd0e8923effff68b1010000e9600c0000",
+          "sha256": "af4772ebb30bfe0af8266fb2b7c450c584be24e211065a4076c66789894dc0c7",
+          "assembly": "0048d349 push 1\n0048d34b call 0x42f190\n0048d350 add esp, 8\n0048d353 push eax\n0048d354 mov ecx, 0x5d40d0\n0048d359 call 0x432880\n0048d35e push 0x1b1\n0048d363 jmp 0x48dfe8\n0048d368 push 0xff000000\n0048d36d push 0xffffff20\n0048d372 push 0xbd\n0048d377 jmp 0x48d349\n0048d379 call 0x481210\n0048d37e push 0x1b1\n0048d383 jmp 0x48dfe8\n",
+          "assembly_sha256": "992c8a5925881fb2b391e423d898be05114b41457d0440a59c287a6582117b25"
+        },
+        {
+          "address": "004924fc",
+          "hex": "b2d24800",
+          "sha256": "9b7be89d0c21df1620573c1a31b97d88dad8a27a67f2e005ec14ff3809d5afb4",
+          "assembly": "",
+          "assembly_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "reasoning": [
+        "Mode0 table entry at4924fc is little-endian48d2b2, reached by mode-index dispatch48d2ab.",
+        "ESI is cart line count19f72e4; quantity only participates in price calculation.",
+        "ECX counts80 empty pocket slots at891cdc..89245c step0x18.",
+        "48d2f0 cmp ecx,esi /48d2f2 jl48d368 has no multi-line-only condition or stack-capacity exemption.",
+        "For one line, any legal quantity requires at least one empty slot.",
+        "Only passing preflight reaches48d306 call481f20; failure takes local message0xbd/hide branch."
+      ],
+      "recommended_limited_change": [
+        "UI single-line confirmation requires at least one empty slot from complete authoritative pocket.",
+        "Shared HTTP purchase entry rechecks empty slot under request_lock to prevent stale UI/direct-call bypass.",
+        "Keep pure OrdinaryPurchase server-capacity model and full-pocket merge evidence tests; use another fixture with an empty slot to test player-entry first-fitting-stack selection."
+      ],
+      "not_done": [
+        "No production or test edits.",
+        "No fresh disassembly or original executable access.",
+        "No suite rerun, live/network/SQL/browser activity.",
+        "No review or approval of T548 item3704 configuration."
+      ],
+      "relation_to_initial_verdict": "This addendum supersedes any implication that initial accept established full native UI interaction parity; it does not invalidate server allocation/double-evidence checks."
+    }
   ]
 }

@@ -532,3 +532,5 @@ T527实际135：存入双证与真实storage2详情成功，取回67与详情除
 依据 research/ordinary-purchase-contract.md。trusted ordinary_purchase_profile(item) 返回隔离副本或None；806 profile_id ordinary-806-v1/max_count1。OrdinaryPurchase(request_id,pocket,gold,rx_seq,*,profile,quantity,unit_price)，public kind shop_purchase及 item/quantity/unit_price/total_price/profile_id/slot/proof/status。buy_request(npc,tax_ratio,catalog_slot,quantity) 编码单行9D；旧codec/模型兼容仅供历史调用。
 
 shop_capabilities[resource].purchase_profiles 为按item字符串索引的轻量可信profile：profile_id/item/max_count/generation。当前服务身份仍POLICY；任何实际目录kind2且可信profile、tax100/正baseprice均可选，不据caps虚构目录。/api/shop/buy 顶层保持epoch/request_id/npc_key/expected_resource/revision/slot/expected；expected增加profile_id，并有kind/resource/base_price/tax_ratio/quantity/total。旧/api/shop/buy-one仅接受原固定六项806预期结构，最终也走新严格模型。HTTP意图不是报价或确认；会话重新查profile/目录/完整资产，真实85+BE后像双证。旧shop_buy_one仅历史receipt兼容显示。新的模型严格首可容同ID堆/首空；旧允许任意空槽的合成测试需改成原规则正确槽并增加错误槽拒绝，不能仅改结果来掩盖失败。
+
+T551补充原版客户端前置条件：T075 mode0跳表→48d2b2、48d2f0空槽数≥购物车行数；单行必须至少1空槽，合堆不豁免。UI和公共HTTP锁内都拒绝满80槽，零9D；纯模型保留服务端可合堆结果验证。T542关于满袋可合堆只描述后端能力，不能作为玩家入口权限。

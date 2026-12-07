@@ -8,7 +8,7 @@ class Element {
 const capabilities=()=>({90:{open:true,map:'057',name:'普通道具商人'},66:{open:true,map:'111',name:'杂货商人'}});
 const empty=()=>({catalog:null,pending:null,uncertain:false});
 const npc=(resource=90)=>({key:'5:7',id:7,kind:5,resource,cell:[100,104]});
-const world=()=>({map:'057',entities:{'5:7':npc()},player:{gold:4172224935},skill_operation:null});
+const world=()=>({map:'057',entities:{'5:7':npc()},player:{gold:4172224935},skill_operation:null,inventory:{pocket:{},equipment:{}}});
 const catalog=(id='catalog-1',items=[{slot:0,kind:2,resource:3704,base_price:10000}])=>({npc:7,resource:90,mode:0,tax_ratio:50,items,revision:1,request_id:id});
 function fixture(){
  const nodes=new Map(),created=[],calls=[];let serial=0,refreshes=0;
@@ -24,7 +24,7 @@ function fixture(){
 const buyCap=()=>({item:806,quantity:1,base_price:100,tax_ratio:100,total:100});
 const buyCatalog=(id='buy-catalog')=>({...catalog(id,[{slot:0,kind:2,resource:806,base_price:100},{slot:13,kind:2,resource:806,base_price:100},{slot:14,kind:2,resource:807,base_price:100}]),resource:66,tax_ratio:100});
 function buyFixture(){
- const f=fixture(),w=world(),caps=capabilities();w.map='111';w.entities['5:7']=npc(66);w.inventory=[{slot:2,item:123,count:1}];caps[66].buy_one=buyCap();
+ const f=fixture(),w=world(),caps=capabilities();w.map='111';w.entities['5:7']=npc(66);w.inventory={pocket:{2:{slot:2,item:123,count:1}},equipment:{}};caps[66].buy_one=buyCap();
  f.win.GAME_CATALOG.items[806]={name:'原名染色药'};f.ui.sync({world:w,shop_capabilities:caps,shop_session:{...empty(),catalog:buyCatalog()}});f.select();
  f.choose=(index=0)=>f.node('items').children[index].children.find(n=>n.tag==='button').onclick();
  f.operation=(status,id=f.calls.find(c=>c.path==='/api/shop/buy-one')?.body.request_id||'snapshot-buy',extra={})=>f.ui.event({type:'shop_operation',operation:{kind:'shop_buy_one',item:806,quantity:1,total_price:100,slot:13,status,request_id:id,epoch:f.live.epoch,...extra}});
@@ -285,6 +285,13 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
    fail?f.calls[0].reject(rejected()):f.calls[0].resolve({status:'unconfirmed'});await old;
    assert.equal(f.ui.buyFlight.request_id,id);assert.equal(f.ui.buyRequest,id);assert.equal(f.ui.purchaseLocked(),true);assert.equal(f.refreshes,0);f.operation('confirmed',id);f.calls[1].reject(rejected());await next;assert.equal(f.ui.purchase.status,'confirmed');assert.equal(f.ui.purchaseLocked(),false);
   }
+ });
+ await check('native one-row checkout requires an empty slot even when a stack fits',async()=>{
+  const f=ordinaryFixture();f.choose();f.quantity(2);
+  f.ui.world.inventory.pocket=Object.fromEntries(Array.from({length:80},(_,slot)=>[String(slot),{slot,item:3704,count:1}]));f.ui.paint();
+  assert.equal(f.node('buy-confirm').disabled,true);assert.match(f.node('quantity-status').textContent,/至少一个空背包槽/);await f.ui.confirmBuy();assert.equal(f.calls.length,0);
+  delete f.ui.world.inventory.pocket['79'];f.ui.paint();assert.equal(f.node('buy-confirm').disabled,false);
+  f.ui.world.inventory.pocket=[];f.ui.paint();assert.equal(f.node('buy-confirm').disabled,true);await f.ui.confirmBuy();assert.equal(f.calls.length,0);
  });
  await check('ordinary stack selection, quantity edits and cancel are local; exact row quote submits once',async()=>{
   for(const [index,slot,price] of [[0,3,125],[1,8,200]]){

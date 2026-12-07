@@ -134,8 +134,14 @@ class ShopUI {
   return !!choice&&this.current(choice)&&choice.world===this.world&&choice.map===this.world.map&&choice.serviceResource===d?.resource&&choice.npcKey===`5:${d?.npc}`&&choice.catalog===d&&choice.request_id===d?.request_id&&choice.revision===d?.revision&&choice.npc===this.world?.entities[`5:${d?.npc}`]&&choice.row===this.rowKey(item)&&choice.tax===d.tax_ratio&&choice.profileKey===JSON.stringify(this.purchaseProfile(d,item))&&this.catalogVisible(d)&&this.buyCapability(d,item);
  }
  affordableMax(choice){const gold=this.world?.player?.gold;return choice&&this.integer(gold)?Math.min(choice.profile.max_count,Math.floor(gold/choice.unit),Math.floor(4294967295/choice.unit)):0}
+ pocketReason(){
+  const pocket=this.world?.inventory?.pocket;
+  if(!pocket||typeof pocket!=='object'||Array.isArray(pocket)||Object.entries(pocket).some(([key,r])=>!r||!this.integer(r.slot,79)||String(r.slot)!==key))return '背包尚未完整同步。';
+  return Object.keys(pocket).length>=80?'购买前请保留至少一个空背包槽。':'';
+ }
  quantityReason(choice){
   if(!choice||!this.integer(choice.quantity,65535)||choice.quantity<1||choice.quantity>choice.profile.max_count)return '请输入允许范围内的整数数量。';
+  const pocketReason=this.pocketReason();if(pocketReason)return pocketReason;
   if(choice.quantity*choice.unit>4294967295)return '购买总价超出允许范围。';
   if(choice.quantity>this.affordableMax(choice))return '余额不足或尚未同步。';
   return '';
