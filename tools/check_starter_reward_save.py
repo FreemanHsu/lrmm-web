@@ -51,8 +51,11 @@ stage='connect'
 received=0
 logged_in=False
 logged_out=False
+echo_disabled=False
+echo_restored=False
 last_prompt='none'
 query_done=False
+query_command_sent=False
 query_exit_code=None
 sql_error_code=None
 shell=r'\[root@[^\r\n]+# '
@@ -87,30 +90,79 @@ def read_until(pattern,timeout=8):
         if re.search(pattern,text):return text
     raise ControlledFailure('console_timeout')
 def send(text):s.sendall((text+'\n').encode())
+# Bounds cover shell command bytes including the newline, never raw credentials.
+# A quoted 48-character fragment can expand; shorten it until the byte cap fits.
+MAX_COMMAND_BYTES=192
+MAX_FRAGMENT_CHARS=48
+def command(text):
+    if len((text+'\n').encode())>MAX_COMMAND_BYTES:
+        raise ControlledFailure('internal')
+    send(text)
+def confirmed(text,marker,deadline):
+    remaining=deadline-time.monotonic()
+    if remaining<=0:raise ControlledFailure('console_timeout')
+    command(text)
+    return read_until(r'(?m)^'+re.escape(marker)+r'\r?\n'+shell+r'\Z',remaining)
+def setup_values(values):
+    deadline=time.monotonic()+8
+    index=0
+    for variable,value in values:
+        # Names are fixed locally; payload bytes appear only in shlex literals.
+        offset=0
+        first=True
+        while offset<len(value):
+            count=min(MAX_FRAGMENT_CHARS,len(value)-offset)
+            marker='LRMM_SETUP:'+str(index)
+            prefix=variable+'='+('' if first else '"$'+variable+'"')
+            suffix=" && printf '\\n"+marker+"\\n'"
+            while count:
+                text=prefix+shlex.quote(value[offset:offset+count])+suffix
+                if len((text+'\n').encode())<=MAX_COMMAND_BYTES:break
+                count-=1
+            if not count:raise ControlledFailure('internal')
+            confirmed(text,marker,deadline)
+            offset+=count;index+=1;first=False
+    confirmed("LRMM_TTY=$(stty -g) && printf '\\nLRMM_TTY_SAVED\\n'",
+              'LRMM_TTY_SAVED',deadline)
+
 def failure(code):
     return {'read_only':True,'console_logged_out':logged_out,'diagnostic':{
         'stage':stage,'code':code,'console_logged_in':logged_in,
         'console_logged_out':logged_out,'received_bytes':received,
+        'console_echo_disabled':echo_disabled,'console_echo_restored':echo_restored,
         'last_prompt':last_prompt,'query_done':query_done,
+        'query_command_sent':query_command_sent,
         'query_exit_code':query_exit_code,'sql_error_code':sql_error_code}}
 try:
     s=socket.socket(socket.AF_UNIX);s.settimeout(.3)
     s.connect('/Users/jun/lrmm-1707/console.sock')
     stage='initial_prompt'
     send('')
-    prompt=read_until(r'login:|'+shell)
+    prompt=read_until(r'(?:login: |'+shell+r')\Z')
     if re.search(shell,prompt) or not re.search(r'login:\s*$',prompt):
         raise ControlledFailure('existing_console_refused')
     stage='password_prompt'
-    send(p['system_user']);read_until(r'Password:')
+    send(p['system_user']);read_until(r'Password: \Z')
     stage='login'
-    send(p['system_password']);read_until(shell);logged_in=True
+    send(p['system_password']);read_until(shell+r'\Z');logged_in=True
+    stage='sql_setup'
+    setup_values((('LRMM_Q',p['query']),('LRMM_U',p['db_user'])))
+    stage='credential_ready'
+    # Disable echo before announcing readiness. No password is sent until this
+    # standalone marker is received. The read and SET marker run only on success.
+    command("stty -echo && { printf '\\nLRMM_CREDENTIAL_READY\\n'; IFS= read -r MYSQL_PWD && export MYSQL_PWD && stty \"$LRMM_TTY\" && printf '\\nLRMM_CREDENTIAL_SET\\n'; }")
+    read_until(r'(?m)^LRMM_CREDENTIAL_READY\r?\n\Z',8)
+    echo_disabled=True
+    send(p['db_password'])
+    read_until(r'(?m)^LRMM_CREDENTIAL_SET\r?\n'+shell+r'\Z',8)
+    echo_restored=True
     stage='query'
-    command='read -s LRMM_DB_PASSWORD; export MYSQL_PWD="$LRMM_DB_PASSWORD"; mysql -u'+shlex.quote(p['db_user'])+' --batch --skip-column-names -e '+shlex.quote(p['query'])+'; LRMM_DB_STATUS=$?; unset MYSQL_PWD LRMM_DB_PASSWORD; printf "\\nLRMM_QUERY_DONE:%s\\n" "$LRMM_DB_STATUS"'
-    send(command);time.sleep(.3);send(p['db_password'])
-    output=read_until(r'(?m)^LRMM_QUERY_DONE:[0-9]+\r?\n'+shell,15)
+    # Consume dispatch before sendall: an exception may still have sent bytes.
+    query_command_sent=True
+    command("mysql -u\"$LRMM_U\" --batch --skip-column-names -e \"$LRMM_Q\"; LRMM_S=$?; unset MYSQL_PWD; printf '\\nLRMM_QUERY_DONE:%s\\n' \"$LRMM_S\"")
+    output=read_until(r'(?m)^LRMM_QUERY_DONE:[0-9]+\r?\n'+shell+r'\Z',15)
     stage='logout'
-    send('exit');read_until(r'login:\s*$');logged_out=True
+    send('exit');read_until(r'login: \Z');logged_out=True
     stage='query_result'
     if not query_done or query_exit_code!=0:raise ControlledFailure('query_failed')
     columns=[{'ordinal':int(a),'name':b} for a,b in re.findall(r'(?m)^([0-9]+)\tNPC_COL_([A-Za-z0-9_]+)\s*$',output)]
@@ -131,7 +183,7 @@ print(json.dumps(reply))
 '''
 
 DIAGNOSTIC_STAGES = {'connect', 'initial_prompt', 'password_prompt', 'login',
-                     'query', 'logout', 'query_result', 'transport'}
+                     'sql_setup', 'credential_ready', 'query', 'logout', 'query_result', 'transport'}
 DIAGNOSTIC_CODES = {'console_closed', 'console_limit', 'console_timeout',
     'existing_console_refused', 'query_failed', 'transport_error', 'internal',
     'ssh_timeout', 'ssh_failed', 'invalid_reply'}
@@ -140,19 +192,24 @@ DIAGNOSTIC_CODES = {'console_closed', 'console_limit', 'console_timeout',
 def checked_diagnostic(value):
     """Never archive arbitrary remote keys, strings, error text or output."""
     require(type(value) is dict and set(value) == {'stage', 'code', 'console_logged_in',
-        'console_logged_out', 'received_bytes', 'last_prompt', 'query_done',
+        'console_logged_out', 'console_echo_disabled', 'console_echo_restored',
+        'received_bytes', 'last_prompt', 'query_done', 'query_command_sent',
         'query_exit_code', 'sql_error_code'}, 'Invalid console diagnostic')
     require(type(value['stage']) is str and value['stage'] in DIAGNOSTIC_STAGES
         and type(value['code']) is str and value['code'] in DIAGNOSTIC_CODES
         and type(value['last_prompt']) is str and value['last_prompt'] in
             {'none', 'login', 'password', 'shell', 'other'}, 'Invalid diagnostic enum')
-    require(all(type(value[k]) is bool for k in ('console_logged_in', 'console_logged_out', 'query_done')),
+    require(all(type(value[k]) is bool for k in ('console_logged_in', 'console_logged_out',
+            'console_echo_disabled', 'console_echo_restored', 'query_done', 'query_command_sent')),
             'Invalid diagnostic flags')
     require(value['received_bytes'] is None or type(value['received_bytes']) is int
         and 0 <= value['received_bytes'] <= MAX_CONSOLE_BYTES + 16384, 'Invalid byte count')
     for key, lower, upper in (('query_exit_code', 0, 255), ('sql_error_code', 1000, 99999)):
         require(value[key] is None or type(value[key]) is int and lower <= value[key] <= upper,
                 'Invalid numeric diagnostic')
+    require(not value['console_echo_restored'] or value['console_echo_disabled'],
+            'Echo restoration without ready confirmation')
+    require(not value['query_done'] or value['query_command_sent'], 'Query marker before dispatch')
     require(value['query_done'] or value['query_exit_code'] is None, 'Unconfirmed query marker')
     require(not value['console_logged_out'] or value['last_prompt'] == 'login', 'Logout prompt not confirmed')
     return dict(value)
@@ -165,8 +222,10 @@ class ConsoleFailure(Exception):
 
 
 def transport_failure(code):
+    # Missing remote evidence cannot establish that SQL was never sent.
     return ConsoleFailure(dict(stage='transport', code=code, console_logged_in=False,
-        console_logged_out=False, received_bytes=None, last_prompt='none', query_done=False,
+        console_logged_out=False, console_echo_disabled=False, console_echo_restored=False,
+        received_bytes=None, last_prompt='none', query_done=False, query_command_sent=True,
         query_exit_code=None, sql_error_code=None))
 
 
@@ -192,7 +251,8 @@ def source_fingerprints():
              ROOT / 'tests/unit/test_starter_reward_save_driver.py',
              ROOT / 'docs/tasks/T250-starter-reward-save-driver.md',
              ROOT / 'docs/tasks/T256-reward-save-recovery.md',
-             ROOT / 'docs/tasks/T260-reward-sql-diagnostics.md')
+             ROOT / 'docs/tasks/T260-reward-sql-diagnostics.md',
+             ROOT / 'docs/tasks/T261-reward-console-transport.md')
     for path in paths:
         result[path.relative_to(ROOT).as_posix()] = sha(prior.no_symlink(path).read_bytes())
     return result

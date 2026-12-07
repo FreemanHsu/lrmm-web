@@ -7,3 +7,5 @@
 两个执行时的源码版本与报告SHA逐一复算匹配并归档evidence/t259-reward-console-recovery-01；v1是只分类版，v2加入显式关闭模式。当前工具仅改清晰docstring，不冒充历史源码。原SQL失败报告保留为evidence/t250-starter-reward-save-01.json，不能从失败推导数据库资产变动。后续T260给SQL工具增加严格脱敏诊断，再执行只读检查。
 
 3项离线测试通过：仅空行、完整shell后唯一exit并等待login、非shell提示绝不exit。该工具固定绑定本次第4条结构查询失败/最终offline6，不作为通用console接管器。其命令不是用户正常游戏入口。
+
+第二次实际T250失败后重复同一有界分类/自有shell退出流程，各一次，无自动重试，回login已确认。新的失败报告SHA ce1638de9bbac779b4470005cac881a45368ffe4e58988ef4affe20df658b23f；两个执行版本均为ca1fbac工具，归档evidence/t259-reward-console-recovery-02，源SHA与报告核对一致。两次查询只在表结构阶段，均不提供资产SQL行。

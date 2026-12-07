@@ -7,6 +7,8 @@ import importlib.util
 import io
 import itertools
 import json
+import re
+import shlex
 from pathlib import Path
 import socket
 import subprocess
@@ -455,6 +457,7 @@ class DriverTests(unittest.TestCase):
                     journal_evidence={'postcondition':{'reentry':{'snapshot':{'digest':'e'*64}}}})
                 diagnostic=dict(stage='query_result' if logged_out else 'query',code=code,
                     console_logged_in=True,console_logged_out=logged_out,received_bytes=500,
+                    console_echo_disabled=True,console_echo_restored=True,query_command_sent=True,
                     last_prompt='login' if logged_out else 'other',query_done=logged_out,
                     query_exit_code=1 if logged_out else None,sql_error_code=1146 if logged_out else None)
                 responses=normal+[dict(read_only=True,console_logged_out=logged_out,diagnostic=diagnostic)]
@@ -491,7 +494,9 @@ class DriverTests(unittest.TestCase):
         diagnostic=driver.transport_failure('ssh_timeout').diagnostic
         changes=[dict(diagnostic,raw='SECRET_SENTINEL'),dict(diagnostic,code='SECRET_SENTINEL'),
                  dict(diagnostic,received_bytes=True),dict(diagnostic,sql_error_code='1146 SECRET_SENTINEL'),
-                 dict(diagnostic,query_exit_code=1),dict(diagnostic,stage=['query'])]
+                 dict(diagnostic,query_exit_code=1),dict(diagnostic,stage=['query']),
+                 dict(diagnostic,console_echo_disabled=1),
+                 dict(diagnostic,console_echo_restored=True)]
         for changed in changes:
             reply=dict(read_only=True,console_logged_out=False,diagnostic=changed)
             with self.subTest(changed=changed),patch.object(subprocess,'run',
@@ -504,6 +509,7 @@ class DriverTests(unittest.TestCase):
             with self.assertRaises(driver.ConsoleFailure) as caught:
                 driver.run_console(dict(CREDENTIALS,query=driver.QUERIES[0]))
             self.assertEqual(caught.exception.diagnostic['code'],'ssh_timeout')
+            self.assertTrue(caught.exception.diagnostic['query_command_sent'])
 
     def test_help_digest_and_missing_optins_have_no_external_effects(self):
         with patch.object(driver,'source_fingerprints',return_value=SOURCES), \
@@ -596,35 +602,178 @@ class DriverTests(unittest.TestCase):
 
 
 class FakeSocket:
-    def __init__(self, existing=False, overflow=False, sql_error=False, timeout=False):
+    """Offline shell protocol model: no subprocess, terminal or SQL execution."""
+    prompt=b'[root@test ~]# '
+    def __init__(self, existing=False, overflow=False, sql_error=False, timeout=False,
+                 setup_failure=None, setup_mode='wrong_marker', ready_failure=None,
+                 restore_failure=False, tty_failure=False, split=False):
         self.sent=[];self.pending=[];self.closed=False
         self.existing=existing;self.overflow=overflow;self.sql_error=sql_error
-        self.timeout=timeout
+        self.timeout=timeout;self.setup_failure=setup_failure;self.setup_mode=setup_mode
+        self.ready_failure=ready_failure;self.restore_failure=restore_failure
+        self.tty_failure=tty_failure;self.split=split
+        self.values={};self.fragments=[];self.setup_count=0;self.events=[]
+        self.ready_received=False;self.restore_received=False;self.queries=[]
+        self.awaiting_password=False
     def settimeout(self,value):pass
     def connect(self,path):self.path=path
+    def queue(self,data):
+        self.pending.extend([bytes([byte]) for byte in data] if self.split else [data])
     def sendall(self,data):
+        assert not self.pending, 'next send before prior marker/prompt consumed'
         text=data.decode().rstrip('\n');self.sent.append(text)
-        if len(self.sent)==1:self.pending.append(b'[root@test ~]# ' if self.existing else b'login: ')
-        elif len(self.sent)==2:self.pending.append(b'Password: ')
-        elif len(self.sent)==3:self.pending.append(b'[root@test ~]# ')
-        elif len(self.sent)==5:
+        if len(self.sent)==1:self.queue(self.prompt if self.existing else b'login: ')
+        elif len(self.sent)==2:self.queue(b'Password: ')
+        elif len(self.sent)==3:self.queue(self.prompt)
+        elif text.startswith(('LRMM_Q=', 'LRMM_U=')):
+            assignment, suffix=text.split(' && printf ',1)
+            variable,literal=assignment.split('=',1)
+            prefix='"$'+variable+'"'
+            append=literal.startswith(prefix)
+            if append:literal=literal[len(prefix):]
+            fragment=shlex.split(literal)[0]
+            self.fragments.append(fragment)
+            self.values[variable]=(self.values.get(variable,'') if append else '')+fragment
+            marker='LRMM_SETUP:'+str(self.setup_count)
+            assert shlex.split(suffix)==['\\n'+marker+'\\n']
+            self.events.append(marker)
+            bad=self.setup_count==self.setup_failure
+            self.setup_count+=1
+            echo=text.encode()+b'\r\n'
+            if bad:
+                if self.setup_mode=='wrong_marker':self.queue(echo+b'LRMM_SETUP:999\r\n'+self.prompt)
+                elif self.setup_mode=='no_prompt':self.queue(echo+marker.encode()+b'\r\n')
+                elif self.setup_mode=='unknown_prompt':self.queue(echo+marker.encode()+b'\r\ncontinuation> ')
+                elif self.setup_mode=='echo_only':self.queue(echo+self.prompt)
+                elif self.setup_mode=='trailing_data':self.queue(echo+marker.encode()+b'\r\n'+self.prompt+b'\nunknown')
+            else:self.queue(echo+marker.encode()+b'\r\n'+self.prompt)
+        elif text.startswith('LRMM_TTY='):
+            self.events.append('TTY_SAVED')
+            self.queue((b'LRMM_TTY_SAVED\r\n' if not self.tty_failure else b'')+self.prompt)
+        elif text.startswith('stty -echo'):
+            self.events.append('READ_COMMAND');self.awaiting_password=True
+            if self.ready_failure=='echo_only':self.queue(text.encode()+b'\r\n')
+            elif self.ready_failure=='set_first':self.queue(b'LRMM_CREDENTIAL_SET\r\n'+self.prompt)
+            elif self.ready_failure=='prompt_after':self.queue(b'LRMM_CREDENTIAL_READY\r\n'+self.prompt)
+            elif self.ready_failure=='missing':pass
+            else:self.queue(b'\r\nLRMM_CREDENTIAL_READY\r\n')
+        elif self.awaiting_password:
+            assert self.ready_received, 'password sent before READY received'
+            self.awaiting_password=False;self.events.append('PASSWORD')
+            if not self.restore_failure:self.queue(b'\r\nLRMM_CREDENTIAL_SET\r\n'+self.prompt)
+        elif text.startswith('mysql -u'):
+            assert self.restore_received, 'query sent before TTY restore confirmed'
+            self.events.append('QUERY');self.queries.append(self.values['LRMM_Q'])
             if self.timeout:pass
             elif self.overflow:self.pending.extend([b'x'*16384]*129)
-            else:self.pending.append((b'ERROR 1146 (42S02): SECRET_SENTINEL command echo\n' if self.sql_error else b'')+b'2470\t1\t7716319698333339649\nLRMM_QUERY_DONE:'+ (b'1' if self.sql_error else b'0')+b'\n[root@test ~]# ')
-        elif text=='exit':self.pending.append(b'login: ')
+            else:self.queue((b'ERROR 1146 (42S02): SECRET_SENTINEL command echo\n' if self.sql_error else b'')+b'2470\t1\t7716319698333339649\nLRMM_QUERY_DONE:'+ (b'1' if self.sql_error else b'0')+b'\n'+self.prompt)
+        elif text=='exit':self.events.append('EXIT');self.queue(b'login: ')
+        else:raise AssertionError('unexpected synthetic input')
     def recv(self,size):
-        if self.pending:return self.pending.pop(0)
-        if self.timeout:raise socket.timeout()
-        raise RuntimeError('synthetic no pending data')
+        if self.pending:
+            chunk=self.pending.pop(0)
+            if not self.pending:
+                if self.awaiting_password and not self.ready_failure:self.ready_received=True
+                if self.events and self.events[-1]=='PASSWORD' and not self.restore_failure:self.restore_received=True
+            return chunk
+        raise socket.timeout()
     def close(self):self.closed=True
 
 
 class RemoteOwnershipTests(unittest.TestCase):
-    def execute(self, fake):
+    def execute(self, fake, query=None, db_user=None):
         output=io.StringIO()
-        with patch.object(socket,'socket',return_value=fake),patch('time.sleep'),patch('sys.stdout',output):
-            exec(driver.REMOTE.replace('PAYLOAD',repr(dict(CREDENTIALS,query=driver.QUERIES[0])),1),{})
+        payload=dict(CREDENTIALS,query=query or driver.QUERIES[0])
+        if db_user is not None:payload['db_user']=db_user
+        with patch.object(socket,'socket',return_value=fake), \
+             patch('time.monotonic',side_effect=itertools.count(0,.001)), \
+             patch('time.sleep',side_effect=AssertionError('no fixed sleeps')),patch('sys.stdout',output):
+            exec(driver.REMOTE.replace('PAYLOAD',repr(payload),1),{})
         return json.loads(output.getvalue())
+
+    def test_all_fixed_queries_reassemble_exactly_in_short_confirmed_commands(self):
+        self.assertEqual(len(driver.QUERY_PLAN),13)
+        for name,sql,_ in driver.QUERY_PLAN:
+            with self.subTest(query=name):
+                fake=FakeSocket(split=True)
+                result=self.execute(fake,sql)
+                self.assertTrue(result['console_logged_out'])
+                self.assertEqual(fake.queries,[sql])
+                self.assertEqual(fake.values['LRMM_Q'],sql)
+                self.assertTrue(all(len(f)<=48 for f in fake.fragments))
+                commands=[x for x in fake.sent[3:] if x!=CREDENTIALS['db_password']]
+                self.assertTrue(all(len((x+'\n').encode())<=192 for x in commands))
+                final=next(x for x in commands if x.startswith('mysql '))
+                self.assertNotIn(sql,final)
+                self.assertIn('-e "$LRMM_Q"',final)
+                self.assertEqual(fake.events,
+                    ['LRMM_SETUP:'+str(i) for i in range(fake.setup_count)]+
+                    ['TTY_SAVED','READ_COMMAND','PASSWORD','QUERY','EXIT'])
+
+    def test_shell_quote_expansion_and_unicode_still_obey_command_byte_cap(self):
+        username="'\"$()`\\;界"*100
+        fake=FakeSocket();result=self.execute(fake,db_user=username)
+        self.assertTrue(result['console_logged_out'])
+        self.assertEqual(fake.values['LRMM_U'],username)
+        self.assertTrue(all(len((x+'\n').encode())<=192 for x in fake.sent[3:]))
+        self.assertTrue(all(len(f)<=48 for f in fake.fragments))
+
+    def test_fragment_failure_never_resends_or_sends_password_query_or_exit(self):
+        sql=driver.model.METADATA_QUERIES['u_hench_1']
+        for mode in ('wrong_marker','no_prompt','unknown_prompt','echo_only','trailing_data'):
+            with self.subTest(mode=mode):
+                fake=FakeSocket(setup_failure=3,setup_mode=mode)
+                result=self.execute(fake,sql)
+                diagnostic=driver.checked_diagnostic(result['diagnostic'])
+                self.assertEqual(diagnostic['stage'],'sql_setup')
+                self.assertEqual(diagnostic['code'],'console_timeout')
+                self.assertFalse(diagnostic['query_command_sent'])
+                self.assertEqual(fake.setup_count,4)
+                self.assertEqual(len(set(fake.sent[3:])),4)
+                self.assertEqual(fake.queries,[])
+                self.assertNotIn('PASSWORD',fake.events)
+                self.assertNotIn('exit',fake.sent);self.assertTrue(fake.closed)
+
+    def test_no_password_without_independent_ready_and_no_sql_without_restore(self):
+        for failure in ('missing','echo_only','set_first','prompt_after'):
+            with self.subTest(failure=failure):
+                fake=FakeSocket(ready_failure=failure)
+                result=self.execute(fake)
+                self.assertEqual(result['diagnostic']['stage'],'credential_ready')
+                self.assertFalse(result['diagnostic']['console_echo_disabled'])
+                self.assertFalse(result['diagnostic']['query_command_sent'])
+                self.assertNotIn('PASSWORD',fake.events)
+                self.assertEqual(fake.queries,[]);self.assertNotIn('exit',fake.sent)
+        fake=FakeSocket(restore_failure=True);result=self.execute(fake)
+        self.assertTrue(result['diagnostic']['console_echo_disabled'])
+        self.assertFalse(result['diagnostic']['console_echo_restored'])
+        self.assertFalse(result['diagnostic']['query_command_sent'])
+        self.assertEqual(fake.events.count('PASSWORD'),1)
+        self.assertEqual(fake.queries,[]);self.assertNotIn('exit',fake.sent)
+
+    def test_tty_save_failure_stops_before_echo_password_and_sql(self):
+        fake=FakeSocket(tty_failure=True);result=self.execute(fake)
+        self.assertEqual(result['diagnostic']['stage'],'sql_setup')
+        self.assertFalse(result['diagnostic']['console_echo_disabled'])
+        self.assertFalse(result['diagnostic']['query_command_sent'])
+        self.assertNotIn('READ_COMMAND',fake.events)
+        self.assertNotIn('PASSWORD',fake.events)
+        self.assertEqual(fake.queries,[]);self.assertNotIn('exit',fake.sent)
+
+    def test_sql_send_error_consumes_dispatch_without_retry_or_blind_exit(self):
+        fake=FakeSocket();original=fake.sendall
+        def send(data):
+            if data.startswith(b'mysql '):
+                fake.sent.append(data.decode().rstrip('\n'))
+                raise OSError('SECRET_SENTINEL')
+            original(data)
+        with patch.object(fake,'sendall',side_effect=send):result=self.execute(fake)
+        self.assertTrue(result['diagnostic']['query_command_sent'])
+        self.assertTrue(result['diagnostic']['console_echo_restored'])
+        self.assertEqual(result['diagnostic']['code'],'transport_error')
+        self.assertEqual(sum(x.startswith('mysql ') for x in fake.sent),1)
+        self.assertNotIn('exit',fake.sent)
+        self.assertNotIn('SECRET_SENTINEL',json.dumps(result))
 
     def test_existing_shell_zero_query_zero_exit(self):
         fake=FakeSocket(existing=True)
@@ -644,7 +793,8 @@ class RemoteOwnershipTests(unittest.TestCase):
         fake=FakeSocket(overflow=True)
         result=self.execute(fake)
         self.assertEqual(result['diagnostic']['code'],'console_limit')
-        self.assertEqual(result['diagnostic']['received_bytes'],2097184)
+        self.assertGreater(result['diagnostic']['received_bytes'],driver.MAX_CONSOLE_BYTES)
+        self.assertLessEqual(result['diagnostic']['received_bytes'],driver.MAX_CONSOLE_BYTES+16384)
         self.assertFalse(result['console_logged_out'])
         self.assertNotIn('exit',fake.sent);self.assertTrue(fake.closed)
         self.assertEqual(sum('mysql -u' in s for s in fake.sent),1)
@@ -671,8 +821,7 @@ class RemoteOwnershipTests(unittest.TestCase):
 
     def test_query_timeout_closes_without_blind_exit_or_retry(self):
         fake=FakeSocket(timeout=True)
-        with patch('time.monotonic',side_effect=itertools.count()):
-            result=self.execute(fake)
+        result=self.execute(fake)
         self.assertEqual(result['diagnostic']['code'],'console_timeout')
         self.assertEqual(result['diagnostic']['stage'],'query')
         self.assertFalse(result['console_logged_out'])

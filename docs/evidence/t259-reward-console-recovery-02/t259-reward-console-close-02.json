@@ -1,0 +1,52 @@
+{
+  "tool": "T259",
+  "failed_report_sha256": "ce1638de9bbac779b4470005cac881a45368ffe4e58988ef4affe20df658b23f",
+  "source_sha256": "429f6bd5cb46ed4a168371795f79368717d5fbb30225b3678ab10ef7a110e9c0",
+  "before": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 6,
+    "retry": 0,
+    "transport": {
+      "last_close": {
+        "epoch": 5,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    }
+  },
+  "after": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 6,
+    "retry": 0,
+    "transport": {
+      "last_close": {
+        "epoch": 5,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    }
+  },
+  "prompt": {
+    "prompt_kind": "shell",
+    "bytes_received": 110,
+    "empty_lines_sent": 1,
+    "commands_sent": 1,
+    "owned_shell_closed": true
+  },
+  "raw_console_retained": false,
+  "prior_prompt_report_sha256": "399bac421069ac0abebeb290bc14f4b180fcb103ceccb9c07e364136794556af"
+}

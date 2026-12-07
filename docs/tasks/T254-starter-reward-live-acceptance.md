@@ -28,3 +28,8 @@ T250-01原13固定SELECT尝试在第4 schema_u_hench_1失败：共4条派发，�
 root T259仅发空行分类确认遗留shell，再在root独占操作权下重新核shell后发一次exit，已确认login。原始console文本不输出/归档；两个执行版本逐字节SHA与报告核对并保留。T260补白名单诊断及driver/observer提交分离，不因只读工具修复重复登录。T258并行静态研究复活费用，未实际复活或9F。
 
 T260诊断修复与T258有限静态研究已交付并经root审查，所有subagent停写。root45项定向（driver30、console3、费用12）通过，完整默认2006Python（34.791秒）+全部JS通过，无资源跳过，var/t258-260-integrated-default-01.log。后续SQL仅另一次有界只读检查以取得白名单诊断/数据，不重登；T251原ade5307观察源必须仍逐字节一致，生产loaded3041不变。
+
+## T250-02与T261传输修复
+ca1fbac冻结后T250-02仍在第4schema_u_hench_1失败，白名单诊断：stage=query、console_timeout、received_bytes1429、last_promptother、query_donefalse、SQLerrornull。9次offline6/close5不变；root277历史源指纹按ca1fbac Git/缓存复验通过，原报告SHA ce1638de9bbac779b4470005cac881a45368ffe4e58988ef4affe20df658b23f。不能认定SQL报错或资产变动。
+T259-02只发空行识别本次自有shell，随后再次确认并唯一exit，回login已确认；源码/两个报告按字节归档evidence/t259-reward-console-recovery-02。未中断服务/写库/重登。
+T261把固定SQL放入短片段变量、逐段marker确认，关闭echo后READY握手再读密码，恢复TTY后才执行最终短mysql命令；SQL13条及一次预算保持不变。root57项定向通过（driver36/model18/probe3），另本机Bash实际重组全部13条SQL逐字节一致且没有执行SQL，var/t261-root-bash-assembly-01.json；不是实服已修复声明。
