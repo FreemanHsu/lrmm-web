@@ -40,3 +40,5 @@ web/*
 !web/character-creation-ui.js
 
 !web/pet-ui.js
+
+!web/pet-revive-ui.js

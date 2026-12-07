@@ -192,3 +192,6 @@ T219原固定源32窗口3341B及两个SCT的独立复验通过：复活服务mod
 T220实际057 type4配置：01/02两console正常退出但本地排序门禁失败，02明确idx数字顺序假设无schema类型依据；保留两份失败，修成唯一性/域校验后本地排序，32mock通过。250f931第三轮固定两读取通过，两Zone映像一致，5条资源16/17/28/1348/1420，6次offline5/close4保持，root核8源摘要。evidence/t220-pet-revive-deployment-03.json；仅DB配置，实际实体/客户端映射/税/费用仍待。T222/T224纯codec及只读服务状态已落地9546366，尚未接API。
 
 5280b0e集成T223真实宠物等级record35:u16，原客户端object146与服务器H+2e映射闭合；不是费用算法或长期升级新鲜性。root99相关tests与四原源复验通过。整批默认回归var/t220-224-integrated-default-01.log：1643Python+全部配置JS通过，无资源跳过。T226独立审查复活纯模块26tests与补充序列通过，接线前仍须处理旧上下文、跨服务锁与同NPC迟包歧义。
+
+T228 d7341c1实际五轮只读通过：两Zone映像、s_item50列/s_monster31列、11item/4monster目标数值完整，12次offline5/close4一致，每轮console退出。root12源复核后归档evidence/t228-starter-manifest-01.json（SHA7a0f1a0c87f244ea21e14b35af111f6aca21b9cf09f9d36ee4932dcd025ad739）。T229独立模型从真实配置派生清单ea037220…454，仍非实际奖励：8593/8115容量999，8326有duration180/type1，六宠配置等级参数16/38/38/35等，不伪造样本或存档。
+T230/T231只读复活接口/正常查询窗口/跨服务路由与锁已接，全部不发送9F。root4全链合成测试、10 JS机制组通过；默认1706Python+全部配置JS无跳过（var/t230-231-integrated-default-01.log）。真实Chrome与新加载实服仍待；运行网关保持c4aaff5。

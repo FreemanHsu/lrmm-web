@@ -1,0 +1,481 @@
+{
+  "input_evidence_sha256": "7a0f1a0c87f244ea21e14b35af111f6aca21b9cf09f9d36ee4932dcd025ad739",
+  "model_commit": "d7341c1",
+  "actual_game_claim": false,
+  "manifest": {
+    "schema": "lrmm-starter-configuration-manifest-v1",
+    "state": "configuration_derived",
+    "configuration_status": "supported",
+    "unsupported_reasons": [],
+    "policy": {
+      "profile": "starter383-empty-baseline-configuration-v1",
+      "baseline": "complete_empty_pocket_and_pet_storage",
+      "item_quantities": "conditional_on_valid_loaded_rows_and_normal_calls",
+      "pet_calls": "configuration_parameters_only_not_generated_records",
+      "item_configuration_reject": "unsupported_web_profile_call_quantity_zero",
+      "intermediate_level_overflow": "unsupported_even_if_restrict_overwrites",
+      "lua_failure": "no_whole_script_stop_or_rollback_inferred",
+      "slot_assignment": "not_predicted",
+      "special_item_type_60": "raw_type_preserved_no_nonempty_merge_model"
+    },
+    "limits": {
+      "pocket_slots": 80,
+      "pet_pocket_slots": 20,
+      "positive_item_calls": 12,
+      "pet_calls": 6,
+      "item_u8_fields": [
+        "type",
+        "duration_type"
+      ],
+      "item_u16_fields": [
+        "idx",
+        "maxCnt",
+        "duration"
+      ],
+      "monster_u8_fields": [
+        "restrict_type",
+        "sp",
+        "sexratio",
+        "duration_type"
+      ],
+      "monster_u16_fields": [
+        "type",
+        "start_base_level",
+        "duration"
+      ],
+      "candidate_bits": [
+        2,
+        4,
+        8,
+        16,
+        32
+      ],
+      "level_increment": 25,
+      "restrict_level_mask": 16
+    },
+    "evidence_limits": [
+      "input_provenance_not_authenticated",
+      "runtime_loaded_configuration_not_observed",
+      "actual_generation_and_random_fields_not_observed",
+      "actual_item_counts_and_timing_not_observed",
+      "full_grant_and_persistence_not_observed"
+    ],
+    "item_calls": [
+      {
+        "script_call": 5,
+        "resource": 8326,
+        "requested_quantity": 1,
+        "expected_quantity": 1,
+        "configuration_outcome": "nonstackable_single",
+        "configuration": {
+          "idx": 8326,
+          "type": 1,
+          "maxCnt": 0,
+          "duration": 180,
+          "duration_type": 1
+        }
+      },
+      {
+        "script_call": 6,
+        "resource": 8593,
+        "requested_quantity": 99,
+        "expected_quantity": 99,
+        "configuration_outcome": "stack_capacity_sufficient",
+        "configuration": {
+          "idx": 8593,
+          "type": 2,
+          "maxCnt": 999,
+          "duration": 0,
+          "duration_type": 0
+        }
+      },
+      {
+        "script_call": 7,
+        "resource": 8115,
+        "requested_quantity": 10,
+        "expected_quantity": 10,
+        "configuration_outcome": "stack_capacity_sufficient",
+        "configuration": {
+          "idx": 8115,
+          "type": 4,
+          "maxCnt": 999,
+          "duration": 0,
+          "duration_type": 0
+        }
+      },
+      {
+        "script_call": 14,
+        "resource": 5904,
+        "requested_quantity": 1,
+        "expected_quantity": 1,
+        "configuration_outcome": "nonstackable_single",
+        "configuration": {
+          "idx": 5904,
+          "type": 1,
+          "maxCnt": 0,
+          "duration": 0,
+          "duration_type": 0
+        }
+      },
+      {
+        "script_call": 15,
+        "resource": 5905,
+        "requested_quantity": 1,
+        "expected_quantity": 1,
+        "configuration_outcome": "nonstackable_single",
+        "configuration": {
+          "idx": 5905,
+          "type": 1,
+          "maxCnt": 0,
+          "duration": 0,
+          "duration_type": 0
+        }
+      },
+      {
+        "script_call": 16,
+        "resource": 5906,
+        "requested_quantity": 1,
+        "expected_quantity": 1,
+        "configuration_outcome": "nonstackable_single",
+        "configuration": {
+          "idx": 5906,
+          "type": 1,
+          "maxCnt": 0,
+          "duration": 0,
+          "duration_type": 0
+        }
+      },
+      {
+        "script_call": 17,
+        "resource": 5907,
+        "requested_quantity": 1,
+        "expected_quantity": 1,
+        "configuration_outcome": "nonstackable_single",
+        "configuration": {
+          "idx": 5907,
+          "type": 1,
+          "maxCnt": 0,
+          "duration": 0,
+          "duration_type": 0
+        }
+      },
+      {
+        "script_call": 18,
+        "resource": 5908,
+        "requested_quantity": 1,
+        "expected_quantity": 1,
+        "configuration_outcome": "nonstackable_single",
+        "configuration": {
+          "idx": 5908,
+          "type": 1,
+          "maxCnt": 0,
+          "duration": 0,
+          "duration_type": 0
+        }
+      },
+      {
+        "script_call": 19,
+        "resource": 5908,
+        "requested_quantity": 1,
+        "expected_quantity": 1,
+        "configuration_outcome": "nonstackable_single",
+        "configuration": {
+          "idx": 5908,
+          "type": 1,
+          "maxCnt": 0,
+          "duration": 0,
+          "duration_type": 0
+        }
+      },
+      {
+        "script_call": 20,
+        "resource": 5909,
+        "requested_quantity": 1,
+        "expected_quantity": 1,
+        "configuration_outcome": "nonstackable_single",
+        "configuration": {
+          "idx": 5909,
+          "type": 1,
+          "maxCnt": 0,
+          "duration": 0,
+          "duration_type": 0
+        }
+      },
+      {
+        "script_call": 21,
+        "resource": 5909,
+        "requested_quantity": 1,
+        "expected_quantity": 1,
+        "configuration_outcome": "nonstackable_single",
+        "configuration": {
+          "idx": 5909,
+          "type": 1,
+          "maxCnt": 0,
+          "duration": 0,
+          "duration_type": 0
+        }
+      },
+      {
+        "script_call": 22,
+        "resource": 5910,
+        "requested_quantity": 1,
+        "expected_quantity": 1,
+        "configuration_outcome": "nonstackable_single",
+        "configuration": {
+          "idx": 5910,
+          "type": 1,
+          "maxCnt": 0,
+          "duration": 0,
+          "duration_type": 0
+        }
+      }
+    ],
+    "item_totals": [
+      {
+        "resource": 5904,
+        "expected_quantity": 1
+      },
+      {
+        "resource": 5905,
+        "expected_quantity": 1
+      },
+      {
+        "resource": 5906,
+        "expected_quantity": 1
+      },
+      {
+        "resource": 5907,
+        "expected_quantity": 1
+      },
+      {
+        "resource": 5908,
+        "expected_quantity": 2
+      },
+      {
+        "resource": 5909,
+        "expected_quantity": 2
+      },
+      {
+        "resource": 5910,
+        "expected_quantity": 1
+      },
+      {
+        "resource": 8115,
+        "expected_quantity": 10
+      },
+      {
+        "resource": 8326,
+        "expected_quantity": 1
+      },
+      {
+        "resource": 8593,
+        "expected_quantity": 99
+      }
+    ],
+    "negative_item_call": {
+      "script_call": 4,
+      "resource": 8423,
+      "requested_quantity": -999,
+      "baseline_quantity": 0,
+      "expected_quantity": 0,
+      "configuration_outcome": "no_change",
+      "notification_expectation": "no_85_required",
+      "configuration": {
+        "idx": 8423,
+        "type": 0,
+        "maxCnt": 0,
+        "duration": 0,
+        "duration_type": 0
+      }
+    },
+    "pet_calls": [
+      {
+        "script_call": 8,
+        "resource": 208,
+        "lua_argument": 1,
+        "configuration": {
+          "type": 208,
+          "start_base_level": 16,
+          "restrict_type": 2,
+          "sp": 62,
+          "sexratio": 50,
+          "duration": 0,
+          "duration_type": 0
+        },
+        "candidate_values": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "candidate_count": 5,
+        "level_parameters": {
+          "current_level_u16": 16,
+          "maximum_level_u16": 41,
+          "b_plus_25_untruncated": 41,
+          "addition_overflow": false,
+          "restricted_to_base": false
+        },
+        "configuration_status": "supported",
+        "unsupported_reasons": []
+      },
+      {
+        "script_call": 9,
+        "resource": 208,
+        "lua_argument": 1,
+        "configuration": {
+          "type": 208,
+          "start_base_level": 16,
+          "restrict_type": 2,
+          "sp": 62,
+          "sexratio": 50,
+          "duration": 0,
+          "duration_type": 0
+        },
+        "candidate_values": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "candidate_count": 5,
+        "level_parameters": {
+          "current_level_u16": 16,
+          "maximum_level_u16": 41,
+          "b_plus_25_untruncated": 41,
+          "addition_overflow": false,
+          "restricted_to_base": false
+        },
+        "configuration_status": "supported",
+        "unsupported_reasons": []
+      },
+      {
+        "script_call": 10,
+        "resource": 208,
+        "lua_argument": 1,
+        "configuration": {
+          "type": 208,
+          "start_base_level": 16,
+          "restrict_type": 2,
+          "sp": 62,
+          "sexratio": 50,
+          "duration": 0,
+          "duration_type": 0
+        },
+        "candidate_values": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "candidate_count": 5,
+        "level_parameters": {
+          "current_level_u16": 16,
+          "maximum_level_u16": 41,
+          "b_plus_25_untruncated": 41,
+          "addition_overflow": false,
+          "restricted_to_base": false
+        },
+        "configuration_status": "supported",
+        "unsupported_reasons": []
+      },
+      {
+        "script_call": 11,
+        "resource": 341,
+        "lua_argument": 1,
+        "configuration": {
+          "type": 341,
+          "start_base_level": 38,
+          "restrict_type": 2,
+          "sp": 62,
+          "sexratio": 50,
+          "duration": 0,
+          "duration_type": 0
+        },
+        "candidate_values": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "candidate_count": 5,
+        "level_parameters": {
+          "current_level_u16": 38,
+          "maximum_level_u16": 63,
+          "b_plus_25_untruncated": 63,
+          "addition_overflow": false,
+          "restricted_to_base": false
+        },
+        "configuration_status": "supported",
+        "unsupported_reasons": []
+      },
+      {
+        "script_call": 12,
+        "resource": 327,
+        "lua_argument": 1,
+        "configuration": {
+          "type": 327,
+          "start_base_level": 38,
+          "restrict_type": 2,
+          "sp": 62,
+          "sexratio": 50,
+          "duration": 0,
+          "duration_type": 0
+        },
+        "candidate_values": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "candidate_count": 5,
+        "level_parameters": {
+          "current_level_u16": 38,
+          "maximum_level_u16": 63,
+          "b_plus_25_untruncated": 63,
+          "addition_overflow": false,
+          "restricted_to_base": false
+        },
+        "configuration_status": "supported",
+        "unsupported_reasons": []
+      },
+      {
+        "script_call": 13,
+        "resource": 278,
+        "lua_argument": 1,
+        "configuration": {
+          "type": 278,
+          "start_base_level": 35,
+          "restrict_type": 2,
+          "sp": 62,
+          "sexratio": 50,
+          "duration": 0,
+          "duration_type": 0
+        },
+        "candidate_values": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "candidate_count": 5,
+        "level_parameters": {
+          "current_level_u16": 35,
+          "maximum_level_u16": 60,
+          "b_plus_25_untruncated": 60,
+          "addition_overflow": false,
+          "restricted_to_base": false
+        },
+        "configuration_status": "supported",
+        "unsupported_reasons": []
+      }
+    ],
+    "digest": "ea037220bd68c05736cd90982f769bc3b863e02758edec08fb1084d54e19d454"
+  }
+}

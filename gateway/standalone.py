@@ -25,6 +25,7 @@ from navigation_blocks import apply_npc_block
 from pet_snapshot import PetSnapshot
 from owner_pet_session import OwnerPetSession
 from pet_summon_session import PetSummonSession
+from pet_revive_session import PetReviveSession,pet_revive_capabilities
 from quest_session import QuestSession
 from character_selection_session import CharacterSelectionSession
 from character_creation_session import CharacterCreationSession,CreationNotSubmitted
@@ -34,7 +35,7 @@ from movement_guard import reported_near
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(QuestSession,PetSummonSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
+class StandaloneBridge(PetReviveSession,QuestSession,PetSummonSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -48,11 +49,23 @@ class StandaloneBridge(QuestSession,PetSummonSession,CharacterCreationSession,Ch
   self.init_character_creation(WEB/"character-name-policy"/"character-name-policy.json",RUNTIME/"character-creation-journal.json")
   self.pet_snapshot=PetSnapshot();self.skill_change_resync=False;self.init_skill_session();self.init_owner_pet_session()
   self.init_quest_session()
-  self.gold_context=None;self.init_shop_session();self.init_shop_purchase();self.init_pet_summon_session()
+  self.gold_context=None;self.init_shop_session();self.init_shop_purchase();self.init_pet_summon_session();self.init_pet_revive_session()
   self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
  def check_shop_idle(self):
   # Historical shop gate is shared by all mutually exclusive asset/actions.
-  super().check_shop_idle();self.check_pet_summon_idle()
+  super().check_shop_idle();self.check_pet_summon_idle();self.check_pet_revive_idle()
+ def _pet_summon_other_idle(self):
+  super()._pet_summon_other_idle();self.check_pet_revive_idle()
+ def invalidate_shop_npc(self,key):
+  super().invalidate_shop_npc(key);self.invalidate_pet_revive_npc(key)
+ def observe_npc_service(self,body,t):
+  if self.pet_revive_flow.pending is not None:
+   if self.shop_session.pending is not None:raise ValueError("Conflicting pending NPC services")
+   result=self.observe_pet_revive_service(body,t)
+   if result is not None and self.capture_packets:
+    with (RUNTIME/"transition-packets.ndjson").open("a")as f:
+     f.write(json.dumps({"epoch":self.epoch,"received_ms":t,"data":body.hex()})+"\n")
+  else:self.observe_shop_catalog(body,t)
  def observe_owner_pet(self,body,t):
   before=self.owner_pets;context=self.owner_pet_context
   parsed=super().observe_owner_pet(body,t)
@@ -71,7 +84,7 @@ class StandaloneBridge(QuestSession,PetSummonSession,CharacterCreationSession,Ch
    self.invalidate_owner_pet_context()
    operation=self.inventory_intent
    if operation is not None and self.inventory_requests.get(getattr(operation,'request_id',None),{}).get('status')=='pending':self.finish_inventory('unconfirmed')
-   self.invalidate_shop_purchase();self.invalidate_shop_phase()
+   self.invalidate_shop_purchase();self.invalidate_shop_phase();self.invalidate_pet_revive_phase()
    self.gold_context=None
    self.invalidate_skill()
    self.ready=False;self.pending=None;self.pet_snapshot=PetSnapshot();self.skill_change_resync=True
@@ -87,7 +100,7 @@ class StandaloneBridge(QuestSession,PetSummonSession,CharacterCreationSession,Ch
    'latest':list(self.latest.values()),'bridge_ms':now(),'map':self.world['map']if self.world else None,
    'delay_ms':self.delay_ms,'pending':self.pending,'metrics':self.metrics[-40:],
    'last_event_id':self.serial,'dropped_old_updates':self.dropped_old_updates,
-   'transition':self.transition,'transitions':self.transitions,'dialog':self.dialog,'npc_session':self.dialog_session.view(),'npc_capabilities':capabilities(),'shop_session':self.shop_session.view(),'shop_capabilities':shop_capabilities(),'packet_counts':self.packet_counts,
+   'transition':self.transition,'transitions':self.transitions,'dialog':self.dialog,'npc_session':self.dialog_session.view(),'npc_capabilities':capabilities(),'shop_session':self.shop_session.view(),'shop_capabilities':shop_capabilities(),'pet_revive_service':self.pet_revive_flow.view(),'pet_revive_capabilities':pet_revive_capabilities(),'packet_counts':self.packet_counts,
    'transport':{'last_close':copy.deepcopy(self.last_connection_close),'manager_login_result':getattr(self.client,'manager_login_result',None),'zone_port':getattr(self.client,'zone_port',None),'zone_connections':getattr(self.client,'zone_connections',0),'handoffs':getattr(self.client,'handoffs',[])}}
  def trace(self,direction,role,opcode,size):
   # No packet contents, session IDs, passwords, or tickets in logs/API.
@@ -219,7 +232,7 @@ class StandaloneBridge(QuestSession,PetSummonSession,CharacterCreationSession,Ch
    self.reset_skill_entry();self.reset_shop_entry();self.reset_shop_purchase_entry()
    p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0,'position_valid':True}}
    self.motion_proof=True;self.motion_seen_targets={tuple(p['cell'])};self.motion_refresh=None;self.motion_attack_tainted=False
-   self.reset_owner_pet_entry();self.reset_pet_summon_entry();self.reset_quest_entry()
+   self.reset_owner_pet_entry();self.reset_pet_summon_entry();self.reset_quest_entry();self.reset_pet_revive_entry()
    self.emit('entry',map=self.world['map'],cell=p['cell'],budget=p['budget'],entity_id=p['entity_id'],server_tick=self.world['clock']['server_tick'])
    self.emit('gold',gold=p['gold'],received_ms=t)
   elif op==0xbe:
@@ -251,12 +264,14 @@ class StandaloneBridge(QuestSession,PetSummonSession,CharacterCreationSession,Ch
     self.finish_inventory('unconfirmed');self.reconcile_inventory()
   elif op in (0x6a,0x6b,0x6c) and self.world:
    e=entity_entry(b);e['received_ms']=t;previous=self.world['entities'].get(e['key'])
+   if e['kind']==5 and previous:self.invalidate_pet_revive_npc(e['key'])
    if e['kind']==5 and previous and previous['resource']!=e['resource']:self.invalidate_npc(e['key']);self.invalidate_shop_npc(e['key'])
    self.world['entities'][e['key']]=e
    self.remember_npc_block(e)
    self.emit('entity',entity=dict(e))
   elif op==0x78 and self.world:
    motion=entity_motion(b);e=self.world['entities'].get(motion['key'])
+   if e and e['kind']==5:self.invalidate_pet_revive_npc(e['key'])
    if e:e.update(motion,received_ms=t);self.remember_npc_block(e);self.emit('entity',entity=dict(e))
   elif op==0x6e and self.world:
    if len(b)!=11:raise ValueError('Invalid entity state length')
@@ -267,6 +282,7 @@ class StandaloneBridge(QuestSession,PetSummonSession,CharacterCreationSession,Ch
     self.world['player']['status']=b[3]
     if b[3]==1:self.world['player']['hp']=0
    if e:
+    if e['kind']==5:self.invalidate_pet_revive_npc(e['key'])
     e.update(status=b[3],cell=list(b[4:6]),target=list(b[4:6]),received_ms=t)
     self.remember_npc_block(e)
     if b[3]==1:e['hp']=0
@@ -369,7 +385,7 @@ class StandaloneBridge(QuestSession,PetSummonSession,CharacterCreationSession,Ch
   elif op==0xf3 and self.world:
    message=system_message(b)
    self.emit('system_message',**message,message=f"服务器系统提示 {message['message_id']}"+(f"（参数 {message['args']}）" if message['args'] else '')+'；操作结果仍以服务器同步为准。')
-  elif op==0x9c and self.world:self.observe_shop_catalog(b,t)
+  elif op==0x9c and self.world:self.observe_npc_service(b,t)
   elif op==0x52 and self.world:self.observe_shop_notice(b,t)
   elif op==0xa7 and self.world:
    parsed=npc_dialog(b);entity=self.world['entities'].get(f"5:{parsed['npc']}")
@@ -699,6 +715,7 @@ class StandaloneBridge(QuestSession,PetSummonSession,CharacterCreationSession,Ch
   if path=='/api/characters/cancel':
    if type(obj)is not dict:raise ValueError('无效选角取消请求')
    await self.logout(selection_guard=obj);return {'offline':True,'epoch':self.epoch}
+  if path in ('/api/pets/revive/open','/api/pets/revive/close'):return await self.pet_revive_action(path,obj)
   if path=='/api/pets/summon':return await self.summon_pet(obj)
   if path=='/api/inventory/transfer':return await self.transfer_inventory(obj)
   if path=='/api/shop/buy-one':return await self.buy_shop_item(obj)

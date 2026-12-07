@@ -105,3 +105,5 @@ LRMM_CLIENT_ROOT=/path/to/original-client .venv/bin/python -B -m unittest discov
 .venv/bin/python tools/build_character_name_policy.py --client-root /path/to/original-client --output web/character-name-policy
 ```
 完整build_preview已包含两步。名称当前仅支持已核验ASCII字母数字子集，完整原版名称输入仍在实现。
+
+“宠物复活服务”窗口可选择当前地图的已核验服务，查询费率并关闭窗口。当前仅接入057地图的两个“合成助手”和“恢复宠物”；具体目标必须在服务器可见范围内。此窗口尚不提供选择宠物、扣款或实际复活，查询和关闭不会消耗金币。原图像资源及真实服务回复验收状态见功能矩阵。
