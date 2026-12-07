@@ -5,3 +5,5 @@
 当前真实前态T429 epoch72/normaloffline73：slot2/1707120702，057/(92,112)，lv6、GP12000/SP5、空skills，12物品/6未复活宠物。学习需实际resource267实体与完整原菜单，不能拿资源ID当实体索引。没有活跃实服执行者；PID7824/loaded777ad87当前offline。学习配置已证明skill1/group0/3000GP/0SP，已有SP阈值requireSP1=3，均仅由服务器决定实际结果。只实现此已证子范围不取消全部技能目标。
 
 已知低风险UI缺陷：真实入图时world-player reset仍会把preview地图标为“离线演示点”（T429点击诊断可见），root与学习接线时修正真实连接状态文案；不改变路径/协议。原Windows完整视觉与动作时序仍待。
+
+当前已集成T432原5ddf68b→a33a8ce、T433原7943392→14d1e23、T434原a709094→7d0db04；root可信配置809ddd4、正常NPC/UI共享锁3c88ca0，后端MRO/state/API/对话/包观察已接。根复验43项会话、19组UI、5项新NPC像素、10项既有NPC资产与7映射测试通过；原NP267输出与agent目录逐字一致，16档案文件已复制var/milestone-archives/t431/t434-npc-art。T435只读主web3c88ca0做正常Chrome，T436只编写实服驱动，无角色操作权。默认完整回归和独审待，旧网关仍loaded777ad87/offline73，尚无本轮学习或SP实际发送。

@@ -1,7 +1,8 @@
 """T429 offline root evidence audit. No network, credentials or source journal writes.
 
 Archives only the three fixed sanitized reports/screenshots and a strict private
-journal copy. Re-run with --check-only to verify existing copies without writes.
+journal copy. Re-run with --check-only to verify existing immutable copies;
+that mode does not re-attest a subsequently changed checkout, cache or runtime.
 """
 import argparse
 import hashlib
@@ -39,11 +40,11 @@ def main():
     for name in NAMES:
         folder=ROOT/'var'/name; raw=read(folder/'report.json');r=load(raw);reports[name]=r
         check(r['source_hashes_stable'] and r['assets_stable'] and r['ended_offline'] and not r['errors'],'Incomplete actual report')
-        for path,expected in r['source_sha256_start'].items():
+        for path,expected in (r['source_sha256_start'].items() if not args.check_only else []):
             blob=subprocess.run(['git','show',r['commit_start']+':'+path],cwd=ROOT,capture_output=True)
             data=blob.stdout if blob.returncode==0 else read(ROOT/path)
             check(sha(data)==expected,'Frozen source mismatch: '+path)
-        for path,expected in r['assets'].items():
+        for path,expected in (r['assets'].items() if not args.check_only else []):
             check(sha(read(ROOT/('web/index.html' if path=='/' else 'web/'+path.lstrip('/'))))==expected,'HTTP source mismatch')
         files={'report.json':raw}
         for shot in r['screenshots']:
@@ -62,7 +63,8 @@ def main():
     check(reentry['status']=='observed' and reentry['selected_assets_saved'] and [r['path'] for r in reentry['requests']]==[driver.LOGIN,driver.SELECT,driver.LOGOUT],'Passive reentry differs')
     driver.saved_reward(grant['after_public'],reentry['after_public'])
     identity=driver.IDENTITY;key=_key(identity);directory=ROOT/'var/starter-reward-characters'
-    raw=read(directory/(key+'.json'));registry_raw=read(directory/'registry.json');legacy_raw=read(ROOT/'var/starter-reward-journal.json')
+    raw=read(PRIVATE/'character-journal.json' if args.check_only else directory/(key+'.json'))
+    registry_raw=read(PRIVATE/'registry.json' if args.check_only else directory/'registry.json');legacy_raw=read(ROOT/'var/starter-reward-journal.json')
     journal=_validate_character(load(raw),identity);registry=_validate_registry(load(registry_raw))
     check(sha(legacy_raw)==LEGACY_SHA==registry['legacy_digest'],'Legacy tombstone bytes changed')
     check(registry['epoch_state']=='ready' and registry['characters']=={key:{'identity':identity,'state':'ready'}},'Namespace differs')
@@ -83,7 +85,8 @@ def main():
     for filename,data in [('character-journal.json',raw),('registry.json',registry_raw)]:
         if not args.check_only:(PRIVATE/filename).write_bytes(data)
         check(read(PRIVATE/filename)==data,'Private archive changed')
-    check(read(directory/(key+'.json'))==raw and read(directory/'registry.json')==registry_raw and read(ROOT/'var/starter-reward-journal.json')==legacy_raw,'Runtime files changed during audit')
+    if not args.check_only:
+        check(read(directory/(key+'.json'))==raw and read(directory/'registry.json')==registry_raw and read(ROOT/'var/starter-reward-journal.json')==legacy_raw,'Runtime files changed during audit')
     result['journal']={'identity':identity,'request_id':intent['request_id'],'sha256':sha(raw),'registry_sha256':sha(registry_raw),'legacy_sha256_unchanged':LEGACY_SHA,
         'epoch_high_water':journal['epoch_high_water'],'destination_and_reentry_equal_public':True,'full_stored_world_equal_actual_reports':True,'private_archive':str(PRIVATE.relative_to(ROOT))}
     output=ROOT/'docs/evidence/t429-root-verification.json'

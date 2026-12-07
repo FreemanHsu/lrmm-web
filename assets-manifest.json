@@ -230,16 +230,16 @@
       "sha256": "616fd75c58bc7c035dc81b23450b4ec1a4213c1d8d346e176b097c4261f0fab2"
     },
     "npc-assets-validation.json": {
-      "bytes": 1457,
-      "sha256": "afea1d5a93621812f75890d4e9a89493eaecbefcaf5295ef46c98c5cc1423c01"
+      "bytes": 1746,
+      "sha256": "a95b85ea5892d66eed10126893c36c171337f8fb55ed8e3ae8a7da5f5f17c83d"
     },
     "npc-assets.js": {
-      "bytes": 15476,
-      "sha256": "c50a31ae74c48189e21d58e5535717304e6fab9310ba30bc5c361cde893bbe96"
+      "bytes": 16962,
+      "sha256": "5ed81eca7ecc5b90c23994f01e70ede02963b3281b6c02e02ea80d9e54fb13ab"
     },
     "npc-assets.json": {
-      "bytes": 15457,
-      "sha256": "0474c490cb40277455460d9c8b479e1a8431877c8356cc35465b8fac57a120df"
+      "bytes": 16943,
+      "sha256": "1d4ec0e3a6db94a91317e5e3883f6b151d5425ccc0ff34971a87259e738f2a96"
     },
     "npc/16.png": {
       "bytes": 13106,
@@ -348,6 +348,10 @@
     "gameplay/206.png": {
       "bytes": 286425,
       "sha256": "15c6854ffb06182044ae64dea2eb3a7ee2ce2c6ab45da1ea9d81dc4cd75b8599"
+    },
+    "npc/267.png": {
+      "bytes": 19539,
+      "sha256": "4165eac1d7727d638959a3832ff3c7670cc22a2d257576a72b9201467a227e6e"
     }
   }
 }

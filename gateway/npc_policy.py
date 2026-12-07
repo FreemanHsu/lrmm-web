@@ -5,6 +5,8 @@ The transport/state machinery is generic; only individually evidenced actions
 are enabled until economic postconditions for the remaining branches exist.
 """
 POLICY={
+    # T418 original267 menu branches only. Economic201 is separately guarded.
+    267:{'open':'read_only','choices':{53:'read_only',72:'read_only',82:'read_only',121:'read_only',202:'read_only'},'basis':'T418 NPC_QUEST_267 original skill1 path; final201 requires skill learning intent'},
     281:{'open':'read_only','choices':{},'basis':'NPC_QUEST_281 req1: GetHeroName and menu only'},
     295:{'open':'read_only','choices':{},'basis':'NPC_QUEST_295 req1: literal text only'},
     283:{'open':'read_only','choices':{2:'transition'},'basis':'Existing real 057 to 111 free transfer evidence'},
