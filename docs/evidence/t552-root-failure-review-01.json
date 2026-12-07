@@ -1,0 +1,45 @@
+{
+  "status": "verified_tool_navigation_failure_zero_economic_actions",
+  "source_commit": "db968ec391e7b503eec97898dcbb3b376f32e5fa",
+  "source_digest": "bbd68346c62057eceb5e824708dc2dd16411380b210bfeb10287b13f58e10d94",
+  "source_file_count": 159,
+  "tracked_byte_matches": 145,
+  "report_sha256": "b49db83e33e1b37cb570c17f8b4893b7f4bc32761affc468e076025b4359fb2b",
+  "terminal_sha256": "292c307c3c59c3c7876efb7dbaa2dcb8b205f4df563fe1c4769658383c6b0ba9",
+  "actual_new66_cell": [
+    94,
+    98
+  ],
+  "http_counts": {
+    "/api/login": 1,
+    "/api/characters/select": 1,
+    "/api/logout": 1
+  },
+  "normal_close": 150,
+  "offline_epoch": 151,
+  "registry_epoch": 151,
+  "registry_state": "ready",
+  "own_gateway_pid": 18685,
+  "own_forward_pid": 18684,
+  "wrapper_exit_code": 143,
+  "shutdown": "SIGTERM only after verified normal game close; process owned, no game fault injected",
+  "five_ports_free": true,
+  "economic_requests": 0,
+  "movement_requests": 0,
+  "finding": "T550 NAV searched final candidates only 3..6 cells from warehouse84 inside shop-region box; offline replay of actual state fails No bounded forward or lateral route before any72. Need candidates inside actual16-cell service range, retain reported_near authority gate.",
+  "limits": [
+    "No purchase/withdrawal performed.",
+    "No assertion about server rejecting movement; none sent.",
+    "Full T552 failed report retained."
+  ],
+  "files_sha256": {
+    "transition-packets.ndjson": "971b2571f71e37cf0e983b6afa0be94ef54d0fddfc51d9417eb9cedc47698e00",
+    "events-epoch150.ndjson": "84ad882100146a8bab49da744387f83a3a6c74950b9a5ade157f51e4991af2a0",
+    "report.json": "b49db83e33e1b37cb570c17f8b4893b7f4bc32761affc468e076025b4359fb2b",
+    "failure.png": "5974a03caf257bd9a733c25ff0b5e93393ee10baf7df3eeb67cf47072f764f73"
+  },
+  "source_hashes_stable_before_fix": true,
+  "event_archive": "Exact original standalone-events lines filtered by exclusive epoch150; capture offset was not recorded for this file",
+  "event_count": 86,
+  "visual_review": "Actual failure screenshot shows role1707120702 lv6 map057 cell94,98 HP22/22 and normal map. NPC temporary markers remain known appearance limitation."
+}

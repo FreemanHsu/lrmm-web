@@ -6,9 +6,9 @@
 
 主库 /Users/jun/Repos/lrmm-web，codex/1707-complete-client；main143063a保留，无远程；HEAD以Git为准。不迁移、不重置、不推送。root唯一实服/API/SQL/浏览器/进程/缓存执行者，短期agent离线。用户已授权所有测试服虚拟资产使用；仍不现实付费、不删除/重置存档、不写DB/服务端规则/GM、不影响无关玩家、不公开服务。按完整可玩流程推进，已有可靠证据复用，只有具体未知阻碍闭环才深挖。
 
-## 当前实际运行与资产：offline149
+## 当前实际运行与资产：offline151
 
-无HTTP网关/在线角色/SQL连接。最新T550 sourcee925291，normalclose148/login+manager+zone，offline149/retry0、zerozone，registry149ready。wrapper27139 exit0、自有四SSH转发释放，五端口18800/34005/33286/33167/33168实际free；旧gateway99080已退出；var/t550-root-lease.json released。T548只读SQL29328正常退出，lease released。下一前态evidence/t550-offline-final-state.json，SHA02dba30b12a788a2d790ed7b710dbe22d4f030d9549dc31deed437cd354dfa20。旧147/145不是当前前态。
+T552第一次真实Chrome已入150，原66确认057/[94,98]，未发送移动、仓库打开、取款或购买。工具复用T550 NAV仅搜NPC3..6格候选，在原有界区域找不到仓库路线；失败不属服务端拒绝，根离线回放已定位。normalclose150/offline151/retry0、zerozone，registry151ready。完整失败保留evidence/t552-ordinary-purchase-live-01与t552-root-failure-review-01，当前前态evidence/t552-offline-final-state-01.json。source db968ec391e7b503eec97898dcbb3b376f32e5fa，159来源/145受管理字节根核。driver41825 exit1；已验证离线后SIGTERM自有gateway18685、wrapper50727 exit143、SSH18684自动释放，五端口free，lease released。无HTTP网关/在线角色/SQL连接。T550149/148仅历史，不当下一前态。
 
 slot2 1707120702：148新66确认保存位置057/[81,92]，后有真实75：81,92→93,97，93,97→94,98。最后是服务器运动起点93,97/目标94,98；不宣称已保存94,98，下一新66确认。lv6/HP22/MP15/GP9100/storedGP4199999900，总4200009000；free24/SP1、技能1lv1/已分4；原12槽：8326×1、8593×99、8115×10、5904/5905/5906/5907各1、5908×2（两槽）、5909×2（两槽）、5910×1；首空12。六口袋宠0..5（宠5 resource278/lv35/variant1）、无出战宠/装备/任务。全部未因目录/移动发生非位置变化。完整最新public见t550-shop90-catalog-01/report.json的before_normal_close.state；最后完整warehouse为空来自T539，不冒称T550重开仓库。
 
@@ -30,9 +30,9 @@ root282988b默认4560 Python/147.529s+全部Node/资源/地图轨迹通过无ski
 
 ## 活跃任务与下一步
 
-T552 /Users/jun/.codex/worktrees/t552/lrmm-web，codex/t552-ordinary-purchase-live，base662c722：离线准备实际Chrome正常流程driver/unit/task，root审查后启动自己的新网关18800并执行；agent无外部操作权。新gateway预期fresh149/retry0/last_close=null/zerozone，历史terminal149/close148另存，不混淆。
+T552 /Users/jun/.codex/worktrees/t552/lrmm-web，codex/t552-ordinary-purchase-live，base662c722：离线准备实际Chrome正常流程driver/unit/task，root审查后启动自己的新网关18800并执行；agent无外部操作权。首次交付bccd761→db968ec已集成，10项root专项通过；root实际01零经济失败后，agent在同三文件修候选范围至服务16格以内，并将before/entry/final epoch参数化。下一newgateway应fresh151/retry0/last_close=null，历史T550149/148与当前T552151/150分开。
 
-有条件计划：新150登录slot2，现有地图通过真实移动靠仓库84及商人90；普通玩家面板一次取出仓库金币10000供测试（P9100→19100/S4199999900→4199989900），真实目录确认后一次3704数量2（预计10000GP，P→9100，新槽12×2），本地取消零POST、真实双证/刷新不重发、正常offline151。全部旧物品/六宠/装备/成长/任务保护，结果不明停止经济，不重发/不补偿。上述尚未执行。随后单证购买恢复及必要存档核对，各自待实际前态后组织，不pin未来结果。
+有条件计划（T552修复待集成）：按当前151启动新152登录slot2，现有地图通过真实移动靠仓库84及商人90；普通玩家面板一次取出仓库金币10000供测试（P9100→19100/S4199999900→4199989900），真实目录确认后一次3704数量2（预计10000GP，P→9100，新槽12×2），本地取消零POST、真实双证/刷新不重发、正常offline153。全部旧物品/六宠/装备/成长/任务保护，结果不明停止经济，不重发/不补偿。上述尚未执行。随后单证购买恢复及必要存档核对，各自待实际前态后组织，不pin未来结果。
 
 ## 里程碑清理
 
