@@ -482,3 +482,5 @@ T557实际source ef95fa4正常Chrome157入图与同会话刷新确认NPC84/90原
 T560 source552e3f9真实Chrome完成057→003入口小移动/同会话零POST刷新/一次自有resync→057正常退出：161/162/163/164→offline165，完整资产保持、六75确认、两次B0。root208源/149Git/85静态与92原非认证包、四66及四主截图通过，evidence/t560-root-verification.json。首轮候选过窄失败保留01，有限修复后以fresh66确认保存位置续跑，未重发旧请求。T559/T561/T560可玩003入口通路子范围验收；完整地图、任务怪物战斗/随机三珠仍待。T563四原资源已接缓存、39专项、旧22actor不变；c037134默认4692Python与全部默认Node/资源/五图无skip通过。下一任务1会话/UI已有限交付待root接线，不停留盘点。
 
 003里程碑已清T559–563五树/临时分支/附件；73份独有var和verified bundle保留，补丁等价与三份重复证据逐字核对，evidence/t559-563-worktree-cleanup.json。保留main/root及待集成T564/T565，不等整个项目结束再整理。
+
+T567任务1已接真实Standalone/HTTP/state/SSE和正式任务面板/NPC预览/公共锁，T564/T565顺序集成、独立T566复核；105相关Python、14UI组与真实dispatcher合成包验证通过。87451fb完整默认4720Python/150.075s及全部Node/资源/五图无skip。任务仍“已实现未实服验证”，T568/T569准备正常Chrome与唯一root实服有限领取/拒绝/恢复；当前offline165不变，随机三珠/完整交付/保存仍待。
