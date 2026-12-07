@@ -65,6 +65,7 @@ async function hydrateLive(state,valid=()=>true){
  sim=new N.Simulation(nav,point(updates[0].cell),point((updates[1]||updates[0]).cell),{petCount:updates.length-1});
  for(const [index,u] of updates.entries()){const a=[sim.player,...sim.pets][index];a.serverSlot=u.slot;a.generation=u.generation;a.motionRevision=u.motion_revision??0;a.cell=point(u.cell);a.history=[{...a.cell},{...a.cell},{...a.cell}];a.pos=N.gridToWorld(a.cell.x,a.cell.y);a.target={...a.cell};a.budget=a.storedBudget=u.budget;a.deadline=u.deadline;sim.plan(a,point(u.target));for(let t=0;t<Math.min(300000,Math.max(0,live.bridgeNow()-u.received_ms));t+=25)sim.move(a)}
  remoteActors.clear();for(const e of Object.values(liveWorld?.entities||{}))upsertRemote(e);
+ el('status').textContent=`${data.label}已同步 · 当前位置来自服务器 · 点击地面移动`;
  sim.serverClock=()=>live.serverNow();sim.catchupEnabled=el('catchup').checked;followCamera=true;liveUI(true);window.gameplay?.sync(liveWorld);window.npcUI?.sync(state);window.shopUI?.sync(state);window.shopSaleUI?.sync(state);window.equipmentUI?.sync(state);window.growthUI?.sync(state);window.skillAllocationUI?.sync(state);window.petReviveUI?.sync(state);window.petReviveScrollUI?.sync(state);window.inventoryTransferUI?.sync(state);window.petUI?.sync(state);window.starterRewardUI?.sync(state);render();
 }
 function applyMapCollision(replan=false){
