@@ -488,4 +488,299 @@ class HarnessTests(unittest.TestCase):
             self.assertNotIn('close',r.budget.used)
 
 
+class RecoveryTests(unittest.TestCase):
+    setUp = HarnessTests.setUp
+    run_fixture = HarnessTests.run_fixture
+    execute = HarnessTests.execute
+
+    def bridge_raws(self):
+        # The only real reads in these tests are these three public frozen reports.
+        return {name:(p.ROOT/name).read_bytes() for name in p.BRIDGE_PINS}
+
+    def reports(self):
+        return p.pinned_retry_bridge(self.bridge_raws())
+
+    def retry_run(self):
+        reports=self.reports();r=self.run_fixture()
+        r.old_hash=reports[p.FAILURE]['protected_full_public_row_sha256']
+        r.identity=r.close_observation=r.baseline=None
+        r.stage='login';r.report['status']='failed';r.budget.used={'/api/login'}
+        r.report['requests']=[dict(method='POST',path='/api/login')]
+        r.opener.opener.state=p.copy(reports[p.CANCEL]['before'])
+        original_open=r.opener.opener.open
+        def open_(req,timeout):
+            response=original_open(req,timeout)
+            if not isinstance(req,str):r.opener.opener.state=p.copy(reports[p.CANCEL]['after'])
+            return response
+        r.opener.opener.open=open_
+        return r
+
+    def fresh_run(self,epoch=29,synthetic_assets=False):
+        reports=self.reports();historical=prior()
+        historical['after_public']=historical['after_public'] if synthetic_assets else reports[p.FAILURE]['prior_after_public']
+        if synthetic_assets:reports[p.FAILURE]['prior_after_public']=p.copy(historical['after_public'])
+        historical['original_reward_operation_sha256']=p.OPERATION_SHA
+        with patch.object(p,'pinned_retry_bridge',return_value=reports):
+            r=p.Run(Path('/synthetic'),{},'a'*40,reports[p.FAILURE]['protected_full_public_row_sha256'],
+                    epoch,None,0,'c'*40,{},prior=historical,
+                    fresh_after_retry_close=True,root_fresh_process_attested=True)
+        r.save=Mock();r.record=Mock();r.journal=Mock(return_value=({'original':'operation'},'h'))
+        return r
+
+    def fresh_state(self,epoch=29):
+        s=closed(epoch,epoch-1,0)
+        s.update(creation_last_result=p.copy(p.reentry.CREATION_WATERMARK),
+            transport=dict(last_close=None,manager_login_result=None,zone_port=None,zone_connections=0,handoffs=[]),
+            world=None,map=None,characters=[],character_selection=None,creation_operation=None,
+            creation_previous=None,creation_unavailable=False,packet_counts={},latest=[],pending=None,
+            transition=None,transitions=[],dialog=None,dropped_old_updates=0)
+        return s
+
+    def test_actual_bridge_pin_and_original_reports_unchanged(self):
+        raws=self.bridge_raws();reports=p.pinned_retry_bridge(raws)
+        self.assertEqual(reports[p.CANCEL]['status'],'failed')
+        self.assertEqual(reports[p.CLOSURE]['state']['retry'],3)
+        for key in raws:
+            bad=dict(raws);bad[key]+=b' '
+            with self.subTest(key=key),self.assertRaises(Exception):p.pinned_retry_bridge(bad)
+        self.assertEqual(raws,self.bridge_raws())
+
+    def test_bridge_semantics_fail_even_with_recomputed_synthetic_pins(self):
+        baseline={k:json.loads(v) for k,v in self.bridge_raws().items()}
+        changes=[(p.FAILURE,lambda r:r.update(status='observed')),
+            (p.FAILURE,lambda r:r['requests'].append(dict(method='POST',path='/api/characters/select'))),
+            (p.FAILURE,lambda r:r.update(original_reward_operation_sha256='0'*64)),
+            (p.CANCEL,lambda r:r.update(post_dispatched=False)),
+            (p.CANCEL,lambda r:r['after'].update(retry=0)),
+            (p.CANCEL,lambda r:r['after']['transport']['last_close']['roles'].append('zone')),
+            (p.CANCEL,lambda r:r['before_dispatch']['character_selection'].update(selection_id=8)),
+            (p.CLOSURE,lambda r:r.update(post_count=1)),
+            (p.CLOSURE,lambda r:r.update(original_operation_sha256='0'*64)),
+            (p.CLOSURE,lambda r:r['state'].update(epoch=26))]
+        for key,change in changes:
+            reports=p.copy(baseline);change(reports[key]);raws={k:json.dumps(v).encode() for k,v in reports.items()}
+            with self.subTest(key=key),patch.object(p,'BRIDGE_PINS',{k:hashlib.sha256(v).hexdigest() for k,v in raws.items()}),self.assertRaises(Exception):
+                p.pinned_retry_bridge(raws)
+
+    def test_fresh_actual_epoch_and_no_fabricated_close(self):
+        for epoch in (26,29,101):
+            r=self.fresh_run(epoch);proof,close=r.offline_preflight(self.fresh_state(epoch))
+            self.assertEqual(proof['epoch'],epoch);self.assertFalse(proof['prior_close_observed']);self.assertIsNone(close)
+            self.assertEqual(r.report['start_mode'],'fresh_after_retry_close')
+            self.assertTrue(r.report['fresh_start_attested']);self.assertTrue(r.report['root_fresh_process_attested'])
+            self.assertTrue(r.report['loaded_gateway_is_root_attestation'])
+            r.journal.assert_called_once_with(epoch)
+        for epoch in (1,20,25,True):
+            with self.subTest(epoch=epoch),self.assertRaises(Exception):self.fresh_run(epoch)
+
+    def test_fresh_empty_transport_creation_reward_and_watermark_required(self):
+        mutations=[('epoch',28),('retry',3),('world',{}),('characters',[{}]),('packet_counts',{'login:send:10':1}),
+            ('character_selection',{}),('creation_operation',{}),('creation_last_result',{}),('latest',[{}]),
+            ('pending',{}),('connected',True),('ready',True),('map','057')]
+        for key,value in mutations:
+            r=self.fresh_run();s=self.fresh_state();s[key]=value
+            with self.subTest(key=key),self.assertRaises(Exception):r.offline_preflight(s)
+            r.journal.assert_not_called()
+        for key,value in [('last_close',dict(epoch=24,complete=True,roles=['login','manager'])),('zone_connections',1),('handoffs',[{}]),('manager_login_result',1)]:
+            r=self.fresh_run();s=self.fresh_state();s['transport'][key]=value
+            with self.subTest(key=key),self.assertRaises(Exception):r.offline_preflight(s)
+        r=self.fresh_run();r.journal.side_effect=ValueError('watermark mismatch')
+        with self.assertRaises(Exception):r.offline_preflight(self.fresh_state())
+        r=self.fresh_run();r.initial_operation={'different':'operation'}
+        with self.assertRaises(Exception):r.offline_preflight(self.fresh_state())
+        r=self.fresh_run();s=self.fresh_state();s['starter_reward']['operations']=[{}]
+        with self.assertRaises(Exception):r.offline_preflight(s)
+
+    def test_fresh_constructor_requires_explicit_attestation_and_fixed_bridge(self):
+        reports=self.reports();args=(Path('/synthetic'),{},'a'*40,'b'*64,29,None,0,'c'*40,{})
+        for opts in ({'fresh_after_retry_close':True},{'root_fresh_process_attested':True},
+                     {'fresh_after_retry_close':True,'root_fresh_process_attested':True}):
+            with self.subTest(opts=opts),patch.object(p,'pinned_retry_bridge',return_value=reports),self.assertRaises(Exception):
+                p.Run(*args,prior=prior(),**opts)
+        normal=self.run_fixture()
+        with self.assertRaises(Exception):normal.offline_preflight(self.fresh_state(20))
+
+    def test_fresh_cli_mode_mix_rejected_before_sources(self):
+        args=['--exclusive-root-lease','--allow-passive-reentry','--source-commit','a'*40,'--source-digest','b'*64,
+              '--loaded-gateway-commit','c'*40,'--expected-offline-epoch','29','--output','var/t308/pet-pocket-swap-reentry-fresh']
+        for tail in (['--fresh-after-retry-close','--expected-zone-connections','0'],
+            ['--root-fresh-process-attested','--expected-zone-connections','0'],
+            ['--fresh-after-retry-close','--root-fresh-process-attested','--expected-zone-connections','1'],
+            ['--fresh-after-retry-close','--root-fresh-process-attested','--expected-zone-connections','0','--expected-close-epoch','24']):
+            with self.subTest(tail=tail),patch.object(p,'hashes') as hashes,self.assertRaises(Exception):p.main(args+tail)
+            hashes.assert_not_called()
+        with contextlib.ExitStack() as stack:
+            for obj,name,value in [(p,'hashes',{}),(p,'digest','b'*64),(p.selection,'commit','a'*40),
+                (p.move,'ui_sources',None),(p,'tool_tree_sources',{k:'h' for k in p.BRIDGE_PINS}),
+                (p.observe,'loaded_gateway_sources',{}),(p.reentry,'pinned_creation','d'*64),
+                (p,'pinned_prior',dict(prior(),protected_full_public_row_sha256='d'*64)),
+                (p,'historical_sources',{}),(p,'pinned_retry_bridge',{}),(p,'historical_retry_sources',{}),
+                (p,'fresh_output',Mock())]:stack.enter_context(patch.object(obj,name,return_value=value))
+            run=stack.enter_context(patch.object(p,'Run'));run.return_value.execute.return_value=0
+            self.assertEqual(p.main(args+['--fresh-after-retry-close','--root-fresh-process-attested','--expected-zone-connections','0']),0)
+            self.assertTrue(run.call_args.kwargs['fresh_after_retry_close']);self.assertTrue(run.call_args.kwargs['root_fresh_process_attested'])
+
+    def test_retry_cancel_preserves_failure_retry_and_complete_close(self):
+        r=self.retry_run();self.assertEqual(self.execute_with_failure(r),1)
+        self.assertEqual(r.opener.opener.posts,[p.ORIGIN+'/api/characters/cancel'])
+        self.assertEqual(r.report['status'],'failed');self.assertTrue(r.report['ended_offline'])
+        self.assertEqual(r.report['retry_cleanup_close'],dict(initial_attempt_epoch=21,retry=3,
+            close=dict(epoch=24,complete=True,roles=['login','manager']),offline_epoch=25))
+        self.assertEqual(r.report['requests'][-1]['body'],dict(epoch=24,selection_id=7))
+        self.assertIn('close',r.budget.used);self.assertNotIn('synthetic-token',json.dumps(r.report))
+        with self.assertRaises(Exception):r.cleanup()
+        self.assertEqual(len(r.opener.opener.posts),1)
+
+    def execute_with_failure(self,r):
+        r.normal=Mock(side_effect=ValueError('synthetic login rejection'))
+        return self.execute(r)
+
+    def test_same_chain_already_closed_is_zero_config_zero_post(self):
+        r=self.retry_run();r.opener.opener.state=p.copy(self.reports()[p.CANCEL]['after'])
+        r.cleanup();self.assertTrue(r.report['ended_offline']);self.assertEqual(r.closed_epoch,25)
+        self.assertEqual(r.opener.opener.gets,[]);self.assertEqual(r.opener.opener.posts,[])
+        self.assertEqual(r.report['status'],'failed')
+
+    def test_retry_unknown_dispatch_consumes_budget_and_never_retries(self):
+        r=self.retry_run();r.opener.opener.fail_post=True
+        self.assertEqual(self.execute_with_failure(r),1);self.assertTrue(r.report['root_action_required'])
+        self.assertIn('close',r.budget.used);self.assertEqual(len(r.opener.opener.posts),1)
+        with self.assertRaises(Exception):r.cleanup()
+        self.assertEqual(len(r.opener.opener.posts),1)
+
+    def test_retry_only_login_ownership_budget_and_no_captured_selection(self):
+        for change in ('unowned','select_budget','select_request','game_request','identity','zone','baseline','close'):
+            r=self.retry_run()
+            if change=='unowned':r.owned=False
+            elif change=='select_budget':r.budget.used.add('/api/characters/select')
+            elif change=='select_request':r.report['requests'].append(dict(method='POST',path='/api/characters/select'))
+            elif change=='game_request':r.report['requests'].append(dict(method='POST',path='/api/pets/move'))
+            elif change=='identity':r.identity=dict(epoch=21,selection_id=1)
+            elif change=='zone':r.close_observation=(21,21,1)
+            elif change=='baseline':r.baseline=prior()['after_public']
+            else:r.budget.used.add('close')
+            with self.subTest(change=change),self.assertRaises(Exception):r.cleanup()
+            self.assertEqual(r.opener.opener.posts,[]);self.assertEqual(r.opener.opener.gets,[])
+
+    def test_retry_harmful_states_before_and_after_config(self):
+        mutations=[lambda s:s.update(epoch=25),lambda s:s.update(retry=0),lambda s:s.update(retry=True),
+            lambda s:s.update(retry=6,epoch=27),lambda s:s.update(world={}),lambda s:s.update(phase='reconnecting'),
+            lambda s:s.update(ready=True),lambda s:s.update(connected=False),lambda s:s.update(pending={}),
+            lambda s:s['transport'].update(zone_connections=1),lambda s:s['transport'].update(handoffs=[{}]),
+            lambda s:s['transport']['last_close'].update(complete=False),
+            lambda s:s['transport']['last_close'].update(roles=['manager','login']),
+            lambda s:s['character_selection'].update(selection_id=8),
+            lambda s:s['character_selection'].update(status='selected'),
+            lambda s:s['characters'][0].update(status_time=1),lambda s:s['characters'][1].update(stats=[1,2,3]),
+            lambda s:s['character_selection']['characters'][1].update(status=2),
+            lambda s:s['creation_last_result'].update(sent=False),
+            lambda s:s['packet_counts'].update({'zone:send:100':1}),
+            lambda s:s['packet_counts'].update({'zone:receive:102':0}),
+            lambda s:s['packet_counts'].update({'manager:send:6':1}),
+            lambda s:s['packet_counts'].update({'manager:send:5':1}),
+            lambda s:s['packet_counts'].update({'login:send:99':1})]
+        for after in (False,True):
+            for i,change in enumerate(mutations):
+                # A different initial selection is valid only on the first read.
+                if not after and i==13:continue
+                r=self.retry_run();bad=p.copy(r.opener.opener.state);change(bad)
+                if after:r.opener.opener.after_config=bad
+                else:r.opener.opener.state=bad
+                with self.subTest(after=after,index=i),self.assertRaises(Exception):r.cleanup()
+                self.assertEqual(r.opener.opener.posts,[]);self.assertNotIn('close',r.budget.used)
+
+    def test_closed_after_config_and_retry_drift_are_distinguished(self):
+        r=self.retry_run();r.opener.opener.after_config=p.copy(self.reports()[p.CANCEL]['after'])
+        r.cleanup();self.assertEqual(r.opener.opener.posts,[]);self.assertTrue(r.report['ended_offline'])
+        for change in (lambda s:s.update(retry=2),lambda s:s.update(epoch=26),
+                       lambda s:s['transport']['last_close'].update(roles=['login','manager','zone']),
+                       lambda s:s.update(character_selection={})):
+            r=self.retry_run();bad=p.copy(self.reports()[p.CANCEL]['after']);change(bad);r.opener.opener.after_config=bad
+            with self.assertRaises(Exception):r.cleanup()
+            self.assertEqual(r.opener.opener.posts,[])
+
+    def test_retry_validator_accepts_only_finite_actual_chain(self):
+        reports=self.reports();old=reports[p.FAILURE]['protected_full_public_row_sha256']
+        for initial in (21,30,103):
+            for retry in (1,2,3,4,5):
+                s=p.copy(reports[p.CANCEL]['before']);epoch=initial+retry
+                s.update(epoch=epoch,retry=retry);s['character_selection']['epoch']=epoch
+                s['transport']['last_close']['epoch']=epoch-1
+                self.assertEqual(p.retry_chain(s,initial,old)['epoch'],epoch)
+                s=p.copy(reports[p.CANCEL]['after']);s.update(epoch=epoch+1,retry=retry)
+                s['transport']['last_close']['epoch']=epoch
+                self.assertEqual(p.retry_chain(s,initial,old,closed=True)['retry'],retry)
+
+    def test_historical_retry_sources_frozen_blobs_independent_from_current(self):
+        raw=b'old frozen source';sha=hashlib.sha256(raw).hexdigest();source={k:sha for k in p.OWN}
+        reports={p.FAILURE:dict(source_sha256_start=source,source_sha256_end=source,source_digest=p.digest(source),
+            commit_start=p.FAILURE_COMMIT,commit_end=p.FAILURE_COMMIT,tool_tracked_tree_sha256=source),
+            p.CANCEL:dict(source_sha256=sha),p.CLOSURE:dict(source_sha256=sha)}
+        def git(args,**kw):return '\n'.join(p.OWN) if args[1]=='ls-tree' else raw
+        with patch.object(p.observe.subprocess,'check_output',side_effect=git) as mock:
+            result=p.historical_retry_sources(reports);self.assertEqual(set(result),set(p.BRIDGE_PINS))
+            self.assertEqual(mock.call_count,5)
+        for key in p.OWN:
+            with patch.object(p.observe.subprocess,'check_output',side_effect=lambda args,**kw:b'wrong' if args[-1].endswith(':'+key) else git(args,**kw)),self.assertRaises(Exception):
+                p.historical_retry_sources(reports)
+        reports[p.FAILURE]['commit_end']='0'*40
+        with self.assertRaises(Exception):p.historical_retry_sources(reports)
+
+    def test_full_fresh_three_post_ui_path_with_real_guard(self):
+        r=self.fresh_run(29,synthetic_assets=True)
+        opener=f.FakeOpener();r.opener=p.base.BoundedOpener(opener);r.state=lambda:p.copy(opener.state)
+        current_id=dict(epoch=30,selection_id=1)
+        def entry_state():
+            state=online();state['epoch']=30
+            return state
+        r.owned=False;r.epoch=None;r.stage='preflight';r.close_observation=None;r.budget=p.reentry.Once()
+        r.opener.opener.state=self.fresh_state(29)
+        r.journal=Mock(return_value=({'immutable':'original'},'a'*64))
+        class Element:
+            def __init__(self,selector):self.selector=selector
+            def check(self):self.checked=True
+            def get_by_role(self,*args,**kwargs):return self
+            def click(self):
+                path={'#character-login':'/api/login','#character-selection':'/api/characters/select','#live-disconnect':'/api/logout'}[self.selector]
+                payload={'/api/login':{'select_character':True},'/api/characters/select':dict(current_id,slot=1,name='1707120701'),'/api/logout':{}}[path]
+                route=Mock(request=SimpleNamespace(method='POST',url=p.ORIGIN+path,post_data_json=payload))
+                r.guard(route)
+                if not route.continue_.called:raise AssertionError('Mock route blocked')
+                if path=='/api/login':
+                    s=entry_state();s.update(phase='selecting',ready=False,world=None,latest=[],character_selection=dict(current_id,status='waiting'),starter_reward=f.reward_summary(False,selecting=True))
+                    s['transport']={'zone_connections':0}
+                    s['packet_counts']={k:v for k,v in s['packet_counts'].items() if not k.startswith('zone:') and not k.endswith(':6')}
+                elif path=='/api/characters/select':s=entry_state()
+                else:s=f.closed(31,30);s['packet_counts']=entry_state()['packet_counts']
+                r.opener.opener.state=s
+                r.response(SimpleNamespace(url=p.ORIGIN+path,status=200))
+        class Page:
+            def set_default_timeout(self,*args):pass
+            def on(self,*args):pass
+            def goto(self,*args):
+                r.report['responses'].append(dict(path='/api/events',status=200))
+                r.report['assets'].update({k:'h' for k in p.REQUIRED_STATIC})
+            def wait_for_function(self,*args,**kwargs):pass
+            def wait_for_timeout(self,*args):pass
+            def locator(self,selector):return Element(selector)
+            def expect_response(self,*args,**kwargs):return contextlib.nullcontext(SimpleNamespace(value=SimpleNamespace(status=200)))
+        context=Mock();context.new_page.return_value=Page()
+        browser=Mock(version='synthetic-browser');browser.new_context.return_value=context
+        playwright=Mock();playwright.chromium.launch.return_value=browser
+        api=SimpleNamespace(sync_playwright=lambda:SimpleNamespace(start=lambda:playwright))
+        with patch.dict('sys.modules',{'playwright.sync_api':api}),patch.object(p.reentry,'lobby',return_value=current_id):r.normal()
+        self.assertEqual(r.report['status'],'observed');self.assertTrue(r.report['passive_reentry_matches'])
+        self.assertEqual([v['path'] for v in r.report['requests'] if v['method']=='POST'],['/api/login','/api/characters/select','/api/logout'])
+        self.assertTrue(r.report['ended_offline']);self.assertFalse(r.report['moved'])
+        context=entry_state()
+        self.assertEqual(r.report['reentry_context'],{k:p.copy(context[k]) for k in ('mode','phase','connected','ready','epoch','retry','transport','packet_counts','latest','pending')})
+        self.assertFalse(r.report['current_starter_snapshot_available'])
+        self.assertEqual(set(r.report['reentry_public']['pets']),{'1:1','1:2','1:3','1:4','1:5','1:19'})
+
+        self.assertEqual(r.report['start_mode'],'fresh_after_retry_close')
+        self.assertIsNone(r.report['prior_close'])
+        self.assertEqual(r.report['offline_preflight']['epoch'],29)
+        self.assertEqual(r.report['reentry_public']['epoch'],30)
+
+
 if __name__=='__main__':unittest.main()
