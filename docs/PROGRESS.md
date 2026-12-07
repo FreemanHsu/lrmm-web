@@ -227,3 +227,5 @@ T261短片段console传输及T262九条固定查询分组集成后，T250-04实�
 T265扩展NPC16/17/28→np003原资源，root核10源/13窗口、7unit+10assets通过并更新公共缓存及manifest，383图集字节不变。独立NPC身份/原偏移/3800ms逻辑周期保留；T267浏览器验证准备中，Windows/实服视觉仍未验。
 
 T267实际Chrome159.0.8154.58四NPC各120次像素检查通过，root复算200源/4截图并验图，evidence/t267-npc-browser-01；仍为离线合成renderer，未冒充Windows或实服地图视觉。T268仅修复3项历史manifest摘要漂移，当前79项缓存全匹配，无生成文件变更。
+
+T264 b676c51实际单console只读01在4.36秒内完成传输及正常退出，前后offline6/close5稳定，但guest返回identity_rejected，不能称实际库身份已证。root按Git复核9源并保留evidence/t264-runtime-math-identity-01.json；下一步仅补白名单诊断定位，不放宽验证。
