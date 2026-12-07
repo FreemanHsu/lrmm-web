@@ -21,3 +21,5 @@ T382实际Chrome8组通过，root目视390px预览、核60源/5图。浏览器�
 自有网关旧55097/55091退出143，五端口空闲后正常脚本启动PID72437/父72427/session19552，loadedc550099，73个gateway源码逐字一致；fresh offline44/retry0/last_close null/worldnull/zone0。记录evidence/t380-loaded-runtime.json；无真实出售。
 
 T383工具e0782d8固定九SELECT实际selected_fields_observed/match，root核361源、20offline46/close45样本、9查询及console正常退出。存档GP275、u_item11行且原槽3已无记录、六宠和全部其它所选字段零differences，evidence/t383-shop-sale-save-01.json SHA4ac0374a45eee42742a0c48a6e9c5233bfbd917e76d2e35001520181e76d0e28。不是原子保存队列/未选列/崩溃耐久或后续浏览器重登证明。T384独立重登仍待；不重复SQL凑证据。
+
+T384工具8171938实际只login/select/logout成功：真实epoch47入图，正常shop历史收据/背包面板GP275/11槽/槽3空，六宠全720B本次无变化，所有解析功能字段一致；正常offline48/close47。root核311源/59实际响应/2图，报告SHA472d6e6adacae1157a89f6f1d52941dfcce3da88c0d5f1466de654eb8b50ecae，evidence/t384-shop-sale-reentry-live-01。此后无实服操作。普通单件出售的正常/取消/刷新/重登/所选存档子范围接受，完整出售的未决断网、真实拒绝、其它物品/价格/特殊机制仍未验。下一装备穿脱由T385有界调查提供合同；专用角色lv1不能穿require_level5的现有奖励装备，不能用盲发/GM升级替代。
