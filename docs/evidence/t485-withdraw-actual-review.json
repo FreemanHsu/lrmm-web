@@ -1,0 +1,22 @@
+{
+  "task": "T485",
+  "accepted": true,
+  "scope": "T482 actual single withdrawal partial-result recovery",
+  "source_commit": "44b812fb2d3de519bd503ca5399ec388ac6999e8",
+  "review": "no_blocker",
+  "verified": [
+    "125 source files versus current and source Git bytes; start/end hashes and canonical digest",
+    "unique new404882a1-6245-45e8-8345-832d849229f5, actual85 destination-only cut with original warehouse unchanged",
+    "110 to111 complete66/68 and explicit08 empty warehouse",
+    "full public exact except ordinary5904 added bag3; MP15 unchanged",
+    "old receipt exact cut plus unconfirmed/prior_session throughout current/late/close/offline",
+    "F7 open2/detail1/withdraw1, normalclose111/offline112"
+  ],
+  "not_verified": [
+    "SQL durability",
+    "browser rendering",
+    "server atomicity or crash recovery",
+    "other items or partial stacks"
+  ],
+  "read_only_review": true
+}

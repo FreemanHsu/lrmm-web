@@ -29,18 +29,18 @@
 - **T475所选存档字段已验收并清理任务树**：09d0f4b→cb5b1a4、a496648→34ccc67，43相关离线项通过；实际02单fresh console执行固定11 SELECT，全部正常退出，26源/Git逐字核验。store_state3/空物品库/存金4200000000、专用bag3普通5904×1/GP9000与T471/T474一致，身份/计数前后一致，offline106保持。证据evidence/t475-storage-save-02.json及t475-root-verification-02.json；01失败原样保留。只证明所选字段，不含宠物SQL、完整存档/崩溃/原子性。
 
 - **T477真实单次存入恢复已主验，T481独立验收通过**：0323ba1→f076afb，74相关离线项/T480代码独审通过；实际sourcec83188b，epoch107唯一新532dc2ce-f98a-431b-ad0d-d17a1b4dec64，production应用F8库目标单证后cut，自动108完整68、明确08/详情核唯一5904在库0且bag3无，GP9000/其余所选资产/库金42亿不变；旧receipt维持unconfirmed/prior_session、不补来源证据、3.2秒迟timer无重发。F7=2open+1detail+1deposit，normalclose108/offline109。根核124源与report/cut/events，evidence/t477-root-verification.json及t481-deposit-recovery-review.json。agent已停写，树已完成里程碑清理。没有新SQL/浏览器/崩溃/原子性声明。
-- **T482真实单次取回恢复已主验、待独立结果审查及清理**：树`/Users/jun/.codex/worktrees/t482/lrmm-web`、分支`codex/t482-storage-withdraw-recovery`，基线3212c0c；以当前库0普通5904×1为完整前像，独立新取回验证85目标单证后/F8来源清除前断线恢复。仅四个新driver/wrapper/test/task文件，无实服权。唯一新请求，不是补发存入或自动补偿；1a0b6f1→91f62d8，29专项及45相关离线通过，root复跑29通过，T484独立审查8项通过且无阻断。实际source44b812f，110真实85目标单证后cut，自动111新66/68与08空库、5904在背包3；125源/Git及完整public仅新增目标物品逐字段相等，旧404882a1-6245-45e8-8345-832d849229f5维持unconfirmed/prior_session，禁止重发；3.2秒复核通过，F7严格2open/1detail/1withdraw，normalclose111/offline112，wrapper退出0。evidence/t482-withdraw-01及t482-root-verification.json；没有SQL/浏览器/原子性声明。
+- **T482真实单次取回恢复已主验、T485独立验收通过且树已清理**：树`/Users/jun/.codex/worktrees/t482/lrmm-web`、分支`codex/t482-storage-withdraw-recovery`，基线3212c0c；以当前库0普通5904×1为完整前像，独立新取回验证85目标单证后/F8来源清除前断线恢复。仅四个新driver/wrapper/test/task文件，无实服权。唯一新请求，不是补发存入或自动补偿；1a0b6f1→91f62d8，29专项及45相关离线通过，root复跑29通过，T484独立审查8项通过且无阻断。实际source44b812f，110真实85目标单证后cut，自动111新66/68与08空库、5904在背包3；125源/Git及完整public仅新增目标物品逐字段相等，旧404882a1-6245-45e8-8345-832d849229f5维持unconfirmed/prior_session，禁止重发；3.2秒复核通过，F7严格2open/1detail/1withdraw，normalclose111/offline112，wrapper退出0。evidence/t482-withdraw-01及t482-root-verification.json；没有SQL/浏览器/原子性声明。
 
-- **T483活跃**：树`/Users/jun/.codex/worktrees/t483/lrmm-web`、分支`codex/t483-storage-expansion-live`，基线f749aa6；只做正常Chrome扩容验证driver/test/task，不改production或实服。准备arlen1707 slot0现有GP足够时，在map111动态NPC89报价state3/500000GP、预览取消零发、唯一扩容F803旧40+BE扣款、显式新08读50/50、刷新/退出。专用slot2 GP9000不足，全部测试服资产使用授权仍有效。当前主角色位置/资产以未来fresh入图为准，不能沿历史猜测；此时尚无扩容请求，与T482实服严格顺序。
+- **T483已集成、待审查后实服**：树`/Users/jun/.codex/worktrees/t483/lrmm-web`、分支`codex/t483-storage-expansion-live`，基线f749aa6；只做正常Chrome扩容验证driver/test/task，不改production或实服。准备arlen1707 slot0现有GP足够时，在map111动态NPC89报价state3/500000GP、预览取消零发、唯一扩容F803旧40+BE扣款、显式新08读50/50、刷新/退出。专用slot2 GP9000不足，全部测试服资产使用授权仍有效。当前主角色位置/资产以未来fresh入图为准，不能沿历史猜测；此时尚无扩容请求，与T482实服严格顺序。
 - root负责T477集成/证据/实服顺序；当前仓库所选保存已通过，继续未决恢复，然后进入下一可玩完整功能。购买扩容、其他物品/堆叠、宠物/金币仓库及完整功能矩阵范围仍待，不能随本次代码清理标完成功能。
 
 ## 本里程碑清理
 
-T461/T462/T464/T465/T466/T467/T470/T471/T473/T474共10树及对应临时分支、附件已清理。13个原提交与集成提交完整binary补丁逐字等价，所有独有提交均有对应集成；十树干净、无untracked或ignored独有产物。bundle已验证归档`var/milestone-archives/t474/accepted-task-branches.bundle`；证据evidence/t474-worktree-cleanup.json。随后T475保存有限里程碑也已清1树/分支/附件，两提交patch等价、无独有产物、bundle验证，evidence/t475-worktree-cleanup.json。T477真实存入恢复里程碑随后也已清理1树/分支/附件，完整patch等价、无独有产物、bundle验证，evidence/t477-worktree-cleanup.json。清理时保留main、主集成、活跃T482；之后新增离线T483树，当前两活跃任务见上。子任务代码成果验收不等于尚未实服的扩容/购买等功能验收。
+T461/T462/T464/T465/T466/T467/T470/T471/T473/T474共10树及对应临时分支、附件已清理。13个原提交与集成提交完整binary补丁逐字等价，所有独有提交均有对应集成；十树干净、无untracked或ignored独有产物。bundle已验证归档`var/milestone-archives/t474/accepted-task-branches.bundle`；证据evidence/t474-worktree-cleanup.json。随后T475保存有限里程碑也已清1树/分支/附件，两提交patch等价、无独有产物、bundle验证，evidence/t475-worktree-cleanup.json。T477真实存入恢复里程碑随后也已清理1树/分支/附件，完整patch等价、无独有产物、bundle验证，evidence/t477-worktree-cleanup.json。清理时保留main、主集成、活跃T482；之后新增离线T483树，T482已归档清理，仅保留待实服T483。子任务代码成果验收不等于尚未实服的扩容/购买等功能验收。
 
 ## 当前角色与资产
 
-**1707120702 slot2**：最新实际T477 epoch108，057/[75,92]、lv6/HP22/22、GP9000/free24/SP1，回避术skill1lv1累计4SP；无装备/出战宠/任务。MP自然增长，最终数值以报告last_public为准。11背包：0=8326×1(duration10800)，1=8593×99，2=8115×10，3空，4..6=5905..5907各1，7/8=5908，9/10=5909，11=5910各1。六口袋宠均variant1：槽0/1/2=208lv16 HP122/131/121；槽3=341lv38 HP606，槽4=327lv38 HP699，槽5=278lv35 HP610，HP=max，完整记录在报告。共享仓库40/40，items槽0=5904×1（附加/协同/时效全0），pets空、stored_gold4200000000未变。最新T482已取回5904至背包3，共12槽；仓库物品已明确读空，其他字段不变，未追加SQL。前文11槽/留库是取回前像。T471存入92821260-e804-49b4-81e8-6d1cdb7ffedc及取回937fd091-952a-417a-b24e-bdbc88305393已confirmed，禁止重发。
+**1707120702 slot2**：最新实际T482 epoch111，057/[75,92]、lv6/HP22/22、GP9000/free24/SP1，回避术skill1lv1累计4SP；无装备/出战宠/任务。MP自然增长，最终数值以报告last_public为准。12背包：0=8326×1(duration10800)，1=8593×99，2=8115×10，3=5904×1，4..6=5905..5907各1，7/8=5908，9/10=5909，11=5910各1。六口袋宠均variant1：槽0/1/2=208lv16 HP122/131/121；槽3=341lv38 HP606，槽4=327lv38 HP699，槽5=278lv35 HP610，HP=max，完整记录在报告。共享仓库40/40，items空，pets空、stored_gold4200000000未变。当前状态由T482新完整68与明确08核对，未追加SQL。T471存入92821260-e804-49b4-81e8-6d1cdb7ffedc及取回937fd091-952a-417a-b24e-bdbc88305393已confirmed，禁止重发。
 
 **1707120701 slot1**：本批未操作；最新T384/T370记录，lv1/GP275，8115槽2×9，5904已售，六宠无出战，208lv16原卷轴复活/召唤收回保存已有证据。全部细节沿历史入口；旧806购买、8115复活、奖励墓碑均已执行不得重做。
 
@@ -51,3 +51,5 @@ T461/T462/T464/T465/T466/T467/T470/T471/T473/T474共10树及对应临时分支�
 T477实际结果及单一操作权见上方；历史执行前安排由Git保存，不保留为当前待做。
 
 root补正常仓库报价的金币不足文字：显示尚缺多少GP，保留原服务器报价/原购买门禁与零请求行为；已有storage UI回归通过。未据此声称真实扩容或服务器拒绝已验收。
+
+T482里程碑清理：1树/分支/附件已移除，1a0b6f1→91f62d8完整binary补丁等价、无独有产物、bundle已验证归档，evidence/t482-worktree-cleanup.json；保留main、当前主集成及待实服T483。T483 3d942a6→5977de7，root复跑22专项通过，T486只读审查进行中。
