@@ -5,8 +5,8 @@
 ## 仓库与运行
 
 - 唯一主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`；main保留143063a，无remote/适用AGENTS；实际HEAD/改动以Git为准。
-- 当前root独占网关PID26057/session84720，cwd主库，loaded **498d7beb9dfe7013bf3cac14da2eba412a108833**；正常scripts/start.sh管理四条自有回环转发。启动前五端口无监听；最新只读状态offline87/retry0/last_close=null，尚未登录，见var/t451-offline-fresh.json。不能把T439旧close86当本进程关闭记录。旧PID15456/20059和T439 Probe均已退出。
-- root持有T451操作权`var/t451-root-lease.json`，拟正常选专用slot2/1707120702，前态待fresh入图核验；仅本轮一次回避术/自然结束/只读刷新/正常下线。旧T439操作权已释放。T439唯一1SP请求d29b386f-abca-4538-9581-d104d67831f7已执行，禁止重复；旧T436学习/3SP和奖励均已执行，不重跑旧run。
+- 当前无自有运行网关或在线测试会话。T451自有PID26057/session84720已在正常close90/offline91之后停止，session退出143，四条自有回环转发随启动脚本退出；root复核五端口无监听。实际关闭快照为var/t452-offline-owned.json；var/t451-offline-fresh.json是初始offline87，不能混用。
+- T451操作权已释放（var/t451-root-lease.json），唯一回避术request9c122ef1-da21-4d50-80a6-79c52f1d50ac已执行，不重做。T452恢复驱动与T454离线音频均已交付并停写，root审查集成后单独取得恢复实验操作权。旧T439唯一1SP、T436学习/3SP与奖励已执行，禁止重复。
 - 正常启动 `LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`。配置/生成缓存可用，不依赖Windows客户端启动；不公开服务、不重复迁移。实际浏览器工具用`.venv/bin/python`，系统python缺Playwright。
 
 ## 当前角色与资产
@@ -18,7 +18,7 @@
 
 **专用1707120701**：本批未操作，最后T384 epoch47，uid1/slot1/type0，serial7716319698333339649，057/(107,108)，lv1/HP16/16/GP275，无出战宠/装备。11背包：0=8326×1(duration10800)，1=8593×99，2=8115×9，3空（5904已售），4..6=5905..5907，7/8=5908，9/10=5909，11=5910各1。六口袋：0=208lv16variant0 HP121/121 MP35/35；2/3=208lv16variant1 HP126/136；4=327lv38variant1 HP717；5=278lv35variant1 HP514；19=341lv38variant1 HP689，均无装备。T248奖励墓碑b3162d4e-a9ee-4fa7-85f2-18b4a65e124f不重领；806购买/8115复活均已执行不重做。
 
-**新专用1707120702**：最新T439 epoch86，057/(92,112)，lv6/HP22/22/MP15/15/GP9000/free24/SP1，stats=[0,7,5,5,5,3,3,1,5,0,22,15,22,15]，称号1，无装备/出战宠/任务；回避术skill1等级1/累计4SP。12背包：0=8326×1(duration10800)，1=8593×99，2=8115×10，3..6=5904..5907各1，7/8=5908，9/10=5909，11=5910各1。六口袋宠均variant1：槽0/1/2=208lv16 HP122/131/121；槽3=341lv38 HP606，槽4=327lv38 HP699，槽5=278lv35 HP610，各HP=maxHP，原完整记录在报告。T429真实10段移动→383原菜单取消零发送→唯一奖励/130→057→正常下线→独立正常重登保存通过，旧两角色完整02仍不变。角色独立journal唯一墓碑a33bb9a7-fee3-45cc-9ad6-5eafbbf73fc3已严格校验并与实际public逐字段一致，旧slot1journal原字节未变。T419力量分配216d170e-27f8-4b0a-a4b4-2c4faf6fbf41保存复用；T410创建journal不可重发，三槽占用。
+**新专用1707120702**：最新T451 epoch90，057/(92,112)，lv6/HP22/22/MP9/15/GP9000/free24/SP1（本轮15→8施法后自然回复9），stats=[0,7,5,5,5,3,3,1,5,0,22,9,22,15]，称号1，无装备/出战宠/任务；回避术skill1等级1/累计4SP。12背包：0=8326×1(duration10800)，1=8593×99，2=8115×10，3..6=5904..5907各1，7/8=5908，9/10=5909，11=5910各1。六口袋宠均variant1：槽0/1/2=208lv16 HP122/131/121；槽3=341lv38 HP606，槽4=327lv38 HP699，槽5=278lv35 HP610，各HP=maxHP，原完整记录在报告。T429真实10段移动→383原菜单取消零发送→唯一奖励/130→057→正常下线→独立正常重登保存通过，旧两角色完整02仍不变。角色独立journal唯一墓碑a33bb9a7-fee3-45cc-9ad6-5eafbbf73fc3已严格校验并与实际public逐字段一致，旧slot1journal原字节未变。T419力量分配216d170e-27f8-4b0a-a4b4-2c4faf6fbf41保存复用；T410创建journal不可重发，三槽占用。
 
 ## 当前实现、证据与未验边界
 
@@ -74,3 +74,5 @@ T450正常Chrome03合成六组通过，发现并修复heal选择未及时更新�
 当前任务：T449/T450交付并停写，root主审与新地图表现回归中；T451唯一活跃agent仅隔离离线驱动开发，没有实服权。T447两原产物及T450含01失败/02诊断/03严格通过的完整tar均已归档，任务树仍保留待当前闭环验收。root原资源full-source及所有6项资源/20表现组通过。
 
 root最终Chrome地图表现04六组通过，生产498d7be、76源/75实际HTTP逐项核验；合成确认确实触发action3/原特效正常canvas5次绘制，动画结束不改变权威效果，旧entry不重播。原root01本机端口权限失败、03静态连接重置初始化前失败分别保留；02与04通过。canvas单图未带红横幅且HUD写真实服务器，已在归档README醒目标为合成，禁止当实服证据。最终默认Node/地图/轨迹及22UI/effects transport定向通过。
+
+T45102真实正常闭环主验通过：source075a49e/loaded498d7be，epoch90唯一request9c122ef1-da21-4d50-80a6-79c52f1d50ac，MP15→8/99/45三证，网关观察2996.268ms后真实45结束，GP/SP/全部其他所选资产不变；正常refresh不重发，close90/offline91。227源/76HTTP/4图核验、T453独审通过；01预览前input焦点零98失败保留。原图/动作已实际观察，WAV加载但100ms音频playing未观察，不记声音通过；无断线/保存声明。见evidence/t451-root-verification.json及run02 README。当前T452仅离线未决恢复驱动和T454仅离线原音频Chrome两个agent活跃；T453已停。

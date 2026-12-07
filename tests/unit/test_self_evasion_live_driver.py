@@ -105,6 +105,9 @@ class EvasionDriverTests(unittest.TestCase):
             v=d.copy(s);v['packet_counts'][key]=n
             with self.assertRaises(d.helper.HarnessFailure):d.audit(v,budget())
         s['packet_counts']['zone:send:152']=1;d.audit(s,budget(True))
+        s['packet_counts']['zone:receive:153']=2
+        with self.assertRaises(d.helper.HarnessFailure):d.audit(s,budget(True))
+        s['packet_counts']['zone:receive:153']=1
         s['packet_counts']['zone:send:152']=2
         with self.assertRaises(d.helper.HarnessFailure):d.audit(s,budget(True))
 

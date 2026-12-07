@@ -1,0 +1,3 @@
+# T451 首轮预览前终止（保留失败）
+
+source4f2b047/loaded498d7be，epoch88实际正常登录选slot2并核完整资产。勾声音后input仍有焦点，I键按产品保护不打开面板，driver失败于preview。没有intent、没有98或技能收据；最终只login/select/logout、close88三连接完整、offline89。原report SHA f45aeb6201dd0a0845b4914f5f1ddbb39c817c801bd44f1de76b880a6c17afad。root075a49e仅改driver用正常toolbar按钮；独立确认零施法和当前offline后02才执行此前未发生的一次施法。本失败不能记施法通过，也不是一次重试未知施法。

@@ -119,6 +119,7 @@ def audit(state,budget,ready=False):
         if key.startswith('manager:send:') and n:
             require(key in {'manager:send:0','manager:send:2','manager:send:6'} and n==1
                 and LOGIN in budget.used and (key!='manager:send:6' or SELECT in budget.used),'Forbidden Manager send')
+    require(counts.get('zone:receive:153',0)<=int(CAST in budget.used),'Excess own skill replies')
     if ready:require(all(counts.get(f'zone:{d}:{op}',0)>=1 for d,op in
         (('send',100),('send',105),('receive',102),('receive',104),('receive',74),('receive',70),('receive',67))),'Complete entry packets required')
     return counts
@@ -180,8 +181,8 @@ def evidence(events,intent,actor,barrier):
     start,end=starts[0],ends[0]
     for e,active in ((start,True),(end,False)):
         effect(dict(world={'skill_effects':e.get('state')}),intent['epoch'],actor,active)
-        require(type(e.get('bridge_ms')) in (int,float) and math.isfinite(e['bridge_ms']),'Original server event time required')
-    require(end['bridge_ms']>=start['bridge_ms'],'Server event clock regressed')
+        require(type(e.get('bridge_ms')) in (int,float) and math.isfinite(e['bridge_ms']),'Gateway observation time required')
+    require(end['bridge_ms']>=start['bridge_ms'],'Gateway observation clock regressed')
     receipts=[e['operation'] for e in rows if e.get('type')=='skill_operation' and e.get('operation',{}).get('request_id')==intent['request_id'] and e['operation'].get('status')=='confirmed']
     require(len(receipts)==1,'Original confirmed receipt SSE required')
     visual=[e for e in rows if e.get('type')=='self_evasion_visual' and e.get('request_id')==intent['request_id']]
@@ -193,7 +194,7 @@ class Run(base.Run):
     def __init__(self,*args,reference,protected):
         super().__init__(*args);self.static|={'/'+n[4:] for n in self.source if n.startswith('web/evasion/') and n.endswith('.wav')};self.reference=reference;self.protected=protected;self.budget=Budget();self.actor=None
         self.report.update(tool='T451',prior_report=PRIOR,prior_report_sha256=PRIOR_SHA,raw_wire_capture=False,
-            limits=['One slot2 normal I cast only; cancel and read refresh send zero business.',
+            limits=['One slot2 normal toolbar skill-panel cast only; cancel and read refresh send zero business.',
             'Original structured SSE and counters; no raw98/auth/undefined99 tail.',
             'Natural end and read refresh are not disconnect/reentry/crash persistence verification.',
             'Unknown result stops business; optional presentation capture failure is recorded without recast. Root owns separate recovery experiment.'])
