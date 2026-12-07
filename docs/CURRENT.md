@@ -38,8 +38,10 @@
 
 ## 当前任务与文件归属
 
-- **T394 / t394_equipment_save 活跃，离线**：base add92a8，仅新增tools/check_equipment_save.py、tests/unit/test_equipment_save_driver.py、docs/tasks/T394-equipment-save.md；为root准备固定只读arlen角色/物品保存核对。不能执行真实SQL/读凭据/接18800，不改已有文件。HP/时效未映射字段须明确限制，不扩大为全数据库完整性证明。
-- **T395 / t395_equipment_reentry 活跃，离线**：base add92a8，仅新增tools/check_equipment_reentry.py、tests/unit/test_equipment_reentry_driver.py、docs/tasks/T395-equipment-reentry.md；正常login/select/logout核当前9004槽6、19空、GP/附加及只读历史收据。无装备/其它资产POST，root在T394之后运行；自然时效/跨entry元数据差异明示，未知功能资产差异停止。
+- **T394已交付停写待root实测**（25专属离线测试通过）：base add92a8，仅新增tools/check_equipment_save.py、tests/unit/test_equipment_save_driver.py、docs/tasks/T394-equipment-save.md；为root准备固定只读arlen角色/物品保存核对。不能执行真实SQL/读凭据/接18800，不改已有文件。HP/时效未映射字段须明确限制，不扩大为全数据库完整性证明。
+- **T395已交付停写待root实测**（14专属离线测试通过）：base add92a8，仅新增tools/check_equipment_reentry.py、tests/unit/test_equipment_reentry_driver.py、docs/tasks/T395-equipment-reentry.md；正常login/select/logout核当前9004槽6、19空、GP/附加及只读历史收据。无装备/其它资产POST，root在T394之后运行；自然时效/跨entry元数据差异明示，未知功能资产差异停止。
+- **T396 / t396_entry_free_points 活跃，离线**：仅新增docs/tasks/T396-entry-free-points.md，核原66是否含BC03 free_points对应字段；不改生产。重登旧parser只在BC后有此字段，T395将仅prior严格0→缺键明确为known_projection_unavailable，不补假值、不称属性点保存已核，此缺口不从总目标排除。
+- root主审T394/T395完整实现后组合51个equipment driver测试通过，日志var/t394-t395-driver-unit.log；输入T392原源未变，真实SQL与重登尚未运行。
 - T386/T388/T389/T391/T392/T393均已停写；root持公共代码/矩阵/总状态/验收与真实操作权。没有其它活跃worktree。主库新子任务独占文件须保留，不混入无关提交。
 - 下一步：主审T394/T395、root顺序实际只读保存及正常重登、归档结果；之后推进满足依赖的玩家功能和异常，不把阶段报告当审批节点。现有可靠地图/移动/恢复证据复用，仅具体阻碍闭环的未知点继续研究。
 
