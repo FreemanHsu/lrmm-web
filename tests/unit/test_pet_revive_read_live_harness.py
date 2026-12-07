@@ -27,6 +27,8 @@ def reward_summary(selected, selecting=False):
         identity={'slot':1,'name':'1707120701','type':0},blocks_actions=False,journal_revision=1)
     state=dict(operations=[row],storage_fault=False,tombstone=p.REWARD_ID,uncertain_mark=None,revision=1)
     session.starter_reward_journal=SimpleNamespace(state=lambda:p.copy(state),faulted=False)
+    session._starter_reward_registry=None
+    session._starter_reward_namespaced=False  # Legacy receipt projection fixture.
     session.client=SimpleNamespace(character=p.copy(row['identity'])) if selected else SimpleNamespace(character=None) if selecting else None
     session._starter_reward_init_error=session._starter_reward_fault=None
     return session.starter_reward_summary()

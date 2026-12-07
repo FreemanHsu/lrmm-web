@@ -28,7 +28,7 @@ class OwnerPetDispatchTests(unittest.IsolatedAsyncioTestCase):
         self.b.loaded = False
         self.b.seen.clear()
         self.b.client.characters = []
-        self.b.client.character = {'pets': [{'slot': slot} for slot in range(3)]}
+        self.b.client.character.update(pets=[{'slot': slot} for slot in range(3)])
         self.b.set_phase('entering')
 
     async def asyncTearDown(self):

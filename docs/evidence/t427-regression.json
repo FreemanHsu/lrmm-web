@@ -1,0 +1,35 @@
+{
+  "source_base_commit": "27726e6",
+  "working_tree_overrides": {
+    "tests/unit/test_owner_pet_dispatch.py": "6378bd26d2ea2d4f8f5e58a3f5e1fbbcf577e0d5a50a48f9fca01f4783f3399c",
+    "tests/unit/test_pet_entry_session.py": "7d2ed227fa4f3a96b3a48155869981f0fcf18d6305b6d7a0d04f344f4466b4db",
+    "tests/unit/test_pet_revive_read_live_harness.py": "eec4206d9d235c8216775f414739d079fc0e0d6b0120d20cdddac8cb7d23304e"
+  },
+  "command": "sh scripts/test.sh",
+  "exit_code": 0,
+  "python_tests": 3461,
+  "python_seconds": 113.318,
+  "default_javascript_maps_trajectories": "passed",
+  "resource_skips": 0,
+  "log_sha256": "8a8a8f12cc07c8ca1f8cbaf39455550697afc17182af9d8caf624995bf9ae824",
+  "prior_attempts": [
+    {
+      "log": "var/t427-default-regression.log",
+      "result": "interrupted owned test process after old missing identity fixture blocked awaited send"
+    },
+    {
+      "log": "var/t427-default-regression-02.log",
+      "tests": 3461,
+      "failures": 1,
+      "errors": 312,
+      "reason": "missing selected identity/lifecycle and one shared legacy receipt mock omitted new initialized fields"
+    },
+    {
+      "log": "var/t427-default-regression-03.log",
+      "tests": 3461,
+      "errors": 8,
+      "reason": "remaining two inherited pet fixture setups replaced complete character identity; corrected before final full run"
+    }
+  ],
+  "scope": "Offline synthetic tests and cached map regressions; no new live reward verification"
+}

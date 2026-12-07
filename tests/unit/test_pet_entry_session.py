@@ -7,7 +7,8 @@ class PetEntrySession(unittest.IsolatedAsyncioTestCase):
  async def asyncSetUp(self):
   await test_standalone.SessionTests.asyncSetUp(self)
   self.b.world=None;self.b.loaded=False;self.b.ready=False
-  self.b.client.characters=[];self.b.client.character={'pets':[]}
+  self.b.client.characters=[];self.b.client.character.update(pets=[])
+  self.b.set_phase('entering')
   f=json.loads((_paths.ROOT/'tests/fixtures/transition-entry-fixture.json').read_text())
   self.packets=[bytes.fromhex(x) for x in f['entry_packets']]
  async def asyncTearDown(self):await test_standalone.SessionTests.asyncTearDown(self)
