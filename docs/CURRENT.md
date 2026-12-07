@@ -18,7 +18,7 @@
 
 ## 最新资产
 
-arlen1707 slot0：最新120，111/[144,127]、lv200、GP4169224835；20bag/11equip/8pets（3active5pocket）/18skills/SP90/任务169保持，仅已证时效按壁钟/在线递减及active自然HPMP。完整原值见T48902 late_timers_inert；装备11=9485 duration31880。共享仓库60/60，物品/宠物空，stored_gold4200000000。尚无本次state5保存SQL。
+arlen1707 slot0：最新120，111/[144,127]、lv200、GP4169224835；20bag/11equip/8pets（3active5pocket）/18skills/SP90/任务169保持，仅已证时效按壁钟/在线递减及active自然HPMP。完整原值见T48902 late_timers_inert；装备11=9485 duration31880。当前账号共享仓库60/60，slot0=普通8115×2、宠物空，stored_gold4200000000（已由slot2 T503改变）；尚无本次state5保存SQL。
 
 1707120702 slot2：最近T503 epoch125，057新66确认cell[75,91]、lv6、HP22/22、MP15、GP9000/free24/SP1；12背包，2=8115×8、3=5904×1，0=8326时效10800、1=8593×99、4..11各原5905..5910；无装备或出战宠、六口袋宠、无任务。T503新deposit2后共享库0=普通8115×2、bag2×8，总10，所有非目标资产保持。此后尚无SQL或取回；不得误用T499空库/10作当前资产。1707120701 slot1本批未操作；旧806购买/8115复活已执行不重做。
 
@@ -40,4 +40,4 @@ T504只读疑点已解：角色正常渲染，约92%被原fade=false的ob151小�
 
 默认source41ccbbd完整4095 Python/117.006s及全部默认Node/图标/地图轨迹通过，退出0、无生成资源跳过。首轮4094中14失败为旧扩容driver不必要的5904-only cap依赖，修正后63专项通过，原失败日志及SHA保留evidence/t496-default-regression.json。T499另17专项、T503另36专项、T505另15专项root通过，无重复全量回归。T500生产整合独审无阻断。T501玩家指南2743800→6710b5b已集成，root核链接与措辞。
 
-本阶段两次清理：T489/T493/T494/T495四树/分支/附件（evidence/t489-498-worktree-cleanup.json），T499/T501两树/分支/附件（evidence/t499-502-worktree-cleanup.json），均先核完整binary patch等价/无未保存独有成果并归档verified bundle。追加T503/T505两树/分支/附件亦清理（evidence/t503-506-worktree-cleanup.json）。现在保留main、主集成及活跃T507/T508；T504/T506只读无树且已停工。每里程碑持续同样规则，不删用户或待验收成果。历史过程见tasks/T488-498-current-history.md、各任务与PROGRESS，整体其它系统未完成不移出矩阵。
+本阶段已清理：T489/T493/T494/T495四树/分支/附件（evidence/t489-498-worktree-cleanup.json），T499/T501两树/分支/附件（evidence/t499-502-worktree-cleanup.json），均先核完整binary patch等价/无未保存独有成果并归档verified bundle。追加T503/T505两树/分支/附件亦清理（evidence/t503-506-worktree-cleanup.json）。现在保留main、主集成及活跃T507/T508；T504/T506只读无树且已停工。每里程碑持续同样规则，不删用户或待验收成果。历史过程见tasks/T488-498-current-history.md、各任务与PROGRESS，整体其它系统未完成不移出矩阵。
