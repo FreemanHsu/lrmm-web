@@ -1,0 +1,28 @@
+{
+  "observed_utc": "2026-12-07T04:32:20.185656+00:00",
+  "source_commit": "367c3fd61a8b66cd96c7a884d841bc122fb644dd",
+  "source_digest": "1f2742194b68e7ecf9d68aa18269a44723e10161da20dd41c3e1dcc58f941a57",
+  "source_files": 292,
+  "tracked_files": 123,
+  "loaded_gateway_commit": "f002a6ab63fdd096348f9d1b01b50c610f0ff525",
+  "loaded_gateway_files": 64,
+  "offline": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 18,
+    "retry": 0,
+    "transport": {
+      "last_close": {
+        "epoch": 17,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    }
+  }
+}

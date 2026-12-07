@@ -1,0 +1,22 @@
+{
+  "observed_utc": "2026-12-07T04:33:30.703268+00:00",
+  "offline": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 20,
+    "retry": 0,
+    "transport": {
+      "last_close": {
+        "epoch": 19,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    }
+  }
+}

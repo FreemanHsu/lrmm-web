@@ -268,3 +268,6 @@ T300-01真实只读SQL已完成：工具7743a40/loaded f002a6a，04:13:11.011595
 T302独立T300证据链专项10项经root复跑通过（11.821秒），依赖生成缓存和历史Git，已移tests/assets避免破坏无资源默认检查；170微秒诊断age差保留。T303 root实际离线Chrome235像素/51场景通过，072的47引用帧、398实际对象、15遮挡witness与54实际响应SHA核验，四图归档evidence/t303-ob138-browser-root01；无新增正式地图/实服证据。T304准备一次19↔3交换工具，T306调查缺动作原生命周期；无子agent实服权。
 
 T304单次占用口袋交换工具22 mocks经root复跑通过；T305独立9边界经root复跑通过，无新增阻断。整合默认2456Python/48.550秒+全部配置JS通过、无资源跳过，T306后落盘研究不在本次默认内。root将独占核对当前offline18/close17并进行一次19↔3交换；尚未产生新实服结果。
+
+
+T304-01实际一次19↔3交换通过：工具367c3fd61a8b66cd96c7a884d841bc122fb644dd/loaded f002a6a，2026-12-07T04:32:48.465383–04:32:51.952594UTC；offline18→online19→offline20/close19。正常UI取消零POST后唯一83、两67/零91，双方118非地址字节全等，其余四宠/12物品/金币/玩家/技能/任务不变；四POST恰login/select/move/logout。槽3现resource208、槽19现resource341；原奖励operation SHA704a1dcb…db43未变。root292源/123 Git blobs/64gateway/54实际静态响应SHA/三图复验，三图目视，report SHA6fdb8336bbe6da8dd87629c325b28dfc5412800f03f6eb80a645517f45fa2cf1。归档evidence/t304-pet-pocket-swap-live-01；04:33:30.703268UTC只读GET确认offline20/retry0/close19完整。请求09ff65c3-9230-44b9-a0b1-16614195ffdf，仅本次代源6/目标3→新7/8；不是永久身份。无raw wire捕获，顺序依据原生产确认器，不单据计数推断。交换后重登/SQL/拒绝/中断仍待，不重复T304、不交换回来凑样本。

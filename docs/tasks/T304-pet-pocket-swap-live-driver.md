@@ -72,3 +72,10 @@ python3 -B tests/browser/test_pet_pocket_swap_live.py
 真实测试单一权仍仅 root。root 最后必须核当前 resource/完整record、条件、会话、源码/已加载来源和新输出。此工具仅离线准备，不构成真实交换、拒绝/断线/恢复、保存/重登/SQL、原子性或 Windows 视觉验收。交付后停止写入，等待主验收。
 
 Root初审：已读全部driver、复用T296/T292 cleanup、原生产交换确认及T287机器码依据；自身22离线测试0.378秒通过，var/t304/root-unit-01.log。T305独立审查进行中，真实交换尚未执行；freeze提交与新的状态核对在root执行前完成。
+
+## Root实际执行与验收
+
+
+T304-01实际一次19↔3交换通过：工具367c3fd61a8b66cd96c7a884d841bc122fb644dd/loaded f002a6a，2026-12-07T04:32:48.465383–04:32:51.952594UTC；offline18→online19→offline20/close19。正常UI取消零POST后唯一83、两67/零91，双方118非地址字节全等，其余四宠/12物品/金币/玩家/技能/任务不变；四POST恰login/select/move/logout。槽3现resource208、槽19现resource341；原奖励operation SHA704a1dcb…db43未变。root292源/123 Git blobs/64gateway/54实际静态响应SHA/三图复验，三图目视，report SHA6fdb8336bbe6da8dd87629c325b28dfc5412800f03f6eb80a645517f45fa2cf1。归档evidence/t304-pet-pocket-swap-live-01；04:33:30.703268UTC只读GET确认offline20/retry0/close19完整。请求09ff65c3-9230-44b9-a0b1-16614195ffdf，仅本次代源6/目标3→新7/8；不是永久身份。无raw wire捕获，顺序依据原生产确认器，不单据计数推断。交换后重登/SQL/拒绝/中断仍待，不重复T304、不交换回来凑样本。
+
+实际source digest 1f2742194b68e7ecf9d68aa18269a44723e10161da20dd41c3e1dcc58f941a57；报告及原图保持原字节。
