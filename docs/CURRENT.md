@@ -34,7 +34,9 @@
 - T286/T287/T288/T290/T291均已交付停写；保留本地分支/worktree，不删。T290独立67f208a已cherry至3e25802。
 - T292已交付停写，只在主树新tests/browser/test_pet_pocket_move_live.py、tests/unit/test_pet_pocket_move_live_harness.py、docs/tasks/T292-pet-pocket-move-live.md准备限定工具：专用角色口袋0→空19、未发取消、单次83、资产核对、正常退出；不得实际执行。该任务不含重登/SQL/第二次移动/恢复补偿。root复跑25 mocks通过，T294独审7项/root复跑通过；已由root执行T292-01单次并正常关闭，禁止重跑；等待独立重登/保存工具。
 - T293独立UI审查已完成停写：旧SSE覆盖后续pending与HTTP终态不paint两缺陷均修，17独立JS及相邻53通过。root实际Chrome最终8场景/54静态响应通过，evidence/t290-pet-pocket-move-browser-root05；02–04失败均保留。
-- T295正在只读调查地图剩余INA/缺失引用，仅写独立任务和精选证据，无生产/缓存/实服权。
+- T295已完成并root复验13原窗口/17图/207组2870对象/48个ob138完整启用记录。固定ob138仅缺disabled尾12B，可做显式兼容投影；ob362/越界/缺动作保留拒绝。
+- T296在主树仅新被动重登工具/测试/任务单：读取固定T292 after_public，普通login/select/logout三POST，禁止83/第二次移动/SQL/任何消费；未分配实服权，离线准备中。
+- T297将独立worktree实施固定ob138兼容profile，源资源不改，不扩正式MAPS，不写主缓存，接口须root协调。
 - 接续：T292通信及取消子范围已核；马上准备被动重登/只读存档核对，后续交换/拒绝恢复仍待。不得再次执行旧0→19工具或恢复原槽凑重复样本。全地图资源/技能/经济/任务/多人等矩阵范围继续保留。
 
 ## 授权与保护
