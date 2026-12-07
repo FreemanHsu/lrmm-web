@@ -1,0 +1,36 @@
+{
+  "scope": "Actual Chrome with synthetic state/transport only, no game-server evidence",
+  "root_viewed": [
+    "01-normal-npc-preview.png",
+    "02-sse-confirmed-authority.png",
+    "04-narrow-learning-preview.png",
+    "05-npc267-original-atlas.png",
+    "03-unknown-readonly-recovery.png"
+  ],
+  "reports": {
+    "01": {
+      "status": "failed",
+      "report_sha256": "5f0b0082775dbf04912689b782d7c50c485e4b68bd6e206f085749471d2829ad",
+      "sources": 73,
+      "http_assets": 72,
+      "screenshots": 2,
+      "archive": "var/milestone-archives/t431/t435-browser/01"
+    },
+    "02": {
+      "status": "failed",
+      "report_sha256": "160b83794d4e5440317d5422572bad33b27dff2ad8c7affbed82b83ede407d52",
+      "sources": 73,
+      "http_assets": 72,
+      "screenshots": 2,
+      "archive": "var/milestone-archives/t431/t435-browser/02"
+    },
+    "03": {
+      "status": "passed",
+      "report_sha256": "2631d9edaa42cd59772b96e68ae91cda1fe735734d0c831344604adf96dd8a59",
+      "sources": 73,
+      "http_assets": 72,
+      "screenshots": 5,
+      "archive": "var/milestone-archives/t431/t435-browser/03"
+    }
+  }
+}

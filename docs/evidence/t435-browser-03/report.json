@@ -1,0 +1,886 @@
+{
+  "status": "passed",
+  "synthetic": true,
+  "actual_game_server": false,
+  "actual_browser": true,
+  "started_utc": "2026-12-07T13:09:21.683826+00:00",
+  "web_root": "/Users/jun/Repos/lrmm-web/web",
+  "screenshots": [
+    "01-normal-npc-preview.png",
+    "02-sse-confirmed-authority.png",
+    "03-unknown-readonly-recovery.png",
+    "04-narrow-learning-preview.png",
+    "05-npc267-original-atlas.png"
+  ],
+  "static_requests": [
+    "/",
+    "/play-shell.css",
+    "/animations.js",
+    "/world-data.js",
+    "/maps/111/world-data.js",
+    "/maps/112/world-data.js",
+    "/maps/130/world-data.js",
+    "/navigation.js",
+    "/runtime-calibration.js",
+    "/map-collision.js",
+    "/live-connection.js",
+    "/game-catalog.js",
+    "/gameplay-assets.js",
+    "/npc-assets.js",
+    "/core-icons/core-icons.js",
+    "/core-icons.js",
+    "/skill-catalog.js",
+    "/skill-ui.js",
+    "/gameplay-ui.js",
+    "/pet-ui.js",
+    "/avatar-assets.js",
+    "/avatar.js",
+    "/effect-assets.js",
+    "/effects.js",
+    "/selfheal/selfheal-assets.js",
+    "/selfheal-presentation.js",
+    "/npc-ui.js",
+    "/shop-ui.js",
+    "/shop-sale-ui.js",
+    "/equipment-ui.js",
+    "/growth-ui.js",
+    "/skill-allocation-ui.js",
+    "/skill-learning-ui.js",
+    "/pet-revive-ui.js",
+    "/pet-revive-scroll-ui.js",
+    "/starter-reward-ui.js",
+    "/inventory-transfer-ui.js",
+    "/character-selection-ui.js",
+    "/character-creation-ui.js",
+    "/map-object-renderer.js",
+    "/play-shell.js",
+    "/world-player.js",
+    "/ground-atlas.png",
+    "/objects-atlas.png",
+    "/character-ina-atlas.png",
+    "/pet-ina-atlas.png",
+    "/gameplay/1.png",
+    "/gameplay/2.png",
+    "/gameplay/3.png",
+    "/gameplay/4.png",
+    "/gameplay/5.png",
+    "/gameplay/204.png",
+    "/gameplay/205.png",
+    "/gameplay/206.png",
+    "/gameplay/372.png",
+    "/gameplay/373.png",
+    "/gameplay/374.png",
+    "/gameplay/419.png",
+    "/gameplay/1318.png",
+    "/gameplay/2034.png",
+    "/gameplay/2035.png",
+    "/npc/16.png",
+    "/npc/17.png",
+    "/npc/28.png",
+    "/npc/267.png",
+    "/npc/383.png",
+    "/gameplay/items.png",
+    "/core-icons/it001.png",
+    "/core-icons/it001-b5.png",
+    "/core-icons/fi001.png",
+    "/core-icons/fi001-b5.png",
+    "/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/atlas.png"
+  ],
+  "static_response_sha256": {
+    "/": "d1925a9b5902bad1556dab817772910073c8245021cfbdc9d3dec1ace5bc5cf1",
+    "/play-shell.css": "7b991ac359036c2199262eb28e052cc690cf1b027f1a7464c380bdd81c57cd7b",
+    "/animations.js": "10e40cd0a627e9c91d644f63247832a8268fd6d4d25ec3f889b9feab814b1c08",
+    "/maps/111/world-data.js": "7ee942e58ab7269df860ea594992cbfc5f3ce074e79a851f4d8101c2850e81e1",
+    "/navigation.js": "347f745ad29dff7be9b249206b6a6b20b74bba958545843182db594cfc9672a4",
+    "/maps/130/world-data.js": "053da169b84cd4b760ec44196d40267c3ac6d726da5c667a36717f3412c7d131",
+    "/map-collision.js": "8b78aa874cb8051ac3f8ced2632bbf3ac9e74106ee64de6ead8a32d2d5392313",
+    "/maps/112/world-data.js": "1c4fb7b3b8d00bd67e165eed13b0bbfecd81dbe6b637ad1397b2deacc8da5703",
+    "/runtime-calibration.js": "7d3128fc846b98fb5f5858dc7af9f41d1d27008681b1a945e7ca32039873cfe4",
+    "/live-connection.js": "58b7448102bf5f585daddbe05f6e5a48f5d2a70d38bf2e2623d461953e6f4f2a",
+    "/world-data.js": "b7309fda7c58911bfeedbcbb074acbba9bd3fc7ddb72f73b60fc09d102f14a93",
+    "/npc-assets.js": "5ed81eca7ecc5b90c23994f01e70ede02963b3281b6c02e02ea80d9e54fb13ab",
+    "/core-icons.js": "03d2a281cc3171cc5d850db26489c7c889621a3dceb5358670515bb0fa3f3a01",
+    "/skill-catalog.js": "3c2e7299ea3e16733b3b944544c0e9f700f269595b7205b507edc1b4e593d99d",
+    "/skill-ui.js": "f44e5fd96051fac89145bc48a509810d17afb07abd38f3e611d40f12b18f59f7",
+    "/core-icons/core-icons.js": "930aee680a00369b6f5237660c10090e8a4d78b230641a4605c054054ea0736b",
+    "/pet-ui.js": "08322e440e1e6268f57a0a1ce1e8206596b6cafa9a5624e51f86ecce988c9f81",
+    "/gameplay-assets.js": "e6c4136fd2652251a6f9e2a7ef100f5f4981c10f75fc7e9741fc39d11c3eefe8",
+    "/gameplay-ui.js": "01fa11e8fc03703a9b893fa05921e89249b77d6d371c8800a50133752ba8e5dd",
+    "/game-catalog.js": "d3539d447ffd45eb3b64dc69654a0746de74eefd550e86e77339baad2621827f",
+    "/avatar-assets.js": "1f3b4e3f304fcf5103729d632b13b65fddd8e36ac5eadd8cc6bb45f05a2013e5",
+    "/avatar.js": "23606583554082c03326b65e4d21531bdefe4be4ef82721ebc07b5a990007b49",
+    "/effects.js": "779d841095a502f4a56b5ebd38e5cfb3482c7eaec6abf02e9b9528da4b6c8771",
+    "/selfheal-presentation.js": "84cc2c408e32db1a7f9f98987c7fd7a4b5ad89ff992e5f36550a096671b8116c",
+    "/npc-ui.js": "4dbe8b1366b356c169ce10e9376d75c029bf415c8c3f15775f7d587c6f3bdc5c",
+    "/shop-ui.js": "903fc254121ca4d9ad55788b4b2d80a79b58be3524a57fe9182ddf1e1388ffc2",
+    "/shop-sale-ui.js": "c83efb5542b7b06e71de1373d743c4a74382db207ed6f5e58e7b916d290ba9dd",
+    "/growth-ui.js": "b18c29f182e1403a90644429e6a3943e5459adef28b0aa56613ca8b3713bd706",
+    "/equipment-ui.js": "3af29268a7bdf92032ef4897145bcecf08efddbc08a4aacf141ee37bea0104c4",
+    "/skill-allocation-ui.js": "c6d48df8a7fa312a818e01edd8169cfd6ec1721a3117f5612e771da15c609b9f",
+    "/skill-learning-ui.js": "cbc6df3a0623fa356b2badd65e8ba78584304413a717a84bb4996340853cc208",
+    "/pet-revive-ui.js": "b4b53a71d810085782f3cd015534139c73bd6b5e5b238a80ba78764014ac76d5",
+    "/pet-revive-scroll-ui.js": "1f1c003374637668c31d176f5320bff0dbe3a1c84ca3f4d5bcb5dc771aca6209",
+    "/starter-reward-ui.js": "08f8255504543397f7ecc132996671a34f25b0241b9f9e1f05e86a0ce282e6be",
+    "/inventory-transfer-ui.js": "2b5d2b7d38145fa4b12c4ac0a4fe437c0b7f66d11a3c6f3d634fe74bf08c06b0",
+    "/effect-assets.js": "5af9dc5d3d0cc5dfa926f048d93f2205cac127b87dbb30275919969d4164d276",
+    "/character-selection-ui.js": "9f567bd9b0ccd6693e033ce168c4e7b128ac36700e8d94a512a140594f0c9220",
+    "/character-creation-ui.js": "2180ed41c053ac99cca147063d3cba18b2debb7e13ad911e720ad16fcebe36f2",
+    "/map-object-renderer.js": "fb9090553c32cee54280f7c6f88d96bcaf1802425774db053faecf4452d7ad66",
+    "/play-shell.js": "2d699ba54738842cd3eeb5230bc832af1f0da12383bde67f89cc41f0092f9edf",
+    "/world-player.js": "251243520bffa0b4de88f9d990348fcb4b4ecc6c86f22cd7d7680c1caa3d4ab0",
+    "/selfheal/selfheal-assets.js": "3830f4d9d7be6b553be64d33022fac1b903fe1758288f25682240914934755fd",
+    "/ground-atlas.png": "d07585d5992aa892f2e4e9fd3797baf91be52cc3e09ceae5aaadd948ad672371",
+    "/character-ina-atlas.png": "219686d65301be0166183ef99b17df985e091710b46af6bad02a4f7471776d9f",
+    "/objects-atlas.png": "d7ac5370acfbb30e5ec10ab047c3c782392410c3d083dae517c8c097f3f2b4c9",
+    "/pet-ina-atlas.png": "194bd890855a018a4b4ce9e3eeeed2f064e3ce454e3f81c888b80b3f59fcf014",
+    "/gameplay/2.png": "9c1e2834e8dd05ebf8409d74b70f3373609747644f88d9d8a3d06dad933afb7a",
+    "/gameplay/1.png": "e8a166a9a531c9a4eea03608aae39c7c33a34bfda7349128827dbc65051c646a",
+    "/gameplay/3.png": "a31d239ec70ecd8eea2b7d1a329a1b6032639572b162ef7bde5684afd1b7f796",
+    "/gameplay/4.png": "cb15a25f5965bb21faf348fcde39c2a898481f1442c84dae8e80c2e6e0bde601",
+    "/gameplay/5.png": "ddcb8b5a8d6d22c0bfe9efd90f0f38c18c3154f98203ca582c8af51e996b42f9",
+    "/gameplay/205.png": "46fa25f12c557cb52eaf81fe5af8bb5e637f223d2b0adcc0807820ab24cdb190",
+    "/gameplay/204.png": "7f9987d783281b413d27ef5176b3d7c310772af5b3ffe82a2b3be769518bf734",
+    "/gameplay/372.png": "8e432f57cdf4bc4fbf466e3687c12557a2036a62e2017b730014cf54981fead6",
+    "/gameplay/206.png": "15c6854ffb06182044ae64dea2eb3a7ee2ce2c6ab45da1ea9d81dc4cd75b8599",
+    "/gameplay/373.png": "104edce39189723ee840be9c9ad06d96bfb7cbb6e88637527ece0a57e2a59083",
+    "/gameplay/419.png": "b2dd66b8199ac1994314f65e6468f8d3843c27aa44b99874552a68210ef7c744",
+    "/gameplay/2034.png": "d395a60afccc8c2f7283b85166d1e16ffa792ab577112c90e9ef9c14c59c075d",
+    "/gameplay/374.png": "5b2b94adb133224ed755f37c246953eaf031004d8e1a74ced06fbeea965fdb50",
+    "/gameplay/1318.png": "79d88aeeeae5f9b1f7486e19aa05291817c3307ac341027acd1b76ad28c7a5b2",
+    "/gameplay/2035.png": "ad2da531d4e65fa9e49c984d067688c468b068b28209bec488dd1275a4d1fdd0",
+    "/npc/16.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "/npc/17.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "/npc/28.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "/npc/383.png": "ce754eb0d9924dd135d4071b95ff48c1de242f1fc1985916fdd3d8fdfe154ab1",
+    "/npc/267.png": "4165eac1d7727d638959a3832ff3c7670cc22a2d257576a72b9201467a227e6e",
+    "/core-icons/it001.png": "50c2136475ca6a72b4e36ddc4c8fef83adbbf313c152f3eeef2c3a984f797c3c",
+    "/gameplay/items.png": "63f99e8a16098706df95f1af139bad25a93ec7fdbaada9dc2f799da92ba9aa3b",
+    "/core-icons/it001-b5.png": "a3c4f8fe2d61ecfef1e798ea64ce639cab109c583968ff5cbcbc71223d78cff5",
+    "/core-icons/fi001.png": "87653f73634e710ebf84ff97828a0d42e18a2633ec85ffca832db40e41af2c32",
+    "/core-icons/fi001-b5.png": "6fc3430a13eac33d8df2c7f94fbe5a3d74d71b99541173c138074f12f7678481",
+    "/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/atlas.png": "186abe13341ca49c4455bc10d51d7d7fdd3443559fe13ef15fdd4f518a788576"
+  },
+  "blocked_requests": [],
+  "errors": [],
+  "console": [],
+  "source_sha256": {
+    "/Users/jun/.codex/worktrees/t435/lrmm-web/tests/browser/test_skill_learning_offline.py": "69980ace1fd12135d8b15e1f8799ef8392b8fe47f7d93ba456f17a75194e5cd3",
+    "/Users/jun/Repos/lrmm-web/web/index.html": "d1925a9b5902bad1556dab817772910073c8245021cfbdc9d3dec1ace5bc5cf1",
+    "/Users/jun/Repos/lrmm-web/web/maps/112/world-data.js": "1c4fb7b3b8d00bd67e165eed13b0bbfecd81dbe6b637ad1397b2deacc8da5703",
+    "/Users/jun/Repos/lrmm-web/web/maps/111/world-data.js": "7ee942e58ab7269df860ea594992cbfc5f3ce074e79a851f4d8101c2850e81e1",
+    "/Users/jun/Repos/lrmm-web/web/play-shell.css": "7b991ac359036c2199262eb28e052cc690cf1b027f1a7464c380bdd81c57cd7b",
+    "/Users/jun/Repos/lrmm-web/web/animations.js": "10e40cd0a627e9c91d644f63247832a8268fd6d4d25ec3f889b9feab814b1c08",
+    "/Users/jun/Repos/lrmm-web/web/maps/130/world-data.js": "053da169b84cd4b760ec44196d40267c3ac6d726da5c667a36717f3412c7d131",
+    "/Users/jun/Repos/lrmm-web/web/world-data.js": "b7309fda7c58911bfeedbcbb074acbba9bd3fc7ddb72f73b60fc09d102f14a93",
+    "/Users/jun/Repos/lrmm-web/web/runtime-calibration.js": "7d3128fc846b98fb5f5858dc7af9f41d1d27008681b1a945e7ca32039873cfe4",
+    "/Users/jun/Repos/lrmm-web/web/navigation.js": "347f745ad29dff7be9b249206b6a6b20b74bba958545843182db594cfc9672a4",
+    "/Users/jun/Repos/lrmm-web/web/map-collision.js": "8b78aa874cb8051ac3f8ced2632bbf3ac9e74106ee64de6ead8a32d2d5392313",
+    "/Users/jun/Repos/lrmm-web/web/live-connection.js": "58b7448102bf5f585daddbe05f6e5a48f5d2a70d38bf2e2623d461953e6f4f2a",
+    "/Users/jun/Repos/lrmm-web/web/game-catalog.js": "d3539d447ffd45eb3b64dc69654a0746de74eefd550e86e77339baad2621827f",
+    "/Users/jun/Repos/lrmm-web/web/npc-assets.js": "5ed81eca7ecc5b90c23994f01e70ede02963b3281b6c02e02ea80d9e54fb13ab",
+    "/Users/jun/Repos/lrmm-web/web/gameplay-assets.js": "e6c4136fd2652251a6f9e2a7ef100f5f4981c10f75fc7e9741fc39d11c3eefe8",
+    "/Users/jun/Repos/lrmm-web/web/core-icons/core-icons.js": "930aee680a00369b6f5237660c10090e8a4d78b230641a4605c054054ea0736b",
+    "/Users/jun/Repos/lrmm-web/web/core-icons.js": "03d2a281cc3171cc5d850db26489c7c889621a3dceb5358670515bb0fa3f3a01",
+    "/Users/jun/Repos/lrmm-web/web/skill-catalog.js": "3c2e7299ea3e16733b3b944544c0e9f700f269595b7205b507edc1b4e593d99d",
+    "/Users/jun/Repos/lrmm-web/web/skill-ui.js": "f44e5fd96051fac89145bc48a509810d17afb07abd38f3e611d40f12b18f59f7",
+    "/Users/jun/Repos/lrmm-web/web/gameplay-ui.js": "01fa11e8fc03703a9b893fa05921e89249b77d6d371c8800a50133752ba8e5dd",
+    "/Users/jun/Repos/lrmm-web/web/pet-ui.js": "08322e440e1e6268f57a0a1ce1e8206596b6cafa9a5624e51f86ecce988c9f81",
+    "/Users/jun/Repos/lrmm-web/web/avatar-assets.js": "1f3b4e3f304fcf5103729d632b13b65fddd8e36ac5eadd8cc6bb45f05a2013e5",
+    "/Users/jun/Repos/lrmm-web/web/avatar.js": "23606583554082c03326b65e4d21531bdefe4be4ef82721ebc07b5a990007b49",
+    "/Users/jun/Repos/lrmm-web/web/effects.js": "779d841095a502f4a56b5ebd38e5cfb3482c7eaec6abf02e9b9528da4b6c8771",
+    "/Users/jun/Repos/lrmm-web/web/effect-assets.js": "5af9dc5d3d0cc5dfa926f048d93f2205cac127b87dbb30275919969d4164d276",
+    "/Users/jun/Repos/lrmm-web/web/selfheal-presentation.js": "84cc2c408e32db1a7f9f98987c7fd7a4b5ad89ff992e5f36550a096671b8116c",
+    "/Users/jun/Repos/lrmm-web/web/selfheal/selfheal-assets.js": "3830f4d9d7be6b553be64d33022fac1b903fe1758288f25682240914934755fd",
+    "/Users/jun/Repos/lrmm-web/web/npc-ui.js": "4dbe8b1366b356c169ce10e9376d75c029bf415c8c3f15775f7d587c6f3bdc5c",
+    "/Users/jun/Repos/lrmm-web/web/shop-ui.js": "903fc254121ca4d9ad55788b4b2d80a79b58be3524a57fe9182ddf1e1388ffc2",
+    "/Users/jun/Repos/lrmm-web/web/shop-sale-ui.js": "c83efb5542b7b06e71de1373d743c4a74382db207ed6f5e58e7b916d290ba9dd",
+    "/Users/jun/Repos/lrmm-web/web/growth-ui.js": "b18c29f182e1403a90644429e6a3943e5459adef28b0aa56613ca8b3713bd706",
+    "/Users/jun/Repos/lrmm-web/web/equipment-ui.js": "3af29268a7bdf92032ef4897145bcecf08efddbc08a4aacf141ee37bea0104c4",
+    "/Users/jun/Repos/lrmm-web/web/skill-allocation-ui.js": "c6d48df8a7fa312a818e01edd8169cfd6ec1721a3117f5612e771da15c609b9f",
+    "/Users/jun/Repos/lrmm-web/web/pet-revive-ui.js": "b4b53a71d810085782f3cd015534139c73bd6b5e5b238a80ba78764014ac76d5",
+    "/Users/jun/Repos/lrmm-web/web/skill-learning-ui.js": "cbc6df3a0623fa356b2badd65e8ba78584304413a717a84bb4996340853cc208",
+    "/Users/jun/Repos/lrmm-web/web/pet-revive-scroll-ui.js": "1f1c003374637668c31d176f5320bff0dbe3a1c84ca3f4d5bcb5dc771aca6209",
+    "/Users/jun/Repos/lrmm-web/web/starter-reward-ui.js": "08f8255504543397f7ecc132996671a34f25b0241b9f9e1f05e86a0ce282e6be",
+    "/Users/jun/Repos/lrmm-web/web/inventory-transfer-ui.js": "2b5d2b7d38145fa4b12c4ac0a4fe437c0b7f66d11a3c6f3d634fe74bf08c06b0",
+    "/Users/jun/Repos/lrmm-web/web/character-selection-ui.js": "9f567bd9b0ccd6693e033ce168c4e7b128ac36700e8d94a512a140594f0c9220",
+    "/Users/jun/Repos/lrmm-web/web/character-creation-ui.js": "2180ed41c053ac99cca147063d3cba18b2debb7e13ad911e720ad16fcebe36f2",
+    "/Users/jun/Repos/lrmm-web/web/map-object-renderer.js": "fb9090553c32cee54280f7c6f88d96bcaf1802425774db053faecf4452d7ad66",
+    "/Users/jun/Repos/lrmm-web/web/play-shell.js": "2d699ba54738842cd3eeb5230bc832af1f0da12383bde67f89cc41f0092f9edf",
+    "/Users/jun/Repos/lrmm-web/web/world-player.js": "251243520bffa0b4de88f9d990348fcb4b4ecc6c86f22cd7d7680c1caa3d4ab0",
+    "/Users/jun/Repos/lrmm-web/web/ground-atlas.png": "d07585d5992aa892f2e4e9fd3797baf91be52cc3e09ceae5aaadd948ad672371",
+    "/Users/jun/Repos/lrmm-web/web/character-ina-atlas.png": "219686d65301be0166183ef99b17df985e091710b46af6bad02a4f7471776d9f",
+    "/Users/jun/Repos/lrmm-web/web/objects-atlas.png": "d7ac5370acfbb30e5ec10ab047c3c782392410c3d083dae517c8c097f3f2b4c9",
+    "/Users/jun/Repos/lrmm-web/web/pet-ina-atlas.png": "194bd890855a018a4b4ce9e3eeeed2f064e3ce454e3f81c888b80b3f59fcf014",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/2.png": "9c1e2834e8dd05ebf8409d74b70f3373609747644f88d9d8a3d06dad933afb7a",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/1.png": "e8a166a9a531c9a4eea03608aae39c7c33a34bfda7349128827dbc65051c646a",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/3.png": "a31d239ec70ecd8eea2b7d1a329a1b6032639572b162ef7bde5684afd1b7f796",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/4.png": "cb15a25f5965bb21faf348fcde39c2a898481f1442c84dae8e80c2e6e0bde601",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/5.png": "ddcb8b5a8d6d22c0bfe9efd90f0f38c18c3154f98203ca582c8af51e996b42f9",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/205.png": "46fa25f12c557cb52eaf81fe5af8bb5e637f223d2b0adcc0807820ab24cdb190",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/204.png": "7f9987d783281b413d27ef5176b3d7c310772af5b3ffe82a2b3be769518bf734",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/206.png": "15c6854ffb06182044ae64dea2eb3a7ee2ce2c6ab45da1ea9d81dc4cd75b8599",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/372.png": "8e432f57cdf4bc4fbf466e3687c12557a2036a62e2017b730014cf54981fead6",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/373.png": "104edce39189723ee840be9c9ad06d96bfb7cbb6e88637527ece0a57e2a59083",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/419.png": "b2dd66b8199ac1994314f65e6468f8d3843c27aa44b99874552a68210ef7c744",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/2034.png": "d395a60afccc8c2f7283b85166d1e16ffa792ab577112c90e9ef9c14c59c075d",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/374.png": "5b2b94adb133224ed755f37c246953eaf031004d8e1a74ced06fbeea965fdb50",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/1318.png": "79d88aeeeae5f9b1f7486e19aa05291817c3307ac341027acd1b76ad28c7a5b2",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/2035.png": "ad2da531d4e65fa9e49c984d067688c468b068b28209bec488dd1275a4d1fdd0",
+    "/Users/jun/Repos/lrmm-web/web/npc/16.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "/Users/jun/Repos/lrmm-web/web/npc/17.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "/Users/jun/Repos/lrmm-web/web/npc/28.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "/Users/jun/Repos/lrmm-web/web/npc/383.png": "ce754eb0d9924dd135d4071b95ff48c1de242f1fc1985916fdd3d8fdfe154ab1",
+    "/Users/jun/Repos/lrmm-web/web/npc/267.png": "4165eac1d7727d638959a3832ff3c7670cc22a2d257576a72b9201467a227e6e",
+    "/Users/jun/Repos/lrmm-web/web/core-icons/it001.png": "50c2136475ca6a72b4e36ddc4c8fef83adbbf313c152f3eeef2c3a984f797c3c",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/items.png": "63f99e8a16098706df95f1af139bad25a93ec7fdbaada9dc2f799da92ba9aa3b",
+    "/Users/jun/Repos/lrmm-web/web/core-icons/it001-b5.png": "a3c4f8fe2d61ecfef1e798ea64ce639cab109c583968ff5cbcbc71223d78cff5",
+    "/Users/jun/Repos/lrmm-web/web/core-icons/fi001.png": "87653f73634e710ebf84ff97828a0d42e18a2633ec85ffca832db40e41af2c32",
+    "/Users/jun/Repos/lrmm-web/web/core-icons/fi001-b5.png": "6fc3430a13eac33d8df2c7f94fbe5a3d74d71b99541173c138074f12f7678481",
+    "/Users/jun/Repos/lrmm-web/web/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/atlas.png": "186abe13341ca49c4455bc10d51d7d7fdd3443559fe13ef15fdd4f518a788576"
+  },
+  "cleanup": {
+    "browser_closed": true,
+    "server_closed": true
+  },
+  "boundaries": [
+    "Synthetic NPC/GP/SP/skills/snapshots/SSE/HTTP only; no parsed packets, real learning or persistence evidence.",
+    "Normal production page, UI, LiveConnection and dispatcher; only transport is replaced.",
+    "Static loopback server and browser route blocks; this is not an OS-wide network audit.",
+    "A synthetic banner is inserted into the original panel for screenshots; layout is otherwise unchanged."
+  ],
+  "tracked_web_sha256": {
+    "web/animation.html": "c5e01ce655a5240abf35bed7b10c19e321428ac7770bf800099b2c89a319bd9e",
+    "web/avatar.js": "23606583554082c03326b65e4d21531bdefe4be4ef82721ebc07b5a990007b49",
+    "web/character-creation-ui.js": "2180ed41c053ac99cca147063d3cba18b2debb7e13ad911e720ad16fcebe36f2",
+    "web/character-selection-ui.js": "9f567bd9b0ccd6693e033ce168c4e7b128ac36700e8d94a512a140594f0c9220",
+    "web/comparison.html": "3c9cf9d3f194291cea5a774d459391738554018bc1428d2d2074f3b86e342220",
+    "web/core-icons.js": "03d2a281cc3171cc5d850db26489c7c889621a3dceb5358670515bb0fa3f3a01",
+    "web/effects.js": "779d841095a502f4a56b5ebd38e5cfb3482c7eaec6abf02e9b9528da4b6c8771",
+    "web/equipment-ui.js": "3af29268a7bdf92032ef4897145bcecf08efddbc08a4aacf141ee37bea0104c4",
+    "web/gameplay-ui.js": "01fa11e8fc03703a9b893fa05921e89249b77d6d371c8800a50133752ba8e5dd",
+    "web/growth-ui.js": "b18c29f182e1403a90644429e6a3943e5459adef28b0aa56613ca8b3713bd706",
+    "web/index.html": "d1925a9b5902bad1556dab817772910073c8245021cfbdc9d3dec1ace5bc5cf1",
+    "web/inventory-transfer-ui.js": "2b5d2b7d38145fa4b12c4ac0a4fe437c0b7f66d11a3c6f3d634fe74bf08c06b0",
+    "web/live-connection.js": "58b7448102bf5f585daddbe05f6e5a48f5d2a70d38bf2e2623d461953e6f4f2a",
+    "web/map-collision.js": "8b78aa874cb8051ac3f8ced2632bbf3ac9e74106ee64de6ead8a32d2d5392313",
+    "web/map-object-renderer.js": "fb9090553c32cee54280f7c6f88d96bcaf1802425774db053faecf4452d7ad66",
+    "web/navigation.js": "347f745ad29dff7be9b249206b6a6b20b74bba958545843182db594cfc9672a4",
+    "web/npc-ui.js": "4dbe8b1366b356c169ce10e9376d75c029bf415c8c3f15775f7d587c6f3bdc5c",
+    "web/pet-revive-scroll-ui.js": "1f1c003374637668c31d176f5320bff0dbe3a1c84ca3f4d5bcb5dc771aca6209",
+    "web/pet-revive-ui.js": "b4b53a71d810085782f3cd015534139c73bd6b5e5b238a80ba78764014ac76d5",
+    "web/pet-ui.js": "08322e440e1e6268f57a0a1ce1e8206596b6cafa9a5624e51f86ecce988c9f81",
+    "web/play-shell.css": "7b991ac359036c2199262eb28e052cc690cf1b027f1a7464c380bdd81c57cd7b",
+    "web/play-shell.js": "2d699ba54738842cd3eeb5230bc832af1f0da12383bde67f89cc41f0092f9edf",
+    "web/player.js": "afe7bf30ece4d1b1bb3e887db466f1dfb1c637240cc351a95700a2295e6db701",
+    "web/selfheal-presentation.js": "84cc2c408e32db1a7f9f98987c7fd7a4b5ad89ff992e5f36550a096671b8116c",
+    "web/shop-sale-ui.js": "c83efb5542b7b06e71de1373d743c4a74382db207ed6f5e58e7b916d290ba9dd",
+    "web/shop-ui.js": "903fc254121ca4d9ad55788b4b2d80a79b58be3524a57fe9182ddf1e1388ffc2",
+    "web/skill-allocation-ui.js": "c6d48df8a7fa312a818e01edd8169cfd6ec1721a3117f5612e771da15c609b9f",
+    "web/skill-catalog.js": "3c2e7299ea3e16733b3b944544c0e9f700f269595b7205b507edc1b4e593d99d",
+    "web/skill-learning-ui.js": "cbc6df3a0623fa356b2badd65e8ba78584304413a717a84bb4996340853cc208",
+    "web/skill-ui.js": "f44e5fd96051fac89145bc48a509810d17afb07abd38f3e611d40f12b18f59f7",
+    "web/starter-reward-ui.js": "08f8255504543397f7ecc132996671a34f25b0241b9f9e1f05e86a0ce282e6be",
+    "web/world-player.js": "251243520bffa0b4de88f9d990348fcb4b4ecc6c86f22cd7d7680c1caa3d4ab0"
+  },
+  "production_baseline": "3c88ca046938494e1c9d078291ad8d153d0e220a",
+  "static_origin": "http://127.0.0.1:62076",
+  "browser_version": "159.0.8154.58",
+  "setup": {
+    "normal_index": true,
+    "production_ui": true,
+    "production_live_connection": true,
+    "production_dispatcher": true,
+    "transport": "in_memory_only",
+    "synthetic": true
+  },
+  "narrow_layout": {
+    "width": 390,
+    "scrollWidth": 390
+  },
+  "narrow_controls": {
+    "#skill-learning-confirm": {
+      "x": 29,
+      "y": 402.328125,
+      "width": 90,
+      "height": 39
+    },
+    "#skill-learning-cancel": {
+      "x": 131,
+      "y": 402.328125,
+      "width": 90,
+      "height": 39
+    }
+  },
+  "npc_atlas": {
+    "src": "npc/267.png",
+    "width": 119,
+    "height": 146,
+    "normal_loop_draws": 1,
+    "synthetic_entity": true
+  },
+  "synthetic_results": {
+    "checks": [
+      {
+        "name": "normal NPC201 opens production panel without self-lock; cancel/fold sends no learning POST; original202 uses normal NPC selection",
+        "passed": true,
+        "synthetic": true
+      },
+      {
+        "name": "learning locks shop/item/equipment/growth/allocation and real canvas movement; sibling growth/allocation/shop/item busy blocks learning without recursion",
+        "passed": true,
+        "synthetic": true
+      },
+      {
+        "name": "authoritative balance, original-menu revision and candidate-cost changes invalidate draft without sending",
+        "passed": true,
+        "synthetic": true
+      },
+      {
+        "name": "double confirm sends exactly one strict learning body; folding preserves flight; matching SSE beats late HTTP error; receipt never mutates actual GP/SP/skills, public authority projection does",
+        "passed": true,
+        "synthetic": true
+      },
+      {
+        "name": "new epoch rejects old HTTP, old-epoch and old-stream receipt/projections without replay or refresh",
+        "passed": true,
+        "synthetic": true
+      },
+      {
+        "name": "unknown uses one real LiveConnection read-only refresh; unconfirmed remains locked, late terminal cannot overwrite it, no retry or speculative asset changes",
+        "passed": true,
+        "synthetic": true
+      },
+      {
+        "name": "new-entry prior-session history remains display-only and cannot confirm, resend or inherit current lock",
+        "passed": true,
+        "synthetic": true
+      },
+      {
+        "name": "390px production panel has no horizontal overflow; cost/zero-level note and normal confirm/cancel controls remain usable",
+        "passed": true,
+        "synthetic": true
+      },
+      {
+        "name": "normal map render loop loads and draws original NPC267 atlas for clearly marked synthetic entity; no original Windows comparison claimed",
+        "passed": true,
+        "synthetic": true
+      }
+    ],
+    "posts": [
+      {
+        "path": "/api/npc/select",
+        "body": {
+          "npc_key": "5:7",
+          "expected_resource": 267,
+          "request_id": "40e08ba4-ac79-4ae1-b0fb-7f15c9e8d110",
+          "revision": 6,
+          "choice": 202,
+          "epoch": 435
+        },
+        "synthetic": true,
+        "actual_network": false
+      },
+      {
+        "path": "/api/skills/learn",
+        "body": {
+          "epoch": 438,
+          "npc_key": "5:7",
+          "expected_resource": 267,
+          "revision": 6,
+          "skill": 1,
+          "expected": {
+            "gold": 12000,
+            "skill_points": 5,
+            "skills": [
+              {
+                "skill": 6,
+                "level": 0,
+                "allocated_sp": 0
+              }
+            ]
+          },
+          "request_id": "0c418ec8-d81e-466c-9649-c0eb4bc303f7"
+        },
+        "synthetic": true,
+        "actual_network": false
+      },
+      {
+        "path": "/api/skills/learn",
+        "body": {
+          "epoch": 439,
+          "npc_key": "5:7",
+          "expected_resource": 267,
+          "revision": 6,
+          "skill": 1,
+          "expected": {
+            "gold": 12000,
+            "skill_points": 5,
+            "skills": [
+              {
+                "skill": 6,
+                "level": 0,
+                "allocated_sp": 0
+              }
+            ]
+          },
+          "request_id": "9b641506-cc8c-4449-aef8-4b7ebae25b1f"
+        },
+        "synthetic": true,
+        "actual_network": false
+      },
+      {
+        "path": "/api/skills/learn",
+        "body": {
+          "epoch": 440,
+          "npc_key": "5:7",
+          "expected_resource": 267,
+          "revision": 6,
+          "skill": 1,
+          "expected": {
+            "gold": 12000,
+            "skill_points": 5,
+            "skills": [
+              {
+                "skill": 6,
+                "level": 0,
+                "allocated_sp": 0
+              }
+            ]
+          },
+          "request_id": "f6d9e821-d6e3-4e15-b8ae-a560f85e0d18"
+        },
+        "synthetic": true,
+        "actual_network": false
+      }
+    ],
+    "events": [
+      {
+        "type": "gold",
+        "gold": 11999,
+        "id": 1,
+        "epoch": 435,
+        "stream": 1,
+        "synthetic": true
+      },
+      {
+        "type": "npc_session",
+        "state": {
+          "dialog": {
+            "npc": 7,
+            "resource": 267,
+            "revision": 7,
+            "request_id": "synthetic-menu",
+            "text": "SYNTHETIC T435 · 是否学习回避术？",
+            "text_encoding_valid": true,
+            "options": [
+              {
+                "id": 201,
+                "text": "是，学习回避术"
+              },
+              {
+                "id": 202,
+                "text": "否"
+              }
+            ]
+          },
+          "pending": null,
+          "uncertain": false
+        },
+        "id": 2,
+        "epoch": 436,
+        "stream": 2,
+        "synthetic": true
+      },
+      {
+        "type": "skill_learning",
+        "state": {
+          "candidate": {
+            "epoch": 437,
+            "npc_key": "5:7",
+            "expected_resource": 267,
+            "revision": 6,
+            "skill": 1,
+            "expected": {
+              "gold": 12000,
+              "skill_points": 5,
+              "skills": [
+                {
+                  "skill": 6,
+                  "level": 0,
+                  "allocated_sp": 0
+                }
+              ]
+            },
+            "cost": {
+              "gold": 3001,
+              "skill_points": 0
+            }
+          },
+          "operation": null
+        },
+        "id": 3,
+        "epoch": 437,
+        "stream": 3,
+        "synthetic": true
+      },
+      {
+        "type": "skill_learning",
+        "epoch": 438,
+        "state": {
+          "candidate": null,
+          "operation": {
+            "kind": "learn_skill",
+            "epoch": 438,
+            "npc_key": "5:7",
+            "revision": 6,
+            "skill": 1,
+            "expected": {
+              "gold": 12000,
+              "skill_points": 5,
+              "skills": [
+                {
+                  "skill": 6,
+                  "level": 0,
+                  "allocated_sp": 0
+                }
+              ]
+            },
+            "request_id": "0c418ec8-d81e-466c-9649-c0eb4bc303f7",
+            "status": "pending",
+            "observed": null
+          }
+        },
+        "id": 4,
+        "stream": 4,
+        "synthetic": true
+      },
+      {
+        "type": "skill_learning",
+        "epoch": 438,
+        "state": {
+          "candidate": null,
+          "operation": {
+            "kind": "learn_skill",
+            "epoch": 438,
+            "npc_key": "5:7",
+            "revision": 6,
+            "skill": 1,
+            "expected": {
+              "gold": 12000,
+              "skill_points": 5,
+              "skills": [
+                {
+                  "skill": 6,
+                  "level": 0,
+                  "allocated_sp": 0
+                }
+              ]
+            },
+            "request_id": "synthetic-other",
+            "status": "confirmed",
+            "observed": {
+              "gold": 9000,
+              "skill_points": 5,
+              "skill": {
+                "skill": 1,
+                "level": 0,
+                "allocated_sp": 0
+              }
+            }
+          }
+        },
+        "id": 5,
+        "stream": 4,
+        "synthetic": true
+      },
+      {
+        "type": "skill_learning",
+        "epoch": 438,
+        "state": {
+          "candidate": null,
+          "operation": {
+            "kind": "learn_skill",
+            "epoch": 438,
+            "npc_key": "5:7",
+            "revision": 6,
+            "skill": 1,
+            "expected": {
+              "gold": 12000,
+              "skill_points": 5,
+              "skills": [
+                {
+                  "skill": 6,
+                  "level": 0,
+                  "allocated_sp": 0
+                }
+              ]
+            },
+            "request_id": "0c418ec8-d81e-466c-9649-c0eb4bc303f7",
+            "status": "confirmed",
+            "observed": {
+              "gold": 9000,
+              "skill_points": 5,
+              "skill": {
+                "skill": 1,
+                "level": 0,
+                "allocated_sp": 0
+              }
+            }
+          }
+        },
+        "id": 6,
+        "stream": 4,
+        "synthetic": true
+      },
+      {
+        "type": "gold",
+        "epoch": 438,
+        "gold": 9000,
+        "id": 7,
+        "stream": 4,
+        "synthetic": true
+      },
+      {
+        "type": "skills_state",
+        "epoch": 438,
+        "complete": true,
+        "skill_points": 5,
+        "skills": [
+          {
+            "skill": 6,
+            "level": 0,
+            "allocated_sp": 0
+          },
+          {
+            "skill": 1,
+            "level": 0,
+            "allocated_sp": 0
+          }
+        ],
+        "id": 8,
+        "stream": 4,
+        "synthetic": true
+      },
+      {
+        "type": "skill_learning",
+        "epoch": 439,
+        "state": {
+          "candidate": null,
+          "operation": {
+            "kind": "learn_skill",
+            "epoch": 439,
+            "npc_key": "5:7",
+            "revision": 6,
+            "skill": 1,
+            "expected": {
+              "gold": 12000,
+              "skill_points": 5,
+              "skills": [
+                {
+                  "skill": 6,
+                  "level": 0,
+                  "allocated_sp": 0
+                }
+              ]
+            },
+            "request_id": "9b641506-cc8c-4449-aef8-4b7ebae25b1f",
+            "status": "confirmed",
+            "observed": {
+              "gold": 9000,
+              "skill_points": 5,
+              "skill": {
+                "skill": 1,
+                "level": 0,
+                "allocated_sp": 0
+              }
+            }
+          }
+        },
+        "id": 9,
+        "stream": 6,
+        "synthetic": true
+      },
+      {
+        "type": "skill_learning",
+        "epoch": 440,
+        "state": {
+          "candidate": null,
+          "operation": {
+            "kind": "learn_skill",
+            "epoch": 440,
+            "npc_key": "5:7",
+            "revision": 6,
+            "skill": 1,
+            "expected": {
+              "gold": 12000,
+              "skill_points": 5,
+              "skills": [
+                {
+                  "skill": 6,
+                  "level": 0,
+                  "allocated_sp": 0
+                }
+              ]
+            },
+            "request_id": "9b641506-cc8c-4449-aef8-4b7ebae25b1f",
+            "status": "confirmed",
+            "observed": {
+              "gold": 9000,
+              "skill_points": 5,
+              "skill": {
+                "skill": 1,
+                "level": 0,
+                "allocated_sp": 0
+              }
+            }
+          }
+        },
+        "id": 10,
+        "stream": 5,
+        "synthetic": true
+      },
+      {
+        "type": "gold",
+        "epoch": 439,
+        "gold": 9000,
+        "id": 11,
+        "stream": 6,
+        "synthetic": true
+      },
+      {
+        "type": "skills_state",
+        "epoch": 439,
+        "complete": true,
+        "skill_points": 5,
+        "skills": [
+          {
+            "skill": 6,
+            "level": 0,
+            "allocated_sp": 0
+          },
+          {
+            "skill": 1,
+            "level": 0,
+            "allocated_sp": 0
+          }
+        ],
+        "id": 12,
+        "stream": 6,
+        "synthetic": true
+      },
+      {
+        "type": "gold",
+        "epoch": 440,
+        "gold": 9000,
+        "id": 13,
+        "stream": 5,
+        "synthetic": true
+      },
+      {
+        "type": "skills_state",
+        "epoch": 440,
+        "complete": true,
+        "skill_points": 5,
+        "skills": [
+          {
+            "skill": 6,
+            "level": 0,
+            "allocated_sp": 0
+          },
+          {
+            "skill": 1,
+            "level": 0,
+            "allocated_sp": 0
+          }
+        ],
+        "id": 14,
+        "stream": 5,
+        "synthetic": true
+      },
+      {
+        "type": "skill_learning",
+        "epoch": 440,
+        "state": {
+          "candidate": null,
+          "operation": {
+            "kind": "learn_skill",
+            "epoch": 440,
+            "npc_key": "5:7",
+            "revision": 6,
+            "skill": 1,
+            "expected": {
+              "gold": 12000,
+              "skill_points": 5,
+              "skills": [
+                {
+                  "skill": 6,
+                  "level": 0,
+                  "allocated_sp": 0
+                }
+              ]
+            },
+            "request_id": "f6d9e821-d6e3-4e15-b8ae-a560f85e0d18",
+            "status": "unconfirmed",
+            "observed": null
+          }
+        },
+        "id": 15,
+        "stream": 7,
+        "synthetic": true
+      },
+      {
+        "type": "skill_learning",
+        "epoch": 440,
+        "state": {
+          "candidate": null,
+          "operation": {
+            "kind": "learn_skill",
+            "epoch": 440,
+            "npc_key": "5:7",
+            "revision": 6,
+            "skill": 1,
+            "expected": {
+              "gold": 12000,
+              "skill_points": 5,
+              "skills": [
+                {
+                  "skill": 6,
+                  "level": 0,
+                  "allocated_sp": 0
+                }
+              ]
+            },
+            "request_id": "f6d9e821-d6e3-4e15-b8ae-a560f85e0d18",
+            "status": "confirmed",
+            "observed": {
+              "gold": 9000,
+              "skill_points": 5,
+              "skill": {
+                "skill": 1,
+                "level": 0,
+                "allocated_sp": 0
+              }
+            }
+          }
+        },
+        "id": 16,
+        "stream": 7,
+        "synthetic": true
+      }
+    ],
+    "reads": 1,
+    "refreshes": 1,
+    "all_http_settled": true,
+    "forbidden": []
+  },
+  "source_hashes_stable": true,
+  "screenshot_sha256": {
+    "01-normal-npc-preview.png": "297d2d2c0a85ccef67be3a192999303ca9c0bb3d2f5f53074d6046301a0ebf70",
+    "02-sse-confirmed-authority.png": "31b2f3e61b240a63c2e58775bc3487151b3d75be871b189012d04113ec128fbe",
+    "03-unknown-readonly-recovery.png": "a22a816b68fc60e6a192882c8aa2ac0fc8bf5186d61d20692665d76b83c0387e",
+    "04-narrow-learning-preview.png": "6e0ab961637037cea4ecd74f7e6b12e0e89edd0c84e26e1d025c61def3da3539",
+    "05-npc267-original-atlas.png": "035c0679ec24af1a6a0c750107fef478ecc79ef465f5eee17883445a0ada8a00"
+  },
+  "elapsed_seconds": 4.486,
+  "finished_utc": "2026-12-07T13:09:26.170058+00:00"
+}

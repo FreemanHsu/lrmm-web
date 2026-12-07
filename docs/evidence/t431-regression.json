@@ -1,0 +1,32 @@
+{
+  "production_baseline": "199783b78b30c71af96bafcc77af09b6eddea0da",
+  "python": {
+    "passed": 3520,
+    "seconds": 107.584,
+    "log": "var/t431-default-regression-01.log",
+    "sha256": "b35514e17fae65e4a97dc088cfd13cd8c94b9d7e72f1f14986a9b041dabe72ab"
+  },
+  "node": {
+    "default_suite_passed": true,
+    "resource_checks_skipped": false,
+    "log": "var/t431-default-node-03.log",
+    "sha256": "a959eddb338e440164b2bfab0dd334d42291f5b8d3d4f68f55420de47cbf5745"
+  },
+  "fixture_updates": {
+    "tests/js/test_equipment_ui.js": "c7f86fd7f07a352b415361029c1c18e72ff478f3503ee852a4a8bfc4d58b8fd9",
+    "tests/js/test_pet_revive_scroll_ui.js": "bdd49cd88d71ae01863c667f037835a2332888d881b83afecc0ab21510214f2d",
+    "tests/js/test_play_shell.js": "209b9c16adeb6c2556c3adfaebb94fbb492c6c257b53c7161680c3c33545cab2"
+  },
+  "failures_preserved": [
+    "Original default01 Python passed; Node old equipment fixture omitted the new learning UI owner",
+    "Node02 passed equipment/learning/growth but shell fixture expected seven panels; explicit expected panel identities now include learning; all original shell behavior checks retained"
+  ],
+  "independent_review": {
+    "task": "T437",
+    "baseline": "199783b78b30c71af96bafcc77af09b6eddea0da",
+    "concrete_blocking_findings": 0,
+    "frozen_session_tests": 43,
+    "log_sha256": "3d06421f522dbbb66aac375277c246ab12c2e7e5d8636a4e1fba7c7099fba3a3",
+    "scope": "Menu ownership, trusted costs, unique send and four receipts, shared locks, late callbacks and history; no live operations"
+  }
+}

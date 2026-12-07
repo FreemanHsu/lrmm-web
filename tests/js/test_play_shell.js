@@ -20,7 +20,9 @@ for(const match of html.matchAll(/<button[^>]+data-panel-(target|close)="([^"]+)
  const button=new Node();button.dataset[match[1]==='target'?'panelTarget':'panelClose']=match[2];
  (match[1]==='target'?buttons:closes).push(button);
 }
-assert.equal(buttons.length,7);assert.equal(closes.length,7);
+const panels=['role-panel','bag-panel','pets-panel','npc-panel','shop-panel','pet-revive-panel','starter-reward-panel','skill-learning-panel'];
+assert.deepEqual(buttons.map(b=>b.dataset.panelTarget).sort(),[...panels].sort());
+assert.deepEqual(closes.map(b=>b.dataset.panelClose).sort(),[...panels].sort());
 const $=id=>nodes.get(id);
 let originalCalls=0;
 const original=()=>originalCalls++;
@@ -68,4 +70,4 @@ key({key:'Y'});assert.equal($('role-panel').hidden,false);assert.equal(prevented
 $('growth-status').textContent='等待服务器确认';
 key({});assert.equal($('role-panel').hidden,true);assert.equal(prevented,2);
 assert.equal($('growth-status').textContent,'等待服务器确认');
-console.log('Play shell: seven local panels, role Y focus guards, pending-state preservation, dialog/reward transitions, repeated NPC selection, skill visibility and original handlers passed; no game requests.');
+console.log('Play shell: eight local panels, role Y focus guards, pending-state preservation, dialog/reward transitions, repeated NPC selection, skill visibility and original handlers passed; no game requests.');
