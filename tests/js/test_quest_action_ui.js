@@ -1,0 +1,113 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const copy=x=>JSON.parse(JSON.stringify(x));
+class Element{constructor(){this.textContent='';this.hidden=false;this.disabled=false}set innerHTML(_){throw Error('Unsafe HTML')}}
+const item=(slot,id,count=1)=>({slot,item:id,count,option:0,option_level:0,duration:0,synergy:0,synergy_level:0});
+const candidate=(action='accept')=>({epoch:3,npc_key:'5:7',expected_resource:210,revision:6,action,expected:{quests:action==='submit'?{'1':1,'7':2}:{'7':2},gold:4100,inventory:{pocket:{'0':item(0,354,2),'1':item(1,354),'3':item(3,356,4)},equipment:{}}}});
+const dialog=(action='accept')=>({npc:7,resource:210,revision:6,options:[{id:action==='accept'?6:12,text:'好的',text_encoding_valid:true}]});
+const state=(action='accept')=>({epoch:3,last_event_id:5,ready:true,metrics:[{server_tick:0,received_ms:0,rtt_ms:0}],latest:[],world:{map:'057',player:{entity_id:22,gold:4100},quests_snapshot_complete:true,quests:copy(candidate(action).expected.quests),inventory:copy(candidate(action).expected.inventory),entities:{'5:7':{key:'5:7',kind:5,id:7,resource:210,cell:[163,89]}}},npc_session:{dialog:dialog(action)},quest_action:{candidate:candidate(action),operation:null}});
+const reply=text=>({npc:7,items:[{id:0,text,text_encoding_valid:true}],text,text_encoding_valid:true,options:[]});
+const receipt=(body,status='pending')=>{
+ const {expected_resource,...rest}=copy(body);
+ return {kind:'quest_action',...rest,quest:1,npc:7,status,write_started:true,observed:status==='pending'||status==='unconfirmed'?null:{quest:status==='rejected'?null:{quest:1,state:body.action==='accept'?1:2},dialog:reply(status==='rejected'?'你有没有物品 声音的传播':'服务器原回复')}};
+};
+function setup(s=state()){
+ const nodes=new Map(['preview','details','confirm','cancel','status'].map(k=>['quest-action-'+k,new Element])),calls=[];let count=0,eventId=5,refreshes=0,shared='';
+ const context=vm.createContext({window:{},document:{getElementById:id=>{assert.ok(nodes.has(id),'semantic ID '+id);return nodes.get(id)}},crypto:{randomUUID:()=>'quest-'+(++count)},performance,clearTimeout});
+ vm.runInContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','utf8'),context);vm.runInContext(fs.readFileSync(__dirname+'/../../web/quest-action-ui.js','utf8'),context);
+ const root=vm.runInContext('window',context);let ui;
+ const live=new root.LiveConnection(s=>ui.sync(s),()=>{},()=>{},e=>ui.event(e));Object.assign(live,{epoch:3,generation:1,lastId:5,ready:true});
+ live.post=(path,body)=>new Promise((resolve,reject)=>calls.push({path,body:copy(body),resolve,reject}));live.refresh=()=>{refreshes++;return Promise.resolve()};
+ const view={live,questActionGate:()=>shared};ui=new root.QuestActionUI(view);ui.sync(s);
+ return {ui,live,view,root,calls,node:id=>nodes.get('quest-action-'+id),preview:()=>ui.preview(copy(ui.dialog)),event:(op,patch={},c=null)=>ui.event({type:'quest_action',epoch:live.epoch,id:++eventId,state:{candidate:c,operation:op},...patch}),get refreshes(){return refreshes},set shared(x){shared=x}};
+}
+const tests=[];const test=(name,fn)=>tests.push([name,fn]);
+test('both original branches preview actual ordinary bag counts, cancel with zero POST and no authority mutation',async()=>{
+ assert.equal(typeof require('../../web/quest-action-ui.js'),'function');
+ for(const action of ['accept','submit']){
+  const s=state(action);s.world.inventory.pocket['5']={...item(5,355,8),option:1};s.quest_action.candidate.expected.inventory=copy(s.world.inventory);
+  const x=setup(s),before=copy(x.ui.world);assert.equal(x.preview(),true);assert.equal(x.node('confirm').disabled,false);assert.equal(x.ui.busy,true);
+  assert.match(x.node('details').textContent,/任务1「传说的序章」.*声音的起源 × 3.*声音的传播 × 0.*声音的消失 × 4.*待服务器核验/);
+  assert.doesNotMatch(x.node('details').textContent,/3000|request_id|epoch|revision|354|355|356/);
+  assert.equal(x.ui.draft.candidate.action,action);x.ui.cancel();await x.ui.confirm();assert.equal(x.calls.length,0);assert.equal(x.node('preview').hidden,true);assert.equal(x.ui.busy,false);assert.deepEqual(copy(x.ui.world),before);
+ }
+});
+test('accept confirms once with exact body and submit may lack beads; refusal is distinct and displayed safely',async()=>{
+ for(const action of ['accept','submit']){
+  const x=setup(state(action)),before=copy(x.ui.world);x.preview();const p=x.ui.confirm(),r=x.calls[0];await x.ui.confirm();x.ui.cancel();assert.equal(x.preview(),false);
+  assert.deepEqual(r.body,{...candidate(action),request_id:'quest-1'});assert.equal(r.path,'/api/quests/action');assert.equal(x.calls.length,1);
+  x.event(receipt(r.body));r.resolve({status:'pending'});await p;assert.equal(x.ui.busy,true);assert.equal(x.refreshes,0);
+  const op=receipt(r.body,action==='submit'?'rejected':'confirmed');if(action==='submit')op.observed.dialog=reply('<img src=x onerror=alert(1)>你有没有物品 声音的传播');
+  x.event(op);assert.equal(x.ui.busy,false);assert.equal(x.ui.operation.status,op.status);assert.deepEqual(copy(x.ui.world),before);
+  assert.match(x.node('status').textContent,action==='submit'?/服务器未接受此次提交.*<img.*声音的传播/:/已确认领取任务1/);
+ }
+});
+test('shared lock fails closed and busy does not recurse into root gate',async()=>{
+ const x=setup();delete x.view.questActionGate;assert.equal(x.preview(),false);x.view.questActionGate=()=>'';x.preview();x.view.questActionGate=()=>{throw Error('recursive busy')};assert.equal(x.ui.busy,true);
+ for(const gate of [null,undefined,false,'正在移动']){x.view.questActionGate=()=>gate;await x.ui.confirm();assert.equal(x.calls.length,0)}
+});
+test('collection display follows authority only and a partial log does not claim full confirmation',async()=>{
+ const x=setup(state('submit'));assert.match(x.node('status').textContent,/进行中.*声音的传播 × 0/);
+ x.ui.world.inventory.pocket['6']=item(6,355,2);x.ui.event({type:'inventory',epoch:3,id:6});assert.match(x.node('status').textContent,/声音的传播 × 2.*待服务器核验/);assert.equal(x.calls.length,0);
+ const y=setup();y.preview();const p=y.ui.confirm(),r=y.calls[0],op=receipt(r.body,'unconfirmed');op.observed={quest:{quest:1,state:1},dialog:null};y.event(op);r.resolve({});await p;
+ assert.match(y.node('status').textContent,/任务结果未确认.*已收到任务日志状态：进行中/);assert.doesNotMatch(y.node('status').textContent,/服务器已确认领取/);assert.equal(y.ui.busy,true);assert.equal(y.refreshes,1);
+});
+test('malformed preimages, incomplete quests, other map/NPC and ambiguous menu fail closed',async()=>{
+ const edits=[s=>s.quest_action.candidate.extra=1,s=>s.quest_action.candidate.expected.extra=1,s=>s.quest_action.candidate.expected.quests={'01':1},s=>s.quest_action.candidate.expected.quests={'1':1},s=>s.quest_action.candidate.action='submit',s=>s.quest_action.candidate.revision=true,s=>s.quest_action.candidate.expected.gold='4100',s=>s.quest_action.candidate.expected.inventory.pocket['0'].duration=-1,s=>s.quest_action.candidate.expected.inventory.equipment['15']=item(15,354),s=>s.quest_action.candidate.expected.inventory.pocket['0'].extra=1,s=>s.quest_action.candidate.expected.inventory.pocket['00']=item(0,354),s=>s.world.quests_snapshot_complete=false,s=>s.world.inventory={pocket:{}},s=>s.world.inventory.pocket['0'].count++,s=>s.world.player.gold--,s=>s.world.quests['8']=1,s=>s.world.map='003',s=>s.world.player.entity_id=true,s=>s.world.entities['5:7'].resource=383,s=>s.npc_session.dialog.options.push({id:12}),s=>s.npc_session.dialog.options.push({id:6}),s=>s.npc_session.dialog.options=[null],s=>s.npc_session.dialog.options=[{id:5}],s=>s.npc_session.dialog.revision++];
+ for(const edit of edits){const s=state();edit(s);const x=setup(s);assert.equal(x.preview(),false);await x.ui.confirm();assert.equal(x.calls.length,0)}
+});
+test('changed assets, NPC object/location, revision, stream, actor or world invalidate detached draft',async()=>{
+ const edits=[x=>x.ui.world.player.gold--,x=>x.ui.world.quests['8']=1,x=>x.ui.world.inventory.pocket['0'].count++,x=>x.ui.world.player.entity_id++,x=>x.ui.world.map='003',x=>x.ui.world=copy(x.ui.world),x=>x.ui.world.entities['5:7']=copy(x.ui.world.entities['5:7']),x=>x.ui.world.entities['5:7'].cell[0]++,x=>x.ui.dialog.revision++,x=>x.live.generation++,x=>x.live.epoch++,x=>x.event(null),x=>x.ui.event({type:'npc_session',epoch:3,id:6,state:{dialog:null}})];
+ for(const edit of edits){const x=setup();x.preview();const before=copy(x.ui.draft.candidate);edit(x);if(x.ui.draft)assert.deepEqual(copy(x.ui.draft.candidate),before);await x.ui.confirm();assert.equal(x.calls.length,0);assert.equal(x.ui.draft,null)}
+});
+test('terminal SSE wins late HTTP errors/success and cannot regress or swap terminal results',async()=>{
+ for(const status of ['confirmed','rejected','conflict','unconfirmed'])for(const outcome of ['ok','rejected','lost']){
+  const x=setup(state('submit'));x.preview();const p=x.ui.confirm(),r=x.calls[0];x.event(receipt(r.body,status));x.event(receipt(r.body));x.event(receipt(r.body,status==='confirmed'?'conflict':'confirmed'));
+  if(outcome==='ok')r.resolve({status:'unconfirmed'});else r.reject(Object.assign(Error('late error'),{serverRejected:outcome==='rejected'}));await p;
+  assert.equal(x.ui.operation.status,status);assert.equal(x.ui.busy,['conflict','unconfirmed'].includes(status));assert.equal(x.refreshes,['conflict','unconfirmed'].includes(status)?1:0);
+ }
+});
+test('HTTP alone never confirms; unknown refreshes once without repost; explicit HTTP rejection needs fresh menu',async()=>{
+ for(const success of [true,false]){
+  const x=setup();x.preview();const p=x.ui.confirm(),r=x.calls[0];if(success)r.resolve(receipt(r.body,'confirmed'));else r.reject(Error('lost'));await p;
+  assert.equal(x.ui.operation,null);assert.equal(x.ui.busy,true);assert.equal(x.refreshes,1);await x.ui.refreshOnce({epoch:3,request_id:r.body.request_id});x.preview();await x.ui.confirm();assert.equal(x.calls.length,1);assert.equal(x.refreshes,1);
+ }
+ const x=setup();x.preview();const p=x.ui.confirm(),r=x.calls[0];r.reject(Object.assign(Error('unsafe error'),{serverRejected:true}));await p;assert.equal(x.ui.busy,false);assert.equal(x.preview(),false);x.event(receipt(r.body,'confirmed'));assert.equal(x.ui.operation,null);assert.doesNotMatch(x.node('status').textContent,/unsafe/);
+});
+test('malformed or wrong-intent receipts cannot confirm; matching full snapshot can and detaches receipt',async()=>{
+ const x=setup();x.preview();const p=x.ui.confirm(),r=x.calls[0];
+ const edits=[o=>o.extra=1,o=>o.request_id='other',o=>o.kind='other',o=>o.revision++,o=>o.epoch++,o=>o.expected.gold++,o=>o.npc=8,o=>o.write_started=false,o=>o.observed.quest.state=2,o=>o.observed.dialog.items=[],o=>o.observed.dialog.text='different',o=>o.observed.dialog.options=[{id:2}],o=>o.observed.extra=1,o=>o.observed=null,o=>o.status='rejected'];
+ for(const edit of edits){const op=receipt(r.body,'confirmed');edit(op);x.event(op);assert.equal(x.ui.operation,null);assert.equal(x.ui.busy,true)}
+ const s=state();s.last_event_id=50;s.quest_action={candidate:null,operation:receipt(r.body,'confirmed')};x.ui.sync(s);s.quest_action.operation.observed.dialog.text='changed';assert.equal(x.ui.operation.observed.dialog.text,'服务器原回复');
+ const stale=state();stale.last_event_id=49;stale.world.player.gold=1;x.ui.sync(stale);assert.equal(x.ui.world.player.gold,4100);r.reject(Error('late'));await p;assert.equal(x.ui.busy,false);assert.equal(x.refreshes,0);
+});
+test('old events, phase, generation, epoch, map and actor cannot hijack current request',async()=>{
+ const x=setup();x.preview();const p=x.ui.confirm(),r=x.calls[0],op=receipt(r.body,'confirmed');
+ for(const patch of [{epoch:2},{epoch:4},{stream:0},{id:5},{id:'7'}])x.event(op,patch);
+ x.ui.event({type:'quest_action',epoch:3,id:10,state:{candidate:null,operation:op}},0);x.live.ready=false;x.event(op);x.live.ready=true;assert.equal(x.ui.operation,null);
+ x.event(receipt(r.body),{id:20});x.ui.event({type:'phase',phase:'offline',epoch:3,id:19});assert.ok(x.ui.world);x.event(op,{id:20});assert.equal(x.ui.operation.status,'pending');x.event(op,{id:21});r.resolve({});await p;assert.equal(x.ui.operation.status,'confirmed');
+ for(const kind of ['epoch','map','actor']){
+  const y=setup();y.preview();const q=y.ui.confirm(),a=y.calls[0],s=state();
+  if(kind==='epoch'){y.live.epoch=4;s.epoch=4;s.quest_action.candidate.epoch=4}else if(kind==='map')s.world.map='003';else s.world.player.entity_id=23;
+  s.last_event_id=20;s.quest_action.operation=receipt(a.body,'confirmed');y.ui.sync(s);y.event(receipt(a.body,'confirmed'),{id:21});assert.equal(y.ui.operation,null);assert.equal(y.ui.busy,false);a.reject(Error('old context'));await q;assert.equal(y.refreshes,0);
+ }
+});
+test('unresolved same-epoch clear remains locked; incomplete or unrelated snapshots cannot unlock it',async()=>{
+ const x=setup();x.preview();const p=x.ui.confirm(),r=x.calls[0];x.live.generation++;x.ui.clear();x.ui.sync({epoch:3,last_event_id:10,world:null,quest_action:{candidate:null,operation:null}});
+ assert.equal(x.ui.busy,true);const s=state();s.last_event_id=11;s.quest_action.operation=receipt({...r.body,request_id:'other'},'confirmed');x.ui.sync(s);assert.equal(x.ui.busy,true);assert.equal(x.ui.operation,null);
+ r.reject(Error('old stream'));await p;assert.equal(x.refreshes,0);s.last_event_id=20;s.quest_action.operation=receipt(r.body,'unconfirmed');x.ui.sync(s);assert.equal(x.ui.operation.status,'unconfirmed');assert.equal(x.ui.busy,true);
+});
+test('sealed prior-session history survives re-entry without confirming again or blocking fresh menu',async()=>{
+ const x=setup();x.preview();const p=x.ui.confirm(),r=x.calls[0];const sealed={...receipt(r.body,'unconfirmed'),prior_session:true};
+ x.live.generation++;x.ui.clear();const s=state();s.last_event_id=20;s.quest_action.operation=sealed;x.ui.sync(s);assert.equal(x.ui.operation,null);assert.equal(x.ui.busy,false);assert.match(x.node('status').textContent,/上次任务操作记录.*未确认/);
+ assert.equal(x.preview(),true);x.ui.cancel();r.reject(Error('old'));await p;assert.equal(x.calls.length,1);assert.equal(x.refreshes,0);assert.equal(x.ui.previousOperation.status,'unconfirmed');
+ const history={...receipt({...candidate(),epoch:2,request_id:'history'},'conflict'),prior_session:true};const y=state();y.quest_action.operation=history;const z=setup(y);history.observed.dialog.text='mutated';assert.equal(z.ui.previousOperation.observed.dialog.text,'服务器原回复');assert.equal(z.ui.busy,false);assert.equal(z.calls.length,0);
+});
+test('real LiveConnection recovery changes stream once; stale refresh failure cannot overwrite terminal snapshot',async()=>{
+ const x=setup();let opened=0;x.live.openEvents=()=>opened++;x.live.refresh=x.root.LiveConnection.prototype.refresh;x.preview();const p=x.ui.confirm(),r=x.calls[0];r.reject(Error('lost'));await p;
+ assert.equal(opened,1);assert.equal(x.live.generation,2);assert.equal(x.ui.world,null);assert.equal(x.ui.busy,true);
+ const s=state();s.quest_action={candidate:null,operation:receipt(r.body,'unconfirmed')};await x.live.sync(s,2);x.preview();await x.ui.confirm();assert.equal(x.calls.length,1);assert.equal(opened,1);assert.equal(x.ui.operation.status,'unconfirmed');
+ const y=setup();let rejectRead;y.live.refresh=()=>new Promise((_,reject)=>rejectRead=reject);y.preview();const q=y.ui.confirm(),a=y.calls[0];a.reject(Error('lost'));await new Promise(resolve=>setImmediate(resolve));const next=state();next.last_event_id=20;next.quest_action.operation=receipt(a.body,'confirmed');y.ui.sync(next);rejectRead(Error('stale read'));await q;assert.equal(y.ui.busy,false);assert.doesNotMatch(y.node('status').textContent,/同步未完成/);
+ const z=setup();z.live.refresh=()=>Promise.reject(Error('read failed'));z.preview();const pending=z.ui.confirm();z.calls[0].reject(Error('lost'));await pending;assert.equal(z.ui.busy,true);assert.match(z.node('status').textContent,/同步未完成/);await z.ui.confirm();assert.equal(z.calls.length,1);
+});
+(async()=>{for(const [name,fn] of tests){await fn();console.log('PASS '+name)}console.log(tests.length+' QuestActionUI groups passed; synthetic DOM/authority, no live quest actions.')})().catch(error=>{console.error(error);process.exitCode=1});
