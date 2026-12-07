@@ -3,8 +3,8 @@
 The dispatcher owns callback attribution: reset only after a successful 66 and
 owner/quest resets; observe only after a successful reducer, before any await.
 Invalidate before a non-online phase or replacing an entry/connection. These
-hooks are not wired into StandaloneBridge yet. No transport or journal exists
-here, and a packet supplied by an untrusted caller is not authenticated by this
+hooks are wired into StandaloneBridge with feature-local failure latching.
+No transport or journal exists here, and an untrusted packet is not authenticated by this
 module. Never expose the hooks or accept their input from HTTP/JSON.
 """
 import copy

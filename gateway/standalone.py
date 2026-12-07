@@ -32,10 +32,11 @@ from character_creation_session import CharacterCreationSession,CreationNotSubmi
 from owner_move_plan import build_owner_move_plan
 from core_pickup import CorePickup,core_pickup_request
 from movement_guard import reported_near
+from starter_reward_snapshot_adapter import StarterRewardSnapshotAdapter
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(PetReviveSession,QuestSession,PetSummonSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
+class StandaloneBridge(StarterRewardSnapshotAdapter,PetReviveSession,QuestSession,PetSummonSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -49,8 +50,19 @@ class StandaloneBridge(PetReviveSession,QuestSession,PetSummonSession,CharacterC
   self.init_character_creation(WEB/"character-name-policy"/"character-name-policy.json",RUNTIME/"character-creation-journal.json")
   self.pet_snapshot=PetSnapshot();self.skill_change_resync=False;self.init_skill_session();self.init_owner_pet_session()
   self.init_quest_session()
+  self.init_starter_snapshot_adapter();self.starter_snapshot_error=None
   self.gold_context=None;self.init_shop_session();self.init_shop_purchase();self.init_pet_summon_session();self.init_pet_revive_session()
   self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
+ def record_starter_snapshot(self,body):
+  # This new feature's evidence failure must not roll back authoritative state
+  # or interrupt a server-side compound reward/handoff already in progress.
+  try:
+   if body[0]==0x66:
+    self.reset_starter_snapshot_entry(body);self.starter_snapshot_error=None
+   elif self.starter_snapshot_error is None:self.observe_starter_snapshot_packet(body)
+  except ValueError:
+   self.invalidate_starter_snapshot_context();self.starter_snapshot_error='entry_evidence_unavailable'
+   self.emit('starter_snapshot_unavailable',reason=self.starter_snapshot_error,opcode=body[0])
  def check_shop_idle(self):
   # Historical shop gate is shared by all mutually exclusive asset/actions.
   super().check_shop_idle();self.check_pet_summon_idle();self.check_pet_revive_idle()
@@ -76,6 +88,7 @@ class StandaloneBridge(PetReviveSession,QuestSession,PetSummonSession,CharacterC
   return parsed
  def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
  def set_phase(self,phase,**data):
+  if phase!='online':self.invalidate_starter_snapshot_context()
   if phase!='online':self.invalidate_pet_summon();self.invalidate_quest_context()
   if phase!='selecting':self.invalidate_character_selection()
   self.phase=phase
@@ -124,7 +137,7 @@ class StandaloneBridge(PetReviveSession,QuestSession,PetSummonSession,CharacterC
         or type(obj['epoch'])is not int or type(obj['selection_id'])is not int
         or obj['epoch']!=self.epoch or not self._character_selection_current(context)
         or obj['selection_id']!=context[2]):raise ValueError('旧选角窗口不能取消当前连接，请同步状态')
-   self.invalidate_pet_summon();self.invalidate_quest_context()
+   self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_quest_context()
    self.desired=False;self.epoch+=1;self.invalidate_character_selection()
    if self.runner:
     self.runner.cancel();await asyncio.gather(self.runner,return_exceptions=True);self.runner=None
@@ -137,7 +150,7 @@ class StandaloneBridge(PetReviveSession,QuestSession,PetSummonSession,CharacterC
   failures=0
   while self.desired:
    if now()<self.fault_until:await asyncio.sleep((self.fault_until-now())/1000)
-   self.invalidate_pet_summon();self.invalidate_quest_context()
+   self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_quest_context()
    self.epoch+=1;self.world=None;self.latest={};self.metrics=[];self.seen=set();self.loaded=False
    self.packet_counts={};self.pending=None;self.ready=False
    self.gold_context=None
@@ -184,7 +197,7 @@ class StandaloneBridge(PetReviveSession,QuestSession,PetSummonSession,CharacterC
    if self.desired:await asyncio.sleep(min(8,2**(failures-1)))
  def begin_transition(self,t):
   if self.transition and not self.loaded:return
-  self.invalidate_pet_summon();self.invalidate_quest_context()
+  self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_quest_context()
   if self.inventory_intent and self.inventory_requests.get(self.inventory_intent.request_id,{}).get('status')=='pending':self.finish_inventory('unconfirmed')
   self.transition={'from_map':self.world['map']if self.world else None,'started_ms':t,'previous_epoch':self.epoch}
   self.epoch+=1;self.world=None;self.latest={};self.seen=set();self.loaded=False;self.metrics=[];self.dialog=None
@@ -411,6 +424,7 @@ class StandaloneBridge(PetReviveSession,QuestSession,PetSummonSession,CharacterC
    if u is not None:await self.authoritative_update(u,t)
   elif self.world and op in REQUIRED:
    self.world['initial_sections'][hex(op)]={'bytes':len(b)-1,'payload_hex':b[1:].hex()}
+  if self.world:self.record_starter_snapshot(b)
   if self.world and not self.loaded and self.pet_snapshot.complete and self.world['skills_snapshot_complete'] and REQUIRED.issubset(self.seen):
    expected={p['slot']+1 for p in self.client.character['pets']}
    if not expected.issubset(self.latest):return
