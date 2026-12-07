@@ -45,3 +45,5 @@ T563 已停工，e8c1a36→b7e3c2a已集成于 /Users/jun/.codex/worktrees/t563/
 T563 root39专项20.373s无skip通过；主NPC/怪物缓存重建与原源证所有SHA一致，旧7NPC/15怪物完整actor/PNG不变。manifest定向更新，独有68文件已校验归档var/milestone-archives/t563/source-assets（manifest列67项加自身）。实际显示/任务玩法仍待验，保留树。
 
 T564 已停工，原86ecc33待独立复核与root接线；新QuestActionSession/22离线专项，无实际游戏验证。T565 活跃于/Users/jun/.codex/worktrees/t565/lrmm-web，codex/t565-quest-action-ui，基线5d8d9d6，仅新QuestActionUI/Node专项/任务记录，root拥有index与NPC接线。T566只读独立复核T564真实dispatcher/共锁/恢复链，无修改权及实服权。
+
+默认回归c037134：4692Python/150.690s与全部Node/五图/资源检查exit0、无skip，evidence/t563-default-regression.json。T560修复8fbe6ef→1f90026（任务文档冲突保留两方追加），root19专项1.286s通过，下一轮显式resume-first-failure严格从offline160出发。T566独立复核86ecc33实际dispatcher/A7归属/共锁无可证实缺陷，39纯测试通过；未替代root运行接线或实服验收。
