@@ -11,3 +11,5 @@ root；2026-12-07，基线45b2936。新增 starter_reward_configuration.py 与3�
 T232额外验收：root修正关闭后的迟到服务响应提示；JS10组通过，agent重新真实离线Chrome04十组通过。root复算04的196源码、48缓存、10截图均一致，查看税率、关闭迟包、同epoch飞行锁截图。03在修复前196源码一致；修复后UI摘要用378ff24原文件复核，其余缓存一致、10图一致。报告03 SHA 3de52debed6233ce7548aa1c58602e047b29c4b258f04b3984c414b510f24fcd；04 SHA 26f31e59c56e57492ab97564e0c78c727272bbcb2532e40b8922a6baf759a103。四轮原报告/截图整体复制到docs/evidence/t232-pet-revive-browser-01..04，未改写内部历史路径或摘要。root临时核验脚本最初误将URL缓存路径和截图basename当本地路径，纠正为web/与原报告同目录后完成核验；不是产品或harness失败。
 
 全部为本地纯测试/合成Chrome；没有新的角色、资产、SQL或运行网关状态验证。当前choice2与9F仍未执行。
+
+默认01：1777项中旧T150测试用路径含config判为秘密配置，新增Python模块触发1项失败；实际probe.source_hashes仍固定gateway/*.py及自身脚本，无读取config.local.json。root将测试改为精确源码路径集合，并新增私有临时目录配置sentinel/拦截read_bytes验证：含configuration的Python源必须哈希，根目录与gateway邻近config.local.json均不能读取。不是修改生产为排除新源码，也未放宽配置读取；T150共22项通过。默认02：1778项Python和全部配置JavaScript通过，无生成资源跳过；var/t232-237-integrated-default-01/02.log保留失败与修复，执行基线4e1cfe8加本测试修复。T236/T238当时只有新模块未接线、无新测试被发现，均不计此验收。

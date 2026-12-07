@@ -106,7 +106,35 @@ assert 'client' not in sys.modules and 'settings' not in sys.modules
         self.assertIn('gateway/client.py', hashes)
         self.assertIn('gateway/character_creation.py', hashes)
         self.assertIn('tools/probe_character_templates.py', hashes)
-        self.assertFalse(any('config' in k for k in hashes))
+        self.assertTrue(all((k.startswith('gateway/') and k.endswith('.py'))
+                            or k == 'tools/probe_character_templates.py' for k in hashes))
+
+    def test_digest_reads_python_sources_not_local_configuration(self):
+        # A source module may legitimately contain "configuration" in its name.
+        # Verify actual reads, including a forbidden adjacent config sentinel.
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            (root / 'gateway').mkdir()
+            (root / 'tools').mkdir()
+            source = root / 'gateway/starter_reward_configuration.py'
+            source.write_text('# Public source, no credentials\n')
+            script = root / 'tools/probe_character_templates.py'
+            script.write_text('# Probe source\n')
+            for path in (root / 'config.local.json', root / 'gateway/config.local.json'):
+                path.write_text('MUST-NOT-BE-READ')
+            allowed = {source, script}
+            reads = []
+            original = Path.read_bytes
+            def guarded(path):
+                self.assertIn(path, allowed)
+                reads.append(path)
+                return original(path)
+            with patch.object(probe, 'ROOT', root), patch.object(probe, '__file__', str(script)), \
+                    patch.object(Path, 'read_bytes', guarded):
+                hashes = probe.source_hashes()
+            self.assertEqual(set(reads), allowed)
+            self.assertEqual(set(hashes), {'gateway/starter_reward_configuration.py',
+                                         'tools/probe_character_templates.py'})
 
     def test_arguments_fail_before_any_network_without_echoing_secrets(self):
         for args in ([], ['--exclusive-root-lease'], ['--unknown=SECRET'],
