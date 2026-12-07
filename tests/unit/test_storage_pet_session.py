@@ -459,25 +459,27 @@ class StandalonePetTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         import test_storage_integration as integration
         from standalone import StandaloneBridge
-        composed = (StandaloneBridge if issubclass(StandaloneBridge, StoragePetSession)
-                    else type('PetComposition', (StoragePetSession, StandaloneBridge), {}))
-        class PetBridge(composed):
-            def _storage_pet_policy(self, resource):
-                return dict(duration_type=0,duration=0,restrict_type=2) if resource==208 else None
-            def observe_owner_pet(self, body, t):
-                before,context=self.owner_pets,self.owner_pet_context
-                parsed=super().observe_owner_pet(body,t)
-                after=self.owner_pets
-                if (after is not before and context is self.owner_pet_context
-                        and self._owner_pet_current() and after.snapshot()['last_sequence']==self.skill_rx_seq):
-                    self.observe_storage_pet_owner(body,before,after)
-                return parsed
-            async def on_packet(self, body, t):
-                await super().on_packet(body,t)
-                # Test-only root-required hook, after real full inventory reduction.
-                if body[0]==0x68 and self.storage_pet_pending is not None:
-                    self._recover_storage(self._storage_context,self.storage_pet_pending)
-                self.check_storage_pet_continuity()
+        if issubclass(StandaloneBridge, StoragePetSession):
+            # Once integrated, exercise the production host without hook shims.
+            PetBridge = StandaloneBridge
+        else:
+            class PetBridge(StoragePetSession, StandaloneBridge):
+                def _storage_pet_policy(self, resource):
+                    return dict(duration_type=0,duration=0,restrict_type=2) if resource==208 else None
+                def observe_owner_pet(self, body, t):
+                    before,context=self.owner_pets,self.owner_pet_context
+                    parsed=super().observe_owner_pet(body,t)
+                    after=self.owner_pets
+                    if (after is not before and context is self.owner_pet_context
+                            and self._owner_pet_current() and after.snapshot()['last_sequence']==self.skill_rx_seq):
+                        self.observe_storage_pet_owner(body,before,after)
+                    return parsed
+                async def on_packet(self, body, t):
+                    await super().on_packet(body,t)
+                    # Test-only root-required hook, after real full inventory reduction.
+                    if body[0]==0x68 and self.storage_pet_pending is not None:
+                        self._recover_storage(self._storage_context,self.storage_pet_pending)
+                    self.check_storage_pet_continuity()
         with patch('test_standalone.StandaloneBridge',PetBridge):
             await integration.StorageIntegrationTests.asyncSetUp(self)
         self.b.world['player'].update(name='arlen1707',type=0,gold=9000,hp=100,max_hp=100,status=0)
@@ -527,14 +529,47 @@ class StandalonePetTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.aborted)
         self.assertEqual(self.b.world['inventory']['pocket']['0']['item'],5904)
 
-    async def test_explicit_logout_clears_pet_receipts(self):
+    async def test_actual_standalone_logout_requires_explicit_history_clear(self):
+        from standalone import StandaloneBridge
+        # Do not place a logout override ahead of the real host in this fixture.
+        self.assertNotIn('logout', StoragePetSession.__dict__)
+        self.assertIs(type(self.b).logout, StandaloneBridge.logout)
         await self.b.transfer_storage_pet(self.intent())
         await self.b.on_packet(b'\xf8\x07\x06',101)
         self.assertEqual(len(self.b.storage_pet_operations_view()),1)
-        await self.b.logout()
+        # Disable only the explicit hook. This works both before and after root
+        # adds the production call, and demonstrates why host wiring is needed.
+        with patch.object(self.b, 'clear_storage_pet_history'):
+            await self.b.logout()
+        self.assertIsNotNone(self.b._storage_pet_result)
+        self.assertEqual(len(self.b.storage_pet_requests),1)
+        self.assertIsNone(self.b.storage_pet_operation_view())  # hidden, not cleared
+        # Root must perform this inside successful logout's own lock, after
+        # set_phase('offline'). This isolated test does not claim that wiring.
+        async with self.b.request_lock:
+            self.b.clear_storage_pet_history()
         self.assertEqual(self.b.storage_pet_requests,{})
+        self.assertIsNone(self.b.storage_pet_pending)
         self.assertIsNone(self.b._storage_pet_result)
-        self.assertIsNone(self.b.storage_pet_operation_view())
+        self.assertIsNone(self.b._storage_pet_character)
+
+    async def test_stale_selection_guard_preserves_active_pet_receipt(self):
+        await self.b.transfer_storage_pet(self.intent())
+        token=self.b.storage_pet_pending
+        receipt=deepcopy(self.b.storage_pet_requests)
+        result=deepcopy(self.b._storage_pet_result)
+        epoch,world,client=self.b.epoch,self.b.world,self.b.client
+        with patch.object(self.b,'clear_storage_pet_history',
+                          wraps=self.b.clear_storage_pet_history) as clear:
+            with self.assertRaises(ValueError):
+                await self.b.logout(selection_guard={'epoch':epoch-1,'selection_id':0})
+            clear.assert_not_called()
+        self.assertIs(self.b.storage_pet_pending,token)
+        self.assertEqual(self.b.storage_pet_requests,receipt)
+        self.assertEqual(self.b._storage_pet_result,result)
+        self.assertEqual(self.b.epoch,epoch)
+        self.assertIs(self.b.world,world);self.assertIs(self.b.client,client)
+        self.assertEqual(self.b.storage_pet_operation_view()['status'],'pending')
 
 
 if __name__ == '__main__':unittest.main()

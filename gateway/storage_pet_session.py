@@ -59,14 +59,16 @@ class StoragePetSession:
             self._storage_pet_character = character
         self._publish_storage_pet()
 
-    async def logout(self, selection_guard=None):
-        result = await super().logout(selection_guard=selection_guard)
-        # Explicit logout ends historical ownership too; reconnect preserves it.
+    def clear_storage_pet_history(self):
+        """Host calls after successful logout/offline, still under request_lock.
+
+        Standalone owns logout itself; a mixin override would be shadowed.
+        Failed selection guards and reconnects must not call this helper.
+        """
         self.storage_pet_pending = None
         self.storage_pet_requests = {}
         self._storage_pet_result = None
         self._storage_pet_character = None
-        return result
 
     def storage_pet_operation_view(self):
         result = self._storage_pet_result
