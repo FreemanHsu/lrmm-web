@@ -39,3 +39,11 @@ root已读T339 UI差异和T340全部300行付款适配/Standalone接线，顺序
 整批默认检查在补收据列表前通过：2846 Python/75.039秒 +全部配置JS，无资源跳过，var/t337-integrated-default-01.log。T341独审实际复现P2：A完成事件丢失且另一标签页接续B，同epoch刷新只含B时本页仍卡A pending。root补snapshot当前entry最多256公开result列表，UI先匹配A完整身份恢复其终态再接B；未放宽SSE/未重发/未暴露intent。新增真实Standalone离线A/B序列及JS有效/缺失/重复/旧epoch/坏元数据列表检查，30会话tests与19支付UI组/10查询组通过。T342继续最终Chrome版本检查，T341复核该修复。
 
 T341修复独审已集成6610de9，root追加251相关tests/3.754秒通过。T342工具3bef386→dc3407b：root读308行隔离静态server/内存transport/正常DOM场景代码，独立核对58源及7截图SHA并目视桌面预览/窄屏历史预览。最终03 Chrome159.0.8154.58、10场景、3.546秒、6内存POST/1内存GET、零外联/API请求及页面错误；实际浏览器/自有server均关闭。报告SHA5f450c25fcb8d6920c12536b0e9a2e80b58a0b067375dd9dec8ecf7e8213282c，evidence/t342-pet-revive-browser-03。原01因合成夹具漏map_collision失败、02原版9场景通过亦原样保留。此为实际Chrome与合成状态，不是实服复活、原客户端视觉对照或持久化证明，不重复实际执行同一Chrome凑验收。
+
+## T338-02实际原数学与T343生产价格
+
+0730f11诊断修复root14tests/1.567秒通过，未延长原上限。07:10:58UTC再核自有28996/父28978/cwd/listener，offline32/retry1/close31稳定；该进程仍loaded f18b30a，与已变化磁盘区别记录。T338-02于07:11:17.598762–07:11:44.510863UTC实际成功，guest786432条/12582976B校验、36行主机再校验，解析19027ms，outputSHA35ca8644ad7223b577742b83da283b5f2d37d2f540134695a1f83db33c59bd6c。临时目录清理、自有console正常退出、前后offline32均确认。源码10文件起止及root现时SHA一致。报告完整SHA32230f31c96b8b537b3b67a5d86d290290600d1b99993f095b6175ebf2024f69；前置报告SHA4d927d2829f1a557888a09a942fcf5aa23a583038533b25a5dfe2f55923fd6f4，已e14ba35冻结。01缺少细分诊断，02成功不倒推01必然超时，保留未知根因。
+
+三当前等级16/35/38的12模式基础分别1024/7247/8901一致；全raw_u16只有164一致、65372不一致，首个差异9，不能外推三等级。T343 agent独立核profile/libm/36位型与税证据，689d685→14cd121提供无外部依赖有界quote；root读全模块/6tests，64价格+适配+dispatch+Standalone定向tests/1.315秒通过。Standalone绑定当前level/tax，capability标single_revive/read_only=false；基础mixin仍默认None。专用gold0报价affordable=false/零9F门禁另test通过。此为原规则计算支持，不是当前服务器实际扣款/GOT/CW/完整等级支持。
+
+T345仅工具离线准备下一次新加载下的六宠真实报价与余额不足正常UI验证，根不允许9F；T344仅读自然金币取得证据。root将按现有流程确认旧自有网关离线再更新，不重跑旧奖励/购买或动重要资产。

@@ -84,6 +84,31 @@ class PetRevivePaymentTests(unittest.IsolatedAsyncioTestCase):
             await self.revive()
         self.assertEqual(self.frames, [])
 
+    async def test_production_provider_quotes_current_levels_tax_and_balance(self):
+        self.b._pet_revive_quote = lambda level, tax: StandaloneBridge._pet_revive_quote(self.b, level, tax)
+        state = self.b.state()
+        caps = state['pet_revive_capabilities']['28']
+        self.assertIs(caps['read_only'], False)
+        self.assertIs(caps['single_revive'], True)
+        rows = state['pet_revive_service']['quotes']
+        self.assertEqual(len(rows), 6)
+        for row in rows:
+            base = {16: 1024, 35: 7247, 38: 8901}[row['level']]
+            self.assertEqual(row['fee'], base)
+            self.assertEqual(row['affordable'], base <= 5000)
+            self.assertEqual(row['price_profile'], 't343-original-libm-levels-16-35-38-tax-u8-v1')
+        await self.b.on_packet(be(0), 104)
+        rows = self.b.state()['pet_revive_service']['quotes']
+        self.assertTrue(all(row['affordable'] is False for row in rows))
+        obj = copy.deepcopy(self.obj)
+        obj['expected_gold'] = 0
+        with self.assertRaises(ValueError):
+            await self.revive(obj)
+        self.assertEqual(self.sent, [])
+        self.assertEqual(self.frames, [])
+        self.assertIsNone(self.b._pet_revive_quote(17, 100))
+        self.assertEqual(self.b._pet_revive_quote(16, 125)['fee'], 1280)
+
     async def test_quote_recomputes_gold_pets_and_deduplicates_sse(self):
         await self.b.on_packet(be(100), 104)
         events = [e for e in self.b.events if e['type'] == 'pet_revive_service']

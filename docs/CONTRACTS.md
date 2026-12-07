@@ -293,3 +293,5 @@ snapshot.pet_revive_service保持service/pending/uncertain，另有quotes数组�
 POST /api/pets/revive/one仅{epoch,request_id,pocket_slot,expected_source,expected_service,expected_fee,expected_gold}；source是完整公开world.pets行，fee/gold是预览回显，锁内与发送前均重新核可信报价、源/服务/NPC对象位置、金币与全共享锁。界面选源→本地预览→唯一确认；取消预览零请求、收起不撤销。HTTP仅传输反馈，snapshot/SSE为操作状态；只有明确未提交且无权威收据可解本地等待。write_started后异常必须收据不明/冲突并恢复，不能伪装普通未提交400。
 
 T341恢复补充：snapshot.pet_revive_operations是当前entry最多256项既有公开result的副本，不含intent或完整source，不含prior_session。多标签页遗漏自己的完成事件时，UI先按当前等待ID及完整operationKeys从合法、唯一ID、当前epoch列表恢复原收据，再消费最新pet_revive_operation。原结果缺失/pending/元数据不符不因其它最新收据解锁；conflict/unconfirmed仍按当前恢复约定等待新entry。SSE规则不放宽，旧已替代ID不能覆盖新操作。
+
+T343价格接线：Standalone._pet_revive_quote绑定纯pet_revive_price.quote；仅等级16/35/38（基价1024/7247/8901）与全部u8税已有原数学/税阶段证据，fee=(B*tax+50)//100。严格int/u16/u8，其他合法等级None，无幂估算回退；profile=t343-original-libm-levels-16-35-38-tax-u8-v1。服务capability single_revive=true/read_only=false只表示已接单只操作，具体候选仍由当前quotes/余额决定；不能代表完整等级或实服收费已验。基础PaymentSession默认provider仍None。

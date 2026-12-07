@@ -26,9 +26,10 @@ REQUIRED = frozenset((0x66, 0x68, 0x4a, 0x46, 0x44, 0xce))
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
 
 
-def pet_revive_capabilities():
+def pet_revive_capabilities(*, single_revive=False):
     return {str(resource): {'map': row['map'], 'name': row['name'],
-                           'open': True, 'read_only': True}
+                           'open': True, 'read_only': not single_revive,
+                           **({'single_revive': True} if single_revive else {})}
             for resource, row in POLICY.items()}
 
 

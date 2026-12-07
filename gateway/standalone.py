@@ -27,6 +27,7 @@ from owner_pet_session import OwnerPetSession
 from pet_pocket_move_session import PetPocketMoveSession
 from pet_revive_session import pet_revive_capabilities
 from pet_revive_payment_session import PetRevivePaymentSession
+from pet_revive_price import quote as pet_revive_price
 from quest_session import QuestSession
 from character_selection_session import CharacterSelectionSession
 from character_creation_session import CharacterCreationSession,CreationNotSubmitted
@@ -84,6 +85,8 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   super()._pet_summon_other_idle();self.check_pet_revive_idle();self.check_starter_reward_idle()
  def _pet_revive_other_idle(self):
   super()._pet_revive_other_idle();self.check_starter_reward_idle()
+ def _pet_revive_quote(self,level,tax):
+  return pet_revive_price(level,tax)
  def invalidate_shop_npc(self,key):
   super().invalidate_shop_npc(key);self.invalidate_pet_revive_npc(key)
  def observe_npc_service(self,body,t):
@@ -135,7 +138,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    'latest':list(self.latest.values()),'bridge_ms':now(),'map':self.world['map']if self.world else None,
    'delay_ms':self.delay_ms,'pending':self.pending,'metrics':self.metrics[-40:],
    'last_event_id':self.serial,'dropped_old_updates':self.dropped_old_updates,
-   'transition':self.transition,'transitions':self.transitions,'dialog':self.dialog,'npc_session':self.dialog_session.view(),'npc_capabilities':capabilities(),'shop_session':self.shop_session.view(),'shop_capabilities':shop_capabilities(),'pet_revive_service':self.pet_revive_service_view(),'pet_revive_operation':self.pet_revive_operation_view(),'pet_revive_operations':self.pet_revive_operations_view(),'pet_revive_capabilities':pet_revive_capabilities(),'packet_counts':self.packet_counts,
+   'transition':self.transition,'transitions':self.transitions,'dialog':self.dialog,'npc_session':self.dialog_session.view(),'npc_capabilities':capabilities(),'shop_session':self.shop_session.view(),'shop_capabilities':shop_capabilities(),'pet_revive_service':self.pet_revive_service_view(),'pet_revive_operation':self.pet_revive_operation_view(),'pet_revive_operations':self.pet_revive_operations_view(),'pet_revive_capabilities':pet_revive_capabilities(single_revive=True),'packet_counts':self.packet_counts,
    'transport':{'last_close':copy.deepcopy(self.last_connection_close),'manager_login_result':getattr(self.client,'manager_login_result',None),'zone_port':getattr(self.client,'zone_port',None),'zone_connections':getattr(self.client,'zone_connections',0),'handoffs':getattr(self.client,'handoffs',[])}}
  def trace(self,direction,role,opcode,size):
   # No packet contents, session IDs, passwords, or tickets in logs/API.
