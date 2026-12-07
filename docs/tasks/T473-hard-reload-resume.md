@@ -38,3 +38,5 @@ live.resumeIfRequested().catch(e=>networkStatus('同步尚未完成：'+e.messag
 ## root 集成追加
 
 16ef758→f2a9ded，root接线f6f09f5；全部默认Node/资源/地图/轨迹通过，无资源跳过，证据evidence/t473-root-integration.json。实际Chrome离线01捕获3个ERR_CONNECTION_RESET导致SkillAllocationUI缺失，报告failed原件保留；测试server沿已有音频/回避术测试扩大backlog到128，初始化门禁改为最终selfEvasionUI且零错误，02五组通过，页面无意图标记零API启动。此测试仅合成权威状态，不能证明实服硬刷新。两轮报告/截图见evidence/t473-storage-offline-01/02；root逐字核5个源和全部HTTP响应。
+
+root追加旧startup config迟到失败隔离：当generation已改变，resume promise返回false，不把旧异常交给页面catch覆盖当前网络提示。原18组中新增reject竞态分支，与LiveConnection和选角transport回归再次通过，var/t473-late-config.log。

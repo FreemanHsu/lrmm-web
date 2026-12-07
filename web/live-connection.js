@@ -41,7 +41,10 @@ class LiveConnection {
   // Startup must never replace a connection already chosen by the user.
   if(this.generation!==0||!this.resumeRequested())return this.resumePromise=Promise.resolve(false);
   const attaching=this.attach(),generation=this.generation;
-  return this.resumePromise=attaching.then(()=>generation===this.generation);
+  return this.resumePromise=attaching.then(()=>generation===this.generation,error=>{
+   if(generation!==this.generation)return false;
+   throw error;
+  });
  }
  bridgeNow(){return performance.now()+this.offset}
  async get(path){const begin=performance.now(),r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error('本机协议网关不可用');const data=await r.json();if(data.bridge_ms)this.offset=data.bridge_ms-(begin+performance.now())/2;return data}

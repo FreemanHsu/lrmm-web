@@ -145,6 +145,9 @@ function onlyReads(p){assert(p.requests.every(r=>!r.options.method),'resume must
   const next=page(storage({[key]:'1'})),pending=deferred();next.connection.get=()=>pending.promise;
   const resuming=next.connection.resumeIfRequested();next.connection.close();pending.resolve({mode:'standalone'});
   assert.equal(await resuming,false);assert.equal(next.sources.length,0);assert.equal(next.store.values.get(key),'1');
+  const late=page(storage({[key]:'1'})),failing=deferred();late.connection.get=()=>failing.promise;
+  const obsolete=late.connection.resumeIfRequested();late.connection.close();failing.reject(Error('old config failure'));
+  assert.equal(await obsolete,false);assert.equal(late.sources.length,0);assert.equal(late.store.values.get(key),'1');
  });
  console.log(`Hard reload resume: ${passed} offline regressions passed`);
 })().catch(e=>{console.error(e);process.exitCode=1});
