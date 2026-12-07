@@ -12,7 +12,7 @@ root核207源/148Git/84静态、47原非认证包、两完整66、两43和一42�
 
 角色slot2 1707120702/type0/lv6，HP22/22 MP15、free24/SP1、技能1lv1已分4；钱包4100，无装备/出战宠，六口袋宠0..5。任务1进行中，三珠354/355/356均0。最新完整public在T569报告before_normal_close.state。原槽0:8326×1 duration10800、1:8593×99、2:8115×10、3:5904、4:5905、5:5906、6:5907、7/8:5908各1、9/10:5909各1、11:5910；槽12普通3704×3/五附加字段0，首空13。完整其它资产与T560/T557保持。
 
-最新selected SQL仍T554：charserial7716523971272904706；六宠serial7716543578150952967..972（resources208,208,208,341,327,278）；仓库GP4199989900/state5/60×60/空物品宠物库。T569没有新SQL，不冒充本轮观察。未操作slot0/slot1。
+最新selected SQL仍T554：charserial7716523971272904706；六宠serial7716543578150952967..972（resources208,208,208,341,327,278）；仓库GP4199989900/state5/60×60/空物品宠物库。T569没有新SQL；本轮T572仅新增任务日志/隐藏开关SQL，不重查其它资产。未操作slot0/slot1。
 
 已用请求禁止重发：T569accept e427ef8e-923c-4375-a720-76f01d98d5aa，submit e2abb611-d2e8-4763-8740-f8736302a99a；T552取10000 dbb3a694-c0c0-41a1-9727-1e3acbb54858、买3704×2 762707b4-e27d-45d1-a3ec-23aa27088e72；T553买×1 97ca6759-7919-4f58-af22-36733805972a。旧收据不得由新快照补ACK。
 
@@ -32,3 +32,5 @@ T564/T565/T568/T569清理完成：五个独有提交完整二进制补丁逐一�
 - T573树t573，codex/t573-ordinary-pickup：仅新ordinary_pickup纯模型、session mixin及专项测试/任务文档；root独占standalone/history/公共接线。
 - T574树t574，codex/t574-ordinary-pickup-ui：仅gameplay-ui.js与专用Node测试/任务文档；保持核心分支，普通代次绑定/双证提示/取消恢复。
 三者无联网/Chrome/SQL/API/进程/配置/registry/共享缓存操作权，root当前仍offline168无服务。共同POST/API契约见CONTRACTS新增暂定段；新代码交付先待验收。主agent同时准备集成点及有限自然采集步骤，不重复已验领取。
+
+T572已集成7ea25d8→5cb8426，root8纯测试及实际01五固定SELECT通过：任务1 state1/start1796684025/end0/end_count0，switch1000=1/time0，7/8缺行；27源/12列metadata/身份前后/正常console退出已核。没有SQL前态，不声称隐藏增量。证据evidence/t572-root-verification.json，lease released、无SQL/网关、offline168保持。T572停工树保留到当前批统一清理。T574cc0d651→552899a、285cbc6→7a3b867已审查集成并过ordinary/core/inventory Node；真实history envelope缺陷已修，仍待后端/Chrome/实服集成。T573当前实现后端，T576基线6236d70独立树codex/t576-ordinary-pickup-browser仅编写新离线Chrome driver/纯测试/task，禁止自行Chrome联网；root独占实际执行。尚未启动新生产网关，前后端接线待T575。

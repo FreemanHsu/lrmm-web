@@ -56,3 +56,9 @@ python3 -B -W error -m unittest discover -s tests/unit -p test_quest_acceptance_
 有限纯测试8项通过，无skip；初次测试发现T569真实报告5,887,692B超过旧4MiB上限，已设本工具固定8MiB上限并重验。完整import closure与固定证据SHA也在纯测试中核对。
 
 本子任务未执行工具实际模式、无网络/Chrome/API/SQL/进程发现、未读取凭据/config/registry/共享缓存。没有独有var产物；提交后停工。root有限验收与集成后按里程碑清理规则核补丁等价和独有成果，先归档必要实际报告再清理本树/临时分支；保留活跃/未验成果、主集成分支与main，无外推或历史重写。
+
+## root实际01验收
+
+root在集成5cb8426冻结源执行，一新console、五固定SELECT完整、正常logout，命令78637 exit0。27个跟踪源逐字核Git、开始结束SHA一致、12列当前metadata；两次身份同uid1/slot2/charserial7716523971272904706。实际u_QuestLog任务1 state1/start1796684025/end0/end_count0；隐藏switch1000存在count1/time0，7/8不存在。与T569新43进行中一致；没有before SQL，不能称switch1000增量或缺珠拒绝前后隐藏值不变。没有读其它资产/账号表，也没有写入。证据evidence/t572-quest-save-01.json及t572-root-verification.json。root lease released，五端口仍free，角色offline168不变。
+
+此有限只读保存子任务已验收；完整任务采集、完成状态2及其保存仍待。树已停工无独有var，保留至当前批里程碑统一安全清理。

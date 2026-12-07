@@ -1,0 +1,53 @@
+{
+  "status": "verified_selected_task1_log_and_hidden_switch_save",
+  "source_commit": "5cb842697d048d1707be58480fab1756b91abb70",
+  "report_sha256": "fb6aa1adb1a025948d2bc358011a476d2ae0dcb436cb87770b480da2c1d54fd3",
+  "tracked_source_files_checked": 27,
+  "query_count": 5,
+  "one_console": true,
+  "normal_console_logout_verified": true,
+  "read_only": true,
+  "character": {
+    "name": "1707120702",
+    "slot": 2,
+    "serial": "7716523971272904706"
+  },
+  "public_log": {
+    "quest_index": 1,
+    "quest_state": 1,
+    "start_time": 1796684025,
+    "end_time": 0,
+    "end_count": 0
+  },
+  "hidden_switches": {
+    "7": {
+      "present": false,
+      "success_count": null,
+      "success_time": null
+    },
+    "8": {
+      "present": false,
+      "success_count": null,
+      "success_time": null
+    },
+    "1000": {
+      "present": true,
+      "success_count": 1,
+      "success_time": 0
+    }
+  },
+  "metadata_columns": 12,
+  "offline_epoch": 168,
+  "ports_free": true,
+  "hidden_delta_verified": false,
+  "old_action_ack_inferred": false,
+  "limits": [
+    "Selected task1 public log and hidden switches7/8/1000 only; no other assets or account-table reads.",
+    "No SQL before-state: hidden values are observations, never switch1000 increment or refusal-delta proof.",
+    "New43 verifies current public log only; never an old action ACK or hidden-switch proof.",
+    "NULL and absent hidden rows stay distinct; UNIX_TIMESTAMP uses current DB time semantics.",
+    "Separate SELECTs, no atomic snapshot, save barrier, crash durability or full quest-loop claim.",
+    "Root lease/stopped gateway are attestations; root checks exclusive ownership/processes separately.",
+    "One fresh console, zero retries; ambiguous exit remains provisional and requires root resolution."
+  ]
+}

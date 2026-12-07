@@ -488,3 +488,5 @@ T567任务1已接真实Standalone/HTTP/state/SSE和正式任务面板/NPC预览/
 T568实际离线Chrome完整普通页面通过7组任务交互（正常NPC1..5、6/12预览/取消、pending共锁、生产事件归约、缺珠拒绝、unknown一次GET不重发、真实document reload后无收据完整日志、390px布局）；root88源/36Git/84响应与四图复核，evidence/t568-root-verification。全部游戏数据及stream生命周期明确合成，不当作任务联网证明。
 
 T569真实任务1领取/缺三珠拒绝/刷新/自有恢复子闭环通过：cda70de冻结、166→167→offline168，42+A7双证，旧收据不补ACK，完整其它资产保持。207源/84静态/47原包复核；8张存留图，首个预览被覆盖的缺口明确保留并修复未来命名。证据evidence/t569-root-verification.json。随机三珠、齐珠提交及SQL保存仍待；不代表完整任务完成。
+
+T572任务1有限只读存档核对通过（5cb8426）：一新console五SELECT正常退出，日志state1/end_count0、switch1000=1/7与8缺行与本次范围相符；没有前态不推隐藏增量。evidence/t572-root-verification.json。角色offline168保持，完整任务仍待自然采集/完成/保存。
