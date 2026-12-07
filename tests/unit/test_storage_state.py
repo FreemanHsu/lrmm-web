@@ -2,6 +2,8 @@
 import _paths
 from copy import deepcopy
 import unittest
+import struct
+from storage import storage_event
 from storage_state import StorageState
 
 
@@ -73,6 +75,15 @@ class StorageStateTests(unittest.TestCase):
         for kind in ('quote', 'purchase', 'item_refusal', 'pet_refusal', 'pet_detail'):
             self.assertFalse(self.observe(dict(kind=kind)))
         self.assertEqual(self.s.public(), before)
+
+    def test_actual_codec_catalog_detail_update_and_clear_contract(self):
+        catalog = b'\xf8\x09\x00\x14\x00\x14\x01' + struct.pack('<BHHI',4,3704,3,42)
+        self.observe(storage_event(catalog))
+        record = struct.pack('<HHBBIBB',3704,3,2,1,0,4,5)
+        self.observe(storage_event(b'\xf8\x05\x08\x04'+record),detail_revision=self.s.revision)
+        self.assertEqual(self.s.detailed_item(4),self.item)
+        self.observe(storage_event(b'\xf8\x05\x00\x04'))
+        self.assertEqual(self.s.public()['catalog']['items'],{})
 
 
 if __name__ == '__main__':

@@ -46,3 +46,13 @@ T45203 sourcecdb3f5d：epoch98唯一98/requesta32f41ef-2777-496f-9e5b-ed18532f6d
 T459/T460已收束并记录客户端/服务端契约，均停写。原type3报价和打开分离，F7/F8独立仓库域，目录只有摘要，物品双域85/F8确认；已定义公共codec字段。T461唯一活跃隔离实现固定只读部署查询（5ad0d00），无联网权；T462准备独立codec与有界列表模型实现。公共session/UI归root，不开放未确认语义。
 
 T463 root已实现独立仓库目录/详情状态，7离线项通过，尚未接API/UI/网络。T461只读配置工具与T462严格F7/F8 codec在各自隔离树实施中，公共状态由root独占，未并发修改公共文件。新仓库源8个窗口共3700B已按原ELF完整SHA复核并归档evidence/t460-storage-source.json，不依赖临时提取路径继续存在。
+
+T462 codec c2a8b37已审集成c0575d5，11codec+既有5gameplay通过；root目录/详情状态与实际codec适配后8项通过。T461初版f5ab8e0已集成29b6a7f，13离线项通过；实际固定读取01报告invalid_reply，未接受配置，原失败保留。root独立只读prompt检查确认console已login/退出，lease released，未SQL重试。离线复现宽泛tab解析会混入命令回显且字段失败会丢已知logout，无法追溯本轮具体原因；T461正在原隔离树修复唯一结果起始标记和固定错误枚举，仍无联网权。所有仓库API/经济动作尚未开放。
+
+## 活跃仓库子任务与文件归属
+
+- T461配置查询：tree t461，原f5ab8e0→主29b6a7f；当前增量修复只写check_storage_configuration.py/test_storage_configuration.py/T461任务文档，root暂不碰三文件。未联网授权；下一读取由root等提交后执行。原01失败及独立prompt确认已归档，当前无自有console/游戏连接。
+- T462 codec：原c2a8b37→主c0575d5，已停写，保留待仓库完整里程碑验收后清理；无独有var材料。
+- T464纯物品双域确认：tree t464/basec0575d5，仅storage_transfer.py/test_storage_transfer.py/T464任务文档；支持无时效源、目的无同ID堆的首个存/取闭环，服务器决定目标槽，尚无网络接口。
+- T465只读仓库会话：tree t465/basec0575d5，仅storage_session.py/test_storage_session.py/T465任务文档；open/detail/quote/close，不发购买/存取，public接线由root负责。
+- root独占公共CONTRACTS/standalone/client/API/dispatcher/state/SSE/UI、StorageState与真实测试服；当前无仓库请求或资产消费。T459/T460已停。所有基线来自共同已提交codec和state，子任务不依赖其他未交付代码。
