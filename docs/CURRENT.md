@@ -6,9 +6,11 @@
 
 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client，HEAD以Git为准；main143063a保留，无remote。root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作权。短期agents只做隔离分派文件。用户已授权所有测试服虚拟资产使用，不再逐笔审批；不现实付费、不删除重置存档、不DB/服务端/GM写入、不影响无关玩家、不公开服务。
 
-## 当前实际：offline158
+## 当前实际：offline160
 
-T557在ef95fa4d0b2aadf614c745d05822c5004da7dcc0实际Chrome正常UI登录选择slot2，157入图057/[86,90]。正常鼠标拖动相机依次查看NPC84/90，刷新同会话后再查看；各两次57自然时间样本，84/90全部4/8帧观察到。仅login/select/logout三POST，零72和经济请求；157正常关闭→158/retry0/zerozone。root核157源/143Git、78实际静态源、4主截图及19原非认证包；原66与两NPC6A符合实际状态/UI，evidence/t557-root-verification.json及t557-service-npc-live-01。driver10643 exit0；仅已下线自有网关25930 SIGTERM后wrapper35349 exit143并释放SSH，五端口18800/34005/33286/33167/33168 free。registry158ready，无网关/在线角色/SQL，var/t557-root-lease.json released。最新离线输入evidence/t557-offline-final-state.json，不使用旧156作为当前。
+T560实际01在83ffaf134e48d535b0afd5c39084fe635f3e6358登录159、slot2进入057[86,90]，四次真实75均通过。到latest cell[122,86]/target[134,87]时离线规划报No new bounded native segment；未进003、未refresh/resync。立即唯一正常logout→160/retry0/close159完整login-manager-zone；资产完整不变。实际保存位置待下次fresh66确认，不把target当存档。保留失败docs/evidence/t560-map003-live-01及t560-root-failure-01.json，最新离线输入t560-offline-final-state.json。Chrome退出、root核offline后只停自有空闲30240，wrapper65383 exit143，五端口free、lease released。driver60505 exit1（失败不能因清理成功改为通过）。T560 agent离线修复规划，root负责续跑实际基线；当前无网关/在线角色/SQL。
+
+前次T557原NPC84/90显示验收及资产依据保留evidence/t557-root-verification.json，不冒充本次003验收。
 
 角色slot2 1707120702/type0/lv6，HP22/22 MP15、free24/SP1、技能1lv1已分4。无出战宠/装备/任务，六口袋宠0..5。钱包4100；完整最新public在T557报告before_normal_close.state，与T553保持。仓库GP4199989900/state5/60×60容量/空物品宠物库为T554最新selected SQL，T557未重开仓库或新做SQL，不冒充新目录；两余额和4199994000。
 
@@ -30,7 +32,7 @@ T559 /Users/jun/.codex/worktrees/t559/lrmm-web、codex/t559-map003-playable，�
 
 root已接gateway/map_collision.py manifestSHA、web/map-collision.js白名单和正常003地图脚本/离线选项；独占定向重建003与五产物原SHA一致，旧四图仅metadata的manifestSHA更新、8atlas/网格/对象保持。五图runtime collision严格消费者、36注册/资源测试、17碰撞会话和Node通行/五图导航通过；003离线48路径4101边/4跟随。evidence/t559-root-cache-build.json记录边界，003独有五产物已复制并核验var/milestone-archives/t559/source-assets。随后接任务210原菜单/任务面板与领取提交结果，实际057↔003移动/战斗/三珠随机样本和相关恢复一起验收；不等全任务盘点才实施。其它完整范围仍在矩阵保留。
 
-T560 /Users/jun/.codex/worktrees/t560/lrmm-web、codex/t560-map003-live，基线b4a176c，e0c63c→329a0d5已集成，agent停工。仅新实际003浏览器driver/unit/任务，离线准备057→003小移动/刷新/一次自有连接恢复→057→正常下线；root执行，当前仍158未启动。无经济/战斗/NPC，保护完整资产，动态处理公开map epoch与连接attempt epoch。
+T560 /Users/jun/.codex/worktrees/t560/lrmm-web、codex/t560-map003-live，基线b4a176c，e0c63c→329a0d5已集成，agent停工。仅新实际003浏览器driver/unit/任务，离线准备057→003小移动/刷新/一次自有连接恢复→057→正常下线；root执行，首轮159已执行并失败清理160，正离线修复。无经济/战斗/NPC，保护完整资产，动态处理公开map epoch与连接attempt epoch。
 
 T561 /Users/jun/.codex/worktrees/t561/lrmm-web、codex/t561-map003-browser，基线b4a176c。a30d767→56a576b已集成，agent停工，root7单元0.008s及实际离线Chrome01通过。正常dropdown057→003→111→003，四图与五产物hash/完整网格/metadata/正常draw通过；229来源/39Git根核、两003截图目视，server/Chrome全关闭，evidence/t561-root-verification.json。无synthetic hydration/实服动作；保留待003里程碑统一清理。
 

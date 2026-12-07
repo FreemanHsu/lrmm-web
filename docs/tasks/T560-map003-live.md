@@ -36,3 +36,6 @@ python3 -B tests/browser/test_map003_live.py --help
 ```
 
 16项纯测试覆盖实际历史完整资产、duration/HP/MP/六宠raw变异拒绝、B0/B1同Zone/跨Zone屏障、旧75/错误generation/epoch拒绝、40 move/单resync/无恢复select预算、unknown不重试、异常唯一logout、旧attempt和新attempt关闭、额外retry/替代角色隔离、GET零动作、preflight无网络、实际归档057碰撞和合成非对称003 gate/monster路径拒绝。一次初步离线规划发现网格索引误用y-major，已按生产Navigation的x-major修正并增加非对称gate回归；不是实服失败。有限归档057规划8段到出口（仅离线规划可达性，不称真实移动）。实际Chrome/地图画面/实服移动/恢复/原始非认证66资产比对待root执行；截图和既有capture原包由root复核，本工具不读共享运行缓存。完成有限测试与提交后停止；本树无必要独有var产物，里程碑验收/集成后root核补丁等价与干净状态再清树分支。
+
+## root实际01（未验收）
+源83ffaf1，16单元0.880s通过后执行Chrome。四次057真实75已匹配；随后下一段native候选为空，未进入003。最新collision离线重现No new bounded native segment，属driver规划假定待修，不能称地图功能失败或验收通过。唯一正常logout完成至offline160/retry0，完整资产不变。docs/evidence/t560-root-failure-01.json与t560-map003-live-01保留原report/两截图，root目视失败截图显示057[134,87]正常画面；保存位置仍需fresh66。自有网关30240及隧道已释放，五端口free。修复后续跑须使用新离线基线，不重用158或重发旧request。

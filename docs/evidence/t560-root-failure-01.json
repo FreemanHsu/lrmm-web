@@ -1,0 +1,35 @@
+{
+  "source_commit": "83ffaf134e48d535b0afd5c39084fe635f3e6358",
+  "status": "failed_not_accepted",
+  "report_sha256": "7b0a02e7e65a3c47971bd839f0bec6945c4fe29963a11528f1d99b927c596a0f",
+  "terminal_sha256": "472966df2d9ccace2299300df5a4bc14fdcf777d3dea9bafda817be89efc7d91",
+  "assets_unchanged": true,
+  "actual_moves": 4,
+  "map": "057",
+  "actual_latest_cell": [
+    122,
+    86
+  ],
+  "actual_latest_target": [
+    134,
+    87
+  ],
+  "saved_position": "Must confirm fresh66 next login; latest target is not a persistence proof",
+  "failure": "Offline replay reproduces No new bounded native segment after 4 real75",
+  "normal_cleanup": true,
+  "source_hashes_stable": true,
+  "screenshots": [
+    {
+      "file": "entry-057-159.png",
+      "sha256": "f54de0b75f718817afd65cf78b24a3baca3faef0bb30ebd4d714ecc9d90df111"
+    },
+    {
+      "file": "failure.png",
+      "sha256": "e9c0de9b27abecf5f71abec79d613e8f3bf7a3dad5790987a68f6101963a21ca"
+    }
+  ],
+  "limitations": [
+    "No003 entry, refresh or recovery yet",
+    "No economic action or SQL save claim"
+  ]
+}
