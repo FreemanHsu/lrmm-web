@@ -37,3 +37,6 @@ LRMM_WEB_ROOT=/Users/jun/Repos/lrmm-web/web python3 tests/browser/test_quest_act
 子agent仅完成编写及纯测试：6项 `unittest` 通过（0.007s），内嵌GUARD/SETUP经Node语法检查通过。首次纯测试暴露macOS临时目录 `/var → /private/var` 的fixture路径比较问题，已将测试临时根resolve后重跑通过；未据此修改生产。没有运行Chrome、staticserver、API、实服、SQL或配置操作；无可证实生产缺陷结论。正常浏览器运行结果待root，不能将本提交当作浏览器通过记录。
 
 必要源码/复现材料全部版本化，无独有必要var产物。交付提交后停工；每里程碑由root核集成/补丁等价、验收、无活跃使用和未保存成果后，先归档其实际浏览器报告/截图再清理本任务树和临时分支。保留main/主集成分支/用户分支，不改历史、不推送。
+
+## root实际离线Chrome验收
+原c9b1aae→ec72001，root6单元0.006s通过。使用生产web1fcdfa0与当前driver实际Chrome01：7组正常页面接线、9次严格合成API、8图通过，5.897s；88源/36Git网页/84实际响应指纹稳定，390px无横向溢出。root目视领取预览/单日志未确认/无收据已完成/窄屏提交四图，全部显著合成标识。Chrome和随机static server均关闭，未访问真实18800/游戏/SQL。evidence/t568-root-verification.json和t568-quest-browser-01。可验收此离线交互子范围，实服任务仍待T569。
