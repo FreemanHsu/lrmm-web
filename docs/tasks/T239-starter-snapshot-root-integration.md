@@ -9,3 +9,5 @@ StandaloneBridge初始化独立适配器。真实66成功安装全部权威状�
 root独立复跑T238+T233的43项、T236的24项均通过。新增5项实际Standalone分派合成测试通过：完整证据先于69；ready缺43不能生成baseline、晚到43补齐；观察器故障只禁奖励且下一66恢复；金币/称号/物品增量保留权威证据；phase/切图先失效。11项原宠物入图/任务/复活服务分派回归通过。全部仅合成/归档离线包，唯一发送是内存69，不涉及实服或随机奖励。
 
 后续需独立复核业务journal，接写前发送门禁、全部互斥入口、源观察封存和跨epoch后态，再接正常UI及真实首次领取验收。当前仍无法点击领取或付费复活。
+
+默认var/t236-239-integrated-default-01.log：d5b87fa下1826Python及全部配置JavaScript通过，无资源跳过。T240随后发现旧test_standalone共有fixture只隔离WEB而构造会读运行创建journal/加固lock；root在constructor前将standalone.RUNTIME与bridge.RUNTIME都patch到resolve后的私有临时目录，teardown释放。20相关tests通过；测试不再读取运行创建journal。未改生产日志/创建存档内容。此修复晚于1826默认，不回填成当次已有隔离。

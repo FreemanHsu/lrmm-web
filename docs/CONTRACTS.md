@@ -207,3 +207,8 @@ revive_open_request(npc)仅9B npc 00；parse_revive_service仅严格4B 9C npc 00
 完整快照使用T233精确白名单投影和当前entry屏障，visible_targets_match只为协议可见目标，不是整体ACK或存档；等级输入/历史落点仅诊断。120B随机宠物原文完整保留，hash不作跨重登身份。
 AtomicJSONStore使用原始bytes CAS、同步文件fsync→replace→目录fsync；任何触盘故障永久锁存，最后缓存不证明磁盘旧值。业务防重由T236独立journal实施，禁止把重新构造store作为自动恢复。
 load_starter_configuration仅读取固定T228/T229字节摘要证据并重推完整manifest；缺失/改变/推导漂移均失败。返回archived_configuration_only，live_configuration_verified/actual_reward_verified恒false，不接受用户选路径、不自动更新配置。
+
+## T236/T238/T239 奖励耐久与完整入图接线
+StarterRewardJournal同步prepared→may_have_sent写前标记及永久profile墓碑；同ID同完整意图仅查询，重复mark拒绝。首次完整destination/reentry不可覆盖，缺屏障只返回incomplete不写revision；persistence始终unverified。1MiB/256ID/256观察均不淘汰，存储故障锁存，不自动重建实例重试。
+Standalone在成功66重建独立五坐标+PetSnapshot证据，成功68/4A/46/43/BE后、69 await前观察；phase/退出/重试/切图清旧world前撤销。证据失败仅禁奖励并有限diagnostic，不回滚权威状态、不打断已发生的自然交接。普通ready不能替代完整43。
+T241/T242公共UI合同：state.starter_reward及SSE starter_reward.state为{profile,available,reason,candidate,operations,storage_fault,revision}。candidate为{epoch,profile,npc_key,expected_resource:383,revision,baseline_digest}，确认时浏览器另加request_id；唯一POST /api/npc/starter-reward，不走普通npc/select。operations仅当前已选slot/name/type的T236公开收据；历史original_epoch不写world，delivery与可见后态/存档分别显示。接口实施中，当前尚未开放。

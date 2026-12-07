@@ -2,7 +2,7 @@ import _paths
 """Session regressions without network access or credentials."""
 import asyncio,tempfile,unittest,json,struct,base64
 from unittest.mock import patch
-import standalone
+import standalone,bridge
 from pathlib import Path
 from types import SimpleNamespace
 from standalone import StandaloneBridge
@@ -10,6 +10,9 @@ from standalone import StandaloneBridge
 class SessionTests(unittest.IsolatedAsyncioTestCase):
  async def asyncSetUp(self):
   self.tmp=tempfile.TemporaryDirectory()
+  runtime=Path(self.tmp.name).resolve()/'runtime';runtime.mkdir()
+  self.runtime_patch=patch.object(standalone,'RUNTIME',runtime);self.runtime_patch.start()
+  self.bridge_runtime_patch=patch.object(bridge,'RUNTIME',runtime);self.bridge_runtime_patch.start()
   # This test exercises entry/reset ordering, not map parsing. Use a bounded synthetic map.
   web=Path(self.tmp.name)/'web';folder=web/'maps/111';folder.mkdir(parents=True)
   (folder/'world.json').write_text(json.dumps({'width':256,'height':256,'flags_b64':base64.b64encode(bytes(65536)).decode()}))
@@ -28,7 +31,7 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
   self.b.client.send_guarded=send_guarded
  async def asyncTearDown(self):
   for task in self.b.tasks:task.cancel()
-  await asyncio.gather(*self.b.tasks,return_exceptions=True);self.web_patch.stop();self.tmp.cleanup()
+  await asyncio.gather(*self.b.tasks,return_exceptions=True);self.web_patch.stop();self.runtime_patch.stop();self.bridge_runtime_patch.stop();self.tmp.cleanup()
  async def test_unchanged_pet_target_needs_no_ack(self):
   targets=[[14,14],[13,13],[10,10],[11,11]]
   await self.b.send_move(targets)

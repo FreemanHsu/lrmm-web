@@ -2,7 +2,7 @@
 完整复现1707原客户端并交付可长期使用的猎人MM网页客户端。整体未完成，不报百分比。统一历史入口PROGRESS、功能范围FEATURES、公共接口CONTRACTS。
 
 ## 仓库与运行事实
-- 仓库 /Users/jun/Repos/lrmm-web，分支 codex/1707-complete-client，无remote/适用AGENTS；不维护旧目录第二份实现。当前已集成4e1cfe8（加载生产仍c4aaff5）；复活只读接口/UI已集成，后续以git为准，其他修改以git为准。
+- 仓库 /Users/jun/Repos/lrmm-web，分支 codex/1707-complete-client，无remote/适用AGENTS；不维护旧目录第二份实现。当前已集成d5b87fa（加载生产仍c4aaff5）；复活只读接口/UI已集成，后续以git为准，其他修改以git为准。
 - 自有网关PID42453/session18882，cwd本仓库，127.0.0.1:18800；加载c4aaff526341dcb6bf79aa52bf11d1dc0f46621f，gateway与436243b字节相同。旧39791已在offline3/完整close2且核实来源后停止，旧session62225退出143、端口释放后启动本进程。
 - T216-02最后正常退出：offline5/retry0/connectedfalse/readyfalse，last_close epoch4 complete=true、login+manager+zone；root随后GET复核一致。全部实服/SQL操作权释放，再次操作必须先读取实际状态。所有subagent无实服权。
 - 入口 http://127.0.0.1:18800；启动 LRMM_PYTHON=.venv/bin/python sh scripts/start.sh。现有本地配置/缓存可用，不公开、不依赖Windows客户端运行。
@@ -23,7 +23,7 @@
 - 383 choice1基于部署/原脚本只读取名并返回菜单，仍写Lua全局name/req；3f3821d已含open-only策略和原名下拉显示。choice2是25调用的复合奖励/任务/六宠/称号/传送/复活点写入，无整体ACK/回滚，继续禁用，不能冒充普通免费传送。
 - 普通variant0召唤API/UI已接，T210实际离线Chrome8合成场景通过，不是实服召唤；收回/交换主动入口仍待。T215 A4严格口袋variant1→0/HPMP=max接owner投影，原字节证明6E与record30同状态字节，已修死亡variant与A4旧status残留。root75定向tests及alias archive/full-source复验通过；无9F/实际费用/复活/召唤证据。
 - T21359原字节窗口+1975B Lua、T215状态别名17窗口均仓库内可复验；默认不依赖临时原源。T217进一步证明43才是任务全量、44是合成技能；42/57/66称号字段已接线；T216-02实际43空表及66称号0通过，未实际触发42/57变化。
-- 最新完整默认回归1778Python+全部配置JS通过（var/t232-237-integrated-default-02.log，无资源跳过；包含T232–237，不含实施中T236/T238）；运行网关尚未加载此批。01事件顺序回归已修，未改旧期望；436243b仅再修菜单工具选角审计竞态，22mock通过。
+- 最新完整默认回归1826Python+全部配置JS通过（var/t236-239-integrated-default-01.log，无资源跳过；基线d5b87fa，未含后续测试目录隔离修复）；运行网关尚未加载此批。01事件顺序回归已修，未改旧期望；436243b仅再修菜单工具选角审计竞态，22mock通过。
 - T216-01工具把已发06但仍有旧lobby误判为未选角，正常清理，无Zone/NPC；保留失败。修正后T216-02实际Chrome159五POST、一个A6/A7、关闭零追加包通过，offline3→online4→offline5，完整三连接关闭。证据evidence/t216-starter-menu-live-01/02；02源码436243b，loadedc4aaff5。只有菜单/初态验收，未奖励/复活/新SQL。
 
 ## 活跃任务与下一步
@@ -35,8 +35,9 @@
 - T219证实服务9B npc 00→严格4B 9C npc 00 tax；tax为百分比原字节兼相等校验。原UI基础价与服务器税后收费有差异；057文字标签不能确定type4资源。root archive/full-source32窗口3341B复验通过，当前税/实体/精确费用未验。
 - T232已交付并root独立验收04：真实离线Chrome10组/9guard，196源/48缓存/10图一致，root查看税率/关闭迟包/同epoch飞行锁截图。03暴露仅提示缺陷，root修复后04通过；01/02失败和03修复前证据完整保留。T233/T234已集成45b2936，root24+26定向tests过，均未接API。
 - T235独立复核59项/937整数子向量未发现确定缺陷，root另跑9项通过并集成4e1cfe8。T237固定证据loader已集成fe59c34，3tests过。
-- 活跃T236：业务耐久journal，仅starter_reward_journal.py/tests/task。T238：完整当前entry快照适配器，仅starter_reward_snapshot_adapter.py/tests/task；独立五坐标与成功包屏障hooks待root接线。所有agent无实服权。
-- 下一步审查T236/T238，然后接复合奖励意图、完整屏障适配与耐久防重；按原规则取得专用样本。choice2持续禁用直到完整实现与安全后置核对准备完毕，不消费旧重要资产。
+- T236/T238已集成d7e7505：root24journal、43snapshot测试通过；T239接五坐标和成功包屏障，5实际dispatcher测试及11相关旧回归通过，已提交d5b87fa。运行网关尚未加载，仍无领取API。
+- 活跃T240独立审查journal/快照接线，拥有review tests/task；T241首次奖励owner session，拥有starter_reward_session.py/tests/task；T242正常奖励UI，拥有starter-reward-ui.js/JS tests/task。root维护Standalone/公共接口/HTML事件接线/总记录。所有agent无实服权。
+- 下一步审查T240/T241/T242，然后集成唯一奖励意图、UI和完整恢复门禁；按原规则取得专用样本。choice2持续禁用直到完整实现与安全后置核对准备完毕，不消费旧重要资产。
 - 全范围仍保留：创建拒绝/中断、成长技能、宠物完整管理/合成、经济任务多人、原版视觉、全地图/资源、长期与浏览器兼容。任何单闭环不代表总目标完成。
 
 ## 授权与秘密
@@ -45,3 +46,5 @@
 ## 最新配置与实施中接线
 T228实际d7341c1工具通过，五console退出/12次offline5 close4保持/12源指纹一致；操作权全部释放，evidence/t228-starter-manifest-01.json。11item/4monster列和值已核；8326 duration180/type1，8593/8115 maxCnt999，5904..5910 nonstackable，pet配置208等级输入16、278=35、327/341=38，sp62；不是生成样本/运行内存。T229 pure模型从该证据派生configuration_supported，真实奖励仍未领取；完整manifest归档独立文件。
 T230只读复活适配器已交付19新tests/92相关，root已接Standalone公共门禁/路由；T231 root新查询UI/10 JS场景已过，全链4项与1706默认Python/全部JS通过，待冻结后Chrome离线验收。378ff24已冻结代码，尚未实服加载，不可将当前新代码声明真实通过。1348/1420类型冲突保留待解释，未移出总目标。
+
+T240发现旧test_standalone共有fixture只patch WEB，constructor会读真实创建journal/加固sidecar；root已将standalone.RUNTIME和bridge.RUNTIME双重指向独立已resolve临时目录，20相关tests通过。未修改创建数据；后续本批故障测试不访问运行journal。尚未做新实服操作。
