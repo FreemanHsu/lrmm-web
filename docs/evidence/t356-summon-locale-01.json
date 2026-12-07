@@ -1,0 +1,99 @@
+{
+  "tool": "T356",
+  "status": "configuration_observed",
+  "read_only": true,
+  "game_actions": false,
+  "database_access": false,
+  "process_memory_read": false,
+  "guest_files_written": false,
+  "loaded_global_verified": false,
+  "root_lease_attested": true,
+  "lock_acquired": false,
+  "gateway_pid_attested": 43715,
+  "gateway_loaded_commit_attested": "60693f5",
+  "tool_disk_commit_attested": "fb4a88053dd698d45a3367532772081e232cc96c",
+  "source_digest": "6b68262c458572627c09b89bb8f4f2bd514aa39aab39b25c554ed23d0b825938",
+  "source_sha256_start": {
+    "tools/check_summon_locale.py": "2fada5de418f9d623dfffe6d2ff3a6493207cce555c1d25fd08e73c012c1eb64",
+    "tests/unit/test_summon_locale_driver.py": "79019510f33ea094496d2d5cfc6fff5c1b58e6e89f75aaec78dacc298632b6c5",
+    "docs/tasks/T356-summon-locale-read.md": "19b49dfdb4c71f899fc953f202659992bbe993ff96cebd2fcf4987b38b754737",
+    "docs/tasks/T355-summon-level-prerequisite.md": "0b2672e74819721372e50f4f4e319475816e3fe24d994ee641f6ac8cb498f944",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "tools/run_revive_math_probe.py": "6f16759e4a3454e92e27f4caa4e8ee08a350cdddfbbff419affcce2f35af0777",
+    "tools/check_pet_revive_deployment.py": "a9c068878a6ab136c5e146c9735d9b20f37681849349fed724a1ff7ba538ade2"
+  },
+  "guest_script_sha256": "0e53daff6153305dd4137d92199968b8a47ede85410ca4f9de8f779fcd0525a2",
+  "maximum_console_logins": 1,
+  "max_config_bytes": 65536,
+  "console_logged_in": true,
+  "console_logged_out": true,
+  "read_dispatched": true,
+  "scope": "Fixed historical PIDs 4894/4895; image SHA before cwd; regular cwd/zs.cfg only; unique explicit LOCALE_MODE enum",
+  "limitations": [
+    "Disk configuration is not loaded process global, map routing or successful summon.",
+    "Missing LOCALE_MODE yields unknown; no native default is inferred. Missing cfg or ambiguity fails.",
+    "PID, source commit and root lease are attestations, not an exclusion lock.",
+    "Sequential reads and offline samples are not atomic; no retries or recovery.",
+    "Only allowlisted /root/mm2/server cwd paths are returned; no raw configuration or other keys.",
+    "Console loss may leave logout unknown; no blind exit or automatic replay."
+  ],
+  "observed_start_utc": "2026-12-07T08:02:42.464189+00:00",
+  "offline_before": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "world": null,
+    "epoch": 34,
+    "retry": 0,
+    "transport": {
+      "last_close": null
+    }
+  },
+  "offline_after": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "world": null,
+    "epoch": 34,
+    "retry": 0,
+    "transport": {
+      "last_close": null
+    }
+  },
+  "observations": [
+    {
+      "pid": 4894,
+      "image_sha256": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+      "cwd": "/root/mm2/server/zones-a",
+      "config_sha256": "9727ca07569f1dc62d3c5a28aa26f55b537f417cc5990e48bfef839de7431d5c",
+      "locale_mode": "korea",
+      "rule_level_delta": 15,
+      "rule_scope": "T355 explicit disk enum; not loaded global or summon outcome"
+    },
+    {
+      "pid": 4895,
+      "image_sha256": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+      "cwd": "/root/mm2/server/zones-b",
+      "config_sha256": "dde1511471a789ddee0cf3a0dcc91234ceb63a4046b9ece215762cad02d6acd4",
+      "locale_mode": "korea",
+      "rule_level_delta": 15,
+      "rule_scope": "T355 explicit disk enum; not loaded global or summon outcome"
+    }
+  ],
+  "source_sha256_end": {
+    "tools/check_summon_locale.py": "2fada5de418f9d623dfffe6d2ff3a6493207cce555c1d25fd08e73c012c1eb64",
+    "tests/unit/test_summon_locale_driver.py": "79019510f33ea094496d2d5cfc6fff5c1b58e6e89f75aaec78dacc298632b6c5",
+    "docs/tasks/T356-summon-locale-read.md": "19b49dfdb4c71f899fc953f202659992bbe993ff96cebd2fcf4987b38b754737",
+    "docs/tasks/T355-summon-level-prerequisite.md": "0b2672e74819721372e50f4f4e319475816e3fe24d994ee641f6ac8cb498f944",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "tools/run_revive_math_probe.py": "6f16759e4a3454e92e27f4caa4e8ee08a350cdddfbbff419affcce2f35af0777",
+    "tools/check_pet_revive_deployment.py": "a9c068878a6ab136c5e146c9735d9b20f37681849349fed724a1ff7ba538ade2"
+  },
+  "observed_end_utc": "2026-12-07T08:02:46.062713+00:00"
+}
