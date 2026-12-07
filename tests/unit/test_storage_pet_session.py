@@ -165,7 +165,7 @@ class PetSessionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_strict_record_drift_wrong_slot_and_other_pet_never_confirm(self):
         for direction in ('deposit','withdraw'):
-            for offset in (29,30,37,91,92,96,99,100):
+            for offset in (29,30,37,91,92,93,94,95,100):
                 h = await self.host(direction)
                 await h.transfer_storage_pet(h.pet_body(direction=direction))
                 op = h.operation(); b = bytearray.fromhex(op['expected_source_record_hex'])
@@ -182,6 +182,26 @@ class PetSessionTests(unittest.IsolatedAsyncioTestCase):
             await h.transfer_storage_pet(h.pet_body())
             h.owner(packet)
             self.assertEqual(h.operation()['status'],'conflict')
+
+    async def test_packet_local_time_difference_preserves_actual_raw_and_needs_both_proofs(self):
+        for direction in ('deposit','withdraw'):
+            for offset in range(96,100):
+                h=await self.host(direction)
+                obj=h.pet_body(direction=direction)
+                await h.transfer_storage_pet(obj)
+                actual=bytearray.fromhex(obj['expected_source']['record_hex']);actual[offset]^=1
+                if direction=='deposit':h.receive(b'\xf8\x07\x01\x00'+actual)
+                else:
+                    actual[:2]=bytes((1,5));h.owner(b'\x67'+actual)
+                op=h.operation()
+                self.assertEqual(op['status'],'pending');self.assertTrue(op['destination_observed'])
+                self.assertFalse(op['source_observed']);self.assertEqual(op['destination_record_hex'],actual.hex())
+                self.assertEqual(op['expected_source_record_hex'],obj['expected_source']['record_hex'])
+                self.assertEqual(h.client.zone.aborts,0)
+                h.evidence()[1]()
+                self.assertEqual(h.operation()['status'],'confirmed')
+                self.assertEqual(h.operation()['destination_record_hex'],actual.hex())
+                if direction=='withdraw':self.assertEqual(h.world['pets']['1:5']['record_hex'],actual.hex())
 
     async def test_all_asset_drift_recovers_and_natural_hp_mp_is_allowed(self):
         mutations = [lambda h:h.world['player'].update(gold=1001),

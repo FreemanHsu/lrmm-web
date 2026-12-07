@@ -24,3 +24,6 @@ T523 f49699e→a476cf9、85d0e9f→2064da3；T524 294d591→3c44262、54fde4a→
 T526正在独立准备离线实际Chrome正常DOM测试工具，仅synthetic authority；root将实际执行。下一实服只用slot2当前入图新证据，普通pocket5整只存入/取回，不重发旧UUID，不复活，不补偿金币。仍无新网关/实服/SQL，本批未改变offline134资产。
 
 T527首实服已执行并失败留证：见CURRENT最新段及t527-root-partial-verification。取回实际record96差异与T373既有未使用局部时间证据一致，T530契约限定修复目的证据比较，严格保留92..95、源raw/hash和地址。原失败与新重入观察单独验收，不改整报告status。当前offline137，无网关，六宠原文保持、空库、P9100/S4199999900。
+
+
+T530限定修复已集成e3cc2cb；root审helper两个严格decode、bool/address、两连续范围精确比较，receipt首个实际目的raw不被重复覆盖。root接续会话测试去除96/99应conflict旧假设，新增四B变化双域测试；67pet/688storage通过。T527261源/199Git/102loaded/76HTTP及实际store0-detail图追加根核，独立source-review证据，不改已被pin的partialproof。首个失败observer源码精确按其历史SHA重建归档，不丢失中间失败工具版本。

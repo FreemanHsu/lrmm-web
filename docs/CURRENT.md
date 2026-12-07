@@ -72,3 +72,6 @@ root观察工具首轮误用retry0函数，在发read前失败；cleanup明确40
 T373既有原函数与此次实际差异足以限定排除目的证据的96..99封包局部时间；其它116B（含92..95）及源身份全raw门禁不变。契约T530已冻结，准备小修复后用新UUID重新正常往返；不会冒充本次已通过。当前T522/523/524/526/527树已停用集成但功能待验收，保留。
 
 T530 /Users/jun/.codex/worktrees/t530/lrmm-web、codex/t530-storage-pet-wire-time；T531 /Users/jun/.codex/worktrees/t531/lrmm-web、codex/t531-storage-pet-live-followup，均base1d019fe。前者只model/test/task，按T530契约修目的记录96..99；后者只现有live runner/test和新task，绑定新的offline137，不重发T527。root继续独占实际操作。T529已完成所选宠物SQL复用与仓库表键/列有限静态核实，root8窗+FRM核验通过，未新SQL。
+
+
+T530 1f23560→e3cc2cb已root审集成。root修会话旧测试时间字段断言并加入目的四B变化保留真实原文/单证pending测试，实际Standalone往返测试覆盖真实owner归约的96变化；67宠物专项、688完整仓库专项/12.894s通过，默认4399旧批次不重跑。evidence/t530-storage-regression。新destination_record_hex仅保存首次实际目的原文；current source/expected/cache仍严格raw。T531工具准备新offline137正常复测，旧T527 UUID均禁重发。T532 /Users/jun/.codex/worktrees/t532/lrmm-web，codex/t532-storage-pet-save-model，base610b106；仅新纯所选SQL模型/unit/task，不执行SQL或网络，复用T529字段。当前无网关/SQL，offline137，资产未再变动。
