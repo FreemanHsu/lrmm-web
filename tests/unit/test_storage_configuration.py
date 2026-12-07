@@ -72,13 +72,20 @@ class StorageConfigurationTests(unittest.TestCase):
         for bad in (None, {}, tuple(ROWS)):
             with self.assertRaises(ValueError): d.parse_rows(bad)
 
-    def test_duplicate_unsorted_and_bounded_overflow(self):
-        for bad in ([ROWS[0], ROWS[0]], [ROWS[0], [0, 3, 130, 1, 1]], ROWS[::-1],
-                    [[2, 3, 57, 1, 1], [1, 3, 57, 1, 1]]):
+    def test_duplicate_and_bounded_overflow(self):
+        for bad in ([ROWS[0], ROWS[0]], [ROWS[0], [0, 3, 130, 1, 1]]):
             with self.assertRaises(ValueError): d.parse_rows(bad)
         rows = [[i, 3, 57, 0, 0] for i in range(65)]
         self.assertEqual(d.parse_rows(rows[:64])['row_count'], 64)
         with self.assertRaisesRegex(ValueError, 'row_limit'): d.parse_rows(rows)
+
+    def test_database_order_not_assumed_numeric_and_raw_order_preserved(self):
+        for rows in (ROWS[::-1], [[1,3,57,0,0],[118,3,57,1,1],[16,3,57,2,2]]):
+            before=copy.deepcopy(rows);result=d.parse_rows(rows)
+            self.assertEqual(result['observed_rows'],before)
+            self.assertEqual(result['rows'],sorted(before,key=lambda r:(r[2],r[0])))
+            self.assertEqual(rows,before)
+        with self.assertRaises(ValueError):d.parse_rows([[16,3,57,0,0],[1,3,57,0,0],[16,3,57,0,0]])
 
     def test_remote_parser_keeps_null_negative_malformed_and_overflow(self):
         # Execute the actual replacement body, not a separate test-side parser.
@@ -196,7 +203,6 @@ class StorageConfigurationTests(unittest.TestCase):
         cases = [([[1,3,57,None,1]], 'non_integer', 1, 1, 5),
                  ([[1,3,57,256,1]], 'field_bounds', 1, 1, 5),
                  ([[1,3,57,1,1],[1,3,111,1,1]], 'duplicate_idx', 2, 2, 5),
-                 ([[2,3,57,1,1],[1,3,57,1,1]], 'row_order', 2, 2, 5),
                  ([['PRIVATE_SENTINEL']], 'row_length', 1, 1, 1),
                  ([[i,3,57,1,1] for i in range(65)], 'row_limit', 65, 65, 5)]
         for rows, reason, count, number, columns in cases:

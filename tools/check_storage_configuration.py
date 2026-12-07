@@ -53,7 +53,7 @@ for _old, _new in ((OLD_ROWS, NEW_ROWS), (OLD_COMMAND_PREFIX, NEW_COMMAND_PREFIX
 FRAME_REASONS = frozenset(('complete', 'missing_begin', 'repeated_begin',
                           'missing_done', 'repeated_done', 'marker_order'))
 ROW_REASONS = frozenset(('rows_type', 'row_limit', 'row_length', 'non_integer',
-                        'field_bounds', 'duplicate_idx', 'row_order'))
+                        'field_bounds', 'duplicate_idx'))
 SOURCE_NAMES = (
     'tools/check_storage_configuration.py', 'tests/unit/test_storage_configuration.py',
     'docs/tasks/T461-storage-configuration.md',
@@ -95,7 +95,6 @@ def parse_rows(rows):
         raise ConfigurationFailure('row_limit', row_count=len(rows), first_failure_row=65,
             column_count=len(rows[64]) if type(rows[64]) is list else None)
     seen = set()
-    previous = None
     for number, row in enumerate(rows, 1):
         def reject(reason):
             raise ConfigurationFailure(reason, row_count=len(rows), first_failure_row=number,
@@ -105,13 +104,10 @@ def parse_rows(rows):
         idx, kind, zone, x, y = row
         if not (0 <= idx <= 65535 and kind == 3 and zone in MAPS
                 and 0 <= x <= 255 and 0 <= y <= 255): reject('field_bounds')
-        key = (zone, idx)
         if idx in seen: reject('duplicate_idx')
-        if previous is not None and previous >= key: reject('row_order')
         seen.add(idx)
-        previous = key
-    return dict(profile=PROFILE, fields=list(FIELDS), rows=[list(row) for row in rows],
-                row_count=len(rows), empty_observation=not rows)
+    return dict(profile=PROFILE, fields=list(FIELDS), rows=[list(row) for row in sorted(rows, key=lambda row: (row[2], row[0]))],
+                observed_rows=[list(row) for row in rows], row_count=len(rows), empty_observation=not rows)
 
 
 def run_console(credentials):

@@ -8,7 +8,7 @@
 SELECT idx,type,birth_zone_idx,birth_zone_x,birth_zone_y FROM S_Data.s_npc WHERE type=3 AND birth_zone_idx IN (57,111,112,130) ORDER BY birth_zone_idx,idx LIMIT 65;
 ```
 
-字段复用 `check_npc_configuration.py` 已有五公开数字列，仓库 type3 与候选地图由 T459/T460 提供。仅接受 0–64 行；第 65 行显式拒绝超界，不截断。全行严格五整数，唯一 u16 idx、固定 type3、固定地图集合、u8 坐标、严格地图/idx 排序。NULL、负数、布尔、字符串、错误长度及重复均拒绝；零行只表示本次配置观察为空，不证明仓库服务不可用。
+字段复用 `check_npc_configuration.py` 已有五公开数字列，仓库 type3 与候选地图由 T459/T460 提供。仅接受 0–64 行；第 65 行显式拒绝超界，不截断。全行严格五整数，唯一 u16 idx、固定 type3、固定地图集合、u8 坐标、保留返回顺序并本地数字规范排序（root后续修正）。NULL、负数、布尔、字符串、错误长度及重复均拒绝；零行只表示本次配置观察为空，不证明仓库服务不可用。
 
 安全传输沿 T442 使用 `check_starter_reward_save.REMOTE`：已有 console shell 拒绝接管，一次登录、一次固定 SELECT、完整 logout；无重试。凭据经原 helper 只在内存及 SSH stdin 传入，不放 argv；DB 密码使用关闭回显的 read/export，查询后 unset，沿原正常 exit 清理。异常不盲发 exit、不复用他人 shell，未知 logout 要由 root 后续处理。成功 stdout 只接受精确结构；错误诊断仅原 helper 枚举和数字白名单，不保存原 console/stdout/stderr 或 exception 文本。
 
@@ -36,3 +36,7 @@ root 随后以严格绑定上述 SHA 的独立只读 prompt 检查取得 `var/t4
 边界：此查询只观察数据库配置，不证明服务运行内存、当前 kind5 索引、服务可用性、仓库打开/存取/费用/恢复或保存通过。没有实服结果，不能预填 NPC 行。原传输模糊故障清理/退出保持未知，不进行自动补偿。
 
 每个里程碑仍由 root 核对停写、验收集成与补丁等价，归档必要材料后清理任务 worktree/临时分支；当前待验收保留。本任务必要复现代码/测试/说明全部跟踪，无仅存 var 的交付材料，无权修改 main 或对外推送。
+
+## root第二次真实观察与已知排序假设复用
+
+source dfecc7e 的02明确失败configuration_rows/row_order，2行、第2行、5列，console已确认正常退出；未接受配置，report SHA6b283aed09eba94f8136a733704645b0e979f3eec57e82957a08fc841519f56d。不能据此回推01根因。复用T220已记录的同一s_npc排序陷阱：既有schema只知列名，SQL ORDER BY未证为数字类型；初始任务要求强制numeric顺序是错误假设。root保留完全相同SQL和唯一性/域/长度/NULL/65行限制，保存observed_rows原序，rows仅本地按(map,idx)规范排序。新增词法式1/118/16、反序、跨序重复检查，不改服务器或SQL，也不宣称实服列类型已知。
