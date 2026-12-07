@@ -9,7 +9,7 @@ import bridge,standalone
 class SkillSessionTests(unittest.IsolatedAsyncioTestCase):
  async def asyncSetUp(self):
   self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
-  root=Path(self.temp.name)
+  root=Path(self.temp.name).resolve()
   for module,name in ((bridge,'RUNTIME'),(standalone,'RUNTIME'),(standalone,'WEB')):
    p=patch.object(module,name,root);p.start();self.addCleanup(p.stop)
   self.b=standalone.StandaloneBridge();self.b.epoch=7;self.sent=[];self.aborts=0

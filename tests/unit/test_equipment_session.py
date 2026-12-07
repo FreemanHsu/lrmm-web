@@ -35,7 +35,7 @@ def visible_player(actor=7):
 class EquipmentSessionTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.runtime = Path(self.tmp.name)
+        self.runtime = Path(self.tmp.name).resolve()
         for module in (bridge, standalone):
             p = patch.object(module, 'RUNTIME', self.runtime)
             p.start()

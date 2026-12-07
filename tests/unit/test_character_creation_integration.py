@@ -26,6 +26,9 @@ class CreationIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.runtime = Path(self.tmp.name).resolve()
         self.runtime_patch = patch.object(standalone, 'RUNTIME', self.runtime)
         self.runtime_patch.start(); self.addCleanup(self.runtime_patch.stop)
+        import bridge
+        bridge_runtime = patch.object(bridge, 'RUNTIME', self.runtime)
+        bridge_runtime.start(); self.addCleanup(bridge_runtime.stop)
         self.policy_patch = patch('character_creation_session.load_policy', return_value=object())
         self.policy_patch.start(); self.addCleanup(self.policy_patch.stop)
         self.name_patch = patch('character_creation_intent.validate_creation_name',

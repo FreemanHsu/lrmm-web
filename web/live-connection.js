@@ -136,6 +136,12 @@ class LiveConnection {
   if(e.id<=this.lastId)return;this.lastId=e.id;
   if(e.epoch!==undefined&&e.epoch<this.epoch)return;
   if(['equipment_delta','player_stats','skills_state','skill_operation','gold','quests_state','nickname','shop_session','pet_revive_service','shop_operation','pet_operation','pet_notice'].includes(e.type)&&e.epoch!==this.epoch)return;
+  if(e.type==='starter_reward'){
+   // Durable intent history is independent of world readiness. Its envelope
+   // must still belong to the current stream/epoch, never the original action.
+   if(e.epoch!==this.epoch)return;
+   this.onEvent(e);return;
+  }
   if(e.type==='character_selection'){
    if(e.epoch!==this.epoch||e.selection!==null&&e.selection?.epoch!==this.epoch)return;
    this.onEvent(e);return;

@@ -18,11 +18,18 @@ function fixture(pocket={1:item(1),3:item(3,990)}){
  const node=id=>nodes.get('inventory-transfer-'+id),event=e=>ui.event({epoch:live.epoch,id:++eventId,...e});
  const choose=(s=1,t=2,q='1')=>{node('source').onchange({target:{value:String(s)}});node('target').onchange({target:{value:String(t)}});node('count').oninput({target:{value:q}})};
  const operation=(status,extra={})=>{event({type:'inventory_operation',operation:{...clone(ui.operation),status,...extra}})};
- return {ui,live,w,nodes,node,calls,event,choose,operation,get refreshes(){return refreshes}};
+ return {ui,live,w,win,nodes,node,calls,event,choose,operation,get refreshes(){return refreshes}};
 }
 const rejected=()=>Object.assign(Error('<拒绝> 源槽已经改变'),{serverRejected:true});
 let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS '+name)}
 (async()=>{
+ await check('starter draft blocks transfer without appearing as transfer local work',async()=>{
+  const f=fixture();f.choose();f.win.starterRewardUI={busy:true};f.ui.paint();
+  assert.equal(f.ui.locked(),true);assert.equal(f.ui.localBusy(),false);
+  assert.equal(f.node('confirm').disabled,true);await f.ui.confirm();assert.equal(f.calls.length,0);
+  f.ui.uncertain=true;assert.equal(f.ui.localBusy(),true);
+  f.ui.uncertain=false;f.win.starterRewardUI.busy=false;assert.equal(f.ui.locked(),false);
+ });
  await check('blank quantity and all selection/cancel actions send zero requests',async()=>{
   const f=fixture(),before=JSON.stringify(f.w);assert.equal(f.node('count').value,'');assert.equal(f.node('confirm').disabled,true);
   f.choose();assert.equal(f.node('confirm').disabled,false);assert.match(f.node('preview').textContent,/源槽 1 10 → 9.*目标槽 2 0 → 1.*总数 10 不变/);

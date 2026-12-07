@@ -203,3 +203,7 @@ T235独立复核基础原语59项通过且未发现确定缺陷，4e1cfe8集成�
 d7e7505集成T236业务耐久journal与T238实际入图快照adapter；d5b87fa接Standalone成功包屏障与失效hook，新观察器ValueError只锁本entry奖励，保留既有world和69/自然交接。默认1826Python+全部JS通过，无资源跳过。T240继续独立复核，发现并由root修正旧fixture运行目录隔离遗漏，20相关tests过。T241唯一发送owner与T242正常UI继续实施，当前没有真实领取/复活/新资产变动。
 
 T240独立复核7项实际dispatcher/journal组合与105相关tests通过，root另复跑7项；尚未包含实施中T241发送session。复核发现的fixture目录遗漏已在88b3d9b修复，构造路径5/5为临时目录；功能矩阵新增F07明确383复合奖励范围，原合法重复领取及未验证随机/时效/复活点/保存仍保留。
+
+T241已提交acd3fb2（27session tests），T242交付19组UI组件测试；T243工作树接入专属首次奖励API、成功包观察/完整后态、生命周期、共享动作锁与正常NPC预览确认。root新增4项真实Standalone合成dispatcher检查通过，发现并修复关闭菜单的镜像/SSE残留。全默认/Chrome/独审继续，当前未发送真实choice2、没有新资产/复活/SQL证据。T244并行审计离线Probe目录隔离。
+
+T243冻结前默认回归1864Python（28.157秒）+全部JS通过，无资源跳过，日志var/t243-integrated-default-01.log。T244交付并root审查4个recovery fixture路径隔离，已纳入此回归；独立业务复核和Chrome是后续验收，不宣称已实际领取。

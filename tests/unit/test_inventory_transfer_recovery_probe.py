@@ -13,6 +13,7 @@ import unittest
 from unittest.mock import patch
 
 import bridge
+import standalone
 from inventory_transfer import InventoryTransfer
 
 SPEC = importlib.util.spec_from_file_location('transfer_recovery',
@@ -71,10 +72,11 @@ class RecoveryTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.output = Path(self.tmp.name)
-        self.runtime = patch.object(bridge, 'RUNTIME', self.output)
-        self.runtime.start()
-        self.addCleanup(self.runtime.stop)
+        self.output = Path(self.tmp.name).resolve()
+        for module in (bridge, standalone):
+            runtime = patch.object(module, 'RUNTIME', self.output)
+            runtime.start()
+            self.addCleanup(runtime.stop)
         self.network = patch.object(socket, 'socket', side_effect=AssertionError('Network forbidden'))
         self.network.start()
         self.addCleanup(self.network.stop)

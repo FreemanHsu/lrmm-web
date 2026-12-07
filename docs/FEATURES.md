@@ -103,7 +103,7 @@
 |F05 任务界面|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 gateway/entry.py:npc_dialog; gateway/standalone.py:/api/teleporter|对话脚本/服务分支/任务UI|未调查|待/待/待/待/待|无验收证据；保留范围，先查原版/服务端启用|
 |F06 启用副本活动与特殊入口|待确认原版入口/前置条件；不可按同类游戏推断|消息/字段/完整状态待查；代码索引 gateway/entry.py:npc_dialog; gateway/standalone.py:/api/teleporter|对话脚本/服务分支/任务UI|未调查|待/待/待/待/待|无验收证据；保留范围，先查原版/服务端启用|
 
-|F07 NPC383初始复合奖励|原choice2执行25 Lua调用：三EndQuest、物品、六口袋宠物、称号1、MoveZone57/254及SetReviveZone57；无onceflag/整单ACK/回滚|T201/T213原字节与脚本、T228实际11item/4monster配置；A6后85/67/42/57及切图，不能只据切图判成功|T233快照/T236耐久journal/T238当前entry屏障已实现；T241发送与T242UI实施中|实施中|静态+合成/离/待/离/待|T216仅菜单/空前态实服；真实choice2未发送。首版专用1707120701首次profile属web防误操作限制，不是原规则；合法重复领取保留完整范围。随机六宠、时效、部分失败、复活点与SQL保存均待实证；不得借journal通过称领取完成|
+|F07 NPC383初始复合奖励|原choice2执行25 Lua调用：三EndQuest、物品、六口袋宠物、称号1、MoveZone57/254及SetReviveZone57；无onceflag/整单ACK/回滚|T201/T213原字节与脚本、T228实际11item/4monster配置；A6后85/67/42/57及切图，不能只据切图判成功|T233快照/T236耐久journal/T238当前entry屏障、T241唯一发送与T242正常UI由T243接线；待Chrome/实服验收|实施中|静态+合成/离/待/离/待|T216仅菜单/空前态实服；真实choice2未发送。首版专用1707120701首次profile属web防误操作限制，不是原规则；合法重复领取保留完整范围。随机六宠、时效、部分失败、复活点与SQL保存均待实证；不得借journal通过称领取完成|
 
 ## G · 多人社交
 

@@ -234,13 +234,16 @@ class StarterRewardSession:
                              menu=deepcopy(self.dialog_session.dialog), closed_revision=None,
                              source_reason=None, destination_entry=None)
             self._starter_reward_operation = operation
-            self.dialog_session.close()
+            self._starter_reward_close_menu()
             operation['closed_revision'] = self.dialog_session.revision
             # Own the coroutine before yielding; HTTP waiter cancellation never
             # reaches it. Owner shutdown may still cancel self.tasks normally.
             operation['task'] = self.task(self._starter_reward_send(operation))
             self._starter_reward_publish()
         return await asyncio.shield(operation['task'])
+
+    def _starter_reward_close_menu(self):
+        self.dialog_session.close()
 
     def _starter_reward_guard(self, operation):
         if self._starter_reward_operation is not operation or not self._starter_reward_current(operation['context']):

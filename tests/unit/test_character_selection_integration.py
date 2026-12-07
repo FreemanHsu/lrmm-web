@@ -7,13 +7,15 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
-import standalone
+import standalone,bridge
 
 ROWS=[dict(slot=i,name=name,type=0,level=1,stats=[1,2,3],status=0,status_time=0,pets=[]) for i,name in ((0,'Default'),(2,'Chosen'))]
 
 class CharacterSelectionIntegrationTests(unittest.IsolatedAsyncioTestCase):
  async def asyncSetUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
+  for module in (standalone,bridge):
+   isolated=patch.object(module,'RUNTIME',Path(self.tmp.name).resolve());isolated.start();self.addCleanup(isolated.stop)
   self.bridge=standalone.StandaloneBridge();self.bridge.log=Path(self.tmp.name)/'events'
   self.instances=[];self.rows=deepcopy(ROWS)
   outer=self

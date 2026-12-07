@@ -64,7 +64,7 @@ async function hydrateLive(state,valid=()=>true){
  sim=new N.Simulation(nav,point(updates[0].cell),point((updates[1]||updates[0]).cell),{petCount:updates.length-1});
  for(const [index,u] of updates.entries()){const a=[sim.player,...sim.pets][index];a.serverSlot=u.slot;a.generation=u.generation;a.motionRevision=u.motion_revision??0;a.cell=point(u.cell);a.history=[{...a.cell},{...a.cell},{...a.cell}];a.pos=N.gridToWorld(a.cell.x,a.cell.y);a.target={...a.cell};a.budget=a.storedBudget=u.budget;a.deadline=u.deadline;sim.plan(a,point(u.target));for(let t=0;t<Math.min(300000,Math.max(0,live.bridgeNow()-u.received_ms));t+=25)sim.move(a)}
  remoteActors.clear();for(const e of Object.values(liveWorld?.entities||{}))upsertRemote(e);
- sim.serverClock=()=>live.serverNow();sim.catchupEnabled=el('catchup').checked;followCamera=true;liveUI(true);window.gameplay?.sync(liveWorld);window.npcUI?.sync(state);window.shopUI?.sync(state);window.petReviveUI?.sync(state);window.inventoryTransferUI?.sync(state);window.petUI?.sync(state);render();
+ sim.serverClock=()=>live.serverNow();sim.catchupEnabled=el('catchup').checked;followCamera=true;liveUI(true);window.gameplay?.sync(liveWorld);window.npcUI?.sync(state);window.shopUI?.sync(state);window.petReviveUI?.sync(state);window.inventoryTransferUI?.sync(state);window.petUI?.sync(state);window.starterRewardUI?.sync(state);render();
 }
 function liveUpdate(u){
  if(!liveMode)return;
@@ -103,6 +103,7 @@ function upsertRemote(e){
  remoteActors.set(e.key,r);
 }
 function liveEvent(e){
+ window.starterRewardUI?.event(e);
  if(e.type==='phase'){
   characterSelectionPhase=e.phase;
   const state=e.state||{phase:e.phase,epoch:e.epoch??live.epoch,character_selection:null};
@@ -142,7 +143,7 @@ live=new window.LiveConnection(hydrateLive,liveUpdate,networkStatus,liveEvent);
 // A BFCache return restores JavaScript objects, but must re-read server state.
 window.addEventListener('pageshow',e=>{if(e.persisted&&liveMode)live.refresh()});
 el('live-connect').onclick=async()=>{try{if(location.protocol!=='http:')throw Error('请通过本机协议网关的 HTTP 地址打开后连接');el('planner').value='native';await live.connect()}catch(e){networkStatus(e.message)}};
-async function disconnectOnline(selection=null){if(await live.disconnect(selection)===false)return;el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;selfHeal.reset(null);liveUI(false);liveWorld=null;nav.setNpcBlocks([]);window.gameplay?.clear();window.npcUI?.clear();window.shopUI?.clear();window.petReviveUI?.clear();window.inventoryTransferUI?.clear();window.petUI?.clear();paused=false;reset();el('session-status').textContent='';el('live-fault').disabled=true;networkStatus('已退出在线预览并释放独立游戏会话')}
+async function disconnectOnline(selection=null){if(await live.disconnect(selection)===false)return;el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;selfHeal.reset(null);liveUI(false);liveWorld=null;nav.setNpcBlocks([]);window.gameplay?.clear();window.npcUI?.clear();window.shopUI?.clear();window.petReviveUI?.clear();window.inventoryTransferUI?.clear();window.petUI?.clear();window.starterRewardUI?.clear();paused=false;reset();el('session-status').textContent='';el('live-fault').disabled=true;networkStatus('已退出在线预览并释放独立游戏会话')}
 el('live-disconnect').onclick=()=>disconnectOnline().catch(e=>networkStatus('下线尚未确认：'+e.message));
 window.characterSelectionUI=new window.CharacterSelectionUI({container:el('character-selection'),
  onSelect:body=>{if(body.epoch!==live.epoch||live.ready)throw Error('角色列表已变化，请刷新状态');return live.post('/api/characters/select',body)},
@@ -241,7 +242,8 @@ function render(){
 }
 function command(cell){
  if(liveMode){
-  if((window.petUI?.busy||window.petReviveUI?.busy)){el('status').textContent='请等待宠物操作同步';return {status:'pending',path:[]}}
+  if(window.starterRewardUI?.busy){el('status').textContent='请先取消奖励预览或等待奖励状态同步';return {status:'pending',path:[]}}
+  if(window.petUI?.busy||window.petReviveUI?.busy){el('status').textContent='请等待宠物操作同步';return {status:'pending',path:[]}}
   if(window.inventoryTransferUI?.locked()){el('status').textContent='请等待拆分或合并结果同步';return {status:'pending',path:[]}}
   if(liveWorld?.skill_operation?.status==='pending'){el('status').textContent='请等待治愈术结果同步';return {status:'pending',path:[]}}
   if(!live.ready){el('status').textContent='连接未就绪，等待重新入图';return {status:'offline',path:[]}}
@@ -282,6 +284,9 @@ window.gameplay=new window.GameplayUI(window.worldPreview,ctx);
 window.inventoryTransferUI=new window.InventoryTransferUI(window.worldPreview);
 const transferPaint=window.inventoryTransferUI.paint.bind(window.inventoryTransferUI);
 window.inventoryTransferUI.paint=()=>{transferPaint();window.gameplay?.paint()};
+window.starterRewardUI=new window.StarterRewardUI(window.worldPreview);
+const starterPaint=window.starterRewardUI.paint.bind(window.starterRewardUI);
+window.starterRewardUI.paint=()=>{starterPaint();window.npcUI?.paint();window.shopUI?.paint();window.petReviveUI?.paint();window.inventoryTransferUI?.paint();window.petUI?.paint();window.gameplay?.paint()};
 function loop(time){if(last!==null&&!paused){accumulator+=Math.min(time-last,200);while(accumulator>=25){sim.tick(25);for(const r of remoteActors.values())r.tick(25);accumulator-=25}}last=time;frames++;if(time-fpsStart>=1000){fps=Math.round(frames*1000/(time-fpsStart));frames=0;fpsStart=time}render();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 }catch(e){el('status').textContent='资源加载失败：'+e.message;console.error(e)}

@@ -16,6 +16,7 @@ import unittest
 from unittest.mock import patch
 
 import bridge
+import standalone
 from skill_intent import SelfHeal
 
 SPEC = importlib.util.spec_from_file_location(
@@ -67,10 +68,11 @@ class RecoveryProbeTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.output = Path(self.tmp.name)
-        runtime = patch.object(bridge, 'RUNTIME', self.output)
-        runtime.start()
-        self.addCleanup(runtime.stop)
+        self.output = Path(self.tmp.name).resolve()
+        for module in (bridge, standalone):
+            runtime = patch.object(module, 'RUNTIME', self.output)
+            runtime.start()
+            self.addCleanup(runtime.stop)
         no_network = patch.object(socket, 'socket', side_effect=AssertionError('Network forbidden'))
         no_network.start()
         self.addCleanup(no_network.stop)

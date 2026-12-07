@@ -19,13 +19,14 @@ class CoreRecoveryProbe(unittest.IsolatedAsyncioTestCase):
         # Shared setup feeds the original 67 records through the dispatcher;
         # the probe must retain that same private client/world/zone context.
         state = self.b.__dict__
+        self.output = patch.object(probe, 'OUT', Path(self.tmp.name).resolve())
+        self.output.start()
+        self.addCleanup(self.output.stop)
         self.b = probe.Probe()
         self.b.__dict__.update(state)
         self.assertTrue(self.b._owner_pet_current())
         self.assertEqual(set(self.b.owner_pets.snapshot()['records']),
                          set(self.b.world['pets']))
-        self.output = patch.object(probe, 'OUT', Path(self.tmp.name))
-        self.output.start()
         self.b.intent = copy.deepcopy(self.obj)
         self.b.before_pickup_keys = set(self.b.world['pets'])
         self.b.armed = True
@@ -33,7 +34,6 @@ class CoreRecoveryProbe(unittest.IsolatedAsyncioTestCase):
         await self.b.api_post('/api/core/pickup', self.obj)
 
     async def asyncTearDown(self):
-        self.output.stop()
         await test_core_session.CoreSession.asyncTearDown(self)
 
     async def test_actual_67_application_is_saved_before_abort_and_87(self):
@@ -41,7 +41,7 @@ class CoreRecoveryProbe(unittest.IsolatedAsyncioTestCase):
             await self.b.on_packet(self.wire, 123)
         self.assertTrue(self.aborted)
         self.assertFalse(self.b.armed)
-        cut = json.loads((Path(self.tmp.name) / 'cut.json').read_text())
+        cut = json.loads((Path(self.tmp.name).resolve() / 'cut.json').read_text())
         self.assertEqual(cut['packet'], self.wire.hex())
         self.assertEqual(cut['operation']['status'], 'pending')
         self.assertEqual(cut['new_pet'], self.b.world['pets']['1:3'])

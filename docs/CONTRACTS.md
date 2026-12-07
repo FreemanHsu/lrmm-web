@@ -211,4 +211,6 @@ load_starter_configuration仅读取固定T228/T229字节摘要证据并重推完
 ## T236/T238/T239 奖励耐久与完整入图接线
 StarterRewardJournal同步prepared→may_have_sent写前标记及永久profile墓碑；同ID同完整意图仅查询，重复mark拒绝。首次完整destination/reentry不可覆盖，缺屏障只返回incomplete不写revision；persistence始终unverified。1MiB/256ID/256观察均不淘汰，存储故障锁存，不自动重建实例重试。
 Standalone在成功66重建独立五坐标+PetSnapshot证据，成功68/4A/46/43/BE后、69 await前观察；phase/退出/重试/切图清旧world前撤销。证据失败仅禁奖励并有限diagnostic，不回滚权威状态、不打断已发生的自然交接。普通ready不能替代完整43。
-T241/T242公共UI合同：state.starter_reward及SSE starter_reward.state为{profile,available,reason,candidate,operations,storage_fault,revision}。candidate为{epoch,profile,npc_key,expected_resource:383,revision,baseline_digest}，确认时浏览器另加request_id；唯一POST /api/npc/starter-reward，不走普通npc/select。operations仅当前已选slot/name/type的T236公开收据；历史original_epoch不写world，delivery与可见后态/存档分别显示。接口实施中，当前尚未开放。
+T241/T242公共UI合同：state.starter_reward及SSE starter_reward.state为{profile,available,reason,candidate,operations,storage_fault,revision}。candidate为{epoch,profile,npc_key,expected_resource:383,revision,baseline_digest}，确认时浏览器另加request_id；唯一POST /api/npc/starter-reward，不走普通npc/select。operations仅当前已选slot/name/type的T236公开收据；历史original_epoch不写world，delivery与可见后态/存档分别显示。T243已接正常页面和Standalone专属路由；运行网关尚未加载，未实服领取。普通npc/select持续拒绝choice2。
+
+T243接线：StarterRewardSession._starter_reward_close_menu由host覆盖，同步关闭DialogSession并发布npc_session/dialog，再创建唯一发送任务；无额外游戏包。starter_reward SSE即使world未ready仍按严格当前epoch/stream投递，旧original_epoch只显示历史。奖励UI锁不参与InventoryTransferUI.localBusy，避免相互递归；所有普通动作的共同后端门禁仍为最终裁决。

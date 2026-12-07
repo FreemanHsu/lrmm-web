@@ -23,7 +23,7 @@ class GoldStateTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        root = Path(self.temp.name)
+        root = Path(self.temp.name).resolve()
         for module, name in ((bridge, 'RUNTIME'), (standalone, 'RUNTIME')):
             context = patch.object(module, name, root)
             context.start()

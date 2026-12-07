@@ -29,7 +29,7 @@ class GameplayUI {
  dropExpected(d){return {id:d.id,kind:d.kind,resource:d.resource,variant:d.variant,cell:[...d.cell],generation:d.generation}}
  selectDrop(id){this.generation++;this.selectedDrop=id||null;const d=this.world?.drops[this.selectedDrop];this.selectedDropSnapshot=d?.kind===1?this.dropExpected(d):null;this.paint()}
  coreBlocked(){const w=this.world,p=w?.player;if(w?.skill_operation?.status==='pending')return '请等待治愈术结果同步';if(w?.pets_snapshot_complete!==true)return '宠物口袋尚未完整同步';if(!Number.isInteger(p?.hp)||p.hp<=0||p.status===1)return '角色未处于可拾取的存活状态';if(Object.values(w.pets||{}).filter(p=>p.storage===1).length>=20)return '宠物口袋已满（20/20）';if(['pending','conflict','unconfirmed'].includes(w.inventory_operation?.status)||Object.keys(w.pickup_pending||{}).length||window.npcUI?.flow?.pending||window.npcUI?.flow?.uncertain)return '请等待当前操作结束或重新同步';return ''}
- async post(path,data){if(!this.v.live.ready)throw Error('连接未就绪');return this.v.live.post(path,{...data,epoch:this.v.live.epoch})}
+ async post(path,data){if(!this.v.live.ready)throw Error('连接未就绪');if(window.starterRewardUI?.busy)throw Error('请先取消奖励预览或等待奖励状态同步');return this.v.live.post(path,{...data,epoch:this.v.live.epoch})}
  async run(fn){if(this.busy)return;const world=this.world,epoch=this.v.live.epoch,valid=()=>this.world===world&&this.v.live.epoch===epoch;this.busy=true;this.paint();try{await fn()}catch(e){if(valid())this.note(e.message)}finally{if(valid()){this.busy=false;this.paint()}}}
  note(s){document.getElementById('battle-status').textContent=s}
  sync(world){this.selectedPet=null;this.inventorySelection=null;this.inventoryDestination=null;this.generation++;this.world=world;this.selected=null;this.selectedDrop=null;this.selectedDropSnapshot=null;this.busy=false;this.attacks.clear();this.fighting.clear();this.hits=[];this.log=[];this.paint();this.note('已从服务器重建战斗、地面物品、背包和宠物口袋；请选择目标。');this.inventoryNote('背包已从服务器同步。点击物品，再选择一个空槽。')}
@@ -166,13 +166,14 @@ class GameplayUI {
  }
  inventoryNote(message){document.getElementById('inventory-status').textContent=message}
  selectInventory(slot){
-  if(!this.world||!this.v.live.ready||this.busy||((window.petUI?.busy||window.petReviveUI?.busy)||this.world.skill_operation?.status==='pending')||this.world.inventory_operation?.status==='pending')return;
+  if(!this.world||!this.v.live.ready||this.busy||((window.petUI?.busy||(window.petReviveUI?.busy||window.starterRewardUI?.busy))||this.world.skill_operation?.status==='pending')||this.world.inventory_operation?.status==='pending')return;
   const item=this.world.inventory.pocket[slot];
   if(item){this.inventorySelection={source_slot:slot,expected:JSON.parse(JSON.stringify(item))};this.inventoryDestination=null;this.inventoryNote(`已选择槽 ${slot} 的 ${this.itemName(item)} × ${item.count}；可选择空槽移动${item.item===3704?'，或使用1瓶回复角色HP（满血也会消耗）':''}。`)}
   else if(this.inventorySelection){this.inventoryDestination=slot;this.inventoryNote(`整堆从槽 ${this.inventorySelection.source_slot} 移至 ${slot}，点击“移动整堆”发送。`)}
   this.paint();
  }
  async selfHeal(){
+  if(window.starterRewardUI?.busy){this.skillPanel?.note('请先取消奖励预览或等待奖励状态同步。');return}
   if(!window.SkillPanel?.canCast(this.world,this.v.live.ready,this.busy)){this.skillPanel?.note('请等待完整同步、当前操作结束，并确认生命值和MP足够。');return}
   const world=this.world,epoch=this.v.live.epoch,stream=this.v.live.generation,request_id=crypto.randomUUID(),previous=world.skill_operation;
   const valid=()=>this.world===world&&this.v.live.epoch===epoch&&this.v.live.generation===stream;
@@ -204,7 +205,7 @@ class GameplayUI {
   if(result.status==='pending'&&!(this.world?.inventory_operation?.request_id===result.request_id&&this.world.inventory_operation.status!=='pending'))this.inventoryNote('请求已发送，等待服务器确认；物品尚未在页面移动。');
  }
  paint(){
-  const $=id=>document.getElementById(id),w=this.world,ready=!!w&&this.v.live.ready,actionBusy=this.busy||(window.petUI?.busy||window.petReviveUI?.busy)||window.inventoryTransferUI?.locked()||w?.skill_operation?.status==='pending';
+  const $=id=>document.getElementById(id),w=this.world,ready=!!w&&this.v.live.ready,actionBusy=this.busy||(window.petUI?.busy||(window.petReviveUI?.busy||window.starterRewardUI?.busy))||window.inventoryTransferUI?.locked()||w?.skill_operation?.status==='pending';
   this.skillPanel?.paint(w,ready,actionBusy);
   const gold=$('gold-balance');if(gold)gold.textContent=ready&&Number.isInteger(w.player.gold)&&w.player.gold>=0&&w.player.gold<=0xffffffff?`金币 ${w.player.gold.toLocaleString('zh-CN')} GP`:'金币等待服务器同步';
   const options=(id,rows,value)=>{const node=$(id),signature=JSON.stringify(rows);if(node.dataset.rows!==signature){node.replaceChildren(new Option('请选择…',''),...rows.map(([v,label])=>new Option(label,v)));node.dataset.rows=signature}node.value=value||''};
@@ -257,7 +258,7 @@ class GameplayUI {
  }
  inventory(id,items,count){
   const nodes=[];for(let slot=0;slot<count;slot++){
-   const d=items[slot],node=document.createElement(id==='bag-grid'?'button':'div');node.className='bag-slot';if(id==='bag-grid'){node.type='button';node.disabled=!this.v.live.ready||this.busy||((window.petUI?.busy||window.petReviveUI?.busy)||this.world?.skill_operation?.status==='pending')||this.world?.inventory_operation?.status==='pending';node.classList.toggle('selected',slot===this.inventorySelection?.source_slot);node.classList.toggle('destination',slot===this.inventoryDestination);node.setAttribute('aria-label',`背包槽 ${slot}${d?' '+this.itemName(d)+' × '+d.count:' 空'}`)}node.dataset.slot=slot;const num=document.createElement('small');num.textContent=slot;node.append(num);
+   const d=items[slot],node=document.createElement(id==='bag-grid'?'button':'div');node.className='bag-slot';if(id==='bag-grid'){node.type='button';node.disabled=!this.v.live.ready||this.busy||((window.petUI?.busy||(window.petReviveUI?.busy||window.starterRewardUI?.busy))||this.world?.skill_operation?.status==='pending')||this.world?.inventory_operation?.status==='pending';node.classList.toggle('selected',slot===this.inventorySelection?.source_slot);node.classList.toggle('destination',slot===this.inventoryDestination);node.setAttribute('aria-label',`背包槽 ${slot}${d?' '+this.itemName(d)+' × '+d.count:' 空'}`)}node.dataset.slot=slot;const num=document.createElement('small');num.textContent=slot;node.append(num);
    if(d){node.dataset.item=d.item;node.dataset.count=d.count;node.title=`槽位 ${slot} · ${this.itemName(d)} × ${d.count}`;const icon=document.createElement('span'),idx=GAME_CATALOG.items[d.item]?.icon;icon.className='item-icon';if(idx===undefined||idx===null){icon.textContent='?';icon.title='此物品原资源缺少图标';icon.style.backgroundImage='none'}else icon.style.backgroundPosition=`-${idx%32*40}px -${Math.floor(idx/32)*40}px`;node.append(icon);const label=document.createElement('span');label.textContent=this.itemName(d);node.append(label);const qty=document.createElement('b');qty.textContent='×'+d.count;node.append(qty)}
    nodes.push(node);
   }document.getElementById(id).replaceChildren(...nodes);

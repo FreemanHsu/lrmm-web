@@ -20,6 +20,8 @@ node tests/js/test_selfheal_presentation.js
 node tests/js/test_npc_ui.js
 node tests/js/test_shop_ui.js
 node tests/js/test_pet_revive_ui.js
+node tests/js/test_starter_reward_transport.js
+node tests/js/test_starter_reward_ui.js
 node tests/js/test_npc_blocks.js
 node tests/js/test_core_ui.js
 node tests/js/test_pet_actor_slots.js

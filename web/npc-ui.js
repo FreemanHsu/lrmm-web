@@ -24,7 +24,8 @@ class NpcUI {
  }
  async post(path,body){
   if(!this.v.live.ready)throw Error('请等待重新入图');
-  if(path!=='/api/npc/close'&&(window.petUI?.busy||window.petReviveUI?.busy))throw Error('请等待宠物操作同步');
+  if(path!=='/api/npc/close'&&window.starterRewardUI?.busy)throw Error('请先取消奖励预览或等待奖励状态同步');
+   if(path!=='/api/npc/close'&&(window.petUI?.busy||window.petReviveUI?.busy))throw Error('请等待宠物操作同步');
   try{return await this.v.live.post(path,{...body,epoch:this.v.live.epoch})}catch(error){
    // A late HTTP transport error cannot supersede the same request's A7 receipt.
    if(path!=='/api/npc/close'&&this.receipts.has(body.request_id))return {status:this.receipts.get(body.request_id)};
@@ -38,6 +39,10 @@ class NpcUI {
  }
  async select(option){
   const d=this.flow.dialog;if(!d)throw Error('对话已失效');
+  if(d.resource===383&&option.id===2){
+   if(!window.starterRewardUI?.preview(d))throw Error('首次奖励条件已变化，请同步后重新打开菜单');
+   return;
+  }
   await this.post('/api/npc/select',{npc_key:`5:${d.npc}`,expected_resource:d.resource,request_id:crypto.randomUUID(),revision:d.revision,choice:option.id});
  }
  async close(){
@@ -74,7 +79,7 @@ class NpcUI {
   if(this.listSignature!==signature){this.listSignature=signature;$('npc-list').replaceChildren(new Option('请选择…',''),...npcs.map((n,i)=>new Option(labels[i],n.key)))}
   if(!npcs.some(n=>n.key===this.selected))this.selected=null;$('npc-list').value=this.selected||'';
   const npc=this.world?.entities[this.selected],canOpen=!!this.capabilities[npc?.resource]?.open;
-  $('npc-open').disabled=!ready||this.busy||!!pending||!!this.flow.uncertain||((window.petUI?.busy||window.petReviveUI?.busy)||this.world?.skill_operation?.status==='pending')||!canOpen;
+  $('npc-open').disabled=!ready||this.busy||!!pending||!!this.flow.uncertain||((window.petUI?.busy||(window.petReviveUI?.busy||window.starterRewardUI?.busy))||this.world?.skill_operation?.status==='pending')||!canOpen;
   $('npc-list').disabled=!ready||this.busy||!!pending;
   $('npc-coverage').textContent=npc&&!canOpen?'此NPC服务尚未接入。':'当前开放已确认的对话；未完成核验的选项暂不可选。';
   $('npc-dialog').hidden=!d&&!pending;
@@ -82,8 +87,8 @@ class NpcUI {
   $('npc-close').disabled=!ready||this.busy||!(d||pending)||!!pending?.closed;
   const options=(d?.options||[]).map(option=>{
    const b=document.createElement('button');b.type='button';b.style.whiteSpace='pre-wrap';paintText(b,option.text,option.text_encoding_valid);
-   const allowed=(this.capabilities[d.resource]?.choices||[]).includes(option.id)&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
-   b.disabled=!ready||this.busy||!!pending||((window.petUI?.busy||window.petReviveUI?.busy)||this.world?.skill_operation?.status==='pending')||!allowed;b.dataset.choice=option.id;
+   const allowed=((this.capabilities[d.resource]?.choices||[]).includes(option.id)||d.resource===383&&option.id===2&&window.starterRewardUI?.canPreview(d))&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
+   b.disabled=!ready||this.busy||!!pending||((window.petUI?.busy||(window.petReviveUI?.busy||window.starterRewardUI?.busy))||this.world?.skill_operation?.status==='pending')||!allowed;b.dataset.choice=option.id;
    if(!allowed)b.title='此选项的结果尚未完成核验';b.onclick=()=>this.run(()=>this.select(option));return b;
   });$('npc-options').replaceChildren(...options);
  }

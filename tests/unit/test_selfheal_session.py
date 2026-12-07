@@ -60,7 +60,7 @@ class SelfHealSessionTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve()
         for module, name in ((bridge, 'RUNTIME'), (standalone, 'RUNTIME'),
                              (standalone, 'WEB')):
             patcher = patch.object(module, name, self.root)

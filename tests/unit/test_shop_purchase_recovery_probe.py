@@ -13,6 +13,7 @@ import unittest
 from unittest.mock import patch
 
 import bridge
+import standalone
 from shop_catalog_session import ShopCatalogSession
 
 SPEC = importlib.util.spec_from_file_location(
@@ -80,10 +81,11 @@ class RecoveryProbeTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.output = Path(self.tmp.name)
-        runtime = patch.object(bridge, 'RUNTIME', self.output)
-        runtime.start()
-        self.addCleanup(runtime.stop)
+        self.output = Path(self.tmp.name).resolve()
+        for module in (bridge, standalone):
+            runtime = patch.object(module, 'RUNTIME', self.output)
+            runtime.start()
+            self.addCleanup(runtime.stop)
         network = patch.object(socket, 'socket', side_effect=AssertionError('Network forbidden'))
         network.start()
         self.addCleanup(network.stop)
@@ -410,7 +412,8 @@ class BaselineTests(unittest.TestCase):
 
     def test_saved_report_must_fingerprint_exact_live_evidence(self):
         with tempfile.TemporaryDirectory() as folder:
-            live_path, saved_path = Path(folder)/'live.json', Path(folder)/'save.json'
+            root = Path(folder).resolve()
+            live_path, saved_path = root/'live.json', root/'save.json'
             a, b = baseline_reports()
             live_path.write_text(json.dumps(a))
             b['source_sha256_start'] = b['source_sha256_end'] = {str(live_path): probe.digest(live_path)}
