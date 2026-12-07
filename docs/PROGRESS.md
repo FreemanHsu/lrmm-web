@@ -279,3 +279,5 @@ T308-01被动重登失败在login：首管理服拒绝码0，自动retry选角�
 T307已主审集成为33efd2a：root94unit、5原资源测试/50.139秒及70对象420实际world绘制通过；68原像素与2固定no-write严格分开，原四图8产物不变，五图未加入正式MAPS。主库证据evidence/t307-root-verification。最新默认2555 Python/62.544秒OK及全部配置JS输出完整，无资源跳过；T311独审8项与T309原20项root复跑通过，仅纯比较模型。T314鲜明标记新进程恢复入口、T315正常离线Chrome专项进行中，真实角色连接仍离线25/retry3。
 
 T315主库root01独立Chrome正常world验证通过：五图53场景/70目标派发、68atlas原RGBA、33普通canvas像素+15全canvas无写入、66实际响应SHA与109输入/9源码稳定；4截图已目视，证据evidence/t315-map-initial-reference-root01。未注册正式MAPS、不包含Windows/实服或其它缺帧机制。
+
+T308-02于ccb2f2c新自有进程实际通过：fresh26→online27→offline28/close27，retry0；三POST login/select/logout、六宠完整120B与T304after和其余资产相同，原reward receipt/operation不变。root298源/129Git blobs/64loaded/54响应重新核验，证据evidence/t308-pet-pocket-swap-reentry-live-02。原T308-01失败及T312关闭桥接保留，本轮不宣称auth0根因解决；后续交换SQL观察仍待。

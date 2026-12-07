@@ -7,8 +7,8 @@
 - 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，无remote/适用AGENTS。最新已提交3fec7bd（T315主库Chrome验收）、33f9960（T307原资源及T311模型审查）、33efd2a（T307实现）、185d7fd（失败重登/关闭桥接）、cb128af（T308/T309工具）。未提交文件必须以Git事实核对，不覆盖。
 - T314三个代码/测试/任务文件已暂存，源自隔离f6334a8；var日志留本机并排除Git。root45项/1.488秒与128历史blobs通过，T316独审已主审、19纯unit+1历史assets通过，尚未用于真实登录。
 - root持唯一实服/SQL/console/进程/共享cache操作权；未给任何agent实际角色操作权。不得重跑T186创建、T193首次入图、T248首领奖励、T292空槽移动、T304交换、T312关闭。
-- 当前自有网关PID83716/父83710/session46143，cwd主库；loaded f002a6ab63fdd096348f9d1b01b50c610f0ff525（64 gateway文件）。主库静态renderer已更新；不能混淆运行进程与工作树commit。
-- 最新root只读复核见var/t314-root-before-restart-01.json：offline25/retry3/worldnull/selectionnull，close24 complete ordered roles login+manager，零Zone；原reward operation未变。进程/cwd及18800归属已再核，四SSH回环端口属于自有83715。没有游戏或console会话；未重启。
+- 当前自有网关PID5061/父5054/session76513，cwd主库；loaded ccb2f2c21d13cdfa33b93c6b254b965837dad84b（64 gateway文件）。旧PID83716/session46143已正常退出130，五端口证实释放后启动。主库静态renderer已更新；不能混淆运行进程与工作树commit。
+- 最新root只读复核见evidence/t308-pet-pocket-swap-reentry-live-02/after-closed.json：offline28/retry0/worldnull/selectionnull，close27 complete ordered roles login+manager+zone；原reward operation未变。进程/cwd及18800归属已核，四SSH回环端口属于自有5059。没有游戏或console会话。
 - 入口 http://127.0.0.1:18800 ，启动 `LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`。配置和缓存可用，仅回环服务；不能停未知进程或争抢端口。
 
 ## 当前角色与重要资产
@@ -50,3 +50,7 @@
 ## 授权边界
 
 本地开发、解析、离线测试和普通移动/切图/战斗/拾取、自有连接恢复已授权。不得删重置角色/存档、消费重要或不明价值资产、改DB/规则/概率、GM、共享中断、无关玩家交互、付费或对外发布。凭据仅既有helper内存使用，不进stdout/argv/报告/截图；不重读T102旧system.dat。任何子任务交付均待主验收，未验证项继续保留。
+
+## 最新实际T308-02（优先于上方准备状态）
+
+冻结工具/loaded均ccb2f2c21d13cdfa33b93c6b254b965837dad84b；新进程实际fresh offline26/closeNone/Zone0，独立fresh-before真实watermark归档；仅login/select/logout三POST，online27，正常offline28/close27/retry0。全部六宠120B与T304after、其他资产严格一致，仅三个会话字段归一，原receipt/operation不变。root298源/129当前Git blobs/64loaded/54实际静态body与比较器重新复核通过。报告evidence/t308-pet-pocket-swap-reentry-live-02/report.json SHA2b4f27217198bd70da49a48ce7820a6bb0624fa95c5a45bd5b74ac5b3f1a6def。原01失败保留；本次不证明原auth0根因解决。交换后SQL仍待，T310正在钉真实新报告，不重复重登或交换。
