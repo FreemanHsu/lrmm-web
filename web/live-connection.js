@@ -28,10 +28,16 @@ function ownerRoster(pets,motion){
  if(active.size)ownerError();
 }
 class LiveConnection {
- constructor(onState,onUpdate,onStatus,onEvent=()=>{}){Object.assign(this,{onState,onUpdate,onStatus,onEvent,source:null,ready:false,metrics:[],lastId:0,generation:0,offset:0,pending:new Set(),received:[],motion:new Map(),ownerRevision:null,ownerPets:{},epoch:0,slots:[],queue:Promise.resolve()})}
+ constructor(onState,onUpdate,onStatus,onEvent=()=>{}){Object.assign(this,{onState,onUpdate,onStatus,onEvent,source:null,ready:false,metrics:[],lastId:0,generation:0,offset:0,pending:new Set(),received:[],motion:new Map(),ownerRevision:null,ownerPets:{},epoch:0,slots:[],queue:Promise.resolve()});this.collision=root.MapCollision&&root.MAP_WORLDS?new root.MapCollision.Store(root.MAP_WORLDS):null}
  bridgeNow(){return performance.now()+this.offset}
  async get(path){const begin=performance.now(),r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error('本机协议网关不可用');const data=await r.json();if(data.bridge_ms)this.offset=data.bridge_ms-(begin+performance.now())/2;return data}
  async post(path,data){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Bridge-Token':this.token},body:JSON.stringify(data)});const value=await r.json();if(!r.ok){const error=Error(value.error||'协议网关拒绝请求');error.serverRejected=true;throw error}return value}
+ collisionCheck(check){
+  try{return check()}catch(error){
+   this.ready=false;this.pending.clear();if(this.collision)this.collision.status='invalid';
+   this.onEvent({type:'phase',phase:'failed'});this.onStatus(error.message);throw error;
+  }
+ }
  async sync(state,generation,valid=()=>true){
   if(generation!==this.generation||!valid())return;
   // A snapshot is the baseline for owner deltas. Validate before changing even
@@ -44,6 +50,7 @@ class LiveConnection {
    ownerRoster(state.world.pets,new Map(latest.map(u=>[u.slot,u])));
    ownerPets=copy(state.world.pets);latest=copy(latest);
   }
+  if(this.collisionCheck(()=>this.collision?.snapshot(state))===false)return;
   this.mode=state.mode||'legacy';this.epoch=state.epoch||0;this.ready=false;this.pending.clear();this.metrics=state.metrics;this.received=[];
   this.ownerRevision=ownerRevision;this.ownerPets=ownerPets;
   this.slots=latest.map(u=>u.slot).sort((a,b)=>a-b);
@@ -54,8 +61,10 @@ class LiveConnection {
   this.onEvent({type:'phase',phase:state.phase||(state.ready?'online':'offline'),state});
   if(state.ready){
    if(!this.clockAnchor)throw Error('缺少服务器时钟同步');
-   await this.onState(state,()=>generation===this.generation&&valid());
-   if(generation!==this.generation||!valid())return;
+   const collisionContext=this.collision?.context;
+   const current=()=>generation===this.generation&&valid()&&this.collision?.context===collisionContext&&this.collision?.status!=='invalid';
+   await this.onState(state,current);
+   if(!current())return;
    this.ready=true;this.onEvent({type:'ready'});this.onStatus(this.mode==='standalone'?'独立登录成功 · 原客户端无需运行':'已连接旧版会话桥接');
   }else this.onStatus(phaseNames[state.phase]||'等待原客户端校准');
  }
@@ -97,11 +106,16 @@ class LiveConnection {
     }
    },generation);
   };
-  source.onmessage=e=>{if(generation!==this.generation)return;const value=JSON.parse(e.data),version=revision;const valid=()=>generation===this.generation&&version===revision;if(!initialized)buffer.push(value);else this.enqueue(()=>this.event(value,generation,valid),generation)};
-  source.onerror=()=>{if(generation!==this.generation)return;revision++;initialized=false;buffer=[];this.ready=false;this.pending.clear();this.onEvent({type:'phase',phase:'reconnecting'});this.onStatus('页面连接中断，暂停移动；恢复后重新同步')};
+  source.onmessage=e=>{if(generation!==this.generation||source!==this.source)return;const value=JSON.parse(e.data),version=revision;const valid=()=>generation===this.generation&&version===revision&&source===this.source;if(!initialized)buffer.push(value);else this.enqueue(()=>this.event(value,generation,valid),generation)};
+  source.onerror=()=>{if(generation!==this.generation||source!==this.source)return;revision++;initialized=false;buffer=[];this.ready=false;this.pending.clear();this.onEvent({type:'phase',phase:'reconnecting'});this.onStatus('页面连接中断，暂停移动；恢复后重新同步')};
  }
  async event(e,generation=this.generation,valid=()=>true){
   if(generation!==this.generation||!valid())return;
+  if(e.type==='map_collision'){
+   if(e.id<=this.lastId||e.epoch!==this.epoch)return;
+   if(this.collisionCheck(()=>this.collision?.event(e.collision,e.epoch))){this.lastId=e.id;if(this.ready)this.onEvent(e)}
+   return;
+  }
   if(e.type==='owner_pets'){
    if(e.id<=this.lastId||!this.ready||e.epoch!==this.epoch||this.ownerRevision===null)return;
    if(!integer(e.revision,0))ownerError();
@@ -148,10 +162,10 @@ class LiveConnection {
   }
   if(e.type==='snapshot'){await this.sync(e.state,generation,valid);return}
   if(e.type==='phase'){
-   this.epoch=e.epoch;if(e.phase!=='online'){this.ready=false;this.pending.clear();this.motion.clear()}
+   this.epoch=e.epoch;if(e.phase!=='online'){this.collision?.clear();this.ready=false;this.pending.clear();this.motion.clear()}
    this.onEvent(e);this.onStatus(phaseNames[e.phase]||e.phase);return;
   }
-  if(e.type==='connection'&&e.status==='closed'){this.ready=false;this.pending.clear();this.onEvent({type:'phase',phase:'offline'});this.onStatus('原客户端已断线');return}
+  if(e.type==='connection'&&e.status==='closed'){this.collision?.clear();this.ready=false;this.pending.clear();this.onEvent({type:'phase',phase:'offline'});this.onStatus('原客户端已断线');return}
   if(e.type==='wire_update'&&e.slot===0&&Number.isFinite(e.rtt_ms)){
    this.metrics.push({request_id:e.request_id,rtt_ms:e.rtt_ms,received_ms:e.received_ms,server_tick:e.deadline});this.metrics=this.metrics.slice(-40);
   }
@@ -202,7 +216,7 @@ class LiveConnection {
  }
  refresh(){this.close();this.onEvent({type:'phase',phase:'reconnecting'});this.onStatus('正在重新读取权威状态；不会重发游戏操作');this.openEvents(this.generation)}
  async fault(ms=1500){return this.post('/api/fault',{outage_ms:ms})}
- close(){clearTimeout(this.reconnectTimer);this.generation++;this.source?.close();this.source=null;this.ready=false;this.pending.clear();this.motion.clear();this.ownerRevision=null;this.ownerPets={};this.queue=Promise.resolve()}
+ close(){clearTimeout(this.reconnectTimer);this.generation++;this.source?.close();this.source=null;this.ready=false;this.pending.clear();this.motion.clear();this.ownerRevision=null;this.ownerPets={};this.collision?.clear();this.queue=Promise.resolve()}
 }
 root.LiveConnection=LiveConnection;
 })(window);

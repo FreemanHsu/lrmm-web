@@ -58,7 +58,7 @@ async function hydrateLive(state,valid=()=>true){
  el('appearance-status').textContent=avatar.reason+(effects.reason?'；'+effects.reason:'');
  el('login-notice').textContent=state.transport?.manager_login_result===2?'登录记录已切换至本次会话。':'';
  liveWorld=state.world||null;healContext=liveWorld?{world:liveWorld,epoch:state.epoch,generation:live.generation}:null;selfHeal.reset(healContext);healSnapshotTerminal=liveWorld?.skill_operation?.status!=='pending'?liveWorld?.skill_operation?.request_id:null;el('travel-status').textContent=id!=='057'?'已进入'+data.label+'；坐标、宠物与周边实体来自服务器。':'可步行到瞬移能手旁，读取真实对话后选择布迈雪地。';el('live-delay').value=String(state.delay_ms);
- nav.setNpcBlocks(liveWorld?.npc_block_centers||[]);
+ applyMapCollision();
  el('session-status').textContent=liveWorld?`${liveWorld.player.name} · Lv.${liveWorld.player.level} · 地图 ${id} · 会话第 ${state.epoch} 代 · 入图时钟已同步`:'';
  const updates=[...state.latest].sort((a,b)=>a.slot-b.slot),point=a=>({x:a[0],y:a[1]});
  replay=null;accumulator=0;paused=false;last=null;marker=null;
@@ -66,6 +66,14 @@ async function hydrateLive(state,valid=()=>true){
  for(const [index,u] of updates.entries()){const a=[sim.player,...sim.pets][index];a.serverSlot=u.slot;a.generation=u.generation;a.motionRevision=u.motion_revision??0;a.cell=point(u.cell);a.history=[{...a.cell},{...a.cell},{...a.cell}];a.pos=N.gridToWorld(a.cell.x,a.cell.y);a.target={...a.cell};a.budget=a.storedBudget=u.budget;a.deadline=u.deadline;sim.plan(a,point(u.target));for(let t=0;t<Math.min(300000,Math.max(0,live.bridgeNow()-u.received_ms));t+=25)sim.move(a)}
  remoteActors.clear();for(const e of Object.values(liveWorld?.entities||{}))upsertRemote(e);
  sim.serverClock=()=>live.serverNow();sim.catchupEnabled=el('catchup').checked;followCamera=true;liveUI(true);window.gameplay?.sync(liveWorld);window.npcUI?.sync(state);window.shopUI?.sync(state);window.petReviveUI?.sync(state);window.inventoryTransferUI?.sync(state);window.petUI?.sync(state);window.starterRewardUI?.sync(state);render();
+}
+function applyMapCollision(replan=false){
+ const current=live.collision?.current;
+ if(current){
+  nav.replaceCollision(current.flags);meta=new DataView(current.metadata.slice().buffer);
+  if(liveWorld)liveWorld.map_collision={...current.projection};
+  if(replan){sim.collisionChanged();for(const remote of remoteActors.values())remote.collisionChanged();el('status').textContent='地图通行情况已更新，正在按服务器目标继续移动'}
+ }else{nav.clearCollision();nav.setNpcBlocks(liveWorld?.npc_block_centers||[]);meta=new DataView(decode(data.metadata_b64).buffer)}
 }
 function liveUpdate(u){
  if(!liveMode)return;
@@ -135,6 +143,7 @@ function liveEvent(e){
  }
 
  else if(e.type==='entity'&&liveWorld)upsertRemote(e.entity);
+ else if(e.type==='map_collision'&&liveWorld)applyMapCollision(true);
  else if(e.type==='npc_blocks'&&liveWorld){liveWorld.npc_block_centers=e.centers;nav.setNpcBlocks(e.centers)}
  else if(e.type==='entity_removed'&&liveWorld){delete liveWorld.entities[e.key];remoteActors.delete(e.key)}
  window.npcUI?.event(e);window.shopUI?.event(e);window.petReviveUI?.event(e);window.petUI?.event(e);window.gameplay?.paint();
@@ -144,7 +153,7 @@ live=new window.LiveConnection(hydrateLive,liveUpdate,networkStatus,liveEvent);
 // A BFCache return restores JavaScript objects, but must re-read server state.
 window.addEventListener('pageshow',e=>{if(e.persisted&&liveMode)live.refresh()});
 el('live-connect').onclick=async()=>{try{if(location.protocol!=='http:')throw Error('请通过本机协议网关的 HTTP 地址打开后连接');el('planner').value='native';await live.connect()}catch(e){networkStatus(e.message)}};
-async function disconnectOnline(selection=null){if(await live.disconnect(selection)===false)return;el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;selfHeal.reset(null);liveUI(false);liveWorld=null;nav.setNpcBlocks([]);window.gameplay?.clear();window.npcUI?.clear();window.shopUI?.clear();window.petReviveUI?.clear();window.inventoryTransferUI?.clear();window.petUI?.clear();window.starterRewardUI?.clear();paused=false;reset();el('session-status').textContent='';el('live-fault').disabled=true;networkStatus('已退出在线预览并释放独立游戏会话')}
+async function disconnectOnline(selection=null){if(await live.disconnect(selection)===false)return;el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;selfHeal.reset(null);liveUI(false);liveWorld=null;nav.clearCollision();nav.setNpcBlocks([]);meta=new DataView(decode(data.metadata_b64).buffer);window.gameplay?.clear();window.npcUI?.clear();window.shopUI?.clear();window.petReviveUI?.clear();window.inventoryTransferUI?.clear();window.petUI?.clear();window.starterRewardUI?.clear();paused=false;reset();el('session-status').textContent='';el('live-fault').disabled=true;networkStatus('已退出在线预览并释放独立游戏会话')}
 el('live-disconnect').onclick=()=>disconnectOnline().catch(e=>networkStatus('下线尚未确认：'+e.message));
 window.characterSelectionUI=new window.CharacterSelectionUI({container:el('character-selection'),
  onSelect:body=>{if(body.epoch!==live.epoch||live.ready)throw Error('角色列表已变化，请刷新状态');return live.post('/api/characters/select',body)},
@@ -254,11 +263,14 @@ function command(cell){
   if(window.inventoryTransferUI?.locked()){el('status').textContent='请等待拆分或合并结果同步';return {status:'pending',path:[]}}
   if(liveWorld?.skill_operation?.status==='pending'){el('status').textContent='请等待治愈术结果同步';return {status:'pending',path:[]}}
   if(!live.ready){el('status').textContent='连接未就绪，等待重新入图';return {status:'offline',path:[]}}
+  if(live.collision?.status!=='active'&&data.region_metadata!==undefined){el('status').textContent='地图通行状态尚未同步，请同步当前连接';return {status:'unsynced',path:[]}}
   const p=sim.player,start=p.segment?p.route[0]:p.cell,r=sim.find(start,cell);
   if(r.status==='blocked'||r.status==='unreachable'){el('status').textContent='该目标不可通行';return r}
   const prior=[...p.history].reverse().concat(r.path.slice(0,-1)).reverse(),targets=[cell,...sim.pets.map(a=>prior[Math.min(a.serverSlot-1,prior.length-1)])];
   marker={...cell,valid:r.status==='ok'};
-  live.move(targets.map(p=>[p.x,p.y])).then(()=>{el('status').textContent='移动请求已发送，等待真实服务器确认'}).catch(e=>{el('status').textContent=e.message});return r;
+  const epoch=live.epoch,generation=live.generation,world=liveWorld;
+  const current=()=>live.epoch===epoch&&live.generation===generation&&liveWorld===world;
+  live.move(targets.map(p=>[p.x,p.y])).then(()=>{if(current())el('status').textContent='移动请求已发送，等待真实服务器确认'}).catch(e=>{if(current())el('status').textContent=e.message});return r;
  }
  if(replay)sim.updates=[];replay=null;const r=sim.command(cell);marker={...cell,valid:r.status==='ok'};el('status').textContent=r.status==='ok'?`已请求 ${r.path.length-1} 段路线 · ${sim.planner==='native'?'原版逐格选路':'A* 对照'} · 宠物更新偏移 ${sim.petDelay} ms（模拟）`:r.status==='stalled'?`原版选路在 ${r.path.length-1} 格后停止，无法继续接近目标。`:r.status==='blocked'?'该格子不可通行，保留当前路线。':'目标与当前位置不连通，保留当前路线。';return r}
 async function playReplay(index){
@@ -276,7 +288,7 @@ el('replay').onclick=()=>playReplay(Number(el('replay-case').value)).catch(conso
 
 function pointer(e){const rect=canvas.getBoundingClientRect();return {x:(e.clientX-rect.left)*canvas.width/rect.width,y:(e.clientY-rect.top)*canvas.height/rect.height}}
 canvas.addEventListener('pointerdown',e=>{travelGeneration++;const p=pointer(e);dragging={start:p,camera:{...camera},moved:false};canvas.setPointerCapture(e.pointerId)});
-canvas.addEventListener('pointermove',e=>{const p=pointer(e);if(dragging){const dx=p.x-dragging.start.x,dy=p.y-dragging.start.y;if(Math.hypot(dx,dy)>6)dragging.moved=true;if(dragging.moved){followCamera=false;camera.x=dragging.camera.x-dx;camera.y=dragging.camera.y-dy}}hover=N.worldToGrid(p.x+camera.x,p.y+camera.y);const inside=hover.x>=0&&hover.x<data.width&&hover.y>=0&&hover.y<data.height;el('hover').textContent=inside?`格子 (${hover.x}, ${hover.y}) · flag ${nav.flags[nav.id(hover)]} · metadata ${meta.getUint16(nav.id(hover)*2,true)} · ${nav.walkable(hover)?'可通行':'阻挡'}`:'地图边界之外'});
+canvas.addEventListener('pointermove',e=>{const p=pointer(e);if(dragging){const dx=p.x-dragging.start.x,dy=p.y-dragging.start.y;if(Math.hypot(dx,dy)>6)dragging.moved=true;if(dragging.moved){followCamera=false;camera.x=dragging.camera.x-dx;camera.y=dragging.camera.y-dy}}hover=N.worldToGrid(p.x+camera.x,p.y+camera.y);const inside=hover.x>=0&&hover.x<data.width&&hover.y>=0&&hover.y<data.height;el('hover').textContent=inside?`格子 (${hover.x}, ${hover.y}) · ${liveMode&&!live.ready?'通行情况尚未同步':nav.walkable(hover)?'可通行':'此处受阻'}`:'地图边界之外'});
 canvas.addEventListener('pointerup',e=>{if(dragging&&!dragging.moved){const p=pointer(e);if(!window.npcUI?.pickAt(p.x+camera.x,p.y+camera.y)&&!window.gameplay?.pickAt(p.x+camera.x,p.y+camera.y))command(N.worldToGrid(p.x+camera.x,p.y+camera.y))}dragging=null});
 canvas.addEventListener('pointercancel',()=>{dragging=null});canvas.addEventListener('pointerleave',()=>{hover=null});
 el('reset').onclick=()=>reset();el('pause').onclick=()=>{paused=!paused;accumulator=0;el('pause').textContent=paused?'继续':'暂停'};el('center').onclick=()=>{followCamera=true};

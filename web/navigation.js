@@ -27,7 +27,13 @@ function nativeSort(a,lo=0,hi=a.length-1){
 }
 class Navigation {
  constructor(width,height,flags){this.width=width;this.height=height;this.baseFlags=Uint8Array.from(flags);this.flags=Uint8Array.from(flags)}
+ replaceCollision(flags){
+  if(!(flags instanceof Uint8Array)||flags.length!==this.width*this.height)throw Error('Invalid collision grid');
+  this.flags=Uint8Array.from(flags);this.collisionActive=true;
+ }
+ clearCollision(){this.collisionActive=false;this.flags=Uint8Array.from(this.baseFlags)}
  setNpcBlocks(centers){
+  if(this.collisionActive)return;
   this.flags.set(this.baseFlags);
   for(const [cx,cy] of centers){
    if(!Number.isInteger(cx)||!Number.isInteger(cy)||cx<0||cy<0||cx>=this.width||cy>=this.height)throw Error('Invalid NPC placement');
@@ -98,6 +104,14 @@ class Simulation {
   const result=this.find(start,target);
   if(result.status==='ok'||result.status==='stalled'){a.route=(a.segment?[start]:[]).concat(result.path.slice(1));a.target={...target}}
   return result;
+ }
+ collisionChanged(){
+  // Replan only already-authoritative targets; never create another request.
+  for(const a of [this.player,...this.pets]){
+   const edge=a.segment,start=edge||a.cell,result=this.find(start,a.target);
+   a.route=(edge?[edge]:[]).concat(['ok','stalled'].includes(result.status)?result.path.slice(1):[]);
+   if(!a.route.length){a.action=0;a.carry=0}
+  }
  }
  queueUpdate(slot,target,{delay=0,budget=this.player.budget,cell=null,deadline=null}={}){
   this.updates.push({slot,target:{...target},at:this.time+delay,budget,cell,deadline});this.updates.sort((a,b)=>a.at-b.at);
