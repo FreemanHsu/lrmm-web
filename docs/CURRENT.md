@@ -40,3 +40,5 @@
 **T403里程碑已清t400/t401/t402/t405四工作树及临时本地分支**，原提交与集成cherry完整补丁等价、所有执行者已停、无未提交/独有成果，T405六份var材料先归档，bundle已verify。保留main/current，无其他工作树。[清理证据](evidence/t403-worktree-cleanup.json)，bundle var/milestone-archives/t403/accepted-growth-task-branches.bundle。附件已解除。以后每里程碑同样先归档、核等价与归属再清理，不等完整项目结束。
 
 T409原件full-source root复核通过，48/47单项flag0/46双证与封顶裁减契约已收束，准备T411纯模型。T410在独立worktree t410（basefc7db70）实现root-only新slot2/1707120702正常创建/同Manager首入工具；先核fresh02空槽及既有两角色不变，正常模板4×4+5以5次DOM点分得到6/5/5/5，不修改旧角色。尚未执行创建。130新手出生将绕开既有专用角色无返130普通路的具体前件，不重新调查区域。
+
+当前活跃实现：T410工作树/分支codex/t410-new-growth-hero，basefc7db70，仅新建root-only创建工具/定向unit/任务单；T411工作树/分支codex/t411-skill-allocation-intent，baseb479ee7，仅新gateway/skill_allocation.py及定向unit/任务单。两树均已attach。T409研究已停且root full-source通过；无其他游戏执行者。T407租约已释放，运行仍offline58/close57/PID89801 loaded04ecb1d，不因新文档提交改变loaded。
