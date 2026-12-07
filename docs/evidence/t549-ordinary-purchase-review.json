@@ -1,0 +1,147 @@
+{
+  "task": "T549",
+  "date": "2026-12-08",
+  "decision": "accept_current_production_scope",
+  "blocking_findings": [],
+  "production_changes_required": [],
+  "source_commit_reported_by_root": "282988b",
+  "commit_not_independently_read_reason": "Git operations forbidden for reviewer",
+  "integration_provenance": {
+    "T543": [
+      "25192ec",
+      "901b363"
+    ],
+    "T544": [
+      "795f1e4",
+      "48936ce"
+    ]
+  },
+  "source_sha256_at_review_completion": {
+    "gateway/shop.py": "2ff9f36efb4835e74d662d657b21d45d90af976f5d71a6d4df2700a25a3768c8",
+    "gateway/shop_purchase.py": "a6767421053f745a3663553f5479fbc592db90b68a6a146f2b2877dc4783df75",
+    "gateway/shop_purchase_profile.py": "f03c3661a4edaca7a47f3109f1d873de97d2138e0981464b305c370d8d89bcc3",
+    "gateway/shop_purchase_session.py": "1e5384164712d00b0f1503536f0a537e3270b4e1f49231554a4d13e1eb422ba8",
+    "gateway/shop_session.py": "c58272191937afe2259c66033ee80de3e447948c6ef86fbd2739cf1f049cd774",
+    "gateway/shop_catalog_session.py": "8853101dd76fd643fe1a90c535c89a739acce6740f3a2728cef41bcae8273886",
+    "gateway/standalone.py": "6d9fa58b0bd99e8ff494e27cc226ab980dd1aca4912d117c5e86b15c5b631939",
+    "gateway/client.py": "f7ae440351626c28370d63be81b7684b4b047380db62fd3cd42b19d7a640d114",
+    "web/shop-ui.js": "bed8e735bcf45fd502775b7f945629f7a205a4a373aa6099f86cf5740ab2caca",
+    "tests/unit/test_ordinary_purchase.py": "39c0c5d0bfdbffc5ba87dc10784d3ca3bc623aae04b5d7aa17254efd3d95c96e",
+    "tests/unit/test_ordinary_purchase_session.py": "dc972084318e060658792af0c6d3ea621bc171e26b8ddf178ec94189e02b069b",
+    "tests/unit/test_shop_purchase_profile.py": "0bf823b0c0a229bd3b6879b4dbec601618f3e8581e4f82b3331f8d316235db37",
+    "tests/unit/test_shop_purchase.py": "73123efe3f213d61e0ba8a8ab40da6d29a5d06967e81c5961a3d3fad53ec462e",
+    "tests/unit/test_shop.py": "531d4615cdc394b3524ab313f47d64bd4554c356c814f7269dc2658a1b86442c",
+    "tests/unit/test_shop_purchase_session.py": "fc5dfadd98b2610eb8ee55f33955a9b60d8bbb696893315ac727604e5bd13c09",
+    "tests/unit/test_shop_purchase_recovery_probe.py": "a6c0b2dcdb33ab70b492601f85d325abab77a7717141163d431150c93b8b1604",
+    "tests/unit/test_shop_sale_session.py": "1e505a4036770850c8b8525c43d8c5ab554f00b3aea9e07b06dea12d67491a28",
+    "tests/unit/test_gameplay.py": "c8de1f7fc31425cb1dae8c6853cc3bbb9f8fd660d1c1bedde0b991d94b958939",
+    "tests/fixtures/transition-entry-fixture.json": "9b192ebc74e1170fdf9e6636de2db47b38c0617c94200c9655f16c80904ac919",
+    "tests/js/test_shop_ui.js": "7c4a55b3052f8bcf461f28ee882b1126a038e1d3f951161b8fbca2accdf7a68c",
+    "tests/browser/test_shop_purchase_recovery.py": "bb3c1f238325b4ae09161ab3ae459aa7b614a905dc0ca4155d30c822e0d357a8",
+    "docs/CONTRACTS.md": "914564c19dc58d528e42c47c32495b5028b34a37e0617706a4e8bffc57008400",
+    "docs/research/ordinary-purchase-contract.md": "4c4812751f98fe74209ef2dd04d5c323571a01de5f7be925e533e80dc40dfe22",
+    "docs/evidence/t092-shop806-context.json": "0537dac45e40b823fc9eb8dbf0f44a53b41c52dc0d236168dc68a035c27a8bdb",
+    "docs/evidence/t490-storage-stack-source.json": "550279fdd1e0be177766d22cc0507d0ae20f1add177e97d26fdbf7a9b1d741a2"
+  },
+  "tests": [
+    {
+      "command": "python3 -B -m unittest discover -s tests/unit -p 'test_ordinary_purchase.py'",
+      "passed": 23,
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -B -m unittest discover -s tests/unit -p 'test_shop_purchase_profile.py'",
+      "passed": 5,
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -B -m unittest discover -s tests/unit -p 'test_shop_purchase.py'",
+      "passed": 27,
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -B -m unittest discover -s tests/unit -p 'test_shop.py'",
+      "passed": 19,
+      "exit_code": 0
+    },
+    {
+      "command": "node tests/js/test_shop_ui.js",
+      "passed_behavior_groups": 47,
+      "exit_code": 0
+    }
+  ],
+  "in_memory_checks": {
+    "passed": 13,
+    "checks": [
+      "gold_context_epoch_rejects_zero_send",
+      "gold_context_client_rejects_zero_send",
+      "gold_context_world_rejects_zero_send",
+      "current_9C_price_overrides_metadata_price",
+      "dual_evidence_and_exact_intent_no_replay",
+      "synthetic_stack_full_bag_first_fitting_quantity3",
+      "empty_bag_wrong_slot_17_conflicts_preserving_projection",
+      "empty_bag_wrong_slot_79_conflicts_preserving_projection",
+      "old_epoch_isolates_observers_recovery",
+      "old_client_isolates_observers_recovery",
+      "old_world_isolates_observers_recovery",
+      "old_zone_isolates_observers_recovery",
+      "old_flow_isolates_observers_recovery"
+    ],
+    "reproduction_python": "import sys, asyncio, copy, struct\nsys.path[:0]=['tests/unit','gateway']\nfrom test_shop_session import Harness\nfrom shop_purchase_session import ShopPurchaseSession\nfrom shop_purchase_profile import ordinary_purchase_profile\nfrom unittest.mock import patch\nclass H(ShopPurchaseSession,Harness):\n    def __init__(self):\n        Harness.__init__(self);self.init_shop_purchase();self.skill_rx_seq=10\n        self.world['inventory']={'pocket':{},'equipment':{}}\n        self.world.update(pets_snapshot_complete=True,skills_snapshot_complete=True)\n        self.world['player']['gold']=1000;self.seen={0x68}\n        self.gold_context=(self.epoch,self.client,self.world)\n        self.shop_session.request('catalog',7,90)\n        self.observe_shop_catalog(bytes.fromhex('9c07006401')+struct.pack('<BII',2,806,7),0)\n    def set_phase(self,phase,**kw):\n        Harness.set_phase(self,phase,**kw)\n        if phase!='online':self.invalidate_shop_purchase();self.gold_context=None\n    def obj(self,q=1):\n        return dict(epoch=self.epoch,request_id='one',npc_key='5:7',expected_resource=90,revision=1,slot=0,expected=dict(kind=2,resource=806,base_price=7,tax_ratio=100,quantity=q,total=7*q,profile_id='ordinary-806-v1'))\ndef row(slot,item=806,count=1):\n    return dict(slot=slot,item=item,count=count,option=0,option_level=0,duration=0,synergy=0,synergy_level=0)\nasync def main():\n    for coordinate in ('epoch','client','world'):\n        h=H();g=list(h.gold_context)\n        if coordinate=='epoch':g[0]+=1\n        if coordinate=='client':g[1]=copy.copy(g[1])\n        if coordinate=='world':g[2]=copy.deepcopy(g[2]);assert g[2]==h.world and g[2] is not h.world\n        h.gold_context=tuple(g)\n        try:await h.buy_ordinary_shop_item(h.obj())\n        except ValueError:pass\n        else:raise AssertionError('stale gold context accepted')\n        assert not h.client.sent;h.cleanup()\n    h=H();obj=h.obj();r=await h.buy_ordinary_shop_item(obj)\n    assert r['unit_price']==7 and r['total_price']==7 and h.client.sent==[bytes.fromhex('9d076401000100')]\n    h.world['inventory']['pocket']['0']=row(0);h.skill_rx_seq+=1;h.observe_shop_purchase_inventory(0)\n    assert h.world['shop_operation']['status']=='pending'\n    h.world['player']['gold']=993;h.skill_rx_seq+=1;h.observe_shop_purchase_gold(993)\n    assert h.world['shop_operation']['status']=='confirmed'\n    assert (await h.buy_ordinary_shop_item(obj))['status']=='confirmed' and len(h.client.sent)==1\n    changed=copy.deepcopy(obj);changed['expected']['total']=8\n    try:await h.buy_ordinary_shop_item(changed)\n    except ValueError:pass\n    else:raise AssertionError('nonexact reuse accepted')\n    h.cleanup()\n    p=ordinary_purchase_profile(806);p.update(item=3704,max_count=10,raw_max_count=10,profile_id='T549-synthetic-only')\n    with patch('shop_purchase_session.ordinary_purchase_profile',return_value=p):\n        h=H();h.shop_session.catalog['items'][0]['resource']=3704\n        h.world['inventory']['pocket']={str(i):row(i,123) for i in range(80)}\n        h.world['inventory']['pocket']['0']=row(0,3704,9);h.world['inventory']['pocket']['4']=row(4,3704,7)\n        obj=h.obj(3);obj['expected'].update(resource=3704,profile_id=p['profile_id'])\n        await h.buy_ordinary_shop_item(obj)\n        assert h.client.sent==[bytes.fromhex('9d076401000300')]\n        h.world['inventory']['pocket']['4']['count']=10;h.skill_rx_seq+=1;h.observe_shop_purchase_inventory(4)\n        h.skill_rx_seq+=1;h.observe_shop_purchase_gold(979)\n        assert h.world['shop_operation']['status']=='confirmed' and h.world['shop_operation']['slot']==4\n        h.cleanup()\n    for bad in (17,79):\n        h=H();await h.buy_ordinary_shop_item(h.obj());h.world['inventory']['pocket'][str(bad)]=row(bad)\n        h.skill_rx_seq+=1;h.observe_shop_purchase_inventory(bad)\n        assert h.last_shop_operation['status']=='conflict' and h.client.aborts==1\n        assert h.world['inventory']['pocket'][str(bad)]==row(bad) and len(h.client.sent)==1\n        h.cleanup()\n    for coordinate in ('epoch','client','world','zone','flow'):\n        h=H();await h.buy_ordinary_shop_item(h.obj());old=h.shop_purchase_intent.public();oldcontext=h.shop_purchase_context\n        if coordinate=='epoch':h.epoch+=1\n        elif coordinate=='client':h.client=copy.copy(h.client)\n        elif coordinate=='world':h.world=copy.deepcopy(h.world)\n        elif coordinate=='zone':h.client.zone=copy.copy(h.client.zone)\n        else:h.shop_session=copy.deepcopy(h.shop_session)\n        h.skill_rx_seq+=1;h.observe_shop_purchase_gold(993);h.observe_shop_purchase_inventory(0);h.recover_shop_purchase(oldcontext)\n        assert h.shop_purchase_intent.public()==old and h.client.aborts==0 and len(h.client.sent)==1\n        h.cleanup()\n    print('T549 in-memory checks: 13 passed')\nasyncio.run(main())\n",
+    "reproduction_instructions": "From repository root run stored reproduction_python with python3 -B via stdin. It only reads modules and mutates in-memory harness objects; no production provider edit or network."
+  },
+  "first_empty_review": {
+    "empty_purchase_fixture": 0,
+    "recovery_fixture_occupied": "0..19",
+    "recovery_fixture_first_empty": 20,
+    "sale_entry68_slots": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      18,
+      23
+    ],
+    "sale_handoff_first_empty": 5,
+    "wrong_slots_tested": [
+      17,
+      79
+    ],
+    "wrong_slot_results": "conflict, one send, actual projection preserved, current connection recovery",
+    "native_evidence": "T490 AddMyPocketItem 080a4158–080a418f and T542 ordinary purchase contract",
+    "read_only_fixture_probe_initial_error": "ModuleNotFoundError inventory; corrected import to gameplay.inventory_entry; no fixture modification"
+  },
+  "live_claims": {
+    "production_enabled_items": [
+      806
+    ],
+    "3704": "synthetic fixture only",
+    "new_live_purchase_verified": false,
+    "real_movement_verified": false,
+    "real_partial_recovery_verified": false,
+    "persistence_verified": false,
+    "browser_run_by_this_reviewer": false,
+    "prior_806_live_evidence": "T099 reused as historical evidence only"
+  },
+  "boundaries": [
+    "No generic stack item production approval or quantity>1 live claim.",
+    "No non100 tax, zero-price, random/timed/equipment generation, multiline partial purchase approval.",
+    "No independent rerun of root default, 129 purchase or 25 sale suites.",
+    "No assertions that 85/BE are transaction IDs or SQL durable acknowledgements."
+  ],
+  "writes": [
+    "docs/tasks/T549-ordinary-purchase-review.md",
+    "docs/evidence/t549-ordinary-purchase-review.json"
+  ]
+}

@@ -35,3 +35,9 @@ T542普通单行购买合同已交两文档并主审：research/ordinary-purchas
 T543模型/codec/profile、T544数量UI已分派独立树 /Users/jun/.codex/worktrees/t543|t544/lrmm-web，base10f049d，仅离线实施；root拥有shop_purchase_session/shop_session/standalone和公共合同接线。接口见任务分派及下述合同，原806兼容不重做历史成交。
 
 最新购买接线：T54325192ec→901b363、T544795f1e4→48936ce已主审集成；root282988b新/api/shop/buy、trusted profile/原版首堆首空/完整双证、共享锁和恢复无重发。当前provider仍仅806。root默认4560项/147.529s+全部Node/资源/地图轨迹通过无跳过；T547实际Chrome离线02通过，非实服成交。T549独立复核进行中（只两新报告），T548只读3704配置driver离线准备（只三新文件），无外部操作权。T54650720d6→92e81b1目录探针集成、root15项通过，准备root唯一实际146登录/057靠近90/单9B/正常147下线，计划尚未发生。T543/T544/T546停工树保留至相应验收边界。
+
+## 最新运行更新：T546失败后offline147（取代145）
+
+实际source4ae06cd，唯一146/slot2入图，完整资产与T539一致。发送两次72、第一条75=754b5b515ce6b7d70f证起点75,91/目标81,92；第二条目标80,92没有75确认，生产5秒超时后探针禁止自动重入并正常close146/offline147/retry1、registry147ready。wrapper77470 exit1，五端口实际free，lease released，无HTTP/在线/SQL。单9B尚未发、无9D/9E/F7，背包/金币/宠物未观察到变化，角色保存坐标未知，下一新66确认，不能仍断言75,91。最新前态evidence/t546-offline-final-state.json，SHA217dcbd1a666e1be7ef83269bf42a48a0df7ae4dea0162a924c624918bf6150e；完整失败原件t546-shop90-catalog-01。错误没有当外部阻塞，下一修探针规划使用旧起点导致反向短目标的假设，并用下一入图恢复位置/继续实际目录；不改生产移动语义、不同步伪造到达。
+
+T549独立经济复核已接受当前范围、无阻断（74纯Python/47JS/13内存检查），两报告已交。T548固定3704只读22字段driver主审/root13项通过，准备在offline147执行一次查询；即使字段符合也只条件批准，目录交集/真实购买另验。
