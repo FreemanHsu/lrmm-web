@@ -34,3 +34,5 @@
 - 异常仅一次normal logout，共享预算；旧epoch/更换角色/连接拒绝清理，不关闭替换会话。已尝试logout不重发；cleanup失败保留`root_action_required`且不会报成功。
 
 离线验证：`PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m unittest discover -s tests/unit -p test_equipment_reentry_driver.py`，14项通过；最终`test_equipment*driver.py`定向组合50项通过。提供`validate_report(report)`供root离线复核成功报告及有限结论。交付后停写，root验收集成；无独立分支/worktree，不触发清理删除。
+
+Root实际01：baff88f，原failed保留。HP变化37609→37675是入图66之后125.529ms收到真实BD03；独立root-review有限接受9004重登字段，正常bag/reload未到达，见docs/evidence/t395-equipment-reentry-01/README.md。无重试或装备动作，正常offline54/close53。

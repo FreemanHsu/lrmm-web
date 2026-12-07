@@ -17,3 +17,5 @@ root先审查提交三个新文件、确认源freeze和自有PID80279/loaded2f19
 ## root运行前守卫修正
 
 首轮03151ec在首个offline sample即拒绝，queries_dispatched=0，未读取凭据/未访问console，原失败报告evidence/t394-equipment-save-01.json保留。原因是复用的transport.offline_state已裁成旧summary，丢失实际world/zone_connections/handoffs，而本工具随后要求这些实际字段；单元夹具提供了完整字段，未暴露适配问题。root改为本工具固定有界GET，在legacy summary前核实际world=null/zone0/handoffs=[]，再只返回脱敏选字段；缺字段仍拒绝，不取消守卫。新增真实GET适配测试含缺world/活跃Zone/缺handoffs反例。后续新输出执行，不覆盖01、不重发已发SQL（首轮零查询）。
+
+Root实际02：baff88f，8SELECT/18offline样本、313开始结束源SHA核验，所选字段一致，console正常退出；docs/evidence/t394-equipment-save-02.json。原01 failed不变，02为部分字段保存观察，不证明整个数据库耐久性。

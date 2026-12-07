@@ -14,8 +14,20 @@ class EntryTests(unittest.TestCase):
   self.assertEqual(s['player']['level'],200);self.assertNotEqual(s['player']['entity_id'],57)
   self.assertEqual(s['clock']['received_ms'],123)
   self.assertEqual(s['player']['color'],8569);self.assertEqual(s['player']['appearance'],17)
+  self.assertEqual(s['player']['free_points'],0)
   for n in range(len(packet)):
    with self.assertRaises((ValueError,IndexError)):map_entry(packet[:n],0)
+ def test_entry_free_points_u16_is_independent_of_adjacent_fields(self):
+  # Synthetic nonzero values distinguish the verified offset and byte order;
+  # historical zero-valued packet alone cannot establish either.
+  packet=bytearray(next(p for p in self.packets if p[0]==0x66))
+  packet[7+79:7+81]=b'\x12\x34'
+  packet[7+104:7+106]=b'\x56\x78'
+  for value in (1,0x1234,65535):
+   packet[7+97:7+99]=value.to_bytes(2,'little')
+   player=map_entry(bytes(packet),0)['player']
+   self.assertEqual(player['free_points'],value)
+   self.assertEqual(player['nickname'],0x7856)
  def test_active_and_stored_pets_are_distinct(self):
   pets=[pet_entry(p)for p in self.packets if p[0]==0x67]
   self.assertEqual(len(pets),6)
