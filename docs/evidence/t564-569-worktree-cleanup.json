@@ -1,0 +1,80 @@
+{
+  "status": "removed_four_accepted_stopped_task_worktrees_and_branches",
+  "tasks": [
+    {
+      "task": "t564",
+      "path": "/Users/jun/.codex/worktrees/t564/lrmm-web",
+      "branch": "codex/t564-quest-action-session",
+      "base": "8e61084518d764731ca4061745d30ae1eb41cc1f",
+      "commits": [
+        "86ecc33aebf6c0658243a12e293a16e58af9cfb8"
+      ],
+      "integrations": [
+        "56d345ea075c438e86aa4812a0fe42f413c3f86c"
+      ],
+      "full_binary_patch_equal": true,
+      "clean": true,
+      "ignored_only_pycache": 42,
+      "unique_var_files": 0
+    },
+    {
+      "task": "t565",
+      "path": "/Users/jun/.codex/worktrees/t565/lrmm-web",
+      "branch": "codex/t565-quest-action-ui",
+      "base": "5d8d9d6dcfcdfab79a948a101152dcda88efda47",
+      "commits": [
+        "c1f76042a7f21c07a839ef9f2f4ac1a8991cdfd3",
+        "c58c1454983d4f480e72eec07744b8e838eadba3"
+      ],
+      "integrations": [
+        "aec58b41ec561950cd26d615c718e4eb0f889b80",
+        "880e6694057c7ce88ea87b91e7cd04127eb88b3c"
+      ],
+      "full_binary_patch_equal": true,
+      "clean": true,
+      "ignored_only_pycache": 0,
+      "unique_var_files": 0
+    },
+    {
+      "task": "t568",
+      "path": "/Users/jun/.codex/worktrees/t568/lrmm-web",
+      "branch": "codex/t568-quest-browser",
+      "base": "1fcdfa0a73c35629deaa27090179692e307da75b",
+      "commits": [
+        "c9b1aaec060cb158d896875870dd14b67dcbbfb5"
+      ],
+      "integrations": [
+        "ec720014acc0e8e5a72a4e65c6bfa6b430ea2722"
+      ],
+      "full_binary_patch_equal": true,
+      "clean": true,
+      "ignored_only_pycache": 0,
+      "unique_var_files": 0
+    },
+    {
+      "task": "t569",
+      "path": "/Users/jun/.codex/worktrees/t569/lrmm-web",
+      "branch": "codex/t569-quest-live",
+      "base": "1fcdfa0a73c35629deaa27090179692e307da75b",
+      "commits": [
+        "df89005d8a90a4cb04ee8bbb06cf3018925a9cba"
+      ],
+      "integrations": [
+        "7a893dbc2def8bf9c37db9f41b53ba187ad9e86a"
+      ],
+      "full_binary_patch_equal": true,
+      "clean": true,
+      "ignored_only_pycache": 0,
+      "unique_var_files": 0
+    }
+  ],
+  "bundle": "var/milestone-archives/t564-569/accepted-task-branches.bundle",
+  "bundle_sha256": "ac9b9af5316c42bdb3482484b1d82fb7256e09213a83dbbfb31ed5cb694c56f1",
+  "bundle_verified": true,
+  "attachments_removed": true,
+  "preserved": [
+    "main",
+    "codex/1707-complete-client"
+  ],
+  "acceptance": "a10766e real task1 acceptance/refusal/refresh/recovery; full quest collection/completion remains tracked"
+}
