@@ -1,0 +1,687 @@
+{
+  "epoch": 132,
+  "entry_generation": 4,
+  "opcode": 190,
+  "received_ms": 2093962850.653041,
+  "operation": {
+    "kind": "storage_gold",
+    "request_id": "4790068c-ef5f-4eda-8a56-5186f0368686",
+    "direction": "withdraw",
+    "amount": 100,
+    "gold_before": 9000,
+    "stored_gold_before": 4200000000,
+    "expected_gold_after": 9100,
+    "expected_stored_gold_after": 4199999900,
+    "transfer_possible": true,
+    "gold_observed": true,
+    "stored_gold_observed": false,
+    "raw_result": null,
+    "status": "pending",
+    "reason": null,
+    "epoch": 132,
+    "session_id": "99e81f6d-0f25-4325-8685-45082bbcd710",
+    "generation": 1,
+    "revision": 1,
+    "npc_key": "5:15",
+    "npc_resource": 84
+  },
+  "inventory": {
+    "pocket": {
+      "0": {
+        "slot": 0,
+        "item": 8326,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 10800,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "1": {
+        "slot": 1,
+        "item": 8593,
+        "count": 99,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "2": {
+        "slot": 2,
+        "item": 8115,
+        "count": 10,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "3": {
+        "slot": 3,
+        "item": 5904,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "4": {
+        "slot": 4,
+        "item": 5905,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "5": {
+        "slot": 5,
+        "item": 5906,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "6": {
+        "slot": 6,
+        "item": 5907,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "7": {
+        "slot": 7,
+        "item": 5908,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "8": {
+        "slot": 8,
+        "item": 5908,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "9": {
+        "slot": 9,
+        "item": 5909,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "10": {
+        "slot": 10,
+        "item": 5909,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "11": {
+        "slot": 11,
+        "item": 5910,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      }
+    },
+    "equipment": {}
+  },
+  "storage": {
+    "session_id": "99e81f6d-0f25-4325-8685-45082bbcd710",
+    "generation": 1,
+    "npc_key": "5:15",
+    "resource": 84,
+    "state": {
+      "epoch": 132,
+      "generation": 1,
+      "npc_key": "5:15",
+      "resource": 84,
+      "revision": 1,
+      "complete": true,
+      "catalog": {
+        "unowned": 0,
+        "pet_capacity": 60,
+        "pets": {},
+        "item_capacity": 60,
+        "items": {},
+        "stored_gold": 4200000000
+      },
+      "item_details": {},
+      "invalid_reason": null
+    },
+    "pending": null,
+    "quote": null,
+    "uncertain": false,
+    "closed": false
+  },
+  "public": {
+    "map": "057",
+    "player": {
+      "entity_id": 22,
+      "name": "1707120702",
+      "type": 0,
+      "cell": [
+        75,
+        91
+      ],
+      "level": 6,
+      "gold": 9100,
+      "free_points": 24,
+      "nickname": 1,
+      "budget": 4,
+      "stats": [
+        0,
+        7,
+        5,
+        5,
+        5,
+        3,
+        3,
+        1,
+        5,
+        0,
+        22,
+        15,
+        22,
+        15
+      ],
+      "color": 8569,
+      "appearance": 0,
+      "guild": {
+        "id": 0,
+        "name": "",
+        "rank": 0
+      },
+      "effects": [],
+      "hp": 22,
+      "max_hp": 22
+    },
+    "inventory": {
+      "pocket": {
+        "0": {
+          "slot": 0,
+          "item": 8326,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 10800,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "1": {
+          "slot": 1,
+          "item": 8593,
+          "count": 99,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "2": {
+          "slot": 2,
+          "item": 8115,
+          "count": 10,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "3": {
+          "slot": 3,
+          "item": 5904,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "4": {
+          "slot": 4,
+          "item": 5905,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "5": {
+          "slot": 5,
+          "item": 5906,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "6": {
+          "slot": 6,
+          "item": 5907,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "7": {
+          "slot": 7,
+          "item": 5908,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "8": {
+          "slot": 8,
+          "item": 5908,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "9": {
+          "slot": 9,
+          "item": 5909,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "10": {
+          "slot": 10,
+          "item": 5909,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "11": {
+          "slot": 11,
+          "item": 5910,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "equipment": {}
+    },
+    "pets": {
+      "1:0": {
+        "storage": 1,
+        "slot": 0,
+        "resource": 208,
+        "name": "变异邦迪",
+        "level": 16,
+        "budget": 3,
+        "stats": [
+          0,
+          23,
+          11,
+          37,
+          25,
+          4,
+          4,
+          4,
+          12,
+          24,
+          122,
+          35,
+          122,
+          35
+        ],
+        "sex": 0,
+        "variant": 1,
+        "record91": 0,
+        "hp": 122,
+        "max_hp": 122,
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "generation": 1,
+        "origin": {
+          "record_hex": "0100d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000001000029001000115c000000000000115c000000000000217800000000000003000017000b00250019000400040004000c0018007a0023007a0023000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "95245cd2b75ba5c68341952dc780729b40e68bb3fc63bb635a7a831feb062818",
+          "storage": 1,
+          "slot": 0
+        },
+        "projection_revision": 0,
+        "provenance": "packet",
+        "stats_current": true,
+        "record_hex": "0100d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000001000029001000115c000000000000115c000000000000217800000000000003000017000b00250019000400040004000c0018007a0023007a0023000500d2dab3b0000000000000000000000000000000000000000000000000",
+        "raw_hash": "95245cd2b75ba5c68341952dc780729b40e68bb3fc63bb635a7a831feb062818"
+      },
+      "1:1": {
+        "storage": 1,
+        "slot": 1,
+        "resource": 208,
+        "name": "变异邦迪",
+        "level": 16,
+        "budget": 3,
+        "stats": [
+          0,
+          24,
+          12,
+          36,
+          40,
+          4,
+          4,
+          4,
+          12,
+          8,
+          131,
+          50,
+          131,
+          50
+        ],
+        "sex": 0,
+        "variant": 1,
+        "record91": 0,
+        "hp": 131,
+        "max_hp": 131,
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "generation": 2,
+        "origin": {
+          "record_hex": "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000001000029001000115c000000000000115c000000000000217800000000000003000018000c00240028000400040004000c00080083003200830032000400d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "4bae0d1fa0becf34819db97a3203a0ad87bf22985c56198e6c298e31f57b1db0",
+          "storage": 1,
+          "slot": 1
+        },
+        "projection_revision": 0,
+        "provenance": "packet",
+        "stats_current": true,
+        "record_hex": "0101d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000001000029001000115c000000000000115c000000000000217800000000000003000018000c00240028000400040004000c00080083003200830032000400d2dab3b0000000000000000000000000000000000000000000000000",
+        "raw_hash": "4bae0d1fa0becf34819db97a3203a0ad87bf22985c56198e6c298e31f57b1db0"
+      },
+      "1:2": {
+        "storage": 1,
+        "slot": 2,
+        "resource": 208,
+        "name": "变异邦迪",
+        "level": 16,
+        "budget": 3,
+        "stats": [
+          0,
+          23,
+          12,
+          36,
+          25,
+          4,
+          4,
+          4,
+          12,
+          24,
+          121,
+          35,
+          121,
+          35
+        ],
+        "sex": 0,
+        "variant": 1,
+        "record91": 0,
+        "hp": 121,
+        "max_hp": 121,
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "generation": 3,
+        "origin": {
+          "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000001000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "893f1ad867a930bd1ee63c4a06fa0c08721d0a0403167fb6042729cf3d46332c",
+          "storage": 1,
+          "slot": 2
+        },
+        "projection_revision": 0,
+        "provenance": "packet",
+        "stats_current": true,
+        "record_hex": "0102d000b1e4d2ecb0eeb5cf00000000000000000000000000000000000001000029001000115c000000000000115c000000000000217800000000000003000017000c00240019000400040004000c00180079002300790023000500d2dab3b0000000000000000000000000000000000000000000000000",
+        "raw_hash": "893f1ad867a930bd1ee63c4a06fa0c08721d0a0403167fb6042729cf3d46332c"
+      },
+      "1:3": {
+        "storage": 1,
+        "slot": 3,
+        "resource": 341,
+        "name": "变异大眼",
+        "level": 38,
+        "budget": 3,
+        "stats": [
+          0,
+          60,
+          28,
+          96,
+          64,
+          8,
+          8,
+          9,
+          36,
+          54,
+          606,
+          74,
+          606,
+          74
+        ],
+        "sex": 0,
+        "variant": 1,
+        "record91": 0,
+        "hp": 606,
+        "max_hp": 606,
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "generation": 4,
+        "origin": {
+          "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000100003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "5dc64e0d28cfd2855f92c578b7216da5be23682169aa5596e40d37bad89ee0fa",
+          "storage": 1,
+          "slot": 3
+        },
+        "projection_revision": 0,
+        "provenance": "packet",
+        "stats_current": true,
+        "record_hex": "01035501b1e4d2ecb4f3d1db0000000000000000000000000000000000000100003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0060004000080008000900240036005e024a005e024a000500d2dab3b0000000000000000000000000000000000000000000000000",
+        "raw_hash": "5dc64e0d28cfd2855f92c578b7216da5be23682169aa5596e40d37bad89ee0fa"
+      },
+      "1:4": {
+        "storage": 1,
+        "slot": 4,
+        "resource": 327,
+        "name": "斯芬克思",
+        "level": 38,
+        "budget": 3,
+        "stats": [
+          0,
+          60,
+          28,
+          129,
+          58,
+          8,
+          8,
+          9,
+          36,
+          16,
+          699,
+          68,
+          699,
+          68
+        ],
+        "sex": 0,
+        "variant": 1,
+        "record91": 0,
+        "hp": 699,
+        "max_hp": 699,
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "generation": 5,
+        "origin": {
+          "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000100003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "cddf7d380281067ed198c5244380ca97ce3f6ddc5869ac06f4995520433bad9c",
+          "storage": 1,
+          "slot": 4
+        },
+        "projection_revision": 0,
+        "provenance": "packet",
+        "stats_current": true,
+        "record_hex": "01044701cbb9b7d2bfcbcbbc0000000000000000000000000000000000000100003f002600bd0d1b0000000000bd0d1b0000000000caa11e00000000000300003c001c0081003a0008000800090024001000bb024400bb0244000300d2dab3b0000000000000000000000000000000000000000000000000",
+        "raw_hash": "cddf7d380281067ed198c5244380ca97ce3f6ddc5869ac06f4995520433bad9c"
+      },
+      "1:5": {
+        "storage": 1,
+        "slot": 5,
+        "resource": 278,
+        "name": "顽皮球",
+        "level": 35,
+        "budget": 3,
+        "stats": [
+          0,
+          92,
+          29,
+          83,
+          55,
+          7,
+          7,
+          8,
+          32,
+          14,
+          610,
+          65,
+          610,
+          65
+        ],
+        "sex": 0,
+        "variant": 1,
+        "record91": 0,
+        "hp": 610,
+        "max_hp": 610,
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "generation": 6,
+        "origin": {
+          "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000100003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+          "raw_hash": "9ef61244f95157c52d7eae8bb2dc76a41fa2bb9a25c747779cec1888a3953275",
+          "storage": 1,
+          "slot": 5
+        },
+        "projection_revision": 0,
+        "provenance": "packet",
+        "stats_current": true,
+        "record_hex": "01051601cde7c6a4c7f200000000000000000000000000000000000000000100003c002300c312120000000000c312120000000000e2cc1400000000000300005c001d005300370007000700080020000e0062024100620241000100d2dab3b0000000000000000000000000000000000000000000000000",
+        "raw_hash": "9ef61244f95157c52d7eae8bb2dc76a41fa2bb9a25c747779cec1888a3953275"
+      }
+    },
+    "skills": [
+      {
+        "skill": 1,
+        "level": 1,
+        "allocated_sp": 4
+      }
+    ],
+    "skill_points": 1,
+    "quests": {},
+    "pets_snapshot_complete": true,
+    "skills_snapshot_complete": true,
+    "quests_snapshot_complete": true
+  },
+  "receive_sequence": 19,
+  "receive_sequence_before": 18,
+  "write_barrier": 18,
+  "body_hex": "be8c230000",
+  "gold": 9100,
+  "boundary": "post_production_apply_before_next_buffered_frame"
+}

@@ -6,13 +6,13 @@
 
 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client；main143063a保留，无远程，实际HEAD以Git为准。root唯一实服/API/SQL/进程/缓存执行者。全部测试服虚拟资产已授权，不逐项审批；仍不现实付费、不删/重置存档、不写DB/服务端规则/GM、不影响无关用户、不公开服务。每里程碑清理已停用、验收、集成并归档的任务树/分支，核完整binary patch等价与所有独有成果，保留main/主集成/活跃/待验。
 
-现在无网关或在线角色。最新T514正常Chrome工具session23573退出0，角色完整close130（login/manager/zone）、offline131/retry0/zone_connections0，registry131ready。自有网关PID84394/cwd主库/loadedc0a0529，现场再次GET确认offline131后停止，session96112退出143，四条自有forward释放；五端口18800/34005/33286/33167/33168均空闲。T514 lease released。最新报告terminal为evidence/t514-gold-01/report.json，最新实际关闭前GET完整副本var/t517-offline-before.json。旧T508的129以及T507的126均不可作下一操作前态。启动前仍核实际状态，不复用旧session或坐标。
+现在无网关或在线角色。最新T517恢复工具session9408退出0，角色完整close133（login/manager/zone）、offline134/retry1/zone_connections0，registry134ready。没有启动HTTP网关；此前自有PID84394已退出。wrapper四条自有forward已释放，五端口18800/34005/33286/33167/33168均空闲。T517 lease released。最新实际terminal为evidence/t517-gold-recovery-01/report.json，下一只读SQL离线输入var/t520-offline-before.json直接序列化此terminal。旧131/129/126均非当前前态。
 
 最新SQL为T507 source dcddec52的11固定SELECT，一次fresh console全部返回并正常logout；无SQL未决。原正serial假设导致本地failed，原报告保留，修复后纯离线核对已匹配，没重复查询。SQL对应取回前bag8/store2，不能写成取回后新保存证明。
 
 ## 当前角色与资产
 
-- 1707120702 slot2：最新T514 epoch130，057/[75,91]、lv6、HP22/22、MP15、GP9000/free24/SP1、技能1lv1/已分4；12背包，无装备/出战宠，六口袋宠，无任务。bag2普通8115×10，bag3普通5904×1；bag0=8326时效10800、bag1=8593×99、4..11原5905..5910保持。完整原值见T514 storage_closed/last_public，前后完整public一致。最新共享仓库60/60、items/pets空、stored_gold4200000000。
+- 1707120702 slot2：最新T517 epoch133，057/[75,91]、lv6、HP22/22、MP15、GP9100/free24/SP1、技能1lv1/已分4；12背包，无装备/出战宠，六口袋宠，无任务。bag2普通8115×10，bag3普通5904×1；bag0=8326时效10800、bag1=8593×99、4..11原5905..5910保持。完整原值见T514 storage_closed/last_public，前后完整public一致。最新共享仓库60/60、items/pets空、stored_gold4199999900。
 - arlen1707 slot0最后入图120，111/[144,127]、GP4169224835；20bag/11equip/8pets（3active）、18skills/SP90/任务169，仅已证时效及自然HPMP变化，装备11=9485 duration31880（历史120值）。没有后来主角登录，不能把坐标/时效当新观测；共享仓库以slot2当前结果为准。
 - 1707120701 slot1本批未操作，旧8115复活/806购买均已执行不重做。
 
@@ -37,4 +37,8 @@ T514实际source/loaded c0a0529，真实Chrome epoch130完整66/六67/68。depos
 
 T511/T512/T513/T514正常金币子里程碑已验收停工并清理树/分支/附件，完整binary patch等价及无独有未存产物已核，verified bundle var/milestone-archives/t511-516/accepted-task-branches.bundle；evidence/t511-516-worktree-cleanup。T507/T508/T509及更早树已同法清理。当前仅T517/T518子树；main与主集成保留。每里程碑执行同样安全整理，宠物合同文档任务无树。
 
-当前资产仍P9000/S4200000000；计划9100并非事实。金币正常子范围及仓库里程碑均不代表完整客户端交付。
+当前实际资产P9100/S4199999900，100GP保留携带，没有补偿存回。金币正常子范围及仓库里程碑均不代表完整客户端交付。
+
+## T517实际恢复追加
+
+source bd05fd5edf7aed3ab0e48108e1144098423a3c94；唯一新UUID4790068c-ef5f-4eda-8a56-5186f0368686已执行，不可重发。132生产BE携带9100单证cut（seq19/barrier18，库金仍42亿）→133自动同角新66/六67/68与明确08，P9100/S4199999900/总4200009000；全public唯一变化为player.gold+100，原六宠raw完全相等。旧receipt保持unconfirmed/prior_session/goldtrue/storedfalse，3.2s无重发，F7仅2open+1withdraw/69×2，normalclose133/offline134。130源/current/Git根核，report/cut/events/offline-before逐字归档于evidence/t517-gold-recovery-01；rootproof t517-root-verification；可重放tools/review_storage_gold_recovery.py。T517工具与T518模型已集成，当前等待独立实服证据审查与T520所选SQL执行器；没有新SQL保存声明。上文T517计划段保留历史分派含义，实际以本段为准。
