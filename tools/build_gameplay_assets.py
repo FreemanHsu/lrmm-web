@@ -4,6 +4,7 @@ SCT: client 0x446920, seed 123/mix TABLE[500]. Monster sprite column 2:
 0x425dd9 -> 0xd2e6cc; decimal action/step split at 0x419cc0.
 """
 from pathlib import Path
+import argparse
 import sys,json,hashlib
 from PIL import Image
 from decode import ROOT,OUT,an
@@ -11,15 +12,104 @@ from ina import parse_ina,resolve,duration_ms
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'gateway'))
 from protocol import crypt,TABLE
 
+LEGACY_ACTORS=(372,373,374,419,1318,2034,2035)
+# Actual kind4 resources in T415 entry/latest_visible_entities and T419
+# allocate/reentry visible entities; NPC383 uses the separate NPC namespace.
+BEGINNER_ACTORS=(1,2,3,4,5,204,205,206)
+DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS
+
+
 def rows(name):
  b=(ROOT/'script'/f'{name}.sct').read_bytes()
  return [r.split('\t')for r in crypt(b,123,TABLE[500]).decode('gb18030',errors='replace').splitlines()if r.split('\t')[0].isdigit()]
 
-def build():
+
+def sha256(path):
+ return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def actor_ids(values):
+ values=tuple(values)
+ if not values or any(type(v)is not int or v<=0 for v in values):
+  raise ValueError('actors must be nonempty positive integer resource IDs')
+ return tuple(dict.fromkeys(values))
+
+
+def positive_id(value):
+ if not value.isascii() or not value.isdecimal() or int(value)<=0:
+  raise argparse.ArgumentTypeError('actor resource ID must be a positive decimal integer')
+ return int(value)
+
+
+def load_actor(resource,meta):
+ name=f"mh{meta['sprite']:03d}"
+ ina=parse_ina(ROOT/'sprite'/f'{name}.ina');imgs=an(name+'.an')
+ enabled=[i for i,v in enumerate(ina['enabled'])if v]
+ if len(enabled)!=1:
+  raise ValueError(f'actor {resource} ({name}): unsupported enabled layers {enabled}')
+ layer=enabled[0]
+ # Existing exporter supports one original image layer, not guessed composites.
+ if ina['names'][layer].lower()!=name:
+  raise ValueError(f'actor {resource} ({name}): unexpected image layer source')
+ for act in ina['actions']:
+  if not 0<=act['id']<=5:continue
+  for direction in range(ina['directions']):
+   for step in act['steps']:
+    idx,_=resolve(ina,act,step,layer,direction)
+    if not 0<=idx<len(imgs):
+     raise ValueError(f'actor {resource} ({name}): action {act["id"]} direction {direction} invalid AN frame {idx}')
+ return name,ina,imgs,layer
+
+
+def export_actor(resource,loaded,folder):
+ name,ina,imgs,layer=loaded
+ textures=[];unique={};clips={}
+ for act in ina['actions']:
+  if not 0<=act['id']<=5:continue
+  for direction in range(ina['directions']):
+   timeline=[]
+   for i,step in enumerate(act['steps']):
+    idx,flip=resolve(ina,act,step,layer,direction);key=(idx,flip)
+    if key not in unique:
+     f=imgs[idx]
+     if f:
+      dx,dy,im=f
+      if flip:dx=-dx-im.width;im=im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+     else:dx=dy=0;im=Image.new('RGBA',(1,1))
+     unique[key]=len(textures);textures.append({'dx':dx,'dy':dy,'im':im,'source_frame':idx,'flip':flip})
+    timeline.append({'texture':unique[key],'ms':duration_ms('pet',i)})
+   clips[f"{act['id']}:{direction}"]={'steps':timeline,'duration':sum(f['ms']for f in timeline)}
+ if not textures:raise ValueError(f'actor {resource} ({name}): no actions 0..5')
+ x=y=row=0
+ for t in textures:
+  im=t['im']
+  if im.width>2048:raise ValueError(f'actor {resource}: frame wider than atlas')
+  if x+im.width>2048:x=0;y+=row+2;row=0
+  t.update(sx=x,sy=y,w=im.width,h=im.height);x+=im.width+2;row=max(row,im.height)
+ atlas=Image.new('RGBA',(2048,y+row))
+ for t in textures:atlas.alpha_composite(t.pop('im'),(t['sx'],t['sy']))
+ atlas.save(folder/f'{resource}.png')
+ pack={'source':name,'atlas':f'gameplay/{resource}.png','clips':clips,'textures':textures}
+ coverage={'source':name,'layer':layer,'directions':ina['directions'],
+           'source_frames':len(imgs),'textures':len(textures),'clips':len(clips),
+           'step_references':sum(len(c['steps'])for c in clips.values()),
+           'missing_actions':[a for a in range(6)if not any(c.startswith(f'{a}:')for c in clips)],
+           'empty_source_frames':sorted({t['source_frame']for t in textures if imgs[t['source_frame']]is None}),
+           'missing_frame_references':[]}
+ return pack,coverage
+
+
+def build(actors=None,output_dir=None):
+ selected=actor_ids(DEFAULT_ACTORS if actors is None else actors)
+ out=Path(output_dir)if output_dir is not None else OUT
  catalog={'items':{},'monsters':{}}
  for r in rows('monster'):catalog['monsters'][r[0]]={'name':r[1],'sprite':int(r[2]),'race':int(r[4])}
  for r in rows('item'):catalog['items'][r[0]]={'name':r[1],'icon_code':int(r[4]),'max_stack':int(r[7]),'type':int(r[9])}
- folder=OUT/'gameplay';folder.mkdir(exist_ok=True)
+ missing=[r for r in selected if str(r)not in catalog['monsters']]
+ if missing:raise ValueError(f'unknown actor resource IDs: {missing}')
+ # Reject missing source files, unsupported layers and invalid indices before writing.
+ loaded={r:load_actor(r,catalog['monsters'][str(r)])for r in selected}
+ folder=out/'gameplay';folder.mkdir(parents=True,exist_ok=True)
  ina=parse_ina(ROOT/'sprite/it000.ina');imgs=an('it000.an');unique={};icons=[]
  for item in catalog['items'].values():
   action,step=divmod(item['icon_code'],10000)
@@ -36,40 +126,36 @@ def build():
  atlas=Image.new('RGBA',(40*32,40*((len(icons)+31)//32)))
  for i,im in enumerate(icons):atlas.alpha_composite(im,(i%32*40,i//32*40))
  atlas.save(folder/'items.png')
- actors={}
- for resource in [372,373,374,419,1318,2034,2035]:
-  meta=catalog['monsters'][str(resource)];name=f"mh{meta['sprite']:03d}"
-  ina=parse_ina(ROOT/'sprite'/f'{name}.ina');imgs=an(name+'.an');textures=[];unique={};clips={}
-  assert sum(bool(v)for v in ina['enabled'])==1
-  layer=next(i for i,v in enumerate(ina['enabled'])if v)
-  for act in ina['actions']:
-   if act['id']>5:continue
-   for direction in range(ina['directions']):
-    timeline=[]
-    for i,step in enumerate(act['steps']):
-     idx,flip=resolve(ina,act,step,layer,direction);key=(idx,flip)
-     if key not in unique:
-      f=imgs[idx]
-      if f:
-       dx,dy,im=f
-       if flip:dx=-dx-im.width;im=im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-      else:dx=dy=0;im=Image.new('RGBA',(1,1))
-      unique[key]=len(textures);textures.append({'dx':dx,'dy':dy,'im':im,'source_frame':idx,'flip':flip})
-     timeline.append({'texture':unique[key],'ms':duration_ms('pet',i)})
-    clips[f"{act['id']}:{direction}"]={'steps':timeline,'duration':sum(f['ms']for f in timeline)}
-  x=y=row=0
-  for t in textures:
-   im=t['im']
-   if x+im.width>2048:x=0;y+=row+2;row=0
-   t.update(sx=x,sy=y,w=im.width,h=im.height);x+=im.width+2;row=max(row,im.height)
-  atlas=Image.new('RGBA',(2048,y+row))
-  for t in textures:atlas.alpha_composite(t.pop('im'),(t['sx'],t['sy']))
-  atlas.save(folder/f'{resource}.png')
-  actors[str(resource)]={'source':name,'atlas':f'gameplay/{resource}.png','clips':clips,'textures':textures}
-  print(resource,name,len(textures),flush=True)
- (OUT/'game-catalog.json').write_text(json.dumps(catalog,ensure_ascii=False,separators=(',',':')))
- (OUT/'game-catalog.js').write_text('window.GAME_CATALOG='+json.dumps(catalog,ensure_ascii=False,separators=(',',':'))+';\n')
- (OUT/'gameplay-assets.js').write_text('window.GAMEPLAY_ASSETS='+json.dumps(actors,separators=(',',':'))+';\n')
- report={'monsters':len(catalog['monsters']),'items':len(catalog['items']),'icon_textures':len(icons),'missing_icons':sum(i['icon']is None for i in catalog['items'].values()),'actors':{k:v['source']for k,v in actors.items()},'source_sha256':{n:hashlib.sha256((ROOT/'script'/f'{n}.sct').read_bytes()).hexdigest()for n in ['monster','item']},'scope':'SCT mappings and INA actions 0..5; default INA timing, no claim of full combat-effect/attack-speed fidelity'}
- (OUT/'gameplay-assets-validation.json').write_text(json.dumps(report,indent=2));print(report)
-if __name__=='__main__':build()
+ packs={};coverage={}
+ for resource,data in loaded.items():
+  packs[str(resource)],coverage[str(resource)]=export_actor(resource,data,folder)
+  print(resource,data[0],len(packs[str(resource)]['textures']),flush=True)
+ (out/'game-catalog.json').write_text(json.dumps(catalog,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
+ (out/'game-catalog.js').write_text('window.GAME_CATALOG='+json.dumps(catalog,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8')
+ (out/'gameplay-assets.js').write_text('window.GAMEPLAY_ASSETS='+json.dumps(packs,separators=(',',':'))+';\n',encoding='utf-8')
+ source_files=['sprite/it000.an','sprite/it000.ina']+sorted({f'sprite/{v[0]}.{ext}'for v in loaded.values()for ext in ['an','ina']})
+ output_files=['game-catalog.json','game-catalog.js','gameplay-assets.js','gameplay/items.png']+[f'gameplay/{r}.png'for r in selected]
+ report={'monsters':len(catalog['monsters']),'items':len(catalog['items']),'icon_textures':len(icons),'missing_icons':sum(i['icon']is None for i in catalog['items'].values()),
+         'actors':{k:v['source']for k,v in packs.items()},'actor_coverage':coverage,
+         'source_sha256':{n:sha256(ROOT/'script'/f'{n}.sct')for n in ['monster','item']},
+         'sprite_source_sha256':{n:sha256(ROOT/n)for n in source_files},
+         'output_sha256':{n:sha256(out/n)for n in output_files},
+         'scope':'Selected SCT mappings and INA actions 0..5; default INA timing, no claim of full combat-effect/attack-speed fidelity'}
+ (out/'gameplay-assets-validation.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+ print(f'Exported {len(packs)} actors; validation: {out / "gameplay-assets-validation.json"}')
+ return report
+
+
+def main():
+ parser=argparse.ArgumentParser(description=__doc__)
+ group=parser.add_mutually_exclusive_group()
+ group.add_argument('--actors',type=positive_id,nargs='+',help='replace default actor selection with these SCT resource IDs')
+ group.add_argument('--add-actors',type=positive_id,nargs='+',help='extend the default 7 legacy + 8 observed map130 actors')
+ parser.add_argument('--output-dir',type=Path,default=OUT,help='generated cache directory (default: worktree web)')
+ args=parser.parse_args()
+ selected=args.actors if args.actors is not None else DEFAULT_ACTORS+tuple(args.add_actors or [])
+ try:build(selected,args.output_dir)
+ except (ValueError,FileNotFoundError)as exc:parser.error(str(exc))
+
+
+if __name__=='__main__':main()
