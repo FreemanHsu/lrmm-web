@@ -41,3 +41,5 @@ T543模型/codec/profile、T544数量UI已分派独立树 /Users/jun/.codex/work
 实际source4ae06cd，唯一146/slot2入图，完整资产与T539一致。发送两次72、第一条75=754b5b515ce6b7d70f证起点75,91/目标81,92；第二条目标80,92没有75确认，生产5秒超时后探针禁止自动重入并正常close146/offline147/retry1、registry147ready。wrapper77470 exit1，五端口实际free，lease released，无HTTP/在线/SQL。单9B尚未发、无9D/9E/F7，背包/金币/宠物未观察到变化，角色保存坐标未知，下一新66确认，不能仍断言75,91。最新前态evidence/t546-offline-final-state.json，SHA217dcbd1a666e1be7ef83269bf42a48a0df7ae4dea0162a924c624918bf6150e；完整失败原件t546-shop90-catalog-01。错误没有当外部阻塞，下一修探针规划使用旧起点导致反向短目标的假设，并用下一入图恢复位置/继续实际目录；不改生产移动语义、不同步伪造到达。
 
 T549独立经济复核已接受当前范围、无阻断（74纯Python/47JS/13内存检查），两报告已交。T548固定3704只读22字段driver主审/root13项通过，准备在offline147执行一次查询；即使字段符合也只条件批准，目录交集/真实购买另验。
+
+T548 source8b823b7已实际执行一次固定SELECT，3704type2/max999/price10000/restrict262，其余所选生成条件均0；23源/Git与3次registry147字节守卫通过，session29328 exit0/normalconsolelogout，lease released。原件及root核验已归档；生产仍仅806，等待T550实际目录。T550独立树/Users/jun/.codex/worktrees/t550/lrmm-web、base8b823b7，正在有限修复T546探针从旧75起点规划反向短目标，准备新148入图恢复位置/真实目录/149下线；这仍是计划，不冒称已发生。

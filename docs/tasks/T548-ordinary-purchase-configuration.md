@@ -27,3 +27,7 @@ root完成提交后，先用 `python3 -B tools/check_ordinary_purchase_configura
 离线执行结果：13项通过。另以无bytecode的本地import检查实际19个仓库Python模块，均包含在23项源码/合同清单中；未将历史证据和未调用模块纳入守卫。
 
 本配置查询可先于T546目录完成；成功也仅为配置观察。启用provider仍需root审核生成资格并与真实当次目录相交，不能宣布3704实时可买、已加载或生产profile放行，更不构成购买/保存验收。
+
+## root实际单次查询
+
+source8b823b7，offline147/close146/retry1，root独占、网关停止、五端口free；session29328 exit0，唯一一SELECT、正常consolelogout，3次offline/registry守卫保持。实际3704 type2/price10000/maxCnt999/restrict262，所有所选require/equip/duration/synergy/roll/rarity/barter字段0。23源current/Git和原始数值重算一致。evidence/t548-ordinary-purchase-configuration-01.json SHAaec65c1611411509079070ff0f7685ce3be9c041295d60635da92d74139da863、t548-root-verification；离线可复核tools/review_ordinary_purchase_configuration.py。生产profile尚未新增，仍等实际商人目录交集；不把restrict262当禁止买入，也不声称进程内存与SQL必然同步。无游戏或资产操作，lease released，当前仍offline147。
