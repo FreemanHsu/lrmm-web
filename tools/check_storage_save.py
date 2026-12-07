@@ -6,6 +6,10 @@ No gameplay, arbitrary SQL, process access, automatic retry or full-save claim.
 """
 from datetime import datetime, timezone
 import json
+import os
+import select
+import tempfile
+import time
 from pathlib import Path
 import re
 import subprocess
@@ -18,10 +22,100 @@ import storage_save_model as model
 ROOT = Path(__file__).resolve().parents[1]
 transport, prior = configuration.transport, configuration.prior
 require, sha = prior.require, prior.sha
-# Exactly the reviewed T461 framing patch over T250's bounded console transport.
-# No legacy run_console (which can reuse a shell) is called.
-REMOTE = configuration.REMOTE
 QUERY_PLAN, QUERIES = model.QUERY_PLAN, model.QUERIES
+# Reuse the reviewed socket, bounded command/fragments, credential-readiness,
+# prompt scanner and diagnostic helpers verbatim. Only the single-query runner
+# is replaced by a fixed, host-gated sequence in the SAME fresh console login.
+REMOTE_PREFIX = configuration.REMOTE.split("try:\n    s=socket.socket", 1)[0]
+require(REMOTE_PREFIX != configuration.REMOTE, 'Reviewed transport boundary changed')
+REMOTE_RUNNER = r'''import sys
+PLAN=FIXED_PLAN
+completed=0
+stop_requested=False
+def emit(value):
+    print(json.dumps(value),flush=True)
+def permit(index, phase):
+    global stop_requested
+    emit({'kind':phase,'index':index})
+    line=sys.stdin.readline(32)
+    if line=='CONTINUE '+str(index)+'\n':return
+    stop_requested=True
+    raise ControlledFailure('internal')
+def accept(index):
+    global stop_requested
+    line=sys.stdin.readline(32)
+    if line=='CONTINUE '+str(index)+'\n':return
+    stop_requested=True
+    raise ControlledFailure('internal')
+def parse_frame(output):
+FRAME_BODY
+    return result_frame,rows
+def logout():
+    global stage,logged_out
+    stage='logout'
+    confirmed("unset MYSQL_PWD LRMM_Q LRMM_U; printf '\\nLRMM_CLEARED\\n'",
+              'LRMM_CLEARED',time.monotonic()+8)
+    send('exit');read_until(r'login: \Z');logged_out=True
+try:
+    s=socket.socket(socket.AF_UNIX);s.settimeout(.3)
+    s.connect('/Users/jun/lrmm-1707/console.sock')
+    stage='initial_prompt'
+    send('')
+    prompt=read_until(r'(?:login: |'+shell+r')\Z')
+    if re.search(shell,prompt) or not re.search(r'login:\s*$',prompt):
+        raise ControlledFailure('existing_console_refused')
+    stage='password_prompt'
+    send(p['system_user']);read_until(r'Password: \Z')
+    stage='login'
+    send(p['system_password']);read_until(shell+r'\Z');logged_in=True
+    stage='sql_setup'
+    setup_values((('LRMM_U',p['db_user']),))
+    stage='credential_ready'
+    command("stty -echo && { printf '\\nLRMM_CREDENTIAL_READY\\n'; IFS= read -r MYSQL_PWD && export MYSQL_PWD && stty \"$LRMM_TTY\" && printf '\\nLRMM_CREDENTIAL_SET\\n'; }")
+    read_until(r'(?m)^LRMM_CREDENTIAL_READY\r?\n\Z',8);echo_disabled=True
+    send(p['db_password'])
+    read_until(r'(?m)^LRMM_CREDENTIAL_SET\r?\n'+shell+r'\Z',8);echo_restored=True
+    for index,(step,sql) in enumerate(PLAN):
+        stage='sql_setup'
+        query_done=False;query_command_sent=False;query_exit_code=None;sql_error_code=None
+        setup_values((('LRMM_Q',sql),))
+        permit(index,'ready')
+        stage='query'
+        query_command_sent=True
+        command("printf '\\nLRMM_ROWS_BEGIN\\n'; mysql -u\"$LRMM_U\" --batch --skip-column-names -e \"$LRMM_Q\"; LRMM_S=$?; printf '\\nLRMM_QUERY_DONE:%s\\n' \"$LRMM_S\"")
+        output=read_until(r'(?m)^LRMM_QUERY_DONE:[0-9]+\r?\n'+shell+r'\Z',15)
+        stage='query_result'
+        if not query_done or query_exit_code!=0:raise ControlledFailure('query_failed')
+        frame,rows=parse_frame(output)
+        emit({'kind':'rows','index':index,'frame':frame,'rows':rows})
+        completed+=1
+        accept(index)
+    logout()
+    reply={'kind':'final','read_only':True,'console_logged_out':True,
+           'completed':completed,'stopped':False,'diagnostic':None}
+except Exception as exc:
+    code=exc.args[0] if isinstance(exc,ControlledFailure) else 'transport_error' if isinstance(exc,OSError) else 'internal'
+    # A host gate may stop at a proven owned shell. Never exit an ambiguous
+    # prompt, failed credential handshake, query timeout, or failed logout.
+    if logged_in and not logged_out and echo_restored and last_prompt=='shell' and stage!='logout':
+        try:logout()
+        except Exception as cleanup:
+            code=cleanup.args[0] if isinstance(cleanup,ControlledFailure) else 'transport_error'
+    reply=failure(code)
+    reply.update(kind='final',completed=completed,stopped=stop_requested)
+finally:
+    p.clear()
+    if s is not None:
+        try:s.close()
+        except Exception:pass
+emit(reply)
+'''
+REMOTE = (REMOTE_PREFIX + REMOTE_RUNNER.replace('FIXED_PLAN', repr(QUERY_PLAN), 1)
+          .replace('FRAME_BODY', configuration.NEW_ROWS, 1))
+# One-line stdin bootstrap leaves stdin available for only CONTINUE n / STOP.
+# Neither code nor credentials appear in remote command arguments.
+SSH_COMMAND = ['ssh', '-o', 'BatchMode=yes', 'mini',
+               "python3 -c 'import sys; exec(sys.stdin.readline())'"]
 REPORT = 'docs/evidence/t471-storage-01/report.json'
 REPORT_SHA = '14cdc98b439c76a7de4145050e544a585012318374a1682b593b06bf7b5d8e88'
 OWN = ('tools/check_storage_save.py', 'tools/storage_save_model.py',
@@ -38,7 +132,8 @@ LIMITS = [
     'Nonempty warehouse rows are observed and mismatch the fixed baseline; no full-detail wire comparison is inferred.',
     'Serials are decimal strings; wire has no permanent serial/time identity. NULL timestamps remain explicit.',
     'Root lease and unchanged selected baseline are attestations, not an acquired lock or process verification.',
-    'No automatic retry. Unknown console logout requires root resolution before further console use.'
+    'One fresh console login; host gates each SELECT and persists each result before final logout. No automatic retry.',
+    'Unknown console logout keeps provisional observations but requires root resolution before further console use.'
 ]
 
 
@@ -92,118 +187,233 @@ def offline_state():
     return json.loads(raw, object_pairs_hook=transport.unique_pairs)
 
 
-def run_console(credentials, query):
-    keys = {'system_user', 'system_password', 'db_user', 'db_password'}
-    require(type(query) is str and query in QUERIES, 'Fixed SELECT allowlist')
-    require(type(credentials) is dict and set(credentials) == keys and all(
-        type(v) is str and 0 < len(v) <= 1024 and not any(c in v for c in '\r\n\0')
-        for v in credentials.values()), 'Credential shape')
-    payload = dict(credentials, query=query)
+class ConsoleStream:
+    """One owned SSH child; bounded bytes/time, no raw output persisted."""
+    def __init__(self, credentials):
+        keys = {'system_user', 'system_password', 'db_user', 'db_password'}
+        require(type(credentials) is dict and set(credentials) == keys and all(
+            type(v) is str and 0 < len(v) <= 1024 and not any(c in v for c in '\r\n\0')
+            for v in credentials.values()), 'Credential shape')
+        self.process = None
+        self.buffer = b''
+        self.received = 0
+        self.deadline = time.monotonic()+150
+        try:
+            self.process = subprocess.Popen(SSH_COMMAND, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                            stderr=subprocess.DEVNULL, bufsize=0)
+            os.set_blocking(self.process.stdin.fileno(), False)
+            os.set_blocking(self.process.stdout.fileno(), False)
+            self.send('exec('+repr(REMOTE.replace('PAYLOAD', repr(credentials), 1))+')\n')
+        except Exception:
+            self.close()
+            raise transport.transport_failure('transport_error') from None
+
+    def remaining(self, deadline):
+        left = min(deadline, self.deadline)-time.monotonic()
+        if left <= 0: raise transport.transport_failure('ssh_timeout')
+        return left
+
+    def send(self, value):
+        raw=value.encode(); deadline=time.monotonic()+50
+        try:
+            while raw:
+                fd=self.process.stdin.fileno()
+                if not select.select([], [fd], [], self.remaining(deadline))[1]:
+                    raise transport.transport_failure('ssh_timeout')
+                size=os.write(fd,raw[:4096])
+                if size <= 0: raise transport.transport_failure('transport_error')
+                raw=raw[size:]
+        except transport.ConsoleFailure: raise
+        except Exception: raise transport.transport_failure('transport_error') from None
+
+    def receive(self):
+        deadline=time.monotonic()+50
+        try:
+            while b'\n' not in self.buffer:
+                fd=self.process.stdout.fileno()
+                if not select.select([fd], [], [], self.remaining(deadline))[0]:
+                    raise transport.transport_failure('ssh_timeout')
+                chunk=os.read(fd,16384)
+                if not chunk: raise transport.transport_failure('ssh_failed')
+                self.received+=len(chunk);self.buffer+=chunk
+                require(self.received <= 131072 and len(self.buffer) <= 32768, 'Reply byte bound')
+            raw,self.buffer=self.buffer.split(b'\n',1)
+            return json.loads(raw,object_pairs_hook=transport.unique_pairs)
+        except transport.ConsoleFailure: raise
+        except Exception: raise transport.transport_failure('invalid_reply') from None
+
+    def finish(self):
+        self.process.stdin.close()
+        try:
+            require(self.process.wait(timeout=5) == 0 and not self.buffer, 'SSH completion')
+            # Any extra stdout is invalid; fixed final is the sole terminal frame.
+            require(not self.process.stdout.read(1), 'Trailing stdout')
+        except Exception: raise transport.transport_failure('ssh_failed') from None
+
+    def close(self):
+        if self.process is not None:
+            if self.process.poll() is None:
+                self.process.kill()  # Only this tool's SSH child, never a remote service.
+                self.process.wait(timeout=5)
+            for stream in (self.process.stdin, self.process.stdout):
+                if stream and not stream.closed:stream.close()
+
+
+def checked_final(reply, result):
+    require(type(reply) is dict and set(reply) == {'kind','read_only','console_logged_out',
+        'completed','stopped','diagnostic'} and reply['kind']=='final' and reply['read_only'] is True
+        and type(reply['console_logged_out']) is bool and type(reply['stopped']) is bool
+        and type(reply['completed']) is int and 0 <= reply['completed'] <= len(QUERY_PLAN), 'Final envelope')
+    if reply['diagnostic'] is not None:
+        diagnostic=transport.checked_diagnostic(reply['diagnostic'])
+        require(diagnostic['console_logged_out']==reply['console_logged_out'], 'Final logout mismatch')
+        result['console_diagnostic']=diagnostic
+    else:
+        require(reply['console_logged_out'] is True and reply['stopped'] is False
+                and reply['completed']==len(QUERY_PLAN), 'Complete successful final')
+    result.update(console_logged_out=reply['console_logged_out'], console_completed_steps=reply['completed'],
+                  root_action_required=not reply['console_logged_out'])
+    return reply
+
+
+def run_console(credentials, before_query, observe, result, checkpoint):
+    """One fresh console; host gates every fixed SELECT and every result."""
+    stream=None; final=None; failure=None
+    result.update(console_sessions_started=1,console_logged_out=False,root_action_required=True)
+    checkpoint()
     try:
-        process = subprocess.run(['ssh', '-o', 'BatchMode=yes', 'mini', 'python3', '-'],
-            input=REMOTE.replace('PAYLOAD', repr(payload), 1), text=True, capture_output=True, timeout=50)
-    except subprocess.TimeoutExpired:
-        raise transport.transport_failure('ssh_timeout') from None
-    except Exception:
-        raise transport.transport_failure('transport_error') from None
+        stream=ConsoleStream(credentials)
+        for index,(step,sql) in enumerate(QUERY_PLAN):
+            reply=stream.receive()
+            if type(reply) is dict and reply.get('kind')=='final':
+                final=checked_final(reply,result)
+                raise ValueError('Remote stopped before fixed plan completed')
+            require(type(reply) is dict and reply==dict(kind='ready',index=index)
+                    and type(reply['index']) is int, 'Ordered ready required')
+            before_query(index,step)
+            stream.send('CONTINUE '+str(index)+'\n')
+            reply=stream.receive()
+            if type(reply) is dict and reply.get('kind')=='final':
+                final=checked_final(reply,result)
+                raise ValueError('Remote query failed')
+            require(type(reply) is dict and set(reply)=={'kind','index','frame','rows'}
+                and reply['kind']=='rows' and type(reply['index']) is int and reply['index']==index
+                and type(reply['frame']) is str and reply['frame'] in configuration.FRAME_REASONS,
+                'Ordered result frame required')
+            observe(index,step,reply['frame'],reply['rows'])
+            stream.send('CONTINUE '+str(index)+'\n')
+        final=checked_final(stream.receive(),result)
+        require(final['diagnostic'] is None and final['completed']==len(QUERY_PLAN), 'Normal final logout required')
+        stream.finish()
+    except Exception as error:
+        failure=error
+        if isinstance(error,transport.ConsoleFailure):
+            result['console_diagnostic']=error.diagnostic
+        if stream is not None and final is None:
+            try:
+                stream.send('STOP\n')
+                # A timeout may race one already-running SELECT. STOP is consumed
+                # only at a known-shell checkpoint; never authorize another query.
+                for _ in range(3):
+                    reply=stream.receive()
+                    if type(reply) is dict and reply.get('kind')=='final':
+                        final=checked_final(reply,result)
+                        stream.finish()
+                        break
+                require(final is not None,'Missing stop acknowledgement')
+            except Exception as cleanup:
+                result['console_logged_out']=False
+                result['root_action_required']=True
+                if isinstance(cleanup,transport.ConsoleFailure):result['console_cleanup_diagnostic']=cleanup.diagnostic
     finally:
-        payload.clear()
-    if process.returncode != 0:
-        raise transport.transport_failure('ssh_failed')
-    try:
-        require(len(process.stdout.encode()) <= 32768, 'Reply byte bound')
-        reply = json.loads(process.stdout, object_pairs_hook=transport.unique_pairs)
-        require(type(reply) is dict and reply.get('read_only') is True, 'Read-only reply')
-        if 'diagnostic' in reply:
-            require(set(reply) == {'read_only', 'console_logged_out', 'diagnostic'}, 'Failure envelope')
-            diagnostic = transport.checked_diagnostic(reply['diagnostic'])
-            require(type(reply['console_logged_out']) is bool
-                and reply['console_logged_out'] == diagnostic['console_logged_out'], 'Logout mismatch')
+        if stream is not None:stream.close()
+        checkpoint()
+    if failure is not None:raise failure
+
+
+def observation(step, frame, value):
+    """Bounded numeric evidence, NULL retained, serials never JSON numbers."""
+    widths=dict(tables=2,storage_schema=5,role_schema=5,identity_before=8,identity_after=8,
+                counts_before=2,counts_after=2,store=4,items=11,hero=4,bag=10)
+    limits=dict(tables=5,storage_schema=16,role_schema=19,identity_before=1,identity_after=1,
+                counts_before=3,counts_after=3,store=2,items=61,hero=2,bag=3)
+    result=dict(result_frame=frame, row_count=len(value) if type(value) is list else None, rows=None)
+    if type(value) is not list or len(value)>limits[step]:return result
+    serial_column=5 if step.startswith('identity_') else 0 if step in ('items','hero','bag') else None
+    if not all(type(row) is list and len(row)==widths[step] and all(
+        n is None or type(n) is int and -2**63 <= n < 2**64 for n in row) for row in value):return result
+    result['rows']=[[str(n) if i==serial_column and type(n) is int else n
+                     for i,n in enumerate(row)] for row in value]
+    return result
+
+
+class ReportWriter:
+    """Create once, then atomically replace only this tool's unchanged report."""
+    def __init__(self,path):self.path=path;self.last_sha=None
+    def write(self,result):
+        prior.no_symlink(self.path)
+        raw=(json.dumps(result,allow_nan=False,indent=2)+'\n').encode()
+        if self.last_sha is None:
+            self.path.parent.mkdir(parents=True,exist_ok=True)
+            with self.path.open('xb') as out:
+                out.write(raw);out.flush();os.fsync(out.fileno())
         else:
-            require(set(reply) == {'read_only', 'console_logged_out', 'npc_columns', 'tabular_rows', 'result_frame'}
-                and reply['console_logged_out'] is True and reply['npc_columns'] == [], 'Complete envelope')
-            require(type(reply['result_frame']) is str and reply['result_frame'] in configuration.FRAME_REASONS,
-                    'Frame enum')
-            diagnostic = None
-    except Exception:
-        raise transport.transport_failure('invalid_reply') from None
-    if diagnostic is not None:
-        raise transport.ConsoleFailure(diagnostic)
-    # Normal logout is already proven even when framing or data later fails.
-    if reply['result_frame'] != 'complete':
-        raise configuration.ConfigurationFailure(reply['result_frame'])
-    return reply['tabular_rows']
+            require(sha(self.path.read_bytes())==self.last_sha,'Owned report changed externally')
+            temporary=None
+            try:
+                with tempfile.NamedTemporaryFile(dir=self.path.parent,prefix='.t475-',delete=False) as out:
+                    temporary=Path(out.name);out.write(raw);out.flush();os.fsync(out.fileno())
+                prior.no_symlink(self.path)
+                require(sha(self.path.read_bytes())==self.last_sha,'Owned report changed before replace')
+                os.replace(temporary,self.path);temporary=None
+            finally:
+                if temporary is not None:temporary.unlink(missing_ok=True)
+        self.last_sha=sha(raw)
 
 
-def inspect_save(result, args, sources, expected):
-    credentials = {}
-    data = {}
-    index = 0
-
+def inspect_save(result, args, sources, expected, checkpoint=lambda:None):
+    credentials = {};data={};metadata=[]
     def guard():
         require(source_fingerprints() == sources, 'Source drift')
-        # Hashes cover every imported helper and pinned evidence, HEAD cannot switch unnoticed.
-        p = subprocess.run(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'],
-                           capture_output=True, timeout=10)
+        p = subprocess.run(['git', '-C', str(ROOT), 'rev-parse', 'HEAD'],capture_output=True, timeout=10)
         require(p.returncode == 0 and p.stdout.decode().strip() == args.source_commit, 'Source HEAD drift')
-
     def sample():
-        guard()
-        sample_value = strict_offline(offline_state(), expected)
-        guard()
-        result.setdefault('offline_samples', []).append(sample_value)
-
-    def query(step):
-        nonlocal index
-        require(index < len(QUERY_PLAN) and QUERY_PLAN[index][0] == step, 'Fixed query order')
+        guard();state=strict_offline(offline_state(), expected);guard()
+        result.setdefault('offline_samples', []).append(state)
+    def before_query(index,step):
         sample()
-        _, sql = QUERY_PLAN[index]
-        index += 1  # Consume before transport can send any bytes; no retries.
-        result.update(query_step=step, queries_dispatched=index, console_logged_out=False)
-        try:
-            value = run_console(credentials, sql)
-            result['console_logged_out'] = True
-        except configuration.ConfigurationFailure as error:
-            result.update(console_logged_out=True, diagnostic=error.diagnostic)
-            raise
-        except transport.ConsoleFailure as error:
-            result.update(console_logged_out=error.diagnostic['console_logged_out'], console_diagnostic=error.diagnostic)
-            raise
-        finally:
-            sample()
-        return value
-
+        result.update(query_step=step,queries_dispatched=index+1)
+        checkpoint()  # Consume and persist BEFORE permitting actual dispatch.
+    def observe(index,step,frame,value):
+        result.setdefault('step_observations',{})[step]=observation(step,frame,value)
+        checkpoint()  # Preserve successful SQL before any local gate or logout.
+        sample()
+        require(frame=='complete','Complete result frame required')
+        data[step]=value
+        if step=='tables':model.validate_tables(value)
+        elif step in ('storage_schema','role_schema'):
+            tables=('u_store','u_store_item') if step=='storage_schema' else ('u_hero','u_item')
+            metadata.extend(model.validate_metadata(value,tables))
+            result['metadata']=metadata
+        elif step=='identity_before':model.identity(value)
+        elif step=='counts_before':model.counts(value)
+        elif step=='identity_after':
+            result['comparison']=model.compare(data)
+            result['comparison_provisional_until_normal_logout']=True
+        checkpoint()
     try:
         verify_source_commit(args.source_commit, sources)
-        sample()  # No credentials/console before all source and actual offline checks.
-        credentials = prior.load_credentials(args.setup_doc)
-        model.validate_tables(query('tables'))
-        metadata = []
-        for step, tables in (('storage_schema', ('u_store', 'u_store_item')),
-                             ('role_schema', ('u_hero', 'u_item'))):
-            observed = query(step)
-            maximum = sum(len(model.COLUMNS[t]) for t in tables) + 1
-            # Fixed numeric metadata tags only: preserve unsupported-type (0)
-            # evidence for root review without exposing arbitrary SQL output.
-            if (type(observed) is list and len(observed) <= maximum
-                and all(type(row) is list and len(row) == 5 and all(
-                    n is None or type(n) is int and 0 <= n <= 65535 for n in row) for row in observed)):
-                result.setdefault('metadata_observations', {})[step] = observed
-            metadata += model.validate_metadata(observed, tables)
-        data['identity_before'] = query('identity_before')
-        model.identity(data['identity_before'])  # Unique account resolution before account SELECTs.
-        data['counts_before'] = query('counts_before')
-        model.counts(data['counts_before'])
-        for step in ('store', 'items', 'hero', 'bag', 'counts_after', 'identity_after'):
-            data[step] = query(step)
-        comparison = model.compare(data)
+        sample();checkpoint()
+        credentials=prior.load_credentials(args.setup_doc)
+        run_console(credentials,before_query,observe,result,checkpoint)
         sample()
-        require(index == len(QUERY_PLAN), 'Complete query plan')
-        result.update(status='selected_fields_observed', comparison=comparison,
-            selected_fields_match=comparison['state'] == 'compared_fields_match',
-            inspection_complete=True, metadata=metadata, source_sha256_end=sources)
-    finally:
-        credentials.clear()
+        require(result.get('console_completed_steps')==len(QUERY_PLAN) and result['console_logged_out'] is True,
+                'One complete normal console session')
+        result.update(status='selected_fields_observed',
+            selected_fields_match=result['comparison']['state']=='compared_fields_match',
+            comparison_provisional_until_normal_logout=False,inspection_complete=True,source_sha256_end=sources)
+        checkpoint()
+    finally:credentials.clear()
 
 
 def argument_parser():
@@ -242,7 +452,7 @@ def main(argv=None):
     except Exception:
         print(json.dumps(dict(status='refused', error='preflight_failed')))
         return 1
-    result = dict(tool='T475', schema_version=1, status='running', read_only=True,
+    result = dict(tool='T475', schema_version=2, status='running', read_only=True,
         fixed_target=dict(name=model.NAME, slot=model.SLOT, type=0), baseline=baseline,
         baseline_report_sha256=REPORT_SHA, baseline_unchanged_attested=True,
         exclusive_root_lease_attested=True, lock_acquired=False, source_commit=args.source_commit,
@@ -251,20 +461,20 @@ def main(argv=None):
         console_logged_out=True, queries_dispatched=0, maximum_queries=len(QUERY_PLAN),
         query_sha256=[sha(q.encode()) for q in QUERIES], retries=0, game_actions=False,
         service_process_access=False, persistence='partial_field_observation', limits=LIMITS,
+        maximum_console_sessions=1,console_sessions_started=0,console_completed_steps=0,root_action_required=False,
         observed_start_utc=datetime.now(timezone.utc).isoformat())
+    writer=ReportWriter(output)
     try:
+        writer.write(result)
         with prior.total_deadline():
-            inspect_save(result, args, sources, expected)
+            inspect_save(result, args, sources, expected, lambda:writer.write(result))
     except Exception:
         result.update(status='failed', error='inspection_failed', selected_fields_match=False,
                       inspection_complete=False)
     result['root_action_required'] = result['console_logged_out'] is not True
     result['observed_end_utc'] = datetime.now(timezone.utc).isoformat()
     try:
-        output = prior.validate_output(output)
-        output.parent.mkdir(parents=True, exist_ok=True)
-        with output.open('x') as stream:
-            stream.write(json.dumps(result, allow_nan=False, indent=2)+'\n')
+        writer.write(result)
     except Exception:
         print(json.dumps(dict(status='failed', error='output_failed')))
         return 1
