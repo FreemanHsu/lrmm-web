@@ -33,3 +33,5 @@ T542普通单行购买合同已交两文档并主审：research/ordinary-purchas
 每里程碑先核子任务停工、成果验收集成、完整binary patch等价（含继承独有提交）、无未保存或独有产物；归档必要var证据及verified bundle，才清任务树/临时分支/附件。保留main、当前主集成、活跃/待验/用户分支。不仅按祖先关系删cherry-pick分支，不重写历史。T522–531七树、T532/534两树、T535/538两树已清，证据各自 worktree-cleanup.json；T539/T541两树本里程碑已清；T543/T544活跃树保留。
 
 T543模型/codec/profile、T544数量UI已分派独立树 /Users/jun/.codex/worktrees/t543|t544/lrmm-web，base10f049d，仅离线实施；root拥有shop_purchase_session/shop_session/standalone和公共合同接线。接口见任务分派及下述合同，原806兼容不重做历史成交。
+
+最新购买接线：T54325192ec→901b363、T544795f1e4→48936ce已主审集成；root282988b新/api/shop/buy、trusted profile/原版首堆首空/完整双证、共享锁和恢复无重发。当前provider仍仅806。root默认4560项/147.529s+全部Node/资源/地图轨迹通过无跳过；T547实际Chrome离线02通过，非实服成交。T549独立复核进行中（只两新报告），T548只读3704配置driver离线准备（只三新文件），无外部操作权。T54650720d6→92e81b1目录探针集成、root15项通过，准备root唯一实际146登录/057靠近90/单9B/正常147下线，计划尚未发生。T543/T544/T546停工树保留至相应验收边界。

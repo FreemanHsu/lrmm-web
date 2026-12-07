@@ -17,3 +17,5 @@ root实施；T543/25192ec→901b363模型及T544/795f1e4→48936ce界面已顺�
 默认回归运行输出var/t545-default-test.log与exit，源工作树指纹var/t545-regression-sources.json；最终结果由root另行追加。实际Chrome数量DOM检查T547另记，当前未宣称真实成交或保存。
 
 首次默认4560项/146.312s有1失败：出售→购买交接的旧合成样本同样把新增物品放槽79，而该真实入图fixture首空为5；改为5并保持新增错槽冲突测试。其余4559项通过，尚未运行脚本后续Node段。第一次shell收尾误用zsh只读变量status导致exit文件未写；原日志保留，不把此次称通过。
+
+最终默认第二次：4560项/147.529s通过，脚本后续全部Node与生成地图/轨迹检查通过、exit0，无skip。源282988b，原日志var/t545-default-test-02.log；摘要evidence/t545-purchase-integration-verification.json。浏览器T547实际Chrome159.0.8154.58离线02通过，API0、合成数量3/21GP精确单请求、取消零提交、unknown仅一次refresh，资产无本地改写。首次01旧seed缺map_collision，保留失败；仅测试seed加当前静态投影后02通过，源码工作树指纹在报告，非新实服成交。两报告及截图已归档t547-ordinary-purchase-browser-01/02。

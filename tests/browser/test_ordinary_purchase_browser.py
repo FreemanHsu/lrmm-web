@@ -57,6 +57,8 @@ def main():
                 page=context.new_page();page.on('pageerror',lambda e:report['pageerrors'].append(str(e)))
                 page.goto(origin+'/');page.wait_for_function('!!window.shopUI && !!worldPreview.live && !!window.gameplay')
                 page.evaluate('''async seed=>{
+                  const d=MAP_WORLDS[seed.map];
+                  seed.world.map_collision={schema:1,status:'active',map:seed.map,epoch:seed.epoch,entry_generation:1,revision:0,profile:MapCollision.PROFILE,map_sha256:d.region_metadata.source_sha256['map/'+seed.map+'.xmp'],width:256,height:256,flags_b64:d.flags_b64,metadata_b64:d.metadata_b64,initial_list_observed:false,complete:false,scope:MapCollision.SCOPE};
                   window.syntheticPosts=[];window.syntheticRefreshes=0;window.syntheticMode='pending';window.seed=seed;
                   worldPreview.live.post=async(path,body)=>{syntheticPosts.push({path,body:structuredClone(body)});if(path!=='/api/shop/buy')throw Error('unexpected command');if(syntheticMode==='unknown')throw Error('offline synthetic disconnect');return {status:'pending'}};
                   worldPreview.live.refresh=async()=>{syntheticRefreshes++};
