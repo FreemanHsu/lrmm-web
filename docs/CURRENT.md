@@ -41,3 +41,5 @@ T572/573/574/576和T577复核均停工；前四树/分支已逐提交完整补�
 本阶段历史与失败解释：tasks/T575-current-history.md、T575-ordinary-pickup-integration.md、T577-ordinary-pickup-review.md。公共接口见CONTRACTS；完整范围见FEATURES。
 
 T578首交付a9273e5/13纯测试已停后续接有限修正；T579独立只读复核发现临发旧state、HTTP等待未计20s、自动恢复后cleanup继承三问题，任务详T579。root尚未集成/启动网关，T578仅修这三项再交，不扩大研究；T579已停工。registry168ready与五端口free已重核。
+
+T578 a9273e5/91eff79已顺序集成2ba6a55/b09fb76，root16纯测试通过；T579三处限定修正已审，临发观测非原子限制保留。T578已停工，树待实际验收，不清理。root准备本次实际01，唯一操作者root，slot2 1707120702，起点offline168/057[169,89]，不重做任务领取；按T578有限计划移动/最多三战三拾取/一次恢复/正常关闭。启动前冻结本提交、源指纹与PID，私有lease记var/t578-root-lease.json，运行结果var/t578-quest-collection-live-01。任何失败先保留并精确关闭自有连接，不重发经济意图。
