@@ -5,8 +5,8 @@
 ## 仓库与运行
 
 - 唯一主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`；main保留143063a，无remote/适用AGENTS；实际HEAD/改动以Git为准。
-- 自有网关 **PID7824，父7804，启动session8069，cwd主库，仅127.0.0.1:18800**。loaded **777ad8716d09b929b7ac41b7aee7d8add671591b**，84 Python文件逐字核：[运行证据](evidence/t429-loaded-runtime.json)。旧自有PID98494在fresh核offline66/close65后正常TERM退出，五端口无占用才重启。旧奖励原文件SHA5686f870…仍逐字未变。
-- 当前最后实测：**offline73/close72完整login/manager/zone，zone_connections0**，T429 grant02正常跨服关闭close69后独立reentry01正常结束；root当前未持有在线角色。唯一奖励请求a33bb9a7-fee3-45cc-9ad6-5eafbbf73fc3已执行，不重发；证据与独立journal核对见[evidence/t429-grant-02/README.md](evidence/t429-grant-02/README.md)。
+- 自有网关 **PID15456，父15449，启动session80033，cwd主库，仅127.0.0.1:18800**。loaded **6ac6e91c2d0ac6c9be04bc3b5f5cd08039cd3a9a**，86 Python文件逐字核：[运行证据](evidence/t436-loaded-runtime.json)。旧自有PID7824在fresh核offline73/close72后正常TERM退出143；首次普通bind遇关闭地址占用，未启动，查无监听后全部五端口正常SO_REUSEADDR可bind再启动，未停止未知进程。
+- 新进程fresh事实：**offline73/world=null/ready=false/connected=false，last_close=null，zone_connections0，skill_learning={candidate:null,operation:null}**。T429历史close72完整；T436 root持有唯一测试操作权`var/t436-root-lease.json` active，但尚未登录/学习/分配。唯一奖励请求a33bb9a7-fee3-45cc-9ad6-5eafbbf73fc3已执行，绝不重发。
 - 正常启动 `LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`。配置/生成缓存可用，不依赖Windows客户端启动；不公开服务、不重复迁移。实际浏览器工具用`.venv/bin/python`，系统python缺Playwright。
 
 ## 当前角色与资产
@@ -47,4 +47,4 @@
 
 ### 当前接线批次 T431–433
 
-root T431：可信费用已接809ddd4，公共后端接线199783b，3520Python/107.584秒及全部默认Node/地图/轨迹已过，T437独审无具体阻断，集成和真实学习/SP/恢复验收；T432会话已集成a33a8ce，主线实际接线43项复验通过，已停写；T433 UI已审查集成14d1e23/3c88ca0，19组主复验通过，已停写待整体验收；T434 NPC267原图集已集成7d0db04并root5项复验/主cache重建，16文件已私档，已停写待浏览器验收。T435基于3c88ca0正常Chrome159离线9组已主核通过（五图/73源/72HTTP，三轮含原夹具失败均归档，前端冻结已解除），T436同基线编写单次学习→3SP分配及被动重登工具，唯一活跃子任务；T437独审已停写。共同契约见CONTRACTS末节；全部agent无实服权限。当前无在线角色，旧网关仍loaded777ad87。新milestone未验收，不清活跃/待验收任务树。
+root T431：可信费用已接809ddd4，公共后端接线199783b，3520Python/107.584秒及全部默认Node/地图/轨迹已过，T437独审无具体阻断，集成和真实学习/SP/恢复验收；T432会话已集成a33a8ce，主线实际接线43项复验通过，已停写；T433 UI已审查集成14d1e23/3c88ca0，19组主复验通过，已停写待整体验收；T434 NPC267原图集已集成7d0db04并root5项复验/主cache重建，16文件已私档，已停写待浏览器验收。T435基于3c88ca0正常Chrome159离线9组已主核通过（五图/73源/72HTTP，三轮含原夹具失败均归档，前端冻结已解除），T436同基线编写单次学习→3SP分配及被动重登工具，唯一活跃子任务；T437独审已停写。共同契约见CONTRACTS末节；全部agent无实服权限。当前无在线角色，自有网关已重载6ac6e91，fresh offline73；实服驱动待T436交付。新milestone未验收，不清活跃/待验收任务树。
