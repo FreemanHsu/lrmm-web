@@ -6,7 +6,7 @@
 
 - 主库/唯一集成位置 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`；main仍保留143063a，无remote/适用AGENTS。当前提交以Git为准，最近6c3f6b7接受保存与出售契约、d0be34c出售纯模型、1654516 SQL工具、75fa55e重登差异、01869d8重登工具、d4b3b9f旧提示修复、529347e在线静默修复。
 - 自有网关**PID72437/父72427/session19552**，cwd主库，仅回环http://127.0.0.1:18800，**实际loaded c5500996fa3e8d2dbda6eb8b9df4f61cd5fe55ad（73 Python文件）**。root已对每文件与commit逐字核对，证明evidence/t380-loaded-runtime.json。原55097/55091在fresh offline44/close43完整复核后已退出，旧session60411 exit143、五端口释放后才新启动。
-- 最新T384正常重登退出实况：**offline48/retry0/world=null/connected=false/ready=false，last_close47三连接complete，zone_connections0**。原fresh44状态为启动历史；下一操作须fresh GET。唯一一次出售已confirmed并正常刷新无重发。
+- 最新T384正常重登退出实况：**offline48/retry0/world=null/connected=false/ready=false，last_close47三连接complete，zone_connections0**。原fresh44状态为启动历史；下一操作须fresh GET。唯一一次出售已confirmed并正常刷新无重发。磁盘新增equipment_intent.py/equipment_profiles.py尚未加载，不能把新模型当运行能力。
 - root唯一游戏/SQL/console/进程/cache操作权；目前无在线角色，子agent仅离线。普通运行`LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`，配置与缓存可用，无Windows运行依赖，不停止未知进程或抢占端口。出售生产接线已运行，T379单次实服已主验，T383存档与T384正常重登已核，下一普通装备穿脱。
 
 ## 最新角色资产与保存
@@ -34,8 +34,9 @@
 - **T383固定九SELECT已root实测主验**：工具e0782d8，361源指纹/20次offline46/close45采样稳定，九查询且console正常退出；GP275、11物品/槽3已无记录、6宠及其它所选字段零differences。evidence/t383-shop-sale-save-01.json SHA4ac0374a45eee42742a0c48a6e9c5233bfbd917e76d2e35001520181e76d0e28。仅selected fields，不冒充原子队列/未选列/崩溃耐久或重登。agent已停写，无需重复SQL。
 - **T384实际正常重登已root主验**：工具8171938/loadedc550099，唯一login/select/logout，epoch47真实入图，正常商店历史只读收据、背包GP275/11槽且3空全部可见；所有解析资产及本次全720B一致。正常offline48/close47完整，无9B/9E/资产操作。root核311源/59响应/2图；evidence/t384-shop-sale-reentry-live-01/report.json SHA472d6e6adacae1157a89f6f1d52941dfcce3da88c0d5f1466de654eb8b50ecae。agent已停写，不重复重登。
 - **T385调查已停写并root主审**：docs/tasks/T385-equipment-intent.md，root重核4完整原源SHA/8机器窗口/旧T175报告，evidence/t385-root-static.json。88源85→角色BC→自己8A→可能宠物BC；89返首空85→角色BC/可能宠物BC→8B。普通不交换，level/type限制必须显示；专用lv1现有奖励装备需5级，arlen旧lv200的6162候选需先正常脱槽6的9004，必须fresh读资产，不用旧坐标/装备当现况。
-- **T386 / t386_equipment_intent活跃**：隔离worktree `/Users/jun/.codex/worktrees/t386-equipment-intent/lrmm-web`，branch codex/t386-equipment-intent，base05aa504；仅新gateway/equipment_intent.py、专属unit/doc。实现普通88/89资产双证纯模型，复用现codec，不联网无运行cache；不把资产双证冒充全部宠物效果或存档。root之后公共session/UI接线。
-- **T387 / t387_equipment_config活跃**：仅tools/check_equipment_configuration.py、专属unit/doc，复用T378固定只读查询框架准备5910/6162/9004与type0 equip_able现服配置核对；无实服权、不读凭据，root之后单一执行。
+- **T386纯模型已集成待本批清理**：隔离worktree `/Users/jun/.codex/worktrees/t386-equipment-intent/lrmm-web`，branch codex/t386-equipment-intent，base05aa504；仅新gateway/equipment_intent.py、专属unit/doc。已fa8a515→e2b98ab，agent停止/树干净无ignored，root审完整模型并64项装备相关通过。复用现codec；assets_confirmed仅双证，不是全宠物效果/保存。树暂留装备里程碑清理，不再写。root之后公共session/UI接线。
+- **T387当前配置已root实际主验**：工具a902434固定一次查询/3offline48样本/正常console退出，三物品等级5/102/140、普通无时效slot6条件及hero0 mask201318434与原版静态预期一致；evidence/t387-equipment-configuration-01.json SHA1aabc8865782aa83e79d2dbf6ee8a150f25062b70e081c1d036e95adf3e412fd。root新增equipment_profiles内部provider与2测试通过，未接入运行网关。无需重复SQL。
+- **T388 / t388_equipment_ui活跃**：worktree `/Users/jun/.codex/worktrees/t388-equipment-ui/lrmm-web`，branch codex/t388-equipment-ui，base d5abfb4；仅新web/equipment-ui.js、既有tests/js/test_equipment_ui.js追加保留原被动测试、专属doc。正常bag内单步穿脱/限制/取消/收据恢复；无实服权，root持HTML/dispatcher/shared gate所有权。
 - T375 UI65ad75a→6833f3b、T376 session ce2e049→15af005已主验集成c550099生产接线；两个旧工作树及分支/附件本里程碑已安全清理。T381只读审查停写，关键问题已解决；T382实际Chrome8组合成离线验收通过，报告evidence/t382-sale-browser-02。两文件浏览器结束后仅busy提示改正有精确差异记录，不冒充全源码重测。
 - 默认3079Python/102.702s通过；首JS卷轴旧夹具缺新sale组件失败，改真组件后完整默认JS重跑通过，无资源跳过；新增HTTP/mode隔离后176shoptests通过；T379工具13专项通过。测试日志var/t380-*，详tasks/T380-sale-production-integration.md。生产可信价格来自T378当前只读配置，实际9C倍率50和85/BE权威结果本次均核实。
 
