@@ -1,0 +1,65 @@
+{
+  "status": "explained_normal_map_occlusion_no_avatar_fix",
+  "reviewer": "T504",
+  "actual_source_commit": "f35fd8b2bd987b7fd8e59834a70f906688f3ab50",
+  "image": "docs/evidence/t499-quantity-01/01-arrival.png",
+  "character": {
+    "type": 0,
+    "color": 8569,
+    "appearance": 0,
+    "equipment": {},
+    "cell": [
+      75,
+      91
+    ],
+    "projected_anchor": [
+      5344,
+      272
+    ]
+  },
+  "occluder": {
+    "index": 822,
+    "resource": "ob151",
+    "anchor": [
+      5342,
+      330
+    ],
+    "category": 0,
+    "raw33": 0,
+    "fade_enabled": false
+  },
+  "comparison": {
+    "inferred_direction": 5,
+    "idle_tiles": [
+      25,
+      26,
+      27,
+      28,
+      29
+    ],
+    "avatar_opaque_pixels_range": [
+      2466,
+      2489
+    ],
+    "covered_pixels_range": [
+      2273,
+      2284
+    ],
+    "visible_hair_pixels_range": [
+      193,
+      205
+    ]
+  },
+  "evidence_sources": [
+    "web/world.json",
+    "web/world-player.js",
+    "web/navigation.js",
+    "web/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/contact-sheet.png"
+  ],
+  "action": "Keep existing Y ordering and original fade flag; no code/cache change",
+  "limits": [
+    "Read-only current asset geometry explanation",
+    "No original Windows same-position comparison or full visual acceptance",
+    "Next already-authorized movement may capture unobstructed pose; do not repeat asset rebuild"
+  ]
+}
