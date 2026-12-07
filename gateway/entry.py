@@ -1,6 +1,7 @@
 """Bounded 1707 login/map parsers. Offsets are from the original EXE handlers."""
 import hashlib
 import struct
+from skill_effects import skill_effect_snapshot
 
 class Reader:
     def __init__(self, data): self.data, self.pos = data, 0
@@ -38,7 +39,9 @@ def map_entry(body,received_ms):
     r=Reader(body); assert r.u8()==0x66
     tick,entity=r.u32(),r.u16(); record=r.take(106)
     appearance=r.u16(); guild={'id':r.u16(),'name':r.string(17),'rank':r.u8()}
-    effects=[{'kind':r.u8(),'slot':r.u8()}for _ in range(r.u8())];r.finish()
+    # Preserve legacy public keys while validating the evidenced complete tail.
+    rows=skill_effect_snapshot(r.take(len(body)-r.pos));r.finish()
+    effects=[{'kind':row['skill'],'slot':row['effect']} for row in rows]
     return {'map':f'{int.from_bytes(record[14:16],"little"):03d}',
             'clock':{'server_tick':tick,'received_ms':received_ms,'source':'map_entry'},
             'player':{'entity_id':entity,'name':record[:13].split(b'\0')[0].decode('gb18030'),

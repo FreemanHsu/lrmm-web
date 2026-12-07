@@ -423,3 +423,13 @@ operation与post-entry捕获journal对象及身份，所有异步发送/计时/�
 root纯 `SelfEvasion(request_id,entity_id,barrier,*,mp,cost,effect)` 使用内部可信配置参数，strict skill1/lv1/self；`observe_stats`当前本人MP精确减cost，`observe_alarm`匹配99成功，`observe_effect`同owner45开始含当前effect/skill1，三证齐才confirmed，不要求HP更新。任一缺失未决，新66不能补旧确认；余额异常/已见成功后矛盾回复conflict，尚未核完整拒绝profile时保留unconfirmed，不假退款或重发。public含expected MP/cost/effect和三观察标志，不含私有身份；序号必须由实际写锁send barrier给定。当前纯模型离线通过但不代表已开放或实服验收。
 
 T442固定只读查询仅skill1/lv1参数和该property，静态候选7MP/3000ms持续/5000ms共享冷却不先写为运行配置。T439仅一次1SP未决恢复，使用独立无监听Probe、同角色自动重连、root独占且先停自有旧gateway；不与配置查询或新正常cast实服并行。
+
+### T444–446 固定回避术self会话和正常I入口
+
+T442当前固定配置已观察，内部 `evasion_profile.profile()` 返回新dict精确{skill:1,level:1,target:'self',mp_cost:7,effect:1,cooldown_ms:5000,duration_ms:3000}。root `SelfEvasionSession(SkillSession)` 将替换Standalone的SkillSession基类；T445仅实现该新会话文件，不改公共文件。复用唯一skill_intent/context/requests/world.skill_operation与共享技能冷却，不与治愈并发。root提供GameClient.send_self_evasion_guarded(entity_id,guard)，只固定98角色3/skill1/target3，私有身份与zone原子绑定、真正Connection写锁内运行guard。不能复用send_self_heal发错技能。
+
+POST `/api/skill/self-evasion` 严格{epoch,request_id,expected:{skill:1,level:1,mp:<当前MP>}}，不接受target/entity/profile。可信profile由内部 `_evasion_profile()` 提供；T445暴露 `evasion_capability_view()`，返回null或只读{skill,level,target,mp_cost,cooldown_ms}，root接snapshot顶层evasion_capability。要求当前已学1级、完整资产技能、当前角色alive/MP足够、无移动战斗/NPC或共享资产未决、本人/entry/client/world/zone一致，写锁guard重验完整前像，实际写时才冻结序号。单ID同语义复用、异语义拒绝、最多256、不重发；确认按SelfEvasion三证，实际world不预测。未知先保留收据再恢复，新快照不补ACK，同角色历史只读，另一角色不得承接旧evasion收据。
+
+T445提供 `cast_self_evasion(obj)`、`observe_evasion_effect(parsed45)`、`check_evasion_continuity()`；复用/覆写init_skill_session/reset_skill_entry/finish_skill/observe_skill_alarm等时必须保留原self-heal行为，原4秒和新5秒共用同一个服务端共享冷却门禁。99若属于evasion用profile时长，不能继承硬编码4秒；本地冷却只限制过早请求，服务器仍判结果。root在完整66后 `reset_skill_effect_entry`，45后 `observe_skill_effect_state`已完成权威归约并返回本人的parsed45，随后喂evasion observer；每包末检查continuity。未知45使效果完整性失效并走既有异常恢复。完整66恢复effects从不当施放ACK。
+
+T446独立 `SelfEvasionUI(view)`，接口sync(state)/event(e)/clear()/paint()/busy；snapshot含world/evasion_capability，权威结果仍SSE skill_operation、world.skill_operation，模块只处理kind=self_evasion/匹配request。普通I面板挂 `#self-evasion-panel`，控件self-evasion-select/cast/cancel/status，先选择自己→明确7MP预览→取消零POST或确认一次。view.selfEvasionGate()由root给出其他操作门禁，禁止递归读取自己的busy；模块busy只自己预览/flight。HTTP迟到不得盖SSE终态，未知只读refresh一次不重发，epoch/generation/actor换代隔离，prior_session展示历史不复发，当前MP只服务器stats11。效果由world.skill_effects的complete和effects显示开始/结束；无权威剩余时间，不本地到期。root独占index.html/GameplayUI/LiveConnection/world-player/shared busy接线，T446不改这些文件。

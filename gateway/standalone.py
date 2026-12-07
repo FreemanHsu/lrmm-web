@@ -12,6 +12,7 @@ from skills import skill_list,skill_points
 from skill_learning import learned_skill
 from shop import gold_update
 from skill_session import SkillSession
+from skill_effect_session import SkillEffectSession
 from shop_session import ShopSession,shop_capabilities
 from skill_learning_session import SkillLearningSession
 from skill_learning_profiles import profile as skill_learning_profile
@@ -47,7 +48,7 @@ from starter_reward_session import StarterRewardSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,SkillLearningSession,ShopSession,SkillSession,Bridge):
+class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,SkillLearningSession,ShopSession,SkillEffectSession,SkillSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -59,7 +60,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   self.inventory_intent=None;self.inventory_requests={}
   self.init_inventory_history();self.init_character_selection()
   self.init_character_creation(WEB/"character-name-policy"/"character-name-policy.json",RUNTIME/"character-creation-journal.json")
-  self.pet_snapshot=PetSnapshot();self.skill_change_resync=False;self.init_skill_session();self.init_owner_pet_session()
+  self.pet_snapshot=PetSnapshot();self.skill_change_resync=False;self.init_skill_session();self.init_skill_effects();self.init_owner_pet_session()
   self.init_quest_session();self.init_map_collision()
   self.init_starter_snapshot_adapter();self.starter_snapshot_error=None
   self.gold_context=None;self.init_shop_session();self.init_shop_purchase();self.init_pet_summon_session();self.init_pet_revive_session()
@@ -161,6 +162,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    self.invalidate_shop_purchase();self.invalidate_shop_phase();self.invalidate_pet_revive_phase()
    self.gold_context=None
    self.invalidate_skill()
+   self.invalidate_skill_effects()
    self.ready=False;self.pending=None;self.pet_snapshot=PetSnapshot();self.skill_change_resync=True
    if self.world:
     self.world['pets_snapshot_complete']=False
@@ -357,7 +359,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
    self.gold_context=(self.epoch,self.client,self.world)
    self.world.update(inventory={'pocket':{},'equipment':{}},drops={},drop_generation=0,combat={'target':None,'events':[]},pickup_pending={},inventory_operation=None,npc_block_centers=[],pets_snapshot_complete=False,skills=[],skill_points=None,skills_snapshot_complete=False)
    self.restore_inventory_history()
-   self.reset_skill_entry();self.reset_shop_entry();self.reset_shop_purchase_entry()
+   self.reset_skill_entry();self.reset_skill_effect_entry();self.reset_shop_entry();self.reset_shop_purchase_entry()
    p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0,'position_valid':True}}
    self.motion_proof=True;self.motion_seen_targets={tuple(p['cell'])};self.motion_refresh=None;self.motion_attack_tainted=False
    self.reset_owner_pet_entry();self.reset_pet_summon_entry();self.reset_quest_entry();self.reset_pet_revive_entry()
@@ -499,6 +501,8 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
     e['hp']=max(0,e['hp']-event['damage']);self.emit('entity',entity=dict(e))
    self.world['combat']['events']=(self.world['combat']['events']+[event])[-60:]
    self.emit('combat',**event)
+  elif op==0x45:
+   self.observe_skill_effect_state(b)
   elif op==0x99:
    self.observe_skill_alarm(b)
   elif op==0xbd:
