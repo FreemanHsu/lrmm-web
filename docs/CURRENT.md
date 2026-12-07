@@ -6,18 +6,18 @@
 
 - 主库/唯一集成位置 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，main保留143063a，无remote/适用AGENTS。当前HEAD/未提交改动以Git为准；最近add92a8归档真实装备穿脱，e593c10修验收完整槽范围，b2a6999驱动，007d1e4运行/清理，2f19f85生产接线。
 - 自有网关**PID85268/父85261/session55913**，cwd主库，仅回环http://127.0.0.1:18800；**实际loaded ec29cd8d1c8261a08d0a11f441401d4375c3c0fa，76 Python文件逐字核**。证明[evidence/t396-loaded-runtime.json](evidence/t396-loaded-runtime.json)。后续工具/文档提交不改变loaded事实。
-- 最近运行状态T396启动：**offline54/retry0/world=null/connected=false/ready=false，last_close=null（fresh启动），zone_connections0**。旧T395正常close53已归档，不是新进程的last_close。下一操作仍须fresh GET。旧80279仅在fresh核offline54/close53后停止，session41464 exit143，start.sh清理其SSH；五回环端口可用才正常启动新进程。未停未知进程。
-- root唯一游戏/SQL/console/进程/cache操作权；当前无在线角色。**root保留arlen1707槽0下一受伤药水验证操作权**；T394只读保存、T395正常重登均已结束，不能并行同账号。子agent全部仅离线。
+- 最近运行状态T398：**offline56/retry0/world=null/connected=false/ready=false，last_close55 complete（login/manager/zone），zone_connections0**。新PID85268实际完成一次正常入图及单瓶使用；下次操作先fresh核对。
+- root唯一游戏/SQL/console/进程/cache操作权；当前无在线角色。**root保留唯一实服调度权，无活跃游戏操作**；T394/T395/T398均已结束，不能并行同账号。子agent全部仅离线。
 - 正常启动 `LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`；配置与缓存可用，无Windows运行依赖；不公开服务、不重复迁移。
 
 ## 当前角色与资产
 
 ### arlen1707（T392最新实读）
 
-最新T395在2026-12-07 10:33:29–32UTC、epoch53，slot0/type0/level200、111/(176,116)、GP4172224835、HP**37675/max39543**、8宠（3出战+5口袋）。入图66为已保存37609，125.529ms后真实BD03更新37675；正常退出offline54/close53。T392资产操作未重复。
+最新T398在2026-12-07 10:45:28–31UTC、epoch55，slot0/type0/level200、111/(176,116)、GP4172224835、HP**39543/max39543**、free_points0、8宠（3出战+5口袋）。受伤fresh37741→39543，唯一普通3704从986→985，正常退出offline56/close55。
 
 - 背包20槽、装备11槽；**9004×1在装备槽6，option8/10、synergy194/24、duration0；背包19空**。实际单次6→19再独立单次19→6，最终整份inventory与此次入图前像完全相同、GP不变。完整记录见T392报告`after_public`，不是旧T175猜测。
-- 背包保有6162槽5×1、107槽6×3、170槽10×1、806槽17×1未用、3704槽18×986未用；装备槽11合法9485有时效，完整装备协议0–14，不得按普通操作1–10裁剪。
+- 背包保有6162槽5×1、107槽6×3、170槽10×1、806槽17×1未用、3704槽18×985（T398新增唯一消耗1瓶）；装备槽11合法9485有时效，完整装备协议0–14，不得按普通操作1–10裁剪。
 - 卸装时HP/maxHP39543/39543→37609/37609，穿回37609/39543，服务器没有自动治疗；不要在客户端补满HP。出战3宠合法BC同步，原始source/generation/位置/归属不变，精确新数值见报告，不沿用旧HP。
 - 01→02两次入图仅6个背包时效值各减少93（slot0/3/4/7/8/12），对应约93秒；这是自然计时观察，尚不代表完整duration机制已验。重登工具要记录字段差异，不盲目全字节相等或任意忽略。
 
@@ -40,11 +40,11 @@
 
 - **T394 root已完成真实只读保存核对**：工具baff88f/loaded2f19f85，8固定SELECT、18次offline52/close51核验、console退出。31物品全部槽/数量/附加/归属与角色GP/HP/MP/位置等所选字段匹配，9004 duration0匹配；其它duration原值留证不解释，不证明宠物SQL/derived maxHP/崩溃耐久。[原报告](evidence/t394-equipment-save-02.json)，SHA e9f9c0b9b5649900c5a3050fef2e9bbebf8bf68c1b6e903cd70c99dc33e08d88；01预检失败零SQL保留。root核313开始/结束源码SHA。
 - **T395-01自动报告仍failed**：仅login/select/logout，入图后HP+66导致严格相等检查停止，正常offline54。root核119源码、已有capture中66 HP37609→BD030a2b93 HP37675，因而**有限装备正常重登相符**：9004完整附加/槽6、19空、GP与非计时物品字段/八宠原始record均一致；不把HP变化归因于未研究的特定算法。9项时效减少保留未解释；正常bag/reload未到达，不声称新增这两步验收，复用T392成功证据。[原失败与独立主审](evidence/t395-equipment-reentry-01/README.md)。不为截图重复装备或重登。
-- **T396已停写，root实施入图free_points**：原服66 record97:u16LE与BC03同XHERO+0xb6，原Windows同client+0x312。root重验4源SHA/9机器窗；entry.py已加真实读取，非零/端序/邻字段回归8通过。T395实际66离线回放为0；默认3231Python/102.246s、全部默认Node/地图/轨迹通过，无资源跳过，日志var/t396-default-regression.log；已loaded新PID85268，尚无新进程真实入图。
+- **T396已停写，root实施入图free_points**：原服66 record97:u16LE与BC03同XHERO+0xb6，原Windows同client+0x312。root重验4源SHA/9机器窗；entry.py已加真实读取，非零/端序/邻字段回归8通过。T395实际66离线回放为0；默认3231Python/102.246s、全部默认Node/地图/轨迹通过，无资源跳过，日志var/t396-default-regression.log；已loaded新PID85268，T398已实际入图free_points0与原66字段一致。
 - **T397 已交付停写**：仅docs/tasks/T397-injured-potion.md，复用旧HP药水真实成功/断线/SQL证据，准备自然受伤时单瓶3704净回血缺口；不访问实服/凭据，不改生产。root独占生产/总状态/验收与真实操作。
-- **T398 已交付停写，root主审12项离线测试通过**：独占新增tools/check_injured_potion.py、tests/unit/test_injured_potion_driver.py、docs/tasks/T398-injured-potion-driver.md；正常登录/选角/单瓶受伤3704/退出，fresh发送前HP与全源、单次84双确认，不重复旧故障/保存操作。root即将在新网关fresh offline54执行，期间冻结代码。
-- **T399 已交付停写，root核6源SHA/19窗/BB及事件分派**：独占新增docs/tasks/T399-growth-allocation.md，必要时新tools/research_growth_allocation.py；BB03/index1..4单点规则与BC stats[1..4]已确认，公共契约已写CONTRACTS；T398结束后分派T400–402实施，不在实测冻结期间改gateway/web。
-- 无任务worktree；T394/T395工具已集成，当前生产修复T396已loaded。下一步主审单瓶药水driver并实际验证，复用既有地图/移动/恢复证据；成长分配证据足够即实施，不把阶段报告当审批。
+- **T398 root真实验收通过**：单瓶3704受伤净回血37741→39543，986→985，唯一84/BD→85双确认、正常bag显示与下线；119源/62静态/两图核验，原包补证。报告[evidence/t398-injured-potion-01](evidence/t398-injured-potion-01/README.md) SHA 71c962e515de5907afb468d96ae64d1035b37c3635d5e655a8772460aec0310e。仅新增此样本，未重复旧T013恢复，新数量下次必要重登顺带核。
+- **T399 已交付停写，root核6源SHA/19窗/BB及事件分派**：独占新增docs/tasks/T399-growth-allocation.md，必要时新tools/research_growth_allocation.py；BB03/index1..4单点规则与BC stats[1..4]已确认，公共契约已写CONTRACTS；T398已结束，接下来分派T400–402纯模型/正常角色UI/会话实现，root负责公共接线和验收。
+- 无任务worktree；T394/T395工具已集成，当前生产修复T396已loaded。下一步实现角色单点成长分配完整正常入口，复用既有地图/移动/恢复证据，不把阶段报告当审批。
 
 ## 授权与里程碑清理
 
