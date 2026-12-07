@@ -417,3 +417,7 @@ T481独立审认可T477真实单次存入部分恢复，全public字段四阶段
 - T499 sourcef35fd8b真实正常Chrome四次8115数量存取通过：10/0→8/2→5/5→6/4→10/0，每步85/F8双证，GP与所有非目标public完全保持；一次真实75移动、非法取消零发、硬刷新同连接、normalclose122/offline123。246源/184Git/98loaded/76HTTP/五图根核与T502独审接受。T499/T501两任务树分支附件清理已完成并归档bundle，README当前玩家入口更新；T503下一唯一deposit2部分结果恢复独立树实施，T504对实际图无装备角色缺失疑点有限只读定位，不做新全量资源研究。
 
 - T503 source085ebb1真实数量deposit2部分结果恢复通过：124目的F805 store0×2单证cut，125完整新资产核bag2×8/store0×2、总10，其余完整public不变，旧unconfirmed不补ACK/晚timer无重发，normalclose125/offline126。126源及原cut/events根核与T506独审接受。T505纯保存模型已集成，15专项通过，跨域serial未知规则保留诊断。T503/T505两树/分支/附件清理完成，保留活跃T507固定SQL执行器和T508取回merge恢复；root实际顺序先SQL再取回。
+
+### T507 所选存档实际观察及 T508 集成
+
+T507 dcddec52唯一fresh console完成11固定SELECT并正常logout。实际bag2普通8115×8、store0×2、两条serial均0，GP9000/库金4200000000/state5；原模型继承T475正serial假设而failed，原报告完整保留，35源/current/Git及registry126根核。依据既有T113/T120普通堆叠serial0规则离线修复，不重查或重发存入。T508 85dec87→b621e1d接入，root35专项通过，实际新withdraw2尚未执行。

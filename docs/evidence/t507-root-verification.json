@@ -1,0 +1,34 @@
+{
+  "status": "actual_queries_complete_local_parser_rejected",
+  "source_commit": "dcddec52e34ad8a94f6713e13260a789366a608a",
+  "report_sha256": "f5413cac473346046df15eb88df59572d5e78b36aad7d6c68b0b4459ce49160b",
+  "source_current_and_git_verified": true,
+  "source_count": 35,
+  "queries": 11,
+  "console_logged_out": true,
+  "console_query_exit_code": 0,
+  "process_exit_code_observed": false,
+  "registry_epoch": 126,
+  "registry_bytes_unchanged": true,
+  "ports_free": {
+    "18800": true,
+    "34005": true,
+    "33286": true,
+    "33167": true,
+    "33168": true
+  },
+  "selected_rows_observed": {
+    "bag_count": 8,
+    "store_count": 2,
+    "bag_serial": "0",
+    "store_serial": "0",
+    "gold": 9000,
+    "stored_gold": 4200000000,
+    "store_state": 5
+  },
+  "acceptance": "pending_offline_serial_review",
+  "limits": [
+    "Original failed report retained unchanged; no re-query or economic replay.",
+    "No full save, atomicity, crash durability, or live HTTP observation claim."
+  ]
+}
