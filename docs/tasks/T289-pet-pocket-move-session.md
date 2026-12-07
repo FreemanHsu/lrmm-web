@@ -12,3 +12,5 @@
 实际离线结果：新增8项会话测试通过，连同T287纯模块/召唤/收回会话共82项通过（1.992秒）。真实Standalone、Connection锁及owner归约，transport为mock writer；精确83 01源目标只发一次，源91后保持pending、目标67后确认，交换双67同理。还覆盖双方完整确认类型、ID跨kind与反向共锁、写锁等待期间同字节换代零发送、失败枚举conflict、遗漏owner观察unconfirmed、超时自有transport恢复不重发。
 
 首轮8项中1测试错误：原测试期望恢复后旧ID还能返回缓存；实际set_phase(reconnecting)失效owner context，既有入图门禁拒绝旧身份。检查owner_pet_current及现有召回恢复契约后改为要求拒绝并保留原unconfirmed收据、零重发；未改生产逻辑来凑通过。网关仍运行loaded8b7d068，此API磁盘接入不等于已部署。
+
+追加历史真实输入检查：从固定SHA T266-03 after_public提取6份原120B（starter-records.json），验证variant1/零装备槽均可离线准备0..5→空19，0→3不同resource交换也可准备；未生成响应、未发送请求、未声称当次资产或实服成功。test_pet_pocket_move_samples 1项通过，生命周期输入保持不变。
