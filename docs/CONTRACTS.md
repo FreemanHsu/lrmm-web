@@ -439,3 +439,9 @@ T444表现诊断：仅当前实际写锁后/本人匹配skill1成功99，发`sel
 ## T456 回避术相邻MP证据修正
 
 原服自然增长与技能扣费共用BD03/index11绝对值，无事务/原因。发送前像expected.mp仍不可变，写前guard仍精确重验；发送屏障后私有游标跟随同值/增长，不构成成功证据。首次相邻权威值精确下降已审核cost7才锁存MP证据，之后增长不撤销；其余下降、第二次下降、超原maxMP或maxMP变化为冲突。仍须当前本人99成功与45开始三证，缺证超时未知，拒绝和旧epoch保持终态，不拿重连66倒填，不重发。私有mp_evidence保存before/after/receive sequence供恢复探针核验，公共HTTP字段不变。该策略不声称识别每条增长原因。T452-01原失败保持原样。
+
+## T459–462 仓库首个公共模型（实施中，未开放网络入口）
+
+独立gateway/storage.py负责F7安全构造及F8严格解码，不改现有inventory/pet解析。首阶段开放编码仅list、quote、purchase、item(action1/2/3)；pet/gold请求不因能解析而开放。返回事件kind为list/quote/purchase/item_update/item_remove/item_detail/item_refusal/pet_update/pet_remove/pet_detail/pet_refusal/closed，保留原action/mode数字；宠物完整120B只作为独立record_hex，不送现pet_entry。列表含unowned、pet_capacity、pets（string slot keyed摘要）、item_capacity、items（string slot keyed仅slot/item/count）、stored_gold。详情和增量为slot+item完整record（含slot）。特殊remove mode7不得混普通0。拒绝保留raw_result不夸大具体原因。无NPC/requestid回显，session唯一pending归属由root接入。
+
+当前只取得静态行为证据，不把解析器当完整仓库。下一session/UI应区分摘要/详情，缺字段不补零；服务器选目标而非83指定目标；跨域双证、总量/字段核对、未决重同步不重发；开仓成功回执容量为旧值，必须重新08。真实仓库容量/最低等级/可存物品/共享归属与保存等待实服及只读配置确认。

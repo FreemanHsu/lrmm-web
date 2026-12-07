@@ -42,3 +42,5 @@ T45202 source241e1e0零施放前置失败：epoch94选角前一次重连，epoch
 T45203 sourcecdb3f5d：epoch98唯一98/requesta32f41ef-2777-496f-9e5b-ed18532f6d27，BD MP7→0后切断，epoch99完整恢复效果1且旧收据unconfirmed/prior_session不倒填，3.2秒迟timer无重发，45结束/MP2，close99/offline100。root核230源和原report/cut/events，T458独审通过。原01/02失败保留；发送后增长竞争本轮未命中，不能替代其离线边界；无SQL/崩溃/Windows声明。
 
 下一闭环为E10/D03原版NPC仓库存取。T459只读客户端入口/协议，T460只读服务端存取/费用/拒绝与本地NPC配置；均无实服权、无worktree写入。root收到足够证据即定义公共模型并实现可操作物品存入/取回，不等全量仓库盘点；当前尚未发送仓库请求。
+
+T459/T460已收束并记录客户端/服务端契约，均停写。原type3报价和打开分离，F7/F8独立仓库域，目录只有摘要，物品双域85/F8确认；已定义公共codec字段。T461唯一活跃隔离实现固定只读部署查询（5ad0d00），无联网权；T462准备独立codec与有界列表模型实现。公共session/UI归root，不开放未确认语义。
