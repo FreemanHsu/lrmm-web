@@ -323,3 +323,17 @@ PetReviveScrollSession继承PetRevivePaymentSession，init/reset/invalidate_pet_
 `Connection.recv(timeout=15, *, idle=False)`默认握手期限不变；仅当前Zone成功发69后允许idle=True。idle只放宽等待首字节，首字节到达后的余下头部和body共用完整90秒期限；EOF/畸形/半帧超时向上终止，禁止吞掉超时重新从body解码。
 
 GameClient._idle_ready_zone绑定当前Zone，connect/close/handoff重置；69写入失败、取消、guard失效或期间换Zone不开放。每Zone单一reader与捕获该Zone的heartbeat共同FIRST_COMPLETED监督；空心跳30秒一次、锁等待和drain共3秒期限，旧Zone/closed guard拒绝。切图/finally取消并await旧任务。原服无pong；零入站包不是断线证据，成功drain也不是端到端存活保证。无声TCP黑洞检测仍依赖传输层错误，不宣称固定90秒检测承诺。
+
+## T375/T376 普通单件NPC出售接线契约（实施中）
+
+首范围057/NPC resource90、普通5904–5910、count1、option/option_level/duration/synergy/synergy_level全0。T372/T377原静态门禁已证，可信当前配置尚须root核；未经可信provider供应不能发9E。服务type2、ratio为当前9C mode1原字节，收入用内部profile基价与该ratio求得，客户端不自行算价；GP结果不超过4200000000。完整出售范围未缩减为这些item。
+
+独立路径：POST `/api/shop/sell/open`严格{epoch,request_id,npc_key,expected_resource}；`/api/shop/sell/close`严格{epoch,request_id}，关闭未决服务只隐藏，不撤回、不放开未知操作；`/api/shop/sell/one`严格{epoch,request_id,npc_key,expected_resource,service_request_id,revision,item_slot,expected_item,expected_gold,expected_quote}。expected_item为当前背包完整记录；expected_quote严格{item,quantity:1,base_price,sell_ratio,revenue}，只回显后端报价而非授权价格。源仍是当前slot，提交前和实际write guard重复验证完整前像/身份/距离/共享锁。
+
+snapshot顶层`shop_sale_session`={pending,offer,uncertain}，pending含request_id/npc/resource/status/closed；offer={request_id,npc,resource,revision,mode:1,sell_type,sell_ratio,quotes}，quotes是上述expected_quote形状数组，只有可信当前配置profile可出现（无可信价格时可空）。报价不含当前槽位，UI从完整背包筛可售count1普通记录，并只展示服务器提供的收入。NPC服务换代、关闭、离开、切图、断线清除当前offer；pending未知不重开9B，老9C不得认成新服务。
+
+snapshot顶层`shop_sale_operation`及`shop_sale_operations`（当前entry最多256个原请求结果，same-character prior_session只读历史）。操作采用T374 SaleIntent.public()，kind=shop_sell_one，另附npc_key/npc_resource/service_request_id/service_revision；85精确源清槽后本次BE精确入账才confirmed，未明/冲突不得造退款、还物或自动重发。SSE `shop_sale_session`带{state,result,epoch}，`shop_sale_operation`带{operation,epoch}。snapshot历史用于恢复本窗口原request，迟到HTTP不能覆盖已到终态或另一请求。
+
+ShopSaleSession继承ShopPurchaseSession，负责独立出售服务生命周期及SaleIntent，公共init/reset/phase/shared-shop-idle钩子必须保留super行为。root将其替换Standalone现ShopPurchaseSession基类并协调9C mode1路由、85/68/BE/own8A8B前后观测、每packet连续性、snapshot/SSE/HTTP和provider。普通buy mode0必须回归保护。当前世界完整宠物/背包装备/金币前像、实际owner/client/world/zone/entry、NPC可见资源/范围与confirmed位置、alive、无其他资产/移动/战斗/技能/NPC未决均由adapter验；真实锁guard中重新冻结RX floor，owner宠物变化冲突且不猜回滚。
+
+ShopSaleUI独立新模块，sync(state)/event(event)/clear()/select(entity)/paint()，busy只反映自身未决状态；root把busy纳入全共享门禁并按单向paint通知，避免互递归。挂载现有商店正常面板内section#shop-sale-panel（root集成HTML）；局部id shop-sale-open/close/source/preview/confirm/cancel/status。选NPC→出售服务→选一件→明确物品/数量/收入预览→取消零POST或确认一次→权威结果；服务关闭、HTTP不明只读同步一次、旧epoch和旧事件隔离、刷新不重发。调试工具不能代替正常入口，界面不显示源码/provider等实现细节。

@@ -52,3 +52,9 @@ T373 / t369_pet_management_reentry：只静态确认该4B字段在原入图/收�
 T373已主验：wire96..99取局部封包对象而非真实H+58，客户端不消费此4B作功能状态；root核四原源/五完整窗/12锚。仅接受固定T369失败记录的功能资产重入观察，原failed及raw保留，未证明SQL last_check_time归零。T370正在按固定两SHA/固定槽0/确切20912e00→00000000差异加入最小失败证据桥，仍未执行SQL。
 
 T372普通NPC出售已确认并主审原源，见任务文档；9B mode1→5B服务type2/ratio，单件6B9E→85清槽→BE收入、cap4200000000。当前配置/真实售卖未验。T374 / t374_sale_intent活跃，仅在/Users/jun/.codex/worktrees/t374-sale-intent/lrmm-web、codex/t374-sale-intent、base01869d8实现新shop_sale.py+专属tests/doc；已绑定chat，不改主库或缓存。新worktree因活跃未集成保留，里程碑验收集成后再清理。其余前批31树清理不撤销。
+
+## T370实际保存核对与出售接线批次
+
+1654516工具/loaded529347e的固定九SELECT实际完成，evidence/t370-pet-management-save-01.json SHA945c67633c55c0c2dfed9f8001a8d76904064d981a1a17f73e87e1fa8479508e。root核348源指纹、20次offline44/close43采样、九查询、console全部正常退出；selected_fields_match=true且differences=[]。目标SQL serial…2802已hench_order0/state0/HP121/MP35，8115槽2×9，全部其他选定字段保持；不含last_check_time等未选列、原子保存队列或崩溃耐久结论。T369原failed保留，经T373仅接受固定功能资产重入子范围。无需重复消费、召唤、收回或重登。
+
+T374已主审22专项并cherry-pick 37ec7df→d0be34c，仅纯模型，尚未接网关/正常出售UI或实服。该树已停止且无任何未提交/忽略/var文件，进入本里程碑清理；后续会话与UI将各用新独立树，避免运行源冻结冲突。当前网关仍loaded529347e（70文件），主库新增shop_sale.py尚未加载，不把主库新代码冒充运行代码。
