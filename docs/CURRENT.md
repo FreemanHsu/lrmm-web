@@ -49,4 +49,6 @@ source f157f6275ac801614994bb879012f9e4992050b8；143唯一新withdraw UUID baad
 
 正常close144/offline145/retry1、zerozone、registry145ready，wrapper3207退出0清自有forward，五portsfree，无HTTP/在线/SQL，lease released。当前slot2六口袋0..5，目标宠5 resource278/lv35/variant1回口袋，仓库pets/items均空60/60；P9100/S4199999900及其余资产保持。完整before_normal_close在evidence/t539-pet-withdraw-recovery-01/report.json，最新terminal evidence/t539-offline-final-state.json。旧142/139不是下一前态。
 
-root140源/current/Git、实际03/67/入口分流/全部资产/旧收据与正常close核验通过，tools/review_storage_pet_withdraw_recovery.py及t539-root-verification；T540独立复核进行。取回后SQL/永久serial连续性仍待，T538只证明取回前store0。T53954fc452→f157f62已集成，root25专项/预检通过、实际通过；停工树保留至取回恢复与存档里程碑。下一有限任务绑定145和已存在T539/T538证据，用九SELECT核最终六宠/空库及serial回迁，不重发经济操作。
+root140源/current/Git、实际03/67/入口分流/全部资产/旧收据与正常close核验通过，tools/review_storage_pet_withdraw_recovery.py及t539-root-verification；T540独立复核已接受有限取回恢复，无阻断；140源、当前03/实际67、入口分流、资产、旧收据、37条诊断白名单均独立核实，task/evidence T540已交付停工。取回后SQL/永久serial连续性仍待，T538只证明取回前store0。T53954fc452→f157f62已集成，root25专项/预检通过、实际通过；停工树保留至取回恢复与存档里程碑。下一有限任务绑定145和已存在T539/T538证据，用九SELECT核最终六宠/空库及serial回迁，不重发经济操作。
+
+T541 /Users/jun/.codex/worktrees/t541/lrmm-web、codex/t541-storage-pet-withdraw-save，base d2f2f3b：仅三新文件取回后九SELECTdriver/unit/task，绑定已归档145/close144与T539及取回前T538实际SQL，核角色serial、五原行和目标store0→pocket5/全六serial集合；只离线实施，root唯一执行。当前无在线/SQL，仍offline145，T539树停工待最后取回保存子里程碑，T541活跃树保留。

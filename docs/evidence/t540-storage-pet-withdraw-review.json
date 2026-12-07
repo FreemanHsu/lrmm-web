@@ -1,0 +1,139 @@
+{
+  "task": "T540",
+  "status": "accepted_bounded_pet_withdraw_destination_only_recovery",
+  "source_commit": "f157f6275ac801614994bb879012f9e4992050b8",
+  "review_method": "Independent offline JSON/raw byte assertions, local source reading and read-only git show; no Probe construction, test rerun or live actions",
+  "original_directory": "var/t539-pet-withdraw-recovery-01",
+  "files_sha256": {
+    "report.json": "ea1a3029ccfb0111e68bbfb8b65675d27629f51384b5c25119e0b2d516042f4b",
+    "cut.json": "7d732aea572a214039b189b16564a0b2ca26db6177385158c3c86b779baf0aa5",
+    "events.ndjson": "a05b973f4efa91f096906c74928fe71ad5468a790d473c81f8d6e6fcb7b4f000"
+  },
+  "source_count": 140,
+  "source_digest": "d9b7f8bb3a8ee57023513837951d723a6446c5b176cf172149d3bbc996122445",
+  "source_git_bytes_match": true,
+  "source_current_bytes_match": true,
+  "prior_pins_match": true,
+  "request_id": "baad66be-c3e4-4e75-b9e8-7831e691ba6e",
+  "checks": {
+    "current_detail": {
+      "epoch": 143,
+      "sequence": 18,
+      "revision": 2,
+      "source_address": [
+        2,
+        0
+      ],
+      "source_sha256": "c953dd5f5bc808ec06dfc9b8feb275f0251a684e3fdfa7382480be219931fa4d",
+      "source_exact": true
+    },
+    "cut": {
+      "epoch": 143,
+      "receive_sequence": 19,
+      "write_barrier": 18,
+      "address": [
+        1,
+        5
+      ],
+      "post_production_owner": true,
+      "receipt_status": "pending",
+      "source_observed": false,
+      "destination_observed": true,
+      "destination_sha256": "05d4560b565d7706959df9fb3bc4e3f67140194d9912b9446a2082b4d9aacf65",
+      "f80700_dispatched": false
+    },
+    "entry_packets": {
+      "initial_epoch": 143,
+      "initial_67": 5,
+      "operation_67": 1,
+      "reentry_epoch": 144,
+      "reentry_67": 6
+    },
+    "records": {
+      "source_destination_different_offsets": [
+        0,
+        1,
+        96
+      ],
+      "strict_non_address_non_time_bytes": 114,
+      "record92_95_exact": true,
+      "packet_time_allowed_offsets": [
+        96,
+        97,
+        98,
+        99
+      ],
+      "destination96_99_hex": "28000000",
+      "recovered_different_offsets": [
+        0,
+        1
+      ],
+      "recovered_sha256": "9ef61244f95157c52d7eae8bb2dc76a41fa2bb9a25c747779cec1888a3953275",
+      "full_business_projection_matches_t535": true,
+      "other_five_raw_sha256": {
+        "1:0": "95245cd2b75ba5c68341952dc780729b40e68bb3fc63bb635a7a831feb062818",
+        "1:1": "4bae0d1fa0becf34819db97a3203a0ad87bf22985c56198e6c298e31f57b1db0",
+        "1:2": "893f1ad867a930bd1ee63c4a06fa0c08721d0a0403167fb6042729cf3d46332c",
+        "1:3": "5dc64e0d28cfd2855f92c578b7216da5be23682169aa5596e40d37bad89ee0fa",
+        "1:4": "cddf7d380281067ed198c5244380ca97ce3f6ddc5869ac06f4995520433bad9c"
+      },
+      "all_non_target_public_fields_exact": true
+    },
+    "recovery": {
+      "retry": 1,
+      "automatic_reentry_count": 1,
+      "new_empty_catalog_sequence": 37,
+      "old_receipt": "unconfirmed/prior_session",
+      "old_flags_preserved": true,
+      "observed_wait_ms": 3232.8280420303345,
+      "packet_counts_unchanged_during_wait": true
+    },
+    "budget": {
+      "open": 2,
+      "pet_detail": 1,
+      "withdraw": 1,
+      "entry69": 2,
+      "zone_sends": {
+        "105": 2,
+        "247": 4
+      },
+      "five_old_ids_excluded": true,
+      "new_uuid4": true
+    },
+    "archive": {
+      "observed_packets": 37,
+      "whitelisted_raw_packets": 19,
+      "nonwhitelisted_metadata_only": 18,
+      "allowed_raw_opcodes": [
+        "66",
+        "67",
+        "68",
+        "F8",
+        "91"
+      ],
+      "unexpected_body_hex_count": 0
+    },
+    "close": {
+      "normal_close_epoch": 144,
+      "offline_epoch": 145,
+      "retry": 1,
+      "zone_connections": 0,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ],
+      "terminal_snapshot_difference_only": "bridge_ms",
+      "snapshot_elapsed_ms": 9.320749998092651
+    }
+  },
+  "blockers": [],
+  "limitations": [
+    "Destination-only recovery accepted; missing F80700 remains missing, old economic receipt is not confirmed.",
+    "Cut is after production67 dispatch and before the next frame dispatch; does not prove F80700 never reached OS/TCP buffers.",
+    "T538 SQL is pre-withdraw offline142: five pocket pets plus storage2/0. No post-withdraw SQL, permanent serial, complete persisted fields, save barrier or crash durability claim.",
+    "No browser/UI acceptance, other pets/equipment/duration cases, actual rejection or random outcome verification performed.",
+    "Wrapper session3207 exit0 was supplied by root, not independently present in the three reviewed artifacts.",
+    "Existing T539 25-test result reused as prior evidence; no suite or original-client research rerun."
+  ]
+}
