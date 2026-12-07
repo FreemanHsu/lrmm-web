@@ -526,3 +526,9 @@ T527实际135：存入双证与真实storage2详情成功，取回67与详情除
 复用T373同SHA原MakeHenchPacketData完整函数及原客户端41d360..41d67d：record96..99为未确定来源局部时间，不是实际H.last_check_time，原客户端不读取其功能值；record92..95由客户端消费，仍逐字节严格。此证据加T527实际差异，允许当前受可信profile门禁的普通无装备仓库存取，在新目的packet证据匹配时只排除96..99四字节。不是忽略92..99，不改源raw/观测raw/hash，不扩大时效宠物范围，不推断数据库时间。
 
 准备实现：纯模型提供明确comparison helper，仅针对已严格decode的record120：deposit地址仍完全等于原pocket地址，withdraw地址仍严格storage1/服务器首空slot；其它字段（包括92..95、所有装备及未知字段）全部相等。API expected_source、详情缓存版本/原文、同ID复用与owner当前源一致性仍全raw exact，不能用比较helper替代这些身份门禁。成功观察保存完整destination_record_hex到receipt，便于诊断差异；在确认源端之前仍pending。任何非96..99差异维持conflict、不重发；独立root原失败raw回放应只证明修复后的新目的证据可被识别，不能凭离线重算把旧运行变confirmed。
+
+## T543/T544 普通购买接线（实施中）
+
+依据 research/ordinary-purchase-contract.md。trusted ordinary_purchase_profile(item) 返回隔离副本或None；806 profile_id ordinary-806-v1/max_count1。OrdinaryPurchase(request_id,pocket,gold,rx_seq,*,profile,quantity,unit_price)，public kind shop_purchase及 item/quantity/unit_price/total_price/profile_id/slot/proof/status。buy_request(npc,tax_ratio,catalog_slot,quantity) 编码单行9D；旧codec/模型兼容仅供历史调用。
+
+shop_capabilities[resource].purchase_profiles 为按item字符串索引的轻量可信profile：profile_id/item/max_count/generation。当前服务身份仍POLICY；任何实际目录kind2且可信profile、tax100/正baseprice均可选，不据caps虚构目录。/api/shop/buy 顶层保持epoch/request_id/npc_key/expected_resource/revision/slot/expected；expected增加profile_id，并有kind/resource/base_price/tax_ratio/quantity/total。旧/api/shop/buy-one仅接受原固定六项806预期结构，最终也走新严格模型。HTTP意图不是报价或确认；会话重新查profile/目录/完整资产，真实85+BE后像双证。旧shop_buy_one仅历史receipt兼容显示。新的模型严格首可容同ID堆/首空；旧允许任意空槽的合成测试需改成原规则正确槽并增加错误槽拒绝，不能仅改结果来掩盖失败。

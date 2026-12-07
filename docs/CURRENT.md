@@ -24,10 +24,12 @@ T536/894a90b U背包/T宠物入口已实现，Node焦点保护/状态保留通�
 
 ## 当前任务与下一步
 
-root：取回恢复+存档子里程碑已验，归档并安全清T539/T541停工树。T53954fc452→f157f62、T541a124f5→e7c89f9完整patch待清理程序复核；其余旧树已清。T540独审停工无树。
+root：取回恢复+存档子里程碑已验；T53954fc452→f157f62、T541a124f5→e7c89f9完整binary patch/独有提交/无未保存成果核验、证据与verified bundle归档后，两工作树/临时分支/附件已清，evidence/t539-541-worktree-cleanup.json。T540独审停工无树。
 
 T542普通单行购买合同已交两文档并主审：research/ordinary-purchase-contract.md、tasks/T542-ordinary-purchase-contract.md。下一批立即实施通用profile/model/codec及数量UI，root集成共有会话。复用806既有验收，不再复制固定商品类；maxCnt0→1，单堆完整容纳/首空，tax100整数价，旧收据与恢复无重发保持。未知生成profile/非100税/随机时效/多行保留明确未覆盖范围。实际现有地图目录与选定普通堆叠候选配置由root有界取得，不将出售profile冒充购买资格。
 
 ## 里程碑清理约定
 
-每里程碑先核子任务停工、成果验收集成、完整binary patch等价（含继承独有提交）、无未保存或独有产物；归档必要var证据及verified bundle，才清任务树/临时分支/附件。保留main、当前主集成、活跃/待验/用户分支。不仅按祖先关系删cherry-pick分支，不重写历史。T522–531七树、T532/534两树、T535/538两树已清，证据各自 worktree-cleanup.json；T539/T541本里程碑即清。
+每里程碑先核子任务停工、成果验收集成、完整binary patch等价（含继承独有提交）、无未保存或独有产物；归档必要var证据及verified bundle，才清任务树/临时分支/附件。保留main、当前主集成、活跃/待验/用户分支。不仅按祖先关系删cherry-pick分支，不重写历史。T522–531七树、T532/534两树、T535/538两树已清，证据各自 worktree-cleanup.json；T539/T541两树本里程碑已清；T543/T544活跃树保留。
+
+T543模型/codec/profile、T544数量UI已分派独立树 /Users/jun/.codex/worktrees/t543|t544/lrmm-web，base10f049d，仅离线实施；root拥有shop_purchase_session/shop_session/standalone和公共合同接线。接口见任务分派及下述合同，原806兼容不重做历史成交。
