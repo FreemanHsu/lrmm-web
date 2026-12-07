@@ -31,3 +31,7 @@ root 集成提交后在已构建主库运行，不能直接把无 cache 子树�
 以 root 实际 report、四张截图及 source hashes 验收；agent 交付不是浏览器通过。T561 只证明正常网页003离线预览显示，不证明原 Windows 全像素等价、在线入图、真实移动/切图、断线恢复、任务领取/掉落/提交。相关实际闭环由 root/T560 继续；不以本报告设审批节点。
 
 本树无独有 var 产物。验收集成后按里程碑规则核补丁等价和成果归档，再清理停止使用的树/临时分支；保留活跃或待验成果。提交交付后 agent 停工。
+
+## root 实际离线Chrome验收
+
+a30d767→56a576b；root7纯单元0.008s通过（stdout的failed preflight是负例预期输出，不是真实Chrome失败）。56a576b实际工具exit0，正常057→003→111→003四测量/截图，全部五产物指纹及网格/metadata/nav匹配。root核229来源、39Git、四截图hash并目视两003；server/browser/Playwright全关闭。报告截图evidence/t561-map003-browser-01，主核t561-root-verification.json；无新实服/合成在线状态/Windows视觉结论。

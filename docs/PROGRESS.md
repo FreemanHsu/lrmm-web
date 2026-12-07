@@ -476,3 +476,5 @@ T555原仓库NPC84/普通商人90外观已接正常资源缓存，旧五NPC输�
 T557实际source ef95fa4正常Chrome157入图与同会话刷新确认NPC84/90原外观及全部4/8帧自然变化；仅login/select/logout三POST，零移动经济、完整资产保持，normalclose157/offline158。root核157源/143Git/78静态/12截图指纹、四图目视及19原非认证包，evidence/t557-root-verification.json；自有网关与转发均释放。T555/T556/T557当前两服务NPC外观子范围验收，其他NPC仍待。T558任务1源契约已主核；下一003地图与210领取/进度/交付按玩家流程实施，真实随机三珠与任务状态尚未完成。
 
 本里程碑T555/T556/T557/T558四个停工、集成且限定范围已验任务的工作树/临时分支/附件已清；精确独有提交及完整binary patch等价、22份独有var逐字归档和verified bundle均已核。保留main/root与待验T559（003五构建产物尚待根集成验收），详见evidence/t555-558-worktree-cleanup.json。
+
+003地图已接正常资源加载及网关/网页严格collision：root36注册/资源+17会话、五图导航通过；旧四图12文字产物仅清单provenance指纹变化，8atlas/网格/对象保持。7a2f48d完整默认4652Python及全部Node/资源/五图无skip。T561 source56a576b实际离线Chrome正常四次下拉切图、229源/39Git及四图通过，详见evidence/t561-root-verification。T560准备真实057↔003移动/一次恢复；当前仍offline158，无实服入003结论。任务1纯消息模型T562已接但会话/UI尚未开放。
