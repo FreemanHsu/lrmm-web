@@ -1,6 +1,6 @@
 # T338 — 固定数学探针 guest 运行器（准备交付）
 
-2026-12-07，root 分派基线45c3033，独占 worktree/分支 `codex/t338-math-probe-runner`。仅新增运行器、13项有限单测和本文；未修改公共代码、原工具、缓存、CURRENT或CONTRACTS。已读CURRENT/CONTRACTS、T274/T277及现有console、离线GET和凭据helper源码。**本任务没有实际console/HTTP/SSH、原ELF执行、凭据读取、SQL、服务进程访问或游戏操作。** 交付后由root单一操作权审查冻结再执行，不是新的执行授权。
+2026-12-07，root 分派基线45c3033，独占 worktree/分支 `codex/t338-math-probe-runner`。仅新增运行器、14项有限单测和本文；未修改公共代码、原工具、缓存、CURRENT或CONTRACTS。已读CURRENT/CONTRACTS、T274/T277及现有console、离线GET和凭据helper源码。**本agent没有实际console/HTTP/SSH、原ELF执行、凭据读取、SQL、服务进程访问或游戏操作。** 交付后由root单一操作权审查冻结再执行，不是新的执行授权。root实际01及本次离线诊断另见文末，不覆盖旧证据。
 
 ## 固定来源与入口
 
@@ -32,8 +32,20 @@ mini逐阶段向SSH stdout输出脱敏checkpoint JSON，包含stage/登录确认
 
 ## 有限验证
 
-`python3 -B -m unittest discover -s tests/unit -p test_revive_math_probe_runner.py -v`：13项通过。内存OS替代文件、fork/wait/kill和sha；全域数据明确为合成0/1及单点跨模式差异，无原kernel执行。覆盖完整SHA/结构/36目标/全域一致性、末条损坏、child异常退出与cleanup失败分离、Python2.4语法子集、显式retry/null世界、SSH partial checkpoint、坏结果不抹掉logout、凭据不入argv/DB不传、失败最终离线采样、已有shell拒绝、192B输入/正常退出、dispatch断线不盲exit、CLI缺声明零I/O。新增唯一有限测试实际走mock fork=0分支，核三项限制→dup2→固定绝对路径exec顺序，以及resource缺失时只退出125、无exec；所有调用均内存mock，没有本机resource限制或真实子进程。没有重复旧工具测试或全环境审计。
+`python3 -B -m unittest discover -s tests/unit -p test_revive_math_probe_runner.py -v`：14项通过，最新1.559秒。内存OS替代文件、fork/wait/kill和sha；全域数据为合成记录，包括0/1、4、1.5和4294967808，用于整数截断及u32比较oracle，不是原函数的等级结果。覆盖完整SHA/结构/36目标/全域一致性、末条损坏、child异常退出与cleanup失败分离、Python2.4语法子集、显式retry/null世界、SSH partial checkpoint、坏结果不抹掉logout、凭据不入argv/DB不传、失败最终离线采样、已有shell拒绝、192B输入/正常退出、dispatch断线不盲exit、CLI缺声明零I/O。有限子进程测试实际走mock fork=0分支，核三项限制→dup2→固定绝对路径exec顺序，以及resource缺失时只退出125、无exec；所有调用均内存mock，没有本机resource限制或真实子进程。新增诊断测试区分长度错误、头错误、struct错误和解析超时；超时/末条损坏都保留36已核样本而明确full_domain_verified=false。没有重复旧工具测试或全环境审计。
 
-只读T335 worktree冻结profile验证SHA，构造本次guest源码为ASCII并compile语法检查；未写或运行ELF。`git diff --check`通过。尚无真实guest运行、结果数学值或cleanup/logout观察，必须待root审查及一次实际执行。
+初交付只读T335 worktree冻结profile验证SHA，构造guest源码为ASCII并compile语法检查；未写或运行ELF。`git diff --check`通过。初交付没有真实guest结果；随后root实际01的观察及限制见下节，本agent不据此重跑。
 
 root执行前审查修正：初交付69c8c24的shell `ulimit -f 13312` 存在512/1024块单位歧义，可能只允许6.5MiB，本修复明确废止该实现和13MiB旧推断；改为上述child专用resource字节限制与直接exec，并记录nonce目录。保留69c8c24历史，使用独立后续修复提交，不将旧准备当执行证据。
+
+## root实际01失败后的最小诊断与目标前置
+
+仅离线读取主库 `var/t338-revive-math-probe-01.json` 与已提交runner。root已原样归档01，SHA256 `631a4778e40caf1089be308cc58e188dd0506596f484ef876c3609c8811f4a98`。实际06:56:57.212548–06:57:23.847659UTC共26.635111秒；child正常waitstatus0、无wall超时，guest_stage=output，cleanup/logout确认，前后offline32/retry1/close31完整不变。它证明一次原固定ELF正常退出，**没有留下长度、header、输出SHA或任何数学样本，不能补造数值结论**。
+
+旧output阶段混合read、长度/header、sha256、struct.unpack、CW/level/整数关系以及20秒解析期限，旧报告不足以唯一确定失败检查。26.6秒总耗时使20秒解析期限成为优先候选，尚未证实；child正常exit0与已修正的13MiB限制不支持文件限额中断假设。离线重核冻结profile：输出64+12×65536×16=12582976B，小于13631488B；生成的HEADER为64B原字节，ASCII源码使用Python2普通字符串及\\x转义，无unicode前缀或\\u转义，与profile逐字相等。尚无真实Python2.4解释器重放，不能排除其struct等运行问题。
+
+补丁不改ELF/profile、CPU/wall/文件/传输预算、不重连、不执行。新增一行白名单 `T338_DIAG`：具体check、异常类别（无异常文本）、观察文件长度、header匹配、已验全域条数、解析毫秒、已计算的完整输出SHA、目标已验条数。区分output_stat/read/size/header/hash、target_unpack/order/value/integer/library_after、record_setup/unpack/order/value/integer、parse_deadline及最终库复核；未观察值明确unknown。成功记录增加诊断一致性核验，不把缺字段当成功。
+
+长度/header/完整SHA通过后，先独立验证16/35/38各12CW共36条并复核固定libm。只有这36条全部通过才标targets_complete；随后执行原全域扫描。若全域解析超时或失败，保留36行、`targets_verified=true`、`full_domain_verified=false`、目标库前后匹配及具体失败诊断；总体仍failed，不标probe_observed，不发布全域模式一致性结论。目标不完整时不输出半份样本。原全域缺口保留，不能以此迫使重跑或阻塞当前三等级的已证结果使用。
+
+全域循环从module作用域移入函数，绑定unpack/truncate/控制字到局部变量，避免786432次扫描中的重复global字典查找；整数条件、顺序、u32比较及每4096条检查20秒期限保持。没有每记录时钟调用，也没有延长上限。合成oracle覆盖非整数binary32与超过u32的整数，证明输出与目标/模式统计关系等价；它不是guest性能或原数学值证据。14项测试通过，等待root审查后决定固定02；本agent未执行。

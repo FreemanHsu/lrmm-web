@@ -37,8 +37,15 @@ class Guest:
             for level in range(65536):
                 # One intentional cross-mode difference tests the full-domain
                 # summary; these are fabricated parser records, NOT x^2.5.
-                integer = 1 if mode == 11 and level == 20 else 0
-                bits = 0x3f800000 if integer else 0
+                if level == 16:
+                    bits, integer = 0x40800000, 4
+                elif level == 35:
+                    bits, integer = 0x3fc00000, 1
+                elif level == 38:
+                    bits, integer = 0x4f800001, 4294967808
+                else:
+                    integer = 1 if mode == 11 and level == 20 else 0
+                    bits = 0x3f800000 if integer else 0
                 block += struct.pack('<HHIQ', cw, level, bits, integer)
             rows.append(block)
         output = bytearray(b'H' * 64 + b''.join(rows))
@@ -56,7 +63,7 @@ class Guest:
         return path if path.startswith('/') else self.cwd + '/' + path
 
     def stat(self, path):
-        return SimpleNamespace(st_dev=1, st_ino=2, st_size=len(self.files[path]),
+        return SimpleNamespace(st_dev=1, st_ino=2, st_size=len(self.files[self.path(path)]),
                                st_mtime=3, st_ctime=4, st_mode=0o100644)
 
     def popen(self, command, mode):
@@ -121,7 +128,7 @@ class Guest:
         self.os.close = lambda fd: self.child_actions.append(('close', fd)) if self.child_branch else None
         modules = {'sys': SimpleNamespace(stdout=self.stdout, exc_info=sys.exc_info),
                    'posix': self.os,
-                   'time': SimpleNamespace(time=lambda: 10, sleep=lambda seconds: None),
+                   'time': getattr(self, 'clock', SimpleNamespace(time=lambda: 10, sleep=lambda seconds: None)),
                    'struct': SimpleNamespace(unpack=lambda fmt, data: struct.unpack(fmt, data.encode('latin1'))),
                    'resource': SimpleNamespace(RLIMIT_CORE=4, RLIMIT_CPU=0, RLIMIT_FSIZE=1,
                        setrlimit=lambda kind, values: self.child_actions.append(('limit', kind, values)))}
@@ -205,6 +212,7 @@ class RunnerTests(unittest.TestCase):
         self.assertTrue(result['guest_probe_complete'])
         self.assertEqual(result['records_checked'], 786432)
         self.assertEqual(len(result['targets']), 36)
+        self.assertEqual([row['base_integer'] for row in result['targets']], [4, 1, 4294967808]*12)
         self.assertEqual(result['output_sha256'], hashlib.sha256(guest.output.encode('latin1')).hexdigest())
         self.assertEqual(result['base_u32_mode_agreement'], dict(consistent_levels=65535,
             inconsistent_levels=1, first_inconsistent_level=20,
@@ -219,7 +227,48 @@ class RunnerTests(unittest.TestCase):
         self.assertFalse(result['guest_probe_complete'])
         self.assertEqual(result['guest_stage'], 'output')
         self.assertTrue(result['guest_cleanup_confirmed'])
-        self.assertNotIn('targets', result)
+        self.assertTrue(result['targets_verified'])
+        self.assertFalse(result['full_domain_verified'])
+        self.assertEqual(len(result['targets']), 36)
+        self.assertEqual(result['output_diagnostic']['check'], 'record_order')
+        self.assertEqual(result['output_diagnostic']['records_checked'], 786431)
+
+    def test_output_length_header_unpack_and_deadline_are_distinguishable(self):
+        for kind in ('size', 'header', 'deadline'):
+            with self.subTest(kind=kind):
+                guest = Guest()
+                if kind == 'size':
+                    guest.output = guest.output[:-1]
+                elif kind == 'header':
+                    guest.output = 'X' + guest.output[1:]
+                else:
+                    times = iter((10, 10, 10, 31, 31))
+                    guest.clock = SimpleNamespace(time=lambda: next(times), sleep=lambda seconds: None)
+                result = guest.run()
+                diagnostic = result['output_diagnostic']
+                self.assertFalse(result['guest_probe_complete'])
+                self.assertTrue(result['guest_cleanup_confirmed'])
+                self.assertEqual(diagnostic['exception_kind'], 'Rejected')
+                self.assertEqual(diagnostic['check'], {'size': 'output_size', 'header': 'output_header',
+                                                       'deadline': 'parse_deadline'}[kind])
+                if kind == 'size':
+                    self.assertEqual(diagnostic['observed_size'], runner.OUTPUT_SIZE - 1)
+                elif kind == 'header':
+                    self.assertIs(diagnostic['header_match'], False)
+                else:
+                    self.assertEqual(diagnostic['records_checked'], 4097)
+                    self.assertEqual(diagnostic['parse_millis'], 21000)
+                    self.assertIs(diagnostic['header_match'], True)
+                    self.assertEqual(diagnostic['observed_sha256'], hashlib.sha256(guest.output.encode('latin1')).hexdigest())
+                    self.assertEqual(diagnostic['targets_checked'], 36)
+                    self.assertTrue(result['targets_verified'])
+                    self.assertFalse(result['full_domain_verified'])
+                    self.assertEqual([row['base_integer'] for row in result['targets']], [4, 1, 4294967808]*12)
+        guest = Guest()
+        with patch.object(struct, 'unpack', side_effect=struct.error('Synthetic old struct failure')):
+            diagnostic = guest.run()['output_diagnostic']
+        self.assertEqual((diagnostic['check'], diagnostic['exception_kind'], diagnostic['records_checked']),
+                         ('target_unpack', 'error', 0))
 
     def test_child_failure_and_cleanup_failure_are_distinct(self):
         result = Guest(status=74 << 8, cleanup_error=True).run()

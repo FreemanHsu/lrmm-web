@@ -45,6 +45,9 @@ import struct
 class Rejected(Exception):pass
 stage='library_before';created=False;child=None;waited=False;cleanup=False
 exit_status=None;timed_out=False;success=False;selected=[];digest='none'
+check='not_started';exception_kind='none';output_size=-1;header_match=-1
+records_checked=0;parse_millis=-1
+targets_checked=0;targets_complete=False
 def need(ok):
  if not ok:raise Rejected()
 def stamp(st):return (st.st_dev,st.st_ino,st.st_size,st.st_mtime,st.st_ctime)
@@ -75,6 +78,30 @@ def trunc(bits):
  mantissa=(bits&0x7fffff)|0x800000
  if exponent<23:return mantissa>>(23-exponent)
  return mantissa<<(exponent-23)
+def scan_records(data):
+ global check,records_checked,parse_millis
+ # Locals avoid Python 2.4 module-scope dictionary lookups for every record.
+ unpack=struct.unpack;truncate=trunc;require=need;control_words=CWS
+ bases=[];different=[False]*65536;count=0;current='record_unpack'
+ started=time.time();elapsed=os.times()[4]
+ try:
+  for mode in range(12):
+   for level in range(65536):
+    offset=64+(mode*65536+level)*16
+    current='record_unpack'
+    cw,actual,bits,integer=unpack('<HHIQ',data[offset:offset+16])
+    current='record_order';require(cw==control_words[mode] and actual==level)
+    current='record_value';expected=truncate(bits)
+    current='record_integer';require(integer==expected)
+    if mode==0:bases.append(integer & 0xffffffff)
+    elif bases[level]!=(integer & 0xffffffff):different[level]=True
+    count+=1
+    if level%4096==0:
+     current='parse_deadline';require(time.time()-started<20 and os.times()[4]-elapsed<20)
+ finally:
+  check=current;records_checked=count
+  parse_millis=int(max(0,time.time()-started,os.times()[4]-elapsed)*1000)
+ return different
 try:
  try:
   before=libcheck()
@@ -126,21 +153,28 @@ try:
    time.sleep(.02)
   need(exit_status==0 and not timed_out)
   stage='output'
+  check='output_stat';output_size=os.lstat('output').st_size
+  check='output_read'
   data=read('output',13631488)
-  need(len(data)==OUTPUTSIZE and data[:64]==HEADER)
+  check='output_size';need(len(data)==OUTPUTSIZE and output_size==OUTPUTSIZE)
+  check='output_header';header_match=int(data[:64]==HEADER);need(header_match==1)
+  check='output_hash'
   digest=sha(DIRECTORY+'/output')
-  parse_start=time.time();parse_elapsed=os.times()[4]
-  bases=[];different=[False]*65536
+  # The three currently needed levels do not depend on completing the full scan.
   for mode in range(12):
-   for level in range(65536):
+   for level in (16,35,38):
     offset=64+(mode*65536+level)*16
+    check='target_unpack'
     cw,actual,bits,integer=struct.unpack('<HHIQ',data[offset:offset+16])
-    need(cw==CWS[mode] and actual==level and integer==trunc(bits))
-    if mode==0:bases.append(integer & 0xffffffff)
-    elif bases[level]!=(integer & 0xffffffff):different[level]=True
-    if level in (16,35,38):selected.append((cw,level,bits,integer))
-    if level%4096==0:need(time.time()-parse_start<20 and os.times()[4]-parse_elapsed<20)
+    check='target_order';need(cw==CWS[mode] and actual==level)
+    check='target_value';expected=trunc(bits)
+    check='target_integer';need(integer==expected)
+    selected.append((cw,level,bits,integer));targets_checked+=1
+  check='target_library_after';need(libcheck()==before)
+  targets_complete=True
+  check='record_setup';different=scan_records(data)
   stage='library_after'
+  check='library_after'
   need(libcheck()==before)
   disagreement=sum(different);first=-1;first_values='-'
   if disagreement:
@@ -150,8 +184,10 @@ try:
     offset=64+(mode*65536+first)*16
     values.append('%08x' % (struct.unpack('<HHIQ',data[offset:offset+16])[3]&0xffffffff))
    first_values=','.join(values)
-  success=True
- except:pass
+  success=True;check='complete'
+ except:
+  exception_kind=sys.exc_info()[0].__name__
+  if exception_kind not in ('Rejected','ValueError','TypeError','IOError','OSError','MemoryError','OverflowError','AttributeError','error'):exception_kind='other'
 finally:
  if child is not None and child>0 and not waited:
   try:
@@ -174,9 +210,11 @@ finally:
 sys.stdout.write('T338_RESULT\n')
 if exit_status is None:exit_status=-1
 sys.stdout.write('T338_META\t%s\t%d\t%d\t%d\t%d\t%d\t%d\n' % (stage,created,waited,exit_status,timed_out,cleanup,success))
+sys.stdout.write('T338_DIAG\t%s\t%s\t%d\t%d\t%d\t%d\t%s\t%d\n' % (check,exception_kind,output_size,header_match,records_checked,parse_millis,digest,targets_checked))
 if success and cleanup:
  sys.stdout.write('T338_SUMMARY\t%s\t%d\t%d\n' % (digest,OUTPUTSIZE,12*65536))
  sys.stdout.write('T338_AGREEMENT\t%d\t%d\t%d\t%s\n' % (65536-disagreement,disagreement,first,first_values))
+if targets_complete:
  for cw,level,bits,integer in selected:sys.stdout.write('T338_ROW\t%d\t%d\t%08x\t%016x\n' % (cw,level,bits,integer))
 sys.stdout.flush()
 '''
@@ -308,7 +346,7 @@ def remote_main(p):
         if len(match) != 1 or match[0][1] != '0':
             raise Refused('invalid_probe_reply')
         lines = match[0][0].replace('\r\n', '\n').splitlines()
-        if len(lines) not in (1, 39) or any(re.fullmatch(r'T338_(?:META|SUMMARY|AGREEMENT|ROW)\t[a-z0-9_,\t-]+', line) is None for line in lines):
+        if len(lines) not in (1, 2, 38, 40) or any(re.fullmatch(r'T338_(?:META|DIAG|SUMMARY|AGREEMENT|ROW)\t[A-Za-z0-9_,\t-]+', line) is None for line in lines):
             raise Refused('invalid_probe_reply')
         reply['records'] = lines
     except Refused as error:
@@ -344,7 +382,7 @@ def unique_pairs(pairs):
 
 
 def parse_records(lines):
-    require(type(lines) is list and len(lines) in (1, 39), 'Record count')
+    require(type(lines) is list and len(lines) in (1, 2, 38, 40), 'Record count')
     match = re.fullmatch(r'T338_META\t(library_before|directory|build|child|output|library_after)\t([01])\t([01])\t(-1|[0-9]{1,5})\t([01])\t([01])\t([01])', lines[0])
     require(match is not None, 'Guest metadata')
     stage, created, waited, code, timeout, cleanup, success = match.groups()
@@ -354,17 +392,34 @@ def parse_records(lines):
                   probe_not_executed=True if int(code) in (125 << 8, 126 << 8)
                     else False if int(code) == 0 else None,
                   child_wall_timeout=timeout == '1', guest_cleanup_confirmed=cleanup == '1',
-                  guest_probe_complete=success == '1')
+                  guest_probe_complete=success == '1', targets_verified=False, full_domain_verified=False)
     require((waited == '1') == (int(code) >= 0), 'Wait status')
     require(cleanup != '1' or created == '1', 'Cleanup ownership')
+    if len(lines) > 1:
+        result['output_diagnostic'] = parse_diagnostic(lines[1])
     if success != '1' or cleanup != '1':
-        require(len(lines) == 1, 'Failure payload')
+        require(len(lines) in (1, 2, 38), 'Failure payload')
+        if len(lines) == 38:
+            diagnostic = result['output_diagnostic']
+            require(code == '0' and waited == '1' and diagnostic['targets_checked'] == 36
+                    and diagnostic['observed_size'] == OUTPUT_SIZE and diagnostic['header_match'] is True
+                    and diagnostic['observed_sha256'] is not None and diagnostic['check'] in {
+                        'record_setup', 'record_unpack', 'record_order', 'record_value',
+                        'record_integer', 'parse_deadline', 'library_after', 'complete'}, 'Partial target context')
+            result.update(targets=parse_target_rows(lines[2:]), targets_verified=True,
+                          selected_records_revalidated_on_host=True, target_libm_before_after_match=True)
         return result
     require(stage == 'library_after' and waited == '1' and code == '0' and timeout == '0'
-            and len(lines) == 39, 'Incomplete success')
-    match = re.fullmatch(r'T338_SUMMARY\t([0-9a-f]{64})\t12582976\t786432', lines[1])
+            and len(lines) == 40, 'Incomplete success')
+    match = re.fullmatch(r'T338_SUMMARY\t([0-9a-f]{64})\t12582976\t786432', lines[2])
     require(match is not None, 'Summary')
-    agreement = re.fullmatch(r'T338_AGREEMENT\t([0-9]{1,5})\t([0-9]{1,5})\t(-1|[0-9]{1,5})\t(-|[0-9a-f,]+)', lines[2])
+    diagnostic = result['output_diagnostic']
+    require(diagnostic['check'] == 'complete' and diagnostic['exception_kind'] == 'none'
+            and diagnostic['observed_size'] == OUTPUT_SIZE and diagnostic['header_match'] is True
+            and diagnostic['records_checked'] == 786432 and diagnostic['targets_checked'] == 36
+            and diagnostic['parse_millis'] >= 0
+            and diagnostic['observed_sha256'] == match[1], 'Success diagnostic')
+    agreement = re.fullmatch(r'T338_AGREEMENT\t([0-9]{1,5})\t([0-9]{1,5})\t(-1|[0-9]{1,5})\t(-|[0-9a-f,]+)', lines[3])
     require(agreement is not None, 'Agreement')
     same, different, first = map(int, agreement.groups()[:3])
     values = agreement[4]
@@ -379,8 +434,19 @@ def parse_records(lines):
     result['base_u32_mode_agreement'] = dict(consistent_levels=same, inconsistent_levels=different,
         first_inconsistent_level=None if first == -1 else first,
         first_base_u32_by_control_word=first_values)
+    rows = parse_target_rows(lines[4:])
+    result.update(output_sha256=lines[2].split('\t')[1], output_size=OUTPUT_SIZE,
+                  records_checked=786432, all_record_structure_checked=True,
+                  all_float_to_integer_correspondence_checked=True,
+                  output_validation_location='guest', selected_records_revalidated_on_host=True,
+                  libm_before_after_match=True, targets=rows, targets_verified=True, full_domain_verified=True)
+    return result
+
+
+def parse_target_rows(lines):
+    require(len(lines) == 36, 'Target cardinality')
     rows = []
-    for line, (cw, level) in zip(lines[3:], ((cw, level) for cw in CONTROL_WORDS for level in (16, 35, 38))):
+    for line, (cw, level) in zip(lines, ((cw, level) for cw in CONTROL_WORDS for level in (16, 35, 38))):
         match = re.fullmatch(r'T338_ROW\t([0-9]{1,4})\t(16|35|38)\t([0-9a-f]{8})\t([0-9a-f]{16})', line)
         require(match is not None and tuple(map(int, match.groups()[:2])) == (cw, level), 'Target row order')
         bits, integer = (int(x, 16) for x in match.groups()[2:])
@@ -391,12 +457,30 @@ def parse_records(lines):
         require(integer == expected, 'FISTP correspondence')
         rows.append(dict(control_word=cw, level=level, powf_f32_bits=f'{bits:08x}',
                          server_fistp_u64_bits=f'{integer:016x}', base_integer=integer))
-    result.update(output_sha256=lines[1].split('\t')[1], output_size=OUTPUT_SIZE,
-                  records_checked=786432, all_record_structure_checked=True,
-                  all_float_to_integer_correspondence_checked=True,
-                  output_validation_location='guest', selected_records_revalidated_on_host=True,
-                  libm_before_after_match=True, targets=rows)
-    return result
+    return rows
+
+
+def parse_diagnostic(line):
+    fields = line.split('\t')
+    checks = {'not_started', 'output_stat', 'output_read', 'output_size', 'output_header',
+              'output_hash', 'record_setup', 'record_unpack', 'record_order', 'record_value',
+              'record_integer', 'parse_deadline', 'library_after', 'complete',
+              'target_unpack', 'target_order', 'target_value', 'target_integer', 'target_library_after'}
+    exceptions = {'none', 'Rejected', 'ValueError', 'TypeError', 'IOError', 'OSError',
+                  'MemoryError', 'OverflowError', 'AttributeError', 'error', 'other'}
+    require(len(fields) == 9 and fields[0] == 'T338_DIAG' and fields[1] in checks
+            and fields[2] in exceptions, 'Diagnostic enums')
+    require(all(re.fullmatch(r'-1|[0-9]{1,19}', value) for value in fields[3:7]), 'Diagnostic numbers')
+    size, header, count, elapsed = map(int, fields[3:7])
+    require(-1 <= size < 2**63 and header in (-1, 0, 1) and 0 <= count <= 786432
+            and -1 <= elapsed < 2**63, 'Diagnostic ranges')
+    require(fields[7] == 'none' or re.fullmatch('[0-9a-f]{64}', fields[7]), 'Diagnostic digest')
+    require(re.fullmatch('[0-9]{1,2}', fields[8]) and 0 <= int(fields[8]) <= 36, 'Target progress')
+    return dict(check=fields[1], exception_kind=fields[2],
+                observed_size=None if size == -1 else size,
+                header_match=None if header == -1 else bool(header), records_checked=count,
+                parse_millis=elapsed, observed_sha256=None if fields[7] == 'none' else fields[7],
+                targets_checked=int(fields[8]))
 
 
 STAGES = {'connect', 'initial_prompt', 'password_prompt', 'login', 'capabilities',
