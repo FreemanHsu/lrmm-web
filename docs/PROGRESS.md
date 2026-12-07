@@ -401,3 +401,5 @@ T47502 source34ccc67实际单fresh console/11固定只读SELECT正常退出，st
 T477实际sourcec83188b单次存入部分结果恢复通过root主核：epoch107唯一request532dc2ce-f98a-431b-ad0d-d17a1b4dec64，F8目标单证后cut，自动108完整当前资产核唯一5904库0/袋3空，旧receipt未确认不补ACK，迟timer不重发，normalclose108/offline109及五端口释放。124源/report/cut/events已核，T481独审中；不称新SQL或浏览器恢复。下一独立取回方向异常仍待。
 
 T481独立审认可T477真实单次存入部分恢复，全public字段四阶段深比较一致（仅目标袋槽移除），旧收据保持未确认，实际69×2/F7×4且无重发，正常close108/offline109。root追加当时五端口无监听/PID退出/registry109归档。该里程碑T477树/临时分支/附件清理完成，保留活跃T482独立取回方向恢复。
+
+- T482：source44b812f单次普通5904取回85目标单证切断恢复通过，110→111完整重入及明确空库，物品在背包3，旧receipt未确认且无重发，正常close111/offline112。125源/Git、完整public与预算根核验归档evidence/t482-root-verification.json；独立结果审查/里程碑清理待，未扩展为SQL、浏览器或全部仓库支持。

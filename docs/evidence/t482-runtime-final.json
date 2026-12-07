@@ -1,0 +1,24 @@
+{
+  "offline_epoch": 112,
+  "registry_epoch_high_water": 112,
+  "registry_epoch_state": "ready",
+  "normal_close": {
+    "epoch": 111,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "ports_free": [
+    18800,
+    34005,
+    33286,
+    33167,
+    33168
+  ],
+  "wrapper_exit_code": 0,
+  "gateway_running": false,
+  "lease": "released"
+}
