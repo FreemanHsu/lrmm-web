@@ -70,4 +70,17 @@ key({key:'Y'});assert.equal($('role-panel').hidden,false);assert.equal(prevented
 $('growth-status').textContent='等待服务器确认';
 key({});assert.equal($('role-panel').hidden,true);assert.equal(prevented,2);
 assert.equal($('growth-status').textContent,'等待服务器确认');
-console.log('Play shell: eight local panels, role Y focus guards, pending-state preservation, dialog/reward transitions, repeated NPC selection, skill visibility and original handlers passed; no game requests.');
+// U/T only expose the existing playable panels; input and pending work stay untouched.
+for(const [letter,id] of [['u','bag-panel'],['t','pets-panel']]){
+ const initial=prevented;assert.equal($(id).hidden,true);
+ for(const target of [{tagName:'INPUT'},{tagName:'TEXTAREA'},{tagName:'SELECT'},{isContentEditable:true}])key({key:letter,target});
+ for(const option of ['ctrlKey','altKey','metaKey','repeat','isComposing','defaultPrevented'])key({key:letter,[option]:true});
+ assert.equal(prevented,initial);assert.equal($(id).hidden,true);
+ key({key:letter.toUpperCase()});assert.equal($(id).hidden,false);assert.equal(button(id).attrs['aria-expanded'],'true');
+ key({key:letter});assert.equal($(id).hidden,true);assert.equal(prevented,initial+2);
+ assert.match($('panel-notice').textContent,/没有撤销/);
+ assert.equal($('shop-purchase-status').textContent,'正在等待服务器确认');
+ assert.equal(originalCalls,0);
+}
+const beforeUnknown=prevented;key({key:'q'});key({key:'i'});assert.equal(prevented,beforeUnknown);
+console.log('Play shell: eight local panels, Y/U/T focus guards, pending-state preservation, dialog/reward transitions, repeated NPC selection, skill visibility and original handlers passed; no game requests.');

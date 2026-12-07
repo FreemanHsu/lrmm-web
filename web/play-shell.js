@@ -27,12 +27,15 @@
    $('panel-notice').textContent='面板已收起；已发送的操作没有撤销。请重新打开相应面板查看服务器结果。';
   });
  }
- // Original role shortcut; text entry and modified/repeated keys stay local.
+ // Original help shortcuts; only visibility changes, never an operation or request.
+ const panelKeys=new Map([['y','role-panel'],['u','bag-panel'],['t','pets-panel']]);
  document.addEventListener('keydown',event=>{
   const target=event.target;
-  if(event.defaultPrevented||event.repeat||event.isComposing||event.ctrlKey||event.altKey||event.metaKey||String(event.key).toLowerCase()!=='y'||target?.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(target?.tagName))return;
-  if(!buttons.has('role-panel'))return;
-  event.preventDefault();show('role-panel',$('role-panel').hidden,true);
+  if(event.defaultPrevented||event.repeat||event.isComposing||event.ctrlKey||event.altKey||event.metaKey||target?.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(target?.tagName))return;
+  const id=panelKeys.get(String(event.key).toLowerCase());
+  if(!id||!buttons.has(id))return;
+  event.preventDefault();show(id,$(id).hidden,true);
+  $('panel-notice').textContent=$(id).hidden?'面板已收起；已发送的操作没有撤销。请重新打开相应面板查看服务器结果。':'';
  });
  // Reveal newly opened nested dialogs without taking ownership of their state.
  for(const [child,parent] of [['npc-dialog','npc-panel'],['starter-reward-preview','starter-reward-panel']]){
