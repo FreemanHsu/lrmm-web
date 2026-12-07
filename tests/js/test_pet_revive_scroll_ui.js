@@ -120,7 +120,11 @@ test('production sibling paint propagation releases scroll controls after late H
  x.w.starterRewardUI={paint(){}};
  vm.runInContext(fs.readFileSync(__dirname+'/../../web/shop-sale-ui.js','utf8'),x.context);
  x.w.shopSaleUI=new x.w.ShopSaleUI(x.ui.v);x.w.shopSaleUI.sync(state());
- vm.runInContext(source.slice(source.indexOf('const salePaint='),source.indexOf('function loop(time)')),x.context);
+ vm.runInContext(fs.readFileSync(__dirname+'/../../web/equipment-ui.js','utf8'),x.context);
+ x.w.equipmentUI=new x.w.EquipmentUI(x.ui.v);x.w.equipmentUI.sync(state());
+ const paintStart=source.indexOf('const actionUIs='),paintEnd=source.indexOf('function loop(time)');
+ assert.ok(paintStart>=0&&paintEnd>paintStart);
+ vm.runInContext(source.slice(paintStart,paintEnd),x.context);
  for(const [ui,key] of [[x.w.npcUI,'busy'],[x.w.shopUI,'openFlight'],[x.w.petUI,'sending'],[x.w.gameplay,'busy'],[x.w.inventoryTransferUI,'uncertain']]){
   ui[key]=true;x.ui.event({type:'npc_session',epoch:3});assert.equal(x.node('item').disabled,true);
   // The actual HTTP finally path paints only its own module.

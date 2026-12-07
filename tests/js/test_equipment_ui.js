@@ -25,8 +25,8 @@ vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','u
 })().catch(error=>{console.error(error);process.exitCode=1});
 
 // T388: production intent UI + production LiveConnection, synthetic DOM/authority.
-// The current dispatcher does not yet forward equipment_operation: those new
-// envelopes are sent directly to EquipmentUI until root owns the integration.
+// Module cases use direct envelopes; root integration cases below also exercise
+// the production dispatcher and actual shared page paint group.
 {
 const copy=x=>JSON.parse(JSON.stringify(x));
 class Element{constructor(){this.children=[];this.textContent='';this.value='';this.disabled=false;this.hidden=false;this.dataset={};this.style={};this.classList={toggle(){}}}replaceChildren(...nodes){this.children=nodes}append(...nodes){this.children.push(...nodes)}setAttribute(){}set innerHTML(_){throw Error('Unsafe HTML')}}
@@ -52,7 +52,7 @@ function setup(s=state(),siblings=false){
  if(siblings){w.gameplay.sync(s.world);for(const key of ['npcUI','shopUI','inventoryTransferUI','petUI','petReviveUI','petReviveScrollUI','shopSaleUI'])w[key].sync(s)}
  ui.sync(s);
  const node=k=>$('equipment-'+k),choose=(kind='equip',slot=23)=>{node(kind==='equip'?'source':'worn').value=String(slot);node(kind==='equip'?'source':'worn').onchange()};
- return {ui,w,live,node,calls,choose,event:op=>ui.event({type:'equipment_operation',epoch:live.epoch,operation:op}),get refreshes(){return refreshes}};
+ return {ui,w,live,node,calls,choose,context,event:op=>ui.event({type:'equipment_operation',epoch:live.epoch,operation:op}),get refreshes(){return refreshes}};
 }
 const tests=[];const test=(name,fn)=>tests.push([name,fn]);
 test('ordinary controls cancel without POST, confirm once, preserve authority and exact request fields',async()=>{
@@ -170,6 +170,29 @@ test('one-way bound paint integration pattern updates sibling locks without recu
  const x=setup(state(),true),own=x.ui.paint.bind(x.ui),sibling=x.w.shopSaleUI.paint.bind(x.w.shopSaleUI);let count=0;
  x.ui.paint=()=>{count++;own();sibling()};x.w.shopSaleUI.paint=()=>{sibling();own()};
  x.w.shopSaleUI.unknown=true;x.w.shopSaleUI.paint();assert.equal(x.node('source').disabled,true);x.w.shopSaleUI.unknown=false;x.w.shopSaleUI.paint();assert.equal(x.node('source').disabled,false);x.choose();const p=x.ui.confirm(),r=x.calls[0];x.event(receipt(r.body,'confirmed'));r.resolve({});await p;assert.ok(count<20);
+});
+test('production equipment dispatcher rejects stale future duplicate and unready receipts',async()=>{
+ const x=setup();x.choose();const p=x.ui.confirm(),r=x.calls[0],op=receipt(r.body,'confirmed');
+ for(const epoch of [2,4])await x.live.event({id:epoch,epoch,type:'equipment_operation',operation:op});
+ await x.live.event({id:10,epoch:3,type:'equipment_operation',operation:op},x.live.generation-1);
+ x.live.ready=false;await x.live.event({id:11,epoch:3,type:'equipment_operation',operation:op});
+ assert.equal(x.ui.operation,null);x.live.ready=true;
+ await x.live.event({id:12,epoch:3,type:'equipment_operation',operation:receipt(r.body)});
+ await x.live.event({id:12,epoch:3,type:'equipment_operation',operation:op});assert.equal(x.ui.operation.status,'pending');
+ await x.live.event({id:13,epoch:3,type:'equipment_operation',operation:op});assert.equal(x.ui.operation.status,'confirmed');r.resolve({});await p;assert.equal(x.calls.length,1);
+});
+test('actual page paint group releases equipment and sibling locks without legacy recursion',async()=>{
+ const x=setup(state(),true),source=fs.readFileSync(__dirname+'/../../web/world-player.js','utf8');x.w.starterRewardUI={paint(){}};
+ const start=source.indexOf('const actionUIs='),end=source.indexOf('function loop(time)');assert.ok(start>=0&&end>start);
+ vm.runInContext(source.slice(start,end),x.context);
+ for(const [ui,key] of [[x.w.npcUI,'busy'],[x.w.shopUI,'openFlight'],[x.w.petUI,'sending'],[x.w.gameplay,'busy'],[x.w.inventoryTransferUI,'uncertain'],[x.w.shopSaleUI,'unknown'],[x.w.petReviveScrollUI,'unknown']]){
+  ui[key]=true;ui.paint();assert.equal(x.node('source').disabled,true);ui[key]=false;ui.paint();assert.equal(x.node('source').disabled,false);
+ }
+ x.choose();const p=x.ui.confirm(),r=x.calls[0];assert.equal(x.w.shopUI.locked(),true);assert.equal(x.w.inventoryTransferUI.locked(),true);assert.match(x.w.petUI.gate(),/装备/);
+ x.event(receipt(r.body,'confirmed'));r.resolve({});await p;assert.equal(x.w.shopUI.locked(),false);assert.equal(x.w.inventoryTransferUI.locked(),false);
+ const html=fs.readFileSync(__dirname+'/../../web/index.html','utf8'),bag=html.indexOf('id="bag-panel"'),next=html.indexOf('id="pets-panel"');
+ for(const id of ['panel','source','worn','preview','confirm','cancel','status']){const offset=html.indexOf(`id="equipment-${id}"`,bag);assert.ok(offset>bag&&offset<next)}
+ assert.ok(html.indexOf('src="equipment-ui.js"')<html.indexOf('src="world-player.js"'));
 });
 test('real read-only refresh clears stream and never posts a second equipment intent',async()=>{
  const x=setup();let opened=0;x.live.openEvents=()=>opened++;x.live.refresh=x.w.LiveConnection.prototype.refresh;x.choose();const p=x.ui.confirm(),r=x.calls[0];r.reject(Error('connection lost'));await p;assert.equal(opened,1);assert.equal(x.live.generation,2);assert.equal(x.ui.world,null);assert.equal(x.ui.busy,true);assert.equal(x.calls.length,1);
