@@ -45,7 +45,7 @@ class ShopIntegrationTests(unittest.IsolatedAsyncioTestCase):
   self.assertEqual(len(self.sent),2)
  async def test_pending_npc_reuse_aborts_owned_zone_and_does_not_reopen(self):
   await self.open()
-  entity=b'\x6a'+struct.pack('<HH',5<<13|7<<3,91<<5)+bytes([0,11,11])+bytes(7)
+  entity=b'\x6a'+struct.pack('<HH',5<<13|7<<3,91<<5)+bytes([0,11,11])+bytes(8)
   await self.b.on_packet(entity,100)
   self.assertTrue(self.aborted);self.assertFalse(self.b.ready)
   self.assertTrue(self.b.shop_session.uncertain)

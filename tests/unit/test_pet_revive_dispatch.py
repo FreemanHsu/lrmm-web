@@ -16,7 +16,7 @@ class ReviveDispatchTests(unittest.IsolatedAsyncioTestCase):
         b.world['player']['cell']=[119,110]
         b.latest[0].update(cell=[119,110],target=[119,110],position_valid=True)
         b.flags=[0]*(256*256);b.width=b.height=256
-        self.npc=bytearray(15);self.npc[0]=0x6a
+        self.npc=bytearray(16);self.npc[0]=0x6a
         struct.pack_into('<HH',self.npc,1,(5<<13)|(7<<3),28<<5)
         self.npc[6:8]=bytes((119,108))
         await b.on_packet(bytes(self.npc),101)

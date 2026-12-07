@@ -24,7 +24,7 @@ class NpcPlacementSession(unittest.IsolatedAsyncioTestCase):
   self.b.world['map']='111'
  async def asyncTearDown(self):await test_gameplay.GameplaySession.asyncTearDown(self)
  async def test_visibility_removal_keeps_blocking_and_rejects_without_wire_send(self):
-  packet=struct.pack('<BHHB2BH',0x6a,(5<<13)|(3<<3),281<<5,0,13,12,1)+bytes(5)
+  packet=struct.pack('<BHHB2BH',0x6a,(5<<13)|(3<<3),281<<5,0,13,12,1)+bytes(6)
   for _ in range(2):await self.b.on_packet(packet,100)
   self.assertEqual(self.b.world['npc_block_centers'],[[13,12]])
   self.assertEqual(len([e for e in self.b.events if e['type']=='npc_blocks']),1)

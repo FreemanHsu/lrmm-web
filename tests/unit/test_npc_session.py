@@ -74,7 +74,7 @@ class NpcSessionTests(unittest.IsolatedAsyncioTestCase):
   await self.open();await self.b.on_packet(self.packet(),1)
   revision=self.b.dialog['revision']
   for resource in (295,281):
-   body=struct.pack('<BHHB2BH',0x6a,(5<<13)|(3<<3),resource<<5,0,11,11,1)+bytes(5)
+   body=struct.pack('<BHHB2BH',0x6a,(5<<13)|(3<<3),resource<<5,0,11,11,1)+bytes(6)
    await self.b.on_packet(body,2)
   self.assertIsNone(self.b.dialog)
   with self.assertRaises(ValueError):self.b.dialog_session.request('stale',3,281,256,revision)
@@ -82,7 +82,7 @@ class NpcSessionTests(unittest.IsolatedAsyncioTestCase):
  async def test_resource_replacement_while_pending_quarantines_late_reply(self):
   await self.open()
   for resource in (295,281):
-   body=struct.pack('<BHHB2BH',0x6a,(5<<13)|(3<<3),resource<<5,0,11,11,1)+bytes(5)
+   body=struct.pack('<BHHB2BH',0x6a,(5<<13)|(3<<3),resource<<5,0,11,11,1)+bytes(6)
    await self.b.on_packet(body,2)
   await self.b.on_packet(self.packet(),3)
   self.assertTrue(self.aborted);self.assertTrue(self.b.dialog_session.uncertain)

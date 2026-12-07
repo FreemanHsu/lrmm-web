@@ -45,10 +45,14 @@
 - T320已主审归档，agent停写；纯原机制研究，无实服操作。
 - T321已集成并主审，agent停写。worktree `/Users/jun/.codex/worktrees/t321-map-region-core/lrmm-web`，branch `codex/t321-map-region-core`，基线6b0f2e1，已附chat。仅新gateway/map_regions纯模块/unit/任务；严格EE解析/frozen结构，RegionGrid主计数/channel0/attrs，无flags/nav/NPC/会话/54。同body不同事件各作用，输入不可变、拒绝原子、MAX_FRAME5598；已批准按label逐格访问次数优化但跨record保持顺序。var不可入Git。
 - T322已集成714887f（子8a1fe01），root55相关unit/0.861秒及3原资源assets/13.011秒通过；176原41矩形/label0，原171源不变，四图20产物与已核baseline字节一致，evidence/t322-root-verification。可选profile默认关，未注册176/未改cache/未接实服。
-- T323 worktree `/Users/jun/.codex/worktrees/t323-native-counter-primitives/lrmm-web`，branch codex/t323-native-counter-primitives，基线714887f，已附chat。只统一共享primary/NPC与已证channel0次计数纯原语、新unit/任务；先提API合同，root确认后实现。禁会话/UI/资源cache/任何live。
-- T324 worktree `/Users/jun/.codex/worktrees/t324-npc-placement-events/lrmm-web`，branch codex/t324-npc-placement-events，基线714887f，已附chat。只新NPC消息→原placement调用映射研究工具/fixture/unit/任务，完整6A/6B/6C/78及替换/移动/移除边界，原源只读。
-- T325 worktree `/Users/jun/.codex/worktrees/t325-region-integration-review/lrmm-web`，branch codex/t325-region-integration-review，基线714887f，已附chat。独立审查T321/T322并做原176→RegionGrid集成assets；只新审查测试/任务、自身var，不改生产。
+- T323已集成82bff80并主审21unit，agent停写。worktree `/Users/jun/.codex/worktrees/t323-native-counter-primitives/lrmm-web`，branch codex/t323-native-counter-primitives，基线714887f，已附chat。只统一共享primary/NPC与已证channel0次计数纯原语、新unit/任务；先提API合同，root确认后实现。禁会话/UI/资源cache/任何live。
+- T324已集成c291836并主审23unit及原源核验，agent停写。worktree `/Users/jun/.codex/worktrees/t324-npc-placement-events/lrmm-web`，branch codex/t324-npc-placement-events，基线714887f，已附chat。只新NPC消息→原placement调用映射研究工具/fixture/unit/任务，完整6A/6B/6C/78及替换/移动/移除边界，原源只读。
+- T325已集成2a566bc并主审4assets，agent停写。worktree `/Users/jun/.codex/worktrees/t325-region-integration-review/lrmm-web`，branch codex/t325-region-integration-review，基线714887f，已附chat。独立审查T321/T322并做原176→RegionGrid集成assets；只新审查测试/任务、自身var，不改生产。
 - T326 root独占主库tools/build_world.py、map_region_assets.py、新map_registered_regions模块/manifest、unit/assets/fixture/task及var/t326；把当前四图原区域表接入显式可选profile，057的108B opaque尾保留，不改变默认cache/注册项。62相关unit/四图原源1assets与旧176三assets通过，167原源/默认四图20产物不变，057 opaque108保留。evidence/t326-root-verification；独立审查待。
+- T327已集成d5666af并主审：独立6unit/1定向assets与55原源核验通过，复用现有完整构建证据。
+- T328工作树 `/Users/jun/.codex/worktrees/t328-map-collision-session/lrmm-web`、branch codex/t328-map-collision-session、基线8242af9；独占gateway standalone/entry/map_collision/必要移动guard与专属unit/task。实现当前四图真实计数投影/导航、entry/rx与移动revision隔离，无live权。
+- T329工作树 `/Users/jun/.codex/worktrees/t329-map-collision-ui/lrmm-web`、branch codex/t329-map-collision-ui、基线8242af9；独占web导航/live/world及辅助/index、新JS/browser/task。正常移动反馈、全投影替换、刷新/hydrate竞态；无live权。
+- T330 root独占build_preview/build_playable_maps、正常README/assets-manifest、必要旧NPC synthetic样本修正、实服验收工具/任务与共享cache。四图12文字缓存已安装，8atlas不变；新代码未加载、未实服测试。最新现场仍PID5061旧ccb2/offline28/retry0，详任务记录。
 - root维护公共契约、审查/顺序集成、相关回归和真实操作。接受子任务前核原证据与代码；下一步将资源输入和区域引擎接入严格entry会话状态，再实现前端当前投影替换，原NPC计数及完整碰撞必须先闭合，不只解析原包就宣称地图支持。
 - D09复活精确FPU/舍入尚未闭合，T266只读tax100不等于精确报价或9F；召唤收回实服、技能、经济、任务、多人、全图/视觉/长时兼容等仍在总目标，不因受阻移除。历史已验切片见FEATURES/PROGRESS及evidence，不冒充当前重新实测。
 

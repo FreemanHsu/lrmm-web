@@ -64,3 +64,6 @@
 | tools/map-registered-regions.json | `f0960f08f6a836a7c26f3499c4c1ae4ca7af16748f863d23eea3716af2266603` |
 
 静态标签0不能证明动态区域为空或同步完成；不新增54发包、导航、服务端配置推断、Windows/浏览器或实服验收。任务交付后停写，待root主审；不继续扩展区域研究。
+
+## 主 agent 验收
+集成d5666af；root审读6unit与独立顺序byte oracle/057构建，独立6unit通过，并核agent实际报告SHA及55原源当前SHA一致。归档evidence/t327-review/review.json；定向assets由agent真实执行，root复用该可靠执行证据，未重复构建。T326有限profile已通过独审，直接推进四图移动接线。

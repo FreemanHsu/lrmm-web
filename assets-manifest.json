@@ -1,5 +1,5 @@
 {
-  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95. Includes map130 static original resources with explicitly offline preview coordinates. Avatar catalog now requires hair-layer4-v2; includes conditional ordinary type0 empty equipment/head8569. Obsolete wrong-layer packs are not exported by this manifest. Includes reviewed NPC383 np028 with NPC namespace, original -7 placement and 3s cycle pause. Includes reviewed NPC16/17/28 np003 with separate resource identities and 3800ms logical cycles; service authorization is independent.",
+  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95. Includes map130 static original resources with explicitly offline preview coordinates. Avatar catalog now requires hair-layer4-v2; includes conditional ordinary type0 empty equipment/head8569. Obsolete wrong-layer packs are not exported by this manifest. Includes reviewed NPC383 np028 with NPC namespace, original -7 placement and 3s cycle pause. Includes reviewed NPC16/17/28 np003 with separate resource identities and 3800ms logical cycles; service authorization is independent. Four registered worlds now include verified optional region/static-label metadata; map057 retains its 108-byte opaque suffix. Runtime dynamic-region acceptance is recorded separately.",
   "files": {
     "animations.js": {
       "bytes": 464744,
@@ -178,16 +178,16 @@
       "sha256": "2fa01553efc02496d7c55e61dac63286a339956eb76fc33c955201d93a1b5921"
     },
     "maps/111/world-data.js": {
-      "bytes": 562852,
-      "sha256": "3c82565bf7d323c824b113106d97ad31e6860f0f2ba4d0f67ce67e4ae3ba26f6"
+      "bytes": 564126,
+      "sha256": "7ee942e58ab7269df860ea594992cbfc5f3ce074e79a851f4d8101c2850e81e1"
     },
     "maps/111/world-validation.json": {
-      "bytes": 7579,
-      "sha256": "e0b50bcd2ae9a97216bc481766b0da486eae4ba8277ccc707f9bd38f67980d16"
+      "bytes": 9525,
+      "sha256": "d11879ffcd2c50d40b6b26e7a3ebf406ac9e516d0ddd579c00a27e80856f29b6"
     },
     "maps/111/world.json": {
-      "bytes": 562778,
-      "sha256": "52461b644b0801f7e9d87057bce3e6dc6052b760141e151e4d71571c65c17efa"
+      "bytes": 564052,
+      "sha256": "939a16c28076692fdadc237de6705d21cd70db5e428284f04e470e2a7974fbf7"
     },
     "maps/112/ground-atlas.png": {
       "bytes": 727215,
@@ -198,16 +198,16 @@
       "sha256": "0563ea0148855fc49c08c331b51a0a2724ffb0cb571f175315edbaf15a8e7a32"
     },
     "maps/112/world-data.js": {
-      "bytes": 590493,
-      "sha256": "06e0dc1027ab5931738eda56525e6888a4091b2734028b967f5e9216ea5ab198"
+      "bytes": 592036,
+      "sha256": "1c4fb7b3b8d00bd67e165eed13b0bbfecd81dbe6b637ad1397b2deacc8da5703"
     },
     "maps/112/world-validation.json": {
-      "bytes": 3896,
-      "sha256": "306bc0e2917e2c9e2208603da435faa6073a976af95330d451e7a0b2d51020db"
+      "bytes": 6431,
+      "sha256": "114df5f0f4484ae4bdaf77f792477d917b799540bb3ea61a2f22fdf56a681931"
     },
     "maps/112/world.json": {
-      "bytes": 590419,
-      "sha256": "ad59d8fd760d900e92af03d9e536452183a7c915ed26a5834bde3361e3f89e48"
+      "bytes": 591962,
+      "sha256": "f0a2e796a550fab02d9755d2c3b553560fc786035d0eed1f2b1b0cba876e2d30"
     },
     "maps/130/ground-atlas.png": {
       "bytes": 1562320,
@@ -218,16 +218,16 @@
       "sha256": "666be0faed2773bbc16d8b358bd12338a0a259198251e9f27971fa7619f116e3"
     },
     "maps/130/world-data.js": {
-      "bytes": 452971,
-      "sha256": "56cea457c33a7db27c1efa464ec3feac7bb349a2f6b69351b6b81caa8a19cfbc"
+      "bytes": 454401,
+      "sha256": "053da169b84cd4b760ec44196d40267c3ac6d726da5c667a36717f3412c7d131"
     },
     "maps/130/world-validation.json": {
-      "bytes": 7227,
-      "sha256": "145c22cc38d8049369cbe91a74c2ae9c713c95febb769093ebf650acbbfe7d5a"
+      "bytes": 9521,
+      "sha256": "2765da6cf7b02bac1101bcc3e8e118fc016b6da40192cc3f4aaa0e90ecd862cc"
     },
     "maps/130/world.json": {
-      "bytes": 452897,
-      "sha256": "afa416965c22c50468142254d45af3e4ae88dbb3519631f4eb41b6d8701e3a3e"
+      "bytes": 454327,
+      "sha256": "616fd75c58bc7c035dc81b23450b4ec1a4213c1d8d346e176b097c4261f0fab2"
     },
     "npc-assets-validation.json": {
       "bytes": 1457,
@@ -306,16 +306,16 @@
       "sha256": "3830f4d9d7be6b553be64d33022fac1b903fe1758288f25682240914934755fd"
     },
     "world-data.js": {
-      "bytes": 622525,
-      "sha256": "3ae99c76f400a6c45aa96c5f4bc42db12b3f4ee3d9e9770137206a56e7f35099"
+      "bytes": 624136,
+      "sha256": "b7309fda7c58911bfeedbcbb074acbba9bd3fc7ddb72f73b60fc09d102f14a93"
     },
     "world-validation.json": {
-      "bytes": 5538,
-      "sha256": "9abdcacb139291a73a7dfe48381e3b162efae69cdc65bd18507893a412622038"
+      "bytes": 8046,
+      "sha256": "1043e864e1a41b7654695580e5e27753aebb58dc70e85cc8e68eaa38c7658816"
     },
     "world.json": {
-      "bytes": 622407,
-      "sha256": "35115855f3ada449b23e122ab2ccf696e8b5a5ea2c7c51bbe2e9ad5963ba9b6c"
+      "bytes": 624018,
+      "sha256": "c14cbf6e4777464bfca190b2d7c6f109ceed758761ae2f3d4e3f4a1eab812554"
     }
   }
 }
