@@ -488,3 +488,17 @@ T496实际接入：Standalone普通8115仅可信server-side999上限，cap item_
 纯模型暂定`StorageGoldTransfer(request_id,direction,amount,gold,stored_gold,barrier)`，`observe_gold(value,sequence)`、`observe_reply(event,sequence)`、`finish(status)`、`public()`；公共kind=storage_gold，字段direction/amount/gold_before/stored_gold_before/expected_gold_after/expected_stored_gold_after/transfer_possible、gold_observed/stored_gold_observed/raw_result/status。不可行意图的两个expected_after为null；模型保留拒绝路径。序列单调，终态不能被重复/迟到结果覆盖。只有意图创建时校验，绝不直接写world。
 
 会话`StorageGoldSession`协作mixin在StoragePurchaseSession前，由root接线；快照storage_gold_operation/storage_gold_operations，SSE storage_gold_operation。使用现有request_lock/全局asset gate，不与物品、扩容、商店、宠物或移动/战斗并发；结果不明只重入，绝不重发。旧receipt保留unconfirmed/prior_session，新68+08只能证明当前两余额，不补旧ACK；网页状态和业务入口须使用相同会话隔离。新增codec/state/model由独立任务，root负责公共路由和会话集成，UI仅在冻结接口后独立实施。
+
+## T519/T522 仓库宠物纯模型边界（root冻结首实现接口）
+
+依据T519原字节窗口，首实现可信duration_type0/无装备普通宠物；不据variant1/等级附加存活门禁。原record保持120B原文，不放宽entry.pet_entry的storage0/1。普通核心物品、口袋宠物和仓库宠物不混为同域。
+
+T522只负责storage.py新增`storage_pet_request(npc, action, slot)`，严格F7/npc/06/action/slot五字节，action1口袋0..19，2/3物理仓库0..59；及新storage_pet.py纯模型。已有F8 parser保持opaque `record_hex`。
+
+`decode_storage_pet(record_hex, *, expected_storage=None, expected_slot=None)`：严格240小写hex与120B；仅原地址storage1/slot<20或storage2/slot<60，显式expected约束；返回独立原记录字段（storage/slot/resource/name/name_hex/name_text_valid/level/sex/variant/record91/stats/budget/synergy/equipment_slots/equipment_items/equipment_durations/record_hex/raw_hash），无owner generation/provenance，绝不改原bytes。名字原bytes必须保留，非法编码可nameNone/text_validfalse；不得把record92当目录raw54或给raw53填0。`matches_summary(record, summary)`只核slot、resource、NUL前name_hex、level、sex、variant和record91==raw52；raw53/raw54保留目录但不声称得到完整记录验证。存F80701外库槽与内源槽分别处理，不能调用此函数把内源槽冒充库槽。
+
+`StoragePetTransfer(request_id, direction, source_slot, source_record_hex, pocket_records, stored_slots, capacity, barrier)`：pocket_records是str(slot)->原storage1 record_hex；stored_slots是唯一0..59整数列表；capacity1..60；deposit源原文必须等于口袋源，库存数量<capacity且服务器目标为60物理槽首空；withdraw源storage2/源槽在stored_slots，目标为20口袋槽首空。普通无装备前置检查可在模型拒绝未经支持装备字段，可信duration_type/profile由会话内部提供，不相信HTTP。无目标槽/数量参数，不伪造目标记录。
+
+`observe_storage(event, sequence)`接已解析实际F8 pet_update/remove/refusal，`observe_owner(kind, slot, record_hex, sequence)`中kind仅entry/remove：entry为真实生产67归约后完整record原文，remove为真实91归约后且record_hex=None。两者单调接收序号>写屏障、每包一次；重复/旧序号忽略，终态不再变化。deposit目的必须F80701外槽等于首空且内原文完整等于源；源为91精确源槽。withdraw目的67地址1/目标槽、118非地址bytes严格等于仓库源；源为F80700精确库槽。不靠列表、详情、完整重入快照填ACK。未知/矛盾证据封为unconfirmed/conflict；已知2..6拒绝只能无部分证据时rejected，保留raw_result，不窄化06为死亡。两真实域都匹配才confirmed。`finish(status)`限unconfirmed/conflict；`public()`深复制kind=storage_pet/request_id/direction/source_slot/target_slot/expected_source_record_hex/source_observed/destination_observed/raw_result/status/reason。方法返回None或终态status，与既有纯模型风格一致。
+
+全资产前像、归约后实际owner比对、NPC/epoch/角色/写锁/读互斥/旧请求和恢复由未来会话承担；纯模型不写world/state、不开网络。F80701不能构造完整目录，保留state既有pet_update invalidation，经济hook必须容许已归属的预期失效；confirmed后显式新08和目标03才开放下一经济操作。详情缓存与API/会话/UI由root在纯模型交付后一次冻结，未授权各子任务自行改共享接口。当前严格原文差异若实服出现必须记录和核实，禁止泛化忽略92..99或盲重发。

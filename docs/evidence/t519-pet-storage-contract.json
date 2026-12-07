@@ -1,0 +1,409 @@
+{
+  "schema": "lrmm-t519-pet-storage-contract-v1",
+  "status": "offline_contract_ready_for_root_review",
+  "date": "2026-12-08",
+  "assigned_base": "0193053",
+  "observed_head_during_read": "bd05fd5edf7aed3ab0e48108e1144098423a3c94",
+  "scope": {
+    "network": false,
+    "api": false,
+    "sql": false,
+    "game_actions": false,
+    "process_changes": false,
+    "cache_changes": false,
+    "source_copy_created": false,
+    "live_claim": false
+  },
+  "sources": [
+    {
+      "id": "client",
+      "path": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/MixMaster.exe",
+      "sha256": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
+      "verified": true
+    },
+    {
+      "id": "client_asm",
+      "path": "/Users/jun/Documents/lrmm/resource-lab/research/client-disassembly.txt",
+      "sha256": "baf6da4632682219be218b9c93bc0eec3509d4d57eb50c6ababb8c4647518f0e",
+      "verified": true
+    },
+    {
+      "id": "server",
+      "path": "/private/tmp/lrmm-growth.eTFN7n/ZoneServer",
+      "sha256": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+      "verified": true
+    },
+    {
+      "id": "server_asm",
+      "path": "/private/tmp/lrmm-growth.eTFN7n/ZoneServer.asm",
+      "sha256": "dbe1821a4583aade4e683a6f4bb54a0e67f5abb2d42d6472a5305c8b7d524dea",
+      "verified": true
+    }
+  ],
+  "windows": [
+    {
+      "source": "server",
+      "label": "Store_Hench full",
+      "va": "0x80b8bf0",
+      "end_va_exclusive": "0x80b900c",
+      "file_offset": 461808,
+      "size": 1052,
+      "sha256": "d2c513a31a65900fbb52ad72c822ccfc0022ef6bb2c4442b76d1626f54f28f23"
+    },
+    {
+      "source": "server",
+      "label": "AddMyStoreHench full",
+      "va": "0x809f0e0",
+      "end_va_exclusive": "0x809f364",
+      "file_offset": 356576,
+      "size": 644,
+      "sha256": "a45e1d070be10faeca57406f046cfb6c34aa5f9bc09156979f2d01e74bc2932d"
+    },
+    {
+      "source": "server",
+      "label": "RemoveMyPocketHench",
+      "va": "0x809e150",
+      "end_va_exclusive": "0x809e252",
+      "file_offset": 352592,
+      "size": 258,
+      "sha256": "bd19d5c5948e10488dec98fe685733585ec132b4a32c25f6e22c7d2343767d55"
+    },
+    {
+      "source": "server",
+      "label": "RemoveMyStoreHench",
+      "va": "0x809e300",
+      "end_va_exclusive": "0x809e4d5",
+      "file_offset": 353024,
+      "size": 469,
+      "sha256": "f5058033accb3c11f227ebf26f4e87ea8fbace61e419843b0ec0a765c47d1bce"
+    },
+    {
+      "source": "server",
+      "label": "MakeHenchPacketData full, T373 reused",
+      "va": "0x8095210",
+      "end_va_exclusive": "0x80957d2",
+      "file_offset": 315920,
+      "size": 1474,
+      "sha256": "347a2de0e02e9ddc663decc9634e45ba991c1bfeb4a7438539309fb21e16def9"
+    },
+    {
+      "source": "server",
+      "label": "Store_List, T460 reused",
+      "va": "0x80a3120",
+      "end_va_exclusive": "0x80a337d",
+      "file_offset": 373024,
+      "size": 605,
+      "sha256": "98856270741e22e053ac7f481b56a0e0c604fc3ee5b51db5566aa837efe41345"
+    },
+    {
+      "source": "client",
+      "label": "pet withdraw double click",
+      "va": "0x483c46",
+      "end_va_exclusive": "0x483d50",
+      "file_offset": 539718,
+      "size": 266,
+      "sha256": "737e110b96edefde9ab7aae4046958f953a08afde38a4cf85054403d107011fb"
+    },
+    {
+      "source": "client",
+      "label": "pet deposit double click",
+      "va": "0x48423d",
+      "end_va_exclusive": "0x484372",
+      "file_offset": 541245,
+      "size": 309,
+      "sha256": "58b77fa610371172fe3e1f134484b7d2b39a43a88901f315185afc8b87523206"
+    },
+    {
+      "source": "client",
+      "label": "pet deposit drag",
+      "va": "0x490c9e",
+      "end_va_exclusive": "0x490d7e",
+      "file_offset": 593054,
+      "size": 224,
+      "sha256": "1084ea42b49790d4620e2c08d41f1d08a813cd4ed0a161e7365076a37247f90e"
+    },
+    {
+      "source": "client",
+      "label": "pet withdraw drag",
+      "va": "0x490ec2",
+      "end_va_exclusive": "0x490f99",
+      "file_offset": 593602,
+      "size": 215,
+      "sha256": "2346f9d4d3f4e42c144d8d5a3d79517ff37cdcd9c55444b621f254506fa31ad6"
+    },
+    {
+      "source": "client",
+      "label": "pocket transfer busy flag",
+      "va": "0x48b53f",
+      "end_va_exclusive": "0x48b5af",
+      "file_offset": 570687,
+      "size": 112,
+      "sha256": "816f76c659dc4dc7565398a358bdb187d562d1397a5ec93e1d09b7f02ad2a6dc"
+    },
+    {
+      "source": "client",
+      "label": "91 clears pocket busy flag",
+      "va": "0x403ae0",
+      "end_va_exclusive": "0x403b0b",
+      "file_offset": 15072,
+      "size": 43,
+      "sha256": "023735d6fdbdb148da502e4d535f3a052bfe4030ec52e7f90736fe17f4a1c583"
+    }
+  ],
+  "reused_files": [
+    {
+      "path": "docs/tasks/T459-storage-client-entry.md",
+      "sha256": "35b41137e1173e1e1e573604450e8c5a16bab17dc7933921413fbe0d968fe23b"
+    },
+    {
+      "path": "docs/tasks/T460-storage-server-contract.md",
+      "sha256": "9e22b6c5d05ca0b95d8fb7452494e8e0a8e3af7370d6c78f4a1c1fd1b08f40bd"
+    },
+    {
+      "path": "docs/tasks/T469-storage-item-eligibility.md",
+      "sha256": "3f646c14b724cc543cbaf54350fe264c994fb65af8f00d73598e2520f1882a99"
+    },
+    {
+      "path": "docs/evidence/t460-storage-source.json",
+      "sha256": "f74b88da6d701ae4b8b8c941dbcfb0b895362e23a2ffd19b542ab8b3f9fcdadc"
+    },
+    {
+      "path": "docs/evidence/t228-starter-manifest-01.json",
+      "sha256": "7a0f1a0c87f244ea21e14b35af111f6aca21b9cf09f9d36ee4932dcd025ad739"
+    },
+    {
+      "path": "docs/tasks/T225-starter-manifest-fields.md",
+      "sha256": "c2891d07d1fbbad70838afcf85f818dad07bd41decef45b80c5ff0b165659b98"
+    },
+    {
+      "path": "docs/tasks/T373-pet-reentry-timer.md",
+      "sha256": "e04017763f7bbb30ecb85a0a87e9f7d5bdc8f06140401de12b018dfefd55448f"
+    },
+    {
+      "path": "docs/evidence/t514-gold-01/report.json",
+      "sha256": "053e2691cbffc545ad50089cec458670a3c217c2fa4214378f1ac803884db1e1"
+    },
+    {
+      "path": "gateway/storage.py",
+      "sha256": "997e996422219c30e07bc8df0c08a8510bbd3e8f04a358bf741c1f3e014bd159"
+    },
+    {
+      "path": "gateway/storage_state.py",
+      "sha256": "5138c6f208121965ab8537a35227d1f404de225bc7bf0c9f207e345c8203f757"
+    },
+    {
+      "path": "gateway/storage_session.py",
+      "sha256": "9b6b05315568c98fb3ea5b56b0492c27f2ab8e0e80757f5d93e7195238409f60"
+    },
+    {
+      "path": "gateway/owner_pet_session.py",
+      "sha256": "694db994c749208cb46edd125c16c0c5927d10e64cd56ed114d735823f840051"
+    },
+    {
+      "path": "gateway/pet_lifecycle.py",
+      "sha256": "ba2e769124d205d9387cfe9b8824cd3c132bc1e29bee62ba080b996bc40b60c8"
+    },
+    {
+      "path": "gateway/pet_view.py",
+      "sha256": "77fe15c5943c3ef9b1bf479d13137cf258772c1dc76555271354941193ba0e63"
+    },
+    {
+      "path": "gateway/entry.py",
+      "sha256": "7bb47f7e31fc409809e1bd2f373c0db6438138f8ec1af5d54c73cd674d008285"
+    }
+  ],
+  "historical_assets": {
+    "source": "docs/evidence/t514-gold-01/report.json",
+    "epoch": 130,
+    "pets": [
+      {
+        "key": "1:0",
+        "resource": 208,
+        "level": 16,
+        "variant": 1,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "record_sha256": "95245cd2b75ba5c68341952dc780729b40e68bb3fc63bb635a7a831feb062818"
+      },
+      {
+        "key": "1:1",
+        "resource": 208,
+        "level": 16,
+        "variant": 1,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "record_sha256": "4bae0d1fa0becf34819db97a3203a0ad87bf22985c56198e6c298e31f57b1db0"
+      },
+      {
+        "key": "1:2",
+        "resource": 208,
+        "level": 16,
+        "variant": 1,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "record_sha256": "893f1ad867a930bd1ee63c4a06fa0c08721d0a0403167fb6042729cf3d46332c"
+      },
+      {
+        "key": "1:3",
+        "resource": 341,
+        "level": 38,
+        "variant": 1,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "record_sha256": "5dc64e0d28cfd2855f92c578b7216da5be23682169aa5596e40d37bad89ee0fa"
+      },
+      {
+        "key": "1:4",
+        "resource": 327,
+        "level": 38,
+        "variant": 1,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "record_sha256": "cddf7d380281067ed198c5244380ca97ce3f6ddc5869ac06f4995520433bad9c"
+      },
+      {
+        "key": "1:5",
+        "resource": 278,
+        "level": 35,
+        "variant": 1,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "record_sha256": "9ef61244f95157c52d7eae8bb2dc76a41fa2bb9a25c747779cec1888a3953275"
+      }
+    ],
+    "not_fresh_observation": true
+  },
+  "historical_configuration": {
+    "source": "docs/evidence/t228-starter-manifest-01.json",
+    "monsters": [
+      {
+        "type": 208,
+        "start_base_level": 16,
+        "restrict_type": 2,
+        "sp": 62,
+        "sexratio": 50,
+        "duration": 0,
+        "duration_type": 0
+      },
+      {
+        "type": 278,
+        "start_base_level": 35,
+        "restrict_type": 2,
+        "sp": 62,
+        "sexratio": 50,
+        "duration": 0,
+        "duration_type": 0
+      },
+      {
+        "type": 327,
+        "start_base_level": 38,
+        "restrict_type": 2,
+        "sp": 62,
+        "sexratio": 50,
+        "duration": 0,
+        "duration_type": 0
+      },
+      {
+        "type": 341,
+        "start_base_level": 38,
+        "restrict_type": 2,
+        "sp": 62,
+        "sexratio": 50,
+        "duration": 0,
+        "duration_type": 0
+      }
+    ],
+    "not_fresh_query": true
+  },
+  "protocol": {
+    "request": "F7 npc:u8 06 action:u8 source_slot:u8",
+    "actions": {
+      "1": "deposit pocket0..19",
+      "2": "withdraw store0..59",
+      "3": "detail store0..59"
+    },
+    "deposit_evidence": [
+      "F8 07 01 outer_store_slot record120_with_original_source_address",
+      "91 original_pocket_slot"
+    ],
+    "withdraw_evidence": [
+      "67 record120_with_new_pocket_address",
+      "F8 07 00 original_store_slot"
+    ],
+    "detail": "F8 07 08 outer_store_slot record120_with_storage2_and_store_slot",
+    "wire_serial": false
+  },
+  "critical_findings": [
+    "No variant1 or pet-level rejection in Store_Hench; do not reuse summon alive gate",
+    "Outer deposit slot is authoritative warehouse address; embedded record remains source address",
+    "Catalog raw53 has no complete-record field; raw54 is actual internal duration low16 whereas record92 serialization is not generally trustworthy (T373)",
+    "Current storage codec parses opaque records but state invalidates pet changes; owner parser must remain storage0/1 only",
+    "No new success, refusal, recovery, persistence or Windows validation"
+  ],
+  "unresolved": [
+    "First actual pet F8/91/67 sequencing and exact full-record bytes remain live-unverified",
+    "Keep strict record comparison initially; unexpected 92..99 or Refresh differences preserve original evidence and stop, never blanket-ignore or replay",
+    "Timed/equipped pet transfer behavior and full Windows parity remain outside first supported profile"
+  ],
+  "root_review": {
+    "source_hashes": 4,
+    "windows_verified": 12,
+    "window_bytes": 5671,
+    "accepted_scope": "finite original contract; no actual pet transfer or wire equivalence claim",
+    "runtime_baseline_note": "latest T517 epoch133 P9100/S4199999900; pet raw exact T514, closed133/offline134"
+  }
+}
