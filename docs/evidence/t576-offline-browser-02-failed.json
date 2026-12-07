@@ -1,0 +1,1004 @@
+{
+  "status": "failed",
+  "synthetic": true,
+  "actual_game": false,
+  "actual_game_server": false,
+  "actual_browser": true,
+  "started_utc": "2026-12-07T23:24:17.961839+00:00",
+  "web_root": "/Users/jun/Repos/lrmm-web/web",
+  "screenshots": [
+    "01-selected-zero-post.png",
+    "02-approaching-before-pickup.png",
+    "03-85-first-partial.png",
+    "04-85-first-confirmed.png",
+    "03-87-first-partial.png",
+    "04-87-first-confirmed.png",
+    "04b-confirmed-late-contradiction.png",
+    "05-generation-replaced-zero-pickup.png",
+    "06-explicit-rejected.png",
+    "07-unknown-one-get-no-resend.png",
+    "08-reload-prior-session-history.png",
+    "08b-confirmed-history-recovery-required.png",
+    "09-mobile-390.png",
+    "failure.png"
+  ],
+  "errors": [],
+  "console": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_CONNECTION_RESET"
+    }
+  ],
+  "static_requests": [
+    "/",
+    "/play-shell.css",
+    "/animations.js",
+    "/world-data.js",
+    "/maps/111/world-data.js",
+    "/maps/112/world-data.js",
+    "/maps/130/world-data.js",
+    "/maps/003/world-data.js",
+    "/navigation.js",
+    "/runtime-calibration.js",
+    "/map-collision.js",
+    "/live-connection.js",
+    "/game-catalog.js",
+    "/gameplay-assets.js",
+    "/npc-assets.js",
+    "/core-icons/core-icons.js",
+    "/core-icons.js",
+    "/skill-catalog.js",
+    "/skill-ui.js",
+    "/gameplay-ui.js",
+    "/pet-ui.js",
+    "/avatar-assets.js",
+    "/avatar.js",
+    "/effect-assets.js",
+    "/effects.js",
+    "/selfheal/selfheal-assets.js",
+    "/selfheal-presentation.js",
+    "/evasion/evasion-assets.js",
+    "/self-evasion-presentation.js",
+    "/npc-ui.js",
+    "/storage-ui.js",
+    "/shop-ui.js",
+    "/shop-sale-ui.js",
+    "/equipment-ui.js",
+    "/growth-ui.js",
+    "/skill-allocation-ui.js",
+    "/skill-learning-ui.js",
+    "/quest-action-ui.js",
+    "/self-evasion-ui.js",
+    "/pet-revive-ui.js",
+    "/pet-revive-scroll-ui.js",
+    "/starter-reward-ui.js",
+    "/inventory-transfer-ui.js",
+    "/character-selection-ui.js",
+    "/character-creation-ui.js",
+    "/map-object-renderer.js",
+    "/play-shell.js",
+    "/world-player.js",
+    "/ground-atlas.png",
+    "/objects-atlas.png",
+    "/character-ina-atlas.png",
+    "/pet-ina-atlas.png",
+    "/gameplay/1.png",
+    "/gameplay/2.png",
+    "/gameplay/3.png",
+    "/gameplay/4.png",
+    "/gameplay/5.png",
+    "/gameplay/149.png",
+    "/gameplay/201.png",
+    "/gameplay/204.png",
+    "/gameplay/205.png",
+    "/gameplay/206.png",
+    "/gameplay/252.png",
+    "/gameplay/372.png",
+    "/gameplay/373.png",
+    "/gameplay/374.png",
+    "/gameplay/419.png",
+    "/gameplay/1318.png",
+    "/gameplay/2034.png",
+    "/gameplay/2035.png",
+    "/npc/16.png",
+    "/npc/17.png",
+    "/npc/28.png",
+    "/npc/84.png",
+    "/npc/90.png",
+    "/npc/210.png",
+    "/npc/267.png",
+    "/npc/383.png",
+    "/gameplay/items.png",
+    "/core-icons/it001.png",
+    "/core-icons/it001-b5.png",
+    "/core-icons/fi001.png",
+    "/core-icons/fi001-b5.png",
+    "/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/atlas.png",
+    "/",
+    "/play-shell.css",
+    "/animations.js",
+    "/world-data.js",
+    "/maps/111/world-data.js",
+    "/maps/112/world-data.js",
+    "/maps/130/world-data.js",
+    "/maps/003/world-data.js",
+    "/navigation.js",
+    "/runtime-calibration.js",
+    "/map-collision.js",
+    "/live-connection.js",
+    "/game-catalog.js",
+    "/gameplay-assets.js",
+    "/npc-assets.js",
+    "/core-icons/core-icons.js",
+    "/core-icons.js",
+    "/skill-catalog.js",
+    "/skill-ui.js",
+    "/gameplay-ui.js",
+    "/pet-ui.js",
+    "/avatar-assets.js",
+    "/avatar.js",
+    "/effect-assets.js",
+    "/effects.js",
+    "/selfheal/selfheal-assets.js",
+    "/selfheal-presentation.js",
+    "/evasion/evasion-assets.js",
+    "/self-evasion-presentation.js",
+    "/npc-ui.js",
+    "/storage-ui.js",
+    "/shop-ui.js",
+    "/shop-sale-ui.js",
+    "/equipment-ui.js",
+    "/growth-ui.js",
+    "/skill-allocation-ui.js",
+    "/skill-learning-ui.js",
+    "/quest-action-ui.js",
+    "/self-evasion-ui.js",
+    "/pet-revive-ui.js",
+    "/pet-revive-scroll-ui.js",
+    "/starter-reward-ui.js",
+    "/inventory-transfer-ui.js",
+    "/character-selection-ui.js",
+    "/character-creation-ui.js",
+    "/map-object-renderer.js",
+    "/play-shell.js",
+    "/world-player.js",
+    "/ground-atlas.png",
+    "/objects-atlas.png",
+    "/character-ina-atlas.png",
+    "/pet-ina-atlas.png",
+    "/gameplay/1.png",
+    "/gameplay/2.png",
+    "/gameplay/3.png",
+    "/gameplay/4.png",
+    "/gameplay/5.png",
+    "/gameplay/149.png",
+    "/gameplay/201.png",
+    "/gameplay/204.png",
+    "/gameplay/205.png",
+    "/gameplay/206.png",
+    "/gameplay/252.png",
+    "/gameplay/372.png",
+    "/gameplay/373.png",
+    "/gameplay/374.png",
+    "/gameplay/419.png",
+    "/gameplay/1318.png",
+    "/gameplay/2034.png",
+    "/gameplay/2035.png",
+    "/npc/16.png",
+    "/npc/17.png",
+    "/npc/28.png",
+    "/npc/84.png",
+    "/npc/90.png",
+    "/npc/210.png",
+    "/npc/267.png",
+    "/npc/383.png",
+    "/gameplay/items.png",
+    "/core-icons/it001.png",
+    "/core-icons/it001-b5.png",
+    "/core-icons/fi001.png",
+    "/core-icons/fi001-b5.png",
+    "/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/atlas.png"
+  ],
+  "api_requests": [
+    {
+      "path": "/api/move",
+      "method": "POST",
+      "body": {
+        "actors": [
+          {
+            "slot": 0,
+            "generation": 0,
+            "target": [
+              103,
+              85
+            ]
+          }
+        ],
+        "epoch": 577
+      },
+      "synthetic": true,
+      "actual_network": false,
+      "settled": true
+    },
+    {
+      "path": "/api/move",
+      "method": "POST",
+      "body": {
+        "actors": [
+          {
+            "slot": 0,
+            "generation": 0,
+            "target": [
+              104,
+              85
+            ]
+          }
+        ],
+        "epoch": 577
+      },
+      "synthetic": true,
+      "actual_network": false,
+      "settled": true
+    },
+    {
+      "path": "/api/pickup",
+      "method": "POST",
+      "body": {
+        "request_id": "638ddd0a-39d1-4be6-b7a4-1775e146b92d",
+        "expected": {
+          "id": 4,
+          "kind": 0,
+          "item": 354,
+          "count": 1,
+          "cell": [
+            103,
+            85
+          ],
+          "generation": 3
+        },
+        "epoch": 577
+      },
+      "synthetic": true,
+      "actual_network": false,
+      "settled": true,
+      "response_status": 200,
+      "response": {
+        "kind": "pickup_item",
+        "request_id": "638ddd0a-39d1-4be6-b7a4-1775e146b92d",
+        "epoch": 577,
+        "drop": {
+          "id": 4,
+          "kind": 0,
+          "item": 354,
+          "count": 1,
+          "cell": [
+            103,
+            85
+          ],
+          "generation": 3
+        },
+        "status": "pending"
+      }
+    },
+    {
+      "path": "/api/pickup",
+      "method": "POST",
+      "body": {
+        "request_id": "0a6d1d50-6b42-4a7d-b69c-fef78a34e984",
+        "expected": {
+          "id": 4,
+          "kind": 0,
+          "item": 354,
+          "count": 1,
+          "cell": [
+            101,
+            85
+          ],
+          "generation": 3
+        },
+        "epoch": 578
+      },
+      "synthetic": true,
+      "actual_network": false,
+      "settled": true,
+      "response_status": 200,
+      "response": {
+        "kind": "pickup_item",
+        "request_id": "0a6d1d50-6b42-4a7d-b69c-fef78a34e984",
+        "epoch": 578,
+        "drop": {
+          "id": 4,
+          "kind": 0,
+          "item": 354,
+          "count": 1,
+          "cell": [
+            101,
+            85
+          ],
+          "generation": 3
+        },
+        "status": "pending"
+      }
+    },
+    {
+      "path": "/api/pickup",
+      "method": "POST",
+      "body": {
+        "request_id": "9a19adb4-9059-4fa3-8fcb-adaca1090796",
+        "expected": {
+          "id": 4,
+          "kind": 0,
+          "item": 354,
+          "count": 1,
+          "cell": [
+            101,
+            85
+          ],
+          "generation": 3
+        },
+        "epoch": 580
+      },
+      "synthetic": true,
+      "actual_network": false,
+      "settled": true,
+      "response_status": 200,
+      "response": {
+        "kind": "pickup_item",
+        "request_id": "9a19adb4-9059-4fa3-8fcb-adaca1090796",
+        "epoch": 580,
+        "drop": {
+          "id": 4,
+          "kind": 0,
+          "item": 354,
+          "count": 1,
+          "cell": [
+            101,
+            85
+          ],
+          "generation": 3
+        },
+        "status": "rejected"
+      }
+    },
+    {
+      "path": "/api/pickup",
+      "method": "POST",
+      "body": {
+        "request_id": "c08ef9eb-490b-43d0-a84f-aa1b15e4ea71",
+        "expected": {
+          "id": 4,
+          "kind": 0,
+          "item": 354,
+          "count": 1,
+          "cell": [
+            101,
+            85
+          ],
+          "generation": 3
+        },
+        "epoch": 581
+      },
+      "synthetic": true,
+      "actual_network": false,
+      "settled": true,
+      "response": "SYNTHETIC malformed JSON unknown outcome"
+    },
+    {
+      "path": "/api/state",
+      "method": "GET",
+      "body": null,
+      "synthetic": true,
+      "actual_network": false,
+      "settled": true
+    }
+  ],
+  "blocked_requests": [],
+  "static_response_sha256": {
+    "/": "7c2f85e27779c0ba6b9e03bbde845375130fb91640cdf89a79d51e1b30497e9d",
+    "/play-shell.css": "7b991ac359036c2199262eb28e052cc690cf1b027f1a7464c380bdd81c57cd7b",
+    "/animations.js": "10e40cd0a627e9c91d644f63247832a8268fd6d4d25ec3f889b9feab814b1c08",
+    "/world-data.js": "d36ac1e7f1ccae54c8db736ee6f1fe0aadf7308ff77d3092a398b62a89a35304",
+    "/maps/130/world-data.js": "80b7305ed7605194bcedbff814a4fddce70f47867c13813b0e2189204a789c67",
+    "/maps/111/world-data.js": "25a2af2eb3e4ee68409b0412a0092547e32348a1f23fe9770c73e0931bdacac5",
+    "/navigation.js": "347f745ad29dff7be9b249206b6a6b20b74bba958545843182db594cfc9672a4",
+    "/maps/003/world-data.js": "65017130254dc65b655faa44f23a776d267b0155e688d302f7bbccdbf66ed988",
+    "/maps/112/world-data.js": "cd4b9535941db8515289d49c3c09ebf7c15f466a9d5545b70cebad64fc2e1afd",
+    "/live-connection.js": "df3be8881d9ac37c75fee16827431a19ac05105fd8d40edec364733993ea87fe",
+    "/runtime-calibration.js": "7d3128fc846b98fb5f5858dc7af9f41d1d27008681b1a945e7ca32039873cfe4",
+    "/core-icons.js": "03d2a281cc3171cc5d850db26489c7c889621a3dceb5358670515bb0fa3f3a01",
+    "/map-collision.js": "9a7fe7384d578c5ee2bfdcd38c866176d62c3585afec9cbdf732f20147493c32",
+    "/skill-ui.js": "10fc2c894a3a2418794334d7361a83e6a0367f1018a8e1a6105a354b4e049a8c",
+    "/skill-catalog.js": "3c2e7299ea3e16733b3b944544c0e9f700f269595b7205b507edc1b4e593d99d",
+    "/npc-assets.js": "88f67989590941e524a13631b2661eecae71b867137d9f4d6afb84189d631163",
+    "/gameplay-ui.js": "0fae21b67c0e98149fcebb4695114e2e2dd2ff65e75eb3a04856657c93069f93",
+    "/core-icons/core-icons.js": "930aee680a00369b6f5237660c10090e8a4d78b230641a4605c054054ea0736b",
+    "/pet-ui.js": "f6cb19a15df46ea7706b08bb15aa6fe06154a9ad92b224dc7870e33578da43e7",
+    "/game-catalog.js": "d3539d447ffd45eb3b64dc69654a0746de74eefd550e86e77339baad2621827f",
+    "/avatar-assets.js": "1f3b4e3f304fcf5103729d632b13b65fddd8e36ac5eadd8cc6bb45f05a2013e5",
+    "/gameplay-assets.js": "691a482dd90eca765679e420c599aa2af3302a0bdf31b4823f254930016837aa",
+    "/avatar.js": "23606583554082c03326b65e4d21531bdefe4be4ef82721ebc07b5a990007b49",
+    "/effects.js": "779d841095a502f4a56b5ebd38e5cfb3482c7eaec6abf02e9b9528da4b6c8771",
+    "/selfheal-presentation.js": "84cc2c408e32db1a7f9f98987c7fd7a4b5ad89ff992e5f36550a096671b8116c",
+    "/self-evasion-presentation.js": "f900c646410507c6e7ee3aff04f9ee1653437bf19e6b77194a6b85ed93eb00a0",
+    "/npc-ui.js": "617174f25fb4614e2f453fb6cfa3373565f7c6f4f6913db5510fe13042408aba",
+    "/storage-ui.js": "a17d35a9c50d5a7d65a8836b8758cc9b2009de75d15ced301c056dc954a123fc",
+    "/shop-ui.js": "68f439642131a5386a6d65b4f85518869934142dc5c0ef176a593b29f3b91a92",
+    "/shop-sale-ui.js": "6843b5d2b61250aaffc7435b00f4020939261aea2860d56b983db8efdd230545",
+    "/effect-assets.js": "5af9dc5d3d0cc5dfa926f048d93f2205cac127b87dbb30275919969d4164d276",
+    "/growth-ui.js": "b18c29f182e1403a90644429e6a3943e5459adef28b0aa56613ca8b3713bd706",
+    "/equipment-ui.js": "578cbed3a925bb31172a3e7c5769ce09b54de9629cddd6ba9425d4ffedc79df7",
+    "/skill-allocation-ui.js": "c6d48df8a7fa312a818e01edd8169cfd6ec1721a3117f5612e771da15c609b9f",
+    "/self-evasion-ui.js": "21eed5cfcd6a5902d201a095e2545375ef7e5b0d5fa7b57f6e5fa2394df44f6a",
+    "/quest-action-ui.js": "a7126de5f568b230b23baf4a0f0a3351a7be4a0a4b60f082bc2dec56404ce739",
+    "/skill-learning-ui.js": "cbc6df3a0623fa356b2badd65e8ba78584304413a717a84bb4996340853cc208",
+    "/pet-revive-scroll-ui.js": "455ba34f3000f94f9d1460539e25d656ca2deda2bcb679e0a2f8775cb90a3d5a",
+    "/pet-revive-ui.js": "8f6dae33fb7e97b1e7067ce03d857901885d5d860ef545b7dc1623c3189f75a4",
+    "/starter-reward-ui.js": "de56d40e58997d5b614f8333d3332283ea96ef78832d4ee2d04568ed69065c14",
+    "/inventory-transfer-ui.js": "041ca63e94355b334915b579339f28830289eb9e35208eb871b57728795d8ad9",
+    "/character-selection-ui.js": "9f567bd9b0ccd6693e033ce168c4e7b128ac36700e8d94a512a140594f0c9220",
+    "/character-creation-ui.js": "2180ed41c053ac99cca147063d3cba18b2debb7e13ad911e720ad16fcebe36f2",
+    "/map-object-renderer.js": "fb9090553c32cee54280f7c6f88d96bcaf1802425774db053faecf4452d7ad66",
+    "/play-shell.js": "b5685d5c868ec3057c859680b1f435b01ab3bcf00beeab32ff026c0a0954b9f9",
+    "/world-player.js": "b50fd499ec9c06f87ed0626c8e2132fd2ec00b92688a68926ee33adf6d8a305b",
+    "/selfheal/selfheal-assets.js": "3830f4d9d7be6b553be64d33022fac1b903fe1758288f25682240914934755fd",
+    "/evasion/evasion-assets.js": "8d768d4b2eeb87568fe168e7db8ce3815fea30bddbf74f8c4b335a86059e44d0",
+    "/ground-atlas.png": "d07585d5992aa892f2e4e9fd3797baf91be52cc3e09ceae5aaadd948ad672371",
+    "/character-ina-atlas.png": "219686d65301be0166183ef99b17df985e091710b46af6bad02a4f7471776d9f",
+    "/pet-ina-atlas.png": "194bd890855a018a4b4ce9e3eeeed2f064e3ce454e3f81c888b80b3f59fcf014",
+    "/objects-atlas.png": "d7ac5370acfbb30e5ec10ab047c3c782392410c3d083dae517c8c097f3f2b4c9",
+    "/gameplay/2.png": "9c1e2834e8dd05ebf8409d74b70f3373609747644f88d9d8a3d06dad933afb7a",
+    "/gameplay/1.png": "e8a166a9a531c9a4eea03608aae39c7c33a34bfda7349128827dbc65051c646a",
+    "/gameplay/3.png": "a31d239ec70ecd8eea2b7d1a329a1b6032639572b162ef7bde5684afd1b7f796",
+    "/gameplay/4.png": "cb15a25f5965bb21faf348fcde39c2a898481f1442c84dae8e80c2e6e0bde601",
+    "/gameplay/201.png": "a120bce81b2264da7eafe081741504b0641d71d365c3f01354fe67d7f1df54d9",
+    "/gameplay/5.png": "ddcb8b5a8d6d22c0bfe9efd90f0f38c18c3154f98203ca582c8af51e996b42f9",
+    "/gameplay/204.png": "7f9987d783281b413d27ef5176b3d7c310772af5b3ffe82a2b3be769518bf734",
+    "/gameplay/206.png": "15c6854ffb06182044ae64dea2eb3a7ee2ce2c6ab45da1ea9d81dc4cd75b8599",
+    "/gameplay/205.png": "46fa25f12c557cb52eaf81fe5af8bb5e637f223d2b0adcc0807820ab24cdb190",
+    "/gameplay/252.png": "0bcd26239b6c599f3b45cbeb9ac9d573c47d3fc1e3c0c703be78fb568bac8d1f",
+    "/gameplay/373.png": "104edce39189723ee840be9c9ad06d96bfb7cbb6e88637527ece0a57e2a59083",
+    "/gameplay/374.png": "5b2b94adb133224ed755f37c246953eaf031004d8e1a74ced06fbeea965fdb50",
+    "/gameplay/372.png": "8e432f57cdf4bc4fbf466e3687c12557a2036a62e2017b730014cf54981fead6",
+    "/gameplay/1318.png": "79d88aeeeae5f9b1f7486e19aa05291817c3307ac341027acd1b76ad28c7a5b2",
+    "/gameplay/419.png": "b2dd66b8199ac1994314f65e6468f8d3843c27aa44b99874552a68210ef7c744",
+    "/gameplay/2034.png": "d395a60afccc8c2f7283b85166d1e16ffa792ab577112c90e9ef9c14c59c075d",
+    "/gameplay/2035.png": "ad2da531d4e65fa9e49c984d067688c468b068b28209bec488dd1275a4d1fdd0",
+    "/npc/16.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "/npc/17.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "/npc/28.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "/npc/267.png": "4165eac1d7727d638959a3832ff3c7670cc22a2d257576a72b9201467a227e6e",
+    "/npc/84.png": "de251d34ebac04628b08996dd89f7114f69d4dd0a67ab6e3c456dfaff549a9d0",
+    "/npc/90.png": "da030f58f49aaae4f9763c507a0942de26a1f3e43760be7319fa0544da9ad10f",
+    "/npc/210.png": "bd459de3f6e35a8eced2620b85369c89c13dafada50d006560dc73b3c49f841d",
+    "/npc/383.png": "ce754eb0d9924dd135d4071b95ff48c1de242f1fc1985916fdd3d8fdfe154ab1",
+    "/core-icons/it001.png": "50c2136475ca6a72b4e36ddc4c8fef83adbbf313c152f3eeef2c3a984f797c3c",
+    "/core-icons/it001-b5.png": "a3c4f8fe2d61ecfef1e798ea64ce639cab109c583968ff5cbcbc71223d78cff5",
+    "/core-icons/fi001-b5.png": "6fc3430a13eac33d8df2c7f94fbe5a3d74d71b99541173c138074f12f7678481",
+    "/core-icons/fi001.png": "87653f73634e710ebf84ff97828a0d42e18a2633ec85ffca832db40e41af2c32",
+    "/gameplay/items.png": "63f99e8a16098706df95f1af139bad25a93ec7fdbaada9dc2f799da92ba9aa3b",
+    "/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/atlas.png": "186abe13341ca49c4455bc10d51d7d7fdd3443559fe13ef15fdd4f518a788576",
+    "/gameplay/149.png": "15948168d66f87137095dab06969131f0eeaa2deae0fa697ef7a9f51d501a075"
+  },
+  "source_sha256": {
+    "/Users/jun/Repos/lrmm-web/tests/browser/test_ordinary_pickup_browser.py": "614a33f6c50c5d08d219e51a6327c1a71d53f76da8a62154a3af15111c49178c",
+    "/Users/jun/Repos/lrmm-web/web/animation.html": "c5e01ce655a5240abf35bed7b10c19e321428ac7770bf800099b2c89a319bd9e",
+    "/Users/jun/Repos/lrmm-web/web/avatar.js": "23606583554082c03326b65e4d21531bdefe4be4ef82721ebc07b5a990007b49",
+    "/Users/jun/Repos/lrmm-web/web/character-creation-ui.js": "2180ed41c053ac99cca147063d3cba18b2debb7e13ad911e720ad16fcebe36f2",
+    "/Users/jun/Repos/lrmm-web/web/character-selection-ui.js": "9f567bd9b0ccd6693e033ce168c4e7b128ac36700e8d94a512a140594f0c9220",
+    "/Users/jun/Repos/lrmm-web/web/comparison.html": "3c9cf9d3f194291cea5a774d459391738554018bc1428d2d2074f3b86e342220",
+    "/Users/jun/Repos/lrmm-web/web/core-icons.js": "03d2a281cc3171cc5d850db26489c7c889621a3dceb5358670515bb0fa3f3a01",
+    "/Users/jun/Repos/lrmm-web/web/effects.js": "779d841095a502f4a56b5ebd38e5cfb3482c7eaec6abf02e9b9528da4b6c8771",
+    "/Users/jun/Repos/lrmm-web/web/equipment-ui.js": "578cbed3a925bb31172a3e7c5769ce09b54de9629cddd6ba9425d4ffedc79df7",
+    "/Users/jun/Repos/lrmm-web/web/gameplay-ui.js": "0fae21b67c0e98149fcebb4695114e2e2dd2ff65e75eb3a04856657c93069f93",
+    "/Users/jun/Repos/lrmm-web/web/growth-ui.js": "b18c29f182e1403a90644429e6a3943e5459adef28b0aa56613ca8b3713bd706",
+    "/Users/jun/Repos/lrmm-web/web/index.html": "7c2f85e27779c0ba6b9e03bbde845375130fb91640cdf89a79d51e1b30497e9d",
+    "/Users/jun/Repos/lrmm-web/web/inventory-transfer-ui.js": "041ca63e94355b334915b579339f28830289eb9e35208eb871b57728795d8ad9",
+    "/Users/jun/Repos/lrmm-web/web/live-connection.js": "df3be8881d9ac37c75fee16827431a19ac05105fd8d40edec364733993ea87fe",
+    "/Users/jun/Repos/lrmm-web/web/map-collision.js": "9a7fe7384d578c5ee2bfdcd38c866176d62c3585afec9cbdf732f20147493c32",
+    "/Users/jun/Repos/lrmm-web/web/map-object-renderer.js": "fb9090553c32cee54280f7c6f88d96bcaf1802425774db053faecf4452d7ad66",
+    "/Users/jun/Repos/lrmm-web/web/navigation.js": "347f745ad29dff7be9b249206b6a6b20b74bba958545843182db594cfc9672a4",
+    "/Users/jun/Repos/lrmm-web/web/npc-ui.js": "617174f25fb4614e2f453fb6cfa3373565f7c6f4f6913db5510fe13042408aba",
+    "/Users/jun/Repos/lrmm-web/web/pet-revive-scroll-ui.js": "455ba34f3000f94f9d1460539e25d656ca2deda2bcb679e0a2f8775cb90a3d5a",
+    "/Users/jun/Repos/lrmm-web/web/pet-revive-ui.js": "8f6dae33fb7e97b1e7067ce03d857901885d5d860ef545b7dc1623c3189f75a4",
+    "/Users/jun/Repos/lrmm-web/web/pet-ui.js": "f6cb19a15df46ea7706b08bb15aa6fe06154a9ad92b224dc7870e33578da43e7",
+    "/Users/jun/Repos/lrmm-web/web/play-shell.css": "7b991ac359036c2199262eb28e052cc690cf1b027f1a7464c380bdd81c57cd7b",
+    "/Users/jun/Repos/lrmm-web/web/play-shell.js": "b5685d5c868ec3057c859680b1f435b01ab3bcf00beeab32ff026c0a0954b9f9",
+    "/Users/jun/Repos/lrmm-web/web/player.js": "afe7bf30ece4d1b1bb3e887db466f1dfb1c637240cc351a95700a2295e6db701",
+    "/Users/jun/Repos/lrmm-web/web/quest-action-ui.js": "a7126de5f568b230b23baf4a0f0a3351a7be4a0a4b60f082bc2dec56404ce739",
+    "/Users/jun/Repos/lrmm-web/web/self-evasion-presentation.js": "f900c646410507c6e7ee3aff04f9ee1653437bf19e6b77194a6b85ed93eb00a0",
+    "/Users/jun/Repos/lrmm-web/web/self-evasion-ui.js": "21eed5cfcd6a5902d201a095e2545375ef7e5b0d5fa7b57f6e5fa2394df44f6a",
+    "/Users/jun/Repos/lrmm-web/web/selfheal-presentation.js": "84cc2c408e32db1a7f9f98987c7fd7a4b5ad89ff992e5f36550a096671b8116c",
+    "/Users/jun/Repos/lrmm-web/web/shop-sale-ui.js": "6843b5d2b61250aaffc7435b00f4020939261aea2860d56b983db8efdd230545",
+    "/Users/jun/Repos/lrmm-web/web/shop-ui.js": "68f439642131a5386a6d65b4f85518869934142dc5c0ef176a593b29f3b91a92",
+    "/Users/jun/Repos/lrmm-web/web/skill-allocation-ui.js": "c6d48df8a7fa312a818e01edd8169cfd6ec1721a3117f5612e771da15c609b9f",
+    "/Users/jun/Repos/lrmm-web/web/skill-catalog.js": "3c2e7299ea3e16733b3b944544c0e9f700f269595b7205b507edc1b4e593d99d",
+    "/Users/jun/Repos/lrmm-web/web/skill-learning-ui.js": "cbc6df3a0623fa356b2badd65e8ba78584304413a717a84bb4996340853cc208",
+    "/Users/jun/Repos/lrmm-web/web/skill-ui.js": "10fc2c894a3a2418794334d7361a83e6a0367f1018a8e1a6105a354b4e049a8c",
+    "/Users/jun/Repos/lrmm-web/web/starter-reward-ui.js": "de56d40e58997d5b614f8333d3332283ea96ef78832d4ee2d04568ed69065c14",
+    "/Users/jun/Repos/lrmm-web/web/storage-ui.js": "a17d35a9c50d5a7d65a8836b8758cc9b2009de75d15ced301c056dc954a123fc",
+    "/Users/jun/Repos/lrmm-web/web/world-player.js": "b50fd499ec9c06f87ed0626c8e2132fd2ec00b92688a68926ee33adf6d8a305b",
+    "/Users/jun/Repos/lrmm-web/web/animations.js": "10e40cd0a627e9c91d644f63247832a8268fd6d4d25ec3f889b9feab814b1c08",
+    "/Users/jun/Repos/lrmm-web/web/world-data.js": "d36ac1e7f1ccae54c8db736ee6f1fe0aadf7308ff77d3092a398b62a89a35304",
+    "/Users/jun/Repos/lrmm-web/web/maps/111/world-data.js": "25a2af2eb3e4ee68409b0412a0092547e32348a1f23fe9770c73e0931bdacac5",
+    "/Users/jun/Repos/lrmm-web/web/maps/003/world-data.js": "65017130254dc65b655faa44f23a776d267b0155e688d302f7bbccdbf66ed988",
+    "/Users/jun/Repos/lrmm-web/web/maps/130/world-data.js": "80b7305ed7605194bcedbff814a4fddce70f47867c13813b0e2189204a789c67",
+    "/Users/jun/Repos/lrmm-web/web/maps/112/world-data.js": "cd4b9535941db8515289d49c3c09ebf7c15f466a9d5545b70cebad64fc2e1afd",
+    "/Users/jun/Repos/lrmm-web/web/runtime-calibration.js": "7d3128fc846b98fb5f5858dc7af9f41d1d27008681b1a945e7ca32039873cfe4",
+    "/Users/jun/Repos/lrmm-web/web/game-catalog.js": "d3539d447ffd45eb3b64dc69654a0746de74eefd550e86e77339baad2621827f",
+    "/Users/jun/Repos/lrmm-web/web/gameplay-assets.js": "691a482dd90eca765679e420c599aa2af3302a0bdf31b4823f254930016837aa",
+    "/Users/jun/Repos/lrmm-web/web/core-icons/core-icons.js": "930aee680a00369b6f5237660c10090e8a4d78b230641a4605c054054ea0736b",
+    "/Users/jun/Repos/lrmm-web/web/npc-assets.js": "88f67989590941e524a13631b2661eecae71b867137d9f4d6afb84189d631163",
+    "/Users/jun/Repos/lrmm-web/web/avatar-assets.js": "1f3b4e3f304fcf5103729d632b13b65fddd8e36ac5eadd8cc6bb45f05a2013e5",
+    "/Users/jun/Repos/lrmm-web/web/effect-assets.js": "5af9dc5d3d0cc5dfa926f048d93f2205cac127b87dbb30275919969d4164d276",
+    "/Users/jun/Repos/lrmm-web/web/selfheal/selfheal-assets.js": "3830f4d9d7be6b553be64d33022fac1b903fe1758288f25682240914934755fd",
+    "/Users/jun/Repos/lrmm-web/web/evasion/evasion-assets.js": "8d768d4b2eeb87568fe168e7db8ce3815fea30bddbf74f8c4b335a86059e44d0",
+    "/Users/jun/Repos/lrmm-web/web/ground-atlas.png": "d07585d5992aa892f2e4e9fd3797baf91be52cc3e09ceae5aaadd948ad672371",
+    "/Users/jun/Repos/lrmm-web/web/character-ina-atlas.png": "219686d65301be0166183ef99b17df985e091710b46af6bad02a4f7471776d9f",
+    "/Users/jun/Repos/lrmm-web/web/pet-ina-atlas.png": "194bd890855a018a4b4ce9e3eeeed2f064e3ce454e3f81c888b80b3f59fcf014",
+    "/Users/jun/Repos/lrmm-web/web/objects-atlas.png": "d7ac5370acfbb30e5ec10ab047c3c782392410c3d083dae517c8c097f3f2b4c9",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/1.png": "e8a166a9a531c9a4eea03608aae39c7c33a34bfda7349128827dbc65051c646a",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/2.png": "9c1e2834e8dd05ebf8409d74b70f3373609747644f88d9d8a3d06dad933afb7a",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/3.png": "a31d239ec70ecd8eea2b7d1a329a1b6032639572b162ef7bde5684afd1b7f796",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/4.png": "cb15a25f5965bb21faf348fcde39c2a898481f1442c84dae8e80c2e6e0bde601",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/201.png": "a120bce81b2264da7eafe081741504b0641d71d365c3f01354fe67d7f1df54d9",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/5.png": "ddcb8b5a8d6d22c0bfe9efd90f0f38c18c3154f98203ca582c8af51e996b42f9",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/204.png": "7f9987d783281b413d27ef5176b3d7c310772af5b3ffe82a2b3be769518bf734",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/206.png": "15c6854ffb06182044ae64dea2eb3a7ee2ce2c6ab45da1ea9d81dc4cd75b8599",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/205.png": "46fa25f12c557cb52eaf81fe5af8bb5e637f223d2b0adcc0807820ab24cdb190",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/252.png": "0bcd26239b6c599f3b45cbeb9ac9d573c47d3fc1e3c0c703be78fb568bac8d1f",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/373.png": "104edce39189723ee840be9c9ad06d96bfb7cbb6e88637527ece0a57e2a59083",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/374.png": "5b2b94adb133224ed755f37c246953eaf031004d8e1a74ced06fbeea965fdb50",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/372.png": "8e432f57cdf4bc4fbf466e3687c12557a2036a62e2017b730014cf54981fead6",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/1318.png": "79d88aeeeae5f9b1f7486e19aa05291817c3307ac341027acd1b76ad28c7a5b2",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/419.png": "b2dd66b8199ac1994314f65e6468f8d3843c27aa44b99874552a68210ef7c744",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/2034.png": "d395a60afccc8c2f7283b85166d1e16ffa792ab577112c90e9ef9c14c59c075d",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/2035.png": "ad2da531d4e65fa9e49c984d067688c468b068b28209bec488dd1275a4d1fdd0",
+    "/Users/jun/Repos/lrmm-web/web/npc/16.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "/Users/jun/Repos/lrmm-web/web/npc/17.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "/Users/jun/Repos/lrmm-web/web/npc/28.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "/Users/jun/Repos/lrmm-web/web/npc/84.png": "de251d34ebac04628b08996dd89f7114f69d4dd0a67ab6e3c456dfaff549a9d0",
+    "/Users/jun/Repos/lrmm-web/web/npc/267.png": "4165eac1d7727d638959a3832ff3c7670cc22a2d257576a72b9201467a227e6e",
+    "/Users/jun/Repos/lrmm-web/web/npc/210.png": "bd459de3f6e35a8eced2620b85369c89c13dafada50d006560dc73b3c49f841d",
+    "/Users/jun/Repos/lrmm-web/web/npc/90.png": "da030f58f49aaae4f9763c507a0942de26a1f3e43760be7319fa0544da9ad10f",
+    "/Users/jun/Repos/lrmm-web/web/npc/383.png": "ce754eb0d9924dd135d4071b95ff48c1de242f1fc1985916fdd3d8fdfe154ab1",
+    "/Users/jun/Repos/lrmm-web/web/core-icons/it001.png": "50c2136475ca6a72b4e36ddc4c8fef83adbbf313c152f3eeef2c3a984f797c3c",
+    "/Users/jun/Repos/lrmm-web/web/core-icons/it001-b5.png": "a3c4f8fe2d61ecfef1e798ea64ce639cab109c583968ff5cbcbc71223d78cff5",
+    "/Users/jun/Repos/lrmm-web/web/core-icons/fi001-b5.png": "6fc3430a13eac33d8df2c7f94fbe5a3d74d71b99541173c138074f12f7678481",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/items.png": "63f99e8a16098706df95f1af139bad25a93ec7fdbaada9dc2f799da92ba9aa3b",
+    "/Users/jun/Repos/lrmm-web/web/core-icons/fi001.png": "87653f73634e710ebf84ff97828a0d42e18a2633ec85ffca832db40e41af2c32",
+    "/Users/jun/Repos/lrmm-web/web/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/atlas.png": "186abe13341ca49c4455bc10d51d7d7fdd3443559fe13ef15fdd4f518a788576",
+    "/Users/jun/Repos/lrmm-web/web/gameplay/149.png": "15948168d66f87137095dab06969131f0eeaa2deae0fa697ef7a9f51d501a075"
+  },
+  "cleanup": {
+    "browser_closed": true,
+    "server_closed": true
+  },
+  "boundaries": [
+    "All movement/drop/inventory/receipt data and stream lifecycle are synthetic; no game packets or persistence proof.",
+    "Normal full production index, native LiveConnection.get/post and production event path; not actual SSE wire packets.",
+    "Only root runs Chrome; randomized loopback static server never serves /api; browser API routes never forward.",
+    "Browser guards are not an OS-wide network audit. Screenshots include a synthetic banner."
+  ],
+  "tracked_web_sha256": {
+    "web/animation.html": "c5e01ce655a5240abf35bed7b10c19e321428ac7770bf800099b2c89a319bd9e",
+    "web/avatar.js": "23606583554082c03326b65e4d21531bdefe4be4ef82721ebc07b5a990007b49",
+    "web/character-creation-ui.js": "2180ed41c053ac99cca147063d3cba18b2debb7e13ad911e720ad16fcebe36f2",
+    "web/character-selection-ui.js": "9f567bd9b0ccd6693e033ce168c4e7b128ac36700e8d94a512a140594f0c9220",
+    "web/comparison.html": "3c9cf9d3f194291cea5a774d459391738554018bc1428d2d2074f3b86e342220",
+    "web/core-icons.js": "03d2a281cc3171cc5d850db26489c7c889621a3dceb5358670515bb0fa3f3a01",
+    "web/effects.js": "779d841095a502f4a56b5ebd38e5cfb3482c7eaec6abf02e9b9528da4b6c8771",
+    "web/equipment-ui.js": "578cbed3a925bb31172a3e7c5769ce09b54de9629cddd6ba9425d4ffedc79df7",
+    "web/gameplay-ui.js": "0fae21b67c0e98149fcebb4695114e2e2dd2ff65e75eb3a04856657c93069f93",
+    "web/growth-ui.js": "b18c29f182e1403a90644429e6a3943e5459adef28b0aa56613ca8b3713bd706",
+    "web/index.html": "7c2f85e27779c0ba6b9e03bbde845375130fb91640cdf89a79d51e1b30497e9d",
+    "web/inventory-transfer-ui.js": "041ca63e94355b334915b579339f28830289eb9e35208eb871b57728795d8ad9",
+    "web/live-connection.js": "df3be8881d9ac37c75fee16827431a19ac05105fd8d40edec364733993ea87fe",
+    "web/map-collision.js": "9a7fe7384d578c5ee2bfdcd38c866176d62c3585afec9cbdf732f20147493c32",
+    "web/map-object-renderer.js": "fb9090553c32cee54280f7c6f88d96bcaf1802425774db053faecf4452d7ad66",
+    "web/navigation.js": "347f745ad29dff7be9b249206b6a6b20b74bba958545843182db594cfc9672a4",
+    "web/npc-ui.js": "617174f25fb4614e2f453fb6cfa3373565f7c6f4f6913db5510fe13042408aba",
+    "web/pet-revive-scroll-ui.js": "455ba34f3000f94f9d1460539e25d656ca2deda2bcb679e0a2f8775cb90a3d5a",
+    "web/pet-revive-ui.js": "8f6dae33fb7e97b1e7067ce03d857901885d5d860ef545b7dc1623c3189f75a4",
+    "web/pet-ui.js": "f6cb19a15df46ea7706b08bb15aa6fe06154a9ad92b224dc7870e33578da43e7",
+    "web/play-shell.css": "7b991ac359036c2199262eb28e052cc690cf1b027f1a7464c380bdd81c57cd7b",
+    "web/play-shell.js": "b5685d5c868ec3057c859680b1f435b01ab3bcf00beeab32ff026c0a0954b9f9",
+    "web/player.js": "afe7bf30ece4d1b1bb3e887db466f1dfb1c637240cc351a95700a2295e6db701",
+    "web/quest-action-ui.js": "a7126de5f568b230b23baf4a0f0a3351a7be4a0a4b60f082bc2dec56404ce739",
+    "web/self-evasion-presentation.js": "f900c646410507c6e7ee3aff04f9ee1653437bf19e6b77194a6b85ed93eb00a0",
+    "web/self-evasion-ui.js": "21eed5cfcd6a5902d201a095e2545375ef7e5b0d5fa7b57f6e5fa2394df44f6a",
+    "web/selfheal-presentation.js": "84cc2c408e32db1a7f9f98987c7fd7a4b5ad89ff992e5f36550a096671b8116c",
+    "web/shop-sale-ui.js": "6843b5d2b61250aaffc7435b00f4020939261aea2860d56b983db8efdd230545",
+    "web/shop-ui.js": "68f439642131a5386a6d65b4f85518869934142dc5c0ef176a593b29f3b91a92",
+    "web/skill-allocation-ui.js": "c6d48df8a7fa312a818e01edd8169cfd6ec1721a3117f5612e771da15c609b9f",
+    "web/skill-catalog.js": "3c2e7299ea3e16733b3b944544c0e9f700f269595b7205b507edc1b4e593d99d",
+    "web/skill-learning-ui.js": "cbc6df3a0623fa356b2badd65e8ba78584304413a717a84bb4996340853cc208",
+    "web/skill-ui.js": "10fc2c894a3a2418794334d7361a83e6a0367f1018a8e1a6105a354b4e049a8c",
+    "web/starter-reward-ui.js": "de56d40e58997d5b614f8333d3332283ea96ef78832d4ee2d04568ed69065c14",
+    "web/storage-ui.js": "a17d35a9c50d5a7d65a8836b8758cc9b2009de75d15ced301c056dc954a123fc",
+    "web/world-player.js": "b50fd499ec9c06f87ed0626c8e2132fd2ec00b92688a68926ee33adf6d8a305b"
+  },
+  "production_baseline": "a02c5eebfa505495d18f7e0b537c03f4edf87355",
+  "static_origin": "http://127.0.0.1:63895",
+  "browser_version": "159.0.8154.58",
+  "setup": {
+    "normal_index": true,
+    "production_ui": true,
+    "production_fetch": true,
+    "production_event_path": true,
+    "synthetic": true,
+    "actual_game": false,
+    "event_source": "synthetic lifecycle and injected LiveConnection.event; not SSE wire or game packets"
+  },
+  "synthetic_approach": {
+    "layout": {
+      "start": [
+        101,
+        85
+      ],
+      "drop": [
+        103,
+        85
+      ],
+      "next": [
+        104,
+        85
+      ]
+    },
+    "before": {
+      "x": 101,
+      "y": 85
+    },
+    "after": {
+      "x": 104,
+      "y": 85
+    }
+  },
+  "synthetic_results": {
+    "checks": [
+      {
+        "name": "normal list select and cancel emit zero POST",
+        "passed": true,
+        "synthetic": true
+      },
+      {
+        "name": "85-first: packet hints never ACK; only inventory_operation confirmed",
+        "passed": true,
+        "synthetic": true
+      },
+      {
+        "name": "87-first: packet hints never ACK; only inventory_operation confirmed",
+        "passed": true,
+        "synthetic": true
+      },
+      {
+        "name": "late contradiction preserves confirmed receipt and visibly requires recovery without resend",
+        "passed": true,
+        "synthetic": true
+      },
+      {
+        "name": "same slot/item/count replacement generation cancels with zero pickup",
+        "passed": true,
+        "synthetic": true
+      },
+      {
+        "name": "explicit rejected receipt is visible without predicted inventory",
+        "passed": true,
+        "synthetic": true
+      },
+      {
+        "name": "unknown HTTP result calls native refresh and exactly one GET without resend",
+        "passed": true,
+        "synthetic": true
+      }
+    ],
+    "events": [
+      {
+        "event": {
+          "type": "update",
+          "slot": 0,
+          "generation": 0,
+          "motion_revision": 1,
+          "cell": [
+            101,
+            85
+          ],
+          "target": [
+            103,
+            85
+          ],
+          "budget": 4,
+          "deadline": 83,
+          "received_ms": 1262.5,
+          "delay_ms": 0,
+          "position_valid": true,
+          "epoch": 577,
+          "id": 1
+        },
+        "synthetic": true,
+        "path": "LiveConnection.event → world-player → GameplayUI"
+      },
+      {
+        "event": {
+          "type": "update",
+          "slot": 0,
+          "generation": 0,
+          "motion_revision": 2,
+          "cell": [
+            103,
+            85
+          ],
+          "target": [
+            104,
+            85
+          ],
+          "budget": 4,
+          "deadline": 555,
+          "received_ms": 1735.0999999046326,
+          "delay_ms": 0,
+          "position_valid": true,
+          "epoch": 577,
+          "id": 2
+        },
+        "synthetic": true,
+        "path": "LiveConnection.event → world-player → GameplayUI"
+      },
+      {
+        "event": {
+          "type": "inventory_delta",
+          "slot": 0,
+          "item": {
+            "slot": 0,
+            "item": 354,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "epoch": 577,
+          "id": 3
+        },
+        "synthetic": true,
+        "path": "LiveConnection.event → world-player → GameplayUI"
+      },
+      {
+        "event": {
+          "type": "pickup",
+          "drop_id": 4,
+          "actor_kind": 3,
+          "actor_id": 9,
+          "epoch": 577,
+          "id": 4
+        },
+        "synthetic": true,
+        "path": "LiveConnection.event → world-player → GameplayUI"
+      },
+      {
+        "event": {
+          "type": "inventory_operation",
+          "operation": {
+            "kind": "pickup_item",
+            "request_id": "638ddd0a-39d1-4be6-b7a4-1775e146b92d",
+            "epoch": 577,
+            "drop": {
+              "id": 4,
+              "kind": 0,
+              "item": 354,
+              "count": 1,
+              "cell": [
+                103,
+                85
+              ],
+              "generation": 3
+            },
+            "status": "confirmed"
+          },
+          "epoch": 577,
+          "id": 5
+        },
+        "synthetic": true,
+        "path": "LiveConnection.event → world-player → GameplayUI"
+      },
+      {
+        "event": {
+          "type": "pickup",
+          "drop_id": 4,
+          "actor_kind": 3,
+          "actor_id": 9,
+          "epoch": 578,
+          "id": 6
+        },
+        "synthetic": true,
+        "path": "LiveConnection.event → world-player → GameplayUI"
+      },
+      {
+        "event": {
+          "type": "inventory_delta",
+          "slot": 0,
+          "item": {
+            "slot": 0,
+            "item": 354,
+            "count": 1,
+            "option": 0,
+            "option_level": 0,
+            "duration": 0,
+            "synergy": 0,
+            "synergy_level": 0
+          },
+          "epoch": 578,
+          "id": 7
+        },
+        "synthetic": true,
+        "path": "LiveConnection.event → world-player → GameplayUI"
+      },
+      {
+        "event": {
+          "type": "inventory_operation",
+          "operation": {
+            "kind": "pickup_item",
+            "request_id": "0a6d1d50-6b42-4a7d-b69c-fef78a34e984",
+            "epoch": 578,
+            "drop": {
+              "id": 4,
+              "kind": 0,
+              "item": 354,
+              "count": 1,
+              "cell": [
+                101,
+                85
+              ],
+              "generation": 3
+            },
+            "status": "confirmed"
+          },
+          "epoch": 578,
+          "id": 8
+        },
+        "synthetic": true,
+        "path": "LiveConnection.event → world-player → GameplayUI"
+      },
+      {
+        "event": {
+          "type": "inventory_operation",
+          "operation": {
+            "kind": "pickup_item",
+            "request_id": "0a6d1d50-6b42-4a7d-b69c-fef78a34e984",
+            "epoch": 578,
+            "drop": {
+              "id": 4,
+              "kind": 0,
+              "item": 354,
+              "count": 1,
+              "cell": [
+                101,
+                85
+              ],
+              "generation": 3
+            },
+            "status": "confirmed",
+            "recovery_required": true,
+            "reason": "rejection_after_evidence"
+          },
+          "epoch": 578,
+          "id": 9
+        },
+        "synthetic": true,
+        "path": "LiveConnection.event → world-player → GameplayUI"
+      },
+      {
+        "event": {
+          "type": "drop",
+          "drop": {
+            "id": 4,
+            "kind": 0,
+            "item": 354,
+            "count": 1,
+            "cell": [
+              101,
+              85
+            ],
+            "generation": 4
+          },
+          "epoch": 579,
+          "id": 10
+        },
+        "synthetic": true,
+        "path": "LiveConnection.event → world-player → GameplayUI"
+      }
+    ],
+    "streams": [
+      {
+        "path": "/api/events",
+        "synthetic": true
+      }
+    ],
+    "forbidden": []
+  },
+  "reload_history_envelope": {
+    "original_epoch": 581,
+    "prior_session": true,
+    "operation": {
+      "kind": "pickup_item",
+      "request_id": "c08ef9eb-490b-43d0-a84f-aa1b15e4ea71",
+      "epoch": 581,
+      "drop": {
+        "id": 4,
+        "kind": 0,
+        "item": 354,
+        "count": 1,
+        "cell": [
+          101,
+          85
+        ],
+        "generation": 3
+      },
+      "status": "unconfirmed"
+    }
+  },
+  "synthetic_results_after_reload": {
+    "checks": [
+      {
+        "name": "real document reload plus production history envelope never upgrades prior result",
+        "passed": true,
+        "synthetic": true
+      },
+      {
+        "name": "history preserves original confirmed result and later contradiction warning without resend",
+        "passed": true,
+        "synthetic": true
+      },
+      {
+        "name": "390px list and pickup/cancel reachable; cancel sends zero POST",
+        "passed": true,
+        "synthetic": true
+      }
+    ],
+    "events": [],
+    "streams": [],
+    "forbidden": []
+  },
+  "failure_type": "AssertionError",
+  "failure": "[{'type': 'error', 'text': 'Failed to load resource: net::ERR_CONNECTION_RESET'}]",
+  "traceback": "Traceback (most recent call last):\n  File \"/Users/jun/Repos/lrmm-web/tests/browser/test_ordinary_pickup_browser.py\", line 523, in main\n    assert not [r for r in report['console'] if r['type'] == 'error'], report['console']\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: [{'type': 'error', 'text': 'Failed to load resource: net::ERR_CONNECTION_RESET'}]\n",
+  "failure_state": {
+    "checks": [
+      {
+        "name": "real document reload plus production history envelope never upgrades prior result",
+        "passed": true,
+        "synthetic": true
+      },
+      {
+        "name": "history preserves original confirmed result and later contradiction warning without resend",
+        "passed": true,
+        "synthetic": true
+      },
+      {
+        "name": "390px list and pickup/cancel reachable; cancel sends zero POST",
+        "passed": true,
+        "synthetic": true
+      }
+    ],
+    "events": [],
+    "forbidden": []
+  },
+  "source_hashes_stable": true,
+  "screenshot_sha256": {
+    "01-selected-zero-post.png": "7bf01ab2c94bdacb27adf57c5f209fa47b028be9dbf89239e7f06b1f2de0687b",
+    "02-approaching-before-pickup.png": "67fcdc16b8c1fb44b58acc4adb9a5c846cad8f71a823723f5d5ab3b284f0356b",
+    "03-85-first-partial.png": "d04ff2e92364010c842184e8b481a82d725cb53498b1362de9cae168e5594de3",
+    "04-85-first-confirmed.png": "7c231c2207d234ddba176d0fb5fd04c8f22e29ab02b872f087ce59f41d8a5733",
+    "03-87-first-partial.png": "2a01b19a6e50f63e344a1127e45b5109acacd0f58096ebdb39dee54c7fb329c4",
+    "04-87-first-confirmed.png": "7c231c2207d234ddba176d0fb5fd04c8f22e29ab02b872f087ce59f41d8a5733",
+    "04b-confirmed-late-contradiction.png": "fbcfde4e9dd69863364dea8b7e33eaf8f2480b0857e5b277fa5ef7d24bcbbbcc",
+    "05-generation-replaced-zero-pickup.png": "20be2a063de70056affc4e330d94fc0d499d68de2ba13279d5dbf236e4fe439e",
+    "06-explicit-rejected.png": "883077fede149b1239985565e09987afbd71e16803164c26fe2ff6fde249cb58",
+    "07-unknown-one-get-no-resend.png": "f0fe948a56b17f824af895afc0ec6cb3fb5626bbed90b9f896ff3e6cf58402be",
+    "08-reload-prior-session-history.png": "da8e9eea9ef425b95e12ffc92759c46f15fc35039061645cace26e21e503c03d",
+    "08b-confirmed-history-recovery-required.png": "9193d2e3096c201d0df0b9fd9f177ef0fb0bd5cdcbf9e9e939b86e7450705b3f",
+    "09-mobile-390.png": "c8613cda986e20e1f54608411271ca96abf49990a879d4cbed31f534e0141fe1",
+    "failure.png": "54ad27e0617b23c65c7dbd4d97cb032c188c7ee7944a9e62c1b7b9916d1eff25"
+  },
+  "elapsed_seconds": 6.426,
+  "finished_utc": "2026-12-07T23:24:24.388619+00:00"
+}

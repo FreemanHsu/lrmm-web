@@ -19,3 +19,7 @@ root45 ordinary专项（39子任务+6真实Standalone合成分发）0.086s、16c
 T577独立复核发现confirmed后矛盾标记在正常/历史UI被忽略；root已两处显示recovery_required且保留原status，Node两分支通过。T576实际离线Chrome01已验8组/11图，证据evidence/t576-root-verification-01.json，明确不含本次矛盾提示；driver追加当前/历史两场景，下一次单独02验收。
 
 T578有限采集准备发现公开entity无法区分新entry与78/6E更新。root为每个world的6A/6B/6C递增entity_generation并发布entity.entry_generation，移动/状态保留。仅客户端入场观察代次，非服务端永久身份。真实Standalone专项覆盖三entry opcode、移动/状态保持、删除重入、畸形不改代次；1项通过。所有真实测试仍由root独占。
+
+最终离线集成验收：a02c5ee完整默认02 exit0，4796 Python/152.973s、全部Node/资源/五图轨迹无skip；T576 Chrome03十组合成/13图/7API通过，root核88源/36Git网页/84静态响应及所有图hash，目视新增两处矛盾提示。02十组断言通过但console一次ERR_CONNECTION_RESET，失败报告保留，未追溯到URL，不猜根因；03只补失败资源诊断，无削弱断言且零错误通过。真实新版本普通拾取仍待T578。
+
+T572/573/574/576四停止树已清：六独有提交逐一完整binary diff等价，无独有var/未提交，完整bundle verified于var/milestone-archives/t572-576；四附件移除。保留活跃T578/main/root。当前实际offline168未变，无游戏资产操作。

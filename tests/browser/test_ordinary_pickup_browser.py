@@ -503,8 +503,9 @@ def main(argv=None):
         context.add_init_script(GUARD)
         page = context.new_page()
         page.set_default_timeout(10000)
+        page.on('requestfailed', lambda request: report.setdefault('failed_requests', []).append({'url': request.url, 'method': request.method, 'failure': request.failure}))
         page.on('pageerror', lambda error: report['errors'].append(str(error)))
-        page.on('console', lambda message: report['console'].append({'type': message.type, 'text': message.text}))
+        page.on('console', lambda message: report['console'].append({'type': message.type, 'text': message.text, 'location': message.location}))
 
         def response(res):
             target = static_path(web, origin, res.request.method, res.url)

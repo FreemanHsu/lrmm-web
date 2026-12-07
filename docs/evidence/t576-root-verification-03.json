@@ -1,0 +1,28 @@
+{
+  "status": "accepted_ten_offline_chrome_scenarios",
+  "synthetic": true,
+  "actual_game_server": false,
+  "production_baseline": "a02c5eebfa505495d18f7e0b537c03f4edf87355",
+  "report_sha256": "ea17951716369f69eba70bef73235dc999bba91e9eb5151670914f9be7049bf9",
+  "source_files_checked": 88,
+  "tracked_web_files": 36,
+  "loaded_static_responses": 84,
+  "api_requests": 7,
+  "screenshot_count": 13,
+  "root_inspected_screenshots": [
+    "04b-confirmed-late-contradiction.png",
+    "08b-confirmed-history-recovery-required.png"
+  ],
+  "cleanup": {
+    "browser_closed": true,
+    "server_closed": true
+  },
+  "previous_failure": {
+    "report_sha256": "6a60fee0c00b3deee2556ff4c26a7bc35bc02c1edae79817e4a0469e2ec030b3",
+    "reason": "02 all ten scenario assertions reached, but one resource ERR_CONNECTION_RESET; failed, not accepted. URL was not recorded so exact cause unproven. 03 adds URL diagnostics and passes with no failed request; no weakened assertions."
+  },
+  "limits": [
+    "All UI state synthetic, no real pickup, random result or persistence acceptance.",
+    "Driver source hash records additional request-failure diagnostics beyond committed a02c5ee; production web matches commit exactly."
+  ]
+}
