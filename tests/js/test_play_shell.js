@@ -1,0 +1,61 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const html=fs.readFileSync(__dirname+'/../../web/index.html','utf8');
+const source=fs.readFileSync(__dirname+'/../../web/play-shell.js','utf8');
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(ids.length,new Set(ids).size,'DOM IDs must stay unique');
+const nodes=new Map(),observers=[];
+class Node {
+ constructor(id,hidden=false){this.id=id;this.hidden=hidden;this.dataset={};this.attrs={};this.events={};this.textContent='';this.focusCount=0;this.scrollCount=0}
+ addEventListener(name,fn){this.events[name]=fn}
+ setAttribute(name,value){this.attrs[name]=value}
+ focus(){this.focusCount++}
+ scrollIntoView(){this.scrollCount++}
+}
+for(const match of html.matchAll(/<[^>]+\bid="([^"]+)"[^>]*>/g))nodes.set(match[1],new Node(match[1],/\bhidden\b/.test(match[0])));
+const buttons=[],closes=[];
+for(const match of html.matchAll(/<button[^>]+data-panel-(target|close)="([^"]+)"[^>]*>/g)){
+ const button=new Node();button.dataset[match[1]==='target'?'panelTarget':'panelClose']=match[2];
+ (match[1]==='target'?buttons:closes).push(button);
+}
+assert.equal(buttons.length,6);assert.equal(closes.length,6);
+const $=id=>nodes.get(id);
+let originalCalls=0;
+const original=()=>originalCalls++;
+for(const id of ['skills-toggle','npc-close','shop-close','pet-revive-close','starter-reward-cancel'])$(id).onclick=original;
+const forbidden=()=>{throw Error('Shell must not make requests or invoke game commands')};
+vm.runInNewContext(source,{
+ document:{getElementById:$,querySelectorAll:s=>s==='[data-panel-target]'?buttons:closes},
+ MutationObserver:class {constructor(fn){this.fn=fn}observe(node){observers.push({node,fn:this.fn})}},
+ fetch:forbidden,XMLHttpRequest:forbidden,EventSource:forbidden,WebSocket:forbidden
+});
+const mutate=id=>{for(const observer of observers)if(observer.node===$(id))observer.fn()};
+const button=id=>buttons.find(b=>b.dataset.panelTarget===id);
+const close=id=>closes.find(b=>b.dataset.panelClose===id);
+for(const b of buttons){
+ const p=$(b.dataset.panelTarget);assert.equal(p.hidden,true);
+ b.events.click();assert.equal(p.hidden,false);assert.equal(b.attrs['aria-expanded'],'true');assert.equal(p.focusCount,1);
+ close(p.id).events.click();assert.equal(p.hidden,true);assert.equal(b.attrs['aria-expanded'],'false');assert.equal(b.focusCount,1);
+ assert.match($('panel-notice').textContent,/没有撤销/);
+}
+// Closing only the outer shell preserves pending text and inner menu state.
+$('shop-purchase-status').textContent='正在等待服务器确认';$('shop-catalog').hidden=false;
+button('shop-panel').events.click();close('shop-panel').events.click();
+assert.equal($('shop-purchase-status').textContent,'正在等待服务器确认');assert.equal($('shop-catalog').hidden,false);
+for(const [child,parent] of [['npc-dialog','npc-panel'],['starter-reward-preview','starter-reward-panel']]){
+ $(child).hidden=false;mutate(child);assert.equal($(parent).hidden,false);
+ close(parent).events.click();mutate(child);assert.equal($(parent).hidden,true,'ordinary repaint must not reopen a folded panel');
+ $(child).hidden=true;mutate(child);$(child).hidden=false;mutate(child);assert.equal($(parent).hidden,false,'new preview/dialog stays reachable');
+ close(parent).events.click();
+}
+// Repeated intentional map selection can reopen the same NPC, without sending dialogue.
+for(let i=0;i<2;i++){
+ $('npc-status').textContent='已选择NPC；靠近后点击“对话”。';mutate('npc-status');assert.equal($('npc-panel').hidden,false);close('npc-panel').events.click();
+}
+$('npc-status').textContent='连接变化，对话已失效。';mutate('npc-status');assert.equal($('npc-panel').hidden,true);
+$('skills-panel').hidden=false;mutate('skills-panel');assert.equal($('skills-panel').focusCount,1);mutate('skills-panel');assert.equal($('skills-panel').focusCount,1);
+for(const id of ['skills-toggle','npc-close','shop-close','pet-revive-close','starter-reward-cancel'])assert.equal($(id).onclick,original);
+assert.equal(originalCalls,0);
+console.log('Play shell: six local panels, pending-state preservation, dialog/reward transitions, repeated NPC selection, skill visibility and original handlers passed; no game requests.');

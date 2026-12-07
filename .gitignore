@@ -48,3 +48,6 @@ web/*
 !web/map-object-renderer.js
 
 !web/map-collision.js
+
+!web/play-shell.js
+!web/play-shell.css

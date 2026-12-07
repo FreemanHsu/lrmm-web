@@ -1,0 +1,46 @@
+/* Presentation only: keep the canvas backing size and proportional pointer mapping. */
+[hidden]{display:none!important}
+main{padding:18px 28px}
+header h1{font-size:24px;margin:4px 0}
+.game-brand{color:#a7dfbc;font-weight:600}
+.play-intro{margin:8px 0;font-size:13px}
+.session-controls{gap:8px;margin:12px 0 6px}
+#network-status{flex-basis:100%;line-height:1.6}
+#login-notice,#session-status,#panel-notice{margin:5px 0;font-size:13px}
+#login-notice:empty,#session-status:empty,#panel-notice:empty{display:none}
+#play-tools{position:sticky;top:0;z-index:3;gap:6px;margin:10px 0;padding:8px 0;background:#132126}
+#play-tools button{padding:7px 12px}
+#play-tools button[aria-expanded="true"]{border-color:#a7dfbc;background:#355b54}
+#play-area{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px;align-items:start}
+.map-area{min-width:0}
+#world{height:auto;aspect-ratio:1280 / 820}
+#status{font-size:13px;margin-top:6px;min-height:0;line-height:1.5}
+#battle-panel{margin:0;padding:12px}
+#battle-panel .controls{gap:8px;margin:12px 0;align-items:stretch}
+#battle-panel label{max-width:100%;font-size:13px}
+#battle-panel select{display:block;width:100%;margin-top:5px}
+#battle-panel button{padding:7px 10px}
+#battle-panel h2{font-size:16px}
+#battle-status,#target-health{font-size:13px;line-height:1.6}
+#combat-log{max-height:110px}
+.hud{font-size:12px;padding:6px 10px;top:8px;left:8px}
+#appearance-status{font-size:12px;margin:6px 0}
+[data-shell-panel],#skills-panel{scroll-margin-top:110px}
+.panel-fold{float:right;margin:0 0 10px 12px}
+.panel-hint{font-size:12px;margin:0 0 12px}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffdfa2;outline-offset:3px}
+@media(max-width:850px){
+ main{padding:12px}
+ #play-area{grid-template-columns:1fr}
+ #play-tools{position:static}
+ #battle-panel .controls{align-items:center}
+ #battle-panel select{display:inline-block;width:auto}
+ [data-shell-panel],#skills-panel{scroll-margin-top:12px}
+}
+@media(max-width:500px){
+ header{gap:8px;flex-wrap:wrap}
+ .game-brand{font-size:12px}
+ .session-controls button,#play-tools button{font-size:13px;padding:7px 9px}
+ .hud{font-size:10px;max-width:calc(100% - 12px);padding:4px;top:5px;left:5px}
+ .panel-fold{float:none;margin:0 0 8px}
+}
