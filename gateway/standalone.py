@@ -465,6 +465,8 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
    if e['kind']==5 and previous:self.invalidate_pet_revive_npc(e['key']);self.invalidate_storage_npc(e['key'])
    if e['kind']==5 and previous and previous['resource']!=e['resource']:self.invalidate_npc(e['key']);self.invalidate_shop_npc(e['key'])
    if op==0x6a:self.observe_map_collision(b,e)
+   self.world['entity_generation']=self.world.get('entity_generation',0)+1
+   e['entry_generation']=self.world['entity_generation']
    self.world['entities'][e['key']]=e
    if op==0x6a:self.remember_npc_block(e)
    self.emit('entity',entity=dict(e))

@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import subprocess
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -167,10 +168,22 @@ class DriverTests(unittest.TestCase):
 
     def test_fixed_whitelist_and_offline_modes(self):
         self.assertEqual(len(m.QUERY_PLAN),5)
-        loaded={str(Path(module.__file__).resolve().relative_to(ROOT))
-                for module in list(sys.modules.values()) if getattr(module,'__file__',None)
-                and Path(module.__file__).resolve().is_relative_to(ROOT)}
-        self.assertTrue(loaded <= set(m.SOURCE_NAMES),loaded-set(m.SOURCE_NAMES))
+        # Full unittest discovery has imported unrelated repository modules;
+        # measure this tool's import closure in a clean, network-disabled process.
+        code = """import sys,socket,json
+from pathlib import Path
+def denied(*a,**k):raise AssertionError('offline import only')
+socket.socket.connect=denied;socket.socket.connect_ex=denied;socket.create_connection=denied
+sys.path.insert(0,'tools')
+import check_quest_acceptance_save as tool
+root=Path.cwd().resolve()
+loaded={str(Path(module.__file__).resolve().relative_to(root))
+ for module in list(sys.modules.values()) if getattr(module,'__file__',None)
+ and Path(module.__file__).resolve().is_relative_to(root)}
+assert loaded <= set(tool.SOURCE_NAMES), loaded-set(tool.SOURCE_NAMES)
+"""
+        result=subprocess.run([sys.executable,'-B','-c',code],cwd=ROOT,capture_output=True,text=True)
+        self.assertEqual(result.returncode,0,result.stderr)
         self.assertEqual({p:m.source_fingerprints()[p] for p in m.PINS},m.PINS)
         for step,sql in m.QUERY_PLAN:
             self.assertTrue(sql.startswith('SELECT '));self.assertEqual(sql.count(';'),1)

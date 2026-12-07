@@ -550,3 +550,6 @@ T567已接运行接口：POST /api/quests/action exact epoch/request_id/npc_key/
 正常/api/pickup升级exact {epoch,request_id,expected:{id,kind:0,item,count,cell,generation}}；旧仅drop_id请求不能绕过当前代次绑定。保持原裸81消息、当前inventory_intent/requests/request_lock，不另设资产锁。公开inventory_operation.kind=pickup_item，request_id/drop/status/observed；UI不得把87地面广播或HTTP200当个人取得确认。实际85完整背包唯一槽增量及本人87双证，两个顺序都支持；70无附加字段，不猜新增属性为零。T573有限核对原AddMyPocketItem单槽机制；按结果机制支持全部可表示普通item/count，不将生产限为三珠白名单。非堆叠count归一、type60溢出/无85等不满足双证时保守不明恢复，不能宣称取得；不根据当前证据猜测最大堆或目标槽。
 
 预选/接近/发送前绑定drop代次，停止战斗、存活、reported_near位置证明、共锁、完整前像及当前五坐标；发送guard内复核并建立RX屏障。未知结果不得重发，恢复新68不补旧ACK。86/其它玩家87/目标复用/迟到矛盾保留权威状态并明确拒绝或不明结果。root统一standalone包尾/finish/history/生命周期接线，T573只新增模型/mixin，T574只改正常UI。此段不宣称实现或实服通过。
+
+### T578 有限采集的公开实体入场代次
+Standalone每个新world内6A/6B/6C递增entity_generation，entity.entry_generation随完整实体同步；78/6E只更新状态，不增加代次。移除后重入一定新代次。绑定epoch/key/entry_generation/resource，不能把received_ms当身份。此为观察到的entry代次，非服务端永久serial。

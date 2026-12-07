@@ -302,6 +302,15 @@ def scenarios(page, out, report, api):
         assert '已确认取得物品' in page.locator('#battle-status').inner_text()
         capture(f'04-{order}-confirmed.png')
         done(order + ': packet hints never ACK; only inventory_operation confirmed')
+        if order == '87-first':
+            late = dict(receipt(body, 'confirmed'), recovery_required=True, reason='rejection_after_evidence')
+            event({'type': 'inventory_operation', 'operation': late})
+            for selector in ('#battle-status', '#inventory-status'):
+                assert '后续矛盾消息' in page.locator(selector).inner_text()
+            check('gameplay.world.inventory_operation.status==="confirmed" && gameplay.world.inventory_operation.recovery_required===true')
+            assert len(report['api_requests']) == count
+            capture('04b-confirmed-late-contradiction.png')
+            done('late contradiction preserves confirmed receipt and visibly requires recovery without resend')
 
     seed(579)
     select()
@@ -360,6 +369,15 @@ def scenarios(page, out, report, api):
     capture('08-reload-prior-session-history.png')
     done('real document reload plus production history envelope never upgrades prior result')
 
+    restored['world']['inventory_previous'] = history_envelope(late, 578)
+    page.evaluate('async s=>{const l=worldPreview.live;l.close();await l.sync(s,l.generation)}', restored)
+    for selector in ('#battle-status', '#inventory-status'):
+        text = page.locator(selector).inner_text()
+        assert '已确认' in text and '后续消息与原结果矛盾' in text and '新快照不会补记旧请求成功' in text
+    assert len(report['api_requests']) == 7
+    capture('08b-confirmed-history-recovery-required.png')
+    done('history preserves original confirmed result and later contradiction warning without resend')
+
     page.set_viewport_size({'width': 390, 'height': 844})
     seed(583)
     select()
@@ -376,7 +394,7 @@ def scenarios(page, out, report, api):
     done('390px list and pickup/cancel reachable; cancel sends zero POST')
     final = page.evaluate('()=>({checks:__t576.checks,events:__t576.events,streams:__t576Streams,forbidden:__t576Forbidden})')
     report['synthetic_results_after_reload'] = final
-    assert len(report['synthetic_results']['checks']) + len(final['checks']) == 8
+    assert len(report['synthetic_results']['checks']) + len(final['checks']) == 10
     assert not api.expected and not api.pending
     assert all(r['settled'] for r in report['api_requests'])
     assert not report['synthetic_results']['forbidden'] and not final['forbidden']

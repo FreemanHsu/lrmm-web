@@ -13,3 +13,9 @@ root下一采集路线离线试算：只复用T560实际003 active collision，N
 root已完成生产接线：T573b84a371/626ccc8→6a4bfce/72582d9，T574cc0d651/285cbc6→552899a/7a3b867；新的/api/pickup与真实Standalone packet-tail、single inventory lock/history、生命周期、目标复用/86/71/77/87、movement/combat共锁已接。history保持原envelope并保留已确认后矛盾的recovery_required。readiness五坐标与写guard由新mixin处理；通用submit_economic退役旧watch，独立经济域由持久request ID集合识别。
 
 root45 ordinary专项（39子任务+6真实Standalone合成分发）0.086s、16core session、5历史gameplay、5真实Connection写锁取消/迟到通过。旧弱pickup fixture已升级明确完整合成前态和expected；广播单证不再作terminal，取消测试先历史85再本人87。原他人拾取测试旧assert intent=None不适用新不明锁，现断言原conflict intent/receipt保持且迟到86不改变，不仅删除断言。首次文本编辑在写文件前因精确替换计数触发停止，无部分生产修改；后续接线完成。完整默认/Chrome/实服仍待，当前无gateway/SQL，offline168保持。
+
+完整默认01（1a79f4f）失败：4795 Python/158.189s，10 failures，未进入后续Node/资源阶段。9项暴露fresh拾取入口先校验shape而未先走共享锁；现恢复fresh check_skill_idle/check_shop_idle优先，旧typed收据仍只读幂等。1项T572 import closure用全进程sys.modules导致discovery污染；改独立子进程禁connect测工具实际闭包，先替换socket类导致ssl继承异常，已改拦截connect/connect_ex，8专项通过。SQL工具本身未变，不重跑SQL。失败日志var/t575-default-regression-01.log保留。
+
+T577独立复核发现confirmed后矛盾标记在正常/历史UI被忽略；root已两处显示recovery_required且保留原status，Node两分支通过。T576实际离线Chrome01已验8组/11图，证据evidence/t576-root-verification-01.json，明确不含本次矛盾提示；driver追加当前/历史两场景，下一次单独02验收。
+
+T578有限采集准备发现公开entity无法区分新entry与78/6E更新。root为每个world的6A/6B/6C递增entity_generation并发布entity.entry_generation，移动/状态保留。仅客户端入场观察代次，非服务端永久身份。真实Standalone专项覆盖三entry opcode、移动/状态保持、删除重入、畸形不改代次；1项通过。所有真实测试仍由root独占。

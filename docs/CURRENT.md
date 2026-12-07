@@ -36,3 +36,5 @@ T564/T565/T568/T569清理完成：五个独有提交完整二进制补丁逐一�
 T572已集成7ea25d8→5cb8426，root8纯测试及实际01五固定SELECT通过：任务1 state1/start1796684025/end0/end_count0，switch1000=1/time0，7/8缺行；27源/12列metadata/身份前后/正常console退出已核。没有SQL前态，不声称隐藏增量。证据evidence/t572-root-verification.json，lease released、无SQL/网关、offline168保持。T572停工树保留到当前批统一清理。T574cc0d651→552899a、285cbc6→7a3b867已审查集成并过ordinary/core/inventory Node；真实history envelope缺陷已修，仍待后端/Chrome/实服集成。T573当前实现后端，T576基线6236d70独立树codex/t576-ordinary-pickup-browser仅编写新离线Chrome driver/纯测试/task，禁止自行Chrome联网；root独占实际执行。尚未启动新生产网关，前后端接线待T575。
 
 T575 root已接T573普通pickup会话与Standalone packet-tail/history/生命周期/共享锁，45普通+16core+5gameplay+5Connection取消专项通过；完整默认/Chrome/实际采集仍待，不启动新游戏直到后端前端一起验收。T573已停工，T5768aae13f仅离线Chrome driver交付待root审查集成/实跑；所有agent当前停工。下一步独立复核、完整默认及Chrome，然后有限003自然采集。
+
+当前补充：T572/573/574/576与T577复核均停工；T578基线1a79f4f独立树codex/t578-quest-collection-live仅新有限采集driver/纯测试/task，禁止实服操作。root全量01发现10失败，已修共享锁检查顺序/独立import测试，详T575；下一次完整默认02待。T576离线Chrome01实际8组/11图已归档，补矛盾恢复提示后02待。当前仍offline168，无服务/SQL，不以模拟样本声称真实采集。

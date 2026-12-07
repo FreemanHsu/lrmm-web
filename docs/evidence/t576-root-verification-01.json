@@ -1,0 +1,26 @@
+{
+  "status": "accepted_eight_offline_chrome_scenarios_before_late_contradiction_prompt_fix",
+  "synthetic": true,
+  "actual_game_server": false,
+  "production_baseline": "6236d7090e5e7e30857d7dd7d767e8eabe9d026f",
+  "report_sha256": "160924db346da4a0e8867ac989077cab7b111898a0ce2b9bc0c10c0f633726ad",
+  "source_files_checked": 88,
+  "tracked_web_files": 36,
+  "loaded_static_responses": 84,
+  "api_requests": 7,
+  "screenshot_count": 11,
+  "root_inspected_screenshots": [
+    "02-approaching-before-pickup.png",
+    "04-87-first-confirmed.png",
+    "08-reload-prior-session-history.png",
+    "09-mobile-390.png"
+  ],
+  "cleanup": {
+    "browser_closed": true,
+    "server_closed": true
+  },
+  "limits": [
+    "Synthetic UI integration only, not actual server pickup or random drops.",
+    "Does not cover recovery_required on an already-confirmed receipt; T577 found that missing prompt separately and root is fixing it."
+  ]
+}

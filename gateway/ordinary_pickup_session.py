@@ -141,6 +141,12 @@ class OrdinaryPickupSession:
 
     async def pickup_item(self, obj):
         async with self.request_lock:
+            # Preserve common action-gate feedback before fresh business checks.
+            # An existing typed receipt remains readable without a new send.
+            known = (type(obj) is dict and type(obj.get('request_id')) is str
+                     and obj['request_id'] in self.inventory_requests)
+            if not known:
+                self.check_skill_idle(); self.check_shop_idle()
             if type(obj) is not dict or set(obj) != {'epoch', 'request_id', 'expected'}:
                 raise ValueError('请选择当前地面物品及完整版本')
             if type(obj['epoch']) is not int or obj['epoch'] != self.epoch:
