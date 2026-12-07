@@ -88,6 +88,19 @@ class EquipmentLiveDriverTests(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError,'needs_current_candidate'): d.candidate(s,changed)
         self.assertEqual(d.Budget().used,set())
 
+    def test_full_equipment_snapshot_retains_special_slots_without_authorizing_them(self):
+        s=state()
+        s['world']['inventory']['equipment']['11']=dict(item(11),item=9485,duration=31920)
+        before=d.public_assets(s,51)
+        self.assertEqual(before['inventory']['equipment']['11']['duration'],31920)
+        self.assertEqual(d.candidate(s,before),item())
+        request=body(before)
+        self.assertFalse(d.permitted('POST',d.ORIGIN+d.UNEQUIP,set(),'unequip',True,
+            dict(request,equipment_slot=11,expected_item=before['inventory']['equipment']['11']),before=before))
+        s['world']['inventory']['equipment']['15']=item(15)
+        with self.assertRaisesRegex(AssertionError,'Invalid complete inventory record'):
+            d.public_assets(s,51)
+
     def test_fresh_lobby_accepts_other_slots_without_historical_asset_hash(self):
         s=state(); s.update(phase='selecting',ready=False,world=None,
             character_selection=dict(epoch=51,selection_id=5,status='waiting',characters=[dict(d.selection.TARGET,other='fresh'),dict(slot=1,name='other')]))

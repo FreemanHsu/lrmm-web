@@ -106,7 +106,7 @@ def public_assets(state, epoch):
     value['epoch'] = epoch
     stats(value['player'])
     require(type(value['inventory']) is dict and set(value['inventory']) == {'pocket','equipment'}, 'Complete inventory required')
-    for container,limit in (('pocket',79),('equipment',10)):
+    for container,limit in (('pocket',79),('equipment',14)):
         rows=value['inventory'][container]
         require(type(rows) is dict and len(rows)<=limit+1, 'Invalid inventory container')
         for key,row in rows.items():

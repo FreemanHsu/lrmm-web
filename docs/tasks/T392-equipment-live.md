@@ -24,3 +24,7 @@ root参数模板（本任务未运行）：
 如果非fresh-start，替换为`--expected-close-epoch <offline-1> --expected-zone-connections 1`。输出目录必须全新、主库var直属且无symlink。报告保存工具/loaded源、实际Chrome/HTTP资源、各步完整资产、各自请求前像及计数、收据/截图/最终关闭和失败原貌。未自行启动capture或读取秘密：原始actualpackets未由本工具保存，报告明确仅公开快照/计数/截图的限制；如网关已有安全原包capture，由root另存关联。不证明SQL保存、下一次登录或崩溃耐久，本任务后由root另安排。
 
 离线测试覆盖白名单/完整源、fresh候选、选角、两个独立意图及unknown阻断、旧收据/单证/缺BC拒绝、实际首空与完整布局恢复、合法宠物投影和身份保护、失败后单次owned cleanup、fresh-start/output边界、生成资源与Git源分离。`PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m unittest discover -s tests/unit -p test_equipment_live_driver.py -v`：11项通过。首遍有一个测试夹具缺少closes列表而失败，已补齐夹具并重新通过；没有为通过而放宽清理保护。无live验收宣称。
+
+## root首轮实服与工具修正
+
+工具b2a6999/loaded2f19f85实际首轮-01于epoch49入图arlen1707，尚未任何88/89即因完整equipment含合法slot11而报Invalid complete inventory record。真实完整协议范围0–14，普通操作限制1–10；工具误将后者用于完整资产快照校验。root修复容器校验上限14并补充特殊slot11保留/不能被作为普通操作源/slot15拒绝的测试。没有改生产装备权限或测试期望；首次原报告归档evidence/t392-equipment-live-01保持failed，清理正常offline50/close49，唯一三个POST为login/select/logout。提前关闭导致一个静态TargetClosedError保留。下一轮仍须fresh完整前像，不能把首次旧资产替代当前。
