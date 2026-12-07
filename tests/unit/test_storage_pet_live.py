@@ -1,4 +1,4 @@
-"""T527 offline driver boundaries. Synthetic transitions are not live acceptance."""
+"""T531 offline driver boundaries. Synthetic transitions are not live acceptance."""
 import _paths
 import contextlib
 import io
@@ -43,7 +43,7 @@ def intent(s,direction='deposit'):
 
 
 def transfer(s,direction='deposit'):
-    body=intent(s,direction);before=dict(public=d.public(s,EP),flow=d.copy(s['storage_session']),counts=d.copy(s['packet_counts']))
+    body=intent(s,direction);before=dict(public=d.public(s,EP),flow=d.copy(s['storage_session']),counts=d.copy(s['packet_counts']),target_reference=d.copy(d.prior()['pets']['1:5']))
     raw=body['expected_source']['record_hex'];deposit=direction=='deposit'
     if deposit:s['world']['pets'].pop('1:5');wire=['f8070100'+raw,'9105']
     else:
@@ -52,7 +52,7 @@ def transfer(s,direction='deposit'):
     f=s['storage_session']['state'];f.update(complete=False,revision=f['revision']+1,pet_details={},invalid_reason='pet_update' if deposit else 'pet_remove')
     op={k:d.copy(body[k]) for k in ('epoch','request_id','session_id','generation','revision','direction','source_slot')}
     op.update(kind='storage_pet',npc_key=s['storage_session']['npc_key'],npc_resource=84,target_slot=0 if deposit else 5,
-        expected_source_record_hex=raw,status='confirmed',raw_result=None,source_observed=True,destination_observed=True,reason=None)
+        expected_source_record_hex=raw,destination_record_hex=raw if deposit else '0105'+raw[4:],status='confirmed',raw_result=None,source_observed=True,destination_observed=True,reason=None)
     s['storage_pet_operation']=op;s['storage_pet_operations'].append(d.copy(op))
     for key in ('zone:send:247','zone:receive:248','zone:receive:145' if deposit else 'zone:receive:103'):
         s['packet_counts'][key]=s['packet_counts'].get(key,0)+1
@@ -65,6 +65,11 @@ def refresh_detail(s):
     summary.update(raw52=row['record91'],raw53=7,raw54=123)
     f=s['storage_session'];f['generation']+=1;f['session_id']=uid()
     f['state'].update(generation=f['generation'],revision=2,complete=True,invalid_reason=None,catalog=d.catalog({'0':summary}),pet_details={'0':row})
+
+
+def set_raw(row,raw):
+    row['record_hex']=raw;row['raw_hash']=d.hashlib.sha256(bytes.fromhex(raw)).hexdigest()
+    if 'origin' in row:row['origin'].update(record_hex=raw,raw_hash=row['raw_hash'])
 
 
 class PetDriverTests(unittest.TestCase):
@@ -103,7 +108,7 @@ class PetDriverTests(unittest.TestCase):
         with self.assertRaises(d.helper.HarnessFailure):b.claim(d.OPEN,dict(request_id=rid))
         b.claim(d.OPEN,dict(request_id=uid()))
         with self.assertRaises(d.helper.HarnessFailure):b.claim(d.PET,dict(request_id=uid(),direction='withdraw',source_slot=0))
-        for rid in ('legacy-id',str(uuid.uuid1())):
+        for rid in ('legacy-id',str(uuid.uuid1()),*d.USED_IDS):
             with self.assertRaises((d.helper.HarnessFailure,ValueError)):b.claim(d.DETAIL,dict(request_id=rid,slot=0))
 
     def test_exact_body_nonquantity_current_preimage_and_detail_summary(self):
@@ -120,16 +125,99 @@ class PetDriverTests(unittest.TestCase):
         detail['expected']['raw53']=0
         with self.assertRaises(d.helper.HarnessFailure):d.request(s,d.DETAIL,detail,n)
 
-    def test_raw92_to99_changes_wrong_address_order_missing_and_extra_all_stop(self):
+    def test_only_raw96_to99_may_change_wrong_address_order_missing_extra_stop(self):
         s=online();body,before,op,wire=transfer(s)
-        for offset in range(92,100):
+        for offset in range(120):
             bad=d.copy(wire);raw=bytearray.fromhex(bad[0]['data']);raw[4+offset]^=1;bad[0]['data']=raw.hex()
-            with self.assertRaises(d.helper.HarnessFailure):d.wire_confirmation(bad,body,before)
+            if 96<=offset<100:
+                proof=d.wire_confirmation(bad,body,before)
+                self.assertEqual(proof['packets'],bad);self.assertEqual(proof['comparison']['differing_offsets'],[offset])
+            else:
+                with self.assertRaises(d.helper.HarnessFailure):d.wire_confirmation(bad,body,before)
         for bad in (wire[:1],wire[1:],list(reversed(wire)),wire+wire, [dict(wire[0],data='f8070100'+'0200'+body['expected_source']['record_hex'][4:]),wire[1]]):
             with self.assertRaises(d.helper.HarnessFailure):d.wire_confirmation(bad,body,before)
         refresh_detail(s);body,before,op,wire=transfer(s,'withdraw');d.wire_confirmation(wire,body,before)
         bad=d.copy(wire);bad[0]['data']='67'+body['expected_source']['record_hex']
         with self.assertRaises(d.helper.HarnessFailure):d.wire_confirmation(bad,body,before)
+
+    def test_withdraw_all_bytes_boundary_and_actual_packet_receipt_owner_exact(self):
+        for offset in range(120):
+            s=online();n=d.npc_target(s,True);transfer(s);refresh_detail(s)
+            body,before,op,wire=transfer(s,'withdraw')
+            raw=bytearray.fromhex(wire[0]['data'][2:]);raw[offset]^=1;actual=raw.hex()
+            wire[0]['data']='67'+actual
+            if 96<=offset<100:
+                row=s['world']['pets']['1:5'];set_raw(row,actual)
+                op['destination_record_hex']=actual;s['storage_pet_operations'][-1]=d.copy(op)
+                self.assertEqual(d.confirmation(s,body,before,n,wire),op)
+                self.assertEqual(d.pet_continuity(before['target_reference'],row)['packet_time_offsets'],[offset])
+                # No old/raw-normalized receipt or owner may replace the actual new packet.
+                op['destination_record_hex']=body['expected_source']['record_hex']
+                with self.assertRaises(d.helper.HarnessFailure):d.confirmation(s,body,before,n,wire)
+            else:
+                with self.assertRaises(d.helper.HarnessFailure):d.wire_confirmation(wire,body,before)
+
+    def test_source_and_cache_stay_exact_even_when_only_packet_time_changes(self):
+        s=online();n=d.npc_target(s,True)
+        for direction in ('deposit','withdraw'):
+            body=intent(s,direction);bad=d.copy(body)
+            raw=bytearray.fromhex(body['expected_source']['record_hex']);raw[96]^=1
+            bad['expected_source']['record_hex']=raw.hex()
+            with self.assertRaises(d.helper.HarnessFailure):d.request(s,d.PET,bad,n)
+            if direction=='deposit':transfer(s);refresh_detail(s)
+        body=intent(s,'withdraw');bad=d.copy(body);bad['expected_source']['raw_hash']='0'*64
+        with self.assertRaises(d.helper.HarnessFailure):d.request(s,d.PET,bad,n)
+
+    def test_target_business_fields_never_discarded_with_changed_raw_version(self):
+        initial=d.prior()['pets']['1:5'];changed=d.copy(initial)
+        raw=bytearray.fromhex(initial['record_hex']);raw[96:100]=bytes.fromhex('28374655');set_raw(changed,raw.hex())
+        changed['generation']+=1;changed['projection_revision']+=1
+        result=d.pet_continuity(initial,changed)
+        self.assertEqual(result['differing_offsets'],[96,97,98,99]);self.assertFalse(result['full120_equal'])
+        for field in initial.keys()-{'generation','projection_revision','provenance','origin','record_hex','raw_hash'}:
+            bad=d.copy(changed);bad[field]=None
+            with self.assertRaises((d.helper.HarnessFailure,TypeError)):d.pet_continuity(initial,bad)
+        for field in ('raw_hash','origin'):
+            bad=d.copy(changed);bad[field]=initial[field]
+            with self.assertRaises(d.helper.HarnessFailure):d.pet_continuity(initial,bad)
+        for value in ('00'*120,initial['record_hex'].upper(),None,bytes.fromhex(initial['record_hex'])):
+            with self.assertRaises(d.helper.HarnessFailure):d.record_comparison(initial['record_hex'],value,destination=(1,5))
+        with self.assertRaises(d.helper.HarnessFailure):d.record_comparison(initial['record_hex'],initial['record_hex'],destination=(True,5))
+
+    def test_historical_four_bytes_allowed_but_live_non_target_and_business_are_exact(self):
+        initial=d.prior();changed=d.copy(initial)
+        for row in changed['pets'].values():
+            raw=bytearray.fromhex(row['record_hex']);raw[96]^=40;set_raw(row,raw.hex());row['generation']+=10
+        proofs=d.stable(initial,changed,historical=True)
+        self.assertEqual(set(proofs),set(initial['pets']))
+        with self.assertRaises(d.helper.HarnessFailure):d.stable(initial,changed,pet=True)
+        for offset in (2,91,92,93,94,95,100,119):
+            bad=d.copy(changed);row=bad['pets']['1:0'];raw=bytearray.fromhex(row['record_hex']);raw[offset]^=1;set_raw(row,raw.hex())
+            with self.assertRaises(d.helper.HarnessFailure):d.stable(initial,bad,historical=True)
+        bad=d.copy(changed);bad['pets']['1:0']['stats'][0]+=1
+        with self.assertRaises(d.helper.HarnessFailure):d.stable(initial,bad,historical=True)
+
+    def test_pinned_actual_failure_is_never_upgraded_by_destination_only_replay(self):
+        failed=json.loads((d.ROOT/d.FAILED).read_text());body=failed['intents']['withdraw']
+        packets=[r for r in failed['public_raw_packets'] if r['data'].startswith('670105')]
+        self.assertEqual(len(packets),2)
+        actual=packets[-1]['data'][2:]
+        proof=d.record_comparison(body['expected_source']['record_hex'],actual,destination=(1,5))
+        self.assertEqual(proof['packet_time_offsets'],[96]);self.assertEqual(failed['status'],'failed')
+        with self.assertRaises(d.helper.HarnessFailure):d.wire_confirmation([packets[-1]],body,{})
+        recovery=json.loads((d.ROOT/d.PRIOR).read_text())
+        self.assertEqual(d.prior()['pets'],recovery['before_normal_close']['world']['pets'])
+        self.assertEqual(recovery['terminal_state']['transport']['last_close']['epoch'],136)
+
+    def test_detail_comparison_keeps_address_and_every_non_time_payload_byte(self):
+        original=d.prior()['pets']['1:5']['record_hex'];detail='0200'+original[4:]
+        for offset in range(120):
+            raw=bytearray.fromhex(detail);raw[offset]^=1
+            if 96<=offset<100:
+                proof=d.record_comparison(original,raw.hex(),destination=(2,0))
+                self.assertEqual(proof['differing_offsets'],[0,1,offset])
+            else:
+                with self.assertRaises(d.helper.HarnessFailure):d.record_comparison(original,raw.hex(),destination=(2,0))
 
     def test_receipt_fields_counter_and_full_non_target_mutations_rejected(self):
         for field,value in (('status','unconfirmed'),('source_observed',False),('destination_observed',False),('target_slot',5),('prior_session',True),('epoch',EP-1),('raw_result',3),('revision',0)):
@@ -145,13 +233,15 @@ class PetDriverTests(unittest.TestCase):
 
     def test_latest_game_reference_separate_fresh_process_and_historical_raw_not_ignored(self):
         p=d.prior();s=online();d.stable(p,d.public(s,EP),historical=True)
-        self.assertEqual(p['player']['gold'],9100);self.assertEqual(json.loads((d.ROOT/d.PRIOR).read_text())['terminal_state']['epoch'],134)
-        run=d.Run.__new__(d.Run);run.args=types.SimpleNamespace(expected_offline_epoch=134,fresh_start=True);run.report={};run.save=lambda:None
-        fresh=dict(mode='standalone',phase='offline',epoch=134,retry=0,connected=False,ready=False,world=None,character_selection=None,pending=None,transport=dict(zone_connections=0,last_close=None))
+        self.assertEqual(p['player']['gold'],9100);self.assertEqual(json.loads((d.ROOT/d.PRIOR).read_text())['terminal_state']['epoch'],137)
+        run=d.Run.__new__(d.Run);run.args=types.SimpleNamespace(expected_offline_epoch=137,fresh_start=True);run.report={};run.save=lambda:None
+        fresh=dict(mode='standalone',phase='offline',epoch=137,retry=0,connected=False,ready=False,world=None,character_selection=None,pending=None,transport=dict(zone_connections=0,last_close=None))
         run.preflight(fresh)
-        for key,value in (('retry',1),('epoch',129),('epoch',131)):
+        for key,value in (('retry',1),('epoch',129),('epoch',131),('epoch',134),('retry',False)):
             bad=d.copy(fresh);bad[key]=value
             with self.assertRaises(d.helper.HarnessFailure):run.preflight(bad)
+        bad=d.copy(fresh);bad['transport']['last_close']=dict(epoch=136,complete=True,roles=['login','manager','zone'])
+        with self.assertRaises(d.helper.HarnessFailure):run.preflight(bad)
         changed=d.copy(p);changed['pets']['1:5']['record_hex']='00'*120
         with self.assertRaises(d.helper.HarnessFailure):d.stable(p,changed,historical=True)
 
@@ -187,10 +277,10 @@ class PetDriverTests(unittest.TestCase):
         hashes=d.hashes();self.assertTrue(set(d.OWN)|set(d.PINNED)<=hashes.keys())
         for n in ('gateway/storage_pet.py','gateway/storage_pet_session.py','gateway/storage_state.py','web/storage-ui.js'):self.assertIn(n,hashes)
         with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp).resolve();(root/'var').mkdir();(root/'var/t527-old').mkdir();(root/'var/t527-link').symlink_to(root/'var/t527-old')
+            root=Path(tmp).resolve();(root/'var').mkdir();(root/'var/t531-old').mkdir();(root/'var/t531-link').symlink_to(root/'var/t531-old')
             with patch.object(d,'ROOT',root):
-                self.assertEqual(d.fresh_output('var/t527-new'),root/'var/t527-new')
-                for name in ('var/t527-old','var/t527-link','var/t514-new','t527-out','var/../t527-out'):
+                self.assertEqual(d.fresh_output('var/t531-new'),root/'var/t531-new')
+                for name in ('var/t527-new','var/t531-old','var/t531-link','var/t514-new','t531-out','var/../t531-out'):
                     with self.assertRaises(d.helper.HarnessFailure):d.fresh_output(name)
 
     def test_capture_offset_epoch_and_noauth_filter_preserve_original(self):

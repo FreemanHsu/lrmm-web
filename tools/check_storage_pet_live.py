@@ -1,6 +1,6 @@
-"""T527 root-only normal Chrome pet5 -> store0 -> pet5. Offline unless --execute.
+"""T531 root-only normal Chrome pet5 -> store0 -> pet5. Offline unless --execute.
 One login/slot2, three explicit directories, one detail, two unique pet intents.
-Unknown/raw differences stop; no retry, compensation, movement, SQL or credentials.
+Unknown/non-time raw differences stop; no retry, compensation, movement, SQL or credentials.
 """
 from datetime import datetime, timezone
 import hashlib
@@ -22,11 +22,14 @@ require,copy,digest,safe_error,ORIGIN=gold.require,gold.copy,gold.digest,gold.sa
 LOGIN,SELECT,LOGOUT,OPEN,CLOSE=gold.LOGIN,gold.SELECT,gold.LOGOUT,gold.OPEN,gold.CLOSE
 PET,DETAIL='/api/storage/pet','/api/storage/pet_detail'
 POSTS=(LOGIN,SELECT,OPEN,PET,DETAIL,CLOSE,LOGOUT)
-OWN=('tools/check_storage_pet_live.py','tests/unit/test_storage_pet_live.py','docs/tasks/T527-storage-pet-live.md')
-PRIOR='docs/evidence/t517-gold-recovery-01/report.json'
-PROOF='docs/evidence/t517-root-verification.json'
-PINNED={PRIOR:'5b8cc272bc8fea3d57e457589ce2ee821cbab7d72c0ccca5799d238e31e00a89',
- PROOF:'a4559a432ce6fee1a8cf77ff72a245c81c54b5948565e00b51e3bcf3551a2eef'}
+OWN=('tools/check_storage_pet_live.py','tests/unit/test_storage_pet_live.py','docs/tasks/T527-storage-pet-live.md','docs/tasks/T531-storage-pet-live-followup.md')
+PRIOR='docs/evidence/t527-root-recovery-observation-02.json'
+PROOF='docs/evidence/t527-root-partial-verification.json'
+FAILED='docs/evidence/t527-pet-live-01/report.json'
+PINNED={PRIOR:'5509502f702ebd2150b24dc6991789ead4a5d30820e2c19829971a97a6ef6bcd',
+ PROOF:'519a9650bfa40a7782dfce435ec970ac58350de929de7107b44cd14d59a9b2f2',
+ FAILED:'74ee62586f4001f284a82229076b29e64365af192da759ee56972349b0d03d5c'}
+USED_IDS={'4aa8ab78-7882-40a7-a09c-1713c429c241','5cbc2aef-8682-46ce-8eac-2e8b29c8d332'}
 CAPABILITIES={k:dict(v,pet_transfer=True,pet_ids=[208,278,327,341]) for k,v in gold.CAPABILITIES.items()}
 STATIC=gold.STATIC
 OTHER_KEYS=gold.RECEIPT_KEYS
@@ -39,7 +42,7 @@ ORDER=(LOGIN,SELECT,OPEN,PET,OPEN,DETAIL,PET,OPEN,CLOSE)
 def hashes():
     result=gold.hashes()
     for name in (*OWN,*PINNED):result[name]=hashlib.sha256(base.read_regular(ROOT/name)).hexdigest()
-    require(all(result[n]==sha for n,sha in PINNED.items()),'Pinned T517 evidence changed')
+    require(all(result[n]==sha for n,sha in PINNED.items()),'Pinned T527 evidence changed')
     return result
 
 
@@ -48,16 +51,25 @@ def unchanged(source,head):
 
 
 def prior():
-    for n,sha in PINNED.items():require(hashlib.sha256(base.read_regular(ROOT/n)).hexdigest()==sha,'Pinned T517 changed')
+    for n,sha in PINNED.items():require(hashlib.sha256(base.read_regular(ROOT/n)).hexdigest()==sha,'Pinned T527 changed')
     r=json.loads(base.read_regular(ROOT/PRIOR));p=json.loads(base.read_regular(ROOT/PROOF));t=r['terminal_state']
-    require(r['status']=='passed' and all(r[k] is True for k in ('actual_game_server','ended_offline','normal_close_verified','final_budget_verified','source_hashes_stable'))
-        and r['synthetic_events'] is False and p['files_sha256']['report.json']==PINNED[PRIOR]
-        and p['status']=='verified_single_gold_withdraw_recovery','Verified real T517 required')
-    require(helper.is_offline(t) and t['epoch']==134 and t['retry']==1 and t['world'] is None
-        and t['transport']['zone_connections']==0 and t['transport']['last_close']==dict(epoch=133,complete=True,roles=['login','manager','zone']), 'Historical offline134/close133 required')
-    rows=[s for s in r['steps'] if s['step']=='before_normal_close' and s.get('complete') is True]
-    require(len(rows)==1 and rows[0]['storage']['state']['catalog']==catalog(), 'Latest full game preimage required')
-    v=copy(rows[0]['public']);require(v['player']['gold']==9100 and v['player']['cell']==[75,91] and len(v['pets'])==6,'Latest game assets differ')
+    failed=json.loads(base.read_regular(ROOT/FAILED))
+    require(r['status']=='current_assets_observed' and all(r[k] is True for k in ('actual_game_server','normal_close_verified',
+        'complete_raw_pets_restored','empty_warehouse_observed','old_conflict_unchanged','no_economic_replay'))
+        and p['status']=='partial_deposit_and_recovery_observed_not_roundtrip_accepted'
+        and p['current_recovery_observation_sha256']==PINNED[PRIOR]
+        and r['failed_report_sha256']==p['failed_report_sha256']==PINNED[FAILED]
+        and failed['status']=='failed' and failed['actual_game_server'] is True and failed['synthetic_events'] is False,
+        'Verified real T527 recovery required; original run remains failed')
+    require(helper.is_offline(t) and t['epoch']==137 and t['retry']==1 and t['world'] is None
+        and t['transport']['zone_connections']==0 and t['transport']['last_close']==dict(epoch=136,complete=True,roles=['login','manager','zone']),
+        'Historical offline137/close136 required')
+    current=r['before_normal_close']
+    require(current['epoch']==136 and current['retry']==1 and current['ready'] is True and current['phase']=='online'
+        and current['storage_session']['state']['complete'] is True and current['storage_session']['state']['catalog']==catalog(),
+        'Latest recovered full game preimage required')
+    v=dict({k:copy(current['world'][k]) for k in base.FIELDS},epoch=current['epoch'])
+    require(v['player']['gold']==9100 and v['player']['cell']==[75,91] and len(v['pets'])==6,'Latest game assets differ')
     target(v['pets']['1:5'],1,5)
     return v
 
@@ -96,18 +108,52 @@ def public(state,epoch,actor=None):
     return dict({k:copy(w[k]) for k in base.FIELDS},epoch=epoch)
 
 
-def stable(before,after,*,pet=False,historical=False):
+def record_bytes(raw):
+    require(type(raw) is str and re.fullmatch('[0-9a-f]{240}',raw),'Strict original raw120 required')
+    value=bytes.fromhex(raw)
+    require((value[0]==1 and value[1]<20) or (value[0]==2 and value[1]<60),'Valid pet record address required')
+    return value
+
+
+def record_comparison(original,actual,*,destination):
+    # Independent T530 acceptance: callers bind the destination; only96..99 may vary.
+    a,b=record_bytes(original),record_bytes(actual)
+    require(type(destination) is tuple and len(destination)==2 and all(type(v) is int for v in destination)
+        and tuple(b[:2])==destination,'Strict actual destination address required')
+    differences=[i for i in range(120) if a[i]!=b[i]]
+    require(all(i<2 or 96<=i<100 for i in differences),'Non-time raw pet fields changed')
+    return dict(original_record_hex=original,actual_record_hex=actual,differing_offsets=differences,
+        address_offsets=[i for i in differences if i<2],packet_time_offsets=[i for i in differences if 96<=i<100],
+        excluded_packet_time_range=[96,100],full120_equal=original==actual)
+
+
+def pet_continuity(before,after):
+    comparison=record_comparison(before['record_hex'],after['record_hex'],destination=(before['storage'],before['slot']))
     a,b=copy(before),copy(after)
+    for row in (a,b):
+        raw=record_bytes(row['record_hex']);sha=hashlib.sha256(raw).hexdigest()
+        require(row['raw_hash']==sha and (row['storage'],row['slot'])==tuple(raw[:2]),'Pet raw/hash/address projection differs')
+        if 'origin' in row:
+            require(digest(row['origin'])==digest(dict(record_hex=row['record_hex'],raw_hash=sha,storage=row['storage'],slot=row['slot'])),
+                'Pet origin must retain its actual complete raw')
+        for key in ('generation','projection_revision','provenance','origin','record_hex','raw_hash'):row.pop(key,None)
+    require(digest(a)==digest(b),'Target/historical pet business fields changed')
+    return comparison
+
+
+def stable(before,after,*,pet=False,historical=False):
+    a,b=copy(before),copy(after);comparisons={}
     if historical:
-        # Only entry-local provenance is discarded; every raw120 remains compared.
-        for v in (a,b):
-            for p in v['pets'].values():
-                for k in ('generation','projection_revision','provenance','origin'):p.pop(k,None)
-            v['player'].pop('entity_id',None)
+        require(a['pets'].keys()==b['pets'].keys(),'Historical pet ownership changed')
+        for key in a['pets']:comparisons[key]=pet_continuity(a['pets'][key],b['pets'][key])
+        # Business and raw continuity were checked above, including all non-time bytes.
+        a['pets']=b['pets']={}
+        for v in (a,b):v['player'].pop('entity_id',None)
     for v in (a,b):
         v.pop('epoch',None);v['player']['stats'][11]=0
         if pet:v['pets'].pop('1:5',None)
     require(digest(a)==digest(b),'Non-target complete assets changed')
+    return comparisons
 
 
 def npc_target(state,near=False):
@@ -145,7 +191,7 @@ class Budget:
         if path==DETAIL:require(type(body.get('slot')) is int and body['slot']==0,'Only actual store0 detail allowed')
         if path in (OPEN,PET,DETAIL):
             rid=first.request_id(body)
-            require(str(uuid.UUID(rid))==rid and uuid.UUID(rid).version==4 and rid not in self.ids,'Unique new UUID4 required')
+            require(str(uuid.UUID(rid))==rid and uuid.UUID(rid).version==4 and rid not in self.ids and rid not in USED_IDS,'Unique new UUID4 required')
             self.ids.add(rid)
         self.used.add(path);self.counts[path]=self.counts.get(path,0)+1;self.index+=1
     def terminal(self,direction,op):
@@ -210,24 +256,31 @@ def raw_delta(path,offset,epoch):
 
 def wire_confirmation(rows,intent,before):
     raw=intent['expected_source']['record_hex'];deposit=intent['direction']=='deposit'
+    require(intent['direction'] in ('deposit','withdraw') and tuple(record_bytes(raw)[:2])==((1,5) if deposit else (2,0)),
+        'Exact current source address required')
     bodies=[r['data'] for r in rows]
-    # Compare ALL bytes, including92..99. Never create/replace a captured record.
-    if deposit:expected=['f8070100'+raw,'9105']
-    else:expected=['670105'+raw[4:],'f8070000']
-    require(bodies==expected,'Exact ordered original F8/owner dual evidence required; unknown bytes stop')
-    return copy(rows)
+    require(len(bodies)==2,'Exactly two ordered wire domains required')
+    prefix='f8070100' if deposit else '67'
+    require(bodies[0].startswith(prefix) and bodies[1]==('9105' if deposit else 'f8070000'),
+        'Original ordered F8/owner dual evidence required')
+    destination=tuple(record_bytes(raw)[:2]) if deposit else (1,5)
+    comparison=record_comparison(raw,bodies[0][len(prefix):],destination=destination)
+    return dict(packets=copy(rows),comparison=comparison)
 
 
 def confirmation(state,intent,before,npc,wire):
     op=state.get('storage_pet_operation') or {};deposit=intent['direction']=='deposit'
     expected={k:intent[k] for k in ('epoch','request_id','session_id','generation','revision','direction','source_slot')}
-    expected.update(kind='storage_pet',npc_key=npc['key'],npc_resource=84,target_slot=0 if deposit else 5,
+    proof=wire_confirmation(wire,intent,before)
+    actual=proof['comparison']['actual_record_hex']
+    expected.update(destination_record_hex=actual,kind='storage_pet',npc_key=npc['key'],npc_resource=84,target_slot=0 if deposit else 5,
         expected_source_record_hex=intent['expected_source']['record_hex'],status='confirmed',raw_result=None,source_observed=True,destination_observed=True)
     require(not op.get('prior_session') and expected.keys()<=op.keys() and digest({k:op[k] for k in expected})==digest(expected),'Exact dual-domain receipt required')
-    wire_confirmation(wire,intent,before)
     now=public(state,intent['epoch']);stable(before['public'],now,pet=True)
     require(('1:5' not in now['pets'])==deposit,'Target owner endpoint differs')
-    if not deposit:require(now['pets']['1:5']['record_hex'][4:]==intent['expected_source']['record_hex'][4:],'Returned raw fields differ')
+    if not deposit:
+        require(now['pets']['1:5']['record_hex']==actual,'Current owner must retain the actual destination packet')
+        pet_continuity(before['target_reference'],now['pets']['1:5'])
     old=before['counts'];counts=selection.counters(state)
     for key,delta in {'zone:send:247':1,'zone:receive:248':1,'zone:receive:145':int(deposit),'zone:receive:103':int(not deposit)}.items():
         require(counts.get(key,0)-old.get(key,0)==delta,'Exact single F7/F8 and owner packet required')
@@ -244,15 +297,15 @@ class Run(storage.Run):
     def __init__(self,*args,reference):
         super().__init__(*args,reference=reference,protected=None)
         self.budget=Budget();self.roster=None;self.capture=ROOT/'var/transition-packets.ndjson';self.capture_start=0
-        self.report.update(tool='T527',real_browser=True,prior_evidence_sha256=PINNED,ui=[],
+        self.report.update(tool='T531',real_browser=True,prior_evidence_sha256=PINNED,ui=[],record_comparisons={},
             prior_terminal_state=copy(json.loads(base.read_regular(ROOT/PRIOR))['terminal_state']),limits=[
             'Only pet5 deposit/store0 detail/withdraw5; no movement, gold, retry, compensation, revival, SQL or process control.',
-            'Every raw byte including92..99 is exact; any unexpected evidence stops economic work and only owned cleanup follows.',
+            'Only destination packet96..99 may differ; all raw is retained,92..95 and destination addresses remain strict. Unknown evidence stops economic work.',
             'Hard reload verifies same connection and receipts, not reconnect, SQL save or crash atomicity.',
             'Only existing non-auth transition capture is read; loaded gateway provenance remains independent root attestation.'])
 
     def preflight(self,state):
-        storage.Run.preflight(self,state);require(state['epoch']==134,'Fresh offline134 required')
+        storage.Run.preflight(self,state);require(state['epoch']==137 and type(state['retry']) is int and state['retry']==0,'Fresh offline137/retry0 required')
         self.report['gateway_fresh_offline_state']=copy(state);self.save()
 
     def state(self):
@@ -299,7 +352,7 @@ class Run(storage.Run):
                     if path==PET:
                         require(self.report.get('cancel_zero_post') is True,'Preview cancel required')
                         name=body['direction'];self.report['intents'][name]=copy(body)
-                        self.report['preimages'][name]=dict(state=copy(s),public=public(s,self.epoch,self.actor),flow=flow(s,self.npc,details=True),counts=selection.counters(s),capture_offset=self.capture.stat().st_size)
+                        self.report['preimages'][name]=dict(state=copy(s),public=public(s,self.epoch,self.actor),flow=flow(s,self.npc,details=True),counts=selection.counters(s),capture_offset=self.capture.stat().st_size,target_reference=copy(self.baseline['pets']['1:5']))
                         self.active=name
                 if path==LOGOUT:require(body=={},'Normal logout required')
                 self.budget.claim(path,body)
@@ -336,6 +389,7 @@ class Run(storage.Run):
         rid=self.report['intents'][direction]['request_id']
         s=self.wait(lambda s:(s.get('storage_pet_operation') or {}).get('request_id')==rid and s['storage_pet_operation'].get('status')!='pending')
         before=self.report['preimages'][direction];wire=self.capture_rows(before['capture_offset'])
+        self.report['record_comparisons'][direction]=wire_confirmation(wire,self.report['intents'][direction],before);self.save()
         op=confirmation(s,self.report['intents'][direction],before,self.npc,wire)
         self.budget.terminal(direction,op);self.report['receipts'][direction]=op;self.checkpoint=public(s,self.epoch,self.actor);self.active=None
         self.page.wait_for_function('id=>storageUI.operation?.request_id===id&&storageUI.operation.status==="confirmed"&&!storageUI.busy',arg=rid)
@@ -371,7 +425,8 @@ class Run(storage.Run):
         with self.page.expect_response(lambda r:r.url == ORIGIN+SELECT) as reply: self.page.locator('#character-selection').get_by_role('button',name='进入游戏',exact=True).click()
         require(reply.value.status == 200,'Selection unknown; never retry')
         s=self.wait(lambda s:s.get('ready') is True and all(s.get('world',{}).get(k) is True for k in base.FIELDS[-3:]))
-        self.baseline=public(s,self.epoch);self.actor=self.baseline['player']['entity_id'];stable(self.reference,self.baseline,historical=True)
+        self.baseline=public(s,self.epoch);self.actor=self.baseline['player']['entity_id']
+        self.report['record_comparisons']['historical_entry']=stable(self.reference,self.baseline,historical=True);self.save()
         self.checkpoint=copy(self.baseline);self.baseline_receipts={k:copy(s.get(k)) for k in OTHER_KEYS}
         require(not s.get('storage_pet_operations') and s.get('storage_pet_operation') is None,'No prior pet intent allowed')
         self.snapshot('fresh_slot2_full_baseline',s)
@@ -384,11 +439,11 @@ class Run(storage.Run):
         s,f=self.read('pet_detail','[data-action="pet-detail"][data-slot="0"]');f=endpoints(s,self.npc,True,True)
         detail=f['state']['pet_details']['0'];self.report['actual_storage2_detail']=copy(detail);self.capture_rows();self.save()
         original=self.baseline['pets']['1:5']['record_hex']
-        require(detail['record_hex'][4:]==original[4:],'Actual detail raw difference; no withdrawal authorized')
+        self.report['record_comparisons']['storage2_detail']=record_comparison(original,detail['record_hex'],destination=(2,0));self.save()
         rows=self.report['public_raw_packets'];matches=[r for r in rows if r['data'].startswith('f8070800')]
         require(len(matches)==1 and matches[0]['data']=='f8070800'+detail['record_hex'],'Original actual detail packet required')
         entry.Run.shot_panel(self,'#storage-panel','store0-detail.png');s=self.transact('withdraw')
-        require(s['world']['pets']['1:5']['record_hex']==original,'Final target raw differs')
+        self.report['record_comparisons']['final_target']=pet_continuity(self.baseline['pets']['1:5'],s['world']['pets']['1:5']);self.save()
         stable(self.baseline,public(s,self.epoch),pet=True)
         s,f=self.read('open','#storage-open');self.report['warehouse_after']=endpoints(s,self.npc)
         events=self.events()
@@ -460,12 +515,14 @@ def validate_report(r):
     require(list(r['receipts'])==['deposit','withdraw'] and r['warehouse_before']['state']['catalog']==r['warehouse_after']['state']['catalog']==catalog(),'Final empty directory required')
     require(STATIC<=r['assets'].keys() and any(x['path']=='/api/events' and x['status']==200 and x['stage']=='refresh' for x in r['responses'])
         and all(any(x['method']=='GET' and x['path']==p and x['stage']=='refresh' for x in r['requests']) for p in ('/api/config','/api/state','/api/events')),'Actual HTTP/GET/SSE proof required')
+    require(r['tool']=='T531' and set(r['record_comparisons'])=={'historical_entry','deposit','storage2_detail','withdraw','final_target'},
+        'Complete original/actual record comparisons required')
     r['f7_classification']={OPEN:3,DETAIL:1,PET:2}
 
 
 def fresh_output(value):
     path=ROOT/value;require(not any(p.is_symlink() for p in (path,*path.parents)),'Output symlink refused')
-    out=path.resolve();require(out.parent==ROOT/'var' and re.fullmatch('t527-[A-Za-z0-9_-]+',out.name) and not out.exists(),'Fresh dedicated output required')
+    out=path.resolve();require(out.parent==ROOT/'var' and re.fullmatch('t531-[A-Za-z0-9_-]+',out.name) and not out.exists(),'Fresh dedicated output required')
     return out
 
 def main(argv=None):
@@ -476,9 +533,9 @@ def main(argv=None):
         require(all(v in (None,False) for k,v in vars(args).items() if k!='print_source_digest'),'Digest cannot execute')
         print(digest(hashes()));return 0
     require(args.execute and args.exclusive_root_lease and args.output and args.gateway_owner_cwd==str(ROOT)
-        and type(args.gateway_owner_pid) is int and args.gateway_owner_pid>0 and args.expected_offline_epoch==134
+        and type(args.gateway_owner_pid) is int and args.gateway_owner_pid>0 and args.expected_offline_epoch==137
         and args.fresh_start and args.expected_close_epoch is None and args.expected_zone_connections==0,
-        'Explicit execute/exclusive root/new normal gateway at epoch134 attestations required')
+        'Explicit execute/exclusive root/new normal gateway at epoch137 attestations required')
     source,head=hashes(),selection.commit();require(head==args.source_commit and digest(source)==args.source_digest,'Frozen source mismatch')
     tracked=base.tree_sources(source,head);require(set(OWN)<=tracked.keys(),'Committed driver required')
     loaded=base.tree_sources(source,args.loaded_gateway_commit,gateway_only=True)
