@@ -59,4 +59,4 @@ source8e0d1e6，epoch85唯一1SP先收到46，SP2→1，而47尚未被production
 
 T441纯45/66快照模型已集成e350c6b、17项主验通过，尚待生产接线和实际技能生效验收，保留任务树。T442固定查询实服已通过：skill1/lv1为7MP、3000ms持续、5000ms共享冷却、effect1/positive1/targetRangeClass0/effectingStat0、两关系字符串t1110000；报告SHA0dca5cf1a92a818b6e816da74f3d0bdb9edf5391f2a660b14a6ffe31bfeb32f8，不宣称运行内存配置读取。root纯SelfEvasion三证模型7项通过，effect0按原45忽略语义不作为可确认profile。
 
-下一工作T444：将45与完整66效果模型接生产状态和I面板，固定回避术self请求/MP+99+45确认/自然结束/重连，保留原治愈术。旧正常学习和SP实服证据直接复用。当前无活跃sub-agent；T443只读独审已停写，后续按明确实现范围重派。T439/T442已主验且停用，本边界安全清理；T441保留待接线验收。
+下一工作T444：将45与完整66效果模型接生产状态和I面板，固定回避术self请求/MP+99+45确认/自然结束/重连，保留原治愈术。旧正常学习和SP实服证据直接复用。当前无活跃sub-agent；T443只读独审已停写，后续按明确实现范围重派。T439/T442已主验且停用，本边界两套任务树/分支/附件已清理，三提交完整补丁等价与bundle已核；唯一ignored为有tracked源码的105份可重建pyc，无独有证据。保留main/current与T441待接线验收。见evidence/t439-worktree-cleanup.json。

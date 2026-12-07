@@ -378,3 +378,5 @@ T427–429首次奖励已扩展为角色独立耐久命名空间，保留旧slot
 正常NPC267菜单和原石碑图集已接入。source e5539d7/loaded6ac6e91，slot2实际一次学习回避术GP12000→9000、level0；I面板一次3SP分配升至level1/累计3/剩余2，两预览取消均零请求；独立epoch76正常重登完整所选资产/成长保存、旧两角色完整02保持，close76/offline77。root核各212源/72HTTP及六图，T438独审无阻断。[实服证据](evidence/t436-run-01/README.md)。3520 Python/全部默认Node地图轨迹及T435合成9组证据复用。正常子里程碑完成，真实未决断线与完整技能系统继续，不以重登替代故障恢复。五套已停用集成任务树/临时分支已清理，32份产物逐字归档、完整补丁等价及bundle均核验，保留main/current与活跃T439恢复任务。
 
 T439实际46单证中断恢复通过：source8e0d1e6，epoch85唯一1SP→46余额1（47未解析/应用）即切断，生产自动epoch86恢复level1/allocated4/SP1/GP9000，其余所选完整资产保持；旧收据unconfirmed/resultnull不倒填、无重发，close86/offline87。T443独审及root220源/原三件核验通过。[证据](evidence/t439-recovery-02/README.md)。原01转发缺失登录前失败保留，wrapper修复管理自身回环转发。下一接主动回避术self完整生效闭环，T442固定只读配置已核、T441效果模型已集成；真实施放仍未开放。
+
+本恢复边界清理T439/T442两套已验收任务树、分支和附件，三原提交/集成完整补丁等价、bundle已验证；105份可重建pyc有tracked源，无独有产物。保留main/current和T441效果模型待正常施放验收。
