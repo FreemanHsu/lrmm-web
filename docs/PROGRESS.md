@@ -318,3 +318,9 @@ T345正常网页实服报价观察已通过（工具14d8c5d/loaded8eb385d，fres
 T348–353普通8115卷轴入口已实现：原C3单只→A4→85减一，不扣GP；完整前像/共享写锁/双证/部分恢复，正常宠物面板预览/取消/确认和多标签收据已接。root默认2903 Python/76.556秒及全部配置JS通过，无资源跳过。独审T352发现的NPC迟HTTP解锁遗漏已修复并独立复验；390px长宠物名选择框溢出已修。追加19卷轴UI组、21支付UI、shell及实际Chrome05九场景通过，root59源/6图及桌面/窄屏目视核验；evidence/t353-revive-scroll-browser含01–04原失败和05结果，最终report SHA3201b708b720f9a07f70191475cf0554c3144fda8938da4da8f8185d27dee28f。全部为离线合成HTTP/SSE；07:50UTC真实只读确认仍offline34/close33/retry0，尚未发送C3或消耗卷轴。T354准备唯一1张真实工具，召唤前等级条件复用已有原证据核对，仍保留真实/恢复/存档待验。
 
 T354单张卷轴实服工具已c4c7ea6冻结/root17离线tests通过，T357发现UI异常后漏保留最终资产的P2已修并独立复核。尚未执行消费，正等待用户对现有奖励卷轴1张的具体授权。T355补齐直接召唤等级阻断后，T356仅一次固定PID/cwd/zs.cfg只读实查（工具fb4a880、loaded60693f5）通过：zones-a/b均显式korea，对应允许差15；前后fresh offline34/retry0/noClose，console正常退出。证据evidence/t356-summon-locale-01.json，SHA83b871d6af894b128636e4e88ad8df0b84325f11863f6efb316da390fb269961；不把磁盘配置当实际进程全局或召唤成功。
+
+## T354–363：真实卷轴复活、恢复观测及里程碑清理
+
+60693f5实际单次8115复活口袋1成功，C3/A4/85确认、卷轴10→9，其他资产不变。T354整份报告因刷新工具未点正常同步及cleanup配置读取界限失败而保持failed；T360续验因epoch改变预检拒绝，零POST。T361对自有恢复epoch39核完整新宠物记录及所有资产后正常退出offline40，未再消费；本轮没有SQL验证。详见evidence/t354-scroll-live-and-recovery/与CURRENT。发现90秒纯静默导致误重连，T362已定位，T364修复中；T363已修合法大config清理上限，5项边界测试通过。召唤收回尚待真实验收，不以复活成功替代。
+
+按用户每里程碑清理要求，T358已核集成与停止状态、归档337文件/297620254字节及Git bundle，再清理31任务worktree/分支/附件；保留main、当前分支及主库活跃成果。公开清理证据evidence/t358-milestone-cleanup/，原私有产物留忽略var/milestone-archives/t353。后续沿用同一规则。

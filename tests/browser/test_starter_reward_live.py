@@ -234,8 +234,10 @@ def cleanup_owned(opener, read_state, connection_epoch, last_public_epoch,
     path, body = ('/api/characters/cancel', identity) if cancel else ('/api/logout', {})
     with opener.open(ORIGIN+'/api/config', timeout=5) as reply:
         require(reply.status == 200 and reply.geturl() == ORIGIN+'/api/config', 'Config response differs')
-        raw = reply.read(65537)
-    require(len(raw) <= 65536, 'Config size bound exceeded')
+        # /api/config includes the full public state as well as the token.
+        # Match the bounded state reader, including its one-byte overflow probe.
+        raw = reply.read(4*1024*1024+1)
+    require(len(raw) <= 4*1024*1024, 'Config size bound exceeded')
     token = json.loads(raw, object_pairs_hook=creation.unique_pairs).get('token')
     require(type(token) is str and bool(token), 'Cleanup authentication unavailable')
     latest = read_state()
