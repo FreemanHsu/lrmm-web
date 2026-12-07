@@ -37,11 +37,13 @@ BE = b'\xbe'+struct.pack('<I',probe.GOLD_BEFORE-probe.PRICE)
 
 class BoundaryTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        with patch.object(test_standalone,'StandaloneBridge',probe.Probe):
+        fixture_clock=dict(utc='2026-12-07T17:00:00+00:00',monotonic_ms=100)
+        with patch.object(test_standalone,'StandaloneBridge',probe.Probe), patch.object(probe,'observed_clock',return_value=fixture_clock):
             await fixture.PetSummonSessionTests.asyncSetUp(self)
         guard=patch.object(socket,'socket',side_effect=AssertionError('Network forbidden'))
         guard.start();self.addCleanup(guard.stop)
         reference,protected=probe.baseline()
+        reference.update(epoch=self.b.epoch,_duration_clock=probe.observed_clock())
         self.b.reference=reference;self.b.protected=protected
         self.b._selected_character=deepcopy(probe.IDENTITY)
         self.b.client.character.update(**probe.IDENTITY,type=0)
@@ -53,6 +55,7 @@ class BoundaryTests(unittest.IsolatedAsyncioTestCase):
         self.b.world['map_collision']=dict(status='active',epoch=self.b.epoch,map='111',width=256,height=256,
             flags_b64=base64.b64encode(self.b.flags).decode())
         self.b.entry_packets=[dict(opcode=op,epoch=self.b.epoch,entry_generation=self.b.entry_generation) for op in (0x66,*([0x67]*8),0x68)]
+        self.b.entry_packets[-1].update(clock=deepcopy(reference['_duration_clock']),received_ms=0,inventory=deepcopy(reference['inventory']))
         self.b.reset_owner_pet_entry();self.b.world['pets']=deepcopy(reference['pets']);self.b.reset_starter_reward_entry();self.b.reset_storage_entry()
         self.b.client.zone.trace=self.b.trace;self.b.install_send_guard(self.b.client)
         self.b.zone_sends.clear();self.frames.clear();self.b.desired=True
@@ -66,7 +69,7 @@ class BoundaryTests(unittest.IsolatedAsyncioTestCase):
         self.b.gold_context=(self.b.epoch,self.b.client,self.b.world)
 
     async def asyncTearDown(self):await fixture.PetSummonSessionTests.asyncTearDown(self)
-    async def receive(self,body):await self.b.on_packet(body,200+self.b.skill_rx_seq)
+    async def receive(self,body):await self.b.on_packet(body,probe.time.monotonic_ns()/1e6)
     async def send(self):
         self.b.arm(self.obj)
         result=await self.b.api_post('/api/storage/purchase',self.obj)
@@ -88,6 +91,13 @@ class BoundaryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.b.world['player']['gold'],probe.GOLD_BEFORE)
         self.assertEqual(self.b.storage_state.catalog,probe.CATALOG)
         self.assertEqual(self.b.f7_writes,self.b.f7_sends);self.assertEqual(len(self.frames),3)
+
+    async def test_same_entry_timer_change_stops_before_purchase_write(self):
+        for domain,slot in (('pocket','0'),('equipment','1')):
+            row=self.b.world['inventory'][domain][slot];original=row['duration'];row['duration']-=1
+            with self.subTest(domain=domain),self.assertRaises(AssertionError):self.b.arm(self.obj)
+            self.assertEqual(self.b.f7_writes['purchase'],0);self.assertFalse(self.b.attempted)
+            row['duration']=original
 
     async def test_be_first_stops_no_retry(self):
         await self.send()
@@ -296,12 +306,12 @@ class OfflineTests(unittest.IsolatedAsyncioTestCase):
     async def test_valid_preflight_stops_before_registry_constructor_or_network(self):
         with tempfile.TemporaryDirectory() as directory:
             offline = Path(directory).resolve()/'offline.json'
-            offline.write_text(json.dumps(probe.read_json(probe.ROOT/'docs/evidence/t483-storage-expansion-02/report.json')['last_terminal_state']))
+            offline.write_text(json.dumps(probe.read_json(probe.ROOT/'docs/evidence/t489-expansion-recovery-01/report.json')['terminal_state']))
             sources = probe.hashes()
             argv = ['--preflight-only','--exclusive-root-lease','--allow-one-real-purchase','--gateway-stopped',
                 '--source-commit','synthetic-commit','--source-digest',probe.source_digest(sources),
                 '--offline-state',str(offline),'--offline-state-sha256',probe.sha(offline),
-                '--expected-offline-epoch','116','--expected-close-epoch','115',
+                '--expected-offline-epoch','118','--expected-close-epoch','117',
                 '--output','var/t489-offline-preflight-test','--gateway-owner-pid','12345']
             def committed_bytes(command,**kwargs):
                 self.assertEqual(command[:2],['git','show'])
@@ -312,6 +322,12 @@ class OfflineTests(unittest.IsolatedAsyncioTestCase):
                  patch.object(probe,'persistent_epoch',side_effect=AssertionError('Registry forbidden')), \
                  patch.object(socket,'socket',side_effect=AssertionError('Network forbidden')):
                 await probe.main(argv)
+                unknown=probe.read_json(offline);unknown['epoch']=120;unknown['transport']['last_close']['epoch']=119
+                offline.write_text(json.dumps(unknown))
+                extra=list(argv)
+                for flag,value in (('--expected-offline-epoch','120'),('--expected-close-epoch','119'),
+                    ('--offline-state-sha256',probe.sha(offline))):extra[extra.index(flag)+1]=value
+                with self.assertRaisesRegex(AssertionError,'exact offline118'):await probe.main(extra)
                 offline.write_text('{}')
                 with self.assertRaisesRegex(AssertionError,'offline state SHA'): await probe.main(argv)
             self.assertFalse((probe.ROOT/'var/t489-offline-preflight-test').exists())
@@ -341,6 +357,10 @@ class OfflineTests(unittest.IsolatedAsyncioTestCase):
             storage_purchase_operations_view=lambda:[],storage_operation_view=lambda:None,storage_operations_view=lambda:[],state=lambda:state,
             attempted=True,f7_writes=dict(open=2,quote=1,purchase=1),f7_sends=dict(open=2,quote=1,purchase=1),
             read_attempts=dict(open=2,quote=1),trace_queue=[],send_epochs=[117],zone_sends={'105':2,'247':4})
+        clock=dict(utc='2026-12-07T17:00:01+00:00',monotonic_ms=1000)
+        reference.update(epoch=117,_duration_clock=dict(utc='2026-12-07T17:00:00+00:00',monotonic_ms=0))
+        bridge.duration_start=deepcopy(reference['_duration_clock']);bridge.duration_comparisons=[]
+        bridge.entry_packets[-1].update(clock=clock,received_ms=1000,inventory=deepcopy(world['inventory']))
         return bridge,reference,npc,expected
 
     def test_complete_endpoint_natural_vitals_projection_allowed_raw_records_strict(self):
@@ -410,5 +430,82 @@ class OfflineTests(unittest.IsolatedAsyncioTestCase):
             dict(epoch=118),dict(session_id='fresh-open'),dict(generation=2),dict(prior_session=False)):
             b,r,n,receipt=self.recovered_endpoint();receipt.update(change)
             with self.subTest(change=change),self.assertRaisesRegex(AssertionError,'backfilled'):probe.verify_recovered(b,r,n)
+
+class DurationTests(unittest.TestCase):
+    def setUp(self):
+        self.before,_=probe.baseline()
+        self.failed=probe.read_json(probe.ROOT/'docs/evidence/t489-expansion-recovery-01/report.json')
+        self.after=deepcopy(self.failed['steps'][0]['public'])
+        # Report-wide windows bound real68; no missing packet timestamp is invented.
+        self.budget=probe.interval_budget(self.before['_duration_clock']['intervals'])
+
+    def test_real_failed_report_nine_duration_deltas_and_raw_pets_unchanged(self):
+        old,new=deepcopy(self.before),deepcopy(self.after)
+        changes=probe.stable_assets(self.before,self.after,fresh_entry=True,budget=self.budget)
+        self.assertEqual([(r['domain'],r['delta_seconds']) for r in changes],
+            [('pocket',1037)]*6+[('equipment',9)]*3)
+        self.assertEqual(self.budget['wall_seconds'],1042)
+        self.assertEqual(self.budget['online_seconds'],16)
+        self.assertEqual(self.before,old);self.assertEqual(self.after,new)
+        self.assertIsNone(self.budget['monotonic_seconds'])
+        self.assertTrue(all(row['record_hex']==self.after['pets'][key]['record_hex'] for key,row in self.before['pets'].items()))
+        with self.assertRaisesRegex(AssertionError,'Same-entry'):
+            probe.stable_assets(self.before,self.after,fresh_entry=False,budget=self.budget)
+
+    def test_forbidden_durations_identity_quantity_attributes_and_expiry(self):
+        changes=[('pocket','0','duration',2331325),('pocket','0','duration',2331324-1043),
+            ('equipment','1','duration',2577981-17),('pocket','11','duration',1799),
+            ('pocket','1','duration',1),('equipment','11','duration',0),
+            ('pocket','0','count',2),('pocket','0','option',1),('equipment','1','synergy_level',23),
+            ('pocket','0','item',9999),('pocket','0','slot',1),('pocket','0','duration',True)]
+        for domain,slot,key,value in changes:
+            after=deepcopy(self.after);after['inventory'][domain][slot][key]=value
+            with self.subTest(change=(domain,slot,key,value)),self.assertRaises(AssertionError):
+                probe.stable_assets(self.before,after,fresh_entry=True,budget=self.budget)
+        after=deepcopy(self.after);after['inventory']['pocket'].pop('0')
+        with self.assertRaises(AssertionError):probe.stable_assets(self.before,after,fresh_entry=True,budget=self.budget)
+        for identity in (9999,8593):
+            before,after=deepcopy(self.before),deepcopy(self.after)
+            before['inventory']['pocket']['0']['item']=after['inventory']['pocket']['0']['item']=identity
+            with self.subTest(identity=identity),self.assertRaisesRegex(AssertionError,'Unknown/untimed'):
+                probe.stable_assets(before,after,fresh_entry=True,budget=self.budget)
+        with patch.dict(probe.TIMED_TYPES,{940:3}),self.assertRaises(AssertionError):
+            probe.stable_assets(self.before,self.after,fresh_entry=True,budget=self.budget)
+
+    def test_clock_intervals_exclude_offline_time_and_reject_drift_reversal_missing(self):
+        old=dict(utc='2026-12-07T17:00:00+00:00',monotonic_ms=1000)
+        new=dict(utc='2026-12-07T17:00:03.200000+00:00',monotonic_ms=4200)
+        budget=probe.duration_budget(old,new)
+        self.assertEqual((budget['wall_seconds'],budget['online_seconds']),(5,5))
+        for bad in (dict(new,monotonic_ms=6200),dict(new,monotonic_ms=0),dict(new,monotonic_ms=float('nan')),
+            dict(new,utc='2026-12-07T16:59:59+00:00'),dict(new,utc='2026-12-07T17:00:03.200000')):
+            with self.subTest(bad=bad),self.assertRaises(AssertionError):probe.duration_budget(old,bad)
+        start=dict(utc='2026-12-08T17:00:00+00:00',monotonic_ms=1000)
+        end=dict(utc='2026-12-08T17:00:01+00:00',monotonic_ms=2000)
+        budget=probe.duration_budget(self.before['_duration_clock'],end,start)
+        self.assertEqual(budget['online_seconds'],18)
+        self.assertGreater(budget['wall_seconds'],86400)
+        with self.assertRaises(AssertionError):probe.duration_budget(self.before['_duration_clock'],end)
+
+    def test_recovery_keeps_before_gold_and_all_assets_then_freezes_actual68(self):
+        b,r,n,_=OfflineTests().recovered_endpoint()
+        # Actual fresh68 is the source; only known timers change, no synthetic
+        # raw pet record. This is an offline fixture, not a live observation.
+        for domain,slot in (('pocket','0'),('equipment','1')):
+            b.world['inventory'][domain][slot]['duration']-=1
+        b.entry_packets[-1]['inventory']=deepcopy(b.world['inventory'])
+        probe.verify_recovered(b,r,n)
+        self.assertEqual(len(b.duration_comparisons),1)
+        probe.verify_recovered(b,r,n)
+        self.assertEqual(len(b.duration_comparisons),1)
+        b.world['inventory']['pocket']['0']['duration']-=1
+        with self.assertRaisesRegex(AssertionError,'after actual complete68'):probe.verify_recovered(b,r,n)
+        b.world['inventory']=deepcopy(b.entry_packets[-1]['inventory'])
+        b.world['player']['gold']+=1
+        with self.assertRaises(AssertionError):probe.verify_recovered(b,r,n)
+
+    def test_new_pins_and_historical_evidence_are_frozen(self):
+        self.assertTrue(set(probe.DURATION_PINS)<=probe.hashes().keys())
+        with patch.object(probe,'sha',return_value='bad'),self.assertRaises(AssertionError):probe.historical_clock()
 
 if __name__ == '__main__':unittest.main()

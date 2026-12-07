@@ -1,0 +1,15 @@
+# T493 扩容恢复跨 entry 限时时效比较
+
+基线9609bfe，仅修改T489 driver和专项并新增本文；没有production、历史报告、原宠物record、资产或实服改动。复用T252原始秒时钟/装备type1、背包type2门禁及已归档12个静态profile；不是新查询或当前配置证明。
+
+只允许这12个ID的既有正duration在跨entry非增且仍为正。type2背包/装备使用壁钟上界；type1仅装备使用在线窗口上界，口袋type1原值严格。所有slot/item/count/option/synergy及其余完整字段保持；未知ID/类型、增长、超预算、零值/过期移除均拒绝。全部原值保留，报告每个允许差值与理由、预算、窗口。宠物原120B专项不改。
+
+T48302到首次fresh的type2窗口为T483 started UTC到本次完整68观察UTC；type1只合计T48302、T48901真实started/finished整段及本次Probe建立至完整68，不把中间离线时间算成在线。整段报告是包含实际观测的上界，不猜缺失packet或SQL提交时刻。每段向上取整再加1秒，明确容纳time(NULL)端点秒量化；当前UTC与monotonic差须<=1秒，68 callback距实际received monotonic须<=1秒，否则拒绝。新preflight只接受offline118/close117，对额外entry必须重新核证据；这是单次Probe门禁，不改生产。
+
+首次完整66/68通过后冻结当前原值；本次发送窗口同entry任何inventory变化拒绝。受控恢复根据首次新68与恢复新68观察时间核限时非增；仍与购买前完整资产和精确GP-2500000独立比较。恢复68完整inventory立即留存，再次核验/迟timer时不能继续变化，不能将未知差异吸收为基线。唯一state4/2500000新购买、F803 cut、旧conflict/prior_session不回填或重发、正常下线均沿原契约。
+
+源摘要与提交字节preflight新增冻结T48901原report/rootproof、静态profile、T252文档和原研究工具以及本文。不制造原记录，不重跑旧经济操作，不扩展区域研究。root唯一实服操作者，集成审查后重新核实际offline/lease再执行；本任务只做离线验证。
+
+里程碑清理：交付提交后停写，由root验收集成、核完整补丁等价与无独有产物后清任务树/分支/附件；保留活跃、待验收、用户、main及主集成。本次没有var产物。
+
+离线验证：39项driver专项及33项原购买纯模型/session回归通过。真实T48901报告回归得到6×1037秒type2和3×9秒type1；报告整段历史回归上界分别1042秒及16秒，原报告和全部raw67不变。新增测试覆盖缺失/漂移/倒序时钟、额外entry门禁、发送前同entry时效漂移、恢复实际68冻结、GP仍精确及所有已要求资产反例。首次专项因旧合成fixture固定received=100而与新monotonic门禁不符失败，已仅修fixture观察时钟，未放宽driver门禁。
