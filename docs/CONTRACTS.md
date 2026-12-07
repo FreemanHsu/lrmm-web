@@ -477,3 +477,14 @@ T472已闭合原加载/保存身份：u_store及u_store_item.id_idx为账号，�
 仍沿原storage item请求字段，quantity为选择的整数数量。后端内部`_storage_stack_limit(item_id)`默认None；仅可信已核profile正整数启用T490普通堆叠确认，实际写锁重验类型和值，不能来自HTTP。capabilities保留item_ids，可选stack_limits映射如{"8115":999}供正常数量UI选择；无声明时旧单件行为不变。资格须实际配置与已知原type/限制/无时效/无特殊合并机制核对，不凭maxCnt或名字开放。root在T494实际只读核验后统一启用；当前无8115实服存取支持声明。
 
 T496实际接入：Standalone普通8115仅可信server-side999上限，cap item_ids含5904/8115及stack_limits={8115:999}；字段仍不接受客户端stack_limit。T494当前配置证据通过，实际F8/85仍双域权威，不由UI模拟。完整数量实服尚待。
+
+
+## T511 仓库金币存取实施接口（待实现/实服）
+
+依据T509原1707 Store_Gold，下一完整入口沿现有NPC仓库。`POST /api/storage/gold`恰含epoch、request_id、session_id、generation、revision、direction(deposit/withdraw)、amount、expected_gold、expected_stored_gold。数额严格int1..4200000000，两余额严格int0..4200000000；原确认只挡非正数，MAX填源余额，故不以源不足或目的超限替代服务器拒绝。网页初值空、MAX/编辑/取消零请求，不复制原低32位截断。开始前要求当前已购完整08目录、完整角色/资产快照及现有NPC门禁；一次冻结并发送锁内重验，两余额及全部非目标资产连续性仍校验。
+
+请求F7 npc 0A action amount:u32LE(action1存/2取)。成功BE携带绝对新值+F8 0B 01库金绝对新值，两个真实观察均归属当前唯一意图才confirmed；不可行意图若收到成功包则冲突恢复。F8 05的2/3/4/9为金币拒绝共用子号，按唯一经济锁及发送后RX屏障归属，不能投给物品请求；保留raw_result及原文本。目的超限优先于源不足；金币上限4.2b，P+S可8.4b，不做32位位运算。仅支持有原服务器证据的0B/01，其它0B mode不猜测。
+
+纯模型暂定`StorageGoldTransfer(request_id,direction,amount,gold,stored_gold,barrier)`，`observe_gold(value,sequence)`、`observe_reply(event,sequence)`、`finish(status)`、`public()`；公共kind=storage_gold，字段direction/amount/gold_before/stored_gold_before/expected_gold_after/expected_stored_gold_after/transfer_possible、gold_observed/stored_gold_observed/raw_result/status。不可行意图的两个expected_after为null；模型保留拒绝路径。序列单调，终态不能被重复/迟到结果覆盖。只有意图创建时校验，绝不直接写world。
+
+会话`StorageGoldSession`协作mixin在StoragePurchaseSession前，由root接线；快照storage_gold_operation/storage_gold_operations，SSE storage_gold_operation。使用现有request_lock/全局asset gate，不与物品、扩容、商店、宠物或移动/战斗并发；结果不明只重入，绝不重发。旧receipt保留unconfirmed/prior_session，新68+08只能证明当前两余额，不补旧ACK；网页状态和业务入口须使用相同会话隔离。新增codec/state/model由独立任务，root负责公共路由和会话集成，UI仅在冻结接口后独立实施。
