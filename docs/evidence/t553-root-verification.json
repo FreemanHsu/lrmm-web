@@ -1,0 +1,117 @@
+{
+  "status": "verified_actual_stack_purchase_single85_recovery",
+  "source_commit": "dbca784ebdb58a9390b978ce13f33186cd84ab0d",
+  "source_digest": "c1e794628562150046e158e2c22eabbee0342c6905b3761b1ab9568bffe2b846",
+  "source_count": 67,
+  "source_hashes_stable": true,
+  "report_sha256": "06c825de34753242a10d0dd511820318ac0460f55663221fef54c02c549945db",
+  "terminal_sha256": "d4f6921d834cefd6ee42240f0d2ef6c799383d2c1086d2472ebb23ccf17c5ecb",
+  "normal_close": 155,
+  "offline_epoch": 156,
+  "retry": 1,
+  "registry_epoch": 156,
+  "registry_state": "ready",
+  "wrapper_exit_code": 0,
+  "five_ports_free": true,
+  "economic_uuid": "97ca6759-7919-4f58-af22-36733805972a",
+  "zone_sends": {
+    "105": 2,
+    "155": 1,
+    "157": 1
+  },
+  "actual_cut": {
+    "epoch": 154,
+    "received_ms": 2105040043.450083,
+    "opcode": 133,
+    "slot": 12,
+    "item": {
+      "slot": 12,
+      "item": 3704,
+      "count": 3,
+      "option": 0,
+      "option_level": 0,
+      "duration": 0,
+      "synergy": 0,
+      "synergy_level": 0
+    },
+    "operation": {
+      "kind": "shop_purchase",
+      "request_id": "97ca6759-7919-4f58-af22-36733805972a",
+      "item": 3704,
+      "quantity": 1,
+      "unit_price": 5000,
+      "total_price": 5000,
+      "profile_id": "ordinary-3704-v1",
+      "gold_before": 9100,
+      "expected_gold_after": 4100,
+      "inventory_observed": true,
+      "gold_observed": false,
+      "gold_received": false,
+      "slot": 12,
+      "status": "pending"
+    },
+    "gold": 9100,
+    "purchase_sends": 1
+  },
+  "old_final_receipt": {
+    "kind": "shop_purchase",
+    "request_id": "97ca6759-7919-4f58-af22-36733805972a",
+    "item": 3704,
+    "quantity": 1,
+    "unit_price": 5000,
+    "total_price": 5000,
+    "profile_id": "ordinary-3704-v1",
+    "gold_before": 9100,
+    "expected_gold_after": 4100,
+    "inventory_observed": true,
+    "gold_observed": false,
+    "gold_received": false,
+    "slot": 12,
+    "status": "unconfirmed",
+    "epoch": 154,
+    "npc_key": "5:16",
+    "npc_resource": 90,
+    "catalog_revision": 1,
+    "catalog_slot": 14,
+    "prior_session": true
+  },
+  "final_wallet": 4100,
+  "final_pocket12": {
+    "slot": 12,
+    "item": 3704,
+    "count": 3,
+    "option": 0,
+    "option_level": 0,
+    "duration": 0,
+    "synergy": 0,
+    "synergy_level": 0
+  },
+  "all_non_target_public_assets_unchanged": true,
+  "no_replay_observed_ms": 3212.8631250858307,
+  "initial_new66_cell": [
+    86,
+    90
+  ],
+  "recovered_new66_cell": [
+    86,
+    90
+  ],
+  "raw_checks": [
+    "154 exact85 slot12count3 applied; zero dispatched BE",
+    "155 actual66 gold4100 and full68 unchanged13slots with3704count3",
+    "two real66/six67/68 entries; oldreceipt neverconfirmed",
+    "exact one9D/two69/one9B and zero72",
+    "raw4A excluded"
+  ],
+  "files_sha256": {
+    "report.json": "06c825de34753242a10d0dd511820318ac0460f55663221fef54c02c549945db",
+    "events.ndjson": "a4a20d52afb44092265e2097f5adac6ce4fc0819ea0abf78eb8cc061463db00e",
+    "packets.ndjson": "d9a03e9a19f6d4c8ce1797eb87f0231b99aa9a6e75d9d1b9c7b8c24ed5733d23",
+    "cut.json": "4a9b52e02724f2e91e49de3438089d18485c2eb3e8ca75dff2d443212be899a4"
+  },
+  "limits": [
+    "Direct production session recovery, not additional normal browser proof.",
+    "Selected SQL persistence not yet observed; warehouse GP remains T552 prior actualF8 expectation.",
+    "No other cut order, random/special generation or whole-client completion claim."
+  ]
+}
