@@ -33,28 +33,40 @@ class StorageUI {
   goldError.id='storage-gold-error';goldError.setAttribute('role','status');amount.setAttribute('aria-describedby',goldError.id);goldLabel.append(amount);
   max.id='storage-gold-max';max.type='button';max.textContent='最大';max.onclick=()=>this.maxGold();amount.oninput=()=>this.editGold(amount.value);
   for(const node of [goldLabel,max,goldError])confirmation.insertBefore(node,this.$('storage-confirm'));
-  this.goldLabel=goldLabel;this.goldInput=amount;this.goldMax=max;this.goldError=goldError;this.paint();
+  this.goldLabel=goldLabel;this.goldInput=amount;this.goldMax=max;this.goldError=goldError;
+  const tabs=document.createElement('div'),pets=document.createElement('div');tabs.setAttribute('role','tablist');pets.id='storage-pets';this.tabs={};
+  for(const [key,label] of [['items','物品'],['pets','宠物']]){
+   const button=document.createElement('button');button.type='button';button.id=`storage-tab-${key}`;button.textContent=label;button.setAttribute('role','tab');button.onclick=()=>{this.tab=key;this.paint()};tabs.append(button);this.tabs[key]=button;
+  }
+  this.$('storage-content').insertBefore(tabs,this.$('storage-items'));this.$('storage-content').append(pets);this.petPanel=pets;this.paint();
  }
  itemName(item){return root.GAME_CATALOG?.items?.[item]?.name||('物品 '+item)}
  get busy(){return !!((this.operation&&!this.operation.prior_session&&['pending','unconfirmed','conflict'].includes(this.operation.status))||this.choice||this.operationFlight||this.flight||this.uncertain||this.flow?.pending||this.flow?.uncertain)}
- clear(){this.version++;this.world=null;this.flow={};this.capabilities={};this.selected=null;this.flight=null;this.uncertain=false;this.choice=null;this.operationFlight=null;this.operation=null;this.note='靠近仓库管理员后打开仓库。';this.paint()}
+ clear(){this.version++;this.world=null;this.flow={};this.capabilities={};this.selected=null;this.tab='items';this.petRefresh=null;this.flight=null;this.uncertain=false;this.choice=null;this.operationFlight=null;this.operation=null;this.note='靠近仓库管理员后打开仓库。';this.paint()}
  sync(state){
   const old=this.operationFlight;this.version++;this.world=state.world;this.flow=state.storage_session||{};this.capabilities=state.storage_capabilities||{};this.flight=null;this.uncertain=false;this.choice=null;
   this.note='';
   const bound=this.world?.entities?.[this.flow.npc_key];
   if(!this.supported(this.world?.entities?.[this.selected])&&!this.flow.closed&&this.supported(bound)&&bound.resource===this.flow.resource)this.selected=bound.key;
   if(old&&old.epoch!==this.v.live.epoch)this.operationFlight=null;
-  const rows=[...(state.storage_operations||[]),...(state.storage_purchase_operations||[]),...(state.storage_gold_operations||[])];
+  const rows=[...(state.storage_operations||[]),...(state.storage_purchase_operations||[]),...(state.storage_gold_operations||[]),...(state.storage_pet_operations||[])];
   const own=old&&rows.find(r=>r.request_id===old.id&&r.epoch===old.epoch&&!r.prior_session);
   if(own){
    this.receipt(own);
    // This tab's completed history can coexist with another tab's current intent.
-   const current=state.storage_gold_operation;
-   if(!this.operationFlight&&current?.kind==='storage_gold'&&current.status==='pending')this.receipt(current);
+   const current=[state.storage_pet_operation,state.storage_gold_operation,state.storage_purchase_operation,state.storage_operation].find(op=>op&&!op.prior_session&&op.epoch===this.v.live.epoch&&op.status==='pending');
+   if(!this.operationFlight&&current)this.receipt(current);
   }else if(!this.operationFlight){
-   const latest=[state.storage_gold_operation,state.storage_purchase_operation,state.storage_operation].filter(Boolean);
-   const next=latest.find(op=>!op.prior_session&&op.epoch===this.v.live.epoch&&['pending','unconfirmed','conflict'].includes(op.status))||latest[0]||null;
-   if(!(next?.kind==='storage_gold'&&this.operation?.request_id===next.request_id&&this.operation.status!=='pending'&&!next.prior_session&&this.operation.epoch===next.epoch))this.operation=next;
+   const latest=[state.storage_pet_operation,state.storage_gold_operation,state.storage_purchase_operation,state.storage_operation].filter(Boolean);
+   const next=latest.find(op=>!op.prior_session&&op.epoch===this.v.live.epoch&&op.status==='pending')||latest.find(op=>!op.prior_session&&op.epoch===this.v.live.epoch&&['unconfirmed','conflict'].includes(op.status))||latest[0]||null;
+   const terminal=['storage_gold','storage_pet'].includes(next?.kind)&&this.operation?.request_id===next.request_id&&this.operation.status!=='pending'&&!next.prior_session&&this.operation.epoch===next.epoch;
+   if(!terminal){
+    if(next?.kind==='storage_pet'&&!next.prior_session)this.receipt(next);
+    else if(this.operation&&!this.operation.prior_session&&this.operation.epoch===this.v.live.epoch&&['pending','unconfirmed','conflict'].includes(this.operation.status)){
+     // A snapshot without this result cannot turn a single observation into success.
+     if(next)this.receipt(next);
+    }else this.operation=next;
+   }
   }
   this.paint();
  }
@@ -63,7 +75,7 @@ class StorageUI {
  event(e){
   if(e.type==='phase'&&e.phase!=='online'){this.clear();return}
   if(e.epoch!==this.v.live.epoch)return;
-  if(['storage_operation','storage_purchase_operation','storage_gold_operation'].includes(e.type))this.receipt(e.operation);
+  if(['storage_operation','storage_purchase_operation','storage_gold_operation','storage_pet_operation'].includes(e.type))this.receipt(e.operation);
   if(e.type==='storage_session'){
    const next=e.state||{};
    if(Number.isInteger(next.generation)&&Number.isInteger(this.flow.generation)&&(next.generation<this.flow.generation||next.generation===this.flow.generation&&next.session_id===this.flow.session_id&&next.state?.revision<this.flow.state?.revision))return;
@@ -73,26 +85,32 @@ class StorageUI {
  }
  gate(){return this.v.storageGate?.()||''}
  receipt(op){
-  if(!op||!['storage_item','storage_purchase','storage_gold'].includes(op.kind)||!['pending','confirmed','rejected','unconfirmed','conflict'].includes(op.status)||op.epoch!==this.v.live.epoch||op.prior_session)return;
+  if(!op||!['storage_item','storage_purchase','storage_gold','storage_pet'].includes(op.kind)||!['pending','confirmed','rejected','unconfirmed','conflict'].includes(op.status)||op.epoch!==this.v.live.epoch||op.prior_session)return;
   const flight=this.operationFlight;
   if(flight&&(op.request_id!==flight.id||op.kind!==flight.kind))return;
-  if(op.kind==='storage_gold'){
+  if(['storage_gold','storage_pet'].includes(op.kind)){
    const body=flight?.body;
    if(op.session_id!==(body?.session_id??this.flow.session_id)||op.generation!==(body?.generation??this.flow.generation))return;
    if(op.session_id!==this.flow.session_id||op.generation!==this.flow.generation||op.status==='confirmed'&&this.flow.closed)return;
-   if(body&&(op.direction!==body.direction||op.amount!==body.amount||op.gold_before!==body.expected_gold||op.stored_gold_before!==body.expected_stored_gold))return;
-   if(!flight&&this.operation&&op.request_id!==this.operation.request_id){
-    if(op.status!=='pending')return;
-    if(!this.operation.prior_session&&['pending','unconfirmed','conflict'].includes(this.operation.status)){
-     this.choice=null;
-     if(!this.uncertain){this.uncertain=true;this.note='操作记录不一致，正在重新同步；不会重发。';Promise.resolve().then(()=>this.v.live.refresh()).catch(()=>{})}
-     return;
-    }
+   if(op.kind==='storage_gold'&&body&&(op.direction!==body.direction||op.amount!==body.amount||op.gold_before!==body.expected_gold||op.stored_gold_before!==body.expected_stored_gold))return;
+   if(op.kind==='storage_pet'){
+    if(op.npc_key!==this.flow.npc_key||op.npc_resource!==this.flow.resource||!Number.isInteger(op.revision)||!['deposit','withdraw'].includes(op.direction))return;
+    if(body&&(op.revision!==body.revision||op.direction!==body.direction||op.source_slot!==body.source_slot||op.expected_source_record_hex!==body.expected_source.record_hex))return;
+    if(op.status==='confirmed'&&(op.source_observed!==true||op.destination_observed!==true))return;
    }
-   if(op.status==='confirmed'&&(op.gold_observed!==true||op.stored_gold_observed!==true||op.transfer_possible!==true))return;
+   if(op.kind==='storage_gold'&&op.status==='confirmed'&&(op.gold_observed!==true||op.stored_gold_observed!==true||op.transfer_possible!==true))return;
+  }
+  if(!flight&&this.operation&&op.request_id!==this.operation.request_id){
+   if(op.status!=='pending')return;
+   if(!this.operation.prior_session&&['pending','unconfirmed','conflict'].includes(this.operation.status)){
+    this.choice=null;
+    if(!this.uncertain){this.uncertain=true;this.note='操作记录不一致，正在重新同步；不会重发。';Promise.resolve().then(()=>this.v.live.refresh()).catch(()=>{})}
+    return;
+   }
   }
   if(this.operation?.request_id===op.request_id&&this.operation.status!=='pending')return;
   this.operation=structuredClone(op);
+  if(op.kind==='storage_pet'&&op.status==='confirmed')this.petRefresh={session_id:op.session_id,generation:op.generation,revision:op.revision};
   if(op.status!=='pending')this.note='';
   if(flight){flight.observed=true;if(op.status!=='pending')this.operationFlight=null}
   this.choice=null;
@@ -100,10 +118,71 @@ class StorageUI {
  invalidateChoice(){if(this.choice){this.choice=null;this.note='仓库或资产已变化，请重新选择。'}}
  context(kind=this.choice?.kind){
   const f=this.flow,w=this.world,base={epoch:this.v.live.epoch,connection_generation:this.v.live.generation,map:w?.map,npc:w?.entities?.[f.npc_key],session_id:f.session_id,generation:f.generation,closed:f.closed,uncertain:f.uncertain,pending:f.pending,state:f.state,pocket:w?.inventory?.pocket,capabilities:this.capabilities};
-  if(kind!=='gold')return base;
+  if(!['gold','pet'].includes(kind))return base;
   // Active-pet HP/MP and other natural stat notifications are not asset ownership changes.
   const pets=Object.fromEntries(Object.entries(w?.pets||{}).map(([key,p])=>[key,p.storage===0?Object.fromEntries(['storage','slot','generation','variant','resource','name','level','equipment_slots'].map(k=>[k,p[k]])):p]));
-  return {...base,player:{entity_id:w?.player?.entity_id,gold:w?.player?.gold,level:w?.player?.level},inventory:w?.inventory,pets,pets_complete:w?.pets_snapshot_complete,skills:w?.skills,skills_complete:w?.skills_snapshot_complete,quests:w?.quests};
+  return {...base,player:{entity_id:w?.player?.entity_id,gold:w?.player?.gold,level:w?.player?.level},inventory:w?.inventory,pets,pets_complete:w?.pets_snapshot_complete,skills:w?.skills,skills_complete:w?.skills_snapshot_complete,skill_points:w?.skill_points,quests:w?.quests,quests_complete:w?.quests_snapshot_complete};
+ }
+ petName(row){return row?.name||('宠物 '+row?.resource)}
+ petRecord(row,storage,slot){
+  const hex=row?.record_hex;
+  if(typeof hex!=='string'||!/^[0-9a-f]{240}$/.test(hex)||row.storage!==storage||row.slot!==slot)return false;
+  const bytes=hex.match(/../g).map(n=>parseInt(n,16));
+  return bytes[0]===storage&&bytes[1]===slot&&bytes[2]+256*bytes[3]===row.resource&&bytes[101]===0&&bytes.slice(102).every(n=>n===0)&&row.equipment_slots===0&&['equipment_items','equipment_durations'].every(k=>Array.isArray(row[k])&&row[k].length===3&&row[k].every(n=>n===0));
+ }
+ petCandidate(direction,slot){
+  const f=this.flow,s=f.state,c=s?.catalog,w=this.world,n=w?.entities?.[f.npc_key],cap=this.capabilities[n?.resource];
+  if(!['deposit','withdraw'].includes(direction)||!Number.isInteger(slot)||slot<0||slot>=(direction==='deposit'?20:60)||!this.v.live.ready||!w||f.closed||f.pending||f.uncertain||!s?.complete||s.epoch!==this.v.live.epoch||!this.supported(n)||n.resource!==f.resource||cap?.pet_transfer!==true||!Array.isArray(cap.pet_ids)||c?.unowned!==0||!Number.isInteger(c.pet_capacity)||c.pet_capacity<1||c.pet_capacity>60||!c.pets)return null;
+  if(!w.inventory?.pocket||!w.inventory?.equipment||w.pets_snapshot_complete!==true||w.skills_snapshot_complete!==true||w.quests_snapshot_complete!==true||!Number.isSafeInteger(w.skill_points)||w.skill_points<0||!w.pets||!w.skills||!w.quests||!Number.isInteger(w.player?.gold))return null;
+  if(this.petRefresh?.session_id===f.session_id&&this.petRefresh.generation===f.generation&&s.revision<=this.petRefresh.revision)return null;
+  const row=direction==='deposit'?w.pets[`1:${slot}`]:s.pet_details?.[slot];
+  if(!row||!cap.pet_ids.includes(row.resource)||!this.petRecord(row,direction==='deposit'?1:2,slot))return null;
+  let expected_source;
+  if(direction==='deposit'){
+   if(!Number.isSafeInteger(row.generation)||row.generation<1||!Number.isSafeInteger(row.projection_revision)||row.projection_revision<0||row.origin?.storage!==1||row.origin.slot!==slot||row.origin.record_hex!==row.record_hex||Object.keys(c.pets).length>=c.pet_capacity)return null;
+   expected_source={record_hex:row.record_hex,generation:row.generation,projection_revision:row.projection_revision};
+  }else{
+   const summary=c.pets[slot];
+   if(!summary||!['slot','resource','name_hex','level','sex','variant'].every(k=>row[k]===summary[k])||row.record91!==summary.raw52||typeof row.raw_hash!=='string'||!/^[0-9a-f]{64}$/.test(row.raw_hash)||Object.values(w.pets).filter(p=>p.storage===1).length>=20)return null;
+   expected_source={record_hex:row.record_hex,raw_hash:row.raw_hash};
+  }
+  return frozen(structuredClone({epoch:this.v.live.epoch,session_id:f.session_id,generation:f.generation,revision:s.revision,direction,source_slot:slot,expected_source}));
+ }
+ previewPet(direction,slot){
+  if(this.busy||this.gate())return;
+  const body=this.petCandidate(direction,slot);if(!body)return;
+  const row=direction==='deposit'?this.world.pets[`1:${slot}`]:this.flow.state.pet_details[slot];
+  this.choice={kind:'pet',slot,body,label:this.petName(row),context:frozen(structuredClone(this.context('pet'))),error:''};this.paint();
+ }
+ async petDetail(slot){
+  const f=this.flow,s=f.state,row=s?.catalog?.pets?.[slot];
+  if(!this.v.live.ready||this.busy||this.gate()||f.closed||f.uncertain||!s?.complete||s.epoch!==this.v.live.epoch||!row||!this.supported(this.world?.entities?.[f.npc_key]))return;
+  await this.request('pet_detail',{request_id:crypto.randomUUID(),session_id:f.session_id,generation:f.generation,revision:s.revision,slot:row.slot,expected:structuredClone(row)});
+ }
+ paintPets(visible,blocked){
+  if(!this.petPanel)return;
+  const pets=this.tab==='pets',s=this.flow.state,c=s?.catalog;
+  for(const [key,button] of Object.entries(this.tabs))button.setAttribute('aria-selected',String(this.tab===key));
+  this.$('storage-items').hidden=this.$('storage-deposit').hidden=pets;this.petPanel.hidden=!visible||!pets;
+  const deposit=document.createElement('div'),stored=document.createElement('div');deposit.id='storage-pet-deposit';stored.id='storage-pet-stored';
+  let container=deposit;const heading=text=>{const p=document.createElement('p');p.textContent=text;container.append(p)};
+  heading('口袋宠物（20 格）');
+  const pocket=Object.values(this.world?.pets||{}).filter(p=>p.storage===1).sort((a,b)=>a.slot-b.slot);
+  const line=(row,direction)=>{
+   const div=document.createElement('div'),label=document.createElement('span'),button=document.createElement('button'),body=this.petCandidate(direction,row.slot);
+   label.textContent=`${direction==='deposit'?'口袋':'仓库'}槽 ${row.slot} · ${this.petName(row)} · 等级 ${row.level} `;div.append(label);
+   if(direction==='withdraw'){
+    const detail=document.createElement('button');detail.type='button';detail.textContent=s.pet_details?.[row.slot]?'刷新详情':'查看详情';detail.disabled=blocked;detail.setAttribute('data-slot',String(row.slot));detail.setAttribute('data-action','pet-detail');detail.onclick=()=>this.petDetail(row.slot);div.append(detail);
+   }
+   button.type='button';button.textContent=direction==='deposit'?'存入一只':'取回一只';button.disabled=blocked||!body;button.setAttribute('data-slot',String(row.slot));button.setAttribute('data-action',`pet-${direction}`);button.onclick=()=>this.previewPet(direction,row.slot);div.append(button);
+   if(!body){const reason=document.createElement('span'),cap=this.capabilities[this.flow.resource];reason.textContent=cap?.pet_transfer!==true?' 宠物存取尚未开放。':!cap.pet_ids?.includes(row.resource)?' 该宠物暂不支持存取。':direction==='withdraw'&&!s?.pet_details?.[row.slot]?' 请先读取详情。':' 当前记录、装备或容量条件不支持存取，请读取当前状态。';div.append(reason)}
+   if(direction==='deposit'||s.pet_details?.[row.slot]){const detail=direction==='deposit'?row:s.pet_details[row.slot],text=document.createElement('span');text.textContent=` 详情已同步 · 装备槽 ${detail.equipment_slots} · 属性 ${(detail.stats||[]).join('/')} · 协同 ${detail.synergy}`;div.append(text)}
+   container.append(div);
+  };
+  for(const row of pocket)line(row,'deposit');if(!pocket.length)heading('口袋中没有宠物。');
+  container=stored;heading(s?.complete?`仓库宠物（已用 ${Object.keys(c?.pets||{}).length} / ${c?.pet_capacity}）`:'请重新打开仓库读取当前宠物目录。');
+  if(s?.complete)for(const row of Object.values(c?.pets||{}).sort((a,b)=>a.slot-b.slot))line(row,'withdraw');
+  this.petPanel.replaceChildren(deposit,stored);
  }
  goldCandidate(direction,amount=1){
   const f=this.flow,s=f.state,c=s?.catalog,w=this.world,n=w?.entities?.[f.npc_key],cap=this.capabilities[n?.resource],max=4200000000;
@@ -160,7 +239,7 @@ class StorageUI {
   this.choice={kind,slot,body,context:frozen(structuredClone(this.context())),quantityText:'1',error:''};this.paint();
  }
  editQuantity(value){
-  const choice=this.choice;if(!choice||['purchase','gold'].includes(choice.kind)||this.operationFlight)return;
+  const choice=this.choice;if(!choice||['purchase','gold','pet'].includes(choice.kind)||this.operationFlight)return;
   if(JSON.stringify(choice.context)!==JSON.stringify(this.context())){this.invalidateChoice();this.paint();return}
   choice.quantityText=value;
   const quantity=/^[0-9]+$/.test(value)?Number(value):NaN,max=choice.body.expected_source.count;
@@ -174,13 +253,14 @@ class StorageUI {
  }
  async confirm(){
   const choice=this.choice;if(!choice||choice.error||this.operationFlight||this.gate())return;
-  const current=choice.kind==='gold'?this.goldCandidate(choice.body.direction,choice.body.amount):this.candidate(choice.kind,choice.slot,choice.body.quantity);
+  const current=choice.kind==='pet'?this.petCandidate(choice.body.direction,choice.slot):choice.kind==='gold'?this.goldCandidate(choice.body.direction,choice.body.amount):this.candidate(choice.kind,choice.slot,choice.body.quantity);
   if(!current||JSON.stringify(current)!==JSON.stringify(choice.body)||JSON.stringify(this.context())!==JSON.stringify(choice.context)){this.invalidateChoice();this.paint();return}
-  const id=crypto.randomUUID(),kind=choice.kind==='gold'?'storage_gold':choice.kind==='purchase'?'storage_purchase':'storage_item',flight={id,kind,epoch:this.v.live.epoch,connection_generation:this.v.live.generation,observed:false,body:current};
+  const id=crypto.randomUUID(),kind=choice.kind==='pet'?'storage_pet':choice.kind==='gold'?'storage_gold':choice.kind==='purchase'?'storage_purchase':'storage_item',flight={id,kind,epoch:this.v.live.epoch,connection_generation:this.v.live.generation,observed:false,body:current};
   this.operationFlight=flight;this.choice=null;this.note='正在等待服务器操作结果。';this.paint();
-  try{await this.v.live.post('/api/storage/'+(choice.kind==='gold'?'gold':choice.kind==='purchase'?'purchase':'item'),{...current,request_id:id})}
+  try{await this.v.live.post('/api/storage/'+(choice.kind==='pet'?'pet':choice.kind==='gold'?'gold':choice.kind==='purchase'?'purchase':'item'),{...current,request_id:id})}
   catch(error){
    if(this.operationFlight!==flight||this.v.live.epoch!==flight.epoch||this.v.live.generation!==flight.connection_generation)return;
+   if(this.flow.session_id!==flight.body.session_id||this.flow.generation!==flight.body.generation)return;
    if(error.serverRejected&&!flight.observed){this.operationFlight=null;this.note=error.message}
    else{this.note='操作结果未明，正在读取权威状态；不会重发。';try{await this.v.live.refresh()}catch(_){}}
   }finally{this.paint()}
@@ -232,6 +312,7 @@ class StorageUI {
    this.goldBalance.textContent=`携带金币：${Number.isInteger(this.world?.player?.gold)?this.world.player.gold:'未同步'} GP；仓库金币：${s?.complete&&Number.isInteger(c.stored_gold)?c.stored_gold:'未同步'} GP`;
    for(const direction of ['deposit','withdraw'])this.goldButtons[direction].disabled=blocked||!this.goldCandidate(direction);
   }
+  this.paintPets(visible,blocked);
   const quoted=visible&&f.quote,gold=this.world?.player?.gold;
   const shortfall=quoted&&Number.isInteger(gold)&&gold<f.quote.price?`；当前金币不足，尚缺 ${f.quote.price-gold} GP`:'';
   $('storage-price').textContent=quoted?`服务器报价：${f.quote.price} GP${shortfall}`:'';
@@ -250,9 +331,9 @@ class StorageUI {
   });$('storage-deposit').replaceChildren(...deposit);
   $('storage-buy').disabled=blocked||!this.candidate('purchase');
   $('storage-confirmation').hidden=!this.choice;
-  $('storage-confirm-text').textContent=this.choice?(this.choice.kind==='gold'?(this.choice.error?'请填写金币存取金额。':`确认${this.choice.body.direction==='deposit'?'存入':'取回'} ${this.choice.body.amount} GP？`):this.choice.kind==='purchase'?`确认支付 ${this.choice.body.expected_quote.price} GP 开通／扩容仓库？`:(this.choice.error?'请填写可用的存取数量。':`确认${this.choice.kind==='deposit'?'存入':'取回'} ${this.choice.body.quantity} 件${this.itemName(this.choice.body.expected_source.item)}？`)):'';
+  $('storage-confirm-text').textContent=this.choice?(this.choice.kind==='pet'?`确认${this.choice.body.direction==='deposit'?'存入':'取回'}一只 ${this.choice.label}？`:this.choice.kind==='gold'?(this.choice.error?'请填写金币存取金额。':`确认${this.choice.body.direction==='deposit'?'存入':'取回'} ${this.choice.body.amount} GP？`):this.choice.kind==='purchase'?`确认支付 ${this.choice.body.expected_quote.price} GP 开通／扩容仓库？`:(this.choice.error?'请填写可用的存取数量。':`确认${this.choice.kind==='deposit'?'存入':'取回'} ${this.choice.body.quantity} 件${this.itemName(this.choice.body.expected_source.item)}？`)):'';
   if(this.quantityInput){
-   const itemChoice=this.choice&&!['purchase','gold'].includes(this.choice.kind);
+   const itemChoice=this.choice&&!['purchase','gold','pet'].includes(this.choice.kind);
    this.quantityLabel.hidden=!itemChoice;this.quantityError.hidden=!itemChoice;
    this.quantityInput.disabled=!itemChoice||!!this.operationFlight;
    this.quantityInput.value=itemChoice?this.choice.quantityText:'';this.quantityInput.max=itemChoice?String(this.choice.body.expected_source.count):'';
@@ -268,8 +349,9 @@ class StorageUI {
   $('storage-confirm').disabled=!this.choice||!!this.choice.error||!!this.operationFlight||!!this.gate();$('storage-cancel').disabled=!!this.operationFlight;
   const op=this.operation;
   const capacityRead=op?.kind==='storage_purchase'&&!op.prior_session&&op.epoch===this.v.live.epoch&&s?.epoch===op.epoch&&s.complete&&f.npc_key===op.npc_key&&f.resource===op.npc_resource&&c.item_capacity>op.catalog_before?.item_capacity&&c.pet_capacity>op.catalog_before?.pet_capacity;
+  const petRefusal=op?.kind==='storage_pet'?({2:'仓库尚未开通。',3:'仓库宠物容量已满。',4:'口袋宠物已满。',5:'该宠物不能存入仓库。',6:'当前状态或仓库内部条件不允许本次操作。'}[op.raw_result]):null;
   const goldRefusal=op?.kind==='storage_gold'?({2:'服务器拒绝本次操作：仓库尚未开通。',3:'仓库已经满了，不能再存放更多的物品（仓库金币将超过上限）。',4:'物品栏已满，不能再携带更多物品（携带金币将超过上限）。',9:`游戏币不足，请携带足够的游戏币（${op.direction==='withdraw'?'仓库':'携带'}金币不足）。`}[op.raw_result]||'服务器拒绝本次金币操作。'):null;
-  $('storage-operation-status').textContent=(op?.prior_session?'上次操作记录：':'')+(this.operationFlight?'等待服务器结果；不会重复发送。':op?({pending:'等待服务器结果。',confirmed:op.kind==='storage_gold'?'金币存取已确认。':op.kind==='storage_purchase'?(capacityRead?'开通／扩容扣款已确认；当前容量已同步。':'开通／扩容扣款已确认，请重新打开仓库读取新容量。'):'仓库与背包变更已确认。',rejected:goldRefusal||'服务器拒绝本次操作。',unconfirmed:'操作结果未明，请重新进入后核对资产；不会重发。',conflict:'资产结果不一致，正在重新同步；不会重发。'}[op.status]||''):'');
+  $('storage-operation-status').textContent=(op?.prior_session?'上次操作记录：':'')+(this.operationFlight?'等待服务器结果；不会重复发送。':op?({pending:'等待服务器结果。',confirmed:op.kind==='storage_pet'?'宠物存取已确认，请重新打开仓库读取当前状态。':op.kind==='storage_gold'?'金币存取已确认。':op.kind==='storage_purchase'?(capacityRead?'开通／扩容扣款已确认；当前容量已同步。':'开通／扩容扣款已确认，请重新打开仓库读取新容量。'):'仓库与背包变更已确认。',rejected:(petRefusal?`服务器拒绝（${op.raw_result}）：${petRefusal}`:null)||goldRefusal||'服务器拒绝本次操作。',unconfirmed:'操作结果未明，请重新进入后核对资产；不会重发。',conflict:'资产结果不一致，正在重新同步；不会重发。'}[op.status]||''):'');
  }
 }
 root.StorageUI=StorageUI;
