@@ -41,3 +41,11 @@ T534 /Users/jun/.codex/worktrees/t534/lrmm-web、codex/t534-storage-pet-save-dri
 T534 c6de543→6171bf9已主审集成，15专项+实际预检/九SELECT/原件与源根核均通过，停工且本存档子里程碑已清理树/临时分支/附件；T532同。T535仍离线实施，未启动游戏，registry139ready保持。root T536/894a90b新增U背包/T宠物快捷入口，复用原help证据，焦点/未决保留Node通过，未做新Chrome/Windows按键验收。
 
 T532/T534两树、临时分支及附件已核完整binary patch等价与无独有产物、verified bundle后清理，evidence/t532-534-worktree-cleanup.json。当前仅主库+活跃T535任务树，main与主集成保留。
+
+## 最新T535真实恢复：offline142（取代139前态）
+
+source5dbab574181f07916b2d84d46945868c1c54f69d，140唯一新deposit UUID229c2845-c4ff-4129-833d-1eda82d91a66已执行不可重发。生产F80701外库0/内口袋1:5，seq19/barrier18后cut、source=false/destination=true pending，未分派91。141唯一自动同角新66/五67/68，新08及真实storage2/0详情，目标非地址118B完全相同，余五宠fullraw及全部非目标public资产（含实际MP）相同；旧receipt始终unconfirmed/prior_session，3.2秒无重发，F7仅2open+1deposit+1detail/69×2。正常close141/offline142/retry1，zerozone，registry142ready，wrapper16129退出0并清自有转发，五端口free，无HTTP网关/在线角色/SQL，lease released。
+
+当前slot2仍057/[75,91]、P9100/S4199999900、12bag/无equip/activepets/任务，口袋只0..4，原宠5 resource278/lv35/variant1现在仓库0，仓库items空、容量60/60。完整before_normal_close在evidence/t535-pet-deposit-recovery-01/report.json，terminal为evidence/t535-offline-final-state.json，旧139/138不作下一前态。源136/current/Git及实际原包/资产/旧收据根核见t535-root-verification；T537独立复核进行中。仍待存入后第二SQL验证跨容器serial；T534当前前样本target serial7716543578150952972，不以wire猜测已保持。不自动取回或补偿操作。
+
+T535 6652c64→5dbab57已审集成，root32专项及预检通过，实际恢复通过有限范围；停工树保留到独审及存档子里程碑。T537只写独审task/proof，禁止实服。下一任务固定后恢复九SELECT，绑定新的真实142前态及已归档原件，不修改T534历史工具。

@@ -452,3 +452,5 @@ T517/T518/T520已验收并安全清理三个树/临时分支/附件；binary pat
 2026-12-08：T534/6171bf9一次真实九SELECT通过，实际三表/15字段metadata及唯一分片1门禁先行，六口袋宠布局/资源与空库匹配，六永久serial首次当前基线建立；49源及20本地守卫根核，normal consolelogout、session47637退出0。所选字段通过，不宣称此前serial连续性/全部成长保存/原子性。当前仍offline139，无游戏操作；准备T535单证存入恢复后第二SQL样本。
 
 T532/T534存档基线子里程碑验收后，两任务树/临时分支/附件已安全清理，补丁/独有成果/bundle证据见t532-534-worktree-cleanup；保留活跃T535与main/主集成。
+
+2026-12-08：T535/5dbab57一次真实宠5存入单证恢复通过，140生产F80701后seq19/barrier18切自有zone，141新66/五67/68+08+真实storage2详情，目标118非地址B相同、余五raw及非目标资产全相同；旧receipt保持单证unconfirmed/prior_session不补ACK，3.2s无重发。136源/root原件核验通过。正常close141/offline142/retry1，wrapper退出0、五端口free，宠物留库0；后态SQL/跨容器serial仍待，T537独审进行。
