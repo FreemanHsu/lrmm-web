@@ -261,3 +261,6 @@ T292-01唯一真实口袋移动已核：工具/loaded f002a6a，新自有PID8371
 T296-01真实被动重登已验：工具5cc6d9f/loaded f002a6a，offline16→online17→offline18/close17；只三POST登录/选角/退出，零83。六宠位置1/2/3/4/5/19和全部120B及其余资产与T292 after一致，仅三类会话字段归一；原reward operation不变。root285源/116 tracked/64gateway/54响应复算，report SHA72566263efefbfec14510b15c83992c75f156fc3c82aebbdc2a93d0ba886bd5e。移动后SQL仍待，不把重登保持等同事务持久性。
 
 T297显式ob138投影已root审集成b7a2946，71unit+5原资源tests通过，四原图8文件字节一致，182组2714对象单列compat，未注册072。T299纯SQL比较已主审，T301独审8边界通过；T300固定九SELECT工具已root读传输/守卫并38定向通过。最终默认2425Python/47.925秒+全部配置JS通过，无资源跳过。下一步root一次限定只读查询；尚无新SQL结果。
+
+
+T300-01真实只读SQL已完成：工具7743a40/loaded f002a6a，04:13:11.011595–04:13:36.955757UTC；固定九SELECT、20次offline18/close17采样、零游戏动作/重试，console正常退出。原内部pet serial7716366045677772801已存槽19，其余宠物/12物品/金币及所查角色列保持，坐标107/108匹配T296。root复核302来源（133 Git blobs、169生成资源）及报告SHA8bbbd6f625520222f0fabacf47f3e5b631d5015fdb53de569ce02a6ae7562302；归档evidence/t300-pet-pocket-save-01.json与前后状态。04:14:59.514711UTC仍offline18/worldnull/close17。结果仅partial_field_observation，不证明原子事务/崩溃耐久/未知字段或永久wire身份；无需重复查询。T302独立审查、T303正常072离线浏览器、T304有限交换工具并行准备，均无实服权。

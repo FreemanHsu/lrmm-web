@@ -27,3 +27,10 @@ T296 必须真实成功、精确三 POST login/select/logout（含 body、响应
 工具未执行真实模式，无新SQL结果或保存结论。T296固定完成时间仍为03:59:21.123668UTC，30分钟freshness不延长；真实执行需root重新读取当前状态、独立确认loaded进程/操作权、冻结当前源码，且只有在原观察仍新鲜时可进行。若过期只拒绝，无自动重登或补偿入口。交付后停写，由root主验收提交。
 
 Root已读完整driver、新固定GET wrapper及实际复用run_console的stdin凭据传递/未知shell拒绝/九查询协议；复跑T299/T300/T301精确38项，7.597秒通过，var/t300-root-unit-01.log。最终默认2425Python/47.925秒+全部配置JS通过，无资源跳过（var/t296-301-integrated-default-01.log）；真实模式尚未运行。root先冻结提交并实际Git blob核验，不能以mock的Git结果替代真实来源。
+
+## Root实际执行与主核验
+
+
+T300-01真实只读SQL已完成：工具7743a40/loaded f002a6a，04:13:11.011595–04:13:36.955757UTC；固定九SELECT、20次offline18/close17采样、零游戏动作/重试，console正常退出。原内部pet serial7716366045677772801已存槽19，其余宠物/12物品/金币及所查角色列保持，坐标107/108匹配T296。root复核302来源（133 Git blobs、169生成资源）及报告SHA8bbbd6f625520222f0fabacf47f3e5b631d5015fdb53de569ce02a6ae7562302；归档evidence/t300-pet-pocket-save-01.json与前后状态。04:14:59.514711UTC仍offline18/worldnull/close17。结果仅partial_field_observation，不证明原子事务/崩溃耐久/未知字段或永久wire身份；无需重复查询。T302独立审查另行记录。
+
+实际source digest 0474eb73043dc46714e4822d180eda50bff450fbfdd3f956b5c7ebe00c1915bf。本文实际执行后追加，历史source指纹必须对7743a40原blob核对，不能要求此追加后文件与旧摘要相等。默认2425 Python及全部JS通过的代码未因证据归档改变。
