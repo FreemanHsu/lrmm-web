@@ -76,7 +76,14 @@ class StorageUI {
    if(op.session_id!==(body?.session_id??this.flow.session_id)||op.generation!==(body?.generation??this.flow.generation))return;
    if(op.session_id!==this.flow.session_id||op.generation!==this.flow.generation||op.status==='confirmed'&&this.flow.closed)return;
    if(body&&(op.direction!==body.direction||op.amount!==body.amount||op.gold_before!==body.expected_gold||op.stored_gold_before!==body.expected_stored_gold))return;
-   if(!flight&&this.operation&&op.request_id!==this.operation.request_id)return;
+   if(!flight&&this.operation&&op.request_id!==this.operation.request_id){
+    if(op.status!=='pending')return;
+    if(!this.operation.prior_session&&['pending','unconfirmed','conflict'].includes(this.operation.status)){
+     this.choice=null;
+     if(!this.uncertain){this.uncertain=true;this.note='操作记录不一致，正在重新同步；不会重发。';Promise.resolve().then(()=>this.v.live.refresh()).catch(()=>{})}
+     return;
+    }
+   }
    if(op.status==='confirmed'&&(op.gold_observed!==true||op.stored_gold_observed!==true||op.transfer_possible!==true))return;
   }
   if(this.operation?.request_id===op.request_id&&this.operation.status!=='pending')return;
@@ -251,13 +258,13 @@ class StorageUI {
    this.goldLabel.hidden=this.goldMax.hidden=this.goldError.hidden=!choice;this.goldInput.disabled=this.goldMax.disabled=!choice||!!this.operationFlight;
    this.goldInput.value=choice?.amountText||'';this.goldInput.setAttribute('aria-invalid',String(!!choice?.error));
    const source=b&&(b.direction==='deposit'?b.expected_gold:b.expected_stored_gold),dest=b&&(b.direction==='deposit'?b.expected_stored_gold:b.expected_gold);
-   this.goldError.textContent=choice?.error||(choice&&b.amount>4200000000-dest?'金额超过目的余额上限，仍可确认并由服务器裁定。':choice&&b.amount>source?'源金币不足，仍可确认并由服务器裁定。':'');
+   this.goldError.textContent=choice?.error||(choice&&b.amount>4200000000-dest?`${b.direction==='deposit'?'仓库':'携带'}金币将超过 4200000000 GP 上限。`:choice&&b.amount>source?`${b.direction==='deposit'?'携带':'仓库'}金币不足。`:'');
   }
   $('storage-confirm').disabled=!this.choice||!!this.choice.error||!!this.operationFlight||!!this.gate();$('storage-cancel').disabled=!!this.operationFlight;
   const op=this.operation;
   const capacityRead=op?.kind==='storage_purchase'&&!op.prior_session&&op.epoch===this.v.live.epoch&&s?.epoch===op.epoch&&s.complete&&f.npc_key===op.npc_key&&f.resource===op.npc_resource&&c.item_capacity>op.catalog_before?.item_capacity&&c.pet_capacity>op.catalog_before?.pet_capacity;
   const goldRefusal=op?.kind==='storage_gold'?({2:'服务器拒绝本次操作：仓库尚未开通。',3:'仓库已经满了，不能再存放更多的物品（仓库金币将超过上限）。',4:'物品栏已满，不能再携带更多物品（携带金币将超过上限）。',9:`游戏币不足，请携带足够的游戏币（${op.direction==='withdraw'?'仓库':'携带'}金币不足）。`}[op.raw_result]||'服务器拒绝本次金币操作。'):null;
-  $('storage-operation-status').textContent=(op?.prior_session?'上次操作记录：':'')+(this.operationFlight?'等待服务器结果；不会重复发送。':op?({pending:'等待服务器结果。',confirmed:op.kind==='storage_gold'?'本次金币存取的两项服务器余额通知已确认。':op.kind==='storage_purchase'?(capacityRead?'开通／扩容扣款已确认；当前容量已同步。':'开通／扩容扣款已确认，请重新打开仓库读取新容量。'):'仓库与背包变更已确认。',rejected:goldRefusal||'服务器拒绝本次操作。',unconfirmed:'操作结果未明，请重新进入后核对资产；不会重发。',conflict:'资产结果不一致，正在重新同步；不会重发。'}[op.status]||''):'');
+  $('storage-operation-status').textContent=(op?.prior_session?'上次操作记录：':'')+(this.operationFlight?'等待服务器结果；不会重复发送。':op?({pending:'等待服务器结果。',confirmed:op.kind==='storage_gold'?'金币存取已确认。':op.kind==='storage_purchase'?(capacityRead?'开通／扩容扣款已确认；当前容量已同步。':'开通／扩容扣款已确认，请重新打开仓库读取新容量。'):'仓库与背包变更已确认。',rejected:goldRefusal||'服务器拒绝本次操作。',unconfirmed:'操作结果未明，请重新进入后核对资产；不会重发。',conflict:'资产结果不一致，正在重新同步；不会重发。'}[op.status]||''):'');
  }
 }
 root.StorageUI=StorageUI;

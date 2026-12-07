@@ -33,3 +33,9 @@ raw_result 原样保留在 operation：3显示“仓库已经满了，不能再�
 以上只有离线合成模拟，不是实服/真实资产/真实网络/浏览器点击/Windows视觉/持久化验收。不把 receipt 布尔验证当作 UI 自行证明真实双包。root 将统一接入 T513 会话与 capability，并在现有地图完成必要正常存取、原拒绝、移动/断线恢复及保存验收；不重启已完成的物品数量研究或全量回归。
 
 交付提交后停写。所有必要实现、模拟和说明均为跟踪文件；没有只留 `var` 或 `/tmp` 的独有必要产物。按里程碑清理规则，由 root 验收集成、核对实际补丁等价与无未保存成果后清理任务树/分支；保留活跃/待验、用户、主集成与 main，不推送或重写历史。
+
+## Root 审查后的有限修正
+
+本地没有发送中请求且现有记录已 confirmed/rejected 或属于 prior_session 时，接受当前 epoch/session/generation 的新 canonical pending，覆盖旧展示记录并立即进入 busy；这覆盖另一个自有标签触发操作的情况。已有当前 pending/unconfirmed/conflict 收到不同 request_id 的 pending 时保留现有记录、阻止操作并只触发一次读取恢复，不覆盖成另一交易或发送业务。旧 session 和迟到旧 terminal 继续忽略。模拟新增第二标签 pending→本地禁用→同请求 terminal 解锁、历史记录替换、竞争 pending 保守恢复。
+
+玩家成功提示简化为“金币存取已确认。”；预览风险只说明对应携带/仓库金币不足或 4200000000 GP 上限，不展示底层通知术语。金额与 MAX、可提交规则不变。追加修正通过金币 UI 与原仓库 UI 专项、`git diff --check`，无新增实服或浏览器验收声明。

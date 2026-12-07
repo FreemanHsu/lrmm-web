@@ -29,7 +29,7 @@ function fixture(gold=9000,stored=100){
  const before=JSON.stringify(f.world);f.ui.goldMax.onclick();assert.equal(f.ui.goldInput.value,'9000');assert.equal(f.calls.length,0);assert.equal(f.serial,0);
  f.nodes.get('storage-cancel').onclick();assert.equal(f.ui.choice,null);assert.equal(f.calls.length,0);assert.equal(JSON.stringify(f.world),before);
  for(const direction of ['deposit','withdraw']){
-  f=fixture(C,C);f.ui.goldButtons[direction].onclick();assert.equal(f.ui.goldInput.value,'');f.ui.goldMax.onclick();assert.equal(f.ui.goldInput.value,String(C));assert.equal(f.nodes.get('storage-confirm').disabled,false);assert.match(f.ui.goldError.textContent,/目的余额上限/);
+  f=fixture(C,C);f.ui.goldButtons[direction].onclick();assert.equal(f.ui.goldInput.value,'');f.ui.goldMax.onclick();assert.equal(f.ui.goldInput.value,String(C));assert.equal(f.nodes.get('storage-confirm').disabled,false);assert.equal(f.ui.goldError.textContent,`${direction==='deposit'?'仓库':'携带'}金币将超过 4200000000 GP 上限。`);
   for(const text of ['', '0','-1','1.5','1e3',' 1','1 ','true','Infinity','4200000001','4294967295','00000000001']){
    f.amount(text);assert.equal(f.nodes.get('storage-confirm').disabled,true,text);await f.ui.confirm();assert.equal(f.calls.length,0);
   }
@@ -40,7 +40,7 @@ function fixture(gold=9000,stored=100){
   f.event(f.receipt('rejected',{raw_result:direction==='deposit'?3:4,transfer_possible:false}));f.calls[0].resolve({status:'rejected'});await p;assert.equal(f.ui.busy,false);assert.match(f.nodes.get('storage-operation-status').textContent,/超过上限/);assert.equal(f.ui.operation.raw_result,direction==='deposit'?3:4);
  }
  // Zero MAX remains invalid; source shortfall is advisory, preserving original confirmation.
- f=fixture(0,0);f.ui.previewGold('deposit');f.ui.maxGold();assert.equal(f.ui.goldInput.value,'0');assert.equal(f.nodes.get('storage-confirm').disabled,true);f.amount('1');assert.equal(f.nodes.get('storage-confirm').disabled,false);assert.match(f.ui.goldError.textContent,/源金币不足/);
+ f=fixture(0,0);f.ui.previewGold('deposit');f.ui.maxGold();assert.equal(f.ui.goldInput.value,'0');assert.equal(f.nodes.get('storage-confirm').disabled,true);f.amount('1');assert.equal(f.nodes.get('storage-confirm').disabled,false);assert.equal(f.ui.goldError.textContent,'携带金币不足。');
  for(const [raw,text] of [[2,/仓库尚未开通/],[3,/仓库已经满了，不能再存放更多的物品/],[4,/物品栏已满，不能再携带更多物品/],[9,/游戏币不足，请携带足够的游戏币（仓库金币不足）/]]){
   f=fixture();f.ui.previewGold('withdraw');f.amount('101');const p=f.ui.confirm();f.event(f.receipt('rejected',{raw_result:raw,transfer_possible:false}));f.calls[0].resolve({});await p;assert.match(f.nodes.get('storage-operation-status').textContent,text);assert.equal(f.ui.operation.raw_result,raw);
  }
@@ -58,6 +58,14 @@ function fixture(gold=9000,stored=100){
  f.event(f.receipt());assert.equal(f.ui.operation.status,'pending');f.event(f.receipt('confirmed'));f.calls[0].reject(Error('late transport failure'));await p;assert.equal(f.refreshes,0);assert.equal(f.ui.operation.status,'confirmed');assert.equal(f.world.player.gold,9000,'receipts never manufacture balances');
  f.event(f.receipt());assert.equal(f.ui.operation.status,'confirmed');
  f.world.player.gold=8998;f.flow.state.catalog.stored_gold=102;f.ui.paint();assert.match(f.ui.goldBalance.textContent,/8998 GP.*102 GP/);
+ // A second owned tab may start a new canonical operation after this tab's terminal record.
+ const previous=copy(f.ui.operation),external={...previous,request_id:'another-tab',status:'pending',gold_before:8998,stored_gold_before:102,gold_observed:false,stored_gold_observed:false};
+ f.event({...external,session_id:'old'});assert.equal(f.ui.operation.request_id,previous.request_id,'old session cannot replace history');
+ f.event(external);assert.equal(f.ui.operation.request_id,'another-tab');assert.ok(f.ui.busy);assert.equal(f.ui.goldButtons.deposit.disabled,true);f.ui.previewGold('withdraw');await f.ui.read('open');assert.equal(f.calls.length,1,'observed external pending blocks local assets');
+ f.event(previous);assert.equal(f.ui.operation.status,'pending','late prior terminal cannot unlock new pending');
+ f.event({...external,status:'confirmed',gold_observed:true,stored_gold_observed:true});assert.equal(f.ui.busy,false);assert.equal(f.nodes.get('storage-operation-status').textContent,'金币存取已确认。');
+ f.ui.sync({...f.state,storage_gold_operation:{...previous,prior_session:true}});f.event({...external,request_id:'after-history'});assert.equal(f.ui.operation.request_id,'after-history');assert.ok(f.ui.busy,'new current pending replaces prior-session history');
+ f.event({...external,request_id:'conflicting-pending'});f.event({...external,request_id:'conflicting-pending'});await Promise.resolve();assert.equal(f.ui.operation.request_id,'after-history','two current pending identities are never silently replaced');assert.ok(f.ui.busy);assert.equal(f.refreshes,1,'ambiguous pending refreshes once without POST');assert.equal(f.calls.length,1);
  // Unknown stays blocked after a same-epoch refresh and never upgrades from recovered balances.
  f=fixture();f.ui.previewGold('deposit');f.amount('1');p=f.ui.confirm();f.calls[0].reject(Error('lost'));await p;assert.equal(f.refreshes,1);assert.ok(f.ui.busy);f.event(f.receipt('unconfirmed'));const unknown=copy(f.ui.operation);
  f.ui.sync({...f.state,storage_gold_operation:unknown,storage_gold_operations:[unknown]});assert.equal(f.calls.length,1);assert.ok(f.ui.busy);f.event({...unknown,status:'confirmed',gold_observed:true,stored_gold_observed:true});assert.equal(f.ui.operation.status,'unconfirmed');
