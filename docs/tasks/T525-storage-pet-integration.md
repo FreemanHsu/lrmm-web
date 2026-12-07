@@ -7,3 +7,7 @@
 当前仅详情接通不代表可操作宠物存取；T523会话/T524正常界面交付后root顺序集成公共派发、共享互斥、capabilities、SSE/快照/HTTP，再相关回归与真实Chrome/实服。既有真实地图移动和金币证据复用。测试服slot2现offline134，P9100/S4199999900/六口袋宠，原pet raw与T514/T517一致；下一游戏操作前仍须当前入图核对。
 
 root追加：独立详情公共状态变更后完整test_storage*.py 643项/11.417s通过（含新增6详情），web live-connection新增storage_pet_operation旧epoch丢弃和当前转发检查通过。root正在准备5项HTTP/真实owner归约/F8双域集成专项，尚未运行，等待T523生产mixin接线；不得把待执行测试写成通过。
+
+T524首提交294d591未集成时root发现并复现P2：本窗口A经济flight结束事件丢失，另一标签在A已完成后重开仓库得到新session/generation并发B；完整snapshot含A confirmed与B pending，旧sync因当前flow代际不同拒绝A，flight长期留A并挡B。用该子树fixture构造得到flight=pet-1/current缺失/busy=true/posts1。已发回同一短agent追加有限修复：只有完整快照中精确匹配原flight的终态可结束等待，然后接受当前B；旧SSE/迟HTTP、缺失收据、单证不能解除保护。未集成原提交，尚待修复及root复验，不写成生产已修。
+
+T523代码早审追加：需要quests_snapshot_complete真实43；已证非目标资产漂移以conflict封存，缺证/超时仍unconfirmed；不依赖full68归约前后顺序，生产同包同步recover不得补ACK。agent正在补实现与有限测试。root工作树tests/unit/test_storage_pet_integration.py为5项待执行生产链路测试，尚未提交或运行；需T523集成与root派发接线后再验。不能现在将默认测试失败误归现有基线。
