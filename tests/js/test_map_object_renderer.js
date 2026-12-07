@@ -15,3 +15,4 @@ let calls=0;const noCalls={canvas:{width:3,height:1},getImageData:()=>{calls++;t
 R.draw(noCalls,null,obj,{...t,w:0,h:0},{x:0,y:0},1);R.draw(noCalls,null,obj,t,{x:100,y:0},1);assert.equal(calls,0);
 let args;const ordinary={dx:-2,dy:-3,sx:4,sy:5,w:6,h:7};const ordinaryCtx={drawImage:(...a)=>args=a};R.validateWorld({textures:[ordinary],objects:[obj]});R.draw(ordinaryCtx,'atlas',obj,ordinary,{x:0.4,y:0.4},0.5);assert.deepEqual(args,['atlas',4,5,6,7,-2,-3,6,7]);assert.equal(ordinaryCtx.globalAlpha,1);
 console.log('Map objects: strict selection, black/skip RGB565, clipping, no-op zero extent and legacy atlas passed');
+require('./test_map_initial_reference.js');

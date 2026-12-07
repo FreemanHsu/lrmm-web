@@ -5,7 +5,8 @@ import base64, hashlib, json, re, struct
 from collections import Counter
 from ina import resolve
 from ina_enabled_projection import PROFILE, load_map_ina, validate_profile
-from map_object_assets import decode_map_an, map_texture
+from map_object_assets import decode_map_an, map_texture, static_bounds_texture
+import map_initial_reference as initial_reference
 
 
 def xsr_resource(name):
@@ -88,8 +89,9 @@ def preview_positions(m, spec):
     x, y = point
     return dict(spawn=[x, y], pet_spawn=[x-1, y], preview=dict(policy))
 
-def build(map_id='057', output_dir=None, *, ina_profile=None):
+def build(map_id='057', output_dir=None, *, ina_profile=None, reference_profile=None):
     validate_profile(ina_profile)
+    initial_reference.validate_profile(reference_profile)
     if map_id not in MAPS: raise ValueError('Map needs an explicit preview policy')
     from decode import ROOT, OUT, tiles
     from pathlib import Path
@@ -99,7 +101,9 @@ def build(map_id='057', output_dir=None, *, ina_profile=None):
     folder=OUT if map_id=='057' else OUT/'maps'/map_id
     folder.mkdir(parents=True,exist_ok=True)
     prefix='' if map_id=='057' else f'maps/{map_id}/'
-    path = ROOT/'map'/f'{map_id}.xmp'; m = parse_map(path.read_bytes())
+    path = ROOT/'map'/f'{map_id}.xmp'; map_data = path.read_bytes(); m = parse_map(map_data)
+    references = initial_reference.prepare(map_id, map_data, m,
+        lambda relative: (ROOT/relative).read_bytes(), profile=reference_profile)
     preview = preview_positions(m, spec)
     frames = tiles(f"{m['tile_set']}.tile")
     atlas = Image.new('RGBA', (16*128, ((len(frames)+15)//16)*64))
@@ -109,13 +113,20 @@ def build(map_id='057', output_dir=None, *, ina_profile=None):
     assert all(0 <= n < len(frames) for n in m['ground'])
     atlas.save(folder/'ground-atlas.png')
     cache = {}; textures = []; unique = {}; objects = []; source_paths = {path, ROOT/'tile'/f"{m['tile_set']}.tile"}
-    for o in m['objects']:
+    if references:
+        source_paths.update(ROOT/p for p in references['diagnostic']['source_sha256'])
+    for original in m['objects']:
+        o = references['objects'].get(original['id'], original) if references else original
         name = o['resource']
         if name not in cache:
             ip = ROOT/'objects'/f'{name}.ina'
-            ina_data = ip.read_bytes()
+            ina_data = (references['source_bytes'].get(f'objects/{name}.ina') if references else None)
+            if ina_data is None:
+                ina_data = ip.read_bytes()
             an_path = ROOT/'objects'/f'{name}.an'
-            an_data = an_path.read_bytes() if ina_profile == PROFILE and name == 'ob138' else None
+            an_data = references['source_bytes'].get(f'objects/{name}.an') if references else None
+            if an_data is None and ina_profile == PROFILE and name == 'ob138':
+                an_data = an_path.read_bytes()
             ina = load_map_ina(name, ina_data, an_data, profile=ina_profile, source=str(ip))
             # Every used map object has one enabled image layer in this fixture.
             assert ina['enabled'] == [1,0,0,0,0,0,0,0], name
@@ -124,16 +135,23 @@ def build(map_id='057', output_dir=None, *, ina_profile=None):
             cache[name] = (ina, decode_map_an(an_data))
             source_paths.update([ip, ROOT/'objects'/f'{name}.an'])
         ina, images = cache[name]
-        action = next(a for a in ina['actions'] if a['id'] == o['action'])
+        action = next(a for a in ina['actions'] if a['id'] == o.get('effective_action', o['action']))
         step = action['steps'][o['step']]
         assert o['direction'] < ina['directions']
         idx, flip = resolve(ina, action, step, 0, o['direction'])
-        assert 0 <= idx < len(images), (name, idx)
+        row = references['rows'].get(o['id']) if references else None
+        if row:
+            initial_reference.validate_resolution(o, row, ina, idx, flip)
+        no_write = row is not None and not row['frame_in_bounds']
+        if no_write:
+            texture = static_bounds_texture(o, row, ina, idx, flip)
+        else:
+            assert 0 <= idx < len(images), (name, idx)
         key = (name, idx, flip)
         if key not in unique:
             unique[key] = len(textures)
-            textures.append(map_texture(images[idx], name, idx, flip, o, ina))
-        elif isinstance(images[idx], dict):
+            textures.append(texture if no_write else map_texture(images[idx], name, idx, flip, o, ina))
+        elif not no_write and isinstance(images[idx], dict):
             # Validate every marked placement; ordinary atlas images (including
             # mirrors) are still materialized only once per unique texture.
             map_texture(images[idx], name, idx, flip, o, ina)
@@ -158,6 +176,8 @@ def build(map_id='057', output_dir=None, *, ina_profile=None):
                   ground=m['ground'],textures=textures,objects=objects,
                   **preview,
                   ground_atlas=prefix+'ground-atlas.png',objects_atlas=prefix+'objects-atlas.png')
+    if references:
+        result['initial_reference_projection'] = references['diagnostic']
     projections = {name: ina['projection'] for name, (ina, _) in cache.items() if 'projection' in ina}
     if projections:
         result['ina_projections'] = projections
@@ -175,6 +195,8 @@ def build(map_id='057', output_dir=None, *, ina_profile=None):
                                'A* / no corner cutting and pet route planning remain preview policies; integer stepping recovered, runtime speed budgets not calibrated'])
     if projections:
         report['ina_projections'] = projections
+    if references:
+        report['initial_reference_projection'] = references['diagnostic']
     if 'preview' in preview:
         report.update({key: preview[key] for key in ('spawn', 'pet_spawn', 'preview')})
     (folder/'world-validation.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
@@ -183,5 +205,5 @@ def build(map_id='057', output_dir=None, *, ina_profile=None):
 
 if __name__ == '__main__':
     import argparse
-    parser=argparse.ArgumentParser();parser.add_argument('--map',default='057',choices=MAPS);parser.add_argument('--output-dir');parser.add_argument('--ina-profile', choices=[PROFILE]);args=parser.parse_args()
-    build(args.map, output_dir=args.output_dir, ina_profile=args.ina_profile)
+    parser=argparse.ArgumentParser();parser.add_argument('--map',default='057',choices=MAPS);parser.add_argument('--output-dir');parser.add_argument('--ina-profile', choices=[PROFILE]);parser.add_argument('--reference-profile', choices=[initial_reference.PROFILE]);args=parser.parse_args()
+    build(args.map, output_dir=args.output_dir, ina_profile=args.ina_profile, reference_profile=args.reference_profile)

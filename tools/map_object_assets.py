@@ -75,3 +75,18 @@ def map_texture(frame, name, index, mirror, obj, ina):
         dx = dy = 0
         image = Image.new('RGBA', (1, 1))
     return dict(dx=dx, dy=dy, image=image, source=f'{name}.an', frame=index, mirror=mirror)
+
+
+def static_bounds_texture(obj, row, ina, index, mirror):
+    """Only the two complete, reviewed placements may omit pixel storage."""
+    from map_initial_reference import (manifest, projected_object, texture_contract,
+                                       validate_resolution, require)
+    m = manifest()
+    expected = next((r for r in m['outcomes'] if r['map_id'] == row.get('map_id')
+                     and r['object_id'] == obj.get('id')), None)
+    require(expected is not None and row == expected and not row['frame_in_bounds'],
+            'unverified no-write outcome')
+    source = next(o for o in m['objects'] if o['map_id'] == row['map_id'] and o['id'] == obj['id'])
+    require(obj == projected_object(source, row), 'unverified no-write placement')
+    validate_resolution(obj, row, ina, index, mirror)
+    return texture_contract(row)

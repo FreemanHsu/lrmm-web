@@ -18,6 +18,7 @@ from build_world import MAPS, parse_map, xsr_resource
 from ina import resolve
 from ina_enabled_projection import PROFILE, load_map_ina, validate_profile
 from an_container import ANContainerError, parse_an_container
+import map_initial_reference as initial_reference
 
 
 class AuditError(ValueError):
@@ -116,8 +117,10 @@ def candidate(name):
 
 
 class Auditor:
-    def __init__(self, root, *, ina_profile=None):
+    def __init__(self, root, *, ina_profile=None, reference_profile=None):
         validate_profile(ina_profile)
+        initial_reference.validate_profile(reference_profile)
+        self.reference_profile = reference_profile
         self.ina_profile = ina_profile
         self.root = Path(root).resolve()
         self.files = {}
@@ -314,6 +317,19 @@ class Auditor:
             else:
                 group['status'] = mapping
             result['objects'].append(group)
+        if self.reference_profile is not None and path.stem in initial_reference.TARGET_MAPS:
+            def read_reference(relative):
+                return self.read(relative, refresh=True)[1]
+            try:
+                projected = initial_reference.prepare(path.stem, data, parse_map(data),
+                    read_reference, profile=self.reference_profile)
+                if projected:
+                    result['initial_reference_projection'] = dict(projected['diagnostic'],
+                        status='compat_initial_reference_projection',
+                        objects=list(projected['rows'].values()))
+            except (ValueError, struct.error, IndexError) as exc:
+                result['initial_reference_projection'] = dict(profile=self.reference_profile,
+                    status='projection_rejected', error=str(exc))
         result['mechanisms'] = dict(categories=dict(sorted(Counter(o['category'] for o in m['objects']).items())),
             fade_values=dict(sorted(Counter(o['fade'] for o in m['objects']).items())),
             speed_values=dict(sorted(Counter(o['speed'] for o in m['objects']).items())),
@@ -344,6 +360,10 @@ class Auditor:
             initial_reference_groups=dict(Counter(g['status'] for m in inventoried for g in m['objects'])),
             nonzero_secondary_set_maps=sum(bool(m['secondary_set']['value']) for m in inventoried),
             unparsed_tail_maps=sum(bool(m['tail']['bytes']) for m in inventoried))
+        if self.reference_profile is not None:
+            summary['initial_reference_projection'] = dict(Counter(
+                m['initial_reference_projection']['status'] for m in inventoried
+                if 'initial_reference_projection' in m))
         candidates = []
         for m in inventoried:
             resources = {g['resource'] for g in m['objects'] if g['resource']}
@@ -376,6 +396,7 @@ def main(argv=None):
     parser.add_argument('--data-root', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path, help='new JSON file outside source tree; never overwritten')
     parser.add_argument('--ina-profile', choices=[PROFILE])
+    parser.add_argument('--reference-profile', choices=[initial_reference.PROFILE])
     args = parser.parse_args(argv)
     root = args.data_root.resolve()
     output = args.output.resolve()
@@ -383,7 +404,7 @@ def main(argv=None):
         parser.error('output must be outside read-only source tree and not a symlink')
     if output.exists():
         parser.error('output already exists')
-    report = Auditor(root, ina_profile=args.ina_profile).run()
+    report = Auditor(root, ina_profile=args.ina_profile, reference_profile=args.reference_profile).run()
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open('x', encoding='utf-8') as stream:
         json.dump(report, stream, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
