@@ -1,0 +1,203 @@
+{
+  "epoch": 127,
+  "entry_generation": 4,
+  "opcode": 133,
+  "received_ms": 2091904319.1915,
+  "operation": {
+    "kind": "storage_item",
+    "request_id": "6077280d-25f5-46e3-a43f-c1be31dc9601",
+    "direction": "withdraw",
+    "source_slot": 0,
+    "quantity": 2,
+    "item": 8115,
+    "expected_source": {
+      "slot": 0,
+      "item": 8115,
+      "count": 2,
+      "option": 0,
+      "option_level": 0,
+      "duration": 0,
+      "synergy": 0,
+      "synergy_level": 0
+    },
+    "status": "pending",
+    "source_observed": false,
+    "destination_observed": true,
+    "target_slot": 2,
+    "epoch": 127,
+    "session_id": "13bff30c-635e-4e36-bd4e-c3b83aaac01b",
+    "generation": 1
+  },
+  "inventory": {
+    "pocket": {
+      "0": {
+        "slot": 0,
+        "item": 8326,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 10800,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "1": {
+        "slot": 1,
+        "item": 8593,
+        "count": 99,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "2": {
+        "slot": 2,
+        "item": 8115,
+        "count": 10,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "3": {
+        "slot": 3,
+        "item": 5904,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "4": {
+        "slot": 4,
+        "item": 5905,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "5": {
+        "slot": 5,
+        "item": 5906,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "6": {
+        "slot": 6,
+        "item": 5907,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "7": {
+        "slot": 7,
+        "item": 5908,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "8": {
+        "slot": 8,
+        "item": 5908,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "9": {
+        "slot": 9,
+        "item": 5909,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "10": {
+        "slot": 10,
+        "item": 5909,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "11": {
+        "slot": 11,
+        "item": 5910,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      }
+    },
+    "equipment": {}
+  },
+  "storage": {
+    "session_id": "13bff30c-635e-4e36-bd4e-c3b83aaac01b",
+    "generation": 1,
+    "npc_key": "5:15",
+    "resource": 84,
+    "state": {
+      "epoch": 127,
+      "generation": 1,
+      "npc_key": "5:15",
+      "resource": 84,
+      "revision": 2,
+      "complete": true,
+      "catalog": {
+        "unowned": 0,
+        "pet_capacity": 60,
+        "pets": {},
+        "item_capacity": 60,
+        "items": {
+          "0": {
+            "slot": 0,
+            "item": 8115,
+            "count": 2
+          }
+        },
+        "stored_gold": 4200000000
+      },
+      "item_details": {
+        "0": {
+          "slot": 0,
+          "item": 8115,
+          "count": 2,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "invalid_reason": null
+    },
+    "pending": null,
+    "quote": null,
+    "uncertain": false,
+    "closed": false
+  },
+  "gold": 9000,
+  "boundary": "post_production_apply_before_next_buffered_frame"
+}

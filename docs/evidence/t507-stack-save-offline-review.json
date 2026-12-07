@@ -1,0 +1,140 @@
+{
+  "tool": "T507-offline-review",
+  "schema_version": 1,
+  "status": "selected_fields_reviewed_offline",
+  "original_report_sha256": "f5413cac473346046df15eb88df59572d5e78b36aad7d6c68b0b4459ce49160b",
+  "original_status": "failed",
+  "original_inspection_complete": false,
+  "original_report_modified": false,
+  "original_normal_console_logout_verified": true,
+  "original_complete_query_count": 11,
+  "historical_source_verification": {
+    "source_commit": "dcddec52e34ad8a94f6713e13260a789366a608a",
+    "source_digest": "ad35541c6de10d3a0435d9dd77e094c37b3c3adae6556df580f0f72a12fead12",
+    "source_file_count": 35,
+    "committed_bytes_verified": true,
+    "rule_evidence_sha256": {
+      "docs/evidence/t250-starter-reward-save-04.json": "5b2ab1911e4619aec3187aaee767fb0ce79f5b10fbe0178c2e1d3135bd25745e",
+      "docs/evidence/t120-merged-save.json": "7e920f0e7e11f0af8edb552117562ec10f1b3b810e073d577949bdfcacb8b822",
+      "docs/evidence/t128-split-save.json": "d93221afaea51773a5f1fc9fe668573d04aa133dabc2488eb960e51f7533b932"
+    }
+  },
+  "local_parser_failure": {
+    "error": "ValueError: Item bounds",
+    "source": "storage_save_model.item",
+    "rejected_field": "item serial > 0",
+    "actual_item_serials": [
+      "0",
+      "0"
+    ]
+  },
+  "corrected_rule": "unsigned64 item serial, zero and repeats allowed; unique storage/bag addresses",
+  "review_source_sha256": {
+    "tools/review_storage_stack_save.py": "589ef0dc958cab74251d33ad6d7a2079027b43925307701c1cfdbfe3d01e79bd",
+    "tools/storage_stack_save_model.py": "65f09f5d89477342787e0aba88cbca150e72a3039dc6402412dc97dfa8711efd"
+  },
+  "comparison": {
+    "state": "compared_fields_match",
+    "checks": {
+      "selected_store_8115": true,
+      "selected_bag_8115": true,
+      "stored_gold": true,
+      "capacity_state": true,
+      "role_gp": true
+    },
+    "persistence": "partial_field_observation",
+    "shared_account_warehouse": true,
+    "character": {
+      "name": "1707120702",
+      "slot": 2,
+      "type": 0,
+      "serial": "7716523971272904706",
+      "gold": 9000
+    },
+    "store": {
+      "stored_gold": 4200000000,
+      "store_state": 5,
+      "last_store_time": {
+        "is_null": false,
+        "unix_seconds": 1796665079
+      }
+    },
+    "items": [
+      {
+        "serial": "0",
+        "slot": 0,
+        "item": 8115,
+        "count": 2,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0,
+        "last_check_time": {
+          "is_null": false,
+          "unix_seconds": 1796664486
+        }
+      }
+    ],
+    "selected_inventory": [
+      {
+        "serial": "0",
+        "slot": 2,
+        "item": 8115,
+        "count": 8,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0,
+        "socket_type": 0
+      }
+    ],
+    "counts": {
+      "store": 1,
+      "items": 1,
+      "bag": 1
+    },
+    "diagnostics": {
+      "cross_domain_duplicate_serials": [
+        "0"
+      ],
+      "serial_overlap_requires_explanation": false,
+      "item_serial_zero_or_repeated_allowed": true
+    },
+    "limits": {
+      "planned_post_deposit_state": true,
+      "execution_or_t503_success_verified": false,
+      "normal_logout_verified": false,
+      "pet_storage_sql_verified": false,
+      "other_inventory_sql_verified": false,
+      "serials_observed_not_pinned": true,
+      "split_stack_serial_rule_verified": false,
+      "timestamps_observed_not_compared": true,
+      "transaction_atomicity_verified": false,
+      "crash_durability_verified": false,
+      "save_queue_barrier_verified": false
+    }
+  },
+  "selected_fields_match": true,
+  "review_complete": true,
+  "new_sql_queries": 0,
+  "network_access": false,
+  "credentials_loaded": false,
+  "registry_access": false,
+  "game_actions": false,
+  "persistence": "partial_field_observation",
+  "limits": [
+    "Independent offline review of a fixed failed T507 report; original status remains failed and inspection_complete false.",
+    "No new SQL or game action, credential/registry read, live HTTP sample, login or process access.",
+    "Normal console logout and eleven complete SELECT frames are verified from the pinned original report.",
+    "Original source35 is checked against Git dcddec52, not against the later current checkout.",
+    "Original source/offline/registry guards cover 23 samples; no post-logout guard exists after the local parse failure.",
+    "Ordinary item serial0 and repeated item serials are established by T113/T120/T250; addresses remain unique.",
+    "Cross-domain serial equality is observed, not an identity proof or corruption assertion; no general split serial rule is proved.",
+    "Original driver LIMITS said overlap requires serial review; this separate review applies the corrected evidence-backed item rule.",
+    "Only selected bag2/store0 fields, state5, GP9000 and stored gold4200000000 match; serials/timestamps stay observed.",
+    "No full inventory/pet save, transaction atomicity, crash durability or save-queue barrier proof."
+  ],
+  "reviewed_utc": "2026-12-07T17:55:54.592585+00:00"
+}

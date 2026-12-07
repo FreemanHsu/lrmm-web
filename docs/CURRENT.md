@@ -1,45 +1,45 @@
 # 当前持续任务
 
-完整复现1707原客户端，交付长期可用猎人MM网页客户端。整体未完成、不报整体百分比。[功能矩阵](FEATURES.md)、[公共契约](CONTRACTS.md)、[进展](PROGRESS.md)。本阶段历史见[tasks/T488-498-current-history.md](tasks/T488-498-current-history.md)。
+完整复现1707原客户端，交付长期可用猎人MM网页客户端。整体未完成，不报整体百分比。[功能矩阵](FEATURES.md)、[公共契约](CONTRACTS.md)、[进展](PROGRESS.md)。此前阶段事实/过程见tasks/T488-498-current-history.md及tasks/T507-510-current-history.md；以本文件与新证据为当前状态。
 
-## 运行与授权
+## 运行、授权与操作权
 
-主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client，main143063a保留，无远程；实际HEAD以Git为准。root唯一实服/API/SQL/进程/缓存操作者。全部测试服虚拟资产已授权，不逐项审批；不现实付费、不删/重置存档、不写DB/服务端规则/GM、不影响无关用户、不公开服务。
+主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client；main143063a保留，无远程，实际HEAD以Git为准。root唯一实服/API/SQL/进程/缓存执行者。全部测试服虚拟资产已授权，不逐项审批；仍不现实付费、不删/重置存档、不写DB/服务端规则/GM、不影响无关用户、不公开服务。每里程碑清理已停用、验收、集成并归档的任务树/分支，核完整binary patch等价与所有独有成果，保留main/主集成/活跃/待验。
 
-当前无网关或在线角色。旧自有68705已在核offline123/close122、cwd/98源码后停止，session3867退出143。T503随后唯一新deposit2恢复已执行成功，实际normalclose125/offline126/retry1/zone0；18800/34005/33286/33167/33168全空闲，registry126ready。最新完整terminal_state在docs/evidence/t503-stack-deposit-01/report.json；旧var/t503-offline-before.json仅123执行前状态，不用于下一轮。T503及T499 lease均released。T507最新console固定11SELECT已完整返回并正常logout，无SQL未决；原验证器拒绝物品serial0，纯离线修正复核中。下次Probe前仍复核实际端口/代数和完整source；不要沿旧工具session或历史位置直接操作。
+现在无网关或在线角色。旧自有网关68705已在offline123完整close122后停止；最新T508 wrapper session11631退出0、自有四forward释放。实际normalclose128（login/manager/zone）、offline129/retry1/zone_connections0，registry129ready，18800/34005/33286/33167/33168全空闲。T507/T508 lease均released。最新完整terminal_state为evidence/t508-stack-withdraw-01/report.json；旧var/t507、t508-offline-before只为126执行前状态，不用于下一次实服。启动新操作前仍核实际端口/代数/代码来源。
 
-## 本批验收
+最新SQL为T507 source dcddec52的11固定SELECT，一次fresh console全部返回并正常logout；无SQL未决。原正serial假设导致本地failed，原报告保留，修复后纯离线核对已匹配，没重复查询。SQL对应取回前bag8/store2，不能写成取回后新保存证明。
 
-- T48902 source19ef683：唯一新2500000GP扩容2887fc3a-a133-4823-87f2-820c6ee08e24，119 production F803old50单证切断→120完整66/8×67/68及新08为60/60，GP4171724835→4169224835，空库/存金42亿不变。旧receipt精确conflict/prior_session不补证，3.2秒晚timer无重发，F7 2open+1quote+1purchase/69×2。134源/current/Git主核，T498独立完整资产核对接受。证据evidence/t489-expansion-recovery-02及t489-root-verification-02、t498-expansion-actual-review。不是原请求confirmed、新SQL保存或崩溃原子性证明。
-- T493时效修正1c3cc476→65834a7，root39专项通过，T497独审接受；只允许已证ID/类型按实际时间上界递减，其他字段严格。01失败（零购买）保留。
-- T494 a54c8e2→46fdca6，当前固定8115八字段[8115,4,999,0,0,262,0,0]；三SELECT正常logout、32源/Git逐字一致、16新专项root通过，evidence/t494-storage-stack-profile-01及t494-root-verification。仅当前配置，不证明已加载进程或实际存取。
-- T495 9bc0c8c→6045fcf，数量编辑/无效反馈/取消零请求/确认一次、可信堆叠上限/目的槽及旧状态保护，root storage UI与play shell测试通过。T490纯模型、T496发送锁可信profile接线及Standalone实际dispatch集成测试已接通普通8115；T499正常实服数量存取已验，经济中断恢复及保存待验。
-- T483正常500000扩容/真实移动/硬刷新及T488所选保存state4已验收；此前T471/T474正常仓库/T477存入恢复/T482取回恢复继续复用，不重发旧经济操作。
+## 当前角色与资产
 
-## 最新资产
+- 1707120702 slot2：最新T508 epoch128，057/[75,91]、lv6、HP22/22、MP15、GP9000/free24/SP1、技能1lv1/已分4；12背包，无装备/出战宠，六口袋宠，无任务。bag2普通8115×10，bag3普通5904×1；bag0=8326时效10800、bag1=8593×99、4..11原5905..5910保持。完整原值见T508 late_timers_inert。最新共享仓库60/60、items/pets空、stored_gold4200000000。
+- arlen1707 slot0最后入图120，111/[144,127]、GP4169224835；20bag/11equip/8pets（3active）、18skills/SP90/任务169，仅已证时效及自然HPMP变化，装备11=9485 duration31880（历史120值）。没有后来主角登录，不能把坐标/时效当新观测；共享仓库以slot2当前结果为准。
+- 1707120701 slot1本批未操作，旧8115复活/806购买均已执行不重做。
 
-arlen1707 slot0：最新120，111/[144,127]、lv200、GP4169224835；20bag/11equip/8pets（3active5pocket）/18skills/SP90/任务169保持，仅已证时效按壁钟/在线递减及active自然HPMP。完整原值见T48902 late_timers_inert；装备11=9485 duration31880。当前账号共享仓库60/60，slot0=普通8115×2、宠物空，stored_gold4200000000（已由slot2 T503改变）；T507实际所选SQL已观察state5/GP9000/库金42亿及bag8/store2，原解析器serial0拒绝，离线复核待验。
+## 本里程碑实际结果与验收
 
-1707120702 slot2：最近T503 epoch125，057新66确认cell[75,91]、lv6、HP22/22、MP15、GP9000/free24/SP1；12背包，2=8115×8、3=5904×1，0=8326时效10800、1=8593×99、4..11各原5905..5910；无装备或出战宠、六口袋宠、无任务。T503新deposit2后共享库0=普通8115×2、bag2×8，总10，所有非目标资产保持。此后T507只读SQL已返回，尚无取回；不得误用T499空库/10作当前资产。1707120701 slot1本批未操作；旧806购买/8115复活已执行不重做。
+T499 sourcef35fd8b真实Chrome正常数量2存/3追加/1取/4全取、canvas真实75移动、非法输入/取消零请求、硬reload同连接零POST；246源/184Git/98loaded/76HTTP及五图根核，T502独审通过，close122/offline123。正常玩家入口证据继续复用，不重跑。
 
-## 下一完整功能与活跃任务
+T503 source085ebb1唯一新deposit2，124生产F805 store0×2单证cut→125新66/六67/68+08/detail核bag2×8/store0×2；完整其他资产一致、旧unconfirmed/prior_session不补ACK、3.2秒无重发、close125/offline126；126源根核，T506独审通过。证据t503-stack-deposit-01/t503-root-verification/t506-stack-cut-actual-review。
 
-T499 sourcef35fd8b真实正常Chrome headless：122完整入图，canvas一次新75至75,91，NPC84新08读60空库；四个新id deposit2/deposit3/withdraw1/withdraw4均F7+85+F8双证，bag2 10→8→5→6→10、store0 0→2→5→4→空。非法数量/取消零POST，硬刷新GET/SSE同连接无业务，normalclose122/offline123。246源/184Git/98loaded/76HTTP及五图根核，T502独立接受。evidence/t499-quantity-01、t499-root-verification、t502-quantity-actual-review。无SQL/经济中断/其他物品或NPC89实服声明。
+T507实际SQL source dcddec52：11完整结果、正常console logout，bag2×8/store0×2、两serial均0、state5/GP9000/库金42亿。原报告failed保留t507-stack-save-01；ae5d5e48→2600b05依据T113/T120/T250已证普通物品serial0/重复规则修复，42专项root通过。root独立纯离线重读35历史源/Git、11帧/查询SHA及23次guard匹配，t507-stack-save-offline-review与t507-root-offline-review除时间外相同，没新SQL。原失败后缺第24次logout后guard明确保留，root另核registry126未变/端口。只证明所选字段，不是全量/原子性。
 
-T503 source085ebb1唯一新request586a5d3b-a478-467c-8a91-4ef4c0908103：124 production F805 store0×2目的单证cut，bag2仍10；125新66/六67/68+明确08/detail为bag2×8/store0×2，总10。其他完整public逐字段保持，旧receipt精确unconfirmed/prior_session不补ACK，3.2秒晚timer不重发，F7=2open+1detail+1deposit，normalclose125/offline126。126源/current/Git、cut/events主核及T506独审接受，evidence/t503-stack-deposit-01、t503-root-verification、t506-stack-cut-actual-review。尚无所选SQL或取回恢复证明。
+T508源码a9b1cd2，新唯一6077280d-25f5-46e3-a43f-c1be31dc9601：127生产85合入bag2×10、库0×2尚未清除时cut→128完整66/六67/68+新08空库。旧receipt精确unconfirmed/prior_session/sourcefalse/desttrue不倒填，3.2秒晚timer无重发；F7=2open+1detail+1withdraw，69×2；close128/offline129。130源/current/Git与完整非目标public根核，t508-stack-withdraw-01/t508-root-verification。T510独立实际验收通过，完整public唯一变化为bag2.count8→10，raw67完全相同，无需宽限。仅新取回恢复，不声明旧ACK、取回后SQL、浏览器或崩溃原子性。
 
-T505 a5ab392→12fc504纯保存模型已集成，15专项root通过；固定11SELECT精确bag2×8/store0×2/state5/GP9000/库金42亿。跨域相同serial保留实值并requires_serial_review，不凭旧空库去重假设认定损坏。纯模型不是实际保存证据。
+T489扩容中断/T483正常扩容/T488所选保存/T471-T482普通5904正常、硬刷新、存取恢复证据继续复用。T504角色遮挡疑点已解释为原fade=false ob151按Y排序遮挡约92%，蓝发可见；不改原渲染，非Windows全视觉验收。
 
-活跃T507：树/Users/jun/.codex/worktrees/t507/lrmm-web，branchcodex/t507-stack-save-driver，base12fc504，仅三新执行器/test/task文件，复用单fresh console固定11SELECT，pin T503/report/rootproof、真实offline126/close125/retry1完整文件及只读registry126ready逐步SHA。root实际SQL前核端口/来源，文件/registry不是HTTP实时采样或自动锁；正常logout前provisional。已在dcddec52执行唯一11SELECT，正常logout。原报告failed保留evidence/t507-stack-save-01.json，root已核35源/current/Git、端口及registry126未变；T507补充离线修正不重跑查询。
+## 下一完整玩家功能与活跃任务
 
-待实服T508：树/Users/jun/.codex/worktrees/t508/lrmm-web，branchcodex/t508-stack-withdraw-recovery，同base，仅四新Probe/wrapper/test/task文件；准备唯一新withdraw2把store0×2合入bag2 8→10，85目的单证后cut，一次重入新空库/完整bag10、旧unconfirmed不补ACK并正常退出。**root必须在T507所选保存观察结束后才安排实际取回**，两项不并发。85dec87→b621e1d已审核集成，root35专项通过。尚无新取回。
+仓库金币存取。T509原契约56796d5→d768249、c7b09f6→64bd8fa已集成；29窗/3296bytes根核原文件一致。请求F7 0A action1/2；成功BE新携带+F8 0B01新库金；F805拒绝2/3/4/9复用物品子号，必须按唯一经济意图归属；双余额各4.2b。原MAX填源，确认只挡非正；网页金额1..4.2b，不以本地余额门禁替代原服务器拒绝。详见CONTRACTS末尾和T509。
 
-T504只读疑点已解：角色正常渲染，约92%被原fade=false的ob151小塔按Y排序遮挡，露出蓝色头发；不修改渲染或重建缓存。evidence/t504-avatar-occlusion-review.json。不是Windows同位置或全视觉验收。
+- T511：de5dfd1→ff1331d模型/codec/state已根审，45相关专项通过，未实服；/Users/jun/.codex/worktrees/t511/lrmm-web，codex/t511-storage-gold-model，basea9b1cd2；仅codec/state/纯双证模型及专项，已停工待金币接线验收。
+- T512：/Users/jun/.codex/worktrees/t512/lrmm-web，codex/t512-storage-gold-ui，同base；仅现有StorageUI/live-connection及JS专项，空金额/MAX/取消/确认/双余额与拒绝界面，离线实施中。
+- T513：/Users/jun/.codex/worktrees/t513/lrmm-web，codex/t513-storage-gold-session，baseff1331d；只新增金币协作mixin及专项，离线实施中。
+- root：负责金币公共路由/锁/状态接线、集成与完整实服正常/拒绝/恢复/保存验收。新增cap gold:true/max_gold4200000000；gold receipt含epoch/session_id/generation/npc_key/npc_resource/revision及CONTRACTS模型字段。现阶段无金币实服动作。
+- T510独立实际验收完成且已停工，无树。T507/T508/T509已停工，待本里程碑清理；T507仅var独有review已完整归档，不能遗失。
 
 ## 验证与清理
 
-默认source41ccbbd完整4095 Python/117.006s及全部默认Node/图标/地图轨迹通过，退出0、无生成资源跳过。首轮4094中14失败为旧扩容driver不必要的5904-only cap依赖，修正后63专项通过，原失败日志及SHA保留evidence/t496-default-regression.json。T499另17专项、T503另36专项、T505另15专项root通过，无重复全量回归。T500生产整合独审无阻断。T501玩家指南2743800→6710b5b已集成，root核链接与措辞。
+最近默认source41ccbbd：4095 Python及全部默认Node/图标/地图轨迹通过，退出0，无资源跳过；首次14项失败为旧扩容工具的无关5904-only cap假设，原失败日志保留并修复，63专项通过。其后仅新增工具/文档：T499另17、T503另36、T505原15、T507修复后42、T50835专项通过；不把新增专项冒充该默认批次。新生产金币接线后须相关回归及默认检查。
 
-本阶段已清理：T489/T493/T494/T495四树/分支/附件（evidence/t489-498-worktree-cleanup.json），T499/T501两树/分支/附件（evidence/t499-502-worktree-cleanup.json），均先核完整binary patch等价/无未保存独有成果并归档verified bundle。追加T503/T505两树/分支/附件亦清理（evidence/t503-506-worktree-cleanup.json）。现在保留main、主集成及活跃/待验T507/T508/T509；T504/T506只读无树且已停工。每里程碑持续同样规则，不删用户或待验收成果。历史过程见tasks/T488-498-current-history.md、各任务与PROGRESS，整体其它系统未完成不移出矩阵。
-
-T509仅离线金币契约，树/Users/jun/.codex/worktrees/t509/lrmm-web；已确认F7 0A action1存/2取、BE+F8 0B成功、4.2b双余额上限与F8 05拒绝复用。待有限报告交付后立即按完整存取入口实施，无实服权限。
+已安全清理T489/T493/T494/T495、T499/T501、T503/T505，均有对应cleanup evidence和verified bundle。本轮T507/T508/T509待T510验收后检查补丁等价/无未保存成果、归档bundle并清理。T511模型待整体验收、T512/T513活跃保留。整个客户端仍有大量FEATURES未完成，金币或仓库里程碑不代表整体交付。

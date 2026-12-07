@@ -16,12 +16,18 @@
 - preflight 对 source/HEAD/完整 offline126-close125-retry1/SHA、证据 pins、新输出路径及 timeout 做冻结校验；import/help/digest/preflight 不构造 Bridge、不联网。root lease/端口排他性是 root 的现场核查与 attestation，不是此 driver 自动取得的锁。
 - wrapper 只创建四条自己的 loopback SSH forward，冲突退出，仅清理其 ControlPath。最终 cleanup 限定自己保存的 client/connections/tasks，要求正常 close 和 offline 完整状态；无进程扫描、kill、SQL 或补偿经济操作。
 
-## 实际验收待项与声明边界
+## 实际验收结果与声明边界
 
-收到 root 的实际 report/cut/events 及来源核验后，再核单一新 UUID、85 cut 的双端原像、恢复完整 entry、空库与 bag2×10、全部 public/raw 字段、旧 receipt、完整发送预算、late timer 和正常关闭。静态源码与模拟专项不替代此证据。
+已收到并独立接受 source `a9b1cd2ab5ff2d733d1e83dbc6f5ca888c8d1513` 的唯一实际取回。离线断言核验详见 [t510-stack-withdraw-actual-review.json](../evidence/t510-stack-withdraw-actual-review.json)，无阻断。实际 report/cut/events 与原 var 三文件逐字一致、root proof 文件 SHA 一致；130 项源文件当前字节及该 Git 提交逐项一致，start/end 与 source digest、prior pins、原 offline 文件 SHA 均核过。
 
-即使实际通过，也仅证明这次普通8115取出合堆的目的端单证后恢复及当前资产；不证明旧请求 confirmed、SQL耐久、服务端崩溃原子性、浏览器操作或 Windows 视觉对照，不推广至其他物品/NPC。
+唯一新 UUID `6077280d-25f5-46e3-a43f-c1be31dc9601`：127 production85 在 bag2×8→10/store0仍×2 的目的单证处 cut，report 内 cut 与单独 cut 原件相等；128 自动重入一组完整66/六67/68，新的08明确空库及空明细。GP9000、库金42亿、容量60/60、全部非目标资产保持。T503 末态与本次127入图完整 public 逐字段相等；127→128 完整 public **唯一差异为 bag2.count 8→10**，所有实际宠物 raw67、record、来源字段亦完全相等，不需跨 entry 宽限。
+
+事件仅三个同 UUID operation 状态：pending双false→pending源false/目的true→unconfirmed；恢复、晚 timer、正常退出与最终 offline 的旧 receipt 精确为原 cut 加 unconfirmed/prior_session，不补 ACK、不继承 T503 请求。最终预算 open2/detail1/withdraw1、69×2；仅一次自动恢复，读结果顺序为 open/detail/open；晚 timer 前后完整资产/receipt相等，新08收到至offline间隔3261.94ms。正常 close128 完整三角色，offline129/retry1。root 报告 wrapper退出0、端口空闲/registry129；本审查没有重新采样现场。
+
+仅证明这次普通8115取出合堆的目的端单证后恢复及当前资产；不证明旧请求 confirmed、SQL耐久、服务端崩溃原子性、浏览器操作或 Windows 视觉对照，不推广至其他物品/NPC。cut 独立文件保存完整 inventory/storage，其瞬时完整 public 冻结依据已核来源的运行时 guard；前后完整 public 另有独立逐字段比较，不夸大为 cut 原件包含全部 public。
 
 ## 里程碑协作
 
 继续以玩家可操作入口、服务器权威结果及异常恢复闭环作为交付单位，复用可靠证据，不扩大低风险研究。T510 无子工作树、无本地任务分支、无仅存 var 的产物；root 在本里程碑验收、集成、停止使用及成果归档后，按已定规则清理符合条件的任务树/临时分支，保留活跃或待验成果、用户分支、主集成及 main。
+
+本审查已交付并停止，无未提交代码或其他独有未保存成果；仅 task 与实际复核 JSON 供 root 纳入统一提交和里程碑记录。

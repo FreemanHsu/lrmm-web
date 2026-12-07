@@ -1,0 +1,45 @@
+{
+  "status": "verified_single_quantity_withdraw_recovery",
+  "source_commit": "a9b1cd2ab5ff2d733d1e83dbc6f5ca888c8d1513",
+  "source_current_and_git_verified": true,
+  "source_count": 130,
+  "files_sha256": {
+    "report.json": "19dab6f2d6e1d9acaba937c036d03e9352a6fe005344fa28f0c03dc8e4a844fb",
+    "cut.json": "c1181d92608b15cc5881583401102557b1a3b9fb7e4c873d094d33036a15df61",
+    "events.ndjson": "520e70c50ca98eb22e6829af4d32cd89310ef7f0294b45b390234fdac6d9cf9a"
+  },
+  "request_id": "6077280d-25f5-46e3-a43f-c1be31dc9601",
+  "entry_epochs": [
+    127,
+    128
+  ],
+  "normal_close": {
+    "epoch": 128,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "offline_epoch": 129,
+  "registry_epoch": 129,
+  "bag2_8115": 10,
+  "store_items": {},
+  "total_8115": 10,
+  "gold": 9000,
+  "stored_gold": 4200000000,
+  "full_other_public_assets_match": true,
+  "old_receipt": "unconfirmed/prior_session",
+  "wrapper_exit_code": 0,
+  "ports_free": [
+    18800,
+    34005,
+    33286,
+    33167,
+    33168
+  ],
+  "limits": [
+    "No SQL after withdrawal, original ACK confirmation, browser or crash atomicity claim."
+  ]
+}

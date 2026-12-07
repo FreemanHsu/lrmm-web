@@ -421,3 +421,7 @@ T481独立审认可T477真实单次存入部分恢复，全public字段四阶段
 ### T507 所选存档实际观察及 T508 集成
 
 T507 dcddec52唯一fresh console完成11固定SELECT并正常logout。实际bag2普通8115×8、store0×2、两条serial均0，GP9000/库金4200000000/state5；原模型继承T475正serial假设而failed，原报告完整保留，35源/current/Git及registry126根核。依据既有T113/T120普通堆叠serial0规则离线修复，不重查或重发存入。T508 85dec87→b621e1d接入，root35专项通过，实际新withdraw2尚未执行。
+
+### T507 离线存档核对修复与 T508 真实合堆取回恢复
+
+T507原failed保留，以普通物品serial0/重复既有证据修复，42专项通过，根独立离线重读原11结果匹配；无新SQL。T508 a9b1cd2唯一新withdraw2实际通过127→128目的85单证后恢复、bag2×10/空库、旧unconfirmed不补ACK、完整其他资产不变及close128/offline129；130源/current/Git根核，T510独审中。Gold下一完整入口T511/T512按T509契约并行实施，无实服声明。
