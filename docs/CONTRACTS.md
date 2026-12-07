@@ -251,4 +251,10 @@ ina_enabled_projection.load_map_ina默认strict，仅name ob138且显式profile 
 
 ## 地图区域EE：T319已确认、生产尚未接入
 
-完整body为EE/mode:u8/count:u16le/4B×count(label,operation,value,opaque)。mode0/1 apply，2及其他native clear；op1属性写/清0（不还原原属性、不减旧附加计数），op2低3mask主byte计数增回绕/减0饱和；同label重叠矩形按顺序重复访问。同payload不同TCP事件仍各应用，只有同接收事件投影按context+rx序隔离。静态attr signed16>=101仅raw101..32767加计数，动态value为u8。原EE初始在69之后且空表不发，禁止加pre69 REQUIRED或假造完成marker；mode0也不重置。176客户端SCT初始标签0，不能因此假设无动态区域。T320复查指出EE handler仅构造54 00后调用451910，真实发送未证实，禁止据T319文字添加发包；析构/实际send对照正复核。NPC与EE共primary计数的新证据正在主审，不能假定独立OR。第二计数及完整NPC生命周期尚待；不能把研究子模型当完整移动网格。现MAX_FRAME5598限制完整入站body。原证据T317/T319，当前实现缺口保留。
+完整body为EE/mode:u8/count:u16le/4B×count(label,operation,value,opaque)。mode0/1 apply，2及其他native clear；op1属性写/清0（不还原原属性、不减旧附加计数），op2低3mask主byte计数增回绕/减0饱和；同label重叠矩形按顺序重复访问。同payload不同TCP事件仍各应用，只有同接收事件投影按context+rx序隔离。静态attr signed16>=101仅raw101..32767加计数，动态value为u8。原EE初始在69之后且空表不发，禁止加pre69 REQUIRED或假造完成marker；mode0也不重置。176客户端SCT初始标签0，不能因此假设无动态区域。T320主审确认EE handler构造54 00后调用451910只清局部长度，未入发送队列；调用者也不发送。禁止自动54。真实54 01另属6E有条件分支，完整状态机未验，不开放动作。NPC每次原placement调用对3×3、固定256边界增加同一primary三计数；EE减计数能消耗NPC/静态来源，不能用独立OR层代替。第二计数及完整NPC生命周期尚待；不能把研究子模型当完整移动网格。现MAX_FRAME5598限制完整入站body。原证据T317/T319，当前实现缺口保留。
+
+
+## T321 纯区域引擎（主审通过，未接会话）
+生产 gateway/map_regions.py 已集成569c3ee。parse_region_update严格完整bytes/4..5598/精确count，保留未知mode/op/opaque诊断；frozen输入重验。RegionGrid复制资源，x-major，原有序重复矩形逐格访问次数压缩，跨record保持顺序；apply先验证后原子提交，不做body去重。snapshot只含channel0/三个primary/原u16属性，无flags或导航结论。root29unit及最大包/65536格/255重叠精确比较通过；不是动态会话或实服碰撞验收。
+
+T320次计数按对应switch非0才in回绕/out减0；switch关掉不清残留次计数，再开启不扫描实体。查询primary OR secondary，switch本身不等于阻挡。kind3注册/坐标setter/逐帧/移除有独立out/in调用；NPC6A/6B等完整生命周期映射尚未闭合。后续收包适配必须按原实际调用顺序和context/rx一次应用；SSE仅替换当前投影，不枚举实体重新累加。原176 label0仅静态初始化事实，不代表完整碰撞或EE同步完成。

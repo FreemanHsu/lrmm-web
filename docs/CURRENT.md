@@ -4,7 +4,7 @@
 
 ## 代码、运行与单一操作权
 
-- 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，无remote/适用AGENTS。最新6b0f2e1（EE研究契约）、19ab720（实际交换SQL归档）、4ef010c（SQL工具冻结）、f571f87（尾部研究）、55f639e（实际重登归档）、ccb2f2c（恢复工具）、3fec7bd（五图Chrome验收）。未提交以Git当前事实为准，不覆盖。
+- 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，无remote/适用AGENTS。最新569c3ee（纯区域主计数引擎）、6b0f2e1（EE研究契约）、19ab720（实际交换SQL归档）、4ef010c（SQL工具冻结）、f571f87（尾部研究）、55f639e（实际重登归档）、ccb2f2c（恢复工具）、3fec7bd（五图Chrome验收）。未提交以Git当前事实为准，不覆盖。
 - 自有网关PID5061/父5054/session76513，cwd主库，loaded `ccb2f2c21d13cdfa33b93c6b254b965837dad84b`/64 gateway文件。SSH回环四端口PID5059；入口 http://127.0.0.1:18800 。旧PID83716/session46143已正常退出130、五端口释放后才新启动。
 - 最新实际状态：offline28/retry0/connectedfalse/readyfalse/worldnull，close27 complete ordered roles login+manager+zone。T308-02正常退出及T310前后20次采样/额外root GET均一致，evidence/t310-after-closed-01.json。无游戏或console会话；下次操作前重新GET，不把此坐标/epoch当永远有效。
 - root持唯一实服/SQL/console/进程/共享cache操作权，目前实际操作已结束。所有agent只有各自文件及离线权限。不得重跑T186创建、T193首次入图、T248奖励、T292空槽移动、T304交换、T312取消，或重复已完成T308-02/T310正常观察凑证据。
@@ -33,14 +33,14 @@
 - T315主库Chrome159.0.8154.58实际离线53正常world场景/70目标派发、68atlas像素/33普通case+15全canvas no-write、66响应、109输入/9源码稳定，4图目视。evidence/t315-map-initial-reference-root01/report.json SHAad1f88bef1687df4ed737c2e795d9b2770478929715903150efb02d9a65975c1。五图仅var/t307/preview，无Windows或实服入图验收。
 - T317原尾部研究：176=41有序矩形+背景0、412B精确EOF；全228：187精确、40opaque、070非布尔值2，全部2496矩形。root16unit及原源全扫同SHA，evidence/t317-root-original.json。原loader背景==1候选77图，不等同secondary。
 - T319：EE=mode:u8/count:u16/4B records；post69才发初始mode0，空表不发，不能加pre69 REQUIRED。176 SCT第六字段static_label0。计数回绕、减0、同label重叠重复、op1清0不恢复、signed16静态101..32767均有原字节。root5源/26窗/4常量复验，evidence/t319-root-original.json。
-- **T320正在更正T319文字：EE handler仅构造54 00后call451910，目前未证明send；禁止据此加自动发包。NPC与EE共primary计数新证据正在核验，不能用独立OR代替。** 纯EE研究模型不是完整碰撞引擎。
+- T320主审通过：EE handler局部54 00实际未入发送队列，T319错误文字已更正；NPC与EE共primary，次计数受switch控制但关闭不清残留。root18unit及4原源36新窗/3常量/20复用窗通过，evidence/t320-root-original.json。T321已集成569c3ee，root29unit/最大输入通过；两者均不是完整生产碰撞验收。
 - 本批最新默认 `sh scripts/test.sh` 已退出0：2636 Python/64.937秒+全部配置JS，无资源跳过，var/t307-319-integrated-default-01.log。不含后续T320–322未集成实现。相关纯模型/工具已独审，T310无mock当前冻结已实际通过。
 
 ## 活跃任务、归属和下一步
 
-- T320主库新research_region_collision_reaction工具/unit/fixture/task与var/t320；只调查NPC/主次计数、生命周期与54构造/真正send对照。无生产改动/实服权。
-- T321 worktree `/Users/jun/.codex/worktrees/t321-map-region-core/lrmm-web`，branch `codex/t321-map-region-core`，基线6b0f2e1，已附chat。仅新gateway/map_regions纯模块/unit/任务；严格EE解析/frozen结构，RegionGrid主计数/channel0/attrs，无flags/nav/NPC/会话/54。同body不同事件各作用，输入不可变、拒绝原子、MAX_FRAME5598；已批准按label逐格访问次数优化但跨record保持顺序。var不可入Git。
-- T322 worktree `/Users/jun/.codex/worktrees/t322-map176-regions/lrmm-web`，branch `codex/t322-map176-regions`，基线6b0f2e1，已附chat。固定176可选region metadata构建；独占新工具/build_world必要接线/unit/assets/任务，仅自身var，默认四图字节不变，不注册MAPS、不覆盖cache、不接gateway/UI。
+- T320已主审归档，agent停写；纯原机制研究，无实服操作。
+- T321已集成并主审，agent停写。worktree `/Users/jun/.codex/worktrees/t321-map-region-core/lrmm-web`，branch `codex/t321-map-region-core`，基线6b0f2e1，已附chat。仅新gateway/map_regions纯模块/unit/任务；严格EE解析/frozen结构，RegionGrid主计数/channel0/attrs，无flags/nav/NPC/会话/54。同body不同事件各作用，输入不可变、拒绝原子、MAX_FRAME5598；已批准按label逐格访问次数优化但跨record保持顺序。var不可入Git。
+- T322交付8a1fe01待root审查。worktree `/Users/jun/.codex/worktrees/t322-map176-regions/lrmm-web`，branch `codex/t322-map176-regions`，基线6b0f2e1，已附chat。固定176可选region metadata构建；独占新工具/build_world必要接线/unit/assets/任务，仅自身var，默认四图字节不变，不注册MAPS、不覆盖cache、不接gateway/UI。
 - root维护公共契约、审查/顺序集成、相关回归和真实操作。接受子任务前核原证据与代码；下一步将资源输入和区域引擎接入严格entry会话状态，再实现前端当前投影替换，原NPC计数及完整碰撞必须先闭合，不只解析原包就宣称地图支持。
 - D09复活精确FPU/舍入尚未闭合，T266只读tax100不等于精确报价或9F；召唤收回实服、技能、经济、任务、多人、全图/视觉/长时兼容等仍在总目标，不因受阻移除。历史已验切片见FEATURES/PROGRESS及evidence，不冒充当前重新实测。
 

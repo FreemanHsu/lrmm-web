@@ -1,0 +1,16 @@
+{
+  "scope": "T320 original static contract; no traffic, deployment or complete entity lifecycle claim",
+  "fixture_sha256": "c82a6b53d81e8a8c75cb28573ef26245779007d581f0041f2b28ca42b4856558",
+  "new_windows": 36,
+  "new_window_bytes": 4593,
+  "reused_windows": 20,
+  "ee_constructs_but_does_not_enqueue": "5400",
+  "actual_6e_send": "5401",
+  "npc_and_region_share_primary": true,
+  "originals_checked": {
+    "client": true,
+    "server": true,
+    "client_asm": true,
+    "server_asm": true
+  }
+}

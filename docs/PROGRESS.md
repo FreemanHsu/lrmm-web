@@ -287,3 +287,5 @@ T317有限尾部结构主审通过：root16unit与原EXE/反汇编/228图复跑�
 T310-01实际只读SQL通过，工具4ef010c/loaded ccb2f2c：九SELECT/20离线28-close27采样，内部serial7716366045677772801 order19→3、7716366045677772804 order3→19，其他347范围内选定值除两order外不变，表计数1/12/6/0/0一致，console正常退出。root320源/151Git blobs与结果独立核验。证据evidence/t310-pet-pocket-swap-save-01.json SHA5e02ab1f23900ff0c4c782bb3237f63215f9fb5a41dd9dfdeb0aeadf55e9e991，仅partial_field_observation；不证明原子、未选列或崩溃耐久。无需重复已完成路径。
 
 T319已主审：原1707 EE格式/初始post69发送路径/176 SCT标签0与精确计数、signed16边界确认；原5源26窗复验一致，evidence/t319-root-original.json。尚未接生产EE。T307–319本批默认2636Python/64.937秒和全部配置JS退出0，无资源跳过；T308-02与T310-01正常重登及选定SQL证据均已归档，真实操作结束。
+
+T320主审18unit及原4源36新窗/3常量/20复用窗通过，明确更正T319：EE构造5400后清局部长度，实际没有发送。NPC/区域共享主计数、次计数switch残留规则确认；证据evidence/t320-root-original.json。T321纯区域引擎已集成569c3ee、root29unit通过，尚未接会话/导航/实服。

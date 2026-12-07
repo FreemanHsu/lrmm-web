@@ -64,3 +64,6 @@ Python3.14.4，256×256、255个相同全图矩形、每包1398条/5596B；每�
 | var/t321/t317-unit-01.txt | `1268bf36b3eec1814afa921bf9e92407d8dce3440ba25d94f84a9c5ec4e25762` |
 | var/t321/protocol-unit-01.txt | `627b9d71055eacb02b169890ac78d3b17049ce92e25a5555c96e525be917bfdf` |
 | var/t321/performance-01.json | `ac12566cb5b8c52f5e92faddc89c7004e289c096574b706ec08280bac6eb40cc` |
+
+## 主 agent 验收
+主库集成569c3ee（子提交dd6aff4）；root逐读生产代码并独立29unit/0.344秒通过，var/t321-root-unit-01.log。部分状态引擎已验收，不是完整客户端碰撞功能；T320已确认EE局部5400不发送，不增加自动动作。
