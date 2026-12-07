@@ -12,10 +12,12 @@ from threading import RLock
 
 from durable_json_store import AtomicJSONStore
 from pet_view import PetView
-from starter_reward_snapshot import PROFILE, canonical_baseline, compare_postcondition
+from starter_reward_snapshot import (PROFILE, canonical_baseline, character_baseline,
+                                     compare_postcondition)
 
 
 SCHEMA = 'lrmm-starter-reward-journal-v1'
+CHARACTER_SCHEMA = 'lrmm-starter-reward-character-journal-v1'
 MAX_OPERATIONS = 256
 MAX_OBSERVATIONS = 256
 MAX_BYTES = 1024 * 1024
@@ -85,7 +87,7 @@ def _input_snapshot(normalized):
     return {key: normalized[key] for key in _SNAPSHOT_KEYS}
 
 
-def _intent(request, baseline, manifest):
+def _intent(request, baseline, manifest, *, baseline_factory=canonical_baseline):
     _bounded([request, baseline, manifest])
     _keys(request, ('request_id', 'epoch', 'entry_generation', 'npc', 'menu_revision', 'choice'))
     _request_id(request['request_id'])
@@ -105,7 +107,7 @@ def _intent(request, baseline, manifest):
     if type(baseline) is not dict or 'snapshot' not in baseline:
         raise ValueError('Complete canonical baseline required')
     source = _input_snapshot(baseline['snapshot'])
-    if _canonical(canonical_baseline(source)) != _canonical(baseline):
+    if _canonical(baseline_factory(source)) != _canonical(baseline):
         raise ValueError('Invalid full baseline evidence')
     # Public comparison re-derives the entire manifest and validates the entire
     # baseline, including nested evidence/digests; the result here is incomplete
@@ -160,10 +162,33 @@ def _event(event):
 
 
 def _validate(value):
+    # Legacy callers intentionally accept only the original profile schema.
+    return _validate_journal(value)
+
+
+def _identity(value):
     _bounded(value)
-    _keys(value, ('schema', 'profile', 'revision', 'epoch_high_water', 'tombstone', 'operations'))
-    if value['schema'] != SCHEMA or value['profile'] != PROFILE:
+    _keys(value, ('slot', 'name', 'type'))
+    _uint(value['slot'], 2)
+    _uint(value['type'], 255)
+    if type(value['name']) is not str or not 1 <= len(value['name']) <= 24:
+        raise ValueError('Invalid selected character name')
+    return deepcopy(value)
+
+
+def _validate_character(value, identity):
+    return _validate_journal(value, selected_identity=_identity(identity))
+
+
+def _validate_journal(value, *, selected_identity=None):
+    _bounded(value)
+    fields = ('schema', 'profile', 'revision', 'epoch_high_water', 'tombstone', 'operations')
+    _keys(value, fields if selected_identity is None else fields + ('identity',))
+    schema = SCHEMA if selected_identity is None else CHARACTER_SCHEMA
+    if value['schema'] != schema or value['profile'] != PROFILE:
         raise ValueError('Unsupported starter reward journal schema/profile')
+    if selected_identity is not None and _identity(value['identity']) != selected_identity:
+        raise ValueError('Character journal identity mismatch')
     _uint(value['revision'])
     _uint(value['epoch_high_water'])
     operations = value['operations']
@@ -173,7 +198,11 @@ def _validate(value):
     for operation in operations:
         _keys(operation, ('request', 'baseline', 'manifest', 'revision', 'delivery',
                           'source', 'postcondition', 'persistence'))
-        request, baseline, manifest = _intent(operation['request'], operation['baseline'], operation['manifest'])
+        request, baseline, manifest = _intent(
+            operation['request'], operation['baseline'], operation['manifest'],
+            baseline_factory=canonical_baseline if selected_identity is None else character_baseline)
+        if selected_identity is not None and baseline['snapshot']['identity'] != selected_identity:
+            raise ValueError('Character baseline identity mismatch')
         identity = request['request_id']
         if identity in seen:
             raise ValueError('Duplicate stored starter request ID')
@@ -228,7 +257,10 @@ def _validate(value):
                 continue
             if type(result) is not dict or 'snapshot' not in result:
                 raise ValueError('Invalid postcondition evidence')
-            expected = compare_postcondition(baseline, _input_snapshot(result['snapshot']), manifest, stage)
+            source_snapshot = _input_snapshot(result['snapshot'])
+            if selected_identity is not None and source_snapshot['identity'] != selected_identity:
+                raise ValueError('Character postcondition identity mismatch')
+            expected = compare_postcondition(baseline, source_snapshot, manifest, stage)
             if expected['state'] == 'incomplete' or _canonical(result) != _canonical(expected):
                 raise ValueError('Postcondition does not match complete recomputed evidence')
             if result['snapshot']['epoch'] > value['epoch_high_water']:
@@ -258,15 +290,31 @@ class StarterRewardJournal:
     retry. Startup errors propagate rather than treating corrupt data as empty.
     """
     def __init__(self, path):
+        empty = dict(schema=SCHEMA, profile=PROFILE, revision=0,
+                     epoch_high_water=0, tombstone=None, operations=[])
+        self._initialize(path, _validate, empty)
+
+    def _initialize(self, path, validator, empty, *, create=None):
         self._lock = RLock()
-        self._store = AtomicJSONStore(path, _validate, max_bytes=MAX_BYTES)
+        self._store = AtomicJSONStore(path, validator, max_bytes=MAX_BYTES)
         self._data = self._store.value
+        if create is True and self._data is not None:
+            raise ValueError('Character journal already exists')
         if self._data is None:
-            self._data = dict(schema=SCHEMA, profile=PROFILE, revision=0,
-                              epoch_high_water=0, tombstone=None, operations=[])
+            if create is False:
+                raise ValueError('Character journal is missing; explicit initialization required')
+            if create is True:
+                self._store.write(empty)
+            self._data = deepcopy(empty)
         self._loaded = {op['request']['request_id'] for op in self._data['operations']}
         self._faulted = False
         self._uncertain_mark = None
+
+    def _intent(self, request, baseline, manifest):
+        return _intent(request, baseline, manifest)
+
+    def _check_snapshot_identity(self, snapshot):
+        pass
 
     @property
     def faulted(self):
@@ -354,7 +402,7 @@ class StarterRewardJournal:
 
     def state(self):
         with self._lock:
-            return dict(schema=SCHEMA, profile=PROFILE, revision=self._data['revision'],
+            return dict(schema=self._data['schema'], profile=PROFILE, revision=self._data['revision'],
                         epoch_high_water=self._data['epoch_high_water'], storage_fault=self.faulted,
                         tombstone=self._data['tombstone'],
                         uncertain_mark=self._uncertain_mark,
@@ -376,7 +424,7 @@ class StarterRewardJournal:
 
     def prepare(self, request, baseline, manifest):
         with self._lock:
-            request, baseline, manifest = _intent(request, baseline, manifest)
+            request, baseline, manifest = self._intent(request, baseline, manifest)
             for previous in self._data['operations']:
                 if previous['request']['request_id'] == request['request_id']:
                     if any(_canonical(previous[key]) != _canonical(value) for key, value in
@@ -484,6 +532,7 @@ class StarterRewardJournal:
                 raise ValueError('Seal the old source before comparing a new entry')
             if operation['postcondition'][stage] is not None:
                 raise ValueError('First complete postcondition cannot be overwritten')
+            self._check_snapshot_identity(snapshot)
             result = compare_postcondition(operation['baseline'], snapshot, operation['manifest'], stage)
             if result['state'] == 'incomplete':
                 return dict(receipt=self.get(request_id), comparison=result, recorded=False)
@@ -500,3 +549,37 @@ class StarterRewardJournal:
             self._find(request_id, data)['postcondition'][stage] = result
             self._commit(data, request_id)
             return dict(receipt=self.get(request_id), comparison=deepcopy(result), recorded=True)
+
+
+class CharacterStarterRewardJournal(StarterRewardJournal):
+    """An explicitly initialized journal bound to one trusted selected identity.
+
+    Missing files never imply a fresh grant. The host must preserve the legacy
+    identity's original journal and persist its namespace registration itself.
+    """
+    def __init__(self, path, identity, *, create=False):
+        if type(create) is not bool:
+            raise ValueError('Character journal create requires an exact boolean')
+        self._identity = _identity(identity)
+        empty = dict(schema=CHARACTER_SCHEMA, profile=PROFILE, identity=self.identity,
+                     revision=0, epoch_high_water=0, tombstone=None, operations=[])
+        self._initialize(path, lambda value: _validate_character(value, self._identity),
+                         empty, create=create)
+
+    @property
+    def identity(self):
+        return deepcopy(self._identity)
+
+    def _check_snapshot_identity(self, snapshot):
+        if type(snapshot) is not dict or _identity(snapshot.get('identity')) != self._identity:
+            raise ValueError('Character snapshot identity mismatch')
+
+    def _intent(self, request, baseline, manifest):
+        result = _intent(request, baseline, manifest, baseline_factory=character_baseline)
+        self._check_snapshot_identity(result[1]['snapshot'])
+        return result
+
+    def state(self):
+        result = super().state()
+        result['identity'] = self.identity
+        return result

@@ -325,13 +325,39 @@ def canonical_baseline(snapshot):
                         identity_scope='single_deployment_selected_slot_name_type_no_wire_serial'))
 
 
+def character_baseline(snapshot):
+    """Complete empty map130 assets for the selected deployment character.
+
+    Existing GP/SP are preserved, not part of the reward or reset to zero.
+    The owner, not this pure snapshot, authenticates the selected identity.
+    """
+    normalized = normalize_snapshot(snapshot)
+    world = normalized['world']
+    if not normalized['complete']:
+        raise ValueError('Character baseline requires all current complete barriers')
+    if world['map'] != '130':
+        raise ValueError('Character baseline requires map130')
+    if (world['inventory']['pocket'] or world['inventory']['equipment'] or world['pets']
+            or world['skills'] or world['quests'] or world['player']['nickname'] != 0):
+        raise ValueError('Character baseline requires empty assets, quests and title')
+    return _sealed(dict(schema='lrmm-starter-character-baseline-v1', profile=PROFILE,
+                        snapshot=normalized,
+                        identity_scope='single_deployment_selected_slot_name_type_no_wire_serial'))
+
+
 def _baseline(value):
     _json_bound(value)
     _keys(value, ('schema', 'profile', 'snapshot', 'identity_scope', 'digest'), 'baseline')
     source = value['snapshot']
     if type(source) is not dict or not _INPUT_KEYS <= set(source):
         raise ValueError('Invalid baseline snapshot')
-    expected = canonical_baseline({key: source[key] for key in _INPUT_KEYS})
+    if value['schema'] == 'lrmm-starter-baseline-v1':
+        factory = canonical_baseline
+    elif value['schema'] == 'lrmm-starter-character-baseline-v1':
+        factory = character_baseline
+    else:
+        raise ValueError('Unsupported starter baseline schema')
+    expected = factory({key: source[key] for key in _INPUT_KEYS})
     if _canonical(value) != _canonical(expected):
         raise ValueError('Baseline does not match canonical evidence/digest')
     return expected
@@ -412,9 +438,10 @@ def compare_postcondition(baseline, snapshot, manifest, stage):
         historical_bounds={'x': [88, 94], 'y': [107, 113]},
         within_historical_bounds=88 <= x <= 94 and 107 <= y <= 113,
         status='historical_reference_only_not_current_rule_or_layer_ack'))
-    for field, target in (('nickname', 1), ('gold', 0)):
+    before_world = before['snapshot']['world']
+    for field, target in (('nickname', 1), ('gold', before_world['player']['gold'])):
         check(f'player.{field}', target, world['player'][field])
-    for field, target in (('skills', []), ('skill_points', 0)):
+    for field, target in (('skills', []), ('skill_points', before_world['skill_points'])):
         check(field, target, world[field])
     for key, row in world['inventory']['equipment'].items():
         check(f'inventory.equipment.{key}', None, row, 'unexpected_equipment')
