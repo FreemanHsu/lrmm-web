@@ -77,3 +77,6 @@ python3 -B -m unittest discover -s tests/unit -p test_protocol.py -v
 本测试适配器仅用于离线证明数据接口相容，未接生产收包、Standalone、SSE或网页。NPC贡献与完整placement生命周期、第二计数和开关、实体out/in、epoch/client/zone/world/entry/resource-generation身份、同接收事件去重及异步回放隔离均不在本次实现范围。现有NPC OR层不能直接与EE部分结果合成完整导航。EE无已证实结束marker，空表可不发；不能提高pre69 REQUIRED或凭static_label0/online/超时报告同步完成。
 
 未验证原Windows、浏览器像素/动态显示、真实EE消息、当前部署配置、176入图/移动、出口/arrival或任何资产结果。未重新读取原EXE/ELF验证T320机器字节；5400不发送的原机制结论复用已主审T320，邻接仅跑离线模型。完整1707复现目标仍需以上剩余工作。
+
+## 主 agent 验收
+主库集成2a566bc，root逐读独立literal oracle和actual source/baseline构建逻辑；在含T326的代码上独立4assets/25.516秒通过，171源与50输出指纹在evidence/t325-root-verification/integration.json。此时RegionGrid仍T321主计数版本；后续T323扩展必须保留这些原字段与原语前secondary0，并按已批准scope重新验证。原资源/合成EE明确区分，不称实服通过。

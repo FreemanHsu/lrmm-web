@@ -4,7 +4,7 @@
 
 ## 代码、运行与单一操作权
 
-- 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，无remote/适用AGENTS。最新714887f（176可选区域导出）、e741257（共享碰撞证据/EE更正）、569c3ee（纯区域主计数引擎）、6b0f2e1（EE研究契约）、19ab720（实际交换SQL归档）、4ef010c（SQL工具冻结）、f571f87（尾部研究）、55f639e（实际重登归档）、ccb2f2c（恢复工具）、3fec7bd（五图Chrome验收）。未提交以Git当前事实为准，不覆盖。
+- 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，无remote/适用AGENTS。最新c291836（NPC调用表）、82bff80（统一计数原语）、2a566bc（跨模块审查）、59c6ecd（四图区域导出）、714887f（176可选区域导出）、e741257（共享碰撞证据/EE更正）、569c3ee（纯区域主计数引擎）、6b0f2e1（EE研究契约）、19ab720（实际交换SQL归档）、4ef010c（SQL工具冻结）、f571f87（尾部研究）、55f639e（实际重登归档）、ccb2f2c（恢复工具）、3fec7bd（五图Chrome验收）。未提交以Git当前事实为准，不覆盖。
 - 自有网关PID5061/父5054/session76513，cwd主库，loaded `ccb2f2c21d13cdfa33b93c6b254b965837dad84b`/64 gateway文件。SSH回环四端口PID5059；入口 http://127.0.0.1:18800 。旧PID83716/session46143已正常退出130、五端口释放后才新启动。
 - 最新实际状态：offline28/retry0/connectedfalse/readyfalse/worldnull，close27 complete ordered roles login+manager+zone。T308-02正常退出及T310前后20次采样/额外root GET均一致，evidence/t310-after-closed-01.json。无游戏或console会话；下次操作前重新GET，不把此坐标/epoch当永远有效。
 - root持唯一实服/SQL/console/进程/共享cache操作权，目前实际操作已结束。所有agent只有各自文件及离线权限。不得重跑T186创建、T193首次入图、T248奖励、T292空槽移动、T304交换、T312取消，或重复已完成T308-02/T310正常观察凑证据。
@@ -35,6 +35,10 @@
 - T319：EE=mode:u8/count:u16/4B records；post69才发初始mode0，空表不发，不能加pre69 REQUIRED。176 SCT第六字段static_label0。计数回绕、减0、同label重叠重复、op1清0不恢复、signed16静态101..32767均有原字节。root5源/26窗/4常量复验，evidence/t319-root-original.json。
 - T320主审通过：EE handler局部54 00实际未入发送队列，T319错误文字已更正；NPC与EE共primary，次计数受switch控制但关闭不清残留。root18unit及4原源36新窗/3常量/20复用窗通过，evidence/t320-root-original.json。T321已集成569c3ee，root29unit/最大输入通过；两者均不是完整生产碰撞验收。
 - 本批最新默认 `sh scripts/test.sh` 已退出0：2691 Python/70.421秒+全部配置JS，无资源跳过，var/t320-322-integrated-default-01.log。覆盖T320–322；不含后续T323–326。相关纯模型/工具已独审，T310无mock当前冻结已实际通过。
+
+## 当前推进重心（用户侧聊追加指示）
+
+收束区域研究，优先完成现有四图接入、正常移动反馈和刷新/重连恢复。后续任务以可操作入口、服务器权威结果和相关异常闭环组织；已有可靠原证据复用，仅具体未知阻碍可玩闭环才继续深挖。减少低风险重复核验，经济/随机/恢复必要验证与资产保护保持。当前T323–327收尾后直接T328网关区域投影与T329前端导航接线，由root统一集成/正常实服移动及恢复验收。不重启已完成的奖励/购买/宠物交换/SQL验证。
 
 ## 活跃任务、归属和下一步
 

@@ -160,7 +160,8 @@ class RegionIntegrationReview(unittest.TestCase):
         expected = [[0, int(bool(f&1)), int(bool(f&2)), int(bool(f&4)) + int(101 <= a <= 32767), a]
                     for f, a, tile in self.raw_cells]
         self.assertEqual(snapshot_cells(state), expected)
-        self.assertEqual(state.scope, 'channel0_primary_counters_attributes_only')
+        self.assertEqual(state.scope, 'shared_primary_channel0_secondary_attributes_partial')
+        self.assertEqual(state.secondary_0, bytes(65536))
         self.assertIn('complete_collision', state.unimplemented)
         self.assertFalse(hasattr(state, 'flags'))
         # The original map has only attr0; nonzero signed/u16 boundaries need synthetic coverage.

@@ -107,3 +107,6 @@ python3 -B tools/research_npc_placement_events.py \
 | var/t324/original-review-02.json | `9b9af22126eb4f15434fbb9ba96727afb3294dd7e4a1ed0ed6214a24d2167c54` |
 
 有限提取记录在忽略的`var/t324/capture_evidence.py`，默认工具只stdout。交付本地提交后停写，待主agent独立审查；不修改旧T022/T026/T320原报告来覆盖历史结论。
+
+## 主 agent 验收
+root审读调用表/虚槽/字节核验器，独立23unit/0.010秒及原双源41窗口6825B/273直接边核验通过，集成c291836。归档evidence/t324-root-original.json，SHA9b9af22126eb4f15434fbb9ba96727afb3294dd7e4a1ed0ed6214a24d2167c54。只接受正常kind5有限映射，不推原分配失败或所有实体。按用户追加指示收束本研究，直接用于四图接收适配。

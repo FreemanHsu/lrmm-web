@@ -265,3 +265,15 @@ build_world.build(region_profile=None)默认无新读取/字段。唯一xmp176-r
 
 
 T326新可选profile registered-map-regions-static-label-v1仅现有四图057/111/112/130，独立固定manifest SHA核完整XMP/SCT行。区域数5/3/8/6，static_label均0，原顺序/重复保留。057背景位置byte9只记录；108B opaque suffix以hex/SHA保留，report unparsed_tail_bytes=108；其它三图0。默认与旧176 profile产物严格不变，未改共享cache/导航。新profile与INA/reference混用拒绝，不把未知tail或源版本放宽接纳。
+
+
+## T328/T329 现有四图可玩接线合同（root批准，实施中）
+当前交付为四图区域/NPC阻挡→正常点击移动反馈→刷新/重连替换，直接复用T320–326证据。gateway/standalone.py和新map_collision模块由T328独占；web/navigation.js、live-connection.js、world-player.js及新辅助脚本由T329独占；root负责build_preview正常生成入口、默认脚本登记、集成/缓存/实服。不要新增研究切片，遇确切阻断立即报root。
+
+公开`world.map_collision`及SSE `type=map_collision, collision=<完整projection>`，projection精确核心字段：schema=1、status='active'、map(三位str)、epoch(int)、entry_generation(int)、revision(int，从0开始)、profile='registered-map-regions-static-label-v1'、map_sha256(原XMP源SHA)、width=height=256、flags_b64(当前三primary非0映射低1/2/4，保留原高位)、metadata_b64(当前raw u16le属性)、initial_list_observed(bool，仅本entry实际mode0 EE)、complete=false、scope='static_regions_and_observed_npc_primary'。revision每个已接纳EE或6A kind5实际placement推进；不按payload去重、不按NPC中心去重。SSE/GET均完整当前投影，浏览器仅替换，不重放计数。缺少可选metadata可保持旧路径，公开status='unavailable'/reason='region_assets_missing'，不得标complete；存在但损坏/不匹配的metadata严格拒绝，不能静默退旧。仅本批四图，所有原static_label0，尚未接其它实体的次计数。
+
+66当前entry创建后同步加载/核缓存的metadata、尺寸/源指纹和原flags/attrs，先建立计数网格再接后续NPC/EE；不等69后倒放中心集合。现entry身份epoch/client/zone/world/entry_generation绑定；失效旧回调/旧源不改新网格。每次实际收包递增序列，重复投影同序拒绝，两个相同真实body不同序各作用。EE严格parse后提交，只记录合法完整消息；不加REQUIRED/pre69门槛、不假造空表完成、不自动5400/5401。unknownmode/op/opaque保留有限诊断。实际mode0未出现时initial_list_observed=false并不阻止现有正常入图。未来完整同步及其它实体保留范围，不谎称complete。
+
+NPC kind5：6A消费至少16B，合法正常包每次一次shared placement；6B更新可见对象不增加；6D移除不减少；6C/6E/78原路径忽略kind5状态/坐标/计数。这里只先补明确缺失byte的严格下限，不以研究合成exact16冒充native尾部拒绝语义。所有已验普通NPC对话/接近/旧角色流程仍回归。active projection时self.flags及浏览器导航都来自同一当前投影，旧npc_blocks不得再OR覆盖；对旧cache仅兼容现有有限旧路径，明确unavailable。位置/移动确认仍来自真实服务器；受阻不造移动成功、不自动切图或重发动作。pending移动遇投影换代须检查当前身份/路径，不能发送旧检查的计划。
+
+浏览器按当前epoch/map/entry_generation/profile/map_sha256和递增revision拒绝旧/错资源结果；strict base64长度/整数/固定scope检查先于导航/metadata任何写入。刷新或SSE恢复取最新快照替换，重复事件不累计；切图/退出清身份。现有cache缺metadata走旧兼容，错误projection不能默默忽略后继续假定可用。正常操作界面给出可理解的受阻/未同步反馈，不暴露原计数调试细节。没有新增发包或玩法。

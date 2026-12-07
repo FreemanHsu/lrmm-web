@@ -91,3 +91,6 @@ python3 -B -m unittest discover -s tests/unit -p test_region_collision_reaction.
 | var/t323/unit-01.txt | `0bcbe1efc10d613816d1dfd869ce779dedff23cd587b6415d3f17ed7e9c8e65b` |
 | var/t323/t321-unit-01.txt | `b5206f6534e1c6310187b997f576d6d5397b748df2b0a330c8424878583a3368` |
 | var/t323/t320-unit-01.txt | `2db9b7db43c4e94a3381bc8a62fa86ee75151ade9ef4220b9c478e87e5a893e5` |
+
+## 主 agent 验收
+root逐读生产改动，独立21unit/1.804秒通过，已集成82bff80。T325跨模块测试scope按已批准扩展更新，同时新增原语前secondary_0全65536格零值断言，原主计数/属性oracle不变。原语未接导航不作可玩验收；下一步直接现有四图接线。
