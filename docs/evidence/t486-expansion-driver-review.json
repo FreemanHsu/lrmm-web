@@ -1,0 +1,20 @@
+{
+  "task": "T486",
+  "source_commit": "3d942a6b05ad9529862a9e511a1fbb362fcb57ce",
+  "integrated_commit": "5977de7",
+  "review": "passed_no_blocker",
+  "offline_checks": "20 independent no-write checks; root all22 passed",
+  "verified": [
+    "fresh slot0 complete8pets and protected current roster",
+    "normal canvas full actors matches production history algorithm; changed actors require fresh75 target/generation",
+    "one500000GP purchase, old40 F803 and exactBE, explicit08 new50",
+    "cancel and hardreload zeroPOST; unknown no resend; own-epoch boundedlogout",
+    "fresh_start actual offline112; source/Git/HTTP freeze"
+  ],
+  "qualification": "Already near NPC may use zero moves; movement and pet feedback acceptance limited to actual report.",
+  "not_tested": [
+    "actual browser and purchase",
+    "SQL durability",
+    "expansion disconnect recovery"
+  ]
+}

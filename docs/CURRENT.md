@@ -11,7 +11,7 @@
 
 ## 当前运行与单一操作权
 
-- 当前**无自有网关或在线角色**。root在实际GET确认offline106/close105后核PID44012/cwd/命令，SIGTERM仅终止自有空闲gateway，session14012退出143，自有四forward随脚本关闭。T477独占Probe随后结束，五端口18800/34005/33286/33167/33168均root复核无监听。
+- 自有普通网关已为T483启动：PID57817，session42991，cwd主库，loaded source5326b35，loopback18800及四个自有SSH forward。实际GET为offline112/retry0/world=null，fresh last_close=null/zone_connections0；尚未登录。
 - 最新真实T482终态**offline112，world=null/connected=false/ready=false**，normalclose111完整login/manager/zone；持久registry epoch112/ready已核，wrapper退出0。唯一游戏lease released：`var/t482-root-lease.json`。request532dc2ce-f98a-431b-ad0d-d17a1b4dec64旧receipt仍unconfirmed，当前资产已核，**不得重发**。
 - T47502单fresh console固定11SELECT正常logout已确认，SQL lease released；没有控制台操作未决。所选保存证据仅对应T477之前的bag3有5904、空仓库，不能当作当前留库状态的新SQL证据。
 - 不停止未知进程或争端口。下一Probe从最新offline112/close111开始须root核实际证明与持久epoch；恢复普通网页时按现有start.sh启动，不依赖原Windows客户端。
@@ -32,7 +32,7 @@
 - **T482真实单次取回恢复已主验、T485独立验收通过且树已清理**：树`/Users/jun/.codex/worktrees/t482/lrmm-web`、分支`codex/t482-storage-withdraw-recovery`，基线3212c0c；以当前库0普通5904×1为完整前像，独立新取回验证85目标单证后/F8来源清除前断线恢复。仅四个新driver/wrapper/test/task文件，无实服权。唯一新请求，不是补发存入或自动补偿；1a0b6f1→91f62d8，29专项及45相关离线通过，root复跑29通过，T484独立审查8项通过且无阻断。实际source44b812f，110真实85目标单证后cut，自动111新66/68与08空库、5904在背包3；125源/Git及完整public仅新增目标物品逐字段相等，旧404882a1-6245-45e8-8345-832d849229f5维持unconfirmed/prior_session，禁止重发；3.2秒复核通过，F7严格2open/1detail/1withdraw，normalclose111/offline112，wrapper退出0。evidence/t482-withdraw-01及t482-root-verification.json；没有SQL/浏览器/原子性声明。
 
 - **T483已集成、待审查后实服**：树`/Users/jun/.codex/worktrees/t483/lrmm-web`、分支`codex/t483-storage-expansion-live`，基线f749aa6；只做正常Chrome扩容验证driver/test/task，不改production或实服。准备arlen1707 slot0现有GP足够时，在map111动态NPC89报价state3/500000GP、预览取消零发、唯一扩容F803旧40+BE扣款、显式新08读50/50、刷新/退出。专用slot2 GP9000不足，全部测试服资产使用授权仍有效。当前主角色位置/资产以未来fresh入图为准，不能沿历史猜测；此时尚无扩容请求，与T482实服严格顺序。
-- root负责T477集成/证据/实服顺序；当前仓库所选保存已通过，继续未决恢复，然后进入下一可玩完整功能。购买扩容、其他物品/堆叠、宠物/金币仓库及完整功能矩阵范围仍待，不能随本次代码清理标完成功能。
+- root负责实服顺序；当前仓库所选保存已通过，继续未决恢复，然后进入下一可玩完整功能。购买扩容、其他物品/堆叠、宠物/金币仓库及完整功能矩阵范围仍待，不能随本次代码清理标完成功能。
 
 ## 本里程碑清理
 
@@ -52,4 +52,4 @@ T477实际结果及单一操作权见上方；历史执行前安排由Git保存�
 
 root补正常仓库报价的金币不足文字：显示尚缺多少GP，保留原服务器报价/原购买门禁与零请求行为；已有storage UI回归通过。未据此声称真实扩容或服务器拒绝已验收。
 
-T482里程碑清理：1树/分支/附件已移除，1a0b6f1→91f62d8完整binary补丁等价、无独有产物、bundle已验证归档，evidence/t482-worktree-cleanup.json；保留main、当前主集成及待实服T483。T483 3d942a6→5977de7，root复跑22专项通过，T486只读审查进行中。
+T482里程碑清理：1树/分支/附件已移除，1a0b6f1→91f62d8完整binary补丁等价、无独有产物、bundle已验证归档，evidence/t482-worktree-cleanup.json；保留main、当前主集成及待实服T483。T483 3d942a6→5977de7，root复跑22专项通过，T486只读审查20项通过且无阻断，准备单次正常实服。
