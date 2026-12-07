@@ -84,6 +84,9 @@ class Host(OrdinaryPickupSession):
     def start_inventory_history(self, operation):
         self.history_started = operation
 
+    def remember_inventory_history(self, operation, result):
+        self.history_result = deepcopy(result)
+
     def finish_inventory(self, status):
         operation = self.inventory_intent
         if status in ('unconfirmed', 'conflict'):
@@ -339,6 +342,7 @@ class OrdinaryPickupSessionTests(unittest.IsolatedAsyncioTestCase):
         receipt = self.h.world['inventory_operation']
         self.assertEqual(receipt['status'], 'confirmed')
         self.assertTrue(receipt['recovery_required'])
+        self.assertTrue(self.h.history_result['recovery_required'])
         self.assertEqual(self.h.recoveries, 1)
 
     async def test_new_independent_asset_receipt_retires_terminal_even_if_pending_cleared(self):

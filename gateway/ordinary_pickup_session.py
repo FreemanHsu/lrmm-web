@@ -107,6 +107,7 @@ class OrdinaryPickupSession:
         elif watch is self._ordinary_pickup_watch and current is None:
             # Terminal late contradictions preserve status, expose recovery.
             result = pure.public()
+            self.remember_inventory_history(pure, result)
             self.inventory_requests[pure.request_id] = deepcopy(result)
             self.world['inventory_operation'] = deepcopy(result)
             self.emit('inventory_operation', operation=deepcopy(result))

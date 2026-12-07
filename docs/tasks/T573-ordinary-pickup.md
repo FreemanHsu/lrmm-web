@@ -33,7 +33,7 @@ root 接线清单：
 2. `observe_inventory()` 排除 `OrdinaryPickup`，避免套用其它模型的observe签名。`finish_inventory` 对本类的unconfirmed/conflict调用 `finish(status)`，任一terminal清理对应pickup_pending，并继续现有发布/历史流程。
 3. 在当前包完成真实权威归约后只调用一次 `observe_ordinary_pickup(body)`，随后 `check_ordinary_pickup_continuity()`；85永远先落world再观察，70已递增generation，71/77/87已按原路径移除drop。普通新请求不要再执行legacy普通86/71/77/他人87恢复分支；core路径保留。
 4. `submit_economic` 开始新普通背包/核心/药水/拆合意图时调用 `retire_ordinary_pickup_watch()`。独立经济域无需几十处新增hook：watch记录现有17类经济request cache的ID集合；出现新请求ID即退役，即便其确认包内已清pending也可识别。新entry与成功后的地面代次复用同样隔离旧watch。旧receipt仍保留。新增未来经济域应加入 `ASSET_REQUEST_CACHES` 或显式退役。
-5. InventoryHistory 扩展本类，继续原 `world.inventory_previous={original_epoch,prior_session:true,operation:receipt}`，不另造history。断线/转图仍由host先finish旧pending再换entry，新68绝不能倒填旧成功。
+5. InventoryHistory 扩展本类，继续原 `world.inventory_previous={original_epoch,prior_session:true,operation:receipt}`，不另造history；除unconfirmed/conflict外，普通旧terminal附带recovery_required也须保留。mixin晚到矛盾分支会调用原remember方法。断线/转图仍由host先finish旧pending再换entry，新68绝不能倒填旧成功。
 
 终态watch的范围是当前entry、尚未开始下一项已登记经济意图且目标未复用的收据窗口；其间迟到矛盾保留原status并恢复。不会让旧watch把新的合法购买/库存变化写回旧收据。纯watch恢复只关闭当前自有context。queued未写取消/guard拒绝统一unconfirmed+恢复，没有引入not_submitted语义；底层包数仍为0，不重试。
 
