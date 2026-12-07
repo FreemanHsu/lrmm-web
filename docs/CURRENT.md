@@ -30,8 +30,8 @@
 ## 活跃任务及下一步
 - T278已提交bb4e644并主审cherry-pick82572cd，root50会话定向与完整默认通过；独立worktree干净停写，无实服证据。T282已交b9b89bc并主审cherry-pick9d406b7，worktree干净停写；root离线Chrome7场景/53静态SHA通过，6图已归档，默认2239 Python（39.396秒）+全部配置JS通过无资源跳过。
 - T280已独立审查76043f3工具/通知并通过51 mocks/多份JS/额外fresh登录guard模拟；仅限离线，root已读完整报告，已停写。
-- T281全228 XMP引用扫描器已主审：22 unit及完整9,082,291B报告与agent SHA一致；107名字规则拒绝、72 secondary未解、2 INA/4 AN解析失败。无新增地图支持；tail未解析是该扫描器边界，复用T085已有arrival layer研究。
-- root：T266-03已通过正常只读服务，审查归档完成；T281全图引用与T282收回UI已有限验收，T285独审中；每次真实操作前重新核身份，失败不盲重发，不改原证据。新NPC实体仍须当次可见，119,108旧配置只作导航hint。
+- T281历史全228 XMP扫描保留；T283修107图名字规则、228图现在全部对象解析通过，原121图映射不变。T284识别4个marked AN；当前577容器边界通过/1缺失，2 INA失败/1缺失保留；73图/178组marked绘制未实现，72 secondary及tail扫描器边界保留。无新增图缓存或实服支持；复用T085已有arrival layer研究。
+- root：T266-03已通过正常只读服务，审查归档完成；T281全图引用与T282收回UI已有限验收，T285独审发现终态已达但HTTP未结仍锁UI，root已修并独审7/7通过；每次真实操作前重新核身份，失败不盲重发，不改原证据。新NPC实体仍须当次可见，119,108旧配置只作导航hint。
 - T275工作树codex/t275-open-pet-slots已干净停写，d313222已cherry-pick；不删旧分支/工作树。T270正式纯模块已支持0..3，API/UI已离线验，真实收回仍未验。FPU缺口单独保留，不阻断其它玩法开发。
 
 ## 授权与保护
@@ -39,4 +39,4 @@
 
 最新T266-03工具/loaded8b7d068，277源/62gateway/2截图已root核验。fresh11→online12→offline13/close12，唯一9B/9C，NPC28税100，五POST、零move/9F/消费；12物品/6宠及原operation不变。evidence/t266-pet-revive-read-03/report.json SHA38f8b237a83566b4464a680aaae0ab9b12a1e2522dc9460e5e9d68a8397ab1e6。只读正常子范围验收，不含真实拒绝/中断/复活/保存；零move不追认02失败根因。
 
-当前文件归属：T283 tools/build_world.py仅名字规则+新增研究/测试/fixture，T284新tools/an_container.py及marked AN研究/测试/fixture，T285仅新增收回review测试/任务单；root公共文档、audit映射适配、集成。三者无实服或共享缓存权；基线2e2c5d9/9d406b7，不同时改生产公共文件。
+T283/T284/T285已完成并停写，root已审集成准备提交；最新默认2271 Python（40.830秒）+全部配置JS通过，无资源跳过，var/t283-285-integrated-default-01.log。T283/284新全图报告SHA0c5ee1ddec02fdfcf25a6ffdf116225ed8f7163456f2cabb28d7e2b18defe44d，精选evidence/t283-284-map-reference-integration.json；T285真实离线Chrome七场景复验通过。下一步marked地图对象绘制、宠物管理真实闭环，不把当前容器识别当渲染完成。

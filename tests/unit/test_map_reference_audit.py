@@ -54,12 +54,14 @@ class MapReferenceAuditTest(unittest.TestCase):
         self.assertEqual([m['map_id'] for m in self.scan()['maps']], ['001', '999'])
         self.assertEqual(self.scan()['summary']['registered_maps'], [])
 
-    def test_ob_candidate_preserves_public_parser_failure(self):
-        self.write('map/001.xmp', fixture.xmp(b'ob001.XSR'))
+    def test_native_ob_mapping_resolves_decimal_resource(self):
+        self.write('map/001.xmp', fixture.xmp(b'ob00001.XSR'))
         m = self.scan()['maps'][0]
         self.assertEqual(m['status'], 'inventoried')
-        self.assertEqual(m['renderer_parser']['status'], 'parse_failure')
-        self.assertEqual(m['objects'][0]['mapping'], 'literal_ob_candidate_unverified')
+        self.assertEqual(m['renderer_parser']['status'], 'parsed')
+        self.assertEqual(m['objects'][0]['mapping'], 'native_type8_decimal_mapping')
+        self.assertEqual(m['objects'][0]['resource'], 'ob001')
+        self.assertEqual(m['objects'][0]['status'], 'references_in_bounds')
 
     def test_missing_dependencies_are_not_bounds_success(self):
         (self.root / 'objects/ob001.an').unlink()
@@ -150,6 +152,19 @@ class MapReferenceAuditTest(unittest.TestCase):
             for data in (raw + b'X', raw[:-1], struct.pack('<I', 0xffffffff)):
                 with self.assertRaises(AuditError):
                     container(data, kind)
+
+    def test_marked_container_bounds_do_not_imply_map_rendering_support(self):
+        payload = b'\0\0'
+        raw = struct.pack('<IHhhHHI', 1, 0x7531, -256, -128, 0, 0, len(payload)) + payload
+        self.write('objects/ob001.an', raw)
+        report = self.scan()
+        item = report['containers']['objects/ob001.an']
+        self.assertEqual(item['status'], 'container_valid')
+        self.assertEqual(item['renderer_profile'], 'marked_unimplemented')
+        self.assertEqual(item['frames'][0]['dimensions'], [0, 0])
+        self.assertFalse(item['frames'][0]['empty'])
+        self.assertIn('marked_an_rendering_unimplemented', report['resources']['ob001']['issues'])
+        self.assertEqual(report['summary']['offline_research_candidates'], [])
 
     def test_ground_frame_out_of_bounds(self):
         raw = bytearray(fixture.xmp())

@@ -14,8 +14,9 @@ from pathlib import Path
 import re
 import struct
 
-from build_world import MAPS, parse_map
+from build_world import MAPS, parse_map, xsr_resource
 from ina import parse_ina_bytes, resolve
+from an_container import ANContainerError, parse_an_container
 
 
 class AuditError(ValueError):
@@ -47,26 +48,27 @@ def digest(data):
 
 def container(data, kind):
     """Extract every AN/tile frame boundary without allocating decoded pixels."""
+    if kind == 'an':
+        try:
+            result = parse_an_container(data)
+        except ANContainerError as exc:
+            raise AuditError(str(exc)) from exc
+        for frame in result['frames']:
+            frame['empty'] = frame['kind'] == 'empty_marker'
+        result['renderer_profile'] = ('marked_unimplemented' if result['marked_seen'] else 'ordinary')
+        result['validation'] = 'container boundaries only; RLE/pixels not validated'
+        return result
+    if kind != 'tile':
+        raise AuditError('unknown container kind')
     r = Reader(data)
     count, = r.unpack('<I')
-    minimum = 2 if kind == 'an' else 4
-    if count > (len(data) - 4) // minimum:
+    if count > (len(data) - 4) // 4:
         raise AuditError('frame count exceeds remaining container bytes')
     frames = []
     for index in range(count):
         offset = r.pos
-        if kind == 'an':
-            if data[r.pos:r.pos + 2] == b'\x30\x75':
-                r.take(2)
-                frames.append(dict(index=index, offset=offset, empty=True))
-                continue
-            x, y, width, height, size = r.unpack('<hhHHI')
-            frame = dict(index=index, offset=offset, anchor=[x, y], dimensions=[width, height])
-        elif kind == 'tile':
-            size, = r.unpack('<I')
-            frame = dict(index=index, offset=offset)
-        else:
-            raise AuditError('unknown container kind')
+        size, = r.unpack('<I')
+        frame = dict(index=index, offset=offset)
         frame.update(payload_offset=r.pos, payload_bytes=size)
         r.take(size)
         frames.append(frame)
@@ -105,11 +107,11 @@ def xmp_envelope(data):
 def candidate(name):
     if name is None:
         return None, 'name_index_out_of_bounds'
-    match = re.fullmatch(r'(mo|ob)([0-9]+)\.xsr', name, re.IGNORECASE)
-    if not match:
+    try:
+        resource = xsr_resource(name)
+    except ValueError:
         return None, 'unsupported_resource_name'
-    return 'ob' + match[2].zfill(3), ('renderer_mo_mapping' if match[1].lower() == 'mo'
-                                    else 'literal_ob_candidate_unverified')
+    return resource, 'native_type8_decimal_mapping'
 
 
 class Auditor:
@@ -184,6 +186,8 @@ class Auditor:
                 continue
             layer_paths[layer] = f'objects/{an_name}.an'
             self.get_container(layer_paths[layer], 'an')
+            if self.containers[layer_paths[layer]].get('marked_seen'):
+                result['issues'].append('marked_an_rendering_unimplemented')
             if layer == 0 and an_name != name:
                 result['issues'].append('ina_name_differs_from_exporter_an')
         result['layer_an'] = layer_paths
@@ -337,12 +341,13 @@ class Auditor:
         summary['offline_research_candidates'] = sorted(candidates, key=lambda c: (c['objects'], c['map_id']))
         return dict(schema_version=1, scope='offline client resource inventory; not server activation, entry, collision inference, pixel, or runtime validation',
             limitations=['Registered export means MAPS membership; no generated cache validation.',
-                'ob*.XSR is an unverified literal basename candidate, not accepted renderer mapping.',
+                'mo/ob ASCII decimal .xsr names use the T283 reviewed native type-8 mapping; other spellings remain unsupported.',
                 'Secondary set and XMP tail semantics unresolved; zero issues is not rendering acceptance.',
                 'Every enabled INA layer/action/step/direction is resolved; disabled layers retained only in mechanism counts.',
                 'Out-of-bounds/resolve failures across all INA directions are not necessarily map initial-state failures; negative frames may be unverified sentinels.',
                 'Offline research candidates are ranked by object count; unresolved tails still block full mechanism acceptance.',
                 'AN/tile payloads checked for bounds, not RLE validity or pixel dimensions.',
+                'Marked AN containers are recognized, but the map renderer does not yet implement their RGB565 background-dependent writes.',
                 'Map object direction is the existing loader interpretation (zero). Animation playback/events/fade/dynamic collision not implemented here.'],
             summary=summary, maps=maps, resources=dict(sorted(self.resources.items())),
             containers=dict(sorted(self.containers.items())), files=dict(sorted(self.files.items())))

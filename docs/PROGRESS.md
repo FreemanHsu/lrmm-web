@@ -247,3 +247,5 @@ T266-03限定正常只读服务实服通过：root正常更新自有网关至8b7
 T281全228 XMP/138377对象引用清单已主审，22 unit与root全扫报告SHA e3ded8c33c3fcab703a11dcf9151b77120e5eeaa382512755b4c35015f359be2一致。107图被名字规则拒绝、72 secondary及资源异常保留；这不是新增地图支持。后续先闭合ob*.XSR原loader映射，并复用T085已有tail/layer研究。
 
 T282正常收回UI已主审集成9d406b7：首空槽仅预览，4字段意图，与召唤共锁，完整收据才确认。root实际离线Chrome7场景/53静态SHA及默认2239 Python（39.396秒）+全部JS通过，无资源跳过。evidence/t282-pet-recall-browser-root01；没有实际8C/存档证据。T283/284继续处理地图名字与marked AN共性缺口，T285独审收回。
+
+T283原loader名字→十进制→type8 ob%03d.ina已接公共parser，228图全对象解析通过、原121图引用不变。T284四AN证实marked格式，纯容器已接audit，577容器通过/1缺失；73图178组特殊绘制仍待。T285独审发现终态被未结束HTTP锁住，root修复且7回归/原UI通过，Chrome七场景复验通过。默认2271 Python（40.830秒）+全部JS通过，无资源跳过；未操作实服或改资源缓存。

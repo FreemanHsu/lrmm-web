@@ -6,6 +6,20 @@ from collections import Counter
 from ina import parse_ina, resolve
 
 
+def xsr_resource(name):
+    """Map the reviewed, NUL-fitting XMP name subset to native type-8 assets.
+
+    1707 0x431210 extracts decimal digits before the last dot; 0x431920
+    passes that integer to type 8, whose 0x45aed1 path uses ob%03d.ina.
+    Keep other native spellings/paths and unterminated 16-byte names unsupported.
+    See T283 for pinned code, constants, and server's table-skip behavior.
+    """
+    match = re.fullmatch(r'(?:mo|ob)([0-9]{1,9})\.xsr', name, re.IGNORECASE)
+    if not match:
+        raise ValueError(f'Unsupported resource name: {name}')
+    return f'ob{int(match[1]):03d}'
+
+
 def parse_map(data):
     header_flag, z1, z2, width, height, tile_set, second_set = struct.unpack_from('<B4I2H', data)
     if header_flag not in (0,3) or not (0 < width <= 256 and 0 < height <= 256) or width%2 or height%2:
@@ -23,11 +37,11 @@ def parse_map(data):
         if len(record) != 34: raise ValueError('Truncated object record')
         ref, = struct.unpack_from('<I', record, 5)
         if ref >= len(names): raise ValueError('Object resource reference outside table')
-        if not re.fullmatch(r'mo[0-9]+\.xsr',names[ref],re.IGNORECASE): raise ValueError(f'Unsupported resource name: {names[ref]}')
+        resource = xsr_resource(names[ref])
         x, y = struct.unpack_from('<ii', record, 11)
         # 0x450ec0 resets direction to zero; 0x44fee3 writes +0x44 (speed), not +0x46.
         action, step, speed = struct.unpack_from('<HHH', record, 19)
-        objects.append(dict(id=i, offset=p, resource='ob'+re.search(r'\d+', names[ref])[0].zfill(3),
+        objects.append(dict(id=i, offset=p, resource=resource,
                             x=x, y=y, action=action, step=step, direction=0, speed=speed,
                             # The loader copies byte 28 into its temporary +38, but
                             # 0x431a10 never transfers it to the actual map object.
