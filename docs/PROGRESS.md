@@ -241,3 +241,5 @@ T273静态契约已审查：新宠开放装备槽0合法，8F按count0..3发3/7/
 T274固定两库实际只读取证通过，16源/root完整文件SHA复核，console正常退出、offline10/close9稳定。原报告归档t274-runtime-math-bytes-01.json；静态符号实现和FPU仍待闭合，不当作精确费用或复活通过。
 
 T275的0..3开放装备槽、T270纯收回确认及T278共享宠物锁API已主审集成；T276移动ACK后业务UI解锁修复通过实际离线Chrome，T279 fresh启动工具经T280独审。默认2217 Python（40.837秒）+全部配置JS通过，无资源跳过。收回API未实服，正式UI由T282独立实施；T266下一次只读服务前正常更新自有离线网关。T277有限数学库符号已复验，FPU/正确舍入/运行绑定不冒充已证。
+
+T266-03限定正常只读服务实服通过：root正常更新自有网关至8b7d068/PID75043，fresh11→online12→offline13，当前NPC28/税100，唯一9B/9C、五POST、零消费/9F，12items/6pets与原奖励operation不变。277源/62gateway/两截图复核，evidence/t266-pet-revive-read-03；前两失败原报告保留，复活整体仍未实现/验收。

@@ -1,0 +1,18 @@
+{
+  "observed_utc": "2026-12-07T03:02:16.163507+00:00",
+  "phase": "offline",
+  "epoch": 10,
+  "world_is_null": true,
+  "last_close": {
+    "epoch": 9,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "original_operation_sha256": "704a1dcb3dedcc3f9d47034fef8627876ead173c0ee0e9b37cf7bd27a0cfdb43",
+  "old_pid_root_attested": 54500,
+  "old_loaded_commit_root_attested": "3041bb8fa927e84d8a9a4b8fd8fdd681b5a4ab6a"
+}

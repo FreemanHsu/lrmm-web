@@ -67,3 +67,12 @@ python3 -B tests/browser/test_pet_revive_read_live.py \
 
 ## 实际02（失败，保留原报告）
 工具34850b6/loaded3041，source digest6ba661f836c0ebf2a688053ce40f843b2798132438be7731d2ebefaab28be0bf。2026-12-07T02:44:46.732396 UTC结束；275源起止一致，root核实际字节。最初无28，经hint一步后实际绑定5:6/resource28/(119,108)；共三move到target(107,108)，最终范围证明cell(105,108)→target(107,108)。before_open_public及range_proof保存后前端准备阶段超时；旧stage/source未区分624联合等待和625 select_option，不能确认具体调用或子条件。未发送open/9B/9F；六POST恰login/select/三move/cleanup logout。12items/6pets与本次初始逐项相同，原reward operation不变；正常offline10/close9。原报告evidence/t266-pet-revive-read-02/report.json SHA c6e9f13c63feca0fedd20306097576be0b89f80acb84d5e61dafd0f1a6a2fac8。root02:45:32.849529 UTC原始GET独立确认worldnull/offline10/close9，归档t266-after-02-offline.json。T276离线定位UI绑定/工具假设，不以超时猜生产根因。错误source为仓库内.venv的zones.py，工具白名单需改进以保留实际调用点，原报告不回写。
+
+## 实际03：限定正常只读服务通过
+2026-12-07T03:03:19.742754UTC结束；工具和已加载gateway均8b7d068f24e21cb4aaee79240089f976c659f5b6。root正常关闭旧自有session46490，端口空闲后通过start.sh启动新session83547/PID75043（父75036、cwd主库、回环18800），未干预共享服务。fresh epoch11/transport全空及固定历史journal operation SHA704a1dcb3dedcc3f9d47034fef8627876ead173c0ee0e9b37cf7bd27a0cfdb43保持；启动前后证据t279-gateway-before/after-restart.json保留。工具fresh入口不伪造prior close。
+
+实际epoch12选专用角色，057/(107,108)已在NPC28范围，当前5:6/resource28/(119,108)。无移动，恰五POST login/select/open/close/logout；唯一9B、唯一9C，模式0、税原值100，当前request_id d4a0fbf3-fbdd-46bd-a73c-ecc0f47ccd10。正常页面选中目标、显示100%费率、关窗；两张panel截图root已目视。全12物品/6宠与实际02初始及本轮前后相同，原完整reward operation不变，正常close12三角色、offline13；03:04:03.381745UTC原始GET再次worldnull/retry0，evidence/t266-after-03-offline.json。
+
+原报告evidence/t266-pet-revive-read-03/report.json SHA38f8b237a83566b4464a680aaae0ab9b12a1e2522dc9460e5e9d68a8397ab1e6；source digest5f55a005047ba51bd19956ee5bf4f44006b36b759b3e9c5ecc5dd6ae3bbaf63e。root核277源起止/当前字节、已跟踪源Git、62gateway字节及两截图SHA；01图de6f2fa8e13eab213121f0c7c40c3e658ed855d70b050682ea054ca746bd6c77，02图2efd2166c047b2bc2cb9df984365f29e4f0bb869ca0ba08d44fc76efae971e4e。
+
+只验收正常只读打开/显示/关闭及本轮资产不变、正常下线。没有9F、扣费、复活、重登后SQL、真实拒绝、pending关闭/断线/同NPC迟包或Windows视觉结论。本轮零移动，因此不把成功直接当作T276移动ACK缺陷实服复现修复证据；其根因由独立离线Chrome对照证明，02原失败不改写。
