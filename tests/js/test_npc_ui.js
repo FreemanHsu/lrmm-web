@@ -80,6 +80,19 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/npc-u
  assert.equal(nodes.get('npc-list').children[1].textContent,'莫纳斯 · (1,2)');
  assert.equal(nodes.get('npc-list').children[1].value,'5:32','original names do not replace server identity');
  assert.ok(created.every(tag=>tag==='button'),'untrusted text cannot create markup nodes');
+ // Original201 enters a local economic preview; it must not use ordinary A6
+ // dispatch or hold NPC run's busy flag while checking the shared UI gate.
+ menu.resource=267;menu.options=[{id:201,text:'是',text_encoding_valid:true},{id:202,text:'否',text_encoding_valid:true}];
+ ui.capabilities[267]={open:true,choices:[53,72,82,121,202]};
+ const learningPanel=document.getElementById('skill-learning-panel');learningPanel.hidden=true;
+ let previews=0,opened=0;
+ document.querySelector=selector=>({click(){assert.equal(selector,'[data-panel-target="skill-learning-panel"]');opened++;learningPanel.hidden=false}});
+ window.skillLearningUI={busy:false,canPreview:d=>d===menu,preview:d=>{assert.equal(d,menu);assert.equal(ui.busy,false);previews++;return true}};
+ ui.paint();assert.equal(nodes.get('npc-options').children[0].disabled,false);
+ await nodes.get('npc-options').children[0].onclick();assert.equal(previews,1);assert.equal(opened,1);assert.equal(posts.length,1);
+ window.skillLearningUI.canPreview=()=>false;ui.paint();assert.equal(nodes.get('npc-options').children[0].disabled,true);
+ await nodes.get('npc-options').children[1].onclick();assert.equal(posts.length,2);assert.equal(posts[1].body.choice,202);
+ window.skillLearningUI.busy=true;ui.paint();assert.ok(nodes.get('npc-options').children.every(b=>b.disabled));
  ui.event({type:'phase',phase:'offline'});assert.equal(nodes.get('npc-text').textContent,'');
  assert.equal(nodes.get('npc-options').children.length,0);assert.equal(nodes.get('npc-dialog').hidden,true);
  console.log('NPC UI: safe A7 projection, encoding fallback, original IDs, capability checks, receipt precedence and epoch isolation passed');

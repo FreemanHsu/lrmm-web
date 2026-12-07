@@ -16,6 +16,8 @@ node tests/js/test_inventory_transfer_ui.js
 node tests/js/test_equipment_ui.js
 node tests/js/test_skill_allocation_ui.js
 node tests/js/test_skill_allocation_transport.js
+node tests/js/test_skill_learning_ui.js
+node tests/js/test_skill_learning_transport.js
 node tests/js/test_growth_ui.js
 node tests/js/test_growth_transport.js
 node tests/js/test_player_growth_ui.js
