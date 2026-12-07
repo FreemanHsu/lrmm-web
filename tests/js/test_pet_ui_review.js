@@ -133,4 +133,5 @@ test('quantity-transfer HTTP blocks summon before its SSE arrives',async()=>{
  x.requests[0].resolve(clone(transfer.operation));await flight;
  assert.notEqual(reason,'','actual transfer flight/operation must block summon');
 });
-(async()=>{let failures=0;for(const {name,run} of tests){try{await run();console.log(`PASS ${name}`)}catch(error){failures++;console.error(`FAIL ${name}: ${error.message}`)}}console.log(`T207: ${tests.length-failures}/${tests.length} passed`);if(failures)process.exitCode=1})().catch(error=>{console.error(error);process.exitCode=1});
+module.exports={setup,receipt,clone};
+if(require.main===module)(async()=>{let failures=0;for(const {name,run} of tests){try{await run();console.log(`PASS ${name}`)}catch(error){failures++;console.error(`FAIL ${name}: ${error.message}`)}}console.log(`T207: ${tests.length-failures}/${tests.length} passed`);if(failures)process.exitCode=1})().catch(error=>{console.error(error);process.exitCode=1});
