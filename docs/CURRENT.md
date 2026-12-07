@@ -20,7 +20,7 @@ T557在ef95fa4d0b2aadf614c745d05822c5004da7dcc0实际Chrome正常UI登录选择s
 
 T555原NPC84→np004/90→np044已接正常缓存，旧五NPC完整actor/PNG不变；root29专项通过。T556实际离线Chrome774次生产绘制零差、12原帧RGBA/锚点/时钟通过；T557实际地图登录与刷新显示通过。仅验上述两NPC的当前地图显示，不称Windows显示等价、全NPC生命周期或全资源覆盖。其它未映射NPC仍明确临时标记。
 
-最新默认a12b5c1：4628Python/149.345s及全部默认Node/资源/地图通过无skip，evidence/t555-default-regression.json。后续T556 root10单元0.013s/T557 root8单元0.166s通过；未把新工具专项称全部默认又重跑。T552真实正常购买、T553真实85单证恢复、T554 selected SQL保存均沿用原实际证据，不重复旧流程。
+最新默认7a2f48d：4652Python/149.112s及全部默认Node/资源/五图导航通过无skip，evidence/t559-default-regression.json；已覆盖003接线、T556/T557工具。此前a12b5c1的4628Python及原资源证据保留，不冒充同一次运行。T552真实正常购买、T553真实85单证恢复、T554 selected SQL保存均沿用原实际证据，不重复旧流程。
 
 T558原任务1有限来源已主核：057 NPC210德比(163,89)，菜单链至6领取，003三怪自然掉落普通物品354/355/356，回210的12提交。脚本无等级门槛，不扣珠、不实际发3000GP（原文字仍保留），实际任务42/43与隐藏switch由服务器决定。057 attr101→003 layer103，反向003 attr103→057 layer101。root再生成47568B源证与提交逐字同；当前部署/A7/随机掉落/任务写入均尚未实服，不把研究交付当可玩完成。
 
@@ -34,4 +34,6 @@ T560 /Users/jun/.codex/worktrees/t560/lrmm-web、codex/t560-map003-live，基线
 
 T561 /Users/jun/.codex/worktrees/t561/lrmm-web、codex/t561-map003-browser，基线b4a176c，活跃。仅新有限003离线Chrome工具/边界单元/任务；正常页面下拉切图和真实canvas/cache核验，不注入假在线状态。root运行浏览器，agent无浏览器/网络/共享缓存权。
 
-T555(0c11fdd→1148754)、T556(e33991b→e06b942)、T557(88bd08d→8ba11f2)、T558(a3f8fb1→7a6808d)均停工、集成且各限定子范围主验。T555独有20文件已核并复制var/milestone-archives/t555/source-assets，T556独有单元日志已逐字复制var/milestone-archives/t556/unit；T557/T558无必需独有var。本里程碑已核精确独有提交/完整binary patch等价/无未保存成果，verified Git bundle归档var/milestone-archives/t555-558后清四树、临时分支及附件，evidence/t555-558-worktree-cleanup.json。保留root、待验T559及活跃T560/T561树；保留main/root与用户分支，不推送或改历史。
+T562 /Users/jun/.codex/worktrees/t562/lrmm-web、codex/t562-quest-action-model，基线7a2f48d，活跃。仅gateway/quest_action.py/tests/unit/test_quest_action.py及任务单；按CONTRACTS末节实现任务1 accept/submit纯42+A7结果模型，零网络/运行接线。root后续协调会话五坐标、菜单revision、共锁、去重及真实任务结果；当前尚未开放210写选项。
+
+T555(0c11fdd→1148754)、T556(e33991b→e06b942)、T557(88bd08d→8ba11f2)、T558(a3f8fb1→7a6808d)均停工、集成且各限定子范围主验。T555独有20文件已核并复制var/milestone-archives/t555/source-assets，T556独有单元日志已逐字复制var/milestone-archives/t556/unit；T557/T558无必需独有var。本里程碑已核精确独有提交/完整binary patch等价/无未保存成果，verified Git bundle归档var/milestone-archives/t555-558后清四树、临时分支及附件，evidence/t555-558-worktree-cleanup.json。保留root、待验T559及活跃T560/T561/T562树；保留main/root与用户分支，不推送或改历史。
