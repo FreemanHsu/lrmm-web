@@ -35,3 +35,5 @@ T568 /Users/jun/.codex/worktrees/t568/lrmm-web codex/t568-quest-browser 与T569 
 T567完整默认87451fb：4720Python/150.075s及全部默认Node/资源/五图检查exit0、无skip，evidence/t567-default-regression.json；命令18687已收集完成，无root运行命令。
 
 T568 c9b1aae→ec72001已集成，agent停工，root6单元及实际离线Chrome01的7组/9合成API/8图通过，88源/36Git网页/84响应指纹，390px布局无溢出；四图主验，server/Chrome关闭。evidence/t568-root-verification.json。T569仍活跃准备实服有限driver；实际offline165不变。T570已只读查明任务日志u_QuestLog与隐藏switch的u_hero_quest分表，精确来源/存档核对范围待root归档；没有新SQL。
+
+T569 df89005→7a893db已停工并顺序集成；root审查完整有限driver及11纯测试0.520s通过。当前无活跃agent；T564/T565/T568/T569四树保留待任务子里程碑验收。root即将独占启动当前提交网关：offline165→预计166领取/缺珠拒绝→167恢复→168退出，实际以新响应为准；允许task1空→1，所有其它资产严格保持。不重复任何历史经济请求。T570存档双表边界已归档f85482e，没有新SQL。
