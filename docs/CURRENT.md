@@ -19,7 +19,7 @@
 
 ## 本里程碑清理
 
-六套已停写验收任务T446/T447/T449/T450/T451/T454工作树、临时分支、附件已清理。完整binary补丁等价（另核T450公共修复）、29份ignored材料先逐字归档、六分支bundle验证。见[evidence/t444-worktree-cleanup.json](evidence/t444-worktree-cleanup.json)。随后T45203恢复验收通过，T441/T445/T452三套也已核完整补丁/无独有成果/bundle后清理及解除附件。现只保留main/current。见evidence/t452-worktree-cleanup.json。
+六套已停写验收任务T446/T447/T449/T450/T451/T454工作树、临时分支、附件已清理。完整binary补丁等价（另核T450公共修复）、29份ignored材料先逐字归档、六分支bundle验证。见[evidence/t444-worktree-cleanup.json](evidence/t444-worktree-cleanup.json)。随后T45203恢复验收通过，T441/T445/T452三套也已核完整补丁/无独有成果/bundle后清理及解除附件。当时只保留main/current；新仓库任务树见下方。见evidence/t452-worktree-cleanup.json。
 
 ## 当前角色与资产
 
@@ -41,26 +41,19 @@ T45202 source241e1e0零施放前置失败：epoch94选角前一次重连，epoch
 
 T45203 sourcecdb3f5d：epoch98唯一98/requesta32f41ef-2777-496f-9e5b-ed18532f6d27，BD MP7→0后切断，epoch99完整恢复效果1且旧收据unconfirmed/prior_session不倒填，3.2秒迟timer无重发，45结束/MP2，close99/offline100。root核230源和原report/cut/events，T458独审通过。原01/02失败保留；发送后增长竞争本轮未命中，不能替代其离线边界；无SQL/崩溃/Windows声明。
 
-下一闭环为E10/D03原版NPC仓库存取。T459只读客户端入口/协议，T460只读服务端存取/费用/拒绝与本地NPC配置；均无实服权、无worktree写入。root收到足够证据即定义公共模型并实现可操作物品存入/取回，不等全量仓库盘点；当前尚未发送仓库请求。
+## 当前仓库可玩闭环
 
-T459/T460已收束并记录客户端/服务端契约，均停写。原type3报价和打开分离，F7/F8独立仓库域，目录只有摘要，物品双域85/F8确认；已定义公共codec字段。T461唯一活跃隔离实现固定只读部署查询（5ad0d00），无联网权；T462准备独立codec与有界列表模型实现。公共session/UI归root，不开放未确认语义。
+- 生产基线728016e已接原地图仓库正常UI与read/item/purchase API；79dc9c8修复无操作entry的空收据并归档完整回归。目标是普通5904一件存入/取回及必要初次1000GP开通；其他物品/堆叠、宠物及金币仓库仍属于总目标，尚未开放。当前仓库真实请求数为0，不宣称实服验收。
+- T461配置03 sourcefd53c1f，console正常退出且17源逐字核验：057/resource84/(72,82)、111/resource89/(134,137)。只证明DB配置，不替代当前kind5索引或运行服务；01/02失败原件保留。T469复用T378现服5904 restrict_type2及原IsStored位0x08规则，无新增SQL。
+- T472原加载/保存链已主审：仓库id_idx为账号，同gamedata同账号角色共享，无hero_order；记录/13源窗口在T472/evidence。尚未本轮实服跨角色或持久化验证，不把角色receipt隔离误作仓库角色独占。
+- 公开仓库摘要/详情分离，完整5904普通前像才允许存取。真实F8/85跨域双证确认；初次开通F803旧容量+BE扣费确认后必须明确08刷新新容量。关闭只隐藏，未决不重发；新68不倒填；旧read timer先核原pending对象。root追加GP/装备及宠物稳定归属连续性。
+- 默认sh scripts/test.sh最终3857 Python/112.606秒及全部Node/资源/地图/轨迹通过，无资源跳过；证据evidence/t468-regression.json。首次事件顺序、空收据及旧fixture问题已经修正，失败记录在T468；不把首次失败说成通过。
+- 实际Chrome159离线04五组通过，含正常预览取消零POST/唯一确认/合成权威收据；5源和75HTTP响应逐字核到728016e，截图主审通过，evidence/t468-root-browser-verification.json。02/03启动等待超时、零API失败保留；确切根因未证，不混入实服声明。
 
-T463 root已实现独立仓库目录/详情状态，7离线项通过，尚未接API/UI/网络。T461只读配置工具与T462严格F7/F8 codec在各自隔离树实施中，公共状态由root独占，未并发修改公共文件。新仓库源8个窗口共3700B已按原ELF完整SHA复核并归档evidence/t460-storage-source.json，不依赖临时提取路径继续存在。
+## 当前运行与任务归属
 
-T462 codec c2a8b37已审集成c0575d5，11codec+既有5gameplay通过；root目录/详情状态与实际codec适配后8项通过。T461初版f5ab8e0已集成29b6a7f，13离线项通过；实际固定读取01报告invalid_reply，未接受配置，原失败保留。root独立只读prompt检查确认console已login/退出，lease released，未SQL重试。离线复现宽泛tab解析会混入命令回显且字段失败会丢已知logout，无法追溯本轮具体原因；T461正在原隔离树修复唯一结果起始标记和固定错误枚举，仍无联网权。所有仓库API/经济动作尚未开放。
-
-## 活跃仓库子任务与文件归属
-
-- T461配置查询03 sourcefd53c1f已成功，17源按Git及字节复核，console正常退出、lease released。配置仅057/resource84/(72,82)、111/resource89/(134,137)两行；不是当前kind5索引或运行内存证明。原01/02失败保持归档。03证据evidence/t461-storage-configuration-03.json。
-- T462 codec已集成c0575d5；T464双域模型f8d8074→3c38a22、T465只读会话f965856→8ec5198已集成，72仓库离线检查通过。四个任务都停写，无独有var，保留到完整仓库里程碑验收。
-- T466 tree t466/base8ec5198：仅storage_purchase.py及对应测试/任务文档，开仓纯双证确认模型，不发包。
-- T467 tree t467/base8ec5198：仅storage_item_session.py及对应测试/任务文档，物品存取会话，继承已交付StorageSession，不碰公共文件。
-- root独占公共CONTRACTS/standalone/client/API/dispatcher/state/SSE/UI、StorageState与实服；正在接仓库正常地图入口。当前游戏offline100，无仓库游戏请求或新资产消费。所有agent禁止实服/API/SQL/进程/缓存操作。
-
-T468公共接线实施中：正常仓库面板和F8/85生产适配已写，首个普通5904存取候选复用T378配置、T469原字段证据。T467 7d4fc0a→dc76196、3a46cd5→6161e09已主审集成停写；T466 9376ece→1f782b6已集成停写；T470 tree t470/base1f782b6独占storage_purchase_session.py及对应测试/文档，仍离线实现。root单独维护公共文件和UI。T468真实Chrome离线4组通过、生产存取集成10项通过；失败及修复记录见T468，不冒充实服。
-
-T470 8417e2f→d2685be已集成并停写；root已接完整仓库read/item/purchase API和正常UI，新增经济预览取消与唯一确认。实际Chrome04离线5组通过，02/03页面加载超时零API失败保留；最终默认检查正在var/t468-storage-final-default.log执行。仍无实服仓库操作，所有任务树保留待本里程碑验收。下一步单一root操作权下正常仓库开通/存取与重登/持久化验证。
-
-最终默认检查sh scripts/test.sh已完整退出0：3857 Python/112.606秒及全部默认Node、资源、地图、轨迹通过，无资源跳过；见evidence/t468-regression.json。实际Chrome04的5源与75实际静态响应逐字核到728016e，截图已主审，见evidence/t468-root-browser-verification.json。只证明离线实现及回归，实服仓库尚待T471。
-
-当前自有网关已由root启动：PID44012，cwd主库，session14012，loaded commit79dc9c84aaf1a7da4b9ae85c2bffd6b1d8dd97b6，全部gateway/*.py与该提交逐字核对。启动前五端口空闲；新实际GET确认offline/epoch100/connected=false/ready=false/world=null，尚未登录或发仓库动作。唯一root操作权reserved，登记var/t471-root-lease.json；禁止其他agent调用API/SQL或重启。T471在独立tree t471/base728016e编写正常Chrome验收驱动，离线；T472只读研究已收束，原库账号共享归属及字段记录见任务/证据，未执行新SQL。根assets-manifest.json存在（不是web子目录）。
+- root独占实服；自有网关PID44012，cwd主库，session14012，loaded_gateway_commit79dc9c84aaf1a7da4b9ae85c2bffd6b1d8dd97b6。启动前五端口无监听，所有gateway/*.py按该提交逐字核对。新实际GET确认offline/epoch100/connected=false/ready=false/world=null；尚未登录、无资产操作。唯一root lease为reserved，var/t471-root-lease.json。不得由其他agent调用API/SQL或重启。
+- T471唯一活跃实现：tree t471/base728016e，tools/check_storage_live.py、test_storage_live_driver.py、T471任务文档；只写离线驱动，root审后执行正常Chrome仓库流程。最多一次purchase/deposit/withdraw；未知或拒绝只记录并正常退出，不自动重发。
+- T461/T462/T464/T465/T466/T467/T470全部停写且成果已集成（映射见各任务和Git）；八个仓库task树含活跃T471先保留到完整里程碑验收，届时root核补丁等价、独有产物、归档bundle后清理。T469/T472只读短任务无树且已结束。
+- root负责公共接口、生产/UI接线、源码冻结、真实测试服、证据与验收。当前工作树/HEAD以Git实时为准；根assets-manifest.json及本地配置/生成cache可用。
+- 下一步：T471审集成→同角色正常移动与仓库开通/存取→关闭/重开/刷新→正常下线；再按实际结果补必要重登/只读存档与未决恢复。无未确认资产动作需要补发，旧T451/T452等请求禁止重跑。
