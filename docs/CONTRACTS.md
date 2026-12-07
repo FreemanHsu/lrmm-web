@@ -247,4 +247,4 @@ ina_enabled_projection.load_map_ina默认strict，仅name ob138且显式profile 
 
 ## T307固定初始动作投影（已分派，尚未集成）
 
-基线00e894e/T306原行为证明。与ina_profile独立的显式reference_profile，仅固定五图70完整placement和前驱INA来源；source_action/raw诊断必须保留，effective_action来自原loader signed上限限制。68实例用有效普通frame；仅056 ob016对象533/534允许native-static-bounds-no-write-v1，保留category/id/尺寸查询frame5的anchor[-10,-11]/[22,21]，实际frame7越界无像素，不能用查询frame替代画图。默认strict/正式MAPS不变，未知源/动态改动拒绝；不泛化至其它missing_action或bounds。T307独立worktree实现，主库无此运行能力，实际接口待root审查集成。
+基线00e894e/T306原行为证明。与ina_profile独立的显式reference_profile，仅固定五图70完整placement和前驱INA来源；source_action/raw诊断必须保留，effective_action来自原loader signed上限限制。68实例用有效普通frame；仅056 ob016对象533/534允许native-static-bounds-no-write-v1，保留category/id/尺寸查询frame5的anchor[-10,-11]/[22,21]，实际frame7越界无像素，不能用查询frame替代画图。默认strict/正式MAPS不变，未知源/动态改动拒绝；不泛化至其它missing_action或bounds。T307已主审集成33efd2a；root五图原资源/实际world绘制专项通过。五图仍仅隔离构建，未注册正式MAPS，正常Chrome和原版视觉/实服分别验收。

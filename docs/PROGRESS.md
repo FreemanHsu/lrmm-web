@@ -275,3 +275,5 @@ T304-01实际一次19↔3交换通过：工具367c3fd61a8b66cd96c7a884d841bc122f
 T306原行为研究经root38原源/25窗口与17tests复验：70原missing-action经loader限制，68为有效帧引用，2为固定静态frame越界零写入；五图3263前驱/28正count闭合一次清零的高字风险。原诊断保留，接受隔离显式投影实现依据，不直接跳过70对象。T308准备实际交换后的仅被动重登，T309准备纯SQL模型，root唯一实服权。
 
 T308-01被动重登失败在login：首管理服拒绝码0，自动retry选角与后续等待超时；没有select/游戏动作。T312 root单次身份绑定cancel在epoch24/selection7实际关闭至offline25/close24；原工具因retry3累计值不满足旧retry0断言而failed，原报告保留。独立零POST观察确认完整关闭及reward operation未变，证据evidence/t312-retry-lobby-close。未产生交换重登或新SQL通过；当前自有网关离线。
+
+T307已主审集成为33efd2a：root94unit、5原资源测试/50.139秒及70对象420实际world绘制通过；68原像素与2固定no-write严格分开，原四图8产物不变，五图未加入正式MAPS。主库证据evidence/t307-root-verification。最新默认2555 Python/62.544秒OK及全部配置JS输出完整，无资源跳过；T311独审8项与T309原20项root复跑通过，仅纯比较模型。T314鲜明标记新进程恢复入口、T315正常离线Chrome专项进行中，真实角色连接仍离线25/retry3。

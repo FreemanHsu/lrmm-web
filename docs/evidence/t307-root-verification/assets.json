@@ -1,0 +1,3231 @@
+{
+  "audits": {
+    "025": {
+      "manifest_sha256": "bcfacf75317440772bcb724bf63e25b2895de3ca9be656acfb1052e214f09fb9",
+      "map_sha256": "c1f1b3b4c0ad810fb8576bb38851b7690d3803ba7dbb1e0a2cc6132965d925f8",
+      "object_ids": [
+        1126,
+        1128,
+        1130,
+        1138,
+        1139,
+        1174,
+        1427,
+        1431,
+        1434,
+        1435,
+        1437,
+        1441,
+        1443,
+        1451,
+        1456,
+        1485,
+        1486,
+        1511,
+        1513,
+        1516,
+        1520
+      ],
+      "objects": [
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1138,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 8,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1139,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 8,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 1,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1174,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 8,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1427,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 8,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1441,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 8,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1443,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 8,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1456,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 8,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1485,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 8,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1486,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 8,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1516,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 8,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1126,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 10,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1128,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 10,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1130,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 10,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1431,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 10,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1434,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 10,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1435,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 10,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1437,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 10,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1451,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 10,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1511,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 10,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1513,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 10,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -27,
+              -73
+            ],
+            "dimensions": [
+              197,
+              106
+            ],
+            "index": 7,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 7,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": true,
+          "map_id": "025",
+          "native_visible": true,
+          "object_id": 1520,
+          "outcome": "valid_frame_reference",
+          "resource": "ob303",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 10,
+          "step": 0
+        }
+      ],
+      "predecessor_objects": 1521,
+      "predecessor_positive_counts": true,
+      "profile": "xmp-initial-action-upper-bound-v1",
+      "raw_diagnostics_preserved": true,
+      "raw_status": "missing_action",
+      "source_sha256": {
+        "objects/ob302.ina": "51e382eadd0515541ad11cd2ba8443c327920a79e4b793dafe469adb9ea8ddee",
+        "objects/ob303.an": "01ab1624fd9d89d81711ac0883d556bab7c254c5d649af41e0636340cafb3166",
+        "objects/ob303.ina": "c68978e68dd6588db71820682bb100a9906759df65b2f70da0c2e9e06fb4e241",
+        "objects/ob304.ina": "3f58baaf8ed4a84066301c71ed049b9a1fb4568d29c10f4297ac64b8b3a7cc10",
+        "objects/ob305.ina": "b53e7c2a69683843e4c56c65cb2f1ee2ec57841bc45668275f480eaf3cb7e9c6"
+      },
+      "static_bounds_no_write": 0,
+      "status": "compat_initial_reference_projection",
+      "valid_frame_references": 21
+    },
+    "055": {
+      "manifest_sha256": "bcfacf75317440772bcb724bf63e25b2895de3ca9be656acfb1052e214f09fb9",
+      "map_sha256": "01799e8c1e411089963c815345fd861d28aad343bb980b9a5e3503c2d6588a5b",
+      "object_ids": [
+        298,
+        299,
+        300,
+        301,
+        302,
+        303,
+        304,
+        305
+      ],
+      "objects": [
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "055",
+          "native_visible": true,
+          "object_id": 298,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 12,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "055",
+          "native_visible": true,
+          "object_id": 299,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 12,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "055",
+          "native_visible": true,
+          "object_id": 300,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 12,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "055",
+          "native_visible": true,
+          "object_id": 301,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 12,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "055",
+          "native_visible": true,
+          "object_id": 302,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 12,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "055",
+          "native_visible": true,
+          "object_id": 303,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 12,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "055",
+          "native_visible": true,
+          "object_id": 304,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 12,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "055",
+          "native_visible": true,
+          "object_id": 305,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": true,
+          "source_action": 12,
+          "step": 0
+        }
+      ],
+      "predecessor_objects": 306,
+      "predecessor_positive_counts": true,
+      "profile": "xmp-initial-action-upper-bound-v1",
+      "raw_diagnostics_preserved": true,
+      "raw_status": "missing_action",
+      "source_sha256": {
+        "objects/ob030.ina": "2e10bcf0fdc649bfd598b7f4a51f78825a9bd7b9e2408aba1ea5cac6213ed4c3",
+        "objects/ob031.ina": "93cbe313b6da3bbd6ac2b1d031133fa135b0a058587967470bb9e3c865789492",
+        "objects/ob032.ina": "3f008576ed596778f025f30566301f7eeef63cccb2dff928c07c45b7e56ad71f",
+        "objects/ob033.ina": "ab7a01b7d63fe540fa9e44ee30de098a60c0d7fc824079ccffc790ced5ece147",
+        "objects/ob043.an": "972e748c59121ae5a235c6901259a220a60229f899f436a4e6f4be497131fd91",
+        "objects/ob043.ina": "8009d45dc256f319b3c984c4cff5908447d38047fe400af8286cbac6a2be2b4a",
+        "objects/ob047.ina": "0f3cfcde2a187a079d9df333f8217363eac5f4cf56893624e40cbb60593829fc",
+        "objects/ob050.ina": "355dbdd292bd1c9a520abc0116a4389e53c87970260546aa007338e69771c56b",
+        "objects/ob051.ina": "4a20e3c14fbc1f76e2d26a0228fb5c7fb152b3c6c394b28a691f6dda696caea3",
+        "objects/ob053.ina": "8f13b6cd2115fec27bf4368959796f5855f2835ce4032eaaea6976e52b7c2de6",
+        "objects/ob056.ina": "dd7bb0dbd18543d519d1d6696f552675a0920f5610f4ecd4f0779a4dc4253e8c"
+      },
+      "static_bounds_no_write": 0,
+      "status": "compat_initial_reference_projection",
+      "valid_frame_references": 8
+    },
+    "056": {
+      "manifest_sha256": "bcfacf75317440772bcb724bf63e25b2895de3ca9be656acfb1052e214f09fb9",
+      "map_sha256": "22755a0d2d311ef6e69534691cba4b257d927a6038febdf250cb3c29d715a2ae",
+      "object_ids": [
+        533,
+        534,
+        681,
+        682,
+        683,
+        684,
+        685,
+        686,
+        687,
+        688,
+        689,
+        690,
+        691,
+        692,
+        693,
+        694,
+        695,
+        696,
+        697,
+        698,
+        699,
+        700,
+        701,
+        702,
+        703,
+        704,
+        705,
+        706,
+        707,
+        708,
+        709,
+        710,
+        711,
+        712,
+        713,
+        714,
+        715,
+        716,
+        717
+      ],
+      "objects": [
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -10,
+              -11
+            ],
+            "dimensions": [
+              22,
+              21
+            ],
+            "index": 5,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 5,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": false,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 533,
+          "outcome": "static_draw_bounds_no_write",
+          "resource": "ob016",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 16,
+          "step": 0
+        },
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -10,
+              -11
+            ],
+            "dimensions": [
+              22,
+              21
+            ],
+            "index": 5,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 5,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 7,
+          "frame_in_bounds": false,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 534,
+          "outcome": "static_draw_bounds_no_write",
+          "resource": "ob016",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 16,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 681,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 682,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 683,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 684,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 685,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 686,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 687,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 688,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 689,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 690,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 691,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 692,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 693,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 694,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 695,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 696,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 697,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 698,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 699,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 700,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 701,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 702,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 703,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 704,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 705,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 706,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 707,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 708,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 709,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 710,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 711,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 712,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 713,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 714,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 715,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 716,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        },
+        {
+          "action_steps": 8,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -1,
+              0
+            ],
+            "dimensions": [
+              55,
+              24
+            ],
+            "index": 28,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 28,
+          "direction": 0,
+          "effective_action": 7,
+          "fade_enabled": true,
+          "file_visible": false,
+          "frame": 28,
+          "frame_in_bounds": true,
+          "map_id": "056",
+          "native_visible": true,
+          "object_id": 717,
+          "outcome": "valid_frame_reference",
+          "resource": "ob043",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 27,
+          "step": 0
+        }
+      ],
+      "predecessor_objects": 718,
+      "predecessor_positive_counts": true,
+      "profile": "xmp-initial-action-upper-bound-v1",
+      "raw_diagnostics_preserved": true,
+      "raw_status": "missing_action",
+      "source_sha256": {
+        "objects/ob007.ina": "3f7debd80fd66bf7f6352d9b7e0c88daa85518c3913645c712afdbb446dae722",
+        "objects/ob008.ina": "50fd591c09c06d6c6b5e48ca424dbde15cc1267c458b6c48cfb56f4f7e3e4a14",
+        "objects/ob016.an": "07110ef647210c4ab15166a6f13c79b8ecd7f5efb155dd9ec1ff6ad6ce6332de",
+        "objects/ob016.ina": "d28d1ed74fb806184281ee22b557926d3ff5188ec9d128e9a76ea26bd8af0e4d",
+        "objects/ob017.ina": "6756e55c14070785fa0083aadab468fe2270640afdd349aeaa1c44135bcc00bf",
+        "objects/ob018.ina": "c9f45de0692ccc1884dd25c4498a999acc1637576d4ea0e4d54e06ba0a933ff9",
+        "objects/ob020.ina": "2c1d1a70fe7f45421815e41f481dd408e47dd03ea456828d5074a22d2ba84d69",
+        "objects/ob021.ina": "7c5e4500ce474747eb5606dbc2b746213975a7f22d8a2a57202bcde896b33603",
+        "objects/ob026.ina": "df069de0d8bc02a047d918942f30644b4c8bc8253572db4b58edf675917326fd",
+        "objects/ob028.ina": "e7b6696538fafb766542026d70cec6b2d7dd10a93cb2be5edb24a56d89aab1f0",
+        "objects/ob040.ina": "c7492d036912f21564fdea2a1e8d85d92e116e0e0af3e1713899947e1e68b661",
+        "objects/ob043.an": "972e748c59121ae5a235c6901259a220a60229f899f436a4e6f4be497131fd91",
+        "objects/ob043.ina": "8009d45dc256f319b3c984c4cff5908447d38047fe400af8286cbac6a2be2b4a",
+        "objects/ob044.ina": "5d829effa3ed344b2cc1fe25b0dfdc707fa13efbfc14b1c10d5de9e40c1c8b26",
+        "objects/ob045.ina": "f9e543c1f99f2ade7313a7e2b56c725603d1f595233cff34f4e8d6628eceeeff",
+        "objects/ob048.ina": "7f6ab875d4587451a795e843ea8b19c900ddb15971465aa45bc23befd95e0cbe",
+        "objects/ob052.ina": "f68dcf3934e2d6a724dbc2bbd2138c06c063a9ca128cfe2d28e33534a1a44df1",
+        "objects/ob053.ina": "8f13b6cd2115fec27bf4368959796f5855f2835ce4032eaaea6976e52b7c2de6"
+      },
+      "static_bounds_no_write": 2,
+      "status": "compat_initial_reference_projection",
+      "valid_frame_references": 37
+    },
+    "061": {
+      "manifest_sha256": "bcfacf75317440772bcb724bf63e25b2895de3ca9be656acfb1052e214f09fb9",
+      "map_sha256": "297050b249b124a643d703ea0bc9a4c6f6383f4b9e14f715a0dd51f21dab2ff8",
+      "object_ids": [
+        472
+      ],
+      "objects": [
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -64,
+              -17
+            ],
+            "dimensions": [
+              128,
+              113
+            ],
+            "index": 23,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 23,
+          "direction": 0,
+          "effective_action": 23,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 23,
+          "frame_in_bounds": true,
+          "map_id": "061",
+          "native_visible": true,
+          "object_id": 472,
+          "outcome": "valid_frame_reference",
+          "resource": "ob047",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 43,
+          "step": 0
+        }
+      ],
+      "predecessor_objects": 473,
+      "predecessor_positive_counts": true,
+      "profile": "xmp-initial-action-upper-bound-v1",
+      "raw_diagnostics_preserved": true,
+      "raw_status": "missing_action",
+      "source_sha256": {
+        "objects/ob033.ina": "ab7a01b7d63fe540fa9e44ee30de098a60c0d7fc824079ccffc790ced5ece147",
+        "objects/ob047.an": "966187ae513f0dccc22083644d0225f46ddf70e84e8edd9739b2a0cba7d71618",
+        "objects/ob047.ina": "0f3cfcde2a187a079d9df333f8217363eac5f4cf56893624e40cbb60593829fc"
+      },
+      "static_bounds_no_write": 0,
+      "status": "compat_initial_reference_projection",
+      "valid_frame_references": 1
+    },
+    "062": {
+      "manifest_sha256": "bcfacf75317440772bcb724bf63e25b2895de3ca9be656acfb1052e214f09fb9",
+      "map_sha256": "486d503c88fc5c3429e775f039d032742b9ce90a91c370b5fc88be0dc7d28354",
+      "object_ids": [
+        244
+      ],
+      "objects": [
+        {
+          "action_steps": 1,
+          "animation_enabled": false,
+          "category": 0,
+          "dimension_query": {
+            "anchor": [
+              -64,
+              -17
+            ],
+            "dimensions": [
+              128,
+              113
+            ],
+            "index": 23,
+            "kind": "ordinary"
+          },
+          "dimension_query_frame": 23,
+          "direction": 0,
+          "effective_action": 23,
+          "fade_enabled": false,
+          "file_visible": false,
+          "frame": 23,
+          "frame_in_bounds": true,
+          "map_id": "062",
+          "native_visible": true,
+          "object_id": 244,
+          "outcome": "valid_frame_reference",
+          "resource": "ob047",
+          "shadow_draw": false,
+          "shadow_requested": false,
+          "source_action": 43,
+          "step": 0
+        }
+      ],
+      "predecessor_objects": 245,
+      "predecessor_positive_counts": true,
+      "profile": "xmp-initial-action-upper-bound-v1",
+      "raw_diagnostics_preserved": true,
+      "raw_status": "missing_action",
+      "source_sha256": {
+        "objects/ob033.ina": "ab7a01b7d63fe540fa9e44ee30de098a60c0d7fc824079ccffc790ced5ece147",
+        "objects/ob047.an": "966187ae513f0dccc22083644d0225f46ddf70e84e8edd9739b2a0cba7d71618",
+        "objects/ob047.ina": "0f3cfcde2a187a079d9df333f8217363eac5f4cf56893624e40cbb60593829fc"
+      },
+      "static_bounds_no_write": 0,
+      "status": "compat_initial_reference_projection",
+      "valid_frame_references": 1
+    }
+  },
+  "builds": {
+    "025": {
+      "objects": 1600,
+      "output_sha256": {
+        "ground-atlas.png": "90a910c02e770db7a28d56ce4d1e8e6690f6db4e2202a3ce62da1c7ebe523285",
+        "objects-atlas.png": "f6db11ce9367711e5ef514b09bd5d18ac7e0241d8eb5b0b0e331298d2bd6a894",
+        "world-data.js": "0e0c46c08b5e7740f586be2deb3d0f331ecc3ba7de58a46b295cbe58fc380358",
+        "world-validation.json": "2be3d51196c15becae6a293e48fa15fb811eaea53fffff5b3100224c837f30a6",
+        "world.json": "68cb4099f2fbe8fe15ebd52ea534c2a28fbc0ef01ce0060a00983f491988fc40"
+      },
+      "tail_bytes": 102,
+      "textures": 75
+    },
+    "055": {
+      "objects": 316,
+      "output_sha256": {
+        "ground-atlas.png": "421b5b652b6d8083e3fd6944380c37eb4c84a7052736b29b4452d35c763220ab",
+        "objects-atlas.png": "681b46fa837b2e15a405b25c7b23cf500261785becaec8bc1bc20919ce472014",
+        "world-data.js": "ca63f87f183c823bee79976aeeaf01e27cb29eaf7ae48fe691ea2770673b42e1",
+        "world-validation.json": "e1f14055f9238b9db4613c2bcc9a497aeb42f1b883337897215e9f7cee1408a6",
+        "world.json": "3f7d93f4049cafa0d6993bba98d4123a02435e4aebc4dcac9a854daa91df6cde"
+      },
+      "tail_bytes": 66,
+      "textures": 83
+    },
+    "056": {
+      "objects": 1034,
+      "output_sha256": {
+        "ground-atlas.png": "579ac1f7a71a298533904ced667a35af2261abb29ebb3e68869ab40172a28844",
+        "objects-atlas.png": "a5a5ec644ab535c0215dffbe292c8e41b4ab664bf41911d0490e09e17d7dbc41",
+        "world-data.js": "b63e83cf34eb5beb22d2bcbb207a09a76ec3a0925eb63ba17e875fda62590a93",
+        "world-validation.json": "e88c8498b7865ccfc42fee7d9e718ff81d9d5364d4c4f9392889ec29ca68a51e",
+        "world.json": "687617a36da22625db92ee24e02d694f3356c8a07916cf9aed3234cbd5aec6d6"
+      },
+      "tail_bytes": 198,
+      "textures": 83
+    },
+    "061": {
+      "objects": 872,
+      "output_sha256": {
+        "ground-atlas.png": "421b5b652b6d8083e3fd6944380c37eb4c84a7052736b29b4452d35c763220ab",
+        "objects-atlas.png": "20be65d73973117588abed33dcc49fd2181f424d7cfea06ec0169e70b4408e4a",
+        "world-data.js": "e33c182ed8dbcdfece214c756d8d4819097bd25580198e6fb4e8565358df1f66",
+        "world-validation.json": "067b84525bfb07e4a161ec70d3949c6c2691df351b8efaaa5112a3a88e489988",
+        "world.json": "068b6c63c3d0f8a119230bd8c23e08094568dd4f00c14d97e2a4d1f2af494e9c"
+      },
+      "tail_bytes": 110,
+      "textures": 92
+    },
+    "062": {
+      "objects": 631,
+      "output_sha256": {
+        "ground-atlas.png": "421b5b652b6d8083e3fd6944380c37eb4c84a7052736b29b4452d35c763220ab",
+        "objects-atlas.png": "7e2e1d411e6e7f698b23a8b41ad4b750708b6541083b3021db1d2de72215e898",
+        "world-data.js": "707b686cfe85cd34cb1693ebe38b0d2182b7388d0c33b8c603f003000dd89aa1",
+        "world-validation.json": "4e9be5463f8f0abb907b20d8216dc78761966f1d250b5eb8da15378feaae384b",
+        "world.json": "6a32f9db975343658b703667af39ac628278a701219ca0f095828d9350e2e37f"
+      },
+      "tail_bytes": 170,
+      "textures": 104
+    }
+  },
+  "ordinary_pixels": [
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1138,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1139,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1174,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1427,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1441,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1443,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1456,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1485,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1486,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1516,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1126,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1128,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1130,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1431,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1434,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1435,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1437,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1451,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1511,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1513,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 7,
+      "map": "025",
+      "object_id": 1520,
+      "rgba_sha256": "b6fac5cfd2982c47684504910c79b90b2bebdb9fe77b68a8546ae327b542f7d3"
+    },
+    {
+      "frame": 28,
+      "map": "055",
+      "object_id": 298,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "055",
+      "object_id": 299,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "055",
+      "object_id": 300,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "055",
+      "object_id": 301,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "055",
+      "object_id": 302,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "055",
+      "object_id": 303,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "055",
+      "object_id": 304,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "055",
+      "object_id": 305,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 681,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 682,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 683,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 684,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 685,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 686,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 687,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 688,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 689,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 690,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 691,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 692,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 693,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 694,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 695,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 696,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 697,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 698,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 699,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 700,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 701,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 702,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 703,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 704,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 705,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 706,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 707,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 708,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 709,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 710,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 711,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 712,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 713,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 714,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 715,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 716,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 28,
+      "map": "056",
+      "object_id": 717,
+      "rgba_sha256": "65a3e527e1d8a8ecfa5c5cd7c689b278fd8aaff3487e9a9f99f165300b852c30"
+    },
+    {
+      "frame": 23,
+      "map": "061",
+      "object_id": 472,
+      "rgba_sha256": "595ae9c75c5dba88854bbc54da59a7822e7d3c60277627dc3843aadb50c1d642"
+    },
+    {
+      "frame": 23,
+      "map": "062",
+      "object_id": 244,
+      "rgba_sha256": "595ae9c75c5dba88854bbc54da59a7822e7d3c60277627dc3843aadb50c1d642"
+    }
+  ],
+  "projections": {
+    "025": {
+      "manifest_sha256": "bcfacf75317440772bcb724bf63e25b2895de3ca9be656acfb1052e214f09fb9",
+      "map_sha256": "c1f1b3b4c0ad810fb8576bb38851b7690d3803ba7dbb1e0a2cc6132965d925f8",
+      "object_ids": [
+        1126,
+        1128,
+        1130,
+        1138,
+        1139,
+        1174,
+        1427,
+        1431,
+        1434,
+        1435,
+        1437,
+        1441,
+        1443,
+        1451,
+        1456,
+        1485,
+        1486,
+        1511,
+        1513,
+        1516,
+        1520
+      ],
+      "predecessor_objects": 1521,
+      "predecessor_positive_counts": true,
+      "profile": "xmp-initial-action-upper-bound-v1",
+      "raw_diagnostics_preserved": true,
+      "raw_status": "missing_action",
+      "source_sha256": {
+        "objects/ob302.ina": "51e382eadd0515541ad11cd2ba8443c327920a79e4b793dafe469adb9ea8ddee",
+        "objects/ob303.an": "01ab1624fd9d89d81711ac0883d556bab7c254c5d649af41e0636340cafb3166",
+        "objects/ob303.ina": "c68978e68dd6588db71820682bb100a9906759df65b2f70da0c2e9e06fb4e241",
+        "objects/ob304.ina": "3f58baaf8ed4a84066301c71ed049b9a1fb4568d29c10f4297ac64b8b3a7cc10",
+        "objects/ob305.ina": "b53e7c2a69683843e4c56c65cb2f1ee2ec57841bc45668275f480eaf3cb7e9c6"
+      },
+      "static_bounds_no_write": 0,
+      "valid_frame_references": 21
+    },
+    "055": {
+      "manifest_sha256": "bcfacf75317440772bcb724bf63e25b2895de3ca9be656acfb1052e214f09fb9",
+      "map_sha256": "01799e8c1e411089963c815345fd861d28aad343bb980b9a5e3503c2d6588a5b",
+      "object_ids": [
+        298,
+        299,
+        300,
+        301,
+        302,
+        303,
+        304,
+        305
+      ],
+      "predecessor_objects": 306,
+      "predecessor_positive_counts": true,
+      "profile": "xmp-initial-action-upper-bound-v1",
+      "raw_diagnostics_preserved": true,
+      "raw_status": "missing_action",
+      "source_sha256": {
+        "objects/ob030.ina": "2e10bcf0fdc649bfd598b7f4a51f78825a9bd7b9e2408aba1ea5cac6213ed4c3",
+        "objects/ob031.ina": "93cbe313b6da3bbd6ac2b1d031133fa135b0a058587967470bb9e3c865789492",
+        "objects/ob032.ina": "3f008576ed596778f025f30566301f7eeef63cccb2dff928c07c45b7e56ad71f",
+        "objects/ob033.ina": "ab7a01b7d63fe540fa9e44ee30de098a60c0d7fc824079ccffc790ced5ece147",
+        "objects/ob043.an": "972e748c59121ae5a235c6901259a220a60229f899f436a4e6f4be497131fd91",
+        "objects/ob043.ina": "8009d45dc256f319b3c984c4cff5908447d38047fe400af8286cbac6a2be2b4a",
+        "objects/ob047.ina": "0f3cfcde2a187a079d9df333f8217363eac5f4cf56893624e40cbb60593829fc",
+        "objects/ob050.ina": "355dbdd292bd1c9a520abc0116a4389e53c87970260546aa007338e69771c56b",
+        "objects/ob051.ina": "4a20e3c14fbc1f76e2d26a0228fb5c7fb152b3c6c394b28a691f6dda696caea3",
+        "objects/ob053.ina": "8f13b6cd2115fec27bf4368959796f5855f2835ce4032eaaea6976e52b7c2de6",
+        "objects/ob056.ina": "dd7bb0dbd18543d519d1d6696f552675a0920f5610f4ecd4f0779a4dc4253e8c"
+      },
+      "static_bounds_no_write": 0,
+      "valid_frame_references": 8
+    },
+    "056": {
+      "manifest_sha256": "bcfacf75317440772bcb724bf63e25b2895de3ca9be656acfb1052e214f09fb9",
+      "map_sha256": "22755a0d2d311ef6e69534691cba4b257d927a6038febdf250cb3c29d715a2ae",
+      "object_ids": [
+        533,
+        534,
+        681,
+        682,
+        683,
+        684,
+        685,
+        686,
+        687,
+        688,
+        689,
+        690,
+        691,
+        692,
+        693,
+        694,
+        695,
+        696,
+        697,
+        698,
+        699,
+        700,
+        701,
+        702,
+        703,
+        704,
+        705,
+        706,
+        707,
+        708,
+        709,
+        710,
+        711,
+        712,
+        713,
+        714,
+        715,
+        716,
+        717
+      ],
+      "predecessor_objects": 718,
+      "predecessor_positive_counts": true,
+      "profile": "xmp-initial-action-upper-bound-v1",
+      "raw_diagnostics_preserved": true,
+      "raw_status": "missing_action",
+      "source_sha256": {
+        "objects/ob007.ina": "3f7debd80fd66bf7f6352d9b7e0c88daa85518c3913645c712afdbb446dae722",
+        "objects/ob008.ina": "50fd591c09c06d6c6b5e48ca424dbde15cc1267c458b6c48cfb56f4f7e3e4a14",
+        "objects/ob016.an": "07110ef647210c4ab15166a6f13c79b8ecd7f5efb155dd9ec1ff6ad6ce6332de",
+        "objects/ob016.ina": "d28d1ed74fb806184281ee22b557926d3ff5188ec9d128e9a76ea26bd8af0e4d",
+        "objects/ob017.ina": "6756e55c14070785fa0083aadab468fe2270640afdd349aeaa1c44135bcc00bf",
+        "objects/ob018.ina": "c9f45de0692ccc1884dd25c4498a999acc1637576d4ea0e4d54e06ba0a933ff9",
+        "objects/ob020.ina": "2c1d1a70fe7f45421815e41f481dd408e47dd03ea456828d5074a22d2ba84d69",
+        "objects/ob021.ina": "7c5e4500ce474747eb5606dbc2b746213975a7f22d8a2a57202bcde896b33603",
+        "objects/ob026.ina": "df069de0d8bc02a047d918942f30644b4c8bc8253572db4b58edf675917326fd",
+        "objects/ob028.ina": "e7b6696538fafb766542026d70cec6b2d7dd10a93cb2be5edb24a56d89aab1f0",
+        "objects/ob040.ina": "c7492d036912f21564fdea2a1e8d85d92e116e0e0af3e1713899947e1e68b661",
+        "objects/ob043.an": "972e748c59121ae5a235c6901259a220a60229f899f436a4e6f4be497131fd91",
+        "objects/ob043.ina": "8009d45dc256f319b3c984c4cff5908447d38047fe400af8286cbac6a2be2b4a",
+        "objects/ob044.ina": "5d829effa3ed344b2cc1fe25b0dfdc707fa13efbfc14b1c10d5de9e40c1c8b26",
+        "objects/ob045.ina": "f9e543c1f99f2ade7313a7e2b56c725603d1f595233cff34f4e8d6628eceeeff",
+        "objects/ob048.ina": "7f6ab875d4587451a795e843ea8b19c900ddb15971465aa45bc23befd95e0cbe",
+        "objects/ob052.ina": "f68dcf3934e2d6a724dbc2bbd2138c06c063a9ca128cfe2d28e33534a1a44df1",
+        "objects/ob053.ina": "8f13b6cd2115fec27bf4368959796f5855f2835ce4032eaaea6976e52b7c2de6"
+      },
+      "static_bounds_no_write": 2,
+      "valid_frame_references": 37
+    },
+    "061": {
+      "manifest_sha256": "bcfacf75317440772bcb724bf63e25b2895de3ca9be656acfb1052e214f09fb9",
+      "map_sha256": "297050b249b124a643d703ea0bc9a4c6f6383f4b9e14f715a0dd51f21dab2ff8",
+      "object_ids": [
+        472
+      ],
+      "predecessor_objects": 473,
+      "predecessor_positive_counts": true,
+      "profile": "xmp-initial-action-upper-bound-v1",
+      "raw_diagnostics_preserved": true,
+      "raw_status": "missing_action",
+      "source_sha256": {
+        "objects/ob033.ina": "ab7a01b7d63fe540fa9e44ee30de098a60c0d7fc824079ccffc790ced5ece147",
+        "objects/ob047.an": "966187ae513f0dccc22083644d0225f46ddf70e84e8edd9739b2a0cba7d71618",
+        "objects/ob047.ina": "0f3cfcde2a187a079d9df333f8217363eac5f4cf56893624e40cbb60593829fc"
+      },
+      "static_bounds_no_write": 0,
+      "valid_frame_references": 1
+    },
+    "062": {
+      "manifest_sha256": "bcfacf75317440772bcb724bf63e25b2895de3ca9be656acfb1052e214f09fb9",
+      "map_sha256": "486d503c88fc5c3429e775f039d032742b9ce90a91c370b5fc88be0dc7d28354",
+      "object_ids": [
+        244
+      ],
+      "predecessor_objects": 245,
+      "predecessor_positive_counts": true,
+      "profile": "xmp-initial-action-upper-bound-v1",
+      "raw_diagnostics_preserved": true,
+      "raw_status": "missing_action",
+      "source_sha256": {
+        "objects/ob033.ina": "ab7a01b7d63fe540fa9e44ee30de098a60c0d7fc824079ccffc790ced5ece147",
+        "objects/ob047.an": "966187ae513f0dccc22083644d0225f46ddf70e84e8edd9739b2a0cba7d71618",
+        "objects/ob047.ina": "0f3cfcde2a187a079d9df333f8217363eac5f4cf56893624e40cbb60593829fc"
+      },
+      "static_bounds_no_write": 0,
+      "valid_frame_references": 1
+    }
+  },
+  "registered": {
+    "057": {
+      "objects-atlas.png": "d7ac5370acfbb30e5ec10ab047c3c782392410c3d083dae517c8c097f3f2b4c9",
+      "world.json": "35115855f3ada449b23e122ab2ccf696e8b5a5ea2c7c51bbe2e9ad5963ba9b6c"
+    },
+    "111": {
+      "objects-atlas.png": "2fa01553efc02496d7c55e61dac63286a339956eb76fc33c955201d93a1b5921",
+      "world.json": "52461b644b0801f7e9d87057bce3e6dc6052b760141e151e4d71571c65c17efa"
+    },
+    "112": {
+      "objects-atlas.png": "0563ea0148855fc49c08c331b51a0a2724ffb0cb571f175315edbaf15a8e7a32",
+      "world.json": "ad59d8fd760d900e92af03d9e536452183a7c915ed26a5834bde3361e3f89e48"
+    },
+    "130": {
+      "objects-atlas.png": "666be0faed2773bbc16d8b358bd12338a0a259198251e9f27971fa7619f116e3",
+      "world.json": "afa416965c22c50468142254d45af3e4ae88dbb3519631f4eb41b6d8701e3a3e"
+    }
+  },
+  "sources": {
+    "map/025.xmp": "c1f1b3b4c0ad810fb8576bb38851b7690d3803ba7dbb1e0a2cc6132965d925f8",
+    "map/055.xmp": "01799e8c1e411089963c815345fd861d28aad343bb980b9a5e3503c2d6588a5b",
+    "map/056.xmp": "22755a0d2d311ef6e69534691cba4b257d927a6038febdf250cb3c29d715a2ae",
+    "map/061.xmp": "297050b249b124a643d703ea0bc9a4c6f6383f4b9e14f715a0dd51f21dab2ff8",
+    "map/062.xmp": "486d503c88fc5c3429e775f039d032742b9ce90a91c370b5fc88be0dc7d28354",
+    "objects/ob007.ina": "3f7debd80fd66bf7f6352d9b7e0c88daa85518c3913645c712afdbb446dae722",
+    "objects/ob008.ina": "50fd591c09c06d6c6b5e48ca424dbde15cc1267c458b6c48cfb56f4f7e3e4a14",
+    "objects/ob016.an": "07110ef647210c4ab15166a6f13c79b8ecd7f5efb155dd9ec1ff6ad6ce6332de",
+    "objects/ob016.ina": "d28d1ed74fb806184281ee22b557926d3ff5188ec9d128e9a76ea26bd8af0e4d",
+    "objects/ob017.ina": "6756e55c14070785fa0083aadab468fe2270640afdd349aeaa1c44135bcc00bf",
+    "objects/ob018.ina": "c9f45de0692ccc1884dd25c4498a999acc1637576d4ea0e4d54e06ba0a933ff9",
+    "objects/ob020.ina": "2c1d1a70fe7f45421815e41f481dd408e47dd03ea456828d5074a22d2ba84d69",
+    "objects/ob021.ina": "7c5e4500ce474747eb5606dbc2b746213975a7f22d8a2a57202bcde896b33603",
+    "objects/ob026.ina": "df069de0d8bc02a047d918942f30644b4c8bc8253572db4b58edf675917326fd",
+    "objects/ob028.ina": "e7b6696538fafb766542026d70cec6b2d7dd10a93cb2be5edb24a56d89aab1f0",
+    "objects/ob030.ina": "2e10bcf0fdc649bfd598b7f4a51f78825a9bd7b9e2408aba1ea5cac6213ed4c3",
+    "objects/ob031.ina": "93cbe313b6da3bbd6ac2b1d031133fa135b0a058587967470bb9e3c865789492",
+    "objects/ob032.ina": "3f008576ed596778f025f30566301f7eeef63cccb2dff928c07c45b7e56ad71f",
+    "objects/ob033.ina": "ab7a01b7d63fe540fa9e44ee30de098a60c0d7fc824079ccffc790ced5ece147",
+    "objects/ob040.ina": "c7492d036912f21564fdea2a1e8d85d92e116e0e0af3e1713899947e1e68b661",
+    "objects/ob043.an": "972e748c59121ae5a235c6901259a220a60229f899f436a4e6f4be497131fd91",
+    "objects/ob043.ina": "8009d45dc256f319b3c984c4cff5908447d38047fe400af8286cbac6a2be2b4a",
+    "objects/ob044.ina": "5d829effa3ed344b2cc1fe25b0dfdc707fa13efbfc14b1c10d5de9e40c1c8b26",
+    "objects/ob045.ina": "f9e543c1f99f2ade7313a7e2b56c725603d1f595233cff34f4e8d6628eceeeff",
+    "objects/ob047.an": "966187ae513f0dccc22083644d0225f46ddf70e84e8edd9739b2a0cba7d71618",
+    "objects/ob047.ina": "0f3cfcde2a187a079d9df333f8217363eac5f4cf56893624e40cbb60593829fc",
+    "objects/ob048.ina": "7f6ab875d4587451a795e843ea8b19c900ddb15971465aa45bc23befd95e0cbe",
+    "objects/ob050.ina": "355dbdd292bd1c9a520abc0116a4389e53c87970260546aa007338e69771c56b",
+    "objects/ob051.ina": "4a20e3c14fbc1f76e2d26a0228fb5c7fb152b3c6c394b28a691f6dda696caea3",
+    "objects/ob052.ina": "f68dcf3934e2d6a724dbc2bbd2138c06c063a9ca128cfe2d28e33534a1a44df1",
+    "objects/ob053.ina": "8f13b6cd2115fec27bf4368959796f5855f2835ce4032eaaea6976e52b7c2de6",
+    "objects/ob056.ina": "dd7bb0dbd18543d519d1d6696f552675a0920f5610f4ecd4f0779a4dc4253e8c",
+    "objects/ob302.ina": "51e382eadd0515541ad11cd2ba8443c327920a79e4b793dafe469adb9ea8ddee",
+    "objects/ob303.an": "01ab1624fd9d89d81711ac0883d556bab7c254c5d649af41e0636340cafb3166",
+    "objects/ob303.ina": "c68978e68dd6588db71820682bb100a9906759df65b2f70da0c2e9e06fb4e241",
+    "objects/ob304.ina": "3f58baaf8ed4a84066301c71ed049b9a1fb4568d29c10f4297ac64b8b3a7cc10",
+    "objects/ob305.ina": "b53e7c2a69683843e4c56c65cb2f1ee2ec57841bc45668275f480eaf3cb7e9c6"
+  },
+  "sources_unchanged": true
+}
