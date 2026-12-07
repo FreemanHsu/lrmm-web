@@ -26,8 +26,8 @@ T558原任务1有限来源已主核：057 NPC210德比(163,89)，菜单链至6�
 
 ## 活跃任务与下一步
 
-T559 /Users/jun/.codex/worktrees/t559/lrmm-web、codex/t559-map003-playable，基线4c57d7a，活跃。独占tools/build_world.py/map_registered_regions.py/map-registered-regions.json/build_playable_maps.py、新003专项与任务源证，另获8个既有map tests最小集合兼容更新，旧四图机制断言保留。仅自己var/t559-assets，无共享缓存/网关/web/实服权。003源有限核为256²、498对象、15region、背景0/无suffix；离线preview不当服务器出生点。
+T559 /Users/jun/.codex/worktrees/t559/lrmm-web、codex/t559-map003-playable，基线4c57d7a，59e94bd已交付停工、待root审查集成。独占tools/build_world.py/map_registered_regions.py/map-registered-regions.json/build_playable_maps.py、新003专项与任务源证，另获8个既有map tests最小集合兼容更新，旧四图机制断言保留。仅自己var/t559-assets，无共享缓存/网关/web/实服权。003源有限核为256²、498对象、15region、背景0/无suffix；离线preview不当服务器出生点。
 
 root下一顺序集成T559并协调gateway/map_collision.py manifestSHA、web/map-collision.js地图白名单、正常地图加载路由与共享缓存；旧四图metadata中profile manifestSHA需同步，原atlas/网格/对象不应改动。随后接任务210原菜单/任务面板与领取提交结果，实际057↔003移动/战斗/三珠随机样本和相关恢复一起验收；不等全任务盘点才实施。其它完整范围仍在矩阵保留。
 
-T555(0c11fdd→1148754)、T556(e33991b→e06b942)、T557(88bd08d→8ba11f2)、T558(a3f8fb1→7a6808d)均停工、集成且各限定子范围主验。T555独有20文件已核并复制var/milestone-archives/t555/source-assets，T556独有单元日志已逐字复制var/milestone-archives/t556/unit；T557/T558无必需独有var。正在本里程碑核精确独有提交/完整binary patch等价/无未保存成果，归档verified Git bundle后清这四树、临时分支及附件；保留main/root/活跃T559和用户分支，不推送或改历史。清理结果以新evidence/t555-558-worktree-cleanup.json为准，未记录removed前不假定已清。
+T555(0c11fdd→1148754)、T556(e33991b→e06b942)、T557(88bd08d→8ba11f2)、T558(a3f8fb1→7a6808d)均停工、集成且各限定子范围主验。T555独有20文件已核并复制var/milestone-archives/t555/source-assets，T556独有单元日志已逐字复制var/milestone-archives/t556/unit；T557/T558无必需独有var。本里程碑已核精确独有提交/完整binary patch等价/无未保存成果，verified Git bundle归档var/milestone-archives/t555-558后清四树、临时分支及附件，evidence/t555-558-worktree-cleanup.json。仅保留root及待验T559树；保留main/root与用户分支，不推送或改历史。

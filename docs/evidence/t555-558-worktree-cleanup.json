@@ -1,0 +1,204 @@
+{
+  "status": "completed",
+  "tasks": [
+    {
+      "task": "t555",
+      "branch": "codex/t555-service-npc-appearance",
+      "tree": "/Users/jun/.codex/worktrees/t555/lrmm-web",
+      "base": "d2b6d71",
+      "original": "0c11fdd6342e72ff54da64789197cbac5cf32d20",
+      "integrated": "11487547b462f494ca236cc5e4750a9d8f3133fa",
+      "unique_commits": [
+        "0c11fdd6342e72ff54da64789197cbac5cf32d20"
+      ],
+      "full_binary_patch_sha256": "e2004ce59ec6eee11cfa10a5c54b90fdd5c1e348679eb0cd31609df24fb2430a",
+      "clean": true,
+      "agent_stopped": true,
+      "artifacts": [
+        {
+          "source_relative": "t555-assets/tests.log",
+          "archived": "var/milestone-archives/t555/source-assets/tests.log",
+          "sha256": "668add1e0c5d5d87575f7b0fac5da84a5162a089e83298d4ce4b41ba669cb340"
+        },
+        {
+          "source_relative": "t555-assets/archive-manifest.json",
+          "archived": "var/milestone-archives/t555/source-assets/archive-manifest.json",
+          "sha256": "8625547b8caf9a9237da31732b76eb06801a8a01fb0d610a01dd7d2f893ff18c"
+        },
+        {
+          "source_relative": "t555-assets/catalog/npc-assets.json",
+          "archived": "var/milestone-archives/t555/source-assets/catalog/npc-assets.json",
+          "sha256": "8826eb5ef7f5d1240647ed87d5b072afea89ef7a5fcaffd474e476f8c34da865"
+        },
+        {
+          "source_relative": "t555-assets/catalog/npc-assets.js",
+          "archived": "var/milestone-archives/t555/source-assets/catalog/npc-assets.js",
+          "sha256": "7edd83e14a685d6e4d79b7332f9c8ec92653aa57d6ff6f7d3f330a838bfdedd9"
+        },
+        {
+          "source_relative": "t555-assets/catalog/npc-assets-validation.json",
+          "archived": "var/milestone-archives/t555/source-assets/catalog/npc-assets-validation.json",
+          "sha256": "160d9eea32c53be0ed704e9cacb165ee26c77ad849278bec65bf74be5735e129"
+        },
+        {
+          "source_relative": "t555-assets/baseline/npc-assets.json",
+          "archived": "var/milestone-archives/t555/source-assets/baseline/npc-assets.json",
+          "sha256": "1d4ec0e3a6db94a91317e5e3883f6b151d5425ccc0ff34971a87259e738f2a96"
+        },
+        {
+          "source_relative": "t555-assets/baseline/npc-assets.js",
+          "archived": "var/milestone-archives/t555/source-assets/baseline/npc-assets.js",
+          "sha256": "5ed81eca7ecc5b90c23994f01e70ede02963b3281b6c02e02ea80d9e54fb13ab"
+        },
+        {
+          "source_relative": "t555-assets/baseline/npc-assets-validation.json",
+          "archived": "var/milestone-archives/t555/source-assets/baseline/npc-assets-validation.json",
+          "sha256": "a95b85ea5892d66eed10126893c36c171337f8fb55ed8e3ae8a7da5f5f17c83d"
+        },
+        {
+          "source_relative": "t555-assets/baseline/npc/28.png",
+          "archived": "var/milestone-archives/t555/source-assets/baseline/npc/28.png",
+          "sha256": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c"
+        },
+        {
+          "source_relative": "t555-assets/baseline/npc/17.png",
+          "archived": "var/milestone-archives/t555/source-assets/baseline/npc/17.png",
+          "sha256": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c"
+        },
+        {
+          "source_relative": "t555-assets/baseline/npc/16.png",
+          "archived": "var/milestone-archives/t555/source-assets/baseline/npc/16.png",
+          "sha256": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c"
+        },
+        {
+          "source_relative": "t555-assets/baseline/npc/267.png",
+          "archived": "var/milestone-archives/t555/source-assets/baseline/npc/267.png",
+          "sha256": "4165eac1d7727d638959a3832ff3c7670cc22a2d257576a72b9201467a227e6e"
+        },
+        {
+          "source_relative": "t555-assets/baseline/npc/383.png",
+          "archived": "var/milestone-archives/t555/source-assets/baseline/npc/383.png",
+          "sha256": "ce754eb0d9924dd135d4071b95ff48c1de242f1fc1985916fdd3d8fdfe154ab1"
+        },
+        {
+          "source_relative": "t555-assets/catalog/npc/28.png",
+          "archived": "var/milestone-archives/t555/source-assets/catalog/npc/28.png",
+          "sha256": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c"
+        },
+        {
+          "source_relative": "t555-assets/catalog/npc/17.png",
+          "archived": "var/milestone-archives/t555/source-assets/catalog/npc/17.png",
+          "sha256": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c"
+        },
+        {
+          "source_relative": "t555-assets/catalog/npc/16.png",
+          "archived": "var/milestone-archives/t555/source-assets/catalog/npc/16.png",
+          "sha256": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c"
+        },
+        {
+          "source_relative": "t555-assets/catalog/npc/267.png",
+          "archived": "var/milestone-archives/t555/source-assets/catalog/npc/267.png",
+          "sha256": "4165eac1d7727d638959a3832ff3c7670cc22a2d257576a72b9201467a227e6e"
+        },
+        {
+          "source_relative": "t555-assets/catalog/npc/383.png",
+          "archived": "var/milestone-archives/t555/source-assets/catalog/npc/383.png",
+          "sha256": "ce754eb0d9924dd135d4071b95ff48c1de242f1fc1985916fdd3d8fdfe154ab1"
+        },
+        {
+          "source_relative": "t555-assets/catalog/npc/90.png",
+          "archived": "var/milestone-archives/t555/source-assets/catalog/npc/90.png",
+          "sha256": "da030f58f49aaae4f9763c507a0942de26a1f3e43760be7319fa0544da9ad10f"
+        },
+        {
+          "source_relative": "t555-assets/catalog/npc/84.png",
+          "archived": "var/milestone-archives/t555/source-assets/catalog/npc/84.png",
+          "sha256": "de251d34ebac04628b08996dd89f7114f69d4dd0a67ab6e3c456dfaff549a9d0"
+        }
+      ],
+      "removed": true,
+      "ignored_inventory_checked": true,
+      "branch_removed": true,
+      "attachment_removed": true
+    },
+    {
+      "task": "t556",
+      "branch": "codex/t556-service-npc-browser",
+      "tree": "/Users/jun/.codex/worktrees/t556/lrmm-web",
+      "base": "1148754",
+      "original": "e33991b031feccb66e886bf704ebb9a5448503ab",
+      "integrated": "e06b942207245860c0e5f15aa842e7602011868a",
+      "unique_commits": [
+        "e33991b031feccb66e886bf704ebb9a5448503ab"
+      ],
+      "full_binary_patch_sha256": "d34c3e9b82d368182f881a9e900fa7259ce268c169624a310d70e21243e79704",
+      "clean": true,
+      "agent_stopped": true,
+      "artifacts": [
+        {
+          "source_relative": "t556-unit-01/tests.log",
+          "archived": "var/milestone-archives/t556/unit/tests.log",
+          "sha256": "ad708e91769c69307a740e01e86b59be0ebdd183b6cbc16f5fe36694b1be0eec"
+        },
+        {
+          "source_relative": "t556-unit-01/archive-manifest.json",
+          "archived": "var/milestone-archives/t556/unit/archive-manifest.json",
+          "sha256": "77d7687e3f0f60eef74bdbff14e1f45e8adf1feff4bdfc12a76f2e8c88a16e1d"
+        }
+      ],
+      "removed": true,
+      "ignored_inventory_checked": true,
+      "branch_removed": true,
+      "attachment_removed": true
+    },
+    {
+      "task": "t557",
+      "branch": "codex/t557-service-npc-live",
+      "tree": "/Users/jun/.codex/worktrees/t557/lrmm-web",
+      "base": "1148754",
+      "original": "88bd08dd50710596c7f8d1fb64bd004244e5c830",
+      "integrated": "8ba11f2786d78681d6f50d5a1c6f82882c5f5ced",
+      "unique_commits": [
+        "88bd08dd50710596c7f8d1fb64bd004244e5c830"
+      ],
+      "full_binary_patch_sha256": "6e3df52b5859bce1bf05c6d99d95e67a2bc9d29519d35fef46f4ce6406464f3c",
+      "clean": true,
+      "agent_stopped": true,
+      "artifacts": [],
+      "removed": true,
+      "ignored_inventory_checked": true,
+      "branch_removed": true,
+      "attachment_removed": true
+    },
+    {
+      "task": "t558",
+      "branch": "codex/t558-quest-playable-entry",
+      "tree": "/Users/jun/.codex/worktrees/t558/lrmm-web",
+      "base": "a12b5c1",
+      "original": "a3f8fb19ffa180721ee309f6737e5eb6ad5563bc",
+      "integrated": "7a6808d0456443f558a76561988469db6d30a08f",
+      "unique_commits": [
+        "a3f8fb19ffa180721ee309f6737e5eb6ad5563bc"
+      ],
+      "full_binary_patch_sha256": "e03aa7e815af06149d1c3c03f381e53266f0fb91ee59bfc683c2c40709ba34d5",
+      "clean": true,
+      "agent_stopped": true,
+      "artifacts": [],
+      "removed": true,
+      "ignored_inventory_checked": true,
+      "branch_removed": true,
+      "attachment_removed": true
+    }
+  ],
+  "preserved": [
+    "main",
+    "codex/1707-complete-client",
+    "codex/t559-map003-playable"
+  ],
+  "method": "exact unique commit set + full binary patch byte equality; clean including ignored artifact inventory",
+  "bundle": {
+    "path": "var/milestone-archives/t555-558/accepted-task-branches.bundle",
+    "sha256": "2f64226f36ea4ea5a829d3299d2491eaa8c9eec8947a9f60c9444548f84bc4ce",
+    "verified": true
+  }
+}
