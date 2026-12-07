@@ -18,6 +18,8 @@ root 执行前需取得独占lease，保存最新完整脱敏 `/api/state` JSON�
   --output var/t439-recovery-01 --timeout 45
 ```
 
+显式fresh分支：root真实启动仅HTTP且尚未登录的本地gateway，读取其offline/retry0/world=null/transport.last_close=null状态并保存SHA，再正常停止该自有进程；驱动添加 `--fresh-start`，传当次 `--expected-offline-epoch`，**完全省略 `--expected-close-epoch`**。此分支仍核固定registry ready/high-water和Bridge初始化epoch。未加fresh时必须提供精确前一epoch的完整login/manager/zone close；fresh与close参数混用、缺失last_close字段、旧close对象或非零retry均拒绝。不得制作替代API状态文件。SSH转发由root另行管理，本驱动不启动或关闭转发。
+
 所有参数均来自root当次证据；不硬编码瞬时PID，不查进程、不访问HTTP、不监听端口。lease/stopped是root声明而非跨进程锁。registry stale/advancing或T436源变更即在登录前停止。输出目录不可复用；失败留下partial report和root_action_required，不能重发。需root按未知结果恢复范围处理。
 
 报告只记录选定公开资产、完整旧02一致的布尔结果、公开分配收据、包opcode计数及关闭结构；不保存原始47尾、认证身份、任意生产错误字符串或原始宠物记录。任何异常/取消都先关闭自己会话，不操作其它进程。仅所选资产保存与未决恢复，不声称SQL、所有技能或崩溃耐久。
@@ -27,3 +29,5 @@ root 执行前需取得独占lease，保存最新完整脱敏 `/api/state` JSON�
 `allocation_sends` 是生产Connection在drain完成后的trace计数，失败时0绝不证明零字节；另记录 `allocation_attempted`，任何已尝试/未知结果都不自动重试。通过必须看到唯一完成发送trace、首单证cut、恰好一次自动恢复（epoch+1/retry1）、旧连接完整close、新entry资产与无倒填，以及最终正常close。root应保留failed/partial证据。
 
 实服边界尚未执行，必须由root独占运行。
+
+后续有限修订：增加上述显式fresh预检，22项T439离线驱动测试通过；未重跑既有广泛会话测试。root告知实服01因停止旧gateway同时撤销SSH转发而在选角/分配前失败，原件由root保留；本修订不将发送trace为0单独当作未发送证明，也不改变一次预算或未知结果禁止重发规则。

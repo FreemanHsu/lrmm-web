@@ -99,14 +99,22 @@ def baseline():
     return value, deepcopy(report['protected_full_rows'])
 
 
-def verify_offline(state, epoch, close_epoch):
-    require(type(epoch) is int and type(close_epoch) is int and epoch > 0
-            and close_epoch == epoch - 1, 'Exact prior offline/close epochs required')
+def verify_offline(state, epoch, close_epoch, *, fresh=False):
+    require(type(fresh) is bool and type(epoch) is int and epoch > 0,
+            'Explicit offline preflight mode and positive epoch required')
+    if fresh:
+        require(close_epoch is None, 'Fresh start must omit expected close epoch')
+        expected_close = None
+    else:
+        require(type(close_epoch) is int and close_epoch == epoch - 1,
+                'Exact prior offline/close epochs required')
+        expected_close = dict(epoch=close_epoch, complete=True, roles=['login', 'manager', 'zone'])
+    transport = state.get('transport')
     require(state.get('mode') == 'standalone' and state.get('phase') == 'offline'
             and state.get('epoch') == epoch and state.get('connected') is False
-            and state.get('ready') is False and state.get('world') is None and state.get('retry') == 0
-            and state.get('transport', {}).get('last_close') == dict(
-                epoch=close_epoch, complete=True, roles=['login', 'manager', 'zone']),
+            and state.get('ready') is False and state.get('world', object()) is None and state.get('retry') == 0
+            and type(transport) is dict and 'last_close' in transport
+            and transport['last_close'] == expected_close,
             'Pinned root offline state differs')
 
 
@@ -350,7 +358,7 @@ async def cleanup_owned(bridge, report, record):
 
 def parser():
     p = argparse.ArgumentParser(description=__doc__)
-    for name in ('print-source-digest', 'exclusive-root-lease', 'allow-one-real-allocation', 'gateway-stopped'):
+    for name in ('print-source-digest', 'exclusive-root-lease', 'allow-one-real-allocation', 'gateway-stopped', 'fresh-start'):
         p.add_argument('--' + name, action='store_true')
     for name in ('source-digest', 'source-commit', 'offline-state-sha256'):
         p.add_argument('--' + name)
@@ -375,7 +383,8 @@ async def main(argv=None):
     require(type(args.timeout) is int and 1 <= args.timeout <= 60 and args.output and args.offline_state,
             'New output, pinned offline state and bounded timeout required')
     require(sha(args.offline_state) == args.offline_state_sha256, 'Pinned offline state SHA differs')
-    verify_offline(read_json(args.offline_state), args.expected_offline_epoch, args.expected_close_epoch)
+    verify_offline(read_json(args.offline_state), args.expected_offline_epoch, args.expected_close_epoch,
+                   fresh=args.fresh_start)
     reference, protected = baseline()
     output = (ROOT / args.output).resolve()
     require(output.is_relative_to((ROOT / 'var').resolve()) and output != (ROOT / 'var').resolve(),
@@ -387,6 +396,7 @@ async def main(argv=None):
                   source_sha256_start=sources, source_digest=args.source_digest, commit_start=head,
                   baseline_sha256=BASELINE_SHA, offline_state_sha256=args.offline_state_sha256,
                   expected_offline_epoch=args.expected_offline_epoch, expected_close_epoch=args.expected_close_epoch,
+                  fresh_start_attested=args.fresh_start,
                   exclusive_root_lease_attested=True, gateway_stopped_attested=True, lock_acquired=False,
                   timeout_seconds=args.timeout, steps=[],
                   limits=['Single 1SP/skill1; no repeat even on unknown or missed boundary.',

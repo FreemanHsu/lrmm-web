@@ -269,6 +269,27 @@ class PreflightTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             probe.verify_offline(state, 77, 75)
 
+    def test_fresh_start_requires_explicit_mode_null_close_and_omitted_close_epoch(self):
+        state = dict(mode='standalone', phase='offline', epoch=84, connected=False,
+                     ready=False, world=None, retry=0, transport={'last_close': None})
+        args = probe.parser().parse_args(['--fresh-start', '--expected-offline-epoch', '84'])
+        self.assertTrue(args.fresh_start)
+        self.assertIsNone(args.expected_close_epoch)
+        probe.verify_offline(state, args.expected_offline_epoch, args.expected_close_epoch, fresh=args.fresh_start)
+        with self.assertRaises(AssertionError):
+            probe.verify_offline(state, 84, None)
+        for close_epoch in (83, 0, False):
+            with self.subTest(close_epoch=close_epoch), self.assertRaises(AssertionError):
+                probe.verify_offline(state, 84, close_epoch, fresh=True)
+        old_close = dict(epoch=83, complete=True, roles=['login', 'manager', 'zone'])
+        for changes in ({'epoch': 83}, {'retry': 1}, {'connected': True}, {'ready': True}, {'world': {}},
+                        {'transport': {}}, {'transport': {'last_close': old_close}}):
+            with self.subTest(changes=changes), self.assertRaises(AssertionError):
+                probe.verify_offline(state | changes, 84, None, fresh=True)
+        with self.assertRaises(AssertionError):
+            probe.verify_offline(state, 84, None, fresh=1)
+        probe.verify_offline(state | {'transport': {'last_close': old_close}}, 84, 83)
+
     def test_persistent_preflight_reads_only_isolated_registry(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
