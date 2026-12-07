@@ -1,5 +1,5 @@
 {
-  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95. Includes map130 static original resources with explicitly offline preview coordinates. Avatar catalog now requires hair-layer4-v2; includes conditional ordinary type0 empty equipment/head8569. Obsolete wrong-layer packs are not exported by this manifest. Includes reviewed NPC383 np028 with NPC namespace, original -7 placement and 3s cycle pause. Includes reviewed NPC16/17/28 np003 with separate resource identities and 3800ms logical cycles; service authorization is independent. Four registered worlds now include verified optional region/static-label metadata; map057 retains its 108-byte opaque suffix. Runtime dynamic-region acceptance is recorded separately.",
+  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95. Includes map130 static original resources with explicitly offline preview coordinates. Avatar catalog now requires hair-layer4-v2; includes conditional ordinary type0 empty equipment/head8569. Obsolete wrong-layer packs are not exported by this manifest. Includes reviewed NPC383 np028 with NPC namespace, original -7 placement and 3s cycle pause. Includes reviewed NPC16/17/28 np003 with separate resource identities and 3800ms logical cycles; service authorization is independent. Four registered worlds now include verified optional region/static-label metadata; map057 retains its 108-byte opaque suffix. Runtime dynamic-region acceptance is recorded separately. Includes original map130 observed monster resources 1–5 and 204–206; default INA timing remains an explicit visual limitation.",
   "files": {
     "animations.js": {
       "bytes": 464744,
@@ -106,12 +106,12 @@
       "sha256": "ad0695665853abcda990e53a7f52b0a0a206cb93c469af0d0b60569a73143108"
     },
     "gameplay-assets-validation.json": {
-      "bytes": 558,
-      "sha256": "35e7ed8671e771f8eb79cfa0bf7969142bf620aa227fe6c2d85dbe365db5eb23"
+      "bytes": 9744,
+      "sha256": "85d36037fb7e966263692b553e79162d11d9b480afdad3748dfd6fb38b742a42"
     },
     "gameplay-assets.js": {
-      "bytes": 267288,
-      "sha256": "e33b7cd5deda803062223ab10c164dafef0b36e753823a25cbca34d872c3bc1f"
+      "bytes": 549813,
+      "sha256": "e6c4136fd2652251a6f9e2a7ef100f5f4981c10f75fc7e9741fc39d11c3eefe8"
     },
     "gameplay/1318.png": {
       "bytes": 1379927,
@@ -316,6 +316,38 @@
     "world.json": {
       "bytes": 624018,
       "sha256": "c14cbf6e4777464bfca190b2d7c6f109ceed758761ae2f3d4e3f4a1eab812554"
+    },
+    "gameplay/1.png": {
+      "bytes": 311306,
+      "sha256": "e8a166a9a531c9a4eea03608aae39c7c33a34bfda7349128827dbc65051c646a"
+    },
+    "gameplay/2.png": {
+      "bytes": 296458,
+      "sha256": "9c1e2834e8dd05ebf8409d74b70f3373609747644f88d9d8a3d06dad933afb7a"
+    },
+    "gameplay/3.png": {
+      "bytes": 331226,
+      "sha256": "a31d239ec70ecd8eea2b7d1a329a1b6032639572b162ef7bde5684afd1b7f796"
+    },
+    "gameplay/4.png": {
+      "bytes": 335438,
+      "sha256": "cb15a25f5965bb21faf348fcde39c2a898481f1442c84dae8e80c2e6e0bde601"
+    },
+    "gameplay/5.png": {
+      "bytes": 240237,
+      "sha256": "ddcb8b5a8d6d22c0bfe9efd90f0f38c18c3154f98203ca582c8af51e996b42f9"
+    },
+    "gameplay/204.png": {
+      "bytes": 240698,
+      "sha256": "7f9987d783281b413d27ef5176b3d7c310772af5b3ffe82a2b3be769518bf734"
+    },
+    "gameplay/205.png": {
+      "bytes": 181271,
+      "sha256": "46fa25f12c557cb52eaf81fe5af8bb5e637f223d2b0adcc0807820ab24cdb190"
+    },
+    "gameplay/206.png": {
+      "bytes": 286425,
+      "sha256": "15c6854ffb06182044ae64dea2eb3a7ee2ce2c6ab45da1ea9d81dc4cd75b8599"
     }
   }
 }

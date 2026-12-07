@@ -11,6 +11,7 @@ import test_starter_reward_snapshot as vectors
 
 
 class StarterRewardDispatchTests(unittest.IsolatedAsyncioTestCase):
+    character_scoped = True
     asyncSetUp = fixtures.DispatcherJournalReview.asyncSetUp
     asyncTearDown = fixtures.DispatcherJournalReview.asyncTearDown
     receive = fixtures.DispatcherJournalReview.receive
@@ -46,7 +47,7 @@ class StarterRewardDispatchTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(self.b.dialog_session.dialog)
         self.assertIsNone(self.b.state()['dialog'])
         self.assertIsNone(next(e for e in reversed(self.b.events) if e['type'] == 'npc_session')['state']['dialog'])
-        journal_path = self.runtime / 'starter-reward-journal.json'
+        journal_path = self.journal_path
         before = journal_path.read_bytes()
         again = await self.b.api_post('/api/npc/starter-reward', intent)
         self.assertEqual(receipt, again)

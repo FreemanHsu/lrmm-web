@@ -1,0 +1,27 @@
+{
+  "scope": "Original map130 observed monster art; offline original-file pixel/reference validation, no live/render timing acceptance",
+  "source_commit": "832b087",
+  "archive_directory": "var/milestone-archives/t427/t425-beginner-monster-art",
+  "archived_files": 63,
+  "root_asset_tests": {
+    "passed": 4,
+    "seconds": 9.796,
+    "skipped": 0,
+    "log_sha256": "b2699fd8ed55590b592cdc75159e270c9c50720df5de7ae4af654f6a9df63735"
+  },
+  "root_build_matches_agent_output": true,
+  "validation_sha256": "85d36037fb7e966263692b553e79162d11d9b480afdad3748dfd6fb38b742a42",
+  "root_viewed": "contact-action-1.png",
+  "runtime_read": {
+    "phase": "offline",
+    "epoch": 66,
+    "ready": false,
+    "connected": false,
+    "world_present": false
+  },
+  "limitations": [
+    "Observed resources only, not all monsters",
+    "Existing default INA timing; no full combat effect or attack-speed fidelity claim",
+    "Actual normal page acceptance pending next owned login"
+  ]
+}

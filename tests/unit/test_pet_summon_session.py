@@ -41,6 +41,9 @@ class PetSummonSessionTests(unittest.IsolatedAsyncioTestCase):
         self.b.set_phase('entering')
         fixture = json.loads((_paths.ROOT / 'tests/fixtures/transition-entry-fixture.json').read_text())
         bodies = [bytes.fromhex(body) for body in fixture['entry_packets']]
+        from entry import map_entry
+        selected = map_entry(next(body for body in bodies if body[0] == 0x66), 0)['player']
+        self.b.client.character.update(slot=0, name=selected['name'], type=selected['type'])
         for body in bodies:
             if body[0] == 0x67:
                 continue

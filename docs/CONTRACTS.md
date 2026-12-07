@@ -396,3 +396,11 @@ T413独立SkillAllocationUI(view)，sync(state,generation)/event(e,generation)/c
 新增 `CharacterStarterRewardJournal(path, identity, *, create=False)`：身份由host已选角色给定，不受HTTP选择。独立新顶层schema `lrmm-starter-reward-character-journal-v1`含精确identity，空本也绑定；任意操作baseline与该身份一致。`create=False`文件缺失即拒绝，`create=True`仅允许明确初次不存在的空本原子耐久初始化，不能覆写已有本；重启原逻辑prepared不可发送/marked永久墓碑保持。不复制整套状态机，允许用小范围内部hooks共用原验证/方法；默认旧接口与旧validator严格不接受新schema。
 
 主agent另行实现持久namespace登记/全局epoch和session捕获journal身份、UI新epoch revision重置。不会把固定测试角色白名单当长期注册机制；旧已领取身份永远绑定原本。子任务T424仅实现snapshot/journal与定向测试，不创建真实namespace、不读写真实var、不修改host/UI/配置/真实角色。主agent负责公共后续接线及真实唯一操作。
+
+## T426–427 当前角色奖励登记与会话
+
+生产固定`RUNTIME/starter-reward-characters`，注册表持久全局epoch，旧`starter-reward-journal.json`只读保留且按原始字节digest绑定。实际66后绑定已选slot/name/type；读summary/candidate不登记，已确认完整character_baseline及当前原菜单、位置、共享锁后才创建。路径/身份选择不得由HTTP额外参数输入。公开summary/envelope形状沿原契约，不能从资源ID猜实体ID或跳过原A7菜单。
+
+operation与post-entry捕获journal对象及身份，所有异步发送/计时/恢复/发布核当前owner上下文，切角保留原operation/fault便于同角色重登核对。旧异角callback只能封自己的原源，不能写新journal或abort新连接。正常offline/client=None可精确读取原envelope历史收据，另一当前身份不能读取/重用。新epoch UI revision可从0起，同epoch不回退。
+
+注册/水位中断或文件缺失/损坏不能重建空本或重试奖励；T426保守锁定、正常退出保持可用。当前本地配置单账号部署范围，不把slot/name/type hash当身份认证；改账号/删角重建等需后续明确归属机制，同tuple当前保守沿旧墓碑。原重复奖励/非空资产分支保留范围，不能以当前空资产安全门禁声称全部支持。

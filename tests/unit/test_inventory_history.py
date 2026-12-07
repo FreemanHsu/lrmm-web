@@ -9,7 +9,7 @@ class HistoryTests(unittest.IsolatedAsyncioTestCase):
   await transfer_tests.TransferSession.asyncSetUp(self)
   self.b.world['player']['name']='arlen1707'
   self.b.world['map']='111'
-  self.b.client.character={'name':'arlen1707','slot':0,'pets':[]}
+  self.b.client.character={'name':'arlen1707','slot':0,'type':0,'pets':[]}
   self.b.client.characters=[]
   self.entry=next(bytes.fromhex(p['data']) for p in json.loads((_paths.ROOT/'tests/fixtures/entry-packets.json').read_text()) if p['data'].startswith('66'))
  async def asyncTearDown(self):await transfer_tests.TransferSession.asyncTearDown(self)

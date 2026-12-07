@@ -63,7 +63,7 @@ class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSna
   self.init_starter_snapshot_adapter();self.starter_snapshot_error=None
   self.gold_context=None;self.init_shop_session();self.init_shop_purchase();self.init_pet_summon_session();self.init_pet_revive_session()
   self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
-  self.init_starter_reward_session(RUNTIME/'starter-reward-journal.json')
+  self.init_starter_reward_session(RUNTIME/'starter-reward-journal.json',directory=RUNTIME/'starter-reward-characters')
   self.epoch=max(self.epoch,self.starter_reward_epoch_high_water)
   if self.epoch>0:self.advance_starter_reward_epoch()
   self._starter_reward_last_summary=copy.deepcopy(self.starter_reward_summary())

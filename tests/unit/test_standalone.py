@@ -24,7 +24,9 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
   self.sent=[];self.aborted=False
   async def send(payload):self.sent.append(payload)
   def abort():self.aborted=True
-  self.b.client=SimpleNamespace(send=send,zone=SimpleNamespace(writer=SimpleNamespace(transport=SimpleNamespace(abort=abort))))
+  self.b.client=SimpleNamespace(character=dict(slot=0,name='arlen1707',type=0,pets=[]),send=send,zone=SimpleNamespace(writer=SimpleNamespace(transport=SimpleNamespace(abort=abort))))
+  # This fixture builds its initial world directly, including the selected owner.
+  self.b.advance_starter_reward_epoch();self.b.reset_starter_reward_entry()
   async def send_guarded(payload,guard):
    if not guard():raise standalone.ProtocolError('Stale synthetic send')
    await self.b.client.send(payload)

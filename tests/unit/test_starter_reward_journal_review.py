@@ -114,15 +114,24 @@ class DispatcherJournalReview(unittest.IsolatedAsyncioTestCase):
             mocked.start()
             self.addCleanup(mocked.stop)
         self.b = standalone.StandaloneBridge()
+        if not getattr(self, 'character_scoped', False):
+            # These original adapter vectors explicitly test the legacy schema.
+            # Production API/Connection subclasses below use the new registry.
+            self.b.init_starter_reward_session(self.runtime / 'starter-reward-journal.json')
         self.b.epoch, self.b.entry_generation = 10, 20
+        self.b.advance_starter_reward_epoch()
         self.sent = []
         async def send(payload, guard):
             if not guard():
                 raise ValueError('Synthetic stale guard')
             self.sent.append(payload)
+        identity = dict(slot=2, name='1707120702', type=0) if getattr(self, 'character_scoped', False) else dict(slot=1, name='1707120701', type=0)
         self.b.client = SimpleNamespace(zone=object(), characters=[],
-            character=dict(slot=1, name='1707120701', type=0, pets=[]),
+            character=dict(identity, pets=[]),
             send_guarded=send)
+        if getattr(self, 'character_scoped', False):
+            from starter_reward_registry import _key
+            self.journal_path = self.runtime / 'starter-reward-characters' / (_key(identity) + '.json')
         self.journal = StarterRewardJournal(self.runtime / 'reward.json')
 
     async def asyncTearDown(self):
@@ -132,6 +141,11 @@ class DispatcherJournalReview(unittest.IsolatedAsyncioTestCase):
 
     async def receive(self, packets):
         for body in packets:
+            if body[0] == 0x66 and getattr(self, 'character_scoped', False):
+                body = bytearray(body)
+                body[7:20] = self.b.client.character['name'].encode().ljust(13, b'\0')
+                body[20] = self.b.client.character['type']
+                body = bytes(body)
             await self.b.on_packet(body, 100)
 
     async def baseline(self):

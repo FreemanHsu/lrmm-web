@@ -18,7 +18,7 @@ from quest_state import parse_nickname_update, parse_quest_update
 from shop_session import ShopSession
 from starter_reward_configuration import load_starter_configuration
 from starter_reward_journal import StarterRewardJournal, MAX_COUNTER
-from starter_reward_snapshot import PROFILE
+from starter_reward_snapshot import PROFILE, canonical_baseline, character_baseline
 
 SEND_TIMEOUT = 3
 SOURCE_TIMEOUT = 30  # Local observation budget, not a game rule or A7 timeout.
@@ -45,9 +45,14 @@ def _envelope(value):
 
 
 class StarterRewardSession:
-    def init_starter_reward_session(self, path):
+    def init_starter_reward_session(self, path, *, directory=None):
         """Owner-only fixed program path; never pass a path from HTTP input."""
         self.starter_reward_journal = None
+        self._starter_reward_registry = None
+        self._starter_reward_namespaced = directory is not None
+        self._starter_reward_bound_identity = None
+        self._starter_reward_faults = {}
+        self._starter_reward_character_operations = {}
         self._starter_reward_configuration = None
         self._starter_reward_operation = None
         self._starter_reward_post_entry = None
@@ -55,7 +60,11 @@ class StarterRewardSession:
         self._starter_reward_fault = None
         self._starter_reward_init_error = None
         try:
-            self.starter_reward_journal = StarterRewardJournal(path)
+            if directory is None:
+                self.starter_reward_journal = StarterRewardJournal(path)
+            else:
+                from starter_reward_registry import StarterRewardRegistry
+                self._starter_reward_registry = StarterRewardRegistry(path, directory)
         except (ValueError, OSError):
             self._starter_reward_init_error = 'storage_unavailable'
         try:
@@ -66,8 +75,51 @@ class StarterRewardSession:
 
     @property
     def starter_reward_epoch_high_water(self):
-        journal = self.starter_reward_journal
+        journal = self._starter_reward_registry or self.starter_reward_journal
         return journal.epoch_high_water if journal is not None else 0
+
+    def current_starter_baseline(self):
+        factory = character_baseline if self._starter_reward_namespaced else canonical_baseline
+        return factory(self.current_starter_snapshot())
+
+    @staticmethod
+    def _starter_reward_identity_key(identity):
+        return None if identity is None else tuple(identity.get(k) for k in ('slot', 'name', 'type'))
+
+    def _starter_reward_bound(self):
+        return (not self._starter_reward_namespaced or
+                strict_equal(self._starter_reward_bound_identity, self._starter_reward_identity()))
+
+    def _starter_reward_bind(self, *, create=False):
+        """Bind only after accepted66; create only after a valid action baseline."""
+        if not self._starter_reward_namespaced:
+            return self.starter_reward_journal
+        registry = self._starter_reward_registry
+        if registry is None or registry.faulted:
+            raise ValueError('Starter namespace storage unavailable')
+        identity = self._starter_reward_identity()
+        if identity is None:
+            raise ValueError('No selected starter character')
+        if not self._starter_reward_bound():
+            old_key = self._starter_reward_identity_key(self._starter_reward_bound_identity)
+            self._starter_reward_faults[old_key] = self._starter_reward_fault
+            self._starter_reward_character_operations[old_key] = self._starter_reward_operation
+            self._starter_reward_fault = self._starter_reward_faults.get(
+                self._starter_reward_identity_key(identity))
+            self._starter_reward_operation = self._starter_reward_character_operations.get(
+                self._starter_reward_identity_key(identity))
+            self._starter_reward_post_entry = None
+            self._starter_reward_reentry_client = None
+            self.starter_reward_journal = None
+            self._starter_reward_bound_identity = deepcopy(identity)
+        self.starter_reward_journal = registry.journal(identity, create=create)
+        return self.starter_reward_journal
+
+    def _starter_reward_operation_current(self, operation):
+        return (self._starter_reward_operation is operation
+                and self._starter_reward_current(operation['context'])
+                and operation['journal'] is self.starter_reward_journal
+                and strict_equal(operation['identity'], self._starter_reward_identity()))
 
     def _starter_reward_context(self):
         return (self.epoch, self.client, self.world,
@@ -87,14 +139,18 @@ class StarterRewardSession:
             return None
         return {key: character.get(key) for key in ('slot', 'name', 'type')}
 
-    def _starter_reward_fail(self, reason):
+    def _starter_reward_fail(self, reason, operation=None):
+        if operation is not None and (operation['journal'] is not self.starter_reward_journal
+                or not strict_equal(operation['identity'], self._starter_reward_identity())):
+            self._starter_reward_faults[self._starter_reward_identity_key(operation['identity'])] = reason
+            return
         if self._starter_reward_fault is None:
             self._starter_reward_fault = reason
             self.emit('starter_reward_unavailable', reason=reason)
 
     def advance_starter_reward_epoch(self):
         """After owner assigns an epoch; failure must not interrupt lifecycle."""
-        journal = self.starter_reward_journal
+        journal = self._starter_reward_registry or self.starter_reward_journal
         if journal is None or journal.faulted:
             return False
         try:
@@ -106,6 +162,13 @@ class StarterRewardSession:
 
     def check_starter_reward_idle(self):
         journal = self.starter_reward_journal
+        if self._starter_reward_namespaced:
+            registry = self._starter_reward_registry
+            if (registry is None or registry.faulted or not self._starter_reward_bound()
+                    or self._starter_reward_fault is not None):
+                raise ValueError('首次奖励角色记录待同步或存储不可用')
+            if journal is None:
+                return  # A never-registered character has no pending reward.
         if (journal is None or self._starter_reward_fault is not None
                 or journal.state()['blocks_actions']):
             raise ValueError('首次奖励结果待同步或存储不可用；仅可同步、退出和重新登录')
@@ -157,7 +220,12 @@ class StarterRewardSession:
         if self._starter_reward_init_error or self._starter_reward_fault:
             raise ValueError('首次奖励证据或存储不可用')
         self.check_starter_reward_idle()
-        state = self.starter_reward_journal.state()
+        state = self.starter_reward_journal.state() if self.starter_reward_journal is not None else {
+            'epoch_high_water': self.starter_reward_epoch_high_water,
+            'tombstone': None, 'uncertain_mark': None}
+        if (self._starter_reward_namespaced
+                and self._starter_reward_registry.is_legacy(self._starter_reward_identity())):
+            raise ValueError('历史首次奖励记录仅供核对，不能重新领取')
         if type(self.epoch) is not int or self.epoch < state['epoch_high_water']:
             raise ValueError('当前会话低于首次奖励耐久水位')
         if state['tombstone'] is not None or state['uncertain_mark'] is not None:
@@ -189,9 +257,14 @@ class StarterRewardSession:
         operations = [] if state is None else [receipt for receipt in state['operations']
                      if strict_equal(receipt['identity'], self._starter_reward_identity())]
         reason = self._starter_reward_init_error or self._starter_reward_fault
-        if reason is None and state['storage_fault']:
+        registry = self._starter_reward_registry
+        unavailable = (registry is None or registry.faulted) if self._starter_reward_namespaced else journal is None
+        if reason is None and (unavailable or state is not None and state['storage_fault']):
             reason = 'storage_unavailable'
-        if reason is None and (state['tombstone'] is not None or state['uncertain_mark'] is not None):
+        if not self._starter_reward_bound():
+            operations = []
+            reason = reason or 'candidate_unavailable'
+        if reason is None and state is not None and (state['tombstone'] is not None or state['uncertain_mark'] is not None):
             reason = 'profile_already_attempted'
         candidate = None
         if reason is None:
@@ -201,7 +274,7 @@ class StarterRewardSession:
                 reason = 'candidate_unavailable'
         return dict(profile=PROFILE, available=candidate is not None, reason=reason,
                     candidate=candidate, operations=operations,
-                    storage_fault=journal is None or journal.faulted,
+                    storage_fault=unavailable or journal is not None and journal.faulted,
                     revision=0 if state is None else state['revision'])
 
     def _starter_reward_publish(self):
@@ -211,10 +284,12 @@ class StarterRewardSession:
         obj = _envelope(obj)
         async with self.request_lock:
             journal = self.starter_reward_journal
-            if journal is None:
+            if not self._starter_reward_bound() and not (self.phase == 'offline' and self.client is None):
+                raise ValueError('首次奖励角色归属已改变')
+            if journal is None and not self._starter_reward_namespaced:
                 raise ValueError('首次奖励存储不可用')
             # Compare the ORIGINAL envelope before any current epoch/menu gate.
-            previous = next((r for r in journal.state()['operations']
+            previous = next((r for r in ([] if journal is None else journal.state()['operations'])
                              if r['request_id'] == obj['request_id']), None)
             if previous is not None:
                 if not strict_equal(previous['intent'], obj):
@@ -223,12 +298,19 @@ class StarterRewardSession:
             candidate, baseline, entity = self._starter_reward_candidate()
             if not strict_equal(candidate, {k: v for k, v in obj.items() if k != 'request_id'}):
                 raise ValueError('首次奖励选择已变化，请重新确认')
+            if journal is None:
+                try:
+                    journal = self._starter_reward_bind(create=True)
+                except (ValueError, OSError):
+                    self._starter_reward_fail('storage_unavailable')
+                    raise
             request = dict(request_id=obj['request_id'], epoch=self.epoch,
                            entry_generation=self.entry_generation, menu_revision=obj['revision'],
                            choice=2, npc=dict(id=entity['id'], resource=383, map='130',
                                              cell=list(entity['cell'])))
             journal.prepare(request, baseline, self._starter_reward_configuration['manifest'])
             operation = dict(request_id=obj['request_id'], context=self._starter_reward_context(),
+                             journal=journal, identity=deepcopy(self._starter_reward_identity()),
                              baseline=baseline, entity=entity, cell=list(entity['cell']),
                              key=obj['npc_key'], flow=self.dialog_session,
                              menu=deepcopy(self.dialog_session.dialog), closed_revision=None,
@@ -246,9 +328,9 @@ class StarterRewardSession:
         self.dialog_session.close()
 
     def _starter_reward_guard(self, operation):
-        if self._starter_reward_operation is not operation or not self._starter_reward_current(operation['context']):
+        if not self._starter_reward_operation_current(operation):
             return False
-        journal = self.starter_reward_journal
+        journal = operation['journal']
         if self._starter_reward_fault is not None or journal.faulted:
             return False
         try:
@@ -269,7 +351,7 @@ class StarterRewardSession:
         return True
 
     async def _starter_reward_send(self, operation):
-        journal, identity = self.starter_reward_journal, operation['request_id']
+        journal, identity = operation['journal'], operation['request_id']
         try:
             await asyncio.wait_for(operation['context'][1].send_guarded(
                 npc_request(operation['menu']['npc'], 2),
@@ -283,14 +365,15 @@ class StarterRewardSession:
         else:
             if journal.get(identity)['source']['state'] == 'observing':
                 self.task(self._starter_reward_expire(operation))
-        self._starter_reward_publish()
+        if self._starter_reward_operation_current(operation):
+            self._starter_reward_publish()
         return journal.get(identity)
 
     def _starter_reward_finish_source(self, operation, reason):
-        journal, identity = self.starter_reward_journal, operation['request_id']
+        journal, identity = operation['journal'], operation['request_id']
         operation['source_reason'] = operation['source_reason'] or reason
         if journal.faulted:
-            self._starter_reward_fail('storage_unavailable')
+            self._starter_reward_fail('storage_unavailable', operation)
             return
         receipt = journal.get(identity)
         try:
@@ -299,7 +382,7 @@ class StarterRewardSession:
             elif receipt['source']['state'] == 'observing':
                 journal.seal_source(identity, reason)
         except (Exception, asyncio.CancelledError):
-            self._starter_reward_fail('storage_unavailable')
+            self._starter_reward_fail('storage_unavailable', operation)
 
     def invalidate_starter_reward(self, reason='disconnected'):
         """Call before phase/world/client/zone replacement, including logout."""
@@ -312,8 +395,8 @@ class StarterRewardSession:
         self._starter_reward_publish()
 
     def _starter_reward_recover(self, operation):
-        receipt = self.starter_reward_journal.get(operation['request_id'])
-        if (not self._starter_reward_current(operation['context'])
+        receipt = operation['journal'].get(operation['request_id'])
+        if (not self._starter_reward_operation_current(operation)
                 or receipt['delivery']['state'] != 'may_have_sent'
                 or any(receipt['postcondition'].values())):
             return
@@ -325,13 +408,15 @@ class StarterRewardSession:
                 and type(self.epoch) is int and self.epoch == context[0]
                 and self.client is context[1] and self.world is context[2]
                 and getattr(self.client, 'zone', None) is context[3]
-                and not any(self.starter_reward_journal.get(operation['request_id'])['postcondition'].values())):
+                and operation['journal'] is self.starter_reward_journal
+                and strict_equal(operation['identity'], self._starter_reward_identity())
+                and not any(operation['journal'].get(operation['request_id'])['postcondition'].values())):
             context[3].writer.transport.abort()
 
     async def _starter_reward_expire(self, operation):
         await asyncio.sleep(SOURCE_TIMEOUT)
-        receipt = self.starter_reward_journal.get(operation['request_id'])
-        if receipt['source']['state'] != 'observing' or not self._starter_reward_current(operation['context']):
+        receipt = operation['journal'].get(operation['request_id'])
+        if receipt['source']['state'] != 'observing' or not self._starter_reward_operation_current(operation):
             return
         self._starter_reward_finish_source(operation, 'timeout')
         self._starter_reward_publish()
@@ -339,9 +424,10 @@ class StarterRewardSession:
 
     def observe_starter_reward_packet(self, body):
         """Success-only source hook, never a reducer and never an ACK."""
-        operation, journal = self._starter_reward_operation, self.starter_reward_journal
+        operation = self._starter_reward_operation
+        journal = None if operation is None else operation['journal']
         if (operation is None or journal is None or self._starter_reward_fault or journal.faulted
-                or not self._starter_reward_current(operation['context']) or not body
+                or not self._starter_reward_operation_current(operation) or not body
                 or body[0] not in (0x85, 0x67, 0x42, 0x57)):
             return False
         receipt = journal.get(operation['request_id'])
@@ -390,6 +476,14 @@ class StarterRewardSession:
     def reset_starter_reward_entry(self):
         """After a real66 and snapshot reset, bind a provable comparison stage."""
         self._starter_reward_post_entry = None
+        if self._starter_reward_namespaced:
+            try:
+                self._starter_reward_bind()
+            except (ValueError, OSError):
+                self._starter_reward_fail('storage_unavailable')
+                return
+            if self._starter_reward_registry.is_legacy(self._starter_reward_identity()):
+                return  # Preserve original receipt bytes, including its tombstone.
         journal = self.starter_reward_journal
         if journal is None or journal.faulted:
             return
@@ -415,12 +509,16 @@ class StarterRewardSession:
             return  # A second map change on the same client is not reentry.
         if receipt['postcondition'][stage] is not None:
             return
-        self._starter_reward_post_entry = dict(context=self._starter_reward_context(), stage=stage, request_id=identity)
+        self._starter_reward_post_entry = dict(context=self._starter_reward_context(), stage=stage,
+            request_id=identity, journal=journal, identity=deepcopy(self._starter_reward_identity()))
 
     def compare_starter_reward_entry(self):
         """After each successful full-snapshot hook; incomplete never occupies stage."""
-        entry, journal = self._starter_reward_post_entry, self.starter_reward_journal
+        entry = self._starter_reward_post_entry
+        journal = None if entry is None else entry['journal']
         if (entry is None or journal is None or journal.faulted
+                or journal is not self.starter_reward_journal
+                or not strict_equal(entry['identity'], self._starter_reward_identity())
                 or not self._starter_reward_current(entry['context'])):
             return None
         try:

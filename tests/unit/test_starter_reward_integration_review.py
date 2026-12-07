@@ -48,6 +48,7 @@ class MemoryWriter:
 
 
 class StarterRewardIntegrationReview(unittest.IsolatedAsyncioTestCase):
+    character_scoped = True
     asyncTearDown = fixtures.DispatcherJournalReview.asyncTearDown
     receive = fixtures.DispatcherJournalReview.receive
     open_reward = dispatch.StarterRewardDispatchTests.open_reward
@@ -65,7 +66,6 @@ class StarterRewardIntegrationReview(unittest.IsolatedAsyncioTestCase):
         client.zone = connection
         self.b.client = client
         self.connection = connection
-        self.journal_path = self.runtime / 'starter-reward-journal.json'
 
     async def prepared_request(self, intent):
         queue = asyncio.Queue()

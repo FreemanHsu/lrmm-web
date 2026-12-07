@@ -210,7 +210,8 @@ class RuntimeCloseTests(unittest.IsolatedAsyncioTestCase):
                 await gateway.logout()
                 self.assertEqual(p.validate_closed(gateway.state(),2,3,2)['roles'],
                                  ['login','manager','zone','zone'])
-                self.assertTrue((runtime/'starter-reward-journal.json').is_file())
+                self.assertTrue((runtime/'starter-reward-characters/registry.json').is_file())
+                self.assertFalse((runtime/'starter-reward-journal.json').exists())
 
 
 if __name__=='__main__':unittest.main()

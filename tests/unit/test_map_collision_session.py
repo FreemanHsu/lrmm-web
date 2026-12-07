@@ -72,13 +72,16 @@ class Resources(unittest.TestCase):
 class Production(test_standalone.SessionTests):
     async def active(self):
         self.b.world = None;self.b.loaded=False;self.b.ready=False
-        self.b.client.characters=[];self.b.client.character={'pets':[]}
+        self.b.client.characters=[]
         fixture=json.loads((_paths.ROOT/'tests/fixtures/transition-entry-fixture.json').read_text())
         self.data=resource()
         # Only generated test assets in the inherited private temporary WEB.
         import standalone
         (standalone.WEB/'maps/111/world.json').write_text(json.dumps(self.data))
         entry=next(bytes.fromhex(p) for p in fixture['entry_packets'] if p.startswith('66'))
+        selected=standalone.map_entry(entry,0)['player']
+        self.b.client.character=dict(slot=0,name=selected['name'],type=selected['type'],pets=[])
+        self.b.set_phase('entering')
         await self.b.on_packet(entry, 1)
         return self.data['region_metadata']['ordered_regions'][0]
 

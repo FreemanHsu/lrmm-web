@@ -23,7 +23,7 @@ import standalone
 class FakeClient:
     def __init__(self):
         self.characters = []
-        self.character = {'pets': []}
+        self.character = dict(slot=0, name='arlen1707', type=0, pets=[])
         self.sent = []
         self.heals = []
         self.aborts = 0
@@ -85,6 +85,10 @@ class SelfHealSessionTests(unittest.IsolatedAsyncioTestCase):
         self.b = standalone.StandaloneBridge()
         self.b.epoch = 7
         self.b.client = FakeClient()
+        selected = standalone.map_entry(self.entry, 0)['player']
+        self.b.client.character.update(slot=0, name=selected['name'], type=selected['type'])
+        self.b.advance_starter_reward_epoch()
+        self.b.set_phase('entering')
         # Retain the actual expire coroutine, then explicitly exercise its
         # sleep boundary. Never monkeypatch the shared asyncio module's sleep.
         self.b.task = self.timers.append

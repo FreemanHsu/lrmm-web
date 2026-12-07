@@ -1,0 +1,10 @@
+{
+  "source_sha256": "5686f870df5799bb204aad8871b368974d57a716e517b4c657d3ed3a0fafe32d",
+  "actual_source_unchanged": true,
+  "validation": "Strict legacy validator on isolated byte-identical copy",
+  "copy_epoch_advanced": true,
+  "legacy_projection_unchanged": true,
+  "legacy_tombstone_preserved": true,
+  "operations": 1,
+  "scope": "Offline migration compatibility only; actual runtime files not written"
+}

@@ -60,7 +60,9 @@ class NpcPickupCancellation(unittest.IsolatedAsyncioTestCase):
         zone = Connection(None, writer, 0, 'zone', lambda *args: None)
         zone.lock = ObservedLock()
         zone.chain = b'\x01\x02\x03\x04'
+        selected = copy.deepcopy(h.b.client.character)
         h.b.client = GameClient(None, None, lambda *args: None)
+        h.b.client.character = selected
         h.b.client.zone = zone
         action = h.open if family == 'npc' else lambda: h.b.api_post(
             '/api/pickup', {'epoch': 1, 'drop_id': 0})
