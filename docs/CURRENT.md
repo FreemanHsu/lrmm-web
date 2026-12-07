@@ -25,7 +25,7 @@ T531/16f7af5真实138新双向操作各confirmed，263源/201Git/102loaded/76HTT
 ## 活跃任务和下一步
 
 - root：归档正常宠物里程碑，安全清理已停用集成树，随后宠物只读存档基线及单证恢复；保持唯一实服操作权。
-- T522/523/524/526/527/530/531均停工且集成，正常流程有限范围已验收，正在统一核补丁等价/无独有产物后清理。
+- T522/523/524/526/527/530/531均停工且集成，正常流程有限范围已验收，已核完整binary patch等价/无独有产物并清理七树、七临时分支和附件。
 - T532 b36e0d8，tree /Users/jun/.codex/worktrees/t532/lrmm-web、codex/t532-storage-pet-save-model：纯九SELECT所选模型三新文件，已交付停工，待root集成，保留。不是实际SQL。
 - T533：独立只读复核T532模型/查询/边界，唯一写docs/tasks/T533-storage-pet-save-review.md，不联网。
 - T529静态表范围/FRM/八ELF窗已root核验；现有最新SQL仍T520十一SELECT，只含金币和物品，不含宠物。下一真实SQL必须先核唯一身份/分片，再读取宠物表，第一样本只建当前serial基线，不倒推T531历史连续性。
@@ -33,4 +33,4 @@ T531/16f7af5真实138新双向操作各confirmed，263源/201Git/102loaded/76HTT
 ## 验证和清理约定
 
 3152361默认4399 Python及全部Node/资源/地图轨迹通过，无跳过。T530之后688仓库专项通过；UI修复四JS及实际离线Chrome03通过。每项证据有自己的source，不冒充全套新实测。
-每个里程碑核停用、完整binary patch等价（含被继承的独有提交）、无未保存成果，先归档必要var和验证bundle再清树/临时分支/附件。保留main、主集成、活跃和待验，不能只按祖先关系删cherry-pick树。此前T517/518/520等已清理；本批结果待写入evidence/t522-531-worktree-cleanup.json。
+每个里程碑核停用、完整binary patch等价（含被继承的独有提交）、无未保存成果，先归档必要var和验证bundle再清树/临时分支/附件。保留main、主集成、活跃和待验，不能只按祖先关系删cherry-pick树。此前T517/518/520等已清理；本批七树/七分支/附件已安全清理；evidence/t522-531-worktree-cleanup.json记录完整补丁等价（含T526继承294d591）及verified bundle。保留T532待验、main和主集成。
