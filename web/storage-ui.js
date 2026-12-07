@@ -117,7 +117,9 @@ class StorageUI {
   $('storage-content').hidden=!visible;
   $('storage-status').textContent=f.uncertain||this.uncertain?'仓库状态未明，等待重新同步；不会自动重发。':f.pending?'正在等待服务器仓库回复。':this.note||(!f.closed&&s?.complete?'仓库目录已同步。':'仓库窗口已关闭。');
   $('storage-summary').textContent=!visible?'':s?.complete?(c.unowned?'尚未开通仓库。':`物品容量 ${c.item_capacity}，已用 ${Object.keys(c.items).length}；宠物容量 ${c.pet_capacity}。`):'尚未读取完整目录。';
-  $('storage-price').textContent=visible&&f.quote?`服务器报价：${f.quote.price} GP`:'';
+  const quoted=visible&&f.quote,gold=this.world?.player?.gold;
+  const shortfall=quoted&&Number.isInteger(gold)&&gold<f.quote.price?`；当前金币不足，尚缺 ${f.quote.price-gold} GP`:'';
+  $('storage-price').textContent=quoted?`服务器报价：${f.quote.price} GP${shortfall}`:'';
   const rows=visible&&s?.complete?Object.values(c.items).sort((a,b)=>a.slot-b.slot):[];
   const nodes=rows.map(row=>{
    const line=document.createElement('div'),button=document.createElement('button'),detail=s.item_details?.[row.slot];
