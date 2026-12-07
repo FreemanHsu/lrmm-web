@@ -142,13 +142,13 @@ class PetReviveLifecycleTests(unittest.TestCase):
         self.assertEqual(after['projection']['view']['stats'][10:14], [401, 233, 401, 233])
 
     def test_revival_does_not_expand_summon_equipment_or_living_profile(self):
-        for equipment_slots, max_hp in ((2, 401), (3, 0), (3, 401)):
+        for equipment_slots, max_hp in ((0, 401), (1, 401), (2, 401), (3, 0), (3, 401), (4, 401)):
             lifecycle = PetLifecycle(7)
             lifecycle.apply(source(equipment_slots=equipment_slots, max_hp=max_hp), 7, 1)
             with self.assertRaises(ValueError):
                 PetSummon('before', 19, 2, lifecycle)
             lifecycle.apply(b'\xa4\x13', 7, 2)
-            if equipment_slots == 3 and max_hp > 0:
+            if 0 <= equipment_slots <= 3 and max_hp > 0:
                 self.assertEqual(PetSummon('after', 19, 2, lifecycle).payload, b'\x8d\x13\x02')
             else:
                 with self.assertRaises(ValueError):

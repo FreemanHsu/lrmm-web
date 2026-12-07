@@ -137,7 +137,7 @@ class PetViewTests(unittest.TestCase):
 
     def test_unknown_equipment_slot_counts_parse_but_never_convert(self):
         for count in range(256):
-            if count == 3:
+            if count <= 3:
                 continue
             for storage in (0, 1):
                 source = PetView.from_packet(packet(storage, 0, count))

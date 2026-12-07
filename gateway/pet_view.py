@@ -88,7 +88,7 @@ class PetView:
                 'stats_current': self.stats_current}
 
     def converted(self, storage, slot, durations):
-        """Derive only pocket->active or active->pocket, with three u32 durations.
+        """Derive pocket->active with count durations, active->pocket with three.
 
         Existence, occupancy, generations and event attribution belong to the
         future lifecycle caller. Unknown equipment-slot profiles are rejected.
@@ -97,9 +97,13 @@ class PetView:
         _address(storage, slot)
         if storage == self._view['storage']:
             raise ValueError('Pet conversion must cross storage domains')
-        if self._view['equipment_slots'] != 3:
-            raise ValueError('Unknown pet equipment-slot conversion profile')
-        durations = _values(durations, 3, 0xffffffff, 'equipment durations')
+        count = self._view['equipment_slots']
+        _uint(count, 3, 'equipment slot count')
+        transmitted = count if storage == 0 else 3
+        durations = _values(durations, transmitted, 0xffffffff, 'equipment durations')
+        # Short 8F supplies only this prefix. The rest remains inherited from
+        # the current projection, never invented as zero or new wire evidence.
+        durations += self._view['equipment_durations'][transmitted:]
         view = dict(self._view)
         view.update(storage=storage, slot=slot, equipment_durations=durations)
         return self._derived(view, 'conversion', False)

@@ -125,6 +125,8 @@ class PetLifecycle:
                 if (pocket_key not in records or active_key in records
                         or active_slot in retired):
                     raise ValueError('Pet summon source or destination conflict')
+                # converted validates the attributed source count against the
+                # actual 8F tuple before any containers/generation are committed.
                 projection = records[pocket_key].projection.converted(
                     0, event['active_slot'], event['equipment_durations'])
                 records[active_key] = _Record(next_generation, projection)

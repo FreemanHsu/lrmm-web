@@ -15,9 +15,16 @@ const receipt=(body,status)=>({kind:'pet_summon',request_id:body.request_id,pock
 (async()=>{
  let x=setup();x.select();assert.equal(x.$('pet-summon-confirm').disabled,false);x.$('pet-summon-cancel').onclick();assert.equal(x.sent.length,0);assert.equal(x.ui.selection,null);
  x=setup();x.select();const before=JSON.stringify(x.world.pets);await x.ui.submit();assert.equal(x.sent.length,1);assert.equal(x.sent[0].path,'/api/pets/summon');assert.equal(x.sent[0].body.active_slot,2);assert.equal(x.sent[0].body.expected_target,null);assert.equal(JSON.stringify(x.world.pets),before);await x.ui.submit();assert.equal(x.sent.length,1);assert.equal(x.ui.busy,true);
- for(const edit of [w=>w.pets_snapshot_complete=false,w=>w.skills_snapshot_complete=false,w=>w.player.hp=0,w=>w.pets['1:0'].variant=1,w=>w.pets['1:0'].equipment_slots=0,w=>w.pets['1:0'].generation=true,w=>w.pets['0:2']={storage:0},w=>w.skill_operation={status:'pending'},w=>w.inventory_operation={status:'unconfirmed'},w=>w.pickup_pending.a=1,w=>w.combat.target='4:8']){
+ for(const edit of [w=>w.pets_snapshot_complete=false,w=>w.skills_snapshot_complete=false,w=>w.player.hp=0,w=>w.pets['1:0'].variant=1,w=>w.pets['1:0'].equipment_slots=4,w=>w.pets['1:0'].generation=true,w=>w.pets['0:2']={storage:0},w=>w.skill_operation={status:'pending'},w=>w.inventory_operation={status:'unconfirmed'},w=>w.pickup_pending.a=1,w=>w.combat.target='4:8']){
   x=setup();edit(x.world);x.select();await x.ui.submit();assert.equal(x.sent.length,0);
  }
+ for(const count of [0,1,2,3]){
+  x=setup();x.world.pets['1:0'].equipment_slots=count;x.select();assert.equal(x.$('pet-summon-confirm').disabled,false);await x.ui.submit();assert.equal(x.sent.length,1);assert.equal(x.sent[0].body.expected_source.equipment_slots,count);
+ }
+ for(const count of [-1,4,255,true,false,null,undefined,'0',0.5,NaN,Infinity]){
+  x=setup();x.world.pets['1:0'].equipment_slots=count;x.select();await x.ui.submit();assert.equal(x.sent.length,0);
+ }
+ x=setup();x.world.pets['1:0'].equipment_slots=0;x.select();x.world.pets['1:0'].equipment_slots=1;await x.ui.submit();assert.equal(x.sent.length,0);
  x=setup();x.select();x.world.pets['1:0']={...x.world.pets['1:0'],generation:8};x.ui.event({type:'owner_pets'});assert.equal(x.ui.selection,null);assert.equal(x.$('pet-summon-confirm').disabled,true);
  // T215 synthetic owner rows: 6E/recall state1 blocks selection; authoritative
  // A4 projects the same state byte as variant/status0, then a new choice works.

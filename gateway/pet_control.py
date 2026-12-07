@@ -1,8 +1,8 @@
 """Pure, bounded 1707 owner pet-control codecs; see T103/T107.
 
 No transport, state movement, operation confirmation or permission checks.
-Only the ordinary three-equipment-slot conversion profile is understood;
-other 8F lengths have unknown compatibility and are rejected, not guessed.
+8F carries 0..3 equipment durations; 8E always carries three (T273/T275).
+The lifecycle must match the 8F count to its attributed source record.
 """
 from entry import Reader
 
@@ -44,7 +44,7 @@ def parse_pet_control(body: bytes) -> dict:
 
     Accept bytes/bytearray, as equipment_event does; retain no input buffer.
     Slot names describe their domains even where 8E/8F reverse wire order.
-    Durations are three little-endian u32 values in wire equipment order.
+    Durations retain the actual little-endian u32 values in wire equipment order.
     BC exposes fourteen unnamed u16 stats and the full u8 synergy value.
     BD exposes one index 0..13 and absolute u16 value for active slots 0..2.
     Player BC03/BD03 and other actor layouts are outside this parser's scope.
@@ -56,9 +56,10 @@ def parse_pet_control(body: bytes) -> dict:
     if not isinstance(body, (bytes, bytearray)) or not body:
         raise ValueError('Invalid pet control event type or length')
     opcode = body[0]
-    expected_length = {0x53: 2, 0x8e: 15, 0x8f: 15,
-                       0x90: 2, 0x91: 2, 0xa4: 2, 0xbc: 31, 0xbd: 5}.get(opcode)
-    if expected_length is None or len(body) != expected_length:
+    expected_lengths = {0x53: (2,), 0x8e: (15,), 0x8f: (3, 7, 11, 15),
+                        0x90: (2,), 0x91: (2,), 0xa4: (2,),
+                        0xbc: (31,), 0xbd: (5,)}.get(opcode, ())
+    if len(body) not in expected_lengths:
         raise ValueError('Invalid pet control event opcode or length')
     r = Reader(body)
     r.u8()
@@ -70,7 +71,7 @@ def parse_pet_control(body: bytes) -> dict:
         _pocket_slot(pocket)
         event.update(kind='recall_conversion' if opcode == 0x8e else 'summon_conversion',
                      active_slot=active, pocket_slot=pocket,
-                     equipment_durations=tuple(r.u32() for _ in range(3)))
+                     equipment_durations=tuple(r.u32() for _ in range((len(body) - 3) // 4)))
     elif opcode in (0x53, 0xbc, 0xbd):
         active = r.u8()
         _active_slot(active)

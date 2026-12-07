@@ -129,7 +129,7 @@ class PetSummonTests(unittest.TestCase):
     def test_only_bounded_source_profile_is_allowed(self):
         for kwargs in ([{'variant': n} for n in (1, 2, 255)]
                        + [{'hp': 0}]
-                       + [{'equipment_slots': n} for n in (0, 1, 2, 4, 255)]):
+                       + [{'equipment_slots': n} for n in (4, 255)]):
             life = PetLifecycle(7)
             life.apply(packet(**kwargs), 7, 1)
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):

@@ -356,7 +356,7 @@ class PetSummonSessionTests(unittest.IsolatedAsyncioTestCase):
         body = ordinary.copy()
         struct.pack_into('<H', body, 83, 0)  # record +62, stat10 at +20, opcode +1
         variants.append(bytes(body))
-        variants.append(packet(slot=19, equipment_slots=2))
+        variants.append(packet(slot=19, equipment_slots=4))
         for body in variants:
             await self.b.on_packet(body, 101)
             self.obj['expected_source'] = copy.deepcopy(self.b.world['pets']['1:19'])

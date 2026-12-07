@@ -46,8 +46,9 @@ class PetSummon:
         if initial['retired'] or source is None or target_key in initial['records']:
             raise ValueError('Pet summon source or destination conflict')
         view = source['projection']['view']
-        if view['variant'] != 0 or view['equipment_slots'] != 3 or view['hp'] <= 0:
-            raise ValueError('Pet summon requires a living ordinary three-slot source')
+        if (view['variant'] != 0 or type(view['equipment_slots']) is not int
+                or not 0 <= view['equipment_slots'] <= 3 or view['hp'] <= 0):
+            raise ValueError('Pet summon requires a living ordinary source with 0..3 equipment slots')
         self._public = {'kind': 'pet_summon', 'request_id': request_id,
                         'pocket_slot': pocket_slot, 'active_slot': active_slot,
                         'source_generation': source['generation'],

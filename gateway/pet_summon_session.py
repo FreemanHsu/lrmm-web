@@ -147,9 +147,10 @@ class PetSummonSession:
             raise ValueError('宠物来源或出战槽已变化，请重新选择')
         view = record['projection']['view']
         if (type(record['generation']) is not int or not 0 < record['generation'] <= SAFE_INTEGER
-                or view['variant'] != 0 or view['equipment_slots'] != 3
+                or view['variant'] != 0 or type(view['equipment_slots']) is not int
+                or not 0 <= view['equipment_slots'] <= 3
                 or type(view['hp']) is not int or view['hp'] <= 0 or view.get('status') == 1):
-            raise ValueError('仅支持存活的普通三装备槽口袋宠物')
+            raise ValueError('仅支持存活且开放装备槽为0至3的普通口袋宠物')
         return record
 
     async def summon_pet(self, obj):

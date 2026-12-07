@@ -145,15 +145,17 @@ class PetControlEventTests(unittest.TestCase):
     def test_every_truncation_and_trailing_byte_rejected(self):
         for body in FRAMES:
             for length in range(len(body)):
+                if body[0] == 0x8f and length in (3, 7, 11):
+                    continue
                 with self.subTest(opcode=body[0], length=length), self.assertRaises(ValueError):
                     parse_pet_control(body[:length])
             for tail in (b'\0', b'\0' * 4, b'\0' * 120):
                 with self.subTest(opcode=body[0], tail=len(tail)), self.assertRaises(ValueError):
                     parse_pet_control(body + tail)
 
-    def test_conversion_equipment_counts_other_than_three_rejected(self):
+    def test_conversion_unsupported_equipment_counts_rejected(self):
         for opcode in (0x8e, 0x8f):
-            for count in (0, 1, 2, 4, 5, 20):
+            for count in ((0, 1, 2, 4, 5, 20) if opcode == 0x8e else (4, 5, 20)):
                 with self.subTest(opcode=opcode, count=count), self.assertRaises(ValueError):
                     parse_pet_control(bytes((opcode, 0, 0)) + b'\0' * (4 * count))
 
