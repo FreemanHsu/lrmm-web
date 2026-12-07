@@ -46,47 +46,128 @@ POST_PATHS = ['/api/login', '/api/characters/select', '/api/npc/open',
 REMOTE = r'''
 import socket,time,re,json,shlex
 p=PAYLOAD
-s=socket.socket(socket.AF_UNIX);s.settimeout(.3)
+s=None
+stage='connect'
 received=0
-owned=False
+logged_in=False
+logged_out=False
+last_prompt='none'
+query_done=False
+query_exit_code=None
+sql_error_code=None
+shell=r'\[root@[^\r\n]+# '
+class ControlledFailure(Exception):pass
+def scan(text):
+    global last_prompt,query_done,query_exit_code,sql_error_code
+    if re.search(r'login:\s*$',text):last_prompt='login'
+    elif re.search(r'Password:\s*$',text):last_prompt='password'
+    elif re.search(shell+r'$',text):last_prompt='shell'
+    else:last_prompt='other'
+    if stage=='query':
+        marker=re.search(r'(?m)^LRMM_QUERY_DONE:([0-9]{1,3})\r?$',text)
+        if marker:
+            query_done=True
+            value=int(marker.group(1))
+            query_exit_code=value if value<=255 else None
+        error=re.search(r'(?m)^ERROR ([0-9]{4,5})(?: \([A-Z0-9]{5}\))?(?=[: ])',text)
+        if error:sql_error_code=int(error.group(1))
 def read_until(pattern,timeout=8):
     global received
     end=time.monotonic()+timeout;data=b''
     while time.monotonic()<end:
         try:
             chunk=s.recv(16384)
-            if not chunk:raise RuntimeError('console_closed')
+            if not chunk:raise ControlledFailure('console_closed')
             received+=len(chunk)
-            if received>2097152:raise RuntimeError('console_limit')
+            if received>2097152:raise ControlledFailure('console_limit')
             data+=chunk
         except socket.timeout:pass
         text=data.decode(errors='replace')
+        scan(text)
         if re.search(pattern,text):return text
-    raise RuntimeError('console_timeout')
+    raise ControlledFailure('console_timeout')
 def send(text):s.sendall((text+'\n').encode())
-shell=r'\[root@[^\r\n]+# '
+def failure(code):
+    return {'read_only':True,'console_logged_out':logged_out,'diagnostic':{
+        'stage':stage,'code':code,'console_logged_in':logged_in,
+        'console_logged_out':logged_out,'received_bytes':received,
+        'last_prompt':last_prompt,'query_done':query_done,
+        'query_exit_code':query_exit_code,'sql_error_code':sql_error_code}}
 try:
+    s=socket.socket(socket.AF_UNIX);s.settimeout(.3)
     s.connect('/Users/jun/lrmm-1707/console.sock')
+    stage='initial_prompt'
     send('')
     prompt=read_until(r'login:|'+shell)
     if re.search(shell,prompt) or not re.search(r'login:\s*$',prompt):
-        raise RuntimeError('existing_console_refused')
+        raise ControlledFailure('existing_console_refused')
+    stage='password_prompt'
     send(p['system_user']);read_until(r'Password:')
-    send(p['system_password']);read_until(shell);owned=True
+    stage='login'
+    send(p['system_password']);read_until(shell);logged_in=True
+    stage='query'
     command='read -s LRMM_DB_PASSWORD; export MYSQL_PWD="$LRMM_DB_PASSWORD"; mysql -u'+shlex.quote(p['db_user'])+' --batch --skip-column-names -e '+shlex.quote(p['query'])+'; LRMM_DB_STATUS=$?; unset MYSQL_PWD LRMM_DB_PASSWORD; printf "\\nLRMM_QUERY_DONE:%s\\n" "$LRMM_DB_STATUS"'
     send(command);time.sleep(.3);send(p['db_password'])
     output=read_until(r'(?m)^LRMM_QUERY_DONE:[0-9]+\r?\n'+shell,15)
-    match=re.search(r'(?m)^LRMM_QUERY_DONE:([0-9]+)\r?$',output)
-    send('exit');read_until(r'login:\s*$');owned=False
-    if not match or match.group(1)!='0':raise RuntimeError('query_failed')
+    stage='logout'
+    send('exit');read_until(r'login:\s*$');logged_out=True
+    stage='query_result'
+    if not query_done or query_exit_code!=0:raise ControlledFailure('query_failed')
     columns=[{'ordinal':int(a),'name':b} for a,b in re.findall(r'(?m)^([0-9]+)\tNPC_COL_([A-Za-z0-9_]+)\s*$',output)]
     rows=[list(map(int,line.strip().split('\t'))) for line in output.splitlines() if re.fullmatch(r'-?\d+(?:\t-?\d+)+',line.strip())]
-    print(json.dumps({'npc_columns':columns,'tabular_rows':rows,'read_only':True,'console_logged_out':True}))
+    reply={'npc_columns':columns,'tabular_rows':rows,'read_only':True,'console_logged_out':True}
+except ControlledFailure as exc:
+    reply=failure(exc.args[0])
+except OSError:
+    reply=failure('transport_error')
+except Exception:
+    reply=failure('internal')
 finally:
-    # On ambiguous prompt/timeout do not send an exit which could be interpreted
-    # as input to another program. Root handles any remaining owned login.
-    s.close()
+    # Ambiguous prompt/timeout: close only our transport, never blindly exit.
+    if s is not None:
+        try:s.close()
+        except Exception:pass
+print(json.dumps(reply))
 '''
+
+DIAGNOSTIC_STAGES = {'connect', 'initial_prompt', 'password_prompt', 'login',
+                     'query', 'logout', 'query_result', 'transport'}
+DIAGNOSTIC_CODES = {'console_closed', 'console_limit', 'console_timeout',
+    'existing_console_refused', 'query_failed', 'transport_error', 'internal',
+    'ssh_timeout', 'ssh_failed', 'invalid_reply'}
+
+
+def checked_diagnostic(value):
+    """Never archive arbitrary remote keys, strings, error text or output."""
+    require(type(value) is dict and set(value) == {'stage', 'code', 'console_logged_in',
+        'console_logged_out', 'received_bytes', 'last_prompt', 'query_done',
+        'query_exit_code', 'sql_error_code'}, 'Invalid console diagnostic')
+    require(type(value['stage']) is str and value['stage'] in DIAGNOSTIC_STAGES
+        and type(value['code']) is str and value['code'] in DIAGNOSTIC_CODES
+        and type(value['last_prompt']) is str and value['last_prompt'] in
+            {'none', 'login', 'password', 'shell', 'other'}, 'Invalid diagnostic enum')
+    require(all(type(value[k]) is bool for k in ('console_logged_in', 'console_logged_out', 'query_done')),
+            'Invalid diagnostic flags')
+    require(value['received_bytes'] is None or type(value['received_bytes']) is int
+        and 0 <= value['received_bytes'] <= MAX_CONSOLE_BYTES + 16384, 'Invalid byte count')
+    for key, lower, upper in (('query_exit_code', 0, 255), ('sql_error_code', 1000, 99999)):
+        require(value[key] is None or type(value[key]) is int and lower <= value[key] <= upper,
+                'Invalid numeric diagnostic')
+    require(value['query_done'] or value['query_exit_code'] is None, 'Unconfirmed query marker')
+    require(not value['console_logged_out'] or value['last_prompt'] == 'login', 'Logout prompt not confirmed')
+    return dict(value)
+
+
+class ConsoleFailure(Exception):
+    def __init__(self, diagnostic):
+        self.diagnostic = checked_diagnostic(diagnostic)
+        super().__init__(self.diagnostic['code'])
+
+
+def transport_failure(code):
+    return ConsoleFailure(dict(stage='transport', code=code, console_logged_in=False,
+        console_logged_out=False, received_bytes=None, last_prompt='none', query_done=False,
+        query_exit_code=None, sql_error_code=None))
 
 
 def unique_pairs(pairs):
@@ -110,7 +191,8 @@ def source_fingerprints():
     paths = (Path(__file__).resolve(), ROOT / 'gateway/cipher-table.json', ROOT / 'tools/starter_reward_save_model.py', ROOT / 'tools/research_item_duration.py',
              ROOT / 'tests/unit/test_starter_reward_save_driver.py',
              ROOT / 'docs/tasks/T250-starter-reward-save-driver.md',
-             ROOT / 'docs/tasks/T256-reward-save-recovery.md')
+             ROOT / 'docs/tasks/T256-reward-save-recovery.md',
+             ROOT / 'docs/tasks/T260-reward-sql-diagnostics.md')
     for path in paths:
         result[path.relative_to(ROOT).as_posix()] = sha(prior.no_symlink(path).read_bytes())
     return result
@@ -326,8 +408,12 @@ def validate_recovery_evidence(report, observation, reward_sha, sources, commit,
     # Do not weaken the old inventory to an arbitrary subset of current inputs.
     original_inventory = {p: h for p, h in live.hashes().items() if p != RECOVERY_NEW_SOURCE}
     report_sources(report, original_inventory, original_commit, sources)
-    report_sources(observation, observe.hashes(), commit, sources)
-    require(all(sources.get(p) == h for p, h in observe.hashes().items()), 'Current observer sources differ')
+    observer_sources = observe.hashes()
+    observation_commit = observation.get('commit_start')
+    report_sources(observation, observer_sources, observation_commit, sources)
+    require(observation['source_sha256_start'] == observer_sources
+            and all(sources.get(p) == h for p, h in observer_sources.items()),
+            'Current observer sources differ')
     frozen = git_fingerprints(commit, sources)
     require(all(sources[p] == h for p, h in frozen.items()), 'Current tools differ from frozen commit')
     loaded = observation.get('loaded_gateway_sha256')
@@ -414,11 +500,32 @@ def run_console(payload):
                 for k in ('system_user', 'system_password', 'db_user', 'db_password')),
             'Invalid private credential transport')
     import subprocess
-    process = subprocess.run(['ssh', '-o', 'BatchMode=yes', 'mini', 'python3', '-'],
-        input=REMOTE.replace('PAYLOAD', repr(payload), 1), text=True, capture_output=True, timeout=50)
-    require(process.returncode == 0 and len(process.stdout.encode()) <= MAX_CONSOLE_BYTES,
-            'Console failed; output suppressed; root inspection may be required')
-    return json.loads(process.stdout, object_pairs_hook=unique_pairs)
+    try:
+        process = subprocess.run(['ssh', '-o', 'BatchMode=yes', 'mini', 'python3', '-'],
+            input=REMOTE.replace('PAYLOAD', repr(payload), 1), text=True, capture_output=True, timeout=50)
+    except subprocess.TimeoutExpired:
+        raise transport_failure('ssh_timeout') from None
+    except OSError:
+        raise transport_failure('transport_error') from None
+    except Exception:
+        raise transport_failure('internal') from None
+    if process.returncode != 0:
+        raise transport_failure('ssh_failed')
+    try:
+        require(len(process.stdout.encode()) <= MAX_CONSOLE_BYTES, 'Reply bound')
+        reply = json.loads(process.stdout, object_pairs_hook=unique_pairs)
+        require(type(reply) is dict, 'Reply object required')
+        if 'diagnostic' in reply:
+            require(set(reply) == {'read_only', 'console_logged_out', 'diagnostic'}
+                    and reply['read_only'] is True, 'Invalid failure envelope')
+            diagnostic = checked_diagnostic(reply['diagnostic'])
+            require(type(reply['console_logged_out']) is bool
+                    and reply['console_logged_out'] == diagnostic['console_logged_out'], 'Logout differs')
+        else:
+            return reply
+    except Exception:
+        raise transport_failure('invalid_reply') from None
+    raise ConsoleFailure(diagnostic)
 
 
 def inspect_save(result, sources, setup_doc, expected, snapshot, evidence_guard):
@@ -446,6 +553,10 @@ def inspect_save(result, sources, setup_doc, expected, snapshot, evidence_guard)
                     'npc_columns', 'tabular_rows'} and reply['read_only'] is True
                     and reply['console_logged_out'] is True, 'Read/logout not confirmed')
             result['console_logged_out'] = True
+        except ConsoleFailure as exc:
+            result['console_diagnostic'] = exc.diagnostic
+            result['console_logged_out'] = exc.diagnostic['console_logged_out']
+            raise
         finally:
             sample()  # Also record post-attempt offline state after a failed query.
         value = reply[key]
@@ -552,7 +663,8 @@ def main(argv=None):
     if observation is not None:
         result.update(observation_report_sha256=args.observation_report_sha256,
             prior_journal_sha256_attested=observation['prior_journal_sha256'],
-            original_reward_commit=report['commit_start'], loaded_gateway_commit=observation['loaded_gateway_commit'],
+            original_reward_commit=report['commit_start'], observation_commit=observation['commit_start'],
+            loaded_gateway_commit=observation['loaded_gateway_commit'],
             loaded_gateway_sha256=observation['loaded_gateway_sha256'],
             loaded_gateway_provenance='root_attestation_and_local_git_byte_comparison_not_process_self_proof')
     try:

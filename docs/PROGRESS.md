@@ -217,3 +217,7 @@ T250固定只读driver、T251仅观察重登、T2528326时效有限链均交付�
 T250–T253冻结前完整默认1958Python（30.097秒）+全部配置JS通过，无资源跳过；日志var/t250-253-integrated-default-01.log。后续准备实际首次操作，当前无实服新增资产证明。
 
 T254在3041bb8网关/工具下实际仅发送一次专用383首次奖励：目的地057/(93,111)、12物品槽/6真实随机宠物记录/称号1，visible_targets_match。实际已正常退出offline4、last_close epoch2/login+manager+zone+zone；工具误套单地图规则而报failed，原报告和两图按字节归档evidence/t248-starter-reward-live-01，265历史源/51缓存及两图哈希root复算通过。此时未重登或SQL；T255修关闭核验，T256修双报告SQL入口，root补T251观察来源证明。禁止再次领取；不把目的地观察称为保存验收。
+
+T254后续：ade5307工具在loaded3041网关下完成T251-01实际被动重登，仅3POST，online5完整资产与奖励目标匹配并正常offline6/close5。269源/60gateway字节/49缓存/1图root复验，归档evidence/t251-starter-reward-observe-01。T250-01只读检查在第4宠物表结构查询失败，未到资产数据；9次offline6/close5稳定。root T259仅prompt分类及自有shell正常exit到login，原失败和恢复证据归档，T260补诊断后继续；不重发奖励。
+
+T258有限复活收费研究闭合22窗口/8935B与外部powf/__fixunsdfdi依赖；root四原源/六交付SHA及12tests复核通过，但真实目标库/FPU未证，绝不当精确收费。T260给SQL失败增加严格白名单诊断，并允许driver更新时继续核验字节不变的原T251观察，root45项定向及默认2006Python+全部JS通过，无资源跳过；下一次只读检查仍未执行。

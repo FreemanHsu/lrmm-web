@@ -180,6 +180,37 @@ class DriverTests(unittest.TestCase):
         self.assertNotEqual(values[0]['commit_start'],values[1]['commit_start'])
         self.assertEqual(values[0]['commit_start'],values[1]['loaded_gateway_commit'])
 
+    def test_observation_commit_independent_driver_freeze_without_observer_drift(self):
+        report,observation,live,observe,current=self.recovery()
+        observer_commit='ade53071c847508c14a75339bac6ad1a17cf616b'
+        observation.update(commit_start=observer_commit,commit_end=observer_commit,
+            source_sha256_start=copy.deepcopy(current),source_sha256_end=copy.deepcopy(current))
+        driver_sources=dict(current, **{'tools/check_starter_reward_save.py':'8'*64})
+        commits={driver.RECOVERY_COMMIT:SOURCES,observer_commit:copy.deepcopy(current),COMMIT:driver_sources}
+        def frozen(commit,paths):return {p:commits[commit][p] for p in paths}
+        def check():
+            with patch.object(driver,'t248',return_value=live),patch.object(driver,'t251',return_value=observe), \
+                 patch.object(driver,'git_fingerprints',side_effect=frozen) as git:
+                result=driver.validate_recovery_evidence(report,observation,'1'*64,driver_sources,
+                    COMMIT,driver.expected_offline(14,13),NOW)
+                self.assertEqual([call.args[0] for call in git.call_args_list],
+                                 [driver.RECOVERY_COMMIT,observer_commit,COMMIT])
+                return result
+        self.assertEqual(check()['epoch'],13)
+        # Current observer and new commit agree, but old observed bytes do not.
+        current['tests/browser/test_starter_reward_live.py']='9'*64
+        driver_sources.update(current)
+        with self.assertRaisesRegex(ValueError,'Current observer sources differ'):check()
+        current['tests/browser/test_starter_reward_live.py']='e'*64
+        driver_sources.update(current)
+        commits[observer_commit]['tests/browser/test_starter_reward_live.py']='7'*64
+        with self.assertRaisesRegex(ValueError,'Report committed source'):check()
+        commits[observer_commit]['tests/browser/test_starter_reward_live.py']='e'*64
+        commits[COMMIT]=dict(driver_sources, **{'tools/check_starter_reward_save.py':'0'*64})
+        with self.assertRaisesRegex(ValueError,'Current tools differ'):check()
+        observation.update(commit_start='HEAD',commit_end='HEAD')
+        with self.assertRaises(Exception):check()
+
     def test_recovery_rejects_any_other_failure_or_post_sequence(self):
         values=self.recovery()
         mutations=[
@@ -363,6 +394,16 @@ class DriverTests(unittest.TestCase):
         self.assertFalse(result['console_logged_out'])
         self.assertNotIn('SECRET_SENTINEL',json.dumps(result))
 
+    def test_post_attempt_guard_failure_does_not_erase_console_cause(self):
+        diagnostic=driver.transport_failure('ssh_timeout').diagnostic
+        def failure(replies):replies[0]=driver.ConsoleFailure(diagnostic)
+        states=iter([driver.expected_offline(14,13),driver.expected_offline(14,13),{}])
+        result,queries,_,credentials,error=self.inspect(failure,mutate_state=lambda:next(states))
+        self.assertIsNotNone(error)
+        self.assertEqual(result['console_diagnostic'],diagnostic)
+        self.assertFalse(result['console_logged_out'])
+        self.assertEqual(queries.call_count,1);self.assertEqual(credentials,{})
+
     def test_mismatch_preserves_actual_fields_and_unknown_without_success(self):
         def changed(replies):
             index=driver.model.HERO_COLUMNS.index('now_zone_x')+2
@@ -402,6 +443,67 @@ class DriverTests(unittest.TestCase):
             original=out.read_bytes()
             self.assertEqual(driver.main(args),1)
             self.assertEqual(out.read_bytes(),original)
+
+    def test_main_fourth_query_failure_archives_safe_diagnostic_and_logout_state(self):
+        _,data=sql_vectors.fixture()
+        normal=[dict(read_only=True,console_logged_out=True,npc_columns=rows,tabular_rows=[])
+                for rows in [data['table_rows'], *[data['metadata'][t] for t in driver.model.TABLES[:2]]]]
+        for code,logged_out in [('query_failed',True),('console_timeout',False)]:
+            with self.subTest(code=code),tempfile.TemporaryDirectory() as folder:
+                root=Path(folder).resolve();out=root/'var/result.json'
+                report=dict(finished_utc=datetime.now(timezone.utc).isoformat(),journal_sha256='d'*64,
+                    journal_evidence={'postcondition':{'reentry':{'snapshot':{'digest':'e'*64}}}})
+                diagnostic=dict(stage='query_result' if logged_out else 'query',code=code,
+                    console_logged_in=True,console_logged_out=logged_out,received_bytes=500,
+                    last_prompt='login' if logged_out else 'other',query_done=logged_out,
+                    query_exit_code=1 if logged_out else None,sql_error_code=1146 if logged_out else None)
+                responses=normal+[dict(read_only=True,console_logged_out=logged_out,diagnostic=diagnostic)]
+                credentials=dict(CREDENTIALS)
+                args=['--exclusive-root-lease','--loaded-source-attested','--read-only',
+                    '--source-digest',driver.prior.source_digest(SOURCES),'--source-commit',COMMIT,
+                    '--reward-report-sha256','d'*64,'--setup-doc',str(root/'private.doc'),
+                    '--reward-report',str(root/'var/input.json'),'--output',str(out),
+                    '--expected-offline-epoch','14','--expected-close-epoch','13']
+                with patch.object(driver.prior,'ROOT',root), \
+                     patch.object(driver,'source_fingerprints',return_value=SOURCES), \
+                     patch.object(driver,'read_report',return_value=report) as reports, \
+                     patch.object(driver,'validate_evidence',return_value={}), \
+                     patch.object(driver,'total_deadline',return_value=nullcontext()), \
+                     patch.object(driver,'load_credentials',return_value=credentials), \
+                     patch.object(driver,'offline_state',side_effect=lambda:driver.expected_offline(14,13)), \
+                     patch.object(subprocess,'run',side_effect=[SimpleNamespace(returncode=0,stdout=json.dumps(r))
+                          for r in responses]) as ssh,patch('sys.stdout',io.StringIO()) as output:
+                    self.assertEqual(driver.main(args),1)
+                saved=json.loads(out.read_bytes())
+                self.assertEqual(saved['status'],'failed')
+                self.assertEqual(saved['query_step'],'schema_u_hench_1')
+                self.assertEqual(saved['console_diagnostic'],diagnostic)
+                self.assertEqual(saved['console_logged_out'],logged_out)
+                self.assertEqual(saved['root_action_required'],not logged_out)
+                self.assertEqual(saved['queries_dispatched'],4)
+                self.assertEqual(len(saved['offline_samples']),9)
+                self.assertEqual(ssh.call_count,4);self.assertEqual(reports.call_count,10)
+                self.assertEqual(credentials,{})
+                self.assertNotIn('SECRET_SENTINEL',out.read_text()+output.getvalue())
+                self.assertNotIn('comparison',saved)
+
+    def test_failure_diagnostic_is_strict_and_never_archives_remote_text(self):
+        diagnostic=driver.transport_failure('ssh_timeout').diagnostic
+        changes=[dict(diagnostic,raw='SECRET_SENTINEL'),dict(diagnostic,code='SECRET_SENTINEL'),
+                 dict(diagnostic,received_bytes=True),dict(diagnostic,sql_error_code='1146 SECRET_SENTINEL'),
+                 dict(diagnostic,query_exit_code=1),dict(diagnostic,stage=['query'])]
+        for changed in changes:
+            reply=dict(read_only=True,console_logged_out=False,diagnostic=changed)
+            with self.subTest(changed=changed),patch.object(subprocess,'run',
+                    return_value=SimpleNamespace(returncode=0,stdout=json.dumps(reply))):
+                with self.assertRaises(driver.ConsoleFailure) as caught:
+                    driver.run_console(dict(CREDENTIALS,query=driver.QUERIES[0]))
+                self.assertEqual(caught.exception.diagnostic['code'],'invalid_reply')
+                self.assertNotIn('SECRET_SENTINEL',json.dumps(caught.exception.diagnostic))
+        with patch.object(subprocess,'run',side_effect=subprocess.TimeoutExpired('SECRET_SENTINEL',50)):
+            with self.assertRaises(driver.ConsoleFailure) as caught:
+                driver.run_console(dict(CREDENTIALS,query=driver.QUERIES[0]))
+            self.assertEqual(caught.exception.diagnostic['code'],'ssh_timeout')
 
     def test_help_digest_and_missing_optins_have_no_external_effects(self):
         with patch.object(driver,'source_fingerprints',return_value=SOURCES), \
@@ -489,7 +591,7 @@ class DriverTests(unittest.TestCase):
                 with self.assertRaises(ValueError):driver.run_console(dict(payload,query=sql))
             self.assertEqual(run.call_count,1)
         with patch.object(subprocess,'run',return_value=SimpleNamespace(returncode=1,stdout='SECRET_SENTINEL')):
-            with self.assertRaises(ValueError) as caught:driver.run_console(payload)
+            with self.assertRaises(driver.ConsoleFailure) as caught:driver.run_console(payload)
             self.assertNotIn('SECRET_SENTINEL',str(caught.exception))
 
 
@@ -508,7 +610,7 @@ class FakeSocket:
         elif len(self.sent)==5:
             if self.timeout:pass
             elif self.overflow:self.pending.extend([b'x'*16384]*129)
-            else:self.pending.append(b'2470\t1\t7716319698333339649\nLRMM_QUERY_DONE:'+ (b'1' if self.sql_error else b'0')+b'\n[root@test ~]# ')
+            else:self.pending.append((b'ERROR 1146 (42S02): SECRET_SENTINEL command echo\n' if self.sql_error else b'')+b'2470\t1\t7716319698333339649\nLRMM_QUERY_DONE:'+ (b'1' if self.sql_error else b'0')+b'\n[root@test ~]# ')
         elif text=='exit':self.pending.append(b'login: ')
     def recv(self,size):
         if self.pending:return self.pending.pop(0)
@@ -526,7 +628,9 @@ class RemoteOwnershipTests(unittest.TestCase):
 
     def test_existing_shell_zero_query_zero_exit(self):
         fake=FakeSocket(existing=True)
-        with self.assertRaisesRegex(RuntimeError,'existing_console_refused'):self.execute(fake)
+        result=self.execute(fake)
+        self.assertEqual(result['diagnostic']['code'],'existing_console_refused')
+        self.assertFalse(result['diagnostic']['console_logged_in'])
         self.assertEqual(fake.sent,['']);self.assertTrue(fake.closed)
 
     def test_owned_normal_console_logged_out_and_exact_integer_preserved(self):
@@ -538,20 +642,40 @@ class RemoteOwnershipTests(unittest.TestCase):
 
     def test_overflow_closes_transport_without_blind_logout_or_retry(self):
         fake=FakeSocket(overflow=True)
-        with self.assertRaisesRegex(RuntimeError,'console_limit'):self.execute(fake)
+        result=self.execute(fake)
+        self.assertEqual(result['diagnostic']['code'],'console_limit')
+        self.assertEqual(result['diagnostic']['received_bytes'],2097184)
+        self.assertFalse(result['console_logged_out'])
         self.assertNotIn('exit',fake.sent);self.assertTrue(fake.closed)
         self.assertEqual(sum('mysql -u' in s for s in fake.sent),1)
 
     def test_known_sql_error_normal_logout_then_failure(self):
         fake=FakeSocket(sql_error=True)
-        with self.assertRaisesRegex(RuntimeError,'query_failed'):self.execute(fake)
+        result=self.execute(fake)
+        self.assertEqual(result['diagnostic']['code'],'query_failed')
+        self.assertEqual(result['diagnostic']['sql_error_code'],1146)
+        self.assertEqual(result['diagnostic']['query_exit_code'],1)
+        self.assertTrue(result['diagnostic']['query_done'])
+        self.assertTrue(result['console_logged_out'])
+        self.assertEqual(result['diagnostic']['last_prompt'],'login')
+        self.assertNotIn('SECRET_SENTINEL',json.dumps(result))
         self.assertEqual(fake.sent[-1],'exit');self.assertTrue(fake.closed)
+
+    def test_unknown_python_error_is_fixed_internal_without_exception_text(self):
+        fake=FakeSocket()
+        with patch.object(fake,'recv',side_effect=RuntimeError('SECRET_SENTINEL')):
+            result=self.execute(fake)
+        self.assertEqual(result['diagnostic']['code'],'internal')
+        self.assertNotIn('SECRET_SENTINEL',json.dumps(result))
+        self.assertEqual(fake.sent,['']);self.assertTrue(fake.closed)
 
     def test_query_timeout_closes_without_blind_exit_or_retry(self):
         fake=FakeSocket(timeout=True)
-        with patch('time.monotonic',side_effect=itertools.count()), \
-             self.assertRaisesRegex(RuntimeError,'console_timeout'):
-            self.execute(fake)
+        with patch('time.monotonic',side_effect=itertools.count()):
+            result=self.execute(fake)
+        self.assertEqual(result['diagnostic']['code'],'console_timeout')
+        self.assertEqual(result['diagnostic']['stage'],'query')
+        self.assertFalse(result['console_logged_out'])
         self.assertNotIn('exit',fake.sent);self.assertTrue(fake.closed)
         self.assertEqual(sum('mysql -u' in s for s in fake.sent),1)
 

@@ -21,3 +21,10 @@ root复核T255关闭实现及新14项，连同T248/T249/T251共50项通过；T25
 原始T248报告SHA f372110ffba8e92a63dc615fe1b59e5f2952ad4ddf840ea491050dd0c23cef38；root逐一核对265历史源码（对应3041 Git字节或缓存）/51资源/2截图，原字节归档docs/evidence/t248-starter-reward-live-01。已查看预览/目的地本人面板，未出现秘密；截图不是原客户端视觉对照。
 
 root后续完整审查T256双报告链及T257反例测试；最终定向66项（T25514+T25122+T2575+T25625）通过，var/t254-257-targeted-02.log。所有subagent已停止修改。01:32:56 UTC最后实际GET保持offline4/close2完整双Zone，PID54500 cwd本仓库、只监听127.0.0.1:18800均再次核实。下一实际动作仅一次T251观察；生产仍3041，工具冻结新提交后明确分开记载。
+
+## 被动重登实际通过，SQL检查遇工具失败
+ade53071c847508c14a75339bac6ad1a17cf616b冻结后T251-01实际Chrome仅login/select/logout，offline4→online5→offline6，完整close5/login+manager+zone；原目的地和本次新reentry均visible_targets_match，公开完整状态与新journal snapshot逐项匹配。057/(93,111)、gold0/称号1、12物品槽、6宠稳定；无NPC/奖励/移动/消费。报告SHA0dd81328da7160d412dc816460de853f8815ee6178b27d210eb6f4524379577f，root269源/60loaded gateway字节/49资源/1图复算及验图，归档evidence/t251-starter-reward-observe-01。加载网关仍3041，工具ade5307。
+T250-01原13固定SELECT尝试在第4 schema_u_hench_1失败：共4条派发，前3结构查询正常退出；尚无counts/asset data查询。报告泛化inspection_failed、console_logged_outfalse，不可称保存失败或成功。9次offline6/close5采样稳定，原报告SHA c6918784e682336b5bd829af9ae61bb3c7944ee341b8f6c6a0e1ad40100fb34d，归档evidence/t250-starter-reward-save-01.json。
+root T259仅发空行分类确认遗留shell，再在root独占操作权下重新核shell后发一次exit，已确认login。原始console文本不输出/归档；两个执行版本逐字节SHA与报告核对并保留。T260补白名单诊断及driver/observer提交分离，不因只读工具修复重复登录。T258并行静态研究复活费用，未实际复活或9F。
+
+T260诊断修复与T258有限静态研究已交付并经root审查，所有subagent停写。root45项定向（driver30、console3、费用12）通过，完整默认2006Python（34.791秒）+全部JS通过，无资源跳过，var/t258-260-integrated-default-01.log。后续SQL仅另一次有界只读检查以取得白名单诊断/数据，不重登；T251原ade5307观察源必须仍逐字节一致，生产loaded3041不变。
