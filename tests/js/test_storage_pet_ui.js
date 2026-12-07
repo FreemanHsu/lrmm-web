@@ -69,6 +69,23 @@ function fixture(){
   const key=kind==='storage_item'?'storage':kind;f.ui.sync({...f.state,storage_pet_operations:[a],storage_pet_operation:a,[`${key}_operation`]:b});assert.equal(f.ui.operationFlight,null);assert.equal(f.ui.operation.request_id,'tab-B');assert.ok(f.ui.busy);assert.equal(f.ui.goldButtons.deposit.disabled,true);assert.equal(f.button('deposit').disabled,true);assert.equal(f.nodes.get('storage-buy').disabled,true);assert.equal(f.nodes.get('storage-open').disabled,true);
   f.calls[0].reject(Object.assign(Error('late A HTTP'),{serverRejected:true}));await p;assert.equal(f.refreshes,0);f.event(a);assert.equal(f.ui.operation.request_id,'tab-B');assert.equal(f.ui.operation.status,'pending');assert.equal(f.calls.length,1);
  }
+ // Missed A terminal + reopened warehouse + pending B: exact full-history
+ // recovery is allowed, while old SSE, missing/partial/mismatched history is not.
+ for(const aKind of ['storage_pet','storage_gold'])for(const bKind of ['storage_pet','storage_gold']){
+  f=fixture();f.ui.tabs.pets.onclick();
+  if(aKind==='storage_pet')f.click('deposit');else{f.ui.goldButtons.deposit.onclick();f.ui.editGold('1')}
+  p=f.confirm();const request=f.calls[0].body;
+  const a=aKind==='storage_pet'?f.receipt('confirmed'):{kind:aKind,epoch:4,request_id:request.request_id,session_id:request.session_id,generation:request.generation,revision:request.revision,npc_key:'5:7',npc_resource:84,direction:request.direction,amount:request.amount,gold_before:request.expected_gold,stored_gold_before:request.expected_stored_gold,status:'confirmed',gold_observed:true,stored_gold_observed:true,transfer_possible:true};
+  f.flow.session_id='new-window';f.flow.generation=2;f.flow.state.revision=0;
+  const b={...a,kind:bKind,request_id:'new-window-B',session_id:'new-window',generation:2,revision:0,direction:'deposit',amount:1,gold_before:8999,stored_gold_before:101,source_slot:5,target_slot:0,expected_source_record_hex:f.world.pets['1:5'].record_hex,status:'pending',source_observed:false,destination_observed:false,gold_observed:false,stored_gold_observed:false,transfer_possible:true};
+  const hydrate=rows=>f.ui.sync({...f.state,[`${aKind}_operations`]:rows,[`${bKind}_operation`]:b});
+  f.event(a);assert.ok(f.ui.operationFlight,'old-window SSE cannot settle A');hydrate([]);assert.equal(f.ui.operationFlight.id,a.request_id,'missing A does not settle');
+  const deltas=[{session_id:'wrong'},{generation:0},{revision:91},{npc_key:'5:8'},{npc_resource:1},{direction:'withdraw'},{prior_session:true},{status:'unconfirmed'},aKind==='storage_pet'?{source_observed:false}:{gold_observed:false},aKind==='storage_pet'?{destination_observed:false}:{stored_gold_observed:false},aKind==='storage_pet'?{expected_source_record_hex:'00'.repeat(120)}:{gold_before:1},aKind==='storage_pet'?{source_slot:0}:{amount:2}];
+  for(const delta of deltas){hydrate([{...a,...delta}]);assert.equal(f.ui.operationFlight.id,a.request_id,'mismatched/partial A cannot settle');assert.ok(f.ui.busy)}
+  hydrate([a]);assert.equal(f.ui.operationFlight,null);assert.equal(f.ui.operation.request_id,b.request_id);assert.ok(f.ui.busy);assert.equal(f.ui.goldButtons.deposit.disabled,true);assert.equal(f.button('deposit').disabled,true);
+  f.event(a);assert.equal(f.ui.operation.request_id,b.request_id,'late A SSE cannot replace B');f.calls[0].reject(Object.assign(Error('late A HTTP'),{serverRejected:true}));await p;assert.equal(f.refreshes,0);assert.ok(f.ui.busy);
+  f.event({...b,status:'confirmed',source_observed:true,destination_observed:true,gold_observed:true,stored_gold_observed:true});assert.equal(f.ui.operation.request_id,b.request_id);assert.equal(f.ui.operation.status,'confirmed');assert.equal(f.ui.busy,false,'current B terminal releases shared protection');assert.equal(f.calls.length,1,'history recovery never resends');
+ }
  // Other tabs' pending gold already blocks the pet entry on initial hydration.
  f=fixture();f.ui.sync({...f.state,storage_gold_operation:{kind:'storage_gold',epoch:4,session_id:'warehouse',generation:1,request_id:'other',status:'pending'}});f.ui.tabs.pets.onclick();assert.ok(f.ui.busy);assert.equal(f.button('deposit').disabled,true);assert.equal(f.calls.length,0);
  // New epoch/session/connection generation isolate late HTTP as well as SSE.

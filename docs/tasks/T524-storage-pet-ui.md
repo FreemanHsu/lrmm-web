@@ -29,3 +29,10 @@ T515保护扩展到物品/扩容/金币/宠物全部类型：快照中本标签 
 root独占接入 live-connection/standalone/API/provider/shared gate、默认回归及正常 Chrome/真实服务器动作，后续须核真实 F807/91/67、目录详情、正常刷新/重连及必要单证恢复与所选保存。本文不宣称全部原版宠物类型、Windows视觉、全拒绝实服或 SQL 保存完成。复用已可靠的地图/移动证据，不为低风险路径重开资料研究。
 
 交付 commit 后停止写入；由 root 在最近验收里程碑核已停用、成果实际集成、无独有未保存/var产物，再统一归档并清理任务树和临时分支。此树无自有运行服务或实服证据，不自行删除分支，不推送或改写历史。
+
+
+## 根复核追加：跨窗口换代的完整快照历史恢复
+
+root极窄复现：本标签 A 的终态 SSE 丢失，另一标签完成 A 后重开同 NPC（新 session_id/generation），再发 B；完整快照虽然含 A confirmed，原收据当前窗口检查会将 A 拒绝，留下旧 flight 阻塞 B。追加仅对 `sync` 找到的原 flight confirmed 历史开放恢复：保留并核原请求 epoch/session/generation/revision/NPC、kind/request_id、方向及精确源/金币前像，且两域标志真实完整，才结束旧等待并接纳新窗口当前 B。SSE不获得此例外；缺失、单证、未明、错误 metadata/原文/金额仍不能解除旧保护，迟 A HTTP/SSE 不影响 B。flight 新增冻结原 NPC 身份，不依赖新窗口补造。
+
+新增四组宠物/金币 A→宠物/金币 B 窄回归：同NPC新 generation/session、原 A 的旧SSE先拒绝、缺历史及多种错字段/单证逐一拒绝、精确历史接纳 B、B当前终态解除 busy、全程只原1次POST。四项既有相关 JS 与 diff-check 再次通过；无新实服操作。

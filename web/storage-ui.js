@@ -52,7 +52,7 @@ class StorageUI {
   const rows=[...(state.storage_operations||[]),...(state.storage_purchase_operations||[]),...(state.storage_gold_operations||[]),...(state.storage_pet_operations||[])];
   const own=old&&rows.find(r=>r.request_id===old.id&&r.epoch===old.epoch&&!r.prior_session);
   if(own){
-   this.receipt(own);
+   this.receipt(own,true);
    // This tab's completed history can coexist with another tab's current intent.
    const current=[state.storage_pet_operation,state.storage_gold_operation,state.storage_purchase_operation,state.storage_operation].find(op=>op&&!op.prior_session&&op.epoch===this.v.live.epoch&&op.status==='pending');
    if(!this.operationFlight&&current)this.receipt(current);
@@ -84,17 +84,22 @@ class StorageUI {
   this.paint();
  }
  gate(){return this.v.storageGate?.()||''}
- receipt(op){
+ receipt(op,fromSnapshot=false){
   if(!op||!['storage_item','storage_purchase','storage_gold','storage_pet'].includes(op.kind)||!['pending','confirmed','rejected','unconfirmed','conflict'].includes(op.status)||op.epoch!==this.v.live.epoch||op.prior_session)return;
   const flight=this.operationFlight;
   if(flight&&(op.request_id!==flight.id||op.kind!==flight.kind))return;
   if(['storage_gold','storage_pet'].includes(op.kind)){
    const body=flight?.body;
    if(op.session_id!==(body?.session_id??this.flow.session_id)||op.generation!==(body?.generation??this.flow.generation))return;
-   if(op.session_id!==this.flow.session_id||op.generation!==this.flow.generation||op.status==='confirmed'&&this.flow.closed)return;
+   const outsideWindow=op.session_id!==this.flow.session_id||op.generation!==this.flow.generation||op.status==='confirmed'&&this.flow.closed;
+   // Only full snapshot history can settle this exact old flight after another
+   // tab reopens the warehouse. Live events keep their current-window guard.
+   const history=outsideWindow&&fromSnapshot&&flight&&flight.epoch===op.epoch&&op.status==='confirmed';
+   if(outsideWindow&&!history)return;
+   if(history&&(op.revision!==body.revision||op.npc_key!==flight.npc_key||op.npc_resource!==flight.npc_resource))return;
    if(op.kind==='storage_gold'&&body&&(op.direction!==body.direction||op.amount!==body.amount||op.gold_before!==body.expected_gold||op.stored_gold_before!==body.expected_stored_gold))return;
    if(op.kind==='storage_pet'){
-    if(op.npc_key!==this.flow.npc_key||op.npc_resource!==this.flow.resource||!Number.isInteger(op.revision)||!['deposit','withdraw'].includes(op.direction))return;
+    if(op.npc_key!==(history?flight.npc_key:this.flow.npc_key)||op.npc_resource!==(history?flight.npc_resource:this.flow.resource)||!Number.isInteger(op.revision)||!['deposit','withdraw'].includes(op.direction))return;
     if(body&&(op.revision!==body.revision||op.direction!==body.direction||op.source_slot!==body.source_slot||op.expected_source_record_hex!==body.expected_source.record_hex))return;
     if(op.status==='confirmed'&&(op.source_observed!==true||op.destination_observed!==true))return;
    }
@@ -255,7 +260,7 @@ class StorageUI {
   const choice=this.choice;if(!choice||choice.error||this.operationFlight||this.gate())return;
   const current=choice.kind==='pet'?this.petCandidate(choice.body.direction,choice.slot):choice.kind==='gold'?this.goldCandidate(choice.body.direction,choice.body.amount):this.candidate(choice.kind,choice.slot,choice.body.quantity);
   if(!current||JSON.stringify(current)!==JSON.stringify(choice.body)||JSON.stringify(this.context())!==JSON.stringify(choice.context)){this.invalidateChoice();this.paint();return}
-  const id=crypto.randomUUID(),kind=choice.kind==='pet'?'storage_pet':choice.kind==='gold'?'storage_gold':choice.kind==='purchase'?'storage_purchase':'storage_item',flight={id,kind,epoch:this.v.live.epoch,connection_generation:this.v.live.generation,observed:false,body:current};
+  const id=crypto.randomUUID(),kind=choice.kind==='pet'?'storage_pet':choice.kind==='gold'?'storage_gold':choice.kind==='purchase'?'storage_purchase':'storage_item',flight={id,kind,epoch:this.v.live.epoch,connection_generation:this.v.live.generation,observed:false,body:current,npc_key:this.flow.npc_key,npc_resource:this.flow.resource};
   this.operationFlight=flight;this.choice=null;this.note='正在等待服务器操作结果。';this.paint();
   try{await this.v.live.post('/api/storage/'+(choice.kind==='pet'?'pet':choice.kind==='gold'?'gold':choice.kind==='purchase'?'purchase':'item'),{...current,request_id:id})}
   catch(error){
