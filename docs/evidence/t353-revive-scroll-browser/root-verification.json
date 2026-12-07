@@ -1,0 +1,32 @@
+{
+  "baseline_commit": "b93f9b879cbfc692a2706d7724e4bc612d806efb",
+  "working_tree": "T348–353 integrated; tracked production changes pending commit",
+  "actual_game_server": false,
+  "root_verified_sources": 59,
+  "root_verified_screenshots": 6,
+  "report_sha256": "3201b708b720f9a07f70191475cf0554c3144fda8938da4da8f8185d27dee28f",
+  "root_visual_review": [
+    "05/03-desktop-confirmed.png",
+    "05/04-narrow-before-check.png"
+  ],
+  "default_check": {
+    "command": "sh scripts/test.sh",
+    "exit_code": 0,
+    "python_count": 2903,
+    "seconds": 76.556,
+    "resource_skips": 0,
+    "log_sha256": "7e6bb3ee8a5747eaa6e31d1185d30710bf545322d7daeef4b1fc2fd3b78c349f",
+    "boundary": "Before final sibling repaint/CSS changes; those covered by 19 scroll UI groups, payment/shell and Chrome05."
+  },
+  "production_sha256": {
+    "gateway/standalone.py": "e5d47323e3a0c58dc2a68e2b648a5f1aaa4caeebfbf6dc01b30e09c95c5b47af",
+    "gateway/pet_revive_scroll.py": "1539c32b0b0841410f40c029061f868b37449bda600a08811515bbd9e707e5d9",
+    "gateway/pet_revive_scroll_session.py": "b3875531fa45f46c21e12b70a4e69e736bbabe3db133889f4a3cd59184122169",
+    "web/pet-revive-scroll-ui.js": "83cba1b03a2682930176de0a91874b8db91dd0484f03975be0b3376999d4b826",
+    "web/pet-revive-ui.js": "a3a6a5a2641e28a84113aa529a5069efaed079e0abae1390544d193a443210a7",
+    "web/world-player.js": "66a437da98d28950628593f85a7f1a9fa0cf1ea337299be2bb086842cbb49128",
+    "web/live-connection.js": "c84193b521c5934f13ab397bdd7648077228b078343433b07e6c8d0dda6f4760",
+    "web/play-shell.css": "7b991ac359036c2199262eb28e052cc690cf1b027f1a7464c380bdd81c57cd7b",
+    "web/index.html": "a52720709f305f1eb365221ce8750419f3069a6c241b1ab55ecf4fc1410efa6a"
+  }
+}

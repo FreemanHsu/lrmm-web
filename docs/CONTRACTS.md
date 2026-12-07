@@ -295,3 +295,15 @@ POST /api/pets/revive/one仅{epoch,request_id,pocket_slot,expected_source,expect
 T341恢复补充：snapshot.pet_revive_operations是当前entry最多256项既有公开result的副本，不含intent或完整source，不含prior_session。多标签页遗漏自己的完成事件时，UI先按当前等待ID及完整operationKeys从合法、唯一ID、当前epoch列表恢复原收据，再消费最新pet_revive_operation。原结果缺失/pending/元数据不符不因其它最新收据解锁；conflict/unconfirmed仍按当前恢复约定等待新entry。SSE规则不放宽，旧已替代ID不能覆盖新操作。
 
 T343价格接线：Standalone._pet_revive_quote绑定纯pet_revive_price.quote；仅等级16/35/38（基价1024/7247/8901）与全部u8税已有原数学/税阶段证据，fee=(B*tax+50)//100。严格int/u16/u8，其他合法等级None，无幂估算回退；profile=t343-original-libm-levels-16-35-38-tax-u8-v1。服务capability single_revive=true/read_only=false只表示已接单只操作，具体候选仍由当前quotes/余额决定；不能代表完整等级或实服收费已验。基础PaymentSession默认provider仍None。
+
+## T348–351 普通8115口袋复活卷轴
+
+原正文C3 01 pocket_slot item_slot，固定8115普通物品，一次单只口袋variant1；满HP也合法。服务器subtype11先A4复活再85减一（count1清槽85 slot00，剩余85 slot01+record12），不扣GP/无需NPC。地图flag0x08及私有角色状态仍由服务器限制，公开快照不猜未映射字段；静默/F3提示不充事务拒绝。只本8115语义，不开放通用强化。
+
+纯模型PetReviveScrollIntent(request_id,item_slot,pocket_slot,lifecycle,*,expected_item,expected_source,inventory,gold,sequence)，source为完整record{generation,projection}，inventory完整{pocket,equipment}。observe(body,before,after,epoch,sequence,*,inventory_before,inventory_after,gold_before,gold_after)，实际主人生命周期重演/源85精确减1且完整其它资产/GP连续；A4→85双证才confirmed，68仅未确认恢复，旧epoch/sequence忽略，畸形原子拒绝，不造状态/退款/重发。
+
+POST /api/pets/revive/scroll严格{epoch,request_id,item_slot,pocket_slot,expected_item,expected_source,expected_gold}；HTTP source完整public world.pets行，item完整public pocket行，模型source由当前owner记录取得，完整前像在request_lock及真实写锁guard重验，使用guard时RX floor。scope普通8115/附加全0/count1..999与完整variant1/当前stats/合法装备0..3。
+
+公开snapshot pet_revive_scroll_operation与pet_revive_scroll_operations（当前entry最多256个公开result），SSE pet_revive_scroll_operation {operation,epoch}。public为kind:'pet_revive_scroll',request_id,epoch,item_slot,pocket_slot,source_generation,item_count_before,gold_before,status。samecharacter prior_session仅历史；snapshot精确恢复原请求A后才接最新B，SSE归属不放宽。UI source→target→明确消耗1张预览→确认/取消；取消零POST、收起不撤已发、HTTP只传输、snapshot/SSE终态优先迟HTTP、未知只同步不重发、旧epoch隔离。单独get busy只看本UI自身状态，root纳入既有petReviveUI.busy和全共享门禁；未获实际权威结果不能自动召唤。
+
+PetReviveScrollSession继承PetRevivePaymentSession，init/reset/invalidate_pet_revive_payment/check_pet_revive_idle覆盖兼容既有生命周期接线；方法revive_pet_with_scroll、两operation views，observer observe_pet_revive_scroll(body,before,after,gold_before,gold_after,*,inventory_before,inventory_after)须在真实owner/背包/金币先应用后调用；check_pet_revive_scroll_continuity每packet末尾。root负责Standalone接口及网页连接接线。

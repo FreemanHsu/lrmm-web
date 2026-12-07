@@ -4,9 +4,9 @@
 
 ## 代码、运行与单一操作权
 
-- 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，无remote/适用AGENTS。最新368cca2（费用常显及真实报价证据）/14d8c5d（当前报价实服工具）/14cd121（有界三等级价格）/e14ba35（原数学实际证据）/0730f11（探针诊断修复）/dc3407b（实际Chrome工具）/6610de9（修复独审）/2bec2df（多标签收据恢复）/dc1930f（复活付款适配）/c25ca0b（复活正常UI）/0de921d（运行冻结）/86d8f65（复活纯确认）/1528e93（有界税阶段模型）/45c3033（正常游玩交付）；f18b30a（实服冻结）、a6b3981（T331审查）、61b1958（网页通行投影）、cd7f916（网关区域状态）、5b56277（正常构建与缓存）、d5666af（四图独审）、c291836（NPC调用表）、82bff80（统一计数原语）、2a566bc（跨模块审查）、59c6ecd（四图区域导出）、714887f（176可选区域导出）、e741257（共享碰撞证据/EE更正）、569c3ee（纯区域主计数引擎）、6b0f2e1（EE研究契约）、19ab720（实际交换SQL归档）、4ef010c（SQL工具冻结）、f571f87（尾部研究）、55f639e（实际重登归档）、ccb2f2c（恢复工具）、3fec7bd（五图Chrome验收）。未提交以Git当前事实为准，不覆盖。
+- 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，无remote/适用AGENTS。最新b93f9b8（低级刷怪只读工具备用，未执行）/368cca2（费用常显及真实报价证据）/14d8c5d（当前报价实服工具）/14cd121（有界三等级价格）/e14ba35（原数学实际证据）/0730f11（探针诊断修复）/dc3407b（实际Chrome工具）/6610de9（修复独审）/2bec2df（多标签收据恢复）/dc1930f（复活付款适配）/c25ca0b（复活正常UI）/0de921d（运行冻结）/86d8f65（复活纯确认）/1528e93（有界税阶段模型）/45c3033（正常游玩交付）；f18b30a（实服冻结）、a6b3981（T331审查）、61b1958（网页通行投影）、cd7f916（网关区域状态）、5b56277（正常构建与缓存）、d5666af（四图独审）、c291836（NPC调用表）、82bff80（统一计数原语）、2a566bc（跨模块审查）、59c6ecd（四图区域导出）、714887f（176可选区域导出）、e741257（共享碰撞证据/EE更正）、569c3ee（纯区域主计数引擎）、6b0f2e1（EE研究契约）、19ab720（实际交换SQL归档）、4ef010c（SQL工具冻结）、f571f87（尾部研究）、55f639e（实际重登归档）、ccb2f2c（恢复工具）、3fec7bd（五图Chrome验收）。未提交以Git当前事实为准，不覆盖。
 - 自有网关PID38181/父38175/session12646，cwd主库，loaded 8eb385d3d04965e9eb48fc00df0aa4d3f70bcafd，68个gateway Python文件与该提交已核；入口 http://127.0.0.1:18800 ，仅回环。旧自有28996/28978在再次核offline32/close31后SIGTERM正常退出、五端口释放；新进程07:17:56UTC核验记录var/t345-loaded-runtime.json。
-- 最新实际状态：T345真实报价检查正常结束offline34/retry0/connectedfalse/readyfalse/worldnull，close33 complete login+manager+zone；07:23:38UTC只读GET再核，当前无在线角色。新进程fresh32的last_close=null与旧进程offline32/close31明确区别。下次先新GET。
+- 最新实际状态：T345真实报价检查正常结束offline34/retry0/connectedfalse/readyfalse/worldnull，close33 complete login+manager+zone；07:50:00UTC只读GET再核（var/t351-offline-before-integration.json），当前无在线角色。新进程fresh32的last_close=null与旧进程offline32/close31明确区别。下次先新GET。
 - root持唯一实服/SQL/console/进程/共享cache操作权，目前实际操作已结束。所有agent只有各自文件及离线权限。不得重跑T186创建、T193首次入图、T248奖励、T292空槽移动、T304交换、T312取消，或重复已完成T308-02/T310正常观察凑证据。
 - 启动 `LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`；配置/缓存可用，服务仅回环，不依赖Windows原客户端运行。不能停止未知进程或争抢端口。
 
@@ -51,8 +51,9 @@
 - T339已交付并集成c25ca0b：worktree t339-revive-ui/basee148f34，仅pet-revive-ui/index复活窗口内部/自身JS测试任务；按可信quotes与实际operation接正常预览/取消/确认，禁止本地算价和实服。
 - T340已交付并集成dc1930f：worktree t340-revive-session/basee148f34，仅新payment mixin、现revive session/standalone必要接线和专属测试；root维护web live-connection白名单/公共合同与可信价格provider。费用未证时provider不得正报价，所有子任务均无live权。
 - T344已交付普通击杀直接GP机制与低级目标缺口，未实操；T345显式当前quotes工具已交付并root58tests通过。两agent已停写，T345已实际通过：一次9B/9C税100，六宠1024/7247/8901GP且全余额不足，零9F/消费；evidence/t345-revive-quotes-live-01。T346修复费用藏在禁用select的显示问题，root实际Chrome离线11场景通过，未重跑实服查询。T347固定只读工具已交付/root6tests通过，当前保留备用、未执行。root发现专用奖励槽2的8115×10名为“宠物复活卷轴”；T348仅确认其原目标/请求/消耗/响应规则，独占新task和必要research tool/unit，禁止实操。优先推进原物品复活→召唤入口，NPC正价/完整等级仍保留待验。
-- root负责T337复活集成/原价与服务器结果契约、已更新自有网关，真实报价/不可支付UI已验，下一步确认8115卷轴是否适用于当前口袋宠物；未发任何收费请求；T338-01为自有独立数学进程，未访问游戏服务进程或数据库。专用角色gold0/六variant1是T330历史最新事实，禁止绕过复活/改库或处置不明资产筹资。区域研究收束，已验闭环不重复。
+- root负责T337复活集成/原价与服务器结果契约、已更新自有网关，真实报价/不可支付UI已验，T348已确认8115适用当前variant1口袋宠物，下一步完成正常卷轴界面及双证验收；未发任何收费请求；T338-01为自有独立数学进程，未访问游戏服务进程或数据库。专用角色gold0/六variant1是T345最新实际观察，禁止绕过复活/改库或处置不明资产筹资。区域研究收束，已验闭环不重复。
 - T341独审及P2修复复核均通过（b8cff3d/6610de9），T342实际Chrome最终03已主审，10场景/7图/58源稳定，报告SHA5f450c25fcb8d6920c12536b0e9a2e80b58a0b067375dd9dec8ecf7e8213282c；两agent停写。root251相关Python/3.754秒、19支付UI组/10查询组通过。T338已结束。T343有界三等级provider已集成14cd121并接Standalone，root64相关tests通过；只16/35/38可报价，其他None。费用依当前9C税率，当前新网关已实际查询报价并正常退出，尚未实际收费。
+- T348原8115路径已确认并root核4源/14机器码窗；T349纯确认、T350正常UI、T351会话已交付/root接Standalone与网页，当前未提交，以Git为准。root34卷轴Python+18JS组通过；T351追加owner6E后22会话和既有相关共122用例通过。未发任何C3/未用卷轴。T352 agent只审查/new任务文档，T353只新离线Chrome工具/报告，T354只新单次实服工具及离线tests，全部无实服权限；公共文件root独占，T353运行期间web暂冻结。完整默认2903Python/76.556秒及全部JS已通过，无资源跳过；后续paint/CSS用19卷轴UI/21支付UI/shell与Chrome05九场景覆盖。T352唯一P2已修/独立复核；T353 root已核59源/6图，evidence/t353-revive-scroll-browser，01–04失败保留。T355仅复用既有召唤等级条件证据；不做系统扩展研究。
 - root唯一实服/进程/共享cache权，当前无在线角色。D09精确复活费用、召唤收回真实管理、技能、经济、任务、多人、全图/视觉/长时兼容均仍在总目标。
 
 ## 授权边界
