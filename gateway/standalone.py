@@ -32,12 +32,13 @@ from character_creation_session import CharacterCreationSession,CreationNotSubmi
 from owner_move_plan import build_owner_move_plan
 from core_pickup import CorePickup,core_pickup_request
 from movement_guard import reported_near
+from map_collision import MapCollisionSession
 from starter_reward_snapshot_adapter import StarterRewardSnapshotAdapter
 from starter_reward_session import StarterRewardSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
+class StandaloneBridge(MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,ShopPurchaseSession,ShopSession,SkillSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -50,7 +51,7 @@ class StandaloneBridge(StarterRewardSession,StarterRewardSnapshotAdapter,PetRevi
   self.init_inventory_history();self.init_character_selection()
   self.init_character_creation(WEB/"character-name-policy"/"character-name-policy.json",RUNTIME/"character-creation-journal.json")
   self.pet_snapshot=PetSnapshot();self.skill_change_resync=False;self.init_skill_session();self.init_owner_pet_session()
-  self.init_quest_session()
+  self.init_quest_session();self.init_map_collision()
   self.init_starter_snapshot_adapter();self.starter_snapshot_error=None
   self.gold_context=None;self.init_shop_session();self.init_shop_purchase();self.init_pet_summon_session();self.init_pet_revive_session()
   self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
@@ -102,7 +103,7 @@ class StandaloneBridge(StarterRewardSession,StarterRewardSnapshotAdapter,PetRevi
   return parsed
  def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
  def set_phase(self,phase,**data):
-  if phase!='online':self.invalidate_starter_reward('disconnected')
+  if phase!='online':self.invalidate_map_collision();self.invalidate_starter_reward('disconnected')
   if phase!='online':self.invalidate_starter_snapshot_context()
   if phase!='online':self.invalidate_pet_summon();self.invalidate_quest_context()
   if phase!='selecting':self.invalidate_character_selection()
@@ -252,10 +253,24 @@ class StandaloneBridge(StarterRewardSession,StarterRewardSnapshotAdapter,PetRevi
    if self.capture_packets:
     with (RUNTIME/'transition-packets.ndjson').open('a')as f:
      f.write(json.dumps({'epoch':self.epoch,'received_ms':t,'data':b.hex()})+'\n')
+  if op==0xee:
+   # Validate before seen/capture. No 54 response or entry-ready requirement.
+   if not self.observe_map_collision(b):return
+   if self.capture_packets:
+    with (RUNTIME/'transition-packets.ndjson').open('a')as f:
+     f.write(json.dumps({'epoch':self.epoch,'received_ms':t,'data':b.hex()})+'\n')
+  if op in (0x6c,0x6e,0x78) and len(b)>=3 and int.from_bytes(b[1:3],'little')>>13==5:return
+  if op in (0x6a,0x6b):parsed_entity=entity_entry(b)
   self.seen.add(op)
   if op==0x66:
    self.seen={0x66};self.pet_snapshot=PetSnapshot();self.skill_change_resync=False
-   self.world=map_entry(b,t);self.characters=self.client.characters
+   new_world=map_entry(b,t)
+   map_file=WEB/('world.json'if new_world['map']=='057'else f'maps/{new_world["map"]}/world.json')
+   # Old deployments may have no optional region resources. Missing whole map
+   # assets still fail the existing pre-69 readiness check below.
+   data=json.loads(map_file.read_text()) if map_file.is_file() else {}
+   self.world=new_world;self.characters=self.client.characters
+   self.reset_map_collision(data)
    self.gold_context=(self.epoch,self.client,self.world)
    self.world.update(inventory={'pocket':{},'equipment':{}},drops={},drop_generation=0,combat={'target':None,'events':[]},pickup_pending={},inventory_operation=None,npc_block_centers=[],pets_snapshot_complete=False,skills=[],skill_points=None,skills_snapshot_complete=False)
    self.restore_inventory_history()
@@ -293,11 +308,12 @@ class StandaloneBridge(StarterRewardSession,StarterRewardSnapshotAdapter,PetRevi
     # Preserve the actual state, close the uncertain intent, then resync only.
     self.finish_inventory('unconfirmed');self.reconcile_inventory()
   elif op in (0x6a,0x6b,0x6c) and self.world:
-   e=entity_entry(b);e['received_ms']=t;previous=self.world['entities'].get(e['key'])
+   e=parsed_entity if op in (0x6a,0x6b) else entity_entry(b);e['received_ms']=t;previous=self.world['entities'].get(e['key'])
    if e['kind']==5 and previous:self.invalidate_pet_revive_npc(e['key'])
    if e['kind']==5 and previous and previous['resource']!=e['resource']:self.invalidate_npc(e['key']);self.invalidate_shop_npc(e['key'])
+   if op==0x6a:self.observe_map_collision(b,e)
    self.world['entities'][e['key']]=e
-   self.remember_npc_block(e)
+   if op==0x6a:self.remember_npc_block(e)
    self.emit('entity',entity=dict(e))
   elif op==0x78 and self.world:
    motion=entity_motion(b);e=self.world['entities'].get(motion['key'])
@@ -451,8 +467,9 @@ class StandaloneBridge(StarterRewardSession,StarterRewardSnapshotAdapter,PetRevi
    if not expected.issubset(self.latest):return
    map_file=WEB/('world.json'if self.world['map']=='057'else f'maps/{self.world["map"]}/world.json')
    if not map_file.is_file():raise ProtocolError('Map assets not exported for current map')
-   data=json.loads(map_file.read_text());self.flags=bytearray(base64.b64decode(data['flags_b64']));self.height=data['height'];self.width=data['width']
-   for cell in self.world['npc_block_centers']:apply_npc_block(self.flags,self.width,self.height,cell)
+   if self.collision_grid is None:
+    data=json.loads(map_file.read_text());self.flags=bytearray(base64.b64decode(data['flags_b64']));self.height=data['height'];self.width=data['width']
+    for cell in self.world['npc_block_centers']:apply_npc_block(self.flags,self.width,self.height,cell)
    epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone
    generation,snapshot=self.entry_generation,self.pet_snapshot
    current=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone and self.entry_generation==generation and self.pet_snapshot is snapshot and snapshot.complete and world['skills_snapshot_complete'] and REQUIRED.issubset(self.seen)
@@ -464,7 +481,7 @@ class StandaloneBridge(StarterRewardSession,StarterRewardSnapshotAdapter,PetRevi
     self.transitions.append(dict(self.transition));self.transitions=self.transitions[-20:]
    self.emit('snapshot',state=self.state());self.emit('phase',phase='online',retry=self.retry)
  def remember_npc_block(self,entity):
-  if entity['kind']!=5:return
+  if entity['kind']!=5 or self.collision_grid is not None:return
   centers=self.world.setdefault('npc_block_centers',[]);cell=entity['cell']
   if cell in centers:return
   centers.append(list(cell))
@@ -562,7 +579,8 @@ class StandaloneBridge(StarterRewardSession,StarterRewardSnapshotAdapter,PetRevi
    changed=[(slot,target) for slot,target in zip(slots,targets) if target!=self.latest[slot]['target']]
    self.pending={'id':e['id'],'targets':[t for _,t in changed],'slots':[s for s,_ in changed],'received':[],'sent_ms':e['bridge_ms']} if changed else None
    sent_epoch,sent_client,sent_world=self.epoch,self.client,self.world
-   await self.send_motion_action(payload,lambda:plan is None or self.owner_plan_current(plan))
+   collision_token=self.collision_move_token()
+   await self.send_motion_action(payload,lambda:self.collision_move_current(collision_token) and (plan is None or self.owner_plan_current(plan)))
    self.world['combat']['target']=None;self.emit('attack_stopped')
    async def expire():
     await asyncio.sleep(5)
@@ -811,7 +829,8 @@ class StandaloneBridge(StarterRewardSession,StarterRewardSnapshotAdapter,PetRevi
      if not self.motion_proof:self.motion_refresh=None
      # A normal move request clears all reserved attacks, even at the current targets.
      plan=self.owner_move_plan() if self.owner_pets is not None else None
-     await self.send_motion_action(plan.payload if plan else movement([u['target']for _,u in sorted(self.latest.items())]),lambda:plan is None or self.owner_plan_current(plan))
+     collision_token=self.collision_move_token()
+     await self.send_motion_action(plan.payload if plan else movement([u['target']for _,u in sorted(self.latest.items())]),lambda:self.collision_move_current(collision_token) and (plan is None or self.owner_plan_current(plan)))
      self.world['combat']['target']=None;self.emit('attack_stopped');return {'sent':True}
     if self.inventory_intent:raise ValueError('背包操作尚未确认，请等待同步后拾取')
     identity=obj.get('drop_id')

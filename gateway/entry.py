@@ -79,6 +79,7 @@ def entity_entry(body):
     a,b=struct.unpack_from('<HH',body,1)
     e={'kind':a>>13,'id':(a>>3)&1023,'direction':a&7,'resource':b>>5,'budget':b&31,
        'status':body[5],'cell':list(body[6:8]),'level':int.from_bytes(body[8:10],'little')}
+    if e['kind']==5 and len(body)<16:raise ValueError('Truncated NPC extra byte')
     if e['kind'] in (0,1,2,3):e['name']=Reader(body[15:]).string()
     e['key']=f'{e["kind"]}:{e["id"]}'
     if e['kind']==4:
