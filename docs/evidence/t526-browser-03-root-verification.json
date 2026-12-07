@@ -1,0 +1,38 @@
+{
+  "source_commit": "2c0ccbe62e60bd1ed9cb1141977921f5aa248560",
+  "status": "accepted_limited_synthetic_UI_and_real_snapshot_replay",
+  "actual_browser": true,
+  "actual_game_server": false,
+  "source_git_verified": 7,
+  "http_sources_verified": 76,
+  "screenshot_hashes_verified": 8,
+  "visual_inspected": [
+    "08-actual138-snapshot-offline-replay.png"
+  ],
+  "checks": [
+    "Normal panel/select/open/tab; variant1 level1 without revival; whole-pet preview/cancel zero POST",
+    "Synthetic F80701 outer0/inner1:5 preserves raw; single evidence locks; owner91 plus dual receipt unlock; no invented storage2 detail",
+    "Explicit new08 then exact03 yields independent storage2/0; withdraw exact payload to first free pocket5; both domains required",
+    "One explicit synthetic original refusal6; no revival, automatic retry, or asset mutation",
+    "Snapshot own A terminal/current B pending blocks; late A/old epoch ignored; B terminal releases lock",
+    "Local fold zero POST keeps pending; explicit close hides without settling; unknown protected; phase clears context without resend",
+    "Offline replay of exact T531 epoch138/generation3 snapshot restores generation2 confirmed receipt; zero new POST, original live report stays failed"
+  ],
+  "posts": 10,
+  "additional_posts_during_actual_snapshot_replay": 0,
+  "cleanup": {
+    "browser_closed": true,
+    "playwright_stopped": true,
+    "static_server_closed": true,
+    "actual_game_server_started": false
+  },
+  "failed_02_reason": "Static harness accept queue default caused concurrent script connection resets; queue128 matches existing T468. No production UI loaded in failed02.",
+  "files_sha256": {
+    "report.json": "26e83bd02c2653f084c122a82775b8b6143cde0e7983be032acae192afcf2a6d",
+    "08-actual138-snapshot-offline-replay.png": "e697b0444c2ae9002f2818d7bd9b122452776590dc270e0d0cda3871e17d1912",
+    "synthetic-authority.json": "2f2ed718cd99b83f19d8f50c37e4b22988795ae57a394a94b2ddd5c4867ed8d2"
+  },
+  "limits": [
+    "Original T531 live report remains failed; this is offline replay of its real snapshot, not a new real economic or persistence test."
+  ]
+}
