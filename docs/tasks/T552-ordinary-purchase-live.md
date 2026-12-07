@@ -12,16 +12,16 @@
 
 刷新仅普通页面reload，通过GET/SSE接回同150会话、当前资产和收据，零POST/新游戏动作。随后正常下线要求 close150/offline151。**本任务不验证真实单证/断线恢复、不验证SQL保存、实际服务器拒绝或满包状态**；这些不由刷新代替，后续独立有限安排。已有 T551 空槽规则及离线真实Chrome证据复用，不为满包检查破坏当前资产。
 
-root运行前取得提交和当前digest；lease字段严格为 owner=root、status=active、character=1707120702、slot=2、purpose含T552、source_commit/loaded_gateway_commit/gateway_pid与CLI相同、before_offline_epoch149、非空expected_end、account_ref="configured test account (not emitted)"。lease只读核SHA/字段；实际PID、五端口、独占状态由root核查，脚本不探测或宣称自行确认。
+root运行前取得提交和当前digest；lease字段严格为 owner=root、status=active、character=1707120702、slot=2、purpose含T552、source_commit/loaded_gateway_commit/gateway_pid与CLI相同、before_offline_epoch等于本次--before-epoch、offline_state_sha256等于本次CLI输入SHA、非空expected_end、account_ref="configured test account (not emitted)"。lease只读核SHA/字段；实际PID、五端口、独占状态由root核查，脚本不探测或宣称自行确认。
 
 ```text
 python3 -B tests/browser/test_ordinary_purchase_live.py --print-source-digest
 python3 -B tests/browser/test_ordinary_purchase_live.py \
-  --preflight-only --exclusive-root-lease \
+  --preflight-only --exclusive-root-lease --before-epoch <本次offline epoch，默认149> \
   --source-commit <完整HEAD> --source-digest <上述digest> \
   --loaded-gateway-commit <root确认实际加载HEAD> --gateway-pid <root实际PID> \
-  --offline-state <完整T550离线149JSON> \
-  --offline-state-sha256 02dba30b12a788a2d790ed7b710dbe22d4f030d9549dc31deed437cd354dfa20 \
+  --offline-state <本次完整正常离线JSON> \
+  --offline-state-sha256 <该当前离线JSON全字节SHA> \
   --root-lease <root活动leaseJSON> --root-lease-sha256 <全字节SHA>
 ```
 
@@ -30,3 +30,11 @@ python3 -B tests/browser/test_ordinary_purchase_live.py \
 离线验证命令：`python3 -B -m unittest discover -s tests/unit -p test_ordinary_purchase_live_driver.py`。测试用实际T550快照与生产 StorageState/StorageSession/StorageGoldTransfer/OrdinaryPurchase 输出，覆盖真实形状、数量与首空、资产/归属、双证/计数、UUID复用、一次预算、未知停止、清理不受证据错误影响。没有真实成交或恢复声明。
 
 本次离线专项10项通过（包含生产状态/收据形状及cleanup/LOGOUT guard写盘失败分支）；语法与git diff --check通过。未重复运行已通过的模型/UI全套，无浏览器或实服执行。
+
+## 真实01后有限修正
+
+root真实01在新66位置94,98进入150；原NAV候选只搜管理员3..6格圈，受既有路径边界/碰撞限制无候选，零移动、零经济，正常close150/offline151。失败保留，不改判通过。这里只将复用NAV的候选环扩为3..15，保留70..110/80..114边界、原native规则、长度限制与避开旧目标路径；规划不能授权交互，最终仍需真实匹配75及reported_near。对root指定的 `var/t552-ordinary-purchase-live-01/report.json` 中 failure_before_owned_cleanup 状态做离线回放，得到7步94,98→87,91，所有点在原界内；未网络执行。
+
+新增 `--before-epoch` 默认149；本次entry=before+1、正常final=before+2。当前离线输入按CLI SHA、lease.offline_state_sha256及lease.before_offline_epoch绑定，归档离线要求last_close=before−1，fresh gateway要求last_close=null。历史T550149/close148两份pins仍严格原义，完整经济资产前像也仍来自T550，没有添加失败历史驱动链。下一root执行传151，预期152入图、153正常退出；当前离线文件必须用root归档的真实151与其SHA。两经济意图此前均未执行，本次仍各最多一次，不是重发旧交易。
+
+原10项测试已扩充151/152参数、当前状态归属和3..15候选回归，通过（0.189s）；原失败现场单独离线Node规划通过。未运行Chrome、游戏、网络或SQL。

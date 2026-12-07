@@ -68,6 +68,15 @@ class DriverTests(unittest.TestCase):
         s['transport']['last_close'] = None; d.offline(s)
         s['epoch'] = 147
         with self.assertRaises(AssertionError): d.offline(s)
+        s = d.read(ROOT/d.OFFLINE); s['epoch'] = 151; s['transport']['last_close']['epoch'] = 150
+        d.offline(s, archived=True, before_epoch=151)
+        with self.assertRaises(AssertionError): d.offline(s, archived=True)
+        s['transport']['last_close'] = None; d.offline(s, before_epoch=151)
+        s = state(); s['epoch'] = 152; s['world']['map_collision']['epoch'] = 152
+        d.assets(ref, s, initial=True, epoch=152)
+        with self.assertRaises(AssertionError): d.assets(ref, s, initial=True)
+        intent = d.expected_post(d.SHOP, s, {'request_id': fresh()}, epoch=152)
+        self.assertEqual(intent['epoch'],152)
 
     def test_complete_assets_all_stages_and_non_target_mutations(self):
         ref = d.historical(); s = state(); d.assets(ref, s, initial=True)
@@ -167,11 +176,17 @@ class DriverTests(unittest.TestCase):
         with self.assertRaises(AssertionError): d.npc(s,90,near=True)
         b = d.Budget(); s['packet_counts']['zone:send:157'] = 1
         with self.assertRaises(AssertionError): d.audit(s,b)
+        s = state(); s['latest'][0].update(cell=[94,98], target=[94,98], received_ms=s['bridge_ms'])
+        plan = d.navigation(s, d.npc(s,84))
+        self.assertGreater(len(plan['path']),1); self.assertLessEqual(len(plan['path']),17)
+        self.assertTrue(all(70 <= x <= 110 and 80 <= y <= 114 for x,y in plan['path']))
+        self.assertTrue(3 <= max(abs(plan['target'][i]-[72,82][i]) for i in (0,1)) <= 15)
+        with self.assertRaises(AssertionError): d.npc(s,84,near=True)  # Plan never grants range.
         a = state(); z = deepcopy(a); z['packet_counts']['zone:send:None'] = 10; z['packet_counts']['zone:receive:106'] = 99
         self.assertEqual(d.business_counts(a), d.business_counts(z))
 
     def test_owned_cleanup_ignores_evidence_failure_and_never_replays_logout(self):
-        args = argparse.Namespace(source_commit='a'*40, loaded_gateway_commit='a'*40,
+        args = argparse.Namespace(before_epoch=149, source_commit='a'*40, loaded_gateway_commit='a'*40,
             gateway_pid=123, root_lease_sha256='b'*64, offline_state_sha256=d.PINS[d.OFFLINE])
         with tempfile.TemporaryDirectory() as tmp:
             for reserved in (False, True):

@@ -1,6 +1,6 @@
 """T552 root-only Chrome: ONE withdraw10000, then ONE buy3704 quantity2.
 Import/help/digest/preflight are offline; no credentials/registry/SQL/process control.
-Only root's already reviewed fresh149 gateway is used. No economic retry.
+Only root's already reviewed fresh gateway at --before-epoch (default149) is used. No economic retry.
 """
 import argparse
 import ast
@@ -73,9 +73,10 @@ def hashes():
     return {p.relative_to(ROOT).as_posix(): sha(p) for p in sorted(paths)}
 
 
-def offline(s, *, archived=False, final=False):
-    close = dict(epoch=150 if final else 148, complete=True, roles=['login', 'manager', 'zone']) if archived or final else None
-    require(s['mode'] == 'standalone' and s['phase'] == 'offline' and s['epoch'] == (151 if final else 149)
+def offline(s, *, archived=False, final=False, before_epoch=149):
+    require(type(before_epoch) is int and before_epoch >= 149, 'Valid explicit before epoch required')
+    close = dict(epoch=before_epoch+1 if final else before_epoch-1, complete=True, roles=['login', 'manager', 'zone']) if archived or final else None
+    require(s['mode'] == 'standalone' and s['phase'] == 'offline' and s['epoch'] == (before_epoch+2 if final else before_epoch)
         and s['ready'] is False and s['connected'] is False and s['world'] is None
         and s['pending'] is None and s['character_selection'] is None and s['retry'] == 0
         and s['transport']['zone_connections'] == 0 and s['transport']['handoffs'] == []
@@ -101,11 +102,11 @@ def historical():
     return w
 
 
-def assets(reference, s, *, withdrawn=False, purchased=False, initial=False):
+def assets(reference, s, *, withdrawn=False, purchased=False, initial=False, epoch=150):
     require(type(withdrawn) is bool and type(purchased) is bool and (not purchased or withdrawn), 'Explicit economic stage required')
-    require(s['epoch'] == 150 and s['phase'] == 'online' and s['ready'] is True and s['retry'] == 0
+    require(s['epoch'] == epoch and s['phase'] == 'online' and s['ready'] is True and s['retry'] == 0
         and s['connected'] is True and s['transport']['zone_connections'] == 1 and not s['transport']['handoffs'],
-        'Single current entry150 required')
+        'Single current selected entry required')
     w = s['world']; a = deepcopy(reference); b = {k: deepcopy(w[k]) for k in FIELDS}
     require(all(w[k] is True for k in FIELDS[-3:]) and w['map'] == '057'
         and not w['pickup_pending'] and not w['combat']['target']
@@ -131,7 +132,7 @@ def npc(s, resource, *, near=False):
         and n['cell'] == {84: [72, 82], 90: [100, 104]}[resource] and n.get('status') != 1, 'Current NPC differs')
     if near:
         c = s['world']['map_collision']; m = s['latest'][0]
-        require(c['status'] == 'active' and c['epoch'] == 150 and c['map'] == '057' and c['width'] == c['height'] == 256,
+        require(c['status'] == 'active' and c['epoch'] == s['epoch'] and c['map'] == '057' and c['width'] == c['height'] == 256,
                 'Actual current collision required')
         flags = base64.b64decode(c['flags_b64'], validate=True)
         require(len(flags) == 65536 and s['pending'] is None and m.get('position_valid') is True
@@ -142,9 +143,9 @@ def npc(s, resource, *, near=False):
 
 def warehouse(s, stored):
     f = s['storage_session']; st = f['state']; n = npc(s, 84, near=True)
-    require(s['epoch'] == 150 and f['resource'] == 84 and f['npc_key'] == n['key']
+    require(f['resource'] == 84 and f['npc_key'] == n['key']
         and not f['closed'] and not f['pending'] and not f['uncertain'] and st['complete'] is True
-        and st['epoch'] == 150 and st['generation'] == f['generation'] and st['npc_key'] == n['key']
+        and st['epoch'] == s['epoch'] and st['generation'] == f['generation'] and st['npc_key'] == n['key']
         and st['catalog'] == dict(unowned=0, item_capacity=60, pet_capacity=60, items={}, pets={}, stored_gold=stored)
         and st['item_details'] == {} and st['pet_details'] == {}, 'Exact owned empty warehouse required')
     return f
@@ -152,7 +153,7 @@ def warehouse(s, stored):
 
 def catalog(s):
     n = npc(s, 90, near=True); f = s['shop_session']; c = f['catalog']
-    require(not f['pending'] and s['epoch'] == 150 and c['npc'] == n['id'] and c['resource'] == 90
+    require(not f['pending'] and c['npc'] == n['id'] and c['resource'] == 90
         and c['mode'] == 0 and c['tax_ratio'] == 100 and type(c['revision']) is int
         and [r['slot'] for r in c['items']] == list(range(len(c['items']))), 'Fresh actual shop catalog required')
     rows = [r for r in c['items'] if r['kind'] == 2 and r['resource'] == 3704]
@@ -212,37 +213,40 @@ class Budget:
         self.completed.add(path)
 
 
-def expected_post(path, s, body, plan=None):
+def expected_post(path, s, body, plan=None, *, epoch=150):
     if path == LOGIN: return dict(select_character=True)
     if path == LOGOUT: return {}
+    require(s['epoch'] == epoch, 'Current selected epoch required')
     if path == SELECT:
         c = s['character_selection']; rows = [r for r in c['characters'] if r['slot'] == 2]
-        require(s['epoch'] == 150 and s['phase'] == 'selecting' and c['epoch'] == 150
+        require(s['epoch'] == epoch and s['phase'] == 'selecting' and c['epoch'] == s['epoch']
             and len(rows) == 1 and rows[0]['name'] == '1707120702' and rows[0]['type'] == 0,
             'Actual selected slot2 identity required')
-        return dict(epoch=150, selection_id=c['selection_id'], slot=2, name='1707120702')
+        return dict(epoch=epoch, selection_id=c['selection_id'], slot=2, name='1707120702')
     rid = fresh_id(body.get('request_id')) if path in (OPEN, GOLD, SHOP, BUY) else None
     if path == MOVE:
         require(plan is not None and s['pending'] is None, 'Current bounded move plan required')
-        return dict(epoch=150, actors=[dict(slot=0, generation=s['latest'][0]['generation'], target=plan['target'])])
+        return dict(epoch=epoch, actors=[dict(slot=0, generation=s['latest'][0]['generation'], target=plan['target'])])
     if path in (OPEN, SHOP):
         n = npc(s, 84 if path == OPEN else 90, near=True)
-        return dict(epoch=150, request_id=rid, npc_key=n['key'], expected_resource=n['resource'])
+        return dict(epoch=epoch, request_id=rid, npc_key=n['key'], expected_resource=n['resource'])
     if path in (GOLD, CLOSE):
         f = warehouse(s, 4199999900 if path == GOLD else 4199989900)
-        if path == CLOSE: return dict(epoch=150, session_id=f['session_id'])
-        return dict(epoch=150, request_id=rid, session_id=f['session_id'], generation=f['generation'],
+        if path == CLOSE: return dict(epoch=epoch, session_id=f['session_id'])
+        return dict(epoch=epoch, request_id=rid, session_id=f['session_id'], generation=f['generation'],
             revision=f['state']['revision'], direction='withdraw', amount=10000, expected_gold=9100, expected_stored_gold=4199999900)
     c, row = catalog(s)
-    if path == SHUT: return dict(epoch=150, request_id=c['request_id'])  # Close binds open ID, not a new economic action.
+    if path == SHUT: return dict(epoch=epoch, request_id=c['request_id'])  # Close binds open ID, not a new economic action.
     require(path == BUY, 'Only reviewed POST path')
-    return dict(epoch=150, request_id=rid, npc_key='5:' + str(c['npc']), expected_resource=90,
+    return dict(epoch=epoch, request_id=rid, npc_key='5:' + str(c['npc']), expected_resource=90,
         revision=c['revision'], slot=row['slot'], expected=dict(EXPECTED_BUY, base_price=row['base_price'], total=2*row['base_price']))
 
 
 def receipt(s, path, body, before):
+    epoch = body['epoch']
+    require(s['epoch'] == before['epoch'] == epoch, 'Receipt epoch changed')
     gold = path == GOLD; op = s['storage_gold_operation'] if gold else s['world']['shop_operation']
-    e = dict(epoch=150, request_id=body['request_id'], status='confirmed', gold_observed=True)
+    e = dict(epoch=epoch, request_id=body['request_id'], status='confirmed', gold_observed=True)
     if gold:
         e.update({k: body[k] for k in ('session_id', 'generation', 'revision', 'direction', 'amount')})
         e.update(kind='storage_gold', npc_key=before['storage_session']['npc_key'], npc_resource=84,
@@ -294,8 +298,10 @@ def navigation(s, n, *, pacing=False):
     tree = ast.parse((ROOT / 'tests/browser/test_shop90_catalog_current.py').read_text())
     nav = next(ast.literal_eval(v.value) for v in tree.body if isinstance(v, ast.Assign)
         and any(isinstance(t, ast.Name) and t.id == 'NAV' for t in v.targets))
+    require(nav.count('for(let d=3;d<=6;d++)') == 1, 'Reviewed NAV candidate loop changed')
+    nav = nav.replace('for(let d=3;d<=6;d++)', 'for(let d=3;d<=15;d++)')
     c = s['world']['map_collision']; m = s['latest'][0]
-    require(c['status'] == 'active' and c['epoch'] == 150 and c['map'] == '057' and c['width'] == c['height'] == 256
+    require(c['status'] == 'active' and c['epoch'] == s['epoch'] and c['map'] == '057' and c['width'] == c['height'] == 256
         and m.get('position_valid') is True and not m.get('position_requires_resync') and s['pending'] is None,
         'Actual motion/collision required for planning')
     elapsed = s['bridge_ms']-m['received_ms']; require(0 <= elapsed <= 60000, 'Stale planning reference')
@@ -317,12 +323,13 @@ def preflight(a):
     require(re.fullmatch('[0-9a-f]{40}', a.source_commit or '') and a.source_commit == head
         and a.loaded_gateway_commit == head and a.source_digest == digest(source), 'Reviewed/loaded source attestation differs')
     require(type(a.gateway_pid) is int and a.gateway_pid > 1 and a.exclusive_root_lease, 'Root PID/exclusive lease required')
-    require(sha(Path(a.offline_state).resolve()) == a.offline_state_sha256 == PINS[OFFLINE], 'Current149 archived SHA required')
-    offline(read(Path(a.offline_state).resolve()), archived=True)
+    require(sha(Path(a.offline_state).resolve()) == a.offline_state_sha256, 'Current archived offline SHA required')
+    offline(read(Path(a.offline_state).resolve()), archived=True, before_epoch=a.before_epoch)
     require(sha(Path(a.root_lease).resolve()) == a.root_lease_sha256, 'Root lease SHA differs')
     lease = read(Path(a.root_lease).resolve())
     expected = dict(owner='root', status='active', character='1707120702', slot=2, source_commit=head,
-        loaded_gateway_commit=head, gateway_pid=a.gateway_pid, before_offline_epoch=149, account_ref='configured test account (not emitted)')
+        loaded_gateway_commit=head, gateway_pid=a.gateway_pid, before_offline_epoch=a.before_epoch,
+        offline_state_sha256=a.offline_state_sha256, account_ref='configured test account (not emitted)')
     require(all(k in lease and same(lease[k], v) for k, v in expected.items()) and 'T552' in lease.get('purpose', '')
         and isinstance(lease.get('expected_end'), str) and bool(lease['expected_end']), 'Root lease ownership/source/PID differs')
     return source, historical()
@@ -331,10 +338,12 @@ def preflight(a):
 class Run:
     def __init__(self, args, source, reference, out):
         self.args, self.source, self.reference, self.out = args, source, reference, out
+        self.epoch = args.before_epoch+1
         self.budget = Budget(); self.page = None; self.armed = None; self.owned = False
         self.baseline = None; self.withdrawn = self.purchased = False; self.plan = self.before = None
         self.end = time.monotonic()+300
         self.report = dict(tool='T552', status='running', actual_game_server=True, real_browser=True, synthetic_events=False,
+            before_epoch=args.before_epoch, entry_epoch=self.epoch, final_epoch=self.epoch+1,
             source_commit=args.source_commit, source_digest=digest(source), source_sha256=source,
             loaded_gateway_commit_attested=args.loaded_gateway_commit, gateway_pid_attested=args.gateway_pid,
             root_lease_sha256=args.root_lease_sha256, offline_state_sha256=args.offline_state_sha256,
@@ -354,7 +363,7 @@ class Run:
     def frozen(self):
         require(hashes() == self.source and commit() == self.args.source_commit, 'Frozen source changed')
         require(sha(Path(self.args.root_lease).resolve()) == self.args.root_lease_sha256, 'Root lease changed')
-        require(sha(Path(self.args.offline_state).resolve()) == self.args.offline_state_sha256, 'Offline149 evidence changed')
+        require(sha(Path(self.args.offline_state).resolve()) == self.args.offline_state_sha256, 'Current offline evidence changed')
 
     def state(self): return self.page.evaluate("() => worldPreview.live.get('/api/state')")
 
@@ -364,14 +373,14 @@ class Run:
     def inspect(self, s):
         require(not self.report['errors'] and time.monotonic() < self.end, 'Browser boundary/deadline failure')
         audit(s, self.budget, complete=True)
-        assets(self.baseline or self.reference, s, withdrawn=self.withdrawn, purchased=self.purchased, initial=self.baseline is None)
+        assets(self.baseline or self.reference, s, withdrawn=self.withdrawn, purchased=self.purchased, initial=self.baseline is None, epoch=self.epoch)
         return s
 
     def wait(self, predicate, *, online=False, timeout=15, cleanup=False):
         deadline = time.monotonic()+timeout
         while time.monotonic() < deadline:
             s = self.state()
-            if online: require(s['epoch'] == 150 and s['phase'] == 'online' and s['ready'] and s['retry'] == 0, 'Session changed; stop')
+            if online: require(s['epoch'] == self.epoch and s['phase'] == 'online' and s['ready'] and s['retry'] == 0, 'Session changed; stop')
             if predicate(s): return s
             if not cleanup: require(not self.report['errors'] and time.monotonic() < self.end, 'Browser error/deadline while waiting')
             self.page.wait_for_timeout(100)
@@ -390,7 +399,7 @@ class Run:
                 require(req.method == 'POST' and path == self.armed, 'Unarmed POST forbidden')
                 if path != LOGOUT: self.frozen()
                 body = req.post_data_json
-                self.budget.claim(path, body, expected_post(path, self.before, body, self.plan))
+                self.budget.claim(path, body, expected_post(path, self.before, body, self.plan, epoch=self.epoch))
                 if path == LOGIN: self.owned = True  # Before dispatch, even ambiguous response owns cleanup.
                 self.report['requests'].append(dict(path=path, body=deepcopy(body), dispatch_may_have_executed=True))
                 self.armed = None
@@ -455,7 +464,7 @@ class Run:
             before = deepcopy(s['latest'][0]); counts = deepcopy(s['packet_counts'])
             result = self.page.evaluate('target => worldPreview.live.move([target])', self.plan['target'])
             self.report['walks'].append(dict(before=before, plan=deepcopy(self.plan), response=result)); self.save()
-            require(self.armed is None and type(result['request_id']) is int and result['epoch'] == 150, 'Move response unknown')
+            require(self.armed is None and type(result['request_id']) is int and result['epoch'] == self.epoch, 'Move response unknown')
             moved = self.wait(lambda v: v['pending'] is None and v['latest'][0].get('request_id') == result['request_id'], online=True, timeout=6)
             m = moved['latest'][0]
             require(m['target'] == self.plan['target'] and m['received_ms'] > before['received_ms']
@@ -496,7 +505,7 @@ class Run:
             return op and op.get('request_id') == body['request_id'] and op.get('status') != 'pending'
         done = self.wait(terminal, online=True); self.snapshot('observed_'+('withdraw' if path == GOLD else 'buy'), done)
         try:
-            op = receipt(done, path, body, s); assets(self.baseline, done, withdrawn=True, purchased=path == BUY)
+            op = receipt(done, path, body, s); assets(self.baseline, done, withdrawn=True, purchased=path == BUY, epoch=self.epoch)
         except Exception: self.budget.poisoned = True; raise
         self.budget.terminal(path, True); self.withdrawn = True
         if path == BUY: self.purchased = True
@@ -508,16 +517,16 @@ class Run:
     def normal(self):
         self.page.goto(ORIGIN+'/', wait_until='domcontentloaded')
         self.page.wait_for_function('() => !!window.worldPreview && !!window.shopUI && !!window.storageUI && !!window.characterSelectionUI')
-        s = self.state(); offline(s); self.snapshot('fresh_gateway149', s); self.click('#character-login', LOGIN, s)
-        s = self.wait(lambda v: v['phase'] == 'selecting', timeout=45); self.snapshot('actual_character_roster', s); expected_post(SELECT, s, {})
+        s = self.state(); offline(s, before_epoch=self.args.before_epoch); self.snapshot('fresh_gateway'+str(self.args.before_epoch), s); self.click('#character-login', LOGIN, s)
+        s = self.wait(lambda v: v['phase'] == 'selecting', timeout=45); self.snapshot('actual_character_roster', s); expected_post(SELECT, s, {}, epoch=self.epoch)
         self.page.locator('#character-selection input[type="radio"][value="2"]').check(); self.before = s; self.armed = SELECT
         with self.page.expect_response(lambda r: r.url == ORIGIN+SELECT) as response:
             self.page.locator('#character-selection').get_by_role('button', name='进入游戏', exact=True).click()
         require(response.value.status == 200 and self.armed is None, 'Selection unknown; no retry')
         s = self.wait(lambda v: v['ready'] is True and all((v.get('world') or {}).get(k) is True for k in FIELDS[-3:]), timeout=45)
-        self.baseline = assets(self.reference, s, initial=True); self.inspect(s)
+        self.baseline = assets(self.reference, s, initial=True, epoch=self.epoch); self.inspect(s)
         require(s['latest'][0]['cell'] == s['latest'][0]['target'] == s['world']['player']['cell'], 'Fresh66 entry position required')
-        self.report['actual_new66_cell'] = deepcopy(s['world']['player']['cell']); self.snapshot('fresh150_complete_assets', s)
+        self.report['actual_new66_cell'] = deepcopy(s['world']['player']['cell']); self.snapshot('fresh'+str(self.epoch)+'_complete_assets', s)
         self.page.wait_for_function('() => worldPreview.live.ready && storageUI.world===gameplay.world')
         self.observe(); self.approach(84); self.panel('storage'); s = self.inspect(self.state())
         self.page.locator('#storage-list').select_option(npc(s, 84, near=True)['key']); self.click('#storage-open', OPEN, s)
@@ -544,7 +553,7 @@ class Run:
         self.panel('shop'); self.shot('refreshed-receipts'); self.click('#shop-close', SHUT, refreshed)
         self.wait(lambda v: v['shop_session']['catalog'] is None, online=True); self.snapshot('before_normal_close', self.inspect(self.state()))
         self.click('#live-disconnect', LOGOUT); ended = self.wait(lambda v: v['phase'] == 'offline')
-        self.snapshot('final_offline', ended); offline(ended, final=True); self.owned = False
+        self.snapshot('final_offline', ended); offline(ended, final=True, before_epoch=self.args.before_epoch); self.owned = False
         self.report.update(ended_offline=True, normal_close_verified=True, terminal_state=ended)
         audit(ended, self.budget, complete=True); self.verify_events(); self.frozen(); require(not self.report['errors'], 'Browser errors recorded')
         self.report.update(status='passed', source_hashes_stable=True, final_budget_verified=True)
@@ -553,18 +562,18 @@ class Run:
         events = self.report['events']
         for path, kind in ((GOLD, 'storage_gold_operation'), (BUY, 'shop_operation')):
             body = next(r['body'] for r in self.report['requests'] if r['path'] == path)
-            rows = [e for e in events if e['type'] == kind and e.get('epoch') == 150 and (e.get('operation') or {}).get('request_id') == body['request_id']]
+            rows = [e for e in events if e['type'] == kind and e.get('epoch') == self.epoch and (e.get('operation') or {}).get('request_id') == body['request_id']]
             start = next(e for e in rows if e['operation']['status'] == 'pending'); end = next(e for e in rows if e['operation']['status'] == 'confirmed')
             require(same(end['operation'], self.report['receipts'][path]), 'Original SSE terminal differs')
-            between = [e for e in events if e.get('epoch') == 150 and start['id'] < e['id'] < end['id']]
+            between = [e for e in events if e.get('epoch') == self.epoch and start['id'] < e['id'] < end['id']]
             require(any(e['type'] == 'gold' and e.get('gold') == (19100 if path == GOLD else 9100) for e in between), 'Original attributed BE required')
             if path == BUY:
                 require(any(e['type'] == 'inventory_delta' and e.get('slot') == 12 and e.get('before') is None and e.get('item') == NEW_ITEM for e in between), 'Original new-empty12 85 required')
         for walk in self.report['walks']:
-            require(any(e['type'] == 'wire_update' and e.get('epoch') == 150 and e.get('slot') == 0
+            require(any(e['type'] == 'wire_update' and e.get('epoch') == self.epoch and e.get('slot') == 0
                 and e.get('request_id') == walk['response']['request_id'] and e.get('cell') == walk['after']['cell']
                 and e.get('target') == walk['after']['target'] for e in events), 'Original matching75 wire event required')
-        require(any(e['type'] == 'shop_session' and e.get('epoch') == 150 and (e.get('state') or {}).get('catalog') == self.report['actual_catalog']
+        require(any(e['type'] == 'shop_session' and e.get('epoch') == self.epoch and (e.get('state') or {}).get('catalog') == self.report['actual_catalog']
             for e in events), 'Actual current catalog SSE required')
         require(self.budget.counts.get(GOLD) == self.budget.counts.get(BUY) == 1 and self.budget.completed == {GOLD, BUY}, 'Exactly one each economic intent')
 
@@ -579,7 +588,7 @@ class Run:
         try: self.snapshot('failure_before_owned_cleanup', s)
         except Exception as e: self.report['persistence_error'] = safe_error(e)
         if s['phase'] != 'offline':
-            require(s['epoch'] in (150, 151) and (s['world'] is None or s['world']['player']['name'] == '1707120702'), 'Cleanup ownership not provable')
+            require(s['epoch'] in (self.epoch, self.epoch+1) and (s['world'] is None or s['world']['player']['name'] == '1707120702'), 'Cleanup ownership not provable')
             if not self.budget.counts.get(LOGOUT):
                 self.before = s; self.armed = LOGOUT
                 try: self.page.evaluate('() => worldPreview.live.disconnect()')
@@ -625,13 +634,14 @@ def main(argv=None):
         p.add_argument('--'+name, action='store_true')
     for name in ('source-commit', 'source-digest', 'loaded-gateway-commit', 'offline-state', 'offline-state-sha256', 'root-lease', 'root-lease-sha256', 'output'):
         p.add_argument('--'+name)
+    p.add_argument('--before-epoch', type=int, default=149)
     p.add_argument('--gateway-pid', type=int); args = p.parse_args(argv)
     if args.print_source_digest: print(digest(hashes())); return 0
     require(all(getattr(args, n.replace('-', '_')) is not None for n in ('source-commit', 'source-digest', 'loaded-gateway-commit',
         'offline-state', 'offline-state-sha256', 'root-lease', 'root-lease-sha256', 'gateway-pid')), 'Complete root attestations required')
     source, reference = preflight(args)
     if args.preflight_only:
-        print(json.dumps(dict(status='offline_preflight_passed', source_digest=digest(source), offline_epoch=149))); return 0
+        print(json.dumps(dict(status='offline_preflight_passed', source_digest=digest(source), offline_epoch=args.before_epoch))); return 0
     require(args.execute_one_withdrawal_and_purchase and args.output, 'Explicit execution/fresh output required')
     out = (ROOT/args.output).resolve()
     require(out.is_relative_to(ROOT/'var') and out != ROOT/'var' and not out.exists(), 'Fresh var output required')
