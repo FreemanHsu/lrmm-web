@@ -17,7 +17,7 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'gateway'))
 from standalone import StandaloneBridge, now
-from shop_purchase import BuyOne806
+from shop_purchase import BuyOne806, OrdinaryPurchase
 from shop_purchase_session import EXPECTED
 from gameplay import inventory_delta
 
@@ -203,7 +203,7 @@ class Probe(StandaloneBridge):
         eligible = (self.armed and self.cut is None and self.intent is not None
                     and self.shop_purchase_current(self.arm_context)
                     and self.shop_purchase_current(self.shop_purchase_context)
-                    and isinstance(op, BuyOne806) and op.public()['status'] == 'pending'
+                    and isinstance(op, (BuyOne806, OrdinaryPurchase)) and op.public()['status'] == 'pending'
                     and op.public()['request_id'] == self.intent['request_id'])
         before = copy.deepcopy(self.world['inventory']['pocket']) if eligible else None
         try:

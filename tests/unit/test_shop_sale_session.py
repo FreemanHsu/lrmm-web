@@ -404,7 +404,8 @@ class SaleSessionTests(unittest.IsolatedAsyncioTestCase):
                    expected=dict(kind=2, resource=806, base_price=100, tax_ratio=100, quantity=1, total=100))
         self.assertEqual((await self.b.buy_shop_item(obj))['status'], 'pending')
         with self.assertRaises(ValueError): self.b.close_shop_sale_for_handoff()
-        await self.b.on_packet(delta(79, row(79, 806)), 105)
+        # This fixture occupies 0..4; original AddMyPocketItem selects first empty5.
+        await self.b.on_packet(delta(5, row(5, 806)), 105)
         await self.b.on_packet(be(900), 106)
         self.assertEqual(self.b.world['shop_operation']['status'], 'confirmed')
         self.assertIsNone(self.b.shop_sale_operation_view())

@@ -21,7 +21,7 @@ class ShopPurchaseIntegration(unittest.IsolatedAsyncioTestCase):
   for timer in self.timers:timer.close()
   await test_shop_integration.ShopIntegrationTests.asyncTearDown(self)
  async def buy(self,obj=None):return await self.b.api_post('/api/shop/buy-one',obj or self.obj)
- async def item(self,slot=17,item=806):
+ async def item(self,slot=0,item=806):
   await self.b.on_packet(bytes([0x85,slot,1])+struct.pack('<HHBBIBB',item,1,0,0,0,0,0),101)
  async def gold(self,value=900):await self.b.on_packet(struct.pack('<BI',0xbe,value),102)
  def operation(self):return self.b.world['shop_operation']
@@ -38,7 +38,7 @@ class ShopPurchaseIntegration(unittest.IsolatedAsyncioTestCase):
   await self.buy();await self.gold(1000);self.assertEqual(self.operation()['status'],'pending')
   self.assertTrue(self.operation()['gold_received']);self.assertFalse(self.operation()['gold_observed'])
   await self.gold();self.assertEqual(self.operation()['status'],'pending')
-  await self.item(79);self.assertEqual(self.operation()['status'],'confirmed');self.assertEqual(self.operation()['slot'],79)
+  await self.item(0);self.assertEqual(self.operation()['status'],'confirmed');self.assertEqual(self.operation()['slot'],0)
  async def test_shared_locks_and_catalog_close_do_not_cancel_economic_request(self):
   await self.buy()
   calls=[('/api/shop/open',{'request_id':'read','npc_key':'5:7','expected_resource':66}),('/api/move',{'targets':[[10,10]]*4}),('/api/attack',{'target':'4:27'}),('/api/stop',{}),('/api/pickup',{'drop_id':0}),('/api/core/pickup',{}),('/api/inventory/move',{}),('/api/inventory/use-hp',{}),('/api/npc/open',{'npc_key':'5:7','expected_resource':66}),('/api/skill/self-heal',{'request_id':'heal','expected':{'skill':6,'level':5}}),('/api/resync',{})]
@@ -67,7 +67,7 @@ class ShopPurchaseIntegration(unittest.IsolatedAsyncioTestCase):
   self.assertEqual(self.b.shop_purchase_requests,{});self.assertEqual(len(self.sent),1)
  async def test_unexpected_inventory_is_applied_but_conflict_forces_resync(self):
   await self.buy();await self.item(item=807)
-  self.assertEqual(self.b.world['inventory']['pocket']['17']['item'],807)
+  self.assertEqual(self.b.world['inventory']['pocket']['0']['item'],807)
   self.assertEqual(self.operation()['status'],'conflict');self.assertTrue(self.aborted);self.assertFalse(self.b.ready)
  async def test_matching_notice_pending_purchase_aborts_without_buy_replay(self):
   await self.buy();await self.b.on_packet(b'\x52\0\x07',103)
@@ -104,6 +104,7 @@ class ShopPurchaseIntegration(unittest.IsolatedAsyncioTestCase):
    with self.subTest(fail=fail):
     # Fresh independent entry context; the prior synthetic operation is historical.
     self.b.ready=True;self.b.epoch+=1;self.b.world=copy.deepcopy(self.b.world);self.b.reset_shop_entry();self.b.reset_shop_purchase_entry()
+    self.b.gold_context=(self.b.epoch,self.b.client,self.b.world)
     self.b.shop_session.request('catalog',7,66);await self.b.on_packet(b'\x9c\x07\0\x64\1'+struct.pack('<BII',2,806,100),200)
     obj={**self.obj,'epoch':self.b.epoch};self.aborted=False
     async def send(body):

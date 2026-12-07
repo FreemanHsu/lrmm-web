@@ -978,6 +978,7 @@ class StandaloneBridge(StoragePetSession,StorageGoldSession,StoragePurchaseSessi
   if path=='/api/shop/sell/close':return await self.close_shop_sale(obj)
   if path=='/api/shop/sell/one':return await self.sell_shop_item(obj)
   if path=='/api/shop/buy-one':return await self.buy_shop_item(obj)
+  if path=='/api/shop/buy':return await self.buy_ordinary_shop_item(obj)
   if path in ('/api/shop/open','/api/shop/close'):return await self.shop_action(path,obj)
   if path=='/api/skill/self-evasion':return await self.cast_self_evasion(obj)
   if path=='/api/skill/self-heal':return await self.cast_self_heal(obj)

@@ -123,7 +123,7 @@ class RecoveryProbeTests(unittest.IsolatedAsyncioTestCase):
         await b.api_post('/api/shop/buy-one', self.intent)
 
     async def delta(self, row=None, b=None):
-        row = row or item(79)
+        row = row or item(20)
         await (b or self.b).on_packet(bytes([0x85, row['slot'], 1])+packed_item(row), 200)
 
     async def gold(self, value=None, b=None):
@@ -141,7 +141,7 @@ class RecoveryProbeTests(unittest.IsolatedAsyncioTestCase):
             await buffered_receive()
         self.assertEqual(ran, [])
         self.assertEqual(client.aborts, 1)
-        self.assertEqual(self.b.world['inventory']['pocket']['79'], item(79))
+        self.assertEqual(self.b.world['inventory']['pocket']['20'], item(20))
         self.assertEqual(self.b.world['player']['gold'], probe.GOLD_BEFORE)
         self.assertTrue(self.b.cut['operation']['inventory_observed'])
         self.assertFalse(self.b.cut['operation']['gold_observed'])
@@ -154,7 +154,7 @@ class RecoveryProbeTests(unittest.IsolatedAsyncioTestCase):
     async def test_unarmed_or_no_pending85_cannot_cut(self):
         await self.delta(item(78))
         self.b.arm(self.intent)
-        await self.delta(item(79))
+        await self.delta(item(20))
         self.assertIsNone(self.b.cut)
         self.assertEqual(self.b.client.aborts, 0)
 
@@ -183,7 +183,7 @@ class RecoveryProbeTests(unittest.IsolatedAsyncioTestCase):
     async def test_full68_is_applied_but_never_fake_cut(self):
         await self.buy()
         inventory = copy.deepcopy(self.b.world['inventory'])
-        inventory['pocket']['79'] = item(79)
+        inventory['pocket']['20'] = item(20)
         with self.assertRaisesRegex(probe.BoundaryError, 'BE/full68'):
             await self.b.on_packet(full68(inventory), 201)
         self.assertEqual(self.b.world['inventory'], inventory)
@@ -245,7 +245,7 @@ class RecoveryProbeTests(unittest.IsolatedAsyncioTestCase):
             self.b.epoch += 1
             self.b.client = FakeClient(self.b)
             self.b.world = world()
-            self.b.world['inventory']['pocket']['79'] = item(79)
+            self.b.world['inventory']['pocket']['20'] = item(20)
             self.b.world['player']['gold'] = probe.GOLD_AFTER
             self.b.reset_shop_entry()
             self.b.reset_shop_purchase_entry()

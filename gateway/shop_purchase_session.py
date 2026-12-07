@@ -1,11 +1,13 @@
-"""One reviewed non-stackable806 purchase; no economic retry or invented state."""
+"""Profile-backed ordinary one-line purchase; no economic retry or invented state."""
 import asyncio
 from copy import deepcopy
 import re
 from client import ProtocolError
 from movement_guard import reported_near
-from shop import buy_one_request
-from shop_purchase import BuyOne806
+from shop import buy_request
+from shop_purchase import OrdinaryPurchase, purchase_quote
+from shop_purchase_profile import ordinary_purchase_profile
+from shop_session import POLICY
 
 SEND_TIMEOUT=3
 REPLY_TIMEOUT=3
@@ -74,18 +76,27 @@ class ShopPurchaseSession:
    if outcome=='conflict':self.recover_shop_purchase(c)
   else:self.publish_shop_purchase_progress()
  async def buy_shop_item(self,obj):
+  return await self._buy_shop_item(obj,legacy=True)
+ async def buy_ordinary_shop_item(self,obj):
+  return await self._buy_shop_item(obj,legacy=False)
+ async def _buy_shop_item(self,obj,*,legacy):
   async with self.request_lock:
    fields={'epoch','request_id','npc_key','expected_resource','revision','slot','expected'}
-   if type(obj)is not dict or set(obj)!=fields:raise ValueError('购买仅接受当前目录中的单件确认')
+   if type(obj)is not dict or set(obj)!=fields:raise ValueError('购买仅接受当前目录中的单行确认')
    if type(obj['epoch'])is not int or obj['epoch']!=self.epoch:raise ValueError('地图或会话已变化，请重新选择商品')
    request_id=obj['request_id']
    if type(request_id)is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,80}',request_id):raise ValueError('无效购买操作编号')
    if not self.ready or not self.world or not self.client or not self._shop_is_current(self._shop_context):raise ValueError('请等待重新入图')
-   if (type(obj['expected_resource'])is not int or obj['expected_resource']!=66
+   if (type(obj['expected_resource'])is not int or obj['expected_resource'] not in POLICY
        or type(obj['revision'])is not int or type(obj['slot'])is not int
        or not 0<=obj['slot']<100 or type(obj['npc_key'])is not str):raise ValueError('无效购买目录身份')
    expected=obj['expected']
-   if type(expected)is not dict or set(expected)!=set(EXPECTED) or any(type(expected[k])is not int for k in EXPECTED) or expected!=EXPECTED:raise ValueError('当前仅开放806染色药一件，费用100金币，不会自动使用')
+   required=set(EXPECTED) if legacy else set(EXPECTED)|{'profile_id'}
+   if (type(expected)is not dict or set(expected)!=required
+       or any(type(expected[k])is not int for k in EXPECTED)
+       or (legacy and expected!=EXPECTED)
+       or (not legacy and (type(expected['profile_id'])is not str or not expected['profile_id']))):
+    raise ValueError('无效购买数量、价格或物品规则；请重新选择商品')
    cached=self.shop_purchase_requests.get(request_id)
    if cached is not None:
     if cached['intent']!=obj:raise ValueError('购买编号已经用于不同的确认')
@@ -93,13 +104,21 @@ class ShopPurchaseSession:
    if len(self.shop_purchase_requests)>=256:raise ValueError('本次会话购买请求已达上限，请重新登录')
    self.check_shop_idle();self.check_skill_idle()
    w=self.world;flow=self.shop_session;catalog=flow.catalog
-   if (w['map']!='111' or not catalog or catalog['resource']!=66 or catalog['mode']!=0
-       or catalog['revision']!=obj['revision'] or catalog['tax_ratio']!=100
+   policy=POLICY[obj['expected_resource']]
+   if (w['map']!=policy['map'] or not catalog or catalog['resource']!=obj['expected_resource'] or catalog['mode']!=0
+       or catalog['revision']!=obj['revision']
        or obj['npc_key']!=f"5:{catalog['npc']}" or obj['slot']>=len(catalog['items'])):raise ValueError('目录已经变化，请重新读取和选择商品')
    row=catalog['items'][obj['slot']]
-   if row!={'slot':obj['slot'],'kind':2,'resource':806,'base_price':100}:raise ValueError('商品或价格已经变化，请重新选择')
+   if row!={'slot':obj['slot'],'kind':expected['kind'],'resource':expected['resource'],'base_price':expected['base_price']} or catalog['tax_ratio']!=expected['tax_ratio']:
+    raise ValueError('商品或价格已经变化，请重新选择')
+   if row['kind']!=2:raise ValueError('此类商品的购买规则尚未核验')
+   profile=ordinary_purchase_profile(row['resource'])
+   if profile is None:raise ValueError('此物品的生成规则尚未核验，暂未开放购买')
+   if not legacy and expected['profile_id']!=profile['profile_id']:raise ValueError('物品规则已经变化，请重新选择')
+   if catalog['tax_ratio']!=100:raise ValueError('此税率的原版舍入规则尚未核验，暂未开放购买')
+   if row['base_price']==0:raise ValueError('免费商品的结果确认规则尚未核验，暂未开放购买')
    npc=w['entities'].get(obj['npc_key'])
-   if (not npc or npc['kind']!=5 or npc['id']!=catalog['npc'] or npc['resource']!=66):raise ValueError('商人已离开或身份变化')
+   if (not npc or npc['kind']!=5 or npc['id']!=catalog['npc'] or npc['resource']!=obj['expected_resource']):raise ValueError('商人已离开或身份变化')
    p=w['player'];hp,maximum=p.get('hp'),p.get('max_hp')
    if type(hp)is not int or type(maximum)is not int or not 0<hp<=maximum<=65535 or p.get('status')==1:raise ValueError('角色生命状态未知或已死亡，请重新同步')
    if (0x68 not in self.seen or not w.get('pets_snapshot_complete') or not w.get('skills_snapshot_complete')
@@ -110,15 +129,20 @@ class ShopPurchaseSession:
        or not 0<=cell[0]<self.width or not 0<=cell[1]<self.height
        or not self.motion_proof or self.motion_attack_tainted
        or not reported_near(self.latest.get(0),cell,16,self.flags,self.width,self.height)):raise ValueError('请靠近商人并等待服务器位置确认')
-   op=BuyOne806(request_id,w['inventory']['pocket'],p.get('gold'),self.skill_rx_seq)
+   g=self.gold_context
+   if g is None or g[0]!=self.epoch or g[1] is not self.client or g[2] is not w:raise ValueError('请等待当前会话的金币同步')
+   quote=purchase_quote(profile,expected['quantity'],row['base_price'],p.get('gold'))
+   if quote['total_price']!=expected['total']:raise ValueError('购买合计已变化，请重新选择')
+   op=OrdinaryPurchase(request_id,w['inventory']['pocket'],p.get('gold'),self.skill_rx_seq,
+                       profile=profile,quantity=expected['quantity'],unit_price=row['base_price'])
    context=(self.epoch,self.client,w,self.client.zone,flow)
    self.shop_purchase_intent=op;self.shop_purchase_context=context
-   self.shop_purchase_metadata={'npc_key':obj['npc_key'],'npc_resource':66,'catalog_revision':catalog['revision'],'catalog_slot':obj['slot']}
+   self.shop_purchase_metadata={'npc_key':obj['npc_key'],'npc_resource':obj['expected_resource'],'catalog_revision':catalog['revision'],'catalog_slot':obj['slot']}
    result={**op.public(),'epoch':self.epoch,**self.shop_purchase_metadata}
    receipt={'intent':deepcopy(obj),'result':deepcopy(result)}
    self.shop_purchase_requests[request_id]=receipt;w['shop_operation']=deepcopy(result)
    self.emit('shop_operation',operation=deepcopy(result))
-   try:await asyncio.wait_for(context[1].send_guarded(buy_one_request(catalog['npc'],100,obj['slot']),lambda:self.shop_purchase_current(context) and self.ready and self.shop_purchase_intent is op),SEND_TIMEOUT)
+   try:await asyncio.wait_for(context[1].send_guarded(buy_request(catalog['npc'],catalog['tax_ratio'],obj['slot'],expected['quantity']),lambda:self.shop_purchase_current(context) and self.ready and self.shop_purchase_intent is op),SEND_TIMEOUT)
    except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
     if self.shop_purchase_current(context) and self.shop_purchase_intent is op:
      self.finish_shop_purchase('unconfirmed');self.recover_shop_purchase(context)

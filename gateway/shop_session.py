@@ -12,6 +12,7 @@ from client import ProtocolError
 from movement_guard import reported_near
 from shop import shop_catalog, shop_catalog_request
 from shop_catalog_session import ShopCatalogSession
+from shop_purchase_profile import ordinary_purchase_profiles
 
 
 POLICY = MappingProxyType({90: MappingProxyType({
@@ -23,8 +24,13 @@ POLICY = MappingProxyType({90: MappingProxyType({
 })})
 
 def shop_capabilities():
+    # Profiles authorize generation rules, never the existence or current price
+    # of a catalog row. New profiles enter only after reviewed configuration.
+    profiles = {item: {key: profile[key] for key in
+                ('profile_id', 'item', 'max_count', 'generation')}
+                for item, profile in ordinary_purchase_profiles().items()}
     return {str(resource): {'map': row['map'], 'name': row['name'], 'open': True,
-            **({'buy_one':{'item':806,'quantity':1,'base_price':100,'tax_ratio':100,'total':100}} if resource==66 else {})}
+            'purchase_profiles': deepcopy(profiles)}
             for resource, row in POLICY.items()}
 
 

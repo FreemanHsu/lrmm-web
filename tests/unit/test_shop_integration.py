@@ -56,7 +56,7 @@ class ShopIntegrationTests(unittest.IsolatedAsyncioTestCase):
   await self.open();await self.b.on_packet(catalog(items=((2,806,100),(2,806,100))),100)
   self.assertEqual(self.sent,[b'\x9b\x07\0'])
   self.assertEqual(len(self.b.shop_session.catalog['items']),2,'catalog order and duplicates remain server data')
-  self.assertEqual(self.b.state()['shop_capabilities']['66']['buy_one'],{'item':806,'quantity':1,'base_price':100,'tax_ratio':100,'total':100})
+  self.assertEqual(self.b.state()['shop_capabilities']['66']['purchase_profiles']['806'],{'profile_id':'ordinary-806-v1','item':806,'max_count':1,'generation':'ordinary-zero-v1'})
  async def test_phase_latches_until_new66_and_old_reply_never_copies_forward(self):
   await self.open();old=self.b.shop_session
   self.b.set_phase('reconnecting');await self.b.on_packet(catalog(),100)
