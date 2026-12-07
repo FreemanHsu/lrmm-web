@@ -5,10 +5,10 @@
 ## 当前代码、运行与操作权
 
 - 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`；main保留143063a，无remote/适用AGENTS。当前HEAD以Git为准；a7c2622包含T360续验工具，9de3520保存最新资产授权，60693f5为卷轴产品实现。
-- 自有网关PID43715/父43709/session39789，cwd主库，loaded60693f5b7ae298b5ba7170d01f8ecdd17bde1dce，70个gateway Python源已核，证明var/t354-loaded-runtime.json。仅回环 http://127.0.0.1:18800 。源码修改不会自动变更加载代码。
-- **最新实际T361：offline40/retry4、connected=false/ready=false/world=null，last_close39完整关闭login/manager/zone。** T354之后出现4次90秒静默误重连，root已核自有恢复会话并正常退出。下次操作前重新GET核事实，不重复旧会话编号。
+- 自有网关PID55097/父55091/session60411，cwd主库，loaded529347ed8eddb6791230c72d3bd002e22e59ca96，70个gateway Python源已核，证明var/t364-loaded-runtime.json。仅回环 http://127.0.0.1:18800 。源码修改不会自动变更加载代码。
+- **最新fresh：offline40/retry0、connected=false/ready=false/world=null，last_close=null、zone_connections0。** root先新GET核T361旧offline40/retry4/完整close39后正常停止43715/43709，旧启动session退出143、五端口释放后启动修复版；不要混淆旧offline40和新fresh40。下次操作前重新GET核事实，不重复旧会话编号。
 - root唯一实服/SQL/console/进程/共享cache操作权；所有sub-agent只有明确文件及离线权。目前无在线角色。不得停止未知进程、争抢端口或重复已完成操作凑证据。
-- 启动：`LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`。独立配置/缓存可用，无Windows客户端运行依赖。下一次需T364通过后协调重启自有离线网关并核loaded/fresh来源。
+- 启动：`LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`。独立配置/缓存可用，无Windows客户端运行依赖。T364已通过默认2984 Python/90.065秒及全部JS、无资源跳过，独立T367审查通过；已协调重启并核loaded/fresh来源。
 
 ## 最近实际角色与资产
 
@@ -30,10 +30,10 @@
 
 ## 活跃任务与下一步
 
-1. **T364 / t362_idle_timeout**：独占gateway/client.py及相关测试，修复在线recv(90)把合法无消息误当断线；69成功前保留入图期限，第一字节后保留完整帧期限，监督绑定Zone的心跳失败，handoff/close清理。T362已定位原心跳无pong，独立现状6tests；生产实现待主审，禁止吞半帧超时重读。
-2. **T359**正常召唤→收回工具已交付停写，root17离线tests通过；选择口袋1→出战0，真实8F/BC确认后8C→53/8E/67收回至首空0；准确90拒绝单独报告。正常reload显式同步，不再消耗卷轴。**T365 / t357_scroll_live_review**独立审查，仅自身任务文档。
-3. **T363**共享cleanup合法config上限改4MiB，5新边界+13旧关闭tests通过；root已复跑5项。待提交与T359冻结。无真实请求。
-4. root完成证据归档、顺序集成/相关回归、协调新网关，仅自有角色做真实召唤收回及超过90秒静默稳定性验证；再按可玩闭环自动进入下一依赖项。阻塞项保留矩阵，不移除。
+1. **T364已529347e集成**：完整69成功才允许在线静默、首字节后有限完整帧期限、监督心跳发送和双任务清理；20新传输+54既有client回归、默认2984 Python与全部JS通过，T367独审。初次全量与T366编辑并行导致两处工具mock失败保留，稳定第二次全部通过。
+2. **T359/T366正常管理与105秒观察工具已交付**，root21定向tests/0.561秒通过，T365独审P2首GET耗时计入静默窗已修并独立复验。全部agent停写。仅root使用口袋1→出战0→收回首空0，正常刷新同步后从首完整GET起观察105秒再退出；准确90拒绝单独记录，不消费更多卷轴。
+3. **T363已99b6d21集成**，共享cleanup4MiB合法完整状态界限及归属检查通过；T354原失败保持。新工具与当前源冻结提交后执行；root独占专用1707120701，其他agent无操作权。
+4. 后续按可玩功能闭环推进，必要的拒绝、断线、重登/只读存档和资源表现仍待补。首次正常管理与静默观察未实测前不得标通过；未完成项保留矩阵。
 
 ## 里程碑清理与授权
 
