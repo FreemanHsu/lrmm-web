@@ -371,7 +371,9 @@ def main(argv=None):
         report['source_sha256'] = {name:digest((ROOT/name).read_bytes()) for name in SOURCES}
         (out/'test-source.py').write_bytes(Path(__file__).read_bytes())
         (out/'fixtures.json').write_text(json.dumps(fixture(),ensure_ascii=False,indent=2)+'\n')
-        server = http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
+        class Server(http.server.ThreadingHTTPServer):
+            request_queue_size=128  # The normal page requests many static scripts concurrently.
+        server = Server(('127.0.0.1',0),Handler)
         require(server.server_port!=18800,'must not share gateway port')
         origin=f'http://127.0.0.1:{server.server_port}'
         report['static_origin']=origin

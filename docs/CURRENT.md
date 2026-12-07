@@ -75,3 +75,12 @@ T530 /Users/jun/.codex/worktrees/t530/lrmm-web、codex/t530-storage-pet-wire-tim
 
 
 T530 1f23560→e3cc2cb已root审集成。root修会话旧测试时间字段断言并加入目的四B变化保留真实原文/单证pending测试，实际Standalone往返测试覆盖真实owner归约的96变化；67宠物专项、688完整仓库专项/12.894s通过，默认4399旧批次不重跑。evidence/t530-storage-regression。新destination_record_hex仅保存首次实际目的原文；current source/expected/cache仍严格raw。T531工具准备新offline137正常复测，旧T527 UUID均禁重发。T532 /Users/jun/.codex/worktrees/t532/lrmm-web，codex/t532-storage-pet-save-model，base610b106；仅新纯所选SQL模型/unit/task，不执行SQL或网络，复用T529字段。当前无网关/SQL，offline137，资产未再变动。
+
+
+## T531 新实服正常往返（最新offline139）
+
+source/loaded16f7af5、gateway99080：138普通Chrome宠5→库0→宠5各新UUID双证confirmed，explicit08三次/03一次/六F7，完整非目标资产保持。取回实际96=40被限定规则识别并原文保留，其它非地址字段及业务字段相同；新08空60/60库。硬reload三GET同连接/资产/目录正常，但UI因当前仓库gen3而丢弃gen2已完成receipt，工具原报告failed于refresh，已归档evidence/t531-pet-live-01，不改status。正常cleanup close138/offline139/retry0，gateway99080停止、wrapper26336退出143、五端口free，lease released；无SQL。最新完整before来自报告最后open.state，terminal在evidence/t531-offline-final-state.json；旧offline137/134非当前事实。
+
+root tools/review_storage_pet_live.py核实际双证/原文/计数/资产及缺失receipt原因，263源/201Git/102loaded/76HTTP核验。42afc89修复只在完整快照且无本地操作时恢复同NPC旧代的明确终态，实际138快照JS回放及四JS通过，旧SSE/单证/未知/当前Bpending仍隔离。无需为纯显示缺陷重复经济操作。离线Chrome02在加载脚本阶段出现静态server默认accept队列不足/ERR_CONNECTION_RESET导致PetReviveUI未载入，未执行新回放；保留var/t526-storage-pet-browser-02失败。现复用既有T468的queue128设置修runner，准备03，不属生产游戏回归。
+
+T531工具f240118→16f7af5已集成停工；T530已停工集成。T532 b36e0d8纯9SELECT模型已交付待root审集成（仅三新文件、61相关offline），树保留。当前所有agent停工，无自有在线连接或进程。
