@@ -5,8 +5,8 @@
 ## 仓库与运行
 
 - 唯一主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`；main保留143063a，无remote/适用AGENTS；实际HEAD/改动以Git为准。
-- 当前无网关或游戏会话运行。旧PID15456/session80033在offline77/close76后正常停止；fresh仅HTTP PID20059/session73748在实际读取offline84/null-close后正常停止。T439 Probe02由专属脚本管理四条回环转发，已退出并释放；最后实际 **offline87、close86完整login/manager/zone**，五个本地端口检查无监听。下一正常网关须从当前代码重新启动并记录loaded指纹，不能复用旧PID。
-- root操作权已释放`var/t439-root-lease.json`。T439唯一1SP请求d29b386f-abca-4538-9581-d104d67831f7已执行，禁止重复；旧T436学习/3SP和奖励均已执行，不重跑旧run。
+- 当前root独占网关PID26057/session84720，cwd主库，loaded **498d7beb9dfe7013bf3cac14da2eba412a108833**；正常scripts/start.sh管理四条自有回环转发。启动前五端口无监听；最新只读状态offline87/retry0/last_close=null，尚未登录，见var/t451-offline-fresh.json。不能把T439旧close86当本进程关闭记录。旧PID15456/20059和T439 Probe均已退出。
+- root持有T451操作权`var/t451-root-lease.json`，拟正常选专用slot2/1707120702，前态待fresh入图核验；仅本轮一次回避术/自然结束/只读刷新/正常下线。旧T439操作权已释放。T439唯一1SP请求d29b386f-abca-4538-9581-d104d67831f7已执行，禁止重复；旧T436学习/3SP和奖励均已执行，不重跑旧run。
 - 正常启动 `LRMM_PYTHON=.venv/bin/python sh scripts/start.sh`。配置/生成缓存可用，不依赖Windows客户端启动；不公开服务、不重复迁移。实际浏览器工具用`.venv/bin/python`，系统python缺Playwright。
 
 ## 当前角色与资产
@@ -70,3 +70,7 @@ T445原16a9b00已审查集成21f8912，T446原d4d12ea已集成6e24a76，二者�
 T444接线后基线0a9d267：3669 Python/110.334秒全部通过；Node首轮装备paint-group fixture缺新增SelfEvasionUI实例，root补真实实例并增加回避flight共享门禁断言，两相关fixture同步修正。随后默认Node/地图/轨迹用sh -eu独立全部通过，无资源跳过；新增22 UI组及effects transport另通过。原源/6项资源检查通过，主cache两新生成文件与T447原产物字节一致并先行归档到var/milestone-archives/t444/t447/assets。见evidence/t444-wired-offline.json。当前T449表现模块、T450正常页面合成浏览器、T451有限真实驱动三个隔离agent活跃；root独占实服，尚未施放。
 
 T450正常Chrome03合成六组通过，发现并修复heal选择未及时更新兄弟按钮（root0f53d71）；原01失败保留，02放宽可见断言只诊断，03严格通过。root另修关闭I后heal旧选择文案。T449表现模块fedce64已集成c28b02d，20组含真实pin资源检查主验；目前root已把原ef413/WAV88接地图、动作、声音开关、移动取消姿态和连接失效清理，正在对新公共接线做浏览器回归。成功99尾只记录零值布尔诊断，不暴露未初始化拒绝值；65会话API项通过，新增测试首轮错用了wire帧而非事件容器的fixture错误已修并保留日志。
+
+当前任务：T449/T450交付并停写，root主审与新地图表现回归中；T451唯一活跃agent仅隔离离线驱动开发，没有实服权。T447两原产物及T450含01失败/02诊断/03严格通过的完整tar均已归档，任务树仍保留待当前闭环验收。root原资源full-source及所有6项资源/20表现组通过。
+
+root最终Chrome地图表现04六组通过，生产498d7be、76源/75实际HTTP逐项核验；合成确认确实触发action3/原特效正常canvas5次绘制，动画结束不改变权威效果，旧entry不重播。原root01本机端口权限失败、03静态连接重置初始化前失败分别保留；02与04通过。canvas单图未带红横幅且HUD写真实服务器，已在归档README醒目标为合成，禁止当实服证据。最终默认Node/地图/轨迹及22UI/effects transport定向通过。

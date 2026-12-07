@@ -138,12 +138,20 @@ def scenarios(page, out, report):
     page.evaluate('()=>__t450.effectEvent(true)')
     assert '效果生效中' in page.locator('#self-evasion-status').inner_text()
     check('selfEvasionUI.busy')
-    page.evaluate('async()=>{await __t450.emit(__t450.receipt(0,"confirmed"));__t450.settle(0,"error")}')
+    page.evaluate('()=>{const p=selfEvasionPresentation,draw=p.draw.bind(p);__t450.draws=0;p.draw=(...args)=>{if(p.current)__t450.draws++;return draw(...args)}}')
+    presentation=page.evaluate('async()=>{await __t450.emit(__t450.receipt(0,"confirmed"));__t450.settle(0,"error");return {active:!!selfEvasionPresentation.current,pose:selfEvasionPresentation.pose(),seen:selfEvasionPresentation.seen.has(__t450.posts[0].body.request_id)}}')
+    assert presentation['active'] and presentation['seen'] and presentation['pose']['action']==3, presentation
+    page.wait_for_timeout(100)
+    report['presentation']={**presentation,'normal_canvas_draw_calls':page.evaluate('__t450.draws'),'synthetic_authority':True}
+    assert report['presentation']['normal_canvas_draw_calls']>0
+    page.locator('#world').screenshot(path=str(out/'07-synthetic-normal-map-cast.png'));report['screenshots'].append('07-synthetic-normal-map-cast.png')
     page.wait_for_function('!selfEvasionUI.busy')
     check('selfEvasionUI.operation.status==="confirmed" && __t450.reads===0 && __t450.refreshes===0')
     actual(73);assert 'MP、施放回复与效果开始均已观察' in page.locator('#self-evasion-status').inner_text()
     capture('02-three-observations-active.png')
     page.wait_for_timeout(3200)
+    check('selfEvasionPresentation.current===null && selfEvasionPresentation.pose()===null')
+    report['presentation']['animation_ended_without_ending_authoritative_effect']=True
     assert '效果生效中' in page.locator('#self-evasion-status').inner_text()
     page.evaluate('()=>__t450.effectEvent(false)')
     assert '效果未生效或已结束' in page.locator('#self-evasion-status').inner_text()
@@ -155,6 +163,7 @@ def scenarios(page, out, report):
     old_stream=page.evaluate('worldPreview.live.generation')
     seed(453)
     page.evaluate('async stream=>{const h=__t450;h.settle(1,"error");await h.emit(h.receipt(1,"confirmed"),452);await h.effectEvent(true,452);await h.mp(1,452);await h.emit({...h.receipt(1,"confirmed"),epoch:453},453,stream);await h.effectEvent(true,453,stream);await h.mp(1,453,stream)}',old_stream)
+    check('selfEvasionPresentation.current===null')
     actual(80);check('selfEvasionUI.operation===null && !selfEvasionUI.busy && __t450.posts.length===2 && __t450.reads===0')
     assert '效果未生效或已结束' in page.locator('#self-evasion-status').inner_text()
     done('new epoch rejects old HTTP and old epoch/stream receipt, MP and effect projections without replay')
@@ -171,6 +180,7 @@ def scenarios(page, out, report):
     page.evaluate('async()=>{const h=__t450;await h.seed(454,80,{...h.receipt(2,"unconfirmed"),prior_session:true})}')
     assert '上次回避术记录' in page.locator('#self-evasion-status').inner_text()
     check('selfEvasionUI.operation===null && selfEvasionUI.previousOperation.prior_session && !selfEvasionUI.busy && __t450.posts.length===3 && __t450.reads===1')
+    check('selfEvasionPresentation.current===null && selfEvasionPresentation.pose()===null')
     actual(80)
     for selector in ['#self-evasion-select','#growth-power','#skill-allocation-select','#skill-self-select']:
         assert page.locator(selector).is_enabled(),selector
@@ -259,7 +269,10 @@ def main(argv=None):
             assert target.is_file() and sha(target)==digest, 'tracked production file differs: '+relative
             report['tracked_web_sha256'][relative]=digest
         report['production_baseline']=baseline_commit
-        server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
+        class StaticServer(http.server.ThreadingHTTPServer):
+            # Normal page loads many independent scripts/atlases concurrently.
+            request_queue_size=128
+        server=StaticServer(('127.0.0.1',0),Handler)
         assert server.server_port!=18800
         origin=f'http://127.0.0.1:{server.server_port}';report['static_origin']=origin
         thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
