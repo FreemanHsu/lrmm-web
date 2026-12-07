@@ -11,10 +11,10 @@
 
 ## 当前运行与单一操作权
 
-- root自有网关PID44012，cwd主库，shell session14012，loaded gateway提交`79dc9c84aaf1a7da4b9ae85c2bffd6b1d8dd97b6`，全部98个gateway源与当前生产字节一致。前端新代码由静态服务读取，不需重启。
-- 最新真实GET：**offline106，connected=false，ready=false，world=null**；normal close105完整login/manager/zone，zone_connections0。T47402游戏lease released：`var/t474-root-lease-02.json`。没有经济操作未决或需要重发。
-- T47501固定只读SQL最后query exit0但logout未确认，原报告failed。随后两次独立仅newline检查：01 unrecognized/1B；02实际login提示/92B，console_logged_out=true，未发送凭据/SQL/exit。控制台阻塞已解除，SQL lease released（var/t475-root-lease.json）。不把后续logout确认倒填为存档比较通过。
-- 不停止未知进程、不与当前网关争端口。T477进程内Probe需root先在离线证据后正常停止自己的gateway/转发再独占运行；当前尚未执行这一步。
+- 当前**无自有网关或在线角色**。root在实际GET确认offline106/close105后核PID44012/cwd/命令，SIGTERM仅终止自有空闲gateway，session14012退出143，自有四forward随脚本关闭。T477独占Probe随后结束，五端口18800/34005/33286/33167/33168均root复核无监听。
+- 最新真实T477终态**offline109，world=null/connected=false/ready=false**，normalclose108完整login/manager/zone；持久registry epoch109/ready已核，wrapper退出0。唯一游戏lease released：`var/t477-root-lease.json`。request532dc2ce-f98a-431b-ad0d-d17a1b4dec64旧receipt仍unconfirmed，当前资产已核，**不得重发**。
+- T47502单fresh console固定11SELECT正常logout已确认，SQL lease released；没有控制台操作未决。所选保存证据仅对应T477之前的bag3有5904、空仓库，不能当作当前留库状态的新SQL证据。
+- 不停止未知进程或争端口。下一Probe从最新offline109/close108开始须root核实际证明与持久epoch；恢复普通网页时按现有start.sh启动，不依赖原Windows客户端。
 
 ## 本里程碑已验收的有限事实
 
@@ -28,7 +28,9 @@
 
 - **T475所选存档字段已验收并清理任务树**：09d0f4b→cb5b1a4、a496648→34ccc67，43相关离线项通过；实际02单fresh console执行固定11 SELECT，全部正常退出，26源/Git逐字核验。store_state3/空物品库/存金4200000000、专用bag3普通5904×1/GP9000与T471/T474一致，身份/计数前后一致，offline106保持。证据evidence/t475-storage-save-02.json及t475-root-verification-02.json；01失败原样保留。只证明所选字段，不含宠物SQL、完整存档/崩溃/原子性。
 
-- **T477已交付待实服**：树`/Users/jun/.codex/worktrees/t477/lrmm-web`，分支`codex/t477-storage-deposit-recovery`，基线cb5b1a4，0323ba1→f076afb已集成、74相关离线项通过，T480独审无阻断；agent停写。限定一个新UUID普通5904存入，production F8目标单证后abort自有zone并raise，自动重入、新68+明确08/详情只核当前资产，旧收据unconfirmed/prior_session不补ACK，晚timer无重发，最后正常下线且物品留库。尚无实际新请求；不得自动取回作为补偿。T476切点依据见tasks/T476-storage-recovery-boundary.md。
+- **T477真实单次存入恢复已主验，T481独立审中**：0323ba1→f076afb，74相关离线项/T480代码独审通过；实际sourcec83188b，epoch107唯一新532dc2ce-f98a-431b-ad0d-d17a1b4dec64，production应用F8库目标单证后cut，自动108完整68、明确08/详情核唯一5904在库0且bag3无，GP9000/其余所选资产/库金42亿不变；旧receipt维持unconfirmed/prior_session、不补来源证据、3.2秒迟timer无重发。F7=2open+1detail+1deposit，normalclose108/offline109。根核124源与report/cut/events，evidence/t477-root-verification.json。agent已停写，树待独审及里程碑清理。没有新SQL/浏览器/崩溃/原子性声明。
+- 下一有限单位：以当前库0普通5904×1为完整前像，**独立新取回**验证相反方向的85目标单证后/F8清除前断线恢复；不是补发存入或自动补偿。需新请求/独立预算与当前资产核验，尚未实施或执行。
+
 - root负责T477集成/证据/实服顺序；当前仓库所选保存已通过，继续未决恢复，然后进入下一可玩完整功能。购买扩容、其他物品/堆叠、宠物/金币仓库及完整功能矩阵范围仍待，不能随本次代码清理标完成功能。
 
 ## 本里程碑清理
@@ -37,7 +39,7 @@ T461/T462/T464/T465/T466/T467/T470/T471/T473/T474共10树及对应临时分支�
 
 ## 当前角色与资产
 
-**1707120702 slot2**：最新实际T47402 epoch105，057/[75,92]、lv6/HP22/22、GP9000/free24/SP1，回避术skill1lv1累计4SP；无装备/出战宠/任务。MP自然增长，最终数值以报告last_public为准。12背包：0=8326×1(duration10800)，1=8593×99，2=8115×10，3..6=5904..5907各1，7/8=5908，9/10=5909，11=5910各1。六口袋宠均variant1：槽0/1/2=208lv16 HP122/131/121；槽3=341lv38 HP606，槽4=327lv38 HP699，槽5=278lv35 HP610，HP=max，完整记录在报告。共享仓库40/40空items/pets、stored_gold4200000000未变。T471存入92821260-e804-49b4-81e8-6d1cdb7ffedc及取回937fd091-952a-417a-b24e-bdbc88305393已confirmed，禁止重发。
+**1707120702 slot2**：最新实际T477 epoch108，057/[75,92]、lv6/HP22/22、GP9000/free24/SP1，回避术skill1lv1累计4SP；无装备/出战宠/任务。MP自然增长，最终数值以报告last_public为准。11背包：0=8326×1(duration10800)，1=8593×99，2=8115×10，3空，4..6=5905..5907各1，7/8=5908，9/10=5909，11=5910各1。六口袋宠均variant1：槽0/1/2=208lv16 HP122/131/121；槽3=341lv38 HP606，槽4=327lv38 HP699，槽5=278lv35 HP610，HP=max，完整记录在报告。共享仓库40/40，items槽0=5904×1（附加/协同/时效全0），pets空、stored_gold4200000000未变。当前库状态由T477新08/action3核对，未追加SQL。T471存入92821260-e804-49b4-81e8-6d1cdb7ffedc及取回937fd091-952a-417a-b24e-bdbc88305393已confirmed，禁止重发。
 
 **1707120701 slot1**：本批未操作；最新T384/T370记录，lv1/GP275，8115槽2×9，5904已售，六宠无出战，208lv16原卷轴复活/召唤收回保存已有证据。全部细节沿历史入口；旧806购买、8115复活、奖励墓碑均已执行不得重做。
 
@@ -45,4 +47,4 @@ T461/T462/T464/T465/T466/T467/T470/T471/T473/T474共10树及对应临时分支�
 
 所有旧奖励/创建/技能/成长/不明结果请求均不得重发，历史记录保留。整体完整复现仍在进行。
 
-root即将执行T477首个新存入partial恢复：先GET保存offline106/close105完整证明、核PID44012/cwd/命令，再仅停止自有gateway，让原启动脚本清理自有forward，核五端口无人监听后用专用Probe独占执行。最终物品留库，不自动取回；任何失败保留状态，不重发。实时lease和结果以var/t477-root-lease.json及var/t477-deposit-01报告为准，尚未记实服通过。
+T477实际结果及单一操作权见上方；历史执行前安排由Git保存，不保留为当前待做。
