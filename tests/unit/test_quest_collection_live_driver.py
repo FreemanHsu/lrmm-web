@@ -63,6 +63,46 @@ def run(out):
 
 
 class DriverTests(unittest.TestCase):
+    def test_one_preparation_potion_budget_and_exact_current_source(self):
+        s=state();s['world']['player']['hp']=16
+        body=d.expected_post(d.HEAL,s,169,dict(request_id=str(uuid.uuid4())))
+        self.assertEqual(body['source_slot'],12);self.assertEqual(body['expected']['count'],3)
+        for field,value in [('hp',0),('hp',22)]:
+            bad=deepcopy(s);bad['world']['player'][field]=value
+            with self.assertRaises(AssertionError):d.expected_post(d.HEAL,bad,169,body)
+        bad=deepcopy(s);bad['world']['inventory']['pocket']['12']['count']=2
+        with self.assertRaises(AssertionError):d.expected_post(d.HEAL,bad,169,body)
+        b=started();b.claim(d.HEAL,body,body)
+        again={**body,'request_id':str(uuid.uuid4())}
+        with self.assertRaises(AssertionError):b.claim(d.HEAL,again,again)
+        b=started();claim(b,d.ATTACK,token=(169,'4:8',1))
+        with self.assertRaises(AssertionError):b.claim(d.HEAL,body,body)
+
+    def test_preparation_requires_actual_decrement_hp_and_matching_receipt(self):
+        for missing in (None,'inventory_delta','vitals','inventory_operation'):
+            with tempfile.TemporaryDirectory() as out:
+                r=run(out);before=state();before['world']['player']['hp']=16;before['world']['player']['stats'][10]=16
+                after=deepcopy(before);after['last_event_id']=104;after['world']['player']['hp']=22;after['world']['player']['stats'][10]=22
+                after['world']['inventory']['pocket']['12']['count']=2
+                body=d.expected_post(d.HEAL,before,169,dict(request_id=str(uuid.uuid4())))
+                op=dict(kind='use_hp',request_id=body['request_id'],source_slot=12,item=body['expected'],status='confirmed')
+                after['world']['inventory_operation']=op;after['packet_counts']['zone:send:132']=before['packet_counts'].get('zone:send:132',0)+1
+                events=[dict(type='inventory_delta',epoch=169,id=101,slot=12,item=after['world']['inventory']['pocket']['12']),
+                    dict(type='vitals',epoch=169,id=102,actor_kind=3,index=10,value=22),
+                    dict(type='inventory_operation',epoch=169,id=103,operation=op)]
+                r.report['events']=[e for e in events if e['type']!=missing];r.report['requests']=[dict(path=d.HEAL,body=body)]
+                r.state=Mock(return_value=before);r.inspect=Mock(side_effect=lambda s:s);r.panel=Mock();r.page=Mock()
+                r.click=Mock();r.wait=Mock(return_value=after);r.collect=Mock();r.snapshot=Mock();r.shot=Mock()
+                if missing:
+                    with self.assertRaises(AssertionError):r.prepare_hp()
+                    self.assertTrue(r.economic_pending);self.assertNotIn('preparation_hp',r.report)
+                else:
+                    r.prepare_hp();self.assertEqual(r.pocket['12']['count'],2);self.assertFalse(r.economic_pending)
+                    reference={k:deepcopy(before['world'][k]) for k in d.FIELDS}
+                    d.assets(reference,after,events,pocket=r.pocket)
+                    self.assertEqual(r.report['preparation_hp']['receipt'],op)
+                r.click.assert_called_once()
+
     def test_atomic_drain_never_erases_events_arriving_after_read(self):
         # Execute the exact production driver drain in JS. A later callback must
         # append to the new array, even while Python processes the previous batch.
@@ -79,7 +119,7 @@ assert.equal(window.t578Events.length,0);
         d.subprocess.run(['node','-e',program],input=json.dumps(d.DRAIN_EVENTS),text=True,check=True)
 
     def test_actual_battle_rewards_reconstruct_all_assets_and_require_own_death(self):
-        r=d.read(ROOT/d.RESUME_REPORT);last=next(x['state'] for x in r['steps'] if x['step']=='before_owned_cleanup')
+        r=d.read(ROOT/'docs/evidence/t581-quest-collection-live-01/report.json');last=next(x['state'] for x in r['steps'] if x['step']=='before_owned_cleanup')
         reference=d.historical()
         d.assets(reference,last,r['events'],pocket=reference['inventory']['pocket'])
         for omitted in ('attack_requested','combat','entity_state'):
@@ -120,10 +160,10 @@ assert.equal(window.t578Events.length,0);
         with tempfile.TemporaryDirectory() as tmp:
             commit=d.head();lease=Path(tmp)/'lease.json'
             lease.write_text(json.dumps(dict(owner='root',status='active',purpose='T578 resume',character='1707120702',slot=2,
-                source_commit=commit,loaded_gateway_commit=commit,gateway_pid=123,before_offline_epoch=176,
+                source_commit=commit,loaded_gateway_commit=commit,gateway_pid=123,before_offline_epoch=178,
                 offline_state_sha256=d.RESUME_PINS[d.RESUME_OFFLINE],account_ref='configured test account (not emitted)',expected_end='normal logout')))
             a=argparse.Namespace(source_commit=commit,loaded_gateway_commit=commit,source_digest=d.digest(d.hashes()),
-                gateway_pid=123,before_epoch=176,exclusive_root_lease=True,resume_after_t581=True,offline_state=str(ROOT/d.RESUME_OFFLINE),
+                gateway_pid=123,before_epoch=178,exclusive_root_lease=True,resume_after_t582=True,offline_state=str(ROOT/d.RESUME_OFFLINE),
                 offline_state_sha256=d.RESUME_PINS[d.RESUME_OFFLINE],root_lease=str(lease),root_lease_sha256=d.sha(lease))
             with patch('socket.socket',side_effect=AssertionError('offline only')):
                 _,ref=d.preflight(a);self.assertEqual(ref['map'],'003')
@@ -273,7 +313,9 @@ assert.equal(window.t578Events.length,0);
                 r.wait=Mock(return_value=s);r.click=Mock();r.observe=Mock();r.entry=Mock();r.snapshot=Mock()
                 r.inspect=Mock(side_effect=lambda value:value);r.walk=Mock(return_value=True);r.candidates=Mock(return_value=[])
                 r.available_drops=Mock(return_value=[]);r.recover=Mock(return_value=s);r.close_normal=Mock()
+                r.prepare_hp=Mock()
                 with patch.object(d,'expected_post',return_value={}):r.normal()
+                r.prepare_hp.assert_called_once()
                 self.assertEqual(r.report['status'],'partial');self.assertFalse(r.report['collection_confirmed'])
                 r.close_normal.assert_called_once()
                 if health==22:r.recover.assert_called_once()

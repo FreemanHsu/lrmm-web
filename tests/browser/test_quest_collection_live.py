@@ -23,11 +23,12 @@ from ordinary_pickup import check_drop
 ORIGIN='http://127.0.0.1:18800'
 LOGIN,SELECT,MOVE,ATTACK,STOP,PICKUP,RESYNC,LOGOUT=('/api/'+p for p in
     ('login','characters/select','move','attack','stop','pickup','resync','logout'))
-POSTS={LOGIN,SELECT,MOVE,ATTACK,STOP,PICKUP,RESYNC,LOGOUT}
+HEAL='/api/inventory/use-hp'
+POSTS={LOGIN,SELECT,MOVE,ATTACK,STOP,PICKUP,RESYNC,LOGOUT,HEAL}
 DRAIN_EVENTS = '() => {const rows=window.t578Events||[];window.t578Events=[];return {rows,overflow:!!window.t578Overflow}}'
 MAX_MOVES=80
-RESUME_REPORT,RESUME_PROOF,RESUME_OFFLINE=('docs/evidence/t581-quest-collection-live-01/report.json', 'docs/evidence/t581-root-verification.json', 'docs/evidence/t581-offline-final-state.json')
-RESUME_PINS={'docs/evidence/t581-quest-collection-live-01/report.json': 'b55bfee6ce340010019a388c7397fd1fd63755ee2d75d20e27352ab4c60f5b40', 'docs/evidence/t581-root-verification.json': '04ecabf306ea1e29a7ca9d292d3db87e419a667e873eb73e43f01f937a24467e', 'docs/evidence/t581-offline-final-state.json': 'c65a22d187d4a2fbbe7ccf244c2d4e9efba20858f3ca9d4b182cc480682d52fe'}
+RESUME_REPORT,RESUME_PROOF,RESUME_OFFLINE=('docs/evidence/t582-quest-collection-live-01/report.json', 'docs/evidence/t582-root-verification.json', 'docs/evidence/t582-offline-final-state.json')
+RESUME_PINS={'docs/evidence/t582-quest-collection-live-01/report.json': '3c98928bb3dd74fb2bbadf10a710332dfb536d23543bd0045cc2dd6d969ba294', 'docs/evidence/t582-root-verification.json': 'd8a9f42974baf459ca5e7819e3787bc7d1d23f324f08e20f48fbdcb487fc4fa4', 'docs/evidence/t582-offline-final-state.json': '2c5f56717ed2037016b4d46bfc4cb79fcd21f982c5a3bb387211739d8ef019ef'}
 REPORT='docs/evidence/t569-quest-live-01/report.json'
 OFFLINE='docs/evidence/t569-offline-final-state.json'
 PROOF='docs/evidence/t569-root-verification.json'
@@ -175,13 +176,13 @@ def hashes():
     return {p.relative_to(ROOT).as_posix():sha(p) for p in sorted(paths)}
 
 def preflight(a):
-    source=hashes();current=head();resume=getattr(a,'resume_after_t581',False);reference=resume_reference() if resume else historical()
-    expected_epoch=176 if resume else 168;proof_path=RESUME_OFFLINE if resume else OFFLINE;proof_pins=RESUME_PINS if resume else PINS
+    source=hashes();current=head();resume=getattr(a,'resume_after_t582',False);reference=resume_reference() if resume else historical()
+    expected_epoch=178 if resume else 168;proof_path=RESUME_OFFLINE if resume else OFFLINE;proof_pins=RESUME_PINS if resume else PINS
     require(re.fullmatch('[0-9a-f]{40}',a.source_commit or '') and a.source_commit==current
         and a.loaded_gateway_commit==current and a.source_digest==digest(source),'Frozen loaded source attestation differs')
     require(a.before_epoch==expected_epoch and type(a.gateway_pid) is int and a.gateway_pid>1 and a.exclusive_root_lease,'Exact pinned offline epoch/PID/root lease required')
     require(sha(Path(a.offline_state).resolve())==a.offline_state_sha256==proof_pins[proof_path],'Latest pinned offline proof required')
-    offline(read(Path(a.offline_state).resolve()),expected_epoch,attempt=175 if resume else 167,zones=1,retry=0 if resume else 1)
+    offline(read(Path(a.offline_state).resolve()),expected_epoch,attempt=177 if resume else 167,zones=1,retry=0 if resume else 1)
     require(sha(Path(a.root_lease).resolve())==a.root_lease_sha256,'Root lease SHA differs')
     lease=read(Path(a.root_lease).resolve())
     expected=dict(owner='root',status='active',character='1707120702',slot=2,source_commit=current,
@@ -222,25 +223,31 @@ def historical():
 
 
 def resume_reference():
-    require(all(sha(ROOT/p)==v for p,v in RESUME_PINS.items()),'Pinned T581 actual evidence changed')
+    require(all(sha(ROOT/p)==v for p,v in RESUME_PINS.items()),'Pinned T582 actual evidence changed')
     r,p,t=[read(ROOT/x) for x in (RESUME_REPORT,RESUME_PROOF,RESUME_OFFLINE)]
     require(r['status']=='failed' and r['ended_offline'] and not r['root_action_required'] and not r['errors']
-        and r['error']==dict(type='AssertionError',message='No authorized gold collection or spending')
+        and r['error']==dict(type='AssertionError',message='Full assets differ from actual server field evidence; cleanup only')
         and r['terminal_state']==t and p['report_sha256']==RESUME_PINS[RESUME_REPORT]
-        and p['terminal_sha256']==RESUME_PINS[RESUME_OFFLINE]
-        and p['full_other_assets_unchanged'] is True and p['all_growth_fields_matched_actual_events'] is True
+        and p['terminal_sha256']==RESUME_PINS[RESUME_OFFLINE] and p['full_other_assets_unchanged'] is True
+        and p['hp']==dict(before=25,actual_bd_values=[21,16],final=16,maximum=25)
         and len(r['fights'])==1 and not r['pickups']
         and r['budget']['counts']=={'/api/login':1,'/api/characters/select':1,'/api/attack':1,'/api/logout':1},
-        'Only exact verified latest battle run may resume')
-    offline(t,176,attempt=175,zones=1,retry=0)
+        'Only exact verified latest wounded battle run may resume')
+    offline(t,178,attempt=177,zones=1,retry=0)
+    first=next(x['state'] for x in r['steps'] if x['step']=='entry_177')
     rows=[x['state'] for x in r['steps'] if x['step']=='before_owned_cleanup']
     require(len(rows)==1,'Unique preclose state required')
-    s=rows[0];ref=historical();assets(ref,s,r['events'],pocket=ref['inventory']['pocket'])
-    require(s['world']['map']=='003' and s['latest'][0]['cell']==[148,156]
-        and s['latest'][0]['target']==[151,155] and s['world']['player']['level']==8
-        and s['world']['player']['gold']==56295 and s['world']['skill_points']==3,'Exact last battle state required')
+    s=rows[0];initial={k:deepcopy(first['world'][k]) for k in FIELDS};result={k:deepcopy(s['world'][k]) for k in FIELDS}
+    for k in ('inventory','pets','skills','quests'):require(initial[k]==historical()[k],'Original non-growth assets changed')
+    require(initial['player']['level']==8 and initial['player']['gold']==56295 and initial['skill_points']==3
+        and initial['player']['hp']==initial['player']['max_hp']==25,'Actual previous fresh entry required')
+    initial['player']['hp']=16;initial['player']['stats'][10]=16;initial['player']['status']=0
+    for v in (initial,result):
+        v.pop('map');v['player'].pop('cell');v['player'].pop('entity_id')
+    require(initial==result,'Only raw-verified HP/status difference allowed')
+    require(s['world']['map']=='003' and s['latest'][0]['cell']==[147,142]
+        and s['latest'][0]['target']==[147,140],'Exact last battle segment required')
     result={k:deepcopy(s['world'][k]) for k in FIELDS}
-    for k in ('experience','base_experience','next_experience'):result['player'].pop(k,None)
     if result['player'].get('status')==0:result['player'].pop('status')
     return result
 
@@ -378,6 +385,7 @@ class Budget:
                             require(n<3 and self.counts.get(RESYNC)==1 and token is not None and token not in self.drops,'Three current drops after recovery only')
                             self.drops.add(token)
                         if path==RESYNC:require(n==0,'Exactly at most one recovery')
+                        if path==HEAL:require(n==0 and not self.counts.get(ATTACK) and not self.counts.get(RESYNC) and not self.counts.get(PICKUP),'One preparation potion before combat only')
                 if 'request_id' in body:
                     require(re.fullmatch(r'[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}',body['request_id'])
                         and body['request_id'] not in self.ids,'Unique UI UUID required');self.ids.add(body['request_id'])
@@ -396,6 +404,12 @@ def expected_post(path,s,epoch,body,plan=None,enemy=None,drop=None):
         return dict(epoch=epoch,selection_id=c['selection_id'],slot=2,name='1707120702')
     require(s['phase']=='online' and s['ready'] is True and s['pending'] is None,'Owned ready state required')
     if path in (STOP,RESYNC):return dict(epoch=epoch)
+    if path==HEAL:
+        item=s['world']['inventory']['pocket'].get('12');p=s['world']['player']
+        require(type(item) is dict and item==dict(slot=12,item=3704,count=3,option=0,option_level=0,duration=0,synergy=0,synergy_level=0)
+            and 0<p['hp']<p['max_hp'] and not s['world']['combat']['target'] and not s['world']['pickup_pending'],
+            'Exact wounded role and three ordinary potions required')
+        return dict(epoch=epoch,request_id=body.get('request_id'),source_slot=12,expected=deepcopy(item))
     require(healthy(s),'Half-health threshold: stop and exit only')
     if path==MOVE:
         require(plan is not None,'Bounded native plan required')
@@ -532,8 +546,8 @@ class Run:
         """A failed dispatched pickup may trigger production recovery, never a retry permit."""
         if self.recover_pending or not self.budget.poisoned or self.budget.counts.get(LOGOUT):return None
         if s.get('epoch')!=self.epoch+1 or s.get('retry')!=self.retry+1:return None
-        requests=[r for r in self.report['requests'] if r['path']==PICKUP and r.get('attempt')==self.attempt]
-        before=[r['state'] for r in self.report['steps'] if r['step'].startswith('before_pickup_')]
+        requests=[r for r in self.report['requests'] if r['path'] in (PICKUP,HEAL) and r.get('attempt')==self.attempt]
+        before=[r['state'] for r in self.report['steps'] if r['step'].startswith('before_pickup_') or r['step']=='before_preparation_hp']
         require(requests and before,'Automatic cleanup lacks dispatched pickup context')
         old=before[-1];w=s.get('world');zones=old['transport']['zone_connections']
         require(old['epoch']==self.epoch and old['retry']==self.retry and zones==1
@@ -646,10 +660,10 @@ class Run:
     def audit(self,s):
         # Counts reset on a new connection, not on B0 public epoch changes.
         allowed={'zone:send:100':s['transport']['zone_connections'],'zone:send:105':s['packet_counts'].get('zone:receive:102',0),
-            'zone:send:114':0,'zone:send:122':0,'zone:send:129':0}
+            'zone:send:114':0,'zone:send:122':0,'zone:send:129':0,'zone:send:132':0}
         for r in self.report['requests']:
             if r.get('attempt')!=self.attempt:continue
-            k={MOVE:'zone:send:114',STOP:'zone:send:114',ATTACK:'zone:send:122',PICKUP:'zone:send:129'}.get(r['path'])
+            k={MOVE:'zone:send:114',STOP:'zone:send:114',ATTACK:'zone:send:122',PICKUP:'zone:send:129',HEAL:'zone:send:132'}.get(r['path'])
             if k:allowed[k]+=1
         for k,v in s['packet_counts'].items():
             if k.startswith('zone:send:') and k!='zone:send:None' and v:
@@ -735,8 +749,8 @@ class Run:
         require(m['cell']==m['target']==p['cell'] and m.get('position_valid') is True
             and not m.get('position_requires_resync') and 'request_id' not in m,'Fresh66 position required')
         if initial:
-            if getattr(self.args,'resume_after_t581',False):
-                require(s['world']['map']=='003' and p['cell'] in ([148,156],[149,155],[150,155],[151,155]),
+            if getattr(self.args,'resume_after_t582',False):
+                require(s['world']['map']=='003' and p['cell'] in ([147,142],[147,141],[147,140]),
                     'New66 must confirm saved cell on last actual battle approach')
             else:require(p['cell']==[169,89] and s['world']['map']=='057','Latest saved057169,89 required')
         self.view(s);self.snapshot('entry_'+str(s['epoch']),s);self.shot('entry-'+str(s['epoch']))
@@ -845,7 +859,7 @@ class Run:
     def recover(self,*,via_drop=None):
         before=self.inspect(self.state());self.snapshot('before_resync',before);self.collect()
         prior=deepcopy(before['world'].get('inventory_operation'))
-        require(prior is None and not self.budget.counts.get(PICKUP),
+        require((prior is None or prior==self.report.get('preparation_hp',{}).get('receipt')) and not self.budget.counts.get(PICKUP),
             'This sole recovery is before pickups; no old receipt may be omitted or repaired')
         previous_close=dict(epoch=self.attempt,complete=True,roles=['login','manager']+['zone']*before['transport']['zone_connections'])
         self.before=before;self.armed=RESYNC;self.recover_pending=True;requests=len(self.report['requests'])
@@ -930,6 +944,31 @@ class Run:
         self.report['growth_ledger']=[e for e in self.report['events'] if e['type'] in ('player_growth','player_stats','vitals','skills_state','gold')]
         self.report.update(source_hashes_stable=True,protected_assets_verified=True)
 
+    def prepare_hp(self):
+        before=self.inspect(self.state())
+        if before['world']['player']['hp']==before['world']['player']['max_hp']:return
+        self.snapshot('before_preparation_hp',before);self.panel('bag-panel')
+        self.page.locator('#bag-grid [data-slot="12"]').click()
+        self.economic_pending=True;self.click('#inventory-use-hp',HEAL,before)
+        body=next(r['body'] for r in reversed(self.report['requests']) if r['path']==HEAL)
+        after=self.wait(lambda s:(s.get('world',{}).get('inventory_operation') or {}).get('request_id')==body['request_id']
+            and s['world']['inventory_operation']['status']!='pending',timeout=12)
+        self.page.wait_for_function('id => (window.t578LastSeen||0)>=id',arg=after['last_event_id'],timeout=3000);self.collect()
+        rows=[e for e in current_events(after,self.report['events']) if e['id']>before['last_event_id']]
+        op=after['world']['inventory_operation'];pocket=deepcopy(before['world']['inventory']['pocket']);pocket['12']['count']=2
+        require(op==dict(kind='use_hp',request_id=body['request_id'],source_slot=12,item=body['expected'],status='confirmed')
+            and after['world']['inventory']['pocket']==pocket,'One actual potion decrement and confirmed receipt required')
+        hp=after['world']['player']['hp']
+        require(before['world']['player']['hp']<hp<=after['world']['player']['max_hp']
+            and any(e['type']=='inventory_delta' and e.get('slot')==12 and e.get('item')==pocket['12'] for e in rows)
+            and any(e['type']=='vitals' and e.get('actor_kind')==3 and e.get('index')==10 and e.get('value')==hp for e in rows)
+            and any(e['type']=='inventory_operation' and e.get('operation')==op for e in rows)
+            and after['packet_counts'].get('zone:send:132',0)==before['packet_counts'].get('zone:send:132',0)+1,
+            'Actual84/85/HP/current receipt evidence required')
+        self.pocket=pocket;self.economic_pending=False;self.inspect(after)
+        self.report['preparation_hp']=dict(before=deepcopy(before),after=deepcopy(after),body=body,receipt=op)
+        self.snapshot('after_preparation_hp',after);self.shot('prepared-hp')
+
     def normal(self):
         self.page.goto(ORIGIN+'/',wait_until='domcontentloaded')
         self.page.wait_for_function('() => !!window.worldPreview && !!window.gameplay && !!window.characterSelectionUI')
@@ -940,9 +979,10 @@ class Run:
         self.page.locator('#character-selection input[type="radio"][value="2"]').check()
         self.click('#character-selection button:has-text("进入游戏")',SELECT,s)
         s=self.wait(lambda v:v['ready'],timeout=45);self.entry(s,initial=True)
+        self.prepare_hp()
         reason=None
         try:
-            if not getattr(self.args,'resume_after_t581',False):
+            if not getattr(self.args,'resume_after_t582',False):
                 for _ in range(12):
                     if self.walk([180,84],gate=101):break
                 else:raise Partial('no_gate_within_finite_budget')
@@ -986,7 +1026,7 @@ class Run:
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
-    for n in ('print-source-digest','preflight-only','execute-collection-live','exclusive-root-lease','resume-after-t581'):p.add_argument('--'+n,action='store_true')
+    for n in ('print-source-digest','preflight-only','execute-collection-live','exclusive-root-lease','resume-after-t582'):p.add_argument('--'+n,action='store_true')
     for n in ('source-commit','source-digest','loaded-gateway-commit','offline-state','offline-state-sha256','root-lease','root-lease-sha256','output'):p.add_argument('--'+n)
     p.add_argument('--before-epoch',type=int,default=168);p.add_argument('--gateway-pid',type=int);a=p.parse_args(argv)
     if a.print_source_digest:print(digest(hashes()));return 0
