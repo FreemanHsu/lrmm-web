@@ -285,3 +285,5 @@ T308-02于ccb2f2c新自有进程实际通过：fresh26→online27→offline28/cl
 T317有限尾部结构主审通过：root16unit与原EXE/反汇编/228图复跑，176为41×10B矩形+计数/背景字节，187精确布局、40opaque、070非布尔末值保留。矩形参与条件碰撞/属性更新，背景开关==1共77图候选，不能混同secondary。证据evidence/t317-root-original.json；尚未接生产，T319继续消息/配置调查。
 
 T310-01实际只读SQL通过，工具4ef010c/loaded ccb2f2c：九SELECT/20离线28-close27采样，内部serial7716366045677772801 order19→3、7716366045677772804 order3→19，其他347范围内选定值除两order外不变，表计数1/12/6/0/0一致，console正常退出。root320源/151Git blobs与结果独立核验。证据evidence/t310-pet-pocket-swap-save-01.json SHA5e02ab1f23900ff0c4c782bb3237f63215f9fb5a41dd9dfdeb0aeadf55e9e991，仅partial_field_observation；不证明原子、未选列或崩溃耐久。无需重复已完成路径。
+
+T319已主审：原1707 EE格式/初始post69发送路径/176 SCT标签0与精确计数、signed16边界确认；原5源26窗复验一致，evidence/t319-root-original.json。尚未接生产EE。T307–319本批默认2636Python/64.937秒和全部配置JS退出0，无资源跳过；T308-02与T310-01正常重登及选定SQL证据均已归档，真实操作结束。

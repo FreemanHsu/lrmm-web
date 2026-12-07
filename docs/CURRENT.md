@@ -60,3 +60,7 @@ T310实际成功pins已冻结、root31unit/5.646秒通过；T318独立历史/fre
 ## 最新实际T310-01与接续
 
 工具4ef010c71daf4264850aa00f93e6aaa5bb01768d、loaded仍ccb2f2c；2026-12-07T05:22:12.728348–05:22:43.475175UTC完成九SELECT。root无mock320源/151Git blobs门禁先通过，实际结果source start/end逐项重核，20离线28/close27样本一致，唯一两处order交换，计数1/12/6/0/0不变，console正常退出。报告SHA5e02ab1f…e991，evidence/t310-pet-pocket-swap-save-01.json；after-closed与freeze另归档。实际操作权已释放，无需重复重登/交换/SQL。T318独审已停写。下一优先T319区域更新证据主审与有限生产实现，随后本批默认回归；完整客户端仍未完成。
+
+## 本批闭合与下一实现基线
+
+最新实服/SQL均已正常关闭，网关PID5061/session76513保持offline28/retry0/close27，loaded ccb2f2c。本批默认2636 Python/64.937秒+全部配置JS退出0，无资源跳过，日志var/t307-319-integrated-default-01.log。T317/T319研究已root原源独立复验；EE生产接线仍未实现。下一批：纯区域计数/属性引擎与严格EE解码落地；并行调查NPC/第二计数和原54反应，之后root协调会话投影/完整地图资源/前端契约。不得等待EE才发69，不把空表无包当已确认空。完整客户端仍未完成。

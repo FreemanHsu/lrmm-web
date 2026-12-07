@@ -248,3 +248,7 @@ ina_enabled_projection.load_map_ina默认strict，仅name ob138且显式profile 
 ## T307固定初始动作投影（已分派，尚未集成）
 
 基线00e894e/T306原行为证明。与ina_profile独立的显式reference_profile，仅固定五图70完整placement和前驱INA来源；source_action/raw诊断必须保留，effective_action来自原loader signed上限限制。68实例用有效普通frame；仅056 ob016对象533/534允许native-static-bounds-no-write-v1，保留category/id/尺寸查询frame5的anchor[-10,-11]/[22,21]，实际frame7越界无像素，不能用查询frame替代画图。默认strict/正式MAPS不变，未知源/动态改动拒绝；不泛化至其它missing_action或bounds。T307已主审集成33efd2a；root五图原资源/实际world绘制专项通过。五图仍仅隔离构建，未注册正式MAPS，正常Chrome已通过T315有限专项；原版视觉/实服仍待。
+
+## 地图区域EE：T319已确认、生产尚未接入
+
+完整body为EE/mode:u8/count:u16le/4B×count(label,operation,value,opaque)。mode0/1 apply，2及其他native clear；op1属性写/清0（不还原原属性、不减旧附加计数），op2低3mask主byte计数增回绕/减0饱和；同label重叠矩形按顺序重复访问。同payload不同TCP事件仍各应用，只有同接收事件投影按context+rx序隔离。静态attr signed16>=101仅raw101..32767加计数，动态value为u8。原EE初始在69之后且空表不发，禁止加pre69 REQUIRED或假造完成marker；mode0也不重置。176客户端SCT初始标签0，不能因此假设无动态区域。原54 00反应、第二计数及NPC贡献尚待；不能把研究子模型当完整移动网格。现MAX_FRAME5598限制完整入站body。原证据T317/T319，当前实现缺口保留。
