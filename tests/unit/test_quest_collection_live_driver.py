@@ -63,6 +63,36 @@ def run(out):
 
 
 class DriverTests(unittest.TestCase):
+    def test_actual_failed_navigation_resume_and_dynamic_monster_not_static_wall(self):
+        reference=d.resume_reference()
+        self.assertEqual(reference['map'],'003')
+        self.assertEqual(reference['player']['gold'],4100)
+        report=d.read(ROOT/d.RESUME_REPORT)
+        current=deepcopy(next(x['state'] for x in report['steps'] if x['step']=='before_owned_cleanup'))
+        self.assertEqual(current['world']['entities']['4:66']['cell'],[141,183])
+        result=d.navigation(current,[143,154],pacing=True)
+        self.assertEqual(result['reported_path'],[[142,182],[141,181],[140,180]])
+        # Monsters are dynamic observed entities, not extra blocked map tiles.
+        current['world']['entities']['4:66']['cell']=[142,182]
+        self.assertEqual(d.navigation(current,[143,154],pacing=True)['reported_path'],result['reported_path'])
+        # Gate/static corridor bounds still apply.
+        current['latest'][0]['target']=[18,180]
+        with self.assertRaises(d.subprocess.CalledProcessError):d.navigation(current,[143,154],pacing=True)
+
+    def test_resume_preflight_requires_exact_new_offline_and_lease(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            commit=d.head();lease=Path(tmp)/'lease.json'
+            lease.write_text(json.dumps(dict(owner='root',status='active',purpose='T578 resume',character='1707120702',slot=2,
+                source_commit=commit,loaded_gateway_commit=commit,gateway_pid=123,before_offline_epoch=171,
+                offline_state_sha256=d.RESUME_PINS[d.RESUME_OFFLINE],account_ref='configured test account (not emitted)',expected_end='normal logout')))
+            a=argparse.Namespace(source_commit=commit,loaded_gateway_commit=commit,source_digest=d.digest(d.hashes()),
+                gateway_pid=123,before_epoch=171,exclusive_root_lease=True,resume_after_t578=True,offline_state=str(ROOT/d.RESUME_OFFLINE),
+                offline_state_sha256=d.RESUME_PINS[d.RESUME_OFFLINE],root_lease=str(lease),root_lease_sha256=d.sha(lease))
+            with patch('socket.socket',side_effect=AssertionError('offline only')):
+                _,ref=d.preflight(a);self.assertEqual(ref['map'],'003')
+                a.before_epoch=168
+                with self.assertRaises(AssertionError):d.preflight(a)
+
     def test_pinned_latest_history_and_fresh_gateway_distinct(self):
         s=d.read(ROOT/d.OFFLINE);d.offline(s,168,attempt=167,zones=1,retry=1)
         with self.assertRaises(AssertionError):d.offline(s,168)

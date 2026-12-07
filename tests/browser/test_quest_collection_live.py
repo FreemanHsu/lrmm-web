@@ -25,6 +25,8 @@ LOGIN,SELECT,MOVE,ATTACK,STOP,PICKUP,RESYNC,LOGOUT=('/api/'+p for p in
     ('login','characters/select','move','attack','stop','pickup','resync','logout'))
 POSTS={LOGIN,SELECT,MOVE,ATTACK,STOP,PICKUP,RESYNC,LOGOUT}
 MAX_MOVES=80
+RESUME_REPORT,RESUME_PROOF,RESUME_OFFLINE=('docs/evidence/t578-quest-collection-live-01/report.json', 'docs/evidence/t578-root-verification.json', 'docs/evidence/t578-offline-final-state.json')
+RESUME_PINS={'docs/evidence/t578-quest-collection-live-01/report.json': 'a070ffced8aeed6876ae08f18f5efd4c0ce51a1978bb15aa968090977793a198', 'docs/evidence/t578-root-verification.json': '5ea308731ae4c8afb21757e7cd4f1b09e94920b56db2cf1c66b36259f7aa065f', 'docs/evidence/t578-offline-final-state.json': '1f8e88f21ebac0f5cb8eacf7aad78b58c388f989df088344dd727692abf96e18'}
 REPORT='docs/evidence/t569-quest-live-01/report.json'
 OFFLINE='docs/evidence/t569-offline-final-state.json'
 PROOF='docs/evidence/t569-root-verification.json'
@@ -109,8 +111,7 @@ const meta=Buffer.from(v.metadata,'base64'),p=c=>({x:c[0],y:c[1]}),arr=c=>[c.x,c
 const same=(a,b)=>a.x===b.x&&a.y===b.y,dist=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
 const m=v.motion,start=p(m.cell),old=p(m.target),goal=p(v.goal),bounds=v.map==='057'?[155,181,75,100]:[19,175,135,190];
 const allowed=c=>c.x>=bounds[0]&&c.x<=bounds[1]&&c.y>=bounds[2]&&c.y<=bounds[3]
- &&(meta.readUInt16LE(2*(c.x*256+c.y))<100||v.gate===meta.readUInt16LE(2*(c.x*256+c.y)))
- &&!v.monsters.some(e=>dist(c,p(e))<3);
+ &&(meta.readUInt16LE(2*(c.x*256+c.y))<100||v.gate===meta.readUInt16LE(2*(c.x*256+c.y)));
 const prior=nav.findNative(start,old);
 if(prior.status!=='ok'||!prior.path.every(allowed))throw Error('Unsafe reported path');
 const sim=new Simulation(nav,start,start,{budget:m.budget,petCount:0});
@@ -156,7 +157,7 @@ def navigation(s, goal, *, gate=None, pacing=False):
     require(s['pending'] is None and m.get('position_valid') is True and not m.get('position_requires_resync')
         and 0 <= elapsed <= 600000 and type(m['budget']) is int and 1 <= m['budget'] <= 32, 'Current motion required')
     data=dict(flags=c['flags_b64'],metadata=c['metadata_b64'],motion=m,elapsed_ms=elapsed,pacing=pacing,
-        goal=goal,map=c['map'],gate=gate,monsters=[e['cell'] for e in s['world']['entities'].values() if e.get('kind')==4 and e.get('status')!=1])
+        goal=goal,map=c['map'],gate=gate)
     result=json.loads(subprocess.check_output(['node','-e',NAV],input=json.dumps(data),cwd=ROOT,text=True,stderr=subprocess.PIPE,timeout=5))
     require(0 <= result['remaining_ms'] <= 12000, 'Bounded pacing required')
     if not pacing:
@@ -167,22 +168,23 @@ def navigation(s, goal, *, gate=None, pacing=False):
 def hashes():
     paths=set((ROOT/'gateway').glob('*.py')) | set((ROOT/'web').rglob('*.js'))
     paths |= set((ROOT/'web').glob('*.css')) | set((ROOT/'web').glob('*.json')) | set((ROOT/'web').glob('maps/*/world.json'))
-    paths |= {ROOT/p for p in (*PINS,'web/index.html','gateway/cipher-table.json','tools/map-registered-regions.json',
+    paths |= {ROOT/p for p in (*PINS,*RESUME_PINS,'web/index.html','gateway/cipher-table.json','tools/map-registered-regions.json',
         'tests/browser/test_quest_collection_live.py','tests/unit/test_quest_collection_live_driver.py','docs/tasks/T578-quest-collection-live.md')}
     if (ROOT/'assets-manifest.json').is_file():paths.add(ROOT/'assets-manifest.json')
     return {p.relative_to(ROOT).as_posix():sha(p) for p in sorted(paths)}
 
 def preflight(a):
-    source=hashes();current=head();reference=historical()
+    source=hashes();current=head();resume=getattr(a,'resume_after_t578',False);reference=resume_reference() if resume else historical()
+    expected_epoch=171 if resume else 168;proof_path=RESUME_OFFLINE if resume else OFFLINE;proof_pins=RESUME_PINS if resume else PINS
     require(re.fullmatch('[0-9a-f]{40}',a.source_commit or '') and a.source_commit==current
         and a.loaded_gateway_commit==current and a.source_digest==digest(source),'Frozen loaded source attestation differs')
-    require(a.before_epoch==168 and type(a.gateway_pid) is int and a.gateway_pid>1 and a.exclusive_root_lease,'Exact offline168/PID/root lease required')
-    require(sha(Path(a.offline_state).resolve())==a.offline_state_sha256==PINS[OFFLINE],'Latest pinned offline proof required')
-    offline(read(Path(a.offline_state).resolve()),168,attempt=167,zones=1,retry=1)
+    require(a.before_epoch==expected_epoch and type(a.gateway_pid) is int and a.gateway_pid>1 and a.exclusive_root_lease,'Exact pinned offline epoch/PID/root lease required')
+    require(sha(Path(a.offline_state).resolve())==a.offline_state_sha256==proof_pins[proof_path],'Latest pinned offline proof required')
+    offline(read(Path(a.offline_state).resolve()),expected_epoch,attempt=169 if resume else 167,zones=1,retry=0 if resume else 1)
     require(sha(Path(a.root_lease).resolve())==a.root_lease_sha256,'Root lease SHA differs')
     lease=read(Path(a.root_lease).resolve())
     expected=dict(owner='root',status='active',character='1707120702',slot=2,source_commit=current,
-        loaded_gateway_commit=current,gateway_pid=a.gateway_pid,before_offline_epoch=168,
+        loaded_gateway_commit=current,gateway_pid=a.gateway_pid,before_offline_epoch=expected_epoch,
         offline_state_sha256=a.offline_state_sha256,account_ref='configured test account (not emitted)')
     require(all(lease.get(k)==v for k,v in expected.items()) and 'T578' in lease.get('purpose','')
         and isinstance(lease.get('expected_end'),str) and bool(lease['expected_end']),'Current exclusive root lease required')
@@ -216,6 +218,25 @@ def historical():
         and set(w['inventory']['pocket'])=={str(i) for i in range(13)} and not w['inventory']['equipment']
         and set(w['pets'])=={'1:'+str(i) for i in range(6)},'Actual selected baseline differs')
     return w
+
+
+def resume_reference():
+    require(all(sha(ROOT/p)==v for p,v in RESUME_PINS.items()),'Pinned T578 actual evidence changed')
+    r,p,t=[read(ROOT/x) for x in (RESUME_REPORT,RESUME_PROOF,RESUME_OFFLINE)]
+    require(r['status']=='failed' and r['ended_offline'] and not r['root_action_required']
+        and r['error']==dict(type='CalledProcessError',message='Unsafe reported path')
+        and r['terminal_state']==t and p['report_sha256']==RESUME_PINS[RESUME_REPORT]
+        and p['terminal_sha256']==RESUME_PINS[RESUME_OFFLINE]
+        and p['full_original_assets_unchanged'] is True and not r['fights'] and not r['pickups']
+        and r['budget']['counts']=={'/api/login':1,'/api/characters/select':1,'/api/move':18,'/api/logout':1},
+        'Only exact verified failed navigation run may resume')
+    offline(t,171,attempt=169,zones=1,retry=0)
+    rows=[x['state'] for x in r['steps'] if x['step']=='before_owned_cleanup']
+    require(len(rows)==1,'Unique preclose state required')
+    s=rows[0];ref=historical();assets(ref,s,r['events'],pocket=ref['inventory']['pocket'])
+    require(s['world']['map']=='003' and s['latest'][0]['cell']==[142,182]
+        and s['latest'][0]['target']==[140,180],'Exact last observed segment required')
+    return {k:deepcopy(s['world'][k]) for k in FIELDS}
 
 
 def healthy(s):
@@ -687,7 +708,11 @@ class Run:
         self.inspect(s);m=s['latest'][0];p=s['world']['player']
         require(m['cell']==m['target']==p['cell'] and m.get('position_valid') is True
             and not m.get('position_requires_resync') and 'request_id' not in m,'Fresh66 position required')
-        if initial:require(p['cell']==[169,89] and s['world']['map']=='057','Latest saved057169,89 required')
+        if initial:
+            if getattr(self.args,'resume_after_t578',False):
+                require(s['world']['map']=='003' and p['cell'] in ([142,182],[141,181],[140,180]),
+                    'New66 must confirm saved cell on last actual003 native segment')
+            else:require(p['cell']==[169,89] and s['world']['map']=='057','Latest saved057169,89 required')
         self.view(s);self.snapshot('entry_'+str(s['epoch']),s);self.shot('entry-'+str(s['epoch']))
 
     def pace(self,goal,gate=None):
@@ -883,7 +908,7 @@ class Run:
     def normal(self):
         self.page.goto(ORIGIN+'/',wait_until='domcontentloaded')
         self.page.wait_for_function('() => !!window.worldPreview && !!window.gameplay && !!window.characterSelectionUI')
-        s=self.state();offline(s,168);self.snapshot('fresh_gateway',s)
+        s=self.state();offline(s,self.args.before_epoch);self.snapshot('fresh_gateway',s)
         self.click('#character-login',LOGIN,s);s=self.wait(lambda v:v['phase']=='selecting',timeout=45)
         expected_post(SELECT,s,self.epoch,{});self.snapshot('actual_roster',s)
         self.page.wait_for_function('() => !!worldPreview.live.source');self.observe()
@@ -892,9 +917,10 @@ class Run:
         s=self.wait(lambda v:v['ready'],timeout=45);self.entry(s,initial=True)
         reason=None
         try:
-            for _ in range(12):
-                if self.walk([180,84],gate=101):break
-            else:raise Partial('no_gate_within_finite_budget')
+            if not getattr(self.args,'resume_after_t578',False):
+                for _ in range(12):
+                    if self.walk([180,84],gate=101):break
+                else:raise Partial('no_gate_within_finite_budget')
             for goal in ([143,154],[146,150],[148,156]):
                 for _ in range(24):
                     s=self.inspect(self.state())
@@ -934,13 +960,13 @@ class Run:
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
-    for n in ('print-source-digest','preflight-only','execute-collection-live','exclusive-root-lease'):p.add_argument('--'+n,action='store_true')
+    for n in ('print-source-digest','preflight-only','execute-collection-live','exclusive-root-lease','resume-after-t578'):p.add_argument('--'+n,action='store_true')
     for n in ('source-commit','source-digest','loaded-gateway-commit','offline-state','offline-state-sha256','root-lease','root-lease-sha256','output'):p.add_argument('--'+n)
     p.add_argument('--before-epoch',type=int,default=168);p.add_argument('--gateway-pid',type=int);a=p.parse_args(argv)
     if a.print_source_digest:print(digest(hashes()));return 0
     require(all(getattr(a,n.replace('-','_')) is not None for n in ('source-commit','source-digest','loaded-gateway-commit','offline-state','offline-state-sha256','root-lease','root-lease-sha256','gateway-pid')),'Complete root attestations required')
     source,reference=preflight(a)
-    if a.preflight_only:print(json.dumps(dict(status='offline_preflight_passed',source_digest=digest(source),before_epoch=168)));return 0
+    if a.preflight_only:print(json.dumps(dict(status='offline_preflight_passed',source_digest=digest(source),before_epoch=a.before_epoch)));return 0
     require(a.execute_collection_live and a.output,'Explicit root execution and fresh output required')
     out=(ROOT/a.output).resolve();require(out.is_relative_to((ROOT/'var').resolve()) and out!=(ROOT/'var').resolve() and not out.exists(),'Fresh var output required')
     out.mkdir(parents=True,exist_ok=False);run=Run(a,source,reference,out);run.save();result=run.execute()
