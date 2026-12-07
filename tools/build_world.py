@@ -7,6 +7,7 @@ from ina import resolve
 from ina_enabled_projection import PROFILE, load_map_ina, validate_profile
 from map_object_assets import decode_map_an, map_texture, static_bounds_texture
 import map_initial_reference as initial_reference
+import map_region_assets as region_assets
 
 
 def xsr_resource(name):
@@ -89,7 +90,9 @@ def preview_positions(m, spec):
     x, y = point
     return dict(spawn=[x, y], pet_spawn=[x-1, y], preview=dict(policy))
 
-def build(map_id='057', output_dir=None, *, ina_profile=None, reference_profile=None):
+def build(map_id='057', output_dir=None, *, ina_profile=None, reference_profile=None, region_profile=None):
+    region_assets.validate_profile(region_profile, map_id=map_id, ina_profile=ina_profile,
+                                   reference_profile=reference_profile)
     validate_profile(ina_profile)
     initial_reference.validate_profile(reference_profile)
     if map_id not in MAPS: raise ValueError('Map needs an explicit preview policy')
@@ -102,6 +105,8 @@ def build(map_id='057', output_dir=None, *, ina_profile=None, reference_profile=
     folder.mkdir(parents=True,exist_ok=True)
     prefix='' if map_id=='057' else f'maps/{map_id}/'
     path = ROOT/'map'/f'{map_id}.xmp'; map_data = path.read_bytes(); m = parse_map(map_data)
+    regions = region_assets.prepare(map_id, map_data, m,
+        lambda relative: (ROOT/relative).read_bytes(), profile=region_profile)
     references = initial_reference.prepare(map_id, map_data, m,
         lambda relative: (ROOT/relative).read_bytes(), profile=reference_profile)
     preview = preview_positions(m, spec)
@@ -113,6 +118,8 @@ def build(map_id='057', output_dir=None, *, ina_profile=None, reference_profile=
     assert all(0 <= n < len(frames) for n in m['ground'])
     atlas.save(folder/'ground-atlas.png')
     cache = {}; textures = []; unique = {}; objects = []; source_paths = {path, ROOT/'tile'/f"{m['tile_set']}.tile"}
+    if regions:
+        source_paths.add(ROOT/'script/map.sct')
     if references:
         source_paths.update(ROOT/p for p in references['diagnostic']['source_sha256'])
     for original in m['objects']:
@@ -176,6 +183,8 @@ def build(map_id='057', output_dir=None, *, ina_profile=None, reference_profile=
                   ground=m['ground'],textures=textures,objects=objects,
                   **preview,
                   ground_atlas=prefix+'ground-atlas.png',objects_atlas=prefix+'objects-atlas.png')
+    if regions:
+        result['region_metadata'] = regions
     if references:
         result['initial_reference_projection'] = references['diagnostic']
     projections = {name: ina['projection'] for name, (ina, _) in cache.items() if 'projection' in ina}
@@ -189,10 +198,17 @@ def build(map_id='057', output_dir=None, *, ina_profile=None, reference_profile=
                   categories=dict(Counter(o['category'] for o in objects)),fade_enabled_objects=sum(o['fade_enabled'] for o in objects),object_resources=len(cache),
                   object_textures=len(textures),object_refs_validated=len(objects),tail_offset=m['tail_offset'],
                   unparsed_tail_bytes=len(m['tail']),
-                  source_sha256={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(source_paths)},
+                  source_sha256={str(p.relative_to(ROOT)):
+                      (regions['source_sha256'][str(p.relative_to(ROOT))]
+                       if regions and str(p.relative_to(ROOT)) in regions['source_sha256']
+                       else hashlib.sha256(p.read_bytes()).hexdigest()) for p in sorted(source_paths)},
                   limitations=['Visual and navigation validation is limited to exported maps','Map objects held at XMP initial action/step',
                                'Fade trigger and 128/255 opacity recovered; Canvas blend differs from native RGB565 rounding; dynamic collision not implemented',
                                'A* / no corner cutting and pet route planning remain preview policies; integer stepping recovered, runtime speed budgets not calibrated'])
+    if regions:
+        report['region_metadata'] = regions
+        report['unparsed_tail_bytes'] = 0
+        report['limitations'].append('Region export covers geometry and static label only; dynamic EE updates and complete collision are not implemented; background rendering is unverified')
     if projections:
         report['ina_projections'] = projections
     if references:
@@ -205,5 +221,5 @@ def build(map_id='057', output_dir=None, *, ina_profile=None, reference_profile=
 
 if __name__ == '__main__':
     import argparse
-    parser=argparse.ArgumentParser();parser.add_argument('--map',default='057',choices=MAPS);parser.add_argument('--output-dir');parser.add_argument('--ina-profile', choices=[PROFILE]);parser.add_argument('--reference-profile', choices=[initial_reference.PROFILE]);args=parser.parse_args()
-    build(args.map, output_dir=args.output_dir, ina_profile=args.ina_profile, reference_profile=args.reference_profile)
+    parser=argparse.ArgumentParser();parser.add_argument('--map',default='057',choices=MAPS);parser.add_argument('--output-dir');parser.add_argument('--ina-profile', choices=[PROFILE]);parser.add_argument('--reference-profile', choices=[initial_reference.PROFILE]);parser.add_argument('--region-profile', choices=[region_assets.PROFILE]);args=parser.parse_args()
+    build(args.map, output_dir=args.output_dir, ina_profile=args.ina_profile, reference_profile=args.reference_profile, region_profile=args.region_profile)
