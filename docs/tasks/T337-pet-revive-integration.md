@@ -37,3 +37,5 @@ T338-01在06:56:57–06:57:23UTC实际运行，工具0de921d/source digest b6d31
 root已读T339 UI差异和T340全部300行付款适配/Standalone接线，顺序集成c25ca0b/dc1930f。报价默认None、不启用支付；API/UI是中间进展，非真实复活验收。222项复活相关Python/0.870秒、17组新支付UI、10组旧查询UI、live_connection通过。Python日志末尾failed launch_chrome JSON来自单元fixture的故意失败路径，不是本次启动真实Chrome。scripts/test.sh加入新支付UI检查。T341独立复核经济接线与恢复，T342实际Chrome离线支付场景。
 
 整批默认检查在补收据列表前通过：2846 Python/75.039秒 +全部配置JS，无资源跳过，var/t337-integrated-default-01.log。T341独审实际复现P2：A完成事件丢失且另一标签页接续B，同epoch刷新只含B时本页仍卡A pending。root补snapshot当前entry最多256公开result列表，UI先匹配A完整身份恢复其终态再接B；未放宽SSE/未重发/未暴露intent。新增真实Standalone离线A/B序列及JS有效/缺失/重复/旧epoch/坏元数据列表检查，30会话tests与19支付UI组/10查询组通过。T342继续最终Chrome版本检查，T341复核该修复。
+
+T341修复独审已集成6610de9，root追加251相关tests/3.754秒通过。T342工具3bef386→dc3407b：root读308行隔离静态server/内存transport/正常DOM场景代码，独立核对58源及7截图SHA并目视桌面预览/窄屏历史预览。最终03 Chrome159.0.8154.58、10场景、3.546秒、6内存POST/1内存GET、零外联/API请求及页面错误；实际浏览器/自有server均关闭。报告SHA5f450c25fcb8d6920c12536b0e9a2e80b58a0b067375dd9dec8ecf7e8213282c，evidence/t342-pet-revive-browser-03。原01因合成夹具漏map_collision失败、02原版9场景通过亦原样保留。此为实际Chrome与合成状态，不是实服复活、原客户端视觉对照或持久化证明，不重复实际执行同一Chrome凑验收。
