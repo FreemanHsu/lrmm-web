@@ -1,0 +1,426 @@
+{
+  "tool": "T338",
+  "status": "probe_observed",
+  "game_actions": false,
+  "database_access": false,
+  "service_process_access": false,
+  "maximum_console_logins": 1,
+  "profile_sha256": "25f156e637547dd52ad4370bd77f20453ae67287b9fb5313f34dbed9691c21ec",
+  "elf_sha256": "5b68569692aad9598499ceacd0c74f3bf6df10673ff8e6faae8640fcfc3a5f9e",
+  "guest_directory": "/tmp/lrmm-t338-3ae37d6a38d3c77756fce9115e3a54b7",
+  "libm_sha256": "e56441932057c122b093d6a110a41960bcad19a4c77801c775b8c34f2d576db3",
+  "control_words": [
+    127,
+    1151,
+    2175,
+    3199,
+    639,
+    1663,
+    2687,
+    3711,
+    895,
+    1919,
+    2943,
+    3967
+  ],
+  "execution_limits": {
+    "child_cpu_seconds": 20,
+    "child_wall_seconds": 30,
+    "child_file_limit_max_bytes": 13631488,
+    "parse_wall_seconds": 20,
+    "console_probe_seconds": 80,
+    "ssh_seconds": 135
+  },
+  "guest_script_sha256": "f5b5a0d5268d767ee307f7068f7c67a06f69fe019774fe2c032a227ff23c594c",
+  "source_digest": "94273b0dbf52e7a9ffb17bedd2387ac242bbc5529947191f5152062bb362475d",
+  "source_sha256_start": {
+    "tools/run_revive_math_probe.py": "6f16759e4a3454e92e27f4caa4e8ee08a350cdddfbbff419affcce2f35af0777",
+    "tools/build_revive_math_probe.py": "2dc475fc699c8e864ccfe812506969241f15a06f77c86319a3f1dc732b41c0cd",
+    "tests/fixtures/t335-revive-math-probe/profile.json": "25f156e637547dd52ad4370bd77f20453ae67287b9fb5313f34dbed9691c21ec",
+    "tests/unit/test_revive_math_probe_runner.py": "b51793068b83d3b450adc91bd0142591f6e36d572748ce6af5227b6995b6fc3a",
+    "docs/tasks/T338-revive-math-probe-runner.md": "fce90107fcd130a929ae2faaedb8d3e1668269ec7810269bb54c4c97132b4b41",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "tools/check_runtime_math_identity.py": "84917948a552d6b32823086552ed1c0d0df0bb9a33e9e0ad1b69f84cb3684c75",
+    "tools/extract_runtime_math_libraries.py": "52df695f7835b8ccf1ac9ae698d6c2ba0aef42f4128aa958f12c6050867f1627"
+  },
+  "gateway_pid_attested": 28996,
+  "gateway_loaded_commit_attested": "f18b30a1e50b66279b090b494dd1a4b7a0ee3c56",
+  "tool_disk_commit_attested": "0730f116d49ba95b9bb49dae4674c0c7e3e3b9e2",
+  "exclusive_root_lease_attested": true,
+  "console_logged_in": true,
+  "console_logged_out": true,
+  "guest_cleanup_confirmed": true,
+  "runtime_got_observed": false,
+  "service_thread_cw_observed": false,
+  "wrapper_normal_path_simulated": true,
+  "exact_target_fee_verified": false,
+  "limitations": [
+    "Owned standalone probe in the fixed console guest; not a ZoneServer thread.",
+    "Original fixed kernel bytes plus adapter f32 store/reload and server FISTP truncation.",
+    "No observation of service GOT/PLT, live code pages, current thread CW or actual fee.",
+    "Mode agreement covers base_u32 only; it does not establish final tax, balance or charge.",
+    "Root lease, gateway PID and loaded commit are explicit attestations, not process evidence.",
+    "Transport loss can leave cleanup/logout unknown; never automatically retry or recover."
+  ],
+  "observed_start_utc": "2026-12-07T07:11:17.598762+00:00",
+  "offline_before": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 32,
+    "retry": 1,
+    "transport": {
+      "last_close": {
+        "epoch": 31,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    },
+    "world": null
+  },
+  "stage": "logout",
+  "probe_dispatched": true,
+  "transport_complete": true,
+  "received_bytes": 28755,
+  "guest_stage": "library_after",
+  "guest_directory_created": true,
+  "child_reaped": true,
+  "child_wait_status": 0,
+  "child_resource_unavailable": false,
+  "probe_not_executed": false,
+  "child_wall_timeout": false,
+  "guest_probe_complete": true,
+  "targets_verified": true,
+  "full_domain_verified": true,
+  "output_diagnostic": {
+    "check": "complete",
+    "exception_kind": "none",
+    "observed_size": 12582976,
+    "header_match": true,
+    "records_checked": 786432,
+    "parse_millis": 19027,
+    "observed_sha256": "35ca8644ad7223b577742b83da283b5f2d37d2f540134695a1f83db33c59bd6c",
+    "targets_checked": 36
+  },
+  "base_u32_mode_agreement": {
+    "consistent_levels": 164,
+    "inconsistent_levels": 65372,
+    "first_inconsistent_level": 9,
+    "first_base_u32_by_control_word": [
+      242,
+      242,
+      243,
+      242,
+      243,
+      242,
+      243,
+      242,
+      243,
+      242,
+      243,
+      242
+    ]
+  },
+  "output_sha256": "35ca8644ad7223b577742b83da283b5f2d37d2f540134695a1f83db33c59bd6c",
+  "output_size": 12582976,
+  "records_checked": 786432,
+  "all_record_structure_checked": true,
+  "all_float_to_integer_correspondence_checked": true,
+  "output_validation_location": "guest",
+  "selected_records_revalidated_on_host": true,
+  "libm_before_after_match": true,
+  "targets": [
+    {
+      "control_word": 127,
+      "level": 16,
+      "powf_f32_bits": "44800000",
+      "server_fistp_u64_bits": "0000000000000400",
+      "base_integer": 1024
+    },
+    {
+      "control_word": 127,
+      "level": 35,
+      "powf_f32_bits": "45e27998",
+      "server_fistp_u64_bits": "0000000000001c4f",
+      "base_integer": 7247
+    },
+    {
+      "control_word": 127,
+      "level": 38,
+      "powf_f32_bits": "460b15a7",
+      "server_fistp_u64_bits": "00000000000022c5",
+      "base_integer": 8901
+    },
+    {
+      "control_word": 1151,
+      "level": 16,
+      "powf_f32_bits": "44800000",
+      "server_fistp_u64_bits": "0000000000000400",
+      "base_integer": 1024
+    },
+    {
+      "control_word": 1151,
+      "level": 35,
+      "powf_f32_bits": "45e2798e",
+      "server_fistp_u64_bits": "0000000000001c4f",
+      "base_integer": 7247
+    },
+    {
+      "control_word": 1151,
+      "level": 38,
+      "powf_f32_bits": "460b15a7",
+      "server_fistp_u64_bits": "00000000000022c5",
+      "base_integer": 8901
+    },
+    {
+      "control_word": 2175,
+      "level": 16,
+      "powf_f32_bits": "44800000",
+      "server_fistp_u64_bits": "0000000000000400",
+      "base_integer": 1024
+    },
+    {
+      "control_word": 2175,
+      "level": 35,
+      "powf_f32_bits": "45e27999",
+      "server_fistp_u64_bits": "0000000000001c4f",
+      "base_integer": 7247
+    },
+    {
+      "control_word": 2175,
+      "level": 38,
+      "powf_f32_bits": "460b15ae",
+      "server_fistp_u64_bits": "00000000000022c5",
+      "base_integer": 8901
+    },
+    {
+      "control_word": 3199,
+      "level": 16,
+      "powf_f32_bits": "44800000",
+      "server_fistp_u64_bits": "0000000000000400",
+      "base_integer": 1024
+    },
+    {
+      "control_word": 3199,
+      "level": 35,
+      "powf_f32_bits": "45e2798e",
+      "server_fistp_u64_bits": "0000000000001c4f",
+      "base_integer": 7247
+    },
+    {
+      "control_word": 3199,
+      "level": 38,
+      "powf_f32_bits": "460b15a7",
+      "server_fistp_u64_bits": "00000000000022c5",
+      "base_integer": 8901
+    },
+    {
+      "control_word": 639,
+      "level": 16,
+      "powf_f32_bits": "44800000",
+      "server_fistp_u64_bits": "0000000000000400",
+      "base_integer": 1024
+    },
+    {
+      "control_word": 639,
+      "level": 35,
+      "powf_f32_bits": "45e27995",
+      "server_fistp_u64_bits": "0000000000001c4f",
+      "base_integer": 7247
+    },
+    {
+      "control_word": 639,
+      "level": 38,
+      "powf_f32_bits": "460b15a8",
+      "server_fistp_u64_bits": "00000000000022c5",
+      "base_integer": 8901
+    },
+    {
+      "control_word": 1663,
+      "level": 16,
+      "powf_f32_bits": "44800000",
+      "server_fistp_u64_bits": "0000000000000400",
+      "base_integer": 1024
+    },
+    {
+      "control_word": 1663,
+      "level": 35,
+      "powf_f32_bits": "45e27994",
+      "server_fistp_u64_bits": "0000000000001c4f",
+      "base_integer": 7247
+    },
+    {
+      "control_word": 1663,
+      "level": 38,
+      "powf_f32_bits": "460b15a7",
+      "server_fistp_u64_bits": "00000000000022c5",
+      "base_integer": 8901
+    },
+    {
+      "control_word": 2687,
+      "level": 16,
+      "powf_f32_bits": "44800000",
+      "server_fistp_u64_bits": "0000000000000400",
+      "base_integer": 1024
+    },
+    {
+      "control_word": 2687,
+      "level": 35,
+      "powf_f32_bits": "45e27995",
+      "server_fistp_u64_bits": "0000000000001c4f",
+      "base_integer": 7247
+    },
+    {
+      "control_word": 2687,
+      "level": 38,
+      "powf_f32_bits": "460b15a8",
+      "server_fistp_u64_bits": "00000000000022c5",
+      "base_integer": 8901
+    },
+    {
+      "control_word": 3711,
+      "level": 16,
+      "powf_f32_bits": "44800000",
+      "server_fistp_u64_bits": "0000000000000400",
+      "base_integer": 1024
+    },
+    {
+      "control_word": 3711,
+      "level": 35,
+      "powf_f32_bits": "45e27994",
+      "server_fistp_u64_bits": "0000000000001c4f",
+      "base_integer": 7247
+    },
+    {
+      "control_word": 3711,
+      "level": 38,
+      "powf_f32_bits": "460b15a7",
+      "server_fistp_u64_bits": "00000000000022c5",
+      "base_integer": 8901
+    },
+    {
+      "control_word": 895,
+      "level": 16,
+      "powf_f32_bits": "44800000",
+      "server_fistp_u64_bits": "0000000000000400",
+      "base_integer": 1024
+    },
+    {
+      "control_word": 895,
+      "level": 35,
+      "powf_f32_bits": "45e27995",
+      "server_fistp_u64_bits": "0000000000001c4f",
+      "base_integer": 7247
+    },
+    {
+      "control_word": 895,
+      "level": 38,
+      "powf_f32_bits": "460b15a8",
+      "server_fistp_u64_bits": "00000000000022c5",
+      "base_integer": 8901
+    },
+    {
+      "control_word": 1919,
+      "level": 16,
+      "powf_f32_bits": "44800000",
+      "server_fistp_u64_bits": "0000000000000400",
+      "base_integer": 1024
+    },
+    {
+      "control_word": 1919,
+      "level": 35,
+      "powf_f32_bits": "45e27994",
+      "server_fistp_u64_bits": "0000000000001c4f",
+      "base_integer": 7247
+    },
+    {
+      "control_word": 1919,
+      "level": 38,
+      "powf_f32_bits": "460b15a7",
+      "server_fistp_u64_bits": "00000000000022c5",
+      "base_integer": 8901
+    },
+    {
+      "control_word": 2943,
+      "level": 16,
+      "powf_f32_bits": "44800000",
+      "server_fistp_u64_bits": "0000000000000400",
+      "base_integer": 1024
+    },
+    {
+      "control_word": 2943,
+      "level": 35,
+      "powf_f32_bits": "45e27995",
+      "server_fistp_u64_bits": "0000000000001c4f",
+      "base_integer": 7247
+    },
+    {
+      "control_word": 2943,
+      "level": 38,
+      "powf_f32_bits": "460b15a8",
+      "server_fistp_u64_bits": "00000000000022c5",
+      "base_integer": 8901
+    },
+    {
+      "control_word": 3967,
+      "level": 16,
+      "powf_f32_bits": "44800000",
+      "server_fistp_u64_bits": "0000000000000400",
+      "base_integer": 1024
+    },
+    {
+      "control_word": 3967,
+      "level": 35,
+      "powf_f32_bits": "45e27994",
+      "server_fistp_u64_bits": "0000000000001c4f",
+      "base_integer": 7247
+    },
+    {
+      "control_word": 3967,
+      "level": 38,
+      "powf_f32_bits": "460b15a7",
+      "server_fistp_u64_bits": "00000000000022c5",
+      "base_integer": 8901
+    }
+  ],
+  "offline_after": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 32,
+    "retry": 1,
+    "transport": {
+      "last_close": {
+        "epoch": 31,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    },
+    "world": null
+  },
+  "source_sha256_end": {
+    "tools/run_revive_math_probe.py": "6f16759e4a3454e92e27f4caa4e8ee08a350cdddfbbff419affcce2f35af0777",
+    "tools/build_revive_math_probe.py": "2dc475fc699c8e864ccfe812506969241f15a06f77c86319a3f1dc732b41c0cd",
+    "tests/fixtures/t335-revive-math-probe/profile.json": "25f156e637547dd52ad4370bd77f20453ae67287b9fb5313f34dbed9691c21ec",
+    "tests/unit/test_revive_math_probe_runner.py": "b51793068b83d3b450adc91bd0142591f6e36d572748ce6af5227b6995b6fc3a",
+    "docs/tasks/T338-revive-math-probe-runner.md": "fce90107fcd130a929ae2faaedb8d3e1668269ec7810269bb54c4c97132b4b41",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "tools/check_runtime_math_identity.py": "84917948a552d6b32823086552ed1c0d0df0bb9a33e9e0ad1b69f84cb3684c75",
+    "tools/extract_runtime_math_libraries.py": "52df695f7835b8ccf1ac9ae698d6c2ba0aef42f4128aa958f12c6050867f1627"
+  },
+  "observed_end_utc": "2026-12-07T07:11:44.510863+00:00"
+}

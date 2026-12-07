@@ -1,0 +1,30 @@
+{
+  "observed_utc": "2026-12-07T07:10:58.415078+00:00",
+  "offline": {
+    "mode": "standalone",
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "epoch": 32,
+    "retry": 1,
+    "transport": {
+      "last_close": {
+        "epoch": 31,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    },
+    "world": null
+  },
+  "process": "28996 28978 /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/Resources/Python.app/Contents/MacOS/Python",
+  "cwd": "p28996\nfcwd\nn/Users/jun/Repos/lrmm-web",
+  "listener_pids": "28996",
+  "source_digest": "94273b0dbf52e7a9ffb17bedd2387ac242bbc5529947191f5152062bb362475d",
+  "disk_commit": "0730f116d49ba95b9bb49dae4674c0c7e3e3b9e2",
+  "loaded_gateway_commit": "f18b30a1e50b66279b090b494dd1a4b7a0ee3c56",
+  "loaded_gateway_basis": "existing root-owned process 28996 from T330, unchanged process identity/cwd/listener; disk changes not represented as loaded"
+}
