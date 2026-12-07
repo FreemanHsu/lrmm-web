@@ -355,9 +355,10 @@ class StorageUI {
   $('storage-confirm').disabled=!this.choice||!!this.choice.error||!!this.operationFlight||!!this.gate();$('storage-cancel').disabled=!!this.operationFlight;
   const op=this.operation;
   const capacityRead=op?.kind==='storage_purchase'&&!op.prior_session&&op.epoch===this.v.live.epoch&&s?.epoch===op.epoch&&s.complete&&f.npc_key===op.npc_key&&f.resource===op.npc_resource&&c.item_capacity>op.catalog_before?.item_capacity&&c.pet_capacity>op.catalog_before?.pet_capacity;
+  const petDirectoryRead=op?.kind==='storage_pet'&&!op.prior_session&&op.epoch===this.v.live.epoch&&s?.epoch===op.epoch&&s.complete&&!f.closed&&f.npc_key===op.npc_key&&f.resource===op.npc_resource&&(f.generation>op.generation||f.session_id===op.session_id&&f.generation===op.generation&&s.revision>op.revision);
   const petRefusal=op?.kind==='storage_pet'?({2:'仓库尚未开通。',3:'仓库宠物容量已满。',4:'口袋宠物已满。',5:'该宠物不能存入仓库。',6:'当前状态或仓库内部条件不允许本次操作。'}[op.raw_result]):null;
   const goldRefusal=op?.kind==='storage_gold'?({2:'服务器拒绝本次操作：仓库尚未开通。',3:'仓库已经满了，不能再存放更多的物品（仓库金币将超过上限）。',4:'物品栏已满，不能再携带更多物品（携带金币将超过上限）。',9:`游戏币不足，请携带足够的游戏币（${op.direction==='withdraw'?'仓库':'携带'}金币不足）。`}[op.raw_result]||'服务器拒绝本次金币操作。'):null;
-  $('storage-operation-status').textContent=(op?.prior_session?'上次操作记录：':'')+(this.operationFlight?'等待服务器结果；不会重复发送。':op?({pending:'等待服务器结果。',confirmed:op.kind==='storage_pet'?'宠物存取已确认，请重新打开仓库读取当前状态。':op.kind==='storage_gold'?'金币存取已确认。':op.kind==='storage_purchase'?(capacityRead?'开通／扩容扣款已确认；当前容量已同步。':'开通／扩容扣款已确认，请重新打开仓库读取新容量。'):'仓库与背包变更已确认。',rejected:(petRefusal?`服务器拒绝（${op.raw_result}）：${petRefusal}`:null)||goldRefusal||'服务器拒绝本次操作。',unconfirmed:'操作结果未明，请重新进入后核对资产；不会重发。',conflict:'资产结果不一致，正在重新同步；不会重发。'}[op.status]||''):'');
+  $('storage-operation-status').textContent=(op?.prior_session?'上次操作记录：':'')+(this.operationFlight?'等待服务器结果；不会重复发送。':op?({pending:'等待服务器结果。',confirmed:op.kind==='storage_pet'?(petDirectoryRead?'宠物存取已确认；当前仓库目录已同步。':'宠物存取已确认，请重新打开仓库读取当前状态。'):op.kind==='storage_gold'?'金币存取已确认。':op.kind==='storage_purchase'?(capacityRead?'开通／扩容扣款已确认；当前容量已同步。':'开通／扩容扣款已确认，请重新打开仓库读取新容量。'):'仓库与背包变更已确认。',rejected:(petRefusal?`服务器拒绝（${op.raw_result}）：${petRefusal}`:null)||goldRefusal||'服务器拒绝本次操作。',unconfirmed:'操作结果未明，请重新进入后核对资产；不会重发。',conflict:'资产结果不一致，正在重新同步；不会重发。'}[op.status]||''):'');
  }
 }
 root.StorageUI=StorageUI;

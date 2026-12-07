@@ -59,3 +59,7 @@ T517/T518/T520三个停止任务已核完整binary patch等价与无未存/独�
 
 T523/T524已由root审查顺序集成，含新代际历史收据和显式logout修正，映射及边界见T525。root六项实际Standalone派发集成、全宠物52 Python及四JS通过；默认回归待本次最终生产提交后执行。pet_transfer cap已接普通208/278/327/341无装备范围，状态为已实现未实服验证，不宣称接受全部宠物。T522/T523/T524均停工待功能验收，树保留。
 T526 /Users/jun/.codex/worktrees/t526/lrmm-web，codex/t526-storage-pet-browser，base294d591，准备两新文件（离线Chrome runner/task），agent不执行浏览器/网络。root独占实际执行。此前T523/T524“活跃实施”文字已由本段取代。运行及资产仍offline134/P9100/S4199999900。
+
+
+3152361最终默认回归4399 Python/125.225s及全部默认Node/图标/地图/轨迹通过，exit0、无资源跳过，evidence/t525-default-regression。T528独立只读审查无实服前阻断，未联网，已停止无树。T526 ac29643→651f6e4已审集成，root实际Chrome01六组/10POST（5合成经济）/7截图通过，76HTTP body与源相同、7源/Git根核，浏览器/随机本地server已关闭；部分截图与合成状态归档evidence/t526-storage-pet-browser-01及root-verification。不是实服证据。root目视发现读完目录后仍提示重开，随后仅修正状态文案并通过四JS；原截图/报告保留，不伪称新版本截图。
+T527 /Users/jun/.codex/worktrees/t527/lrmm-web，codex/t527-storage-pet-live，base3152361，准备正常Chrome宠5→库0→宠5实服工具（tools/check_storage_pet_live.py/unit/task三文件），agent不实际运行。T526已停工无独有var，待本宠物功能验收后统一清树；T522/523/524同。此时五端口核无监听，仍无网关/角色在线，offline134资产不变。

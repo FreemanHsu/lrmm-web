@@ -1,0 +1,38 @@
+{
+  "source_commit": "651f6e4720f2d82ca940231dd366ce562ff9217b",
+  "reviewed_by": "root",
+  "actual_browser": true,
+  "actual_game_server": false,
+  "status": "accepted_limited_synthetic_UI",
+  "source_git_current_verified": 7,
+  "actual_http_body_source_verified": 76,
+  "screenshot_hashes_verified": 7,
+  "visual_inspected": [
+    "04-new-directory-and-storage2-detail.png"
+  ],
+  "post_count": 10,
+  "pet_post_count": 5,
+  "page_errors": [],
+  "blocked_requests": [],
+  "cleanup": {
+    "browser_closed": true,
+    "playwright_stopped": true,
+    "static_server_closed": true,
+    "actual_game_server_started": false
+  },
+  "files_sha256": {
+    "01-variant1-preview.png": "d66433d5f541c2bb7362b4a8651eaef3418a1a12ac8452ddbe370852b27ed095",
+    "report.json": "39c05edba5d04622423b5014a9c31dbef02e345a192655e273cf41ca049f9b0a",
+    "07-closed-unconfirmed-protected.png": "108607d3ca9a01b93073eb6412c6171db3db594d410fcf5709871875ed9ae10d",
+    "06-canonical-tabB-pending.png": "00448205c557074b0cff8118aa0b4600b769d12591d30bc8f469f5d4460df6bd",
+    "04-new-directory-and-storage2-detail.png": "07cc2884599bf70a5ddf919ea531a04c989026d57523f1750055af75cc41aa67",
+    "02-single-evidence-locked.png": "afd4e36334f8ceee2bd8f14ef152d6cf6767b8a124c760aeebcc99002d8292bc",
+    "synthetic-authority.json": "1af18fc2f6ad545198f0dd7a06ef1b2378dfa8ac933db81a1ac6106f435d0e17",
+    "fixtures.json": "ccffcb48717da29e013d77801d094a49b423649448d90a421100f7334ea8d2bb"
+  },
+  "finding": "Normal deposit/detail/withdraw controls visible and functional; after new directory read confirmed message still asked to reopen. Root corrected this feedback only after this captured run; no claim screenshot reflects later correction.",
+  "limits": [
+    "Synthetic authority only; no packet decode, real server, save, disconnect or Windows visual acceptance.",
+    "All seven original screenshots remain in root var; five selected screenshots archived."
+  ]
+}
