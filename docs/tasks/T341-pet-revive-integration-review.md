@@ -73,3 +73,29 @@ root拟增加snapshot顶层`pet_revive_operations`，只公开当前entry已有�
 在T339 worktree运行：`node tests/js/test_pet_revive_payment_ui.js`，17组通过。上述两项独立于agent原报告，为本轮实际复跑。另执行本报告两个有限补充内存复现，均得到所列输出。
 
 未重跑全仓、底层数学/固定原库探针、浏览器或真实网络。不判定收费算法、当前资金许可、真实9F返回、真实中断切点、存档/重登一致性。现有可靠源证据继续复用；T341是接线独审报告，不是新审批节点或整体完成报告。待root修复P2并对修复做有限复验后，继续玩家可操作入口与实际允许范围的闭环。
+
+## P2修复最终只读复核
+
+root随后要求仅检查主库未提交的本P2修复。本段取代上文“该缺陷待修复”的当前状态：**所核修复通过，原P2闭合；没有新增阻断。** 不扩大本轮审查范围，T342的实际Chrome检查另行负责，本段不是浏览器或实服验收。
+
+后端新增`pet_revive_operations_view()`从现有每entry至多256份收据输出深拷贝result，筛选当前epoch，不泄露intent/expected_source。Standalone snapshot新增`pet_revive_operations`；原ID上限、请求防重及新entry清空保持。UI只在snapshot时验证数组<=256、每行当前epoch合法且非prior_session、ID唯一，再按paymentRequest或旧pending的ID调用既有完整metadata匹配。恢复A之后才处理latest B，普通SSE归属路径没有放宽。
+
+已确认A缺失、pending、费用/epoch等metadata不符、重复ID/非法状态/过长数组均不能借B解锁；A confirmed后接B pending/confirmed且保留superseded，迟A事件和HTTP不覆盖B。既有跨epoch历史仍只读，不进入当前操作确认。
+
+实际独立检查（在主库，只读执行）：
+
+- `PYTHONPATH=tests/unit python3 -B -m unittest test_pet_revive_payment_session.PetRevivePaymentTests.test_snapshot_recovers_earlier_receipt_after_another_tab_starts -q`：1 test / 0.018s通过。核两次离线真实dispatcher请求后的A/B结果列表、无私有字段、返回值深拷贝及换epoch/entry清空。
+- `node tests/js/test_pet_revive_payment_ui.js`：19组通过，包括新增2组恢复及坏列表拒绝。未重复后端全30项或全仓回归。
+- 内存复用同一JS harness另补2例：页面没有本地paymentRequest、只通过SSE看见A pending，随后snapshot含A confirmed及B pending/confirmed；重复同一snapshot，再交迟到A confirmed。两例均保留B，busy仅当B pending为true，零HTTP请求。没有新增测试文件或造实服证据。
+
+所核主库未提交文件SHA256如下；结论绑定这些字节，不以未提交状态冒称已部署提交：
+
+|文件|SHA256|
+|---|---|
+|gateway/pet_revive_payment_session.py|`07fd081cb1917dc6e486e81ce8e026a4b9400410a432d31b6f990b4c8f3d46ad`|
+|gateway/standalone.py|`f7d0fc67a7bac67cc542cfc73c6292af4ef7bc7950b0ad09dc7eb995bd512d14`|
+|web/pet-revive-ui.js|`b931c8104362b14b7e1f1f1556aa496225e7956fe6d6fca52107e4eb31f42b84`|
+|tests/unit/test_pet_revive_payment_session.py|`f4d9a432d7cce1ec2f9a16f228e90bf9969b5e26eb185a586f238872d9d48dac`|
+|tests/js/test_pet_revive_payment_ui.js|`8d81d1654dbb4be7935ab842b0eccb080d330c690972df553381694965c8f9df`|
+
+本次仍只追加审查报告，无实现/fixture/缓存修改、网络、console、凭据或实服操作。费用、资金和真实持久化范围继续按T337约束推进，不把此P2关闭扩大成完整复活验收。
