@@ -15,7 +15,8 @@ import re
 import struct
 
 from build_world import MAPS, parse_map, xsr_resource
-from ina import parse_ina_bytes, resolve
+from ina import resolve
+from ina_enabled_projection import PROFILE, load_map_ina, validate_profile
 from an_container import ANContainerError, parse_an_container
 
 
@@ -115,15 +116,17 @@ def candidate(name):
 
 
 class Auditor:
-    def __init__(self, root):
+    def __init__(self, root, *, ina_profile=None):
+        validate_profile(ina_profile)
+        self.ina_profile = ina_profile
         self.root = Path(root).resolve()
         self.files = {}
         self.resources = {}
         self.containers = {}
         self.animations = {}
 
-    def read(self, relative):
-        if relative in self.files:
+    def read(self, relative, *, refresh=False):
+        if relative in self.files and not refresh:
             return self.files[relative], None
         path = self.root / relative
         entry = dict(path=relative)
@@ -168,12 +171,20 @@ class Auditor:
         if data is None:
             return result
         try:
-            ina = parse_ina_bytes(data, source=path)
+            an_data = b''
+            if self.ina_profile == PROFILE and name == 'ob138':
+                _, an_data = self.read(f'objects/{name}.an', refresh=True)
+                if an_data is None:
+                    raise AuditError('ob138 projection AN source unavailable')
+            ina = load_map_ina(name, data, an_data, profile=self.ina_profile, source=path)
         except (ValueError, struct.error) as exc:
             result.update(status='parse_failure', error=str(exc))
             return result
         self.animations[name] = ina
-        result.update(status='parsed', enabled=ina['enabled'], names=ina['names'],
+        status = 'compat_enabled_projection' if 'projection' in ina else 'parsed'
+        if 'projection' in ina:
+            result['projection'] = ina['projection']
+        result.update(status=status, enabled=ina['enabled'], names=ina['names'],
                       directions=ina['directions'], banks=ina['banks'], strides=ina['strides'])
         layers = [i for i, value in enumerate(ina['enabled']) if value]
         if ina['enabled'] != [1, 0, 0, 0, 0, 0, 0, 0]:
@@ -222,6 +233,8 @@ class Auditor:
             nonzero_events=sum(any(s['events']) for a in ina['actions'] for s in a['steps']),
             nonzero_layer_flags=sum(bool(l['flags']) for a in ina['actions'] for s in a['steps'] for l in s['layers']),
             nonzero_layer_auxiliary=sum(any(l['raw_aux']) for a in ina['actions'] for s in a['steps'] for l in s['layers']))
+        if 'projection' in ina:
+            result['mechanisms']['scope'] = 'enabled projection only; disabled fields omitted'
         return result
 
     def map(self, path):
@@ -286,7 +299,7 @@ class Auditor:
                 res = self.resource(resource)
                 matches = [a for a in res['actions'] if a['id'] == action_id]
                 if not matches:
-                    group['status'] = 'missing_action' if res['status'] == 'parsed' else 'ina_unavailable'
+                    group['status'] = 'missing_action' if res['status'] in ('parsed', 'compat_enabled_projection') else 'ina_unavailable'
                 elif len(matches) != 1:
                     group['status'] = 'ambiguous_action'
                 elif step_index >= len(matches[0]['steps']):
@@ -295,6 +308,9 @@ class Auditor:
                     layers = matches[0]['steps'][step_index]['layers']
                     group['initial_frames'] = [dict(layer=l['layer'], **l['directions'][direction]) for l in layers]
                     group['status'] = 'references_in_bounds' if layers and all(x['in_bounds'] is True for x in group['initial_frames']) else 'invalid_or_unresolved_frames'
+                    if group['status'] == 'references_in_bounds' and res['status'] == 'compat_enabled_projection':
+                        group['status'] = 'compat_enabled_references_in_bounds'
+                        group['profile'] = res['projection']['profile']
             else:
                 group['status'] = mapping
             result['objects'].append(group)
@@ -343,7 +359,9 @@ class Auditor:
             limitations=['Registered export means MAPS membership; no generated cache validation.',
                 'mo/ob ASCII decimal .xsr names use the T283 reviewed native type-8 mapping; other spellings remain unsupported.',
                 'Secondary set and XMP tail semantics unresolved; zero issues is not rendering acceptance.',
-                'Every enabled INA layer/action/step/direction is resolved; disabled layers retained only in mechanism counts.',
+                ('Every enabled INA layer/action/step/direction is resolved; disabled layers retained only in mechanism counts.'
+                 if self.ina_profile is None else
+                 'Explicit ob138 profile resolves only source-backed enabled records; disabled fields omitted, source remains incomplete. Other INA parsing stays strict.'),
                 'Out-of-bounds/resolve failures across all INA directions are not necessarily map initial-state failures; negative frames may be unverified sentinels.',
                 'Offline research candidates are ranked by object count; unresolved tails still block full mechanism acceptance.',
                 'AN/tile payloads checked for bounds, not RLE validity or pixel dimensions.',
@@ -357,6 +375,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data-root', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path, help='new JSON file outside source tree; never overwritten')
+    parser.add_argument('--ina-profile', choices=[PROFILE])
     args = parser.parse_args(argv)
     root = args.data_root.resolve()
     output = args.output.resolve()
@@ -364,7 +383,7 @@ def main(argv=None):
         parser.error('output must be outside read-only source tree and not a symlink')
     if output.exists():
         parser.error('output already exists')
-    report = Auditor(root).run()
+    report = Auditor(root, ina_profile=args.ina_profile).run()
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open('x', encoding='utf-8') as stream:
         json.dump(report, stream, ensure_ascii=False, sort_keys=True, separators=(',', ':'))

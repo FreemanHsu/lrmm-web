@@ -3,7 +3,8 @@ Never infer collision from the appearance of an image. Original files stay intac
 """
 import base64, hashlib, json, re, struct
 from collections import Counter
-from ina import parse_ina, resolve
+from ina import resolve
+from ina_enabled_projection import PROFILE, load_map_ina, validate_profile
 from map_object_assets import decode_map_an, map_texture
 
 
@@ -87,7 +88,8 @@ def preview_positions(m, spec):
     x, y = point
     return dict(spawn=[x, y], pet_spawn=[x-1, y], preview=dict(policy))
 
-def build(map_id='057', output_dir=None):
+def build(map_id='057', output_dir=None, *, ina_profile=None):
+    validate_profile(ina_profile)
     if map_id not in MAPS: raise ValueError('Map needs an explicit preview policy')
     from decode import ROOT, OUT, tiles
     from pathlib import Path
@@ -111,10 +113,15 @@ def build(map_id='057', output_dir=None):
         name = o['resource']
         if name not in cache:
             ip = ROOT/'objects'/f'{name}.ina'
-            ina = parse_ina(ip)
+            ina_data = ip.read_bytes()
+            an_path = ROOT/'objects'/f'{name}.an'
+            an_data = an_path.read_bytes() if ina_profile == PROFILE and name == 'ob138' else None
+            ina = load_map_ina(name, ina_data, an_data, profile=ina_profile, source=str(ip))
             # Every used map object has one enabled image layer in this fixture.
             assert ina['enabled'] == [1,0,0,0,0,0,0,0], name
-            cache[name] = (ina, decode_map_an((ROOT/'objects'/f'{name}.an').read_bytes()))
+            if an_data is None:
+                an_data = an_path.read_bytes()
+            cache[name] = (ina, decode_map_an(an_data))
             source_paths.update([ip, ROOT/'objects'/f'{name}.an'])
         ina, images = cache[name]
         action = next(a for a in ina['actions'] if a['id'] == o['action'])
@@ -151,6 +158,9 @@ def build(map_id='057', output_dir=None):
                   ground=m['ground'],textures=textures,objects=objects,
                   **preview,
                   ground_atlas=prefix+'ground-atlas.png',objects_atlas=prefix+'objects-atlas.png')
+    projections = {name: ina['projection'] for name, (ina, _) in cache.items() if 'projection' in ina}
+    if projections:
+        result['ina_projections'] = projections
     (folder/'world.json').write_text(json.dumps(result,ensure_ascii=False,separators=(',',':')))
     (folder/'world-data.js').write_text('window.MAP_WORLDS = window.MAP_WORLDS || {}; window.MAP_WORLDS['+json.dumps(map_id)+'] = '+json.dumps(result,ensure_ascii=False,separators=(',',':'))+';'+('window.MAP_WORLD = window.MAP_WORLDS["057"];' if map_id=='057' else '')+'\n')
     report = dict(map=map_id,header_flag=m['header_flag'],tile_set=m['tile_set'],grid=[m['width'],m['height']],cells=len(flags),flags=dict(Counter(flags)),
@@ -163,6 +173,8 @@ def build(map_id='057', output_dir=None):
                   limitations=['Visual and navigation validation is limited to exported maps','Map objects held at XMP initial action/step',
                                'Fade trigger and 128/255 opacity recovered; Canvas blend differs from native RGB565 rounding; dynamic collision not implemented',
                                'A* / no corner cutting and pet route planning remain preview policies; integer stepping recovered, runtime speed budgets not calibrated'])
+    if projections:
+        report['ina_projections'] = projections
     if 'preview' in preview:
         report.update({key: preview[key] for key in ('spawn', 'pet_spawn', 'preview')})
     (folder/'world-validation.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
@@ -171,5 +183,5 @@ def build(map_id='057', output_dir=None):
 
 if __name__ == '__main__':
     import argparse
-    parser=argparse.ArgumentParser();parser.add_argument('--map',default='057',choices=MAPS);parser.add_argument('--output-dir');args=parser.parse_args()
-    build(args.map, output_dir=args.output_dir)
+    parser=argparse.ArgumentParser();parser.add_argument('--map',default='057',choices=MAPS);parser.add_argument('--output-dir');parser.add_argument('--ina-profile', choices=[PROFILE]);args=parser.parse_args()
+    build(args.map, output_dir=args.output_dir, ina_profile=args.ina_profile)
