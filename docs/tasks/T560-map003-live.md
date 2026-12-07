@@ -55,3 +55,6 @@ root以原运行命令加`--resume-first-failure`，更换before epoch为160、o
 新增真实fixture回归不使用实服：从root已归档report读取完整collision+75，确认旧候选法必败、修复目标双native通过；验证resume初始fresh66仅接受路径中的起点/中间点/终点、拒绝preview及任意邻点；显式mode、exact160和pin约束。尚未真实执行修复后的移动，不能将离线回归称已解决实服完整闭环。
 
 本补丁实际纯测试命令同上：19项通过（1.180s，无skip），其中3项为首轮真实失败/限定resume新增回归。未执行Chrome、网络、游戏或新资产操作。
+
+## root实际02验收
+source552e3f9，root19纯测试1.286s后真实Chrome执行：161新66确认057[134,87]，六move及两B0完成003[25,183]小移动[26,183]、同会话刷新零POST、唯一resync后163新66恢复[26,183]且零旧请求发送，返回057[177,87]/164并正常下线至165/retry1，close attempt163。完整资产保持。root核208源/149Git/85静态、92原非认证包/四66、四主截图；证据evidence/t560-root-verification.json与t560-map003-live-02。自有32179网关及隧道已释放。仅入口通路验收，非全003玩法/任务/Windows或新SQL证明。01失败原样保留。

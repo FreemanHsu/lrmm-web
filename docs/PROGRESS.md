@@ -478,3 +478,5 @@ T557实际source ef95fa4正常Chrome157入图与同会话刷新确认NPC84/90原
 本里程碑T555/T556/T557/T558四个停工、集成且限定范围已验任务的工作树/临时分支/附件已清；精确独有提交及完整binary patch等价、22份独有var逐字归档和verified bundle均已核。保留main/root与待验T559（003五构建产物尚待根集成验收），详见evidence/t555-558-worktree-cleanup.json。
 
 003地图已接正常资源加载及网关/网页严格collision：root36注册/资源+17会话、五图导航通过；旧四图12文字产物仅清单provenance指纹变化，8atlas/网格/对象保持。7a2f48d完整默认4652Python及全部Node/资源/五图无skip。T561 source56a576b实际离线Chrome正常四次下拉切图、229源/39Git及四图通过，详见evidence/t561-root-verification。T560准备真实057↔003移动/一次恢复；当前仍offline158，无实服入003结论。任务1纯消息模型T562已接但会话/UI尚未开放。
+
+T560 source552e3f9真实Chrome完成057→003入口小移动/同会话零POST刷新/一次自有resync→057正常退出：161/162/163/164→offline165，完整资产保持、六75确认、两次B0。root208源/149Git/85静态与92原非认证包、四66及四主截图通过，evidence/t560-root-verification.json。首轮候选过窄失败保留01，有限修复后以fresh66确认保存位置续跑，未重发旧请求。T559/T561/T560可玩003入口通路子范围验收；完整地图、任务怪物战斗/随机三珠仍待。T563四原资源已接缓存、39专项、旧22actor不变；c037134默认4692Python与全部默认Node/资源/五图无skip通过。下一任务1会话/UI已有限交付待root接线，不停留盘点。
