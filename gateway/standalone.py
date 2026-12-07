@@ -48,10 +48,11 @@ from starter_reward_snapshot_adapter import StarterRewardSnapshotAdapter
 from starter_reward_session import StarterRewardSession
 from storage_item_session import StorageItemSession
 from storage_purchase_session import StoragePurchaseSession
+from storage_gold_session import StorageGoldSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,SkillLearningSession,ShopSession,SkillEffectSession,SelfEvasionSession,Bridge):
+class StandaloneBridge(StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,SkillLearningSession,ShopSession,SkillEffectSession,SelfEvasionSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -97,7 +98,7 @@ class StandaloneBridge(StoragePurchaseSession,StorageItemSession,MapCollisionSes
   # requires the actual current kind5 object and the server's acceptance.
   return (mapid,resource) in (('057',84),('111',89))
  def storage_capabilities_view(self):
-  return {str(resource):{'map':mapid,'open':True,'item_ids':[5904,8115],'stack_limits':{'8115':999}}
+  return {str(resource):{'map':mapid,'open':True,'gold':True,'max_gold':4200000000,'item_ids':[5904,8115],'stack_limits':{'8115':999}}
     for resource,mapid in ((84,'057'),(89,'111'))}
  def _storage_item_policy(self,item):
   # T378/T494 actual configuration; original IsStored tests restrict bit0x08.
@@ -221,6 +222,7 @@ class StandaloneBridge(StoragePurchaseSession,StorageItemSession,MapCollisionSes
    'storage_session':self.storage_session_view(),'storage_capabilities':self.storage_capabilities_view(),
    'storage_operation':self.storage_operation_view(),'storage_operations':self.storage_operations_view(),
    'storage_purchase_operation':self.storage_purchase_operation_view(),'storage_purchase_operations':self.storage_purchase_operations_view(),
+   'storage_gold_operation':self.storage_gold_operation_view(),'storage_gold_operations':self.storage_gold_operations_view(),
    'equipment_capabilities':self.equipment_capabilities_view(),'equipment_operation':self.equipment_operation_view(),'equipment_operations':self.equipment_operations_view(),
    'skill_learning':self.skill_learning_view(),
    'skill_allocation_capabilities':self.skill_allocation_capabilities_view(),'skill_allocation_operation':self.skill_allocation_operation_view(),'skill_allocation_operations':self.skill_allocation_operations_view(),
@@ -419,7 +421,7 @@ class StandaloneBridge(StoragePurchaseSession,StorageItemSession,MapCollisionSes
    gold_before=self.world['player'].get('gold')
    self.world['player']['gold']=parsed_gold
    self.emit('gold',gold=parsed_gold,received_ms=t)
-   self.observe_shop_purchase_gold(parsed_gold);self.observe_storage_purchase_gold(parsed_gold)
+   self.observe_shop_purchase_gold(parsed_gold);self.observe_storage_purchase_gold(parsed_gold);self.observe_storage_gold(parsed_gold)
    self.observe_pet_revive_payment(b,self.owner_pets,self.owner_pets,gold_before,parsed_gold)
    self.publish_pet_revive_quotes()
   elif op in (0x4a,0x46) and self.world:
@@ -488,6 +490,7 @@ class StandaloneBridge(StoragePurchaseSession,StorageItemSession,MapCollisionSes
    self.observe_inventory(full=True);self.observe_shop_purchase_inventory(full=True)
    if self.storage_item_pending is not None:self._recover_storage_item(self.storage_item_pending)
    if self.storage_purchase_pending is not None:self._recover_storage(self._storage_context,self.storage_purchase_pending)
+   if self.storage_gold_pending is not None:self._recover_storage(self._storage_context,self.storage_gold_pending)
    if operation is not None:
     self.finish_pet_summon(operation);self.recover_pet_summon(operation)
    self.abort_pet_revive_payment()
@@ -623,7 +626,7 @@ class StandaloneBridge(StoragePurchaseSession,StorageItemSession,MapCollisionSes
    self.check_skill_allocation_continuity()
    self.observe_skill_learning(b,self.skill_rx_seq)
    self.check_skill_learning_continuity()
-   self.check_evasion_continuity();self.check_storage_item_continuity();self.check_storage_purchase_continuity()
+   self.check_evasion_continuity();self.check_storage_item_continuity();self.check_storage_purchase_continuity();self.check_storage_gold_continuity()
    if scroll_before is not None and scroll_own and scroll_before[0] is self.world and scroll_before[1] is self.owner_pet_context:
     self.observe_pet_revive_scroll(b,scroll_before[2],self.owner_pets,scroll_before[4],self.world['player'].get('gold'),inventory_before=scroll_before[3],inventory_after=self.world['inventory'])
    self.check_pet_revive_scroll_continuity()
@@ -957,6 +960,7 @@ class StandaloneBridge(StoragePurchaseSession,StorageItemSession,MapCollisionSes
   if path=='/api/inventory/transfer':return await self.transfer_inventory(obj)
   if path=='/api/storage/purchase':return await self.purchase_storage(obj)
   if path=='/api/storage/item':return await self.transfer_storage_item(obj)
+  if path=='/api/storage/gold':return await self.transfer_storage_gold(obj)
   if path in ('/api/storage/open','/api/storage/quote','/api/storage/detail','/api/storage/close'):return await self.storage_action(path,obj)
   if path=='/api/shop/sell/open':return await self.open_shop_sale(obj)
   if path=='/api/shop/sell/close':return await self.close_shop_sale(obj)

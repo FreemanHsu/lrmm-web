@@ -33,9 +33,9 @@ T489扩容中断/T483正常扩容/T488所选保存/T471-T482普通5904正常、�
 仓库金币存取。T509原契约56796d5→d768249、c7b09f6→64bd8fa已集成；29窗/3296bytes根核原文件一致。请求F7 0A action1/2；成功BE新携带+F8 0B01新库金；F805拒绝2/3/4/9复用物品子号，必须按唯一经济意图归属；双余额各4.2b。原MAX填源，确认只挡非正；网页金额1..4.2b，不以本地余额门禁替代原服务器拒绝。详见CONTRACTS末尾和T509。
 
 - T511：de5dfd1→ff1331d模型/codec/state已根审，45相关专项通过，未实服；/Users/jun/.codex/worktrees/t511/lrmm-web，codex/t511-storage-gold-model，basea9b1cd2；仅codec/state/纯双证模型及专项，已停工待金币接线验收。
-- T512：/Users/jun/.codex/worktrees/t512/lrmm-web，codex/t512-storage-gold-ui，同base；仅现有StorageUI/live-connection及JS专项，空金额/MAX/取消/确认/双余额与拒绝界面，离线实施中。
-- T513：/Users/jun/.codex/worktrees/t513/lrmm-web，codex/t513-storage-gold-session，baseff1331d；只新增金币协作mixin及专项，离线实施中。
-- root：负责金币公共路由/锁/状态接线、集成与完整实服正常/拒绝/恢复/保存验收。新增cap gold:true/max_gold4200000000；gold receipt含epoch/session_id/generation/npc_key/npc_resource/revision及CONTRACTS模型字段。现阶段无金币实服动作。
+- T512：/Users/jun/.codex/worktrees/t512/lrmm-web，codex/t512-storage-gold-ui，同base；40c7998→1a8aa3e、9ec1a4f→8f12125已根审集成，空金额/MAX/取消/确认/拒绝及多标签未决保护，金币/原仓库/连接/面板JS通过；已停工待整体验收。
+- T513：/Users/jun/.codex/worktrees/t513/lrmm-web，codex/t513-storage-gold-session，baseff1331d；ca57704→87e5fb7金币mixin已根审集成，修复拦截旧purchase恢复token问题，已停工待实服。root公共接线与7个实际生产dispatch合成专项已实现，合计107相关测试通过。
+- root：负责金币公共路由/锁/状态接线、集成与完整实服正常/拒绝/恢复/保存验收。新增cap gold:true/max_gold4200000000；gold receipt含epoch/session_id/generation/npc_key/npc_resource/revision及CONTRACTS模型字段。现阶段无金币实服动作。T514在独立树/Users/jun/.codex/worktrees/t514/lrmm-web（codex/t514-storage-gold-browser，base8f12125）离线准备唯一正常Chrome四新意图：deposit1拒绝3、withdraw42亿拒绝4、withdraw100、deposit100；缺结果停止不重发。T514无实服权。
 - T510独立实际验收完成且已停工，无树。T507/T508/T509已验收、停止并清理树/分支/附件；T507仅var独有review已完整归档。
 
 ## 验证与清理

@@ -207,7 +207,7 @@ class StorageSession:
                     except ValueError:
                         valid = False
             if not valid:
-                if (kind in ('item_update', 'item_remove', 'pet_update', 'pet_remove')
+                if (kind in ('item_update', 'item_remove', 'pet_update', 'pet_remove', 'gold_update')
                         and self.storage_state is not None and not self.storage_closed):
                     self.storage_state.observe(event, epoch=self.epoch,
                                                generation=self.storage_generation)
@@ -227,7 +227,7 @@ class StorageSession:
             self._publish_storage(result)
             return
         # Asset deltas are authoritative observations, never economic success.
-        delta = kind in ('item_update', 'item_remove', 'pet_update', 'pet_remove')
+        delta = kind in ('item_update', 'item_remove', 'pet_update', 'pet_remove', 'gold_update')
         changed = False
         if delta and self.storage_state is not None and not self.storage_closed:
             changed = self.storage_state.observe(event, epoch=self.epoch,
