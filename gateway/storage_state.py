@@ -58,6 +58,11 @@ class StorageState:
             # silently keep a supposedly complete catalog after an unknown change.
             self.invalidate(kind)
             return True
+        elif kind == 'gold_update':
+            if not self.complete:
+                return False
+            # An absolute balance never opens a catalog or changes its assets.
+            self.catalog['stored_gold'] = event['stored_gold']
         elif kind in ('item_detail', 'item_update', 'item_remove'):
             if not self.complete:
                 return False

@@ -36,7 +36,7 @@ def valid_packets():
             yield bytes((0xf8, action, mode, 59)) + record
         for mode in ((0, 7) if action == 5 else (0,)):
             yield bytes((0xf8, action, mode, 59))
-        for mode in ((2, 3, 4, 5, 10, 11) if action == 5 else (2, 3, 4, 5, 6)):
+        for mode in ((2, 3, 4, 5, 9, 10, 11) if action == 5 else (2, 3, 4, 5, 6)):
             yield bytes((0xf8, action, mode))
     yield b'\xf8\x0c'
 
@@ -129,7 +129,7 @@ class StorageEvents(unittest.TestCase):
         for mode in (0, 7):
             self.assertEqual(storage_event(bytes((0xf8, 5, mode, 0))),
                              {'kind': 'item_remove', 'action': 5, 'mode': mode, 'slot': 0})
-        for mode in (2, 3, 4, 5, 10, 11):
+        for mode in (2, 3, 4, 5, 9, 10, 11):
             self.assertEqual(storage_event(bytes((0xf8, 5, mode))),
                              {'kind': 'item_refusal', 'action': 5, 'mode': mode, 'raw_result': mode})
         for mode in (1, 8):
@@ -170,7 +170,7 @@ class StorageEvents(unittest.TestCase):
                         storage_event(body + tail)
 
     def test_unknown_modes_opcodes_and_invalid_domains_fail_closed(self):
-        for action, known in ((3, {1, 2, 3}), (5, {0, 1, 2, 3, 4, 5, 7, 8, 10, 11}),
+        for action, known in ((3, {1, 2, 3}), (5, {0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11}),
                               (7, {0, 1, 2, 3, 4, 5, 6, 8})):
             for mode in set(range(256)) - known:
                 with self.assertRaises(ValueError):

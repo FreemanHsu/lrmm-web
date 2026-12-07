@@ -40,6 +40,17 @@ def storage_item_request(npc, action, slot, count):
     return struct.pack('<BBBBBH', 0xf7, npc, 4, action, slot, count)
 
 
+def storage_gold_request(npc, action, amount):
+    """1 deposits carried gold; 2 withdraws stored gold (T509).
+
+    Amount validity does not establish source funds or destination capacity.
+    Those checks belong to the authoritative server, including its refusals.
+    """
+    return struct.pack('<BBBBI', 0xf7, _integer(npc, 63, 'NPC index'), 10,
+                       _integer(action, 2, 'gold action', 1),
+                       _integer(amount, 4200000000, 'gold amount', 1))
+
+
 def _slot(r):
     return _integer(r.u8(), 59, 'physical slot')
 
@@ -106,7 +117,8 @@ def _record_event(r, action):
             result['record_hex'] = r.take(120).hex()
     elif mode == 0 or (action == 5 and mode == 7):
         result.update(kind=domain + '_remove', slot=_slot(r))
-    elif mode in ((2, 3, 4, 5, 10, 11) if action == 5 else (2, 3, 4, 5, 6)):
+    elif mode in ((2, 3, 4, 5, 9, 10, 11) if action == 5 else (2, 3, 4, 5, 6)):
+        # Gold also uses 05/2,3,4,9. Only the session can attribute it.
         result.update(kind=domain + '_refusal', raw_result=mode)
     else:
         raise ValueError('Unknown storage record mode')
@@ -137,6 +149,10 @@ def storage_event(body):
             result.update(pet_capacity=_capacity(r), item_capacity=_capacity(r))
     elif action in (5, 7):
         result = _record_event(r, action)
+    elif action == 11:
+        result = {'kind': 'gold_update',
+                  'mode': _integer(r.u8(), 1, 'gold result', 1),
+                  'stored_gold': r.u32()}
     elif action == 12:
         result = {'kind': 'closed'}
     else:
