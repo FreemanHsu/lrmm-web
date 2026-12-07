@@ -2,7 +2,8 @@
 
 The adapter owns trusted eligibility, complete asset continuity, current owner,
 NPC/session identity and the actual write barrier. Catalogs and reentry snapshots
-cannot supply missing ACKs. Strict raw comparison is intentionally conservative.
+cannot supply missing ACKs. Only new destination comparison excludes the four
+T373/T530 packet-local time bytes; source identity remains exact.
 """
 import copy
 import hashlib
@@ -45,6 +46,22 @@ def decode_storage_pet(record_hex, *, expected_storage=None, expected_slot=None)
             'equipment_items': [int.from_bytes(b[i:i+2], 'little') for i in (102, 108, 114)],
             'equipment_durations': [int.from_bytes(b[i:i+4], 'little') for i in (104, 110, 116)],
             'record_hex': record_hex, 'raw_hash': hashlib.sha256(b).hexdigest()}
+
+
+def matches_transfer_record(source_hex, destination_hex, *, readdress=False):
+    """Compare valid transfer records, excluding only packet-local bytes 96..99.
+
+    Source identity/cache gates must not use this comparison. Callers opting into
+    readdress must separately enforce the actual destination domain and slot.
+    Both original records and their hashes remain untouched.
+    """
+    if type(readdress) is not bool:
+        raise ValueError('Invalid storage pet readdress flag')
+    decode_storage_pet(source_hex)
+    decode_storage_pet(destination_hex)
+    start = 4 if readdress else 0
+    return (source_hex[start:192] == destination_hex[start:192]
+            and source_hex[200:] == destination_hex[200:])
 
 
 def matches_summary(record, summary):
@@ -125,6 +142,7 @@ class StoragePetTransfer:
         self._request_id, self._direction = request_id, direction
         self._source_slot, self._target_slot = source_slot, target
         self._source_record_hex = source_record_hex
+        self._destination_record_hex = None
         self._last_sequence = barrier
         self._source_observed = self._destination_observed = False
         self._state, self._reason, self._raw_result = 'pending', None, None
@@ -134,6 +152,7 @@ class StoragePetTransfer:
                 'direction': self._direction, 'source_slot': self._source_slot,
                 'target_slot': self._target_slot,
                 'expected_source_record_hex': self._source_record_hex,
+                'destination_record_hex': self._destination_record_hex,
                 'source_observed': self._source_observed,
                 'destination_observed': self._destination_observed,
                 'raw_result': self._raw_result, 'status': self._state, 'reason': self._reason})
@@ -184,8 +203,10 @@ class StoragePetTransfer:
         self._last_sequence = sequence
         if self._direction == 'deposit':
             if (kind != 'pet_update' or event['slot'] != self._target_slot
-                    or event['record_hex'] != self._source_record_hex):
+                    or not matches_transfer_record(self._source_record_hex, event['record_hex'])):
                 return self._close('conflict', 'storage_destination_mismatch')
+            if not self._destination_observed:
+                self._destination_record_hex = event['record_hex']
             self._destination_observed = True
         else:
             if kind != 'pet_remove' or event['slot'] != self._source_slot:
@@ -214,8 +235,10 @@ class StoragePetTransfer:
             self._source_observed = True
         else:
             if (kind != 'entry' or slot != self._target_slot
-                    or record_hex[4:] != self._source_record_hex[4:]):
+                    or not matches_transfer_record(self._source_record_hex, record_hex, readdress=True)):
                 return self._close('conflict', 'pocket_destination_mismatch')
+            if not self._destination_observed:
+                self._destination_record_hex = record_hex
             self._destination_observed = True
         return self._result()
 

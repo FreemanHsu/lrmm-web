@@ -1,13 +1,16 @@
-"""Synthetic T519 wire cases only; no live or persistence evidence."""
+"""Synthetic boundary cases and explicit T527 replay; no new live evidence."""
 import _paths
 import copy
 import hashlib
+import json
+from pathlib import Path
 import struct
 import unittest
 
 from entry import pet_entry
 from storage import storage_event, storage_pet_request
-from storage_pet import decode_storage_pet, matches_summary, StoragePetTransfer
+from storage_pet import (decode_storage_pet, matches_summary, matches_transfer_record,
+                         StoragePetTransfer)
 
 
 def raw(storage=1, slot=5, marker=17, **changes):
@@ -117,6 +120,27 @@ class PetRecordTests(unittest.TestCase):
                 with self.subTest(field=field, value=item), self.assertRaises(ValueError):
                     decode_storage_pet(value, **{field: item})
 
+    def test_transfer_comparison_excludes_only_four_time_bytes_and_optional_address(self):
+        source = raw()
+        for offset in range(120):
+            changed = bytearray.fromhex(source)
+            changed[offset] ^= 1
+            if offset == 0:
+                changed[0] = 2  # Both inputs must have valid strict addresses.
+            destination = changed.hex()
+            with self.subTest(offset=offset):
+                self.assertEqual(matches_transfer_record(source, destination), 96 <= offset <= 99)
+                self.assertEqual(matches_transfer_record(source, destination, readdress=True),
+                                 offset in (0, 1) or 96 <= offset <= 99)
+        self.assertTrue(matches_transfer_record(source, source))
+        for bad in (None, True, b'', source[:-2], source+'00', source.upper(), raw(0, 0), raw(1, 20)):
+            for first, second in ((bad, source), (source, bad)):
+                with self.assertRaises(ValueError):
+                    matches_transfer_record(first, second)
+        for bad in (None, 0, 1, '', 'true', [], {}):
+            with self.assertRaises(ValueError):
+                matches_transfer_record(source, source, readdress=bad)
+
     def test_summary_checks_only_evidenced_fields_and_keeps_raw_observations(self):
         record = decode_storage_pet(raw(2, 5))
         summary = dict(slot=5, resource=208, name='pet', name_hex='706574', name_text_valid=True,
@@ -193,17 +217,85 @@ class PetTransferTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 StoragePetTransfer(**arguments(source_record_hex=source, pocket_records={'5': source}))
 
-    def test_same_resource_different_raw_is_never_substituted(self):
+    def test_source_exact_and_destination_non_time_raw_is_never_substituted(self):
         with self.assertRaises(ValueError):
             StoragePetTransfer(**arguments(source_record_hex=raw(marker=18)))
+        for offset in range(96, 100):
+            with self.assertRaises(ValueError):
+                StoragePetTransfer(**arguments(source_record_hex=raw(**{str(offset): 0})))
         for direction in ('deposit', 'withdraw'):
-            for offset in (4, 31, 37, 61, 90, 91, 92, 95, 96, 99, 100, 119):
+            for offset in (*range(2, 96), *range(100, 120)):
                 model = StoragePetTransfer(**arguments(direction))
                 b = bytearray.fromhex(raw() if direction == 'deposit' else raw(1, 5))
                 b[offset] ^= 1
                 result = (model.observe_storage(update(record=b.hex()), 11) if direction == 'deposit'
                           else model.observe_owner('entry', 5, b.hex(), 11))
                 self.assertEqual(result, 'conflict', (direction, offset))
+
+    def test_time_only_destination_keeps_first_raw_and_requires_source_proof(self):
+        for direction in ('deposit', 'withdraw'):
+            for offset in range(96, 100):
+                model = StoragePetTransfer(**arguments(direction))
+                self.assertIsNone(model.public()['destination_record_hex'])
+                first = raw(**{str(offset): 1})
+                later = raw(**{str(offset): 2})
+                def observe(value, seq):
+                    if direction == 'deposit':
+                        return model.observe_storage(update(record=value), seq)
+                    return model.observe_owner('entry', 5, value, seq)
+                self.assertIsNone(observe(first, 12))
+                self.assertEqual(model.public()['status'], 'pending')
+                self.assertTrue(model.public()['destination_observed'])
+                self.assertFalse(model.public()['source_observed'])
+                for sequence in (11, 12, 13):
+                    self.assertIsNone(observe(later, sequence))
+                    self.assertEqual(model.public()['destination_record_hex'], first)
+                external = model.public()
+                external['destination_record_hex'] = later
+                self.assertEqual(model.public()['destination_record_hex'], first)
+                self.assertEqual(evidence(model)[1](14), 'confirmed')
+                self.assertEqual(observe(later, 15), 'confirmed')
+                self.assertEqual(model.public()['destination_record_hex'], first)
+
+    def test_t527_actual_withdrawal_replay_requires_explicit_synthetic_source_ack(self):
+        report_path = Path(__file__).resolve().parents[2] / 'docs/evidence/t527-pet-live-01/report.json'
+        report_bytes = report_path.read_bytes()
+        self.assertEqual(hashlib.sha256(report_bytes).hexdigest(),
+                         '74ee62586f4001f284a82229076b29e64365af192da759ee56972349b0d03d5c')
+        report = json.loads(report_bytes)
+        self.assertEqual(report['status'], 'failed')
+        self.assertFalse(report['synthetic_events'])
+        source = report['actual_storage2_detail']['record_hex']
+        packets = [row['data'] for row in report['public_raw_packets'] if row['epoch'] == 135]
+        actual67 = [packet for packet in packets if packet.startswith('670105')][-1]
+        destination = pet_entry(bytes.fromhex(actual67))['record_hex']
+        self.assertEqual([i for i, (a, b) in enumerate(zip(bytes.fromhex(source),
+                         bytes.fromhex(destination))) if a != b], [0, 1, 96])
+        self.assertFalse(any(packet.startswith('f80700') for packet in packets))
+        pocket = {key.split(':')[1]: row['record_hex'] for key, row in
+                  report['preimages']['withdraw']['public']['pets'].items() if key.startswith('1:')}
+        for outcome in ('missing', 'synthetic_ack', 'synthetic_refusal'):
+            model = StoragePetTransfer('t527-offline-replay', 'withdraw', 0, source,
+                                       pocket, [0], 60, 10)
+            self.assertIsNone(model.observe_owner('entry', 5, destination, 11))
+            partial = model.public()
+            self.assertEqual(partial['status'], 'pending')
+            self.assertFalse(partial['source_observed'])
+            self.assertTrue(partial['destination_observed'])
+            self.assertEqual(partial['destination_record_hex'], destination)
+            self.assertEqual(partial['expected_source_record_hex'], source)
+            self.assertEqual(decode_storage_pet(destination)['raw_hash'],
+                             hashlib.sha256(bytes.fromhex(actual67)[1:]).hexdigest())
+            if outcome == 'missing':
+                self.assertEqual(model.finish('unconfirmed'), 'unconfirmed')
+            elif outcome == 'synthetic_ack':
+                # This ACK was NOT observed in T527: synthetic dual-proof coverage only.
+                synthetic_source_ack = storage_event(bytes.fromhex('f8070000'))
+                self.assertEqual(model.observe_storage(synthetic_source_ack, 12), 'confirmed')
+            else:
+                self.assertEqual(model.observe_storage(refusal(6), 12), 'conflict')
+            self.assertEqual(model.public()['destination_record_hex'], destination)
+        self.assertEqual(report_path.read_bytes(), report_bytes)
 
     def test_single_proof_duplicates_and_old_sequence_never_fill_other_domain(self):
         for direction in ('deposit', 'withdraw'):
@@ -225,6 +317,7 @@ class PetTransferTests(unittest.TestCase):
     def test_wrong_domains_slots_and_embedded_address_conflict(self):
         observations = [('deposit', lambda m: m.observe_storage(update(slot=1), 11)),
                         ('deposit', lambda m: m.observe_storage(update(record=raw(2, 0)), 11)),
+                        ('deposit', lambda m: m.observe_storage(update(record=raw(1, 4)), 11)),
                         ('deposit', lambda m: m.observe_storage(remove(0), 11)),
                         ('deposit', lambda m: m.observe_owner('remove', 4, None, 11)),
                         ('deposit', lambda m: m.observe_owner('entry', 5, raw(), 11)),
