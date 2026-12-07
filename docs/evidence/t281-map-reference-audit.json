@@ -1,0 +1,2604 @@
+{
+  "baseline_supplied_by_parent": "76043f3",
+  "container_failures": {
+    "objects/ob881.an": {
+      "error": "truncated at 16, need 2998075549",
+      "status": "parse_failure"
+    },
+    "objects/ob900.an": {
+      "error": "truncated at 16, need 2499346615",
+      "status": "parse_failure"
+    },
+    "objects/ob901.an": {
+      "error": "truncated at 16, need 2678522050",
+      "status": "parse_failure"
+    },
+    "objects/ob902.an": {
+      "error": "truncated at 16, need 131072",
+      "status": "parse_failure"
+    }
+  },
+  "failed_initial_groups": [
+    {
+      "action": 12,
+      "map_id": "009",
+      "object_count": 1,
+      "resource": "ob063",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 12,
+      "map_id": "010",
+      "object_count": 1,
+      "resource": "ob063",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 12,
+      "map_id": "011",
+      "object_count": 1,
+      "resource": "ob063",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 12,
+      "map_id": "012",
+      "object_count": 1,
+      "resource": "ob063",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 12,
+      "map_id": "013",
+      "object_count": 1,
+      "resource": "ob063",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 8,
+      "map_id": "025",
+      "object_count": 10,
+      "resource": "ob303",
+      "status": "missing_action",
+      "step": 0
+    },
+    {
+      "action": 10,
+      "map_id": "025",
+      "object_count": 11,
+      "resource": "ob303",
+      "status": "missing_action",
+      "step": 0
+    },
+    {
+      "action": 15,
+      "map_id": "029",
+      "object_count": 5,
+      "resource": "ob021",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "039",
+      "object_count": 6,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "039",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "039",
+      "object_count": 12,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "040",
+      "object_count": 3,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "040",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "040",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "041",
+      "object_count": 9,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "041",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "042",
+      "object_count": 6,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "042",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "042",
+      "object_count": 12,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "043",
+      "object_count": 6,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "043",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "043",
+      "object_count": 12,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "044",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "044",
+      "object_count": 13,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "045",
+      "object_count": 11,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "045",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "046",
+      "object_count": 13,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "046",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 12,
+      "map_id": "055",
+      "object_count": 8,
+      "resource": "ob043",
+      "status": "missing_action",
+      "step": 0
+    },
+    {
+      "action": 16,
+      "map_id": "056",
+      "object_count": 2,
+      "resource": "ob016",
+      "status": "missing_action",
+      "step": 0
+    },
+    {
+      "action": 27,
+      "map_id": "056",
+      "object_count": 37,
+      "resource": "ob043",
+      "status": "missing_action",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "060",
+      "object_count": 3,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 43,
+      "map_id": "061",
+      "object_count": 1,
+      "resource": "ob047",
+      "status": "missing_action",
+      "step": 0
+    },
+    {
+      "action": 43,
+      "map_id": "062",
+      "object_count": 1,
+      "resource": "ob047",
+      "status": "missing_action",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "103",
+      "object_count": 13,
+      "resource": "ob881",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "104",
+      "object_count": 12,
+      "resource": "ob881",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "105",
+      "object_count": 12,
+      "resource": "ob881",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "106",
+      "object_count": 12,
+      "resource": "ob881",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "107",
+      "object_count": 12,
+      "resource": "ob881",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "108",
+      "object_count": 12,
+      "resource": "ob881",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "109",
+      "object_count": 12,
+      "resource": "ob881",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "110",
+      "object_count": 12,
+      "resource": "ob881",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "119",
+      "object_count": 6,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "119",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "119",
+      "object_count": 12,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "120",
+      "object_count": 3,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "120",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "120",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "121",
+      "object_count": 9,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "121",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "122",
+      "object_count": 6,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "122",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "122",
+      "object_count": 12,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "123",
+      "object_count": 9,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "123",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "124",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "124",
+      "object_count": 13,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "125",
+      "object_count": 11,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "125",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "126",
+      "object_count": 13,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "126",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "127",
+      "object_count": 11,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "127",
+      "object_count": 5,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "127",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "128",
+      "object_count": 5,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "128",
+      "object_count": 21,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "129",
+      "object_count": 7,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "129",
+      "object_count": 10,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "129",
+      "object_count": 10,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "132",
+      "object_count": 6,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "132",
+      "object_count": 11,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "132",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "133",
+      "object_count": 7,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "133",
+      "object_count": 5,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "133",
+      "object_count": 10,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "134",
+      "object_count": 9,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "134",
+      "object_count": 5,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "134",
+      "object_count": 10,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "135",
+      "object_count": 3,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "135",
+      "object_count": 10,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "135",
+      "object_count": 10,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "136",
+      "object_count": 5,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "136",
+      "object_count": 16,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "137",
+      "object_count": 10,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "137",
+      "object_count": 5,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "137",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "138",
+      "object_count": 1,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "138",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "138",
+      "object_count": 12,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "139",
+      "object_count": 1,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "139",
+      "object_count": 9,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "139",
+      "object_count": 12,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "140",
+      "object_count": 10,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "140",
+      "object_count": 5,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "140",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "141",
+      "object_count": 2,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "141",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "141",
+      "object_count": 12,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "142",
+      "object_count": 1,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "142",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "142",
+      "object_count": 12,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "143",
+      "object_count": 4,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "143",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "143",
+      "object_count": 12,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "144",
+      "object_count": 2,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "144",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "144",
+      "object_count": 13,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "145",
+      "object_count": 8,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "145",
+      "object_count": 5,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "145",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "146",
+      "object_count": 3,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "146",
+      "object_count": 5,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "146",
+      "object_count": 13,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "147",
+      "object_count": 5,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "147",
+      "object_count": 5,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "147",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "148",
+      "object_count": 10,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "148",
+      "object_count": 5,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "148",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "149",
+      "object_count": 4,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "149",
+      "object_count": 5,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "149",
+      "object_count": 10,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "154",
+      "object_count": 5,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "154",
+      "object_count": 5,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "154",
+      "object_count": 13,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "155",
+      "object_count": 6,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "155",
+      "object_count": 5,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "155",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "156",
+      "object_count": 6,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "156",
+      "object_count": 5,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "156",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "162",
+      "object_count": 6,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "162",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "162",
+      "object_count": 12,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "163",
+      "object_count": 3,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "163",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "163",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "164",
+      "object_count": 9,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "164",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "165",
+      "object_count": 6,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "165",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "165",
+      "object_count": 12,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "166",
+      "object_count": 6,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "166",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "166",
+      "object_count": 12,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "167",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "167",
+      "object_count": 13,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "168",
+      "object_count": 13,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "168",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "169",
+      "object_count": 13,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "169",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "215",
+      "object_count": 6,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "215",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "215",
+      "object_count": 12,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "216",
+      "object_count": 3,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "216",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "216",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "217",
+      "object_count": 9,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "217",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "218",
+      "object_count": 6,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "218",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "218",
+      "object_count": 12,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "219",
+      "object_count": 6,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "219",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "219",
+      "object_count": 12,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "220",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "220",
+      "object_count": 13,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "221",
+      "object_count": 11,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "221",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "222",
+      "object_count": 13,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "222",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "223",
+      "object_count": 6,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "223",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "223",
+      "object_count": 12,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "224",
+      "object_count": 3,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "224",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "224",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "225",
+      "object_count": 9,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "225",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "226",
+      "object_count": 6,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "226",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "226",
+      "object_count": 12,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "227",
+      "object_count": 6,
+      "resource": "ob900",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "227",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "227",
+      "object_count": 12,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "228",
+      "object_count": 7,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "228",
+      "object_count": 13,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "229",
+      "object_count": 11,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "229",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "230",
+      "object_count": 13,
+      "resource": "ob901",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    },
+    {
+      "action": 0,
+      "map_id": "230",
+      "object_count": 11,
+      "resource": "ob902",
+      "status": "invalid_or_unresolved_frames",
+      "step": 0
+    }
+  ],
+  "full_ina_reference_failure_counts": {
+    "Cannot reflect a one-bank sprite": 13755,
+    "frame_exceeds_container": 1370
+  },
+  "ina_failures": {
+    "ob138": {
+      "error": "objects/ob138.ina: truncated at 4597, need 7",
+      "maps": [
+        "072",
+        "073",
+        "074",
+        "075"
+      ],
+      "status": "parse_failure"
+    },
+    "ob155": {
+      "error": null,
+      "maps": [],
+      "status": "missing"
+    },
+    "ob362": {
+      "error": "objects/ob362.ina: truncated at 2040, need 4",
+      "maps": [
+        "180"
+      ],
+      "status": "parse_failure"
+    }
+  },
+  "limitations": [
+    "Registered export means MAPS membership; no generated cache validation.",
+    "ob*.XSR is an unverified literal basename candidate, not accepted renderer mapping.",
+    "Secondary set and XMP tail semantics unresolved; zero issues is not rendering acceptance.",
+    "Every enabled INA layer/action/step/direction is resolved; disabled layers retained only in mechanism counts.",
+    "Out-of-bounds/resolve failures across all INA directions are not necessarily map initial-state failures; negative frames may be unverified sentinels.",
+    "Offline research candidates are ranked by object count; unresolved tails still block full mechanism acceptance.",
+    "AN/tile payloads checked for bounds, not RLE validity or pixel dimensions.",
+    "Map object direction is the existing loader interpretation (zero). Animation playback/events/fade/dynamic collision not implemented here."
+  ],
+  "missing_files": [
+    {
+      "path": "objects/ob155.an",
+      "status": "missing"
+    },
+    {
+      "path": "objects/ob155.ina",
+      "status": "missing"
+    }
+  ],
+  "recommended_next_map": {
+    "declared_resources": [
+      {
+        "index": 0,
+        "mapping": "renderer_mo_mapping",
+        "name": "mo353.XSR",
+        "object_references": 180,
+        "resource": "ob353"
+      }
+    ],
+    "export_evidence": "build_world.MAPS only; generated cache not inspected",
+    "export_status": "not_registered",
+    "flags": {
+      "0": 30876,
+      "3": 318,
+      "7": 34342
+    },
+    "ground": {
+      "container": "tile/8.tile",
+      "invalid_refs": [],
+      "references": {
+        "0": 74,
+        "1": 86,
+        "10": 97,
+        "100": 9,
+        "101": 25,
+        "102": 26,
+        "103": 8,
+        "104": 29,
+        "105": 20,
+        "106": 21,
+        "107": 28,
+        "108": 9,
+        "109": 20,
+        "11": 68,
+        "110": 23,
+        "111": 12,
+        "112": 32,
+        "113": 26,
+        "114": 36,
+        "115": 33,
+        "116": 6,
+        "117": 44,
+        "118": 23,
+        "119": 8,
+        "12": 81,
+        "120": 35,
+        "121": 27,
+        "122": 32,
+        "123": 34,
+        "124": 15,
+        "125": 26,
+        "126": 23,
+        "127": 11,
+        "128": 58,
+        "129": 61,
+        "13": 92,
+        "130": 51,
+        "131": 52,
+        "132": 67,
+        "133": 53,
+        "134": 45,
+        "135": 66,
+        "136": 45,
+        "137": 54,
+        "138": 57,
+        "139": 56,
+        "14": 85,
+        "140": 67,
+        "141": 69,
+        "142": 53,
+        "143": 55,
+        "144": 20,
+        "145": 57,
+        "146": 40,
+        "147": 20,
+        "148": 53,
+        "149": 59,
+        "15": 84,
+        "150": 49,
+        "151": 43,
+        "152": 16,
+        "153": 44,
+        "154": 43,
+        "155": 10,
+        "156": 52,
+        "157": 63,
+        "158": 57,
+        "159": 16,
+        "16": 130,
+        "160": 29,
+        "161": 58,
+        "162": 43,
+        "163": 21,
+        "164": 43,
+        "165": 67,
+        "166": 48,
+        "167": 54,
+        "168": 16,
+        "169": 56,
+        "17": 149,
+        "170": 43,
+        "171": 14,
+        "172": 53,
+        "173": 44,
+        "174": 57,
+        "175": 76,
+        "176": 22,
+        "177": 38,
+        "178": 54,
+        "179": 21,
+        "18": 130,
+        "180": 7055,
+        "184": 22,
+        "185": 42,
+        "186": 61,
+        "187": 16,
+        "19": 133,
+        "192": 26,
+        "193": 54,
+        "194": 54,
+        "195": 23,
+        "2": 78,
+        "20": 135,
+        "200": 31,
+        "201": 48,
+        "202": 60,
+        "203": 22,
+        "21": 140,
+        "22": 151,
+        "23": 141,
+        "24": 145,
+        "25": 143,
+        "26": 121,
+        "27": 122,
+        "28": 130,
+        "29": 127,
+        "3": 103,
+        "30": 143,
+        "31": 132,
+        "32": 28,
+        "33": 33,
+        "34": 29,
+        "35": 23,
+        "36": 59,
+        "37": 37,
+        "38": 40,
+        "39": 56,
+        "4": 82,
+        "40": 32,
+        "41": 52,
+        "42": 47,
+        "43": 36,
+        "44": 58,
+        "45": 38,
+        "46": 55,
+        "47": 44,
+        "48": 33,
+        "49": 46,
+        "5": 86,
+        "50": 46,
+        "51": 29,
+        "52": 36,
+        "53": 51,
+        "54": 56,
+        "55": 53,
+        "56": 25,
+        "57": 51,
+        "58": 47,
+        "59": 31,
+        "6": 70,
+        "60": 57,
+        "61": 29,
+        "62": 47,
+        "63": 42,
+        "64": 28,
+        "65": 37,
+        "66": 39,
+        "67": 18,
+        "68": 12,
+        "69": 31,
+        "7": 79,
+        "70": 32,
+        "71": 10,
+        "72": 17,
+        "73": 33,
+        "74": 47,
+        "75": 25,
+        "76": 16,
+        "77": 23,
+        "78": 19,
+        "79": 14,
+        "8": 84,
+        "80": 23,
+        "81": 43,
+        "82": 37,
+        "83": 22,
+        "84": 12,
+        "85": 31,
+        "86": 22,
+        "87": 15,
+        "88": 23,
+        "89": 39,
+        "9": 93,
+        "90": 48,
+        "91": 27,
+        "92": 12,
+        "93": 30,
+        "94": 35,
+        "95": 13,
+        "96": 36,
+        "97": 29,
+        "98": 19,
+        "99": 44
+      }
+    },
+    "header": {
+      "flag": 0,
+      "height": 256,
+      "reserved_1": 0,
+      "reserved_2": 0,
+      "secondary_set": 0,
+      "tile_set": 8,
+      "width": 256
+    },
+    "issues": [
+      "unparsed_xmp_tail"
+    ],
+    "map_id": "176",
+    "mechanisms": {
+      "categories": {
+        "0": 180
+      },
+      "fade_values": {
+        "0": 180
+      },
+      "file_visibility": {
+        "0": 52,
+        "1": 128
+      },
+      "nonzero_initial_steps": 0,
+      "speed_values": {
+        "0": 180
+      },
+      "unknown_collision_flag_cells": 0
+    },
+    "metadata": {
+      "0": 65536
+    },
+    "name_table": [
+      "mo353.XSR"
+    ],
+    "object_count": 180,
+    "objects": [
+      {
+        "action": 0,
+        "direction": 0,
+        "initial_frames": [
+          {
+            "frame": 0,
+            "in_bounds": true,
+            "layer": 0,
+            "mirror": false
+          }
+        ],
+        "mapping": "renderer_mo_mapping",
+        "name": "mo353.XSR",
+        "name_index": 0,
+        "object_ids": [
+          5,
+          20,
+          29,
+          47,
+          54,
+          68,
+          78,
+          80,
+          83,
+          93,
+          113,
+          114,
+          118,
+          148,
+          155,
+          159,
+          177,
+          178
+        ],
+        "resource": "ob353",
+        "status": "references_in_bounds",
+        "step": 0
+      },
+      {
+        "action": 2,
+        "direction": 0,
+        "initial_frames": [
+          {
+            "frame": 2,
+            "in_bounds": true,
+            "layer": 0,
+            "mirror": false
+          }
+        ],
+        "mapping": "renderer_mo_mapping",
+        "name": "mo353.XSR",
+        "name_index": 0,
+        "object_ids": [
+          6,
+          13,
+          21,
+          35,
+          49,
+          55,
+          61,
+          70,
+          72,
+          74,
+          81,
+          86,
+          96,
+          98,
+          112,
+          139,
+          140,
+          147,
+          151,
+          158,
+          176
+        ],
+        "resource": "ob353",
+        "status": "references_in_bounds",
+        "step": 0
+      },
+      {
+        "action": 4,
+        "direction": 0,
+        "initial_frames": [
+          {
+            "frame": 4,
+            "in_bounds": true,
+            "layer": 0,
+            "mirror": false
+          }
+        ],
+        "mapping": "renderer_mo_mapping",
+        "name": "mo353.XSR",
+        "name_index": 0,
+        "object_ids": [
+          17,
+          23,
+          30,
+          33,
+          77,
+          85,
+          87,
+          108,
+          109,
+          117,
+          119,
+          121,
+          123,
+          149,
+          170
+        ],
+        "resource": "ob353",
+        "status": "references_in_bounds",
+        "step": 0
+      },
+      {
+        "action": 6,
+        "direction": 0,
+        "initial_frames": [
+          {
+            "frame": 6,
+            "in_bounds": true,
+            "layer": 0,
+            "mirror": false
+          }
+        ],
+        "mapping": "renderer_mo_mapping",
+        "name": "mo353.XSR",
+        "name_index": 0,
+        "object_ids": [
+          8,
+          14,
+          19,
+          31,
+          66,
+          67,
+          76,
+          100,
+          102,
+          125,
+          127,
+          130,
+          131,
+          144,
+          165
+        ],
+        "resource": "ob353",
+        "status": "references_in_bounds",
+        "step": 0
+      },
+      {
+        "action": 8,
+        "direction": 0,
+        "initial_frames": [
+          {
+            "frame": 8,
+            "in_bounds": true,
+            "layer": 0,
+            "mirror": false
+          }
+        ],
+        "mapping": "renderer_mo_mapping",
+        "name": "mo353.XSR",
+        "name_index": 0,
+        "object_ids": [
+          3,
+          10,
+          25,
+          26,
+          41,
+          43,
+          56,
+          71,
+          84,
+          94,
+          97,
+          99,
+          122,
+          124,
+          133,
+          154,
+          160,
+          163,
+          175
+        ],
+        "resource": "ob353",
+        "status": "references_in_bounds",
+        "step": 0
+      },
+      {
+        "action": 10,
+        "direction": 0,
+        "initial_frames": [
+          {
+            "frame": 10,
+            "in_bounds": true,
+            "layer": 0,
+            "mirror": false
+          }
+        ],
+        "mapping": "renderer_mo_mapping",
+        "name": "mo353.XSR",
+        "name_index": 0,
+        "object_ids": [
+          32,
+          37,
+          50,
+          57,
+          103,
+          132,
+          134,
+          143,
+          145,
+          150,
+          152,
+          156,
+          162,
+          164,
+          172,
+          174,
+          179
+        ],
+        "resource": "ob353",
+        "status": "references_in_bounds",
+        "step": 0
+      },
+      {
+        "action": 12,
+        "direction": 0,
+        "initial_frames": [
+          {
+            "frame": 12,
+            "in_bounds": true,
+            "layer": 0,
+            "mirror": false
+          }
+        ],
+        "mapping": "renderer_mo_mapping",
+        "name": "mo353.XSR",
+        "name_index": 0,
+        "object_ids": [
+          1,
+          4,
+          7,
+          9,
+          28,
+          34,
+          38,
+          44,
+          48,
+          51,
+          62,
+          79,
+          82,
+          101,
+          111,
+          115,
+          126,
+          138,
+          157,
+          161
+        ],
+        "resource": "ob353",
+        "status": "references_in_bounds",
+        "step": 0
+      },
+      {
+        "action": 14,
+        "direction": 0,
+        "initial_frames": [
+          {
+            "frame": 14,
+            "in_bounds": true,
+            "layer": 0,
+            "mirror": false
+          }
+        ],
+        "mapping": "renderer_mo_mapping",
+        "name": "mo353.XSR",
+        "name_index": 0,
+        "object_ids": [
+          0,
+          15,
+          16,
+          18,
+          27,
+          40,
+          65,
+          69,
+          73,
+          90,
+          95,
+          110,
+          129,
+          135,
+          136,
+          141,
+          142,
+          166,
+          167,
+          168,
+          171
+        ],
+        "resource": "ob353",
+        "status": "references_in_bounds",
+        "step": 0
+      },
+      {
+        "action": 16,
+        "direction": 0,
+        "initial_frames": [
+          {
+            "frame": 16,
+            "in_bounds": true,
+            "layer": 0,
+            "mirror": false
+          }
+        ],
+        "mapping": "renderer_mo_mapping",
+        "name": "mo353.XSR",
+        "name_index": 0,
+        "object_ids": [
+          2,
+          12,
+          24,
+          36,
+          42,
+          46,
+          53,
+          60,
+          64,
+          106,
+          116,
+          137,
+          146,
+          153,
+          169
+        ],
+        "resource": "ob353",
+        "status": "references_in_bounds",
+        "step": 0
+      },
+      {
+        "action": 18,
+        "direction": 0,
+        "initial_frames": [
+          {
+            "frame": 18,
+            "in_bounds": true,
+            "layer": 0,
+            "mirror": false
+          }
+        ],
+        "mapping": "renderer_mo_mapping",
+        "name": "mo353.XSR",
+        "name_index": 0,
+        "object_ids": [
+          11,
+          22,
+          39,
+          45,
+          52,
+          58,
+          59,
+          63,
+          75,
+          88,
+          89,
+          91,
+          92,
+          104,
+          105,
+          107,
+          120,
+          128,
+          173
+        ],
+        "resource": "ob353",
+        "status": "references_in_bounds",
+        "step": 0
+      }
+    ],
+    "path": "map/176.xmp",
+    "renderer_parser": {
+      "status": "parsed"
+    },
+    "secondary_set": {
+      "status": "zero",
+      "value": 0
+    },
+    "source": {
+      "bytes": 334257,
+      "path": "map/176.xmp",
+      "sha256": "dded784ebdfed2ad09f612cbb83df5ca430d137eca163bea7bf4fc901e4d1428",
+      "status": "present"
+    },
+    "status": "inventoried",
+    "tail": {
+      "bytes": 412,
+      "offset": 333845,
+      "prefix_hex": "29fe00d200de002c003a000400d000d800d100d800040080008b00bf00c60004",
+      "sha256": "2199a48a277a04d8d93987f9e4797782b5842168a722060728f0ff45cac8a1db"
+    }
+  },
+  "report": {
+    "byte_identical": true,
+    "bytes": 9082291,
+    "path": "var/t281-map-reference-audit-02.json",
+    "repeat_path": "var/t281-map-reference-audit-03.json",
+    "sha256": "e3ded8c33c3fcab703a11dcf9151b77120e5eeaa382512755b4c35015f359be2"
+  },
+  "review_status": "root_accepted_offline_inventory_only",
+  "scope": "offline client resource inventory; not server activation, entry, collision inference, pixel, or runtime validation",
+  "source_code_sha256": {
+    "tests/fixtures/t281-map-reference-audit/make_fixture.py": "9b85f21a1a645fb5e862eeebd7d846a9521b55c8b0c0feb86e5375fcb450ac94",
+    "tests/unit/test_map_reference_audit.py": "a9564a9b5724a6ac24b31c140fdd2d54c1d7b68682aa018fe9d62ea3b295c039",
+    "tools/audit_map_references.py": "d2bff334849ef17fd7965145e9ffefa5b73d7b04f22f732bbebf87fb16873026",
+    "tools/build_world.py": "31b134e5704c9c861f9bd750e0e2464f256beb7463a243b0f058a7ba4c833c41",
+    "tools/decode.py": "0e3d549885965766b2b55f1a0e3e0dd3dfaaba0e44f3337629ee27a465409b1f",
+    "tools/ina.py": "1032a7a1fc5677937e8ec04ff9ca6b56ad46968ba8146e0c8dc897b9fda3e3c6"
+  },
+  "summary": {
+    "container_status": {
+      "container_valid": 573,
+      "missing": 1,
+      "parse_failure": 4
+    },
+    "file_status": {
+      "missing": 2,
+      "present": 1367
+    },
+    "ina_status": {
+      "missing": 1,
+      "parse_failure": 2,
+      "parsed": 560
+    },
+    "initial_reference_groups": {
+      "ina_unavailable": 194,
+      "invalid_or_unresolved_frames": 184,
+      "missing_action": 7,
+      "references_in_bounds": 16560
+    },
+    "map_count": 228,
+    "map_status": {
+      "inventoried": 228
+    },
+    "nonzero_secondary_set_maps": 72,
+    "object_count": 138377,
+    "offline_research_candidates": [
+      {
+        "map_id": "176",
+        "object_resources": 1,
+        "objects": 180,
+        "unresolved_tail_bytes": 412
+      },
+      {
+        "map_id": "151",
+        "object_resources": 13,
+        "objects": 297,
+        "unresolved_tail_bytes": 152
+      },
+      {
+        "map_id": "153",
+        "object_resources": 16,
+        "objects": 501,
+        "unresolved_tail_bytes": 152
+      },
+      {
+        "map_id": "237",
+        "object_resources": 15,
+        "objects": 532,
+        "unresolved_tail_bytes": 12
+      },
+      {
+        "map_id": "161",
+        "object_resources": 3,
+        "objects": 911,
+        "unresolved_tail_bytes": 82
+      },
+      {
+        "map_id": "160",
+        "object_resources": 3,
+        "objects": 1087,
+        "unresolved_tail_bytes": 102
+      },
+      {
+        "map_id": "116",
+        "object_resources": 7,
+        "objects": 1208,
+        "unresolved_tail_bytes": 92
+      },
+      {
+        "map_id": "113",
+        "object_resources": 5,
+        "objects": 1562,
+        "unresolved_tail_bytes": 102
+      }
+    ],
+    "registered_maps": [
+      "057",
+      "111",
+      "112",
+      "130"
+    ],
+    "renderer_parser": {
+      "parse_failure": 107,
+      "parsed": 121
+    },
+    "unparsed_tail_maps": 228,
+    "unregistered_maps": [
+      "001",
+      "002",
+      "003",
+      "004",
+      "005",
+      "006",
+      "007",
+      "008",
+      "009",
+      "010",
+      "011",
+      "012",
+      "013",
+      "014",
+      "015",
+      "017",
+      "018",
+      "019",
+      "020",
+      "021",
+      "023",
+      "025",
+      "027",
+      "028",
+      "029",
+      "030",
+      "031",
+      "033",
+      "035",
+      "036",
+      "038",
+      "039",
+      "040",
+      "041",
+      "042",
+      "043",
+      "044",
+      "045",
+      "046",
+      "047",
+      "049",
+      "050",
+      "052",
+      "054",
+      "055",
+      "056",
+      "058",
+      "059",
+      "060",
+      "061",
+      "062",
+      "063",
+      "064",
+      "065",
+      "066",
+      "067",
+      "069",
+      "070",
+      "071",
+      "072",
+      "073",
+      "074",
+      "075",
+      "076",
+      "077",
+      "078",
+      "079",
+      "080",
+      "081",
+      "082",
+      "083",
+      "084",
+      "085",
+      "086",
+      "087",
+      "091",
+      "092",
+      "093",
+      "094",
+      "095",
+      "096",
+      "097",
+      "098",
+      "099",
+      "100",
+      "101",
+      "102",
+      "103",
+      "104",
+      "105",
+      "106",
+      "107",
+      "108",
+      "109",
+      "110",
+      "113",
+      "114",
+      "115",
+      "116",
+      "117",
+      "118",
+      "119",
+      "120",
+      "121",
+      "122",
+      "123",
+      "124",
+      "125",
+      "126",
+      "127",
+      "128",
+      "129",
+      "131",
+      "132",
+      "133",
+      "134",
+      "135",
+      "136",
+      "137",
+      "138",
+      "139",
+      "140",
+      "141",
+      "142",
+      "143",
+      "144",
+      "145",
+      "146",
+      "147",
+      "148",
+      "149",
+      "150",
+      "151",
+      "152",
+      "153",
+      "154",
+      "155",
+      "156",
+      "160",
+      "161",
+      "162",
+      "163",
+      "164",
+      "165",
+      "166",
+      "167",
+      "168",
+      "169",
+      "171",
+      "172",
+      "174",
+      "175",
+      "176",
+      "177",
+      "180",
+      "181",
+      "182",
+      "183",
+      "184",
+      "185",
+      "186",
+      "187",
+      "188",
+      "189",
+      "190",
+      "191",
+      "192",
+      "193",
+      "194",
+      "195",
+      "196",
+      "197",
+      "198",
+      "199",
+      "200",
+      "201",
+      "202",
+      "203",
+      "204",
+      "205",
+      "206",
+      "207",
+      "208",
+      "209",
+      "210",
+      "211",
+      "212",
+      "213",
+      "214",
+      "215",
+      "216",
+      "217",
+      "218",
+      "219",
+      "220",
+      "221",
+      "222",
+      "223",
+      "224",
+      "225",
+      "226",
+      "227",
+      "228",
+      "229",
+      "230",
+      "237",
+      "238",
+      "239",
+      "240",
+      "241",
+      "242",
+      "243",
+      "244",
+      "245",
+      "246",
+      "247",
+      "248",
+      "249",
+      "250",
+      "251",
+      "252",
+      "253",
+      "254",
+      "255"
+    ]
+  },
+  "unit": {
+    "command": "python3 -B -m unittest discover -s tests/unit -p test_map_reference_audit.py -v",
+    "log": "var/t281-map-reference-audit-unit.txt",
+    "result": "passed",
+    "tests": 22
+  },
+  "root_review": {
+    "baseline": "c3c17ac",
+    "unit_tests": 22,
+    "unit_result": "passed",
+    "full_report": "var/t281-root-map-reference-audit-01.json",
+    "full_report_sha256": "e3ded8c33c3fcab703a11dcf9151b77120e5eeaa382512755b4c35015f359be2",
+    "matches_agent_report_bytes": true,
+    "source_hashes_verified": true,
+    "limits": "No new map implementation, pixel validation, server activation, or live entry acceptance. Tail unparsed is this scanner scope; T085 already researches arrival layers."
+  }
+}

@@ -30,7 +30,7 @@
 ## 活跃任务及下一步
 - T278已提交bb4e644并主审cherry-pick82572cd，root50会话定向与完整默认通过；独立worktree干净停写，无实服证据。T282基线82572cd在/Users/jun/.codex/worktrees/t282-pet-recall-ui/lrmm-web实现同PetUI收回选择/确认/取消/恢复，无主树写权/实服权。
 - T280已独立审查76043f3工具/通知并通过51 mocks/多份JS/额外fresh登录guard模拟；仅限离线，root已读完整报告，已停写。
-- T281全XMP地图引用扫描器，独占新工具/合成unit/fixture/任务单及var/t281-*，不改build_world/MAPS/缓存；资源存在不当服务器启用证据。
+- T281全228 XMP引用扫描器已主审：22 unit及完整9,082,291B报告与agent SHA一致；107名字规则拒绝、72 secondary未解、2 INA/4 AN解析失败。无新增地图支持；tail未解析是该扫描器边界，复用T085已有arrival layer研究。
 - root：T266-03已通过正常只读服务，审查归档完成；下一步审查T281全图引用和T282收回UI，相关回归后安排下一有限验证；每次真实操作前重新核身份，失败不盲重发，不改原证据。新NPC实体仍须当次可见，119,108旧配置只作导航hint。
 - T275工作树codex/t275-open-pet-slots已干净停写，d313222已cherry-pick；不删旧分支/工作树。T270正式纯模块已支持0..3，API已离线验，UI/真实收回仍未验。FPU缺口单独保留，不阻断其它玩法开发。
 
