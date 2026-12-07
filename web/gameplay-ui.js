@@ -7,7 +7,7 @@ class GameplayUI {
   for(const [id,a]of Object.entries(this.actorAssets)){const im=new Image();im.src=a.atlas;this.images[id]=im}
   this.icons=new Image();this.icons.src='gameplay/items.png';
   this.petIconNodes=[];this.selectedPet=null;
-  this.skillPanel=window.SkillPanel?new window.SkillPanel({onCast:()=>this.selfHeal(),onClose:()=>{window.skillAllocationUI?.cancel();window.selfEvasionUI?.cancel()}}):null;
+  this.skillPanel=window.SkillPanel?new window.SkillPanel({onSelectionChange:()=>this.paint(),onCast:()=>this.selfHeal(),onClose:()=>{window.skillAllocationUI?.cancel();window.selfEvasionUI?.cancel()}}):null;
   if(window.CoreIconRenderer&&window.LRMM_CORE_ICONS){
    const renderer=this.coreIcons=new window.CoreIconRenderer(window.LRMM_CORE_ICONS,'core-icons/');
    renderer.load({isCurrent:()=>this.coreIcons===renderer}).then(()=>{this.petSignature=null;this.paint()});

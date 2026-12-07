@@ -7,13 +7,13 @@ class SkillPanel {
   return !!ready&&!busy&&world?.skill_operation?.status!=='pending'&&world?.skills_snapshot_complete===true&&Array.isArray(world.skills)&&world.skills.some(r=>r.skill===6&&r.level===5)&&
    Array.isArray(s)&&s.length===14&&[10,11,12,13].every(i=>Number.isInteger(s[i])&&s[i]>=0&&s[i]<=65535)&&s[10]>0&&s[10]<=s[12]&&s[11]>=70&&s[11]<=s[13]&&p.hp===s[10]&&p.max_hp===s[12]&&p.status!==1;
  }
- constructor({onCast=()=>{},onClose=()=>{}}={}){
-  this.selected=false;this.onCast=onCast;this.onClose=onClose;
+ constructor({onCast=()=>{},onClose=()=>{},onSelectionChange=()=>{}}={}){
+  this.selected=false;this.onCast=onCast;this.onClose=onClose;this.onSelectionChange=onSelectionChange;
   this.panel=document.getElementById('skills-panel');
   this.toggle=document.getElementById('skills-toggle');
   this.toggle.onclick=()=>this.open(this.panel.hidden);
-  document.getElementById('skill-self-select').onclick=()=>{this.selected=true;this.note('已选择治愈自己；满HP仍消耗70 MP。点击施放发送，取消选择不会发送。');this.paint(this.world,this.ready,this.busy)};
-  document.getElementById('skill-self-cancel').onclick=()=>{this.selected=false;this.note('已取消选择，未发送施放请求。');this.paint(this.world,this.ready,this.busy)};
+  document.getElementById('skill-self-select').onclick=()=>{this.selected=true;this.note('已选择治愈自己；满HP仍消耗70 MP。点击施放发送，取消选择不会发送。');this.paint(this.world,this.ready,this.busy);this.onSelectionChange()};
+  document.getElementById('skill-self-cancel').onclick=()=>{this.selected=false;this.note('已取消选择，未发送施放请求。');this.paint(this.world,this.ready,this.busy);this.onSelectionChange()};
   document.getElementById('skill-self-cast').onclick=()=>{if(this.selected&&!document.getElementById('skill-self-cast').disabled){this.selected=false;this.note('满HP施放仍会消耗MP；发送后不能撤销。');this.onCast()}};
   document.addEventListener('keydown',e=>{
    if(e.key.toLowerCase()!=='i'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
@@ -21,7 +21,7 @@ class SkillPanel {
    e.preventDefault();this.open(this.panel.hidden);
   });
  }
- open(show){if(!show)this.onClose();this.panel.hidden=!show;this.toggle.setAttribute('aria-expanded',String(show))}
+ open(show){if(!show){this.selected=false;this.onClose();this.onSelectionChange()}this.panel.hidden=!show;this.toggle.setAttribute('aria-expanded',String(show))}
  note(message){document.getElementById('skill-self-note').textContent=message}
  paint(world,ready,busy=false){
   if(this.world!==world||!ready){this.selected=false;this.note('满HP施放仍会消耗MP。共享冷却由服务器判定。')}
