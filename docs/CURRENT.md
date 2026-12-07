@@ -36,10 +36,10 @@ T489扩容中断/T483正常扩容/T488所选保存/T471-T482普通5904正常、�
 - T512：/Users/jun/.codex/worktrees/t512/lrmm-web，codex/t512-storage-gold-ui，同base；仅现有StorageUI/live-connection及JS专项，空金额/MAX/取消/确认/双余额与拒绝界面，离线实施中。
 - T513：/Users/jun/.codex/worktrees/t513/lrmm-web，codex/t513-storage-gold-session，baseff1331d；只新增金币协作mixin及专项，离线实施中。
 - root：负责金币公共路由/锁/状态接线、集成与完整实服正常/拒绝/恢复/保存验收。新增cap gold:true/max_gold4200000000；gold receipt含epoch/session_id/generation/npc_key/npc_resource/revision及CONTRACTS模型字段。现阶段无金币实服动作。
-- T510独立实际验收完成且已停工，无树。T507/T508/T509已停工，待本里程碑清理；T507仅var独有review已完整归档，不能遗失。
+- T510独立实际验收完成且已停工，无树。T507/T508/T509已验收、停止并清理树/分支/附件；T507仅var独有review已完整归档。
 
 ## 验证与清理
 
 最近默认source41ccbbd：4095 Python及全部默认Node/图标/地图轨迹通过，退出0，无资源跳过；首次14项失败为旧扩容工具的无关5904-only cap假设，原失败日志保留并修复，63专项通过。其后仅新增工具/文档：T499另17、T503另36、T505原15、T507修复后42、T50835专项通过；不把新增专项冒充该默认批次。新生产金币接线后须相关回归及默认检查。
 
-已安全清理T489/T493/T494/T495、T499/T501、T503/T505，均有对应cleanup evidence和verified bundle。本轮T507/T508/T509待T510验收后检查补丁等价/无未保存成果、归档bundle并清理。T511模型待整体验收、T512/T513活跃保留。整个客户端仍有大量FEATURES未完成，金币或仓库里程碑不代表整体交付。
+已安全清理T489/T493/T494/T495、T499/T501、T503/T505，均有对应cleanup evidence和verified bundle。本轮T507/T508/T509三树/分支/附件已清理：完整binary patch等价、无未保存成果，T507独有review逐字归档，verified bundle var/milestone-archives/t507-510/accepted-task-branches.bundle；证据t507-510-worktree-cleanup.json。T511模型待整体验收、T512/T513活跃保留。整个客户端仍有大量FEATURES未完成，金币或仓库里程碑不代表整体交付。

@@ -1,0 +1,92 @@
+{
+  "rows": [
+    {
+      "task": "T507",
+      "path": "/Users/jun/.codex/worktrees/t507/lrmm-web",
+      "branch": "codex/t507-stack-save-driver",
+      "head": "ae5d5e48b24a77c623d7978845f385df569c281f",
+      "proofs": [
+        {
+          "original": "17159c30b05cece6b8b17f04a096a2e8372b5c08",
+          "integrated": "dcddec52e34ad8a94f6713e13260a789366a608a",
+          "full_binary_patch_equal": true
+        },
+        {
+          "original": "ae5d5e48b24a77c623d7978845f385df569c281f",
+          "integrated": "2600b0554544f619d672dd7ddb65d34e23073813",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "clean": true,
+      "untracked": [],
+      "ignored_files_checked": [
+        "var/t507-stack-save-review-01.json"
+      ],
+      "unique_artifacts_archived": [
+        {
+          "source": "var/t507-stack-save-review-01.json",
+          "archive": "docs/evidence/t507-stack-save-offline-review.json"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T508",
+      "path": "/Users/jun/.codex/worktrees/t508/lrmm-web",
+      "branch": "codex/t508-stack-withdraw-recovery",
+      "head": "85dec87cebedcc15c59816bbfbcefa818b6c7d80",
+      "proofs": [
+        {
+          "original": "85dec87cebedcc15c59816bbfbcefa818b6c7d80",
+          "integrated": "b621e1d32c6a222a64095c9fb596dedc24ad0e26",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "clean": true,
+      "untracked": [],
+      "ignored_files_checked": [],
+      "unique_artifacts_archived": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "T509",
+      "path": "/Users/jun/.codex/worktrees/t509/lrmm-web",
+      "branch": "codex/t509-storage-gold-contract",
+      "head": "c7b09f6a0f575f4897dedb429d7714ab035a7b2c",
+      "proofs": [
+        {
+          "original": "56796d546bb0841c7d82bc6993fccc572c6b58b5",
+          "integrated": "d768249d4e80d5391c18cc521536cd3de8f05770",
+          "full_binary_patch_equal": true
+        },
+        {
+          "original": "c7b09f6a0f575f4897dedb429d7714ab035a7b2c",
+          "integrated": "64bd8fa4e556826bfa8105faed7b5fe5296e505f",
+          "full_binary_patch_equal": true
+        }
+      ],
+      "stopped": true,
+      "clean": true,
+      "untracked": [],
+      "ignored_files_checked": [],
+      "unique_artifacts_archived": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "complete": true,
+  "bundle": "var/milestone-archives/t507-510/accepted-task-branches.bundle",
+  "bundle_verified": true,
+  "bundle_sha256": "00d6507fd6c67264e06034b49c6fb812766af34bcd1002fc628bd762be3d9585",
+  "retained": {
+    "main": "baseline",
+    "codex/1707-complete-client": "current integration",
+    "codex/t511-storage-gold-model": "accepted offline model; awaits integrated gold milestone",
+    "codex/t512-storage-gold-ui": "active UI",
+    "codex/t513-storage-gold-session": "active session"
+  }
+}
