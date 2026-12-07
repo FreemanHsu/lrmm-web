@@ -1,0 +1,39 @@
+{
+  "status": "verified_single_quantity_deposit_recovery",
+  "source_commit": "085ebb1106efa647b8be34a8eaf2f0f660ad535f",
+  "source_count": 126,
+  "source_current_and_git_verified": true,
+  "files_sha256": {
+    "report.json": "44fbe72643578081d680f345c8f2c22fb876fb95d7cc75c0321b950e99da8a85",
+    "events.ndjson": "06f748683bf2f717d88464e376b0264406dbe0617b299c6e7a20964f9f906b1a",
+    "cut.json": "3cd1bab460b1996726693d6f798ca3f2c3a6e5190e785263e31380afd47e5c6c"
+  },
+  "request_id": "586a5d3b-a478-467c-8a91-4ef4c0908103",
+  "entry_epochs": [
+    124,
+    125
+  ],
+  "offline_epoch": 126,
+  "normal_close": {
+    "epoch": 125,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "bag2_8115": 8,
+  "store0_8115": 2,
+  "total_8115": 10,
+  "gold": 9000,
+  "stored_gold": 4200000000,
+  "old_receipt": "unconfirmed/prior_session",
+  "ports_free": true,
+  "registry_epoch": 126,
+  "wrapper_exit_code": 0,
+  "limits": [
+    "No old ACK confirmation",
+    "No SQL durability, browser, crash atomicity or withdrawal recovery claim"
+  ]
+}
