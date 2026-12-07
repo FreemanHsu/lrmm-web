@@ -52,3 +52,5 @@ T488实际source4a78a20，单fresh console八SELECT通过：state4、主角GP417
 T489交付7eab908，33新+33购买回归通过，四新文件无production改动；跨entry active67仅82..85自然HPMP可变且实际hash/origin自洽，其余116B及pocket120B严格，同entry不变。T490交付1075500+a34a25c，291仓库测试通过，4原代码持久窗口899B补齐；尚未集成/上线，任务树保留有待集成果。
 
 T489执行前：root实际GET确认offline116/close115，再核PID57817/cwd/命令后SIGTERM仅空闲自有gateway；session42991退出143，五端口18800/34005/33286/33167/33168均无监听、持久116ready。当前无普通HTTP网关或在线角色，root lease var/t489-root-lease.json active，准备独占Probe。T492独立无阻断/7纯检查通过，root33专项通过，T489 7eab908→3f29586。下一次是新2500000请求，不重做旧500000。
+
+T48901实际sourceccd5c02在fresh117完整66/8pet67/68后的前像比较停止：6背包type2时效少1037秒、3装备type1少9秒，其他稳定资产/GP4171724835/位置144,127不变，宠物raw120B全部与旧原文相同，仅active投影HPMP恢复到新67。未发任何F7、未创建购买intent/cut；正常close117/offline118，wrapper1。原报告/125+源逐字核验归档evidence/t489-expansion-recovery-01，具体rootproof t489-root-verification-01.json。T252已有秒量纲及type1装备/type2背包路径，12个当前限时ID的原静态行已持久归档t489-timed-profile-source.json（非新SQL）。接下来只修驱动跨重登的有限时效比较，不改服务器/资产或盲重发。当前无网关，lease released。

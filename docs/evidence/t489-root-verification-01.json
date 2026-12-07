@@ -1,0 +1,35 @@
+{
+  "status": "verified_pre_purchase_duration_comparison_failure",
+  "source_commit": "ccd5c02c227093131575bc1cce37f4b8efa642e6",
+  "source_count": 128,
+  "report_sha256": "a89972c713d2805acd32316588c05002f1c8fcec2203ee35a8f24ba117e0319d",
+  "failure_stage": "login_and_explicit_slot0",
+  "no_f7_or_purchase": true,
+  "complete_entry_epoch": 117,
+  "normal_close": {
+    "epoch": 117,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "offline_epoch": 118,
+  "gold": 4171724835,
+  "position": [
+    144,
+    127
+  ],
+  "raw_pet_records_equal": true,
+  "differences": {
+    "pocket_duration_seconds": 1037,
+    "equipment_duration_seconds": 9,
+    "active_pet_HPMP": "fresh original67 differs from previous in-session projection; raw67 equal"
+  },
+  "limits": [
+    "Original failed report retained",
+    "No expansion orcut occurred",
+    "Static duration profiles are historical evidence, not newSQL"
+  ]
+}
