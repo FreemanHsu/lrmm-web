@@ -6,7 +6,7 @@
 
 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client，main143063a保留，无远程；实际HEAD以Git为准。root唯一实服/API/SQL/进程/缓存操作者。全部测试服虚拟资产已授权，不逐项审批；不现实付费、不删/重置存档、不写DB/服务端规则/GM、不影响无关用户、不公开服务。
 
-当前无网关和在线角色，旧自有PID57817已停止。最新实际T48902 normalclose120（login/manager/zone完整）/offline121/retry1；registry121ready、18800/34005/33286/33167/33168均空闲。T489及T494 lease已released。T494最新单fresh console三SELECT正常logout，无SQL未决。下次任何联网前重新核实际状态，勿使用历史工具session或坐标猜测。
+root自有正常网关PID68705/tool session3867，cwd主库、loaded source672008e；98 gateway文件冻结var/t499-gateway-owner.json。新进程实际GET offline121/retry0/transport.last_close=null/无角色，storage cap已包含8115；仅占用自有loopback18800及四SSH转发，未登录游戏。旧自有PID57817已停止。最近已结束游戏T48902 normalclose120（login/manager/zone完整）/offline121/retry1，registry121ready。T489及T494 lease已released，T494单fresh console三SELECT正常logout，无SQL未决。下次游戏操作前重新核actual离线/源码/单一root操作权，勿使用历史坐标猜测。
 
 ## 本批验收
 
@@ -28,8 +28,8 @@ arlen1707 slot0：最新120，111/[144,127]、lv200、GP4169224835；20bag/11equ
 
 每里程碑核验子任务停写、完整binary补丁等价、无未保存独有成果，必要证据与verified bundle先归档再清临时树/分支/附件；保留main、主集成、活跃/待验收/用户成果。T489/T493/T494/T495四树/临时分支/附件已清，完整patch等价与verified bundle见evidence/t489-498-worktree-cleanup.json；保留main/主集成和新活跃T499。整体其它系统范围见FEATURES，未完成不移出目标。
 
-活跃T499：树/Users/jun/.codex/worktrees/t499/lrmm-web，branch codex/t499-storage-stack-browser，base6223ed8，仅三个新driver/test/task文件，离线准备slot2正常Chrome四次数量存取(2存/3追加/1取/4全取)，无购买/消耗。T500仅只读离线复核生产整合，无文件归属和实服权。root正在执行默认无联网回归var/t496-default-regression.log；结束前不称通过。
+活跃T499：树/Users/jun/.codex/worktrees/t499/lrmm-web，branch codex/t499-storage-stack-browser，base6223ed8，仅三个新driver/test/task文件，离线准备slot2正常Chrome四次数量存取(2存/3追加/1取/4全取)，无购买/消耗。T501已交付停写2743800→6710b5b，README与任务文档已集成并核内部链接，树待最近里程碑安全清理；root只去掉玩家段中的开发术语。两任务均无实服权。T500只读复核已停工，无阻断，evidence/t500-stack-integration-review.json。
 
-运行更新：root自有正常网关PID68705/tool session3867，cwd主库、loaded source672008e，98 gateway文件冻结var/t499-gateway-owner.json；实际GET offline121/无角色，正常cap包含8115。未登录/转移。T500有限独审无阻断。默认首轮4094 Python中14失败定位旧扩容driver5904-only cap假设，root已修实际不必要依赖，63相关专项通过；待完整回归二轮，原失败日志保留。
+回归首轮4094 Python中14失败定位旧扩容driver5904-only cap假设；已修为扩容实际依赖open/map，63专项通过，原失败日志保留。
 
-默认二轮source41ccbbd完整通过：4095 Python/117.006s及全部默认Node/图标/地图轨迹检查，退出0、无生成资源跳过。evidence/t496-default-regression.json保留首轮14失败原因及两份日志SHA。T501独立树base41ccbbd仅修README过时玩家说明及任务记录，无代码/实服权。
+默认二轮source41ccbbd完整通过：4095 Python/117.006s及全部默认Node/图标/地图轨迹检查，退出0、无生成资源跳过。evidence/t496-default-regression.json保留首轮14失败原因及两份日志SHA。
