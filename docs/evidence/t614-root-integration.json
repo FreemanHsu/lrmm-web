@@ -1,0 +1,43 @@
+{
+  "status": "integrated_offline_verified_runtime_pending",
+  "source_commit": "30e084e0a4efc7b7801f4a08055e85a947dca4ee",
+  "worktree_sha256": {
+    "tools/build_gameplay_assets.py": "95418bb355eeb2c192d07e6e1a7d2d67d316221027c0ea85f01b11e2ec06fbc9",
+    "assets-manifest.json": "a4513abd266ac4a10e11d25c58ab6954cf3adfd03e680dc556fe13ed9238eba7",
+    "tests/assets/test_map023_actor_assets.py": "0333f836487f198de798457dcca9b4a3ae25a2ca1a6196798d9ddfe1491f6877"
+  },
+  "actors": 23,
+  "new_actors": [
+    198,
+    215,
+    247,
+    256
+  ],
+  "cache_entries": 122,
+  "isolated_output_report_equal": true,
+  "original19_and_shared_bytes_unchanged": true,
+  "archive": "var/milestone-archives/t614/delivery",
+  "archive_manifest_sha256": "004e6ee4d7378d6470d765f584d99ea9c0a5beb211239763f90675847a8091ac",
+  "archive_file_count_excluding_manifest": 60,
+  "tests": [
+    {
+      "log": "t614-root-tests.log",
+      "exit": 1,
+      "passed": 7,
+      "error": "New class setup used default task-var output; root built web, missing explicit LRMM_MAP023_EXPORT_ROOT"
+    },
+    {
+      "log": "t614-root-new-tests.log",
+      "exit": 0,
+      "passed": 4,
+      "seconds": 4.271,
+      "correction": "Explicit root web output, unchanged assertions; only missing new class rerun"
+    }
+  ],
+  "skipped": 0,
+  "archive_first_attempt": "Assumed bytes key; actual manifest uses size. Failed before copying; then exact schema and all hashes verified.",
+  "limitations": [
+    "Actual browser/server rendering and recovery pending.",
+    "Default original animation timing remains unverified; not full visual parity."
+  ]
+}

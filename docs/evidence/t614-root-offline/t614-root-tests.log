@@ -1,0 +1,31 @@
+setUpClass (test_map023_actor_assets.Map023ActorAssetsTests) ... ERROR
+test_all_original_exit_cells_and_arrival_regions (test_quest2_route_assets.Quest2RouteAssetsTest.test_all_original_exit_cells_and_arrival_regions) ... ok
+test_missing_changed_sprite_and_invalid_reference_publish_nothing (test_quest2_route_assets.Quest2RouteAssetsTest.test_missing_changed_sprite_and_invalid_reference_publish_nothing) ... ok
+test_old_eighteen_actor_bytes_shared_outputs_and_all_output_hashes (test_quest2_route_assets.Quest2RouteAssetsTest.test_old_eighteen_actor_bytes_shared_outputs_and_all_output_hashes) ... ok
+test_original_197_mapping_sources_and_default_selection (test_quest2_route_assets.Quest2RouteAssetsTest.test_original_197_mapping_sources_and_default_selection) ... ok
+test_selection_is_observed_kind4_union_plus_legacy (test_beginner_actor_assets.BeginnerActorAssetsTests.test_selection_is_observed_kind4_union_plus_legacy) ... ok
+test_hashes_bind_sources_and_outputs (test_beginner_actor_assets.BeginnerActorAssetsTests.test_hashes_bind_sources_and_outputs) ... ok
+test_invalid_ids_publish_nothing_and_cli_override_is_exact (test_beginner_actor_assets.BeginnerActorAssetsTests.test_invalid_ids_publish_nothing_and_cli_override_is_exact) ... ok
+
+======================================================================
+ERROR: setUpClass (test_map023_actor_assets.Map023ActorAssetsTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/assets/test_map023_actor_assets.py", line 26, in setUpClass
+    cls.actors = packs(cls.out/'gameplay-assets.js')
+                 ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/assets/test_map023_actor_assets.py", line 18, in packs
+    return json.loads(path.read_text().removeprefix('window.GAMEPLAY_ASSETS=').removesuffix(';\n'))
+                      ~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 787, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/jun/Repos/lrmm-web/var/t614-assets/after/gameplay-assets.js'
+
+----------------------------------------------------------------------
+Ran 7 tests in 13.993s
+
+FAILED (errors=1)

@@ -27,7 +27,7 @@ T612actual01冻结e123405原failed保留：manager205拒绝→自动206选角，
 
 ## 协作与清理
 T606已先清；本领取里程碑又清T599/T605/T609/T610四树/临时分支/附件。完整binary patch等价、clean、必要32个T599文件逐字节归档、全历史bundle验证及失败后继关系均记录evidence/t609-t610-worktree-cleanup.json；原失败源码/报告保留在主库。T600成功357提交仍待、T604两新图实际仍待，保留；main和root不动，不推送。
-T612两提交已集成/验收，任务停止，已清树/临时分支/附件，完整binary patch等价及全历史bundle验证见evidence/t612-worktree-cleanup.json；T600成功357提交未验、T604的197实际采集及实体表现仍待，保留。T613已交dbc8c1c（base92210dc），树/Users/jun/.codex/worktrees/t613/lrmm-web/codex/t613-natural-leaf，三个新文件：有限023主人普通197战斗/自然357拾取/一次恢复。root审查/集成及20离线专项已过，actual01接近后恢复断言失败，root收尾后T613有限修正进行中。另T614活跃：独立/Users/jun/.codex/worktrees/t614/lrmm-web/codex/t614-map023-actors/base2953b6f，仅原198/215/247资源接入与自有输出，root共享cache不动；其它agent停工。
+T612两提交已集成/验收，任务停止，已清树/临时分支/附件，完整binary patch等价及全历史bundle验证见evidence/t612-worktree-cleanup.json；T600成功357提交未验、T604的197实际采集及实体表现仍待，保留。T613已交dbc8c1c（base92210dc），树/Users/jun/.codex/worktrees/t613/lrmm-web/codex/t613-natural-leaf，三个新文件：有限023主人普通197战斗/自然357拾取/一次恢复。root审查/集成及20离线专项已过，actual01接近后恢复断言失败，root收尾后T613有限修正进行中。另T614活跃：独立/Users/jun/.codex/worktrees/t614/lrmm-web/codex/t614-map023-actors/base2953b6f，5ce8ed6→30e084e已集成原198/215/247/256；root重建23actor并核122缓存条目，7旧+4新专项分段通过；主缓存已更新、必要60文件归档，实际023显示待验，树保留；其它agent停工。
 
 ## 下一步
 使用真实T612报告/终态/root proof绑定T613，当前023入口未见197，有限走向原layer4真实格寻找当前实体；不推断全图没有刷怪。自然357拾取后返回017交任务与必要保存。023附近小鬼/小可爱/绿幽灵仍临时标记、对象动画及全视觉还原保留缺陷，后续按真实资源接入；不要为了全量盘点阻断本玩法闭环。T611已有原配置与召唤限制复用。完整1707未完成。

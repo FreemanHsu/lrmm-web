@@ -114,12 +114,12 @@
       "sha256": "ad0695665853abcda990e53a7f52b0a0a206cb93c469af0d0b60569a73143108"
     },
     "gameplay-assets-validation.json": {
-      "bytes": 12501,
-      "sha256": "8a3ae8c2e282c3bc8fe5bc5acae24399fc4888c651ea85386a3a122cc39a75a9"
+      "bytes": 15573,
+      "sha256": "c69b9b1669258a57bad046437d5649be59f4def5b5ca694aa0b0a2c84c0df6d7"
     },
     "gameplay-assets.js": {
-      "bytes": 672745,
-      "sha256": "a40ecf4798e5245babc1e63934ee6dd1f6036bdc51b5cff999190326feefad97"
+      "bytes": 793473,
+      "sha256": "1be9b629a406b4dc01afbd36b4c09ec843403b3ec22725612bbfd5e9b4bc3b47"
     },
     "gameplay/1.png": {
       "bytes": 311306,
@@ -472,6 +472,22 @@
     "maps/059/world.json": {
       "bytes": 619121,
       "sha256": "a24bdc127e15807569aae1fd89e7a5da950b0216053d1793a3faec29a29d57ca"
+    },
+    "gameplay/198.png": {
+      "bytes": 382220,
+      "sha256": "745fec98d89968ddf82e015a2b9f7451477bb281588fc6187dc8a775e2594590"
+    },
+    "gameplay/215.png": {
+      "bytes": 376826,
+      "sha256": "c9a07a86740dcaa811074b28f76e47ec64f1ae2a3dde8e84ed9a71d194c8f423"
+    },
+    "gameplay/247.png": {
+      "bytes": 444128,
+      "sha256": "4f16f4de8f5716a2c4edeabce0dcbe4946ac504f0d9297cac205ff8bdd6d2234"
+    },
+    "gameplay/256.png": {
+      "bytes": 412544,
+      "sha256": "aa84ad33027fddb3e3824ebba7e96aa82a74f835e80df965f3cb13ae800e3e05"
     }
   }
 }
