@@ -802,3 +802,7 @@ root另维护entity.area_skill_observations `{epoch,target,complete:false,report
 
 时钟沿现有stun now→25ms tick，pass1每2tick一步、pass4两timer调用故每tick一步；draw不得创建后继或播音，只有targetCompletedCheck创建ef161。每对象每槽创建一次声音，无论同request是否多个目标。caster有限action3/750ms沿现有已证姿态，朝向最后一个可支持成功行，不声称14时原姿态已还原。每目标本体后draw1、地面实体前draw4；45不控制finite动画，动画不控制权威观察。root唯一负责正常页面接线、共享缓存与浏览器验收。
 
+
+## T842反击术3lv5表现边界
+
+CounterPresentation只消费当前context/epoch/generation经正常skill_operation分派的本人3lv5确认三证；不消费HTTP历史、45/66快照作为新施放。原ef270/0091与type0 action3/方向0独立加载，普通声音开关与音量沿既有设置；750ms动作、1650ms完成归frame0、1675ms视觉清理不改变服务器效果生命周期。移动只取消pose，死亡权威事件即时reset（绘制清理仅兜底），换图/失联/退出/pagehide释放上下文和声音；不发请求、不预测伤害/MP。只核type0动作，其他等级、其他角色动作及99非零数字仍未验。原素材及公共接线有限验收见T842/T845和evidence/t842-forest-counter。

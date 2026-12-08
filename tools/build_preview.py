@@ -25,6 +25,8 @@ if __name__ == '__main__':
     build_selfheal_assets(CLIENT, OUT/'selfheal')
     from build_evasion_assets import build_evasion_assets
     build_evasion_assets(CLIENT, OUT/'evasion')
+    from build_counter_assets import build_counter_assets
+    build_counter_assets(CLIENT, OUT/'counter')
     from build_fireball_assets import build_fireball_assets
     build_fireball_assets(CLIENT, OUT/'fireball')
     from build_low_fireball_assets import build_low_fireball_assets

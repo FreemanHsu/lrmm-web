@@ -1,5 +1,5 @@
 {
-  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95. Includes map130 static original resources with explicitly offline preview coordinates. Avatar catalog now requires hair-layer4-v2; includes conditional ordinary type0 empty equipment/head8569. Obsolete wrong-layer packs are not exported by this manifest. Includes reviewed NPC383 np028 with NPC namespace, original -7 placement and 3s cycle pause. Includes reviewed NPC16/17/28 np003 with separate resource identities and 3800ms logical cycles; service authorization is independent. Four registered worlds now include verified optional region/static-label metadata; map057 retains its 108-byte opaque suffix. Runtime dynamic-region acceptance is recorded separately. Includes original map130 observed monster resources 1–5 and 204–206; default INA timing remains an explicit visual limitation. Includes pinned fixed self-evasion ef413 native RGB565 OR/16-bit overflow and original WAV88; authoritative state lifetime remains separate. Includes original NPC84 np004 (16 steps/3800ms) and NPC90 np044 (23 steps/4150ms); service authorization unchanged. Includes original map003 (马吉利塔北部) static resources and registered region metadata; live entry acceptance is separate. Includes original NPC210 np005 and map003 quest monsters149/201/252; selection is original configuration, actual gameplay acceptance remains separate. Includes original017 and NPC251 np030; original static map and art verification, live acceptance separately recorded. Includes original059/023 and monster197 mh059; original static paths use main tileset and retain second field as source metadata. Includes original map023 NPC39/223 np005 art; service authorization unchanged and live rendering acceptance recorded separately. Includes nine original synthesis recipe partners21/29/77/101/195/213/249/258/272 with pinned sprite sources; configuration selection, actual natural acquisition and Windows visual parity remain separate. Includes original NPC18 np003 and NPC19 np011 synthesis assistant art; no new service permission, live rendering acceptance separate. Includes actual synthesized269 original mh137 actions; zero-HP ordinary summon uses server state and full8F/BC confirmation. Includes actual057 entity18/19 resources201 np045 and207 np001; entity slots are not resource IDs, service permissions unchanged. T695 adds 14 ordinary NPC art resources in actual057 view, 29 total; T706 adds separate pinned 1348/1420 marked RGB565 body-pass data and renderer; original Windows parity remains unverified, no service authorization changed. T721 adds actual111 NPC89 np069 and271 np065 ordinary art: 31 ordinary plus2 marked; service permissions unchanged. T741 root includes original fixed8lv5 ef021/ef020 dual RGB565 effects, original hidden steps, u16 overflow and WAV94; live presentation and Windows phase parity separately recorded. T769 includes pinned original skill8 levels1–4 ef002/ef011/ef010 and WAV85/86/87; low-level live casts and Windows parity remain separate. T784 adds fixed dye23017/22176 for two exact known type0 equipment combinations; original three packs unchanged. Live use and Windows parity separately recorded. T795 adds original113 map resources; previous eight map specifications unchanged, shared provenance hash updated. T839 adds original057 visible NPC269 np014 and686 np551; existing32 actors/atlases unchanged, no new service authority.",
+  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95. Includes map130 static original resources with explicitly offline preview coordinates. Avatar catalog now requires hair-layer4-v2; includes conditional ordinary type0 empty equipment/head8569. Obsolete wrong-layer packs are not exported by this manifest. Includes reviewed NPC383 np028 with NPC namespace, original -7 placement and 3s cycle pause. Includes reviewed NPC16/17/28 np003 with separate resource identities and 3800ms logical cycles; service authorization is independent. Four registered worlds now include verified optional region/static-label metadata; map057 retains its 108-byte opaque suffix. Runtime dynamic-region acceptance is recorded separately. Includes original map130 observed monster resources 1–5 and 204–206; default INA timing remains an explicit visual limitation. Includes pinned fixed self-evasion ef413 native RGB565 OR/16-bit overflow and original WAV88; authoritative state lifetime remains separate. Includes original NPC84 np004 (16 steps/3800ms) and NPC90 np044 (23 steps/4150ms); service authorization unchanged. Includes original map003 (马吉利塔北部) static resources and registered region metadata; live entry acceptance is separate. Includes original NPC210 np005 and map003 quest monsters149/201/252; selection is original configuration, actual gameplay acceptance remains separate. Includes original017 and NPC251 np030; original static map and art verification, live acceptance separately recorded. Includes original059/023 and monster197 mh059; original static paths use main tileset and retain second field as source metadata. Includes original map023 NPC39/223 np005 art; service authorization unchanged and live rendering acceptance recorded separately. Includes nine original synthesis recipe partners21/29/77/101/195/213/249/258/272 with pinned sprite sources; configuration selection, actual natural acquisition and Windows visual parity remain separate. Includes original NPC18 np003 and NPC19 np011 synthesis assistant art; no new service permission, live rendering acceptance separate. Includes actual synthesized269 original mh137 actions; zero-HP ordinary summon uses server state and full8F/BC confirmation. Includes actual057 entity18/19 resources201 np045 and207 np001; entity slots are not resource IDs, service permissions unchanged. T695 adds 14 ordinary NPC art resources in actual057 view, 29 total; T706 adds separate pinned 1348/1420 marked RGB565 body-pass data and renderer; original Windows parity remains unverified, no service authorization changed. T721 adds actual111 NPC89 np069 and271 np065 ordinary art: 31 ordinary plus2 marked; service permissions unchanged. T741 root includes original fixed8lv5 ef021/ef020 dual RGB565 effects, original hidden steps, u16 overflow and WAV94; live presentation and Windows phase parity separately recorded. T769 includes pinned original skill8 levels1–4 ef002/ef011/ef010 and WAV85/86/87; low-level live casts and Windows parity remain separate. T784 adds fixed dye23017/22176 for two exact known type0 equipment combinations; original three packs unchanged. Live use and Windows parity separately recorded. T795 adds original113 map resources; previous eight map specifications unchanged, shared provenance hash updated. T839 adds original057 visible NPC269 np014 and686 np551; existing32 actors/atlases unchanged, no new service authority. T842 adds fixed skill3lv5 original ef270 and WAV91; T844 adds actual113 base actors381/421/422, extra effect810 remains unimplemented. Visual browser replay and live combat acceptance are separate.",
   "files": {
     "animations.js": {
       "bytes": 464744,
@@ -146,12 +146,12 @@
       "sha256": "ad0695665853abcda990e53a7f52b0a0a206cb93c469af0d0b60569a73143108"
     },
     "gameplay-assets-validation.json": {
-      "bytes": 22756,
-      "sha256": "fd53ca0ecb1592bcacf5f13fa113aed5f247df963746578076cc27a0214f64dc"
+      "bytes": 24859,
+      "sha256": "9df6dac98f55f2edc7388e7d56b1bcdcada003b2939ca039ec6cbbf8cec01d4a"
     },
     "gameplay-assets.js": {
-      "bytes": 1070800,
-      "sha256": "2a1847df46d3e555871fa0189aa57fcd259260795dd53d2670d1b6fa7694e057"
+      "bytes": 1178071,
+      "sha256": "e464bd3e1cf3d0eb435a6963f322d12ae11ac6d5cba8b288e2b9e27679eb3a36"
     },
     "gameplay/1.png": {
       "bytes": 311306,
@@ -788,6 +788,26 @@
     "npc/686.png": {
       "bytes": 116321,
       "sha256": "4f9d3861e93090f2b273931f06da8e8a612ad1100f6eac82fd06a67348282552"
+    },
+    "counter/0091.wav": {
+      "bytes": 119264,
+      "sha256": "a0e406217a6262ea9742c0399ce480fc2f9b4bc14a2b70a2e2d54821f14b75b7"
+    },
+    "counter/counter-assets.js": {
+      "bytes": 3107484,
+      "sha256": "4032a35206c43473a0b7bb9426d7694fc40b8135808f1fc19a0f6fab1cd32894"
+    },
+    "gameplay/381.png": {
+      "bytes": 2353377,
+      "sha256": "cfd57e200ad943db701f65270001988eb13c4e99272d23bc464cfe4083ae8ab9"
+    },
+    "gameplay/421.png": {
+      "bytes": 694188,
+      "sha256": "502030c2fa9f6c0c937562718359a729e552f0d8ec2087fbff864129013ae4ce"
+    },
+    "gameplay/422.png": {
+      "bytes": 1078133,
+      "sha256": "6a2e274d433456b92993da489baac6771eb4c1134f3679510da92883de34265d"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified."

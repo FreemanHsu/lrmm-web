@@ -31,6 +31,7 @@ node tests/js/test_monster_stun_ui.js
 node tests/js/test_target_skill_family_ui.js
 node tests/js/test_monster_stun_integration.js
 node tests/js/test_self_evasion_presentation.js
+node tests/js/test_counter_presentation.js
 node tests/js/test_skill_effect_transport.js
 node tests/js/test_growth_ui.js
 node tests/js/test_growth_transport.js

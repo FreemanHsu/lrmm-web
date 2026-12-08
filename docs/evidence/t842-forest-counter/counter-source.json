@@ -1,0 +1,943 @@
+{
+  "source_sha256": {
+    "MixMaster.exe": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
+    "data/script/skillinfo.sct": "ef4dcddfafb61ae594a2fdd6a4bf1a3230fa0c146be990d35b2bd3f9773d0899",
+    "data/script/spl124.sct": "319f2534c3e024e31c1378cf6831183bbba7873de5827b104f1d0d089877e1c9",
+    "data/script/Sound.sct": "8dbaf3f7081f85b7051ff9511085499ecad21474d97207b295b640f2798b4872",
+    "data/sprite/ef270.ina": "645eb8d7c3ac0c275d9c3c34a08d562b86cc9384e9f36f9efae58056607ef24c",
+    "data/sprite/ef270.an": "9b9902b0b51b55ac1625243129ee1a19d907e3b7a80adf471088ef20087d242e",
+    "data/effect/0091.wav": "a0e406217a6262ea9742c0399ce480fc2f9b4bc14a2b70a2e2d54821f14b75b7",
+    "data/sprite/hg000.ina": "74dcc73d1018e4aab721c11658884b0132ac4e6fe229131e312e893996d70e6a"
+  },
+  "skill3": [
+    "3",
+    "反击术",
+    "5",
+    "120",
+    "121",
+    "122",
+    "123",
+    "124",
+    "-1",
+    "-1",
+    "1",
+    "1",
+    "1",
+    "1",
+    "0",
+    "1",
+    "1",
+    "1",
+    "0",
+    "0",
+    "还击对方的技能"
+  ],
+  "spl124": [
+    [
+      "124",
+      "墨款磐",
+      "270",
+      "1",
+      "1",
+      "1",
+      "1",
+      "8",
+      "15",
+      "1",
+      "0",
+      "50",
+      "45",
+      "0",
+      "6000"
+    ],
+    [
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "91",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "270",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "惑措狼 傍拜俊 磊悼栏肺 馆拜窍绰 扁贱",
+      "惑措狼 傍拜俊 磊悼栏肺 馆拜窍绰 扁贱"
+    ]
+  ],
+  "anchors": [
+    {
+      "va": "0x404090",
+      "label": "own99 parser and presentation",
+      "hex": "83ec148b4c241853576a078d44241450e8bbd604008b4424108bd88bc8c1eb0dc1e90a80e30780e10725ff03000080fb03884c240c8bf875158b54241352b970178900e8b87c01008844240beb340fb6c369c0f80100000fb7881e6f8900b889888888f7e903d1c1fa038bcac1e91f03ca8bc1fec03c078844240b7605c644240b070fb75424130fb644240b6bd23203d08b0c958ccbd2000fb64424128bd169d27802000083e80056668bb2de769800740848740583e80d752d66890ddc755300ff1520b2510080fb03750c0fb7ce03c1a3fc0e5500eb0f0fb7d60fb6cb03c289048d000f55008b5424166a0152e8edd2ffff83c40885c05e746780fb036a006a006a00752c660fb64424178b4c24218b54241e508b44241c518b4c242752575051b970178900e8c46801005f5b83c414c3",
+      "sha256": "96280c6d47a826ea6e5868c7e6a7e5cab14f89372e0a3cdd1aa84dd7bbca48d2"
+    },
+    {
+      "va": "0x41bd90",
+      "label": "own learned level",
+      "hex": "560fb6b1e651000033c085f6577e1d0fb67c240c8d91400300008d9b00000000393a740f4083c21c3bc67cf45f5e32c0c204006bc01c8a84083d0300005f5ec20400",
+      "sha256": "71e77fb2ae9b1fa8b1eed5076feb204132fc6bf2d05a2e2aeb28a236f5312fd1"
+    },
+    {
+      "va": "0x401470",
+      "label": "result presentation gate",
+      "hex": "0fb644240483f80e7f5a745283f80a775aff248514154000b890000000eb55b814000000eb4eb887000000eb47b888000000eb40b822010000eb39b823010000eb32b824010000eb2bb825010000eb24b826010000eb1db827010000eb16b801000000c33dff000000740433c0eb05b8840000008a4c240884c974256685c0762068000000ff6820ffffff506a01e88ddc020083c40850b9d0405d00e86f13030033c0c3",
+      "sha256": "889744c09a438c885df1d51b1a5288c440600651446113317e279604f002a141"
+    },
+    {
+      "va": "0x401518",
+      "label": "result1 gate slot",
+      "hex": "ce144000",
+      "sha256": "2d8fac1197e5b98dc4ded8df402c713e86027a38e224ad9957df517663214180"
+    },
+    {
+      "va": "0x424d66",
+      "label": "skillinfo level resource loader",
+      "hex": "8bf069f6c8000000888674cbd20033d28dbe75cbd2008bc789108950048950086a148d4c241889500c5152895010e838420d0083c4085057e8cd490d008d542420526a00e822420d0050e89e410d0083c418888689cbd2008dbe90cbd200bd070000008da424000000008d442414506a00e8f5410d0050e871410d00890783c40c83c7044d75e3",
+      "sha256": "220b2bc2d248da9e324f6d1b04d2bba628220029b48c6674875a32357cca1b2f"
+    },
+    {
+      "va": "0x41aab7",
+      "label": "skill level lookup and script enabled",
+      "hex": "0fb74424380fb74c244c8944240c6bc03203c18b04858ccbd20085c0c6442430010f8ce80400008bd869db780200008a83a876980084c08daba87698000f84cc0400008a44243c3c0456757a",
+      "sha256": "fac90fc2ab6a901637daba158d2d2c0a2de80d80e513e1817028dd224d4a619f"
+    },
+    {
+      "va": "0x41abd5",
+      "label": "hero target and direction",
+      "hex": "3c030f85b50300008d542444528d44241850b948c19e01e85f25ffff8b003b054cc19e010f84930300008b70108a83cf76980084c074198b4c244c8b5424486a006a0051526a006a018bcee86bfaffff8b8fb40000008b87b00000008d542414894c2428528bce89442428e89b5803008b08894c241c8b50048d4c241489542420e8156d03008b5424288b4424208b4c241c2bc28b542424502bca51e83ad7020088878e0000008b44241883c0fe83c40883f81b0f87580200000fb69028b04100ff",
+      "sha256": "256aec38a90480f33d17f630ff977a48f1e247b0f5401d1c62590b21914c6a8a"
+    },
+    {
+      "va": "0x41aee7",
+      "label": "single effect then actor action3",
+      "hex": "8bcd6a016a006a015657e81aca01008a5c244880fb0e75126a026a006a015657b950589800e8ffc901008b176a038bcfff522880fb017573",
+      "sha256": "7ebe9eb864628b23952bbbb470e8c8d604f673ebc963d50ef67455fa11a3a68f"
+    },
+    {
+      "va": "0x4483b0",
+      "label": "direction for zero delta",
+      "hex": "8b5424048b4c240832c083faff7f0683f9017c01c385d2750883f9017c1fb001c383fa017c1f83f9017c03b002c385c97503b003c383f9ff7f0bb004c383f9ff7f16b005c383faff7f0e83f9ff7f03b006c385c97502b007c3",
+      "sha256": "af4cd01d35597f6bc93bf8523cb37d2900bbc4ec5fc12da4df086e90da97a416"
+    },
+    {
+      "va": "0x419620",
+      "label": "actor posture setter",
+      "hex": "8a4424043c04568bf175188a8e8800000080f9020f84e300000080f9070f84da000000660fb68e8e0000005333db3ac388868800000066894e467508889e68020000eb233c04750a66895e3e66895e42eb153c0275116a028bce66895e3e66895e42e8c9fbffff80be880000000775116a078bce66895e3e66895e42e8affbffff80be8800000005753de8fcf10d00250100008079054883c8fe400f95c2885639e8e5f10d00250100008079054883c8fe40660fb68e88000000c686680200000103c1668946408a86880000003c06750866895e3e66895e423c08750f66895e3e66895e42c68668020000023c03750866895e3e66895e4266895e3e5b5ec2",
+      "sha256": "38617883af2c37624b07676bedbaf1e2de24bc41eea5c22f6e28602bb82d7358"
+    },
+    {
+      "va": "0x418740",
+      "label": "actor action timer",
+      "hex": "53568bf18a86880000000fb6c833db66394e4075043c05750866895e3e66895e42807e1401660fb6d066895640754e3c077524668b4606663dce047206663dd104763a663d80047206663d8304762e66c746400200eb263c087522668b4606663dce047206663dd1047612663d80047206663d8304760666c746400500660fb6868e0000008b562466894646391a0f84e10000000fbf463e66ff4642668b4e4255570fbf7e448be883e5010fbfc92bfd3bcf0f8cbb0000008b128b7a283bfb0f84ae0000000fbf4e4069c04a0100008b948f800000008b8a880000000fbf8401400100003bc37e0950e8b290000083c40466ff463e0fbf5640668b463e8b8c97800000000fbfd03b117c64389e8c00000074168b066a018bceff50285f5d66895e3e66895e425e5bc38a86680200003c0275168b166a088bceff52285f5d66895e3e66895e425e5bc33c0175168b066a058bceff50285f5d66895e3e66895e425e5bc38b16538bceff522866895e3e66895e425f5d5e5bc3",
+      "sha256": "e6e2555556c3ec238acddc422fa841cad2d7c2f725b5cc7f2fa2420d45f0c089"
+    },
+    {
+      "va": "0x41a5a5",
+      "label": "actor default speed2",
+      "hex": "c646480166c746440200",
+      "sha256": "c801b15d9276eb1eb79f85337168950e81c637efdf81de732f92a8d3ffd7a399"
+    },
+    {
+      "va": "0x436d2a",
+      "label": "script header fields",
+      "hex": "e8a2220c0050e81e220c0068d0c1510033db5366894602e88b220c0083c4188d4e048d6424008a104088114184d275f668d0c1510053e86c220c0050e8e8210c0068d0c151005366894624e857220c0050e8d3210c0068d0c1510053884626e843220c0050e8bf210c0068d0c1510053884627e82f220c0050e8ab210c0068d0c1510053884628e81b220c0050e897210c0068d0c1510053884629e807220c0083c44450e880210c0068d0c151005388462ae8f0210c0050e86c210c0068d0c151005388462be8dc210c0050e858210c0068d0c151005388462ce8c8210c0050e844210c0068d0c15100536689462ee8b3210c0050e82f210c0068d0c151005366894630e89e210c0050e81a210c0083c44068d0c151005366894632e886210c0050e802210c00684cc751005366894634e871210c0050e8ed200c0066894636",
+      "sha256": "fe37b4c3ca4a6511a687882b5f8eb74c38622c7b392940deff0d7e2385db9891"
+    },
+    {
+      "va": "0x436e6a",
+      "label": "six effect slots field loader",
+      "hex": "68d0c1510053e85c210c0050e8d8200c0068d0c1510053894638e848210c0050e8c4200c0068d0c151005389466ce834210c0050e8b0200c0068d0c15100538986a0000000e81d210c0083c44450e896200c0068d0c15100538986d4000000e803210c0050e87f200c00684cc7510053898608010000e8ec200c0050e868200c0068d0c151005389863c010000e8d5200c0050e851200c0068d0c151005389463ce8c1200c0050e83d200c0068d0c1510053894670e8ad200c0050e829200c0083c44068d0c15100538986a4000000e893200c0050e80f200c0068d0c15100538986d8000000e87c200c0050e8f81f0c00684cc751005389860c010000e865200c0050e8e11f0c0068d0c1510053898640010000e84e200c0050e8ca1f0c0068d0c1510089464053e83a200c0050e8b61f0c0068d0c1510053894674e826200c0083c44450e89f1f0c0068d0c15100538986a8000000e80c200c0050e8881f0c0068d0c15100538986dc000000e8f51f0c0050e8711f0c00684cc7510053898610010000e8de1f0c0050e85a1f0c0068d0c1510053898644010000e8c71f0c0050e8431f0c0068d0c1510053894644e8b31f0c0050e82f1f0c0083c44068d0c1510053894678e89c1f0c0050e8181f0c0068d0c15100538986ac000000e8851f0c0050e8011f0c0068d0c15100538986e0000000e86e1f0c0050e8ea1e0c00684cc7510053898614010000e8571f0c0050e8d31e0c0068d0c1510053898648010000e8401f0c0050e8bc1e0c0068d0c1510053894648e82c1f0c0083c44450e8a51e0c0068d0c1510089467c53e8151f0c0050e8911e0c0068d0c15100538986b0000000e8fe1e0c0050e87a1e0c0068d0c15100538986e4000000e8e71e0c0050e8631e0c00684cc7510053898618010000e8d01e0c0050e84c1e0c0068d0c151005389864c010000e8b91e0c0050e8351e0c0083c44068d0c151005389464ce8a21e0c0050e81e1e0c0068d0c1510053898680000000e88b1e0c0050e8071e0c0068d0c15100538986b4000000e8741e0c0050e8f01d0c0068d0c15100538986e8000000e85d1e0c0050e8d91d0c00684cc751005389861c010000e8461e0c0050e8c21d0c0068d0c1510053898650010000e82f1e0c0083c44450e8a81d0c0068d0c1510053894650e8181e0c0050e8941d0c0068d0c1510053898684000000e8011e0c0050e87d1d0c0068d0c15100538986b8000000e8ea1d0c0050e8661d0c0068d0c15100538986ec000000e8d31d0c0050e84f1d0c00684cc7510053898620010000e8bc1d0c0050e8381d0c0083c44068d0c1510053898654010000e8a21d0c0050e81e1d0c0068d0c1510053894654e88e1d0c0050e80a1d0c0068d0c1510053898688000000e8771d0c0050e8f31c0c0068d0c15100538986bc000000e8601d0c0050e8dc1c0c0068d0c15100538986f0000000e8491d0c0050e8c51c0c00684cc7510053898624010000e8321d0c0083c44450e8ab1c0c0068d0c1510053898658010000e8181d0c0050e8941c0c0068d0c1510053894658e8041d0c0050e8801c0c0068d0c151005389868c000000e8ed1c0c0050e8691c0c0068d0c15100538986c0000000e8d61c0c0050e8521c0c0068d0c15100538986f4000000e8bf1c0c0050e83b1c0c0083c440684cc7510053898628010000e8a51c0c0050e8211c0c0068d0c151005389865c010000e88e1c0c0050e80a1c0c0068d0c1510053894660e87a1c0c0050e8f61b0c0068d0c1510053898694000000e8631c0c0050e8df1b0c0068d0c15100538986c8000000e84c1c0c0050e8c81b0c0068d0c15100538986fc000000e8351c0c0083c44450e8ae1b0c00684cc7510053898630010000e81b1c0c0050e8971b0c0068d0c1510053898664010000e8041c0c0050e8801b0c0068d0c1510053894664e8f01b0c0050e86c1b0c0068d0c1510053898698000000e8d91b0c0050e8551b0c0068d0c15100538986cc000000e8c21b0c0050e83e1b0c0083c44068d0c1510053898600010000e8a81b0c0050e8241b0c00684cc7510053898634010000e8911b0c0050e80d1b0c0068d0c1510053898668010000e87a1b0c0050e8f61a0c0068d0c1510053894668e8661b0c0050e8e21a0c0068d0c151005389869c000000e84f1b0c0050e8cb1a0c0068d0c15100538986d0000000e8381b0c0083c44450e8b11a0c0068d0c1510053898604010000e81e1b0c0050e89a1a0c00684cc7510053898638010000e8071b0c0050e8831a0c0068d0c151005389866c010000e8f01a0c0083c424",
+      "sha256": "ad05d2757f84700b5eaf45c7280b125b98ec805ae5d98c48262b7003f74f8174"
+    },
+    {
+      "va": "0x43755b",
+      "label": "effect sprite resources load type9",
+      "hex": "0fb746248b0c85009554003bcb8d048500955400753750e899a3feff0fb7462483c4046a095053b968669f01e8543802000fb74e248b148d009554008942280fb746248b0c850095540089592c8d7e68bd060000008b078b0c85009554003bcb8d048500955400753150e846a3feff8b1783c4046a095253b968669f01e8033802008b0f8b148d009554008942288b078b0c850095540089592c83c7344d75b5",
+      "sha256": "c11b733f5421d3ad69b0d06887b04530359b8d36c608f686a831eef062a4c8ff"
+    },
+    {
+      "va": "0x45b750",
+      "label": "resource type9 destination",
+      "hex": "f8ae4500",
+      "sha256": "e751950cafd9256c9c790310cf5bf3a7038b58724fbd56f0613aa6c6d95cb473"
+    },
+    {
+      "va": "0x45aef8",
+      "label": "ef filename dispatch",
+      "hex": "5668f0d25100e929020000",
+      "sha256": "17caf9bdf90c467bfacbbe3735f91c36456afa19502c59f41fa950b1cfb770c2"
+    },
+    {
+      "va": "0x51d2f0",
+      "label": "ef filename pattern",
+      "hex": "6566253033642e696e610000",
+      "sha256": "dcf1e0c2d3b7f6ee43fcd41933cccf7a027ac8415a0a25ead667547eb60cfd96"
+    },
+    {
+      "va": "0x51bf0c",
+      "label": "sprite directory",
+      "hex": "2e5c446174615c7370726974655c0000",
+      "sha256": "749a2f266dfbc37ffff4d79f4f74a4118877d4a089234129e2824eeed6e51915"
+    },
+    {
+      "va": "0x437910",
+      "label": "effect instantiation trigger attachment sound",
+      "hex": "6aff688b78510064a100000000506489250000000083ec10803900890c240f84d9010000807929010f85cf010000538b5c242485db0f84c1010000558b6c242c85ed0f84b30100008b532485d20f84a80100008b452485c00f849d01000056833a000f84920100008338000f848901000057c7442430000000008d794c8d49008b47ec33f63bc60f84570100000fb64424383947f00f85490100006840010000e8f7e00b0083c404894424343bc68974242874098bc8e8d5e8ffff8bf08b4c2440518bcec744242cffffffffe8afe8ffff8a44243c84c08b552c6a0074478b4d288b4524894c24188b4b28895424388b532c6a00894c24248b086a0089542424e8fb1802008b4f1c0fb7d08b07f7da528b542438508b44241c518b4c2424528b54242ceb118b078b4f1c508b4528518b4b2c528b5328508b442444518b4c24285233d2668b5102508bce52e810e2ffff8b47f483f801750b8b43348b4b30505153eb0e83f80275708b53348b43305250558bcee8a8e8ffff8b471885c0740950e84b9efeff83c404837ff40175218a43483c0374123c02740e3c017512568bcbe8ab2cfeffeb08568bcbe83100feff837ff402752f8a45483c0374123c02740e3c017520568bcde8842cfeffeb16568bcde80a00feffeb0c85f674088b166a018bceff128b4424304083c73483f806894424300f8c87feffff5f5e5d5b8b4c241064890d0000000083c41cc21400",
+      "sha256": "73384ddc8f08456214aa2a6615374f6525c1adb7570e5c3e17b51eb2a4af57de"
+    },
+    {
+      "va": "0x435cde",
+      "label": "effect action and threshold",
+      "hex": "8b44242883f86357668b7c24146689bb240100007513e8b22b0c0099b903000000f7f966895340eb04668943400fb683180100008d50ff83fa0366c7434600000f87bd000000ff2495b85e43000fb7c60fb7cf69c0780200006bc93403c18db0e07698008dbbe4000000b90d000000f3a5668b80f876980066894344e982000000",
+      "sha256": "b43a2bdbc87ddbac267d2d52884450bc27d9817e7909b35c36ce5f57f4b3619d"
+    },
+    {
+      "va": "0x435de1",
+      "label": "effect resource selection",
+      "hex": "83fa038b442428668983260100005f777dff2495c85e43006685c08bcb740d0fb7d08d04950095540050eb526804955400eb4b",
+      "sha256": "ae7bd18852ad8f8d3f3b75bfb177fcf01fe912b9e59c0b4efb2a56a2c7ab86fa"
+    },
+    {
+      "va": "0x436330",
+      "label": "effect target position attachment",
+      "hex": "6aff68a877510064a100000000506489250000000083ec1853568bf18d4c2408c744242800000000e803b601008b861c010000bb010000008944240c389e22010000885c24280f850d0200008b860001000085c08b4c2430898e2801000075638b960c0100008b860801000052508d54242083c13052e8f5b501008b4c240c8b54240851528d4c2418518bc8c644243402e8dab501008b108956308b40048d4c2410894634e896b501008d4c2418885c2428e889b50100c6868c00000000e93e010000",
+      "sha256": "286a9d9e9b95c0e0748f8913e2dfae7889bed9b25b50fb74abab433564a5ccf3"
+    },
+    {
+      "va": "0x436531",
+      "label": "effect target posture handling",
+      "hex": "8b960401000085d2744e8b8e280100008a41483ac375258a81880000003c0574373c0874334a74104a752d3c0574298b116a04ff5228eb206a00eb173c0274043c0375148a81880000003c05740a4a75d76a028b01ff5028",
+      "sha256": "c49fcdcf84b2e38634ae1b700e90aec719df4a66e70f8bf1ff4fcb5a12d76fb4"
+    },
+    {
+      "va": "0x436160",
+      "label": "effect draw gate",
+      "hex": "6683b92601000000750532c0c204008b44240450e8c7b10100b001c20400",
+      "sha256": "6c691bcbc84e3b8060031712f671f8a0e3ac7d021ec34a293d545b03d6d36daa"
+    },
+    {
+      "va": "0x436180",
+      "label": "effect stationary timer",
+      "hex": "53568bf133db66399e260100000f84f50000008b860001000066ff46423bc3753c668b4642663b46440f8cd90000000fbf46408b4e2466ff463e8b0950e80e3e02000fbf563e483bd07c0b8bce66895e3ee80afdffff66895e425e5bc3",
+      "sha256": "11452e9d353d6d24c1a58e7aa9ca13e39c805e9ac45469e262cccc34a9b2171c"
+    },
+    {
+      "va": "0x435ee0",
+      "label": "effect end flag and followup trigger",
+      "hex": "0fb681180100004883f803c681e0000000010f875502000056ff248550614300668b91240100006683fa0572418b81380100008b91340100006a01508b8130010000528b912c0100005033c08a81240100000fb7892001000069c978020000525081c1a8769800e8541f00005ec30fb781200100008bb1e800000069c0780200000fb7d26bd2348b9402187798003bd60f84d60100008b91380100006a01528b9134010000528b9130010000528b912c0100000fb6892401000052518d88a8769800e8f91e00005ec3",
+      "sha256": "1eb9670c7e9d7f3e2b2237760da311ccf5651b22ba663a27d9ea51aed3899fe3"
+    },
+    {
+      "va": "0x437ff3",
+      "label": "next trigger dispatch",
+      "hex": "0fb65424188b4c242c6bd2348b7424105133c98a4c323cfec16a005150538bcee8f8f8ffff5f5e5d5b59c2",
+      "sha256": "bc413f0ae93d27692fd2da683ea15d9072025dd42027fda634a04027b5f3b174"
+    },
+    {
+      "va": "0x419880",
+      "label": "effect deletion next tick",
+      "hex": "538bd98b831801000085c00f84fe0000008b8314010000568b303bf00f84ec0000005557bd040000008da424000000008b7e088b87f400000085c0745883f801745383f802744e8a8fe000000084c90f84a900000083f803750957e890e7000083c40439aff4000000750957e8cfe7000083c4048b076a018bcfff103bb3140100008b3e746d8b4e0489398b168b4604894204eb488a8fe000000084c9745883f803750957e846e7000083c40439aff4000000750957e885e7000083c4048b176a018bcfff123bb3140100008b3e74238b460489388b0e8b560489510456e82adf0d008b831801000083c404488983180100008bf7eb098b078bcfff50088b363bb3140100000f8524ffffff5f5d5e5bc3",
+      "sha256": "f5b03ffbc49e37295a64588adcb87d2c08220d200587d14d8dc20e98f260ef18"
+    },
+    {
+      "va": "0x419b00",
+      "label": "foreground effect draw pass",
+      "hex": "578bf98b871801000085c074318b8714010000568b303bf07423538b5c2410908b4e0883b9f4000000017f068b0153ff50148b363bb71401000075e45b5e5fc2",
+      "sha256": "59bd20f46eb98027911d6e756ba77377f0a826faf2fb468e0bc2455f3992c6c4"
+    },
+    {
+      "va": "0x436870",
+      "label": "effect follows target",
+      "hex": "6aff682878510064a100000000506489250000000083ec18568bf18d4c2404e8ccb001008b861c0100008b8e280100008b960c010000894424088b860001000083c13085c08b8608010000c744242400000000754e52508d54241c52e8cfb001008b4c24088b54240451528d4c2414518bc8c644243001e8b4b001008b108956308b40048d4c240c894634e870b001008d4c2414c644242400e862b00100e9d1000000",
+      "sha256": "2e5bfb857d1fe46846c08ee1507294a86f119d594ebc61d0d0e920c701f00ce4"
+    },
+    {
+      "va": "0x4369e4",
+      "label": "effect invokes timer",
+      "hex": "6683be260100000075078bcee8ebf4ffff8b068bceff500c",
+      "sha256": "1cf244efb2a791e822e34e4c2d2c7ef7227220a1b5d5bb94c76c6e035bbe391f"
+    },
+    {
+      "va": "0x51c700",
+      "label": "effect vtable",
+      "hex": "10634300100445007068430080614300401643006061430020b1410030b1410040b3410040b14100e0ec4100400545005005450010054500",
+      "sha256": "16396d6ccfb424921276728507280b57c93c94c91cbf3d00556d9eba24dde440"
+    },
+    {
+      "va": "0x51baf8",
+      "label": "actor vtable",
+      "hex": "d0a541005089410070a2410040874100808b4100509b410050a241000087410010a4410030a4410020964100",
+      "sha256": "ff9981328cd27223c2e0425caf3ffd96d1879af11479da9abef64f9f7be009e7"
+    },
+    {
+      "va": "0x451340",
+      "label": "ordinary effect draw without tint",
+      "hex": "518bc18b48248b0985c974078a503884d2750632c059c2040053568b712832db85f60f84200100003b0588329f01750c6a0168ffff0000e9e10000008a4878884c24088a4879884c24098a4876884c240a8a487532d2884c240b8d9b000000008a4c240884c9740780fa1a7502fec38a4c240984c9740780fa1b7502fec38a4c240a84c9740780fa187502fec38a4c240b84c9740780fa177502fec3fec280fa2072bd80fb0177718a54240884d274096a0068e00c0000eb648a54240984d274096a0068ffff0000eb538a54240a84d274096a0068f0f00000eb4284c9753a8a487d84c975330fbf483e8b50208b5a0c510fbf4846510fbf4840518b48348b40302bcb8b5a08512bc3508bcee81fa400005eb0015b59c2",
+      "sha256": "80d9ba8ccedb54c86df96ec4ed9784d26a12b85e0e92ecbf7d4def08a2973019"
+    },
+    {
+      "va": "0x45ba62",
+      "label": "marked versus tint dispatch",
+      "hex": "8b4c242884db8a5c2413741784db50518bce527407e8e4a9ffffeb47e8cda5ffffeb4033ff668b7d406681ffffff741e84db57505152740bff1588689f0183c410eb20ff1598689f0183c410eb15",
+      "sha256": "6812abf16fa67d6869ffdd09c3f4b9ce961b8b284da0f3b7f18ff2243f43f1a6"
+    },
+    {
+      "va": "0x454d40",
+      "label": "marked RGB565 conversion",
+      "hex": "83ec0c568b710885f68974240c750732c05e83c40cc333c98a6e0157c744240800000000bf020000008a0e85c9894c240c0f8e8700000053558da4240000000083c70433c08a643e018a043e663dffff750583c704eb580fb7d085d27e4a8d743e038bea33c98a6e0183c6038a4efd8bc1c1e80a241f8bd9c1eb05660fb6c080e31f660fb6db80e11f660fb6c9c1e0050bc3c1e0060bc14d8866fe8846fd75c48b4c24148b7424188d043a8d7c50028b442410403bc1894424107c845d5b5fb0015e83c40cc3",
+      "sha256": "0a2eb289ad97f1177c932ebd38a67f7ea6aac06f66bd9b77fe2b5a6d54f13c63"
+    },
+    {
+      "va": "0x4561b0",
+      "label": "native RGB565 byte adds OR and u16 store",
+      "hex": "0fb7098a47ff0fb6e8894c24200fb7c98bf1c1ee0881e6f80000000faff533db8a7f01b889888888f7ee8a1f03d6c1fa048bc2c1e81f03c2c0e803c1e90381e1f80000000fafcd8bd3c1ea0b80e21f02c2660fb6f0b889888888f7e903d1c1fa048bc2c1e81f03c2c0e8038bcbc1e90680e11f02c1660fb6d08b44242083e01fc1e0030fb7c80fafcdc1e6050bf2b889888888f7e903d1c1fa048bc2c1e81f03c2c0e80380e31f02c3660fb6c88b442434c1e60683c0028944243483c7030bf1668970feff4c24140f8526ffffff",
+      "sha256": "0d102130cf843a74e6990a1c1e51e73f773a9b6273daa18182da7a042ac259e8"
+    },
+    {
+      "va": "0x4212f4",
+      "label": "sound slot filename loader",
+      "hex": "50e8597c0d0083c40485c074498d542414526a00e8c47c0d0050e8407c0d008bf033c0b9410000008d7c243456f3ab8d442438682cbd510050e8d25f0d0083c4188d4c24285156b9f8c79e01e89b2b0300",
+      "sha256": "cc13b12996118bf168f850c42b55cc452ef3cd281f586ad8bda69a6337bc91f5"
+    },
+    {
+      "va": "0x51bd2c",
+      "label": "sound filename pattern",
+      "hex": "2e5c646174615c6566666563745c253034642e7761760000",
+      "sha256": "ecc1338388a4526b0905f1a4aa0a2e91fe304e44855cb9800565f6524c8f5dc8"
+    },
+    {
+      "va": "0x4218e0",
+      "label": "sound toggle volume",
+      "hex": "a0e6d3520084c074178b4c240433c0a0e7d352005051b9f8c79e01e860260300c3",
+      "sha256": "c4f19f199ec51f255e5de6b998a3e4c17fc328ae10aa1a0e4d596fea7577fd98"
+    },
+    {
+      "va": "0x453f60",
+      "label": "sound ready channel and start",
+      "hex": "538b5c2408568bf10fb786380400003bc30f8ec40000008a461484c00f84b90000008b460c85c00f84ae0000008b4e18833c99000f84a100000085db0f84990000005733ff6639be3a0400007622558b2df0b351008b561c8b04ba50ffd583f802740c0fb78e3a040000473bf97ce65d0fb7963a0400003bfa745f8b461c8b0cb851ff15f4b351008b549e206a0052ff15f8b351008b549e20508b46188b0c988b461c83c104518b0cb85251ff15fcb351008a4424143c827602b0820fb6d08b461c8b0cb85251ff15c0b351008b561c8b04ba50ff1504b451005f5e5bc208",
+      "sha256": "2df5cd3921f599c72ac2c5ea205e1a4685cb963e6cd5f1440ebe5951227d38d8"
+    },
+    {
+      "va": "0x42f608",
+      "label": "engine40Hz",
+      "hex": "6a28b9b0ff5e00e82ce10100",
+      "sha256": "9e5f5c70d8b6a2c1c5cf6f136a912de9ddc461ad29ed513206023e912d9b7e35"
+    },
+    {
+      "va": "0x44d740",
+      "label": "engine integer period",
+      "hex": "b8e803000099f77c2404894118c2",
+      "sha256": "e3c4dd45304a59804415222c7ab70b7623a153cfea7af273be4e82acc7b81ec1"
+    },
+    {
+      "va": "0x459fd0",
+      "label": "INA action step count getter",
+      "hex": "8b412885c0740f8b4c24048b84888000000085c0750533c0c204008b00c20400",
+      "sha256": "31924c466fb3ac4d22508c1f5158d1eda04a2d9494e99ce3e79e80c535ea5736"
+    },
+    {
+      "label": "skill1 unsigned switch defaults",
+      "va": "0x41ac7c",
+      "end_va": "0x41ac9d",
+      "hex": "8b44241883c0fe83c40883f81b0f87580200000fb69028b04100ff2495fcaf4100",
+      "sha256": "ef19acc1facb6604309d9e3cf278dac215d314d267cf5ec8fa6bfc5c5c37637c",
+      "instructions": [
+        "0041ac7c mov eax, dword ptr [esp + 0x18]",
+        "0041ac80 add eax, -2",
+        "0041ac83 add esp, 8",
+        "0041ac86 cmp eax, 0x1b",
+        "0041ac89 ja 0x41aee7",
+        "0041ac8f movzx edx, byte ptr [eax + 0x41b028]",
+        "0041ac96 jmp dword ptr [edx*4 + 0x41affc]"
+      ]
+    },
+    {
+      "label": "result1 target number constructor",
+      "va": "0x41a690",
+      "end_va": "0x41a751",
+      "hex": "6aff682b67510064a100000000506489250000000051568bf180be88000000050f848b00000068a0000000e8ecb30d0083c4048944240485c0c74424100000000074288b4c242c8b542428518b4c2428528b542428518b4c2428528b5424285152568bc8e8f7ab0100eb0233c085c0c7442410ffffffff8944242c743453578bbe080100008b4f0481c6040100008d4424345051578bcee8b425ffff6a018bce8bd8e81968ffff895f048b53045f891a5b8b4c24085e64890d0000000083c410c2",
+      "sha256": "db7797738b895460c1512ccc73a5af1462a4ec0f0a4b27c15a7c8c791edb73a8",
+      "instructions": [
+        "0041a690 push -1",
+        "0041a692 push 0x51672b",
+        "0041a697 mov eax, dword ptr fs:[0]",
+        "0041a69d push eax",
+        "0041a69e mov dword ptr fs:[0], esp",
+        "0041a6a5 push ecx",
+        "0041a6a6 push esi",
+        "0041a6a7 mov esi, ecx",
+        "0041a6a9 cmp byte ptr [esi + 0x88], 5",
+        "0041a6b0 je 0x41a741",
+        "0041a6b6 push 0xa0",
+        "0041a6bb call 0x4f5aac",
+        "0041a6c0 add esp, 4",
+        "0041a6c3 mov dword ptr [esp + 4], eax",
+        "0041a6c7 test eax, eax",
+        "0041a6c9 mov dword ptr [esp + 0x10], 0",
+        "0041a6d1 je 0x41a6fb",
+        "0041a6d3 mov ecx, dword ptr [esp + 0x2c]",
+        "0041a6d7 mov edx, dword ptr [esp + 0x28]",
+        "0041a6db push ecx",
+        "0041a6dc mov ecx, dword ptr [esp + 0x28]",
+        "0041a6e0 push edx",
+        "0041a6e1 mov edx, dword ptr [esp + 0x28]",
+        "0041a6e5 push ecx",
+        "0041a6e6 mov ecx, dword ptr [esp + 0x28]",
+        "0041a6ea push edx",
+        "0041a6eb mov edx, dword ptr [esp + 0x28]",
+        "0041a6ef push ecx",
+        "0041a6f0 push edx",
+        "0041a6f1 push esi",
+        "0041a6f2 mov ecx, eax",
+        "0041a6f4 call 0x4352f0",
+        "0041a6f9 jmp 0x41a6fd",
+        "0041a6fb xor eax, eax",
+        "0041a6fd test eax, eax",
+        "0041a6ff mov dword ptr [esp + 0x10], 0xffffffff",
+        "0041a707 mov dword ptr [esp + 0x2c], eax",
+        "0041a70b je 0x41a741",
+        "0041a70d push ebx",
+        "0041a70e push edi",
+        "0041a70f mov edi, dword ptr [esi + 0x108]",
+        "0041a715 mov ecx, dword ptr [edi + 4]",
+        "0041a718 add esi, 0x104",
+        "0041a71e lea eax, [esp + 0x34]",
+        "0041a722 push eax",
+        "0041a723 push ecx",
+        "0041a724 push edi",
+        "0041a725 mov ecx, esi",
+        "0041a727 call 0x40cce0",
+        "0041a72c push 1",
+        "0041a72e mov ecx, esi",
+        "0041a730 mov ebx, eax",
+        "0041a732 call 0x410f50",
+        "0041a737 mov dword ptr [edi + 4], ebx",
+        "0041a73a mov edx, dword ptr [ebx + 4]",
+        "0041a73d pop edi",
+        "0041a73e mov dword ptr [edx], ebx",
+        "0041a740 pop ebx",
+        "0041a741 mov ecx, dword ptr [esp + 8]",
+        "0041a745 pop esi",
+        "0041a746 mov dword ptr fs:[0], ecx",
+        "0041a74d add esp, 0x10",
+        "0041a750 ret 0x18"
+      ]
+    },
+    {
+      "label": "number constructor argument mapping",
+      "va": "0x43535e",
+      "end_va": "0x4353a0",
+      "hex": "8a44242c668b5424348a4c24308b6c2424888685000000668b4424386689868a0000000fb644243c83f808668996880000008a542428888e86000000889684000000",
+      "sha256": "8d1b0d956e0533d019de1a13c5ace9ce41db2ee24fc062360c96243010ebd61f",
+      "instructions": [
+        "0043535e mov al, byte ptr [esp + 0x2c]",
+        "00435362 mov dx, word ptr [esp + 0x34]",
+        "00435367 mov cl, byte ptr [esp + 0x30]",
+        "0043536b mov ebp, dword ptr [esp + 0x24]",
+        "0043536f mov byte ptr [esi + 0x85], al",
+        "00435375 mov ax, word ptr [esp + 0x38]",
+        "0043537a mov word ptr [esi + 0x8a], ax",
+        "00435381 movzx eax, byte ptr [esp + 0x3c]",
+        "00435386 cmp eax, 8",
+        "00435389 mov word ptr [esi + 0x88], dx",
+        "00435390 mov dl, byte ptr [esp + 0x28]",
+        "00435394 mov byte ptr [esi + 0x86], cl",
+        "0043539a mov byte ptr [esi + 0x84], dl"
+      ]
+    },
+    {
+      "label": "zero value number skips hit state",
+      "va": "0x4355b0",
+      "end_va": "0x435654",
+      "hex": "8a86860000003c010f859600000066399e88000000750d66399e8a0000000f848000000066ff46420fb68e95000000668b4642663bc10f8cd30200008a86840000003c03b205750e8b8e8000000038918800000075393c0275238b8e8000000038918800000074158b016a04ff502866895e42c6869c000000015e5bc33c0175158b8e8000000038918800000074078b116a04ff522866895e42c6869c000000015e5bc3",
+      "sha256": "c55fcf101bfb9e2d6528692a92384a70605020cedc41ebced1b4ddab34fedbe9",
+      "instructions": [
+        "004355b0 mov al, byte ptr [esi + 0x86]",
+        "004355b6 cmp al, 1",
+        "004355b8 jne 0x435654",
+        "004355be cmp word ptr [esi + 0x88], bx",
+        "004355c5 jne 0x4355d4",
+        "004355c7 cmp word ptr [esi + 0x8a], bx",
+        "004355ce je 0x435654",
+        "004355d4 inc word ptr [esi + 0x42]",
+        "004355d8 movzx ecx, byte ptr [esi + 0x95]",
+        "004355df mov ax, word ptr [esi + 0x42]",
+        "004355e3 cmp ax, cx",
+        "004355e6 jl 0x4358bf",
+        "004355ec mov al, byte ptr [esi + 0x84]",
+        "004355f2 cmp al, 3",
+        "004355f4 mov dl, 5",
+        "004355f6 jne 0x435606",
+        "004355f8 mov ecx, dword ptr [esi + 0x80]",
+        "004355fe cmp byte ptr [ecx + 0x88], dl",
+        "00435604 jne 0x43563f",
+        "00435606 cmp al, 2",
+        "00435608 jne 0x43562d",
+        "0043560a mov ecx, dword ptr [esi + 0x80]",
+        "00435610 cmp byte ptr [ecx + 0x88], dl",
+        "00435616 je 0x43562d",
+        "00435618 mov eax, dword ptr [ecx]",
+        "0043561a push 4",
+        "0043561c call dword ptr [eax + 0x28]",
+        "0043561f mov word ptr [esi + 0x42], bx",
+        "00435623 mov byte ptr [esi + 0x9c], 1",
+        "0043562a pop esi",
+        "0043562b pop ebx",
+        "0043562c ret ",
+        "0043562d cmp al, 1",
+        "0043562f jne 0x435646",
+        "00435631 mov ecx, dword ptr [esi + 0x80]",
+        "00435637 cmp byte ptr [ecx + 0x88], dl",
+        "0043563d je 0x435646",
+        "0043563f mov edx, dword ptr [ecx]",
+        "00435641 push 4",
+        "00435643 call dword ptr [edx + 0x28]",
+        "00435646 mov word ptr [esi + 0x42], bx",
+        "0043564a mov byte ptr [esi + 0x9c], 1",
+        "00435651 pop esi",
+        "00435652 pop ebx",
+        "00435653 ret "
+      ]
+    },
+    {
+      "label": "zero result1 number marks done",
+      "va": "0x435654",
+      "end_va": "0x43568e",
+      "hex": "3ac3751566895e42c6869c00000005c746500000803f5e5bc33c04751566895e42c6869c00000006c746500000803f5e5bc33c050f85f9000000",
+      "sha256": "10f098e852c108de4f4d03de56bb4a070f996c4ab21c96dbb59d1b0669cdb0a0",
+      "instructions": [
+        "00435654 cmp al, bl",
+        "00435656 jne 0x43566d",
+        "00435658 mov word ptr [esi + 0x42], bx",
+        "0043565c mov byte ptr [esi + 0x9c], 5",
+        "00435663 mov dword ptr [esi + 0x50], 0x3f800000",
+        "0043566a pop esi",
+        "0043566b pop ebx",
+        "0043566c ret ",
+        "0043566d cmp al, 4",
+        "0043566f jne 0x435686",
+        "00435671 mov word ptr [esi + 0x42], bx",
+        "00435675 mov byte ptr [esi + 0x9c], 6",
+        "0043567c mov dword ptr [esi + 0x50], 0x3f800000",
+        "00435683 pop esi",
+        "00435684 pop ebx",
+        "00435685 ret ",
+        "00435686 cmp al, 5",
+        "00435688 jne 0x435787"
+      ]
+    },
+    {
+      "label": "number render state gate",
+      "va": "0x435917",
+      "end_va": "0x435927",
+      "hex": "8a859c0000003c0253560f856d020000",
+      "sha256": "80284fae31672e8e25b78433a85825eccc850a6fe5ef032981ad43e449fa2010",
+      "instructions": [
+        "00435917 mov al, byte ptr [ebp + 0x9c]",
+        "0043591d cmp al, 2",
+        "0043591f push ebx",
+        "00435920 push esi",
+        "00435921 jne 0x435b94"
+      ]
+    },
+    {
+      "label": "number nonnumeric render state gates",
+      "va": "0x435b94",
+      "end_va": "0x435bd5",
+      "hex": "3c0574103c04740c3c0374083c0674043c07752d8b492885c974260fbf553e8b45208b580c8b7008520fbf55406a00528b55342bd3528b55302bd652e89b5c0200",
+      "sha256": "8e260ca478aeb41bbeb6450e2f19c76938db20b812404c2122f65e564d16e233",
+      "instructions": [
+        "00435b94 cmp al, 5",
+        "00435b96 je 0x435ba8",
+        "00435b98 cmp al, 4",
+        "00435b9a je 0x435ba8",
+        "00435b9c cmp al, 3",
+        "00435b9e je 0x435ba8",
+        "00435ba0 cmp al, 6",
+        "00435ba2 je 0x435ba8",
+        "00435ba4 cmp al, 7",
+        "00435ba6 jne 0x435bd5",
+        "00435ba8 mov ecx, dword ptr [ecx + 0x28]",
+        "00435bab test ecx, ecx",
+        "00435bad je 0x435bd5",
+        "00435baf movsx edx, word ptr [ebp + 0x3e]",
+        "00435bb3 mov eax, dword ptr [ebp + 0x20]",
+        "00435bb6 mov ebx, dword ptr [eax + 0xc]",
+        "00435bb9 mov esi, dword ptr [eax + 8]",
+        "00435bbc push edx",
+        "00435bbd movsx edx, word ptr [ebp + 0x40]",
+        "00435bc1 push 0",
+        "00435bc3 push edx",
+        "00435bc4 mov edx, dword ptr [ebp + 0x34]",
+        "00435bc7 sub edx, ebx",
+        "00435bc9 push edx",
+        "00435bca mov edx, dword ptr [ebp + 0x30]",
+        "00435bcd sub edx, esi",
+        "00435bcf push edx",
+        "00435bd0 call 0x45b870"
+      ]
+    },
+    {
+      "label": "own45 state writes start",
+      "va": "0x40d594",
+      "end_va": "0x40d5e7",
+      "hex": "66392d648954000f85d700000084c00f84e10000008a4c24130fb6c06bc01c84c90f858e0000008a885869890084c97506fe05d86c89000fb6cbc680586989000189885c698900c681ce17890001e9a3000000",
+      "sha256": "0da1aae0542b201007ab9c0b8dc27e4c6401e0b53df0a7d918ca0c49c6b3440c",
+      "instructions": [
+        "0040d594 cmp word ptr [0x548964], bp",
+        "0040d59b jne 0x40d678",
+        "0040d5a1 test al, al",
+        "0040d5a3 je 0x40d68a",
+        "0040d5a9 mov cl, byte ptr [esp + 0x13]",
+        "0040d5ad movzx eax, al",
+        "0040d5b0 imul eax, eax, 0x1c",
+        "0040d5b3 test cl, cl",
+        "0040d5b5 jne 0x40d649",
+        "0040d5bb mov cl, byte ptr [eax + 0x896958]",
+        "0040d5c1 test cl, cl",
+        "0040d5c3 jne 0x40d5cb",
+        "0040d5c5 inc byte ptr [0x896cd8]",
+        "0040d5cb movzx ecx, bl",
+        "0040d5ce mov byte ptr [eax + 0x896958], 1",
+        "0040d5d5 mov dword ptr [eax + 0x89695c], ecx",
+        "0040d5db mov byte ptr [ecx + 0x8917ce], 1",
+        "0040d5e2 jmp 0x40d68a"
+      ]
+    },
+    {
+      "label": "own45 state writes end",
+      "va": "0x40d649",
+      "end_va": "0x40d69c",
+      "hex": "fe0dd86c89000fb6cbc680586989000089885c698900c681ce17890000803dd86c890020761bc605d86c890000eb12807c241301750b8b4f100fb6c3c644015e00ff4c24140f85f0feffff5f5e5d5b83c40cc3",
+      "sha256": "886ed2e5ebea2d3ec8c913bb5eb9549d4326e94c536ab350b05d9ada4ae10bd4",
+      "instructions": [
+        "0040d649 dec byte ptr [0x896cd8]",
+        "0040d64f movzx ecx, bl",
+        "0040d652 mov byte ptr [eax + 0x896958], 0",
+        "0040d659 mov dword ptr [eax + 0x89695c], ecx",
+        "0040d65f mov byte ptr [ecx + 0x8917ce], 0",
+        "0040d666 cmp byte ptr [0x896cd8], 0x20",
+        "0040d66d jbe 0x40d68a",
+        "0040d66f mov byte ptr [0x896cd8], 0",
+        "0040d676 jmp 0x40d68a",
+        "0040d678 cmp byte ptr [esp + 0x13], 1",
+        "0040d67d jne 0x40d68a",
+        "0040d67f mov ecx, dword ptr [edi + 0x10]",
+        "0040d682 movzx eax, bl",
+        "0040d685 mov byte ptr [ecx + eax + 0x5e], 0",
+        "0040d68a dec dword ptr [esp + 0x14]",
+        "0040d68e jne 0x40d584",
+        "0040d694 pop edi",
+        "0040d695 pop esi",
+        "0040d696 pop ebp",
+        "0040d697 pop ebx",
+        "0040d698 add esp, 0xc",
+        "0040d69b ret "
+      ]
+    },
+    {
+      "label": "state status icon skill minus one",
+      "va": "0x46d770",
+      "end_va": "0x46d7f2",
+      "hex": "8b0d4c895400535556578b79286a006a016a00e838bafeff0fb7d80fb605d86c89000fafc383c005992bc2d1f8be000200002bf0bd5c6989008da42400000000807dfc01752c85ff74248a450084c0761d0fb6c048506a006a016a008bcfe8bddffeff506a0a568bcfe87299feff8d741e0583c51c81fddc6c89007cc35f5e5d5bc3",
+      "sha256": "704721b8f1679a4c9c3161ad35582484cc7bcf450c5545c702659f01e6f2bbe2",
+      "instructions": [
+        "0046d770 mov ecx, dword ptr [0x54894c]",
+        "0046d776 push ebx",
+        "0046d777 push ebp",
+        "0046d778 push esi",
+        "0046d779 push edi",
+        "0046d77a mov edi, dword ptr [ecx + 0x28]",
+        "0046d77d push 0",
+        "0046d77f push 1",
+        "0046d781 push 0",
+        "0046d783 call 0x4591c0",
+        "0046d788 movzx ebx, ax",
+        "0046d78b movzx eax, byte ptr [0x896cd8]",
+        "0046d792 imul eax, ebx",
+        "0046d795 add eax, 5",
+        "0046d798 cdq ",
+        "0046d799 sub eax, edx",
+        "0046d79b sar eax, 1",
+        "0046d79d mov esi, 0x200",
+        "0046d7a2 sub esi, eax",
+        "0046d7a4 mov ebp, 0x89695c",
+        "0046d7a9 lea esp, [esp]",
+        "0046d7b0 cmp byte ptr [ebp - 4], 1",
+        "0046d7b4 jne 0x46d7e2",
+        "0046d7b6 test edi, edi",
+        "0046d7b8 je 0x46d7de",
+        "0046d7ba mov al, byte ptr [ebp]",
+        "0046d7bd test al, al",
+        "0046d7bf jbe 0x46d7de",
+        "0046d7c1 movzx eax, al",
+        "0046d7c4 dec eax",
+        "0046d7c5 push eax",
+        "0046d7c6 push 0",
+        "0046d7c8 push 1",
+        "0046d7ca push 0",
+        "0046d7cc mov ecx, edi",
+        "0046d7ce call 0x45b790",
+        "0046d7d3 push eax",
+        "0046d7d4 push 0xa",
+        "0046d7d6 push esi",
+        "0046d7d7 mov ecx, edi",
+        "0046d7d9 call 0x457150",
+        "0046d7de lea esi, [esi + ebx + 5]",
+        "0046d7e2 add ebp, 0x1c",
+        "0046d7e5 cmp ebp, 0x896cdc",
+        "0046d7eb jl 0x46d7b0",
+        "0046d7ed pop edi",
+        "0046d7ee pop esi",
+        "0046d7ef pop ebp",
+        "0046d7f0 pop ebx",
+        "0046d7f1 ret "
+      ]
+    },
+    {
+      "label": "state icon resource type7",
+      "va": "0x424910",
+      "end_va": "0x42492c",
+      "hex": "6a075353b968669f01e8c26403008b0d4c8954006848895400894128",
+      "sha256": "48cd67a731362b030694fc62460c486f5b7b94b307e5acd6186e5b2c62b43763",
+      "instructions": [
+        "00424910 push 7",
+        "00424912 push ebx",
+        "00424913 push ebx",
+        "00424914 mov ecx, 0x19f6668",
+        "00424919 call 0x45ade0",
+        "0042491e mov ecx, dword ptr [0x54894c]",
+        "00424924 push 0x548948",
+        "00424929 mov dword ptr [ecx + 0x28], eax"
+      ]
+    },
+    {
+      "label": "marked empty records no writes",
+      "va": "0x4560ec",
+      "end_va": "0x456132",
+      "hex": "a038669f0169c9c409000033d28a7701896c242c03ce84c0b8020000008a178bea8b1540669f01896c24108d8c4a906c35000f849401000085ed0f8e17030000eb048b4c2434",
+      "sha256": "e52b930c4ac0db6b73e7beb07ebf9c654621d43414566bc6149d1c3544dcccae",
+      "instructions": [
+        "004560ec mov al, byte ptr [0x19f6638]",
+        "004560f1 imul ecx, ecx, 0x9c4",
+        "004560f7 xor edx, edx",
+        "004560f9 mov dh, byte ptr [edi + 1]",
+        "004560fc mov dword ptr [esp + 0x2c], ebp",
+        "00456100 add ecx, esi",
+        "00456102 test al, al",
+        "00456104 mov eax, 2",
+        "00456109 mov dl, byte ptr [edi]",
+        "0045610b mov ebp, edx",
+        "0045610d mov edx, dword ptr [0x19f6640]",
+        "00456113 mov dword ptr [esp + 0x10], ebp",
+        "00456117 lea ecx, [edx + ecx*2 + 0x356c90]",
+        "0045611e je 0x4562b8",
+        "00456124 test ebp, ebp",
+        "00456126 jle 0x456443",
+        "0045612c jmp 0x456132",
+        "0045612e mov ecx, dword ptr [esp + 0x34]"
+      ]
+    },
+    {
+      "label": "zero-value result1 number completion destination",
+      "va": "0x43577d",
+      "end_va": "0x43578e",
+      "hex": "3c237610889e9a000000c6869b00000001",
+      "sha256": "5d52ef481e32e592a06cb0fea366bb8b048866666a447361f730e47be7717b46",
+      "instructions": [
+        "0043577d cmp al, 0x23",
+        "0043577f jbe 0x435791",
+        "00435781 mov byte ptr [esi + 0x9a], bl",
+        "00435787 mov byte ptr [esi + 0x9b], 1"
+      ]
+    },
+    {
+      "name": "skill3 switch index",
+      "va": "0x41b029",
+      "hex": "0a",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "name": "case10 destination",
+      "va": "0x41b024",
+      "hex": "e7ae4100",
+      "sha256": "4bb2cf79bd8490e9a5a9e28c5b22db7f3fdd2f1aee0905b6050093b9902acac6"
+    }
+  ],
+  "actor": {
+    "type": 0,
+    "action": 3,
+    "direction": 0,
+    "step_ms": [
+      50,
+      25,
+      50,
+      25,
+      50,
+      25,
+      50,
+      25,
+      50,
+      25,
+      50,
+      25,
+      50,
+      25,
+      50,
+      25,
+      50,
+      25,
+      50,
+      25
+    ]
+  },
+  "sound": {
+    "id": 91,
+    "url": "0091.wav",
+    "sample_rate": 22050,
+    "sample_frames": 29805,
+    "channels": 2,
+    "sample_width": 2
+  },
+  "metadata": {
+    "resource": "ef270",
+    "attach": "self",
+    "draw_pass": 1,
+    "completion_ms": 1650,
+    "cleanup_ms": 1675,
+    "nominal_duration_ms": 1700,
+    "completion_frame": 0,
+    "empty_frames": [],
+    "actor_duration_ms": 750,
+    "recorded_pixels": 188844,
+    "overflow_possible_pixels": 0,
+    "bounds": [
+      -81,
+      -117,
+      79,
+      41
+    ],
+    "decoded_frame_sha256": [
+      "0ed7a7c8ed15a8844200f91e6888737594e0208cea224051b62d9de14be0b19b",
+      "cd5e1736e38e04296389e0f5ceb3609d2f14a2229d22657cfc10f1295ab17894",
+      "e0a42d37a253445a9857332099d29db88469dc3c817ae36da82a1c1a83e21370",
+      "df2bad26817ac8e75240829679a2f4cb2781ea756d3fa4d356cb65fc3a70d5c4",
+      "fce48f1ae9f89d12f4ec4689327a73f59efa5ec6b6a6c62dac12a5684edc91fd",
+      "1467b32d08aee5c437c16efbb0a520e241978393b53b80fa076257a20bd2a403",
+      "408b8e65fdd4f047ca82eb65e9c78b5c1a6481ef7ff333799acd0ea01d029591",
+      "ba2f2d0bfb63fa9cedd3e1ec948cf8d3fdc1cd7aede991dda782e8b88d450f4f",
+      "decfbb069c6dcafcb422bcf107105e2b981d8551cfeb5a70b4b0240c5aece422",
+      "e5cfb201cd12a7751ff2522f8cf16aa1690c252da97aa1bea93e4d8fa493d3e2",
+      "d1777f7b8e1fbd3cb6c9d744151b0aaa2ad2831af75d11cb578585dfcb1aa331",
+      "a11c4c4cdcbb25ca7778587922fc7717c186fda624eb6b2d1f5dabd459751203",
+      "729fdafba8a49bc1ba48178507a86a257e087cabc6f94a18b83b387957e676ea",
+      "beefd4fc1ef5dd33e8ceafae0fae3f6fcbca9a8fc0afb3b69652122850bb59a7",
+      "a24ec9f582cb8d0220932138af2d5b985db41d5251cf59ea2bcafb8ce211068a",
+      "522f39ead02e4f337f0bcd03dc6db3cc3eec64eb990e61b5725d75b37b244293",
+      "31eb64668e030c8abdc65f30476b2381b62cc6824ddab2586e23f7dd90cf7f8f"
+    ],
+    "state_lifetime": "authoritative45/66; never loop or replay this cast from active state",
+    "evidence": "docs/tasks/T842-counter-presentation.md",
+    "limitations": [
+      "Static original evidence; Windows playback unmeasured",
+      "RGB565 only; browser and real cast validation remain root work",
+      "Self result1 cast presentation; nonzero value numbers not exported"
+    ]
+  },
+  "outputs": {
+    "counter-assets.js": "4032a35206c43473a0b7bb9426d7694fc40b8135808f1fc19a0f6fab1cd32894",
+    "0091.wav": "a0e406217a6262ea9742c0399ce480fc2f9b4bc14a2b70a2e2d54821f14b75b7"
+  },
+  "limits": [
+    "Static source and offline tests only; no original Windows or live playback",
+    "Skill3 level5 self success only; lower levels and skill7 excluded",
+    "Nonzero result value numbers and actual combat retaliation excluded"
+  ]
+}
