@@ -11,9 +11,9 @@ from map_region_assets import (CIPHER_SHA256, SCT_SHA256, SCT_PLAIN_SHA256,
                                REGION_FIELDS, decode_static_sct, require, sha)
 
 PROFILE = 'registered-map-regions-static-label-v1'
-MAP_IDS = ('057', '111', '112', '130', '003', '017', '059', '023')
+MAP_IDS = ('057', '111', '112', '130', '003', '017', '059', '023', '113')
 MANIFEST = Path(__file__).with_name('map-registered-regions.json')
-MANIFEST_SHA256 = 'd50c9836ab5a168cab26bcb8a771b119ba201f04287cc25abebcc1e726c3fe0d'
+MANIFEST_SHA256 = '78df501bd827d9c975986758ab93d2ef84609f37b7fcb7445dc3839eaf7d8a17'
 
 
 def validate_profile(profile, *, map_id=None, ina_profile=None, reference_profile=None):

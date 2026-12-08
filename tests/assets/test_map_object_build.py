@@ -23,7 +23,7 @@ EXPECTED={
 
 class MapObjectBuildTest(unittest.TestCase):
  def test_ordinary_four_maps_unchanged(self):
-  self.assertEqual(set(MAPS),set(EXPECTED) | {'003', '017', '023', '059'})
+  self.assertEqual(set(MAPS),set(EXPECTED) | {'003', '017', '023', '059', '113'})
   for mid,(world_hash,atlas_hash) in EXPECTED.items():
    with self.subTest(map=mid),contextlib.redirect_stdout(io.StringIO()):build(mid,output_dir=OUT/'current')
    folder=OUT/'current' if mid=='057' else OUT/'current/maps'/mid
@@ -40,6 +40,6 @@ class MapObjectBuildTest(unittest.TestCase):
      seen.add(t['source']);self.assertNotIn('sx',t);self.assertNotIn('sy',t)
      if t['source']=='ob902.an':self.assertEqual((t['w'],t['h'],t['sparse_frame']['pixels']),(0,0,[]))
   self.assertEqual(seen,{'ob881.an','ob900.an','ob901.an','ob902.an'})
-  self.assertEqual(set(MAPS),set(EXPECTED) | {'003', '017', '023', '059'})
+  self.assertEqual(set(MAPS),set(EXPECTED) | {'003', '017', '023', '059', '113'})
 
 if __name__=='__main__':unittest.main()
