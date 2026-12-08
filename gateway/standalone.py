@@ -36,6 +36,7 @@ from pet_snapshot import PetSnapshot
 from owner_pet_session import OwnerPetSession
 from pet_pocket_move_session import PetPocketMoveSession
 from pet_revive_session import pet_revive_capabilities
+from pet_synthesis_session import PetSynthesisSession,pet_synthesis_capabilities
 from pet_revive_scroll_session import PetReviveScrollSession
 from pet_revive_price import quote as pet_revive_price
 from quest_session import QuestSession
@@ -56,7 +57,7 @@ from storage_pet_session import StoragePetSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,SelfEvasionSession,Bridge):
+class StandaloneBridge(PetSynthesisSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,SelfEvasionSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -72,7 +73,7 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
   self.pet_snapshot=PetSnapshot();self.skill_change_resync=False;self.init_skill_session();self.init_skill_effects();self.init_owner_pet_session()
   self.init_quest_session();self.init_map_collision();self.init_storage_session()
   self.init_starter_snapshot_adapter();self.starter_snapshot_error=None
-  self.gold_context=None;self.init_shop_session();self.init_shop_purchase();self.init_pet_summon_session();self.init_pet_revive_session()
+  self.gold_context=None;self.init_shop_session();self.init_shop_purchase();self.init_pet_summon_session();self.init_pet_revive_session();self.init_pet_synthesis_session()
   self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
   self.init_starter_reward_session(RUNTIME/'starter-reward-journal.json',directory=RUNTIME/'starter-reward-characters')
   self.epoch=max(self.epoch,self.starter_reward_epoch_high_water)
@@ -97,7 +98,7 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
    self.emit('starter_snapshot_unavailable',reason=self.starter_snapshot_error,opcode=body[0])
  def check_shop_idle(self):
   # Historical shop gate is shared by all mutually exclusive asset/actions.
-  super().check_shop_idle();self.check_pet_summon_idle();self.check_pet_revive_idle();self.check_starter_reward_idle();self.check_storage_idle()
+  super().check_shop_idle();self.check_pet_summon_idle();self.check_pet_revive_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle();self.check_storage_idle()
  def _storage_policy(self,resource,mapid):
   # T461 observed deployment + T459 original native type3 menu. Runtime still
   # requires the actual current kind5 object and the server's acceptance.
@@ -139,15 +140,17 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
  def check_storage_shared_idle(self):
   # Skip only our own storage lock; check all other shared owners, including
   # movement, at preparation AND the real Connection write guard.
-  super().check_shop_idle();self.check_skill_idle();self.check_pet_summon_idle();self.check_pet_revive_idle();self.check_starter_reward_idle()
+  super().check_shop_idle();self.check_skill_idle();self.check_pet_summon_idle();self.check_pet_revive_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle()
   if (not self.world or self.pending is not None or self.world['combat']['target']
       or self.inventory_intent is not None or self.world['pickup_pending']
       or self.dialog_session.pending is not None or self.dialog_session.uncertain):
    raise ValueError('请先等待移动、战斗及其他操作结束')
  def _pet_summon_other_idle(self):
-  super()._pet_summon_other_idle();self.check_pet_revive_idle();self.check_starter_reward_idle();self.check_storage_idle()
+  super()._pet_summon_other_idle();self.check_pet_revive_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle();self.check_storage_idle()
+ def _starter_reward_other_idle(self):
+  super()._starter_reward_other_idle();self.check_pet_synthesis_idle()
  def _pet_revive_other_idle(self):
-  super()._pet_revive_other_idle();self.check_starter_reward_idle();self.check_storage_idle()
+  super()._pet_revive_other_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle();self.check_storage_idle()
  def _evasion_profile(self):
   return evasion_profile()
  def _skill_learning_profile(self,skill):
@@ -171,11 +174,20 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
  def _pet_revive_quote(self,level,tax):
   return pet_revive_price(level,tax)
  def invalidate_shop_npc(self,key):
-  super().invalidate_shop_npc(key);self.invalidate_pet_revive_npc(key)
+  super().invalidate_shop_npc(key);self.invalidate_pet_revive_npc(key);self.invalidate_pet_synthesis_npc(key)
  def observe_npc_service(self,body,t):
   sale_pending=self.shop_sale_session['pending'] is not None
-  if sum((sale_pending,self.pet_revive_flow.pending is not None,self.shop_session.pending is not None))>1:
+  if sum((sale_pending,self.pet_synthesis_flow.pending is not None,self.pet_revive_flow.pending is not None,self.shop_session.pending is not None))>1:
    raise ValueError("Conflicting pending NPC services")
+  if self.pet_synthesis_flow.pending is not None:
+   if self.pet_synthesis_flow.pending['kind']=='open':
+    result=self.observe_pet_synthesis(body,t)
+    if result is not None and self.capture_packets:
+     with (RUNTIME/'transition-packets.ndjson').open('a')as f:
+      f.write(json.dumps({'epoch':self.epoch,'received_ms':t,'data':body.hex()})+'\n')
+    return result
+   self._recover_pet_synthesis(self._pet_synthesis_context,self.pet_synthesis_flow.pending['request_id'])
+   return
   if len(body)>2 and body[2]==1:
    result=self.receive_shop_sale_offer(body)
    if result is not None and self.capture_packets:
@@ -218,7 +230,7 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
    operation=self.inventory_intent
    if operation is not None and self.inventory_requests.get(getattr(operation,'request_id',None),{}).get('status')=='pending':self.finish_inventory('unconfirmed')
    self.init_ordinary_pickup()
-   self.invalidate_shop_purchase();self.invalidate_shop_phase();self.invalidate_pet_revive_phase()
+   self.invalidate_shop_purchase();self.invalidate_shop_phase();self.invalidate_pet_revive_phase();self.invalidate_pet_synthesis_phase()
    self.gold_context=None
    self.invalidate_skill()
    self.invalidate_skill_effects()
@@ -247,7 +259,7 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
    'latest':list(self.latest.values()),'bridge_ms':now(),'map':self.world['map']if self.world else None,
    'delay_ms':self.delay_ms,'pending':self.pending,'metrics':self.metrics[-40:],
    'last_event_id':self.serial,'dropped_old_updates':self.dropped_old_updates,
-   'transition':self.transition,'transitions':self.transitions,'dialog':self.dialog,'npc_session':self.dialog_session.view(),'npc_capabilities':capabilities(),'shop_session':self.shop_session.view(),'shop_capabilities':shop_capabilities(),'pet_revive_service':self.pet_revive_service_view(),'pet_revive_operation':self.pet_revive_operation_view(),'pet_revive_operations':self.pet_revive_operations_view(),'pet_revive_scroll_operation':self.pet_revive_scroll_operation_view(),'pet_revive_scroll_operations':self.pet_revive_scroll_operations_view(),'pet_revive_capabilities':pet_revive_capabilities(single_revive=True),'packet_counts':self.packet_counts,
+   'transition':self.transition,'transitions':self.transitions,'dialog':self.dialog,'npc_session':self.dialog_session.view(),'npc_capabilities':capabilities(),'shop_session':self.shop_session.view(),'shop_capabilities':shop_capabilities(),'pet_synthesis_service':self.pet_synthesis_service_view(),'pet_synthesis_capabilities':pet_synthesis_capabilities(),'pet_revive_service':self.pet_revive_service_view(),'pet_revive_operation':self.pet_revive_operation_view(),'pet_revive_operations':self.pet_revive_operations_view(),'pet_revive_scroll_operation':self.pet_revive_scroll_operation_view(),'pet_revive_scroll_operations':self.pet_revive_scroll_operations_view(),'pet_revive_capabilities':pet_revive_capabilities(single_revive=True),'packet_counts':self.packet_counts,
    'transport':{'last_close':copy.deepcopy(self.last_connection_close),'manager_login_result':getattr(self.client,'manager_login_result',None),'zone_port':getattr(self.client,'zone_port',None),'zone_connections':getattr(self.client,'zone_connections',0),'handoffs':getattr(self.client,'handoffs',[])}}
  def trace(self,direction,role,opcode,size):
   # No packet contents, session IDs, passwords, or tickets in logs/API.
@@ -343,7 +355,7 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
   parsed_gold=gold_update(b) if b[0]==0xbe else None
   self.skill_rx_seq+=1
   # Non-authentication fixtures for reproducible map/visibility parser checks.
-  if self.capture_packets and b[0] in (0x53,0x66,0x67,0x8e,0x8f,0xa4,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x77,0x7b,0x7c,0x85,0x86,0x87,0x8a,0x8b,0x91,0xb6,0xb8,0xbc,0xbd,0xbe,0xf8):
+  if self.capture_packets and b[0] in (0x53,0x66,0x67,0x8e,0x8f,0xa4,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x77,0x7b,0x7c,0x85,0x86,0x87,0x8a,0x8b,0x91,0xb6,0xb8,0xbc,0xbd,0xbe,0xc2,0xf8):
    with (RUNTIME/'transition-packets.ndjson').open('a')as f:
     f.write(json.dumps({'epoch':self.epoch,'received_ms':t,'data':b.hex()})+'\n')
   if b[0] in (0xb0,0xb1):
@@ -427,7 +439,7 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
    self.reset_skill_entry();self.reset_skill_effect_entry();self.reset_shop_entry();self.reset_shop_purchase_entry();self.reset_storage_entry()
    p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0,'position_valid':True}}
    self.motion_proof=True;self.motion_seen_targets={tuple(p['cell'])};self.motion_refresh=None;self.motion_attack_tainted=False
-   self.reset_owner_pet_entry();self.reset_pet_summon_entry();self.reset_quest_entry();self.reset_pet_revive_entry()
+   self.reset_owner_pet_entry();self.reset_pet_summon_entry();self.reset_quest_entry();self.reset_pet_revive_entry();self.reset_pet_synthesis_entry()
    self.emit('entry',map=self.world['map'],cell=p['cell'],budget=p['budget'],entity_id=p['entity_id'],server_tick=self.world['clock']['server_tick'])
    self.emit('gold',gold=p['gold'],received_ms=t)
   elif op==0xf8 and self.world:
@@ -463,7 +475,7 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
     self.finish_inventory('unconfirmed');self.reconcile_inventory()
   elif op in (0x6a,0x6b,0x6c) and self.world:
    e=parsed_entity if op in (0x6a,0x6b) else entity_entry(b);e['received_ms']=t;previous=self.world['entities'].get(e['key'])
-   if e['kind']==5 and previous:self.invalidate_pet_revive_npc(e['key']);self.invalidate_storage_npc(e['key'])
+   if e['kind']==5 and previous:self.invalidate_pet_revive_npc(e['key']);self.invalidate_pet_synthesis_npc(e['key']);self.invalidate_storage_npc(e['key'])
    if e['kind']==5 and previous and previous['resource']!=e['resource']:self.invalidate_npc(e['key']);self.invalidate_shop_npc(e['key'])
    if op==0x6a:self.observe_map_collision(b,e)
    self.world['entity_generation']=self.world.get('entity_generation',0)+1
@@ -473,7 +485,7 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
    self.emit('entity',entity=dict(e))
   elif op==0x78 and self.world:
    motion=entity_motion(b);e=self.world['entities'].get(motion['key'])
-   if e and e['kind']==5:self.invalidate_pet_revive_npc(e['key'])
+   if e and e['kind']==5:self.invalidate_pet_revive_npc(e['key']);self.invalidate_pet_synthesis_npc(e['key'])
    if e:e.update(motion,received_ms=t);self.remember_npc_block(e);self.emit('entity',entity=dict(e))
   elif op==0x6e and self.world:
    if len(b)!=11:raise ValueError('Invalid entity state length')
@@ -484,7 +496,7 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
     self.world['player']['status']=b[3]
     if b[3]==1:self.world['player']['hp']=0
    if e:
-    if e['kind']==5:self.invalidate_pet_revive_npc(e['key'])
+    if e['kind']==5:self.invalidate_pet_revive_npc(e['key']);self.invalidate_pet_synthesis_npc(e['key'])
     e.update(status=b[3],cell=list(b[4:6]),target=list(b[4:6]),received_ms=t)
     self.remember_npc_block(e)
     if b[3]==1:e['hp']=0
@@ -597,6 +609,7 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
   elif op==0xf3 and self.world:
    message=system_message(b)
    self.emit('system_message',**message,message=f"服务器系统提示 {message['message_id']}"+(f"（参数 {message['args']}）" if message['args'] else '')+'；操作结果仍以服务器同步为准。')
+  elif op==0xc2:self.observe_pet_synthesis(b,t)
   elif op==0x9c and self.world:self.observe_npc_service(b,t)
   elif op==0x52 and self.world:self.observe_shop_notice(b,t)
   elif op==0xa7 and self.world:
@@ -650,7 +663,7 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
    if scroll_before is not None and scroll_own and scroll_before[0] is self.world and scroll_before[1] is self.owner_pet_context:
     self.observe_pet_revive_scroll(b,scroll_before[2],self.owner_pets,scroll_before[4],self.world['player'].get('gold'),inventory_before=scroll_before[3],inventory_after=self.world['inventory'])
    self.check_pet_revive_scroll_continuity()
-   self.check_pet_revive_payment_continuity()
+   self.check_pet_revive_payment_continuity();self.check_pet_synthesis_continuity()
    self.record_starter_snapshot(b)
    self.observe_starter_reward_packet(b)
    if self.starter_snapshot_error is None:self.compare_starter_reward_entry()
@@ -982,6 +995,7 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
    await self.logout(selection_guard=obj);return {'offline':True,'epoch':self.epoch}
   if path=='/api/pets/revive/scroll':return await self.revive_pet_with_scroll(obj)
   if path=='/api/pets/revive/one':return await self.revive_one_pet(obj)
+  if path in ('/api/pets/synthesis/open','/api/pets/synthesis/query','/api/pets/synthesis/close'):return await self.pet_synthesis_action(path,obj)
   if path in ('/api/pets/revive/open','/api/pets/revive/close'):return await self.pet_revive_action(path,obj)
   if path=='/api/pets/summon':return await self.summon_pet(obj)
   if path=='/api/pets/recall':return await self.recall_pet(obj)
