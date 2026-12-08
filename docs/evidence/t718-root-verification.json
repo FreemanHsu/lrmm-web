@@ -1,0 +1,20 @@
+{
+  "task": "T718 root review",
+  "status": "finite_original_timing_interpretation_accepted",
+  "report_sha256": "1ba326a2bd55589fb5dbdc6592a08d830f7d4c5583745a3f63dbc55124c25568",
+  "source_server_sha256": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+  "windows_verified": 9,
+  "window_bytes": 956,
+  "type2_static_rows_verified": 6,
+  "type1_evidence_reused": "T035/T037 equipment-basic fixed rows",
+  "actual_report_unchanged_failed": true,
+  "actual68_interval_seconds": 3.130473083,
+  "interpretation": "Six pocket type2 durations -3; three equipped type1 durations -1 fit their distinct original time bases. All non-duration inventory fields identical.",
+  "limits": [
+    "Not current SQL/config query",
+    "No exact server time or SQL timing proof",
+    "No generic duration tolerance or ignored fields",
+    "No new game operation"
+  ],
+  "parent_evidence": "t716-root-verification.json"
+}

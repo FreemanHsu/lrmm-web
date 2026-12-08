@@ -1,0 +1,22 @@
+{
+  "task": "T712",
+  "original_commit": "efb1113f62076e497c6ddd282672ce5c6ba554a4",
+  "integrated_commit": "4cad1be285656f36e616883fdb36e7a85a3bb237",
+  "root_acceptance": "cf75321 integration + t714-default-01 + t716 actual02 confirmed; duration review separate",
+  "binary_patch_exact": true,
+  "binary_patch_sha256": "10641acfca2b3306b698802acbe654f0b78813039f19a0c2d3fa3d89bfd978ac",
+  "stopped": true,
+  "pre_remove_status": "clean including ignored; no unique var",
+  "bundle": "var/milestone-archives/t712/accepted-task-branch.bundle",
+  "bundle_sha256": "b80fd6b1868e753990ebcc75e88a3a9878cf63fbcb7b2e5f9bcf5dfa2ce48247",
+  "bundle_verified": true,
+  "worktree_removed": "/Users/jun/.codex/worktrees/t712/lrmm-web",
+  "branch_removed": "codex/t712-pet-heal-session",
+  "attachment_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client",
+    "T718/T719 read-only reports; no worktrees"
+  ],
+  "limits": "Finite session/UI acceptance; not complete skill system or all persistence"
+}

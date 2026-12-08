@@ -651,8 +651,10 @@ T692白名单1/2/3/7、对应原等级24组，root可信当前配置provider以(
 
 root QuickbarIntegration负责来源与公共选择接口，SelfEvasionUI.select/SkillPanel.selectSelf/GameplayUI.selectInventory保持旧意图归属，所有快捷选择零POST。目标确认/经济结果仍走已有权威操作锁/去重/恢复，不能用DOM事件序列或快捷键绕过守卫。Tab只在游戏画布/body/快捷格作用域翻页，输入/IME/修饰/repeat/已消费与Shift+Tab保留浏览器焦点。
 
-## T709–T714 指定自有出战宠治愈（已接线，待实服）
+## T709–T716 指定自有出战宠治愈（已接线，局部实服）
 
 固定角色6lv5→slot0..2存活自有出战宠；`/api/skill/heal-pet`仅{epoch,request_id,expected:{skill:6,level:5,mp,hp,max_hp},target:{slot,generation,resource}}。private98只在当前GameClient构造，协议targetID为主人entity、targetKind为出战槽，HTTP不给身份。当前T713已核70MP/8格/4000ms及关系2目标mask；可信pet_heal_capability为{skill:6,level:5,target:'own_active_pet',mp_cost:70,max_distance:8,cooldown_ms:4000}，不授予未知资源条件。
 
 PetHeal三证分离：仅主人MP绝对值恰好前像−70、当前指定generation宠物HP BD/BC、匹配caster3/slot/owner/skill6的99(1)。共享RX水位及epoch/client/world/zone/owner_context/entry代际，目标移除/替换/死亡先失效，67/新快照不倒填ACK。与原技能共享一pending/ID/冷却/业务锁；unknown/部分结果只权威恢复不重发。UI不公开私有owner_context；绑定epoch/stream/world/map/player.entity_id和目标slot/generation/resource，不能用world.entity_generation代替入图token。原自疗仍独立受原既有规则保护。
+
+T716实际固定6lv5→自有slot1/2035满HP样本，BD01HP、BD03MP−70、99(1)三证；正常界面与完成后恢复不重放已观察。该真实证据不开放其它等级/目标，也不替代未知拒绝、未决恢复或原目标特效。原脚本对九条计时时效严格相等导致failed保留，时效需按原不同type/时间基准解释；不在产品中预测删除或自行改余时。
