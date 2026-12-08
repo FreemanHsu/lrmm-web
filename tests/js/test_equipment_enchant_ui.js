@@ -130,4 +130,63 @@ test('contradictory random results retain strict conflict and recovered history'
   const s=randomState();s.epoch=4;s.world.inventory_previous={original_epoch:3,prior_session:true,operation:conflict};x.live.epoch=4;x.live.generation=2;x.ui.sync(s);assert.equal(x.ui.previous.operation.status,'conflict');assert.match(x.node('status').textContent,/上次附加属性/);assert.equal(x.calls.length,1);
  }
 });
+const upgradeProfile=()=>({profile_id:'ordinary-option-upgrade-319-v1',material_item:319,target_items:[201],quantity:1,option:1,option_level:2,random:true});
+const upgradeState=()=>{const s=randomState();s.enchant_capabilities.profiles.push(upgradeProfile());s.world.inventory.pocket[4]=item(319,4,2);s.world.inventory.pocket[5]={...item(201,5),option:1,option_level:1};return s};
+const upgradeBody=()=>({request_id:'upgrade-saved',material_slot:4,expected_material:item(319,4,2),target_slot:5,expected_target:{...item(201,5),option:1,option_level:1}});
+function upgradeReceipt(body,code=1,status='confirmed'){
+ const o=receipt(body,status);o.profile_id=upgradeProfile().profile_id;o.expected_after.target={...o.target,option:1,option_level:2};
+ o.observed.result=code===null?null:{result:code,target_slot:code===1?body.target_slot:null};
+ if(code===2)o.expected_after.target=copy(o.target);if(code===3)o.expected_after.target=null;if(code===4)o.expected_after.target={...o.target,option:0,option_level:0};return o;
+}
+test('three exact ordered capabilities coexist; old snapshots never enable upgrade',()=>{
+ const x=setup(upgradeState());for(const id of [875,311,319])assert.equal(x.ui.getProfile(id).material_item,id);
+ const detached=x.ui.getProfile(319);detached.target_items.push(5910);assert.deepEqual(copy(x.ui.getProfile(319)),upgradeProfile());
+ for(const keep of [0,2]){const s=upgradeState();if(keep)s.enchant_capabilities.profiles.length=keep;else delete s.enchant_capabilities;const y=setup(s);assert.equal(y.ui.getProfile(875).material_item,875);assert.equal(!!y.ui.getProfile(311),keep===2);assert.equal(y.ui.getProfile(319),null);assert.equal(y.ui.selectMaterial(4),false);assert.ok(y.select(3,1));if(keep)assert.ok(y.select(0,2));assert.equal(y.node('material').children.some(n=>n.value==='4'),false)}
+ const edits=[s=>s.enchant_capabilities.extra=0,s=>s.enchant_capabilities.profiles.reverse(),s=>s.enchant_capabilities.profiles.splice(1,1),s=>s.enchant_capabilities.profiles.push(upgradeProfile()),s=>s.enchant_capabilities.profiles[2].target_items.push(5910),s=>s.enchant_capabilities.profiles[2].target_items=[5910],s=>s.enchant_capabilities.profiles[2].target_items=new Array(1),s=>s.enchant_capabilities.profiles[2].extra=0,s=>s.enchant_capabilities.profiles[2].random=false,s=>s.enchant_capabilities.profiles[2].material_item='319',s=>s.enchant_capabilities.profiles[2].option_level=1,s=>s.enchant_capabilities.profiles[2].quantity=2,s=>s.enchant_capabilities.profiles[2].option=2,s=>s.enchant_capabilities.profiles[2].profile_id='other',...Object.keys(upgradeProfile()).map(k=>s=>delete s.enchant_capabilities.profiles[2][k])];
+ for(const edit of edits){const s=upgradeState();edit(s);const y=setup(s);assert.equal(y.ui.getProfile(319),null);assert.equal(y.ui.selectMaterial(4),false);assert.ok(y.select(3,1))}
+ const y=setup(upgradeState());delete y.ui.capabilities.profiles[1];assert.equal(y.ui.getProfile(319),null);
+});
+test('upgrade filters target by selected material, clears incompatible preview and keeps old pair compatible',async()=>{
+ const x=setup(upgradeState());assert.ok(x.select(3,1));assert.ok(x.ui.selectMaterial(0));assert.equal(x.ui.targetChoice.record.slot,1);assert.equal(x.ui.preview,null);assert.ok(x.ui.select());assert.ok(x.ui.selectMaterial(4));assert.equal(x.ui.targetChoice,null);assert.equal(x.ui.preview,null);assert.deepEqual(x.node('target').children.map(n=>n.value),['','5']);assert.equal(x.ui.selectTarget(1),false);assert.equal(x.ui.selectTarget(2),false);assert.ok(x.ui.selectTarget(5));assert.ok(x.ui.select());
+ assert.match(x.node('preview').textContent,/等级 1 升级至 1 \/ 等级 2/);assert.match(x.node('preview').textContent,/保留装备、清除附加属性或永久销毁装备/);assert.match(x.node('preview').textContent,/2 件 → 1 件/);assert.doesNotMatch(x.node('preview').textContent,/固定成功|[0-9]+%/);
+ for(const material of [0,3]){assert.ok(x.ui.selectMaterial(material));assert.equal(x.ui.targetChoice,null);assert.equal(x.ui.preview,null);assert.equal(x.ui.selectTarget(5),false);assert.ok(x.select(4,5))}x.ui.cancel();await x.ui.confirm();assert.equal(x.calls.length,0);
+});
+test('upgrade strict full material and target records reject unsupported levels and necklaces',async()=>{
+ const edits=[s=>s.world.inventory.pocket[5].item=5910,s=>s.world.inventory.pocket[5].count=2,s=>s.world.inventory.pocket[5].option=0,s=>s.world.inventory.pocket[5].option=2,s=>s.world.inventory.pocket[5].option_level=0,s=>s.world.inventory.pocket[5].option_level=2,s=>s.world.inventory.pocket[4].count=1000,s=>s.world.inventory.pocket[4].count=0,s=>s.world.inventory.pocket[4].option=1,s=>s.world.inventory.pocket[4].option_level=1];
+ for(const slot of [4,5])edits.push(s=>s.world.inventory.pocket[slot].slot=6,s=>s.world.inventory.pocket[slot].count='1',s=>s.world.inventory.pocket[slot].extra=0,...['duration','synergy','synergy_level'].map(k=>s=>s.world.inventory.pocket[slot][k]=1),...Object.keys(item()).map(k=>s=>delete s.world.inventory.pocket[slot][k]));
+ for(const edit of edits){const s=upgradeState();edit(s);const x=setup(s);assert.equal(x.select(4,5),false);await x.ui.confirm();assert.equal(x.calls.length,0)}
+ const x=setup(upgradeState());assert.ok(x.select(4,5));x.ui.capabilities.profiles.pop();await x.ui.confirm();assert.equal(x.ui.preview,null);assert.equal(x.calls.length,0);
+});
+test('upgrade four outcomes need exact intent and three receipts, preserve terminal despite late HTTP',async()=>{
+ for(const count of [1,999])for(const code of [1,2,3,4]){
+  const s=upgradeState();s.world.inventory.pocket[4].count=count;const x=setup(s),before=copy(x.ui.world);assert.ok(x.select(4,5));const done=x.ui.confirm(),r=x.calls[0];assert.equal(r.path,'/api/inventory/enchant');assert.deepEqual(r.body,{epoch:3,request_id:'enchant-1',material_slot:4,expected_material:before.inventory.pocket[4],target_slot:5,expected_target:before.inventory.pocket[5]});
+  x.ui.cancel();await x.ui.confirm();assert.equal(x.calls.length,1);assert.equal(x.ui.busy,true);const op=upgradeReceipt(r.body,code);
+  for(const field of ['material','target','result']){const bad=copy(op);bad.observed[field]=field==='result'?null:false;x.event(bad);assert.equal(x.ui.operation,null)}
+  x.event(op);assert.equal(x.ui.operation.status,'confirmed');assert.equal(x.ui.busy,false);assert.match(x.node('status').textContent,code===1?/成功升级至 1 \/ 等级 2/:code===2?/保持原样/:code===3?/已销毁/:/附加属性已清除，装备保留/);assert.deepEqual(x.ui.world,before);x.event(upgradeReceipt(r.body,code===1?4:1));assert.equal(x.ui.operation.observed.result.result,code);r.reject({serverRejected:true});await done;assert.equal(x.refreshes,0);
+ }
+});
+test('upgrade pending before C4 accepts four legal candidates without treating them as acknowledgement',()=>{
+ for(const code of [1,2,3,4]){const s=upgradeState(),op=upgradeReceipt(upgradeBody(),code,'pending');op.observed={material:true,target:true,result:null};s.world.inventory_operation=op;const x=setup(s);assert.equal(x.ui.operation.status,'pending');assert.equal(x.ui.busy,true);x.event(upgradeReceipt(upgradeBody(),code));assert.equal(x.ui.operation.status,'confirmed');assert.equal(x.calls.length,0)}
+});
+test('upgrade rejects wrong profile, mismatched postimages and malformed or unknown results',()=>{
+ const edits=[o=>o.profile_id=profile().profile_id,o=>o.profile_id='ordinary-hit-stone-311-v1',o=>o.target.item=5910,o=>o.target.option_level=2,o=>o.target.option=0,o=>o.expected_after.material=o.material,o=>o.expected_after.target={...o.target,option:1,option_level:1},o=>o.expected_after.target={...o.target,option:1,option_level:0},o=>o.expected_after.target=null,o=>o.expected_after.target.extra=0,o=>o.observed.result={result:4,target_slot:5},o=>o.observed.result={result:5,target_slot:null},o=>o.observed.result={result:true,target_slot:5},o=>o.observed.result={result:1,target_slot:1},o=>o.observed.result.extra=0];
+ for(const edit of edits){const s=upgradeState(),op=upgradeReceipt(upgradeBody());edit(op);s.world.inventory_operation=op;assert.equal(setup(s).ui.operation,null)}
+ for(const code of [1,2,3,4])for(const other of [1,2,3,4].filter(n=>n!==code)){const s=upgradeState(),op=upgradeReceipt(upgradeBody(),code);op.expected_after.target=upgradeReceipt(upgradeBody(),other).expected_after.target;s.world.inventory_operation=op;assert.equal(setup(s).ui.operation,null)}
+});
+test('upgrade rejection requires zero observations; restored terminal cannot be upgraded by later evidence',()=>{
+ for(const status of ['confirmed','rejected','unconfirmed','conflict']){const s=upgradeState(),op=upgradeReceipt(upgradeBody(),status==='rejected'?0:4,status);s.world.inventory_operation=op;const x=setup(s);assert.equal(x.ui.operation.status,status);x.event(upgradeReceipt(upgradeBody(),1));assert.equal(x.ui.operation.status,status);assert.equal(x.ui.busy,!['confirmed','rejected'].includes(status));assert.equal(x.calls.length,0)}
+ for(const field of ['material','target']){const s=upgradeState(),op=upgradeReceipt(upgradeBody(),0,'rejected');op.observed[field]=true;s.world.inventory_operation=op;assert.equal(setup(s).ui.operation,null)}
+});
+test('upgrade contradictions preserve all legal postimages and read-only recovery history',async()=>{
+ for(const first of [1,2,3,4])for(const next of [0,1,2,3,4].filter(n=>n!==first)){
+  const x=setup(upgradeState());assert.ok(x.select(4,5));const done=x.ui.confirm(),r=x.calls[0],op=upgradeReceipt(r.body,first,'pending');x.event(op);const conflict=copy(op);conflict.status='conflict';conflict.observed.result={result:next,target_slot:next===1?5:null};x.event(conflict);assert.equal(x.ui.operation.status,'conflict');assert.deepEqual(copy(x.ui.operation.expected_after),conflict.expected_after);x.event(upgradeReceipt(r.body,first));assert.equal(x.ui.operation.status,'conflict');r.resolve({});await done;assert.equal(x.refreshes,1);
+  const s=upgradeState();s.epoch=4;s.world.inventory_previous={original_epoch:3,prior_session:true,operation:conflict};x.live.epoch=4;x.live.generation=2;x.ui.sync(s);assert.equal(x.ui.previous.operation.status,'conflict');assert.match(x.node('status').textContent,/不补记旧请求成功/);x.event(upgradeReceipt(r.body,first),{id:40});assert.equal(x.ui.operation,null);assert.equal(x.calls.length,1);
+ }
+});
+test('result4 on old profiles is diagnostic conflict only and unknown result5 is never admitted',()=>{
+ for(const material of [875,311])for(const target of [201,5910]){
+  const body={request_id:'old-result4',material_slot:0,expected_material:item(material),target_slot:1,expected_target:item(target,1)};
+  for(const code of [4,5])for(const status of ['pending','confirmed','unconfirmed','conflict']){const s=material===311?randomState():state(),op=material===311?randomReceipt(body,code,status):receipt(body,status);op.observed.result={result:code,target_slot:null};s.world.inventory_operation=op;const x=setup(s);assert.equal(x.ui.operation?.status??null,code===4&&status==='conflict'?'conflict':null);assert.doesNotMatch(x.node('status').textContent,/属性已清除/)}
+ }
+});
 (async()=>{for(const [name,fn] of tests){await fn();console.log('ok - '+name)}console.log(tests.length+' enchant UI tests passed')})().catch(error=>{console.error(error);process.exitCode=1});
