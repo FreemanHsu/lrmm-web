@@ -145,7 +145,7 @@ PLAN = r'''v=>{
      if(local.status!=='ok'||reported.status!=='ok'||local.path.length>17||reported.path.length>49||!local.path.every(allowed)||!reported.path.every(allowed)){ok=false;break;}
      paths.push({slot:actor.slot,local:local.path,reported:reported.path});
    }
-   if(ok)return {goal,options,paths,body:{epoch:l.epoch,actors:plan.actors},target:plan.target,start:[from.x,from.y]};
+   if(ok)return {goal,options,paths,stream:l.generation,body:{epoch:l.epoch,actors:plan.actors},target:plan.target,start:[from.x,from.y]};
  }}throw Error('No bounded safe normal party segment');
 }'''
 
@@ -210,7 +210,18 @@ class Flow:
                 x.report.setdefault('transitions',[]).append(dict(before_epoch=epoch,after_epoch=after['epoch'],gate=attr,transition=rows[0],proof=proof))
                 x.snapshot('entered_'+destination,after);return after
             self.check(after)
-            require(p.evaluate('worldPreview.moveProgress()')=='reached', 'Party stopped or context changed; no automatic retry')
+            progress=p.evaluate('worldPreview.moveProgress()')
+            if progress=='invalidated' and after['world']['map_collision']['revision']>s['world']['map_collision']['revision']:
+                # Newly visible NPCs invalidate the product's cached collision
+                # plan, while an already acknowledged72 still animates normally.
+                # Wait only: never resend. Check the original intent with the
+                # product's own exact actor/generation/endpoint comparator.
+                p.wait_for_function('v=>worldPreview.live.epoch!==v.epoch||WorldNavigation.partyMoveProgress({status:"ok",actors:v.actors},[worldPreview.sim.player,...worldPreview.sim.pets])!=="moving"',arg=plan['body'],timeout=20000)
+                after=self.check(x.state())
+                require(after['epoch']==epoch and after['world']['map']==map_id
+                        and p.evaluate('v=>worldPreview.live.generation===v.stream && WorldNavigation.partyMoveProgress({status:"ok",actors:v.body.actors},[worldPreview.sim.player,...worldPreview.sim.pets])==="reached"',plan), 'Changed collision did not finish original party target')
+                x.report.setdefault('collision_plan_invalidations',[]).append(dict(request_id=reply['request_id'],before_revision=s['world']['map_collision']['revision'],after_revision=after['world']['map_collision']['revision'],original_party_target_reached=True,no_resend=True))
+            else:require(progress=='reached', 'Party stopped or context changed; no automatic retry')
             for actor in plan['body']['actors']:
                 m=next(m for m in after['latest'] if m['slot']==actor['slot'])
                 require(m.get('request_id')==reply['request_id'] and m['target']==actor['target'] and m['generation']==actor['generation'], 'Matching actual actor feedback missing')

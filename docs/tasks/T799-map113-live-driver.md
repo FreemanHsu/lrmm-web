@@ -67,3 +67,5 @@ PY
 ```
 
 root后续重新冻结摘要、核独占offline并使用新的actual02输出；真实位置仍以新登录为准。本次修正后停止，实服复跑由root执行。
+
+root actual02（20d5827）已实际112→111（407→408），一个普通段+一次gate+111一段，共3次72，HTTP全200；正常offline409。失败current中collision.revision从0→1，NPC25/5:0首次出现，产品trackPartyMove按碰撞引用变化标invalidated，driver过早将其视作结束失败。完整非时效/生命资产相同。root修订仅driver：此具体同epoch碰撞revision增加时只等待，不重发；以产品partyMoveProgress对原actors/generation/target确认整队实际结束，再核同request_id真实反馈；任何未到原目标、换代/其它失败仍停止。新报告记录collision_plan_invalidations。不是把invalidated当reached，不改产品规则。
