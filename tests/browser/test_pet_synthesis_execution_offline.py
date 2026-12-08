@@ -73,7 +73,7 @@ def scenarios(page, out, report):
     def ev(js, arg=None):
         return page.evaluate(js, arg)
     def check(expression):
-        ev('()=>__t661.check(' + expression + ", 'T661 scenario')")
+        ev('()=>__t661.check(' + expression + ", "+_base.json.dumps("T661 "+expression)+")")
     def seed(epoch, history=None):
         ev('([e,h])=>__t661.seed(e,"quoted",h)', [epoch, history])
     def preview():
