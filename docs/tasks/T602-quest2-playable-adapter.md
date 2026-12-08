@@ -8,3 +8,5 @@ NPC251完成后open会写隐藏switch10，所以普通open当前仅完整task1=2
 017公共collision manifestSHA/前端白名单与index资源接入，root重建六图与九NPC缓存，24条manifest缓存项更新；原产物名objects-atlas.png，首次维护命令误写单数object-atlas.png在写清单前断言停止，已按实际文件修正，没有修改不存在缓存或弱化检验。T599子树专属产物还需在里程碑归档。
 
 已有root专项：旧quest_action59/0.672s、T600纯22/0.066s、新consumption session8/0.055s、扩展JS19组完整最终输出。session涵盖双动作/消息顺序、逐证删失超时、旧收据恢复不补、非目标金币/宠物/库存冲突、真实A7归属/85投影、阶段限制、写前漂移、迟到矛盾42。Node测试补逐组5s未完成失败门禁；先前仅部分输出没有算全通过，最终19组完整通过。全默认与真实Chrome/游戏仍待。
+
+完整默认在冻结732e685通过：4908 Python/160.508s、全部默认Node（任务UI19组完整输出）、核心图标源像素/已有五图轨迹均通过，零阶段skip。独立017/NPC251源像素/全引用/网格10项1.045s通过。evidence/t602-default-regression.json保日志SHA；不是实服/Chrome验收。T599独有31文件已按archive-manifest逐哈希复制到var/milestone-archives/t599/delivery，两树仍保至实服里程碑。

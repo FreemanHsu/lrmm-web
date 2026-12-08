@@ -35,4 +35,6 @@ root唯一实服/API/SQL/Chrome/进程/共享生成缓存操作权。T592/T596/T
 已耗提交UUID277e41ab-ce2f-4b9a-879c-2f5917650301；旧拾取UUID见T591/T589/T587，禁止重放。最终角色Lv10/HP44/GP282476、16物品槽含三珠各1、六口袋宠，无装备/出战宠；当前offline195。
 
 ## 当前实施批（任务1里程碑后）
-共同基线2f5d904；T599原d0d12a4→9b7eee4（017/NPC251）、T600原117191b→7de9b7d（任务2纯消耗）已审查集成、待公共接线/实服验收，树保留，T599有必要var产物。root正在未提交T602公共session/UI/guard（八新session+59旧/22纯/18JS已通过），T603对该限定diff只读复核。T601第二字段调查已收束：059/023可沿主tile接入，静态初始对象动画限制另记。没有游戏操作，仍offline195。
+共同基线2f5d904；T599原d0d12a4→9b7eee4（017/NPC251）、T600原117191b→7de9b7d（任务2纯消耗）已审查集成、待公共接线/实服验收，树保留，T599有必要var产物。root T602公共session/UI/guard已提交732e685；T603独审唯一珠数量预览问题已修。完整默认4908Python/160.508s+全部Node（任务19组）/图标/已有五图轨迹零skip通过；017/NPC251源资源10项通过。T601第二字段调查已收束：059/023可沿主tile接入，静态初始对象动画限制另记。没有游戏操作，仍offline195。
+
+活跃任务：T604树t604/codex/t604-quest2-route-assets/base2b32d4c，独占059/023/197构建注册与专属测试资料，不动公共gateway/web；T605树t605/codex/t605-quest2-accept-live/base732e685，仅实服driver/单测/task三文件，离线编写；T606树t606/codex/t606-quest2-browser/base732e685，仅离线Chrome验证脚本/任务与必要纯测试。三个agent均无实服/API/SQL/Chrome执行权。root随后运行合成Chrome并执行唯一真实057→003→017/任务2领取扣三珠/缺叶拒绝/刷新恢复。T599与T600已集成停工待实服验收；T59931文件已归档，未清树。当前源码732e685，所有游戏/SQLlease已释放、offline195，勿复用旧提交UUID。
