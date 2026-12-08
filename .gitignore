@@ -76,3 +76,4 @@ web/*
 !web/pet-heal-presentation.js
 
 !web/fireball-ui.js
+!web/monster-stun-ui.js
