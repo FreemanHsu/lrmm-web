@@ -1,0 +1,63 @@
+{
+  "status": "verified_generated_pet_recall_and_recovery",
+  "report_sha256": "2af389a278a023e8fb0e15ae0c9e3d4567653a910461dac2fa1e9749a6850a2b",
+  "raw_sha256": "79f55f25a2d8ded7834172432db35dd45512b6e4da388771153ed3bcd841fd77",
+  "source_commit": "3f6e291a521f5c283bbb83c51cf45e50e1a59cf1",
+  "source_digest": "4ef8a562f608a197aa0e963d856be4221a41588d35e0a002c442c108f0b0ccef",
+  "source_files_verified": 716,
+  "static_files_verified": 110,
+  "screenshots_verified": 5,
+  "raw_rows": 27,
+  "entry_epochs": [
+    318,
+    319
+  ],
+  "recall_confirmed": true,
+  "recall_wire_count": 1,
+  "actual_recall_sequence": [
+    "53",
+    "8E",
+    "67"
+  ],
+  "recalled_pocket": 0,
+  "new_entry_saved_HP": 4,
+  "new_entry_saved_MP": 4,
+  "recovered_HP": 5,
+  "recovered_MP": 5,
+  "full_assets_recovered": true,
+  "techniques": [
+    0,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "gold": 2825212,
+  "pet_count": 6,
+  "inventory_count": 12,
+  "cancel_zero_POST": true,
+  "recovery_no_replay": true,
+  "normal_close": true,
+  "normal_offline_epoch": 320,
+  "close_attempt": 319,
+  "retry": 1,
+  "gateway_pid": 62000,
+  "gateway_stopped": true,
+  "NPC_201_207_actual_visual_verified": true,
+  "screenshot_review": "Recovered normal map shows original 凯利克/狄默亚. Pet panel6/20 shows newborn马尔伊诺 in pocket0, pocket1empty, no active pet. Confirmed and recovered controls have no stale selection; old operation is not replayed.",
+  "original_failed_reports_preserved": [
+    "T676 actual01 source-change409/zero8C",
+    "T679 actual01 pre66 verifier failure/zero8C"
+  ],
+  "limitations": [
+    "One ordinary generated269 cycle; not all pet/control/synthesis mechanisms.",
+    "No new SQL in this recall run; new319 complete67 verifies normal reconnection saved fields only.",
+    "No additional A0 or random failure result. Original307 conflict remains unchanged.",
+    "NPC actual current direction only; original Windows frame phase remains unverified."
+  ]
+}

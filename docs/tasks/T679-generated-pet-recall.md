@@ -23,3 +23,9 @@
 仅修driver：每epoch唯一实际66作为生命周期边界。其前只接受至多一条实际BC00完整31B，须时间早于66、完整stats及synergy等于初始active67，单独保留pre_entry_raw，不伪造SSE；其后所有生命周期包仍必须全部逐raw/SSE消费，未知/重复/别槽/错stats/移到66后均拒绝。没有生产协议或来源校验改变。
 
 下一次root预检改为完整SHA绑定本次failed report/raw/root proof，复验实际六67和BD后4/4基线、零收回与正常317关闭；T676历史pins仍完整保留。一次新玩家收回，不重放旧请求，仍单8C/单resync/正常logout。21离线专项6.538s通过（含实际316样本和边界反例）；此前完整5544回归对应73e1f64，不冒充包含本次driver增量。
+
+## actual02 最终有限闭环验收
+
+冻结3f6e291；318新66/六67证明active269保存HP/MP4/4，实际BC/BD后5/5；唯一正常8C→53→8E→完整新67回首空0，同请求confirmed。取消零POST，单resync新319完整六口袋/背包12/GP2825212/44及其余资产一致，旧选择/收据隔离，正常offline320/retry1/closed319。仅login/select/recall/resync/logout五POST，无新8D、移动、服务、战斗、物品、A0或SQL。root716源/110静态/5图/27原包逐核；62000已停、lease02 released。实际地图201/207原图可见；269在口袋0、6/20、1空、无active。证据t679-generated-pet-recall-actual02及t679-root-verification-02.json。
+
+T676真实召唤/自然回复/联合移动与本次收回/完整恢复合计完成这只新宠有限可玩闭环。原T676 actual01和本任务actual01 failed都保持；不代表完整宠物或合成系统完成，无额外SQL/崩溃耐久/随机失败样本。下一自然伙伴获取需要以新319/HP5MP5完整基线改绑T673，不复用T670 HP0前像。

@@ -1,0 +1,41 @@
+{
+  "status": "removed_accepted_generated_pet_cycle_checkouts",
+  "acceptance": "docs/evidence/t679-root-verification-02.json",
+  "scope": "Finite generated269 summon/passiveBD/jointmovement/recall/resync accepted across T676/T679; failed originals retained; complete pet/synthesis systems remain open.",
+  "tasks": [
+    {
+      "task": "t676",
+      "worktree": "/Users/jun/.codex/worktrees/t676/lrmm-web",
+      "branch": "codex/t676-generated-pet-cycle",
+      "original_commit": "32a16ec88c642547e2e733e3d8898967f9cdb2a2",
+      "integrated_commit": "dd46a63c7cd0fbd98fa49656a497f2d726817e2f",
+      "binary_patch_sha256": "46ccab44b056795d41cb2892003ac4c9b0fdb3ae4b09f487c4389218e9b2d434",
+      "stopped": true,
+      "unique_commit_only": "32a16ec88c642547e2e733e3d8898967f9cdb2a2",
+      "no_private_artifacts": true,
+      "bundle": "var/milestone-archives/t676/accepted-task-branch.bundle",
+      "bundle_sha256": "27d4a85a90fcbdcdfd6b7834c2cce9321d48f3deeb492259a410940427ab8351",
+      "bundle_prerequisite": "1aac1a374bfbfa47838a9e3b448d5b7f33708672",
+      "bundle_verified": true,
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t679",
+      "worktree": "/Users/jun/.codex/worktrees/t679/lrmm-web",
+      "branch": "codex/t679-generated-recall",
+      "original_commit": "ba3fbdd888b9241855b3901200f246886f546b11",
+      "integrated_commit": "73e1f6436c954f46a62bb652249dc666d5390a8f",
+      "binary_patch_sha256": "b393604acf594be0f133a63102ca70ec263b9d617fd33ab1530aff6940bc9b5e",
+      "stopped": true,
+      "unique_commit_only": "ba3fbdd888b9241855b3901200f246886f546b11",
+      "no_private_artifacts": true,
+      "bundle": "var/milestone-archives/t679/accepted-task-branch.bundle",
+      "bundle_sha256": "8ab5bcb9a7230c33ffa3f864005450bfd790a10e7a0ce23587bd8af889bebd16",
+      "bundle_prerequisite": "905eb48fac0c85d0547b6a3921d2956f8d778976",
+      "bundle_verified": true,
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ]
+}
