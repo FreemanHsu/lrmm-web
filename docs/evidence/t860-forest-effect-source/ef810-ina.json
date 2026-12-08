@@ -1,0 +1,800 @@
+{
+  "source": "<bytes>",
+  "size": 940,
+  "enabled": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "names": [
+    "ef810",
+    "Layer 2 ( image 없음 )",
+    "Layer 3 ( image 없음 )",
+    "Layer 4 ( image 없음 )",
+    "Layer 5 ( image 없음 )",
+    "Layer 6 ( image 없음 )",
+    "Layer 7 ( image 없음 )",
+    "Layer 8 ( image 없음 )"
+  ],
+  "strides": [
+    8,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "banks": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "directions": 1,
+  "actions": [
+    {
+      "id": 1,
+      "offset": 484,
+      "direction_offsets": [
+        0
+      ],
+      "steps": [
+        {
+          "offset": 496,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0
+              ],
+              "frame": 0,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            },
+            {
+              "layer": 1,
+              "order": [
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            }
+          ]
+        },
+        {
+          "offset": 570,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0
+              ],
+              "frame": 1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            },
+            {
+              "layer": 1,
+              "order": [
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            }
+          ]
+        },
+        {
+          "offset": 644,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0
+              ],
+              "frame": 2,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            },
+            {
+              "layer": 1,
+              "order": [
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            }
+          ]
+        },
+        {
+          "offset": 718,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0
+              ],
+              "frame": 3,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            },
+            {
+              "layer": 1,
+              "order": [
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            }
+          ]
+        },
+        {
+          "offset": 792,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0
+              ],
+              "frame": 4,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            },
+            {
+              "layer": 1,
+              "order": [
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            }
+          ]
+        },
+        {
+          "offset": 866,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0
+              ],
+              "frame": 5,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            },
+            {
+              "layer": 1,
+              "order": [
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

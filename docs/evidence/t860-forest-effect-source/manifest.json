@@ -1,0 +1,12 @@
+{
+  "outputs": {
+    "ef810-pack.json": "d660712fda6dd2371c07d92cfe8a7740532426d9e8199aabd66aa3e2fc83272f",
+    "ef810-ina.json": "0d32e17b35b34b92c705a730398ca937b2a5b2878c566a0b238db39682a4f04c",
+    "evidence.json": "3c74a48d1ffc3921867b53172acff9b63fb8e9a12821bbc08598be75520356a9",
+    "ef810-contact-reference.png": "9443ecc91804e193425cce091d43b7ed0463e441405705364277df2621067e1d",
+    "reproduce.py": "a9799d22434d91a507133c2fd5ff27aea78b6a009865a4092c98b819071bc55f"
+  },
+  "status": "PASS",
+  "validation": "Pinned sources; original type9/vtables; exact 6 INA refs; bounded full 8-frame AN; no overflow; 70002 RGB565 background comparisons",
+  "limitations": "Only finite offline extraction/reference. No production changes, Windows playback, browser or server validation."
+}
