@@ -133,6 +133,10 @@ test('production sibling paint propagation releases scroll controls after late H
  vm.runInContext(fs.readFileSync(__dirname+'/../../web/self-evasion-ui.js','utf8'),x.context);
  x.w.selfEvasionUI=new x.w.SelfEvasionUI(x.ui.v);x.w.selfEvasionUI.sync(state());
  x.w.storageUI={paint(){}};x.w.petSynthesisUI={paint(){}};
+ // The page paint group calls this production helper defined above the slice.
+ const helperStart=source.indexOf('function paintPetStatSource(){'),helperEnd=source.indexOf("el('inventory-use-pet').onclick",helperStart);
+ assert.ok(helperStart>=0&&helperEnd>helperStart);
+ vm.runInContext('const el=id=>document.getElementById(id);\n'+source.slice(helperStart,helperEnd),x.context);
  const paintStart=source.indexOf('const actionUIs='),paintEnd=source.indexOf('function loop(time)');
  assert.ok(paintStart>=0&&paintEnd>paintStart);
  vm.runInContext(source.slice(paintStart,paintEnd),x.context);

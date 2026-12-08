@@ -194,6 +194,10 @@ test('actual page paint group releases equipment and sibling locks without legac
  vm.runInContext(fs.readFileSync(__dirname+'/../../web/self-evasion-ui.js','utf8'),x.context);
  x.w.selfEvasionUI=new x.w.SelfEvasionUI(x.ui.v);x.w.selfEvasionUI.sync(state());
  x.w.storageUI={paint(){}};x.w.petSynthesisUI={paint(){}};
+ // The page paint group calls this production helper defined above the slice.
+ const helperStart=source.indexOf('function paintPetStatSource(){'),helperEnd=source.indexOf("el('inventory-use-pet').onclick",helperStart);
+ assert.ok(helperStart>=0&&helperEnd>helperStart);
+ vm.runInContext('const el=id=>document.getElementById(id);\n'+source.slice(helperStart,helperEnd),x.context);
  const start=source.indexOf('const actionUIs='),end=source.indexOf('function loop(time)');assert.ok(start>=0&&end>start);
  vm.runInContext(source.slice(start,end),x.context);
  for(const [ui,key] of [[x.w.npcUI,'busy'],[x.w.shopUI,'openFlight'],[x.w.petUI,'sending'],[x.w.gameplay,'busy'],[x.w.inventoryTransferUI,'uncertain'],[x.w.shopSaleUI,'unknown'],[x.w.petReviveScrollUI,'unknown'],[x.w.growthUI,'unknown'],[x.w.skillAllocationUI,'unknown'],[x.w.skillLearningUI,'unknown'],[x.w.questActionUI,'unknown'],[x.w.selfEvasionUI,'flight']]){
