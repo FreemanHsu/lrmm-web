@@ -4,6 +4,7 @@ from pathlib import Path
 from protocol import TABLE,frame,crypt,MAX_FRAME
 from entry import servers,characters
 from settings import account
+from area_skill import area_stun_request
 from skill_cast import self_heal_request,self_evasion_request,self_effect_request,fireball_request,monster_stun_request
 from pet_heal_intent import pet_heal_request
 
@@ -416,6 +417,10 @@ class GameClient:
         """Fixed4/monster only; private target identity is always zero."""
         await self._send_self_skill_guarded(monster_id,guard,
             lambda target,_identity:monster_stun_request(target),'Monster-stun')
+    async def send_area_stun_guarded(self,monster_id,guard):
+        """Fixed character11/monster center; no target array or private tail."""
+        await self._send_self_skill_guarded(monster_id,guard,
+            lambda target,_identity:area_stun_request(target),'Area-stun')
     async def _send_self_skill_guarded(self,entity_id,guard,encode,label):
         zone,identity=self.zone,self._self_heal_identity
         if self._closed or zone is None or zone is not self._self_heal_zone or identity is None:
