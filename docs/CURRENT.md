@@ -43,12 +43,14 @@ T676任务已停工交付32a16ec→dd46a63集成，待实服验收树codex/t676-
 
 ## 回归、工具与里程碑整理
 
-最新全默认5478Python/209.292s+全部JS/缓存地图 exit0，无资源跳过，evidence/t668-capacity-regression-01.json；包括T67015专项。容量修复112Python专项/37UI组通过，T669独立复核支持实际269fixture及原版T273容量语义。T664较早默认01三个夹具失败与修复证据仍保留；默认02 5439/全部JS通过，不重写旧报告。
+最新全默认在9260888为5505Python/210.182s+全部JS/缓存地图 exit0，无资源跳过，evidence/t675-regression-03.json；之后T676增量18专项和journal5专项单独通过，未冒充全量复验。较早5478及T67015专项见t668-capacity-regression-01.json。容量修复112Python专项/37UI组通过，T669独立复核支持实际269fixture及原版T273容量语义。T664较早默认01三个夹具失败与修复证据仍保留；默认02 5439/全部JS通过，不重写旧报告。
 
 导航复用原native双路径与当前碰撞，最多8未遮挡候选与实际canvas检查；最多3次严格已证未派发pointer尝试，无HTTP/pending、epoch/retry/context/motion/75/全资产不变。已派发或未知绝不重发。当前位置来自新66。
 
 本里程碑T668已核停工、完整binary patch1b550a4→dfdb355等价集成、干净且无ignored独有产物/进程CWD，bundle验证归档后工作树/分支/附件已清理，evidence/synthesis-result-cleanup.json。接受的是实际单次经济成功、capacity修复及结果显示/恢复，不代表整个合成系统完成；直接confirmed UI、实际随机失败和更多机制仍保留。此前T664/T660/T613/T625已清理。T671同样停工、6e8abf6→4e724d7完整binary等价、干净无独有产物/进程CWD，bundle核验后树/分支/附件已清理，evidence/synthesis-save-cleanup.json。本批T673/T674有限工具/资源交付经主审、binary等价、无活跃CWD、完整bundle和36产物核验后树/分支/附件清理，evidence/generated-pet-preparation-cleanup.json；实际玩法/画面未验部分保留主库范围。当前仅root及待实服T676树；main、主集成分支保留。每个验收里程碑安全清理，不动活跃/未集成/用户成果，不推送。
 
-T676最新增量：root18专项1.766s/T678独立18项1.748s通过；原非认证journal增加75/76接收原文，5 session专项0.112s通过，不改运动行为/不记录认证。准备固定600秒、当前269单召唤/至多60秒真实BD/两短联合move/单收回首空0/单resync/正常logout，禁止复活、NPC、战斗、物品、A0和SQL。当前资产仍T670/T671，冻结后root不得改源/缓存；未知结果不重发。
+T676最新增量：root18专项1.766s/T678独立18项1.748s通过；原非认证journal增加75/76接收原文，5 session专项0.112s通过，不改运动行为/不记录认证。准备固定600秒、当前269单召唤/至多60秒真实BD/两短联合move/单收回首空0/单resync/正常logout，禁止复活、NPC、战斗、物品、A0和SQL。此为actual01执行前计划；已结束且当前269为active0，后续以新归档T676证据绑定，未知结果不重发。
 
 T676 actual01冻结ef1dc27：唯一8D/7B8F/完整BC、真实BD HP/MP0→1→2→3、两次057 owner75/pet76联合移动通过根核707源/108静态/7图/22原包。收回预览HP2后当前HP3，HTTP409且零8C/53/8E；未收回、未resync，原failed不改判。正常315/closed314、55017已停。截图269原图可见，NPC18/19仍临时标记，另查接入。证据t676-root-verification-01.json；继续从当前active宠做有限收回/恢复，不重做召唤移动。
+
+当前短期离线执行者：T679 /root/t679_generated_recall，仅新有限收回/恢复driver+单测+自己的task，基线905eb48，树t679；T680 /root/t680_npc_wiring，仅已有NPC原图接入诊断与必要修复，基线905eb48，树t680。均无实服/Chrome/API/SQL/共享缓存权限。root负责集成、独占构建和实际收回/恢复。T676已停工树暂保留至本闭环验收后统一清理；T673新狩猎依赖完整新基线。
