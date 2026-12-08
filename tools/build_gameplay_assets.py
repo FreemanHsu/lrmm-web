@@ -29,7 +29,16 @@ QUEST2_ROUTE_ACTORS=(197,)
 QUEST2_ROUTE_SOURCE='docs/tasks/T598-next-quest-loop.md (original configuration; not live observed)'
 QUEST_ROUTE_VERIFIED[197]=(59,'5708a6dc77784e04df26d0835508a8a374dfe0d6d203e1605578b33dc361fd4e','7e6a651080f362875957ec3a0f7e4d9e99addb4bab9f96af479a2bbed419acf4')
 QUEST_MONSTER_SCT_SHA256='accda570e641c49c31c520dc2965e8d2e5bb0f60cb4b913b0aeee68085ea2820'
-DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS
+# T612 before_normal_close and T613 entry_213: actual map023 kind4 resources.
+MAP023_ACTORS=(198,215,247,256)
+MAP023_SOURCE='docs/evidence/t612-quest2-leaf-route-live-02/report.json:before_normal_close; docs/evidence/t613-natural-leaf-actual01/report.json:entry_213 (actual map023 entries)'
+MAP023_VERIFIED={
+ 256: (100,'9150963e51725ae6ed6d162ed9b8571b63207c2764270d04cb030e654cbaecf7','eade07587bcfe930b3835b2dad89a5b24113e08a49dd4a067fb42edfd82663ec'),
+ 198: (60,'9d5b576375e75fe9412ac4bd36c4bbf592c2873a6429680c30837a277906ed6a','d4859016161f37045e0f6596ce3a974df1a2a500fd3e8bb6092230c55248e06d'),
+ 215: (74,'1bcebb376d2618cf6b681b07220b4ce45643e276a2168e1478d14a9d30f2cc6f','e3c131317947a03039d5c8df393a3132af2b2ca208eb5359165a5c56e1fd890c'),
+ 247: (95,'b5b3e68dc263750a3f942babd9c708e7c4af06aa72980f51242ca106e61e294b','032e862de8d7579ddb426b9fafa997a75d0e31c001fc2a95bda008da97f7864e'),
+}
+DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS+MAP023_ACTORS
 
 
 def rows(name):
@@ -56,8 +65,9 @@ def positive_id(value):
 
 def load_actor(resource,meta):
  name=f"mh{meta['sprite']:03d}"
- if resource in QUEST_ROUTE_VERIFIED:
-  sprite,ina_sha,an_sha=QUEST_ROUTE_VERIFIED[resource]
+ verified=MAP023_VERIFIED if resource in MAP023_VERIFIED else QUEST_ROUTE_VERIFIED
+ if resource in verified:
+  sprite,ina_sha,an_sha=verified[resource]
   if meta['sprite']!=sprite or sha256(ROOT/'script/monster.sct')!=QUEST_MONSTER_SCT_SHA256:
    raise ValueError(f'actor {resource}: changed quest Monster SCT mapping')
   for ext,expected in (('ina',ina_sha),('an',an_sha)):
@@ -162,6 +172,8 @@ def build(actors=None,output_dir=None):
          'sprite_source_sha256':{n:sha256(ROOT/n)for n in source_files},
          'output_sha256':{n:sha256(out/n)for n in output_files},
          'scope':'Selected SCT mappings and INA actions 0..5; default INA timing, no claim of full combat-effect/attack-speed fidelity'}
+ if any(r in MAP023_ACTORS for r in selected):
+  report['map023_selection_sources']={str(r):MAP023_SOURCE for r in selected if r in MAP023_ACTORS}
  (out/'gameplay-assets-validation.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
  print(f'Exported {len(packs)} actors; validation: {out / "gameplay-assets-validation.json"}')
  return report
@@ -171,7 +183,7 @@ def main():
  parser=argparse.ArgumentParser(description=__doc__)
  group=parser.add_mutually_exclusive_group()
  group.add_argument('--actors',type=positive_id,nargs='+',help='replace default actor selection with these SCT resource IDs')
- group.add_argument('--add-actors',type=positive_id,nargs='+',help='extend the default 7 legacy + 8 observed map130 + 4 original quest-route actors')
+ group.add_argument('--add-actors',type=positive_id,nargs='+',help='extend the default 7 legacy + 8 observed map130 + 4 original quest-route + 4 observed map023 actors')
  parser.add_argument('--output-dir',type=Path,default=OUT,help='generated cache directory (default: worktree web)')
  args=parser.parse_args()
  selected=args.actors if args.actors is not None else DEFAULT_ACTORS+tuple(args.add_actors or [])

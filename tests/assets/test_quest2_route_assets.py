@@ -1,5 +1,7 @@
 """T604 original gate cells, resource197 source guards and old byte preservation."""
 import _paths
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
@@ -21,16 +23,28 @@ class Quest2RouteAssetsTest(unittest.TestCase):
     def setUpClass(cls):
         cls.out=Path(os.environ.get('LRMM_ROUTE_EXPORT_ROOT',str(gameplay.OUT)))
         cls.evidence=json.loads((REPO/'docs/evidence/t604-route-assets-source.json').read_text())
-        cls.packs=packs(cls.out/'gameplay-assets.js')
-        cls.report=json.loads((cls.out/'gameplay-assets-validation.json').read_text())
+        # T604 hashes describe its historical nineteen-actor set, not future defaults.
+        parent=Path(os.environ.get('LRMM_ASSET_TEST_TMP',str(REPO/'var/t604-assets/tests')))
+        parent.mkdir(parents=True,exist_ok=True)
+        cls.temp=tempfile.TemporaryDirectory(dir=parent)
+        cls.actor_out=Path(cls.temp.name)
+        cls.historical=gameplay.LEGACY_ACTORS+gameplay.BEGINNER_ACTORS+gameplay.QUEST_ROUTE_ACTORS+gameplay.QUEST2_ROUTE_ACTORS
+        with contextlib.redirect_stdout(io.StringIO()):
+            cls.report=gameplay.build(cls.historical,cls.actor_out)
+        cls.packs=packs(cls.actor_out/'gameplay-assets.js')
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.temp.cleanup()
 
     def test_original_197_mapping_sources_and_default_selection(self):
         row=next(r for r in gameplay.rows('monster') if r[0]=='197')
         self.assertEqual(row,self.evidence['monster']['row'])
         self.assertEqual(row[:3],['197','大头鹰','59'])
         self.assertEqual(gameplay.QUEST2_ROUTE_ACTORS,(197,))
-        self.assertEqual(gameplay.DEFAULT_ACTORS,gameplay.LEGACY_ACTORS+gameplay.BEGINNER_ACTORS+gameplay.QUEST_ROUTE_ACTORS+(197,))
-        self.assertEqual(set(self.packs),{str(r) for r in gameplay.DEFAULT_ACTORS})
+        self.assertEqual(len(self.historical),19)
+        self.assertEqual(gameplay.DEFAULT_ACTORS,self.historical+gameplay.MAP023_ACTORS)
+        self.assertEqual(set(self.packs),{str(r) for r in self.historical})
         self.assertEqual(self.packs['197']['source'],'mh059')
         self.assertEqual(self.report['actor_coverage']['197'],self.evidence['monster']['coverage'])
         self.assertEqual(self.report['quest_route_selection_sources']['197'],gameplay.QUEST2_ROUTE_SOURCE)
@@ -43,11 +57,12 @@ class Quest2RouteAssetsTest(unittest.TestCase):
         for key,expected in self.evidence['old_actors'].items():
             actor=self.packs[key]
             self.assertEqual(sha(json.dumps(actor,sort_keys=True,separators=(',',':')).encode()),expected['actor_sha256'])
-            self.assertEqual(sha((self.out/actor['atlas']).read_bytes()),expected['png_sha256'])
+            self.assertEqual(sha((self.actor_out/actor['atlas']).read_bytes()),expected['png_sha256'])
         for name,digest in self.evidence['unchanged_shared_outputs'].items():
-            self.assertEqual(sha((self.out/name).read_bytes()),digest)
+            self.assertEqual(sha((self.actor_out/name).read_bytes()),digest)
         for name,digest in self.evidence['output_sha256'].items():
-            self.assertEqual(sha((self.out/name).read_bytes()),digest,name)
+            root=self.out if name.startswith('maps/') else self.actor_out
+            self.assertEqual(sha((root/name).read_bytes()),digest,name)
 
     def test_all_original_exit_cells_and_arrival_regions(self):
         for key,expected in self.evidence['gates'].items():
