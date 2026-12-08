@@ -1,0 +1,44 @@
+{
+  "source_commit": "9500aa362a37d5721ba482488cc74257d67dab8d",
+  "browser_reports": [
+    {
+      "directory": "t789-dye-browser-01",
+      "files": {
+        "confirmed-synthetic.png": "2f4991a7238fa5d51f819f8cff4d0e6ca1c6e65965f4fee0c472440434b2388a",
+        "report.json": "8ab14d5480f48ff1c6b5cd85fe955b50df154eaf78eba6def54e16577dcb50d2",
+        "same-color-preview.png": "e53a057872dba630928c109f5b87093cf8deda225b51caae7429db0d4d82daf6"
+      }
+    },
+    {
+      "directory": "t789-dye-browser-02",
+      "files": {
+        "confirmed-synthetic.png": "5dea99fdb8a719cb9b26d3a77953af438e1fe1531afbfe4b1800dfdbf8387b0f",
+        "report.json": "01768a68239bee8b7c78402fca022253e79125ded2f9879fa32b609c0d4f178a",
+        "same-color-preview.png": "135268ec19ec1fa1be010c45769ba30ccef096bc56e324d6edac8b478f59a1f5"
+      }
+    },
+    {
+      "directory": "t747-pet-item-browser-t784",
+      "files": {
+        "confirmed-synthetic.png": "07fc679871398503d175b555a897593416144f4d6fc0b2becf1c87b9b2f89e4d",
+        "mobile.png": "02ad19ad5e0ae46841dadc42817791062a8a09a8489faee698d464b240a1ebca",
+        "preview.png": "e542b49367df99c10d85dafab6f036e7cb0bc9de5695eab99f4297acc317e9f4",
+        "report.json": "cfaa4f4744578f94c493664346d4997fb266c494b1a064411c90000c6d89c01f"
+      }
+    }
+  ],
+  "assets_root_test": {
+    "passed": 4,
+    "skipped": 0,
+    "seconds": 15.947,
+    "initial_missing_env_attempt": "skipped, not passed"
+  },
+  "unit_dye_pure": 18,
+  "unit_production_session": 19,
+  "ui_dye_groups": 21,
+  "default": "See t784-default-validation.json;6427 Python and complete JS/cache passed",
+  "limits": [
+    "Offline synthetic sources and FC/85; no real use or persistence yet.",
+    "Exact hair atlases only for seven catalog combinations; Windows parity unverified."
+  ]
+}
