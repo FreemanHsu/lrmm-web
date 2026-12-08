@@ -1,0 +1,141 @@
+{
+  "status": "finite_one_target_cast_and_recovery_accepted",
+  "actual_source_commit": "0ae8ec4f16785b978e2f72d796f742d559695610",
+  "source_files_verified": 217,
+  "raw_rows": 151,
+  "raw_sha256": "5f1e0f1ff5eb64cb4a0d105b4d9fbfdb10ea5a2689e3e3690b9c300030d43ccc",
+  "receipt": {
+    "kind": "area_stun",
+    "request_id": "b26e169c-962b-495a-bad1-631e6757dd86",
+    "skill": 11,
+    "level": 1,
+    "target": {
+      "key": "4:3",
+      "resource": 374,
+      "entry_generation": 7
+    },
+    "expected": {
+      "mp": 915,
+      "cost": 110
+    },
+    "status": "confirmed",
+    "mp_observed": true,
+    "area_observed": true,
+    "results": [
+      {
+        "kind": 4,
+        "id": 3,
+        "raw_result": 1,
+        "target": {
+          "key": "4:3",
+          "resource": 374,
+          "entry_generation": 7
+        }
+      }
+    ],
+    "raw_result": 1,
+    "epoch": 396,
+    "started_ms": 2182254509.200875
+  },
+  "server_ends": [
+    {
+      "target": {
+        "key": "4:3",
+        "resource": 374,
+        "entry_generation": 7
+      },
+      "elapsed_ms": 4512.8484172821045
+    }
+  ],
+  "mp_updates": [
+    {
+      "epoch": 396,
+      "value": 805
+    },
+    {
+      "epoch": 396,
+      "value": 827
+    },
+    {
+      "epoch": 396,
+      "value": 849
+    },
+    {
+      "epoch": 397,
+      "value": 871
+    }
+  ],
+  "entry68_interval_ms": 7880.230416297913,
+  "duration_differences": [
+    {
+      "path": "/inventory/equipment/1/duration",
+      "before": 2577823,
+      "after": 2577817
+    },
+    {
+      "path": "/inventory/equipment/11/duration",
+      "before": 31733,
+      "after": 31727
+    },
+    {
+      "path": "/inventory/equipment/3/duration",
+      "before": 2577897,
+      "after": 2577891
+    },
+    {
+      "path": "/inventory/pocket/0/duration",
+      "before": 2236240,
+      "after": 2236232
+    },
+    {
+      "path": "/inventory/pocket/12/duration",
+      "before": 2236241,
+      "after": 2236233
+    },
+    {
+      "path": "/inventory/pocket/3/duration",
+      "before": 940241,
+      "after": 940233
+    },
+    {
+      "path": "/inventory/pocket/4/duration",
+      "before": 940241,
+      "after": 940233
+    },
+    {
+      "path": "/inventory/pocket/7/duration",
+      "before": 2236241,
+      "after": 2236233
+    },
+    {
+      "path": "/inventory/pocket/8/duration",
+      "before": 853841,
+      "after": 853833
+    }
+  ],
+  "other_full_assets_equal": true,
+  "recovery_epoch": 397,
+  "normal_offline_epoch": 398,
+  "final": {
+    "name": "arlen1707",
+    "map": "112",
+    "cell": [
+      41,
+      180
+    ],
+    "level": 200,
+    "hp": 39543,
+    "mp": 871,
+    "gold": 4169224835,
+    "skill_points": 90,
+    "pocket_slots": 20,
+    "equipment_slots": 11,
+    "pets": 8
+  },
+  "limits": [
+    "One returned target only; no multi-target, random resistance, empty list or PK claim.",
+    "Timer deltas are retained; exact SQL expiry instant not checked.",
+    "No SQL, original Windows visual, pending-send interruption or random-outcome acceptance."
+  ],
+  "verifier_sha256": "ce81c41066f5988a98e3cbbe667e268a13598ff19b884a1b458ffcb5adb3b797"
+}

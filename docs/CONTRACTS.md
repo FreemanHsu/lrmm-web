@@ -737,3 +737,13 @@ T770已root复跑原419/mh537八方向96步/像素：action4实际已在现图�
 root另维护entity.area_skill_observations `{epoch,target,complete:false,reported_success,end_observed,sequence}`，只11；reported_success表示本代接到本次95成功指示，不叫权威active/不报剩余时间。匹配45 kind4/action1/skill11记录结束（正常effect4，原按skill清理）且撤reported_success，skill4不能清11；同网关刷新保留、完整新连接/入图/实体替换未知。旧skill_observations/单体4语义保持，所有技能前像忽略这类明确观察元数据但保留HP/位置等权威字段。未出现名单不等于拒绝，未归属对象也不是失败。
 
 `AreaStunUI(view)`新独立正常面板组件，view同MonsterStunUI，prefix area-stun；sync(state,stream)/event(event,stream)/clear/getProfile/selected/select/confirm/cancel/paint/busy，沿原未决/迟HTTP/旧snapshot门禁。状态capability键area_stun_capability；结果面板逐项成功指示/抵挡/未归属，空列表明确0对象，不显示假damage或效果倒计时。UI不画假原技能特效。root独占index/world-player/gameplay-ui/quickbar/live-connection/standalone/client/共享capture/观察模型；T775仅新codec/纯意图/独立测试，T776仅新UI/独立测试，T777后续独立会话。共用已提交基线后再分派，所有代理无实服/SQL/Chrome/共享缓存权。
+# T780–T781 · 技能11/lv1原成功表现固定包与多实例接口
+
+基于T779原证（t779-area-stun-presentation-source.json SHA a0e3d556690a422c19a3f9cea36a24ff730e306aaed76d19753558ffb5995a24），首批只行1正常成功表现；14仅文字，未归属与空名单不画成功。不能造伤害/状态或本地权威到期，不借表现扩大协议成功范围。
+
+资源固定profile=`area-stun11lv1-ef150-ef161-ef411-rgb565-v1`；生成`area-stun-assets.js`的window全局`LRMM_AREA_STUN_ASSETS`及CommonJS。根对象沿stun schema_version1/tick_ms25/pixel_fields[x,y,keep,rgb555]/source_sha256/sounds/effects，声音0092/0093原PCM原hash，生成包自带两WAV（避免部署引用跨目录缓存）。effects固定顺序ef150/spl210/slot0、ef161/spl210/slot1、ef411/spl211/slot0；其余沿stun effect字段，分别trigger1/2/1，action0/1/0，pass1/1/4，ticks_per_step均2，timer_calls_per_tick1/1/2，completion_step17/78/40、completion_frame0，successor_trigger仅ef150为2，其余null，creation_sound92/93/0；attach2/direction0/offset[0,0]/active1/cleanup_rule target_completed_check。frames全原尺寸及稀疏像素，steps来自完整原INA，不截宽图。
+
+表现类`AreaStunPresentation(pack,{now,audioFactory,baseUrl='area-stun/'})`保持reset(context)/setSoundEnabled/setVolume/casterPose/pose/cancelPose/destroy；新observe(operation,context,bindings[])、retainTargets(bindings[])、targetCompletedCheck(bindings[])，draw(pass,ctx,binding,camera)；context与旧stun相同world/epoch/generation，binding沿旧stun key/resource/entry_generation/actor/ownerCell/targetCell/targetDirection/dead。observe只吃当前非snapshot/http/history的area_stun confirmed、总1、mp_observed/area_observed、11/lv1；用operation.results行序匹配当前binding，行1才建独立链，只有同operation.target中心行才另加ef411。每个目标都保留，不能后一个覆盖前一个。request去重与逐对象实例身份隔离，换代/移除只毁对应实例，entry/reset毁全部；重复snapshot不重播。
+
+时钟沿现有stun now→25ms tick，pass1每2tick一步、pass4两timer调用故每tick一步；draw不得创建后继或播音，只有targetCompletedCheck创建ef161。每对象每槽创建一次声音，无论同request是否多个目标。caster有限action3/750ms沿现有已证姿态，朝向最后一个可支持成功行，不声称14时原姿态已还原。每目标本体后draw1、地面实体前draw4；45不控制finite动画，动画不控制权威观察。root唯一负责正常页面接线、共享缓存与浏览器验收。
+
