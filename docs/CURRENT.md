@@ -51,3 +51,7 @@ T644原88a1281+fb23ec0顺序集成0a0d5b3+afac816；root11专项2.620s通过，T
 T646原615c2d8→a5796b2，root四源/22窗口10438B及两dispatch复验通过。当前六宠全sex0，普通无材料合成要求异性；先接type4/mode1服务与C1→C2只读查询。C2只有成功率和失败扣级参数，不含金币；A0成功/随机失败与保存仍未实现。下一任务为可操作查询入口，随后准备有效组合完成真正随机合成，不能把只读入口称完整合成。
 T645（0989256）已修正已存活宠物仍显示“暂未取得费用”的误导文字，改为服务器variant0驱动“当前存活，无需复活”；既有付款21组及复活10组Node检查通过，只属离线UI修复。
 本里程碑T644/T646均已停工并验清：两树/临时分支/附件移除，T644两提交完整范围及T646单提交的原→集成binary补丁逐字节相等，完整bundle先验证，无独有未保存var产物。见evidence/paid-revive-recovery-milestone-cleanup.json。保留T613/T625未验原正向driver、main及主集成分支。
+
+## 活跃实施 T647/T648
+共同基线c727011，两树已关联本聊天。T647：`/Users/jun/.codex/worktrees/t647/lrmm-web` / `codex/t647-pet-synthesis-query`，独占新gateway/pet_synthesis*.py、gateway/standalone.py必要接线、新tests/unit/test_pet_synthesis*.py、tasks/T647-pet-synthesis-query.md。实施type4/mode1打开、C1只读查询/C2结果和上下文/取消/互斥/恢复，不开放A0。T648：`/Users/jun/.codex/worktrees/t648/lrmm-web` / `codex/t648-pet-synthesis-ui`，独占web/pet-synthesis-ui.js、index.html/live-connection.js/world-player.js/play-shell.js必要接线、tests/js/test_pet_synthesis_ui.js和tasks/T648-pet-synthesis-ui.md；正常面板选主副、查询、取消、0/255反馈及失效，无消费按钮。
+两agent都只能离线实现，不实服/API/SQL/配置/凭据/Chrome联网/共享缓存/进程操作。root保留全部实服单一操作权，当前无自有网关，下一fresh267须现场核。双方公共契约见CONTRACTS末节，T647已确认字段；root不并改gateway/web。不得误把新工作树缺资源当回归。交付后root顺序集成、相关回归、真实UI查询与取消/恢复；查询不是完整合成验收，有效异性组合/随机成功失败/A0保存仍保留范围。

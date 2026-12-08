@@ -587,3 +587,10 @@ T635修复：InventoryTransfer在socket写锁内guard通过前，85/68只投影�
 
 ## T636 背包交换单证恢复（准备，未实测）
 仅专用slot2普通5904槽3/5905槽4，一次同API count1 swap，复用T118/T128受控source85后中断：生产原包完整应用、纯模型仅source3证据且receipt pending之后，保存真实cut证据，abort仅当前zone并抛ConnectionResetError阻止缓冲target85继续派发。不构造包、不改状态/概率、不改生产网关或增加公共故障接口。下一完整66/67/68确认交换后全背包，原unconfirmed/conflict只读history不改confirmed，不再83、不自动换回；正常关闭。fresh249须独立attest，首次新66先核T634末次换回已保存。所有实服/进程/浏览器由root独占；agent仅离线实现测试适配器。
+
+## T647/T648 宠物合成查询契约（分派中，尚未实现/实服验证）
+T646原版证据确认type4 mode1：9B npc01→9C npc01 tax；C1 npc main sub 50 50→C2 effective skill base minLoss span。首范围只读，不发A0、无物品材料；0不可合、255配方门槛特殊，保留五u8字段，不将显示百分比当精确随机率。C2不返回金币，当前界面不标服务器金币报价。
+- `/api/pets/synthesis/open`精确epoch/request_id/npc_key/expected_resource；`query`精确epoch/request_id/expected_service/main_slot/sub_slot/expected_main/expected_sub；`close`精确epoch/request_id（匹配当前pending或service）。两完整源必须不同口袋槽0..19、variant0且stats_current、原记录可核；同性允许查询以获得真实0，不虚构成功。
+- snapshot `pet_synthesis_service`含service/pending/result/uncertain/revision；SSE同名事件用state=完整view。service为service:'pet_synthesis'/npc/resource/mode1/tax_ratio_raw/request_id/revision；pending含kind(open/query)/status:'pending'/request_id/closed/npc/resource/mode1，query期间service可保留。result含request_id/main_slot/sub_slot/main_generation/sub_generation/service_revision/effective_rate/skill_level/base_rate/min_loss/loss_span；最后五个是C2原u8。关闭/源变化/新query清除result。flow.revision非负整数，expected_service绑定服务自身revision。
+- `pet_synthesis_capabilities`按16/17/28含map057/open/query/read_only/name。当前只读，无A0按钮或发送路径；功能矩阵保持部分实施，不称合成完成。
+- 共享请求锁及双向互斥；9C按唯一pending路由且核mode，C2必须当前已写guard/RXfloor、唯一pending及完整双源/entry/client/world/zone/NPC。关窗pending仍持锁，迟包不重开，超时/身份失效只恢复自有连接不重查。HTTP/SSE/源异步结果不得跨代回填。界面选宠/取消/失效按当前完整state，不更改真实资产。
