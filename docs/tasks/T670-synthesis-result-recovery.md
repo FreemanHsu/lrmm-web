@@ -25,3 +25,7 @@ root lease 绑定 owner/root、active、slot2、character1707120702、serial7716
 最终离线专项：`PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests/unit -p test_synthesis_result_recovery_live_driver.py -q`，15项通过（0.990秒）。覆盖固定实际历史和不升级旧conflict、原包缺失/顺序、经济前后完整资产、技巧和容量、四POST预算与毒化后关闭、所有额外业务入口拒绝、fresh receipt/service隔离、完整entry原包、经济包/移动包重放拒绝、新66坐标、mock重同步、归属变更禁止关闭、raw前缀、root lease与新网关attestation、正常DOM/完整projection及候选option与控件禁用的区分；help/digest也离线通过。未执行真实T670或默认全量回归，后者由root在停止编辑后统一执行。
 
 root已审正常DOM字段、四POST预算、历史failed/conflict保留及完整原包恢复；option_disabled记录改为option自身DOM属性，不把父select的禁用误写成option属性。15专项包含在默认5478/209.292s+全部JS/缓存地图检查中通过，无资源跳过。当前待冻结后root独占实服；不声明已实际通过。
+
+## root 实际验收
+
+冻结615063ed14aa072cee2a98f16ca0405e4626cd1d，actual01通过。首次manager按既有机制一次重试，实际311/312两入图与一次生产resync均真实六67/68/44；正常网页显示269/Lv16/HP0/116及三经验值、口袋1空、6/20；候选空装备capacity1可识别，未开服务select仍禁用。四POST，无移动或业务重放。root逐项核696源、105静态、6截图、20原包、全部资产及313offline/closed312/retry2；自有47666停止。原307conflict/failed不升级，直接成功UI及随机失败仍未验。证据evidence/t670-result-recovery-actual01与t670-root-verification-01.json。下一项T671只读SQL存档；当前资产见CURRENT，不重复A0。
