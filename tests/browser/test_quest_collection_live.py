@@ -29,8 +29,8 @@ GROWTH_PLAN=('power',)*10+('accuracy',)*10
 POSTS={LOGIN,SELECT,MOVE,ATTACK,STOP,PICKUP,RESYNC,LOGOUT,HEAL,GROWTH}
 DRAIN_EVENTS = '() => {const rows=window.t578Events||[];window.t578Events=[];return {rows,overflow:!!window.t578Overflow}}'
 MAX_MOVES=80
-RESUME_REPORT,RESUME_PROOF,RESUME_OFFLINE=('docs/evidence/t587-quest-collection-live-01/report.json', 'docs/evidence/t587-root-verification.json', 'docs/evidence/t587-offline-final-state.json')
-RESUME_PINS={'docs/evidence/t587-quest-collection-live-01/report.json': '8a251c5673fe9937b615412e035845689062532b8b6792a9665b2d40a367858f', 'docs/evidence/t587-root-verification.json': '203a9cfc41d1431b36826f1cbb04af058dce20b1ddcd7415fdfba9edb627229a', 'docs/evidence/t587-offline-final-state.json': '2321a57192fff493accd41f6c71e380367bf949581db1a3c41f0cb9a8c87cfd1'}
+RESUME_REPORT,RESUME_PROOF,RESUME_OFFLINE=('docs/evidence/t589-quest-collection-live-01/report.json', 'docs/evidence/t589-root-verification.json', 'docs/evidence/t589-offline-final-state.json')
+RESUME_PINS={'docs/evidence/t589-quest-collection-live-01/report.json': '5e283e08d7f7e9a0c371422fba7806edf590c2fe648f176319580406794a920b', 'docs/evidence/t589-root-verification.json': 'acd03778861441eb1882b9c64bd4cb635ccf7cfaaf83ff95060dcea580d31c57', 'docs/evidence/t589-offline-final-state.json': 'f4c0551768607b548a67a37097caf41c62d9a5c7045c0d62dd1ec63628e62560'}
 REPORT='docs/evidence/t569-quest-live-01/report.json'
 OFFLINE='docs/evidence/t569-offline-final-state.json'
 PROOF='docs/evidence/t569-root-verification.json'
@@ -179,13 +179,13 @@ def hashes():
     return {p.relative_to(ROOT).as_posix():sha(p) for p in sorted(paths)}
 
 def preflight(a):
-    source=hashes();current=head();resume=getattr(a,'resume_after_t587',False);reference=resume_reference() if resume else historical()
-    expected_epoch=185 if resume else 168;proof_path=RESUME_OFFLINE if resume else OFFLINE;proof_pins=RESUME_PINS if resume else PINS
+    source=hashes();current=head();resume=getattr(a,'resume_after_t589',False);reference=resume_reference() if resume else historical()
+    expected_epoch=188 if resume else 168;proof_path=RESUME_OFFLINE if resume else OFFLINE;proof_pins=RESUME_PINS if resume else PINS
     require(re.fullmatch('[0-9a-f]{40}',a.source_commit or '') and a.source_commit==current
         and a.loaded_gateway_commit==current and a.source_digest==digest(source),'Frozen loaded source attestation differs')
     require(a.before_epoch==expected_epoch and type(a.gateway_pid) is int and a.gateway_pid>1 and a.exclusive_root_lease,'Exact pinned offline epoch/PID/root lease required')
     require(sha(Path(a.offline_state).resolve())==a.offline_state_sha256==proof_pins[proof_path],'Latest pinned offline proof required')
-    offline(read(Path(a.offline_state).resolve()),expected_epoch,attempt=184 if resume else 167,zones=1,retry=1)
+    offline(read(Path(a.offline_state).resolve()),expected_epoch,attempt=187 if resume else 167,zones=1,retry=1)
     require(sha(Path(a.root_lease).resolve())==a.root_lease_sha256,'Root lease SHA differs')
     lease=read(Path(a.root_lease).resolve())
     expected=dict(owner='root',status='active',character='1707120702',slot=2,source_commit=current,
@@ -226,14 +226,14 @@ def historical():
 
 
 def resume_reference():
-    require(all(sha(ROOT/p)==v for p,v in RESUME_PINS.items()),'Pinned T587 actual evidence changed')
+    require(all(sha(ROOT/p)==v for p,v in RESUME_PINS.items()),'Pinned T589 actual evidence changed')
     r,p,t=[read(ROOT/x) for x in (RESUME_REPORT,RESUME_PROOF,RESUME_OFFLINE)]
     require(r['status']=='passed' and r['collection_confirmed'] and r['ended_offline'] and r['normal_close_verified']
         and r['source_hashes_stable'] and not r['root_action_required'] and not r['errors'] and r['terminal_state']==t
         and p['report_sha256']==RESUME_PINS[RESUME_REPORT] and p['terminal_sha256']==RESUME_PINS[RESUME_OFFLINE]
         and p['full_other_assets_verified'] is True and len(r['pickups'])==1,
-        'Exact verified latest natural356 collection required')
-    offline(t,185,attempt=184,zones=1,retry=1)
+        'Exact verified latest natural354 collection required')
+    offline(t,188,attempt=187,zones=1,retry=1)
     first=next(x['state'] for x in r['steps'] if x['step']=='after_owned_recovery')
     rows=[x['state'] for x in r['steps'] if x['step']=='before_normal_close'];require(len(rows)==1,'Unique actual final assets required')
     s=rows[0];pick=r['pickups'][0];receipt(pick['before'],pick['after'],pick['body'],r['events'])
@@ -241,9 +241,10 @@ def resume_reference():
     assets(initial,s,r['events'],pocket=pocket)
     require(s['world']['player']['hp']==s['world']['player']['max_hp']==44
         and s['world']['player']['level']==10 and s['world']['player']['free_points']==24
-        and s['world']['player']['gold']==172285 and s['world']['skill_points']==5
-        and s['world']['map']=='003' and s['latest'][0]['cell']==[133,129] and s['latest'][0]['target']==[134,129]
-        and pocket['13']['item']==356 and pocket['13']['count']==1 and pocket['12']['count']==1,
+        and s['world']['player']['gold']==236080 and s['world']['skill_points']==5
+        and s['world']['map']=='003' and s['latest'][0]['cell']==[172,49] and s['latest'][0]['target']==[173,49]
+        and pocket['13']['item']==356 and pocket['13']['count']==1 and pocket['14']['item']==354
+        and pocket['14']['count']==1 and pocket['12']['count']==1,
         'Exact final collected asset baseline required')
     return {k:deepcopy(s['world'][k]) for k in FIELDS}
 
@@ -794,8 +795,8 @@ class Run:
         require(m['cell']==m['target']==p['cell'] and m.get('position_valid') is True
             and not m.get('position_requires_resync') and 'request_id' not in m,'Fresh66 position required')
         if initial:
-            if getattr(self.args,'resume_after_t587',False):
-                require(s['world']['map']=='003' and p['cell'] in ([133,129],[134,129]),
+            if getattr(self.args,'resume_after_t589',False):
+                require(s['world']['map']=='003' and p['cell'] in ([172,49],[173,49]),
                     'New66 must confirm saved cell on last actual battle approach')
             else:require(p['cell']==[169,89] and s['world']['map']=='057','Latest saved057169,89 required')
         self.view(s);self.snapshot('entry_'+str(s['epoch']),s);self.shot('entry-'+str(s['epoch']))
@@ -1050,7 +1051,7 @@ class Run:
         self.prepare_hp()
         reason=None
         try:
-            if not getattr(self.args,'resume_after_t587',False):
+            if not getattr(self.args,'resume_after_t589',False):
                 for _ in range(12):
                     if self.walk([180,84],gate=101):break
                 else:raise Partial('no_gate_within_finite_budget')
@@ -1095,7 +1096,7 @@ class Run:
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
-    for n in ('print-source-digest','preflight-only','execute-collection-live','exclusive-root-lease','resume-after-t587'):p.add_argument('--'+n,action='store_true')
+    for n in ('print-source-digest','preflight-only','execute-collection-live','exclusive-root-lease','resume-after-t589'):p.add_argument('--'+n,action='store_true')
     for n in ('source-commit','source-digest','loaded-gateway-commit','offline-state','offline-state-sha256','root-lease','root-lease-sha256','output'):p.add_argument('--'+n)
     p.add_argument('--before-epoch',type=int,default=168);p.add_argument('--gateway-pid',type=int);a=p.parse_args(argv)
     if a.print_source_digest:print(digest(hashes()));return 0
