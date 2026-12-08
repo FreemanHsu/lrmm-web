@@ -13,3 +13,7 @@
 离线交付检查：`python3 -m unittest discover -s tests/unit -p test_self_effect_family_live.py -v` 六项通过（源前像/全部非目标资产、唯一目标变更、epoch变化停写、阶段与恢复零业务计数、真实当前本人45结束、额外源码漂移与退出）；共享`test_live_owned_session.py`五项兼容通过。`--help`通过，未启动Playwright或联网。未跑全默认/实服，不将离线检查计作真实技能验收。
 
 根审增量：T698发现脚本把合法空心跳zone:send:None算作新业务包，跨30秒会误报；root按client.send/heartbeat事实仅排除这个空包计数，另核非负/同epoch单调。所有真实opcode仍精确预算，新增离线专项。网关已启动但尚未登录，改动仅driver/专项/记录，生产源码未变；实服按修复后提交冻结。
+
+实服actual01已验：冻结a37f24d，Chrome159，328 fresh与T691基线一致；唯一48分配4SP→47/46：skill1lv2/allocated8/SP6；取消零POST，唯一新入口98→MP15→3/99/45，真实45结束且MP自然3→4；唯一84使用原bag12/3705×1→85源删除、BD MP4→15。329完整66/68/4A/46恢复，GP2815212、其余12物品槽、六宠完整成长/装备/14stats和44保持；新epoch48/98/84发送为零。正常offline330、closed329，一zone，retry1；自有78443网关/78435wrapper与转发已停，lease01released。共7POST全200，零移动/NPC/购买。
+
+root独立复解脱敏技能字段、66/68/44与完整资产通过tools/verify_self_effect_evidence.py，证据t699-root-verification及t699-self-effect-actual01。root目视实际self-effect-confirmed截图：正常I下拉回避2级/12MP、已确认三证/当前生效、SP6与升级结果；地图新NPC原图、小地图可见。未声称2级动画完整、24级全族、Windows对照、SQL保存或未决切断。余下MP药已消耗，不重跑本driver或旧T691购买流程；当前新状态须以329参考核对。
