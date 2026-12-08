@@ -1,10 +1,13 @@
-/* Fixed skill 8/lv5 -> the current monster. Receipts never mutate HP or MP. */
+/* Learned skill 8/lv1..5 -> the current monster. Receipts never mutate HP or MP. */
 (function(root){
 'use strict';
 const copy=x=>JSON.parse(JSON.stringify(x)),object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const int=(x,max=65535)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
 const exact=(x,keys)=>object(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
-const capability=x=>exact(x,['skill','level','target','mp_cost','max_distance','cooldown_ms'])&&x.skill===8&&x.level===5&&x.target==='monster'&&x.mp_cost===65&&x.max_distance===8&&x.cooldown_ms===3500;
+// T749 original rows + t752-target-skill-family-config-01 current configuration.
+const profiles=Object.freeze([[15,5500],[25,5000],[35,4500],[50,4000],[65,3500]].map(Object.freeze));
+const profile=level=>int(level,5)&&level>0?profiles[level-1]:null;
+const capability=x=>exact(x,['skill','level','target','mp_cost','max_distance','cooldown_ms'])&&x.skill===8&&!!profile(x.level)&&x.target==='monster'&&x.mp_cost===profile(x.level)[0]&&x.max_distance===8&&x.cooldown_ms===profile(x.level)[1];
 const target=x=>exact(x,['key','resource','entry_generation'])&&typeof x.key==='string'&&/^4:(0|[1-9][0-9]{0,3})$/.test(x.key)&&Number(x.key.slice(2))<=1023&&int(x.resource)&&x.resource>0&&int(x.entry_generation,Number.MAX_SAFE_INTEGER)&&x.entry_generation>0;
 const identity=x=>({key:x.key,resource:x.resource,entry_generation:x.entry_generation});
 const sameTarget=(a,b)=>!!a&&!!b&&['key','resource','entry_generation'].every(k=>a[k]===b[k]);
@@ -18,9 +21,9 @@ const refusals={2:'主人 MP 不足。',3:'目标距离不满足要求。',4:'�
 function receipt(op){
  const keys=['kind','request_id','skill','level','target','expected','status','mp_observed','success_observed','death_observed','epoch'];
  if(object(op))for(const k of ['raw_result','prior_session','started_ms','damage'])if(Object.hasOwn(op,k))keys.push(k);
- return exact(op,keys)&&op.kind==='fireball'&&op.skill===8&&op.level===5&&target(op.target)&&
+ return exact(op,keys)&&op.kind==='fireball'&&op.skill===8&&!!profile(op.level)&&target(op.target)&&
   typeof op.request_id==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)&&int(op.epoch,Number.MAX_SAFE_INTEGER)&&typeof op.status==='string'&&Object.hasOwn(labels,op.status)&&
-  exact(op.expected,['mp','cost'])&&int(op.expected.mp)&&op.expected.mp>=65&&op.expected.cost===65&&
+  exact(op.expected,['mp','cost'])&&int(op.expected.mp)&&op.expected.mp>=profile(op.level)[0]&&op.expected.cost===profile(op.level)[0]&&
   ['mp_observed','success_observed','death_observed'].every(k=>typeof op[k]==='boolean')&&
   (!Object.hasOwn(op,'prior_session')||typeof op.prior_session==='boolean')&&(!Object.hasOwn(op,'started_ms')||Number.isFinite(op.started_ms)&&op.started_ms>=0)&&
   (!Object.hasOwn(op,'raw_result')||int(op.raw_result,255))&&
@@ -44,15 +47,17 @@ class FireballUI {
   return current&&sameTarget(chosen,current)&&target(identity(current))&&current.kind===4&&current.id===Number(current.key.slice(2))?current:null;
  }
  name(p){const catalog=typeof GAME_CATALOG==='object'?GAME_CATALOG:root.GAME_CATALOG;return typeof p.name==='string'?p.name:catalog?.monsters?.[p.resource]?.name||'怪物 '+p.resource}
- learned(){return this.world?.skills_snapshot_complete===true&&Array.isArray(this.world.skills)&&this.world.skills.filter(r=>r?.skill===8).length===1&&this.world.skills.some(r=>r?.skill===8&&r.level===5)}
+ learned(){return capability(this.capability)&&this.world?.skills_snapshot_complete===true&&Array.isArray(this.world.skills)&&this.world.skills.filter(r=>r?.skill===8).length===1&&this.world.skills.some(r=>r?.skill===8&&r.level===this.capability.level)}
+ // Read-only source for host titles/quickbar; deliberately independent of shared gate.
+ getProfile(){return this.v.live.ready&&this.bound()&&this.learned()?copy(this.capability):null}
  gate(){
   const w=this.world,p=w?.player,m=this.selected();
   if(!this.v.live.ready||!this.bound()||!int(this.v.live.epoch,Number.MAX_SAFE_INTEGER)||typeof w.map!=='string'||!w.map||!int(p?.entity_id,1023))return '等待当前连接同步。';
   if(this.flight)return '请等待此次火球术结果；结果未明时不会重发。';
   if(!capability(this.capability))return '当前火球术配置能力未确认，暂不能施放。';
-  if(!this.learned())return '需完整同步已学的 5 级火球术。';
+  if(!this.learned())return '需完整同步本人已学火球术等级及对应配置。';
   if(!stats(p))return '等待存活角色的完整 HP、MP 同步。';
-  if(p.stats[11]<65)return '火球术需要主人 65 MP，当前 MP 不足。';
+  if(p.stats[11]<this.capability.mp_cost)return `火球术需要主人 ${this.capability.mp_cost} MP，当前 MP 不足。`;
   if(!m||!int(m.hp)||m.hp===0||!int(m.max_hp)||m.hp>m.max_hp||m.status===1)return '请在地图或怪物列表选择当前存活的怪物。';
   const owner=this.v.live.motion?.get(0);
   if(owner?.slot!==0||owner.generation!==0||owner.position_valid!==true||owner.position_requires_resync===true||!stationary(owner)||!stationaryMonster(m)||this.v.live.pending?.size)return '等待主人与目标怪物的权威静止位置。';
@@ -63,19 +68,19 @@ class FireballUI {
  }
  select(){
   if(this.gate())return false;const p=this.selected();
-  this.preview={...this.context(),target:identity(p),mp:this.world.player.stats[11],name:this.name(p)};this.note='';this.paint();return true;
+  this.preview={...this.context(),target:identity(p),mp:this.world.player.stats[11],level:this.capability.level,cost:this.capability.mp_cost,name:this.name(p)};this.note='';this.paint();return true;
  }
- previewValid(){const s=this.preview,p=this.selected();return !!s&&this.current(s)&&capability(this.capability)&&sameTarget(s.target,p)&&s.mp===this.world.player?.stats?.[11]&&this.learned()&&p.hp>0&&p.status!==1}
+ previewValid(){const s=this.preview,p=this.selected();return !!s&&this.current(s)&&capability(this.capability)&&s.level===this.capability.level&&s.cost===this.capability.mp_cost&&sameTarget(s.target,p)&&s.mp===this.world.player?.stats?.[11]&&this.learned()&&p.hp>0&&p.status!==1}
  cancel(){this.preview=null;this.note=this.flight?'已收起预览；已发送的火球术不能撤销。':'已取消预览，未发送技能请求。';this.paint()}
- sameIntent(a,b){return a.epoch===b.epoch&&a.request_id===b.request_id&&sameTarget(a.target,b.target)&&a.mp===b.expected.mp}
+ sameIntent(a,b){return a.epoch===b.epoch&&a.request_id===b.request_id&&sameTarget(a.target,b.target)&&a.mp===b.expected.mp&&a.level===b.level&&a.cost===b.expected.cost}
  applyOperation(op){
   if(!receipt(op)||op.epoch!==this.v.live.epoch||op.prior_session===true||this.retired.has(op.epoch+':'+op.request_id)||this.flight&&!this.sameIntent(this.flight,op))return false;
   const old=this.operation;
-  if(old?.request_id===op.request_id&&(old.status!=='pending'||!this.sameIntent({...old.expected,epoch:old.epoch,request_id:old.request_id,target:old.target},op)))return false;
+  if(old?.request_id===op.request_id&&(old.status!=='pending'||!this.sameIntent({...old.expected,level:old.level,epoch:old.epoch,request_id:old.request_id,target:old.target},op)))return false;
   if(old&&old.request_id!==op.request_id){if(unresolved(old))return false;this.retired.add(old.epoch+':'+old.request_id)}
   // A dead/removed/replaced monster cannot erase a receipt for its former incarnation.
   this.operation=copy(op);this.preview=null;this.note='';
-  this.flight=unresolved(op)?{...this.context(),request_id:op.request_id,target:copy(op.target),mp:op.expected.mp}:null;return true;
+  this.flight=unresolved(op)?{...this.context(),request_id:op.request_id,target:copy(op.target),mp:op.expected.mp,level:op.level,cost:op.expected.cost}:null;return true;
  }
  needsRefresh(op){return unresolved(op)&&(op.status!=='pending'||op.mp_observed||op.success_observed)}
  sync(state,generation=this.v.live.generation){
@@ -100,7 +105,7 @@ class FireballUI {
  }
  async confirm(){
   this.paint();if(this.gate()||!this.previewValid())return;
-  const token={...this.preview,request_id:crypto.randomUUID()},body={epoch:token.epoch,request_id:token.request_id,expected:{skill:8,level:5,mp:token.mp},target:copy(token.target)};
+  const token={...this.preview,request_id:crypto.randomUUID()},body={epoch:token.epoch,request_id:token.request_id,expected:{skill:8,level:token.level,mp:token.mp},target:copy(token.target)};
   if(this.operation)this.retired.add(this.operation.epoch+':'+this.operation.request_id);
   this.operation=null;this.flight=token;this.preview=null;this.note='火球术请求发送中，等待服务器确认；不会预扣 HP 或 MP。';this.paint();let refresh=false;
   try{
@@ -127,7 +132,7 @@ class FireballUI {
   if(e.id!==undefined)this.eventId=e.id;this.paint();
  }
  describe(op){
-  let text=labels[op.status];
+  let text=`${op.level} 级火球术记录（本级需 ${op.expected.cost} MP）：`+labels[op.status];
   if(op.status==='confirmed')text+=` 服务器伤害 ${op.damage}；${op.death_observed?'已观察所选怪物死亡。':'目标当前 HP 以地图同步为准。'}`;
   else if(op.raw_result===0)text+=' 服务器报告本次未生效；共享冷却可能已发生。';
   else if(op.raw_result===14)text+=' 服务器报告抵挡结果；MP 与共享冷却需按权威状态核对。';
@@ -139,10 +144,11 @@ class FireballUI {
   const gate=this.gate(),p=this.preview,m=this.bound()?this.selected():null,op=this.bound()?this.operation:null;
   this.$('target').textContent=m?`${this.name(m)} · ${m.key} · HP ${m.hp}/${m.max_hp}${m.status===1||m.hp===0?' · 已死亡':''}`:'请在地图或怪物列表选择目标。';
   this.$('select').disabled=!!gate;this.$('confirm').disabled=!!gate||!p;this.$('cancel').disabled=!p;
-  this.$('preview').textContent=p?`已选择 ${p.name}（${p.target.key}），当前 HP ${m.hp}/${m.max_hp}。5 级火球术消耗主人 65 MP（当前 ${p.mp}）；实际伤害与扣费以服务器为准。`:'选择目标后预览，再确认施放；取消不会发送请求。';
+  this.$('preview').textContent=p?`已选择 ${p.name}（${p.target.key}），当前 HP ${m.hp}/${m.max_hp}。${p.level} 级火球术消耗主人 ${p.cost} MP（当前 ${p.mp}）；实际伤害与扣费以服务器为准。`:'选择目标后预览，再确认施放；取消不会发送请求。';
   const oldTarget=op&&!sameTarget(op.target,this.world?.entities?.[op.target.key]);
   const history=this.bound()&&this.previousOperation?'上次火球术记录：'+this.describe(this.previousOperation)+' 此记录不确认当前施放。':'';
-  this.$('status').textContent=[op?this.describe(op):history,oldTarget?'此为此前所选怪物的历史收据，不归属于当前同编号怪物。':'',this.note,gate,'范围 8 格，共享冷却 3.5 秒；射线与目标条件由服务器最终判定。'].filter(Boolean).join(' ');
+  const current=this.getProfile();
+  this.$('status').textContent=[op?this.describe(op):history,oldTarget?'此为此前所选怪物的历史收据，不归属于当前同编号怪物。':'',this.note,gate,current?`当前已学 ${current.level} 级，消耗 ${current.mp_cost} MP，范围 ${current.max_distance} 格，共享冷却 ${current.cooldown_ms/1000} 秒；射线与目标条件由服务器最终判定。`:''].filter(Boolean).join(' ');
  }
 }
 root.FireballUI=FireballUI;
