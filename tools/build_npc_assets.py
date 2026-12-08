@@ -29,6 +29,63 @@ NP005_FILES = {
     'data/sprite/np005.an': '4c4aec91fa64b0372fe4c72f15d12eafcc3b62bf47206d672e1b48ebb584cc37',
 }
 VERIFIED = {
+    # T695: actual325/326 kind5 resource IDs, never entity slots.
+    9: {'sprite': 4, 'menu_type': 2, 'files': {
+        'data/script/N0009.sct': '9ba3b2fe422b53e5233888e4ae69ed2dc48f0cde0acc0d9eed249e1f4a15fbcb',
+        'data/sprite/np004.ina': '02ab2e70b3a165affbab138d8a0b05063a0906ce50434ede266282cb4a423146',
+        'data/sprite/np004.an': '6d34fb427cbe802898e965d57e0328a21b2d5f5bc5386e2c30410fcf4ee7cdb6'}},
+    10: {'sprite': 1, 'menu_type': 2, 'files': {
+        'data/script/N0010.sct': 'db3d30eb9bade81a4dbbcceea1df030be607e293aafabe4015d8c60a61ab2fe4',
+        'data/sprite/np001.ina': 'd58bc1b7012a6ef09de6a5934e08a1c56a35d733367c1c30c9fb966ce6df02f5',
+        'data/sprite/np001.an': 'f39f348ffa86935541479c4fbdd39437d6482f1213033b987faafe0bfbadbc52'}},
+    32: {'sprite': 6, 'menu_type': 2, 'files': {
+        'data/script/N0032.sct': '320ba69579c65bc80757ff396f8726760db1470b76e1cad4ce969bcd98285eb2',
+        'data/sprite/np006.ina': '3b7cf8ac58ead80ee2ed5a7f4b56dc54a363a6d46fbdff2b84d4a1227d8224de',
+        'data/sprite/np006.an': '27c6aa3e2eed96244dd5180e75bdf8738d8b70c7684fa0c85d4608329f34a948'}},
+    33: {'sprite': 9, 'menu_type': 2, 'files': {
+        'data/script/N0033.sct': 'fef794927b62c92f6ea4874f9343d04d2ea5a4257bf3c37c370f582feade10cb',
+        'data/sprite/np009.ina': '2ef23e75c247dd615ed7eabf7dfa887897a02d22e05e40946863da94fa08f468',
+        'data/sprite/np009.an': '229855cbba6b7777fa504893e448a23a1acfceab07039678da6e9b82dba4e6e6'}},
+    57: {'sprite': 2, 'menu_type': 2, 'files': {
+        'data/script/N0057.sct': '3338b07fa7aa7aea9b23f3220feb45b038029c1b82db740150a9db9e1d1529b5',
+        'data/sprite/np002.ina': 'f55d86553c211c8d8819a675981b61336a2ba9f897ed7dddf2ddd78acbe9b050',
+        'data/sprite/np002.an': '129848bdfaeef18e709cf615a66ed84a83fb075287010b534ba165590744e869'}},
+    70: {'sprite': 27, 'menu_type': 5, 'files': {
+        'data/script/N0070.sct': '0c2d1dd35bd3f3879f9b054f08de00d78f65c27cd1012a12365c098e6c02eb81',
+        'data/sprite/np027.ina': '479a735abaa08bb7904af66d51f89ea9b89dd6c25c82fb0286d848b9a230c507',
+        'data/sprite/np027.an': '7d536591b69333d7dc11c7f15e5a3953c0061e7b56b76ae0595e5f203adefbb4'}},
+    80: {'sprite': 26, 'menu_type': 2, 'files': {
+        'data/script/N0080.sct': '0d3e7374cc18db3e93f61765d9cddb50a1a8cd98aafbe10e113d442a1790db8a',
+        'data/sprite/np026.ina': '6767ce164660dcc1db76298c49b0157598bb05d68bffb6f26896ded34c9eaae2',
+        'data/sprite/np026.an': '7d4be4c060374562d7947c57d1459c7e94be818ce97f325289329244ffdcbc21'}},
+    91: {'sprite': 60, 'menu_type': 2, 'files': {
+        'data/script/N0091.sct': 'f354c1aaf0a413dd9c6af6937a650c8885fed97ef91f6067d1ec4f28ea180276',
+        'data/sprite/np060.ina': '6768c9d10ac393fa2a8e9f9b11dd4e04c724af02d26c767d62683974f60b1690',
+        'data/sprite/np060.an': '35bfe4fa99e0e6fde7307b92c638264fae6b00312a5fa1eb15d2c026bfba965d'}},
+    377: {'sprite': 62, 'menu_type': 51, 'files': {
+        'data/script/N0377.sct': 'f7086e0bc4feb12892f56e34fba3b3e18c96e9979e2deedc72c348ddd69690f0',
+        'data/sprite/np062.ina': 'd53f658b45ab38a2bdd4fa8d222b0669821bff8d17ad92555f6f9cd3ed49ec7c',
+        'data/sprite/np062.an': 'b8e0b5dfdb853efe6c9d4ebb3ddd6f1a62b1f73b08b2a4a8a88355a259778d60'}},
+    742: {'sprite': 553, 'menu_type': 51, 'files': {
+        'data/script/N0742.sct': '1823854a3e20e276b982ccc33ce8590bde4c17ec6cbf2db3b32abd7a795e5ec7',
+        'data/sprite/np553.ina': '4f582d07add0bdf18f98e4ed76f4cf89e98a111f764c0a2d600a00b0e52c9b6b',
+        'data/sprite/np553.an': '3ce7d7fc2debe1200238b1f4ec401a039eab7f6eb9b8e8d1cee7350ac4863b2f'}},
+    978: {'sprite': 84, 'menu_type': 1, 'files': {
+        'data/script/N0978.sct': '156b73c6fc4e1f560d74587ce6547ed614819fb9966969fe32ca5027d2082ced',
+        'data/sprite/np084.ina': 'c26432770c61f42178a8e9ea2b8e8e9817699e4c191768dcb0785c438242d48c',
+        'data/sprite/np084.an': 'df801d561628ffb3181e503fe223f8e20d717a24d5be8ca2a2fe785fb04f7181'}},
+    981: {'sprite': 553, 'menu_type': 51, 'files': {
+        'data/script/N0981.sct': 'e4f2bf89970d465ae5130d3c259c36325c7b08654e41da643e2ec5a877eb153a',
+        'data/sprite/np553.ina': '4f582d07add0bdf18f98e4ed76f4cf89e98a111f764c0a2d600a00b0e52c9b6b',
+        'data/sprite/np553.an': '3ce7d7fc2debe1200238b1f4ec401a039eab7f6eb9b8e8d1cee7350ac4863b2f'}},
+    1152: {'sprite': 54, 'menu_type': 51, 'files': {
+        'data/script/N1152.sct': '36f949d4b7d2ea0aeb3506b87612dbeb27949075d8f10c70f528eabc8380810d',
+        'data/sprite/np054.ina': 'e8931d995eb671109121e6fb52a38dc0de238fa93c84f634df409d0b4060d0f3',
+        'data/sprite/np054.an': '74eb2c79fa3e546f6b0d6c62ac920a3ed82938e2b4d81ac9eee81427252bd4b1'}},
+    1577: {'sprite': 42, 'menu_type': 12, 'files': {
+        'data/script/N1577.sct': '4cbff74ecfed97f791b3868d7042fcaa74a5f3a35f5353353ee83c633595479e',
+        'data/sprite/np042.ina': '93b04a36e7b5ed8ac98790aae4c30259b69d82523f914a040f9167627d345377',
+        'data/sprite/np042.an': 'e9aeba606b922c0f9a450d82379cdd66dc1ab05f2ffa79333d2b76353f8a7f1d'}},
     16: {'sprite': 3, 'menu_type': 4, 'files': {
         'data/script/N0016.sct': '188286fd7d8d33474513f5ebb04b2c50aa48fe176c8ff50cea2329d443178914',
         **NP003_FILES}},
@@ -89,6 +146,24 @@ VERIFIED = {
         },
     },
 }
+# Exact reviewed physical SCT rows for art metadata only. Values are
+# (type, body count, row widths, blank-row indexes, menu rows).
+# Type 1 has body text only; types 2/3/5/12 include a final menu row.
+ART_TEXT_LAYOUTS = {
+    84: (3, 4, [7]*6, [2], 1),
+    90: (2, 2, [1, 6, 7], [], 1),
+    9: (2, 2, [1, 7, 7], [], 1),
+    10: (2, 6, [7, 7, 7, 7, 12, 7, 7], [], 1),
+    32: (2, 3, [1, 1, 5, 7], [], 1),
+    33: (2, 5, [7, 7, 7, 12, 7, 7], [], 1),
+    57: (2, 5, [7, 7, 7, 7, 7, 7], [], 1),
+    70: (5, 2, [7, 7, 7], [], 1),
+    80: (2, 1, [7, 7], [], 1),
+    91: (2, 2, [7, 7, 7], [], 1),
+    978: (1, 1, [7], [], 0),
+    1577: (12, 1, [7, 7], [], 1),
+}
+
 LIMITATIONS = [
     'Only explicitly fingerprinted NPC art is reviewed; no service authorization implied.',
     'RGB555 source-color export; active Windows display-mode equivalence unverified.',
@@ -123,18 +198,16 @@ def parse_npc(data, resource):
     # Only reviewed layouts; this parser never establishes a service policy.
     menu_type, body_count = values[3:]
     text_rows = [line.split('\t') for line in lines[1:]]
-    if menu_type in (2, 3):
-        # T555: original strtok delimiter bytes are TAB/CR/LF (4215b3).
-        # N0084 has one empty physical row; N0090 has unpadded text rows.
-        # Keep exact observed shapes instead of accepting every type2/3 SCT.
-        layouts = {84: (3, 4, [7]*6, [2]), 90: (2, 2, [1, 6, 7], [])}
-        require(resource in layouts, 'Unsupported NPC SCT layout')
-        kind, count, widths, blanks = layouts[resource]
+    if menu_type in (1, 2, 3, 5, 12):
+        # The original tokenizer consumes TAB/CR/LF. Preserve reviewed physical
+        # layouts, including uneven padding, without enabling any NPC service.
+        require(resource in ART_TEXT_LAYOUTS, 'Unsupported NPC SCT layout')
+        kind, count, widths, blanks, menu_rows = ART_TEXT_LAYOUTS[resource]
         require((menu_type, body_count) == (kind, count) and
                 [len(r) for r in text_rows] == widths and
                 [i for i, r in enumerate(text_rows) if not r[0]] == blanks and
                 all(not any(r[1:]) for r in text_rows), 'Invalid service NPC SCT shape')
-        require(sum(bool(r[0]) for r in text_rows) == body_count + 1,
+        require(sum(bool(r[0]) for r in text_rows) == body_count + menu_rows,
                 'NPC SCT body/menu count mismatch')
     else:
         require(all(len(r) == 7 and r[1:] == [''] * 6 for r in text_rows),

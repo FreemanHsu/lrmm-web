@@ -102,7 +102,7 @@ class Actual057NpcAssetsTests(unittest.TestCase):
     def test_all_thirteen_previous_actor_objects_and_pngs_unchanged(self):
         baseline = self.evidence['previous_actors']
         self.assertEqual(len(baseline), 13)
-        self.assertEqual(set(self.actors), set(baseline)|{'npc:201','npc:207'})
+        self.assertEqual(set(self.actors), set(baseline)|{'npc:201','npc:207'} | {'npc:9','npc:10','npc:32','npc:33','npc:57','npc:70','npc:80','npc:91','npc:377','npc:742','npc:978','npc:981','npc:1152','npc:1577'})
         for key, old in baseline.items():
             actor = self.actors[key]
             self.assertEqual(npc.digest(json.dumps(actor,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()), old['actor_sha256'])

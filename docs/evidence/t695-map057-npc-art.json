@@ -1,0 +1,1214 @@
+{
+  "scope": "Offline original art only; no service authorization, browser, Windows or live acceptance",
+  "report": "docs/evidence/t691-mp-actual03/report.json",
+  "report_sha256": "ba75545f51a8ed91b2b609f2136132e13a4301949fd4da64d723d903a3138d98",
+  "resources": {
+    "9": {
+      "entity": 2,
+      "cell": [
+        106,
+        104
+      ],
+      "steps": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "name": "宠物用品商人",
+      "sprite": 4,
+      "raw_header": [
+        "9",
+        "宠物用品商人",
+        "4",
+        "5",
+        "0",
+        "2",
+        "2"
+      ],
+      "text_widths": [
+        1,
+        7,
+        7
+      ],
+      "status": "added",
+      "source_sha256": {
+        "data/script/N0009.sct": "9ba3b2fe422b53e5233888e4ae69ed2dc48f0cde0acc0d9eed249e1f4a15fbcb",
+        "data/sprite/np004.ina": "02ab2e70b3a165affbab138d8a0b05063a0906ce50434ede266282cb4a423146",
+        "data/sprite/np004.an": "6d34fb427cbe802898e965d57e0328a21b2d5f5bc5386e2c30410fcf4ee7cdb6"
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": {
+        "0": 16
+      },
+      "references_sha256": "59acb4c6cf5ee40a6f3a01865c9bc58a705492735c5d99c57dcb2385e0f7712d"
+    },
+    "10": {
+      "entity": 3,
+      "cell": [
+        97,
+        98
+      ],
+      "steps": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "name": "特殊武器商人",
+      "sprite": 1,
+      "raw_header": [
+        "10",
+        "特殊武器商人",
+        "1",
+        "5",
+        "0",
+        "2",
+        "6"
+      ],
+      "text_widths": [
+        7,
+        7,
+        7,
+        7,
+        12,
+        7,
+        7
+      ],
+      "status": "added",
+      "source_sha256": {
+        "data/script/N0010.sct": "db3d30eb9bade81a4dbbcceea1df030be607e293aafabe4015d8c60a61ab2fe4",
+        "data/sprite/np001.ina": "d58bc1b7012a6ef09de6a5934e08a1c56a35d733367c1c30c9fb966ce6df02f5",
+        "data/sprite/np001.an": "f39f348ffa86935541479c4fbdd39437d6482f1213033b987faafe0bfbadbc52"
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": {
+        "0": 24
+      },
+      "references_sha256": "880a75e3735a0d9d74fad14cb785de47010bc39a8774f182f3a2cc47de1b16f7"
+    },
+    "28": {
+      "entity": 6,
+      "cell": [
+        119,
+        108
+      ],
+      "steps": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "name": "恢复宠物",
+      "sprite": 3,
+      "raw_header": [
+        "28",
+        "恢复宠物",
+        "3",
+        "5",
+        "0",
+        "4",
+        "1"
+      ],
+      "text_widths": [
+        7,
+        7
+      ],
+      "status": "already_reviewed",
+      "source_sha256": {
+        "data/script/N0028.sct": "fde02623c2873603aaf4d7ef114ccdf7e1b8c8e643b7dbefd05eeecd3c5a3e6b",
+        "data/sprite/np003.ina": "54f471c1034d20bc4b91e6389fb35ea2728084f491ec55fdc3c0b06e8d52803d",
+        "data/sprite/np003.an": "3b7b36d5eaac871ed924999c3e45a38a0d31ce5cf6fc4e2ad09c9992cbd778c8"
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": {
+        "0": 16
+      },
+      "references_sha256": "aa1a31b2c038adfaacfee4226542add6eea28527a7ce35f2ab54a81f4e941169"
+    },
+    "32": {
+      "entity": 7,
+      "cell": [
+        103,
+        104
+      ],
+      "steps": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "name": "服装商人",
+      "sprite": 6,
+      "raw_header": [
+        "32",
+        "服装商人",
+        "6",
+        "5",
+        "0",
+        "2",
+        "3"
+      ],
+      "text_widths": [
+        1,
+        1,
+        5,
+        7
+      ],
+      "status": "added",
+      "source_sha256": {
+        "data/script/N0032.sct": "320ba69579c65bc80757ff396f8726760db1470b76e1cad4ce969bcd98285eb2",
+        "data/sprite/np006.ina": "3b7cf8ac58ead80ee2ed5a7f4b56dc54a363a6d46fbdff2b84d4a1227d8224de",
+        "data/sprite/np006.an": "27c6aa3e2eed96244dd5180e75bdf8738d8b70c7684fa0c85d4608329f34a948"
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": {
+        "0": 16
+      },
+      "references_sha256": "d59eb4c4cb82c43a2bd314aef6ccf17fe741c2bb21485b14a9995b1470218c0e"
+    },
+    "33": {
+      "entity": 8,
+      "cell": [
+        97,
+        95
+      ],
+      "steps": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "name": "武器装备商人",
+      "sprite": 9,
+      "raw_header": [
+        "33",
+        "武器装备商人",
+        "9",
+        "5",
+        "0",
+        "2",
+        "5"
+      ],
+      "text_widths": [
+        7,
+        7,
+        7,
+        12,
+        7,
+        7
+      ],
+      "status": "added",
+      "source_sha256": {
+        "data/script/N0033.sct": "fef794927b62c92f6ea4874f9343d04d2ea5a4257bf3c37c370f582feade10cb",
+        "data/sprite/np009.ina": "2ef23e75c247dd615ed7eabf7dfa887897a02d22e05e40946863da94fa08f468",
+        "data/sprite/np009.an": "229855cbba6b7777fa504893e448a23a1acfceab07039678da6e9b82dba4e6e6"
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": {
+        "0": 18
+      },
+      "references_sha256": "1adc5c0e4bfcbde8faaef0eb403e85c2813634c62f0cfb2f72cc342267b430e8"
+    },
+    "57": {
+      "entity": 11,
+      "cell": [
+        97,
+        104
+      ],
+      "steps": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "name": "特殊道具商人",
+      "sprite": 2,
+      "raw_header": [
+        "57",
+        "特殊道具商人",
+        "2",
+        "5",
+        "0",
+        "2",
+        "5"
+      ],
+      "text_widths": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ],
+      "status": "added",
+      "source_sha256": {
+        "data/script/N0057.sct": "3338b07fa7aa7aea9b23f3220feb45b038029c1b82db740150a9db9e1d1529b5",
+        "data/sprite/np002.ina": "f55d86553c211c8d8819a675981b61336a2ba9f897ed7dddf2ddd78acbe9b050",
+        "data/sprite/np002.an": "129848bdfaeef18e709cf615a66ed84a83fb075287010b534ba165590744e869"
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": {
+        "0": 12
+      },
+      "references_sha256": "7d73a6e8823294ce37a498b151f8e7403fec276cf166a43cfdea9e74e541dfbb"
+    },
+    "70": {
+      "entity": 12,
+      "cell": [
+        121,
+        95
+      ],
+      "steps": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "name": "兵斌",
+      "sprite": 27,
+      "raw_header": [
+        "70",
+        "兵斌",
+        "27",
+        "5",
+        "0",
+        "5",
+        "2"
+      ],
+      "text_widths": [
+        7,
+        7,
+        7
+      ],
+      "status": "added",
+      "source_sha256": {
+        "data/script/N0070.sct": "0c2d1dd35bd3f3879f9b054f08de00d78f65c27cd1012a12365c098e6c02eb81",
+        "data/sprite/np027.ina": "479a735abaa08bb7904af66d51f89ea9b89dd6c25c82fb0286d848b9a230c507",
+        "data/sprite/np027.an": "7d536591b69333d7dc11c7f15e5a3953c0061e7b56b76ae0595e5f203adefbb4"
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": {
+        "0": 18
+      },
+      "references_sha256": "0e5c645b43aad86740d70c2076e4a5811303a63ae727f3dafab7dd66adcdb5ee"
+    },
+    "80": {
+      "entity": 14,
+      "cell": [
+        97,
+        101
+      ],
+      "steps": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "name": "BOSS套装商人",
+      "sprite": 26,
+      "raw_header": [
+        "80",
+        "BOSS套装商人",
+        "26",
+        "5",
+        "0",
+        "2",
+        "1"
+      ],
+      "text_widths": [
+        7,
+        7
+      ],
+      "status": "added",
+      "source_sha256": {
+        "data/script/N0080.sct": "0d3e7374cc18db3e93f61765d9cddb50a1a8cd98aafbe10e113d442a1790db8a",
+        "data/sprite/np026.ina": "6767ce164660dcc1db76298c49b0157598bb05d68bffb6f26896ded34c9eaae2",
+        "data/sprite/np026.an": "7d4be4c060374562d7947c57d1459c7e94be818ce97f325289329244ffdcbc21"
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": {
+        "0": 18
+      },
+      "references_sha256": "2ee760e6111a80d90c878283b93af26d374aa2bc6bbe124561f6bce443f9daca"
+    },
+    "90": {
+      "entity": 16,
+      "cell": [
+        100,
+        104
+      ],
+      "steps": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "name": "普通道具商人",
+      "sprite": 44,
+      "raw_header": [
+        "90",
+        "普通道具商人",
+        "44",
+        "5",
+        "0",
+        "2",
+        "2"
+      ],
+      "text_widths": [
+        1,
+        6,
+        7
+      ],
+      "status": "already_reviewed",
+      "source_sha256": {
+        "data/script/N0090.sct": "d7c22ff9e23de84093b99ac4404d26f987338f82de272eceede160294a208925",
+        "data/sprite/np044.ina": "917e7a6bd4a3e1bbcb6318e8cdc55b89c93ff46afc44f4281a8c5351b4eaea68",
+        "data/sprite/np044.an": "66e0869ffa2317eb0f4c50ae995556e44f282b263ce5690169674c20f7e6379c"
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": {
+        "0": 23
+      },
+      "references_sha256": "2651d8357ac3c127181db3e4cdba6f3529a2ea9926006deb6f76a1f70fadf1a0"
+    },
+    "91": {
+      "entity": 17,
+      "cell": [
+        114,
+        114
+      ],
+      "steps": [
+        3,
+        4,
+        5
+      ],
+      "name": "蛋蛋店",
+      "sprite": 60,
+      "raw_header": [
+        "91",
+        "蛋蛋店",
+        "60",
+        "5",
+        "0",
+        "2",
+        "2"
+      ],
+      "text_widths": [
+        7,
+        7,
+        7
+      ],
+      "status": "added",
+      "source_sha256": {
+        "data/script/N0091.sct": "f354c1aaf0a413dd9c6af6937a650c8885fed97ef91f6067d1ec4f28ea180276",
+        "data/sprite/np060.ina": "6768c9d10ac393fa2a8e9f9b11dd4e04c724af02d26c767d62683974f60b1690",
+        "data/sprite/np060.an": "35bfe4fa99e0e6fde7307b92c638264fae6b00312a5fa1eb15d2c026bfba965d"
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": {
+        "0": 26
+      },
+      "references_sha256": "2eaf60df98b30f9168360339e9680d5c3253195c6ce634413069d7e9ea06a194"
+    },
+    "201": {
+      "entity": 18,
+      "cell": [
+        130,
+        95
+      ],
+      "steps": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "name": "凯利克",
+      "sprite": 45,
+      "raw_header": [
+        "201",
+        "凯利克",
+        "45",
+        "5",
+        "0",
+        "51",
+        "0"
+      ],
+      "text_widths": [],
+      "status": "already_reviewed",
+      "source_sha256": {
+        "data/script/N0201.sct": "f5c01a4bb446efd52137959f4e58f95d49cf424819d117b8d730cc5df4382442",
+        "data/sprite/np045.ina": "e5f1e5a932933dbf75648c4f5cda2f062055ec1e919a76beeb16da735e928e04",
+        "data/sprite/np045.an": "2d8698d2047a54932a6f735f3626b5f3b06e3a7f068112df24616b73dcf1789d"
+      },
+      "directions": 8,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": {
+        "0": 26,
+        "1": 2
+      },
+      "references_sha256": "3d8f930c9ef3d296136c22053c71181329cebad5316bde2c62fb788c1c959ded"
+    },
+    "207": {
+      "entity": 19,
+      "cell": [
+        128,
+        86
+      ],
+      "steps": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "name": "狄默亚",
+      "sprite": 1,
+      "raw_header": [
+        "207",
+        "狄默亚",
+        "1",
+        "5",
+        "0",
+        "51",
+        "0"
+      ],
+      "text_widths": [],
+      "status": "already_reviewed",
+      "source_sha256": {
+        "data/script/N0207.sct": "b6b87e6f395bfb2f007a0ff1a9e87b01e769d6301ef687fd1b4d7093b93de810",
+        "data/sprite/np001.ina": "d58bc1b7012a6ef09de6a5934e08a1c56a35d733367c1c30c9fb966ce6df02f5",
+        "data/sprite/np001.an": "f39f348ffa86935541479c4fbdd39437d6482f1213033b987faafe0bfbadbc52"
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": {
+        "0": 24
+      },
+      "references_sha256": "880a75e3735a0d9d74fad14cb785de47010bc39a8774f182f3a2cc47de1b16f7"
+    },
+    "377": {
+      "entity": 41,
+      "cell": [
+        127,
+        111
+      ],
+      "steps": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "name": "派吉",
+      "sprite": 62,
+      "raw_header": [
+        "377",
+        "派吉",
+        "62",
+        "3",
+        "0",
+        "51",
+        "0"
+      ],
+      "text_widths": [],
+      "status": "added",
+      "source_sha256": {
+        "data/script/N0377.sct": "f7086e0bc4feb12892f56e34fba3b3e18c96e9979e2deedc72c348ddd69690f0",
+        "data/sprite/np062.ina": "d53f658b45ab38a2bdd4fa8d222b0669821bff8d17ad92555f6f9cd3ed49ec7c",
+        "data/sprite/np062.an": "b8e0b5dfdb853efe6c9d4ebb3ddd6f1a62b1f73b08b2a4a8a88355a259778d60"
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": {
+        "0": 15
+      },
+      "references_sha256": "60bedf3dd175d4ce20a794653e8cb9a1abb048eb00b45bb82a30538de6d148a5"
+    },
+    "742": {
+      "entity": 43,
+      "cell": [
+        108,
+        119
+      ],
+      "steps": [
+        4,
+        5
+      ],
+      "name": "宠物兑换C",
+      "sprite": 553,
+      "raw_header": [
+        "742",
+        "宠物兑换C",
+        "553",
+        "0",
+        "0",
+        "51",
+        "0"
+      ],
+      "text_widths": [],
+      "status": "added",
+      "source_sha256": {
+        "data/script/N0742.sct": "1823854a3e20e276b982ccc33ce8590bde4c17ec6cbf2db3b32abd7a795e5ec7",
+        "data/sprite/np553.ina": "4f582d07add0bdf18f98e4ed76f4cf89e98a111f764c0a2d600a00b0e52c9b6b",
+        "data/sprite/np553.an": "3ce7d7fc2debe1200238b1f4ec401a039eab7f6eb9b8e8d1cee7350ac4863b2f"
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": {
+        "0": 12
+      },
+      "references_sha256": "dfa6ce86a3fa52f77151b2d5cab5c20583847ef4572942525d4ceeb74ebe0c47"
+    },
+    "978": {
+      "entity": 53,
+      "cell": [
+        146,
+        93
+      ],
+      "steps": [
+        3
+      ],
+      "name": "坎布",
+      "sprite": 84,
+      "raw_header": [
+        "978",
+        "坎布",
+        "84",
+        "5",
+        "0",
+        "1",
+        "1"
+      ],
+      "text_widths": [
+        7
+      ],
+      "status": "added",
+      "source_sha256": {
+        "data/script/N0978.sct": "156b73c6fc4e1f560d74587ce6547ed614819fb9966969fe32ca5027d2082ced",
+        "data/sprite/np084.ina": "c26432770c61f42178a8e9ea2b8e8e9817699e4c191768dcb0785c438242d48c",
+        "data/sprite/np084.an": "df801d561628ffb3181e503fe223f8e20d717a24d5be8ca2a2fe785fb04f7181"
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": {
+        "0": 21
+      },
+      "references_sha256": "a052e440485ddec4c6c755f5cdc44ca8e269e19d1c1da6872cfc168c01dc18a8"
+    },
+    "981": {
+      "entity": 54,
+      "cell": [
+        118,
+        93
+      ],
+      "steps": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "name": "宠物兑换B",
+      "sprite": 553,
+      "raw_header": [
+        "981",
+        "宠物兑换B",
+        "553",
+        "0",
+        "0",
+        "51",
+        "0"
+      ],
+      "text_widths": [],
+      "status": "added",
+      "source_sha256": {
+        "data/script/N0981.sct": "e4f2bf89970d465ae5130d3c259c36325c7b08654e41da643e2ec5a877eb153a",
+        "data/sprite/np553.ina": "4f582d07add0bdf18f98e4ed76f4cf89e98a111f764c0a2d600a00b0e52c9b6b",
+        "data/sprite/np553.an": "3ce7d7fc2debe1200238b1f4ec401a039eab7f6eb9b8e8d1cee7350ac4863b2f"
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": {
+        "0": 12
+      },
+      "references_sha256": "dfa6ce86a3fa52f77151b2d5cab5c20583847ef4572942525d4ceeb74ebe0c47"
+    },
+    "1152": {
+      "entity": 57,
+      "cell": [
+        123,
+        95
+      ],
+      "steps": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "name": "称号更换",
+      "sprite": 54,
+      "raw_header": [
+        "1152",
+        "称号更换",
+        "54",
+        "5",
+        "0",
+        "51",
+        "0"
+      ],
+      "text_widths": [],
+      "status": "added",
+      "source_sha256": {
+        "data/script/N1152.sct": "36f949d4b7d2ea0aeb3506b87612dbeb27949075d8f10c70f528eabc8380810d",
+        "data/sprite/np054.ina": "e8931d995eb671109121e6fb52a38dc0de238fa93c84f634df409d0b4060d0f3",
+        "data/sprite/np054.an": "74eb2c79fa3e546f6b0d6c62ac920a3ed82938e2b4d81ac9eee81427252bd4b1"
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": {
+        "0": 34
+      },
+      "references_sha256": "3d6888ebbf1b39bbbcb0088c855f3d5f559de0f22feb4835242711cc9e1d21e7"
+    },
+    "1348": {
+      "entity": 59,
+      "cell": [
+        150,
+        93
+      ],
+      "steps": [
+        3
+      ],
+      "name": "兽的力量",
+      "sprite": 618,
+      "raw_header": [
+        "1348",
+        "兽的力量",
+        "618",
+        "0",
+        "0",
+        "51",
+        "0"
+      ],
+      "text_widths": [],
+      "status": "unsupported_marked_an",
+      "source_sha256": {
+        "data/script/N1348.sct": "01c54260a997479eb0a6c1870efe66cf3b4a2558418ccd2ee26a9638d0eca381",
+        "data/sprite/np618.ina": "cf2b49b401fb555b37a8c154e8900517a6c85a1a343503d35450ef54b732c428",
+        "data/sprite/np618.an": "1e4f7589a31449e7c8e108d75b5a4d48d80d067f1f67da167ff27d97571760e0"
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": {
+        "0": 30
+      },
+      "references_sha256": "84f0b88291147ee470da9cd0755a16e78f4b6dfeeafb358523839eee43720980",
+      "an_container": {
+        "frame_count": 30,
+        "marked_seen": true,
+        "mixed_kinds": false,
+        "kinds": [
+          "marked"
+        ],
+        "tail_bytes": 0,
+        "first_frame": {
+          "index": 0,
+          "offset": 4,
+          "marked": true,
+          "native_marked_flag": true,
+          "kind": "marked",
+          "marker_hex": "3175",
+          "anchor": [
+            -35,
+            -413
+          ],
+          "dimensions": [
+            67,
+            432
+          ],
+          "header_bytes": 14,
+          "payload_offset": 18,
+          "payload_bytes": 58403,
+          "next_offset": 58421
+        }
+      }
+    },
+    "1420": {
+      "entity": 60,
+      "cell": [
+        148,
+        93
+      ],
+      "steps": [
+        3
+      ],
+      "name": "昆虫的力量",
+      "sprite": 620,
+      "raw_header": [
+        "1420",
+        "昆虫的力量",
+        "620",
+        "0",
+        "0",
+        "51",
+        "0"
+      ],
+      "text_widths": [],
+      "status": "unsupported_marked_an",
+      "source_sha256": {
+        "data/script/N1420.sct": "4f2703a3f06567c8c8e68a66626e4ab0414ffb85b157308d9fb0d7e70acf7d90",
+        "data/sprite/np620.ina": "f3de5a7710353e04bb4a40367ee1cdcec5787fde4d27405e3db966e17cb6d5d1",
+        "data/sprite/np620.an": "d475e0f0e08df3a06e105de1c0118cac44ffeb45a8b99e45e3d9d31d7fcdab72"
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": {
+        "0": 30
+      },
+      "references_sha256": "63cce7a69c74aa20940c210d49656bc8c3cae7dcb5836846556cce8d572ce586",
+      "an_container": {
+        "frame_count": 30,
+        "marked_seen": true,
+        "mixed_kinds": false,
+        "kinds": [
+          "marked"
+        ],
+        "tail_bytes": 0,
+        "first_frame": {
+          "index": 0,
+          "offset": 4,
+          "marked": true,
+          "native_marked_flag": true,
+          "kind": "marked",
+          "marker_hex": "3175",
+          "anchor": [
+            -35,
+            -413
+          ],
+          "dimensions": [
+            67,
+            432
+          ],
+          "header_bytes": 14,
+          "payload_offset": 18,
+          "payload_bytes": 58403,
+          "next_offset": 58421
+        }
+      }
+    },
+    "1577": {
+      "entity": 61,
+      "cell": [
+        127,
+        116
+      ],
+      "steps": [
+        3,
+        4,
+        5
+      ],
+      "name": "道具制造者",
+      "sprite": 42,
+      "raw_header": [
+        "1577",
+        "道具制造者",
+        "42",
+        "5",
+        "0",
+        "12",
+        "1"
+      ],
+      "text_widths": [
+        7,
+        7
+      ],
+      "status": "added",
+      "source_sha256": {
+        "data/script/N1577.sct": "4cbff74ecfed97f791b3868d7042fcaa74a5f3a35f5353353ee83c633595479e",
+        "data/sprite/np042.ina": "93b04a36e7b5ed8ac98790aae4c30259b69d82523f914a040f9167627d345377",
+        "data/sprite/np042.an": "e9aeba606b922c0f9a450d82379cdd66dc1ab05f2ffa79333d2b76353f8a7f1d"
+      },
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": {
+        "0": 24
+      },
+      "references_sha256": "e70ad219505c40dd17ea762ff6201255bad8d7433e3b6dc0edcce9ca5c232ec7"
+    }
+  },
+  "new_resources": [
+    9,
+    10,
+    32,
+    33,
+    57,
+    70,
+    80,
+    91,
+    377,
+    742,
+    978,
+    981,
+    1152,
+    1577
+  ],
+  "old_actors": {
+    "npc:16": {
+      "actor_sha256": "959790f33c9e4bfaf94d504ee0a90de0cdd48f27826b98622d38cb9318f8fe56",
+      "png_sha256": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c"
+    },
+    "npc:17": {
+      "actor_sha256": "d0bb3fd8fbd1324bbfa8c7d4506c4cfa54e53a193fdb1cbaf86ce37e833c13a8",
+      "png_sha256": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c"
+    },
+    "npc:18": {
+      "actor_sha256": "1c77b59537027efe08a6f3d535de498f5a0d7c7d2376b5b670a60f3b110361bb",
+      "png_sha256": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c"
+    },
+    "npc:19": {
+      "actor_sha256": "970d2090fca752862c848b42aeee5dec646209fcbee64710ecc31f4f479ae165",
+      "png_sha256": "17537d79e1464bac013e266993ead82638333e572f641c135bde3f39303337c9"
+    },
+    "npc:28": {
+      "actor_sha256": "04abd9dbe45410e043a97c788165c055668a2bfd0e009ca19aa005c3533eed9f",
+      "png_sha256": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c"
+    },
+    "npc:39": {
+      "actor_sha256": "f3f385b0813ebc9f15d2eba471770e7edb014d1d74f568b74b633d06326ca89b",
+      "png_sha256": "bd459de3f6e35a8eced2620b85369c89c13dafada50d006560dc73b3c49f841d"
+    },
+    "npc:84": {
+      "actor_sha256": "13e0f645b54289a91c9fe5a22afff24e09ac8f7228719da202b375dde0bbc722",
+      "png_sha256": "de251d34ebac04628b08996dd89f7114f69d4dd0a67ab6e3c456dfaff549a9d0"
+    },
+    "npc:90": {
+      "actor_sha256": "5451d2927eef94fd57ba1062bf35960acd2ab592cc54461dc71fe287ed0f6147",
+      "png_sha256": "da030f58f49aaae4f9763c507a0942de26a1f3e43760be7319fa0544da9ad10f"
+    },
+    "npc:201": {
+      "actor_sha256": "62cbdcdba6681f67ab081ae7081a34c7e6185fb4ecfbd021f7f7caf9265b2175",
+      "png_sha256": "4e1abdf7b7591bfe9d919cb7e7722db34a2c0249b6315dd0d6f53641fadf3b7d"
+    },
+    "npc:207": {
+      "actor_sha256": "cc0be6f37d941d4da116c74cb53351eb95dea242f40d80f2316cf760f4dd677a",
+      "png_sha256": "f5adc869d84c44f3cb9adf356e4e085b2579081db4b01f248179d0bc8e2936e7"
+    },
+    "npc:210": {
+      "actor_sha256": "e5c6da59fc3ff3dcf38fa8fa3a4f5efece1ae049706b27d7ab848a5655ea52c0",
+      "png_sha256": "bd459de3f6e35a8eced2620b85369c89c13dafada50d006560dc73b3c49f841d"
+    },
+    "npc:223": {
+      "actor_sha256": "aff6ef82e23f19ebffed28ce8bf61c4fefd49bc09c8e7c6dcd3b66b70f1d3798",
+      "png_sha256": "bd459de3f6e35a8eced2620b85369c89c13dafada50d006560dc73b3c49f841d"
+    },
+    "npc:251": {
+      "actor_sha256": "ef175f926e1ebe596ca6cd4a9b812a8aed3146ce4dc7e23dd6a24501a8fd6f55",
+      "png_sha256": "4c8434cbae3602b93e0c04c77c2311db155e1294f836388694d2a37bd8ef602d"
+    },
+    "npc:267": {
+      "actor_sha256": "21838ca0b7d10f73e31acf4c2dc672479d344cca77e985d47979e0dafbb4b434",
+      "png_sha256": "4165eac1d7727d638959a3832ff3c7670cc22a2d257576a72b9201467a227e6e"
+    },
+    "npc:383": {
+      "actor_sha256": "aaff97474b7ee2ddbd146716c727554d1adbe2bbf60150a35becc7da9a5507cc",
+      "png_sha256": "ce754eb0d9924dd135d4071b95ff48c1de242f1fc1985916fdd3d8fdfe154ab1"
+    }
+  },
+  "unresolved": [
+    {
+      "resource": 1348,
+      "source": "np618",
+      "reason": "All 30 AN frames use 0x7531 marked records; ordinary RGB555 builder rejects. Requires source-backed NPC marked blending, not ordinary PNG or monster fallback."
+    },
+    {
+      "resource": 1420,
+      "source": "np620",
+      "reason": "All 30 AN frames use 0x7531 marked records; ordinary RGB555 builder rejects. Requires source-backed NPC marked blending, not ordinary PNG or monster fallback."
+    }
+  ],
+  "validation": {
+    "new_asset_tests": {
+      "count": 8,
+      "result": "passed",
+      "seconds": 1.95,
+      "log": "special-final.log"
+    },
+    "npc_regression": {
+      "count": 51,
+      "initial_passed": 50,
+      "initial_failed": 1,
+      "reason": "Old catalog expected set omitted new resources",
+      "log": "npc-regression.log",
+      "followup": {
+        "count": 1,
+        "result": "passed",
+        "seconds": 0.844,
+        "log": "catalog-followup.log"
+      }
+    },
+    "mapping_unit": {
+      "count": 8,
+      "result": "passed",
+      "seconds": 0.027,
+      "log": "unit-mapping.log"
+    },
+    "old_actor_and_png_sha_unchanged": 15,
+    "original_source_report_sha256": "4d57f4dcfef5531477465706386bc0d552fdebe29820439786af174b643ba179",
+    "browser_or_live_acceptance": false
+  }
+}
