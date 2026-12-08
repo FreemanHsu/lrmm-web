@@ -35,6 +35,13 @@ VERIFIED = {
     17: {'sprite': 3, 'menu_type': 4, 'files': {
         'data/script/N0017.sct': 'a3118879511c898cc9805bd878e4111d60b79703b2903cde875d2de6e254b93e',
         **NP003_FILES}},
+    18: {'sprite': 3, 'menu_type': 4, 'files': {
+        'data/script/N0018.sct': '9ebfadb8965bef2726cad5abf6ace8082110975cc5385dd2b12db245a8a47b81',
+        **NP003_FILES}},
+    19: {'sprite': 11, 'menu_type': 4, 'files': {
+        'data/script/N0019.sct': 'e56f26b3b264b6bcc1023115361e01504654553a696c33286a467d705c7cb942',
+        'data/sprite/np011.ina': '952da0bce640114ca8c74b7831535625a55f3160775573b451ad027c2cfd75c8',
+        'data/sprite/np011.an': 'be2832c4d97467b6bde55b16eaefca115075eafd3af739ac2038123385e5c99b'}},
     28: {'sprite': 3, 'menu_type': 4, 'files': {
         'data/script/N0028.sct': 'fde02623c2873603aaf4d7ef114ccdf7e1b8c8e643b7dbefd05eeecd3c5a3e6b',
         **NP003_FILES}},
