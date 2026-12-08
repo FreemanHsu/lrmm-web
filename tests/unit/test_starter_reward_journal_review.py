@@ -150,7 +150,7 @@ class DispatcherJournalReview(unittest.IsolatedAsyncioTestCase):
 
     async def baseline(self):
         await self.receive([entry(), b'\x68\0\0', b'\x4a\0', b'\x46\0\0',
-                            b'\x43\0\0', b'\x44', b'\xce'])
+                            b'\x43\0\0', b'\x44\x0a' + bytes(20), b'\xce'])
         self.journal.prepare(journal_vectors.request(), self.b.current_starter_baseline(), vectors.manifest())
         self.journal.mark_may_have_sent('reward_1', self.b.skill_rx_seq)
 
@@ -159,7 +159,7 @@ class DispatcherJournalReview(unittest.IsolatedAsyncioTestCase):
         await self.receive([entry(57, 1)] + [vectors.pet_packet(i, r, i)
             for i, r in enumerate((208, 208, 208, 341, 327, 278))] + [
             inventory_packet(target['world']['inventory']['pocket'].values()),
-            b'\x4a\0', b'\x46\0\0', b'\x44', b'\xce'])
+            b'\x4a\0', b'\x46\0\0', b'\x44\x0a' + bytes(20), b'\xce'])
         if quest:
             await self.receive([b'\x43\0\0'])
 

@@ -32,7 +32,7 @@ class StarterSnapshotDispatchTests(unittest.IsolatedAsyncioTestCase):
         await fixtures.PetEntrySession.asyncTearDown(self)
 
     async def enter(self, quest=True):
-        packets = [entry(), b'\x68\0\0', b'\x4a\0', b'\x46\0\0', b'\x44', b'\xce']
+        packets = [entry(), b'\x68\0\0', b'\x4a\0', b'\x46\0\0', b'\x44\x0a' + bytes(20), b'\xce']
         if quest:
             packets.insert(4, b'\x43\0\0')
         for body in packets:

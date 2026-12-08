@@ -174,7 +174,7 @@ class StarterRewardIntegrationReview(unittest.IsolatedAsyncioTestCase):
         await self.receive([fixtures.entry(57, 1)] + [vectors.pet_packet(i, r, i)
             for i, r in enumerate((208, 208, 208, 341, 327, 278))] + [
             fixtures.inventory_packet(target['world']['inventory']['pocket'].values()),
-            b'\x4a\0', b'\x46\0\0', b'\x43\0\0', b'\x44'])
+            b'\x4a\0', b'\x46\0\0', b'\x43\0\0', b'\x44\x0a' + bytes(20)])
         self.writer.written.clear()
         self.writer.drain_gate.clear()
         request = asyncio.create_task(self.b.on_packet(b'\xce', 100))

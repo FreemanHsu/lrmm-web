@@ -51,3 +51,5 @@ T655真实有向配方（全部mixnum门槛0）：29+208→33；77+327→196；1
 共同基线2e80bfc。T657 codex/t657-synthesis-core-spawns已建立关联工作树，仅新增有限九伙伴刷怪配置工具/专项/任务；复用已证s_mob六组区域/层/权重及s_zone开关，root以后实际查询，不把配置当实时spawn。T658无工作树，只读冻结2e80bfc独核44/A3/技巧成长/恢复接线，聊天交付root留档。两者无任何真实操作权或配置/凭据/cache访问。当前仍无网关/游戏/SQL，offline270、资产不变。
 
 T658只读复核已停工、无新增可复现缺陷，root记录tasks/T658-technique-integration-review.md。冻结91ec11b默认检查遇旧单字节44测试夹具拒绝/等待，已中断exit130并保留失败日志；root改完整synthetic包及新上下文，原隔离断言不变，5项通过。完整默认待重跑；T657仍活跃。
+
+T657 dbce200有限出生查询已交付停工，待root集成实际执行。T659独立树codex/t659-synthesis-partner-art、基线2c9e2ab，接入九伙伴默认原版动作构建及相关资源专项；root已独立导出9种各8方向48clips无缺帧，输出var/t657-partner-assets，未动共享缓存。T659禁止真实操作/共享写入。默认02冻结2c9e2ab完整5379项中20项旧44夹具errors，已修四文件五处并28专项通过，待新冻结默认。

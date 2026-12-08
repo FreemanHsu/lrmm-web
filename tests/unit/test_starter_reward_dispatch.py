@@ -19,7 +19,7 @@ class StarterRewardDispatchTests(unittest.IsolatedAsyncioTestCase):
 
     async def open_reward(self):
         await self.receive([entry(), b'\x68\0\0', b'\x4a\0', b'\x46\0\0',
-                            b'\x43\0\0', b'\x44', b'\xce'])
+                            b'\x43\0\0', b'\x44\x0a' + bytes(20), b'\xce'])
         self.b.world['player'].update(hp=16, max_hp=16)
         self.b.world['entities']['5:0'] = dict(kind=5, id=0, resource=383, cell=[134, 151])
         await self.b.api_post('/api/npc/open', dict(epoch=self.b.epoch,
