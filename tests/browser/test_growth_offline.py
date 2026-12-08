@@ -95,6 +95,10 @@ def scenarios(page, out, report):
         for attribute, value in zip(['power','quick','accuracy','luck'], expected):
             assert page.locator('#role-'+attribute).inner_text()==str(value)
 
+    def combat(attack, hit, evasion):
+        for key,value in [('attack',attack),('hit-rate',hit),('evasion',evasion)]:
+            assert page.locator('#role-'+key).inner_text()==str(value)
+
     role=page.locator('#role-panel')
     toolbar=page.locator('[data-panel-target="role-panel"]')
     assert role.is_hidden()
@@ -116,6 +120,7 @@ def scenarios(page, out, report):
     for epoch, variant, shown in [(405,'zero','0'),(406,'missing','待同步')]:
         seed(epoch,variant)
         values([21,32,43,54])
+        combat('99~110',108,108)
         assert page.locator('#role-free-points').inner_text()==shown
         assert page.locator('#role-vitals').inner_text()=='HP 16/20 · MP 8/12'
         for attribute in ['power','quick','accuracy','luck']:
@@ -154,6 +159,7 @@ def scenarios(page, out, report):
     toolbar.click()
     page.evaluate('()=>__t405.bc(0)')
     values([29,37,47,59])
+    combat('103~114',112,113)
     assert page.locator('#role-free-points').inner_text()=='1'
     check('__t405.ui.operation===null && __t405.ui.busy && __t405.refreshes===0')
     assert '服务器已确认消耗' not in page.locator('#growth-status').inner_text()
@@ -172,6 +178,7 @@ def scenarios(page, out, report):
     page.evaluate("""()=>__t405.event({type:'player_growth',actor_kind:3,experience:'18446744073709551615'})""")
     page.evaluate("""()=>__t405.event({type:'player_growth',actor_kind:3,level:8,free_points:5,base_experience:'9007199254740993',next_experience:'9007199254741993',stats:[600,101,202,303,404,65,76,87,98,109,31,17,41,27],hp:31,max_hp:41})""")
     values([101,202,303,404])
+    combat('157~168',368,278)
     assert page.locator('#role-level').inner_text()=='8'
     assert page.locator('#role-free-points').inner_text()=='5'
     assert page.locator('#role-vitals').inner_text()=='HP 31/41 · MP 17/27'
@@ -196,6 +203,7 @@ def scenarios(page, out, report):
     page.evaluate("""async oldStream=>{const h=__t405;h.settle(1,'error');await h.emit(h.receipt(1,'confirmed'),408);await h.emit({...h.receipt(1,'confirmed'),epoch:409},409,oldStream);await h.event({type:'player_stats',epoch:408,actor_kind:3,stats:h.receipt(1,'confirmed').observed.stats,free_points:4,budget:5,hp:17,max_hp:23})}""",old_stream)
     check('__t405.ui.operation===null && !__t405.ui.busy && __t405.live.epoch===409 && __t405.refreshes===0 && __t405.ui.world.player.free_points===2')
     values([21,32,43,54])
+    combat('99~110',108,108)
     done('new epoch isolates late HTTP, old-epoch receipt and BC, and old-stream receipt; no refresh or replay')
 
     page.locator('#growth-accuracy').click()
@@ -225,8 +233,12 @@ def scenarios(page, out, report):
     assert page.locator('#growth-power').is_enabled()
     check('__t405.ui.gate()==="" && __t405.posts.length===4')
     done('sibling NPC close SSE before HTTP holds growth button; production finally repaints and releases without extra event or manual paint')
+    page.evaluate('()=>growthUI.clear()')
+    combat('待同步','待同步','待同步')
+    check('__t405.posts.length===4')
+    done('original combat display formulas follow snapshot/BC/B8, preserve epoch isolation and clear without new requests')
     report['synthetic_results']=page.evaluate('()=>({checks:__t405.checks,posts:__t405.posts,events:__t405.events,reads:__t405.reads,refreshes:__t405.refreshes,all_http_settled:__t405.settlers.every(s=>s.done),forbidden:__t405Forbidden})')
-    assert len(report['synthetic_results']['checks'])==9
+    assert len(report['synthetic_results']['checks'])==10
     assert report['synthetic_results']['all_http_settled']
     assert not report['synthetic_results']['forbidden']
 
