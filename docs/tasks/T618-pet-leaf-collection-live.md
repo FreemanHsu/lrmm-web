@@ -2,7 +2,7 @@
 
 有限交付，仅新增 driver、离线专项和本记录；基线8ce3899。root唯一实服、浏览器、API、配置和缓存操作者。复用已提交T613认证、3候选/24导航段/40移动含stop、单20秒战斗、600秒会话与一次恢复/正常关闭；私有加载T613模块并显式绑定T618策略，不改共享模块或生产代码。
 
-输入仅消费未来真实且根审T616：passed、actual_game_server/real_browser=true、synthetic_events=false、source_verified_before/after=true、preparation_confirmed/pet_summoned=true。唯一steps.before_normal_close完整状态给出当前HP/库存/全六宠；必须active0/resource208/Lv16，pocket1..5且0空，无357。offline_state与close_identity精确绑定。根审proof必须绑定report_sha256、terminal_sha256、source_commit，并确认full_other_assets_verified/preparation_confirmed。所有路径、SHA、源码与offline epoch参数化，不读取旧PIN作当前前像。
+普通输入继续要求真实且根审T616：passed、actual_game_server/real_browser=true、synthetic_events=false、source_verified_before/after=true、preparation_confirmed/pet_summoned=true。唯一steps.before_normal_close完整状态给出当前HP/库存/全六宠；必须active0/resource208/Lv16，pocket1..5且0空，无357。offline_state与close_identity精确绑定。根审proof必须绑定report_sha256、terminal_sha256、source_commit，并确认full_other_assets_verified/preparation_confirmed。所有路径、SHA、源码与offline epoch参数化，不读取旧PIN作当前前像。
 
 正常UI取消owner-attack、选中pets-attack，唯一actor0及实际active generation攻击当前entry_generation的197。接近使用正常live.move双成员目标，当前主人/宠物各自reported与paced native无门路径，实际75/76按各槽generation/motion_revision/target/received_ms与计数独立核验；原76不要求不存在的主人position_valid字段。只接受自身宠物正伤害→唯一死亡→两秒两格内自然70普通357；70无owner字段，不宣称协议归属标签。其它掉落全部不操作，目标或代次改变立即停止；随机未出357或未杀死保留partial，不无限farm。完整owner_pets SSE按原opcode/sequence/received_ms、连续revision、固定generation/origin及精确provenance变更验证，BC/BD/6E及T619B6/B8不能忽略整个原record/装备/身份。原packet ledger由root独立核验，SSE不假装原body抓包。
 
@@ -26,3 +26,14 @@
 旧版本preflight错误把历史T616 terminal用作当前网关offline输入；真实历史含retry>=1与已关闭last_close，正常新网关LOGIN要求retry0/last_close=null，两者不能混用。追加独立fresh输入与SHA，preflight分别精确验证历史根审关闭和新网关fresh形状，两者epoch必须等于before_epoch。root lease的offline_state_sha256只绑定fresh；报告input_bindings和运行时冻结同时保存历史三文件与fresh文件。normal及LOGIN guard在原严格offline检查之外，再核当前完整fresh状态与独立root观测一致（仅bridge_ms/last_event_id是可变观测字段），没有修改生产登录或放宽旧关闭证明。
 
 27项离线专项3.142秒全部通过。新增测试按T616真实形状保留历史retry1/非空完整last_close，覆盖fresh成功、历史错用、错误epoch/SHA/lease绑定，以及normal实际click→继承LOGIN guard→一次budget的执行路径；没有mock掉offline拒绝。历史terminal在normal和guard均零业务拒绝。只新增修复提交，不改已有历史；仍无实服、API、浏览器或网络操作。
+
+
+## T616 actual01根审失败桥接与静止零预算
+
+root已执行且独立审验T616actual01：三个经济动作均真实confirmed，恢复224后仅因active67 record61 budget3→0触发旧比较器assert，正常owned cleanup至offline225/retry1。**不得重跑准备**。原report SHA固定为`f3d421a4b04b339d2264d0fb3ef4f9a8978c75504b479df549b5706781233728`；只有这一份已授权失败可进入新桥接分支，其它失败仍拒绝，原成功准备路径保持。
+
+沿现有CLI三输入读取`docs/evidence/t616-pet-preparation-actual01/report.json`、`docs/evidence/t616-offline-final-state-01.json`及`docs/evidence/t616-root-verification-01.json`，各自实际SHA仍由root参数绑定，proof自身SHA不硬编码。强制proof status=`verified_preparation_with_active_budget_reentry`，精确原source/digest/验证文件数、原包ledger hash、三confirmed动作/一次恢复关闭、reentry_verified/owned_cleanup_close_verified/source_verified_after/no_unresolved_economic_result等。proof baseline_step/recovered_step必须唯一`before_owned_cleanup`，完整state canonical SHA、两active origin hash及[61,96,97]差异/预算3→0明确相符。用真实224完整状态作基线；不修改原failed、三个false完成标志、原raw，不创建`before_normal_close`。新报告显式保存preparation_baseline来源。独立fresh225/retry0/last_close=null及lease绑定要求继续保留。
+
+预算0仅在真实fresh静止seed的窄条件下允许几何bootstrap：同代active0/variant0/原view budget0、motion_revision0、owner_stationary_report/position_valid=true、主人与宠物cell=target相同、当前66 tick、尚无72/76、pending为空。直接向原导航传入未改写budget0；必须返回单格reported_path、相同planning_cell和remaining_ms0，不推演移动速度。首move仍按双native/no-gate与真实75/76核验；76后使用其权威motion budget，不继承口袋3、不修改完整67。非静止、已有运动、未知或首76仍0均拒绝，保留实际状态供root处理。
+
+最终33项离线专项4.274秒全过。新增六组直接读取主库已公开actual档案，未复制大报告到子树；覆盖桥接正反例、失败原文不变、224/225历史与独立fresh225分离、严格零预算seed、非静止/未知拒绝，以及生产decode_update解析的合成首76预算替换。首76测试是离线合成，不冒称本次真实移动。仍未进行实服、API、浏览器、网络、进程、配置或共享缓存操作。

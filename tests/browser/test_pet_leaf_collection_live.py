@@ -21,6 +21,7 @@ LOGIN,SELECT,MOVE,ATTACK,STOP,PICKUP,RESYNC,LOGOUT=q.LOGIN,q.SELECT,q.MOVE,q.ATT
 RECALL='/api/pets/recall'
 INPUTS=('preparation_report','preparation_terminal','preparation_proof')
 FROZEN_INPUTS=(*INPUTS,'offline_state')
+FAILED_PREPARATION_REPORT_SHA='f3d421a4b04b339d2264d0fb3ef4f9a8978c75504b479df549b5706781233728'
 OWN=('tests/browser/test_pet_leaf_collection_live.py','tests/unit/test_pet_leaf_collection_live_driver.py','docs/tasks/T618-pet-leaf-collection-live.md')
 original_hashes,original_assets,original_expected,original_cross=q.hashes,q.assets,q.expected_post,q.cross_entry_pets
 original_attribution=q.attributed_drops
@@ -222,13 +223,25 @@ def pet_navigation(s,goal):
     c=q.collision(s);rows=[m for m in s['latest'] if m['slot']==1]
     require(len(rows)==1 and set(m['slot'] for m in s['latest'])=={0,1},'Exact owner/active0 motions required')
     m=rows[0];pet=s['world']['pets']['0:0'];elapsed=s['bridge_ms']-m['received_ms']
+    owner=next(v for v in s['latest'] if v['slot']==0)
+    zero_seed=(type(m['budget']) is int and m['budget']==0 and pet['budget']==0 and m.get('motion_revision')==0
+        and m.get('position_source')=='owner_stationary_report' and m.get('position_valid') is True
+        and not m.get('position_requires_resync') and owner.get('position_valid') is True
+        and not owner.get('position_requires_resync') and m['cell']==m['target']==owner['cell']==owner['target']
+        and m.get('deadline')==s['world']['clock']['server_tick']
+        and s['packet_counts'].get('zone:receive:102')==1 and not s['packet_counts'].get('zone:receive:118',0)
+        and not s['packet_counts'].get('zone:send:114',0))
     require(m['generation']==pet['generation'] and pet['variant']==0 and type(m.get('motion_revision')) is int
         and (m['motion_revision']>0 or m.get('position_source')=='owner_stationary_report' and m.get('position_valid') is True)
-        and s['pending'] is None and 0<=elapsed<=600000 and type(m['budget']) is int and 1<=m['budget']<=32,
+        and s['pending'] is None and 0<=elapsed<=600000 and type(m['budget']) is int and (1<=m['budget']<=32 or zero_seed),
         'Current pet actual76 or stationary fresh-entry seed required')
     data=dict(flags=c['flags_b64'],metadata=c['metadata_b64'],motion=m,elapsed_ms=elapsed,pacing=True,goal=goal,map=c['map'],gate=None)
     result=json.loads(q.subprocess.check_output(['node','-e',q.NAV],input=json.dumps(data),cwd=ROOT,text=True,stderr=q.subprocess.PIPE,timeout=5))
     require(0<=result['remaining_ms']<=12000,'Bounded actual pet pacing required')
+    if zero_seed:
+        require(result['remaining_ms']==0 and result['planning_cell']==m['cell'] and result['reported_path']==[m['cell']],
+            'Zero budget permits only unchanged stationary geometry, never speed prediction')
+    result['stationary_zero_bootstrap']=zero_seed
     return result
 
 
@@ -264,19 +277,62 @@ def attributed_drops(fight,events):
     return values
 
 
+def failed_preparation_baseline(report,terminal,proof,report_sha):
+    """One immutable, independently reviewed failure; never relabel it passed."""
+    require(report_sha==FAILED_PREPARATION_REPORT_SHA
+        and proof.get('status')=='verified_preparation_with_active_budget_reentry'
+        and proof.get('original_report_status')==report.get('status')=='failed'
+        and report.get('error')==dict(type='AssertionError',message='Active new67 differs outside prior exact semantic projection/T37396..99')
+        and all(report.get(k) is False for k in ('source_verified_after','preparation_confirmed','normal_close_verified')),
+        'Only the exact root-reviewed T616 comparator failure may bridge')
+    require(all(proof.get(k) is True for k in ('reentry_verified','owned_cleanup_close_verified','source_verified_after',
+        'no_unresolved_economic_result','normal_close')) and proof.get('offline_epoch')==terminal['epoch']
+        and proof.get('baseline_step')==proof.get('recovered_step')=='before_owned_cleanup',
+        'Independent root reentry, source and owned cleanup proof required')
+    require(report.get('source_digest')==proof.get('source_digest')==digest(report['source_sha256'])
+        and type(proof.get('source_files_verified')) is int and proof['source_files_verified']==len(report['source_sha256'])
+        and type(proof.get('raw_packets')) is int and proof['raw_packets']>0
+        and re.fullmatch('[0-9a-f]{64}',proof.get('raw_sha256','')),
+        'Root proof must bind frozen source and independently reviewed packet ledger')
+    actions=('/api/inventory/use-hp','/api/pets/revive/scroll','/api/pets/summon')
+    require(proof.get('actions_confirmed')==list(actions) and [v['path'] for v in report.get('actions',[])]==list(actions)
+        and all(v.get('ui_verified') is True and v.get('receipt',{}).get('status')=='confirmed' for v in report['actions'])
+        and report.get('budget')==dict(counts={p:1 for p in (LOGIN,SELECT,*actions,RESYNC,LOGOUT)},poisoned=True)
+        and [v['path'] for v in report['requests']]==[LOGIN,SELECT,*actions,RESYNC,LOGOUT],
+        'Exactly three confirmed preparation actions and owned recovery/close; no combat, pickup or replay')
+    rows=[v['state'] for v in report['steps'] if v['step']=='before_owned_cleanup']
+    prior=[v['state'] for v in report['steps'] if v['step']=='before_resync']
+    require(len(rows)==len(prior)==1 and not any(v['step']=='before_normal_close' for v in report['steps']),
+        'Use the unique real cleanup baseline, never invent a normal-close step')
+    state=rows[0];old=prior[0]['world']['pets']['0:0'];new=state['world']['pets']['0:0']
+    require(proof.get('baseline_state_sha256')==digest(state)
+        and proof.get('active_origins')==dict(before=old['origin']['raw_hash'],after=new['origin']['raw_hash'])
+        and proof.get('raw_record_differences')==[61,96,97]
+        and proof.get('budget',{}).get('before')==old['budget']==3
+        and proof.get('budget',{}).get('after')==new['budget']==0
+        and bytes.fromhex(old['origin']['record_hex'])[61]==3 and bytes.fromhex(new['record_hex'])[61]==0,
+        'Exact root-reviewed active67 budget transition and complete baseline binding required')
+    return state
+
+
 def preparation_reference(report,terminal,proof,*,report_sha,terminal_sha,source_commit):
-    require(report.get('tool')=='T616' and report.get('status')=='passed' and report.get('actual_game_server') is True
+    require(report.get('tool')=='T616' and report.get('status') in ('passed','failed') and report.get('actual_game_server') is True
         and report.get('real_browser') is True and report.get('synthetic_events') is False and report.get('source_commit')==source_commit
         and re.fullmatch('[0-9a-f]{40}',source_commit or '') and all(report.get(k) is True for k in
-        ('source_verified_before','source_verified_after','preparation_confirmed','pet_summoned','ended_offline','normal_close_verified'))
-        and report.get('errors')==[] and report.get('root_action_required') is False,'Actual completed T616 preparation required')
+        ('source_verified_before','pet_summoned','ended_offline'))
+        and report.get('errors')==[] and report.get('root_action_required') is False,'Actual root-reviewed T616 preparation required')
     require(all(proof.get(k)==v for k,v in dict(report_sha256=report_sha,terminal_sha256=terminal_sha,source_commit=source_commit,
         full_other_assets_verified=True,preparation_confirmed=True).items())
         and proof.get('full_other_assets_verified') is True and proof.get('preparation_confirmed') is True,'Root proof must bind preparation, source, terminal and all assets')
     require({k:v for k,v in terminal.items() if k!='bridge_ms'}=={k:v for k,v in report['offline_state'].items() if k!='bridge_ms'},'Exact T616 offline evidence required')
     close=report['close_identity'];q.offline(terminal,close['public']+1,attempt=close['attempt'],zones=close['zones'],retry=close['retry'])
-    states=[x['state'] for x in report['steps'] if x['step']=='before_normal_close'];require(len(states)==1,'Unique full T616 final state required')
-    s=states[0];w=s['world'];prepared_pets(w['pets'])
+    if report['status']=='failed':s=failed_preparation_baseline(report,terminal,proof,report_sha)
+    else:
+        require(all(report.get(k) is True for k in ('source_verified_after','preparation_confirmed','normal_close_verified')),
+            'Successful preparation must retain all original completion flags')
+        states=[x['state'] for x in report['steps'] if x['step']=='before_normal_close'];require(len(states)==1,'Unique full T616 final state required')
+        s=states[0]
+    w=s['world'];prepared_pets(w['pets'])
     require(s['epoch']==close['public'] and s['retry']==close['retry'] and s['ready'] is True and s['connected'] is True
         and s['phase']=='online' and s['pending'] is None and w['map']=='023' and w['player']['name']=='1707120702'
         and w['player']['type']==0 and w['quests']=={'1':2,'2':1} and not w['inventory']['equipment']
@@ -300,6 +356,8 @@ def preflight(a):
         and a.exclusive_root_lease,'Exact actual offline epoch/PID/root lease required')
     fresh=read(Path(a.offline_state).resolve());q.offline(fresh,a.before_epoch)
     a.saved_cells=cells
+    a.preparation_baseline=dict(original_report_status=r['status'],step=p.get('baseline_step') if r['status']=='failed' else 'before_normal_close',
+        root_proof_status=p.get('status'),historical_terminal_epoch=t['epoch'],historical_terminal_retry=t['retry'])
     lease=read(Path(a.root_lease).resolve())
     expected=dict(owner='root',status='active',character='1707120702',slot=2,source_commit=current,loaded_gateway_commit=current,
         gateway_pid=a.gateway_pid,before_offline_epoch=a.before_epoch,offline_state_sha256=a.offline_state_sha256,
@@ -318,7 +376,8 @@ class Run(q.Run):
     def __init__(self,a,source,reference,out):
         a.route_source_commit=a.preparation_source_commit
         super().__init__(a,source,reference,out)
-        self.report.update(tool='T618',preparation_source_commit=a.preparation_source_commit,pet_recalled=False)
+        self.report.update(tool='T618',preparation_source_commit=a.preparation_source_commit,pet_recalled=False,
+            preparation_baseline=deepcopy(getattr(a,'preparation_baseline',None)))
         self.report.pop('route_source_commit');self.report.pop('partial_source_commit')
         self.report['limits'].append('Only actor0 with actual active generation; joint movement checks real75/76 separately; one confirmed recall before recovery.')
 

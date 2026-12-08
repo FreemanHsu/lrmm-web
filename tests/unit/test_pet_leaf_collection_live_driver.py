@@ -85,7 +85,124 @@ def preflight_inputs(out):
     return a,fresh,terminal
 
 
+
+def actual_preparation_inputs():
+    # Read the published root evidence in place; never copy the large report to
+    # this worktree or treat the recorded failure as a newly executed success.
+    root=ROOT if (ROOT/'docs/evidence/t616-root-verification-01.json').is_file() else Path('/Users/jun/Repos/lrmm-web')
+    paths=[root/'docs/evidence'/name for name in ('t616-pet-preparation-actual01/report.json',
+        't616-offline-final-state-01.json','t616-root-verification-01.json')]
+    report,terminal,proof=(d.read(path) for path in paths)
+    args=dict(report_sha=d.sha(paths[0]),terminal_sha=d.sha(paths[1]),source_commit=report['source_commit'])
+    return report,terminal,proof,args,paths
+
+
 class DriverTests(unittest.TestCase):
+    def test_actual_failed_preparation_bridges_only_root_verified_cleanup_state(self):
+        report,terminal,proof,args,_=actual_preparation_inputs();before=d.digest(report)
+        ref,cells=d.preparation_reference(report,terminal,proof,**args)
+        baseline=next(v['state'] for v in report['steps'] if v['step']=='before_owned_cleanup')
+        self.assertEqual(ref,reference(baseline));self.assertEqual(cells,[[180,145]])
+        self.assertEqual((baseline['epoch'],terminal['epoch'],terminal['retry']),(224,225,1))
+        self.assertEqual(ref['pets']['0:0']['budget'],0);self.assertEqual(ref['inventory']['pocket']['2']['count'],9)
+        self.assertNotIn('12',ref['inventory']['pocket']);self.assertEqual(len(ref['pets']),6)
+        self.assertEqual(d.digest(report),before);self.assertEqual(report['status'],'failed')
+        self.assertFalse(report['preparation_confirmed']);self.assertFalse(report['source_verified_after']);self.assertFalse(report['normal_close_verified'])
+        self.assertFalse(any(v['step']=='before_normal_close' for v in report['steps']))
+
+    def test_failed_bridge_rejects_other_reports_or_unproven_fields(self):
+        base=actual_preparation_inputs()
+        for problem in ('report_sha','error','source_after_rewritten','normal_step','baseline_sha','origin','raw_offsets','source_count',
+            'raw_sha','action_unconfirmed','action_repeated','reentry','close','root_source_after','unresolved','wrong_state','status'):
+            report,terminal,proof,args=deepcopy(base[:4])
+            if problem=='report_sha':args['report_sha']=proof['report_sha256']='0'*64
+            if problem=='error':report['error']['message']='Another failure'
+            if problem=='source_after_rewritten':report['source_verified_after']=True
+            if problem=='normal_step':proof['baseline_step']='before_normal_close'
+            if problem=='baseline_sha':proof['baseline_state_sha256']='0'*64
+            if problem=='origin':proof['active_origins']['after']='0'*64
+            if problem=='raw_offsets':proof['raw_record_differences'].append(92)
+            if problem=='source_count':proof['source_files_verified']-=1
+            if problem=='raw_sha':proof['raw_sha256']='unknown'
+            if problem=='action_unconfirmed':report['actions'][1]['receipt']['status']='unconfirmed'
+            if problem=='action_repeated':report['budget']['counts']['/api/pets/revive/scroll']=2
+            if problem=='reentry':proof['reentry_verified']=False
+            if problem=='close':proof['owned_cleanup_close_verified']=False
+            if problem=='root_source_after':proof['source_verified_after']=False
+            if problem=='unresolved':proof['no_unresolved_economic_result']=False
+            if problem=='wrong_state':next(v['state'] for v in report['steps'] if v['step']=='before_owned_cleanup')['world']['player']['gold']+=1
+            if problem=='status':proof['status']='verified_other_failure'
+            with self.subTest(problem=problem),self.assertRaises(AssertionError):d.preparation_reference(report,terminal,proof,**args)
+
+    def test_actual_bridge_preflight_retains_historical225_and_independent_fresh225(self):
+        report,terminal,proof,args,paths=actual_preparation_inputs()
+        with tempfile.TemporaryDirectory() as out:
+            a,_,_=preflight_inputs(out)
+            for name,path in zip(d.INPUTS,paths):setattr(a,name,str(path));setattr(a,name+'_sha256',d.sha(path))
+            a.preparation_source_commit=args['source_commit'];a.before_epoch=225
+            fresh=deepcopy(terminal);fresh['retry']=0;fresh['transport']['last_close']=None
+            Path(a.offline_state).write_text(json.dumps(fresh));a.offline_state_sha256=d.sha(Path(a.offline_state))
+            lease=d.read(Path(a.root_lease));lease.update(before_offline_epoch=225,offline_state_sha256=a.offline_state_sha256)
+            Path(a.root_lease).write_text(json.dumps(lease));a.root_lease_sha256=d.sha(Path(a.root_lease))
+            with patch.object(d,'hashes',return_value={}),patch.object(d.q,'head',return_value=a.source_commit):source,ref=d.preflight(a)
+            r=d.Run(a,source,ref,Path(out));r.fresh_gateway(fresh)
+            self.assertEqual(r.report['preparation_baseline']['original_report_status'],'failed')
+            self.assertEqual(r.report['preparation_baseline']['step'],'before_owned_cleanup')
+            self.assertEqual(r.report['preparation_baseline']['historical_terminal_retry'],1)
+            self.assertEqual(a.offline_state_sha256,d.sha(Path(a.offline_state)))
+            self.assertNotEqual(a.offline_state_sha256,a.preparation_terminal_sha256)
+            with self.assertRaises(AssertionError):r.fresh_gateway(terminal)
+
+    def test_actual_stationary_budget_zero_bootstrap_never_rewrites_speed(self):
+        report,_,_,_,_=actual_preparation_inputs()
+        state=next(v['state'] for v in report['steps'] if v['step']=='before_owned_cleanup');before=d.digest(state)
+        result=d.pet_navigation(state,[181,145]);paths=d.pet_paths(state,[181,145])
+        self.assertTrue(result['stationary_zero_bootstrap']);self.assertEqual(result['remaining_ms'],0)
+        self.assertEqual(result['planning_cell'],[180,145]);self.assertEqual(result['reported_path'],[[180,145]])
+        self.assertEqual(paths['motion']['budget'],0);self.assertEqual(d.digest(state),before)
+        self.assertEqual(d.combat_paths(state,[181,145])['pet']['pacing']['remaining_ms'],0)
+
+    def test_zero_budget_rejects_nonstationary_old_unknown_or_untrusted_motion(self):
+        report,_,_,_,_=actual_preparation_inputs()
+        baseline=next(v['state'] for v in report['steps'] if v['step']=='before_owned_cleanup')
+        for problem in ('moving','revision','projection','invalid','owner_moving','prior72','prior76','deadline','generation','base3','unknown','bool','pending'):
+            state=deepcopy(baseline);motion=state['latest'][1]
+            if problem=='moving':motion['target']=[181,145]
+            if problem=='revision':motion['motion_revision']=1
+            if problem=='projection':motion['position_source']='owner_projection'
+            if problem=='invalid':motion['position_valid']=False
+            if problem=='owner_moving':state['latest'][0]['target']=[181,145]
+            if problem=='prior72':state['packet_counts']['zone:send:114']=1
+            if problem=='prior76':state['packet_counts']['zone:receive:118']=1
+            if problem=='deadline':motion['deadline']+=1
+            if problem=='generation':motion['generation']+=1
+            if problem=='base3':state['world']['pets']['0:0']['budget']=3
+            if problem=='unknown':motion['budget']=None
+            if problem=='bool':motion['budget']=False
+            if problem=='pending':state['pending']={}
+            with self.subTest(problem=problem),self.assertRaises(AssertionError):d.pet_navigation(state,[181,145])
+
+    def test_first76_budget_is_authoritative_and_never_inherits_pocket3(self):
+        from protocol import decode_update
+        report,_,_,_,_=actual_preparation_inputs()
+        baseline=next(v['state'] for v in report['steps'] if v['step']=='before_owned_cleanup')
+        raw_before=baseline['world']['pets']['0:0']['record_hex']
+        for budget in (5,0):
+            state=deepcopy(baseline);old=state['latest'][1]
+            # Synthetic packet-shaped first76 decoded by production codec;
+            # never presented as a newly observed real server response.
+            packet=bytes((0x76,budget,180,145,181,145))+old['deadline'].to_bytes(4,'little')
+            motion=decode_update(packet);motion.update(generation=old['generation'],motion_revision=1,received_ms=old['received_ms']+1)
+            state['latest'][1]=motion;state['packet_counts']['zone:receive:118']=1
+            if budget:
+                result=d.pet_navigation(state,[181,145]);self.assertFalse(result['stationary_zero_bootstrap'])
+                self.assertEqual(d.pet_paths(state,[181,145])['motion']['budget'],5)
+            else:
+                with self.assertRaises(AssertionError):d.pet_navigation(state,[181,145])
+            self.assertEqual(state['world']['pets']['0:0']['budget'],0)
+            self.assertEqual(state['world']['pets']['0:0']['record_hex'],raw_before)
+            self.assertNotIn('position_valid',motion)
+
     def test_preflight_separates_historical_retry_close_from_fresh_gateway(self):
         with tempfile.TemporaryDirectory() as out:
             a,fresh,terminal=preflight_inputs(out)
