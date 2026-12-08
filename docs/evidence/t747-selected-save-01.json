@@ -1,0 +1,52 @@
+{
+  "read_only": true,
+  "actual_game_server": false,
+  "query": "SELECT 7510,h.id_idx,h.hero_order,h.monster_type,h.position,h.hench_order,h.hp,h.mp,(SELECT COUNT(*) FROM gamedata.u_hench_1 x WHERE x.id_idx=1 AND x.hero_order=0 AND x.position=0 AND x.hench_order=0) FROM gamedata.u_hench_1 h JOIN gamedata.u_hero c ON c.id_idx=h.id_idx AND c.hero_order=h.hero_order WHERE c.id_idx=1 AND c.hero_order=0 AND BINARY c.name=BINARY 'arlen1707' AND h.position=0 AND h.hench_order=0 AND h.monster_type=1318 UNION ALL SELECT 7511,i.id_idx,i.hero_order,i.item_idx,i.socket_type,i.socket_num,i.count,i.duration,(SELECT COUNT(*) FROM gamedata.u_item x WHERE x.id_idx=1 AND x.hero_order=0 AND x.socket_type=0 AND x.socket_num=18) FROM gamedata.u_item i JOIN gamedata.u_hero c ON c.id_idx=i.id_idx AND c.hero_order=i.hero_order WHERE c.id_idx=1 AND c.hero_order=0 AND BINARY c.name=BINARY 'arlen1707' AND i.socket_type=0 AND i.socket_num=18 AND i.item_idx=3704 LIMIT 4;",
+  "source_commit": "3874d092e5d0eca8c10883c3361693643e5c6871",
+  "source_sha256": {
+    "tools/check_pet_stat_selected_save.py": "b68718c75c7d49f94bf1fddeceb17b9d7b60042837243359fdd1a2173cfe2618",
+    "tools/owned_console_query.py": "be0fb23141d6b78f76f3403cb136ad56e626d2e420669f54f371ccadbfe773c4",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "docs/evidence/t747-pet-item-actual02/report.json": "6869f15e64d8ac394b5b04a2a04199586e8d68269159dde37ba3d593f5633c5e"
+  },
+  "observed_at_utc": "2026-12-08T16:46:38.521729+00:00",
+  "complete": true,
+  "console_logged_out": true,
+  "limits": [
+    "Current selected SQL fields only; not a save-queue barrier, transaction or full-save proof.",
+    "No SQL preimage and no additional item consumption; observations follow normaloffline377.",
+    "Existing pinned schema names reused; owner/name/slots/types and unique rows checked."
+  ],
+  "rows": [
+    [
+      7510,
+      1,
+      0,
+      1318,
+      0,
+      0,
+      41301,
+      346,
+      1
+    ],
+    [
+      7511,
+      1,
+      0,
+      3704,
+      0,
+      18,
+      983,
+      0,
+      1
+    ]
+  ],
+  "diagnostic": null,
+  "selected": {
+    "pet_hp": 41301,
+    "pet_mp": 346,
+    "ordinary3704_count": 983
+  },
+  "source_hashes_stable": true
+}

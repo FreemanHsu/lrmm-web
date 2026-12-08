@@ -31,3 +31,7 @@ root离线审查脚本tools/review_pet_stat_item_evidence.py核206来源hash、�
 冻结46d0da5（生产未改），fresh374唯一普通3704源18×984→983、宠0/1318 HP41301→60724。正常预览取消零POST、唯一84与真实85/BD，pre_logout仍60724；**零resync**，正常offline375，再新选角376完整67/BD仍41289→41301，源983保持，正常offline377。root复核206来源/两处即时资产差异/十处重登差异（源数量+九时效），原包与正常动作顺序及所有HTTP200；见t747-root-verification-02。原直接正常退出路径也存在HP保存/加载差异，不能把此前问题仅归主动abort。停止继续耗药，不标HP持久化通过。
 
 T751独立原证结论：SetAsyncSTS实际写B+0x76，67与保存同H+0x72（H=B+4），未发现静态药品专属不保存规则；退出保存/运行加载具体分支未知。报告保持actual01范围不改历史结论。两独有var文件已原字节归档evidence/t751-original-source；root准备一次限定arlen1707/owner1/slot0的宠0/1318 HP/MP和普通3704槽18数量的只读SELECT，区分数据库与重加载，无追加游戏操作。
+
+一次固定只读SELECT已执行（3874d09），当前自有目标同owner/角色名/slot/resource及唯一性检查通过，DB HP41301、MP346、3704源18×983；console_logged_out=true，五输入源码hash与冻结提交复核通过。见evidence/t747-selected-save-01.json。它位于重登后的normaloffline377，不能倒推第一次退出保存时HP，不是事务/存档屏障或崩溃耐久证明。现存资产结果已知；保存/加载根因保留欠项，不继续耗药。正常用药入口增加已观察到的HP重登回退提示。
+
+T745/T746有限客户端实现已根验收（真实当前85/BD双证、正常预览取消、正确呈现新entry、无经济重放），不代表完整E05/D06或HP持久化验收；缺口与全部证据已交主库。两树可按exact patch/独有日志/full bundle核验清理，T751后续问题不依赖留树。
