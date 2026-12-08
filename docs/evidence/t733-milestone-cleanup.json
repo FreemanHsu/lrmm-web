@@ -1,0 +1,82 @@
+{
+  "milestone": "T733 finite navigation and T736/T737/T738 offline components",
+  "bundle": "var/milestone-archives/t733/accepted-task-branches.bundle",
+  "bundle_sha256": "1341e3d8d5419d7a14bed2e115aff5a607355be3ad9ce8ddc9187d4d332ec0f9",
+  "bundle_verified": true,
+  "rows": [
+    {
+      "task": "t732",
+      "branch": "codex/t732-party-navigation",
+      "worktree": "/Users/jun/.codex/worktrees/t732/lrmm-web",
+      "original": "56a7f50d7eacf694f677000a33ab33af60262718",
+      "integrated": "1e796bef55f319999637f92a49a2ea2a35ce8756",
+      "exact_patch_sha256": "a2e3434e212737b3829f0f6d9ff5bc1491a430fd7594811f10daea3bf316a315",
+      "stopped": true,
+      "clean": true,
+      "archived_artifacts": {},
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t736",
+      "branch": "codex/t736-monster-stun-model",
+      "worktree": "/Users/jun/.codex/worktrees/t736/lrmm-web",
+      "original": "28813fa71241f2dc0e521ae87e66eec47c6a6b3f",
+      "integrated": "84cb2933bdde4fcff912fb2c245c0be74e670f64",
+      "exact_patch_sha256": "f7af503f6ce2a4a15db1082e5ae988b409bcfca375ba20fae871c497972bf10c",
+      "stopped": true,
+      "clean": true,
+      "archived_artifacts": {},
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t737",
+      "branch": "codex/t737-monster-stun-ui",
+      "worktree": "/Users/jun/.codex/worktrees/t737/lrmm-web",
+      "original": "0ac97f5aefdf5e7941e77f9c1efb081df87eb2a4",
+      "integrated": "e102d5915514b45ab4f796f2ad36cea40bfb0cf6",
+      "exact_patch_sha256": "669bf7c1ab1fc08bde3237693d6a6de7318c6ce8e28b78123f5849df4258bd02",
+      "stopped": true,
+      "clean": true,
+      "archived_artifacts": {},
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t738",
+      "branch": "codex/t738-fireball-assets",
+      "worktree": "/Users/jun/.codex/worktrees/t738/lrmm-web",
+      "original": "ab7eef75f07c695d73b2d806f5486d6742c94885",
+      "integrated": "b1da55e03c70d092f1f30a4cd0631831d60a9d0e",
+      "exact_patch_sha256": "b59fa16bd7ad9b49646348cd0d12b8ba63116a5456c6cbc7c990aba31f229666",
+      "stopped": true,
+      "clean": true,
+      "archived_artifacts": {
+        "t738-assets/pack/0094.wav": {
+          "kind": "file",
+          "size": 161784,
+          "sha256": "930f155b6ef021cc50425eabfebc42478397c0c68c3716c63246b17b4b976a93"
+        },
+        "t738-assets/pack/fireball-assets.js": {
+          "kind": "file",
+          "size": 1484395,
+          "sha256": "6b0861831b159a99f34168ca184f8d4e84417902c8fe1aa0ae3eae4d90374d5a"
+        },
+        "t738-assets/pack/manifest.json": {
+          "kind": "file",
+          "size": 1362,
+          "sha256": "b91181185dce2ee3ac272551145288e6e8400fd45195dea11f2f90e7d664f847"
+        }
+      },
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "retained": [
+    "main",
+    "codex/1707-complete-client"
+  ],
+  "complete": true,
+  "attachments_removed": true
+}

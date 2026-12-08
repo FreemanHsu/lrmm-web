@@ -1,0 +1,213 @@
+{
+  "status": "accepted_finite_party_obstacle_exit_completed_recovery",
+  "source_commit": "5991fd3c951a178107d8298394fe498491e622e7",
+  "source_hashes_checked": 196,
+  "tracked_commit_hashes": 187,
+  "current_cache_hashes": [
+    "web/animations.js",
+    "web/avatar-assets.js",
+    "web/effect-assets.js",
+    "web/game-catalog.js",
+    "web/gameplay-assets.js",
+    "web/npc-assets.js",
+    "web/npc-marked-assets.js",
+    "web/runtime-calibration.js",
+    "web/world-data.js"
+  ],
+  "wire_two_segments": [
+    {
+      "line": 88,
+      "epoch": 359,
+      "received_ms": 2169685336.708083,
+      "data": "75b080b57eb9b1e113"
+    },
+    {
+      "line": 89,
+      "epoch": 359,
+      "received_ms": 2169685353.3625,
+      "data": "7605af80b47fb9b1e113"
+    },
+    {
+      "line": 90,
+      "epoch": 359,
+      "received_ms": 2169685354.402541,
+      "data": "7625ae80b37fb9b1e113"
+    },
+    {
+      "line": 91,
+      "epoch": 359,
+      "received_ms": 2169685355.432375,
+      "data": "7645ad80b280b9b1e113"
+    },
+    {
+      "line": 93,
+      "epoch": 359,
+      "received_ms": 2169686516.901458,
+      "data": "75b57eb87c55b6e113"
+    },
+    {
+      "line": 94,
+      "epoch": 359,
+      "received_ms": 2169686533.403375,
+      "data": "7605b47fb77d55b6e113"
+    },
+    {
+      "line": 95,
+      "epoch": 359,
+      "received_ms": 2169686534.288541,
+      "data": "7625b37fb67d55b6e113"
+    },
+    {
+      "line": 96,
+      "epoch": 359,
+      "received_ms": 2169686535.052041,
+      "data": "7645b280b57e55b6e113"
+    }
+  ],
+  "collision_replan_used": false,
+  "asset_differences": [
+    {
+      "path": "/inventory/equipment/1/duration",
+      "before": 2577862,
+      "after": 2577849
+    },
+    {
+      "path": "/inventory/equipment/11/duration",
+      "before": 31772,
+      "after": 31759
+    },
+    {
+      "path": "/inventory/equipment/3/duration",
+      "before": 2577936,
+      "after": 2577923
+    },
+    {
+      "path": "/inventory/pocket/0/duration",
+      "before": 2248815,
+      "after": 2248799
+    },
+    {
+      "path": "/inventory/pocket/12/duration",
+      "before": 2248816,
+      "after": 2248800
+    },
+    {
+      "path": "/inventory/pocket/3/duration",
+      "before": 952816,
+      "after": 952800
+    },
+    {
+      "path": "/inventory/pocket/4/duration",
+      "before": 952816,
+      "after": 952800
+    },
+    {
+      "path": "/inventory/pocket/7/duration",
+      "before": 2248816,
+      "after": 2248800
+    },
+    {
+      "path": "/inventory/pocket/8/duration",
+      "before": 866416,
+      "after": 866400
+    },
+    {
+      "path": "/map",
+      "before": "111",
+      "after": "112"
+    }
+  ],
+  "timed_item_bindings": [
+    {
+      "section": "equipment",
+      "slot": 1,
+      "item": 9315,
+      "type": 1,
+      "delta": -13
+    },
+    {
+      "section": "equipment",
+      "slot": 3,
+      "item": 9001,
+      "type": 1,
+      "delta": -13
+    },
+    {
+      "section": "equipment",
+      "slot": 11,
+      "item": 9485,
+      "type": 1,
+      "delta": -13
+    },
+    {
+      "section": "pocket",
+      "slot": 0,
+      "item": 940,
+      "type": 2,
+      "delta": -16
+    },
+    {
+      "section": "pocket",
+      "slot": 3,
+      "item": 1411,
+      "type": 2,
+      "delta": -16
+    },
+    {
+      "section": "pocket",
+      "slot": 4,
+      "item": 1412,
+      "type": 2,
+      "delta": -16
+    },
+    {
+      "section": "pocket",
+      "slot": 7,
+      "item": 1050,
+      "type": 2,
+      "delta": -16
+    },
+    {
+      "section": "pocket",
+      "slot": 8,
+      "item": 4225,
+      "type": 2,
+      "delta": -16
+    },
+    {
+      "section": "pocket",
+      "slot": 12,
+      "item": 1051,
+      "type": 2,
+      "delta": -16
+    }
+  ],
+  "timed_type_source": "docs/tasks/T718-duration-recovery-review.md",
+  "packet68_interval_seconds": 15.965521749973297,
+  "recovery_only_64_69": true,
+  "normal_close_epoch": 362,
+  "final_character": {
+    "name": "arlen1707",
+    "map": "112",
+    "cell": [
+      28,
+      174
+    ],
+    "hp": 39543,
+    "mp": 915,
+    "gold": 4169224835
+  },
+  "files": {
+    "report.json": "58d82a6d9dcc9d69fc3cd6fed9ff93dc6e1ad26d52179ff4a6f466b969e24c76",
+    "recovered.png": "6dc4cf05b126e07b77555eade66e2f3c7ebb95758fbb44367473666da105f6e3",
+    "party-past-obstacle.png": "ad64a06bb6aca7f633a2526700c74cc6ec39e7e16ae9972fa9b3ccb012449db1",
+    "packets.ndjson": "00843f9212aeb290747d8416b4f71a1ff1e308fbb409e9d63efa00d2c7cbeabb",
+    "before-obstacle.png": "a2f909c5d35bd8abd0b23c418fb7aca85fbaee515d32a619b29b82499c54652f"
+  },
+  "limits": [
+    "75/76 validate two segment start/targets; local arrival does not create a server position ACK. Subsequent segment starts and real new map entry provide further authority.",
+    "Actual01 preserves collision invalidation stop; actual02 needed no collision replan.",
+    "Nine original timed durations retain their separate baselines; no exact SQL/save-clock claim.",
+    "No skill/economy action; no new rare interruption or multiplayer coverage."
+  ]
+}
