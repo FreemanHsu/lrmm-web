@@ -80,6 +80,14 @@ def choose(s):
     require(rows,'No fresh stationary monster in range; no cast')
     return min(rows,key=lambda r:r[:2])[2]
 
+def monster_visible(s):
+    return complete(s) and any(e.get('kind')==4 and e.get('status')!=1 and e.get('hp',0)>0 for e in s['world']['entities'].values())
+
+def cast_ready(s):
+    if not complete(s):return False
+    try:choose(s);return True
+    except AssertionError:return False
+
 def differences(before,after,path=''):
     if type(before)!=type(after):return [dict(path=path,before=before,after=after)]
     if isinstance(before,dict):
@@ -132,13 +140,30 @@ def run(x,raw):
         # walkable attr152 cell rather than waiting without taking a step.
         goal=[211,120] if s['world']['player']['cell']==[209,120] else [209,120]
         s=walk(x,goal,transition='112')
-    # A finite ordinary route to an already-verified hunting area, then a
-    # fresh authoritative entry; no cast is retried or inferred from walking.
+    # Initial monster entries can follow the owner's ready barrier. Select an
+    # actual visible target for bounded ordinary approach, not a historical
+    # hunting coordinate. Re-enter once for a fresh stationary owner report.
+    s=x.wait(monster_visible,timeout=10)
     try:choose(s)
     except AssertionError:
-        s=walk(x,[36,178],limit=10)
+        entities=[e for e in s['world']['entities'].values() if e.get('kind')==4 and e.get('status')!=1 and e.get('hp',0)>0]
+        goal=p.evaluate('''entities=>{
+          const w=worldPreview,from=w.sim.player.cell,options=[];
+          for(const e of entities){const [tx,ty]=e.cell;
+            if(Math.max(Math.abs(tx-from.x),Math.abs(ty-from.y))>24)continue;
+            for(let x=tx-4;x<=tx+4;x++)for(let y=ty-4;y<=ty+4;y++){
+              const r=w.nav.find(from,{x,y});
+              if(r.status==='ok'&&r.path.length>1&&r.path.length<=17)options.push({cell:[x,y],length:r.path.length,key:e.key});
+            }
+          }
+          options.sort((a,b)=>a.length-b.length||a.key.localeCompare(b.key));return options[0]||null;
+        }''',entities)
+        require(goal is not None,'No bounded approach to a current visible monster; no cast')
+        x.report['approach_hint']=goal;x.save()
+        s=walk(x,goal['cell'],limit=4)
         epoch=s['epoch'];x.write('/api/resync',dict(epoch=epoch),lambda:p.evaluate('e=>worldPreview.live.post("/api/resync",{epoch:e})',epoch))
         s=x.wait(lambda s:complete(s) and s['epoch']>epoch,timeout=60);x.snapshot('stationary_hunting_entry',s)
+        s=x.wait(cast_ready,timeout=10)
     target=choose(s);p.locator('#monster-list').select_option(target['key']);x.panel('skills')
     counts=writes(s);n=len(x.report['requests']);p.locator('#fireball-select').click();x.shot('preview');p.locator('#fireball-cancel').click()
     require(len(x.report['requests'])==n and writes(x.state())==counts,'Cancel sent a command');x.report['cancel_zero_POST']=True
