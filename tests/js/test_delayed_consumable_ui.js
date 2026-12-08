@@ -44,6 +44,9 @@ function stop(u){u.resetConsumableDelay();assert.equal(timers.size,0)}
  u.receiveConsumableDelay(state({'301':211},{capacity_remaining_ms:33,blocked_ms:12}));u.paint();assert.equal(u.consumableDelayRemaining(profile()),33);tick(33);assert.equal(button.disabled,false,'capacity waits even for another ID but only until capacity available');
  u.receiveConsumableDelay(state({},{blocked_ms:967}));u.paint();assert.equal(timers.size,1);u.cancelInventoryPreview();assert.equal(timers.size,0);assert.equal(posts.length,1);tick(100);choose(u,3);assert.equal(u.consumableDelayRemaining(profile()),867,'cancel does not erase same-session remaining time');stop(u);
 
+ // Production LiveConnection hydrates while ready=false, then marks ready.
+ ({u,button}=fixture());u.v.live.ready=false;u.sync(world());choose(u,3);assert.equal(button.disabled,true);assert.ok(u.consumableDelay);u.v.live.ready=true;u.paint();assert.equal(button.disabled,false);stop(u);
+
  // Invalid advertised capabilities fail closed, including absence/unknown family.
  for(const edit of [p=>delete p.client_delay_ms,p=>p.client_delay_ms=104,p=>p.client_delay_ms=967,p=>p.client_delay_ms=true,p=>p.client_delay_ms=105.5,p=>p.profile_id='bad',p=>delete p.profile_id,p=>p.maximum_stat='max_mp',p=>p.amount=0,p=>p.target=0,p=>p.stat_index=11]){
   ({u}=fixture());edit(u.world.consumable_capabilities.profiles[0]);assert.equal(u.consumableSelection(),null);stop(u);

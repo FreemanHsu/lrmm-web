@@ -1,4 +1,4 @@
-"""Synthetic gateway/packet integration for the ten-item HP/MP family."""
+"""Synthetic gateway/packet integration for current HP/MP families."""
 import _paths
 import asyncio
 import copy
@@ -15,6 +15,13 @@ class StatItemSessionTests(unittest.IsolatedAsyncioTestCase):
     update = test_hp_session.HpSessionTests.update
 
     def prepare(self, item=3705):
+        self.b.world['player']['name']=self.b.client.character['name']
+        if getattr(self,'clock_bridge',None) is not self.b:
+            self.clock_bridge=self.b
+            self.clock_ms=0
+            self.b._stat_delay_clock=lambda:self.clock_ms
+            self.b.stat_item_delay_state()
+            self.clock_ms=967
         self.item['item'] = item
         self.obj['expected'] = copy.deepcopy(self.item)
         self.b.world['inventory']['pocket']['18'] = copy.deepcopy(self.item)
@@ -31,7 +38,7 @@ class StatItemSessionTests(unittest.IsolatedAsyncioTestCase):
     async def reduce(self):
         await self.b.on_packet(self.update(18,dict(self.item,count=2)), 101)
 
-    async def test_all_ten_profiles_real_dispatch_shape_and_dual_evidence(self):
+    async def test_all_supported_profiles_dispatch_and_dual_evidence_after_delays(self):
         for p in consumable_profiles():
             with self.subTest(item=p['item']):
                 self.prepare(p['item']);self.obj['request_id']='family-'+str(p['item'])
@@ -45,6 +52,7 @@ class StatItemSessionTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(self.b.world['inventory_operation']['status'],'confirmed')
                 old=len(self.sent);result=await self.use()
                 self.assertEqual(result['status'],'confirmed');self.assertEqual(old,len(self.sent))
+                self.clock_ms+=967  # Each independent case starts beyond the previous original delay.
 
     async def test_mp_does_not_accept_hp_or_pet_stat(self):
         self.prepare();await self.use();await self.reduce();await self.stat(10,42);await self.stat(11,42,0)

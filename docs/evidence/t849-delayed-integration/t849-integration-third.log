@@ -1,0 +1,102 @@
+test_exact_current_evidence_all56_and_isolation (test_delayed_stat_item_session.DelayedProviderTests.test_exact_current_evidence_all56_and_isolation) ... ok
+test_other_id_independent_and_no_preview_or_cancel_reservation (test_delayed_stat_item_session.DelayedStatSessionTests.test_other_id_independent_and_no_preview_or_cancel_reservation) ... ok
+test_same_id_other_slot_duplicate_query_and_exact_delay (test_delayed_stat_item_session.DelayedStatSessionTests.test_same_id_other_slot_duplicate_query_and_exact_delay) ... ok
+test_same_owner_entry_retains_gate_other_owner_isolated (test_delayed_stat_item_session.DelayedStatSessionTests.test_same_owner_entry_retains_gate_other_owner_isolated) ... ok
+test_send_return_extends_after_drain_and_failure_keeps_unknown (test_delayed_stat_item_session.DelayedStatSessionTests.test_send_return_extends_after_drain_and_failure_keeps_unknown) ... ERROR
+test_startup_strict_boundary_and_no_intent_before_ready (test_delayed_stat_item_session.DelayedStatSessionTests.test_startup_strict_boundary_and_no_intent_before_ready) ... ok
+test_write_guard_rechecks_source_without_reserving_or_ack (test_delayed_stat_item_session.DelayedStatSessionTests.test_write_guard_rechecks_source_without_reserving_or_ack) ... ERROR
+test_all_profile_delays_have_strict_integer_boundaries (test_consumable_delay.ConsumableDelayTests.test_all_profile_delays_have_strict_integer_boundaries) ... ok
+test_default_clock_uses_monotonic_integer_milliseconds (test_consumable_delay.ConsumableDelayTests.test_default_clock_uses_monotonic_integer_milliseconds) ... ok
+test_invalid_or_backward_clock_does_not_discard_entries (test_consumable_delay.ConsumableDelayTests.test_invalid_or_backward_clock_does_not_discard_entries) ... ok
+test_invalid_parameters_do_not_read_clock_or_change_state (test_consumable_delay.ConsumableDelayTests.test_invalid_parameters_do_not_read_clock_or_change_state) ... ok
+test_large_finite_clocks_do_not_round_delay_away (test_consumable_delay.ConsumableDelayTests.test_large_finite_clocks_do_not_round_delay_away) ... ok
+test_monotonic_clock_continues_past_u32_without_wrapping (test_consumable_delay.ConsumableDelayTests.test_monotonic_clock_continues_past_u32_without_wrapping) ... ok
+test_same_item_across_slots_and_different_items (test_consumable_delay.ConsumableDelayTests.test_same_item_across_slots_and_different_items) ... ok
+test_send_return_only_extends_existing_reservation (test_consumable_delay.ConsumableDelayTests.test_send_return_only_extends_existing_reservation) ... ok
+test_simultaneous_expiry_releases_capacity (test_consumable_delay.ConsumableDelayTests.test_simultaneous_expiry_releases_capacity) ... ok
+test_snapshot_copy_and_time_never_change_asset_state (test_consumable_delay.ConsumableDelayTests.test_snapshot_copy_and_time_never_change_asset_state) ... ok
+test_twenty_distinct_ids_capacity_and_first_release (test_consumable_delay.ConsumableDelayTests.test_twenty_distinct_ids_capacity_and_first_release) ... ok
+test_zero_and_fractional_milliseconds (test_consumable_delay.ConsumableDelayTests.test_zero_and_fractional_milliseconds) ... ok
+test_all_56_profiles_match_pinned_source_exactly (test_delayed_consumable_profiles.DelayedConsumableProfileTests.test_all_56_profiles_match_pinned_source_exactly) ... ok
+test_misleading_names_and_neighbor_amounts_are_not_inferred (test_delayed_consumable_profiles.DelayedConsumableProfileTests.test_misleading_names_and_neighbor_amounts_are_not_inferred) ... ok
+test_profile_catalog_and_nested_values_are_independent (test_delayed_consumable_profiles.DelayedConsumableProfileTests.test_profile_catalog_and_nested_values_are_independent) ... ok
+test_unknown_type_pet_timed_and_old_family_are_excluded (test_delayed_consumable_profiles.DelayedConsumableProfileTests.test_unknown_type_pet_timed_and_old_family_are_excluded) ... ok
+test_dead_or_incomplete_character_state_denied (test_consumable_profiles.ConsumableProfileTests.test_dead_or_incomplete_character_state_denied) ... ok
+test_family_stat_amount_and_source_provenance (test_consumable_profiles.ConsumableProfileTests.test_family_stat_amount_and_source_provenance) ... ok
+test_preview_uses_unsigned_saturation_then_maximum (test_consumable_profiles.ConsumableProfileTests.test_preview_uses_unsigned_saturation_then_maximum) ... ok
+test_profile_and_catalog_are_isolated (test_consumable_profiles.ConsumableProfileTests.test_profile_and_catalog_are_isolated) ... ok
+test_reviewed_delayed_family_is_explicitly_enabled (test_consumable_profiles.ConsumableProfileTests.test_reviewed_delayed_family_is_explicitly_enabled) ... ok
+test_source_record_exact_integer_schema (test_consumable_profiles.ConsumableProfileTests.test_source_record_exact_integer_schema) ... ok
+test_unknown_timed_pet_items_not_inferred (test_consumable_profiles.ConsumableProfileTests.test_unknown_timed_pet_items_not_inferred) ... ok
+test_authoritative_value_can_differ_from_static_preview (test_stat_consumables.StatConsumableTests.test_authoritative_value_can_differ_from_static_preview) ... ok
+test_complete_family_both_event_orders_including_last_item (test_stat_consumables.StatConsumableTests.test_complete_family_both_event_orders_including_last_item) ... ok
+test_duplicate_events_do_not_consume_more_or_mutate_inputs (test_stat_consumables.StatConsumableTests.test_duplicate_events_do_not_consume_more_or_mutate_inputs) ... ok
+test_fixed_original_request_layout_and_invalid_slot (test_stat_consumables.StatConsumableTests.test_fixed_original_request_layout_and_invalid_slot) ... ok
+test_full_snapshot_never_completes_old_request (test_stat_consumables.StatConsumableTests.test_full_snapshot_never_completes_old_request) ... ok
+test_invalid_stat_value_never_changes_observation (test_stat_consumables.StatConsumableTests.test_invalid_stat_value_never_changes_observation) ... ok
+test_last_item_requires_absent_slot_not_explicit_null (test_stat_consumables.StatConsumableTests.test_last_item_requires_absent_slot_not_explicit_null) ... ok
+test_observed_decrement_cannot_be_reversed_then_confirmed (test_stat_consumables.StatConsumableTests.test_observed_decrement_cannot_be_reversed_then_confirmed) ... ok
+test_other_source_updates_are_not_source_evidence (test_stat_consumables.StatConsumableTests.test_other_source_updates_are_not_source_evidence) ... ok
+test_source_identity_count_and_extra_fields_conflict (test_stat_consumables.StatConsumableTests.test_source_identity_count_and_extra_fields_conflict) ... ok
+test_unchanged_source_event_cannot_authorize_later_unobserved_decrement (test_stat_consumables.StatConsumableTests.test_unchanged_source_event_cannot_authorize_later_unobserved_decrement) ... ok
+test_unknown_outcome_stays_terminal_after_late_both_events (test_stat_consumables.StatConsumableTests.test_unknown_outcome_stays_terminal_after_late_both_events) ... ok
+test_wrong_actor_and_stat_never_satisfy_mp (test_stat_consumables.StatConsumableTests.test_wrong_actor_and_stat_never_satisfy_mp) ... ok
+test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) ... ok
+test_full_inventory_is_unconfirmed_not_ack (test_stat_item_session.StatItemSessionTests.test_full_inventory_is_unconfirmed_not_ack) ... ok
+test_full_stats_cannot_replace_mp_delta_ack (test_stat_item_session.StatItemSessionTests.test_full_stats_cannot_replace_mp_delta_ack) ... ok
+test_guard_rejects_dead_character_and_replaced_entry (test_stat_item_session.StatItemSessionTests.test_guard_rejects_dead_character_and_replaced_entry) ... ok
+test_mp_does_not_accept_hp_or_pet_stat (test_stat_item_session.StatItemSessionTests.test_mp_does_not_accept_hp_or_pet_stat) ... ok
+test_queued_packets_do_not_ack_and_write_rechecks_source (test_stat_item_session.StatItemSessionTests.test_queued_packets_do_not_ack_and_write_rechecks_source) ... ok
+test_same_id_collision_and_invalid_inputs_never_send (test_stat_item_session.StatItemSessionTests.test_same_id_collision_and_invalid_inputs_never_send) ... ok
+test_3704_profile_uses_actual_configuration_and_real_catalog_without_fixed_quote (test_shop_purchase_profile.OrdinaryPurchaseProfileTests.test_3704_profile_uses_actual_configuration_and_real_catalog_without_fixed_quote) ... ok
+test_enumeration_is_canonical_and_deeply_isolated (test_shop_purchase_profile.OrdinaryPurchaseProfileTests.test_enumeration_is_canonical_and_deeply_isolated) ... FAIL
+test_evidence_hash_current_fields_and_server_version_match_archive (test_shop_purchase_profile.OrdinaryPurchaseProfileTests.test_evidence_hash_current_fields_and_server_version_match_archive) ... ok
+test_invalid_types_are_not_coerced (test_shop_purchase_profile.OrdinaryPurchaseProfileTests.test_invalid_types_are_not_coerced) ... ok
+test_nested_return_values_are_isolated (test_shop_purchase_profile.OrdinaryPurchaseProfileTests.test_nested_return_values_are_isolated) ... ok
+test_new_family_requires_archived_full_configuration_match (test_shop_purchase_profile.OrdinaryPurchaseProfileTests.test_new_family_requires_archived_full_configuration_match) ... ok
+test_reviewed_806_raw_zero_normalizes_to_one (test_shop_purchase_profile.OrdinaryPurchaseProfileTests.test_reviewed_806_raw_zero_normalizes_to_one) ... ok
+
+======================================================================
+ERROR: test_send_return_extends_after_drain_and_failure_keeps_unknown (test_delayed_stat_item_session.DelayedStatSessionTests.test_send_return_extends_after_drain_and_failure_keeps_unknown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_delayed_stat_item_session.py", line 98, in test_send_return_extends_after_drain_and_failure_keeps_unknown
+    self.assertEqual(self.b.stat_item_delay_state()['remaining_ms']['4368'],316)
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+======================================================================
+ERROR: test_write_guard_rechecks_source_without_reserving_or_ack (test_delayed_stat_item_session.DelayedStatSessionTests.test_write_guard_rechecks_source_without_reserving_or_ack)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_delayed_stat_item_session.py", line 113, in test_write_guard_rechecks_source_without_reserving_or_ack
+    self.assertEqual(self.b.stat_item_delay_state()['remaining_ms'],{})
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+======================================================================
+FAIL: test_enumeration_is_canonical_and_deeply_isolated (test_shop_purchase_profile.OrdinaryPurchaseProfileTests.test_enumeration_is_canonical_and_deeply_isolated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_shop_purchase_profile.py", line 75, in test_enumeration_is_canonical_and_deeply_isolated
+    self.assertEqual(values, {str(i): ordinary_purchase_profile(i) for i in (806,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391,201,875,311,319)})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'806[22259 chars]d9b'}, '164': {'profile_id': 'ordinary-164-v1'[79795 chars]02'}} != {'806[22259 chars]d9b'}}
+Diff is 175821 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 57 tests in 0.255s
+
+FAILED (failures=1, errors=2)

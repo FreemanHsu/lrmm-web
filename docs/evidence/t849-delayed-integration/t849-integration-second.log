@@ -1,0 +1,244 @@
+test_all_profile_delays_have_strict_integer_boundaries (test_consumable_delay.ConsumableDelayTests.test_all_profile_delays_have_strict_integer_boundaries) ... ok
+test_default_clock_uses_monotonic_integer_milliseconds (test_consumable_delay.ConsumableDelayTests.test_default_clock_uses_monotonic_integer_milliseconds) ... ok
+test_invalid_or_backward_clock_does_not_discard_entries (test_consumable_delay.ConsumableDelayTests.test_invalid_or_backward_clock_does_not_discard_entries) ... ok
+test_invalid_parameters_do_not_read_clock_or_change_state (test_consumable_delay.ConsumableDelayTests.test_invalid_parameters_do_not_read_clock_or_change_state) ... ok
+test_large_finite_clocks_do_not_round_delay_away (test_consumable_delay.ConsumableDelayTests.test_large_finite_clocks_do_not_round_delay_away) ... ok
+test_monotonic_clock_continues_past_u32_without_wrapping (test_consumable_delay.ConsumableDelayTests.test_monotonic_clock_continues_past_u32_without_wrapping) ... ok
+test_same_item_across_slots_and_different_items (test_consumable_delay.ConsumableDelayTests.test_same_item_across_slots_and_different_items) ... ok
+test_send_return_only_extends_existing_reservation (test_consumable_delay.ConsumableDelayTests.test_send_return_only_extends_existing_reservation) ... ok
+test_simultaneous_expiry_releases_capacity (test_consumable_delay.ConsumableDelayTests.test_simultaneous_expiry_releases_capacity) ... ok
+test_snapshot_copy_and_time_never_change_asset_state (test_consumable_delay.ConsumableDelayTests.test_snapshot_copy_and_time_never_change_asset_state) ... ok
+test_twenty_distinct_ids_capacity_and_first_release (test_consumable_delay.ConsumableDelayTests.test_twenty_distinct_ids_capacity_and_first_release) ... ok
+test_zero_and_fractional_milliseconds (test_consumable_delay.ConsumableDelayTests.test_zero_and_fractional_milliseconds) ... ok
+test_all_56_profiles_match_pinned_source_exactly (test_delayed_consumable_profiles.DelayedConsumableProfileTests.test_all_56_profiles_match_pinned_source_exactly) ... ok
+test_misleading_names_and_neighbor_amounts_are_not_inferred (test_delayed_consumable_profiles.DelayedConsumableProfileTests.test_misleading_names_and_neighbor_amounts_are_not_inferred) ... ok
+test_profile_catalog_and_nested_values_are_independent (test_delayed_consumable_profiles.DelayedConsumableProfileTests.test_profile_catalog_and_nested_values_are_independent) ... ok
+test_unknown_type_pet_timed_and_old_family_are_excluded (test_delayed_consumable_profiles.DelayedConsumableProfileTests.test_unknown_type_pet_timed_and_old_family_are_excluded) ... FAIL
+test_dead_or_incomplete_character_state_denied (test_consumable_profiles.ConsumableProfileTests.test_dead_or_incomplete_character_state_denied) ... ok
+test_family_stat_amount_and_source_provenance (test_consumable_profiles.ConsumableProfileTests.test_family_stat_amount_and_source_provenance) ... ok
+test_preview_uses_unsigned_saturation_then_maximum (test_consumable_profiles.ConsumableProfileTests.test_preview_uses_unsigned_saturation_then_maximum) ... ok
+test_profile_and_catalog_are_isolated (test_consumable_profiles.ConsumableProfileTests.test_profile_and_catalog_are_isolated) ... ok
+test_reviewed_delayed_family_is_explicitly_enabled (test_consumable_profiles.ConsumableProfileTests.test_reviewed_delayed_family_is_explicitly_enabled) ... ok
+test_source_record_exact_integer_schema (test_consumable_profiles.ConsumableProfileTests.test_source_record_exact_integer_schema) ... ok
+test_unknown_timed_pet_items_not_inferred (test_consumable_profiles.ConsumableProfileTests.test_unknown_timed_pet_items_not_inferred) ... ok
+test_authoritative_value_can_differ_from_static_preview (test_stat_consumables.StatConsumableTests.test_authoritative_value_can_differ_from_static_preview) ... ok
+test_complete_family_both_event_orders_including_last_item (test_stat_consumables.StatConsumableTests.test_complete_family_both_event_orders_including_last_item) ... ok
+test_duplicate_events_do_not_consume_more_or_mutate_inputs (test_stat_consumables.StatConsumableTests.test_duplicate_events_do_not_consume_more_or_mutate_inputs) ... ok
+test_fixed_original_request_layout_and_invalid_slot (test_stat_consumables.StatConsumableTests.test_fixed_original_request_layout_and_invalid_slot) ... ok
+test_full_snapshot_never_completes_old_request (test_stat_consumables.StatConsumableTests.test_full_snapshot_never_completes_old_request) ... ok
+test_invalid_stat_value_never_changes_observation (test_stat_consumables.StatConsumableTests.test_invalid_stat_value_never_changes_observation) ... ok
+test_last_item_requires_absent_slot_not_explicit_null (test_stat_consumables.StatConsumableTests.test_last_item_requires_absent_slot_not_explicit_null) ... ok
+test_observed_decrement_cannot_be_reversed_then_confirmed (test_stat_consumables.StatConsumableTests.test_observed_decrement_cannot_be_reversed_then_confirmed) ... ok
+test_other_source_updates_are_not_source_evidence (test_stat_consumables.StatConsumableTests.test_other_source_updates_are_not_source_evidence) ... ok
+test_source_identity_count_and_extra_fields_conflict (test_stat_consumables.StatConsumableTests.test_source_identity_count_and_extra_fields_conflict) ... ok
+test_unchanged_source_event_cannot_authorize_later_unobserved_decrement (test_stat_consumables.StatConsumableTests.test_unchanged_source_event_cannot_authorize_later_unobserved_decrement) ... ok
+test_unknown_outcome_stays_terminal_after_late_both_events (test_stat_consumables.StatConsumableTests.test_unknown_outcome_stays_terminal_after_late_both_events) ... ok
+test_wrong_actor_and_stat_never_satisfy_mp (test_stat_consumables.StatConsumableTests.test_wrong_actor_and_stat_never_satisfy_mp) ... ok
+test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) ... 
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=164) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=165) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=166) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=167) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=168) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=169) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=186) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=187) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=299) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=301) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=302) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=303) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=304) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=305) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=306) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=307) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=308) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=1191) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=1192) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=1196) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=3704) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=3705) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=4272) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=4273) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=4336) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=4337) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=4338) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=4339) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=4366) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=4367) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=4368) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=4370) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=4372) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=4373) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=4374) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=4375) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=4376) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=4377) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=4378) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=4379) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=4380) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=4381) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=5900) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=5901) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=5902) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=5903) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=8101) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=8127) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=8143) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=8144) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=8205) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=8227) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=8228) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=8254) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=8255) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=8344) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=8345) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=8585) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=8617) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=8618) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=8619) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=8620) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=8659) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=8660) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=8661) ... ERROR
+  test_all_supported_profiles_dispatch_and_dual_evidence_after_delays (test_stat_item_session.StatItemSessionTests.test_all_supported_profiles_dispatch_and_dual_evidence_after_delays) (item=9391) ... ERROR
+test_full_inventory_is_unconfirmed_not_ack (test_stat_item_session.StatItemSessionTests.test_full_inventory_is_unconfirmed_not_ack) ... ERROR
+test_full_stats_cannot_replace_mp_delta_ack (test_stat_item_session.StatItemSessionTests.test_full_stats_cannot_replace_mp_delta_ack) ... ERROR
+test_guard_rejects_dead_character_and_replaced_entry (test_stat_item_session.StatItemSessionTests.test_guard_rejects_dead_character_and_replaced_entry) ... ERROR
+test_mp_does_not_accept_hp_or_pet_stat (test_stat_item_session.StatItemSessionTests.test_mp_does_not_accept_hp_or_pet_stat) ... ERROR
+test_queued_packets_do_not_ack_and_write_rechecks_source (test_stat_item_session.StatItemSessionTests.test_queued_packets_do_not_ack_and_write_rechecks_source) ... Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_stat_item_session.py", line 82, in test_queued_packets_do_not_ack_and_write_rechecks_source
+    task=asyncio.create_task(self.use());await entered.wait()
+                                         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/locks.py", line 213, in wait
+    await fut
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/__main__.py", line 18, in <module>
+    main(module=None)
+    ~~~~^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/main.py", line 104, in __init__
+    self.runTests()
+    ~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/main.py", line 270, in runTests
+    self.result = testRunner.run(self.test)
+                  ~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/runner.py", line 257, in run
+    test(result)
+    ~~~~^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ~~~~~~~~^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/suite.py", line 122, in run
+    test(result)
+    ~~~~^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ~~~~~~~~^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/suite.py", line 122, in run
+    test(result)
+    ~~~~^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ~~~~~~~~^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/suite.py", line 122, in run
+    test(result)
+    ~~~~^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/case.py", line 725, in __call__
+    return self.run(*args, **kwds)
+           ~~~~~~~~^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/async_case.py", line 147, in run
+    return super().run(result)
+           ~~~~~~~~~~~^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/case.py", line 669, in run
+    self._callTestMethod(testMethod)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/async_case.py", line 102, in _callTestMethod
+    result = self._callMaybeAsync(method)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/async_case.py", line 128, in _callMaybeAsync
+    return self._asyncioRunner.run(
+           ~~~~~~~~~~~~~~~~~~~~~~~^
+        func(*args, **kwargs),
+        ^^^^^^^^^^^^^^^^^^^^^^
+        context=self._asyncioTestContext,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 132, in run
+    raise KeyboardInterrupt()
+KeyboardInterrupt
+Task exception was never retrieved
+future: <Task finished name='Task-28' coro=<StatItemSessionTests.use() done, defined at /Users/jun/Repos/lrmm-web/tests/unit/test_stat_item_session.py:32> exception=ValueError('首次奖励角色记录待同步或存储不可用') created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/tasks.py:395>
+source_traceback: Object created at (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/__main__.py", line 18, in <module>
+    main(module=None)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/main.py", line 104, in __init__
+    self.runTests()
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/main.py", line 270, in runTests
+    self.result = testRunner.run(self.test)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/runner.py", line 257, in run
+    test(result)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/suite.py", line 122, in run
+    test(result)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/suite.py", line 122, in run
+    test(result)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/suite.py", line 122, in run
+    test(result)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/case.py", line 725, in __call__
+    return self.run(*args, **kwds)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/async_case.py", line 147, in run
+    return super().run(result)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/case.py", line 669, in run
+    self._callTestMethod(testMethod)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/async_case.py", line 102, in _callTestMethod
+    result = self._callMaybeAsync(method)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/async_case.py", line 128, in _callMaybeAsync
+    return self._asyncioRunner.run(
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 706, in run_until_complete
+    self.run_forever()
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 677, in run_forever
+    self._run_once()
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 2049, in _run_once
+    handle._run()
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/events.py", line 94, in _run
+    self._context.run(self._callback, *self._args)
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_stat_item_session.py", line 82, in test_queued_packets_do_not_ack_and_write_rechecks_source
+    task=asyncio.create_task(self.use());await entered.wait()
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/tasks.py", line 395, in create_task
+    return loop.create_task(coro, **kwargs)
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_stat_item_session.py", line 33, in use
+    return await self.b.api_post('/api/inventory/use-stat', obj or self.obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 1198, in api_post
+    if path=='/api/inventory/use-stat':return await self.use_stat_inventory(obj)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/stat_item_session.py", line 48, in use_stat_inventory
+    self.check_skill_idle(); self.check_shop_idle()
+                             ~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 131, in check_shop_idle
+    super().check_shop_idle();self.check_pet_summon_idle();self.check_pet_revive_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle();self.check_storage_idle();self.check_hero_revival_idle()
+                                                                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/gateway/starter_reward_session.py", line 169, in check_starter_reward_idle
+    raise ValueError('首次奖励角色记录待同步或存储不可用')
+ValueError: 首次奖励角色记录待同步或存储不可用

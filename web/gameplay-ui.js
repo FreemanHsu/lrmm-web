@@ -244,7 +244,7 @@ class GameplayUI {
  receiveConsumableDelay(state){
   this.resetConsumableDelay();
   const ms=n=>Number.isInteger(n)&&n>=0&&n<=967,rows=state?.remaining_ms;
-  if(!this.world||!this.v.live.ready||state?.profile_id!=='same-item-client-delay-v1'||!Number.isSafeInteger(state.epoch)||state.epoch!==this.v.live.epoch||!ms(state.blocked_ms)||!ms(state.capacity_remaining_ms)||!rows||typeof rows!=='object'||Array.isArray(rows))return;
+  if(!this.world||state?.profile_id!=='same-item-client-delay-v1'||!Number.isSafeInteger(state.epoch)||state.epoch!==this.v.live.epoch||!ms(state.blocked_ms)||!ms(state.capacity_remaining_ms)||!rows||typeof rows!=='object'||Array.isArray(rows))return;
   const entries=Object.entries(rows);
   if(entries.length>20||entries.some(([id,n])=>!/^[1-9][0-9]{0,4}$/.test(id)||Number(id)>65535||!ms(n)))return;
   this.consumableDelay={state:structuredClone(state),at:performance.now(),world:this.world,epoch:this.v.live.epoch,stream:this.v.live.generation};

@@ -102,6 +102,7 @@ class StandaloneBridge(HeroRevivalSession,ChatSession,PetStatItemSession,Equipme
   self._starter_reward_last_summary=copy.deepcopy(self.starter_reward_summary())
   self.init_chat_session()
   self.init_hero_revival()
+  self.init_stat_item_delays()
  def _hero_revival_other_idle(self):
   # Death ends local movement/combat, but never bypasses pending asset owners.
   self.check_skill_idle();super().check_shop_idle();self.check_pet_summon_idle();self.check_pet_revive_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle();self.check_storage_idle()
@@ -299,6 +300,7 @@ class StandaloneBridge(HeroRevivalSession,ChatSession,PetStatItemSession,Equipme
   self._starter_reward_publish()
   self.publish_hero_revival()
  def state(self):
+  if self.world:self.world['consumable_delay_state']=self.stat_item_delay_state()
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
    'epoch':self.epoch,'retry':self.retry,'chat':self.chat_snapshot(),'hero_revival':self.hero_revival_snapshot(),'world':self.world,'characters':self.characters,
    'inventory_transfer_capability':transfer_capability(),'enchant_capability':enchant_capability(),'enchant_capabilities':enchant_capabilities(),'dye_item_capabilities':{'profiles':dye_profiles()},'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'fireball_capability':self.fireball_capability_view(),'monster_stun_capability':self.monster_stun_capability_view(),'area_stun_capability':self.area_stun_capability_view(),
@@ -801,6 +803,7 @@ class StandaloneBridge(HeroRevivalSession,ChatSession,PetStatItemSession,Equipme
    await client.send_guarded(b'\x69',current)
    if not current():raise ProtocolError('Entry acknowledgment context changed')
    self.loaded=True;self.ready=True;self.phase='online'
+   self.world['consumable_delay_state']=self.stat_item_delay_state()
    self.hero_revival_ready()
    if self.transition:
     self.transition.update(to_map=self.world['map'],cell=self.world['player']['cell'],epoch=self.epoch,completed_ms=now())
@@ -1021,10 +1024,14 @@ class StandaloneBridge(HeroRevivalSession,ChatSession,PetStatItemSession,Equipme
           and (not isinstance(operation,PetStatItemUse) or self.pet_stat_item_writable(operation)))
    # Connection.send calls this under its write lock, with no await before write.
    if valid and isinstance(operation,(InventoryTransfer,StatItemUse,PetStatItemUse,DyeItemUse,EquipmentEnchant)):
+    if isinstance(operation,StatItemUse):self.mark_stat_delay_write(operation)
     operation._gateway_write_gate_passed=True
     if isinstance(operation,(StatItemUse,PetStatItemUse,DyeItemUse,EquipmentEnchant)):operation._gateway_rx_floor=self.skill_rx_seq
    return valid
-  try:await asyncio.wait_for(client.send_guarded(payload,writable),3)
+  try:
+   try:await asyncio.wait_for(client.send_guarded(payload,writable),3)
+   finally:
+    if isinstance(operation,StatItemUse):self.finish_stat_delay_send(operation)
   except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
    captured=None
    if current() and self.inventory_intent is operation and self.inventory_requests.get(request_id,{}).get('status')=='pending':

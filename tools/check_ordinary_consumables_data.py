@@ -36,6 +36,8 @@ def compare(rows):
     items = [r for r in rows if len(r) == 9]
     results = []
     for p in consumable_profiles():
+        if p['item'] not in map(int,IDS.split(',')):
+            continue  # This historical fixed query still checks only its ten IDs.
         i, e = p['item'], p['effect']
         actual_effects = [r for r in effects if r[0] == i]
         actual_items = [r for r in items if r[0] == i]

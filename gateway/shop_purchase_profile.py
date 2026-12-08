@@ -69,6 +69,10 @@ del _key, _candidate, _item
 from enchant_purchase_profiles import profiles as _enchant_purchases
 _PROFILES.update({int(key): value for key, value in _enchant_purchases().items()})
 
+# T849 all56 current full22 rows/effect sets matched; fresh9C still owns quotes.
+from delayed_consumable_provider import purchase_profiles as _delayed_purchases
+_PROFILES.update({int(key):value for key,value in _delayed_purchases().items()})
+
 
 def ordinary_purchase_profile(item):
     """Return an isolated trusted profile or None; do not coerce item identity."""

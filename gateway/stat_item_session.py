@@ -1,17 +1,18 @@
-"""Ordinary zero-delay single-stat consumables; shared inventory transport owns I/O.
+"""Ordinary single-stat consumables; shared inventory transport owns I/O.
 
-Current database family checked by T683; no claim of in-memory server equality
-or live-use validation for the nine newly supported IDs.
+T683/T849 configuration boundaries; no claim of runtime memory equality.
+Client delay never confirms a consumption or releases unknown economic state.
 """
 import copy
 import re
 from consumable_profiles import consumable_profiles, ordinary_consumable, consumption_state
 from consumables import StatItemUse, stat_use_request
+from stat_item_delay_session import StatItemDelaySession
 
 
 def capabilities():
     fields = ('profile_id', 'item', 'name', 'target', 'quantity', 'stat_index',
-              'stat', 'maximum_stat', 'amount')
+              'stat', 'maximum_stat', 'amount', 'client_delay_ms')
     return {'profiles': [{k: p[k] for k in fields} for p in consumable_profiles()]}
 
 
@@ -24,7 +25,7 @@ def player_state(player):
     return result
 
 
-class StatItemSession:
+class StatItemSession(StatItemDelaySession):
     async def use_stat_inventory(self, obj):
         async with self.request_lock:
             if type(obj) is not dict or set(obj) != {'epoch', 'request_id', 'source_slot', 'expected'}:
@@ -59,6 +60,7 @@ class StatItemSession:
             if player.get('status') == 1:
                 raise ValueError('角色已死亡，请先复活')
             operation = StatItemUse(rid, source, expected, player=player)
+            self.prepare_stat_item_delay(operation)
             return await self.submit_economic(operation, stat_use_request(source))
 
     def stat_item_writable(self, operation):
@@ -68,7 +70,8 @@ class StatItemSession:
         if player.get('status') == 1:
             return False
         try:
-            return consumption_state(ordinary_consumable(operation.public()['item'], operation.source), player) == operation.public()['state_before']
+            return (consumption_state(ordinary_consumable(operation.public()['item'], operation.source), player) == operation.public()['state_before']
+                    and self.stat_delay_writable(operation))
         except ValueError:
             return False
 

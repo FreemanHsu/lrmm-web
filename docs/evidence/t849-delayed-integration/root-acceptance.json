@@ -1,0 +1,31 @@
+{
+  "accepted_scope": "Finite offline implementation; real delayed-item use not yet accepted",
+  "actual_game_server": false,
+  "normal_browser_checks": 9,
+  "browser": "159.0.8154.58",
+  "browser_source_hashes_stable": true,
+  "default": {
+    "python_tests": 6594,
+    "python_seconds": 248.917,
+    "exit_code": 0,
+    "following_js_and_maps_passed": true,
+    "area_stun_resource_pack_not_supplied": true
+  },
+  "independent_review": "T850; root replay5 Python and actual LiveConnection/UI VM passed after archive path correction",
+  "configuration": "../t849-current-config-01.json",
+  "limits": [
+    "56 current configuration matches are not56 live samples.",
+    "Original multi-ID compression/full20 boundary and Windows frame timing unverified.",
+    "Startup>966ms and after-send deadline extension are documented conservative local policies.",
+    "Normal Chrome uses synthetic item and receipts, no actual purchase or consumption."
+  ],
+  "failure_explanations": [
+    "Initial legacy tests assumed only10 uses/15 purchases; now explicitly preserve old family plus verify56 exact new rows.",
+    "Adding a different synthetic owner name broke reward journal binding; corrected fixture to current selected name.",
+    "Failure/reconcile correctly sets ready=false; probes inspect retained private timer rather than expecting a public online state.",
+    "Actual hydration receives snapshot while ready=false; removed premature rejection, action remains gated on ready.",
+    "Browser first run called a lazy profile import after removing gateway import path; load static capability while path is active.",
+    "Archived Python probe first used one parent level too few; only replay path corrected."
+  ],
+  "default_log_sha256": "c1c033323b037355ef126620f62185ea6dd497d3bc2eb7da16f99e527ed27e9d"
+}

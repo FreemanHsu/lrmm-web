@@ -1,7 +1,7 @@
-"""T683 source-backed zero-delay, single HP/MP character consumables.
+"""T683 zero-delay and T849 verified delayed, single HP/MP character consumables.
 
 Static inputs prove the mechanism, not current database contents or live use.
-Only 3704 has prior current-server/live evidence; callers own deployment checks.
+Original ten profiles retain their evidence; new56 use the T849 trusted provider.
 No names/type-2 guesses, custom effects, pet targets or timed items are admitted.
 """
 import copy
@@ -27,8 +27,11 @@ _ZERO = ('option', 'option_level', 'duration', 'synergy', 'synergy_level')
 
 def consumable_profile(item):
     """Return an isolated static profile, or None; never coerce an item ID."""
-    if type(item) is not int or item not in _ROWS:
+    if type(item) is not int:
         return None
+    if item not in _ROWS:
+        from delayed_consumable_provider import profile
+        return profile(item)
     index, amount, flags, name = _ROWS[item]
     return copy.deepcopy({
         'profile_id': PROFILE_ID, 'item': item, 'name': name,
@@ -49,7 +52,8 @@ def consumable_profile(item):
 
 def consumable_profiles():
     """Complete supported subset in item-ID order, not a live availability list."""
-    return [consumable_profile(item) for item in sorted(_ROWS)]
+    from delayed_consumable_provider import ITEMS
+    return [consumable_profile(item) for item in sorted((*_ROWS,*ITEMS))]
 
 
 def ordinary_consumable(record, slot):

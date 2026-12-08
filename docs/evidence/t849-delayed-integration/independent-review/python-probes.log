@@ -1,0 +1,28 @@
+test_actual_connection_write_then_drain_success (__main__.BoundaryProbes.test_actual_connection_write_then_drain_success) ... ok
+test_cancel_after_possible_write_retains_unknown_and_delay (__main__.BoundaryProbes.test_cancel_after_possible_write_retains_unknown_and_delay) ... ok
+test_delay_rechecked_after_transport_queue (__main__.BoundaryProbes.test_delay_rechecked_after_transport_queue) ... ok
+test_owner_not_ready_cannot_start_cold_hold_and_refresh_is_read_only (__main__.BoundaryProbes.test_owner_not_ready_cannot_start_cold_hold_and_refresh_is_read_only) ... ERROR
+test_send_return_after_owner_replacement_only_extends_old_gate (__main__.BoundaryProbes.test_send_return_after_owner_replacement_only_extends_old_gate) ... ok
+
+======================================================================
+ERROR: test_owner_not_ready_cannot_start_cold_hold_and_refresh_is_read_only (__main__.BoundaryProbes.test_owner_not_ready_cannot_start_cold_hold_and_refresh_is_read_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t850-review/test_boundary_probes.py", line 102, in test_owner_not_ready_cannot_start_cold_hold_and_refresh_is_read_only
+    self.assertEqual(self.b.state()['world']['consumable_delay_state']['blocked_ms'], 967)
+                     ~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 319, in state
+    'latest':list(self.latest.values()),'bridge_ms':now(),'map':self.world['map']if self.world else None,
+                                                                ~~~~~~~~~~^^^^^^^
+KeyError: 'map'
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.046s
+
+FAILED (errors=1)

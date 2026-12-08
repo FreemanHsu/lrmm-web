@@ -16,7 +16,7 @@ class ConsumableProfileTests(unittest.TestCase):
         expected = {3704:(10,65535), 3705:(11,65535), 8101:(10,350),
                     8127:(10,600), 8143:(10,1000), 8144:(11,1000),
                     8205:(10,600), 8344:(10,50000), 8345:(11,50000), 9391:(10,5000)}
-        profiles = consumable_profiles()
+        profiles = [p for p in consumable_profiles() if p['profile_id']=='ordinary-character-stat-zero-delay-v1']
         self.assertEqual({p['item']:(p['stat_index'],p['amount']) for p in profiles}, expected)
         for p in profiles:
             with self.subTest(item=p['item']):
@@ -36,10 +36,15 @@ class ConsumableProfileTests(unittest.TestCase):
         self.assertEqual(consumable_profile(3705)['configuration']['type'],2)
         self.assertEqual(consumable_profile(3705)['amount'],65535)
 
-    def test_unknown_timed_pet_and_delayed_items_not_inferred(self):
-        for value in (None,True,3705.0,'3705',{},[],77,167,8939,8940,8326,0):
+    def test_unknown_timed_pet_items_not_inferred(self):
+        for value in (None,True,3705.0,'3705',{},[],77,8939,8940,8326,0):
             with self.subTest(value=value):
                 self.assertIsNone(consumable_profile(value))
+
+    def test_reviewed_delayed_family_is_explicitly_enabled(self):
+        self.assertEqual(consumable_profile(167)['client_delay_ms'],357)
+        self.assertEqual(consumable_profile(167)['stat'],'mp')
+        self.assertTrue(consumable_profile(167)['evidence']['current_server_row_verified'])
 
     def test_source_record_exact_integer_schema(self):
         base=item()

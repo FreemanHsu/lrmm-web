@@ -54,9 +54,12 @@ class DelayedConsumableProfileTests(unittest.TestCase):
                      77, 8939, 8940, 8326, 4371, 3704, 3705):
             with self.subTest(item=item):
                 self.assertIsNone(delayed_consumable_profile(item))
-        self.assertEqual(len(consumable_profiles()), 10)
+        self.assertEqual(len([p for p in consumable_profiles() if p['profile_id']=='ordinary-character-stat-zero-delay-v1']), 10)
         for profile in delayed_consumable_profiles():
-            self.assertIsNone(consumable_profile(profile['item']))
+            active=consumable_profile(profile['item'])
+            self.assertEqual(active['client_delay_ms'],profile['client_delay_ms'])
+            self.assertFalse(profile['evidence']['current_server_row_verified'])
+            self.assertTrue(active['evidence']['current_server_row_verified'])
         self.assertEqual(consumable_profile(3704)['client_delay_ms'], 0)
 
     def test_profile_catalog_and_nested_values_are_independent(self):
