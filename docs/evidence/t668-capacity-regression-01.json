@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "base_commit": "2d6ccb6",
+  "command": "sh scripts/test.sh",
+  "python": "3.14.4",
+  "python_tests": 5478,
+  "python_seconds": 209.292,
+  "exit_code": 0,
+  "javascript_and_generated_map_checks": "passed",
+  "resource_skips": [],
+  "worktree_files": {
+    "gateway/pet_synthesis_execution.py": "1b9e1540858394c2813d4dc74540bdafe303b7e14633db900e18556576ab5dba",
+    "gateway/pet_synthesis_session.py": "f3086bc664003d928c1ed021a9aac1d1b3e50993c912f1e183cd8b4eb0cddbc0",
+    "web/pet-synthesis-ui.js": "005dec0942d48b7c78fa7ee29871fb9b01c80aae8cc0083401c1019e6cf68d28",
+    "tests/unit/test_pet_synthesis_execution.py": "bed7b00c1690436061ca9ec37f5d4c73f22bb17d578da53d5412d60931252010",
+    "tests/unit/test_pet_synthesis_execution_dispatch.py": "7c105d5e1c210022388c07b8d2c3be3559605cac4d19db40a942e43f13ed0fc5",
+    "tests/js/test_pet_synthesis_ui.js": "19ecc087461c9437f80cbd58bd6a68eaa0e6fb64200c62ed9866516e2ae5f677",
+    "tests/fixtures/synthesis-269-success.json": "9f8c986c035643c4c1826e28e4431bd76ceff902039ff99d22da583ae35d975c",
+    "tests/browser/test_synthesis_result_recovery_live.py": "0263d535c60f617dcf29ddfb4999a469e352968bec1077b94bc1ffa0a31f8a8f",
+    "tests/unit/test_synthesis_result_recovery_live_driver.py": "8ee84f6181a11b5569600654ad04c21a7da1509962bcb0cd86b0d39fdd99d22f"
+  },
+  "log": "var/t668-capacity-default-01.log",
+  "log_sha256": "64d84ff059ef236cc3e55a29f634c83e9164a4a8c55b8e205c154939396f1cca",
+  "targeted_python_tests": 112,
+  "targeted_ui_groups": 37,
+  "scope": "Actual269 packet replay and offline regression; not another live A0 or repaired old receipt"
+}

@@ -27,9 +27,9 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测�
 
 ## 活跃任务与下一闭环
 
-T664/T666已验收并清理T664；T667只读复核停工。T668的1b550a4→dfdb355已集成，actual01取得唯一真实成功但界面确认/driver因容量判断错误失败，保留工作树待修复验收。root负责三处capacity门禁与实际fixture/专项，T669追加只读复核中。
+T664/T666已验收并清理T664；T667只读复核停工。T668的1b550a4→dfdb355已集成，actual01取得唯一真实成功但界面确认/driver因容量判断错误失败，保留工作树待修复验收。root负责三处capacity门禁与实际fixture/专项，T669追加只读复核已通过并停工。
 
-T670有限子任务只写新结果恢复driver/专项/task，root独占真实执行：绑定T668真实failed报告、原包成功根核、308六宠恢复状态和309正常关闭；正常slot2登录，宠物界面显示269及口袋1空，合成来源选项可识别空装备容量1（不开服务，不伪造启用select），一次生产resync核完整六67/68/44、全部资产与旧选择隔离，正常下线。仅login/select/resync/logout，禁止移动/open/query/A0及所有资产操作。
+T670有限子任务三文件已交付停工，root审查完成，15专项包含在最新全默认5478/209.292s及全部JS/缓存地图检查中通过，无资源跳过，evidence/t668-capacity-regression-01.json；root独占真实执行：绑定T668真实failed报告、原包成功根核、308六宠恢复状态和309正常关闭；正常slot2登录，宠物界面显示269及口袋1空，合成来源选项可识别空装备容量1（不开服务，不伪造启用select），一次生产resync核完整六67/68/44、全部资产与旧选择隔离，正常下线。仅login/select/resync/logout，禁止移动/open/query/A0及所有资产操作。
 
 这不会补写307旧conflict，也不声称修正版又合成成功。后续直接confirmed UI、实际随机失败、更多材料/配方与SQL保存仍需真实覆盖；不可沿用已消费的208+21前像。已完成真实经济结果和可靠导航/恢复机制复用，只补具体阻断，不重开全区域研究。
 
@@ -42,3 +42,5 @@ T670有限子任务只写新结果恢复driver/专项/task，root独占真实执
 T664本里程碑已核停工、完整binary patch5dde429→2a95a10等价集成、干净且无ignored独有产物/进程CWD，bundle验证归档后工作树/分支/附件移除，evidence/synthesis-core-return-cleanup.json。此前T660/T613/T625已清，证据保留；当前仅main、主集成与待实测T668。每个验收里程碑继续安全清理，不动活跃/未验/用户成果，不推送。
 
 T668 actual01经济成功已根核（原包A3 a30d0100020200，金币-2600，技巧2经验+2）；直接UI确认被capacity误门禁中断，原failed仍未整体验收。root正在修后端/查询/UI允许开放容量0..3但三item/duration必须全0（T273既有原版依据），实际269原包回放和112专项/37UI组通过；T669追加只读审查。T670独占新结果只读恢复driver/专项/task，绑定实际六宠/新金币/44，正常显示当前可见属性及完整projection，新入图/一次resync/正常下线，只四POST，禁止open/query/A0/移动或其他资产动作。修正版再次真实A0直接confirmed、随机失败及SQL仍待，不能以回放或当前资产观察冒充。此前“下一次208+21”计划已消费并退役。
+
+当前准备T670 actual01，运行中以var/t670-root-lease-01.json、var/t670-result-recovery-actual01/report.json和现场状态为准，不凭上方离线状态重复登录。冻结后root唯一操作者，四POST且无资产动作。T671独立树codex/t671-synthesis-save（共同2d6ccb6）离线准备复用既有只读SQL保存验证，六固定SELECT，仅指定角色/金币/背包/宠物；技巧SQL无可靠映射仍未覆盖，已确认的44重登另计。T671可离线改自己的新适配器/模型/专项/task，不触碰冻结主库或实服。
