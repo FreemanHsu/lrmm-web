@@ -13,12 +13,12 @@ function receipt(body,status='pending',epoch=false){
  return {kind:'use_pet_stat',request_id:body.request_id,source_slot:body.source_slot,item:copy(body.expected),target:copy(body.target),pet_before:copy(body.expected_pet),profile_id:PROFILE,stat,stat_index:r[0],status,state_before:{before,maximum,expected_after:Math.min(maximum,65535,before+r[1])},observed:{source:status==='confirmed',stat:status==='confirmed',value:status==='confirmed'?maximum:null},...(epoch?{epoch:body.epoch}:{})};
 }
 class Element{constructor(){this.textContent='';this.value='';this.disabled=false;this.children=[]}replaceChildren(...children){this.children=children}set innerHTML(_){throw Error('Unsafe HTML')}}
-function setup(s=state()){
+function setup(s=state(),options={}){
  const nodes=new Map(['source','target','select','confirm','cancel','preview','status'].map(k=>['pet-stat-item-'+k,new Element])),calls=[];let count=0,eventId=5,refreshes=0,shared='';
- const context=vm.createContext({window:{},document:{createElement:()=>new Element,getElementById:id=>{assert.ok(nodes.has(id),'semantic DOM '+id);return nodes.get(id)}},crypto:{randomUUID:()=>'pet-stat-'+(++count)}});
+ const context=vm.createContext({...options.runtime,window:{...options.window},document:{createElement:()=>new Element,getElementById:id=>{assert.ok(nodes.has(id),'semantic DOM '+id);return nodes.get(id)}},crypto:{randomUUID:()=>'pet-stat-'+(++count)}});
  vm.runInContext(fs.readFileSync(__dirname+'/../../web/pet-stat-item-ui.js','utf8'),context);
  const live={ready:true,epoch:3,generation:1,post:(path,body)=>new Promise((resolve,reject)=>calls.push({path,body:copy(body),resolve,reject})),refresh:()=>{refreshes++;return Promise.resolve()}};
- const view={live,gate:()=>shared},ui=new context.window.PetStatItemUI(view);ui.sync(s);
+ const view={live,gate:()=>shared,...options.view},ui=new context.window.PetStatItemUI(view);ui.sync(s);
  return {ui,live,view,calls,context,node:id=>nodes.get('pet-stat-item-'+id),select:(source=0,target=0)=>{assert.equal(ui.selectSource(source),true);assert.equal(ui.selectTarget(target),true);return ui.select()},event:(op,patch={},stream=live.generation)=>ui.event({type:'inventory_operation',epoch:live.epoch,id:++eventId,operation:op,...patch},stream),get refreshes(){return refreshes},set shared(x){shared=x}};
 }
 const tests=[];const test=(name,fn)=>tests.push([name,fn]);
@@ -138,4 +138,5 @@ test('incomplete same-epoch snapshot cannot drop unresolved ownership before com
 test('same-epoch owner replacement retires old receipt and does not attribute it to new owner',async()=>{
  const x=setup();x.select();const done=x.ui.confirm(),r=x.calls[0],s=state();s.last_event_id=10;s.world.player.entity_id=23;x.ui.sync(s);x.event(receipt(r.body,'confirmed'),{id:11});assert.equal(x.ui.operation,null);assert.equal(x.ui.busy,false);r.resolve({});await done;assert.equal(x.refreshes,0);assert.equal(x.select(),true);
 });
-(async()=>{for(const [name,fn] of tests){await fn();console.log('ok - '+name)}console.log(tests.length+' pet stat UI tests passed')})().catch(error=>{console.error(error);process.exitCode=1});
+module.exports={setup,state,item,pet,stats,receipt,copy,Element};
+if(require.main===module)(async()=>{for(const [name,fn] of tests){await fn();console.log('ok - '+name)}console.log(tests.length+' pet stat UI tests passed')})().catch(error=>{console.error(error);process.exitCode=1});

@@ -3,6 +3,11 @@
 'use strict';
 const PROFILE='ordinary-own-active-pet-stat-zero-delay-v1';
 const ROWS={3704:[10,65535],3705:[11,65535],8101:[10,350],8127:[10,600],8143:[10,1000],8144:[11,1000],8205:[10,600],8344:[10,50000],8345:[11,50000],9391:[10,5000]};
+// Fixed T849/T853 family: [stat index, amount, original client delay ms].
+const DELAYED_PROFILE='ordinary-own-active-pet-stat-delayed-v1';
+const DELAYED_ROWS={164:[10,30,252],165:[10,100,357],166:[10,150,399],167:[11,50,357],168:[11,100,441],169:[11,150,504],186:[10,300,441],187:[11,50,336],299:[10,5,105],301:[10,10,210],302:[10,20,252],303:[10,50,315],304:[10,100,378],305:[10,250,441],306:[11,5,105],307:[11,20,231],308:[11,40,315],1191:[10,600,504],1192:[11,100,420],1196:[10,200,399],4272:[10,30,231],4273:[10,30,231],4336:[10,320,483],4337:[11,80,399],4338:[10,500,504],4339:[11,110,462],4366:[10,15,210],4367:[10,30,252],4368:[10,60,315],4370:[10,240,441],4372:[10,480,525],4373:[10,600,546],4374:[11,5,105],4375:[11,10,168],4376:[11,20,231],4377:[11,40,315],4378:[11,60,357],4379:[11,80,399],4380:[11,100,441],4381:[11,120,483],5900:[10,420,504],5901:[11,90,399],5902:[10,720,546],5903:[11,150,483],8227:[10,300,441],8228:[11,50,336],8254:[10,3000,441],8255:[10,9000,441],8585:[10,1000,315],8617:[10,500,651],8618:[10,1000,756],8619:[10,2500,861],8620:[10,5000,966],8659:[10,1080,756],8660:[10,1320,861],8661:[10,1560,966]};
+const rowFor=item=>Object.hasOwn(ROWS,item)?ROWS[item]:Object.hasOwn(DELAYED_ROWS,item)?DELAYED_ROWS[item]:null;
+const profileFor=item=>Object.hasOwn(DELAYED_ROWS,item)?DELAYED_PROFILE:PROFILE;
 const SOURCE=['slot','item','count','option','option_level','duration','synergy','synergy_level'];
 const PET=['status','hp','mp','max_hp','max_mp'];
 const copy=x=>x==null?null:JSON.parse(JSON.stringify(x));
@@ -15,7 +20,7 @@ const identity=p=>({slot:p.slot,generation:p.generation,resource:p.resource});
 const validTarget=t=>exact(t,['slot','generation','resource'])&&int(t.slot,2)&&int(t.generation,Number.MAX_SAFE_INTEGER)&&t.generation>0&&int(t.resource)&&t.resource>0;
 const sameTarget=(a,b)=>equal(a,b,['slot','generation','resource']);
 const validPet=p=>exact(p,PET)&&PET.every(k=>int(p[k]))&&p.status===0&&p.max_hp>0&&p.hp<=p.max_hp&&p.mp<=p.max_mp;
-const source=s=>exact(s,SOURCE)&&SOURCE.every(k=>int(s[k]))&&int(s.slot,79)&&Object.hasOwn(ROWS,s.item)&&s.count>0&&s.count<=999&&SOURCE.slice(3).every(k=>s[k]===0);
+const source=s=>exact(s,SOURCE)&&SOURCE.every(k=>int(s[k]))&&int(s.slot,79)&&!!rowFor(s.item)&&s.count>0&&s.count<=999&&SOURCE.slice(3).every(k=>s[k]===0);
 function petStats(p,ownPet=true){
  const s=p?.stats;
  if(!Array.isArray(s)||s.length!==14||!s.every(n=>int(n))||p.hp!==s[10]||p.max_hp!==s[12])return null;
@@ -25,15 +30,15 @@ function petStats(p,ownPet=true){
  const result={status:ownPet?p.variant:0,hp:s[10],mp:s[11],max_hp:s[12],max_mp:s[13]};return validPet(result)?result:null;
 }
 function profile(p){
- const r=object(p)&&Object.hasOwn(ROWS,p.item)&&ROWS[p.item];
- return !!r&&p.profile_id===PROFILE&&typeof p.name==='string'&&p.target==='own_active_pet'&&p.quantity===1&&p.stat_index===r[0]&&p.stat===(r[0]===10?'hp':'mp')&&p.maximum_stat==='max_'+p.stat&&p.amount===r[1];
+ const r=object(p)&&int(p.item)&&rowFor(p.item);
+ return !!r&&p.profile_id===profileFor(p.item)&&(p.profile_id===DELAYED_PROFILE?p.client_delay_ms===r[2]:p.client_delay_ms===undefined||p.client_delay_ms===0)&&typeof p.name==='string'&&p.target==='own_active_pet'&&p.quantity===1&&p.stat_index===r[0]&&p.stat===(r[0]===10?'hp':'mp')&&p.maximum_stat==='max_'+p.stat&&p.amount===r[1];
 }
 const labels={pending:'用药已提交，等待服务器源数量与目标宠物属性双证；发送后不能撤销。',confirmed:'服务器已确认消耗 1 件：源数量与目标宠物属性均已观察。',unconfirmed:'用药结果未确认，请同步当前连接核对；不会自动重发。',conflict:'用药结果存在差异，请同步当前连接核对；不会自动重发。'};
 function receipt(op){
  const keys=['kind','request_id','source_slot','item','target','pet_before','profile_id','stat','stat_index','status','state_before','observed'];
  if(object(op)&&Object.hasOwn(op,'epoch'))keys.push('epoch');
- if(!exact(op,keys)||op.kind!=='use_pet_stat'||typeof op.request_id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)||!source(op.item)||op.source_slot!==op.item.slot||!validTarget(op.target)||!validPet(op.pet_before)||op.profile_id!==PROFILE||!Object.hasOwn(labels,op.status)||Object.hasOwn(op,'epoch')&&!int(op.epoch,Number.MAX_SAFE_INTEGER))return false;
- const row=ROWS[op.item.item],stat=row[0]===10?'hp':'mp',before=op.pet_before[stat],maximum=op.pet_before['max_'+stat],o=op.observed;
+ if(!exact(op,keys)||op.kind!=='use_pet_stat'||typeof op.request_id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)||!source(op.item)||op.source_slot!==op.item.slot||!validTarget(op.target)||!validPet(op.pet_before)||op.profile_id!==profileFor(op.item.item)||!Object.hasOwn(labels,op.status)||Object.hasOwn(op,'epoch')&&!int(op.epoch,Number.MAX_SAFE_INTEGER))return false;
+ const row=rowFor(op.item.item),stat=row[0]===10?'hp':'mp',before=op.pet_before[stat],maximum=op.pet_before['max_'+stat],o=op.observed;
  return op.stat===stat&&op.stat_index===row[0]&&exact(op.state_before,['before','maximum','expected_after'])&&op.state_before.before===before&&op.state_before.maximum===maximum&&op.state_before.expected_after===Math.min(maximum,65535,before+row[1])&&exact(o,['source','stat','value'])&&typeof o.source==='boolean'&&typeof o.stat==='boolean'&&(o.stat?int(o.value):o.value===null)&&(op.status!=='confirmed'||o.source&&o.stat);
 }
 class PetStatItemUI {
@@ -41,6 +46,7 @@ class PetStatItemUI {
   this.v=view;this.$=id=>(view.$|| (key=>document.getElementById(key)))('pet-stat-item-'+id);
   this.serial=0;this.eventId=0;this.world=null;this.operation=null;this.flight=null;this.previous=null;this.retired=new Set();this.refreshed=new Set();this.sourceSlot=null;this.targetSlot=null;this.sourceItem=null;this.preview=null;this.note='等待背包与宠物完整同步。';
   this.$('source').onchange=e=>this.selectSource(e.target.value);this.$('target').onchange=e=>this.selectTarget(e.target.value);
+  root.addEventListener?.('pagehide',()=>this.cancel());
   this.$('select').onclick=()=>this.select();this.$('confirm').onclick=()=>this.confirm();this.$('cancel').onclick=()=>this.cancel();this.paint();
  }
  get busy(){return !!(this.sourceItem||this.preview||this.flight||this.operation&&this.operation.status!=='confirmed')}
@@ -63,7 +69,27 @@ class PetStatItemUI {
   if(typeof this.v.gate!=='function')return '等待共享操作状态同步。';
   const reason=this.v.gate();return reason===''?'':typeof reason==='string'?reason:'请等待当前操作完成。';
  }
- resetChoice(){this.sourceSlot=null;this.sourceItem=null;this.targetSlot=null;this.preview=null}
+ delayRemaining(pr){
+  if(pr?.profile_id!==DELAYED_PROFILE)return 0;
+  if(typeof this.v.consumableDelayRemaining!=='function')return null;
+  try{const remaining=this.v.consumableDelayRemaining(pr);return int(remaining,Number.MAX_SAFE_INTEGER)?remaining:null}catch{return null}
+ }
+ clearDelayTimer(){
+  if(this.delayTimer!==undefined)clearTimeout(this.delayTimer);
+  this.delayTimer=undefined;this.delayTimerToken=null;
+ }
+ paintDelayTimer(pr,remaining,gate){
+  if(gate||pr?.profile_id!==DELAYED_PROFILE||remaining===null||remaining===0){this.clearDelayTimer();return}
+  // The shared callback owns time and state. This timer only wakes the selected UI.
+  if(this.delayTimer!==undefined&&this.delayTimerToken.item===pr.item&&this.current(this.delayTimerToken.context))return;
+  this.clearDelayTimer();const token=this.delayTimerToken={item:pr.item,context:this.context()};
+  this.delayTimer=setTimeout(()=>{
+   if(this.delayTimerToken!==token)return;
+   this.delayTimer=undefined;this.delayTimerToken=null;
+   if(this.current(token.context)&&this.bound())this.paint();
+  },Math.min(remaining,2147483647));
+ }
+ resetChoice(){this.clearDelayTimer();this.sourceSlot=null;this.sourceItem=null;this.targetSlot=null;this.preview=null}
  parseSlot(value,max){return typeof value==='number'&&int(value,max)?value:typeof value==='string'&&/^(0|[1-9][0-9]*)$/.test(value)&&int(Number(value),max)?Number(value):null}
  selectSource(value,expected){
   this.paint();if(this.gate())return false;const slot=this.parseSlot(value,79),item=this.sources().find(s=>s.slot===slot);this.resetChoice();
@@ -121,7 +147,7 @@ class PetStatItemUI {
   try{await this.v.live.refresh()}catch{if(waiting()){this.note='同步未完成，请使用“同步当前连接”核对；不要重复用药。';this.paint()}}
  }
  async confirm(){
-  this.paint();if(this.gate()||!this.previewValid())return false;
+  this.paint();if(this.gate()||!this.previewValid()||this.delayRemaining(this.preview.profile)!==0)return false;
   const token={...this.preview,request_id:crypto.randomUUID()};
   if(!/^[A-Za-z0-9_-]{1,80}$/.test(token.request_id)||this.retired.has(this.key(token.request_id))||this.operation?.request_id===token.request_id){this.note='请求标识已使用，请重新预览；未发送请求。';this.preview=null;this.paint();return false}
   const body={epoch:token.epoch,request_id:token.request_id,source_slot:token.source_slot,expected:copy(token.expected),target:copy(token.target),expected_pet:copy(token.expected_pet)};
@@ -154,11 +180,14 @@ class PetStatItemUI {
   const rows=this.available(),sources=this.sources(),gate=this.gate(),options=(id,list,value)=>{const node=this.$(id);node.replaceChildren(...list.map(([v,label])=>{const o=document.createElement('option');o.value=String(v);o.textContent=label;return o}));node.value=value===null?'':String(value)};
   options('source',[['','请选择背包药品…'],...sources.map(s=>[s.slot,`槽 ${s.slot} · ${this.profile(s.item).name} × ${s.count}`])],this.sourceSlot);
   options('target',[['','请选择自有出战宠…'],...rows.map(p=>[p.slot,`出战槽 ${p.slot+1} · ${typeof p.name==='string'?p.name:'宠物 '+p.resource} · HP ${p.stats[10]}/${p.stats[12]} · MP ${p.stats[11]}/${p.stats[13]}`])],this.targetSlot);
-  this.$('source').disabled=!!gate;this.$('target').disabled=!!gate||!this.sourceItem;this.$('select').disabled=!!gate||!this.sourceValid()||!this.selected();this.$('confirm').disabled=!!gate||!this.preview;this.$('cancel').disabled=!this.sourceItem&&!this.preview;
+  const selectedProfile=this.sourceItem&&this.profile(this.sourceItem.item),remaining=this.delayRemaining(selectedProfile);
+  this.paintDelayTimer(selectedProfile,remaining,gate);
+  this.$('source').disabled=!!gate;this.$('target').disabled=!!gate||!this.sourceItem;this.$('select').disabled=!!gate||!this.sourceValid()||!this.selected();this.$('confirm').disabled=!!gate||!this.preview||remaining!==0;this.$('cancel').disabled=!this.sourceItem&&!this.preview;
   const p=this.preview,pr=p?.profile,pet=p?.expected_pet;
   this.$('preview').textContent=p?`使用 1 件 ${pr.name}（源槽 ${p.source_slot}，当前 ${p.expected.count} 件）→ 出战槽 ${p.target.slot+1}：${p.name}。${pr.stat.toUpperCase()} ${pet[pr.stat]}/${pet[pr.maximum_stat]}，增加上限 ${pr.amount}，预计 ${Math.min(pet[pr.maximum_stat],65535,pet[pr.stat]+pr.amount)}；满值仍消耗 1 件。实际属性以服务器为准。`:'从正常背包选择药品和自有出战宠，预览后确认使用 1 件；取消不发送请求。';
+  const delayNote=selectedProfile?.profile_id===DELAYED_PROFILE?`同种物品使用间隔 ${selectedProfile.client_delay_ms} 毫秒（主人与出战宠、跨背包槽共享）；${remaining===null?'等待用药间隔同步。':remaining>0?`当前还需等待约 ${remaining} 毫秒。`:'当前间隔已结束。'}`:'';
   const history=this.previous?'上次用药记录未完整确认；当前快照仅供核对，不补记旧请求成功。':'';
-  this.$('status').textContent=[this.bound()&&this.operation?labels[this.operation.status]:this.bound()?history:'',this.note,gate].filter(Boolean).join(' ');
+  this.$('status').textContent=[this.bound()&&this.operation?labels[this.operation.status]:this.bound()?history:'',this.note,gate,delayNote].filter(Boolean).join(' ');
  }
 }
 root.PetStatItemUI=PetStatItemUI;
