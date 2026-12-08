@@ -34,6 +34,8 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。用户全�
 最近整条默认exit0仍1917a58（5132Python及后续Node/资源skip0）。当前ecfeed1的sh scripts/test.sh：5191Python全部通过190.448s，随后旧HUD测试仍要求已移入debug的代次文字而失败；保留原exit1。生产HUD未改，仅修正测试显示约定、保留全部增长与旧epoch断言；从该项到脚本末尾的所有Node/图标/缓存地图步骤续跑exit0、资源skip0。另129背包Python/42转移UI组、inventory UI、play-shell通过。详evidence/t633-regression-01.json，不能冒称重跑整条默认exit0。T634普通swap正常/刷新/恢复及T636单证中断已实测，serialSQL未验。
 
 ## 下一步与里程碑清理
+
+T640当前活跃，基线deea7a7，仅新增tasks/T640-paid-revive-closeout.md并只读复用T339/T340/T343/T345及T639既有实现/证据，确定当前16级死亡口袋宠的NPC付费复活闭环、报价与返程门依赖；不做实服、不读凭据、不重跑原反汇编或全区域研究。root继续唯一操作权；新driver或生产修复待该有限合同明确后直接实施，无阶段审批。
 1. 交换正常入口与首85中断恢复子范围已验；T633/T634/T636三树/临时分支/附件已清，完整证据/历史bundle保留（evidence/inventory-swap-milestone-cleanup.json）。SQL serial连续性未验，不重复已有新68保存验证来凑检查。
 2. 下一完整功能单位优先收束已有NPC付费宠物复活入口：复用T339/T340/T343已实现协议/UI/报价与当前六宠资产，不重复原机制研究；真实正常路径、拒绝/取消/恢复及选定保存仍在范围内。
 3. 继续按可操作功能闭环推进；全物品类型、其它任务/多人/资源与稳定性范围保留FEATURES，不将本子范围当整体完成。
