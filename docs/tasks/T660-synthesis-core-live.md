@@ -1,0 +1,19 @@
+# T660 · 现有地图真实21核心采集
+
+仅交付 root driver 与离线边界验证，未执行实服，不标合成或采集功能完成。来源基线643aadc，资产复用T649正常offline270、角色slot2/1707120702、Lv14、GP1717867、slot0资源208/Lv17/HP68和另外五宠；真实初次入图必须完整44十技巧数组，不能由历史缺失值填零。
+
+正常浏览器canvas路径057101→003101→017101→059101→023，复用T639/T641导航、T605正向前两门和T612后两门；每段保留实际75及新66/67/68/43/44。原023层1矩形143..167/198..215、79..106/194..215仅供规划，使用当前collision、metadata和原导航挑可达点，不能当实时spawn。
+
+新66刚进入023、实际cell==target时正常UI召唤口袋1到出战0，再向层1正常联合canvas移动；使用当前16级208/HP131满血，保留口袋0的17级208作为后续合成主宠。仅pet0攻击当前resource21；每次目标绑定epoch/key/entry_generation，复用T618两秒结算批（允许末伤害晚于死亡），必须自有正伤害和死亡，拒绝竞争或批内换代。最多30次攻击、300次移动（含停止）、总900秒；未得随机核心为partial。只拾取同次自有击杀新出现的21核心，普通掉落不拾取。取得后立即停止，不以sex0重新刷；异性配对单独报告。
+
+核心仅发一次正常UI请求；实际完整新67、本人87、confirmed receipt共同确认。未知结果不重发，新入图不补旧ACK。一次生产resync校验全资产和新44，再正常关闭仅自己连接；自然留在023，不执行A0或NPC251。部分/失败报告保留原状态。
+
+主人XP/baseXP/nextXP不在原66；恢复报告明确列出这些不可由入图核验的字段，不填造值或称主人经验保存已验。原口袋全120B与实际宠物成长投影持续核对；active67预算保留T616/T618已证转换差异。
+
+入口 `python3 tests/browser/test_synthesis_core_live.py --help`、`--print-source-digest` 完全离线；`--preflight-only` 验证源码、离线输入和rootlease，不打开浏览器。真实执行额外要求 `--execute-synthesis-core-live --exclusive-root-lease --source-commit <HEAD> --loaded-gateway-commit <HEAD> --source-digest <digest> --gateway-pid <PID> --before-epoch 270 --offline-state <file> --offline-state-sha256 <sha> --root-lease <file> --root-lease-sha256 <sha> --output var/t660-<fresh>`。可缩小 `--max-kills` / `--max-seconds`，不可扩大。lease字段沿T641，purpose含T660，baseline_report_sha256为T649 report SHA；必须独立现场fresh270/retry0/last_closeNone，不把历史offline直接当新网关。
+
+root归档：report.json、全部截图、真实非认证transition-packets原包（各entry的66/67/68/43/44、75/76、战斗/B6/B8/BE/70、核心67/87）、网关日志与源/静态hash、独立offline/lease、必要选定SQL保存校验。driver不读配置、凭据、SQL、进程或共享cache，不产生原包。源和实际SSE/请求/全快照完整保存；raw重放和SQL验证保持false，等待root独立核对。
+
+里程碑后root先验收集成、保留必要证据，再按CONTRACTS核对无活跃使用、无独有成果后清理任务树/分支；当前交付树在实服验收前保留。
+
+离线验证：`PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/unit -p test_synthesis_core_live_driver.py -v`，14项通过（1.082秒）。覆盖四门真实metadata路径、错epoch/目标换代、完整44、核心67/本人87/收据缺证、同sex核心保留、晚到伤害结算/竞争者/旧掉落拒绝、预算、不重发、关闭归属、完整资产与原66不暴露主人XP，以及help/digest不启动浏览器。未运行任何真实网络、SQL或Chrome。没有子树var产物需迁移。
