@@ -242,6 +242,7 @@ class PetSynthesisExecutionSession(PetSynthesisSession):
                        for role in ('main', 'sub'))
                 or frozen is not None and (not strict_equal(snapshot, frozen['snapshot'])
                     or not strict_equal(candidate, frozen['candidate'])
+                    or not strict_equal(profile, frozen['profile'])
                     or not strict_equal(self._pet_synthesis_assets(), frozen['assets']))):
             raise ValueError('合成组合、费用、金币或查询已变化，请重新查询')
         return candidate, sources, profile, opened, snapshot
@@ -280,7 +281,7 @@ class PetSynthesisExecutionSession(PetSynthesisSession):
             receipt = dict(intent=deepcopy(obj), result={**pure.public(), 'status': 'pending'})
             operation = dict(pure=pure, receipt=receipt, write_started=False,
                 context=self._pet_synthesis_context, owner_context=self.owner_pet_context,
-                snapshot=snapshot, observed_snapshot=deepcopy(snapshot), candidate=candidate,
+                snapshot=snapshot, observed_snapshot=deepcopy(snapshot), candidate=candidate, profile=deepcopy(profile),
                 assets=self._pet_synthesis_assets(), observed_gold=obj['expected_gold'],
                 character=self.world['player'].get('name'), key=opened['key'],
                 entity=opened['entity'], cell=opened['cell'])

@@ -99,6 +99,17 @@ class SynthesisExecutionDispatchTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(any(p[0] == 0xa0 for p in self.sent))
         self.assertTrue(self.aborted)
 
+    async def test_same_profile_id_with_changed_recipe_is_refused_before_write(self):
+        async def send(body, guard):
+            self.profile['result_resource'] = 301
+            if not guard(): raise ProtocolError('guard declined')
+            self.sent.append(body)
+        self.b.client.send_guarded = send
+        result = await self.execute()
+        self.assertEqual(result['status'], 'unconfirmed')
+        self.assertFalse(any(p[0] == 0xa0 for p in self.sent))
+        self.assertTrue(self.aborted)
+
     async def test_packets_inside_drain_confirm_even_if_drain_then_errors(self):
         async def send(body, guard):
             if not guard(): raise ProtocolError('guard declined')
