@@ -2,6 +2,7 @@
 import argparse
 import json
 from offline_page import ROOT, run_page
+from test_fireball_live import PLAN
 
 HISTORY='docs/evidence/t716-pet-heal-actual02/report.json'
 SETUP=r'''async state=>{
@@ -55,7 +56,14 @@ def verify(page,out,r):
     page.set_viewport_size({'width':430,'height':932});panel()
     page.locator('#skills-panel').screenshot(path=str(out/'fireball-mobile-offline.png'))
     check('document.getElementById("fireball-status").textContent.length>0','mobile normal panel gives state feedback')
+    page.evaluate('__seedFire()')
+    goal=page.evaluate("()=>{const w=worldPreview,c=w.sim.player.cell;for(const [dx,dy] of [[3,0],[-3,0],[0,3],[0,-3]]){const g={x:c.x+dx,y:c.y+dy};if(w.nav.walkable(g)&&w.nav.find(c,g).status==='ok')return g}throw Error('No fixture route')}")
+    plan=page.evaluate(PLAN,goal);assert plan and 1<=plan['steps']<=9
+    page.evaluate('cell=>worldPreview.command(cell)',plan['cell'])
+    assert page.evaluate('__calls.at(-1).path')=='/api/move'
+    assert page.evaluate('__calls.at(-1).body')==plan['body'];r['checks'].append('bounded live driver plan matches normal sparse-pet command body; no API access')
+
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);a=p.parse_args()
-    raise SystemExit(run_page(a.output,'t725-fireball-browser-',(__file__,HISTORY),verify))
+    raise SystemExit(run_page(a.output,'t725-fireball-browser-',(__file__,HISTORY,'tests/browser/test_fireball_live.py','tests/browser/live_owned_session.py','tests/browser/test_pet_heal_live.py'),verify))

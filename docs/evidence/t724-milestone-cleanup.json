@@ -1,0 +1,28 @@
+{
+  "task": "t724",
+  "branch": "codex/t724-fireball-session",
+  "base": "9aaa6f2",
+  "worktree": "/Users/jun/.codex/worktrees/t724/lrmm-web",
+  "patches": [
+    {
+      "original": "9b6eda7",
+      "integrated": "988c5b8",
+      "exact_binary_patch_sha256": "8bae7a9da2c114cbb7e279ab6b20a855453454e489d798202889d6b585298dc9"
+    }
+  ],
+  "stopped": true,
+  "pre_remove_status": "clean including ignored; no unique var",
+  "root_acceptance": "14334e8 plus t724-default-01: 6069 Python/allJS/cache; finite offline acceptance only",
+  "state": "removed after exact patch/clean/verified bundle audit",
+  "bundle": "var/milestone-archives/t724/accepted-task-branch.bundle",
+  "bundle_sha256": "717f99549fe1e93eb5ec19261583a9ef04b0409060a8927da568628c04344d68",
+  "bundle_verified": true,
+  "worktree_removed": true,
+  "branch_removed": true,
+  "attachment_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client",
+    "root T728 live driver work and stopped T727 report, no task trees"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "source_commit": "14334e8",
+  "command": "sh scripts/test.sh",
+  "exit_code": 0,
+  "result_lines": [
+    "Ran 6069 tests in 228.454s",
+    "OK"
+  ],
+  "default_JS_and_cache_maps": "passed",
+  "skips": false,
+  "log_sha256": "34ab868f76c9bdee00e3b6b8e72b24f4bfb9ea6ddfc1b6574995709e7579e189",
+  "limits": [
+    "Offline only; no real fireball, random result or save proof.",
+    "T728 live driver and its3 tests were added after discovery; separately checked."
+  ]
+}

@@ -67,3 +67,5 @@ T721实际历史111可见资源89/271分别接np069/np065；root7资产/8映射�
 T725 cc47d55→a95ba3f与根审修补b8dc56e→f65bbc9已集成并停止；root正常I/选怪/F1/取消/状态/共享门禁已接，25UI专项及Chrome03共12离线检查通过（140静态GET/0API），桌面移动端目视；T724会话仍在9aaa6f2隔离树实现，根最终API/生产hook尚待，未宣称实际火球可用。静止6A/B无target/deadline例外已原parser核对并写入CONTRACTS。
 
 T724已交付9b6eda7→988c5b8并停止；root生产最外层继承、可信能力/API、接收序列后capture hint、包末continuity均已接。实际生产分派专项204项与API/capture3项通过；独立T727复核只读当前已提交codec/UI，报告尚待，完整默认随后运行。当前依旧无游戏/网关/SQL会话，真实火球未执行。T723/T724/T725树暂保留到整批验收清理，均停止；root唯一实服操作权。
+
+最近完整默认14334e8：6069 Python/228.454s，全部JS与cache地图通过，无跳过；T728新driver3专项另验。T727独立限定复核无可复现缺陷，已停止。正常Chrome04追加有限路线计划与真实多宠command body相等，共13合成检查。T723/T724/T725均已按本离线里程碑清理树/临时分支/附件，逐提交精确patch、clean含ignored、无独有var，bundle先verify；保留main/主集成及root待实服T728。当前无其它活跃agent，下一唯一操作为T728有限真实施放，尚未启动网关。
