@@ -9,7 +9,7 @@ class NpcMappingTests(unittest.TestCase):
     def test_namespaced_identity_and_reviewed_scope(self):
         self.assertEqual(npc_key(383), 'npc:383')
         self.assertEqual(VERIFIED[383]['sprite'], 28)
-        self.assertEqual(set(VERIFIED), {16,17,18,19,28,39,84,90,210,223,251,267,383})
+        self.assertEqual(set(VERIFIED), {16,17,18,19,28,39,84,90,201,207,210,223,251,267,383})
         for resource in (16,17,28):
             self.assertEqual(npc_key(resource), f'npc:{resource}')
             self.assertEqual((VERIFIED[resource]['sprite'], VERIFIED[resource]['menu_type']), (3,4))

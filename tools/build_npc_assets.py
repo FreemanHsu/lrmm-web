@@ -56,6 +56,15 @@ VERIFIED = {
         'data/script/N0090.sct': 'd7c22ff9e23de84093b99ac4404d26f987338f82de272eceede160294a208925',
         'data/sprite/np044.ina': '917e7a6bd4a3e1bbcb6318e8cdc55b89c93ff46afc44f4281a8c5351b4eaea68',
         'data/sprite/np044.an': '66e0869ffa2317eb0f4c50ae995556e44f282b263ce5690169674c20f7e6379c'}},
+    # T676 actual057 entities 5:18/5:19 carry resources 201/207, not 18/19.
+    201: {'sprite': 45, 'menu_type': 51, 'files': {
+        'data/script/N0201.sct': 'f5c01a4bb446efd52137959f4e58f95d49cf424819d117b8d730cc5df4382442',
+        'data/sprite/np045.ina': 'e5f1e5a932933dbf75648c4f5cda2f062055ec1e919a76beeb16da735e928e04',
+        'data/sprite/np045.an': '2d8698d2047a54932a6f735f3626b5f3b06e3a7f068112df24616b73dcf1789d'}},
+    207: {'sprite': 1, 'menu_type': 51, 'files': {
+        'data/script/N0207.sct': 'b6b87e6f395bfb2f007a0ff1a9e87b01e769d6301ef687fd1b4d7093b93de810',
+        'data/sprite/np001.ina': 'd58bc1b7012a6ef09de6a5934e08a1c56a35d733367c1c30c9fb966ce6df02f5',
+        'data/sprite/np001.an': 'f39f348ffa86935541479c4fbdd39437d6482f1213033b987faafe0bfbadbc52'}},
     210: {'sprite': 5, 'menu_type': 51, 'files': {
         'data/script/N0210.sct': '9b5fc1c5a4bc189dbd9b8a3d4bfd97e9e2f29365796239d28801cb8a4650abb3',
         **NP005_FILES}},

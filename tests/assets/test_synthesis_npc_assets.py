@@ -169,7 +169,7 @@ class SynthesisNpcAssetsTests(unittest.TestCase):
             self.assertEqual(npc.digest((self.out/actor['atlas']).read_bytes()), expected['png_sha256'], key)
 
     def test_default_catalog_and_serialized_provenance(self):
-        self.assertEqual(set(self.actors), set(BASELINE) | {'npc:18', 'npc:19'})
+        self.assertEqual(set(self.actors), set(BASELINE) | {'npc:201', 'npc:207', 'npc:18', 'npc:19'})
         self.assertEqual(json.loads((self.out/'npc-assets.json').read_text()), self.actors)
         self.assertEqual((self.out/'npc-assets.js').read_text(),
             'window.NPC_ASSETS='+json.dumps(self.actors, ensure_ascii=False, separators=(',', ':'))+';\n')

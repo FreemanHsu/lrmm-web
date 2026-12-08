@@ -56,7 +56,7 @@ class Npc251AssetsTest(unittest.TestCase):
                 self.assertEqual(atlas.crop((x,y,x+tex['w'],y+tex['h'])).tobytes(),expected.tobytes())
 
     def test_all_eight_old_npcs_and_images_unchanged(self):
-        self.assertEqual(set(self.actors),set(self.evidence['old_npcs'])|{'npc:18','npc:19','npc:39','npc:223','npc:251'})
+        self.assertEqual(set(self.actors),set(self.evidence['old_npcs'])|{'npc:201','npc:207','npc:18','npc:19','npc:39','npc:223','npc:251'})
         for key, expected in self.evidence['old_npcs'].items():
             actor = self.actors[key]
             raw = json.dumps(actor,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()
