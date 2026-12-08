@@ -1,0 +1,149 @@
+{
+  "task": "T748",
+  "date": "2026-12-09",
+  "frozen_commit": "0fba5bc9ec8b629609fa9b14f28475b85c862784",
+  "frozen_tree": "/Users/jun/.codex/worktrees/t745/lrmm-web",
+  "status": "independent_offline_review_complete",
+  "finding": "No implementation defect found in the bounded review.",
+  "read_set": [
+    "docs/tasks/T745-pet-stat-session.md",
+    "docs/tasks/T743-pet-stat-consumables.md",
+    "docs/research/pet-stat-consumables.md",
+    "gateway/pet_stat_session.py",
+    "gateway/pet_stat_consumables.py",
+    "gateway/standalone.py (T745 diff, dispatch, phase, shared economic sender)",
+    "gateway/inventory_history.py",
+    "gateway/owner_pet_session.py",
+    "tests/unit/test_pet_stat_session.py (all 25 existing tests read, not rerun)",
+    "reused PetSummon/Standalone/OwnerPet fixtures and relevant readiness gates"
+  ],
+  "source_sha256": {
+    "gateway/pet_stat_session.py": "be8d71b16654aa1927921d039c20699d75d7e769ab7e159a8e2a0b277a949883",
+    "gateway/pet_stat_consumables.py": "917f4de0f242ca8dae3cd01277cc984fe8e2463aaf7d012faece523fc4f9cf88",
+    "gateway/standalone.py": "3f8666cda8491e8887f58d6a659375ca292ea18662dc4b827c709a501ae5c752",
+    "gateway/inventory_history.py": "7856da5afb1d026bd4228930fae7da0fda58995e9ddc55c21c13644694886c3a",
+    "gateway/owner_pet_session.py": "f4a01568dddc73c7f1943ef7b565a100a7cea9fa594fd0e21b873da30e7ca2cb",
+    "tests/unit/test_pet_stat_session.py": "c1209f192b6903768ce558df28bb2ed735f652b7626d74cbb90fc76e74b8c99e",
+    "tests/fixtures/transition-entry-fixture.json": "9b192ebc74e1170fdf9e6636de2db47b38c0617c94200c9655f16c80904ac919"
+  },
+  "review_anchors": [
+    {
+      "path": "gateway/standalone.py",
+      "line": 932,
+      "assessment": "PetStatItemUse shares submit_economic; Connection lock guard checks current binding and pet preimage, opens receive floor immediately before write."
+    },
+    {
+      "path": "gateway/pet_stat_session.py",
+      "line": 212,
+      "assessment": "BD evidence requires a successful current OwnerPet lifecycle application; candidate reconstruction must equal actual after-state. Browser identity alone cannot relabel evidence."
+    },
+    {
+      "path": "gateway/pet_stat_session.py",
+      "line": 184,
+      "assessment": "Only actual source85 replaces the frozen source row; full snapshot makes the operation unconfirmed."
+    },
+    {
+      "path": "gateway/pet_stat_consumables.py",
+      "line": 118,
+      "assessment": "Source must be exact decrement of one or last-item removal; rollback and excess consumption conflict. Matching target-stat BD is additionally required."
+    },
+    {
+      "path": "gateway/pet_stat_session.py",
+      "line": 100,
+      "assessment": "Shared request table returns copied same-ID receipts, rejects request variants and retained historical IDs before sending."
+    },
+    {
+      "path": "gateway/pet_stat_session.py",
+      "line": 146,
+      "assessment": "Detached operation finishes unconfirmed without aborting replacement transport; shared timeout checks captured entry and connection."
+    },
+    {
+      "path": "gateway/inventory_history.py",
+      "line": 26,
+      "assessment": "First uncertain receipt stays immutable; restored previous result does not act as current acknowledgement."
+    }
+  ],
+  "limitations": [
+    "All packets are offline synthetic fixture packets through production dispatcher and real Connection lock, with fake writer and temporary map. No live service, browser/UI or Windows acceptance.",
+    "No independent replay of the 25 existing session tests or 247 related tests; their reported evidence was reused. No whole-suite run.",
+    "Not every profile, lifecycle state or rare failure cut was independently exercised. Original ten-item mechanism research was read, not repeated.",
+    "Protocol contains no operation ID in 85/BD. Matching post-write target natural regeneration can be a stat observation only when an actual exact source85 is also present; this establishes observed double evidence, not causal HP/MP increment attribution.",
+    "Real consumption/rejection, hidden server gates, reconnect persistence, UI confirmation and root integration remain separate acceptance work."
+  ],
+  "constraints": {
+    "network": false,
+    "api_service": false,
+    "sql": false,
+    "browser": false,
+    "background_service": false,
+    "accounts_or_config": false,
+    "shared_cache": false,
+    "implementation_tree_modified": false,
+    "committed": false,
+    "python_no_bytecode": true,
+    "frozen_tree_clean_before_and_after": true
+  },
+  "probe_source": "\"\"\"Six independent offline probes for frozen T745; production fixture only.\"\"\"\nimport asyncio\nfrom copy import deepcopy\nimport io\nimport json\nfrom pathlib import Path\nimport sys\nimport unittest\nfrom unittest.mock import patch\n\nFROZEN = Path(\"/Users/jun/.codex/worktrees/t745/lrmm-web\")\nsys.path[:0] = [str(FROZEN / \"tests/unit\"), str(FROZEN / \"gateway\")]\nimport test_pet_stat_session as production_fixture\nfrom test_owner_pet_session import delta, packet\nfrom protocol import crypt\n\nDETAILS = {}\nclass IndependentProbes(unittest.IsolatedAsyncioTestCase):\n    asyncSetUp = production_fixture.PetStatSessionTests.asyncSetUp\n    asyncTearDown = production_fixture.PetStatSessionTests.asyncTearDown\n    receive = production_fixture.PetStatSessionTests.receive\n    intent = production_fixture.PetStatSessionTests.intent\n    submit = production_fixture.PetStatSessionTests.submit\n    result = production_fixture.PetStatSessionTests.result\n    stat = production_fixture.PetStatSessionTests.stat\n    reduce = production_fixture.PetStatSessionTests.reduce\n    update = production_fixture.PetStatSessionTests.update\n    queued = production_fixture.PetStatSessionTests.queued\n    restart = production_fixture.PetStatSessionTests.restart\n\n    async def test_01_queued_natural_replies_do_not_cross_write_floor(self):\n        lock, task = await self.queued()\n        try:\n            await self.stat(slot=3, value=99)\n            await self.stat(slot=3, index=11, value=51)\n            await self.stat(slot=0, value=111)\n            await self.stat(value=self.obj['expected_pet']['hp'])\n            queued_seq = self.b.skill_rx_seq\n            self.assertEqual(self.result()['observed'], {'source': False, 'stat': False, 'value': None})\n            self.assertEqual(self.frames, [])\n        finally:\n            lock.release()\n        self.assertEqual((await task)['status'], 'pending')\n        self.assertEqual(self.b.inventory_intent._gateway_rx_floor, queued_seq)\n        await self.reduce()\n        self.assertEqual(self.result()['status'], 'pending')\n        await self.stat()\n        self.assertEqual(self.result()['status'], 'confirmed')\n        self.assertFalse(self.aborted)\n        self.assertEqual(len(self.frames), 1)\n        DETAILS['01'] = dict(write_floor=queued_seq, frames=1, status='confirmed', queued_ack=False)\n\n    async def test_02_successfully_applied_other_pet_cannot_be_relabelled(self):\n        await self.submit()\n        await self.reduce()\n        before = self.b.owner_pets\n        # Simulate a broken adapter relabelling an applied other-pet BD.\n        # The real OwnerPet dispatcher still applies the normal packet.\n        with patch.object(self.b, 'observe_pet_stat_owner'), patch.object(self.b, 'check_pet_stat_continuity'):\n            await self.stat(slot=0, value=111)\n        after = self.b.owner_pets\n        self.assertIsNot(before, after)\n        self.b.observe_pet_stat_owner(delta(active=2, value=111), before, after)\n        self.assertEqual(self.result()['status'], 'conflict')\n        self.assertFalse(self.result()['observed']['stat'])\n        self.assertTrue(self.aborted)\n        self.assertEqual(len(self.frames), 1)\n        DETAILS['02'] = dict(status='conflict', forged_target_ack=False, frames=1)\n\n    async def test_03_source_overconsumption_and_rollback_latch(self):\n        outcomes = []\n        for counts in ((1,), (2, 3)):\n            await self.restart()\n            await self.submit()\n            for count in counts:\n                await self.reduce(count=count)\n            self.assertEqual(self.result()['status'], 'conflict')\n            terminal = self.result()\n            await self.stat()\n            self.assertEqual(self.result(), terminal)\n            self.assertEqual(await self.submit(), terminal)\n            self.assertEqual(len(self.frames), 1)\n            self.assertTrue(self.aborted)\n            outcomes.append(dict(counts=list(counts), status='conflict', frames=1))\n        DETAILS['03'] = outcomes\n\n    async def test_04_full68_reentry_and_old_timer_preserve_history(self):\n        await self.submit()\n        await self.stat()\n        old_timer = self.timers.pop()\n        data = json.loads((FROZEN / 'tests/fixtures/transition-entry-fixture.json').read_text())\n        packets = [bytes.fromhex(raw) for raw in data['entry_packets']]\n        await self.receive(next(body for body in packets if body[0] == 0x68))\n        old = self.result()\n        self.assertEqual(old['status'], 'unconfirmed')\n        self.assertTrue(old['observed']['stat'])\n        self.assertFalse(old['observed']['source'])\n        for body in packets:\n            if body[0] == 0x67:\n                continue\n            if body[0] == 0x68:\n                await self.receive(packet(storage=0, slot=2))\n            await self.receive(body)\n        self.assertTrue(self.b.ready)\n        history = deepcopy(self.b.world['inventory_previous'])\n        self.assertEqual(history['operation'], old)\n        self.assertIsNone(self.b.world['inventory_operation'])\n        self.assertEqual(self.b.inventory_requests, {})\n        self.aborted = False\n        async def immediately(_):\n            pass\n        with patch('standalone.asyncio.sleep', immediately):\n            await old_timer\n        await self.stat()\n        await self.reduce()\n        with self.assertRaises(ValueError):\n            await self.submit(epoch=self.b.epoch)\n        self.assertEqual(self.b.world['inventory_previous'], history)\n        self.assertIsNone(self.b.world['inventory_operation'])\n        self.assertFalse(self.aborted)\n        payloads = [crypt(raw[3:], raw[2], self.b.client.zone.mix)[4:] for raw in self.frames]\n        self.assertEqual(sum(p.startswith(b'\\x84') for p in payloads), 1)\n        self.assertEqual(sum(p.startswith(b'\\x69') for p in payloads), 1)\n        DETAILS['04'] = dict(history_status='unconfirmed', old_timer_abort=False, use84=1, ready69=1)\n\n    async def test_05_queued_cancel_and_replaced_zone_never_write(self):\n        lock, task = await self.queued()\n        task.cancel()\n        try:\n            with self.assertRaises(asyncio.CancelledError):\n                await task\n        finally:\n            lock.release()\n        self.assertEqual(self.frames, [])\n        self.assertEqual(self.result()['status'], 'unconfirmed')\n        self.assertEqual((await self.submit())['status'], 'unconfirmed')\n        await self.restart()\n        lock, task = await self.queued()\n        old_zone = self.b.client.zone\n        self.b.client.zone = object()\n        self.b.check_pet_stat_continuity()\n        self.assertEqual(self.result()['status'], 'unconfirmed')\n        lock.release()\n        try:\n            with self.assertRaises(ValueError):\n                await task\n            self.assertEqual(self.frames, [])\n            self.assertFalse(self.aborted)\n        finally:\n            self.b.client.zone = old_zone\n        DETAILS['05'] = dict(cancel_frames=0, replaced_zone_frames=0, replacement_abort=False)\n\n    async def test_06_old_callback_wrong_actor_and_id_reentry(self):\n        await self.submit()\n        operation = self.b.inventory_intent\n        floor = operation._gateway_rx_floor\n        self.b.skill_rx_seq = floor\n        self.b.observe_pet_stat_inventory(18)\n        self.assertFalse(self.result()['observed']['source'])\n        before = self.b.owner_pets\n        await self.stat(slot=0, value=111)\n        after = self.b.owner_pets\n        saved_seq = self.b.skill_rx_seq\n        self.b.skill_rx_seq = floor\n        self.b.observe_pet_stat_owner(delta(active=2, value=112), before, after)\n        self.assertFalse(self.result()['observed']['stat'])\n        self.b.skill_rx_seq = saved_seq\n        self.b.observe_pet_stat_owner(delta(active=0, value=111), before, after)\n        await self.stat(slot=3, value=99)\n        await self.stat(index=11, value=112)\n        await self.reduce()\n        self.assertEqual(self.result()['status'], 'pending')\n        self.assertFalse(self.result()['observed']['stat'])\n        await self.stat()\n        terminal = self.result()\n        self.assertEqual(terminal['status'], 'confirmed')\n        self.assertEqual(await self.submit(), terminal)\n        with self.assertRaises(ValueError):\n            await self.submit(target=dict(self.obj['target'], slot=1))\n        duplicate = await self.submit()\n        duplicate['observed']['source'] = False\n        self.assertEqual(self.result(), terminal)\n        self.assertEqual(len(self.frames), 1)\n        self.assertFalse(self.aborted)\n        DETAILS['06'] = dict(status='confirmed', wrong_actor_ack=False, stale_ack=False, frames=1)\n\nstream = io.StringIO()\nsuite = unittest.defaultTestLoader.loadTestsFromTestCase(IndependentProbes)\nresult = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)\nprint(json.dumps(dict(tests_run=result.testsRun, successful=result.wasSuccessful(),\n                     failures=len(result.failures), errors=len(result.errors),\n                     skipped=len(result.skipped), details=DETAILS, log=stream.getvalue()),\n                 ensure_ascii=False, indent=2))\n",
+  "results": {
+    "tests_run": 6,
+    "successful": true,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsed_seconds": 0.151,
+    "details": {
+      "01": {
+        "write_floor": 14,
+        "frames": 1,
+        "status": "confirmed",
+        "queued_ack": false
+      },
+      "02": {
+        "status": "conflict",
+        "forged_target_ack": false,
+        "frames": 1
+      },
+      "03": [
+        {
+          "counts": [
+            1
+          ],
+          "status": "conflict",
+          "frames": 1
+        },
+        {
+          "counts": [
+            2,
+            3
+          ],
+          "status": "conflict",
+          "frames": 1
+        }
+      ],
+      "04": {
+        "history_status": "unconfirmed",
+        "old_timer_abort": false,
+        "use84": 1,
+        "ready69": 1
+      },
+      "05": {
+        "cancel_frames": 0,
+        "replaced_zone_frames": 0,
+        "replacement_abort": false
+      },
+      "06": {
+        "status": "confirmed",
+        "wrong_actor_ack": false,
+        "stale_ack": false,
+        "frames": 1
+      }
+    },
+    "log": "test_01_queued_natural_replies_do_not_cross_write_floor (__main__.IndependentProbes.test_01_queued_natural_replies_do_not_cross_write_floor) ... ok\ntest_02_successfully_applied_other_pet_cannot_be_relabelled (__main__.IndependentProbes.test_02_successfully_applied_other_pet_cannot_be_relabelled) ... ok\ntest_03_source_overconsumption_and_rollback_latch (__main__.IndependentProbes.test_03_source_overconsumption_and_rollback_latch) ... ok\ntest_04_full68_reentry_and_old_timer_preserve_history (__main__.IndependentProbes.test_04_full68_reentry_and_old_timer_preserve_history) ... ok\ntest_05_queued_cancel_and_replaced_zone_never_write (__main__.IndependentProbes.test_05_queued_cancel_and_replaced_zone_never_write) ... ok\ntest_06_old_callback_wrong_actor_and_id_reentry (__main__.IndependentProbes.test_06_old_callback_wrong_actor_and_id_reentry) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.151s\n\nOK\n"
+  },
+  "reproduce": "python3 -B - <<'PY'\nimport json\nfrom pathlib import Path\np = Path('/Users/jun/Repos/lrmm-web/docs/evidence/t748-pet-stat-independent.json')\nexec(compile(json.loads(p.read_text())['probe_source'], '<T748-independent-probes>', 'exec'))\nPY",
+  "unique_artifacts": [
+    "/Users/jun/Repos/lrmm-web/docs/tasks/T748-pet-stat-review.md",
+    "/Users/jun/Repos/lrmm-web/docs/evidence/t748-pet-stat-independent.json"
+  ],
+  "stopped": true
+}

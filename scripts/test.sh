@@ -14,6 +14,7 @@ node tests/js/test_avatar.js
 node tests/js/test_map_object_renderer.js
 node tests/js/test_inventory_ui.js
 node tests/js/test_stat_item_ui.js
+node tests/js/test_pet_stat_item_ui.js
 node tests/js/test_inventory_transfer_ui.js
 node tests/js/test_inventory_drag_ui.js
 node tests/js/test_equipment_ui.js

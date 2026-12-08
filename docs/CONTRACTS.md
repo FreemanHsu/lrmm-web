@@ -691,3 +691,9 @@ entity事件带完整当前entity/原generation与epoch，web先投影再交UI�
 
 ### T744背包拖放入口
 正常bag-grid native拖放仅生成既有move/transfer预览，源/目标完整八字段、epoch/stream/world/代际及一次性本地token绑定；drop从不发包。Shift普通3704→空槽仅网页拆分入口，数量明确输入；兼容堆合并与普通不同单件交换沿原有限协议。共享锁/全快照/换代/关闭/pagehide作废未发送选择，守卫只撤自己未发送预览，不取消已发送经济receipt。shared paint按Quickbar后InventoryDrag顺序；支持药品保留两种MIME，不让快捷栏取消非绑定物品拖动。点击/下拉/键盘入口保留，触屏原生drag尚未声称支持。
+
+## T745–T747 自有出战宠即时药品
+
+只开放T743证实的十个零延迟普通profile。POST /api/inventory/use-pet-stat使用epoch、request_id、source_slot、expected完整八字段、target{slot,generation,resource}、expected_pet{status,hp,mp,max_hp,max_mp}。slot只能当前自有出战0..2；服务器原84只含源槽和目标槽，不把客户端代际塞进协议。共享submit_economic锁内复核并只写一次；实际85精确减一与当前OwnerPet已应用BD对应属性双证才确认，完整快照/换代转未确认，不重发。满属性仍消费，HP0不自行等同死亡。
+
+正常背包显式选“给出战宠使用”，预览或未决回执持有共享操作权；取消只撤未发送预览，折叠已发送操作不撤销。HTTP成功不充当经济结果；恢复历史只读，不用新快照补旧ACK。源/宠/代际/完整属性变化使原预览失效。不同物品族、MP实际样本、拒绝与未决中断仍分列欠项。
