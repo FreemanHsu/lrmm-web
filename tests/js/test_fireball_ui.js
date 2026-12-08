@@ -43,9 +43,16 @@ test('only current kind4 with canonical id and generation is selectable',async()
  for(const id of [0,1023]){const s=state(),m=monster();m.id=id;m.key='4:'+id;s.world.entities={[m.key]:m};const y=setup(s);y.choose(m);assert.equal(y.ui.select(),true)}
 });
 test('owner authoritative static position, monster static cell and Chebyshev <=8 are required',async()=>{
- const edits=[x=>x.live.motion.delete(0),x=>x.live.motion.get(0).slot=1,x=>x.live.motion.get(0).generation=1,x=>x.live.motion.get(0).position_valid=false,x=>x.live.motion.get(0).position_requires_resync=true,x=>x.live.motion.get(0).target=[102,100],x=>x.live.motion.get(0).cell=[-1,100],x=>x.live.pending.add(1),x=>x.ui.world.entities['4:17'].target=[102,100],x=>x.ui.world.entities['4:17'].cell=[256,100],x=>delete x.ui.world.entities['4:17'].target,x=>Object.assign(x.ui.world.entities['4:17'],{cell:[109,109],target:[109,109]}),x=>x.ui.world.combat.target='4:17'];
+ const edits=[x=>x.live.motion.delete(0),x=>x.live.motion.get(0).slot=1,x=>x.live.motion.get(0).generation=1,x=>x.live.motion.get(0).position_valid=false,x=>x.live.motion.get(0).position_requires_resync=true,x=>x.live.motion.get(0).target=[102,100],x=>x.live.motion.get(0).cell=[-1,100],x=>x.live.pending.add(1),x=>x.ui.world.entities['4:17'].target=[102,100],x=>x.ui.world.entities['4:17'].cell=[256,100],x=>{delete x.ui.world.entities['4:17'].target;x.ui.world.entities['4:17'].deadline=123},x=>Object.assign(x.ui.world.entities['4:17'],{cell:[109,109],target:[109,109]}),x=>x.ui.world.combat.target='4:17'];
  for(const edit of edits){const x=setup();edit(x);assert.equal(x.ui.select(),false);await x.ui.confirm();assert.equal(x.calls.length,0)}
  const x=setup();Object.assign(x.ui.world.entities['4:17'],{cell:[108,108],target:[108,108]});assert.equal(x.ui.select(),true);
+});
+test('static6A/B monster lacks target/deadline; partial moving record fails closed',async()=>{
+ const s=state();delete s.world.entities['4:17'].target;const x=setup(s);assert.equal(x.ui.select(),true);x.ui.cancel();
+ x.ui.world.entities['4:17'].deadline=123;assert.equal(x.ui.select(),false);
+ delete x.ui.world.entities['4:17'].deadline;x.ui.world.entities['4:17'].target=undefined;assert.equal(x.ui.select(),false);
+ delete x.ui.world.entities['4:17'].target;delete x.live.motion.get(0).target;assert.equal(x.ui.select(),false,'owner still needs explicit current stationary motion');
+ assert.equal(x.calls.length,0);
 });
 test('shared gate is fail closed and busy getter never calls the gate',async()=>{
  const x=setup();delete x.view.fireballGate;assert.equal(x.ui.select(),false);x.view.fireballGate=()=>'';x.ui.select();x.view.fireballGate=()=>{throw Error('recursive busy')};assert.equal(x.ui.busy,true);

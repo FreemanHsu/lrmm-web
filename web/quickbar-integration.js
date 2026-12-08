@@ -26,7 +26,7 @@ class QuickbarIntegration {
   const result=[],skills=w.skills_snapshot_complete===true&&Array.isArray(w.skills)?w.skills:[];
   for(const row of skills){
    const profile=root.selfEvasionUI?.available().find(p=>p.skill===row.skill&&p.level===row.level);
-   if(!profile&&!(row.skill===6&&row.level===5))continue;
+   if(!profile&&!(row.skill===6&&row.level===5)&&!(row.skill===8&&row.level===5&&root.fireballUI?.capability?.skill===8))continue;
    result.push({kind:'skill',id:row.skill,caster:0,label:(root.SkillCatalog?.entries?.[row.skill]?.name||'技能 '+row.skill)+' · '+row.level+'级',available:row.level>0});
   }
   for(const p of w.consumable_capabilities?.profiles||[]){
@@ -37,7 +37,7 @@ class QuickbarIntegration {
  }
  gate(){
   if(!this.context().ready)return '请等待当前角色完整同步。';
-  if(root.petHealUI?.busy||root.selfEvasionUI?.busy||root.gameplay?.skillPanel?.selected)return '请先确认或取消当前技能选择。';
+  if(root.fireballUI?.busy||root.petHealUI?.busy||root.selfEvasionUI?.busy||root.gameplay?.skillPanel?.selected)return '请先确认或取消当前技能选择。';
   return this.v.selfEvasionGate?.()??'等待操作状态同步。';
  }
  activate(binding){
@@ -45,6 +45,11 @@ class QuickbarIntegration {
   if(!this.sources().some(s=>s.kind===binding.kind&&s.id===binding.id&&s.caster===binding.caster&&s.available))return {ok:false,message:'当前技能或物品不可用，请核对服务器状态。'};
   if(binding.kind==='skill'){
    const panel=root.gameplay.skillPanel;
+   if(binding.id===8){
+    panel.open(true);const ui=root.fireballUI,blocked=ui?.gate()??'等待火球术状态同步。';
+    if(blocked)return {ok:false,message:blocked};
+    return {ok:ui.select()===true,message:'已选择当前怪物施放火球术；请在技能面板确认或取消。'};
+   }
    if(binding.id===6){
     if(!root.SkillPanel.canCast(panel.world,panel.ready,panel.busy))return {ok:false,message:'当前不能选择治愈自己，请检查等级、MP和操作状态。'};
     panel.open(true);const selected=panel.selectSelf();

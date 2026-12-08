@@ -52,4 +52,14 @@ function fixture(){
  f.w.skills=[];f.adapter.paint();assert.equal(f.adapter.ui.clear.at(-1),null);
  f.view.live.ready=false;const n=f.adapter.ui.clear.length;f.adapter.paint();assert.equal(f.adapter.ui.clear.length,n,'incomplete/offline state cannot erase preferences');
 }
+{
+ const f=fixture(),binding={kind:'skill',id:8,caster:0};f.w.skills.push({skill:8,level:5});
+ assert.equal(f.adapter.sources().some(x=>x.id===8&&x.kind==='skill'),false);
+ const fire={busy:false,capability:{skill:8},gate:()=>'',select(){this.busy=true;f.calls.push(['fireballSelect']);return true}};f.window.fireballUI=fire;
+ assert.equal(f.adapter.activate(binding).ok,true);assert.deepEqual(f.calls,[['openSkill',true],['fireballSelect']]);
+ assert.equal(f.adapter.activate(binding).ok,false);assert.equal(f.calls.length,2);
+ fire.busy=false;fire.gate=()=> '请选择目标';f.calls.length=0;
+ assert.equal(f.adapter.activate(binding).ok,false);assert.deepEqual(f.calls,[['openSkill',true]]);
+ f.w.skills.find(x=>x.skill===8).level=4;assert.equal(f.adapter.sources().some(x=>x.id===8&&x.kind==='skill'),false);
+}
 console.log('Quickbar integration: guarded zero-POST skill/item selection, first same-ID stack, context change and bounded skill clearing passed');

@@ -74,3 +74,5 @@ web/*
 !web/pet-heal-ui.js
 
 !web/pet-heal-presentation.js
+
+!web/fireball-ui.js

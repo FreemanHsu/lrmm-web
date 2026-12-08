@@ -672,3 +672,5 @@ casterPose/cancelPose与targetPose(actor,generation,resource)/cancelTargetPose�
 共享skill_intent/请求表/锁/冷却，禁止第二pending。收据kind='fireball', skill8/level5, target原三个字段, expected:{mp,cost:65}, status pending/confirmed/rejected/unconfirmed/conflict, mp_observed/success_observed/death_observed三个bool；成功才有damage u16，另可有raw_result/epoch/started_ms/prior_session。只确认本pending匹配99(1)+相邻主人权威MP扣65，不需要怪物BD；6E死亡先到保留本代操作，移除/重入换代不能扣新对象。伤害投影只在当前受控99一次应用，重复收据/HTTP不扣血，远端9A暂不接。0/14及未知先保守unconfirmed并恢复不重发，2..8且尚无MP/成功观察才rejected；已见扣费或成功后又拒绝则conflict；9需恢复技能。不得把失败尾公开。skill_capture只有显式受信任当前8lv5上下文的成功99可保留伤害尾，其余继续清零；98仍不记录。
 
 T723拥有新fireball_intent.py、skill_cast.py的有限新codec、相应纯测试；T725拥有新fireball-ui.js/专项与自身任务。root独占client/standalone/skill_packet_capture/可信配置/world-player/gameplay-ui/index/公共UI锁与接线。T724后续拥有新fireball_session.py及独立测试。所有agent无联网/SQL/浏览器/共享cache权，仅独立工作树代码；集成后root独审真实正常操作及恢复。
+
+T724原生产parser补充：怪物6A/6B静止entry仅cell，无target/deadline；仅两字段同时缺失时可视静止。含target则必须合法且等cell；无target却有deadline不接受。主人仍要求完整显式cell==target及motion证明，不套此例外。UI/会话一致；不改原parser数据或推测移动完成。

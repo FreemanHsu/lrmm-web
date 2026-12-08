@@ -10,6 +10,8 @@ const identity=x=>({key:x.key,resource:x.resource,entry_generation:x.entry_gener
 const sameTarget=(a,b)=>!!a&&!!b&&['key','resource','entry_generation'].every(k=>a[k]===b[k]);
 const cell=x=>Array.isArray(x)&&x.length===2&&x.every(n=>int(n,255));
 const stationary=x=>cell(x?.cell)&&cell(x?.target)&&x.cell.every((n,i)=>n===x.target[i]);
+// Static 6A/6B entries carry cell only; moving 6C/78 carry target/deadline.
+const stationaryMonster=x=>stationary(x)||cell(x?.cell)&&!Object.hasOwn(x,'target')&&!Object.hasOwn(x,'deadline');
 const unresolved=op=>op&&!['confirmed','rejected'].includes(op.status);
 const labels={pending:'火球术已提交，等待服务器确认；发送后不能撤销。',confirmed:'服务器已确认火球术：主人 MP 扣费与施放成功回复均已观察。',rejected:'服务器拒绝了此次火球术，请核对状态后重新选择。',unconfirmed:'火球术结果未完整确认，请同步当前连接；不会自动重发。',conflict:'火球术结果存在差异，请同步当前连接；不会自动重发。'};
 const refusals={2:'主人 MP 不足。',3:'目标距离不满足要求。',4:'共享冷却尚未结束。',5:'关系或目标条件不满足。',6:'当前禁止施放。',7:'目标不可用。',8:'地图或射线条件不满足。',9:'技能不可用，需恢复技能状态。'};
@@ -53,7 +55,7 @@ class FireballUI {
   if(p.stats[11]<65)return '火球术需要主人 65 MP，当前 MP 不足。';
   if(!m||!int(m.hp)||m.hp===0||!int(m.max_hp)||m.hp>m.max_hp||m.status===1)return '请在地图或怪物列表选择当前存活的怪物。';
   const owner=this.v.live.motion?.get(0);
-  if(owner?.slot!==0||owner.generation!==0||owner.position_valid!==true||owner.position_requires_resync===true||!stationary(owner)||!stationary(m)||this.v.live.pending?.size)return '等待主人与目标怪物的权威静止位置。';
+  if(owner?.slot!==0||owner.generation!==0||owner.position_valid!==true||owner.position_requires_resync===true||!stationary(owner)||!stationaryMonster(m)||this.v.live.pending?.size)return '等待主人与目标怪物的权威静止位置。';
   if(Math.max(...owner.cell.map((n,i)=>Math.abs(n-m.cell[i])))>8)return '目标怪物距离超过 8 格；请正常移动后重新选择。';
   if(w.combat?.target)return '请先停止普通攻击，再选择火球术。';
   if(typeof this.v.fireballGate!=='function')return '等待操作状态同步。';

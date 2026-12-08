@@ -59,3 +59,5 @@ root 在 GameplayUI 目标选择、地图点选及目标清除后调用 `firebal
 首提交 `cc47d55` 后，root 对照 T723 发现：成功99之后再收到2..8会保留已证 success_observed/damage，更新 raw_result 并标 conflict；0/9/14同样保留历史证据，标 unconfirmed。首版 UI 要求任何 damage 都伴随当前 raw1，因而丢弃这类合法保守收据。本次仅允许 conflict/unconfirmed 在 success_observed=true、damage u16 且新 raw_result 为合法 u8 时保留该值；pending 和 confirmed 仍要求 raw1，confirmed 仍需 MP/成功双证。文案保持冲突或未完整确认，不将历史 damage 称为新结果成功，不改 HP/MP。
 
 新增 success→raw2/conflict、success→raw14/unconfirmed 两个专项，核对收据值保留、只读恢复一次、不重发、不扣 HP/MP、迟到 HTTP confirmed 不升级及保守文案。`node tests/js/test_fireball_ui.js` 共24项通过；语法及 diff 检查通过。没有扩大文件、接口或操作权限，无独有 var。
+
+root接线：正常I面板/共享操作门禁/完整sync/event/关闭取消及F1来源选择已接，Chrome01共11与02追加F1共12离线检查通过、无API/错误且hash稳定；root已目视桌面/移动截图。T724指出生产静止6A/6B怪物无target/deadline，root核entry.py后同步UI只接受该完整静止形状，主人严格motion不变，新增专项；正常浏览器03改用实际静止entry形状，12检查通过，140静态GET/0API，hash稳定。旧UI专项原将无target一律拒绝，新增静止规则后该假设失败；按真实6A/B结构改为无target却有deadline的非法移动片段，并另测合法静止、错误字段与主人不得套用。没有删除门禁断言。

@@ -1,0 +1,20 @@
+{
+  "baseline": "f65bbc9ec8dd96195ded30b25c5327af84cc174e",
+  "normal_UI": "12 Chrome static-only synthetic checks; exact source hashes in browser03",
+  "root_tests": "32 codec/intent;25UI including static entry;quickbar existing plus fireball gate",
+  "failed_test_explanation": "Old no-target fixture assumed moving record; actual parser static6A/B has no target/deadline. Product and fixture narrowed to actual shape; owner still explicit. Original failed log retained.",
+  "limits": [
+    "Session/API not integrated yet",
+    "No real skill, random result, recovery or Windows proof"
+  ],
+  "sha256": {
+    "web/world-player.js": "d19403cf0bf66740afc16b13d50ae0d2cb3aec37cc5f1f9b5be1aa8cdf29d9a9",
+    "web/gameplay-ui.js": "25e7be51a9ac55d9a6033ad6bc78108d6165f400a62b2bd83a0d564770449341",
+    "web/fireball-ui.js": "d04a1fb15124ca4ae0c170b2364ae12e180b994fe0dc1bceaef35536caa86645",
+    "web/index.html": "282f2286456961aa90ad2c3d87bd36a448a90bf5183d311aa38c6aa1ee0a50d3",
+    "web/quickbar-integration.js": "436774caad20a19f89c195d62871b8bba526f7c1141a10f1058ce4c28eb1bd9d",
+    "tests/js/test_fireball_ui.js": "5dd2f512e33f86f53738ae7755116b3362e1bba63fd96bf1425e698e584990b7",
+    "tests/js/test_quickbar_integration.js": "36c147abcf5e43e5c41b0902a45cc89909baa61345bf7e0e7b85fe6fb8884e07",
+    "tests/browser/test_fireball_offline.py": "31df80c7cde162232b9e49893b1147793d8b052708d19e0c176640714461293b"
+  }
+}
