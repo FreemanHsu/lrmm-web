@@ -23,7 +23,7 @@ class InventoryTransferUI {
   this.$('inventory-transfer-confirm').onclick=()=>this.confirm();
   this.$('inventory-transfer-cancel').onclick=()=>this.cancel();this.paint();
  }
- resetChoice(){this.source=null;this.target=null;this.sourceItem=null;this.targetItem=null;this.quantity='';this.choice=null}
+ resetChoice(){this.previewGuard=null;this.source=null;this.target=null;this.sourceItem=null;this.targetItem=null;this.quantity='';this.choice=null}
  context(){return {generation:this.generation,epoch:this.epoch,stream:this.stream,world:this.world}}
  current(c){return c.generation===this.generation&&c.epoch===this.v.live.epoch&&c.stream===this.v.live.generation&&c.world===this.world}
  sync(snapshot){
@@ -71,6 +71,7 @@ class InventoryTransferUI {
  }
  selectTarget(value){
   this.paint();if(!this.ready()||this.locked()||this.source===null)return;
+  this.previewGuard=null;
   this.target=null;this.targetItem=null;this.quantity='';this.choice=null;
   const index=this.readSlot(value);if(this.targetAllowed(index)){this.target=index;this.targetItem=copy(this.pocket[index]??null)}
   this.note='';if(swapPair(this.sourceItem,this.source,this.targetItem,this.target))this.setQuantity('1');else this.paint();
@@ -85,7 +86,13 @@ class InventoryTransferUI {
   }
   this.paint();
  }
- choiceValid(c){return !!c&&this.current(c)&&this.selectionValid()&&c.source_slot===this.source&&c.target_slot===this.target&&c.count===Number(this.quantity)&&same(c.expected_source,this.sourceItem)&&same(c.expected_target,this.targetItem)}
+ previewTransfer(source,target,expectedSource,expectedTarget,guard){
+  this.paint();if(typeof guard!=='function'||!guard()||!this.ready()||this.locked()||!sourceAllowed(expectedSource,source)||!same(expectedSource,this.pocket[source]??null)||!same(expectedTarget,this.pocket[target]??null))return false;
+  this.selectSource(source);this.selectTarget(target);
+  if(this.source!==source||this.target!==target)return false;
+  this.previewGuard=guard;this.paint();return this.previewGuard===guard;
+ }
+ choiceValid(c){return !!c&&(!this.previewGuard||this.previewGuard())&&this.current(c)&&this.selectionValid()&&c.source_slot===this.source&&c.target_slot===this.target&&c.count===Number(this.quantity)&&same(c.expected_source,this.sourceItem)&&same(c.expected_target,this.targetItem)}
  cancel(){this.resetChoice();this.note=this.locked()?'已关闭选择；已发送的请求不能撤销，仍等待权威结果。':'已取消选择，未发送转移请求。';this.paint()}
  validOperation(op){
   return !!op&&op.kind==='transfer'&&typeof op.request_id==='string'&&op.request_id.length>0&&STATES.includes(op.status)&&slot(op.source_slot)&&slot(op.target_slot)&&op.source_slot!==op.target_slot&&Number.isInteger(op.count)&&op.count>=1&&(op.mode==='swap'?op.count===1&&swapPair(op.item,op.source_slot,op.target_item,op.target_slot):ordinary(op.item,op.source_slot)&&(op.mode==='split'?op.target_item===null&&op.count<op.item.count:op.mode==='merge'&&ordinary(op.target_item,op.target_slot)&&op.count<=op.item.count&&op.target_item.count+op.count<=999));
@@ -158,6 +165,7 @@ class InventoryTransferUI {
   await this.settleFlight(token);
  }
  paint(){
+  if(this.previewGuard&&!this.previewGuard()){this.resetChoice();this.note='拖放预览已失效，请重新选择。'}
   if(this.source!==null&&(!same(this.sourceItem,this.pocket[this.source]??null)||(this.target!==null&&!this.selectionValid()))){this.resetChoice();if(!this.operationLocked(this.operation))this.note='源槽或目标槽已变化，请重新选择并输入数量。'}
   if(this.choice&&!this.choiceValid(this.choice))this.choice=null;
   const ready=this.ready(),locked=this.locked(),$=this.$;

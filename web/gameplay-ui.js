@@ -21,8 +21,8 @@ class GameplayUI {
   document.getElementById('drop-list').onchange=e=>this.selectDrop(e.target.value);
   document.getElementById('drop-cancel').onclick=()=>{this.generation++;this.selectedDrop=null;this.selectedDropSnapshot=null;this.note(['pending','conflict','unconfirmed'].includes(this.world?.inventory_operation?.status)?'已离开选择；已发送的请求仍等待服务器确认，不能撤销。':'已取消选择与自动接近；未发送新的拾取请求。');this.paint()};
   document.getElementById('inventory-use-hp').onclick=()=>this.run(()=>this.useStat());
-  document.getElementById('inventory-move').onclick=()=>this.run(()=>this.moveInventory());
-  document.getElementById('inventory-cancel').onclick=()=>{this.inventorySelection=null;this.inventoryDestination=null;this.inventoryNote('已取消选择；未发送移动请求。');this.paint()};
+  document.getElementById('inventory-move').onclick=()=>this.confirmInventoryMove();
+  document.getElementById('inventory-cancel').onclick=()=>{this.cancelInventoryPreview();this.inventoryNote('已取消选择；未发送移动请求。');this.paint()};
   document.getElementById('bag-grid').onclick=e=>{const cell=e.target.closest('[data-slot]');if(cell)this.selectInventory(Number(cell.dataset.slot))};
   this.paint();
  }
@@ -186,9 +186,22 @@ class GameplayUI {
   }
  }
  inventoryNote(message){document.getElementById('inventory-status').textContent=message}
+ cancelInventoryPreview(){this.inventoryMoveGuard=null;this.inventorySelection=null;this.inventoryDestination=null}
+ previewInventoryMove(source,target,expected,guard){
+  if(typeof guard!=='function'||!guard()||!Number.isInteger(source)||source<0||source>=80||!Number.isInteger(target)||target<0||target>=80||source===target)return false;
+  const item=this.world?.inventory?.pocket?.[source];
+  if(!item||!expected||Object.keys(item).length!==Object.keys(expected).length||!Object.keys(item).every(k=>item[k]===expected[k])||this.world.inventory.pocket[target])return false;
+  this.inventorySelection={source_slot:source,expected:JSON.parse(JSON.stringify(expected))};this.inventoryDestination=target;this.inventoryMoveGuard=guard;
+  this.inventoryNote(`整堆从槽 ${source} 移至 ${target}，点击“移动整堆”发送。`);this.paint();return this.inventoryMoveGuard===guard;
+ }
+ confirmInventoryMove(){
+  // Consume a valid unsent preview before run() takes this UI's local lock.
+  if(this.inventoryMoveGuard&&!this.inventoryMoveGuard()){this.cancelInventoryPreview();this.inventoryNote('拖放预览已失效，请重新选择。');this.paint();return}
+  this.inventoryMoveGuard=null;return this.run(()=>this.moveInventory());
+ }
  selectInventory(slot){
   if(!this.world||!this.v.live.ready||this.busy||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.fireballUI?.busy||window.monsterStunUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world.skill_operation?.status==='pending')||this.world.inventory_operation?.status==='pending')return;
-  const item=this.world.inventory.pocket[slot];
+  this.inventoryMoveGuard=null;const item=this.world.inventory.pocket[slot];
   if(item){this.inventorySelection={source_slot:slot,expected:JSON.parse(JSON.stringify(item))};this.inventoryDestination=null;this.inventoryNote(`已选择槽 ${slot} 的 ${this.itemName(item)} × ${item.count}；可选择空槽移动${this.consumableSelection()?`，或使用1件回复角色${this.consumableSelection().profile.stat.toUpperCase()}，加${this.consumableSelection().profile.amount}并受上限限制（满值仍消耗）`:''}。`)}
   else if(this.inventorySelection){this.inventoryDestination=slot;this.inventoryNote(`整堆从槽 ${this.inventorySelection.source_slot} 移至 ${slot}，点击“移动整堆”发送。`)}
   this.paint();
@@ -238,6 +251,8 @@ class GameplayUI {
   if(result.status==='pending'&&!(this.world?.inventory_operation?.request_id===result.request_id&&this.world.inventory_operation.status!=='pending'))this.inventoryNote('药水请求已发送，等待服务器生命值和数量确认。');
  }
  async moveInventory(){
+  if(this.inventoryMoveGuard&&!this.inventoryMoveGuard()){this.cancelInventoryPreview();throw Error('拖放预览已失效，请重新选择')}
+  this.inventoryMoveGuard=null;
   const selection=this.inventorySelection,target=this.inventoryDestination;
   if(!selection||target===null)throw Error('请选择物品和目标空槽');
   const epoch=this.v.live.epoch,generation=this.generation;
@@ -247,6 +262,7 @@ class GameplayUI {
   if(result.status==='pending'&&!(this.world?.inventory_operation?.request_id===result.request_id&&this.world.inventory_operation.status!=='pending'))this.inventoryNote('请求已发送，等待服务器确认；物品尚未在页面移动。');
  }
  paint(){
+  if(this.inventoryMoveGuard&&(!this.inventorySelection||!this.inventoryMoveGuard())){this.cancelInventoryPreview();this.inventoryNote('拖放预览已失效，请重新选择。')}
   const $=id=>document.getElementById(id),w=this.world,ready=!!w&&this.v.live.ready,actionBusy=this.busy||(window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.fireballUI?.busy||window.monsterStunUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||window.inventoryTransferUI?.locked()||w?.skill_operation?.status==='pending';
   this.skillPanel?.paint(w,ready,actionBusy);
   const gold=$('gold-balance');if(gold)gold.textContent=ready&&Number.isInteger(w.player.gold)&&w.player.gold>=0&&w.player.gold<=0xffffffff?`金币 ${w.player.gold.toLocaleString('zh-CN')} GP`:'金币等待服务器同步';
