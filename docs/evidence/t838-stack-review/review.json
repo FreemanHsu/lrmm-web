@@ -1,0 +1,74 @@
+{
+  "status": "passed_finite_offline_review",
+  "source_commit": "2e7300c80eed0de73be0a2ad933bb6d093cb984b",
+  "source_hashes_checked": 236,
+  "source_drift": [],
+  "artifacts_sha256": {
+    "merge_confirmed.png": "d2a71893cf236f048386f0a0173c07ae6c4a9a169bd99678c24cc7edefb4fd8e",
+    "merge_preview.png": "ecebff041e1089629020eb2f351a7710b8aea3043f138b398fa35572c24ced8f",
+    "packets.ndjson": "1f5bacd4ea7fbea6dfea6b98c0f90ae15a246660df4d9ba374725ac489d672a3",
+    "recovered.png": "880fb15b453f03ba2035f4976b32d5a61f26d7f1fa37f551af4e043f06d85b53",
+    "relogged.png": "9ade1f81bd6feaec81db573f2c870153b4d26a4cfa2fc4739a88b389a36124c3",
+    "report.json": "3939044055d8bd275f5058ab9fb5077d6dd4a99ace7487d8815c7235279d5630",
+    "split_confirmed.png": "8d95da696e99ea45a78e95d0a40ded45a135a32356782313b34a7114343ac03d",
+    "split_preview.png": "5101e379ed4ec3f26cf7abe3fedfbfb3108959dedcf4b6aba65e597a5f5772b8"
+  },
+  "raw_rows": 52,
+  "actual85_hex": [
+    "8512013f0102000000000000000000",
+    "854f013f0101000000000000000000",
+    "854f00",
+    "8512013f0103000000000000000000"
+  ],
+  "http_requests": 9,
+  "unique_transfer_requests": 2,
+  "asset_states_exact": [
+    "fresh_entry",
+    "split_cancel",
+    "before_split",
+    "split_result",
+    "split_confirmed",
+    "merge_cancel",
+    "before_merge",
+    "merge_result",
+    "merge_confirmed",
+    "recovered",
+    "relogged",
+    "final_assets"
+  ],
+  "baseline": {
+    "pocket_slots": 19,
+    "pets": 6,
+    "gold": 771212
+  },
+  "entries": {
+    "446": {
+      "inventory68_equal": true,
+      "zone_writes": {
+        "zone:send:100": 1,
+        "zone:send:105": 1
+      }
+    },
+    "447": {
+      "inventory68_equal": true,
+      "zone_writes": {
+        "zone:send:100": 1,
+        "zone:send:105": 1
+      }
+    },
+    "449": {
+      "inventory68_equal": true,
+      "zone_writes": {
+        "zone:send:100": 1,
+        "zone:send:105": 1
+      }
+    }
+  },
+  "final_offline_epoch": 450,
+  "limits": [
+    "No live/SQL/serial verification",
+    "83 count comes from saved gateway packet_counts; capture is receive-only",
+    "Cancel zero POST supported by reviewed guarded runner and fixed request ledger, not independent HTTP timestamps",
+    "Representative319 completed roundtrip only; no pending cut/refusal/13 separate items/Windows"
+  ]
+}

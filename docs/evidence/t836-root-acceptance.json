@@ -1,0 +1,51 @@
+{
+  "status": "accepted_bounded_representative",
+  "source_commit": "2e7300c80eed0de73be0a2ad933bb6d093cb984b",
+  "actual": "docs/evidence/t836-stack-family-actual01",
+  "independent": "docs/evidence/t838-stack-review/review.json",
+  "root_replayed": true,
+  "root_viewed": "merge_confirmed.png",
+  "offline": {
+    "python": 73,
+    "transfer_ui_groups": 49,
+    "drag_groups": 19,
+    "chrome_checks": 65
+  },
+  "observed": {
+    "raw_packets": 52,
+    "actual_slot85": 4,
+    "http_requests": 9,
+    "transfer_writes83": 2,
+    "full_asset_states": 12,
+    "recovered_epoch": 447,
+    "relogin_epoch": 449,
+    "final_offline_epoch": 450
+  },
+  "assets": {
+    "character": "1707120702",
+    "map": "057",
+    "cell": [
+      141,
+      48
+    ],
+    "gold": 771212,
+    "pocket_slots": 19,
+    "pets": 6,
+    "source18_item": 319,
+    "source18_count": 3,
+    "target79": null,
+    "non_target_assets_unchanged": true
+  },
+  "scope": "13 exact configured ordinary stacks implemented; actual319 split1/merge1, normal cancel, completed recovery/relogin accepted",
+  "limits": [
+    "Other12 items not individually live-tested",
+    "No new SQL/serial proof; full entry68 and visible assets checked",
+    "Pending cuts/refusal/full-target original swap/Windows remain debts",
+    "83 evidenced by gateway counts and reviewed intents; raw archive receive-only"
+  ],
+  "cleanup": "docs/evidence/t833-milestone-cleanup.json",
+  "next": [
+    "T839 original visible town NPC686/269 assets",
+    "T840 skill3/7 existing mechanism scope; next actual flow reuse"
+  ]
+}
