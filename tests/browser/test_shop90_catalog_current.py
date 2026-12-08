@@ -108,6 +108,15 @@ def compare_assets(reference,value,*,initial=False):
     # Recovery cell comes solely from the new 66; old save coordinates are unknown.
     for w in (a,b):
         for k in ('entity_id','cell'): w['player'].pop(k,None)
+    # T619 names existing original67 growth bytes; only normalize validated
+    # comparison copies, preserving every prior full-asset field.
+    for w in (a,b):
+        for row in w['pets'].values():
+            raw=bytes.fromhex(row['record_hex'])
+            expected={k:str(int.from_bytes(raw[o:o+8],'little')) for k,o in
+                (('experience',37),('base_experience',45),('next_experience',53))}
+            if not any(k in row for k in expected):row.update(expected)
+            require(all(row.get(k)==v for k,v in expected.items()),'Pet growth fields differ from raw67')
     require(a==b,'Complete protected assets changed')
 
 

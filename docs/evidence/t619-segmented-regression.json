@@ -1,0 +1,154 @@
+{
+  "source_commit": "94e9248bc9156894b0e2bca12522b04985b0caba",
+  "validation": "segmented_after_historical_helper_fixes",
+  "whole_default_exit_zero": false,
+  "resource_skips": 0,
+  "failed_runs": [
+    {
+      "tests": 5046,
+      "failures": 25,
+      "errors": 338
+    },
+    {
+      "tests": 5065,
+      "failures": 60
+    }
+  ],
+  "final_targeted": {
+    "tests": 76,
+    "seconds": 7.602,
+    "passed": true
+  },
+  "default_remaining_stages_passed": true,
+  "logs": {
+    "var/t619-default-regression.log": {
+      "sha256": "9d80138a9a796e8e3a2d6056226f017f8804b54e8a435f4d699452b9ebd0487f",
+      "bytes": 1434740,
+      "result_excerpt": [
+        "test_real_policy_validation_cannot_be_bypassed_by_sending_ascii (test_character_creation_intent.CreationIntentTests.test_real_policy_validation_cannot_be_bypassed_by_sending_ascii) ... ok",
+        "test_partial_must_be_real_passed_stable_offline (test_inventory_transfer_merge_plan.PrerequisiteTests.test_partial_must_be_real_passed_stable_offline) ... ok",
+        "test_root_reviewed_actual01_continuation_is_separate_from_passed_route (test_natural_leaf_live_driver.NaturalLeafTests.test_root_reviewed_actual01_continuation_is_separate_from_passed_route) ... FAIL",
+        "test_fresh_start_and_permanent_journal_validation_are_not_bypassed (test_pet_pocket_move_live_harness.HarnessTests.test_fresh_start_and_permanent_journal_validation_are_not_bypassed) ... ok",
+        "test_business_send_during_cleanup_cannot_keep_passed (test_skill_allocation_recovery_driver.FinalBudgetTests.test_business_send_during_cleanup_cannot_keep_passed) ... ok",
+        "test_status_and_completion_flags_cannot_fake_passed (test_storage_gold_save_driver.BaselineTests.test_status_and_completion_flags_cannot_fake_passed) ... ok",
+        "test_status_and_completion_flags_cannot_fake_passed (test_storage_stack_save_driver.BaselineTests.test_status_and_completion_flags_cannot_fake_passed) ... ok",
+        "test_t113_t120_serial_overlap_observed_and_count_mismatch_not_passed (test_storage_stack_save_driver.DriverTests.test_t113_t120_serial_overlap_observed_and_count_mismatch_not_passed) ... ok",
+        "ERROR: test_allocation_exact_level_sp_and_unique_receipts (test_first_skill_live_driver.FirstSkillDriverTests.test_allocation_exact_level_sp_and_unique_receipts)",
+        "ERROR: test_allocation_guard_only_after_confirmed_learning_and_cancel (test_first_skill_live_driver.FirstSkillDriverTests.test_allocation_guard_only_after_confirmed_learning_and_cancel)",
+        "ERROR: test_failure_cleanup_uses_independent_budget_and_no_second_business (test_first_skill_live_driver.FirstSkillDriverTests.test_failure_cleanup_uses_independent_budget_and_no_second_business)",
+        "ERROR: test_guard_single_learning_exact_body_cancel_and_unknown_block (test_first_skill_live_driver.FirstSkillDriverTests.test_guard_single_learning_exact_body_cancel_and_unknown_block)",
+        "ERROR: test_inflight_only_known_partial_transition_and_no_growth (test_first_skill_live_driver.FirstSkillDriverTests.test_inflight_only_known_partial_transition_and_no_growth)",
+        "ERROR: test_learning_requires_real_three_receipts_and_matching_a7 (test_first_skill_live_driver.FirstSkillDriverTests.test_learning_requires_real_three_receipts_and_matching_a7)",
+        "ERROR: test_packet_budget_allows_only_original_menu_and48 (test_first_skill_live_driver.FirstSkillDriverTests.test_packet_budget_allows_only_original_menu_and48)",
+        "ERROR: test_prior_only_full_success_run_and_pinned_sha (test_first_skill_live_driver.FirstSkillDriverTests.test_prior_only_full_success_run_and_pinned_sha)",
+        "ERROR: test_saved_assets_compare_real_pet_fields_and_growth (test_first_skill_live_driver.FirstSkillDriverTests.test_saved_assets_compare_real_pet_fields_and_growth)",
+        "ERROR: test_unknown_partial_state_is_saved_before_validation (test_first_skill_live_driver.FirstSkillDriverTests.test_unknown_partial_state_is_saved_before_validation)",
+        "ERROR: test_actual_pinned_final_shape (test_self_evasion_live_driver.EvasionDriverTests.test_actual_pinned_final_shape)",
+        "ERROR: test_cleanup_failure_preserves_original_error_and_demands_root (test_self_evasion_live_driver.EvasionDriverTests.test_cleanup_failure_preserves_original_error_and_demands_root)",
+        "ERROR: test_failure_cleanup_and_final_budget_are_independent (test_self_evasion_live_driver.EvasionDriverTests.test_failure_cleanup_and_final_budget_are_independent)",
+        "ERROR: test_guard_exact_cast_and_double_click (test_self_evasion_live_driver.EvasionDriverTests.test_guard_exact_cast_and_double_click)",
+        "ERROR: test_guard_rejects_changed_preview_or_cancel_missing (test_self_evasion_live_driver.EvasionDriverTests.test_guard_rejects_changed_preview_or_cancel_missing)",
+        "ERROR: test_guard_stops_business_after_error_source_drift_or_refresh (test_self_evasion_live_driver.EvasionDriverTests.test_guard_stops_business_after_error_source_drift_or_refresh)",
+        "...",
+        "FAIL: test_target_identity_and_real_distance_not_config_hint (test_shop90_catalog_current_driver.DriverTests.test_target_identity_and_real_distance_not_config_hint)",
+        "FAIL: test_unknown_or_auth_raw_not_recorded_and_asset_mutation_stops (test_shop90_catalog_current_driver.DriverTests.test_unknown_or_auth_raw_not_recorded_and_asset_mutation_stops)",
+        "FAIL: test_zero_economics_even_direct_guarded_send (test_shop90_catalog_current_driver.DriverTests.test_zero_economics_even_direct_guarded_send)",
+        "FAIL: test_historical_functional_compare_preserves_original_raw (test_shop_sale_live_driver.DriverTests.test_historical_functional_compare_preserves_original_raw)",
+        "FAIL: test_functional_comparison_keeps_raw_and_gp275 (test_shop_sale_reentry_driver.DriverTests.test_functional_comparison_keeps_raw_and_gp275)",
+        "FAIL: test_legacy_bytes_are_unchanged (test_starter_reward_character.CharacterBaselineTests.test_legacy_bytes_are_unchanged)",
+        "Ran 5046 tests in 171.040s",
+        "FAILED (failures=25, errors=338)"
+      ]
+    },
+    "var/t619-default-regression-fixed.log": {
+      "sha256": "0edda2b7ea2972d5dabe8690e4d306dd7136e124a3b607eeba98801f986e40f3",
+      "bytes": 987132,
+      "result_excerpt": [
+        "test_real_policy_validation_cannot_be_bypassed_by_sending_ascii (test_character_creation_intent.CreationIntentTests.test_real_policy_validation_cannot_be_bypassed_by_sending_ascii) ... ok",
+        "test_partial_must_be_real_passed_stable_offline (test_inventory_transfer_merge_plan.PrerequisiteTests.test_partial_must_be_real_passed_stable_offline) ... ok",
+        "test_root_reviewed_actual01_continuation_is_separate_from_passed_route (test_natural_leaf_live_driver.NaturalLeafTests.test_root_reviewed_actual01_continuation_is_separate_from_passed_route) ... ok",
+        "test_fresh_start_and_permanent_journal_validation_are_not_bypassed (test_pet_pocket_move_live_harness.HarnessTests.test_fresh_start_and_permanent_journal_validation_are_not_bypassed) ... ok",
+        "test_business_send_during_cleanup_cannot_keep_passed (test_skill_allocation_recovery_driver.FinalBudgetTests.test_business_send_during_cleanup_cannot_keep_passed) ... ok",
+        "test_status_and_completion_flags_cannot_fake_passed (test_storage_gold_save_driver.BaselineTests.test_status_and_completion_flags_cannot_fake_passed) ... ok",
+        "test_status_and_completion_flags_cannot_fake_passed (test_storage_stack_save_driver.BaselineTests.test_status_and_completion_flags_cannot_fake_passed) ... ok",
+        "test_t113_t120_serial_overlap_observed_and_count_mismatch_not_passed (test_storage_stack_save_driver.DriverTests.test_t113_t120_serial_overlap_observed_and_count_mismatch_not_passed) ... ok",
+        "FAIL: test_actual_production_catalog_raw_order_tax_duplicate_rows_and_close (test_shop90_catalog_current_driver.DriverTests.test_actual_production_catalog_raw_order_tax_duplicate_rows_and_close)",
+        "FAIL: test_budget_and_normal_cleanup (test_shop90_catalog_current_driver.DriverTests.test_budget_and_normal_cleanup)",
+        "FAIL: test_checkpoint_failure_stops_and_incomplete_cleanup_fails (test_shop90_catalog_current_driver.DriverTests.test_checkpoint_failure_stops_and_incomplete_cleanup_fails)",
+        "FAIL: test_duplicate_catalog_and_raw_projection_mismatch_fail (test_shop90_catalog_current_driver.DriverTests.test_duplicate_catalog_and_raw_projection_mismatch_fail)",
+        "FAIL: test_estimated_arrival_never_opens_and_refresh_needs_matching75 (test_shop90_catalog_current_driver.DriverTests.test_estimated_arrival_never_opens_and_refresh_needs_matching75)",
+        "FAIL: test_failed_actual_trajectory_replans_forward_without_claiming_arrival (test_shop90_catalog_current_driver.DriverTests.test_failed_actual_trajectory_replans_forward_without_claiming_arrival)",
+        "FAIL: test_fresh_entry_position_can_differ_but_assets_cannot (test_shop90_catalog_current_driver.DriverTests.test_fresh_entry_position_can_differ_but_assets_cannot)",
+        "FAIL: test_identity_epoch_pet_raw_gold_drift_fail (test_shop90_catalog_current_driver.DriverTests.test_identity_epoch_pet_raw_gold_drift_fail)",
+        "FAIL: test_missing75_timeout_keeps_request_and_phase_reason_without_reentry (test_shop90_catalog_current_driver.DriverTests.test_missing75_timeout_keeps_request_and_phase_reason_without_reentry)",
+        "FAIL: test_move_real75_feedback_and_raw_not_local_target (test_shop90_catalog_current_driver.DriverTests.test_move_real75_feedback_and_raw_not_local_target)",
+        "FAIL: test_no_uncontrolled_reentry_or_transition (test_shop90_catalog_current_driver.DriverTests.test_no_uncontrolled_reentry_or_transition)",
+        "FAIL: test_old_uuid_bounds_and_move_budget_stop_before_write (test_shop90_catalog_current_driver.DriverTests.test_old_uuid_bounds_and_move_budget_stop_before_write)",
+        "FAIL: test_plan_uses_current_flags_and_bounded_hint_without_injecting_entity (test_shop90_catalog_current_driver.DriverTests.test_plan_uses_current_flags_and_bounded_hint_without_injecting_entity)",
+        "FAIL: test_single_catalog_consumed_before_await_and_no_repeat (test_shop90_catalog_current_driver.DriverTests.test_single_catalog_consumed_before_await_and_no_repeat)",
+        "FAIL: test_target_identity_and_real_distance_not_config_hint (test_shop90_catalog_current_driver.DriverTests.test_target_identity_and_real_distance_not_config_hint)",
+        "FAIL: test_unknown_or_auth_raw_not_recorded_and_asset_mutation_stops (test_shop90_catalog_current_driver.DriverTests.test_unknown_or_auth_raw_not_recorded_and_asset_mutation_stops)",
+        "...",
+        "FAIL: test_refusal_stops_no_replay (test_storage_pet_withdraw_recovery_driver.BoundaryTests.test_refusal_stops_no_replay)",
+        "FAIL: test_source_F80700_first_stops (test_storage_pet_withdraw_recovery_driver.BoundaryTests.test_source_F80700_first_stops)",
+        "FAIL: test_stale_sequence_cannot_supply_cut (test_storage_pet_withdraw_recovery_driver.BoundaryTests.test_stale_sequence_cannot_supply_cut)",
+        "FAIL: test_unique_current_detail_required (test_storage_pet_withdraw_recovery_driver.BoundaryTests.test_unique_current_detail_required)",
+        "FAIL: test_write_lock_full_assets_revalidation (test_storage_pet_withdraw_recovery_driver.BoundaryTests.test_write_lock_full_assets_revalidation)",
+        "FAIL: test_write_lock_source_revalidation (test_storage_pet_withdraw_recovery_driver.BoundaryTests.test_write_lock_source_revalidation)",
+        "Ran 5065 tests in 177.922s",
+        "FAILED (failures=60)"
+      ]
+    },
+    "var/t619-final-helper-regression.log": {
+      "sha256": "2db02baf59aa215ff68ca1cb2a1aaca9dbe5b7a93434da5a7d3bf32012a5b6be",
+      "bytes": 7059,
+      "result_excerpt": [
+        "Ran 76 tests in 7.602s",
+        "OK"
+      ]
+    },
+    "var/t619-default-tail.log": {
+      "sha256": "5dbcb0d5d93bff257c1770833f93e7a3dde19fad6dd7b9e2add050f9abb10821",
+      "bytes": 60379,
+      "result_excerpt": [
+        "Owner pet transport: sparse snapshot, stats, removal/reuse, atomic malformed rejection, epoch/generation/revision isolation, legacy and close passed",
+        "Browser session: unchanged-pet ACK exclusion, disconnect freeze, epoch isolation, entry clock, SSE hydration races and snapshot retry passed",
+        "PASS no exact marker means zero API requests and zero SSE",
+        "PASS same-tab marker restores state with GET and one stream; repeated calls are idempotent",
+        "PASS connect marks only after standalone config and immediately before login",
+        "PASS hard reload after unknown login result reads state and never logs in again",
+        "PASS rejected login also remains read-only recoverable until authoritative offline",
+        "PASS explicit standalone attach creates marker, close and refresh retain it",
+        "PASS legacy connect and attach never create marker",
+        "PASS a separate tab store does not inherit intent and contains no identity or assets",
+        "PASS successful current logout and character cancel clear marker",
+        "PASS unknown or rejected logout retains marker; a new page only reads current state",
+        "PASS late logout success or failure cannot clear a newer connection marker",
+        "PASS late config cannot create marker or open obsolete stream",
+        "PASS stale generation, invalid stream and old epoch offline snapshots preserve current marker",
+        "PASS a late state GET from an old stream cannot clear new marker",
+        "PASS transitional snapshots and connection error keep intent until explicit offline snapshot",
+        "PASS config failure retains intent without retry; manual attach can recover",
+        "PASS missing or throwing sessionStorage safely skips startup; manual login and sync still work",
+        "PASS startup does not supersede manual action; stale startup resolution is false",
+        "Hard reload resume: 18 offline regressions passed",
+        "PASS current ACK notifies after pending removal; old epoch/generation/revision and closed connection do not notify. Synthetic only.",
+        "PASS CommonJS and browser exports need only the supplied ownerDocument",
+        "PASS three actual slots, safe names, empty slot and no default selection",
+        "...",
+        "entity resource namespaces: NPC/monster collision, unknown player kind, explicit pack and legacy pets passed",
+        "T617 attack member UI: 40 scenarios passed",
+        "Pet growth UI: exact u64 strings, current level, literal name, unknown and cleared state passed",
+        "owner pet presentation: dynamic sparse actors, preserved motion, cleanup, stale updates and awaited attacks passed",
+        "owner move transport: explicit sparse generations, variant membership, local rejection and legacy passed",
+        "T040 CoreIconRenderer: real six-resource mappings, variants/record91, RGB555/565 pixels and alpha, native geometry, placement, bounded cache, fresh random draws, immutable sources and failed/stale loads passed",
+        "Effect: exact RGB565 vectors, skipped pixels, black writes, shared logical clock and persistent pose passed",
+        "Native catch-up: integer ratio, cap, shared clock adjustment, no teleport, UINT32 wrap passed"
+      ]
+    }
+  },
+  "helper_fingerprints": {
+    "tests/browser/test_shop90_catalog_current.py": "c8c46ddcf6dfa223c9f07663a0ff62af70f67946d4942949c15dccdb4220ac61",
+    "tools/check_storage_pet_live.py": "2dae16be834f9e4fd34b5776ded5c36fb633c6b57158e24ebd4e205e6ae2c5d5"
+  }
+}

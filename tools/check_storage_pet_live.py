@@ -136,6 +136,10 @@ def pet_continuity(before,after):
         if 'origin' in row:
             require(digest(row['origin'])==digest(dict(record_hex=row['record_hex'],raw_hash=sha,storage=row['storage'],slot=row['slot'])),
                 'Pet origin must retain its actual complete raw')
+        growth={k:str(int.from_bytes(raw[o:o+8],'little')) for k,o in
+            (('experience',37),('base_experience',45),('next_experience',53))}
+        if not any(k in row for k in growth):row.update(growth)
+        require(all(row.get(k)==v for k,v in growth.items()),'Pet growth fields differ from actual120B')
         for key in ('generation','projection_revision','provenance','origin','record_hex','raw_hash'):row.pop(key,None)
     require(digest(a)==digest(b),'Target/historical pet business fields changed')
     return comparison
