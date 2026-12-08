@@ -161,6 +161,7 @@ class Probe(old.Probe):
     def __init__(self,output=None,checkpoint=None):
         self.audit_events=[]; self.raw=[]; self.plan=None; self.check_frozen=lambda:None
         self.payment_sends=0; self.payment_attempted=False
+        self.guard_approved=0; self.write_evidence=None; self.send_trace_timing=[]
         super().__init__(output,checkpoint)
     def emit(self,kind,**data):
         self.serial+=1
@@ -197,15 +198,36 @@ class Probe(old.Probe):
         assets({k:deepcopy(self.plan['world'][k]) for k in live.FIELDS},self.state())
         require(digest(obj) == digest(payment_body(self.state(),obj['request_id'])),'Full current payment preimage required')
         self.check_frozen(); self.payment_attempted=True
-        return await old.StandaloneBridge.revive_one_pet(self,obj)
+        owned_client=self.client; original=owned_client.send_guarded
+        async def guarded_send(payload,guard):
+            # Preserve GameClient -> Connection lock -> production guard -> writer.write.
+            # The marker is guard approval, NOT a raw write/drain completion capture.
+            def approved():
+                require(self.guard_approved == 0 and self.current(),'No second or stale payment write guard')
+                accepted=guard()
+                if accepted:
+                    require(self.bound_operation['write_started'] is True
+                        and bytes(payload) == self.bound_operation['pure'].payload,'Actual production payload/guard required')
+                    self.guard_approved=1
+                    self.write_evidence=dict(epoch=self.epoch,payload_hex=bytes(payload).hex(),
+                        evidence='actual send_guarded payload plus production guard approval; not raw wire capture',
+                        rx_sequence=self.skill_rx_seq)
+                return accepted
+            return await original(payload,approved)
+        owned_client.send_guarded=guarded_send
+        try: return await old.StandaloneBridge.revive_one_pet(self,obj)
+        finally:
+            if owned_client.send_guarded is guarded_send: owned_client.send_guarded=original
     def trace(self,direction,role,opcode,size):
         if direction == 'send' and role == 'zone' and opcode not in (None,0x64):
             require(opcode in (0x69,0x9b,0x9f),'Forbidden gameplay send')
             self.zone_sends[str(opcode)]=self.zone_sends.get(str(opcode),0)+1
             if opcode == 0x9f:
-                require(self.current() and self.armed and self.bound_operation and self.bound_operation['write_started']
-                    and self.payment_sends == 0,'Exactly one production9F after write guard')
-                self.payment_sends+=1; self.send_epochs.append(self.epoch)
+                require(self.guard_approved == 1 and self.write_evidence and self.payment_sends == 0,
+                    'Exactly one drain-completed production9F trace')
+                self.payment_sends+=1; self.send_epochs.append(self.write_evidence['epoch'])
+                self.send_trace_timing.append(dict(write_epoch=self.write_evidence['epoch'],observed_epoch=self.epoch,
+                    after_cut=self.cut is not None))
         old.StandaloneBridge.trace(self,direction,role,opcode,size)
     def fail_boundary(self,reason,received):
         self.armed=self.desired=False
@@ -232,14 +254,15 @@ class Probe(old.Probe):
         try:
             assets(expected,self.state())
             require(op['write_started'] is True and op['pure']._gold_observed is True and op['pure']._state is None
-                and op['observed_gold'] == expected['player']['gold'] and self.payment_sends == 1
-                and self.send_epochs == [self.epoch] and self.packet_counts.get('zone:receive:164',0) == 0,
+                and op['observed_gold'] == expected['player']['gold'] and self.guard_approved == 1
+                and self.write_evidence['epoch'] == self.epoch and self.payment_sends in (0,1) and self.packet_counts.get('zone:receive:164',0) == 0,
                 'Applied expected first BE must leave pending with no A4')
         except AssertionError: self.fail_boundary('First BE is not exact debit-only cut',received)
         self.armed=False
         self.cut=dict(epoch=self.epoch,received_ms=received,opcode=0xbe,raw=body.hex(),
             gold_observed=True,a4_observed=False,operation=deepcopy(op['receipt']['result']),
-            payment_sends=1,write_started=True,state=deepcopy(self.state()))
+            payment_sends=self.payment_sends,guard_approved=self.guard_approved,
+            write_evidence=deepcopy(self.write_evidence),write_started=True,state=deepcopy(self.state()))
         try:
             if self.output: old.save_json(self.output/'cut.json',self.cut)
             self.checkpoint()
@@ -261,7 +284,8 @@ def verify_recovered(b,reference):
         and b.bound_operation['pure']._state == 'unconfirmed' and b.bound_operation['pure']._gold_observed is True
         and b.pet_revive_payment_pending is None and s['pet_revive_operations'] == []
         and b.intent['request_id'] not in b.pet_revive_payment_requests
-        and b.payment_sends == 1 and b.send_epochs == [b.cut['epoch']], 'Immutable old history; no new-entry ACK/replay')
+        and b.guard_approved == 1 and b.write_evidence['epoch'] == b.cut['epoch']
+        and b.payment_sends in (0,1) and b.send_epochs == [b.cut['epoch']]*b.payment_sends, 'Immutable old history; no new-entry ACK/replay')
     require(live.collision(s)['entry_generation'] > live.collision(b.plan)['entry_generation'], 'New entry generation required')
     return s
 
@@ -351,11 +375,13 @@ async def execute(a,source,reference,out):
         input_bindings={n:getattr(a,n+'_sha256') for n in (*INPUTS,'root_lease')},
         limits=['One9F/appliedBE cut/automatic recovery; no replay, refund or compensation.',
                 'Current assets and prior unconfirmed receipt are separate; no SQL or crash durability claim.',
-                '9F is counter/API/codec evidence only; no raw outgoing9F. GET-only observer is not normal gateway login.'])
+                '9F is actual send_guarded payload/guard-approved plus BE evidence; trace counter only proves completed drain, may be zero. No raw outgoing9F.',
+                'GET-only observer is not normal gateway login.'])
     b = None; budget = Budget(); end = time.monotonic()+210; extra_used = False
     def save():
         if b: report.update(cut=b.cut,boundary_failure=b.boundary_failure,prior_intent_evidence=b.prior_intent_evidence,
-            payment_sends=b.payment_sends,send_epochs=b.send_epochs,zone_sends=b.zone_sends,events=b.audit_events)
+            payment_sends=b.payment_sends,send_epochs=b.send_epochs,zone_sends=b.zone_sends,events=b.audit_events,
+            guard_approved=b.guard_approved,write_evidence=b.write_evidence,send_trace_timing=b.send_trace_timing)
         report['budget'] = dict(counts=budget.counts,poisoned=budget.poisoned)
         old.save_json(out/'report.json',report)
     def record(label): report['steps'].append(dict(step=label,state=deepcopy(b.state()))); save()
@@ -435,11 +461,11 @@ async def execute(a,source,reference,out):
         await post(LOGOUT,{},{}); t.offline(b.state(),identity['public']+1,attempt=identity['attempt'],zones=1,retry=identity['retry'])
         report.update(ended_offline=True,normal_close_verified=True,terminal_state=deepcopy(b.state()))
         require(budget.counts == {LOGIN:1,SELECT:1,OPEN:1,PAY:1,LOGOUT:1} and not budget.poisoned
-            and b.payment_sends == 1 and set(b.zone_sends) <= {'105','155','159'},'Exact one payment lifecycle required')
+            and b.guard_approved == 1 and b.payment_sends in (0,1) and set(b.zone_sends) <= {'105','155','159'},'Exact one payment lifecycle required')
         frozen_inputs(a,source); report.update(status='passed',source_hashes_stable=True)
     except BaseException as error:
         budget.poisoned = True
-        report.update(status='partial' if b and b.payment_sends else 'failed',error=dict(type=type(error).__name__,
+        report.update(status='partial' if b and b.guard_approved else 'failed',error=dict(type=type(error).__name__,
             message=str(error) if isinstance(error,AssertionError) else 'Transport/browser failure; inspect safe evidence'))
     finally:
         if b and not report['ended_offline']:
@@ -458,7 +484,7 @@ async def execute(a,source,reference,out):
         try: frozen_inputs(a,source)
         except Exception: report.update(status='failed',source_hashes_stable=False)
         if not report['ended_offline']: report.update(status='failed',root_action_required=True)
-        report['unresolved_result'] = bool(b and b.payment_sends and not report.get('recovery_verified'))
+        report['unresolved_result'] = bool(b and b.guard_approved and not report.get('recovery_verified'))
         if report['unresolved_result']: report['root_action_required'] = True
         report['raw_packets_sha256'] = sha(out/'raw-packets.ndjson') if (out/'raw-packets.ndjson').exists() else None
         save()
@@ -483,9 +509,8 @@ def main(argv=None):
         and out.relative_to((ROOT/'var').resolve()).parts[0].startswith('t644-') and not out.exists(),'Fresh var/t644-* output required')
     out.mkdir(parents=True,exist_ok=False)
     report = asyncio.run(execute(a,source,reference,out))
-    print(json.dumps({k:report.get(k) for k in ('status','payment_sends','ended_offline','root_action_required')}))
+    print(json.dumps({k:report.get(k) for k in ('status','guard_approved','payment_sends','ended_offline','root_action_required')}))
     return 0 if report['status'] == 'passed' else 1
 
 
 if __name__ == '__main__': raise SystemExit(main())
-

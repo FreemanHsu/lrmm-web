@@ -42,7 +42,9 @@ class RecoveryTests(unittest.IsolatedAsyncioTestCase):
         for timer in self.timers: timer.close()
     def client(self,b):
         token=object()
-        async def drain(): pass
+        async def drain():
+            hook=getattr(self,'drain_hook',None)
+            if hook: await hook()
         writer=SimpleNamespace(write=self.frames.append,drain=drain,transport=SimpleNamespace(abort=lambda:self.aborts.append(token)))
         zone=Connection(None,writer,0,'zone',b.trace)
         c=SimpleNamespace(zone=zone,_closed=False,character=dict(slot=2,name='1707120702',type=0,pets=[]))
@@ -88,6 +90,46 @@ class RecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(b.bound_operation['pure'].payload,bytes([0x9f,body['expected_service']['npc'],100,2]))
         self.assertEqual(b.payment_sends,1); self.assertEqual(len(self.aborts),1)
         self.assertEqual(d.read(self.output/'cut.json'),b.cut)
+    async def test_be_inside_real_drain_cut_seals_history_without_completed_trace(self):
+        for late_trace in (False,True):
+            b,ref=await self.probe()
+            state=baseline(); state['world']['player']['gold']=1717867
+            raw=bytearray.fromhex(state['world']['pets']['1:2']['record_hex']); raw[30]=0
+            state['world']['pets']['1:2']['record_hex']=raw.hex()
+            async def drain_be():
+                try: await b.on_packet(b'\xbe'+struct.pack('<I',1717867),12)
+                except ConnectionResetError:
+                    if not late_trace: raise
+                    b.set_phase('reconnecting',reason='ConnectionResetError')
+                    await self.install(b,state,266)
+                    # Return normally: the real Connection now invokes its late trace.
+            self.drain_hook=drain_be
+            body=await self.start(b)
+            self.drain_hook=None
+            self.assertEqual(len(self.frames),1); self.assertEqual(b.guard_approved,1)
+            self.assertEqual(b.payment_sends,int(late_trace)); self.assertEqual(b.cut['payment_sends'],0)
+            self.assertEqual(b.cut['operation']['status'],'pending')
+            self.assertEqual(b.prior_intent_evidence['status'],'unconfirmed')
+            self.assertEqual(b.bound_operation['pure']._state,'unconfirmed')
+            if not late_trace: await self.install(b,state,266)
+            d.verify_recovered(b,ref)
+            self.assertEqual(b.send_trace_timing,
+                [dict(write_epoch=265,observed_epoch=266,after_cut=True)] if late_trace else [])
+            with self.assertRaises(AssertionError): await b.api_post(d.PAY,body)
+            self.assertEqual(len(self.frames),1)
+    async def test_be_while_waiting_real_write_lock_never_cuts_or_writes(self):
+        b,ref=await self.probe(); body=d.payment_body(b.state(),UUID); b.arm(body)
+        await b.client.zone.lock.acquire()
+        pending=asyncio.create_task(b.api_post(d.PAY,body))
+        try:
+            while b.bound_operation is None: await asyncio.sleep(0)
+            with self.assertRaises(d.old.BoundaryError):
+                await b.on_packet(b'\xbe'+struct.pack('<I',1717867),12)
+        finally: b.client.zone.lock.release()
+        await pending
+        self.assertIsNone(b.cut); self.assertEqual(b.guard_approved,0)
+        self.assertEqual(self.frames,[]); self.assertEqual(b.payment_sends,0)
+        self.assertEqual(b.bound_operation['receipt']['result']['status'],'unconfirmed')
     async def test_a4_first_or_wrong_first_be_is_not_requested_cut(self):
         for frame in (b'\xa4\x02',b'\xbe'+struct.pack('<I',1717866),b'\xbe'+struct.pack('<I',1718891)):
             b,ref=await self.probe(); await self.start(b)
