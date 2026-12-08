@@ -28,7 +28,7 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测�
 
 ## 任务与下一闭环
 
-T660已停工验收；T662只读脚本复核已停；T663只读核心→合成规则核对已停，结论见下。无agent实服操作权。
+T660已停工验收；T662/T663/T665只读复核均停工。T664活跃：codex/t664-core-revive-return，隔离树/Users/jun/.codex/worktrees/t664/lrmm-web，基线d661082；仅写新的复活返城查询driver/unit/任务，正常UI一次8115→真实A4/85→召回active到首空6→原路返057→真实有效C2/取消→恢复/正常关闭，禁止A0和实服操作。root持全部实服操作权。
 
 新核心variant1阻止合成，HP39不替代原版state条件。T663确认现有正常8115复活入口无物种/等级白名单，可使用背包槽2普通8115×9对口袋1新21执行一次C3（01/01/02），真实A4+85双证后9→8。A4产生派生记录；当前合成要求新真实67，因此通过正常换图或重登取得variant0新67，不放宽源校验。随后正常返回057，主口袋0的208/Lv17/sex0 +副口袋1的21/Lv9/sex1查询有向208+21→269；tax100时费用2600GP，仍以真实9C/C2/44和服务器裁决为准。完整A0成功/失败、技巧成长及恢复/保存仍待。
 
@@ -36,6 +36,6 @@ T660已停工验收；T662只读脚本复核已停；T663只读核心→合成�
 
 ## 回归与仓库整理
 
-最新完整默认冻结643aadc：5389Python/201.603s+全部JS/缓存地图exit0，无资源跳过，evidence/t656-regression-03.json。随后T659资源13专项、T661全部JS与实际离线Chrome通过；本轮T660最新22专项2.146s通过（var/t660-root-driver-tests-10.log）。09把实际BD误列仅BC失败，已按真实opcode修复，保留日志；生产协议没有为探针放宽。
+最新完整默认以234fabe为测试输入基线：`sh scripts/test.sh` exit0，5411Python/201.151s+全部JS/缓存地图检查，无资源跳过，evidence/t660-regression-01.json。运行中仅root证据复核/清理工具与文档编辑，gateway/web/tests/scripts/缓存manifest未变。T660最新22专项2.146s通过；09将实际BD误列仅BC失败，已按真实opcode修复，原日志保留，生产协议未放宽。实际08源码/静态/截图根核为373/107/3。
 
-本里程碑T660已核停工/干净/无ignored独有产物、a628608与3d72649完整binary patch等价并集成，bundle验证归档后工作树/分支/附件移除，evidence/synthesis-natural-core-cleanup.json。T657/T659/T661前轮已清。T613/T625原正向driver尚未验收保留；main/主集成保留。每里程碑继续按同规则清理，不推送远程。
+本里程碑T660已核停工/干净/无ignored独有产物、a628608与3d72649完整binary patch等价并集成，bundle验证归档后工作树/分支/附件移除，evidence/synthesis-natural-core-cleanup.json。T657/T659/T661前轮已清。T665确认T613三提交、T625一提交全部binary patch等价集成，当前源码完整保留；root接受有限历史工具交付并退役被后续闭环替代的旧执行方案，未跑的正向分支和failed/partial仍原样注明。无独有产物/var/CWD使用，经bundle验证后两树/分支/附件已移除，evidence/retired-leaf-driver-cleanup.json。现在仅main、主集成及活跃T664分支/工作树；每里程碑继续清理，不推送。

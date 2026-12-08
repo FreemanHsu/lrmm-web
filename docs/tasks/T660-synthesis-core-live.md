@@ -45,3 +45,5 @@ root a628608→3d72649，14专项1.119s通过。主库T661合成未决兄弟面�
 冻结03d9e70，289真实击杀21/新核心17/[92,187]，正常UI唯一81，新完整67口袋1(resource21/Lv9/sex1/variant1/HP39)及本人87共同confirmed。3组75/76接近成功；生产resync290完整资产保留、无旧拾取/召唤重放，两entry44均十0，正常offline291/closed290/retry1。主角色15级/HP59/GP2827812/free49/SP10，active208Lv16/HP131/XP29269，新66保存023/[92,188]。373源/310原包/3图根核见root-verification-08及tools/review_synthesis_core_acquisition.py；主人XP不在66、SQL未验证。root已查看真实拾取截图。T660树已停工/无独有成果、完整补丁等价及bundle验证后清理，证据synthesis-natural-core-cleanup.json。
 
 新21为variant1，虽HP39仍不满足原版活宠合成。T663只读核对现有8115可复活该物种/等级；需真实A4+85后通过换图/重登取新67，再与口袋0/208组成C1。无实际A0、合成随机结果或完整合成验收。
+
+收尾默认回归：测试输入234fabe，5411Python/201.151s及全部默认JS/缓存地图检查exit0，无资源跳过，evidence/t660-regression-01.json。实际08另根核107份网页静态文件与冻结Git/manifest一致。历史T613/T625工具全部等价集成，T665接受有限交付并退役原执行方案后归档清理，不改判其failed/partial；活跃T664保留。

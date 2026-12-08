@@ -23,6 +23,13 @@ def main():
     for name,digest in report['source_sha256'].items():
         raw=subprocess.check_output(['git','show',commit+':'+name],cwd=ROOT) if name in tracked else (ROOT/name).read_bytes()
         assert hashlib.sha256(raw).hexdigest()==digest,name
+    manifest=json.loads(subprocess.check_output(['git','show',commit+':assets-manifest.json'],cwd=ROOT))['files']
+    for name,digest in report['static_sha256'].items():
+        path='web/'+name
+        if path in tracked:
+            assert hashlib.sha256(subprocess.check_output(['git','show',commit+':'+path],cwd=ROOT)).hexdigest()==digest
+        else:
+            assert manifest[name]['sha256']==digest and d.sha(ROOT/path)==digest
     for shot in report['screenshots']:assert d.sha(folder/shot['file'])==shot['sha256']
     rows=[json.loads(line) for line in (folder/'transition-packets.ndjson').read_text().splitlines()]
     assert {x['epoch'] for x in rows}=={289,290}
@@ -48,7 +55,7 @@ def main():
     d.offline(final,291,attempt=290,zones=1,retry=1)
     result=dict(status='verified_natural_core_pickup_and_recovery',source_commit=commit,
         report_sha256=d.sha(folder/'report.json'),raw_sha256=d.sha(folder/'transition-packets.ndjson'),
-        source_files_verified=len(report['source_sha256']),screenshots_verified=len(report['screenshots']),
+        source_files_verified=len(report['source_sha256']),static_files_verified=len(report['static_sha256']),screenshots_verified=len(report['screenshots']),
         raw_packets=len(rows),actual_owned_death=True,actual_new70=rawdrop[0],actual_new67=rawpet[0],actual_own87=rawpickup[0],
         one_pickup_no_replay=True,full_assets_recovered=True,actual44_both_entries=True,
         normal_offline_epoch=291,close_attempt=290,new_pet={k:pet[k] for k in ('resource','level','sex','variant','hp','max_hp','slot','storage')},

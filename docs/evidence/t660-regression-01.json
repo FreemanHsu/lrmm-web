@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "command": "sh scripts/test.sh",
+  "start_commit": "234fabea037641d68c2d8e5458764ed3e2bdb4d1",
+  "python_tests": 5411,
+  "python_seconds": 201.151,
+  "all_default_js_and_cache_map_checks": true,
+  "resource_checks_skipped": 0,
+  "exit_code": 0,
+  "log": "var/t660-default-01.log",
+  "log_sha256": "c73779e23fd377e34bf32814aa6bdd81e07267e54a24c78a1231db9d137aac4d",
+  "scope": "Gateway/web/tests/scripts/cache manifest unchanged from start commit throughout run. Concurrent root edits only evidence review/cleanup tools and documentation; no live game session."
+}

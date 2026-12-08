@@ -4,6 +4,7 @@
   "report_sha256": "9439dc126e5dd84739e65b0fef621cc928782b7ca2986e834658112bb19f518f",
   "raw_sha256": "3e075b11a28893f8d8d125a2ae024b52f8a767207791e1d01184d77df4e7d8bd",
   "source_files_verified": 373,
+  "static_files_verified": 107,
   "screenshots_verified": 3,
   "raw_packets": 310,
   "actual_owned_death": true,

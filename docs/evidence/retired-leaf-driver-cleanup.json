@@ -1,0 +1,84 @@
+{
+  "status": "removed_two_retired_integrated_leaf_probes",
+  "decision_sha256": "d0116c2132682d3f8731cbf7481fb3318a81b62b1558451d3135171419d6ba2d",
+  "tasks": [
+    {
+      "task": "t613",
+      "tree": "/Users/jun/.codex/worktrees/t613/lrmm-web",
+      "branch": "codex/t613-natural-leaf",
+      "head": "7068054d0095becf108887b62377f1932a27d1bb",
+      "patches": [
+        {
+          "original": "dbc8c1c",
+          "integrated": "0d1dbb5",
+          "binary_patch_sha256": "827e435b1344a14aad211f4bb8381157125d4533cb402ee12baa1d140fdb3a28"
+        },
+        {
+          "original": "bc8cb9d",
+          "integrated": "bc48f09",
+          "binary_patch_sha256": "4630fcb1398947fad72c87794652d9b2de5788b450b0702922f494a3b9fac449"
+        },
+        {
+          "original": "7068054",
+          "integrated": "47fa52d",
+          "binary_patch_sha256": "f71e39ff968e9d8abe2ecb29360c6387c4de6150a9d0ca257b81890993cca08b"
+        }
+      ],
+      "files": {
+        "docs/tasks/T613-natural-leaf-live.md": {
+          "original_sha256": "ce6646b185cc0d4d6ada977b5be38f284a907eebc8b4dcf1c42d2627cc255c68",
+          "current_sha256": "ce6646b185cc0d4d6ada977b5be38f284a907eebc8b4dcf1c42d2627cc255c68"
+        },
+        "tests/browser/test_natural_leaf_live.py": {
+          "original_sha256": "b8a495bdcc007a682f16005c9060a5b8631b21975b2aef28ee0b3afd7dc30cdf",
+          "current_sha256": "6d89b2cb34c79a87425ebbe2aabf7d79500d3e737994afc3a2a39ed0d6e35400"
+        },
+        "tests/unit/test_natural_leaf_live_driver.py": {
+          "original_sha256": "690d5c6a8e84c452560bcfcc19d761261199ecefe4125be5f71b29691c6ffc46",
+          "current_sha256": "690d5c6a8e84c452560bcfcc19d761261199ecefe4125be5f71b29691c6ffc46"
+        }
+      },
+      "unexecuted_paths_retained": "Original owner-only resource197 kill/drop success branch; prior failed/partial reports remain unchanged.",
+      "unique_unsaved_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true,
+      "bundle": "var/milestone-archives/t613/retired-integrated-branch.bundle",
+      "bundle_sha256": "0d0253722c1c0d7d2c59ebb1cbcf477b885a13ce1bad6ce613a3df755630ffe2",
+      "bundle_verified": true
+    },
+    {
+      "task": "t625",
+      "tree": "/Users/jun/.codex/worktrees/t625/lrmm-web",
+      "branch": "codex/t625-leaf-pickup-continuation",
+      "head": "db61339960fd9f788fb4de8091d5118c87b1c5d0",
+      "patches": [
+        {
+          "original": "db61339",
+          "integrated": "75f3771",
+          "binary_patch_sha256": "b00eddf50613564311a5821a00bcdf1ce0247c264a07ad882eb0454d53f51f7a"
+        }
+      ],
+      "files": {
+        "docs/tasks/T625-leaf-pickup-continuation-live.md": {
+          "original_sha256": "20ccc4514a85d970ffa5fc8671d1ca5e7a2a0defbfab42b03e93084edd114f80",
+          "current_sha256": "20ccc4514a85d970ffa5fc8671d1ca5e7a2a0defbfab42b03e93084edd114f80"
+        },
+        "tests/browser/test_leaf_pickup_continuation_live.py": {
+          "original_sha256": "b82b226c63540f54503e715db3899f91ae0325fb76b00827e82bda5e684188d9",
+          "current_sha256": "b82b226c63540f54503e715db3899f91ae0325fb76b00827e82bda5e684188d9"
+        },
+        "tests/unit/test_leaf_pickup_continuation_live_driver.py": {
+          "original_sha256": "c8885e08ec1708d06d8204b933cff154981752f6f1dbd44187c56d9dd1f30b81",
+          "current_sha256": "c8885e08ec1708d06d8204b933cff154981752f6f1dbd44187c56d9dd1f30b81"
+        }
+      },
+      "unexecuted_paths_retained": "Original old-ground-leaf pickup followed by same-run explicit resync/receipt branch; prior partial remains unchanged.",
+      "unique_unsaved_artifacts": [],
+      "worktree_removed": true,
+      "branch_removed": true,
+      "bundle": "var/milestone-archives/t625/retired-integrated-branch.bundle",
+      "bundle_sha256": "d572e65a7599210c2299d61995223b4dbebad4eee518d0f61156024d7574eb4d",
+      "bundle_verified": true
+    }
+  ]
+}
