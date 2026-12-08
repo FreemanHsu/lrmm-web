@@ -14,3 +14,5 @@ T758 30f10b9根审后集成be65119：两目标候选/显式provider许可/只读
 actual01已实际完成：1b85086，自有slot2 1707120702 fresh378为057/[103,106]、GP2810212、SP3、技能1lv2/8点和2lv1/3点、六口袋宠/12物品。正常两条NPC前向路径分别实际201，4新0级/GP2780212、8新0级/GP2774212，SP保持3；原46/BE/49/A7存在，18HTTP全200，零移动/分配/施法。379完整恢复保持两新技能与精确全非目标资产，normaloffline380；own29232/父29223/SSH29231停止，五端口核空，lease01 released。原75条脱敏包与五图待根审归档。低级施放未做。
 
 接续一次所选只读存档：固定拥有者uid1/slot2/BINARY角色名绑定，只查GP/SP和完整u_HeroSkill有界31行+重复计数，root专用；复用owned_console_query，无游戏/写库/全表/账号猜测。工具check_learning_result_save.py要求真实passed+normaloffline+唯一recovered。尚未执行，不先宣称保存通过。
+
+root最终复核：独立原字节49=[4,0,0]/[8,0,0]、BE两精确余额、46均SP3、12原A7、212source逐Git/缓存hash、全部非目标资产及44、唯一两学习/18HTTP200、恢复仅64/69通过。原完整报告/75包/五图归档t759-learning-actual01；实际网页火球确认图肉眼已核。audit.py可复现检查，根摘要t759-root-verification-01。所选只读5784609单SELECT五行与期望全等，console_logged_out=true，source稳定；归档t759-selected-save-01。无新增实服消费或第二登录。正常学习有限验收；全部欠项保留，不代表可施放低级。

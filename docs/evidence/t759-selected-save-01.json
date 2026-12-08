@@ -1,0 +1,97 @@
+{
+  "read_only": true,
+  "actual_game_server": false,
+  "query": "SELECT 0,COALESCE(h.gold,-1),COALESCE(h.skill_point,-1),0,(SELECT COUNT(*) FROM gamedata.u_hero h WHERE h.id_idx=1 AND h.hero_order=2 AND BINARY h.name=BINARY '1707120702') FROM gamedata.u_hero h WHERE h.id_idx=1 AND h.hero_order=2 AND BINARY h.name=BINARY '1707120702' UNION ALL SELECT 1,COALESCE(s.skillIndex,-1),COALESCE(s.skillLevel,-1),COALESCE(s.skillPoint,-1),(SELECT COUNT(*) FROM gamedata.u_HeroSkill d WHERE d.heroIndex=s.heroIndex AND d.heroSocketNum=s.heroSocketNum AND d.skillIndex=s.skillIndex) FROM gamedata.u_HeroSkill s WHERE s.heroIndex=1 AND s.heroSocketNum=2 AND EXISTS(SELECT 1 FROM gamedata.u_hero h WHERE h.id_idx=1 AND h.hero_order=2 AND BINARY h.name=BINARY '1707120702') ORDER BY 1,2 LIMIT 34;",
+  "report": "var/t759-learning-actual01/report.json",
+  "report_sha256": "87d0768765fef00c64f6a30841aa8df6becee8498d41e58fa04845ffd3fc0a6e",
+  "expected": [
+    [
+      0,
+      2774212,
+      3,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      2,
+      8,
+      1
+    ],
+    [
+      1,
+      2,
+      1,
+      3,
+      1
+    ],
+    [
+      1,
+      4,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      8,
+      0,
+      0,
+      1
+    ]
+  ],
+  "source_commit": "5784609c47492668e6cdcb2e0fddcc8f10cbd643",
+  "source_sha256": {
+    "tools/check_learning_result_save.py": "e578c03af536b4d98fb4b54bdd64dd72726e5a0d0594aae2fb22b096b9485096",
+    "tools/owned_console_query.py": "be0fb23141d6b78f76f3403cb136ad56e626d2e420669f54f371ccadbfe773c4",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18"
+  },
+  "observed_at_utc": "2026-12-08T17:31:07.966926+00:00",
+  "complete": true,
+  "console_logged_out": true,
+  "limits": [
+    "Only selected owned GP/SP and full skill rows; not a full database snapshot or transaction/crash durability proof.",
+    "Original compressed MYD learning fields remain undecoded; this is actual saved result."
+  ],
+  "rows": [
+    [
+      0,
+      2774212,
+      3,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      2,
+      8,
+      1
+    ],
+    [
+      1,
+      2,
+      1,
+      3,
+      1
+    ],
+    [
+      1,
+      4,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      8,
+      0,
+      0,
+      1
+    ]
+  ],
+  "diagnostic": null,
+  "source_hashes_stable": true
+}
