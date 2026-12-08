@@ -126,7 +126,12 @@ def run(x,raw):
     p.locator('#character-selection input[value="0"]').check()
     x.write('/api/characters/select',dict(epoch=s['epoch'],selection_id=s['character_selection']['selection_id'],slot=0,name='arlen1707'),lambda:p.locator('#character-selection').get_by_role('button',name='进入游戏',exact=True).click())
     s=x.wait(complete);x.snapshot('fresh_entry',s);require(s['world']['map'] in ('111','112'),'Unexpected starting map')
-    if s['world']['map']=='111':s=walk(x,[209,120],transition='112')
+    if s['world']['map']=='111':
+        # A previous normal logout can persist the arrival hint itself.
+        # Logging in there is not a movement trigger; use another confirmed
+        # walkable attr152 cell rather than waiting without taking a step.
+        goal=[211,120] if s['world']['player']['cell']==[209,120] else [209,120]
+        s=walk(x,goal,transition='112')
     # A finite ordinary route to an already-verified hunting area, then a
     # fresh authoritative entry; no cast is retried or inferred from walking.
     try:choose(s)
