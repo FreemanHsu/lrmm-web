@@ -110,6 +110,52 @@ class SkillLearningSession(SkillAllocationSession):
         """Internal trusted provider; HTTP never supplies configuration."""
         return None
 
+    def _skill_learning_paths(self):
+        """Internal trusted menu provider; default preserves skill1 only."""
+        return {1: PATH}
+
+    def _learning_paths(self):
+        paths = self._skill_learning_paths()
+        if type(paths) is not dict:
+            raise ValueError('Invalid trusted learning paths')
+        for skill, path in paths.items():
+            if (type(skill) is not int or not 1 <= skill <= 31
+                    or type(path) is not tuple or len(path) < 2
+                    or any(type(choice) is not int or not 1 <= choice <= 65535
+                           or choice == 201 for choice in path)
+                    or path[0] != 1 or path[-1] != 121):
+                raise ValueError('Invalid trusted learning path')
+        return deepcopy(paths)
+
+    def _learning_paths_current(self, paths):
+        try:
+            # Both sides are validated int -> tuple[int]; JSON strict_equal
+            # intentionally does not accept these internal types.
+            return paths == self._learning_paths()
+        except ValueError:
+            return False
+
+    def _learning_binding(self):
+        chain = self._skill_learning_chain
+        if (chain is None or chain['context'] is not self._skill_learning_context
+                or not self._learning_paths_current(chain['paths'])):
+            raise ValueError('Learning path changed')
+        # A shared prefix is not a skill choice. Only a unique, fully received
+        # path can bind the trusted profile, irrespective of HTTP input.
+        candidates = chain['candidates']
+        if len(candidates) != 1:
+            raise ValueError('Ambiguous learning path')
+        skill, path = next(iter(candidates.items()))
+        if chain['step'] != len(path):
+            raise ValueError('Incomplete learning path')
+        return skill, path
+
+    def _check_learning_configuration(self, operation):
+        skill = operation['pure'].public()['skill']
+        if (not self._learning_paths_current(operation['learning_paths'])
+                or not strict_equal(self._skill_learning_profile(skill), operation['profile'])):
+            raise ValueError('Learning configuration changed')
+
     def _learning_entity(self, key, frozen=None):
         entity = self.world['entities'].get(key)
         if (type(key) is not str or type(entity) is not dict
@@ -127,7 +173,7 @@ class SkillLearningSession(SkillAllocationSession):
             raise ValueError('请靠近技能NPC并等待服务器位置确认')
         return entity
 
-    def _learning_snapshot(self, operation=None):
+    def _learning_snapshot(self, skill, operation=None):
         if not self._learning_current(self._skill_learning_context):
             raise ValueError('请等待重新入图')
         snapshot = self._skill_allocation_ready()
@@ -135,28 +181,29 @@ class SkillLearningSession(SkillAllocationSession):
         return dict(snapshot=snapshot, inventory=deepcopy(self.world['inventory']),
                     role=deepcopy(self.world['player']), skills=deepcopy(self.world['skills']),
                     points=self.world['skill_points'], entry_map=self.world['map'],
-                    profile=deepcopy(self._skill_learning_profile(1)))
+                    profile=deepcopy(self._skill_learning_profile(skill)))
 
     def _learning_candidate(self):
         if self.skill_learning_pending is not None or self._skill_learning_uncertain:
             raise ValueError('学习仍未确认')
-        frozen = self._learning_snapshot()
+        skill, path = self._learning_binding()
+        frozen = self._learning_snapshot(skill)
         chain, flow = self._skill_learning_chain, self.dialog_session
         menu = flow.dialog
         if (chain is None or chain['context'] is not self._skill_learning_context
-                or chain['step'] != len(PATH) or flow.pending is not None or flow.uncertain
+                or chain['step'] != len(path) or flow.pending is not None or flow.uncertain
                 or type(menu) is not dict or menu['revision'] != chain['revision']
                 or flow.revision != chain['revision'] or menu['npc'] != chain['npc']
                 or menu['resource'] != 267 or type(menu.get('options')) is not list
                 or sum(type(row) is dict and type(row.get('id')) is int and row['id'] == 201
                        for row in menu['options']) != 1):
-            raise ValueError('请按当前NPC原菜单选择回避术')
+            raise ValueError('请按当前NPC原菜单选择技能')
         key = f"5:{chain['npc']}"
         entity = self._learning_entity(key, chain)
         expected = dict(gold=frozen['role']['gold'], skill_points=frozen['points'], skills=frozen['skills'])
-        SkillLearningIntent('candidate', 1, expected, frozen['profile'], sequence=self.skill_rx_seq)
+        SkillLearningIntent('candidate', skill, expected, frozen['profile'], sequence=self.skill_rx_seq)
         candidate = dict(epoch=self.epoch, npc_key=key, expected_resource=267,
-                         revision=menu['revision'], skill=1, expected=expected,
+                         revision=menu['revision'], skill=skill, expected=expected,
                          cost=dict(gold=frozen['profile']['learning_gold'],
                                    skill_points=frozen['profile']['learning_sp']))
         return candidate, frozen, entity
@@ -216,14 +263,20 @@ class SkillLearningSession(SkillAllocationSession):
                 if result['resource'] != 267 or flow.pending is None:
                     raise ValueError('Wrong NPC menu')
                 if choice == 1 and result['requested_revision'] is None:
+                    paths = self._learning_paths()
                     chain = dict(context=self._skill_learning_context, step=0,
                                  revision=flow.revision, npc=entity['id'], entity=entity,
-                                 cell=list(entity['cell']))
+                                 cell=list(entity['cell']), paths=paths, candidates=paths)
                 elif (chain is None or chain['context'] is not self._skill_learning_context
-                      or chain['step'] >= len(PATH) or choice != PATH[chain['step']]
+                      or not self._learning_paths_current(chain['paths'])
                       or result['requested_revision'] != chain['revision']
                       or entity is not chain['entity'] or entity['cell'] != chain['cell']):
                     raise ValueError('Noncontiguous learning menu')
+                candidates = {skill: path for skill, path in chain['candidates'].items()
+                              if chain['step'] < len(path) and choice == path[chain['step']]}
+                if not candidates:
+                    raise ValueError('Noncontiguous learning menu')
+                chain = dict(chain, candidates=candidates)
                 self._skill_learning_chain = chain
                 self._skill_learning_menu_request = deepcopy(result)
             except (ValueError, KeyError, TypeError):
@@ -234,6 +287,7 @@ class SkillLearningSession(SkillAllocationSession):
                 expected = dict(request, status='received')
                 menu = flow.dialog
                 if (chain is not None and strict_equal(result, expected)
+                        and self._learning_paths_current(chain['paths'])
                         and strict_equal(flow.requests.get(result['request_id']), result)
                         and menu is not None and menu['request_id'] == result['request_id']
                         and menu['revision'] == flow.revision == chain['revision'] + 1):
@@ -297,7 +351,7 @@ class SkillLearningSession(SkillAllocationSession):
                     or obj['epoch'] != self.epoch or type(obj['revision']) is not int
                     or not 1 <= obj['revision'] <= SAFE_INTEGER
                     or type(obj['expected_resource']) is not int or obj['expected_resource'] != 267
-                    or type(obj['skill']) is not int or obj['skill'] != 1
+                    or type(obj['skill']) is not int or not 1 <= obj['skill'] <= 31
                     or type(obj['npc_key']) is not str or type(obj['request_id']) is not str
                     or re.fullmatch(r'[A-Za-z0-9_-]{1,80}', obj['request_id']) is None):
                 raise ValueError('无效或过期的学习确认字段')
@@ -320,7 +374,8 @@ class SkillLearningSession(SkillAllocationSession):
             if not strict_equal({k: v for k, v in candidate.items() if k != 'cost'},
                                 {k: v for k, v in obj.items() if k != 'request_id'}):
                 raise ValueError('学习菜单、角色或费用已变化，请重新选择')
-            pure = SkillLearningIntent(obj['request_id'], 1, obj['expected'], frozen['profile'],
+            skill, path = self._learning_binding()
+            pure = SkillLearningIntent(obj['request_id'], skill, obj['expected'], frozen['profile'],
                                        sequence=self.skill_rx_seq)
             flow = self.dialog_session
             result, send = flow.request(obj['request_id'], entity['id'], 267, 201, obj['revision'])
@@ -328,6 +383,7 @@ class SkillLearningSession(SkillAllocationSession):
                 raise ValueError('NPC编号已使用，请重新选择')
             receipt = dict(intent=deepcopy(obj), result=None, character=self._learning_character())
             operation = dict(frozen, pure=pure, request=obj, receipt=receipt,
+                learning_paths=deepcopy(self._skill_learning_chain['paths']), learning_path=path,
                 context=self._skill_learning_context, owner_context=self.owner_pet_context,
                 character=self._learning_character(), entity=entity, cell=list(entity['cell']),
                 write_started=False, dialog_received=False, terminal=None,
@@ -344,7 +400,10 @@ class SkillLearningSession(SkillAllocationSession):
                 if not self._learning_operation_current(operation) or self.skill_learning_pending is not operation:
                     return False
                 try:
-                    actual = self._learning_snapshot(operation)
+                    self._check_learning_configuration(operation)
+                    if self._learning_binding() != (skill, operation['learning_path']):
+                        raise ValueError('Learning skill changed before write')
+                    actual = self._learning_snapshot(skill, operation)
                     if any(not strict_equal(actual[k], operation[k]) for k in actual):
                         raise ValueError('Learning preimage changed')
                     self._learning_entity(obj['npc_key'], operation)
@@ -352,9 +411,11 @@ class SkillLearningSession(SkillAllocationSession):
                             or flow.revision != obj['revision']
                             or not strict_equal(flow.requests.get(obj['request_id']), result)
                             or self._skill_learning_chain is None
-                            or self._skill_learning_chain['step'] != len(PATH)):
+                            or self._skill_learning_chain['revision'] != obj['revision']
+                            or self._skill_learning_chain['entity'] is not entity
+                            or self._skill_learning_chain['npc'] != entity['id']):
                         raise ValueError('Learning menu changed before write')
-                    operation['pure'] = SkillLearningIntent(obj['request_id'], 1, obj['expected'],
+                    operation['pure'] = SkillLearningIntent(obj['request_id'], skill, obj['expected'],
                         actual['profile'], sequence=self.skill_rx_seq)
                 except ValueError:
                     return False
@@ -391,6 +452,7 @@ class SkillLearningSession(SkillAllocationSession):
                 self._publish_learning()
             return
         try:
+            self._check_learning_configuration(operation)
             snapshot = self._skill_allocation_ready()
             self._learning_other_idle(operation)
             self._learning_entity(operation['request']['npc_key'], operation)
@@ -448,6 +510,7 @@ class SkillLearningSession(SkillAllocationSession):
         if not self._learning_operation_current(operation) or not operation['write_started']:
             return
         try:
+            self._check_learning_configuration(operation)
             snapshot = self._skill_allocation_ready()
             self._learning_other_idle(operation)
             self._learning_entity(operation['request']['npc_key'], operation)

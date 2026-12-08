@@ -58,7 +58,7 @@ def learned(skill=1, level=0, allocated=0):
     return b'\x49' + struct.pack('<BBH4x', skill, level, allocated)
 
 
-class SkillLearningSessionTests(unittest.IsolatedAsyncioTestCase):
+class _SkillLearningSessionFixture(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         with patch.object(test_standalone, 'StandaloneBridge', LearningBridge):
             await fixture.PetSummonSessionTests.asyncSetUp(self)
@@ -140,6 +140,8 @@ class SkillLearningSessionTests(unittest.IsolatedAsyncioTestCase):
         for packet in packets or (points(), gold(), learned(), dialog(text='文字不作成功依据')):
             await self.receive(packet)
 
+
+class SkillLearningSessionTests(_SkillLearningSessionFixture):
     async def test_real_connection_one_a6_three_receipts_plus_a7_no_prediction(self):
         before = deepcopy(self.b.world)
         self.assertEqual((await self.submit())['status'], 'pending')
@@ -568,3 +570,226 @@ class SkillLearningSessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.result()['status'], 'pending')
         await self.complete()
         self.assertEqual(self.result()['status'], 'confirmed')
+
+
+class SkillLearningFamilyTests(_SkillLearningSessionFixture):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        self.paths = {1: (1, 53, 72, 82, 121), 2: (1, 53, 74, 83, 121),
+                      3: (1, 53, 72, 84, 121), 7: (1, 53, 72, 88, 121)}
+        # Deliberately distinct synthetic costs exercise the injected provider;
+        # these are not configuration evidence for the running server.
+        self.profiles = {skill: dict(skill=skill, prerequisite_group=0,
+                                    learning_gold=3000 + index * 1000, learning_sp=index)
+                         for index, skill in enumerate(self.paths)}
+        self.paths_patch = patch.object(self.b, '_skill_learning_paths', side_effect=lambda: self.paths)
+        self.paths_patch.start()
+        self.addCleanup(self.paths_patch.stop)
+        self.profile_patch = patch.object(self.b, '_skill_learning_profile',
+                                         side_effect=lambda skill: deepcopy(self.profiles.get(skill)))
+        self.profile_mock = self.profile_patch.start()
+        self.addCleanup(self.profile_patch.stop)
+        self.family_policy = patch.dict(standalone.POLICY[267]['choices'],
+                                        {n: 'read_only' for n in (74, 83, 84, 88)})
+        self.family_policy.start()
+        self.addCleanup(self.family_policy.stop)
+        await self.receive(b'\x4a\x01' + learned(1, 2, 8)[1:])
+        await self.choose(2)
+
+    async def choose(self, skill):
+        path = self.paths[skill]
+        for index, choice in enumerate(path):
+            await self.menu(choice, [path[index + 1]] if index + 1 < len(path) else [201, 202])
+        self.obj = self.envelope() | {'request_id': f'learn-{skill}-{self.menu_index}'}
+        self.frames.clear()
+        self.sent.clear()
+
+    def proofs(self, skill=None):
+        skill = self.obj['skill'] if skill is None else skill
+        profile = self.profiles[skill]
+        return (points(self.obj['expected']['skill_points'] - profile['learning_sp']),
+                gold(self.obj['expected']['gold'] - profile['learning_gold']),
+                learned(skill, 0, profile['learning_sp']), dialog())
+
+    async def test_all_four_paths_keep_public_fields_and_defined_49_projection(self):
+        for skill in self.paths:
+            with self.subTest(skill=skill):
+                await self.receive(b'\x4a\x00')
+                await self.receive(gold(12000))
+                await self.receive(points())
+                await self.choose(skill)
+                candidate = self.b.skill_learning_view()['candidate']
+                self.assertEqual(set(candidate), {'epoch', 'npc_key', 'expected_resource',
+                                                  'revision', 'skill', 'expected', 'cost'})
+                self.assertEqual(candidate['cost'], dict(gold=self.profiles[skill]['learning_gold'],
+                                                        skill_points=self.profiles[skill]['learning_sp']))
+                before = deepcopy(self.b.world)
+                result = await self.submit()
+                self.assertEqual(self.b.world, before)
+                self.assertEqual(result['skill'], skill)
+                self.assertEqual(set(result), {'kind', 'request_id', 'skill', 'expected', 'status',
+                                               'observed', 'epoch', 'npc_key', 'revision'})
+                self.assertEqual(self.sent, [bytes.fromhex('a62000c900')])
+                p, g, row, reply = self.proofs()
+                # Undefined 49 tail never reaches the public row.
+                await self.complete((p, g, row[:-4] + b'\xde\xad\xbe\xef'))
+                self.assertEqual(self.result()['status'], 'pending')
+                await self.receive(reply)
+                self.assertEqual(self.result()['status'], 'confirmed')
+                self.assertEqual(self.result()['observed']['skill'],
+                                 dict(skill=skill, level=0, allocated_sp=self.profiles[skill]['learning_sp']))
+                self.assertEqual(await self.submit(), self.result())
+                self.assertEqual(len(self.frames), 1)
+
+    async def test_already_learned_one_can_learn_other_three_without_losing_it(self):
+        await self.receive(gold(50000))
+        await self.receive(points(20))
+        for skill in (2, 3, 7):
+            await self.choose(skill)
+            before = deepcopy(self.b.world['skills'])
+            await self.submit()
+            await self.complete(self.proofs())
+            self.assertEqual(self.result()['status'], 'confirmed')
+            self.assertEqual(self.b.world['skills'][:-1], before)
+            self.assertEqual(self.b.world['skills'][0], dict(skill=1, level=2, allocated_sp=8))
+
+    async def test_default_paths_do_not_enable_other_skills_even_with_profiles(self):
+        with patch.object(self.b, '_skill_learning_paths', return_value=SkillLearningSession._skill_learning_paths(self.b)):
+            self.assertIsNone(self.b.skill_learning_view()['candidate'])
+            await self.menu(1, [53])
+            await self.menu(53, [74])
+            await self.menu(74, [83])
+            await self.menu(83, [121])
+            await self.menu(121, [201])
+            self.assertIsNone(self.b.skill_learning_view()['candidate'])
+            with self.assertRaises(ValueError):
+                await self.submit(revision=self.b.dialog_session.revision)
+
+    async def test_shared_prefix_and_cross_branch_cannot_pick_a_profile(self):
+        await self.menu(1, [53])
+        await self.menu(53, [72, 74])
+        self.profile_mock.reset_mock()
+        self.assertIsNone(self.b.skill_learning_view()['candidate'])
+        self.profile_mock.assert_not_called()
+        await self.menu(72, [83])  # Magic skill under defense is not its path.
+        await self.menu(83, [121])
+        await self.menu(121, [201])
+        self.assertIsNone(self.b.skill_learning_view()['candidate'])
+        self.profile_mock.assert_not_called()
+
+    async def test_duplicate_paths_are_ambiguous_even_after_final_page(self):
+        self.paths[3] = self.paths[2]
+        for index, choice in enumerate(self.paths[2]):
+            await self.menu(choice, [self.paths[2][index + 1]] if index < 4 else [201])
+        self.assertIsNone(self.b.skill_learning_view()['candidate'])
+
+    async def test_paths_changed_between_request_and_reply_revoke_the_chain(self):
+        await self.menu(1, [53])
+        self.menu_index += 1
+        await self.b.npc_action('/api/npc/select', dict(epoch=self.b.epoch,
+            request_id=f'menu{self.menu_index}', npc_key='5:32', expected_resource=267,
+            choice=53, revision=self.b.dialog_session.revision))
+        self.paths[2] = (1, 53, 72, 83, 121)
+        await self.receive(dialog(72))
+        self.assertIsNone(self.b._skill_learning_chain)
+        await self.menu(72, [83])
+        await self.menu(83, [121])
+        await self.menu(121, [201])
+        self.assertIsNone(self.b.skill_learning_view()['candidate'])
+
+    async def test_malformed_trusted_paths_cannot_survive_a_live_preview(self):
+        for bad in (None, {True: (1, 53, 72, 82, 121)}, {2: [1, 53, 74, 83, 121]},
+                    {2: (1, 53, 201, 121)}, {2: (1, 53, True, 121)}):
+            with self.subTest(paths=bad), patch.object(self.b, '_skill_learning_paths', return_value=bad):
+                self.assertIsNone(self.b.skill_learning_view()['candidate'])
+                with self.assertRaises(ValueError):
+                    await self.submit()
+        self.assertEqual(self.frames, [])
+
+    async def test_wrong_client_skill_never_selects_its_profile_or_reuses_id(self):
+        self.profile_mock.reset_mock()
+        with self.assertRaises(ValueError):
+            await self.submit(skill=7)
+        self.assertTrue(self.profile_mock.call_args_list)
+        self.assertTrue(all(call.args == (2,) for call in self.profile_mock.call_args_list))
+        self.assertEqual(self.frames, [])
+        await self.submit()
+        with self.assertRaisesRegex(ValueError, '不同确认'):
+            await self.submit(skill=3)
+        self.assertEqual(len(self.frames), 1)
+
+    async def test_old_revision_and_noncontiguous_pages_never_submit(self):
+        with self.assertRaises(ValueError):
+            await self.submit(revision=self.obj['revision'] - 1)
+        self.assertEqual(self.frames, [])
+        await self.menu(1, [74])
+        await self.menu(74, [83])
+        await self.menu(83, [121])
+        await self.menu(121, [201])
+        self.assertIsNone(self.b.skill_learning_view()['candidate'])
+
+    async def test_same_length_path_change_during_write_lock_writes_nothing(self):
+        lock, task = await self.queued()
+        self.paths[2] = (1, 53, 72, 83, 121)
+        lock.release()
+        self.assertEqual((await task)['status'], 'unconfirmed')
+        self.assertEqual(self.frames, [])
+        self.assertTrue(self.aborted)
+
+    async def test_selected_profile_change_during_write_lock_writes_nothing(self):
+        lock, task = await self.queued()
+        self.profiles[2]['learning_sp'] += 1
+        lock.release()
+        self.assertEqual((await task)['status'], 'unconfirmed')
+        self.assertEqual(self.frames, [])
+
+    async def test_configuration_change_after_write_conflicts_before_confirmation(self):
+        await self.submit()
+        await self.complete(self.proofs()[:-1])
+        self.profiles[2]['learning_gold'] += 1
+        await self.receive(dialog())
+        self.assertEqual(self.result()['status'], 'conflict')
+        self.assertTrue(self.aborted)
+
+    async def test_path_revocation_after_write_conflicts_without_resend(self):
+        await self.submit()
+        del self.paths[2]
+        self.b.check_skill_learning_continuity()
+        self.assertEqual(self.result()['status'], 'conflict')
+        self.assertEqual(await self.submit(), self.result())
+        self.assertEqual(len(self.frames), 1)
+
+    async def test_other_family_skill49_is_conflict(self):
+        await self.submit()
+        await self.receive(learned(3))
+        self.assertEqual(self.result()['status'], 'conflict')
+        self.assertTrue(self.aborted)
+
+    async def test_cancel_closes_candidate_without_learning_and_restores_fresh_path(self):
+        await self.menu(202, [53])
+        self.assertIsNone(self.b.skill_learning_view()['candidate'])
+        self.assertNotIn(bytes.fromhex('a62000c900'), self.sent)
+        await self.choose(7)
+        self.assertEqual(self.obj['skill'], 7)
+        active = self.b.dialog_session.dialog
+        await self.b.npc_action('/api/npc/close', dict(epoch=self.b.epoch, request_id=active['request_id']))
+        self.assertEqual(self.frames, [])
+        self.assertIsNone(self.b.skill_learning_view()['candidate'])
+
+    async def test_partial_result_recovery_preserves_skill_history_never_resends(self):
+        await self.submit()
+        await self.receive(self.proofs()[1])
+        await self.expire()
+        previous = deepcopy(self.result())
+        self.assertEqual(previous['skill'], 2)
+        self.assertEqual(previous['status'], 'unconfirmed')
+        self.b.epoch += 1
+        self.b.world = deepcopy(self.b.world)
+        self.b.dialog_session = DialogSession()
+        self.b.reset_shop_purchase_entry()
+        self.b.reset_owner_pet_entry()
+        await self.receive(b'\x4a\x02' + learned(1, 2, 8)[1:] + learned(2, 0, 1)[1:])
+        self.assertEqual(self.result(), previous | {'prior_session': True})
+        with self.assertRaisesRegex(ValueError, '历史'):
+            await self.submit(epoch=self.b.epoch)
+        self.assertEqual(len(self.frames), 1)
