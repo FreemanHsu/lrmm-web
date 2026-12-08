@@ -59,10 +59,11 @@ def decode_fireball_an(data: bytes, *, profile=PROFILE) -> dict:
     return dict(profile=PROFILE, **decoded)
 
 
-def decode_marked_an(data: bytes, *, max_frames: int, max_pixels: int) -> dict:
+def decode_marked_an(data: bytes, *, max_frames: int, max_pixels: int, max_dimension: int = 512) -> dict:
     """Pure bounded marked parser; profile wrappers retain their separate caps."""
     _integer(max_frames, 1, 26, "frame cap")
     _integer(max_pixels, 1, 1_000_000, "pixel cap")
+    _integer(max_dimension, 1, 1024, "dimension cap")
     if not isinstance(data, bytes):
         raise TypeError('AN input must be bytes')
     if len(data) > MAX_AN_BYTES:
@@ -90,7 +91,7 @@ def decode_marked_an(data: bytes, *, max_frames: int, max_pixels: int) -> dict:
         x, y, width, height, size = read('<hhHHI')
         if x == 0x7530:
             raise FormatError('Unsupported marked empty frame')
-        if not (1 <= width < 512 and 1 <= height < 512):
+        if not (1 <= width < max_dimension and 1 <= height < max_dimension):
             raise FormatError('Invalid signed AN dimensions')
         payload_start, end = pos, pos + size
         if size < 2 or end > len(data):
