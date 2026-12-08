@@ -143,6 +143,8 @@ class FireballSession(PetHealSession):
         # shared strict JSON asset comparison deliberately rejects floats.
         # Keep every authoritative field (including generation and motion).
         target_state.pop('received_ms', None)
+        # Partial effect observations are not an authoritative target preimage.
+        target_state.pop('skill_observations', None)
         current.update(positions=positions, target=target_state)
         from bridge import now
         if now() < self.skill_cooldown_until:

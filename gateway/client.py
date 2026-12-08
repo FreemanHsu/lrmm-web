@@ -4,7 +4,7 @@ from pathlib import Path
 from protocol import TABLE,frame,crypt,MAX_FRAME
 from entry import servers,characters
 from settings import account
-from skill_cast import self_heal_request,self_evasion_request,self_effect_request,fireball_request
+from skill_cast import self_heal_request,self_evasion_request,self_effect_request,fireball_request,monster_stun_request
 from pet_heal_intent import pet_heal_request
 
 PORTS={22005:34005,21286:33286,20167:33167,20168:33168}
@@ -412,6 +412,10 @@ class GameClient:
         """Fixed8/monster only; kind4 ignores target identity, so never send ours."""
         await self._send_self_skill_guarded(monster_id,guard,
             lambda target,_identity:fireball_request(target),'Fireball')
+    async def send_monster_stun_guarded(self,monster_id,guard):
+        """Fixed4/monster only; private target identity is always zero."""
+        await self._send_self_skill_guarded(monster_id,guard,
+            lambda target,_identity:monster_stun_request(target),'Monster-stun')
     async def _send_self_skill_guarded(self,entity_id,guard,encode,label):
         zone,identity=self.zone,self._self_heal_identity
         if self._closed or zone is None or zone is not self._self_heal_zone or identity is None:

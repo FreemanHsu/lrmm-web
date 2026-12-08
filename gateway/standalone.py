@@ -10,11 +10,13 @@ from gameplay import inventory_entry,inventory_delta,ground_entry,attack_request
 from equipment import equipment_event
 from skills import skill_list,skill_points
 from skill_packet_capture import skill_capture
+from skill_cast import skill_broadcast
 from skill_learning import learned_skill
 from shop import gold_update
-from fireball_session import FireballSession
+from monster_stun_session import MonsterStunSession
 from pet_heal_profiles import profile as pet_heal_profile
 from fireball_profiles import profile as fireball_profile
+from monster_stun_profiles import profile as monster_stun_profile
 from self_effect_profiles import profile as self_effect_profile
 from evasion_profile import profile as evasion_profile
 from skill_effect_session import SkillEffectSession
@@ -65,7 +67,7 @@ from storage_pet_session import StoragePetSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,FireballSession,Bridge):
+class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,MonsterStunSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -162,6 +164,8 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
   super()._pet_revive_other_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle();self.check_storage_idle()
  def _evasion_profile(self):
   return evasion_profile()
+ def _monster_stun_profile(self):
+  return monster_stun_profile()
  def _fireball_profile(self):
   return fireball_profile()
  def _pet_heal_profile(self):
@@ -255,7 +259,7 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
    self.invalidate_shop_purchase();self.invalidate_shop_phase();self.invalidate_pet_revive_phase();self.invalidate_pet_synthesis_phase()
    self.gold_context=None
    self.invalidate_skill()
-   self.invalidate_skill_effects()
+   self.invalidate_skill_effects();self.invalidate_monster_observations()
    self.ready=False;self.pending=None;self.pet_snapshot=PetSnapshot();self.skill_change_resync=True
    if self.world:
     self.world['pets_snapshot_complete']=False
@@ -265,7 +269,7 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
  def state(self):
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
    'epoch':self.epoch,'retry':self.retry,'chat':self.chat_snapshot(),'world':self.world,'characters':self.characters,
-   'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'fireball_capability':self.fireball_capability_view(),
+   'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'fireball_capability':self.fireball_capability_view(),'monster_stun_capability':self.monster_stun_capability_view(),
    'storage_session':self.storage_session_view(),'storage_capabilities':self.storage_capabilities_view(),
    'storage_operation':self.storage_operation_view(),'storage_operations':self.storage_operations_view(),
    'storage_purchase_operation':self.storage_purchase_operation_view(),'storage_purchase_operations':self.storage_purchase_operations_view(),
@@ -514,6 +518,7 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
    self.world['entity_generation']=self.world.get('entity_generation',0)+1
    e['entry_generation']=self.world['entity_generation']
    self.world['entities'][e['key']]=e
+   self.reset_monster_observation(e)
    if op==0x6a:self.remember_npc_block(e)
    self.emit('entity',entity=dict(e))
   elif op==0x78 and self.world:
@@ -532,14 +537,14 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
     if e['kind']==5:self.invalidate_pet_revive_npc(e['key']);self.invalidate_pet_synthesis_npc(e['key'])
     e.update(status=b[3],cell=list(b[4:6]),target=list(b[4:6]),received_ms=t)
     self.remember_npc_block(e)
-    if b[3]==1:e['hp']=0
+    if b[3]==1:e['hp']=0;self.invalidate_monster_observation(e)
     self.emit('entity',entity=dict(e))
     if b[3]==1 and self.world['combat']['target']==e['key']:self.world['combat']['target']=None
    self.emit('entity_state',key=f'{identity>>13}:{identity&8191}',status=b[3],cell=list(b[4:6]))
   elif op==0x6d and len(b)==3 and self.world:
    identity=int.from_bytes(b[1:3],'little')
    # 0x403040: same kind/id/direction packing as 0x6a, not ground-item opcode 0x71.
-   key=f'{identity>>13}:{(identity>>3)&1023}';self.world['entities'].pop(key,None);self.emit('entity_removed',key=key)
+   key=f'{identity>>13}:{(identity>>3)&1023}';self.world['entities'].pop(key,None);self.remove_monster_observation(key);self.emit('entity_removed',key=key)
    if self.world['combat']['target']==key:self.world['combat']['target']=None
    self.invalidate_npc(key);self.invalidate_shop_npc(key)
   elif op==0x68 and self.world:
@@ -621,10 +626,15 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
    self.world['combat']['events']=(self.world['combat']['events']+[event])[-60:]
    self.emit('combat',**event)
   elif op==0x45:
+   self.observe_monster_skill_end(b)
    effect=self.observe_skill_effect_state(b)
    self.observe_evasion_effect(effect)
   elif op==0x99:
    self.observe_skill_alarm(b)
+  elif op==0x9a:
+   # Diagnostic fields only; the uninitialized tail is never read or exposed.
+   # No remote monster effect projection or pending acknowledgement yet.
+   self.emit('skill_broadcast',**skill_broadcast(b))
   elif op==0xbd:
    if len(b)<2:raise ValueError('Truncated stats actor kind')
    if b[1]==3 and (len(b)!=5 or b[2]>=14):raise ValueError('Invalid player stats delta')
@@ -698,7 +708,7 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
    self.observe_skill_learning(b,self.skill_rx_seq)
    self.check_skill_learning_continuity()
    self.observe_ordinary_pickup(b);self.check_ordinary_pickup_continuity()
-   self.check_evasion_continuity();self.check_pet_heal_continuity();self.check_fireball_continuity();self.check_storage_item_continuity();self.check_storage_purchase_continuity();self.check_storage_gold_continuity();self.check_storage_pet_continuity()
+   self.check_evasion_continuity();self.check_pet_heal_continuity();self.check_fireball_continuity();self.check_monster_stun_continuity();self.check_storage_item_continuity();self.check_storage_purchase_continuity();self.check_storage_gold_continuity();self.check_storage_pet_continuity()
    if scroll_before is not None and scroll_own and scroll_before[0] is self.world and scroll_before[1] is self.owner_pet_context:
     self.observe_pet_revive_scroll(b,scroll_before[2],self.owner_pets,scroll_before[4],self.world['player'].get('gold'),inventory_before=scroll_before[3],inventory_after=self.world['inventory'])
    self.check_pet_revive_scroll_continuity()
@@ -1075,6 +1085,7 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
   if path=='/api/shop/buy':return await self.buy_ordinary_shop_item(obj)
   if path in ('/api/shop/open','/api/shop/close'):return await self.shop_action(path,obj)
   if path=='/api/skill/self-evasion':return await self.cast_self_evasion(obj)
+  if path=='/api/skill/monster-stun':return await self.cast_monster_stun(obj)
   if path=='/api/skill/fireball':return await self.cast_fireball(obj)
   if path=='/api/skill/heal-pet':return await self.cast_pet_heal(obj)
   if path=='/api/skill/self-effect':return await self.cast_self_effect(obj)
