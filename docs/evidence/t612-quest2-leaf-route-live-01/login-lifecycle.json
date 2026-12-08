@@ -1,0 +1,67 @@
+[
+  {
+    "id": 4,
+    "type": "phase",
+    "epoch": 205,
+    "phase": "login",
+    "retry": 0
+  },
+  {
+    "id": 14,
+    "type": "phase",
+    "epoch": 205,
+    "phase": "characters",
+    "retry": 0
+  },
+  {
+    "id": 17,
+    "type": "login_status",
+    "epoch": 205,
+    "stage": "manager_auth",
+    "result": 0
+  },
+  {
+    "id": 21,
+    "type": "phase",
+    "epoch": 205,
+    "phase": "reconnecting",
+    "retry": 1,
+    "reason": "LoginRejected",
+    "attempt": 1
+  },
+  {
+    "id": 25,
+    "type": "phase",
+    "epoch": 206,
+    "phase": "login",
+    "retry": 1
+  },
+  {
+    "id": 35,
+    "type": "phase",
+    "epoch": 206,
+    "phase": "characters",
+    "retry": 1
+  },
+  {
+    "id": 39,
+    "type": "login_status",
+    "epoch": 206,
+    "stage": "manager_auth",
+    "result": 1
+  },
+  {
+    "id": 45,
+    "type": "phase",
+    "epoch": 206,
+    "phase": "selecting",
+    "retry": 1
+  },
+  {
+    "id": 52,
+    "type": "phase",
+    "epoch": 207,
+    "phase": "offline",
+    "retry": 1
+  }
+]

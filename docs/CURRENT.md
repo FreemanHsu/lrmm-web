@@ -4,7 +4,8 @@
 
 ## 授权与运行
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。用户已授权全部测试服虚拟资产使用，无须逐笔审批；无现实付费、删/重置存档、改DB/服务器规则/GM、影响无关玩家、公开服务授权。
-当前 **offline204/retry1，无网关或SQL，五端口空闲**。T609actual02冻结0221ccd，normalclose203含login/manager/zone complete；自有网关62264停，wrapper81330退出143。T610一console8固定SELECT正常退出，游戏/SQL lease均released。旧sessionID、旧坐标不能替代下一次实际核对。
+当前 **offline207/retry1，无网关或SQL，五端口空闲**。T612首次通行尝试冻结e123405，在选角前manager认证205/result0拒绝，生产自动重连206/result1后等待选角；没有选角、Zone连接、移动或资产操作。root核归属后通过epoch206/selection_id3精确取消，close206 login/manager complete；自有网关65281已停、wrapper93222退出143。原失败报告和root取消证据已归档，T612正在补入最新207起点，不放宽运行时自动重连断言。
+历史T609终态：T609actual02冻结0221ccd，normalclose203含login/manager/zone complete；自有网关62264停，wrapper81330退出143。T610一console8固定SELECT正常退出，游戏/SQL lease均released。旧sessionID、旧坐标不能替代下一次实际核对。
 
 ## 当前角色与资产
 专用slot2 1707120702/type0/serial7716523971272904706；最新新203实际017/(113,87)。Lv10/HP44/max44/MP15/free24/SP5，力量17/敏捷5/准确15/幸运5，skill1lv1 allocated4，GP282476。任务1=2，任务2=1进行中，无357。无装备/出战宠。
@@ -25,7 +26,7 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。用户已�
 
 ## 协作与清理
 T606已先清；本领取里程碑又清T599/T605/T609/T610四树/临时分支/附件。完整binary patch等价、clean、必要32个T599文件逐字节归档、全历史bundle验证及失败后继关系均记录evidence/t609-t610-worktree-cleanup.json；原失败源码/报告保留在主库。T600成功357提交仍待、T604两新图实际仍待，保留；main和root不动，不推送。
-活跃 **T612**：树/Users/jun/.codex/worktrees/t612/lrmm-web、codex/t612-quest2-leaf-route，base51617e0，仅新tests/browser/test_quest2_leaf_route_live.py、tests/unit/test_quest2_leaf_route_live_driver.py、docs/tasks/T612-quest2-leaf-route-live.md。只离线编写，root唯一实际操作。另活跃 **T613**：树/Users/jun/.codex/worktrees/t613/lrmm-web、codex/t613-natural-leaf/base92210dc，仅新tests/browser/test_natural_leaf_live.py、tests/unit/test_natural_leaf_live_driver.py、docs/tasks/T613-natural-leaf-live.md。准备实际T612到达023后的有限主人普通197战斗/自然357拾取/恢复，未有未来实际输入不得执行；root独占实服。其它agent均停工。
+活跃 **T612**（9bac2ae→e123405已集成、root9专项2.637s通过；首次实服认证拒绝后的207起点补丁待验）：树/Users/jun/.codex/worktrees/t612/lrmm-web、codex/t612-quest2-leaf-route，base51617e0，仅新tests/browser/test_quest2_leaf_route_live.py、tests/unit/test_quest2_leaf_route_live_driver.py、docs/tasks/T612-quest2-leaf-route-live.md。只离线编写，root唯一实际操作。另活跃 **T613**：树/Users/jun/.codex/worktrees/t613/lrmm-web、codex/t613-natural-leaf/base92210dc，仅新tests/browser/test_natural_leaf_live.py、tests/unit/test_natural_leaf_live_driver.py、docs/tasks/T613-natural-leaf-live.md。准备实际T612到达023后的有限主人普通197战斗/自然357拾取/恢复，未有未来实际输入不得执行；root独占实服。其它agent均停工。
 
 ## 下一步
 T612从最新017出发，真实017→059→023、实际B0或已实现B1认证、current collision/移动75及新66/68/43恢复/正常下线；不能再把新gate全预设同服或等待远处全图实体。当前197若可见记录完整实际属性，不以静态spawnbox过滤；本步无战斗消费。随后197自然恢复之叶357（必要战斗/宠物原流程）、拾取、返回017交任务及必要保存；T611有限原配置/召唤限制已主核，勿重复全系统研究。任务2完成后NPC251 open会写隐藏10，下一阶段单独实现，不当只读自动重开。完整1707各系统/资源/多人与长时稳定性未完，任何子里程碑不代表总目标完成。

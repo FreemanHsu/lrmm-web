@@ -1,0 +1,12 @@
+{
+  "path": "/api/characters/cancel",
+  "body": {
+    "epoch": 206,
+    "selection_id": 3
+  },
+  "result": {
+    "offline": true,
+    "epoch": 207
+  },
+  "reason": "owned manager auth rejection205 then auto retry206; no character selection or Zone connection"
+}
