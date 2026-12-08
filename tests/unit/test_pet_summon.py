@@ -1,6 +1,7 @@
 """Synthetic offline evidence through actual codecs/models; no live operations."""
 import _paths
 import copy
+import json
 import struct
 import unittest
 from unittest.mock import patch
@@ -128,12 +129,28 @@ class PetSummonTests(unittest.TestCase):
 
     def test_only_bounded_source_profile_is_allowed(self):
         for kwargs in ([{'variant': n} for n in (1, 2, 255)]
-                       + [{'hp': 0}]
                        + [{'equipment_slots': n} for n in (4, 255)]):
             life = PetLifecycle(7)
             life.apply(packet(**kwargs), 7, 1)
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
                 PetSummon('profile', 0, 0, life)
+
+    def test_actual_synthesis_pet_zero_hp_requires_both_synthetic_success_packets(self):
+        # Original real269 record; subsequent 8F/BC are offline constructed events.
+        fixture = json.loads((_paths.ROOT / 'tests/fixtures/synthesis-269-success.json').read_text())
+        self.lifecycle = PetLifecycle(7)
+        self.lifecycle.apply(bytes.fromhex(fixture['result_packets'][2]), 7, 1)
+        before = self.lifecycle.snapshot()
+        self.assertEqual(before['records']['1:0']['projection']['view']['hp'], 0)
+        self.intent = PetSummon('new_pet', 0, 0, self.lifecycle)
+        self.assertEqual(self.lifecycle.snapshot(), before)
+        self.assertEqual(self.intent.payload, b'\x8d\x00\x00')
+        self.assertIsNone(self.observe(struct.pack('<BBBI', 0x8f, 0, 0, 0)))
+        view = self.lifecycle.snapshot()['records']['0:0']['projection']['view']
+        self.assertEqual(view['hp'], 0)  # Never heal optimistically.
+        body = struct.pack('<BB14HB', 0xbc, 0, *view['stats'], view['synergy'])
+        self.assertEqual(self.observe(body), 'confirmed')
+        self.assertEqual(self.lifecycle.snapshot()['records']['0:0']['projection']['view']['hp'], 0)
 
     def test_8f_alone_is_partial_and_bc_same_values_confirms(self):
         origin = self.lifecycle.snapshot()['records']['1:0']['projection']['origin']

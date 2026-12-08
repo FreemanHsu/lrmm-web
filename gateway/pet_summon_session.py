@@ -152,8 +152,8 @@ class PetSummonSession:
         if (type(record['generation']) is not int or not 0 < record['generation'] <= SAFE_INTEGER
                 or view['variant'] != 0 or type(view['equipment_slots']) is not int
                 or not 0 <= view['equipment_slots'] <= 3
-                or type(view['hp']) is not int or view['hp'] <= 0 or view.get('status') == 1):
-            raise ValueError('仅支持存活且开放装备槽为0至3的普通口袋宠物')
+                or type(view['hp']) is not int or not 0 <= view['hp'] <= 65535 or view.get('status') == 1):
+            raise ValueError('仅支持普通状态且开放装备槽为0至3的口袋宠物')
         return record
 
     async def summon_pet(self, obj):

@@ -24,7 +24,7 @@ class PetUI {
  get busy(){return this.sending||['pending','conflict','unconfirmed'].includes(this.world?.pet_operation?.status)}
  setMessage(message,requestId=null){this.message=message;this.messageRequestId=requestId}
  current(c){return this.world===c.world&&this.v.live.epoch===c.epoch&&this.v.live.generation===c.stream}
- sourceSupported(p){return p?.storage===1&&Number.isInteger(p.slot)&&p.slot>=0&&p.slot<20&&Number.isSafeInteger(p.generation)&&p.generation>0&&p.variant===0&&Number.isInteger(p.equipment_slots)&&p.equipment_slots>=0&&p.equipment_slots<=3&&Number.isInteger(p.hp)&&p.hp>0&&p.status!==1}
+ sourceSupported(p){return p?.storage===1&&Number.isInteger(p.slot)&&p.slot>=0&&p.slot<20&&Number.isSafeInteger(p.generation)&&p.generation>0&&p.variant===0&&Number.isInteger(p.equipment_slots)&&p.equipment_slots>=0&&p.equipment_slots<=3&&Number.isInteger(p.hp)&&p.hp>=0&&p.hp<=65535&&p.status!==1}
  recallSupported(p){return p?.storage===0&&Number.isInteger(p.slot)&&p.slot>=0&&p.slot<3&&Number.isSafeInteger(p.generation)&&p.generation>0&&[0,1].includes(p.variant)&&Number.isInteger(p.equipment_slots)&&p.equipment_slots>=0&&p.equipment_slots<=3}
  moveSupported(p){
   return p?.storage===1&&Number.isInteger(p.slot)&&p.slot>=0&&p.slot<20&&Number.isSafeInteger(p.generation)&&p.generation>0&&[0,1].includes(p.variant)&&Number.isInteger(p.equipment_slots)&&p.equipment_slots>=0&&p.equipment_slots<=3&&p.provenance==='packet'&&p.projection_revision===0&&p.stats_current===true&&p.origin?.storage===1&&p.origin.slot===p.slot&&typeof p.origin.record_hex==='string'&&/^[0-9a-f]{240}$/i.test(p.origin.record_hex)&&p.record_hex===p.origin.record_hex;

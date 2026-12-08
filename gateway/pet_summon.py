@@ -45,10 +45,12 @@ class PetSummon:
         source = initial['records'].get(source_key)
         if initial['retired'] or source is None or target_key in initial['records']:
             raise ValueError('Pet summon source or destination conflict')
+        # Original MixCore creates state0 with HP0; summon checks state, not HP>0.
         view = source['projection']['view']
         if (view['variant'] != 0 or type(view['equipment_slots']) is not int
-                or not 0 <= view['equipment_slots'] <= 3 or view['hp'] <= 0):
-            raise ValueError('Pet summon requires a living ordinary source with 0..3 equipment slots')
+                or not 0 <= view['equipment_slots'] <= 3
+                or type(view['hp']) is not int or not 0 <= view['hp'] <= 65535):
+            raise ValueError('Pet summon requires an ordinary state0 source with valid HP and 0..3 equipment slots')
         self._public = {'kind': 'pet_summon', 'request_id': request_id,
                         'pocket_slot': pocket_slot, 'active_slot': active_slot,
                         'source_generation': source['generation'],

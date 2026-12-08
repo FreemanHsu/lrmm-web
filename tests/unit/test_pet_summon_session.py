@@ -92,6 +92,27 @@ class PetSummonSessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.frames), 1)
         self.assertIsNone(self.b.inventory_intent)
 
+    async def test_actual_synthesis_zero_hp_source_waits_for_full_server_result(self):
+        fixture = json.loads((_paths.ROOT / 'tests/fixtures/synthesis-269-success.json').read_text())
+        await self.b.on_packet(bytes.fromhex(fixture['result_packets'][2]), 101)
+        source = copy.deepcopy(self.b.world['pets']['1:0'])
+        unchanged = copy.deepcopy(self.b.world['pets']['1:19'])
+        self.assertEqual((source['resource'], source['variant'], source['hp'], source['equipment_slots']), (269, 0, 0, 1))
+        self.obj.update(pocket_slot=0, expected_source=source)
+        self.assertEqual((await self.summon())['status'], 'pending')
+        self.assertEqual(len(self.frames), 1)
+        self.assertEqual(self.b.world['pets']['1:0'], source)
+        # Constructed confirmation; this test does not claim real8F/BC for269.
+        await self.b.on_packet(struct.pack('<BBBI', 0x8f, 0, 2, 0), 102)
+        self.assertEqual(self.status(), 'pending')
+        view = self.b.world['pets']['0:2']
+        await self.b.on_packet(struct.pack('<BB14HB', 0xbc, 2, *view['stats'], view['synergy']), 103)
+        self.assertEqual(self.status(), 'confirmed')
+        self.assertEqual(self.b.world['pets']['0:2']['hp'], 0)
+        self.assertEqual(self.b.world['pets']['1:19'], unchanged)
+        await self.summon()
+        self.assertEqual(len(self.frames), 1)
+
     async def test_notice90_has_no_owner_event_but_is_attributed_after_write(self):
         await self.summon()
         start = len(self.b.events)
@@ -356,9 +377,6 @@ class PetSummonSessionTests(unittest.IsolatedAsyncioTestCase):
             body = ordinary.copy()
             body[31] = value
             variants.append(bytes(body))
-        body = ordinary.copy()
-        struct.pack_into('<H', body, 83, 0)  # record +62, stat10 at +20, opcode +1
-        variants.append(bytes(body))
         variants.append(packet(slot=19, equipment_slots=4))
         for body in variants:
             await self.b.on_packet(body, 101)

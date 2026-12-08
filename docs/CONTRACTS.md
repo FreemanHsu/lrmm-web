@@ -132,7 +132,7 @@ T139/T141复核修正：send_motion_action写后await期间成员变化，若原
 攻击目标普通entity对象替换并非换代；await后检查当前key存在、kind/resource相符与存活及选中/会话/stream/操作代。明确目标移除、列表重选或画面重选递增操作代，删除→同key重建→重新选中也不能复活旧循环。没有凭kind/resource声称永久身份。
 
 ## T145 召唤单意图纯证据（下一步实施，未接API）
-新增PetSummon(request_id,pocket_slot,active_slot,lifecycle)；lifecycle必须为实际PetLifecycle，epoch严格整数，retired为空，完整屏障/ready/expected源代与源视图由未来session调用方核验。源口袋存在且variant0、equipment_slots3、hp>0；目标active空。此profile不证明全部时效/等级条件；后端服务器仍可静默拒绝。捕获源generation/origin、epoch及开始last_sequence，不伪造67或修改容器，不发送网络。public()深拷贝{kind:'pet_summon',request_id,pocket_slot,active_slot,source_generation,epoch}；payload由已验证summon_request生成只读bytes。
+新增PetSummon(request_id,pocket_slot,active_slot,lifecycle)；lifecycle必须为实际PetLifecycle，epoch严格整数，retired为空，完整屏障/ready/expected源代与源视图由未来session调用方核验。原T145初始profile为variant0、equipment_slots3、hp>0；当前容量0..3已由T273扩展，T675根据原版与真实新合成宠改为严格u16 HP含0，目标active仍须空。此profile不证明全部时效/等级条件；后端服务器仍可静默拒绝。捕获源generation/origin、epoch及开始last_sequence，不伪造67或修改容器，不发送网络。public()深拷贝{kind:'pet_summon',request_id,pocket_slot,active_slot,source_generation,epoch}；payload由已验证summon_request生成只读bytes。
 observe(body,before,after,epoch,sequence)只接受两个实际PetLifecycle对象作为调用方已经成功应用该包前后的容器；过期epoch/sequence<=开始/已观察屏障零变更；严格整数；合法新after须同epoch且last_sequence==sequence、before.last_sequence<sequence。解析或模型契约非法ValueError原子不累计；终态锁存后任何输入不改结果。仅处理原67及pet_control支持包；来源/ctx由未来adapter捕获，pure不自动接收连接。
 正常必须相关8F（精确pocket/active；before源generation与origin相符、目标空；after源消失且目标为同origin的新generation、stats_currentfalse）再相关BC完整属性（before/after同目标generation、after.stats_currenttrue）两阶段；BC先于8F不算证据；BD不得代替完整BC。其它宠物属性可穿插，但已捕获源或迁移后目标代发生冲突、目标被移除、pending中已见迁移后又匹配90等不猜成功。匹配90仅在未见8F且该口袋源仍原代、目标仍空时rejected；若已部分迁移则conflict，其他pocket的90忽略。非匹配8F若仍保留本源与目标前置则无证据，否则conflict。同种/resource/hash不能单独代替源代与实际8F关联。
 observe返回None或confirmed/rejected/conflict；finish_unconfirmed()锁存unconfirmed（不倒填确认，不重发）。纯状态只维护相关阶段与结果，所有实际资产只来自after容器；没有快照重登倒填、跨epoch完成、管理取消协议或自动补偿。离线成功只为状态机验证，需后续session/可操作UI/真实正常与拒绝/中断/存档验收。recall/83宠物交换另行实施，不混入本任务。
@@ -624,3 +624,7 @@ Standalone provider已启用该subset、capabilities execute=true/read_only=fals
 
 ### T668 实际合成结果与开放装备容量
 T273已确认record101是开放装备槽数0..3，非已穿戴件数。T668唯一真实A0成功的新269带容量1、三item/duration全0；旧==0门禁误报conflict并自动恢复。普通无装备合成来源和新结果必须容量合法0..3且所有item/duration为0，仍要求完整原packet/当前stats/派代、双源与非目标资产、BE及完整A3。实际308恢复六宠/金币2825212/技巧第2槽2已独立核验，307旧conflict历史不升级；修正后的回放不能冒称又执行一次合成。
+
+## T675 新合成宠物的普通状态与HP0
+
+原MixCore主动生成state0且HP/MP0；原双击/拖放及服务端召唤均无宠物HP>0前置。当前三层source gate允许variant0、合法u16 HP含0、容量0..3；保留显式status1拒绝、主人HP>0与全部当前源/目标/锁/写guard。不得用HP0推死态、发复活或伪造HP。唯真实8F+完整BC确认；HP可仍0，后续只能消费真实BD。自动回复依原服务端，未观测不填值。原证及边界见T675任务和evidence/t675-new-pet-summon-source.json。

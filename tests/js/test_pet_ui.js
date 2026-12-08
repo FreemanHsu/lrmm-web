@@ -18,6 +18,13 @@ const receipt=(body,status)=>({kind:'pet_summon',request_id:body.request_id,pock
  for(const edit of [w=>w.pets_snapshot_complete=false,w=>w.skills_snapshot_complete=false,w=>w.player.hp=0,w=>w.pets['1:0'].variant=1,w=>w.pets['1:0'].equipment_slots=4,w=>w.pets['1:0'].generation=true,w=>w.pets['0:2']={storage:0},w=>w.skill_operation={status:'pending'},w=>w.inventory_operation={status:'unconfirmed'},w=>w.pickup_pending.a=1,w=>w.combat.target='4:8']){
   x=setup();edit(x.world);x.select();await x.ui.submit();assert.equal(x.sent.length,0);
  }
+ // Real269 source fields from archived67; transport response remains synthetic.
+ const f=JSON.parse(fs.readFileSync(__dirname+'/../fixtures/synthesis-269-success.json','utf8'));
+ const raw=Buffer.from(f.result_packets[2],'hex');
+ x=setup();Object.assign(x.world.pets['1:0'],{resource:raw.readUInt16LE(3),variant:raw[31],hp:raw.readUInt16LE(83),max_hp:raw.readUInt16LE(87),equipment_slots:raw[102]});
+ assert.equal(x.world.pets['1:0'].hp,0);const original=JSON.stringify(x.world.pets);x.select();assert.equal(x.$('pet-summon-confirm').disabled,false);await x.ui.submit();assert.equal(x.sent.length,1);assert.equal(x.sent[0].body.expected_source.hp,0);assert.equal(JSON.stringify(x.world.pets),original);
+ for(const hp of [-1,65536,true,false,null,undefined,'0',0.5,NaN,Infinity]){x=setup();x.world.pets['1:0'].hp=hp;x.select();await x.ui.submit();assert.equal(x.sent.length,0)}
+ x=setup();Object.assign(x.world.pets['1:0'],{hp:0,status:1});x.select();await x.ui.submit();assert.equal(x.sent.length,0);
  for(const count of [0,1,2,3]){
   x=setup();x.world.pets['1:0'].equipment_slots=count;x.select();assert.equal(x.$('pet-summon-confirm').disabled,false);await x.ui.submit();assert.equal(x.sent.length,1);assert.equal(x.sent[0].body.expected_source.equipment_slots,count);
  }
