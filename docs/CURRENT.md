@@ -6,15 +6,15 @@
 
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测试服虚拟资产已获长期使用授权，无须逐笔询问；无现实付费、删除/重置存档、DB/规则/概率/GM修改、无关玩家或公共暴露授权。agent仅离线且按文件归属工作。
 
-当前无网关、游戏会话或SQL控制台。最新T660 actual05冻结ef5f7c5：023实际16组主人75/宠物76确认，最后主人cell[105,172]→target[99,175]，宠物cell[106,172]→target[99,174]；全部资产未变、无攻击/拾取。driver分段规划在弯道拒绝暂离目标一步而failed。正常offline284/retry0/closed283，三连接complete，gateway33907已停/lease05 released；evidence/t660-core-actual05与root-verification-05。T662离线双原生确认主人[98,176]、宠物[99,175]为合法绕行，无门区；修正仅允许有限相邻绕障，保留两起点原生/长度/门区约束和总移动预算。下次现场核fresh284/retry0/last_closeNone及端口，当前位置以新66为准。
+当前无网关、游戏会话或SQL控制台。最新T660 actual06冻结3554b2e：023真实宠物击杀resource21/Lv9，产生新kind1/resource21/variant1核心id13/[105,184]；核心尚未拾取，未发81。主人升15级/HP59/GP2121483/XP19200，active208Lv16经验25469/HP131。已独核结算批和全资产，下一移动目标误落核心格被正常选择语义拦截，failed保留。正常offline286/retry0/closed285，三连接complete，gateway34780停/lease06 released；evidence/t660-core-actual06及root-verification-06。最新主人75 cell[99,175]→target[106,184]，宠物[104,183]→[105,183]。下次现场核fresh286/retry0/last_closeNone及端口，重新入图按实际资产续接；旧地面核心不跨epoch冒认归属。
 
 ## 最后实际角色与资产
 
-专用slot2 **1707120702** / type0 / serial7716523971272904706；T660 actual05在023，最后主人75目标[99,175]。Lv14，HP56/56，GP1717867，free44/SP9，skill1lv1 allocated4，任务1=2/任务2=2，无装备。槽0/1角色未操作。主人XP不在66，不声称已验其保存。
+专用slot2 **1707120702** / type0 / serial7716523971272904706；T660 actual06在023，最后主人75目标[106,184]。Lv15，HP59/59，GP2121483，free49/SP10，skill1lv1 allocated4，任务1=2/任务2=2，无装备。槽0/1角色未操作。主人XP不在66，不声称已验其保存。
 
 12占用背包槽：0=8326×1 duration10800；1=8593×99；2=8115×9；3=5905×1、4=5904×1；5/6=5906/5907各1；7/8=5908各1；9/10=5909各1；11=5910×1；12空。3/4交换已实际保存，不能照旧布局复位。357已被任务2提交消耗。
 
-六只，其中原slot1已实际召唤到active0；其余五只口袋：slot0资源208/Lv17/variant0/HP68/132、XP36569/base30753/next39848；active0（原slot1）资源208/Lv16/variant0/HP131/131、XP23569；slot2资源208/Lv16/variant0/HP121/121、XP23569；slot3/4/5资源341/327/278，Lv38/38/35，variant1。全sex0、原选定SQL mixnum0；无宠物装备。slot1/2分别由T641/T644真实金币复活。最近SQL保存核验仍T643（在slot2复活前），不得冒称覆盖之后存档。
+六只，其中原slot1已实际召唤到active0；其余五只口袋：slot0资源208/Lv17/variant0/HP68/132、XP36569/base30753/next39848；active0（原slot1）资源208/Lv16/variant0/HP131/131、XP25469；slot2资源208/Lv16/variant0/HP121/121、XP23569；slot3/4/5资源341/327/278，Lv38/38/35，variant1。全sex0、原选定SQL mixnum0；无宠物装备。slot1/2分别由T641/T644真实金币复活。最近SQL保存核验仍T643（在slot2复活前），不得冒称覆盖之后存档。
 
 **任务2已提交完成，不得再次提交或自动打开NPC251。** 完成后choice1会写隐藏switch10。NPC262/task3配置type52/map0/x0/y0常规入口受阻，未知动态入口未排尽；保留范围，不为它重开006地图研究或改服。
 
@@ -38,7 +38,7 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测�
 - **T661已验收停工**：024132f→1d3250c；root实际Chrome发现兄弟面板未锁，536c0c4修复，5场景/7图/107源根核通过，正常关闭Chrome/静态服务。全部默认JS+缓存段通过。明确synthetic，无实服A0/资产结论。必要证据已归档，补丁等价/bundle验证后树/分支/附件已清，evidence/synthesis-execution-browser-cleanup.json。
 
 
-root独占实服/API/SQL/Chrome/进程/共享缓存；当前全部无连接，offline284及资产如上。T662只读审查已停，无文件改动。
+root独占实服/API/SQL/Chrome/进程/共享缓存；当前全部无连接，offline286及资产如上。T662只读审查已停，无文件改动。
 
 ## 回归与后续
 

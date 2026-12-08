@@ -35,8 +35,10 @@ PINS = {REPORT:'0a968da7c5c0c753f536d553efee0bc4caf009947ad0c7c47a158d2f973dd8f7
 OWN = ('tests/browser/test_synthesis_core_live.py','tests/unit/test_synthesis_core_live_driver.py','docs/tasks/T660-synthesis-core-live.md')
 PREP_REPORT='docs/evidence/t660-core-actual03/report.json'
 PREP_PROOF='docs/evidence/t660-root-verification-03.json'
-RESUME_REPORT='docs/evidence/t660-core-actual05/report.json'
-RESUME_PROOF='docs/evidence/t660-root-verification-05.json'
+ROUTE_REPORT='docs/evidence/t660-core-actual05/report.json'
+ROUTE_PROOF='docs/evidence/t660-root-verification-05.json'
+RESUME_REPORT='docs/evidence/t660-core-actual06/report.json'
+RESUME_PROOF='docs/evidence/t660-root-verification-06.json'
 collision = adapted(paid.collision, MAPS=MAPS)
 transition = adapted(t.transition, GATES=GATES, collision=collision, transport=paid.transport)
 # Keep both native paths and all gate/length guards. An adjacent detour may
@@ -115,14 +117,24 @@ def saved_start():
         and sum(x['path']==SUMMON for x in r['requests'])==1 and r['summon']['receipt']['status']=='confirmed','Only confirmed prior summon')
     s=r['steps'][-1]['state'];peaceful(historical(),r['summon']['before'],cross_entry=True);peaceful(r['summon']['after']['world'],s)
     require(s['world']['map']=='023' and s['latest'][0]['target']==[222,65], 'Actual023 saved route required')
-    r,p=read(ROOT/RESUME_REPORT),read(ROOT/RESUME_PROOF)
-    require(p['status']=='verified_joint_movement_before_planner_failure' and p['report_sha256']==sha(ROOT/RESUME_REPORT)
+    r,p=read(ROOT/ROUTE_REPORT),read(ROOT/ROUTE_PROOF)
+    require(p['status']=='verified_joint_movement_before_planner_failure' and p['report_sha256']==sha(ROOT/ROUTE_REPORT)
         and p['full_assets_unchanged'] is True and r['ended_offline'] is True and not r['root_action_required'], 'Reviewed current movement required')
     offline(r['terminal_state'],284,attempt=283,zones=1,retry=0)
     require(all(x['path'] in {LOGIN,SELECT,MOVE,LOGOUT} for x in r['requests']),'No unresolved asset changes')
     current=r['steps'][-1]['state'];peaceful(s['world'],current,cross_entry=True)
     require(current['world']['map']=='023' and current['latest'][0]['target']==[99,175],'Latest actual movement required')
-    return current
+    r,p=read(ROOT/RESUME_REPORT),read(ROOT/RESUME_PROOF)
+    require(p['status']=='verified_natural_core_drop_before_approach_failure' and p['report_sha256']==sha(ROOT/RESUME_REPORT)
+        and p['battle_assets_verified'] is True and p['core_pickups']==0
+        and r['ended_offline'] is True and not r['root_action_required'],'Reviewed battle continuation required')
+    offline(r['terminal_state'],286,attempt=285,zones=1,retry=0)
+    require(len(r['fights'])==1 and not any(x['path'] in (CORE,SUMMON,RESYNC) for x in r['requests']),'One settled battle, no unresolved pickup')
+    fight=r['fights'][0];peaceful(current['world'],fight['before'],cross_entry=True)
+    battle_assets(fight['before'],fight['after'],r['events'],fight['settlement_batch'])
+    s=r['steps'][-1]['state'];peaceful(fight['after']['world'],s)
+    require(s['world']['map']=='023' and s['latest'][0]['target']==[106,184],'Latest actual battle position required')
+    return s
 
 
 def cross_pets(a,b):
@@ -244,7 +256,7 @@ def classify(acquisition,recovered):return 'passed' if acquisition and recovered
 def hashes():
     paths=set((ROOT/'gateway').glob('*.py'))|set((ROOT/'web').rglob('*.js'))|set((ROOT/'web').glob('*.css'))
     paths|=set((ROOT/'web').glob('*.json'))|set((ROOT/'web').glob('maps/*/world.json'))|set((ROOT/'tests/browser').glob('*.py'))
-    paths|={ROOT/p for p in (*OWN,REPORT,PROOF,PREP_REPORT,PREP_PROOF,RESUME_REPORT,RESUME_PROOF,'web/index.html','gateway/cipher-table.json','tools/map-registered-regions.json','scripts/start.sh')}
+    paths|={ROOT/p for p in (*OWN,REPORT,PROOF,PREP_REPORT,PREP_PROOF,ROUTE_REPORT,ROUTE_PROOF,RESUME_REPORT,RESUME_PROOF,'web/index.html','gateway/cipher-table.json','tools/map-registered-regions.json','scripts/start.sh')}
     if (ROOT/'assets-manifest.json').is_file():paths.add(ROOT/'assets-manifest.json')
     return {p.relative_to(ROOT).as_posix():sha(p) for p in sorted(paths)}
 
@@ -523,8 +535,11 @@ def adjacent_goal(s,cell):
     for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)):
         p=[cell[0]+dx,cell[1]+dy]
         if all(0<=v<256 for v in p) and not flags[p[0]*256+p[1]]&7:
-            try:navigation(s,p)
+            try:plan=navigation(s,p)
             except (AssertionError,subprocess.SubprocessError):continue
+            # UI clicks on a drop select it instead of issuing movement. A
+            # partial native segment can end on the drop even for another goal.
+            if plan['target']==cell or plan['target']==s['latest'][0]['target']:continue
             return p
     raise AssertionError('No bounded new adjacent core target')
 
