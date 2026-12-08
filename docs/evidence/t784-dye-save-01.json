@@ -1,0 +1,45 @@
+{
+  "read_only": true,
+  "actual_game_server": false,
+  "query": "SELECT h.id_idx,h.hero_order,h.avatar_head,h.gold,(SELECT COUNT(*) FROM gamedata.u_hero x WHERE x.id_idx=1 AND x.hero_order=0),(SELECT COUNT(*) FROM gamedata.u_item i WHERE i.id_idx=1 AND i.hero_order=0 AND i.socket_type=0 AND i.socket_num=17),(SELECT COUNT(*) FROM gamedata.u_item i WHERE i.id_idx=1 AND i.hero_order=0 AND i.item_idx=806) FROM gamedata.u_hero h WHERE h.id_idx=1 AND h.hero_order=0 AND BINARY h.name=BINARY 'arlen1707' LIMIT 2;",
+  "report": "var/t784-dye-actual01/report.json",
+  "report_sha256": "0d5109c4ea1b3a86a337b20f27a1ae74865cf2ae42c5d5891e4e1dcd2b51e7e1",
+  "expected": [
+    [
+      1,
+      0,
+      8569,
+      4169224835,
+      1,
+      0,
+      0
+    ]
+  ],
+  "source_commit": "30eef2f0865c027c7d444097888084d218b7f18d",
+  "source_sha256": {
+    "tools/check_dye_result_save.py": "3abe1fbbc5d0fd2bd4059ec38f38debcea240808c4efe6d71de7f5ad287ec411",
+    "tools/owned_console_query.py": "be0fb23141d6b78f76f3403cb136ad56e626d2e420669f54f371ccadbfe773c4",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18"
+  },
+  "observed_at_utc": "2026-12-08T19:38:54.905879+00:00",
+  "complete": true,
+  "console_logged_out": true,
+  "limits": [
+    "Only owned hair color, GP and source/item absence; not a full database snapshot or crash-durability proof.",
+    "Single post-logout selected observation, not a preimage or save queue barrier."
+  ],
+  "rows": [
+    [
+      1,
+      0,
+      8569,
+      4169224835,
+      1,
+      0,
+      0
+    ]
+  ],
+  "diagnostic": null,
+  "source_hashes_stable": true
+}

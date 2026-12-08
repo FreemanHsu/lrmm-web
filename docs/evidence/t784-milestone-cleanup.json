@@ -1,0 +1,119 @@
+{
+  "milestone": "T784 fixed hair dye finite player flow",
+  "rows": [
+    {
+      "task": "t785",
+      "worktree": "/Users/jun/.codex/worktrees/t785/lrmm-web",
+      "branch": "codex/t785-dye-intent",
+      "head": "6851a2badbf820e1a43f81ed776a88342e93b569",
+      "base": "d8009d84ef11cbf99562138f023550ae4c72ab13",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "6851a2badbf820e1a43f81ed776a88342e93b569",
+          "integrated": "62debb30efcd53175d014a8d86cefabcda72bd94",
+          "exact_patch_sha256": "3b432c51be1d814ce71d95a0b119957b44932b5f81550b423ac4307695a1d1f2"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t786",
+      "worktree": "/Users/jun/.codex/worktrees/t786/lrmm-web",
+      "branch": "codex/t786-dye-ui",
+      "head": "09eb82bc35dbcde71f27339c1ac54254e6873271",
+      "base": "d8009d84ef11cbf99562138f023550ae4c72ab13",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "09eb82bc35dbcde71f27339c1ac54254e6873271",
+          "integrated": "6dee863bc026d0350e05618ba6f7bbc3240567b0",
+          "exact_patch_sha256": "47ea20dbdab73be9d924664bf5b2a00791b614432aec0270b219e7068734059c"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t787",
+      "worktree": "/Users/jun/.codex/worktrees/t787/lrmm-web",
+      "branch": "codex/t787-dye-avatar-cache",
+      "head": "c41df3f44f8717bdcfc59f827b6f87d87e8d02f4",
+      "base": "d8009d84ef11cbf99562138f023550ae4c72ab13",
+      "stopped": true,
+      "ignored_files": [
+        "var/t787-build/SHA256SUMS",
+        "var/t787-build/first/appearance/type0-hb000-unarmed-a0-w0-c22176-hair-layer4-v2/atlas.png",
+        "var/t787-build/first/appearance/type0-hb000-unarmed-a0-w0-c22176-hair-layer4-v2/avatar.json",
+        "var/t787-build/first/appearance/type0-hb000-unarmed-a0-w0-c22176-hair-layer4-v2/contact-sheet.png",
+        "var/t787-build/first/appearance/type0-hb000-unarmed-a0-w0-c23017-hair-layer4-v2/atlas.png",
+        "var/t787-build/first/appearance/type0-hb000-unarmed-a0-w0-c23017-hair-layer4-v2/avatar.json",
+        "var/t787-build/first/appearance/type0-hb000-unarmed-a0-w0-c23017-hair-layer4-v2/contact-sheet.png",
+        "var/t787-build/first/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/atlas.png",
+        "var/t787-build/first/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/avatar.json",
+        "var/t787-build/first/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/contact-sheet.png",
+        "var/t787-build/first/appearance/type0-hb018-hw024-a9001-w9315-c22176-hair-layer4-v2/atlas.png",
+        "var/t787-build/first/appearance/type0-hb018-hw024-a9001-w9315-c22176-hair-layer4-v2/avatar.json",
+        "var/t787-build/first/appearance/type0-hb018-hw024-a9001-w9315-c22176-hair-layer4-v2/contact-sheet.png",
+        "var/t787-build/first/appearance/type0-hb018-hw024-a9001-w9315-c23017-hair-layer4-v2/atlas.png",
+        "var/t787-build/first/appearance/type0-hb018-hw024-a9001-w9315-c23017-hair-layer4-v2/avatar.json",
+        "var/t787-build/first/appearance/type0-hb018-hw024-a9001-w9315-c23017-hair-layer4-v2/contact-sheet.png",
+        "var/t787-build/first/appearance/type0-hb018-hw024-a9001-w9315-c8569-hair-layer4-v2/atlas.png",
+        "var/t787-build/first/appearance/type0-hb018-hw024-a9001-w9315-c8569-hair-layer4-v2/avatar.json",
+        "var/t787-build/first/appearance/type0-hb018-hw024-a9001-w9315-c8569-hair-layer4-v2/contact-sheet.png",
+        "var/t787-build/first/appearance/type0-hb018-hw024-a9001-w9315/atlas.png",
+        "var/t787-build/first/appearance/type0-hb018-hw024-a9001-w9315/avatar.json",
+        "var/t787-build/first/appearance/type0-hb018-hw024-a9001-w9315/contact-sheet.png",
+        "var/t787-build/first/avatar-assets.js",
+        "var/t787-build/second/appearance/type0-hb000-unarmed-a0-w0-c22176-hair-layer4-v2/atlas.png",
+        "var/t787-build/second/appearance/type0-hb000-unarmed-a0-w0-c22176-hair-layer4-v2/avatar.json",
+        "var/t787-build/second/appearance/type0-hb000-unarmed-a0-w0-c22176-hair-layer4-v2/contact-sheet.png",
+        "var/t787-build/second/appearance/type0-hb000-unarmed-a0-w0-c23017-hair-layer4-v2/atlas.png",
+        "var/t787-build/second/appearance/type0-hb000-unarmed-a0-w0-c23017-hair-layer4-v2/avatar.json",
+        "var/t787-build/second/appearance/type0-hb000-unarmed-a0-w0-c23017-hair-layer4-v2/contact-sheet.png",
+        "var/t787-build/second/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/atlas.png",
+        "var/t787-build/second/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/avatar.json",
+        "var/t787-build/second/appearance/type0-hb000-unarmed-a0-w0-c8569-hair-layer4-v2/contact-sheet.png",
+        "var/t787-build/second/appearance/type0-hb018-hw024-a9001-w9315-c22176-hair-layer4-v2/atlas.png",
+        "var/t787-build/second/appearance/type0-hb018-hw024-a9001-w9315-c22176-hair-layer4-v2/avatar.json",
+        "var/t787-build/second/appearance/type0-hb018-hw024-a9001-w9315-c22176-hair-layer4-v2/contact-sheet.png",
+        "var/t787-build/second/appearance/type0-hb018-hw024-a9001-w9315-c23017-hair-layer4-v2/atlas.png",
+        "var/t787-build/second/appearance/type0-hb018-hw024-a9001-w9315-c23017-hair-layer4-v2/avatar.json",
+        "var/t787-build/second/appearance/type0-hb018-hw024-a9001-w9315-c23017-hair-layer4-v2/contact-sheet.png",
+        "var/t787-build/second/appearance/type0-hb018-hw024-a9001-w9315-c8569-hair-layer4-v2/atlas.png",
+        "var/t787-build/second/appearance/type0-hb018-hw024-a9001-w9315-c8569-hair-layer4-v2/avatar.json",
+        "var/t787-build/second/appearance/type0-hb018-hw024-a9001-w9315-c8569-hair-layer4-v2/contact-sheet.png",
+        "var/t787-build/second/appearance/type0-hb018-hw024-a9001-w9315/atlas.png",
+        "var/t787-build/second/appearance/type0-hb018-hw024-a9001-w9315/avatar.json",
+        "var/t787-build/second/appearance/type0-hb018-hw024-a9001-w9315/contact-sheet.png",
+        "var/t787-build/second/avatar-assets.js",
+        "var/t787-build/unit-tests.log",
+        "var/t787-build/validation.json"
+      ],
+      "patches": [
+        {
+          "original": "c41df3f44f8717bdcfc59f827b6f87d87e8d02f4",
+          "integrated": "1352c5e85926d66e837cce904f643bab893d5f4f",
+          "exact_patch_sha256": "37d976aacb273cd5fbc57e814316fc9462928b300ad9194998f34138470a3c61"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "plan_sha256": "b07aeabea2ad2f3eafcbf09cac9c56b7da83aebff926ad2d81bc79d891d1c013",
+  "tool_sha256": "ea5863796381f6d1b75d15cbef66ec9931b3835187be67f02e71d0a19c60ea3f",
+  "bundle": "var/milestone-archives/t784/accepted-task-branches.bundle",
+  "bundle_sha256": "b0b7753edaae640b8d4d93e5732c4368da553f766735209d5dd30fb3dae36e37",
+  "bundle_verified": true,
+  "complete": true,
+  "attachments_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client"
+  ],
+  "retained_reasons": "Main/current integration and any task not named in reviewed plan."
+}

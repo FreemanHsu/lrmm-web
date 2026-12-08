@@ -1,0 +1,11 @@
+{
+  "files": {
+    "t784-dye-actual01/preview.png": "3194e03ecb1975ac9878c714dd77cb3ab91c5f96e8c89086b47dd587007f514b",
+    "t784-dye-actual01/report.json": "0d5109c4ea1b3a86a337b20f27a1ae74865cf2ae42c5d5891e4e1dcd2b51e7e1",
+    "t784-dye-actual01/relogged.png": "049728b680572502780d38c6b40cc119cfcdcd8cbd1d8a9cba59929b27a19bb1",
+    "t784-dye-actual01/result.png": "d3c42e8de1ef64b856fbb397d4cf1d23efe88291bc829bf4145fa1cd6d3fb7a1",
+    "t784-dye-actual01/recovered.png": "0899265a4eb1905e15195d2cd3e184b86eba7e562f3a5957a34d3ed059ee732d",
+    "t784-dye-actual01/packets.ndjson": "6982852cca2847bab0dd65311a00f2c7e2070f5521d444b2c169ccfd4bfc6a8b"
+  },
+  "raw_secret_scope": "Existing sanitized non-auth capture; FC exact4 only, no credentials/tickets."
+}
