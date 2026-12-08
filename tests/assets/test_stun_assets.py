@@ -3,11 +3,16 @@ import _paths
 from collections import Counter
 import copy
 import hashlib
+import importlib.util
+import io
 import json
 import os
+import runpy
 from pathlib import Path
 import shutil
 import struct
+import sys
+import types
 import subprocess
 import tempfile
 import unittest
@@ -84,8 +89,21 @@ class StunAssetsTests(unittest.TestCase):
     def test_reproducible_manifest_and_js_global(self):
         second = self.base / 'second'
         builder.build_stun_assets(CLIENT, second)
+        original_hashes = {
+            '0092.wav': '1e708742211768dc9b736a8c2df5d33554655443cb529187fca6879436dc813c',
+            '0093.wav': 'c765c3a0166316afbd7fc0e725c257306462dd6688ed489251ead64b79fa77bd',
+            'stun-assets.js': '05377959502f2e1fda87cd6275137ef1e9aeba45adc7490d905ce5d0ce391222',
+            'manifest.json': '1958d102d45a2f7706cb45afbc530a1fec56c48d87e91053189134f139ee050a',
+        }
+        cli = self.base / 'cli-aliases'
+        subprocess.run([sys.executable, '-B', str(ROOT / 'tools/build_stun_assets.py'),
+                        '--client-root', str(CLIENT), '--output-dir', str(cli)],
+                       capture_output=True, text=True, check=True)
         for name in FILES:
-            self.assertEqual((self.output / name).read_bytes(), (second / name).read_bytes())
+            raw = (self.output / name).read_bytes()
+            self.assertEqual(raw, (second / name).read_bytes())
+            self.assertEqual(raw, (cli / name).read_bytes())
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), original_hashes[name])
         manifest = json.loads((self.output / 'manifest.json').read_text())
         for name, digest in manifest['output_sha256'].items():
             self.assertEqual(hashlib.sha256((self.output / name).read_bytes()).hexdigest(), digest)
@@ -110,7 +128,7 @@ class StunAssetsTests(unittest.TestCase):
             builder.build_stun_assets(CLIENT, rejected, profile='other')
 
     def test_scope_new_directory_symlink_and_staging_failure(self):
-        for path in (self.output, ROOT / 'web/stun', ROOT / 'var/t754-build', CLIENT / 'data/stun'):
+        for path in (self.output, ROOT / 'web/stun/unrelated', ROOT / 'var/t754-build', CLIENT / 'data/stun'):
             with self.assertRaises(FormatError):
                 builder.build_stun_assets(CLIENT, path)
         alias = self.base / 'alias'
@@ -146,6 +164,108 @@ class StunAssetsTests(unittest.TestCase):
             with mock.patch.object(builder, 'parse_ina_bytes', return_value=altered), self.assertRaises(FormatError):
                 builder.build_stun_assets(CLIENT, self.base / 'invalid-ina')
             self.assertFalse((self.base / 'invalid-ina').exists())
+
+
+    def test_exact_web_stun_publish_rebuild_and_protect_existing_files(self):
+        project = self.base / 'publish-project'
+        output = project / 'web/stun'
+        with mock.patch.object(builder, 'ROOT', project):
+            builder.build_stun_assets(CLIENT, output)
+            original = {name: (output / name).read_bytes() for name in FILES}
+            self.assertEqual(original, {name: (self.output / name).read_bytes() for name in FILES})
+            (output / 'unrelated.txt').write_text('preserve me')
+            builder.build_stun_assets(CLIENT, output)
+            self.assertEqual(original, {name: (output / name).read_bytes() for name in FILES})
+            self.assertEqual((output / 'unrelated.txt').read_text(), 'preserve me')
+            for bad in (project / 'web', output / 'child', project / 'web/other', project / 'var/unrelated'):
+                with self.assertRaises(FormatError):
+                    builder.build_stun_assets(CLIENT, bad)
+            with mock.patch.object(builder, 'build_pack', side_effect=FormatError('SHA256 differs')):
+                with self.assertRaises(FormatError):
+                    builder.build_stun_assets(CLIENT, output)
+            self.assertEqual(original, {name: (output / name).read_bytes() for name in FILES})
+            write_bytes = Path.write_bytes
+            for failed in FILES:
+                def fail(path, data):
+                    if path.name == failed:
+                        write_bytes(path, data[:10])
+                        raise OSError('injected publish stage failure')
+                    return write_bytes(path, data)
+                with mock.patch.object(Path, 'write_bytes', fail), self.assertRaises(OSError):
+                    builder.build_stun_assets(CLIENT, output)
+                self.assertEqual(original, {name: (output / name).read_bytes() for name in FILES})
+                self.assertFalse(list(output.parent.glob('.stun-*')))
+            for name in FILES:
+                dest = output / name
+                dest.unlink()
+                dest.symlink_to(CLIENT / 'data/effect/0092.wav')
+                with self.assertRaisesRegex(FormatError, 'symlink'):
+                    builder.build_stun_assets(CLIENT, output)
+                dest.unlink()
+                dest.mkdir()
+                with self.assertRaisesRegex(FormatError, 'directory'):
+                    builder.build_stun_assets(CLIENT, output)
+                dest.rmdir()
+                dest.write_bytes(original[name])
+            with self.assertRaisesRegex(FormatError, 'overlap'):
+                builder.build_stun_assets(project, output)
+
+    def test_standard_preview_calls_real_builder_with_config_free_isolation(self):
+        project = self.base / 'standard-project'
+        web = project / 'web'
+        web.mkdir(parents=True)
+        fixture = project / 'tests/fixtures/runtime-calibration.json'
+        fixture.parent.mkdir(parents=True)
+        fixture.write_text('{}')
+        calls = []
+        modules = {}
+        exports = {
+            'build_animations': ['build'], 'build_world': ['build'],
+            'render_scene': ['render'], 'build_gameplay_assets': ['build'],
+            'build_supported_avatars': ['build'], 'build_supported_effects': ['build'],
+            'build_core_icons': ['build_core_icons'], 'build_npc_assets': ['build_npc_assets'],
+            'build_npc_marked_assets': ['build_npc_marked_assets'],
+            'build_selfheal_assets': ['build_selfheal_assets'],
+            'build_evasion_assets': ['build_evasion_assets'],
+            'build_fireball_assets': ['build_fireball_assets'],
+            'build_character_creation_preview': ['build_character_creation_preview'],
+            'build_character_name_policy': ['build_policy'], 'stage_evidence': ['stage'],
+            'decode': [], 'map_registered_regions': [],
+        }
+        for module_name, names in exports.items():
+            module = types.ModuleType(module_name)
+            for name in names:
+                setattr(module, name, lambda *a, _name=module_name, **k: calls.append(_name))
+            modules[module_name] = module
+        modules['build_world'].MAPS = ['057']
+        modules['map_registered_regions'].PROFILE = 'test-regions'
+        modules['decode'].CLIENT, modules['decode'].OUT, modules['decode'].PROJECT = CLIENT, web, project
+        with mock.patch.dict(sys.modules, modules), mock.patch.object(builder, 'ROOT', project):
+            runpy.run_path(str(ROOT / 'tools/build_preview.py'), run_name='__main__')
+        self.assertIn('build_fireball_assets', calls)
+        for name in FILES:
+            self.assertEqual((web / 'stun' / name).read_bytes(), (self.output / name).read_bytes())
+        self.assertFalse((project / 'assets-manifest.json').exists(), 'preview does not generate root cache index')
+
+    def test_existing_manifest_import_includes_stun_keys_without_glob_discovery(self):
+        project = self.base / 'manifest-project'
+        project.mkdir()
+        source = self.base / 'import-source'
+        shutil.copytree(self.output, source / 'stun')
+        (source / 'not-listed.txt').write_text('not part of reviewed cache')
+        manifest = {'files': {'stun/' + name: {'bytes': (source / 'stun' / name).stat().st_size,
+                     'sha256': hashlib.sha256((source / 'stun' / name).read_bytes()).hexdigest()} for name in FILES}}
+        (project / 'assets-manifest.json').write_text(json.dumps(manifest))
+        spec = importlib.util.spec_from_file_location('t754_setup_local', ROOT / 'scripts/setup_local.py')
+        setup = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(setup)
+        setup.ROOT = project
+        with mock.patch.object(sys, 'argv', ['setup_local.py', '--preview-output', str(source)]), mock.patch('sys.stdout', new_callable=io.StringIO):
+            setup.main()
+        for name in FILES:
+            self.assertEqual((project / 'web/stun' / name).read_bytes(), (self.output / name).read_bytes())
+        self.assertFalse((project / 'web/not-listed.txt').exists())
+        self.assertEqual(json.loads((project / 'assets-manifest.json').read_text()), manifest)
 
 
 if __name__ == '__main__':

@@ -79,3 +79,24 @@ assert result.wasSuccessful()
 |manifest.json|1433|1958d102d45a2f7706cb45afbc530a1fec56c48d87e91053189134f139ee050a|
 
 完成的是固定成功原资源和独立表现组件，**root尚需正常页面event gate/pass1/目标逻辑阶段/caster与声音/缓存接线及有限浏览器验收**。Windows逐帧/同tick新链相位/RGB555/音频听测、373完整pose与21音轨、抵挡ef308、低等级资源、远端及多实例覆盖仍未验。复用T742真实成功/45证据，不增加实服完成声明。提交后停止，等待root验收集成及里程碑安全清理。
+
+## T754-B · 标准构建与受控发布追加（2026-12-09）
+
+在原 `7356417` 隔离树上有限追加，仅修改 `tools/build_stun_assets.py`、`tools/build_preview.py`、已有新资产专项和本任务。root确认没有另一个manifest生成工具；未改共享web/index/world/.gitignore、setup_local或根assets-manifest，未写任何本树/主库正式缓存，未联网/读配置。
+
+builder现在接受两种受控路径：原 `var/t754-build/<新子目录>` 仍拒绝已有目录；或**本checkout exact `web/stun`**，允许首次创建与重复发布。拒绝其他web目录/子目录、输出目录或四个固定文件的symlink、文件位置被目录占用、与原客户端源重叠。全部输入SHA/像素/INA/PCM验证和四文件暂存成功后才发布；已有web/stun仅逐一替换0092/0093/manifest/stun-assets.js，JS最后，保留无关文件，不替换任意目录。暂存失败不改旧包并清临时目录；沿fireball方式，不把四次文件rename声称跨文件事务。CLI保留 `--client-dir/--output`，增加同义 `--client-root/--output-dir`。
+
+标准 `build_preview.py` 在fireball后调用 `build_stun_assets(CLIENT, OUT/'stun')`，沿现有资源位置配置机制；本树无config不视为缺陷，也未运行其他整套资源构建。测试通过假模块隔离无关构建、使用真实stun builder和已知原资源，验证标准脚本确实调用并产出四文件；所有测试写入均在本树 `var/t754-build/tests` 临时目录，自动删除。
+
+```sh
+# 仅root在主库发布执行；本代理未写正式web缓存。
+python3 -B tools/build_stun_assets.py \
+  --client-root '/Users/jun/Documents/lrmm/client-test/猎人mm客户端' \
+  --output-dir web/stun
+```
+
+**manifest覆盖核查：**包内 `stun/manifest.json` 自动生成并记录原source pins、JS/两WAV输出hash。根 `assets-manifest.json` **不自动涵盖**新目录：`build_preview.py`不生成它，`scripts/setup_local.py`没有glob，而是按其`files`键逐项SHA验证/复制。root发布验收后需沿既有方式加入 `stun/0092.wav`、`stun/0093.wav`、`stun/stun-assets.js`、`stun/manifest.json` 四键与bytes/SHA；无需修改setup_local。隔离实际调用setup_local已验证含这四键即可导入，不在清单的文件不会自动复制。
+
+验证：`python3 -B -m unittest discover -s tests/assets -p test_stun_assets.py -v`，9 tests PASS/8.855s；包含原6项以及受控web首次/重复发布、保留无关文件、逐个输出symlink/目录拒绝、错误源/四暂存失败保留旧包、标准预览真实builder调用、实际清单导入。CLI新旧模式及重建四文件逐字节一致；专项固定断言上述T754原四SHA，**没有更新或替换既有原样本hash**。`git diff --check` PASS。纯像素/renderer未变，本追加不重复完整默认或经济验收。
+
+没有新增需归档的独有文件，仍仅上一节原 `var/t754-build/pack` 四件及空测试父目录。正常页面发布、根manifest四键、Chrome接线验收由root执行；原未验边界不变。本追加提交后停止。

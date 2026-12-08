@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build fixed stun4/lv6 original assets offline into a new isolated directory."""
+"""Build fixed stun4/lv6 assets offline: new var/t754-build directory or exact web/stun."""
 import argparse
 from collections import Counter
 import hashlib
@@ -129,11 +129,18 @@ def build_stun_assets(client_root, output_dir, *, profile=PROFILE):
     require(not output_dir.is_symlink(), 'Output must not be a symlink')
     output_dir = output_dir.resolve()
     allowed = ROOT / 'var/t754-build'
-    require(output_dir.is_relative_to(allowed) and output_dir != allowed,
-            'Output must be a new directory below this checkout var/t754-build')
-    require(not output_dir.exists(), 'Output must be new')
+    publish = output_dir == ROOT / 'web/stun'
+    require(publish or (output_dir.is_relative_to(allowed) and output_dir != allowed),
+            'Output must be below this checkout var/t754-build or exactly web/stun')
+    require(publish or not output_dir.exists(), 'Isolated output must be new')
+    require(not output_dir.exists() or output_dir.is_dir(), 'Output must be a directory')
     require(not output_dir.is_relative_to(client_root) and not client_root.is_relative_to(output_dir),
             'Output must not overlap read-only source')
+    names = ('0092.wav', '0093.wav', 'manifest.json', 'stun-assets.js')
+    for name in names:
+        path = output_dir / name
+        require(not path.is_symlink() and (not path.exists() or path.is_file()),
+                'Output file must not be a symlink or directory')
     pack, files = build_pack(client_root, profile=profile)
     files['stun-assets.js'] = javascript(pack).encode('utf-8')
     manifest = dict(schema_version=1, profile=PROFILE, source_sha256=pack['source_sha256'],
@@ -144,8 +151,15 @@ def build_stun_assets(client_root, output_dir, *, profile=PROFILE):
     try:
         for name, raw in files.items():
             (stage / name).write_bytes(raw)
-        require(not output_dir.exists(), 'Output appeared during build')
-        stage.rename(output_dir)
+        if publish and output_dir.exists():
+            # Fixed files only, after all source checks and every staged write.
+            # JS is the availability marker and is replaced last, as for fireball.
+            # This is not a cross-file transaction if a rename itself fails.
+            for name in names:
+                (stage / name).replace(output_dir / name)
+        else:
+            require(not output_dir.exists(), 'Output appeared during build')
+            stage.rename(output_dir)
     finally:
         if stage.exists():
             shutil.rmtree(stage)
@@ -154,8 +168,8 @@ def build_stun_assets(client_root, output_dir, *, profile=PROFILE):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--client-dir', type=Path, required=True)
-    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--client-dir', '--client-root', dest='client_dir', type=Path, required=True)
+    parser.add_argument('--output', '--output-dir', dest='output', type=Path, required=True)
     args = parser.parse_args()
     pack = build_stun_assets(args.client_dir, args.output)
     print(json.dumps(dict(profile=pack['profile'], frames=sum(len(e['frames']) for e in pack['effects']),
