@@ -23,7 +23,8 @@
   "default_remainder": {
     "command": "sed 5d scripts/test.sh > var/t647-default-remainder.sh; LRMM_PYTHON=.venv/bin/python sh var/t647-default-remainder.sh",
     "exit": 0,
-    "scope": "All default Node and cached-resource checks after unittest; includes current 21 synthesis UI groups."
+    "scope": "All default Node and cached-resource checks after unittest; includes current 21 synthesis UI groups.",
+    "resource_checks_skipped": 0
   },
   "logs": {
     "t647-t648-default-01.log": "d3e7eae7dd2f2aa063d7ce9abf934ab082983a2adf9aefad7042efccb7113aa4",

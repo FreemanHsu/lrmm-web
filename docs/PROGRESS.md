@@ -580,3 +580,9 @@ T643冻结838a58a，关闭自有网关后一次console/五固定只读SELECT，�
 T644冻结f28cde4：265真实单次付款，首BE扣1024后receipt pending、A4未应用切自有zone；266恢复新66/六67/68/43确认slot2存活、GP1717867及全部其它资产保持，旧收据一直unconfirmed，不补ACK/重发。实际Chrome三轮只读历史零POST，正常offline267。20原包/368源指纹与全资产根审、T642独核通过（evidence/t644-root-verification-01.json）。11专项2.620s通过；BE先于drain的驱动竞态已在实测前修复。无本次SQL/原始出站9F/正常UI发起声明。
 T645已将存活宠物费用提示改为“当前存活，无需复活”，31组既有Node检查通过。T646有限原版合同证实mode1合成服务/C1只读查询/C2六字节，当前六宠同性阻止普通合成；四源/22窗口复验通过。接下来实施真实可操作查询；随机成功失败、宠物可能删除及保存仍完整保留范围。
 本里程碑T644/T646两树/临时分支/附件已清，完整bundle及补丁等价记录见evidence/paid-revive-recovery-milestone-cleanup.json；无独有var丢失，T613/T625未验成果继续保留。
+
+## T647–T649 · 正常合成查询入口已实服验收
+冻结aee2f58正常UI在057打开resource28合成、选择主0副1/取消零POST、唯一C1得到真实C20000000304；页面显示0%无法合成。硬刷新零POST保留当前结果并清选择，关闭/显式API恢复到269新全量，无旧服务/结果/自动查询，正常offline270。root44原包与全资产/源/截图已核，GP1717867及六宠/背包/任务等保持，见evidence/t649-root-verification-01.json。没有A0、随机成功失败或SQL保存结论。
+主agent整合修复了旧同名单元测试收集及手动入图/paint-group测试夹具缺新上下文；保留失败日志、不改期待结果。5287默认Python的6个fixture错误经129相关检查修复，全部默认Node/资源余项通过，详evidence/t647-t648-regression-01.json；不称整条默认exit0。T648实际snapshot就绪顺序问题亦已修，21组UI通过并被真实刷新验证。
+
+本里程碑T647/T648/T649三任务树、临时分支与附件均已验清；每个原提交到集成提交的完整binary补丁逐一相等，完整bundle先验证、无独有var产物。清理记录evidence/pet-synthesis-query-milestone-cleanup.json。保留T613/T625未验原正向driver、main及主集成分支。

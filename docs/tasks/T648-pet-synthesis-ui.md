@@ -40,3 +40,6 @@ live-connection 两处 SSE allowlist 加当前epoch隔离，world-player 补sync
 首提交856d63c已由root集成7df6e5c。T647离线交叉发现：生产LiveConnection先将ready=false，再await hydrateLive/UI.sync，最后置ready=true并发送不含epoch的本地ready事件；首版始终ready=true的fixture掩盖了恢复结果不绑定、入口未重绘的问题。此次增量在UI中处理该本地ready，仅在当前boundEpoch/world且连接已ready时重新核对保存flow并重绘，不发送请求；仍拒绝旧epoch事件、未就绪或已清空状态。
 
 新增测试直接执行生产LiveConnection.sync，断言hydrate内ready=false、结果为空且入口禁用，随后无epoch ready解锁首次入图、在新页面恢复0/255结果，并验证同页旧选择在快照后清空、当前50%结果恢复；全程禁止fetch/POST。另验证ready不能复活已清空/不匹配epoch的快照。专项现21组通过；生产连接和play-shell回归及语法/diff检查通过。修复仅UI、专项测试和本文三文件，未改root正在处理的默认测试发现规则或其它字段。仍为离线验证，真实硬刷新由root/T649执行。
+
+## root集成验收
+本任务已停止并顺序集成。T649冻结aee2f58真实正常UI查询/取消/刷新/显式恢复/退出通过，44非认证原包、全资产与截图根审见evidence/t649-root-verification-01.json。实际C2=0000000304五字段，GP1717867及六宠/背包/成长/任务保持，offline270/retry1/close269。仅查询子范围，无A0/随机成功失败/本次SQL/原始出站C1声明。公共默认回归失败与修复边界见evidence/t647-t648-regression-01.json，不改原failed日志。

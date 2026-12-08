@@ -23,3 +23,6 @@
 里程碑验收和集成后，主agent按持久规则先归档必要报告/原包/截图/源指纹和可复现材料，核补丁实际集成、无活跃使用和独有成果，再清理任务树与临时分支。本树交付后停止，无独有真实 var 证据。
 
 实际离线检查：`python3 -B -m unittest discover -s tests/unit -p test_pet_synthesis_query_live_driver.py` 10组通过（0.851s）；最初9组中cleanup Mock发现继承初始化漏gates，补齐gates/cross_pending/gate_before后以上10组通过。CLI help（专项中执行）、独立print-source-digest、两新Python AST parse通过。没有运行整默认或任何真实Chrome/网关/API/SQL。源digest由root合并T647/T648之后重新生成，不能用隔离树digest代替最终已加载源。
+
+## root集成验收
+本任务已停止并顺序集成。T649冻结aee2f58真实正常UI查询/取消/刷新/显式恢复/退出通过，44非认证原包、全资产与截图根审见evidence/t649-root-verification-01.json。实际C2=0000000304五字段，GP1717867及六宠/背包/成长/任务保持，offline270/retry1/close269。仅查询子范围，无A0/随机成功失败/本次SQL/原始出站C1声明。公共默认回归失败与修复边界见evidence/t647-t648-regression-01.json，不改原failed日志。

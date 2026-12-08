@@ -4,11 +4,11 @@
 
 ## 唯一操作权与授权
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。用户全部测试服虚拟资产使用授权长期有效，无须逐笔审批；无现实付费、删除/重置存档、DB/服务规则/GM修改、无关玩家或公共暴露授权。
-**当前无网关、无实服、无SQL。** T644冻结f28cde4已实际完成265首BE中断→266恢复→正常offline267/retry1/closed266，login/manager/zone全部complete。Probe PID12061已退出，launcher87928 exit0已收，五端口无监听，自有隧道已释放；var/t644-root-lease-01.json released。下一新网关需现场核fresh267/retry0/last_closeNone。最近SQL仍T643，不能把它写成本次slot2复活后的存档证据。
+**当前无网关、无实服、无SQL。** T649冻结aee2f58正常UI只读合成查询已完成：268入图/唯一C1→C2，269恢复，正常offline270/retry1/closed269三角色complete。网关16351已停、wrapper15585 exit143及driver52604 exit0已收，自有隧道释放、五端口无监听；var/t649-root-lease-01.json released。下次新网关必须现场核fresh270/retry0/last_closeNone。最近SQL仍T643，不能冒称覆盖slot2复活后的当前存档。
 **任务2已实际提交完成；绝不可再次提交或自动打开已完成NPC251（choice1会写switch10）。** 后续仅重入/刷新/恢复及存档核验。
 
 ## 当前角色与资产
-专用slot2 **1707120702** / type0 / serial7716523971272904706，地图057；T644恢复266新66确认[130,97]。Lv14、HP56/56、GP1717867、free44/SP9、skill1lv1 allocated4。任务1=2、任务2=2；无装备，槽0/1角色未操作。主人XP不在新66暴露，不冒称保存已核。
+专用slot2 **1707120702** / type0 / serial7716523971272904706，地图057；T649恢复269新66确认[130,97]。Lv14、HP56/56、GP1717867、free44/SP9、skill1lv1 allocated4。任务1=2、任务2=2；无装备，槽0/1角色未操作。主人XP不在新66暴露，不冒称保存已核。
 12占用背包槽：0=8326×1 duration10800；1=8593×99；2=8115×9；3=5905×1、4=5904×1（T636真实交换恢复后保留），5/6=5906/5907各1；7/8=5908各1；9/10=5909各1；11=5910×1。普通3704槽12早已使用；本批357×1入同槽后已被任务提交真实消耗，当前槽12空。不可重跑旧T616准备或T615提交。
 无出战宠，六只均口袋。slot0 resource208/Lv17/variant0/HP68/132、XP36569/base30753/next39848；slot1 resource208/Lv16经T641真实单9F/BE→A4复活，variant0、HP131/131；slot2 resource208/Lv16经T644首BE中断后266新67确认variant0、HP121/121；slot3..5资源341/327/278、Lv38/38/35、variant1保持。T626历史固定8SELECT：任务2 state2/end_count1/end1796703708，switch9 count1、10缺行；完整12槽/GP1719915/空装备与恢复快照一致。其他地面物品未拾。
 
@@ -52,8 +52,10 @@ T646原615c2d8→a5796b2，root四源/22窗口10438B及两dispatch复验通过�
 T645（0989256）已修正已存活宠物仍显示“暂未取得费用”的误导文字，改为服务器variant0驱动“当前存活，无需复活”；既有付款21组及复活10组Node检查通过，只属离线UI修复。
 本里程碑T644/T646均已停工并验清：两树/临时分支/附件移除，T644两提交完整范围及T646单提交的原→集成binary补丁逐字节相等，完整bundle先验证，无独有未保存var产物。见evidence/paid-revive-recovery-milestone-cleanup.json。保留T613/T625未验原正向driver、main及主集成分支。
 
-## 活跃实施 T647/T648
-共同基线c727011，两树已关联本聊天。T647：`/Users/jun/.codex/worktrees/t647/lrmm-web` / `codex/t647-pet-synthesis-query`，独占新gateway/pet_synthesis*.py、gateway/standalone.py必要接线、新tests/unit/test_pet_synthesis*.py、tasks/T647-pet-synthesis-query.md。实施type4/mode1打开、C1只读查询/C2结果和上下文/取消/互斥/恢复，不开放A0。T648：`/Users/jun/.codex/worktrees/t648/lrmm-web` / `codex/t648-pet-synthesis-ui`，独占web/pet-synthesis-ui.js、index.html/live-connection.js/world-player.js/play-shell.js必要接线、tests/js/test_pet_synthesis_ui.js和tasks/T648-pet-synthesis-ui.md；正常面板选主副、查询、取消、0/255反馈及失效，无消费按钮。
-两agent都只能离线实现，不实服/API/SQL/配置/凭据/Chrome联网/共享缓存/进程操作。root保留全部实服单一操作权，当前无自有网关，下一fresh267须现场核。双方公共契约见CONTRACTS末节，T647已确认字段；root不并改gateway/web。不得误把新工作树缺资源当回归。交付后root顺序集成、相关回归、真实UI查询与取消/恢复；查询不是完整合成验收，有效异性组合/随机成功失败/A0保存仍保留范围。
+## 最新已验查询入口与下一步
+T647原c4fd27f→35e83be，T648原856d63c→7df6e5c及d226d79→20456b9，T649原4194584→80282ee均已集成并停工。后端type4/mode1+C1/C2、正常宠物合成查询面板、共同请求锁及取消/关闭/源失效/恢复已接。后端/UI交叉复核发现生产snapshot先ready=false再无epoch ready，已修复并用真实LiveConnection.sync时序测21组；旧HTTP悬挂退出也可重新登录。
+T649实际aee2f58：268057[130,97]当前resource28，正常UI主0/副1取消零POST，再唯一C1；真实9C060164/C20000000304，显示0%无法合成及3..6级失败扣级参数。硬刷新零POST保留当前结果、清选择，关闭服务、显式生产API resync→269全量新66/六67/68/43，无旧选择/服务/结果及自动重查；正常offline270。root44原包/完整资产/源静态哈希复核通过，结果截图已目视，见evidence/t649-root-verification-01.json。GP1717867、全12背包/六宠/成长/任务保持。无A0/随机成功失败/本次SQL/原始出站C1声明。
+回归如实分段：25240a3默认收集失败，修T644同名unit/browser为_driver；2dbfafe默认5287项211.825s，6个旧仓库恢复fixture手动入图遗漏新session reset而error，未改原断言，补完整reset后129相关检查2.773s通过。默认余下Node/资源首轮又发现两个旧paint-group fixture缺新UI对象，补该对象后所有余项exit0（含21新UI组）。失败原日志保留于var，evidence/t647-t648-regression-01.json；不能冒称整条默认exit0。
+下一完整合成功能仍需有效组合、A0权威成功/失败及恢复保存。当前六宠全sex0，普通无材料需异性；先按T646最小schema/候选配方只读调查确定可自然取得的匹配组合，同时落实执行协议与状态，不重走已验只读UI。不得用只读查询代替完整合成验收。
 
-T649基线e0893d5，`/Users/jun/.codex/worktrees/t649/lrmm-web` / `codex/t649-pet-synthesis-live`已关联。仅离线新增browser/unit合成查询driver、tasks/T649-pet-synthesis-query-live.md及按需root launcher。正常Chrome登录slot2，在057原地resource28打开、0/1选宠取消零POST、唯一C1/C2、刷新、close、一次显式resync、新全量无旧查询、正常退出；不发A0或移动/任何经济。已与T648确认DOM、T647确认字段；原包用正常gateway的非认证捕获。root执行前核真实PID/source/fresh267/全资产，agent无实服操作权。T648另获准仅扩test_play_shell.js面板清单一行，root负责scripts/test.sh接入新JS专项。
+本里程碑T647/T648/T649三任务树、临时分支与附件均已验清；每个原提交到集成提交的完整binary补丁逐一相等，完整bundle先验证、无独有var产物。清理记录evidence/pet-synthesis-query-milestone-cleanup.json。保留T613/T625未验原正向driver、main及主集成分支。

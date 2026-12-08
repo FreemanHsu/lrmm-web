@@ -31,3 +31,6 @@ request_lock及共享gate双向互斥。除公共check_shop_idle外，在storage
 未运行整个默认回归、真实查询、浏览器操作、恢复实服或SQL；root计划集成后统一完整离线回归和实际验收。未实现真实合成、随机成功/失败、经济恢复、保存或有效异性组合；本任务不是完整合成功能完成。
 
 仅修改授权的三个新gateway模块、standalone接线、两个test_pet_synthesis文件与本任务单。无必要独有var产物，交付停工后可由root按每里程碑规则核集成、归档与清理工作树/临时分支。
+
+## root集成验收
+本任务已停止并顺序集成。T649冻结aee2f58真实正常UI查询/取消/刷新/显式恢复/退出通过，44非认证原包、全资产与截图根审见evidence/t649-root-verification-01.json。实际C2=0000000304五字段，GP1717867及六宠/背包/成长/任务保持，offline270/retry1/close269。仅查询子范围，无A0/随机成功失败/本次SQL/原始出站C1声明。公共默认回归失败与修复边界见evidence/t647-t648-regression-01.json，不改原failed日志。

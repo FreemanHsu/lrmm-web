@@ -1,0 +1,37 @@
+{
+  "status": "verified_actual_normal_synthesis_query_recovery",
+  "source_commit": "aee2f58014137aa78487da64bdcafb702e9aba22",
+  "report_sha256": "0a968da7c5c0c753f536d553efee0bc4caf009947ad0c7c47a158d2f973dd8f7",
+  "source_files_verified": 358,
+  "raw_packets": 44,
+  "raw_sha256": "3bfe3fb49d448baaaefa9b48dbd1d5b81c374da61d08d0d04a02a86eedb5dacf",
+  "actual_C2": {
+    "effective_rate": 0,
+    "skill_level": 0,
+    "base_rate": 0,
+    "min_loss": 3,
+    "loss_span": 4
+  },
+  "normal_UI_query": true,
+  "cancel_refresh_zero_POST": true,
+  "full_assets_unchanged": true,
+  "recovery_no_old_query": true,
+  "normal_close": true,
+  "offline_epoch": 270,
+  "retry": 1,
+  "gold": 1717867,
+  "screenshots": {
+    "query-refreshed.png": "82d77bd09b6219aec60014de2fa18467def2b2aa955d8ecc769212a0c9c0d88f",
+    "query-result.png": "dc822d8783fb52ad9815bf719cd8c7e87ca9a301411b95d6d79fef950e0a3871",
+    "query-preview.png": "7db812f2dfedd3928c10fe93393960e511c2818fc399b2ac393e861e8007fbf0",
+    "entry-269.png": "a02f2dbc902a5008692b1e181f910dba8c715b400df0748c8872e0296523c4f6",
+    "query-recovered.png": "f3c294a49bef52b073f8ddd2f10a96813eb60542cda0bd53e6d57761b889d066",
+    "entry-268.png": "92bbfb89011c1dc4256c9ec464046f530293a17a2dc183fba4931514e9b807f9"
+  },
+  "limits": [
+    "Only readonly query; no A0, random synthesis success/failure, fees or new pet outcome.",
+    "Actual C2 zero does not distinguish all failed prerequisites.",
+    "C1 supported by production API/codec/send counter, not raw outgoing capture.",
+    "Recovery is explicit production API resync, not a nonexistent UI button; no SQL."
+  ]
+}
