@@ -29,8 +29,8 @@ GROWTH_PLAN=('power',)*10+('accuracy',)*10
 POSTS={LOGIN,SELECT,MOVE,ATTACK,STOP,PICKUP,RESYNC,LOGOUT,HEAL,GROWTH}
 DRAIN_EVENTS = '() => {const rows=window.t578Events||[];window.t578Events=[];return {rows,overflow:!!window.t578Overflow}}'
 MAX_MOVES=80
-RESUME_REPORT,RESUME_PROOF,RESUME_OFFLINE=('docs/evidence/t585-quest-collection-live-01/report.json', 'docs/evidence/t585-root-verification.json', 'docs/evidence/t585-offline-final-state.json')
-RESUME_PINS={'docs/evidence/t585-quest-collection-live-01/report.json': '4f44561d34c529637c13f5c6d9144d917c6a6bf2dfca450a7569276f416cf6ea', 'docs/evidence/t585-root-verification.json': '889d7f9e65abda65fcfa37a03048cbab97e02d972fa764561d5abee036ce0942', 'docs/evidence/t585-offline-final-state.json': '193394494df584a5a32015209df29588e8d591830b3cb87405f36a3d74f55684'}
+RESUME_REPORT,RESUME_PROOF,RESUME_OFFLINE=('docs/evidence/t586-quest-collection-live-01/report.json', 'docs/evidence/t586-root-verification.json', 'docs/evidence/t586-offline-final-state.json')
+RESUME_PINS={'docs/evidence/t586-quest-collection-live-01/report.json': '8be6cf6f804fc7f0b283bc8a4a27617e442ad9b498b67b17b0c62ad4ec9bca56', 'docs/evidence/t586-root-verification.json': 'd31e2ef798549814235a40ef34fe9c7d25218c9b3b3f46024c8bf1c741637e0c', 'docs/evidence/t586-offline-final-state.json': 'cc039e1891445e3a90043269176aff290f8a83e053647ddbc5f58eadd663faa2'}
 REPORT='docs/evidence/t569-quest-live-01/report.json'
 OFFLINE='docs/evidence/t569-offline-final-state.json'
 PROOF='docs/evidence/t569-root-verification.json'
@@ -178,13 +178,13 @@ def hashes():
     return {p.relative_to(ROOT).as_posix():sha(p) for p in sorted(paths)}
 
 def preflight(a):
-    source=hashes();current=head();resume=getattr(a,'resume_after_t585',False);reference=resume_reference() if resume else historical()
-    expected_epoch=180 if resume else 168;proof_path=RESUME_OFFLINE if resume else OFFLINE;proof_pins=RESUME_PINS if resume else PINS
+    source=hashes();current=head();resume=getattr(a,'resume_after_t586',False);reference=resume_reference() if resume else historical()
+    expected_epoch=182 if resume else 168;proof_path=RESUME_OFFLINE if resume else OFFLINE;proof_pins=RESUME_PINS if resume else PINS
     require(re.fullmatch('[0-9a-f]{40}',a.source_commit or '') and a.source_commit==current
         and a.loaded_gateway_commit==current and a.source_digest==digest(source),'Frozen loaded source attestation differs')
     require(a.before_epoch==expected_epoch and type(a.gateway_pid) is int and a.gateway_pid>1 and a.exclusive_root_lease,'Exact pinned offline epoch/PID/root lease required')
     require(sha(Path(a.offline_state).resolve())==a.offline_state_sha256==proof_pins[proof_path],'Latest pinned offline proof required')
-    offline(read(Path(a.offline_state).resolve()),expected_epoch,attempt=179 if resume else 167,zones=1,retry=0 if resume else 1)
+    offline(read(Path(a.offline_state).resolve()),expected_epoch,attempt=181 if resume else 167,zones=1,retry=0 if resume else 1)
     require(sha(Path(a.root_lease).resolve())==a.root_lease_sha256,'Root lease SHA differs')
     lease=read(Path(a.root_lease).resolve())
     expected=dict(owner='root',status='active',character='1707120702',slot=2,source_commit=current,
@@ -225,30 +225,32 @@ def historical():
 
 
 def resume_reference():
-    require(all(sha(ROOT/p)==v for p,v in RESUME_PINS.items()),'Pinned T585 actual evidence changed')
+    require(all(sha(ROOT/p)==v for p,v in RESUME_PINS.items()),'Pinned T586 actual evidence changed')
     r,p,t=[read(ROOT/x) for x in (RESUME_REPORT,RESUME_PROOF,RESUME_OFFLINE)]
-    require(r['status']=='partial' and r['ended_offline'] and r['normal_close_verified']
-        and not r['root_action_required'] and not r['errors'] and r['source_hashes_stable']
-        and r['terminal_state']==t and p['report_sha256']==RESUME_PINS[RESUME_REPORT]
-        and p['terminal_sha256']==RESUME_PINS[RESUME_OFFLINE] and p['full_other_assets_unchanged'] is True
-        and p['live_event_asset_replay_passed'] is True and p['hp']['final']==8
-        and r['budget']['counts']=={LOGIN:1,SELECT:1,HEAL:1,ATTACK:1,STOP:1,LOGOUT:1}
-        and not r['pickups'],'Only exact verified wounded T585 may resume')
-    offline(t,180,attempt=179,zones=1,retry=0)
-    first=next(x['state'] for x in r['steps'] if x['step']=='entry_179')
-    rows=[x['state'] for x in r['steps'] if x['step']=='before_normal_close']
+    require(r['status']=='failed' and r['error']=={'type':'KeyError'} and r['ended_offline']
+        and not r['root_action_required'] and not r['errors'] and r['terminal_state']==t
+        and p['report_sha256']==RESUME_PINS[RESUME_REPORT] and p['terminal_sha256']==RESUME_PINS[RESUME_OFFLINE]
+        and p['full_other_assets_unchanged'] is True and p['actual_growth_points']==20
+        and r['budget']['counts']=={LOGIN:1,SELECT:1,GROWTH:20,HEAL:1,MOVE:1,ATTACK:1,STOP:1,LOGOUT:1}
+        and not r['pickups'],'Only exact verified grown T586 may resume without repeating preparation')
+    offline(t,182,attempt=181,zones=1,retry=0)
+    first=next(x['state'] for x in r['steps'] if x['step']=='entry_181')
+    rows=[x['state'] for x in r['steps'] if x['step']=='before_owned_cleanup']
     require(len(rows)==1,'Unique actual final assets required')
     s=rows[0];initial={k:deepcopy(first['world'][k]) for k in FIELDS}
-    pocket=deepcopy(initial['inventory']['pocket']);pocket['12']['count']=2
+    pocket=deepcopy(initial['inventory']['pocket']);pocket['12']['count']=1
     require(r['preparation_hp']['receipt']['status']=='confirmed'
-        and r['preparation_hp']['body']['expected']['count']==3
+        and r['preparation_hp']['body']['expected']['count']==2
         and r['preparation_hp']['after']['world']['inventory']['pocket']==pocket,'Actual single potion decrement required')
     assets(initial,s,r['events'],pocket=pocket)
-    require(s['world']['player']['hp']==8 and s['world']['player']['free_points']==34
-        and s['world']['map']=='003' and s['latest'][0]['cell']==[142,138]
-        and s['latest'][0]['target']==[142,137],'Exact final assets and actual movement required')
+    require(s['world']['player']['hp']==s['world']['player']['max_hp']==41
+        and s['world']['player']['level']==9 and s['world']['player']['free_points']==19
+        and s['world']['player']['gold']==114290 and s['world']['skill_points']==4
+        and s['world']['map']=='003' and s['latest'][0]['cell']==[143,120]
+        and s['latest'][0]['target']==[141,117],'Exact grown final assets and actual movement required')
     result={k:deepcopy(s['world'][k]) for k in FIELDS}
-    if result['player'].get('status')==0:result['player'].pop('status')
+    # New66 does not expose XP counters; do not turn old B6 into a save assertion.
+    for key in ('experience','base_experience','next_experience','status'):result['player'].pop(key,None)
     return result
 
 
@@ -278,7 +280,7 @@ def target(s,key,events,previous=None,alive=True):
 
 
 def drop_expected(s,drop_id):
-    d=s['world']['drops'].get(str(drop_id));require(type(d) is dict,'Current drop required')
+    d=s['world']['drops'].get(str(drop_id));require(type(d) is dict and d.get('kind')==0,'Current ordinary item drop required')
     result={k:deepcopy(d[k]) for k in ('id','kind','item','count','cell','generation')}
     check_drop(result);require(result['item'] in BEADS,'Only current natural task beads allowed')
     return result
@@ -793,8 +795,8 @@ class Run:
         require(m['cell']==m['target']==p['cell'] and m.get('position_valid') is True
             and not m.get('position_requires_resync') and 'request_id' not in m,'Fresh66 position required')
         if initial:
-            if getattr(self.args,'resume_after_t585',False):
-                require(s['world']['map']=='003' and p['cell'] in ([142,138],[142,137]),
+            if getattr(self.args,'resume_after_t586',False):
+                require(s['world']['map']=='003' and p['cell'] in ([143,120],[142,119],[142,118],[141,117]),
                     'New66 must confirm saved cell on last actual battle approach')
             else:require(p['cell']==[169,89] and s['world']['map']=='057','Latest saved057169,89 required')
         self.view(s);self.snapshot('entry_'+str(s['epoch']),s);self.shot('entry-'+str(s['epoch']))
@@ -1043,11 +1045,11 @@ class Run:
         self.page.locator('#character-selection input[type="radio"][value="2"]').check()
         self.click('#character-selection button:has-text("进入游戏")',SELECT,s)
         s=self.wait(lambda v:v['ready'],timeout=45);self.entry(s,initial=True)
-        if getattr(self.args,'resume_after_t585',False):self.prepare_growth()
+        # T586 already prepared twenty points and one potion; never repeat those intents.
         self.prepare_hp()
         reason=None
         try:
-            if not getattr(self.args,'resume_after_t585',False):
+            if not getattr(self.args,'resume_after_t586',False):
                 for _ in range(12):
                     if self.walk([180,84],gate=101):break
                 else:raise Partial('no_gate_within_finite_budget')
@@ -1091,7 +1093,7 @@ class Run:
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
-    for n in ('print-source-digest','preflight-only','execute-collection-live','exclusive-root-lease','resume-after-t585'):p.add_argument('--'+n,action='store_true')
+    for n in ('print-source-digest','preflight-only','execute-collection-live','exclusive-root-lease','resume-after-t586'):p.add_argument('--'+n,action='store_true')
     for n in ('source-commit','source-digest','loaded-gateway-commit','offline-state','offline-state-sha256','root-lease','root-lease-sha256','output'):p.add_argument('--'+n)
     p.add_argument('--before-epoch',type=int,default=168);p.add_argument('--gateway-pid',type=int);a=p.parse_args(argv)
     if a.print_source_digest:print(digest(hashes()));return 0
