@@ -2,6 +2,7 @@
 import _paths
 import contextlib
 import io
+import os
 import json
 from pathlib import Path
 import tempfile
@@ -30,7 +31,7 @@ def actor_digest(actor):
 class QuestRouteAssetsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        parent = PROJECT/'var/t563-assets/tests'
+        parent = Path(os.environ.get('LRMM_ASSET_TEST_TMP', str(PROJECT/'var/t563-assets/tests')))
         parent.mkdir(parents=True, exist_ok=True)
         cls.temp = tempfile.TemporaryDirectory(dir=parent)
         cls.out = Path(cls.temp.name)
@@ -38,8 +39,10 @@ class QuestRouteAssetsTests(unittest.TestCase):
         # Preserve the archived T563 eight-NPC payload and all its byte checks.
         # Current default NPC251 coverage is in test_npc251_assets/test_npc_assets.
         cls.npcs = build_npc_assets(CLIENT, cls.out, resources=(16,17,28,84,90,210,267,383))
+        # Preserve the archived eighteen-actor T563 output hashes; new default197
+        # has separate T604 coverage plus the current-default pixel regression.
         with contextlib.redirect_stdout(io.StringIO()):
-            cls.report = gameplay.build(output_dir=cls.out)
+            cls.report = gameplay.build(actors=gameplay.LEGACY_ACTORS+gameplay.BEGINNER_ACTORS+gameplay.QUEST_ROUTE_ACTORS, output_dir=cls.out)
         cls.monsters = read_packs(cls.out/'gameplay-assets.js')
 
     @classmethod

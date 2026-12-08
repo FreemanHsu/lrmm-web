@@ -41,7 +41,7 @@ class BeginnerActorAssetsTests(unittest.TestCase):
                 if key.endswith('visible_entities'):
                     observed.update(e['resource'] for e in entities if e['kind'] == 4)
         self.assertEqual(observed, set(builder.BEGINNER_ACTORS))
-        self.assertEqual(set(self.packs), {str(r) for r in observed | set(builder.LEGACY_ACTORS) | set(builder.QUEST_ROUTE_ACTORS)})
+        self.assertEqual(set(self.packs), {str(r) for r in observed | set(builder.LEGACY_ACTORS) | set(builder.QUEST_ROUTE_ACTORS) | set(builder.QUEST2_ROUTE_ACTORS)})
         self.assertNotIn('383', self.packs)
         for rid, sprite in zip(builder.BEGINNER_ACTORS, range(1, 9)):
             self.assertEqual(self.packs[str(rid)]['source'], f'mh{sprite:03d}')

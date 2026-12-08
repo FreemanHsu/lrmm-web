@@ -1,0 +1,726 @@
+{
+  "gate_pairing": {
+    "rows": [
+      {
+        "offset": 135,
+        "values": [
+          17,
+          101,
+          59,
+          102
+        ]
+      },
+      {
+        "offset": 459,
+        "values": [
+          59,
+          102,
+          17,
+          101
+        ]
+      },
+      {
+        "offset": 450,
+        "values": [
+          59,
+          101,
+          23,
+          101
+        ]
+      },
+      {
+        "offset": 180,
+        "values": [
+          23,
+          101,
+          59,
+          101
+        ]
+      }
+    ],
+    "sha256": "d8598e27e92e3fb3fb3de0b523244a1614e57caaf74c7ff0fa1686bd7509735a",
+    "source": "docs/tasks/T598-next-quest-loop.md; original static s_gate.MYD evidence reused"
+  },
+  "gates": {
+    "017:101": {
+      "bounds": [
+        193,
+        204,
+        24,
+        27
+      ],
+      "cells_sha256": "daadcf1a558c179f9e34455efb93015152a2bbe929cdd0d5f440040fca9570c5",
+      "channel0_walkable": 41,
+      "count": 41,
+      "source_sha256": "fab9caa511637fbb4cc8a505e0793486b8145425a6bfed9367cd1719f17e609e"
+    },
+    "023:101": {
+      "bounds": [
+        228,
+        233,
+        63,
+        70
+      ],
+      "cells_sha256": "ac5db5c83f77494d35d3a2e8297971cb6f78ec0f79b6879fa1fae461d2cdea4b",
+      "channel0_walkable": 35,
+      "count": 35,
+      "source_sha256": "e69a470e51a786ed31355cb2715cc2ef63bc08f2418eb1df0005a1fa0b402543"
+    },
+    "059:101": {
+      "bounds": [
+        25,
+        26,
+        62,
+        71
+      ],
+      "cells_sha256": "5d59c3059f2a625c84cffcd99f75f5d08dc4d7b4f5d7cec9f676c9a81b372abb",
+      "channel0_walkable": 20,
+      "count": 20,
+      "source_sha256": "92168ec2d7c21df15026330b2b2014597faca64d6362ce7654f5c861a2820de2"
+    },
+    "059:102": {
+      "bounds": [
+        71,
+        78,
+        232,
+        233
+      ],
+      "cells_sha256": "7f8d40447b8a914246c05cf0e8a0aafa0ec046bead77d25eaae13d82aca4eccd",
+      "channel0_walkable": 16,
+      "count": 16,
+      "source_sha256": "92168ec2d7c21df15026330b2b2014597faca64d6362ce7654f5c861a2820de2"
+    }
+  },
+  "manifest_sha256": "d50c9836ab5a168cab26bcb8a771b119ba201f04287cc25abebcc1e726c3fe0d",
+  "maps": {
+    "023": {
+      "actual_resources": [
+        "ob043",
+        "ob351",
+        "ob352",
+        "ob353"
+      ],
+      "animated_objects": [
+        2194,
+        2195,
+        2196,
+        2197,
+        2198,
+        2199,
+        2200,
+        2201
+      ],
+      "flags": {
+        "0": 44595,
+        "4": 2782,
+        "7": 18159
+      },
+      "ground_frame_count": 208,
+      "label": "米格瑞塔南部草原",
+      "ordered_regions": [
+        {
+          "label": 1,
+          "xmax": 167,
+          "xmin": 143,
+          "ymax": 215,
+          "ymin": 198
+        },
+        {
+          "label": 1,
+          "xmax": 106,
+          "xmin": 79,
+          "ymax": 215,
+          "ymin": 194
+        },
+        {
+          "label": 4,
+          "xmax": 216,
+          "xmin": 201,
+          "ymax": 103,
+          "ymin": 82
+        },
+        {
+          "label": 4,
+          "xmax": 213,
+          "xmin": 194,
+          "ymax": 162,
+          "ymin": 137
+        },
+        {
+          "label": 3,
+          "xmax": 126,
+          "xmin": 110,
+          "ymax": 130,
+          "ymin": 109
+        },
+        {
+          "label": 2,
+          "xmax": 67,
+          "xmin": 43,
+          "ymax": 83,
+          "ymin": 56
+        },
+        {
+          "label": 2,
+          "xmax": 64,
+          "xmin": 39,
+          "ymax": 132,
+          "ymin": 110
+        },
+        {
+          "label": 6,
+          "xmax": 145,
+          "xmin": 121,
+          "ymax": 51,
+          "ymin": 36
+        },
+        {
+          "label": 5,
+          "xmax": 206,
+          "xmin": 187,
+          "ymax": 53,
+          "ymin": 43
+        },
+        {
+          "label": 254,
+          "xmax": 79,
+          "xmin": 72,
+          "ymax": 163,
+          "ymin": 156
+        },
+        {
+          "label": 102,
+          "xmax": 167,
+          "xmin": 160,
+          "ymax": 42,
+          "ymin": 37
+        },
+        {
+          "label": 101,
+          "xmax": 225,
+          "xmin": 219,
+          "ymax": 66,
+          "ymin": 63
+        },
+        {
+          "label": 103,
+          "xmax": 92,
+          "xmin": 86,
+          "ymax": 48,
+          "ymin": 42
+        },
+        {
+          "label": 104,
+          "xmax": 35,
+          "xmin": 28,
+          "ymax": 177,
+          "ymin": 168
+        }
+      ],
+      "preview": {
+        "pet_spawn": [
+          126,
+          127
+        ],
+        "preview": {
+          "blocked_mask": 7,
+          "purpose": "offline preview only, not server spawn",
+          "selection": "nearest-center-clear-3x3"
+        },
+        "spawn": [
+          127,
+          127
+        ]
+      },
+      "source": {
+        "background_byte": 0,
+        "bytes": 403395,
+        "header_flag": 0,
+        "height": 256,
+        "name_count": 4,
+        "object_count": 2220,
+        "region_count": 14,
+        "sct_row": {
+          "hex": "323309c3d7b8f1c8f0cbfec4cfb2bfb2ddd4ad093438370934393409320930093009300d0a",
+          "line": 23,
+          "offset": 678
+        },
+        "second_set": 2,
+        "sha256": "e69a470e51a786ed31355cb2715cc2ef63bc08f2418eb1df0005a1fa0b402543",
+        "suffix_bytes": 0,
+        "suffix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tail_offset": 403253,
+        "tail_sha256": "920ff89a6a3977dae4a5fcc9fcd1a47d88c1102f8053c74f19a2b14c83dbe2c2",
+        "tile_set": 8,
+        "width": 256
+      },
+      "source_sha256": {
+        "map/023.xmp": "e69a470e51a786ed31355cb2715cc2ef63bc08f2418eb1df0005a1fa0b402543",
+        "objects/ob043.an": "972e748c59121ae5a235c6901259a220a60229f899f436a4e6f4be497131fd91",
+        "objects/ob043.ina": "8009d45dc256f319b3c984c4cff5908447d38047fe400af8286cbac6a2be2b4a",
+        "objects/ob351.an": "e8ba8714fb2af7ce4b32eaf96220f6094d9056e5e07a473241833c25d3463d3b",
+        "objects/ob351.ina": "5d7c6cfce8a717431166a2ab70fa9c536eff88696530e9acee52d18a962d43d0",
+        "objects/ob352.an": "e394aa7b9693e2a125b69f3b23a8a07d236e2ede9f2cd6164ca6e13cb9dcde57",
+        "objects/ob352.ina": "dd90a329af222a14191d6952dcebfeff3a6e8650e88a6842a8df70fc3cb15d0c",
+        "objects/ob353.an": "3dc25dc6dbb2683f71ac8f5c86905a3f5dea86b7ae1a609d03847d7b69caa278",
+        "objects/ob353.ina": "5570a711e0ce281d27965ae585ce54363dae56bd64aae7c461af86bcc1f18c8d",
+        "script/map.sct": "2b120932f2d623a2e87e5df7ab197e6abb9e707e53dcb85e2540e7e1ed3e2e87",
+        "tile/8.tile": "49ae5277010b979e462fa69f5e727babffcfaaaa9d6d0acf31eda5026543178e"
+      },
+      "tail_hex": "0e01008f00a700c600d70001004f006a00c200d7000400c900d800520067000400c200d5008900a20003006e007e006d00820002002b004300380053000200270040006e008400060079009100240033000500bb00ce002b003500fe0048004f009c00a3006600a000a70025002a006500db00e1003f004200670056005c002a00300068001c002300a800b10000",
+      "textures": 70
+    },
+    "059": {
+      "actual_resources": [
+        "ob006",
+        "ob007",
+        "ob008",
+        "ob009",
+        "ob010",
+        "ob027",
+        "ob029",
+        "ob034",
+        "ob035",
+        "ob036",
+        "ob037",
+        "ob038",
+        "ob039",
+        "ob040",
+        "ob041",
+        "ob042",
+        "ob043",
+        "ob046",
+        "ob049",
+        "ob052",
+        "ob086",
+        "ob151"
+      ],
+      "animated_objects": [
+        758,
+        1081,
+        1082,
+        1083,
+        1084
+      ],
+      "flags": {
+        "0": 30026,
+        "7": 35510
+      },
+      "ground_frame_count": 272,
+      "label": "米格瑞塔",
+      "ordered_regions": [
+        {
+          "label": 254,
+          "xmax": 147,
+          "xmin": 140,
+          "ymax": 144,
+          "ymin": 137
+        },
+        {
+          "label": 253,
+          "xmax": 86,
+          "xmin": 83,
+          "ymax": 162,
+          "ymin": 154
+        },
+        {
+          "label": 101,
+          "xmax": 30,
+          "xmin": 28,
+          "ymax": 71,
+          "ymin": 62
+        },
+        {
+          "label": 102,
+          "xmax": 78,
+          "xmin": 71,
+          "ymax": 230,
+          "ymin": 228
+        }
+      ],
+      "preview": {
+        "pet_spawn": [
+          127,
+          128
+        ],
+        "preview": {
+          "blocked_mask": 7,
+          "purpose": "offline preview only, not server spawn",
+          "selection": "nearest-center-clear-3x3"
+        },
+        "spawn": [
+          128,
+          128
+        ]
+      },
+      "source": {
+        "background_byte": 0,
+        "bytes": 365367,
+        "header_flag": 0,
+        "height": 256,
+        "name_count": 22,
+        "object_count": 1096,
+        "region_count": 4,
+        "sct_row": {
+          "hex": "353909c3d7b8f1c8f0cbfe093532340934363909330930093009300d0a",
+          "line": 42,
+          "offset": 1259
+        },
+        "second_set": 3,
+        "sha256": "92168ec2d7c21df15026330b2b2014597faca64d6362ce7654f5c861a2820de2",
+        "suffix_bytes": 0,
+        "suffix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tail_offset": 365325,
+        "tail_sha256": "9fcb4158a8fc2beb14dfa1d47e121a848909bb8e380c725013a0f2673b6e9298",
+        "tile_set": 2,
+        "width": 256
+      },
+      "source_sha256": {
+        "map/059.xmp": "92168ec2d7c21df15026330b2b2014597faca64d6362ce7654f5c861a2820de2",
+        "objects/ob006.an": "196e28d60883a1e66ad112b8a1f5b33e2f57108c6f8a4662f3653f770eee3a00",
+        "objects/ob006.ina": "fd8ea69b2bf3ef9b4651ea925ec53d01c198ff91f5588b14f05816ee7a59d268",
+        "objects/ob007.an": "1def339869f96e4b52dcfc2b99ca549ec39c844c6061e6ab1d0ccb75eddf7ba0",
+        "objects/ob007.ina": "3f7debd80fd66bf7f6352d9b7e0c88daa85518c3913645c712afdbb446dae722",
+        "objects/ob008.an": "97f1bf864293cdeb228778d8157f129d6bcf5b56feb6888d5dd8f8eb17e9fdb7",
+        "objects/ob008.ina": "50fd591c09c06d6c6b5e48ca424dbde15cc1267c458b6c48cfb56f4f7e3e4a14",
+        "objects/ob009.an": "ac6259288a65c80478755f29a311bd3d57fc22dc581feffb70152c3f29b4b8db",
+        "objects/ob009.ina": "0535c1b0688eeef2c2c100239bbb00fc3cc9474d7f426b5978536753b8a5854e",
+        "objects/ob010.an": "d24e3b2c4c158cbe5adc3f179f00b3529e65f195458ddc4fe3caebc2eed6f6f6",
+        "objects/ob010.ina": "9526c2fb5d18105102e3e8f43d428578b9b3e34d2fd3e500ff9d26e1ec5ceec0",
+        "objects/ob027.an": "d2aa58ef6445fb169597e36c2e8b25bdd21cb0a2fea08b330e59c6fc54c26620",
+        "objects/ob027.ina": "d7a11b30eabb218aaeea205c32c05b44b3c7b7bc1bb646148c97357d4b63512c",
+        "objects/ob029.an": "1d520addfaa3308ea5cbde7926a149a78751717ddcd9a72a9da0a23f1ed1fb04",
+        "objects/ob029.ina": "98f2213ef238235e55d9eeaa0b5a0184844bda1d60dc93ac90312bd1e344524c",
+        "objects/ob034.an": "a3d373eac0d7d193f348a43338c77f36bebfa1524f8f33b633a3befc44cee25e",
+        "objects/ob034.ina": "5ec916ca5c19625b9290d1438de732422b06bdd7dc841c450acb07ecb1f4fde2",
+        "objects/ob035.an": "ccc95c5278db42f2faff478c8b8433a7c046bf2420466c4e54d56c622c0f047d",
+        "objects/ob035.ina": "a678fd0e31ab4ea2ddf55da202ebae645ea9682b6d32d9276a16c97269ae35e2",
+        "objects/ob036.an": "87c45b3fef187c578c06558f24f00ce8db088409d6d4310c74bb359792f08bd5",
+        "objects/ob036.ina": "bbee661166961f2bed754cdc3e7a2b28c2e3acc8386a00f1702a9bdc370ec5c2",
+        "objects/ob037.an": "62dc1c61c0b7524b7ee613aedd67be3eb4c648e341356370db5c5659eade1b90",
+        "objects/ob037.ina": "e2d07a737c1707e8d4653ab9de6f9b52e288ae07333db56fd2aa3652b81534b0",
+        "objects/ob038.an": "2fa91c5d8126c821e3b90571e70f133c1057f00fff5c6cdf91eae9c1113ea68d",
+        "objects/ob038.ina": "ad305e99cccfa95ba0aff33ac580a08622daf0d48bfc28bc8eca28bb86c5eb6d",
+        "objects/ob039.an": "bb57a7ddeb424cad7968ea1dab7fe944c124f9342a30e1d26874c0259b1a9bac",
+        "objects/ob039.ina": "9a52243d913306ea779e15f7a73887c4efa55b485f7f0c75495d095c58bdf22f",
+        "objects/ob040.an": "da1746e7c058e58653d86b199a413b7dbbe5caa1602b80840fb6ecec0e1816e1",
+        "objects/ob040.ina": "c7492d036912f21564fdea2a1e8d85d92e116e0e0af3e1713899947e1e68b661",
+        "objects/ob041.an": "96447a2dee3e2a2f1a18fceb8680bfde073ceb5ef27be9da8e39efeb4facc8df",
+        "objects/ob041.ina": "e69821e9a388eff8949ff2040a706d12d0e24a481bf7ce5ef3838bfd4b9612be",
+        "objects/ob042.an": "47649ad23f32c0d052d7509e30b859fc5eab2b2b78928d13c65183c3afbc2188",
+        "objects/ob042.ina": "7505e0dff2a571c28444c9896b4a997de1ef0d970219581249c53ef01259681e",
+        "objects/ob043.an": "972e748c59121ae5a235c6901259a220a60229f899f436a4e6f4be497131fd91",
+        "objects/ob043.ina": "8009d45dc256f319b3c984c4cff5908447d38047fe400af8286cbac6a2be2b4a",
+        "objects/ob046.an": "69e7fa9590a89a14129776a1088ef1165832d98313d4536a4eea65b45fc403d3",
+        "objects/ob046.ina": "97c8ec1725ab0354e755b9ed31fe8eb5d73651034124b222c555855ee4be0833",
+        "objects/ob049.an": "d0eeeaf79953c7e5ab971d540c204a02905bdcab9efbcd35a2cbc7418e43572c",
+        "objects/ob049.ina": "acc883aa705102c95194ae5637705559f20b24148d1104a0c816209750ce6267",
+        "objects/ob052.an": "a51368cbfd23614dc41ddc34f338570479d34fe3ca1665f021dc510bc94789aa",
+        "objects/ob052.ina": "f68dcf3934e2d6a724dbc2bbd2138c06c063a9ca128cfe2d28e33534a1a44df1",
+        "objects/ob086.an": "6a8de1d07fc7c9edd4b1faff46c9e6189f644db726c89ba2490ab8881a62264b",
+        "objects/ob086.ina": "a80c16d46ec417ad30c2ac00f01175c1014976cfb2e8d6e9332ec47a91cf4c58",
+        "objects/ob151.an": "fda38cfdbdf9382386c5a6024bdbba4d0a54098ab0bc903576b8318e5122acb7",
+        "objects/ob151.ina": "d5ee4fc7e17945f3158eeb581a4bd41161f0d548eaaa8c973d176c22ad1c9ba3",
+        "script/map.sct": "2b120932f2d623a2e87e5df7ab197e6abb9e707e53dcb85e2540e7e1ed3e2e87",
+        "tile/2.tile": "47cc3ba62ea0a4454d6f1c3a121d043cdd98f931b432e33c23cc897c3a0247fa"
+      },
+      "tail_hex": "04fe008c00930089009000fd00530056009a00a20065001c001e003e004700660047004e00e400e60000",
+      "textures": 97
+    }
+  },
+  "monster": {
+    "coverage": {
+      "clips": 48,
+      "directions": 8,
+      "empty_source_frames": [],
+      "layer": 4,
+      "missing_actions": [],
+      "missing_frame_references": [],
+      "source": "mh059",
+      "source_frames": 135,
+      "step_references": 432,
+      "textures": 196
+    },
+    "monster_sct_sha256": "accda570e641c49c31c520dc2965e8d2e5bb0f60cb4b913b0aeee68085ea2820",
+    "row": [
+      "197",
+      "大头鹰",
+      "59",
+      "59",
+      "3",
+      "11",
+      "2",
+      "600",
+      "0",
+      "0",
+      "2",
+      "0",
+      "0"
+    ],
+    "source_sha256": {
+      "sprite/mh059.an": "7e6a651080f362875957ec3a0f7e4d9e99addb4bab9f96af479a2bbed419acf4",
+      "sprite/mh059.ina": "5708a6dc77784e04df26d0835508a8a374dfe0d6d203e1605578b33dc361fd4e"
+    }
+  },
+  "old_actors": {
+    "1": {
+      "actor_sha256": "e324a3f667f0c4a9e80b8b79c0c136db8aaa00c794302c20be492a5d987c84b3",
+      "png_sha256": "e8a166a9a531c9a4eea03608aae39c7c33a34bfda7349128827dbc65051c646a"
+    },
+    "1318": {
+      "actor_sha256": "1865de08ac8b751199511dd63a41ff835e1e64f0e172a56ea37c712aabf11394",
+      "png_sha256": "79d88aeeeae5f9b1f7486e19aa05291817c3307ac341027acd1b76ad28c7a5b2"
+    },
+    "149": {
+      "actor_sha256": "23d0403d168aec6f0b54431c5a5845500f884fc861322a4b8170c48b99f32b0b",
+      "png_sha256": "15948168d66f87137095dab06969131f0eeaa2deae0fa697ef7a9f51d501a075"
+    },
+    "2": {
+      "actor_sha256": "86745d6959c72403621a207d0f7017dbbfc855da389faaf2337375f8901c88f8",
+      "png_sha256": "9c1e2834e8dd05ebf8409d74b70f3373609747644f88d9d8a3d06dad933afb7a"
+    },
+    "201": {
+      "actor_sha256": "74cb794d3a903aa3a7a8a3863c957248f3ed909c861b0a3b455a686d1b30f7b2",
+      "png_sha256": "a120bce81b2264da7eafe081741504b0641d71d365c3f01354fe67d7f1df54d9"
+    },
+    "2034": {
+      "actor_sha256": "14e2e4d48e03bc0635c59da8ff8588e4e0ae73b5183d3172e6c724fe11c5d344",
+      "png_sha256": "d395a60afccc8c2f7283b85166d1e16ffa792ab577112c90e9ef9c14c59c075d"
+    },
+    "2035": {
+      "actor_sha256": "5999268e419e0abe4ab5493d5d8e946fa364b16e0b6ca1cc8a20d3784d7a2c24",
+      "png_sha256": "ad2da531d4e65fa9e49c984d067688c468b068b28209bec488dd1275a4d1fdd0"
+    },
+    "204": {
+      "actor_sha256": "1ea1f11e599f867d3188be757bf19664d257c459542bfdcc979903fafe3c9dfa",
+      "png_sha256": "7f9987d783281b413d27ef5176b3d7c310772af5b3ffe82a2b3be769518bf734"
+    },
+    "205": {
+      "actor_sha256": "ff3d97d49db491ebef4a16073140ad1912a5982a6f71d95f444e05f2fe9c9d38",
+      "png_sha256": "46fa25f12c557cb52eaf81fe5af8bb5e637f223d2b0adcc0807820ab24cdb190"
+    },
+    "206": {
+      "actor_sha256": "49fb40ddfd3a461e60c84aecc5a6fbcded2e5560f546067f5137d9e3ccf9dabf",
+      "png_sha256": "15c6854ffb06182044ae64dea2eb3a7ee2ce2c6ab45da1ea9d81dc4cd75b8599"
+    },
+    "252": {
+      "actor_sha256": "83a4e90722ace16f409210ccdf6eea993d47b9491dda90314b948900fb274b9f",
+      "png_sha256": "0bcd26239b6c599f3b45cbeb9ac9d573c47d3fc1e3c0c703be78fb568bac8d1f"
+    },
+    "3": {
+      "actor_sha256": "9de489c41f1ee6a6517b706e534be3acac396e983ebd9332afd89839b74673a8",
+      "png_sha256": "a31d239ec70ecd8eea2b7d1a329a1b6032639572b162ef7bde5684afd1b7f796"
+    },
+    "372": {
+      "actor_sha256": "66145faf5ef175fdbacdc471f64945cf45509a49b40393da353882a3f78c2f04",
+      "png_sha256": "8e432f57cdf4bc4fbf466e3687c12557a2036a62e2017b730014cf54981fead6"
+    },
+    "373": {
+      "actor_sha256": "f13b38a1359f1fce1b281ca7509037928e9683518a40dad10c04c31c152162ce",
+      "png_sha256": "104edce39189723ee840be9c9ad06d96bfb7cbb6e88637527ece0a57e2a59083"
+    },
+    "374": {
+      "actor_sha256": "960731e492beb88b21cbd91cc175461cdb552bc247a0f2a0ff53762d07ba40e1",
+      "png_sha256": "5b2b94adb133224ed755f37c246953eaf031004d8e1a74ced06fbeea965fdb50"
+    },
+    "4": {
+      "actor_sha256": "5976d0edddecf59e92ed9daf656cfd86e8854e71f3d544bc6aa7713035eed9cd",
+      "png_sha256": "cb15a25f5965bb21faf348fcde39c2a898481f1442c84dae8e80c2e6e0bde601"
+    },
+    "419": {
+      "actor_sha256": "0b328e4cf82fd1b7abbc4c5f6c24239cdb185afee558b2a2f6979e515dd1dc93",
+      "png_sha256": "b2dd66b8199ac1994314f65e6468f8d3843c27aa44b99874552a68210ef7c744"
+    },
+    "5": {
+      "actor_sha256": "4db14de4b3cc21875cb0bf35fa632d0479d9a6a1be634d2262cdd0c79a7af858",
+      "png_sha256": "ddcb8b5a8d6d22c0bfe9efd90f0f38c18c3154f98203ca582c8af51e996b42f9"
+    }
+  },
+  "old_map_specs": {
+    "003": {
+      "background_byte": 0,
+      "bytes": 344953,
+      "header_flag": 0,
+      "height": 256,
+      "name_count": 10,
+      "object_count": 498,
+      "region_count": 15,
+      "sct_row": {
+        "hex": "3309c2edbcaac0fbcbfeb1b1b2bf093438370935333809340930093009300d0a",
+        "line": 3,
+        "offset": 60
+      },
+      "second_set": 0,
+      "sha256": "4ecae0ae58ca452b4b479b14e8257105f7714c0fd858c5c1a0f99d39b48603ef",
+      "suffix_bytes": 0,
+      "suffix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tail_offset": 344801,
+      "tail_sha256": "e28f839e534aaa2a4cca3359ad4a1c90defbff578e0bc47325877662591770a7",
+      "tile_set": 8,
+      "width": 256
+    },
+    "017": {
+      "background_byte": 0,
+      "bytes": 370029,
+      "header_flag": 0,
+      "height": 256,
+      "name_count": 6,
+      "object_count": 1238,
+      "region_count": 13,
+      "sct_row": {
+        "hex": "313709c3d7b8f1c8f0cbfeb6abbaa3b0b6093535360934393309340930093009300d0a",
+        "line": 17,
+        "offset": 490
+      },
+      "second_set": 0,
+      "sha256": "fab9caa511637fbb4cc8a505e0793486b8145425a6bfed9367cd1719f17e609e",
+      "suffix_bytes": 0,
+      "suffix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tail_offset": 369897,
+      "tail_sha256": "5a7cfa99a97a5f7f603de126b7a8cf9acd91d806c1a5c9abd7dd3ba20a36c2b0",
+      "tile_set": 8,
+      "width": 256
+    },
+    "057": {
+      "background_byte": 9,
+      "bytes": 366213,
+      "header_flag": 3,
+      "height": 256,
+      "name_count": 25,
+      "object_count": 1116,
+      "region_count": 5,
+      "sct_row": {
+        "hex": "353709c2edbcaac0fbcbfe0934363109353635093130310930093009300d0a",
+        "line": 41,
+        "offset": 1228
+      },
+      "second_set": 3,
+      "sha256": "8d964d7ecbf035e6b6a21e9a315651bdd3f583c90d714c74da4427c1c11d7076",
+      "suffix_bytes": 108,
+      "suffix_sha256": "6e6e7cf9ca2d14962ad572467262dd59324fbff9742f0d714f30bc829ada6bf6",
+      "tail_offset": 366053,
+      "tail_sha256": "b23e43ac941a9274cfe236680fa225fa2f205f51dcb9bed1c8b76576662818d1",
+      "tile_set": 2,
+      "width": 256
+    },
+    "111": {
+      "background_byte": 0,
+      "bytes": 358975,
+      "header_flag": 0,
+      "height": 256,
+      "name_count": 46,
+      "object_count": 897,
+      "region_count": 3,
+      "sct_row": {
+        "hex": "31313109b2bcc2f50939300932353509380930093009300d0a",
+        "line": 86,
+        "offset": 2513
+      },
+      "second_set": 0,
+      "sha256": "1379048beba7012b73763738d78d15cd41c95b00e3d2dc78f3c6c7401707cc76",
+      "suffix_bytes": 0,
+      "suffix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tail_offset": 358943,
+      "tail_sha256": "bb63f6f6b8ec692cc0b6fa2c5848a982f1df3604fb540ebf2eb2a0f18fe97a7d",
+      "tile_set": 7,
+      "width": 256
+    },
+    "112": {
+      "background_byte": 0,
+      "bytes": 362539,
+      "header_flag": 0,
+      "height": 256,
+      "name_count": 17,
+      "object_count": 1014,
+      "region_count": 8,
+      "sct_row": {
+        "hex": "31313209cff3d1c0baa3b0b6093137380932343109380930093009300d0a",
+        "line": 87,
+        "offset": 2538
+      },
+      "second_set": 0,
+      "sha256": "a2bcd3b33481c67d5be04ddc68978436fbc660917467170822ffb3e0f617907d",
+      "suffix_bytes": 0,
+      "suffix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tail_offset": 362457,
+      "tail_sha256": "9f52f04c70d0dcaa41a441035a6531fa006f85f28a90048767d58c20b9ef1099",
+      "tile_set": 12,
+      "width": 256
+    },
+    "130": {
+      "background_byte": 0,
+      "bytes": 344143,
+      "header_flag": 0,
+      "height": 256,
+      "name_count": 33,
+      "object_count": 466,
+      "region_count": 6,
+      "sct_row": {
+        "hex": "31333009d0c2cad6c7f80930093009310930093009300d0a",
+        "line": 105,
+        "offset": 3071
+      },
+      "second_set": 0,
+      "sha256": "3bb94fc3b4762ecd5024292709b76bbb6b938a96d3054b7449d3d6d2de4330e8",
+      "suffix_bytes": 0,
+      "suffix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tail_offset": 344081,
+      "tail_sha256": "048d4930861fcd998756de9493ab6d58d8ccd689b95b6950aca57a827e4326ed",
+      "tile_set": 6,
+      "width": 256
+    }
+  },
+  "output_sha256": {
+    "game-catalog.js": "d3539d447ffd45eb3b64dc69654a0746de74eefd550e86e77339baad2621827f",
+    "game-catalog.json": "ad0695665853abcda990e53a7f52b0a0a206cb93c469af0d0b60569a73143108",
+    "gameplay-assets-validation.json": "8a3ae8c2e282c3bc8fe5bc5acae24399fc4888c651ea85386a3a122cc39a75a9",
+    "gameplay-assets.js": "a40ecf4798e5245babc1e63934ee6dd1f6036bdc51b5cff999190326feefad97",
+    "gameplay/1.png": "e8a166a9a531c9a4eea03608aae39c7c33a34bfda7349128827dbc65051c646a",
+    "gameplay/1318.png": "79d88aeeeae5f9b1f7486e19aa05291817c3307ac341027acd1b76ad28c7a5b2",
+    "gameplay/149.png": "15948168d66f87137095dab06969131f0eeaa2deae0fa697ef7a9f51d501a075",
+    "gameplay/197.png": "510fb20c81dc885cb1681e44905db5ca0deecd1fc90a93746869411d38561671",
+    "gameplay/2.png": "9c1e2834e8dd05ebf8409d74b70f3373609747644f88d9d8a3d06dad933afb7a",
+    "gameplay/201.png": "a120bce81b2264da7eafe081741504b0641d71d365c3f01354fe67d7f1df54d9",
+    "gameplay/2034.png": "d395a60afccc8c2f7283b85166d1e16ffa792ab577112c90e9ef9c14c59c075d",
+    "gameplay/2035.png": "ad2da531d4e65fa9e49c984d067688c468b068b28209bec488dd1275a4d1fdd0",
+    "gameplay/204.png": "7f9987d783281b413d27ef5176b3d7c310772af5b3ffe82a2b3be769518bf734",
+    "gameplay/205.png": "46fa25f12c557cb52eaf81fe5af8bb5e637f223d2b0adcc0807820ab24cdb190",
+    "gameplay/206.png": "15c6854ffb06182044ae64dea2eb3a7ee2ce2c6ab45da1ea9d81dc4cd75b8599",
+    "gameplay/252.png": "0bcd26239b6c599f3b45cbeb9ac9d573c47d3fc1e3c0c703be78fb568bac8d1f",
+    "gameplay/3.png": "a31d239ec70ecd8eea2b7d1a329a1b6032639572b162ef7bde5684afd1b7f796",
+    "gameplay/372.png": "8e432f57cdf4bc4fbf466e3687c12557a2036a62e2017b730014cf54981fead6",
+    "gameplay/373.png": "104edce39189723ee840be9c9ad06d96bfb7cbb6e88637527ece0a57e2a59083",
+    "gameplay/374.png": "5b2b94adb133224ed755f37c246953eaf031004d8e1a74ced06fbeea965fdb50",
+    "gameplay/4.png": "cb15a25f5965bb21faf348fcde39c2a898481f1442c84dae8e80c2e6e0bde601",
+    "gameplay/419.png": "b2dd66b8199ac1994314f65e6468f8d3843c27aa44b99874552a68210ef7c744",
+    "gameplay/5.png": "ddcb8b5a8d6d22c0bfe9efd90f0f38c18c3154f98203ca582c8af51e996b42f9",
+    "gameplay/items.png": "63f99e8a16098706df95f1af139bad25a93ec7fdbaada9dc2f799da92ba9aa3b",
+    "maps/023/ground-atlas.png": "aecccd1a39a976ae2ec64bbdda8ba5e9cb13f668d69e85070746d4036ad17f46",
+    "maps/023/objects-atlas.png": "da10f4d41ff4407e2d1b292507527f7d347f9756ac61c10d1457b5e656e2619b",
+    "maps/023/world-data.js": "a3c2a9a724c7e0295fa5621a02a63aab7c16919153e1aec8e1f5cca8e1f64684",
+    "maps/023/world-validation.json": "db5fa61adc12b37f356a28a8ff466611627acd687a37bea7d7259f71852c908f",
+    "maps/023/world.json": "79d8d57697be7efe5562a7c632095d771b6262f217c595b95cf303cab23c96e1",
+    "maps/059/ground-atlas.png": "d07585d5992aa892f2e4e9fd3797baf91be52cc3e09ceae5aaadd948ad672371",
+    "maps/059/objects-atlas.png": "09ff8c2f13cf35690d5d25451b58cef97dcf1cf3ec42f4a2fb5b18b30dde6698",
+    "maps/059/world-data.js": "809f3f8df849ae40f73e9b45a568cd61ef78be1372b022acb91a1903aa41a939",
+    "maps/059/world-validation.json": "8825d842f16404357e40f56fb85146f7ec32049acb46f37b60bfcbbb04bf9a6b",
+    "maps/059/world.json": "a24bdc127e15807569aae1fd89e7a5da950b0216053d1793a3faec29a29d57ca"
+  },
+  "previous_manifest_sha256": "ab527259d87c83d6b47e36f23121ead27eadf90d3f38fb22ba204292b5243d3d",
+  "scope": "T604 offline references, pixels, complete static grids and regions; no live acceptance",
+  "second_set": {
+    "scope": "Preserved original values; current 1707 ground draw consumes primary tileset only",
+    "source": "docs/tasks/T601-secondary-map-scope.md"
+  },
+  "unchanged_shared_outputs": {
+    "game-catalog.js": "d3539d447ffd45eb3b64dc69654a0746de74eefd550e86e77339baad2621827f",
+    "game-catalog.json": "ad0695665853abcda990e53a7f52b0a0a206cb93c469af0d0b60569a73143108",
+    "gameplay/items.png": "63f99e8a16098706df95f1af139bad25a93ec7fdbaada9dc2f799da92ba9aa3b"
+  },
+  "unverified": [
+    "Browser appearance and real movement/entry/recovery",
+    "Quest2 and resource197 live entity/drop behavior",
+    "Windows display/combat timing/effects",
+    "Dynamic map object animation and complete dynamic collision"
+  ]
+}

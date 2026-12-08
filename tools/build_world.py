@@ -66,6 +66,12 @@ MAPS = {'057': {'label':'马吉利塔','spawn':[101,85],'pet_spawn':[99,85]},
         '017': {'label':'米格瑞塔东海岸','preview': {
             'purpose':'offline preview only, not server spawn',
             'selection':'nearest-center-clear-3x3', 'blocked_mask':7}},
+        '059': {'label':'米格瑞塔','preview': {
+            'purpose':'offline preview only, not server spawn',
+            'selection':'nearest-center-clear-3x3', 'blocked_mask':7}},
+        '023': {'label':'米格瑞塔南部草原','preview': {
+            'purpose':'offline preview only, not server spawn',
+            'selection':'nearest-center-clear-3x3', 'blocked_mask':7}},
         '003': {'label':'马吉利塔北部','preview': {
             'purpose':'offline preview only, not server spawn',
             'selection':'nearest-center-clear-3x3', 'blocked_mask':7}}}

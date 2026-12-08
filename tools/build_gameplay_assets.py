@@ -24,8 +24,12 @@ QUEST_ROUTE_VERIFIED={
  201: (63,'002b7c18a3e022568913bcfb56fadf08b91380b92af89777c936a4b468393f1c','3896a59c85bd93cea50b20493bfb512d9149802537cd958ce79bd930444d664e'),
  252: (97,'d17736892ebbf81579abcf22cf7c5ebaa8d299157ed026178ed6f6f782c6b884','08aa9b71ebf32183c192d8a8f0e79582c4528c40ed420cf0016bb7a8907430e1'),
 }
+# T598 original map023 resource197 configuration; no live-spawn claim.
+QUEST2_ROUTE_ACTORS=(197,)
+QUEST2_ROUTE_SOURCE='docs/tasks/T598-next-quest-loop.md (original configuration; not live observed)'
+QUEST_ROUTE_VERIFIED[197]=(59,'5708a6dc77784e04df26d0835508a8a374dfe0d6d203e1605578b33dc361fd4e','7e6a651080f362875957ec3a0f7e4d9e99addb4bab9f96af479a2bbed419acf4')
 QUEST_MONSTER_SCT_SHA256='accda570e641c49c31c520dc2965e8d2e5bb0f60cb4b913b0aeee68085ea2820'
-DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS
+DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS
 
 
 def rows(name):
@@ -153,7 +157,7 @@ def build(actors=None,output_dir=None):
  output_files=['game-catalog.json','game-catalog.js','gameplay-assets.js','gameplay/items.png']+[f'gameplay/{r}.png'for r in selected]
  report={'monsters':len(catalog['monsters']),'items':len(catalog['items']),'icon_textures':len(icons),'missing_icons':sum(i['icon']is None for i in catalog['items'].values()),
          'actors':{k:v['source']for k,v in packs.items()},'actor_coverage':coverage,
-         'quest_route_selection_sources':{str(r):QUEST_ROUTE_SOURCE for r in selected if r in QUEST_ROUTE_ACTORS},
+         'quest_route_selection_sources':{str(r):(QUEST2_ROUTE_SOURCE if r in QUEST2_ROUTE_ACTORS else QUEST_ROUTE_SOURCE) for r in selected if r in QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS},
          'source_sha256':{n:sha256(ROOT/'script'/f'{n}.sct')for n in ['monster','item']},
          'sprite_source_sha256':{n:sha256(ROOT/n)for n in source_files},
          'output_sha256':{n:sha256(out/n)for n in output_files},
@@ -167,7 +171,7 @@ def main():
  parser=argparse.ArgumentParser(description=__doc__)
  group=parser.add_mutually_exclusive_group()
  group.add_argument('--actors',type=positive_id,nargs='+',help='replace default actor selection with these SCT resource IDs')
- group.add_argument('--add-actors',type=positive_id,nargs='+',help='extend the default 7 legacy + 8 observed map130 + 3 original quest-route actors')
+ group.add_argument('--add-actors',type=positive_id,nargs='+',help='extend the default 7 legacy + 8 observed map130 + 4 original quest-route actors')
  parser.add_argument('--output-dir',type=Path,default=OUT,help='generated cache directory (default: worktree web)')
  args=parser.parse_args()
  selected=args.actors if args.actors is not None else DEFAULT_ACTORS+tuple(args.add_actors or [])
