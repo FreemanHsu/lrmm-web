@@ -1,3 +1,12 @@
+## T833–T834 · 普通堆叠13项拆合扩展
+
+依据T832和docs/evidence/t832-stack-family，复用原83/双85/公共锁/history。固定集合 `[311,319,875,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391]`，max999、完整八字段/strict int/五附加字段0。未知、max1、时效/附加/协同不放开；不同ID双single仍既有swap，其余跨ID禁止merge。目标空时1<=q<S；目标同item未满且T+q<=999可合并，源为0清空；不预测原服截断或交换。
+
+- T833独占新增gateway/inventory_transfer_profiles.py、inventory_transfer.py、inventory_transfer_session.py及对应纯/session专项和自身任务。provider导出`TRANSFER_ITEMS`固定tuple、`transfer_capability()`独立clone `{profile_id:'ordinary-stack-transfer-v1',items:[固定排序13项],max_count:999}`、`ordinary_stack(record,slot)`严格完整普通记录bool。pure/session共用provider，merge显式同item，API/收据/history形状不变，不改standalone。
+- T834独占web/inventory-transfer-ui.js、tests/js/test_inventory_transfer_ui.js及自身任务。读取顶层`inventory_transfer_capability`；精确形状/排序/值正确才开放13项，缺失/畸形仅旧3704。新动作与历史收据验证分离：收据可按已证族解释，操作必须当前能力；能力变化使未发选择/预览失效，不补旧ACK。UI新增公开`quantitySource(record,slot)`与`quantityTarget(source,sourceSlot,target,targetSlot)`供root的drag复用；后者按当前能力核同item/目标空拆分或未满同item合并，不包含swap。
+- root独占standalone snapshot能力接线、inventory-drag-ui.js、index正常帮助文案、浏览器驱动/实服/缓存/公共接口；drag只调用上述方法决定新族数量预览，不另写不同白名单；drop零POST，确认仍原UI/API。
+- 旧3704/普通single swap/整堆move及相关拒绝、旧epoch、迟到HTTP/full68不补ACK继续保护。所有新文件不依赖本地cache/config/外部。先有限离线与正常页验收，再选现有319普通堆拆1/合1（必要恢复及所选保存）；不为13编号逐一重跑全套实服，不把代表机制验收说成逐项实样。
+
 ## T823–T824 · 319/201附加等级1→2实施契约
 
 原依据T822与t822-option-upgrade-source；实施不等于当前部署或实服已验。首批只开放319材料→普通201的现有option1/level1，duration/synergy/level0、单件。5910原rank0仅耗材保留，另列未实施的已确认拒绝/失败范围，不伪称可成功，也不移出总范围。
