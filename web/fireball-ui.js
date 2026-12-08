@@ -22,7 +22,7 @@ function receipt(op){
   ['mp_observed','success_observed','death_observed'].every(k=>typeof op[k]==='boolean')&&
   (!Object.hasOwn(op,'prior_session')||typeof op.prior_session==='boolean')&&(!Object.hasOwn(op,'started_ms')||Number.isFinite(op.started_ms)&&op.started_ms>=0)&&
   (!Object.hasOwn(op,'raw_result')||int(op.raw_result,255))&&
-  (!Object.hasOwn(op,'damage')||int(op.damage)&&op.raw_result===1&&op.success_observed)&&
+  (!Object.hasOwn(op,'damage')||int(op.damage)&&op.success_observed&&(op.raw_result===1||['conflict','unconfirmed'].includes(op.status)&&int(op.raw_result,255)))&&
   (op.status!=='confirmed'||op.mp_observed&&op.success_observed&&op.raw_result===1&&int(op.damage))&&
   (op.status!=='rejected'||[2,3,4,5,6,7,8].includes(op.raw_result)&&!op.success_observed&&!op.mp_observed);
 }

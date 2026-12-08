@@ -109,6 +109,15 @@ test('successful damage before MP stays pending; observed values survive conflic
  }
  const s=state();s.world.player.stats[11]=65;const x=setup(s);x.ui.select();const p=x.ui.confirm(),r=x.calls[0];x.event({...receipt(r.body,'confirmed'),damage:0});r.resolve({});await p;assert.equal(x.ui.busy,false);assert.match(x.node('status').textContent,/服务器伤害 0/);
 });
+for(const [code,status,wording] of [[2,'conflict',/结果存在差异/],[14,'unconfirmed',/结果未完整确认.*抵挡/]])test(`success followed by raw${code} retains proven damage as ${status}`,async()=>{
+ const x=setup();x.ui.select();const p=x.ui.confirm(),r=x.calls[0],before=copy(x.ui.world);
+ const success={...receipt(r.body),raw_result:1,success_observed:true,damage:30};x.event(success);
+ assert.equal(x.ui.operation.status,'pending');assert.equal(x.ui.operation.damage,30);
+ x.event({...success,raw_result:code,status});r.resolve({status:'confirmed'});await p;
+ assert.equal(x.ui.operation.status,status);assert.equal(x.ui.operation.raw_result,code);assert.equal(x.ui.operation.success_observed,true);assert.equal(x.ui.operation.damage,30);
+ assert.equal(x.ui.busy,true);assert.equal(x.refreshes,1);assert.match(x.node('status').textContent,wording);assert.doesNotMatch(x.node('status').textContent,/服务器已确认|服务器伤害/);
+ assert.deepEqual(copy(x.ui.world),before);await x.ui.confirm();assert.equal(x.calls.length,1);
+});
 test('SSE terminal wins over late pending, later terminal, and all HTTP outcomes',async()=>{
  for(const status of ['confirmed','rejected','unconfirmed','conflict'])for(const outcome of ['ok','rejected','lost']){
   const x=setup();x.ui.select();const p=x.ui.confirm(),r=x.calls[0];x.event(receipt(r.body,status));x.event(receipt(r.body));x.event(receipt(r.body,'confirmed'));

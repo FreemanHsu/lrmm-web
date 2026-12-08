@@ -53,3 +53,9 @@ root 在 GameplayUI 目标选择、地图点选及目标清除后调用 `firebal
 首轮 21 项通过后补充部分成功值/MP 未到、damage0/65535 边界，并将产品文案中的内部代际编号换为“此前所选怪物”。无产品测试失败。一次 shell 文件写入被沙箱文件权限拒绝，未产生文件；改用 apply_patch 在授权隔离树写入。一次读取推测文件名 web/live-owned.js/gateway/entities.py/gateway/state.py 不存在，随后直接读取现有 LiveConnection/GameplayUI；没有据此放宽规则或派生任务。
 
 未运行浏览器、真实游戏/API/SQL、网络、资源构建或配置查询。未宣称 root 当前配置查询或真实火球样本为本任务验证。正常页接线/浏览器、实服成功/随机拒绝/未决中断恢复、效果轨迹与原 Windows 对照仍待 root 按队列验收。未创建独有 var 产物；实现及可复现专项全部入本提交。交付后停止，不删除工作树、不推送。
+
+### 根审接口修补
+
+首提交 `cc47d55` 后，root 对照 T723 发现：成功99之后再收到2..8会保留已证 success_observed/damage，更新 raw_result 并标 conflict；0/9/14同样保留历史证据，标 unconfirmed。首版 UI 要求任何 damage 都伴随当前 raw1，因而丢弃这类合法保守收据。本次仅允许 conflict/unconfirmed 在 success_observed=true、damage u16 且新 raw_result 为合法 u8 时保留该值；pending 和 confirmed 仍要求 raw1，confirmed 仍需 MP/成功双证。文案保持冲突或未完整确认，不将历史 damage 称为新结果成功，不改 HP/MP。
+
+新增 success→raw2/conflict、success→raw14/unconfirmed 两个专项，核对收据值保留、只读恢复一次、不重发、不扣 HP/MP、迟到 HTTP confirmed 不升级及保守文案。`node tests/js/test_fireball_ui.js` 共24项通过；语法及 diff 检查通过。没有扩大文件、接口或操作权限，无独有 var。
