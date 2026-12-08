@@ -16,6 +16,7 @@ function setup(s=state()){
  return {ui,live,view,calls,node:id=>nodes.get('area-stun-'+id),choose:p=>{chosen=p;ui.paint()},event:(op,patch={},generation=live.generation)=>ui.event({type:'skill_operation',epoch:live.epoch,id:++eventId,operation:op,...patch},generation),get refreshes(){return refreshes},set shared(x){shared=x}};
 }
 const tests=[];const test=(name,fn)=>tests.push([name,fn]);
+test('13-bit own source identity permits 1024..8191 without widening monster IDs',()=>{for(const id of [1024,8191]){const s=state();s.world.player.entity_id=id;const x=setup(s);assert.equal(x.ui.select(),true)}});
 test('normal selection displays name, current HP and cost safely; cancel sends zero POST',async()=>{
  assert.equal(typeof require('../../web/area-stun-ui.js'),'function');const x=setup(),before=copy(x.ui.world);
  x.node('select').onclick();assert.match(x.node('target').textContent,/怪物 <img onerror=x>.*40\/120/);assert.match(x.node('preview').textContent,/110 MP/);
@@ -30,7 +31,7 @@ test('one exact POST per confirmation, no automatic movement or local HP/MP chan
  x.event(receipt(r.body,'confirmed'));assert.equal(x.ui.busy,false);assert.match(x.node('status').textContent,/服务器已确认群体昏迷术/);assert.deepEqual(copy(x.ui.world),before);
 });
 test('missing or mismatched fixed capability, skills and owner stats fail closed',async()=>{
- const edits=[s=>delete s.area_stun_capability,s=>s.area_stun_capability.extra=1,s=>s.area_stun_capability.skill=6,s=>s.area_stun_capability.level=4,s=>s.area_stun_capability.target='self',s=>s.area_stun_capability.mp_cost=89,s=>s.area_stun_capability.max_distance=9,s=>s.area_stun_capability.cooldown_ms=4000,s=>s.area_stun_capability.duration_ms=5000,s=>s.world.skills_snapshot_complete=false,s=>s.world.skills=[],s=>s.world.skills[0].level=4,s=>s.world.skills.push({skill:11,level:1}),s=>s.world.player.stats[11]=89,s=>s.world.player.stats[11]=201,s=>s.world.player.stats[0]=-1,s=>s.world.player.stats.pop(),s=>s.world.player.hp=49,s=>s.world.player.status=1,s=>s.world.player.stats[10]=0,s=>s.world.player.entity_id=1024,s=>s.world.map=''];
+ const edits=[s=>delete s.area_stun_capability,s=>s.area_stun_capability.extra=1,s=>s.area_stun_capability.skill=6,s=>s.area_stun_capability.level=4,s=>s.area_stun_capability.target='self',s=>s.area_stun_capability.mp_cost=89,s=>s.area_stun_capability.max_distance=9,s=>s.area_stun_capability.cooldown_ms=4000,s=>s.area_stun_capability.duration_ms=5000,s=>s.world.skills_snapshot_complete=false,s=>s.world.skills=[],s=>s.world.skills[0].level=4,s=>s.world.skills.push({skill:11,level:1}),s=>s.world.player.stats[11]=89,s=>s.world.player.stats[11]=201,s=>s.world.player.stats[0]=-1,s=>s.world.player.stats.pop(),s=>s.world.player.hp=49,s=>s.world.player.status=1,s=>s.world.player.stats[10]=0,s=>s.world.player.entity_id=8192,s=>s.world.map=''];
  for(const edit of edits){const s=state();edit(s);const x=setup(s);assert.equal(x.ui.select(),false);await x.ui.confirm();assert.equal(x.calls.length,0)}
  const x=setup();x.live.ready=false;assert.equal(x.ui.select(),false);
 });
@@ -168,8 +169,8 @@ test('mixed results keep server order, resist separately, and never invent damag
  const x=setup();x.ui.world.entities['4:18']={...monster(),id:18,key:'4:18',entry_generation:9};x.ui.select();const p=x.ui.confirm(),r=x.calls[0],before=copy(x.ui.world);
  const op={...receipt(r.body,'confirmed'),results:[row(18,14,{key:'4:18',resource:208,entry_generation:9}),row(),row(8000,1,null,3),row(19,1,null)]};
  x.event(op);r.resolve({});await p;const lines=x.node('results').textContent.split('\n');
- assert.match(lines[0],/^1\. 4:18.*抵挡.*归属当前怪物/);assert.match(lines[1],/^2\. 4:17.*成功指示.*不保证刷新效果时长.*归属当前怪物/);
- assert.match(lines[2],/^3\. 3:8000.*成功指示.*未归属/);assert.match(lines[3],/^4\. 4:19.*未归属/);
+ assert.match(lines[0],/^1\. 怪物.*抵挡.*归属当前怪物/);assert.match(lines[1],/^2\. 怪物.*成功指示.*不保证刷新效果时长.*归属当前怪物/);
+ assert.match(lines[2],/^3\. 未识别对象.*成功指示.*未归属/);assert.match(lines[3],/^4\. 未识别对象.*未归属/);
  assert.equal(x.ui.busy,false);assert.deepEqual(copy(x.ui.world),before);assert.doesNotMatch(x.node('results').textContent,/伤害|剩余.*秒/);
  assert.match(x.node('status').textContent,/中心距离 4 格.*周围范围参数 4.*共享冷却 6 秒.*配置持续 4.5 秒.*时效未知/);
  op.results[0].raw_result=1;assert.equal(x.ui.operation.results[0].raw_result,14,'receipt is copied');
@@ -204,7 +205,7 @@ test('null target stays unassigned even if same id is visible; old generation ca
  x.event({...receipt(r.body,'confirmed'),results:[row(18,1,null),row()]});r.resolve({});await p;
  assert.match(x.node('results').textContent.split('\n')[0],/未归属/);const old=copy(x.ui.operation);
  x.ui.world.entities['4:17']={...monster(),entry_generation:8};const before=copy(x.ui.world);x.choose(x.ui.world.entities['4:17']);
- assert.match(x.node('results').textContent.split('\n')[1],/代次 7.*未归属/);assert.match(x.node('status').textContent,/历史收据/);assert.deepEqual(copy(x.ui.world),before);assert.deepEqual(copy(x.ui.operation),old);
+ assert.match(x.node('results').textContent.split('\n')[1],/未归属/);assert.match(x.node('status').textContent,/历史收据/);assert.deepEqual(copy(x.ui.world),before);assert.deepEqual(copy(x.ui.operation),old);
 });
 const observed=(m,reported_success=false,end_observed=false,sequence=6)=>({epoch:3,target:{key:m.key,resource:m.resource,entry_generation:m.entry_generation},complete:false,reported_success,end_observed,sequence});
 test('only current exact incomplete observation is shown; absence never establishes an empty effect slot',()=>{

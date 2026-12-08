@@ -62,7 +62,7 @@ class AreaStunUI {
  getProfile(){return this.v.live.ready&&this.bound()&&this.learned()?copy(this.capability):null}
  gate(){
   const w=this.world,p=w?.player,m=this.selected();
-  if(!this.v.live.ready||!this.bound()||!int(this.v.live.epoch,Number.MAX_SAFE_INTEGER)||typeof w.map!=='string'||!w.map||!int(p?.entity_id,1023))return '等待当前连接同步。';
+  if(!this.v.live.ready||!this.bound()||!int(this.v.live.epoch,Number.MAX_SAFE_INTEGER)||typeof w.map!=='string'||!w.map||!int(p?.entity_id,8191))return '等待当前连接同步。';
   if(this.flight)return '请等待此次群体昏迷术结果；结果未明时不会重发。';
   if(!capability(this.capability))return '当前群体昏迷术配置能力未确认，暂不能施放。';
   if(!this.learned())return '需完整同步本人已学群体昏迷术等级及对应配置。';
@@ -96,7 +96,7 @@ class AreaStunUI {
  sync(state,generation=this.v.live.generation){
   if(!object(state)||state.epoch!==this.v.live.epoch||!int(state.epoch,Number.MAX_SAFE_INTEGER)||generation!==this.v.live.generation)return;
   if(this.boundStream===generation&&int(state.last_event_id,Number.MAX_SAFE_INTEGER)&&state.last_event_id<this.eventId)return;
-  const hasContext=typeof state.world?.map==='string'&&!!state.world.map&&int(state.world.player?.entity_id,1023);
+  const hasContext=typeof state.world?.map==='string'&&!!state.world.map&&int(state.world.player?.entity_id,8191);
   const same=this.boundEpoch===state.epoch&&(!hasContext||this.boundMap===state.world.map&&this.boundActor===state.world.player.entity_id);
   this.serial++;this.boundEpoch=state.epoch;this.boundStream=generation;this.world=state.world;this.preview=null;this.note='';
   if(hasContext){this.boundMap=this.world.map;this.boundActor=this.world.player.entity_id}
@@ -158,7 +158,7 @@ class AreaStunUI {
   if(!op.results.length)return op.area_observed?'服务器返回 0 个对象；这不代表未扣费，也不表示群体全部成功。':'尚无区域对象结果；不能据此认定拒绝或未扣费。';
   return op.results.map((r,i)=>{
    const current=!history&&r.target&&sameTarget(r.target,this.world?.entities?.[r.target.key]);
-   const identityText=r.target?`${r.target.key} · 资源 ${r.target.resource} · 代次 ${r.target.entry_generation}`:`${r.kind}:${r.id}`;
+   const identityText=current?this.name(this.world.entities[r.target.key]):r.target?this.name({resource:r.target.resource}):'未识别对象';
    const meaning=r.raw_result===1?'服务器成功指示（不保证刷新效果时长）':r.raw_result===14?'抵挡':'未知服务器结果 '+r.raw_result;
    return `${i+1}. ${identityText}：${meaning}；${current?'归属当前怪物':'未归属当前实体，不能凭编号认领新代'}。`;
   }).join('\n')+'\n名单以服务器回复为准；未出现的对象不代表被拒绝。';
@@ -166,14 +166,14 @@ class AreaStunUI {
  paint(){
   if(this.preview&&!this.previewValid()){this.preview=null;this.note='目标、技能、MP 或连接已变化，请重新选择。'}
   const gate=this.gate(),p=this.preview,m=this.bound()?this.selected():null,op=this.bound()?this.operation:null;
-  this.$('target').textContent=m?`${this.name(m)} · ${m.key} · HP ${m.hp}/${m.max_hp}${m.status===1||m.hp===0?' · 已死亡':''}`:'请在地图或怪物列表选择目标。';
+  this.$('target').textContent=m?`${this.name(m)} · HP ${m.hp}/${m.max_hp}${m.status===1||m.hp===0?' · 已死亡':''}`:'请在地图或怪物列表选择目标。';
   const seen=this.observation(m);
   this.$('state').textContent=!m?'未选择当前怪物，效果状态未知。':
    m.status===1||m.hp===0?'所选怪物已死亡；旧观察不代表当前活动效果。':
    seen?.reported_success?'已观察群体昏迷服务器成功指示；当前效果时效未知，不保证覆盖或续时。':
    seen?.end_observed?'已观察群体昏迷结束；其他效果状态未知。':'尚未观察当前怪物的群体昏迷状态；效果状态未知。';
   this.$('select').disabled=!!gate;this.$('confirm').disabled=!!gate||!p;this.$('cancel').disabled=!p;
-  this.$('preview').textContent=p?`已选择 ${p.name}（${p.target.key}），当前 HP ${m.hp}/${m.max_hp}。${p.level} 级群体昏迷术消耗主人 ${p.cost} MP（当前 ${p.mp}）；施放结果与扣费以服务器为准。`:'选择目标后预览，再确认施放；取消不会发送请求。';
+  this.$('preview').textContent=p?`已选择 ${p.name}，当前 HP ${m.hp}/${m.max_hp}。${p.level} 级群体昏迷术消耗主人 ${p.cost} MP（当前 ${p.mp}）；施放结果与扣费以服务器为准。`:'选择目标后预览，再确认施放；取消不会发送请求。';
   const oldTarget=op&&!sameTarget(op.target,this.world?.entities?.[op.target.key]);
   const history=this.bound()&&this.previousOperation?'上次群体昏迷术记录：'+this.describe(this.previousOperation)+' 此记录不确认当前施放。':'';
   const current=this.getProfile();

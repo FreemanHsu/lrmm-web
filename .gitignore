@@ -86,3 +86,5 @@ web/*
 !web/hero-revival-ui.js
 
 !web/low-fireball-presentation.js
+
+!web/area-stun-ui.js
