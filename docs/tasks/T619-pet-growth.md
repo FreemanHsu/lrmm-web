@@ -13,3 +13,8 @@ PetLifecycle.apply接受当前active或53后retired的私有成长槽（沿既�
 正常宠物详情显示等级与累计/本级/下级经验，出战召回选择显示等级与真实经验；无经验公式/本地加经验/假升级。旧历史driver校验允许旧row未包含新三字段，仅通过原120B补本地比较像，新实际字段仍严格相等；不改历史归档。
 
 当前6专项通过，含真实生产dispatcher、owner_pets/原origin保持、主人隔离、旧entry锁存、严格长度、u64、未知槽原子失败、成长后召回成功和错XP拒绝。其它回归/独立审查/实际宠物成长和保存待root，整体仍未完成。
+
+## 根审与schema兼容修正
+596dc22下完整默认5046项/171.040s未通过（25fail/338error），后续Node阶段未运行；原日志保留var/t619-default-regression.log。根因集中在旧报告的严格字段集合与原快照/历史比较器，不能标成通过。T620独立复核原源及109个受保护字节变异，确认成长核心与召回未发现错误成功路径，并复现两个兼容缺口。
+
+root后续补starter snapshot对旧完整schema保留原canonical与digest；新完整三经验字段严格u64、允许derived成长（packet仍全字段等于raw），不接受缺一字段/未知provenance。旧存档比较像仅在完整record校验后补三字段，不改原档。旧商店comparison哈希为兼容保留旧字段形状，同时另核raw37..60经验全域；storage比较先核原raw严格范围后再消除命名字段重复，未增加任何raw豁免。旧baseline测试改为明确构造旧schema输入，原hash期望不改。168项定位回归7.365s通过；新增7项含新旧schema与错误值/部分schema反例。完整默认尚需复跑，真实准备仍未执行。

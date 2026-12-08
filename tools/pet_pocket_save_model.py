@@ -137,6 +137,9 @@ def _stable(public):
     del value['epoch'], value['player']['entity_id']
     for row in value['pets'].values():
         del row['generation']
+        raw = bytes.fromhex(row['record_hex'])
+        for field, offset in (('experience', 37), ('base_experience', 45), ('next_experience', 53)):
+            row.setdefault(field, str(int.from_bytes(raw[offset:offset+8], 'little')))
     return value
 
 

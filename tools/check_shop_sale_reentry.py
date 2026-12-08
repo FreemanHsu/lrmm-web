@@ -63,13 +63,14 @@ def parsed_assets(public):
 def compare_reentry(prior, current):
     require(current['epoch'] > prior['epoch'], 'Reentry must follow T379')
     a, b = parsed_assets(prior), parsed_assets(current)
-    differences = {}
+    differences = {};growth_equal=True
     for key, old in prior['pets'].items():
         before, after = management.packet_row(old), management.packet_row(current['pets'][key])
+        growth_equal = growth_equal and before[37:61] == after[37:61]
         differences[key] = dict(before_sha256=hashlib.sha256(before).hexdigest(),
             after_sha256=hashlib.sha256(after).hexdigest(),
             changed_offsets=[i for i in range(120) if before[i] != after[i]])
-    return dict(parsed_functional_assets_match=digest(a) == digest(b),
+    return dict(parsed_functional_assets_match=digest(a) == digest(b) and growth_equal,
         before_functional_sha256=digest(a), after_functional_sha256=digest(b), raw_comparison=differences,
         wire96_functional_asset=False, basis='docs/tasks/T373-pet-reentry-timer.md',
         historical_raw_equality_required=False, same_entry_raw_exclusions=[],

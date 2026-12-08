@@ -3,6 +3,8 @@ import _paths
 import copy
 import struct
 import unittest
+from owner_pet_session import _rows
+from starter_reward_snapshot import _pets
 from pet_growth import parse_pet_growth
 from pet_lifecycle import PetLifecycle
 from pet_recall import PetRecall
@@ -21,6 +23,25 @@ def level(slot=0, value=39):
 
 
 class PetGrowthTests(unittest.TestCase):
+    def test_reward_snapshot_old_schema_and_current_growth_remain_strict(self):
+        life=PetLifecycle(7);life.apply(packet(),7,1)
+        rows=_rows(life.snapshot()['records']);old=copy.deepcopy(rows)
+        for field in ('experience','base_experience','next_experience'):old['0:0'].pop(field)
+        self.assertEqual(_pets(old)[0],old)
+        self.assertEqual(_pets(rows)[0],rows)
+        for seq,body in enumerate((xp(),level(),struct.pack('<BB14HB',0xbc,0,*range(300,314),9)),2):
+            life.apply(body,7,seq);current=_rows(life.snapshot()['records'])
+            self.assertEqual(_pets(current)[0],current)
+        for change in (dict(experience=True),dict(experience='01'),dict(experience=str(2**64)),
+                       dict(level=True),dict(provenance='invented')):
+            bad=copy.deepcopy(current);bad['0:0'].update(change)
+            with self.assertRaises(ValueError):_pets(bad)
+        for field in ('experience','base_experience','next_experience'):
+            bad=copy.deepcopy(current);del bad['0:0'][field]
+            with self.assertRaises(ValueError):_pets(bad)
+        bad=copy.deepcopy(rows);bad['0:0']['experience']='8'
+        with self.assertRaises(ValueError):_pets(bad)
+
     def test_exact_lengths_slots_and_reserved_header_not_points(self):
         for body in (xp(), level()):
             for n in range(len(body)):

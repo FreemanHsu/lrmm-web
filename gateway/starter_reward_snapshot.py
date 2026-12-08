@@ -159,6 +159,13 @@ def _pets(value):
         if _canonical(origin) != _canonical(parsed['origin']):
             raise ValueError('Pet origin address/hash does not match raw record')
         view = parsed['view']
+        growth_fields = ('experience', 'base_experience', 'next_experience')
+        legacy_growth = not any(field in row for field in growth_fields)
+        if legacy_growth:
+            # Keep pre-T619 journal canonical bytes/digests unchanged. Those
+            # records still carry all three exact u64s in their original67.
+            for field in growth_fields:
+                view.pop(field)
         required = set(view) | {'generation', 'origin', 'projection_revision',
                                 'provenance', 'stats_current'}
         storage, slot = row.get('storage'), row.get('slot')
@@ -178,10 +185,20 @@ def _pets(value):
         _uint(row['projection_revision'], _MAX_COUNTER, 'pet projection revision')
         _bool(row['stats_current'], 'pet stats current')
         provenance = row['provenance']
-        if provenance not in ('packet', 'conversion', 'revive', 'stats', 'stat_delta', 'state'):
+        if provenance not in ('packet', 'conversion', 'revive', 'stats', 'stat_delta', 'state', 'experience', 'level'):
             raise ValueError('Unknown pet projection provenance')
+        if legacy_growth and provenance in ('experience', 'level'):
+            raise ValueError('Pet growth requires the complete growth schema')
         mutable = {'storage', 'slot', 'equipment_durations', 'stats', 'hp',
                    'max_hp', 'synergy', 'variant'}
+        if not legacy_growth:
+            mutable.update((*growth_fields, 'level'))
+            _uint(row['level'], 65535, 'pet level')
+            for field in growth_fields:
+                growth_value = row[field]
+                if (type(growth_value) is not str or not re.fullmatch(r'0|[1-9][0-9]{0,19}', growth_value)
+                        or int(growth_value) > 0xffffffffffffffff):
+                    raise ValueError('Invalid canonical pet growth u64')
         for field in set(view) - mutable:
             if _canonical(row[field]) != _canonical(view[field]):
                 raise ValueError('Pet immutable projection disagrees with origin')

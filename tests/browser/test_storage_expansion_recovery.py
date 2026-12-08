@@ -212,6 +212,9 @@ def validated_record(row):
         and decoded['origin']['raw_hash'] == row['raw_hash']
         and decoded['origin']['record_hex'] == row['record_hex'], 'Actual raw67 hash/origin mismatch')
     view = decoded['view']
+    growth_fields = ('experience', 'base_experience', 'next_experience')
+    if not any(field in row for field in growth_fields):
+        for field in growth_fields:view.pop(field)
     for stats in (view['stats'],row['stats']):
         require(0 <= stats[10] <= stats[12] and 0 <= stats[11] <= stats[13], 'Pet raw/projected HP/MP out of bounds')
     for key,value in view.items():
@@ -247,6 +250,11 @@ def stable_assets(before,after,*,fresh_entry,budget=None):
                 for field in ('record_hex','raw_hash'):
                     del row[field];del row['origin'][field]
         else:require(raw_before == raw_after, 'Same-entry or pocket raw67 changed')
+        # Both raw records have just been validated and their XP bytes compared
+        # above, including across active HP/MP-only entry changes. Preserve old
+        # comparison schemas without discarding any growth-byte check.
+        for row in (old,new):
+            for field in ('experience','base_experience','next_experience'):row.pop(field,None)
     expansion.stable(a,b)
     return differences
 

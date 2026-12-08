@@ -180,6 +180,9 @@ def validate_pet(key,row):
     expected=dict(parsed['view'],generation=row['generation'],origin=parsed['origin'],
         projection_revision=parsed['revision'],provenance=parsed['provenance'],stats_current=parsed['stats_current'],
         record_hex=raw,raw_hash=parsed['origin']['raw_hash'])
+    growth_fields=('experience','base_experience','next_experience')
+    if not any(field in row for field in growth_fields):
+        for field in growth_fields:expected.pop(field)
     require(key=='1:'+str(row['slot']) and row['storage']==1 and digest(row)==digest(expected),
         'All PetView functional fields and raw hash/origin must match actual120B')
 

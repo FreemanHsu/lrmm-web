@@ -65,6 +65,7 @@ def parsed_assets(public):
         require(raw[:2] == bytes((1, row['slot'])) and key == f"1:{row['slot']}"
                 and row['generation'] not in generations, 'Current pet address/generation differs')
         generations.add(row['generation'])
+        for field in ('experience','base_experience','next_experience'):row.pop(field,None)
         for field in ('generation', 'origin', 'record_hex', 'raw_hash', 'projection_revision', 'provenance', 'stats_current'):
             row.pop(field)
     return value
@@ -76,6 +77,7 @@ def compare_history(prior, current):
     differences = {}
     for key, old in prior['pets'].items():
         a, b = management.packet_row(old), management.packet_row(current['pets'][key])
+        require(a[37:61] == b[37:61], 'Historical pet growth bytes differ')
         differences[key] = dict(before_sha256=hashlib.sha256(a).hexdigest(), after_sha256=hashlib.sha256(b).hexdigest(),
                                 changed_offsets=[i for i in range(120) if a[i] != b[i]])
     return dict(parsed_functional_assets_match=True, raw_comparison= differences,

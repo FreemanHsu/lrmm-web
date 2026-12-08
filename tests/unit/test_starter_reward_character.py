@@ -35,7 +35,12 @@ def digest(value):
 class CharacterBaselineTests(unittest.TestCase):
     def test_legacy_bytes_are_unchanged(self):
         baseline = canonical_baseline(snapshot())
-        result = compare_postcondition(baseline, destination(), manifest(), 'destination_entry')
+        old_destination = destination()
+        # This fixture intentionally models the pre-T619 serialized schema.
+        # New live projections have named growth fields; legacy digests stay.
+        for pet in old_destination['world']['pets'].values():
+            for field in ('experience', 'base_experience', 'next_experience'):pet.pop(field)
+        result = compare_postcondition(baseline, old_destination, manifest(), 'destination_entry')
         self.assertEqual(baseline['digest'], '4b97d15774e8f9656f821857743e70f644bc5553158daf502755e1b6e62130c4')
         self.assertEqual(digest(baseline), 'ca33c7d45df655bd316c68fe45a5d0946b44e70c369c3129d8471044a65f3933')
         self.assertEqual(result['digest'], '33e65732d6a30fdc205890a70ad54ea5d0a16eeff04e0167f175e90698b11207')
