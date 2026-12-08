@@ -20,7 +20,7 @@ for(const match of html.matchAll(/<button[^>]+data-panel-(target|close)="([^"]+)
  const button=new Node();button.dataset[match[1]==='target'?'panelTarget':'panelClose']=match[2];
  (match[1]==='target'?buttons:closes).push(button);
 }
-const panels=['role-panel','bag-panel','pets-panel','npc-panel','storage-panel','shop-panel','pet-revive-panel','starter-reward-panel','skill-learning-panel','quest-panel'];
+const panels=['role-panel','bag-panel','pets-panel','npc-panel','storage-panel','shop-panel','pet-revive-panel','pet-synthesis-panel','starter-reward-panel','skill-learning-panel','quest-panel'];
 assert.deepEqual(buttons.map(b=>b.dataset.panelTarget).sort(),[...panels].sort());
 assert.deepEqual(closes.map(b=>b.dataset.panelClose).sort(),[...panels].sort());
 const $=id=>nodes.get(id);
