@@ -1,0 +1,106 @@
+{
+  "read_only": true,
+  "actual_game_server": false,
+  "observed_at_utc": "2026-12-08T20:06:17.246985+00:00",
+  "source_commit": "2e43fc75660aed00136161b541ded41994dcc297",
+  "source_sha256": {
+    "tools/check_enchant_shop_configuration.py": "b04245d28caad2f94d961690082137c919b0105ff357482d0a677ebe3cafe597",
+    "tools/owned_console_query.py": "be0fb23141d6b78f76f3403cb136ad56e626d2e420669f54f371ccadbfe773c4",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "docs/evidence/t790-enchant-acquisition.json": "ba11d4fc2f8a2308488d2e37bbf35ca946bc8517995fb1b760ebd9da3e571b15"
+  },
+  "query": "SELECT 1,idx,type,birth_zone_idx,birth_zone_x,birth_zone_y,sell_type,sell_ratio FROM S_Data.s_npc WHERE idx IN (33,57) UNION ALL SELECT 2,npc_idx,sale_type,sale_idx,buy_ratio,0,0,0 FROM S_Data.s_npc_sale WHERE (npc_idx=33 AND sale_idx=201) OR (npc_idx=57 AND sale_idx=875);",
+  "expected_original": [
+    [
+      1,
+      33,
+      2,
+      57,
+      97,
+      95,
+      2,
+      50
+    ],
+    [
+      1,
+      57,
+      2,
+      57,
+      97,
+      104,
+      2,
+      50
+    ],
+    [
+      2,
+      33,
+      2,
+      201,
+      50,
+      0,
+      0,
+      0
+    ],
+    [
+      2,
+      57,
+      2,
+      875,
+      50,
+      0,
+      0,
+      0
+    ]
+  ],
+  "complete": true,
+  "console_logged_out": true,
+  "limits": [
+    "Current static NPC and selected sale configuration only; fresh9C owns availability/price.",
+    "No item reread, game session, purchase or DB change."
+  ],
+  "rows": [
+    [
+      1,
+      33,
+      2,
+      57,
+      97,
+      95,
+      2,
+      50
+    ],
+    [
+      1,
+      57,
+      2,
+      57,
+      97,
+      104,
+      2,
+      50
+    ],
+    [
+      2,
+      33,
+      2,
+      201,
+      50,
+      0,
+      0,
+      0
+    ],
+    [
+      2,
+      57,
+      2,
+      875,
+      50,
+      0,
+      0,
+      0
+    ]
+  ],
+  "diagnostic": null,
+  "source_hashes_stable": true
+}

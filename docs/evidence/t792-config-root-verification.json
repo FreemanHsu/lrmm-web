@@ -1,0 +1,25 @@
+{
+  "status": "current_configuration_matched_by_unique_item",
+  "query_repeated": false,
+  "original_report_sha256": "7687c305bd696054e9daafbb917498f650c51754d2e81a1b4a2b66d423e9ae58",
+  "original_driver_archive_commit": "ba9cbb367bfddf7e1dae3e655b4d1eb9ea787c9b",
+  "source_files_verified": 6,
+  "raw_order": [
+    201,
+    5910,
+    875
+  ],
+  "expected_numeric_order": [
+    201,
+    875,
+    5910
+  ],
+  "numeric_fields_per_row": 54,
+  "all_values_equal": true,
+  "console_logged_out": true,
+  "original_failure": "Driver compared SQL result order as numeric IDs; deployed idx ordering was textual. Original failed report retained.",
+  "corrected_driver_sha256": "294269e9b64dc3de9f986fd9d043311b81e16372a3443a3ce33a3d3a9f3a66ef",
+  "limits": [
+    "Configuration only; no current9C, purchase or real enchant result."
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95. Includes map130 static original resources with explicitly offline preview coordinates. Avatar catalog now requires hair-layer4-v2; includes conditional ordinary type0 empty equipment/head8569. Obsolete wrong-layer packs are not exported by this manifest. Includes reviewed NPC383 np028 with NPC namespace, original -7 placement and 3s cycle pause. Includes reviewed NPC16/17/28 np003 with separate resource identities and 3800ms logical cycles; service authorization is independent. Four registered worlds now include verified optional region/static-label metadata; map057 retains its 108-byte opaque suffix. Runtime dynamic-region acceptance is recorded separately. Includes original map130 observed monster resources 1–5 and 204–206; default INA timing remains an explicit visual limitation. Includes pinned fixed self-evasion ef413 native RGB565 OR/16-bit overflow and original WAV88; authoritative state lifetime remains separate. Includes original NPC84 np004 (16 steps/3800ms) and NPC90 np044 (23 steps/4150ms); service authorization unchanged. Includes original map003 (马吉利塔北部) static resources and registered region metadata; live entry acceptance is separate. Includes original NPC210 np005 and map003 quest monsters149/201/252; selection is original configuration, actual gameplay acceptance remains separate. Includes original017 and NPC251 np030; original static map and art verification, live acceptance separately recorded. Includes original059/023 and monster197 mh059; original static paths use main tileset and retain second field as source metadata. Includes original map023 NPC39/223 np005 art; service authorization unchanged and live rendering acceptance recorded separately. Includes nine original synthesis recipe partners21/29/77/101/195/213/249/258/272 with pinned sprite sources; configuration selection, actual natural acquisition and Windows visual parity remain separate. Includes original NPC18 np003 and NPC19 np011 synthesis assistant art; no new service permission, live rendering acceptance separate. Includes actual synthesized269 original mh137 actions; zero-HP ordinary summon uses server state and full8F/BC confirmation. Includes actual057 entity18/19 resources201 np045 and207 np001; entity slots are not resource IDs, service permissions unchanged. T695 adds 14 ordinary NPC art resources in actual057 view, 29 total; T706 adds separate pinned 1348/1420 marked RGB565 body-pass data and renderer; original Windows parity remains unverified, no service authorization changed. T721 adds actual111 NPC89 np069 and271 np065 ordinary art: 31 ordinary plus2 marked; service permissions unchanged. T741 root includes original fixed8lv5 ef021/ef020 dual RGB565 effects, original hidden steps, u16 overflow and WAV94; live presentation and Windows phase parity separately recorded. T769 includes pinned original skill8 levels1–4 ef002/ef011/ef010 and WAV85/86/87; low-level live casts and Windows parity remain separate. T784 adds fixed dye23017/22176 for two exact known type0 equipment combinations; original three packs unchanged. Live use and Windows parity separately recorded.",
+  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95. Includes map130 static original resources with explicitly offline preview coordinates. Avatar catalog now requires hair-layer4-v2; includes conditional ordinary type0 empty equipment/head8569. Obsolete wrong-layer packs are not exported by this manifest. Includes reviewed NPC383 np028 with NPC namespace, original -7 placement and 3s cycle pause. Includes reviewed NPC16/17/28 np003 with separate resource identities and 3800ms logical cycles; service authorization is independent. Four registered worlds now include verified optional region/static-label metadata; map057 retains its 108-byte opaque suffix. Runtime dynamic-region acceptance is recorded separately. Includes original map130 observed monster resources 1–5 and 204–206; default INA timing remains an explicit visual limitation. Includes pinned fixed self-evasion ef413 native RGB565 OR/16-bit overflow and original WAV88; authoritative state lifetime remains separate. Includes original NPC84 np004 (16 steps/3800ms) and NPC90 np044 (23 steps/4150ms); service authorization unchanged. Includes original map003 (马吉利塔北部) static resources and registered region metadata; live entry acceptance is separate. Includes original NPC210 np005 and map003 quest monsters149/201/252; selection is original configuration, actual gameplay acceptance remains separate. Includes original017 and NPC251 np030; original static map and art verification, live acceptance separately recorded. Includes original059/023 and monster197 mh059; original static paths use main tileset and retain second field as source metadata. Includes original map023 NPC39/223 np005 art; service authorization unchanged and live rendering acceptance recorded separately. Includes nine original synthesis recipe partners21/29/77/101/195/213/249/258/272 with pinned sprite sources; configuration selection, actual natural acquisition and Windows visual parity remain separate. Includes original NPC18 np003 and NPC19 np011 synthesis assistant art; no new service permission, live rendering acceptance separate. Includes actual synthesized269 original mh137 actions; zero-HP ordinary summon uses server state and full8F/BC confirmation. Includes actual057 entity18/19 resources201 np045 and207 np001; entity slots are not resource IDs, service permissions unchanged. T695 adds 14 ordinary NPC art resources in actual057 view, 29 total; T706 adds separate pinned 1348/1420 marked RGB565 body-pass data and renderer; original Windows parity remains unverified, no service authorization changed. T721 adds actual111 NPC89 np069 and271 np065 ordinary art: 31 ordinary plus2 marked; service permissions unchanged. T741 root includes original fixed8lv5 ef021/ef020 dual RGB565 effects, original hidden steps, u16 overflow and WAV94; live presentation and Windows phase parity separately recorded. T769 includes pinned original skill8 levels1–4 ef002/ef011/ef010 and WAV85/86/87; low-level live casts and Windows parity remain separate. T784 adds fixed dye23017/22176 for two exact known type0 equipment combinations; original three packs unchanged. Live use and Windows parity separately recorded. T795 adds original113 map resources; previous eight map specifications unchanged, shared provenance hash updated.",
   "files": {
     "animations.js": {
       "bytes": 464744,
@@ -323,15 +323,15 @@
     },
     "maps/003/world-data.js": {
       "bytes": 464077,
-      "sha256": "84983abdfe3e33a300ce9f4143b4285963bc0205ee33e3bfafa619aee34be4a3"
+      "sha256": "3d5a4a7a6becea8f5b25596c734d5f86c9aac6a56112ea5d427af7e6adda03b1"
     },
     "maps/003/world-validation.json": {
       "bytes": 5992,
-      "sha256": "4af04edf76b0562c1d478f6e3f1c8d301183bd4ae195c9b6679c7cd824b88dad"
+      "sha256": "740678adf3e01871ef78eb6e8610d426ae130335f8bd4c0e773e48e28963ae59"
     },
     "maps/003/world.json": {
       "bytes": 464003,
-      "sha256": "fffeeec9dd4065ac4b4fb537dc218118e49fa40e57323f1fa7cee273ac4234bb"
+      "sha256": "c60bd9123a4ac3ae46dd2a0ab58caaa947b3d1ef133827f56304024310a515b5"
     },
     "maps/017/ground-atlas.png": {
       "bytes": 1101893,
@@ -343,15 +343,15 @@
     },
     "maps/017/world-data.js": {
       "bytes": 668110,
-      "sha256": "c08db9b2604b366104ece2fc7451433b512a797432a3e8fd664c590d08589308"
+      "sha256": "bfd19107d978e8508222373fcc3f5a402caca602f19f1264b139c2ece4855488"
     },
     "maps/017/world-validation.json": {
       "bytes": 5583,
-      "sha256": "bae13e97df837191552d8b410d6333a619b3b1b2316bc68853a0d89ba12c4b0f"
+      "sha256": "02db9fb1bc348a94b1a033a25b1c9f2263be69fe9561dc9236f87b559e16d01d"
     },
     "maps/017/world.json": {
       "bytes": 668036,
-      "sha256": "a3e282e952983345e8184a88fa42aa2efc0b062d4a19c579e53db1f963de0842"
+      "sha256": "892a49a316f481face731de4f30fdf6097d97ef0a18d507cc570ceb204e6fd3c"
     },
     "maps/023/ground-atlas.png": {
       "bytes": 1101893,
@@ -363,15 +363,15 @@
     },
     "maps/023/world-data.js": {
       "bytes": 936987,
-      "sha256": "a3c2a9a724c7e0295fa5621a02a63aab7c16919153e1aec8e1f5cca8e1f64684"
+      "sha256": "401f3ff15d40603578d72fc7eb8e750ba302e3775faf2a567972271e36b621de"
     },
     "maps/023/world-validation.json": {
       "bytes": 5329,
-      "sha256": "db5fa61adc12b37f356a28a8ff466611627acd687a37bea7d7259f71852c908f"
+      "sha256": "1756aeb4f22d19c1accd4068e7779a046958e837b70cb5ca8d53d2789f33cc1a"
     },
     "maps/023/world.json": {
       "bytes": 936913,
-      "sha256": "79d8d57697be7efe5562a7c632095d771b6262f217c595b95cf303cab23c96e1"
+      "sha256": "272a79821cc33ad57b503152ab4d56b54cfaeee0215b557041649eba953e221f"
     },
     "maps/059/ground-atlas.png": {
       "bytes": 730355,
@@ -383,15 +383,15 @@
     },
     "maps/059/world-data.js": {
       "bytes": 619195,
-      "sha256": "809f3f8df849ae40f73e9b45a568cd61ef78be1372b022acb91a1903aa41a939"
+      "sha256": "954a8fabf15163ce1b03c067160311e8bfc27833aa6a4de95a420ea01e9e0c37"
     },
     "maps/059/world-validation.json": {
       "bytes": 7458,
-      "sha256": "8825d842f16404357e40f56fb85146f7ec32049acb46f37b60bfcbbb04bf9a6b"
+      "sha256": "4d42bb346d8e394ab88d74d84b787712d48964f1fae131e8e38baa06942dd809"
     },
     "maps/059/world.json": {
       "bytes": 619121,
-      "sha256": "a24bdc127e15807569aae1fd89e7a5da950b0216053d1793a3faec29a29d57ca"
+      "sha256": "26876338b4196e1e17b2750892eb8a6af09bf2f6d38e258c4bb1f1d20ee245e6"
     },
     "maps/111/ground-atlas.png": {
       "bytes": 961828,
@@ -403,15 +403,15 @@
     },
     "maps/111/world-data.js": {
       "bytes": 564126,
-      "sha256": "104a3b464aed4312b52c7a1c761aeba7132653ab067c0c24e2efe7aa7ed82490"
+      "sha256": "a138c3ba227f108ecc133c6123e18d8f18896bfb974ec4227b86ab82c1c97440"
     },
     "maps/111/world-validation.json": {
       "bytes": 9525,
-      "sha256": "4ea7f9778489f29b711887f2f3faf5a51f3c1d02638328b76bca9705c90ee470"
+      "sha256": "1a1f86f1d6288b0e3c9207816b8082d1aedc9845efcfc7d1262fb30f7d75ec93"
     },
     "maps/111/world.json": {
       "bytes": 564052,
-      "sha256": "5cff480acc780d4d6bc2c627c3be281d26d21e2ad424f941ce71b48cfbbc07e8"
+      "sha256": "06ab094a5df00cf155bf063d9d56f92938831bf2b6432ed8e93ebe0c0e0fb3ab"
     },
     "maps/112/ground-atlas.png": {
       "bytes": 727215,
@@ -423,15 +423,15 @@
     },
     "maps/112/world-data.js": {
       "bytes": 592036,
-      "sha256": "6eaad78ac337021892e587d070b52c36a734da281af4c4c36cb7524638feb71e"
+      "sha256": "d8f4c88e9b17cc5f504e244977effb342fdebb0d834fdedc3c815caf6eab9cd5"
     },
     "maps/112/world-validation.json": {
       "bytes": 6431,
-      "sha256": "26df9ed149938a680abeebd717f454b205618836b2e1b3a9da4a61c981504de0"
+      "sha256": "6a903e58d581194e0e45d986824f3e2a6eaa714fbc6ee92cfa2fdfe74e4139a2"
     },
     "maps/112/world.json": {
       "bytes": 591962,
-      "sha256": "26cdb28148d5cea6039fe447e8e4a3f3afd97c70206d99fe5892ec3a27e78ef0"
+      "sha256": "37cd26def0b37266eeacc4833e519dd1238b8e4da55464a79ffb43fd8bed545e"
     },
     "maps/130/ground-atlas.png": {
       "bytes": 1562320,
@@ -443,15 +443,15 @@
     },
     "maps/130/world-data.js": {
       "bytes": 454401,
-      "sha256": "12f56ae37e1e46f880f280b6048e2a014185a54ebfaab0d11e22784d9f748d6f"
+      "sha256": "f2e428df28f1eb944b70ac043a29299b9e23805fd87f9e63dbc7c32641c411be"
     },
     "maps/130/world-validation.json": {
       "bytes": 9521,
-      "sha256": "0db53deef6d6fb62e4eb29872f7eb44cd5f178f7e34b24fa88bb35d7943e7652"
+      "sha256": "12be582d1b56018926ad106f83c3763758f043bc23585fe110564ac5af7b3e79"
     },
     "maps/130/world.json": {
       "bytes": 454327,
-      "sha256": "bf89dbdb2e51672742ec64894a09361050e2c99c4d9fcdeeb48a98f51169f240"
+      "sha256": "229928fa3271acd885ffe12de2c04aba749721fce77b19c83a1c6df7d5b867b0"
     },
     "npc-assets-validation.json": {
       "bytes": 8349,
@@ -663,15 +663,15 @@
     },
     "world-data.js": {
       "bytes": 624136,
-      "sha256": "ab31613327eaa601a45c100e2f851bcb138b56a8ad680f485739a184f6a1c7a9"
+      "sha256": "f523e12a9ff66fa038289ed6e48e8b9b7294cfeb0b0a3dbd4a5ac7d5966021bc"
     },
     "world-validation.json": {
       "bytes": 8046,
-      "sha256": "1b3247de2c7ca1fabfccf23a32677634d51cf4e7e373fde545a59097bbf8dfc2"
+      "sha256": "381cee032fb44bf365f621f4395bb5e06e39dce706abb99ae545b35ae9d9d4f1"
     },
     "world.json": {
       "bytes": 624018,
-      "sha256": "0e381f335b2e8fac2abe39e3cfa423db1aa298857064ed2f1368c3f7c3a0784c"
+      "sha256": "a6ed63eea85c971507110e822e10c209fb5954b99a965953b1a88cb3ff361a2c"
     },
     "area-stun/area-stun-assets.js": {
       "bytes": 11830284,
@@ -736,6 +736,26 @@
     "appearance/type0-hb018-hw024-a9001-w9315-c23017-hair-layer4-v2/contact-sheet.png": {
       "bytes": 508573,
       "sha256": "dac4f6c3cbd8235894661569e2d2995b4b7cbecb89363a93441593ca54655442"
+    },
+    "maps/113/ground-atlas.png": {
+      "bytes": 727215,
+      "sha256": "f913f296bf3bb8f82472df1d7effa84bac1e79678f39676a57c42be3d156faa5"
+    },
+    "maps/113/objects-atlas.png": {
+      "bytes": 777175,
+      "sha256": "973f1c61d024491640370c17ffb626ebbf55023d94e4c40c5e3eebf9075df64a"
+    },
+    "maps/113/world-data.js": {
+      "bytes": 742810,
+      "sha256": "93d75b79c53479473d596406743d95941d33b868175e6fdf72b047bdd4930f84"
+    },
+    "maps/113/world-validation.json": {
+      "bytes": 5041,
+      "sha256": "b05b77dd153f2ed4ec511f8502bef704fb324fb4f1a9a4d076c9a89f6fbb8060"
+    },
+    "maps/113/world.json": {
+      "bytes": 742736,
+      "sha256": "153162fdd5f9d4370b13bffdf95d4ed96cdf506ce9392238b521f5f7688310a5"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified."
