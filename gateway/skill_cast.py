@@ -53,6 +53,17 @@ def fireball_request(monster_id: int) -> bytes:
     return struct.pack('<BBBBH', 0x98, 3, 8, 4, monster_id) + b'\0' * 5
 
 
+def monster_stun_request(monster_id: int) -> bytes:
+    """Fixed character skill4 -> monster, with the normalized ignored tail.
+
+    Encoding is not permission to cast; the host verifies current level6,
+    configuration, target generation and the shared skill lock separately.
+    """
+    if type(monster_id) is not int or not 0 <= monster_id <= 1023:
+        raise ValueError('Invalid monster-stun monster ID')
+    return struct.pack('<BBBBH', 0x98, 3, 4, 4, monster_id) + b'\0' * 5
+
+
 def _packet(packet: bytes, opcode: int, length: int) -> bytes:
     if not isinstance(packet, (bytes, bytearray)) or len(packet) != length:
         raise ValueError('Invalid skill reply type or length')
