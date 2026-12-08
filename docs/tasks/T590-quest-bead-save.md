@@ -65,3 +65,10 @@ identity_after
 ```sql
 SELECT id_idx,hero_order,CAST(serial AS CHAR),hero_type,COALESCE(BINARY name=BINARY '1707120702',0) FROM gamedata.u_hero WHERE id_idx=1 AND hero_order=2 LIMIT 2;
 ```
+
+## root集成与实际验收
+36f0ff79→d9b0f32完整patch集成；root13专项0.648s通过，并用当前T591真实16槽前像离线通过。T593独立只读复核13专项通过，无本scope阻断；不扩成完整保存验证。
+
+实际01冻结d9b0f32、live39f993d、offline191：一console/五固定SELECT完整帧，18选定元数据、身份前后[1,2,7716523971272904706,type0,name匹配]、u_hero GP282476、u_item全部16槽与每个数量/附加字段逐项一致；三珠356槽13/354槽14/355槽15各1，无装备。console正常logout，源27项稳定，registry/租约/输入无漂移，零SQL写入/零重试。root独立比较原数字帧、完整查询SHA、27个Git源字节与实际公开后像，见evidence/t590-bead-save-01.json和t590-root-verification.json。
+
+lease已释放，角色仍offline191，未新登录/移动。等级/free/经验/任务hidden/宠仓/崩溃耐久仍非本SQL范围。T590及停止T578树/临时分支/附件在本采集保存里程碑已清：三个独有提交完整binary patch等价、零独有var/ignored，verified完整bundle在var/milestone-archives/t578-t590；main/root/活跃T592保留。

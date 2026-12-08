@@ -497,3 +497,8 @@ a02c5ee集成普通drop代次、UUID共锁、实际85与本人87双证、迟到�
 
 ### T586 正常成长与HUD实服验收（931ca2a）
 真实20单点BB/BC：10力量+10准确、free34→14；普通3704×2→1补HP15→38。随后自然击杀252，Lv8→9、HP41、free19、GP114290，真实356珠与252核心掉落。T583 HUD同会话等级实际同步通过。普通采集仍未验收：driver在混合核心drop读取item抛KeyError，零81并正常下线182。保留失败并修筛选后继续，不重做成长。evidence/t586-root-verification.json，tasks/T586-growth-prepared-collection.md。
+
+### 三珠自然采集与选定存档里程碑（T587/T589/T591/T590）
+当前原地图003上252/149/201分别真实战斗并随机取得356/354/355；正常拾取UI在战斗位置失效时零81恢复，再选新代次掉落，唯一UUID/85+本人87双证入槽13/14/15各1。新66/68已核前两珠重登；T590冻结d9b0f32用一console/5固定只读SELECT核全部16背包槽位及附加字段、GP282476和角色归属一致，正常退出。角色offline191/[186,53]/Lv10/HP44，任务1仍state1，原NPC成功提交与日志保存仍待。
+
+T583较早已清；本里程碑又清理T578/T590两树/临时分支/附件，完整patch等价和verified bundle已归档，零独有var；保留main、root集成及活跃T592。证据evidence/t578-t590-worktree-cleanup.json、t590-root-verification.json和三次真实采集报告。完整客户端仍未完成，无整体完成百分比。
