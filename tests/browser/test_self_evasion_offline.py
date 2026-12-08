@@ -205,8 +205,23 @@ def scenarios(page, out, report):
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
+def receipt_replay(page, out, report):
+    """Render an archived real receipt in a synthetic world, never game authority."""
+    source=ROOT/'docs/evidence/t699-self-effect-actual01/report.json'
+    archive=json.loads(source.read_bytes());operation=archive['cast_receipt']
+    assert operation['kind']=='self_effect' and operation['skill']==1 and operation['level']==2
+    report['historical_receipt_source']={'path':str(source.relative_to(ROOT)),'sha256':sha(source),'original_epoch':operation['epoch']}
+    page.evaluate("async operation=>{\n      const h=__t450,s=h.state(1701,15);s.world.skills=[{skill:1,level:2,allocated_sp:8}];\n      s.self_effect_capabilities={profiles:[{skill:1,level:2,target:'self',mp_cost:12,effect:1,cooldown_ms:4500,duration_ms:3000}]};\n      h.live.close();await h.live.sync(s,h.live.generation);worldPreview.setPaused(true);\n      window.replayClock=10000;selfEvasionPresentation.now=()=>replayClock;\n      h.replayEffectBefore=JSON.stringify(worldPreview.liveWorld.skill_effects);\n      const banner=document.createElement('p');banner.textContent='HISTORICAL RECEIPT REPLAY · 回避2级原表现 · 非实服';\n      banner.style='position:absolute;left:8px;top:8px;background:#8b1616;color:white;padding:8px';document.querySelector('.stage').append(banner);\n      const ctx=document.getElementById('world').getContext('2d');h.putCount=0;h.originalPut=ctx.putImageData;\n      ctx.putImageData=function(...args){h.putCount++;return h.originalPut.apply(this,args)};\n      await h.emit({...operation,epoch:h.live.epoch});\n      h.check(selfEvasionPresentation.current!==null,'level2 archived receipt accepted');\n      replayClock+=50;worldPreview.render();h.check(h.putCount>0,'normal world writes original effect pixels');\n      h.check(JSON.stringify(worldPreview.liveWorld.skill_effects)===h.replayEffectBefore,'visual cannot mutate effects');\n    }",operation)
+    page.wait_for_load_state('networkidle')
+    page.evaluate('worldPreview.render()')
+    page.locator('.stage').screenshot(path=str(out/'level2-receipt-replay.png'));report['screenshots'].append('level2-receipt-replay.png')
+    result=page.evaluate("async()=>{\n      const h=__t450;replayClock=11025;worldPreview.render();h.check(selfEvasionPresentation.current===null,'visual completed');\n      h.check(JSON.stringify(worldPreview.liveWorld.skill_effects)===h.replayEffectBefore,'completion does not expire authority');\n      const s=h.state(1701,15);s.world.skill_operation={...selfEvasionUI.operation};s.world.skills=[{skill:1,level:2,allocated_sp:8}];\n      h.live.close();await h.live.sync(s,h.live.generation);worldPreview.render();h.check(selfEvasionPresentation.current===null,'restored terminal history no replay');\n      return {normal_world_pixel_writes:h.putCount,post_count:h.posts.length,historical_receipt_replay:true,actual_game_server:false,synthetic_world:true,forbidden:__t450Forbidden};\n    }")
+    assert result['post_count']==0 and not result['forbidden'];report['replay_result']=result
+
+
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--receipt-replay',action='store_true',help='Replay archivedT699 level2 receipt visually, no gameplay')
     parser.add_argument('--baseline', default='0f53d71', help='Reviewed production web source commit')
     parser.add_argument('--output', required=True, help='Fresh var/t450-offline-* directory')
     args=parser.parse_args(argv)
@@ -304,7 +319,7 @@ def main(argv=None):
         page.goto(origin+'/',wait_until='networkidle')
         page.wait_for_function('!!window.worldPreview && !!window.selfEvasionUI')
         report['setup']=page.evaluate(SETUP)
-        scenarios(page,out,report)
+        (receipt_replay if args.receipt_replay else scenarios)(page,out,report)
         assert not report['errors'] and not report['blocked_requests'], report['errors']+report['blocked_requests']
         assert time.monotonic()-started<180
         browser.close();report['cleanup']['browser_closed']=not browser.is_connected();browser=None

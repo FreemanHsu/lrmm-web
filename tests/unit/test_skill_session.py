@@ -69,7 +69,11 @@ class SkillSessionTests(unittest.IsolatedAsyncioTestCase):
   self.assertEqual(self.b.world['skills'],before+[dict(skill=9,level=0,allocated_sp=0)])
   self.assertEqual(self.b.world['skill_points'],90);self.assertTrue(self.b.ready)
   self.assertEqual(self.sent,[]);self.assertEqual(self.aborts,0)
-  self.assertFalse((standalone.RUNTIME/'transition-packets.ndjson').exists())
+  capture=(standalone.RUNTIME/'transition-packets.ndjson').read_text()
+  self.assertNotIn('deadbeef',capture)
+  self.assertEqual([json.loads(line) for line in capture.splitlines()],
+   [dict(epoch=7,received_ms=104,data='490900000000000000',redactions=[dict(offset=5,length=4,
+    reason='server_bytes_without_initialization_guarantee')])])
   event=next(e for e in reversed(self.b.events) if e['type']=='skills_state')
   self.assertEqual(event['skills'][-1],dict(skill=9,level=0,allocated_sp=0))
   self.assertIsNone(self.b.skill_allocation_operation_view())

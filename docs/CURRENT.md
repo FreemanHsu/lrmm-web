@@ -61,3 +61,5 @@ T673自然伙伴driver仅离线通过，不能按旧HP0前像运行；T691/T699�
 T702增量分派（共同bd72849）：/Users/jun/.codex/worktrees/t702/lrmm-web，codex/t702-learning-session-family，仅skill_learning_session/专项/任务。内部可信paths hook默认旧skill1；root后续绑定已核原profile。T703当前四技能学习GP/SP/前置group固定SELECT已完成并正常退出，root UI21组通过，尚待T700原证和T702会话集成再开放。当前无游戏/SQL会话。
 
 T703当前集成：T700/e7eb1ce、T701/e076535、T702/2fa8ba5已接。1/2/3/7可信学习profile/path与NPC普通分支、正常UI已落地；原证+当前DB逐项匹配。Chrome离线family02通过、01资源加载取消失败保留。所有子agent已停止，任务树待本次有限集成验收后清理；root正在默认回归并准备强击学习→3SP→7MP施放→恢复。当前无游戏/SQL/Chrome会话。
+
+T704/0eb0d22隔离树codex/t704-learning-playable-flow正在离线准备一次强击学习完整流程，独占共享OwnedSession追加approach/npc_menu的有限辅助方法，guard/close不变。所有实服仍root；当前无网关/SQL/Chrome。T705只读复核通过无具体阻断，已停工。T701原表现已Chrome历史回执回放通过0POST/不改权威效果/恢复不重播，图有非实服标识，不称新实服视觉。
