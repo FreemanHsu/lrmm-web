@@ -553,3 +553,12 @@ T567已接运行接口：POST /api/quests/action exact epoch/request_id/npc_key/
 
 ### T578 有限采集的公开实体入场代次
 Standalone每个新world内6A/6B/6C递增entity_generation，entity.entry_generation随完整实体同步；78/6E只更新状态，不增加代次。移除后重入一定新代次。绑定epoch/key/entry_generation/resource，不能把received_ms当身份。此为观察到的entry代次，非服务端永久serial。
+
+## T599/T600 · 任务2繁殖之树第一批接口
+交付单位是任务2完整玩家闭环；本批先接017实际地图/NPC251与纯物品消耗证据，子任务只待验收。root统一后续session/UI公共接线与实服，当前offline195，无子任务真实操作权。T598为原Lua/配置依据。
+
+T599新增017到现有按需地图注册/构建及NPC251原np030资源。原碰撞、区域、对象保留，离线preview不当服务器spawn；不改move协议或用静态目标当真实位置。只扩原build/manifest/必要测试，不开放未验NPC业务入口，所有新生成物写子树自己的var，root独占主web缓存。
+
+T600新增独立gateway/quest_consumption.py纯模型，不直接改任务1公共类。建议ConsumptionQuestIntent(request_id,action,expected,*,npc,sequence)，quest固定2；expected沿用完整quests/gold/inventory。接受实际42/A7/85以及调用者已经投影的完整inventory，先由模型重放/核对原85前后像，再累计精确消耗；领取需要三珠各1减少、42/2/1与原A7，提交需要357×1减少、42/2/2与原A7。原Lua文本/扣物查找与重复堆/附加字段语义需小范围静态确认，不以加总猜槽，不能把68快照当旧ACK；未知/超量/无关改动冲突与恢复不重发，不能假造奖励。原task1所有行为不变，公共adapter由root在纯模型交付后集成。接口最终签名及支持范围先短消息确认，有证据不足点明确收窄可操作条件但保留范围。
+
+NPC251完成后choice1写隐藏switch10；不作为只读自动open，普通刷新只GET/SSE；领取前choice1/2必须是当前menu/原visible实体/同epoch绑定。choice101和32作为显式经济意图，只发一次；实际菜单没有33不得臆造。后续状态恢复只能重建当前状态，不补旧操作ACK。059/023 secondary视觉由有限原版研究确认，不能仅注册地图就称视觉一致。
