@@ -22,3 +22,6 @@ root a628608→3d72649，14专项1.119s通过。主库T661合成未决兄弟面�
 
 ## Root actual01（失败，保留）
 冻结b7ef724，271真实入图44=10×0，22新原包、365源与完整资产根核。driver要求generic protocol44事件而生产仅选择部分opcode发generic事件，入图后首移动前失败；未移动、战斗或改资产。正常offline272/closed271/retry0，三连接complete，gateway32096停、lease01 released。改用实际zone:receive:68计数+同epoch完整数组SSE，仍独核原包；fresh epoch改为当前快照/lease精确绑定。actual02另建输出，actual01不改判。
+
+## Root actual02（部分路线成立，运行仍失败）
+40fe82d冻结，057→003/11次真实75，完整资产未变，365源/281原包根核。下一画布点击被移动怪物选择截获后无POST而Timeout；截图选中泡泡龙与pickAt语义支持该原因。正常offline275/closed273/retry0，gateway32749停、lease02 released。续接绑定已根审的actual02报告及003最后75路径，不重复057路线。仅明确未派发的误选可有限再次点击，同epoch/latest/world/generation/armed和当前怪物检查；实际POST或未知结果绝不重发。增加非认证指针与源码帧诊断。T662只读复核结束，无实服操作或文件修改。

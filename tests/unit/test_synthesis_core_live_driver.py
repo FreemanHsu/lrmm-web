@@ -78,6 +78,15 @@ class DriverTests(unittest.TestCase):
             if change=='values':rows[0]['values'][0]=1
             if change=='incomplete':rows[0]['complete']=False
             with self.subTest(change=change),self.assertRaises(AssertionError):d.technique_entry(a,rows)
+    def test_pointer_selection_retry_never_replays_sent_or_unknown_request(self):
+        s=state();ui=dict(pending=0,liveReady=True,selected='4:2',sameContext=True)
+        self.assertTrue(d.undispatched_selection(s,deepcopy(s),1,1,None,ui,[]))
+        for field,value in [('epoch',s['epoch']+1),('retry',s['retry']+1),('pending',{'id':1}),('latest',[])]:
+            a=deepcopy(s);a[field]=value
+            self.assertFalse(d.undispatched_selection(s,a,1,1,None,ui,[]))
+        self.assertFalse(d.undispatched_selection(s,s,1,2,None,ui,[]))
+        self.assertFalse(d.undispatched_selection(s,s,1,1,'4:2',ui,[]))
+        self.assertFalse(d.undispatched_selection(s,s,1,1,None,ui,['guard error']))
     def test_target_wrong_epoch_generation_resource_rejected(self):
         s=active(state());binding=d.target(s,'4:2');plan=dict(enemy=binding)
         b=d.expected_post(d.ATTACK,s,s['epoch'],{},plan)

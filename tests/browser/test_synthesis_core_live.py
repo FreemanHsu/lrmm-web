@@ -12,6 +12,7 @@ import struct
 import subprocess
 import sys
 import time
+import traceback
 from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_pet_synthesis_query_live as baseline
@@ -32,6 +33,8 @@ REPORT = 'docs/evidence/t649-pet-synthesis-query-actual01/report.json'
 PROOF = 'docs/evidence/t649-root-verification-01.json'
 PINS = {REPORT:'0a968da7c5c0c753f536d553efee0bc4caf009947ad0c7c47a158d2f973dd8f7'}
 OWN = ('tests/browser/test_synthesis_core_live.py','tests/unit/test_synthesis_core_live_driver.py','docs/tasks/T660-synthesis-core-live.md')
+RESUME_REPORT='docs/evidence/t660-core-actual02/report.json'
+RESUME_PROOF='docs/evidence/t660-root-verification-02.json'
 collision = adapted(paid.collision, MAPS=MAPS)
 transition = adapted(t.transition, GATES=GATES, collision=collision, transport=paid.transport)
 navigation = adapted(paid.navigation, GATES=GATES, collision=collision)
@@ -66,6 +69,15 @@ def technique_entry(s,events):
     return dict(receive_count=count,values=values)
 
 
+def undispatched_selection(before,after,request_count,new_count,prior,ui,errors):
+    return (request_count==new_count and not errors and ui['pending']==0 and ui['liveReady'] is True
+        and ui['selected'] is not None and ui['selected']!=prior
+        and (after['world']['entities'].get(ui['selected']) or {}).get('kind')==4
+        and ui.get('sameContext') is True
+        and after['epoch']==before['epoch'] and after['retry']==before['retry']
+        and after['latest']==before['latest'] and after['pending'] is None)
+
+
 def historical():
     require(sha(ROOT/REPORT)==PINS[REPORT], 'Frozen T649 report changed')
     r,p=read(ROOT/REPORT),read(ROOT/PROOF)
@@ -78,6 +90,17 @@ def historical():
         and w['player']['name']=='1707120702' and w['player']['gold']==1717867
         and w['pets']['1:0']['level']==17 and w['pets']['1:0']['hp']==68, 'Latest saved Lv17 baseline required')
     return {k:deepcopy(w[k]) for k in FIELDS}
+
+
+def saved_start():
+    r,p=read(ROOT/RESUME_REPORT),read(ROOT/RESUME_PROOF)
+    require(p['status']=='verified_failed_driver_pointer_only' and p['report_sha256']==sha(ROOT/RESUME_REPORT)
+        and p['full_assets_unchanged'] is True and r['ended_offline'] is True and not r['root_action_required'], 'Root-reviewed continuation required')
+    offline(r['terminal_state'],275,attempt=273,zones=1,retry=0)
+    require(all(x['path'] in {LOGIN,SELECT,MOVE,LOGOUT} for x in r['requests']), 'No unresolved asset actions')
+    s=r['steps'][-1]['state'];peaceful(historical(),s,cross_entry=True)
+    require(s['world']['map']=='003' and s['latest'][0]['target']==[97,157], 'Actual003 saved route required')
+    return s
 
 
 def cross_pets(a,b):
@@ -199,7 +222,7 @@ def classify(acquisition,recovered):return 'passed' if acquisition and recovered
 def hashes():
     paths=set((ROOT/'gateway').glob('*.py'))|set((ROOT/'web').rglob('*.js'))|set((ROOT/'web').glob('*.css'))
     paths|=set((ROOT/'web').glob('*.json'))|set((ROOT/'web').glob('maps/*/world.json'))|set((ROOT/'tests/browser').glob('*.py'))
-    paths|={ROOT/p for p in (*OWN,REPORT,PROOF,'web/index.html','gateway/cipher-table.json','tools/map-registered-regions.json','scripts/start.sh')}
+    paths|={ROOT/p for p in (*OWN,REPORT,PROOF,RESUME_REPORT,RESUME_PROOF,'web/index.html','gateway/cipher-table.json','tools/map-registered-regions.json','scripts/start.sh')}
     if (ROOT/'assets-manifest.json').is_file():paths.add(ROOT/'assets-manifest.json')
     return {p.relative_to(ROOT).as_posix():sha(p) for p in sorted(paths)}
 
@@ -223,7 +246,7 @@ def preflight(a):
 class Run(old.Run):
     def __init__(self,a,source,reference,out):
         super().__init__(a,source,reference,out)
-        self.current_map='057';self.budget=Budget(a.max_kills);self.end=time.monotonic()+a.max_seconds
+        self.current_map=saved_start()['world']['map'];self.budget=Budget(a.max_kills);self.end=time.monotonic()+a.max_seconds
         self.stage='peaceful'
         self.report.update(tool='T660',historical_bindings=PINS,fights=[],acquisition=None,recovery_verified=False,
             limits=['30 attacks/300 moves/900 seconds maximum; no random core is partial.',
@@ -275,7 +298,7 @@ class Run(old.Run):
         else:require(v==self.first_techniques,'44 differs without synthesis')
         m=s['latest'][0];require(m['cell']==m['target']==s['world']['player']['cell']
             and m.get('position_valid') is True and not m.get('position_requires_resync'),'Fresh66 position required')
-        if initial:require(s['world']['map']=='057' and m['cell']==[130,97],'Saved057 baseline')
+        if initial:require(s['world']['map']==self.current_map and m['cell'] in paid.saved_path(saved_start()),'Actual saved continuation position')
         self.page.wait_for_function('id=>(window.t609LastSeen||0)>=id',arg=s['last_event_id'],timeout=3000);self.collect()
         evidence=q.entry_events(s,self.report['events']);evidence['synthesis_techniques']=v
         evidence['actual44']=technique_entry(s,self.report['events'])
@@ -299,7 +322,24 @@ class Run(old.Run):
             require(s['world']['map']=='023' and len(actors)==2,'Joint move only owner/pet0 in023')
             self.plan['pet_path']=pet_paths(s,actors[1]['target'])
         self.plan['actors']=actors
-        return old.Run.canvas_move(self,cell)
+        for attempt in range(3):
+            count=len(self.report['requests']);before=self.inspect(self.state())
+            prior=self.page.evaluate('()=>{window.t660ClickContext={world:worldPreview.liveWorld,generation:worldPreview.live.generation};return gameplay.selected}')
+            try:return old.Run.canvas_move(self,cell)
+            except Exception as error:
+                ui=self.page.evaluate('''()=>({status:document.getElementById('status').textContent,
+                  events:window.t660Pointers||[],selected:gameplay.selected,drop:gameplay.selectedDrop,
+                  liveReady:worldPreview.live.ready,pending:worldPreview.live.pending.size,
+                  sameContext:window.t660ClickContext.world===worldPreview.liveWorld&&window.t660ClickContext.generation===worldPreview.live.generation})''')
+                evidence=dict(target=cell,geometry=self.canvas_geometry(cell),
+                    frames=[dict(file=Path(f.filename).name,line=f.lineno,function=f.name) for f in traceback.extract_tb(sys.exc_info()[2])],ui=ui)
+                if type(error).__name__=='TimeoutError' and attempt<2 and self.armed==MOVE and undispatched_selection(
+                        before,self.state(),count,len(self.report['requests']),prior,ui,self.report['errors']):
+                    # Moving monsters may enter the hit box between safe check and mouseup.
+                    # This is another pointer selection, never a replayed network request.
+                    self.report.setdefault('undispatched_monster_selections',[]).append(evidence);self.safe_save()
+                    self.page.wait_for_timeout(250);continue
+                self.report['pointer_failure']=evidence;self.safe_save();raise
     def walk(self,goal=None):
         self._walk(goal)
         if self.report.get('summon_confirmed'):
@@ -386,6 +426,8 @@ class Run(old.Run):
     def normal(self):
         self.page.goto(ORIGIN+'/',wait_until='domcontentloaded')
         self.page.wait_for_function('()=>!!window.worldPreview&&!!window.gameplay&&!!window.characterSelectionUI&&!!window.petUI')
+        self.page.evaluate('''()=>{window.t660Pointers=[];for(const kind of ['pointerdown','pointerup','pointercancel'])
+          document.getElementById('world').addEventListener(kind,e=>{window.t660Pointers.push({type:e.type,x:e.clientX,y:e.clientY,time:performance.now()});window.t660Pointers=window.t660Pointers.slice(-12)},true)}''')
         s=self.state();self.fresh_gateway(s);self.snapshot('fresh_gateway',s);self.observe()
         self.report['raw_capture_boundary']=dict(before_epoch=s['epoch'],first_event_id=s['last_event_id'],gateway_pid=self.args.gateway_pid,
             source_commit=self.args.source_commit,source_digest=digest(self.source),path='var/transition-packets.ndjson',root_archive_required=True)
