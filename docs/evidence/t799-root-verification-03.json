@@ -1,0 +1,248 @@
+{
+  "status": "verified_actual_map113_roundtrip_refresh_recovery_and_assets",
+  "source_commit": "507f1e9f9db790d1ef0a8d368c279810a429db68",
+  "source_files_verified": 239,
+  "report_sha256": "7dcb1699dbdb3bead37f1c22b26fb656686df6832d87880d213281b73a35b1bd",
+  "raw_sha256": "7298b69287196c85c03694f0dd8afb0bf72cf47169a67483690b90e22c5d8e36",
+  "raw_rows": 346,
+  "request_counts": {
+    "/api/characters/select": 1,
+    "/api/move": 16,
+    "/api/logout": 1,
+    "/api/resync": 1,
+    "/api/login": 1
+  },
+  "moves": 16,
+  "transitions": 2,
+  "final_epoch": 414,
+  "final_map": "111",
+  "final_cell": [
+    173,
+    26
+  ],
+  "gold": 4169224835,
+  "assets": [
+    {
+      "scope": "roundtrip",
+      "differences": [
+        {
+          "path": "/inventory/equipment/1/duration",
+          "before": 2577805,
+          "after": 2577774
+        },
+        {
+          "path": "/inventory/equipment/11/duration",
+          "before": 31715,
+          "after": 31684
+        },
+        {
+          "path": "/inventory/equipment/3/duration",
+          "before": 2577879,
+          "after": 2577848
+        },
+        {
+          "path": "/inventory/pocket/0/duration",
+          "before": 2231783,
+          "after": 2231750
+        },
+        {
+          "path": "/inventory/pocket/12/duration",
+          "before": 2231784,
+          "after": 2231751
+        },
+        {
+          "path": "/inventory/pocket/3/duration",
+          "before": 935784,
+          "after": 935751
+        },
+        {
+          "path": "/inventory/pocket/4/duration",
+          "before": 935784,
+          "after": 935751
+        },
+        {
+          "path": "/inventory/pocket/7/duration",
+          "before": 2231784,
+          "after": 2231751
+        },
+        {
+          "path": "/inventory/pocket/8/duration",
+          "before": 849384,
+          "after": 849351
+        },
+        {
+          "path": "/pets/0:0/stats",
+          "before": [
+            0,
+            379,
+            279,
+            332,
+            294,
+            192,
+            122,
+            369,
+            1313,
+            444,
+            41289,
+            334,
+            60724,
+            705
+          ],
+          "after": [
+            0,
+            379,
+            279,
+            332,
+            294,
+            192,
+            122,
+            369,
+            1313,
+            444,
+            41301,
+            346,
+            60724,
+            705
+          ]
+        },
+        {
+          "path": "/pets/0:1/stats",
+          "before": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            712,
+            65535,
+            1083
+          ],
+          "after": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            731,
+            65535,
+            1083
+          ]
+        },
+        {
+          "path": "/pets/0:2/stats",
+          "before": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            712,
+            65535,
+            1083
+          ],
+          "after": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            731,
+            65535,
+            1083
+          ]
+        }
+      ],
+      "maximum_elapsed_seconds": 37,
+      "all_other_fields_equal": true
+    },
+    {
+      "scope": "recovery",
+      "differences": [
+        {
+          "path": "/inventory/equipment/1/duration",
+          "before": 2577780,
+          "after": 2577777
+        },
+        {
+          "path": "/inventory/equipment/11/duration",
+          "before": 31690,
+          "after": 31687
+        },
+        {
+          "path": "/inventory/equipment/3/duration",
+          "before": 2577854,
+          "after": 2577851
+        },
+        {
+          "path": "/inventory/pocket/0/duration",
+          "before": 2231758,
+          "after": 2231753
+        },
+        {
+          "path": "/inventory/pocket/12/duration",
+          "before": 2231759,
+          "after": 2231754
+        },
+        {
+          "path": "/inventory/pocket/3/duration",
+          "before": 935759,
+          "after": 935754
+        },
+        {
+          "path": "/inventory/pocket/4/duration",
+          "before": 935759,
+          "after": 935754
+        },
+        {
+          "path": "/inventory/pocket/7/duration",
+          "before": 2231759,
+          "after": 2231754
+        },
+        {
+          "path": "/inventory/pocket/8/duration",
+          "before": 849359,
+          "after": 849354
+        }
+      ],
+      "maximum_elapsed_seconds": 7,
+      "all_other_fields_equal": true
+    }
+  ],
+  "screenshots": {
+    "entered_113.png": "a00bf081f320c7bac439624f60492a3479b826335d557aa04c75bfca6a664769",
+    "interior_113.png": "9a19dd01a72ad40364edaec9855a7b0777e133f7f5942e8abf76fdd456b98a3a",
+    "refreshed_113.png": "5e5fa019171eb0ed7a6299cd3ebf5cf258a8f1196c16b7bbdf6bc482055ae29d",
+    "recovered_113.png": "5d4a61d2a7f7815253604df0017b052f22244b99c7093ecc8fd15f1eac65dc52",
+    "returned_111.png": "65a1f154c2ef78e974f888f8641eb6ce4853e43b6e3535eedb5f380ffaa44b03"
+  },
+  "limits": [
+    "Current finite route, original map assets and normal movement only.",
+    "No113 combat/NPC300/114 or116 branch/Windows comparison claim.",
+    "No separateSQL/crash persistence proof; ordinary normal logout is observed.",
+    "First two driver failures preserved separately."
+  ]
+}
