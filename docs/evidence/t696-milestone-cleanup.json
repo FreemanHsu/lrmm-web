@@ -1,0 +1,16 @@
+{
+  "task": "T696",
+  "original": "7484776fed257dec429f21dac3feb859c16ca73c",
+  "integrated": "c5a76ed6c3b4998975376c53bedd6ae236e0defb",
+  "binary_patch_equivalent": true,
+  "stopped": true,
+  "uncommitted": false,
+  "private_artifacts_archived": 0,
+  "worktree": "/Users/jun/.codex/worktrees/t696/lrmm-web",
+  "bundle_required_parent": "7034acb12f49b27319096ecd164565c559caea0d",
+  "validation": "T697 frozen8d8694b default5661 and JS/cache passed; Chrome offline synthetic02 passed; no new live claim",
+  "removed": true,
+  "branch": "codex/t696-self-effect-ui",
+  "status": "cleaned_after_finite_offline_acceptance",
+  "bundle_sha256": "59a7f6ebb6d2e730eca6e7b5e950291ff13e550e46ef5661b884497e627be8c4"
+}
