@@ -8,12 +8,16 @@ from cleanup_quest2_milestone import ROOT, git, sha
 PAIRS = {'t657': ('dbce200', '643aadc'), 't659': ('74d3a31', '162265a')}
 
 
-def main(execute=False):
+def main(execute=False, browser=False):
     assert git('branch', '--show-current').strip() == b'codex/1707-complete-client'
-    assert json.loads((ROOT/'docs/evidence/t657-root-verification-01.json').read_text())['status'] == 'verified_actual_synthesis_partner_spawn_configuration'
-    assert json.loads((ROOT/'docs/evidence/t659-root-cache-01.json').read_text())['asset_tests_passed'] is True
-    result = dict(status='audited', scope='Bounded actual spawn configuration and original partner art. No natural core or synthesis gameplay acceptance.', tasks=[])
-    for task, (original, integrated) in PAIRS.items():
+    if browser:
+        assert json.loads((ROOT/'docs/evidence/t661-root-verification-02.json').read_text())['status'] == 'verified_offline_synthesis_execution_browser'
+    else:
+        assert json.loads((ROOT/'docs/evidence/t657-root-verification-01.json').read_text())['status'] == 'verified_actual_synthesis_partner_spawn_configuration'
+        assert json.loads((ROOT/'docs/evidence/t659-root-cache-01.json').read_text())['asset_tests_passed'] is True
+    result = dict(status='audited', scope=('Offline actual Chrome, synthetic synthesis UI only; real A0 remains unverified.' if browser else 'Bounded actual spawn configuration and original partner art. No natural core or synthesis gameplay acceptance.'), tasks=[])
+    pairs = {'t661': ('024132f', '1d3250c')} if browser else PAIRS
+    for task, (original, integrated) in pairs.items():
         tree = Path('/Users/jun/.codex/worktrees')/task/'lrmm-web'
         branch = git('branch', '--show-current', cwd=tree).decode().strip()
         head = git('rev-parse', 'HEAD', cwd=tree).decode().strip()
@@ -30,7 +34,7 @@ def main(execute=False):
             artifacts={name:sha((tree/name).read_bytes()) for name in ignored},
             worktree_removed=False, branch_removed=False))
     if execute:
-        path = ROOT/'docs/evidence/synthesis-core-preparation-cleanup.json'
+        path = ROOT/'docs/evidence'/('synthesis-execution-browser-cleanup.json' if browser else 'synthesis-core-preparation-cleanup.json')
         assert not path.exists()
         def save(): path.write_text(json.dumps(result, indent=2)+'\n')
         for row in result['tasks']:
@@ -59,10 +63,10 @@ def main(execute=False):
             git('worktree', 'remove', str(tree)); row['worktree_removed'] = True; save()
             assert git('rev-parse', row['branch']).decode().strip() == row['head']
             git('branch', '-D', row['branch']); row['branch_removed'] = True; save()
-        result['status'] = 'removed_two_accepted_core_preparation_checkouts'; save()
+        result['status'] = 'removed_accepted_synthesis_browser_checkout' if browser else 'removed_two_accepted_core_preparation_checkouts'; save()
     print(json.dumps(dict(status=result['status'], tasks=[r['task'] for r in result['tasks']])))
 
 
 if __name__ == '__main__':
-    assert sys.argv[1:] in ([], ['--execute'])
-    main(sys.argv[1:] == ['--execute'])
+    assert sys.argv[1:] in ([], ['--execute'], ['--browser'], ['--browser', '--execute'])
+    main('--execute' in sys.argv[1:], '--browser' in sys.argv[1:])

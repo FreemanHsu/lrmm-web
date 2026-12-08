@@ -33,9 +33,10 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测�
 - **T657已停工验收**：dbce200→643aadc，冻结643aadc实际五SELECT/单console正常退出，11mob/7zone/47冻结源根审，evidence/t657-root-verification-01.json。21在023层1、rate20/mob_able1；其他低伙伴在006，优先21已有路线。完整六组0/未知保留，无实际spawn/核心概率结论。SQL lease released。
 - **T658只读复核已停工**：未见新增可复现接线缺陷，34unit/36UI及内存检查，tasks/T658-technique-integration-review.md。默认发现旧测试单字节44夹具错误已修，生产严格parser未放宽。
 - **T659已停工验收**：74d3a31→162265a，默认32种含九伙伴，root共享cache已重建、manifest133文件全核，13原像素/引用/历史构建专项30.221s通过，evidence/t659-root-cache-01.json。配置选图≠实服出现/Windows视觉验收。
-- **T660活跃**：codex/t660-synthesis-core-live，关联独立树，基线643aadc。仅新增root真实浏览器driver/关键离线专项/任务：正常057→003→017→059→023、023再召唤当前slot0 Lv17 208、有限资源21自然战斗/核心拾取、实际44/新67+87/恢复与归属关闭。最多30击杀/15分钟/300移动；无样本partial，实际sex0仍保留且不称异性配对。agent无任何真实操作权，root之后运行。不是重交任务2，不打开NPC251。
+- **T660已集成待实服验收**：codex/t660-synthesis-core-live，关联独立树，基线643aadc。仅新增root真实浏览器driver/关键离线专项/任务：正常057→003→017→059→023、023新66静止时召唤满血slot1 Lv16 208（131/131），保留Lv17 slot0、有限资源21自然战斗/核心拾取、实际44/新67+87/恢复与归属关闭。最多30击杀/15分钟/300移动；无样本partial，实际sex0仍保留且不称异性配对。a628608→3d72649，agent停工，root14专项通过后实际运行。不是重交任务2，不打开NPC251。
 
-- **T661活跃**：codex/t661-synthesis-browser，基线48de125，仅新增离线正常页面Chrome执行UI脚本/任务；复用静态loopback与双层API阻断框架，root运行，合成状态明确标SYNTHETIC，不作真实A0/资产证据。检查预览取消/单次确认/结果与迟到隔离、窄屏。
+- **T661已验收停工**：024132f→1d3250c；root实际Chrome发现兄弟面板未锁，536c0c4修复，5场景/7图/107源根核通过，正常关闭Chrome/静态服务。全部默认JS+缓存段通过。明确synthetic，无实服A0/资产结论。必要证据已归档，准备按等价补丁清理树/分支。
+
 
 root独占实服/API/SQL/Chrome/进程/共享缓存；当前全部无连接，offline270及资产仍如上。下一真实网关必须现场核fresh270/retry0/last_closeNone。
 

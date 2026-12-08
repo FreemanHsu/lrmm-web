@@ -33,3 +33,6 @@ agent 已通过 Python AST、完整组合 SETUP 的 `node --check`、导入不�
 所有快照、44数组、C2候选、异性双源、费用/profile和成功/失败回执均明确 synthetic；来源宠物 record_hex 是夹具，不能当真实原包。测试不证明配方、概率、A0/A3、服务端资产验证/消费、实际技巧成长、断线游戏恢复或保存。真实资产变化由另一个真实验证任务完成。
 
 root 验收和集成后，按里程碑规则先归档必要 var 报告/截图/可复现材料并核对补丁集成，再清理本任务工作树/临时分支；当前 agent 交付后停工，无活跃进程。
+
+## root实际Chrome与修复
+024132f→1d3250c。第一次Chrome159.0.8154.58失败（evidence/t661-synthesis-execution-browser-failed-01），实际确认单POST后兄弟inventory/shop/pet面板busy未锁；已有beforePost安全拦截不受影响。root536c0c4补齐9个兄弟UI的合成busy门禁，保留原失败；13个相关JS专项及默认全部JS/缓存段exit0。第二次5场景/7图全部通过，正常Chrome与静态服务均关闭，107源（36冻结Git+71manifest缓存）逐项核对，root目视桌面closed-pending与390px预览通过。evidence/t661-synthesis-execution-browser-02及t661-root-verification-02.json。没有游戏连接或资产改动，不是实服经济成功/失败验证。
