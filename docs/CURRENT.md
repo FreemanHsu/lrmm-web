@@ -24,7 +24,7 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。用户已�
 
 ## 活跃任务与下一步
 T618独立树 `/Users/jun/.codex/worktrees/t618/lrmm-web`，分支codex/t618-pet-leaf-collection，已交5d063f5/e0a0ecb/7ffbcdc，已分别集成576c466/ad57db5/b5e3d6e；0240704→8c865dd修复已集成、原树停工。已接三独占文件：读取根审failed准备桥接、独立fresh225门禁、仅可信静止seed的budget0首次规划；不改原raw、不猜速度、首75/76权威反馈。其后root集成/相关回归/真实宠物普通战斗、自然357拾取、召回恢复；有真实357后T615返回017神树32提交与SQL核对。
-T622准备独立复核已停工；T623当前仅独占宠战实际复核任务单，无实服权。T616/T617/T620/T621均停工。T621门禁阻断已由T6187ffbcdc修复，root集成待。
+T622准备独立复核已停工；T623独立宠战原包/全资产复核已完成并停工，任务单docs/tasks/T623-pet-kill-review.md，无实服操作。T616/T617/T620/T621均停工。T621门禁阻断已由T6187ffbcdc修复，root集成待。
 
 ## 协作与清理
 每个里程碑验收后root核任务停止、补丁等价/实际集成、clean、无独有未归档成果，归档证据/full-history bundle后清已验任务树和临时分支，不等总目标完成。保留main/root/用户分支、活跃或未验成果，不推送/重写历史。
