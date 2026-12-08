@@ -1,0 +1,67 @@
+{
+  "status": "verified_pet_cycle_and_personal_leaf_pickup",
+  "report_sha256": "a4af07d1c0a93a9590191e9ba71f3b3c6b8c9a78ae29194889321c862f0dfd20",
+  "terminal_sha256": "f63df951dfbda84e7156731d5a67265c15e7a4a0e8b7d9c2c1817a831bf1b073",
+  "source_commit": "5ffc2b6dd217d3b0543e2cdebe4792f5ac6efcaf",
+  "source_digest": "098234a9ff08503db54ac372f50ffed6596b727c90db0152d14806d3f0f8e8bd",
+  "source_files_verified": 221,
+  "full_other_assets_verified": true,
+  "collection_confirmed": true,
+  "no_unresolved_economic_result": true,
+  "normal_close": true,
+  "offline_epoch": 236,
+  "raw_packets": 245,
+  "raw_sha256": "f395b493a1aa8223b015067c072e9d7cbadd3aaee934c72c375bc30d60a75983",
+  "possible_owner_cells": [
+    [
+      190,
+      129
+    ],
+    [
+      191,
+      129
+    ]
+  ],
+  "pickup_receipt": {
+    "kind": "pickup_item",
+    "request_id": "acdc5610-d6f5-4acf-bf4b-8ebf79e3ea95",
+    "drop": {
+      "id": 10,
+      "kind": 0,
+      "item": 357,
+      "count": 1,
+      "cell": [
+        190,
+        129
+      ],
+      "generation": 3
+    },
+    "status": "confirmed",
+    "slot": 12,
+    "item_observed": {
+      "slot": 12,
+      "item": 357,
+      "count": 1,
+      "option": 0,
+      "option_level": 0,
+      "duration": 0,
+      "synergy": 0,
+      "synergy_level": 0
+    },
+    "own_pickup_observed": true,
+    "recovery_required": false,
+    "reason": null
+  },
+  "final_gold": 1719915,
+  "final_pet0": {
+    "level": 17,
+    "hp": 68,
+    "max_hp": 132,
+    "experience": "36569"
+  },
+  "limitations": [
+    "Recovery precedes pickup; post-pickup reentry/save and SQL still unverified",
+    "Natural70 association is observational, no protocol owner tag",
+    "One pet, one target, one ordinary pickup; not full combat/pet system acceptance"
+  ]
+}
