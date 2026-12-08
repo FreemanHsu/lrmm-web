@@ -1,0 +1,109 @@
+{
+  "status": "passed",
+  "actual_game_server": false,
+  "synthetic_events": true,
+  "commit": "8d8694bba7bbad58bb84614028b326757a90b038",
+  "source_sha256": {
+    "web/index.html": "72fda8fd60b7e973d055bb0dddc930979fcaaa2b24160bc32a692658986379ad",
+    "web/world-player.js": "ebf70cb4b501289353015c16b04b3ae8788bb243b256a91da3724ff68e680c49",
+    "web/play-shell.js": "b5685d5c868ec3057c859680b1f435b01ab3bcf00beeab32ff026c0a0954b9f9",
+    "web/play-shell.css": "7b991ac359036c2199262eb28e052cc690cf1b027f1a7464c380bdd81c57cd7b",
+    "web/minimap-ui.js": "e24ab0377ef8ac783bfe749f3d655f778dca149c88995cd5aef4d836ef44d427",
+    "web/minimap-ui.css": "762852206e2264342d69ad1119930d8739d2f5bc56ddfee5badd2f4f620b814f",
+    "web/live-connection.js": "a1fa4ef2e7e878373c90c2661f160ed871246d90b69f5722d2f979ab0b596255",
+    "web/navigation.js": "347f745ad29dff7be9b249206b6a6b20b74bba958545843182db594cfc9672a4",
+    "web/chat-ui.js": "069b84fb276d460efe641009930d1388b25aa44f0a0abb398216fd3993154e4c",
+    "web/chat-ui.css": "186b95f52ac655c16968e0e9bda3c64b19881d18ec2a553e37e7a2f13b01ebd1",
+    "web/gameplay-ui.js": "96af10f16eb5a136fa7ee06b79cb6c8921773ddf7d503f343029acbd2ccb48a5",
+    "gateway/stat_item_session.py": "879b10befbfa5c7955b07b257fe5ca5fb2b0673c7cac4b8cdb06a20b54e0eefb",
+    "gateway/consumable_profiles.py": "1d380b2de1f6a112d94cf2a9c6232a0619ed24f45d71b6c8953b4d1908ddd718",
+    "tests/browser/test_skills_browser.py": "cf049471cf269f6fb8e0049bc4293c82561471bfbd3167f865a61f255c323309",
+    "tests/fixtures/transition-entry-fixture.json": "9b192ebc74e1170fdf9e6636de2db47b38c0617c94200c9655f16c80904ac919",
+    "tests/fixtures/gameplay-fixture.json": "94d789eb788b79cbea5ba6de00cd8f3bc27fb8b8255f5babdd0403bb85c2217f",
+    "tests/fixtures/entry-packets.json": "b6231da1921141e97d115f110cf9e413300187c1eb11e3691fdaaebd148da63a",
+    "tests/browser/test_play_shell_offline.py": "cabfde53b25d467423a9f5f8f52b17d09be50c294e464edbb6dc9102760b5092"
+  },
+  "checks": [
+    "Desktop map visible first; login/camera present; debug closed; unique IDs",
+    "Actual resized canvas click moves offline actor to the selected cell; no game request",
+    "Existing I shortcut works and preserves input focus exclusion without API",
+    "Panel navigation: role-panel",
+    "Panel navigation: bag-panel",
+    "Panel navigation: pets-panel",
+    "Panel navigation: npc-panel",
+    "Panel navigation: storage-panel",
+    "Panel navigation: shop-panel",
+    "Panel navigation: pet-synthesis-panel",
+    "Panel navigation: pet-revive-panel",
+    "Panel navigation: starter-reward-panel",
+    "Panel navigation: skill-learning-panel",
+    "Panel navigation: quest-panel",
+    "Panel navigation: chat-panel",
+    "Panel navigation: minimap-panel",
+    "Synthetic normal I panel: exact learned profiles,26MP preview,cancel zero POST,one family request,three-evidence receipt,occupied effect slot gate; archived057 NPCs use new art; zero real API",
+    "Synthetic minimap: normal button, accepted movement, disconnect clear, fresh snapshot, map switch, pagehide clear; M unchanged; zero API",
+    "390px viewport has no page-wide overflow"
+  ],
+  "errors": [],
+  "forbidden": [],
+  "browser": "159.0.8154.58",
+  "desktop_canvas": {
+    "x": 81,
+    "y": 261.09375,
+    "width": 986,
+    "height": 631.65625
+  },
+  "effect_context": {
+    "epoch": 4000,
+    "ready": true,
+    "family": true,
+    "profiles": [
+      {
+        "skill": 2,
+        "level": 4,
+        "target": "self",
+        "mp_cost": 26,
+        "effect": 2,
+        "cooldown_ms": 4000,
+        "duration_ms": 3500
+      },
+      {
+        "skill": 7,
+        "level": 1,
+        "target": "self",
+        "mp_cost": 10,
+        "effect": 5,
+        "cooldown_ms": 3000,
+        "duration_ms": 3300
+      }
+    ],
+    "skills": [
+      {
+        "skill": 2,
+        "level": 4,
+        "allocated_sp": 24
+      },
+      {
+        "skill": 7,
+        "level": 1,
+        "allocated_sp": 5
+      }
+    ],
+    "gate": "",
+    "eventId": 2
+  },
+  "synthetic_effect_posts": [
+    {
+      "path": "/api/skill/self-effect",
+      "body": {
+        "epoch": 4000,
+        "request_id": "175fd78f-4b61-4356-83c4-665556429a44",
+        "expected": {
+          "skill": 2,
+          "level": 4,
+          "mp": 80
+        }
+      }
+    }
+  ]
+}

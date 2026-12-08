@@ -22,6 +22,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--panels', action='store_true', help='Add synthetic chat and ordinary MP item UI checks')
+    parser.add_argument('--self-effects', action='store_true', help='Add synthetic normal self-effect family and archived NPC art checks')
     parser.add_argument('--minimap', action='store_true', help='Add explicitly synthetic minimap lifecycle checks')
     args = parser.parse_args()
     out = (args.output or ROOT / 'var/t334-play-shell-offline').resolve()
@@ -36,9 +37,13 @@ def main():
                'web/gameplay-ui.js', 'gateway/stat_item_session.py', 'gateway/consumable_profiles.py', 'tests/browser/test_skills_browser.py',
                'tests/fixtures/transition-entry-fixture.json', 'tests/fixtures/gameplay-fixture.json',
                'tests/fixtures/entry-packets.json', 'tests/browser/test_play_shell_offline.py']
+    if args.self_effects:
+        sources += ['web/self-evasion-ui.js', 'web/self-evasion-presentation.js',
+                    'gateway/self_effect_profiles.py', 'docs/evidence/t691-mp-actual03/report.json']
+        sources += [str(p.relative_to(ROOT)) for p in (ROOT / 'web').glob('npc-*') if p.is_file()]
     source_hashes = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest()
                      for p in sources if (ROOT / p).is_file()}
-    report = dict(status='running', actual_game_server=False, synthetic_events=args.minimap or args.panels,
+    report = dict(status='running', actual_game_server=False, synthetic_events=args.minimap or args.panels or args.self_effects,
                   commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
                   source_sha256=source_hashes, checks=[], errors=[], forbidden=[])
 
@@ -126,7 +131,7 @@ def main():
                 assert not page.locator('#' + controlled).is_visible()
                 assert button.get_attribute('aria-expanded') == 'false'
 
-            if args.minimap or args.panels:
+            if args.minimap or args.panels or args.self_effects:
                 from test_skills_browser import snapshot
                 seed = snapshot()
                 seed['world']['player']['name'] = 'OFFLINE MINIMAP'
@@ -225,6 +230,55 @@ def main():
                     report['synthetic_panel_posts'] = page.evaluate('panelSyntheticPosts')
                     page.evaluate("()=>{worldPreview.live.post=panelOriginalPost}")
                     report['checks'].append('Synthetic normal panels: private send/no delivery ACK, incoming literal text/IME shortcut isolation/clear zero POST; MP source button/server-event quantity+stat projection; two mocked POSTs, zero network API')
+                if args.self_effects:
+                    from self_effect_profiles import profile
+                    archived = json.loads((ROOT / 'docs/evidence/t691-mp-actual03/report.json').read_text())
+                    seed = next(x['state'] for x in archived['steps'] if x['step'] == 'recovered')
+                    seed['epoch'] = 4000
+                    seed['last_event_id'] = page.evaluate('Math.max(worldPreview.live.lastId,selfEvasionUI.eventId)')
+                    seed['self_effect_capabilities'] = {'profiles': [profile(2,4), profile(7,1)]}
+                    seed['world']['player']['name'] = 'OFFLINE SELF EFFECT'
+                    seed['world']['player']['stats'][11:14:2] = [80,100]
+                    seed['world']['player']['effects'] = []
+                    seed['world']['skills'] = [dict(skill=2,level=4,allocated_sp=24),dict(skill=7,level=1,allocated_sp=5)]
+                    seed['world']['skill_operation'] = None
+                    seed['world']['inventory_operation'] = None
+                    seed['world']['skill_effects'] = dict(epoch=4000,kind=3,entity=seed['world']['player']['entity_id'],complete=True,effects=[],known_absent=[])
+                    page.evaluate(await_sync, seed)
+                    page.evaluate("""()=>{window.effectPosts=[];window.effectOriginalPost=worldPreview.live.post.bind(worldPreview.live);
+                      const banner=document.createElement('p');banner.id='effect-offline-banner';banner.textContent='OFFLINE / SYNTHETIC · 技能和NPC历史场景回放，无实服操作';banner.style='color:#ffd166';document.getElementById('skills-panel').prepend(banner);
+                      const l=worldPreview.live,emit=e=>l.event({id:l.lastId+1,epoch:l.epoch,...e});
+                      l.post=async(path,body)=>{if(path!=='/api/skill/self-effect')throw Error('Unexpected synthetic effect POST');
+                        effectPosts.push({path,body:structuredClone(body)});
+                        const op={kind:'self_effect',request_id:body.request_id,epoch:l.epoch,skill:2,level:4,target:'self',status:'pending',expected:{mp:80,cost:26,effect:2},mp_observed:false,success_observed:false,effect_observed:false};
+                        await emit({type:'skill_operation',operation:op});await emit({type:'vitals',actor_kind:3,index:11,value:54});
+                        await emit({type:'skill_effects',state:{epoch:l.epoch,kind:3,entity:gameplay.world.player.entity_id,complete:true,effects:[{skill:2,effect:2}],known_absent:[]}});
+                        const done={...op,status:'confirmed',mp_observed:true,success_observed:true,effect_observed:true,raw_result:1};await emit({type:'skill_operation',operation:done});return done;
+                      };
+                    }""")
+                    page.keyboard.press('i')
+                    assert page.locator('#skills-panel').is_visible()
+                    report['effect_context'] = page.evaluate('() => ({epoch:worldPreview.live.epoch,ready:worldPreview.live.ready,family:selfEvasionUI.familyMode,profiles:selfEvasionUI.profiles,skills:selfEvasionUI.world?.skills,gate:selfEvasionUI.gate(),eventId:selfEvasionUI.eventId})')
+                    page.locator('#self-evasion-choice').select_option('2:4')
+                    page.locator('#self-evasion-select').click()
+                    assert '80 → 54' in page.locator('#self-evasion-status').inner_text()
+                    page.locator('#self-evasion-cancel').click()
+                    assert page.evaluate('effectPosts.length') == 0
+                    page.locator('#self-evasion-select').click()
+                    page.locator('#skills-panel').screenshot(path=str(out / 'self-effect-preview.png'))
+                    page.locator('#self-evasion-cast').click()
+                    page.wait_for_function('effectPosts.length===1 && selfEvasionUI.operation?.status==="confirmed"')
+                    assert page.evaluate('worldPreview.liveWorld.player.stats[11]') == 54
+                    assert page.locator('#self-evasion-select').is_disabled()
+                    assert '不支持覆盖' in page.locator('#self-evasion-status').inner_text()
+                    page.locator('#skills-panel').screenshot(path=str(out / 'self-effect-confirmed.png'))
+                    report['synthetic_effect_posts'] = page.evaluate('effectPosts')
+                    assert report['synthetic_effect_posts'][0]['body']['expected'] == dict(skill=2,level=4,mp=80)
+                    page.locator('#self-evasion-choice').select_option('7:1')
+                    assert page.locator('#self-evasion-select').is_enabled()
+                    page.evaluate('()=>{worldPreview.live.post=effectOriginalPost;worldPreview.render()}')
+                    page.locator('#world').screenshot(path=str(out / 'archived-npc-original-art.png'))
+                    report['checks'].append('Synthetic normal I panel: exact learned profiles,26MP preview,cancel zero POST,one family request,three-evidence receipt,occupied effect slot gate; archived057 NPCs use new art; zero real API')
                 page.evaluate("window.dispatchEvent(new Event('pagehide'))")
                 assert page.locator('#minimap-position').inner_text() == '坐标：待同步'
                 report['checks'].append('Synthetic minimap: normal button, accepted movement, disconnect clear, fresh snapshot, map switch, pagehide clear; M unchanged; zero API')

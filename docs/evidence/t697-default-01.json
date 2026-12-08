@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "command": "sh scripts/test.sh",
+  "source_commit": "8d8694b",
+  "exit_code": 0,
+  "offline": true,
+  "actual_game_server": false,
+  "log_sha256": "d8f810aa92594814e77b480a4156589720ea2c6759d8eba7d15d62532811e8b2",
+  "note": "Browser harness edited concurrently only; default runner does not execute that file; production/unit/JS/cache stayed fixed",
+  "python_summary": [
+    "Ran 5661 tests in 222.380s"
+  ],
+  "skips": [],
+  "skip_detection_note": "No actual unittest skips; skipped in test names/pixel prose is not a skip."
+}

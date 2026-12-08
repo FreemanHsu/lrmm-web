@@ -9,6 +9,7 @@ from protocol import movement,decode_update
 from gameplay import inventory_entry,inventory_delta,ground_entry,attack_request,attack_event
 from equipment import equipment_event
 from skills import skill_list,skill_points
+from skill_packet_capture import skill_capture
 from skill_learning import learned_skill
 from shop import gold_update
 from self_evasion_session import SelfEvasionSession
@@ -369,6 +370,11 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
   parsed_gold=gold_update(b) if b[0]==0xbe else None
   self.skill_rx_seq+=1
   # Non-authentication fixtures for reproducible map/visibility parser checks.
+  if self.capture_packets:
+   safe_skill=skill_capture(b)
+   if safe_skill is not None:
+    with (RUNTIME/'transition-packets.ndjson').open('a')as f:
+     f.write(json.dumps({'epoch':self.epoch,'received_ms':t,**safe_skill})+'\n')
   if self.capture_packets and b[0] in (0x53,0x66,0x67,0x8e,0x8f,0xa4,0xa3,0x44,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x75,0x76,0x77,0x7b,0x7c,0x85,0x86,0x87,0x8a,0x8b,0x91,0xb6,0xb8,0xbc,0xbd,0xbe,0xc2,0xf8):
    with (RUNTIME/'transition-packets.ndjson').open('a')as f:
     f.write(json.dumps({'epoch':self.epoch,'received_ms':t,'data':b.hex()})+'\n')
