@@ -1,0 +1,202 @@
+{
+  "status": "verified_live_natural_bead_pickup_with_pre_pickup_recovery",
+  "source_commit": "4688a2ec92e7b070c2b3e15895cec672204cd56f",
+  "actual_game_server": true,
+  "actual_browser": true,
+  "report_sha256": "5e283e08d7f7e9a0c371422fba7806edf590c2fe648f176319580406794a920b",
+  "source_files_checked": 214,
+  "tracked_equal_git": 155,
+  "loaded_static_files": 86,
+  "raw_non_auth_packets": 283,
+  "raw_sha256": "57824d90d77ef923bd8b534b870c8c1afb2d99e843bf9e337b6e9d6f30a43ea3",
+  "full_other_assets_verified": true,
+  "entry_positions": [
+    [
+      134,
+      129
+    ],
+    [
+      171,
+      51
+    ]
+  ],
+  "pickups": [
+    {
+      "kind": "pickup_item",
+      "request_id": "c61b1371-08d8-4f9d-be89-461e2fd2a233",
+      "drop": {
+        "id": 13,
+        "kind": 0,
+        "item": 354,
+        "count": 1,
+        "cell": [
+          172,
+          49
+        ],
+        "generation": 2
+      },
+      "status": "confirmed",
+      "slot": 14,
+      "item_observed": {
+        "slot": 14,
+        "item": 354,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "own_pickup_observed": true,
+      "recovery_required": false,
+      "reason": null
+    }
+  ],
+  "pickup_epoch": 187,
+  "recovery": {
+    "prior_connection_close": {
+      "epoch": 186,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    },
+    "public_epoch": 187,
+    "fresh66_68_43": true,
+    "quest1_in_progress": true,
+    "no_old_POST_replay": true,
+    "before_pickups": 0,
+    "trigger": "normal_pickup_UI_zero81",
+    "proves_post_pickup_save": false,
+    "unexposed_growth_fields": {
+      "experience": "3700"
+    },
+    "experience_save_verified": false
+  },
+  "battle": {
+    "own_damage": [
+      12,
+      10
+    ],
+    "level": [
+      10,
+      10
+    ],
+    "gold": [
+      172285,
+      236080
+    ],
+    "actual_growth": [
+      {
+        "experience": "3700"
+      }
+    ],
+    "random_drops": [
+      {
+        "id": 12,
+        "kind": 0,
+        "cell": [
+          170,
+          50
+        ],
+        "item": 4367,
+        "count": 1
+      },
+      {
+        "id": 13,
+        "kind": 0,
+        "cell": [
+          172,
+          49
+        ],
+        "item": 354,
+        "count": 1
+      },
+      {
+        "id": 14,
+        "kind": 1,
+        "cell": [
+          171,
+          50
+        ],
+        "resource": 149,
+        "variant": 1
+      }
+    ]
+  },
+  "terminal": {
+    "epoch": 188,
+    "retry": 1,
+    "closed_attempt": 187
+  },
+  "final_player": {
+    "entity_id": 22,
+    "name": "1707120702",
+    "type": 0,
+    "cell": [
+      171,
+      51
+    ],
+    "level": 10,
+    "gold": 236080,
+    "free_points": 24,
+    "nickname": 1,
+    "budget": 4,
+    "stats": [
+      0,
+      17,
+      5,
+      15,
+      5,
+      3,
+      3,
+      1,
+      5,
+      0,
+      44,
+      15,
+      44,
+      15
+    ],
+    "color": 8569,
+    "appearance": 0,
+    "guild": {
+      "id": 0,
+      "name": "",
+      "rank": 0
+    },
+    "effects": [],
+    "hp": 44,
+    "max_hp": 44
+  },
+  "last_reported_segment": {
+    "cell": [
+      172,
+      49
+    ],
+    "target": [
+      173,
+      49
+    ]
+  },
+  "limits": [
+    "Post-pickup relog and selected SQL still pending.",
+    "Only recorded natural bead(s) sampled; full task reward loop remains open.",
+    "No pet core or unrelated drop picked."
+  ],
+  "terminal_sha256": "f4c0551768607b548a67a37097caf41c62d9a5c7045c0d62dd1ec63628e62560",
+  "root_inspected_screenshots": [
+    "04-pickup-1.png"
+  ],
+  "process": {
+    "gateway_pid": 48965,
+    "verified_offline_before_sigterm": true,
+    "wrapper_exit": 143,
+    "all_five_ports_free": true
+  },
+  "save_inspection_authorized": true,
+  "complete_final_public_snapshot_verified": true,
+  "no_unresolved_economic_result": true
+}
