@@ -19,3 +19,13 @@ actual03（336d30b）单次普通移动成功111→112跨服345→346，实际�
 actual04（bc6a4f1）入349，实际可见怪物接近至112/[40,183]后恢复350；预览取消零请求，唯一API火球指向4:86/resource420。即时unconfirmed、无zone:send:152/MP扣65/99；自动恢复351只64/69，历史未倒填，正常offline352。原状态observed_unconfirmed_requires_asset_review及3截图/raw归档evidence/t728-fireball-actual04。根定位真实浮点received_ms进入strict_equal导致发送guard失败；新回归在未修产品先失败（164中1失败），仅剔除本地时间元数据后209相关专项通过。资产差异完整保留：九时效及三出战宠HP/MP，完整44相等；不得把动态生命/MP变化虚称已解释。root停止已核自有1385/1379、24699退出143，五端口核空，lease01 released。T731独审修补中。
 
 T731独立20探针接受仅剔除received_ms；root再次从真实351原BD投影，全部宠物stats恢复至before_cast，四包晚于recovered快照2.7–6ms，非最终资产损失。原12项差异和9时效继续保留；根核全部source hash对应bc6a4f1、44相等，见evidence/t728-root-verification-04.json。driver追加截图后pre_logout真实快照与第二份差异，不抹早期快照或以固定延迟宣布结算。下一尝试是修复确定未写98的客户端缺陷后的新单次请求，不重放旧未决请求。
+
+## 有限里程碑验收 · actual05
+
+e0559d0新网关3893/父3887，entry353，正常I预览/取消零POST；唯一火球8lv5→4:37/resource419/gen6，实际BD03/11=850（915−65）、99=9925700108009209（result1/damage2450），怪物HP7227→4777、status0，无怪物HP BD，正常确认。只一次98/API，无普攻/拾取/经济操作；图112/[40,183]未移动。恢复354只有64/69，完整MP872为自然恢复观测，旧收据为历史不补ACK；新的同id怪物gen5不能当旧代确认依据。
+
+root核196源码hash对应e0559d0、原成功99尾未脱敏（有定义damage）、正常UI截图confirmed/2450/MP850，普通生命周期没有伪造伤害。完整44相等；前后全部受保护资产仅9条duration不同，早期和pre_logout两份差异一致；槽/item与T718九条完全同一，type2背包−3、type1装备−2，68本地间隔3.418602166秒，与原不同计时基准相符，精确服务器时钟/存档未冒称验收。根证evidence/t728-root-verification-05.json及原report/screenshots/raw已归档，不修改observed_confirmed_requires_asset_review原状态。
+
+正常close354/offline355；root核PID3893/3887和offline后停止自有网关，24460退出143，五端口核空，lease02 released。角色arlen1707最新112/[40,183]、HP39543、MP872观测、GP4169224835；20背包/11装备与8宠归属/非时效属性保持，3出战宠HP/MP完整见pre_logout。尚无SQL、致死、随机失败/14、真实拒绝/未决发送切点、原火球双特效及Windows对照；这些进入欠项，不反复施法追样本。本有限正常+完成后恢复流程接受，完整C04仍部分支持。
+
+本批没有新增可删除的已完成任务树：T729/T730/T731均仅报告且已停止；T732独立实现树活跃，保留。main与主集成分支保留，先前T723/724/725里程碑清理证明继续有效。下一新增覆盖为整队导航T732、怪物异常状态T734与原火球表现T735，不将单个火球闭环等同完整复现。
