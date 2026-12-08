@@ -45,3 +45,7 @@ T641冻结a1829e4实际passed：258023→259059→260017→261003→262057，62�
 任务2里程碑已清T600/T615/T618/T624/T626/T627/T630七树/分支/附件（evidence/quest2-milestone-cleanup.json）；完整bundle保留，无独有var丢失。历史T606/T599/T605/T609/T610/T612/T616/T617也已清。本次地图资源收束又清T604/T614两树/分支/附件：65/61归档文件（含manifest）逐字节一致，完整bundle先验证，原→集成binary补丁相等，见evidence/map023-assets-cleanup.json；剩余视觉范围保留于主库，不依赖旧树。本次交换里程碑另已清T633/T634/T636三树/临时分支/附件，完整bundle验证、原→集成binary补丁相等、无独有var。本次NPC里程碑另清T638/T639两树/临时分支/附件（evidence/map023-npc-milestone-cleanup.json）。当前仅保留T613/T625原正向driver未验；main及主集成分支保留，不推送或改历史。
 
 本次付费复活正常闭环里程碑已清T641/T643两树/临时分支/附件，见evidence/paid-revive-milestone-cleanup.json；两原→集成binary补丁逐字节相等，完整bundle先验证，无独有未保存产物。当前仅保留T613/T625未验原正向driver和主集成/main。下一具体任务：基于已归档T641/T643最新存档前像，口袋2唯一正费9F，在真实首BE已应用、A4未应用且receipt pending时切自有zone，自动恢复核当前资产、旧unconfirmed不升级且不重发；无必要再重复四门、正常付款或SQL全表。完整客户端仍未完成。
+
+## 活跃子任务 T644
+基线d490b93，独立树`/Users/jun/.codex/worktrees/t644/lrmm-web`、分支`codex/t644-paid-revive-recovery`已创建并关联本聊天。agent只实现四个新文件：tests/browser/test_pet_revive_payment_recovery.py、tests/unit/test_pet_revive_payment_recovery.py、tools/run_pet_revive_payment_recovery.py、docs/tasks/T644-paid-revive-recovery.md；不得改公共生产或实服/API/Chrome/SQL/配置/凭据/缓存。复用T636专有PID/SSH launcher、生产on_packet切点与只读Chrome history观察，以及T641当前服务/报价合同；只用口袋2一次正费9F，实际BE应用后pending切断，自动恢复核全资产与旧unconfirmed，不补ACK/重发/退款。正常UI依据沿已验T641，不重复四门或slot1付款；source/lease/fresh264必须由root现场确认，当前没有自有网关运行。
+预期税100另扣1024 GP至1717867仅是预计，须当次9C和实际回复证明。若未捕获切点或恢复为扣款未复活/其它资产漂移，保留partial/未知且不再换第三只试。待交付后root审代码、专项、真实执行与原包验收。T644为活跃树须保留；此前T641/T643已清，T613/T625未验仍保留。
