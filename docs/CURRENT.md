@@ -36,10 +36,10 @@ slot2 **1707120702**本批未操作；仍以T704历史334为准：057/[103,106]�
 
 ## 活跃任务、归属与清理
 
-root维护公共状态/契约/矩阵、配置与实服、证据审查/集成验收。T743/T744已停止且已根集成验收，准备本小里程碑清理；T745/T746新隔离树实施共享会话和独立UI，root此时只接web正常页，不碰代理后端文件；无其他实服操作者。
+root维护公共状态/契约/矩阵、配置与实服、证据审查/集成验收。T743/T744已根集成验收并清理，两树临时分支及附件已移除，T743三独有var先hash归档，evidence/t744-milestone-cleanup.json；T745/T746新隔离树实施共享会话和独立UI，root此时只接web正常页，不碰代理后端文件；无其他实服操作者。
 
 最新生产回归3dc4aaa：6151 Python/230.908s通过；两旧JS截取夹具补fireball空依赖后，全部默认JS/缓存地图9.704s通过，无实际跳过。原33305ee首次53个跨系统清理错误已修复，不改原失败证据；1813281仅测试/记录、6f61bb3仅共享实服driver有限观察移动，生产代码未变。T742 actual01空视野0施法失败保留，actual02正常实服成功不同证据分开。
 
-本里程碑已清理T739/T740/T741三停止任务树、临时分支及附件：逐提交exact binary patch、clean含ignored、完整bundle核验，无独有var。证据evidence/t742-milestone-cleanup.json；归档var/milestone-archives/t742。main/主集成/T743/T744保留，后两待验收。上一T733四树清理证据继续保留。
+本里程碑已清理T739/T740/T741三停止任务树、临时分支及附件：逐提交exact binary patch、clean含ignored、完整bundle核验，无独有var。证据evidence/t742-milestone-cleanup.json；归档var/milestone-archives/t742。main/主集成保留；新活跃T745/T746保留。上一T733四树清理证据继续保留。
 
 完整目标active；新增覆盖/验收欠项双队列，不以阶段报告询问继续。

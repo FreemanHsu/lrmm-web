@@ -118,6 +118,26 @@ class OwnedSession:
         if self.page.locator('#' + name + '-panel').is_hidden():
             self.page.locator('#skills-toggle' if name == 'skills' else '[data-panel-target="' + name + '-panel"]').click()
 
+    def select_owned_character(self, slot, name, *, label='login'):
+        """Caller attests ownership; select a fresh exact roster row, never create."""
+        require(type(slot) is int and 0 <= slot <= 255 and type(name) is str and name,
+                'Explicit owned character identity required')
+        s = self.snapshot(label + '_gateway')
+        require(s['phase'] == 'offline' and not s['connected'] and s['world'] is None,
+                'Gateway occupied')
+        self.report.update(ended_offline=False, normal_close_verified=False)
+        self.click('#character-login', '/api/login', {'select_character': True})
+        s = self.wait(lambda s: s['phase'] == 'selecting')
+        self.snapshot(label + '_roster', s)
+        rows = [r for r in s['character_selection']['characters']
+                if r['slot'] == slot and r['name'] == name]
+        require(len(rows) == 1 and rows[0]['status'] == 0, 'Owned roster differs')
+        self.page.locator(f'#character-selection input[value="{slot}"]').check()
+        self.write('/api/characters/select', dict(epoch=s['epoch'],
+                   selection_id=s['character_selection']['selection_id'], slot=slot, name=name),
+                   lambda: self.page.locator('#character-selection').get_by_role(
+                       'button', name='进入游戏', exact=True).click())
+
     def shot(self, label):
         self.page.screenshot(path=str(self.out / (label + '.png')), full_page=True)
         self.report['screenshots'].append(label + '.png')

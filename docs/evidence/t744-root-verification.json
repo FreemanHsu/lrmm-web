@@ -1,0 +1,25 @@
+{
+  "status": "accepted_normal_drag_offline",
+  "integrated_source_commit": "6cd65d778350d08fbd34cf1a5908c3df53527f66",
+  "reports": [
+    {
+      "report": "t744-drag-browser-04",
+      "checks": 18,
+      "source_hashes_checked": 308,
+      "actual_browser": true,
+      "actual_game_server": false
+    },
+    {
+      "report": "t710-quickbar-browser-t744",
+      "checks": 16,
+      "source_hashes_checked": 307,
+      "actual_browser": true,
+      "actual_game_server": false
+    }
+  ],
+  "source_explanation": "Original reports keep then-HEAD plus working-tree hashes; root checks those exact final hashes against this committed integration and current generated cache.",
+  "limits": [
+    "No new economic game transaction, original Windows or touch drag proof.",
+    "Shift split plus explicit confirmation are web adaptations; click/select controls remain."
+  ]
+}
