@@ -1,0 +1,11 @@
+{
+  "production_commit": "c2177b4",
+  "python_tests": 6619,
+  "python_seconds": 251.116,
+  "default_exit": 0,
+  "chrome_checks": 17,
+  "synthetic": true,
+  "independent_owner_probes": 2,
+  "original_area_stun_pack": "not supplied; synthetic only",
+  "live_pet_delayed_use": false
+}

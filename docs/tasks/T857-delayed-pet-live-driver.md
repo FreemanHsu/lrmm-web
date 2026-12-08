@@ -22,3 +22,6 @@
 root实际授权执行时使用原驱动 `--execute --delayed --output var/t857-delayed-pet-actualNN --gateway-pid PID`；输出必须全新、直接位于var。不可与旧 `--normal-logout-first` 合用。继承OwnedSession源hash、单次POST arming、当前完整body与截图/原包保存，不派生harness。
 
 本任务未创建var、缓存、服务、后台进程或实服产物。唯一临时拼接文件在 `/tmp/t857-delayed-code.txt`，最终内容均在提交内，不是必要证据。任务提交后停止；root验收集成后可安全清理任务树/临时分支，不存在仅存var的独有材料。
+
+## Root实际有限验收
+源3f02ca7b，actual01 observed_confirmed_finite_scope，无partial/错误。233源码/73raw/10HTTP根审；463单8D、84、8C，原8F→BC与53→8E→67，BD00MP6→26和源19清空，快照间隔93ms。464恢复/466重登口袋0 HP6/MP26、GP771112、全部其他资产与44保持；467正常退出。root停止自有91543/91542，五端口核空、lease released。未新SQL/Windows，不解决T747直接恢复回退；见t857-root-acceptance及actual01归档。

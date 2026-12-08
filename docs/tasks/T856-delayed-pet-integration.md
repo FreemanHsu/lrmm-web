@@ -7,3 +7,6 @@ root独占公共接线，基线7abed9c。T854纯模型、T855正常UI分别隔�
 旧count=10专项按已批准新56改为总66并继续显式核零delay10，原成功/双证断言不改。新增JS预期改用原T846归档SHA pin，避免生产与测试复制同一表。Chrome首轮旧历史无新角色cap导致角色使用按钮禁用，补合成cap后02通过；首次failed保留。
 
 T858有限独审无具体阻塞缺陷；两个owner替换切点probe已根复跑通过，14文件指纹及probe完整归档evidence/t856-delayed-pet-integration/independent-review。未决/真实保存/Windows边界保持。默认仍执行，不预标通过。
+
+## Root收束
+默认6619 Python/251.116秒及全部后续JS/地图exit0；群体昏迷未提供原包仅合成。新T857驱动8专项根复跑后实际代表通过，详其任务和t857-root-acceptance。T854/T855/T857均停止/干净/精确集成、完整bundle验证，三树/临时分支/附件已清理；见t856-milestone-cleanup。总目标仍未完成。
