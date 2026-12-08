@@ -26,14 +26,15 @@ function nativeSort(a,lo=0,hi=a.length-1){
  if(lo<j)nativeSort(a,lo,j);if(i<hi)nativeSort(a,i,hi);return a;
 }
 class Navigation {
- constructor(width,height,flags){this.width=width;this.height=height;this.baseFlags=Uint8Array.from(flags);this.flags=Uint8Array.from(flags)}
+ constructor(width,height,flags){this.width=width;this.height=height;this.baseFlags=Uint8Array.from(flags);this.flags=Uint8Array.from(flags);this.collisionRevision=0}
  replaceCollision(flags){
   if(!(flags instanceof Uint8Array)||flags.length!==this.width*this.height)throw Error('Invalid collision grid');
-  this.flags=Uint8Array.from(flags);this.collisionActive=true;
+  this.flags=Uint8Array.from(flags);this.collisionActive=true;this.collisionRevision++;
  }
- clearCollision(){this.collisionActive=false;this.flags=Uint8Array.from(this.baseFlags)}
+ clearCollision(){this.collisionActive=false;this.flags=Uint8Array.from(this.baseFlags);this.collisionRevision++}
  setNpcBlocks(centers){
   if(this.collisionActive)return;
+  this.collisionRevision++;
   this.flags.set(this.baseFlags);
   for(const [cx,cy] of centers){
    if(!Number.isInteger(cx)||!Number.isInteger(cy)||cx<0||cy<0||cx>=this.width||cy>=this.height)throw Error('Invalid NPC placement');
@@ -42,7 +43,7 @@ class Navigation {
  }
  id(p){return p.x*this.height+p.y}
  cell(i){return point(Math.floor(i/this.height),i%this.height)}
- walkable(p){return Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&p.x<this.width&&p.y<this.height&&!(this.flags[this.id(p)]&1)}
+ walkable(p,channel=0){return Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&p.x<this.width&&p.y<this.height&&!(this.flags[this.id(p)]&(1<<channel))}
  edge(a,b){const dx=b.x-a.x,dy=b.y-a.y;return Math.abs(dx)<=1&&Math.abs(dy)<=1&&(dx!==0||dy!==0)&&this.walkable(a)&&this.walkable(b)&&(!dx||!dy||(this.walkable(point(a.x+dx,a.y))&&this.walkable(point(a.x,a.y+dy))))}
  nativeStep(start,goal,channel=0){
   const free=p=>Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&p.x<this.width&&p.y<this.height&&!(this.flags[this.id(p)]&(1<<channel));
@@ -55,10 +56,10 @@ class Navigation {
   return null;
  }
  nativeDistance(start,goal,channel=0){let cell=start,total=0;while(!same(cell,goal)){const next=this.nativeStep(cell,goal,channel);if(!next)break;const a=gridToWorld(cell.x,cell.y),b=gridToWorld(next.x,next.y);total+=Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));cell=next}return total}
- findNative(start,goal){
-  if(!this.walkable(start)||!this.walkable(goal))return {status:'blocked',path:[],visited:0};
+ findNative(start,goal,channel=0){
+  if(!this.walkable(start,channel)||!this.walkable(goal,channel))return {status:'blocked',path:[],visited:0};
   const path=[{...start}];let current=start;
-  while(!same(current,goal)){const next=this.nativeStep(current,goal);if(!next)return {status:'stalled',path,visited:path.length*8};path.push(next);current=next}
+  while(!same(current,goal)){const next=this.nativeStep(current,goal,channel);if(!next)return {status:'stalled',path,visited:path.length*8};path.push(next);current=next}
   return {status:'ok',path,visited:(path.length-1)*8};
  }
  find(start,goal){
@@ -80,6 +81,41 @@ class Navigation {
   return {status:'unreachable',path:[],visited};
  }
 }
+// A plan is only an intent. It never advances actors or promises server arrival.
+const motionReference=a=>({...((a.segment&&a.route[0])||a.cell)});
+function planPartyMove(nav,player,pets,goal,{route='native',maxSteps=Infinity,maxNativeSteps=Infinity}={}){
+ const fail=status=>({status,path:[],actors:[],targets:[],requested:{...goal}});
+ const members=[player,...pets].slice().sort((a,b)=>a.serverSlot-b.serverSlot);
+ if(player.serverSlot!==0||members.some((a,i)=>!Number.isInteger(a.serverSlot)||a.serverSlot<0||a.serverSlot>3||i&&a.serverSlot===members[i-1].serverSlot||!Number.isSafeInteger(a.generation)||a.generation<0||a.serverSlot&&(![0,1].includes(a.variant)||a.generation===0)))return fail('invalid-party');
+ const start=motionReference(player),full=route==='astar'?nav.find(start,goal):nav.findNative(start,goal);
+ if(!['ok','stalled'].includes(full.status))return fail(full.status);
+ for(let i=Math.min(full.path.length-1,maxSteps);i>0||i===0&&same(start,goal);i--){
+  const target=full.path[i],owner=nav.findNative(start,target);
+  if(owner.status!=='ok'||owner.path.length-1>maxNativeSteps)continue;
+  const prior=[...player.history].reverse().concat(owner.path.slice(0,-1)).reverse();
+  const actors=[],targets=[];let reachable=true;
+  for(const a of members){
+   const from=motionReference(a),to=a.serverSlot?(a.variant===1?from:prior[Math.min(a.serverSlot-1,prior.length-1)]):target;
+   targets.push([to.x,to.y]);
+   if(a.serverSlot&&a.variant===1)continue;
+   if(nav.findNative(from,to,a.serverSlot?1:0).status!=='ok'){reachable=false;break}
+   actors.push({slot:a.serverSlot,generation:a.generation,target:[to.x,to.y]});
+  }
+  if(reachable)return {status:'ok',path:owner.path,actors,targets,requested:{...goal},target:{...target},shortened:!same(target,goal),remaining:full.path.length-1-i,routeStatus:full.status};
+ }
+ return fail('party-blocked');
+}
+// Compare with the ORIGINAL intent, never the target overwritten by a stop packet.
+function partyMoveProgress(plan,actors){
+ if(plan.status!=='ok'||!plan.actors.length)return 'invalidated';
+ for(const expected of plan.actors){
+  const matching=actors.filter(a=>a.serverSlot===expected.slot);
+  if(matching.length!==1||matching[0].generation!==expected.generation)return 'invalidated';
+ }
+ const members=plan.actors.map(p=>actors.find(a=>a.serverSlot===p.slot));
+ if(members.some(a=>a.action||a.route.length||a.segment))return 'moving';
+ return members.every((a,i)=>a.cell.x===plan.actors[i].target[0]&&a.cell.y===plan.actors[i].target[1])?'reached':'stalled';
+}
 // 0x4507a0: integer major-axis steps, one segment per 25 ms logic tick.
 // Current online capture: +AC=5, +E1=5; pets adopt 5 on follow update.
 function actor(cell,budget){return {cell:{...cell},pos:gridToWorld(cell.x,cell.y),route:[],budget,storedBudget:budget,target:{...cell},deadline:0,direction:0,elapsed:0,action:0,walked:0,error:0,carry:0,segment:null,history:[{...cell},{...cell},{...cell}]}}
@@ -97,18 +133,18 @@ class Simulation {
   this.serverClock=null;this.clockShift=0;this.catchupEnabled=true;this.catchupEvents=[];
  }
  setBudget(budget){if(!Number.isInteger(budget)||budget<1||budget>32)throw Error('Budget must be an integer from 1 to 32');for(const a of [this.player,...this.pets]){a.budget=a.storedBudget=budget;a.carry=0}for(const u of this.updates)u.budget=budget}
- find(start,target){return this.planner==='native'?this.nav.findNative(start,target):this.nav.find(start,target)}
+ find(start,target,channel=0){return this.planner==='native'?this.nav.findNative(start,target,channel):this.nav.find(start,target)}
  plan(a,target){
   // Finish the current edge before changing route: no snapping or obstacle-crossing shortcuts.
   const start=a.segment?a.route[0]:a.cell;
-  const result=this.find(start,target);
+  const result=this.find(start,target,a===this.player?0:1);
   if(result.status==='ok'||result.status==='stalled'){a.route=(a.segment?[start]:[]).concat(result.path.slice(1));a.target={...target}}
   return result;
  }
  collisionChanged(){
   // Replan only already-authoritative targets; never create another request.
   for(const a of [this.player,...this.pets]){
-   const edge=a.segment,start=edge||a.cell,result=this.find(start,a.target);
+   const edge=a.segment,start=edge||a.cell,result=this.find(start,a.target,a===this.player?0:1);
    a.route=(edge?[edge]:[]).concat(['ok','stalled'].includes(result.status)?result.path.slice(1):[]);
    if(!a.route.length){a.action=0;a.carry=0}
   }
@@ -201,6 +237,6 @@ class Simulation {
   while(this.accumulator>=25){this.accumulator-=25;this.time+=25;this.flushUpdates();this.move(this.player);for(const pet of this.pets)this.move(pet)}
  }
 }
-const api={gridToWorld,worldToGrid,Navigation,Simulation,distance,same,objectOpacity,catchupBudget};
+const api={gridToWorld,worldToGrid,Navigation,Simulation,distance,same,objectOpacity,catchupBudget,planPartyMove,partyMoveProgress};
 if(typeof module!=='undefined')module.exports=api;else root.WorldNavigation=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -24,6 +24,7 @@ window.MapObjectRenderer.validateWorld(data);
 let [ground,objects,character,pet]=await Promise.all([data.ground_atlas,data.objects_atlas,clips.character.atlas,clips.pet.atlas].map(load));
 let sim,camera,followCamera=true,paused=false,hover=null,marker=null,last=null,accumulator=0,frames=0,fps=0,fpsStart=0;
 let dragging=null,drawOrder=[],fadedObjects=[],replay=null,liveMode=false,live=null,liveWorld=null,travelGeneration=0,remoteActors=new Map();
+let activePartyMove=null;
 // Offline comparison points only; live entry always uses server updates.
 const comparisonScenes={'original-start':[70,104],'tree-back':[57,107],'tree-front':[54,110]};
 const sceneKey=new URLSearchParams(location.search).get('scene');
@@ -224,19 +225,20 @@ async function travelToTeleporter(coast=false){
   requireRewardIdle();
   if(token!==travelGeneration||!live.ready||live.epoch!==epoch)throw Error('步行已停止');
   if(live.pending.size||[sim.player,...sim.pets].some(a=>a.action||a.route.length))throw Error('请等待当前移动结束');
-  const path=nav.find(sim.player.cell,goal);if(path.status!=='ok')throw Error('无法规划到传送点的通行路线');
-  if(path.path.length<=1)break;
+  if(N.same(sim.player.cell,goal))break;
   const position=JSON.stringify(sim.player.cell);repeated=position===previous?repeated+1:0;previous=position;if(repeated>=3)throw Error('服务器连续阻止前进，自动步行已停止');
-  let target=path.path[1];
-  for(let i=Math.min(8,path.path.length-1);i>=1;i--){const r=nav.findNative(sim.player.cell,path.path[i]);if(r.status==='ok'&&r.path.length<=10){target=path.path[i];break}}
-  command(target);el('travel-status').textContent=coast?'正在步行到象牙海岸出口；点击地图可取消。':'正在步行到瞬移能手；点击地图可取消。';
+  const plan=command(goal,{route:'astar',maxSteps:8,maxNativeSteps:9}),movement=activePartyMove;
+  if(plan.status!=='ok')throw Error('整队无法安全前进，自动步行已停止');
+  el('travel-status').textContent=coast?'正在步行到象牙海岸出口；点击地图可取消。':'正在步行到瞬移能手；点击地图可取消。';
   const end=performance.now()+15000;
   while(true){
    await new Promise(r=>setTimeout(r,100));
    requireRewardIdle();
    if(coast&&live.epoch!==epoch){el('travel-status').textContent='已触发步行出口，等待新地图同步。';return}
    if(token!==travelGeneration||!live.ready||live.epoch!==epoch)throw Error('连接或地图已变化，自动步行停止');
-   if(!live.pending.size&&sim.player.cell.x===target.x&&sim.player.cell.y===target.y&&[sim.player,...sim.pets].every(a=>!a.action&&!a.route.length))break;
+   const progress=moveProgress(movement);
+   if(progress==='reached')break;
+   if(['stalled','invalidated','rejected'].includes(progress))throw Error('整队未到本段目标或状态已变化，自动步行停止');
    if(performance.now()>end)throw Error('等待移动结束超时，自动步行停止');
   }
  }
@@ -262,6 +264,7 @@ function actorDraw(a,name,image){if(name==='character'&&liveWorld){const baseAct
  }const action=name==='character'&&liveWorld?window.gameplay?.action(`3:${liveWorld.player.entity_id}`,a.action):a.action;const clip=clips[name].clips.find(c=>c.action===action&&c.direction===a.direction);let t=a.elapsed%clip.duration_ms,frame=clip.steps.at(-1);for(const s of clip.steps){if(t<s.ms){frame=s;break}t-=s.ms}const x=a.pos.x-camera.x,y=a.pos.y-camera.y;ctx.drawImage(image,frame.tile%10*160,Math.floor(frame.tile/10)*160,160,160,Math.round(x-80),Math.round(y-120),160,160);if(el('anchors').checked)anchor(a.pos,name==='character'?'角色':'宠物','#e7d6a0');}
 function anchor(o,label,color){const x=o.x-camera.x,y=o.y-camera.y;ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-10,y);ctx.lineTo(x+10,y);ctx.moveTo(x,y-5);ctx.lineTo(x,y+5);ctx.stroke();ctx.fillStyle=color;ctx.font='11px system-ui';ctx.fillText(label,x+7,y+12)}
 function render(){
+ reportMoveProgress();
  retainPetHeal();
  window.minimapUI?.paint({data,ground,liveMode,ready:live?.ready,epoch:live?.epoch,generation:live?.generation,world:liveWorld,player:sim?.player});
  if(followCamera){camera.x=sim.player.pos.x-canvas.width/2;camera.y=sim.player.pos.y-canvas.height/2}
@@ -303,7 +306,48 @@ function render(){
  if(liveMode&&live.ready&&live.metrics.length){const m=live.metrics.at(-1),c=sim.catchupEvents.at(-1);networkStatus(`请求→角色确认 ${m.rtt_ms.toFixed(1)} ms · 待确认 ${live.pending.size} · ${c?'追赶预算 '+c.budget+' / 基础 '+c.base+'，迟到 '+c.lateMs+' ms':'尚未触发追赶'}`)}
  el('performance').textContent=`${fps} FPS · 画面对象 ${layers.flat().length} / ${data.objects.length}${liveWorld?' · 已同步周边实体 '+Object.keys(liveWorld.entities).length+' · 会话第 '+live.epoch+' 代':''} · 剩余 ${sim.player.route.length} 格 · 主轴 ${sim.player.budget*40} px/s · 待应用更新 ${sim.updates.length}`;
 }
-function command(cell){
+function planMove(cell,options={}){
+ const members=[sim.player,...sim.pets],slots=live.slots;
+ if(!Array.isArray(slots)||slots.length!==members.length||slots.some(slot=>members.filter(a=>a.serverSlot===slot).length!==1))return {status:'invalid-party',path:[]};
+ const pets=sim.pets.map(a=>({...a,variant:live.ownerRevision===null?0:live.ownerPets[`0:${a.serverSlot-1}`]?.variant}));
+ if(live.ownerRevision!==null&&pets.some(a=>live.ownerPets[`0:${a.serverSlot-1}`]?.generation!==a.generation||live.motion.get(a.serverSlot)?.generation!==a.generation))return {status:'invalid-party',path:[]};
+ const plan=N.planPartyMove(nav,sim.player,pets,cell,options);
+ // LiveConnection consumes all motion slots (including omitted variant1).
+ if(plan.status==='ok'){
+  const ordered=[...slots].sort((a,b)=>a-b),targets=plan.targets;
+  plan.targets=slots.map(slot=>targets[ordered.indexOf(slot)]);
+  plan.actors=slots.flatMap(slot=>plan.actors.filter(a=>a.slot===slot));
+ }
+ return plan;
+}
+function trackPartyMove(plan){
+ const epoch=live.epoch,generation=live.generation,world=liveWorld,simulation=sim,navigation=nav,flags=nav.flags,collisionRevision=nav.collisionRevision,collision=live.collision?.current,token=travelGeneration;
+ const members=[sim.player,...sim.pets].map(a=>({actor:a,slot:a.serverSlot,generation:a.generation,variant:a.serverSlot?live.ownerPets[`0:${a.serverSlot-1}`]?.variant:null}));
+ const move={plan,sent:false,error:false,reported:false,revisions:new Map(plan.actors.map(a=>[a.slot,live.motion.get(a.slot)?.motion_revision??0]))};
+ move.current=()=>activePartyMove===move&&live.ready&&live.epoch===epoch&&live.generation===generation&&liveWorld===world&&sim===simulation&&nav===navigation&&nav.flags===flags&&nav.collisionRevision===collisionRevision&&live.collision?.current===collision&&travelGeneration===token&&members.length===sim.pets.length+1&&members.every(m=>[sim.player,...sim.pets].includes(m.actor)&&m.actor.serverSlot===m.slot&&m.actor.generation===m.generation&&(!m.slot||live.ownerPets[`0:${m.slot-1}`]?.variant===m.variant));
+ return move;
+}
+function moveProgress(move=activePartyMove){
+ if(!move||!move.current())return 'invalidated';
+ if(move.error)return 'rejected';
+ for(const a of move.plan.actors){
+  const u=live.motion.get(a.slot);
+  if(u&&u.generation===a.generation&&u.motion_revision>move.revisions.get(a.slot)&&u.cell[0]===u.target[0]&&u.cell[1]===u.target[1]&&(u.target[0]!==a.target[0]||u.target[1]!==a.target[1]))return 'stalled';
+ }
+ if(!move.sent||live.pending.size)return 'pending';
+ return N.partyMoveProgress(move.plan,[sim.player,...sim.pets]);
+}
+function moveSegmentMessage(plan){return plan.shortened?`本次仅走到整队安全下一段 (${plan.target.x}, ${plan.target.y})；尚未到达所点目标 (${plan.requested.x}, ${plan.requested.y})，请再次点击继续。`:''}
+function reportMoveProgress(){
+ if(!activePartyMove||activePartyMove.reported)return;
+ const progress=moveProgress();
+ if(['pending','moving'].includes(progress))return;
+ activePartyMove.reported=true;
+ if(progress==='stalled')el('status').textContent='整队已停步但未到本段目标，请重新选择路线。';
+ else if(progress==='invalidated')el('status').textContent='移动计划已取消或地图、队伍状态已变化，请重新选择路线。';
+ else if(progress==='reached')el('status').textContent='本段整队移动已结束（位置以服务器为准）。'+moveSegmentMessage(activePartyMove.plan);
+}
+function command(cell,options={}){
  if(liveMode){
   if(window.starterRewardUI?.busy){el('status').textContent='请先取消奖励预览或等待奖励状态同步';return {status:'pending',path:[]}}
   if((window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.fireballUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy)){el('status').textContent='请先结束当前角色或技能操作';return {status:'pending',path:[]}}
@@ -314,13 +358,11 @@ function command(cell){
   if(liveWorld?.skill_operation?.status==='pending'){el('status').textContent='请等待技能结果同步';return {status:'pending',path:[]}}
   if(!live.ready){el('status').textContent='连接未就绪，等待重新入图';return {status:'offline',path:[]}}
   if(live.collision?.status!=='active'&&data.region_metadata!==undefined){el('status').textContent='地图通行状态尚未同步，请同步当前连接';return {status:'unsynced',path:[]}}
-  const p=sim.player,start=p.segment?p.route[0]:p.cell,r=sim.find(start,cell);
-  if(r.status==='blocked'||r.status==='unreachable'){el('status').textContent='该目标不可通行';return r}
-  const prior=[...p.history].reverse().concat(r.path.slice(0,-1)).reverse(),targets=[cell,...sim.pets.map(a=>prior[Math.min(a.serverSlot-1,prior.length-1)])];
-  marker={...cell,valid:r.status==='ok'};
-  const epoch=live.epoch,generation=live.generation,world=liveWorld;
-  const current=()=>live.epoch===epoch&&live.generation===generation&&liveWorld===world;
-  live.move(targets.map(p=>[p.x,p.y])).then(()=>{if(current())el('status').textContent='移动请求已发送，等待真实服务器确认'}).catch(e=>{if(current())el('status').textContent=e.message});return r;
+  const r=planMove(cell,options);
+  if(r.status!=='ok'){el('status').textContent='该目标暂无整队可达的安全下一段，请重新选择路线。';return r}
+  marker={...r.target,valid:true};
+  const movement=trackPartyMove(r);activePartyMove=movement;
+  live.move(r.targets).then(()=>{movement.sent=true;if(movement.current())el('status').textContent='移动请求已发送，等待真实服务器确认。'+moveSegmentMessage(r)}).catch(e=>{movement.error=true;if(movement.current())el('status').textContent=e.message});return r;
  }
  if(replay)sim.updates=[];replay=null;const r=sim.command(cell);marker={...cell,valid:r.status==='ok'};el('status').textContent=r.status==='ok'?`已请求 ${r.path.length-1} 段路线 · ${sim.planner==='native'?'原版逐格选路':'A* 对照'} · 宠物更新偏移 ${sim.petDelay} ms（模拟）`:r.status==='stalled'?`原版选路在 ${r.path.length-1} 格后停止，无法继续接近目标。`:r.status==='blocked'?'该格子不可通行，保留当前路线。':'目标与当前位置不连通，保留当前路线。';return r}
 async function playReplay(index){
@@ -344,7 +386,7 @@ canvas.addEventListener('pointercancel',()=>{dragging=null});canvas.addEventList
 el('reset').onclick=()=>reset();el('pause').onclick=()=>{paused=!paused;accumulator=0;el('pause').textContent=paused?'继续':'暂停'};el('center').onclick=()=>{followCamera=true};
 document.addEventListener('visibilitychange',()=>{last=null;accumulator=0});
 // Readable test interface: the exact simulation and draw ordering used on screen.
-window.worldPreview={get live(){return live},get liveMode(){return liveMode},get liveWorld(){return liveWorld},get remoteActors(){return remoteActors},playReplay,get replay(){return replay},get data(){return data},get sim(){return sim},get nav(){return nav},switchMap,get camera(){return camera},get drawOrder(){return drawOrder},get fadedObjects(){return fadedObjects},command,render,setPaused(v){paused=v;accumulator=0;el('pause').textContent=v?'继续':'暂停'},advance(ms){for(let t=0;t<ms;t+=25)sim.tick(Math.min(25,ms-t));render()},screen(cell){const w=N.gridToWorld(cell.x,cell.y);return {x:w.x-camera.x,y:w.y-camera.y}}};
+window.worldPreview={get live(){return live},get liveMode(){return liveMode},get liveWorld(){return liveWorld},get remoteActors(){return remoteActors},playReplay,get replay(){return replay},get data(){return data},get sim(){return sim},get nav(){return nav},switchMap,get camera(){return camera},get drawOrder(){return drawOrder},get fadedObjects(){return fadedObjects},planMove,moveProgress,command,render,setPaused(v){paused=v;accumulator=0;el('pause').textContent=v?'继续':'暂停'},advance(ms){for(let t=0;t<ms;t+=25)sim.tick(Math.min(25,ms-t));render()},screen(cell){const w=N.gridToWorld(cell.x,cell.y);return {x:w.x-camera.x,y:w.y-camera.y}}};
 window.chatUI=new window.ChatUI({document,getContext:()=>({epoch:live.epoch,generation:live.generation,world:liveWorld,ready:live.ready,phase:characterSelectionPhase}),onSend:body=>live.post('/api/chat/whisper',body)});
 window.minimapUI=new window.MinimapUI({document,navigation:N});
 window.npcUI=new window.NpcUI(window.worldPreview);
