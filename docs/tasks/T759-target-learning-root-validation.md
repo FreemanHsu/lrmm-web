@@ -16,3 +16,5 @@ actual01已实际完成：1b85086，自有slot2 1707120702 fresh378为057/[103,1
 接续一次所选只读存档：固定拥有者uid1/slot2/BINARY角色名绑定，只查GP/SP和完整u_HeroSkill有界31行+重复计数，root专用；复用owned_console_query，无游戏/写库/全表/账号猜测。工具check_learning_result_save.py要求真实passed+normaloffline+唯一recovered。尚未执行，不先宣称保存通过。
 
 root最终复核：独立原字节49=[4,0,0]/[8,0,0]、BE两精确余额、46均SP3、12原A7、212source逐Git/缓存hash、全部非目标资产及44、唯一两学习/18HTTP200、恢复仅64/69通过。原完整报告/75包/五图归档t759-learning-actual01；实际网页火球确认图肉眼已核。audit.py可复现检查，根摘要t759-root-verification-01。所选只读5784609单SELECT五行与期望全等，console_logged_out=true，source稳定；归档t759-selected-save-01。无新增实服消费或第二登录。正常学习有限验收；全部欠项保留，不代表可施放低级。
+
+本次里程碑清理完成：T758树/临时分支/附件已移除；原30f10b9与集成be65119 exact patch，唯一分支提交清单完整、无未提交及独有var、完整bundle验证。main/主集成保留；通用cleanup_accepted_tasks先只读核验再execute，报告t759-milestone-cleanup.json。
