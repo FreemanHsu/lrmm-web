@@ -1,0 +1,32 @@
+{
+  "status": "verified_selected_synthesis_saved_fields",
+  "source_commit": "4e724d74bbeb40b3ba0fdd8044a48d218ce576d9",
+  "report_sha256": "b2a5f0700ccc6b6e0c234d48d008862f217ca11ad513f36e5e14f8c1c65d6e43",
+  "source_digest": "c1d97d06a2265ad367f19bc63416bb40d850c702fee785127abb9b3a84ec182b",
+  "source_files_verified": 85,
+  "queries_verified": 6,
+  "console_sessions": 1,
+  "console_logged_out": true,
+  "normal_offline_epoch": 313,
+  "gold": 2825212,
+  "pocket_items": 12,
+  "pocket_pets": 6,
+  "selected_fields_match": true,
+  "gold_sql_verified": true,
+  "inventory_sql_verified": true,
+  "pets_sql_verified": true,
+  "techniques_reentry_verified": true,
+  "techniques_sql_verified": false,
+  "old_conflict_not_upgraded": true,
+  "limits": [
+    "Dedicated owner1/slot2/type0/1707120702/serial7716523971272904706 only; identity before/after.",
+    "Six fixed SELECTs; hero gold, all12 item slots and six pets0/2/3/4/5/6; overflow rows cause refusal.",
+    "Uses established T643/T247 mappings including mixnum, empty open capacity and three equipment durations.",
+    "Techniques verified by actual44 reentry only; SQL technique mapping unavailable and not guessed.",
+    "Original T668 failed/conflict stays historical; this is neither a new A0 nor a repaired confirmation.",
+    "Owner cumulative XP, unmapped base/derived pet stats, pet timer units and unselected save fields not compared.",
+    "No prior SQL image, serial continuity, permanent wire identity, atomic snapshot, full save or crash durability claim.",
+    "One fresh console/zero retries; incomplete frame/unknown logout/source drift stays provisional.",
+    "Stopped gateway/lease are root attestations; root verifies exclusivity. No game/API/browser action."
+  ]
+}

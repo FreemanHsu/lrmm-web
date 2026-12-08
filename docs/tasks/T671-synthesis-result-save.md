@@ -46,3 +46,7 @@ T671 lease要求owner=root/status=active/character/slot/serial/source_commit/liv
 离线专项结果：`PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests/unit -p test_synthesis_result_save.py -v`，8项/0.630s通过；覆盖全部选定值逐一变异、六宠/十二槽基数与溢出、精确u64、容量1与mixnum、metadata先行、完整资产保护、缺entry/经济raw、proof/lease、未知logout/最终源漂移零重试、preflight无凭据/registry/网络/输出。`--help`及`--print-source-digest`离线通过。初次测试加载因unit/browser同名模块碰撞，改用明确文件路径加载；临时路径经resolve避免macOS临时目录软链接，均为测试环境修正。
 
 root随后提供真实T670 actual01，本任务只读主库原归档，不复制9MB报告：report SHA`17a2203ade4617578e355aa3248141a12671f456770a61ee061ba2ff146cdd57`，proof SHA`bf6cf30d3d369d26a6310073b222599d31af34aad4f73289192d079773b0b22c`，冻结源码`615063ed14aa072cee2a98f16ca0405e4626cd1d`。用本纯snapshot、原entry_raw/offline及proof字段校验，实际311/312两entry、六宠全资产/44、offline313/retry2/closed312吻合。此检查不执行CLI preflight/lease、registry、console或SQL；它只确认适配器可处理真实最新形状，真实SQL仍由root独占执行。
+
+## root 实际验收
+
+原6e8abf6→4e724d7顺序集成，root8专项0.652s通过；T672独立8专项0.628s通过并只读复核实际输入/所有SQL边界。冻结4e724d7/c1d97d06a2265ad367f19bc63416bb40d850c702fee785127abb9b3a84ec182b，源85文件；网关与四转发端口停止后，root唯一console六固定SELECT全部完成、正常退出、零重试。重新核数字frames、metadata、每字段comparison、所有输入和源SHA及registry守卫，12槽金币2825212/六宠选定映射完整一致。evidence/t671-synthesis-save-01.json及t671-root-verification-01.json；lease released，offline313不变。技巧SQL恒false，其余未验证边界保留。下一玩法不依赖重复SQL；下一资产变化后按实际目标选择必要核对。

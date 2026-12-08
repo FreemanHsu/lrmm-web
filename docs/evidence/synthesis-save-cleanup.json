@@ -1,0 +1,21 @@
+{
+  "status": "removed_accepted_synthesis_save_checkout",
+  "scope": "Bounded actual six SELECTs verify selected saved gold, twelve inventory slots and six pets. Technique SQL, full save and crash durability remain unverified.",
+  "tasks": [
+    {
+      "task": "t671",
+      "tree": "/Users/jun/.codex/worktrees/t671/lrmm-web",
+      "branch": "codex/t671-synthesis-save",
+      "head": "6e8abf663ac88d6ef1a252765d975ea25f369277",
+      "original": "6e8abf6",
+      "integrated": "4e724d7",
+      "binary_patch_sha256": "ec04bdf211529fb9eea23335ab64aa839616bca6d7b6ba0661266c417538d4a5",
+      "artifacts": {},
+      "worktree_removed": true,
+      "branch_removed": true,
+      "bundle": "var/milestone-archives/t671/accepted-task-branch.bundle",
+      "bundle_sha256": "7a2fd80f8fe664523ff38d193dfed9d9f09d7bea347a2c3574e5b76e84743bb4",
+      "bundle_verified": true
+    }
+  ]
+}

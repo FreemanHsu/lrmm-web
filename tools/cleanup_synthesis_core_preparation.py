@@ -8,9 +8,11 @@ from cleanup_quest2_milestone import ROOT, git, sha
 PAIRS = {'t657': ('dbce200', '643aadc'), 't659': ('74d3a31', '162265a')}
 
 
-def main(execute=False, browser=False, core=False, core_return=False, synthesis_result=False):
+def main(execute=False, browser=False, core=False, core_return=False, synthesis_result=False, synthesis_save=False):
     assert git('branch', '--show-current').strip() == b'codex/1707-complete-client'
-    if synthesis_result:
+    if synthesis_save:
+        assert json.loads((ROOT/'docs/evidence/t671-root-verification-01.json').read_text())['status']=='verified_selected_synthesis_saved_fields'
+    elif synthesis_result:
         assert json.loads((ROOT/'docs/evidence/t670-root-verification-01.json').read_text())['status']=='verified_synthesis_result_display_and_recovery'
         assert json.loads((ROOT/'docs/evidence/t668-root-verification-01.json').read_text())['actual_success'] is True
     elif core_return:
@@ -33,6 +35,9 @@ def main(execute=False, browser=False, core=False, core_return=False, synthesis_
     if synthesis_result:
         result['scope']='Actual single synthesis economic success, corrected empty equipment capacity and normal result display/recovery accepted. Original failed report preserved; direct confirmed UI and random failure remain incomplete.'
         pairs={'t668':('1b550a4','dfdb355')}
+    if synthesis_save:
+        result['scope']='Bounded actual six SELECTs verify selected saved gold, twelve inventory slots and six pets. Technique SQL, full save and crash durability remain unverified.'
+        pairs={'t671':('6e8abf6','4e724d7')}
     for task, (original, integrated) in pairs.items():
         tree = Path('/Users/jun/.codex/worktrees')/task/'lrmm-web'
         branch = git('branch', '--show-current', cwd=tree).decode().strip()
@@ -50,7 +55,7 @@ def main(execute=False, browser=False, core=False, core_return=False, synthesis_
             artifacts={name:sha((tree/name).read_bytes()) for name in ignored},
             worktree_removed=False, branch_removed=False))
     if execute:
-        path = ROOT/'docs/evidence'/('synthesis-result-cleanup.json' if synthesis_result else 'synthesis-core-return-cleanup.json' if core_return else 'synthesis-natural-core-cleanup.json' if core else 'synthesis-execution-browser-cleanup.json' if browser else 'synthesis-core-preparation-cleanup.json')
+        path = ROOT/'docs/evidence'/('synthesis-save-cleanup.json' if synthesis_save else 'synthesis-result-cleanup.json' if synthesis_result else 'synthesis-core-return-cleanup.json' if core_return else 'synthesis-natural-core-cleanup.json' if core else 'synthesis-execution-browser-cleanup.json' if browser else 'synthesis-core-preparation-cleanup.json')
         assert not path.exists()
         def save(): path.write_text(json.dumps(result, indent=2)+'\n')
         for row in result['tasks']:
@@ -79,10 +84,10 @@ def main(execute=False, browser=False, core=False, core_return=False, synthesis_
             git('worktree', 'remove', str(tree)); row['worktree_removed'] = True; save()
             assert git('rev-parse', row['branch']).decode().strip() == row['head']
             git('branch', '-D', row['branch']); row['branch_removed'] = True; save()
-        result['status'] = 'removed_accepted_synthesis_result_checkout' if synthesis_result else 'removed_accepted_core_return_checkout' if core_return else 'removed_accepted_natural_core_checkout' if core else 'removed_accepted_synthesis_browser_checkout' if browser else 'removed_two_accepted_core_preparation_checkouts'; save()
+        result['status'] = 'removed_accepted_synthesis_save_checkout' if synthesis_save else 'removed_accepted_synthesis_result_checkout' if synthesis_result else 'removed_accepted_core_return_checkout' if core_return else 'removed_accepted_natural_core_checkout' if core else 'removed_accepted_synthesis_browser_checkout' if browser else 'removed_two_accepted_core_preparation_checkouts'; save()
     print(json.dumps(dict(status=result['status'], tasks=[r['task'] for r in result['tasks']])))
 
 
 if __name__ == '__main__':
-    assert sys.argv[1:] in ([], ['--execute'], ['--browser'], ['--browser', '--execute'],['--core'],['--core','--execute'],['--return'],['--return','--execute'],['--result'],['--result','--execute'])
-    main('--execute' in sys.argv[1:], '--browser' in sys.argv[1:], '--core' in sys.argv[1:], '--return' in sys.argv[1:], '--result' in sys.argv[1:])
+    assert sys.argv[1:] in ([], ['--execute'], ['--browser'], ['--browser', '--execute'],['--core'],['--core','--execute'],['--return'],['--return','--execute'],['--result'],['--result','--execute'],['--save'],['--save','--execute'])
+    main('--execute' in sys.argv[1:], '--browser' in sys.argv[1:], '--core' in sys.argv[1:], '--return' in sys.argv[1:], '--result' in sys.argv[1:], '--save' in sys.argv[1:])
