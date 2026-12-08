@@ -148,3 +148,5 @@ LRMM_CLIENT_ROOT=/path/to/original-client .venv/bin/python -B -m unittest discov
 回避术（固定1级自用）原表现缓存可独立重建：`python3 -B tools/build_evasion_assets.py --client-root /path/to/original-client --output-dir web/evasion`。总构建也包含此项；原稀疏RGB565写入和0088.wav由源指纹校验，不改原文件。功能/实服验收状态仍以docs/FEATURES.md与CURRENT.md为准。
 
 宠物仓库补充验证：普通宠取回在实际67单证后断线，经唯一自动重入恢复完整六口袋/空仓库；旧收据保留未确认。T539/T540及取回后真实只读T541验证所选存档与六只永久编号连续性，见 [当前进展](docs/CURRENT.md)。这不覆盖所有宠物机制或完整客户端。
+
+角色死亡后，正常页面会显示“角色复活”。选择返回复活点后可确认或取消；确认后等待服务器重新入图，不会自动重复回城请求。当前已实测15级普通地图回城、恢复移动与正常重登，特殊模式及高等级经验代价见功能矩阵。

@@ -706,10 +706,16 @@ T755接线追加：原skills_state同epoch/id事件在世界reduce后发布fireb
 
 T758/T759学习入口：在既有NPC267候选中追加4路径(1,53,74,85,121)、8路径(1,53,73,89,121)；201仍仅学习API，不进入普通菜单许可。T757当前部署group0/GP30000、6000/SP0，原函数与原菜单证据复用，原MYD命名学习字段未解不声称静态全等。provider独立显式许可表与T703/T757两个报告hash，扩候选不能自动授权。仍原46/BE/49/A7齐证及共享锁/历史恢复，学习0级不开放98；实际新样本T759只覆盖学习/完成后恢复/所选保存。
 
-## T762/T763 角色死亡回城公共契约（实施中，非实服验收）
+## T762/T763 角色死亡回城公共契约（普通15级回城已有限实服验收）
 
 依据T761原1707：own6E/status1确认死亡；普通手动请求仅C0，无30秒人为门禁、GP/物品扣费。经验损失在死亡时发生。现服务器B0→同一GameClient所属完整新66/69入图可以确认回城，同地图也合法；断线新登录会自行复活，只核当前状态，旧C0必须保留unconfirmed。特殊101/102自动分支/原地复活另列欠项。
 
 `POST /api/player/revive`严格意图 `{epoch,request_id,death_revision}`；session快照顶层hero_revival / SSE `hero_revival`的state载荷，状态 `{eligible,death_revision,operation}`。death_revision由网关当前own6E死亡边沿递增，不能把HP0或其他玩家死亡当作确认；eligible仅当前完整在线死亡状态。operation固定 `{kind:'hero_revive',request_id,epoch,character,status,from,to}`，from=`{map,entity,cell}`，to=null或`{epoch,map,cell,hp,max_hp,mp,max_mp}`；status pending/transitioning/confirmed/unconfirmed，旧会话同角色可附prior_session:true，跨角色不显示。HTTP返回operation；发送前锁内保留请求、防重，guard内再次校验死亡revision/client/world/zone；无任何自动C0重发。超时/发送不明确/断线标unconfirmed并按现有恢复机制同步，不能恢复后补记confirmed。正常B0交接允许换zone但不得换GameClient；B1本身、单66、旧6E0、HP变化不作成功。仅在完整新入图且存活HP/MP满、角色同名后确认。生命周期/超时回调须对象身份隔离。
 
 前端新HeroRevivalUI(view)独立模块；view.live与view.liveWorld沿用现入口，sync(state,stream)、event(event,stream)、clear()、busy；root负责index/world-player接线。正常面板包含死亡说明、预览/确认/取消和未明同步提示。预览取消零请求；确认仅一次；不乐观改HP/位置、不阻止正常退出，不显示假倒计时或自动复活。epoch/stream/id隔离旧事件和迟HTTP；恢复新快照展示当前生命并明确上次未确认。
+
+## T767/T768 低级火球资源与播放契约（待实施）
+
+依据T766原始映射与evidence/t766-fireball-level-source.json，后端技能/权威MP及伤害接口保持既有行为。新增固定资源包window.LRMM_LOW_FIREBALL_ASSETS：schema_version1、profile=`fireball8-levels1to4-original-v1`、tick_ms25、pixel_fields=[x,y,keep,rgb555]、source_sha256、resources、families、sounds、metadata。resources按ef002/ef011/ef010键，值含frames（每帧x,y,width,height,pixels，与既有高等级格式相同）、actions（按十进制action键，值{steps:[{frame,flags,visible,events}]}）、metadata；全部33帧保留。families按'1-2'/'3-4'键，值{levels,scripts,speed,slots}，speed15，slots逐项严格{slot,trigger,resource,action,attach,pass,ticks_per_step,motion,posture,offset,sound}，offset=[0,y_offset]，其余T766矩阵原值。sounds按'85'/'86'/'87'键，值{id,file,sha256,sample_rate,sample_frames,channels,sample_width,trigger:'effect_creation'}，允许86 mono。root独占共享web/fireball-low生成；代理只新var/t767-build。输出low-fireball-assets.js、0085/86/87.wav、manifest.json。
+
+新LowFireballPresentation(pack,{now,audioFactory,baseUrl='fireball-low/'})独立模块，root接入，保留已验5级组件。reset/observe/step25ms/drawCasterAfterBody/drawTargetAfterBody/retainActors/casterPose/cancelPose/targetPose/cancelTargetPose/setSoundEnabled/setVolume/destroy按T766建议；context沿{world,epoch,generation}，binding沿现fireballBinding另加caster真实actor、mapWidth/mapHeight。整数脚点由binding.actor.pos/caster.pos读取（非整数拒绝且记录限制，不私自插值）；step25ms每次表示一个真实逻辑阶段，render不可推进/建后继，暂停不回填。exact confirmed技能8/level1..4/同代目标/原receipt/去重门禁；snapshot历史不播。保留逐槽实例与完成归零/下一owner阶段删除，飞行原整数轴误差、同格到达、目标实时脚点、声音逐槽一次。caster采用已证type0 action3节奏；目标action4完整clip未具备，targetPose返回null并明确保留欠项，不套高等级action2。网络和状态不由渲染改变。
