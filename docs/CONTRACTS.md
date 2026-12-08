@@ -620,3 +620,7 @@ Standalone provider已启用该subset、capabilities execute=true/read_only=fals
 
 ### T664 入图出战屏障修复
 同连接地图交接时manager选角列表可能早于召回/召唤。69必需出战槽从当前owner lifecycle的新67快照得出，要求各motion generation与记录一致；owner context、entry generation、全量section和snapshot complete在socket写guard内再次检查。零出战合法，不等待历史槽。真实actual01七宠全口袋059暴露此问题；原失败与成功的复活/召回证据分别保留，不补写69或冒称返程完成。
+
+
+### T668 实际合成结果与开放装备容量
+T273已确认record101是开放装备槽数0..3，非已穿戴件数。T668唯一真实A0成功的新269带容量1、三item/duration全0；旧==0门禁误报conflict并自动恢复。普通无装备合成来源和新结果必须容量合法0..3且所有item/duration为0，仍要求完整原packet/当前stats/派代、双源与非目标资产、BE及完整A3。实际308恢复六宠/金币2825212/技巧第2槽2已独立核验，307旧conflict历史不升级；修正后的回放不能冒称又执行一次合成。

@@ -76,6 +76,24 @@ class SynthesisExecutionDispatchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.b.world['pets']['1:1']['variant'], 1)
         self.assertEqual(self.b.world['synthesis_techniques'][1], 14)
 
+    async def test_new_pet_open_empty_slot_does_not_trigger_conflict_recovery(self):
+        await self.execute()
+        for packet in (b'\x91\0',b'\x91\1',pet(0,resource=300,level=25,equipment=1),be(6000),a3()):
+            await self.b.on_packet(packet,125)
+        op=self.b.pet_synthesis_operation_view()
+        self.assertEqual((op['status'],op['outcome']),('confirmed','success'))
+        self.assertEqual(self.b.world['pets']['1:0']['equipment_slots'],1)
+        self.assertEqual(self.b.world['pets']['1:0']['equipment_items'],[0,0,0])
+        self.assertTrue(op['technique_growth_verified']);self.assertFalse(self.aborted)
+        self.assertEqual(sum(p[0]==0xa0 for p in self.sent),1)
+
+    async def test_query_accepts_open_capacity_with_all_item_slots_empty(self):
+        await self.b.on_packet(pet(0,level=20,equipment=3),125)
+        result=await self.b.api_post('/api/pets/synthesis/query',self.query('open-capacity-query'))
+        self.assertEqual(result['status'],'pending')
+        self.assertEqual(self.sent[-1][0],0xc1)
+        self.assertFalse(self.aborted)
+
     async def test_short_tax_reply_rejected_without_assets(self):
         await self.execute()
         await self.b.on_packet(bytes.fromhex('a30000'), 125)

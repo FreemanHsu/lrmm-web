@@ -119,7 +119,7 @@ class PetSynthesisSession:
             if (any(not strict_equal(row.get(key), raw[key]) for key in
                     ('resource', 'variant', 'level', 'sex', 'stats', 'budget', 'synergy',
                      'equipment_slots', 'equipment_items', 'equipment_durations'))
-                    or raw['equipment_slots'] != 0 or any(raw['equipment_items'])
+                    or not 0 <= raw['equipment_slots'] <= 3 or any(raw['equipment_items'])
                     or any(raw['equipment_durations'])):
                 raise ValueError('宠物需要新的无装备完整原始记录')
             sources[role] = deepcopy(snapshot['records'][f'1:{slot}'])

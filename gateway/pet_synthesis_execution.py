@@ -81,7 +81,9 @@ def _ordinary(record):
     view = projection['view']
     return (projection['stats_current'] is True and projection['provenance'] == 'packet'
             and projection['revision'] == 0 and view['storage'] == 1
-            and view['equipment_slots'] == 0 and not any(view['equipment_items'])
+            # record101 is opened capacity, not occupied item count (T273).
+            and type(view['equipment_slots']) is int and 0 <= view['equipment_slots'] <= 3
+            and not any(view['equipment_items'])
             and not any(view['equipment_durations']))
 
 

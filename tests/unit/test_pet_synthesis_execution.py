@@ -1,6 +1,7 @@
 """Synthetic ordinary synthesis sequences; no live random/payment/save claim.
 
-Only the base 67 fixture is historical. Every edited pet, BE and A3 is offline.
+Edited helper pets, BE and A3 are synthetic. The explicitly named actual269
+replay uses archived T668 server packets and does not execute a new live action.
 """
 import _paths
 import copy
@@ -97,6 +98,40 @@ class PetSynthesisExecutionTests(unittest.TestCase):
         for key in ('1:2', '1:3'):
             self.assertEqual(rows[key], initial[key])
         self.assertEqual(self.intent.finish_unconfirmed(), 'confirmed')
+
+    def test_open_equipment_capacity_is_not_an_equipped_item(self):
+        for capacity in range(4):
+            self.setUp()
+            self.life.apply(pet(0, equipment=capacity), 7, 5)
+            self.sequence = 5
+            self.intent = self.prepare()
+            self.assertIsNone(self.observe(b'\x91\0'))
+            self.assertIsNone(self.observe(b'\x91\1'))
+            self.assertIsNone(self.observe(pet(0, resource=300, equipment=capacity)))
+            self.assertIsNone(self.observe(be(1000)))
+            self.assertEqual(self.observe(a3()), 'confirmed')
+        for offset,fmt in ((103,'<H'),(105,'<I')):
+            self.setUp();record=bytearray(pet(0,equipment=1))
+            struct.pack_into(fmt,record,offset,1)
+            self.life.apply(record,7,5);self.sequence=5
+            with self.assertRaises(ValueError):self.prepare()
+            self.setUp();self.observe(b'\x91\0');self.observe(b'\x91\1')
+            record=bytearray(pet(0,resource=300,equipment=1));struct.pack_into(fmt,record,offset,1)
+            self.assertEqual(self.observe(record),'conflict')
+
+    def test_actual_269_result_with_one_empty_equipment_slot_replay(self):
+        fixture=json.loads((Path(__file__).resolve().parents[1]/'fixtures/synthesis-269-success.json').read_text())
+        self.life=PetLifecycle(7)
+        for i,packet in enumerate(fixture['initial_records'],1):self.life.apply(bytes.fromhex(packet),7,i)
+        self.sequence=len(fixture['initial_records']);self.gold=fixture['gold_before'];self.service=fixture['service'];self.profile=fixture['profile']
+        self.intent=self.prepare(fee=fixture['fee'])
+        for packet in fixture['result_packets'][:-1]:self.assertIsNone(self.observe(bytes.fromhex(packet)))
+        self.assertEqual(self.observe(bytes.fromhex(fixture['result_packets'][-1])),'confirmed')
+        self.assertEqual(self.gold,2825212)
+        view=self.life.snapshot()['records']['1:0']['projection']['view']
+        self.assertEqual((view['resource'],view['level'],view['equipment_slots']),(269,16,1))
+        self.assertEqual(view['equipment_items'],[0,0,0]);self.assertEqual(len(self.life.snapshot()['records']),6)
+        self.assertEqual(self.intent.evidence()['result']['skill_experience'],2)
 
     def test_server_selected_success_slot_is_not_assumed_to_be_main(self):
         self.success_assets(slot=1)
@@ -317,7 +352,7 @@ class PetSynthesisExecutionTests(unittest.TestCase):
                 self.prepare(expected_service={**self.service, field: value})
 
     def test_source_eligibility_and_profile_ranges(self):
-        for body in (pet(0, dead=True), pet(0, sex=1), pet(0, level=9), pet(0, equipment=1)):
+        for body in (pet(0, dead=True), pet(0, sex=1), pet(0, level=9), pet(0, equipment=4)):
             self.setUp()
             self.life.apply(body, 7, 5)
             self.sequence = 5

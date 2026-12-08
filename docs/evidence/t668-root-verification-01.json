@@ -1,0 +1,38 @@
+{
+  "status": "verified_actual_synthesis_success_after_conflict_recovery",
+  "source_commit": "aeeb0be453fb95d6f3dfed239c23892391e55757",
+  "report_sha256": "4e53894fa0461ad66f1c0766c96ec0627cfb23778c902d8196566c57ed501196",
+  "raw_sha256": "de92c800bbf73e1edaa783fc10832f71b73a7a8ca87e9e6e839fc1917d51a84a",
+  "source_files_verified": 688,
+  "actual_A0_count": 1,
+  "actual_A3": "a30d0100020200",
+  "actual_success": true,
+  "result_resource": 269,
+  "result_level": 16,
+  "result_slot": 0,
+  "result_equipment_capacity": 1,
+  "result_equipment_items": [
+    0,
+    0,
+    0
+  ],
+  "gold_before": 2827812,
+  "gold_after": 2825212,
+  "techniques": [
+    0,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "full_assets_recovered": true,
+  "normal_offline_epoch": 309,
+  "close_attempt": 308,
+  "old_receipt": "conflict prior_session preserved",
+  "limitation": "Original driver remains failed and UI success not confirmed; new pet has one empty equipment-capacity slot, model incorrectly required zero capacity. No repeated A0 or SQL."
+}

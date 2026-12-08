@@ -31,3 +31,5 @@ root lease 除既有身份、当前源码/PID/fresh离线、基线SHA外，增�
 最终离线验证：`PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests/unit -p test_pet_synthesis_execute_live_driver.py -q`，18项通过，1.902秒。覆盖有效严格意图/原价profile、成功及随机失败双删、每个缺包前缀、原包顺序与SSE时间/revision/代次绑定、A3技巧索引/经验/实际投影、所有非目标资产、快照不能补ACK、一次预算/毒化后不重试、原包前缀、完整new66/67/68/44、真实形状基线的独立语义复核与root lease、mock恢复旧收据隔离、归属变化不关闭、恢复无经济重放及当前66坐标。`--help`、`--print-source-digest`离线通过；未跑全默认回归，未验证真实当前T666有效组合、真实A0随机结果或实际断线恢复。所有synthetic证据只存在测试临时目录，自动清理，无独有var产物。
 
 root顺序集成1b550a4→dfdb355，T669独立审查18项通过；主库18专项1.961s通过，T666真实actual04及root proof/raw已由baseline()完整校验。root把walk绑定接上prior当前navigation_plan，保留MAX_MOVES8/map057，避免复制旧点击逻辑；正常预览已包含无辅助物品。准备冻结后root独占实际一次A0，仍无执行结果声明。
+
+实际01冻结aeeb0be：唯一A0真实成功，307原91/91/新269Lv16口袋0/BE金币2827812→2825212/A3 a30d0100020200；新宠开放装备容量1而三item/duration零。模型旧==0误判conflict触发自动恢复308，六宠及技巧2经验2完整取得。root原包/非目标资产/技巧核对后正常关闭309/closed308，停45561，root proof及recovered/close归档；原driver failed、307 conflict prior_session保持，不重发A0、不声称UI确认。root依据T273修三处capacity判断为0..3且空item/duration，真实269fixture回放+112专项/37UI组通过；T669独审及T670只读显示/恢复正在接续，不自动再次消耗宠物。

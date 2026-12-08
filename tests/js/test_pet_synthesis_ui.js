@@ -121,9 +121,18 @@ let groups=0;async function check(name,run){await run();groups++;console.log('PA
   const f=fixture();let refreshes=0;f.live.refresh=()=>{refreshes++;f.live.generation++;f.ui.event({type:'phase',phase:'reconnecting'})};f.pair();const p=f.ui.query();f.calls[0].reject(Error('lost'));await p;assert.equal(refreshes,1);assert.equal(f.calls.length,1);
  });
  await check('strict candidate policy, complete snapshots and external busy prevent submission',async()=>{
-  for(const edit of [f=>f.ui.world.pets['1:0'].variant=1,f=>f.ui.world.pets['1:0'].stats_current=false,f=>f.ui.world.pets['1:0'].equipment_slots=3,f=>f.ui.world.pets['1:0'].equipment_items[0]=3,f=>f.ui.world.pets['1:0'].provenance='revive',f=>f.ui.world.pets['1:0'].stats=[],f=>f.ui.world.pets['1:0'].origin.record_hex='00',f=>f.ui.world.pets_snapshot_complete=false,f=>f.ui.world.inventory.equipment={'0':{}},f=>f.win.petReviveUI={busy:true}]){
+  for(const edit of [f=>f.ui.world.pets['1:0'].variant=1,f=>f.ui.world.pets['1:0'].stats_current=false,f=>f.ui.world.pets['1:0'].equipment_slots=4,f=>f.ui.world.pets['1:0'].equipment_items[0]=3,f=>f.ui.world.pets['1:0'].provenance='revive',f=>f.ui.world.pets['1:0'].stats=[],f=>f.ui.world.pets['1:0'].origin.record_hex='00',f=>f.ui.world.pets_snapshot_complete=false,f=>f.ui.world.inventory.equipment={'0':{}},f=>f.win.petReviveUI={busy:true}]){
    const f=fixture();edit(f);f.pair();await f.ui.query();assert.equal(f.calls.length,0);
   }
+ });
+ await check('open empty equipment capacity remains eligible but actual items and duration do not',async()=>{
+  for(let capacity=0;capacity<=3;capacity++){
+   const f=fixture();f.ui.world.pets['1:0'].equipment_slots=capacity;f.pair();
+   assert.ok(f.ui.source(0));const pending=f.ui.query();assert.equal(f.calls.length,1);
+   f.calls[0].resolve({status:'received'});await pending;
+  }
+  for(const value of [true,-1,4,1.5]){const f=fixture();f.ui.world.pets['1:0'].equipment_slots=value;assert.equal(f.ui.source(0),null)}
+  const f=fixture();f.ui.world.pets['1:0'].equipment_slots=1;f.ui.world.pets['1:0'].equipment_durations[0]=1;assert.equal(f.ui.source(0),null);
  });
  await check('malformed state fails closed and old phase cannot clear a new epoch',async()=>{
   const f=fixture();f.event({...opened(),result:{...result(),effective_rate:256},revision:2});assert.equal(f.ui.busy,true);assert.equal(f.node('window').hidden,true);

@@ -24,3 +24,27 @@
 本次未操作实服、Chrome、API、SQL、进程、配置、共享缓存或资产；未读取或假定 root 正在运行的 T666 结果。真实有效 T666、正常 UI 预览文案、唯一真实 A0 的随机结果、实际恢复保存及最终正常关闭仍由 root 按既有授权独占完成。静态审查及 synthetic 单测不能代替这些交付证据，也不证明永久 serial、SQL 或崩溃耐久。没有独有 var 产物需要归档。
 
 审查完成后停工，不自行修复公共代码，不删除分支/worktree；本记录供 root 在最近合适的里程碑验收与安全清理时复用。
+
+## 追加复核 · T668 实际结果后的开放装备槽修复
+
+本节是后续证据与修复的独立记录，不覆盖先前审查及旧失败记录。初审未发现的问题随后由真实新宠暴露：生产 `_ordinary` 将 `equipment_slots==0` 当作无装备条件，导致拥有一个空开放槽的真实269新宠被判冲突。先前“未发现”仅是当时有限审查结论，不是该语义正确的证明。
+
+root 已记录唯一真实A0成功得到269/Lv16/slot0、金币减少2600、技巧2从0变2，旧模型误判后自动恢复到308，root核全资产并正常关闭至309。依据为 `docs/evidence/t668-root-verification-01.json` 和对应 actual01 归档；原report failed及旧conflict收据保留。本人未重做实服操作，也不将修复后的离线回放表述为第二次实服成功。
+
+### 修复与依据检查
+
+接受当前三处最小修复：`gateway/pet_synthesis_execution.py`、`gateway/pet_synthesis_session.py`、`web/pet-synthesis-ui.js` 将开放容量支持为整数0..3，仍要求全部三个装备item和duration为0。T273已有固定源研究明确：record101来自H+428；数据库字段为 `item_slot_total`；增槽修改容量，卸装清occupied但不减容量；67仍固定携带三组item/duration。这个依据支持把“无装备”判定与“开放容量”分开，无需重启原版研究。本轮只读该既有依据，未重新运行原映像认证。
+
+纯模型保留 packet provenance、revision0、stats_current、口袋归属及完整源预像；session保留 `decode_storage_pet` 完整原包解析、原包投影全等、请求expected行/实际owner投影及captured源全等。session的容量取自原包byte，天然为原生整数；纯模型和UI另有显式整数门禁。非目标宠/角色/背包/技巧保护、源代次、费用金币、服务/查询绑定、实际写guard、91/67/BE/A3顺序与确认条件均未改动。未发现修复放宽实际装备、非目标资产、原包或写guard的问题。
+
+### 新增回放与测试检查
+
+只读校验归档 raw SHA为 `de92c800bbf73e1edaa783fc10832f71b73a7a8ca87e9e6e839fc1917d51a84a`，与fixture声明一致；fixture七条initial_records逐字节且顺序等于epoch307实际C2前七条67，五条result_packets等于该C2后实际91/91/67/BE/A3。未修改任何包或补造新结果。
+
+静态复核新增测试：纯模型覆盖0..3空容量的源/结果、真实269结果回放及非零item/duration拒绝；dispatcher覆盖一个空开放槽结果确认且不自动恢复、空容量查询；UI覆盖0..3及非法容量、非零item/duration。新增实际fixture回放验证的是纯模型，不单独验证完整生产技巧前后增长、SSE或真实恢复；相关生产链路仍由其他既有验证及root证据承担。本轮按只读追加授权未重跑测试，初审18项通过记录不冒充这些新增测试的执行结果。
+
+唯一非阻断文案问题：`tests/unit/test_pet_synthesis_execution.py` 文件头仍把所有BE/A3概括为offline改写数据，应注明新增真实历史原包回放例外，避免与fixture来源声明混淆。无需因此重复经济操作。
+
+此次只读审查的生产文件SHA256：execution `1b9e1540858394c2813d4dc74540bdafe303b7e14633db900e18556576ab5dba`；session `f3086bc664003d928c1ed021a9aac1d1b3e50993c912f1e183cd8b4eb0cddbc0`；UI `005dec0942d48b7c78fa7ee29871fb9b01c80aae8cc0083401c1019e6cf68d28`。实际fixture SHA256为 `9f8c986c035643c4c1826e28e4431bd76ceff902039ff99d22da583ae35d975c`。
+
+本轮只更新本记录，不改其他文件，不提交；无网络、实服或资产操作。T670的新结果只读重登/显示/恢复由其独占，本审查不代做、不授权再发A0。追加复核完成后停工。

@@ -6,15 +6,15 @@
 
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测试服虚拟资产已获长期使用授权，无须逐笔询问；不授权现实付费、删除/重置存档、DB/规则/概率/GM修改、无关玩家或公共暴露。子agent只按有限任务离线工作。
 
-当前无网关、游戏会话、SQL或Chrome。T666 actual04冻结47f67c9真实通过，303从003/[192,48]返057→304有效查询/取消→305生产resync→正常offline306/retry1/closed305，一zone及login/manager完整关闭。自有44969已停，var/t666-root-lease-04.json released。下次启动必须现场核fresh306/retry0/last_closeNone与五端口，不能沿用旧PID或会话。
+当前无网关、游戏会话、SQL或Chrome。T668 actual01冻结aeeb0be已唯一真实A0成功：307的91/91/新67/BE/完整A3，生产误把新宠开放装备容量1当装备而conflict，自动重连308全资产恢复。root独立核完整经济原包与资产并正常关闭offline309/retry1/closed308一zone，自有45561已停，lease01 released。原driver failed和307 conflict prior_session保留，不回填成功。见evidence/t668-root-verification-01.json。下次启动须现场核fresh309/retry0/last_closeNone和五端口。
 
 ## 最后实际角色与资产
 
-专用slot2 **1707120702** / type0 / serial7716523971272904706；305新66为057/[130,97]。Lv15、HP59/59、GP2827812、free49/SP10，skill1lv1 allocated4、任务1=2/2=2，无装备，完整44十槽均0。主人XP不在66，不声称累计XP保存已验。
+专用slot2 **1707120702** / type0 / serial7716523971272904706；308新66为057/[130,97]。Lv15、HP59/59、GP2825212、free49/SP10，skill1lv1 allocated4、任务1=2/2=2，无装备，完整44为[0,2,0,0,0,0,0,0,0,0]。主人XP不在66，不声称累计XP保存已验。
 
 背包12占用槽：0=8326×1 duration10800；1=8593×99；2=8115×8；3=5905×1、4=5904×1；5/6=5906/5907各1；7/8=5908各1；9/10=5909各1；11=5910×1；12空。3/4交换已保存不复位；任务2的357已提交。
 
-七宠全部口袋、无active：0=208/Lv17/sex0/variant0/HP68/132、XP36569；1=21/Lv9/sex1/variant0/HP39/39；2=208/Lv16/sex0/variant0/HP121/121、XP23569；3/4/5=341/327/278、Lv38/38/35、sex0、variant1；6=原active0的208/Lv16/sex0/variant0/HP131/131、XP29269。无宠物装备。最新新67及全资产恢复见T666 actual04；最近SQL仍T643，不冒称覆盖之后成长/复活/召回。
+六宠全部口袋、无active：口袋0为新269「马尔伊诺」/Lv16/sex0/variant0/HP0/116、XP23569，开放装备槽1但三items/durations均0；口袋1空。口袋2=208/Lv16/sex0/variant0/HP121/121、XP23569；3/4/5=341/327/278、Lv38/38/35、sex0、variant1；6=208/Lv16/sex0/variant0/HP131/131、XP29269。原口袋0的208Lv17和口袋1的21Lv9已真实合成消耗，不可沿用七宠旧前像或重复A0。最新新67/全资产/技巧恢复见T668 root-recovered-state-01；最近SQL仍T643，不冒称覆盖之后资产。
 
 **任务2已完成，不得再次提交或自动打开NPC251**（完成后choice1写隐藏switch10）。NPC262/task3常规配置入口受阻，未知动态入口未排尽，保留范围；不为此重开006研究或改服。
 
@@ -27,9 +27,11 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测�
 
 ## 活跃任务与下一闭环
 
-T664/T666已验收；T667/T669只读复核停工。T668独立交付1b550a42（共同32beb3f），18专项通过、T669独审通过，root已读代码，已顺序集成1b550a4→dfdb355，root18专项1.961s通过，真实T666 baseline离线校验通过；worktree codex/t668-synthesis-execute保留。只新增一次正常UI合成driver/专项/task；root已将其walk接入当前有限native合法且画布可点的端点选择。当前无其他活跃执行者。
+T664/T666已验收并清理T664；T667只读复核停工。T668的1b550a4→dfdb355已集成，actual01取得唯一真实成功但界面确认/driver因容量判断错误失败，保留工作树待修复验收。root负责三处capacity门禁与实际fixture/专项，T669追加只读复核中。
 
-下一闭环直接复用T666真实passed基线：057当前新66位置→一次9B/C1当前有效查询→正常预览并确认唯一无材料A0（主0的208Lv17sex0、副1的21Lv9sex1，2600GP）→实际91/67/BE/完整A3与技巧核对→生产resync全资产/旧receipt隔离→正常关闭。接受服务器真实成功或随机失败，不挑选结果、不自动重复A0。独立raw捕获路径、前缀长度/SHA与root lease绑定。材料、其它配方、随机另一分支、SQL保存及完整复现范围仍留FEATURES，不以单闭环代替总完成。
+T670有限子任务只写新结果恢复driver/专项/task，root独占真实执行：绑定T668真实failed报告、原包成功根核、308六宠恢复状态和309正常关闭；正常slot2登录，宠物界面显示269及口袋1空，合成来源选项可识别空装备容量1（不开服务，不伪造启用select），一次生产resync核完整六67/68/44、全部资产与旧选择隔离，正常下线。仅login/select/resync/logout，禁止移动/open/query/A0及所有资产操作。
+
+这不会补写307旧conflict，也不声称修正版又合成成功。后续直接confirmed UI、实际随机失败、更多材料/配方与SQL保存仍需真实覆盖；不可沿用已消费的208+21前像。已完成真实经济结果和可靠导航/恢复机制复用，只补具体阻断，不重开全区域研究。
 
 ## 回归、工具与里程碑整理
 
@@ -39,4 +41,4 @@ T664/T666已验收；T667/T669只读复核停工。T668独立交付1b550a42（�
 
 T664本里程碑已核停工、完整binary patch5dde429→2a95a10等价集成、干净且无ignored独有产物/进程CWD，bundle验证归档后工作树/分支/附件移除，evidence/synthesis-core-return-cleanup.json。此前T660/T613/T625已清，证据保留；当前仅main、主集成与待实测T668。每个验收里程碑继续安全清理，不动活跃/未验/用户成果，不推送。
 
-当前将启动T668 actual01，root持唯一实服操作权。运行中先核var/t668-root-lease-01.json、var/t668-synthesis-actual01/report.json及现场PID，不能沿用上方离线状态重复登录。冻结后零源码编辑，基线仅T666实际04；一次A0，真实成功或失败均记录，未知结果不重发。
+T668 actual01经济成功已根核（原包A3 a30d0100020200，金币-2600，技巧2经验+2）；直接UI确认被capacity误门禁中断，原failed仍未整体验收。root正在修后端/查询/UI允许开放容量0..3但三item/duration必须全0（T273既有原版依据），实际269原包回放和112专项/37UI组通过；T669追加只读审查。T670独占新结果只读恢复driver/专项/task，绑定实际六宠/新金币/44，正常显示当前可见属性及完整projection，新入图/一次resync/正常下线，只四POST，禁止open/query/A0/移动或其他资产动作。修正版再次真实A0直接confirmed、随机失败及SQL仍待，不能以回放或当前资产观察冒充。此前“下一次208+21”计划已消费并退役。
