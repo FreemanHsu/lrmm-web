@@ -21,7 +21,7 @@ def packs(path):
 class Map023ActorAssetsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.out = Path(os.environ.get('LRMM_MAP023_EXPORT_ROOT', str(PROJECT/'var/t614-assets/after')))
+        cls.out = Path(os.environ.get('LRMM_MAP023_EXPORT_ROOT', str(builder.OUT)))
         cls.evidence = json.loads((PROJECT/'docs/evidence/t614-map023-actors.json').read_text())
         cls.actors = packs(cls.out/'gameplay-assets.js')
         cls.report = json.loads((cls.out/'gameplay-assets-validation.json').read_text())

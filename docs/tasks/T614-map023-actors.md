@@ -45,3 +45,5 @@ PYTHONPATH=tests/assets:tests/unit:tools /Users/jun/Repos/lrmm-web/.venv/bin/pyt
 全部独有材料在 `var/t614-assets`；after含23actor整包，root只需使用实际构建的 `gameplay-assets.js` 与四个新PNG，并按实际输出统一维护公共缓存清单。其它旧PNG/目录/物品图集不变。主树生成物与当前接口由root独占，本子任务不写入。
 
 `archive-manifest.json` 列出该目录其余所有文件的相对路径、大小、SHA；清理前root须先复制归档并逐项核验，核补丁等价/集成验收和无独有未保存成果，再清理此树/临时分支。保留当前主集成分支及main；不自行清理、不推送。任务到此停止，未验：实际浏览器/实服时序与恢复表现、原版所有动作效果、地图对象动画及全量视觉还原。
+
+root后续修正默认资源测试路径为builder.OUT，仍支持显式LRMM_MAP023_EXPORT_ROOT，避免日常测试依赖子任务var目录。无环境override四项通过，原首轮路径失败记录保留，像素/哈希断言不变。

@@ -39,5 +39,12 @@
   "limitations": [
     "Actual browser/server rendering and recovery pending.",
     "Default original animation timing remains unverified; not full visual parity."
-  ]
+  ],
+  "default_test_path_followup": "Default new asset test now follows builder.OUT (normal configured cache), explicit LRMM_MAP023_EXPORT_ROOT remains supported. No dependence on a retired task var directory.",
+  "default_path_tests": {
+    "passed": 4,
+    "skipped": 0,
+    "log": "t614-root-default-path-tests.log"
+  },
+  "current_test_sha256": "f661194bed9c2c7455ed16b751549773d41ec02784bb4f6cf07b0e781808ca5d"
 }
