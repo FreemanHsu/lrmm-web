@@ -65,3 +65,5 @@ T721实际历史111可见资源89/271分别接np069/np065；root7资产/8映射�
 当前活跃：T723 /Users/jun/.codex/worktrees/t723/lrmm-web 与 T725 /Users/jun/.codex/worktrees/t725/lrmm-web，共同2d0e7a4，分别纯协议/意图和正常UI；root唯一配置查询权。T726仅查固定skill8/lv5与property8一条join、20数字，禁止修改和存档查询；五服务端口核空，无其它配置查询进程。T726已成功查询20数字全部匹配并正常退出，lease released；可信provider已备，尚未实际施放。
 
 T725 cc47d55→a95ba3f与根审修补b8dc56e→f65bbc9已集成并停止；root正常I/选怪/F1/取消/状态/共享门禁已接，25UI专项及Chrome03共12离线检查通过（140静态GET/0API），桌面移动端目视；T724会话仍在9aaa6f2隔离树实现，根最终API/生产hook尚待，未宣称实际火球可用。静止6A/B无target/deadline例外已原parser核对并写入CONTRACTS。
+
+T724已交付9b6eda7→988c5b8并停止；root生产最外层继承、可信能力/API、接收序列后capture hint、包末continuity均已接。实际生产分派专项204项与API/capture3项通过；独立T727复核只读当前已提交codec/UI，报告尚待，完整默认随后运行。当前依旧无游戏/网关/SQL会话，真实火球未执行。T723/T724/T725树暂保留到整批验收清理，均停止；root唯一实服操作权。

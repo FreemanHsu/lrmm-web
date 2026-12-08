@@ -12,8 +12,9 @@ from skills import skill_list,skill_points
 from skill_packet_capture import skill_capture
 from skill_learning import learned_skill
 from shop import gold_update
-from pet_heal_session import PetHealSession
+from fireball_session import FireballSession
 from pet_heal_profiles import profile as pet_heal_profile
+from fireball_profiles import profile as fireball_profile
 from self_effect_profiles import profile as self_effect_profile
 from evasion_profile import profile as evasion_profile
 from skill_effect_session import SkillEffectSession
@@ -64,7 +65,7 @@ from storage_pet_session import StoragePetSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,PetHealSession,Bridge):
+class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,FireballSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -161,6 +162,8 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
   super()._pet_revive_other_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle();self.check_storage_idle()
  def _evasion_profile(self):
   return evasion_profile()
+ def _fireball_profile(self):
+  return fireball_profile()
  def _pet_heal_profile(self):
   return pet_heal_profile()
  def _self_effect_profile(self,skill,level):
@@ -262,7 +265,7 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
  def state(self):
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
    'epoch':self.epoch,'retry':self.retry,'chat':self.chat_snapshot(),'world':self.world,'characters':self.characters,
-   'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),
+   'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'fireball_capability':self.fireball_capability_view(),
    'storage_session':self.storage_session_view(),'storage_capabilities':self.storage_capabilities_view(),
    'storage_operation':self.storage_operation_view(),'storage_operations':self.storage_operations_view(),
    'storage_purchase_operation':self.storage_purchase_operation_view(),'storage_purchase_operations':self.storage_purchase_operations_view(),
@@ -377,7 +380,7 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
   self.skill_rx_seq+=1
   # Non-authentication fixtures for reproducible map/visibility parser checks.
   if self.capture_packets:
-   safe_skill=skill_capture(b)
+   safe_skill=skill_capture(b,fireball_level=self.fireball_capture_level(b))
    if safe_skill is not None:
     with (RUNTIME/'transition-packets.ndjson').open('a')as f:
      f.write(json.dumps({'epoch':self.epoch,'received_ms':t,**safe_skill})+'\n')
@@ -695,7 +698,7 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
    self.observe_skill_learning(b,self.skill_rx_seq)
    self.check_skill_learning_continuity()
    self.observe_ordinary_pickup(b);self.check_ordinary_pickup_continuity()
-   self.check_evasion_continuity();self.check_pet_heal_continuity();self.check_storage_item_continuity();self.check_storage_purchase_continuity();self.check_storage_gold_continuity();self.check_storage_pet_continuity()
+   self.check_evasion_continuity();self.check_pet_heal_continuity();self.check_fireball_continuity();self.check_storage_item_continuity();self.check_storage_purchase_continuity();self.check_storage_gold_continuity();self.check_storage_pet_continuity()
    if scroll_before is not None and scroll_own and scroll_before[0] is self.world and scroll_before[1] is self.owner_pet_context:
     self.observe_pet_revive_scroll(b,scroll_before[2],self.owner_pets,scroll_before[4],self.world['player'].get('gold'),inventory_before=scroll_before[3],inventory_after=self.world['inventory'])
    self.check_pet_revive_scroll_continuity()
@@ -1072,6 +1075,7 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
   if path=='/api/shop/buy':return await self.buy_ordinary_shop_item(obj)
   if path in ('/api/shop/open','/api/shop/close'):return await self.shop_action(path,obj)
   if path=='/api/skill/self-evasion':return await self.cast_self_evasion(obj)
+  if path=='/api/skill/fireball':return await self.cast_fireball(obj)
   if path=='/api/skill/heal-pet':return await self.cast_pet_heal(obj)
   if path=='/api/skill/self-effect':return await self.cast_self_effect(obj)
   if path=='/api/skill/self-heal':return await self.cast_self_heal(obj)

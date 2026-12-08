@@ -42,3 +42,5 @@ fireball_capture_level(packet)只当前已写pending/归属与目标同代/水�
 实现首次写文件因隔离树不在默认写根被sandbox拒绝，随后按已授权任务使用工具范围升级写入成功；无自动审批拒绝，无测试失败。根审会复核实际生产接线和有限实服。git diff --check与暂存差异检查通过。
 
 独有var产物为空（无var目录）；测试临时夹具由TemporaryDirectory清理，使用-B没有生成pycache。无网络/SQL/浏览器/游戏/共享缓存/其它进程/其它树操作；未推送、未清树/分支、未额外spawn。提交后停止等待root验收与里程碑安全清理。
+
+root集成9b6eda7→988c5b8后阅读完整session，已接生产MRO/API/provider/capability/capture/continuity。生产dispatcher专项204项通过，API+实际capture3专项通过：当前pending成功尾保留、结束后相同包尾清零且HP不再扣，伤害归零不伪造status1。原始输出var/t724-root-production-01.log。完整默认与实服仍待。
