@@ -1,4 +1,4 @@
-"""Pure skill1/level1 self-cast evidence; no transport, timers or world writes.
+"""Pure character self timed-effect evidence; no transport, timers or world writes.
 
 The session supplies an internal verified cost/effect profile and observations
 strictly after its actual send barrier. Snapshot recovery cannot complete this
@@ -11,8 +11,15 @@ def integer(value, low, high):
     return type(value) is int and low <= value <= high
 
 
-class SelfEvasion:
-    def __init__(self, request_id, entity_id, barrier, *, mp, cost, effect, max_mp):
+class SelfEffect:
+    def __init__(self, request_id, entity_id, barrier, *, mp, cost, effect, max_mp,
+                 skill, level, kind='self_effect'):
+        from skill_family_profiles import original_profile
+        if (original_profile(skill, level) is None
+                or kind not in ('self_effect', 'self_evasion')
+                or kind == 'self_evasion' and (skill, level) != (1, 1)):
+            raise ValueError('Invalid self effect skill')
+        self.skill, self.level, self.kind = skill, level, kind
         if (not isinstance(request_id, str) or not 1 <= len(request_id) <= 80
                 or not all(c.isascii() and (c.isalnum() or c in '-_') for c in request_id)
                 or not integer(entity_id, 0, 1023) or not integer(barrier, 0, 2**63-1)
@@ -36,7 +43,7 @@ class SelfEvasion:
         self.raw_result = None
 
     def public(self):
-        result = dict(kind='self_evasion', request_id=self.request_id, skill=1, level=1,
+        result = dict(kind=self.kind, request_id=self.request_id, skill=self.skill, level=self.level,
             target='self', status=self.status, expected=dict(mp=self.mp, cost=self.cost, effect=self.effect),
             mp_observed=self.mp_observed, success_observed=self.success_observed, effect_observed=self.effect_observed)
         if self.raw_result is not None:
@@ -87,7 +94,7 @@ class SelfEvasion:
         bounds = dict(caster_kind=(0,3), target_kind=(0,4), target_id=(0,1023), skill=(1,31), raw_result=(0,255))
         if type(alarm) is not dict or any(not integer(alarm.get(k), *b) for k, b in bounds.items()):
             raise ValueError('Invalid skill alarm')
-        if (alarm['caster_kind'],alarm['target_kind'],alarm['target_id'],alarm['skill']) != (3,3,self.entity_id,1):
+        if (alarm['caster_kind'],alarm['target_kind'],alarm['target_id'],alarm['skill']) != (3,3,self.entity_id,self.skill):
             return None
         self.raw_result = alarm['raw_result']
         if self.raw_result == 1:
@@ -117,7 +124,7 @@ class SelfEvasion:
             # skill in this same frame cannot establish our expected effect.
             slots = {r['effect']:r['skill'] for r in event['effects']}
             if self.effect in slots:
-                if slots[self.effect] == 1:
+                if slots[self.effect] == self.skill:
                     self.effect_observed = True
                 else:
                     self.status = 'conflict'
@@ -129,3 +136,11 @@ class SelfEvasion:
                 raise ValueError('Invalid terminal status')
             self.status = status
         return self.status
+
+
+class SelfEvasion(SelfEffect):
+    """Compatibility entry for the original fixed skill1/level1 pure model."""
+    def __init__(self, request_id, entity_id, barrier, *, mp, cost, effect, max_mp):
+        super().__init__(request_id, entity_id, barrier, mp=mp, cost=cost,
+                         effect=effect, max_mp=max_mp, skill=1, level=1,
+                         kind='self_evasion')

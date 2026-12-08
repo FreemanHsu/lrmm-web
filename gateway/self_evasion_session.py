@@ -1,4 +1,4 @@
-"""Fixed self-evasion session: one write, MP/99/45 evidence, no local expiry.
+"""Shared self timed-effect session (legacy evasion compatible): one write, MP/99/45 evidence, no local expiry.
 
 The host supplies the trusted profile, guarded GameClient sender, complete66
 reset, post-reducer45 callback and a continuity check after every packet.
@@ -9,7 +9,8 @@ import re
 
 from client import ProtocolError
 from pet_summon_session import SAFE_INTEGER, strict_equal
-from self_evasion_intent import SelfEvasion
+from self_evasion_intent import SelfEffect, SelfEvasion
+from skill_family_profiles import original_profile, effect_slot_available
 from skill_cast import skill_alarm
 from skill_effects import reduce_skill_effects
 from skill_session import SkillSession
@@ -32,6 +33,27 @@ class SelfEvasionSession(SkillSession):
         """Internal trusted provider; never accepted from HTTP."""
         return None
 
+    def _self_effect_profile(self, skill, level):
+        """Internal trusted current-configuration provider; default disabled."""
+        return None
+
+    def _self_effect_verified_profile(self, skill, level):
+        candidate = original_profile(skill, level)
+        if candidate is None:
+            return None
+        value = self._self_effect_profile(skill, level)
+        return deepcopy(value) if strict_equal(value, candidate.session_parameters()) else None
+
+    def self_effect_capability_view(self):
+        # Configuration availability is not permission or proof of learning.
+        profiles = []
+        for skill in (1, 2, 3, 7):
+            for level in range(1, 8):
+                value = self._self_effect_verified_profile(skill, level)
+                if value is not None:
+                    profiles.append(value)
+        return dict(profiles=profiles)
+
     def _evasion_verified_profile(self):
         value = self._evasion_profile()
         return deepcopy(value) if strict_equal(value, PROFILE) else None
@@ -51,15 +73,15 @@ class SelfEvasionSession(SkillSession):
         self._evasion_requests = {}
         self._evasion_uncertain = False
         previous = self.world.get('skill_operation')
-        if (previous and previous.get('kind') == 'self_evasion'
+        if (previous and previous.get('kind') in ('self_evasion', 'self_effect')
                 and self._evasion_character() != self._evasion_history_character):
             self.world['skill_operation'] = None
 
     def check_skill_idle(self):
         if self._evasion_uncertain:
-            raise ValueError('请等待回避术结果重新同步；不要重复提交')
+            raise ValueError('请等待自用技能结果重新同步；不要重复提交')
         if self._evasion_active() is not None:
-            raise ValueError('请等待回避术结果同步')
+            raise ValueError('请等待自用技能结果同步')
         super().check_skill_idle()
 
     async def cast_self_heal(self, obj):
@@ -69,7 +91,7 @@ class SelfEvasionSession(SkillSession):
         if type(obj) is dict and type(obj.get('request_id')) is str:
             cached = self.skill_requests.get(obj['request_id'])
             history = self._evasion_history
-            if ((cached and cached.get('kind') == 'self_evasion')
+            if ((cached and cached.get('kind') in ('self_evasion', 'self_effect'))
                     or history and history['request_id'] == obj['request_id']):
                 raise ValueError('技能编号已用于不同确认或历史操作')
         result = await super().cast_self_heal(obj)
@@ -99,7 +121,7 @@ class SelfEvasionSession(SkillSession):
                 or self.dialog_session.pending is not None or self.dialog_session.uncertain):
             raise ValueError('请先结束移动、战斗、物品或NPC未决操作')
 
-    def _evasion_snapshot(self):
+    def _evasion_snapshot(self, skill=1, level=1, kind='self_evasion'):
         # Reuse the complete role/skills/SP/inventory/GP/owner-pet barrier,
         # without importing allocation's concurrent-operation reservation.
         snapshot = self._skill_allocation_ready()
@@ -134,15 +156,20 @@ class SelfEvasionSession(SkillSession):
         return dict(snapshot=snapshot, inventory=deepcopy(self.world['inventory']),
                     role=deepcopy(player), skills=deepcopy(self.world['skills']),
                     points=self.world['skill_points'], entry_map=self.world['map'],
-                    effects=effects.public(), profile=self._evasion_verified_profile())
+                    effects=effects.public(), profile=(self._evasion_verified_profile() if kind == 'self_evasion'
+                        else self._self_effect_verified_profile(skill, level)))
 
-    def _evasion_selection(self, obj, frozen=None):
-        current = self._evasion_snapshot()
+    def _evasion_selection(self, obj, frozen=None, kind='self_evasion'):
+        skill, level = obj['expected']['skill'], obj['expected']['level']
+        current = self._evasion_snapshot(skill, level, kind)
         if (current['profile'] is None
-                or not any(row['skill'] == 1 and row['level'] == 1 for row in current['skills'])
+                or not any(row['skill'] == skill and row['level'] == level for row in current['skills'])
                 or obj['expected']['mp'] != current['role']['stats'][11]
                 or obj['expected']['mp'] < current['profile']['mp_cost']):
-            raise ValueError('当前仅开放已学1级回避术；需要7 MP且状态一致')
+            raise ValueError('当前技能等级、可信配置或MP不满足自用条件，请重新选择')
+        if kind == 'self_effect' and not effect_slot_available(
+                original_profile(skill, level), current['effects']):
+            raise ValueError('当前效果槽已占用；请等待服务器确认效果结束')
         from bridge import now
         if now() < self.skill_cooldown_until:
             raise ValueError('技能共享冷却尚未结束，请稍后再试')
@@ -152,12 +179,13 @@ class SelfEvasionSession(SkillSession):
 
     def _evasion_consistent(self, operation, role=None, effects=None):
         if not self._evasion_current(operation):
-            raise ValueError('当前回避术归属已变化')
-        current = self._evasion_snapshot()
+            raise ValueError('当前自用技能归属已变化')
+        pure = operation['pure']
+        current = self._evasion_snapshot(pure.skill, pure.level, pure.kind)
         expected = dict(operation['frozen'], role=operation['role'] if role is None else role,
                         effects=(operation['effects'] if effects is None else effects).public())
         if not strict_equal(current, expected):
-            raise ValueError('回避术期间角色、技能或资产出现未归属变化')
+            raise ValueError('自用技能期间角色、技能或资产出现未归属变化')
 
     def _publish_evasion(self, operation):
         result = dict(operation['pure'].public(), epoch=operation['context'][0],
@@ -198,6 +226,12 @@ class SelfEvasionSession(SkillSession):
             self._publish_evasion(operation)
 
     async def cast_self_evasion(self, obj):
+        return await self._cast_self_effect(obj, kind='self_evasion')
+
+    async def cast_self_effect(self, obj):
+        return await self._cast_self_effect(obj, kind='self_effect')
+
+    async def _cast_self_effect(self, obj, *, kind):
         async with self.request_lock:
             if (type(obj) is not dict or set(obj) != {'epoch', 'request_id', 'expected'}
                     or type(obj['epoch']) is not int or not 0 <= obj['epoch'] <= SAFE_INTEGER
@@ -205,29 +239,36 @@ class SelfEvasionSession(SkillSession):
                     or re.fullmatch(r'[A-Za-z0-9_-]{1,80}', obj['request_id']) is None
                     or type(obj['expected']) is not dict or set(obj['expected']) != {'skill', 'level', 'mp'}
                     or any(type(obj['expected'][key]) is not int for key in obj['expected'])
-                    or obj['expected']['skill'] != 1 or obj['expected']['level'] != 1
+                    or original_profile(obj['expected']['skill'], obj['expected']['level']) is None
+                    or kind == 'self_evasion' and (obj['expected']['skill'], obj['expected']['level']) != (1, 1)
                     or not 0 <= obj['expected']['mp'] <= 65535):
-                raise ValueError('无效或过期的回避术确认字段')
+                raise ValueError('无效或过期的自用技能确认字段')
             obj = deepcopy(obj)
             cached = self.skill_requests.get(obj['request_id'])
             if cached is not None:
                 original = self._evasion_requests.get(obj['request_id'])
-                if (cached.get('kind') != 'self_evasion' or original is None
+                if (cached.get('kind') != kind or original is None
                         or not strict_equal(original['intent'], obj)
                         or original['character'] != self._evasion_character()):
                     raise ValueError('技能编号已用于不同确认')
                 return deepcopy(cached)
             if self._evasion_history and self._evasion_history['request_id'] == obj['request_id']:
-                raise ValueError('历史回避术编号不能用于新的发送')
+                raise ValueError('历史自用技能编号不能用于新的发送')
             if len(self.skill_requests) >= 256:
                 raise ValueError('本次会话技能请求已达上限，请重新登录')
             self.check_skill_idle()
-            frozen = self._evasion_selection(obj)
+            frozen = self._evasion_selection(obj, kind=kind)
             from bridge import now
             started = now()
-            pure = SelfEvasion(obj['request_id'], frozen['role']['entity_id'], self.skill_rx_seq,
-                              mp=obj['expected']['mp'], max_mp=frozen['role']['stats'][13], cost=frozen['profile']['mp_cost'],
-                              effect=frozen['profile']['effect'])
+            def make_intent():
+                parameters = dict(mp=obj['expected']['mp'], max_mp=frozen['role']['stats'][13],
+                                  cost=frozen['profile']['mp_cost'], effect=frozen['profile']['effect'])
+                model = SelfEvasion if kind == 'self_evasion' else SelfEffect
+                if kind == 'self_effect':
+                    parameters.update(skill=obj['expected']['skill'], level=obj['expected']['level'])
+                return model(obj['request_id'], frozen['role']['entity_id'], self.skill_rx_seq, **parameters)
+
+            pure = make_intent()
             context = (self.epoch, self.client, self.world, self.client.zone)
             operation = dict(pure=pure, context=context, generation=self.entry_generation,
                 owner_context=self.owner_pet_context, character=self._evasion_character(), frozen=frozen,
@@ -242,9 +283,8 @@ class SelfEvasionSession(SkillSession):
                 if not self._evasion_current(operation) or self._evasion_active() is not operation:
                     return False
                 try:
-                    self._evasion_selection(obj, frozen)
-                    replacement = SelfEvasion(obj['request_id'], frozen['role']['entity_id'], self.skill_rx_seq,
-                        mp=obj['expected']['mp'], max_mp=frozen['role']['stats'][13], cost=frozen['profile']['mp_cost'], effect=frozen['profile']['effect'])
+                    self._evasion_selection(obj, frozen, kind=kind)
+                    replacement = make_intent()
                 except ValueError:
                     return False
                 operation['pure'] = self.skill_intent = replacement
@@ -254,8 +294,10 @@ class SelfEvasionSession(SkillSession):
                 return True
 
             try:
-                await asyncio.wait_for(context[1].send_self_evasion_guarded(frozen['role']['entity_id'], guard),
-                                       SEND_TIMEOUT)
+                send = (context[1].send_self_evasion_guarded(frozen['role']['entity_id'], guard)
+                        if kind == 'self_evasion' else context[1].send_self_effect_guarded(
+                            frozen['role']['entity_id'], frozen['profile']['skill'], guard))
+                await asyncio.wait_for(send, SEND_TIMEOUT)
             except (OSError, ProtocolError, TimeoutError, asyncio.CancelledError) as error:
                 if self._evasion_active() is operation:
                     self.finish_skill('unconfirmed')
@@ -307,7 +349,7 @@ class SelfEvasionSession(SkillSession):
             return
         try:
             self._evasion_consistent(operation)
-            if (alarm['caster_kind'] == 3 and alarm['target_kind'] == 3
+            if (operation['pure'].kind == 'self_evasion' and alarm['caster_kind'] == 3 and alarm['target_kind'] == 3
                     and alarm['target_id'] == operation['pure'].entity_id
                     and alarm['skill'] == 1 and alarm['raw_result'] == 1):
                 # Original success writes this output; rejection tails remain

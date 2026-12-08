@@ -1,0 +1,62 @@
+{
+  "task": "T694",
+  "baseline": "7034acb12f49b27319096ecd164565c559caea0d",
+  "scope": "offline synthetic tests only; no current configuration approval or live skill-use claim",
+  "commands": [
+    {
+      "command": "python3 -B - <<'PY'\nimport sys, unittest\nsys.path.insert(0, 'tests/unit')\nmodules = ['test_self_evasion_intent', 'test_self_evasion_session', 'test_skill_cast', 'test_client_selfheal', 'test_skill_effect_session', 'test_skill_effects', 'test_self_effect_session', 'test_self_effect_client']\nresult = unittest.TextTestRunner(verbosity=1).run(unittest.TestLoader().loadTestsFromNames(modules))\nraise SystemExit(not result.wasSuccessful())\nPY",
+      "tests": 162,
+      "seconds": 2.079,
+      "result": "passed",
+      "stage": "before final recovery-test strengthening and legacy concrete-type compatibility refinement"
+    },
+    {
+      "command": "python3 -B - <<'PY'\nimport sys, unittest\nsys.path.insert(0, 'tests/unit')\nmodules = ['test_self_effect_session', 'test_self_evasion_session', 'test_self_evasion_intent']\nresult = unittest.TextTestRunner(verbosity=1).run(unittest.TestLoader().loadTestsFromNames(modules))\nraise SystemExit(not result.wasSuccessful())\nPY",
+      "tests": 98,
+      "seconds": 1.993,
+      "result": "passed",
+      "stage": "final changed session/model/test sources"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    }
+  ],
+  "new_test_coverage": [
+    "24 profiles x six three-evidence orderings with natural MP growth",
+    "all24 profiles guarded session sends and costs/cooldowns",
+    "skill7/effect5 distinction",
+    "current complete effects and occupied-slot denial",
+    "actual write-lock profile/learned-level/effect-slot recheck",
+    "RX floor",
+    "new/legacy/heal shared request id and lock isolation",
+    "complete66 production dispatcher does not supply old ACK",
+    "old timer/epoch/character isolation",
+    "late drain success preserved",
+    "private identities bound to owner zone",
+    "bounded family98 codec, cancellation, sanitized errors"
+  ],
+  "retained_initial_failure": {
+    "tests": 18,
+    "failures": 1,
+    "case": "test_rx_floor_and_shared_cooldown_use_selected_profile",
+    "cause": "new synthetic fixture omitted learned skill6/lv5; production correctly refused before cooldown",
+    "fix": "include required learned heal row in synthetic skill table; unchanged expected cooldown assertion and product gates"
+  },
+  "limitations": [
+    "provider defaults disabled; root current configuration verification required",
+    "no HTTP/state/UI integration in this task",
+    "new entry rejects same-effect-slot replacement; legacy fixed evasion unchanged by root decision",
+    "no live skill result, actual reconnect or new visual/audio claim"
+  ],
+  "files_sha256": {
+    "gateway/client.py": "2bb989361b52d33fb6bf80dc21c35546049766105b3a4e485d88280bec6de62f",
+    "gateway/self_evasion_intent.py": "c3b6a5e4b8b4d25b5172d01c03dff3da374a1f4257b885212cc25bf84bb08ef0",
+    "gateway/self_evasion_session.py": "f371e51537246ed79e4b486a7e0d8a712420c7a346d18e7d277f0626c62003f5",
+    "gateway/skill_cast.py": "a02a0c123f9b20b2c06feb7cfa1d58c292550f41b5a51c61e0e4f14d35154e5f",
+    "tests/unit/test_self_effect_client.py": "f5d152465612739b026e203ae7407b99ff5536a1e9f2880227b0aa9fcf2135ca",
+    "tests/unit/test_self_effect_session.py": "e2554c91b93217c67a918e90a25e9adff274669c2afc5b3343ade42ed9712339"
+  },
+  "unique_var_artifacts": [],
+  "network_sql_browser_process_configuration_operations": false
+}
