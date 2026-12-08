@@ -6,7 +6,7 @@ const read=file=>fs.readFileSync(__dirname+'/../../web/'+file,'utf8'),source=rea
 class Element {
  constructor(tag='div'){this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.style={};this.classList={toggle(){}};this.value='';this.textContent='';this.disabled=false;this.hidden=false;this.listeners={}}
  append(...nodes){this.children.push(...nodes)} appendChild(n){this.append(n)} insertBefore(n){this.append(n)} replaceChildren(...nodes){this.children=nodes}
- setAttribute(k,v){this[k]=v} addEventListener(k,fn){this.listeners[k]=fn} removeEventListener(){} querySelector(){return null} closest(){return null}
+ setAttribute(k,v){this[k]=v} addEventListener(k,fn){this.listeners[k]=fn} removeEventListener(){} querySelector(){return null} querySelectorAll(selector){return selector==='[data-slot]'?this.children.filter(n=>n.dataset?.slot!==undefined):[]} closest(){return null}
  set innerHTML(_){throw Error('Unsafe HTML')}
 }
 const monster=(id=17)=>({kind:4,id,key:'4:'+id,resource:208,entry_generation:7,name:'测试怪物',hp:40,max_hp:120,status:0,cell:[101,100],target:[101,100],received_ms:1234.5678});

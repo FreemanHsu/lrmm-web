@@ -110,7 +110,7 @@ class Map111ViewNpcAssetsTests(unittest.TestCase):
     def test_old_twenty_nine_actors_and_pngs_unchanged_and_new_catalog_exact(self):
         baseline = self.evidence['old_actors']
         self.assertEqual(len(baseline), 29)
-        self.assertEqual(set(self.actors), set(baseline)|{'npc:89','npc:271'})
+        self.assertEqual(set(self.actors), set(baseline)|{'npc:89','npc:271'} | {'npc:77'})
         for key, previous in baseline.items():
             actor = self.actors[key]
             self.assertEqual(npc.digest(json.dumps(actor,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()), previous['actor_sha256'])
@@ -118,8 +118,30 @@ class Map111ViewNpcAssetsTests(unittest.TestCase):
         self.assertEqual(json.loads((self.out/'npc-assets.json').read_text()), self.actors)
         files = {str(p.relative_to(self.out)):dict(bytes=p.stat().st_size,sha256=npc.digest(p.read_bytes()))
                  for p in self.out.rglob('*') if p.is_file()}
-        self.assertEqual(files,self.evidence['output_files'])
-        self.assertEqual(len(files),34)
+        self.assertEqual(len(files),35)
+        # Restore only the explicitly added77 catalog entry/source before
+        # comparing every historical output byte; old PNGs stay untouched.
+        normalized=dict(files)
+        del normalized['npc/77.png']
+        actors={k:v for k,v in self.actors.items() if k!='npc:77'}
+        payload=json.dumps(actors,ensure_ascii=False,separators=(',',':'))
+        validation=json.loads((self.out/'npc-assets-validation.json').read_text())
+        validation['resources'].remove(77)
+        del validation['source_sha256']['data/script/N0077.sct']
+        #77 shares np044 with90 but introduces that hash earlier in insertion
+        #order. Restore the original31-resource order, not any source value.
+        ordered=['MixMaster.exe']
+        for resource in validation['resources']:
+            for name in npc.VERIFIED[resource]['files']:
+                if name not in ordered:ordered.append(name)
+        self.assertEqual(set(ordered),set(validation['source_sha256']))
+        validation['source_sha256']={name:validation['source_sha256'][name] for name in ordered}
+        restored={'npc-assets.json':payload+'\n','npc-assets.js':'window.NPC_ASSETS='+payload+';\n',
+                  'npc-assets-validation.json':json.dumps(validation,ensure_ascii=False,indent=2)+'\n'}
+        for name,text in restored.items():
+            raw=text.encode();normalized[name]={'bytes':len(raw),'sha256':npc.digest(raw)}
+        self.assertEqual(normalized,self.evidence['output_files'])
+        self.assertEqual(len(normalized),34)
 
     def test_exact_text_layouts_reject_identity_padding_and_body_changes(self):
         for r in NEW & set(npc.ART_TEXT_LAYOUTS):

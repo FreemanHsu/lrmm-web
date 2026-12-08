@@ -120,6 +120,11 @@ VERIFIED = {
         'data/script/N0084.sct': '1ba90506ae40cb2f71d92103af2c378a85b5dc3f0acd8ae5a3ad1d00a6be3ed0',
         'data/sprite/np004.ina': '02ab2e70b3a165affbab138d8a0b05063a0906ce50434ede266282cb4a423146',
         'data/sprite/np004.an': '6d34fb427cbe802898e965d57e0328a21b2d5f5bc5386e2c30410fcf4ee7cdb6'}},
+    # T809: original art/name only; the closed-shop body grants no service.
+    77: {'sprite': 44, 'menu_type': 2, 'files': {
+        'data/script/N0077.sct': 'b278fbe9e48aaae91beb0a9e08d111b625c3758b98f9ffd151b15df72075fe90',
+        'data/sprite/np044.ina': '917e7a6bd4a3e1bbcb6318e8cdc55b89c93ff46afc44f4281a8c5351b4eaea68',
+        'data/sprite/np044.an': '66e0869ffa2317eb0f4c50ae995556e44f282b263ce5690169674c20f7e6379c'}},
     90: {'sprite': 44, 'menu_type': 2, 'files': {
         'data/script/N0090.sct': 'd7c22ff9e23de84093b99ac4404d26f987338f82de272eceede160294a208925',
         'data/sprite/np044.ina': '917e7a6bd4a3e1bbcb6318e8cdc55b89c93ff46afc44f4281a8c5351b4eaea68',
@@ -176,6 +181,7 @@ MARKED_VERIFIED = {
 ART_TEXT_LAYOUTS = {
     89: (3, 5, [7]*6, [], 1),
     84: (3, 4, [7]*6, [2], 1),
+    77: (2, 1, [7, 7], [], 1),
     90: (2, 2, [1, 6, 7], [], 1),
     9: (2, 2, [1, 7, 7], [], 1),
     10: (2, 6, [7, 7, 7, 7, 12, 7, 7], [], 1),

@@ -1,4 +1,4 @@
-"""T799 root-only bounded ordinary 112->111->113->111 player flow.
+"""T799/T810 root-only bounded ordinary map flow (default113; --map114).
 
 Import / --digest are offline. Only --execute launches Chrome. No historical
 asset preimage, game configuration, SQL, process control or synthetic events.
@@ -28,6 +28,25 @@ MAX_MOVES, MAX_SECONDS = 80, 900
 GATES = {'112': (101, (20, 24, 174, 182), '111', (199, 207, 114, 129)),
          '111': (151, (159, 173, 21, 25), '113', (117, 129, 224, 229)),
          '113': (151, (117, 130, 230, 234), '111', (160, 173, 26, 30))}
+
+# Same driver and verifier; mode changes only the reviewed route/data/budgets.
+GATES114 = {'111': GATES['111'],
+            '113': (152, (226, 229, 57, 65), '114', (29, 33, 196, 204)),
+            '114': (101, (25, 28, 198, 206), '113', (216, 225, 58, 65))}
+EXTRA114 = EXTRA + ('docs/evidence/t803-map114-source.json',
+                    'web/maps/114/world-data.js', 'web/maps/114/world.json',
+                    'web/maps/114/world-validation.json', 'web/maps/114/ground-atlas.png',
+                    'web/maps/114/objects-atlas.png')
+MODES = {
+    '113': dict(gates=GATES, starts=('112', '111'), target='113', returned='111',
+                approach=(('112', 24), ('111', 40)), interior=((0,-6),(-4,-6),(4,-6),(0,-4)),
+                max_moves=MAX_MOVES, max_seconds=MAX_SECONDS, extra=EXTRA,
+                output_prefix='t799-map113-actual', route='112->111->113->111'),
+    '114': dict(gates=GATES114, starts=('111', '113'), target='114', returned='113',
+                approach=(('111', 40), ('113', 64)), interior=((6,0),(6,-4),(6,4),(4,0)),
+                max_moves=120, max_seconds=1500, extra=EXTRA114,
+                output_prefix='t810-map114-actual', route='111->113->114->113'),
+}
 
 
 def digest(value):
@@ -98,10 +117,10 @@ def party_motion(s):
                 'Complete native party motion fields required')
 
 
-def current(s):
+def current(s, gates=GATES):
     require(complete(s) and s['connected'] and s['pending'] is None, 'Fresh ready owner required')
     w = s['world']; c = w['map_collision']
-    require(w['map'] in GATES and w['player']['name'] == 'arlen1707' and w['player']['type'] == 0
+    require(w['map'] in gates and w['player']['name'] == 'arlen1707' and w['player']['type'] == 0
             and w['player']['hp'] > 0 and w['player'].get('status') != 1, 'Unexpected owner/map/death')
     require(w.get('synthesis_techniques_complete') is True and isinstance(w['initial_sections'].get('0x44'), dict), 'Full44/techniques required')
     require(not w['combat']['target'] and not w['pickup_pending'], 'Combat or pickup stops navigation')
@@ -151,13 +170,14 @@ PLAN = r'''v=>{
 
 
 class Flow:
-    def __init__(self, session, raw):
+    def __init__(self, session, raw, mode='113'):
         self.x, self.raw = session, raw
+        self.mode = MODES[mode]
         self.started = time.monotonic(); self.moves = 0; self.reference = None
 
     def check(self, s):
-        require(time.monotonic() - self.started <= MAX_SECONDS, 'Total time budget exhausted')
-        current(s)
+        require(time.monotonic() - self.started <= self.mode['max_seconds'], 'Total time budget exhausted')
+        current(s, self.mode['gates'])
         if self.reference is not None:
             now = assets(s['world']); before = self.reference
             require(protected(now) == protected(before), 'Protected assets changed; stop for root review')
@@ -179,13 +199,13 @@ class Flow:
     def walk(self, *, gate=False, goal=None, limit=32):
         x, p = self.x, self.x.page
         initial = self.idle(); epoch = initial['epoch']; map_id = initial['world']['map']
-        attr, bounds, destination, arrival = GATES[map_id]
+        attr, bounds, destination, arrival = self.mode['gates'][map_id]
         seen = set()
         for _ in range(limit):
             s = self.idle()
             require(s['epoch'] == epoch and s['world']['map'] == map_id, 'Unexpected route entry')
             if goal is not None and p.evaluate('g=>worldPreview.sim.player.cell.x===g[0]&&worldPreview.sim.player.cell.y===g[1]',goal):return s
-            require(self.moves < MAX_MOVES, 'Movement budget exhausted')
+            require(self.moves < self.mode['max_moves'], 'Movement budget exhausted')
             plan = p.evaluate(PLAN, dict(state=s,gate=attr if gate else None,bounds=bounds if gate else None,goal=goal))
             signature = (tuple(plan['start']), plan['target']['x'], plan['target']['y'])
             require(signature not in seen, 'Repeated segment; no speculative resend'); seen.add(signature)
@@ -246,16 +266,19 @@ class Flow:
 
     def run(self):
         x,p=self.x,self.x.page
+        mode=self.mode;target=mode['target'];returned=mode['returned']
         p.goto(ORIGIN+'/',wait_until='domcontentloaded');p.wait_for_function('!!window.worldPreview?.planMove')
         x.select_owned_character(0,'arlen1707');s=x.wait(complete)
-        require(s['world']['map'] in ('112','111'), 'Unknown starting map; no movement')
+        require(s['world']['map'] in mode['starts'], 'Unknown starting map; no movement')
         self.check(s);self.reference=assets(s['world']);x.snapshot('fresh_assets',s)
-        if s['world']['map']=='112':self.walk(gate=True,limit=24)
-        self.walk(gate=True,limit=40);self.view('entered_113')
+        for map_id,limit in mode['approach']:
+            if s['world']['map']==map_id:s=self.walk(gate=True,limit=limit)
+        require(s['world']['map']==target,'Target entry missing')
+        self.view('entered_'+target)
         # Small actual interior goal selected from current entry, original nav,
         # no gates and no nearby visible monsters. PLAN rechecks every segment.
         s=self.idle();cell=s['world']['player']['cell'];goal=None
-        for dx,dy in ((0,-6),(-4,-6),(4,-6),(0,-4)):
+        for dx,dy in mode['interior']:
             candidate=[cell[0]+dx,cell[1]+dy]
             # Pure preview failures select another of four finite goals; no
             # movement is sent until a safe original-navigation route exists.
@@ -263,30 +286,30 @@ class Flow:
                              dict(state=s,gate=None,bounds=None,goal=candidate))
             if value is not None:goal=candidate;break
         require(goal is not None,'No safe bounded interior goal')
-        self.walk(goal=goal,limit=4);self.view('interior_113')
+        self.walk(goal=goal,limit=4);self.view('interior_'+target)
         before=self.idle();x.snapshot('before_refresh',before);n=len(x.report['requests'])
-        p.reload(wait_until='domcontentloaded');s=self.idle();self.view('refreshed_113')
+        p.reload(wait_until='domcontentloaded');s=self.idle();self.view('refreshed_'+target)
         require(s['epoch']==before['epoch'] and s['transport']==before['transport'] and writes(s)==writes(before)
                 and len(x.report['requests'])==n, 'Refresh changed entry or replayed a command')
         x.report['refresh_zero_POST']=True;x.snapshot('after_refresh',s)
         epoch=s['epoch'];old_retry=s['retry'];before_recovery=deepcopy(s);offset=self.raw.stat().st_size
         x.write('/api/resync',dict(epoch=epoch),lambda:p.evaluate('e=>worldPreview.live.post("/api/resync",{epoch:e})',epoch))
         s=x.wait(lambda q:complete(q) and q['epoch']>epoch,timeout=60);self.check(s)
-        require(s['epoch']==epoch+1 and s['retry']==old_retry+1 and s['world']['map']=='113'
+        require(s['epoch']==epoch+1 and s['retry']==old_retry+1 and s['world']['map']==target
                 and writes(s)=={'zone:send:100':1,'zone:send:105':1}
                 and s['transport']['last_close']['complete'], 'Recovery wrong owner/map, incomplete close or replay')
         x.report['recovery_no_replay']=True
         x.report['recovery_raw66']=self.raw_proof(offset,s,entry=True)
         x.report['recovery_asset_differences']=differences(assets(before_recovery['world']),assets(s['world']))
-        x.snapshot('recovered_assets',s);self.view('recovered_113')
-        self.walk(gate=True,limit=12);self.view('returned_111')
-        final=self.check(x.snapshot('final_assets'));require(final['world']['map']=='111','Return missing')
+        x.snapshot('recovered_assets',s);self.view('recovered_'+target)
+        self.walk(gate=True,limit=12);self.view('returned_'+returned)
+        final=self.check(x.snapshot('final_assets'));require(final['world']['map']==returned,'Return missing')
         x.report['asset_differences']=differences(self.reference,assets(final['world']))
         x.report['moves_total']=self.moves;x.close()
         require(not x.report['errors'] and source_hashes(x.extra_sources)==x.source,'Browser errors or source drift')
         counts={path:sum(r['path']==path for r in x.report['requests']) for path in POSTS}
         require(all(r['path'] in POSTS for r in x.report['requests']) and counts=={'/api/login':1,'/api/characters/select':1,'/api/move':self.moves,'/api/resync':1,'/api/logout':1}, 'Exact request budget differs')
-        x.report.update(status='observed_map113_roundtrip_requires_asset_review',source_hashes_stable=True);x.save()
+        x.report.update(status='observed_map'+target+'_roundtrip_requires_asset_review',source_hashes_stable=True);x.save()
 
     def view(self,label):
         s=self.check(self.x.state())
@@ -298,23 +321,25 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--digest',action='store_true');parser.add_argument('--execute',action='store_true')
     parser.add_argument('--output');parser.add_argument('--gateway-pid',type=int);parser.add_argument('--source-digest')
-    a=parser.parse_args();source=source_hashes(EXTRA)
+    parser.add_argument('--map114',action='store_true',help='T810: start111/113, visit114, return113')
+    a=parser.parse_args();mode_id='114' if a.map114 else '113';mode=MODES[mode_id]
+    source=source_hashes(mode['extra'])
     if a.digest:
         require(not a.execute,'Digest is offline only');print(digest(source));return 0
     require(a.execute and a.gateway_pid and a.gateway_pid>0 and a.source_digest==digest(source),'Explicit root execution and frozen source digest required')
     require(a.output,'Fresh output required');out=(ROOT/a.output).resolve()
-    require(out.parent==ROOT/'var' and out.name.startswith('t799-map113-actual'),'Dedicated output required');out.mkdir(exist_ok=False)
+    require(out.parent==ROOT/'var' and out.name.startswith(mode['output_prefix']),'Dedicated output required');out.mkdir(exist_ok=False)
     raw=ROOT/'var/transition-packets.ndjson';require(raw.is_file() and not raw.is_symlink(),'Root packet capture required');offset=raw.stat().st_size
     report=dict(status='running',actual_game_server=True,synthetic_events=False,gateway_pid_attested=a.gateway_pid,ended_offline=False,
                 source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
-                limits=['80 moves / 900s; only 112->111->113->111, one refresh and one owned resync.',
+                limits=[f"{mode['max_moves']} moves / {mode['max_seconds']}s; only {mode['route']}, one refresh and one owned resync.",
                         'Full duration and vital differences require root review; no SQL persistence or Windows claim.',
                         'No NPC, combat, item, pet control, random result or other-map coverage.'])
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless=True)
-        report['browser']=browser.version;x=OwnedSession(browser.new_page(viewport={'width':1440,'height':1100}),out,report,extra_sources=EXTRA)
-        try:Flow(x,raw).run()
+        report['browser']=browser.version;x=OwnedSession(browser.new_page(viewport={'width':1440,'height':1100}),out,report,extra_sources=mode['extra'])
+        try:Flow(x,raw,mode_id).run()
         except Exception as error:
             report.update(status='failed',failure=dict(type=type(error).__name__,message=str(error)[:220] if type(error)is AssertionError else ''))
             try:x.snapshot('failed_current')

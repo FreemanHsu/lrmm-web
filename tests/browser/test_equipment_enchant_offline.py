@@ -10,18 +10,26 @@ from pathlib import Path
 from offline_page import ROOT, run_page
 
 sys.path.insert(0, str(ROOT / 'gateway'))
-from enchant_profiles import enchant_capability
+from enchant_profiles import enchant_capability, enchant_capabilities
 
 HISTORY = 'docs/evidence/t774-area-stun-actual01/report.json'
 SETUP = r'''async s=>{
  const live=worldPreview.live;
  window.__enchantSeed=structuredClone(s);
  const w=__enchantSeed.world;
+ // Explicit synthetic same-map collision snapshot from current public resources.
+ // Never relabel old collision bytes or disable the production schema validator.
+ const data=MAP_WORLDS[w.map];
+ if(s.map!==w.map||!data?.region_metadata)throw Error('Missing matching map seed');
+ w.map_collision={schema:1,status:'active',map:w.map,epoch:s.epoch,entry_generation:1,
+  revision:0,profile:MapCollision.PROFILE,map_sha256:MapCollision.resource(data),
+  width:data.width,height:data.height,flags_b64:data.flags_b64,metadata_b64:data.metadata_b64,
+  initial_list_observed:false,complete:false,scope:MapCollision.SCOPE};
  w.player.name='OFFLINE SYNTHETIC ENCHANT';
  w.skill_operation=null;w.inventory_operation=null;w.inventory_previous=null;
  w.entities={};w.drops={};w.combat.target=null;
- // All three sources are synthetic, never T774 observed assets.
- for(const [slot,item,count] of [[17,875,2],[18,201,1],[19,5910,1]])
+ // All four sources are synthetic, never T774 observed assets.
+ for(const [slot,item,count] of [[16,311,2],[17,875,2],[18,201,1],[19,5910,1]])
   w.inventory.pocket[slot]={slot,item,count,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
  window.__enchantSync=async(state)=>{
   const s=structuredClone(state);
@@ -40,9 +48,9 @@ SETUP = r'''async s=>{
  // Receipt fixtures describe injected gateway authority, not a second UI/state machine.
  window.__enchantReceipt=(index,status='pending',material=false,target=false,result=null)=>{
   const b=__calls[index].body,m=b.expected_material,t=b.expected_target;
-  return {kind:'enchant_item',request_id:b.request_id,profile_id:'refined-hit-stone-875-v1',
+  return {kind:'enchant_item',request_id:b.request_id,profile_id:m.item===311?'ordinary-hit-stone-311-v1':'refined-hit-stone-875-v1',
    material_slot:b.material_slot,material:structuredClone(m),target_slot:b.target_slot,target:structuredClone(t),status,
-   expected_after:{material:m.count===1?null:{...m,count:m.count-1},target:{...t,option:1,option_level:1}},
+   expected_after:{material:m.count===1?null:{...m,count:m.count-1},target:m.item===311&&result?.result===2?structuredClone(t):m.item===311&&result?.result===3?null:{...t,option:1,option_level:1}},
    observed:{material,target,result}};
  };
  window.__enchantSnapshot=(operation=null,epoch=live.epoch)=>{
@@ -51,7 +59,7 @@ SETUP = r'''async s=>{
   s.last_event_id=Math.max(live.lastId,equipmentEnchantUI.eventId||0);
   return s;
  };
- const banner=document.createElement('p');banner.textContent='OFFLINE / SYNTHETIC · 875 / 201 / 5910 · 无实服消费';
+ const banner=document.createElement('p');banner.textContent='OFFLINE / SYNTHETIC · 875 / 311 / 201 / 5910 · 无实服消费';
  banner.style='background:#8b1616;color:white;padding:8px';document.getElementById('equipment-enchant-panel').prepend(banner);
 }'''
 
@@ -60,12 +68,14 @@ def verify(page, out, report):
     state = next(x['state'] for x in json.loads((ROOT / HISTORY).read_text())['steps']
                  if x['step'] == 'pre_logout')
     state['enchant_capability'] = enchant_capability()
+    state['enchant_capabilities'] = enchant_capabilities()
     report.update(history_step='pre_logout', synthetic_enchant_assets_and_receipts=True,
                   limits=[
-                      'T774 is a historical seed only; 875, 201, 5910 and all current deltas/receipts are synthetic.',
+                      'T774 is a historical seed only; 875, 311, 201, 5910 and all current deltas/receipts are synthetic.',
+                      'Collision is an explicit synthetic same-map snapshot built from current public resource bytes and validated by production MapCollision.',
                       'Production normal DOM, LiveConnection.sync/event and shared dispatcher are exercised; no wire parser.',
                       'Refresh calls are counted in memory; snapshot/generation replacement is injected, not a network reconnect.',
-                      'Original restrict bit6 is fixed success; random enchant mechanics are unsupported.',
+                      '875 fixed success and 311 result2/result3 authority are synthetic; no random sampling or live outcome verification.',
                       'No real consumption, refusal, persistence, Windows comparison or live server evidence.'])
 
     def check(js, label):
@@ -76,8 +86,8 @@ def verify(page, out, report):
         if page.locator('#bag-panel').is_hidden():
             page.locator('[data-panel-target="bag-panel"]').click()
 
-    def preview(target):
-        page.locator('#enchant-material').select_option('17')
+    def preview(target, material=17):
+        page.locator('#enchant-material').select_option(str(material))
         page.locator('#enchant-target').select_option(str(target))
         page.locator('#enchant-select').click()
 
@@ -88,15 +98,15 @@ def verify(page, out, report):
     def delta(slot, item):
         page.evaluate('e=>__enchantEvent({type:"inventory_delta",...e})', {'slot': slot, 'item': item})
 
-    def assert_request(index, target):
+    def assert_request(index, target, material=17):
         check(f'''(()=>{{const b=__calls[{index}]?.body,s=__enchantSeed.world.inventory.pocket;
           return __calls.length==={index + 1} && __calls[{index}].path==='/api/inventory/enchant' &&
           Object.keys(b).sort().join(',')==='epoch,expected_material,expected_target,material_slot,request_id,target_slot' &&
           b.epoch===worldPreview.live.epoch && /^[A-Za-z0-9_-]{{1,80}}$/.test(b.request_id) &&
-          b.material_slot===17 && b.target_slot==={target} &&
-          JSON.stringify(b.expected_material)===JSON.stringify(s[17]) &&
+          b.material_slot==={material} && b.target_slot==={target} &&
+          JSON.stringify(b.expected_material)===JSON.stringify(s[{material}]) &&
           JSON.stringify(b.expected_target)===JSON.stringify(s[{target}]) &&
-          JSON.stringify(gameplay.world.inventory.pocket[17])===JSON.stringify(s[17]) &&
+          JSON.stringify(gameplay.world.inventory.pocket[{material}])===JSON.stringify(s[{material}]) &&
           JSON.stringify(gameplay.world.inventory.pocket[{target}])===JSON.stringify(s[{target}]);}})()''',
               f'intent {index + 1}: one exact API request with full sources and no optimistic mutation')
 
@@ -195,6 +205,69 @@ def verify(page, out, report):
     preview(18)
     page.evaluate('__enchantEvent({type:"inventory_delta",slot:18,item:{...gameplay.world.inventory.pocket[18],option:1}})')
     check('!equipmentEnchantUI.preview && document.getElementById("enchant-confirm").disabled && __calls.length===3', 'changed target invalidates unsent preview without another request')
+    # T812: normal 311 controls and authoritative random-failure projections.
+    page.evaluate('__seedEnchant(1812)')
+    preview(18, 16)
+    check('equipmentEnchantUI.preview.profile.random && equipmentEnchantUI.preview.expected_material.item===311 && document.getElementById("enchant-preview").textContent.includes("永久销毁") && document.getElementById("enchant-preview").textContent.includes("无论结果均消耗材料") && __calls.length===3',
+          '311 / 201 normal preview explicitly warns of random failure, permanent destruction and material cost')
+    page.locator('#enchant-cancel').click()
+    check('!equipmentEnchantUI.busy && __calls.length===3', '311 cancellation sends no request')
+    preview(19, 16)
+    check('document.getElementById("enchant-preview").textContent.includes("失败时装备保持原样") && !document.getElementById("enchant-preview").textContent.includes("永久销毁")',
+          '311 / 5910 preview promises only the supported retained-equipment failure branch')
+    page.locator('#enchant-cancel').click()
+    for index, target, result in ((3, 19, 2), (4, 18, 3)):
+        page.evaluate('__seedEnchant(1812+' + str(index) + ')')
+        preview(target, 16)
+        page.locator('#enchant-confirm').click(click_count=2, delay=30)
+        assert_request(index, target, 16)
+        outcome = {'result': result, 'target_slot': None}
+        operation(index)
+        check('document.getElementById("inventory-status").textContent.includes("附加属性") && !document.getElementById("inventory-status").textContent.includes("移动")',
+              f'311 result{result}: shared normal bag describes pending enchant')
+        delta(16, page.evaluate(f'__enchantReceipt({index}).expected_after.material'))
+        operation(index, material=True, result=outcome)
+        check(f'equipmentEnchantUI.busy && equipmentEnchantUI.operation.status==="pending" && !equipmentEnchantUI.operation.observed.target && gameplay.world.inventory.pocket[{target}].option===0',
+              f'311 result{result}: material and result alone cannot confirm or destroy target')
+        after = page.evaluate('a=>__enchantReceipt(...a).expected_after', [index, 'pending', True, False, outcome])
+        delta(target, after['target'])
+        check('equipmentEnchantUI.operation.status==="pending" && equipmentEnchantUI.busy',
+              f'311 result{result}: target authority projects assets without inventing terminal receipt')
+        operation(index, 'confirmed', True, True, outcome)
+        asset_check = f'gameplay.world.inventory.pocket[{target}].option===0' if result == 2 else f'!gameplay.world.inventory.pocket[{target}]'
+        word = '保持' if result == 2 else '销毁'
+        check(f'equipmentEnchantUI.operation.status==="confirmed" && !equipmentEnchantUI.busy && gameplay.world.inventory.pocket[16].count===1 && {asset_check} && __calls.length==={index + 1}',
+              f'311 result{result}: explicit three-evidence authority confirms one material cost and correct target state')
+        check(f'["inventory-status","enchant-status"].every(id=>{{const t=document.getElementById(id).textContent;return t.includes("失败")&&t.includes("{word}")&&!t.includes("整堆移动")}})',
+              f'311 result{result}: shared bag and enchant status report the actual failure branch')
+        page.locator('#equipment-enchant-panel').screenshot(path=str(out / f'311-result{result}-synthetic.png'))
+        page.evaluate('async i=>{__calls[i].resolve(__enchantReceipt(i));await Promise.resolve();await Promise.resolve()}', index)
+        check('equipmentEnchantUI.operation.status==="confirmed" && !equipmentEnchantUI.busy',
+              f'311 result{result}: late HTTP pending cannot replace terminal authority')
+
+    page.evaluate('__seedEnchant(1820)')
+    preview(18, 16)
+    page.locator('#enchant-confirm').click()
+    assert_request(5, 18, 16)
+    operation(5, 'conflict', True, False, {'result': 3, 'target_slot': None})
+    check('equipmentEnchantUI.busy && equipmentEnchantUI.operation.status==="conflict" && document.getElementById("enchant-status").textContent.includes("差异") && __calls.length===6 && gameplay.world.inventory.pocket[18].item===201',
+          '311 conflict keeps shared ownership without inferring target destruction or resending')
+    page.evaluate("""async()=>{
+      window.__randomOldStream=worldPreview.live.generation;
+      const s=__enchantSnapshot(null,1821);
+      s.world.inventory_previous={original_epoch:1820,prior_session:true,operation:__enchantReceipt(5,'conflict',true,false,{result:3,target_slot:null})};
+      await __enchantSync(s);
+    }""")
+    check('!equipmentEnchantUI.busy && equipmentEnchantUI.operation===null && equipmentEnchantUI.previous.operation.status==="conflict" && document.getElementById("enchant-status").textContent.includes("不补记旧请求成功")',
+          '311 conflict becomes read-only prior-session history after replacement')
+    page.evaluate("""async()=>{
+      const operation=__enchantReceipt(5,'confirmed',true,true,{result:3,target_slot:null});
+      __calls[5].resolve(operation);await Promise.resolve();await Promise.resolve();
+      __enchantEvent({type:'inventory_operation',epoch:1820,operation});
+      __enchantEvent({type:'inventory_operation',operation},__randomOldStream);
+    }""")
+    check('equipmentEnchantUI.operation===null && equipmentEnchantUI.previous.operation.status==="conflict" && gameplay.world.inventory_operation===null && gameplay.world.inventory.pocket[18].item===201 && __calls.length===6',
+          '311 late HTTP, old epoch and retired stream cannot leak a destructive result into new session')
     report['synthetic_posts'] = page.evaluate('__calls.map(({path,body})=>({path,body}))')
     report['synthetic_refreshes'] = page.evaluate('__reads')
 

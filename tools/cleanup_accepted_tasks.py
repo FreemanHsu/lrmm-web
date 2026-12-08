@@ -25,7 +25,19 @@ def main():
         need(set(git('rev-list',row['base']+'..'+row['head']).decode().split())=={p['original'] for p in row['patches']})
         for proof in row['patches']:
             original,integrated=proof['original'],proof['integrated'];need(re.fullmatch(r'[a-f0-9]{40}',original) and re.fullmatch(r'[a-f0-9]{40}',integrated))
-            patch=git('diff',original+'^',original,'--binary');need(patch==git('diff',integrated+'^',integrated,'--binary') and hashlib.sha256(patch).hexdigest()==proof['exact_patch_sha256'])
+            patch=git('diff',original+'^',original,'--binary');applied=git('diff',integrated+'^',integrated,'--binary')
+            if 'exact_patch_sha256' in proof:
+                need(patch==applied and hashlib.sha256(patch).hexdigest()==proof['exact_patch_sha256'])
+            else:
+                # A prior unrelated edit can change only the index blob IDs.
+                # Preserve every textual hunk/context/mode byte; binary patches
+                # require exact equality and cannot use this metadata exception.
+                need(b'GIT binary patch' not in patch and b'GIT binary patch' not in applied)
+                normalize=lambda raw:re.sub(rb'^index [0-9a-f]+\.\.[0-9a-f]+(?= |$)',b'index <reviewed-blob-ids>',raw,flags=re.M)
+                need(normalize(patch)==normalize(applied)
+                     and hashlib.sha256(patch).hexdigest()==proof['original_patch_sha256']
+                     and hashlib.sha256(applied).hexdigest()==proof['integrated_patch_sha256']
+                     and hashlib.sha256(normalize(patch)).hexdigest()==proof['index_metadata_normalized_sha256'])
             subprocess.run(['git','merge-base','--is-ancestor',integrated,'HEAD'],cwd=ROOT,check=True)
         if row['ignored_files']:
             item=next(r for r in saved['worktrees'] if r['path']==str(tree));need(Path(item['archive'])==base/task/'var' and manifest(tree/'var')==item['manifest']==manifest(Path(item['archive'])))

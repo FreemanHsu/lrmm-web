@@ -1,0 +1,13 @@
+test_rx_floor_rejects_all_three_evidence_sources (__main__.ReviewRandomSession.test_rx_floor_rejects_all_three_evidence_sources) ... ok
+test_refusal_without_changes_rejected_with_either_change_conflicts (__main__.ReviewRandomSession.test_refusal_without_changes_rejected_with_either_change_conflicts) ... ok
+test_late_c4_and_85_cannot_rewrite_any_terminal_receipt (__main__.ReviewRandomSession.test_late_c4_and_85_cannot_rewrite_any_terminal_receipt) ... ok
+test_replaced_owner_cannot_receive_old_evidence_or_unknown_c4_recovery (__main__.ReviewRandomSession.test_replaced_owner_cannot_receive_old_evidence_or_unknown_c4_recovery) ... ok
+test_full_68_cannot_supply_missing_ack_or_slots (__main__.ReviewRandomSession.test_full_68_cannot_supply_missing_ack_or_slots) ... ok
+test_disconnect_history_new_entry_cannot_replay_or_backfill (__main__.ReviewRandomSession.test_disconnect_history_new_entry_cannot_replay_or_backfill) ... ok
+test_write_guard_rechecks_both_sources_death_and_all_owner_coordinates (__main__.ReviewRandomSession.test_write_guard_rechecks_both_sources_death_and_all_owner_coordinates) ... ok
+test_prewrite_packets_project_authority_without_receipts (__main__.ReviewRandomSession.test_prewrite_packets_project_authority_without_receipts) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.230s
+
+OK

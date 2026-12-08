@@ -8,6 +8,7 @@
   if(!panel||!button)return;
   panel.hidden=!visible;
   if(id==='bag-panel'){if(visible)window.inventoryDragUI?.paint();else{window.inventoryDragUI?.close();window.petStatItemUI?.close();window.dyeItemUI?.cancel();window.equipmentEnchantUI?.close()}}
+  if(id==='pets-panel'){if(visible)window.petUI?.paintPocketDrag();else window.petUI?.closePocketDrag()}
   button.setAttribute('aria-expanded',String(visible));
   if(focus){
    const target=visible?panel:button;
