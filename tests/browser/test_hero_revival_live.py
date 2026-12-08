@@ -53,18 +53,18 @@ def run(x,raw):
                          and len(w['pets'])==6 and all(r['storage']==1 for r in w['pets'].values()),'Finite dedicated Lv15 empty-equipment/pocket-pet starting state required')
     fixed=protected(w);exp=w['player']['experience'];require(raw.exists(),'Non-authentication capture required')
     # Existing 057 east exit to003; no destination packet/teleport fabrication.
-    s=walk_or_observed_death(x,[180,84],transition='003',limit=32,allow_collision_replan=True)
+    s=walk_or_observed_death(x,[180,84],transition='003',limit=32,allow_collision_replan=True,collision_replan_limit=16)
     require(protected(s['world'])==fixed,'Assets changed before encounter')
     for goal in ([45,175],[65,150]):
         if dead(s):break
         enemies=[e for e in s['world']['entities'].values() if e['kind']==4 and e.get('status')!=1 and e.get('hp',0)>0 and e.get('level',0)>=15]
         if enemies:break
-        s=walk_or_observed_death(x,goal,limit=12,allow_collision_replan=True)
+        s=walk_or_observed_death(x,goal,limit=12,allow_collision_replan=True,collision_replan_limit=16)
     if not dead(s):
         enemies=[e for e in s['world']['entities'].values() if e['kind']==4 and e.get('status')!=1 and e.get('hp',0)>0 and e.get('level',0)>=15]
         require(bool(enemies),'No suitable natural encounter in bounded survey; no invented death')
         e=max(enemies,key=lambda e:(e.get('level',0),e.get('hp',0)));x.report['selected_monster']=deepcopy(e);x.save()
-        s=walk_or_observed_death(x,e['cell'],limit=12,allow_collision_replan=True)
+        s=walk_or_observed_death(x,e['cell'],limit=12,allow_collision_replan=True,collision_replan_limit=16)
         if not dead(s):
             before=e;e=s['world']['entities'].get(e['key']);require(e and e.get('hp',0)>0 and e.get('status')!=1 and e['resource']==before['resource'] and e.get('entry_generation')==before.get('entry_generation'),'Encounter changed')
             p.locator('#pets-attack').uncheck();p.locator('#owner-attack').check();p.locator('#monster-list').select_option(e['key'])
@@ -87,7 +87,7 @@ def run(x,raw):
     x.shot('revived');x.report['revival_receipt']=deepcopy(op);x.save()
     require(s['world']['map']=='057','Actual return map not supported for bounded follow-up walk')
     c=next(r['cell'] for r in s['latest'] if r['slot']==0)
-    s=walk(x,[c[0]+2,c[1]],limit=3,allow_collision_replan=True);x.snapshot('post_revival_move',s)
+    s=walk(x,[c[0]+2,c[1]],limit=3,allow_collision_replan=True,collision_replan_limit=16);x.snapshot('post_revival_move',s)
     require(protected(s['world'])==fixed,'Post-revival movement changed assets')
     saved_map=s['world']['map'];saved_cell=deepcopy(next(row['target'] for row in s['latest'] if row['slot']==0))
     x.report['expected_saved_location']=dict(map=saved_map,cell=saved_cell);x.save()

@@ -23,7 +23,8 @@ PLAN=r'''goal=>{
  return {cell:plan.target,request_goal:goal,options,body:{epoch:l.epoch,actors:plan.actors},start:[p.cell.x,p.cell.y],steps:plan.path.length-1,shortened:plan.shortened};
 }'''
 
-def walk(x,goal,*,transition=None,limit=32,allow_collision_replan=False):
+def walk(x,goal,*,transition=None,limit=32,allow_collision_replan=False,collision_replan_limit=4):
+    require(type(collision_replan_limit) is int and 0<=collision_replan_limit<=32,'Bounded collision replan limit required')
     p=x.page;start=x.state();epoch=start['epoch'];previous=None;replans=0
     for number in range(limit):
         s=x.state()
@@ -68,7 +69,7 @@ def walk(x,goal,*,transition=None,limit=32,allow_collision_replan=False):
                 (w.nav.flags!==c.flags||l.collision?.current!==c.collision)&&
                 c.actors.length===w.sim.pets.length+1&&c.actors.every(m=>
                   [w.sim.player,...w.sim.pets].includes(m.actor)&&m.actor.serverSlot===m.slot&&m.actor.generation===m.generation)}'''
-            require(replans<4 and p.evaluate(same_context),'Non-collision invalidation or replan budget exhausted')
+            require(replans<collision_replan_limit and p.evaluate(same_context),'Non-collision invalidation or replan budget exhausted')
             p.wait_for_function('()=>{const w=worldPreview;return !w.live.pending.size&&[w.sim.player,...w.sim.pets].every(a=>!a.action&&!a.route.length&&!a.segment)}',timeout=20000)
             require(p.evaluate(same_context) and p.evaluate('WorldNavigation.partyMoveProgress(__ownedPartyContext.plan,[worldPreview.sim.player,...worldPreview.sim.pets])')=='reached','Collision update stopped party short; no replan')
             replans+=1;x.report.setdefault('completed_collision_replans',[]).append(dict(epoch=epoch,original_body=plan['body']))
