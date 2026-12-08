@@ -4,13 +4,13 @@
 
 ## 唯一操作权与授权
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。用户全部测试服虚拟资产使用授权长期有效，无须逐笔审批；无现实付费、删除/重置存档、DB/服务规则/GM修改、无关玩家或公共暴露授权。
-**当前无网关、无实服、无SQL。** T641实际已正常offline264/retry1，closed_attempt263，login/manager/zone全部complete；网关7436已停、wrapper86854 exit143及driver48514 exit0均已收取，自有隧道已释放，五端口无监听；var/t641-root-lease-01.json released。下一网关需现场核fresh264/retry0/last_closeNone。T643一次五SELECT只读保存已实际通过并退出；driver96006 exit0、lease released，当前没有SQL会话。
+**当前无网关、无实服、无SQL。** T644冻结f28cde4已实际完成265首BE中断→266恢复→正常offline267/retry1/closed266，login/manager/zone全部complete。Probe PID12061已退出，launcher87928 exit0已收，五端口无监听，自有隧道已释放；var/t644-root-lease-01.json released。下一新网关需现场核fresh267/retry0/last_closeNone。最近SQL仍T643，不能把它写成本次slot2复活后的存档证据。
 **任务2已实际提交完成；绝不可再次提交或自动打开已完成NPC251（choice1会写switch10）。** 后续仅重入/刷新/恢复及存档核验。
 
 ## 当前角色与资产
-专用slot2 **1707120702** / type0 / serial7716523971272904706，地图057；T641恢复新66确认[130,97]。Lv14、HP56/56、GP1718891、free44/SP9、skill1lv1 allocated4。任务1=2、任务2=2；无装备，槽0/1角色未操作。主人XP不在新66暴露，不冒称保存已核。
+专用slot2 **1707120702** / type0 / serial7716523971272904706，地图057；T644恢复266新66确认[130,97]。Lv14、HP56/56、GP1717867、free44/SP9、skill1lv1 allocated4。任务1=2、任务2=2；无装备，槽0/1角色未操作。主人XP不在新66暴露，不冒称保存已核。
 12占用背包槽：0=8326×1 duration10800；1=8593×99；2=8115×9；3=5905×1、4=5904×1（T636真实交换恢复后保留），5/6=5906/5907各1；7/8=5908各1；9/10=5909各1；11=5910×1。普通3704槽12早已使用；本批357×1入同槽后已被任务提交真实消耗，当前槽12空。不可重跑旧T616准备或T615提交。
-无出战宠，六只均口袋。slot0 resource208/Lv17/variant0/HP68/132、XP36569/base30753/next39848；slot1 resource208/Lv16经T641真实单9F/BE→A4复活，variant0、HP131/131；其余2..5资源208/341/327/278、Lv16/38/38/35、variant1保持。T626历史固定8SELECT：任务2 state2/end_count1/end1796703708，switch9 count1、10缺行；完整12槽/GP1719915/空装备与恢复快照一致。其他地面物品未拾。
+无出战宠，六只均口袋。slot0 resource208/Lv17/variant0/HP68/132、XP36569/base30753/next39848；slot1 resource208/Lv16经T641真实单9F/BE→A4复活，variant0、HP131/131；slot2 resource208/Lv16经T644首BE中断后266新67确认variant0、HP121/121；slot3..5资源341/327/278、Lv38/38/35、variant1保持。T626历史固定8SELECT：任务2 state2/end_count1/end1796703708，switch9 count1、10缺行；完整12槽/GP1719915/空装备与恢复快照一致。其他地面物品未拾。
 
 ## 已验证闭环与当前边界
 - T616冻结94e9248：正常UI3704回血、8115复活10→9、召唤；原driver因active67 budget3→0 failed，root65原包/全资产/T622独审限定接受，不改failed。T616/T617工作树已验清理。
@@ -44,13 +44,10 @@ T641冻结a1829e4实际passed：258023→259059→260017→261003→262057，62�
 
 任务2里程碑已清T600/T615/T618/T624/T626/T627/T630七树/分支/附件（evidence/quest2-milestone-cleanup.json）；完整bundle保留，无独有var丢失。历史T606/T599/T605/T609/T610/T612/T616/T617也已清。本次地图资源收束又清T604/T614两树/分支/附件：65/61归档文件（含manifest）逐字节一致，完整bundle先验证，原→集成binary补丁相等，见evidence/map023-assets-cleanup.json；剩余视觉范围保留于主库，不依赖旧树。本次交换里程碑另已清T633/T634/T636三树/临时分支/附件，完整bundle验证、原→集成binary补丁相等、无独有var。本次NPC里程碑另清T638/T639两树/临时分支/附件（evidence/map023-npc-milestone-cleanup.json）。当前仅保留T613/T625原正向driver未验；main及主集成分支保留，不推送或改历史。
 
-本次付费复活正常闭环里程碑已清T641/T643两树/临时分支/附件，见evidence/paid-revive-milestone-cleanup.json；两原→集成binary补丁逐字节相等，完整bundle先验证，无独有未保存产物。当前仅保留T613/T625未验原正向driver和主集成/main。下一具体任务：基于已归档T641/T643最新存档前像，口袋2唯一正费9F，在真实首BE已应用、A4未应用且receipt pending时切自有zone，自动恢复核当前资产、旧unconfirmed不升级且不重发；无必要再重复四门、正常付款或SQL全表。完整客户端仍未完成。
+本次付费复活正常闭环里程碑已清T641/T643两树/临时分支/附件，见evidence/paid-revive-milestone-cleanup.json；两原→集成binary补丁逐字节相等，完整bundle先验证，无独有未保存产物。当前仅保留T613/T625未验原正向driver和主集成/main。当时的下一项首BE中断已由T644完成，最新事实见下节。完整客户端仍未完成。
 
-## 活跃子任务 T644
-基线d490b93，独立树`/Users/jun/.codex/worktrees/t644/lrmm-web`、分支`codex/t644-paid-revive-recovery`已创建并关联本聊天。agent只实现四个新文件：tests/browser/test_pet_revive_payment_recovery.py、tests/unit/test_pet_revive_payment_recovery.py、tools/run_pet_revive_payment_recovery.py、docs/tasks/T644-paid-revive-recovery.md；不得改公共生产或实服/API/Chrome/SQL/配置/凭据/缓存。复用T636专有PID/SSH launcher、生产on_packet切点与只读Chrome history观察，以及T641当前服务/报价合同；只用口袋2一次正费9F，实际BE应用后pending切断，自动恢复核全资产与旧unconfirmed，不补ACK/重发/退款。正常UI依据沿已验T641，不重复四门或slot1付款；source/lease/fresh264必须由root现场确认，当前没有自有网关运行。
-预期税100另扣1024 GP至1717867仅是预计，须当次9C和实际回复证明。若未捕获切点或恢复为扣款未复活/其它资产漂移，保留partial/未知且不再换第三只试。待交付后root审代码、专项、真实执行与原包验收。T644为活跃树须保留；此前T641/T643已清，T613/T625未验仍保留。
-
-T645（0989256）已修正已存活宠物仍显示“暂未取得费用”的误导文字，改为由服务器variant0驱动“当前存活，无需复活”；既有付款21组及复活10组Node检查通过。只属离线UI修复，不改写T641原实测版本。
-
-## 活跃子任务 T646
-基线0989256，独立树`/Users/jun/.codex/worktrees/t646/lrmm-web`、分支`codex/t646-pet-synthesis-contract`已创建并关联。只读原客户端/服务端与配方资料，收束宠物合成的一个可实施首流程、请求与响应及必要前置条件；不执行实服、SQL或修改公共生产。文件独占tasks/T646-pet-synthesis-contract.md、tools/research_pet_synthesis.py、evidence/t646-pet-synthesis-contract.json；后两项按必要创建。当前宠物是否满足配方尚未知，不能以中文NPC名称推断机制或当前可用性。主agent继续T644恢复闭环，不等全配方盘点。
+## 最新里程碑与下一功能
+T644原88a1281+fb23ec0顺序集成0a0d5b3+afac816；root11专项2.620s通过，T642独审先发现并复核修复BE早于drain的竞态。实际唯一guard批准/9F drain trace，20原包包含265真实BE1717867且无已应用A4；切点目标仍死、receipt pending。266新66/六67/68/43确认目标slot2存活，全其他资产保持，旧receipt仍unconfirmed、不重发。真实Chrome只读initial/refresh/reload零POST，截图已目视；正常offline267。root核368源指纹/原包/完整资产，T642实际独核通过。见evidence/t644-root-verification-01.json。此项为生产API发起，不冒称正常UI发起或原始出站9F，不新增SQL/崩溃耐久结论。
+T646原615c2d8→a5796b2，root四源/22窗口10438B及两dispatch复验通过。当前六宠全sex0，普通无材料合成要求异性；先接type4/mode1服务与C1→C2只读查询。C2只有成功率和失败扣级参数，不含金币；A0成功/随机失败与保存仍未实现。下一任务为可操作查询入口，随后准备有效组合完成真正随机合成，不能把只读入口称完整合成。
+T645（0989256）已修正已存活宠物仍显示“暂未取得费用”的误导文字，改为服务器variant0驱动“当前存活，无需复活”；既有付款21组及复活10组Node检查通过，只属离线UI修复。
+本里程碑T644/T646均已停工并验清：两树/临时分支/附件移除，T644两提交完整范围及T646单提交的原→集成binary补丁逐字节相等，完整bundle先验证，无独有未保存var产物。见evidence/paid-revive-recovery-milestone-cleanup.json。保留T613/T625未验原正向driver、main及主集成分支。

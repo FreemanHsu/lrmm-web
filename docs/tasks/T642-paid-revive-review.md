@@ -70,3 +70,31 @@ epoch258/259/260/261/262/263每代均恰有一条66、六条67、一条68、一�
 独立终态与report.terminal_state仅排除采样钟 `bridge_ms`，其余字段严格相等：offline264、retry1、ready/connected=false、world=None、zone_connections0、last_close epoch263 complete。全部归档PNG哈希与report清单匹配；本次未另做视觉审查。
 
 SQL选定保存、单证中断、真实拒绝及永久宠物身份不在本次结论内；root正在另行处理SQL，不把新66/67等同数据库全字段或崩溃耐久证明。没有追加生产修改、测试或其它产物，仅补本文；实际续审完成，已停工。
+
+## T644 实际首 BE 中断与恢复独立复核
+
+2026-12-08，实际冻结 `f28cde41a107f466c2669ee8cd9638e8bcb8f567`。限定经济/恢复独核通过，无新增缺陷。直接读取归档8件、manifest、完整report/events和20条原包，独立内存脚本解析并断言，未调用root verifier，未执行实服/浏览器/SQL/全源或既有低风险测试；仅追加本文。368文件全源证明及进程退出/端口清理复用root，不称本次独立复跑。
+
+归档目录为 `docs/evidence/t644-paid-revive-recovery-actual01/`，8件SHA均与manifest逐项一致。report SHA=`1c73e05c7c7a1c36422d9445e5216b2cdbff9752ac516490e4c16e3093b00a44`；原包 SHA=`e498132fc660847b32fbd2ab84e2f386738f1df8c217988c215f1af93fe54900`；cut SHA=`e25ab809eeca63828b311b3aa5ab27a0334ef0da6d143f6ab1d7172e4b531afb`；events SHA=`249bb05be5a2cccfa9ca73eef1bb3aff1095908b7f0eae084d3a287e10d17942`。独立events与report.events、cut与report.cut、history-view与report.recovery_ui全部严格相等。
+
+### 实际单证切点及唯一付款
+
+epoch265原包第10行 `9c060064`，第11行唯一 `be6b361a00`，received_ms=2137079401.890416；BE绝对金币1717867，等于1718891−1024。原包及全部owner SSE均没有已接收/已应用A4。cut快照在BE应用后仍pending，目标槽2完整源仍variant1，六宠全行不变；真实cut opcode、raw、时间和金币事件一致。独立以原六67初始化 `PetReviveIntent`，当前floor26、BE27观察仍pending，封存后保持unconfirmed，未向其伪造A4。
+
+本次 UUID=`ac2fa02f-8c89-40e1-aba1-018701884265`，完整source/service/fee/gold绑定当次公开前像，槽2、NPC6、resource28、tax100。实际guard批准记录的payload=`9f066402`，与纯intent codec相同；单guard批准、单drain完成trace，均归epoch265。全部请求严格为login/select/open/one/logout各一次，没有resync、第二付款或补偿入口。guard批准和实际payload记录不是原始出站抓包；该边界保持。切点无A4仅说明此Probe没有收到/应用A4，不推定服务器未发送A4。
+
+### 恢复后的全部资产
+
+265与266各有完整66/六67/68/43，原包解码与各自公开状态逐项匹配；265初始完整宠物、背包装备、技能/SP、任务绑定T641已接受终态。266新66为GP1717867；新67仅槽2的record30从1变0，目标其余119字节与另外5宠全部120字节严格保持，96..99也无差异。目标Lv16、XP23569、HP121/121、MP35/35、equipment_slots0，新67全部派生字段与公开行相等。其它宠物含已活槽0/1均保持。
+
+所有记录的完整world步骤和cut状态中，背包全部行、空装备、角色属性/HP/位置、技能/SP、任务1/2均2及同步完整标志保持；只允许此次扣款和目标复活，以及新entry身份变化。恢复新状态不能反向充当旧操作的第二确认。
+
+### 旧历史、只读观察与关闭
+
+完整events只有两条该UUID的付款事件：id89 pending、id92 unconfirmed；唯一扣款gold事件在二者之间，未出现confirmed。恢复266各步骤、Chrome initial/refresh/reload以及最终offline267都保留旧epoch265的unconfirmed并标 `prior_session=True`，本代操作表为空、本代9F计数0。
+
+history-view三次观察的金币/完整六宠/历史收据与恢复快照严格相等，当前operation/flight/request/choice均None，确认按钮禁用，文字明确“上次操作记录”“未确认”“不会自动重发”“此记录不确认当前操作”。只读HTTP审计为3次state GET、3条事件流、190次静态GET、零POST/拒绝/错误，cleanup_complete=true；归档3张PNG哈希一致并符合manifest，本次未重新打开Chrome或另做视觉审查。
+
+恢复认证证据实际关闭旧attempt265的login/manager/zone三role；末态offline267、retry1、ready/connected=false、world=None、zone_connections0，last_close266三role complete。没有经济结果未明标记；这表示当前恢复资产已核清，旧receipt仍然unconfirmed。
+
+本样本由生产API发起，正常玩家付款入口沿T641；不新增SQL、永久宠物身份、全字段原子保存或崩溃耐久结论。单证实际异常闭环在上述范围完成；本次没有新driver或独有var产物，已停工。

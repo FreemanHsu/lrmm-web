@@ -66,3 +66,6 @@ NPC侧执行再次验证当前type4/有效/16格范围及税；普通路径要�
 `tools/research_pet_synthesis.py`默认只验归档，`--full-source`复验research_inventory所列四源整SHA及22窗口10438B原字节、两dispatch；没有网络/原程序执行。JSON包含有限完整查询/核心合成函数的原字节与汇编、T643所选六宠及来源SHA，必要证据全部跟踪，不依赖工作树var。
 
 已运行`python3 -B tools/research_pet_synthesis.py --full-source`：PASS，22窗口10438B、两dispatch、T643六宠。这只验证静态证据完整性，不证明当前配置、实服成功率、Windows视觉、实服执行/失败/保存或随机分布。未跑整默认测试、未新增真实driver。交付后停工；root集成验收后本树可按里程碑规则清理。
+
+## root集成与验收
+615c2d8→a5796b2。root运行完整原四源复验通过22窗口10438B、两dispatch及所选宠物；有限静态合同接受，不等于功能实施/实服可用或完整合成验收。本树/分支/附件已验清，完整bundle已保存、原→集成binary补丁等价、无独有var产物，见evidence/paid-revive-recovery-milestone-cleanup.json。

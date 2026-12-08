@@ -25,3 +25,7 @@ launcher仅显式execute建立privatecontrol SSH隧道，检查18800与四隧道
 两个CLI help、launcher print-source-digest纯离线通过，git diff --check通过。未执行actual/preflight实服、Chrome、SQL、SSH或读取配置凭据，无独有var产物；仅临时目录内的测试运行时夹具，测试后清理。冻结集成后由root重新取digest，不沿用本子树数字。
 
 独审指出并已修复drain竞态：实际BE可先于send trace到达，切点不再要求trace计数1。真实send_guarded/Connection锁/生产guard完整保留，仅本自有client临时wrapper采样guard批准后恢复原方法。新增锁等待期BE零write/零cut及drain内BE后reset封存旧unconfirmed；同测试还覆盖drain在新epoch正常返回产生真实迟到trace，无伪造trace或第二frame。partial/unresolved_result使用guard_approved，避免写边界已过但drain计数0时遗漏经济不明。
+
+## root实际验收
+原88a1281+fb23ec0→0a0d5b3+afac816。root11专项2.620s通过，T642有限独审通过。实际冻结f28cde41a107f466c2669ee8cd9638e8bcb8f567：265首BE减1024时pending切自有zone，266新66/六67/68/43确认slot2存活/HP121、GP1717867、所有其它资产保持；旧receipt不升级、不重发。真实只读Chrome三轮零POST，正常offline267/retry1/close266。root20原包及368源指纹与全部资产核验通过，T642独核通过，见evidence/t644-root-verification-01.json及原8件归档。PID12061已退出，launcher87928 exit0已收，自有隧道释放/五端口无监听、lease released。截图已目视。没有本次SQL/原始出站9F/正常UI发起声明；只称客户端未接收/应用A4，不能推定服务器未发。
+本树/临时分支/附件已按里程碑验清，完整bundle及两提交完整binary补丁等价记录见evidence/paid-revive-recovery-milestone-cleanup.json；无独有var产物。
