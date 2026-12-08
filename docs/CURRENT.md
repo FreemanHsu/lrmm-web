@@ -25,12 +25,15 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。用户全�
 - T631/T632：NPC262当前type52/map0/x0/y0，原正常放置需map匹配；任务3在057的常规入口外部阻塞，未知动态入口未全排除，不改服/虚造NPC。证据t632-npc262-configuration-01及t631-npc-spawn-code，暂停深入006，完整范围保留。
 - T633纯模型685a87b→c3d6182，root session/UI ecfeed1/f13f4dd。同API普通不同item/单件/零附加属性交换，写前完整前像+写前包隔离；T635独审发现并复核修复通过。
 - **T634实际冻结57aaeb1通过**：247正常背包5904槽3/5905槽4交换，真实双85；取消零POST/刷新零POST；248新66/六67/68/43确认交换后保存，再明确新UUID双85换回原位；正常offline249。root核24非认证原包、全部源/静态/截图及完整资产，evidence/t634-root-verification-01.json。无移动/NPC/战斗/消耗，GP1719915/六宠/任务状态保持。首85中断、第二次交换最终存档/serialSQL未验。
-- T634原5614094→57aaeb1，15专项0.529s通过，已停工；T633已停工。T635现仅只读独核实际交换结果，不操作实服。
-- 当前T633/T634树保留至交换异常恢复里程碑，不按正常两次交换宣称全交换已验收。root继续复用T118/T128原source85切断机制准备单次交换未明恢复，禁止重发或自动换回。
+- T634原5614094→57aaeb1，15专项0.529s通过，已停工；T633已停工。T635已只读独核实际交换通过并停工，见tasks/T635-swap-review.md。
+- 当前T633/T634树保留至交换异常恢复里程碑，不按正常两次交换宣称全交换已验收。T636活跃离线实现：/Users/jun/.codex/worktrees/t636/lrmm-web，codex/t636-inventory-swap-recovery，基线5f6afe4。仅新增test_inventory_swap_recovery.py、test_inventory_swap_recovery_driver.py及任务记录；复用T118/T128原source85切断机制，禁止实服/配置/缓存和生产文件修改，root独占实际操作。
 
 ## 当前回归
 最近整条默认exit0仍1917a58（5132Python及后续Node/资源skip0）。当前ecfeed1的sh scripts/test.sh：5191Python全部通过190.448s，随后旧HUD测试仍要求已移入debug的代次文字而失败；保留原exit1。生产HUD未改，仅修正测试显示约定、保留全部增长与旧epoch断言；从该项到脚本末尾的所有Node/图标/缓存地图步骤续跑exit0、资源skip0。另129背包Python/42转移UI组、inventory UI、play-shell通过。详evidence/t633-regression-01.json，不能冒称重跑整条默认exit0。T634普通swap正常/刷新/恢复已实测，单证中断/serialSQL未验。
 
 ## 下一步与里程碑清理
-任务2领取→自然宠战采集→返程提交→刷新/恢复→选定存档字段闭环已根审。全任务系统仍部分支持；完成后神树隐藏进度和下一阶段保持待做。当前清理已停工且成果已集成验收的工作树，T631已只读确认下一任务3依赖NPC262与显式神树switch10交接；T632实际单次SELECT证实262/type52/map0/x0/y0，console已正常退出；当前常规入口疑阻，未认定全环境不可用，不改服补NPC。T633纯模型原685a87b已集成c3d6182；root已接同API/session/UI与写前全背包复核，129相关Python+42UI组通过。T634独立离线准备正常交换/刷新/恢复/换回驱动，T635独审发现写前误确认并复核修复通过，已停工。无实服操作；root仍独占实际操作。
-清理只针对停止使用、已验收集成、补丁等价/实际集成已核、clean且无独有未归档成果的任务；先保留必要var与完整Git bundle。保留main/root/用户分支和活跃/未验任务，不推送或改历史。T606/T599/T605/T609/T610/T612/T616/T617历史已清。本轮T600/T615/T618/T624/T626/T627/T630七树/分支/附件已清理，所有原提交逐份binary补丁相等；T618唯一merge仅合入已在主线的内容，完整bundle均已归档验证，无未提交/忽略/独有var。见evidence/quest2-milestone-cleanup.json。保留T604/T614剩余视觉范围、T613/T625原正向driver未验分支，main/root不动。
+1. T636交付后root审查/集成/专项，使用T634末态绑定fresh249的新完整入图先核复位保存；唯一swap首85受控切断→恢复后两槽交换完成、旧收据仍未确认→正常下线。未知不重发、不自动换回。
+2. 按需复用固定只读存档查询核新布局及已有T626两件serial连续性，不扩展数据库或研究范围。
+3. 完成交换异常恢复里程碑后清理已验收T633/T634/T636树。必要证据/var与完整bundle先归档，停止使用、binary补丁等价/实际集成、clean/no unique成果均须核。
+
+任务2里程碑已清T600/T615/T618/T624/T626/T627/T630七树/分支/附件（evidence/quest2-milestone-cleanup.json）；完整bundle保留，无独有var丢失。历史T606/T599/T605/T609/T610/T612/T616/T617也已清。当前保留T604/T614剩余视觉、T613/T625原正向driver未验、T633/T634当前交换里程碑、活跃T636；main及主集成分支保留，不推送或改历史。
