@@ -4,7 +4,7 @@
 
 ## 唯一操作权与授权
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。用户全部测试服虚拟资产使用授权长期有效，无须逐笔审批；无现实付费、删除/重置存档、DB/服务规则/GM修改、无关玩家或公共暴露授权。
-**当前无网关、无实服、无SQL。** 最新offline246/retry2，closed_attempt245，login/manager/zone全部complete。自有T630 PID90933已停、wrapper18905退出143，var/t630-root-lease-01.json released。下一网关须重新确认fresh状态，不把历史terminal当当前连接。
+**当前无网关、无实服、无SQL。** 最新offline249/retry1，closed_attempt248，login/manager/zone全部complete。自有T634 PID96027已停、wrapper90292退出143，var/t634-root-lease-01.json released。下一网关须重新确认fresh249/retry0/last_closeNone，不把历史terminal当当前连接。
 **任务2已实际提交完成；绝不可再次提交或自动打开已完成NPC251（choice1会写switch10）。** 后续仅重入/刷新/恢复及存档核验。
 
 ## 当前角色与资产
@@ -21,12 +21,15 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。用户全�
 - **T615 actual02冻结a0574a1真实提交已完成**：241两次75接近、菜单1、取消零POST、唯一choice32；原42任务2=2、85清槽12、原A7与confirmedreceipt `3f1a8744-4b50-44ea-9902-e4201b6bf819` 齐全，GP1719915与全其他资产保持。driver随后错误要求42/85 protocol诊断而failed；生产只emit对应typed事件/计数。原failed/unresolved/root_action标志保留，root15原包重放ConsumptionQuestIntent独立确认经济已完成，见evidence/t615-root-verification-02.json及tools/review_quest2_submission.py。提交后刷新/恢复已由T630另行实测；SQL由T626另行核对，不把全客户端标完成。
 
 ## 当前执行与交付
-- T630原855df9c已集成d9c14b1，12专项通过。实际冻结d9c14b1：新243、硬刷新零POST、一次resync经过244拒绝后245入图，最终offline246/retry2。仅登录/选角/恢复/下线各一次，无NPC/移动/经济；当前收据始终None，历史提交独立保留。root核223源文件、20原包、完整资产及截图通过，evidence/t630-root-verification-01.json。全部操作已结束。
-- T626原54b5c76/c09aec分别集成7daa23f/b734c83，14专项通过；冻结7e9044e实际固定8SELECT全部完成、console正常退出、零重试；原执行器不变。根审evidence/t626-root-verification-01.json，lease已释放，无SQL连接。
-- T629已独立复核原提交通过。所有sub-agent均已交付停工，无活跃并行写入。
+- T630实际新243/刷新/恢复245/offline246与T6268SELECT均已根审，任务2完成闭环已归档。
+- T631/T632：NPC262当前type52/map0/x0/y0，原正常放置需map匹配；任务3在057的常规入口外部阻塞，未知动态入口未全排除，不改服/虚造NPC。证据t632-npc262-configuration-01及t631-npc-spawn-code，暂停深入006，完整范围保留。
+- T633纯模型685a87b→c3d6182，root session/UI ecfeed1/f13f4dd。同API普通不同item/单件/零附加属性交换，写前完整前像+写前包隔离；T635独审发现并复核修复通过。
+- **T634实际冻结57aaeb1通过**：247正常背包5904槽3/5905槽4交换，真实双85；取消零POST/刷新零POST；248新66/六67/68/43确认交换后保存，再明确新UUID双85换回原位；正常offline249。root核24非认证原包、全部源/静态/截图及完整资产，evidence/t634-root-verification-01.json。无移动/NPC/战斗/消耗，GP1719915/六宠/任务状态保持。首85中断、第二次交换最终存档/serialSQL未验。
+- T634原5614094→57aaeb1，15专项0.529s通过，已停工；T633已停工。T635现仅只读独核实际交换结果，不操作实服。
+- 当前T633/T634树保留至交换异常恢复里程碑，不按正常两次交换宣称全交换已验收。root继续复用T118/T128原source85切断机制准备单次交换未明恢复，禁止重发或自动换回。
 
 ## 当前回归
-最近整条默认exit0仍1917a58（5132Python及后续Node/资源skip0）。当前ecfeed1的sh scripts/test.sh：5191Python全部通过190.448s，随后旧HUD测试仍要求已移入debug的代次文字而失败；保留原exit1。生产HUD未改，仅修正测试显示约定、保留全部增长与旧epoch断言；从该项到脚本末尾的所有Node/图标/缓存地图步骤续跑exit0、资源skip0。另129背包Python/42转移UI组、inventory UI、play-shell通过。详evidence/t633-regression-01.json，不能冒称重跑整条默认exit0。当前普通swap实服待T634，单证中断/serialSQL未验。
+最近整条默认exit0仍1917a58（5132Python及后续Node/资源skip0）。当前ecfeed1的sh scripts/test.sh：5191Python全部通过190.448s，随后旧HUD测试仍要求已移入debug的代次文字而失败；保留原exit1。生产HUD未改，仅修正测试显示约定、保留全部增长与旧epoch断言；从该项到脚本末尾的所有Node/图标/缓存地图步骤续跑exit0、资源skip0。另129背包Python/42转移UI组、inventory UI、play-shell通过。详evidence/t633-regression-01.json，不能冒称重跑整条默认exit0。T634普通swap正常/刷新/恢复已实测，单证中断/serialSQL未验。
 
 ## 下一步与里程碑清理
 任务2领取→自然宠战采集→返程提交→刷新/恢复→选定存档字段闭环已根审。全任务系统仍部分支持；完成后神树隐藏进度和下一阶段保持待做。当前清理已停工且成果已集成验收的工作树，T631已只读确认下一任务3依赖NPC262与显式神树switch10交接；T632实际单次SELECT证实262/type52/map0/x0/y0，console已正常退出；当前常规入口疑阻，未认定全环境不可用，不改服补NPC。T633纯模型原685a87b已集成c3d6182；root已接同API/session/UI与写前全背包复核，129相关Python+42UI组通过。T634独立离线准备正常交换/刷新/恢复/换回驱动，T635独审发现写前误确认并复核修复通过，已停工。无实服操作；root仍独占实际操作。

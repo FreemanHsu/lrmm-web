@@ -50,3 +50,6 @@ lease需要owner=root/status=active/character=1707120702/slot=2/source_commit/lo
 `python3 -B -m unittest discover -s tests/unit -p test_inventory_swap_live_driver.py -v`：15项通过，0.505秒。覆盖真实根审输入不变/坏绑定拒绝、历史与fresh区别、七字段/完整写前前像、普通单件限制、partial/unchanged/recovery、双85 typed+计数/full68不能补ACK、固定两swap预算/新ID/未知不重发、写前guard零POST拒绝改变前像、刷新与恢复无重发/无旧ACK，以及非目标资产与非法写停止。测试的变更快照与typed事件仅为明确纯单元fixture，不生成实服成功输入。
 
 按用户最新推进要求，以正常入口→服务器权威结果→恢复异常闭环交付；复用现成可靠证据，未扩展无关研究或重跑低风险默认全套。本任务无必要独有var产物。root在里程碑验收并集成后，核子任务停用、补丁等价或实际集成记录、clean与无独有未保存成果，归档必要证据和可复现材料再清理此任务worktree及临时本地分支。保留活跃/待验/未集成果、用户分支、root与main；不推送、不改main推进方式、不重写历史。
+
+## root实际01
+原5614094集成57aaeb1，15专项0.529s通过。实际新247→首swap双85→刷新零POST→新248完整入图保存交换后布局→新UUID换回双85→offline249retry1。全程LOGIN/SELECT/TRANSFER/RESYNC/TRANSFER/LOGOUT，仅各既定预算；无经济消耗或其它游戏操作。24原包/root完整源与资产审验通过，evidence/t634-root-verification-01.json；恢复截图已目视，实际奇卡头盔/铠甲槽3/4交换可见。PID96027停止、wrapper90292退出143、lease released。第二次最终存档/serialSQL和单85中断仍未验证，不能扩大为全部交换完成。
