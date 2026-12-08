@@ -1,0 +1,11 @@
+test_every_original_file_pin_rejects_truncation_or_changed_bytes (test_forest_attached_effect.ForestBuildTests.test_every_original_file_pin_rejects_truncation_or_changed_bytes) ... ok
+test_explicit_reproducible_output_manifest_and_safe_destination (test_forest_attached_effect.ForestBuildTests.test_explicit_reproducible_output_manifest_and_safe_destination) ... ok
+test_missing_input_never_creates_output (test_forest_attached_effect.ForestBuildTests.test_missing_input_never_creates_output) ... ok
+test_original_export_matches_t860_pixels_anchors_and_timeline (test_forest_attached_effect.ForestBuildTests.test_original_export_matches_t860_pixels_anchors_and_timeline) ... ok
+test_archived_six_frames_against_independent_integer_oracle (test_forest_attached_effect.ForestPixelTests.test_archived_six_frames_against_independent_integer_oracle) ... ok
+test_incomplete_source_set_rejected (test_forest_attached_effect.ForestPixelTests.test_incomplete_source_set_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.467s
+
+OK

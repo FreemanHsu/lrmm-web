@@ -48,13 +48,23 @@ class AreaHealCodecTests(unittest.TestCase):
             self.assertEqual(parsed, dict(source_kind=3, source_id=8191,
                 target_kind=3, target_id=65535, raw_result=1, skill=12, level=level,
                 results=[dict(kind=k, id=i, raw_result=r, value=v) for k, i, r, v in rows]))
-            self.assertEqual(area_heal_capture(body), {'data': body.hex(), 'redactions': []})
+            safe = area_heal_capture(body)
+            decoded = area_heal_result(bytes.fromhex(safe['data']))
+            self.assertEqual([r['value'] for r in decoded['results']], [65535,0,0,200,0])
+            self.assertEqual([r['offset'] for r in safe['redactions']], [21,27,39])
             self.assertIsNone(area_stun_capture(body))
         self.assertEqual(area_heal_result(packet())['results'], [])
         duplicate = packet([(3, 22, 1, 0)] * 2)
         self.assertEqual(len(area_heal_result(duplicate)['results']), 2)
         many = packet([(3, 22, 1, 0)] * 101)
         self.assertEqual(len(area_heal_result(many)['results']), 101)
+
+    def test_success_values_preserved_but_unknown_total_cannot_export_opaque_values(self):
+        body = packet([(3,22,1,65000)])
+        self.assertEqual(area_heal_capture(body), {'data':body.hex(),'redactions':[]})
+        captured = area_heal_capture(packet([(3,22,1,65000)],result=255))
+        self.assertEqual(area_heal_result(bytes.fromhex(captured['data']))['results'][0]['value'],0)
+        self.assertEqual(len(captured['redactions']),1)
 
     def test_malformed_or_unknown_never_capture_raw(self):
         good = packet([(3, 22, 1, 100)])

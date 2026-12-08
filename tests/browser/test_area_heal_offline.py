@@ -34,7 +34,7 @@ def verify(page,out,r):
  check('areaHealUI.operation.status==="confirmed"&&__calls.length===1&&worldPreview.liveWorld.player.stats[11]===30','late HTTP and duplicate receipt neither downgrade nor spend')
  page.evaluate('''async()=>{__fireState.epoch++;__fireState.world.map_collision.epoch=__fireState.epoch;__fireState.world.skill_effects.epoch=__fireState.epoch;__fireState.world.skill_operation={...__confirmedHeal,prior_session:true};await __seedFire()}''')
  check('__calls.length===1&&!areaHealUI.busy','new entry retains history without replay')
- page.set_viewport_size({'width':430,'height':932});panel();page.locator('#skills-panel').screenshot(path=str(out/'area-heal-mobile.png'))
+ page.set_viewport_size({'width':430,'height':932});panel();check('document.getElementById("area-heal-results").scrollWidth<=document.getElementById("area-heal-results").clientWidth','mobile result text wraps within panel');page.locator('#skills-panel').screenshot(path=str(out/'area-heal-mobile.png'))
  page.set_viewport_size({'width':1440,'height':1100});page.locator('#skills-toggle').click()
  # Renderer uses actual original pack; only entity placement and lifetime are synthetic.
  page.evaluate('''()=>{const w=worldPreview.liveWorld,e=w.entities['4:23'];w.skill_operation=null;w.entities={'4:23':{...e,resource:422}};gameplay.retainForest();worldPreview.render()}''')

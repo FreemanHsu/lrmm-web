@@ -1,0 +1,10 @@
+test_1_actual_multi_hp_changes_and_last_member_obligation (__main__.IndependentAreaHealProbes.test_1_actual_multi_hp_changes_and_last_member_obligation) ... ok
+test_2_queued95_foreign95_and_same_bc_sequence (__main__.IndependentAreaHealProbes.test_2_queued95_foreign95_and_same_bc_sequence) ... ok
+test_3_noncenter_replacement_cannot_use_old_hp_or_late95 (__main__.IndependentAreaHealProbes.test_3_noncenter_replacement_cannot_use_old_hp_or_late95) ... ok
+test_4_prewrite_and_postwrite_errors_no_repeat_or_cross_skill_id (__main__.IndependentAreaHealProbes.test_4_prewrite_and_postwrite_errors_no_repeat_or_cross_skill_id) ... ok
+test_5_old_entry_timer_history_id_and_late_result (__main__.IndependentAreaHealProbes.test_5_old_entry_timer_history_id_and_late_result) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.118s
+
+OK

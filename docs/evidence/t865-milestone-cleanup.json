@@ -1,0 +1,82 @@
+{
+  "milestone": "t865",
+  "rows": [
+    {
+      "task": "t862",
+      "branch": "codex/t862-area-heal-pure",
+      "base": "75f79a5f1bc7f923ec6c480d8efe323470c8be81",
+      "head": "c6ab9ae8011171a4bd98dae5d3aef6cd73e616bd",
+      "worktree": "/Users/jun/.codex/worktrees/t862/lrmm-web",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "c6ab9ae8011171a4bd98dae5d3aef6cd73e616bd",
+          "integrated": "b2dde12974f768374f26a3edba568993d2a61d4b",
+          "exact_patch_sha256": "fc92a293d75462930870745eca606a5894ddd5e3a246f097967897fc2e7913c2"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t863",
+      "branch": "codex/t863-area-heal-ui",
+      "base": "75f79a5f1bc7f923ec6c480d8efe323470c8be81",
+      "head": "0e263be19e27526e42d3fda9b1016f0bc811e44d",
+      "worktree": "/Users/jun/.codex/worktrees/t863/lrmm-web",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "563dff12d4cf2b325d33373844fe2e5d7c292ede",
+          "integrated": "b115d8bfebc43e36defb7030eb15ca711b3696e6",
+          "exact_patch_sha256": "cbabd22f7ce7073ffb9ce65518a23551a4506de4580d8be789162f683440ad36"
+        },
+        {
+          "original": "0e263be19e27526e42d3fda9b1016f0bc811e44d",
+          "integrated": "72b5422a11ac0ec3df7622b0b8e36f9df9fa23c1",
+          "exact_patch_sha256": "5a9f38e5945a2fb93b60efce71af472cb6d873868384994f91749fa673923a00"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t864",
+      "branch": "codex/t864-forest-effect",
+      "base": "75f79a5f1bc7f923ec6c480d8efe323470c8be81",
+      "head": "404285c002cee5c53687e87bb3a26368c9a5f68d",
+      "worktree": "/Users/jun/.codex/worktrees/t864/lrmm-web",
+      "stopped": true,
+      "ignored_files": [
+        "var/t864/assets/ef810-pack.json",
+        "var/t864/assets/forest-attached-assets.js",
+        "var/t864/assets/manifest.json",
+        "var/t864/build.log",
+        "var/t864/js-built-pack.log"
+      ],
+      "patches": [
+        {
+          "original": "404285c002cee5c53687e87bb3a26368c9a5f68d",
+          "integrated": "84f580088038fc4cc25f85217a73cf8727d939ff",
+          "exact_patch_sha256": "2c60a8b5129cfae0e06d5410aa3236950ee8a7c4800a3fd216280f6798cfabf5"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "plan_sha256": "2b82d660074067831b2b54b37f46b46e1b48d8e1c6601b15ffba47153c91a0b4",
+  "tool_sha256": "064306421f90a7f4c033a68cd6a84f01c0aa7f913ba19d1b3180f819e6eec61f",
+  "bundle": "var/milestone-archives/t865/accepted-task-branches.bundle",
+  "bundle_sha256": "a2e45ad3538a7f688c445f848325742aa9fa1b3485a2b69cb642b3f4693e390e",
+  "bundle_verified": true,
+  "complete": true,
+  "attachments_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client"
+  ],
+  "retained_reasons": "Main/current integration and any task not named in reviewed plan."
+}

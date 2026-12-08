@@ -56,7 +56,13 @@ def area_heal_capture(body):
     Skill11's separate capture policy remains unchanged.
     """
     try:
-        area_heal_result(body)
+        parsed = area_heal_result(body)
     except ValueError:
         return None
-    return {'data': bytes(body).hex(), 'redactions': []}
+    safe = bytearray(body); redactions = []
+    for i, row in enumerate(parsed['results']):
+        if parsed['raw_result'] != 1 or row['raw_result'] != 1:
+            offset = 15 + 6*i
+            safe[offset:offset+2] = bytes(2)
+            redactions.append(dict(offset=offset, length=2, reason='unverified_area_heal_result_value'))
+    return {'data': safe.hex(), 'redactions': redactions}
