@@ -37,8 +37,10 @@ PREP_REPORT='docs/evidence/t660-core-actual03/report.json'
 PREP_PROOF='docs/evidence/t660-root-verification-03.json'
 ROUTE_REPORT='docs/evidence/t660-core-actual05/report.json'
 ROUTE_PROOF='docs/evidence/t660-root-verification-05.json'
-RESUME_REPORT='docs/evidence/t660-core-actual06/report.json'
-RESUME_PROOF='docs/evidence/t660-root-verification-06.json'
+FIRST_BATTLE_REPORT='docs/evidence/t660-core-actual06/report.json'
+FIRST_BATTLE_PROOF='docs/evidence/t660-root-verification-06.json'
+RESUME_REPORT='docs/evidence/t660-core-actual07/report.json'
+RESUME_PROOF='docs/evidence/t660-root-verification-07.json'
 collision = adapted(paid.collision, MAPS=MAPS)
 transition = adapted(t.transition, GATES=GATES, collision=collision, transport=paid.transport)
 # Keep both native paths and all gate/length guards. An adjacent detour may
@@ -124,8 +126,8 @@ def saved_start():
     require(all(x['path'] in {LOGIN,SELECT,MOVE,LOGOUT} for x in r['requests']),'No unresolved asset changes')
     current=r['steps'][-1]['state'];peaceful(s['world'],current,cross_entry=True)
     require(current['world']['map']=='023' and current['latest'][0]['target']==[99,175],'Latest actual movement required')
-    r,p=read(ROOT/RESUME_REPORT),read(ROOT/RESUME_PROOF)
-    require(p['status']=='verified_natural_core_drop_before_approach_failure' and p['report_sha256']==sha(ROOT/RESUME_REPORT)
+    r,p=read(ROOT/FIRST_BATTLE_REPORT),read(ROOT/FIRST_BATTLE_PROOF)
+    require(p['status']=='verified_natural_core_drop_before_approach_failure' and p['report_sha256']==sha(ROOT/FIRST_BATTLE_REPORT)
         and p['battle_assets_verified'] is True and p['core_pickups']==0
         and r['ended_offline'] is True and not r['root_action_required'],'Reviewed battle continuation required')
     offline(r['terminal_state'],286,attempt=285,zones=1,retry=0)
@@ -134,7 +136,16 @@ def saved_start():
     battle_assets(fight['before'],fight['after'],r['events'],fight['settlement_batch'])
     s=r['steps'][-1]['state'];peaceful(fight['after']['world'],s)
     require(s['world']['map']=='023' and s['latest'][0]['target']==[106,184],'Latest actual battle position required')
-    return s
+    r,p=read(ROOT/RESUME_REPORT),read(ROOT/RESUME_PROOF)
+    require(p['status']=='verified_battle_and_passive_pet_recovery' and p['report_sha256']==sha(ROOT/RESUME_REPORT)
+        and p['battle_assets_verified'] is True and p['passive_pet_ledger_verified'] is True
+        and r['ended_offline'] is True and not r['root_action_required'],'Reviewed second battle and passive stat update required')
+    offline(r['terminal_state'],288,attempt=287,zones=1,retry=0)
+    require(len(r['fights'])==1 and not any(x['path'] in (CORE,SUMMON,RESYNC) for x in r['requests']),'No unresolved economic action')
+    fight=r['fights'][0];peaceful(s['world'],fight['before'],cross_entry=True)
+    battle_assets(fight['before'],fight['after'],r['events'],fight['settlement_batch'])
+    current=r['steps'][-1]['state'];passive_assets(fight['after']['world'],current,r['events'],floor=fight['after']['last_event_id'],revision=fight['after']['world']['pet_roster_revision'])
+    return current
 
 
 def cross_pets(a,b):
@@ -163,6 +174,14 @@ def peaceful(reference,s,*,cross_entry=False):
     for v in (a,b):
         v.pop('map');v['player'].pop('cell');v['player'].pop('entity_id')
     require(a==b, 'Protected full assets changed outside authorized operation')
+
+
+def passive_assets(reference,s,events,*,floor,revision):
+    rows=[e for e in leaf.q.current_events(s,events) if e['id']>floor and e['type']=='owner_pets']
+    require(rows and all(e.get('opcode') in (0xbc,0xbd) for e in rows),'Only actual passive BC/BD updates outside battle')
+    a={k:deepcopy(reference[k]) for k in FIELDS}
+    a['pets']=leaf.pet_ledger(a['pets'],s,events,floor=floor,initial_revision=revision)
+    peaceful(a,s);return a
 
 
 def core_expected(s,drop):
@@ -256,7 +275,7 @@ def classify(acquisition,recovered):return 'passed' if acquisition and recovered
 def hashes():
     paths=set((ROOT/'gateway').glob('*.py'))|set((ROOT/'web').rglob('*.js'))|set((ROOT/'web').glob('*.css'))
     paths|=set((ROOT/'web').glob('*.json'))|set((ROOT/'web').glob('maps/*/world.json'))|set((ROOT/'tests/browser').glob('*.py'))
-    paths|={ROOT/p for p in (*OWN,REPORT,PROOF,PREP_REPORT,PREP_PROOF,ROUTE_REPORT,ROUTE_PROOF,RESUME_REPORT,RESUME_PROOF,'web/index.html','gateway/cipher-table.json','tools/map-registered-regions.json','scripts/start.sh')}
+    paths|={ROOT/p for p in (*OWN,REPORT,PROOF,PREP_REPORT,PREP_PROOF,ROUTE_REPORT,ROUTE_PROOF,FIRST_BATTLE_REPORT,FIRST_BATTLE_PROOF,RESUME_REPORT,RESUME_PROOF,'web/index.html','gateway/cipher-table.json','tools/map-registered-regions.json','scripts/start.sh')}
     if (ROOT/'assets-manifest.json').is_file():paths.add(ROOT/'assets-manifest.json')
     return {p.relative_to(ROOT).as_posix():sha(p) for p in sorted(paths)}
 
@@ -303,6 +322,9 @@ class Run(old.Run):
         paid.transport(s)
         require(not any(s['packet_counts'].get('zone:send:'+str(x),0) for x in (131,152,155,159,160,166,193)),
             'No inventory transfer, skill, NPC, revive, synthesis, quest or query writes')
+    def remember(self,s):
+        self.reference={k:deepcopy(s['world'][k]) for k in FIELDS}
+        self.reference_floor=s['last_event_id'];self.reference_revision=s['world']['pet_roster_revision']
     def inspect(self,s):
         require(not self.report['errors'] and time.monotonic()<self.end,'Error/deadline: cleanup only')
         require(s['mode']=='standalone' and s['epoch']==self.epoch and s['retry']==self.retry and s['ready'] is True
@@ -312,7 +334,13 @@ class Run(old.Run):
             and w['quests']=={'1':2,'2':2} and all(w[k] is True for k in FIELDS[-3:]),'Full dedicated owner assets required')
         require(w['inventory']==self.reference['inventory'] and w['skills']==self.reference['skills'], 'Unrelated items/equipment/skills changed')
         require(techniques(s)==self.first_techniques,'No synthesis technique changes during hunt')
-        if self.stage=='peaceful':peaceful(self.reference,s)
+        if self.stage=='peaceful':
+            if self.reference['pets']!=w['pets']:
+                self.page.wait_for_function('id=>(window.t609LastSeen||0)>=id',arg=s['last_event_id'],timeout=3000);self.collect()
+                passive_assets(self.reference,s,self.report['events'],floor=self.reference_floor,revision=self.reference_revision)
+                self.report.setdefault('passive_pet_updates',[]).append(dict(epoch=s['epoch'],from_id=self.reference_floor,to_id=s['last_event_id']))
+                self.remember(s)
+            peaceful(self.reference,s)
         collision(s);self.audit(s);return s
     def wait(self,predicate,timeout=20,*,cleanup=False):
         end=time.monotonic()+timeout
@@ -336,7 +364,7 @@ class Run(old.Run):
         self.page.wait_for_function('id=>(window.t609LastSeen||0)>=id',arg=s['last_event_id'],timeout=3000);self.collect()
         evidence=q.entry_events(s,self.report['events']);evidence['synthesis_techniques']=v
         evidence['actual44']=technique_entry(s,self.report['events'])
-        self.report.setdefault('entries',[]).append(evidence);self.reference={k:deepcopy(s['world'][k]) for k in FIELDS}
+        self.report.setdefault('entries',[]).append(evidence);self.remember(s)
         self.entry_pending=False;self.inspect(s);self.snapshot('entry_'+str(s['epoch']),s);self.view(s);self.shot('entry-'+str(s['epoch']))
     def pace(self,goal,gate=None):
         if not self.active_ready:return self._pace(goal,gate)
@@ -399,7 +427,7 @@ class Run(old.Run):
         require(any(e['type']=='pet_operation' and e.get('operation')==op for e in self.report['events']),'Actual summon receipt SSE')
         a=deepcopy(s['world']);a['pets']=deepcopy(after['world']['pets']);peaceful(a,after)
         self.active_ready=True;self.report['summon_confirmed']=True;self.report['summon']=dict(before=s,after=after,receipt=op)
-        self.reference={k:deepcopy(after['world'][k]) for k in FIELDS};self.stage='peaceful';self.snapshot('summoned_current208',after)
+        self.remember(after);self.stage='peaceful';self.snapshot('summoned_current208',after)
     def stop(self):
         s=self.inspect(self.state());self.click('#battle-stop',STOP,s)
         self.wait(lambda v:v['world']['combat']['target'] is None)
@@ -421,7 +449,7 @@ class Run(old.Run):
         require(batch and batch['complete'],'No bounded own kill; no second attack')
         cores,batch=attributed_core(s,after,binding,self.report['events']);battle_assets(s,after,self.report['events'],batch)
         self.report['fights'].append(dict(target=binding,before=s,after=after,settlement_batch=batch,kill_verified=True,approach=proof,cores=cores))
-        self.reference={k:deepcopy(after['world'][k]) for k in FIELDS};self.stage='peaceful';self.snapshot('after_kill',after)
+        self.remember(after);self.stage='peaceful';self.snapshot('after_kill',after)
         return cores[0] if cores else None
     def acquire(self,drop):
         # Real adjacent75 first: the pickup UI may then send only one81.
@@ -437,7 +465,7 @@ class Run(old.Run):
         after=self.wait(lambda v:v['world'] and (v['world'].get('inventory_operation') or {}).get('status') in ('confirmed','rejected','conflict','unconfirmed'))
         self.collect();body=[r['body'] for r in self.report['requests'] if r['path']==CORE][0]
         acquired=core_receipt(s,after,body,self.report['events']);a=deepcopy(s['world']);a['pets'][acquired['new_key']]=acquired['new_pet'];peaceful(a,after)
-        self.report['acquisition']=acquired;self.reference={k:deepcopy(after['world'][k]) for k in FIELDS};self.stage='peaceful'
+        self.report['acquisition']=acquired;self.remember(after);self.stage='peaceful'
         self.snapshot('core_acquired',after);self.shot('actual-new-core')
     def recover(self):
         before=self.inspect(self.state());self.collect();self.snapshot('before_resync',before)

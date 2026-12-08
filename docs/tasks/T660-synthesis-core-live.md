@@ -37,3 +37,6 @@ root a628608→3d72649，14专项1.119s通过。主库T661合成未决兄弟面�
 
 ## Root actual06（真实龙猫击杀与随机核心已取得样本，尚未拾取）
 3554b2e冻结，285真实023，pet0击杀9级21/41HP，完整自有伤害/死亡/成长批并新70 kind1/resource21/variant1，id13/[105,184]；角色15级/HP59/GP2121483/XP19200，active16级208经验25469/HP131。root重放战斗资产账本、确认其他资产不变。接近核心的adjacent_goal虽目标邻格，navigation中间段却落在核心格，正常UI选择掉落物而不发move，driver停止（无81）。修正拒绝中间段落核心格/旧目标；保留双原生路径。正常offline286/closed285/retry0，gateway34780停/lease06 released。旧地面核心不跨epoch归属，不称拾取/存档通过；后续自然新样本继续。21专项2.216s通过。
+
+## Root actual07（第二自然核心与被动BD，拾取仍待）
+2871e23冻结，287真实023第二次21击杀/新核心id15，[102,188]；未81。15级角色GP2457830/XP21100，active208Lv16经验27369，HP128→130的真实BD在战斗结算后到达。旧peaceful保护未处理被动BD而failed；root按连续owner_pets revision/sequence和完整原字段转换重放，全资产一致。新增passive_assets只接受当前epoch、基线后连续实际BC/BD；不接受无事件修改、成长/源变更或金币漂移。正常offline288/closed287/retry0，gateway35011停/lease07 released；全部失败证据保留。

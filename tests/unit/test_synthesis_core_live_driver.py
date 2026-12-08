@@ -96,7 +96,7 @@ class DriverTests(unittest.TestCase):
         self.assertTrue(all((143<=x<=167 and 198<=y<=215) or (79<=x<=106 and 194<=y<=215) for x,y in goals))
     def test_saved_owner_position_with_active_pet_does_not_drop_original_state(self):
         s=d.saved_start();frozen=deepcopy(s)
-        path=d.saved_owner_path(s);self.assertEqual(path[0],[99,175]);self.assertEqual(path[-1],[106,184])
+        path=d.saved_owner_path(s);self.assertEqual(path,[[106,184]])
         self.assertEqual(s,frozen);self.assertEqual(len(s['latest']),2)
     def test_bend_allows_one_adjacent_detour_with_both_actual_native_paths(self):
         s=d.read(d.ROOT/d.ROUTE_REPORT)['steps'][-1]['state'];plan=d.navigation(s,[143,198])
@@ -105,9 +105,17 @@ class DriverTests(unittest.TestCase):
         self.assertEqual(len(plan['path']),2);self.assertEqual(len(plan['request_path_from_reported']),9)
         pet=d.pet_paths(s,[99,175]);self.assertEqual(pet['reported']['status'],'ok');self.assertEqual(pet['paced_reference']['status'],'ok')
     def test_core_approach_never_clicks_drop_as_intermediate_segment(self):
-        s=d.saved_start();cell=[105,184];goal=d.adjacent_goal(s,cell);plan=d.navigation(s,goal)
+        s=d.read(d.ROOT/d.FIRST_BATTLE_REPORT)['steps'][-1]['state'];cell=[105,184];goal=d.adjacent_goal(s,cell);plan=d.navigation(s,goal)
         self.assertNotEqual(plan['target'],cell);self.assertNotEqual(plan['target'],s['latest'][0]['target'])
         self.assertLessEqual(d.distance(goal,cell),1)
+    def test_passive_bc_requires_actual_contiguous_evidence_and_preserves_gold(self):
+        r=d.read(d.ROOT/d.RESUME_REPORT);before=r['fights'][0]['after'];after=r['steps'][-1]['state']
+        kwargs=dict(floor=before['last_event_id'],revision=before['world']['pet_roster_revision'])
+        a=d.passive_assets(before['world'],after,r['events'],**kwargs)
+        self.assertEqual(a['pets']['0:0']['hp'],130)
+        with self.assertRaises(AssertionError):d.passive_assets(before['world'],after,[],**kwargs)
+        wrong=deepcopy(after);wrong['world']['player']['gold']+=1
+        with self.assertRaises(AssertionError):d.passive_assets(before['world'],wrong,r['events'],**kwargs)
     def test_confirmed_prior_active_pet_budget_without_summon_replay(self):
         b=d.Budget();b.claim(d.LOGIN,{},{});b.claim(d.SELECT,{},{});b.prepared=True;b.claim(d.ATTACK,{},{})
         self.assertNotIn(d.SUMMON,b.counts)
