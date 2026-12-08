@@ -1,7 +1,7 @@
-"""Root adapter for the original875/311 material-to-pocket enchant."""
+"""Root adapter for the original875/311/319 material-to-pocket enchant."""
 from copy import deepcopy
 import re
-from enchant_profiles import ordinary_record
+from enchant_profiles import ordinary_record,enchant_target
 from equipment_enchant import EquipmentEnchant,enchant_request
 
 class EquipmentEnchantSession:
@@ -13,8 +13,8 @@ class EquipmentEnchantSession:
             if not self.ready or not self.world or not self.client or self.phase!='online':raise ValueError('请等待完整入图后操作')
             rid=obj['request_id'];material=obj['material_slot'];target=obj['target_slot'];m=obj['expected_material'];t=obj['expected_target']
             if type(rid)is not str or re.fullmatch(r'[A-Za-z0-9_-]{1,80}',rid)is None:raise ValueError('无效物品操作编号')
-            if not ordinary_record(m,material,True) or not ordinary_record(t,target) or material==target:
-                raise ValueError('请选择支持的普通附加属性材料和未附加属性的装备')
+            if not ordinary_record(m,material,True) or not enchant_target(t,target,m['item']) or material==target:
+                raise ValueError('请选择支持的附加属性材料和与其匹配的背包装备')
             cached=self.inventory_requests.get(rid)
             if cached is not None:
                 if (cached.get('kind'),cached.get('material_slot'),cached.get('material'),cached.get('target_slot'),cached.get('target'))!=('enchant_item',material,m,target,t):raise ValueError('操作编号已用于另一请求')

@@ -29,7 +29,22 @@ class Evidence(unittest.TestCase):
   for npc in (33,57):
    self.assertEqual((POLICY[npc]['map'],POLICY[npc]['menu_type'],POLICY[npc]['server_type']),('057',2,2))
    self.assertEqual(set(caps[str(npc)]['purchase_profiles'])&{'201','875','5910'},{'201','875'})
-  self.assertIsNone(ordinary_purchase_profile(5910));self.assertIsNone(ordinary_purchase_profile(319))
+  self.assertIsNone(ordinary_purchase_profile(5910))
+
+ def test_319_exact_original_current_configuration_and_profile_isolation(self):
+  p=ordinary_purchase_profile(319)
+  original=json.loads((ROOT/'docs/evidence/t822-option-upgrade-source.json').read_text())
+  row=next(r['fields']for r in original['item_rows']if r['item']==319)
+  observed=json.loads((ROOT/p['current_configuration_evidence']).read_text())
+  current=dict(zip(observed['fields'],observed['rows'][0]))
+  self.assertTrue(observed['complete'] and observed['console_logged_out'])
+  for field,value in p['configuration'].items():
+   self.assertEqual(value,int(row[field]));self.assertEqual(value,current[field])
+  self.assertEqual(hashlib.sha256((ROOT/p['current_configuration_evidence']).read_bytes()).hexdigest(),p['current_configuration_sha256'])
+  self.assertEqual((p['item'],p['max_count'],p['generation']),(319,999,'ordinary-zero-v1'))
+  self.assertEqual(p['configuration']['equip_type'],2)
+  self.assertEqual(ordinary_purchase_profile(311)['configuration']['equip_type'],1)
+  self.assertEqual(shop_capabilities()['77']['purchase_profiles']['319']['profile_id'],'ordinary-319-v1')
 
  def test_311_original_current_configuration_and_zero_generation_evidence(self):
   p=ordinary_purchase_profile(311)
@@ -66,6 +81,7 @@ class Production(unittest.IsolatedAsyncioTestCase):
  async def test_201_nonstack_fresh_quote_and_both_receipts(self):await self.run_purchase(201,33)
  async def test_875_material_fresh_quote_and_both_receipts(self):await self.run_purchase(875,57)
  async def test_311_actual_provider_positive_fresh_quote(self):await self.run_purchase(311,77)
+ async def test_319_actual_provider_positive_fresh_quote(self):await self.run_purchase(319,77)
 
  async def test_current_non_auth_catalog_is_captured_for_price_proof(self):
   self.b.world['map']='057';self.b.world['entities']['5:7']['resource']=77

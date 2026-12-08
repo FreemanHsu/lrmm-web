@@ -37,3 +37,7 @@ python3 -B tools/check_random_enchant_configuration.py --material319 --setup-doc
 ```
 
 省略`--material319`仍执行旧311模式，不因新模式改变旧范围。当前配置一致只能说明配置，不能证明加载内存、实时库存/9C、购买、升级随机结果、恢复或存档。真实319普通取得及三证确认/相关恢复仍由root后续安排，不能据本任务标验收完成。
+
+## root实际配置核查
+
+源1385626下唯一固定60列SELECT实际通过，console正常退出，源hash稳定；报告docs/evidence/t825-option-config-01.json。没有游戏会话/资产操作，不能据此声称真实目录、购买或随机结果。root据完整319行与已证普通MakeNew/零价双证接入精确商品profile。

@@ -28,9 +28,10 @@ SETUP = r'''async s=>{
  w.player.name='OFFLINE SYNTHETIC ENCHANT';
  w.skill_operation=null;w.inventory_operation=null;w.inventory_previous=null;
  w.entities={};w.drops={};w.combat.target=null;
- // All four sources are synthetic, never T774 observed assets.
- for(const [slot,item,count] of [[16,311,2],[17,875,2],[18,201,1],[19,5910,1]])
+ // All six sources are synthetic, never T774 observed assets.
+ for(const [slot,item,count] of [[14,319,2],[15,201,1],[16,311,2],[17,875,2],[18,201,1],[19,5910,1]])
   w.inventory.pocket[slot]={slot,item,count,option:0,option_level:0,duration:0,synergy:0,synergy_level:0};
+ w.inventory.pocket[15].option=1;w.inventory.pocket[15].option_level=1;
  window.__enchantSync=async(state)=>{
   const s=structuredClone(state);
   s.world.map_collision.epoch=s.epoch;s.world.skill_effects.epoch=s.epoch;
@@ -48,9 +49,10 @@ SETUP = r'''async s=>{
  // Receipt fixtures describe injected gateway authority, not a second UI/state machine.
  window.__enchantReceipt=(index,status='pending',material=false,target=false,result=null)=>{
   const b=__calls[index].body,m=b.expected_material,t=b.expected_target;
-  return {kind:'enchant_item',request_id:b.request_id,profile_id:m.item===311?'ordinary-hit-stone-311-v1':'refined-hit-stone-875-v1',
+  const random=m.item!==875,upgrade=m.item===319;
+  return {kind:'enchant_item',request_id:b.request_id,profile_id:upgrade?'ordinary-option-upgrade-319-v1':m.item===311?'ordinary-hit-stone-311-v1':'refined-hit-stone-875-v1',
    material_slot:b.material_slot,material:structuredClone(m),target_slot:b.target_slot,target:structuredClone(t),status,
-   expected_after:{material:m.count===1?null:{...m,count:m.count-1},target:m.item===311&&result?.result===2?structuredClone(t):m.item===311&&result?.result===3?null:{...t,option:1,option_level:1}},
+   expected_after:{material:m.count===1?null:{...m,count:m.count-1},target:random&&result?.result===2?structuredClone(t):random&&result?.result===3?null:upgrade&&result?.result===4?{...t,option:0,option_level:0}:{...t,option:1,option_level:upgrade?2:1}},
    observed:{material,target,result}};
  };
  window.__enchantSnapshot=(operation=null,epoch=live.epoch)=>{
@@ -59,7 +61,7 @@ SETUP = r'''async s=>{
   s.last_event_id=Math.max(live.lastId,equipmentEnchantUI.eventId||0);
   return s;
  };
- const banner=document.createElement('p');banner.textContent='OFFLINE / SYNTHETIC · 875 / 311 / 201 / 5910 · 无实服消费';
+ const banner=document.createElement('p');banner.textContent='OFFLINE / SYNTHETIC · 875 / 311 / 319 / 201 / 5910 · 无实服消费';
  banner.style='background:#8b1616;color:white;padding:8px';document.getElementById('equipment-enchant-panel').prepend(banner);
 }'''
 
@@ -71,11 +73,11 @@ def verify(page, out, report):
     state['enchant_capabilities'] = enchant_capabilities()
     report.update(history_step='pre_logout', synthetic_enchant_assets_and_receipts=True,
                   limits=[
-                      'T774 is a historical seed only; 875, 311, 201, 5910 and all current deltas/receipts are synthetic.',
+                      'T774 is a historical seed only; 875, 311, 319, 201, 5910 and all current deltas/receipts are synthetic.',
                       'Collision is an explicit synthetic same-map snapshot built from current public resource bytes and validated by production MapCollision.',
                       'Production normal DOM, LiveConnection.sync/event and shared dispatcher are exercised; no wire parser.',
                       'Refresh calls are counted in memory; snapshot/generation replacement is injected, not a network reconnect.',
-                      '875 fixed success and 311 result2/result3 authority are synthetic; no random sampling or live outcome verification.',
+                      '875 fixed success, 311 result2/result3 and 319 result1/result2/result3/result4 authority are synthetic; no random sampling or live outcome verification.',
                       'No real consumption, refusal, persistence, Windows comparison or live server evidence.'])
 
     def check(js, label):
@@ -268,6 +270,107 @@ def verify(page, out, report):
     }""")
     check('equipmentEnchantUI.operation===null && equipmentEnchantUI.previous.operation.status==="conflict" && gameplay.world.inventory_operation===null && gameplay.world.inventory.pocket[18].item===201 && __calls.length===6',
           '311 late HTTP, old epoch and retired stream cannot leak a destructive result into new session')
+
+    # T826: extend the same controls, request capture and dispatcher for 319 / 201.
+    page.evaluate('__seedEnchant(1826)')
+    page.locator('#enchant-material').select_option('14')
+    check('Array.from(document.getElementById("enchant-target").options).some(o=>o.value==="15") && !Array.from(document.getElementById("enchant-target").options).some(o=>["18","19"].includes(o.value))',
+          '319 normal target options admit 201 at 1/1 and exclude ordinary 201 and 5910')
+    preview(15, 14)
+    check('equipmentEnchantUI.preview.profile.profile_id==="ordinary-option-upgrade-319-v1" && Object.keys(equipmentEnchantUI.preview.profile).length===7 && document.getElementById("enchant-preview").textContent.includes("1 / 等级 1 升级至 1 / 等级 2") && document.getElementById("enchant-preview").textContent.includes("当前材料 2 件 → 1 件")',
+          '319 normal preview binds the precise seven-field upgrade profile and one-material cost')
+    check('["保留装备","清除附加属性","永久销毁装备","无论结果均消耗材料"].every(t=>document.getElementById("enchant-preview").textContent.includes(t)) && !document.getElementById("enchant-preview").textContent.includes("%") && gameplay.world.inventory.pocket[15].option_level===1 && __calls.length===6',
+          '319 preview states all failure risks without guessed probabilities or optimistic assets')
+    page.locator('#equipment-enchant-panel').screenshot(path=str(out / '319-preview-synthetic.png'))
+    page.locator('#enchant-material').select_option('16')
+    check('!equipmentEnchantUI.preview && !equipmentEnchantUI.targetChoice && document.getElementById("enchant-confirm").disabled && !Array.from(document.getElementById("enchant-target").options).some(o=>o.value==="15") && __calls.length===6',
+          'switching 319 to 311 clears incompatible target and preview without sending')
+    preview(15, 14)
+    page.locator('#enchant-cancel').click()
+    check('!equipmentEnchantUI.busy && !equipmentEnchantUI.preview && __calls.length===6',
+          '319 explicit cancellation sends zero POST')
+
+    # A real phase handler calls clear(); the next full sync must require new choices.
+    preview(15, 14)
+    page.evaluate('__enchantEvent({type:"phase",phase:"reconnecting"})')
+    check('equipmentEnchantUI.world===null && !equipmentEnchantUI.preview && !equipmentEnchantUI.materialChoice && !equipmentEnchantUI.targetChoice && document.getElementById("enchant-confirm").disabled && __calls.length===6',
+          'normal reconnecting phase clears the unsent upgrade and disables confirmation')
+    page.evaluate('__seedEnchant(1826)')
+    check('!equipmentEnchantUI.preview && !equipmentEnchantUI.materialChoice && !equipmentEnchantUI.targetChoice && document.getElementById("enchant-confirm").disabled && __calls.length===6',
+          'same-epoch full synchronization does not resurrect selection after clear')
+    preview(15, 14)
+    check('equipmentEnchantUI.preview.expected_target.option_level===1 && !document.getElementById("enchant-confirm").disabled && __calls.length===6',
+          'player can explicitly reselect 319 and 201 after clear and authoritative synchronization')
+    page.locator('#enchant-cancel').click()
+
+    for index, result in enumerate((1, 2, 3, 4), 6):
+        page.evaluate('__seedEnchant(' + str(1830 + result) + ')')
+        preview(15, 14)
+        page.locator('#enchant-confirm').click(click_count=2, delay=30)
+        assert_request(index, 15, 14)
+        outcome = {'result': result, 'target_slot': 15 if result == 1 else None}
+        operation(index)
+        after = page.evaluate('a=>__enchantReceipt(...a).expected_after', [index, 'pending', True, False, outcome])
+        delta(14, after['material'])
+        operation(index, material=True, result=outcome)
+        check(f'equipmentEnchantUI.operation.status==="pending" && equipmentEnchantUI.busy && !equipmentEnchantUI.operation.observed.target && gameplay.world.inventory.pocket[15].option===1 && gameplay.world.inventory.pocket[15].option_level===1 && __calls.length==={index + 1}',
+              f'319 result{result}: material plus C4 cannot confirm, clear, upgrade or destroy target')
+        delta(15, after['target'])
+        check('equipmentEnchantUI.operation.status==="pending" && equipmentEnchantUI.busy && !equipmentEnchantUI.operation.observed.target',
+              f'319 result{result}: actual target projection alone cannot invent a terminal receipt')
+        operation(index, 'confirmed', True, True, outcome)
+        check(f'''(()=>{{const a=__enchantReceipt({index},'confirmed',true,true,{json.dumps(outcome)}).expected_after;
+          return equipmentEnchantUI.operation.status==='confirmed' && !equipmentEnchantUI.busy &&
+          JSON.stringify(gameplay.world.inventory.pocket[14])===JSON.stringify(a.material) &&
+          JSON.stringify(gameplay.world.inventory.pocket[15]??null)===JSON.stringify(a.target) && __calls.length==={index + 1};}})()''',
+              f'319 result{result}: explicit three-evidence receipt confirms exact target and material after-images')
+        words = {1: ['升级', '附加属性'], 2: ['失败', '保持'], 3: ['失败', '销毁'], 4: ['失败', '清除', '保留']}[result]
+        check(f'''['inventory-status','enchant-status'].every(id=>{{const t=document.getElementById(id).textContent;
+          return {json.dumps(words, ensure_ascii=False)}.every(w=>t.includes(w))&&!t.includes('整堆移动');}})''',
+              f'319 result{result}: shared bag and enchant status report the distinct actual outcome')
+        if result == 1:
+            check('document.getElementById("enchant-status").textContent.includes("等级 2")',
+                  '319 success explicitly shows the achieved option level 2')
+        page.locator('#equipment-enchant-panel').screenshot(path=str(out / f'319-result{result}-synthetic.png'))
+        page.evaluate('async i=>{__calls[i].resolve(__enchantReceipt(i));await Promise.resolve();await Promise.resolve()}', index)
+        check(f'equipmentEnchantUI.operation.status==="confirmed" && equipmentEnchantUI.operation.observed.result.result==={result} && !equipmentEnchantUI.busy && __calls.length==={index + 1}',
+              f'319 result{result}: late pending HTTP cannot replace terminal authority or resend')
+        page.locator('#enchant-material').select_option('14')
+        selectable = 'some' if result == 2 else 'every'
+        comparison = '===' if result == 2 else '!=='
+        check(f'Array.from(document.getElementById("enchant-target").options).{selectable}(o=>o.value{comparison}"15") && !equipmentEnchantUI.preview && __calls.length==={index + 1}',
+              f'319 result{result}: only preserved 1/1 target remains eligible for an explicit new upgrade')
+        if result == 4:
+            preview(15, 17)
+            check('equipmentEnchantUI.preview.expected_target.option===0 && equipmentEnchantUI.preview.expected_target.option_level===0 && equipmentEnchantUI.preview.profile.material_item===875 && __calls.length===10',
+                  'cleared 0/0 equipment requires ordinary enchant selection and cannot auto-upgrade again')
+        page.locator('#enchant-cancel').click()
+
+    # Preserve unresolved 319 history across replacement; no late clear result leaks.
+    page.evaluate('__seedEnchant(1840)')
+    preview(15, 14)
+    page.locator('#enchant-confirm').click()
+    assert_request(10, 15, 14)
+    delta(14, page.evaluate('__enchantReceipt(10).expected_after.material'))
+    operation(10, 'unconfirmed', True, False)
+    check('equipmentEnchantUI.busy && equipmentEnchantUI.operation.status==="unconfirmed" && gameplay.world.inventory.pocket[15].option_level===1 && __calls.length===11',
+          '319 missing result and target stays unresolved without changing equipment or retrying')
+    page.evaluate("""async()=>{
+      window.__upgradeOldStream=worldPreview.live.generation;
+      const s=__enchantSnapshot(null,1841);
+      s.world.inventory_previous={original_epoch:1840,prior_session:true,operation:__enchantReceipt(10,'unconfirmed',true,false,null)};
+      await __enchantSync(s);
+    }""")
+    check('!equipmentEnchantUI.busy && equipmentEnchantUI.operation===null && equipmentEnchantUI.previous.operation.status==="unconfirmed" && document.getElementById("enchant-status").textContent.includes("不补记旧请求成功")',
+          '319 unresolved history is read-only after epoch replacement')
+    page.evaluate("""async()=>{
+      const operation=__enchantReceipt(10,'confirmed',true,true,{result:4,target_slot:null});
+      __calls[10].resolve(operation);await Promise.resolve();await Promise.resolve();
+      __enchantEvent({type:'inventory_operation',epoch:1840,operation});
+      __enchantEvent({type:'inventory_operation',operation},__upgradeOldStream);
+    }""")
+    check('equipmentEnchantUI.operation===null && equipmentEnchantUI.previous.operation.status==="unconfirmed" && gameplay.world.inventory_operation===null && gameplay.world.inventory.pocket[15].option_level===1 && __calls.length===11',
+          '319 late HTTP, old epoch and retired stream cannot clear new-session equipment or confirm history')
     report['synthetic_posts'] = page.evaluate('__calls.map(({path,body})=>({path,body}))')
     report['synthetic_refreshes'] = page.evaluate('__reads')
 

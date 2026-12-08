@@ -393,6 +393,14 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
   f.operation('pending');assert.match(f.node('purchase-status').textContent,/待确认/);f.operation('confirmed');f.calls[0].resolve({status:'pending'});await p;
   assert.match(f.node('purchase-status').textContent,/已确认购买.*弓师之情.*总价0 GP/);assert.equal(JSON.stringify(f.ui.world),before);
  });
+ await check('319 current zero quote uses normal preview, cancel and exactly one confirmed purchase',async()=>{
+  const f=zeroFixture();f.ui.capabilities[90].purchase_profiles={'319':{profile_id:'ordinary-319-v1',item:319,max_count:999,generation:'ordinary-zero-v1'}};
+  f.ui.flow.catalog.items[0].resource=319;f.win.GAME_CATALOG.items[319]={name:'泪之星'};f.ui.paint();f.choose();f.quantity(4);
+  assert.equal(f.node('buy-confirm').disabled,false);f.ui.cancelBuy();assert.equal(f.calls.length,0);
+  f.choose();f.quantity(4);const p=f.ui.confirmBuy();assert.equal(f.calls.length,1);assert.equal(f.calls[0].body.expected.resource,319);assert.equal(f.calls[0].body.expected.total,0);
+  const extra={item:319,quantity:4,profile_id:'ordinary-319-v1'};f.operation('confirmed',undefined,extra);f.calls[0].resolve({status:'pending'});await p;
+  assert.match(f.node('purchase-status').textContent,/已确认购买.*泪之星.*总价0 GP/);assert.equal(f.ui.purchaseLocked(),false);
+ });
  await check('zero purchase requires approved 311 profile, synced gold and native empty slot',async()=>{
   for(const mutate of [f=>f.ui.capabilities[90].purchase_profiles={},f=>f.ui.capabilities[90].purchase_profiles[311].item=3704,f=>f.ui.capabilities[90].purchase_profiles[311].generation='unknown']){
    const f=zeroFixture();mutate(f);f.ui.paint();assert.equal(f.node('items').children[0].children.length,0);await f.ui.confirmBuy();assert.equal(f.calls.length,0);

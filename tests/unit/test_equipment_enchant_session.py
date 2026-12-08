@@ -225,7 +225,7 @@ class EquipmentEnchantSessionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_unknown_c4_preserves_authority_and_recovers_pending_only(self):
         for packet in (b'\xc4', bytes.fromhex('c40100'), bytes.fromhex('c4000013'),
-                       bytes.fromhex('c40400'), bytes.fromhex('c4010113'),
+                       bytes.fromhex('c40500'), bytes.fromhex('c4010113'),
                        bytes.fromhex('c4010050'), bytes.fromhex('c401001300')):
             with self.subTest(packet=packet.hex()):
                 await self.fresh()
@@ -240,6 +240,16 @@ class EquipmentEnchantSessionTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(self.aborted)
                 self.assertTrue(any(e['type'] == 'enchant_result_ignored' for e in self.b.events))
                 self.assertEqual(len(self.sent), 1)
+
+    async def test_known_downgrade_c4_conflicts_with_old_fixed_profile(self):
+        await self.use()
+        before = copy.deepcopy(self.b.world['inventory'])
+        await self.b.on_packet(bytes.fromhex('c40400'), 101)
+        self.assertEqual(self.result()['status'], 'conflict')
+        self.assertTrue(self.aborted)
+        self.assertEqual(self.b.world['inventory'], before)
+        self.assertFalse(any(e['type']=='enchant_result_ignored' for e in self.b.events))
+        self.assertEqual(len(self.sent), 1)
 
     async def test_late_c4_and_85_cannot_rewrite_any_terminal_receipt(self):
         for terminal in ('confirmed', 'rejected', 'conflict', 'unconfirmed'):

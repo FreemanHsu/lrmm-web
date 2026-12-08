@@ -137,5 +137,18 @@ _PROFILES['311'].update(
     current_configuration_sha256='76a4101d26929b45d507d59686e6783443dd6039b5e48857e34b51bf6b0769a2',
     generation_evidence_sha256='4e4adecd10ccd81545570374e051bbd18486927f9567492448683f51c4bded9b')
 
+# T822/T825: same ordinary MakeNew path; exact319 configuration matched.
+# Availability and price still require the current server9C catalog.
+_PROFILES['319'] = copy.deepcopy(_PROFILES['311'])
+_PROFILES['319'].update(
+    profile_id='ordinary-319-v1', item=319, source_item_offset=41315,
+    evidence=['docs/evidence/t822-option-upgrade-source.json',
+              'docs/evidence/t798-enchant-shop-generation.json',
+              'docs/evidence/t825-option-config-01.json'],
+    evidence_sha='99c0ed06265fb4aeb44b5bf3937429691bc5d83de8ce96aae271eda218df656f',
+    current_configuration_evidence='docs/evidence/t825-option-config-01.json',
+    current_configuration_sha256='88e9bf9da6338dd7ce771f0445580fa34135e063c48b2aae08557fe4ee34b1b9')
+_PROFILES['319']['configuration'].update(idx=319,equip_type=2)
+
 def profiles():
     return copy.deepcopy(_PROFILES)

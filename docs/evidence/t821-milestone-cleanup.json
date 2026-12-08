@@ -1,0 +1,37 @@
+{
+  "milestone": "t821",
+  "rows": [
+    {
+      "task": "t821",
+      "branch": "codex/t821-character-stats",
+      "base": "9a13c027c67374ea25006db728f348f59480e91a",
+      "head": "b4928448589641d44d710cc7ca7dd701f094495d",
+      "worktree": "/Users/jun/.codex/worktrees/t821/lrmm-web",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "b4928448589641d44d710cc7ca7dd701f094495d",
+          "integrated": "f4c405230b0c67ce684557525508fd674b50c729",
+          "exact_patch_sha256": "04261280c328e76d288daba4d879ab253a187c69a1678deeea6d11e9657b7ba6"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "plan_sha256": "50a621b15e8bfb717da527e6641496198d7cc88190937d33810c54988100aba1",
+  "tool_sha256": "064306421f90a7f4c033a68cd6a84f01c0aa7f913ba19d1b3180f819e6eec61f",
+  "bundle": "var/milestone-archives/t821/accepted-task-branches.bundle",
+  "bundle_sha256": "1a292b0bd55796da8078a2e05f5cfb0440d6823c89afdef490f96f108cfb3f0d",
+  "bundle_verified": true,
+  "complete": true,
+  "attachments_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client",
+    "codex/t823-option-upgrade",
+    "codex/t824-option-upgrade-ui"
+  ],
+  "retained_reasons": "main/current integration preserved; T823/T824 await integrated adapter and browser acceptance."
+}

@@ -116,7 +116,7 @@ class ShopPurchaseSession:
    if profile is None:raise ValueError('此物品的生成规则尚未核验，暂未开放购买')
    if not legacy and expected['profile_id']!=profile['profile_id']:raise ValueError('物品规则已经变化，请重新选择')
    if catalog['tax_ratio']!=100:raise ValueError('此税率的原版舍入规则尚未核验，暂未开放购买')
-   if row['base_price']==0 and profile['item']!=311:raise ValueError('免费商品的结果确认规则尚未核验，暂未开放购买')
+   if row['base_price']==0 and profile['item'] not in (311,319):raise ValueError('免费商品的结果确认规则尚未核验，暂未开放购买')
    npc=w['entities'].get(obj['npc_key'])
    if (not npc or npc['kind']!=5 or npc['id']!=catalog['npc'] or npc['resource']!=obj['expected_resource']):raise ValueError('商人已离开或身份变化')
    p=w['player'];hp,maximum=p.get('hp'),p.get('max_hp')
