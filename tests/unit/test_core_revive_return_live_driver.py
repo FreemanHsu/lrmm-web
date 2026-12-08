@@ -316,6 +316,25 @@ class DriverTests(unittest.TestCase):
             current['pet_revive_scroll_operation']=None
             with self.assertRaisesRegex(AssertionError,'Do not reach browser'):r.entry(current,initial=True)
             r.sync_events.assert_called_once()
+            current['world']['map']='003';r.sync_events.reset_mock()
+            with self.assertRaisesRegex(AssertionError,'Do not reach browser'):r.entry(current,initial=True)
+            self.assertEqual(r.current_map,'003');r.sync_events.assert_called_once()
+
+    def test_canvas_occlusion_replans_before_any_dispatch_with_finite_budget(self):
+        with tempfile.TemporaryDirectory() as out:
+            r=run(out);r.center=Mock();r.page=Mock();r.page.evaluate.side_effect=[False,True]
+            plans=[dict(target=[10,10]),dict(target=[11,10])]
+            calls=[]
+            def plan(s,goal,*,gate=None,excluded=()):
+                calls.append(deepcopy(excluded));return plans[len(calls)-1]
+            with patch.object(d,'navigation',side_effect=plan):
+                self.assertEqual(r.navigation_plan({},[20,20],gate=101),plans[1])
+            self.assertEqual(calls,[[],[[10,10]]]);self.assertEqual(r.report['requests'],[])
+            r.page.evaluate.side_effect=None;r.page.evaluate.return_value=False
+            with patch.object(d,'navigation',return_value=plans[0]) as nav:
+                with self.assertRaisesRegex(AssertionError,'eight pre-dispatch'):r.navigation_plan({},[20,20])
+                self.assertEqual(nav.call_count,8)
+            self.assertEqual(r.report['requests'],[]);self.assertEqual(r.budget.counts,{})
 
     def test_continuation_recovery_does_not_require_or_accept_historical_receipts(self):
         for receipt_key in (None,'pet_revive_scroll_operation','pet_operation'):

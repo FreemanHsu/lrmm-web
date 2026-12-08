@@ -6,11 +6,11 @@
 
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测试服虚拟资产已获长期使用授权，无须逐笔询问；不授权现实付费、删除/重置存档、DB/规则/概率/GM修改、无关玩家或公共暴露。agent仅按有限任务离线工作。
 
-当前无网关、游戏会话、SQL或Chrome。T666 actual01冻结db84246，实际295新66为059/[30,66]、69/ready正常，全资产与T664召回后完全一致；driver错误地要求前次未69交接坐标30,64而failed，原报告保留。只有login/select/logout，无移动或资产请求。正常offline296/retry0/last_close295三连接complete，自有43581已停，lease01 released。root核685源/13原包，evidence/t666-root-verification-01.json。续接仅修初始位置按当前server66取值，保留地图/全资产/身份校验；24专项3.463s通过，下次启动现场核fresh296及五端口。
+当前无网关、游戏会话、SQL或Chrome。T666 actual02冻结8132df9，31段实际75及059→017→003均通过、全资产不变；下一落点被实体hitbox覆盖，在点击前守卫failed。只有login/select/31move/logout，无query/A0/经济请求。正常offline300/retry0/last_close297两zone complete，自有43909已停，lease02 released。root核685源/276原包，evidence/t666-root-verification-02.json。root增有限8候选画布落点检查后再发请求，维持真实native路径；续接采用当前剩余路线地图的新66位置，不重走此前路线，25专项3.485s通过。下次启动现场核fresh300及五端口。
 
 ## 最后实际角色与资产
 
-专用slot2 **1707120702** / type0 / serial7716523971272904706；295新66为059/[30,66]，真实69已完成；以每次新66实际坐标导航。Lv15、HP59/59、GP2827812、free49/SP10，skill1lv1 allocated4，任务1=2/任务2=2，无装备。槽0/1角色未操作。主人XP不在66，不声称其保存已验。
+专用slot2 **1707120702** / type0 / serial7716523971272904706；299新66为003/[228,29]，真实69已完成；最后运动位置以actual02 before_owned_cleanup/latest及每次新66为准。Lv15、HP59/59、GP2827812、free49/SP10，skill1lv1 allocated4，任务1=2/任务2=2，无装备。槽0/1角色未操作。主人XP不在66，不声称其保存已验。
 
 背包12占用槽：0=8326×1 duration10800；1=8593×99；2=8115×8；3=5905×1、4=5904×1；5/6=5906/5907各1；7/8=5908各1；9/10=5909各1；11=5910×1；12空。3/4交换已保存，不复位。任务2的357已提交消耗。
 
@@ -40,6 +40,6 @@ T666离线交付已根审，24专项3.795s通过；agent停工。显式续接失
 
 本里程碑T660已核停工/干净/无ignored独有产物、a628608与3d72649完整binary patch等价并集成，bundle验证归档后工作树/分支/附件移除，evidence/synthesis-natural-core-cleanup.json。T657/T659/T661前轮已清。T665确认T613三提交、T625一提交全部binary patch等价集成，当前源码完整保留；root接受有限历史工具交付并退役被后续闭环替代的旧执行方案，未跑的正向分支和failed/partial仍原样注明。无独有产物/var/CWD使用，经bundle验证后两树/分支/附件已移除，evidence/retired-leaf-driver-cleanup.json。现在仅main、主集成及活跃T664分支/工作树；每里程碑继续清理，不推送。
 
-当前准备T666 actual02：root将冻结代码、核五端口/本仓库PID后启动自有网关。运行期间以var/t666-root-lease-02.json、var/t666-core-return-actual02/report.json和现场状态为准，不凭本文件离线描述再次登录。T668独立工作树codex/t668-synthesis-execute（共同32beb3f）离线准备一次正常UI合成及结果/恢复driver，唯一归属新增driver/专项/task；root待实际有效C2后验收，不提前操作资产。
+当前准备T666 actual03：root将冻结代码、核五端口/本仓库PID后启动自有网关。运行期间以var/t666-root-lease-03.json、var/t666-core-return-actual03/report.json和现场状态为准，不凭本文件离线描述再次登录。T668独立工作树codex/t668-synthesis-execute（共同32beb3f）离线准备一次正常UI合成及结果/恢复driver，唯一归属新增driver/专项/task；root待实际有效C2后验收，不提前操作资产。
 
 本次默认01以生产78d93c8修复为内容，5432Python/225.818s失败3处（旧manager名单断言、两个直接造entry未绑定owner context的写锁夹具）；原日志保留，JS未执行不能计通过。root修正夹具并保持当前active缺motion阻塞、真实Connection排队/写后phase失效断言，25定向0.483s通过，T667追加独审3项0.039s通过。第二次默认5439Python/220.891s+全部JS/缓存地图检查 exit0、无资源跳过；evidence/t664-entry-regression-02.json。第二次Python输入固定，JS阶段前加无辅助物品预览文案（另36组通过），其余仅docs。

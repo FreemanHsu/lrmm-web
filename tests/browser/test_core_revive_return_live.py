@@ -288,12 +288,12 @@ class Budget:
         except Exception:self.poisoned=True;raise
 
 
-def navigation(s,goal,*,gate=None,pacing=False):
+def navigation(s,goal,*,gate=None,pacing=False,excluded=()):
     c=collision(s);m=owner(s);elapsed=s['bridge_ms']-m['received_ms']
     require(gate is None or c['map'] in GATES and gate==GATES[c['map']][0],'Declared gate')
     require(s['pending'] is None and m.get('position_valid') is True and not m.get('position_requires_resync')
         and 0<=elapsed<=600000 and type(m['budget']) is int and 1<=m['budget']<=32,'Actual owner motion')
-    occupied=[e['cell'] for e in s['world']['entities'].values() if e.get('kind') in (4,5)]+[e['cell'] for e in s['world']['drops'].values()]
+    occupied=[e['cell'] for e in s['world']['entities'].values() if e.get('kind') in (4,5)]+[e['cell'] for e in s['world']['drops'].values()]+list(excluded)
     data=dict(flags=c['flags_b64'],metadata=c['metadata_b64'],motion=m,elapsed_ms=elapsed,pacing=pacing,occupied=occupied,
         goal=goal,map=c['map'],gate=gate,approach=gate is None and c['map']=='057',gate_bounds=GATES[c['map']][1] if gate else None)
     plan=json.loads(subprocess.check_output(['node','-e',NAV],input=json.dumps(data),cwd=ROOT,text=True,stderr=subprocess.PIPE,timeout=5))
@@ -367,7 +367,23 @@ class Run(old.Run):
     observe=paid.Run.observe
     view=adapted(route.Run.view,collision=collision)
     pace=adapted(old.Run.pace,navigation=navigation)
-    walk=adapted(old.Run.walk,MAX_MOVES=MAX_MOVES,GATES=GATES,navigation=navigation,collision=collision,transition=transition)
+    def navigation_plan(self,s,goal,*,gate=None):
+        # The tile may be free while a neighbouring sprite's click box covers
+        # it. Choose another native-valid endpoint before arming any request.
+        excluded=[]
+        for _ in range(8):
+            plan=navigation(s,goal,gate=gate,excluded=excluded)
+            target=plan['target'];self.center(target)
+            clear=self.page.evaluate(r'''cell=>{const w=worldPreview,g=gameplay,p=WorldNavigation.gridToWorld(...cell);
+              return !Object.values(w.liveWorld.entities).some(e=>{const q=e.kind===5?WorldNavigation.gridToWorld(...e.cell):g.pos(e.key);
+                return q&&((e.kind===5&&Math.abs(q.x-p.x)<30&&p.y>q.y-70&&p.y<q.y+15)||(e.kind===4&&Math.abs(q.x-p.x)<32&&p.y>q.y-80&&p.y<q.y+12))})
+                &&!Object.values(w.liveWorld.drops).some(e=>{const q=WorldNavigation.gridToWorld(...e.cell);return Math.abs(q.x-p.x)<24&&Math.abs(q.y-p.y)<30})}''',target)
+            if clear:return plan
+            excluded.append(target)
+        raise AssertionError('No uncovered native endpoint within eight pre-dispatch candidates')
+    def walk(self,goal=None):
+        return adapted(old.Run.walk,MAX_MOVES=MAX_MOVES,GATES=GATES,navigation=self.navigation_plan,
+            collision=collision,transition=transition)(self,goal)
     canvas_move=core.Run.canvas_move
     cleanup=adapted(paid.Run.cleanup,offline=offline,transport=paid.transport,GATES=GATES,transition=transition)
     def save(self):
@@ -434,13 +450,14 @@ class Run(old.Run):
         m=owner(s);require(m['cell']==m['target']==s['world']['player']['cell'] and m.get('position_valid') is True
             and not m.get('position_requires_resync') and 'request_id' not in m,'Fresh66 actual owner position')
         if initial:
-            require(s['world']['map']==('059' if self.continuation else '023')
+            require((s['world']['map'] in ('059','017','003','057') if self.continuation else s['world']['map']=='023')
                 and (self.continuation or m['cell']==[92,188]),'Expected initial map and original-mode saved cell')
             if self.continuation:
                 require(v==[0]*10,'Continuation initial44 differs from frozen actual01')
                 require(s.get('pet_revive_scroll_operation') is None and s['world'].get('pet_operation') is None,'No historical receipts in fresh gateway')
                 require(set(s['world']['pets'])=={'1:'+str(i) for i in range(7)}
                 and len(s['latest'])==1 and s['world']['inventory']['pocket']['2']['count']==8,'Continuation all-pocket/scroll8 preimage')
+                self.current_map=s['world']['map']
         self.sync_events(s);ev=q.entry_events(s,self.report['events']);ev['actual44']=core.technique_entry(s,self.report['events'])
         rows=[e for e in self.report['events'] if e.get('epoch')==s['epoch'] and e['type']=='owner_pets' and e.get('opcode')==0x67]
         require(len(rows)==7 and rows[-1]['pets']==s['world']['pets'],'Seven actual complete67 entry rows')
