@@ -160,8 +160,8 @@ function liveEvent(e){
 live=new window.LiveConnection(hydrateLive,liveUpdate,networkStatus,liveEvent);
 // Install one shared UI gate; transport retains no knowledge of individual panels.
 live.beforePost=(path)=>{
- if(window.petSynthesisUI?.busy&&!['/api/pets/synthesis/open','/api/pets/synthesis/query','/api/pets/synthesis/close','/api/logout','/api/resync','/api/fault'].includes(path)){
-  const error=Error('请等待宠物合成查询结束或同步当前连接');error.serverRejected=true;throw error;
+ if(window.petSynthesisUI?.busy&&!['/api/pets/synthesis/open','/api/pets/synthesis/query','/api/pets/synthesis/close','/api/pets/synthesis/execute','/api/logout','/api/resync','/api/fault'].includes(path)){
+  const error=Error('请等待宠物合成操作结束或同步当前连接');error.serverRejected=true;throw error;
  }
 };
 // A BFCache return restores JavaScript objects, but must re-read server state.
@@ -184,7 +184,7 @@ el('character-login').onclick=async()=>{
 };
 el('live-refresh').onclick=()=>live.attach().catch(e=>networkStatus('同步尚未完成：'+e.message));
 el('live-fault').onclick=()=>live.fault().catch(e=>networkStatus(e.message));
-function requireRewardIdle(){if(window.petSynthesisUI?.busy)throw Error('请等待宠物合成查询结束');if((window.growthUI?.busy||window.skillAllocationUI?.busy||window.selfEvasionUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy))throw Error('请先结束当前角色或技能操作');if(window.equipmentUI?.busy)throw Error('请等待装备结果同步');if(window.shopSaleUI?.busy)throw Error('请等待出售结果同步');if(window.starterRewardUI?.busy)throw Error('请先取消奖励预览或等待奖励状态同步')}
+function requireRewardIdle(){if(window.petSynthesisUI?.busy)throw Error('请等待宠物合成操作结束');if((window.growthUI?.busy||window.skillAllocationUI?.busy||window.selfEvasionUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy))throw Error('请先结束当前角色或技能操作');if(window.equipmentUI?.busy)throw Error('请等待装备结果同步');if(window.shopSaleUI?.busy)throw Error('请等待出售结果同步');if(window.starterRewardUI?.busy)throw Error('请先取消奖励预览或等待奖励状态同步')}
 async function talkToTeleporter(){requireRewardIdle();return live.post('/api/teleporter',{choice:1,epoch:live.epoch})}
 el('live-talk').onclick=()=>talkToTeleporter().catch(e=>networkStatus(e.message));
 async function travelToTeleporter(coast=false){

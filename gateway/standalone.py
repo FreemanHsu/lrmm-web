@@ -36,7 +36,8 @@ from pet_snapshot import PetSnapshot
 from owner_pet_session import OwnerPetSession
 from pet_pocket_move_session import PetPocketMoveSession
 from pet_revive_session import pet_revive_capabilities
-from pet_synthesis_session import PetSynthesisSession,pet_synthesis_capabilities
+from pet_synthesis_session import pet_synthesis_capabilities
+from pet_synthesis_execution_session import PetSynthesisExecutionSession
 from pet_revive_scroll_session import PetReviveScrollSession
 from pet_revive_price import quote as pet_revive_price
 from quest_session import QuestSession
@@ -57,7 +58,7 @@ from storage_pet_session import StoragePetSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(PetSynthesisSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,SelfEvasionSession,Bridge):
+class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,SelfEvasionSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -213,6 +214,7 @@ class StandaloneBridge(PetSynthesisSession,OrdinaryPickupSession,StoragePetSessi
    self.observe_pet_summon(body,before,after)
    gold=self.world['player'].get('gold')
    self.observe_pet_revive_payment(body,before,after,gold,gold)
+   self.observe_pet_synthesis_execution(body,before,after,gold,gold)
    if inventory is not None:
     self.observe_pet_revive_scroll(body,before,after,gold,gold,inventory_before=inventory,inventory_after=self.world['inventory'])
    self.publish_pet_revive_quotes()
@@ -221,7 +223,7 @@ class StandaloneBridge(PetSynthesisSession,OrdinaryPickupSession,StoragePetSessi
  def set_phase(self,phase,**data):
   if phase!='online':self.invalidate_map_collision();self.invalidate_starter_reward('disconnected')
   if phase!='online':self.invalidate_starter_snapshot_context()
-  if phase!='online':self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_quest_context();self.invalidate_storage_phase()
+  if phase!='online':self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_pet_synthesis_execution();self.invalidate_quest_context();self.invalidate_storage_phase()
   if phase!='selecting':self.invalidate_character_selection()
   self.phase=phase
   if phase!='online':
@@ -259,7 +261,7 @@ class StandaloneBridge(PetSynthesisSession,OrdinaryPickupSession,StoragePetSessi
    'latest':list(self.latest.values()),'bridge_ms':now(),'map':self.world['map']if self.world else None,
    'delay_ms':self.delay_ms,'pending':self.pending,'metrics':self.metrics[-40:],
    'last_event_id':self.serial,'dropped_old_updates':self.dropped_old_updates,
-   'transition':self.transition,'transitions':self.transitions,'dialog':self.dialog,'npc_session':self.dialog_session.view(),'npc_capabilities':capabilities(),'shop_session':self.shop_session.view(),'shop_capabilities':shop_capabilities(),'pet_synthesis_service':self.pet_synthesis_service_view(),'pet_synthesis_capabilities':pet_synthesis_capabilities(),'pet_revive_service':self.pet_revive_service_view(),'pet_revive_operation':self.pet_revive_operation_view(),'pet_revive_operations':self.pet_revive_operations_view(),'pet_revive_scroll_operation':self.pet_revive_scroll_operation_view(),'pet_revive_scroll_operations':self.pet_revive_scroll_operations_view(),'pet_revive_capabilities':pet_revive_capabilities(single_revive=True),'packet_counts':self.packet_counts,
+   'transition':self.transition,'transitions':self.transitions,'dialog':self.dialog,'npc_session':self.dialog_session.view(),'npc_capabilities':capabilities(),'shop_session':self.shop_session.view(),'shop_capabilities':shop_capabilities(),'pet_synthesis_service':self.pet_synthesis_service_view(),'pet_synthesis_operation':self.pet_synthesis_operation_view(),'pet_synthesis_operations':self.pet_synthesis_operations_view(),'pet_synthesis_capabilities':pet_synthesis_capabilities(),'pet_revive_service':self.pet_revive_service_view(),'pet_revive_operation':self.pet_revive_operation_view(),'pet_revive_operations':self.pet_revive_operations_view(),'pet_revive_scroll_operation':self.pet_revive_scroll_operation_view(),'pet_revive_scroll_operations':self.pet_revive_scroll_operations_view(),'pet_revive_capabilities':pet_revive_capabilities(single_revive=True),'packet_counts':self.packet_counts,
    'transport':{'last_close':copy.deepcopy(self.last_connection_close),'manager_login_result':getattr(self.client,'manager_login_result',None),'zone_port':getattr(self.client,'zone_port',None),'zone_connections':getattr(self.client,'zone_connections',0),'handoffs':getattr(self.client,'handoffs',[])}}
  def trace(self,direction,role,opcode,size):
   # No packet contents, session IDs, passwords, or tickets in logs/API.
@@ -283,7 +285,7 @@ class StandaloneBridge(PetSynthesisSession,OrdinaryPickupSession,StoragePetSessi
         or type(obj['epoch'])is not int or type(obj['selection_id'])is not int
         or obj['epoch']!=self.epoch or not self._character_selection_current(context)
         or obj['selection_id']!=context[2]):raise ValueError('旧选角窗口不能取消当前连接，请同步状态')
-   self.invalidate_starter_reward('logout');self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_quest_context()
+   self.invalidate_starter_reward('logout');self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_pet_synthesis_execution();self.invalidate_quest_context()
    self.desired=False;self.epoch+=1;self.advance_starter_reward_epoch();self.invalidate_character_selection()
    if self.runner:
     self.runner.cancel();await asyncio.gather(self.runner,return_exceptions=True);self.runner=None
@@ -297,7 +299,7 @@ class StandaloneBridge(PetSynthesisSession,OrdinaryPickupSession,StoragePetSessi
   failures=0
   while self.desired:
    if now()<self.fault_until:await asyncio.sleep((self.fault_until-now())/1000)
-   self.invalidate_starter_reward('disconnected');self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_quest_context()
+   self.invalidate_starter_reward('disconnected');self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_pet_synthesis_execution();self.invalidate_quest_context()
    self.epoch+=1;self.advance_starter_reward_epoch();self.world=None;self.latest={};self.metrics=[];self.seen=set();self.loaded=False
    self.packet_counts={};self.pending=None;self.ready=False
    self.gold_context=None
@@ -344,7 +346,7 @@ class StandaloneBridge(PetSynthesisSession,OrdinaryPickupSession,StoragePetSessi
    if self.desired:await asyncio.sleep(min(8,2**(failures-1)))
  def begin_transition(self,t):
   if self.transition and not self.loaded:return
-  self.invalidate_starter_reward('entry_changed');self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_quest_context()
+  self.invalidate_starter_reward('entry_changed');self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_pet_synthesis_execution();self.invalidate_quest_context()
   if self.inventory_intent and self.inventory_requests.get(self.inventory_intent.request_id,{}).get('status')=='pending':self.finish_inventory('unconfirmed')
   self.transition={'from_map':self.world['map']if self.world else None,'started_ms':t,'previous_epoch':self.epoch}
   self.epoch+=1;self.advance_starter_reward_epoch();self.world=None;self.latest={};self.seen=set();self.loaded=False;self.metrics=[];self.dialog=None
@@ -355,7 +357,7 @@ class StandaloneBridge(PetSynthesisSession,OrdinaryPickupSession,StoragePetSessi
   parsed_gold=gold_update(b) if b[0]==0xbe else None
   self.skill_rx_seq+=1
   # Non-authentication fixtures for reproducible map/visibility parser checks.
-  if self.capture_packets and b[0] in (0x53,0x66,0x67,0x8e,0x8f,0xa4,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x77,0x7b,0x7c,0x85,0x86,0x87,0x8a,0x8b,0x91,0xb6,0xb8,0xbc,0xbd,0xbe,0xc2,0xf8):
+  if self.capture_packets and b[0] in (0x53,0x66,0x67,0x8e,0x8f,0xa4,0xa3,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x77,0x7b,0x7c,0x85,0x86,0x87,0x8a,0x8b,0x91,0xb6,0xb8,0xbc,0xbd,0xbe,0xc2,0xf8):
    with (RUNTIME/'transition-packets.ndjson').open('a')as f:
     f.write(json.dumps({'epoch':self.epoch,'received_ms':t,'data':b.hex()})+'\n')
   if b[0] in (0xb0,0xb1):
@@ -450,6 +452,7 @@ class StandaloneBridge(PetSynthesisSession,OrdinaryPickupSession,StoragePetSessi
    self.emit('gold',gold=parsed_gold,received_ms=t)
    self.observe_shop_purchase_gold(parsed_gold);self.observe_storage_purchase_gold(parsed_gold);self.observe_storage_gold(parsed_gold)
    self.observe_pet_revive_payment(b,self.owner_pets,self.owner_pets,gold_before,parsed_gold)
+   self.observe_pet_synthesis_execution(b,self.owner_pets,self.owner_pets,gold_before,parsed_gold)
    self.publish_pet_revive_quotes()
   elif op in (0x4a,0x46) and self.world:
    if op==0x4a:self.world['skills']=parsed_skills
@@ -523,7 +526,7 @@ class StandaloneBridge(PetSynthesisSession,OrdinaryPickupSession,StoragePetSessi
    if self.storage_pet_pending is not None:self._recover_storage(self._storage_context,self.storage_pet_pending)
    if operation is not None:
     self.finish_pet_summon(operation);self.recover_pet_summon(operation)
-   self.abort_pet_revive_payment()
+   self.abort_pet_revive_payment();self.abort_pet_synthesis_execution()
   elif op==0x85 and self.world:
    slot,item=inventory_delta(b);pocket=self.world['inventory']['pocket']
    before=pocket.get(str(slot))
@@ -609,6 +612,10 @@ class StandaloneBridge(PetSynthesisSession,OrdinaryPickupSession,StoragePetSessi
   elif op==0xf3 and self.world:
    message=system_message(b)
    self.emit('system_message',**message,message=f"服务器系统提示 {message['message_id']}"+(f"（参数 {message['args']}）" if message['args'] else '')+'；操作结果仍以服务器同步为准。')
+  elif op==0xa3 and self.world:
+   gold=self.world['player'].get('gold')
+   self.observe_pet_synthesis_execution(b,self.owner_pets,self.owner_pets,gold,gold)
+   self.emit('pet_synthesis_result',body_hex=b.hex(),received_ms=t)
   elif op==0xc2:self.observe_pet_synthesis(b,t)
   elif op==0x9c and self.world:self.observe_npc_service(b,t)
   elif op==0x52 and self.world:self.observe_shop_notice(b,t)
@@ -995,6 +1002,7 @@ class StandaloneBridge(PetSynthesisSession,OrdinaryPickupSession,StoragePetSessi
    await self.logout(selection_guard=obj);return {'offline':True,'epoch':self.epoch}
   if path=='/api/pets/revive/scroll':return await self.revive_pet_with_scroll(obj)
   if path=='/api/pets/revive/one':return await self.revive_one_pet(obj)
+  if path=='/api/pets/synthesis/execute':return await self.execute_pet_synthesis(obj)
   if path in ('/api/pets/synthesis/open','/api/pets/synthesis/query','/api/pets/synthesis/close'):return await self.pet_synthesis_action(path,obj)
   if path in ('/api/pets/revive/open','/api/pets/revive/close'):return await self.pet_revive_action(path,obj)
   if path=='/api/pets/summon':return await self.summon_pet(obj)

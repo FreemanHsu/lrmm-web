@@ -1,0 +1,153 @@
+"""Production dispatch with explicitly synthetic synthesis assets and transport."""
+import _paths
+import asyncio
+from copy import deepcopy
+import unittest
+from unittest.mock import patch
+import test_pet_synthesis_dispatch as query_fixture
+from test_pet_synthesis_execution import pet, be, a3
+from client import ProtocolError
+
+
+class SynthesisExecutionDispatchTests(unittest.IsolatedAsyncioTestCase):
+    asyncTearDown = query_fixture.SynthesisDispatchTests.asyncTearDown
+    open = query_fixture.SynthesisDispatchTests.open
+    query = query_fixture.SynthesisDispatchTests.query
+
+    async def asyncSetUp(self):
+        await query_fixture.SynthesisDispatchTests.asyncSetUp(self)
+        b = self.b
+        await b.on_packet(pet(0, level=20), 112)
+        await b.on_packet(pet(1, level=20, sex=1), 113)
+        await b.on_packet(b'\x43\0\0', 114)
+        await b.on_packet(be(10000), 115)
+        self.profile = dict(profile_id='synthetic-only', result_resource=300,
+                            main_base_level=10, sub_base_level=10)
+        b._pet_synthesis_profile = lambda main, sub, result: deepcopy(self.profile)
+        await self.open()
+        await b.api_post('/api/pets/synthesis/query', self.query())
+        await b.on_packet(bytes.fromhex('c23202320304'), 121)
+
+    def execute_intent(self, request_id='execute'):
+        b = self.b
+        return dict(epoch=b.epoch, request_id=request_id, expected_service=deepcopy(b.pet_synthesis_flow.service),
+            expected_query=deepcopy(b.pet_synthesis_flow.result), main_slot=0, sub_slot=1,
+            expected_main=deepcopy(b.world['pets']['1:0']), expected_sub=deepcopy(b.world['pets']['1:1']),
+            expected_fee=4000, expected_gold=10000, expected_profile='synthetic-only')
+
+    async def execute(self, obj=None):
+        return await self.b.api_post('/api/pets/synthesis/execute', obj or self.execute_intent())
+
+    async def success_assets(self):
+        for packet in (b'\x91\0', b'\x91\1', pet(0, resource=300, level=25), be(6000)):
+            await self.b.on_packet(packet, 125)
+
+    async def test_success_only_after_all_real_dispatch_evidence_and_single_write(self):
+        b = self.b; obj = self.execute_intent()
+        self.assertEqual(b.state()['pet_synthesis_service']['candidate']['fee'], 4000)
+        self.assertEqual((await self.execute(obj))['status'], 'pending')
+        self.assertEqual(self.sent[-1], bytes.fromhex('a0076400015050'))
+        with self.assertRaises(ValueError): b.check_shop_idle()
+        await self.success_assets()
+        self.assertEqual(b.pet_synthesis_operation_view()['status'], 'pending')
+        await b.on_packet(a3(), 126)
+        op = b.pet_synthesis_operation_view()
+        self.assertEqual((op['status'], op['outcome']), ('confirmed', 'success'))
+        self.assertEqual(op['evidence']['result']['skill_experience'], 15)
+        self.assertEqual((await self.execute(obj))['status'], 'confirmed')
+        self.assertEqual(sum(p[0] == 0xa0 for p in self.sent), 1)
+        self.assertIsNone(b.pet_synthesis_flow.result)
+        self.assertIsNone(b.pet_synthesis_service_view()['candidate'])
+        self.assertFalse(self.aborted)
+
+    async def test_actual_random_failure_is_paid_and_distinct_from_tax_refusal(self):
+        await self.execute()
+        for packet in (pet(0, level=17, dead=True), pet(1, level=17, sex=1, dead=True), be(6000), a3(0)):
+            await self.b.on_packet(packet, 125)
+        op = self.b.pet_synthesis_operation_view()
+        self.assertEqual((op['status'], op['outcome']), ('confirmed', 'failure'))
+        self.assertEqual(self.b.world['player']['gold'], 6000)
+        self.assertEqual(self.b.world['pets']['1:1']['variant'], 1)
+
+    async def test_short_tax_reply_rejected_without_assets(self):
+        await self.execute()
+        await self.b.on_packet(bytes.fromhex('a30000'), 125)
+        op = self.b.pet_synthesis_operation_view()
+        self.assertEqual((op['status'], op['outcome']), ('rejected', 'tax_rejected'))
+        self.assertEqual(self.b.world['player']['gold'], 10000)
+        self.assertFalse(self.aborted)
+
+    async def test_current_query_profile_and_gold_are_all_required(self):
+        for key, value in (('expected_fee', 1), ('expected_gold', 9999),
+                           ('expected_profile', 'untrusted'), ('main_slot', True)):
+            obj = self.execute_intent(); obj[key] = value
+            with self.assertRaises(ValueError): await self.execute(obj)
+        obj = self.execute_intent();obj['expected_query']['effective_rate'] = 99
+        with self.assertRaises(ValueError): await self.execute(obj)
+        self.b._pet_synthesis_profile = lambda *args: None
+        with self.assertRaises(ValueError): await self.execute()
+        self.assertFalse(any(p[0] == 0xa0 for p in self.sent))
+
+    async def test_waiting_write_source_change_sends_nothing_and_never_confirms(self):
+        async def send(body, guard):
+            await self.b.on_packet(pet(0, level=21), 123)
+            if not guard(): raise ProtocolError('guard declined')
+            self.sent.append(body)
+        self.b.client.send_guarded = send
+        result = await self.execute()
+        self.assertEqual(result['status'], 'unconfirmed')
+        self.assertFalse(any(p[0] == 0xa0 for p in self.sent))
+        self.assertTrue(self.aborted)
+
+    async def test_packets_inside_drain_confirm_even_if_drain_then_errors(self):
+        async def send(body, guard):
+            if not guard(): raise ProtocolError('guard declined')
+            self.sent.append(body)
+            await self.success_assets();await self.b.on_packet(a3(), 126)
+            raise ProtocolError('late drain error')
+        self.b.client.send_guarded = send
+        self.assertEqual((await self.execute())['status'], 'confirmed')
+        self.assertFalse(self.aborted)
+
+    async def test_full_inventory_is_not_an_ack_and_late_a3_cannot_repair(self):
+        await self.execute()
+        await self.b.on_packet(b'\x68\0\0', 124)
+        self.assertEqual(self.b.pet_synthesis_operation_view()['status'], 'unconfirmed')
+        await self.b.on_packet(a3(), 127)
+        self.assertEqual(self.b.pet_synthesis_operation_view()['status'], 'unconfirmed')
+        self.assertTrue(self.aborted)
+
+    async def test_close_pending_keeps_shared_lock_then_can_accept_current_reply(self):
+        await self.execute()
+        await self.b.api_post('/api/pets/synthesis/close', dict(epoch=self.b.epoch, request_id='synthesis-open'))
+        with self.assertRaises(ValueError): self.b.check_shop_idle()
+        await self.success_assets();await self.b.on_packet(a3(), 126)
+        self.assertEqual(self.b.pet_synthesis_operation_view()['status'], 'confirmed')
+        self.assertIsNone(self.b.pet_synthesis_flow.service)
+
+    async def test_unrelated_assets_or_wrong_skill_never_confirm(self):
+        await self.execute(); await self.success_assets()
+        await self.b.on_packet(a3(skill=3), 126)
+        self.assertEqual(self.b.pet_synthesis_operation_view()['status'], 'conflict')
+        self.assertTrue(self.aborted)
+
+    async def test_role_change_invalidates_before_later_result(self):
+        await self.execute()
+        self.b.world['player']['free_points'] += 1
+        await self.b.on_packet(b'\x91\0', 125)
+        self.assertEqual(self.b.pet_synthesis_operation_view()['status'], 'unconfirmed')
+        self.assertTrue(self.aborted)
+
+    async def test_fresh_entry_keeps_old_unconfirmed_history_and_no_resend(self):
+        await self.execute();await self.b.on_packet(b'\x91\0', 125)
+        self.b.set_phase('reconnecting')
+        before = list(self.sent)
+        await self.b.on_packet(self.packets[0], 130)
+        op = self.b.pet_synthesis_operation_view()
+        self.assertEqual(op['status'], 'unconfirmed')
+        self.assertTrue(op['prior_session'])
+        self.assertIsNone(self.b.pet_synthesis_execution_pending)
+        self.assertEqual(self.sent, before)
+
+
+if __name__ == '__main__': unittest.main()
