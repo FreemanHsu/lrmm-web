@@ -1,0 +1,14 @@
+{
+  "source_commit": "cf75321",
+  "python_tests": 5861,
+  "python_seconds": 226.778,
+  "python": "passed",
+  "default_javascript_and_cached_maps": "passed",
+  "skipped": false,
+  "log_path": "var/t714-default-01.log",
+  "log_sha256": "fffff04dad9676886922d0b19a32990778d87d47b8e52215806d759073c383f4",
+  "limits": [
+    "No new game-server result",
+    "T716 driver created after default discovery; its 3 targeted tests run separately"
+  ]
+}
