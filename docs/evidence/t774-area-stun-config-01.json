@@ -1,0 +1,68 @@
+{
+  "read_only": true,
+  "actual_game_server": false,
+  "query": "SELECT COALESCE(d.skill_index,-1),COALESCE(d.level,-1),COALESCE(d.consumedMp,-1),COALESCE(d.maxTargetDistance,-1),COALESCE(d.targetRange,-1),COALESCE(d.requireSP,-1),COALESCE(d.continuityTime,-1),COALESCE(d.coolTime,-1),COALESCE(p.skillIndex,-1),COALESCE(p.targetRangeClass,-1),COALESCE(p.positiveEffect,-1),COALESCE(p.effectIndex,-1),COALESCE(p.effectingStat,-1),COALESCE(p.maxLevel,-1),COALESCE(LENGTH(p.targetClass),-1),COALESCE(CAST(p.targetClass AS BINARY)=CAST('t0000001' AS BINARY),-1),COALESCE(LENGTH(p.pkTargetClass),-1),COALESCE(CAST(p.pkTargetClass AS BINARY)=CAST('t0000111' AS BINARY),-1),(SELECT COUNT(*) FROM S_Data.s_SkillData dc WHERE dc.skill_index=11 AND dc.level=1),(SELECT COUNT(*) FROM S_Data.s_SkillProperty pc WHERE pc.skillIndex=11) FROM S_Data.s_SkillData d JOIN S_Data.s_SkillProperty p ON p.skillIndex=d.skill_index WHERE d.skill_index=11 AND d.level=1 LIMIT 2;",
+  "expected_original": [
+    11,
+    1,
+    110,
+    4,
+    4,
+    20,
+    4500,
+    6000,
+    11,
+    1,
+    0,
+    4,
+    0,
+    1,
+    8,
+    1,
+    8,
+    1,
+    1,
+    1
+  ],
+  "source_commit": "39c808182ea5a777e1cdd2baeee9fb4d06f8560d",
+  "source_sha256": {
+    "tools/check_area_stun_configuration.py": "6494f93c694db6f2176841985c5a88a68fbf1529947c847c29bb36e015224141",
+    "tools/owned_console_query.py": "be0fb23141d6b78f76f3403cb136ad56e626d2e420669f54f371ccadbfe773c4",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "docs/tasks/T773-area-stun-mechanism.md": "ef86f4c2eeb5dcfa06de47c7438844141a4ee5be599c6bb68353583ed4bb4aed"
+  },
+  "observed_at_utc": "2026-12-08T18:33:01.790494+00:00",
+  "complete": true,
+  "console_logged_out": true,
+  "limits": [
+    "Current DB observation, not runtime memory or a successful cast.",
+    "Target resource prohibition bit remains server-authoritative; no all-monster permission claim."
+  ],
+  "rows": [
+    [
+      11,
+      1,
+      110,
+      4,
+      4,
+      20,
+      4500,
+      6000,
+      11,
+      1,
+      0,
+      4,
+      0,
+      1,
+      8,
+      1,
+      8,
+      1,
+      1,
+      1
+    ]
+  ],
+  "diagnostic": null,
+  "source_hashes_stable": true
+}
