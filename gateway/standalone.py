@@ -191,7 +191,7 @@ class StandaloneBridge(ChatSession,PetStatItemSession,StatItemSession,PetSynthes
  def resync_skill_state(self,preserve_rows=False):
   self.skill_change_resync=True;self.seen.difference_update({0x4a,0x46})
   if self.world:self.world.update(skills=self.world['skills'] if preserve_rows else [],skill_points=None,skills_snapshot_complete=False)
-  self.emit('skills_state',skills=copy.deepcopy(self.world['skills']) if self.world else [],skill_points=None,complete=False)
+  self.emit('skills_state',skills=copy.deepcopy(self.world['skills']) if self.world else [],skill_points=None,complete=False,fireball_capability=self.fireball_capability_view(),monster_stun_capability=self.monster_stun_capability_view())
   self.set_phase('reconnecting',reason='Skill change requires authoritative resync')
   if self.client and self.client.zone:self.client.zone.writer.transport.abort()
  def _equipment_profile(self,item):
@@ -502,15 +502,15 @@ class StandaloneBridge(ChatSession,PetStatItemSession,StatItemSession,PetSynthes
    if op==0x4a:self.world['skills']=parsed_skills
    else:self.world['skill_points']=parsed_points
    self.world['skills_snapshot_complete']={0x4a,0x46}.issubset(self.seen)
-   self.emit('skills_state',skills=copy.deepcopy(self.world['skills']),skill_points=self.world['skill_points'],complete=self.world['skills_snapshot_complete'])
+   self.emit('skills_state',skills=copy.deepcopy(self.world['skills']),skill_points=self.world['skill_points'],complete=self.world['skills_snapshot_complete'],fireball_capability=self.fireball_capability_view(),monster_stun_capability=self.monster_stun_capability_view())
   elif op==0x47 and self.world:
    replacements={row['skill']:row for row in parsed_allocation['success']}
    self.world['skills']=[copy.deepcopy(replacements.get(row['skill'],row)) for row in self.world['skills']]
-   self.emit('skills_state',skills=copy.deepcopy(self.world['skills']),skill_points=self.world['skill_points'],complete=self.world['skills_snapshot_complete'])
+   self.emit('skills_state',skills=copy.deepcopy(self.world['skills']),skill_points=self.world['skill_points'],complete=self.world['skills_snapshot_complete'],fireball_capability=self.fireball_capability_view(),monster_stun_capability=self.monster_stun_capability_view())
   elif op==0x49 and self.world:
    # Passive authoritative append only; this is not an NPC intent receipt.
    self.world['skills']=[*self.world['skills'],parsed_learning]
-   self.emit('skills_state',skills=copy.deepcopy(self.world['skills']),skill_points=self.world['skill_points'],complete=True)
+   self.emit('skills_state',skills=copy.deepcopy(self.world['skills']),skill_points=self.world['skill_points'],complete=True,fireball_capability=self.fireball_capability_view(),monster_stun_capability=self.monster_stun_capability_view())
   elif self.world and (op in (0x67,0x53,0x8e,0x8f,0x90,0x91,0xa4)
                         or op in (0xbc,0xbd,0xb6,0xb8) and len(b)>1 and b[1]<3):
    pet=self.observe_owner_pet(b,t)

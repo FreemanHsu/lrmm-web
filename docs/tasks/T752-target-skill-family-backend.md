@@ -31,3 +31,17 @@ PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/unit:gateway python3 -m unittest test
 结果593 tests / 9.443s / OK（含既有模块import进来的fixture测试，并非593个新增测试）；无跳过。git diff --check通过。新专项首轮43项中39个夹具错误是误用points而非allocated_sp；修正后43项通过。补三项capture/跨级恢复时一次capture夹具误用journal文件名，随后对齐既有transition-packets.ndjson；最终46项均包含在593通过结果内。没有由夹具失败推断产品问题、改原失败证据或新增实服验证。
 
 未验：任何新低等级真实施放、拒绝/随机实际样本/未决断线、原动画及跨浏览器；不声称11级实服均验，也不调整原T728/T742有限结论。UI与资源由T753/T754及root负责。独有var清单为空；测试临时目录由fixtures自动清理；/tmp/t752-*.py、/tmp/test_target_skill_family.py、/tmp/t752-delivery.md仅本次写入辅助脚本/文本，全部实现与测试已在提交内，无必要独有证据。无进程/连接遗留。
+
+## 根审追加：实时能力事件 · 2026-12-09
+
+root在首提交2d33289冻结后发现正常SP升级只更新skills_state而能力只随snapshot同步的接线缺口，明确授权四处既有SSE事件追加两个可选字段。本次另交第二提交，不改写首提交。standalone仅在resync失效、4A/46、47、49既有skills_state内追加fireball_capability/monster_stun_capability，均由已更新状态上的内部能力view生成；complete false返回None；保留原事件类型、顺序、epoch及HTTP参数，无提前开放或本地等级推算。root负责web消费，本树未改UI。
+
+新增test_target_skill_family_events.py九项真实dispatcher离线测试：4A/46两种入图顺序、完整前双能力禁用、两族不同等级、resync在phase前撤销能力/旧section忽略/新epoch重新屏障；4/8各自正常真实Connection写48与46/47两种回复顺序，47先应用权威技能行再发能力，46先到不预测等级；4/8各自49学习0级不开放、随后正常SP分配到1级实时开放。首轮9 tests /0.110s通过，无失败。
+
+相关回归：
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/unit:gateway python3 -m unittest test_target_skill_family_events test_target_skill_family test_skill_session test_skill_allocation_session test_skill_learning_session test_fireball_session test_monster_stun_session test_fireball_integration
+```
+
+结果369 tests /6.248s /OK，git diff --check通过；不是全默认。实服/UI仍待root，无网络/游戏或配置操作。无独有var，无进程/连接；/tmp/t752-events-edit.py、/tmp/test_target_skill_family_events.py、/tmp/t752-events-delivery.md仅写入辅助副本，正式测试和记录均在第二提交中。交付后停止工作树，待root验收。
