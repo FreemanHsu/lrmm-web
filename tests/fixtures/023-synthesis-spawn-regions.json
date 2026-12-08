@@ -1,0 +1,23 @@
+{
+  "source_sha256": {
+    "map/023.xmp": "e69a470e51a786ed31355cb2715cc2ef63bc08f2418eb1df0005a1fa0b402543",
+    "script/map.sct": "2b120932f2d623a2e87e5df7ab197e6abb9e707e53dcb85e2540e7e1ed3e2e87"
+  },
+  "ordered_regions": [
+    {
+      "label": 1,
+      "xmin": 143,
+      "xmax": 167,
+      "ymin": 198,
+      "ymax": 215
+    },
+    {
+      "label": 1,
+      "xmin": 79,
+      "xmax": 106,
+      "ymin": 194,
+      "ymax": 215
+    }
+  ],
+  "scope": "Original XMP excerpt for offline patrol tests; not a live spawn guarantee"
+}

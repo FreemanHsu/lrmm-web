@@ -89,7 +89,9 @@ class DriverTests(unittest.TestCase):
         self.assertFalse(d.undispatched_selection(s,s,1,1,None,ui,['guard error']))
     def test_original_spawn_regions_do_not_require_collision_spawn_labels(self):
         s=d.saved_start();frozen=deepcopy(s)
-        goals=d.layer1_goals(s)
+        regions=d.read(d.ROOT/'tests/fixtures/023-synthesis-spawn-regions.json')
+        # Unit tests must also run in a clean checkout without generated maps.
+        with patch.object(d,'read',return_value={'region_metadata':regions}):goals=d.layer1_goals(s)
         self.assertTrue(goals);self.assertEqual(s,frozen)
         meta=struct.unpack('<65536H',base64.b64decode(s['world']['map_collision']['metadata_b64']))
         self.assertTrue(all(meta[x*256+y]==0 for x,y in goals))
