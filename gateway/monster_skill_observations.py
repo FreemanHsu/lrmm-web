@@ -62,7 +62,7 @@ class MonsterSkillObservations:
         """
         if not self._new_event(sequence):
             return self.public()
-        if type(level) is not int or level != 6:
+        if type(level) is not int or not 1 <= level <= 6:
             raise ValueError('Invalid monster skill level')
         self._sequence = sequence
         self._active.add(4)

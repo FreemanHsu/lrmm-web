@@ -93,7 +93,7 @@ class MonsterSkillObservationTests(unittest.TestCase):
                 obj.observe_end(event, 2)
             self.assertEqual(obj.public(), saved)
             self.assertEqual(obj.observe_end(end(), 2)['ended_skills'], [4])
-        for level in (0, 5, 7, True, 6.0, None):
+        for level in (0, 7, True, 6.0, None):
             obj = state()
             with self.assertRaises(ValueError):
                 obj.observe_success(level, 1)

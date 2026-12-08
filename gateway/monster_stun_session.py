@@ -1,4 +1,4 @@
-"""Fixed4/lv6 shared skill lifecycle and partial monster observations.
+"""4/lv1..6 shared skill lifecycle and partial monster observations.
 
 Host routes entry/removal/phase/45 and checks continuity after reduction.
 Only controlled current own99 starts observations; no timer or damage writes.
@@ -11,13 +11,13 @@ from client import ProtocolError
 from monster_stun_intent import MonsterStun
 from fireball_session import FireballSession
 from pet_summon_session import SAFE_INTEGER, strict_equal
+from monster_stun_profiles import profile as family_profile, validated_profile
 from skill_cast import skill_alarm
 from skill_effects import skill_effects
 from monster_skill_observations import MonsterSkillObservations
 
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
-PROFILE = dict(skill=4, level=6, target='monster', mp_cost=90,
-               max_distance=8, cooldown_ms=6500, duration_ms=5500)
+PROFILE = family_profile()  # Compatibility for existing fixed-level callers.
 
 
 class MonsterStunSession(FireballSession):
@@ -38,7 +38,19 @@ class MonsterStunSession(FireballSession):
 
     def monster_stun_capability_view(self):
         value = self._monster_stun_profile()
-        return deepcopy(value) if strict_equal(value, PROFILE) else None
+        try:
+            value = validated_profile(value)
+        except ValueError:
+            return None
+        world = self.world or {}
+        rows = world.get('skills')
+        if world.get('skills_snapshot_complete') is not True or type(rows) is not list:
+            return None
+        learned = [row for row in rows if type(row) is dict
+                   and type(row.get('skill')) is int and row['skill'] == 4]
+        if len(learned) != 1 or not strict_equal(learned[0].get('level'), value['level']):
+            return None
+        return value
 
     def reset_skill_entry(self):
         super().reset_skill_entry()
@@ -113,7 +125,7 @@ class MonsterStunSession(FireballSession):
                 and self.world['player'].get('entity_id') == operation['entity_id']
                 and self.world.get('skills_snapshot_complete') is True
                 and strict_equal(self.world.get('skills'), operation['frozen']['skills'])
-                and self.monster_stun_capability_view() is not None):
+                and strict_equal(self.monster_stun_capability_view(), operation['frozen']['profile'])):
             return False
         try:
             entity = self._monster_stun_target(operation['intent']['target'])
@@ -127,7 +139,7 @@ class MonsterStunSession(FireballSession):
         current = self._evasion_snapshot()
         current['profile'] = self.monster_stun_capability_view()
         if (current['profile'] is None or current['role']['stats'][11] != obj['expected']['mp']
-                or not any(row['skill'] == 4 and row['level'] == 6 for row in current['skills'])):
+                or current['profile']['level'] != obj['expected']['level']):
             raise ValueError('当前昏迷术等级、可信配置或MP已变化')
         entity = self._monster_stun_target(obj['target'])
         if (type(entity.get('hp')) is not int or not 0 < entity['hp'] <= 65535
@@ -151,7 +163,7 @@ class MonsterStunSession(FireballSession):
                     or not strict_equal(cell, target_cell)):
                 raise ValueError('请等待主人与目标怪物停止移动')
             positions.append(deepcopy(cell))
-        if max(abs(a-b) for a, b in zip(*positions)) > PROFILE['max_distance']:
+        if max(abs(a-b) for a, b in zip(*positions)) > current['profile']['max_distance']:
             raise ValueError('目标怪物超出昏迷术距离')
         target_state = deepcopy(entity)
         # Local receive timing is diagnostic metadata, not monster state.
@@ -222,12 +234,14 @@ class MonsterStunSession(FireballSession):
                     or re.fullmatch(r'[A-Za-z0-9_-]{1,80}', obj['request_id']) is None
                     or type(obj['expected']) is not dict or set(obj['expected']) != {'skill', 'level', 'mp'}
                     or any(type(v) is not int for v in obj['expected'].values())
-                    or obj['expected']['skill'] != 4 or obj['expected']['level'] != 6
+                    or obj['expected']['skill'] != 4 or family_profile(obj['expected']['level']) is None
                     or type(obj['target']) is not dict):
                 raise ValueError('无效或过期的昏迷术确认字段')
             obj = deepcopy(obj)
+            selected_profile = family_profile(obj['expected']['level'])
             def make_intent():
-                return MonsterStun(obj['request_id'], obj['target'], obj['expected']['mp'], self.skill_rx_seq)
+                return MonsterStun(obj['request_id'], obj['target'], obj['expected']['mp'], self.skill_rx_seq,
+                                profile=selected_profile)
             pure = make_intent()  # Canonical target, range and MP checks.
             cached = self.skill_requests.get(obj['request_id'])
             if cached is not None:
@@ -245,6 +259,8 @@ class MonsterStunSession(FireballSession):
                 raise ValueError('本次会话技能请求已达上限，请重新登录')
             self.check_skill_idle()
             frozen = self._monster_stun_selection(obj)
+            selected_profile = deepcopy(frozen['profile'])
+            pure = make_intent()  # Freeze the verified selection, never HTTP parameters.
             from bridge import now
             context = (self.epoch, self.client, self.world, self.client.zone)
             operation = dict(pure=pure, intent=obj, context=context, generation=self.entry_generation,
@@ -328,7 +344,7 @@ class MonsterStunSession(FireballSession):
             operation['sequence'] = self.skill_rx_seq
             if result.get('raw_result') in (0, 1, 14):
                 self.skill_cooldown_until = max(self.skill_cooldown_until,
-                    operation['started_ms'] + PROFILE['cooldown_ms'])
+                    operation['started_ms'] + operation['frozen']['profile']['cooldown_ms'])
             if result['success_observed'] and not operation['projected']:
                 entity = self._monster_stun_target(operation['intent']['target'])
                 observation = self._current_monster_observation(entity)
@@ -337,7 +353,7 @@ class MonsterStunSession(FireballSession):
                 # Death terminates presentation, but same-generation 99/MP
                 # can still complete the pending receipt without resurrection.
                 if entity.get('status') != 1:
-                    observation.observe_success(6, self.skill_rx_seq)
+                    observation.observe_success(result['level'], self.skill_rx_seq)
                     self._publish_monster_observation(entity, observation)
                 operation['projected'] = True
         except ValueError:

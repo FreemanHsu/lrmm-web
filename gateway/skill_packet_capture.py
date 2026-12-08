@@ -13,7 +13,7 @@ from skill_learning import learned_skill
 def skill_capture(body, *, fireball_level=None):
     """fireball_level is a trusted current pending-context hint, never HTTP.
 
-    Only fixed8/lv5 character-to-monster success has a proven damage tail.
+    Only verified8/lv1..5 character-to-monster success has a proven damage tail.
     Default, all rejection/unknown paths and other skills retain redaction.
     """
     if not isinstance(body, (bytes, bytearray)) or not body:
@@ -37,7 +37,7 @@ def skill_capture(body, *, fireball_level=None):
             ranges = [(6 + 8 * i, 4) for i in range(body[1])]
         elif op == 0x99:
             alarm = skill_alarm(body)
-            known_damage = (type(fireball_level) is int and fireball_level == 5
+            known_damage = (type(fireball_level) is int and 1 <= fireball_level <= 5
                 and alarm['caster_kind'] == 3 and alarm['target_kind'] == 4
                 and alarm['skill'] == 8 and alarm['raw_result'] == 1)
             ranges = [] if known_damage else [(6, 2)]

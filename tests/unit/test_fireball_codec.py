@@ -53,7 +53,7 @@ class FireballCodecTests(unittest.TestCase):
     def test_strict_level_even_for_unrelated_or_failure(self):
         class Integer(int):
             pass
-        for level in (-1, 0, 1, 4, 6, 255, True, 5.0, '5', None, [], Integer(5)):
+        for level in (-1, 0, 6, 255, True, 5.0, '5', None, [], Integer(5)):
             for raw in (packet(), packet(result=0), packet(skill=6)):
                 with self.assertRaises(ValueError):
                     fireball_damage_alarm(raw, level)

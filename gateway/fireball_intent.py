@@ -1,4 +1,4 @@
-"""Pure fixed fireball8/lv5 evidence; no transport, world writes or retries.
+"""Pure fireball8/lv1..5 evidence; no transport, world writes or retries.
 
 The session owns current epoch/zone/client, one shared pending skill and lock,
 write barrier, target identity/lifecycle, cooldown, timeout and recovery. It
@@ -6,6 +6,8 @@ must finish unconfirmed on target removal/replacement, never retarget old 99.
 """
 import copy
 import re
+
+from fireball_profiles import profile as default_profile, validated_profile
 
 
 _SAFE_INTEGER = 2 ** 53 - 1
@@ -16,7 +18,7 @@ def _integer(value, low, high=None):
 
 
 class Fireball:
-    """Match success99 and an adjacent own MP debit of exactly 65.
+    """Match success99 and an adjacent own MP debit of exactly the frozen profile cost.
 
     Natural MP recovery advances the baseline; other stats do not. Death of
     this target generation is optional evidence, not cancellation or success.
@@ -25,7 +27,8 @@ class Fireball:
     latches. A duplicate success cannot overwrite the first server damage.
     """
 
-    def __init__(self, request_id, target, before_mp, barrier):
+    def __init__(self, request_id, target, before_mp, barrier, *, profile=None):
+        self._profile = validated_profile(default_profile() if profile is None else profile)
         if (not isinstance(request_id, str) or not 1 <= len(request_id) <= 80
                 or not all(c.isascii() and (c.isalnum() or c in '-_')
                            for c in request_id)):
@@ -38,7 +41,7 @@ class Fireball:
                 or not _integer(target['resource'], 1, 65535)
                 or not _integer(target['entry_generation'], 1, _SAFE_INTEGER)):
             raise ValueError('Invalid fireball target')
-        if not _integer(before_mp, 65, 65535):
+        if not _integer(before_mp, self._profile['mp_cost'], 65535):
             raise ValueError('Invalid fireball MP preimage')
         if not _integer(barrier, 0):
             raise ValueError('Invalid fireball sequence barrier')
@@ -58,8 +61,8 @@ class Fireball:
     def public(self):
         """Isolated public evidence; epoch and timing belong to the session."""
         result = {'kind': 'fireball', 'request_id': self.request_id,
-                  'skill': 8, 'level': 5, 'target': self._target,
-                  'expected': {'mp': self._before_mp, 'cost': 65},
+                  'skill': 8, 'level': self._profile['level'], 'target': self._target,
+                  'expected': {'mp': self._before_mp, 'cost': self._profile['mp_cost']},
                   'status': self._state, 'mp_observed': self._mp_observed,
                   'success_observed': self._success_observed,
                   'death_observed': self._death_observed}
@@ -91,7 +94,7 @@ class Fireball:
             raise ValueError('Invalid fireball stat observation')
         self._last_sequence = seq
         if 11 in values:
-            self._mp_observed |= self._last_mp - values[11] == 65
+            self._mp_observed |= self._last_mp - values[11] == self._profile['mp_cost']
             self._last_mp = values[11]
         return self._result()
 

@@ -56,7 +56,7 @@ def fireball_request(monster_id: int) -> bytes:
 def monster_stun_request(monster_id: int) -> bytes:
     """Fixed character skill4 -> monster, with the normalized ignored tail.
 
-    Encoding is not permission to cast; the host verifies current level6,
+    Encoding is not permission to cast; the host verifies the current learned level1..6,
     configuration, target generation and the shared skill lock separately.
     """
     if type(monster_id) is not int or not 0 <= monster_id <= 1023:
@@ -98,14 +98,14 @@ def skill_alarm(packet: bytes) -> dict[str, int]:
 
 
 def fireball_damage_alarm(packet: bytes, level: int) -> dict[str, int]:
-    """Read damage only for success99/character/skill8/monster in lv5 context.
+    """Read damage only for success99/character/skill8/monster in lv1..5 context.
 
     The caller must establish the trusted current level: 99 has no level.
     A decoded damage is not an ACK for any pending operation or permission
     to mutate a world object. Failure tails remain unread and unexposed.
     """
     parsed = skill_alarm(packet)
-    if type(level) is not int or level != 5:
+    if type(level) is not int or not 1 <= level <= 5:
         raise ValueError('Invalid fireball level')
     if (parsed['caster_kind'] == 3 and parsed['target_kind'] == 4
             and parsed['skill'] == 8 and parsed['raw_result'] == 1):

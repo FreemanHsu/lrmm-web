@@ -37,7 +37,7 @@ class SkillCaptureTests(unittest.TestCase):
         import struct
         body=struct.pack('<BHBHH',0x99,(3<<13)|(4<<10)|23,1,8,4321)
         self.assertEqual(skill_capture(body,fireball_level=5),dict(data=body.hex(),redactions=[]))
-        for level in (None,True,5.0,4,6,'5'):
+        for level in (None,True,5.0,0,6,'5'):
             self.assertEqual(bytes.fromhex(skill_capture(body,fireball_level=level)['data'])[6:],b'\0\0')
         for caster,target,skill,result in [(3,4,8,r) for r in (0,2,3,4,5,6,7,8,9,14,255)]+[(0,4,8,1),(3,3,8,1),(3,4,6,1)]:
             packet=struct.pack('<BHBHH',0x99,(caster<<13)|(target<<10)|23,result,skill,0xbeef)

@@ -167,9 +167,15 @@ class StandaloneBridge(ChatSession,PetStatItemSession,StatItemSession,PetSynthes
  def _evasion_profile(self):
   return evasion_profile()
  def _monster_stun_profile(self):
-  return monster_stun_profile()
+  world=self.world or {}
+  if world.get('skills_snapshot_complete') is not True or type(world.get('skills')) is not list:return None
+  rows=[row for row in world['skills'] if type(row) is dict and type(row.get('skill')) is int and row['skill']==4]
+  return monster_stun_profile(rows[0].get('level')) if len(rows)==1 else None
  def _fireball_profile(self):
-  return fireball_profile()
+  world=self.world or {}
+  if world.get('skills_snapshot_complete') is not True or type(world.get('skills')) is not list:return None
+  rows=[row for row in world['skills'] if type(row) is dict and type(row.get('skill')) is int and row['skill']==8]
+  return fireball_profile(rows[0].get('level')) if len(rows)==1 else None
  def _pet_heal_profile(self):
   return pet_heal_profile()
  def _self_effect_profile(self,skill,level):

@@ -1,4 +1,4 @@
-"""Fixed8/lv5 shared skill lifecycle; authoritative damage projected once.
+"""8/lv1..5 shared skill lifecycle; authoritative damage projected once.
 
 Host calls continuity after reduction and capture_level after RX++ before
 dispatch. Post-write continuity allows retaliation, growth and drops.
@@ -11,11 +11,11 @@ from client import ProtocolError
 from fireball_intent import Fireball
 from pet_heal_session import PetHealSession
 from pet_summon_session import SAFE_INTEGER, strict_equal
+from fireball_profiles import profile as family_profile, validated_profile
 from skill_cast import skill_alarm, fireball_damage_alarm
 
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
-PROFILE = dict(skill=8, level=5, target='monster', mp_cost=65,
-               max_distance=8, cooldown_ms=3500)
+PROFILE = family_profile()  # Compatibility for existing fixed-level callers.
 
 
 class FireballSession(PetHealSession):
@@ -33,7 +33,19 @@ class FireballSession(PetHealSession):
 
     def fireball_capability_view(self):
         value = self._fireball_profile()
-        return deepcopy(value) if strict_equal(value, PROFILE) else None
+        try:
+            value = validated_profile(value)
+        except ValueError:
+            return None
+        world = self.world or {}
+        rows = world.get('skills')
+        if world.get('skills_snapshot_complete') is not True or type(rows) is not list:
+            return None
+        learned = [row for row in rows if type(row) is dict
+                   and type(row.get('skill')) is int and row['skill'] == 8]
+        if len(learned) != 1 or not strict_equal(learned[0].get('level'), value['level']):
+            return None
+        return value
 
     def reset_skill_entry(self):
         super().reset_skill_entry()
@@ -99,7 +111,7 @@ class FireballSession(PetHealSession):
                 and self.world['player'].get('entity_id') == operation['entity_id']
                 and self.world.get('skills_snapshot_complete') is True
                 and strict_equal(self.world.get('skills'), operation['frozen']['skills'])
-                and self.fireball_capability_view() is not None):
+                and strict_equal(self.fireball_capability_view(), operation['frozen']['profile'])):
             return False
         try:
             self._fireball_target(operation['intent']['target'])
@@ -111,7 +123,7 @@ class FireballSession(PetHealSession):
         current = self._evasion_snapshot()
         current['profile'] = self.fireball_capability_view()
         if (current['profile'] is None or current['role']['stats'][11] != obj['expected']['mp']
-                or not any(row['skill'] == 8 and row['level'] == 5 for row in current['skills'])):
+                or current['profile']['level'] != obj['expected']['level']):
             raise ValueError('当前火球术等级、可信配置或MP已变化')
         entity = self._fireball_target(obj['target'])
         if (type(entity.get('hp')) is not int or not 0 < entity['hp'] <= 65535
@@ -135,7 +147,7 @@ class FireballSession(PetHealSession):
                     or not strict_equal(cell, target_cell)):
                 raise ValueError('请等待主人与目标怪物停止移动')
             positions.append(deepcopy(cell))
-        if max(abs(a-b) for a, b in zip(*positions)) > PROFILE['max_distance']:
+        if max(abs(a-b) for a, b in zip(*positions)) > current['profile']['max_distance']:
             raise ValueError('目标怪物超出火球术距离')
         target_state = deepcopy(entity)
         # Local receive timing is diagnostic metadata, not monster state.
@@ -201,12 +213,14 @@ class FireballSession(PetHealSession):
                     or re.fullmatch(r'[A-Za-z0-9_-]{1,80}', obj['request_id']) is None
                     or type(obj['expected']) is not dict or set(obj['expected']) != {'skill', 'level', 'mp'}
                     or any(type(v) is not int for v in obj['expected'].values())
-                    or obj['expected']['skill'] != 8 or obj['expected']['level'] != 5
+                    or obj['expected']['skill'] != 8 or family_profile(obj['expected']['level']) is None
                     or type(obj['target']) is not dict):
                 raise ValueError('无效或过期的火球术确认字段')
             obj = deepcopy(obj)
+            selected_profile = family_profile(obj['expected']['level'])
             def make_intent():
-                return Fireball(obj['request_id'], obj['target'], obj['expected']['mp'], self.skill_rx_seq)
+                return Fireball(obj['request_id'], obj['target'], obj['expected']['mp'], self.skill_rx_seq,
+                                profile=selected_profile)
             pure = make_intent()  # Canonical target, range and MP checks.
             cached = self.skill_requests.get(obj['request_id'])
             if cached is not None:
@@ -224,6 +238,8 @@ class FireballSession(PetHealSession):
                 raise ValueError('本次会话技能请求已达上限，请重新登录')
             self.check_skill_idle()
             frozen = self._fireball_selection(obj)
+            selected_profile = deepcopy(frozen['profile'])
+            pure = make_intent()  # Freeze the verified selection, never HTTP parameters.
             from bridge import now
             context = (self.epoch, self.client, self.world, self.client.zone)
             operation = dict(pure=pure, intent=obj, context=context, generation=self.entry_generation,
@@ -293,7 +309,7 @@ class FireballSession(PetHealSession):
         if (alarm['caster_kind'] == 3 and alarm['target_kind'] == 4
                 and alarm['target_id'] == int(operation['intent']['target']['key'][2:])
                 and alarm['skill'] == 8 and alarm['raw_result'] == 1):
-            return 5
+            return operation['frozen']['profile']['level']
         return None
 
     def observe_skill_stats(self, values):
@@ -318,24 +334,24 @@ class FireballSession(PetHealSession):
         if operation is None:
             return
         try:
-            if self.fireball_capture_level(packet) == 5:
+            if self.fireball_capture_level(packet) is not None:
                 entity = self._fireball_target(operation['intent']['target'])
                 if type(entity.get('hp')) is not int or not 0 <= entity['hp'] <= 65535:
                     raise ValueError('Invalid current monster HP')
-                alarm = fireball_damage_alarm(packet, 5)
+                alarm = fireball_damage_alarm(packet, operation['frozen']['profile']['level'])
             outcome = operation['pure'].observe_alarm(alarm, self.skill_rx_seq)
             result = operation['pure'].public()
             operation['sequence'] = self.skill_rx_seq
             if result.get('raw_result') in (0, 1, 14):
                 self.skill_cooldown_until = max(self.skill_cooldown_until,
-                    operation['started_ms'] + PROFILE['cooldown_ms'])
+                    operation['started_ms'] + operation['frozen']['profile']['cooldown_ms'])
             if result['success_observed'] and not operation['projected']:
                 entity = self._fireball_target(operation['intent']['target'])
                 entity['hp'] = max(0, entity['hp'] - result['damage'])
                 operation['projected'] = True
                 self.emit('entity', entity=deepcopy(entity))
                 self.emit('skill_damage', **deepcopy(result['target']), damage=result['damage'],
-                          skill=8, level=5, request_id=result['request_id'])
+                          skill=8, level=result['level'], request_id=result['request_id'])
         except ValueError:
             outcome = 'conflict'
         self._fireball_outcome(operation, outcome)
