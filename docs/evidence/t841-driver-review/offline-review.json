@@ -1,0 +1,13 @@
+{
+  "task": "T841",
+  "actual_game_server": false,
+  "chrome_launched": false,
+  "committed": false,
+  "self_check_tests": 17,
+  "self_check_status": "passed",
+  "source_sha256": {
+    "tests/browser/test_self_effect_family_live.py": "d550eefdfaecf88ef5833f6b3677382467902d7fd36e07deb90c83779325a3a9",
+    "tests/unit/test_self_effect_family_live_driver.py": "a3f7e99884d044010fbd9c2b3980fe39e4d5ab769b7331185598f37f75438bfd",
+    "docs/tasks/T841-self-effect-live.md": "309450804ec94970e7e92607a23d7c6a2616be44cef5ae87712cc567e6c87646"
+  }
+}

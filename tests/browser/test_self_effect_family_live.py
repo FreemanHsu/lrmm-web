@@ -14,6 +14,7 @@ from skill_allocation import allocation_result
 from skill_effects import skill_effects
 from skill_cast import skill_alarm
 from gameplay import inventory_delta
+from entry import map_entry
 sys.path.pop(0)
 
 BASELINE = ROOT / 'docs/evidence/t691-mp-actual03/report.json'
@@ -220,4 +221,286 @@ def main():
     return 0 if report['status'] == 'passed' else 1
 
 
-if __name__ == '__main__': raise SystemExit(main())
+# T841 is an explicit, separate scenario. The original T699 functions above
+# remain unchanged so their historical proof and AST checks remain useful.
+EXISTING_PROFILES = (
+    dict(skill=3, level=5, target='self', mp_cost=50, effect=3, cooldown_ms=6000, duration_ms=5500),
+    dict(skill=7, level=5, target='self', mp_cost=50, effect=5, cooldown_ms=7000, duration_ms=6500),
+)
+EXISTING_EXTRA = (__file__, 'tests/unit/test_self_effect_family_live_driver.py',
+                  'docs/tasks/T840-skill-family-scope.md', 'docs/tasks/T841-self-effect-live.md',
+                  'docs/evidence/t697-current-config-02.json', 'docs/evidence/t489-timed-profile-source.json')
+EXISTING_POSTS = ('/api/login', '/api/characters/select', '/api/skill/self-effect',
+                  '/api/skill/self-effect', '/api/resync', '/api/logout',
+                  '/api/login', '/api/characters/select', '/api/logout')
+# T489: six wall-clock pocket timers, three equipped online timers. Pocket
+# type1 timers and all pet equipment durations remain exact in this flow.
+EXISTING_TIMERS = {('pocket', item) for item in (940, 1411, 1412, 1050, 4225, 1051)} | {
+    ('equipment', item) for item in (9315, 9001, 9485)}
+
+
+def existing_http_budget(requests, *, final=False):
+    paths = tuple(r['path'] for r in requests)
+    require(paths == EXISTING_POSTS[:len(paths)] and len(paths) <= 9
+            and (not final or len(paths) == 9), 'Unexpected HTTP order/count; exactly nine required')
+
+
+def existing_ready(s):
+    w = s.get('world') or {}
+    return complete(s) and w.get('synthesis_techniques_complete') is True and all(
+        p.get('stats_current') is True for p in w.get('pets', {}).values())
+
+
+def existing_assets(reference, state, previous, *, casts=0, spent_since=0, elapsed=0, active=None):
+    """Fresh assets, bounded timers, and explicit within/across-epoch vitals.
+
+    Cross-epoch natural gains may disappear, but never below the initial
+    non-consumed floor. Such differences are returned, never called saved.
+    """
+    require(existing_ready(state) and state['connected'], 'Full current owner/skills/pets/assets required')
+    require(type(casts) is int and 0 <= casts <= 2 and type(spent_since) is int
+            and 0 <= spent_since <= 1 and 0 <= elapsed <= 360, 'Invalid finite asset budget')
+    w, before, prior = state['world'], reference['world'], previous['world']
+    require(w['player']['name'] == 'arlen1707' and w['player']['type'] == 0
+            and w['map'] == before['map'] == '113' and w['player']['cell'] == before['player']['cell'],
+            'Owned character/map/position changed')
+    require(len(w['skills']) == 18 and len({r['skill'] for r in w['skills']}) == 18
+            and len(w['inventory']['pocket']) == 19 and len(w['inventory']['equipment']) == 11
+            and len(w['pets']) == 8, 'Fresh full asset shape differs; stop for root review')
+    for profile in EXISTING_PROFILES:
+        require(profile in state.get('self_effect_capabilities', {}).get('profiles', [])
+                and sum(r['skill'] == profile['skill'] and r['level'] == profile['level'] for r in w['skills']) == 1,
+                'Fresh exact learned skill/profile missing')
+    require(w['initial_sections']['0x44'] == before['initial_sections']['0x44']
+            and w['synthesis_techniques'] == before['synthesis_techniques'], 'Full44/techniques changed')
+    require(not w['pickup_pending'] and not w['combat']['target'] and state['pending'] is None,
+            'Peaceful idle required')
+    expected, actual = stable_assets(before), stable_assets(w)
+    effects = w['skill_effects']; actor = w['player']['entity_id']
+    allowed = [] if active is None else [dict(skill=active['skill'], effect=active['effect'])]
+    require(effects['epoch'] == state['epoch'] and effects['kind'] == 3 and effects['entity'] == actor
+            and effects['complete'] is True and effects['effects'] in ([], allowed)
+            and w['player']['effects'] == [dict(kind=r['skill'], slot=r['effect']) for r in effects['effects']],
+            'Unexpected/incomplete owner effects')
+    expected['player'].pop('effects'); actual['player'].pop('effects')
+    changes = dict(timers=[], vitals=[], crossed_epoch=state['epoch'] != previous['epoch'])
+    for group, rows in actual['inventory'].items():
+        require(rows.keys() == expected['inventory'][group].keys(), 'Inventory slots changed')
+        for slot, row in rows.items():
+            old = expected['inventory'][group][slot]; last = prior['inventory'][group][slot]
+            a, b = old['duration'], row['duration']
+            require(type(b) is int and 0 <= b <= last['duration'] <= a, 'Invalid/increased item duration')
+            if b != a:
+                require((group, old['item']) in EXISTING_TIMERS and 0 < b and a-b <= elapsed+5,
+                        'Unknown/expired/excessive duration loss')
+                changes['timers'].append(dict(domain=group, slot=slot, item=old['item'], before=a, after=b))
+            row['duration'] = a
+    for key, pet in w['pets'].items():
+        require(pet['hp'] == pet['stats'][10] and pet['max_hp'] == pet['stats'][12], 'Incomplete pet vitals')
+        if pet['storage'] != 0: continue
+        for i in (10, 11):
+            floor = before['pets'][key]['stats'][i] if changes['crossed_epoch'] else prior['pets'][key]['stats'][i]
+            value = pet['stats'][i]
+            require(type(value) is int and floor <= value <= pet['stats'][i+2], 'Pet vitals below protected floor/maximum')
+            changes['vitals'].append(dict(actor=key, index=i, before=prior['pets'][key]['stats'][i], after=value))
+            actual['pets'][key]['stats'][i] = expected['pets'][key]['stats'][i]
+    mp = w['player']['stats'][11]
+    floor = max(0, before['player']['stats'][11]-casts*50) if changes['crossed_epoch'] else max(
+        0, prior['player']['stats'][11]-spent_since*50)
+    require(type(mp) is int and floor <= mp <= w['player']['stats'][13]
+            and w['player']['hp'] == w['player']['stats'][10] > 0, 'Owner MP/HP outside protected bounds')
+    changes['vitals'].append(dict(actor='owner', index=11, before=prior['player']['stats'][11], after=mp))
+    require(actual == expected, 'Non-target stable assets changed')
+    motions = state['latest']; wanted = {0} | {p['slot']+1 for p in w['pets'].values() if p['storage'] == 0}
+    initial_cells = {m['slot']: m['cell'] for m in reference['latest']}
+    require(len(motions) == len(wanted) and {m['slot'] for m in motions} == wanted and all(
+        m.get('position_valid') is True and not m.get('position_requires_resync')
+        and m['cell'] == m['target'] == initial_cells.get(m['slot']) for m in motions), 'Party moved or is incomplete')
+    return changes
+
+
+def existing_effect(rows, actor, profile, action):
+    return [p.hex() for p in rows if p and p[0] == 0x45 and
+            (e := skill_effects(p))['kind'] == 3 and e['entity'] == actor and e['action'] == action
+            and dict(skill=profile['skill'], effect=profile['effect']) in e['effects']]
+
+
+def existing_proofs(rows, actor, profile, mp):
+    """Every owner MP delta is retained; exactly one adjacent 50-MP BD fall."""
+    last = mp; sequence = []; drops = []
+    for p in rows:
+        value = (int.from_bytes(p[3:5], 'little') if len(p) == 5 and p[:3] == b'\xbd\x03\x0b' else
+                 int.from_bytes(p[24:26], 'little') if len(p) == 31 and p[:2] == b'\xbc\x03' else None)
+        if value is None: continue
+        sequence.append(dict(before=last, after=value, raw=p.hex()))
+        if value < last:
+            require(p[0] == 0xbd and last-value == profile['mp_cost'], 'Unexpected owner MP decline')
+            drops.append(p.hex())
+        last = value
+    alarms = [p.hex() for p in rows if p and p[0] == 0x99 and skill_alarm(p) == dict(
+        caster_kind=3, target_kind=3, target_id=actor, raw_result=1, skill=profile['skill'])]
+    start = existing_effect(rows, actor, profile, 0)
+    require(len(drops) == 1 and alarms and start, 'Actual adjacent ownerBD/99/45 start missing')
+    return dict(owner_mp=sequence, consumed_bd=drops, success99=alarms, start45=start)
+
+
+def existing_entry_proof(rows, state):
+    entries = [map_entry(p, 0) for p in rows if p and p[0] == 0x66]
+    require(len(entries) == 1 and entries[0]['player']['entity_id'] == state['world']['player']['entity_id']
+            and entries[0]['player']['name'] == 'arlen1707' and entries[0]['map'] == state['world']['map']
+            and entries[0]['player']['effects'] == [] and state['world']['skill_effects']['effects'] == [],
+            'Fresh actual66 empty effects required')
+    return dict(epoch=state['epoch'], effects=[], raw66=[p.hex() for p in rows if p and p[0] == 0x66])
+
+
+def run_existing(x, raw):
+    import time
+    p = x.page; started = time.monotonic()
+    p.goto(ORIGIN + '/', wait_until='domcontentloaded')
+    p.wait_for_function('() => window.worldPreview?.live && window.gameplay && window.selfEvasionUI')
+    require(raw.exists(), 'Non-authentication packet capture required')
+    offset = raw.stat().st_size
+    x.select_owned_character(0, 'arlen1707')
+    s = x.wait(existing_ready); x.snapshot('fresh_entry', s)
+    reference = deepcopy(s); previous = deepcopy(s); counts = deepcopy(s['packet_counts'])
+    entry, actor = s['epoch'], s['world']['player']['entity_id']; casts = 0
+    existing_assets(reference, s, previous)
+    require(s['world']['player']['stats'][11] >= 100, 'Fresh MP insufficient for finite two casts')
+    send_budget({}, s, recovered=True)
+    x.report['fresh66'] = existing_entry_proof(packets(raw, offset, entry), s)
+    x.report.update(asset_observations=[], casts=[], cancel_zero_POST=[], cross_epoch_vitals=[])
+
+    def check(s, *, spent_since=0, active=None, recovered=False):
+        nonlocal previous
+        require(not x.report['errors'], 'Browser/guard errors; stop')
+        current(s, entry); existing_http_budget(x.report['requests'])
+        changes = existing_assets(reference, s, previous, casts=casts, spent_since=spent_since,
+                                  elapsed=time.monotonic()-started, active=active)
+        send_budget(counts, s, cast=casts, recovered=recovered)
+        if changes['crossed_epoch']: x.report['cross_epoch_vitals'].append(changes)
+        x.report['asset_observations'].append(changes); previous = deepcopy(s)
+        return s
+
+    p.wait_for_function('() => worldPreview.live.ready && selfEvasionUI.bound()')
+    x.panel('skills')
+    for profile in EXISTING_PROFILES:
+        key = str(profile['skill']) + ':5'
+        # Previous iteration requires real45 end AND independent cooldown pacing.
+        p.locator('#self-evasion-choice').select_option(key)
+        p.wait_for_function('() => selfEvasionUI.gate() === "" && !selfEvasionUI.busy', timeout=20000)
+        check(x.state()); before = len(x.report['requests'])
+        p.locator('#self-evasion-select').click(); x.shot('skill-' + key.replace(':', '-') + '-preview')
+        p.locator('#self-evasion-cancel').click()
+        require(len(x.report['requests']) == before, 'Preview/cancel sent POST')
+        check(x.state()); x.report['cancel_zero_POST'].append(profile['skill'])
+        p.locator('#self-evasion-select').click()
+        s = x.snapshot('before_cast_' + str(profile['skill'])); check(s)
+        mp = s['world']['player']['stats'][11]
+        require(mp >= 50 and p.evaluate('selfEvasionUI.preview?.mp') == mp, 'Current MP/preview differs; no resend')
+        offset = raw.stat().st_size
+        x.click('#self-evasion-cast', '/api/skill/self-effect', dict(epoch=entry,
+                expected=dict(skill=profile['skill'], level=5, mp=mp)), fresh=True)
+        casts += 1; request_id = x.report['requests'][-1]['body']['request_id']
+        # Receipt predicate must match THIS cast, not the previous terminal.
+        s = x.wait(lambda s: s['epoch'] != entry or terminal(s, 'skill_operation', world=True)
+                   and (s['world']['skill_operation'] or {}).get('request_id') == request_id)
+        x.snapshot('cast_' + str(profile['skill']), s); check(s, spent_since=1, active=profile)
+        op = s['world']['skill_operation']
+        require(op['status'] == 'confirmed' and op['epoch'] == entry and op['request_id'] == request_id
+                and op['kind'] == 'self_effect' and op['skill'] == profile['skill'] and op['level'] == 5
+                and op['expected'] == dict(mp=mp, cost=50, effect=profile['effect']) and op.get('raw_result') == 1
+                and all(op[k] is True for k in ('mp_observed', 'success_observed', 'effect_observed')),
+                'Matching current three-proof receipt missing')
+        proof = existing_proofs(packets(raw, offset, entry), actor, profile, mp)
+        cast_record = dict(profile=profile, receipt=deepcopy(op), raw_proofs=proof)
+        x.report['casts'].append(cast_record); x.save()
+        p.wait_for_function('id => selfEvasionUI.operation?.request_id === id && selfEvasionUI.operation.status === "confirmed" && !selfEvasionUI.busy', arg=request_id)
+        x.shot('skill-' + str(profile['skill']) + '-confirmed')
+        s = x.wait(lambda s: s['epoch'] != entry or profile['effect'] in
+                   (check(s, active=profile)['world']['skill_effects']['known_absent']), timeout=20)
+        x.snapshot('effect_ended_' + str(profile['skill']), s); check(s)
+        rows = packets(raw, offset, entry)
+        proof = existing_proofs(rows, actor, profile, mp)
+        proof['end45'] = existing_effect(rows, actor, profile, 1)
+        require(proof['end45'], 'Actual owner45 end missing; no next cast')
+        cast_record['raw_proofs'] = proof; x.save()
+        require(type(op.get('started_ms')) in (int, float), 'Current receipt clock missing')
+        s = x.wait(lambda s: s['epoch'] != entry or check(s)['bridge_ms'] >=
+                   op['started_ms'] + profile['cooldown_ms'] + 250, timeout=20)
+        check(s)
+
+    x.snapshot('before_recovery', check(x.state())); offset = raw.stat().st_size; old_entry = entry
+    x.write('/api/resync', dict(epoch=entry), lambda: p.evaluate('e => worldPreview.live.post("/api/resync",{epoch:e})', entry))
+    s = x.wait(lambda s: existing_ready(s) and s['epoch'] > old_entry, timeout=60); entry = s['epoch']
+    x.snapshot('recovered', s); check(s, recovered=True)
+    x.report['recovery66'] = existing_entry_proof(packets(raw, offset, entry), s); x.shot('recovered-skills')
+    x.close(); existing_http_budget(x.report['requests']); x.report['first_normal_close'] = deepcopy(x.report['terminal_state'])
+    offset = raw.stat().st_size; old_entry = entry
+    x.select_owned_character(0, 'arlen1707', label='relogin')
+    s = x.wait(existing_ready); require(s['epoch'] > old_entry, 'Relogin must have a new epoch'); entry = s['epoch']
+    x.snapshot('relogged', s); check(s, recovered=True)
+    x.report['relogin66'] = existing_entry_proof(packets(raw, offset, entry), s)
+    x.panel('skills'); x.shot('relogged-skills'); x.close()
+    existing_http_budget(x.report['requests'], final=True)
+    require(not x.report['errors'] and source_hashes(x.extra_sources) == x.source, 'Browser errors/source drift')
+    x.report.update(status='passed', source_hashes_stable=True, protected_assets_verified=True,
+                    recovery_verified=True, relogin_verified=True, natural_gains_persistence_claimed=False)
+    x.save()
+
+
+def existing_arguments(argv):
+    parser = argparse.ArgumentParser(description='T841: two existing slot0 self casts; offline self-check or explicit root execution')
+    parser.add_argument('--existing-self-family', action='store_true'); parser.add_argument('--self-check', action='store_true')
+    parser.add_argument('--execute', action='store_true'); parser.add_argument('--output'); parser.add_argument('--gateway-pid', type=int)
+    args = parser.parse_args(argv)
+    if args.self_check:
+        require(not args.execute and not args.output and args.gateway_pid is None, 'Self-check is offline only')
+    else:
+        require(args.existing_self_family and args.execute and args.output and args.gateway_pid and args.gateway_pid > 0,
+                'Explicit existing-family root execution required')
+        out = (ROOT / args.output).resolve()
+        require(out.parent == ROOT / 'var' and out.name.startswith('t841-self-effect-actual'), 'Dedicated fresh T841 var output required')
+    return args
+
+
+def existing_main():
+    args = existing_arguments(sys.argv[1:])
+    if args.self_check:
+        import unittest
+        suite = unittest.defaultTestLoader.discover(str(ROOT / 'tests/unit'), pattern='test_self_effect_family_live_driver.py')
+        return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1
+    out = (ROOT / args.output).resolve(); out.mkdir(exist_ok=False)
+    report = dict(status='running', actual_game_server=True, synthetic_events=False, ended_offline=False,
+                  mode='existing-self-family', gateway_pid_attested=args.gateway_pid,
+                  source_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+                  limits=['Only existing 3lv5/7lv5 self activation/end; no combat benefit or original visuals',
+                          'Completed recovery/relogin only; no SQL save, rejection or unresolved cut',
+                          'Cross-epoch HP/MP differences recorded; natural gains persistence not claimed'])
+    raw = ROOT / 'var/transition-packets.ndjson'; offset = raw.stat().st_size if raw.exists() else 0
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless=True)
+        report['browser'] = browser.version
+        x = OwnedSession(browser.new_page(viewport={'width':1440, 'height':1050}), out, report, extra_sources=EXISTING_EXTRA)
+        try: run_existing(x, raw)
+        except Exception as e:
+            report.update(status='failed', failure={'type':type(e).__name__, 'message':str(e)[:200] if type(e) is AssertionError else ''})
+            try: x.snapshot('failed_current')
+            except Exception: pass
+        finally:
+            try:
+                # A sent but unverified logout is not sent a second time.
+                if x.owned and report['requests'] and report['requests'][-1]['path'] == '/api/logout':
+                    report['cleanup_error'] = 'SentLogoutUnverifiedNoRetry'
+                else: x.close()
+            except Exception as e: report['cleanup_error'] = type(e).__name__
+            if raw.exists():
+                with raw.open('rb') as f: f.seek(offset); data = f.read()
+                (out / 'packets.ndjson').write_bytes(data); report['raw_sha256'] = hashlib.sha256(data).hexdigest()
+            x.save(); browser.close()
+    print(json.dumps({k:report.get(k) for k in ('status','failure','ended_offline','cleanup_error')}, ensure_ascii=False))
+    return 0 if report['status'] == 'passed' else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(existing_main() if '--existing-self-family' in sys.argv or '--self-check' in sys.argv else main())
