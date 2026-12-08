@@ -21,7 +21,7 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测�
 ## 已集成的本批功能与证据
 
 - T647/T648查询入口已由T649冻结aee2f58实服验收：正常UI mode1/唯一C1、真实9C060164/C20000000304、取消零POST、硬刷新保留结果、269恢复清旧服务/选择、正常offline270。root44原包及完整资产/源码检查见evidence/t649-root-verification-01.json。六宠同性的0%不代表随机失败。
-- T651纯A0/A3模型原028840f→129bf4d；T653执行确认UI原9f2b082→7ecb4d0；root会话711e5e5和完整profile guard修复57897b2已接单写、源/金币/完整其他资产、owner91/67+BE+A3共同确认、关闭pending锁及恢复旧未确认history。T654独审发现同ID profile漂移，已修并12专项通过。**生产profile provider仍None、capabilities仍read_only，尚未发送真实A0。** 技巧经验前像/成长、实际成功失败、执行恢复及保存仍待。
+- T651纯A0/A3模型原028840f→129bf4d；T653执行确认UI原9f2b082→7ecb4d0；root会话711e5e5和完整profile guard修复57897b2已接单写、源/金币/完整其他资产、owner91/67+BE+A3共同确认、关闭pending锁及恢复旧未确认history。T654独审发现同ID profile漂移，已修并12专项通过。**生产profile provider仍None、capabilities仍read_only，尚未发送真实A0。** T656已补离线技巧经验前像/成长校验；新的真实44、实际成功失败、执行恢复及保存仍待。
 - T650原61a35e2→5ee48f7、ed35647→c8b2dbc：schema01实际2SELECT因原整数schema假设拒绝，正常退出，failed证据保留。c8b2dbc冻结schema02三SELECT+candidate01五SELECT成功，35源码/原数字帧根审见evidence/t650-root-verification-01.json。S_Data十选列均varchar可NULL；严格数字文本后才转换，未读全行/秘密。
 - 实际候选197/208/247/256/278/327/341：race3/1/6/7/5/7/6，base11/16/11/11/35/38/38，forbid均0。七种彼此的type2/1/0配方0行；**仅说明该候选集合无匹配，不代表环境无合成。** 后续改查当前四宠可匹配的其他资源。
 
@@ -31,7 +31,7 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测�
 
 共同基线6d5fad5，两树已关联当前聊天：
 - **T655 codex/t655-synthesis-partners**：有限只读工具/专项/任务记录。复用已验schema，当前208/278/327/341及race1/5/7/6至少一边锚定，查其他伙伴及必要结果数值；不因工具HEAD更新重复完整schema发现。实际查询仍仅root。
-- **T656 codex/t656-synthesis-technique**：有限原消息/技巧数组证据、纯解析模块/专项/任务。先确认真实消息、offset和索引域，禁止猜106B记录空白；不改公共entry/standalone/UI。
+- **T656 codex/t656-synthesis-technique**：954601c→5fd6474已集成、agent停工。原44 exact22B/10技巧、A3 skill1..10已证，root已接world/SSE/成长确认及UI经验；88相关unit、29入图/执行、36UI通过。待本批验清树；新的实际44和成长/保存未验。
 
 root负责公共接口、会话/UI接线、集成、真实操作及验收。两agent不得访问实服、SQL、Chrome、进程、配置、凭据或共享缓存。交付仅待验收，不能自称完整功能完成。
 

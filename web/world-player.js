@@ -132,6 +132,7 @@ function liveEvent(e){
  window.gameplay?.event(e);window.questActionUI?.event(e);window.inventoryTransferUI?.event(e);window.selfEvasionUI?.event(e);
  // Read the validated GameplayUI projection, including experience-only updates.
  if(e.type==='player_growth'&&e.actor_kind===3&&live.ready&&e.epoch===live.epoch&&liveWorld)paintSessionStatus(live.epoch);
+ if(e.type==='synthesis_techniques'&&liveWorld){liveWorld.synthesis_techniques=e.values;liveWorld.synthesis_techniques_complete=e.complete}
  if(e.type==='shop_operation'&&liveWorld){liveWorld.shop_operation=e.operation;window.shopUI?.event(e);window.shopSaleUI?.event(e);window.equipmentUI?.event(e);window.growthUI?.event(e);window.skillAllocationUI?.event(e);window.petReviveUI?.event(e);window.petSynthesisUI?.event(e);window.petReviveScrollUI?.event(e);window.petUI?.event(e);return}
  if(e.type==='skill_operation'&&live.ready&&healContext?.world===liveWorld&&healContext.epoch===e.epoch&&healContext.generation===live.generation&&e.operation.request_id!==healSnapshotTerminal&&(!oldSkill||oldSkill.request_id!==e.operation.request_id||['pending','confirmed'].includes(oldSkill.status))){
   if(selfHeal.observe(e.operation,healContext)||selfEvasion.observe(e.operation,healContext))sim.player.direction=0;

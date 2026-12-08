@@ -357,7 +357,7 @@ class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,Storag
   parsed_gold=gold_update(b) if b[0]==0xbe else None
   self.skill_rx_seq+=1
   # Non-authentication fixtures for reproducible map/visibility parser checks.
-  if self.capture_packets and b[0] in (0x53,0x66,0x67,0x8e,0x8f,0xa4,0xa3,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x77,0x7b,0x7c,0x85,0x86,0x87,0x8a,0x8b,0x91,0xb6,0xb8,0xbc,0xbd,0xbe,0xc2,0xf8):
+  if self.capture_packets and b[0] in (0x53,0x66,0x67,0x8e,0x8f,0xa4,0xa3,0x44,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x77,0x7b,0x7c,0x85,0x86,0x87,0x8a,0x8b,0x91,0xb6,0xb8,0xbc,0xbd,0xbe,0xc2,0xf8):
    with (RUNTIME/'transition-packets.ndjson').open('a')as f:
     f.write(json.dumps({'epoch':self.epoch,'received_ms':t,'data':b.hex()})+'\n')
   if b[0] in (0xb0,0xb1):
@@ -410,6 +410,7 @@ class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,Storag
    except ValueError:
     if operation is not None:self._finish_skill_allocation(operation,'conflict')
     self.resync_skill_state(preserve_rows=operation is not None);return
+  if op==0x44 and not self.observe_synthesis_technique_snapshot(b):return
   if op in (0x42,0x43,0x57):
    # No request/ACK semantics: validate and apply only in this entry's context.
    # Invalid or stale packets cannot satisfy even the diagnostic seen set.
@@ -615,6 +616,7 @@ class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,Storag
   elif op==0xa3 and self.world:
    gold=self.world['player'].get('gold')
    self.observe_pet_synthesis_execution(b,self.owner_pets,self.owner_pets,gold,gold)
+   self.observe_synthesis_technique_result(b)
    self.emit('pet_synthesis_result',body_hex=b.hex(),received_ms=t)
   elif op==0xc2:self.observe_pet_synthesis(b,t)
   elif op==0x9c and self.world:self.observe_npc_service(b,t)

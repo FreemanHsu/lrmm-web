@@ -607,3 +607,8 @@ UI先预览并明确金币、成功两宠被替换、失败可能降级死亡或
 ### T655/T656 追加边界
 T655源基线6d5fad5，扩有界伙伴查询以当前208/278/327/341及race1/5/7/6为至少一侧锚点，保留type2/1/0方向；已验metadata02可按SHA/原Git来源及原数字行复用，实际console开头重验指定metadata，无须因工具新HEAD单独重复整个schema发现流程。只查询必要伙伴/结果numeric配置与有界模式计数，仍无经济操作。
 T656仅证实原合成技巧数组入图字段/索引和真实A3更新关系后交纯codec/state；root负责entry/session/world统一投影。C2技巧字段当前作为A3同索引守卫，经验只保存实际A3，尚未验证完整前后技巧增长；不可从C2或假定record空白补经验。所有实际材料取得、移动、查询、A0及恢复由root独占。
+
+### T656 root接线 · 44与A3技巧权威状态
+44 exact22B/count10为独立技巧前像，world.synthesis_techniques为按skill1..10的十u16列表，synthesis_techniques_complete表示当前entry完整取得；没有44时None/false，不从66填零。44先严格解析/核当前entry再计入原REQUIRED屏障，非认证捕获加入44。新44若执行pending则保留未决并恢复；若已有查询结果则失效旧候选，不能据新快照回填A3。phase切换标不完整，新66重置数组。
+执行候选必须当前完整44及C2 skill1..10、目标经验<=9999；全十槽与其他资产共同冻结，写guard重验。完整A3仅在宠物/金币/原顺序证据齐全且经验等min(old+成功2/失败1,9999)后确认。receipt增加synthesis_techniques_before、technique_growth_verified；只有验证过实际A3才增加synthesis_techniques_after。短税拒绝不改技巧；跨代或冲突恢复不补确认。原u16保留，不将异常值夹紧成9999或0。
+当前有效A3可独立投影对应skill的实际绝对经验，不能当任何旧请求ACK；陌生/非法index不造第0槽，技巧标不完整。公开SSE synthesis_techniques={values,complete}严格epoch过滤，网页正常查询结果显示当前该阶经验。此接线仍属离线验证，新的真实44/成功失败/恢复保存待实际登录与合成。

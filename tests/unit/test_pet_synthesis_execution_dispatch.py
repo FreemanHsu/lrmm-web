@@ -1,6 +1,7 @@
 """Production dispatch with explicitly synthetic synthesis assets and transport."""
 import _paths
 import asyncio
+import struct
 from copy import deepcopy
 import unittest
 from unittest.mock import patch
@@ -21,6 +22,7 @@ class SynthesisExecutionDispatchTests(unittest.IsolatedAsyncioTestCase):
         await b.on_packet(pet(1, level=20, sex=1), 113)
         await b.on_packet(b'\x43\0\0', 114)
         await b.on_packet(be(10000), 115)
+        await b.on_packet(bytes((0x44, 10)) + struct.pack('<10H', 0, 13, *([0] * 8)), 116)
         self.profile = dict(profile_id='synthetic-only', result_resource=300,
                             main_base_level=10, sub_base_level=10)
         b._pet_synthesis_profile = lambda main, sub, result: deepcopy(self.profile)
@@ -54,6 +56,10 @@ class SynthesisExecutionDispatchTests(unittest.IsolatedAsyncioTestCase):
         op = b.pet_synthesis_operation_view()
         self.assertEqual((op['status'], op['outcome']), ('confirmed', 'success'))
         self.assertEqual(op['evidence']['result']['skill_experience'], 15)
+        self.assertEqual(b.world['synthesis_techniques'][1], 15)
+        self.assertTrue(op['technique_growth_verified'])
+        self.assertEqual(op['synthesis_techniques_before'][1], 13)
+        self.assertEqual(op['synthesis_techniques_after'][1], 15)
         self.assertEqual((await self.execute(obj))['status'], 'confirmed')
         self.assertEqual(sum(p[0] == 0xa0 for p in self.sent), 1)
         self.assertIsNone(b.pet_synthesis_flow.result)
@@ -62,12 +68,13 @@ class SynthesisExecutionDispatchTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_actual_random_failure_is_paid_and_distinct_from_tax_refusal(self):
         await self.execute()
-        for packet in (pet(0, level=17, dead=True), pet(1, level=17, sex=1, dead=True), be(6000), a3(0)):
+        for packet in (pet(0, level=17, dead=True), pet(1, level=17, sex=1, dead=True), be(6000), a3(0, experience=14)):
             await self.b.on_packet(packet, 125)
         op = self.b.pet_synthesis_operation_view()
         self.assertEqual((op['status'], op['outcome']), ('confirmed', 'failure'))
         self.assertEqual(self.b.world['player']['gold'], 6000)
         self.assertEqual(self.b.world['pets']['1:1']['variant'], 1)
+        self.assertEqual(self.b.world['synthesis_techniques'][1], 14)
 
     async def test_short_tax_reply_rejected_without_assets(self):
         await self.execute()
@@ -141,6 +148,41 @@ class SynthesisExecutionDispatchTests(unittest.IsolatedAsyncioTestCase):
         await self.b.on_packet(a3(skill=3), 126)
         self.assertEqual(self.b.pet_synthesis_operation_view()['status'], 'conflict')
         self.assertTrue(self.aborted)
+
+    async def test_wrong_technique_experience_never_confirms_even_with_pet_and_gold(self):
+        await self.execute();await self.success_assets()
+        await self.b.on_packet(a3(experience=9999), 126)
+        self.assertEqual(self.b.pet_synthesis_operation_view()['status'], 'conflict')
+        self.assertFalse(self.b.world['synthesis_techniques_complete'])
+        self.assertTrue(self.aborted)
+
+    async def test_technique_snapshot_while_pending_cannot_backfill_confirmation(self):
+        await self.execute();await self.success_assets()
+        await self.b.on_packet(bytes((0x44, 10)) + struct.pack('<10H', 0, 15, *([0] * 8)), 126)
+        self.assertEqual(self.b.pet_synthesis_operation_view()['status'], 'unconfirmed')
+        self.assertTrue(self.aborted)
+        await self.b.on_packet(a3(), 127)
+        self.assertEqual(self.b.pet_synthesis_operation_view()['status'], 'unconfirmed')
+
+    async def test_new_technique_snapshot_invalidates_old_query_permission(self):
+        obj = self.execute_intent()
+        await self.b.on_packet(bytes((0x44, 10)) + struct.pack('<10H', 0, 14, *([0] * 8)), 122)
+        self.assertIsNone(self.b.pet_synthesis_flow.result)
+        with self.assertRaises(ValueError):await self.execute(obj)
+        self.assertFalse(any(p[0] == 0xa0 for p in self.sent))
+
+    async def test_malformed_44_cannot_count_toward_entry_or_modify_state(self):
+        before = deepcopy(self.b.world['synthesis_techniques'])
+        self.b.seen.discard(0x44)
+        with self.assertRaises(ValueError):await self.b.on_packet(b'\x44\x0a\0', 122)
+        self.assertNotIn(0x44, self.b.seen)
+        self.assertEqual(self.b.world['synthesis_techniques'], before)
+
+    async def test_unowned_current_a3_is_absolute_state_but_not_an_intent_ack(self):
+        await self.b.on_packet(a3(experience=20), 122)
+        self.assertEqual(self.b.world['synthesis_techniques'][1], 20)
+        self.assertIsNone(self.b.pet_synthesis_operation_view())
+        self.assertIsNone(self.b.pet_synthesis_flow.result)
 
     async def test_role_change_invalidates_before_later_result(self):
         await self.execute()

@@ -13,7 +13,8 @@ from pet_revive_payment_session import PetRevivePaymentSession
 from pet_summon_session import strict_equal, SAFE_INTEGER
 from pet_synthesis_session import PetSynthesisSession
 from pet_synthesis_price import quote
-from pet_synthesis_execution import PetSynthesisIntent
+from pet_synthesis_execution import PetSynthesisIntent, parse_synthesis_execution_result
+from pet_synthesis_technique import parse_synthesis_techniques, validate_synthesis_technique_growth
 
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
 
@@ -35,7 +36,55 @@ class PetSynthesisExecutionSession(PetSynthesisSession):
         self.pet_synthesis_operation = (
             {**deepcopy(previous), 'prior_session': True}
             if previous and character and character == self._last_pet_synthesis_character else None)
+        self.world.update(synthesis_techniques=None, synthesis_techniques_complete=False)
         super().reset_pet_synthesis_entry()
+
+    def observe_synthesis_technique_snapshot(self, body):
+        values = parse_synthesis_techniques(body)
+        if not self._pet_synthesis_current(self._pet_synthesis_context):
+            return False
+        if self.pet_synthesis_execution_pending is not None:
+            self.abort_pet_synthesis_execution()
+            return False  # Full state cannot supply an ACK for an old operation.
+        if self.pet_synthesis_flow.pending is not None:
+            self._recover_pet_synthesis(self._pet_synthesis_context,
+                                        self.pet_synthesis_flow.pending['request_id'])
+            return False
+        self._invalidate_synthesis_query_for_technique()
+        self.world.update(synthesis_techniques=values, synthesis_techniques_complete=True)
+        self.emit('synthesis_techniques', values=deepcopy(values), complete=True)
+        return True
+
+    def _invalidate_synthesis_query_for_technique(self):
+        if self.pet_synthesis_flow.result is not None:
+            self.pet_synthesis_flow.result = None
+            self.pet_synthesis_flow.revision += 1
+            self._pet_synthesis_operation = None
+            self._publish_pet_synthesis()
+
+    def observe_synthesis_technique_result(self, body):
+        result = parse_synthesis_execution_result(body)
+        if result['outcome'] == 'tax_rejected':
+            return
+        if (not self._pet_synthesis_current(self._pet_synthesis_context)
+                or self.world.get('synthesis_techniques_complete') is not True):
+            return
+        if self.pet_synthesis_flow.pending is not None:
+            self._recover_pet_synthesis(self._pet_synthesis_context,
+                                        self.pet_synthesis_flow.pending['request_id'])
+            return
+        self._invalidate_synthesis_query_for_technique()
+        # Current complete A3 is an absolute server value, even without a local
+        # pending request. Attribution/growth confirmation belongs to the intent.
+        skill, value = result['skill'], result['skill_experience']
+        if not 1 <= skill <= 10 or value > 9999:
+            self.world['synthesis_techniques_complete'] = False
+            self.emit('synthesis_techniques', values=None, complete=False)
+            return
+        values = list(self.world['synthesis_techniques'])
+        values[skill - 1] = value
+        self.world['synthesis_techniques'] = values
+        self.emit('synthesis_techniques', values=deepcopy(values), complete=True)
 
     def _pet_synthesis_profile(self, main, sub, result):
         """Verified {profile_id,result_resource,main_base_level,sub_base_level} or None.
@@ -56,7 +105,9 @@ class PetSynthesisExecutionSession(PetSynthesisSession):
             inventory=self.world['inventory'],
             skills=self.world.get('skills'), skill_points=self.world.get('skill_points'),
             skills_snapshot_complete=self.world.get('skills_snapshot_complete'),
-            quests=self.world.get('quests'), quests_snapshot_complete=self.world.get('quests_snapshot_complete')))
+            quests=self.world.get('quests'), quests_snapshot_complete=self.world.get('quests_snapshot_complete'),
+            synthesis_techniques=self.world.get('synthesis_techniques'),
+            synthesis_techniques_complete=self.world.get('synthesis_techniques_complete')))
 
     def _pet_synthesis_candidate(self):
         self._pet_synthesis_ready()
@@ -68,8 +119,15 @@ class PetSynthesisExecutionSession(PetSynthesisSession):
             raise ValueError('请先查询当前组合')
         self._pet_synthesis_validate_operation(opened)
         result = flow.result
-        if not (1 <= result['effective_rate'] <= 100 and result['loss_span'] > 0):
+        if not (1 <= result['effective_rate'] <= 100 and result['loss_span'] > 0
+                and 1 <= result['skill_level'] <= 10
+                and self.world.get('synthesis_techniques_complete') is True):
             raise ValueError('当前组合不满足可执行条件')
+        techniques = self.world.get('synthesis_techniques')
+        if (type(techniques) is not list or len(techniques) != 10
+                or any(type(value) is not int or not 0 <= value <= 65535 for value in techniques)
+                or techniques[result['skill_level'] - 1] > 9999):
+            raise ValueError('请同步当前合成技巧经验')
         sources = self._pet_synthesis_sources(opened['intent'], opened['sources'])
         main = sources['main']['projection']['view']
         sub = sources['sub']['projection']['view']
@@ -156,6 +214,8 @@ class PetSynthesisExecutionSession(PetSynthesisSession):
 
     def invalidate_pet_synthesis_phase(self):
         self.invalidate_pet_synthesis_execution()
+        if self.world is not None:
+            self.world['synthesis_techniques_complete'] = False
         super().invalidate_pet_synthesis_phase()
 
     def _recover_pet_synthesis_execution(self, operation):
@@ -221,9 +281,14 @@ class PetSynthesisExecutionSession(PetSynthesisSession):
         operation['observed_snapshot'] = after.snapshot()
         if status:
             result = operation['pure'].evidence()['result']
-            if (status == 'confirmed' and result is not None
-                    and result['skill'] != operation['receipt']['intent']['expected_query']['skill_level']):
-                status = 'conflict'
+            if status == 'confirmed' and result is not None:
+                try:
+                    actual_techniques = validate_synthesis_technique_growth(operation['assets']['synthesis_techniques'], body,
+                        expected_skill=operation['receipt']['intent']['expected_query']['skill_level'])
+                    operation['receipt']['result'].update(synthesis_techniques_after=actual_techniques,
+                                                         technique_growth_verified=True)
+                except ValueError:
+                    status = 'conflict'
             self.finish_pet_synthesis_execution(operation, status)
             if status in ('conflict', 'unconfirmed'):
                 self._recover_pet_synthesis_execution(operation)
@@ -278,7 +343,9 @@ class PetSynthesisExecutionSession(PetSynthesisSession):
                     fee=candidate['fee'], gold=obj['expected_gold'], sequence=self.skill_rx_seq,
                     profile=model_profile)
             pure = prepare()
-            receipt = dict(intent=deepcopy(obj), result={**pure.public(), 'status': 'pending'})
+            receipt = dict(intent=deepcopy(obj), result={**pure.public(), 'status': 'pending',
+                'synthesis_techniques_before': deepcopy(self.world['synthesis_techniques']),
+                'technique_growth_verified': False})
             operation = dict(pure=pure, receipt=receipt, write_started=False,
                 context=self._pet_synthesis_context, owner_context=self.owner_pet_context,
                 snapshot=snapshot, observed_snapshot=deepcopy(snapshot), candidate=candidate, profile=deepcopy(profile),

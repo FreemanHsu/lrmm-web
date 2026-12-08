@@ -72,7 +72,9 @@ class PetSynthesisUI {
   const r=this.flow.result,b=this.resultBinding;
   if(!r||!b||this.invalidResults.has(r.request_id)||!this.resultMatches(r)||!equal(b.service,this.flow.service)||!equal(b.main,this.source(r.main_slot))||!equal(b.sub,this.source(r.sub_slot)))return '';
   let text=r.effective_rate===0?'当前组合无法合成（0%）。请检查宠物与配方条件。':r.effective_rate===255?'未满足配方门槛。':r.effective_rate<=100?`服务器显示成功率：${r.effective_rate}%。`:'暂无法解释此查询结果，请重新同步。';
-  text+=` 合成技巧等级：${r.skill_level}。`;if(r.base_rate<=100)text+=` 基础成功率：${r.base_rate}%。`;
+  text+=` 合成技巧等级：${r.skill_level}。`;
+  const techniques=this.world?.synthesis_techniques;if(this.world?.synthesis_techniques_complete===true&&Array.isArray(techniques)&&techniques.length===10&&r.skill_level>=1&&r.skill_level<=10&&uint(techniques[r.skill_level-1],65535))text+=` 该阶技巧经验：${techniques[r.skill_level-1]}。`;
+ if(r.base_rate<=100)text+=` 基础成功率：${r.base_rate}%。`;
   text+=r.loss_span>0?` 失败扣级范围：${r.min_loss}–${r.min_loss+r.loss_span-1} 级；不是下一次随机结果。`:' 当前未提供可显示的失败扣级范围。';
   return text;
  }

@@ -31,6 +31,15 @@ function executionFixture(){
 }
 let groups=0;async function check(name,run){await run();groups++;console.log('PASS '+name)}
 (async()=>{
+ await check('technique experience uses only current complete 44 state and one-based index',async()=>{
+  const f=fixture({...opened(),result:result(50)});
+  assert.doesNotMatch(f.node('result').textContent,/该阶技巧经验/);
+  f.ui.world.synthesis_techniques=[7,13,...Array(8).fill(0)];f.ui.world.synthesis_techniques_complete=true;f.ui.paint();
+  assert.match(f.node('result').textContent,/该阶技巧经验：13/);
+  f.ui.world.synthesis_techniques_complete=false;f.ui.paint();assert.doesNotMatch(f.node('result').textContent,/该阶技巧经验/);
+  f.ui.world.synthesis_techniques_complete=true;f.event({...opened(),revision:3,result:{...result(50),request_id:'index-zero',skill_level:0}});
+  assert.doesNotMatch(f.node('result').textContent,/该阶技巧经验/);assert.equal(f.calls.length,0);
+ });
  await check('explicit open exact payload and SSE authority',async()=>{
   const f=fixture(empty());f.selectNPC();const p=f.ui.open();await f.ui.open();assert.equal(f.calls.length,1);
   assert.deepEqual(copy(f.calls[0].body),{epoch:3,request_id:'request-1',npc_key:'5:7',expected_resource:28});

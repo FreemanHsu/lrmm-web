@@ -47,3 +47,6 @@ root已确认接线：world新增`synthesis_techniques:list10|None`及`synthesis
 本次没有新增子树var产物。新归档、工具、模块和测试随提交保留；root验收集成后按里程碑规则核补丁等价和独有成果再清理，不由本任务自行删除分支/worktree。
 
 最终验证：`python3 -B tools/research_pet_synthesis_technique.py --full-source`通过8窗口/809B、2客户端dispatch、旧44及T649无44检查；`PYTHONPATH=tests/unit python3 -B -m unittest test_pet_synthesis_technique test_pet_synthesis_execution test_pet_synthesis_execution_dispatch test_pet_synthesis_dispatch -q`通过67项/0.695s（新模块9项）。未跑整仓默认测试、浏览器或实服。最初默认沙箱禁止向专用worktree创建文件，未产生文件；随后按已授权任务路径以沙箱升级写入，无自动审批拒绝。必要产物全部跟踪；临时归档生成脚本只写已提交JSON，不是复验依赖。
+
+## root接线与复核
+954601c→5fd6474；root原四源及8窗口809B/2dispatch复验通过。独立44→world/SSE、A3实际成长→receipt及正常UI经验已接，字段见CONTRACTS。88合成相关unit1.587s通过，增加后29执行/入图/旧复活派发0.529s通过，36合成UI组通过。额外覆盖真实派发前44校验、缺44不假零、错误A3经验不confirmed、pending时44恢复、不相关A3只改当前绝对值不补旧收据。全部新增经济消息为明确离线数据，没有真实合成或保存声明。
