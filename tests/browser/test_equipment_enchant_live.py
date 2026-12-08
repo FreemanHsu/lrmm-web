@@ -268,7 +268,10 @@ class Flow:
         record = ordinary(slot, item)
         def preview():
             self.p.locator('#shop-items > div').nth(row['slot']).get_by_role('button', name='选择购买', exact=True).click()
-            self.p.locator('#shop-buy-quantity').fill('1')
+            quantity=self.p.locator('#shop-buy-quantity')
+            if item==201:
+                require(quantity.is_disabled() and quantity.input_value()=='1', 'Nonstack quantity must already be fixed at one')
+            else:quantity.fill('1')
         self.cancel('buy_' + str(item), preview, '#shop-buy-cancel'); preview()
         before = self.snap('before_buy_' + str(item)); c = before['shop_session']['catalog']
         gold = before['world']['player']['gold']; require(gold >= quote['total'], 'Insufficient actual balance')
