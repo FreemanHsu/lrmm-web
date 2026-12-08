@@ -180,4 +180,38 @@ class StageTests(unittest.TestCase):
                 x.guard(r); self.assertTrue(r.sent)
 
 
+class TargetLearningStageTests(unittest.TestCase):
+    def setUp(self):
+        self.reference=driver.baseline()
+    def result(self,skills):
+        s=deepcopy(self.reference)
+        for skill in skills:
+            s['world']['player']['gold']-=driver.TARGET_LEARNING[skill]['gold']
+            s['world']['skills'].append(dict(skill=skill,level=0,allocated_sp=0))
+        return s
+    def test_each_and_both_exact_zero_level_debits_and_order_independence(self):
+        for skills in ((),(4,),(8,),(4,8)):
+            state=self.result(skills);state['world']['skills'].reverse()
+            state['world']['player']['stats'][11]=1
+            driver.assert_target_assets(self.reference,state,skills)
+    def test_partial_result_cost_sp_level_and_non_target_assets_are_not_accepted(self):
+        for mutate in (lambda s:s['world']['player'].update(gold=s['world']['player']['gold']+1),
+                       lambda s:s['world'].update(skill_points=s['world']['skill_points']-1),
+                       lambda s:s['world']['skills'][-1].update(level=1),
+                       lambda s:s['world']['inventory']['pocket']['2'].update(count=7),
+                       lambda s:s['world']['pets']['1:0']['stats'].__setitem__(11,4),
+                       lambda s:s['world']['initial_sections']['0x44'].update(payload_hex='')):
+            state=self.result((4,8));mutate(state)
+            with self.assertRaises(AssertionError):driver.assert_target_assets(self.reference,state,(4,8))
+    def test_repeated_unknown_bool_or_prelearned_reference_stops(self):
+        for skills in ((4,4),(True,),(2,),[4]):
+            with self.assertRaises(AssertionError):driver.assert_target_assets(self.reference,self.reference,skills)
+        state=self.result((4,))
+        with self.assertRaises(AssertionError):driver.assert_target_assets(state,state,(4,))
+    def test_each_normal_learning_path_and_no_economic_choice_in_read_path(self):
+        self.assertEqual(driver.TARGET_LEARNING[4],dict(path=(1,53,74,85,121),gold=30000))
+        self.assertEqual(driver.TARGET_LEARNING[8],dict(path=(1,53,73,89,121),gold=6000))
+        self.assertTrue(all(201 not in p['path'] for p in driver.TARGET_LEARNING.values()))
+
+
 if __name__ == '__main__': unittest.main()

@@ -227,9 +227,99 @@ def run(x, raw):
     x.report.update(status='passed', source_hashes_stable=True); x.save()
 
 
+
+TARGET_LEARNING = {4: dict(path=(1,53,74,85,121), gold=30000), 8: dict(path=(1,53,73,89,121), gold=6000)}
+TARGET_SOURCES = ('docs/evidence/t757-learning-config-01.json', 'docs/research/t756-target-skill-learning-entry.md')
+
+
+def assert_target_assets(reference, state, learned=()):
+    """Fresh full preimage; only exactly learned level0 rows and reviewed GP differ."""
+    require(type(learned) is tuple and all(type(k) is int and k in TARGET_LEARNING for k in learned)
+            and len(set(learned)) == len(learned), 'Distinct reviewed target skills required')
+    require(complete(reference) and complete(state), 'Full current online assets required')
+    expected = stable_assets(reference['world'])
+    require(not any(row['skill'] in learned for row in expected['skills']), 'Target already present in preimage')
+    for skill in learned:
+        expected['player']['gold'] -= TARGET_LEARNING[skill]['gold']
+        expected['skills'].append(dict(skill=skill, level=0, allocated_sp=0))
+    require(expected['player']['gold'] >= 0, 'Insufficient reference GP')
+    actual = stable_assets(state['world'])
+    # Order is not ownership: compare all complete skill rows with duplicates retained.
+    expected['skills'].sort(key=lambda row:row['skill']); actual['skills'].sort(key=lambda row:row['skill'])
+    require(actual == expected, 'Learning GP/skills or full non-target assets differ')
+    w=state['world'];before=reference['world']
+    require(w['initial_sections']['0x44'] == before['initial_sections']['0x44']
+            and w['synthesis_techniques_complete'] is True
+            and w['synthesis_techniques'] == before['synthesis_techniques'], 'Full44 changed')
+    require(len(state['latest']) == 1 and all(p['storage']==1 for p in w['pets'].values()), 'Own pets must remain pocketed')
+    require(not w['pickup_pending'] and not w['combat']['target'] and state['pending'] is None, 'Peaceful idle required')
+    stats=w['player']['stats'];require(type(stats[11]) is int and 0 <= stats[11] <= stats[13], 'Invalid MP')
+
+
+def run_target_learning(x, raw, targets):
+    """Same shared login/menu/one-shot/recovery transport; no upgrade or cast."""
+    require(targets in ((4,), (8,), (4,8)), 'Reviewed finite learning targets required')
+    p=x.page;p.goto(ORIGIN+'/',wait_until='domcontentloaded')
+    p.wait_for_function('() => window.worldPreview?.live && window.skillLearningUI && window.npcUI')
+    s=x.snapshot('fresh_gateway');require(s['phase']=='offline' and s['world'] is None and not s['connected'],'Gateway already occupied')
+    x.click('#character-login','/api/login',{'select_character':True})
+    s=x.wait(lambda s:s['phase']=='selecting');x.snapshot('actual_roster',s)
+    rows=[r for r in s['character_selection']['characters'] if r['slot']==2]
+    require(len(rows)==1 and rows[0]['name']=='1707120702' and rows[0]['type']==0,'Owned character differs')
+    p.locator('#character-selection input[value="2"]').check()
+    x.write('/api/characters/select',dict(epoch=s['epoch'],selection_id=s['character_selection']['selection_id'],slot=2,name='1707120702'),lambda:p.locator('#character-selection').get_by_role('button',name='进入游戏',exact=True).click())
+    s=x.wait(complete);reference=deepcopy(s);assert_target_assets(reference,s);x.snapshot('fresh_entry',s)
+    require(s['world']['map']=='057' and all(not any(r['skill']==k for r in s['world']['skills']) for k in targets),'Current map or unlearned targets differ')
+    require(s['world']['player']['gold']>=sum(TARGET_LEARNING[k]['gold'] for k in targets),'Insufficient current GP')
+    entry,counts=s['epoch'],deepcopy(s['packet_counts']);previous=deepcopy(counts);learned=[]
+    budget=dict(moved=0,menus=0,learned=0,allocated=0,cast=0)
+    def check(state,**change):
+        nonlocal previous
+        require(not x.report['errors'],'Browser error; stop business writes');current(state,entry);budget.update(change)
+        assert_target_assets(reference,state,tuple(learned));send_budget(counts,state,previous=previous,**budget);previous=deepcopy(state['packet_counts'])
+    require(raw.exists(),'Non-authentication packet capture required')
+    s,moves=x.approach(267,[89,118],lambda state,moved:check(state,moved=moved));x.report['actual_moves']=moves
+    for skill in targets:
+        profile=TARGET_LEARNING[skill];menu_base=budget['menus']
+        s=x.npc_menu(267,profile['path'],lambda state,menus:check(state,menus=menu_base+menus))
+        candidate=deepcopy(s['skill_learning']['candidate']);n=npc(s,267,near=True)
+        expected=dict(epoch=entry,npc_key=n['key'],expected_resource=267,revision=s['npc_session']['dialog']['revision'],skill=skill,
+                      expected=dict(gold=s['world']['player']['gold'],skill_points=s['world']['skill_points'],skills=deepcopy(s['world']['skills'])),cost=dict(gold=profile['gold'],skill_points=0))
+        require(candidate==expected,'Exact current target learning candidate required')
+        p.wait_for_function('skill => !skillLearningUI.busy && skillLearningUI.candidate?.skill===skill',arg=skill)
+        posted=len(x.report['requests']);p.locator('#npc-options [data-choice="201"]').click();x.shot('learning-'+str(skill)+'-preview')
+        p.locator('#skill-learning-cancel').click();require(len(x.report['requests'])==posted,'Preview/cancel sent POST');check(x.state())
+        p.locator('#npc-options [data-choice="201"]').click();s=x.snapshot('before_learning_'+str(skill));check(s)
+        require(s['skill_learning']['candidate']==candidate,'Candidate changed');offset=raw.stat().st_size
+        x.click('#skill-learning-confirm','/api/skills/learn',{k:v for k,v in candidate.items() if k!='cost'},fresh=True)
+        request_id=x.report['requests'][-1]['body']['request_id']
+        s=x.wait(lambda s:s['epoch']!=entry or terminal(s['skill_learning'],'operation'));x.snapshot('learning_result_'+str(skill),s);current(s,entry)
+        op=s['skill_learning']['operation'];newskill=dict(skill=skill,level=0,allocated_sp=0)
+        after_gp=candidate['expected']['gold']-profile['gold'];sp=candidate['expected']['skill_points']
+        require(op['status']=='confirmed' and op['skill']==skill and op['request_id']==request_id and op['expected']==candidate['expected']
+                and op['observed']==dict(gold=after_gp,skill_points=sp,skill=newskill),'Learning results unknown/mismatched; no further learning')
+        learned.append(skill);check(s,learned=len(learned));rows=packets(raw,offset,entry)
+        require(any(q[0]==0x49 and learned_skill(q)==newskill for q in rows) and bytes([0x46])+sp.to_bytes(2,'little') in rows
+                and any(q[0]==0xbe and gold_update(q)==after_gp for q in rows)
+                and any(q[0]==0xa7 and npc_dialog(q)['npc']==n['id'] for q in rows),'Actual49/46/BE/A7 missing')
+        dialog=s['npc_session']['dialog'];require(dialog and dialog['request_id']==request_id and dialog['npc']==n['id'] and dialog['resource']==267
+                and dialog['revision']==candidate['revision']+1 and not s['npc_session']['pending'] and not s['npc_session']['uncertain'],'Learning A7 binding missing')
+        x.report.setdefault('learning_receipts',[]).append(deepcopy(op));x.shot('learning-'+str(skill)+'-confirmed')
+        p.wait_for_function('() => skillLearningUI.operation?.status==="confirmed" && !skillLearningUI.busy && !npcUI.busy')
+        x.click('#npc-close','/api/npc/close',dict(epoch=entry,request_id=request_id));s=x.wait(lambda s:s['epoch']!=entry or s['npc_session']['dialog'] is None);check(s)
+    x.snapshot('before_recovery',s);posted=len(x.report['requests'])
+    x.write('/api/resync',dict(epoch=entry),lambda:p.evaluate('e=>worldPreview.live.post("/api/resync",{epoch:e})',entry))
+    s=x.wait(lambda s:complete(s) and s['epoch']>entry,timeout=60);assert_target_assets(reference,s,tuple(learned));send_budget(counts,s,recovered=True)
+    require(len(x.report['requests'])==posted+1,'Recovery replayed requests');x.snapshot('recovered',s);x.shot('learning-recovered')
+    x.report.update(recovery_verified=True,protected_assets_verified=True,learning_cancel_zero_POST=True)
+    x.close();require(not x.report['errors'],'Browser errors recorded');require(source_hashes(x.extra_sources)==x.source,'Source changed')
+    x.report.update(status='passed',source_hashes_stable=True);x.save()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--execute', action='store_true'); parser.add_argument('--output'); parser.add_argument('--gateway-pid', type=int)
+    parser.add_argument('--learn-targets',choices=('4','8','4,8'),help='Only learn reviewed target skills at level0; no allocation/cast')
     args = parser.parse_args(); require(args.execute and args.output and args.gateway_pid and args.gateway_pid > 0, 'Explicit root-owned execution required')
     out = (ROOT / args.output).resolve(); require(out.is_relative_to(ROOT / 'var'), 'New var output required'); out.mkdir(exist_ok=False)
     report = dict(status='running', actual_game_server=True, synthetic_events=False, gateway_pid_attested=args.gateway_pid,
@@ -238,13 +328,17 @@ def main():
                   capture_note='Non-authentication RX; 49/47/4A undefined row tails and 99 undefined final2 bytes redacted by gateway with metadata; no outgoing98 identity captured',
                   limits=['One skill2 learning/level1 example only; no whole-family live claim', 'Completed-action recovery; no partial cut or SQL save',
                           'No rejection, effect replacement, Windows parity or other skill visuals claimed'])
+    if args.learn_targets:
+        report.update(historical_evidence_sha256=None,learning_targets=[int(k) for k in args.learn_targets.split(',')],limits=['Only level0 target learning; no upgrade or cast', 'Completed-action recovery; no partial cut or selected SQL save', 'Original MYD learning fields not decoded; deployed named configuration and original generic code used'])
     raw = ROOT / 'var/transition-packets.ndjson'; offset = raw.stat().st_size if raw.exists() else 0
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless=True)
         report['browser'] = browser.version
-        x = OwnedSession(browser.new_page(viewport={'width':1440, 'height':1050}), out, report, extra_sources=EXTRA_SOURCES)
-        try: run(x, raw)
+        x = OwnedSession(browser.new_page(viewport={'width':1440, 'height':1050}), out, report, extra_sources=EXTRA_SOURCES+(TARGET_SOURCES if args.learn_targets else ()))
+        try:
+            if args.learn_targets:run_target_learning(x,raw,tuple(int(k) for k in args.learn_targets.split(',')))
+            else:run(x,raw)
         except Exception as e:
             report.update(status='failed', failure={'type':type(e).__name__, 'message':str(e)[:200] if type(e) is AssertionError else ''})
             try: x.snapshot('failed_current')
