@@ -116,7 +116,7 @@ class OwnedSession:
 
     def panel(self, name):
         if self.page.locator('#' + name + '-panel').is_hidden():
-            self.page.locator('[data-panel-target="' + name + '-panel"]').click()
+            self.page.locator('#skills-toggle' if name == 'skills' else '[data-panel-target="' + name + '-panel"]').click()
 
     def shot(self, label):
         self.page.screenshot(path=str(self.out / (label + '.png')), full_page=True)

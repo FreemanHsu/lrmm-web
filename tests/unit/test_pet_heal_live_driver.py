@@ -14,7 +14,7 @@ sys.path.pop(0)
 class PetHealDriverTests(unittest.TestCase):
     def state(self):
         return {'world':{'player':{'stats':[0]*11+[140,100,200]},'skills':[{'skill':6,'level':5}],
-            'pets':{'0:0':{'slot':0,'storage':0,'generation':7,'resource':208,'stats_current':True,'hp':120,'max_hp':120}},
+            'pets':{'0:0':{'slot':0,'storage':0,'generation':7,'resource':208,'stats_current':True,'hp':120,'max_hp':120,'stats':[0]*10+[120,10,120,30]}},
             'synthesis_techniques_complete':True,'synthesis_techniques':[0,2]+[0]*8,'initial_sections':{'0x44':{'bytes':21,'payload_hex':'test'}}},
             'latest':[{'slot':0,'position_valid':True,'cell':[100,100],'target':[100,100]},
                 {'slot':1,'generation':7,'position_valid':True,'cell':[101,100],'target':[101,100]}]}
@@ -41,7 +41,8 @@ class PetHealDriverTests(unittest.TestCase):
                      lambda s:s['world']['player']['stats'].__setitem__(11,201),
                      lambda s:s['world']['synthesis_techniques'].__setitem__(1,3),
                      lambda s:s['world']['initial_sections'].update({'0x44':'changed'}),
-                     lambda s:s['world'].update(synthesis_techniques_complete=False)):
+                     lambda s:s['world'].update(synthesis_techniques_complete=False),
+                     lambda s:s['world']['pets']['0:0']['stats'].__setitem__(11,9)):
             s=copy.deepcopy(after);edit(s)
             with self.assertRaises(AssertionError):driver.extra_state(before,s,70)
 

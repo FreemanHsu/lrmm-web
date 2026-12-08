@@ -19,6 +19,14 @@ def complete(s):
 def writes(s):
     return {k:v for k,v in s['packet_counts'].items() if k.startswith('zone:send:') and k!='zone:send:None' and v}
 
+def protected_assets(world):
+    value=stable_assets(world)
+    # Active pets naturally recover HP/MP; all other decoded assets stay exact.
+    for row in value['pets'].values():
+        if row['storage']==0:row['stats'][10:12]=[None,None]
+    return value
+
+
 def extra_state(reference,state,mp_floor):
     before,w=reference['world'],state['world']
     require(before.get('synthesis_techniques_complete') is True and type(before.get('synthesis_techniques')) is list and
@@ -29,6 +37,12 @@ def extra_state(reference,state,mp_floor):
     mp=w['player']['stats'][11];maximum=w['player']['stats'][13]
     require(type(mp) is int and type(maximum) is int and mp_floor<=mp<=maximum,
             'MP outside consumed floor / natural regeneration bound')
+    for key,p in before['pets'].items():
+        if p['storage']!=0:continue
+        q=w['pets'][key]
+        require(q['hp']==q['stats'][10] and all(type(q['stats'][i]) is int and
+                p['stats'][i]<=q['stats'][i]<=q['stats'][i+2] for i in (10,11)),
+                'Active pet vitals decreased or exceeded natural recovery bound')
 
 
 def choose(s):
@@ -71,14 +85,14 @@ def run(x,raw):
     p.locator('#character-selection input[value="0"]').check()
     x.write('/api/characters/select',dict(epoch=s['epoch'],selection_id=s['character_selection']['selection_id'],slot=0,name='arlen1707'),lambda:p.locator('#character-selection').get_by_role('button',name='进入游戏',exact=True).click())
     s=x.wait(complete);x.snapshot('fresh_entry',s);pet=choose(s)
-    entry=s['epoch'];initial=deepcopy(s);reference=stable_assets(s['world']);counts=writes(s);extra_state(initial,s,70)
+    entry=s['epoch'];initial=deepcopy(s);reference=protected_assets(s['world']);counts=writes(s);extra_state(initial,s,70)
     require(not s['world']['combat']['target'] and not s['world']['pickup_pending'] and s['pending'] is None,'Peaceful idle required')
-    x.panel('skills');p.locator('#pet-heal-choice').select_option(str(pet['slot']))
+    p.wait_for_function('worldPreview.live.ready && petHealUI.bound()');x.panel('skills');p.locator('#pet-heal-choice').select_option(str(pet['slot']))
     n=len(x.report['requests']);p.locator('#pet-heal-select').click();x.shot('target-preview')
     p.locator('#pet-heal-cancel').click()
     require(len(x.report['requests'])==n and writes(x.state())==counts,'Cancel must send no command')
     x.report['cancel_zero_POST']=True
-    s=x.snapshot('before_cast');require(s['epoch']==entry and stable_assets(s['world'])==reference,'Pre-cast assets changed')
+    s=x.snapshot('before_cast');require(s['epoch']==entry and protected_assets(s['world'])==reference,'Pre-cast assets changed')
     pet=choose(s);p.locator('#pet-heal-choice').select_option(str(pet['slot']));p.locator('#pet-heal-select').click()
     mp=s['world']['player']['stats'][11];target={k:pet[k] for k in ('slot','generation','resource')}
     expected=dict(skill=6,level=5,mp=mp,hp=pet['hp'],max_hp=pet['max_hp'])
@@ -90,7 +104,7 @@ def run(x,raw):
     op=s['world']['skill_operation']
     require(op['request_id']==x.report['requests'][-1]['body']['request_id'] and op['epoch']==entry and
             op['expected']==dict(mp=mp,hp=pet['hp'],max_hp=pet['max_hp'],cost=70) and op['kind']=='pet_heal' and op['status']=='confirmed' and op['target']==target and op.get('raw_result')==1 and all(op[k] for k in ('hp_observed','mp_observed','success_observed')),'Three authoritative proofs required')
-    require(stable_assets(s['world'])==reference,'Full-HP cast changed protected assets');extra_state(initial,s,mp-70)
+    require(protected_assets(s['world'])==reference,'Full-HP cast changed protected assets');extra_state(initial,s,mp-70)
     expected_counts=counts|{'zone:send:152':counts.get('zone:send:152',0)+1}
     require(writes(s)==expected_counts,'Unexpected business write')
     with raw.open('rb') as f:f.seek(offset);rows=[json.loads(line) for line in f if line.strip()]
@@ -100,9 +114,10 @@ def run(x,raw):
     n=len(x.report['requests'])
     x.write('/api/resync',dict(epoch=entry),lambda:p.evaluate('e=>worldPreview.live.post("/api/resync",{epoch:e})',entry))
     s=x.wait(lambda s:complete(s) and s['epoch']>entry,timeout=60);x.snapshot('recovered',s)
-    require(stable_assets(s['world'])==reference and writes(s)=={'zone:send:100':1,'zone:send:105':1},'Recovered assets changed or operation replayed')
+    require(protected_assets(s['world'])==reference and writes(s)=={'zone:send:100':1,'zone:send:105':1},'Recovered assets changed or operation replayed')
     extra_state(initial,s,mp-70)
     x.report['mp_observation']=dict(before=mp,actual_consumed=mp-70,recovered=s['world']['player']['stats'][11],maximum=s['world']['player']['stats'][13],natural_regeneration_allowed=True)
+    x.report['pet_vitals_observation']={k:dict(before=p['stats'][10:14],recovered=s['world']['pets'][k]['stats'][10:14]) for k,p in initial['world']['pets'].items() if p['storage']==0}
     require(len(x.report['requests'])==n+1,'Browser replayed operation')
     p.wait_for_function('worldPreview.live.ready && !petHealUI.busy');x.shot('recovered-pets')
     x.report.update(protected_assets_verified=True,recovery_verified=True)
