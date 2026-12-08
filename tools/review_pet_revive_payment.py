@@ -3,7 +3,7 @@
 Offline evidence reader only. Never runs gameplay or SQL, reconstructs a wire
 packet, or upgrades an unconfirmed receipt from a recovered asset snapshot.
 """
-from copy import deepcopy
+from copy import copy, deepcopy
 import hashlib
 import json
 from pathlib import Path
@@ -140,7 +140,9 @@ def review():
                     expected_source=pre.snapshot()['records']['1:1'],service=service,
                     expected_service=service,fee=fee,gold=gold,sequence=seq-1)
                 assert intent.public()=={k:receipt[k] for k in intent.public()}
-            post=deepcopy(pre)
+            # Lifecycle updates replace immutable records; its PetView contains
+            # mappingproxy fields and follows the production shallow-copy API.
+            post=copy(pre)
             new_gold=gold_update(b) if op==0xbe else observed_gold
             if op==0xa4:
                 assert b==bytes((0xa4,1)); post.apply(b,e,seq)
@@ -170,7 +172,8 @@ def review():
     assert counts_before_resync['zone:send:114']==counts_before_resync['zone:receive:117']==len(movements)
     identity=r['close_identity']
     shared.offline(terminal,identity['public']+1,attempt=identity['attempt'],zones=identity['zones'],retry=identity['retry'])
-    assert terminal==r['terminal_state'] and terminal['epoch']==final['epoch']+1
+    strip_clock=lambda value:{k:v for k,v in value.items() if k!='bridge_ms'}
+    assert strip_clock(terminal)==strip_clock(r['terminal_state']) and terminal['epoch']==final['epoch']+1
     return dict(status='verified_actual_paid_revive_and_reentry',source_commit=r['source_commit'],
         source_digest=r['source_digest'],
         report_sha256=sha(FOLDER/'report.json'),terminal_sha256=sha(TERMINAL),
