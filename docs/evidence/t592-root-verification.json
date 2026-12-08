@@ -1,0 +1,152 @@
+{
+  "status": "verified_actual_task1_submission_and_recovery",
+  "source_commit": "0b31d26f3e49be0eb70c7d12e4da5ce189b7ff50",
+  "actual_game_server": true,
+  "actual_browser": true,
+  "report_sha256": "8f6d17034584411ade7d8c9a0ec26618cd8e9e4818ab3b5db79d8e36dce486ec",
+  "terminal_sha256": "64587664dddbbbf789ed0864e8908546f8642f0a9296f118fb79237a41e728a1",
+  "source_files_checked": 209,
+  "tracked_equal_git": 150,
+  "loaded_static_files": 86,
+  "screenshots_verified": 9,
+  "raw_non_auth_packets": 472,
+  "raw_sha256": "5ef0573493548c587d907ab9b6867dff9258e38bf4adb7e5abb793a68e1fe1bd",
+  "entries": [
+    [
+      192,
+      "003",
+      [
+        186,
+        53
+      ]
+    ],
+    [
+      193,
+      "057",
+      [
+        173,
+        85
+      ]
+    ],
+    [
+      194,
+      "057",
+      [
+        173,
+        85
+      ]
+    ]
+  ],
+  "raw_quest_snapshots": [
+    [
+      192,
+      {
+        "1": 1
+      }
+    ],
+    [
+      193,
+      {
+        "1": 1
+      }
+    ],
+    [
+      194,
+      {
+        "1": 2
+      }
+    ]
+  ],
+  "raw_quest_updates": [
+    [
+      193,
+      {
+        "quest": 1,
+        "state": 2
+      }
+    ]
+  ],
+  "original_dialog_count": 3,
+  "submit_request_id": "277e41ab-ce2f-4b9a-879c-2f5917650301",
+  "actual_movement_updates": 18,
+  "movement_evidence": "18 current SSE wire_update and cumulative received75 count; capture policy excludes raw75",
+  "full_other_assets_unchanged": true,
+  "final_player": {
+    "entity_id": 22,
+    "name": "1707120702",
+    "type": 0,
+    "cell": [
+      173,
+      85
+    ],
+    "level": 10,
+    "gold": 282476,
+    "free_points": 24,
+    "nickname": 1,
+    "budget": 4,
+    "stats": [
+      0,
+      17,
+      5,
+      15,
+      5,
+      3,
+      3,
+      1,
+      5,
+      0,
+      44,
+      15,
+      44,
+      15
+    ],
+    "color": 8569,
+    "appearance": 0,
+    "guild": {
+      "id": 0,
+      "name": "",
+      "rank": 0
+    },
+    "effects": [],
+    "hp": 44,
+    "max_hp": 44
+  },
+  "cancel_zero_POST": true,
+  "completed_menu_no_repeat": true,
+  "same_session_refresh_zero_POST": true,
+  "recovery": {
+    "prior_connection_close": {
+      "epoch": 192,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    },
+    "old_attempt": 192,
+    "new_attempt": 194,
+    "public_epoch": 194,
+    "new_entry_cell": [
+      173,
+      85
+    ],
+    "new43_preserves_task": true,
+    "prior_receipt_unchanged": true,
+    "no_old_POST_replay": true
+  },
+  "terminal": {
+    "epoch": 195,
+    "retry": 1,
+    "closed_attempt": 194
+  },
+  "save_inspection_authorized": true,
+  "complete_final_public_snapshot_verified": true,
+  "no_unresolved_economic_result": true,
+  "quest1_completion_confirmed": true,
+  "limits": [
+    "Selected quest log/hidden-switch SQL still pending.",
+    "Only task1 specific loop; not all quests or full client.",
+    "Original dialog mentions3000GP but script reward is commented out; actual gold/beads unchanged."
+  ]
+}

@@ -5,15 +5,13 @@
 ## 仓库与授权
 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client，HEAD以Git为准；main143063a保留，无remote。root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作权。全部测试服虚拟资产已授权，无须逐笔确认；无现实付费/删重置存档/改DB服务端GM/影响无关玩家/公开服务授权。每里程碑清理已停工、完整补丁等价集成且验收的树/临时分支，先保必要var与verified bundle。
 
-## 当前实际：offline191，无网关
-T591冻结39f993d实服passed：fresh188→189新66确认003[173,49]、已获354/356两珠和所有其它资产保存一致；当前201刺球击杀，自然355×1、GP236080→282476。正常拾取UI唯一resync/零81，190新66[186,53]/68/43；重选drop16/gen2/[187,53]，唯一81+85槽15/355×1+本人87双证confirmed。无显式move/新成长/用药/核心拾取。
-
-正常logout关闭attempt190→offline191/retry1；最后位置是新66[186,53]，没有后续75，不取旧战斗target。root核214源155Git218包/完整资产并目视；evidence/t591-root-verification.json。自有49506已offline后SIGTERM/wrapper35616 exit143/五端口free/lease released。无在线角色或SQL。
+## 当前实际：offline195，无网关
+T592冻结0b31d26 actual01 passed；192入003[186,53]核三珠保存，18真实移动反馈/B0返回057[173,85]。NPC210唯一提交UUID277e41ab-ce2f-4b9a-879c-2f5917650301，42任务1→2+A7 confirmed；预览取消/完成菜单防重复/刷新零POST；新194的66/68/43保留完成及完整资产。normalclose194→offline195/retry1。root完整源/原包/快照核验及三图目视；evidence/t592-root-verification.json。自有52895已停，五端口free，无在线角色。T592报告不声称SQL；T596待集成后只读核任务日志和7/8/1000开关。
 
 ## 当前角色与资产
-slot2 1707120702/type0，Lv10/HP44/max44/MP15/free24/SP5，力量17/敏捷5/准确15/幸运5；skill1lv1 allocated4。GP282476，无装备/出战宠，六口袋宠保持，任务1=1。356槽13×1、354槽14×1、355槽15×1；首空16。三珠齐全不等于任务提交完成。
+slot2 1707120702/type0，Lv10/HP44/max44/MP15/free24/SP5，力量17/敏捷5/准确15/幸运5；skill1lv1 allocated4。GP282476，无装备/出战宠，六口袋宠保持，任务1=2。356槽13×1、354槽14×1、355槽15×1；首空16。T592提交已完成；保存日志尚待T596。
 
-槽0 8326×1 duration10800；1 8593×99；2 8115×10；3 5904、4 5905、5 5906、6 5907、7/8 5908各1、9/10 5909各1、11 5910；12普通3704×1/附加字段0。宠resources208/208/208/341/327/278；charserial7716523971272904706；宠serial7716543578150952967..972。最新public=T591 before_normal_close.state。经验只按原B6记录，入图不公开，不声称SQL保存；最新T590已核全部16背包槽位/附加字段、三珠各1、GP282476及身份前后；一console/5SELECT正常退出。仓库/T572任务SQL沿用历史，不冒充新验。未操作slot0/1。
+槽0 8326×1 duration10800；1 8593×99；2 8115×10；3 5904、4 5905、5 5906、6 5907、7/8 5908各1、9/10 5909各1、11 5910；12普通3704×1/附加字段0。宠resources208/208/208/341/327/278；charserial7716523971272904706；宠serial7716543578150952967..972。最新public=T592 before_normal_close.state，地图057[173,85]。经验只按原B6记录，入图不公开，不声称SQL保存；最新T590已核全部16背包槽位/附加字段、三珠各1、GP282476及身份前后；一console/5SELECT正常退出。仓库/T572任务SQL沿用历史，不冒充新验。未操作slot0/1。
 
 ## 已验与未验
 - T560原003接入、057↔003实际B0往返/移动/刷新/恢复已验。T563原NPC210与三怪资源已接，不代表全资源。
@@ -27,13 +25,12 @@ slot2 1707120702/type0，Lv10/HP44/max44/MP15/free24/SP5，力量17/敏捷5/准�
 - T583正常HUD等级摘要已修，caebfc2→ed6b38d，默认入口已接；当前成长/旧epoch/stream/首入/经验专项Node通过。T582没有升级，T586同会话实际8→9已验。
 
 ## 执行者与归属
-root独占所有真实操作与主库。T592活跃：tree/Users/jun/.codex/worktrees/t592/lrmm-web，codex/t592-quest-submit-live/base9d0e1e2，仅三文件（新提交浏览器driver/单测/task），不得实服或改主库；正在离线完成正常返回NPC提交。T590/T593已停工并root验收实际选定SQL。
-
-本采集保存里程碑已清T578/T590树/临时分支/附件，三个独有提交完整binary patch等价，clean且零独有var/ignored；verified完整bundle在var/milestone-archives/t578-t590，evidence/t578-t590-worktree-cleanup.json。T583及更早各里程碑已清，不重复。保留main/root/活跃T592。T596同时活跃于隔离t596/codex/t596-quest-completion-save/base5e9d6b6，仅完成日志工具/模型/单测/task四文件，无真实操作权。无在线角色。
+root唯一实服/API/SQL/Chrome/进程操作权。T592/T596已停工交付；T592原b21d0b1→0b31d26已集成并实服通过待SQL收尾；T596原7258af待集成，8离线root通过。两树/分支暂保至里程碑验收。T597独立只读审查无阻断已停。T598只读调查下一生命之树闭环，无文件/网络操作权。
+此前T578/T590/T583及更早里程碑已安全清理，不重做。保留main/root/未验收成果。
 
 ## 下一步
-1. T590选定存档已验收：docs/evidence/t590-root-verification.json；无需重复同一SQL。355后new66重登可合入T592。
-2. T592从offline191/三珠完整前像正常入图核保存，沿已验003 attr103返回057/NPC210；正常choice12/42state2、A7与收据，不扣珠、不虚构注释3000GP。预览取消、刷新、恢复、新43及必要任务日志SQL由T596离线实现后root核。root审查/集成后唯一实服执行，子任务交付仅待验收。
-3. 所有旧失败记录保留，不以新采集通过改写；整体任务/完整1707仍未完成。当前公共模型/UI无新生产改动，相关driver29项、存档13项和T583 HUD回归通过；T594在5e9d6b6完整默认4838Python/155.817s及全部默认Node/核心图标/地图轨迹通过，零阶段skip；不含未集成T592/T596。
+1. T592原包已主验，归档后集成T596，单console五固定SELECT核task1完成日志与隐藏开关；不重发提交。
+2. 任务1特定闭环验收后清理T592/T596等价已集成树/分支/附件；继续下一完整可玩功能。
+3. 最新全默认T594于5e9d6b6：4838 Python/155.817s、全部默认Node/核心图标/地图轨迹通过，零阶段skip；T592新增26专项root通过，T5968专项root通过，不冒充整客户端完成。
 
-已耗UUID：T591pickup4c360a96-e083-4d05-8288-d808ed419077；T589pickup c61b1371-08d8-4f9d-be89-461e2fd2a233；T587pickup7a692305-09c2-43a3-8c0a-d67c0bd9e2f6；更早见T586/T585。禁止重放，旧driver epoch不可复用。root唯一实服/API/SQL/进程操作权；T590 SQL lease已释放，仍offline191。
+已耗提交UUID277e41ab-ce2f-4b9a-879c-2f5917650301；更早拾取UUID见T591/T589/T587，禁止重放。最终角色Lv10/HP44/GP282476、16物品槽含三珠各1、六口袋宠，无装备/出战宠；当前offline195。
