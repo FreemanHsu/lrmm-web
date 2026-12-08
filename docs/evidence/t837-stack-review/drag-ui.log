@@ -1,0 +1,20 @@
+PASS native grid drag enters whole-stack preview; only explicit existing button posts
+PASS shift empty opens blank split quantity; compatible stack opens merge; swap presets one
+PASS reviewed stack family drag shares current quantity capability and never posts on drop
+PASS same slot occupied incompatibility full stack and unsupported split reject zero POST
+PASS external token payload altered token and repeated drop cannot create another preview
+PASS complete source and target snapshots are copied and checked field by field
+PASS empty source invalid slots incomplete records and incomplete snapshots cannot start
+PASS source target updates after drop clear unsent move and transfer previews permanently
+PASS inventory event during drag consumes source and destination snapshot even after restore
+PASS epoch stream gameplay generation transfer generation and world replacement invalidate
+PASS same epoch resync new entry and offline phase discard previews without restoring them
+PASS shared local lock invalidates before and after drop, unlocking does not revive
+PASS confirm rechecks current shared lock without relying on a repaint
+PASS cancel buttons Escape hidden panel and close never post or retain owned previews
+PASS drag out and dragend do not create selection; completed drop survives native dragend
+PASS close failed drop and cancel preserve sent transfer receipt and single flight
+PASS old drag cancellation cannot erase a later ordinary selection
+PASS old epoch and duplicate events do not cancel a current gesture
+PASS read-only paint keeps click controls and all valid inventory rows draggable
+Inventory drag UI: 19 groups passed

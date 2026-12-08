@@ -8,7 +8,6 @@ const slot=n=>Number.isInteger(n)&&n>=0&&n<80;
 const copy=x=>x==null?null:JSON.parse(JSON.stringify(x));
 const record=(x,n)=>!!x&&!Array.isArray(x)&&slot(n)&&x.slot===n&&Object.keys(x).length===FIELDS.length&&FIELDS.every(k=>Number.isInteger(x[k]))&&x.item>0&&x.item<=65535&&x.count>0&&x.count<=65535&&ZERO.every(k=>x[k]>=0);
 const same=(a,b)=>a===null||b===null?a===b:!!a&&!!b&&Object.keys(a).length===FIELDS.length&&Object.keys(b).length===FIELDS.length&&FIELDS.every(k=>a[k]===b[k]);
-const ordinary=(x,n)=>record(x,n)&&x.item===3704&&x.count<=999&&ZERO.every(k=>x[k]===0);
 const single=(x,n)=>record(x,n)&&x.count===1&&ZERO.every(k=>x[k]===0);
 class InventoryDragUI {
  constructor(view){
@@ -47,8 +46,9 @@ class InventoryDragUI {
  mode(d,target,split){
   if(!slot(target)||target===d.source)return null;
   const t=d.pocket[target]??null;
-  if(!t)return split?(ordinary(d.sourceItem,d.source)&&d.sourceItem.count>1?'split':null):'move';
-  if(ordinary(d.sourceItem,d.source)&&ordinary(t,target)&&t.count<999)return 'merge';
+  const quantity=this.v.transfer.quantityTarget?.(d.sourceItem,d.source,t,target)===true;
+  if(!t)return split?(quantity?'split':null):'move';
+  if(quantity)return 'merge';
   return single(d.sourceItem,d.source)&&single(t,target)&&d.sourceItem.item!==t.item?'swap':null;
  }
  over(e){

@@ -1,0 +1,50 @@
+PASS starter draft blocks transfer without appearing as transfer local work
+PASS blank quantity and all selection/cancel actions send zero requests
+PASS split exact body and no optimistic asset edits
+PASS merge allows source exhaustion and capacity equality; exact full records
+PASS strict quantities reject bool numeric values whitespace decimals overflow and split-full
+PASS ordinary fixed source requires all exact zero attributes, bounded counts and slots
+PASS same slot full target incompatible target and split count-one never confirm
+PASS changing source target or quantity replaces prior choice and resets quantity on slot change
+PASS authoritative source and target changes invalidate unsent selection
+PASS partial 85 and unrelated drop events preserve sent ownership and pending status
+PASS close before explicit HTTP rejection retains ownership and unlocks with safe literal reason
+PASS close before unknown HTTP refreshes once without re-posting or changing assets
+PASS HTTP terminal payload is not proof; reads authority and remains pending
+PASS SSE terminal beats all late HTTP outcomes and later pending events
+PASS new request cannot be overwritten by old ID even after its own terminal
+PASS old epoch stream world HTTP and event IDs cannot overwrite replacement snapshot
+PASS same epoch refresh retains authority and new epoch never replays old request
+PASS shared unresolved inventory skill shop and pickup locks block all confirms
+PASS live ready and both complete snapshot barriers fail closed
+PASS terminal authority unlocks even if another consumer still holds its pending projection
+PASS live refresh synchronously clears UI but preserves pending until same-epoch authority
+PASS refresh failure is readable; malformed operation cannot manufacture success
+PASS same epoch authoritative snapshot supersedes pending and retires older IDs
+PASS full bag still allows compatible merge without free-slot requirement
+PASS HTTP rejection is not authority and cannot mask subsequent authoritative snapshot
+PASS same epoch snapshot without operation preserves in-flight rejection ownership
+PASS same epoch snapshot without operation preserves unknown HTTP recovery
+PASS HTTP outcomes during refresh are buffered until same-epoch snapshot without replay
+PASS buffered old HTTP cannot overwrite new epoch or authoritative terminal snapshot
+PASS automatic recovery restores independent history without a request or an asset edit
+PASS fresh page restores split and merge history solely from the snapshot
+PASS current intent and its terminal result take precedence over history
+PASS old HTTP and historical SSE cannot replace a new request after recovery
+PASS late historical events cannot create current intent or rewrite frozen history
+PASS malformed historical envelopes and unsupported terminal states fail closed
+PASS history waits for complete live authority and never bypasses existing locks
+PASS clear removes history until a fresh snapshot and null or absent history replaces it
+PASS plain single swaps auto-preview one and cancel without posting
+PASS swap posts once, changes only on authority, and late HTTP cannot undo confirmation
+PASS swap names come from the shared item catalog as literal text
+PASS same-item, timed or modified singles never create swap choices
+PASS swap incomplete history survives fresh snapshot without becoming an ACK
+PASS exact top-level capability opens all thirteen ordinary stack IDs with shared split and merge rules
+PASS missing malformed or nested capability retains only legacy quantity authority
+PASS quantity drag gates reject cross-ID merges full targets and every malformed record field
+PASS capability snapshot changes invalidate both source-only selection and guarded unsent previews
+PASS known family history is readable without granting current quantity actions and cross-ID receipts fail closed
+PASS family capability loss preserves pending ownership and authoritative terminals beat late HTTP
+PASS cross-family ordinary singles retain old swap even without capability and never qualify as quantity targets
+InventoryTransferUI: 49 groups passed

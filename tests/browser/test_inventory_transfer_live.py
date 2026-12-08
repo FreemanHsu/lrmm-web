@@ -614,5 +614,110 @@ def main():
     return 0 if report['status'] == 'passed' else 1
 
 
+def stack_family_main():
+    """Root opt-in319 representative, reusing current owned session and recovery."""
+    from collections import Counter
+    from live_owned_session import OwnedSession, source_hashes
+    from test_equipment_enchant_live import Flow, EXTRA, ordinary
+    from test_dye_item_live import assets as full_assets
+    from test_pet_heal_live import complete, writes
+    from inventory_transfer_profiles import transfer_capability
+    from inventory_transfer import InventoryTransfer
+    parser=argparse.ArgumentParser(allow_abbrev=False)
+    parser.add_argument('--material319',action='store_true')
+    parser.add_argument('--self-check',action='store_true')
+    parser.add_argument('--execute',action='store_true')
+    parser.add_argument('--gateway-pid',type=int)
+    parser.add_argument('--output')
+    a=parser.parse_args()
+    if a.self_check:
+        require(not a.execute and not a.gateway_pid and not a.output,'Offline self-check only')
+        before={'18':dict(ordinary(18,319),count=3)}
+        split={'18':dict(before['18'],count=2),'79':ordinary(79,319)}
+        for source,target,pocket,after in ((18,79,before,split),(79,18,split,before)):
+            op=InventoryTransfer('offline-stack',source,target,1,pocket)
+            require(op.observe(after,source) is None and op.observe(after,target)=='confirmed','Dual85 transfer')
+        print('T836 offline319 split1/merge1 dual-slot state checks passed');return 0
+    require(a.material319 and a.execute and a.gateway_pid and a.gateway_pid>0 and a.output,'Explicit root lease/PID required')
+    out=(ROOT/a.output).resolve()
+    require(out.parent==ROOT/'var' and out.name.startswith('t836-stack-family-actual') and not out.exists(),'Fresh fixed output')
+    out.mkdir()
+    report=dict(status='running',actual_game_server=True,synthetic_events=False,ended_offline=False,
+        source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        gateway_pid_attested=a.gateway_pid,limits=['Only319 ordinary stack representative; not13 separate live samples.',
+        'Exactly split18→79 one, then confirmed merge79→18 one; no retry/compensation/use/buy/movement.',
+        'Only completed-state recovery/relogin, not pending cuts or original Windows.'])
+    raw=ROOT/'var/transition-packets.ndjson';require(raw.is_file(),'Root capture required');offset=raw.stat().st_size
+    class StackFlow(Flow):
+        def transfer(self,source,target,label):
+            before=self.check(self.x.state());pocket=before['world']['inventory']['pocket']
+            src=copy.deepcopy(pocket[str(source)]);dst=copy.deepcopy(pocket.get(str(target)))
+            require(src['item']==319 and src['count']==(3 if label=='split' else 1)
+                    and (dst is None if label=='split' else dst==dict(ordinary(18,319),count=2)), 'Fresh exact319 sources')
+            def preview():
+                self.p.locator('#inventory-transfer-source').select_option(str(source))
+                self.p.locator('#inventory-transfer-target').select_option(str(target))
+                self.p.locator('#inventory-transfer-count').fill('1')
+                self.p.wait_for_function('mode=>inventoryTransferUI.choice?.mode===mode',arg=label)
+            self.cancel(label,preview,'#inventory-transfer-cancel');preview()
+            before=self.snap('before_'+label);start=self.raw.stat().st_size
+            body=dict(epoch=self.epoch,source_slot=source,target_slot=target,count=1,expected_source=src,expected_target=dst)
+            self.x.click('#inventory-transfer-confirm','/api/inventory/transfer',body,fresh=True)
+            after,op=self.result('inventory_operation',before,131,label+'_result')
+            required=dict(kind='transfer',source_slot=source,target_slot=target,count=1,item=src,target_item=dst,mode=label)
+            require(all(op.get(k)==v for k,v in required.items()),'Exact transfer authority differs')
+            source_after=dict(src,count=src['count']-1) if src['count']>1 else None
+            target_after=dict(dst or src,slot=target,count=(dst['count'] if dst else 0)+1)
+            self.prove(label,start,slots={source:source_after,target:target_after})
+            for slot,row in ((source,source_after),(target,target_after)):
+                if row is None:del self.expected['inventory']['pocket'][str(slot)]
+                else:self.expected['inventory']['pocket'][str(slot)]=row
+            self.snap(label+'_confirmed',after)
+            self.p.wait_for_function('id=>inventoryTransferUI.operation?.request_id===id && inventoryTransferUI.operation.status==="confirmed"',arg=op['request_id'])
+            self.x.shot(label+'_confirmed')
+            self.x.report.setdefault('completed_operations',[]).append(label);self.x.save()
+        def run(self):
+            self.p.goto(ORIGIN+'/',wait_until='domcontentloaded');self.p.wait_for_function('!!window.inventoryTransferUI')
+            self.x.select_owned_character(2,'1707120702');s=self.x.wait(complete);self.epoch=s['epoch']
+            self.expected=full_assets(s['world']);self.x.report['initial_assets']=copy.deepcopy(self.expected)
+            self.snap('fresh_entry',s)
+            require(s.get('inventory_transfer_capability')==transfer_capability()
+                    and self.expected['inventory']['pocket'].get('18')==dict(ordinary(18,319),count=3)
+                    and '79'not in self.expected['inventory']['pocket']
+                    and writes(s)=={'zone:send:100':1,'zone:send:105':1},'Fresh representative stack/capability/entry required')
+            self.x.panel('bag');self.transfer(18,79,'split');self.transfer(79,18,'merge')
+            require(self.expected==self.x.report['initial_assets'],'Roundtrip full assets differ')
+            self.recover();self.snap('final_assets');self.x.close()
+            counts=dict(Counter(r['path']for r in self.x.report['requests']))
+            require(counts=={'/api/login':2,'/api/characters/select':2,'/api/logout':2,
+                            '/api/inventory/transfer':2,'/api/resync':1},'Fixed lifetime transfer budget')
+            require(not self.x.report['errors'] and source_hashes(self.x.extra_sources)==self.x.source,'Source changed or browser error')
+            self.x.report.update(status='observed_stack_family_roundtrip_requires_root_review',source_hashes_stable=True,action_budget=counts)
+            self.x.save()
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless=True)
+        report['browser']=browser.version
+        x=OwnedSession(browser.new_page(viewport={'width':1440,'height':1100}),out,report,
+            extra_sources=tuple(EXTRA)+('tests/browser/test_inventory_transfer_live.py','tests/browser/test_equipment_enchant_live.py','docs/tasks/T836-stack-live.md'))
+        flow=StackFlow(x,raw)
+        try:flow.run()
+        except Exception as e:
+            report.update(status='failed',failure=safe_error(e))
+            try:x.snapshot('failed_current');x.shot('failed_current')
+            except Exception:pass
+        finally:
+            try:x.close()
+            except Exception as e:report.update(status='failed',cleanup_error=type(e).__name__)
+            with raw.open('rb')as f:f.seek(offset);data=f.read()
+            (out/'packets.ndjson').write_bytes(data);report['raw_sha256']=hashlib.sha256(data).hexdigest();x.save();browser.close()
+    print(json.dumps({k:report.get(k)for k in ('status','failure','ended_offline','cleanup_error')}))
+    return 0 if report['status'].startswith('observed_')and report['ended_offline']else 1
+
+
 if __name__ == '__main__':
+    import sys
+    if '--material319' in sys.argv:
+        sys.path.insert(0,str(ROOT/'gateway'))
+        raise SystemExit(stack_family_main())
     raise SystemExit(main())

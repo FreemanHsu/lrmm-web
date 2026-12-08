@@ -1,0 +1,41 @@
+{
+  "head": "4374580b1cf59bc2912c188b0cc6d57a8f773792",
+  "branch": "codex/1707-complete-client",
+  "sha256": {
+    "gateway/inventory_transfer_profiles.py": "771a74d2fdbc5dcf8c2e61aa9b3e10b50bf4139afb983854a75ee40bc1ac6df4",
+    "gateway/inventory_transfer.py": "c416150c99883cd0490fa9f0c06108f28eec7a9760a859050933d8062a9fbf87",
+    "gateway/inventory_transfer_session.py": "39272ae63e752f8b3391160179bfeb76856626af0868b8a74eab044eca58f380",
+    "gateway/standalone.py": "cc4314c237b2772ddfd6209f2ce63816d98913de8c818262b118242e2cc3deb5",
+    "web/inventory-transfer-ui.js": "0cc6f041f3ee5719235d45c96cd997f20660fb638a6736f197bc601cdbc038d6",
+    "web/inventory-drag-ui.js": "2a775bdee4b36cb04be407a8953b0768e647d0355b214062ddee4ca1732a7947",
+    "web/index.html": "821766fbb0c2f03a0b63f876dc2b241a414b6f0b25ab2296f579e40fee1a928f",
+    "tests/browser/test_inventory_transfer_live.py": "96dab2611e647559312860e853042944464b3f4d881cbd6c484dc2a6cb05a74e",
+    "tests/browser/live_owned_session.py": "3cc129ce0fcbb5c39c17ed45f5b5dad55272168bca3fb0e6fe74f961845b22fd",
+    "tests/browser/test_equipment_enchant_live.py": "bd215da8e93e38f9db531149b38a54cbd11fc4e034e1261fc24bee64605b2f37",
+    "tests/unit/test_inventory_transfer_profiles.py": "fb190039edc0be24e22f1f8704b04cbc4d880027e1f402c1994b4fc02f0b803a",
+    "tests/unit/test_inventory_transfer_session.py": "28dcc4cee353dc25acb831335285e447c12a1270dab152ea461353d035c66ad5",
+    "tests/js/test_inventory_transfer_ui.js": "5c9b2a899359f9b619f20bd9b23eeca0c648122e4af5497c905b600cd59cc833",
+    "tests/js/test_inventory_drag_ui.js": "d9a9aafe97ec8aba7c31bd9573511ea87eb46d0de49b84620c3bca896552667c"
+  },
+  "legacy_driver_definitions_unchanged": [
+    "assets",
+    "authorized_transfer",
+    "digest",
+    "hashes",
+    "inventory",
+    "item",
+    "main",
+    "pets",
+    "purchase_pets",
+    "purchased_item",
+    "require",
+    "safe_error",
+    "safe_item",
+    "safe_operation",
+    "stable_inventory",
+    "stable_pets",
+    "validate_baseline",
+    "validate_post"
+  ],
+  "offline_only": true
+}

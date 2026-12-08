@@ -20,7 +20,7 @@ class Transfer {
  setData(type,value){this.values.set(type,value)}
  getData(type){return this.values.get(type)||''}
 }
-function fixture(pocket={1:item(1),3:item(3,990),4:item(4,1,{item:5904}),5:item(5,1,{item:5905})}){
+function fixture(pocket={1:item(1),3:item(3,990),4:item(4,1,{item:5904}),5:item(5,1,{item:5905})},capability){
  const nodes=new Map(),document=new Element(),win={},calls=[];let serial=0,blocked='',id=0;
  document.getElementById=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id)};
  document.createElement=tag=>new Element(tag);
@@ -34,7 +34,7 @@ function fixture(pocket={1:item(1),3:item(3,990),4:item(4,1,{item:5904}),5:item(
  // Match the root's sibling paint order, including final drag paint.
  const paints=[gameplay.paint.bind(gameplay),transfer.paint.bind(transfer)];let painting=false;
  for(const ui of [gameplay,transfer])ui.paint=()=>{if(painting)return;painting=true;try{for(const paint of paints)paint();drag.paint()}finally{painting=false}};
- const sync=(world=w)=>{gameplay.sync(world);transfer.sync({epoch:live.epoch,ready:live.ready,world});drag.sync({epoch:live.epoch,ready:live.ready,world})};sync();
+ const sync=(world=w,cap=capability)=>{gameplay.sync(world);transfer.sync({epoch:live.epoch,ready:live.ready,world,inventory_transfer_capability:cap});drag.sync({epoch:live.epoch,ready:live.ready,world})};sync();
  const event=e=>{const event={epoch:live.epoch,id:++id,...e};gameplay.event(event);transfer.event(event);drag.event(event)};
  const gesture=(slot,dataTransfer=new Transfer(),extra={})=>({target:bag.children[slot],dataTransfer,shiftKey:false,prevented:false,preventDefault(){this.prevented=true},...extra});
  const start=(slot=1)=>{const e=gesture(slot);bag.dispatch('dragstart',e);return e};
@@ -60,6 +60,19 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
    assert.deepEqual(f.calls[0].body.expected_source,f.w.inventory.pocket[source]);assert.deepEqual(f.calls[0].body.expected_target,f.w.inventory.pocket[target]||null);
    f.calls[0].resolve({status:'pending'});await sent;
   }
+ });
+ await check('reviewed stack family drag shares current quantity capability and never posts on drop',async()=>{
+  const ids=[311,319,875,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391],cap={profile_id:'ordinary-stack-transfer-v1',items:ids,max_count:999};
+  for(const id of ids){
+   const f=fixture({1:item(1,3,{item:id}),3:item(3,2,{item:id})},cap);
+   assert.equal(f.drop(f.start(),2,{shiftKey:true}).accepted,true);assert.equal(f.transfer.choice,null);f.transfer.setQuantity('1');assert.equal(f.transfer.choice.mode,'split');assert.equal(f.calls.length,0);f.drag.cancel();
+   assert.equal(f.drop(f.start(),3).accepted,true);f.transfer.setQuantity('2');assert.equal(f.transfer.choice.mode,'merge');assert.equal(f.calls.length,0);
+  }
+  for(const capBad of [undefined,{...cap,items:[319]}, {...cap,max_count:1000}]){
+   const f=fixture({1:item(1,3,{item:319}),3:item(3,2,{item:319})},capBad);assert.equal(f.drop(f.start(),2,{shiftKey:true}).accepted,false);assert.equal(f.drop(f.start(),3).accepted,false);assert.equal(f.calls.length,0);
+  }
+  const cross=fixture({1:item(1,3,{item:319}),3:item(3,2,{item:311})},cap);assert.equal(cross.drop(cross.start(),3).accepted,false);assert.equal(cross.calls.length,0);
+  const retired=fixture({1:item(1,3,{item:319})},cap),gesture=retired.start();retired.sync(retired.w,null);assert.equal(retired.drop(gesture,2,{shiftKey:true}).accepted,false);assert.equal(retired.calls.length,0);
  });
  await check('same slot occupied incompatibility full stack and unsupported split reject zero POST',async()=>{
   for(const [s,t,shift,pocket]of [[1,1,false],[1,4,false],[4,2,true],[1,3,false,{1:item(1),3:item(3,999)}],[4,5,false,{4:item(4,1,{item:5904}),5:item(5,1,{item:5904})}],[4,5,false,{4:item(4,1,{item:5904,duration:1}),5:item(5,1,{item:5905})}]]){
