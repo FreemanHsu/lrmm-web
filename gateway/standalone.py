@@ -1024,14 +1024,14 @@ class StandaloneBridge(HeroRevivalSession,ChatSession,PetStatItemSession,Equipme
           and (not isinstance(operation,PetStatItemUse) or self.pet_stat_item_writable(operation)))
    # Connection.send calls this under its write lock, with no await before write.
    if valid and isinstance(operation,(InventoryTransfer,StatItemUse,PetStatItemUse,DyeItemUse,EquipmentEnchant)):
-    if isinstance(operation,StatItemUse):self.mark_stat_delay_write(operation)
+    if isinstance(operation,(StatItemUse,PetStatItemUse)):self.mark_stat_delay_write(operation)
     operation._gateway_write_gate_passed=True
     if isinstance(operation,(StatItemUse,PetStatItemUse,DyeItemUse,EquipmentEnchant)):operation._gateway_rx_floor=self.skill_rx_seq
    return valid
   try:
    try:await asyncio.wait_for(client.send_guarded(payload,writable),3)
    finally:
-    if isinstance(operation,StatItemUse):self.finish_stat_delay_send(operation)
+    if isinstance(operation,(StatItemUse,PetStatItemUse)):self.finish_stat_delay_send(operation)
   except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
    captured=None
    if current() and self.inventory_intent is operation and self.inventory_requests.get(request_id,{}).get('status')=='pending':

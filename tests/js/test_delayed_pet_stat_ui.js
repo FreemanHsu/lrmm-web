@@ -3,7 +3,10 @@
 const assert=require('node:assert/strict');
 const {setup,state,item,copy}=require('./test_pet_stat_item_ui');
 const PROFILE='ordinary-own-active-pet-stat-delayed-v1';
-const rows={"164":[10,30,252],"165":[10,100,357],"166":[10,150,399],"167":[11,50,357],"168":[11,100,441],"169":[11,150,504],"186":[10,300,441],"187":[11,50,336],"299":[10,5,105],"301":[10,10,210],"302":[10,20,252],"303":[10,50,315],"304":[10,100,378],"305":[10,250,441],"306":[11,5,105],"307":[11,20,231],"308":[11,40,315],"1191":[10,600,504],"1192":[11,100,420],"1196":[10,200,399],"4272":[10,30,231],"4273":[10,30,231],"4336":[10,320,483],"4337":[11,80,399],"4338":[10,500,504],"4339":[11,110,462],"4366":[10,15,210],"4367":[10,30,252],"4368":[10,60,315],"4370":[10,240,441],"4372":[10,480,525],"4373":[10,600,546],"4374":[11,5,105],"4375":[11,10,168],"4376":[11,20,231],"4377":[11,40,315],"4378":[11,60,357],"4379":[11,80,399],"4380":[11,100,441],"4381":[11,120,483],"5900":[10,420,504],"5901":[11,90,399],"5902":[10,720,546],"5903":[11,150,483],"8227":[10,300,441],"8228":[11,50,336],"8254":[10,3000,441],"8255":[10,9000,441],"8585":[10,1000,315],"8617":[10,500,651],"8618":[10,1000,756],"8619":[10,2500,861],"8620":[10,5000,966],"8659":[10,1080,756],"8660":[10,1320,861],"8661":[10,1560,966]};
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const raw=fs.readFileSync(path.join(__dirname,'../../docs/evidence/t846-delayed-source/delayed-consumables-source.json'));
+assert.equal(crypto.createHash('sha256').update(raw).digest('hex'),'25de3aeeb281be6736efc7c9989632184c6430ee59730a8082b353876dfa2c79');
+const rows=Object.fromEntries(JSON.parse(raw).accepted.map(r=>[r.item,[r.effect[1],r.effect[2],r.client_delay_ms]]));
 function profile(id){const [stat_index,amount,client_delay_ms]=rows[id],stat=stat_index===10?'hp':'mp';return {profile_id:PROFILE,item:Number(id),name:'药品 '+id,target:'own_active_pet',quantity:1,stat_index,stat,maximum_stat:'max_'+stat,amount,client_delay_ms}}
 function fixture(){
  const s=state(),timers=new Map(),listeners=new Map(),reads=[];let now=0,next=0,expiry=0,remainingOverride;

@@ -12,7 +12,7 @@ from pet_summon_session import SAFE_INTEGER, strict_equal
 
 def capabilities():
     fields = ('profile_id', 'item', 'name', 'target', 'quantity', 'stat_index',
-              'stat', 'maximum_stat', 'amount')
+              'stat', 'maximum_stat', 'amount', 'client_delay_ms')
     return {'profiles': [{k: p[k] for k in fields} for p in pet_consumable_profiles()]}
 
 
@@ -130,6 +130,7 @@ class PetStatItemSession:
                 self.client.zone, self.entry_generation, self.owner_pet_context)
             operation._gateway_pet_frozen = frozen
             operation._gateway_pet_sequence = self.skill_rx_seq
+            self.prepare_stat_item_delay(operation)
             return await self.submit_economic(operation, pet_stat_use_request(obj['source_slot'], obj['target']['slot']))
 
     def pet_stat_item_writable(self, operation):
@@ -137,7 +138,8 @@ class PetStatItemSession:
             return False
         try:
             self._pet_stat_idle(operation)
-            return (strict_equal(self._pet_stat_snapshot(), operation._gateway_pet_frozen)
+            return (self.stat_delay_writable(operation)
+                    and strict_equal(self._pet_stat_snapshot(), operation._gateway_pet_frozen)
                     and strict_equal(self._pet_stat_target(operation.public()['target']),
                                      operation.public()['pet_before']))
         except ValueError:

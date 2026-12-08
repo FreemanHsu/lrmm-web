@@ -16,6 +16,7 @@ node tests/js/test_inventory_ui.js
 node tests/js/test_stat_item_ui.js
 node tests/js/test_delayed_consumable_ui.js
 node tests/js/test_pet_stat_item_ui.js
+node tests/js/test_delayed_pet_stat_ui.js
 node tests/js/test_dye_item_ui.js
 node tests/js/test_equipment_enchant_ui.js
 node tests/js/test_inventory_transfer_ui.js

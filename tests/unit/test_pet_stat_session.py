@@ -72,7 +72,8 @@ class PetStatSessionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_ten_capabilities_and_all_slots_hp_mp_both_orders(self):
         self.assertEqual(self.b.world['pet_consumable_capabilities'], capabilities())
-        self.assertEqual(len(capabilities()['profiles']), 10)
+        self.assertEqual(len(capabilities()['profiles']), 66)
+        self.assertEqual(len([p for p in capabilities()['profiles'] if p['client_delay_ms']==0]), 10)
         for item, slot, order in itertools.product((3704, 3705), range(3), (False, True)):
             await self.restart()
             self.item['item'] = item

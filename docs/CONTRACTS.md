@@ -701,7 +701,7 @@ T273已确认record101是开放装备槽数0..3，非已穿戴件数。T668唯�
 
 ## T688 私聊与通用即时消耗
 `/api/chat/whisper`严格epoch/request_id/recipient/text，ChatState只当前entry；无服务端送达ACK，7F独立目标通知。chat_state完整有界快照替换，旧HTTP不得覆盖新SSE；非online清草稿和旧消息，重连不重发。正文不进入永久event/raw日志。首批ASCII发送只是部分支持。
-`/api/inventory/use-stat`严格epoch/request_id/source_slot/expected，固定数量1/角色3；world.consumable_capabilities.profiles定义十项zero-delay同族（T683当前整族配置已核）。MP按权威stats11/13读取；UI只预览加值不改变资产。write guard重验完整源和相关当前属性，接收序号下限+源85/对应主人BD双证确认；68/BC不是ACK。与现有资产意图同锁/去重/恢复，旧use-hp兼容保留。新物品恢复history仅同角色同自动恢复链，不升级成功。实服新MP仍待验。
+`/api/inventory/use-stat`严格epoch/request_id/source_slot/expected，固定数量1/角色3；world.consumable_capabilities.profiles最初定义十项zero-delay同族（T683当前整族配置已核）；T849已追加56项已核延时普通族，见顶部T854–T856及下方T847–T849。MP按权威stats11/13读取；UI只预览加值不改变资产。write guard重验完整源和相关当前属性，接收序号下限+源85/对应主人BD双证确认；68/BC不是ACK。与现有资产意图同锁/去重/恢复，旧use-hp兼容保留。新物品恢复history仅同角色同自动恢复链，不升级成功。实服新MP仍待验。
 
 ## T694/T696 自用持续效果族接线（7034acb后的批次）
 
@@ -758,7 +758,7 @@ entity事件带完整当前entity/原generation与epoch，web先投影再交UI�
 
 ## T745–T747 自有出战宠即时药品
 
-只开放T743证实的十个零延迟普通profile。POST /api/inventory/use-pet-stat使用epoch、request_id、source_slot、expected完整八字段、target{slot,generation,resource}、expected_pet{status,hp,mp,max_hp,max_mp}。slot只能当前自有出战0..2；服务器原84只含源槽和目标槽，不把客户端代际塞进协议。共享submit_economic锁内复核并只写一次；实际85精确减一与当前OwnerPet已应用BD对应属性双证才确认，完整快照/换代转未确认，不重发。满属性仍消费，HP0不自行等同死亡。
+T743首批开放十个零延迟普通profile；T854–T856已按顶部契约追加固定56延时宠物profile（实服另验），共用主人间隔表。POST /api/inventory/use-pet-stat使用epoch、request_id、source_slot、expected完整八字段、target{slot,generation,resource}、expected_pet{status,hp,mp,max_hp,max_mp}。slot只能当前自有出战0..2；服务器原84只含源槽和目标槽，不把客户端代际塞进协议。共享submit_economic锁内复核并只写一次；实际85精确减一与当前OwnerPet已应用BD对应属性双证才确认，完整快照/换代转未确认，不重发。满属性仍消费，HP0不自行等同死亡。
 
 正常背包显式选“给出战宠使用”，预览或未决回执持有共享操作权；取消只撤未发送预览，折叠已发送操作不撤销。HTTP成功不充当经济结果；恢复历史只读，不用新快照补旧ACK。源/宠/代际/完整属性变化使原预览失效。不同物品族、MP实际样本、拒绝与未决中断仍分列欠项。
 
@@ -818,7 +818,7 @@ CounterPresentation只消费当前context/epoch/generation经正常skill_operati
 
 ## T847–T849延迟药族待实施接口
 
-共同源73606b1/T846固定56项，尚未开启生产。纯候选模块使用独立profile_id `ordinary-character-stat-delayed-v1`，保留旧10项profile与返回形状；root核当前配置后才接候选到实际使用与购买provider。静态候选的client_delay_ms固定105..966，不能接受HTTP传入的时间值。
+共同源73606b1/T846固定56项；此处记录候选阶段，T849已核当前配置并启用角色provider，T851/T852有限实服代表已验。纯候选模块使用独立profile_id `ordinary-character-stat-delayed-v1`，保留旧10项profile与返回形状；root核当前配置后才接候选到实际使用与购买provider。静态候选的client_delay_ms固定105..966，不能接受HTTP传入的时间值。
 
 正常UI由既有背包使用入口消费world.consumable_delay_state：`{profile_id:"same-item-client-delay-v1",epoch,blocked_ms,capacity_remaining_ms,remaining_ms:{"物品ID":毫秒}}`，三个等待值均为非负整数（逐项最大967）；每次snapshot或同名SSE事件是当前剩余时间，浏览器从接收时performance.now递减仅作提示。新族缺失/坏形状/旧epoch状态时不开放，旧族兼容；按钮到时仅重绘，不发送、不清资产pending/unknown，不改变数量/属性。root负责LiveConnection精确epoch事件白名单和网关投影；T848负责GameplayUI同步/事件消费、单一有限刷新计时器、提示和取消清理。
 

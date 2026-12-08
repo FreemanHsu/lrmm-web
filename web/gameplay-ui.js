@@ -251,7 +251,7 @@ class GameplayUI {
   return true;
  }
  consumableDelayRemaining(profile){
-  if(profile.profile_id!=='ordinary-character-stat-delayed-v1')return 0;
+  if(!['ordinary-character-stat-delayed-v1','ordinary-own-active-pet-stat-delayed-v1'].includes(profile.profile_id))return 0;
   const anchor=this.consumableDelay;
   if(!anchor||!this.v.live.ready||anchor.world!==this.world||anchor.epoch!==this.v.live.epoch||anchor.stream!==this.v.live.generation)return null;
   const elapsed=performance.now()-anchor.at;
