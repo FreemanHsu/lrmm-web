@@ -4,7 +4,7 @@
 
 ## 授权与唯一操作权
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。用户已授权全部测试服虚拟资产使用，无须逐笔审批；没有现实付费、删除/重置存档、改DB/服务器规则/GM、影响无关玩家、公开服务授权。
-**当前无网关、实服或SQL。** T615已安全清理，PID87986停、wrapper14510退出143，lease01 released。 最新offline240/retry0，closed_attempt237/public239（397原包根审完整关闭，原failed标志保留），login/manager/zone全部关闭。自有PID87163已停、wrapper8143退出143，var/t627-root-lease-01.json已释放；旧PID84961/82766/79712/75912也已停。下一网关须独立只读取得fresh240/retry0/lastcloseNone，不能复用历史terminal。T625已交付待root集成；T626已交付并集成54b5c76→7daa23f，等待真实任务2提交后的只读存档核对，其余agent已停工。
+**当前无网关/实服/SQL。** PID89100已停、wrapper93287退出143，lease02 released；当前offline242/retry0，closed_attempt241完整login/manager/zone。 T615已安全清理，PID87986停、wrapper14510退出143，lease01 released。 最新offline240/retry0，closed_attempt237/public239（397原包根审完整关闭，原failed标志保留），login/manager/zone全部关闭。自有PID87163已停、wrapper8143退出143，var/t627-root-lease-01.json已释放；旧PID84961/82766/79712/75912也已停。下一网关须独立只读取得fresh240/retry0/lastcloseNone，不能复用历史terminal。T625已交付待root集成；T626已交付并集成54b5c76→7daa23f，等待真实任务2提交后的只读存档核对，其余agent已停工。
 
 ## 当前角色与资产
 专用slot2 **1707120702** / type0 / serial7716523971272904706；恢复229新66实际地图023/[184,133]，Lv14、HP56/56、GP1719915、free44/SP9、skill1lv1 allocated4。任务1=2、任务2=1，无装备、357槽12×1已入袋（当前拾取后尚无新重入/SQL）。槽0/1角色未操作，本批无新SQL。主人原B6累计14700不在新66暴露，不把它当已核保存字段。
@@ -50,3 +50,7 @@ T627/T628已停工，接下来直接T615新入图核357与全资产、023→059�
 ## T615返程实际01失败与最小修复
 冻结e238c56：237新023确认拾取后槽12保存，32个真实75正常移动，经238/059入239/017。目标神树格12587实际flags7不可通行；driver未启用已有NPC邻域路线而报No safe bounded gate/entry route。零NPC open/submit，无材料/金币消耗；所有资产根审保持、最新实际native保存候选[149,72]至[143,81]（完整列表在proof），安全offline240。原normal_close_verified/protected_assets_verified=false及budget.poisoned=true保留，tools/review_quest2_return_partial.py独立核397原包、32SSE75、三完整入图、全资产和transport关闭；evidence/t615-root-verification-01.json。
 复用已有NAV邻域候选，仅对017神树目标启用；实际失败碰撞离线重放现在返回合法3格段14381→14181，未绕过通行/原生路径。既有T615增加可选resume-report/terminal/proof及SHA/source绑定，仍保留原T627成功材料输入；只接受根审零业务写的此类路径失败，从017当前保存段重入，不重走两图、不重发未知经济操作。32专项4.534s通过。待冻结后继续实际提交；当前没有提交成功或SQL。
+
+## T615 actual02真实提交完成，验证器诊断假设失败
+冻结a0574a1，241新017，2次实际移动到神树旁，正常菜单1，取消提交零POST，再唯一choice32。原42任务2=2、85清槽12及原A7共同确认receipt 3f1a8744-4b50-44ea-9902-e4201b6bf819，GP仍1719915；任务1保持2，六宠和其他背包全量保持。实际提交成功后driver错误要求42/85也有protocol诊断事件（生产只emit typed event/counter），原report failed/unresolved_result=true/root_action_required=true保留。root15原包重放ConsumptionQuestIntent、完整typed SSE/counters/资产/关闭证明确认经济结果已完成，见evidence/t615-root-verification-02.json、tools/review_quest2_submission.py。**绝不能再次提交或打开已完成NPC251（会写switch10）。**
+最新保存路径候选[137,79]/[136,79]，地图017；12背包槽0–11，357槽12已消耗，8115槽2仍9，宠0Lv17XP36569HP68/132、六口袋无active。当前未执行提交后的刷新、重入/恢复或SQL。下一步只做已完成任务的重入/刷新/恢复及正常关闭，不发NPC/经济请求；再T626固定8SELECT。已修验证器采用实际typed42/85、唯一三计数与A7诊断，新增真实失败回归；33专项4.546s通过（旧合成fixture同时改为真实生产诊断形状，反例保留）。

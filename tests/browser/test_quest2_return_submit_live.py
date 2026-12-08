@@ -419,9 +419,12 @@ def action_events(before,after,op,events):
     p=leaf_plan(op['expected']);deltas=[e for e in rows if e.get('type')=='inventory_delta'];quests=[e for e in rows if e.get('type')=='quests_state']
     require(len(deltas)==1 and deltas[0]['slot']==p['slot'] and deltas[0]['before']==p['before'] and deltas[0]['item']==p['after']
         and len(quests)==1 and quests[0]['quests']==QUEST_AFTER and quests[0]['complete'] is True,'Actual single85 and42 SSE required')
+    # Production emits typed42/85 events above, but diagnostic metadata only for A7.
     for opcode in (66,133,167):
-        require(sum(e.get('type')=='protocol' and e.get('direction')=='receive' and e.get('role')=='zone'
-            and e.get('opcode')==opcode for e in rows)==1,'Actual unique42/85/A7 packet metadata required')
+        key='zone:receive:'+str(opcode)
+        require(after['packet_counts'].get(key,0)==before['packet_counts'].get(key,0)+1,'Actual unique42/85/A7 counters required')
+    require(sum(e.get('type')=='protocol' and e.get('direction')=='receive' and e.get('role')=='zone'
+        and e.get('opcode')==167 for e in rows)==1,'Actual uniqueA7 packet metadata required')
 
 
 def prior_receipt(before,after):

@@ -138,7 +138,9 @@ def submitted():
     p=d.leaf_plan(ref)
     rows=[dict(type='inventory_delta',slot=p['slot'],before=p['before'],item=p['after']),
         dict(type='quests_state',quests=d.QUEST_AFTER.copy(),complete=True),dict(type='quest_action',state=dict(operation=op))]
-    rows += [dict(type='protocol',role='zone',direction='receive',opcode=k) for k in (66,133,167)]
+    # Match production: typed42/85 above, diagnostic metadata only for A7.
+    rows += [dict(type='protocol',role='zone',direction='receive',opcode=167)]
+    for k in (66,133,167):after['packet_counts']['zone:receive:'+str(k)]=s['packet_counts'].get('zone:receive:'+str(k),0)+1
     events=[dict(e,id=101+i,epoch=501) for i,e in enumerate(rows)]
     return s,after,expected,op,events
 
@@ -470,6 +472,20 @@ class ActualReturnResumeTests(unittest.TestCase):
         a=argparse.Namespace(leaf_report_sha256=d.sha(lr),resume_source_commit=d.read(paths[0])['source_commit'])
         for name,path in zip(d.RESUME_INPUTS,paths):setattr(a,name,str(path));setattr(a,name+'_sha256',d.sha(path))
         return reference,a
+
+    def test_actual_submission_has_typed42_85_and_only_a7_diagnostic_metadata(self):
+        r=d.read(ROOT/'docs/evidence/t615-return-submit-actual02/report.json')
+        before=next(x['state'] for x in r['steps'] if x['step']=='before_submit')
+        after=next(x['state'] for x in r['steps'] if x['step']=='before_owned_cleanup')
+        body=next(x['body'] for x in r['requests'] if x['path']==d.ACTION);op=d.receipt(after,body)
+        d.action_events(before,after,op,r['events'])
+        current=[e for e in r['events'] if before['last_event_id']<e['id']<=after['last_event_id']]
+        self.assertFalse(any(e['type']=='protocol' and e.get('direction')=='receive' and e.get('opcode') in (66,133) for e in current))
+        for opcode in (66,133,167):
+            broken=deepcopy(after);broken['packet_counts']['zone:receive:'+str(opcode)]+=1
+            with self.assertRaises(AssertionError):d.action_events(before,broken,op,r['events'])
+        for kind in ('inventory_delta','quests_state'):
+            with self.assertRaises(AssertionError):d.action_events(before,after,op,[e for e in r['events'] if e['type']!=kind])
 
     def test_actual_blocked_npc_goal_uses_existing_bounded_approach(self):
         r=d.read(ROOT/'docs/evidence/t615-return-submit-actual01/report.json');s=r['steps'][-1]['state']

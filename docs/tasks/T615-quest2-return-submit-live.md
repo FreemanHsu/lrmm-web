@@ -53,3 +53,6 @@ python3 -B tests/browser/test_quest2_return_submit_live.py \
 
 ## root actual01与已有执行器续跑
 原失败e238c56与397原包保留，三图返程和32实际75已核，NPC格不可通行导致验证器原中心目标失败，零NPC/经济操作，offline240。已启用NAV现成7..12格邻域候选，原双native/碰撞/无门限制不变。可选 --resume-report/--resume-terminal/--resume-proof 各带-sha256，另 --resume-source-commit；必须全部提供，原leaf三文件仍绑定T627成功材料。根审proof状态verified_return_route_without_submission须绑定原材料SHA、完整当前前像/路径/关闭，且旧请求只login/select/move/logout；仅此种No safe bounded gate/entry route、无未知经济结果才允许017续跑。新fresh240与历史terminal240分开。原failed/false/poisoned保留，不能作为新成功；新成功route声明包含明确历史输入绑定，而非声称重走。32专项4.534s通过，真实提交仍待。
+
+## actual02诊断事件假设修正
+冻结a0574a1已真实提交，原失败不重写。生产standalone.py:255只对所列包emit protocol，42/85有实际typed SSE/counters而没有诊断metadata。修复验证器只要求唯一A7诊断与42/85/A7实际计数各+1，并保留精确个人消费/任务/完整receipt三个typed证据。新增15真实原包对应事件测试及计数重复/缺typed反例，33项4.546s通过；原合成fixture错误创建42/85 metadata已纠正。root完整根审另存t615-root-verification-02，不能为补后续验证再次发送任务。
