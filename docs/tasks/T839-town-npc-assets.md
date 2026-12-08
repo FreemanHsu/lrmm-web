@@ -51,3 +51,7 @@ root验收集成后先归档全部var、核manifest与Git补丁等价/实际集�
 ## 明确未验
 
 没有Windows、实服新视觉对照、正常页面临时标记替换、选择/移动/刷新/恢复新验证。root需集成重建缓存并在正常页面核原图与当次kind5资源号；本资源任务不重开NPC业务、经济、随机或全历史研究。Windows实际初相/时序/显示模式仍沿既有欠项保留。
+
+## root有限集成验收
+
+afcb015e集成，root复建全部34原NPC；旧32完整actor与PNG逐字节不变，197项缓存清单全核同。新3资产测试通过。复用既有map111浏览器driver新增显式town057模式，回放T836真实057快照，仅镜头移动：Chrome3项通过，两个原NPC绘制贡献/原图加载、实体编号与坐标保持，root目视两张正常画布，错误/禁止请求0且source stable、浏览器关闭。证据docs/evidence/t839-town-npcs。是新代码离线原快照视觉验收，不是新实服或Windows。整个76文件var已逐项校验并归档var/milestone-archives/t839/t839/var/t839-assets；旧runner失败保留。
