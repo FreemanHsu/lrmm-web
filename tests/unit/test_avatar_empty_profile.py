@@ -105,9 +105,13 @@ class CatalogProfileTests(unittest.TestCase):
              patch.object(supported, 'inventory_entry', return_value={'equipment': {'1': {'item': 9315}, '3': {'item': 9001}}}), \
              patch.object(supported, 'build_avatar', side_effect=build):
             catalog = supported.build(client_root=self.root / 'not-read-client')
-        self.assertEqual(set(calls), {(0, 9315, 9001, 8569), (0, 9315, 9001, 65535), (0, 0, 0, 8569)})
+        expected = {(0, 9315, 9001, color) for color in (65535, 8569, 23017, 22176)} | {
+            (0, 0, 0, color) for color in (8569, 23017, 22176)}
+        self.assertEqual(set(calls), expected)
+        self.assertEqual(len(calls), len(expected))
+        self.assertEqual(set(catalog), {':'.join(map(str, key)) for key in expected})
         self.assertIn('not live state', catalog['0:0:0:8569']['build_basis'])
-        self.assertEqual(len(catalog), 3)
+        self.assertEqual(len(catalog), 7)
         self.assertTrue((self.root / 'out/avatar-assets.js').is_file())
 
 

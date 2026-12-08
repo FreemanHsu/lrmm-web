@@ -14,9 +14,12 @@ from gameplay import inventory_entry
 
 PROJECT = Path(__file__).resolve().parents[1]
 OUT = PROJECT / 'web'
+FIXED_DYE_COLORS = (8569, 23017, 22176)
 
 
-def build(client_root=None):
+def build(client_root=None, output_dir=None):
+    """Build exact supported packs into output_dir (default: the web root)."""
+    output = OUT if output_dir is None else Path(output_dir).expanduser()
     if client_root is None:
         from decode import CLIENT
     else:
@@ -38,15 +41,19 @@ def build(client_root=None):
     player = map_entry(next(b for b in packets(entry) if b[:1] == b'\x66'), 0)['player']
     fixture = json.loads((PROJECT / 'tests/fixtures/gameplay-fixture.json').read_text())
     equipment = inventory_entry(next(b for b in packets(fixture) if b[:1] == b'\x68'))['equipment']
-    folder = OUT / 'appearance'
+    folder = output / 'appearance'
     folder.mkdir(parents=True, exist_ok=True)
     combinations = [(player['type'], equipment['1']['item'], equipment['3']['item'], color,
-                     'reviewed historical packet fixtures')
-                    for color in sorted({65535, player['color']})]
+                     'reviewed historical packet fixtures' if color in (65535, player['color']) else
+                     'reviewed historical packet fixture equipment; fixed dye resource support; not live dye state')
+                    for color in sorted({65535, player['color'], *FIXED_DYE_COLORS})]
     # Conditional resource support only: the chosen creation head is known, but
     # this build does not assert any live or initial Zone equipment snapshot.
-    combinations.append((0, 0, 0, 8569,
-                         'conditional ordinary type0 empty equipment; chosen creation head8569; not live state'))
+    combinations.extend((0, 0, 0, color,
+                         'conditional ordinary type0 empty equipment; chosen creation head8569; not live state'
+                         if color == 8569 else
+                         'conditional ordinary type0 empty equipment; fixed dye resource support; not live state')
+                        for color in sorted(FIXED_DYE_COLORS))
     for character_type, weapon, armor, color, basis in combinations:
         with tempfile.TemporaryDirectory(dir=folder, prefix='.build-') as temporary:
             actor = build_avatar(CLIENT, temporary, character_type, weapon, armor, color)
@@ -54,7 +61,7 @@ def build(client_root=None):
             (Path(temporary) / 'avatar.json').write_text(json.dumps(actor, ensure_ascii=False, indent=2) + '\n')
             shutil.copytree(temporary, folder / actor['key'], dirs_exist_ok=True)
     catalog = collect_catalog(folder)
-    (OUT / 'avatar-assets.js').write_text('window.LRMM_AVATARS=' + json.dumps(catalog, separators=(',', ':')) + ';\n')
+    (output / 'avatar-assets.js').write_text('window.LRMM_AVATARS=' + json.dumps(catalog, separators=(',', ':')) + ';\n')
     return catalog
 
 
@@ -87,4 +94,9 @@ def collect_catalog(folder):
 
 
 if __name__ == '__main__':
-    print(json.dumps({'built_combinations': list(build()), 'basis': 'reviewed historical fixtures and conditional empty type0 creation-head support'}))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--client-root', type=Path)
+    parser.add_argument('--output-dir', type=Path)
+    args = parser.parse_args()
+    print(json.dumps({'built_combinations': list(build(**vars(args))),
+                      'basis': 'reviewed historical fixtures and conditional type0 fixed dye resource support'}))
