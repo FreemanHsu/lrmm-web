@@ -1,22 +1,25 @@
-/* Ordinary 3704 quantity transfer and plain single-item swap. Only server events change the pocket projection. */
+/* Capability-gated ordinary stack transfer and plain single-item swap. Only server events change the pocket projection. */
 (function(root){
 'use strict';
 const FIELDS=['slot','item','count','option','option_level','duration','synergy','synergy_level'];
 const ZERO=['option','option_level','duration','synergy','synergy_level'];
+const TRANSFER_ITEMS=[311,319,875,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391];
+const capability=value=>!!value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===3&&['profile_id','items','max_count'].every(k=>Object.hasOwn(value,k))&&value.profile_id==='ordinary-stack-transfer-v1'&&value.max_count===999&&Array.isArray(value.items)&&value.items.length===TRANSFER_ITEMS.length&&Object.keys(value.items).length===TRANSFER_ITEMS.length&&TRANSFER_ITEMS.every((id,i)=>Object.hasOwn(value.items,i)&&value.items[i]===id);
 const LOCKED=['pending','conflict','unconfirmed'];
 const STATES=['pending','confirmed','rejected','conflict','unconfirmed'];
 const copy=value=>value==null?null:JSON.parse(JSON.stringify(value));
 const slot=value=>Number.isInteger(value)&&value>=0&&value<80;
-const ordinary=(item,index)=>!!item&&slot(index)&&item.slot===index&&Object.keys(item).length===FIELDS.length&&FIELDS.every(k=>Object.hasOwn(item,k))&&item.item===3704&&Number.isInteger(item.count)&&item.count>=1&&item.count<=999&&ZERO.every(k=>item[k]===0);
-const single=(item,index)=>!!item&&slot(index)&&item.slot===index&&Object.keys(item).length===FIELDS.length&&FIELDS.every(k=>Object.hasOwn(item,k))&&Number.isInteger(item.item)&&item.item>0&&item.item<=65535&&item.count===1&&ZERO.every(k=>item[k]===0);
-const sourceAllowed=(item,index)=>ordinary(item,index)||single(item,index);
+const record=(item,index)=>!!item&&typeof item==='object'&&!Array.isArray(item)&&slot(index)&&item.slot===index&&Object.keys(item).length===FIELDS.length&&FIELDS.every(k=>Object.hasOwn(item,k)&&Number.isInteger(item[k]))&&ZERO.every(k=>item[k]===0);
+// Known receipts remain readable even when the current server lacks this capability.
+const ordinary=(item,index)=>record(item,index)&&TRANSFER_ITEMS.includes(item.item)&&item.count>=1&&item.count<=999;
+const single=(item,index)=>record(item,index)&&item.item>0&&item.item<=65535&&item.count===1;
 const swapPair=(a,ai,b,bi)=>single(a,ai)&&single(b,bi)&&a.item!==b.item;
 const itemName=item=>window.GAME_CATALOG?.items?.[item.item]?.name||`物品${item.item}`;
 const modeName=mode=>mode==='swap'?'交换':mode==='split'?'拆分':'合并';
 const same=(a,b)=>a===null||b===null?a===b:FIELDS.every(k=>a?.[k]===b?.[k])&&Object.keys(a||{}).length===Object.keys(b||{}).length;
 class InventoryTransferUI {
  constructor(view){
-  this.v=view;this.$=view.$|| (id=>document.getElementById(id));this.generation=0;this.world=null;this.pocket={};this.operation=null;this.previous=null;this.flight=null;this.uncertain=false;this.note='';this.lastId=0;this.shared={};this.retired=new Set();this.authoritative=false;this.resetChoice();
+  this.v=view;this.$=view.$|| (id=>document.getElementById(id));this.generation=0;this.world=null;this.familyEnabled=false;this.pocket={};this.operation=null;this.previous=null;this.flight=null;this.uncertain=false;this.note='';this.lastId=0;this.shared={};this.retired=new Set();this.authoritative=false;this.resetChoice();
   this.$('inventory-transfer-source').onchange=e=>this.selectSource(e.target.value);
   this.$('inventory-transfer-target').onchange=e=>this.selectTarget(e.target.value);
   this.$('inventory-transfer-count').oninput=e=>this.setQuantity(e.target.value);
@@ -31,7 +34,7 @@ class InventoryTransferUI {
   if(epoch!==this.v.live.epoch)return;
   const previous=this.operation,previousFlight=this.flight,previousAuthority=this.authoritative,sameEpoch=this.epoch===epoch;
   if(!sameEpoch){this.retired.clear();this.authoritative=false}
-  this.generation++;this.epoch=epoch;this.stream=this.v.live.generation;this.world=state.world||null;this.snapshotReady=state.ready!==false;
+  this.generation++;this.epoch=epoch;this.stream=this.v.live.generation;this.world=state.world||null;this.familyEnabled=capability(state.inventory_transfer_capability);this.snapshotReady=state.ready!==false;
   // Snapshot-only history never becomes the current intent or owns its locks.
   this.previous=this.validPrevious(this.world?.inventory_previous)?copy(this.world.inventory_previous):null;
   this.lastId=state.last_event_id??this.lastId;this.pocket=copy(this.world?.inventory?.pocket)||{};this.resetChoice();this.flight=null;this.note='';
@@ -51,7 +54,7 @@ class InventoryTransferUI {
   this.paint();if(this.flight?.outcome)void this.settleFlight(this.flight);
  }
  clear(){
-  this.generation++;this.world=null;this.pocket={};this.previous=null;this.resetChoice();this.note='连接变化，等待权威背包同步；不会自动重发。';this.paint();
+  this.generation++;this.world=null;this.familyEnabled=false;this.pocket={};this.previous=null;this.resetChoice();this.note='连接变化，等待权威背包同步；不会自动重发。';this.paint();
  }
  ready(){return !!this.world&&this.snapshotReady&&this.v.live.ready&&this.epoch===this.v.live.epoch&&this.stream===this.v.live.generation&&this.shared.pets===true&&this.shared.skills===true}
  operationLocked(op){return !!op&&!op.prior_session&&LOCKED.includes(op.status)}
@@ -61,12 +64,15 @@ class InventoryTransferUI {
  }
  locked(){return !!(window.petUI?.busy||window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||window.petHealUI?.busy||window.fireballUI?.busy||(window.monsterStunUI?.busy||window.petStatItemUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy))||this.localBusy())}
  readSlot(value){return typeof value==='number'?slot(value)?value:null:typeof value==='string'&&/^(0|[1-7]?[0-9])$/.test(value)?Number(value):null}
- targetAllowed(index){const item=this.pocket[index]??null;return slot(index)&&index!==this.source&&(swapPair(this.sourceItem,this.source,item,index)||(ordinary(this.sourceItem,this.source)&&(item===null?this.sourceItem.count>1:ordinary(item,index)&&item.count<999)))}
- selectionValid(){return sourceAllowed(this.sourceItem,this.source)&&same(this.sourceItem,this.pocket[this.source]??null)&&this.targetAllowed(this.target)&&same(this.targetItem,this.pocket[this.target]??null)}
+ quantitySource(item,index){return ordinary(item,index)&&(this.familyEnabled||item.item===3704)}
+ quantityTarget(source,sourceSlot,target,targetSlot){return slot(targetSlot)&&sourceSlot!==targetSlot&&this.quantitySource(source,sourceSlot)&&(target===null?source.count>1:this.quantitySource(target,targetSlot)&&source.item===target.item&&target.count<999)}
+ sourceAllowed(item,index){return this.quantitySource(item,index)||single(item,index)}
+ targetAllowed(index){const item=this.pocket[index]??null;return slot(index)&&index!==this.source&&(swapPair(this.sourceItem,this.source,item,index)||this.quantityTarget(this.sourceItem,this.source,item,index))}
+ selectionValid(){return this.sourceAllowed(this.sourceItem,this.source)&&same(this.sourceItem,this.pocket[this.source]??null)&&this.targetAllowed(this.target)&&same(this.targetItem,this.pocket[this.target]??null)}
  selectSource(value){
   this.paint();if(!this.ready()||this.locked())return;
   this.resetChoice();const index=this.readSlot(value),item=this.pocket[index];
-  if(sourceAllowed(item,index)){this.source=index;this.sourceItem=copy(item)}
+  if(this.sourceAllowed(item,index)){this.source=index;this.sourceItem=copy(item)}
   this.note='';this.paint();
  }
  selectTarget(value){
@@ -82,12 +88,12 @@ class InventoryTransferUI {
   if(this.selectionValid()&&/^[1-9][0-9]{0,2}$/.test(this.quantity)){
    const count=Number(this.quantity),s=this.sourceItem,t=this.targetItem;
    const swapping=swapPair(s,this.source,t,this.target);
-   if(swapping?count===1:ordinary(s,this.source)&&count<=s.count&&(t?t.count+count<=999:count<s.count))this.choice={...this.context(),source_slot:this.source,target_slot:this.target,count,expected_source:copy(s),expected_target:copy(t),mode:swapping?'swap':t?'merge':'split'};
+   if(swapping?count===1:this.quantityTarget(s,this.source,t,this.target)&&count<=s.count&&(t?t.count+count<=999:count<s.count))this.choice={...this.context(),source_slot:this.source,target_slot:this.target,count,expected_source:copy(s),expected_target:copy(t),mode:swapping?'swap':t?'merge':'split'};
   }
   this.paint();
  }
  previewTransfer(source,target,expectedSource,expectedTarget,guard){
-  this.paint();if(typeof guard!=='function'||!guard()||!this.ready()||this.locked()||!sourceAllowed(expectedSource,source)||!same(expectedSource,this.pocket[source]??null)||!same(expectedTarget,this.pocket[target]??null))return false;
+  this.paint();if(typeof guard!=='function'||!guard()||!this.ready()||this.locked()||!this.sourceAllowed(expectedSource,source)||!same(expectedSource,this.pocket[source]??null)||!same(expectedTarget,this.pocket[target]??null))return false;
   this.selectSource(source);this.selectTarget(target);
   if(this.source!==source||this.target!==target)return false;
   this.previewGuard=guard;this.paint();return this.previewGuard===guard;
@@ -95,7 +101,7 @@ class InventoryTransferUI {
  choiceValid(c){return !!c&&(!this.previewGuard||this.previewGuard())&&this.current(c)&&this.selectionValid()&&c.source_slot===this.source&&c.target_slot===this.target&&c.count===Number(this.quantity)&&same(c.expected_source,this.sourceItem)&&same(c.expected_target,this.targetItem)}
  cancel(){this.resetChoice();this.note=this.locked()?'已关闭选择；已发送的请求不能撤销，仍等待权威结果。':'已取消选择，未发送转移请求。';this.paint()}
  validOperation(op){
-  return !!op&&op.kind==='transfer'&&typeof op.request_id==='string'&&op.request_id.length>0&&STATES.includes(op.status)&&slot(op.source_slot)&&slot(op.target_slot)&&op.source_slot!==op.target_slot&&Number.isInteger(op.count)&&op.count>=1&&(op.mode==='swap'?op.count===1&&swapPair(op.item,op.source_slot,op.target_item,op.target_slot):ordinary(op.item,op.source_slot)&&(op.mode==='split'?op.target_item===null&&op.count<op.item.count:op.mode==='merge'&&ordinary(op.target_item,op.target_slot)&&op.count<=op.item.count&&op.target_item.count+op.count<=999));
+  return !!op&&op.kind==='transfer'&&typeof op.request_id==='string'&&op.request_id.length>0&&STATES.includes(op.status)&&slot(op.source_slot)&&slot(op.target_slot)&&op.source_slot!==op.target_slot&&Number.isInteger(op.count)&&op.count>=1&&(op.mode==='swap'?op.count===1&&swapPair(op.item,op.source_slot,op.target_item,op.target_slot):ordinary(op.item,op.source_slot)&&(op.mode==='split'?op.target_item===null&&op.count<op.item.count:op.mode==='merge'&&ordinary(op.target_item,op.target_slot)&&op.item.item===op.target_item.item&&op.count<=op.item.count&&op.target_item.count+op.count<=999));
  }
  validPrevious(previous){
   return !!previous&&typeof previous==='object'&&!Array.isArray(previous)&&Object.keys(previous).length===3&&['original_epoch','prior_session','operation'].every(k=>Object.hasOwn(previous,k))&&previous.prior_session===true&&Number.isSafeInteger(this.epoch)&&Number.isSafeInteger(previous.original_epoch)&&previous.original_epoch>=0&&previous.original_epoch<this.epoch&&this.validOperation(previous.operation)&&/^[A-Za-z0-9_-]{1,80}$/.test(previous.operation.request_id)&&['unconfirmed','conflict'].includes(previous.operation.status)&&(previous.operation.epoch===undefined||previous.operation.epoch===previous.original_epoch);
@@ -170,7 +176,7 @@ class InventoryTransferUI {
   if(this.choice&&!this.choiceValid(this.choice))this.choice=null;
   const ready=this.ready(),locked=this.locked(),$=this.$;
   const options=(id,rows,value)=>{const node=$(id);node.replaceChildren(...rows.map(([value,label])=>{const el=document.createElement('option');el.value=String(value);el.textContent=label;return el}));node.value=value===null?'':String(value)};
-  options('inventory-transfer-source',[['','请选择源槽…'],...Object.entries(this.pocket).filter(([index,item])=>sourceAllowed(item,Number(index))).sort((a,b)=>Number(a[0])-Number(b[0])).map(([index,item])=>[index,`槽 ${index} · ${itemName(item)} × ${item.count}`])],this.source);
+  options('inventory-transfer-source',[['','请选择源槽…'],...Object.entries(this.pocket).filter(([index,item])=>this.sourceAllowed(item,Number(index))).sort((a,b)=>Number(a[0])-Number(b[0])).map(([index,item])=>[index,`槽 ${index} · ${itemName(item)} × ${item.count}`])],this.source);
   options('inventory-transfer-target',[['','请选择目标槽…'],...Array.from({length:80},(_,i)=>i).filter(i=>this.source!==null&&this.targetAllowed(i)).map(i=>[i,this.pocket[i]?`槽 ${i} · ${itemName(this.pocket[i])} × ${this.pocket[i].count}`:`槽 ${i} · 空槽`])],this.target);
   $('inventory-transfer-source').disabled=!ready||locked;
   $('inventory-transfer-target').disabled=!ready||locked||this.source===null;
@@ -179,7 +185,7 @@ class InventoryTransferUI {
   $('inventory-transfer-confirm').textContent=this.choice?.mode==='swap'?'确认交换':'确认数量转移';
   $('inventory-transfer-cancel').disabled=this.source===null&&this.target===null&&!this.quantity;
   const c=this.choice,s=this.sourceItem,t=this.targetItem;
-  $('inventory-transfer-preview').textContent=c?.mode==='swap'?`交换槽 ${c.source_slot} 的${itemName(s)}与槽 ${c.target_slot} 的${itemName(t)}，各1件；不使用、不丢弃物品。确认后发送。`:c?`${modeName(c.mode)} ${c.count} 个：源槽 ${c.source_slot} ${s.count} → ${s.count-c.count}；目标槽 ${c.target_slot} ${t?.count||0} → ${(t?.count||0)+c.count}。两槽总数 ${s.count+(t?.count||0)} 不变；确认后发送。`:this.target!==null?`源槽 ${this.source} × ${s.count}；目标槽 ${this.target} × ${t?.count||0}。请输入整数数量 1–${t?Math.min(s.count,999-t.count):s.count-1}。`:'选择普通3704拆分合并，或两个不同种类的单件永久物品交换位置。';
+  $('inventory-transfer-preview').textContent=c?.mode==='swap'?`交换槽 ${c.source_slot} 的${itemName(s)}与槽 ${c.target_slot} 的${itemName(t)}，各1件；不使用、不丢弃物品。确认后发送。`:c?`${modeName(c.mode)} ${c.count} 个：源槽 ${c.source_slot} ${s.count} → ${s.count-c.count}；目标槽 ${c.target_slot} ${t?.count||0} → ${(t?.count||0)+c.count}。两槽总数 ${s.count+(t?.count||0)} 不变；确认后发送。`:this.target!==null?`源槽 ${this.source} × ${s.count}；目标槽 ${this.target} × ${t?.count||0}。请输入整数数量 1–${t?Math.min(s.count,999-t.count):s.count-1}。`:`选择${this.familyEnabled?'已支持的普通堆叠物品':'普通3704'}拆分合并，或两个不同种类的单件永久物品交换位置。`;
   const messages={pending:'转移待确认：等待服务器同步两个槽位；发送后不能撤销。',confirmed:this.operation?.mode==='swap'?'服务器已确认物品交换，两个槽位已同步。':'服务器已确认数量转移，两个槽位已同步。',rejected:'转移未完成；请核对权威背包后重新选择。',conflict:'转移结果冲突，等待权威状态恢复；不会自动重发。',unconfirmed:'转移未完整确认，等待权威状态恢复；不会自动重发。'};
   const op=this.operation,operationText=op?`${op.prior_session?'上次记录：':''}${modeName(op.mode)} ${op.count} 个（源槽 ${op.source_slot} → 目标槽 ${op.target_slot}）。${messages[op.status]}`:'';
   const history=ready&&!op?this.previous?.operation:null;

@@ -7,14 +7,16 @@ class Element {
 }
 const item=(slot,count=10,extra={})=>({slot,item:3704,count,option:0,option_level:0,duration:0,synergy:0,synergy_level:0,...extra});
 const clone=x=>JSON.parse(JSON.stringify(x));
+const TRANSFER_ITEMS=[311,319,875,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391];
+const capability=()=>({profile_id:'ordinary-stack-transfer-v1',items:[...TRANSFER_ITEMS],max_count:999});
 const history=(status='unconfirmed')=>({original_epoch:6,prior_session:true,operation:{kind:'transfer',request_id:'previous-transfer',source_slot:1,target_slot:2,count:1,item:item(1),target_item:null,mode:'split',status}});
-function fixture(pocket={1:item(1),3:item(3,990)}){
+function fixture(pocket={1:item(1),3:item(3,990)},cap){
  const nodes=new Map(),calls=[];let serial=0,refreshes=0,eventId=0;
  const document={getElementById(id){if(!nodes.has(id))nodes.set(id,new Element('div'));return nodes.get(id)},createElement(tag){return new Element(tag)}};
  const win={},ctx=vm.createContext({window:win,document,crypto:{randomUUID:()=>`uuid-${++serial}`}});vm.runInContext(source,ctx);
  const live={ready:true,epoch:7,generation:1,post(path,body){let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});calls.push({path,body,resolve,reject});return promise},refresh(){refreshes++}};
  const w={inventory:{pocket,equipment:{}},player:{hp:100,gold:500},pets_snapshot_complete:true,skills_snapshot_complete:true,pickup_pending:{},inventory_operation:null,skill_operation:null,shop_operation:null};
- const ui=new win.InventoryTransferUI({live});ui.sync({epoch:7,ready:true,world:w});
+ const ui=new win.InventoryTransferUI({live});ui.sync({epoch:7,ready:true,world:w,inventory_transfer_capability:cap});
  const node=id=>nodes.get('inventory-transfer-'+id),event=e=>ui.event({epoch:live.epoch,id:++eventId,...e});
  const choose=(s=1,t=2,q='1')=>{node('source').onchange({target:{value:String(s)}});node('target').onchange({target:{value:String(t)}});node('count').oninput({target:{value:q}})};
  const operation=(status,extra={})=>{event({type:'inventory_operation',operation:{...clone(ui.operation),status,...extra}})};
@@ -315,6 +317,94 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
   const previous={original_epoch:6,prior_session:true,operation:{kind:'transfer',mode:'swap',request_id:'old-swap',source_slot:3,target_slot:4,count:1,item:a,target_item:b,status:'unconfirmed'}};
   f.ui.sync({epoch:7,ready:true,world:{...f.w,inventory_previous:previous}});assert.match(f.node('status').textContent,/上次记录：交换.*此前操作未完整确认/);
   assert.equal(f.ui.operation,null);assert.equal(f.calls.length,0);assert.equal(f.ui.locked(),false);
+ });
+ await check('exact top-level capability opens all thirteen ordinary stack IDs with shared split and merge rules',async()=>{
+  for(const id of TRANSFER_ITEMS){
+   const a=item(1,9,{item:id}),b=item(3,990,{item:id}),f=fixture({1:a,3:b},capability());
+   assert.equal(f.ui.quantitySource(a,1),true);assert.equal(f.ui.quantityTarget(a,1,null,2),true);
+   assert.equal(f.ui.quantityTarget(a,1,b,3),true);f.choose(1,2,'8');assert.equal(f.ui.choice.mode,'split');
+   f.choose(1,3,'9');assert.equal(f.ui.choice.mode,'merge');const before=JSON.stringify(f.w),task=f.ui.confirm();
+   assert.deepEqual(clone(f.calls[0].body),{epoch:7,request_id:'uuid-1',source_slot:1,target_slot:3,count:9,expected_source:a,expected_target:b});
+   assert.equal(JSON.stringify(f.w),before);f.operation('confirmed');f.calls[0].resolve({status:'pending'});await task;
+   assert.equal(f.ui.operation.status,'confirmed');assert.equal(f.calls.length,1);
+  }
+ });
+ await check('missing malformed or nested capability retains only legacy quantity authority',async()=>{
+  const bad=[undefined,null,false,[],{}, {...capability(),extra:0},{...capability(),profile_id:'other'},
+   {...capability(),max_count:'999'},{...capability(),max_count:true},{...capability(),max_count:998},
+   {...capability(),items:[...TRANSFER_ITEMS].reverse()},{...capability(),items:TRANSFER_ITEMS.slice(1)},
+   {...capability(),items:[...TRANSFER_ITEMS,806]},{...capability(),items:TRANSFER_ITEMS.map(id=>String(id))},
+   {...capability(),items:TRANSFER_ITEMS.map(id=>id===319?311:id)},
+   {...capability(),items:Object.assign([...TRANSFER_ITEMS],{extra:1})}];
+  for(const cap of bad){
+   const f=fixture({1:item(1,10,{item:319}),3:item(3,10)},cap);
+   assert.equal(f.ui.quantitySource(f.w.inventory.pocket[1],1),false);f.choose();await f.ui.confirm();assert.equal(f.calls.length,0);
+   f.choose(3,2,'1');assert.equal(f.ui.choice.mode,'split');
+  }
+  const f=fixture({1:item(1,10,{item:319})});f.w.inventory_transfer_capability=capability();
+  f.ui.sync({epoch:7,world:f.w});f.choose();assert.equal(f.ui.choice,null);
+  const cap=capability(),g=fixture({1:item(1,10,{item:319})},cap);cap.items.length=0;
+  assert.equal(g.ui.quantitySource(g.w.inventory.pocket[1],1),true,'snapshot authority is detached from caller mutation');
+ });
+ await check('quantity drag gates reject cross-ID merges full targets and every malformed record field',async()=>{
+  const a=item(1,10,{item:319}),b=item(3,9,{item:319}),f=fixture({1:a,3:b},capability());
+  const bad=[null,[],{...a,extra:0},...['slot','item','count','option','option_level','duration','synergy','synergy_level'].flatMap(k=>{
+   const missing={...a};delete missing[k];return [missing,{...a,[k]:true},{...a,[k]:String(a[k])},{...a,[k]:0.5}];
+  }), ...[0,1000,-1].map(count=>({...a,count})),...[806,201,5910,8115].map(item=>({...a,item})),
+   ...['option','option_level','duration','synergy','synergy_level'].map(k=>({...a,[k]:1}))];
+  for(const record of bad){
+   assert.equal(f.ui.quantitySource(record,1),false,JSON.stringify(record));
+   if(record!==null)assert.equal(f.ui.quantityTarget(a,1,record.slot===1?{...record,slot:3}:record,3),false,JSON.stringify(record));
+  }
+  for(const [source,ss,target,ts]of [[a,1,b,1],[a,true,b,3],[a,1,b,80],[a,1,undefined,3],[a,1,{...b,count:999},3],[{...a,count:1},1,null,2],[a,1,{...b,item:311},3]]){
+   assert.equal(f.ui.quantityTarget(source,ss,target,ts),false);
+  }
+  const g=fixture({1:a,3:{...b,item:311}},capability());g.choose(1,3,'1');assert.equal(g.ui.choice,null);
+  assert.equal(g.ui.previewTransfer(1,3,a,{...b,item:311},()=>true),false);await g.ui.confirm();assert.equal(g.calls.length,0);
+  f.choose(1,3,'10');assert.equal(f.ui.choice.mode,'merge');
+  const h=fixture({1:a,3:{...b,count:989}},capability());h.choose(1,3,'10');assert.equal(h.ui.choice.mode,'merge');h.ui.setQuantity('11');assert.equal(h.ui.choice,null);
+ });
+ await check('capability snapshot changes invalidate both source-only selection and guarded unsent previews',async()=>{
+  for(const sourceOnly of [true,false])for(const cap of [undefined,{...capability(),max_count:1000},capability()]){
+   const a=item(1,10,{item:319}),f=fixture({1:a},capability());
+   if(sourceOnly)f.ui.selectSource(1);else {assert.equal(f.ui.previewTransfer(1,2,a,null,()=>true),true);f.ui.setQuantity('1');assert.ok(f.ui.choice)}
+   f.ui.sync({epoch:7,ready:true,world:f.w,inventory_transfer_capability:cap});
+   assert.equal(f.ui.source,null);assert.equal(f.ui.choice,null);assert.equal(f.ui.previewGuard,null);await f.ui.confirm();assert.equal(f.calls.length,0);
+  }
+  const f=fixture();f.choose();const old=f.ui.choice;f.ui.sync({epoch:7,world:f.w,inventory_transfer_capability:capability()});
+  assert.equal(f.ui.choiceValid(old),false);assert.equal(f.ui.choice,null);
+ });
+ await check('known family history is readable without granting current quantity actions and cross-ID receipts fail closed',async()=>{
+  for(const id of TRANSFER_ITEMS){
+   const previous=history();previous.operation.item.item=id;
+   const f=fixture({1:item(1,10,{item:id})});f.ui.sync({epoch:7,ready:true,world:{...f.w,inventory_previous:previous}});
+   assert.deepEqual(clone(f.ui.previous),previous);assert.equal(f.ui.operation,null);f.choose();
+   assert.equal(!!f.ui.choice,id===3704);assert.equal(f.calls.length,0);
+   const merge={...previous.operation,mode:'merge',target_slot:3,target_item:item(3,1,{item:id})};
+   assert.equal(f.ui.validOperation(merge),true);assert.equal(f.ui.validOperation({...merge,target_item:item(3,1,{item:id===311?319:311})}),false);
+  }
+  const f=fixture({},capability()),previous=history();previous.operation.item.item=8115;
+  f.ui.sync({epoch:7,world:{...f.w,inventory_previous:previous},inventory_transfer_capability:capability()});assert.equal(f.ui.previous,null);
+ });
+ await check('family capability loss preserves pending ownership and authoritative terminals beat late HTTP',async()=>{
+  for(const status of ['confirmed','conflict','unconfirmed'])for(const outcome of ['pending','reject','unknown']){
+   const f=fixture({1:item(1,10,{item:319})},capability());f.choose();const task=f.ui.confirm(),op=clone(f.ui.operation);
+   f.ui.sync({epoch:7,ready:true,world:f.w});assert.equal(f.ui.operation.request_id,op.request_id);assert.equal(f.ui.locked(),true);
+   f.choose();await f.ui.confirm();assert.equal(f.calls.length,1);f.operation(status);
+   if(outcome==='pending')f.calls[0].resolve({status:'pending'});else f.calls[0].reject(outcome==='reject'?rejected():Error('lost'));
+   await task;assert.equal(f.ui.operation.status,status);assert.equal(f.refreshes,0);assert.equal(f.calls.length,1);
+  }
+  const f=fixture({1:item(1,10,{item:319})},capability());f.choose();const task=f.ui.confirm();
+  f.ui.sync({epoch:7,ready:true,world:f.w});f.calls[0].reject(Error('lost'));await task;
+  assert.equal(f.refreshes,1);assert.equal(f.calls.length,1);assert.equal(f.ui.locked(),true);
+ });
+ await check('cross-family ordinary singles retain old swap even without capability and never qualify as quantity targets',async()=>{
+  for(const cap of [undefined,capability()]){
+   const a=item(1,1,{item:311}),b=item(3,1,{item:319}),f=fixture({1:a,3:b},cap);
+   assert.equal(f.ui.quantityTarget(a,1,b,3),false);f.choose(1,3,'1');assert.equal(f.ui.choice.mode,'swap');
+   const task=f.ui.confirm();assert.equal(f.calls[0].body.count,1);f.operation('confirmed');f.calls[0].resolve({status:'pending'});await task;
+   assert.equal(f.ui.operation.mode,'swap');assert.equal(f.ui.operation.status,'confirmed');
+  }
  });
  console.log(`InventoryTransferUI: ${groups} groups passed`);
 })().catch(error=>{console.error(error);process.exitCode=1});
