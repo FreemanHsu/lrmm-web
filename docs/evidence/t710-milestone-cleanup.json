@@ -1,0 +1,22 @@
+{
+  "task": "T710",
+  "original_commit": "07c75e9",
+  "integrated_commit": "d512ec1",
+  "root_acceptance": "ba9962a + t710-default-01 exit0",
+  "binary_patch_exact": true,
+  "stopped": true,
+  "pre_remove_status": "clean including ignored inventory; no unique var",
+  "bundle": "var/milestone-archives/t710/accepted-task-branch.bundle",
+  "bundle_sha256": "ccc4d7384c4e1b6f4013068af15f731c21edc0257fd1b3f53077c8d94c80b483",
+  "bundle_verified": true,
+  "worktree_removed": "/Users/jun/.codex/worktrees/t710/lrmm-web",
+  "branch_removed": "codex/t710-quickbar-ui",
+  "attachment_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client",
+    "active T712",
+    "active T714"
+  ],
+  "limits": "Finite component/codec acceptance; no claim new real gameplay or complete system"
+}

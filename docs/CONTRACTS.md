@@ -650,3 +650,9 @@ T692白名单1/2/3/7、对应原等级24组，root可信当前配置provider以(
 原两页20格/F1–F10/Tab/拖入覆盖/右键清除，技能激活只进目标选择，物品ID每次取当前第一同ID占用槽再核合法；不越过不支持首堆。网页当前没有原单一actor选择模型，首批鼠标/F键均只选择已有技能预览或背包源，再由原面板确认；这是明确有限适配，原F单一角色/宠物直用与宠技仍欠项。QuickbarUI只存{kind,id,caster:0}，version1/20格/按origin+name/type本机隔离，绝不保存请求/目标/前像/身份。每次getContext/getSources取当前ready/epoch/stream；拖载体token换代失效；偏好恢复不恢复操作。4A空完整列表只清角色技能格，非空仅显式level0清相同ID；缺失其它技能/物品耗尽保留禁用，补货可重新解析。
 
 root QuickbarIntegration负责来源与公共选择接口，SelfEvasionUI.select/SkillPanel.selectSelf/GameplayUI.selectInventory保持旧意图归属，所有快捷选择零POST。目标确认/经济结果仍走已有权威操作锁/去重/恢复，不能用DOM事件序列或快捷键绕过守卫。Tab只在游戏画布/body/快捷格作用域翻页，输入/IME/修饰/repeat/已消费与Shift+Tab保留浏览器焦点。
+
+## T709–T714 指定自有出战宠治愈（待接线）
+
+固定角色6lv5→slot0..2存活自有出战宠；`/api/skill/heal-pet`仅{epoch,request_id,expected:{skill:6,level:5,mp,hp,max_hp},target:{slot,generation,resource}}。private98只在当前GameClient构造，协议targetID为主人entity、targetKind为出战槽，HTTP不给身份。当前T713已核70MP/8格/4000ms及关系2目标mask；可信pet_heal_capability为{skill:6,level:5,target:'own_active_pet',mp_cost:70,max_distance:8,cooldown_ms:4000}，不授予未知资源条件。
+
+PetHeal三证分离：仅主人MP绝对值恰好前像−70、当前指定generation宠物HP BD/BC、匹配caster3/slot/owner/skill6的99(1)。共享RX水位及epoch/client/world/zone/owner_context/entry代际，目标移除/替换/死亡先失效，67/新快照不倒填ACK。与原技能共享一pending/ID/冷却/业务锁；unknown/部分结果只权威恢复不重发。UI不公开私有owner_context；绑定epoch/stream/world/map/player.entity_id和目标slot/generation/resource，不能用world.entity_generation代替入图token。原自疗仍独立受原既有规则保护。

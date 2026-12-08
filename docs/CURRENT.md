@@ -6,7 +6,7 @@
 
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测试服虚拟资产已获长期使用授权；不授权现实付费、删除/重置存档、DB/规则/概率/GM修改、无关玩家消息或公共暴露。
 
-当前无网关/游戏/SQL/Chrome会话。最新T704 actual02冻结b075bb0：333实际3次移动、学习强击5000GP/3SP升级/7MP施放、334完整恢复、正常offline335/retry1/closed334。自有85456网关/85448wrapper和转发已停，lease02released；01仅一次移动因脚本send72/recv75预算错误停止，零经济、offline332，失败保留。原包var/transition-packets.ndjson仅追加。下次核端口/PID/源码/fresh状态，不凭历史编号操作；最新不是存档SQL。
+当前无网关/游戏/SQL/Chrome会话。T713唯一只读SELECT已核当前6lv5/70MP/8格及两target mask，19数与T709原表一致，console正常退出、lease released；没有游戏操作。最新T704 actual02冻结b075bb0：333实际3次移动、学习强击5000GP/3SP升级/7MP施放、334完整恢复、正常offline335/retry1/closed334。自有85456网关/85448wrapper和转发已停，lease02released；01仅一次移动因脚本send72/recv75预算错误停止，零经济、offline332，失败保留。原包var/transition-packets.ndjson仅追加。下次核端口/PID/源码/fresh状态，不凭历史编号操作；最新不是存档SQL。
 
 第二自有账号尚缺：本地配置和原bat是同一凭据，原资料仅同教程账号；本地配置路径或普通注册入口已异步询问用户，仍待回复。不猜测其他DB账号归属、不改库建号；只阻塞真实多人验收，其余继续。
 
@@ -30,7 +30,7 @@ slot2 **1707120702** / type0 / serial7716523971272904706；057/[103,106]，Lv15�
 
 ## 验证与本里程碑清理
 
-最近完整默认：冻结5cdfa00，5696 Python/230.297s及全部JS/缓存地图通过，无跳过（t703-default-03）。01发现阶段模块同名失败、02旧49 capture假设失败均保留任务解释和proof；修复后未放宽原尾部不泄露要求。新UI Chrome159合成API/状态02通过，01 fixture游标错误保留；两轮图/报告已归档。上述不能冒充新增实服。
+最近完整默认：冻结ba9962a，5725 Python/224.546s及全部默认JS/缓存地图通过，无跳过（t710-default-01）。此前5cdfa00/5696结果保留t703-default-03。01发现阶段模块同名失败、02旧49 capture假设失败均保留任务解释和proof；修复后未放宽原尾部不泄露要求。新UI Chrome159合成API/状态02通过，01 fixture游标错误保留；两轮图/报告已归档。上述不能冒充新增实服。
 
 T699实际01：7POST全200，零移动/NPC/购买；新RX技能记录45/46原样，47/4A每行无初始化保证末4B、99末2B清零且显式redactions，98私有identity不记录。当前7个driver专项、5共享、4脱敏capture及2公共API专项通过。root独立复解工具tools/verify_self_effect_evidence.py通过，已目视正常I确认/升级反馈与当前地图。仍未声称SQL存档、未决切断或Windows全视觉。
 
@@ -59,9 +59,10 @@ root唯一公共接口、当前配置、实服/Chrome/构建生产缓存、总�
 
 - **T708**：基线1c7431c，原快捷栏绑定/触发/清除/持久化契约已交付停止；独占docs/tasks/T708-shortcut-behavior.md。复用T045已有定位，只查首个可玩入口的未知，不写网络驱动。
 - **T709**：基线1c7431c，目标技能机制契约已交付停止；优先治愈到自有宠物/已支持目标规则，产出最小请求/结果/配置契约，独占docs/tasks/T709-target-skill-contract.md及var/t709-research（如需）。不扫全技能、不实服。
-- **T710**：独立树/Users/jun/.codex/worktrees/t710/lrmm-web，codex/t710-quickbar-ui，基线1c7431c；原07c75e9→d512ec1已集成停止；root正常适配与Chrome06共16项通过，前5轮失败原因保留。所有激活只进入现有选择、不发送请求；待累计默认回归后清理任务树。
-- **T711**：独立树/Users/jun/.codex/worktrees/t711/lrmm-web，codex/t711-owned-pet-heal，基线1c7431c；原3a26255→447725d已集成停止，root19纯专项通过；固定6lv5→自有存活出战宠的11B codec与三证跟踪，尚不是可用功能，待有限交付清理。
+- **T710**：独立树/Users/jun/.codex/worktrees/t710/lrmm-web，codex/t710-quickbar-ui，基线1c7431c；原07c75e9→d512ec1已集成停止；root正常适配与Chrome06共16项通过，前5轮失败原因保留。所有激活只进入现有选择、不发送请求；累计默认回归通过后，树/分支/附件已清理，bundle核验归档。
+- **T711**：独立树/Users/jun/.codex/worktrees/t711/lrmm-web，codex/t711-owned-pet-heal，基线1c7431c；原3a26255→447725d已集成停止，root19纯专项通过；固定6lv5→自有存活出战宠的11B codec与三证跟踪，尚不是可用功能，有限交付与默认回归通过后树/分支/附件已清理；T712从已集成447725d继续。
 - **T712**：独立树/Users/jun/.codex/worktrees/t712/lrmm-web，codex/t712-pet-heal-session，基线447725d；仅pet_heal_session.py/专项/任务记录。PetHealSession继承原共享技能会话，目标代际、不同actor三证、去重/恢复与写前守卫实施中。root独占standalone/client/profile/API/UI接线。
-- **root**：快捷栏正常页面有限离线验收通过，启动累计默认回归；技能/物品预览、第一同ID槽与现有意图一致。下一核治愈当前固定配置/接正常目标流程。全部子agent均无账户/浏览器/SQL/缓存/进程操作权。
+- **T714**：独立树/Users/jun/.codex/worktrees/t714/lrmm-web，codex/t714-pet-heal-ui，基线ba9962a；仅pet-heal-ui.js/专项/任务，固定3出战目标的预览/确认/取消与旧事件隔离，实施中。
+- **root**：快捷栏正常页面有限离线验收和累计默认回归已通过；技能/物品预览、第一同ID槽与现有意图一致。T713当前固定配置及私有sender/profile已准备，3新client+7同族+15旧selfheal+1profile检查通过，尚未接API。T712/T714继续会话/UI，root随后接线及必要实服前件。全部子agent均无账户/浏览器/SQL/缓存/进程操作权。
 
 当前无新增游戏操作，最终角色与资产仍为上方334。新增覆盖队列现为T708快捷操作/T709目标机制；新NPC显示与既有技能罕见边界进入验收欠项，第二账号仍只阻塞多人实际验收。完整目标active。

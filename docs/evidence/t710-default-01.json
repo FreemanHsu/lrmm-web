@@ -1,0 +1,18 @@
+{
+  "source_commit": "ba9962a",
+  "command": "LRMM_PYTHON=.venv/bin/python sh scripts/test.sh",
+  "exit_code": 0,
+  "python_tests": 5725,
+  "python_seconds": 224.546,
+  "python_status": "OK",
+  "default_javascript": "all passed",
+  "cached_maps_and_core_icons": "executed",
+  "skips": [],
+  "log_path": "var/t710-default-01.log",
+  "log_sha256": "cb4f2c6305ac50724ddd7e56f8052908596cb1b4a4bfee933cf2002e55b2abff",
+  "boundaries": [
+    "No new game session or economic verification.",
+    "Intentional mocked failed/refused driver reports are negative unit test output, not actual browser launch failures.",
+    "During run only docs and new fixed SELECT wrapper/evidence were added; tracked production, test and JS/cache baseline stayed ba9962a."
+  ]
+}

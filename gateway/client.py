@@ -5,6 +5,7 @@ from protocol import TABLE,frame,crypt,MAX_FRAME
 from entry import servers,characters
 from settings import account
 from skill_cast import self_heal_request,self_evasion_request,self_effect_request
+from pet_heal_intent import pet_heal_request
 
 PORTS={22005:34005,21286:33286,20167:33167,20168:33168}
 CLOSE_TIMEOUT_SECONDS=2
@@ -403,6 +404,10 @@ class GameClient:
         """Bounded self-only family; current session policy must supply guard."""
         await self._send_self_skill_guarded(entity_id,guard,
             lambda entity,identity:self_effect_request(entity,identity,skill),'Self-effect')
+    async def send_pet_heal_guarded(self,entity_id,slot,guard):
+        """Fixed character skill6 to an owned active slot; private identity stays here."""
+        await self._send_self_skill_guarded(entity_id,guard,
+            lambda entity,identity:pet_heal_request(entity,slot,identity),'Pet-heal')
     async def _send_self_skill_guarded(self,entity_id,guard,encode,label):
         zone,identity=self.zone,self._self_heal_identity
         if self._closed or zone is None or zone is not self._self_heal_zone or identity is None:
