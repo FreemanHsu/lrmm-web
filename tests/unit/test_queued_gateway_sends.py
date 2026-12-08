@@ -141,6 +141,9 @@ class QueuedGatewaySends(unittest.IsolatedAsyncioTestCase):
         h.b.ready = False
         h.b.world.update(map='111', npc_block_centers=[])
         h.b.client.character = {'pets': []}
+        # The fixture installs a synthetic entry directly. Bind its owner
+        # lifecycle to the real Connection before testing the socket lock.
+        h.b.reset_owner_pet_entry()
         h.b.pet_snapshot.finish()
         h.b.seen.update(standalone.REQUIRED)
         h.b.reset_pet_synthesis_entry()
@@ -162,6 +165,7 @@ class QueuedGatewaySends(unittest.IsolatedAsyncioTestCase):
         h.b.ready = False
         h.b.world.update(map='111', npc_block_centers=[])
         h.b.client.character = {'pets': []}
+        h.b.reset_owner_pet_entry()
         h.b.pet_snapshot.finish()
         h.b.seen.update(standalone.REQUIRED)
         h.b.reset_pet_synthesis_entry()

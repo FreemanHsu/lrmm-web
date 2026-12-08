@@ -208,7 +208,7 @@ class PetSynthesisUI {
   const candidate=this.candidate(),c=this.executionChoice,gate=this.executionGate();
   this.$('cost').textContent=candidate?`按等级和当前税计算的合成费用：${candidate.fee} GP · 当前金币：${this.world?.player?.gold??'待同步'} GP。${candidate.affordable?'':'金币不足。'}`:'当前没有可执行的合成费用；查询不消耗宠物或金币。';
   this.$('execute').disabled=!!gate;this.$('confirm').disabled=!!gate||!c;this.$('cancel-execution').disabled=!c||this.executionBusy();
-  this.$('execution-preview').textContent=c?`主宠槽 ${c.main.slot}「${c.main.name||'宠物 #'+c.main.resource}」与副宠槽 ${c.sub.slot}「${c.sub.name||'宠物 #'+c.sub.resource}」。费用 ${c.candidate.fee} GP，当前金币 ${c.candidate.gold} GP。成功后两只原宠被新宠替换；随机失败仍扣费，两宠可能降级、死亡或消失。结果由服务器决定，确认发送后不能撤销。`:'';
+  this.$('execution-preview').textContent=c?`主宠槽 ${c.main.slot}「${c.main.name||'宠物 #'+c.main.resource}」与副宠槽 ${c.sub.slot}「${c.sub.name||'宠物 #'+c.sub.resource}」。费用 ${c.candidate.fee} GP，当前金币 ${c.candidate.gold} GP。本次不使用辅助物品。成功后两只原宠被新宠替换；随机失败仍扣费，两宠可能降级、死亡或消失。结果由服务器决定，确认发送后不能撤销。`:'';
   this.$('execution-status').textContent=[this.operationText(),this.executionNote,candidate&&gate?gate:''].filter(Boolean).join(' ');
  }
  paint(){

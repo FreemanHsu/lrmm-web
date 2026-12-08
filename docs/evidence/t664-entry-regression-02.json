@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "base_commit": "32beb3f6db820be1409096a8f1214847032f2323",
+  "worktree_files": {
+    "gateway/standalone.py": "7c00995793d3cc1a778103a94a7595a7eb8b5069cb7d63df94fec44944a56d1e",
+    "tests/unit/test_pet_entry_session.py": "73d07006f45b3dd9ef7f946fc7b17fb82a7311b47328cb40a6faa34407581a5b",
+    "tests/fixtures/recalled-pets-entry-059.json": "1e7f571cd4ce38e051d0ba897c76519bdb4f05b896b3590922c785a4f06893f6",
+    "tests/unit/test_owner_pet_dispatch.py": "1640a1279e5a46071d0a4108898e28ac760fe4cbc5e8a0e6058f7c4d768987b3",
+    "tests/unit/test_queued_gateway_sends.py": "d40ce5941f520df1e57261d5f951a347539387455761c03d99d446beb638cfb0",
+    "tests/browser/test_core_revive_return_live.py": "31cb01862b7c4a90eede38f6f4c4c3674dc77add719bebe1f9591e704207359b",
+    "tests/unit/test_core_revive_return_live_driver.py": "929eed450ea5204ef3c01ef6a11bc7f00f96ae34fe5fa3ba4cc78015daa64c7e",
+    "web/pet-synthesis-ui.js": "ebc6c8dabedab09a0a4a9643d9bb401c7e4bd59f66c1b52270d534a09b31be80",
+    "scripts/test.sh": "46215a047bac49f43737d9a17362c5fe3a09cb82516bc7d21b766dffdb43cdc0"
+  },
+  "command": "sh scripts/test.sh",
+  "python": "3.14.4",
+  "python_tests": 5439,
+  "python_seconds": 220.891,
+  "exit_code": 0,
+  "javascript_and_generated_map_checks": "passed",
+  "resource_skips": [],
+  "log": "var/t664-entry-default-02.log",
+  "log_sha256": "d75083c7eb25dcf6174663616241af92e45b507a4ab717ed828cf3b00959cf3a",
+  "prior_failed_run": {
+    "log": "var/t664-entry-default-01.log",
+    "sha256": "bf4f113094c690ea177cc9a886df378c8f27081b2bc81c78e94d0162d1ea79ab",
+    "python_tests": 5432,
+    "failures": 2,
+    "errors": 1,
+    "explanation": "Stale manager roster assertion and two synthetic entry fixtures without current owner context; corrected without weakening actual socket/ready invariants; T667 independent review."
+  },
+  "concurrent_changes": "Python inputs fixed during second run; one no-materials UI text clarification before JS phase, separately 36 UI groups passed; docs only otherwise.",
+  "boundaries": "Offline regression, not live entry/query or A0 proof"
+}

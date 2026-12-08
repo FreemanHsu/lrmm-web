@@ -76,15 +76,19 @@ class OwnerPetDispatchTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.b.ready)
         self.assertEqual(self.sent, [b'\x69'])
 
-    async def test_complete_sections_still_require_expected_active_67(self):
-        omitted = self.raw_pets['0:2']
-        for body in self.packets:
-            if body != omitted:
-                await self.b.on_packet(body, 100)
+    async def test_complete_sections_still_require_current_active_motion(self):
+        # Fresh67 owns the roster; manager data may precede a recall. Lose a
+        # motion for an actually enumerated active pet, not an imagined slot.
+        for body in self.packets[:-1]:
+            await self.b.on_packet(body, 100)
+        motion = self.b.latest.pop(3)
+        self.assertIn('0:2', self.b.world['pets'])
+        await self.b.on_packet(self.packets[-1], 100)
         self.assertTrue(self.b.pet_snapshot.complete)
         self.assertFalse(self.b.ready)
         self.assertEqual(self.sent, [])
-        await self.b.on_packet(omitted, 101)
+        self.b.latest[3] = motion
+        await self.b.on_packet(self.packets[-1], 101)
         self.assertTrue(self.b.ready)
         self.assertEqual(self.sent, [b'\x69'])
 
