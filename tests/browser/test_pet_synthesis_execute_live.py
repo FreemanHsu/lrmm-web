@@ -260,7 +260,10 @@ class Run(prior.Run):
     response=adapted(core.baseline.Run.response,POSTS=POSTS)
     view=adapted(route.Run.view,collision=collision)
     pace=adapted(old.Run.pace,navigation=navigation)
-    walk=adapted(old.Run.walk,MAX_MOVES=MAX_MOVES,GATES=GATES,navigation=navigation,collision=collision)
+    navigation_plan=adapted(prior.Run.navigation_plan,navigation=navigation)
+    def walk(self,goal=None):
+        require(goal is not None,'T668 only approaches the current NPC; no map gate')
+        return adapted(old.Run.walk,MAX_MOVES=MAX_MOVES,GATES=GATES,navigation=self.navigation_plan,collision=collision)(self,goal)
     cleanup=adapted(paid.Run.cleanup,offline=offline,transport=paid.transport,GATES=GATES)
     def unresolved(self):return bool(self.budget.counts.get(EXECUTE) and not self.report['execution_verified'])
     def audit(self,s):

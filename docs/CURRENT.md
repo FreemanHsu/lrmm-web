@@ -27,7 +27,7 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测�
 
 ## 活跃任务与下一闭环
 
-T664/T666已验收；T667/T669只读复核停工。T668独立交付1b550a42（共同32beb3f），18专项通过、T669独审通过，root已读代码，待顺序集成及实服；worktree codex/t668-synthesis-execute保留。只新增一次正常UI合成driver/专项/task；root须将其walk接入当前有限native合法且画布可点的端点选择。当前无其他活跃执行者。
+T664/T666已验收；T667/T669只读复核停工。T668独立交付1b550a42（共同32beb3f），18专项通过、T669独审通过，root已读代码，已顺序集成1b550a4→dfdb355，root18专项1.961s通过，真实T666 baseline离线校验通过；worktree codex/t668-synthesis-execute保留。只新增一次正常UI合成driver/专项/task；root已将其walk接入当前有限native合法且画布可点的端点选择。当前无其他活跃执行者。
 
 下一闭环直接复用T666真实passed基线：057当前新66位置→一次9B/C1当前有效查询→正常预览并确认唯一无材料A0（主0的208Lv17sex0、副1的21Lv9sex1，2600GP）→实际91/67/BE/完整A3与技巧核对→生产resync全资产/旧receipt隔离→正常关闭。接受服务器真实成功或随机失败，不挑选结果、不自动重复A0。独立raw捕获路径、前缀长度/SHA与root lease绑定。材料、其它配方、随机另一分支、SQL保存及完整复现范围仍留FEATURES，不以单闭环代替总完成。
 
@@ -38,3 +38,5 @@ T664/T666已验收；T667/T669只读复核停工。T668独立交付1b550a42（�
 导航工具复用原native双路径与当前碰撞，最多8个未遮挡候选、实际画布检查后再派发；最多3次严格已证未派发pointer尝试（无HTTP/pending，epoch/retry/context/motion/75计数/全资产不变）。实际已派发或未知请求绝不重发；正常当前位置来自新66而非历史坐标。仅工具适配，不改服务器规则。
 
 T664本里程碑已核停工、完整binary patch5dde429→2a95a10等价集成、干净且无ignored独有产物/进程CWD，bundle验证归档后工作树/分支/附件移除，evidence/synthesis-core-return-cleanup.json。此前T660/T613/T625已清，证据保留；当前仅main、主集成与待实测T668。每个验收里程碑继续安全清理，不动活跃/未验/用户成果，不推送。
+
+当前将启动T668 actual01，root持唯一实服操作权。运行中先核var/t668-root-lease-01.json、var/t668-synthesis-actual01/report.json及现场PID，不能沿用上方离线状态重复登录。冻结后零源码编辑，基线仅T666实际04；一次A0，真实成功或失败均记录，未知结果不重发。

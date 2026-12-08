@@ -29,3 +29,5 @@ root lease 除既有身份、当前源码/PID/fresh离线、基线SHA外，增�
 提交后停工，root独立验收后集成。没有独有var实服产物；所有必要离线文件随提交。里程碑边界root按持久规则核停工、实际集成/补丁等价、无未保存成果后归档证据并清理任务worktree/临时分支；不等总项目结束，不动main、主集成或用户分支，不推送或改历史。
 
 最终离线验证：`PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests/unit -p test_pet_synthesis_execute_live_driver.py -q`，18项通过，1.902秒。覆盖有效严格意图/原价profile、成功及随机失败双删、每个缺包前缀、原包顺序与SSE时间/revision/代次绑定、A3技巧索引/经验/实际投影、所有非目标资产、快照不能补ACK、一次预算/毒化后不重试、原包前缀、完整new66/67/68/44、真实形状基线的独立语义复核与root lease、mock恢复旧收据隔离、归属变化不关闭、恢复无经济重放及当前66坐标。`--help`、`--print-source-digest`离线通过；未跑全默认回归，未验证真实当前T666有效组合、真实A0随机结果或实际断线恢复。所有synthetic证据只存在测试临时目录，自动清理，无独有var产物。
+
+root顺序集成1b550a4→dfdb355，T669独立审查18项通过；主库18专项1.961s通过，T666真实actual04及root proof/raw已由baseline()完整校验。root把walk绑定接上prior当前navigation_plan，保留MAX_MOVES8/map057，避免复制旧点击逻辑；正常预览已包含无辅助物品。准备冻结后root独占实际一次A0，仍无执行结果声明。
