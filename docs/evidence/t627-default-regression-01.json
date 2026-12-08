@@ -1,0 +1,18 @@
+{
+  "command": "sh scripts/test.sh",
+  "source_commit": "1917a585c0f71c292e223d92a2565d5b1a858f76",
+  "exit_code": 0,
+  "python_tests": 5132,
+  "python_seconds": 186.968,
+  "remaining_default_stages": "all Node UI/session/model tests, core icon source pixels and cached map navigation/native/multimap/calibration completed",
+  "resource_skips": [],
+  "log_path": "var/t627-default-regression-01.log",
+  "log_sha256": "acbad8b6b1595e08147c984ccaf13ee94b7cd8587c5b0bde3e7aea0831922391",
+  "actual_game_server": false,
+  "browser_claim": false,
+  "notes": [
+    "Complete command newly passed; prior failed/segmented reports unchanged",
+    "Printed failed/refused JSON belongs to intentionally tested negative paths; unittest overall OK",
+    "T626 integrated afterward and has separate targeted offline verification"
+  ]
+}

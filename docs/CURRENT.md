@@ -4,7 +4,7 @@
 
 ## 授权与唯一操作权
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。用户已授权全部测试服虚拟资产使用，无须逐笔审批；没有现实付费、删除/重置存档、改DB/服务器规则/GM、影响无关玩家、公开服务授权。
-**当前无网关、无实服会话、无SQL。** 最新normaloffline233/retry1，closed_attempt232，login/manager/zone全部关闭。自有PID84961已停、wrapper11110退出143，var/t625-root-lease-01.json已释放；旧PID82766/79712/75912也已停。下一网关须独立只读取得fresh233/retry0/lastcloseNone，不能复用历史terminal。T625已交付待root集成；T626仅离线准备任务2提交后的只读存档核对，其余agent已停工。
+**当前无网关、无实服会话、无SQL。** 最新normaloffline233/retry1，closed_attempt232，login/manager/zone全部关闭。自有PID84961已停、wrapper11110退出143，var/t625-root-lease-01.json已释放；旧PID82766/79712/75912也已停。下一网关须独立只读取得fresh233/retry0/lastcloseNone，不能复用历史terminal。T625已交付待root集成；T626已交付并集成54b5c76→7daa23f，等待真实任务2提交后的只读存档核对，其余agent已停工。
 
 ## 当前角色与资产
 专用slot2 **1707120702** / type0 / serial7716523971272904706；恢复229新66实际地图023/[184,133]，Lv14、HP56/56、GP1302594、free44/SP9、skill1lv1 allocated4。任务1=2、任务2=1，无装备、无357入袋。槽0/1角色未操作，本批无新SQL。主人原B6累计14700不在新66暴露，不把它当已核保存字段。
@@ -30,8 +30,11 @@ T618、T624已停工，待对应闭环实际验收；T624树 `/Users/jun/.codex/
 ## 每里程碑清理
 仅清理停工、成果已验收集成、binary patch等价/实际集成已核、clean且无独有未归档材料的任务树/临时分支；先归档证据与完整历史bundle。保留main/root/用户分支、活跃及待验成果，不推送或重写历史。
 T606/T599/T605/T609/T610/T612历史已清；本批T616、T617各已核补丁完全等价/无独有文件/bundle验证，清树/分支/附件，见evidence/t616-worktree-cleanup.json、t617-worktree-cleanup.json。
-当前保留T600/T604/T613/T614/T615（357提交或完整视觉/闭环未验）、T618/T624（闭环待验）、T625（待实际验收）、T626（活跃离线SQL模型，base988aef2，独占四个新文件）。T604必要64文件与T614必要60文件已归档，清理时仍实际重核。主当前状态仅root维护，子任务只写各自归属文件。
+当前保留T600/T604/T613/T614/T615（357提交或完整视觉/闭环未验）、T618/T624（闭环待验）、T625（待实际验收）、T626（已集成待实服存档输入）、T627（活跃离线采集闭环，base1917a58，独占三个新文件）。T604必要64文件与T614必要60文件已归档，清理时仍实际重核。主当前状态仅root维护，子任务只写各自归属文件。
 
 ## T625 actual01与下一步
 冻结75f3771，初始manager拒绝一次后232正常入023/[184,133]，新地面为空，唯一login/select/logout，无移动/战斗/拾取/恢复。正常233；33原包和完整非目标资产根核通过，evidence/t625-root-verification-01.json，tools/review_leaf_pickup_absence.py。17拾取专项2.237s、29提交专项4.045s通过。缺物品分支已实服验证，拾取成功/保存未验，不把partial改passed。
 下一批T627在明确新基线233上复用T616召唤及T618宠物采集：只召唤现存活宠0，等待真实HP恢复到健康门槛后最多一次197战斗，真实自然357立即在同次运行中收回/恢复/拾取；不再把掉落留到另一次审查后。若有限等待无实际回血、无掉落或健康不足正常partial，禁止伪造HP或结果。T626继续离线准备未来T615提交后固定8SELECT核对。
+
+## 当前完整默认回归
+冻结1917a58，sh scripts/test.sh 整体exit0：5132 Python测试186.968s及所有后续Node/图标像素/缓存地图阶段通过，资源skip0，evidence/t627-default-regression-01.json。此前失败与分段报告原样保留。本次完整默认不包含稍后集成T626；T626 root独立11专项1.208s通过，仍非真实SQL。T626严格固定8SELECT、任务2真实消费/恢复收据与rootproof绑定、动态最终资产、空装备，switch10仅观察，不开放额外SQL。
