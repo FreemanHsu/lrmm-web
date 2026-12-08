@@ -1,0 +1,19 @@
+{
+  "attempt01": {
+    "status": "failed_discovery",
+    "exit_code": 1,
+    "reason": "T671 unit/browser module basename collision; unit renamed without assertion changes",
+    "log": "var/t675-default-01.log",
+    "log_sha256": "7519f48ac3649480eb31d36ec9fbc2d589af7798cd22ab846a5cccd92729b1dc"
+  },
+  "attempt02": {
+    "status": "failed_one_legacy_assertion",
+    "exit_code": 1,
+    "python_tests": 5488,
+    "python_seconds": 209.004,
+    "failure": "test_revival_does_not_expand_summon_equipment_or_living_profile retained HP>0 assumption removed by T675 original-source proof",
+    "javascript": "not reached because unittest exit1",
+    "log": "var/t675-default-02.log",
+    "log_sha256": "f151beecec77a532d81b6ee456a4651e9fab2b2e39dea31d33c3cffb8428ef2f"
+  }
+}

@@ -50,3 +50,5 @@ root随后提供真实T670 actual01，本任务只读主库原归档，不复制
 ## root 实际验收
 
 原6e8abf6→4e724d7顺序集成，root8专项0.652s通过；T672独立8专项0.628s通过并只读复核实际输入/所有SQL边界。冻结4e724d7/c1d97d06a2265ad367f19bc63416bb40d850c702fee785127abb9b3a84ec182b，源85文件；网关与四转发端口停止后，root唯一console六固定SELECT全部完成、正常退出、零重试。重新核数字frames、metadata、每字段comparison、所有输入和源SHA及registry守卫，12槽金币2825212/六宠选定映射完整一致。evidence/t671-synthesis-save-01.json及t671-root-verification-01.json；lease released，offline313不变。技巧SQL恒false，其余未验证边界保留。下一玩法不依赖重复SQL；下一资产变化后按实际目标选择必要核对。
+
+全默认T675-01在unittest discovery阶段发现unit/browser同名test_synthesis_result_save冲突，原报告/SQL不受影响。root将unit文件独立命名test_synthesis_result_save_driver.py，并同步driver源清单；保留原8项全部断言，无修改期望。单项成功不代表完整发现成功，原默认01退出1日志保留。

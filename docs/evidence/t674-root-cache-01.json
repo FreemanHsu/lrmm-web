@@ -1,0 +1,39 @@
+{
+  "status": "verified_original_synthesis_npc_art_cache",
+  "original_commit": "6e8a84b2f3e42de85b01fcedad2795c196c54397",
+  "integrated_commit": "1aac1a3",
+  "resources": [
+    18,
+    19
+  ],
+  "npc_count": 13,
+  "output_sha256": {
+    "npc-assets.json": "cf14de10e8c4758c2f6813df0de20e5e7f82c720504bbfe2b50f3c7ee2bed9c7",
+    "npc-assets.js": "5b2e66d5df285d5f224b589252f4dcd3e1cbcdbb9b37d46109d1efa802911ac6",
+    "npc-assets-validation.json": "06c5b0d299618157a0cf1542bd9241a0533dc13691d79d677fbe047ba62119d2",
+    "npc/210.png": "bd459de3f6e35a8eced2620b85369c89c13dafada50d006560dc73b3c49f841d",
+    "npc/28.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "npc/17.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "npc/16.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "npc/39.png": "bd459de3f6e35a8eced2620b85369c89c13dafada50d006560dc73b3c49f841d",
+    "npc/267.png": "4165eac1d7727d638959a3832ff3c7670cc22a2d257576a72b9201467a227e6e",
+    "npc/251.png": "4c8434cbae3602b93e0c04c77c2311db155e1294f836388694d2a37bd8ef602d",
+    "npc/18.png": "b0c559bb3781b08be8c6fa51c8659b4e0591097f2c0ad923db5499d8c1f6392c",
+    "npc/19.png": "17537d79e1464bac013e266993ead82638333e572f641c135bde3f39303337c9",
+    "npc/383.png": "ce754eb0d9924dd135d4071b95ff48c1de242f1fc1985916fdd3d8fdfe154ab1",
+    "npc/223.png": "bd459de3f6e35a8eced2620b85369c89c13dafada50d006560dc73b3c49f841d",
+    "npc/90.png": "da030f58f49aaae4f9763c507a0942de26a1f3e43760be7319fa0544da9ad10f",
+    "npc/84.png": "de251d34ebac04628b08996dd89f7114f69d4dd0a67ab6e3c456dfaff549a9d0"
+  },
+  "private_archive": "var/milestone-archives/t674/delivery",
+  "archive_files_verified": 36,
+  "archive_manifest_sha256": "2274e2c3caeb5a15f363333f1dc85e99e7f5f0437897d65a8276bf551778533a",
+  "asset_tests": {
+    "count": 38,
+    "seconds": 2.619,
+    "passed": true,
+    "skips": 0,
+    "log_sha256": "f17e18c703fff143ab8472de13d25a04166b8488ace383710fbdcd0fd31e041c"
+  },
+  "scope": "Original resource mapping/pixels and root cached bytes only; no service permission or live visual claim. Remaining current-map display/movement/recovery tracked by T676."
+}

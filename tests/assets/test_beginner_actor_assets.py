@@ -44,7 +44,7 @@ class BeginnerActorAssetsTests(unittest.TestCase):
                 if key.endswith('visible_entities'):
                     observed.update(e['resource'] for e in entities if e['kind'] == 4)
         self.assertEqual(observed, set(builder.BEGINNER_ACTORS))
-        self.assertEqual(set(self.packs), {str(r) for r in observed | set(builder.LEGACY_ACTORS) | set(builder.QUEST_ROUTE_ACTORS) | set(builder.QUEST2_ROUTE_ACTORS) | set(builder.MAP023_ACTORS) | set(builder.SYNTHESIS_PARTNER_ACTORS)})
+        self.assertEqual(set(self.packs), {str(r) for r in observed | set(builder.LEGACY_ACTORS) | set(builder.QUEST_ROUTE_ACTORS) | set(builder.QUEST2_ROUTE_ACTORS) | set(builder.MAP023_ACTORS) | set(builder.SYNTHESIS_PARTNER_ACTORS) | set(builder.SYNTHESIS_RESULT_ACTORS)})
         self.assertNotIn('383', self.packs)
         for rid, sprite in zip(builder.BEGINNER_ACTORS, range(1, 9)):
             self.assertEqual(self.packs[str(rid)]['source'], f'mh{sprite:03d}')
@@ -58,7 +58,7 @@ class BeginnerActorAssetsTests(unittest.TestCase):
         partners = {r[k] for r in recipes for k in ('main','sub')} - existing
         self.assertEqual(builder.SYNTHESIS_PARTNER_ACTORS, (21,29,77,101,195,213,249,258,272))
         self.assertEqual(set(builder.SYNTHESIS_PARTNER_ACTORS), partners)
-        self.assertEqual(len(builder.DEFAULT_ACTORS), 32)
+        self.assertEqual(len(builder.DEFAULT_ACTORS), 33)
         for key, name in evidence['actors'].items():
             self.assertEqual(self.packs[key]['source'], name)
             self.assertEqual(self.report['actor_coverage'][key], evidence['actor_coverage'][key])
@@ -75,6 +75,24 @@ class BeginnerActorAssetsTests(unittest.TestCase):
         target = Path(self.temp.name)/'changed-partner'
         with patch.object(Path, 'read_bytes', changed), self.assertRaises(ValueError):
             builder.build([21], target)
+        self.assertFalse(target.exists())
+
+    def test_actual_generated_pet_selection_and_pinned_original_source(self):
+        fixture = json.loads((PROJECT/'tests/fixtures/synthesis-269-success.json').read_text())
+        raw = bytes.fromhex(fixture['result_packets'][2])
+        self.assertEqual(raw[0], 0x67)
+        self.assertEqual(int.from_bytes(raw[3:5], 'little'), 269)
+        self.assertEqual(builder.SYNTHESIS_RESULT_ACTORS, (269,))
+        self.assertEqual(self.packs['269']['source'], 'mh137')
+        self.assertEqual(self.report['synthesis_result_selection_sources'], {'269': builder.SYNTHESIS_RESULT_SOURCE})
+        self.assertEqual(next(r for r in builder.rows('monster') if r[0]=='269')[:3], ['269','马尔伊诺','137'])
+        self.assertEqual(len(self.packs['269']['clips']), 48)
+        read = Path.read_bytes
+        def changed(path):
+            return read(path) + (b'changed' if path == builder.ROOT/'sprite/mh137.ina' else b'')
+        target = Path(self.temp.name)/'changed-result'
+        with patch.object(Path, 'read_bytes', changed), self.assertRaises(ValueError):
+            builder.build([269], target)
         self.assertFalse(target.exists())
 
     def test_every_original_pixel_anchor_mirror_and_clip_reference(self):

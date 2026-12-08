@@ -52,7 +52,11 @@ SYNTHESIS_PARTNER_VERIFIED={
  258: (101,'7985e66792471da3dd8ebf77896d7cc7c13a1c8f8a285c8226bb494d58f4a43a','17c428333b977cff3cf02b344f20389c0d1b271e2c24f8ac293b752b0acfe0ea'),
  272: (219,'ef91368c58ddf58c9afa92bbdf33387eefe1783f3bcd4405139955dc8f5ca8da','583ce938d1c31ba7a6c6d369bc50a341d4e9c69946bfcfa83eddb9c2ab40f2b0'),
 }
-DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS+MAP023_ACTORS+SYNTHESIS_PARTNER_ACTORS
+# T668 actual unique synthesis output, preserved by T670/T671 reentry/save.
+SYNTHESIS_RESULT_ACTORS=(269,)
+SYNTHESIS_RESULT_SOURCE='tests/fixtures/synthesis-269-success.json (actual T668 new67; display/movement acceptance separate)'
+SYNTHESIS_RESULT_VERIFIED={269:(137,'a20c196f992cefcef274fb7fdfcc1e8f7218087a363c8de43e13528957e52b98','9ea0718af2424d6e1f4275625ddffeada6494e0f2bddef2a46b908435e04da1a')}
+DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS+MAP023_ACTORS+SYNTHESIS_PARTNER_ACTORS+SYNTHESIS_RESULT_ACTORS
 
 
 def rows(name):
@@ -79,7 +83,7 @@ def positive_id(value):
 
 def load_actor(resource,meta):
  name=f"mh{meta['sprite']:03d}"
- verified=QUEST_ROUTE_VERIFIED | MAP023_VERIFIED | SYNTHESIS_PARTNER_VERIFIED
+ verified=QUEST_ROUTE_VERIFIED | MAP023_VERIFIED | SYNTHESIS_PARTNER_VERIFIED | SYNTHESIS_RESULT_VERIFIED
  if resource in verified:
   sprite,ina_sha,an_sha=verified[resource]
   if meta['sprite']!=sprite or sha256(ROOT/'script/monster.sct')!=QUEST_MONSTER_SCT_SHA256:
@@ -190,6 +194,8 @@ def build(actors=None,output_dir=None):
   report['map023_selection_sources']={str(r):MAP023_SOURCE for r in selected if r in MAP023_ACTORS}
  if any(r in SYNTHESIS_PARTNER_ACTORS for r in selected):
   report['synthesis_partner_selection_sources']={str(r):SYNTHESIS_PARTNER_SOURCE for r in selected if r in SYNTHESIS_PARTNER_ACTORS}
+ if any(r in SYNTHESIS_RESULT_ACTORS for r in selected):
+  report['synthesis_result_selection_sources']={str(r):SYNTHESIS_RESULT_SOURCE for r in selected if r in SYNTHESIS_RESULT_ACTORS}
  (out/'gameplay-assets-validation.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
  print(f'Exported {len(packs)} actors; validation: {out / "gameplay-assets-validation.json"}')
  return report

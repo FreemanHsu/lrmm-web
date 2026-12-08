@@ -33,7 +33,7 @@ IMPORTED=tuple(sorted({str(Path(m.__file__).resolve().relative_to(ROOT)) for m i
     and any(Path(m.__file__).resolve().is_relative_to(ROOT/p) for p in ('tools','gateway','tests/browser'))}))
 SOURCE_NAMES=tuple(sorted(set(driver.SOURCE_NAMES)|set(IMPORTED)|set(PINS)|{
     'tests/browser/test_synthesis_result_save.py','tools/synthesis_result_save_model.py',
-    'tests/unit/test_synthesis_result_save.py','docs/tasks/T671-synthesis-result-save.md'}))
+    'tests/unit/test_synthesis_result_save_driver.py','docs/tasks/T671-synthesis-result-save.md'}))
 LIMITS=[
     'Dedicated owner1/slot2/type0/1707120702/serial7716523971272904706 only; identity before/after.',
     'Six fixed SELECTs; hero gold, all12 item slots and six pets0/2/3/4/5/6; overflow rows cause refusal.',
