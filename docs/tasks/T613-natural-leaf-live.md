@@ -4,7 +4,7 @@
 
 交付单元：实际T612通行/恢复已根审 → slot2正常登录当前023 → 当前完整197实体（不按出生框过滤）→ 有限普通攻击/服务端正伤害与死亡 → 自然70（记录混合核心与其它普通物品，不拾取）→ 本次归因普通357 → 正常拾取UI触发一次自有恢复/重选 → 唯一81及85+本人87、完整数量槽位核对 → 正常下线。任务2保持进行中，不提交任务。
 
-一次最多1只197、20秒战斗、40次移动含stop、600秒会话预留30秒关闭；半血/死亡、代次变化、未知资产、未知拾取结果停止。初始无当前197时，只从当前023完整collision的原metadata layer4真实可通行格中选最多3个搜索goal，每goal最多8段；不等待全图NPC、不造墙、不跨metadata>=100门。移动使用当前collision/两条原native路径和实际75，模拟只提供规划参考。对已见197最多8段无门接近，攻击前同样核实际reported与paced reference的两条原native路径，最多25格。无成长加点、HP药水、宠物召唤或核心拾取POST。
+一次最多攻击1只197、20秒战斗、40次移动含stop、600秒会话预留30秒关闭；半血/死亡、攻击后的代次变化、未知资产、未知拾取结果停止。攻击前搜寻/接近共最多24段、3个当前(epoch,key,generation)候选；无当前197时可从当前023完整collision原metadata layer4真实可通行格中取最多3个搜索goal。丢失的实体只留下最后真实cell作为导航goal，旧身份不能攻击；重新出现须选当前代次并计入候选预算。不等待全图NPC、不造墙、不跨metadata>=100门。移动使用当前collision/两条原native路径和实际75，模拟只提供规划参考。攻击前同样核实际reported与paced reference的两条原native路径，最多25格。无成长加点、HP药水、宠物召唤或核心拾取POST。
 
 70未携带owner/monster id。driver只接受本次唯一目标的主人正伤害和唯一死亡之后2秒/2格内的新357、无其它可见死亡或目标外来正伤害、无旧drop id复用。证据标记为观测事件关联，不宣称协议owner标签证明；有歧义即partial。跨自有恢复必须重新看到同id/kind/item/count/cell的当前新generation，旧代次不复用。自然随机未得357、有限搜寻/攻击不足均partial，保留真实样本，不构造概率分母或无限重试。旧拾取结果不明仅已有生产恢复/关闭，不再次pickup。
 
@@ -67,3 +67,26 @@ actual01没有留出213完整close快照，新认证门禁会拒绝把其历史�
 专项使用Git不可变归档2b2b2fba646e80e5819d448bb4a4c31152a8e944中的实际report/close/proof及合成认证反例，未再次实服操作。没有扩大为通用登录重构，也没有放宽任何战斗/经济结果、source冻结或未知资产门禁。
 
 本轮31专项全部通过（2.759秒），包括actual01原collision重放、有限接近、两处认证边界的0→1与缺失close/Zone业务/第二额外重连反例、早期只读SSE事件收集、部分报告续跑资产及源绑定。`--help`、动态digest、静态未定义名称检查及diff whitespace检查通过。未访问实服、Chrome、HTTP、SSH或SQL。
+
+
+## actual02 后有限视野重选
+
+实际02冻结bc48f09，报告保持normal partial：初始217 manager0完整close→218 manager1选角，023[208,66]；3实际75到[196,67]、[184,72]、[175,84]，绕山壁时原197 key4:166/gen7/[205,77]离开视野，零attack/pickup。唯一恢复219完整原218关闭、66/68/43及六宠保持，正常offline220/retry2。root独立证明`t613-root-verification-02.json`为`verified_partial_approach_recovery`，不声称已战斗或掉落成功。
+
+本次仅修改攻击前搜寻：`approach_enemy()`统一至多3个当前候选和24段导航，所有段仍计入40move全局上限。丢失后记录`precombat_search.lost`和最后真实cell、清除攻击binding；没有其它当前197时沿该cell正常导航，抵达仍未见才按真实layer4继续有限搜寻。有新当前197则重新校验完整实体/HP/代次并计入候选。仅当前实体通过双native无门proof才能返回给唯一fight。发出attack后的原身份、代次、20秒和半血检查原样保留，不允许战斗途中换目标。
+
+latest normal partial采用最小三文件+SHA与源参数，原T612 route三份仍保留校验；不再要求重复提供failed01六文件：
+
+```sh
+--partial-report docs/evidence/t613-natural-leaf-actual02/report.json \
+--partial-report-sha256 ACTUAL02_REPORT_SHA \
+--partial-terminal docs/evidence/t613-offline-final-state-02.json \
+--partial-terminal-sha256 ACTUAL02_TERMINAL_SHA \
+--partial-proof docs/evidence/t613-root-verification-02.json \
+--partial-proof-sha256 ACTUAL02_ROOT_PROOF_SHA \
+--partial-source-commit bc48f09adc8f5cd16682475c8f6295df1d6e0860
+```
+
+以上追加到原root source/digest/PID/lease与T612 route参数，`--before-epoch`及lease offline SHA取最新partial terminal（当前220）。正常partial与旧`--continuation-*`六文件模式互斥；failed01支持仍保留。新preflight要求独立root report/terminal/source绑定、normal partial且无错误/poison/战斗/拾取、真实moves计数、完整前后资产和恢复/normalclose链，以及与原T612完全一致的继承route绑定。最新完整`before_normal_close`产生前像与原reported path，当前为[175,84]；不重走T612或改写旧报告。旧缓存/旧source依原冻结proof承接，当前source/digest继续动态冻结。
+
+本轮36专项全部通过（4.385秒）：包括aa1be378104459f5632ec57307afc93fd628fcb4不可变actual02失去视野后仅导航重放、重选新generation而旧generation禁止攻击、3候选/24段与发出attack后禁止重选、normal partial三文件绑定及其资产/经济/错误反例、220最新preflight与双模式互斥。原认证和85/87等专项保持通过；help/静态未定义名称/diff检查通过。仅离线工作，未访问实服、Chrome、HTTP、SSH或SQL。

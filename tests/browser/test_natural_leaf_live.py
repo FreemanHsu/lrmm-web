@@ -423,7 +423,7 @@ class Run:
         self.cross_pending=False;self.recover_pending=False;self.economic_pending=False;self.attack_deadline=None
         self.pocket=deepcopy(reference['inventory']['pocket']);self.seen_events=set()
         self.report=dict(input_bindings={name:dict(sha256=getattr(a,name+'_sha256')) for name in input_names(a)},
-            route_source_commit=a.route_source_commit,tool='T613',status='running',actual_game_server=True,real_browser=True,synthetic_events=False,
+            route_source_commit=a.route_source_commit,partial_source_commit=getattr(a,'partial_source_commit',None),tool='T613',status='running',actual_game_server=True,real_browser=True,synthetic_events=False,
             source_commit=a.source_commit,source_digest=digest(source),source_sha256=source,
             loaded_gateway_commit_attested=a.loaded_gateway_commit,gateway_pid_attested=a.gateway_pid,
             root_lease_sha256=a.root_lease_sha256,offline_state_sha256=a.offline_state_sha256,
@@ -431,6 +431,7 @@ class Run:
             fights=[],pickups=[],ended_offline=False,normal_close_verified=False,root_action_required=False,
             full_quest_loop=False,raw_packet_review_required=True,
             limits=['At most 40 movement packets including stop, one attack, 20 seconds, 600 seconds total.',
+                'Before attack: at most 3 actual candidates and 24 navigation segments; lost identity is navigation-only.',
                 'Only current resource197 and attributed natural357; partial is not collection success.',
                 'One resync only; recovered selection is new; no replay or fresh68 repair of old receipt.',
                 'At most one extra manager0-to-manager1 authentication attempt across initial login and owned resync; exact closes required.',
@@ -810,22 +811,60 @@ class Run:
             except AssertionError:continue
         return sorted(result,key=lambda v:sum(abs(v['entity']['cell'][i]-s['latest'][0]['target'][i]) for i in (0,1)))
 
-    def approach_enemy(self,binding):
-        for _ in range(8):
+    def approach_enemy(self,binding=None):
+        """Before the sole attack only: bounded current candidates and navigation.
+        A lost entity supplies a last observed navigation cell, never an attack
+        identity. Every return value has just passed current-generation checks.
+        """
+        require(not self.budget.counts.get(ATTACK) and not self.report['fights'],
+            'Precombat search cannot replace a dispatched attack target')
+        search=dict(candidate_limit=3,segment_limit=24,candidates=[],lost=[],navigation=[],segments=0)
+        self.report['precombat_search']=search;seen=set();last_goal=None;goals=None;goal_index=0
+        if binding is not None:
+            binding=deepcopy(binding);seen.add((binding['epoch'],binding['entity']['key'],binding['entry_generation']))
+            search['candidates'].append(deepcopy(binding));last_goal=deepcopy(binding['entity']['cell'])
+        while True:
             s=self.inspect(self.state())
             if not healthy(s):raise Partial('half_health_or_death')
-            try:current=target(s,binding['entity']['key'],(),binding)
-            except AssertionError:raise Partial('target_identity_or_generation_changed')
-            cell=current['entity']['cell']
-            if max(abs(cell[i]-s['latest'][0]['target'][i]) for i in (0,1))<=12:
-                try:attack_paths(s,cell)
-                except (AssertionError,subprocess.SubprocessError) as error:
-                    self.report.setdefault('approach_obstacles',[]).append(dict(epoch=s['epoch'],
-                        target=deepcopy(current),motion=deepcopy(s['latest'][0]),error=safe_error(error)))
-                    self.save()
-                else:return
-            self.walk(cell)
-        raise Partial('target_approach_exceeded_eight_segments')
+            current=None
+            if binding is not None:
+                try:current=target(s,binding['entity']['key'],(),binding)
+                except AssertionError:
+                    search['lost'].append(dict(binding=deepcopy(binding),last_actual_cell=deepcopy(last_goal),
+                        observed_epoch=s['epoch'],last_event_id=s['last_event_id'],navigation_only=True))
+                    binding=None;self.save()
+            if binding is None:
+                candidates=[v for v in self.candidates(s) if (v['epoch'],v['entity']['key'],v['entry_generation']) not in seen]
+                if candidates:
+                    if len(seen)>=3:raise Partial('three_precombat_candidates_exhausted')
+                    current=binding=candidates[0]
+                    seen.add((binding['epoch'],binding['entity']['key'],binding['entry_generation']))
+                    search['candidates'].append(deepcopy(binding));self.save()
+                elif len(seen)>=3:raise Partial('three_precombat_candidates_exhausted')
+            if current is not None:
+                last_goal=deepcopy(current['entity']['cell'])
+                if max(abs(last_goal[i]-s['latest'][0]['target'][i]) for i in (0,1))<=12:
+                    try:attack_paths(s,last_goal)
+                    except (AssertionError,subprocess.SubprocessError) as error:
+                        self.report.setdefault('approach_obstacles',[]).append(dict(epoch=s['epoch'],
+                            target=deepcopy(current),motion=deepcopy(s['latest'][0]),error=safe_error(error)))
+                        self.save()
+                    else:
+                        search['selected_current_target']=deepcopy(current);self.save();return current
+            goal=deepcopy(last_goal);basis='current197_cell' if current is not None else 'last_observed197_cell_navigation_only'
+            if goal is not None and current is None and max(abs(goal[i]-s['latest'][0]['target'][i]) for i in (0,1))<=1:
+                goal=last_goal=None
+            if goal is None:
+                if goals is None:
+                    goals=layer4_goals(s);self.report['search_goals_from_actual_layer4']=deepcopy(goals)
+                while goal_index<len(goals) and max(abs(goals[goal_index][i]-s['latest'][0]['target'][i]) for i in (0,1))<=1:
+                    goal_index+=1
+                if goal_index>=len(goals):raise Partial('no_current197_in_finite_search')
+                goal=goals[goal_index];basis='actual_layer4_navigation_only'
+            if search['segments']>=24:raise Partial('precombat_search_exceeded_twentyfour_segments')
+            search['navigation'].append(dict(goal=deepcopy(goal),basis=basis,epoch=s['epoch'],
+                last_event_id=s['last_event_id'],segment=search['segments']+1));self.save()
+            self.walk(goal);search['segments']+=1;self.save()
 
     def fight(self,enemy):
         s=self.inspect(self.state())
@@ -982,21 +1021,7 @@ class Run:
         s=self.wait(lambda v:v['ready'],timeout=45);self.entry(s,initial=True)
         reason=None
         try:
-            candidates=self.candidates(s)
-            if not candidates:
-                goals=layer4_goals(s);self.report['search_goals_from_actual_layer4']=goals;self.save()
-                for goal in goals:
-                    for _ in range(8):
-                        s=self.inspect(self.state())
-                        if not healthy(s):raise Partial('half_health_or_death')
-                        candidates=self.candidates(s)
-                        if candidates:break
-                        if max(abs(s['latest'][0]['target'][i]-goal[i]) for i in (0,1))<=1:break
-                        self.walk(goal)
-                    if candidates:break
-            if not candidates:raise Partial('no_current197_in_finite_search')
-            chosen=candidates[0]
-            self.approach_enemy(chosen)
+            chosen=self.approach_enemy()
             self.fight(chosen)
             # Bounded receive-only tail captures natural70/B6/BE following death;
             # this does not request another fight or wait for random success.
@@ -1077,13 +1102,17 @@ def route_reference(report,terminal,proof,*,report_sha,terminal_sha,source_commi
     return {k:deepcopy(w[k]) for k in FIELDS},saved_path(state)
 
 
+PARTIAL_INPUTS=('partial_report','partial_terminal','partial_proof')
+
+
 CONTINUATION_INPUTS=('continuation_report','continuation_before_close','continuation_terminal',
     'continuation_root_close','continuation_proof','continuation_lifecycle')
 
 
 def input_names(a):
     extra=CONTINUATION_INPUTS if getattr(a,'continuation_report',None) else ()
-    return ('route_report','route_terminal','route_proof',*extra)
+    latest=PARTIAL_INPUTS if getattr(a,'partial_report',None) else ()
+    return ('route_report','route_terminal','route_proof',*extra,*latest)
 
 
 def continuation_reference(a,route_reference_world):
@@ -1141,6 +1170,58 @@ def continuation_reference(a,route_reference_world):
     return {k:deepcopy(before['world'][k]) for k in FIELDS},saved_path(before),terminal
 
 
+def normal_partial_reference(a,route_world):
+    """Latest root-verified normal precombat partial, separate from route proof."""
+    r,t,p=(read(Path(getattr(a,k)).resolve()) for k in PARTIAL_INPUTS)
+    require(p.get('status')=='verified_partial_approach_recovery'
+        and p.get('report_sha256')==a.partial_report_sha256 and p.get('terminal_sha256')==a.partial_terminal_sha256
+        and re.fullmatch('[0-9a-f]{40}',a.partial_source_commit or '')
+        and p.get('source_commit')==r.get('source_commit')==a.partial_source_commit
+        and p.get('full_other_assets_verified') is True and p.get('recovery_verified') is True
+        and p.get('bounded_manager_retry_verified') is True and p.get('attacks')==p.get('pickups')==0
+        and p.get('collection_confirmed') is False,'Independent source-bound normal partial review required')
+    require(r.get('tool')=='T613' and r.get('status')=='partial' and r.get('actual_game_server') is True
+        and r.get('real_browser') is True and r.get('synthetic_events') is False
+        and r.get('source_digest')==digest(r['source_sha256']) and not r['errors'] and not r['fights'] and not r['pickups']
+        and all(r.get(k) is True for k in ('normal_close_verified','ended_offline','protected_assets_verified','source_hashes_stable'))
+        and r.get('root_action_required') is False and r.get('collection_confirmed') is False
+        and r['budget']['poisoned'] is False,'Only normally closed zero-combat partial may be latest baseline')
+    require(r['route_source_commit']==a.route_source_commit
+        and all(r['input_bindings'][k]['sha256']==getattr(a,k+'_sha256') for k in ('route_report','route_terminal','route_proof')),
+        'Latest partial must inherit the exact real T612 route chain')
+    counts=r['budget']['counts'];paths=[v['path'] for v in r['requests']]
+    require(paths==[LOGIN,SELECT]+[MOVE]*len(r['walks'])+[RESYNC,LOGOUT]
+        and counts=={k:paths.count(k) for k in set(paths)} and 0<=len(r['walks'])<=40
+        and p.get('actual_movement_updates')==len(r['walks']),'Normal partial may contain only its actual bounded precombat moves')
+    rows=lambda name:[v['state'] for v in r['steps'] if v['step']==name]
+    pre=rows('before_resync');after=rows('after_owned_recovery');last=rows('before_normal_close')
+    require(len(pre)==len(after)==len(last)==1,'Unique complete pre/recovery/final partial snapshots required')
+    pre,after,last=pre[0],after[0],last[0];initial=[v['state'] for v in r['steps'] if v['step']=='entry_'+str(pre['epoch'])]
+    require(len(initial)==1,'Unique actual initial entry required');initial=initial[0]
+    old=deepcopy(route_world);cross_entry_pets(old['pets'],initial['world']['pets']);old['pets']=deepcopy(initial['world']['pets'])
+    assets(old,initial)
+    assets({k:deepcopy(initial['world'][k]) for k in FIELDS},pre)
+    old,_=recovered_assets(pre,after,pre['world']['inventory']['pocket']);assets(old,last)
+    require(r['recovery']['fresh66_68_43'] is True and r['recovery']['no_old_POST_replay'] is True
+        and r['recovery']['before_pickups']==0 and after['epoch']==last['epoch'] and after['retry']==last['retry']
+        and last['phase']=='online' and last['ready'] is True and last['connected'] is True and last['pending'] is None
+        and not last['world']['combat']['target'] and not last['world']['pickup_pending']
+        and last['transport']['zone_connections']==1 and not last['transport']['handoffs'],
+        'Complete peaceful owned recovery must precede normal close')
+    for state in (initial,pre,after,last):
+        require(not any(state['packet_counts'].get(k,0) for k in ('zone:send:122','zone:send:129','zone:receive:123','zone:receive:133')),
+            'Latest partial cannot hide combat or economic results')
+    require({k:v for k,v in r['terminal_state'].items() if k!='bridge_ms'}=={k:v for k,v in t.items() if k!='bridge_ms'},
+        'Latest partial terminal must match its actual report')
+    identity=r['close_identity']
+    require(identity==dict(attempt=last['epoch'],public=last['epoch'],zones=1,retry=last['retry']),
+        'Latest normal close must belong to that actual final entry')
+    offline(t,last['epoch']+1,attempt=last['epoch'],zones=1,retry=last['retry'])
+    require(p.get('offline_epoch')==t['epoch'] and p.get('current_cell')==last['world']['player']['cell'],
+        'Root-reviewed latest partial position/epoch differs')
+    return {k:deepcopy(last['world'][k]) for k in FIELDS},saved_path(last),t
+
+
 def preflight(a):
     source=hashes();current=head()
     require(re.fullmatch('[0-9a-f]{40}',a.source_commit or '') and a.source_commit==current
@@ -1149,6 +1230,11 @@ def preflight(a):
     require((not any(present) and not getattr(a,'continuation_source_commit',None))
         or all(present) and bool(getattr(a,'continuation_source_commit',None)),
         'All separate partial continuation inputs and source are required')
+    partial=[bool(getattr(a,n,None)) and bool(getattr(a,n+'_sha256',None)) for n in PARTIAL_INPUTS]
+    any_partial=any(getattr(a,n,None) or getattr(a,n+'_sha256',None) for n in PARTIAL_INPUTS) or bool(getattr(a,'partial_source_commit',None))
+    require(not any_partial or all(partial) and bool(getattr(a,'partial_source_commit',None)),
+        'All latest normal partial inputs/source are required')
+    require(not (any(present) and any_partial),'Choose one latest partial baseline, not two')
     for name in (*input_names(a),'root_lease'):
         require(sha(Path(getattr(a,name)).resolve())==getattr(a,name+'_sha256'),'Exact input SHA required: '+name)
     r,t,p=(read(Path(getattr(a,k)).resolve()) for k in ('route_report','route_terminal','route_proof'))
@@ -1158,6 +1244,9 @@ def preflight(a):
     if any(present):
         reference,cells,t=continuation_reference(a,reference)
         a.offline_state=a.continuation_terminal;a.offline_state_sha256=a.continuation_terminal_sha256
+    if any_partial:
+        reference,cells,t=normal_partial_reference(a,reference)
+        a.offline_state=a.partial_terminal;a.offline_state_sha256=a.partial_terminal_sha256
     require(type(a.before_epoch) is int and a.before_epoch==t['epoch'] and type(a.gateway_pid) is int
         and a.gateway_pid>1 and a.exclusive_root_lease,'Actual latest offline epoch/PID/root lease required')
     lease=read(Path(a.root_lease).resolve())
@@ -1297,8 +1386,8 @@ def main(argv=None):
     names=('source-commit','source-digest','loaded-gateway-commit','route-source-commit',
         'route-report','route-report-sha256','route-terminal','route-terminal-sha256','route-proof','route-proof-sha256',
         'root-lease','root-lease-sha256')
-    for n in (*names,'output','continuation-source-commit'):p.add_argument('--'+n)
-    for n in CONTINUATION_INPUTS:
+    for n in (*names,'output','continuation-source-commit','partial-source-commit'):p.add_argument('--'+n)
+    for n in (*CONTINUATION_INPUTS,*PARTIAL_INPUTS):
         p.add_argument('--'+n.replace('_','-'));p.add_argument('--'+n.replace('_','-')+'-sha256')
     p.add_argument('--before-epoch',type=int);p.add_argument('--gateway-pid',type=int);a=p.parse_args(argv)
     if a.print_source_digest:print(digest(hashes()));return 0

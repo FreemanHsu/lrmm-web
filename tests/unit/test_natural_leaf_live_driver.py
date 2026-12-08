@@ -79,6 +79,26 @@ def archive(relative):
     return d.subprocess.check_output(['git','show',ARCHIVE+':docs/evidence/'+relative],cwd=ROOT)
 
 
+LATEST_ARCHIVE='aa1be378104459f5632ec57307afc93fd628fcb4'
+
+
+def archive2(relative):
+    return d.subprocess.check_output(['git','show',LATEST_ARCHIVE+':docs/evidence/'+relative],cwd=ROOT)
+
+
+def normal_partial_inputs(out):
+    a=argparse.Namespace()
+    for name,relative in zip(d.PARTIAL_INPUTS,('t613-natural-leaf-actual02/report.json',
+            't613-offline-final-state-02.json','t613-root-verification-02.json')):
+        path=Path(out)/(name+'.json');path.write_bytes(archive2(relative));setattr(a,name,str(path));setattr(a,name+'_sha256',d.sha(path))
+    report=json.loads(Path(a.partial_report).read_bytes());a.partial_source_commit=report['source_commit']
+    a.route_source_commit=report['route_source_commit']
+    for name in ('route_report','route_terminal','route_proof'):setattr(a,name+'_sha256',report['input_bindings'][name]['sha256'])
+    route=json.loads(archive('t612-quest2-leaf-route-live-02/report.json'))
+    current=next(x['state'] for x in route['steps'] if x['step']=='before_normal_close')
+    return a,{k:deepcopy(current['world'][k]) for k in d.FIELDS}
+
+
 def closed(epoch,zones):return dict(epoch=epoch,complete=True,roles=['login','manager']+['zone']*zones)
 
 
@@ -294,16 +314,99 @@ class NaturalLeafTests(unittest.TestCase):
             skills=s['world']['skills'],skill_points=s['world']['skill_points'])]
         with self.assertRaises(AssertionError):d.assets(reference,s,rows)
 
-    def test_finite_enemy_approach_does_not_retarget_reused_generation(self):
+    def test_precombat_reselects_fresh_generation_but_never_after_dispatch(self):
         with tempfile.TemporaryDirectory() as out:
             r=run(out);s=state();e=enemy(s);binding=d.target(s,e['key'],())
             r.state=Mock(return_value=s);r.inspect=Mock(side_effect=lambda s:s);r.walk=Mock()
-            r.approach_enemy(binding);r.walk.assert_not_called()
+            self.assertEqual(r.approach_enemy(binding),binding);r.walk.assert_not_called()
             e['entry_generation']+=1
-            with self.assertRaises(d.Partial):r.approach_enemy(binding)
-            e['entry_generation']-=1;e['cell']=[200,200]
-            with self.assertRaises(d.Partial):r.approach_enemy(binding)
-            self.assertEqual(r.walk.call_count,8)
+            selected=r.approach_enemy(binding)
+            self.assertEqual(selected['entry_generation'],8)
+            self.assertEqual(len(r.report['precombat_search']['candidates']),2)
+            self.assertTrue(r.report['precombat_search']['lost'][0]['navigation_only'])
+            with self.assertRaises(AssertionError):d.target(s,e['key'],(),binding)
+            d.target(s,e['key'],(),selected)
+            r.budget=started();claim(r.budget,d.ATTACK,token=(501,'4:8',8))
+            with self.assertRaisesRegex(AssertionError,'dispatched attack'):r.approach_enemy(selected)
+
+    def test_precombat_total_twentyfour_segments_and_three_candidates(self):
+        with tempfile.TemporaryDirectory() as out:
+            r=run(out);s=state();e=enemy(s);e['cell']=[200,200]
+            r.state=Mock(return_value=s);r.inspect=Mock(side_effect=lambda s:s);r.walk=Mock()
+            with self.assertRaisesRegex(d.Partial,'twentyfour'):r.approach_enemy()
+            self.assertEqual(r.walk.call_count,24);self.assertEqual(r.report['precombat_search']['segments'],24)
+            r.walk.reset_mock();r.walk.side_effect=lambda goal:e.update(entry_generation=e['entry_generation']+1)
+            with self.assertRaisesRegex(d.Partial,'three_precombat_candidates'):r.approach_enemy()
+            self.assertEqual(r.walk.call_count,3);self.assertEqual(len(r.report['precombat_search']['candidates']),3)
+
+    def test_actual02_lost197_cell_is_only_a_navigation_goal(self):
+        report=json.loads(archive2('t613-natural-leaf-actual02/report.json'))
+        s=next(x['state'] for x in report['steps'] if x['step']=='before_resync')
+        binding=report['approach_obstacles'][-1]['target']
+        self.assertNotIn(binding['entity']['key'],s['world']['entities'])
+        goal=binding['entity']['cell'];plan=d.navigation(s,goal)
+        self.assertTrue(plan['request_path_from_reported']);self.assertEqual(goal,[205,77])
+        with tempfile.TemporaryDirectory() as out:
+            r=run(out);r.state=Mock(return_value=s);r.inspect=Mock(side_effect=lambda s:s)
+            r.walk=Mock(side_effect=d.Partial('offline_stop_before_navigation'))
+            with self.assertRaisesRegex(d.Partial,'offline_stop_before_navigation'):r.approach_enemy(binding)
+            r.walk.assert_called_once_with(goal)
+            search=r.report['precombat_search'];self.assertEqual(search['navigation'][0]['basis'],'last_observed197_cell_navigation_only')
+            self.assertNotIn('selected_current_target',search);self.assertEqual(r.report['fights'],[])
+
+    def test_normal_partial_actual02_supplies_latest220_without_failed01_files(self):
+        with tempfile.TemporaryDirectory() as out:
+            args,reference=normal_partial_inputs(out)
+            world,cells,terminal=d.normal_partial_reference(args,reference)
+            self.assertEqual(terminal['epoch'],220);self.assertEqual(cells,[[175,84]])
+            self.assertEqual(world['player']['gold'],282476);self.assertEqual(world['quests'],{'1':2,'2':1})
+            self.assertEqual(set(d.input_names(args)),{'route_report','route_terminal','route_proof',*d.PARTIAL_INPUTS})
+            self.assertFalse(hasattr(args,'continuation_report'))
+
+    def test_normal_partial_preflight_uses_latest_terminal_and_one_baseline_only(self):
+        with tempfile.TemporaryDirectory() as out:
+            a,_=normal_partial_inputs(out)
+            for name,relative in zip(('route_report','route_terminal','route_proof'),
+                    ('t612-quest2-leaf-route-live-02/report.json','t612-offline-final-state-02.json','t612-root-verification.json')):
+                file=Path(out)/(name+'.json');file.write_bytes(archive(relative));setattr(a,name,str(file))
+            a.source_commit=a.loaded_gateway_commit='a'*40;a.source_digest=d.digest({})
+            a.gateway_pid=123;a.before_epoch=220;a.exclusive_root_lease=True
+            lease=dict(owner='root',status='active',character='1707120702',slot=2,source_commit=a.source_commit,
+                loaded_gateway_commit=a.source_commit,gateway_pid=123,before_offline_epoch=220,
+                offline_state_sha256=a.partial_terminal_sha256,account_ref='configured test account (not emitted)',
+                purpose='T613 synthetic offline preflight test only',expected_end='test only')
+            file=Path(out)/'lease.json';file.write_text(json.dumps(lease));a.root_lease=str(file);a.root_lease_sha256=d.sha(file)
+            with patch.object(d,'head',return_value='a'*40),patch.object(d,'hashes',return_value={}):
+                _,reference=d.preflight(a)
+                self.assertEqual(a.offline_state,a.partial_terminal);self.assertEqual(a.offline_state_sha256,a.partial_terminal_sha256)
+                self.assertEqual(a.saved_cells,[[175,84]]);self.assertEqual(reference['player']['gold'],282476)
+                a.before_epoch=212
+                with self.assertRaises(AssertionError):d.preflight(a)
+                a.before_epoch=220;old,_=continuation_inputs(out)
+                for name in d.CONTINUATION_INPUTS:
+                    setattr(a,name,getattr(old,name));setattr(a,name+'_sha256',getattr(old,name+'_sha256'))
+                a.continuation_source_commit=old.continuation_source_commit
+                with self.assertRaisesRegex(AssertionError,'one latest partial'):d.preflight(a)
+
+    def test_normal_partial_rejects_economic_failed_or_unbound_baselines(self):
+        for problem in ('source','route','report_sha','terminal_sha','failed','attack','pickup','poison','assets','terminal'):
+            with self.subTest(problem=problem),tempfile.TemporaryDirectory() as out:
+                args,reference=normal_partial_inputs(out)
+                if problem=='source':args.partial_source_commit='0'*40
+                elif problem=='route':args.route_source_commit='0'*40
+                elif problem=='report_sha':args.partial_report_sha256='0'*64
+                elif problem=='terminal_sha':args.partial_terminal_sha256='0'*64
+                elif problem=='terminal':
+                    file=Path(args.partial_terminal);value=json.loads(file.read_bytes());value['epoch']+=1;file.write_text(json.dumps(value))
+                else:
+                    file=Path(args.partial_report);value=json.loads(file.read_bytes())
+                    if problem=='failed':value['status']='failed'
+                    if problem=='attack':value['fights']=[dict(target='cannot_ignore')]
+                    if problem=='pickup':value['pickups']=[dict(receipt='cannot_ignore')]
+                    if problem=='poison':value['budget']['poisoned']=True
+                    if problem=='assets':next(x['state'] for x in value['steps'] if x['step']=='before_normal_close')['world']['player']['gold']+=1
+                    file.write_text(json.dumps(value))
+                with self.assertRaises(AssertionError):d.normal_partial_reference(args,reference)
 
     def test_no_b0_b1_or_pet_economic_packets_in_session_audit(self):
         with tempfile.TemporaryDirectory() as out:
