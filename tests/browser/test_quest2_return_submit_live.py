@@ -294,7 +294,7 @@ def assets(reference,s,*,stage=False,cross_entry=False):
 
 
 def leaf_reference(report,terminal,proof,*,report_sha,terminal_sha,source_commit):
-    require(report.get('tool')=='T613' and report.get('status')=='passed'
+    require(report.get('tool') in ('T613','T618') and report.get('status')=='passed'
         and report.get('actual_game_server') is True and report.get('real_browser') is True
         and report.get('synthetic_events') is False and report.get('source_commit')==source_commit
         and re.fullmatch('[0-9a-f]{40}',source_commit or '')
@@ -348,7 +348,9 @@ def preflight(a):
 
 def npc(s,*,near=False):
     n=q.npc(s,near=near)
-    require(n.get('entry_generation')==collision(s)['entry_generation'],'Current NPC generation required')
+    generation=n.get('entry_generation'); observed=s['world'].get('entity_generation')
+    require(type(generation) is int and type(observed) is int and 0<generation<=observed,
+        'Current observed NPC incarnation required; map entry generation is a different counter')
     return n
 
 

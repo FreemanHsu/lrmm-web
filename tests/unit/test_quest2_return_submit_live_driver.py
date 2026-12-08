@@ -36,7 +36,8 @@ def state(map_name='023'):
     w['entities']={}
     if map_name=='017':
         w['player']['cell']=[113,87];s['latest'][0].update(cell=[113,87],target=[113,87])
-        w['entities']['5:0']=dict(kind=5,id=0,key='5:0',resource=251,cell=[125,87],entry_generation=w['map_collision']['entry_generation'])
+        w['entities']['5:0']=dict(kind=5,id=0,key='5:0',resource=251,cell=[125,87],entry_generation=14)
+        w['entity_generation']=14
     return s
 
 
@@ -122,6 +123,21 @@ class ReturnSubmitTests(unittest.TestCase):
             lambda r:r['steps'].append(deepcopy(r['steps'][0])),lambda r:r['terminal_state'].update(epoch=999)):
             bad=deepcopy(r);mutate(bad)
             with self.assertRaises(AssertionError):d.leaf_reference(bad,t,p,**kw)
+    def test_actual_npc_and_map_generations_are_independent(self):
+        report=d.read(ROOT/'docs/evidence/t609-quest2-017-live-02/report.json')
+        s=next(row['state'] for row in report['steps'] if row['step']=='near_current251')
+        n=d.npc(s,near=True)
+        self.assertEqual(n['entry_generation'],14)
+        self.assertEqual(s['world']['map_collision']['entry_generation'],4)
+        for bad_generation in (0,True,None,s['world']['entity_generation']+1):
+            bad=deepcopy(s);bad['world']['entities'][n['key']]['entry_generation']=bad_generation
+            with self.assertRaises(AssertionError):d.npc(bad,near=True)
+
+    def test_pet_collection_tool_binding(self):
+        r,t,p,kw=bundle();r['tool']='T618';d.leaf_reference(r,t,p,**kw)
+        r['tool']='unknown'
+        with self.assertRaises(AssertionError):d.leaf_reference(r,t,p,**kw)
+
     def test_reverse_gate_b0_b1_all_four_combinations_and_actual_auth(self):
         for one in (0,1):
             for two in (0,1):

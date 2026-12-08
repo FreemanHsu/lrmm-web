@@ -29,7 +29,12 @@ T612actual01冻结e123405原failed保留：manager205拒绝→自动206选角，
 
 ## 协作与清理
 T606已先清；本领取里程碑又清T599/T605/T609/T610四树/临时分支/附件。完整binary patch等价、clean、必要32个T599文件逐字节归档、全历史bundle验证及失败后继关系均记录evidence/t609-t610-worktree-cleanup.json；原失败源码/报告保留在主库。T600成功357提交仍待、T604两新图实际仍待，保留；main和root不动，不推送。
-T612两提交已集成/验收，任务停止，已清树/临时分支/附件，完整binary patch等价及全历史bundle验证见evidence/t612-worktree-cleanup.json；T600成功357提交未验、T604的197实际采集及实体表现仍待，保留。T613已交dbc8c1c（base92210dc），树/Users/jun/.codex/worktrees/t613/lrmm-web/codex/t613-natural-leaf，三个新文件：有限023主人普通197战斗/自然357拾取/一次恢复。root审查/集成及20离线专项已过，bc8cb9d→bc48f09修正31专项2.714s过，actual02认证/恢复已根审但目标离开视野；7068054→47fa52d已集成，36专项4.377s过；actual03真实战斗证明裸装角色不足，T613停工，下一步复用已验补血/8115复活/16级宠物召唤准备战斗，全部虚拟资产使用已获用户授权。另T614活跃：独立/Users/jun/.codex/worktrees/t614/lrmm-web/codex/t614-map023-actors/base2953b6f，5ce8ed6→30e084e已集成原198/215/247/256；root重建23actor并核122缓存条目，7旧+4新专项分段通过；主缓存已更新、必要60文件归档，actual02四新atlas真实加载、截图确认198与原197，其他三个在视野内绘制/全时序仍待，树保留；T615活跃：/Users/jun/.codex/worktrees/t615/lrmm-web/codex/t615-quest2-return-submit/basebc48f09，已交24576f0（未集成），仅新driver/unit/task，22离线专项；未来真实357根审后023→059→017原神树32唯一提交/恢复，暂无输入不可执行；其它agent停工。
+T612两提交已集成/验收，任务停止，已清树/临时分支/附件，完整binary patch等价及全历史bundle验证见evidence/t612-worktree-cleanup.json；T600成功357提交未验、T604的197实际采集及实体表现仍待，保留。T613已交dbc8c1c（base92210dc），树/Users/jun/.codex/worktrees/t613/lrmm-web/codex/t613-natural-leaf，三个新文件：有限023主人普通197战斗/自然357拾取/一次恢复。root审查/集成及20离线专项已过，bc8cb9d→bc48f09修正31专项2.714s过，actual02认证/恢复已根审但目标离开视野；7068054→47fa52d已集成，36专项4.377s过；actual03真实战斗证明裸装角色不足，T613停工，下一步复用已验补血/8115复活/16级宠物召唤准备战斗，全部虚拟资产使用已获用户授权。另T614已停工待范围验收：独立/Users/jun/.codex/worktrees/t614/lrmm-web/codex/t614-map023-actors/base2953b6f，5ce8ed6→30e084e已集成原198/215/247/256；root重建23actor并核122缓存条目，7旧+4新专项分段通过；主缓存已更新、必要60文件归档，actual02四新atlas真实加载、截图确认198与原197，其他三个在视野内绘制/全时序仍待，树保留；T615已停工待集成：/Users/jun/.codex/worktrees/t615/lrmm-web/codex/t615-quest2-return-submit/basebc48f09，已交24576f0→19a4da1（root已集成，真实执行待357），仅新driver/unit/task，22离线专项；未来真实357根审后023→059→017原神树32唯一提交/恢复，暂无输入不可执行；其它agent停工。
 
 ## 下一步
 先恢复战斗准备：角色HP10，普通3704槽12×1、8115槽2×10，六宠variant1中slot0/resource208/Lv16可按已验原复活与召唤路径处理；由当前真实66及经济收据核验，不盲重发。原同类T354/T359证据复用。准备完成后用原宠物战斗控制采集自然357，再返回017交任务/保存；未得357不可启动T615。额外伤害字段样本(13,4)/(12,7)与BD27/8保留，含义/完整表现不臆断。023实体资源接入和视觉边界见T614；完整1707仍未完成。
+
+## 当前分派（8ce3899起）
+T616 在独立 t616/codex/t616-pet-combat-preparation 基于8ce3899，只新增正常UI回血/8115复活/召唤的driver、unit、任务单；T617 在独立 t617/codex/t617-attack-members 同基线，只改正常战斗成员选择UI与专项/任务单。均无实服/API/浏览器/配置/共享缓存权限，root独占且当前无网关。T617保持既有API，目标入场代次与宠物代次在各次发送前重验。root同步审查T615返程提交驱动，真实357尚未取得，不执行。
+
+T618 在独立 t618/codex/t618-pet-leaf-collection 基于8ce3899，只新增宠物普通战斗/自然357拾取/召回的driver、unit、任务单，消费未来根审T616输入；无实服权。T615 root已修复原驱动把NPC实体代次与地图代次混同的测试假设（历史实际14/4），真实返程仍待采集。
