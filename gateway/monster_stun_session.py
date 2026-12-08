@@ -393,9 +393,11 @@ class MonsterStunSession(FireballSession):
 
     def invalidate_monster_observations(self):
         self._monster_observation_context = None
-        for entity in (self.world or {}).get('entities', {}).values():
-            observation = self._monster_observations.get(entity['key'])
-            if observation is not None:
+        for key, entity in (self.world or {}).get('entities', {}).items():
+            observation = self._monster_observations.get(key)
+            target = {k: entity.get(k) for k in ('key', 'resource', 'entry_generation')}
+            if (entity.get('kind') == 4 and observation is not None
+                    and strict_equal(observation.public()['target'], target)):
                 observation.invalidate()
                 self._publish_monster_observation(entity, observation)
         self._monster_observations = {}

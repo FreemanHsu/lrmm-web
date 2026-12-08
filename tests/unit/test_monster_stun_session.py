@@ -255,6 +255,25 @@ class MonsterStunSessionTests(unittest.IsolatedAsyncioTestCase):
         self.assert_unknown()
         await self.end(); await self.alarm(); self.assert_unknown()
 
+    async def test_phase_reset_ignores_npc_and_replaced_monster_observations(self):
+        await self.submit(); await self.alarm(); await self.mp()
+        npc = dict(kind=5, id=3, resource=90)
+        self.b.world['entities']['5:3'] = npc
+        before_npc = deepcopy(npc)
+        self.b.set_phase('reconnecting')
+        self.assert_unknown()
+        self.assertEqual(npc, before_npc)
+        self.assertEqual(self.b._monster_observations, {})
+
+    async def test_invalidation_never_projects_old_observation_on_new_generation(self):
+        await self.submit(); await self.alarm(); await self.mp()
+        self.entity()['entry_generation'] += 1
+        self.entity().pop('skill_observations')
+        before = deepcopy(self.entity())
+        self.b.invalidate_monster_observations()
+        self.assertEqual(self.entity(), before)
+        self.assertEqual(self.b._monster_observations, {})
+
     async def test_context_replacements_do_not_mutate_or_abort_replacement(self):
         await self.submit()
         self.b.client.zone = object()
