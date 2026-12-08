@@ -71,6 +71,46 @@ def started():
     b=d.Budget();claim(b,d.LOGIN);claim(b,d.SELECT);return b
 
 
+ARCHIVE='2b2b2fba646e80e5819d448bb4a4c31152a8e944'
+
+
+def archive(relative):
+    # Immutable root-owned actual evidence, read-only even before integration.
+    return d.subprocess.check_output(['git','show',ARCHIVE+':docs/evidence/'+relative],cwd=ROOT)
+
+
+def closed(epoch,zones):return dict(epoch=epoch,complete=True,roles=['login','manager']+['zone']*zones)
+
+
+def auth_state(epoch,retry,phase,close):
+    s=state();s.update(epoch=epoch,retry=retry,phase=phase,ready=phase=='online',connected=phase!='reconnecting')
+    if phase!='online':s['world']=None
+    s['transport'].update(last_close=deepcopy(close),zone_connections=int(phase=='online'),manager_login_result=1 if phase in ('online','selecting') else None)
+    return s
+
+
+def auth_events(epoch,retry):
+    return [dict(type='login_status',id=10,epoch=epoch,stage='manager_auth',shape='valid',result=0),
+        dict(type='phase',id=12,epoch=epoch,phase='reconnecting',retry=retry+1,reason='LoginRejected'),
+        dict(type='login_status',id=18,epoch=epoch+1,stage='manager_auth',shape='valid',result=1)]
+
+
+def continuation_inputs(out):
+    paths=dict(continuation_report='t613-natural-leaf-actual01/report.json',
+        continuation_before_close='t613-before-root-close.json',continuation_terminal='t613-offline-final-state-01.json',
+        continuation_root_close='t613-root-close-01.json',continuation_proof='t613-root-verification-01.json',
+        continuation_lifecycle='t613-natural-leaf-actual01/login-lifecycle.json')
+    a=argparse.Namespace()
+    for name,path in paths.items():
+        file=Path(out)/(name+'.json');file.write_bytes(archive(path));setattr(a,name,str(file));setattr(a,name+'_sha256',d.sha(file))
+    report=json.loads(Path(a.continuation_report).read_bytes())
+    a.continuation_source_commit=report['source_commit'];a.route_source_commit=report['route_source_commit']
+    for name,binding in report['input_bindings'].items():setattr(a,name+'_sha256',binding['sha256'])
+    route=json.loads(archive('t612-quest2-leaf-route-live-02/report.json'))
+    s=next(x['state'] for x in route['steps'] if x['step']=='before_normal_close')
+    return a,{k:deepcopy(s['world'][k]) for k in d.FIELDS}
+
+
 class NaturalLeafTests(unittest.TestCase):
     def test_current_resource197_has_no_spawn_box_filter(self):
         s=state();e=enemy(s);e['cell']=[51,51]
@@ -271,6 +311,138 @@ class NaturalLeafTests(unittest.TestCase):
             for key in ('zone:receive:176','zone:receive:177','zone:send:132','zone:send:187','zone:send:143'):
                 bad=deepcopy(s);bad['packet_counts'][key]=1
                 with self.assertRaises(AssertionError):d.Run.audit(r,bad)
+
+    def test_actual01_stalled_native_approach_continues_safe_navigation(self):
+        r=json.loads(archive('t613-natural-leaf-actual01/report.json'))
+        s=next(x['state'] for x in r['steps'] if x['step']=='before_resync')
+        binding=d.target(s,'4:175',())
+        with self.assertRaises(AssertionError):d.attack_paths(s,binding['entity']['cell'])
+        plan=d.navigation(s,binding['entity']['cell'])
+        self.assertEqual(plan['target'],[196,66]);self.assertEqual(plan['planning_cell'],[208,66])
+        with tempfile.TemporaryDirectory() as out:
+            driver=run(out);driver.state=Mock(return_value=s);driver.inspect=Mock(side_effect=lambda s:s)
+            driver.walk=Mock(side_effect=d.Partial('test_stop_after_next_valid_move_plan'))
+            with self.assertRaisesRegex(d.Partial,'test_stop_after_next_valid_move_plan'):driver.approach_enemy(binding)
+            driver.walk.assert_called_once_with([203,78]);self.assertEqual(len(driver.report['approach_obstacles']),1)
+
+    def test_partial_reason_survives_recovery_exception(self):
+        with tempfile.TemporaryDirectory() as out:
+            r=run(out);s=state();r.page=Mock();r.observe=Mock();r.state=Mock(return_value=s)
+            r.click=Mock();r.wait_auth=Mock(return_value=(s,{}));r.wait=Mock(return_value=s);r.entry=Mock()
+            r.inspect=Mock(side_effect=lambda s:s);r.candidates=Mock(return_value=[])
+            r.recover=Mock(side_effect=AssertionError('synthetic recovery failure'));r.snapshot=Mock()
+            with patch.object(d,'offline'),patch.object(d,'expected_post'),patch.object(d,'layer4_goals',return_value=[]):
+                with self.assertRaisesRegex(AssertionError,'synthetic recovery failure'):r.normal()
+            saved=json.loads((Path(out)/'report.json').read_text())
+            self.assertEqual(saved['stop_reason_before_recovery'],'no_current197_in_finite_search')
+            self.assertEqual(saved['stop_reason'],'no_current197_in_finite_search')
+
+    def test_initial_authentication_single_extra_with_exact_failed_close(self):
+        first=700;events=auth_events(first,0)
+        s=auth_state(first,1,'reconnecting',None);s['transport']['last_close']=closed(first,0)
+        closes={};self.assertFalse(d.auth_progress(s,events,closes,start_epoch=first,start_retry=0,goal='selecting')['accepted'])
+        s=auth_state(first+1,1,'selecting',closed(first,0))
+        result=d.auth_progress(s,events,closes,start_epoch=first,start_retry=0,goal='selecting')
+        self.assertTrue(result['accepted']);self.assertTrue(result['extra_used'])
+        self.assertEqual(result['actual_closes'],{str(first):closed(first,0)})
+
+    def test_authentication_no_retry_normal_initial_and_owned_recovery(self):
+        e=[dict(type='login_status',id=3,epoch=701,stage='manager_auth',shape='valid',result=1)]
+        s=auth_state(701,0,'selecting',None)
+        result=d.auth_progress(s,e,{},start_epoch=701,start_retry=0,goal='selecting')
+        self.assertFalse(result['extra_used'])
+        origin=closed(700,1);s=auth_state(701,1,'online',origin)
+        result=d.auth_progress(s,e,{},start_epoch=701,start_retry=1,origin_close=origin)
+        self.assertEqual(result['actual_closes'],{'700':origin})
+
+    def test_owned_authentication_extra_requires_both_actual_closes(self):
+        first=701;origin=closed(700,1);events=auth_events(first,1);closes={}
+        pending=auth_state(first,1,'login',origin)
+        self.assertFalse(d.auth_progress(pending,events,closes,start_epoch=first,start_retry=1,origin_close=origin)['accepted'])
+        success=auth_state(first+1,2,'online',closed(first,0))
+        result=d.auth_progress(success,events,closes,start_epoch=first,start_retry=1,origin_close=origin)
+        self.assertEqual(result['actual_closes'],{'700':origin,'701':closed(first,0)})
+        with self.assertRaisesRegex(AssertionError,'original owned connection close'):
+            d.auth_progress(success,events,{},start_epoch=first,start_retry=1,origin_close=origin)
+
+    def test_authentication_rejects_nonzero_reason_zone_business_and_second_exception(self):
+        first=701;origin=closed(700,1);base=auth_events(first,1);success=auth_state(first+1,2,'online',closed(first,0))
+        for problem in ('missing0','code2','bad_reason','zone','select','partial_close','third_epoch','used_extra','bad_success','bad_shape'):
+            s=deepcopy(success);events=deepcopy(base);closes={'700':origin};extra=True
+            if problem=='missing0':events=events[1:]
+            if problem=='code2':events[0]['result']=2
+            if problem=='bad_reason':events[1]['reason']='OSError'
+            if problem=='zone':events.insert(1,dict(type='protocol',id=11,epoch=first,role='zone',direction='receive',opcode=101))
+            if problem=='select':events.insert(1,dict(type='protocol',id=11,epoch=first,role='manager',direction='send',opcode=6))
+            if problem=='partial_close':s['transport']['last_close']['complete']=False
+            if problem=='third_epoch':s['epoch']+=1
+            if problem=='used_extra':extra=False
+            if problem=='bad_success':events[-1]['result']=2
+            if problem=='bad_shape':events[0]['shape']='invalid'
+            with self.subTest(problem=problem),self.assertRaises(AssertionError):
+                d.auth_progress(s,events,closes,start_epoch=first,start_retry=1,origin_close=origin,extra_available=extra)
+
+    def test_actual01_missing_original_close_cannot_pass_new_authentication_gate(self):
+        before=json.loads(archive('t613-before-root-close.json'));events=json.loads(archive('t613-natural-leaf-actual01/login-lifecycle.json'))
+        for e in events:
+            if e['type']=='login_status':e['shape']='valid'
+        with self.assertRaisesRegex(AssertionError,'original owned connection close'):
+            d.auth_progress(before,events,{},start_epoch=214,start_retry=1,origin_close=closed(213,1))
+
+    def test_root_reviewed_actual01_continuation_is_separate_from_passed_route(self):
+        with tempfile.TemporaryDirectory() as out:
+            args,reference=continuation_inputs(out)
+            world,cells,terminal=d.continuation_reference(args,reference)
+            self.assertEqual(cells,[[208,66]]);self.assertEqual(terminal['epoch'],216)
+            self.assertEqual(world['quests'],{'1':2,'2':1});self.assertEqual(world['player']['gold'],282476)
+            self.assertEqual(len(d.input_names(args)),9)
+            original=args.continuation_report_sha256;args.continuation_report_sha256='0'*64
+            with self.assertRaises(AssertionError):d.continuation_reference(args,reference)
+            args.continuation_report_sha256=original
+            report=json.loads(Path(args.continuation_report).read_bytes());report['status']='passed'
+            Path(args.continuation_report).write_text(json.dumps(report))
+            with self.assertRaisesRegex(AssertionError,'failed precombat'):d.continuation_reference(args,reference)
+
+    def test_continuation_rejects_wrong_terminal_source_assets_or_route(self):
+        for problem in ('source','route','gold','terminal'):
+            with self.subTest(problem=problem),tempfile.TemporaryDirectory() as out:
+                args,reference=continuation_inputs(out)
+                if problem=='source':args.continuation_source_commit='0'*40
+                if problem=='route':args.route_source_commit='0'*40
+                if problem=='gold':
+                    p=Path(args.continuation_before_close);v=json.loads(p.read_bytes());v['world']['player']['gold']+=1;p.write_text(json.dumps(v))
+                if problem=='terminal':
+                    p=Path(args.continuation_terminal);v=json.loads(p.read_bytes());v['epoch']+=1;p.write_text(json.dumps(v))
+                with self.assertRaises(AssertionError):d.continuation_reference(args,reference)
+
+    def test_early_observer_captures_manager_events_before_any_roster(self):
+        with tempfile.TemporaryDirectory() as out:
+            r=run(out);r.page=Mock();r.observe();observer=r.page.evaluate.call_args[0][0]
+            script="""const vm=require('vm'),assert=require('node:assert/strict');
+const code=JSON.parse(require('fs').readFileSync(0,'utf8'));
+let source;class EventSource{constructor(url){assert.equal(url,'/api/events');this.handlers={};source=this}
+addEventListener(k,f){this.handlers[k]=f}}
+const context={EventSource,structuredClone};context.window=context;vm.createContext(context);
+vm.runInContext('('+code+')()',context);source.handlers.open();assert(context.t613ObserverOpen);
+for(const event of [{id:1,epoch:700,type:'phase',phase:'login',retry:0},
+{id:2,epoch:700,type:'protocol',role:'manager',direction:'send',opcode:0,bytes:42},
+{id:3,epoch:700,type:'login_status',stage:'manager_auth',shape:'valid',result:0}])source.handlers.message({data:JSON.stringify(event)});
+assert.equal(context.t613Events.length,3);assert.equal(context.t613Events[2].result,0);
+assert.equal(context.t613LastSeen,3);assert.equal(context.t613Overflow,false);
+context.t613Events.length=16384;source.handlers.message({data:JSON.stringify({id:4,type:'phase',phase:'characters'})});
+assert.equal(context.t613Events.length,16384);assert.equal(context.t613Overflow,true);
+"""
+            d.subprocess.run(['node','-e',script],input=json.dumps(observer),text=True,check=True,cwd=ROOT)
+
+    def test_verified_extra_authentication_allows_only_exact_owned_cleanup(self):
+        with tempfile.TemporaryDirectory() as out:
+            r=run(out);s=auth_state(503,2,'online',closed(502,0))
+            r.auth_cleanup_proof=dict(accepted=True,epoch=503,retry=2,predecessor_close=closed(502,0))
+            self.assertEqual(r.authentication_cleanup_context(s),dict(attempt=503,public=503,retry=2,zones=1))
+            bad=deepcopy(s);bad['epoch']=504;self.assertIsNone(r.authentication_cleanup_context(bad))
+            bad=deepcopy(s);bad['world']['player']['name']='another_character'
+            with self.assertRaises(AssertionError):r.authentication_cleanup_context(bad)
+
 
 
 if __name__=='__main__':unittest.main()

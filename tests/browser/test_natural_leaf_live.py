@@ -422,7 +422,7 @@ class Run:
         self.page=None;self.owned=False;self.end=time.monotonic()+570  # Reserve30s within600s for owned close.
         self.cross_pending=False;self.recover_pending=False;self.economic_pending=False;self.attack_deadline=None
         self.pocket=deepcopy(reference['inventory']['pocket']);self.seen_events=set()
-        self.report=dict(input_bindings={name:dict(sha256=getattr(a,name+'_sha256')) for name in ('route_report','route_terminal','route_proof')},
+        self.report=dict(input_bindings={name:dict(sha256=getattr(a,name+'_sha256')) for name in input_names(a)},
             route_source_commit=a.route_source_commit,tool='T613',status='running',actual_game_server=True,real_browser=True,synthetic_events=False,
             source_commit=a.source_commit,source_digest=digest(source),source_sha256=source,
             loaded_gateway_commit_attested=a.loaded_gateway_commit,gateway_pid_attested=a.gateway_pid,
@@ -433,6 +433,7 @@ class Run:
             limits=['At most 40 movement packets including stop, one attack, 20 seconds, 600 seconds total.',
                 'Only current resource197 and attributed natural357; partial is not collection success.',
                 'One resync only; recovered selection is new; no replay or fresh68 repair of old receipt.',
+                'At most one extra manager0-to-manager1 authentication attempt across initial login and owned resync; exact closes required.',
                 'Root alone archives non-auth raw packets and independently checks B6/B8/46/BE and saved state.'])
     def save(self):
         self.report['budget'] = dict(counts=self.budget.counts, poisoned=self.budget.poisoned)
@@ -444,7 +445,7 @@ class Run:
 
     def frozen(self):
         require(head() == self.args.source_commit and hashes() == self.source, 'Frozen source changed')
-        for name in ('route_report','route_terminal','route_proof'):
+        for name in input_names(self.args):
             require(sha(Path(getattr(self.args,name)).resolve())==getattr(self.args,name+'_sha256'),'Frozen T612 input changed')
         require(sha(Path(self.args.root_lease).resolve()) == self.args.root_lease_sha256
             and sha(Path(self.args.offline_state).resolve()) == self.args.offline_state_sha256, 'Lease/offline evidence changed')
@@ -529,7 +530,7 @@ class Run:
     def cleanup(self):
         if not self.owned:return
         s=self.settle_automatic_cleanup(self.state()); self.report['terminal_state']=deepcopy(s); self.safe_save()
-        automatic=self.automatic_pickup_cleanup_context(s)
+        automatic=self.authentication_cleanup_context(s) or self.automatic_pickup_cleanup_context(s)
         require(s['mode']=='standalone' and type(s['retry']) is int
             and (automatic is not None or s['retry'] in ({self.retry,self.retry+1} if self.recover_pending else {self.retry})
             and s['epoch'] in ({self.epoch,self.epoch+1} if self.cross_pending or self.recover_pending or self.budget.counts.get(LOGOUT) else {self.epoch}))
@@ -544,7 +545,7 @@ class Run:
                 self.collect()
             except Exception as error:self.report['cleanup_event_capture_error']=safe_error(error)
             attempt=automatic['attempt'] if automatic else self.attempt
-            if self.recover_pending and s['epoch']==self.epoch+1:
+            if automatic is None and self.recover_pending and s['epoch']==self.epoch+1:
                 previous=next(x['state'] for x in reversed(self.report['steps']) if x['step']=='before_resync')
                 require(s['transport']['last_close']==dict(epoch=self.attempt,complete=True,
                     roles=['login','manager']+['zone']*previous['transport']['zone_connections']), 'Recovery ownership lacks prior close')
@@ -646,6 +647,35 @@ class Run:
             self.page.wait_for_timeout(100)
         raise AssertionError('Timed out; no intent retry')
 
+    def wait_auth(self,*,start_epoch,start_retry,goal,origin_close=None,timeout=55):
+        end=min(self.end,time.monotonic()+timeout);closes={};snapshots=[]
+        boundary=dict(start_epoch=start_epoch,start_retry=start_retry,goal=goal,origin_close=deepcopy(origin_close),
+            snapshots=snapshots,actual_closes=closes,accepted=False)
+        self.report.setdefault('authentication_boundaries',[]).append(boundary);self.save()
+        while time.monotonic()<end:
+            s=self.state()
+            self.page.wait_for_function('id => (window.t613LastSeen||0)>=id',arg=s['last_event_id'],timeout=3000)
+            self.collect()
+            snap={k:deepcopy(s[k]) for k in ('epoch','retry','phase','ready','connected','last_event_id','transport','packet_counts')}
+            if not snapshots or snap!=snapshots[-1]:snapshots.append(snap)
+            require(not self.report['errors'],'Browser error during bounded authentication')
+            proof=auth_progress(s,self.report['events'],closes,start_epoch=start_epoch,start_retry=start_retry,
+                origin_close=origin_close,extra_available=not self.report.get('extra_manager_retry_used',False),goal=goal)
+            self.save()
+            if proof['accepted']:
+                boundary.update(proof);self.report['extra_manager_retry_used']=proof['extra_used'] or self.report.get('extra_manager_retry_used',False)
+                self.auth_cleanup_proof=deepcopy(proof);self.save();return s,proof
+            self.page.wait_for_timeout(100)
+        raise AssertionError('Bounded authentication timed out; no new login request')
+
+    def authentication_cleanup_context(self,s):
+        proof=getattr(self,'auth_cleanup_proof',None)
+        if not proof or not proof.get('accepted') or s['epoch']!=proof['epoch'] or s['retry']!=proof['retry']:return None
+        require(s['transport']['last_close']==proof['predecessor_close'] and not s['transport']['handoffs']
+            and s['transport']['zone_connections'] in (0,1)
+            and (not s.get('world') or s['world']['player']['name']=='1707120702'),'Accepted authentication cleanup ownership changed')
+        return dict(attempt=s['epoch'],public=s['epoch'],retry=s['retry'],zones=s['transport']['zone_connections'])
+
     def guard(self,route):
         req=route.request;u=urlsplit(req.url);path=u.path
         try:
@@ -687,16 +717,17 @@ class Run:
 
     def observe(self):
         self.page.evaluate('''() => {window.t613Events=[];window.t613Overflow=false;window.t613LastSeen=0;
-          const source=worldPreview.live.source;if(!source)throw Error('SSE missing');
+          const source=new EventSource('/api/events');window.t613Observer=source;window.t613ObserverOpen=false;
+          source.addEventListener('open',()=>{window.t613ObserverOpen=true});
           source.addEventListener('message',m=>{const e=JSON.parse(m.data);window.t613LastSeen=Math.max(t613LastSeen,e.id||0);
-          const types=['phase','protocol','entry','wire_update','quests_state','entity','entity_removed','entity_state',
+          const types=['phase','login_status','protocol','entry','wire_update','quests_state','entity','entity_removed','entity_state',
           'combat','attack_requested','attack_stopped','player_growth','player_stats','vitals','skills_state','gold',
           'drop','drop_removed','pickup','pickup_unconfirmed','inventory_delta','inventory_operation','inventory','pet','pet_snapshot'];
           if(!types.includes(e.type))return;
-          if(e.type==='protocol'&&(e.role!=='zone'||[100,101].includes(e.opcode)))return;
           if(t613Events.length>=16384){window.t613Overflow=true;return}
           // These production events contain only public non-auth data; no raw packet or credentials endpoint.
           t613Events.push(structuredClone(e));});}''')
+        self.page.wait_for_function('() => window.t613ObserverOpen===true',timeout=10000)
 
     def collect(self):
         if self.page is None:return
@@ -788,8 +819,11 @@ class Run:
             cell=current['entity']['cell']
             if max(abs(cell[i]-s['latest'][0]['target'][i]) for i in (0,1))<=12:
                 try:attack_paths(s,cell)
-                except (AssertionError,subprocess.SubprocessError):raise Partial('no_current_finite_no_gate_attack_approach')
-                return
+                except (AssertionError,subprocess.SubprocessError) as error:
+                    self.report.setdefault('approach_obstacles',[]).append(dict(epoch=s['epoch'],
+                        target=deepcopy(current),motion=deepcopy(s['latest'][0]),error=safe_error(error)))
+                    self.save()
+                else:return
             self.walk(cell)
         raise Partial('target_approach_exceeded_eight_segments')
 
@@ -842,8 +876,8 @@ class Run:
         else:
             result=self.page.evaluate('epoch => worldPreview.live.post("/api/resync",{epoch})',self.epoch)
             require(self.armed is None and result==dict(resyncing=True,epoch=self.epoch),'Unknown own resync result')
-        s=self.wait(lambda v:v['epoch']==self.epoch+1 and v['ready'],timeout=55)
-        require(s['retry']==self.retry+1 and s['transport']['last_close']==previous_close
+        s,auth=self.wait_auth(start_epoch=self.epoch+1,start_retry=self.retry+1,goal='online',origin_close=previous_close)
+        require(s['retry']==self.retry+1+int(auth['extra_used'])
             and s['world']['map']==before['world']['map'] and s['world']['map_collision']['entry_generation']>before['world']['map_collision']['entry_generation'],
             'One owned close and fresh current-map entry required')
         # No uncertain receipt is allowed into this normal recovery; new68 proves state only.
@@ -859,7 +893,7 @@ class Run:
         self.reference=old;self.epoch=self.attempt=s['epoch'];self.retry=s['retry'];self.recover_pending=False
         self.entry(s)
         require(self.page.evaluate('() => gameplay.selectedDrop===null'),'Recovery must clear old drop selection')
-        self.report['recovery']=dict(prior_connection_close=previous_close,public_epoch=self.epoch,
+        self.report['recovery']=dict(prior_connection_close=previous_close,public_epoch=self.epoch,authentication=auth,
             fresh66_68_43=True,quest2_in_progress=True,no_old_POST_replay=True,
             before_pickups=len(self.report['pickups']),trigger='normal_pickup_UI_zero81' if via_drop else 'explicit_production_resync',
             proves_post_pickup_save=False,pet_entry_differences=pet_differences,unexposed_growth_fields=unexposed,experience_save_verified=False)
@@ -937,9 +971,12 @@ class Run:
         self.page.goto(ORIGIN+'/',wait_until='domcontentloaded')
         self.page.wait_for_function('() => !!window.worldPreview && !!window.gameplay && !!window.characterSelectionUI')
         s=self.state();offline(s,self.args.before_epoch);self.snapshot('fresh_gateway',s)
-        self.click('#character-login',LOGIN,s);s=self.wait(lambda v:v['phase']=='selecting',timeout=45)
+        self.observe()  # Passive production SSE must exist before any login/selection.
+        self.click('#character-login',LOGIN,s)
+        s,auth=self.wait_auth(start_epoch=self.epoch,start_retry=self.retry,goal='selecting',timeout=45)
+        self.epoch=self.attempt=s['epoch'];self.retry=s['retry']
         expected_post(SELECT,s,self.epoch,{});self.snapshot('actual_roster',s)
-        self.page.wait_for_function('() => !!worldPreview.live.source');self.observe()
+        self.page.wait_for_function('() => !!worldPreview.live.source')
         self.page.locator('#character-selection input[type="radio"][value="2"]').check()
         self.click('#character-selection button:has-text("进入游戏")',SELECT,s)
         s=self.wait(lambda v:v['ready'],timeout=45);self.entry(s,initial=True)
@@ -972,6 +1009,7 @@ class Run:
                 self.report['drop_attribution_rejected']=safe_error(e);raise Partial('ambiguous_natural_drop_source')
             self.save()
         except Partial as e:reason=str(e)
+        self.report['stop_reason_before_recovery']=reason;self.report['stop_reason']=reason;self.save()
         s=self.inspect(self.state())
         if s['world']['combat']['target']:self.stop();s=self.inspect(self.state())
         if healthy(s):
@@ -1039,24 +1077,96 @@ def route_reference(report,terminal,proof,*,report_sha,terminal_sha,source_commi
     return {k:deepcopy(w[k]) for k in FIELDS},saved_path(state)
 
 
+CONTINUATION_INPUTS=('continuation_report','continuation_before_close','continuation_terminal',
+    'continuation_root_close','continuation_proof','continuation_lifecycle')
+
+
+def input_names(a):
+    extra=CONTINUATION_INPUTS if getattr(a,'continuation_report',None) else ()
+    return ('route_report','route_terminal','route_proof',*extra)
+
+
+def continuation_reference(a,route_reference_world):
+    """Actual01 precombat failure is a separate, root-closed latest baseline.
+    It never becomes a successful T612/T613 collection report.
+    """
+    values={name:read(Path(getattr(a,name)).resolve()) for name in CONTINUATION_INPUTS}
+    r=values['continuation_report'];before=values['continuation_before_close'];terminal=values['continuation_terminal']
+    close=values['continuation_root_close'];proof=values['continuation_proof'];life=values['continuation_lifecycle']
+    require(proof.get('status')=='verified_partial_precombat_and_owned_close'
+        and proof.get('full_other_assets_verified') is True and proof.get('collection_verified') is False
+        and proof.get('attacks')==proof.get('pickups')==0 and proof.get('actual_movement_updates')==1,
+        'Root reviewed precombat partial required; never fabricate passed')
+    for key,name in (('report_sha256','continuation_report'),('terminal_sha256','continuation_terminal'),
+        ('before_close_sha256','continuation_before_close'),('root_close_sha256','continuation_root_close')):
+        require(proof.get(key)==getattr(a,name+'_sha256'),'Root partial proof SHA binding differs')
+    require(re.fullmatch('[0-9a-f]{40}',a.continuation_source_commit or '')
+        and r.get('source_commit')==proof.get('source_commit')==a.continuation_source_commit
+        and r.get('source_digest')==digest(r['source_sha256']) and r.get('tool')=='T613'
+        and r.get('status')=='failed' and r.get('actual_game_server') is True and r.get('real_browser') is True
+        and r.get('synthetic_events') is False and not r['errors'] and not r['fights'] and not r['pickups']
+        and len(r['walks'])==1 and [x['path'] for x in r['requests']]==[LOGIN,SELECT,MOVE,RESYNC],
+        'Only actual source-bound failed precombat run may continue')
+    require(r['route_source_commit']==a.route_source_commit
+        and all(r['input_bindings'][k]['sha256']==getattr(a,k+'_sha256') for k in ('route_report','route_terminal','route_proof')),
+        'Partial must inherit the same real T612 route proof')
+    entries=[x['state'] for x in r['steps'] if x['step'].startswith('entry_')]
+    pres=[x['state'] for x in r['steps'] if x['step']=='before_resync']
+    require(len(entries)==len(pres)==1,'Unique original precombat entry and resync baseline required')
+    initial,pre=entries[0],pres[0];old=deepcopy(route_reference_world)
+    cross_entry_pets(old['pets'],initial['world']['pets']);old['pets']=deepcopy(initial['world']['pets']);assets(old,initial)
+    assets({k:deepcopy(initial['world'][k]) for k in FIELDS},pre)
+    require(before['epoch']==pre['epoch']+2 and before['retry']==pre['retry']+2 and before['phase']=='online'
+        and before['ready'] is True and before['connected'] is True and before['pending'] is None
+        and before['world']['map']=='023' and before['transport']['zone_connections']==1
+        and not before['transport']['handoffs'] and before['transport']['last_close']==dict(
+            epoch=pre['epoch']+1,complete=True,roles=['login','manager']), 'Actual root recovered precombat state required')
+    require(before['world']['player']['cell'] in saved_path(pre),'Root fresh66 must lie on actual last reported segment')
+    old,_=recovered_assets(pre,before,pre['world']['inventory']['pocket'])
+    for state in (pre,before):
+        require(not any(state['packet_counts'].get(k,0) for k in ('zone:send:122','zone:send:129','zone:receive:123','zone:receive:133')),
+            'Continuation cannot skip any combat or pickup result')
+    manager=[(e['epoch'],e['result']) for e in life if e['type']=='login_status' and e.get('stage')=='manager_auth']
+    require(manager==[(pre['epoch'],1),(pre['epoch']+1,0),(before['epoch'],1)],'Actual failed/accepted manager lifecycle required')
+    require(close.get('path')==LOGOUT and close.get('body')=={} and close.get('result')=={'offline':True}
+        and close.get('before_epoch')==before['epoch'] and close.get('after_epoch')==terminal['epoch']
+        and close.get('full_assets_compared') is True and close.get('own_map')=='023'
+        and close.get('own_cell')==before['world']['player']['cell']
+        and close.get('only_actions')==['login','select','move','resync']
+        and close.get('attempt214_manager_rejected') is True and close.get('attempt215_manager_accepted') is True,
+        'Exact actual01 root close and no-business attestation required')
+    offline(terminal,before['epoch']+1,attempt=before['epoch'],zones=1,retry=before['retry'])
+    require(proof.get('offline_epoch')==terminal['epoch'] and proof.get('current_cell')==before['world']['player']['cell'],
+        'Root partial latest location/epoch differs')
+    return {k:deepcopy(before['world'][k]) for k in FIELDS},saved_path(before),terminal
+
+
 def preflight(a):
     source=hashes();current=head()
     require(re.fullmatch('[0-9a-f]{40}',a.source_commit or '') and a.source_commit==current
         and a.loaded_gateway_commit==current and a.source_digest==digest(source),'Frozen loaded source attestation differs')
-    for name in ('route_report','route_terminal','route_proof','root_lease'):
+    present=[bool(getattr(a,n,None)) or bool(getattr(a,n+'_sha256',None)) for n in CONTINUATION_INPUTS]
+    require((not any(present) and not getattr(a,'continuation_source_commit',None))
+        or all(present) and bool(getattr(a,'continuation_source_commit',None)),
+        'All separate partial continuation inputs and source are required')
+    for name in (*input_names(a),'root_lease'):
         require(sha(Path(getattr(a,name)).resolve())==getattr(a,name+'_sha256'),'Exact input SHA required: '+name)
     r,t,p=(read(Path(getattr(a,k)).resolve()) for k in ('route_report','route_terminal','route_proof'))
     reference,cells=route_reference(r,t,p,report_sha=a.route_report_sha256,terminal_sha=a.route_terminal_sha256,
         source_commit=a.route_source_commit)
+    a.offline_state=a.route_terminal;a.offline_state_sha256=a.route_terminal_sha256
+    if any(present):
+        reference,cells,t=continuation_reference(a,reference)
+        a.offline_state=a.continuation_terminal;a.offline_state_sha256=a.continuation_terminal_sha256
     require(type(a.before_epoch) is int and a.before_epoch==t['epoch'] and type(a.gateway_pid) is int
         and a.gateway_pid>1 and a.exclusive_root_lease,'Actual latest offline epoch/PID/root lease required')
     lease=read(Path(a.root_lease).resolve())
     expected=dict(owner='root',status='active',character='1707120702',slot=2,source_commit=current,
         loaded_gateway_commit=current,gateway_pid=a.gateway_pid,before_offline_epoch=a.before_epoch,
-        offline_state_sha256=a.route_terminal_sha256,account_ref='configured test account (not emitted)')
+        offline_state_sha256=a.offline_state_sha256,account_ref='configured test account (not emitted)')
     require(all(lease.get(k)==v for k,v in expected.items()) and 'T613' in lease.get('purpose','')
         and isinstance(lease.get('expected_end'),str) and bool(lease['expected_end']),'Current exclusive root lease required')
-    a.saved_cells=cells;a.offline_state=a.route_terminal;a.offline_state_sha256=a.route_terminal_sha256
+    a.saved_cells=cells
     return source,reference
 
 
@@ -1120,13 +1230,76 @@ process.stdout.write(JSON.stringify(v.starts.map(a=>n.findNative(p(a),p(v.goal))
     return dict(reported=paths[0],paced_reference=paths[1],pacing=pace,goal=deepcopy(goal))
 
 
+def auth_progress(s,events,closes,*,start_epoch,start_retry,origin_close=None,extra_available=True,goal='online'):
+    """One narrow manager0 -> next manager1 exception, never a general retry gate.
+    Polling remains read-only until a complete accepted boundary proof exists.
+    """
+    first=start_epoch;epoch=s['epoch'];retry=s['retry']
+    require(s['mode']=='standalone' and type(epoch) is int and type(retry) is int
+        and not s['transport']['handoffs'],'Authentication ownership/topology changed')
+    expected_closes={first:dict(epoch=first,complete=True,roles=['login','manager'])}
+    if origin_close is not None:expected_closes[origin_close['epoch']]=origin_close
+    close=s['transport']['last_close']
+    if close and close.get('epoch') in expected_closes:
+        require(close==expected_closes[close['epoch']],'Authentication predecessor close incomplete or different')
+        closes[str(close['epoch'])]=deepcopy(close)
+    if origin_close is not None and epoch==first-1:
+        require(retry in (start_retry-1,start_retry) and s['phase']=='reconnecting'
+            and s['transport']['zone_connections']<=1,'Only requested old connection teardown allowed')
+        return dict(accepted=False)
+    require(epoch in (first,first+1),'Authentication exceeded one extra epoch')
+    rows=[e for e in events if e.get('epoch')==first]
+    rejected=[e for e in rows if e['type']=='login_status' and e.get('stage')=='manager_auth']
+    extra=epoch==first+1 or retry==start_retry+1
+    if extra:
+        require(extra_available and len(rejected)==1 and rejected[0].get('shape')=='valid' and rejected[0].get('result')==0,
+            'Extra authentication requires one actual valid manager result0')
+        reconnect=[e for e in rows if e['type']=='phase' and e.get('phase')=='reconnecting']
+        require(len(reconnect)==1 and reconnect[0].get('reason')=='LoginRejected'
+            and reconnect[0].get('retry')==start_retry+1 and reconnect[0]['id']>rejected[0]['id'],
+            'Extra authentication must follow the same rejected manager attempt')
+        require(not any(e['type']=='protocol' and (e.get('role')=='zone'
+            or e.get('role')=='manager' and e.get('direction')=='send' and e.get('opcode')!=0)
+            or e['type']=='phase' and e.get('phase') in ('selecting','entering','online') for e in rows),
+            'Rejected authentication must have no roster selection or Zone activity')
+        if epoch==first:
+            require(retry==start_retry+1 and s['phase']=='reconnecting' and s['world'] is None
+                and s['transport']['zone_connections']==0,'Rejected attempt must remain pre-Zone')
+            return dict(accepted=False)
+        require(retry==start_retry+1 and closes.get(str(first))==expected_closes[first],
+            'Extra attempt requires actual complete rejected login/manager close')
+    else:require(epoch==first and retry==start_retry,'Unexpected authentication retry')
+    if s['phase']!=goal:
+        require(s['phase'] in ('login','characters','entering') and (goal=='online' or s['phase']!='entering'),
+            'Unexpected authentication phase')
+        return dict(accepted=False)
+    current=[e for e in events if e.get('epoch')==epoch and e['type']=='login_status' and e.get('stage')=='manager_auth']
+    require(len(current)==1 and current[0].get('shape')=='valid' and current[0].get('result')==1
+        and s['transport']['manager_login_result']==1,'Only actual valid manager result1 may finish authentication')
+    if origin_close is not None:
+        require(closes.get(str(origin_close['epoch']))==origin_close,'Missing actual original owned connection close')
+    predecessor=expected_closes[first] if extra else origin_close
+    require(s['transport']['last_close']==predecessor and s['connected'] is True
+        and s['transport']['zone_connections']==(1 if goal=='online' else 0),
+        'Accepted authentication must preserve exact predecessor and Zone count')
+    if goal=='selecting':require(not s['ready'] and s['world'] is None,'Initial authentication must stop at normal selection')
+    else:require(s['ready'] is True and s['world']['map']=='023' and s['world']['player']['name']=='1707120702'
+        and s['world']['player']['type']==0,'Owned recovery must return exact current character/map')
+    return dict(accepted=True,epoch=epoch,retry=retry,extra_used=bool(extra),actual_closes=deepcopy(closes),
+        manager_results=[dict(epoch=e['epoch'],id=e['id'],result=e['result']) for e in events
+            if e.get('epoch') in (first,epoch) and e['type']=='login_status' and e.get('stage')=='manager_auth'],
+        predecessor_close=deepcopy(predecessor),goal=goal)
+
+
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
     for n in ('print-source-digest','preflight-only','execute-natural-leaf-live','exclusive-root-lease'):p.add_argument('--'+n,action='store_true')
     names=('source-commit','source-digest','loaded-gateway-commit','route-source-commit',
         'route-report','route-report-sha256','route-terminal','route-terminal-sha256','route-proof','route-proof-sha256',
         'root-lease','root-lease-sha256')
-    for n in (*names,'output'):p.add_argument('--'+n)
+    for n in (*names,'output','continuation-source-commit'):p.add_argument('--'+n)
+    for n in CONTINUATION_INPUTS:
+        p.add_argument('--'+n.replace('_','-'));p.add_argument('--'+n.replace('_','-')+'-sha256')
     p.add_argument('--before-epoch',type=int);p.add_argument('--gateway-pid',type=int);a=p.parse_args(argv)
     if a.print_source_digest:print(digest(hashes()));return 0
     require(all(getattr(a,n.replace('-','_')) is not None for n in (*names,'before-epoch','gateway-pid')),

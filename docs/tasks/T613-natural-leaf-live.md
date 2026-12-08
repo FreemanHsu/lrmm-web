@@ -12,7 +12,7 @@
 
 ## 输入和root执行契约
 
-尚无实际T612成功输入，不能伪造preflight或标实服通过。全部运行参数从root真实归档产生：
+首版交付时尚无实际T612成功输入，未伪造preflight或标实服通过；后续actual01与续跑契约见下节。全部运行参数从root真实归档产生：
 
 - `--route-report` / `--route-report-sha256`：实际T612 report；必须tool T612、passed、actual_game_server/real_browser true、synthetic_events false、source_hashes_stable/protected_assets_verified/route_verified/recovery_verified/ended_offline/normal_close_verified true、无errors/root_action_required。
 - `--route-terminal` / `--route-terminal-sha256`：实际正常关闭末态；除bridge_ms与report.terminal_state一致，close_identity精确核验。
@@ -43,3 +43,27 @@ python3 -B tests/browser/test_natural_leaf_live.py \
 专项为合成当前023状态/负向变更与已归档T587真实自然成长链重放，无浏览器/网络/账号读取。测试不模拟实服成功；真实T612输入、023战斗能力、随机357、拾取和恢复均由root后续执行。
 
 离线专项最终20项通过（约1.3秒）；`--help`、`--print-source-digest`及全局未定义名称静态检查通过。未运行Chrome、HTTP、SSH、SQL、实服或实际输入preflight。
+
+
+## actual01 后有限修复
+
+root冻结2953b6f的actual01仍为failed，原报告不改写：213入023/[220,66]、当前197 key4:175 generation8 HP57/57，[203,78]，实际一75到target[208,66]，零attack/pickup；恢复214 manager result0后production215 result1入图，旧driver因额外retry退出。root以215完整资产和正常logout到216收尾，证明为`t613-root-verification-01.json`，不把根审收尾当作原driver通过。
+
+接近阻碍已用actual01 `before_resync` 原collision离线复现：reported[220,66]→[203,78] native为stalled/21格；paced[208,66]→[203,78]为stalled/9格，均无门。当前普通安全导航可给下一段[196,66]。旧代码仅凭target距离≤12尝试攻击proof，失败立即Partial；本修复在原8段上限内继续原安全导航取得新75，仍保持攻击双native≤25、完整collision和metadata禁门。每次阻碍保留原target/motion/error；任何Partial在resync前落`stop_reason_before_recovery`和`stop_reason`，恢复再失败也不丢失原因。
+
+认证只增加本driver的有限观测适配：正常登录前建立独立只读生产SSE，保留phase/login_status及不含内容的protocol元数据；认证等待每次保存transport与packet_counts。全会话初始登录和唯一自有resync合计最多一次额外manager认证，必须同一连续epoch/retry链上的valid manager result0、同段LoginRejected、零Zone/零选角业务、实际complete login+manager关闭，下一段实际result1。自有恢复还必须已记录原login+manager+zone complete关闭；未捕获任一关闭、result2/未知结果、其它异常/第二次额外重连均不放行。实际字段完整核验后才更新owned epoch，正常业务wait仍严格原retry门禁。production登录规则与重试机制没有修改。
+
+actual01没有留出213完整close快照，新认证门禁会拒绝把其历史轨迹当作完整新门禁证明。新的续跑仅根据独立根审当前215/216前像，另以六文件及SHA绑定，不伪造T612 passed：
+
+- `--continuation-report docs/evidence/t613-natural-leaf-actual01/report.json`
+- `--continuation-before-close docs/evidence/t613-before-root-close.json`
+- `--continuation-terminal docs/evidence/t613-offline-final-state-01.json`
+- `--continuation-root-close docs/evidence/t613-root-close-01.json`
+- `--continuation-proof docs/evidence/t613-root-verification-01.json`
+- `--continuation-lifecycle docs/evidence/t613-natural-leaf-actual01/login-lifecycle.json`
+
+以上各参数须同时给同名`-sha256`，另给`--continuation-source-commit 2953b6ff8a20da4944e1b457c6f22d2b429ca41e`；原T612的route-report/terminal/proof/source参数仍保留且与actual01继承绑定完全一致。root-close中attempt214/215字段名是此份已归档根审的原字段，不作为下一次运行epoch常量。`--before-epoch`及lease的offline SHA此时用实际continuation terminal（当前216），新66位置从215实际reported native path求得[208,66]。新T613 source、digest、PID和lease仍由root当前冻结值填写；通过offline preflight后按原命令执行唯一新output。
+
+专项使用Git不可变归档2b2b2fba646e80e5819d448bb4a4c31152a8e944中的实际report/close/proof及合成认证反例，未再次实服操作。没有扩大为通用登录重构，也没有放宽任何战斗/经济结果、source冻结或未知资产门禁。
+
+本轮31专项全部通过（2.759秒），包括actual01原collision重放、有限接近、两处认证边界的0→1与缺失close/Zone业务/第二额外重连反例、早期只读SSE事件收集、部分报告续跑资产及源绑定。`--help`、动态digest、静态未定义名称检查及diff whitespace检查通过。未访问实服、Chrome、HTTP、SSH或SQL。
