@@ -10,3 +10,7 @@ root已追加原共享driver的--learn-targets 4/8/4,8分支（旧T704路径保�
 
 T758 30f10b9根审后集成be65119：两目标候选/显式provider许可/只读菜单/UI，未改共享session。根105学习协议/会话/API/配置回归1.810s、22UI及transport通过；T760独立只读审查与14纯driver通过，未发现具体额外消费或旧终态误判。正常Chrome target-learning-browser-02十二项通过2.974s，两个实际现有技能不阻挡新目标预览/取消/准确费用/错skill回执拒绝/迟到HTTP/0级不能施放。01失败是脚本把draft.candidate.skill误写draft.skill，产品无改动；原失败保留。所有本机浏览器/HTTP已关闭、零游戏网络。
 下一步冻结主库driver与记录；fresh自有slot2正常学习4/8各一次、恢复/退出，结果不明停止，不升级/施法。尚未取得本次游戏PID或新角色状态。
+
+actual01已实际完成：1b85086，自有slot2 1707120702 fresh378为057/[103,106]、GP2810212、SP3、技能1lv2/8点和2lv1/3点、六口袋宠/12物品。正常两条NPC前向路径分别实际201，4新0级/GP2780212、8新0级/GP2774212，SP保持3；原46/BE/49/A7存在，18HTTP全200，零移动/分配/施法。379完整恢复保持两新技能与精确全非目标资产，normaloffline380；own29232/父29223/SSH29231停止，五端口核空，lease01 released。原75条脱敏包与五图待根审归档。低级施放未做。
+
+接续一次所选只读存档：固定拥有者uid1/slot2/BINARY角色名绑定，只查GP/SP和完整u_HeroSkill有界31行+重复计数，root专用；复用owned_console_query，无游戏/写库/全表/账号猜测。工具check_learning_result_save.py要求真实passed+normaloffline+唯一recovered。尚未执行，不先宣称保存通过。

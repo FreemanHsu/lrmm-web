@@ -6,7 +6,7 @@
 
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。测试服全部虚拟资产已获长期使用授权；仍不授权现实付费、删除/重置存档、DB/规则/概率/GM修改、无关玩家消息或公共暴露。
 
-当前无自有游戏连接或网关。最后游戏为T747 actual02/46d0da5正常offline377；网关22695/父22689/SSH22694停止，五端口核空，lease02 released。随后固定只读SQL已退出控制台。T755只进行了静态本机Chrome，所有浏览器/本机HTTP均关闭。75510e6默认无联网回归已退出0：6253 Python/237.640s、全部默认JS/缓存地图通过，无实际跳过；日志var/t755-default-01.log。
+当前无自有游戏连接或网关。最后游戏已变为T759 actual01/1b85086正常offline380，own29232/父29223/SSH29231停止、五端口核空、lease released。此前T747 actual02/46d0da5正常offline377；网关22695/父22689/SSH22694停止，五端口核空，lease02 released。随后固定只读SQL已退出控制台。T755只进行了静态本机Chrome，所有浏览器/本机HTTP均关闭。75510e6默认无联网回归已退出0：6253 Python/237.640s、全部默认JS/缓存地图通过，无实际跳过；日志var/t755-default-01.log。
 
 第二自有账号仍缺：已有配置/原bat仅同教程账号，先前异步询问配置路径或正常注册入口仍待回复。不重复问、不猜DB账号归属或改库建号；仅阻塞真实双会话可见/移动/离开/私聊验收。
 
@@ -14,7 +14,7 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。测试服�
 
 T747 actual02最终377离线：arlen1707 type0/Lv200，112/[41,180]，HP39543/39543、MP915/915、GP4169224835、SP90/18技能。20物品槽/11装备/8宠归属；源18普通3704×983；出战0/resource1318 HP41301/max60724、MP346/max705。九时效逐槽单列，其它完整资产保持，见t747-root-verification-02。固定只读所选保存核到HP41301/MP346/源983（t747-selected-save-01）。本批T755没有消耗资产。
 
-slot2 1707120702仍只知T704历史334：057/[103,106]、Lv15、HP59/59、MP10/15、GP2810212、free49/SP3、skill1lv2/skill2lv1、任务1/2完成、12背包/无装备/六宠全口袋；不是当前重新读取状态。slot1 1707120701历史Lv1。任务2不重复提交，NPC262/task3部署阻塞仍保留。
+slot2 1707120702最新T759 actual01/379恢复→380正常离线：057/[103,106]、Lv15、HP59/59、MP13/15、GP2774212、SP3，skill1lv2/allocated8、2lv1/allocated3、新4lv0/0、新8lv0/0；12背包/无装备/六宠全口袋，任务/44和全部非目标资产保持。两次学习实际合扣36000GP，恢复已核，所选保存SQL待核。slot1 1707120701历史Lv1。任务2不重复提交，NPC262/task3部署阻塞仍保留。
 
 ## 当前有限里程碑 T755
 
@@ -27,7 +27,7 @@ T728最高火球真实65MP/2450伤害、T742最高昏迷真实90MP/99/45及完�
 ## 新增功能覆盖队列
 
 1. T755有限验收已完成：T752/T753/T754三个停止树/临时分支/附件已清理。五个原提交与集成patch逐字节相等，独有四文件已hash归档，完整Git bundle已验证；保留main及当前集成，见t755-milestone-cleanup。
-2. T756短期只读研究已交付停止：火球/昏迷合法学习入口，明确文件归属docs/research/t756-target-skill-learning-entry.md与tasks/T756；不改代码/缓存，不联网。T757一次当前只读已经核到4/group0/30000GP/SP0、8/group0/6000GP/SP0，console退出；原通用函数+原菜单+部署字段足以确认本环境规则，原MYD学习字段未解保留，不能伪写原静态相等。T758在/Users/jun/.codex/worktrees/t758/lrmm-web、codex/t758-target-learning-entry基于1cab292交付30f10b9，已根审集成be65119并停止，独占学习family/provider/policy/UI及专项；root T759复用原live driver和离线Chrome，新--learn-targets只学习0级，不升级/施法。T760只读独立复核root新driver和14测试通过，已停止。root正常学习Chrome12检查、105学习单元及22UI/transport通过，待冻结后实服两条学习0级流程。仅必要未知点深挖。低角色MP/SP前置仍须实际核对与合法成长。
+2. T756短期只读研究已交付停止：火球/昏迷合法学习入口，明确文件归属docs/research/t756-target-skill-learning-entry.md与tasks/T756；不改代码/缓存，不联网。T757一次当前只读已经核到4/group0/30000GP/SP0、8/group0/6000GP/SP0，console退出；原通用函数+原菜单+部署字段足以确认本环境规则，原MYD学习字段未解保留，不能伪写原静态相等。T758在/Users/jun/.codex/worktrees/t758/lrmm-web、codex/t758-target-learning-entry基于1cab292交付30f10b9，已根审集成be65119并停止，独占学习family/provider/policy/UI及专项；root T759复用原live driver和离线Chrome，新--learn-targets只学习0级，不升级/施法。T760只读独立复核root新driver和14测试通过，已停止。root正常学习Chrome12检查、105学习单元及22UI/transport通过，实服actual01两条学习0级及379恢复、380正常离线已通过，原包/完整资产归档和所选只读保存核对中。仅必要未知点深挖。低角色MP/SP前置仍须实际核对与合法成长。
 3. 多人账号一到即做真实双自有会话基础。地图资源/正式交互继续按已有机制扩展，新增流程与必要验收欠项并行，不再由少数稀有结果占唯一主线。
 
 ## 验收欠项队列
