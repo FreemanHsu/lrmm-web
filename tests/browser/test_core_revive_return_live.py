@@ -358,7 +358,7 @@ class Run(old.Run):
             self.report.update(tool='T666',continuation_mode='after_t664_actual01',historical_bindings={**PINS,**CONT_PINS},
                 reused_historical_actions=dict(report=CONT_REPORT,revive_confirmed=True,recall_confirmed=True,not_current_run=True),
                 limits=['Zero C3/8C; 240 moves/one9B/oneC1/one resync; no A0, combat, pickup, task251, SQL.',
-                    'Fresh059/[30,64], seven pocket pets and8115x8; full actual01 assets and fresh67/44 required.',
+                    'Fresh059 at server66 position, seven pocket pets and8115x8; full actual01 assets and fresh67/44 required.',
                     'Historical failed status unchanged; current events/counts never include historical actions.'])
     frozen=adapted(old.Run.frozen,hashes=hashes)
     fresh_gateway=adapted(t.Run.fresh_gateway,offline=offline)
@@ -435,7 +435,7 @@ class Run(old.Run):
             and not m.get('position_requires_resync') and 'request_id' not in m,'Fresh66 actual owner position')
         if initial:
             require(s['world']['map']==('059' if self.continuation else '023')
-                and m['cell']==([30,64] if self.continuation else [92,188]),'Exact saved initial map/cell')
+                and (self.continuation or m['cell']==[92,188]),'Expected initial map and original-mode saved cell')
             if self.continuation:
                 require(v==[0]*10,'Continuation initial44 differs from frozen actual01')
                 require(s.get('pet_revive_scroll_operation') is None and s['world'].get('pet_operation') is None,'No historical receipts in fresh gateway')

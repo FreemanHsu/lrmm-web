@@ -1,0 +1,20 @@
+{
+  "status": "verified_fresh_entry_assets_initial_coordinate_assumption",
+  "source_commit": "db842462a1d5c115938471f0280fb64bf7e1cb41",
+  "report_sha256": "ab7b136a6d071bf5c55867cddcd4810554152df2b121bbb7cc2e39296e69c2ac",
+  "raw_sha256": "a4bf2e8e51fb58aaed48172bce9bb180fbc0321d8bc3ecc92f0262e09fa58ce5",
+  "source_files_verified": 685,
+  "initial_epoch": 295,
+  "map": "059",
+  "cell": [
+    30,
+    66
+  ],
+  "ready": true,
+  "full_assets_verified": true,
+  "zero_moves": true,
+  "zero_economic_requests": true,
+  "normal_offline_epoch": 296,
+  "close_attempt": 295,
+  "limitation": "Original report remains failed due expected30,64 instead of server new66 30,66; no query/A0."
+}

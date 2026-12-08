@@ -300,15 +300,22 @@ class DriverTests(unittest.TestCase):
             r=run(out);r.args.continue_after_t664_actual01=True
             s=d.continuation();r=d.Run(r.args,{},s['world'],Path(out));r.epoch=s['epoch']
             r.sync_events=Mock(side_effect=AssertionError('Do not reach browser before preimage guards'))
-            for map_name,cell in (('023',[30,64]),('059',[31,64])):
+            for map_name,cell in (('023',[30,64]),):
                 bad=deepcopy(s);bad['world']['map']=map_name;bad['world']['player']['cell']=cell
                 bad['latest'][0].update(cell=cell,target=cell)
-                with self.assertRaisesRegex(AssertionError,'Exact saved initial map/cell'):r.entry(bad,initial=True)
+                with self.assertRaisesRegex(AssertionError,'Expected initial map'):r.entry(bad,initial=True)
             bad=deepcopy(s);bad['pet_revive_scroll_operation']={'prior_session':True}
             with self.assertRaisesRegex(AssertionError,'No historical receipts'):r.entry(bad,initial=True)
             bad=deepcopy(s);bad['world']['synthesis_techniques'][0]=1
             with self.assertRaisesRegex(AssertionError,'Continuation initial44'):r.entry(bad,initial=True)
             r.sync_events.assert_not_called()
+            # Actual T666 fresh66 uses30,66 after prior unacknowledged transfer
+            # showed30,64. Navigation must begin at the current server position.
+            current=deepcopy(s);current['world']['player']['cell']=[30,66]
+            current['latest'][0].update(cell=[30,66],target=[30,66])
+            current['pet_revive_scroll_operation']=None
+            with self.assertRaisesRegex(AssertionError,'Do not reach browser'):r.entry(current,initial=True)
+            r.sync_events.assert_called_once()
 
     def test_continuation_recovery_does_not_require_or_accept_historical_receipts(self):
         for receipt_key in (None,'pet_revive_scroll_operation','pet_operation'):

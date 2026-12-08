@@ -8,10 +8,12 @@ actual01 已真实完成一次 C3/A4/85（8115 槽2，9→8，新21口袋1 varia
 
 续接 fresh gateway 必须现场独立核对 epoch≥294、retry0/last_closeNone、当前源码/loaded commit/digest/PID。lease 仍要求唯一 root/active、slot2/type0角色1707120702及 serial7716523971272904706；purpose含T666，baseline_report_sha256/baseline_proof_sha256改绑actual01，另要求 continuation_mode=`after_t664_actual01`、continuation_bindings=driver的完整CONT_PINS。输出新 `var/t666-*`，不能复用旧目录。
 
-首次正常登录/slot2进入要求 fresh059/[30,64]、七只全口袋、卷轴8、完整新66/七67/68/43/44，复用全资产比对。仅走059→017→003→057正常canvas与现有双路径/实际75反馈、完整新入图屏障，再正常UI唯一9B/C1、真实有效C2、2600GP预览取消（零POST/A0）、生产resync全资产/44/旧意图隔离、归属明确的logout。所有 C3/8C 在预算及操作入口均拒绝；未知结果不重发，外部归属变化不得关闭 他人连接。C2=0/255仍如实partial，不重查。
+首次正常登录/slot2进入要求 fresh059/当前server66坐标、七只全口袋、卷轴8、完整新66/七67/68/43/44，复用全资产比对。仅走059→017→003→057正常canvas与现有双路径/实际75反馈、完整新入图屏障，再正常UI唯一9B/C1、真实有效C2、2600GP预览取消（零POST/A0）、生产resync全资产/44/旧意图隔离、归属明确的logout。所有 C3/8C 在预算及操作入口均拒绝；未知结果不重发，外部归属变化不得关闭 他人连接。C2=0/255仍如实partial，不重查。
 
 经济操作、随机结果和断线恢复继续保留必要验证；本任务不宣称实际剩余返程、有效C2、A0、随机结果或SQL保存已验证。优先交付完整可玩闭环，复用可靠历史证据，不重启已完成研究或默认回归。每里程碑 root 验收集成后归档必要证据与可复现材料，核停工、补丁等价/实际集成、无未提交及独有var成果，再清理满足条件的任务分支/worktree；保留活跃/待验收/用户/main/主集成，不改历史、不推送。本任务未建工作树，无独有实服var产物。
 
 离线专项：`PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests/unit -p test_core_revive_return_live_driver.py -v`，24项全部通过，3.770秒；原17项保留，新增7项覆盖历史pins/完整消费前像、零计数续接与双动作防重、当前包audit、全部资产与原文宠物错误拒绝、初始map/cell/44/旧收据门禁、显式lease绑定及resync旧收据隔离。恢复单测mock传输边界，不能代替实服恢复证据。未跑全系统回归、Chrome、网络、API、SQL或实服；主库生产entry修复与全默认回归由root负责，未改其文件。任务无提交，交由root顺序验收集成；交付后停止写这三文件。
 
 root审查预算/当前原包计数/初始全资产/恢复收据隔离，24专项主库复核通过（3.795s），var/t666-root-driver-tests-01.log。agent停工；待冻结当前提交后root独占真实运行，当前没有实服续接证据。
+
+实际01冻结db84246：新295正常059/[30,66]、69/ready及全资产通过，初始坐标硬编码30,64错误导致driver failed；仅login/select/logout，正常offline296/closed295，无经济或移动。root685源/13原包核验，原failed保留；修为当前server66坐标导航，仍校验当前motion与新player坐标一致、正确059及全部资产。24专项3.463s通过；不因普通两格出生点变化追加区域研究。
