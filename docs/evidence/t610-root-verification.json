@@ -1,0 +1,66 @@
+{
+  "status": "verified_selected_task2_acceptance_save",
+  "source_commit": "8a9aa6df55f851ba251716db9871f68293e9f5eb",
+  "live_source_commit": "0221ccd927b42cd241471b31572db4617432288c",
+  "report_sha256": "244fd8a949375e33ed7fac21c4106bde7d47b260576ca892a03c3ed7744b54b8",
+  "live_report_sha256": "dbe25bdd1279cb08421c86b48cf088f1475e4e8347b41030525ee59518fcef12",
+  "offline_epoch": 204,
+  "queries": 8,
+  "console_sessions": 1,
+  "normal_console_exit": true,
+  "source_files_checked": 29,
+  "identity_before_after": [
+    [
+      1,
+      2,
+      "7716523971272904706",
+      0,
+      1
+    ]
+  ],
+  "quest_log": [
+    [
+      1,
+      2,
+      1796684025,
+      1796690807,
+      1
+    ],
+    [
+      2,
+      1,
+      1796694080,
+      0,
+      0
+    ]
+  ],
+  "hidden_switches": [
+    [
+      8,
+      1,
+      0
+    ],
+    [
+      1001,
+      1,
+      0
+    ]
+  ],
+  "hero": [
+    [
+      1,
+      2,
+      "7716523971272904706",
+      0,
+      282476
+    ]
+  ],
+  "bag_rows": 13,
+  "inventory_gold_sql_match": true,
+  "task2_in_progress_saved": true,
+  "limitations": [
+    "Selected fields via separate read-only SELECTs; not atomic snapshot/full save/crash durability.",
+    "No immediate pre-action SQL for hidden switch delta; observed values only.",
+    "Natural357 and task2 completion still pending."
+  ]
+}

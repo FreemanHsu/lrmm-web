@@ -1,0 +1,1187 @@
+{
+  "tool": "T610",
+  "status": "selected_fields_observed",
+  "read_only": true,
+  "source_commit": "8a9aa6df55f851ba251716db9871f68293e9f5eb",
+  "source_digest": "f8c9a48d44b4da7d4aa372047be32321c6865af0381cd3a0edf420ed55f5a20b",
+  "source_sha256_start": {
+    "docs/tasks/T610-quest2-acceptance-save.md": "a07319fdcdb1b97efcc10bbeb8924a4c538bd51f2e8bf3f62b215b643676639e",
+    "gateway/durable_json_store.py": "db9678bd5f076eb911924a323f26f5d73a183e060997c73e7b718e852f80447d",
+    "gateway/entry.py": "7bb47f7e31fc409809e1bd2f373c0db6438138f8ec1af5d54c73cd674d008285",
+    "gateway/npc.py": "a78a94dfd1ccc5fece3f6e3f14320f383ff60205f3072e56106bc394d95d6e32",
+    "gateway/pet_view.py": "77fe15c5943c3ef9b1bf479d13137cf258772c1dc76555271354941193ba0e63",
+    "gateway/skill_effects.py": "9d9719c72a06063596495660fa0c957c8b0c862e223ee7d46a7a83b8be370150",
+    "gateway/starter_reward_journal.py": "26a107f4884caf50a759ce312658f2334af460ec2503aa7d1c385672d41b37b9",
+    "gateway/starter_reward_manifest.py": "0f5ee97c3eebc7c0af36979fcf3f413a3e9a1f3e825761a52adaa81e5aeaf58c",
+    "gateway/starter_reward_registry.py": "60209afa1cfb493c2fcdfc54806843eab1d2f399e2b5dbbf749e99eeedad2e92",
+    "gateway/starter_reward_snapshot.py": "da1c4c23fbe2758fcb0caee7247014f4603d504e11d6f0f32b8b337d4feb844d",
+    "tests/unit/test_ordinary_purchase_configuration.py": "aa58b36080f12413df27b8089735538c485e8d42400ab3bf122ef70500b355bd",
+    "tests/unit/test_quest2_acceptance_save.py": "eaabd3ec2989afe561b512c4e426a87eb8b9ebcd42aa5f7267bc279209422688",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_ordinary_purchase_configuration.py": "6ff73397e56f653aca7c22ca416d2deefbef92a12b764b32fad5369beaf31a4f",
+    "tools/check_quest2_acceptance_save.py": "6c4e1a722c4e5fa4a941cf8663c958bed6c0956c1bbbec0fbfdc7004621305b5",
+    "tools/check_quest_acceptance_save.py": "7995dd0ed1e291fc5a3322f84050142a1b357763ba408d9a7d08187c562adfb1",
+    "tools/check_stack_purchase_save.py": "c4ce60e9d3b2fbc0f3488485cf94352b71d08c39ab16fd878373b427e130e04e",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_storage_configuration.py": "3731cf83d2a33d85e3c8893ac2ac1b26f51c752e2827612c4a01cf46bccae26c",
+    "tools/check_storage_save.py": "fe93953bfaea33a6f6aa0e3349565e6ac315179e67874c3ff3f391b6bb43a051",
+    "tools/quest2_acceptance_save_model.py": "75d3413f36897a8fd58e503b0b2f6b36a91d620beaa6cd9553db71559275cf28",
+    "tools/quest_bead_save_model.py": "ffaa439f9dd4880d8c9b3dd673ee717868eaa4485e22b076c694290599bea392",
+    "tools/research_item_duration.py": "a3ba87303d070977dcc2d879ad3eeca551e4ebdbf90fdd9ea31a5e80de93eb34",
+    "tools/starter_reward_save_model.py": "e35105940689fd4e7afeb771e0dcccb39e49e470f9019a3fba42a01d3f565861",
+    "tools/storage_pet_save_model.py": "2847ff67fcb19cded87c53fcc4249f6f86fa5de38e36c6eb48deef8eca93a2dc",
+    "tools/storage_save_model.py": "d291f9a831a963b37cccde9dde3b543f2e302a2a57a2fd47f4f51dd739fc3fbe",
+    "tools/storage_stack_save_model.py": "65f09f5d89477342787e0aba88cbca150e72a3039dc6402412dc97dfa8711efd"
+  },
+  "live_report_sha256": "dbe25bdd1279cb08421c86b48cf088f1475e4e8347b41030525ee59518fcef12",
+  "offline_file_sha256": "e0f9994d846f7820958158ff540ae8901fd2554016d36882b16f9e7229aef238",
+  "root_verification_sha256": "c238e8c4177e6278437bea15329b84b1a127a23b16cc037f2eee1f6dc36f1503",
+  "root_lease_sha256": "7a15075080f02b36920d429e1b25e3f4264f4941fb0b09f9504a34e9a95e7fc5",
+  "offline_epoch": 204,
+  "expected": {
+    "character": {
+      "name": "1707120702",
+      "slot": 2,
+      "type": 0,
+      "serial": "7716523971272904706"
+    },
+    "public_player": {
+      "entity_id": 22,
+      "name": "1707120702",
+      "type": 0,
+      "cell": [
+        113,
+        87
+      ],
+      "level": 10,
+      "gold": 282476,
+      "free_points": 24,
+      "nickname": 1,
+      "budget": 4,
+      "stats": [
+        0,
+        17,
+        5,
+        15,
+        5,
+        3,
+        3,
+        1,
+        5,
+        0,
+        44,
+        15,
+        44,
+        15
+      ],
+      "color": 8569,
+      "appearance": 0,
+      "guild": {
+        "id": 0,
+        "name": "",
+        "rank": 0
+      },
+      "effects": [],
+      "hp": 44,
+      "max_hp": 44
+    },
+    "inventory": [
+      {
+        "slot": 0,
+        "item": 8326,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 10800,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 1,
+        "item": 8593,
+        "count": 99,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 2,
+        "item": 8115,
+        "count": 10,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 3,
+        "item": 5904,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 4,
+        "item": 5905,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 5,
+        "item": 5906,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 6,
+        "item": 5907,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 7,
+        "item": 5908,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 8,
+        "item": 5908,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 9,
+        "item": 5909,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 10,
+        "item": 5909,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 11,
+        "item": 5910,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 12,
+        "item": 3704,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      }
+    ],
+    "public_quests": {
+      "1": 2,
+      "2": 1
+    },
+    "snapshot_epoch": 203,
+    "offline_epoch": 204,
+    "report_source_commit": "0221ccd927b42cd241471b31572db4617432288c",
+    "confirmed_acceptance_request_id": "002c7d11-e128-4e3a-89fc-e9de1143e80b",
+    "input_report_status": "passed"
+  },
+  "maximum_queries": 8,
+  "maximum_console_sessions": 1,
+  "retries": 0,
+  "queries_dispatched": 8,
+  "queries": [
+    "SELECT id_idx,hero_order,CAST(serial AS CHAR),hero_type,COALESCE(BINARY name=BINARY '1707120702',0) FROM gamedata.u_hero WHERE id_idx=1 AND hero_order=2 LIMIT 2;",
+    "SELECT CASE WHEN BINARY TABLE_NAME='u_QuestLog' AND BINARY COLUMN_NAME='id_idx' THEN 101 WHEN BINARY TABLE_NAME='u_QuestLog' AND BINARY COLUMN_NAME='hero_order' THEN 102 WHEN BINARY TABLE_NAME='u_QuestLog' AND BINARY COLUMN_NAME='quest_index' THEN 103 WHEN BINARY TABLE_NAME='u_QuestLog' AND BINARY COLUMN_NAME='quest_state' THEN 104 WHEN BINARY TABLE_NAME='u_QuestLog' AND BINARY COLUMN_NAME='start_time' THEN 105 WHEN BINARY TABLE_NAME='u_QuestLog' AND BINARY COLUMN_NAME='end_time' THEN 106 WHEN BINARY TABLE_NAME='u_QuestLog' AND BINARY COLUMN_NAME='end_count' THEN 107 WHEN BINARY TABLE_NAME='u_hero_quest' AND BINARY COLUMN_NAME='id_idx' THEN 201 WHEN BINARY TABLE_NAME='u_hero_quest' AND BINARY COLUMN_NAME='hero_order' THEN 202 WHEN BINARY TABLE_NAME='u_hero_quest' AND BINARY COLUMN_NAME='switch_number' THEN 203 WHEN BINARY TABLE_NAME='u_hero_quest' AND BINARY COLUMN_NAME='success_count' THEN 204 WHEN BINARY TABLE_NAME='u_hero_quest' AND BINARY COLUMN_NAME='success_time' THEN 205 END,ORDINAL_POSITION,CASE DATA_TYPE WHEN 'tinyint' THEN 1 WHEN 'smallint' THEN 2 WHEN 'mediumint' THEN 3 WHEN 'int' THEN 4 WHEN 'bigint' THEN 5 WHEN 'datetime' THEN 6 WHEN 'timestamp' THEN 7 ELSE 0 END,(COLUMN_TYPE LIKE '%unsigned%'),(IS_NULLABLE='YES') FROM information_schema.COLUMNS WHERE (BINARY TABLE_SCHEMA='gamedata' AND BINARY TABLE_NAME='u_QuestLog' AND BINARY COLUMN_NAME IN ('id_idx','hero_order','quest_index','quest_state','start_time','end_time','end_count')) OR (BINARY TABLE_SCHEMA='gamedata' AND BINARY TABLE_NAME='u_hero_quest' AND BINARY COLUMN_NAME IN ('id_idx','hero_order','switch_number','success_count','success_time')) LIMIT 13;",
+    "SELECT quest_index,quest_state,UNIX_TIMESTAMP(start_time),UNIX_TIMESTAMP(end_time),end_count FROM gamedata.u_QuestLog WHERE id_idx=1 AND hero_order=2 AND quest_index IN (1,2) ORDER BY quest_index LIMIT 3;",
+    "SELECT switch_number,success_count,UNIX_TIMESTAMP(success_time) FROM gamedata.u_hero_quest WHERE id_idx=1 AND hero_order=2 AND switch_number IN (8,9,10,1001) ORDER BY switch_number LIMIT 5;",
+    "SELECT CASE WHEN BINARY TABLE_NAME='u_hero' AND BINARY COLUMN_NAME='id_idx' THEN 101 WHEN BINARY TABLE_NAME='u_hero' AND BINARY COLUMN_NAME='hero_order' THEN 102 WHEN BINARY TABLE_NAME='u_hero' AND BINARY COLUMN_NAME='hero_type' THEN 103 WHEN BINARY TABLE_NAME='u_hero' AND BINARY COLUMN_NAME='serial' THEN 104 WHEN BINARY TABLE_NAME='u_hero' AND BINARY COLUMN_NAME='name' THEN 105 WHEN BINARY TABLE_NAME='u_hero' AND BINARY COLUMN_NAME='gold' THEN 106 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='id_idx' THEN 201 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='hero_order' THEN 202 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='serial' THEN 203 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='item_idx' THEN 204 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='socket_type' THEN 205 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='socket_num' THEN 206 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='count' THEN 207 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='opt' THEN 208 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='opt_level' THEN 209 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='duration' THEN 210 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='synergy' THEN 211 WHEN BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME='synergy_level' THEN 212 END,ORDINAL_POSITION,CASE DATA_TYPE WHEN 'tinyint' THEN 1 WHEN 'smallint' THEN 2 WHEN 'mediumint' THEN 3 WHEN 'int' THEN 4 WHEN 'bigint' THEN 5 WHEN 'datetime' THEN 6 WHEN 'timestamp' THEN 7 WHEN 'char' THEN 8 WHEN 'varchar' THEN 9 ELSE 0 END,(COLUMN_TYPE LIKE '%unsigned%'),(IS_NULLABLE='YES') FROM information_schema.COLUMNS WHERE (BINARY TABLE_SCHEMA='gamedata' AND BINARY TABLE_NAME='u_hero' AND BINARY COLUMN_NAME IN ('id_idx','hero_order','hero_type','serial','name','gold')) OR (BINARY TABLE_SCHEMA='gamedata' AND BINARY TABLE_NAME='u_item' AND BINARY COLUMN_NAME IN ('id_idx','hero_order','serial','item_idx','socket_type','socket_num','count','opt','opt_level','duration','synergy','synergy_level')) LIMIT 19;",
+    "SELECT id_idx,hero_order,CAST(serial AS CHAR),hero_type,gold FROM gamedata.u_hero WHERE id_idx=1 AND hero_order=2 LIMIT 2;",
+    "SELECT id_idx,hero_order,CAST(serial AS CHAR),item_idx,socket_type,socket_num,count,opt,opt_level,duration,synergy,synergy_level FROM gamedata.u_item WHERE id_idx=1 AND hero_order=2 ORDER BY socket_type,socket_num,serial LIMIT 81;",
+    "SELECT id_idx,hero_order,CAST(serial AS CHAR),hero_type,COALESCE(BINARY name=BINARY '1707120702',0) FROM gamedata.u_hero WHERE id_idx=1 AND hero_order=2 LIMIT 2;"
+  ],
+  "query_sha256": [
+    "82dbe620e74f22125e877a7848c6527a1d78affe477e963aa3528a1a5daed28b",
+    "43d7486753e9850fe7bf12236a9d39d9e8c990225f8a196e2876e7db1e0a2d62",
+    "de248f67d3dece57223e50b34e7e1b9b1067c739c349572cbe34178cfe0cdae9",
+    "de15f824af5610aa90c3fe2282c6875717aa13246d5bc83f8f9e0ecff5029584",
+    "a92bdbf030805faa344e62476f6908b354f4a3abd34f30f19f4a06e677eb8f5a",
+    "46c20c21baa68c9839dd985fd253d00a4c1f16f53b9c50a43fa71fb9083bf641",
+    "a20701bfc27cbcfcded718013354c019dfd1e793eb69ab3d7870a51e27546009",
+    "82dbe620e74f22125e877a7848c6527a1d78affe477e963aa3528a1a5daed28b"
+  ],
+  "dispatch_may_have_executed": true,
+  "console_sessions_started": 1,
+  "console_completed_steps": 8,
+  "console_logged_out": true,
+  "inspection_complete": true,
+  "observation_provisional": false,
+  "source_hashes_stable": true,
+  "root_action_required": false,
+  "limits": [
+    "Fixed owner1/slot2/type0/name1707120702/serial7716523971272904706; identity before and after.",
+    "Task1/2 logs; switches8/9/10/1001; complete13 pocket slots and empty equipment; hero gold only.",
+    "Switch9/10 only observed: no immediate SQL before-state and no hidden delta inference.",
+    "Actual timestamps retained; literal NULL is not zero; no guessing unknown schema or values.",
+    "No pet/warehouse SQL; no permanent item identity, full save, atomic snapshot or crash durability claim.",
+    "New43 is current state, never an old ACK; root proof binds actual successful T609 gameplay.",
+    "Lease/stopped gateway attestations are not a process lock; root verifies exclusivity separately.",
+    "One fresh console/zero retries; unknown exit/results remain provisional; no automatic redispatch."
+  ],
+  "observed_start_utc": "2026-12-08T01:44:36.677948+00:00",
+  "registry_before": {
+    "epoch_high_water": 204,
+    "epoch_state": "ready",
+    "sha256": "f843154286e70b79c764da4f40268fa1585df65a594a0bf9c0861770232fbabb"
+  },
+  "local_guard_samples": [
+    {
+      "registry": {
+        "epoch_high_water": 204,
+        "epoch_state": "ready",
+        "sha256": "f843154286e70b79c764da4f40268fa1585df65a594a0bf9c0861770232fbabb"
+      },
+      "offline_sha256": "e0f9994d846f7820958158ff540ae8901fd2554016d36882b16f9e7229aef238",
+      "lease_sha256": "7a15075080f02b36920d429e1b25e3f4264f4941fb0b09f9504a34e9a95e7fc5",
+      "checked_utc": "2026-12-08T01:44:37.057619+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 204,
+        "epoch_state": "ready",
+        "sha256": "f843154286e70b79c764da4f40268fa1585df65a594a0bf9c0861770232fbabb"
+      },
+      "offline_sha256": "e0f9994d846f7820958158ff540ae8901fd2554016d36882b16f9e7229aef238",
+      "lease_sha256": "7a15075080f02b36920d429e1b25e3f4264f4941fb0b09f9504a34e9a95e7fc5",
+      "checked_utc": "2026-12-08T01:44:38.206360+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 204,
+        "epoch_state": "ready",
+        "sha256": "f843154286e70b79c764da4f40268fa1585df65a594a0bf9c0861770232fbabb"
+      },
+      "offline_sha256": "e0f9994d846f7820958158ff540ae8901fd2554016d36882b16f9e7229aef238",
+      "lease_sha256": "7a15075080f02b36920d429e1b25e3f4264f4941fb0b09f9504a34e9a95e7fc5",
+      "checked_utc": "2026-12-08T01:44:39.465320+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 204,
+        "epoch_state": "ready",
+        "sha256": "f843154286e70b79c764da4f40268fa1585df65a594a0bf9c0861770232fbabb"
+      },
+      "offline_sha256": "e0f9994d846f7820958158ff540ae8901fd2554016d36882b16f9e7229aef238",
+      "lease_sha256": "7a15075080f02b36920d429e1b25e3f4264f4941fb0b09f9504a34e9a95e7fc5",
+      "checked_utc": "2026-12-08T01:44:40.049695+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 204,
+        "epoch_state": "ready",
+        "sha256": "f843154286e70b79c764da4f40268fa1585df65a594a0bf9c0861770232fbabb"
+      },
+      "offline_sha256": "e0f9994d846f7820958158ff540ae8901fd2554016d36882b16f9e7229aef238",
+      "lease_sha256": "7a15075080f02b36920d429e1b25e3f4264f4941fb0b09f9504a34e9a95e7fc5",
+      "checked_utc": "2026-12-08T01:44:40.607307+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 204,
+        "epoch_state": "ready",
+        "sha256": "f843154286e70b79c764da4f40268fa1585df65a594a0bf9c0861770232fbabb"
+      },
+      "offline_sha256": "e0f9994d846f7820958158ff540ae8901fd2554016d36882b16f9e7229aef238",
+      "lease_sha256": "7a15075080f02b36920d429e1b25e3f4264f4941fb0b09f9504a34e9a95e7fc5",
+      "checked_utc": "2026-12-08T01:44:42.044925+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 204,
+        "epoch_state": "ready",
+        "sha256": "f843154286e70b79c764da4f40268fa1585df65a594a0bf9c0861770232fbabb"
+      },
+      "offline_sha256": "e0f9994d846f7820958158ff540ae8901fd2554016d36882b16f9e7229aef238",
+      "lease_sha256": "7a15075080f02b36920d429e1b25e3f4264f4941fb0b09f9504a34e9a95e7fc5",
+      "checked_utc": "2026-12-08T01:44:42.594993+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 204,
+        "epoch_state": "ready",
+        "sha256": "f843154286e70b79c764da4f40268fa1585df65a594a0bf9c0861770232fbabb"
+      },
+      "offline_sha256": "e0f9994d846f7820958158ff540ae8901fd2554016d36882b16f9e7229aef238",
+      "lease_sha256": "7a15075080f02b36920d429e1b25e3f4264f4941fb0b09f9504a34e9a95e7fc5",
+      "checked_utc": "2026-12-08T01:44:43.161909+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 204,
+        "epoch_state": "ready",
+        "sha256": "f843154286e70b79c764da4f40268fa1585df65a594a0bf9c0861770232fbabb"
+      },
+      "offline_sha256": "e0f9994d846f7820958158ff540ae8901fd2554016d36882b16f9e7229aef238",
+      "lease_sha256": "7a15075080f02b36920d429e1b25e3f4264f4941fb0b09f9504a34e9a95e7fc5",
+      "checked_utc": "2026-12-08T01:44:43.730412+00:00"
+    },
+    {
+      "registry": {
+        "epoch_high_water": 204,
+        "epoch_state": "ready",
+        "sha256": "f843154286e70b79c764da4f40268fa1585df65a594a0bf9c0861770232fbabb"
+      },
+      "offline_sha256": "e0f9994d846f7820958158ff540ae8901fd2554016d36882b16f9e7229aef238",
+      "lease_sha256": "7a15075080f02b36920d429e1b25e3f4264f4941fb0b09f9504a34e9a95e7fc5",
+      "checked_utc": "2026-12-08T01:44:45.400462+00:00"
+    }
+  ],
+  "step_observations": {
+    "identity_before": {
+      "result_frame": "complete",
+      "row_count": 1,
+      "rows": [
+        [
+          1,
+          2,
+          "7716523971272904706",
+          0,
+          1
+        ]
+      ]
+    },
+    "quest_schema": {
+      "result_frame": "complete",
+      "row_count": 12,
+      "rows": [
+        [
+          101,
+          1,
+          4,
+          1,
+          0
+        ],
+        [
+          102,
+          2,
+          1,
+          1,
+          0
+        ],
+        [
+          103,
+          3,
+          2,
+          1,
+          0
+        ],
+        [
+          104,
+          4,
+          1,
+          1,
+          0
+        ],
+        [
+          105,
+          5,
+          6,
+          0,
+          0
+        ],
+        [
+          106,
+          6,
+          6,
+          0,
+          0
+        ],
+        [
+          107,
+          7,
+          2,
+          1,
+          0
+        ],
+        [
+          201,
+          1,
+          4,
+          1,
+          0
+        ],
+        [
+          202,
+          2,
+          1,
+          1,
+          0
+        ],
+        [
+          203,
+          3,
+          2,
+          1,
+          0
+        ],
+        [
+          204,
+          4,
+          2,
+          1,
+          1
+        ],
+        [
+          205,
+          5,
+          6,
+          0,
+          0
+        ]
+      ]
+    },
+    "quest_log": {
+      "result_frame": "complete",
+      "row_count": 2,
+      "rows": [
+        [
+          1,
+          2,
+          1796684025,
+          1796690807,
+          1
+        ],
+        [
+          2,
+          1,
+          1796694080,
+          0,
+          0
+        ]
+      ]
+    },
+    "hidden_switches": {
+      "result_frame": "complete",
+      "row_count": 2,
+      "rows": [
+        [
+          8,
+          1,
+          0
+        ],
+        [
+          1001,
+          1,
+          0
+        ]
+      ]
+    },
+    "schema": {
+      "result_frame": "complete",
+      "row_count": 18,
+      "rows": [
+        [
+          101,
+          1,
+          4,
+          1,
+          0
+        ],
+        [
+          102,
+          2,
+          1,
+          1,
+          0
+        ],
+        [
+          104,
+          3,
+          5,
+          1,
+          0
+        ],
+        [
+          105,
+          5,
+          9,
+          0,
+          0
+        ],
+        [
+          103,
+          6,
+          1,
+          1,
+          0
+        ],
+        [
+          106,
+          13,
+          4,
+          1,
+          0
+        ],
+        [
+          201,
+          1,
+          4,
+          1,
+          0
+        ],
+        [
+          202,
+          2,
+          1,
+          1,
+          0
+        ],
+        [
+          203,
+          3,
+          5,
+          1,
+          0
+        ],
+        [
+          204,
+          4,
+          4,
+          1,
+          0
+        ],
+        [
+          205,
+          5,
+          1,
+          1,
+          0
+        ],
+        [
+          206,
+          6,
+          1,
+          1,
+          0
+        ],
+        [
+          207,
+          7,
+          2,
+          1,
+          0
+        ],
+        [
+          208,
+          8,
+          1,
+          1,
+          0
+        ],
+        [
+          209,
+          9,
+          1,
+          1,
+          0
+        ],
+        [
+          210,
+          10,
+          4,
+          1,
+          1
+        ],
+        [
+          211,
+          12,
+          1,
+          1,
+          1
+        ],
+        [
+          212,
+          13,
+          1,
+          1,
+          1
+        ]
+      ]
+    },
+    "hero": {
+      "result_frame": "complete",
+      "row_count": 1,
+      "rows": [
+        [
+          1,
+          2,
+          "7716523971272904706",
+          0,
+          282476
+        ]
+      ]
+    },
+    "bag": {
+      "result_frame": "complete",
+      "row_count": 13,
+      "rows": [
+        [
+          1,
+          2,
+          "7716543578150952973",
+          8326,
+          0,
+          0,
+          1,
+          0,
+          0,
+          10800,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          "0",
+          8593,
+          0,
+          1,
+          99,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          "0",
+          8115,
+          0,
+          2,
+          10,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          "7716543578150952974",
+          5904,
+          0,
+          3,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          "7716543578150952975",
+          5905,
+          0,
+          4,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          "7716543578150952976",
+          5906,
+          0,
+          5,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          "7716543578150952977",
+          5907,
+          0,
+          6,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          "7716543578150952978",
+          5908,
+          0,
+          7,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          "7716543578150952979",
+          5908,
+          0,
+          8,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          "7716543578150952980",
+          5909,
+          0,
+          9,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          "7716543578150952981",
+          5909,
+          0,
+          10,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          "7716543578150952982",
+          5910,
+          0,
+          11,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          "0",
+          3704,
+          0,
+          12,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "identity_after": {
+      "result_frame": "complete",
+      "row_count": 1,
+      "rows": [
+        [
+          1,
+          2,
+          "7716523971272904706",
+          0,
+          1
+        ]
+      ]
+    }
+  },
+  "comparison": {
+    "character": {
+      "name": "1707120702",
+      "slot": 2,
+      "type": 0,
+      "serial": "7716523971272904706"
+    },
+    "public_tasks_match": true,
+    "public_logs": {
+      "1": {
+        "quest_index": 1,
+        "quest_state": 2,
+        "start_time": 1796684025,
+        "end_time": 1796690807,
+        "end_count": 1
+      },
+      "2": {
+        "quest_index": 2,
+        "quest_state": 1,
+        "start_time": 1796694080,
+        "end_time": 0,
+        "end_count": 0
+      }
+    },
+    "hidden_switches": {
+      "8": {
+        "present": true,
+        "success_count": 1,
+        "success_time": 0
+      },
+      "9": {
+        "present": false,
+        "success_count": null,
+        "success_time": null
+      },
+      "10": {
+        "present": false,
+        "success_count": null,
+        "success_time": null
+      },
+      "1001": {
+        "present": true,
+        "success_count": 1,
+        "success_time": 0
+      }
+    },
+    "quest_metadata": [
+      {
+        "table": "u_QuestLog",
+        "column": "id_idx",
+        "ordinal": 1,
+        "type": "int",
+        "unsigned": true,
+        "nullable": false
+      },
+      {
+        "table": "u_QuestLog",
+        "column": "hero_order",
+        "ordinal": 2,
+        "type": "tinyint",
+        "unsigned": true,
+        "nullable": false
+      },
+      {
+        "table": "u_QuestLog",
+        "column": "quest_index",
+        "ordinal": 3,
+        "type": "smallint",
+        "unsigned": true,
+        "nullable": false
+      },
+      {
+        "table": "u_QuestLog",
+        "column": "quest_state",
+        "ordinal": 4,
+        "type": "tinyint",
+        "unsigned": true,
+        "nullable": false
+      },
+      {
+        "table": "u_QuestLog",
+        "column": "start_time",
+        "ordinal": 5,
+        "type": "datetime",
+        "unsigned": false,
+        "nullable": false
+      },
+      {
+        "table": "u_QuestLog",
+        "column": "end_time",
+        "ordinal": 6,
+        "type": "datetime",
+        "unsigned": false,
+        "nullable": false
+      },
+      {
+        "table": "u_QuestLog",
+        "column": "end_count",
+        "ordinal": 7,
+        "type": "smallint",
+        "unsigned": true,
+        "nullable": false
+      },
+      {
+        "table": "u_hero_quest",
+        "column": "id_idx",
+        "ordinal": 1,
+        "type": "int",
+        "unsigned": true,
+        "nullable": false
+      },
+      {
+        "table": "u_hero_quest",
+        "column": "hero_order",
+        "ordinal": 2,
+        "type": "tinyint",
+        "unsigned": true,
+        "nullable": false
+      },
+      {
+        "table": "u_hero_quest",
+        "column": "switch_number",
+        "ordinal": 3,
+        "type": "smallint",
+        "unsigned": true,
+        "nullable": false
+      },
+      {
+        "table": "u_hero_quest",
+        "column": "success_count",
+        "ordinal": 4,
+        "type": "smallint",
+        "unsigned": true,
+        "nullable": true
+      },
+      {
+        "table": "u_hero_quest",
+        "column": "success_time",
+        "ordinal": 5,
+        "type": "datetime",
+        "unsigned": false,
+        "nullable": false
+      }
+    ],
+    "inventory_sql_verified": true,
+    "gold_sql_verified": true,
+    "inventory": [
+      {
+        "slot": 0,
+        "item": 8326,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 10800,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 1,
+        "item": 8593,
+        "count": 99,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 2,
+        "item": 8115,
+        "count": 10,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 3,
+        "item": 5904,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 4,
+        "item": 5905,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 5,
+        "item": 5906,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 6,
+        "item": 5907,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 7,
+        "item": 5908,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 8,
+        "item": 5908,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 9,
+        "item": 5909,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 10,
+        "item": 5909,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 11,
+        "item": 5910,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      {
+        "slot": 12,
+        "item": 3704,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      }
+    ],
+    "gold": 282476,
+    "immediate_before_state_available": false,
+    "hidden_delta_verified": false,
+    "old_action_ack_inferred": false,
+    "atomic_multi_table_save_verified": false,
+    "pets_sql_verified": false,
+    "full_save_verified": false
+  },
+  "source_sha256_end": {
+    "docs/tasks/T610-quest2-acceptance-save.md": "a07319fdcdb1b97efcc10bbeb8924a4c538bd51f2e8bf3f62b215b643676639e",
+    "gateway/durable_json_store.py": "db9678bd5f076eb911924a323f26f5d73a183e060997c73e7b718e852f80447d",
+    "gateway/entry.py": "7bb47f7e31fc409809e1bd2f373c0db6438138f8ec1af5d54c73cd674d008285",
+    "gateway/npc.py": "a78a94dfd1ccc5fece3f6e3f14320f383ff60205f3072e56106bc394d95d6e32",
+    "gateway/pet_view.py": "77fe15c5943c3ef9b1bf479d13137cf258772c1dc76555271354941193ba0e63",
+    "gateway/skill_effects.py": "9d9719c72a06063596495660fa0c957c8b0c862e223ee7d46a7a83b8be370150",
+    "gateway/starter_reward_journal.py": "26a107f4884caf50a759ce312658f2334af460ec2503aa7d1c385672d41b37b9",
+    "gateway/starter_reward_manifest.py": "0f5ee97c3eebc7c0af36979fcf3f413a3e9a1f3e825761a52adaa81e5aeaf58c",
+    "gateway/starter_reward_registry.py": "60209afa1cfb493c2fcdfc54806843eab1d2f399e2b5dbbf749e99eeedad2e92",
+    "gateway/starter_reward_snapshot.py": "da1c4c23fbe2758fcb0caee7247014f4603d504e11d6f0f32b8b337d4feb844d",
+    "tests/unit/test_ordinary_purchase_configuration.py": "aa58b36080f12413df27b8089735538c485e8d42400ab3bf122ef70500b355bd",
+    "tests/unit/test_quest2_acceptance_save.py": "eaabd3ec2989afe561b512c4e426a87eb8b9ebcd42aa5f7267bc279209422688",
+    "tools/check_created_character_save.py": "ee4fa2a4e2e6a5f8963b23534363f7f16321d6e4acaaee63856a33f9dde7dd73",
+    "tools/check_creation_slot.py": "8c98b176b522f85043336b699b69fc0a9fc4baf0776ee602b41f0084ebf17c38",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_ordinary_purchase_configuration.py": "6ff73397e56f653aca7c22ca416d2deefbef92a12b764b32fad5369beaf31a4f",
+    "tools/check_quest2_acceptance_save.py": "6c4e1a722c4e5fa4a941cf8663c958bed6c0956c1bbbec0fbfdc7004621305b5",
+    "tools/check_quest_acceptance_save.py": "7995dd0ed1e291fc5a3322f84050142a1b357763ba408d9a7d08187c562adfb1",
+    "tools/check_stack_purchase_save.py": "c4ce60e9d3b2fbc0f3488485cf94352b71d08c39ab16fd878373b427e130e04e",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_storage_configuration.py": "3731cf83d2a33d85e3c8893ac2ac1b26f51c752e2827612c4a01cf46bccae26c",
+    "tools/check_storage_save.py": "fe93953bfaea33a6f6aa0e3349565e6ac315179e67874c3ff3f391b6bb43a051",
+    "tools/quest2_acceptance_save_model.py": "75d3413f36897a8fd58e503b0b2f6b36a91d620beaa6cd9553db71559275cf28",
+    "tools/quest_bead_save_model.py": "ffaa439f9dd4880d8c9b3dd673ee717868eaa4485e22b076c694290599bea392",
+    "tools/research_item_duration.py": "a3ba87303d070977dcc2d879ad3eeca551e4ebdbf90fdd9ea31a5e80de93eb34",
+    "tools/starter_reward_save_model.py": "e35105940689fd4e7afeb771e0dcccb39e49e470f9019a3fba42a01d3f565861",
+    "tools/storage_pet_save_model.py": "2847ff67fcb19cded87c53fcc4249f6f86fa5de38e36c6eb48deef8eca93a2dc",
+    "tools/storage_save_model.py": "d291f9a831a963b37cccde9dde3b543f2e302a2a57a2fd47f4f51dd739fc3fbe",
+    "tools/storage_stack_save_model.py": "65f09f5d89477342787e0aba88cbca150e72a3039dc6402412dc97dfa8711efd"
+  },
+  "observed_end_utc": "2026-12-08T01:44:45.400520+00:00"
+}

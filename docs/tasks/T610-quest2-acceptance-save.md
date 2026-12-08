@@ -99,3 +99,6 @@ SELECT id_idx,hero_order,CAST(serial AS CHAR),hero_type,COALESCE(BINARY name=BIN
 ```
 
 最终修订复验：按root复核固定任务1已验end1796690807；11专项0.899秒全部通过，无skip。diff空白检查通过。
+
+## root实际存档核验
+原937279b→bca1554集成，实际SQL冻结8a9aa6d；live0221ccd/T609actual02/offline204绑定。一次console/8固定SELECT正常退出、零重试/写入，root核29源码Git字节、query SHA及完整数字帧。任务1仍[1,2,1796684025,1796690807,1]，任务2[2,1,1796694080,0,0]；switch8与1001各count1/time0，9/10缺行（不当作数值0或即时delta）。身份前后[1,2,7716523971272904706,0,1]，heroGP282476，13完整背包槽所有字段一致，三珠不存在。evidence/t610-quest2-save-01.json与root-verification.json。lease已释放，offline204且无网关，未读宠物SQL、不称多表原子保存或崩溃耐久。
