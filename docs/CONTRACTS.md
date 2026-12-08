@@ -701,3 +701,5 @@ entity事件带完整当前entity/原generation与epoch，web先投影再交UI�
 ## T752/T753 等级族增量
 
 4lv1..6/8lv1..5的原11行已由T749根复验，并由t752-target-skill-family-config-01一次当前只读SELECT全量相等核对。沿现两个API和capability shape，只返回本人当前已学合法级对应profile；98不携带等级，绝不由浏览器选择低级。成本/冷却/目标与99解释冻结到发送操作，不以新级或新连接补旧结果。stun45仍不含等级且观察不完整；fireball尾只有当前可信8族成功可解damage。原火球表现继续只支持lv5；新昏迷表现只支持lv6，不能随协议扩级误播放。T752独占后端/相关测试，T753独占两UI/相关JS，T754独占新资源构建/独立presentation，root独占正常页、快捷栏、公共证据和实服。
+
+T755接线追加：原skills_state同epoch/id事件在世界reduce后发布fireball_capability/monster_stun_capability，完整已学唯一级才有精确profile，不完整为null；UI按现stream/id守卫消费，新级取消未发送旧preview，旧flight和receipt仍按冻结级解释。正常标题/快捷栏getProfile不调用共享gate，避免递归。固定4lv6原表现只从本次live confirmed/raw1/MP+成功双证启动；context保存真实目标actor与代际，正常25ms逻辑检查才触发下一槽，本体Y队列pass1后绘制。45与动画独立，hydrate/phase/disconnect/pagehide重置，历史snapshot不播；四原缓存纳入标准build_preview及根manifest。

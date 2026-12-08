@@ -1,0 +1,61 @@
+{
+  "source_commit": "75510e6f71016f543b55a41e0180c63bb905b3de",
+  "actual_game_server": false,
+  "browser_reports": {
+    "t755-target-family-browser-02": {
+      "status": "failed",
+      "checks": 7,
+      "elapsed_seconds": 3.603,
+      "report_sha256": "eb664c92b55d81b8c7031d7633d5dfb736c95cd46b8161a9753db9d45b7dab68",
+      "matches_current_sources": false
+    },
+    "t755-target-family-browser-03": {
+      "status": "passed",
+      "checks": 71,
+      "elapsed_seconds": 6.641,
+      "report_sha256": "9764dbe058a0974aaebcd20a2ba1982a7624df02e3edf60a92f85d2c50e01fca",
+      "matches_current_sources": true
+    },
+    "t755-stun-presentation-browser-01": {
+      "status": "passed",
+      "checks": 12,
+      "elapsed_seconds": 4.013,
+      "report_sha256": "93f9cfad5d79f4d6ed33d281249d265d11aac3b69b387e257bdba349e99fac9d",
+      "matches_current_sources": true
+    }
+  },
+  "resource_files": {
+    "stun/0092.wav": {
+      "bytes": 60548,
+      "sha256": "1e708742211768dc9b736a8c2df5d33554655443cb529187fca6879436dc813c"
+    },
+    "stun/0093.wav": {
+      "bytes": 79180,
+      "sha256": "c765c3a0166316afbd7fc0e725c257306462dd6688ed489251ead64b79fa77bd"
+    },
+    "stun/manifest.json": {
+      "bytes": 1433,
+      "sha256": "1958d102d45a2f7706cb45afbc530a1fec56c48d87e91053189134f139ee050a"
+    },
+    "stun/stun-assets.js": {
+      "bytes": 3638165,
+      "sha256": "05377959502f2e1fda87cd6275137ef1e9aeba45adc7490d905ce5d0ce391222"
+    }
+  },
+  "limits": [
+    "Lower-level real casts and Windows parity not verified.",
+    "Historic T728/T742 actual-game evidence reused, not rerun."
+  ],
+  "default_regression": {
+    "source_commit": "75510e6",
+    "command": "LRMM_PYTHON=.venv/bin/python sh scripts/test.sh",
+    "exit_code": 0,
+    "python_tests": 6253,
+    "python_seconds": 237.64,
+    "python_skipped": 0,
+    "default_js_and_cached_maps": "passed",
+    "log": "var/t755-default-01.log",
+    "log_sha256": "781e4fb2f10f53eee7faf524655a7fe3b4b28f250ee314b6a0175e5dd9baf66c"
+  },
+  "all_cache_entries_verified": 163
+}
