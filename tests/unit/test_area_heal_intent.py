@@ -46,6 +46,12 @@ def event(use, name, seq, level=2):
 
 
 class AreaHealTests(unittest.TestCase):
+    def test_foreign_monster_contradicts_both_original_masks(self):
+        use = intent()
+        result = use.observe_area(area(results=[dict(kind=4,id=99,raw_result=1,value=100)]),11)
+        self.assertEqual(result, 'unconfirmed')
+        self.assertFalse(use.public()['area_observed'])
+
     def test_all_hp_mp_area_orders_two_levels_and_full_hp(self):
         for level, before_hp, order in itertools.product(
                 (1, 2), (5, 116), itertools.permutations(('mp', 'self', 'pet', 'area'))):

@@ -223,4 +223,10 @@ test('older finished receipt cannot replace a newer flight',async()=>{
  x.ui.select();const q=x.ui.confirm(),b=x.calls[1];x.event(receipt(a.body,'confirmed'));assert.equal(x.ui.operation,null);assert.equal(x.ui.flight.request_id,b.body.request_id);
  x.event(receipt(b.body,'confirmed'));b.resolve({});await q;assert.equal(x.calls.length,2);
 });
+test('ambiguous actual95 keeps diagnostic rows even without successful area evidence',async()=>{
+ const x=setup();x.ui.select();const p=x.ui.confirm(),r=x.calls[0];
+ const op={...receipt(r.body,'unconfirmed'),raw_result:1,results:[{...row(4,77),raw_result:14}]};
+ x.event(op);assert.equal(x.ui.operation.status,'unconfirmed');assert.equal(x.ui.operation.results[0].value,123);
+ assert.equal(x.ui.busy,true);r.resolve({});await p;assert.equal(x.calls.length,1);
+});
 (async()=>{for(const [name,fn] of tests){await fn();console.log('ok - '+name)}console.log(tests.length+' area-heal UI tests passed')})().catch(error=>{console.error(error);process.exitCode=1});

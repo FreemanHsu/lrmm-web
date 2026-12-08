@@ -27,7 +27,6 @@ function receipt(op){
   Array.isArray(op.results)&&op.results.length<=65535&&op.results.every(r=>result(r,op.target.id)&&(r.target===null||r.kind!==op.target.kind||sameTarget(r.target,op.target)))&&
   (!Object.hasOwn(op,'prior_session')||typeof op.prior_session==='boolean')&&(!Object.hasOwn(op,'started_ms')||Number.isFinite(op.started_ms)&&op.started_ms>=0)&&
   (!Object.hasOwn(op,'raw_result')||int(op.raw_result,255))&&
-  (op.area_observed||op.results.length===0)&&
   (op.status!=='confirmed'||op.mp_observed&&op.area_observed&&op.raw_result===1&&op.results.every(r=>r.kind<4&&r.raw_result===1&&(r.id!==op.target.id||r.target!==null&&r.hp_observed===true))&&new Set(op.results.map(r=>r.kind+':'+r.id)).size===op.results.length)&&
   (op.status!=='rejected'||[2,4,6].includes(op.raw_result)&&!op.area_observed&&!op.mp_observed&&op.results.length===0);
 }

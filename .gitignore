@@ -92,3 +92,6 @@ web/*
 !web/area-stun-ui.js
 
 !web/area-stun-presentation.js
+
+!web/area-heal-ui.js
+!web/forest-attached-effect.js

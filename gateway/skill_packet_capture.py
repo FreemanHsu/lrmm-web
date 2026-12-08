@@ -4,6 +4,7 @@ Never accepts requests (notably private identity in 98). Malformed packets
 are left to the normal protocol diagnostics, never copied into evidence.
 """
 from area_skill import area_stun_capture
+from area_heal_codec import area_heal_capture
 from skills import skill_list, skill_points
 from skill_allocation import allocation_result
 from skill_cast import skill_alarm
@@ -21,7 +22,7 @@ def skill_capture(body, *, fireball_level=None):
         return None
     op = body[0]
     if op == 0x95:
-        return area_stun_capture(body)
+        return area_stun_capture(body) or area_heal_capture(body)
     ranges = []
     try:
         if op == 0x45:

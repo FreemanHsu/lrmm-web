@@ -184,7 +184,7 @@ class AreaHeal:
                 and parsed95['skill'] == 12 and parsed95['level'] == self._profile['level']):
             return None
         result = parsed95['raw_result']
-        ambiguous = (result != 1 or any(row['raw_result'] != 1 for row in rows)
+        ambiguous = (result != 1 or any(row['raw_result'] != 1 or row['kind'] == 4 for row in rows)
                      or len({(r['kind'], r['id']) for r in rows}) != len(rows)
                      or any(r['id'] == self._source_id and r['kind'] not in self._owned
                             for r in rows))

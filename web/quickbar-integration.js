@@ -25,7 +25,7 @@ class QuickbarIntegration {
  sources(){
   const w=this.v.liveWorld;if(!this.context().ready)return [];
   const result=[],skills=w.skills_snapshot_complete===true&&Array.isArray(w.skills)?w.skills:[];
-  const targetProfiles=[[8,5,root.fireballUI],[4,6,root.monsterStunUI],[11,1,root.areaStunUI]].map(([id,max,ui])=>{const p=ui?.getProfile?.();return p?.skill===id&&Number.isInteger(p.level)&&p.level>=1&&p.level<=max?p:null});
+  const targetProfiles=[[8,5,root.fireballUI],[4,6,root.monsterStunUI],[11,1,root.areaStunUI],[12,2,root.areaHealUI]].map(([id,max,ui])=>{const p=ui?.getProfile?.();return p?.skill===id&&Number.isInteger(p.level)&&p.level>=1&&p.level<=max?p:null});
   for(const row of skills){
    const profile=root.selfEvasionUI?.available().find(p=>p.skill===row.skill&&p.level===row.level);
    if(!profile&&!(row.skill===6&&row.level===5)&&!targetProfiles.some(p=>p&&p.skill===row.skill&&p.level===row.level))continue;
@@ -39,7 +39,7 @@ class QuickbarIntegration {
  }
  gate(){
   if(!this.context().ready)return '请等待当前角色完整同步。';
-  if((root.monsterStunUI?.busy||root.areaStunUI?.busy)||root.fireballUI?.busy||root.petHealUI?.busy||root.selfEvasionUI?.busy||root.gameplay?.skillPanel?.selected)return '请先确认或取消当前技能选择。';
+  if((root.monsterStunUI?.busy||root.areaStunUI?.busy||root.areaHealUI?.busy)||root.fireballUI?.busy||root.petHealUI?.busy||root.selfEvasionUI?.busy||root.gameplay?.skillPanel?.selected)return '请先确认或取消当前技能选择。';
   return this.v.selfEvasionGate?.()??'等待操作状态同步。';
  }
  activate(binding){
@@ -47,6 +47,12 @@ class QuickbarIntegration {
   if(!this.sources().some(s=>s.kind===binding.kind&&s.id===binding.id&&s.caster===binding.caster&&s.available))return {ok:false,message:'当前技能或物品不可用，请核对服务器状态。'};
   if(binding.kind==='skill'){
    const panel=root.gameplay.skillPanel;
+   if(binding.id===12){
+    panel.open(true);const ui=root.areaHealUI;
+    ui?.selectTarget(3);const blocked=ui?.gate()??'等待群体治疗状态同步。';
+    if(blocked)return {ok:false,message:blocked};
+    return {ok:ui.select()===true,message:'已选择自己为群体治疗中心；可在技能面板更换出战宠中心、确认或取消。'};
+   }
    if(binding.id===11){
     panel.open(true);const ui=root.areaStunUI,blocked=ui?.gate()??'等待群体昏迷术状态同步。';
     if(blocked)return {ok:false,message:blocked};

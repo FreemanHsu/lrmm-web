@@ -116,3 +116,6 @@ node tests/js/low-fireball-presentation.test.js
 node tests/js/test_area_stun_ui.js
 
 node tests/js/area-stun-presentation.test.js
+
+node tests/js/test_area_heal_ui.js
+node tests/js/test_forest_attached_effect.js
