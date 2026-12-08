@@ -47,6 +47,10 @@ def map_entry(body,received_ms):
             'player':{'entity_id':entity,'name':record[:13].split(b'\0')[0].decode('gb18030'),
                       'type':record[13],'cell':list(record[16:18]),'level':int.from_bytes(record[18:20],'little'),
                       'gold':int.from_bytes(record[20:24],'little'),
+                      # T761 MakeHeroPacketData: unsigned u64; keep JS precision.
+                      'experience':str(int.from_bytes(record[26:34],'little')),
+                      'base_experience':str(int.from_bytes(record[34:42],'little')),
+                      'next_experience':str(int.from_bytes(record[42:50],'little')),
                       # T396: same XHERO+0xb6 / client+0x312 field as BC03.
                       'free_points':int.from_bytes(record[97:99],'little'),
                       'nickname':int.from_bytes(record[104:106],'little'),

@@ -15,7 +15,7 @@ let healContext=null,healSnapshotTerminal=null,characterSelectionPhase='offline'
 try{el('sound-enabled').checked=localStorage.getItem('lrmm.sound.enabled')==='true';const volume=Number(localStorage.getItem('lrmm.sound.volume')??'0.5');if(Number.isFinite(volume)&&volume>=0&&volume<=1)el('sound-volume').value=String(volume)}catch(_){}
 function soundSettings(){const enabled=el('sound-enabled').checked,volume=Number(el('sound-volume').value);selfHeal.setSoundEnabled(enabled);selfHeal.setVolume(volume);selfEvasion.setSoundEnabled(enabled);selfEvasion.setVolume(volume);petHeal?.setSoundEnabled(enabled);petHeal?.setVolume(volume);fireball?.setSoundEnabled(enabled);fireball?.setVolume(volume);window.monsterStunPresentation?.setSoundEnabled(enabled);window.monsterStunPresentation?.setVolume(volume);try{localStorage.setItem('lrmm.sound.enabled',String(enabled));localStorage.setItem('lrmm.sound.volume',String(volume))}catch(_){} }
 el('sound-enabled').onchange=soundSettings;el('sound-volume').oninput=soundSettings;soundSettings();
-window.addEventListener('pagehide',()=>{window.petStatItemUI?.clear();window.inventoryDragUI?.clear();window.fireballUI?.clear();window.monsterStunUI?.clear();window.chatUI?.clear();window.minimapUI?.clear();selfHeal.reset(null);selfEvasion.reset(null);petHeal?.reset(null);petHealTarget=null;fireball?.reset(null);fireballTarget=null;window.monsterStunPresentation?.reset(null);healContext=null;healSnapshotTerminal=null});
+window.addEventListener('pagehide',()=>{window.heroRevivalUI?.clear();window.petStatItemUI?.clear();window.inventoryDragUI?.clear();window.fireballUI?.clear();window.monsterStunUI?.clear();window.chatUI?.clear();window.minimapUI?.clear();selfHeal.reset(null);selfEvasion.reset(null);petHeal?.reset(null);petHealTarget=null;fireball?.reset(null);fireballTarget=null;window.monsterStunPresentation?.reset(null);healContext=null;healSnapshotTerminal=null});
 let data=worlds[new URLSearchParams(location.search).get('map')] || worlds['057'];
 const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let nav=new N.Navigation(data.width,data.height,decode(data.flags_b64));
@@ -76,7 +76,7 @@ async function hydrateLive(state,valid=()=>true){
  for(const [index,u] of updates.entries()){const a=[sim.player,...sim.pets][index];a.serverSlot=u.slot;a.generation=u.generation;a.motionRevision=u.motion_revision??0;a.cell=point(u.cell);a.history=[{...a.cell},{...a.cell},{...a.cell}];a.pos=N.gridToWorld(a.cell.x,a.cell.y);a.target={...a.cell};a.budget=a.storedBudget=u.budget;a.deadline=u.deadline;sim.plan(a,point(u.target));for(let t=0;t<Math.min(300000,Math.max(0,live.bridgeNow()-u.received_ms));t+=25)sim.move(a)}
  remoteActors.clear();for(const e of Object.values(liveWorld?.entities||{}))upsertRemote(e);
  el('status').textContent=`${data.label}已同步 · 当前位置来自服务器 · 点击地面移动`;
- sim.serverClock=()=>live.serverNow();sim.catchupEnabled=el('catchup').checked;followCamera=true;liveUI(true);window.gameplay?.sync(liveWorld);window.npcUI?.sync(state);window.shopUI?.sync(state);window.storageUI?.sync(state);window.shopSaleUI?.sync(state);window.equipmentUI?.sync(state);window.growthUI?.sync(state);window.skillAllocationUI?.sync(state);window.skillLearningUI?.sync(state);window.questActionUI?.sync(state);window.selfEvasionUI?.sync(state);window.petHealUI?.sync(state,live.generation);window.fireballUI?.sync(state,live.generation);window.monsterStunUI?.sync(state,live.generation);window.petReviveUI?.sync(state);window.petSynthesisUI?.sync(state);window.petReviveScrollUI?.sync(state);window.inventoryTransferUI?.sync(state);window.inventoryDragUI?.sync(state);window.petStatItemUI?.sync(state,live.generation);window.petUI?.sync(state);window.starterRewardUI?.sync(state);window.minimapUI?.sync(state,live.generation);window.chatUI?.sync(state,live.generation);render();
+ sim.serverClock=()=>live.serverNow();sim.catchupEnabled=el('catchup').checked;followCamera=true;liveUI(true);window.gameplay?.sync(liveWorld);window.heroRevivalUI?.sync(state,live.generation);window.npcUI?.sync(state);window.shopUI?.sync(state);window.storageUI?.sync(state);window.shopSaleUI?.sync(state);window.equipmentUI?.sync(state);window.growthUI?.sync(state);window.skillAllocationUI?.sync(state);window.skillLearningUI?.sync(state);window.questActionUI?.sync(state);window.selfEvasionUI?.sync(state);window.petHealUI?.sync(state,live.generation);window.fireballUI?.sync(state,live.generation);window.monsterStunUI?.sync(state,live.generation);window.petReviveUI?.sync(state);window.petSynthesisUI?.sync(state);window.petReviveScrollUI?.sync(state);window.inventoryTransferUI?.sync(state);window.inventoryDragUI?.sync(state);window.petStatItemUI?.sync(state,live.generation);window.petUI?.sync(state);window.starterRewardUI?.sync(state);window.minimapUI?.sync(state,live.generation);window.chatUI?.sync(state,live.generation);render();
 }
 function applyMapCollision(replan=false){
  const current=live.collision?.current;
@@ -128,6 +128,7 @@ function liveUpdate(u){
  const actors=[sim.player,...sim.pets],index=actors.findIndex(a=>a.serverSlot===u.slot),actor=actors[index];
  if(!actor||actors.filter(a=>a.serverSlot===u.slot).length!==1)return;
  if(actor.generation!==undefined&&(u.generation!==actor.generation||!Number.isSafeInteger(u.motion_revision)||u.motion_revision<=actor.motionRevision))return;
+ if(u.slot===0&&liveWorld?.player.status===1)return;
  if(u.slot===0)cancelSkillPose();
  if(petHealTarget&&u.slot===petHealTarget.slot+1&&u.generation===petHealTarget.generation&&u.cell.some((n,i)=>n!==u.target[i]))petHeal?.cancelTargetPose();
  sim.applyUpdate({slot:index,cell:{x:u.cell[0],y:u.cell[1]},target:{x:u.target[0],y:u.target[1]},budget:u.budget,deadline:u.deadline,at:sim.time});
@@ -189,6 +190,16 @@ function liveEvent(e){
  if(e.type==='owner_pets')ownerPetActors(e);
  const oldSkill=liveWorld?.skill_operation;
  window.gameplay?.event(e);window.questActionUI?.event(e);window.inventoryTransferUI?.event(e);window.inventoryDragUI?.event(e);window.petStatItemUI?.event(e,live.generation);window.selfEvasionUI?.event(e);window.petHealUI?.event(e,live.generation);window.fireballUI?.event(e,live.generation);window.monsterStunUI?.event(e,live.generation);
+ if(e.type==='entity_state'&&e.key===`3:${liveWorld?.player.entity_id}`&&e.status===1){
+  travelGeneration++;activePartyMove=null;marker=null;cancelSkillPose();
+  const a=sim.player,c=e.cell;
+  if(Array.isArray(c)&&c.length===2&&c.every(n=>Number.isInteger(n)&&n>=0&&n<=255)){
+   liveWorld.player.cell=[...c];a.cell={x:c[0],y:c[1]};a.pos=N.gridToWorld(c[0],c[1]);a.history=[{...a.cell},{...a.cell},{...a.cell}];
+  }
+  a.route=[];a.segment=null;a.target={...a.cell};a.carry=0;a.error=0;a.action=0;
+  el('status').textContent='角色已死亡，等待选择回城复活。';
+ }
+ window.heroRevivalUI?.event(e,live.generation);
  // Read the validated GameplayUI projection, including experience-only updates.
  if(e.type==='player_growth'&&e.actor_kind===3&&live.ready&&e.epoch===live.epoch&&liveWorld)paintSessionStatus(live.epoch);
  if(e.type==='synthesis_techniques'&&liveWorld){liveWorld.synthesis_techniques=e.values;liveWorld.synthesis_techniques_complete=e.complete}
@@ -234,7 +245,10 @@ live.beforePost=(path)=>{
  // A skill can submit its own intent only. Sibling skills must never inherit
  // a blanket endpoint exemption while another target preview/result is locked.
  const connectionPath=['/api/login','/api/logout','/api/resync','/api/fault','/api/chat/whisper'].includes(path)||path.startsWith('/api/characters/');
- const targetOwners=[[window.petHealUI,'/api/skill/heal-pet'],[window.fireballUI,'/api/skill/fireball'],[window.monsterStunUI,'/api/skill/monster-stun'],[window.petStatItemUI,'/api/inventory/use-pet-stat']];
+ if(!connectionPath&&!['/api/player/revive','/api/npc/close','/api/shop/close','/api/storage/close'].includes(path)&&(liveWorld?.player.status===1||window.heroRevivalUI?.busy)){
+  const error=Error('角色已死亡或正在确认复活，请先处理复活状态');error.serverRejected=true;throw error;
+ }
+ const targetOwners=[[window.heroRevivalUI,'/api/player/revive'],[window.petHealUI,'/api/skill/heal-pet'],[window.fireballUI,'/api/skill/fireball'],[window.monsterStunUI,'/api/skill/monster-stun'],[window.petStatItemUI,'/api/inventory/use-pet-stat']];
  if(!connectionPath&&targetOwners.some(([ui,ownPath])=>ui?.busy&&path!==ownPath)){
   const error=Error('请先确认或取消当前技能或用药选择，或同步未决结果');error.serverRejected=true;throw error;
  }
@@ -245,7 +259,7 @@ live.beforePost=(path)=>{
 // A BFCache return restores JavaScript objects, but must re-read server state.
 window.addEventListener('pageshow',e=>{if(e.persisted&&liveMode)live.refresh()});
 el('live-connect').onclick=async()=>{try{if(location.protocol!=='http:')throw Error('请通过本机协议网关的 HTTP 地址打开后连接');el('planner').value='native';await live.connect()}catch(e){networkStatus(e.message)}};
-async function disconnectOnline(selection=null){if(await live.disconnect(selection)===false)return;el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;selfHeal.reset(null);selfEvasion.reset(null);petHeal?.reset(null);petHealTarget=null;fireball?.reset(null);fireballTarget=null;window.monsterStunPresentation?.reset(null);liveUI(false);liveWorld=null;nav.clearCollision();nav.setNpcBlocks([]);meta=new DataView(decode(data.metadata_b64).buffer);window.gameplay?.clear();window.npcUI?.clear();window.shopUI?.clear();window.storageUI?.clear();window.shopSaleUI?.clear();window.equipmentUI?.clear();window.growthUI?.clear();window.skillAllocationUI?.clear();window.skillLearningUI?.clear();window.questActionUI?.clear();window.selfEvasionUI?.clear();window.petHealUI?.clear();window.fireballUI?.clear();window.monsterStunUI?.clear();window.petReviveUI?.clear();window.petSynthesisUI?.clear();window.petReviveScrollUI?.clear();window.inventoryTransferUI?.clear();window.inventoryDragUI?.clear();window.petStatItemUI?.clear();window.petUI?.clear();window.starterRewardUI?.clear();window.minimapUI?.clear();window.chatUI?.clear();paused=false;reset();el('session-status').textContent='';el('live-fault').disabled=true;networkStatus('已退出在线预览并释放独立游戏会话')}
+async function disconnectOnline(selection=null){if(await live.disconnect(selection)===false)return;el('login-notice').textContent='';healContext=null;healSnapshotTerminal=null;selfHeal.reset(null);selfEvasion.reset(null);petHeal?.reset(null);petHealTarget=null;fireball?.reset(null);fireballTarget=null;window.monsterStunPresentation?.reset(null);liveUI(false);liveWorld=null;nav.clearCollision();nav.setNpcBlocks([]);meta=new DataView(decode(data.metadata_b64).buffer);window.gameplay?.clear();window.heroRevivalUI?.clear();window.npcUI?.clear();window.shopUI?.clear();window.storageUI?.clear();window.shopSaleUI?.clear();window.equipmentUI?.clear();window.growthUI?.clear();window.skillAllocationUI?.clear();window.skillLearningUI?.clear();window.questActionUI?.clear();window.selfEvasionUI?.clear();window.petHealUI?.clear();window.fireballUI?.clear();window.monsterStunUI?.clear();window.petReviveUI?.clear();window.petSynthesisUI?.clear();window.petReviveScrollUI?.clear();window.inventoryTransferUI?.clear();window.inventoryDragUI?.clear();window.petStatItemUI?.clear();window.petUI?.clear();window.starterRewardUI?.clear();window.minimapUI?.clear();window.chatUI?.clear();paused=false;reset();el('session-status').textContent='';el('live-fault').disabled=true;networkStatus('已退出在线预览并释放独立游戏会话')}
 el('live-disconnect').onclick=()=>disconnectOnline().catch(e=>networkStatus('下线尚未确认：'+e.message));
 window.characterSelectionUI=new window.CharacterSelectionUI({container:el('character-selection'),
  onSelect:body=>{if(body.epoch!==live.epoch||live.ready)throw Error('角色列表已变化，请刷新状态');return live.post('/api/characters/select',body)},
@@ -400,6 +414,7 @@ function reportMoveProgress(){
 }
 function command(cell,options={}){
  if(liveMode){
+  if(liveWorld?.player.status===1||window.heroRevivalUI?.busy){el('status').textContent='角色已死亡或正在确认复活，不能移动';return {status:'unavailable',path:[]}}
   if(window.starterRewardUI?.busy){el('status').textContent='请先取消奖励预览或等待奖励状态同步';return {status:'pending',path:[]}}
   if((window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.fireballUI?.busy||window.monsterStunUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy)){el('status').textContent='请先结束当前角色或技能操作';return {status:'pending',path:[]}}
   if(window.equipmentUI?.busy){el('status').textContent='请等待装备结果同步';return {status:'pending',path:[]}}
@@ -470,7 +485,8 @@ window.inventoryTransferUI=new window.InventoryTransferUI(window.worldPreview);
 window.starterRewardUI=new window.StarterRewardUI(window.worldPreview);
 // Inspect only other UI owners here: calling shared locked() methods would
 // feed our own preview back into this gate and prevent its confirmation.
-const allocationSharedGate=(storageOwner=false,petStatOwner=false)=>{
+const allocationSharedGate=(storageOwner=false,petStatOwner=false,revivalOwner=false)=>{
+ if(!revivalOwner&&window.heroRevivalUI?.busy)return '请先结束复活确认';
  if(!petStatOwner&&window.petStatItemUI?.busy)return '请先结束宠物用药选择或同步结果';
  if(!storageOwner&&window.storageUI?.busy)return '请等待仓库操作结束';
  const w=liveWorld;
@@ -478,10 +494,12 @@ const allocationSharedGate=(storageOwner=false,petStatOwner=false)=>{
  if(window.gameplay?.busy||window.petUI?.busy||window.petReviveUI?.busy||window.petSynthesisUI?.busy||window.petReviveScrollUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy||window.inventoryTransferUI?.localBusy?.())return '请先结束其它操作';
  const shop=window.shopUI,npc=window.npcUI;
  if(shop?.openFlight||shop?.closeFlight||shop?.intent||shop?.uncertain||shop?.flow?.pending||shop?.flow?.uncertain||shop?.purchaseLocked?.()||shop?.choice||npc?.busy||npc?.flow?.pending||npc?.flow?.uncertain)return '请先结束商店或NPC操作';
- if(live.pending.size||w.combat?.target||Object.keys(w.pickup_pending||{}).length)return '请先停止移动、战斗或拾取';
+ if((!revivalOwner&&(live.pending.size||w.combat?.target))||Object.keys(w.pickup_pending||{}).length)return '请先停止移动、战斗或拾取';
  if(['inventory_operation','shop_operation','pet_operation','skill_operation'].some(k=>w[k]&&!w[k].prior_session&&['pending','unconfirmed','conflict'].includes(w[k].status)))return '请等待当前操作重新同步';
  return '';
 };
+window.worldPreview.heroRevivalGate=()=>[window.growthUI,window.skillAllocationUI,window.skillLearningUI,window.questActionUI,window.selfEvasionUI,window.petHealUI,window.fireballUI,window.monsterStunUI].some(ui=>ui?.busy)?'请先取消其它操作预览或等待结果同步':allocationSharedGate(false,false,true);
+window.heroRevivalUI=window.HeroRevivalUI?new window.HeroRevivalUI(window.worldPreview):null;
 window.worldPreview.storageGate=()=>window.growthUI?.busy||window.skillAllocationUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy||(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.fireballUI?.busy||window.monsterStunUI?.busy))?'请先结束角色或技能操作':allocationSharedGate(true);
 window.worldPreview.growthGate=()=>(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.fireballUI?.busy||window.monsterStunUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy?'请先结束当前技能操作':window.skillAllocationUI?.busy?'请先结束技能点分配':allocationSharedGate();
 window.worldPreview.skillAllocationGate=()=>(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.fireballUI?.busy||window.monsterStunUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy?'请先结束当前技能操作':window.growthUI?.busy?'请先结束角色属性分配':allocationSharedGate();
@@ -517,6 +535,7 @@ window.inventoryDragUI=window.InventoryDragUI?new window.InventoryDragUI({
 const actionUIs=[window.storageUI,window.npcUI,window.shopUI,window.shopSaleUI,window.equipmentUI,window.growthUI,window.skillAllocationUI,window.skillLearningUI,window.questActionUI,window.selfEvasionUI,
  window.petUI,window.petReviveUI,window.petSynthesisUI,window.petReviveScrollUI,window.gameplay,
  window.inventoryTransferUI,window.starterRewardUI];
+if(window.heroRevivalUI)actionUIs.push(window.heroRevivalUI);
 if(window.petHealUI)actionUIs.push(window.petHealUI);
 if(window.fireballUI)actionUIs.push(window.fireballUI);
 if(window.monsterStunUI)actionUIs.push(window.monsterStunUI);

@@ -5,7 +5,7 @@ const copy=x=>JSON.parse(JSON.stringify(x));
 const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const exact=(x,keys)=>object(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const uint=(x,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
-const cell=x=>Array.isArray(x)&&x.length===2&&x.every(v=>uint(v,65535));
+const cell=x=>Array.isArray(x)&&x.length===2&&x.every(v=>uint(v,255));
 const map=x=>typeof x==='string'&&x.length>0&&x.length<=64;
 const labels={pending:'回城请求已提交，等待服务器；已发送的请求不能撤销。',transitioning:'服务器正在交接地图，等待完整入图确认。',confirmed:'服务器已确认复活回城。',unconfirmed:'此次回城结果未确认，请同步当前连接核对；不会自动重发。'};
 const terminal=op=>op&&['confirmed','unconfirmed'].includes(op.status);
@@ -15,7 +15,7 @@ function receipt(op){
  if(object(op)&&Object.hasOwn(op,'prior_session'))keys.push('prior_session');
  return exact(op,keys)&&op.kind==='hero_revive'&&typeof op.request_id==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)&&uint(op.epoch)&&typeof op.character==='string'&&!!op.character&&
   typeof op.status==='string'&&Object.hasOwn(labels,op.status)&&(!Object.hasOwn(op,'prior_session')||typeof op.prior_session==='boolean')&&
-  exact(op.from,['map','entity','cell'])&&map(op.from.map)&&uint(op.from.entity,1023)&&cell(op.from.cell)&&
+  exact(op.from,['map','entity','cell'])&&map(op.from.map)&&uint(op.from.entity,8191)&&cell(op.from.cell)&&
   (op.to===null||exact(op.to,['epoch','map','cell','hp','max_hp','mp','max_mp'])&&uint(op.to.epoch)&&op.to.epoch>op.epoch&&map(op.to.map)&&cell(op.to.cell)&&['hp','max_hp','mp','max_mp'].every(k=>uint(op.to[k],65535))&&op.to.hp>0&&op.to.hp===op.to.max_hp&&op.to.mp===op.to.max_mp)&&
   (op.status!=='confirmed'||op.to!==null);
 }
@@ -35,7 +35,7 @@ class HeroRevivalUI {
   const p=this.world?.player;
   if(!this.v.live.ready||!this.bound())return '等待当前连接完整同步。';
   if(this.flight)return '请等待本次回城结果；结果未明时不要重复提交。';
-  if(!revival(this.state)||!this.state.eligible||this.state.death_revision===0||p?.status!==1||typeof p.name!=='string'||!p.name||!map(this.world.map)||!uint(p.entity_id,1023)||!cell(p.cell)||!uint(p.hp,65535))return '当前没有服务器确认、可回城的死亡状态。';
+  if(!revival(this.state)||!this.state.eligible||this.state.death_revision===0||p?.status!==1||typeof p.name!=='string'||!p.name||!map(this.world.map)||!uint(p.entity_id,8191)||!cell(p.cell)||!uint(p.hp,65535))return '当前没有服务器确认、可回城的死亡状态。';
   if(typeof this.v.heroRevivalGate!=='function')return '等待其他操作状态同步。';
   const shared=this.v.heroRevivalGate();return shared===''?'':typeof shared==='string'?shared:'请等待其他操作完成。';
  }

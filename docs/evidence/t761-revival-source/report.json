@@ -1,0 +1,126 @@
+{
+  "scope": "offline static sources only; no game/network/SQL/cache operations",
+  "sources": {
+    "client": {
+      "path": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/MixMaster.exe",
+      "sha256": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a"
+    },
+    "client_asm": {
+      "path": "/Users/jun/Documents/lrmm/resource-lab/research/client-disassembly.txt",
+      "sha256": "baf6da4632682219be218b9c93bc0eec3509d4d57eb50c6ababb8c4647518f0e"
+    },
+    "server": {
+      "path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t570/ZoneServer",
+      "sha256": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb"
+    },
+    "server_asm": {
+      "path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t570/ZoneServer.asm",
+      "sha256": "dbe1821a4583aade4e683a6f4bb54a0e67f5abb2d42d6472a5305c8b7d524dea"
+    }
+  },
+  "gamemessage_sha256": "e27e2475cdca1528ced6627eada01fdd8e0ab2dffbba1e0f3d0a952a5114392f",
+  "messages": [
+    "25\t距复活还剩%u秒",
+    "26\t要在复活点复活吗",
+    "27\t（小退时自动到复活点复活）"
+  ],
+  "request_hex": "c0",
+  "dispatch": "0x8088ac5",
+  "penalty_float32_hex": "cdcccc3d",
+  "penalty_float32": 0.10000000149011612,
+  "windows": {
+    "client_asm": [
+      [
+        "0x40dc00",
+        "0x40df71"
+      ],
+      [
+        "0x41bbb0",
+        "0x41bc08"
+      ],
+      [
+        "0x460a70",
+        "0x460b0a"
+      ],
+      [
+        "0x46bff0",
+        "0x46c03c"
+      ],
+      [
+        "0x46eb6c",
+        "0x46ec3f"
+      ],
+      [
+        "0x48c33c",
+        "0x48c3ac"
+      ]
+    ],
+    "server_asm": [
+      [
+        "0x809cb10",
+        "0x809cb89"
+      ],
+      [
+        "0x80a0d60",
+        "0x80a0e85"
+      ],
+      [
+        "0x80a3430",
+        "0x80a34f8"
+      ],
+      [
+        "0x80a5610",
+        "0x80a5715"
+      ],
+      [
+        "0x80acca0",
+        "0x80acd32"
+      ],
+      [
+        "0x80aced6",
+        "0x80ad037"
+      ],
+      [
+        "0x80ad110",
+        "0x80ad130"
+      ],
+      [
+        "0x80b4110",
+        "0x80b4192"
+      ],
+      [
+        "0x80b4ad0",
+        "0x80b4b0b"
+      ],
+      [
+        "0x80cda50",
+        "0x80cdaea"
+      ],
+      [
+        "0x80ce2b0",
+        "0x80ce31c"
+      ],
+      [
+        "0x80d3c77",
+        "0x80d3cb9"
+      ],
+      [
+        "0x80d3fad",
+        "0x80d3ff2"
+      ],
+      [
+        "0x80d403e",
+        "0x80d404b"
+      ],
+      [
+        "0x80d4060",
+        "0x80d4290"
+      ],
+      [
+        "0x80df3f0",
+        "0x80df410"
+      ]
+    ]
+  },
+  "excerpts_sha256": "0a859d519ba60f8c1732428f00d330b24a6c8d287abeeaff17912844114cf327"
+}

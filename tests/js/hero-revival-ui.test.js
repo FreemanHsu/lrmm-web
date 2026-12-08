@@ -22,10 +22,11 @@ test('normal death preview/cancel send nothing and explain original cost without
  x.node('cancel').onclick();await x.ui.confirm();assert.equal(x.calls.length,0);assert.equal(x.ui.busy,false);assert.match(x.node('status').textContent,/未发送/);assert.deepEqual(copy(x.view.liveWorld),before);
 });
 test('living, HP0 without status1, missing state and incomplete identity never send',async()=>{
- const edits=[s=>s.hero_revival=null,s=>s.hero_revival.eligible=false,s=>s.hero_revival.death_revision=0,s=>s.hero_revival.death_revision=true,s=>s.hero_revival.extra=1,s=>s.world.player.status=0,s=>delete s.world.player.status,s=>s.world.player.entity_id=1024,s=>s.world.player.cell=[1],s=>s.world.player.name='',s=>s.world.player.hp='0',s=>s.world.map=''];
+ const edits=[s=>s.hero_revival=null,s=>s.hero_revival.eligible=false,s=>s.hero_revival.death_revision=0,s=>s.hero_revival.death_revision=true,s=>s.hero_revival.extra=1,s=>s.world.player.status=0,s=>delete s.world.player.status,s=>s.world.player.entity_id=8192,s=>s.world.player.cell=[1],s=>s.world.player.cell=[256,0],s=>s.world.player.name='',s=>s.world.player.hp='0',s=>s.world.map=''];
  for(const edit of edits){const s=state();edit(s);const x=setup(s);assert.equal(x.ui.select(),false);await x.ui.confirm();assert.equal(x.calls.length,0)}
  const s=state();s.world.player.status=0;s.world.player.hp=59;s.hero_revival.eligible=false;assert.equal(setup(s).node('panel').hidden,true);
 });
+test('13-bit own identity permits IDs above the old 1023 assumption',async()=>{const s=state();s.world.player.entity_id=8191;assert.equal(setup(s).ui.select(),true)});
 test('strict body single POST, no optimistic world change, cancellation cannot undo sent request',async()=>{
  const x=setup(),before=copy(x.view.liveWorld);x.ui.select();const p=x.ui.confirm(),r=x.calls[0];await x.ui.confirm();x.ui.cancel();assert.equal(x.ui.select(),false);
  assert.equal(r.path,'/api/player/revive');assert.deepEqual(r.body,{epoch:3,request_id:'revive-1',death_revision:2});assert.equal(x.calls.length,1);assert.equal(x.ui.busy,true);assert.match(x.node('status').textContent,/不能撤销/);assert.deepEqual(copy(x.view.liveWorld),before);

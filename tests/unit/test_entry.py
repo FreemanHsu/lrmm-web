@@ -28,6 +28,13 @@ class EntryTests(unittest.TestCase):
    player=map_entry(bytes(packet),0)['player']
    self.assertEqual(player['free_points'],value)
    self.assertEqual(player['nickname'],0x7856)
+ def test_entry_experience_preserves_unsigned_64bit_precision(self):
+  packet=bytearray(next(p for p in self.packets if p[0]==0x66))
+  values=(2**53+17,2**53+3,2**64-1)
+  for offset,value in zip((26,34,42),values):packet[7+offset:7+offset+8]=value.to_bytes(8,'little')
+  player=map_entry(bytes(packet),0)['player']
+  self.assertEqual([player[k]for k in ('experience','base_experience','next_experience')],[str(x)for x in values])
+  self.assertEqual(player['budget'],5)
  def test_active_and_stored_pets_are_distinct(self):
   pets=[pet_entry(p)for p in self.packets if p[0]==0x67]
   self.assertEqual(len(pets),6)

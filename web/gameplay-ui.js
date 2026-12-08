@@ -99,7 +99,7 @@ class GameplayUI {
   if(e.type==='entity_removed'&&e.key===this.selected){this.generation++;this.selected=null;w.combat.target=null;this.fighting.clear()}
   if(e.type==='entity'&&e.entity.key===w.combat.target&&e.entity.status===1){w.combat.target=null;this.fighting.clear();this.note(`${this.name(e.entity.resource)}已死亡，攻击结束。`)}
   if(e.type==='entity_state'){
-   const [kind,id]=e.key.split(':').map(Number);if(id===w.player.entity_id&&kind<=3){const a=kind===3?w.player:w.pets[`0:${kind}`];if(a){a.status=e.status;if(e.status===1)a.hp=0}}
+   const [kind,id]=e.key.split(':').map(Number);if(id===w.player.entity_id&&kind<=3){const a=kind===3?w.player:w.pets[`0:${kind}`];if(a){a.status=e.status;if(e.status===1){a.hp=0;if(kind===3){this.generation++;w.combat.target=null;this.fighting.clear();this.attacks.clear();this.note('角色已死亡，请选择回城复活。')}}}}
   }
   if(e.type==='vitals'){const a=e.actor_kind===3?w.player:e.actor_kind<3?w.pets[`0:${e.actor_kind}`]:w.entities[`4:${e.entity_id}`];if(a){if(Array.isArray(a.stats)&&Number.isInteger(e.index)&&e.index>=0&&e.index<14)a.stats[e.index]=e.value;if(e.index===10)a.hp=e.value;if(e.index===12)a.max_hp=e.value}}
   if(e.type==='combat'){

@@ -102,3 +102,5 @@ if [ -f web/world.json ]; then
 else
  echo 'Generated assets unavailable: skipped map/trajectory checks; import or build assets to run them.'
 fi
+
+node tests/js/hero-revival-ui.test.js

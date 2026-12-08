@@ -16,7 +16,7 @@ global.window={};vm.runInThisContext(fs.readFileSync(__dirname+'/../../web/live-
  await c.event({id:6,epoch:1,type:'update',slot:0,target:[99,99]});
  assert.equal(applied.length,3);assert.deepEqual(hydrated,[1,2]);assert.equal(c.pending.size,0);
  const count=events.length;
- for(const type of ['combat','inventory_delta','drop','pickup','entity_state','storage_pet_operation'])await c.event({id:++c.lastId+1,epoch:1,type});
+ for(const type of ['combat','inventory_delta','drop','pickup','entity_state','storage_pet_operation','hero_revival'])await c.event({id:++c.lastId+1,epoch:1,type});
  assert.equal(events.length,count,'old gameplay events must be discarded');
  await c.event({id:c.lastId+1,epoch:2,type:'storage_pet_operation',operation:{status:'pending'}});
  assert.equal(events.length,count+1);assert.equal(events.at(-1).type,'storage_pet_operation');

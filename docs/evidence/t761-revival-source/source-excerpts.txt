@@ -1,0 +1,1152 @@
+
+client_asm: 0x40dc00..0x40df71
+0040dc02 push eax
+0040dc03 call dword ptr [edx + 4]
+0040dc06 mov ecx, dword ptr [esi + 0x10]
+0040dc09 mov edx, dword ptr [esp + 0x11]
+0040dc0d mov dword ptr [ecx + 0xd8], edx
+0040dc13 mov eax, dword ptr [esi + 0x10]
+0040dc16 mov cl, byte ptr [esp + 0x15]
+0040dc1a mov byte ptr [eax + 0xdc], cl
+0040dc20 mov al, byte ptr [esp + 0xe]
+0040dc24 cmp al, 1
+0040dc26 jne 0x40dc5c
+0040dc28 mov edx, dword ptr [esi + 0x10]
+0040dc2b mov word ptr [edx + 0x130], di
+0040dc32 mov ecx, dword ptr [esi + 0x10]
+0040dc35 mov eax, dword ptr [ecx]
+0040dc37 push 5
+0040dc39 call dword ptr [eax + 0x28]
+0040dc3c mov esi, dword ptr [esi + 0x10]
+0040dc3f push 2
+0040dc41 push 1
+0040dc43 push 1
+0040dc45 push esi
+0040dc46 push esi
+0040dc47 mov ecx, 0x9855d8
+0040dc4c call 0x437910
+0040dc51 mov dword ptr [0x19f65bc], edi
+0040dc57 jmp 0x40df6d
+0040dc5c test al, al
+0040dc5e jne 0x40dc69
+0040dc60 mov ecx, dword ptr [esi + 0x10]
+0040dc63 mov edx, dword ptr [ecx]
+0040dc65 push edi
+0040dc66 call dword ptr [edx + 0x28]
+0040dc69 mov dword ptr [0x19f65bc], edi
+0040dc6f jmp 0x40df6d
+0040dc74 cmp al, 2
+0040dc76 ja 0x40dd42
+0040dc7c movzx eax, al
+0040dc7f lea edi, [eax + eax*2]
+0040dc82 lea eax, [esp + 0x18]
+0040dc86 push eax
+0040dc87 lea ecx, [esp + 0x20]
+0040dc8b shl edi, 2
+0040dc8e push ecx
+0040dc8f lea ecx, [edi + 0x19ec79c]
+0040dc95 call 0x40d1c0
+0040dc9a mov esi, dword ptr [eax]
+0040dc9c cmp esi, dword ptr [edi + 0x19ec7a0]
+0040dca2 je 0x40df6d
+0040dca8 mov edx, dword ptr [esi + 0x10]
+0040dcab mov al, byte ptr [esp + 0xe]
+0040dcaf mov byte ptr [edx + 0x108], al
+0040dcb5 mov eax, dword ptr [esp + 0x10]
+0040dcb9 mov ecx, dword ptr [esi + 0x10]
+0040dcbc mov edx, dword ptr [ecx]
+0040dcbe push 0
+0040dcc0 push eax
+0040dcc1 mov eax, dword ptr [esp + 0x17]
+0040dcc5 push eax
+0040dcc6 call dword ptr [edx + 4]
+0040dcc9 mov ecx, dword ptr [esi + 0x10]
+0040dccc mov edx, dword ptr [esp + 0x11]
+0040dcd0 mov dword ptr [ecx + 0xd8], edx
+0040dcd6 mov eax, dword ptr [esi + 0x10]
+0040dcd9 mov cl, byte ptr [esp + 0x15]
+0040dcdd mov byte ptr [eax + 0xdc], cl
+0040dce3 cmp byte ptr [esp + 0xe], 1
+0040dce8 jne 0x40dd09
+0040dcea mov ecx, dword ptr [esi + 0x10]
+0040dced mov edx, dword ptr [ecx]
+0040dcef push 5
+0040dcf1 call dword ptr [edx + 0x28]
+0040dcf4 mov eax, dword ptr [esi + 0x10]
+0040dcf7 push 2
+0040dcf9 push 1
+0040dcfb push 1
+0040dcfd push eax
+0040dcfe push eax
+0040dcff mov ecx, 0x9855d8
+0040dd04 call 0x437910
+0040dd09 mov al, byte ptr [esp + 0xe]
+0040dd0d test al, al
+0040dd0f jne 0x40dd1b
+0040dd11 mov ecx, dword ptr [esi + 0x10]
+0040dd14 mov eax, dword ptr [ecx]
+0040dd16 push 0
+0040dd18 call dword ptr [eax + 0x28]
+0040dd1b cmp bx, word ptr [0x548964]
+0040dd22 jne 0x40df6d
+0040dd28 cmp byte ptr [esp + 0xe], 1
+0040dd2d jne 0x40df6d
+0040dd33 push 0x35
+0040dd35 call 0x4218e0
+0040dd3a add esp, 4
+0040dd3d jmp 0x40df6d
+0040dd42 cmp al, 3
+0040dd44 jne 0x40df6d
+0040dd4a lea ecx, [esp + 0x18]
+0040dd4e push ecx
+0040dd4f lea edx, [esp + 0x20]
+0040dd53 push edx
+0040dd54 mov ecx, 0x19ec148
+0040dd59 call 0x40d150
+0040dd5e mov edi, dword ptr [eax]
+0040dd60 cmp edi, dword ptr [0x19ec14c]
+0040dd66 je 0x40df6d
+0040dd6c mov ecx, dword ptr [esp + 0x10]
+0040dd70 mov esi, dword ptr [edi + 0x10]
+0040dd73 mov edx, dword ptr [esp + 0xf]
+0040dd77 mov eax, dword ptr [esi]
+0040dd79 push 0
+0040dd7b push ecx
+0040dd7c push edx
+0040dd7d mov ecx, esi
+0040dd7f call dword ptr [eax + 4]
+0040dd82 mov eax, dword ptr [esp + 0x11]
+0040dd86 mov dword ptr [esi + 0xd8], eax
+0040dd8c mov cl, byte ptr [esp + 0x15]
+0040dd90 mov byte ptr [esi + 0xdc], cl
+0040dd96 cmp bx, word ptr [0x548964]
+0040dd9d jne 0x40de8a
+0040dda3 mov al, byte ptr [esp + 0xe]
+0040dda7 cmp al, 1
+0040dda9 jne 0x40ddf7
+0040ddab mov ecx, 0x891770
+0040ddb0 call 0x41bbb0
+0040ddb5 mov ecx, 0x5512a8
+0040ddba call 0x46bfd0
+0040ddbf mov ecx, 0x5512a8
+0040ddc4 call 0x46bfe0
+0040ddc9 mov ecx, 0x5512a8
+0040ddce call 0x46bff0
+0040ddd3 push 0x35
+0040ddd5 call 0x4218e0
+0040ddda mov eax, dword ptr [edi + 0x10]
+0040dddd add esp, 4
+0040dde0 push 2
+0040dde2 push 1
+0040dde4 push 1
+0040dde6 push eax
+0040dde7 push eax
+0040dde8 mov ecx, 0x9855d8
+0040dded call 0x437910
+0040ddf2 jmp 0x40de8a
+0040ddf7 test al, al
+0040ddf9 jne 0x40de8a
+0040ddff cmp byte ptr [0x8919d8], 1
+0040de06 jne 0x40df4d
+0040de0c mov ecx, dword ptr [0x19f32b0]
+0040de12 cmp dword ptr [ecx + 0x140], 0x460a70
+0040de1c jne 0x40de23
+0040de1e call 0x4413a0
+0040de23 movzx edx, byte ptr [esp + 0x10]
+0040de28 movzx eax, byte ptr [esp + 0xf]
+0040de2d push 0
+0040de2f push edx
+0040de30 push eax
+0040de31 mov ecx, 0x8bc6a8
+0040de36 call 0x44e8d0
+0040de3b test al, al
+0040de3d je 0x40de8a
+0040de3f lea ecx, [esp + 0x20]
+0040de43 call 0x451530
+0040de48 push 0x54
+0040de4a lea ecx, [esp + 0x24]
+0040de4e mov dword ptr [esp + 0x2c00], 0
+0040de59 call 0x4515c0
+0040de5e push 1
+0040de60 lea ecx, [esp + 0x24]
+0040de64 call 0x4515c0
+0040de69 lea ecx, [esp + 0x20]
+0040de6d push ecx
+0040de6e call 0x4141e0
+0040de73 add esp, 4
+0040de76 lea ecx, [esp + 0x20]
+0040de7a mov dword ptr [esp + 0x2bfc], 0xffffffff
+0040de85 call 0x451910
+0040de8a cmp byte ptr [esp + 0xe], 1
+0040de8f jne 0x40df45
+0040de95 mov ax, word ptr [0x891a2c]
+0040de9b cmp ax, 0x65
+0040de9f je 0x40dedd
+0040dea1 cmp ax, 0x66
+0040dea5 je 0x40dedd
+0040dea7 mov edx, dword ptr [esi]
+0040dea9 push 5
+0040deab mov ecx, esi
+0040dead call dword ptr [edx + 0x28]
+0040deb0 mov eax, dword ptr [edi + 0x10]
+0040deb3 push 2
+0040deb5 push 1
+0040deb7 push 1
+0040deb9 push eax
+0040deba push eax
+0040debb mov ecx, 0x9855d8
+0040dec0 call 0x437910
+0040dec5 mov eax, dword ptr [esp + 0x10]
+0040dec9 mov ecx, dword ptr [esp + 0xf]
+0040decd push 0
+0040decf push eax
+0040ded0 push ecx
+0040ded1 mov ecx, 0x8bc6a8
+0040ded6 call 0x44e720
+0040dedb jmp 0x40df45
+0040dedd lea ecx, [esp + 0x1608]
+0040dee4 call 0x451530
+0040dee9 push 0xc0
+0040deee lea ecx, [esp + 0x160c]
+0040def5 mov dword ptr [esp + 0x2c00], 1
+0040df00 call 0x4515c0
+0040df05 lea edx, [esp + 0x1608]
+0040df0c push edx
+0040df0d call 0x4141e0
+0040df12 mov ecx, dword ptr [0x19f32b0]
+0040df18 add esp, 4
+0040df1b push 0
+0040df1d push 0x12e
+0040df22 call 0x4409a0
+0040df27 mov ecx, eax
+0040df29 call 0x4038e0
+0040df2e lea ecx, [esp + 0x1608]
+0040df35 mov dword ptr [esp + 0x2bfc], 0xffffffff
+0040df40 call 0x451910
+0040df45 mov al, byte ptr [esp + 0xe]
+0040df49 test al, al
+0040df4b jne 0x40df56
+0040df4d mov eax, dword ptr [esi]
+0040df4f push 0
+0040df51 mov ecx, esi
+0040df53 call dword ptr [eax + 0x28]
+0040df56 cmp byte ptr [esp + 0xe], 2
+0040df5b jne 0x40df6d
+0040df5d mov ecx, esi
+0040df5f call 0x418a50
+0040df64 mov edx, dword ptr [esi]
+0040df66 push 8
+0040df68 mov ecx, esi
+0040df6a call dword ptr [edx + 0x28]
+0040df6d mov ecx, dword ptr [esp + 0x2bf4]
+
+client_asm: 0x41bbb0..0x41bc08
+0041bbb0 push esi
+0041bbb1 mov esi, ecx
+0041bbb3 call dword ptr [0x51b220]
+0041bbb9 mov dword ptr [esi + 0x288], eax
+0041bbbf pop esi
+0041bbc0 ret 
+0041bbc1 int3 
+0041bbc2 int3 
+0041bbc3 int3 
+0041bbc4 int3 
+0041bbc5 int3 
+0041bbc6 int3 
+0041bbc7 int3 
+0041bbc8 int3 
+0041bbc9 int3 
+0041bbca int3 
+0041bbcb int3 
+0041bbcc int3 
+0041bbcd int3 
+0041bbce int3 
+0041bbcf int3 
+0041bbd0 push esi
+0041bbd1 mov esi, ecx
+0041bbd3 cmp byte ptr [esi + 0x268], 1
+0041bbda je 0x41bbe0
+0041bbdc xor eax, eax
+0041bbde pop esi
+0041bbdf ret 
+0041bbe0 call dword ptr [0x51b220]
+0041bbe6 mov edx, dword ptr [esi + 0x288]
+0041bbec mov ecx, eax
+0041bbee sub ecx, edx
+0041bbf0 cmp ecx, 0x7530
+0041bbf6 jbe 0x41bbff
+0041bbf8 mov eax, 0x3e8
+0041bbfd pop esi
+0041bbfe ret 
+0041bbff mov eax, 0x7918
+0041bc04 sub eax, ecx
+0041bc06 pop esi
+0041bc07 ret 
+
+client_asm: 0x460a70..0x460b0a
+00460a70 mov eax, dword ptr fs:[0]
+00460a76 push -1
+00460a78 push 0x51838b
+00460a7d push eax
+00460a7e mov eax, 0x15ec
+00460a83 mov dword ptr fs:[0], esp
+00460a8a call 0x4f7260
+00460a8f mov eax, dword ptr [0x52e43c]
+00460a94 xor eax, esp
+00460a96 mov dword ptr [esp + 0x15e8], eax
+00460a9d mov eax, dword ptr [esp + 0x15fc]
+00460aa4 dec eax
+00460aa5 jne 0x460ae7
+00460aa7 lea ecx, [esp]
+00460aaa call 0x451530
+00460aaf push 0xc0
+00460ab4 lea ecx, [esp + 4]
+00460ab8 mov dword ptr [esp + 0x15f8], 0
+00460ac3 call 0x4515c0
+00460ac8 lea eax, [esp]
+00460acb push eax
+00460acc call 0x4141e0
+00460ad1 add esp, 4
+00460ad4 lea ecx, [esp]
+00460ad7 mov dword ptr [esp + 0x15f4], 0xffffffff
+00460ae2 call 0x451910
+00460ae7 mov ecx, dword ptr [esp + 0x15ec]
+00460aee mov dword ptr fs:[0], ecx
+00460af5 mov ecx, dword ptr [esp + 0x15e8]
+00460afc xor ecx, esp
+00460afe call 0x4f724b
+00460b03 add esp, 0x15f8
+00460b09 ret 
+
+client_asm: 0x46bff0..0x46c03c
+0046bff0 mov ecx, dword ptr [0x19f32b0]
+0046bff6 push 0x12e
+0046bffb call 0x4409a0
+0046c000 mov cl, byte ptr [eax + 0x119]
+0046c006 test cl, cl
+0046c008 jne 0x46c03b
+0046c00a mov ecx, dword ptr [0x19f32b0]
+0046c010 push esi
+0046c011 push 0x12e
+0046c016 call 0x4409a0
+0046c01b mov esi, eax
+0046c01d mov al, byte ptr [esi + 0x119]
+0046c023 test al, al
+0046c025 jne 0x46c033
+0046c027 mov eax, dword ptr [esi + 0x1b4]
+0046c02d test eax, eax
+0046c02f je 0x46c033
+0046c031 call eax
+0046c033 mov byte ptr [esi + 0x119], 1
+0046c03a pop esi
+0046c03b ret 
+
+client_asm: 0x46eb6c..0x46ec3f
+0046eb6c mov ecx, dword ptr [0x19f32b0]
+0046eb72 cmp dword ptr [ecx + 0x140], 0x460a70
+0046eb7c jne 0x46ec3f
+0046eb82 mov ecx, 0x891770
+0046eb87 call 0x41bbd0
+0046eb8c test eax, eax
+0046eb8e mov dword ptr [esp + 0x1c], eax
+0046eb92 fild dword ptr [esp + 0x1c]
+0046eb96 jge 0x46eb9e
+0046eb98 fadd qword ptr [0x51ba80]
+0046eb9e fmul qword ptr [0x51d4d8]
+0046eba4 call 0x4f878c
+0046eba9 push eax
+0046ebaa push 0x19
+0046ebac push 1
+0046ebae call 0x42f190
+0046ebb3 add esp, 8
+0046ebb6 push eax
+0046ebb7 lea edx, [esp + 0x28]
+0046ebbb push edx
+0046ebbc call 0x4f7304
+0046ebc1 push 0x1b
+0046ebc3 push 1
+0046ebc5 call 0x42f190
+0046ebca add esp, 0x14
+0046ebcd push eax
+0046ebce push 0xa
+0046ebd0 push 0xd
+0046ebd2 push 0x1a
+0046ebd4 push 1
+0046ebd6 call 0x42f190
+0046ebdb add esp, 8
+0046ebde push eax
+0046ebdf push 0xa
+0046ebe1 push 0xd
+0046ebe3 lea eax, [esp + 0x138]
+0046ebea push 0x51d4c4
+0046ebef push eax
+0046ebf0 call 0x4f7304
+0046ebf5 lea eax, [esp + 0x140]
+0046ebfc add esp, 0x20
+0046ebff mov edx, eax
+0046ec01 mov cl, byte ptr [eax]
+0046ec03 inc eax
+0046ec04 test cl, cl
+0046ec06 jne 0x46ec01
+0046ec08 lea edi, [esp + 0x20]
+0046ec0c sub eax, edx
+0046ec0e dec edi
+0046ec0f nop 
+0046ec10 mov cl, byte ptr [edi + 1]
+0046ec13 inc edi
+0046ec14 test cl, cl
+0046ec16 jne 0x46ec10
+0046ec18 mov ecx, eax
+0046ec1a shr ecx, 2
+0046ec1d mov esi, edx
+0046ec1f rep movsd dword ptr es:[edi], dword ptr [esi]
+0046ec21 mov ecx, eax
+0046ec23 and ecx, 3
+0046ec26 push 0x10
+0046ec28 rep movsb byte ptr es:[edi], byte ptr [esi]
+0046ec2a lea ecx, [esp + 0x24]
+0046ec2e push ecx
+0046ec2f push 0
+0046ec31 push 0xff000000
+0046ec36 push 0
+0046ec38 lea edx, [esp + 0x20]
+0046ec3c push edx
+0046ec3d jmp 0x46ec71
+
+client_asm: 0x48c33c..0x48c3ac
+0048c33c push ebp
+0048c33d push 0x13d
+0048c342 call 0x481bd0
+0048c347 mov al, byte ptr [0x8917f8]
+0048c34c add esp, 8
+0048c34f cmp al, 5
+0048c351 jne 0x491c3d
+0048c357 lea ecx, [esp + 0xec]
+0048c35e call 0x451530
+0048c363 push 0xc0
+0048c368 lea ecx, [esp + 0xf0]
+0048c36f mov dword ptr [esp + 0x2ddc], 0xe
+0048c37a call 0x4515c0
+0048c37f lea eax, [esp + 0xec]
+0048c386 push eax
+0048c387 call 0x4141e0
+0048c38c mov ecx, dword ptr [0x19f32b0]
+0048c392 add esp, 4
+0048c395 push ebp
+0048c396 push 0x12e
+0048c39b call 0x4409a0
+0048c3a0 mov ecx, eax
+0048c3a2 call 0x4038e0
+0048c3a7 jmp 0x48ddf9
+
+server_asm: 0x809cb10..0x809cb89
+0809cb10 <XHERO::SendRefreshExpPercentData()>:
+ 809cb10:      	push	ebp
+ 809cb11:      	mov	ebp, esp
+ 809cb13:      	push	ebx
+ 809cb14:      	sub	esp, 0x14
+ 809cb17:      	mov	ebx, dword ptr [ebp + 0x8]
+ 809cb1a:      	mov	dword ptr [esp], 0x82509c0
+ 809cb21:      	call	0x80cc790 <XPACKET::Clean()>
+ 809cb26:      	mov	dword ptr [esp + 0x4], 0xb6
+ 809cb2e:      	mov	dword ptr [esp], 0x82509c0
+ 809cb35:      	call	0x80cc7d0 <XPACKET::AddByte(unsigned char)>
+ 809cb3a:      	mov	dword ptr [esp + 0x4], 0x3
+ 809cb42:      	mov	dword ptr [esp], 0x82509c0
+ 809cb49:      	call	0x80cc7d0 <XPACKET::AddByte(unsigned char)>
+ 809cb4e:      	lea	eax, [ebx + 0x34]
+ 809cb51:      	mov	dword ptr [esp + 0x4], eax
+ 809cb55:      	mov	dword ptr [esp + 0x8], 0x8
+ 809cb5d:      	mov	dword ptr [esp], 0x82509c0
+ 809cb64:      	call	0x80cd3b0 <XPACKET::AddStruct(void*, unsigned short)>
+ 809cb69:      	mov	dword ptr [esp + 0x4], 0x82509c0
+ 809cb71:      	mov	eax, dword ptr [ebx + 0x1aed0]
+ 809cb77:      	movzx	eax, word ptr [eax + 0x2]
+ 809cb7b:      	mov	dword ptr [esp], eax
+ 809cb7e:      	call	0x80e47c0 <AddTo_ZC_SendQ(unsigned short, XPACKET*)>
+ 809cb83:      	add	esp, 0x14
+ 809cb86:      	pop	ebx
+ 809cb87:      	pop	ebp
+ 809cb88:      	ret
+
+server_asm: 0x80a0d60..0x80a0e85
+080a0d60 <XHERO::Revive()>:
+ 80a0d60:      	push	ebp
+ 80a0d61:      	mov	ebp, esp
+ 80a0d63:      	push	ebx
+ 80a0d64:      	sub	esp, 0x24
+ 80a0d67:      	mov	ebx, dword ptr [ebp + 0x8]
+ 80a0d6a:      	movzx	eax, word ptr [ebx + 0x6a]
+ 80a0d6e:      	mov	byte ptr [ebx + 0x1aed7], 0x0
+ 80a0d75:      	mov	dword ptr [esp + 0x4], 0xa
+ 80a0d7d:      	mov	dword ptr [esp], ebx
+ 80a0d80:      	mov	dword ptr [esp + 0x8], eax
+ 80a0d84:      	call	0x809c720 <XHERO::SetAsyncSTS(unsigned char, unsigned short)>
+ 80a0d89:      	movzx	eax, word ptr [ebx + 0x6c]
+ 80a0d8d:      	mov	dword ptr [esp + 0x4], 0xb
+ 80a0d95:      	mov	dword ptr [esp], ebx
+ 80a0d98:      	mov	dword ptr [esp + 0x8], eax
+ 80a0d9c:      	call	0x809c720 <XHERO::SetAsyncSTS(unsigned char, unsigned short)>
+ 80a0da1:      	mov	edx, dword ptr [ebx + 0x1aed0]
+ 80a0da7:      	cmp	dword ptr [edx + 0x24], 0x5dc
+ 80a0dae:      	je	0x80a0dbe <XHERO::Revive()+0x5e>
+ 80a0db0:      	mov	dword ptr [esp], ebx
+ 80a0db3:      	call	0x809b840 <XHERO::SendPartyMyState()>
+ 80a0db8:      	mov	edx, dword ptr [ebx + 0x1aed0]
+ 80a0dbe:      	movzx	eax, byte ptr [edx + 0x8]
+ 80a0dc2:      	mov	dword ptr [esp + 0x1c], eax
+ 80a0dc6:      	mov	eax, dword ptr [edx + 0x4]
+ 80a0dc9:      	mov	dword ptr [esp + 0x18], eax
+ 80a0dcd:      	movzx	eax, byte ptr [ebx + 0x1f]
+ 80a0dd1:      	mov	dword ptr [esp + 0x14], eax
+ 80a0dd5:      	movzx	eax, byte ptr [ebx + 0x1e]
+ 80a0dd9:      	mov	dword ptr [esp + 0x10], eax
+ 80a0ddd:      	movzx	eax, byte ptr [ebx + 0x1aed7]
+ 80a0de4:      	mov	dword ptr [esp + 0xc], eax
+ 80a0de8:      	movzx	eax, word ptr [edx + 0x2]
+ 80a0dec:      	mov	dword ptr [esp + 0x4], 0x3
+ 80a0df4:      	mov	dword ptr [esp], 0x82509c0
+ 80a0dfb:      	mov	dword ptr [esp + 0x8], eax
+ 80a0dff:      	call	0x80ce2b0 <MakeCreatureChangeStatePacket(XPACKET*, unsigned char, unsigned short, unsigned char, unsigned char, unsigned char, unsigned int, unsigned char)>
+ 80a0e04:      	mov	dword ptr [esp + 0x18], 0x2
+ 80a0e0c:      	mov	dword ptr [esp + 0x14], 0x2
+ 80a0e14:      	mov	dword ptr [esp + 0x10], 0xffffffff
+ 80a0e1c:      	movzx	eax, byte ptr [ebx + 0x1aee4]
+ 80a0e23:      	mov	dword ptr [esp + 0xc], eax
+ 80a0e27:      	movzx	eax, byte ptr [ebx + 0x1aee3]
+ 80a0e2e:      	mov	dword ptr [esp + 0x4], 0x82509c0
+ 80a0e36:      	mov	dword ptr [esp + 0x8], eax
+ 80a0e3a:      	mov	eax, dword ptr [ebx + 0x1aed0]
+ 80a0e40:      	mov	eax, dword ptr [eax + 0x1da6c]
+ 80a0e46:      	mov	dword ptr [esp], eax
+ 80a0e49:      	call	0x80d03b0 <X_ZONE::SendPacketToCompanySubZone(XPACKET*, unsigned char, unsigned char, int, unsigned char, unsigned char)>
+ 80a0e4e:      	add	esp, 0x24
+ 80a0e51:      	mov	eax, 0x1
+ 80a0e56:      	pop	ebx
+ 80a0e57:      	pop	ebp
+ 80a0e58:      	ret
+ 80a0e59:      	nop
+ 80a0e5a:      	lea	esi, [esi]
+080a0e60 <XHERO::OnReverse()>:
+ 80a0e60:      	push	ebp
+ 80a0e61:      	xor	eax, eax
+ 80a0e63:      	mov	ebp, esp
+ 80a0e65:      	sub	esp, 0x8
+ 80a0e68:      	mov	edx, dword ptr [ebp + 0x8]
+ 80a0e6b:      	cmp	byte ptr [edx + 0x1aed7], 0x1
+ 80a0e72:      	je	0x80a0e76 <XHERO::OnReverse()+0x16>
+ 80a0e74:      	leave
+ 80a0e75:      	ret
+ 80a0e76:      	mov	dword ptr [esp], edx
+ 80a0e79:      	call	0x80a0d60 <XHERO::Revive()>
+ 80a0e7e:      	mov	eax, 0x1
+ 80a0e83:      	leave
+ 80a0e84:      	ret
+
+server_asm: 0x80a3430..0x80a34f8
+080a3430 <XHERO::Dead_Return()>:
+ 80a3430:      	push	ebp
+ 80a3431:      	mov	ebp, esp
+ 80a3433:      	sub	esp, 0x28
+ 80a3436:      	mov	dword ptr [ebp - 0x8], ebx
+ 80a3439:      	mov	ebx, dword ptr [ebp + 0x8]
+ 80a343c:      	mov	dword ptr [ebp - 0x4], esi
+ 80a343f:      	cmp	byte ptr [ebx + 0x1aed7], 0x1
+ 80a3446:      	mov	dword ptr [ebx + 0x2c], 0x0
+ 80a344d:      	mov	dword ptr [ebx + 0x30], 0x0
+ 80a3454:      	je	0x80a3460 <XHERO::Dead_Return()+0x30>
+ 80a3456:      	mov	ebx, dword ptr [ebp - 0x8]
+ 80a3459:      	mov	esi, dword ptr [ebp - 0x4]
+ 80a345c:      	mov	esp, ebp
+ 80a345e:      	pop	ebp
+ 80a345f:      	ret
+ 80a3460:      	movzx	eax, word ptr [ebx + 0x6a]
+ 80a3464:      	movzx	esi, word ptr [ebx + 0x1c]
+ 80a3468:      	mov	byte ptr [ebx + 0x1aed7], 0x0
+ 80a346f:      	mov	word ptr [ebx + 0x66], ax
+ 80a3473:      	movzx	eax, word ptr [ebx + 0x6c]
+ 80a3477:      	mov	word ptr [ebx + 0x68], ax
+ 80a347b:      	mov	eax, esi
+ 80a347d:      	shl	eax, 0x6
+ 80a3480:      	test	byte ptr [eax + 4*esi + 0x874f6a8], 0x4
+ 80a3488:      	jne	0x80a348e <XHERO::Dead_Return()+0x5e>
+ 80a348a:      	movzx	esi, word ptr [ebx + 0x24]
+ 80a348e:      	mov	edx, dword ptr [ebx + 0x1aed0]
+ 80a3494:      	cmp	dword ptr [edx + 0x24], 0x5dc
+ 80a349b:      	je	0x80a34ab <XHERO::Dead_Return()+0x7b>
+ 80a349d:      	mov	dword ptr [esp], ebx
+ 80a34a0:      	call	0x809b840 <XHERO::SendPartyMyState()>
+ 80a34a5:      	mov	edx, dword ptr [ebx + 0x1aed0]
+ 80a34ab:      	mov	eax, esi
+ 80a34ad:      	shl	eax, 0x6
+ 80a34b0:      	mov	dword ptr [esp + 0x18], 0x0
+ 80a34b8:      	mov	dword ptr [esp + 0x14], 0x0
+ 80a34c0:      	mov	dword ptr [esp + 0x10], 0x0
+ 80a34c8:      	movzx	eax, byte ptr [eax + 4*esi + 0x874f69a]
+ 80a34d0:      	mov	dword ptr [esp + 0x8], esi
+ 80a34d4:      	mov	dword ptr [esp + 0xc], eax
+ 80a34d8:      	movzx	eax, word ptr [edx + 0x2]
+ 80a34dc:      	mov	dword ptr [esp + 0x4], eax
+ 80a34e0:      	mov	eax, dword ptr [edx + 0x1da6c]
+ 80a34e6:      	mov	dword ptr [esp], eax
+ 80a34e9:      	call	0x80d4060 <X_ZONE::MoveClient_ToZone(unsigned short, unsigned short, unsigned short, bool, unsigned char, unsigned char)>
+ 80a34ee:      	mov	ebx, dword ptr [ebp - 0x8]
+ 80a34f1:      	mov	esi, dword ptr [ebp - 0x4]
+ 80a34f4:      	mov	esp, ebp
+ 80a34f6:      	pop	ebp
+ 80a34f7:      	ret
+
+server_asm: 0x80a5610..0x80a5715
+080a5610 <XHERO::DeadPenalty()>:
+ 80a5610:      	push	ebp
+ 80a5611:      	mov	ebp, esp
+ 80a5613:      	sub	esp, 0x28
+ 80a5616:      	mov	dword ptr [ebp - 0x4], esi
+ 80a5619:      	mov	esi, dword ptr [ebp + 0x8]
+ 80a561c:      	mov	dword ptr [ebp - 0x8], ebx
+ 80a561f:      	movzx	ebx, word ptr [esi + 0x1c]
+ 80a5623:      	mov	dword ptr [esi + 0x2c], 0x0
+ 80a562a:      	mov	dword ptr [esi + 0x30], 0x0
+ 80a5631:      	cmp	bx, 0xff
+ 80a5636:      	ja	0x80a56d0 <XHERO::DeadPenalty()+0xc0>
+ 80a563c:      	movzx	edx, bx
+ 80a563f:      	mov	eax, edx
+ 80a5641:      	shl	eax, 0x6
+ 80a5644:      	test	byte ptr [eax + 4*edx + 0x874f6a8], 0x2
+ 80a564c:      	je	0x80a5658 <XHERO::DeadPenalty()+0x48>
+ 80a564e:      	mov	ebx, dword ptr [ebp - 0x8]
+ 80a5651:      	mov	esi, dword ptr [ebp - 0x4]
+ 80a5654:      	mov	esp, ebp
+ 80a5656:      	pop	ebp
+ 80a5657:      	ret
+ 80a5658:      	cmp	word ptr [esi + 0x22], 0xf
+ 80a565d:      	jbe	0x80a564e <XHERO::DeadPenalty()+0x3e>
+ 80a565f:      	mov	eax, dword ptr [esi + 0x44]
+ 80a5662:      	mov	edx, dword ptr [esi + 0x48]
+ 80a5665:      	mov	dword ptr [ebp - 0x18], eax
+ 80a5668:      	mov	eax, dword ptr [esi + 0x3c]
+ 80a566b:      	mov	dword ptr [ebp - 0x14], edx
+ 80a566e:      	mov	edx, dword ptr [esi + 0x40]
+ 80a5671:      	sub	eax, dword ptr [ebp - 0x18]
+ 80a5674:      	sbb	edx, dword ptr [ebp - 0x14]
+ 80a5677:      	push	edx
+ 80a5678:      	push	eax
+ 80a5679:      	fild	qword ptr [esp]
+ 80a567c:      	add	esp, 0x8
+ 80a567f:      	test	edx, edx
+ 80a5681:      	js	0x80a570a <XHERO::DeadPenalty()+0xfa>
+ 80a5687:      	fstp	dword ptr [ebp - 0xc]
+ 80a568a:      	fld	dword ptr [ebp - 0xc]
+ 80a568d:      	fmul	dword ptr [0x8127bbc]
+ 80a5693:      	fstp	dword ptr [esp]
+ 80a5696:      	call	0x804c918 <__fixunssfdi@plt>
+ 80a569b:      	mov	ecx, dword ptr [esi + 0x34]
+ 80a569e:      	mov	ebx, dword ptr [esi + 0x38]
+ 80a56a1:      	sub	ecx, dword ptr [ebp - 0x18]
+ 80a56a4:      	sbb	ebx, dword ptr [ebp - 0x14]
+ 80a56a7:      	cmp	edx, ebx
+ 80a56a9:      	mov	dword ptr [esi + 0x2c], eax
+ 80a56ac:      	mov	dword ptr [esi + 0x30], edx
+ 80a56af:      	ja	0x80a5702 <XHERO::DeadPenalty()+0xf2>
+ 80a56b1:      	jae	0x80a56fe <XHERO::DeadPenalty()+0xee>
+ 80a56b3:      	mov	eax, dword ptr [esi + 0x2c]
+ 80a56b6:      	sub	dword ptr [esi + 0x34], eax
+ 80a56b9:      	mov	edx, dword ptr [esi + 0x30]
+ 80a56bc:      	sbb	dword ptr [esi + 0x38], edx
+ 80a56bf:      	mov	ebx, dword ptr [ebp - 0x8]
+ 80a56c2:      	mov	dword ptr [ebp + 0x8], esi
+ 80a56c5:      	mov	esi, dword ptr [ebp - 0x4]
+ 80a56c8:      	mov	esp, ebp
+ 80a56ca:      	pop	ebp
+ 80a56cb:      	jmp	0x809cb10 <XHERO::SendRefreshExpPercentData()>
+ 80a56d0:      	call	0x804d108 <pthread_self@plt>
+ 80a56d5:      	movzx	edx, bx
+ 80a56d8:      	mov	dword ptr [esp + 0xc], edx
+ 80a56dc:      	mov	dword ptr [esp + 0x8], 0x812da60
+ 80a56e4:      	mov	dword ptr [esp], 0x825b000
+ 80a56eb:      	mov	dword ptr [esp + 0x4], eax
+ 80a56ef:      	call	0x8069c30 <CLogManager::addLogOnTime(int, char const*, ...)>
+ 80a56f4:      	mov	ebx, dword ptr [ebp - 0x8]
+ 80a56f7:      	mov	esi, dword ptr [ebp - 0x4]
+ 80a56fa:      	mov	esp, ebp
+ 80a56fc:      	pop	ebp
+ 80a56fd:      	ret
+ 80a56fe:      	cmp	eax, ecx
+ 80a5700:      	jbe	0x80a56b3 <XHERO::DeadPenalty()+0xa3>
+ 80a5702:      	mov	dword ptr [esi + 0x2c], ecx
+ 80a5705:      	mov	dword ptr [esi + 0x30], ebx
+ 80a5708:      	jmp	0x80a56b3 <XHERO::DeadPenalty()+0xa3>
+ 80a570a:      	fadd	dword ptr [0x812b090]
+ 80a5710:      	jmp	0x80a5687 <XHERO::DeadPenalty()+0x77>
+
+server_asm: 0x80acca0..0x80acd32
+080acca0 <XHERO::Dead()>:
+ 80acca0:      	push	ebp
+ 80acca1:      	mov	ebp, esp
+ 80acca3:      	push	edi
+ 80acca4:      	push	esi
+ 80acca5:      	push	ebx
+ 80acca6:      	sub	esp, 0x3c
+ 80acca9:      	mov	ebx, dword ptr [ebp + 0x8]
+ 80accac:      	mov	eax, dword ptr [ebx + 0x1d778]
+ 80accb2:      	test	eax, eax
+ 80accb4:      	jne	0x80acd87 <XHERO::Dead()+0xe7>
+ 80accba:      	cmp	word ptr [ebx + 0x1d77c], 0x0
+ 80accc2:      	jne	0x80acd87 <XHERO::Dead()+0xe7>
+ 80accc8:      	mov	dword ptr [esp + 0x8], 0x0
+ 80accd0:      	mov	dword ptr [esp + 0x4], 0xa
+ 80accd8:      	mov	dword ptr [esp], ebx
+ 80accdb:      	call	0x809c720 <XHERO::SetAsyncSTS(unsigned char, unsigned short)>
+ 80acce0:      	mov	dword ptr [esp + 0x8], 0x0
+ 80acce8:      	mov	dword ptr [esp + 0x4], 0xb
+ 80accf0:      	mov	dword ptr [esp], ebx
+ 80accf3:      	call	0x809c720 <XHERO::SetAsyncSTS(unsigned char, unsigned short)>
+ 80accf8:      	movzx	edi, word ptr [ebx + 0x1c]
+ 80accfc:      	mov	byte ptr [ebx + 0x1aed7], 0x1
+ 80acd03:      	mov	dword ptr [ebx + 0x2c], 0x0
+ 80acd0a:      	mov	dword ptr [ebx + 0x30], 0x0
+ 80acd11:      	cmp	di, 0xff
+ 80acd16:      	ja	0x80ad0bd <XHERO::Dead()+0x41d>
+ 80acd1c:      	movzx	edx, di
+ 80acd1f:      	mov	eax, edx
+ 80acd21:      	shl	eax, 0x6
+ 80acd24:      	test	byte ptr [eax + 4*edx + 0x874f6a8], 0x2
+ 80acd2c:      	je	0x80acfb7 <XHERO::Dead()+0x317>
+
+server_asm: 0x80aced6..0x80ad037
+ 80aced6:      	mov	edx, dword ptr [ebx + 0x1aed0]
+ 80acedc:      	cmp	dword ptr [edx + 0x24], 0x5dc
+ 80acee3:      	je	0x80acef3 <XHERO::Dead()+0x253>
+ 80acee5:      	mov	dword ptr [esp], ebx
+ 80acee8:      	call	0x809b840 <XHERO::SendPartyMyState()>
+ 80aceed:      	mov	edx, dword ptr [ebx + 0x1aed0]
+ 80acef3:      	movzx	eax, byte ptr [edx + 0x8]
+ 80acef7:      	mov	dword ptr [esp + 0x1c], eax
+ 80acefb:      	mov	eax, dword ptr [edx + 0x4]
+ 80acefe:      	mov	dword ptr [esp + 0x18], eax
+ 80acf02:      	movzx	eax, byte ptr [ebx + 0x1f]
+ 80acf06:      	mov	dword ptr [esp + 0x14], eax
+ 80acf0a:      	movzx	eax, byte ptr [ebx + 0x1e]
+ 80acf0e:      	mov	dword ptr [esp + 0x10], eax
+ 80acf12:      	movzx	eax, byte ptr [ebx + 0x1aed7]
+ 80acf19:      	mov	dword ptr [esp + 0xc], eax
+ 80acf1d:      	movzx	eax, word ptr [edx + 0x2]
+ 80acf21:      	mov	dword ptr [esp + 0x4], 0x3
+ 80acf29:      	mov	dword ptr [esp], 0x82509c0
+ 80acf30:      	mov	dword ptr [esp + 0x8], eax
+ 80acf34:      	call	0x80ce2b0 <MakeCreatureChangeStatePacket(XPACKET*, unsigned char, unsigned short, unsigned char, unsigned char, unsigned char, unsigned int, unsigned char)>
+ 80acf39:      	mov	dword ptr [esp + 0x18], 0x2
+ 80acf41:      	mov	dword ptr [esp + 0x14], 0x2
+ 80acf49:      	mov	dword ptr [esp + 0x10], 0xffffffff
+ 80acf51:      	movzx	eax, byte ptr [ebx + 0x1aee4]
+ 80acf58:      	mov	dword ptr [esp + 0xc], eax
+ 80acf5c:      	movzx	eax, byte ptr [ebx + 0x1aee3]
+ 80acf63:      	mov	dword ptr [esp + 0x4], 0x82509c0
+ 80acf6b:      	mov	dword ptr [esp + 0x8], eax
+ 80acf6f:      	mov	eax, dword ptr [ebx + 0x1aed0]
+ 80acf75:      	mov	eax, dword ptr [eax + 0x1da6c]
+ 80acf7b:      	mov	dword ptr [esp], eax
+ 80acf7e:      	call	0x80d03b0 <X_ZONE::SendPacketToCompanySubZone(XPACKET*, unsigned char, unsigned char, int, unsigned char, unsigned char)>
+ 80acf83:      	mov	dword ptr [esp + 0xc], 0x0
+ 80acf8b:      	movzx	eax, byte ptr [ebx + 0x1f]
+ 80acf8f:      	mov	dword ptr [esp + 0x8], eax
+ 80acf93:      	movzx	eax, byte ptr [ebx + 0x1e]
+ 80acf97:      	mov	dword ptr [esp + 0x4], eax
+ 80acf9b:      	mov	eax, dword ptr [ebx + 0x1aed0]
+ 80acfa1:      	mov	eax, dword ptr [eax + 0x1da6c]
+ 80acfa7:      	mov	dword ptr [esp], eax
+ 80acfaa:      	call	0x80c0b70 <XMAP::OutTile(unsigned char, unsigned char, CREATURE_MOVE_CHECK_TYPE)>
+ 80acfaf:      	add	esp, 0x3c
+ 80acfb2:      	pop	ebx
+ 80acfb3:      	pop	esi
+ 80acfb4:      	pop	edi
+ 80acfb5:      	pop	ebp
+ 80acfb6:      	ret
+ 80acfb7:      	cmp	word ptr [ebx + 0x22], 0xf
+ 80acfbc:      	jbe	0x80acd32 <XHERO::Dead()+0x92>
+ 80acfc2:      	mov	eax, dword ptr [ebx + 0x44]
+ 80acfc5:      	mov	edx, dword ptr [ebx + 0x48]
+ 80acfc8:      	mov	dword ptr [ebp - 0x20], eax
+ 80acfcb:      	mov	eax, dword ptr [ebx + 0x3c]
+ 80acfce:      	mov	dword ptr [ebp - 0x1c], edx
+ 80acfd1:      	mov	edx, dword ptr [ebx + 0x40]
+ 80acfd4:      	sub	eax, dword ptr [ebp - 0x20]
+ 80acfd7:      	sbb	edx, dword ptr [ebp - 0x1c]
+ 80acfda:      	push	edx
+ 80acfdb:      	push	eax
+ 80acfdc:      	fild	qword ptr [esp]
+ 80acfdf:      	add	esp, 0x8
+ 80acfe2:      	test	edx, edx
+ 80acfe4:      	js	0x80ad125 <XHERO::Dead()+0x485>
+ 80acfea:      	fstp	dword ptr [ebp - 0x14]
+ 80acfed:      	fld	dword ptr [ebp - 0x14]
+ 80acff0:      	fmul	dword ptr [0x8127bbc]
+ 80acff6:      	fstp	dword ptr [esp]
+ 80acff9:      	call	0x804c918 <__fixunssfdi@plt>
+ 80acffe:      	mov	edi, edx
+ 80ad000:      	mov	esi, eax
+ 80ad002:      	mov	dword ptr [ebx + 0x2c], eax
+ 80ad005:      	mov	eax, dword ptr [ebx + 0x34]
+ 80ad008:      	mov	dword ptr [ebx + 0x30], edx
+ 80ad00b:      	mov	edx, dword ptr [ebx + 0x38]
+ 80ad00e:      	sub	eax, dword ptr [ebp - 0x20]
+ 80ad011:      	sbb	edx, dword ptr [ebp - 0x1c]
+ 80ad014:      	cmp	edi, edx
+ 80ad016:      	ja	0x80ad118 <XHERO::Dead()+0x478>
+ 80ad01c:      	jae	0x80ad110 <XHERO::Dead()+0x470>
+ 80ad022:      	mov	eax, dword ptr [ebx + 0x2c]
+ 80ad025:      	mov	edx, dword ptr [ebx + 0x30]
+ 80ad028:      	sub	dword ptr [ebx + 0x34], eax
+ 80ad02b:      	sbb	dword ptr [ebx + 0x38], edx
+ 80ad02e:      	mov	dword ptr [esp], ebx
+ 80ad031:      	call	0x809cb10 <XHERO::SendRefreshExpPercentData()>
+ 80ad036:      	jmp	0x80acd32 <XHERO::Dead()+0x92>
+
+server_asm: 0x80ad110..0x80ad130
+ 80ad110:      	cmp	esi, eax
+ 80ad112:      	jbe	0x80ad022 <XHERO::Dead()+0x382>
+ 80ad118:      	mov	dword ptr [ebx + 0x2c], eax
+ 80ad11b:      	mov	dword ptr [ebx + 0x30], edx
+ 80ad11e:      	nop
+ 80ad120:      	jmp	0x80ad022 <XHERO::Dead()+0x382>
+ 80ad125:      	fadd	dword ptr [0x812b090]
+ 80ad12b:      	jmp	0x80acfea <XHERO::Dead()+0x34a>
+
+server_asm: 0x80b4110..0x80b4192
+080b4110 <XHERO::MakeHeroPacketData(PACKET_MY_HERO_DATA&)>:
+ 80b4110:      	push	ebp
+ 80b4111:      	mov	ebp, esp
+ 80b4113:      	push	esi
+ 80b4114:      	push	ebx
+ 80b4115:      	sub	esp, 0x10
+ 80b4118:      	mov	ebx, dword ptr [ebp + 0x8]
+ 80b411b:      	mov	esi, dword ptr [ebp + 0xc]
+ 80b411e:      	mov	dword ptr [esp], ebx
+ 80b4121:      	call	0x80b1de0 <XHERO::Refresh()>
+ 80b4126:      	lea	eax, [ebx + 0xd]
+ 80b4129:      	mov	dword ptr [esp], esi
+ 80b412c:      	mov	dword ptr [esp + 0x4], eax
+ 80b4130:      	call	0x804cb78 <strcpy@plt>
+ 80b4135:      	movzx	eax, byte ptr [ebx + 0x1a]
+ 80b4139:      	lea	ecx, [esi + 0x33]
+ 80b413c:      	mov	byte ptr [esi + 0xd], al
+ 80b413f:      	movzx	eax, word ptr [ebx + 0x1c]
+ 80b4143:      	mov	word ptr [esi + 0xe], ax
+ 80b4147:      	movzx	eax, byte ptr [ebx + 0x1e]
+ 80b414b:      	mov	byte ptr [esi + 0x10], al
+ 80b414e:      	movzx	eax, byte ptr [ebx + 0x1f]
+ 80b4152:      	mov	byte ptr [esi + 0x11], al
+ 80b4155:      	movzx	eax, word ptr [ebx + 0x22]
+ 80b4159:      	mov	word ptr [esi + 0x12], ax
+ 80b415d:      	mov	eax, dword ptr [ebx + 0x28]
+ 80b4160:      	mov	dword ptr [esi + 0x14], eax
+ 80b4163:      	movzx	eax, word ptr [ebx + 0x1aeec]
+ 80b416a:      	mov	word ptr [esi + 0x18], ax
+ 80b416e:      	mov	eax, dword ptr [ebx + 0x34]
+ 80b4171:      	mov	edx, dword ptr [ebx + 0x38]
+ 80b4174:      	mov	dword ptr [esi + 0x1a], eax
+ 80b4177:      	mov	dword ptr [esi + 0x1e], edx
+ 80b417a:      	mov	eax, dword ptr [ebx + 0x44]
+ 80b417d:      	mov	edx, dword ptr [ebx + 0x48]
+ 80b4180:      	mov	dword ptr [esi + 0x22], eax
+ 80b4183:      	mov	dword ptr [esi + 0x26], edx
+ 80b4186:      	mov	eax, dword ptr [ebx + 0x3c]
+ 80b4189:      	mov	edx, dword ptr [ebx + 0x40]
+ 80b418c:      	mov	dword ptr [esi + 0x2a], eax
+ 80b418f:      	mov	dword ptr [esi + 0x2e], edx
+
+server_asm: 0x80b4ad0..0x80b4b0b
+080b4ad0 <XHERO::OnResurrection()>:
+ 80b4ad0:      	push	ebp
+ 80b4ad1:      	xor	eax, eax
+ 80b4ad3:      	mov	ebp, esp
+ 80b4ad5:      	push	ebx
+ 80b4ad6:      	sub	esp, 0x4
+ 80b4ad9:      	mov	ebx, dword ptr [ebp + 0x8]
+ 80b4adc:      	cmp	byte ptr [ebx + 0x1aed7], 0x1
+ 80b4ae3:      	je	0x80b4af0 <XHERO::OnResurrection()+0x20>
+ 80b4ae5:      	add	esp, 0x4
+ 80b4ae8:      	pop	ebx
+ 80b4ae9:      	pop	ebp
+ 80b4aea:      	ret
+ 80b4aeb:      	nop
+ 80b4aec:      	lea	esi, [esi + eiz]
+ 80b4af0:      	mov	dword ptr [esp], ebx
+ 80b4af3:      	call	0x80b49d0 <XHERO::PenaltyRecovery()>
+ 80b4af8:      	mov	dword ptr [esp], ebx
+ 80b4afb:      	call	0x80a0d60 <XHERO::Revive()>
+ 80b4b00:      	add	esp, 0x4
+ 80b4b03:      	mov	eax, 0x1
+ 80b4b08:      	pop	ebx
+ 80b4b09:      	pop	ebp
+ 80b4b0a:      	ret
+
+server_asm: 0x80cda50..0x80cdaea
+080cda50 <X_ZONE::CheckLogoutArea(XHERO&, unsigned short)>:
+ 80cda50:      	push	ebp
+ 80cda51:      	mov	ebp, esp
+ 80cda53:      	sub	esp, 0x8
+ 80cda56:      	mov	dword ptr [esp], ebx
+ 80cda59:      	mov	dword ptr [esp + 0x4], esi
+ 80cda5d:      	mov	ebx, dword ptr [ebp + 0xc]
+ 80cda60:      	mov	ecx, dword ptr [ebp + 0x8]
+ 80cda63:      	movzx	esi, word ptr [ebp + 0x10]
+ 80cda67:      	cmp	byte ptr [ebx + 0x1aed7], 0x1
+ 80cda6e:      	je	0x80cdaa4 <X_ZONE::CheckLogoutArea(XHERO&, unsigned short)+0x54>
+ 80cda70:      	cmp	byte ptr [ebx + 0xc], 0x1d
+ 80cda74:      	jbe	0x80cda81 <X_ZONE::CheckLogoutArea(XHERO&, unsigned short)+0x31>
+ 80cda76:      	mov	ebx, dword ptr [esp]
+ 80cda79:      	mov	esi, dword ptr [esp + 0x4]
+ 80cda7d:      	mov	esp, ebp
+ 80cda7f:      	pop	ebp
+ 80cda80:      	ret
+ 80cda81:      	mov	edx, dword ptr [ecx + 0x2ba258]
+ 80cda87:      	movzx	eax, si
+ 80cda8a:      	mov	ecx, dword ptr [edx]
+ 80cda8c:      	mov	dword ptr [ebp + 0x10], eax
+ 80cda8f:      	mov	dword ptr [ebp + 0xc], ebx
+ 80cda92:      	mov	dword ptr [ebp + 0x8], edx
+ 80cda95:      	mov	ebx, dword ptr [esp]
+ 80cda98:      	mov	ecx, dword ptr [ecx + 0x8]
+ 80cda9b:      	mov	esi, dword ptr [esp + 0x4]
+ 80cda9f:      	mov	esp, ebp
+ 80cdaa1:      	pop	ebp
+ 80cdaa2:      	jmp	ecx
+ 80cdaa4:      	movzx	edx, word ptr [ebx + 0x1c]
+ 80cdaa8:      	mov	eax, edx
+ 80cdaaa:      	shl	eax, 0x6
+ 80cdaad:      	test	byte ptr [eax + 4*edx + 0x874f6a8], 0x4
+ 80cdab5:      	je	0x80cdae0 <X_ZONE::CheckLogoutArea(XHERO&, unsigned short)+0x90>
+ 80cdab7:      	movzx	edx, word ptr [ebx + 0x24]
+ 80cdabb:      	mov	eax, edx
+ 80cdabd:      	shl	eax, 0x6
+ 80cdac0:      	movzx	ax, byte ptr [eax + 4*edx + 0x874f69a]
+ 80cdac9:      	mov	word ptr [ebx + 0x20], ax
+ 80cdacd:      	movzx	eax, word ptr [ebx + 0x6a]
+ 80cdad1:      	mov	word ptr [ebx + 0x66], ax
+ 80cdad5:      	movzx	eax, word ptr [ebx + 0x6c]
+ 80cdad9:      	mov	word ptr [ebx + 0x68], ax
+ 80cdadd:      	jmp	0x80cda70 <X_ZONE::CheckLogoutArea(XHERO&, unsigned short)+0x20>
+ 80cdadf:      	nop
+ 80cdae0:      	movzx	eax, word ptr [ebx + 0x24]
+ 80cdae4:      	mov	word ptr [ebx + 0x1c], ax
+ 80cdae8:      	jmp	0x80cdab7 <X_ZONE::CheckLogoutArea(XHERO&, unsigned short)+0x67>
+
+server_asm: 0x80ce2b0..0x80ce31c
+080ce2b0 <MakeCreatureChangeStatePacket(XPACKET*, unsigned char, unsigned short, unsigned char, unsigned char, unsigned char, unsigned int, unsigned char)>:
+ 80ce2b0:      	push	ebp
+ 80ce2b1:      	mov	ebp, esp
+ 80ce2b3:      	push	ebx
+ 80ce2b4:      	sub	esp, 0x24
+ 80ce2b7:      	movzx	eax, byte ptr [ebp + 0xc]
+ 80ce2bb:      	mov	ebx, dword ptr [ebp + 0x8]
+ 80ce2be:      	shl	eax, 0xd
+ 80ce2c1:      	or	ax, word ptr [ebp + 0x10]
+ 80ce2c5:      	mov	dword ptr [esp], ebx
+ 80ce2c8:      	mov	word ptr [ebp - 0xe], ax
+ 80ce2cc:      	mov	eax, dword ptr [ebp + 0x14]
+ 80ce2cf:      	mov	byte ptr [ebp - 0xc], al
+ 80ce2d2:      	mov	eax, dword ptr [ebp + 0x18]
+ 80ce2d5:      	mov	byte ptr [ebp - 0xb], al
+ 80ce2d8:      	mov	eax, dword ptr [ebp + 0x1c]
+ 80ce2db:      	mov	byte ptr [ebp - 0xa], al
+ 80ce2de:      	mov	eax, dword ptr [ebp + 0x20]
+ 80ce2e1:      	mov	dword ptr [ebp - 0x9], eax
+ 80ce2e4:      	mov	eax, dword ptr [ebp + 0x24]
+ 80ce2e7:      	mov	byte ptr [ebp - 0x5], al
+ 80ce2ea:      	call	0x80cc790 <XPACKET::Clean()>
+ 80ce2ef:      	mov	dword ptr [esp], ebx
+ 80ce2f2:      	mov	dword ptr [esp + 0x4], 0x6e
+ 80ce2fa:      	call	0x80cc7d0 <XPACKET::AddByte(unsigned char)>
+ 80ce2ff:      	lea	eax, [ebp - 0xe]
+ 80ce302:      	mov	dword ptr [esp], ebx
+ 80ce305:      	mov	dword ptr [esp + 0x8], 0xa
+ 80ce30d:      	mov	dword ptr [esp + 0x4], eax
+ 80ce311:      	call	0x80cd3b0 <XPACKET::AddStruct(void*, unsigned short)>
+ 80ce316:      	add	esp, 0x24
+ 80ce319:      	pop	ebx
+ 80ce31a:      	pop	ebp
+ 80ce31b:      	ret
+
+server_asm: 0x80d3c77..0x80d3cb9
+ 80d3c77:      	movzx	eax, si
+ 80d3c7a:      	mov	ecx, dword ptr [ebp + 0x8]
+ 80d3c7d:      	imul	edi, eax, 0x1da90
+ 80d3c83:      	mov	dword ptr [ebp - 0x1048], eax
+ 80d3c89:      	movzx	ecx, word ptr [ecx + 0x25b110]
+ 80d3c90:      	mov	eax, edi
+ 80d3c92:      	add	eax, dword ptr [0x91005dc]
+ 80d3c98:      	mov	word ptr [ebp - 0x1042], cx
+ 80d3c9f:      	lea	ebx, [eax + 0x6c]
+ 80d3ca2:      	cmp	byte ptr [ebx + 0x1aed7], 0x1
+ 80d3ca9:      	je	0x80d3fad <X_ZONE::UnRegistClient(unsigned short, unsigned char)+0x3cd>
+ 80d3caf:      	cmp	byte ptr [ebx + 0xc], 0x1d
+ 80d3cb3:      	jbe	0x80d3f88 <X_ZONE::UnRegistClient(unsigned short, unsigned char)+0x3a8>
+
+server_asm: 0x80d3fad..0x80d3ff2
+ 80d3fad:      	movzx	edx, word ptr [ebx + 0x1c]
+ 80d3fb1:      	mov	eax, edx
+ 80d3fb3:      	shl	eax, 0x6
+ 80d3fb6:      	test	byte ptr [eax + 4*edx + 0x874f6a8], 0x4
+ 80d3fbe:      	je	0x80d403e <X_ZONE::UnRegistClient(unsigned short, unsigned char)+0x45e>
+ 80d3fc0:      	movzx	edx, word ptr [ebx + 0x24]
+ 80d3fc4:      	mov	eax, edx
+ 80d3fc6:      	shl	eax, 0x6
+ 80d3fc9:      	movzx	ax, byte ptr [eax + 4*edx + 0x874f69a]
+ 80d3fd2:      	cmp	byte ptr [ebx + 0xc], 0x1d
+ 80d3fd6:      	mov	word ptr [ebx + 0x20], ax
+ 80d3fda:      	movzx	eax, word ptr [ebx + 0x6a]
+ 80d3fde:      	mov	word ptr [ebx + 0x66], ax
+ 80d3fe2:      	movzx	eax, word ptr [ebx + 0x6c]
+ 80d3fe6:      	mov	word ptr [ebx + 0x68], ax
+ 80d3fea:      	ja	0x80d3cb9 <X_ZONE::UnRegistClient(unsigned short, unsigned char)+0xd9>
+ 80d3ff0:      	jmp	0x80d3f88 <X_ZONE::UnRegistClient(unsigned short, unsigned char)+0x3a8>
+
+server_asm: 0x80d403e..0x80d404b
+ 80d403e:      	movzx	eax, word ptr [ebx + 0x24]
+ 80d4042:      	mov	word ptr [ebx + 0x1c], ax
+ 80d4046:      	jmp	0x80d3fc0 <X_ZONE::UnRegistClient(unsigned short, unsigned char)+0x3e0>
+
+server_asm: 0x80d4060..0x80d4290
+080d4060 <X_ZONE::MoveClient_ToZone(unsigned short, unsigned short, unsigned short, bool, unsigned char, unsigned char)>:
+ 80d4060:      	push	ebp
+ 80d4061:      	mov	ebp, esp
+ 80d4063:      	sub	esp, 0x2058
+ 80d4069:      	movzx	eax, word ptr [ebp + 0x14]
+ 80d406d:      	mov	dword ptr [ebp - 0x8], esi
+ 80d4070:      	movzx	esi, word ptr [ebp + 0xc]
+ 80d4074:      	mov	dword ptr [ebp - 0xc], ebx
+ 80d4077:      	movzx	ecx, word ptr [ebp + 0x10]
+ 80d407b:      	mov	dword ptr [ebp - 0x4], edi
+ 80d407e:      	mov	word ptr [ebp - 0x202e], ax
+ 80d4085:      	movzx	eax, byte ptr [ebp + 0x18]
+ 80d4089:      	imul	ebx, esi, 0x1da90
+ 80d408f:      	mov	byte ptr [ebp - 0x202f], al
+ 80d4095:      	movzx	eax, byte ptr [ebp + 0x1c]
+ 80d4099:      	mov	edx, ebx
+ 80d409b:      	add	edx, dword ptr [0x91005dc]
+ 80d40a1:      	mov	byte ptr [ebp - 0x2030], al
+ 80d40a7:      	movzx	eax, byte ptr [ebp + 0x20]
+ 80d40ab:      	mov	byte ptr [ebp - 0x2031], al
+ 80d40b1:      	cmp	byte ptr [edx + 0x1], 0x4
+ 80d40b5:      	je	0x80d40c6 <X_ZONE::MoveClient_ToZone(unsigned short, unsigned short, unsigned short, bool, unsigned char, unsigned char)+0x66>
+ 80d40b7:      	xor	eax, eax
+ 80d40b9:      	mov	ebx, dword ptr [ebp - 0xc]
+ 80d40bc:      	mov	esi, dword ptr [ebp - 0x8]
+ 80d40bf:      	mov	edi, dword ptr [ebp - 0x4]
+ 80d40c2:      	mov	esp, ebp
+ 80d40c4:      	pop	ebp
+ 80d40c5:      	ret
+ 80d40c6:      	lea	eax, [ecx - 0x1]
+ 80d40c9:      	cmp	ax, 0xfe
+ 80d40cd:      	ja	0x80d40b7 <X_ZONE::MoveClient_ToZone(unsigned short, unsigned short, unsigned short, bool, unsigned char, unsigned char)+0x57>
+ 80d40cf:      	movzx	edi, cx
+ 80d40d2:      	mov	eax, edi
+ 80d40d4:      	shl	eax, 0x6
+ 80d40d7:      	lea	eax, [eax + 4*edi]
+ 80d40da:      	cmp	byte ptr [eax + 0x874f680], 0x0
+ 80d40e1:      	je	0x80d40b7 <X_ZONE::MoveClient_ToZone(unsigned short, unsigned short, unsigned short, bool, unsigned char, unsigned char)+0x57>
+ 80d40e3:      	movzx	ecx, word ptr [edx + 0x8e]
+ 80d40ea:      	cmp	cx, word ptr [eax + 0x874f6a4]
+ 80d40f1:      	jb	0x80d40b7 <X_ZONE::MoveClient_ToZone(unsigned short, unsigned short, unsigned short, bool, unsigned char, unsigned char)+0x57>
+ 80d40f3:      	cmp	cx, word ptr [eax + 0x874f6a6]
+ 80d40fa:      	jbe	0x80d4155 <X_ZONE::MoveClient_ToZone(unsigned short, unsigned short, unsigned short, bool, unsigned char, unsigned char)+0xf5>
+ 80d40fc:      	lea	eax, [ebp - 0x2028]
+ 80d4102:      	mov	dword ptr [esp], eax
+ 80d4105:      	call	0x80cd6e0 <XPACKET::XPACKET()>
+ 80d410a:      	lea	eax, [ebp - 0x2028]
+ 80d4110:      	mov	dword ptr [esp], eax
+ 80d4113:      	call	0x80cc790 <XPACKET::Clean()>
+ 80d4118:      	lea	eax, [ebp - 0x2028]
+ 80d411e:      	mov	dword ptr [esp + 0x4], 0xcc
+ 80d4126:      	mov	dword ptr [esp], eax
+ 80d4129:      	call	0x80cc7d0 <XPACKET::AddByte(unsigned char)>
+ 80d412e:      	lea	eax, [ebp - 0x2028]
+ 80d4134:      	mov	dword ptr [esp + 0x4], eax
+ 80d4138:      	mov	dword ptr [esp], esi
+ 80d413b:      	call	0x80e47c0 <AddTo_ZC_SendQ(unsigned short, XPACKET*)>
+ 80d4140:      	lea	eax, [ebp - 0x2028]
+ 80d4146:      	mov	dword ptr [esp], eax
+ 80d4149:      	call	0x80cd660 <XPACKET::~XPACKET()>
+ 80d414e:      	xor	eax, eax
+ 80d4150:      	jmp	0x80d40b9 <X_ZONE::MoveClient_ToZone(unsigned short, unsigned short, unsigned short, bool, unsigned char, unsigned char)+0x59>
+ 80d4155:      	mov	byte ptr [edx + 0x1], 0x5
+ 80d4159:      	mov	eax, dword ptr [ebp + 0x8]
+ 80d415c:      	mov	dword ptr [esp + 0x8], 0x2
+ 80d4164:      	mov	dword ptr [esp + 0x4], esi
+ 80d4168:      	mov	dword ptr [esp], eax
+ 80d416b:      	call	0x80d3be0 <X_ZONE::UnRegistClient(unsigned short, unsigned char)>
+ 80d4170:      	lea	eax, [ebp - 0x101a]
+ 80d4176:      	mov	dword ptr [esp], eax
+ 80d4179:      	call	0x80cd6e0 <XPACKET::XPACKET()>
+ 80d417e:      	lea	eax, [ebp - 0x101a]
+ 80d4184:      	mov	dword ptr [esp], eax
+ 80d4187:      	call	0x80cc790 <XPACKET::Clean()>
+ 80d418c:      	lea	eax, [ebp - 0x101a]
+ 80d4192:      	mov	dword ptr [esp + 0x4], 0xb0
+ 80d419a:      	mov	dword ptr [esp], eax
+ 80d419d:      	call	0x80cc7d0 <XPACKET::AddByte(unsigned char)>
+ 80d41a2:      	lea	eax, [ebp - 0x101a]
+ 80d41a8:      	mov	dword ptr [esp + 0x4], eax
+ 80d41ac:      	mov	dword ptr [esp], esi
+ 80d41af:      	call	0x80e47c0 <AddTo_ZC_SendQ(unsigned short, XPACKET*)>
+ 80d41b4:      	mov	dword ptr [esp], edi
+ 80d41b7:      	call	0x8091100 <IsExistenceZone(unsigned short)>
+ 80d41bc:      	test	al, al
+ 80d41be:      	je	0x80d4226 <X_ZONE::MoveClient_ToZone(unsigned short, unsigned short, unsigned short, bool, unsigned char, unsigned char)+0x1c6>
+ 80d41c0:      	cmp	byte ptr [ebp - 0x202f], 0x1
+ 80d41c7:      	movzx	edx, word ptr [ebp - 0x202e]
+ 80d41ce:      	mov	dword ptr [esp + 0x18], 0x0
+ 80d41d6:      	sbb	eax, eax
+ 80d41d8:      	add	ebx, dword ptr [0x91005dc]
+ 80d41de:      	and	edx, eax
+ 80d41e0:      	movzx	eax, byte ptr [ebp - 0x2031]
+ 80d41e7:      	mov	dword ptr [esp + 0x14], 0x6
+ 80d41ef:      	mov	dword ptr [esp + 0x8], edx
+ 80d41f3:      	mov	dword ptr [esp + 0x4], edi
+ 80d41f7:      	mov	dword ptr [esp + 0x10], eax
+ 80d41fb:      	movzx	eax, byte ptr [ebp - 0x2030]
+ 80d4202:      	mov	dword ptr [esp], ebx
+ 80d4205:      	mov	dword ptr [esp + 0xc], eax
+ 80d4209:      	call	0x80a2af0 <ZC_CLIENT_DATA::SuccessMoveZone(unsigned short, unsigned short, unsigned char, unsigned char, unsigned char, SERVER_CONNECT_KEY*)>
+ 80d420e:      	lea	eax, [ebp - 0x101a]
+ 80d4214:      	mov	dword ptr [esp], eax
+ 80d4217:      	call	0x80cd660 <XPACKET::~XPACKET()>
+ 80d421c:      	mov	eax, 0x1
+ 80d4221:      	jmp	0x80d40b9 <X_ZONE::MoveClient_ToZone(unsigned short, unsigned short, unsigned short, bool, unsigned char, unsigned char)+0x59>
+ 80d4226:      	lea	eax, [ebp - 0x2028]
+ 80d422c:      	mov	dword ptr [esp], eax
+ 80d422f:      	call	0x80cd6e0 <XPACKET::XPACKET()>
+ 80d4234:      	lea	eax, [ebp - 0x2028]
+ 80d423a:      	mov	dword ptr [esp], eax
+ 80d423d:      	call	0x80cc790 <XPACKET::Clean()>
+ 80d4242:      	lea	eax, [ebp - 0x2028]
+ 80d4248:      	mov	dword ptr [esp + 0x4], 0xc
+ 80d4250:      	mov	dword ptr [esp], eax
+ 80d4253:      	call	0x80cc7d0 <XPACKET::AddByte(unsigned char)>
+ 80d4258:      	lea	eax, [ebp - 0x2028]
+ 80d425e:      	mov	dword ptr [esp + 0x4], esi
+ 80d4262:      	mov	dword ptr [esp], eax
+ 80d4265:      	call	0x80cd460 <XPACKET::AddWord(unsigned short)>
+ 80d426a:      	mov	eax, dword ptr [0x91005dc]
+ 80d426f:      	mov	eax, dword ptr [ebx + eax + 0x4]
+ 80d4273:      	mov	dword ptr [esp + 0x4], eax
+ 80d4277:      	lea	eax, [ebp - 0x2028]
+ 80d427d:      	mov	dword ptr [esp], eax
+ 80d4280:      	call	0x80cd440 <XPACKET::AddDWord(unsigned int)>
+ 80d4285:      	mov	eax, dword ptr [0x91005dc]
+ 80d428a:      	mov	eax, dword ptr [ebx + eax + 0x10]
+ 80d428e:      	mov	dword ptr [esp + 0x4], eax
+
+server_asm: 0x80df3f0..0x80df410
+080df3f0 <HZC_Request_Dead_Return(unsigned short)>:
+ 80df3f0:      	push	ebp
+ 80df3f1:      	mov	ebp, esp
+ 80df3f3:      	movzx	eax, word ptr [ebp + 0x8]
+ 80df3f7:      	imul	eax, eax, 0x1da90
+ 80df3fd:      	add	eax, dword ptr [0x91005dc]
+ 80df403:      	add	eax, 0x6c
+ 80df406:      	mov	dword ptr [ebp + 0x8], eax
+ 80df409:      	pop	ebp
+ 80df40a:      	jmp	0x80a3430 <XHERO::Dead_Return()>
+ 80df40f:      	nop
