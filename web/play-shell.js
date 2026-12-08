@@ -7,7 +7,7 @@
   const panel=$(id),button=buttons.get(id);
   if(!panel||!button)return;
   panel.hidden=!visible;
-  if(id==='bag-panel'){if(visible)window.inventoryDragUI?.paint();else{window.inventoryDragUI?.close();window.petStatItemUI?.close()}}
+  if(id==='bag-panel'){if(visible)window.inventoryDragUI?.paint();else{window.inventoryDragUI?.close();window.petStatItemUI?.close();window.dyeItemUI?.cancel()}}
   button.setAttribute('aria-expanded',String(visible));
   if(focus){
    const target=visible?panel:button;

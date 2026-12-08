@@ -35,6 +35,9 @@ from inventory_transfer import InventoryTransfer
 from inventory_transfer_session import InventoryTransferSession
 from inventory_history import InventoryHistory
 from consumables import HpItemUse,hp_use_request,StatItemUse
+from dye_item import DyeItemUse,character_color
+from dye_profiles import dye_profiles
+from dye_item_session import DyeItemSession
 from stat_item_session import StatItemSession,capabilities as consumable_capabilities
 from pet_stat_session import PetStatItemSession,capabilities as pet_consumable_capabilities
 from pet_stat_consumables import PetStatItemUse
@@ -71,7 +74,7 @@ from storage_pet_session import StoragePetSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(HeroRevivalSession,ChatSession,PetStatItemSession,StatItemSession,PetSynthesisExecutionSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,AreaStunSession,Bridge):
+class StandaloneBridge(HeroRevivalSession,ChatSession,PetStatItemSession,DyeItemSession,StatItemSession,PetSynthesisExecutionSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,AreaStunSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -294,7 +297,7 @@ class StandaloneBridge(HeroRevivalSession,ChatSession,PetStatItemSession,StatIte
  def state(self):
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
    'epoch':self.epoch,'retry':self.retry,'chat':self.chat_snapshot(),'hero_revival':self.hero_revival_snapshot(),'world':self.world,'characters':self.characters,
-   'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'fireball_capability':self.fireball_capability_view(),'monster_stun_capability':self.monster_stun_capability_view(),'area_stun_capability':self.area_stun_capability_view(),
+   'dye_item_capabilities':{'profiles':dye_profiles()},'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'fireball_capability':self.fireball_capability_view(),'monster_stun_capability':self.monster_stun_capability_view(),'area_stun_capability':self.area_stun_capability_view(),
    'storage_session':self.storage_session_view(),'storage_capabilities':self.storage_capabilities_view(),
    'storage_operation':self.storage_operation_view(),'storage_operations':self.storage_operations_view(),
    'storage_purchase_operation':self.storage_purchase_operation_view(),'storage_purchase_operations':self.storage_purchase_operations_view(),
@@ -406,6 +409,16 @@ class StandaloneBridge(HeroRevivalSession,ChatSession,PetStatItemSession,StatIte
    self.observe_chat(b);return
   # BE is an absolute balance. Validate before changing any session state.
   parsed_gold=gold_update(b) if b[0]==0xbe else None
+  parsed_color=None
+  if b[0]==0xfc:
+   try:parsed_color=character_color(b)
+   except ValueError:
+    self.emit('character_color_ignored',reason='unsupported_or_malformed')
+    operation=self.inventory_intent
+    if (isinstance(operation,DyeItemUse) and self.dye_item_current(operation)
+        and self.inventory_requests.get(operation.request_id,{}).get('status')=='pending'):
+     self.finish_inventory('unconfirmed');self.reconcile_inventory()
+    return
   self.skill_rx_seq+=1
   # Non-authentication fixtures for reproducible map/visibility parser checks.
   if self.capture_packets:
@@ -413,7 +426,7 @@ class StandaloneBridge(HeroRevivalSession,ChatSession,PetStatItemSession,StatIte
    if safe_skill is not None:
     with (RUNTIME/'transition-packets.ndjson').open('a')as f:
      f.write(json.dumps({'epoch':self.epoch,'received_ms':t,**safe_skill})+'\n')
-  if self.capture_packets and b[0] in (0x53,0x66,0x67,0x8e,0x8f,0xa4,0xa3,0x44,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x75,0x76,0x77,0x7b,0x7c,0x85,0x86,0x87,0x8a,0x8b,0x91,0xb6,0xb8,0xbc,0xbd,0xbe,0xc2,0xf8):
+  if self.capture_packets and b[0] in (0x53,0x66,0x67,0x8e,0x8f,0xa4,0xa3,0x44,0x6a,0x6b,0x6c,0x6d,0x6e,0x78,0xa7,0xb0,0x68,0x70,0x71,0x75,0x76,0x77,0x7b,0x7c,0x85,0x86,0x87,0x8a,0x8b,0x91,0xb6,0xb8,0xbc,0xbd,0xbe,0xc2,0xf8,0xfc):
    with (RUNTIME/'transition-packets.ndjson').open('a')as f:
     f.write(json.dumps({'epoch':self.epoch,'received_ms':t,'data':b.hex()})+'\n')
   if b[0] in (0xb0,0xb1):
@@ -591,6 +604,14 @@ class StandaloneBridge(HeroRevivalSession,ChatSession,PetStatItemSession,StatIte
    if operation is not None:
     self.finish_pet_summon(operation);self.recover_pet_summon(operation)
    self.abort_pet_revive_payment();self.abort_pet_synthesis_execution()
+  elif op==0xfc:
+   context=self.gold_context
+   if (not self.ready or self.phase!='online' or not context or self.epoch!=context[0]
+       or self.client is not context[1] or self.world is not context[2]):
+    self.emit('character_color_ignored',reason='inactive_owner_context');return
+   self.world['player']['color']=parsed_color['color']
+   self.emit('character_color',**parsed_color)
+   self.observe_dye_color(**parsed_color)
   elif op==0x85 and self.world:
    slot,item=inventory_delta(b);pocket=self.world['inventory']['pocket']
    before=pocket.get(str(slot))
@@ -892,8 +913,9 @@ class StandaloneBridge(HeroRevivalSession,ChatSession,PetStatItemSession,StatIte
   if not operation or isinstance(operation,(CorePickup,OrdinaryPickup)) or not self.world:return
   if self.inventory_requests.get(operation.request_id,{}).get('status')!='pending':return
   # Updates while queued for the socket write are state, not this request's ACK.
-  if isinstance(operation,(InventoryTransfer,StatItemUse)) and not getattr(operation,'_gateway_write_gate_passed',False) and not (isinstance(operation,StatItemUse) and full):return
-  if isinstance(operation,StatItemUse) and not full and self.skill_rx_seq<=getattr(operation,'_gateway_rx_floor',self.skill_rx_seq):return
+  if isinstance(operation,(InventoryTransfer,StatItemUse,DyeItemUse)) and not getattr(operation,'_gateway_write_gate_passed',False) and not (isinstance(operation,(StatItemUse,DyeItemUse)) and full):return
+  if isinstance(operation,(StatItemUse,DyeItemUse)) and not full and self.skill_rx_seq<=getattr(operation,'_gateway_rx_floor',self.skill_rx_seq):return
+  if isinstance(operation,DyeItemUse) and not self.dye_item_current(operation):return
   outcome=operation.observe(self.world['inventory']['pocket'],slot,full)
   if outcome is None:return
   self.finish_inventory(outcome)
@@ -909,7 +931,7 @@ class StandaloneBridge(HeroRevivalSession,ChatSession,PetStatItemSession,StatIte
  def finish_inventory(self,status):
   operation=self.inventory_intent
   if not operation:return
-  if isinstance(operation,(InventoryTransfer,OrdinaryPickup,StatItemUse,PetStatItemUse)) and status in ('unconfirmed','conflict'):operation.finish(status)
+  if isinstance(operation,(InventoryTransfer,OrdinaryPickup,StatItemUse,PetStatItemUse,DyeItemUse)) and status in ('unconfirmed','conflict'):operation.finish(status)
   if isinstance(operation,OrdinaryPickup):status=operation.status
   result={**operation.public(),'status':status}
   self.remember_inventory_history(operation,result)
@@ -963,7 +985,7 @@ class StandaloneBridge(HeroRevivalSession,ChatSession,PetStatItemSession,StatIte
   self.retire_ordinary_pickup_watch()
   request_id=operation.request_id
   self.inventory_intent=operation
-  if isinstance(operation,(InventoryTransfer,StatItemUse,PetStatItemUse)):operation._gateway_write_gate_passed=False
+  if isinstance(operation,(InventoryTransfer,StatItemUse,PetStatItemUse,DyeItemUse)):operation._gateway_write_gate_passed=False
   self.start_inventory_history(operation)
   result={**operation.public(),'status':'pending'}
   self.inventory_requests[request_id]=result;self.world['inventory_operation']=result
@@ -971,17 +993,18 @@ class StandaloneBridge(HeroRevivalSession,ChatSession,PetStatItemSession,StatIte
   epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone
   entry_generation=self.entry_generation
   transfer_before=copy.deepcopy(world['inventory']['pocket']) if isinstance(operation,InventoryTransfer) else None
-  def current():return self.epoch==epoch and self.client is client and self.world is world and getattr(self.client,'zone',None) is zone and (not isinstance(operation,(StatItemUse,PetStatItemUse)) or self.entry_generation==entry_generation)
+  def current():return self.epoch==epoch and self.client is client and self.world is world and getattr(self.client,'zone',None) is zone and (not isinstance(operation,(StatItemUse,PetStatItemUse,DyeItemUse)) or self.entry_generation==entry_generation)
   def writable():
    valid=(current() and self.ready and self.inventory_intent is operation
           and self.inventory_requests.get(request_id,{}).get('status')=='pending'
           and (transfer_before is None or world['inventory']['pocket']==transfer_before)
           and (not isinstance(operation,StatItemUse) or self.stat_item_writable(operation))
+          and (not isinstance(operation,DyeItemUse) or self.dye_item_writable(operation))
           and (not isinstance(operation,PetStatItemUse) or self.pet_stat_item_writable(operation)))
    # Connection.send calls this under its write lock, with no await before write.
-   if valid and isinstance(operation,(InventoryTransfer,StatItemUse,PetStatItemUse)):
+   if valid and isinstance(operation,(InventoryTransfer,StatItemUse,PetStatItemUse,DyeItemUse)):
     operation._gateway_write_gate_passed=True
-    if isinstance(operation,(StatItemUse,PetStatItemUse)):operation._gateway_rx_floor=self.skill_rx_seq
+    if isinstance(operation,(StatItemUse,PetStatItemUse,DyeItemUse)):operation._gateway_rx_floor=self.skill_rx_seq
    return valid
   try:await asyncio.wait_for(client.send_guarded(payload,writable),3)
   except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
@@ -1124,6 +1147,7 @@ class StandaloneBridge(HeroRevivalSession,ChatSession,PetStatItemSession,StatIte
   if path in ('/api/shop/open','/api/shop/close'):return await self.shop_action(path,obj)
   if path=='/api/skill/self-evasion':return await self.cast_self_evasion(obj)
   if path=='/api/skill/monster-stun':return await self.cast_monster_stun(obj)
+  if path=='/api/inventory/use-dye':return await self.use_dye_inventory(obj)
   if path=='/api/skill/area-stun':return await self.cast_area_stun(obj)
   if path=='/api/skill/fireball':return await self.cast_fireball(obj)
   if path=='/api/skill/heal-pet':return await self.cast_pet_heal(obj)

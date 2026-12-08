@@ -20,6 +20,7 @@ web/*
 !web/inventory-transfer-ui.js
 !web/inventory-drag-ui.js
 !web/pet-stat-item-ui.js
+!web/dye-item-ui.js
 !web/index.html
 !web/live-connection.js
 !web/navigation.js
