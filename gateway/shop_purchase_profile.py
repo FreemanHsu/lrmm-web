@@ -49,6 +49,22 @@ _PROFILES[3704] = {
 }
 
 
+# T690: all ten full22 current database rows matched the original family.
+# Runtime 9C still owns actual availability/price; zero-price quotes stay gated.
+# Existing806/3704 profiles and their accepted evidence remain byte-for-byte.
+from ordinary_purchase_family import profiles as _family_candidates
+for _key, _candidate in _family_candidates().items():
+    _item = int(_key)
+    if _item in _PROFILES:
+        continue
+    _candidate.update(review_status='current_configuration_matched',
+                      current_server_verified_here=True,
+                      current_configuration_evidence='docs/evidence/t690-current-config-01.json',
+                      current_configuration_sha256='53130f6ed48f76dbe5c9c1325d96966c59489f1125c8772558c6c70481e64328')
+    _PROFILES[_item] = _candidate
+del _key, _candidate, _item
+
+
 def ordinary_purchase_profile(item):
     """Return an isolated trusted profile or None; do not coerce item identity."""
     if type(item) is not int:

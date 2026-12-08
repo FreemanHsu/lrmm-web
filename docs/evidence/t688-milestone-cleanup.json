@@ -1,0 +1,68 @@
+{
+  "status": "cleaned_after_finite_module_acceptance",
+  "validation": "t688-default-02 + t688 offline Chrome + T689 fixed independent review",
+  "not_claimed": "full multiplayer or new MP live acceptance",
+  "tasks": [
+    {
+      "task": "t682",
+      "original": "c7ceeffa6f86c3edcead85c22da8bbd1580b0d3d",
+      "integrated": "966a35db64ef438c6d7e91cf7d29b8eefa1d1d41",
+      "binary_patch_equivalent": true,
+      "stopped": true,
+      "uncommitted": false,
+      "private_artifacts_archived": 0,
+      "bundle_sha256": "e642ce203d93bebbb67047ca4d04dc4b26b405403945cad9017c28812ba0cef1",
+      "bundle_required_parent": "6a50e293bcc56cc75463c2cea365a9d7942fc192",
+      "branch": "codex/t682-multiplayer-foundation",
+      "worktree": "/Users/jun/.codex/worktrees/t682/lrmm-web",
+      "removed": true
+    },
+    {
+      "task": "t683",
+      "original": "4e8e86d3979acc5fc10c212cd439636def8bb336",
+      "integrated": "a149648237329e110fdad3f20017a9d0fe58d322",
+      "binary_patch_equivalent": true,
+      "stopped": true,
+      "uncommitted": false,
+      "private_artifacts_archived": 6,
+      "bundle_sha256": "9a52449a5f0a12bcd6eab5f864033cda91bb09ab7d9d9fbf27f61bf393ee1c9c",
+      "bundle_required_parent": "6a50e293bcc56cc75463c2cea365a9d7942fc192",
+      "branch": "codex/t683-item-mechanisms",
+      "worktree": "/Users/jun/.codex/worktrees/t683/lrmm-web",
+      "removed": true
+    },
+    {
+      "task": "t686",
+      "original": "e1d6482523eb617eb86f8175d2bd7d006e4647ae",
+      "integrated": "3114db4c4cb0ea7e4170c05cfc9ffcdbc58e9c61",
+      "binary_patch_equivalent": true,
+      "stopped": true,
+      "uncommitted": false,
+      "private_artifacts_archived": 0,
+      "bundle_sha256": "0daad7bc52c2b2f24092db2af2bf88ef4c4f3d10abc0de31ecbcb107c709fbbb",
+      "bundle_required_parent": "a149648237329e110fdad3f20017a9d0fe58d322",
+      "branch": "codex/t686-chat-session",
+      "worktree": "/Users/jun/.codex/worktrees/t686/lrmm-web",
+      "removed": true
+    },
+    {
+      "task": "t687",
+      "original": "ecf71c1f3baae2e7394f4d49a1a9fb2b39f4ab4a",
+      "integrated": "fd6d2e31306bdeed08b2fe8df994abb40bb39f9c",
+      "binary_patch_equivalent": true,
+      "stopped": true,
+      "uncommitted": false,
+      "private_artifacts_archived": 0,
+      "bundle_sha256": "470f18358266a897cad8c2879454c5d94834d58f60f29491fa1e5667917b50eb",
+      "bundle_required_parent": "a149648237329e110fdad3f20017a9d0fe58d322",
+      "branch": "codex/t687-chat-ui",
+      "worktree": "/Users/jun/.codex/worktrees/t687/lrmm-web",
+      "removed": true
+    }
+  ],
+  "preserved": [
+    "main",
+    "codex/1707-complete-client",
+    "codex/t690-ordinary-purchase-family active"
+  ]
+}

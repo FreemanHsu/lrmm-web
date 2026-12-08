@@ -90,7 +90,7 @@ class OrdinaryPurchaseFamilyTests(unittest.TestCase):
         # Price/restrict are provenance; nonzero restrict is no blanket buy ban.
         self.assertEqual(generation_rejections(config | {'price': 0}), [])
 
-    def test_profiles_are_isolated_and_not_installed_as_production_eligibility(self):
+    def test_candidate_mutations_cannot_change_production_eligibility(self):
         production_before = ordinary_purchase_profiles()
         baseline = profiles()
         changed = profiles()

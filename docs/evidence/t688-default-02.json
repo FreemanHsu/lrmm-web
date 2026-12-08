@@ -1,0 +1,14 @@
+{
+  "source_commit": "106b6d0",
+  "status": "passed",
+  "command": "sh scripts/test.sh",
+  "exit_code": 0,
+  "python_tests": 5608,
+  "python_seconds": 220.832,
+  "js_and_cached_map_checks": "passed",
+  "resource_skips": false,
+  "log_path": "var/t688-default-02.log",
+  "log_sha256": "4e9d5ab472eb805d51992656ae19b557b19403270dc03aa165a96a1b99e0a3a7",
+  "actual_game_server": false,
+  "limits": "No new live gameplay; T688 Chrome report separately synthetic. Candidate T690 not included."
+}

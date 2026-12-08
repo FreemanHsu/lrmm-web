@@ -39,6 +39,22 @@ class OrdinaryPurchaseProfileTests(unittest.TestCase):
         self.assertNotIn('unit_price',value)
         self.assertNotIn('catalog_slot',value)
 
+    def test_new_family_requires_archived_full_configuration_match(self):
+        from ordinary_purchase_family import profiles
+        for key, candidate in profiles().items():
+            if key == '3704':
+                continue
+            approved = ordinary_purchase_profile(int(key))
+            archive = (ROOT / approved['current_configuration_evidence']).read_bytes()
+            self.assertEqual(hashlib.sha256(archive).hexdigest(), approved['current_configuration_sha256'])
+            report = json.loads(archive)
+            self.assertTrue(report['read_only'] and report['matches'] and report['console_logged_out'])
+            self.assertEqual(report['comparisons']['configuration_by_item'][key], candidate['configuration'])
+            self.assertEqual(approved['configuration'], candidate['configuration'])
+            self.assertEqual(approved['expected_new_fields'], candidate['expected_new_fields'])
+            self.assertNotIn('unit_price', approved)
+            self.assertNotIn('catalog_slot', approved)
+
     def test_invalid_types_are_not_coerced(self):
         class Number(int):
             pass
@@ -56,10 +72,10 @@ class OrdinaryPurchaseProfileTests(unittest.TestCase):
 
     def test_enumeration_is_canonical_and_deeply_isolated(self):
         values = ordinary_purchase_profiles()
-        self.assertEqual(values, {str(i): ordinary_purchase_profile(i) for i in (806,3704)})
+        self.assertEqual(values, {str(i): ordinary_purchase_profile(i) for i in (806,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391)})
         values['806']['expected_new_fields']['duration'] = 9
         values.clear()
-        self.assertEqual(ordinary_purchase_profiles(), {str(i): ordinary_purchase_profile(i) for i in (806,3704)})
+        self.assertEqual(ordinary_purchase_profiles(), {str(i): ordinary_purchase_profile(i) for i in (806,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391)})
 
     def test_evidence_hash_current_fields_and_server_version_match_archive(self):
         value = ordinary_purchase_profile(806)

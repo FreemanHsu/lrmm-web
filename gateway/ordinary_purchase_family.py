@@ -1,4 +1,4 @@
-"""T690 static purchase candidates, deliberately absent from the live provider.
+"""T690 static purchase candidates, activated only by the reviewed live provider.
 
 Only the ten T683 zero-delay HP/MP items were reviewed. Generation compatibility
 is not availability, a current-server configuration check, or purchase approval.
@@ -62,7 +62,7 @@ _PROFILES = {
 def profiles():
     """Return independent candidate profiles keyed by canonical item strings.
 
-Never use this function as a live eligibility provider. Even 3704 is labelled
+This pure function alone is not a live eligibility provider. Even 3704 is labelled
 unverified *here*; its separate existing production approval remains unchanged.
 Original price/restrict values are provenance, never a quote or a blanket ban.
 """
