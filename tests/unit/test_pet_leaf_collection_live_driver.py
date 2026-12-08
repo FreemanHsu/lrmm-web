@@ -175,6 +175,32 @@ class DriverTests(unittest.TestCase):
             if problem=='unknown_gold':s['world']['player']['gold']+=1
             with self.subTest(problem=problem),self.assertRaises(AssertionError):d.assets(ref,s,rows)
 
+    def test_closed_batch_survives_only_explicit_post_batch_target_removal(self):
+        report,state,ref,fight,_=actual_kill_inputs();rows=deepcopy(report['events'])
+        rows.append(dict(type='entity_removed',id=171,epoch=226,bridge_ms=state['bridge_ms']+1,key='4:179'))
+        state['last_event_id']=171;state['world']['entities'].pop('4:179')
+        d.assets(ref,state,rows)
+        fight.update(after=state,kill_verified=True);self.assertEqual(len(d.attributed_drops(fight,rows)),1)
+        # A new generation after explicit removal cannot become the old target.
+        current=deepcopy(fight['target']['entity']);current.update(entry_generation=16,hp=64,status=0)
+        state['world']['entities']['4:179']=current;state['last_event_id']=172
+        rows.append(dict(type='entity',id=172,epoch=226,bridge_ms=state['bridge_ms']+2,entity=current))
+        d.assets(ref,state,rows)
+        with self.assertRaises(AssertionError):d.q.target(state,'4:179',(),fight['target'])
+        for bad_rows in (rows[:-2], [dict(e,id=129) if e.get('type')=='entity_removed' else e for e in rows]):
+            with self.assertRaises(AssertionError):d.assets(ref,state,bad_rows)
+
+    def test_pending_death_anchor_does_not_move_with_later_partial_bodies(self):
+        report,state,ref,_,_=actual_kill_inputs();rows=report['events'];death=next(e for e in rows if e['id']==128)
+        first=deepcopy(state);first['last_event_id']=147;first['bridge_ms']=death['bridge_ms']+100
+        with self.assertRaises(d.SettlementPending) as initial:d.assets(ref,first,rows)
+        later=deepcopy(first);later['bridge_ms']=death['bridge_ms']+1900
+        with self.assertRaises(d.SettlementPending) as following:d.assets(ref,later,rows)
+        self.assertEqual(initial.exception.batch['deadline_ms'],following.exception.batch['deadline_ms'])
+        self.assertEqual(initial.exception.batch['deadline_ms'],death['bridge_ms']+2000)
+        later['bridge_ms']=death['bridge_ms']+2001
+        with self.assertRaises(AssertionError):d.assets(ref,later,rows)
+
     def test_growth_reentry_compares_current_projection_not_old_origin_u64(self):
         report,state,_,_,_=actual_kill_inputs();before=deepcopy(state['world']['pets']);after=deepcopy(before)
         old=before['0:0'];raw=bytearray.fromhex(old['record_hex'])

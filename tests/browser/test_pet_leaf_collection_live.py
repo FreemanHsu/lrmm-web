@@ -187,39 +187,62 @@ def settlement_batch(s,events,*,binding=None,floor=0,initial_gold=None,initial_s
         return None
     require(binding['epoch']==s['epoch'],'Settlement epoch changed')
     key=binding['entity']['key'];pet='0:'+str(s['world']['player']['entity_id'])
-    current=q.target(s,key,(),binding,alive=False)
+    current=s['world']['entities'].get(key)
     require(len(requests)<=1 and all(e.get('actor')==0 and e.get('target')==key for e in requests),
         'Exactly one current actor0 target request required')
-    for event in rows:
-        if event['type']=='entity' and event.get('entity',{}).get('key')==key:
-            require(event['entity'].get('entry_generation')==binding['entry_generation'],'Settlement target reentered')
-        require(not (event['type']=='entity_removed' and event.get('key')==key),'Settlement target disappeared')
     deaths=[e for e in rows if e['type']=='entity_state' and e.get('status')==1]
     require(len(deaths)<=1 and all(e.get('key')==key for e in deaths),'Other/duplicate death makes settlement ambiguous')
     hits=[e for e in rows if e['type']=='combat' and e.get('target')==key and e.get('damage',0)>0]
     require(all(e.get('source')==pet for e in hits),'Competing positive damage makes settlement ambiguous')
-    trigger=bool(deaths or rewards or current['entity']['hp']==0)
+    trigger=bool(deaths or rewards or current and current.get('hp')==0)
     if not requests:
         require(not trigger and not hits,'Settlement arrived before the unique actor0 request')
         return None
     request=requests[0]
     require(all(e['id']>request['id'] for e in (*deaths,*rewards,*hits)),'Settlement must follow the original request')
-    if not trigger:return None
+    if not trigger:
+        q.target(s,key,(),binding,alive=False)
+        require(not any(e['type']=='entity_removed' and e.get('key')==key for e in rows),'Requested target disappeared before settlement')
+        return None
     require(all(type(e.get('bridge_ms')) in (int,float) for e in (request,*deaths,*rewards,*hits)),
         'Actual settlement receive times required')
     death=deaths[0] if deaths else None
-    if death:require(current['entity']['status']==1 or current['entity']['hp']==0,'Current target must reflect its actual death')
     close_hits=[e for e in hits if death and abs(e['bridge_ms']-death['bridge_ms'])<=2000]
-    anchors=[e['bridge_ms'] for e in (*deaths,*rewards,*close_hits)]
-    if not anchors:anchors=[hits[-1]['bridge_ms']] if hits else [s['bridge_ms']]
+    anchors=[e['bridge_ms'] for e in (*deaths,*rewards)]
+    if not anchors:
+        zero_rows=[e for e in rows if e['type']=='entity' and e.get('entity',{}).get('key')==key and e['entity'].get('hp')==0]
+        require(zero_rows,'Missing zero-HP transition before death notice')
+        anchors=[zero_rows[0]['bridge_ms']]
+    # Death/reward anchors do not move when a later damage body arrives.
     start=min(anchors);deadline=start+2000
-    require(max(anchors)<=deadline and request['bridge_ms']<=start,'Settlement exceeds its two-second batch')
+    evidence_times=anchors+[e['bridge_ms'] for e in close_hits]
+    require(max(evidence_times)-min(evidence_times)<=2000 and request['bridge_ms']<=min(evidence_times),
+        'Settlement exceeds its two-second batch')
     complete=bool(death and close_hits)
+    closure_id=max([death['id'],min(e['id'] for e in close_hits),*[e['id'] for e in rewards]]) if complete else None
+    removed_after=[]
+    for event in rows:
+        in_batch=closure_id is None or event['id']<=closure_id
+        if event['type']=='entity' and event.get('entity',{}).get('key')==key and in_batch:
+            require(event['entity'].get('entry_generation')==binding['entry_generation'],'Settlement target reentered inside batch')
+        if event['type']=='entity_removed' and event.get('key')==key:
+            require(not in_batch,'Settlement target disappeared inside batch')
+            removed_after.append(event)
+    if removed_after:
+        require(complete,'Only a closed settlement can outlive its target')
+        if current is not None:
+            require(current.get('entry_generation')!=binding['entry_generation'] and any(e['type']=='entity'
+                and e.get('entity',{}).get('key')==key and e['entity'].get('entry_generation')==current.get('entry_generation')
+                and e['id']>removed_after[0]['id'] for e in rows),'Reused key must have a new actual post-batch entry')
+    else:
+        observed=q.target(s,key,(),binding,alive=False)
+        if death:require(observed['entity']['status']==1 or observed['entity']['hp']==0,'Current target must reflect its actual death')
     if death and hits and not close_hits:
         require(s['bridge_ms']<deadline,'No positive owned hit inside settlement batch')
     result=dict(epoch=s['epoch'],target=key,entry_generation=binding['entry_generation'],
         request=deepcopy(request),death=deepcopy(death),own_hits=deepcopy(hits),finishing_hits=deepcopy(close_hits),
-        reward_event_ids=[e['id'] for e in rewards],start_ms=start,deadline_ms=deadline,complete=complete)
+        reward_event_ids=[e['id'] for e in rewards],start_ms=start,deadline_ms=deadline,complete=complete,
+        closure_event_id=closure_id,post_batch_removal_ids=[e['id'] for e in removed_after])
     if not complete:require(s['bridge_ms']<deadline,'Incomplete settlement exceeded two-second deadline')
     return result
 
