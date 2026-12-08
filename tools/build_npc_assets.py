@@ -146,6 +146,19 @@ VERIFIED = {
         },
     },
 }
+
+# T706: separate background-dependent pipeline, never accepted by the PNG builder.
+MARKED_VERIFIED = {
+    1348: {'sprite': 618, 'menu_type': 51, 'files': {
+        'data/script/N1348.sct': '01c54260a997479eb0a6c1870efe66cf3b4a2558418ccd2ee26a9638d0eca381',
+        'data/sprite/np618.ina': 'cf2b49b401fb555b37a8c154e8900517a6c85a1a343503d35450ef54b732c428',
+        'data/sprite/np618.an': '1e4f7589a31449e7c8e108d75b5a4d48d80d067f1f67da167ff27d97571760e0'}},
+    1420: {'sprite': 620, 'menu_type': 51, 'files': {
+        'data/script/N1420.sct': '4f2703a3f06567c8c8e68a66626e4ab0414ffb85b157308d9fb0d7e70acf7d90',
+        'data/sprite/np620.ina': 'f3de5a7710353e04bb4a40367ee1cdcec5787fde4d27405e3db966e17cb6d5d1',
+        'data/sprite/np620.an': 'd475e0f0e08df3a06e105de1c0118cac44ffeb45a8b99e45e3d9d31d7fcdab72'}},
+}
+
 # Exact reviewed physical SCT rows for art metadata only. Values are
 # (type, body count, row widths, blank-row indexes, menu rows).
 # Type 1 has body text only; types 2/3/5/12 include a final menu row.

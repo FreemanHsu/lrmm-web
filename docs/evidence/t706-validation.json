@@ -1,0 +1,41 @@
+{
+  "base": "5cdfa00",
+  "scope": "Offline source and mock Canvas only",
+  "assets": {
+    "tests": 7,
+    "seconds": 13.628,
+    "passed": true
+  },
+  "old_t695": {
+    "tests": 8,
+    "seconds": 2.044,
+    "passed": true
+  },
+  "native_windows": 15,
+  "ordinary_output_files_unchanged": 32,
+  "ordinary_actors_unchanged": 29,
+  "renderer": {
+    "frames": 60,
+    "backgrounds": 3,
+    "source_writes": 3191682,
+    "passed": true,
+    "browser": false
+  },
+  "outputs": {
+    "npc-marked-assets.js": {
+      "bytes": 18037576,
+      "sha256": "f19ddc6542b228121ed496e5b4ff27e49f3f4c2fc8fe1c609c940f7051821334"
+    },
+    "npc-marked-assets.json": {
+      "bytes": 18037256,
+      "sha256": "fe6ac491d11cc26be5d6a9450c5ec06ca8af6bb8511da0f44f9c6e64943cf3c3"
+    }
+  },
+  "pending": [
+    "root normal scene integration",
+    "browser/real live rendering",
+    "Windows exact appearance/display mode",
+    "initial animation phase and scheduling",
+    "ordinary NPC two-pass composition/selection presentation"
+  ]
+}
