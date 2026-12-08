@@ -1,0 +1,190 @@
+{
+  "status": "accepted_fixed4lv6_normal_end_completed_recovery",
+  "source_commit": "6f61bb3ba35fc7e85c5f4b8a07a9df8b1b6d4150",
+  "source_hashes_checked": 202,
+  "current_generated_cache_files": [
+    "web/animations.js",
+    "web/avatar-assets.js",
+    "web/effect-assets.js",
+    "web/game-catalog.js",
+    "web/gameplay-assets.js",
+    "web/npc-assets.js",
+    "web/npc-marked-assets.js",
+    "web/runtime-calibration.js",
+    "web/world-data.js"
+  ],
+  "raw_proofs": {
+    "mp": {
+      "epoch": 366,
+      "received_ms": 2171653044.59325,
+      "data": "bd030b3903"
+    },
+    "alarm": {
+      "epoch": 366,
+      "received_ms": 2171653062.338541,
+      "data": "9939700104000000",
+      "redactions": [
+        {
+          "offset": 6,
+          "length": 2,
+          "reason": "server_bytes_without_initialization_guarantee"
+        }
+      ]
+    },
+    "end": {
+      "epoch": 366,
+      "received_ms": 2171658552.10925,
+      "data": "4504390001010404",
+      "redactions": []
+    }
+  },
+  "mp_debit": [
+    915,
+    825
+  ],
+  "server_end_after_alarm_ms": 5489.770709037781,
+  "target_hp_unchanged": 6601,
+  "asset_differences": [
+    {
+      "path": "/inventory/equipment/1/duration",
+      "before": 2577835,
+      "after": 2577829
+    },
+    {
+      "path": "/inventory/equipment/11/duration",
+      "before": 31745,
+      "after": 31739
+    },
+    {
+      "path": "/inventory/equipment/3/duration",
+      "before": 2577909,
+      "after": 2577903
+    },
+    {
+      "path": "/inventory/pocket/0/duration",
+      "before": 2246841,
+      "after": 2246833
+    },
+    {
+      "path": "/inventory/pocket/12/duration",
+      "before": 2246842,
+      "after": 2246834
+    },
+    {
+      "path": "/inventory/pocket/3/duration",
+      "before": 950842,
+      "after": 950834
+    },
+    {
+      "path": "/inventory/pocket/4/duration",
+      "before": 950842,
+      "after": 950834
+    },
+    {
+      "path": "/inventory/pocket/7/duration",
+      "before": 2246842,
+      "after": 2246834
+    },
+    {
+      "path": "/inventory/pocket/8/duration",
+      "before": 864442,
+      "after": 864434
+    }
+  ],
+  "timed_item_bindings": [
+    {
+      "section": "equipment",
+      "slot": 1,
+      "item": 9315,
+      "duration_type": 1,
+      "delta": -6
+    },
+    {
+      "section": "equipment",
+      "slot": 3,
+      "item": 9001,
+      "duration_type": 1,
+      "delta": -6
+    },
+    {
+      "section": "equipment",
+      "slot": 11,
+      "item": 9485,
+      "duration_type": 1,
+      "delta": -6
+    },
+    {
+      "section": "pocket",
+      "slot": 0,
+      "item": 940,
+      "duration_type": 2,
+      "delta": -8
+    },
+    {
+      "section": "pocket",
+      "slot": 3,
+      "item": 1411,
+      "duration_type": 2,
+      "delta": -8
+    },
+    {
+      "section": "pocket",
+      "slot": 4,
+      "item": 1412,
+      "duration_type": 2,
+      "delta": -8
+    },
+    {
+      "section": "pocket",
+      "slot": 7,
+      "item": 1050,
+      "duration_type": 2,
+      "delta": -8
+    },
+    {
+      "section": "pocket",
+      "slot": 8,
+      "item": 4225,
+      "duration_type": 2,
+      "delta": -8
+    },
+    {
+      "section": "pocket",
+      "slot": 12,
+      "item": 1051,
+      "duration_type": 2,
+      "delta": -8
+    }
+  ],
+  "timed_type_source": "docs/tasks/T718-duration-recovery-review.md",
+  "packet68_interval_seconds": 8.423444208621978,
+  "recovery_epoch": 367,
+  "recovery_only_64_69": true,
+  "normal_close_epoch": 368,
+  "final_character": {
+    "name": "arlen1707",
+    "map": "112",
+    "cell": [
+      41,
+      180
+    ],
+    "hp": 39543,
+    "mp": 891,
+    "gold": 4169224835
+  },
+  "files": {
+    "server-result.png": "095432c9bb3c95a46d5be9e18c15c4e66654262428c003d389b080627c7222ca",
+    "preview.png": "199cd0f95a98d342c536ef4b7f1a5652555cb10d05b1bd930d6033950be00f43",
+    "report.json": "b1fda14d77e2ea43322407a84ef4e4ea2837928d410abc143b9805fb601ed935",
+    "server-ended.png": "b9218ae8d6884c4f92ebee8fc23fdfe1eeae75d2ff9a831c4526d4a9af8ac7d4",
+    "recovered.png": "ef7c5251bd344469e8bc04582c50154ae290008c644543e510cfc8879e78e92d",
+    "packets.ndjson": "7def48b3161002aa501a952284a662506a0d73dae25003f5df6bf52bfc7ad696"
+  },
+  "limits": [
+    "One fixed level/target successful sample, not other levels, group stun, rejection, random result or pending-write interruption.",
+    "Monster observations remain incomplete; new entry cannot infer absence or replay an old ACK.",
+    "Nine timed differences explicitly bound to original item types; no exact SQL/save clock claim.",
+    "Normal UI success viewed; original stun graphics/Windows comparison and live ended-state re-selection remain debts.",
+    "Naturally regenerated MP is reported separately from the exact 90-point debit."
+  ]
+}
