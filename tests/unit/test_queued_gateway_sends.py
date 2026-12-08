@@ -143,7 +143,8 @@ class QueuedGatewaySends(unittest.IsolatedAsyncioTestCase):
         h.b.client.character = {'pets': []}
         h.b.pet_snapshot.finish()
         h.b.seen.update(standalone.REQUIRED)
-        task = await self.queue(zone, lambda: h.b.on_packet(b'\x44', 100))
+        h.b.reset_pet_synthesis_entry()
+        task = await self.queue(zone, lambda: h.b.on_packet(b'\x44\x0a' + bytes(20), 100))
         h.b.set_phase('reconnecting')
         zone.lock.release()
         try:
@@ -163,13 +164,14 @@ class QueuedGatewaySends(unittest.IsolatedAsyncioTestCase):
         h.b.client.character = {'pets': []}
         h.b.pet_snapshot.finish()
         h.b.seen.update(standalone.REQUIRED)
+        h.b.reset_pet_synthesis_entry()
         entered, release = asyncio.Event(), asyncio.Event()
         async def drain():
             entered.set()
             await release.wait()
         writer.drain = drain
-        task = asyncio.create_task(h.b.on_packet(b'\x44', 100))
-        await entered.wait()
+        task = asyncio.create_task(h.b.on_packet(b'\x44\x0a' + bytes(20), 100))
+        await asyncio.wait_for(entered.wait(), 2)
         h.b.set_phase('reconnecting')
         release.set()
         try:
