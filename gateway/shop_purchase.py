@@ -67,7 +67,7 @@ class _PurchaseEvidence:
         if not _integer(value, 0, 4294967295):
             raise ValueError('Invalid purchase gold observation')
         self._gold_received = True
-        if value == self._gold_before:
+        if value == self._gold_before and self._total_price != 0:
             # A later reversal invalidates partial debit evidence. Ordinary
             # unchanged BE before any debit is only receipt, never rejection.
             if self._gold_observed:
@@ -75,6 +75,8 @@ class _PurchaseEvidence:
             return None
         if value != self._gold_before - self._total_price:
             return self.finish('conflict')
+        # Approved zero-price311 still needs an actual post-barrier BE. Its
+        # unchanged value alone can also mean failure; exact 85 remains required.
         self._gold_observed = True
         return self._result()
 
@@ -198,7 +200,9 @@ def purchase_quote(profile, quantity, unit_price, gold):
     profile = _profile(profile)
     if not _integer(quantity, 1, profile['max_count']):
         raise ValueError('Invalid purchase quantity')
-    if not _integer(unit_price, 1, 4294967295):
+    # Only the trusted, approved 311 profile has a reviewed zero-price path.
+    # Keep the current catalog's positive quote too; static price is no override.
+    if not _integer(unit_price, 0 if profile['item'] == 311 else 1, 4294967295):
         raise ValueError('Invalid purchase unit price')
     if not _integer(gold, 0, 4294967295):
         raise ValueError('Invalid purchase gold baseline')
@@ -209,8 +213,9 @@ def purchase_quote(profile, quantity, unit_price, gold):
         raise ValueError('Insufficient purchase gold')
     return {'item': profile['item'], 'profile_id': profile['profile_id'],
             'quantity': quantity, 'unit_price': unit_price, 'total_price': total,
-            'affordable_max': min(profile['max_count'], gold // unit_price,
-                                  4294967295 // unit_price)}
+            'affordable_max': (profile['max_count'] if unit_price == 0 else
+                               min(profile['max_count'], gold // unit_price,
+                                   4294967295 // unit_price))}
 
 
 class OrdinaryPurchase(_PurchaseEvidence):

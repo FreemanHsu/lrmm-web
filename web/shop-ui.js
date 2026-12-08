@@ -101,7 +101,7 @@ class ShopUI {
  validOperation(op){
   if(!op||typeof op.request_id!=='string'||!['pending','confirmed','conflict','unconfirmed'].includes(op.status))return false;
   if(op.kind==='shop_buy_one')return op.item===806&&op.quantity===1&&op.total_price===100;
-  return op.kind==='shop_purchase'&&this.integer(op.item)&&op.item>0&&this.integer(op.quantity,65535)&&op.quantity>0&&this.integer(op.unit_price)&&op.unit_price>0&&this.integer(op.total_price)&&op.total_price===op.quantity*op.unit_price&&typeof op.profile_id==='string'&&!!op.profile_id;
+  return op.kind==='shop_purchase'&&this.integer(op.item)&&op.item>0&&this.integer(op.quantity,65535)&&op.quantity>0&&this.integer(op.unit_price)&&(op.unit_price>0||op.item===311)&&this.integer(op.total_price)&&op.total_price===op.quantity*op.unit_price&&typeof op.profile_id==='string'&&!!op.profile_id;
  }
  purchaseLocked(){return !!(this.buyFlight||this.buyUncertain||(this.purchase&&!this.purchase.prior_session&&['pending','conflict','unconfirmed'].includes(this.purchase.status)))}
  purchaseProfile(d,item){
@@ -120,9 +120,9 @@ class ShopUI {
  buyReason(d,item){
   if(!this.matches(d)||d.mode!==0||!this.integer(item?.slot,99)||!this.integer(d.revision)||typeof d.request_id!=='string')return '目录尚未就绪';
   if(item.kind!==2)return '此类商品尚未开放购买';
-  if(!this.purchaseProfile(d,item))return '此商品尚未开放购买';
+  const profile=this.purchaseProfile(d,item);if(!profile)return '此商品尚未开放购买';
   if(d.tax_ratio!==100)return '此税率尚未开放购买';
-  if(!this.integer(item.base_price)||item.base_price===0)return '此价格尚未开放购买';
+  if(!this.integer(item.base_price)||(item.base_price===0&&profile.item!==311))return '此价格尚未开放购买';
   return '';
  }
  buyCapability(d,item){return !this.buyReason(d,item)}
@@ -133,7 +133,7 @@ class ShopUI {
   const d=this.flow.catalog,item=d?.items.find(row=>row.slot===choice?.slot);
   return !!choice&&this.current(choice)&&choice.world===this.world&&choice.map===this.world.map&&choice.serviceResource===d?.resource&&choice.npcKey===`5:${d?.npc}`&&choice.catalog===d&&choice.request_id===d?.request_id&&choice.revision===d?.revision&&choice.npc===this.world?.entities[`5:${d?.npc}`]&&choice.row===this.rowKey(item)&&choice.tax===d.tax_ratio&&choice.profileKey===JSON.stringify(this.purchaseProfile(d,item))&&this.catalogVisible(d)&&this.buyCapability(d,item);
  }
- affordableMax(choice){const gold=this.world?.player?.gold;return choice&&this.integer(gold)?Math.min(choice.profile.max_count,Math.floor(gold/choice.unit),Math.floor(4294967295/choice.unit)):0}
+ affordableMax(choice){const gold=this.world?.player?.gold;return choice&&this.integer(gold)?(choice.unit===0?(choice.profile.item===311?choice.profile.max_count:0):Math.min(choice.profile.max_count,Math.floor(gold/choice.unit),Math.floor(4294967295/choice.unit))):0}
  pocketReason(){
   const pocket=this.world?.inventory?.pocket;
   if(!pocket||typeof pocket!=='object'||Array.isArray(pocket)||Object.entries(pocket).some(([key,r])=>!r||!this.integer(r.slot,79)||String(r.slot)!==key))return '背包尚未完整同步。';

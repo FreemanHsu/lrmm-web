@@ -42,6 +42,14 @@ function ordinaryFixture(){
  f.operation=(status,id=f.calls.find(c=>c.path==='/api/shop/buy')?.body.request_id||'snapshot-ordinary',extra={})=>f.ui.event({type:'shop_operation',operation:{kind:'shop_purchase',item:3704,quantity:4,unit_price:125,total_price:500,profile_id:'TEST-ONLY-stack-v1',slot:3,status,request_id:id,epoch:f.live.epoch,...extra}});
  return f;
 }
+function zeroFixture(){
+ const f=ordinaryFixture();
+ f.ui.capabilities[90].purchase_profiles={'311':{profile_id:'TEST-ONLY-zero-311',item:311,max_count:999,generation:'ordinary-zero-v1'}};
+ f.ui.world.player.gold=0;f.ui.flow.catalog.items=[{slot:3,kind:2,resource:311,base_price:0}];
+ f.win.GAME_CATALOG.items[311]={name:'弓师之情'};f.ui.paint();
+ const operation=f.operation;f.operation=(status,id,extra={})=>operation(status,id,{item:311,quantity:3,unit_price:0,total_price:0,profile_id:'TEST-ONLY-zero-311',...extra});
+ return f;
+}
 const rejected=()=>Object.assign(Error('范围不足'),{serverRejected:true});
 let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS '+name)}
 (async()=>{
@@ -373,6 +381,42 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
  });
  await check('ordinary quantity control exists in actual shop DOM with integer bounds and accessible help',async()=>{
   const html=fs.readFileSync(__dirname+'/../../web/index.html','utf8');assert.match(html,/<input id="shop-buy-quantity" type="number" min="1" max="1" step="1" inputmode="numeric" aria-describedby="shop-quantity-status" disabled>/);assert.match(html,/<p id="shop-quantity-status" role="status"><\/p>/);assert.match(html,/<button id="shop-buy-confirm" disabled>确认购买<\/button>/);
+ });
+ await check('approved 311 zero price allows zero balance, finite 999 quantity, cancel and one confirmation',async()=>{
+  const f=zeroFixture(),before=JSON.stringify(f.ui.world);f.choose();f.quantity(999);
+  assert.equal(f.node('buy-quantity').max,'999');assert.equal(f.node('buy-confirm').disabled,false);
+  assert.match(f.node('confirmation-detail').textContent,/单价0 GP · 费用0 GP/);
+  f.ui.cancelBuy();assert.equal(f.calls.length,0);assert.equal(f.node('confirmation').hidden,true);
+  f.choose();for(const q of [0,1000,'1.5','-1']){f.quantity(q);assert.equal(f.node('buy-confirm').disabled,true)}
+  f.quantity(3);const p=f.ui.confirmBuy();await f.ui.confirmBuy();assert.equal(f.calls.length,1);
+  assert.equal(f.calls[0].path,'/api/shop/buy');assert.equal(f.calls[0].body.expected.base_price,0);assert.equal(f.calls[0].body.expected.total,0);assert.equal(f.calls[0].body.expected.quantity,3);
+  f.operation('pending');assert.match(f.node('purchase-status').textContent,/待确认/);f.operation('confirmed');f.calls[0].resolve({status:'pending'});await p;
+  assert.match(f.node('purchase-status').textContent,/已确认购买.*弓师之情.*总价0 GP/);assert.equal(JSON.stringify(f.ui.world),before);
+ });
+ await check('zero purchase requires approved 311 profile, synced gold and native empty slot',async()=>{
+  for(const mutate of [f=>f.ui.capabilities[90].purchase_profiles={},f=>f.ui.capabilities[90].purchase_profiles[311].item=3704,f=>f.ui.capabilities[90].purchase_profiles[311].generation='unknown']){
+   const f=zeroFixture();mutate(f);f.ui.paint();assert.equal(f.node('items').children[0].children.length,0);await f.ui.confirmBuy();assert.equal(f.calls.length,0);
+  }
+  for(const mutate of [f=>f.ui.world.player.gold=null,f=>f.ui.world.inventory.pocket=Object.fromEntries(Array.from({length:80},(_,slot)=>[slot,{slot,item:311,count:1}]))]){
+   const f=zeroFixture();mutate(f);f.ui.paint();assert.equal(f.node('items').children[0].children[1].disabled,true);await f.ui.confirmBuy();assert.equal(f.calls.length,0);
+  }
+  const f=ordinaryFixture();f.ui.flow.catalog.items[0].base_price=0;f.ui.paint();assert.equal(f.node('items').children[0].children.length,0);
+ });
+ await check('311 positive current quote is retained and price changes invalidate zero selection',async()=>{
+  const f=zeroFixture();f.choose();f.ui.flow.catalog.items[0].base_price=7;f.ui.paint();assert.equal(f.node('confirmation').hidden,true);await f.ui.confirmBuy();assert.equal(f.calls.length,0);
+  f.ui.world.player.gold=21;f.ui.paint();f.choose();f.quantity(3);assert.equal(f.node('buy-quantity').max,'3');const p=f.ui.confirmBuy();assert.equal(f.calls[0].body.expected.base_price,7);assert.equal(f.calls[0].body.expected.total,21);f.calls[0].reject(rejected());await p;
+ });
+ await check('zero historical receipts survive recovery without replay or late upgrade',async()=>{
+  const f=zeroFixture();f.choose();f.quantity(3);const p=f.ui.confirmBuy();f.operation('pending');f.ui.event({type:'phase',phase:'offline'});
+  const op={...f.ui.purchase};assert.equal(op.status,'unconfirmed');assert.equal(op.prior_session,true);
+  const fresh=zeroFixture();f.live.epoch++;f.ui.sync({world:{...fresh.ui.world,shop_operation:op},shop_capabilities:{},shop_session:empty()});
+  const note=f.node('purchase-status').textContent;assert.match(note,/上次购买记录.*未完整确认.*总价0 GP/);
+  f.calls[0].resolve({status:'confirmed'});await p;f.operation('confirmed',op.request_id,{epoch:op.epoch,prior_session:true});assert.equal(f.node('purchase-status').textContent,note);assert.equal(f.calls.length,1);
+ });
+ await check('zero purchase malformed receipts cannot unlock pending request',async()=>{
+  const f=zeroFixture();f.choose();f.quantity(3);const p=f.ui.confirmBuy();
+  for(const extra of [{item:3704},{quantity:0},{total_price:1},{unit_price:-1},{profile_id:''}]){f.operation('confirmed',undefined,extra);assert.equal(f.ui.purchase,null);assert.equal(f.ui.purchaseLocked(),true)}
+  f.operation('confirmed');f.calls[0].resolve({status:'pending'});await p;assert.equal(f.ui.purchaseLocked(),false);
  });
  console.log(`Shop UI: ${groups} offline behavioral groups passed; no game/network calls`);
 })().catch(e=>{console.error(e);process.exitCode=1});
