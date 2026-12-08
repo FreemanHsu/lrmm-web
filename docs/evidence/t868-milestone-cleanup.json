@@ -1,0 +1,35 @@
+{
+  "milestone": "T868 finite T867 driver and first live cast review; HP persistence remains open",
+  "rows": [
+    {
+      "task": "t867",
+      "branch": "codex/t867-area-heal-live",
+      "base": "25b3c2395c67dedbac9860ed097b840af7203503",
+      "head": "a0f224614d88e9e74dc8d3ae8bc06c7ce423afb9",
+      "worktree": "/Users/jun/.codex/worktrees/t867/lrmm-web",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "a0f224614d88e9e74dc8d3ae8bc06c7ce423afb9",
+          "integrated": "94e7b5003f299d0c0e72a79d5cc80e5e58234e44",
+          "exact_patch_sha256": "f172ec30a8dfad1dfb604e8cff897c4b45b118f961a306c6574414178370130e"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "plan_sha256": "d2d9bbd01c2401ecc085e9774aa50b59864891232257e5c2b3e5edb6e9f12ada",
+  "tool_sha256": "064306421f90a7f4c033a68cd6a84f01c0aa7f913ba19d1b3180f819e6eec61f",
+  "bundle": "var/milestone-archives/t868/accepted-task-branches.bundle",
+  "bundle_sha256": "5fe2970b405fbf50446bb6cce0f6d237935a62766c921d19a1b6fbda6e151a24",
+  "bundle_verified": true,
+  "complete": true,
+  "attachments_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client"
+  ],
+  "retained_reasons": "Main/current integration and any task not named in reviewed plan."
+}

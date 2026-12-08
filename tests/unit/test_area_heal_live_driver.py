@@ -135,6 +135,22 @@ class AreaHealDriverTests(unittest.TestCase):
         with self.assertRaises(AssertionError):driver.heal12_assets(before,recovered,after,2)
         with self.assertRaises(AssertionError):driver.heal12_assets(before,before,after,2)
 
+    def test_asset_difference_arrays_survive_normalization_and_caller_mutation(self):
+        from pet_view import PetView
+        from test_owner_pet_session import packet
+        before=self.state()
+        before['world']['pets']['0:0']=dict(PetView(packet(storage=0,slot=0)).public()['view'],stats_current=True,generation=9)
+        after=deepcopy(before)
+        pet=next(p for p in after['world']['pets'].values() if p['storage']==0)
+        key=next(k for k,p in after['world']['pets'].items() if p is pet)
+        old=pet['stats'][10];pet['stats'][10]+=1;pet['hp']=pet['stats'][10]
+        report=driver.heal12_assets(before,after,before,1)
+        change=next(r for r in report['differences'] if r['path']==f'/pets/{key}/stats')
+        self.assertEqual(change['before'][10],old)
+        self.assertEqual(change['after'][10],old+1)
+        after['world']['pets'][key]['stats'][10]=0
+        self.assertEqual(change['after'][10],old+1)
+
     def test_original_entry_single98_budget_is_reused(self):
         before=self.state();after=deepcopy(before);after['packet_counts']['zone:send:152']=1
         driver.check_cast_counts(before,after)

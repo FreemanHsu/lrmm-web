@@ -125,7 +125,7 @@ def heal12_assets(reference,state,previous,elapsed):
     from test_self_effect_family_live import EXISTING_TIMERS
     require(heal12_ready(state) and state['connected'] and 0<=elapsed<=360,'Complete finite asset observation required')
     a,b=assets(reference['world']),assets(state['world']);w=state['world'];prior=previous['world']
-    record=dict(differences=differences(a,b),crossed_epoch=state['epoch']!=previous['epoch'],vitals=[],timers=[])
+    record=dict(differences=deepcopy(differences(a,b)),crossed_epoch=state['epoch']!=previous['epoch'],vitals=[],timers=[])
     actors=[('owner',w['player'],prior['player'])]+[(k,p,prior['pets'][k]) for k,p in w['pets'].items() if p['storage']==0]
     for key,p,old in actors:
         require(len(p['stats'])==14 and p['hp']==p['stats'][10] and p['max_hp']==p['stats'][12], 'Incomplete current vitals')
