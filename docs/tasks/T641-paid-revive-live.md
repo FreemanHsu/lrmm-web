@@ -27,3 +27,8 @@ lease需owner=root/status=active/character=1707120702/slot=2/source_commit/loade
 没有独有var产物。里程碑验收集成后，先归档root实际report/raw/wire/截图/复现输入；核停止使用、集成补丁等价、干净树与无独有成果，再清理本任务worktree/本地任务分支。保留主集成/main/活跃/未验任务，不推送不改历史。
 
 本地交付验证：root `.venv/bin/python -B -m unittest discover -s tests/unit -p test_pet_revive_payment_live_driver.py -v`：13 tests / 0.663s / OK。help与print-source-digest纯离线通过；git diff --check通过。057 saved_path已使用当前collision适配；付款UI匹配真实“已完整确认”；回复账包含OPEN/PAY/CLOSE。恢复明确调用既有生产resync API；页面live-refresh仅重新附着SSE，不冒称其触发服务器重入。
+
+## root实际验收 · 2026-12-08
+原eebc029→集成3c01990；root13专项0.676s通过，实际冻结a1829e47eca65490ea322bed7124f133f6539ef6。258023→259059→260017→261003→262057，62真实75、四门、有序B1交接；唯一9B/9C税100，正常取消零POST、唯一支付slot1/1024GP，实际BE→A4及完整confirmed；硬刷新零POST，263新66/六67/68/43保存目标variant0与GP1718891，全其他资产保持，正常offline264/retry1/close263。
+主审943接收原包/62原wire_update/全部源与完整资产通过，T642独审通过；付款确认与恢复截图已目视。tools/review_pet_revive_payment.py及evidence/t641-root-verification-01.json可离线复验；root初版验证器deepcopy immutable mappingproxy失败，修为生产使用的shallow copy后通过，原实际passed报告未改。独立terminal只bridge_ms采样钟不同，关闭身份与全部其余字段严格一致。9F只有实际发送计数、API七字段与codec交叉证据，无raw outgoing9F。
+T643另行完成选定SQL保存核验，不能将其source838a58a当成本次浏览器冻结源码。自有7436网关、wrapper86854及driver48514均结束，隧道释放、lease released。已验证原eebc029→3c01990完整binary补丁相等，无独有产物；先归档完整bundle再清理本树/分支/附件。首BE中断、实际9F拒绝及其它等级仍待。

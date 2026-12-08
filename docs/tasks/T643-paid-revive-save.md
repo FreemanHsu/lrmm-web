@@ -47,3 +47,7 @@ identity_before → 当前schema → hero → pets → identity_after。单conso
 ## 离线验证结果
 
 专项7个测试通过：税1/99/100/255、全资产限变、错源/未确认/错事件顺序拒绝、每个选定字段/六宠基数/精确u64、metadata先行、unknown logout与最终源漂移零重试、proof/lease绑定、有效preflight零凭据/registry/网络/输出。命令：`/Users/jun/Repos/lrmm-web/.venv/bin/python -B -m unittest discover -s tests/unit -p test_pet_revive_payment_save.py -v`。
+
+## root实际验收 · 2026-12-08
+原ca122f5→集成f8c4a99；root7专项0.558s通过。实际冻结838a58a，在T641正常关闭及原包根审后执行，一console、精确五SELECT、零重试、正常退出；金币1718891与六宠所有选定字段吻合，目标1:1/level16/state0/HP131，完整源/registry264及输入哈希稳定。evidence/t643-paid-revive-save-01.json与t643-root-verification-01.json，tools/review_pet_revive_payment_save.py可离线核原数字行、schema、固定查询序列、完整期望及源提交。未验证永久wire身份、serial连续、全存档、原子性或崩溃耐久。
+root setup路径发现脚本首次将历史invocation列表误当dict，读取路径前即报错，无凭据/网络/查询；修正后离线preflight通过，再唯一实际执行成功。SQL driver96006 exit0，lease released。已核原→集成binary补丁相同、停止/干净/无独有var；完整bundle先验证后已清本树/分支/附件。

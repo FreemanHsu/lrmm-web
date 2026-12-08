@@ -1,4 +1,4 @@
-"""Root cleanup of three accepted swap tasks; dry-run unless --execute."""
+"""Root cleanup of fixed accepted milestones; dry-run unless --execute."""
 import json
 from pathlib import Path
 import sys
@@ -6,16 +6,23 @@ from cleanup_quest2_milestone import ROOT,git,sha
 PAIRS={'t633':('685a87b','c3d6182'),'t634':('5614094','57aaeb1'),'t636':('4efb8cd','e000d79')}
 
 
-def main(execute=False,map_npcs=False):
+def main(execute=False,map_npcs=False,paid_revive=False):
     assert git('branch','--show-current').strip()==b'codex/1707-complete-client'
+    assert not (map_npcs and paid_revive)
     proofs=([('t639-root-verification-01.json','verified_map023_npc_art_movement_recovery')] if map_npcs else
         [('t634-root-verification-01.json','verified_actual_swap_roundtrip_and_recovery'),
          ('t636-root-verification-01.json','verified_actual_swap_source85_recovery')])
     pairs={'t638':('7ba6647','f6c639d'),'t639':('4ec1d05','bd1bf97')} if map_npcs else PAIRS
+    if paid_revive:
+        proofs=[('t641-root-verification-01.json','verified_actual_paid_revive_and_reentry'),
+                ('t643-root-verification-01.json','verified_selected_paid_revive_saved_fields')]
+        pairs={'t641':('eebc029','3c01990'),'t643':('ca122f5','f8c4a99')}
     for name,status in proofs:
         assert json.loads((ROOT/'docs/evidence'/name).read_text())['status']==status
     result=dict(status='audited',tasks=[],scope=('Original NPC39/223 art, actual movement, refresh and recovery; services and Windows parity remain open.' if map_npcs else
         'Plain distinct single-item swap normal UI, first85 interruption and authoritative recovery. Other types/SQL serial remain open.'))
+    if paid_revive:
+        result['scope']='Normal paid revival, four return gates, refresh/reentry and selected wallet/pet SQL. Partial-payment cut, real refusal and other levels remain open.'
     def ignored_archive(tree,task):
         ignored=git('ls-files','--others','--ignored','--exclude-standard',cwd=tree).decode().splitlines()
         if task!='t638':assert not ignored;return {}
@@ -42,7 +49,9 @@ def main(execute=False,map_npcs=False):
             integrated=integrated,binary_patch_sha256=sha(patch),archived_files=archived,
             worktree_removed=False,branch_removed=False))
     if execute:
-        path=ROOT/'docs/evidence'/('map023-npc-milestone-cleanup.json' if map_npcs else 'inventory-swap-milestone-cleanup.json');assert not path.exists()
+        filename=('paid-revive-milestone-cleanup.json' if paid_revive else
+                  'map023-npc-milestone-cleanup.json' if map_npcs else 'inventory-swap-milestone-cleanup.json')
+        path=ROOT/'docs/evidence'/filename;assert not path.exists()
         def save():path.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
         for row in result['tasks']:
             directory=ROOT/'var/milestone-archives'/row['task'];directory.mkdir(parents=True,exist_ok=True)
@@ -57,10 +66,12 @@ def main(execute=False,map_npcs=False):
             git('worktree','remove',row['tree']);row['worktree_removed']=True;save()
             assert git('rev-parse',row['branch']).decode().strip()==row['head']
             git('branch','-D',row['branch']);row['branch_removed']=True;save()
-        result['status']='removed_two_accepted_npc_checkouts' if map_npcs else 'removed_three_accepted_swap_checkouts';save()
+        result['status']=('removed_two_accepted_revive_checkouts' if paid_revive else
+                          'removed_two_accepted_npc_checkouts' if map_npcs else 'removed_three_accepted_swap_checkouts');save()
     print(json.dumps(dict(status=result['status'],tasks=[r['task'] for r in result['tasks']])))
 
 
 if __name__=='__main__':
-    assert sys.argv[1:] in ([],['--execute'],['--map-npcs'],['--map-npcs','--execute'])
-    main('--execute' in sys.argv[1:],'--map-npcs' in sys.argv[1:])
+    assert sys.argv[1:] in ([],['--execute'],['--map-npcs'],['--map-npcs','--execute'],
+                           ['--paid-revive'],['--paid-revive','--execute'])
+    main('--execute' in sys.argv[1:],'--map-npcs' in sys.argv[1:],'--paid-revive' in sys.argv[1:])

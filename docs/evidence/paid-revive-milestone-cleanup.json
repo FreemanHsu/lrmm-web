@@ -1,0 +1,36 @@
+{
+  "status": "removed_two_accepted_revive_checkouts",
+  "tasks": [
+    {
+      "task": "t641",
+      "tree": "/Users/jun/.codex/worktrees/t641/lrmm-web",
+      "branch": "codex/t641-paid-revive-live",
+      "head": "eebc0291000ab6833c6f46523a572ff1ba98a4d6",
+      "original": "eebc029",
+      "integrated": "3c01990",
+      "binary_patch_sha256": "ee65ff49657c2be7e1ea1bea06889bd2a9076781171c6b6c28b8a5abcaba41f6",
+      "archived_files": {},
+      "worktree_removed": true,
+      "branch_removed": true,
+      "bundle": "var/milestone-archives/t641/accepted-task-branch.bundle",
+      "bundle_sha256": "dfaf872ace96eeca4ce84fda394fcadf7899747d6266c0d46e8e5908dbe02108",
+      "bundle_verified": true
+    },
+    {
+      "task": "t643",
+      "tree": "/Users/jun/.codex/worktrees/t643/lrmm-web",
+      "branch": "codex/t643-paid-revive-save",
+      "head": "ca122f580ed734659da607396577a81efe1e8299",
+      "original": "ca122f5",
+      "integrated": "f8c4a99",
+      "binary_patch_sha256": "510faa3dfba287a379b3f93ab31e0a7badb46453faf5910f581d9382785e257e",
+      "archived_files": {},
+      "worktree_removed": true,
+      "branch_removed": true,
+      "bundle": "var/milestone-archives/t643/accepted-task-branch.bundle",
+      "bundle_sha256": "5736b43e9372834436a15d32a08cef23fc78ebc68e113f20c44f57999af23995",
+      "bundle_verified": true
+    }
+  ],
+  "scope": "Normal paid revival, four return gates, refresh/reentry and selected wallet/pet SQL. Partial-payment cut, real refusal and other levels remain open."
+}
