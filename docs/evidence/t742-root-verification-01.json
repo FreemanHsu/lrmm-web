@@ -1,0 +1,150 @@
+{
+  "status": "pre_cast_visibility_wait_failed_no_skill_sent",
+  "source_commit": "1813281ec84eed64c600053bcca0f825a0375036",
+  "source_hashes_checked": 202,
+  "actual_epoch": 363,
+  "final_offline_epoch": 364,
+  "cell": [
+    28,
+    174
+  ],
+  "map": "112",
+  "visible_entities": 0,
+  "mp_before": 915,
+  "mp_after": 915,
+  "asset_differences": [
+    {
+      "path": "/pets/0:0/stats",
+      "before": [
+        0,
+        379,
+        279,
+        332,
+        294,
+        192,
+        122,
+        369,
+        1313,
+        444,
+        41289,
+        334,
+        60724,
+        705
+      ],
+      "after": [
+        0,
+        379,
+        279,
+        332,
+        294,
+        192,
+        122,
+        369,
+        1313,
+        444,
+        41337,
+        382,
+        60724,
+        705
+      ]
+    },
+    {
+      "path": "/pets/0:1/stats",
+      "before": [
+        0,
+        649,
+        414,
+        737,
+        564,
+        192,
+        122,
+        369,
+        1313,
+        849,
+        65535,
+        712,
+        65535,
+        1083
+      ],
+      "after": [
+        0,
+        649,
+        414,
+        737,
+        564,
+        192,
+        122,
+        369,
+        1313,
+        849,
+        65535,
+        788,
+        65535,
+        1083
+      ]
+    },
+    {
+      "path": "/pets/0:2/stats",
+      "before": [
+        0,
+        649,
+        414,
+        737,
+        564,
+        192,
+        122,
+        369,
+        1313,
+        849,
+        65535,
+        712,
+        65535,
+        1083
+      ],
+      "after": [
+        0,
+        649,
+        414,
+        737,
+        564,
+        192,
+        122,
+        369,
+        1313,
+        849,
+        65535,
+        788,
+        65535,
+        1083
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "path": "/api/login",
+      "body": {
+        "select_character": true
+      },
+      "http_status": 200
+    },
+    {
+      "path": "/api/characters/select",
+      "body": {
+        "epoch": 363,
+        "selection_id": 3,
+        "slot": 0,
+        "name": "arlen1707"
+      },
+      "http_status": 200
+    },
+    {
+      "path": "/api/logout",
+      "body": {},
+      "http_status": 200
+    }
+  ],
+  "limits": [
+    "No actual stun, rejection or economic consumption occurred.",
+    "Shared driver waited for a monster at entrance without normal movement; now adds max two short current-navigation survey clicks, then requires a real visible target."
+  ]
+}

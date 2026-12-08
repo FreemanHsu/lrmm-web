@@ -140,6 +140,28 @@ def proofs(rows,entry,target,before_mp):
         return dict(alarms=alarms,adjacent_mp_debits=debits,target_deaths=deaths)
     finally:sys.path.pop(0)
 
+def ensure_monster_visibility(x, state):
+    """Two bounded ordinary survey clicks, never an assumed target or attack."""
+    epoch=state['epoch']
+    for attempt in range(3):
+        if monster_visible(state):return state
+        require(complete(state) and state['epoch']==epoch and state['world']['map']=='112','Survey context changed')
+        require(attempt<2,'No current visible monster after bounded survey; no cast')
+        goal=x.page.evaluate('''()=>{
+          const w=worldPreview,from=w.sim.player.cell;
+          for(const [dx,dy] of [[4,0],[4,4],[0,4]]){
+            const cell={x:from.x+dx,y:from.y+dy},r=w.nav.find(from,cell);
+            if(r.status==='ok'&&r.path.length>1&&r.path.length<=9)return [cell.x,cell.y];
+          }return null;
+        }''')
+        require(goal is not None,'No short navigable survey waypoint; no cast')
+        state=walk(x,goal,limit=2)
+        x.snapshot('visibility_survey_'+str(attempt+1),state)
+        try:state=x.wait(monster_visible,timeout=3)
+        except AssertionError:
+            state=x.state()
+    raise AssertionError('Survey exhausted')
+
 def prepare_monster_target(x,selector=choose):
     p=x.page;p.goto(ORIGIN+'/',wait_until='domcontentloaded');p.wait_for_function('!!window.fireballUI && !!window.gameplay')
     s=x.snapshot('fresh_gateway');require(s['phase']=='offline' and not s['connected'] and s['world'] is None,'Gateway occupied')
@@ -157,7 +179,8 @@ def prepare_monster_target(x,selector=choose):
     # Initial monster entries can follow the owner's ready barrier. Select an
     # actual visible target for bounded ordinary approach, not a historical
     # hunting coordinate. Re-enter once for a fresh stationary owner report.
-    s=x.wait(monster_visible,timeout=10)
+    try:s=x.wait(monster_visible,timeout=3)
+    except AssertionError:s=ensure_monster_visibility(x,x.state())
     try:selector(s)
     except AssertionError:
         entities=[e for e in s['world']['entities'].values() if e.get('kind')==4 and e.get('status')!=1 and e.get('hp',0)>0]
