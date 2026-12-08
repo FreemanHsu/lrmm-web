@@ -705,3 +705,11 @@ entity事件带完整当前entity/原generation与epoch，web先投影再交UI�
 T755接线追加：原skills_state同epoch/id事件在世界reduce后发布fireball_capability/monster_stun_capability，完整已学唯一级才有精确profile，不完整为null；UI按现stream/id守卫消费，新级取消未发送旧preview，旧flight和receipt仍按冻结级解释。正常标题/快捷栏getProfile不调用共享gate，避免递归。固定4lv6原表现只从本次live confirmed/raw1/MP+成功双证启动；context保存真实目标actor与代际，正常25ms逻辑检查才触发下一槽，本体Y队列pass1后绘制。45与动画独立，hydrate/phase/disconnect/pagehide重置，历史snapshot不播；四原缓存纳入标准build_preview及根manifest。
 
 T758/T759学习入口：在既有NPC267候选中追加4路径(1,53,74,85,121)、8路径(1,53,73,89,121)；201仍仅学习API，不进入普通菜单许可。T757当前部署group0/GP30000、6000/SP0，原函数与原菜单证据复用，原MYD命名学习字段未解不声称静态全等。provider独立显式许可表与T703/T757两个报告hash，扩候选不能自动授权。仍原46/BE/49/A7齐证及共享锁/历史恢复，学习0级不开放98；实际新样本T759只覆盖学习/完成后恢复/所选保存。
+
+## T762/T763 角色死亡回城公共契约（实施中，非实服验收）
+
+依据T761原1707：own6E/status1确认死亡；普通手动请求仅C0，无30秒人为门禁、GP/物品扣费。经验损失在死亡时发生。现服务器B0→同一GameClient所属完整新66/69入图可以确认回城，同地图也合法；断线新登录会自行复活，只核当前状态，旧C0必须保留unconfirmed。特殊101/102自动分支/原地复活另列欠项。
+
+`POST /api/player/revive`严格意图 `{epoch,request_id,death_revision}`；session快照/SSE `hero_revival` 状态 `{eligible,death_revision,operation}`。death_revision由网关当前own6E死亡边沿递增，不能把HP0或其他玩家死亡当作确认；eligible仅当前完整在线死亡状态。operation固定 `{kind:'hero_revive',request_id,epoch,character,status,from,to}`，from=`{map,entity,cell}`，to=null或`{epoch,map,cell,hp,max_hp,mp,max_mp}`；status pending/transitioning/confirmed/unconfirmed，旧会话同角色可附prior_session:true，跨角色不显示。HTTP返回operation；发送前锁内保留请求、防重，guard内再次校验死亡revision/client/world/zone；无任何自动C0重发。超时/发送不明确/断线标unconfirmed并按现有恢复机制同步，不能恢复后补记confirmed。正常B0交接允许换zone但不得换GameClient；B1本身、单66、旧6E0、HP变化不作成功。仅在完整新入图且存活HP/MP满、角色同名后确认。生命周期/超时回调须对象身份隔离。
+
+前端新HeroRevivalUI(view)独立模块；view.live与view.liveWorld沿用现入口，sync(state,stream)、event(event,stream)、clear()、busy；root负责index/world-player接线。正常面板包含死亡说明、预览/确认/取消和未明同步提示。预览取消零请求；确认仅一次；不乐观改HP/位置、不阻止正常退出，不显示假倒计时或自动复活。epoch/stream/id隔离旧事件和迟HTTP；恢复新快照展示当前生命并明确上次未确认。
