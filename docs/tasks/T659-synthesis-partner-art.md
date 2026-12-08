@@ -29,3 +29,6 @@ PYTHONPATH=tests/assets:tools:gateway PYTHONDONTWRITEBYTECODE=1 \
 ## 停工及清理交接
 
 唯一需归档的未跟踪运行产物为 `var/t659-assets/tests.log`，摘要已入小证据；临时测试导出自动清理，可用上述命令重建。新增提交文件仅builder、原3个assets测试、本任务与小证据。任务停工后由root先验收/集成并确认补丁等价，再按里程碑规则归档该日志并清理任务树及临时分支；本任务不执行删除。
+
+## root集成验收
+74d3a31→162265a；root默认重建32种，9种PNG和覆盖与原独立导出一致；assets-manifest全部133文件bytes/SHA核对，变更2共享索引/报告及9PNG条目。root13资源专项30.221s exit0，原像素/镜像/锚点及历史19/23构建哈希保留；见evidence/t659-root-cache-01.json。未重复整默认（此次仅资源builder变化，默认643aadc已通过）。新32种实际地图显示与Windows对照仍待。

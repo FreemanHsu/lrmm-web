@@ -35,3 +35,6 @@ root现场检查唯一操作权、网关/游戏停止后只将preflight-only替�
 专项使用合成数字/NULL帧和fake console；SQLite语法适配只验证筛选/词法语义，不声称MySQL或实服已测。没有读取凭据、实际配置、共享缓存或registry。`python3 -B -W error -m unittest discover -s tests/unit -p test_synthesis_core_spawns.py -v`首次10项0.171s全部通过，无skip；覆盖固定范围/metadata早停、完整六组及0/负值/NULL/禁用保留、缺失资源/区域、65/385哨兵、重复/无关行、严格词法SQL筛选、单console正常退出、未知退出/帧错误/最终漂移、offline/lease门禁和preflight零外部访问。实际导入闭包和全部源指纹、离线digest通过。SQL仅将原字段先投影为短文本别名，减少分片长度而不改变词法或范围判断；最终同专项10项0.183s全过。五条SQL字节数260/2632/10444/4706/260，未放宽任何transport上限；`git diff --check`通过。
 
 交付后停止；root验收集成后核完整补丁等价/实际集成记录与无独有未保存成果，先归档必要证据/var/可复现材料及bundle，再清本任务worktree和临时分支。保留活跃/待验/未集成果、用户分支、main和主集成；不改历史、不推送。本树没有独有var产物，不将查询工具准备当玩家合成功能已完成。
+
+## root实际验收
+dbce200→643aadc；冻结643aadccd3d5595331e3cf2d9151d96225fe68bd实际五SELECT正常退出，11mob/7zone/47源码及原数字行经tools/review_synthesis_core_spawns.py独核，见evidence/t657-synthesis-core-spawns-01.json及t657-root-verification-01.json。resource21唯一map023/layer1/rate20，mob_able1；其余伙伴在006/025/002/238/050/183，完整六组保留，0未使用引用对应无zone0不视为缺实际地图。root选择已有023路线与21，不扩006研究。SQLlease已释放，无游戏/资产改变。10专项0.123s通过；新默认643aadc的5389项+JS/缓存检查通过。真实出现、核心性别及合成仍待。
