@@ -6,11 +6,35 @@ from pathlib import Path
 import struct
 import sys
 import unittest
+from unittest.mock import patch
 BROWSER=Path(__file__).resolve().parents[1]/'browser'
 sys.path.insert(0,str(BROWSER))
 import test_fireball_live as driver
 
 class FireballLiveDriverTests(unittest.TestCase):
+    def test_exit_arrival_waits_for_authoritative_new_entry_without_resending(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        start={'epoch':1,'world':{'map':'111','player':{'hp':100}}}
+        arrived={'epoch':2,'world':{'map':'112','player':{'hp':100}}}
+        page=Mock();page.evaluate.return_value=None
+        x=SimpleNamespace(page=page,state=lambda:start,snapshot=Mock(),write=Mock())
+        def wait(predicate,timeout):
+            self.assertEqual(timeout,40)
+            self.assertFalse(predicate(start))
+            self.assertFalse(predicate(dict(arrived,epoch=1)))
+            self.assertTrue(predicate(arrived))
+            return arrived
+        x.wait=wait
+        with patch.object(driver,'complete',return_value=True):
+            self.assertEqual(driver.walk(x,[209,120],transition='112'),arrived)
+        x.write.assert_not_called();x.snapshot.assert_called_once_with('entered_112',arrived)
+        def timed_out(*args,**kwargs):raise AssertionError('Timed out; no resend')
+        x.wait=timed_out
+        with patch.object(driver,'complete',return_value=True),self.assertRaisesRegex(AssertionError,'Timed out'):
+            driver.walk(x,[209,120],transition='112')
+        x.write.assert_not_called()
+
     def state(self):
         return {'fireball_capability':dict(skill=8,level=5,target='monster',mp_cost=65,max_distance=8,cooldown_ms=3500),'latest':[dict(slot=0,cell=[10,10],target=[10,10],position_valid=True)],'world':{'player':{'stats':[0]*11+[130]},'skills':[dict(skill=8,level=5)],'entities':{'4:23':dict(key='4:23',kind=4,id=23,resource=1,entry_generation=7,status=0,hp=100,cell=[11,10])}}}
     def test_selects_only_current_stationary_in_range_monster(self):

@@ -1,0 +1,37 @@
+{
+  "source_commit": "7ce101309c24bf1d71605f5245aa9fa8b47a53b4",
+  "report_status_preserved": "failed",
+  "normal_close_verified": true,
+  "fireball_requests": 0,
+  "move_requests": 9,
+  "last_entry": 341,
+  "map": "111",
+  "last_authoritative_motion": {
+    "slot": 0,
+    "cell": [
+      207,
+      120
+    ],
+    "target": [
+      209,
+      120
+    ],
+    "deadline": 331280872,
+    "budget": 5,
+    "generation": 0,
+    "motion_revision": 9,
+    "position_valid": true,
+    "position_requires_resync": false,
+    "received_ms": 2167407993.068875,
+    "delay_ms": 0,
+    "request_id": 199,
+    "rtt_ms": 39.975542068481445
+  },
+  "terminal_epoch": 342,
+  "source_files_unchanged": true,
+  "files": {
+    "report.json": "c2d61dfe5024f5c149e26e184d6b7adc0d14eab0a1d7dc9123172a7826afd12d",
+    "packets.ndjson": "a05fe0d502fe8a36ebc2a3d3317c9b848abe96bba1516bdb4a1b3391fcc1c80e"
+  },
+  "finding": "Driver closes immediately after local arrival without waiting for server map handoff. No skill request. Final persisted cell must be read from next entry."
+}

@@ -38,13 +38,22 @@ PLAN=r'''goal=>{
 def walk(x,goal,*,transition=None,limit=32):
     p=x.page;start=x.state();epoch=start['epoch'];previous=None
     for number in range(limit):
-        s=x.state();require(complete(s) and s['world']['player']['hp']>0,'Movement session unavailable')
+        s=x.state()
+        if transition and s['epoch']!=epoch:
+            s=x.wait(lambda s:complete(s) and s['world']['map']==transition,timeout=40)
+            x.snapshot('entered_'+transition,s);return s
+        require(complete(s) and s['world']['player']['hp']>0,'Movement session unavailable')
         if transition and s['world']['map']==transition:return s
         require(s['epoch']==epoch and s['world']['map']==start['world']['map'],'Unexpected movement entry')
         p.wait_for_function('()=>{const w=worldPreview;return w.live.ready&&!w.live.pending.size&&[w.sim.player,...w.sim.pets].every(a=>!a.action&&!a.route.length)}',timeout=20000)
         plan=p.evaluate(PLAN,{'x':goal[0],'y':goal[1]})
         if plan is None:
-            require(transition is None,'Reached exit without server transition');return s
+            if transition:
+                # Browser motion completion is not the server's zone-handoff
+                # receipt. Wait once, without another movement command.
+                s=x.wait(lambda s:complete(s) and s['epoch']>epoch and s['world']['map']==transition,timeout=40)
+                x.snapshot('entered_'+transition,s)
+            return s
         require(plan['body']['epoch']==epoch and 1<=plan['steps']<=9 and plan['start']!=previous,'No bounded authoritative progress')
         previous=plan['start']
         x.write('/api/move',plan['body'],lambda:p.evaluate('cell=>worldPreview.command(cell)',plan['cell']))

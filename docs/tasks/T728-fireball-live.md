@@ -8,4 +8,4 @@ root唯一实服/API/Chrome/进程操作者，账号来自独立config.local.jso
 
 完成后只恢复不重发，要求新entry仅64/69；完整资产差异全部列明供root逐项审查，包括计时时效/反击成长。driver状态observed_*_requires_asset_review不是全验收passed；不忽略duration或未知变化。没有精确SQL/未决断线/全随机结果/Windows声明。结束须normalclose及root停止自身网关/SSH，保存当前角色和资产快照，释放lease。
 
-当前状态：准备完成，尚未真实操作；新网关启动前再次核五端口/源码/PID。
+actual01（7ce1013）已正常登录entry341、发9次普通移动，最后75为207,120→209,120，尚无B0/B1。driver在local plan为空后立即报错，0火球请求；正常退出offline342。原failed报告及raw逐字节归档evidence/t728-fireball-actual01，根核对t728-navigation-audit-01。不能把此失败计为技能拒绝或怪物行为。最小修补为出口到达后最多40秒等待新epoch/112 ready，不补发移动；4个driver纯专项通过。当前root原网关1385仍运行且offline；只变测试driver/文档，生产源文件均与7ce1013一致，重试前核其状态。
