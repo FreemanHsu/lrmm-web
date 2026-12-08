@@ -612,3 +612,7 @@ T656仅证实原合成技巧数组入图字段/索引和真实A3更新关系后�
 44 exact22B/count10为独立技巧前像，world.synthesis_techniques为按skill1..10的十u16列表，synthesis_techniques_complete表示当前entry完整取得；没有44时None/false，不从66填零。44先严格解析/核当前entry再计入原REQUIRED屏障，非认证捕获加入44。新44若执行pending则保留未决并恢复；若已有查询结果则失效旧候选，不能据新快照回填A3。phase切换标不完整，新66重置数组。
 执行候选必须当前完整44及C2 skill1..10、目标经验<=9999；全十槽与其他资产共同冻结，写guard重验。完整A3仅在宠物/金币/原顺序证据齐全且经验等min(old+成功2/失败1,9999)后确认。receipt增加synthesis_techniques_before、technique_growth_verified；只有验证过实际A3才增加synthesis_techniques_after。短税拒绝不改技巧；跨代或冲突恢复不补确认。原u16保留，不将异常值夹紧成9999或0。
 当前有效A3可独立投影对应skill的实际绝对经验，不能当任何旧请求ACK；陌生/非法index不造第0槽，技巧标不完整。公开SSE synthesis_techniques={values,complete}严格epoch过滤，网页正常查询结果显示当前该阶经验。此接线仍属离线验证，新的真实44/成功失败/恢复保存待实际登录与合成。
+
+### T655 root实际配置与执行开放
+冻结42eb3fa实际六SELECT，只有type2/720条；四现宠关联九条唯一方向配方，main/sub mixnum门槛均0、18相关物种forbid均0。实际根审报告evidence/t655-root-verification-01.json，配置原报告SHA02d6329768adf573803f15553d9d8c076fd5e6d1943e225bb9e1d55424f2ca68。gateway/pet_synthesis_recipes.py只静态承载这九配方及原baselevel，未支持的组合返回None，不猜其他711条或运行时配置。
+Standalone provider已启用该subset、capabilities execute=true/read_only=false；真实C2/完整新44/双源/级别/性别/装备/费用与全资产门禁仍必需，开放能力不等于已有有效材料或实服成功。级别收费仅tax100，查询零率仍可显示但不可执行。其他配方、材料和特殊时间类型保留完整范围，不能以subset冒充全覆盖。

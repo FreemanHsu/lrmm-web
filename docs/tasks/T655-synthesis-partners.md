@@ -43,3 +43,7 @@ root现场检查后仅将preflight-only替换为execute-fixed-queries。help/dig
 最终`python3 -B -W error -m unittest discover -s tests/unit -p 'test_synthesis_*.py' -v`：26项0.661s全部通过、无skip。`tools/review_synthesis_configuration.py`离线复验两个原成功报告和35个冻结源通过；`git diff --check`通过。生成mode计数318B、伙伴配方1777B、关联配置3163B，未放宽原transport限制。额外拒绝用例覆盖外部报告篡改和冻结Git源字节不符。未运行整默认套件，未重新现场验证旧metadata/candidates。
 
 交付后停止。本树无独有var产物；root里程碑验收集成后核完整补丁等价/实际集成记录，先归档必要证据与bundle，再清本任务树和临时分支。保留活跃/未验任务、用户分支、main和主集成，不改历史或推送。
+
+## root实际执行与限定验收
+8bd0fcb→42eb3fa，root26专项0.631s通过。冻结42eb3fa单console/六SELECT正常退出：mode2计720条，九当前方向配方，18相关数字配置；全部四现资源与旧证据相等。40源/原数字帧/查询与selected解析根审见evidence/t655-root-verification-01.json；工具review_synthesis_configuration.py --partners可复验。无游戏/经济/存档操作，lease released、角色仍offline270。
+root已按实际唯一type2、零mixnum门槛、forbid0配置接九配方provider及公开执行能力；每次仍需当前有效C2/44及完整资产。90合成相关unit、36UI/play-shell通过。不代表已取得异性伙伴、真实A0或全部720配方支持。下一动作只查已匹配伙伴的自然刷怪配置，优先已有地图和实际路线。

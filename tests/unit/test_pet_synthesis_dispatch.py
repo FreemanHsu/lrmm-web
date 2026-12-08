@@ -64,7 +64,8 @@ class SynthesisDispatchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((b.world['player'], b.world['inventory'], b.world['pets']), before)
         self.assertEqual(sent[-2:], [bytes.fromhex('9b0701'), bytes.fromhex('c10700015050')])
         self.assertFalse(any(p[0] == 0xa0 for p in sent))
-        self.assertEqual(b.state()['pet_synthesis_capabilities']['28']['read_only'], True)
+        self.assertFalse(b.state()['pet_synthesis_capabilities']['28']['read_only'])
+        self.assertTrue(b.state()['pet_synthesis_capabilities']['28']['execute'])
         self.assertEqual(b.events[-1]['type'], 'pet_synthesis_service')
 
     async def test_close_pending_consumes_late_reply_without_reopening(self):

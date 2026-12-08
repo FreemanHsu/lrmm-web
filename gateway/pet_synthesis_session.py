@@ -15,9 +15,9 @@ from pet_view import PetView
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
 
 
-def pet_synthesis_capabilities():
+def pet_synthesis_capabilities(*, execution=False):
     return {str(resource): dict(map=row['map'], name=row['name'], open=True, query=True,
-                               read_only=True) for resource, row in POLICY.items()}
+                               read_only=not execution, **({'execute': True} if execution else {})) for resource, row in POLICY.items()}
 
 
 class PetSynthesisSession:
