@@ -617,6 +617,23 @@ class DriverTests(unittest.TestCase):
             self.assertIn('#owner-attack',selectors);self.assertIn('#pets-attack',selectors)
             self.assertLessEqual(r.report['fights'][0]['deadline_monotonic']-r.report['fights'][0]['started_monotonic'],20)
 
+    def test_actual_dead_target_settles_before_pet_health_threshold(self):
+        actual=d.read(ROOT/'docs/evidence/t618-pet-leaf-actual02/report.json')
+        original=d.digest(actual);before=actual['fights'][0]['before']
+        after=next(x['state'] for x in actual['steps'] if x['step']=='stopped_1')
+        self.assertLessEqual(after['world']['pets']['0:0']['hp'],after['world']['pets']['0:0']['max_hp']/2)
+        with tempfile.TemporaryDirectory() as out:
+            r=run(out);r.reference=reference(before);r.report['events']=deepcopy(actual['events'])
+            r.page=Mock();r.inspect=Mock(side_effect=lambda value:value);r.state=Mock(side_effect=[before,after])
+            r.panel=Mock();r.snapshot=Mock();r.shot=Mock();r.stop=Mock();r.click=Mock()
+            r.page.locator.side_effect=lambda name:Mock(is_checked=Mock(return_value=name=='#pets-attack'))
+            r.fight(actual['fights'][0]['target'])
+            self.assertTrue(r.report['fights'][0]['kill_verified'])
+            self.assertEqual(r.report['fights'][0]['reason'],'observed_kill')
+            r.click.assert_called_once_with('#battle-attack',d.ATTACK,before);r.stop.assert_called_once()
+        self.assertEqual(d.digest(actual),original)
+        self.assertFalse(actual['fights'][0]['kill_verified'])
+
     def test_production_lifecycle_growth_and_recall_replays_full_projection(self):
         from pet_lifecycle import PetLifecycle
         s=state();life=PetLifecycle(501);sequence=0

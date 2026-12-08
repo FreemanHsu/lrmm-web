@@ -295,7 +295,7 @@ def assets(reference,s,*,stage=False,cross_entry=False):
 
 
 def leaf_reference(report,terminal,proof,*,report_sha,terminal_sha,source_commit):
-    require(report.get('tool') in ('T613','T618') and report.get('status')=='passed'
+    require(report.get('tool') in ('T613','T618','T625') and report.get('status')=='passed'
         and report.get('actual_game_server') is True and report.get('real_browser') is True
         and report.get('synthetic_events') is False and report.get('source_commit')==source_commit
         and re.fullmatch('[0-9a-f]{40}',source_commit or '')

@@ -252,7 +252,9 @@ class ReturnSubmitTests(unittest.TestCase):
             with self.assertRaises(AssertionError):d.npc(bad,near=True)
 
     def test_pet_collection_tool_binding(self):
-        r,t,p,kw=bundle();r['tool']='T618';d.leaf_reference(r,t,p,**kw)
+        r,t,p,kw=bundle()
+        for tool in ('T618','T625'):
+            r['tool']=tool;d.leaf_reference(r,t,p,**kw)
         r['tool']='unknown'
         with self.assertRaises(AssertionError):d.leaf_reference(r,t,p,**kw)
 

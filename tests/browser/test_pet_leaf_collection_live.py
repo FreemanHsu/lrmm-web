@@ -678,7 +678,6 @@ class Run(q.Run):
             after=self.inspect(self.state());rows=[e for e in q.current_events(after,self.report['events']) if e['id']>s['last_event_id']]
             if any(e['type']=='growth_notice_unsupported' for e in rows):reason='unsupported_pet_growth_requires_root_review';break
             active=after['world']['pets'].get('0:0')
-            if not q.healthy(after) or not active or active['hp']<=active['max_hp']/2 or active.get('variant')==1:reason='owner_or_pet_health_stop';break
             try:now=q.target(after,self.enemy['entity']['key'],rows,self.enemy,alive=False)
             except AssertionError:reason='target_identity_or_generation_changed';break
             if now['entity']['hp']>last_hp:reason='target_hp_increased_unknown';break
@@ -689,6 +688,8 @@ class Run(q.Run):
                     initial_gold=s['world']['player']['gold'],initial_sp=s['world']['skill_points'])
                 row['own_hits']=hits;row['settlement_batch']=batch;row['kill_verified']=bool(batch and batch['complete'])
                 reason='observed_kill' if row['kill_verified'] else 'death_without_pet_damage';break
+            # A completed target is settled before deciding whether further combat is safe.
+            if not q.healthy(after) or not active or active['hp']<=active['max_hp']/2 or active.get('variant')==1:reason='owner_or_pet_health_stop';break
             self.page.wait_for_timeout(100)
         row.update(after=deepcopy(after),reason=reason);self.stop();self.enemy=None;self.shot('pet-combat')
         if reason!='observed_kill':raise q.Partial(reason)
