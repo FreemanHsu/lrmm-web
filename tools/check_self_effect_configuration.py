@@ -11,7 +11,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'gateway'))
 from skill_family_profiles import original_profile, classify_configuration
-from check_inventory_save import load_credentials, run_console
+from check_inventory_save import load_credentials
+from owned_console_query import run_fixed_query
 
 DATA = ('skill_index','level','consumedMp','maxTargetDistance','targetRange','requireSP','continuityTime','coolTime')
 PROP = ('skillIndex','targetRangeClass','positiveEffect','effectIndex','effectingStat')
@@ -52,20 +53,20 @@ def main():
     p.add_argument('--setup-doc', required=True, type=Path); p.add_argument('--output', required=True, type=Path)
     args = p.parse_args(); out = args.output.resolve()
     if not out.is_relative_to(ROOT/'var') or out.exists(): p.error('Fresh output in repository var required')
-    paths = ('tools/check_self_effect_configuration.py','tools/check_inventory_save.py','gateway/skill_family_profiles.py')
+    paths = ('tools/check_self_effect_configuration.py','tools/check_inventory_save.py','tools/owned_console_query.py','tools/check_starter_reward_save.py','gateway/skill_family_profiles.py')
     hashes = {n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest() for n in paths}
-    result = run_console({**load_credentials(args.setup_doc),'query':QUERY,'logout_existing':True})
+    result = run_fixed_query(load_credentials(args.setup_doc), QUERY, allowed_queries=(QUERY,))
     # Always preserve the fixed nonsecret numeric result, even if comparison fails.
-    report = dict(read_only=True, actual_game_server=False, query=QUERY, rows=result['tabular_rows'],
+    report = dict(read_only=True, actual_game_server=False, query=QUERY, rows=result.get('tabular_rows',[]),
         observed_at_utc=datetime.now(timezone.utc).isoformat(), source_sha256=hashes,
         commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
-        console_logged_out=result['console_logged_out'], limitations=['Configuration SELECT only, not server memory or actual skill use'])
+        console_logged_out=result['console_logged_out'], console_diagnostic=result.get('diagnostic'), limitations=['Configuration SELECT only, not server memory or actual skill use'])
     try:
-        report['comparisons'] = compare(result['tabular_rows']); report['matches'] = all(r['matches'] for r in report['comparisons'])
+        report['comparisons'] = compare(result.get('tabular_rows',[])); report['matches'] = all(r['matches'] for r in report['comparisons'])
     except ValueError as e: report.update(matches=False, comparison_error=str(e))
     assert hashes == {n:hashlib.sha256((ROOT/n).read_bytes()).hexdigest() for n in paths}
     out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
-    print(json.dumps({'matches':report['matches'],'rows':len(result['tabular_rows']),'console_logged_out':report['console_logged_out']}))
+    print(json.dumps({'matches':report['matches'],'rows':len(result.get('tabular_rows',[])),'console_logged_out':report['console_logged_out']}))
 
 
 if __name__ == '__main__': main()
