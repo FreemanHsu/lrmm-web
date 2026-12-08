@@ -9,19 +9,22 @@ const positive=x=>int(x,Number.MAX_SAFE_INTEGER)&&x>0;
 const npcKey=x=>typeof x==='string'&&/^5:(?:[0-9]|[1-5][0-9]|6[0-3])$/.test(x);
 const row=x=>exact(x,['skill','level','allocated_sp'])&&int(x.skill,31)&&x.skill>0&&int(x.level,9)&&int(x.allocated_sp);
 const skills=x=>Array.isArray(x)&&x.length<=31&&x.every(row)&&new Set(x.map(r=>r.skill)).size===x.length;
-const before=x=>exact(x,['gold','skill_points','skills'])&&int(x.gold,4294967295)&&int(x.skill_points)&&skills(x.skills)&&!x.skills.some(r=>r.skill===1);
+const learningNames=Object.freeze({1:'回避术',2:'强击术',3:'反击术',7:'遮蔽术'});
+const supported=skill=>Number.isInteger(skill)&&Object.hasOwn(learningNames,skill);
+const skillName=skill=>root.SkillCatalog?.entries?.[skill]?.name||learningNames[skill]||'技能 '+skill;
+const before=(x,skill)=>exact(x,['gold','skill_points','skills'])&&int(x.gold,4294967295)&&int(x.skill_points)&&skills(x.skills)&&!x.skills.some(r=>r.skill===skill);
 const cost=x=>exact(x,['gold','skill_points'])&&int(x.gold,4294967295)&&int(x.skill_points);
-const candidate=x=>exact(x,['epoch','npc_key','expected_resource','revision','skill','expected','cost'])&&positive(x.epoch)&&npcKey(x.npc_key)&&x.expected_resource===267&&positive(x.revision)&&x.skill===1&&before(x.expected)&&cost(x.cost)&&x.expected.gold>=x.cost.gold&&x.expected.skill_points>=x.cost.skill_points;
+const candidate=x=>exact(x,['epoch','npc_key','expected_resource','revision','skill','expected','cost'])&&positive(x.epoch)&&npcKey(x.npc_key)&&x.expected_resource===267&&positive(x.revision)&&supported(x.skill)&&before(x.expected,x.skill)&&cost(x.cost)&&x.expected.gold>=x.cost.gold&&x.expected.skill_points>=x.cost.skill_points;
 const choice=d=>object(d)&&Array.isArray(d.options)&&d.options.every(object)&&d.options.filter(o=>o.id===201).length===1;
 const labels={pending:'已提交，等待服务器确认；发送后不能撤销。',confirmed:'服务器已确认学习。',conflict:'学习结果存在差异，请同步当前连接；不会自动重发。',unconfirmed:'学习结果未确认，请同步当前连接；不会自动重发。'};
 const unsettled=op=>op&&['pending','conflict','unconfirmed'].includes(op.status);
 function operation(op){
  const keys=['kind','request_id','skill','expected','status','observed','epoch','npc_key','revision'];
  if(object(op)&&Object.hasOwn(op,'prior_session'))keys.push('prior_session');
- if(!exact(op,keys)||op.kind!=='learn_skill'||typeof op.request_id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)||op.skill!==1||!before(op.expected)||!positive(op.epoch)||!npcKey(op.npc_key)||!positive(op.revision)||typeof op.status!=='string'||!Object.hasOwn(labels,op.status)||Object.hasOwn(op,'prior_session')&&typeof op.prior_session!=='boolean')return false;
+ if(!exact(op,keys)||op.kind!=='learn_skill'||typeof op.request_id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)||!supported(op.skill)||!before(op.expected,op.skill)||!positive(op.epoch)||!npcKey(op.npc_key)||!positive(op.revision)||typeof op.status!=='string'||!Object.hasOwn(labels,op.status)||Object.hasOwn(op,'prior_session')&&typeof op.prior_session!=='boolean')return false;
  const o=op.observed;
  if(o!==null&&(!exact(o,['gold','skill_points','skill'])||o.gold!==null&&!int(o.gold,4294967295)||o.skill_points!==null&&!int(o.skill_points)||o.skill!==null&&!row(o.skill)))return false;
- return op.status!=='confirmed'||o!==null&&int(o.gold,op.expected.gold)&&int(o.skill_points,op.expected.skill_points)&&o.skill?.skill===1&&o.skill.level===0&&o.skill.allocated_sp===op.expected.skill_points-o.skill_points;
+ return op.status!=='confirmed'||o!==null&&int(o.gold,op.expected.gold)&&int(o.skill_points,op.expected.skill_points)&&o.skill?.skill===op.skill&&o.skill.level===0&&o.skill.allocated_sp===op.expected.skill_points-o.skill_points;
 }
 class SkillLearningUI {
  constructor(view){
@@ -131,7 +134,7 @@ class SkillLearningUI {
   this.paint();
  }
  operationText(){
-  const describe=op=>op.status==='confirmed'?`服务器已确认学会回避术，等级 ${op.observed.skill.level}。金币 ${op.expected.gold} → ${op.observed.gold} GP，技能点 ${op.expected.skill_points} → ${op.observed.skill_points} SP。可打开技能面板继续分配技能点。`:labels[op.status];
+  const describe=op=>op.status==='confirmed'?`服务器已确认学会${skillName(op.skill)}，等级 ${op.observed.skill.level}。金币 ${op.expected.gold} → ${op.observed.gold} GP，技能点 ${op.expected.skill_points} → ${op.observed.skill_points} SP。可打开技能面板继续分配技能点。`:labels[op.status];
   if(this.operation)return describe(this.operation);
   if(this.request)return '学习已提交，等待服务器结果；收起窗口不会撤销操作。';
   return this.previousOperation?'上次学习记录：'+describe(this.previousOperation):'';
@@ -139,7 +142,7 @@ class SkillLearningUI {
  paint(){
   if(this.draft&&!this.draftValid()){this.draft=null;this.note='菜单、角色状态或连接已变化，请重新选择学习。'}
   const c=this.draft?.candidate,gate=this.gate();this.$('preview').hidden=!c;
-  this.$('details').textContent=c?`学习回避术。费用 ${c.cost.gold} GP、${c.cost.skill_points} SP。金币 ${c.expected.gold} → ${c.expected.gold-c.cost.gold} GP，技能点 ${c.expected.skill_points} → ${c.expected.skill_points-c.cost.skill_points} SP。学习后为 0 级，需在技能面板分配技能点提升等级。以上为预览，实际结果以服务器为准。`:'';
+  this.$('details').textContent=c?`学习${skillName(c.skill)}。费用 ${c.cost.gold} GP、${c.cost.skill_points} SP。金币 ${c.expected.gold} → ${c.expected.gold-c.cost.gold} GP，技能点 ${c.expected.skill_points} → ${c.expected.skill_points-c.cost.skill_points} SP。学习后为 0 级，需在技能面板分配技能点提升等级。以上为预览，实际结果以服务器为准。`:'';
   this.$('confirm').disabled=!c||!!gate;this.$('cancel').disabled=!c;
   this.$('status').textContent=[this.operationText(),this.note,gate].filter(Boolean).join(' ');
  }

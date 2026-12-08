@@ -5,7 +5,7 @@ class Element{constructor(){this.textContent='';this.hidden=false;this.disabled=
 const candidate=()=>({epoch:3,npc_key:'5:7',expected_resource:267,revision:6,skill:1,expected:{gold:12000,skill_points:5,skills:[{skill:6,level:0,allocated_sp:0}]},cost:{gold:3000,skill_points:0}});
 const dialog=()=>({npc:7,resource:267,revision:6,options:[{id:201,text:'是'},{id:202,text:'否'}]});
 const state=()=>({epoch:3,last_event_id:5,ready:true,metrics:[{server_tick:0,received_ms:0,rtt_ms:0}],latest:[],world:{map:'057',player:{entity_id:22,gold:12000},skills_snapshot_complete:true,skills:copy(candidate().expected.skills),skill_points:5,entities:{'5:7':{key:'5:7',kind:5,id:7,resource:267}}},npc_session:{dialog:dialog()},skill_learning:{candidate:candidate(),operation:null}});
-const receipt=(body,status='pending',fee={gold:3000,skill_points:0})=>{const {expected_resource,...rest}=copy(body);return {kind:'learn_skill',...rest,status,observed:status==='pending'?null:{gold:body.expected.gold-fee.gold,skill_points:body.expected.skill_points-fee.skill_points,skill:{skill:1,level:0,allocated_sp:fee.skill_points}}}};
+const receipt=(body,status='pending',fee={gold:3000,skill_points:0})=>{const {expected_resource,...rest}=copy(body);return {kind:'learn_skill',...rest,status,observed:status==='pending'?null:{gold:body.expected.gold-fee.gold,skill_points:body.expected.skill_points-fee.skill_points,skill:{skill:body.skill,level:0,allocated_sp:fee.skill_points}}}};
 function setup(s=state()){
  const nodes=new Map(['preview','details','confirm','cancel','status'].map(k=>['skill-learning-'+k,new Element])),calls=[];let count=0,eventId=5,refreshes=0,shared='';
  const context=vm.createContext({window:{},document:{getElementById:id=>{assert.ok(nodes.has(id),'semantic ID '+id);return nodes.get(id)}},crypto:{randomUUID:()=>'learn-'+(++count)},performance,clearTimeout});
@@ -23,6 +23,27 @@ test('normal menu opens detached cost preview; zero-SP cost and cancellation do 
  assert.match(x.node('details').textContent,/回避术.*3000 GP、0 SP.*12000 → 9000 GP.*5 → 5 SP.*0 级/);
  assert.deepEqual(copy(x.ui.world),before);x.ui.cancel();await x.ui.confirm();assert.equal(x.calls.length,0);assert.equal(x.node('preview').hidden,true);assert.equal(x.ui.busy,false);
 });
+test('reviewed family can learn another skill while evasion is already owned',async()=>{
+ for(const [skill,name,gold] of [[2,'强击术',5000],[3,'反击术',4000],[7,'遮蔽术',4000]]){
+  const s=state(),c=s.skill_learning.candidate;c.skill=skill;c.cost.gold=gold;
+  c.expected.skills.push({skill:1,level:2,allocated_sp:8});s.world.skills=copy(c.expected.skills);
+  const x=setup(s);assert.equal(x.preview(),true);assert.ok(x.node('details').textContent.includes(name));
+  x.ui.cancel();assert.equal(x.calls.length,0);assert.equal(x.preview(),true);
+  const p=x.ui.confirm(),r=x.calls[0];assert.equal(r.body.skill,skill);
+  const wrong=receipt(r.body,'confirmed',c.cost);wrong.observed.skill.skill=1;
+  x.event(wrong);assert.equal(x.ui.operation,null);assert.equal(x.ui.busy,true);
+  x.event(receipt(r.body,'confirmed',c.cost));r.resolve({});await p;
+  assert.equal(x.ui.busy,false);assert.ok(x.node('status').textContent.includes('学会'+name));
+  assert.equal(x.calls.length,1);
+ }
+});
+test('family rejects the selected already-owned skill and an unsupported skill',async()=>{
+ for(const skill of [2,3,7,4]){
+  const s=state(),c=s.skill_learning.candidate;c.skill=skill;
+  if(skill!==4){c.expected.skills.push({skill,level:0,allocated_sp:0});s.world.skills=copy(c.expected.skills)}
+  const x=setup(s);assert.equal(x.preview(),false);await x.ui.confirm();assert.equal(x.calls.length,0);
+ }
+});
 test('confirm exact cost-free body once; pending cannot be cancelled or duplicated',async()=>{
  const x=setup(),before=copy(x.ui.world);x.preview();const p=x.ui.confirm(),r=x.calls[0];await x.ui.confirm();x.ui.cancel();assert.equal(x.preview(),false);await x.ui.confirm();
  const {cost,...intent}=candidate();assert.deepEqual(r.body,{...intent,request_id:'learn-1'});assert.equal(r.path,'/api/skills/learn');assert.equal(x.calls.length,1);
@@ -39,7 +60,7 @@ test('shared gate fails closed and busy is independent without recursion',async(
  for(const gate of [null,undefined,false,'正在移动']){x.view.skillLearningGate=()=>gate;await x.ui.confirm();assert.equal(x.calls.length,0)}
 });
 test('candidate shape, numeric bounds, complete skills and actual NPC identity fail closed',async()=>{
- const edits=[s=>s.skill_learning.candidate.extra=1,s=>s.skill_learning.candidate.expected.extra=1,s=>s.skill_learning.candidate.cost.extra=1,s=>s.skill_learning.candidate.epoch=2,s=>s.skill_learning.candidate.revision=true,s=>s.skill_learning.candidate.npc_key=['5:7'],s=>s.skill_learning.candidate.npc_key='5:64',s=>s.skill_learning.candidate.expected_resource=383,s=>s.skill_learning.candidate.skill=2,s=>s.skill_learning.candidate.cost.gold=12001,s=>s.skill_learning.candidate.cost.skill_points=6,s=>s.skill_learning.candidate.cost.gold=-1,s=>s.skill_learning.candidate.cost.skill_points=true,s=>s.skill_learning.candidate.expected.gold=4294967296,s=>s.skill_learning.candidate.expected.skill_points='5',s=>s.skill_learning.candidate.expected.skills.push({skill:1,level:0,allocated_sp:0}),s=>s.skill_learning.candidate.expected.skills.push(copy(s.skill_learning.candidate.expected.skills[0])),s=>s.skill_learning.candidate.expected.skills[0].allocated_sp=65536,s=>s.world.skills_snapshot_complete=false,s=>s.world.player.entity_id=true,s=>s.world.entities={},s=>s.world.entities['5:7'].resource=268,s=>s.world.entities['5:7'].kind=3,s=>s.world.entities['5:7'].id=8,s=>s.npc_session.dialog.options=[null,{id:201}],s=>s.npc_session.dialog.options.push({id:201}),s=>s.npc_session.dialog.options=[],s=>s.npc_session.dialog.revision=7];
+ const edits=[s=>s.skill_learning.candidate.extra=1,s=>s.skill_learning.candidate.expected.extra=1,s=>s.skill_learning.candidate.cost.extra=1,s=>s.skill_learning.candidate.epoch=2,s=>s.skill_learning.candidate.revision=true,s=>s.skill_learning.candidate.npc_key=['5:7'],s=>s.skill_learning.candidate.npc_key='5:64',s=>s.skill_learning.candidate.expected_resource=383,s=>s.skill_learning.candidate.skill=4,s=>s.skill_learning.candidate.cost.gold=12001,s=>s.skill_learning.candidate.cost.skill_points=6,s=>s.skill_learning.candidate.cost.gold=-1,s=>s.skill_learning.candidate.cost.skill_points=true,s=>s.skill_learning.candidate.expected.gold=4294967296,s=>s.skill_learning.candidate.expected.skill_points='5',s=>s.skill_learning.candidate.expected.skills.push({skill:1,level:0,allocated_sp:0}),s=>s.skill_learning.candidate.expected.skills.push(copy(s.skill_learning.candidate.expected.skills[0])),s=>s.skill_learning.candidate.expected.skills[0].allocated_sp=65536,s=>s.world.skills_snapshot_complete=false,s=>s.world.player.entity_id=true,s=>s.world.entities={},s=>s.world.entities['5:7'].resource=268,s=>s.world.entities['5:7'].kind=3,s=>s.world.entities['5:7'].id=8,s=>s.npc_session.dialog.options=[null,{id:201}],s=>s.npc_session.dialog.options.push({id:201}),s=>s.npc_session.dialog.options=[],s=>s.npc_session.dialog.revision=7];
  for(const edit of edits){const s=state();edit(s);const x=setup(s);assert.equal(x.preview(),false);await x.ui.confirm();assert.equal(x.calls.length,0)}
 });
 test('all same-epoch before-image changes and context changes invalidate confirmation',async()=>{

@@ -34,7 +34,7 @@ slot2 **1707120702** / type0 / serial7716523971272904706；057/[114,93]，Lv15�
 
 T699实际01：7POST全200，零移动/NPC/购买；新RX技能记录45/46原样，47/4A每行无初始化保证末4B、99末2B清零且显式redactions，98私有identity不记录。当前7个driver专项、5共享、4脱敏capture及2公共API专项通过。root独立复解工具tools/verify_self_effect_evidence.py通过，已目视正常I确认/升级反馈与当前地图。仍未声称SQL存档、未决切断或Windows全视觉。
 
-T694/T695/T696/T699均已停止、核精确binary补丁等价及增量bundle，有限验收后清理工作树/临时分支/附件。T695独有62文件整体归档var/milestone-archives/t695/delivery；其它无独有成果，T699只丢弃可再生__pycache__。证明见各t69*-milestone-cleanup.json。此前T684/T682/T683/T686/T687/T690/T692等按原证清理，无需重做。保留main、主集成和当前T700/T701活跃树。
+T694/T695/T696/T699均已停止、核精确binary补丁等价及增量bundle，有限验收后清理工作树/临时分支/附件。T695独有62文件整体归档var/milestone-archives/t695/delivery；其它无独有成果，T699只丢弃可再生__pycache__。证明见各t69*-milestone-cleanup.json。此前T684/T682/T683/T686/T687/T690/T692等按原证清理，无需重做。保留main、主集成和当前T700/T701/T702活跃树。
 
 ## 新增功能覆盖队列
 
@@ -56,4 +56,6 @@ T673自然伙伴driver仅离线通过，不能按旧HP0前像运行；T691/T699�
 - T700：/Users/jun/.codex/worktrees/t700/lrmm-web，codex/t700-skill-learning-family。仅新增skill_learning_family纯模块/原证工具/专项/任务记录；公共session/UI/provider需root协调后再改。
 - T701：/Users/jun/.codex/worktrees/t701/lrmm-web，codex/t701-effect-presentation-family。self-evasion-presentation及对应JS专项、必要映射/资源工具；仅自己的var构建。index/world-player与生产缓存归root。
 
-两agent均离线，无SQL/浏览器/网络/实服权限，提交后停工，由root验收再清理。完整目标仍active、不编造整体完成率。
+三个agent均离线，无SQL/浏览器/网络/实服权限，提交后停工，由root验收再清理。完整目标仍active、不编造整体完成率。
+
+T702增量分派（共同bd72849）：/Users/jun/.codex/worktrees/t702/lrmm-web，codex/t702-learning-session-family，仅skill_learning_session/专项/任务。内部可信paths hook默认旧skill1；root后续绑定已核原profile。T703当前四技能学习GP/SP/前置group固定SELECT已完成并正常退出，root UI21组通过，尚待T700原证和T702会话集成再开放。当前无游戏/SQL会话。
