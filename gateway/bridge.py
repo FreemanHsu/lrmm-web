@@ -18,7 +18,10 @@ class Bridge:
   self.serial+=1;e={'id':self.serial,'type':kind,'bridge_ms':now(),**data};self.events.append(e);self.events=self.events[-2000:]
   # Private chat stays in the bounded live stream, never permanent diagnostics.
   if kind!='chat_state':
-   with self.log.open('a')as f:f.write(json.dumps(e,separators=(',',':'))+'\n')
+   logged=e
+   if kind=='snapshot' and isinstance(e.get('state'),dict):
+    logged={**e,'state':{k:v for k,v in e['state'].items() if k!='chat'}}
+   with self.log.open('a')as f:f.write(json.dumps(logged,separators=(',',':'))+'\n')
   for q in list(self.listeners):
    if q.full():
     # End a lagging stream so EventSource reconnects and fetches a fresh snapshot.

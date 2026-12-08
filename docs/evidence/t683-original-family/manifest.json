@@ -1,0 +1,33 @@
+{
+  "task": "T683",
+  "base": "6a50e29",
+  "private_artifacts": [
+    {
+      "path": "var/t683/legacy-hp-session-tests.log",
+      "bytes": 109,
+      "sha256": "df0757a5f7b523127cfd6707b0fb54f7dbf22a1b06f9e8411684c952b419d46e"
+    },
+    {
+      "path": "var/t683/ordinary-consumables-source.json",
+      "bytes": 72506,
+      "sha256": "85d21452d91ac3ce6113a7f72e991fcc9ceb2c191eec9284bb7240593fe536d2"
+    },
+    {
+      "path": "var/t683/profile-and-legacy-tests.log",
+      "bytes": 119,
+      "sha256": "6f8afb37792466e8ea62b9b94ea2bd420e28c32503b2e97f4cc286ae8b7b186a"
+    },
+    {
+      "path": "var/t683/profile-source-comparison.json",
+      "bytes": 197,
+      "sha256": "da47a8267984271ce9c2c38d7ec8ba608b06da81c6049c4dcc69f4a1059e3008"
+    },
+    {
+      "path": "var/t683/stat-intent-tests.log",
+      "bytes": 112,
+      "sha256": "46c74e95e49409273cff5b0d474bb3f780e57977a4af5da2071b99cd4731838f"
+    }
+  ],
+  "live_operations": 0,
+  "archive_before_worktree_cleanup": true
+}

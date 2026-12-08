@@ -59,3 +59,5 @@ T684正常小地图已接，root Chrome159离线合成入口/移动/不同图切
 T686私聊session与T687正常私聊UI在a149648独立树并行；root独占公共接线与普通HP/MP使用扩展。T683当前配置核对root独占既有private console：仅两个固定配置SELECT，无账号/存档SQL，无游戏连接；结束条件正常console logout，lease在var/t683-current-config-01/lease.json。
 
 T683两固定SELECT现已完成：十项全部匹配、console正常退出、lease released，无游戏会话与资产变化。T684树/分支/附件已安全清理，证据t684-milestone-cleanup。T686/T687已交付停工并集成3114db4/fd6d2e3，root完成私聊与普通HP/MP入口，T688进行公共接线回归/正常Chrome验收；真实双账号与新MP消费仍欠，下一步按可玩闭环收束。
+
+T689独立复核发现snapshot.state.chat永久日志旁路，root将补过滤，未发真实消息。T688 Chrome159正常私聊/MP按钮/旧HTTP及小地图合成路径通过，实际零网络API；完整默认b5ece4b仍运行，生产未再改动。下一有限T690在b5ece4b独立树调查同一十项药品购买生成22字段，root持有查询/启用权；复用商人90历史实际3705目录，目标购买→使用→恢复闭环，不按每编号另起任务。第二账号答复仍待。

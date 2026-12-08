@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--panels', action='store_true', help='Add synthetic chat and ordinary MP item UI checks')
     parser.add_argument('--minimap', action='store_true', help='Add explicitly synthetic minimap lifecycle checks')
     args = parser.parse_args()
     out = (args.output or ROOT / 'var/t334-play-shell-offline').resolve()
@@ -31,12 +32,13 @@ def main():
     out.mkdir(parents=True, exist_ok=not bool(args.output))
     sources = ['web/index.html', 'web/world-player.js', 'web/play-shell.js',
                'web/play-shell.css', 'web/minimap-ui.js', 'web/minimap-ui.css',
-               'web/live-connection.js', 'web/navigation.js', 'tests/browser/test_skills_browser.py',
+               'web/live-connection.js', 'web/navigation.js', 'web/chat-ui.js', 'web/chat-ui.css',
+               'web/gameplay-ui.js', 'gateway/stat_item_session.py', 'gateway/consumable_profiles.py', 'tests/browser/test_skills_browser.py',
                'tests/fixtures/transition-entry-fixture.json', 'tests/fixtures/gameplay-fixture.json',
                'tests/fixtures/entry-packets.json', 'tests/browser/test_play_shell_offline.py']
     source_hashes = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest()
                      for p in sources if (ROOT / p).is_file()}
-    report = dict(status='running', actual_game_server=False, synthetic_events=args.minimap,
+    report = dict(status='running', actual_game_server=False, synthetic_events=args.minimap or args.panels,
                   commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
                   source_sha256=source_hashes, checks=[], errors=[], forbidden=[])
 
@@ -124,7 +126,7 @@ def main():
                 assert not page.locator('#' + controlled).is_visible()
                 assert button.get_attribute('aria-expanded') == 'false'
 
-            if args.minimap:
+            if args.minimap or args.panels:
                 from test_skills_browser import snapshot
                 seed = snapshot()
                 seed['world']['player']['name'] = 'OFFLINE MINIMAP'
@@ -165,6 +167,64 @@ def main():
                 page.locator('[data-panel-close="minimap-panel"]').click()
                 page.keyboard.press('m')
                 assert not page.locator('#minimap-panel').is_visible()
+                if args.panels:
+                    from stat_item_session import capabilities
+                    seed['epoch'] += 1
+                    seed['world']['consumable_capabilities'] = capabilities()
+                    seed['world']['inventory']['pocket'] = {'18': dict(slot=18,item=3705,count=3,option=0,option_level=0,duration=0,synergy=0,synergy_level=0)}
+                    seed['world']['player']['stats'][11] = 0
+                    seed['world']['player']['stats'][13] = 100
+                    seed['chat'] = dict(epoch=seed['epoch'],active=True,messages=[],request_count=0,request_limit=256,message_limit=128)
+                    page.evaluate(await_sync, seed)
+                    page.evaluate("""()=>{window.panelSyntheticPosts=[];const l=worldPreview.live;
+                      window.panelOriginalPost=l.post.bind(l);window.panelChat={epoch:l.epoch,active:true,messages:[],request_count:0,request_limit:256,message_limit:128};
+                      const emit=e=>l.event({id:l.lastId+1,epoch:l.epoch,...e});
+                      l.post=async(path,body)=>{panelSyntheticPosts.push({path,body:structuredClone(body),synthetic:true});
+                        if(path==='/api/chat/whisper'){
+                          const message={id:1,epoch:l.epoch,channel:'whisper',direction:'outgoing',request_id:body.request_id,recipient:body.recipient,text:body.text,status:'sent_unconfirmed'};
+                          panelChat.messages=[message];panelChat.request_count=1;
+                          await emit({type:'chat_state',chat:structuredClone(panelChat)});return {message,chat:structuredClone(panelChat)};
+                        }
+                        if(path==='/api/inventory/use-stat'){
+                          const operation={kind:'use_stat',stat:'mp',request_id:body.request_id,source_slot:18,item:structuredClone(body.expected),status:'pending'};
+                          await emit({type:'inventory_operation',operation});
+                          await emit({type:'vitals',actor_kind:3,index:11,value:100});
+                          await emit({type:'inventory_delta',slot:18,item:{...body.expected,count:2},before:body.expected});
+                          await emit({type:'inventory_operation',operation:{...operation,status:'confirmed'}});return {...operation,status:'confirmed'};
+                        }
+                        throw Error('Unexpected synthetic panel command '+path);
+                      };
+                    }""")
+                    page.locator('[data-panel-target="chat-panel"]').click()
+                    page.locator('#chat-recipient').fill('OwnedTwo')
+                    page.locator('#chat-text').fill('hello <b>literal</b>')
+                    page.locator('#chat-text').press('i')
+                    assert not page.locator('#skills-panel').is_visible()
+                    page.locator('#chat-send').click()
+                    page.wait_for_function("panelSyntheticPosts.length===1 && !chatUI.busy")
+                    assert '未确认送达' in page.locator('#chat-messages').inner_text()
+                    assert page.locator('#chat-messages b').count() == 0
+                    page.evaluate("""async()=>{const l=worldPreview.live;panelChat.messages.push({id:2,epoch:l.epoch,channel:'whisper',direction:'incoming',status:'received',sender:'OwnedTwo',text:'reply <img src=x>'});await l.event({id:l.lastId+1,epoch:l.epoch,type:'chat_state',chat:structuredClone(panelChat)})}""")
+                    assert '收到私聊' in page.locator('#chat-messages').inner_text()
+                    assert page.locator('#chat-messages img').count() == 0
+                    page.locator('#chat-text').fill('unsent')
+                    page.locator('#chat-clear').click()
+                    assert page.evaluate('panelSyntheticPosts.length') == 1
+                    page.locator('#chat-panel').screenshot(path=str(out / 'chat.png'))
+                    page.locator('[data-panel-close="chat-panel"]').click()
+                    page.locator('[data-panel-target="bag-panel"]').click()
+                    page.locator('#bag-grid [data-slot="18"]').click()
+                    assert not page.locator('#inventory-use-hp').is_disabled()
+                    page.locator('#inventory-use-hp').click()
+                    page.wait_for_function("panelSyntheticPosts.length===2 && !gameplay.busy")
+                    assert page.evaluate("worldPreview.liveWorld.inventory.pocket['18'].count") == 2
+                    assert page.evaluate("worldPreview.liveWorld.player.stats[11]") == 100
+                    assert 'MP已同步' in page.locator('#inventory-status').inner_text()
+                    page.locator('#bag-panel').screenshot(path=str(out / 'mp-item.png'))
+                    page.locator('[data-panel-close="bag-panel"]').click()
+                    report['synthetic_panel_posts'] = page.evaluate('panelSyntheticPosts')
+                    page.evaluate("()=>{worldPreview.live.post=panelOriginalPost}")
+                    report['checks'].append('Synthetic normal panels: private send/no delivery ACK, incoming literal text/IME shortcut isolation/clear zero POST; MP source button/server-event quantity+stat projection; two mocked POSTs, zero network API')
                 page.evaluate("window.dispatchEvent(new Event('pagehide'))")
                 assert page.locator('#minimap-position').inner_text() == '坐标：待同步'
                 report['checks'].append('Synthetic minimap: normal button, accepted movement, disconnect clear, fresh snapshot, map switch, pagehide clear; M unchanged; zero API')

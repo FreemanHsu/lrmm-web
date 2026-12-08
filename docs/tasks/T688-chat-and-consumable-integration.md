@@ -18,3 +18,8 @@ T683纯profile6+通用意图13、root真实dispatcher合成7、原HPsession10、
 
 ## 后续验收
 主agent先审公共接线与默认回归，再用既有离线Chrome脚本验证正常面板；代表MP从正常NPC/已有普通资产取得，做一次实际85/BD与恢复保存核对，复用旧3704证据不逐ID重复。第二自有账号到位后两个独立runtime/端口，真实可见移动离开+私聊；少账号只阻塞该项。原外观尾、中文和其他社交继续保留矩阵，不以本次面板代替完整支持。
+
+## root Chrome与首轮默认结果
+Chrome159.0.8154.58通过正常私聊按钮/字面HTML收发显示/无送达推断/输入快捷键隔离/清草稿零请求，正常MP物品按钮沿合成事件显示减量及属性同步；两个明确mock POST、零实际网络API。主agent已目视chat与MP背包截图。复用test_play_shell_offline --panels，证据t688-panels-offline；首轮恢复mock函数时Playwright自动调用返回的函数导致被拦截/API未出网，修成无返回箭头后通过，failed01原样保留。
+
+冻结b5ece4b默认第一轮5607 Python/222.355s，仅一个失败：聊天失效事件排在原宠物收据失效前，违反既有先封存资产操作的事件顺序约定。root将聊天invalidate移到现有资产invalidate之后、entry_generation变化之前，保留原测试全部断言，原10项pet_summon_review通过。首轮未执行后续JS，不能写全默认通过。T689发现包裹snapshot正文日志旁路，root永久日志副本移除state.chat，内存/SSE和源对象不变；新privacy专项通过。普通物品界面底部旧3704文案同步为HP/MP。修复后重新运行默认。

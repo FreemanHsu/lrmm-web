@@ -227,11 +227,11 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
   return parsed
  def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
  def set_phase(self,phase,**data):
-  if phase!='online':self.invalidate_chat_context()
   if phase!='online':self.invalidate_map_collision();self.invalidate_starter_reward('disconnected')
   if phase!='online':self.invalidate_starter_snapshot_context()
   if phase!='online':self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_pet_synthesis_execution();self.invalidate_quest_context();self.invalidate_storage_phase()
   if phase!='selecting':self.invalidate_character_selection()
+  if phase!='online':self.invalidate_chat_context()
   self.phase=phase
   if phase!='online':
    self.entry_generation+=1

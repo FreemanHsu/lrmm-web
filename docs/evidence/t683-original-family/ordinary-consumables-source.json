@@ -1,0 +1,2622 @@
+{
+  "scope": "hash-pinned client type2 catalog, zero-delay ordinary single HP/MP effect",
+  "read_only": true,
+  "synthetic_only": true,
+  "live_operations": 0,
+  "source_sha256": {
+    "client": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
+    "server": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+    "client_asm": "baf6da4632682219be218b9c93bc0eec3509d4d57eb50c6ababb8c4647518f0e",
+    "server_asm": "dbe1821a4583aade4e683a6f4bb54a0e67f5abb2d42d6472a5305c8b7d524dea",
+    "s_item.frm": "33e625c187bc0cdd9537e185167d1ab72190500f4d0c1c1ef7cdd7fa2b89e06b",
+    "s_item.MYD": "73b384eb90c1704b747d7a8d2f3e155f5d43a29cf3f274a0121b43930cd9d348",
+    "s_ItemEffectiveData.frm": "b589cb91ece3ed815371042e4896f8c9fd97691fbe13e007dc7b7046757310ed",
+    "s_ItemEffectiveData.MYD": "8346dd0a0ccc05160bcb0092ec24ca567a6c8f7be819f460bbbe61534981b11a",
+    "item.sct": "57e56750964343f71968dc6ad648c1bef306490dbfcc686a1aaea0ce9896d323"
+  },
+  "scanned_type2": 517,
+  "accepted": [
+    {
+      "item": 3704,
+      "client_name": "HP补充药水",
+      "server_name": "HP补充药水",
+      "configuration": {
+        "idx": 3704,
+        "type": 2,
+        "maxCnt": 999,
+        "require_level": 0,
+        "require_type": 0,
+        "require_value": 0,
+        "equip_type": 0,
+        "duration_type": 0,
+        "restrict_type": 262
+      },
+      "effect": [
+        1,
+        10,
+        65535
+      ],
+      "client_delay_ms": 0,
+      "item_offset": 202643,
+      "effect_offset": 62417,
+      "item_row_hex": "04333730340a4850b2b9b3e4d2a9cbae05313030303001300130013203393939013001300130013001300130013001300130013001300131013001300130013001300130023130013001300130013001300130053332373637013001300130013001300130013001300130013001300130013001300332363201300130",
+      "effect_row_hex": "043337303408ceefc6b7c3fbd7d6013102313005363535333504d4ddcede",
+      "current_server_verified_here": false
+    },
+    {
+      "item": 3705,
+      "client_name": "MP补充药水",
+      "server_name": "MP补充药水",
+      "configuration": {
+        "idx": 3705,
+        "type": 2,
+        "maxCnt": 999,
+        "require_level": 0,
+        "require_type": 0,
+        "require_value": 0,
+        "equip_type": 0,
+        "duration_type": 0,
+        "restrict_type": 262
+      },
+      "effect": [
+        1,
+        11,
+        65535
+      ],
+      "client_delay_ms": 0,
+      "item_offset": 202779,
+      "effect_offset": 62453,
+      "item_row_hex": "04333730350a4d50b2b9b3e4d2a9cbae05313030303001300130013203393939013001300130013001300130013001300130013001300131013001300130013001300130023131013001300130013001300130053332373637013001300130013001300130013001300130013001300130013001300332363201300130",
+      "effect_row_hex": "043337303508ceefc6b7c3fbd7d6013102313105363535333504d4ddcede",
+      "current_server_verified_here": false
+    },
+    {
+      "item": 8101,
+      "client_name": "保养品箱子",
+      "server_name": "保养品箱子",
+      "configuration": {
+        "idx": 8101,
+        "type": 2,
+        "maxCnt": 999,
+        "require_level": 0,
+        "require_type": 0,
+        "require_value": 0,
+        "equip_type": 0,
+        "duration_type": 0,
+        "restrict_type": 262
+      },
+      "effect": [
+        1,
+        10,
+        350
+      ],
+      "client_delay_ms": 0,
+      "item_offset": 418791,
+      "effect_offset": 182964,
+      "item_row_hex": "04383130310ab1a3d1f8c6b7cfe4d7d304323030300130013001320339393901300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300332363201300130",
+      "effect_row_hex": "043831303108ceefc6b7c3fbd7d601310231300333353004d4ddcede",
+      "current_server_verified_here": false
+    },
+    {
+      "item": 8127,
+      "client_name": "棒棒糖",
+      "server_name": "棒棒糖",
+      "configuration": {
+        "idx": 8127,
+        "type": 2,
+        "maxCnt": 999,
+        "require_level": 0,
+        "require_type": 0,
+        "require_value": 0,
+        "equip_type": 0,
+        "duration_type": 0,
+        "restrict_type": 1
+      },
+      "effect": [
+        1,
+        10,
+        600
+      ],
+      "client_delay_ms": 0,
+      "item_offset": 422170,
+      "effect_offset": 183412,
+      "item_row_hex": "043831323706b0f4b0f4ccc70130013001300132033939390130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013101300130",
+      "effect_row_hex": "043831323708ceefc6b7c3fbd7d601310231300336303004d4ddcede",
+      "current_server_verified_here": false
+    },
+    {
+      "item": 8143,
+      "client_name": "生命一般药水",
+      "server_name": "生命一般药水",
+      "configuration": {
+        "idx": 8143,
+        "type": 2,
+        "maxCnt": 999,
+        "require_level": 0,
+        "require_type": 0,
+        "require_value": 0,
+        "equip_type": 0,
+        "duration_type": 0,
+        "restrict_type": 0
+      },
+      "effect": [
+        1,
+        10,
+        1000
+      ],
+      "client_delay_ms": 0,
+      "item_offset": 424115,
+      "effect_offset": 183669,
+      "item_row_hex": "04383134330cc9fac3fcd2bbb0e3d2a9cbae0130013001300132033939390130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130",
+      "effect_row_hex": "043831343308ceefc6b7c3fbd7d60131023130043130303004d4ddcede",
+      "current_server_verified_here": false
+    },
+    {
+      "item": 8144,
+      "client_name": "精神魔法药水",
+      "server_name": "精神魔法药水",
+      "configuration": {
+        "idx": 8144,
+        "type": 2,
+        "maxCnt": 999,
+        "require_level": 0,
+        "require_type": 0,
+        "require_value": 0,
+        "equip_type": 0,
+        "duration_type": 0,
+        "restrict_type": 0
+      },
+      "effect": [
+        1,
+        11,
+        1000
+      ],
+      "client_delay_ms": 0,
+      "item_offset": 424243,
+      "effect_offset": 183705,
+      "item_row_hex": "04383134340cbeabc9f1c4a7b7a8d2a9cbae0130013001300132033939390130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130",
+      "effect_row_hex": "043831343408ceefc6b7c3fbd7d60131023131043130303004d4ddcede",
+      "current_server_verified_here": false
+    },
+    {
+      "item": 8205,
+      "client_name": "巧克力",
+      "server_name": "巧克力",
+      "configuration": {
+        "idx": 8205,
+        "type": 2,
+        "maxCnt": 999,
+        "require_level": 0,
+        "require_type": 0,
+        "require_value": 0,
+        "equip_type": 0,
+        "duration_type": 0,
+        "restrict_type": 1
+      },
+      "effect": [
+        1,
+        10,
+        600
+      ],
+      "client_delay_ms": 0,
+      "item_offset": 431754,
+      "effect_offset": 188604,
+      "item_row_hex": "043832303506c7c9bfcbc1a60130013001300132033939390130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013001300130013101300130",
+      "effect_row_hex": "043832303508ceefc6b7c3fbd7d601310231300336303004d4ddcede",
+      "current_server_verified_here": false
+    },
+    {
+      "item": 8344,
+      "client_name": "HP补充药水",
+      "server_name": "HP补充药水",
+      "configuration": {
+        "idx": 8344,
+        "type": 2,
+        "maxCnt": 999,
+        "require_level": 0,
+        "require_type": 0,
+        "require_value": 0,
+        "equip_type": 0,
+        "duration_type": 0,
+        "restrict_type": 14
+      },
+      "effect": [
+        1,
+        10,
+        50000
+      ],
+      "client_delay_ms": 0,
+      "item_offset": 450702,
+      "effect_offset": 200373,
+      "item_row_hex": "04383334340a4850b2b9b3e4d2a9cbae03323030013001300132033939390130013001300130013001300130013001300130013001310130013001300130013001300231300130013001300130013001300533323736370130013001300130013001300130013001300130013001300130013002313401300130",
+      "effect_row_hex": "043833343408ceefc6b7c3fbd7d6013102313005353030303004d4ddcede",
+      "current_server_verified_here": false
+    },
+    {
+      "item": 8345,
+      "client_name": "MP补充药水",
+      "server_name": "MP补充药水",
+      "configuration": {
+        "idx": 8345,
+        "type": 2,
+        "maxCnt": 999,
+        "require_level": 0,
+        "require_type": 0,
+        "require_value": 0,
+        "equip_type": 0,
+        "duration_type": 0,
+        "restrict_type": 14
+      },
+      "effect": [
+        1,
+        11,
+        50000
+      ],
+      "client_delay_ms": 0,
+      "item_offset": 450835,
+      "effect_offset": 200409,
+      "item_row_hex": "04383334350a4d50b2b9b3e4d2a9cbae0432303030013001300132033939390130013001300130013001300130013001300130013001310130013001300130013001300231310130013001300130013001300533323736370130013001300130013001300130013001300130013001300130013002313401300130",
+      "effect_row_hex": "043833343508ceefc6b7c3fbd7d6013102313105353030303004d4ddcede",
+      "current_server_verified_here": false
+    },
+    {
+      "item": 9391,
+      "client_name": "猎人mm高级药水",
+      "server_name": "猎人高级药水",
+      "configuration": {
+        "idx": 9391,
+        "type": 2,
+        "maxCnt": 999,
+        "require_level": 0,
+        "require_type": 0,
+        "require_value": 0,
+        "equip_type": 0,
+        "duration_type": 0,
+        "restrict_type": 10
+      },
+      "effect": [
+        1,
+        10,
+        5000
+      ],
+      "client_delay_ms": 0,
+      "item_offset": 596639,
+      "effect_offset": 260525,
+      "item_row_hex": "04393339310cc1d4c8cbb8dfbcb6d2a9cbae05323030303001300130013203393939013001300130013001300130013001300130013001300137013001300130013001300130023230013001300130013001300130033132350130013001300130013001300130013001300130013001300130013002313001300130",
+      "effect_row_hex": "04393339310eb5f6d3e3b5bab8dfbcb6d2a9cbae0131023130043530303004d4ddcede",
+      "current_server_verified_here": false
+    }
+  ],
+  "excluded": [
+    {
+      "item": 77,
+      "reason": "different_requirements_or_lifetime"
+    },
+    {
+      "item": 79,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 99,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 164,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 165,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 166,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 167,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 168,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 169,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 186,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 187,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 188,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 299,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 300,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 301,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 302,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 303,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 304,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 305,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 306,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 307,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 308,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 309,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 310,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 390,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 391,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 392,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 393,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 396,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 397,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 398,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 399,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 400,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 401,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 402,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 403,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 404,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 405,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 406,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 407,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 408,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 409,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 410,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 411,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 412,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 413,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 414,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 415,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 416,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 418,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 431,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 432,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 433,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 465,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 466,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 467,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 468,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 469,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 470,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 471,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 472,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 473,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 474,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 475,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 476,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 624,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 625,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 626,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 627,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 628,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 629,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 630,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 631,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 632,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 633,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 634,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 635,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 636,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 637,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 638,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 639,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 640,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 641,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 642,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 643,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 644,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 645,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 646,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 647,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 648,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 649,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 650,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 651,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 652,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 653,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 654,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 655,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 656,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 657,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 658,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 659,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 660,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 661,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 662,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 663,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 664,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 665,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 666,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 667,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 668,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 669,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 670,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 671,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 672,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 673,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 674,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 675,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 676,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 677,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 678,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 679,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 680,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 681,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 682,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 683,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 684,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 685,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 686,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 687,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 688,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 689,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 690,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 691,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 692,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 693,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 694,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 695,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 696,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 697,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 698,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 699,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 700,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 701,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 702,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 703,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 704,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 705,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 706,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 707,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 708,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 709,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 710,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 711,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 712,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 713,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 714,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 715,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 716,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 717,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 718,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 719,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 720,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 721,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 722,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 723,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 724,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 725,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 726,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 727,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 728,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 729,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 730,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 731,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 732,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 733,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 734,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 735,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 736,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 737,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 738,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 739,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 740,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 741,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 742,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 743,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 744,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 745,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 746,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 747,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 748,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 749,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 750,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 751,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 752,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 753,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 754,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 755,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 756,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 757,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 758,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 759,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 760,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 761,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 762,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 763,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 764,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 765,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 766,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 767,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 768,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 769,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 770,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 771,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 772,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 773,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 774,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 775,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 776,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 777,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 778,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 779,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 780,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 781,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 782,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 783,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 784,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 785,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 786,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 787,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 788,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 789,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 790,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 791,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 806,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 807,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 808,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 809,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 810,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 811,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 812,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 813,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 814,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 815,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 816,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 817,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 818,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 819,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 820,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 821,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 822,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 823,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 824,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 825,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 826,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 827,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 828,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 829,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 830,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 831,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 832,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 833,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 834,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 835,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 836,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 837,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 838,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 839,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 840,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 841,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 842,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 843,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 844,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 845,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 846,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 847,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 848,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 849,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 850,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 851,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 852,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 853,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 854,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 855,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 856,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 857,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 858,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 859,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 860,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 861,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 896,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 904,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 944,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 945,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 946,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 947,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 948,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 949,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 950,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 951,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 952,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 953,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 954,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 955,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 956,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 957,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 958,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 959,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 960,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 961,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 962,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 963,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 964,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 965,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 966,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 967,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 968,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 969,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 970,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 971,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 972,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 973,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 974,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 975,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 976,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 977,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 978,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 979,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 980,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 981,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 982,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 983,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 984,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 985,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 986,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 987,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 988,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 989,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 990,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 991,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 992,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 993,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 994,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 995,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 996,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 997,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 998,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 999,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 1000,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 1001,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 1002,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 1003,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 1004,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 1005,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 1006,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 1007,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 1191,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 1192,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 1196,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 1211,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 1262,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 1306,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 1331,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 1599,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 3201,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3202,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3400,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 3401,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 3402,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3403,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3404,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3405,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3406,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3407,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3408,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3409,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3410,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3411,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3412,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3413,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3414,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3415,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3416,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3417,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3418,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3419,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3420,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 3421,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4204,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4218,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 4221,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4226,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 4237,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4239,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4240,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4248,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4249,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4250,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4260,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4261,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4265,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 4272,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 4273,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 4311,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4312,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4321,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4322,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4323,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4325,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4326,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4327,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4329,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4330,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 4336,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 4337,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 4338,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 4339,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 4366,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 4367,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 4368,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 4369,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 4370,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 4371,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 4372,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 4373,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 4374,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 4375,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 4376,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 4377,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 4378,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 4379,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 4380,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 4381,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 4400,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 5900,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 5901,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 5902,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 5903,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 8009,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 8102,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8113,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8116,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 8117,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 8185,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8186,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8227,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 8228,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 8229,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8254,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 8255,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 8338,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 8339,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 8492,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8496,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 8497,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 8509,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8510,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8511,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8512,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8585,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 8593,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 8617,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 8618,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 8619,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 8620,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 8659,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 8660,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 8661,
+      "reason": "nonzero_original_client_delay"
+    },
+    {
+      "item": 8678,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8679,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8752,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 8756,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 8765,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 8766,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 8769,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 8770,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 8835,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8836,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8866,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8867,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8869,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8870,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8871,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8925,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8926,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8927,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8928,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8929,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8930,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8931,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8932,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8933,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8934,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8935,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8939,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 8940,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 9373,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 9398,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 9399,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 9419,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 9420,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 9422,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 9423,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 9480,
+      "reason": "not_exactly_one_item_and_one_effect_excerpt"
+    },
+    {
+      "item": 9487,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 9488,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 9489,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    },
+    {
+      "item": 9490,
+      "reason": "not_single_positive_hp_or_mp_effect"
+    }
+  ],
+  "server_machine": {
+    "080bd6a3-080bd721": {
+      "sha256": "b13bf2ebfc0f9cc068c8858b4529c776f8eb578ca93c1d4135f6efcabefba472",
+      "hex": "660fb640386639422272828b8560eeffff807839010f84070200008b450880b8b8000000020f8762ffffff0fb68039d8010084c00f85d9010000a1cc562408894c2408c744240480f67408890424e88a2d01008b8d60eeffffc744240407000000890c2466898566eeffffe81d6cfaff84c00f85c40100008b9560eeffff"
+    },
+    "080bd77f-080bd79f": {
+      "sha256": "9d5f1e240c143788860fb0eeddb656a56af7cba5ba6653f80dd084349e00c469",
+      "hex": "0fb6828200000083e8033c010f86690400008b9560eeffff0fb642313c020f84"
+    },
+    "080bdfe6-080be055": {
+      "sha256": "410f77559203adce8d12215da4aea1bb2e449151619f8e3e5502d7f414853b7e",
+      "hex": "807a39030f8440f6ffffc744240404000000891424e83063faff8b550880bad7ae0100010f94c238c20f851bf6ffff8b8d60eeffff8d855cffffffc744240806000000890424894c2404e89b74faff8b550883ec0480ba39d80100030f84be05000080bd68ffffff000f84bd050000"
+    },
+    "080be619-080be64b": {
+      "sha256": "ec46062d98eeacbd0658352a998486b802bd24a4bf318d5ee70d477e67c96b9e",
+      "hex": "8b9554eeffff8b4d088d04928d34c50000000001f16981c08a0100b8000000898d50eeffff80b8bccf3c08010f8581020000"
+    },
+    "080be8cc-080be92f": {
+      "sha256": "fb71494cb3bc9c50aa88e2c6531bfa5a126763623d932e2a50c8efb4b61eaef7",
+      "hex": "8b8d60eeffff8d9d6cffffffc744240805000000891c24894c2404e8e46bfaff83ec048d855cffffff895c2404890424e89fb9fdff0fb68578ffffff888568ffffff8b856cffffff85c07408890424e808ddf8ff0fb68568ffffff84c00f84bc000000"
+    },
+    "080be9eb-080beaa0": {
+      "sha256": "ff1dd691d805749b914b9ba350c5acd5963a6cb94bd29ac73fc273cd5aa1d5e2",
+      "hex": "8b9560eeffff8d9d7cffffffc744240801000000891c2489542404e8c56afaff83ec048d8d5cffffff895c2404890c24e880b8fdff0fb64588888568ffffff8b857cffffff85c07408890424e8ecdbf8ff80bd68ffffff00745831db8d049d000000008b4d0803855cffffff0fb6100fb7545152895424040fb74002890424e8811afdff0fb7c0894424088b855cffffff0fb60498894424048b4508890424e891dcfdff0fb68568ffffff83c30139d87faa31ffc6"
+    },
+    "0809c720-0809c829": {
+      "sha256": "a4ee7ffc2fdf2027711904bdd5d06f2c3249444f57f0c8a1d819ae69423fabf9",
+      "hex": "5589e583ec28895df40fb65d0c8b45088975f80fb77510897dfc80fb0a8945f00f84ba00000080fb0b0fb7fe0f848e0000008b45f00fb6db6689745852c70424c0092508e827000300c7442404bd000000c70424c0092508e853000300c744240403000000c70424c0092508e83f000300895c2404c70424c0092508e82f000300897c2404c70424c0092508e8af0c03008b55f0c7450cc00925088b5df48b75f88b7dfc8b82d0ae01000fb7400289450889ec5de9e77f04008db426000000008b55f00fb7426c6639c60f8662ffffff0fb7f889c6e958ffffff8db6000000000fb7406a6639c6760289c60fb7fe0fb7c0897c2408894424048b45f0890424e84cf2ffffe929ffffff"
+    },
+    "080904f0-0809050b": {
+      "sha256": "bd10f458fdc3372aae5f87655a1b4ce0f2390b8ea21d94e162070cff2e0fe479",
+      "hex": "55b8ffff000089e58b550c03550881faffff00007f030fb7c25dc3"
+    },
+    "080bda78-080bdaf0": {
+      "sha256": "4e4b05303bd7227c7fa129fb6aa16bd9f788ec2ba0688775db93546ae9f70661",
+      "hex": "8b8d54eeffff8d04898d1cc5000000008b45088d34036986c08a0100b800000080b8bccf3c08020f848bfbffff8b9560eeffff0fb6828200000083e8033c010f861a0700008b8d54eeffffbb010000008b55088d04896984c2c08a0100b80000006683b8b2cf3c0800740d80bd69eeffff000f84d8000000"
+    },
+    "080bdbd0-080bdbf5": {
+      "sha256": "4107feca9a78f9650d78bc077e532467ec02a4d71924484ec44a928f71da78bb",
+      "hex": "8b8554eeffff8b5508c744240c00000000c74424080100000089442404891424e84b96feff"
+    }
+  },
+  "server_assembly": [
+    " 80904f0:      \tpush\tebp",
+    " 80904f1:      \tmov\teax, 0xffff",
+    " 80904f6:      \tmov\tebp, esp",
+    " 80904f8:      \tmov\tedx, dword ptr [ebp + 0xc]",
+    " 80904fb:      \tadd\tedx, dword ptr [ebp + 0x8]",
+    " 80904fe:      \tcmp\tedx, 0xffff",
+    " 8090504:      \tjg\t0x8090509 <LimitWord(int, int)+0x19>",
+    " 8090506:      \tmovzx\teax, dx",
+    " 8090509:      \tpop\tebp",
+    " 809050a:      \tret",
+    " 809c720:      \tpush\tebp",
+    " 809c721:      \tmov\tebp, esp",
+    " 809c723:      \tsub\tesp, 0x28",
+    " 809c726:      \tmov\tdword ptr [ebp - 0xc], ebx",
+    " 809c729:      \tmovzx\tebx, byte ptr [ebp + 0xc]",
+    " 809c72d:      \tmov\teax, dword ptr [ebp + 0x8]",
+    " 809c730:      \tmov\tdword ptr [ebp - 0x8], esi",
+    " 809c733:      \tmovzx\tesi, word ptr [ebp + 0x10]",
+    " 809c737:      \tmov\tdword ptr [ebp - 0x4], edi",
+    " 809c73a:      \tcmp\tbl, 0xa",
+    " 809c73d:      \tmov\tdword ptr [ebp - 0x10], eax",
+    " 809c740:      \tje\t0x809c800 <XHERO::SetAsyncSTS(unsigned char, unsigned short)+0xe0>",
+    " 809c746:      \tcmp\tbl, 0xb",
+    " 809c749:      \tmovzx\tedi, si",
+    " 809c74c:      \tje\t0x809c7e0 <XHERO::SetAsyncSTS(unsigned char, unsigned short)+0xc0>",
+    " 809c752:      \tmov\teax, dword ptr [ebp - 0x10]",
+    " 809c755:      \tmovzx\tebx, bl",
+    " 809c758:      \tmov\tword ptr [eax + 2*ebx + 0x52], si",
+    " 809c75d:      \tmov\tdword ptr [esp], 0x82509c0",
+    " 809c764:      \tcall\t0x80cc790 <XPACKET::Clean()>",
+    " 809c769:      \tmov\tdword ptr [esp + 0x4], 0xbd",
+    " 809c771:      \tmov\tdword ptr [esp], 0x82509c0",
+    " 809c778:      \tcall\t0x80cc7d0 <XPACKET::AddByte(unsigned char)>",
+    " 809c77d:      \tmov\tdword ptr [esp + 0x4], 0x3",
+    " 809c785:      \tmov\tdword ptr [esp], 0x82509c0",
+    " 809c78c:      \tcall\t0x80cc7d0 <XPACKET::AddByte(unsigned char)>",
+    " 809c791:      \tmov\tdword ptr [esp + 0x4], ebx",
+    " 809c795:      \tmov\tdword ptr [esp], 0x82509c0",
+    " 809c79c:      \tcall\t0x80cc7d0 <XPACKET::AddByte(unsigned char)>",
+    " 809c7a1:      \tmov\tdword ptr [esp + 0x4], edi",
+    " 809c7a5:      \tmov\tdword ptr [esp], 0x82509c0",
+    " 809c7ac:      \tcall\t0x80cd460 <XPACKET::AddWord(unsigned short)>",
+    " 809c7b1:      \tmov\tedx, dword ptr [ebp - 0x10]",
+    " 809c7b4:      \tmov\tdword ptr [ebp + 0xc], 0x82509c0",
+    " 809c7bb:      \tmov\tebx, dword ptr [ebp - 0xc]",
+    " 809c7be:      \tmov\tesi, dword ptr [ebp - 0x8]",
+    " 809c7c1:      \tmov\tedi, dword ptr [ebp - 0x4]",
+    " 809c7c4:      \tmov\teax, dword ptr [edx + 0x1aed0]",
+    " 809c7ca:      \tmovzx\teax, word ptr [eax + 0x2]",
+    " 809c7ce:      \tmov\tdword ptr [ebp + 0x8], eax",
+    " 809c7d1:      \tmov\tesp, ebp",
+    " 809c7d3:      \tpop\tebp",
+    " 809c7d4:      \tjmp\t0x80e47c0 <AddTo_ZC_SendQ(unsigned short, XPACKET*)>",
+    " 809c7d9:      \tlea\tesi, [esi + eiz]",
+    " 809c7e0:      \tmov\tedx, dword ptr [ebp - 0x10]",
+    " 809c7e3:      \tmovzx\teax, word ptr [edx + 0x6c]",
+    " 809c7e7:      \tcmp\tsi, ax",
+    " 809c7ea:      \tjbe\t0x809c752 <XHERO::SetAsyncSTS(unsigned char, unsigned short)+0x32>",
+    " 809c7f0:      \tmovzx\tedi, ax",
+    " 809c7f3:      \tmov\tesi, eax",
+    " 809c7f5:      \tjmp\t0x809c752 <XHERO::SetAsyncSTS(unsigned char, unsigned short)+0x32>",
+    " 809c7fa:      \tlea\tesi, [esi]",
+    " 809c800:      \tmovzx\teax, word ptr [eax + 0x6a]",
+    " 809c804:      \tcmp\tsi, ax",
+    " 809c807:      \tjbe\t0x809c80b <XHERO::SetAsyncSTS(unsigned char, unsigned short)+0xeb>",
+    " 809c809:      \tmov\tesi, eax",
+    " 809c80b:      \tmovzx\tedi, si",
+    " 809c80e:      \tmovzx\teax, ax",
+    " 809c811:      \tmov\tdword ptr [esp + 0x8], edi",
+    " 809c815:      \tmov\tdword ptr [esp + 0x4], eax",
+    " 809c819:      \tmov\teax, dword ptr [ebp - 0x10]",
+    " 809c81c:      \tmov\tdword ptr [esp], eax",
+    " 809c81f:      \tcall\t0x809ba70 <XHERO::SendPartyHP(unsigned short, unsigned short)>",
+    " 809c824:      \tjmp\t0x809c752 <XHERO::SetAsyncSTS(unsigned char, unsigned short)+0x32>",
+    " 80bd6a3:      \tmovzx\tax, byte ptr [eax + 0x38]",
+    " 80bd6a8:      \tcmp\tword ptr [edx + 0x22], ax",
+    " 80bd6ac:      \tjb\t0x80bd630 <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0x60>",
+    " 80bd6ae:      \tmov\teax, dword ptr [ebp - 0x11a0]",
+    " 80bd6b4:      \tcmp\tbyte ptr [eax + 0x39], 0x1",
+    " 80bd6b8:      \tje\t0x80bd8c5 <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0x2f5>",
+    " 80bd6be:      \tmov\teax, dword ptr [ebp + 0x8]",
+    " 80bd6c1:      \tcmp\tbyte ptr [eax + 0xb8], 0x2",
+    " 80bd6c8:      \tja\t0x80bd630 <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0x60>",
+    " 80bd6ce:      \tmovzx\teax, byte ptr [eax + 0x1d839]",
+    " 80bd6d5:      \ttest\tal, al",
+    " 80bd6d7:      \tjne\t0x80bd8b6 <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0x2e6>",
+    " 80bd6dd:      \tmov\teax, dword ptr [0x82456cc]",
+    " 80bd6e2:      \tmov\tdword ptr [esp + 0x8], ecx",
+    " 80bd6e6:      \tmov\tdword ptr [esp + 0x4], 0x874f680",
+    " 80bd6ee:      \tmov\tdword ptr [esp], eax",
+    " 80bd6f1:      \tcall\t0x80d0480 <CRootZoneMgr::GetGuild(S_ZONE_DATA*, unsigned short)>",
+    " 80bd6f6:      \tmov\tecx, dword ptr [ebp - 0x11a0]",
+    " 80bd6fc:      \tmov\tdword ptr [esp + 0x4], 0x7",
+    " 80bd704:      \tmov\tdword ptr [esp], ecx",
+    " 80bd707:      \tmov\tword ptr [ebp - 0x119a], ax",
+    " 80bd70e:      \tcall\t0x8064330 <S_ITEM_DATA::IsRestrict(RESTRICT)>",
+    " 80bd713:      \ttest\tal, al",
+    " 80bd715:      \tjne\t0x80bd8df <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0x30f>",
+    " 80bd71b:      \tmov\tedx, dword ptr [ebp - 0x11a0]",
+    " 80bd77f:      \tmovzx\teax, byte ptr [edx + 0x82]",
+    " 80bd786:      \tsub\teax, 0x3",
+    " 80bd789:      \tcmp\tal, 0x1",
+    " 80bd78b:      \tjbe\t0x80bdbfa <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0x62a>",
+    " 80bd791:      \tmov\tedx, dword ptr [ebp - 0x11a0]",
+    " 80bd797:      \tmovzx\teax, byte ptr [edx + 0x31]",
+    " 80bd79b:      \tcmp\tal, 0x2",
+    " 80bd79d:      \tje\t0x80bd908 <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0x338>",
+    " 80bda78:      \tmov\tecx, dword ptr [ebp - 0x11ac]",
+    " 80bda7e:      \tlea\teax, [ecx + 4*ecx]",
+    " 80bda81:      \tlea\tebx, [8*eax]",
+    " 80bda88:      \tmov\teax, dword ptr [ebp + 0x8]",
+    " 80bda8b:      \tlea\tesi, [ebx + eax]",
+    " 80bda8e:      \timul\teax, dword ptr [esi + 0x18ac0], 0xb8",
+    " 80bda98:      \tcmp\tbyte ptr [eax + 0x83ccfbc], 0x2",
+    " 80bda9f:      \tje\t0x80bd630 <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0x60>",
+    " 80bdaa5:      \tmov\tedx, dword ptr [ebp - 0x11a0]",
+    " 80bdaab:      \tmovzx\teax, byte ptr [edx + 0x82]",
+    " 80bdab2:      \tsub\teax, 0x3",
+    " 80bdab5:      \tcmp\tal, 0x1",
+    " 80bdab7:      \tjbe\t0x80be1d7 <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0xc07>",
+    " 80bdabd:      \tmov\tecx, dword ptr [ebp - 0x11ac]",
+    " 80bdac3:      \tmov\tebx, 0x1",
+    " 80bdac8:      \tmov\tedx, dword ptr [ebp + 0x8]",
+    " 80bdacb:      \tlea\teax, [ecx + 4*ecx]",
+    " 80bdace:      \timul\teax, dword ptr [edx + 8*eax + 0x18ac0], 0xb8",
+    " 80bdad9:      \tcmp\tword ptr [eax + 0x83ccfb2], 0x0",
+    " 80bdae1:      \tje\t0x80bdaf0 <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0x520>",
+    " 80bdae3:      \tcmp\tbyte ptr [ebp - 0x1197], 0x0",
+    " 80bdaea:      \tje\t0x80bdbc8 <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0x5f8>",
+    " 80bdbd0:      \tmov\teax, dword ptr [ebp - 0x11ac]",
+    " 80bdbd6:      \tmov\tedx, dword ptr [ebp + 0x8]",
+    " 80bdbd9:      \tmov\tdword ptr [esp + 0xc], 0x0",
+    " 80bdbe1:      \tmov\tdword ptr [esp + 0x8], 0x1",
+    " 80bdbe9:      \tmov\tdword ptr [esp + 0x4], eax",
+    " 80bdbed:      \tmov\tdword ptr [esp], edx",
+    " 80bdbf0:      \tcall\t0x80a7240 <XHERO::RemoveMyPocketItem(unsigned char, unsigned short, bool)>",
+    " 80bdfe6:      \tcmp\tbyte ptr [edx + 0x39], 0x3",
+    " 80bdfea:      \tje\t0x80bd630 <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0x60>",
+    " 80bdff0:      \tmov\tdword ptr [esp + 0x4], 0x4",
+    " 80bdff8:      \tmov\tdword ptr [esp], edx",
+    " 80bdffb:      \tcall\t0x8064330 <S_ITEM_DATA::IsRestrict(RESTRICT)>",
+    " 80be000:      \tmov\tedx, dword ptr [ebp + 0x8]",
+    " 80be003:      \tcmp\tbyte ptr [edx + 0x1aed7], 0x1",
+    " 80be00a:      \tsete\tdl",
+    " 80be00d:      \tcmp\tdl, al",
+    " 80be00f:      \tjne\t0x80bd630 <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0x60>",
+    " 80be015:      \tmov\tecx, dword ptr [ebp - 0x11a0]",
+    " 80be01b:      \tlea\teax, [ebp - 0xa4]",
+    " 80be021:      \tmov\tdword ptr [esp + 0x8], 0x6",
+    " 80be029:      \tmov\tdword ptr [esp], eax",
+    " 80be02c:      \tmov\tdword ptr [esp + 0x4], ecx",
+    " 80be030:      \tcall\t0x80654d0 <S_ITEM_DATA::GetEchData(unsigned char)>",
+    " 80be035:      \tmov\tedx, dword ptr [ebp + 0x8]",
+    " 80be038:      \tsub\tesp, 0x4",
+    " 80be03b:      \tcmp\tbyte ptr [edx + 0x1d839], 0x3",
+    " 80be042:      \tje\t0x80be606 <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0x1036>",
+    " 80be048:      \tcmp\tbyte ptr [ebp - 0x98], 0x0",
+    " 80be04f:      \tje\t0x80be612 <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0x1042>",
+    " 80be619:      \tmov\tedx, dword ptr [ebp - 0x11ac]",
+    " 80be61f:      \tmov\tecx, dword ptr [ebp + 0x8]",
+    " 80be622:      \tlea\teax, [edx + 4*edx]",
+    " 80be625:      \tlea\tesi, [8*eax]",
+    " 80be62c:      \tadd\tecx, esi",
+    " 80be62e:      \timul\teax, dword ptr [ecx + 0x18ac0], 0xb8",
+    " 80be638:      \tmov\tdword ptr [ebp - 0x11b0], ecx",
+    " 80be63e:      \tcmp\tbyte ptr [eax + 0x83ccfbc], 0x1",
+    " 80be645:      \tjne\t0x80be8cc <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0x12fc>",
+    " 80be8cc:      \tmov\tecx, dword ptr [ebp - 0x11a0]",
+    " 80be8d2:      \tlea\tebx, [ebp - 0x94]",
+    " 80be8d8:      \tmov\tdword ptr [esp + 0x8], 0x5",
+    " 80be8e0:      \tmov\tdword ptr [esp], ebx",
+    " 80be8e3:      \tmov\tdword ptr [esp + 0x4], ecx",
+    " 80be8e7:      \tcall\t0x80654d0 <S_ITEM_DATA::GetEchData(unsigned char)>",
+    " 80be8ec:      \tsub\tesp, 0x4",
+    " 80be8ef:      \tlea\teax, [ebp - 0xa4]",
+    " 80be8f5:      \tmov\tdword ptr [esp + 0x4], ebx",
+    " 80be8f9:      \tmov\tdword ptr [esp], eax",
+    " 80be8fc:      \tcall\t0x809a2a0 <std::vector<ECH_VALUE, std::allocator<ECH_VALUE>>::operator=(std::vector<ECH_VALUE, std::allocator<ECH_VALUE>> const&)>",
+    " 80be901:      \tmovzx\teax, byte ptr [ebp - 0x88]",
+    " 80be908:      \tmov\tbyte ptr [ebp - 0x98], al",
+    " 80be90e:      \tmov\teax, dword ptr [ebp - 0x94]",
+    " 80be914:      \ttest\teax, eax",
+    " 80be916:      \tje\t0x80be920 <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0x1350>",
+    " 80be918:      \tmov\tdword ptr [esp], eax",
+    " 80be91b:      \tcall\t0x804c628 <_ZdlPv@plt>",
+    " 80be920:      \tmovzx\teax, byte ptr [ebp - 0x98]",
+    " 80be927:      \ttest\tal, al",
+    " 80be929:      \tje\t0x80be9eb <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0x141b>",
+    " 80be9eb:      \tmov\tedx, dword ptr [ebp - 0x11a0]",
+    " 80be9f1:      \tlea\tebx, [ebp - 0x84]",
+    " 80be9f7:      \tmov\tdword ptr [esp + 0x8], 0x1",
+    " 80be9ff:      \tmov\tdword ptr [esp], ebx",
+    " 80bea02:      \tmov\tdword ptr [esp + 0x4], edx",
+    " 80bea06:      \tcall\t0x80654d0 <S_ITEM_DATA::GetEchData(unsigned char)>",
+    " 80bea0b:      \tsub\tesp, 0x4",
+    " 80bea0e:      \tlea\tecx, [ebp - 0xa4]",
+    " 80bea14:      \tmov\tdword ptr [esp + 0x4], ebx",
+    " 80bea18:      \tmov\tdword ptr [esp], ecx",
+    " 80bea1b:      \tcall\t0x809a2a0 <std::vector<ECH_VALUE, std::allocator<ECH_VALUE>>::operator=(std::vector<ECH_VALUE, std::allocator<ECH_VALUE>> const&)>",
+    " 80bea20:      \tmovzx\teax, byte ptr [ebp - 0x78]",
+    " 80bea24:      \tmov\tbyte ptr [ebp - 0x98], al",
+    " 80bea2a:      \tmov\teax, dword ptr [ebp - 0x84]",
+    " 80bea30:      \ttest\teax, eax",
+    " 80bea32:      \tje\t0x80bea3c <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0x146c>",
+    " 80bea34:      \tmov\tdword ptr [esp], eax",
+    " 80bea37:      \tcall\t0x804c628 <_ZdlPv@plt>",
+    " 80bea3c:      \tcmp\tbyte ptr [ebp - 0x98], 0x0",
+    " 80bea43:      \tje\t0x80bea9d <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0x14cd>",
+    " 80bea45:      \txor\tebx, ebx",
+    " 80bea47:      \tlea\teax, [4*ebx]",
+    " 80bea4e:      \tmov\tecx, dword ptr [ebp + 0x8]",
+    " 80bea51:      \tadd\teax, dword ptr [ebp - 0xa4]",
+    " 80bea57:      \tmovzx\tedx, byte ptr [eax]",
+    " 80bea5a:      \tmovzx\tedx, word ptr [ecx + 2*edx + 0x52]",
+    " 80bea5f:      \tmov\tdword ptr [esp + 0x4], edx",
+    " 80bea63:      \tmovzx\teax, word ptr [eax + 0x2]",
+    " 80bea67:      \tmov\tdword ptr [esp], eax",
+    " 80bea6a:      \tcall\t0x80904f0 <LimitWord(int, int)>",
+    " 80bea6f:      \tmovzx\teax, ax",
+    " 80bea72:      \tmov\tdword ptr [esp + 0x8], eax",
+    " 80bea76:      \tmov\teax, dword ptr [ebp - 0xa4]",
+    " 80bea7c:      \tmovzx\teax, byte ptr [eax + 4*ebx]",
+    " 80bea80:      \tmov\tdword ptr [esp + 0x4], eax",
+    " 80bea84:      \tmov\teax, dword ptr [ebp + 0x8]",
+    " 80bea87:      \tmov\tdword ptr [esp], eax",
+    " 80bea8a:      \tcall\t0x809c720 <XHERO::SetAsyncSTS(unsigned char, unsigned short)>",
+    " 80bea8f:      \tmovzx\teax, byte ptr [ebp - 0x98]",
+    " 80bea96:      \tadd\tebx, 0x1",
+    " 80bea99:      \tcmp\teax, ebx",
+    " 80bea9b:      \tjg\t0x80bea47 <XHERO::UseMyPocketItem(unsigned char, unsigned char, unsigned short)+0x1477>",
+    " 80bea9d:      \txor\tedi, edi",
+    " 80bea9f:      \tmov\tbyte ptr [ebp - 0x1196], 0x2"
+  ],
+  "synthetic_arithmetic": [
+    {
+      "before": 0,
+      "maximum": 100,
+      "amount": 1000,
+      "after": 100
+    },
+    {
+      "before": 100,
+      "maximum": 100,
+      "amount": 65535,
+      "after": 100
+    },
+    {
+      "before": 1,
+      "maximum": 65535,
+      "amount": 50000,
+      "after": 50001
+    },
+    {
+      "before": 65000,
+      "maximum": 65535,
+      "amount": 1000,
+      "after": 65535
+    }
+  ]
+}
