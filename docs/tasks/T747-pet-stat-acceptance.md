@@ -25,3 +25,9 @@ normaloffline373已核，own gateway/SSH/wrapper均停止，五端口核空，le
 root离线审查脚本tools/review_pet_stat_item_evidence.py核206来源hash、实际即时全资产仅源数量和目标HP两差异、恢复与重登十处差异（源数量+九时效）、真实67与BD回退、八次HTTP200、两个正常退出。首版审查器错误假设differences会递归数组，实际按整个stats数组输出；已改比较完整数组且只准HP索引变化，未放宽其它资产。见t747-root-verification-01，持久化差异仍open。
 
 准备一个区分路径：同一共享driver增--normal-logout-first，仅当前双证confirmed且同entry可直接正常退出，再重登核HP和数量；零/api/resync，不重复不明操作。actual01的主动恢复发生在两次正常退出之前，不能证明“直接正常下线”保存结论。该新路径先离线编译/help和原两专项通过，实服尚未执行。生产未改，不重跑不受影响的完整默认。
+
+## actual02直接正常退出对照
+
+冻结46d0da5（生产未改），fresh374唯一普通3704源18×984→983、宠0/1318 HP41301→60724。正常预览取消零POST、唯一84与真实85/BD，pre_logout仍60724；**零resync**，正常offline375，再新选角376完整67/BD仍41289→41301，源983保持，正常offline377。root复核206来源/两处即时资产差异/十处重登差异（源数量+九时效），原包与正常动作顺序及所有HTTP200；见t747-root-verification-02。原直接正常退出路径也存在HP保存/加载差异，不能把此前问题仅归主动abort。停止继续耗药，不标HP持久化通过。
+
+T751独立原证结论：SetAsyncSTS实际写B+0x76，67与保存同H+0x72（H=B+4），未发现静态药品专属不保存规则；退出保存/运行加载具体分支未知。报告保持actual01范围不改历史结论。两独有var文件已原字节归档evidence/t751-original-source；root准备一次限定arlen1707/owner1/slot0的宠0/1318 HP/MP和普通3704槽18数量的只读SELECT，区分数据库与重加载，无追加游戏操作。

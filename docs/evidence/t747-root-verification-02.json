@@ -1,0 +1,190 @@
+{
+  "status": "partial_live_use_confirmed_HP_recovery_discrepancy_open",
+  "source_commit": "46d0da5714ff3491e7539401049f31807e2e4f71",
+  "source_hashes_checked": 206,
+  "generated_cache": [
+    "web/animations.js",
+    "web/avatar-assets.js",
+    "web/effect-assets.js",
+    "web/game-catalog.js",
+    "web/gameplay-assets.js",
+    "web/npc-assets.js",
+    "web/npc-marked-assets.js",
+    "web/runtime-calibration.js",
+    "web/world-data.js"
+  ],
+  "actual_dual_proof": [
+    {
+      "epoch": 374,
+      "received_ms": 2173902231.872208,
+      "data": "bd000a34ed",
+      "line": 57
+    },
+    {
+      "epoch": 374,
+      "received_ms": 2173902241.206291,
+      "data": "851201780ed7030000000000000000",
+      "line": 58
+    }
+  ],
+  "use_asset_differences": [
+    {
+      "path": "/inventory/pocket/18/count",
+      "before": 984,
+      "after": 983
+    },
+    {
+      "path": "/pets/0:0/stats",
+      "before": [
+        0,
+        379,
+        279,
+        332,
+        294,
+        192,
+        122,
+        369,
+        1313,
+        444,
+        41301,
+        346,
+        60724,
+        705
+      ],
+      "after": [
+        0,
+        379,
+        279,
+        332,
+        294,
+        192,
+        122,
+        369,
+        1313,
+        444,
+        60724,
+        346,
+        60724,
+        705
+      ]
+    }
+  ],
+  "recovery_and_relogin": [
+    {
+      "label": "relogged",
+      "epoch": 376,
+      "source_count": 983,
+      "observed_hp": 41301,
+      "asset_differences": [
+        {
+          "path": "/inventory/equipment/1/duration",
+          "before": 2577825,
+          "after": 2577824
+        },
+        {
+          "path": "/inventory/equipment/11/duration",
+          "before": 31735,
+          "after": 31734
+        },
+        {
+          "path": "/inventory/equipment/3/duration",
+          "before": 2577899,
+          "after": 2577898
+        },
+        {
+          "path": "/inventory/pocket/0/duration",
+          "before": 2244592,
+          "after": 2244590
+        },
+        {
+          "path": "/inventory/pocket/12/duration",
+          "before": 2244593,
+          "after": 2244591
+        },
+        {
+          "path": "/inventory/pocket/18/count",
+          "before": 984,
+          "after": 983
+        },
+        {
+          "path": "/inventory/pocket/3/duration",
+          "before": 948593,
+          "after": 948591
+        },
+        {
+          "path": "/inventory/pocket/4/duration",
+          "before": 948593,
+          "after": 948591
+        },
+        {
+          "path": "/inventory/pocket/7/duration",
+          "before": 2244593,
+          "after": 2244591
+        },
+        {
+          "path": "/inventory/pocket/8/duration",
+          "before": 862193,
+          "after": 862191
+        }
+      ]
+    }
+  ],
+  "hp_recovery_raw": [
+    {
+      "epoch": 376,
+      "received_ms": 2173903729.618708,
+      "data": "6700002605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a000000007b0117014c012601c0007a0071012105bc0149a14e0134edc1020500000000002cf43d030103000000000000000000000000000000000000",
+      "line": 97
+    },
+    {
+      "epoch": 376,
+      "received_ms": 2173903808.304958,
+      "data": "bd000a55a1",
+      "line": 111
+    }
+  ],
+  "packet68_intervals_seconds": {
+    "376": 2.5365706672668455
+  },
+  "timed_rule_reference": "T718: equipment type1, pocket type2; no exact SQL/save-clock claim",
+  "normal_close_epochs": [
+    375,
+    377
+  ],
+  "final_character": {
+    "name": "arlen1707",
+    "map": "112",
+    "cell": [
+      41,
+      180
+    ],
+    "hp": 39543,
+    "mp": 915,
+    "gold": 4169224835
+  },
+  "final_pet": {
+    "slot": 0,
+    "resource": 1318,
+    "hp": 41301,
+    "max_hp": 60724,
+    "mp": 346
+  },
+  "final_source": {
+    "slot": 18,
+    "item": 3704,
+    "count": 983
+  },
+  "files": {
+    "server-result.png": "b28dab2725b97bcb9f8e9d1bc34e720cf24e1fb0010707b7225a45b33e4ce2be",
+    "preview.png": "04a109992eb491772c031856cbae064c1650427884f2ec9a11ec726aa46007ce",
+    "report.json": "6869f15e64d8ac394b5b04a2a04199586e8d68269159dde37ba3d593f5633c5e",
+    "relogged.png": "bc2350b95e0557bc5c1af64b6a51a2e1bb82a5b17760a8d947ca0eb1fce5e9eb",
+    "packets.ndjson": "97ce17876be26d071310ba12a94362670bb89bb116e7199b876daf83adafd3e7"
+  },
+  "limits": [
+    "One real ordinary3704 consumed; no MP item or other profile live sample.",
+    "HP60724 immediate result is real, but server sends41289 then41301 after recovery and relog; persistence NOT accepted. T751 investigates.",
+    "Direct normal logout before any resync also reverts HP; separate follow-up SQL is not part of this report.",
+    "No asset operation repeated; old confirmed receipt is not rewritten as failed or reconciled with a fabricated current HP."
+  ]
+}
