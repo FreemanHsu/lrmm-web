@@ -88,3 +88,5 @@ web/*
 !web/low-fireball-presentation.js
 
 !web/area-stun-ui.js
+
+!web/area-stun-presentation.js

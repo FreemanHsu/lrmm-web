@@ -672,6 +672,23 @@
     "world.json": {
       "bytes": 624018,
       "sha256": "0e381f335b2e8fac2abe39e3cfa423db1aa298857064ed2f1368c3f7c3a0784c"
+    },
+    "area-stun/area-stun-assets.js": {
+      "bytes": 11830284,
+      "sha256": "cd1fc88b72b481e9bd92ff4d9917e9d3f5904150075944ddf06595a94d00f50a"
+    },
+    "area-stun/0092.wav": {
+      "bytes": 60548,
+      "sha256": "1e708742211768dc9b736a8c2df5d33554655443cb529187fca6879436dc813c"
+    },
+    "area-stun/0093.wav": {
+      "bytes": 79180,
+      "sha256": "c765c3a0166316afbd7fc0e725c257306462dd6688ed489251ead64b79fa77bd"
+    },
+    "area-stun/manifest.json": {
+      "bytes": 1741,
+      "sha256": "a8c6efe2ce00dfd7223610e27c767ed90adbc550239df499ab3223cf659e51d4"
     }
-  }
+  },
+  "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified."
 }

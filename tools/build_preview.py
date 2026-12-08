@@ -31,6 +31,8 @@ if __name__ == '__main__':
     build_low_fireball_assets(CLIENT, OUT/'fireball-low')
     from build_stun_assets import build_stun_assets
     build_stun_assets(CLIENT, OUT/'stun')
+    from build_area_stun_assets import build_area_stun_assets
+    build_area_stun_assets(CLIENT, OUT/'area-stun')
     from build_character_creation_preview import build_character_creation_preview
     from build_character_name_policy import build_policy
     build_character_creation_preview(CLIENT, OUT/'character-creation')

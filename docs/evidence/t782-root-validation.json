@@ -1,0 +1,59 @@
+{
+  "status": "finite_original_success_presentation_accepted_offline",
+  "integrated_assets": "3b48ea0",
+  "integrated_presentation": "1063a77",
+  "normal_browser": {
+    "directory": "t782-area-stun-presentation-browser-02",
+    "checks": 14,
+    "seconds": 4.157
+  },
+  "single_stun_regression": {
+    "directory": "t755-stun-presentation-browser-t782",
+    "checks": 12,
+    "seconds": 4.246
+  },
+  "asset_tests": {
+    "count": 6,
+    "seconds": 15.257,
+    "frames": 37,
+    "pixels": 669944,
+    "wide_effect_pixels": 493543,
+    "width": 711,
+    "height": 517
+  },
+  "unit_tests": {
+    "area_assets": 3,
+    "fireball": 6,
+    "single_stun": 3
+  },
+  "presentation_tests": {
+    "groups": 13,
+    "all_original_pixels_compared": true
+  },
+  "cache_files_verified": 172,
+  "initial_failure": "Browser01 skipped ground completion/next-owner cleanup phases; adding actual1000/1025ms logic phases retained every assertion; product unchanged.",
+  "limits": [
+    "No new game operation; T774 one-target actual business result reused separately.",
+    "Multi-target rendering is synthetic95, original pixels.",
+    "No resistance effect, Windows timing or audible comparison acceptance."
+  ],
+  "outputs": {
+    "area-stun/area-stun-assets.js": {
+      "bytes": 11830284,
+      "sha256": "cd1fc88b72b481e9bd92ff4d9917e9d3f5904150075944ddf06595a94d00f50a"
+    },
+    "area-stun/0092.wav": {
+      "bytes": 60548,
+      "sha256": "1e708742211768dc9b736a8c2df5d33554655443cb529187fca6879436dc813c"
+    },
+    "area-stun/0093.wav": {
+      "bytes": 79180,
+      "sha256": "c765c3a0166316afbd7fc0e725c257306462dd6688ed489251ead64b79fa77bd"
+    },
+    "area-stun/manifest.json": {
+      "bytes": 1741,
+      "sha256": "a8c6efe2ce00dfd7223610e27c767ed90adbc550239df499ab3223cf659e51d4"
+    }
+  },
+  "agent_verification_sha256": "0ff40e7a819089d273ba5061b5233deaef2a045737806df167e5f63b8b029b14"
+}
