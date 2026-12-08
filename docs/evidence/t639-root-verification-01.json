@@ -1,0 +1,38 @@
+{
+  "status": "verified_map023_npc_art_movement_recovery",
+  "source_commit": "bd1bf97a8a3f8df6b57dd6abe1271f04c46f3c4d",
+  "report_sha256": "65324162a425de6ec5aa7fc36740a70bab525b30a6dac84f6018de9acce44cc1",
+  "terminal_sha256": "928bb286a50b7745befc961888f0cdcfa99ba8219f48b0b11f6958b7001dad6c",
+  "source_files_verified": 226,
+  "raw_packets": 300,
+  "raw_sha256": "3d77ffd4d8be9dd7e55af0623b5efcadadf142b43e2dd1cf8cf923994f8999b8",
+  "actual_moves": 27,
+  "movement_events_sha256": "bb8c7e15159cfcedf3e19cf2e9b2758364501823a0e34182ae451547e826bbda",
+  "movement_evidence": "Gateway wire_update log, browser SSE, matching requests and packet counters; no raw75 capture",
+  "actual_entries": [
+    253,
+    254,
+    255,
+    256
+  ],
+  "npc_resources": [
+    39,
+    223
+  ],
+  "actual_draws_verified": 6,
+  "complete_assets_unchanged": true,
+  "normal_close": true,
+  "offline_epoch": 257,
+  "retry": 1,
+  "final_position": [
+    173,
+    69
+  ],
+  "gold": 1719915,
+  "limits": [
+    "Reuses original np005 pixel evidence; no new Windows display/timing parity claim.",
+    "Initial root verifier incorrectly expected raw75 in transition capture; corrected to actual separate gateway events, without changing original run evidence.",
+    "NPC art and selection/nearby movement only; these services remain unopened.",
+    "No SQL or atomic/crash-durability claim; full client still incomplete."
+  ]
+}

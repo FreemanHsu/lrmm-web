@@ -49,3 +49,5 @@ root仍需把产物接入现有地图，在合适的023真实任务中使用当�
 ## root集成
 
 7ba6647→f6c639d，root实际重建主web11NPC输出与独立产物14文件逐字节一致，全部124缓存项hash核验。根审4布局/5原资源专项通过，skip0；原九NPC完整输出不变。新资源测试默认改用decode已有配置的原目录，保留CLIENT_ROOT显式覆盖，临时输出沿LRMM_ASSET_TEST_TMP，不依赖本机固定路径/已退休任务树。31必要产物已归档主var/milestone-archives/t638/delivery并逐项核manifest。实际新鲜实体/正常移动与恢复交T639准备，仍未冒称实服通过。
+
+T639冻结bd1bf97已真实验证两NPC正常显示/选择、移动反馈/刷新/恢复，root目视两恢复图；见evidence/t639-root-verification-01.json。本原图子范围已验，业务权限和Windows完整时序保留。T638必要31文件与完整bundle已归档，工作树/临时分支/附件按里程碑清理。

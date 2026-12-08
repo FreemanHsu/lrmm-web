@@ -78,7 +78,7 @@ function applyMapCollision(replan=false){
  if(current){
   nav.replaceCollision(current.flags);meta=new DataView(current.metadata.slice().buffer);
   if(liveWorld)liveWorld.map_collision={...current.projection};
-  if(replan){sim.collisionChanged();for(const remote of remoteActors.values())remote.collisionChanged();el('status').textContent='地图通行情况已更新，正在按服务器目标继续移动'}
+  if(replan){sim.collisionChanged();for(const remote of remoteActors.values())remote.collisionChanged();el('status').textContent='地图通行情况已更新'}
  }else{nav.clearCollision();nav.setNpcBlocks(liveWorld?.npc_block_centers||[]);meta=new DataView(decode(data.metadata_b64).buffer)}
 }
 function liveUpdate(u){
