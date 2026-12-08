@@ -13,6 +13,7 @@ class GameplayUI {
    renderer.load({isCurrent:()=>this.coreIcons===renderer}).then(()=>{this.petSignature=null;this.paint()});
   }
   document.getElementById('battle-attack').onclick=()=>this.run(()=>this.attack());
+  for(const id of ['owner-attack','pets-attack'])document.getElementById(id).onchange=()=>{this.generation++;this.note('参战选择已更新；尚未发送的攻击已取消。已发送的攻击请用“停止攻击”结束。');this.paint()};
   document.getElementById('battle-stop').onclick=()=>this.run(async()=>{this.generation++;await this.post('/api/stop',{});this.note('停止攻击请求已发送')});
   document.getElementById('drop-pickup').onclick=()=>this.run(()=>this.pickup());
   document.getElementById('monster-list').onchange=e=>{this.generation++;this.selected=e.target.value||null;this.paint()};
@@ -109,15 +110,19 @@ class GameplayUI {
  actorName(key){const [kind,id]=key.split(':').map(Number);if(id===this.world?.player.entity_id&&kind<=3)return kind===3?'角色':`宠物 ${kind+1}`;const e=this.world?.entities[key];return e?this.name(e.resource):key}
  async attack(){
   const world=this.world,target=this.selected,e=world?.entities[target];if(!e||e.kind!==4||e.status===1||e.hp===0)throw Error('请选择存活的怪物');
-  const generation=++this.generation,epoch=this.v.live.epoch,stream=this.v.live.generation,resource=e.resource;
-  const pets=document.getElementById('pets-attack').checked?Object.values(world.pets).filter(p=>p.storage===0&&p.hp>0).map(p=>({slot:p.slot,generation:p.generation})):[];
-  const check=()=>{const current=world.entities[target];if(this.world!==world||this.generation!==generation||this.v.live.epoch!==epoch||this.v.live.generation!==stream||!this.v.live.ready||this.selected!==target||!current||current.kind!==4||current.resource!==resource||current.status===1||current.hp===0)throw Error('会话或目标已变化，后续攻击已取消')};
-  check();await this.post('/api/attack',{target,actor:3});check();
-  for(const p of pets){
-   const current=world.pets[`0:${p.slot}`];
-   if(!current||current.generation!==p.generation||current.hp<=0)throw Error('出战宠物已变化，后续攻击已取消');
-   await this.post('/api/attack',{target,actor:p.slot,...(p.generation===undefined?{}:{generation:p.generation})});check();
-  }
+  const generation=++this.generation,epoch=this.v.live.epoch,stream=this.v.live.generation,resource=e.resource,entry=e.entry_generation,ownerId=world.player.entity_id;
+  const owner=document.getElementById('owner-attack').checked,includePets=document.getElementById('pets-attack').checked;
+  const pets=includePets?Object.values(world.pets).filter(p=>p.storage===0&&p.hp>0&&p.status!==1).sort((a,b)=>a.slot-b.slot).map(p=>({slot:p.slot,generation:p.generation,resource:p.resource})):[];
+  if(!owner&&!pets.length){this.note(includePets?'没有存活的出战宠物；未发送攻击请求。':'请选择主人或出战宠物；未发送攻击请求。');return}
+  const check=()=>{
+   const current=world.entities[target];
+   if(this.world!==world||this.generation!==generation||this.v.live.epoch!==epoch||this.v.live.generation!==stream||!this.v.live.ready||this.selected!==target||!current||current.kind!==4||current.resource!==resource||current.entry_generation!==entry||current.status===1||current.hp===0)throw Error('会话或目标已变化，后续攻击已取消');
+   if(world.player.entity_id!==ownerId||world.player.hp<=0||world.player.status===1)throw Error('主人状态已变化，后续攻击已取消');
+   if(document.getElementById('owner-attack').checked!==owner||document.getElementById('pets-attack').checked!==includePets)throw Error('参战选择已变化，后续攻击已取消');
+   for(const p of pets){const current=world.pets[`0:${p.slot}`];if(!Number.isSafeInteger(p.generation)||p.generation<=0||!current||current.storage!==0||current.slot!==p.slot||current.generation!==p.generation||current.resource!==p.resource||!(current.hp>0)||current.status===1)throw Error('出战宠物已变化，后续攻击已取消')}
+  };
+  const members=[...(owner?[{actor:3}]:[]),...pets.map(p=>({actor:p.slot,generation:p.generation}))];
+  for(const member of members){check();await this.post('/api/attack',{target,...member});check()}
   this.note('普通攻击已请求；接近、命中、伤害及死亡由服务器决定。');
  }
  corePositionReady(drop){
