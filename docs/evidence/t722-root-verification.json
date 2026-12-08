@@ -1,0 +1,16 @@
+{
+  "task": "T722",
+  "report_sha256": "cca3afc49cd4135e2f028a4d0f3f2d0c0560bdbe991051d0a8a8c1fb89ac5e2b",
+  "source_sha256": {
+    "client": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
+    "server": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb"
+  },
+  "windows_verified": 19,
+  "window_bytes": 1075,
+  "review": "finite kind4 damage/99 tail and death-before-ack contract accepted; existing common T045/T053/T709 evidence reused",
+  "limits": [
+    "No live/current configuration or Windows verification",
+    "Original monster target identity initialization unknown; zero tail normalized by handler ignoring kind4 identity",
+    "No broad all-skill damage interpretation"
+  ]
+}

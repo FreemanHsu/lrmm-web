@@ -664,3 +664,11 @@ T716实际固定6lv5→自有slot1/2035满HP样本，BD01HP、BD03MP−70、99(1
 PetHealPresentation继承SelfHealPresentation共用已验RGB565/tick/audio，仅提取_startVisual，不放宽旧self_heal.observe。新observe(op,context,binding)只当前confirmed pet_heal6lv5/三证/raw1/非prior；binding为root从当前world.pets+唯一sim actor取得{slot,generation,resource,actor,ownerCell,targetCell,targetDirection,targetSteps}。actor有serverSlot/generation，无resource字段。首批仅2035=21步、2034=13步；其余不声称原目标动作已支持。
 
 casterPose/cancelPose与targetPose(actor,generation,resource)/cancelTargetPose独立；drawTarget仅同对象代际脚点后绘制；retainTarget(binding/null)校验slot+1/代际/资源/对象引用，坐标变化不删除跟随效果。reset沿共享context；snapshot只reset，不播历史。角色750ms action3按原九格方向，宠物action2每步50ms、原方向，光效2050ms回首帧/2075ms删除及原声95均复用。根接线保证真实pet提前return前画后效，目标死亡不盖死亡动作；不伪造combat或网络事件。
+
+## T723–T725 固定火球8lv5接口（待实现/未实服）
+
+仅角色→当前kind4怪物，POST /api/skill/fireball {epoch,request_id,expected:{skill:8,level:5,mp},target:{key,resource,entry_generation}}；key规范4:0..1023，resource1..65535，generation正安全整数。能力fireball_capability={skill:8,level:5,target:'monster',mp_cost:65,max_distance:8,cooldown_ms:3500}，无当前配置证据则禁用。前置需主人权威静止/无普通攻击未决，目标当前存活、静止/当前代际，距离Cheb≤8；射线/资源位服务端权威，不自动接近。
+
+共享skill_intent/请求表/锁/冷却，禁止第二pending。收据kind='fireball', skill8/level5, target原三个字段, expected:{mp,cost:65}, status pending/confirmed/rejected/unconfirmed/conflict, mp_observed/success_observed/death_observed三个bool；成功才有damage u16，另可有raw_result/epoch/started_ms/prior_session。只确认本pending匹配99(1)+相邻主人权威MP扣65，不需要怪物BD；6E死亡先到保留本代操作，移除/重入换代不能扣新对象。伤害投影只在当前受控99一次应用，重复收据/HTTP不扣血，远端9A暂不接。0/14及未知先保守unconfirmed并恢复不重发，2..8有明确早退才rejected；9需恢复技能。不得把失败尾公开。skill_capture只有显式受信任当前8lv5上下文的成功99可保留伤害尾，其余继续清零；98仍不记录。
+
+T723拥有新fireball_intent.py、skill_cast.py的有限新codec、相应纯测试；T725拥有新fireball-ui.js/专项与自身任务。root独占client/standalone/skill_packet_capture/可信配置/world-player/gameplay-ui/index/公共UI锁与接线。T724后续拥有新fireball_session.py及独立测试。所有agent无联网/SQL/浏览器/共享cache权，仅独立工作树代码；集成后root独审真实正常操作及恢复。
