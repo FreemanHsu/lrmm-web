@@ -167,7 +167,7 @@ class Map017ExportTest(unittest.TestCase):
 
     def test_old_five_map_specs_and_original_gate_cells(self):
         current = json.loads(regions.MANIFEST.read_text())['maps']
-        self.assertEqual(set(current), {'003', '017', '023', '057', '059', '111', '112', '113', '130'})
+        self.assertEqual(set(current), {'003', '017', '023', '057', '059', '111', '112', '113', '114', '130'})
         for mid, expected in self.evidence['old_map_specs'].items():
             self.assertEqual(current[mid], expected, mid)
         for key, expected in self.evidence['gates'].items():

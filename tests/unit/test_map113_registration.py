@@ -19,11 +19,13 @@ class Map113RegistrationTest(unittest.TestCase):
         self.manifest=json.loads(regions.MANIFEST.read_text())
 
     def test_exact_registry_original_names_and_old_specs(self):
-        self.assertEqual(set(MAPS), {'003','017','023','057','059','111','112','113','130'})
+        self.assertEqual(set(MAPS), {'003','017','023','057','059','111','112','113','114','130'})
         self.assertEqual(set(MAPS),set(regions.MAP_IDS))
-        self.assertEqual(set(self.evidence['old_map_specs']),set(MAPS)-{'113'})
-        self.assertEqual(set(self.evidence['old_map_previews']),set(MAPS)-{'113'})
-        self.assertEqual(regions.sha(regions.MANIFEST.read_bytes()),self.evidence['manifest_sha256'])
+        self.assertEqual(set(self.evidence['old_map_specs']),set(MAPS)-{'113','114'})
+        self.assertEqual(set(self.evidence['old_map_previews']),set(MAPS)-{'113','114'})
+        current=json.loads((REPO/'docs/evidence/t803-map114-source.json').read_text())
+        self.assertEqual(current['previous_manifest_sha256'],self.evidence['manifest_sha256'])
+        self.assertEqual(regions.sha(regions.MANIFEST.read_bytes()),current['manifest_sha256'])
         for mid,spec in self.evidence['old_map_specs'].items():
             self.assertEqual(self.manifest['maps'][mid],spec)
         for mid,spec in self.evidence['old_map_previews'].items():
