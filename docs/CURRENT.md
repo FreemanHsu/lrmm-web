@@ -5,15 +5,15 @@
 ## 仓库与授权
 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client，HEAD以Git为准；main143063a保留，无remote。root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作权。全部测试服虚拟资产已授权，无须逐笔确认；无现实付费/删重置存档/改DB服务端GM/影响无关玩家/公开服务授权。每里程碑清理已停工、完整补丁等价集成且验收的树/临时分支，先保必要var与verified bundle。
 
-## 当前实际：offline188，无网关
-T589冻结4688a2e实服passed：fresh185→186新66确认003[134,129]、已获356槽13×1保存一致；6move后当前149天使蜜蜂自然击杀/354掉落，GP172285→236080，仍Lv10/HP44/free24/SP5。普通拾取UI因战斗位置污染唯一resync/零81，187新66[171,51]/68/43；重选当前drop，2move后唯一81+85槽14/354×1+本人87双证confirmed。无新成长/用药/核心拾取。
+## 当前实际：offline191，无网关
+T591冻结39f993d实服passed：fresh188→189新66确认003[173,49]、已获354/356两珠和所有其它资产保存一致；当前201刺球击杀，自然355×1、GP236080→282476。正常拾取UI唯一resync/零81，190新66[186,53]/68/43；重选drop16/gen2/[187,53]，唯一81+85槽15/355×1+本人87双证confirmed。无显式move/新成长/用药/核心拾取。
 
-正常logout关闭attempt187→offline188/retry1；最后75[172,49]→[173,49]位置有效，保存终点待新66。root核214源155Git283包、完整资产并目视；evidence/t589-root-verification.json。自有48965已offline后SIGTERM/wrapper15246 exit143/五端口free/lease released。无在线角色、SQL或共享服务。
+正常logout关闭attempt190→offline191/retry1；最后位置是新66[186,53]，没有后续75，不取旧战斗target。root核214源155Git218包/完整资产并目视；evidence/t591-root-verification.json。自有49506已offline后SIGTERM/wrapper35616 exit143/五端口free/lease released。无在线角色或SQL。
 
 ## 当前角色与资产
-slot2 1707120702/type0，Lv10/HP44/max44/MP15/free24/SP5，力量17/敏捷5/准确15/幸运5；skill1lv1 allocated4。GP236080，无装备/出战宠，六口袋宠保持，任务1=1。356槽13×1、354槽14×1；仅缺355，首空15。
+slot2 1707120702/type0，Lv10/HP44/max44/MP15/free24/SP5，力量17/敏捷5/准确15/幸运5；skill1lv1 allocated4。GP282476，无装备/出战宠，六口袋宠保持，任务1=1。356槽13×1、354槽14×1、355槽15×1；首空16。三珠齐全不等于任务提交完成。
 
-槽0 8326×1 duration10800；1 8593×99；2 8115×10；3 5904、4 5905、5 5906、6 5907、7/8 5908各1、9/10 5909各1、11 5910；12普通3704×1/附加字段0。宠resources208/208/208/341/327/278；charserial7716523971272904706；宠serial7716543578150952967..972。最新public=T589 before_normal_close.state。经验只按原B6记录，入图不公开，不声称SQL保存；其它selected SQL仍T554仓库/T572任务。未操作slot0/1。
+槽0 8326×1 duration10800；1 8593×99；2 8115×10；3 5904、4 5905、5 5906、6 5907、7/8 5908各1、9/10 5909各1、11 5910；12普通3704×1/附加字段0。宠resources208/208/208/341/327/278；charserial7716523971272904706；宠serial7716543578150952967..972。最新public=T591 before_normal_close.state。经验只按原B6记录，入图不公开，不声称SQL保存；其它selected SQL仍T554仓库/T572任务。未操作slot0/1。
 
 ## 已验与未验
 - T560原003接入、057↔003实际B0往返/移动/刷新/恢复已验。T563原NPC210与三怪资源已接，不代表全资源。
@@ -34,8 +34,8 @@ T584只读短审已停工：检查T582事件捕获/资产重放时序，禁止�
 T572/573/574/576在073b520里程碑已清理四树/分支/附件，六独有提交完整patch等价，无独有var，完整bundle var/milestone-archives/t572-576已验证。main/root/T578/T583保留。更早T564/565/568/569、T559–563已清，不重复。
 
 ## 下一步
-1. T591固定T589 offline188与最新完整后态，新66/68核354保存并继续唯一缺珠355→当前201；现有layer5有界路线/资源可复用，不再研究。
-2. T590活跃于隔离t590/codex/t590-bead-save/584c813，独占新增只读存档工具/单测/任务记录，无实服权。root随后审查集成并选定SQL核完整背包/GP/身份，不重复无关仓库/宠SQL，不猜free_points列。
-3. 齐珠后返回057原NPC210/choice12/42提交；不扣珠或虚构注释金币奖励。T578待保存验收再清，T583已清；main/root保留。
+1. T590活跃于隔离t590/codex/t590-bead-save/584c813，仅离线存档工具/单测；root审查集成后固定SELECT核本次完整背包/GP/身份，无仓库/宠重复SQL，不猜free列。root proof三布尔接口已在T591证据提供。
+2. T592从最新offline191/三珠完整前像正常入图核355保存，沿已验003 attr103返回057/NPC210，正常choice12/真实42state2、A7；不扣珠、不虚构原注释3000GP。必要取消/重复/恢复/重登/日志保存按真实结果，未决不重发。
+3. T578采集子任务待保存验收后清理；T583已清。main/root/T590活跃保留。root唯一实服/API/SQL/进程操作权。
 
-已耗UUID：T589pickup c61b1371-08d8-4f9d-be89-461e2fd2a233；T587pickup 7a692305-09c2-43a3-8c0a-d67c0bd9e2f6；T586HP 1e04b72b-7235-48f6-9024-af087bf49bcd及20成长；T585HP f3cd7f69-59b5-4859-b951-7315a728b2fc。旧driver epoch/经济请求不得复用，root唯一真实操作权。
+已耗UUID：T591pickup 4c360a96-e083-4d05-8288-d808ed419077；T589pickup c61b1371-08d8-4f9d-be89-461e2fd2a233；T587pickup 7a692305-09c2-43a3-8c0a-d67c0bd9e2f6；更早见T586/T585。禁止重放，旧driver历史epoch不能复用。
