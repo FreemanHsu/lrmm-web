@@ -4,7 +4,7 @@
 
 普通输入继续要求真实且根审T616：passed、actual_game_server/real_browser=true、synthetic_events=false、source_verified_before/after=true、preparation_confirmed/pet_summoned=true。唯一steps.before_normal_close完整状态给出当前HP/库存/全六宠；必须active0/resource208/Lv16，pocket1..5且0空，无357。offline_state与close_identity精确绑定。根审proof必须绑定report_sha256、terminal_sha256、source_commit，并确认full_other_assets_verified/preparation_confirmed。所有路径、SHA、源码与offline epoch参数化，不读取旧PIN作当前前像。
 
-正常UI取消owner-attack、选中pets-attack，唯一actor0及实际active generation攻击当前entry_generation的197。接近使用正常live.move双成员目标，当前主人/宠物各自reported与paced native无门路径，实际75/76按各槽generation/motion_revision/target/received_ms与计数独立核验；原76不要求不存在的主人position_valid字段。只接受自身宠物正伤害→唯一死亡→两秒两格内自然70普通357；70无owner字段，不宣称协议归属标签。其它掉落全部不操作，目标或代次改变立即停止；随机未出357或未杀死保留partial，不无限farm。完整owner_pets SSE按原opcode/sequence/received_ms、连续revision、固定generation/origin及精确provenance变更验证，BC/BD/6E及T619B6/B8不能忽略整个原record/装备/身份。原packet ledger由root独立核验，SSE不假装原body抓包。
+正常UI取消owner-attack、选中pets-attack，唯一actor0及实际active generation攻击当前entry_generation的197。接近使用正常live.move双成员目标，当前主人/宠物各自reported与paced native无门路径，实际75/76按各槽generation/motion_revision/target/received_ms与计数独立核验；原76不要求不存在的主人position_valid字段。只接受前置唯一actor0请求、原目标代次及两秒内同目标死亡/自身正伤害完整结算批；死亡与伤害允许任一先后，普通357仍须死亡后两秒两格内真实70；70无owner字段，不宣称协议归属标签。其它掉落全部不操作，目标或代次改变立即停止；随机未出357或未杀死保留partial，不无限farm。完整owner_pets SSE按原opcode/sequence/received_ms、连续revision、固定generation/origin及精确provenance变更验证，BC/BD/6E及T619B6/B8不能忽略整个原record/装备/身份。原packet ledger由root独立核验，SSE不假装原body抓包。
 
 战后正常UI至多一次召回active0到服务器首空pocket0，原53→8E→完整67和当前pet_operation共同确认。召回未证则partial，归档完整现场和关闭结果，绝不重发经济操作或造口袋。召回后唯一恢复复用原生产路径；战斗位置污染且有leaf时走正常pickup按钮的零81恢复，清旧选择并绑定新generation后才拾取一次。85+本人87+当前confirmed收据及完整库存增量才collection_confirmed。成功末态六pocket无active、任务2仍1，形状兼容T615（tool=T618，根审消费者须显式允许）。恢复发生于拾取前，未证明拾取后重登录保存。
 
@@ -37,3 +37,14 @@ root已执行且独立审验T616actual01：三个经济动作均真实confirmed�
 预算0仅在真实fresh静止seed的窄条件下允许几何bootstrap：同代active0/variant0/原view budget0、motion_revision0、owner_stationary_report/position_valid=true、主人与宠物cell=target相同、当前66 tick、尚无72/76、pending为空。直接向原导航传入未改写budget0；必须返回单格reported_path、相同planning_cell和remaining_ms0，不推演移动速度。首move仍按双native/no-gate与真实75/76核验；76后使用其权威motion budget，不继承口袋3、不修改完整67。非静止、已有运动、未知或首76仍0均拒绝，保留实际状态供root处理。
 
 最终33项离线专项4.274秒全过。新增六组直接读取主库已公开actual档案，未复制大报告到子树；覆盖桥接正反例、失败原文不变、224/225历史与独立fresh225分离、严格零预算seed、非静止/未知拒绝，以及生产decode_update解析的合成首76预算替换。首76测试是离线合成，不冒称本次真实移动。仍未进行实服、API、浏览器、网络、进程、配置或共享缓存操作。
+
+
+## actual01结算时序修复（独立提交）
+
+冻结8c865dd的actual01原报告仍failed，原状态和events未重排或改写；真实226一次双75/76及actor0请求后，实体197/4:179/gen15死亡id128，357的70 id131，主人B8/B6/SP、宠物B6、BE先到，最后7B id149在死亡后约32ms到达。原driver错误要求先伤害，未进行拾取；实际357出现不等于collection_confirmed。
+
+T618本地独立按原接收顺序重建完整主人资产，不再把宠物事件改成actor3交旧owner helper。唯一请求必须先于结算，绑定epoch/key/entry_generation/resource；唯一死亡、自身正伤害及成长/金币在最多两秒同目标结算批内关联，外来正伤害、其他死亡、重复请求、换代、缺失或超时均拒绝。对先到死亡/成长的半批，先逐字段核全部当前资产，再仅只读等待剩余期限，不发新业务、不假造伤害；终态必须闭合真实链。普通20秒战斗预算不增加新攻击，末尾最多两秒仅接收结算。掉落归因复用同一批证明，保留70无owner标签的既有限制。
+
+成长后active新67只增加原35..60（level及三个u64）与旧origin可不同的窄比较；新packet每个功能字段必须精确等于已由原SSE验证的当前投影，原字节/完整hash仍保存。budget、92..95、装备等不扩大豁免。
+
+38项离线专项4.191秒全过：直接读取actual原包与SSE，核B8/B6/7B解析和死亡→70→7B原顺序、完整owner/pet资产、半批只读等待、超时/外来伤害/错代/重复请求/资产突变，以及实际宠物XP23569→28769后严格新67比较。此提交尚未扩展actual01后续输入，未执行网络、实服、API或浏览器。

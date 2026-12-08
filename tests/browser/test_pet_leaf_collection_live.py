@@ -83,7 +83,7 @@ def cross_pets(before,after):
             # Converted active origin can still be pocket0. Preserve every other
             # raw byte except documented state/stats conversion and T373 time.
             a=bytes.fromhex(old['origin']['record_hex']);b=bytes.fromhex(new['record_hex'])
-            allowed={0,1,30,*range(62,90),100,*range(96,100)}
+            allowed={0,1,30,*range(35,61),*range(62,90),100,*range(96,100)}
             require(all(a[i]==b[i] for i in range(120) if i not in allowed),'Active entry changed unproved raw identity/equipment/budget bytes')
         a=projection(old)['projection']['view'];b=projection(new)['projection']['view']
         require(a==b,'Every functional pet field must survive initial entry')
@@ -168,25 +168,104 @@ def pet_ledger(reference,s,events,*,floor=0,initial_revision=None):
     return pets
 
 
+class SettlementPending(Exception):
+    def __init__(self,batch):
+        super().__init__('Awaiting bounded same-target settlement evidence')
+        self.batch=deepcopy(batch)
+
+
+def settlement_batch(s,events,*,binding=None,floor=0,initial_gold=None,initial_sp=None):
+    """Observe one requested pet target without reordering its server events."""
+    rows=[e for e in q.current_events(s,events) if e.get('id',0)>floor]
+    rewards=[e for e in rows if e['type']=='player_growth' and e.get('actor_kind')==3
+        or e['type']=='owner_pets' and e.get('opcode') in (0xb6,0xb8)
+        or e['type']=='gold' and e.get('gold')!=initial_gold
+        or e['type']=='skills_state' and e.get('complete') is True and e.get('skill_points')!=initial_sp]
+    requests=[e for e in rows if e['type']=='attack_requested']
+    if binding is None:
+        require(not rewards and not requests,'Battle rewards/requests need the original generation-bound intent')
+        return None
+    require(binding['epoch']==s['epoch'],'Settlement epoch changed')
+    key=binding['entity']['key'];pet='0:'+str(s['world']['player']['entity_id'])
+    current=q.target(s,key,(),binding,alive=False)
+    require(len(requests)<=1 and all(e.get('actor')==0 and e.get('target')==key for e in requests),
+        'Exactly one current actor0 target request required')
+    for event in rows:
+        if event['type']=='entity' and event.get('entity',{}).get('key')==key:
+            require(event['entity'].get('entry_generation')==binding['entry_generation'],'Settlement target reentered')
+        require(not (event['type']=='entity_removed' and event.get('key')==key),'Settlement target disappeared')
+    deaths=[e for e in rows if e['type']=='entity_state' and e.get('status')==1]
+    require(len(deaths)<=1 and all(e.get('key')==key for e in deaths),'Other/duplicate death makes settlement ambiguous')
+    hits=[e for e in rows if e['type']=='combat' and e.get('target')==key and e.get('damage',0)>0]
+    require(all(e.get('source')==pet for e in hits),'Competing positive damage makes settlement ambiguous')
+    trigger=bool(deaths or rewards or current['entity']['hp']==0)
+    if not requests:
+        require(not trigger and not hits,'Settlement arrived before the unique actor0 request')
+        return None
+    request=requests[0]
+    require(all(e['id']>request['id'] for e in (*deaths,*rewards,*hits)),'Settlement must follow the original request')
+    if not trigger:return None
+    require(all(type(e.get('bridge_ms')) in (int,float) for e in (request,*deaths,*rewards,*hits)),
+        'Actual settlement receive times required')
+    death=deaths[0] if deaths else None
+    if death:require(current['entity']['status']==1 or current['entity']['hp']==0,'Current target must reflect its actual death')
+    close_hits=[e for e in hits if death and abs(e['bridge_ms']-death['bridge_ms'])<=2000]
+    anchors=[e['bridge_ms'] for e in (*deaths,*rewards,*close_hits)]
+    if not anchors:anchors=[hits[-1]['bridge_ms']] if hits else [s['bridge_ms']]
+    start=min(anchors);deadline=start+2000
+    require(max(anchors)<=deadline and request['bridge_ms']<=start,'Settlement exceeds its two-second batch')
+    complete=bool(death and close_hits)
+    if death and hits and not close_hits:
+        require(s['bridge_ms']<deadline,'No positive owned hit inside settlement batch')
+    result=dict(epoch=s['epoch'],target=key,entry_generation=binding['entry_generation'],
+        request=deepcopy(request),death=deepcopy(death),own_hits=deepcopy(hits),finishing_hits=deepcopy(close_hits),
+        reward_event_ids=[e['id'] for e in rewards],start_ms=start,deadline_ms=deadline,complete=complete)
+    if not complete:require(s['bridge_ms']<deadline,'Incomplete settlement exceeded two-second deadline')
+    return result
+
+
 def assets(reference,s,events=(),*,pocket=None):
-    # The owner accounting helper requires owner damage for growth. For this
-    # private accounting call only, map the already bound pet kill chain to its
-    # owner. Original SSE and original report are retained unchanged.
-    rows=deepcopy(events);owner='3:'+str(s['world']['player']['entity_id']);pet='0:'+str(s['world']['player']['entity_id'])
+    """Apply actual SSE values in received order; bounded batch gates rewards."""
+    w=s['world'];a={k:deepcopy(reference[k]) for k in FIELDS};b={k:deepcopy(w[k]) for k in FIELDS}
+    require(w['map'] in q.GATES and all(w[k] is True for k in FIELDS[-3:])
+        and [m['slot'] for m in s['latest']].count(0)==1 and w['quests']=={'1':2,'2':1},'Complete selected-player snapshots required')
+    floor=reference.get('_event_floor',0);rows=[e for e in q.current_events(s,events) if e.get('id',0)>floor]
+    a['pets']=pet_ledger(a['pets'],s,events,floor=floor,initial_revision=reference.get('_roster_revision'))
+    binding=reference.get('_battle_binding');batch=settlement_batch(s,events,binding=binding,
+        floor=reference.get('_battle_floor',floor),initial_gold=reference['player']['gold'],initial_sp=reference['skill_points'])
+    reward_ids=set(batch['reward_event_ids']) if batch else set();gold_rewards=0
     for e in rows:
-        if e.get('type')=='attack_requested' and e.get('actor')==0:e['actor']=3
-        if e.get('type')=='combat' and e.get('source')==pet:e['source']=owner
-    floor=reference.get('_event_floor',0);ref={k:deepcopy(reference[k]) for k in FIELDS}
-    active=pet_ledger(ref['pets'],s,events,floor=floor,initial_revision=reference.get('_roster_revision'))
-    own_rows=[e for e in q.current_events(s,events) if e.get('id',0)>floor]
-    growth=[e for e in own_rows if e['type']=='owner_pets' and e.get('pets',{}).get('0:0',{}).get('provenance') in ('experience','level')]
-    if growth:
-        first=min(e['id'] for e in growth)
-        hits=[e for e in own_rows if e['type']=='combat' and e.get('source')==pet and e.get('damage',0)>0]
-        require(any(h['id']<e['id']<first and e['type']=='entity_state' and e.get('key')==h.get('target') and e.get('status')==1
-            for h in hits for e in own_rows),'Pet growth requires preceding own pet damage/death')
-    ref['pets']=active
-    return original_assets(ref,owner_only(s),[e for e in rows if e.get('id',0)>floor],pocket=pocket)
+        kind=e['type'];p=a['player']
+        if kind in ('player_growth','player_stats') and e.get('actor_kind')==3:
+            if kind=='player_growth':require(e['id'] in reward_ids,'Owner growth is outside the bound settlement')
+            keys=('experience','level','free_points','base_experience','next_experience','stats','hp','max_hp') if kind=='player_growth' else ('stats','free_points','budget','hp','max_hp')
+            for key in keys:
+                if key in e:p[key]=deepcopy(e[key])
+        elif kind=='vitals' and e.get('actor_kind')==3:
+            require(type(e.get('index')) is int and 0<=e['index']<14,'Known own vitals index required')
+            p['stats'][e['index']]=e['value']
+            if e['index']==10:p['hp']=e['value']
+            if e['index']==12:p['max_hp']=e['value']
+        elif kind=='entity_state' and e.get('key')=='3:'+str(w['player']['entity_id']):
+            p['status']=e['status']
+            if e['status']==1:p['hp']=0
+        elif kind=='skills_state' and e.get('complete') is True:
+            require(e['skills']==a['skills'],'Natural battle cannot alter learned allocations')
+            if e['skill_points']!=a['skill_points']:
+                require(e['id'] in reward_ids and p['level']>reference['player']['level'],'SP change requires actual same-batch B8 level gain')
+            a['skill_points']=e['skill_points']
+        elif kind=='gold':
+            require(type(e.get('gold')) is int and 0<=e['gold']<=0xffffffff,'Valid authoritative gold required')
+            if e['gold']!=p['gold']:
+                require(e['id'] in reward_ids and e['gold']>p['gold'] and gold_rewards==0,'One actual reward BE per bound death required')
+                gold_rewards+=1;p['gold']=e['gold']
+    if pocket is not None:a['inventory']['pocket']=deepcopy(pocket)
+    for value in (a,b):
+        value.pop('map')
+        for key in ('cell','entity_id'):value['player'].pop(key)
+    require(a==b,'Full assets differ from actual ordered server field evidence; cleanup only')
+    if batch and not batch['complete']:raise SettlementPending(batch)
+    return {k:deepcopy(w[k]) for k in FIELDS}
 
 
 def expected_post(path,s,epoch,body,plan=None,enemy=None,drop=None):
@@ -263,18 +342,25 @@ def combat_paths(s,goal):
 
 
 def attributed_drops(fight,events):
-    rows=deepcopy(events);owner='3:'+str(fight['before']['world']['player']['entity_id']);pet='0:'+str(fight['before']['world']['player']['entity_id'])
-    for e in rows:
-        if e.get('type')=='combat':
-            require(not (e.get('source')==owner and e.get('target')==fight['target']['entity']['key']),'Owner damage forbidden in pet-only run')
-            if e.get('source')==pet:e['source']=owner
-    values=original_attribution(fight,rows)
-    for value in values:
-        value['own_hits']=[deepcopy(e) for e in events if e.get('type')=='combat' and e.get('source')==pet
-            and e.get('target')==fight['target']['entity']['key'] and e.get('epoch')==fight['before']['epoch']
-            and e['id']>fight['before']['last_event_id']]
-        value['source']='observed_owned_pet_kill_batch_not_wire_owner_tag'
-    return values
+    before,after=fight['before'],fight['after'];binding=fight['target']
+    batch=settlement_batch(after,events,binding=binding,floor=before['last_event_id'],
+        initial_gold=before['world']['player']['gold'],initial_sp=before['world']['skill_points'])
+    require(fight['kill_verified'] and batch and batch['complete'],'Complete same-target pet settlement required for attribution')
+    rows=[e for e in q.current_events(after,events) if e['id']>before['last_event_id']];death=batch['death'];result=[]
+    for event in rows:
+        if event['type']!='drop':continue
+        value=event['drop']
+        if value.get('kind')!=0 or value.get('item')!=357:continue
+        require(event['id']>death['id'] and 0<=event['bridge_ms']-death['bridge_ms']<=2000
+            and max(abs(value['cell'][i]-death['cell'][i]) for i in (0,1))<=2
+            and str(value['id']) not in before['world']['drops'],'Leaf is not a new nearby death batch')
+        require(len([e for e in rows if e['type']=='drop' and e['drop']['id']==value['id']])==1,'Drop id reused')
+        drop={k:deepcopy(value[k]) for k in ('id','kind','item','count','cell','generation')};q.check_drop(drop)
+        result.append(dict(epoch=before['epoch'],drop=drop,death=deepcopy(death),own_hits=deepcopy(batch['own_hits']),
+            source_entity=deepcopy(binding),source_event_id=event['id'],source='observed_owned_pet_kill_batch_not_wire_owner_tag',
+            settlement_batch=deepcopy(batch)))
+    require(len(result)<=1,'Multiple357 drops are outside single-drop scope')
+    return result
 
 
 def failed_preparation_baseline(report,terminal,proof,report_sha):
@@ -427,10 +513,18 @@ class Run(q.Run):
         self.view(s);self.snapshot('entry_'+str(s['epoch']),s);self.shot('entry-'+str(s['epoch']))
 
     def inspect(self,s):
-        result=super().inspect(s)
-        rows=q.current_events(s,self.report['events'])
-        require(not any(e['type']=='attack_requested' and e.get('actor')!=0 for e in rows),'Only actual actor0 attack requests allowed')
-        return result
+        wait_deadline=None
+        while True:
+            try:result=super().inspect(s)
+            except SettlementPending as pending:
+                remaining=(pending.batch['deadline_ms']-s['bridge_ms'])/1000
+                if wait_deadline is None:wait_deadline=min(self.end,time.monotonic()+min(2,remaining))
+                require(remaining>0 and time.monotonic()<wait_deadline,'Incomplete settlement exceeded read-only wait')
+                self.report.setdefault('settlement_waits',[]).append(dict(state_event_id=s['last_event_id'],batch=pending.batch))
+                self.save();self.page.wait_for_timeout(min(100,max(1,remaining*1000)));s=self.state();continue
+            rows=q.current_events(result,self.report['events'])
+            require(not any(e['type']=='attack_requested' and e.get('actor')!=0 for e in rows),'Only actual actor0 attack requests allowed')
+            return result
 
     def audit(self,s):
         copy=deepcopy(s);sent=copy['packet_counts'].pop('zone:send:140',0)
@@ -496,6 +590,7 @@ class Run(q.Run):
         require(not self.page.locator('#owner-attack').is_checked() and self.page.locator('#pets-attack').is_checked(),'Pet-only normal UI required')
         self.snapshot('before_attack_0',s)
         row=dict(target=deepcopy(self.enemy),before=deepcopy(s),approach=proof,kill_verified=False)
+        self.reference['_battle_binding']=deepcopy(self.enemy);self.reference['_battle_floor']=s['last_event_id']
         self.report['fights'].append(row);started=time.monotonic();self.attack_deadline=min(self.end-30,started+20)
         row.update(started_monotonic=started,deadline_monotonic=self.attack_deadline)
         self.click('#battle-attack',ATTACK,s)
@@ -511,8 +606,9 @@ class Run(q.Run):
             last_hp=now['entity']['hp']
             if now['entity']['hp']==0 or now['entity'].get('status')==1:
                 hits=[e for e in rows if e['type']=='combat' and e.get('source')==pet and e.get('target')==self.enemy['entity']['key']]
-                row['own_hits']=hits;row['kill_verified']=any(e.get('damage',0)>0 for e in hits) and any(e['type']=='entity_state'
-                    and e.get('key')==self.enemy['entity']['key'] and e.get('status')==1 for e in rows)
+                batch=settlement_batch(after,rows,binding=self.enemy,floor=s['last_event_id'],
+                    initial_gold=s['world']['player']['gold'],initial_sp=s['world']['skill_points'])
+                row['own_hits']=hits;row['settlement_batch']=batch;row['kill_verified']=bool(batch and batch['complete'])
                 reason='observed_kill' if row['kill_verified'] else 'death_without_pet_damage';break
             self.page.wait_for_timeout(100)
         row.update(after=deepcopy(after),reason=reason);self.stop();self.enemy=None;self.shot('pet-combat')

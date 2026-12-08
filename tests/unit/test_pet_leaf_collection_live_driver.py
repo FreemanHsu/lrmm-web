@@ -38,7 +38,7 @@ def reference(s):return {k:deepcopy(s['world'][k]) for k in d.FIELDS}
 
 
 def pet_events(s,new,opcode=0xbd,identity=101):
-    return [dict(type='owner_pets',id=identity,epoch=s['epoch'],revision=7,pets=deepcopy(new),opcode=opcode,sequence=identity,received_ms=1000+identity,
+    return [dict(type='owner_pets',id=identity,epoch=s['epoch'],bridge_ms=1000+identity,revision=7,pets=deepcopy(new),opcode=opcode,sequence=identity,received_ms=1000+identity,
         actors_added=[],actors_removed=[],pending_cancelled_slots=[])]
 
 
@@ -97,7 +97,101 @@ def actual_preparation_inputs():
     return report,terminal,proof,args,paths
 
 
+
+def actual_kill_inputs():
+    folder=ROOT/'docs/evidence/t618-pet-leaf-actual01'
+    if not folder.is_dir():folder=Path('/Users/jun/Repos/lrmm-web/docs/evidence/t618-pet-leaf-actual01')
+    report=d.read(folder/'report.json');state=deepcopy(report['first_asset_failure']['state'])
+    ref=deepcopy(report['first_asset_failure']['reference']);fight=deepcopy(report['fights'][0])
+    ref['_battle_binding']=deepcopy(fight['target']);ref['_battle_floor']=fight['before']['last_event_id']
+    return report,state,ref,fight,folder
+
+
 class DriverTests(unittest.TestCase):
+    def test_actual_death_growth_then_late7b_is_one_ordered_settlement(self):
+        report,state,ref,fight,_=actual_kill_inputs();unchanged=d.digest(report['events'])
+        d.assets(ref,state,report['events'])
+        batch=d.settlement_batch(state,report['events'],binding=fight['target'],floor=fight['before']['last_event_id'],
+            initial_gold=ref['player']['gold'],initial_sp=ref['skill_points'])
+        self.assertTrue(batch['complete']);self.assertEqual(batch['death']['id'],128)
+        self.assertEqual(batch['finishing_hits'][0]['id'],149)
+        self.assertLess(batch['finishing_hits'][0]['bridge_ms']-batch['death']['bridge_ms'],33)
+        self.assertEqual(state['world']['player']['level'],13);self.assertEqual(state['world']['player']['gold'],792535)
+        self.assertEqual(state['world']['pets']['0:0']['experience'],'28769')
+        self.assertEqual(d.digest(report['events']),unchanged);self.assertEqual(report['status'],'failed');self.assertEqual(report['pickups'],[])
+        fight.update(after=state,kill_verified=True)
+        attributed=d.attributed_drops(fight,report['events']);self.assertEqual(len(attributed),1)
+        self.assertEqual(attributed[0]['drop'],dict(id=2,kind=0,item=357,count=1,cell=[189,125],generation=3))
+        self.assertEqual(attributed[0]['own_hits'][0]['id'],149)
+
+    def test_actual_raw_packets_match_unreordered_sse_growth_and_damage(self):
+        from gameplay import attack_event,ground_entry
+        from player_growth import player_growth_notice
+        from pet_growth import parse_pet_growth
+        report,state,ref,fight,folder=actual_kill_inputs()
+        packets=[json.loads(line) for line in (folder/'transition-packets.ndjson').read_text().splitlines()]
+        bodies=[bytes.fromhex(row['data']) for row in packets]
+        hits=[attack_event(body,state['world']['player']['entity_id']) for body in bodies if body[0] in (0x7b,0x7c)]
+        events=report['events'];hit_events=[{k:e[k] for k in ('source','target','flags','damage','extra','opcode')} for e in events if e['type']=='combat']
+        self.assertEqual(hits,hit_events);self.assertEqual((hits[0]['damage'],hits[0]['extra']),(36,28))
+        growth=[player_growth_notice(body) for body in bodies if body[0] in (0xb6,0xb8) and body[1]==3]
+        projected=[{k:v for k,v in e.items() if k not in ('id','type','bridge_ms','epoch','actor_kind','received_ms')} for e in events if e['type']=='player_growth']
+        self.assertEqual(growth,projected)
+        death_index=next(i for i,b in enumerate(bodies) if b[0]==0x6e and int.from_bytes(b[1:3],'little')==(4<<13|179) and b[3]==1)
+        hit_index=next(i for i,b in enumerate(bodies) if b[0] in (0x7b,0x7c))
+        leaf_index=next(i for i,b in enumerate(bodies) if b[0]==0x70 and ground_entry(b).get('item')==357)
+        pet_growth=next(parse_pet_growth(b) for b in bodies if b[0]==0xb6 and b[1]==0)
+        self.assertEqual(pet_growth['experience'],28769);self.assertLess(death_index,leaf_index);self.assertLess(leaf_index,hit_index)
+        self.assertLess(packets[hit_index]['received_ms']-packets[death_index]['received_ms'],33)
+
+    def test_half_batch_waits_read_only_and_rejects_timeout_or_asset_change(self):
+        report,state,ref,_,_=actual_kill_inputs();partial=deepcopy(state)
+        partial['last_event_id']=147;partial['bridge_ms']=next(e['bridge_ms'] for e in report['events'] if e['id']==147)+.1
+        partial['packet_counts']['zone:receive:123']=0
+        with self.assertRaises(d.SettlementPending):d.assets(ref,partial,report['events'])
+        bad=deepcopy(partial);bad['world']['inventory']['pocket']['2']['count']-=1
+        with self.assertRaises(AssertionError):d.assets(ref,bad,report['events'])
+        expired=deepcopy(partial);expired['bridge_ms']+=2001
+        with self.assertRaises(AssertionError):d.assets(ref,expired,report['events'])
+        with tempfile.TemporaryDirectory() as out:
+            r=run(out);r.reference=ref;r.epoch=r.attempt=state['epoch'];r.retry=state['retry'];r.pocket=deepcopy(ref['inventory']['pocket'])
+            r.page=Mock();r.collect=Mock();r.audit=Mock();r.state=Mock(return_value=state);r.report['events']=deepcopy(report['events'])
+            self.assertEqual(r.inspect(partial),state);r.page.wait_for_timeout.assert_called_once()
+            self.assertFalse(r.budget.counts);self.assertEqual(r.report['requests'],[])
+            self.assertEqual(r.report['settlement_waits'][0]['batch']['complete'],False)
+
+    def test_settlement_rejects_competitors_reentry_late_hit_and_second_request(self):
+        report,state,ref,_,_=actual_kill_inputs()
+        for problem in ('foreign_hit','other_death','generation','late_hit','second_request','wrong_actor','missing_request','no_death','unknown_gold'):
+            s=deepcopy(state);rows=deepcopy(report['events'])
+            if problem=='foreign_hit':next(e for e in rows if e['type']=='combat')['source']='0:999'
+            if problem=='other_death':next(e for e in rows if e['id']==128)['key']='4:999'
+            if problem=='generation':s['world']['entities']['4:179']['entry_generation']+=1
+            if problem=='late_hit':next(e for e in rows if e['id']==149)['bridge_ms']+=2001;s['bridge_ms']+=3000
+            if problem=='second_request':rows.append(dict(next(e for e in rows if e['id']==119),id=120))
+            if problem=='wrong_actor':next(e for e in rows if e['id']==119)['actor']=3
+            if problem=='missing_request':rows=[e for e in rows if e['id']!=119]
+            if problem=='no_death':rows=[e for e in rows if e['id']!=128];s['bridge_ms']+=3000
+            if problem=='unknown_gold':s['world']['player']['gold']+=1
+            with self.subTest(problem=problem),self.assertRaises(AssertionError):d.assets(ref,s,rows)
+
+    def test_growth_reentry_compares_current_projection_not_old_origin_u64(self):
+        report,state,_,_,_=actual_kill_inputs();before=deepcopy(state['world']['pets']);after=deepcopy(before)
+        old=before['0:0'];raw=bytearray.fromhex(old['record_hex'])
+        struct.pack_into('<H',raw,35,old['level'])
+        struct.pack_into('<3Q',raw,37,*(int(old[k]) for k in ('experience','base_experience','next_experience')))
+        after['0:0']=row(PetView.from_packet(b'\x67'+raw),old['generation']+1)
+        d.cross_pets(before,after)
+        self.assertNotEqual(before['0:0']['record_hex'],after['0:0']['record_hex'])
+        for problem in ('xp','raw92','equipment','budget'):
+            bad=deepcopy(after);bytes_=bytearray.fromhex(bad['0:0']['record_hex'])
+            if problem=='xp':bytes_[37]^=1
+            if problem=='raw92':bytes_[92]^=1
+            if problem=='equipment':bytes_[102]^=1
+            if problem=='budget':bytes_[61]^=1
+            bad['0:0']=row(PetView.from_packet(b'\x67'+bytes_),old['generation']+1)
+            with self.subTest(problem=problem),self.assertRaises(AssertionError):d.cross_pets(before,bad)
+
     def test_actual_failed_preparation_bridges_only_root_verified_cleanup_state(self):
         report,terminal,proof,args,_=actual_preparation_inputs();before=d.digest(report)
         ref,cells=d.preparation_reference(report,terminal,proof,**args)
@@ -333,7 +427,8 @@ class DriverTests(unittest.TestCase):
         with self.assertRaises(AssertionError):d.assets(ref,s)
 
     def test_pet_growth_needs_death_and_preserves_origin_and_equipment(self):
-        s=state();ref=reference(s);p=s['world']['pets']['0:0']
+        s=state();f.enemy(s);ref=reference(s);ref['_battle_binding']=d.q.target(s,'4:8',());ref['_battle_floor']=100
+        s['world']['entities']['4:8'].update(hp=0,status=1);p=s['world']['pets']['0:0']
         # Synthetic explicit future T619 schema, not a real packet claim.
         for r in (p,ref['pets']['0:0']):r.update(experience='0',base_experience='0',next_experience='100')
         p.update(experience='20',provenance='experience',projection_revision=1);s['last_event_id']=105;s['world']['pet_roster_revision']=7
@@ -419,7 +514,8 @@ class DriverTests(unittest.TestCase):
         for value in s['world']['pets'].values():
             sequence+=1;life.apply(b'\x67'+bytes.fromhex(value['record_hex']),501,sequence)
         s['world']['pets']=_rows(life.snapshot()['records']);s['world']['pet_roster_revision']=life.snapshot()['revision']
-        ref=reference(s);old=deepcopy(s['world']['pets']['0:0']);events=f.events(s)
+        f.enemy(s);ref=reference(s);ref['_battle_binding']=d.q.target(s,'4:8',());ref['_battle_floor']=100
+        s['world']['entities']['4:8'].update(hp=0,status=1);old=deepcopy(s['world']['pets']['0:0']);events=f.events(s)
         for e in events:
             if e['type']=='attack_requested':e['actor']=0
             if e['type']=='combat':e['source']='0:'+str(s['world']['player']['entity_id'])
@@ -432,7 +528,7 @@ class DriverTests(unittest.TestCase):
             b'\x53\0',b'\x8e\0\0'+bytes(12),b'\x67'+body67)
         for body in bodies:
             sequence+=1;life.apply(body,501,sequence)
-            event=dict(type='owner_pets',id=104+len(events)-3,epoch=501,opcode=body[0],sequence=sequence,received_ms=1000+sequence,
+            event=dict(type='owner_pets',id=104+len(events)-3,epoch=501,bridge_ms=1040+len(events),opcode=body[0],sequence=sequence,received_ms=1000+sequence,
                 revision=life.snapshot()['revision'],pets=_rows(life.snapshot()['records']))
             events.append(event)
         s['world']['pets']=_rows(life.snapshot()['records']);s['world']['pet_roster_revision']=life.snapshot()['revision'];s['last_event_id']=events[-1]['id']
