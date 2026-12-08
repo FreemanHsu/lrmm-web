@@ -55,6 +55,14 @@ def decode_fireball_an(data: bytes, *, profile=PROFILE) -> dict:
     Per-frame decoded hash packs each pixel as little-endian <HHBH in order.
     """
     _profile(profile)
+    decoded = decode_marked_an(data, max_frames=MAX_FRAMES, max_pixels=MAX_PIXELS)
+    return dict(profile=PROFILE, **decoded)
+
+
+def decode_marked_an(data: bytes, *, max_frames: int, max_pixels: int) -> dict:
+    """Pure bounded marked parser; profile wrappers retain their separate caps."""
+    _integer(max_frames, 1, 26, "frame cap")
+    _integer(max_pixels, 1, 1_000_000, "pixel cap")
     if not isinstance(data, bytes):
         raise TypeError('AN input must be bytes')
     if len(data) > MAX_AN_BYTES:
@@ -71,8 +79,8 @@ def decode_fireball_an(data: bytes, *, profile=PROFILE) -> dict:
         return value
 
     count, = read('<I')
-    if not 1 <= count <= MAX_FRAMES:
-        raise FormatError('Invalid AN frame count (1..8 required)')
+    if not 1 <= count <= max_frames:
+        raise FormatError(f'Invalid AN frame count (1..{max_frames} required)')
     frames, total_pixels = [], 0
     for index in range(count):
         start = pos
@@ -115,8 +123,8 @@ def decode_fireball_an(data: bytes, *, profile=PROFILE) -> dict:
             else:
                 if not run or px + run > width:
                     raise FormatError('Zero run or run crosses row boundary')
-                if total_pixels + run > MAX_PIXELS:
-                    raise FormatError('AN exceeds 100000 recorded pixels')
+                if total_pixels + run > max_pixels:
+                    raise FormatError(f'AN exceeds {max_pixels} recorded pixels')
                 for _ in range(run):
                     keep, color = read('<BH')
                     _source_channels(color, keep)
@@ -136,5 +144,5 @@ def decode_fireball_an(data: bytes, *, profile=PROFILE) -> dict:
         limit = len(data)
     if pos != len(data):
         raise FormatError('Unexpected AN tail')
-    return dict(profile=PROFILE, source_sha256=_sha(data), size=len(data),
+    return dict(source_sha256=_sha(data), size=len(data),
                 pixel_fields=['x', 'y', 'keep', 'rgb555'], frames=frames)
