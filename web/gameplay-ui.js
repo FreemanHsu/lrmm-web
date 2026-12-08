@@ -3,6 +3,7 @@
 class GameplayUI {
  constructor(view,ctx){
   this.v=view;this.ctx=ctx;this.selected=null;this.selectedDrop=null;this.generation=0;this.busy=false;this.hits=[];this.attacks=new Map();this.log=[];this.fighting=new Set();this.images={};this.world=null;this.inventorySelection=null;this.inventoryDestination=null;
+  this.installConsumableDelayLifecycle();
   this.actorAssets={...GAMEPLAY_ASSETS,...window.NPC_ASSETS};
   this.markedNpcAssets=window.NPC_MARKED_ASSETS||{};
   for(const [id,a]of Object.entries(this.actorAssets)){const im=new Image();im.src=a.atlas;this.images[id]=im}
@@ -35,12 +36,17 @@ class GameplayUI {
  async post(path,data){if(!this.v.live.ready)throw Error('连接未就绪');if((window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.fireballUI?.busy||((window.monsterStunUI?.busy||window.areaStunUI?.busy)||(window.petStatItemUI?.busy||(window.dyeItemUI?.busy||window.equipmentEnchantUI?.busy)))))||window.skillLearningUI?.busy||window.questActionUI?.busy))throw Error('请先结束当前角色或技能操作');if(window.equipmentUI?.busy)throw Error('请等待装备结果同步');if(window.shopSaleUI?.busy)throw Error('请等待出售结果同步');if(window.storageUI?.busy||window.starterRewardUI?.busy)throw Error('请先取消奖励预览或等待奖励状态同步');return this.v.live.post(path,{...data,epoch:this.v.live.epoch})}
  async run(fn){if(this.busy)return;const world=this.world,epoch=this.v.live.epoch,stream=this.v.live.generation,valid=()=>this.world===world&&this.v.live.epoch===epoch&&this.v.live.generation===stream;this.busy=true;this.paint();try{await fn()}catch(e){if(valid())this.note(e.message)}finally{if(valid()){this.busy=false;this.paint()}}}
  note(s){document.getElementById('battle-status').textContent=s}
- sync(world){this.selectedPet=null;this.inventorySelection=null;this.inventoryDestination=null;this.generation++;this.world=world;this.selected=null;this.selectedDrop=null;this.selectedDropSnapshot=null;this.busy=false;this.attacks.clear();this.fighting.clear();this.hits=[];this.log=[];this.paint();this.note('已从服务器重建战斗、地面物品、背包和宠物口袋；请选择目标。');this.inventoryNote('背包已从服务器同步。点击物品，再选择一个空槽。');const history=world?.inventory_previous,previous=history?.operation;if(history?.prior_session===true&&Number.isSafeInteger(history.original_epoch)&&history.original_epoch<this.v.live.epoch&&previous?.kind==='pickup_item'){const status={pending:'等待确认',confirmed:'已确认',rejected:'已拒绝',conflict:'结果冲突',unconfirmed:'确认不完整'}[previous.status]||'结果待核对';const message=`上次普通拾取记录：${status}，${previous.recovery_required?'后续消息与原结果矛盾，请核对恢复后的背包；':''}仅供核对；新快照不会补记旧请求成功。`;this.note(message);this.inventoryNote(message)}if(history?.prior_session===true&&Number.isSafeInteger(history.original_epoch)&&history.original_epoch<this.v.live.epoch&&previous?.kind==='use_stat'){this.inventoryNote(`上次${previous.stat==='mp'?'MP':'HP'}物品使用未完整确认；当前背包和属性已重新同步，请核对后重新选择，不会自动重发。`)}if(world?.inventory_operation?.kind==='pickup_item'&&!world.inventory_operation.prior_session)this.event({type:'inventory_operation',epoch:this.v.live.epoch,operation:world.inventory_operation})}
+ sync(world){this.resetConsumableDelay();this.selectedPet=null;this.inventorySelection=null;this.inventoryDestination=null;this.generation++;this.world=world;this.receiveConsumableDelay(world?.consumable_delay_state);this.selected=null;this.selectedDrop=null;this.selectedDropSnapshot=null;this.busy=false;this.attacks.clear();this.fighting.clear();this.hits=[];this.log=[];this.paint();this.note('已从服务器重建战斗、地面物品、背包和宠物口袋；请选择目标。');this.inventoryNote('背包已从服务器同步。点击物品，再选择一个空槽。');const history=world?.inventory_previous,previous=history?.operation;if(history?.prior_session===true&&Number.isSafeInteger(history.original_epoch)&&history.original_epoch<this.v.live.epoch&&previous?.kind==='pickup_item'){const status={pending:'等待确认',confirmed:'已确认',rejected:'已拒绝',conflict:'结果冲突',unconfirmed:'确认不完整'}[previous.status]||'结果待核对';const message=`上次普通拾取记录：${status}，${previous.recovery_required?'后续消息与原结果矛盾，请核对恢复后的背包；':''}仅供核对；新快照不会补记旧请求成功。`;this.note(message);this.inventoryNote(message)}if(history?.prior_session===true&&Number.isSafeInteger(history.original_epoch)&&history.original_epoch<this.v.live.epoch&&previous?.kind==='use_stat'){this.inventoryNote(`上次${previous.stat==='mp'?'MP':'HP'}物品使用未完整确认；当前背包和属性已重新同步，请核对后重新选择，不会自动重发。`)}if(world?.inventory_operation?.kind==='pickup_item'&&!world.inventory_operation.prior_session)this.event({type:'inventory_operation',epoch:this.v.live.epoch,operation:world.inventory_operation})}
  clear(){this.sync(null);this.note('连接变化，已清除旧目标与操作；等待入图。')}
  event(e){
   if(e.epoch!==undefined&&e.epoch!==this.v.live.epoch)return;
   if(e.type==='phase'){if(e.phase!=='online')this.clear();return}
   const w=this.world;if(!w)return;
+  if(e.type==='consumable_delay_state'){
+   if(e.epoch!==this.v.live.epoch)return;
+   if(this.receiveConsumableDelay(e.state))w.consumable_delay_state=structuredClone(this.consumableDelay.state);
+   this.paint();return;
+  }
   if(e.type==='skill_operation'){const old=w.skill_operation;if(old?.request_id===e.operation.request_id&&old.status!=='pending'&&e.operation.status==='pending')return;w.skill_operation={...e.operation}}
   if(e.type==='skill_effects'){
    const state=e.state,u8=v=>Number.isInteger(v)&&v>=0&&v<=255;
@@ -186,7 +192,7 @@ class GameplayUI {
   }
  }
  inventoryNote(message){document.getElementById('inventory-status').textContent=message}
- cancelInventoryPreview(){this.inventoryMoveGuard=null;this.inventorySelection=null;this.inventoryDestination=null}
+ cancelInventoryPreview(){this.clearConsumableDelayTimer();this.inventoryMoveGuard=null;this.inventorySelection=null;this.inventoryDestination=null}
  previewInventoryMove(source,target,expected,guard){
   if(typeof guard!=='function'||!guard()||!Number.isInteger(source)||source<0||source>=80||!Number.isInteger(target)||target<0||target>=80||source===target)return false;
   const item=this.world?.inventory?.pocket?.[source];
@@ -202,7 +208,7 @@ class GameplayUI {
  selectInventory(slot){
   if(!this.world||!this.v.live.ready||this.busy||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.fireballUI?.busy||((window.monsterStunUI?.busy||window.areaStunUI?.busy)||(window.petStatItemUI?.busy||(window.dyeItemUI?.busy||window.equipmentEnchantUI?.busy)))))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world.skill_operation?.status==='pending')||this.world.inventory_operation?.status==='pending')return;
   this.inventoryMoveGuard=null;const item=this.world.inventory.pocket[slot];
-  if(item){this.inventorySelection={source_slot:slot,expected:JSON.parse(JSON.stringify(item))};this.inventoryDestination=null;this.inventoryNote(`已选择槽 ${slot} 的 ${this.itemName(item)} × ${item.count}；可选择空槽移动${this.consumableSelection()?`，或使用1件回复角色${this.consumableSelection().profile.stat.toUpperCase()}，加${this.consumableSelection().profile.amount}并受上限限制（满值仍消耗）`:''}。`)}
+  if(item){this.inventorySelection={source_slot:slot,expected:JSON.parse(JSON.stringify(item))};this.inventoryDestination=null;this.inventoryNote(`已选择槽 ${slot} 的 ${this.itemName(item)} × ${item.count}；可选择空槽移动${this.consumableSelection(true)?`，或使用1件回复角色${this.consumableSelection(true).profile.stat.toUpperCase()}，加${this.consumableSelection(true).profile.amount}并受上限限制（满值仍消耗）`:''}。`)}
   else if(this.inventorySelection){this.inventoryDestination=slot;this.inventoryNote(`整堆从槽 ${this.inventorySelection.source_slot} 移至 ${slot}，点击“移动整堆”发送。`)}
   this.paint();
  }
@@ -225,22 +231,75 @@ class GameplayUI {
    }
   }finally{if(valid()){this.busy=false;this.paint()}}
  }
- consumableSelection(){
+ installConsumableDelayLifecycle(){
+  if(this.consumableDelayPagehide)return;
+  this.consumableDelayPagehide=()=>{this.resetConsumableDelay();this.cancelInventoryPreview()};
+  window.addEventListener?.('pagehide',this.consumableDelayPagehide);
+ }
+ clearConsumableDelayTimer(){
+  if(this.consumableDelayTimer!==undefined)clearTimeout(this.consumableDelayTimer);
+  this.consumableDelayTimer=undefined;this.consumableDelayDeadline=null;this.consumableDelayTimerToken=null;
+ }
+ resetConsumableDelay(){this.clearConsumableDelayTimer();this.consumableDelay=null}
+ receiveConsumableDelay(state){
+  this.resetConsumableDelay();
+  const ms=n=>Number.isInteger(n)&&n>=0&&n<=967,rows=state?.remaining_ms;
+  if(!this.world||!this.v.live.ready||state?.profile_id!=='same-item-client-delay-v1'||!Number.isSafeInteger(state.epoch)||state.epoch!==this.v.live.epoch||!ms(state.blocked_ms)||!ms(state.capacity_remaining_ms)||!rows||typeof rows!=='object'||Array.isArray(rows))return;
+  const entries=Object.entries(rows);
+  if(entries.length>20||entries.some(([id,n])=>!/^[1-9][0-9]{0,4}$/.test(id)||Number(id)>65535||!ms(n)))return;
+  this.consumableDelay={state:structuredClone(state),at:performance.now(),world:this.world,epoch:this.v.live.epoch,stream:this.v.live.generation};
+  return true;
+ }
+ consumableDelayRemaining(profile){
+  if(profile.profile_id!=='ordinary-character-stat-delayed-v1')return 0;
+  const anchor=this.consumableDelay;
+  if(!anchor||!this.v.live.ready||anchor.world!==this.world||anchor.epoch!==this.v.live.epoch||anchor.stream!==this.v.live.generation)return null;
+  const elapsed=performance.now()-anchor.at;
+  if(!Number.isFinite(elapsed)||elapsed<0)return null;
+  return Math.max(0,Math.ceil(Math.max(anchor.state.blocked_ms,anchor.state.capacity_remaining_ms,anchor.state.remaining_ms[profile.item]||0)-elapsed));
+ }
+ paintConsumableDelay(button,selected,ready,inventoryBusy){
+  const delayed=selected?.profile.profile_id==='ordinary-character-stat-delayed-v1',remaining=delayed?this.consumableDelayRemaining(selected.profile):0;
+  button.disabled=!ready||inventoryBusy||!selected||remaining===null||remaining>0;
+  button.textContent=delayed?(remaining===null?'等待用药状态同步':remaining>0?`等待 ${remaining} 毫秒`:'使用1件'):'使用1件';
+  button.title=delayed?`同种物品使用间隔 ${selected.profile.client_delay_ms} 毫秒（跨背包槽共享）；${remaining===null?'等待服务器同步当前间隔':remaining>0?`当前还需等待约 ${remaining} 毫秒`:'当前间隔已结束'}。满值仍消耗1件；数量和属性以服务器确认为准。`:'';
+  if(!ready||!delayed||remaining===null||remaining<=0){this.clearConsumableDelayTimer();return}
+  const anchor=this.consumableDelay,deadline=anchor.at+Math.max(anchor.state.blocked_ms,anchor.state.capacity_remaining_ms,anchor.state.remaining_ms[selected.profile.item]||0);
+  if(this.consumableDelayTimer!==undefined&&this.consumableDelayDeadline===deadline)return;
+  this.clearConsumableDelayTimer();this.consumableDelayDeadline=deadline;
+  // One selected-item expiry repaint; no polling, request, receipt or asset update.
+  const token=this.consumableDelayTimerToken={};
+  this.consumableDelayTimer=setTimeout(()=>{
+   if(this.consumableDelayTimerToken!==token)return;
+   this.consumableDelayTimer=undefined;this.consumableDelayDeadline=null;
+   if(this.consumableDelay===anchor&&this.world===anchor.world&&this.v.live.epoch===anchor.epoch&&this.v.live.generation===anchor.stream&&this.v.live.ready)this.paint();
+  },remaining);
+ }
+ consumableSelection(includeWaiting=false){
   const choice=this.inventorySelection,item=choice?.expected,p=this.world?.player;
   if(!item||!p||!Number.isInteger(choice.source_slot)||choice.source_slot<0||choice.source_slot>=80)return null;
   const fields=['slot','item','count','option','option_level','duration','synergy','synergy_level'];
   if(Object.keys(item).length!==fields.length||fields.some(k=>!Number.isInteger(item[k]))||item.slot!==choice.source_slot||item.count<1||item.count>999||fields.slice(3).some(k=>item[k]!==0))return null;
-  const profile=this.world?.consumable_capabilities?.profiles?.find(r=>r.item===item.item);
+  const profiles=this.world?.consumable_capabilities?.profiles;
+  if(!Array.isArray(profiles))return null;
+  const matches=profiles.filter(r=>r&&r.item===item.item),profile=matches.length===1?matches[0]:null;
   if(!profile||profile.target!==3||profile.quantity!==1||!['hp','mp'].includes(profile.stat)||profile.stat_index!==(profile.stat==='hp'?10:11)||!Number.isInteger(profile.amount)||profile.amount<1||profile.amount>65535)return null;
+  if(profile.profile_id==='ordinary-character-stat-delayed-v1'){
+   if(item.item<1||item.item>65535||profile.maximum_stat!==(profile.stat==='hp'?'max_hp':'max_mp')||!Number.isInteger(profile.client_delay_ms)||profile.client_delay_ms<105||profile.client_delay_ms>966)return null;
+   const current=this.world.inventory?.pocket?.[choice.source_slot];
+   if(!current||Object.keys(current).length!==fields.length||fields.some(k=>current[k]!==item[k]))return null;
+   if(!includeWaiting&&this.consumableDelayRemaining(profile)!==0)return null;
+  }else if(![3704,3705,8101,8127,8143,8144,8205,8344,8345,9391].includes(item.item)||(profile.profile_id!==undefined&&profile.profile_id!=='ordinary-character-stat-zero-delay-v1')||(profile.client_delay_ms!==undefined&&profile.client_delay_ms!==0))return null;
   const isHp=profile.stat==='hp',before=isHp?p.hp:p.stats?.[11],maximum=isHp?p.max_hp:p.stats?.[13];
   if(!Number.isInteger(p.hp)||!Number.isInteger(p.max_hp)||p.hp<=0||p.hp>p.max_hp||p.max_hp>65535||p.status===1||!Number.isInteger(before)||!Number.isInteger(maximum)||before<0||before>maximum||maximum>65535)return null;
   return {profile,before,maximum};
  }
  async useStat(){
   const selected=this.consumableSelection();if(!selected)throw Error('请选择当前可用的普通HP或MP物品');
-  const selection=structuredClone(this.inventorySelection),epoch=this.v.live.epoch,generation=this.generation,world=this.world;
+  if(!this.world.inventory_operation?.prior_session&&['pending','unknown','conflict','unconfirmed'].includes(this.world.inventory_operation?.status))throw Error('请等待物品操作结果同步');
+  const selection=structuredClone(this.inventorySelection),epoch=this.v.live.epoch,stream=this.v.live.generation,generation=this.generation,world=this.world;
   const result=await this.post('/api/inventory/use-stat',{...selection,request_id:crypto.randomUUID()});
-  if(epoch!==this.v.live.epoch||generation!==this.generation||world!==this.world)return;
+  if(epoch!==this.v.live.epoch||stream!==this.v.live.generation||generation!==this.generation||world!==this.world)return;
   if(result.status==='pending'&&!(world.inventory_operation?.request_id===result.request_id&&world.inventory_operation.status!=='pending'))this.inventoryNote(`使用请求已发送，等待服务器${selected.profile.stat.toUpperCase()}和数量确认。`);
  }
  async useHp(){
@@ -277,8 +336,8 @@ class GameplayUI {
   $('drop-pickup').title=coreReason;$('drop-cancel').disabled=!this.selectedDrop;$('drop-list').disabled=!ready||actionBusy;
   $('actor-health').textContent=w?[`角色 ${w.player.hp}/${w.player.max_hp} · ${w.player.hp===0?'死亡':this.fighting.has(3)?'接近／攻击中':'待命'}`,...Object.values(w.pets).filter(p=>p.storage===0).map(p=>`宠物${p.slot+1} ${this.name(p.resource)} ${p.hp}/${p.max_hp} · ${p.hp===0?'死亡':this.fighting.has(p.slot)?'接近／攻击中':'跟随'}`)].join('　｜　'):'未连接真实服务器';
   $('combat-log').textContent=this.log.join('\n')||'普通攻击结果将在这里显示';
-  const inventoryBusy=actionBusy||w?.inventory_operation?.status==='pending';
-  $('inventory-use-hp').disabled=!ready||inventoryBusy||!this.consumableSelection();
+  const inventoryBusy=actionBusy||(!w?.inventory_operation?.prior_session&&['pending','unknown','conflict','unconfirmed'].includes(w?.inventory_operation?.status));
+  this.paintConsumableDelay($('inventory-use-hp'),this.consumableSelection(true),ready,inventoryBusy);
   $('inventory-move').disabled=!ready||inventoryBusy||!this.inventorySelection||this.inventoryDestination===null;
   $('inventory-cancel').disabled=inventoryBusy||!this.inventorySelection;
   const signature=JSON.stringify([w?.inventory||{},this.inventorySelection,this.inventoryDestination,ready,inventoryBusy]);if(this.inventorySignature!==signature){this.inventorySignature=signature;this.inventory('bag-grid',w?.inventory?.pocket||{},80);this.inventory('equipment-grid',w?.inventory?.equipment||{},15);$('bag-count').textContent=`背包 ${Object.keys(w?.inventory?.pocket||{}).length}/80 · 槽位编号 0–79`}
