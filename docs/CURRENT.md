@@ -55,3 +55,7 @@ T676/T679/T680均停工、binary补丁等价集成、必要产物及增量bundle
 
 ## 本批集成增量
 T684正常小地图已接，root Chrome159离线合成入口/移动/不同图切换/断线恢复/pagehide通过，零游戏API；证据t684-minimap-offline。实际在线与Windows对照仍欠，不另起经济实测。T682 c7ceeff、T683 4e8e86d已交付停工，root待审查集成和API/UI接线。第二账号仍待用户答复。T684私有材料已归档，有限离线里程碑清理待执行；T682/T683成果未验收，暂保留树。
+
+T686私聊session与T687正常私聊UI在a149648独立树并行；root独占公共接线与普通HP/MP使用扩展。T683当前配置核对root独占既有private console：仅两个固定配置SELECT，无账号/存档SQL，无游戏连接；结束条件正常console logout，lease在var/t683-current-config-01/lease.json。
+
+T683两固定SELECT现已完成：十项全部匹配、console正常退出、lease released，无游戏会话与资产变化。T684树/分支/附件已安全清理，证据t684-milestone-cleanup。T686/T687已交付停工并集成3114db4/fd6d2e3，root完成私聊与普通HP/MP入口，T688进行公共接线回归/正常Chrome验收；真实双账号与新MP消费仍欠，下一步按可玩闭环收束。

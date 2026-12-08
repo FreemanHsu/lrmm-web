@@ -2,6 +2,7 @@
 from copy import deepcopy
 from inventory_transfer import InventoryTransfer
 from ordinary_pickup import OrdinaryPickup
+from consumables import StatItemUse
 
 
 class InventoryHistory:
@@ -19,7 +20,7 @@ class InventoryHistory:
 
  def start_inventory_history(self,operation):
   owner=self.inventory_history_owner()
-  self._inventory_history_context=(operation,self.epoch,owner) if isinstance(operation,(InventoryTransfer,OrdinaryPickup)) and owner else None
+  self._inventory_history_context=(operation,self.epoch,owner) if isinstance(operation,(InventoryTransfer,OrdinaryPickup,StatItemUse)) and owner else None
 
  def remember_inventory_history(self,operation,result):
   context=self._inventory_history_context

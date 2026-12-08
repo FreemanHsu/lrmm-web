@@ -27,7 +27,9 @@ from inventory_ops import InventoryMove,move_request
 from inventory_transfer import InventoryTransfer
 from inventory_transfer_session import InventoryTransferSession
 from inventory_history import InventoryHistory
-from consumables import HpItemUse,hp_use_request
+from consumables import HpItemUse,hp_use_request,StatItemUse
+from stat_item_session import StatItemSession,capabilities as consumable_capabilities
+from chat_session import ChatSession
 from npc import npc_request,system_message
 from dialogs import DialogSession
 from npc_policy import POLICY,capabilities
@@ -59,7 +61,7 @@ from storage_pet_session import StoragePetSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,SelfEvasionSession,Bridge):
+class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,SelfEvasionSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -81,6 +83,7 @@ class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,Storag
   self.epoch=max(self.epoch,self.starter_reward_epoch_high_water)
   if self.epoch>0:self.advance_starter_reward_epoch()
   self._starter_reward_last_summary=copy.deepcopy(self.starter_reward_summary())
+  self.init_chat_session()
  def _starter_reward_close_menu(self):
   super()._starter_reward_close_menu();self.publish_dialog()
  def _starter_reward_publish(self):
@@ -224,6 +227,7 @@ class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,Storag
   return parsed
  def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
  def set_phase(self,phase,**data):
+  if phase!='online':self.invalidate_chat_context()
   if phase!='online':self.invalidate_map_collision();self.invalidate_starter_reward('disconnected')
   if phase!='online':self.invalidate_starter_snapshot_context()
   if phase!='online':self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_pet_synthesis_execution();self.invalidate_quest_context();self.invalidate_storage_phase()
@@ -247,7 +251,7 @@ class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,Storag
   self._starter_reward_publish()
  def state(self):
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
-   'epoch':self.epoch,'retry':self.retry,'world':self.world,'characters':self.characters,
+   'epoch':self.epoch,'retry':self.retry,'chat':self.chat_snapshot(),'world':self.world,'characters':self.characters,
    'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),
    'storage_session':self.storage_session_view(),'storage_capabilities':self.storage_capabilities_view(),
    'storage_operation':self.storage_operation_view(),'storage_operations':self.storage_operations_view(),
@@ -288,7 +292,7 @@ class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,Storag
         or type(obj['epoch'])is not int or type(obj['selection_id'])is not int
         or obj['epoch']!=self.epoch or not self._character_selection_current(context)
         or obj['selection_id']!=context[2]):raise ValueError('旧选角窗口不能取消当前连接，请同步状态')
-   self.invalidate_starter_reward('logout');self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_pet_synthesis_execution();self.invalidate_quest_context()
+   self.invalidate_chat_context();self.invalidate_starter_reward('logout');self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_pet_synthesis_execution();self.invalidate_quest_context()
    self.desired=False;self.epoch+=1;self.advance_starter_reward_epoch();self.invalidate_character_selection()
    if self.runner:
     self.runner.cancel();await asyncio.gather(self.runner,return_exceptions=True);self.runner=None
@@ -302,7 +306,7 @@ class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,Storag
   failures=0
   while self.desired:
    if now()<self.fault_until:await asyncio.sleep((self.fault_until-now())/1000)
-   self.invalidate_starter_reward('disconnected');self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_pet_synthesis_execution();self.invalidate_quest_context()
+   self.invalidate_chat_context();self.invalidate_starter_reward('disconnected');self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_pet_synthesis_execution();self.invalidate_quest_context()
    self.epoch+=1;self.advance_starter_reward_epoch();self.world=None;self.latest={};self.metrics=[];self.seen=set();self.loaded=False
    self.packet_counts={};self.pending=None;self.ready=False
    self.gold_context=None
@@ -349,13 +353,15 @@ class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,Storag
    if self.desired:await asyncio.sleep(min(8,2**(failures-1)))
  def begin_transition(self,t):
   if self.transition and not self.loaded:return
-  self.invalidate_starter_reward('entry_changed');self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_pet_synthesis_execution();self.invalidate_quest_context()
+  self.invalidate_chat_context();self.invalidate_starter_reward('entry_changed');self.invalidate_starter_snapshot_context();self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_pet_synthesis_execution();self.invalidate_quest_context()
   if self.inventory_intent and self.inventory_requests.get(self.inventory_intent.request_id,{}).get('status')=='pending':self.finish_inventory('unconfirmed')
   self.transition={'from_map':self.world['map']if self.world else None,'started_ms':t,'previous_epoch':self.epoch}
   self.epoch+=1;self.advance_starter_reward_epoch();self.world=None;self.latest={};self.seen=set();self.loaded=False;self.metrics=[];self.dialog=None
   self.inventory_intent=None;self.inventory_requests={};self.dialog_session=DialogSession()
   self.set_phase('transitioning');self.emit('map_leave',**self.transition)
  async def on_packet(self,b,t):
+  if b and b[0] in (0x7e,0x7f):
+   self.observe_chat(b);return
   # BE is an absolute balance. Validate before changing any session state.
   parsed_gold=gold_update(b) if b[0]==0xbe else None
   self.skill_rx_seq+=1
@@ -438,6 +444,8 @@ class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,Storag
    # assets still fail the existing pre-69 readiness check below.
    data=json.loads(map_file.read_text()) if map_file.is_file() else {}
    self.world=new_world;self.characters=self.client.characters
+   self.world['consumable_capabilities']=consumable_capabilities()
+   self.reset_chat_entry()
    self.reset_map_collision(data)
    self.gold_context=(self.epoch,self.client,self.world)
    self.world.update(inventory={'pocket':{},'equipment':{}},drops={},drop_generation=0,combat={'target':None,'events':[]},pickup_pending={},inventory_operation=None,npc_block_centers=[],pets_snapshot_complete=False,skills=[],skill_points=None,skills_snapshot_complete=False)
@@ -612,6 +620,7 @@ class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,Storag
     self.emit('vitals',actor_kind=kind,index=index,value=value,entity_id=actor.get('id'))
     if kind==3:
      if index==10:self.observe_item_hp(value)
+     self.observe_item_stat(kind,index,value)
      self.observe_skill_stats({index:value})
   elif op==0xf3 and self.world:
    message=system_message(b)
@@ -819,7 +828,8 @@ class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,Storag
   if not operation or isinstance(operation,(CorePickup,OrdinaryPickup)) or not self.world:return
   if self.inventory_requests.get(operation.request_id,{}).get('status')!='pending':return
   # Updates while queued for the socket write are state, not this request's ACK.
-  if isinstance(operation,InventoryTransfer) and not getattr(operation,'_gateway_write_gate_passed',False):return
+  if isinstance(operation,(InventoryTransfer,StatItemUse)) and not getattr(operation,'_gateway_write_gate_passed',False) and not (isinstance(operation,StatItemUse) and full):return
+  if isinstance(operation,StatItemUse) and not full and self.skill_rx_seq<=getattr(operation,'_gateway_rx_floor',self.skill_rx_seq):return
   outcome=operation.observe(self.world['inventory']['pocket'],slot,full)
   if outcome is None:return
   self.finish_inventory(outcome)
@@ -835,7 +845,7 @@ class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,Storag
  def finish_inventory(self,status):
   operation=self.inventory_intent
   if not operation:return
-  if isinstance(operation,(InventoryTransfer,OrdinaryPickup)) and status in ('unconfirmed','conflict'):operation.finish(status)
+  if isinstance(operation,(InventoryTransfer,OrdinaryPickup,StatItemUse)) and status in ('unconfirmed','conflict'):operation.finish(status)
   if isinstance(operation,OrdinaryPickup):status=operation.status
   result={**operation.public(),'status':status}
   self.remember_inventory_history(operation,result)
@@ -889,26 +899,32 @@ class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,Storag
   self.retire_ordinary_pickup_watch()
   request_id=operation.request_id
   self.inventory_intent=operation
-  if isinstance(operation,InventoryTransfer):operation._gateway_write_gate_passed=False
+  if isinstance(operation,(InventoryTransfer,StatItemUse)):operation._gateway_write_gate_passed=False
   self.start_inventory_history(operation)
   result={**operation.public(),'status':'pending'}
   self.inventory_requests[request_id]=result;self.world['inventory_operation']=result
   self.emit('inventory_operation',operation=copy.deepcopy(result))
   epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone
+  entry_generation=self.entry_generation
   transfer_before=copy.deepcopy(world['inventory']['pocket']) if isinstance(operation,InventoryTransfer) else None
-  def current():return self.epoch==epoch and self.client is client and self.world is world and getattr(self.client,'zone',None) is zone
+  def current():return self.epoch==epoch and self.client is client and self.world is world and getattr(self.client,'zone',None) is zone and (not isinstance(operation,StatItemUse) or self.entry_generation==entry_generation)
   def writable():
    valid=(current() and self.ready and self.inventory_intent is operation
           and self.inventory_requests.get(request_id,{}).get('status')=='pending'
-          and (transfer_before is None or world['inventory']['pocket']==transfer_before))
+          and (transfer_before is None or world['inventory']['pocket']==transfer_before)
+          and (not isinstance(operation,StatItemUse) or self.stat_item_writable(operation)))
    # Connection.send calls this under its write lock, with no await before write.
-   if valid and isinstance(operation,InventoryTransfer):operation._gateway_write_gate_passed=True
+   if valid and isinstance(operation,(InventoryTransfer,StatItemUse)):
+    operation._gateway_write_gate_passed=True
+    if isinstance(operation,StatItemUse):operation._gateway_rx_floor=self.skill_rx_seq
    return valid
   try:await asyncio.wait_for(client.send_guarded(payload,writable),3)
   except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
+   captured=None
    if current() and self.inventory_intent is operation and self.inventory_requests.get(request_id,{}).get('status')=='pending':
-    self.finish_inventory('unconfirmed');self.reconcile_inventory()
+    self.finish_inventory('unconfirmed');captured=copy.deepcopy(self.inventory_requests[request_id]);self.reconcile_inventory()
    if isinstance(error,asyncio.CancelledError):raise
+   if captured is not None:return captured
    if not current():raise ValueError('会话已变化，旧操作结果以重新同步的背包为准') from error
    return copy.deepcopy(self.inventory_requests[request_id])
   if not current():raise ValueError('会话已变化，旧操作结果以重新同步的背包为准')
@@ -1004,6 +1020,7 @@ class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,Storag
      if uncertain:self.publish_dialog(uncertain);self.reconcile_inventory()
    self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
+  if path=='/api/chat/whisper':return await self.whisper_chat(obj)
   if path=='/api/npc/starter-reward':return await self.starter_reward_action(obj)
   if path=='/api/characters/select':return await self.select_character(obj)
   if path=='/api/characters/templates':return await self.read_character_templates(obj)
@@ -1057,6 +1074,7 @@ class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,Storag
    if 'actors'in obj and type(obj['actors'])is not list:raise ValueError('无效移动成员')
    return await self.send_move(obj.get('targets'),epoch=obj['epoch'],actors=obj.get('actors'))
   if path=='/api/inventory/move':return await self.move_inventory(obj)
+  if path=='/api/inventory/use-stat':return await self.use_stat_inventory(obj)
   if path=='/api/inventory/use-hp':return await self.move_inventory(obj,'use_hp')
   if path=='/api/core/pickup':return await self.pickup_core(obj)
   if path=='/api/pickup':return await self.pickup_item(obj)

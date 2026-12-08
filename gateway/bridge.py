@@ -16,7 +16,9 @@ class Bridge:
   self.log=RUNTIME/'live-events.ndjson'
  def emit(self,kind,**data):
   self.serial+=1;e={'id':self.serial,'type':kind,'bridge_ms':now(),**data};self.events.append(e);self.events=self.events[-2000:]
-  with self.log.open('a')as f:f.write(json.dumps(e,separators=(',',':'))+'\n')
+  # Private chat stays in the bounded live stream, never permanent diagnostics.
+  if kind!='chat_state':
+   with self.log.open('a')as f:f.write(json.dumps(e,separators=(',',':'))+'\n')
   for q in list(self.listeners):
    if q.full():
     # End a lagging stream so EventSource reconnects and fetches a fresh snapshot.

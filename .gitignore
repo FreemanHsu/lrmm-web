@@ -62,3 +62,6 @@ web/*
 
 !web/minimap-ui.js
 !web/minimap-ui.css
+
+!web/chat-ui.js
+!web/chat-ui.css

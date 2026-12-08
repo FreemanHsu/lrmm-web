@@ -13,6 +13,7 @@ node tests/js/test_character_selection_review.js
 node tests/js/test_avatar.js
 node tests/js/test_map_object_renderer.js
 node tests/js/test_inventory_ui.js
+node tests/js/test_stat_item_ui.js
 node tests/js/test_inventory_transfer_ui.js
 node tests/js/test_equipment_ui.js
 node tests/js/test_skill_allocation_ui.js
@@ -41,6 +42,7 @@ node tests/js/test_quest_action_transport.js
 node tests/js/test_skill_ui.js
 node tests/js/test_play_shell.js
 node tests/js/test_minimap_ui.js
+node tests/js/test_chat_ui.js
 node tests/js/test_selfheal_ui.js
 node tests/js/test_selfheal_presentation.js
 node tests/js/test_npc_ui.js
