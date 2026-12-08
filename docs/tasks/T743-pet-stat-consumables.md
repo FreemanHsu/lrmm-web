@@ -17,3 +17,5 @@ root已先确认独立接口方案；`gateway/pet_stat_consumables.py`冻结完�
 原证工具复用已归档T683十行，不重扫静态数据库；原EXE/ASM/SCT SHA核验通过。16项新增纯模型和13项旧主人Stat针对回归通过，全部synthetic，未跑全默认或进行实服操作。
 
 独有产物仅本树 `var/t743/`：source JSON (58858B, SHA eedd532eada0a5b4714494495aa67c612411ae865fcf9f27266d23cece5f067e)、pet-stat-unit.log、character-stat-regression.log；三者完整哈希在研究文档。root验收后须先归档再安全清理任务树/分支。本任务交接后停止使用本树，无后台任务或共享缓存改动。实际宠物消耗、拒绝、恢复/保存及原Windows交互均未验，不标完整功能。
+
+root审查22e17f4→f733915集成；重跑16新模型+13旧主人模型通过。root重跑原证工具输出SHA完全等于交付eedd532eada0a5b4714494495aa67c612411ae865fcf9f27266d23cece5f067e，源码窗口和十项有限范围复用归档，原证入evidence/t743-original-pet-items。纯组件有限验收，实际使用仍待T745/T746会话与正常界面。

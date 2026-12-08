@@ -688,3 +688,6 @@ entity事件带完整当前entity/原generation与epoch，web先投影再交UI�
 ## T741 原火球有限表现
 
 当前confirmed8lv5/MP+success/raw1/合法damage事件且非prior才启动；snapshot终态不重播。绑定epoch/stream/world/target key/resource/generation/实际remote actor引用，原WAV94默认关闭须玩家开启。ef020 pass4全场实体前，ef021 pass1目标body后，均原target脚点/方向0无旋转；双timer与隐藏flag/u16截断保留。root每render实际25ms观察阶段清completed，同tick幂等；页面跳帧不会虚构未执行的Windows阶段。仅type0施法动作与419已核13步目标动作，未核声音10/其它目标动作仍欠项。
+
+### T744背包拖放入口
+正常bag-grid native拖放仅生成既有move/transfer预览，源/目标完整八字段、epoch/stream/world/代际及一次性本地token绑定；drop从不发包。Shift普通3704→空槽仅网页拆分入口，数量明确输入；兼容堆合并与普通不同单件交换沿原有限协议。共享锁/全快照/换代/关闭/pagehide作废未发送选择，守卫只撤自己未发送预览，不取消已发送经济receipt。shared paint按Quickbar后InventoryDrag顺序；支持药品保留两种MIME，不让快捷栏取消非绑定物品拖动。点击/下拉/键盘入口保留，触屏原生drag尚未声称支持。

@@ -51,3 +51,9 @@ window.inventoryDragUI=new window.InventoryDragUI({
 三个生产JS的`node --check`、新增测试语法与`git diff --check`通过。首轮新增测试的锁fixture缺少request_id，触发现有transfer对真实收据形状的假设；已按真实收据补request_id后通过，没有修改旧锁模型或把fixture错误扩成协议研究。未跑全默认（无新协议或后端改动），未操作Chrome/网络/API/SQL/进程/凭据/原目录；Node fake DOM不是浏览器、实服、原Windows、触屏或经济恢复证明。root接线后的真实浏览器拖动/双MIME/收起与布局可访问性仍待验；经济和异常恢复复用既有可靠证据，未重新声称实服完成。
 
 交付后停止本树写入；本任务未创建var、缓存或独有临时产物。root在里程碑验收并集成后按补丁等价/实际集成记录、clean含ignored与独有成果检查清理任务树/分支；不推送、不改变main。
+
+## root集成验收
+
+ed392d1→076b8cb已根审集成。root已接正常页sync/event/pagehide/disconnect、共享paint末尾、面板show/close同步生命周期及Quickbar双MIME。正常非药品不再被快捷栏监听取消，可绑药品保留copyMove与两类载体，未阻止快捷栏自身copy绑定。新增JS进入默认检查；18拖放组、42转移与旧背包/快捷栏/壳专项通过，全部默认JS/缓存10.081s通过。
+
+Chrome离线01/02第一次普通拖放通过但第二Shift操作根本没有dragstart；失败快照保留，未改变生产判断。驱动复用既有逐段鼠标native手势后03通过18项，04补明确合成截图标签也通过18项/142静态GET/零API；旧快捷栏完整16项/284静态GET通过。原经济结果复用，不冒称新真实消费或Windows/touch拖放；Shift拆分和二次确认是网页适配。whole/swap/mobile已归档，交换截图根目检可见完整两槽、确认和数量1。

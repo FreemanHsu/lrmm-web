@@ -12,8 +12,9 @@ class QuickbarIntegration {
    const item=e.target?.closest?.('#bag-grid [data-item]'),skill=e.target?.closest?.('#skills-list [data-skill]');
    const node=item||skill;if(!node)return;
    const binding={kind:item?'item':'skill',id:Number(item?node.dataset.item:node.dataset.skill),caster:0};
-   const payload=this.ui.dragPayload(binding);if(!payload||!e.dataTransfer){e.preventDefault();return}
-   e.dataTransfer.setData('application/x-lrmm-quickslot',payload);e.dataTransfer.effectAllowed='copy';
+   const bagDrag=item&&root.inventoryDragUI?.isDrag(e);
+   const payload=this.ui.dragPayload(binding);if(!payload||!e.dataTransfer){if(!bagDrag)e.preventDefault();return}
+   e.dataTransfer.setData('application/x-lrmm-quickslot',payload);e.dataTransfer.effectAllowed=bagDrag?'copyMove':'copy';
   };
   document.addEventListener('dragstart',this.drag);
  }

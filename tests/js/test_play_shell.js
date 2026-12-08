@@ -29,7 +29,9 @@ const original=()=>originalCalls++;
 for(const id of ['skills-toggle','npc-close','shop-close','pet-revive-close','starter-reward-cancel'])$(id).onclick=original;
 const forbidden=()=>{throw Error('Shell must not make requests or invoke game commands')};
 const documentEvents={};
+let dragOpen=0,dragClose=0;
 vm.runInNewContext(source,{
+ window:{inventoryDragUI:{paint(){dragOpen++},close(){dragClose++}}},
  document:{getElementById:$,querySelectorAll:s=>s==='[data-panel-target]'?buttons:closes,addEventListener:(name,fn)=>{documentEvents[name]=fn}},
  MutationObserver:class {constructor(fn){this.fn=fn}observe(node){observers.push({node,fn:this.fn})}},
  fetch:forbidden,XMLHttpRequest:forbidden,EventSource:forbidden,WebSocket:forbidden
@@ -44,6 +46,7 @@ for(const b of buttons){
  assert.match($('panel-notice').textContent,/没有撤销/);
 }
 // Closing only the outer shell preserves pending text and inner menu state.
+assert.equal(dragOpen,1);assert.equal(dragClose,1,'bag close invalidates only its unsent drag preview');
 $('shop-purchase-status').textContent='正在等待服务器确认';$('shop-catalog').hidden=false;
 button('shop-panel').events.click();close('shop-panel').events.click();
 assert.equal($('shop-purchase-status').textContent,'正在等待服务器确认');assert.equal($('shop-catalog').hidden,false);
