@@ -383,6 +383,20 @@ class Run(b.Run):
                 confirm='#pet-summon-confirm';cancel='#pet-summon-cancel'
         require(self.page.locator(confirm).is_enabled() and self.page.locator(cancel).is_enabled(),'Enabled normal preview required');return confirm,cancel
 
+    def verify_ui(self,s,path):
+        # Read-only production UI; wait for its own SSE delivery, independently
+        # of the passive evidence observer and the authoritative GET snapshot.
+        self.page.wait_for_function("""a=>{
+          const eq=(x,y)=>x===y||(x&&y&&typeof x==='object'&&typeof y==='object'
+            &&Object.keys(x).length===Object.keys(y).length&&Object.keys(x).every(k=>Object.hasOwn(y,k)&&eq(x[k],y[k])));
+          const w=gameplay.world,op=a.kind==='heal'?w?.inventory_operation:a.kind==='scroll'?petReviveScrollUI.operation:petUI.world?.pet_operation;
+          return worldPreview.live.ready&&worldPreview.live.epoch===a.epoch&&w===worldPreview.liveWorld
+            &&op?.request_id===a.request_id&&op.status==='confirmed'&&eq(w.inventory,a.inventory)&&eq(w.pets,a.pets)
+            &&eq(w.player,a.player)&&document.getElementById(a.status_id).textContent.includes('确认');
+        }""",arg=dict(kind={HEAL:'heal',SCROLL:'scroll',SUMMON:'summon'}[path],epoch=s['epoch'],
+            request_id=operation(s,path)['request_id'],inventory=s['world']['inventory'],pets=s['world']['pets'],player=s['world']['player'],
+            status_id={HEAL:'inventory-status',SCROLL:'pet-revive-scroll-status',SUMMON:'pet-summon-status'}[path]),timeout=10000)
+
     def perform(self,path):
         s=self.inspect(self.state());self.snapshot('before_preview_'+path.rsplit('/',1)[-1],s)
         confirm,cancel=self.selection(path);self.shot('preview-'+path.rsplit('/',1)[-1]);n=len(self.report['requests']);counts=deepcopy(s['packet_counts'])
@@ -394,7 +408,8 @@ class Run(b.Run):
         confirm,_=self.selection(path);s=self.inspect(self.state());self.snapshot('before_action_'+path.rsplit('/',1)[-1],s)
         self.click(confirm,path,s);after=self.wait(lambda v:operation(v,path) and operation(v,path)['status']=='confirmed')
         self.sync_events(after);self.audit(after);body=next(r['body'] for r in self.report['requests'] if r['path']==path)
-        proof=confirmation(s,after,body,path,self.report['events']);self.report['actions'].append(dict(path=path,**proof))
+        proof=confirmation(s,after,body,path,self.report['events']);self.verify_ui(after,path)
+        self.report['actions'].append(dict(path=path,ui_verified=True,**proof))
         self.last_verified=deepcopy(after);self.inspect(after);self.snapshot('after_action_'+path.rsplit('/',1)[-1],after);self.shot('confirmed-'+path.rsplit('/',1)[-1])
         if path==SUMMON:self.report['pet_summoned']=True
         self.save()
