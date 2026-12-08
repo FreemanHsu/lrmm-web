@@ -18,7 +18,7 @@ sys.path.pop(0)
 
 BASELINE = ROOT / 'docs/evidence/t691-mp-actual03/report.json'
 BASELINE_SHA = 'ba75545f51a8ed91b2b609f2136132e13a4301949fd4da64d723d903a3138d98'
-EXTRA_SOURCES = (__file__, 'tests/unit/test_self_effect_family_live.py', BASELINE,
+EXTRA_SOURCES = (__file__, 'tests/unit/test_self_effect_family_live_driver.py', BASELINE,
                  'docs/evidence/t691-root-verification.json', 'docs/evidence/t697-current-config-02.json')
 PROFILE = dict(skill=1, level=2, target='self', mp_cost=12, effect=1, cooldown_ms=4500, duration_ms=3000)
 SOURCE = dict(slot=12, item=3705, count=1, option=0, option_level=0, duration=0, synergy=0, synergy_level=0)

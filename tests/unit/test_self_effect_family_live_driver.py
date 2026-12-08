@@ -94,7 +94,7 @@ class StageTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             x=OwnedSession(Page(),Path(directory),{},extra_sources=driver.EXTRA_SOURCES)
             self.assertIn('tests/browser/test_self_effect_family_live.py',x.source)
-            self.assertIn('tests/unit/test_self_effect_family_live.py',x.source)
+            self.assertIn('tests/unit/test_self_effect_family_live_driver.py',x.source)
             x.armed=('/api/skill/self-effect',deepcopy(Request.post_data_json),False)
             changed=dict(x.source);changed['tests/browser/test_self_effect_family_live.py']='drift'
             with patch('live_owned_session.source_hashes',return_value=changed) as hashes:

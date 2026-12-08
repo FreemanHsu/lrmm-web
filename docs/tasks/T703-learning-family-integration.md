@@ -13,3 +13,5 @@ T700原c2e5c66→e7eb1ce，T701原cc69c5f→e076535，T702原d9efda7→2fa8ba5�
 真实Chrome159离线family02通过：从正常NPC201进入三项预览，取消无写，再各一次mockPOST及精确技能/余额反馈；API/外网零调用，原page/dispatcher/UI未换。01三项业务断言通过但快速切换合成场景造成未加载完成图片被取消，console socket错误使整体失败；保留原报告。02每个新场景等待networkidle并增加本地静态监听队列后零错误通过，未放宽错误断言或改生产代码。证据t703-learning-browser-01/02。不是实服学习。
 
 T701仅回避1–3级按原相同六槽/ef413/0088分支接原表现，4+和其它技能不同资源仍未接；root原包24组及full-source通过，不冒称新实服视觉。下一实际闭环优先学习强击→投入3SP→原7MP施放effect2→完成后恢复，不逐编号重复所有成功路径。
+
+默认01在执行测试前因unit/browser同名test_self_effect_family_live模块被既有browser搜索路径抢先导入而停止，零测试，不计通过。root将unit改为既有命名惯例*_live_driver.py并更新当前源码冻结列表；历史T699源路径/报告原样保留，不重新实测或改历史哈希。无需改生产代码或测试断言。
