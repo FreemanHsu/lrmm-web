@@ -12,7 +12,7 @@ class SkillPanel {
   this.panel=document.getElementById('skills-panel');
   this.toggle=document.getElementById('skills-toggle');
   this.toggle.onclick=()=>this.open(this.panel.hidden);
-  document.getElementById('skill-self-select').onclick=()=>{this.selected=true;this.note('已选择治愈自己；满HP仍消耗70 MP。点击施放发送，取消选择不会发送。');this.paint(this.world,this.ready,this.busy);this.onSelectionChange()};
+  document.getElementById('skill-self-select').onclick=()=>this.selectSelf();
   document.getElementById('skill-self-cancel').onclick=()=>{this.selected=false;this.note('已取消选择，未发送施放请求。');this.paint(this.world,this.ready,this.busy);this.onSelectionChange()};
   document.getElementById('skill-self-cast').onclick=()=>{if(this.selected&&!document.getElementById('skill-self-cast').disabled){this.selected=false;this.note('满HP施放仍会消耗MP；发送后不能撤销。');this.onCast()}};
   document.addEventListener('keydown',e=>{
@@ -21,6 +21,7 @@ class SkillPanel {
    e.preventDefault();this.open(this.panel.hidden);
   });
  }
+ selectSelf(){if(!SkillPanel.canCast(this.world,this.ready,this.busy))return false;this.selected=true;this.note('已选择治愈自己；满HP仍消耗70 MP。点击施放发送，取消选择不会发送。');this.paint(this.world,this.ready,this.busy);this.onSelectionChange();return true}
  open(show){if(!show){this.selected=false;this.note('已取消未发送的技能选择；已发送的施放结果仍以服务器为准。');this.onClose();this.onSelectionChange()}this.panel.hidden=!show;this.toggle.setAttribute('aria-expanded',String(show))}
  note(message){document.getElementById('skill-self-note').textContent=message}
  paint(world,ready,busy=false){

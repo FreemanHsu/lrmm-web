@@ -1,0 +1,10 @@
+#quickbar{margin:12px 0;padding:12px;border:1px solid #44605e;border-radius:8px;background:#182c30}
+#quickbar .quickbar-slots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+#quickbar .quickbar-slot{min-width:0;min-height:65px;padding:6px 4px;font-size:12px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+#quickbar .quickbar-slot[aria-pressed="true"]{border-color:#ffdfa2;background:#355b54}
+#quickbar .quickbar-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+#quickbar select{max-width:100%;font-size:13px}
+#quickbar label{display:inline-flex;gap:5px;align-items:center;max-width:100%;font-size:13px}
+#quickbar-page{font-size:13px;padding:0 8px}
+#quickbar .quickbar-status{font-size:13px;margin:6px 0 0;min-height:1.5em}
+@media(max-width:650px){#quickbar .quickbar-slots{grid-template-columns:repeat(5,minmax(0,1fr))}#quickbar .quickbar-slot{min-height:56px}}

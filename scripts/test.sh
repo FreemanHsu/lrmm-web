@@ -40,6 +40,8 @@ else
 fi
 node tests/js/test_quest_action_transport.js
 node tests/js/test_skill_ui.js
+node tests/js/test_quickbar_ui.js
+node tests/js/test_quickbar_integration.js
 node tests/js/test_play_shell.js
 node tests/js/test_minimap_ui.js
 node tests/js/test_chat_ui.js

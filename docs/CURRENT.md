@@ -57,4 +57,11 @@ root唯一公共接口、当前配置、实服/Chrome/构建生产缓存、总�
 - **T706**：原683d22d→390f633已精确补丁集成，root正常渲染/build_preview/154缓存接线与离线Chrome已验。全部独有var已归档到var/milestone-archives/t706/delivery，41文件/37461602B逐SHA核；任务树/分支/附件已安全清理，bundle已验。root接线指纹/报告见t706-root-verification。
 - **T707**：独立只读review已交付停止，报告docs/tasks/T707-marked-review.md；固定契约内无像素阻断缺陷。构建多文件IO原子性/硬链接及透明/transform调用边界明确记录，不伪称已测。正常world确认不透明底色、identity transform、同设备像素坐标；Windows仍待。
 
-当前无新增游戏操作，最终角色与资产仍为上方334。下一批按新增覆盖推进原快捷栏与技能/物品机制，第二账号仍只阻塞多人实际验收；完整目标active。
+- **T708**：基线1c7431c，原快捷栏绑定/触发/清除/持久化契约已交付停止；独占docs/tasks/T708-shortcut-behavior.md。复用T045已有定位，只查首个可玩入口的未知，不写网络驱动。
+- **T709**：基线1c7431c，目标技能机制契约已交付停止；优先治愈到自有宠物/已支持目标规则，产出最小请求/结果/配置契约，独占docs/tasks/T709-target-skill-contract.md及var/t709-research（如需）。不扫全技能、不实服。
+- **T710**：独立树/Users/jun/.codex/worktrees/t710/lrmm-web，codex/t710-quickbar-ui，基线1c7431c；原07c75e9→d512ec1已集成停止；root正常适配与Chrome06共16项通过，前5轮失败原因保留。所有激活只进入现有选择、不发送请求；待累计默认回归后清理任务树。
+- **T711**：独立树/Users/jun/.codex/worktrees/t711/lrmm-web，codex/t711-owned-pet-heal，基线1c7431c；原3a26255→447725d已集成停止，root19纯专项通过；固定6lv5→自有存活出战宠的11B codec与三证跟踪，尚不是可用功能，待有限交付清理。
+- **T712**：独立树/Users/jun/.codex/worktrees/t712/lrmm-web，codex/t712-pet-heal-session，基线447725d；仅pet_heal_session.py/专项/任务记录。PetHealSession继承原共享技能会话，目标代际、不同actor三证、去重/恢复与写前守卫实施中。root独占standalone/client/profile/API/UI接线。
+- **root**：快捷栏正常页面有限离线验收通过，启动累计默认回归；技能/物品预览、第一同ID槽与现有意图一致。下一核治愈当前固定配置/接正常目标流程。全部子agent均无账户/浏览器/SQL/缓存/进程操作权。
+
+当前无新增游戏操作，最终角色与资产仍为上方334。新增覆盖队列现为T708快捷操作/T709目标机制；新NPC显示与既有技能罕见边界进入验收欠项，第二账号仍只阻塞多人实际验收。完整目标active。

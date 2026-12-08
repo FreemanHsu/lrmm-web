@@ -644,3 +644,9 @@ T273已确认record101是开放装备槽数0..3，非已穿戴件数。T668唯�
 T692白名单1/2/3/7、对应原等级24组，root可信当前配置provider以(skill,level)返回精确七字段session_parameters；HTTP不得传profile/target/entity/identity。`self_effect_capabilities={profiles:[{skill,level,target,mp_cost,effect,cooldown_ms,duration_ms}]}`；POST `/api/skill/self-effect`接`{epoch,request_id,expected:{skill,level,mp}}`，新收据`kind=self_effect`沿现有`skill_operation`与history，并保留skill/level/expected三证。当前4A必须持有精确level，当前66/45完整且同effect槽为空，写锁再检查；相邻MP扣费+当前99+45三证，未决不重发/恢复不补ACK。旧self-evasion接口与原kind兼容，不额外改变已验占槽行为。新入口占槽保守关闭为支持边界，原版同槽刷新规则仍是欠项；不得用本地计时结束效果。UI只显示已提供能力、已学精确level，取消零POST，HTTP迟到不倒填旧会话。
 
 文件归属：T694 self_evasion_session/intent、skill_cast/client和专项；T696 self-evasion-ui/index技能局部及专项；T695 NPC构建与资源专项；root standalone/state/API/公共beforePost锁、provider/配置观察和总记录。各自隔离树，集成后root复核再实测。
+
+## T708/T710 快捷栏有限接线
+
+原两页20格/F1–F10/Tab/拖入覆盖/右键清除，技能激活只进目标选择，物品ID每次取当前第一同ID占用槽再核合法；不越过不支持首堆。网页当前没有原单一actor选择模型，首批鼠标/F键均只选择已有技能预览或背包源，再由原面板确认；这是明确有限适配，原F单一角色/宠物直用与宠技仍欠项。QuickbarUI只存{kind,id,caster:0}，version1/20格/按origin+name/type本机隔离，绝不保存请求/目标/前像/身份。每次getContext/getSources取当前ready/epoch/stream；拖载体token换代失效；偏好恢复不恢复操作。4A空完整列表只清角色技能格，非空仅显式level0清相同ID；缺失其它技能/物品耗尽保留禁用，补货可重新解析。
+
+root QuickbarIntegration负责来源与公共选择接口，SelfEvasionUI.select/SkillPanel.selectSelf/GameplayUI.selectInventory保持旧意图归属，所有快捷选择零POST。目标确认/经济结果仍走已有权威操作锁/去重/恢复，不能用DOM事件序列或快捷键绕过守卫。Tab只在游戏画布/body/快捷格作用域翻页，输入/IME/修饰/repeat/已消费与Shift+Tab保留浏览器焦点。

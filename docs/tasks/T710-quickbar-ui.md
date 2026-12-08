@@ -40,3 +40,11 @@ DOM：`.quickbar-slots`、`.quickbar-slot`、`[data-quickbar-slot="绝对0..19"]
 root公共来源/预览接线、真实Chrome的鼠标/拖放/按键与存储拒绝行为、下一必要实服快捷入口及恢复；原Windows全视觉/拖动动画、宠物技能与多对象选择、原F单选对象直用、全部清理生命周期、同名重建或同origin换服偏好复用、多标签存储冲突、触屏原交互。没有将这些缺证标成完整验收，也没有新引入经济网络路径。
 
 本地任务提交后停止；root验收集成后按里程碑规则核补丁等价和未提交成果，再清理任务树/分支。没有仅留在var的证据需要归档。
+
+## root接线与有限验收
+
+07c75e9→d512ec1后root接QuickbarIntegration、正常index/CSS与共享paint。SkillPanel新增selectSelf复用原选择逻辑，旧44自疗与skill UI保持；物品按第一同ID占用槽再严格验记录，不能跳过不支持首堆。技能拖柄包含实际命中的SUMMARY。所有快捷激活仅选择已有目标预览/当前背包源，确认仍为原面板意图；原F单一已选actor直接用药未接，不声称完整快捷语义。角色技能空完整表与显式level0清除复用T708，源暂缺不删绑定。
+
+Chrome159正常index实际鼠标/键盘/页面验证16项通过，desktop1440/mobile390截图root目视，266静态GET、零API/WS/外网，源hash稳定、全部自有浏览器/静态server关闭。历史T704状态仅用于离线回放，物品/角色替换明确合成，不改变实服资产。新增共享tests/browser/offline_page.py供之后正常页面验收复用，不改历史driver。
+
+01假定快照重置页码导致定位不存在格；02/04/05跨远端页面的drag_to先滚动、未产生dragstart；03诊断字符串缺括号。均保留failed报告。06改为真实按下/短距移动先跨阈值，再滚动目标/释放，得到SUMMARY dragstart→BUTTON drop/dragend，原断言未放宽。SUMMARY可拖设置单独未解决失败，不能把05冒称成功修复。根证t710-root-verification；完整行为/新实服/Windows视觉/宠技/直接用药继续列欠项。

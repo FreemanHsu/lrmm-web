@@ -371,6 +371,7 @@ window.growthUI=new window.GrowthUI(window.worldPreview);
 window.skillAllocationUI=new window.SkillAllocationUI(window.worldPreview);
 window.skillLearningUI=new window.SkillLearningUI(window.worldPreview);
 window.selfEvasionUI=new window.SelfEvasionUI(window.worldPreview);
+window.quickbarIntegration=window.QuickbarIntegration?new window.QuickbarIntegration(window.worldPreview,el('quickbar')):null;
 // Capture original paints once. Each completion repaints siblings directly;
 // legacy sibling notifications during this pass are already covered.
 const actionUIs=[window.storageUI,window.npcUI,window.shopUI,window.shopSaleUI,window.equipmentUI,window.growthUI,window.skillAllocationUI,window.skillLearningUI,window.questActionUI,window.selfEvasionUI,
@@ -381,8 +382,9 @@ let actionPainting=false;
 for(const ui of actionUIs)ui.paint=()=>{
  if(actionPainting)return;
  actionPainting=true;
- try{for(const paint of actionPaints)paint()}finally{actionPainting=false}
+ try{for(const paint of actionPaints)paint();window.quickbarIntegration?.paint()}finally{actionPainting=false}
 };
+window.quickbarIntegration?.paint();
 function loop(time){if(last!==null&&!paused){accumulator+=Math.min(time-last,200);while(accumulator>=25){sim.tick(25);for(const r of remoteActors.values())r.tick(25);accumulator-=25}}last=time;frames++;if(time-fpsStart>=1000){fps=Math.round(frames*1000/(time-fpsStart));frames=0;fpsStart=time}render();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 live.resumeIfRequested().catch(e=>networkStatus('同步尚未完成：'+e.message));

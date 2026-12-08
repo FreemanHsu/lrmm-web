@@ -1,0 +1,90 @@
+/* Shortcut choices reuse existing, server-authoritative controls. No transport. */
+(function(root){
+'use strict';
+const itemFields=['slot','item','count','option','option_level','duration','synergy','synergy_level'];
+const ordinary=(item,id)=>item&&item.item===id&&Object.keys(item).length===itemFields.length&&itemFields.every(k=>Number.isInteger(item[k]))&&item.slot>=0&&item.slot<80&&item.count>0&&item.count<=999&&itemFields.slice(3).every(k=>item[k]===0);
+const firstItem=(world,id)=>Object.entries(world?.inventory?.pocket||{}).filter(([,item])=>item?.item===id).sort((a,b)=>Number(a[0])-Number(b[0]))[0]||null;
+class QuickbarIntegration {
+ constructor(view,element){
+  this.v=view;
+  this.ui=new root.QuickbarUI({element,getContext:()=>this.context(),getSources:()=>this.sources(),onActivate:b=>this.activate(b)});
+  this.drag=e=>{
+   const item=e.target?.closest?.('#bag-grid [data-item]'),skill=e.target?.closest?.('#skills-list [data-skill]');
+   const node=item||skill;if(!node)return;
+   const binding={kind:item?'item':'skill',id:Number(item?node.dataset.item:node.dataset.skill),caster:0};
+   const payload=this.ui.dragPayload(binding);if(!payload||!e.dataTransfer){e.preventDefault();return}
+   e.dataTransfer.setData('application/x-lrmm-quickslot',payload);e.dataTransfer.effectAllowed='copy';
+  };
+  document.addEventListener('dragstart',this.drag);
+ }
+ context(){
+  const w=this.v.liveWorld,p=w?.player,valid=p&&typeof p.name==='string'&&p.name.length>0&&p.name.length<=64&&Number.isInteger(p.type);
+  return {ready:!!(valid&&this.v.live.ready&&root.gameplay?.world===w),identity:valid?JSON.stringify([location.origin,p.type,p.name]):'',token:JSON.stringify([this.v.live.epoch,this.v.live.generation,valid?[location.origin,p.type,p.name]:null])};
+ }
+ sources(){
+  const w=this.v.liveWorld;if(!this.context().ready)return [];
+  const result=[],skills=w.skills_snapshot_complete===true&&Array.isArray(w.skills)?w.skills:[];
+  for(const row of skills){
+   const profile=root.selfEvasionUI?.available().find(p=>p.skill===row.skill&&p.level===row.level);
+   if(!profile&&!(row.skill===6&&row.level===5))continue;
+   result.push({kind:'skill',id:row.skill,caster:0,label:(root.SkillCatalog?.entries?.[row.skill]?.name||'技能 '+row.skill)+' · '+row.level+'级',available:row.level>0});
+  }
+  for(const p of w.consumable_capabilities?.profiles||[]){
+   if(p.target!==3||p.quantity!==1||!['hp','mp'].includes(p.stat)||!Number.isInteger(p.item)||result.some(r=>r.kind==='item'&&r.id===p.item))continue;
+   result.push({kind:'item',id:p.item,caster:0,label:root.GAME_CATALOG?.items?.[p.item]?.name||'物品 '+p.item,available:(()=>{const first=firstItem(w,p.item);return !!first&&String(first[1].slot)===first[0]&&ordinary(first[1],p.item)})()});
+  }
+  return result;
+ }
+ gate(){
+  if(!this.context().ready)return '请等待当前角色完整同步。';
+  if(root.selfEvasionUI?.busy||root.gameplay?.skillPanel?.selected)return '请先确认或取消当前技能选择。';
+  return this.v.selfEvasionGate?.()??'等待操作状态同步。';
+ }
+ activate(binding){
+  const reason=this.gate();if(reason)return {ok:false,message:reason};
+  if(!this.sources().some(s=>s.kind===binding.kind&&s.id===binding.id&&s.caster===binding.caster&&s.available))return {ok:false,message:'当前技能或物品不可用，请核对服务器状态。'};
+  if(binding.kind==='skill'){
+   const panel=root.gameplay.skillPanel;
+   if(binding.id===6){
+    if(!root.SkillPanel.canCast(panel.world,panel.ready,panel.busy))return {ok:false,message:'当前不能选择治愈自己，请检查等级、MP和操作状态。'};
+    panel.open(true);const selected=panel.selectSelf();
+    return {ok:selected===true,message:'已选择治愈自己；请在技能面板确认或取消。'};
+   }
+   const ui=root.selfEvasionUI,p=ui.available().find(p=>p.skill===binding.id);
+   if(!p)return {ok:false,message:'当前自用技能配置未同步。'};
+   ui.selectedKey=p.skill+':'+p.level;ui.paint();
+   const blocked=ui.gate();if(blocked)return {ok:false,message:blocked};
+   panel.open(true);
+   return {ok:ui.select()===true,message:'已选择对自己施放；请在技能面板确认或取消。'};
+  }
+  const token=this.context().token,w=this.v.liveWorld;
+  const first=firstItem(w,binding.id);
+  if(!first||String(first[1].slot)!==first[0]||!ordinary(first[1],binding.id))return {ok:false,message:'背包中已没有此物品。'};
+  const [slot,item]=first;root.gameplay.selectInventory(Number(slot));
+  const selected=root.gameplay.inventorySelection;
+  if(this.context().token!==token||selected?.source_slot!==Number(slot)||JSON.stringify(selected.expected)!==JSON.stringify(item))return {ok:false,message:'未能选择当前物品，请等待现有操作结束。'};
+  const panel=document.getElementById('bag-panel');
+  if(panel.hidden)document.querySelector('[data-panel-target="bag-panel"]').click();
+  return {ok:true,message:'已按物品编号选择当前背包槽；点击“使用”确认给角色使用，或取消选择。'};
+ }
+ paint(){
+  this.ui.paint();
+  const w=this.v.liveWorld;
+  if(this.context().ready&&w.skills_snapshot_complete===true&&Array.isArray(w.skills)){
+   const ids=w.skills.filter(s=>s.level===0).map(s=>s.skill);
+   if(!w.skills.length)this.ui.clearSkills(null);else if(ids.length)this.ui.clearSkills(ids);
+  }
+  // Root owns the source DOM. Binding is checked again at drag start/drop.
+  const sources=this.sources();
+  for(const node of document.querySelectorAll('#skills-list [data-skill],#bag-grid [data-item]')){
+   const kind=node.dataset.skill?'skill':'item',id=Number(node.dataset.skill||node.dataset.item);
+   const available=sources.some(s=>s.kind===kind&&s.id===id&&s.available);
+   node.draggable=available;
+   // Chromium handles pointer-down on SUMMARY itself, not its DETAILS parent.
+   const summary=node.querySelector?.('summary');if(summary)summary.draggable=available;
+  }
+ }
+ destroy(){document.removeEventListener('dragstart',this.drag);this.ui.destroy()}
+}
+root.QuickbarIntegration=QuickbarIntegration;
+})(window);
