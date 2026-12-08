@@ -1,0 +1,26 @@
+{
+  "source_commit": "217bfe62dca33d755e2f620e71b73fa6c35987f2",
+  "report_sha256": "d8159704921b8978368aaee4bb39af9b252a29e62f2dc577bbfb5c4d7bd52c00",
+  "source_files": 230,
+  "raw_packets": 42,
+  "epochs": [
+    460,
+    461,
+    462
+  ],
+  "full_assets": "matched",
+  "remaining": {
+    "slot": 19,
+    "item": 4376,
+    "count": 1
+  },
+  "gp": 771112,
+  "owner_mp": 15,
+  "normal_close": true,
+  "ports_closed": true,
+  "limits": [
+    "4376 completed-use persistence/recovery only; no new purchase/use/move",
+    "Source MP was full; no actual +20 claim",
+    "No interrupted-use, SQL serial, other items or Windows validation"
+  ]
+}

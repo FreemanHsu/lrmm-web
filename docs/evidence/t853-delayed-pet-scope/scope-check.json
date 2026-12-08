@@ -1,0 +1,477 @@
+{
+  "task": "T853",
+  "kind": "offline archive reuse, not live or original execution",
+  "source_baseline": "eb13619",
+  "live_operations": 0,
+  "archives": {
+    "pet": {
+      "path": "docs/evidence/t743-original-pet-items/pet-stat-consumables-source.json",
+      "sha256": "eedd532eada0a5b4714494495aa67c612411ae865fcf9f27266d23cece5f067e"
+    },
+    "delayed": {
+      "path": "docs/evidence/t846-delayed-source/delayed-consumables-source.json",
+      "sha256": "25de3aeeb281be6736efc7c9989632184c6430ee59730a8082b353876dfa2c79"
+    },
+    "current": {
+      "path": "docs/evidence/t849-current-config-01.json",
+      "sha256": "dacee8afe73d1a5125163ac0bf6838170f77a4cabf4bbcc5226a990f05923902"
+    }
+  },
+  "candidate_count": 56,
+  "source_target_column8_values": [
+    1
+  ],
+  "provider_target_before_extension": 3,
+  "pet_extension_scope": "own current active slots 0..2, status0",
+  "shared_delay_scope": "same owner and item ID across character/pet targets",
+  "rows": [
+    {
+      "item": 164,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 30,
+      "client_delay_ms": 252,
+      "restrict_type": 0
+    },
+    {
+      "item": 165,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 100,
+      "client_delay_ms": 357,
+      "restrict_type": 0
+    },
+    {
+      "item": 166,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 150,
+      "client_delay_ms": 399,
+      "restrict_type": 0
+    },
+    {
+      "item": 167,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 50,
+      "client_delay_ms": 357,
+      "restrict_type": 0
+    },
+    {
+      "item": 168,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 100,
+      "client_delay_ms": 441,
+      "restrict_type": 0
+    },
+    {
+      "item": 169,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 150,
+      "client_delay_ms": 504,
+      "restrict_type": 0
+    },
+    {
+      "item": 186,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 300,
+      "client_delay_ms": 441,
+      "restrict_type": 0
+    },
+    {
+      "item": 187,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 50,
+      "client_delay_ms": 336,
+      "restrict_type": 0
+    },
+    {
+      "item": 299,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 5,
+      "client_delay_ms": 105,
+      "restrict_type": 0
+    },
+    {
+      "item": 301,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 10,
+      "client_delay_ms": 210,
+      "restrict_type": 0
+    },
+    {
+      "item": 302,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 20,
+      "client_delay_ms": 252,
+      "restrict_type": 0
+    },
+    {
+      "item": 303,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 50,
+      "client_delay_ms": 315,
+      "restrict_type": 0
+    },
+    {
+      "item": 304,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 100,
+      "client_delay_ms": 378,
+      "restrict_type": 0
+    },
+    {
+      "item": 305,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 250,
+      "client_delay_ms": 441,
+      "restrict_type": 0
+    },
+    {
+      "item": 306,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 5,
+      "client_delay_ms": 105,
+      "restrict_type": 0
+    },
+    {
+      "item": 307,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 20,
+      "client_delay_ms": 231,
+      "restrict_type": 0
+    },
+    {
+      "item": 308,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 40,
+      "client_delay_ms": 315,
+      "restrict_type": 0
+    },
+    {
+      "item": 1191,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 600,
+      "client_delay_ms": 504,
+      "restrict_type": 0
+    },
+    {
+      "item": 1192,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 100,
+      "client_delay_ms": 420,
+      "restrict_type": 0
+    },
+    {
+      "item": 1196,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 200,
+      "client_delay_ms": 399,
+      "restrict_type": 0
+    },
+    {
+      "item": 4272,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 30,
+      "client_delay_ms": 231,
+      "restrict_type": 11
+    },
+    {
+      "item": 4273,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 30,
+      "client_delay_ms": 231,
+      "restrict_type": 11
+    },
+    {
+      "item": 4336,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 320,
+      "client_delay_ms": 483,
+      "restrict_type": 0
+    },
+    {
+      "item": 4337,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 80,
+      "client_delay_ms": 399,
+      "restrict_type": 0
+    },
+    {
+      "item": 4338,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 500,
+      "client_delay_ms": 504,
+      "restrict_type": 0
+    },
+    {
+      "item": 4339,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 110,
+      "client_delay_ms": 462,
+      "restrict_type": 0
+    },
+    {
+      "item": 4366,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 15,
+      "client_delay_ms": 210,
+      "restrict_type": 0
+    },
+    {
+      "item": 4367,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 30,
+      "client_delay_ms": 252,
+      "restrict_type": 0
+    },
+    {
+      "item": 4368,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 60,
+      "client_delay_ms": 315,
+      "restrict_type": 0
+    },
+    {
+      "item": 4370,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 240,
+      "client_delay_ms": 441,
+      "restrict_type": 0
+    },
+    {
+      "item": 4372,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 480,
+      "client_delay_ms": 525,
+      "restrict_type": 0
+    },
+    {
+      "item": 4373,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 600,
+      "client_delay_ms": 546,
+      "restrict_type": 0
+    },
+    {
+      "item": 4374,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 5,
+      "client_delay_ms": 105,
+      "restrict_type": 0
+    },
+    {
+      "item": 4375,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 10,
+      "client_delay_ms": 168,
+      "restrict_type": 0
+    },
+    {
+      "item": 4376,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 20,
+      "client_delay_ms": 231,
+      "restrict_type": 0
+    },
+    {
+      "item": 4377,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 40,
+      "client_delay_ms": 315,
+      "restrict_type": 0
+    },
+    {
+      "item": 4378,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 60,
+      "client_delay_ms": 357,
+      "restrict_type": 0
+    },
+    {
+      "item": 4379,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 80,
+      "client_delay_ms": 399,
+      "restrict_type": 0
+    },
+    {
+      "item": 4380,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 100,
+      "client_delay_ms": 441,
+      "restrict_type": 0
+    },
+    {
+      "item": 4381,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 120,
+      "client_delay_ms": 483,
+      "restrict_type": 0
+    },
+    {
+      "item": 5900,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 420,
+      "client_delay_ms": 504,
+      "restrict_type": 0
+    },
+    {
+      "item": 5901,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 90,
+      "client_delay_ms": 399,
+      "restrict_type": 0
+    },
+    {
+      "item": 5902,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 720,
+      "client_delay_ms": 546,
+      "restrict_type": 0
+    },
+    {
+      "item": 5903,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 150,
+      "client_delay_ms": 483,
+      "restrict_type": 0
+    },
+    {
+      "item": 8227,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 300,
+      "client_delay_ms": 441,
+      "restrict_type": 15
+    },
+    {
+      "item": 8228,
+      "client_target_column8": 1,
+      "stat_index": 11,
+      "amount": 50,
+      "client_delay_ms": 336,
+      "restrict_type": 15
+    },
+    {
+      "item": 8254,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 3000,
+      "client_delay_ms": 441,
+      "restrict_type": 0
+    },
+    {
+      "item": 8255,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 9000,
+      "client_delay_ms": 441,
+      "restrict_type": 0
+    },
+    {
+      "item": 8585,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 1000,
+      "client_delay_ms": 315,
+      "restrict_type": 0
+    },
+    {
+      "item": 8617,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 500,
+      "client_delay_ms": 651,
+      "restrict_type": 0
+    },
+    {
+      "item": 8618,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 1000,
+      "client_delay_ms": 756,
+      "restrict_type": 0
+    },
+    {
+      "item": 8619,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 2500,
+      "client_delay_ms": 861,
+      "restrict_type": 0
+    },
+    {
+      "item": 8620,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 5000,
+      "client_delay_ms": 966,
+      "restrict_type": 0
+    },
+    {
+      "item": 8659,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 1080,
+      "client_delay_ms": 756,
+      "restrict_type": 14
+    },
+    {
+      "item": 8660,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 1320,
+      "client_delay_ms": 861,
+      "restrict_type": 14
+    },
+    {
+      "item": 8661,
+      "client_target_column8": 1,
+      "stat_index": 10,
+      "amount": 1560,
+      "client_delay_ms": 966,
+      "restrict_type": 14
+    }
+  ]
+}

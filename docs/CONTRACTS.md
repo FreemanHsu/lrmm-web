@@ -1,3 +1,12 @@
+## T854–T856 · 同族延时药扩至自有出战宠
+
+T853已确认56项原SCT目标列8=1及target0..2原服分支，复用T849当前配置，不重跑整套研究。新profile `ordinary-own-active-pet-stat-delayed-v1`，固定同56 ID，使用T849可信provider clone，target仅`own_active_pet`，保留stat/amount/client_delay_ms/current配置证据并补T853证据/live_pet_use_verified=false。旧10 profile ID/功能保持；新能力显式client_delay_ms。回执profile取operation冻结profile；API和双证格式不变。
+
+T854独占gateway/pet_stat_consumables.py、对应tests/unit/test_pet_stat_consumables.py和可新增test_delayed_pet_consumables.py、自身任务。不改session/公共网关/浏览器；纯profile、回执识别及有限专项后提交。
+T855独占web/pet-stat-item-ui.js、tests/js/test_pet_stat_item_ui.js和可新增test_delayed_pet_stat_ui.js、自身任务。view新增可选`consumableDelayRemaining(profile)`回调：新族返回0可用，正整数等待，null/缺失/非法关闭；旧10无需回调。root提供共享GameplayUI原锚，UI不得复制解析计时表或写world。pet UI仅一个本地重绘timer，在等待正值时安排、取消/clear/pagehide清理，归零重核并paint而不POST/不清pending。新族按精确56 ID/stat/amount/delay验证能力与历史；选择/取消仍零POST，确认每次重核同一回调。原收据/恢复/迟到HTTP保护不降级。
+root T856独占pet_stat_session.py、standalone.py、gameplay-ui.js共享remaining支持宠profile、world-player.js回调注入、默认test接线及集成浏览器/实服。prepare在旧ID查询及完整源宠前像验证之后、submit之前；写前完整重核加共享gate；实际发送mark/finally两处同时覆盖PetStatItemUse。绝不新建pet计时表；同主人同ID主人↔宠/宠↔宠和20总容量共用。旧10维持原兼容语义，发送未知保持资产锁。
+新增族实施不等于实服验收；T747/T751宠HP保存回退仍欠。默认资源缺失跳过/合成必须按实说明。共同提交由root完成本条及T851/T852收束后给出；无子任务外部操作权。
+
 ## T833–T834 · 普通堆叠13项拆合扩展
 
 依据T832和docs/evidence/t832-stack-family，复用原83/双85/公共锁/history。固定集合 `[311,319,875,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391]`，max999、完整八字段/strict int/五附加字段0。未知、max1、时效/附加/协同不放开；不同ID双single仍既有swap，其余跨ID禁止merge。目标空时1<=q<S；目标同item未满且T+q<=999可合并，源为0清空；不预测原服截断或交换。

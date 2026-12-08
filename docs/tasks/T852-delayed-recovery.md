@@ -29,3 +29,6 @@ python3 -B tests/browser/test_delayed_consumable_recovery_live.py --execute --ga
 `python3 -B tests/browser/test_delayed_consumable_recovery_live.py --help`通过，无Playwright导入。AST与实际固定报告/原包预检通过；在内存中构造仅64/69的恢复状态，全资产核通过。数量、GP、非目标槽、MP、84、9D、移动计数七类变异均拒绝；report/raw哈希变异拒绝；raw offset边界、旧epoch过滤和截断拒绝均通过。只读本地历史证据，没有打开浏览器或网络，不把这些检查称实服恢复成功。
 
 交付后停止写入，root审查与执行。本补验不修改T851 helper，root独立修正其receipt epoch假设。
+
+## Root实际验收
+源217bfe6、Chrome正常页、230源码、42原包，460完整66重登/461完整66恢复，全部资产/44/MP与T851实际后态一致，4376槽19×1/GP771112。严格login/select/resync/logout且新epoch仅64/69；462正常offline、零zone。自有87347/87346已停，五端口核空，租约释放。见evidence/t852-delayed-recovery-actual01和t852-root-acceptance.json。无新增消费、无本次SQL/Windows/未决切点声称。root将历史输入路径改为已归档docs/evidence，同SHA，便于复现。
