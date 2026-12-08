@@ -42,6 +42,17 @@ def self_effect_request(entity: int, identity: bytes, skill: int) -> bytes:
     return struct.pack('<BBBBH', 0x98, 3, skill, 3, entity) + identity
 
 
+def fireball_request(monster_id: int) -> bytes:
+    """Fixed character skill8 -> monster; kind4 ignores the five-byte tail.
+
+    This zero tail is normalized encoding, not a claim about the original
+    client's object bytes. No private character identity belongs here.
+    """
+    if type(monster_id) is not int or not 0 <= monster_id <= 1023:
+        raise ValueError('Invalid fireball monster ID')
+    return struct.pack('<BBBBH', 0x98, 3, 8, 4, monster_id) + b'\0' * 5
+
+
 def _packet(packet: bytes, opcode: int, length: int) -> bytes:
     if not isinstance(packet, (bytes, bytearray)) or len(packet) != length:
         raise ValueError('Invalid skill reply type or length')
@@ -73,6 +84,22 @@ def skill_alarm(packet: bytes) -> dict[str, int]:
     _skill(skill)
     return {'caster_kind': caster_kind, 'target_kind': target_kind,
             'target_id': packed & 1023, 'raw_result': raw_result, 'skill': skill}
+
+
+def fireball_damage_alarm(packet: bytes, level: int) -> dict[str, int]:
+    """Read damage only for success99/character/skill8/monster in lv5 context.
+
+    The caller must establish the trusted current level: 99 has no level.
+    A decoded damage is not an ACK for any pending operation or permission
+    to mutate a world object. Failure tails remain unread and unexposed.
+    """
+    parsed = skill_alarm(packet)
+    if type(level) is not int or level != 5:
+        raise ValueError('Invalid fireball level')
+    if (parsed['caster_kind'] == 3 and parsed['target_kind'] == 4
+            and parsed['skill'] == 8 and parsed['raw_result'] == 1):
+        parsed['damage'] = struct.unpack_from('<H', packet, 6)[0]
+    return parsed
 
 
 def skill_broadcast(packet: bytes) -> dict[str, int]:
