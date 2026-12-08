@@ -1,6 +1,6 @@
-"""Fixed ordinary3704 split/merge intent; shared transport owns confirmation."""
+"""Ordinary3704 split/merge and plain single-item swap intent; shared transport owns confirmation."""
 import copy,re
-from inventory_transfer import InventoryTransfer
+from inventory_transfer import InventoryTransfer, plain_single
 
 FIELDS={'slot','item','count','option','option_level','duration','synergy','synergy_level'}
 def ordinary(record,slot):
@@ -13,7 +13,7 @@ class InventoryTransferSession:
  async def transfer_inventory(self,obj):
   async with self.request_lock:
    fields={'epoch','request_id','source_slot','target_slot','count','expected_source','expected_target'}
-   if type(obj)is not dict or set(obj)!=fields:raise ValueError('请重新选择拆分或合并的两个槽位与数量')
+   if type(obj)is not dict or set(obj)!=fields:raise ValueError('请重新选择背包整理的两个槽位与数量')
    if type(obj['epoch'])is not int or obj['epoch']!=self.epoch:raise ValueError('地图或会话已变化，请重新选择物品')
    if not self.ready or not self.world or not self.client:raise ValueError('请等待重新入图')
    rid=obj['request_id'];source,target,count=obj['source_slot'],obj['target_slot'],obj['count']
@@ -21,7 +21,10 @@ class InventoryTransferSession:
    if any(type(v)is not int or not 0<=v<80 for v in (source,target)) or source==target:raise ValueError('请选择不同的有效背包槽位')
    if type(count)is not int or not 1<=count<=999:raise ValueError('数量必须是1到999的整数')
    before,target_before=obj['expected_source'],obj['expected_target']
-   if not ordinary(before,source) or target_before is not None and not ordinary(target_before,target):raise ValueError('目前只支持普通HP补充药水3704，不能转移不同属性物品')
+   quantity_ok=ordinary(before,source) and (target_before is None or ordinary(target_before,target))
+   swap_ok=(plain_single(before) and plain_single(target_before) and before['slot']==source
+            and target_before['slot']==target and before['item']!=target_before['item'] and count==1)
+   if not quantity_ok and not swap_ok:raise ValueError('请选择普通3704拆分合并，或两个不同种类、无附加属性且各1件的永久物品交换')
    expected={str(source):copy.deepcopy(before)}
    if target_before is not None:expected[str(target)]=copy.deepcopy(target_before)
    candidate=InventoryTransfer(rid,source,target,count,expected).public()

@@ -11,3 +11,5 @@ T631只读agent基线7e9044e，未修改文件/缓存/配置、无网络。任�
 T632离线定向检查：执行器code identity及独立globals通过；计数完整成功、缺计数/计数错/NULL哨兵反例拒绝。未因此重跑默认全量。实际结果待root单次执行，原研究不等于环境不可用结论。
 
 实际T632冻结b94ee61，一次console/一次SELECT正常退出、零重试：262/type52/map0/x0/y0，与原静态行相同。已根审计数与完整字段，evidence/t632-npc262-configuration-01.json。此证据证明当前出生配置问题，不证明全运行环境绝无动态NPC；继续有限核原放置逻辑。任务3不从完整范围删除，不改数据库或虚构入口；并行推进现有背包交换可玩功能。
+
+放置逻辑有限核查（T631）：原LoadSNpcData 0x8080a11..0x8080a2c将birth_zone_idx原样写配置+0x12，无map0默认替换；X_ZONE::Create 0x80d7ae1..0x80d7b01及ReloadNPC 0x80d8885..0x80d88a8均按出生地图与当前zone相等才MakeMyNpc。0x80d5282..0x80d52a0取配置x/y创建，不读A7坐标。原125脚本清单未找到262动态放置入口，但不排除未知间接调用/运行时变化。结合T632当前map0，任务3在057的常规入口标外部阻塞，不能据此宣称整个环境绝对不可用。此处停止扩展006研究，完整任务目标保留。关键原字节窗口SHA：加载f1a5df22ddbfc64391d9c59f3b03f9cb85a9d221c3ea2fca813f5473ebaea0b6；出生8016e603ad27d95addc65d36be5ae5e8ca8de356bc7579c292bca68ad73e173c；重载88550b69ac21fa2fc697f25d27840e0e65a04da46a42a858da02cc83548d4b19；创建42920c9a94534d98302ec3b15aaebe44a43fefa57542d0b4e1be661b76966de8。

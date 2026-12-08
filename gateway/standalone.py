@@ -750,7 +750,7 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
    self.check_skill_idle();self.check_shop_idle()
    if self.pending:raise ValueError('等待上一条服务器确认')
    if isinstance(self.inventory_intent,(CorePickup,OrdinaryPickup)):raise ValueError('请等待拾取结果同步')
-   if isinstance(self.inventory_intent,InventoryTransfer):raise ValueError('请等待拆分或合并结果同步')
+   if isinstance(self.inventory_intent,InventoryTransfer):raise ValueError('请等待背包整理结果同步')
    if self.dialog_session.pending or self.dialog_session.uncertain:raise ValueError('请等待NPC对话结果同步')
    plan=None
    if self.owner_pets is not None:
@@ -785,6 +785,8 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
   operation=self.inventory_intent
   if not operation or isinstance(operation,(CorePickup,OrdinaryPickup)) or not self.world:return
   if self.inventory_requests.get(operation.request_id,{}).get('status')!='pending':return
+  # Updates while queued for the socket write are state, not this request's ACK.
+  if isinstance(operation,InventoryTransfer) and not getattr(operation,'_gateway_write_gate_passed',False):return
   outcome=operation.observe(self.world['inventory']['pocket'],slot,full)
   if outcome is None:return
   self.finish_inventory(outcome)
@@ -854,13 +856,22 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
   self.retire_ordinary_pickup_watch()
   request_id=operation.request_id
   self.inventory_intent=operation
+  if isinstance(operation,InventoryTransfer):operation._gateway_write_gate_passed=False
   self.start_inventory_history(operation)
   result={**operation.public(),'status':'pending'}
   self.inventory_requests[request_id]=result;self.world['inventory_operation']=result
   self.emit('inventory_operation',operation=copy.deepcopy(result))
   epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone
+  transfer_before=copy.deepcopy(world['inventory']['pocket']) if isinstance(operation,InventoryTransfer) else None
   def current():return self.epoch==epoch and self.client is client and self.world is world and getattr(self.client,'zone',None) is zone
-  try:await asyncio.wait_for(client.send_guarded(payload,lambda:current() and self.ready and self.inventory_intent is operation and self.inventory_requests.get(request_id,{}).get('status')=='pending'),3)
+  def writable():
+   valid=(current() and self.ready and self.inventory_intent is operation
+          and self.inventory_requests.get(request_id,{}).get('status')=='pending'
+          and (transfer_before is None or world['inventory']['pocket']==transfer_before))
+   # Connection.send calls this under its write lock, with no await before write.
+   if valid and isinstance(operation,InventoryTransfer):operation._gateway_write_gate_passed=True
+   return valid
+  try:await asyncio.wait_for(client.send_guarded(payload,writable),3)
   except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
    if current() and self.inventory_intent is operation and self.inventory_requests.get(request_id,{}).get('status')=='pending':
     self.finish_inventory('unconfirmed');self.reconcile_inventory()
@@ -1021,7 +1032,7 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
     if not self.ready or not self.world or not self.client:raise ValueError('请等待重新入图')
     if self.dialog_session.pending or self.dialog_session.uncertain:raise ValueError('请等待NPC对话结果同步')
     if isinstance(self.inventory_intent,(CorePickup,OrdinaryPickup)):raise ValueError('请等待拾取结果同步')
-    if isinstance(self.inventory_intent,InventoryTransfer):raise ValueError('请等待拆分或合并结果同步')
+    if isinstance(self.inventory_intent,InventoryTransfer):raise ValueError('请等待背包整理结果同步')
     if path=='/api/attack':
      key=obj.get('target');e=self.world['entities'].get(key)
      if not e or e['kind']!=4 or e['status']==1 or e.get('hp')==0:raise ValueError('目标已死亡或离开视野')

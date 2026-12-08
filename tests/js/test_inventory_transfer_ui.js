@@ -285,5 +285,31 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
   f.ui.sync({epoch:7,ready:true,world:{...world,inventory_previous:null}});assert.equal(f.ui.previous,null);
   f.ui.sync({epoch:7,ready:true,world});f.ui.sync({epoch:7,ready:true,world:clone(f.w)});assert.equal(f.ui.previous,null);assert.equal(f.calls.length,0);assert.equal(f.refreshes,0);
  });
+ await check('plain single swaps auto-preview one and cancel without posting',async()=>{
+  const a=item(3,1,{item:5904}),b=item(4,1,{item:5905}),f=fixture({3:a,4:b});
+  f.ui.selectSource('3');f.ui.selectTarget('4');assert.equal(f.ui.choice.mode,'swap');
+  assert.equal(f.node('count').value,'1');assert.equal(f.node('count').disabled,true);
+  assert.match(f.node('preview').textContent,/交换槽 3.*5904.*槽 4.*5905/);
+  assert.equal(f.node('confirm').textContent,'确认交换');f.ui.cancel();assert.equal(f.calls.length,0);
+ });
+ await check('swap posts once, changes only on authority, and late HTTP cannot undo confirmation',async()=>{
+  const a=item(3,1,{item:5904}),b=item(4,1,{item:5905}),f=fixture({3:a,4:b});f.choose(3,4);
+  const task=f.ui.confirm();await f.ui.confirm();assert.equal(f.calls.length,1);
+  assert.deepEqual(clone(f.calls[0].body),{epoch:7,request_id:'uuid-1',source_slot:3,target_slot:4,count:1,expected_source:a,expected_target:b});
+  assert.equal(f.ui.pocket[3].item,5904);f.event({type:'inventory_delta',slot:3,item:{...b,slot:3}});assert.equal(f.ui.operation.status,'pending');
+  f.event({type:'inventory_delta',slot:4,item:{...a,slot:4}});f.operation('confirmed');
+  f.calls[0].reject(rejected());await task;assert.equal(f.ui.operation.status,'confirmed');assert.match(f.node('status').textContent,/确认物品交换/);
+ });
+ await check('same-item, timed or modified singles never create swap choices',async()=>{
+  for(const changes of [{item:5904},{duration:1},{option:1},{count:2}]){
+   const f=fixture({3:item(3,1,{item:5904}),4:item(4,1,{item:5905,...changes})});f.choose(3,4);assert.equal(f.ui.choice,null);await f.ui.confirm();assert.equal(f.calls.length,0);
+  }
+ });
+ await check('swap incomplete history survives fresh snapshot without becoming an ACK',async()=>{
+  const a=item(3,1,{item:5904}),b=item(4,1,{item:5905}),f=fixture({3:{...b,slot:3},4:{...a,slot:4}});
+  const previous={original_epoch:6,prior_session:true,operation:{kind:'transfer',mode:'swap',request_id:'old-swap',source_slot:3,target_slot:4,count:1,item:a,target_item:b,status:'unconfirmed'}};
+  f.ui.sync({epoch:7,ready:true,world:{...f.w,inventory_previous:previous}});assert.match(f.node('status').textContent,/上次记录：交换.*此前操作未完整确认/);
+  assert.equal(f.ui.operation,null);assert.equal(f.calls.length,0);assert.equal(f.ui.locked(),false);
+ });
  console.log(`InventoryTransferUI: ${groups} groups passed`);
 })().catch(error=>{console.error(error);process.exitCode=1});

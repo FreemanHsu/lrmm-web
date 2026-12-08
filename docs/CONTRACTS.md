@@ -580,3 +580,7 @@ T600交付接口已接：inventory()为最后由实际85验证的全库存深拷
 
 ## T633 背包占槽交换（实施中）
 在现有InventoryTransfer及/api/inventory/transfer七字段内增加mode=swap，kind仍transfer。仅两个不同item、count各1、无option/option_level/duration/synergy/synergy_level的普通记录；count必须1。不同item原83整记录互换；同item会走合堆/满堆条件，暂不扩展同item交换。完整source/target前像、当前epoch与两槽身份重验、同ID不重发、其他资产守卫沿现有机制。仅两个实际85齐全确认；full68不能补ACK，未明只重取权威状态，历史不倒填。原3704拆分合并和旧InventoryMove接口不变。当前实测候选5904槽3/5905槽4，各1，沿T378 type1/maxCnt0普通永久配置，不重查。root负责session/API/网页与集成；T633仅纯模型/tests/task文件。
+
+T633 root接线追加：submit_economic对InventoryTransfer在真实send_guarded写入条件中复核完整pocket前像；等待发送锁期间任意背包变化拒绝继续写，按既有未知结果恢复不重发。网页沿现有整理面板，swap自动数量1、数量不可编辑、显示双向交换并单独确认，发送前取消零请求，旧history仍仅只读。
+
+T635修复：InventoryTransfer在socket写锁内guard通过前，85/68只投影权威背包，不进入本次纯模型observe。私有_gateway_write_gate_passed不进入公开receipt；写前外来两槽后像不得制造零83成功。通过guard至writer.write无await，write后drain内正常双85仍有效。

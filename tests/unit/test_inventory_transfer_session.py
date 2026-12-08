@@ -85,4 +85,60 @@ class TransferSession(unittest.IsolatedAsyncioTestCase):
   self.assertEqual(self.operation()['status'],'unconfirmed');self.assertTrue(self.aborted)
   self.assertEqual(self.b.inventory_intent.finish('conflict'),'unconfirmed');self.assertEqual(len(self.sent),1)
 
+class SwapSession(unittest.IsolatedAsyncioTestCase):
+ asyncSetUp=TransferSession.asyncSetUp
+ asyncTearDown=TransferSession.asyncTearDown
+ transfer=TransferSession.transfer
+ update=TransferSession.update
+ operation=TransferSession.operation
+ async def swap_setup(self):
+  a={**self.item,'item':5904,'slot':3,'count':1};b={**a,'item':5905,'slot':4}
+  self.b.world['inventory']['pocket']={'3':copy.deepcopy(a),'4':copy.deepcopy(b)}
+  self.obj.update(source_slot=3,target_slot=4,count=1,expected_source=a,expected_target=b)
+  return a,b
+ async def test_swap_two_deltas_duplicate_and_exact_83(self):
+  a,b=await self.swap_setup();before=copy.deepcopy(self.b.world['inventory'])
+  result=await self.transfer();self.assertEqual(result['mode'],'swap');self.assertEqual(self.b.world['inventory'],before)
+  self.assertEqual(self.sent,[bytes.fromhex('830003040100')]);await self.update(4,{**a,'slot':4})
+  self.assertEqual(self.operation()['status'],'pending');await self.update(3,{**b,'slot':3})
+  self.assertEqual(self.operation()['status'],'confirmed');await self.transfer();self.assertEqual(len(self.sent),1)
+ async def test_swap_revalidates_preimage_at_actual_write(self):
+  a,b=await self.swap_setup()
+  from client import ProtocolError
+  async def delayed_send(payload,guard):
+   self.b.world['inventory']['pocket']['4']={**b,'item':5906}
+   if not guard():raise ProtocolError('preimage changed')
+   self.sent.append(payload)
+  self.b.client.send_guarded=delayed_send
+  result=await self.transfer();self.assertEqual(result['status'],'unconfirmed');self.assertEqual(self.sent,[]);self.assertTrue(self.aborted)
+ async def test_two_matching_85_while_queued_cannot_confirm_unsent_swap(self):
+  a,b=await self.swap_setup()
+  from client import ProtocolError
+  async def queued_send(payload,guard):
+   await self.update(3,{**b,'slot':3});await self.update(4,{**a,'slot':4})
+   self.assertEqual(self.operation()['status'],'pending')
+   if not guard():raise ProtocolError('preimage changed before write')
+   self.sent.append(payload)
+  self.b.client.send_guarded=queued_send
+  result=await self.transfer();self.assertEqual(result['status'],'unconfirmed');self.assertEqual(self.sent,[])
+  self.assertEqual(self.b.world['inventory']['pocket']['3']['item'],5905)
+ async def test_swap_confirmation_during_drain_remains_valid(self):
+  a,b=await self.swap_setup()
+  async def drain_send(payload,guard):
+   self.assertTrue(guard());self.sent.append(payload)
+   await self.update(3,{**b,'slot':3});await self.update(4,{**a,'slot':4})
+  self.b.client.send_guarded=drain_send
+  result=await self.transfer();self.assertEqual(result['status'],'confirmed');self.assertEqual(len(self.sent),1);self.assertFalse(self.aborted)
+ async def test_swap_partial_disconnect_preserves_history_not_confirmation(self):
+  a,b=await self.swap_setup();await self.transfer();await self.update(3,{**b,'slot':3})
+  self.b.set_phase('reconnecting');self.assertEqual(self.operation()['status'],'unconfirmed')
+  await self.update(4,{**a,'slot':4});self.assertEqual(self.operation()['status'],'unconfirmed');self.assertEqual(len(self.sent),1)
+ async def test_swap_rejects_same_item_count_and_stale_target_without_send(self):
+  a,b=await self.swap_setup()
+  for changes in ({'count':2},{'expected_target':{**b,'item':5904}},{'expected_target':{**b,'duration':1}},{'expected_source':{**a,'count':True}}):
+   with self.subTest(changes=changes),self.assertRaises(ValueError):await self.transfer({**self.obj,**changes})
+  self.b.world['inventory']['pocket']['4']={**b,'item':5906}
+  with self.assertRaises(ValueError):await self.transfer()
+  self.assertEqual(self.sent,[])
+
 if __name__=='__main__':unittest.main()

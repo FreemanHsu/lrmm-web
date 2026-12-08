@@ -1,4 +1,4 @@
-/* Ordinary 3704 quantity transfer. Only server events change the pocket projection. */
+/* Ordinary 3704 quantity transfer and plain single-item swap. Only server events change the pocket projection. */
 (function(root){
 'use strict';
 const FIELDS=['slot','item','count','option','option_level','duration','synergy','synergy_level'];
@@ -8,6 +8,10 @@ const STATES=['pending','confirmed','rejected','conflict','unconfirmed'];
 const copy=value=>value==null?null:JSON.parse(JSON.stringify(value));
 const slot=value=>Number.isInteger(value)&&value>=0&&value<80;
 const ordinary=(item,index)=>!!item&&slot(index)&&item.slot===index&&Object.keys(item).length===FIELDS.length&&FIELDS.every(k=>Object.hasOwn(item,k))&&item.item===3704&&Number.isInteger(item.count)&&item.count>=1&&item.count<=999&&ZERO.every(k=>item[k]===0);
+const single=(item,index)=>!!item&&slot(index)&&item.slot===index&&Object.keys(item).length===FIELDS.length&&FIELDS.every(k=>Object.hasOwn(item,k))&&Number.isInteger(item.item)&&item.item>0&&item.item<=65535&&item.count===1&&ZERO.every(k=>item[k]===0);
+const sourceAllowed=(item,index)=>ordinary(item,index)||single(item,index);
+const swapPair=(a,ai,b,bi)=>single(a,ai)&&single(b,bi)&&a.item!==b.item;
+const modeName=mode=>mode==='swap'?'交换':mode==='split'?'拆分':'合并';
 const same=(a,b)=>a===null||b===null?a===b:FIELDS.every(k=>a?.[k]===b?.[k])&&Object.keys(a||{}).length===Object.keys(b||{}).length;
 class InventoryTransferUI {
  constructor(view){
@@ -56,33 +60,34 @@ class InventoryTransferUI {
  }
  locked(){return !!(window.petUI?.busy||window.petReviveUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy||(window.growthUI?.busy||window.skillAllocationUI?.busy||window.selfEvasionUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy))||this.localBusy())}
  readSlot(value){return typeof value==='number'?slot(value)?value:null:typeof value==='string'&&/^(0|[1-7]?[0-9])$/.test(value)?Number(value):null}
- targetAllowed(index){const item=this.pocket[index]??null;return slot(index)&&index!==this.source&&(item===null?this.sourceItem?.count>1:ordinary(item,index)&&item.count<999)}
- selectionValid(){return ordinary(this.sourceItem,this.source)&&same(this.sourceItem,this.pocket[this.source]??null)&&this.targetAllowed(this.target)&&same(this.targetItem,this.pocket[this.target]??null)}
+ targetAllowed(index){const item=this.pocket[index]??null;return slot(index)&&index!==this.source&&(swapPair(this.sourceItem,this.source,item,index)||(ordinary(this.sourceItem,this.source)&&(item===null?this.sourceItem.count>1:ordinary(item,index)&&item.count<999)))}
+ selectionValid(){return sourceAllowed(this.sourceItem,this.source)&&same(this.sourceItem,this.pocket[this.source]??null)&&this.targetAllowed(this.target)&&same(this.targetItem,this.pocket[this.target]??null)}
  selectSource(value){
   this.paint();if(!this.ready()||this.locked())return;
   this.resetChoice();const index=this.readSlot(value),item=this.pocket[index];
-  if(ordinary(item,index)){this.source=index;this.sourceItem=copy(item)}
+  if(sourceAllowed(item,index)){this.source=index;this.sourceItem=copy(item)}
   this.note='';this.paint();
  }
  selectTarget(value){
   this.paint();if(!this.ready()||this.locked()||this.source===null)return;
   this.target=null;this.targetItem=null;this.quantity='';this.choice=null;
   const index=this.readSlot(value);if(this.targetAllowed(index)){this.target=index;this.targetItem=copy(this.pocket[index]??null)}
-  this.note='';this.paint();
+  this.note='';if(swapPair(this.sourceItem,this.source,this.targetItem,this.target))this.setQuantity('1');else this.paint();
  }
  setQuantity(value){
   this.paint();if(!this.ready()||this.locked())return;
   this.quantity=typeof value==='string'?value:'';this.choice=null;this.note='';
   if(this.selectionValid()&&/^[1-9][0-9]{0,2}$/.test(this.quantity)){
    const count=Number(this.quantity),s=this.sourceItem,t=this.targetItem;
-   if(count<=s.count&&(t?t.count+count<=999:count<s.count))this.choice={...this.context(),source_slot:this.source,target_slot:this.target,count,expected_source:copy(s),expected_target:copy(t),mode:t?'merge':'split'};
+   const swapping=swapPair(s,this.source,t,this.target);
+   if(swapping?count===1:ordinary(s,this.source)&&count<=s.count&&(t?t.count+count<=999:count<s.count))this.choice={...this.context(),source_slot:this.source,target_slot:this.target,count,expected_source:copy(s),expected_target:copy(t),mode:swapping?'swap':t?'merge':'split'};
   }
   this.paint();
  }
  choiceValid(c){return !!c&&this.current(c)&&this.selectionValid()&&c.source_slot===this.source&&c.target_slot===this.target&&c.count===Number(this.quantity)&&same(c.expected_source,this.sourceItem)&&same(c.expected_target,this.targetItem)}
  cancel(){this.resetChoice();this.note=this.locked()?'已关闭选择；已发送的请求不能撤销，仍等待权威结果。':'已取消选择，未发送转移请求。';this.paint()}
  validOperation(op){
-  return !!op&&op.kind==='transfer'&&typeof op.request_id==='string'&&op.request_id.length>0&&STATES.includes(op.status)&&slot(op.source_slot)&&slot(op.target_slot)&&op.source_slot!==op.target_slot&&ordinary(op.item,op.source_slot)&&Number.isInteger(op.count)&&op.count>=1&&(op.mode==='split'?op.target_item===null&&op.count<op.item.count:op.mode==='merge'&&ordinary(op.target_item,op.target_slot)&&op.count<=op.item.count&&op.target_item.count+op.count<=999);
+  return !!op&&op.kind==='transfer'&&typeof op.request_id==='string'&&op.request_id.length>0&&STATES.includes(op.status)&&slot(op.source_slot)&&slot(op.target_slot)&&op.source_slot!==op.target_slot&&Number.isInteger(op.count)&&op.count>=1&&(op.mode==='swap'?op.count===1&&swapPair(op.item,op.source_slot,op.target_item,op.target_slot):ordinary(op.item,op.source_slot)&&(op.mode==='split'?op.target_item===null&&op.count<op.item.count:op.mode==='merge'&&ordinary(op.target_item,op.target_slot)&&op.count<=op.item.count&&op.target_item.count+op.count<=999));
  }
  validPrevious(previous){
   return !!previous&&typeof previous==='object'&&!Array.isArray(previous)&&Object.keys(previous).length===3&&['original_epoch','prior_session','operation'].every(k=>Object.hasOwn(previous,k))&&previous.prior_session===true&&Number.isSafeInteger(this.epoch)&&Number.isSafeInteger(previous.original_epoch)&&previous.original_epoch>=0&&previous.original_epoch<this.epoch&&this.validOperation(previous.operation)&&/^[A-Za-z0-9_-]{1,80}$/.test(previous.operation.request_id)&&['unconfirmed','conflict'].includes(previous.operation.status)&&(previous.operation.epoch===undefined||previous.operation.epoch===previous.original_epoch);
@@ -156,19 +161,20 @@ class InventoryTransferUI {
   if(this.choice&&!this.choiceValid(this.choice))this.choice=null;
   const ready=this.ready(),locked=this.locked(),$=this.$;
   const options=(id,rows,value)=>{const node=$(id);node.replaceChildren(...rows.map(([value,label])=>{const el=document.createElement('option');el.value=String(value);el.textContent=label;return el}));node.value=value===null?'':String(value)};
-  options('inventory-transfer-source',[['','请选择源槽…'],...Object.entries(this.pocket).filter(([index,item])=>ordinary(item,Number(index))).sort((a,b)=>Number(a[0])-Number(b[0])).map(([index,item])=>[index,`槽 ${index} · 普通HP药水3704 × ${item.count}`])],this.source);
-  options('inventory-transfer-target',[['','请选择目标槽…'],...Array.from({length:80},(_,i)=>i).filter(i=>this.source!==null&&this.targetAllowed(i)).map(i=>[i,this.pocket[i]?`槽 ${i} · 普通HP药水3704 × ${this.pocket[i].count}`:`槽 ${i} · 空槽`])],this.target);
+  options('inventory-transfer-source',[['','请选择源槽…'],...Object.entries(this.pocket).filter(([index,item])=>sourceAllowed(item,Number(index))).sort((a,b)=>Number(a[0])-Number(b[0])).map(([index,item])=>[index,`槽 ${index} · ${item.item===3704?'普通HP药水':'物品'}${item.item} × ${item.count}`])],this.source);
+  options('inventory-transfer-target',[['','请选择目标槽…'],...Array.from({length:80},(_,i)=>i).filter(i=>this.source!==null&&this.targetAllowed(i)).map(i=>[i,this.pocket[i]?`槽 ${i} · 物品${this.pocket[i].item} × ${this.pocket[i].count}`:`槽 ${i} · 空槽`])],this.target);
   $('inventory-transfer-source').disabled=!ready||locked;
   $('inventory-transfer-target').disabled=!ready||locked||this.source===null;
-  $('inventory-transfer-count').value=this.quantity;$('inventory-transfer-count').disabled=!ready||locked||this.target===null;
+  $('inventory-transfer-count').value=this.quantity;$('inventory-transfer-count').disabled=!ready||locked||this.target===null||swapPair(this.sourceItem,this.source,this.targetItem,this.target);
   $('inventory-transfer-confirm').disabled=!ready||locked||!this.choice;
+  $('inventory-transfer-confirm').textContent=this.choice?.mode==='swap'?'确认交换':'确认数量转移';
   $('inventory-transfer-cancel').disabled=this.source===null&&this.target===null&&!this.quantity;
   const c=this.choice,s=this.sourceItem,t=this.targetItem;
-  $('inventory-transfer-preview').textContent=c?`${c.mode==='split'?'拆分':'合并'} ${c.count} 个：源槽 ${c.source_slot} ${s.count} → ${s.count-c.count}；目标槽 ${c.target_slot} ${t?.count||0} → ${(t?.count||0)+c.count}。两槽总数 ${s.count+(t?.count||0)} 不变；确认后发送。`:this.target!==null?`源槽 ${this.source} × ${s.count}；目标槽 ${this.target} × ${t?.count||0}。请输入整数数量 1–${t?Math.min(s.count,999-t.count):s.count-1}。`:'选择普通3704源槽与空槽或兼容堆叠，再输入数量。';
-  const messages={pending:'转移待确认：等待服务器同步两个槽位；发送后不能撤销。',confirmed:'服务器已确认数量转移，两个槽位已同步。',rejected:'转移未完成；请核对权威背包后重新选择。',conflict:'转移结果冲突，等待权威状态恢复；不会自动重发。',unconfirmed:'转移未完整确认，等待权威状态恢复；不会自动重发。'};
-  const op=this.operation,operationText=op?`${op.prior_session?'上次记录：':''}${op.mode==='split'?'拆分':'合并'} ${op.count} 个（源槽 ${op.source_slot} → 目标槽 ${op.target_slot}）。${messages[op.status]}`:'';
+  $('inventory-transfer-preview').textContent=c?.mode==='swap'?`交换槽 ${c.source_slot} 的物品${s.item}与槽 ${c.target_slot} 的物品${t.item}，各1件；不使用、不丢弃物品。确认后发送。`:c?`${modeName(c.mode)} ${c.count} 个：源槽 ${c.source_slot} ${s.count} → ${s.count-c.count}；目标槽 ${c.target_slot} ${t?.count||0} → ${(t?.count||0)+c.count}。两槽总数 ${s.count+(t?.count||0)} 不变；确认后发送。`:this.target!==null?`源槽 ${this.source} × ${s.count}；目标槽 ${this.target} × ${t?.count||0}。请输入整数数量 1–${t?Math.min(s.count,999-t.count):s.count-1}。`:'选择普通3704拆分合并，或两个不同种类的单件永久物品交换位置。';
+  const messages={pending:'转移待确认：等待服务器同步两个槽位；发送后不能撤销。',confirmed:this.operation?.mode==='swap'?'服务器已确认物品交换，两个槽位已同步。':'服务器已确认数量转移，两个槽位已同步。',rejected:'转移未完成；请核对权威背包后重新选择。',conflict:'转移结果冲突，等待权威状态恢复；不会自动重发。',unconfirmed:'转移未完整确认，等待权威状态恢复；不会自动重发。'};
+  const op=this.operation,operationText=op?`${op.prior_session?'上次记录：':''}${modeName(op.mode)} ${op.count} 个（源槽 ${op.source_slot} → 目标槽 ${op.target_slot}）。${messages[op.status]}`:'';
   const history=ready&&!op?this.previous?.operation:null;
-  const historyText=history?`上次记录：${history.mode==='split'?'拆分':'合并'} ${history.count} 个（源槽 ${history.source_slot} → 目标槽 ${history.target_slot}）。${history.status==='conflict'?'此前操作结果冲突，未完整确认':'此前操作未完整确认'}；当前背包已重新同步，请核对后重新选择。此记录不会自动重发，也不表示操作成功。`:'';
+  const historyText=history?`上次记录：${modeName(history.mode)} ${history.count} 个（源槽 ${history.source_slot} → 目标槽 ${history.target_slot}）。${history.status==='conflict'?'此前操作结果冲突，未完整确认':'此前操作未完整确认'}；当前背包已重新同步，请核对后重新选择。此记录不会自动重发，也不表示操作成功。`:'';
   $('inventory-transfer-status').textContent=[this.note|| (this.uncertain?'转移结果未明，等待权威状态恢复；不会自动重发。':''),operationText,historyText,!ready?'等待连接及完整快照。':locked&&!op?'其他操作尚未结束，请等待同步。':''].filter(Boolean).join(' ');
  }
 }
