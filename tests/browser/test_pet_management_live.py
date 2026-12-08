@@ -70,6 +70,10 @@ def packet_row(row):
     require(type(raw) is str and re.fullmatch('[0-9a-f]{240}',raw), 'Complete actual 120B required')
     raw = bytes.fromhex(raw)
     expected = _rows({'row':dict(generation=row['generation'],projection=PetView.from_packet(b'\x67'+raw).public())})['row']
+    # T619 schema addition: retain exact validation of pre-growth archived rows.
+    growth_fields=('experience','base_experience','next_experience')
+    if not any(field in row for field in growth_fields):
+        for field in growth_fields:expected.pop(field)
     require(digest(row) == digest(expected), 'Current row differs from actual packet')
     return raw
 

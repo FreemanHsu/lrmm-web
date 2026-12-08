@@ -35,6 +35,9 @@ class PetViewTests(unittest.TestCase):
         original = pet_entry(body)
         expected_view = {k: v for k, v in original.items()
                          if k not in ('record_hex', 'raw_hash')}
+        expected_view.update(experience='3182683917923067429',
+                             base_experience='3761405300627680813',
+                             next_experience='4340126683332294197')
         expected_view.update(hp=1010, max_hp=1012, synergy=231, equipment_slots=3,
                              equipment_items=[0, 65535, 4321],
                              equipment_durations=[0xffffffff, 0, 0x12345678])

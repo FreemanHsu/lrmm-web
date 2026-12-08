@@ -45,6 +45,10 @@ def public(value):
         expected = dict(parsed['view'], generation=row['generation'], origin=parsed['origin'],
             projection_revision=parsed['revision'], provenance=parsed['provenance'],
             stats_current=parsed['stats_current'], record_hex=raw, raw_hash=parsed['origin']['raw_hash'])
+        # Pre-T619 archives have all growth bytes but no named u64 fields.
+        growth_fields=('experience','base_experience','next_experience')
+        if not any(field in row for field in growth_fields):
+            for field in growth_fields:expected.pop(field)
         pocket._require(pocket._equal(row, expected) and row['storage'] == 1
             and address == f"1:{row['slot']}" and row['equipment_slots'] == 0
             and row['variant'] == (0 if address == '1:0' else 1), 'Exact observed pet profile required')

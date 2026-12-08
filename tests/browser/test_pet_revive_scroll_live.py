@@ -81,6 +81,10 @@ def packet_row(row):
     raw = bytes.fromhex(raw_hex)
     projected = PetView.from_packet(b'\x67'+raw).public()
     expected = _rows({'row':dict(generation=row['generation'],projection=projected)})['row']
+    # T619 schema addition: retain exact validation of pre-growth archived rows.
+    growth_fields=('experience','base_experience','next_experience')
+    if not any(field in row for field in growth_fields):
+        for field in growth_fields:expected.pop(field)
     require(digest(row) == digest(expected), 'Current full row differs from actual packet')
     require(row['storage'] == 1 and row['variant'] == 1 and row['equipment_slots'] == 0, 'Dormant zero equipment slots required')
     return raw

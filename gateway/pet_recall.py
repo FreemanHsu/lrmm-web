@@ -34,13 +34,14 @@ def _record_matches(converted, received):
     old_raw = bytes.fromhex(old['origin']['record_hex'])
     new_raw = bytes.fromhex(new['origin']['record_hex'])
     fields = ('storage', 'slot', 'resource', 'sex', 'variant', 'level',
+              'experience', 'base_experience', 'next_experience',
               'stats', 'synergy', 'equipment_slots', 'equipment_items',
               'equipment_durations')
     return (new['provenance'] == 'packet' and new['stats_current']
             and new['revision'] == 0
             and all(old['view'][key] == new['view'][key] for key in fields)
             and all(old_raw[start:end] == new_raw[start:end]
-                    for start, end in ((2, 30), (31, 61), (90, 92))))
+                    for start, end in ((2, 30), (31, 35), (90, 92))))
 
 
 class PetRecall:

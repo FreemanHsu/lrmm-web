@@ -274,7 +274,8 @@ class GameplayUI {
   const node=document.getElementById('pet-detail');if(!node)return;
   const pet=this.world?.pets[this.selectedPet];node.replaceChildren();this.petIconNodes=this.petIconNodes.filter(n=>n.selection.usage!=='portrait');
   if(!pet){node.textContent='点击口袋中的核心查看。';return}
-  const title=document.createElement('p');title.textContent=`${pet.name||this.name(pet.resource)} · ${this.name(pet.resource)} · HP ${pet.hp}/${pet.max_hp}`;node.append(title);
+  const title=document.createElement('p');title.textContent=`${pet.name||this.name(pet.resource)} · ${this.name(pet.resource)} · Lv.${pet.level??'?'} · HP ${pet.hp}/${pet.max_hp}`;node.append(title);
+  const growth=document.createElement('p');growth.textContent=`累计经验：${pet.experience??'待同步'} · 本级基线：${pet.base_experience??'待同步'} · 下级阈值：${pet.next_experience??'待同步'}`;node.append(growth);
   const selection=this.coreIcons?.select(pet.resource,pet.variant,'portrait',pet.record91??0),canvas=document.createElement('canvas');
   const result=selection&&this.coreIcons.render(selection,canvas);
   if(result?.ok){canvas.className='core-portrait';canvas.setAttribute('aria-label',this.name(pet.resource)+'肖像');node.append(canvas);this.petIconNodes.push({selection,canvas})}

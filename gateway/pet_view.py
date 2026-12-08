@@ -52,6 +52,9 @@ class PetView:
                   ('record_hex', 'raw_hash', 'storage', 'slot')}
         del view['record_hex'], view['raw_hash']
         record = body[1:]
+        view.update(experience=str(int.from_bytes(record[37:45], 'little')),
+                    base_experience=str(int.from_bytes(record[45:53], 'little')),
+                    next_experience=str(int.from_bytes(record[53:61], 'little')))
         view.update(hp=view['stats'][10], max_hp=view['stats'][12],
                     synergy=record[100], equipment_slots=record[101],
                     equipment_items=tuple(int.from_bytes(record[i:i + 2], 'little')
@@ -170,3 +173,29 @@ class PetView:
             stats[10] = 0
             view.update(stats=tuple(stats), hp=0)
         return self._derived(view, 'state', self.stats_current)
+
+    def updated_experience(self, experience):
+        """Apply a received active B6 absolute u64; origin remains original67."""
+        if self._view['storage'] != 0:
+            raise ValueError('Pet growth requires an active view')
+        _uint(experience, 0xffffffffffffffff, 'experience')
+        view = dict(self._view, experience=str(experience))
+        return self._derived(view, 'experience', self.stats_current)
+
+    def updated_level(self, level, base_experience, next_experience, stats):
+        """B8 supplies level, two thresholds and full stats, but not current XP.
+
+        Keep the server's actual MP (rather than duplicate the original UI's
+        max-MP assignment). The original natural upgrade sender fills HP/MP
+        before B8; no invented healing or changes to budget/synergy/free points.
+        """
+        if self._view['storage'] != 0:
+            raise ValueError('Pet growth requires an active view')
+        _uint(level, 0xffff, 'level')
+        _uint(base_experience, 0xffffffffffffffff, 'base experience')
+        _uint(next_experience, 0xffffffffffffffff, 'next experience')
+        stats = _values(stats, 14, 0xffff, 'stats')
+        view = dict(self._view, level=level, base_experience=str(base_experience),
+                    next_experience=str(next_experience), stats=stats,
+                    hp=stats[10], max_hp=stats[12])
+        return self._derived(view, 'level', True)

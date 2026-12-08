@@ -175,6 +175,7 @@ class OwnerPetSession:
                                              {actor['slot'] for actor in removed})
         pets = _rows(after['records'])
         event = {'revision': after['revision'], 'pets': copy.deepcopy(pets),
+                 'opcode': body[0], 'sequence': self.skill_rx_seq, 'received_ms': t,
                  'actors_added': added, 'actors_removed': removed,
                  'pending_cancelled_slots': cancelled}
         # No awaits or further parsing/semantic validation after this point.

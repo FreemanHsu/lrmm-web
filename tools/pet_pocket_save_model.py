@@ -121,6 +121,10 @@ def _public(value, slots):
                         projection_revision=parsed['revision'], provenance=parsed['provenance'],
                         stats_current=parsed['stats_current'], record_hex=raw,
                         raw_hash=parsed['origin']['raw_hash'])
+        # T619 schema addition: retain exact validation of pre-growth archived rows.
+        growth_fields=('experience','base_experience','next_experience')
+        if not any(field in row for field in growth_fields):
+            for field in growth_fields:expected.pop(field)
         _require(_equal(expected, row), 'Pet row differs from actual complete record')
         _require(key == f"1:{row['slot']}" and row['storage'] == 1
                  and row['variant'] == 1 and row['equipment_slots'] == 0,

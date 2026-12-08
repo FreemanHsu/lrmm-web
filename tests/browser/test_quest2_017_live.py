@@ -243,6 +243,11 @@ def validate_pet(key,row):
     expected=dict(parsed['view'],generation=row['generation'],origin=parsed['origin'],
         projection_revision=parsed['revision'],provenance=parsed['provenance'],stats_current=parsed['stats_current'],
         record_hex=raw,raw_hash=parsed['origin']['raw_hash'])
+    # Historical reports predate T619's explicit u64 fields; verify every
+    # field they contain without rewriting their original evidence.
+    growth_fields=('experience','base_experience','next_experience')
+    if not any(field in row for field in growth_fields):
+        for field in growth_fields:expected.pop(field)
     require(key=='1:'+str(row['slot']) and row['storage']==1 and digest(row)==digest(expected),
         'All PetView functional fields and raw hash/origin must match actual120B')
 
@@ -257,6 +262,9 @@ def cross_entry_pets(before,after):
         left=deepcopy(a);right=deepcopy(b)
         # Raw evidence has just been validated and compared, never rewritten in reports.
         for row in (left,right):
+            raw=bytes.fromhex(row['record_hex'])
+            for field,offset in (('experience',37),('base_experience',45),('next_experience',53)):
+                row.setdefault(field,str(int.from_bytes(raw[offset:offset+8],'little')))
             for field in ('generation','origin','record_hex','raw_hash'):row.pop(field)
         require(digest(left)==digest(right),'Cross-entry PetView functional fields changed')
         if a['record_hex']!=b['record_hex']:

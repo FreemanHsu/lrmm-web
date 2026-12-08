@@ -183,7 +183,7 @@ class PetUI {
   const reason=this.gate();source.disabled=target.disabled=!!reason;
   const recall=this.el('pet-recall-source'),keepRecall=recall.value;
   recall.replaceChildren(option('','请选择出战宠物'));
-  for(let slot=0;slot<3;slot++){const p=this.world?.pets?.[`0:${slot}`];if(!p)continue;const o=option(String(slot),`出战槽 ${slot+1} · ${p.name||'宠物 #'+p.resource} · HP ${p.hp}/${p.max_hp}`);o.disabled=!this.recallSupported(p);recall.append(o)}
+  for(let slot=0;slot<3;slot++){const p=this.world?.pets?.[`0:${slot}`];if(!p)continue;const o=option(String(slot),`出战槽 ${slot+1} · ${p.name||'宠物 #'+p.resource} · Lv.${p.level??'?'} · HP ${p.hp}/${p.max_hp} · 经验 ${p.experience??'?'} / ${p.next_experience??'?'}`);o.disabled=!this.recallSupported(p);recall.append(o)}
   recall.value=keepRecall;const pocket=this.firstPocket();recall.disabled=!!reason||pocket===null;
   const moveSource=this.el('pet-move-source'),moveTarget=this.el('pet-move-target'),keepMoveSource=moveSource.value,keepMoveTarget=moveTarget.value;
   const petName=p=>p.name||'宠物 #'+p.resource;

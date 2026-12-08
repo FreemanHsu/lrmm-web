@@ -564,3 +564,6 @@ T600新增独立gateway/quest_consumption.py纯模型，不直接改任务1公�
 NPC251完成后choice1写隐藏switch10；不作为只读自动open，普通刷新只GET/SSE；领取前choice1/2必须是当前menu/原visible实体/同epoch绑定。choice101和32作为显式经济意图，只发一次；实际菜单没有33不得臆造。后续状态恢复只能重建当前状态，不补旧操作ACK。059/023 secondary视觉由有限原版研究确认，不能仅注册地图就称视觉一致。
 
 T600交付接口已接：inventory()为最后由实际85验证的全库存深拷贝，observe(body,sequence,inventory=已投影像)核完整重放；observed={quest,dialog,consumed:[{item,quantity:1,slot,before,after}]}，consumed按实际到达顺序为唯一资源子集，不要求固定三珠前缀。root先核其它资产再调用模型，连续性使用模型已证库存。任务2预览按原扣物路径统计所有匹配珠（含附加字段），任务1仍显示普通珠。NPC251完成后隐藏switch10普通open目前显式未开放，保留后续范围；不标整个任务链完成。
+
+## T619 宠物成长公共投影
+完整67的PetView新增experience/base_experience/next_experience十进制u64字符串（record37/45/53），沿owner_pets同步。B6/B8宠物槽0..2由PetLifecycle.apply处理，分别provenance experience/level，保留generation与origin，只增projection revision；B8不含currentXP/速度/协同，保留原值。B8保留头2B不是自由点。owner_pets追加opcode/sequence/received_ms元数据，仍只有当前owner上下文可投影。成长后召回按当前已证level/三经验字段核新67，不再把旧origin成长区当当前值；其它稳定bytes和真实53/8E/67证据不放宽。见tasks/T619-pet-growth.md，真实升级样本与保存尚待。

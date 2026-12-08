@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from pet_control import parse_pet_control
 from pet_view import PetView
+from pet_growth import parse_pet_growth
 
 
 def _integer(value, name):
@@ -109,9 +110,9 @@ class PetLifecycle:
             if address['storage'] == 0:
                 retired.pop(str(address['slot']), None)
         else:
-            event = parse_pet_control(body)
+            event = parse_pet_growth(body) if body[0] in (0xb6, 0xb8) else parse_pet_control(body)
             opcode = event['opcode']
-            if opcode in (0x53, 0xbc, 0xbd, 0x8e, 0x8f):
+            if opcode in (0x53, 0xbc, 0xbd, 0x8e, 0x8f, 0xb6, 0xb8):
                 active_slot = str(event['active_slot'])
                 active_key = f'0:{active_slot}'
             if opcode in (0x8e, 0x8f, 0x90, 0x91, 0xa4):
@@ -141,7 +142,7 @@ class PetLifecycle:
                 records[pocket_key] = _Record(next_generation, projection)
                 del retired[active_slot]
                 next_generation += 1
-            elif opcode in (0xbc, 0xbd):
+            elif opcode in (0xbc, 0xbd, 0xb6, 0xb8):
                 container, key = ((records, active_key) if active_key in records
                                   else (retired, active_slot))
                 if key not in container:
@@ -150,9 +151,14 @@ class PetLifecycle:
                 if opcode == 0xbc:
                     projection = source.projection.updated_stats(event['stats'],
                                                                  event['synergy'])
-                else:
+                elif opcode == 0xbd:
                     projection = source.projection.updated_stat(event['index'],
                                                                 event['value'])
+                elif opcode == 0xb6:
+                    projection = source.projection.updated_experience(event['experience'])
+                else:
+                    projection = source.projection.updated_level(event['level'],
+                        event['base_experience'], event['next_experience'], event['stats'])
                 container[key] = _Record(source.generation, projection)
             elif opcode == 0xa4:
                 if pocket_key not in records:
