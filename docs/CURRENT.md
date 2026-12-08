@@ -71,3 +71,5 @@ T650原61a35e2→5ee48f7、ed35647→c8b2dbc已集成并停工。真实schema01�
 T651原028840f→129bf4d、T653原9f2b082→7ecb4d0已集成并停工；root执行适配711e5e5已接API/owner/BE/A3/共锁/恢复历史，生产配方provider仍None且capability仍read_only，尚不开放实际A0。T654独立复核发现同profile_id内容漂移guard遗漏，root冻结完整profile并增加零发送回归。实际技巧经验前像/成长和保存尚未接验，不能冒称完整合成。
 sh scripts/test.sh本轮完整exit0：5348Python/214.706s及后续全部Node/资源检查，资源skip0。运行从711e5e5对应工作树启动，过程中仅T650元数据修正另行集成；该修正14专项0.127s单独复核，执行profile修复后12专项0.288s通过，不冒称整条默认绑定最终单个新commit。报告evidence/t652-regression-01.json。
 下一最小缺口为当前宠物的可匹配伙伴配置（不能局限七种互相组合），随后自然取得异性核心并查询真实有效组合；保留配方优先级/原规则。已验C1入口不重复跑，地图及移动沿已验路线。
+
+本批T650/T651/T653限定交付已审并停工，三个任务树/临时分支/附件已验清；每个原→集成完整binary补丁逐一相等，完整bundle先验证，无独有var产物，见evidence/pet-synthesis-execution-preparation-cleanup.json。T654只读审查无树。保留T613/T625未验原正向driver、main和主集成分支。执行实现只离线验收，真正合成及技巧/存档仍未完成，不用清理状态代替功能验收。
