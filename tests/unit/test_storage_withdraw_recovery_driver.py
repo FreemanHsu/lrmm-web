@@ -188,7 +188,7 @@ class BoundaryTests(unittest.IsolatedAsyncioTestCase):
         self.b.world = deepcopy(self.b.world)
         self.b.reset_skill_entry(); self.b.reset_skill_effect_entry()
         self.b.reset_shop_entry(); self.b.reset_shop_purchase_entry(); self.b.reset_storage_entry()
-        self.b.reset_owner_pet_entry(); self.b.reset_pet_summon_entry(); self.b.reset_pet_revive_entry()
+        self.b.reset_owner_pet_entry(); self.b.reset_pet_summon_entry(); self.b.reset_pet_revive_entry(); self.b.reset_pet_synthesis_entry()
         self.b.reset_starter_reward_entry()
         self.b.ready = True; self.b.phase = 'online'
         self.b.world['map_collision'].update(epoch=self.b.epoch,status='active')

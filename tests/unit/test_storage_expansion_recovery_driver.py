@@ -168,7 +168,7 @@ class BoundaryTests(unittest.IsolatedAsyncioTestCase):
         self.b.epoch+=1;self.b.entry_generation+=1;self.b.world=deepcopy(self.b.world)
         self.b.world['player']['gold']-=probe.PRICE
         self.b.reset_skill_entry();self.b.reset_skill_effect_entry();self.b.reset_shop_entry();self.b.reset_shop_purchase_entry()
-        self.b.reset_storage_entry();self.b.reset_owner_pet_entry();self.b.reset_pet_summon_entry();self.b.reset_pet_revive_entry();self.b.reset_starter_reward_entry()
+        self.b.reset_storage_entry();self.b.reset_owner_pet_entry();self.b.reset_pet_summon_entry();self.b.reset_pet_revive_entry(); self.b.reset_pet_synthesis_entry();self.b.reset_starter_reward_entry()
         self.b.ready=True;self.b.phase='online';self.b.world['map_collision'].update(epoch=self.b.epoch,status='active')
         # Feed actual production complete68 with all pinned records; no snapshot mock.
         def record(row):return struct.pack('<HHBBIBB',*[row[k] for k in ('item','count','option','option_level','duration','synergy','synergy_level')])

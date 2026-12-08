@@ -132,7 +132,7 @@ test('production sibling paint propagation releases scroll controls after late H
  x.w.questActionUI=new x.w.QuestActionUI(x.ui.v);x.w.questActionUI.sync(state());
  vm.runInContext(fs.readFileSync(__dirname+'/../../web/self-evasion-ui.js','utf8'),x.context);
  x.w.selfEvasionUI=new x.w.SelfEvasionUI(x.ui.v);x.w.selfEvasionUI.sync(state());
- x.w.storageUI={paint(){}};
+ x.w.storageUI={paint(){}};x.w.petSynthesisUI={paint(){}};
  const paintStart=source.indexOf('const actionUIs='),paintEnd=source.indexOf('function loop(time)');
  assert.ok(paintStart>=0&&paintEnd>paintStart);
  vm.runInContext(source.slice(paintStart,paintEnd),x.context);
