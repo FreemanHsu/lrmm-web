@@ -1,0 +1,21 @@
+{
+  "status": "verified_selected_saved_fields",
+  "report_sha256": "f7fbc246139de0324aeb01d4f5fd95e085505c604a29507d0f2eb8149680ae4c",
+  "source_commit": "7e9044e54c242dab821abde152895251b1436bb5",
+  "queries_verified": 8,
+  "console_logged_out": true,
+  "task2_state": 2,
+  "task2_end_count": 1,
+  "task2_end_time": 1796703708,
+  "full_public_bag_matches": true,
+  "gold": 1719915,
+  "equipment_empty": true,
+  "switch9_count": 1,
+  "switch10_present": false,
+  "limitations": [
+    "Eight independent SELECTs; no atomic snapshot or crash-durability claim",
+    "No pet/warehouse/owner XP SQL; pet recovery verified separately",
+    "Historical failed reports remain unchanged"
+  ],
+  "review_note": "Replay converts only observation-serialized serial column back to integer, per accepted observation encoder; original report unchanged"
+}
