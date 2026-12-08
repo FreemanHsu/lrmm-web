@@ -3,6 +3,7 @@ import _paths
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -24,7 +25,7 @@ def read_pack(path):
 class BeginnerActorAssetsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        parent = PROJECT/'var/t659-assets/tests'
+        parent = Path(os.environ.get('LRMM_ASSET_TEST_TMP', str(PROJECT/'var/t659-assets/tests')))
         parent.mkdir(parents=True, exist_ok=True)
         cls.temp = tempfile.TemporaryDirectory(prefix='t425-assets-', dir=parent)
         cls.out = Path(cls.temp.name)/'default'
@@ -44,7 +45,7 @@ class BeginnerActorAssetsTests(unittest.TestCase):
                 if key.endswith('visible_entities'):
                     observed.update(e['resource'] for e in entities if e['kind'] == 4)
         self.assertEqual(observed, set(builder.BEGINNER_ACTORS))
-        self.assertEqual(set(self.packs), {str(r) for r in observed | set(builder.LEGACY_ACTORS) | set(builder.QUEST_ROUTE_ACTORS) | set(builder.QUEST2_ROUTE_ACTORS) | set(builder.MAP023_ACTORS) | set(builder.SYNTHESIS_PARTNER_ACTORS) | set(builder.SYNTHESIS_RESULT_ACTORS)})
+        self.assertEqual(set(self.packs), {str(r) for r in observed | set(builder.LEGACY_ACTORS) | set(builder.QUEST_ROUTE_ACTORS) | set(builder.QUEST2_ROUTE_ACTORS) | set(builder.MAP023_ACTORS) | set(builder.SYNTHESIS_PARTNER_ACTORS) | set(builder.SYNTHESIS_RESULT_ACTORS) | set(builder.FOREST_ACTORS)})
         self.assertNotIn('383', self.packs)
         for rid, sprite in zip(builder.BEGINNER_ACTORS, range(1, 9)):
             self.assertEqual(self.packs[str(rid)]['source'], f'mh{sprite:03d}')
@@ -58,7 +59,7 @@ class BeginnerActorAssetsTests(unittest.TestCase):
         partners = {r[k] for r in recipes for k in ('main','sub')} - existing
         self.assertEqual(builder.SYNTHESIS_PARTNER_ACTORS, (21,29,77,101,195,213,249,258,272))
         self.assertEqual(set(builder.SYNTHESIS_PARTNER_ACTORS), partners)
-        self.assertEqual(len(builder.DEFAULT_ACTORS), 33)
+        self.assertEqual(len(builder.DEFAULT_ACTORS), 36)
         for key, name in evidence['actors'].items():
             self.assertEqual(self.packs[key]['source'], name)
             self.assertEqual(self.report['actor_coverage'][key], evidence['actor_coverage'][key])

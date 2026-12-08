@@ -56,7 +56,16 @@ SYNTHESIS_PARTNER_VERIFIED={
 SYNTHESIS_RESULT_ACTORS=(269,)
 SYNTHESIS_RESULT_SOURCE='tests/fixtures/synthesis-269-success.json (actual T668 new67; display/movement acceptance separate)'
 SYNTHESIS_RESULT_VERIFIED={269:(137,'a20c196f992cefcef274fb7fdfcc1e8f7218087a363c8de43e13528957e52b98','9ea0718af2424d6e1f4275625ddffeada6494e0f2bddef2a46b908435e04da1a')}
-DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS+MAP023_ACTORS+SYNTHESIS_PARTNER_ACTORS+SYNTHESIS_RESULT_ACTORS
+# T810 actual map113 kind4 entries; T841 independently observed resource421.
+# Base AN/INA only: resource422 SCT effect810 is not exported by this builder.
+FOREST_ACTORS=(381,421,422)
+FOREST_SOURCE='docs/evidence/t810-map114-actual03/report.json (actual map113 kind4 entries; base AN/INA only)'
+FOREST_VERIFIED={
+ 381:(525,'c8d06f7ebe9697835280750e6108cbf83a89d5fee758a5daf6937b27e322ba9c','8330362950b136dd7635403138b377ecb21b78630c810f15c346d3b11b02542e'),
+ 421:(542,'d8798e0767ba43cd534df5badac22ad1d2b0f72d973359610c0cb05c7ef98d47','7708b42478ca10790725acbaa1799c7e376543b09d6c4df99e1c76df0d59b225'),
+ 422:(175,'2a654fcf0dc46ad72e7c6e375723d03c78a3dfb50e8a06f11aac86f410426fc9','36672c4e29775ce3307d95f8165b0104dca49f5e5668d8abc59547c7b440c768'),
+}
+DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS+MAP023_ACTORS+SYNTHESIS_PARTNER_ACTORS+SYNTHESIS_RESULT_ACTORS+FOREST_ACTORS
 
 
 def rows(name):
@@ -83,7 +92,7 @@ def positive_id(value):
 
 def load_actor(resource,meta):
  name=f"mh{meta['sprite']:03d}"
- verified=QUEST_ROUTE_VERIFIED | MAP023_VERIFIED | SYNTHESIS_PARTNER_VERIFIED | SYNTHESIS_RESULT_VERIFIED
+ verified=QUEST_ROUTE_VERIFIED | MAP023_VERIFIED | SYNTHESIS_PARTNER_VERIFIED | SYNTHESIS_RESULT_VERIFIED | FOREST_VERIFIED
  if resource in verified:
   sprite,ina_sha,an_sha=verified[resource]
   if meta['sprite']!=sprite or sha256(ROOT/'script/monster.sct')!=QUEST_MONSTER_SCT_SHA256:
@@ -196,6 +205,8 @@ def build(actors=None,output_dir=None):
   report['synthesis_partner_selection_sources']={str(r):SYNTHESIS_PARTNER_SOURCE for r in selected if r in SYNTHESIS_PARTNER_ACTORS}
  if any(r in SYNTHESIS_RESULT_ACTORS for r in selected):
   report['synthesis_result_selection_sources']={str(r):SYNTHESIS_RESULT_SOURCE for r in selected if r in SYNTHESIS_RESULT_ACTORS}
+ if any(r in FOREST_ACTORS for r in selected):
+  report['forest_selection_sources']={str(r):FOREST_SOURCE for r in selected if r in FOREST_ACTORS}
  (out/'gameplay-assets-validation.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
  print(f'Exported {len(packs)} actors; validation: {out / "gameplay-assets-validation.json"}')
  return report
@@ -205,7 +216,7 @@ def main():
  parser=argparse.ArgumentParser(description=__doc__)
  group=parser.add_mutually_exclusive_group()
  group.add_argument('--actors',type=positive_id,nargs='+',help='replace default actor selection with these SCT resource IDs')
- group.add_argument('--add-actors',type=positive_id,nargs='+',help='extend the default 7 legacy + 8 observed map130 + 4 original quest-route + 4 observed map023 + 9 original synthesis-partner actors')
+ group.add_argument('--add-actors',type=positive_id,nargs='+',help='extend the default registered actor families')
  parser.add_argument('--output-dir',type=Path,default=OUT,help='generated cache directory (default: worktree web)')
  args=parser.parse_args()
  selected=args.actors if args.actors is not None else DEFAULT_ACTORS+tuple(args.add_actors or [])
