@@ -35,6 +35,8 @@ T671冻结4e724d7实际六固定SELECT保存核验已通过，85源/数字frames
 
 T673活跃独立树codex/t673-synthesis-partner-cycle（共同4e724d7），仅离线三个新文件driver/专项/task。复用既有四门057→003→017→059→023、slot6/208召唤、自然21击杀与本人核心拾取/恢复；当前六宠/GP/背包以T670完整前像绑定，原已消费208+21不复用。第一个自然核心即停止，不挑sex，不发送A0/复活/服务/SQL。root独占未来实服。
 
+T674活跃独立树codex/t674-synthesis-npc-art（共同8981e91），仅接当前057实际可见18/19两名合成助手原图，私有var/t674-assets，复用kind5及np003、窄核np011，无业务授权/共享缓存写入。T675只读短任务核新269 variant0/HP0的原版召唤/恢复条件，禁止猜死态或自行补血；结论后由root决定最小实现。
+
 下一闭环：选定SQL已核；自然取得普通伙伴后，用当前真实资产补直接confirmed UI及随机失败结果。不得复用已消费的原208+21前像、重复旧A0、用回放冒充新实测。按完整玩家入口推进，复用已有导航/恢复证据；只有具体未知点阻挡才深入。
 
 ## 回归、工具与里程碑整理
@@ -43,4 +45,4 @@ T673活跃独立树codex/t673-synthesis-partner-cycle（共同4e724d7），仅�
 
 导航复用原native双路径与当前碰撞，最多8未遮挡候选与实际canvas检查；最多3次严格已证未派发pointer尝试，无HTTP/pending、epoch/retry/context/motion/75/全资产不变。已派发或未知绝不重发。当前位置来自新66。
 
-本里程碑T668已核停工、完整binary patch1b550a4→dfdb355等价集成、干净且无ignored独有产物/进程CWD，bundle验证归档后工作树/分支/附件已清理，evidence/synthesis-result-cleanup.json。接受的是实际单次经济成功、capacity修复及结果显示/恢复，不代表整个合成系统完成；直接confirmed UI、实际随机失败和更多机制仍保留。此前T664/T660/T613/T625已清理。T671同样停工、6e8abf6→4e724d7完整binary等价、干净无独有产物/进程CWD，bundle核验后树/分支/附件已清理，evidence/synthesis-save-cleanup.json。当前仅root与活跃T673树；main、主集成分支保留。每个验收里程碑安全清理，不动活跃/未集成/用户成果，不推送。
+本里程碑T668已核停工、完整binary patch1b550a4→dfdb355等价集成、干净且无ignored独有产物/进程CWD，bundle验证归档后工作树/分支/附件已清理，evidence/synthesis-result-cleanup.json。接受的是实际单次经济成功、capacity修复及结果显示/恢复，不代表整个合成系统完成；直接confirmed UI、实际随机失败和更多机制仍保留。此前T664/T660/T613/T625已清理。T671同样停工、6e8abf6→4e724d7完整binary等价、干净无独有产物/进程CWD，bundle核验后树/分支/附件已清理，evidence/synthesis-save-cleanup.json。当前仅root与活跃T673、T674树；main、主集成分支保留。每个验收里程碑安全清理，不动活跃/未集成/用户成果，不推送。
