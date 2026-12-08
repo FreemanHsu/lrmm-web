@@ -23,7 +23,7 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。用户全�
 ## 当前并行任务
 - **T630活跃离线**：`/Users/jun/.codex/worktrees/t630/lrmm-web`，codex/t630-completed-quest-recovery，base93b8621，仅新增completed_recovery driver/unit/task。只从根审实际02启动新login/select、新66/67/68/43、硬刷新零POST、一次resync、logout。禁止NPC/移动/经济。报告tool=T630，historical_submission明确来自旧报告，当前quest_action.operation必须None，不用新43/68补旧ACK。root负责实跑。
 - **T626活跃离线续项**：原t626树、原四文件归属；54b5c76已集成7daa23f。适配T630真实恢复报告+明确旧提交来源，保留原T615正常成功路径；固定8SELECT不变。待实服恢复正常闭合后root执行一次只读存档核验。
-- **T629活跃只读**：独立复核actual02十五原包与经济结果，不写文件，结论root归档。
+- **T629已只读复核通过并停工**：actual02十五原包、完整资产与关闭独立相符，tasks/T629-submission-review.md；不冒称保存/恢复/SQL。
 - 其余agent已停工。源码/公共接口由root统筹。新正常HUD把代次/速度/队列诊断移入debug，T627实际截图已查看。
 
 ## 当前回归
