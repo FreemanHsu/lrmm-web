@@ -1,0 +1,38 @@
+{
+  "status": "removed_two_accepted_core_preparation_checkouts",
+  "scope": "Bounded actual spawn configuration and original partner art. No natural core or synthesis gameplay acceptance.",
+  "tasks": [
+    {
+      "task": "t657",
+      "tree": "/Users/jun/.codex/worktrees/t657/lrmm-web",
+      "branch": "codex/t657-synthesis-core-spawns",
+      "head": "dbce2002e1ed3164af84bd990efab95d2c37911b",
+      "original": "dbce200",
+      "integrated": "643aadc",
+      "binary_patch_sha256": "f57b0b770f24a58c9f8a6efc661a2d797312e2e5e66601e5ffb756892412ea11",
+      "artifacts": {},
+      "worktree_removed": true,
+      "branch_removed": true,
+      "bundle": "var/milestone-archives/t657/accepted-task-branch.bundle",
+      "bundle_sha256": "7c94508b2566d9f4fec3b1ffefa38ebc1605571ec8ee1efd6f03547d1ee220ce",
+      "bundle_verified": true
+    },
+    {
+      "task": "t659",
+      "tree": "/Users/jun/.codex/worktrees/t659/lrmm-web",
+      "branch": "codex/t659-synthesis-partner-art",
+      "head": "74d3a314a81bacff3c3b4c8042507da9f9863704",
+      "original": "74d3a31",
+      "integrated": "162265a",
+      "binary_patch_sha256": "24f29ddd7fc4a2322ab0bb753db4b92ee344fb6f5a73d3930687986d61c7a724",
+      "artifacts": {
+        "var/t659-assets/tests.log": "5c413e6efc5071968c130cb763c7f1dc2f927dae359fbcf5a32a508c788384b6"
+      },
+      "worktree_removed": true,
+      "branch_removed": true,
+      "bundle": "var/milestone-archives/t659/accepted-task-branch.bundle",
+      "bundle_sha256": "445afc394636309588e507313787bec9ab78d91ffd500236252da9043f45f8c3",
+      "bundle_verified": true
+    }
+  ]
+}
