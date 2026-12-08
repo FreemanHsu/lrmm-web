@@ -5,3 +5,5 @@
 复核通过：写前包仅改变权威状态，不确认本次请求；前像变化拒绝写入并保守恢复。真实Connection.send在锁内调用guard，guard到write无await，因此不排斥write后drain期间的双85。私有标志不进public receipt；原3704拆合资格与数量逻辑保持。两个有针对性wholegateway测试覆盖零83不成功及drain期间成功。其它有限检查包括两槽前像/同ID/epoch、双85/full68/终态、UI取消和迟到HTTP、共享锁，未发现其它缺陷。
 
 审查不是实服证明；真实交换和中断仍待root，完整客户端未完成。agent已停工。
+
+T634 actual01有限独核通过：247原85槽3→5905/4→5904；248新68完整背包等于首交换后，后两个85反向复位。各单件附加0，全其它资产/完整六宠/技能任务一致；每个UUID一次POST/一次83计数/双85，pending→双85→confirmed。刷新无POST，恢复不重放。offline249/retry1、close248三role complete；report/raw/terminal SHA匹配。226源文件哈希复用root核验，不称独立重跑；首85中断/末次持久化SQL未验。agent停工。

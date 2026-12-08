@@ -584,3 +584,6 @@ T600交付接口已接：inventory()为最后由实际85验证的全库存深拷
 T633 root接线追加：submit_economic对InventoryTransfer在真实send_guarded写入条件中复核完整pocket前像；等待发送锁期间任意背包变化拒绝继续写，按既有未知结果恢复不重发。网页沿现有整理面板，swap自动数量1、数量不可编辑、显示双向交换并单独确认，发送前取消零请求，旧history仍仅只读。
 
 T635修复：InventoryTransfer在socket写锁内guard通过前，85/68只投影权威背包，不进入本次纯模型observe。私有_gateway_write_gate_passed不进入公开receipt；写前外来两槽后像不得制造零83成功。通过guard至writer.write无await，write后drain内正常双85仍有效。
+
+## T636 背包交换单证恢复（准备，未实测）
+仅专用slot2普通5904槽3/5905槽4，一次同API count1 swap，复用T118/T128受控source85后中断：生产原包完整应用、纯模型仅source3证据且receipt pending之后，保存真实cut证据，abort仅当前zone并抛ConnectionResetError阻止缓冲target85继续派发。不构造包、不改状态/概率、不改生产网关或增加公共故障接口。下一完整66/67/68确认交换后全背包，原unconfirmed/conflict只读history不改confirmed，不再83、不自动换回；正常关闭。fresh249须独立attest，首次新66先核T634末次换回已保存。所有实服/进程/浏览器由root独占；agent仅离线实现测试适配器。
