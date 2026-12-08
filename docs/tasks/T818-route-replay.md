@@ -27,4 +27,16 @@
 
 本任务至此停止，由root选择接入driver、冻结并执行后续真实流程。离线成功仅证明此快照存在符合候选规则的下一段意图，不证明114已进入、整个横穿可达、怪物后续不会移动或实服资产/恢复已验收。必要复现材料需与actual01报告一起在里程碑清理前归档。
 
+## actual02追加有限核对：改回常规原地图规则
+
+root追加输入 `var/t810-map114-actual02/report.json`，源提交 `5374f10c260b0e6878aac05eeef2e20a67a6f059`，epoch433，failed_current当前owner `[210,90]`，三宠 `[209,90]/[208,90]/[207,90]`。同一adapter使用完整原collision及真实generation/variant/history重建。原PLAN精确重现 `No bounded safe normal party segment`。
+
+240次候选均在owner原生reported路线处受到测试器四格规则拒绝。旧reported起点 `[203,90]` 与当前381怪物 `4:62/[206,89]` 距离3；所有reported路线均从此旧起点开始，因此这一人为条件直接阻止继续。第一候选的local escape已通过，reported路径 `[203,90]→[204,89]→[205,88]→[206,87]→[207,86]` 对该怪距离3/2/1/2/3被私有半径拒绝。不是原碰撞或产品整队planner不能规划的证据。
+
+`PLAN-ordinary-candidate.txt` 只删除测试器怪物半径及随之产生的逃离特例；继续按原flags（含动态NPC）、metadata/gate范围、生产planMove/planPartyMove、两条native路线、17/49格限制、8步/9 native步、代际逐一核对。没有修改任何发送、反馈、资产投影/HP下降停止、恢复或总预算检查。
+
+同快照普通规则候选成功：owner `[215,82]`，三宠 `[215,83]/[215,84]/[215,85]`；local路线9/8/8/9格，reported路线13/14/15/16格，全部原flags可通行且metadata<100（非gate）。各角色local到当前怪物的最小距离4/3/2/1，reported为1/2/2/3；这些是原规则允许的普通路径，不宣称不会受攻击。计划前后完整state（包括完整资产）、模拟角色和nav.flags严格相等。HP下降与任何异常资产结果仍由root现有实服检查停止核对，不以离线计划成功替代资产验收。
+
+执行 `node var/t818-review/replay-actual02.js` 可重现；详细输出 `result-actual02.json`，其中保留首次拒绝路径和怪物对应关系。两次原PLAN分别固定到 `PLAN-actual01-original.txt` / `PLAN-actual02-original.txt`，避免root后续改共享driver后丢失可复现原条件。不再增加局部绕路例外；此次结论已交root，停止本任务。actual02已正常offline是输入报告的结果，本任务没有登录或发送任何操作。
+
 root已复跑旧PLAN失败/候选成功/四拒绝反例，并将候选接入现有test_map113_live.py；生产导航/网关未改。新增预览错误的有限文本记录，避免以后仅看到Playwright Error而丢失原因。归档脚本初次相对require路径错误已纠正，集成候选逐字相等及反例再跑exit0，原失败实档保留。见docs/evidence/t818-route-replay/replay.js（从repo根运行）。后续actual02必须fresh新66，不重发旧请求。

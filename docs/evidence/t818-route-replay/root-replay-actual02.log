@@ -1,0 +1,283 @@
+{
+  "original": {
+    "status": "error",
+    "message": "No bounded safe normal party segment"
+  },
+  "rejectionCount": 240,
+  "firstRejection": {
+    "goal": {
+      "x": 213,
+      "y": 82
+    },
+    "slot": 0,
+    "localEscape": true,
+    "reportedAllowed": false,
+    "reportedBlocked": [
+      {
+        "x": 203,
+        "y": 90
+      },
+      {
+        "x": 204,
+        "y": 89
+      },
+      {
+        "x": 205,
+        "y": 88
+      },
+      {
+        "x": 206,
+        "y": 87
+      },
+      {
+        "x": 207,
+        "y": 86
+      }
+    ],
+    "local": [
+      {
+        "x": 210,
+        "y": 90
+      },
+      {
+        "x": 211,
+        "y": 89
+      },
+      {
+        "x": 212,
+        "y": 88
+      },
+      {
+        "x": 213,
+        "y": 87
+      },
+      {
+        "x": 213,
+        "y": 86
+      },
+      {
+        "x": 213,
+        "y": 85
+      },
+      {
+        "x": 213,
+        "y": 84
+      },
+      {
+        "x": 213,
+        "y": 83
+      },
+      {
+        "x": 213,
+        "y": 82
+      }
+    ],
+    "reported": [
+      {
+        "x": 203,
+        "y": 90
+      },
+      {
+        "x": 204,
+        "y": 89
+      },
+      {
+        "x": 205,
+        "y": 88
+      },
+      {
+        "x": 206,
+        "y": 87
+      },
+      {
+        "x": 207,
+        "y": 86
+      },
+      {
+        "x": 208,
+        "y": 85
+      },
+      {
+        "x": 209,
+        "y": 84
+      },
+      {
+        "x": 210,
+        "y": 83
+      },
+      {
+        "x": 211,
+        "y": 82
+      },
+      {
+        "x": 212,
+        "y": 82
+      },
+      {
+        "x": 213,
+        "y": 82
+      }
+    ],
+    "reportedThreats": [
+      {
+        "cell": {
+          "x": 203,
+          "y": 90
+        },
+        "monsters": [
+          {
+            "key": "4:62",
+            "resource": 381,
+            "cell": [
+              206,
+              89
+            ],
+            "distance": 3
+          }
+        ]
+      },
+      {
+        "cell": {
+          "x": 204,
+          "y": 89
+        },
+        "monsters": [
+          {
+            "key": "4:62",
+            "resource": 381,
+            "cell": [
+              206,
+              89
+            ],
+            "distance": 2
+          }
+        ]
+      },
+      {
+        "cell": {
+          "x": 205,
+          "y": 88
+        },
+        "monsters": [
+          {
+            "key": "4:62",
+            "resource": 381,
+            "cell": [
+              206,
+              89
+            ],
+            "distance": 1
+          }
+        ]
+      },
+      {
+        "cell": {
+          "x": 206,
+          "y": 87
+        },
+        "monsters": [
+          {
+            "key": "4:62",
+            "resource": 381,
+            "cell": [
+              206,
+              89
+            ],
+            "distance": 2
+          }
+        ]
+      },
+      {
+        "cell": {
+          "x": 207,
+          "y": 86
+        },
+        "monsters": [
+          {
+            "key": "4:62",
+            "resource": 381,
+            "cell": [
+              206,
+              89
+            ],
+            "distance": 3
+          }
+        ]
+      }
+    ]
+  },
+  "ordinary": {
+    "epoch": 433,
+    "actors": [
+      {
+        "slot": 0,
+        "generation": 0,
+        "target": [
+          215,
+          82
+        ]
+      },
+      {
+        "slot": 1,
+        "generation": 1,
+        "target": [
+          215,
+          83
+        ]
+      },
+      {
+        "slot": 2,
+        "generation": 2,
+        "target": [
+          215,
+          84
+        ]
+      },
+      {
+        "slot": 3,
+        "generation": 3,
+        "target": [
+          215,
+          85
+        ]
+      }
+    ]
+  },
+  "validation": [
+    {
+      "slot": 0,
+      "localCells": 9,
+      "reportedCells": 13,
+      "minLocalDistance": 4,
+      "minReportedDistance": 1
+    },
+    {
+      "slot": 1,
+      "localCells": 8,
+      "reportedCells": 14,
+      "minLocalDistance": 3,
+      "minReportedDistance": 2
+    },
+    {
+      "slot": 2,
+      "localCells": 8,
+      "reportedCells": 15,
+      "minLocalDistance": 2,
+      "minReportedDistance": 2
+    },
+    {
+      "slot": 3,
+      "localCells": 9,
+      "reportedCells": 16,
+      "minLocalDistance": 1,
+      "minReportedDistance": 3
+    }
+  ],
+  "checks": {
+    "readOnly": true,
+    "fullSnapshotUnchanged": true,
+    "originalCollisionAndGateChecks": true,
+    "budgetsAndGenerations": true,
+    "noFeedbackOrAssetCheckEdited": true
+  }
+}

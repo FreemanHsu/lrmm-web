@@ -143,19 +143,9 @@ PLAN = r'''v=>{
  const monsters=Object.values(v.state.world.entities).filter(e=>e.kind===4&&e.status!==1);
  const inBox=(p,b)=>b&&p.x>=b[0]&&p.x<=b[1]&&p.y>=b[2]&&p.y<=b[3];
  const allowed=p=>p.x>=0&&p.x<256&&p.y>=0&&p.y<256&&
-   (meta.getUint16(2*(p.x*256+p.y),true)<100||v.gate!==null&&meta.getUint16(2*(p.x*256+p.y),true)===v.gate&&inBox(p,v.bounds))&&
-   !monsters.some(e=>Math.max(Math.abs(p.x-e.cell[0]),Math.abs(p.y-e.cell[1]))<4);
- const hardAllowed=p=>p.x>=0&&p.x<256&&p.y>=0&&p.y<256&&(meta.getUint16(2*(p.x*256+p.y),true)<100||v.gate!==null&&meta.getUint16(2*(p.x*256+p.y),true)===v.gate&&inBox(p,v.bounds));
- const occupied=p=>members.some(a=>a.cell.x===p.x&&a.cell.y===p.y);
- const distance=(p,e)=>Math.max(Math.abs(p.x-e.cell[0]),Math.abs(p.y-e.cell[1]));
- const escapePath=(path,a)=>path.every(p=>hardAllowed(p)&&(allowed(p)||occupied(p)))&&monsters.every(e=>{
-  const floor=Math.min(4,distance(a.cell,e));
-  if(path.some(p=>distance(p,e)<floor)||distance(path.at(-1),e)<4)return false;
-  for(let i=1;i<path.length;i++)if(distance(path[i],e)<Math.min(4,distance(path[i-1],e)))return false;
-  return true;
- });
+   (meta.getUint16(2*(p.x*256+p.y),true)<100||v.gate!==null&&meta.getUint16(2*(p.x*256+p.y),true)===v.gate&&inBox(p,v.bounds));
  const safe=new WorldNavigation.Navigation(256,256,w.nav.flags.slice());
- for(let x=0;x<256;x++)for(let y=0;y<256;y++)if(!allowed({x,y})&&!(hardAllowed({x,y})&&occupied({x,y})))safe.flags[x*256+y]|=7;
+ for(let x=0;x<256;x++)for(let y=0;y<256;y++)if(!allowed({x,y}))safe.flags[x*256+y]|=7;
  const from=w.sim.player.cell,goals=[];
  if(v.goal)goals.push({x:v.goal[0],y:v.goal[1]});
  else for(let x=v.bounds[0];x<=v.bounds[1];x++)for(let y=v.bounds[2];y<=v.bounds[3];y++)goals.push({x,y});
@@ -170,7 +160,7 @@ PLAN = r'''v=>{
      const a=members.find(m=>m.serverSlot===actor.slot),m=v.state.latest.find(m=>m.slot===actor.slot),to={x:actor.target[0],y:actor.target[1]};
      if(!a||!m||a.generation!==actor.generation||m.generation!==actor.generation){ok=false;break;}
      const local=w.nav.findNative(a.cell,to,actor.slot?1:0),reported=w.nav.findNative({x:m.cell[0],y:m.cell[1]},to,actor.slot?1:0);
-     if(local.status!=='ok'||reported.status!=='ok'||local.path.length>17||reported.path.length>49||!escapePath(local.path,a)||!reported.path.every(allowed)){ok=false;break;}
+     if(local.status!=='ok'||reported.status!=='ok'||local.path.length>17||reported.path.length>49||!local.path.every(allowed)||!reported.path.every(allowed)){ok=false;break;}
      paths.push({slot:actor.slot,local:local.path,reported:reported.path});
    }
    if(ok)return {goal,options,paths,stream:l.generation,body:{epoch:l.epoch,actors:plan.actors},target:plan.target,start:[from.x,from.y]};
@@ -287,7 +277,7 @@ class Flow:
         require(s['world']['map']==target,'Target entry missing')
         self.view('entered_'+target)
         # Small actual interior goal selected from current entry, original nav,
-        # no gates and no nearby visible monsters. PLAN rechecks every segment.
+        # no other gates. PLAN rechecks original collision for every segment.
         s=self.idle();cell=s['world']['player']['cell'];goal=None
         for dx,dy in mode['interior']:
             candidate=[cell[0]+dx,cell[1]+dy]
