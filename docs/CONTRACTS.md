@@ -806,3 +806,11 @@ root另维护entity.area_skill_observations `{epoch,target,complete:false,report
 ## T842反击术3lv5表现边界
 
 CounterPresentation只消费当前context/epoch/generation经正常skill_operation分派的本人3lv5确认三证；不消费HTTP历史、45/66快照作为新施放。原ef270/0091与type0 action3/方向0独立加载，普通声音开关与音量沿既有设置；750ms动作、1650ms完成归frame0、1675ms视觉清理不改变服务器效果生命周期。移动只取消pose，死亡权威事件即时reset（绘制清理仅兜底），换图/失联/退出/pagehide释放上下文和声音；不发请求、不预测伤害/MP。只核type0动作，其他等级、其他角色动作及99非零数字仍未验。原素材及公共接线有限验收见T842/T845和evidence/t842-forest-counter。
+
+## T847–T849延迟药族待实施接口
+
+共同源73606b1/T846固定56项，尚未开启生产。纯候选模块使用独立profile_id `ordinary-character-stat-delayed-v1`，保留旧10项profile与返回形状；root核当前配置后才接候选到实际使用与购买provider。静态候选的client_delay_ms固定105..966，不能接受HTTP传入的时间值。
+
+正常UI由既有背包使用入口消费world.consumable_delay_state：`{profile_id:"same-item-client-delay-v1",epoch,blocked_ms,capacity_remaining_ms,remaining_ms:{"物品ID":毫秒}}`，三个等待值均为非负整数（逐项最大967）；每次snapshot或同名SSE事件是当前剩余时间，浏览器从接收时performance.now递减仅作提示。新族缺失/坏形状/旧epoch状态时不开放，旧族兼容；按钮到时仅重绘，不发送、不清资产pending/unknown，不改变数量/属性。root负责LiveConnection精确epoch事件白名单和网关投影；T848负责GameplayUI同步/事件消费、单一有限刷新计时器、提示和取消清理。
+
+纯门禁T847不拥有I/O：同ID跨槽保留，严格elapsed>原delay、总表容量20；注入单调毫秒钟用于测试。root在真实write guard前查/登记、发送调用返回后保守重记时间，失败已可能写出的记录不撤销；同主人跨epoch/刷新不清，主人切换隔离。网关重启丢钟的>966ms启动等待明确本地保守策略。时间到不构成BD/85确认，未知资产仍沿原恢复锁。多项压缩与原Windows帧边界尚未复现，不称完整一致。
