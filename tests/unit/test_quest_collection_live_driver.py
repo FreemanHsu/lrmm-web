@@ -83,7 +83,7 @@ class DriverTests(unittest.TestCase):
         before=state();body=d.expected_post(d.GROWTH,before,169,dict(request_id=str(uuid.uuid4())),attribute='power')
         after=deepcopy(before);after['last_event_id']=103;p=after['world']['player']
         p['free_points']-=1;p['stats'][1]+=2 # Display increments are server values, not assumed +1.
-        observed=dict(stats=p['stats'],free_points=p['free_points'],budget=p['budget'])
+        observed=dict(stats=deepcopy(p['stats']),free_points=p['free_points'],budget=p['budget'])
         op=dict(kind='allocate_stat',**body,status='confirmed',observed=observed);after['growth_operation']=op
         for key in ('zone:send:187','zone:receive:188'):after['packet_counts'][key]=before['packet_counts'].get(key,0)+1
         events=[dict(type='player_stats',epoch=169,id=101,actor_kind=3,**observed,hp=p['hp'],max_hp=p['max_hp']),
