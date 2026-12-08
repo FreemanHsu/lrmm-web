@@ -7,9 +7,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 import build_npc_assets as npc
+from decode import ROOT as DATA_ROOT
 
 ROOT = Path(__file__).resolve().parents[2]
-CLIENT = Path(os.environ.get('CLIENT_ROOT', '/Users/jun/Documents/lrmm/client-test/猎人mm客户端'))
+CLIENT = Path(os.environ.get('CLIENT_ROOT', str(DATA_ROOT.parent)))
 # Frozen from cbb05a8684e8f0624f6cd94a304f058a0a0050b3 before changing the builder.
 BASELINE = {
   "npc:16": {
@@ -54,9 +55,8 @@ BASELINE = {
 class Map023NpcAssetTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        parent = ROOT/'var/t638-assets/tests'
-        parent.mkdir(parents=True, exist_ok=True)
-        cls.temp = tempfile.TemporaryDirectory(dir=parent)
+        cls.temp = tempfile.TemporaryDirectory(prefix='lrmm-map023-npc-',
+            dir=os.environ.get('LRMM_ASSET_TEST_TMP'))
         cls.out = Path(cls.temp.name)
         cls.actors = npc.build_npc_assets(CLIENT, cls.out)
 

@@ -1,5 +1,5 @@
 {
-  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95. Includes map130 static original resources with explicitly offline preview coordinates. Avatar catalog now requires hair-layer4-v2; includes conditional ordinary type0 empty equipment/head8569. Obsolete wrong-layer packs are not exported by this manifest. Includes reviewed NPC383 np028 with NPC namespace, original -7 placement and 3s cycle pause. Includes reviewed NPC16/17/28 np003 with separate resource identities and 3800ms logical cycles; service authorization is independent. Four registered worlds now include verified optional region/static-label metadata; map057 retains its 108-byte opaque suffix. Runtime dynamic-region acceptance is recorded separately. Includes original map130 observed monster resources 1–5 and 204–206; default INA timing remains an explicit visual limitation. Includes pinned fixed self-evasion ef413 native RGB565 OR/16-bit overflow and original WAV88; authoritative state lifetime remains separate. Includes original NPC84 np004 (16 steps/3800ms) and NPC90 np044 (23 steps/4150ms); service authorization unchanged. Includes original map003 (马吉利塔北部) static resources and registered region metadata; live entry acceptance is separate. Includes original NPC210 np005 and map003 quest monsters149/201/252; selection is original configuration, actual gameplay acceptance remains separate. Includes original017 and NPC251 np030; original static map and art verification, live acceptance separately recorded. Includes original059/023 and monster197 mh059; original static paths use main tileset and retain second field as source metadata.",
+  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95. Includes map130 static original resources with explicitly offline preview coordinates. Avatar catalog now requires hair-layer4-v2; includes conditional ordinary type0 empty equipment/head8569. Obsolete wrong-layer packs are not exported by this manifest. Includes reviewed NPC383 np028 with NPC namespace, original -7 placement and 3s cycle pause. Includes reviewed NPC16/17/28 np003 with separate resource identities and 3800ms logical cycles; service authorization is independent. Four registered worlds now include verified optional region/static-label metadata; map057 retains its 108-byte opaque suffix. Runtime dynamic-region acceptance is recorded separately. Includes original map130 observed monster resources 1–5 and 204–206; default INA timing remains an explicit visual limitation. Includes pinned fixed self-evasion ef413 native RGB565 OR/16-bit overflow and original WAV88; authoritative state lifetime remains separate. Includes original NPC84 np004 (16 steps/3800ms) and NPC90 np044 (23 steps/4150ms); service authorization unchanged. Includes original map003 (马吉利塔北部) static resources and registered region metadata; live entry acceptance is separate. Includes original NPC210 np005 and map003 quest monsters149/201/252; selection is original configuration, actual gameplay acceptance remains separate. Includes original017 and NPC251 np030; original static map and art verification, live acceptance separately recorded. Includes original059/023 and monster197 mh059; original static paths use main tileset and retain second field as source metadata. Includes original map023 NPC39/223 np005 art; service authorization unchanged and live rendering acceptance recorded separately.",
   "files": {
     "animations.js": {
       "bytes": 464744,
@@ -290,16 +290,16 @@
       "sha256": "bf89dbdb2e51672742ec64894a09361050e2c99c4d9fcdeeb48a98f51169f240"
     },
     "npc-assets-validation.json": {
-      "bytes": 2940,
-      "sha256": "9536d45ec1d2a604c3bb2c40e3acc51a3f250b37fda46f31dc0b60742687969d"
+      "bytes": 3151,
+      "sha256": "947b3192093ed68ec8c5597d447d3072b4f615d552521d0c117abff416dd526f"
     },
     "npc-assets.js": {
-      "bytes": 35705,
-      "sha256": "a5e2eaa2ff9e93e96cbb5013666b14ef08993409d28b999943316f5286cdaef9"
+      "bytes": 44899,
+      "sha256": "5eb8ea0ea70d0dc926a6427a0d0d9a46af08227eae1742efb81fb6223755dc60"
     },
     "npc-assets.json": {
-      "bytes": 35686,
-      "sha256": "f115e3a14db935668dac0fe75cb0b5e206ed1f6949c7ec38619acdf379eaeb9c"
+      "bytes": 44880,
+      "sha256": "908bb797162761fa64ed924b0cd83730e559cad9b400c85435afacf08efcba9f"
     },
     "npc/16.png": {
       "bytes": 13106,
@@ -488,6 +488,14 @@
     "gameplay/256.png": {
       "bytes": 412544,
       "sha256": "aa84ad33027fddb3e3824ebba7e96aa82a74f835e80df965f3cb13ae800e3e05"
+    },
+    "npc/223.png": {
+      "bytes": 23295,
+      "sha256": "bd459de3f6e35a8eced2620b85369c89c13dafada50d006560dc73b3c49f841d"
+    },
+    "npc/39.png": {
+      "bytes": 23295,
+      "sha256": "bd459de3f6e35a8eced2620b85369c89c13dafada50d006560dc73b3c49f841d"
     }
   }
 }

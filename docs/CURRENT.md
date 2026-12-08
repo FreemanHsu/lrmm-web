@@ -27,14 +27,15 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。用户全�
 - **T634实际冻结57aaeb1通过**：247正常背包5904槽3/5905槽4交换，真实双85；取消零POST/刷新零POST；248新66/六67/68/43确认交换后保存，再明确新UUID双85换回原位；正常offline249。root核24非认证原包、全部源/静态/截图及完整资产，evidence/t634-root-verification-01.json。无移动/NPC/战斗/消耗，GP1719915/六宠/任务状态保持。首85中断、第二次交换最终存档/serialSQL未验。
 - T634原5614094→57aaeb1，15专项0.529s通过，已停工；T633已停工。T635已只读独核实际交换通过并停工，见tasks/T635-swap-review.md。
 - **T636实际冻结e000d79通过**：250新完整68核T634最后复位保存；生产API唯一83，真实source3/85完整应用后pending切断；251自动恢复新66/六67/68/43显示完整交换后布局，旧history仍unconfirmed，不补ACK、不重发、不换回。实际Chrome initial/refresh/reload只读历史提示与当前资产保持、零POST；正常offline252。root核20原包/231源指纹/全资产与截图，T635独立原包复核通过。证据evidence/t636-root-verification-01.json；本次不冒称正常UI发起或SQL serial。T636原4efb8cd→e000d79，13专项0.817s通过，已停工。
-- T637有限只读收束已完成：T627历史恢复图已显示197/247/256，root目视复核；023临时标记精确为NPC39/223，不是四怪未接。T638交付7ba6647已停工待集成验收，树/Users/jun/.codex/worktrees/t638/lrmm-web（codex/t638-map023-npc-art，基线cbb05a8）仅补39/223原np005资源与39已知SCT布局、专项/独立产物；不开放其业务，不写主缓存，不进行实服。继续复用已验路线，不深入受阻006。
+- T637有限只读收束已完成：T627历史恢复图已显示197/247/256，root目视复核；023临时标记精确为NPC39/223，不是四怪未接。T638原7ba6647→f6c639d已接39/223原np005资源与39已知SCT布局；root维护11NPC/124缓存项全hash核验，新增4unit/5资源专项通过，原九NPC不变。root将新资源测试改沿既有配置/临时目录，无硬编码本机或任务树依赖。31必要产物归档于var/milestone-archives/t638/delivery；树停工待实际视觉验收，不开放NPC业务。继续复用已验路线，不深入受阻006。
+- T639活跃离线驱动任务：/Users/jun/.codex/worktrees/t639/lrmm-web，codex/t639-map023-npc-live，基线f6c639d。仅新增test_map023_npc_live.py、对应driver unit、任务记录；从T636当前完整资产出发，复用017→059→023正常路径、真实75、39/223新鲜实体绘制、刷新零POST及恢复/正常关闭；不做NPC业务/战斗/拾取/经济。root仍独占实服。
 
 ## 当前回归
 最近整条默认exit0仍1917a58（5132Python及后续Node/资源skip0）。当前ecfeed1的sh scripts/test.sh：5191Python全部通过190.448s，随后旧HUD测试仍要求已移入debug的代次文字而失败；保留原exit1。生产HUD未改，仅修正测试显示约定、保留全部增长与旧epoch断言；从该项到脚本末尾的所有Node/图标/缓存地图步骤续跑exit0、资源skip0。另129背包Python/42转移UI组、inventory UI、play-shell通过。详evidence/t633-regression-01.json，不能冒称重跑整条默认exit0。T634普通swap正常/刷新/恢复已实测，单证中断/serialSQL未验。
 
 ## 下一步与里程碑清理
 1. 交换正常入口与首85中断恢复子范围已验；T633/T634/T636三树/临时分支/附件已清，完整证据/历史bundle保留（evidence/inventory-swap-milestone-cleanup.json）。SQL serial连续性未验，不重复已有新68保存验证来凑检查。
-2. T638交付后root审查有限NPC39/223资源、维护实际构建缓存与既有清单；复用023移动/恢复路径，补正常地图新鲜实体显示及走近反馈，无任务2经济重做。
+2. T639交付后root审查/集成有限实际驱动，复用023移动/恢复路径，补正常地图新鲜NPC39/223显示及走近反馈，无任务2经济重做。
 3. 继续按可操作功能闭环推进；全物品类型、其它任务/多人/资源与稳定性范围保留FEATURES，不将本子范围当整体完成。
 
 任务2里程碑已清T600/T615/T618/T624/T626/T627/T630七树/分支/附件（evidence/quest2-milestone-cleanup.json）；完整bundle保留，无独有var丢失。历史T606/T599/T605/T609/T610/T612/T616/T617也已清。本次地图资源收束又清T604/T614两树/分支/附件：65/61归档文件（含manifest）逐字节一致，完整bundle先验证，原→集成binary补丁相等，见evidence/map023-assets-cleanup.json；剩余视觉范围保留于主库，不依赖旧树。本次交换里程碑另已清T633/T634/T636三树/临时分支/附件，完整bundle验证、原→集成binary补丁相等、无独有var。当前保留T613/T625原正向driver未验及待集成验收T638；main及主集成分支保留，不推送或改历史。
