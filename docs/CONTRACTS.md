@@ -567,3 +567,9 @@ T600交付接口已接：inventory()为最后由实际85验证的全库存深拷
 
 ## T619 宠物成长公共投影
 完整67的PetView新增experience/base_experience/next_experience十进制u64字符串（record37/45/53），沿owner_pets同步。B6/B8宠物槽0..2由PetLifecycle.apply处理，分别provenance experience/level，保留generation与origin，只增projection revision；B8不含currentXP/速度/协同，保留原值。B8保留头2B不是自由点。owner_pets追加opcode/sequence/received_ms元数据，仍只有当前owner上下文可投影。成长后召回按当前已证level/三经验字段核新67，不再把旧origin成长区当当前值；其它稳定bytes和真实53/8E/67证据不放宽。见tasks/T619-pet-growth.md，真实升级样本与保存尚待。
+
+## T616/T618 实际宠物入图与击杀结算边界
+- pocket基础record61与active67当前record61不能跨转换无条件作持久资产等值；原T270/T129分别证H+4c与B+4c1。T616真实223召唤投影budget3、恢复224原67 budget0；新67原文/哈希与0值保留，不填旧3。运动预算单独由首真实76覆盖，T618 epoch226实为4；PetView原67 budget仍0。静止初始0只允许不推演速度的几何规划，未知或在动0不能猜速度。
+- 不保证伤害包先于死亡、成长、金币或掉落。T618 actual01真实原包依次6E死亡→普通70(含357)→主人B8/B6与宠B6→BE→核心70→7B，末伤害比死亡晚32.309ms。生产状态按实际消息到达顺序应用，不能为了验证重排、改事件id或生成包。验证可将唯一当前自有actor/目标代次的正伤害、死亡与奖励作有界完整批关联；半批只读等待，超时不补结果。该关联不是70的协议归属标签，也不代表所有战斗模式都同序。
+- 完整结算已证后，目标正常离开视野不撤销已有资产结果；批内换代/移除/竞争仍不能混用。旧目标绑定不得用于新攻击，新drop/generation仍须重新核验。T618 actual01只有自然357出现，未拾取；入背包仍须本人87+85及当前确认收据，不能由70或新68倒填成功。
+- 来源：`evidence/t616-root-verification-01.json`、`evidence/t618-root-verification-01.json`、独立T622/T623。原两份failed报告保持原标志，限定root证明不伪造原driver整体通过。

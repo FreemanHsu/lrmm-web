@@ -33,3 +33,7 @@ T606/T599/T605/T609/T610/T612已清，见原cleanup证据。本准备里程碑T6
 ## T618 actual01 当前失败及确定结果
 原failed保留，error为Pet growth requires preceding own pet damage/death。实际服务器L69先6E死亡、L72掉357，L73–75主人B8升11/12/13，L76主人B6，L77宠B6，L78 BE，L80最后7B（死亡后32.309ms）。这是原包时序，非SSE乱序。仅本宠0:22对197/4:179一次普通攻击；damage36/extra28，目标HP64→0；extra含义不推测。357普通×1真实70在189125，另4370/5917和197核心自然出现，均未拾取；无召回/恢复/SQL。root103原包、完整资产、真实双75/76及关闭已通过tools/review_pet_leaf_kill.py；proof=evidence/t618-root-verification-01.json。
 T618在原三文件进行有界结算批修正：唯一当前actor0/目标代次/自身正伤害和死亡允许2秒内先后，原events不重排，半批只读等待；完整成长/GP/SP仍逐事件严格核对。成长后active新67与旧projection的35..61比较需按实际已接字段，非通用raw豁免。另独立后继提交只允许本次根审failed状态作新基线，不能重跑T616或将旧地面357视为已归属。下一次先核新66真实位置/完整资产，再最多一次新宠战与当前随机357双证拾取、召回/恢复；旧自然结果已保留。
+
+T624独立树/Users/jun/.codex/worktrees/t624/lrmm-web，codex/t624-return-fresh-gateway，基线fe98b93；d94fc99→a7b2f77已审查集成，29专项通过、任务停止待实际验收。已修同类交接错误：历史leaf terminal与独立fresh离线状态分开绑定，LOGIN guard核当前fresh；原真实成功采集/完整资产门禁保持。无实服/配置/浏览器/进程/SQL权限。当前T618时序839821d→caa599a、闭合后6D237cbb6→fe98b93已集成，root38专项通过；T618actual01明确新基线桥接3b356fd→4bcedc3已审查集成，44专项通过；未再登录。
+
+下一冻结版本为当前Git HEAD（正式启动时登记精确SHA）。T618新尝试从根审actual01/terminal227/proof读取资产，只允许独立fresh227；原fights/pickups/events重置，本次最多一次新宠战，不复用旧地面357。root116项关联回归13.034s已通过，随后开启新自有网关与独占lease；无账号/角色并行操作。T618/T624已全部停工，后续只由root实服。
