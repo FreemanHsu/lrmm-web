@@ -55,7 +55,11 @@ def run(session):
         s = x.state(); assert_assets(reference, s); require(s['epoch'] == entry, 'Unexpected recovery before purchase')
         try: npc(s, 90, near=True); break
         except AssertionError: pass
-        n = npc(s, 90); pacing = navigation(s, n, pacing=True)
+        # Historical map destination guides movement only. Opening requires a fresh visible entity.
+        visible = [n for n in s['world']['entities'].values() if n.get('kind') == 5 and n.get('resource') == 90]
+        require(len(visible) <= 1, 'Ambiguous current merchant')
+        n = npc(s, 90) if visible else {'cell': [100, 104]}
+        pacing = navigation(s, n, pacing=True)
         if pacing['remaining_ms']: p.wait_for_timeout(pacing['remaining_ms'] + 250); s = x.state()
         plan = navigation(s, n)
         expected = dict(epoch=entry, actors=[dict(slot=0, generation=s['latest'][0]['generation'], target=plan['target'])])

@@ -7,3 +7,5 @@
 共享tests/browser/live_owned_session.py集中只读快照、准确单次写入守卫、源码冻结、原图截图、失败与正常自有退出，不再导入完整历史driver链；test_mp_consumable_live.py仅此流程。现有T552的纯navigation函数按原完整路径证明复用，原driver不执行。实现后离线核意图/快照比较，root审查后执行；var保存完整非认证记录，脱敏证据再归档。此项不是整族/随机/中断全部验收。
 
 T693独立只读审查完成：发现恢复packet_counts重置及口袋宠HP/MP遗漏比较，均已修；恢复前各一次84/9D、恢复后零，六宠完整14stats全部比较。请求参数、单次预算、退出已核。共享守卫3项离线通过，help无操作；本次满MP仅证明满值消耗和同值BD，不冒称补充增量。
+
+actual01冻结80ac72a，真实entry321/057[133,100]，完整资产与T679一致；NPC90不在服务器可见列表，旧纯导航helper取当前NPC失败。只有login/select/logout，zone仅64/69，零移动/经济包，normal offline322/closed321；网关73094已停，lease01 released。修为先向已有057商人位置[100,104]做有界寻路，仅规划可使用历史目的地；打开服务仍严格要求fresh实体、完整路径近距与fresh9C。不是产品缺陷，不重发已执行经济操作。原失败report/原包保留var/t691-mp-actual01。
