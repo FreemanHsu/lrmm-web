@@ -63,6 +63,46 @@ def run(out):
 
 
 class DriverTests(unittest.TestCase):
+    def test_growth_preparation_order_budget_and_current_expected(self):
+        s=state();s['world']['player']['hp']=8;s['world']['player']['stats'][10]=8
+        body=d.expected_post(d.GROWTH,s,169,dict(request_id=str(uuid.uuid4())),attribute='power')
+        self.assertEqual(body['expected']['stats'][10],8)
+        self.assertEqual(body['attribute'],'power')
+        b=started()
+        for attribute in d.GROWTH_PLAN:
+            value={**body,'request_id':str(uuid.uuid4()),'attribute':attribute};b.claim(d.GROWTH,value,value)
+        with self.assertRaises(AssertionError):b.claim(d.GROWTH,{**body,'request_id':str(uuid.uuid4())},body)
+        b=started();value={**body,'attribute':'accuracy'}
+        with self.assertRaises(AssertionError):b.claim(d.GROWTH,value,value)
+        b=started();claim(b,d.HEAL)
+        with self.assertRaises(AssertionError):b.claim(d.GROWTH,body,body)
+        s['growth_operation']={'status':'unconfirmed'}
+        with self.assertRaises(AssertionError):d.expected_post(d.GROWTH,s,169,body,attribute='power')
+
+    def test_growth_receipt_requires_actual_full_stats_free_point_and_unique_packets(self):
+        before=state();body=d.expected_post(d.GROWTH,before,169,dict(request_id=str(uuid.uuid4())),attribute='power')
+        after=deepcopy(before);after['last_event_id']=103;p=after['world']['player']
+        p['free_points']-=1;p['stats'][1]+=2 # Display increments are server values, not assumed +1.
+        observed=dict(stats=p['stats'],free_points=p['free_points'],budget=p['budget'])
+        op=dict(kind='allocate_stat',**body,status='confirmed',observed=observed);after['growth_operation']=op
+        for key in ('zone:send:187','zone:receive:188'):after['packet_counts'][key]=before['packet_counts'].get(key,0)+1
+        events=[dict(type='player_stats',epoch=169,id=101,actor_kind=3,**observed,hp=p['hp'],max_hp=p['max_hp']),
+            dict(type='growth_operation',epoch=169,id=102,operation=op)]
+        self.assertEqual(d.growth_receipt(before,after,body,events),op)
+        natural=deepcopy(after);natural['last_event_id']=104
+        natural['world']['player']['hp']+=1;natural['world']['player']['stats'][10]+=1
+        later=events+[dict(type='vitals',epoch=169,id=104,actor_kind=3,index=10,value=natural['world']['player']['hp'])]
+        self.assertEqual(d.growth_receipt(before,natural,body,later),op)
+        d.assets({k:deepcopy(before['world'][k]) for k in d.FIELDS},natural,later)
+        d.assets({k:deepcopy(before['world'][k]) for k in d.FIELDS},after,events)
+        for missing in ('player_stats','growth_operation'):
+            with self.assertRaises(AssertionError):d.growth_receipt(before,after,body,[e for e in events if e['type']!=missing])
+        for field,value in [('epoch',168),('request_id',str(uuid.uuid4())),('status','unconfirmed')]:
+            bad=deepcopy(after);bad['growth_operation'][field]=value
+            with self.assertRaises(AssertionError):d.growth_receipt(before,bad,body,events)
+        bad=deepcopy(after);bad['packet_counts']['zone:send:187']+=1
+        with self.assertRaises(AssertionError):d.growth_receipt(before,bad,body,events)
+
     def test_one_preparation_potion_budget_and_exact_current_source(self):
         s=state();s['world']['player']['hp']=16
         body=d.expected_post(d.HEAL,s,169,dict(request_id=str(uuid.uuid4())))
@@ -70,7 +110,7 @@ class DriverTests(unittest.TestCase):
         for field,value in [('hp',0),('hp',22)]:
             bad=deepcopy(s);bad['world']['player'][field]=value
             with self.assertRaises(AssertionError):d.expected_post(d.HEAL,bad,169,body)
-        bad=deepcopy(s);bad['world']['inventory']['pocket']['12']['count']=2
+        bad=deepcopy(s);bad['world']['inventory']['pocket']['12']['option']=2
         with self.assertRaises(AssertionError):d.expected_post(d.HEAL,bad,169,body)
         b=started();b.claim(d.HEAL,body,body)
         again={**body,'request_id':str(uuid.uuid4())}
@@ -160,10 +200,10 @@ assert.equal(window.t578Events.length,0);
         with tempfile.TemporaryDirectory() as tmp:
             commit=d.head();lease=Path(tmp)/'lease.json'
             lease.write_text(json.dumps(dict(owner='root',status='active',purpose='T578 resume',character='1707120702',slot=2,
-                source_commit=commit,loaded_gateway_commit=commit,gateway_pid=123,before_offline_epoch=178,
+                source_commit=commit,loaded_gateway_commit=commit,gateway_pid=123,before_offline_epoch=180,
                 offline_state_sha256=d.RESUME_PINS[d.RESUME_OFFLINE],account_ref='configured test account (not emitted)',expected_end='normal logout')))
             a=argparse.Namespace(source_commit=commit,loaded_gateway_commit=commit,source_digest=d.digest(d.hashes()),
-                gateway_pid=123,before_epoch=178,exclusive_root_lease=True,resume_after_t582=True,offline_state=str(ROOT/d.RESUME_OFFLINE),
+                gateway_pid=123,before_epoch=180,exclusive_root_lease=True,resume_after_t585=True,offline_state=str(ROOT/d.RESUME_OFFLINE),
                 offline_state_sha256=d.RESUME_PINS[d.RESUME_OFFLINE],root_lease=str(lease),root_lease_sha256=d.sha(lease))
             with patch('socket.socket',side_effect=AssertionError('offline only')):
                 _,ref=d.preflight(a);self.assertEqual(ref['map'],'003')
@@ -386,13 +426,13 @@ assert.equal(window.t578Events.length,0);
             r.click.assert_called_once();r.stop.assert_called_once()
 
     def test_automatic_pickup_reentry_cleanup_has_exact_inheritance_no_business_retry(self):
-        for damage in (None,'last_close','character','map','retry','zones'):
+        for path,damage in [(p,d) for p in (d.PICKUP,d.GROWTH) for d in (None,'last_close','character','map','retry','zones')]:
             with tempfile.TemporaryDirectory() as out:
                 r=run(out);r.owned=True;r.epoch=r.attempt=171;r.retry=1;r.budget=started();claim(r.budget,d.RESYNC)
-                uid=str(uuid.uuid4());claim(r.budget,d.PICKUP,token=(171,8,4),request_id=uid);r.budget.poisoned=True
+                uid=str(uuid.uuid4());r.budget.counts[path]=1;r.budget.poisoned=True
                 old=state();old.update(epoch=171,retry=1);old['world']['map']='003'
-                r.report['steps']=[dict(step='before_pickup_0',state=old)]
-                r.report['requests']=[dict(path=d.PICKUP,attempt=171,body=dict(epoch=171,request_id=uid),dispatch_may_have_executed=True)]
+                r.report['steps']=[dict(step='before_pickup_0' if path==d.PICKUP else 'before_growth_0',state=old)]
+                r.report['requests']=[dict(path=path,attempt=171,body=dict(epoch=171,request_id=uid),dispatch_may_have_executed=True)]
                 current=deepcopy(old);current.update(epoch=172,retry=2)
                 current['transport']['last_close']=dict(epoch=171,complete=True,roles=['login','manager','zone'])
                 if damage=='last_close':current['transport']['last_close']['epoch']=170
@@ -407,10 +447,22 @@ assert.equal(window.t578Events.length,0);
                 if damage is None:
                     r.cleanup();self.assertFalse(r.owned);self.assertEqual(r.report['close_identity']['attempt'],172)
                     self.assertEqual([c.args[0] for c in r.page.evaluate.call_args_list],[d.DRAIN_EVENTS,'() => worldPreview.live.disconnect()'])
-                    self.assertEqual(r.budget.counts[d.PICKUP],1);self.assertFalse(r.report['automatic_pickup_cleanup']['business_retries_allowed'])
+                    self.assertEqual(r.budget.counts[path],1);self.assertFalse(r.report['automatic_pickup_cleanup']['business_retries_allowed'])
                 else:
                     with self.assertRaises(AssertionError):r.cleanup()
                     r.page.evaluate.assert_not_called();self.assertTrue(r.owned)
+
+    def test_growth_cleanup_waits_only_for_owned_automatic_ready(self):
+        with tempfile.TemporaryDirectory() as out:
+            r=run(out);r.budget=started();r.budget.poisoned=True;r.page=Mock()
+            r.report['requests']=[dict(path=d.GROWTH,attempt=r.attempt,dispatch_may_have_executed=True)]
+            waiting=state();waiting.update(phase='reconnecting',retry=1,ready=False)
+            current=deepcopy(waiting);current.update(epoch=170,phase='online',ready=True)
+            r.state=Mock(return_value=current)
+            self.assertEqual(r.settle_automatic_cleanup(waiting),current)
+            r.page.wait_for_timeout.assert_called_once()
+            bad=deepcopy(waiting);bad['world']['player']['name']='foreign'
+            with self.assertRaises(AssertionError):r.settle_automatic_cleanup(bad)
 
     def test_offline_preflight_no_sensitive_io_and_source_digest(self):
         with tempfile.TemporaryDirectory() as out:
