@@ -1,0 +1,40 @@
+{
+  "milestone": "T800 fixed enchant live acceptance and T801 finite purchase correction",
+  "rows": [
+    {
+      "task": "t801",
+      "worktree": "/Users/jun/.codex/worktrees/t801/lrmm-web",
+      "branch": "codex/t801-nonstack-purchase",
+      "stopped": true,
+      "head": "ad66f1164c5295c9e2842bf6d26d61eb3e84a736",
+      "base": "0c701d3987d5b322e311d3752986ff7756c91d90",
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "51b66776be5a26e24b92c173e3d2ab1ef5d3114d",
+          "integrated": "6c19a89312234fde741c2948e500646889d37339",
+          "exact_patch_sha256": "28ad7c661b893595de315bcd557836e43f89df8e38a119839aaeda1e78b3c36d"
+        },
+        {
+          "original": "ad66f1164c5295c9e2842bf6d26d61eb3e84a736",
+          "integrated": "254ead694a1dcd492d9dd1f79fd78a65cf58257f",
+          "exact_patch_sha256": "d5e00646f1b67185970457487f4056f12164458dd2fd226d6e9e13b392bfcc0d"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "plan_sha256": "b797317599400283fb72ea6246ebd3d81d213f82e2f394efa883ace6c64e072c",
+  "tool_sha256": "ea5863796381f6d1b75d15cbef66ec9931b3835187be67f02e71d0a19c60ea3f",
+  "bundle": "var/milestone-archives/t800/accepted-task-branches.bundle",
+  "bundle_sha256": "91401128e029c46c06b5a1c07cb2bed26189862ca1a33f6cee5cf6face308738",
+  "bundle_verified": true,
+  "complete": true,
+  "attachments_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client"
+  ],
+  "retained_reasons": "Main/current integration and any task not named in reviewed plan."
+}
