@@ -1,4 +1,4 @@
-"""Pure, bounded ordinary-3704 split/merge evidence; no transport or world writes.
+"""Pure ordinary-3704 quantity transfer and plain-single occupied-slot swaps.
 
 T102 supplies static protocol evidence, not real-server acceptance. The caller
 must serialize assets, bind client/world/epoch, and pass only post-send parsed
@@ -37,6 +37,16 @@ def _ordinary(record):
             and all(record[field] == 0 for field in _ZERO))
 
 
+def plain_single(record):
+    """Recognize a complete plain single-item record, without coercing input."""
+    return (type(record) is dict and set(record) == set(_BOUNDS)
+            and all(type(record[field]) is int
+                    and 0 <= record[field] <= bound
+                    for field, bound in _BOUNDS.items())
+            and record['item'] >= 1 and record['count'] == 1
+            and all(record[field] == 0 for field in _ZERO))
+
+
 class InventoryTransfer:
     """Compare two observed slots with an exact requested quantity.
 
@@ -57,28 +67,38 @@ class InventoryTransfer:
         move_request(source, target, count)
         _pocket(pocket)
         item, target_item = pocket.get(str(source)), pocket.get(str(target))
-        if not _ordinary(item):
-            raise ValueError('Transfer requires an ordinary 3704 source')
-        if target_item is None:
-            if count >= item['count']:
-                raise ValueError('Split must leave a nonempty source')
-            mode = 'split'
+        if (plain_single(item) and plain_single(target_item)
+                and item['item'] != target_item['item'] and count == 1):
+            # Different item IDs take the original 83 whole-record swap branch.
+            # Same IDs can merge, and indistinguishable singles cannot prove a swap.
+            mode = 'swap'
         else:
-            if (not _ordinary(target_item) or count > item['count']
-                    or target_item['count'] + count > 999):
-                raise ValueError('Merge requires compatible 3704 and capacity')
-            mode = 'merge'
+            if not _ordinary(item):
+                raise ValueError('Transfer requires ordinary 3704 or distinct plain singles')
+            if target_item is None:
+                if count >= item['count']:
+                    raise ValueError('Split must leave a nonempty source')
+                mode = 'split'
+            else:
+                if (not _ordinary(target_item) or count > item['count']
+                        or target_item['count'] + count > 999):
+                    raise ValueError('Merge requires compatible 3704 and capacity')
+                mode = 'merge'
         self._request_id, self._source, self._target = request_id, source, target
         self._count, self._mode = count, mode
         self._before = copy.deepcopy(pocket)
         self._after = copy.deepcopy(pocket)
-        if count == item['count']:
-            del self._after[str(source)]
+        if mode == 'swap':
+            self._after[str(source)] = {**self._before[str(target)], 'slot': source}
+            self._after[str(target)] = {**self._before[str(source)], 'slot': target}
         else:
-            self._after[str(source)]['count'] -= count
-        self._after[str(target)] = {
-            **(target_item if target_item is not None else item),
-            'slot': target, 'count': (target_item['count'] if target_item else 0) + count}
+            if count == item['count']:
+                del self._after[str(source)]
+            else:
+                self._after[str(source)]['count'] -= count
+            self._after[str(target)] = {
+                **(target_item if target_item is not None else item),
+                'slot': target, 'count': (target_item['count'] if target_item else 0) + count}
         self._observed = set()
         self._changed = set()
         self._state = None

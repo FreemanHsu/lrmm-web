@@ -6,7 +6,7 @@ import unittest
 
 from gameplay import inventory_delta, inventory_entry
 from inventory_ops import move_request
-from inventory_transfer import InventoryTransfer
+from inventory_transfer import InventoryTransfer, plain_single
 
 
 def record(slot, item=3704, count=10, **changes):
@@ -323,6 +323,191 @@ class InventoryTransferTests(unittest.TestCase):
         saved = copy.deepcopy(after)
         self.assertEqual(use.observe(after, 79), 'confirmed')
         self.assertEqual(after, saved)
+
+
+def swap_baseline():
+    return {'3': record(3, 5904, 1), '4': record(4, 5905, 1),
+            '20': record(20, 6162, 1, duration=900)}
+
+
+def swap_intent(pocket=None, **changes):
+    return InventoryTransfer(**{'request_id': 'swap-1', 'source': 3,
+        'target': 4, 'count': 1,
+        'pocket': swap_baseline() if pocket is None else pocket, **changes})
+
+
+def swapped(before):
+    return {**copy.deepcopy(before), '3': {**before['4'], 'slot': 3},
+            '4': {**before['3'], 'slot': 4}}
+
+
+class InventorySwapTests(unittest.TestCase):
+    def test_plain_single_strict_complete_predicate_and_boundaries(self):
+        for slot in (0, 79):
+            for item in (1, 3704, 5904, 65535):
+                self.assertTrue(plain_single(record(slot, item, 1)))
+        invalid = [None, [], {}, {**record(3, 5904, 1), 'extra': 0}]
+        for field in record(3):
+            original = record(3, 5904, 1)
+            invalid.append({k: v for k, v in original.items() if k != field})
+            for value in (True, False, 1.0, '1', None, -1):
+                invalid.append({**original, field: value})
+        for field, value in (('slot', 80), ('item', 0), ('item', 65536),
+                             ('count', 0), ('count', 2), ('option', 1),
+                             ('option_level', 1), ('duration', 1),
+                             ('synergy', 1), ('synergy_level', 1)):
+            invalid.append({**record(3, 5904, 1), field: value})
+        for value in invalid:
+            with self.subTest(record=value):
+                self.assertFalse(plain_single(value))
+
+    def test_distinct_plain_singles_only_and_original_3704_merge(self):
+        invalid = []
+        for slot in ('3', '4'):
+            for field, value in (('count', 0), ('count', 2), ('item', 0),
+                                 ('option', 1), ('option_level', 1),
+                                 ('duration', 1), ('synergy', 1), ('synergy_level', 1)):
+                pocket = swap_baseline()
+                pocket[slot][field] = value
+                invalid.append(pocket)
+            pocket = swap_baseline()
+            del pocket[slot]
+            invalid.append(pocket)
+        same_item = swap_baseline()
+        same_item['4']['item'] = 5904
+        invalid.append(same_item)
+        for pocket in invalid:
+            with self.subTest(pocket=pocket), self.assertRaises(ValueError):
+                swap_intent(pocket)
+        for count in (0, 2, True, 1.0, '1', 65536):
+            with self.subTest(count=count), self.assertRaises(ValueError):
+                swap_intent(count=count)
+        with self.assertRaises(ValueError):
+            swap_intent(target=3)
+        for pair in ((1, 65535), (3704, 5905), (5904, 3704)):
+            before = swap_baseline()
+            before['3']['item'], before['4']['item'] = pair
+            self.assertEqual(swap_intent(before).public()['mode'], 'swap')
+        before = swap_baseline()
+        before['3']['item'] = before['4']['item'] = 3704
+        self.assertEqual(swap_intent(before).public()['mode'], 'merge')
+
+    def test_public_wire_and_two_actual_parsed_deltas_both_orders(self):
+        for order in ((3, 4), (4, 3)):
+            before = swap_baseline()
+            use, pocket, after = swap_intent(before), copy.deepcopy(before), swapped(before)
+            self.assertEqual(use.public(), {
+                'kind': 'transfer', 'request_id': 'swap-1', 'source_slot': 3,
+                'target_slot': 4, 'count': 1, 'item': before['3'],
+                'target_item': before['4'], 'mode': 'swap'})
+            self.assertEqual(move_request(use.source, use.target, use.public()['count']),
+                             bytes.fromhex('830003040100'))
+            for index, slot in enumerate(order):
+                observed = delta(pocket, slot, after[str(slot)])
+                saved = copy.deepcopy(pocket)
+                self.assertEqual(use.observe(pocket, observed),
+                                 None if index == 0 else 'confirmed')
+                self.assertEqual(pocket, saved)
+            self.assertEqual(pocket, after)
+            self.assertEqual(sorted((v['item'], v['count']) for v in pocket.values()),
+                             sorted((v['item'], v['count']) for v in before.values()))
+
+    def test_duplicates_unrelated_updates_and_unchanged_rejection(self):
+        for first, second in ((3, 4), (4, 3)):
+            before, after = swap_baseline(), swapped(swap_baseline())
+            use = swap_intent(before)
+            for slot in (None, first, first, 20, None):
+                self.assertIsNone(use.observe(after, slot))
+            self.assertEqual(use.observe(after, second), 'confirmed')
+            use = swap_intent(before)
+            self.assertIsNone(use.observe(before, first))
+            self.assertIsNone(use.observe(before, first))
+            self.assertEqual(use.observe(before, second), 'rejected')
+
+    def test_single_delta_partial_and_regression_never_confirm(self):
+        for first, second in ((3, 4), (4, 3)):
+            before = swap_baseline()
+            partial = copy.deepcopy(before)
+            delta(partial, first, swapped(before)[str(first)])
+            use = swap_intent(before)
+            self.assertIsNone(use.observe(partial, first))
+            self.assertEqual(use.observe(partial, second), 'conflict')
+            use = swap_intent(before)
+            self.assertIsNone(use.observe(partial, first))
+            self.assertEqual(use.observe(before, first), 'conflict')
+            use = swap_intent(before)
+            self.assertIsNone(use.observe(partial, first))
+            self.assertEqual(use.finish('unconfirmed'), 'unconfirmed')
+            self.assertEqual(use.observe(swapped(before), second), 'unconfirmed')
+
+    def test_full_snapshot_is_not_swap_ack_and_terminal_never_upgrades(self):
+        before, after = swap_baseline(), swapped(swap_baseline())
+        for first in (None, 3, 4):
+            use = swap_intent(before)
+            if first is not None:
+                partial = copy.deepcopy(before)
+                delta(partial, first, after[str(first)])
+                self.assertIsNone(use.observe(partial, first))
+            self.assertEqual(use.observe(snapshot(after), full=True), 'unconfirmed')
+            for slot in (3, 4):
+                self.assertEqual(use.observe(after, slot), 'unconfirmed')
+        self.assertEqual(swap_intent(before).observe(snapshot(before), full=True), 'rejected')
+        for slot in (3, 4):
+            partial = copy.deepcopy(before)
+            delta(partial, slot, after[str(slot)])
+            self.assertEqual(swap_intent(before).observe(snapshot(partial), full=True), 'conflict')
+        for status in ('confirmed', 'rejected', 'conflict', 'unconfirmed'):
+            use = swap_intent(before)
+            if status == 'confirmed':
+                use.observe(after, 3)
+                use.observe(after, 4)
+            elif status == 'rejected':
+                use.observe(before, full=True)
+            else:
+                use.finish(status)
+            self.assertEqual(use.observe(None, slot=[], full=None), status)
+            self.assertEqual(use.observe(after, full=True), status)
+            self.assertEqual(use.finish('confirmed'), status)
+
+    def test_selected_and_other_slot_drift_conflict(self):
+        before = swap_baseline()
+        for slot in ('3', '4', '20'):
+            for field in ('item', 'count', 'option', 'option_level', 'synergy', 'synergy_level'):
+                pocket = swapped(before)
+                pocket[slot][field] += 10 if field == 'item' else 1
+                with self.subTest(slot=slot, field=field):
+                    self.assertEqual(swap_intent(before).observe(pocket, int(slot)), 'conflict')
+        for slot in ('3', '4'):
+            pocket = swapped(before)
+            pocket[slot]['duration'] = 1
+            self.assertEqual(swap_intent(before).observe(pocket, int(slot)), 'conflict')
+        for slot in ('3', '4', '20'):
+            pocket = swapped(before)
+            del pocket[slot]
+            self.assertEqual(swap_intent(before).observe(pocket, int(slot)), 'conflict')
+        pocket = swapped(before)
+        pocket['0'] = record(0, 107, 1)
+        self.assertEqual(swap_intent(before).observe(pocket, 0), 'conflict')
+        use, pocket = swap_intent(before), swapped(before)
+        pocket['20']['duration'] = 899
+        self.assertIsNone(use.observe(pocket, 20))
+        self.assertIsNone(use.observe(pocket, 3))
+        self.assertEqual(use.observe(pocket, 4), 'confirmed')
+
+    def test_full_bag_swap_and_copy_isolation(self):
+        before = {str(i): record(i, 107, 1) for i in range(80)}
+        before.update(swap_baseline())
+        original = copy.deepcopy(before)
+        use, after = swap_intent(before), swapped(before)
+        before['3']['item'] = 999
+        public = use.public()
+        public['item']['item'] = 999
+        public['target_item']['count'] = 999
+        self.assertEqual(use.public()['item'], original['3'])
+        self.assertEqual(use.public()['target_item'], original['4'])
+        self.assertIsNone(use.observe(after, 3))
+        self.assertEqual(use.observe(after, 4), 'confirmed')
+        self.assertEqual(len(after), 80)
 
 
 if __name__ == '__main__':
