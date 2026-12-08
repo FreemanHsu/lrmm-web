@@ -1,0 +1,47 @@
+{
+  "status": "verified_natural_core_pickup_and_recovery",
+  "source_commit": "03d9e703171f88181bed2c28d2be82ed4f576e23",
+  "report_sha256": "9439dc126e5dd84739e65b0fef621cc928782b7ca2986e834658112bb19f518f",
+  "raw_sha256": "3e075b11a28893f8d8d125a2ae024b52f8a767207791e1d01184d77df4e7d8bd",
+  "source_files_verified": 373,
+  "screenshots_verified": 3,
+  "raw_packets": 310,
+  "actual_owned_death": true,
+  "actual_new70": {
+    "epoch": 289,
+    "received_ms": 2145088230.384708,
+    "data": "7011201500000001005cbb"
+  },
+  "actual_new67": {
+    "epoch": 289,
+    "received_ms": 2145099744.264583,
+    "data": "6701011500c1fac3a8000000000000000000000000000000000000000000010100002200090034080000000000003408000000000000d40b00000000000003000007000300120007000200020003000600040027001100270011000300000000004803609f0000000000000000000000000000000000000000"
+  },
+  "actual_own87": {
+    "epoch": 289,
+    "received_ms": 2145099758.647,
+    "data": "8716601100"
+  },
+  "one_pickup_no_replay": true,
+  "full_assets_recovered": true,
+  "actual44_both_entries": true,
+  "normal_offline_epoch": 291,
+  "close_attempt": 290,
+  "new_pet": {
+    "resource": 21,
+    "level": 9,
+    "sex": 1,
+    "variant": 1,
+    "hp": 39,
+    "max_hp": 39,
+    "slot": 1,
+    "storage": 1
+  },
+  "final_map": "023",
+  "final_cell": [
+    92,
+    188
+  ],
+  "final_gold": 2827812,
+  "limitation": "Natural core acquisition accepted. Variant1 still requires original revival rules before synthesis; no actual A0, synthesis RNG or selected SQL save claim. Owner XP absent from66 is not verified."
+}

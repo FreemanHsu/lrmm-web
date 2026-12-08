@@ -40,3 +40,8 @@ root a628608→3d72649，14专项1.119s通过。主库T661合成未决兄弟面�
 
 ## Root actual07（第二自然核心与被动BD，拾取仍待）
 2871e23冻结，287真实023第二次21击杀/新核心id15，[102,188]；未81。15级角色GP2457830/XP21100，active208Lv16经验27369，HP128→130的真实BD在战斗结算后到达。旧peaceful保护未处理被动BD而failed；root按连续owner_pets revision/sequence和完整原字段转换重放，全资产一致。新增passive_assets只接受当前epoch、基线后连续实际BC/BD；不接受无事件修改、成长/源变更或金币漂移。正常offline288/closed287/retry0，gateway35011停/lease07 released；全部失败证据保留。
+
+## Root actual08（有限闭环验收）
+冻结03d9e70，289真实击杀21/新核心17/[92,187]，正常UI唯一81，新完整67口袋1(resource21/Lv9/sex1/variant1/HP39)及本人87共同confirmed。3组75/76接近成功；生产resync290完整资产保留、无旧拾取/召唤重放，两entry44均十0，正常offline291/closed290/retry1。主角色15级/HP59/GP2827812/free49/SP10，active208Lv16/HP131/XP29269，新66保存023/[92,188]。373源/310原包/3图根核见root-verification-08及tools/review_synthesis_core_acquisition.py；主人XP不在66、SQL未验证。root已查看真实拾取截图。T660树已停工/无独有成果、完整补丁等价及bundle验证后清理，证据synthesis-natural-core-cleanup.json。
+
+新21为variant1，虽HP39仍不满足原版活宠合成。T663只读核对现有8115可复活该物种/等级；需真实A4+85后通过换图/重登取新67，再与口袋0/208组成C1。无实际A0、合成随机结果或完整合成验收。
