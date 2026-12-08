@@ -2,7 +2,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const copy=x=>JSON.parse(JSON.stringify(x));
 const fields=['power','quick','accuracy','luck'];
-const ids=['role-panel','role-name','role-level','role-vitals','role-free-points',...fields.map(x=>'role-'+x),...fields.map(x=>'growth-'+x),'growth-preview','growth-confirm','growth-cancel','growth-status'];
+const combatFields=['role-attack','role-hit-rate','role-evasion'];
+const ids=['role-panel','role-name','role-level','role-vitals','role-free-points',...combatFields,...fields.map(x=>'role-'+x),...fields.map(x=>'growth-'+x),'growth-preview','growth-confirm','growth-cancel','growth-status'];
 class Element{constructor(){this.textContent='';this.disabled=false}set innerHTML(_){throw Error('Unsafe HTML')}}
 const state=()=>({epoch:3,last_event_id:5,ready:true,metrics:[{server_tick:0,received_ms:0,rtt_ms:0}],latest:[],world:{map:'057',player:{name:'<角色>',entity_id:22,level:7,free_points:3,hp:16,max_hp:19,stats:[99,12,23,34,45,6,7,8,9,10,16,11,19,21]},inventory:{pocket:{},equipment:{}},pets_snapshot_complete:true,skills_snapshot_complete:true},growth_operation:null,growth_operations:[]});
 const receipt=(body,status='pending')=>({kind:'allocate_stat',...copy(body),status,observed:status==='confirmed'?{stats:[99,82,23,34,45,6,7,8,9,10,16,11,29,21],free_points:body.expected.free_points-1,budget:0}:null});
@@ -11,6 +12,7 @@ function setup(s=state()){
  const context=vm.createContext({window:{},document:{getElementById:id=>{assert.ok(nodes.has(id),'semantic ID '+id);return nodes.get(id)}},crypto:{randomUUID:()=>`growth-${++id}`},performance,clearTimeout});
  vm.runInContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','utf8'),context);
  vm.runInContext(fs.readFileSync(__dirname+'/../../web/growth-ui.js','utf8'),context);
+ vm.runInContext(fs.readFileSync(__dirname+'/../../web/gameplay-ui.js','utf8'),context);
  const root=vm.runInContext('window',context);let ui;
  const live=new root.LiveConnection(s=>ui.sync(s),()=>{},()=>{},e=>ui.event(e));live.epoch=3;live.generation=1;live.lastId=5;live.ready=true;
  live.post=(path,body)=>new Promise((resolve,reject)=>calls.push({path,body:copy(body),resolve,reject}));
@@ -23,6 +25,58 @@ test('browser and CommonJS exports, original labels and actual four fields',()=>
  assert.equal(typeof require('../../web/growth-ui.js'),'function');
  const x=setup();assert.equal(x.node('role-name').textContent,'<角色>');assert.equal(x.node('role-level').textContent,'7');assert.equal(x.node('role-free-points').textContent,'3');assert.equal(x.node('role-vitals').textContent,'HP 16/19 · MP 11/21');
  for(const [i,label] of ['力量','敏捷','准确','幸运'].entries()){assert.equal(x.node('growth-'+fields[i]).textContent,label+' +1');assert.equal(x.node('role-'+fields[i]).textContent,String(state().world.player.stats[i+1]))}
+});
+test('original combat totals use authoritative stats, native integer rounding and no percent suffix',()=>{
+ const cases=[
+  {values:[12,23,34,6,7,8,9],display:['16~17','40','30']},
+  {values:[0,0,0,0,0,0,0],display:['0~0','0','0']},
+  {values:[2,7,3,11,13,17,19],display:['18~20','14','20']},
+  {values:[1,7,3,11,13,17,19],display:['17~19','14','20']},
+  {values:Array(7).fill(65535),display:['98302~98302','131070','131070']},
+ ];
+ for(const {values,display} of cases){
+  const s=state();[1,2,3,5,6,7,8].forEach((index,i)=>s.world.player.stats[index]=values[i]);
+  const before=copy(s),x=setup(s);
+  assert.deepEqual(combatFields.map(id=>x.node(id).textContent),display);assert.deepEqual(s,before);assert.equal(x.calls.length,0);
+  x.ui.world.player.stats[9]=65535;x.ui.paint();assert.deepEqual(combatFields.map(id=>x.node(id).textContent),display);
+ }
+ const html=fs.readFileSync(__dirname+'/../../web/index.html','utf8'),panel=html.match(/<section[^>]+id="role-panel"[\s\S]*?<\/section>/)[0];
+ for(const [id,label] of [['role-attack','攻击力'],['role-hit-rate','命中率'],['role-evasion','回避率']])assert.ok(panel.includes(`${label}：<span id="${id}">待同步</span>`));
+ assert.doesNotMatch(panel,/stats\[|AP|HIT|%|％/);
+});
+test('missing stats, disconnect and character/session replacement never retain combat totals',()=>{
+ const x=setup();
+ for(const invalid of [undefined,null,[],Array(13).fill(1),Array(14).fill('1'),Array(14).fill(65536)]){
+  const s=state();s.world.player.stats=invalid;x.ui.sync(s);
+  assert.deepEqual(combatFields.map(id=>x.node(id).textContent),Array(3).fill('待同步'));
+ }
+ x.ui.sync(state());x.ui.event({type:'phase',phase:'offline',epoch:3,id:6});
+ assert.deepEqual(combatFields.map(id=>x.node(id).textContent),Array(3).fill('待同步'));
+ const fresh=state();fresh.world.player.entity_id=44;delete fresh.world.player.stats;x.ui.sync(fresh);
+ assert.deepEqual(combatFields.map(id=>x.node(id).textContent),Array(3).fill('待同步'));
+ x.live.epoch=4;x.live.generation=2;fresh.epoch=4;fresh.world.player.stats=Array(14).fill(20);x.ui.sync(fresh);
+ assert.deepEqual(combatFields.map(id=>x.node(id).textContent),['30~30','40','40']);
+ x.ui.sync(state(),1);x.ui.event({type:'phase',phase:'offline',epoch:3,id:99},1);
+ assert.deepEqual(combatFields.map(id=>x.node(id).textContent),['30~30','40','40']);
+ x.ui.clear();assert.deepEqual(combatFields.map(id=>x.node(id).textContent),Array(3).fill('待同步'));assert.equal(x.calls.length,0);
+});
+test('equipment BC, BD and level projections repaint totals without predicting or mutating server data',()=>{
+ const x=setup(),game=Object.create(x.root.GameplayUI.prototype);
+ Object.assign(game,{world:x.ui.world,v:x.view,paint(){}});
+ const deliver=e=>{game.event(e);const projected=copy(game.world);x.ui.event(e);assert.deepEqual(copy(game.world),projected)};
+ x.choose();assert.deepEqual(combatFields.map(id=>x.node(id).textContent),['16~17','40','30']);x.ui.cancel();
+ deliver({type:'equipment_delta',epoch:3,id:6,scope:'own',actor:22,slot:6,appearance:1,item:{item:5910,option:1,option_level:1}});
+ assert.deepEqual(combatFields.map(id=>x.node(id).textContent),['16~17','40','30']);
+ const equipped=copy(state().world.player.stats);equipped[5]=27;equipped[7]=50;equipped[8]=60;
+ deliver({type:'player_stats',epoch:3,id:7,actor_kind:3,stats:equipped,free_points:3,budget:9,hp:16,max_hp:19});
+ assert.deepEqual(combatFields.map(id=>x.node(id).textContent),['58~68','61','30']);
+ deliver({type:'vitals',epoch:3,id:8,actor_kind:3,index:10,value:14});assert.equal(x.node('role-vitals').textContent,'HP 14/19 · MP 11/21');
+ assert.deepEqual(combatFields.map(id=>x.node(id).textContent),['58~68','61','30']);
+ deliver({type:'vitals',epoch:3,id:9,actor_kind:3,index:5,value:28});assert.equal(x.node('role-hit-rate').textContent,'62');
+ const grown=Array(14).fill(20);
+ deliver({type:'player_growth',epoch:3,id:10,actor_kind:3,level:8,free_points:8,base_experience:'100',next_experience:'200',stats:grown});
+ assert.deepEqual(combatFields.map(id=>x.node(id).textContent),['30~30','40','40']);assert.equal(x.node('role-level').textContent,'8');
+ assert.equal(x.node('role-free-points').textContent,'8');assert.equal(x.calls.length,0);
 });
 test('all four previews lock locally, cancellation sends nothing, exact single POST preserves values',async()=>{
  for(const attribute of fields){const x=setup(),before=copy(x.ui.world);x.choose(attribute);assert.equal(x.ui.busy,true);assert.equal(x.node('growth-confirm').disabled,false);assert.match(x.node('growth-preview').textContent,/消耗 1 自由属性点.*实际属性变化由服务器/);assert.doesNotMatch(x.node('growth-preview').textContent,/→/);

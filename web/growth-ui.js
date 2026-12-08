@@ -128,6 +128,11 @@ class GrowthUI {
   this.$('role-level').textContent=known(p?.level);
   this.$('role-free-points').textContent=known(p?.free_points);
   this.$('role-vitals').textContent=valid?`HP ${p.stats[10]}/${p.stats[12]} · MP ${p.stats[11]}/${p.stats[13]}`:'HP 待同步 · MP 待同步';
+  // Original Y-panel display only (T821): never write these totals into player.stats.
+  const attackBase=valid?Math.floor((2*p.stats[1]+Math.floor(p.stats[3]/2))/5):0;
+  this.$('role-attack').textContent=valid?`${p.stats[7]+attackBase}~${p.stats[8]+attackBase}`:'待同步';
+  this.$('role-hit-rate').textContent=valid?String(p.stats[5]+p.stats[3]):'待同步';
+  this.$('role-evasion').textContent=valid?String(p.stats[6]+p.stats[2]):'待同步';
   const gate=this.gate(),confirmGate=this.gate(true);
   for(const [attribute,[index,label]] of Object.entries(fields)){
    this.$('role-'+attribute).textContent=valid?String(p.stats[index]):'待同步';
