@@ -1,0 +1,29 @@
+{
+  "status": "verified_completed_quest_reentry_refresh_recovery",
+  "report_sha256": "7d6e5bd27b01d2aa2ce3faeeace8952f6642606aabd3c92b3bf4ecdaa32af70d",
+  "terminal_sha256": "62cc8cfc294a781379b06db30b2f11f96b5021c63d48c24917d8d32f5812b4db",
+  "source_commit": "d9c14b14214512ba8817c983b51591b2deeaf587",
+  "source_digest": "bf00587b462d2869ee0553d11a983bdfbe3c6c3baca42135d2084bc1e447c549",
+  "source_files_verified": 223,
+  "save_inspection_authorized": true,
+  "complete_final_public_snapshot_verified": true,
+  "no_unresolved_economic_result": true,
+  "quest2_completion_confirmed": true,
+  "submission_report_sha256": "e4d8e17a7a90eafb2d308604554ad946582f4c21a69a3d88917c575ea79fc589",
+  "submission_source_commit": "a0574a15830f3fde89f0f98988a2eb2e06316700",
+  "full_other_assets_verified": true,
+  "normal_close": true,
+  "current_receipt_absent": true,
+  "offline_epoch": 246,
+  "raw_packets": 20,
+  "raw_sha256": "e407258dcd0bbde4ce45ed9bd89dab1b584d3f744f810e00b66a9bedb77a871c",
+  "final_position": [
+    136,
+    79
+  ],
+  "final_gold": 1719915,
+  "limitations": [
+    "Historical submission remains separate; new snapshots are not old ACKs",
+    "Fixed selected SQL still pending; no full-save/atomic durability claim"
+  ]
+}
