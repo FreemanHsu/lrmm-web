@@ -181,4 +181,40 @@ class LeafRouteTests(unittest.TestCase):
                 bad=deepcopy(a);setattr(bad,k,v)
                 with self.assertRaises(AssertionError):d.preflight(bad)
 
+
+    def test_cancelled207_requires_exact_failed_login_and_root_cancel(self):
+        self.assertEqual(d.cancelled_login_evidence(),d.CANCEL_PINS[d.CANCEL_OFFLINE])
+        with patch.object(d,'sha',return_value='0'*64),self.assertRaises(AssertionError):d.cancelled_login_evidence()
+        originals={p:d.read(ROOT/p) for p in d.CANCEL_PINS}
+        changes=[(d.FAILED_REPORT,lambda r:r['budget']['counts'].update({d.SELECT:1})),
+            (d.FAILED_REPORT,lambda r:r['terminal_state']['packet_counts'].update({'zone:send:100':1})),
+            (d.CANCEL_PROOF,lambda r:r['body'].update(selection_id=4)),
+            (d.CANCEL_OFFLINE,lambda r:r['transport']['last_close'].update(epoch=205)),
+            (d.CANCEL_OFFLINE,lambda r:r['packet_counts'].update({'manager:send:6':1}))]
+        for path,change in changes:
+            rows=deepcopy(originals);change(rows[path])
+            with patch.object(d,'read',side_effect=lambda p:rows[p.relative_to(ROOT).as_posix()]),self.assertRaises(AssertionError):
+                d.cancelled_login_evidence()
+    def test_preflight207_preserves_baseline_and_starts208_without_retry_permission(self):
+        with tempfile.TemporaryDirectory() as out:
+            current=d.head();source=d.hashes();lease=Path(out)/'lease.json';offline_sha=d.CANCEL_PINS[d.CANCEL_OFFLINE]
+            lease.write_text(json.dumps(dict(owner='root',status='active',character='1707120702',slot=2,source_commit=current,
+                loaded_gateway_commit=current,gateway_pid=123,before_offline_epoch=207,offline_state_sha256=offline_sha,
+                account_ref='configured test account (not emitted)',purpose='T612 cancelled-login followup',expected_end='fixture')))
+            a=argparse.Namespace(source_commit=current,loaded_gateway_commit=current,source_digest=d.digest(source),before_epoch=207,
+                gateway_pid=123,exclusive_root_lease=True,offline_state=str(ROOT/d.CANCEL_OFFLINE),offline_state_sha256=offline_sha,
+                root_lease=str(lease),root_lease_sha256=d.sha(lease))
+            _,reference=d.preflight(a);self.assertEqual(reference,d.historical())
+            r=d.Run(a,source,reference,Path(out));self.assertEqual((r.attempt,r.epoch,r.retry),(208,208,0))
+            # normal() must accept fresh207, then stop before the mocked login dispatch.
+            fresh=d.read(ROOT/d.CANCEL_OFFLINE);fresh.update(retry=0);fresh['transport']['last_close']=None
+            r.page=Mock();r.state=Mock(return_value=fresh);r.click=Mock(side_effect=RuntimeError('stop before login'))
+            with self.assertRaisesRegex(RuntimeError,'stop before login'):r.normal()
+            self.assertEqual(r.report['steps'][-1]['step'],'fresh_gateway')
+            retry=state();retry.update(epoch=208,retry=1);r.state=Mock(return_value=retry)
+            with self.assertRaisesRegex(AssertionError,'Unexpected automatic recovery'):r.wait(lambda s:True)
+            for key,value in [('before_epoch',206),('offline_state_sha256',d.PINS[d.OFFLINE])]:
+                bad=deepcopy(a);setattr(bad,key,value)
+                with self.assertRaises(AssertionError):d.preflight(bad)
+
 if __name__=='__main__':unittest.main()

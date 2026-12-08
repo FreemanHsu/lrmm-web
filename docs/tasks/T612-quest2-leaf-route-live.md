@@ -32,3 +32,13 @@ python3 -B tests/browser/test_quest2_leaf_route_live.py --preflight-only \
 子任务无必要独有var。root在本功能里程碑验收、补丁等价集成和任务停用后，先归档实服报告/原包/图/必要可复现材料，再核无未提交或独有未保存成果，清任务树和临时本地分支。保留活跃、待验、未集成果、用户分支、root集成和main；不重写历史或推送。简短记录清理结果与保留原因。
 
 9项离线专项最终2.514s全部通过，零skip；help/digest和diff whitespace检查通过。首轮恢复fixture错误将新generation固定为10（历史实际更高）导致1失败，改为前态+1后验证通过；未放宽生产新generation要求。没有执行Chrome、全默认旧验证或实服。
+
+## actual01认证失败后的有限入口更新
+
+root frozen e123405 的actual01仅发一次login，manager205返回0拒绝，生产自动retry206后到选角；driver按既有门禁failed，未选角色、未建Zone、未移动或经济操作，不把失败改写为通过。root精确`/api/characters/cancel {epoch:206,selection_id:3}`正常取消到offline207/retry1/close206(login,manager)，原gateway65281已停止。
+
+后续入口只额外接受207，且须同时匹配归档failed report、root取消记录与offline207的固定SHA；完整验证唯一login、零Zone/选角/地图，以及精确取消身份和关闭链。原204路径保留，任务与资产仍由T609/T610证明，不放宽运行期自动retry；下一新fresh gateway207必须retry0/last_close=None，初始attempt208由before_epoch+1取得。其后public210、resync211、offline212仍只是预期，实际值按原守卫观测。
+
+root使用新HEAD/digest/lease，把上述调用`--before-epoch`改为207、`--offline-state`改为`docs/evidence/t612-offline-final-state-01.json`、SHA改为`bf0767ce0bbf70c5cec88ed994dfe803d118b7dbafd14604cca11fa13a3cd6f0`，并使用新的lease与全新`var/t612-quest2-leaf-route-live-02`输出。不得覆盖actual01，不新增认证重试授权。
+
+三原件由root归档提交；子树测试仅复制同SHA文件，不提交副本，不产生独有证据。专项补充207证明篡改/选角或Zone副作用拒绝、fresh207及attempt208、旧204保留和运行期retry仍拒绝；不执行实服。

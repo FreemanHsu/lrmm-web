@@ -36,6 +36,42 @@ PINS={
  'docs/tasks/T373-pet-reentry-timer.md':q.PINS['docs/tasks/T373-pet-reentry-timer.md'],
  'docs/evidence/t604-route-assets-source.json':'e9d37ad4f454147d62092adb20602b719be2df16f848caada13514f0519d528e'}
 
+FAILED_REPORT='docs/evidence/t612-quest2-leaf-route-live-01/report.json'
+CANCEL_OFFLINE='docs/evidence/t612-offline-final-state-01.json'
+CANCEL_PROOF='docs/evidence/t612-root-cancel-01.json'
+CANCEL_PINS={
+ FAILED_REPORT:'58904699e9fdb160efa2c177ef946356e61a32f2e3d05bb1af79ae2a3ee041f4',
+ CANCEL_OFFLINE:'bf0767ce0bbf70c5cec88ed994dfe803d118b7dbafd14604cca11fa13a3cd6f0',
+ CANCEL_PROOF:'f232ff57db6feecff7ed686983632e5a3e46f3bb3cc98658d10f8fbd3e95b81a'}
+
+
+def cancelled_login_evidence():
+    """Only the pinned failed205 and root-cancelled206 authorize offline207.
+    This is historical evidence, never permission to follow an automatic retry.
+    """
+    require(all(sha(ROOT/p)==v for p,v in CANCEL_PINS.items()),'Pinned failed login/root cancellation evidence changed')
+    r,t,c=[read(ROOT/p) for p in (FAILED_REPORT,CANCEL_OFFLINE,CANCEL_PROOF)]
+    require(r['tool']=='T612' and r['status']=='failed' and r['actual_game_server'] is True
+        and r['synthetic_events'] is False and not r['ended_offline'] and r['root_action_required'] is True
+        and r['error']==dict(type='AssertionError',message='Unexpected automatic recovery')
+        and r['budget']==dict(counts={LOGIN:1},poisoned=True) and not r['walks'] and not r.get('entries')
+        and r['requests']==[dict(path=LOGIN,body=dict(select_character=True),attempt=205,public_epoch=204,
+            dispatch_may_have_executed=True,dispatch_check_atomic=False)],
+        'Original failed report must prove login only, no selected character or gameplay')
+    failed=r['terminal_state']
+    require(failed['epoch']==205 and failed['retry']==1 and failed['world'] is None
+        and failed['transport']['last_close']==dict(epoch=205,complete=True,roles=['login','manager'])
+        and failed['transport']['zone_connections']==0 and not failed['transport']['handoffs']
+        and not failed['transitions'], 'Failed attempt must have no Zone or map entry')
+    require(c['path']=='/api/characters/cancel' and c['body']==dict(epoch=206,selection_id=3)
+        and c['result']==dict(offline=True,epoch=207), 'Exact root-owned selection cancellation required')
+    offline(t,207,attempt=206,zones=0,retry=1)
+    for v in (failed,t):
+        require(not any(k.startswith('zone:') and n for k,n in v['packet_counts'].items())
+            and not v['packet_counts'].get('manager:send:6',0), 'No Zone or character selection permitted in cancellation proof')
+    return CANCEL_PINS[CANCEL_OFFLINE]
+
+
 def offline(s, epoch, *, attempt=None, zones=0, retry=0):
     require(type(epoch) is int and type(retry) is int and s['mode'] == 'standalone'
         and type(s['epoch']) is int and s['epoch'] == epoch and s['phase'] == 'offline'
@@ -176,6 +212,8 @@ def hashes():
     for p in (*PINS,'tests/browser/test_quest2_accept_live.py','tests/browser/test_quest2_leaf_route_live.py',
         'tests/unit/test_quest2_leaf_route_live_driver.py','docs/tasks/T612-quest2-leaf-route-live.md'):
         source[p]=sha(ROOT/p)
+    for p in CANCEL_PINS:
+        if (ROOT/p).is_file():source[p]=sha(ROOT/p)
     return dict(sorted(source.items()))
 
 
@@ -183,12 +221,14 @@ def preflight(a):
     source=hashes();current=head();reference=historical()
     require(re.fullmatch('[0-9a-f]{40}',a.source_commit or '') and a.source_commit==current
         and a.loaded_gateway_commit==current and a.source_digest==digest(source),'Frozen loaded source attestation differs')
-    require(a.before_epoch==204 and type(a.gateway_pid) is int and a.gateway_pid>1 and a.exclusive_root_lease,'Offline204/PID/root lease required')
-    require(sha(Path(a.offline_state).resolve())==a.offline_state_sha256==PINS[OFFLINE],'Latest pinned offline proof required')
+    require(type(a.before_epoch) is int and a.before_epoch in (204,207) and type(a.gateway_pid) is int
+        and a.gateway_pid>1 and a.exclusive_root_lease,'Pinned offline204 or cancelled207/PID/root lease required')
+    offline_sha=PINS[OFFLINE] if a.before_epoch==204 else cancelled_login_evidence()
+    require(sha(Path(a.offline_state).resolve())==a.offline_state_sha256==offline_sha,'Latest pinned offline proof required')
     require(sha(Path(a.root_lease).resolve())==a.root_lease_sha256,'Root lease SHA differs')
     lease=read(Path(a.root_lease).resolve())
     expected=dict(owner='root',status='active',character='1707120702',slot=2,source_commit=current,
-        loaded_gateway_commit=current,gateway_pid=a.gateway_pid,before_offline_epoch=204,
+        loaded_gateway_commit=current,gateway_pid=a.gateway_pid,before_offline_epoch=a.before_epoch,
         offline_state_sha256=a.offline_state_sha256,account_ref='configured test account (not emitted)')
     require(all(lease.get(k)==v for k,v in expected.items()) and 'T612' in lease.get('purpose','')
         and isinstance(lease.get('expected_end'),str) and bool(lease['expected_end']),'Current exclusive root lease required')
@@ -455,7 +495,7 @@ class Run(q.Run):
     def normal(self):
         self.page.goto(ORIGIN+'/',wait_until='domcontentloaded')
         self.page.wait_for_function('() => !!window.worldPreview && !!window.gameplay && !!window.characterSelectionUI')
-        s=self.state();offline(s,204);self.snapshot('fresh_gateway',s)
+        s=self.state();offline(s,self.args.before_epoch);self.snapshot('fresh_gateway',s)
         self.click('#character-login',LOGIN,s);s=self.wait(lambda v:v['phase']=='selecting',timeout=45)
         expected_post(SELECT,s,self.epoch,{});self.snapshot('actual_roster',s)
         self.page.wait_for_function('() => !!worldPreview.live.source');self.observe()
@@ -505,7 +545,7 @@ def main(argv=None):
     if a.print_source_digest:print(digest(hashes()));return 0
     require(all(getattr(a,n.replace('-','_')) is not None for n in ('source-commit','source-digest','loaded-gateway-commit','offline-state','offline-state-sha256','root-lease','root-lease-sha256','gateway-pid')),'Complete root attestations required')
     source,reference=preflight(a)
-    if a.preflight_only:print(json.dumps(dict(status='offline_preflight_passed',source_digest=digest(source),before_epoch=204)));return 0
+    if a.preflight_only:print(json.dumps(dict(status='offline_preflight_passed',source_digest=digest(source),before_epoch=a.before_epoch)));return 0
     require(a.execute_quest2_leaf_route_live and a.output,'Explicit execution and fresh output required')
     out=(ROOT/a.output).resolve();require(out.is_relative_to((ROOT/'var').resolve()) and out!=(ROOT/'var').resolve() and out.relative_to((ROOT/'var').resolve()).parts[0].startswith('t612-') and not out.exists(),'Fresh var output required')
     out.mkdir(parents=True,exist_ok=False);run=Run(a,source,reference,out);run.save();result=run.execute()
