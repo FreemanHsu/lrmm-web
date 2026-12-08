@@ -1,0 +1,21 @@
+# T618 · 宠物普通战斗自然取得357
+
+有限交付，仅新增 driver、离线专项和本记录；基线8ce3899。root唯一实服、浏览器、API、配置和缓存操作者。复用已提交T613认证、3候选/24导航段/40移动含stop、单20秒战斗、600秒会话与一次恢复/正常关闭；私有加载T613模块并显式绑定T618策略，不改共享模块或生产代码。
+
+输入仅消费未来真实且根审T616：passed、actual_game_server/real_browser=true、synthetic_events=false、source_verified_before/after=true、preparation_confirmed/pet_summoned=true。唯一steps.before_normal_close完整状态给出当前HP/库存/全六宠；必须active0/resource208/Lv16，pocket1..5且0空，无357。offline_state与close_identity精确绑定。根审proof必须绑定report_sha256、terminal_sha256、source_commit，并确认full_other_assets_verified/preparation_confirmed。所有路径、SHA、源码与offline epoch参数化，不读取旧PIN作当前前像。
+
+正常UI取消owner-attack、选中pets-attack，唯一actor0攻击当前entry_generation的197。只接受自身宠物正伤害→唯一死亡→两秒两格内自然70普通357；70无owner字段，不宣称协议归属标签。其它掉落全部不操作，目标或代次改变立即停止；随机未出357或未杀死保留partial，不无限farm。完整owner_pets SSE按连续revision、固定generation/origin及精确provenance变更验证，BC/BD/6E及T619B6/B8不能忽略整个原record/装备/身份。原packet ledger由root独立核验，SSE不假装原body抓包。
+
+战后正常UI至多一次召回active0到服务器首空pocket0，原53→8E→完整67和当前pet_operation共同确认。召回未证则partial，归档完整现场和关闭结果，绝不重发经济操作或造口袋。召回后唯一恢复复用原生产路径；战斗位置污染且有leaf时走正常pickup按钮的零81恢复，清旧选择并绑定新generation后才拾取一次。85+本人87+当前confirmed收据及完整库存增量才collection_confirmed。成功末态六pocket无active、任务2仍1，形状兼容T615（tool=T618，根审消费者须显式允许）。恢复发生于拾取前，未证明拾取后重登录保存。
+
+跨entry全120B逐行重解析；仅既证T37396..99允许差异。active转换来源允许既证地址/variant/stats/synergy原记录与当前投影区别，同时所有当前功能字段严格相同；预算/装备/时效未知差异不放行。后续宠物成长按T619明确接口核验，未支持成长必须partial并交root审查，不改public接口或猜值。
+
+## root运行参数
+
+`--preparation-report/--preparation-terminal/--preparation-proof`各配同名`-sha256`；`--preparation-source-commit`为实际T616冻结源码；`--source-commit/--loaded-gateway-commit/--source-digest/--gateway-pid/--before-epoch`为当前root已验进程，`--root-lease/--root-lease-sha256 --exclusive-root-lease`绑定当前独占权。先`--preflight-only`，再显式`--execute-pet-leaf-live --output var/新目录`。`--help`和`--print-source-digest`完全离线。未提供真实未来输入不执行preflight、不伪造报告。
+
+## 验证与保留范围
+
+待补实际离线结果。未登录、未调用API、未开浏览器或访问网络；真实准备、T617正常UI、T619成长投影、023宠战能力、随机357、召回和恢复均待root冻结集成后实服。
+
+本任务必要产物均为三个提交文件，无私有var产物。验收集成后由root按里程碑规则核补丁等价、clean和证据归档后清理本任务worktree/临时分支；当前仍待验收，保留。
