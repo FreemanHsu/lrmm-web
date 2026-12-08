@@ -50,7 +50,7 @@ const liveControls=['map','planner','movement-budget','pet-delay','reset','repla
 function liveUI(enabled){liveMode=enabled;for(const id of liveControls)el(id).disabled=enabled;el('live-connect').disabled=enabled;el('character-login').disabled=enabled;el('live-disconnect').disabled=!enabled;el('live-delay').disabled=!enabled}
 function networkStatus(message){el('network-status').textContent=message}
 function paintSessionStatus(epoch){
- el('session-status').textContent=liveWorld?`${liveWorld.player.name} · Lv.${liveWorld.player.level} · 地图 ${data.map} · 会话第 ${epoch} 代 · 入图时钟已同步`:'';
+ el('session-status').textContent=liveWorld?`${liveWorld.player.name} · Lv.${liveWorld.player.level} · 地图 ${data.map}`:'';
 }
 async function hydrateLive(state,valid=()=>true){
  healContext=null;healSnapshotTerminal=null;selfHeal.reset(null);selfEvasion.reset(null);
@@ -260,9 +260,9 @@ function render(){
  const rewardBusy=!!(window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy||(window.growthUI?.busy||window.skillAllocationUI?.busy||window.selfEvasionUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy));
  el('live-coast').disabled=rewardBusy||!liveMode||!live.ready||data.map!=='111';el('live-travel').disabled=rewardBusy||!liveMode||!live.ready||data.map!=='057';el('live-talk').disabled=rewardBusy||!liveMode||!live.ready||data.map!=='057';
  el('position').textContent=`角色 (${sim.player.cell.x}, ${sim.player.cell.y}) · 宠物 ${sim.pets.map(a=>'('+a.cell.x+','+a.cell.y+')').join(' ')}`;
- el('motion').textContent=`${paused?'已暂停':sim.player.action?'行走中':'待机'} · ${followCamera?'镜头跟随':'自由查看'} · 剩余 ${sim.player.route.length} 格 · 主轴 ${sim.player.budget*40} px/s · 待应用更新 ${sim.updates.length} · ${liveMode?'真实服务器':replay?'实测回放':'离线模拟'}`;
+ el('motion').textContent=`${paused?'已暂停':sim.player.action?'行走中':'待机'} · ${followCamera?'镜头跟随':'自由查看'} · ${liveMode?'在线':replay?'实测回放':'离线模拟'}`;
  if(liveMode&&live.ready&&live.metrics.length){const m=live.metrics.at(-1),c=sim.catchupEvents.at(-1);networkStatus(`请求→角色确认 ${m.rtt_ms.toFixed(1)} ms · 待确认 ${live.pending.size} · ${c?'追赶预算 '+c.budget+' / 基础 '+c.base+'，迟到 '+c.lateMs+' ms':'尚未触发追赶'}`)}
- el('performance').textContent=`${fps} FPS · 画面对象 ${layers.flat().length} / ${data.objects.length}${liveWorld?' · 已同步周边实体 '+Object.keys(liveWorld.entities).length:''}`;
+ el('performance').textContent=`${fps} FPS · 画面对象 ${layers.flat().length} / ${data.objects.length}${liveWorld?' · 已同步周边实体 '+Object.keys(liveWorld.entities).length+' · 会话第 '+live.epoch+' 代':''} · 剩余 ${sim.player.route.length} 格 · 主轴 ${sim.player.budget*40} px/s · 待应用更新 ${sim.updates.length}`;
 }
 function command(cell){
  if(liveMode){
