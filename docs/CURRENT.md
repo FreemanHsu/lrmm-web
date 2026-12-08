@@ -30,8 +30,8 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测�
 ## 当前活跃任务
 
 共同基线6d5fad5，两树已关联当前聊天：
-- **T655 codex/t655-synthesis-partners**：8bd0fcb→42eb3fa已集成停工，实际六SELECT正常退出并根审40源/原数字行。配置仅type2共720条，现四资源关联9配方/18物种，见evidence/t655-root-verification-01.json；SQL lease released，待本批验清树。
-- **T656 codex/t656-synthesis-technique**：954601c→5fd6474已集成、agent停工。原44 exact22B/10技巧、A3 skill1..10已证，root已接world/SSE/成长确认及UI经验；88相关unit、29入图/执行、36UI通过。待本批验清树；新的实际44和成长/保存未验。
+- **T655 codex/t655-synthesis-partners**：8bd0fcb→42eb3fa已集成停工，实际六SELECT正常退出并根审40源/原数字行。配置仅type2共720条，现四资源关联9配方/18物种，见evidence/t655-root-verification-01.json；SQL lease released，任务树/分支/附件已验清。
+- **T656 codex/t656-synthesis-technique**：954601c→5fd6474已集成、agent停工。原44 exact22B/10技巧、A3 skill1..10已证，root已接world/SSE/成长确认及UI经验；88相关unit、29入图/执行、36UI通过。任务树/分支/附件已验清；新的实际44和成长/保存未验。
 
 root负责公共接口、会话/UI接线、集成、真实操作及验收。两agent不得访问实服、SQL、Chrome、进程、配置、凭据或共享缓存。交付仅待验收，不能自称完整功能完成。
 
@@ -39,8 +39,10 @@ root负责公共接口、会话/UI接线、集成、真实操作及验收。两a
 
 最近默认检查本轮完整exit0：5348Python/214.706s及全部Node/资源，资源skip0。开始代码对应711e5e5；期间T650元数据修正另行集成，14专项单独复核，之后profile guard修复12专项通过；不能冒称默认整条绑定最终单个commit。见evidence/t652-regression-01.json。新实服步骤必须记录新提交/工作树指纹，不复用旧实测名义。
 
-本批T650/T651/T653三个已停工的限定交付已审并集成、逐提交binary补丁等价、无独有var；bundle先验，任务树/临时分支/附件已清，见evidence/pet-synthesis-execution-preparation-cleanup.json。T654只读无树。此前清理沿历史记录；当前仅保留T613/T625未验原正向driver、T655/T656活跃树、main及主集成分支。每个里程碑继续同样清理。
+本批T650/T651/T653三个已停工的限定交付已审并集成、逐提交binary补丁等价、无独有var；bundle先验，任务树/临时分支/附件已清，见evidence/pet-synthesis-execution-preparation-cleanup.json。T654只读无树。此前清理沿历史记录；当前仅保留T613/T625未验原正向driver、main及主集成分支（T655/T656现已验清）。每个里程碑继续同样清理。
 
 下一步：只读查已匹配伙伴的刷怪配置并优先已有地图 → 用既有地图/真实移动及核心拾取机制自然准备有效异性组合 → 正常UI执行真实随机合成、拒绝/取消/中断恢复 → 新入图及必要选定存档核对。仅具体未知阻碍时继续调查；不重复已验C1或低风险检查。全系统、全部有效资源/原版对照/多人/长期兼容范围继续保留FEATURES，不能将本闭环当完整客户端完成。
 
 T655真实有向配方（全部mixnum门槛0）：29+208→33；77+327→196；101+341→181；208+21/195/272→269；208+213/249→69；258+208→272。全部相关forbid0，各组合唯一。首批优先现存活208与低级21（base9）/195（14）/213（13）/249（15）或258（15），选择由实际刷怪/路线决定，不猜资源位置。网关仅绑定这9条，不代表全部720或装备/材料修饰完成；原full C2必须1..100且skill1..10/新44完整。90合成相关unit1.500s、36UI及play-shell通过。角色仍offline270、GP1717867和六宠/背包不变，无经济操作。
+
+本批T655/T656已按原→集成完整binary补丁等价和无独有产物检查，完整bundle先验后清理两树/任务分支/附件；evidence/pet-synthesis-partners-technique-cleanup.json。保留T613/T625未验原正向driver、main和主集成；完整A0及保存仍未验，不因清理升级功能状态。下一有限任务T657准备九伙伴的实际刷怪配置，T658独立复核最新44/A3接线。

@@ -1,0 +1,46 @@
+{
+  "status": "removed_two_accepted_synthesis_partner_technique_checkouts",
+  "tasks": [
+    {
+      "task": "t655",
+      "tree": "/Users/jun/.codex/worktrees/t655/lrmm-web",
+      "branch": "codex/t655-synthesis-partners",
+      "head": "8bd0fcb2b911fcfda93c25ccbe9d57a92c25d6ba",
+      "original": "8bd0fcb",
+      "integrated": "42eb3fa",
+      "original_base": "8bd0fcb^",
+      "integrated_base": "42eb3fa^",
+      "original_commits": [
+        "8bd0fcb2b911fcfda93c25ccbe9d57a92c25d6ba"
+      ],
+      "binary_patch_sha256": "92920fdaa62dc56c0977de6da8a75f567525c3d77e10ceca2ef4545e3e44dc5f",
+      "archived_files": {},
+      "worktree_removed": true,
+      "branch_removed": true,
+      "bundle": "var/milestone-archives/t655/accepted-task-branch.bundle",
+      "bundle_sha256": "d8583c6fc0efec51a4176c8b8947f8cf1800bbd47b683304b06ac3525909f1d6",
+      "bundle_verified": true
+    },
+    {
+      "task": "t656",
+      "tree": "/Users/jun/.codex/worktrees/t656/lrmm-web",
+      "branch": "codex/t656-synthesis-technique",
+      "head": "954601c72d16d4f74612ed63a2f5f6b477272660",
+      "original": "954601c",
+      "integrated": "5fd6474",
+      "original_base": "954601c^",
+      "integrated_base": "5fd6474^",
+      "original_commits": [
+        "954601c72d16d4f74612ed63a2f5f6b477272660"
+      ],
+      "binary_patch_sha256": "3605549f7064b43a194b79ce3472ced57d184e626a95144b960d8cb148e514f0",
+      "archived_files": {},
+      "worktree_removed": true,
+      "branch_removed": true,
+      "bundle": "var/milestone-archives/t656/accepted-task-branch.bundle",
+      "bundle_sha256": "dc507b2354c4351b7b6bc883d8a292940f08f05bff416283c80aec8b72f345d0",
+      "bundle_verified": true
+    }
+  ],
+  "scope": "Actual bounded partner configuration and offline original44/A3 technique integration. No natural core acquisition, real synthesis or save claim."
+}

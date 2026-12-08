@@ -6,9 +6,9 @@ from cleanup_quest2_milestone import ROOT,git,sha
 PAIRS={'t633':('685a87b','c3d6182'),'t634':('5614094','57aaeb1'),'t636':('4efb8cd','e000d79')}
 
 
-def main(execute=False,map_npcs=False,paid_revive=False,revive_recovery=False,synthesis_query=False,synthesis_execution=False):
+def main(execute=False,map_npcs=False,paid_revive=False,revive_recovery=False,synthesis_query=False,synthesis_execution=False,synthesis_partners=False):
     assert git('branch','--show-current').strip()==b'codex/1707-complete-client'
-    assert sum((map_npcs,paid_revive,revive_recovery,synthesis_query,synthesis_execution)) <= 1
+    assert sum((map_npcs,paid_revive,revive_recovery,synthesis_query,synthesis_execution,synthesis_partners)) <= 1
     proofs=([('t639-root-verification-01.json','verified_map023_npc_art_movement_recovery')] if map_npcs else
         [('t634-root-verification-01.json','verified_actual_swap_roundtrip_and_recovery'),
          ('t636-root-verification-01.json','verified_actual_swap_source85_recovery')])
@@ -27,6 +27,9 @@ def main(execute=False,map_npcs=False,paid_revive=False,revive_recovery=False,sy
         proofs=[('t650-root-verification-01.json','verified_bounded_actual_configuration'),
                 ('t652-regression-01.json','default_passed_with_separately_checked_followups')]
         pairs={'t650':('ed35647','c8b2dbc'),'t651':('028840f','129bf4d'),'t653':('9f2b082','7ecb4d0')}
+    if synthesis_partners:
+        proofs=[('t655-root-verification-01.json','verified_actual_current_pet_partners')]
+        pairs={'t655':('8bd0fcb','42eb3fa'),'t656':('954601c','5fd6474')}
     for name,status in proofs:
         assert json.loads((ROOT/'docs/evidence'/name).read_text())['status']==status
     result=dict(status='audited',tasks=[],scope=('Original NPC39/223 art, actual movement, refresh and recovery; services and Windows parity remain open.' if map_npcs else
@@ -39,6 +42,8 @@ def main(execute=False,map_npcs=False,paid_revive=False,revive_recovery=False,sy
         result['scope']='Normal UI readonly synthesis C1/C2 query, cancel/refresh/reentry and full unchanged assets. A0/random outcomes remain open.'
     if synthesis_execution:
         result['scope']='Actual bounded configuration only; execution model/UI accepted offline with root review. No real A0, random outcome, technique growth or save claim; profile provider remains unavailable.'
+    if synthesis_partners:
+        result['scope']='Actual bounded partner configuration and offline original44/A3 technique integration. No natural core acquisition, real synthesis or save claim.'
     def ignored_archive(tree,task):
         ignored=git('ls-files','--others','--ignored','--exclude-standard',cwd=tree).decode().splitlines()
         if task!='t638':assert not ignored;return {}
@@ -79,7 +84,8 @@ def main(execute=False,map_npcs=False,paid_revive=False,revive_recovery=False,sy
             original_commits=sorted(original_commits),binary_patch_sha256=sha(patch),archived_files=archived,
             worktree_removed=False,branch_removed=False))
     if execute:
-        filename=('pet-synthesis-execution-preparation-cleanup.json' if synthesis_execution else
+        filename=('pet-synthesis-partners-technique-cleanup.json' if synthesis_partners else
+                  'pet-synthesis-execution-preparation-cleanup.json' if synthesis_execution else
                   'pet-synthesis-query-milestone-cleanup.json' if synthesis_query else
                   'paid-revive-recovery-milestone-cleanup.json' if revive_recovery else
                   'paid-revive-milestone-cleanup.json' if paid_revive else
@@ -99,7 +105,8 @@ def main(execute=False,map_npcs=False,paid_revive=False,revive_recovery=False,sy
             git('worktree','remove',row['tree']);row['worktree_removed']=True;save()
             assert git('rev-parse',row['branch']).decode().strip()==row['head']
             git('branch','-D',row['branch']);row['branch_removed']=True;save()
-        result['status']=('removed_three_accepted_synthesis_preparation_checkouts' if synthesis_execution else
+        result['status']=('removed_two_accepted_synthesis_partner_technique_checkouts' if synthesis_partners else
+                          'removed_three_accepted_synthesis_preparation_checkouts' if synthesis_execution else
                           'removed_three_accepted_synthesis_query_checkouts' if synthesis_query else
                           'removed_accepted_recovery_and_contract_checkouts' if revive_recovery else
                           'removed_two_accepted_revive_checkouts' if paid_revive else
@@ -112,6 +119,7 @@ if __name__=='__main__':
                            ['--paid-revive'],['--paid-revive','--execute'],
                            ['--revive-recovery'],['--revive-recovery','--execute'],
                            ['--synthesis-query'],['--synthesis-query','--execute'],
-                           ['--synthesis-execution'],['--synthesis-execution','--execute'])
+                           ['--synthesis-execution'],['--synthesis-execution','--execute'],
+                           ['--synthesis-partners'],['--synthesis-partners','--execute'])
     main('--execute' in sys.argv[1:],'--map-npcs' in sys.argv[1:],'--paid-revive' in sys.argv[1:],
-         '--revive-recovery' in sys.argv[1:],'--synthesis-query' in sys.argv[1:],'--synthesis-execution' in sys.argv[1:])
+         '--revive-recovery' in sys.argv[1:],'--synthesis-query' in sys.argv[1:],'--synthesis-execution' in sys.argv[1:],'--synthesis-partners' in sys.argv[1:])
