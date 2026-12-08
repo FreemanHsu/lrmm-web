@@ -1,0 +1,204 @@
+{
+  "status": "verified_pet_kill_growth_and_unpicked_leaf",
+  "report_sha256": "0d30bafbd831be97158bdb076b8646be7ed2525442fdcd3fd3682c33393a4ffd",
+  "terminal_sha256": "5e1508f3727c28958a0758fc626166a48980521ac6668d38229d23187bef854f",
+  "source_commit": "8c865dd3296d0e931e6bf00ab449e423f9101473",
+  "source_digest": "9184568c6016ef51ef2c496049c3671935cef37c9423da2d51a96fd2b5225950",
+  "source_files_verified": 218,
+  "source_verified_after": true,
+  "baseline_step": "before_owned_cleanup",
+  "baseline_state_sha256": "92b7aab3f60de29265c613fc1e12717656e8db1222f610afe08ae2c98e903fee",
+  "full_other_assets_verified": true,
+  "no_unresolved_economic_result": true,
+  "normal_close": true,
+  "offline_epoch": 227,
+  "owned_cleanup_close_verified": true,
+  "pet_attack_verified": true,
+  "pet_movement_verified": true,
+  "actual_pet_experience_before": "23569",
+  "actual_pet_experience_after": "28769",
+  "final_owner": {
+    "level": 13,
+    "hp": 53,
+    "max_hp": 53,
+    "gold": 792535,
+    "free_points": 39,
+    "skill_points": 8
+  },
+  "raw_packets": 103,
+  "raw_sha256": "507157a2ef09fd8deb2b706e359f8728130fcea6d511f9307dac9664dd37d952",
+  "raw_settlement_order": [
+    {
+      "line": 69,
+      "opcode": "6e",
+      "received_ms": 2125693258.878458
+    },
+    {
+      "line": 70,
+      "opcode": "70",
+      "received_ms": 2125693261.307583
+    },
+    {
+      "line": 71,
+      "opcode": "70",
+      "received_ms": 2125693263.366916
+    },
+    {
+      "line": 72,
+      "opcode": "70",
+      "received_ms": 2125693265.1145
+    },
+    {
+      "line": 73,
+      "opcode": "b8",
+      "received_ms": 2125693267.195791
+    },
+    {
+      "line": 74,
+      "opcode": "b8",
+      "received_ms": 2125693272.435333
+    },
+    {
+      "line": 75,
+      "opcode": "b8",
+      "received_ms": 2125693277.929125
+    },
+    {
+      "line": 76,
+      "opcode": "b6",
+      "received_ms": 2125693282.851
+    },
+    {
+      "line": 77,
+      "opcode": "b6",
+      "received_ms": 2125693284.519458
+    },
+    {
+      "line": 78,
+      "opcode": "be",
+      "received_ms": 2125693286.440041
+    },
+    {
+      "line": 79,
+      "opcode": "70",
+      "received_ms": 2125693288.18625
+    },
+    {
+      "line": 80,
+      "opcode": "7b",
+      "received_ms": 2125693291.187208
+    }
+  ],
+  "raw_opcode_counts": {
+    "bc": 1,
+    "66": 1,
+    "43": 1,
+    "67": 6,
+    "68": 1,
+    "6c": 11,
+    "6a": 14,
+    "78": 43,
+    "6d": 10,
+    "77": 3,
+    "6e": 1,
+    "70": 4,
+    "b8": 3,
+    "b6": 2,
+    "be": 1,
+    "7b": 1
+  },
+  "kill": {
+    "line": 80,
+    "received_ms": 2125693291.187208,
+    "source": "0:22",
+    "target": "4:179",
+    "flags": 1,
+    "damage": 36,
+    "extra": 28,
+    "opcode": 123
+  },
+  "death": {
+    "line": 69,
+    "received_ms": 2125693258.878458,
+    "cell": [
+      189,
+      125
+    ]
+  },
+  "observed_leaf": {
+    "line": 72,
+    "received_ms": 2125693265.1145,
+    "id": 2,
+    "kind": 0,
+    "cell": [
+      189,
+      125
+    ],
+    "item": 357,
+    "count": 1
+  },
+  "leaf_picked_up": false,
+  "pet_recalled": false,
+  "reentry_verified": false,
+  "possible_owner_cells": [
+    [
+      180,
+      145
+    ],
+    [
+      181,
+      144
+    ],
+    [
+      182,
+      143
+    ],
+    [
+      183,
+      142
+    ],
+    [
+      184,
+      141
+    ],
+    [
+      184,
+      140
+    ],
+    [
+      184,
+      139
+    ],
+    [
+      184,
+      138
+    ],
+    [
+      184,
+      137
+    ],
+    [
+      184,
+      136
+    ],
+    [
+      184,
+      135
+    ],
+    [
+      184,
+      134
+    ],
+    [
+      184,
+      133
+    ]
+  ],
+  "original_report_status": "failed",
+  "limitations": [
+    "70 association is observed timing/proximity, not a wire owner tag",
+    "No new SQL/reentry/pickup/recall; pet B8 level still not observed",
+    "75/76 and SP46 checked through production SSE/counters, not raw capture",
+    "Extra damage field meaning not inferred"
+  ]
+}
