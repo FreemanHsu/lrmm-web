@@ -72,6 +72,26 @@ class DriverTests(unittest.TestCase):
             with self.assertRaises(AssertionError):d.drop_expected(current,7)
             self.assertEqual(d.resume_reference()['inventory']['pocket']['12']['count'],1)
 
+    def test_missing_beads_use_current_resources_and_never_spawn_box_filter(self):
+        with tempfile.TemporaryDirectory() as out:
+            r=run(out);s=state();s['world']['map']='003';s['world']['entities']={};s['latest'][0]['target']=[165,39]
+            s['world']['inventory']['pocket']['13']=dict(slot=13,item=356,count=1)
+            self.assertEqual(d.missing_beads(s),{354,355})
+            e=enemy(s);e['resource']=149;e['cell']=[160,43] # Outside both static spawn boxes.
+            self.assertEqual([x['entity']['resource'] for x in r.candidates(s)],[149])
+            r.report['fights']=[dict(target=d.target(s,e['key'],[]))];self.assertEqual(r.candidates(s),[])
+            e['entry_generation']+=1;self.assertEqual(len(r.candidates(s)),1)
+            e['resource']=252;self.assertEqual(r.candidates(s),[])
+            drop(s);s['world']['drops']['8']['item']=356;self.assertEqual(r.available_drops(s),[])
+            s['world']['drops']['8']['item']=355;self.assertEqual(r.available_drops(s)[0]['item'],355)
+
+    def test_latest_collision_can_plan_toward_layer5_without_gate(self):
+        r=d.read(ROOT/'docs/evidence/t587-quest-collection-live-01/report.json')
+        s=deepcopy(next(x['state'] for x in r['steps'] if x['step']=='before_normal_close'))
+        s['latest'][0]['cell']=s['latest'][0]['target']=[165,39]
+        result=d.navigation(s,[183,38]);self.assertGreaterEqual(result['target'][0],165)
+        self.assertLess(result['target'][1],99)
+
     def test_growth_preparation_order_budget_and_current_expected(self):
         s=state();s['world']['player']['hp']=8;s['world']['player']['stats'][10]=8
         body=d.expected_post(d.GROWTH,s,169,dict(request_id=str(uuid.uuid4())),attribute='power')
@@ -177,7 +197,7 @@ assert.equal(window.t578Events.length,0);
         bad=deepcopy(last);bad['world']['player']['gold']+=1
         with self.assertRaises(AssertionError):d.assets(reference,bad,r['events'],pocket=reference['inventory']['pocket'])
         fresh=d.resume_reference()
-        self.assertEqual((fresh['player']['level'],fresh['player']['gold'],fresh['skill_points']),(9,114290,4))
+        self.assertEqual((fresh['player']['level'],fresh['player']['gold'],fresh['skill_points']),(10,172285,5))
         self.assertTrue(all(k not in fresh['player'] for k in ('experience','base_experience','next_experience','status')))
 
     def test_current_visible252_outside_spawn_box_is_candidate(self):
@@ -186,13 +206,13 @@ assert.equal(window.t578Events.length,0);
             s['latest'][0]['target']=[140,180]
             e=enemy(s);e['cell']=[142,178]
             self.assertEqual([x['entity']['key'] for x in r.candidates(s)],[e['key']])
-            e['resource']=149;self.assertEqual(r.candidates(s),[])
+            e['resource']=148;self.assertEqual(r.candidates(s),[])
             e['resource']=252;e['cell']=[127,197];self.assertEqual(r.candidates(s),[])
 
     def test_actual_failed_navigation_resume_and_dynamic_monster_not_static_wall(self):
         reference=d.resume_reference()
         self.assertEqual(reference['map'],'003')
-        self.assertEqual(reference['player']['gold'],114290)
+        self.assertEqual(reference['player']['gold'],172285)
         report=d.read(ROOT/'docs/evidence/t578-quest-collection-live-01/report.json')
         current=deepcopy(next(x['state'] for x in report['steps'] if x['step']=='before_owned_cleanup'))
         self.assertEqual(current['world']['entities']['4:66']['cell'],[141,183])
@@ -209,10 +229,10 @@ assert.equal(window.t578Events.length,0);
         with tempfile.TemporaryDirectory() as tmp:
             commit=d.head();lease=Path(tmp)/'lease.json'
             lease.write_text(json.dumps(dict(owner='root',status='active',purpose='T578 resume',character='1707120702',slot=2,
-                source_commit=commit,loaded_gateway_commit=commit,gateway_pid=123,before_offline_epoch=182,
+                source_commit=commit,loaded_gateway_commit=commit,gateway_pid=123,before_offline_epoch=185,
                 offline_state_sha256=d.RESUME_PINS[d.RESUME_OFFLINE],account_ref='configured test account (not emitted)',expected_end='normal logout')))
             a=argparse.Namespace(source_commit=commit,loaded_gateway_commit=commit,source_digest=d.digest(d.hashes()),
-                gateway_pid=123,before_epoch=182,exclusive_root_lease=True,resume_after_t586=True,offline_state=str(ROOT/d.RESUME_OFFLINE),
+                gateway_pid=123,before_epoch=185,exclusive_root_lease=True,resume_after_t587=True,offline_state=str(ROOT/d.RESUME_OFFLINE),
                 offline_state_sha256=d.RESUME_PINS[d.RESUME_OFFLINE],root_lease=str(lease),root_lease_sha256=d.sha(lease))
             with patch('socket.socket',side_effect=AssertionError('offline only')):
                 _,ref=d.preflight(a);self.assertEqual(ref['map'],'003')
