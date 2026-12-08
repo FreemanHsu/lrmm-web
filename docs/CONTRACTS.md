@@ -603,3 +603,7 @@ T651新增独立纯执行模型/codec，不修改现有只读service或启用API
 root新增执行适配层；T653仅正常合成UI/index与专项。现有service/result保留不变，pet_synthesis_service新增可空candidate；有效候选包含query_request_id/main_slot/sub_slot/main_generation/sub_generation/fee/price_profile/profile_id/gold/affordable。候选仅由当前真实查询、完整双源及可信静态profile生成；无候选禁止执行，不能从客户端字段造候选。capabilities增加execute:true表示实现支持，read_only:false；原query-only兼容。
 POST /api/pets/synthesis/execute 精确字段epoch/request_id/expected_service/expected_query/main_slot/sub_slot/expected_main/expected_sub/expected_fee/expected_gold/expected_profile（profile_id字符串）。均绑定当前查询/双源/金币，root复核并只发一次A0。snapshot字段pet_synthesis_operation及pet_synthesis_operations与复活一致；SSE pet_synthesis_operation含operation。operation含kind=pet_synthesis/request_id/status/epoch/main_slot/sub_slot/fee/gold_before及原模型证据；status=pending/confirmed/rejected/conflict/unconfirmed，confirmed额外outcome=success/failure，后者指服务器实际随机失败，非请求拒绝。prior_session仅旧只读，不能补ACK或重发。
 UI先预览并明确金币、成功两宠被替换、失败可能降级死亡或消失，再独立确认；发送前取消零请求。发送后无撤销，不自动重查/重发；当前pending优先旧历史，源/查询/服务/epoch变化撤销未发确认，旧HTTP不污染新连接。root负责shared gate、world同步和API；T653不自行修改web/world-player.js或live-connection.js。首收费仅支持已证tax100，100*(主级+副级)，不复研通用浮点税。
+
+### T655/T656 追加边界
+T655源基线6d5fad5，扩有界伙伴查询以当前208/278/327/341及race1/5/7/6为至少一侧锚点，保留type2/1/0方向；已验metadata02可按SHA/原Git来源及原数字行复用，实际console开头重验指定metadata，无须因工具新HEAD单独重复整个schema发现流程。只查询必要伙伴/结果numeric配置与有界模式计数，仍无经济操作。
+T656仅证实原合成技巧数组入图字段/索引和真实A3更新关系后交纯codec/state；root负责entry/session/world统一投影。C2技巧字段当前作为A3同索引守卫，经验只保存实际A3，尚未验证完整前后技巧增长；不可从C2或假定record空白补经验。所有实际材料取得、移动、查询、A0及恢复由root独占。
