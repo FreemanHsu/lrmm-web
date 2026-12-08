@@ -12,6 +12,7 @@ from skills import skill_list,skill_points
 from skill_learning import learned_skill
 from shop import gold_update
 from self_evasion_session import SelfEvasionSession
+from self_effect_profiles import profile as self_effect_profile
 from evasion_profile import profile as evasion_profile
 from skill_effect_session import SkillEffectSession
 from shop_session import ShopSession,shop_capabilities
@@ -158,6 +159,8 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
   super()._pet_revive_other_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle();self.check_storage_idle()
  def _evasion_profile(self):
   return evasion_profile()
+ def _self_effect_profile(self,skill,level):
+  return self_effect_profile(skill,level)
  def _skill_learning_profile(self,skill):
   return skill_learning_profile(skill)
  def _skill_allocation_profile(self,skill):
@@ -252,7 +255,7 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
  def state(self):
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
    'epoch':self.epoch,'retry':self.retry,'chat':self.chat_snapshot(),'world':self.world,'characters':self.characters,
-   'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),
+   'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),
    'storage_session':self.storage_session_view(),'storage_capabilities':self.storage_capabilities_view(),
    'storage_operation':self.storage_operation_view(),'storage_operations':self.storage_operations_view(),
    'storage_purchase_operation':self.storage_purchase_operation_view(),'storage_purchase_operations':self.storage_purchase_operations_view(),
@@ -1057,6 +1060,7 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
   if path=='/api/shop/buy':return await self.buy_ordinary_shop_item(obj)
   if path in ('/api/shop/open','/api/shop/close'):return await self.shop_action(path,obj)
   if path=='/api/skill/self-evasion':return await self.cast_self_evasion(obj)
+  if path=='/api/skill/self-effect':return await self.cast_self_effect(obj)
   if path=='/api/skill/self-heal':return await self.cast_self_heal(obj)
   if path=='/api/resync':
    async with self.request_lock:

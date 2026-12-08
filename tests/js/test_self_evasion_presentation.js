@@ -31,6 +31,12 @@ function setup(asset=pack(),options={}){
 let groups=0;
 async function test(name,fn){await fn();groups++;console.log('PASS '+name)}
 (async()=>{
+ await test('new self-effect endpoint preserves only exact legacy1lv1 presentation and snapshot isolation',()=>{
+  const a=setup();assert.equal(a.start('family-one',{kind:'self_effect'}),true);assert.ok(a.runtime.pose());
+  for(const other of [{skill:2},{level:2}]){const b=setup();assert.equal(b.start('other',{kind:'self_effect',...other}),false)}
+  const b=setup(),op=confirmed('snapshot',{kind:'self_effect'}),context={epoch:1,world:{skill_operation:op}};
+  b.runtime.reset(context);assert.equal(b.runtime.observe(op,context),false);
+ });
  await test('confirmation, exact skill/level, request IDs and strict context gate',()=>{
   const {runtime,context,start}=setup();
   assert.equal(runtime.observe(confirmed(),{...context}),false);

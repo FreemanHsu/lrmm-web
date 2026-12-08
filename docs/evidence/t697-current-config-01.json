@@ -1,0 +1,35 @@
+{
+  "failure": {
+    "status": "failed",
+    "stage": "query",
+    "safe_reason": "private console query marker timed out",
+    "query_bytes": 1918,
+    "console_logged_out": "unconfirmed",
+    "no_game_actions": true,
+    "raw_console_retained": false
+  },
+  "prompt": {
+    "prompt": {
+      "prompt_kind": "shell",
+      "bytes_received": 2239,
+      "empty_lines_sent": 1,
+      "commands_sent": 0,
+      "owned_shell_closed": false
+    },
+    "lease_sha256": "74c39dd6da67e9fff8a12078aa737551681c8f3b68bc0988ee73c658d04db8d2",
+    "source_sha256": "573ff323436c61d16ad53f1920b2bc27eb344c5cf7a2a0f89b65cb63ee596f9f",
+    "raw_console_retained": false
+  },
+  "closed": {
+    "prompt": {
+      "prompt_kind": "shell",
+      "bytes_received": 110,
+      "empty_lines_sent": 1,
+      "commands_sent": 1,
+      "owned_shell_closed": true
+    },
+    "lease_sha256": "74c39dd6da67e9fff8a12078aa737551681c8f3b68bc0988ee73c658d04db8d2",
+    "source_sha256": "573ff323436c61d16ad53f1920b2bc27eb344c5cf7a2a0f89b65cb63ee596f9f",
+    "raw_console_retained": false
+  }
+}

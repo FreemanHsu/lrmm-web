@@ -41,10 +41,10 @@ class SelfEvasionPresentation {
   this.context=this.destroyed?null:context;
   // A synchronized terminal receipt is history, never a new cast signal.
   const snapshot=this.context?.world?.skill_operation;
-  if(snapshot?.kind==='self_evasion'&&snapshot.status!=='pending'&&typeof snapshot.request_id==='string')this.seen.add(snapshot.request_id);
+  if(['self_evasion','self_effect'].includes(snapshot?.kind)&&snapshot.status!=='pending'&&typeof snapshot.request_id==='string')this.seen.add(snapshot.request_id);
  }
  observe(operation,context){
-  if(this.destroyed||!this.pack||context==null||context!==this.context||!operation||operation.kind!=='self_evasion'||operation.skill!==1||operation.level!==1||operation.target!=='self'||operation.status!=='confirmed'||(operation.prior_session!==undefined&&operation.prior_session!==false))return false;
+  if(this.destroyed||!this.pack||context==null||context!==this.context||!operation||!['self_evasion','self_effect'].includes(operation.kind)||operation.skill!==1||operation.level!==1||operation.target!=='self'||operation.status!=='confirmed'||(operation.prior_session!==undefined&&operation.prior_session!==false))return false;
   if(!Number.isSafeInteger(context.epoch)||context.epoch<0||operation.epoch!==context.epoch||operation.raw_result!==1||
    !['mp_observed','success_observed','effect_observed'].every(key=>operation[key]===true))return false;
   const expected=operation.expected;

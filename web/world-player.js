@@ -364,7 +364,7 @@ window.worldPreview.storageGate=()=>window.growthUI?.busy||window.skillAllocatio
 window.worldPreview.growthGate=()=>window.selfEvasionUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy?'请先结束当前技能操作':window.skillAllocationUI?.busy?'请先结束技能点分配':allocationSharedGate();
 window.worldPreview.skillAllocationGate=()=>window.selfEvasionUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy?'请先结束当前技能操作':window.growthUI?.busy?'请先结束角色属性分配':allocationSharedGate();
 window.worldPreview.selfEvasionGate=()=>window.gameplay?.skillPanel?.selected?'请先取消治愈术选择':window.growthUI?.busy||window.skillAllocationUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy?'请先结束其它角色或技能操作':allocationSharedGate();
-window.worldPreview.skillLearningGate=()=>window.selfEvasionUI?.busy||window.questActionUI?.busy?'请先结束回避术操作':window.growthUI?.busy||window.skillAllocationUI?.busy?'请先结束属性或技能点分配':allocationSharedGate();
+window.worldPreview.skillLearningGate=()=>window.selfEvasionUI?.busy||window.questActionUI?.busy?'请先结束当前自用技能操作':window.growthUI?.busy||window.skillAllocationUI?.busy?'请先结束属性或技能点分配':allocationSharedGate();
 window.worldPreview.questActionGate=()=>window.growthUI?.busy||window.skillAllocationUI?.busy||window.skillLearningUI?.busy||window.selfEvasionUI?.busy?'请先结束角色或技能操作':allocationSharedGate();
 window.questActionUI=new window.QuestActionUI(window.worldPreview);
 window.growthUI=new window.GrowthUI(window.worldPreview);

@@ -56,3 +56,5 @@ root负责公共接线、实服安排与主验。T691实际03闭环已通过并�
 每里程碑清理已集成停止任务，保留main/当前主集成与活跃树；新增覆盖和验收欠项两队列不合并。当前下一批：统一自用持续效果技能接线，以及057当前可见NPC原图补齐（不绑定实体ID，不改变服务权限）；root并行当前配置核对与正常UI。
 
 下一批已分派（共同7034acb）：T694隔离树负责既有自用效果会话/意图/私有sender参数化，T695隔离树负责最新057视野未导出的NPC原图，仅自己var构建；T696隔离树负责现有I技能面板自用效果族选择/施放/反馈。root独占配置核对、standalone/API/公共锁接线及实服；所有子agent离线。公共新契约state.self_effect_capabilities={profiles:[T692七字段]}、POST /api/skill/self-effect {epoch,request_id,expected:{skill,level,mp}}、收据kind=self_effect沿skill_operation/history。旧self-evasion API保留原行为；新族同槽占用保守关闭，此欠项不作原版禁令。
+
+T697最新：当前服24级配置一次固定SELECT全匹配、console正常退出；首次旧传输超时已确认自有shell并exit，失败保留。provider/state/API已接且专项通过；T694/T696已集成418cfa2/c5a76ed，T698独立只读复核无新增具体缺陷。T695已集成1551c09、root重建29NPC且8资产专项通过，32缓存逐字节核对，manifest152文件；1348/1420 marked明确欠项。当前无游戏/SQL会话。三个交付agent均已停工，工作树待本批浏览器/相关回归有限验收后归档清理（T695有var必须整体保存）。下一实际交付拟用1707120702当前已有回避skill1分配4SP到lv2，首次新族精确12MP施放、余下3705补MP正增量、权威恢复，并顺带验NPC原图；先完成集成离线检查，不直接沿旧历史driver运行。
