@@ -1,0 +1,13 @@
+{
+  "scope": "offline synthetic Chrome only; no game requests",
+  "files": {
+    "browser-02.json": "1c5e6a7e27c08b2c2561b88dd738d89fdf9380c44f6c75c20726036187398584",
+    "browser-03.json": "e5ea7ac634cddd5fb5864cedfb3b24e5c63580efa2bcaa8351c113005b03c184",
+    "browser-04.json": "d7e06683c3f92321140a02bfdeafd6129bc618c71c9da32fff4d2eed0dda6e30",
+    "browser-05.json": "b69083cc9a90394976bf080ede81b838459213693bdecd52a6b0822fee9f1dd5",
+    "desktop.png": "a459bf3b5e5b0f67525e02687f40f5ac39620625f6d8b18dceefa53e1cf90dea",
+    "existing-maps-report.json": "7a29fd5f054c390ed5032ea2ba966853b4372eef88b20a607a2656dd712913be",
+    "minimap.png": "e083004f72db7fe3c31b8af49b489831c7ff044d4b11a31928f4e59f4237598f",
+    "mobile.png": "767b17666d2084a3f56a514631590c5d9327b807c2762f18f95deb47727e20cc"
+  }
+}

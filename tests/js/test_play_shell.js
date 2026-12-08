@@ -20,7 +20,7 @@ for(const match of html.matchAll(/<button[^>]+data-panel-(target|close)="([^"]+)
  const button=new Node();button.dataset[match[1]==='target'?'panelTarget':'panelClose']=match[2];
  (match[1]==='target'?buttons:closes).push(button);
 }
-const panels=['role-panel','bag-panel','pets-panel','npc-panel','storage-panel','shop-panel','pet-revive-panel','pet-synthesis-panel','starter-reward-panel','skill-learning-panel','quest-panel'];
+const panels=['minimap-panel','role-panel','bag-panel','pets-panel','npc-panel','storage-panel','shop-panel','pet-revive-panel','pet-synthesis-panel','starter-reward-panel','skill-learning-panel','quest-panel'];
 assert.deepEqual(buttons.map(b=>b.dataset.panelTarget).sort(),[...panels].sort());
 assert.deepEqual(closes.map(b=>b.dataset.panelClose).sort(),[...panels].sort());
 const $=id=>nodes.get(id);
@@ -82,5 +82,5 @@ for(const [letter,id] of [['u','bag-panel'],['t','pets-panel']]){
  assert.equal($('shop-purchase-status').textContent,'正在等待服务器确认');
  assert.equal(originalCalls,0);
 }
-const beforeUnknown=prevented;key({key:'q'});key({key:'i'});assert.equal(prevented,beforeUnknown);
+const beforeUnknown=prevented;key({key:'q'});key({key:'i'});key({key:'m'});assert.equal($('minimap-panel').hidden,true);assert.equal(prevented,beforeUnknown);
 console.log('Play shell: registered local panels, Y/U/T focus guards, pending-state preservation, dialog/reward transitions, repeated NPC selection, skill visibility and original handlers passed; no game requests.');

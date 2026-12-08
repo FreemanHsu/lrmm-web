@@ -40,6 +40,7 @@ fi
 node tests/js/test_quest_action_transport.js
 node tests/js/test_skill_ui.js
 node tests/js/test_play_shell.js
+node tests/js/test_minimap_ui.js
 node tests/js/test_selfheal_ui.js
 node tests/js/test_selfheal_presentation.js
 node tests/js/test_npc_ui.js

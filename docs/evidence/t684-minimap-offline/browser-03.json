@@ -1,0 +1,48 @@
+{
+  "status": "failed",
+  "actual_game_server": false,
+  "synthetic_events": true,
+  "commit": "72b064370eeca0094fca7aca61dcc6f3582bd6a2",
+  "source_sha256": {
+    "web/index.html": "918e1f5381e0f824ef7e285a8e89d9b7a6a65b8c1a606490ea38991cfdbd98b4",
+    "web/world-player.js": "e8b566f1c031a744377ddf0a5f83689e7548fef1904f38dfea5a50b484ce59ea",
+    "web/play-shell.js": "b5685d5c868ec3057c859680b1f435b01ab3bcf00beeab32ff026c0a0954b9f9",
+    "web/play-shell.css": "7b991ac359036c2199262eb28e052cc690cf1b027f1a7464c380bdd81c57cd7b",
+    "web/minimap-ui.js": "e24ab0377ef8ac783bfe749f3d655f778dca149c88995cd5aef4d836ef44d427",
+    "web/minimap-ui.css": "762852206e2264342d69ad1119930d8739d2f5bc56ddfee5badd2f4f620b814f",
+    "web/live-connection.js": "5aa8231795c6ed7498b3eb4c41ddb6d0e50a5c57a3fcf7be3aeb4e71dbff3b65",
+    "web/navigation.js": "347f745ad29dff7be9b249206b6a6b20b74bba958545843182db594cfc9672a4",
+    "tests/browser/test_skills_browser.py": "cf049471cf269f6fb8e0049bc4293c82561471bfbd3167f865a61f255c323309",
+    "tests/fixtures/transition-entry-fixture.json": "9b192ebc74e1170fdf9e6636de2db47b38c0617c94200c9655f16c80904ac919",
+    "tests/fixtures/gameplay-fixture.json": "94d789eb788b79cbea5ba6de00cd8f3bc27fb8b8255f5babdd0403bb85c2217f",
+    "tests/fixtures/entry-packets.json": "b6231da1921141e97d115f110cf9e413300187c1eb11e3691fdaaebd148da63a",
+    "tests/browser/test_play_shell_offline.py": "6ea853fab14d6f2e177e7e351a59cb6f9340537c20167c3d11a9e8f89f356266"
+  },
+  "checks": [
+    "Desktop map visible first; login/camera present; debug closed; unique IDs",
+    "Actual resized canvas click moves offline actor to the selected cell; no game request",
+    "Existing I shortcut works and preserves input focus exclusion without API",
+    "Panel navigation: role-panel",
+    "Panel navigation: bag-panel",
+    "Panel navigation: pets-panel",
+    "Panel navigation: npc-panel",
+    "Panel navigation: storage-panel",
+    "Panel navigation: shop-panel",
+    "Panel navigation: pet-synthesis-panel",
+    "Panel navigation: pet-revive-panel",
+    "Panel navigation: starter-reward-panel",
+    "Panel navigation: skill-learning-panel",
+    "Panel navigation: quest-panel",
+    "Panel navigation: minimap-panel"
+  ],
+  "errors": [],
+  "forbidden": [],
+  "browser": "159.0.8154.58",
+  "desktop_canvas": {
+    "x": 81,
+    "y": 261.09375,
+    "width": 986,
+    "height": 631.65625
+  },
+  "failure": ""
+}

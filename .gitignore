@@ -59,3 +59,6 @@ web/*
 !web/self-evasion-presentation.js
 
 !web/storage-ui.js
+
+!web/minimap-ui.js
+!web/minimap-ui.css

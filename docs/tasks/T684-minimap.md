@@ -54,3 +54,7 @@ window.minimapUI?.paint({data,ground,liveMode,ready:live?.ready,
 ## 验收欠项
 
 主 agent 接线后确认正常右下按钮、关闭/焦点/移动更新；实际断线不留旧图旧坐标、新快照恢复、切图换底图。M 不应激活小地图；输入框、IME 和聊天保持既有快捷键隔离。原 Windows 外观、原小地图独有资源/显示尺度/更多图例、世界地图入口及键处理均未验证。H08只能记有限实现/部分支持，不能标完整验收。无经济操作，不跑全经济验证。
+
+## root接线与有限验收（2026-12-08）
+原提交2c11c239→72b0643，root完成index/world-player接线、右下入口、默认专项及忽略例外。工作树指纹见docs/evidence/t684-minimap-offline/browser-05.json，Chrome159.0.8154.58实际离线通过：正常按钮/关闭、移动事件沿现有插值更新、断线即时擦除、新快照恢复、111→057换图、pagehide清除、M不抢用、390px布局无溢出，零API/外网请求。root目视原111缩略地形与自身标点、地图名坐标。八张现有地图索引报告归档，私有manifest及原报告已复制var/milestone-archives/t684/delivery。
+首01受sandbox本机绑定权限阻止；02旧fixture缺map_collision，03合成budget0无插值所以坐标断言失败，均为测试假设，报告保留。04通过同图重载，05补不同地图切换；未放宽生产校验。shell显式面板清单加新项并保持全部原交互断言，新增M不得打开小地图断言。相关minimap/shell/live_connection/owner_move_transport通过；无全经济复验。当前仅H08部分支持，实际在线移动/切图恢复结合下次必要实服流程核验，原Windows像素与更多图例仍欠。

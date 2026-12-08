@@ -3,6 +3,8 @@
 UI navigation is exercised through actual buttons. This is not live gameplay
 or an original-client visual comparison. No API request is permitted.
 """
+import argparse
+import subprocess
 import hashlib
 import http.server
 import json
@@ -17,13 +19,25 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def main():
-    out = ROOT / 'var/t334-play-shell-offline'
-    out.mkdir(parents=True, exist_ok=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path)
+    parser.add_argument('--minimap', action='store_true', help='Add explicitly synthetic minimap lifecycle checks')
+    args = parser.parse_args()
+    out = (args.output or ROOT / 'var/t334-play-shell-offline').resolve()
+    if not out.is_relative_to((ROOT / 'var').resolve()) or out == (ROOT / 'var').resolve():
+        parser.error('Output must be under repository var/')
+    if args.output and out.exists():
+        parser.error('Explicit output must be fresh')
+    out.mkdir(parents=True, exist_ok=not bool(args.output))
     sources = ['web/index.html', 'web/world-player.js', 'web/play-shell.js',
-               'web/play-shell.css', 'tests/browser/test_play_shell_offline.py']
+               'web/play-shell.css', 'web/minimap-ui.js', 'web/minimap-ui.css',
+               'web/live-connection.js', 'web/navigation.js', 'tests/browser/test_skills_browser.py',
+               'tests/fixtures/transition-entry-fixture.json', 'tests/fixtures/gameplay-fixture.json',
+               'tests/fixtures/entry-packets.json', 'tests/browser/test_play_shell_offline.py']
     source_hashes = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest()
                      for p in sources if (ROOT / p).is_file()}
-    report = dict(status='running', actual_game_server=False, synthetic_events=False,
+    report = dict(status='running', actual_game_server=False, synthetic_events=args.minimap,
+                  commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
                   source_sha256=source_hashes, checks=[], errors=[], forbidden=[])
 
     class Handler(http.server.SimpleHTTPRequestHandler):
@@ -109,6 +123,51 @@ def main():
                 page.locator('[data-panel-close="' + controlled + '"]').click()
                 assert not page.locator('#' + controlled).is_visible()
                 assert button.get_attribute('aria-expanded') == 'false'
+
+            if args.minimap:
+                from test_skills_browser import snapshot
+                seed = snapshot()
+                seed['world']['player']['name'] = 'OFFLINE MINIMAP'
+                await_sync = """async seed=>{const s=structuredClone(seed),d=MAP_WORLDS[s.map];
+                  s.world.map_collision={schema:1,status:'active',map:s.map,epoch:s.epoch,entry_generation:1,revision:0,
+                    profile:MapCollision.PROFILE,map_sha256:d.region_metadata.source_sha256['map/'+s.map+'.xmp'],
+                    width:d.width,height:d.height,flags_b64:d.flags_b64,metadata_b64:d.metadata_b64,
+                    initial_list_observed:false,complete:false,scope:MapCollision.SCOPE};
+                  await worldPreview.live.sync(s,worldPreview.live.generation);worldPreview.setPaused(true);worldPreview.render()}"""
+                page.locator('#minimap-toggle').click()
+                assert not page.locator('#minimap-canvas').is_visible()
+                page.evaluate(await_sync, seed)
+                assert page.locator('#minimap-canvas').is_visible()
+                before = page.locator('#minimap-position').inner_text()
+                # Accepted-motion event, not a click/POST. Explicitly synthetic.
+                page.evaluate("""async()=>{const v=worldPreview,l=v.live,c=v.sim.player.cell;
+                    const t=[{x:c.x+1,y:c.y},{x:c.x-1,y:c.y},{x:c.x,y:c.y+1}].find(t=>v.nav.walkable(t));
+                    if(!t)throw Error('No adjacent walkable synthetic cell');
+                    await l.event({type:'update',id:l.lastId+1,epoch:l.epoch,slot:0,
+                      cell:[c.x,c.y],target:[t.x,t.y],budget:5,deadline:l.serverNow()+5000,received_ms:l.bridgeNow(),delay_ms:0});v.advance(1000)}""")
+                assert page.locator('#minimap-position').inner_text() != before
+                page.locator('#minimap-panel').screenshot(path=str(out / 'minimap.png'))
+                page.evaluate("async()=>{const l=worldPreview.live;await l.event({type:'phase',id:l.lastId+1,epoch:l.epoch+1,phase:'reconnecting'})}")
+                assert not page.locator('#minimap-canvas').is_visible()
+                assert page.locator('#minimap-position').inner_text() == '坐标：待同步'
+                seed['epoch'] += 2
+                page.evaluate(await_sync, seed)
+                assert page.locator('#minimap-canvas').is_visible()
+                # A map load clears its old location until a new world snapshot.
+                next_map = '057' if seed['map'] != '057' else '111'
+                page.evaluate("async id=>{await worldPreview.switchMap(id)}", next_map)
+                assert not page.locator('#minimap-canvas').is_visible()
+                seed['map'] = seed['world']['map'] = next_map
+                seed['epoch'] += 1
+                page.evaluate(await_sync, seed)
+                assert next_map in page.locator('#minimap-map-name').inner_text()
+                assert page.locator('#minimap-canvas').is_visible()
+                page.locator('[data-panel-close="minimap-panel"]').click()
+                page.keyboard.press('m')
+                assert not page.locator('#minimap-panel').is_visible()
+                page.evaluate("window.dispatchEvent(new Event('pagehide'))")
+                assert page.locator('#minimap-position').inner_text() == '坐标：待同步'
+                report['checks'].append('Synthetic minimap: normal button, accepted movement, disconnect clear, fresh snapshot, map switch, pagehide clear; M unchanged; zero API')
 
             page.set_viewport_size({'width': 390, 'height': 844})
             page.evaluate('window.scrollTo(0,0)')
