@@ -1,0 +1,26 @@
+{
+  "source_commit": "51617e0",
+  "worktree_sha256": {
+    "scripts/test.sh": "1453d43f886e267f1b0ff06a9039958ebf7decd807a28feccfad17d1e793f8cf"
+  },
+  "status": "all_default_stages_verified_with_exact_runtime_workaround",
+  "python_tests": 4969,
+  "python_seconds": 165.272,
+  "initial_default_exit": 139,
+  "remaining_stages_exit": 0,
+  "quest_ui_groups": 19,
+  "skipped_stages": 0,
+  "script_check": "Failed quest UI stage and every subsequent original default stage rerun via exact script tail; no repetition of passing Python/earlier Node stages",
+  "runtime_failure": "docs/evidence/t609-node-runtime-failure.json",
+  "logs": {
+    "t609-t610-milestone-default.log": "a482b329d7bb704d7da39f5c68d6387b517c11e51e88fd56f652bd0541846f4c",
+    "t609-quest-ui-isolated.log": "1a6020e9ba362562762430a76eda52e6f031698fa93e338ed585cf6aec4e4227",
+    "t609-quest-ui-no-sparkplug.log": "a9a13d1207e5214d7c4f9b382d8bb3d44b2ebdbf4d9d78534442b28d08b2cad4",
+    "t609-default-remaining.log": "dc6b43b6f506b2f11b67874f6e009b1543b7abaee41c47c1ddf7363b16051a5f"
+  },
+  "limitations": [
+    "Original full invocation remains failed, not relabeled as one clean full-command run.",
+    "Default test uses --no-sparkplug only for Node24.15.0 darwin arm64 quest UI synthetic vm case; production unchanged.",
+    "No new real game or browser evidence from these offline checks."
+  ]
+}

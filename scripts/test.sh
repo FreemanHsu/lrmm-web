@@ -28,7 +28,15 @@ node tests/js/test_player_growth_ui.js
 node tests/js/test_growth_hud.js
 node tests/js/test_gold_ui.js
 node tests/js/test_quest_state_ui.js
-node tests/js/test_quest_action_ui.js
+# This exact local Node build segfaults in V8 root scanning of baseline frames
+# across the synthetic vm contexts (T609 milestone). Keep every assertion;
+# disable only Sparkplug for this test/build, not production or other runtimes.
+if [ "$(node -p 'process.platform+":"+process.arch+":"+process.versions.node')" = 'darwin:arm64:24.15.0' ]; then
+ echo 'Quest UI: Node 24.15.0 darwin arm64 baseline-JIT workaround (--no-sparkplug); all 19 groups still required.'
+ node --no-sparkplug tests/js/test_quest_action_ui.js
+else
+ node tests/js/test_quest_action_ui.js
+fi
 node tests/js/test_quest_action_transport.js
 node tests/js/test_skill_ui.js
 node tests/js/test_play_shell.js

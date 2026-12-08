@@ -1,32 +1,31 @@
 # 当前任务与运行状态
 
-完整1707复现未完成。主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`，HEAD以Git为准；main143063a保留，无remote。完整范围见FEATURES，接口见CONTRACTS，旧当前快照见tasks/T608-current-history.md。
+完整1707复现仍未完成。主库/Users/jun/Repos/lrmm-web，分支codex/1707-complete-client，HEAD以Git为准；main143063a保留，无remote。范围见FEATURES，接口见CONTRACTS；历史见任务记录/T608-current-history及Git，原失败报告不重写。
 
-## 权限与当前运行
-root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。用户已授权全部测试服虚拟资产使用，无需逐笔询问；未授权现实付费、删除/重置存档、改DB/服务端规则/GM、影响无关玩家或对外发布。
-当前 **offline204/retry1，无网关，五端口空闲**。T605原冻结824c437，唯一自有gateway59403已在验证正常下线后停止，wrapper7006退出143。close196包含login/manager/zone/zone，游戏lease释放。无在线角色或SQL。禁止重放已发请求。
+## 授权与运行
+root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。用户已授权全部测试服虚拟资产使用，无须逐笔审批；无现实付费、删/重置存档、改DB/服务器规则/GM、影响无关玩家、公开服务授权。
+当前 **offline204/retry1，无网关或SQL，五端口空闲**。T609actual02冻结0221ccd，normalclose203含login/manager/zone complete；自有网关62264停，wrapper81330退出143。T610一console8固定SELECT正常退出，游戏/SQL lease均released。旧sessionID、旧坐标不能替代下一次实际核对。
 
-## 最新角色与资产
-专用slot2 `1707120702`/type0/serial7716523971272904706，最新实际017/(113,87)，经003→017的20167→20168真实B1认证交接后正常下线，已由T609新200实际重新登录确认保存落点及正常网页显示。Lv10/HP44/max44/MP15/free24/SP5，skill1lv1 allocated4；GP282476，任务1=2，任务2=1已领取，实际领取/缺叶拒绝各一POST。
-背包13槽：0=8326×1 duration10800；1=8593×99；2=8115×10；3..6=5904..5907各1；7/8=5908各1；9/10=5909各1；11=5910×1；12=3704×1；13/14/15已由实际三85清空（三珠各消耗1）。其余13槽所有字段、装备、金币、角色和技能保持。无出战宠/装备；口袋六宠208/208/208/341/327/278，所有功能字段相同。
-本轮六宠完整120B仅96..99由0→78f33d03变化；原包/原hash保留，复用T373已证封包局部字段及storage_pet.matches_transfer_record，不称全部原字节一致或新SQL证明。永久宠serial最近历史7716543578150952967..972。槽0/1未操作。
+## 当前角色与资产
+专用slot2 1707120702/type0/serial7716523971272904706；最新新203实际017/(113,87)。Lv10/HP44/max44/MP15/free24/SP5，力量17/敏捷5/准确15/幸运5，skill1lv1 allocated4，GP282476。任务1=2，任务2=1进行中，无357。无装备/出战宠。
+13槽：0=8326×1 duration10800；1=8593×99；2=8115×10；3..6=5904..5907各1；7/8=5908各1；9/10=5909各1；11=5910×1；12=3704×1。13/14/15的356/354/355已在领取任务2时各消耗1并清槽，不能重放。口袋六宠资源208/208/208/341/327/278、等级16/16/16/38/38/35，全部variant1、HP满；现有召唤要求variant0，不等于按等级即能直接召唤。永久宠serial最近历史7716543578150952967..972，本次未查宠SQL。槽0/1未操作。
+跨entry宠物原记录仅T373已证96..99允许变化、完整原文/hash保留且每次PetView重解析；同entry与经济前后严格全记录。T609actual02本次两entry无新增此差异。不得推广为豁免duration/全部raw或SQL时间字段。
 
-## 本批结论
-- 任务1领取/自然三珠/提交/恢复与T596选定日志保存已验，历史证据不重做。T592 offline195是旧状态。
-- T599017/NPC251、T600消耗模型、T602 session/UI及guard、T604059/023/197已集成。8图/19actor/9NPC缓存118项SHA一致。732e685默认4908Python/160.508s及全部Node/图标/已有5图轨迹零skip；后续新3图资源/8图路径定向通过，详evidence/t604-root-integration.json，不冒称当前全部新图完整默认重跑。
-- T606 frozen205c880真实Chrome合成5场景/9API/7图通过，root目视和SHA核；32新driver专项/3.776s零skip；不等同实服。evidence/t606-root-verification.json。
-- T605 actual01 **failed**：24真实75，057→003 B0、003→017 B0+B1，017新66/68/43和六67已由root原包核验。script因只允许B0停止，未open/领取/提交；截图停留切图阶段，不能声称017实际网页渲染验收。root随后只读核新017当前状态及自有handoff，正常关闭。evidence/t605-root-verification.json单独证明有限进入及收尾，不改失败报告。
-- root首次下线HTTP缺token被403门禁拒绝且未执行；读源码及当前状态后用内存token正常下线，记录evidence/t605-root-close-dispatch.json。没有业务重发或凭据归档。
-- T607独立只读27专项/3.706s通过，无实现问题；已标B1为实测未知。后续修验证假设，不修改原游戏规则或为过测试改变服务器。
+## 已验的本批闭环
+- T599原d0d12a4→9b7eee4：017/NPC251资源，实际017入图/网页/8move/神树互动已过；T600117191b→7de9b7d消耗模型、rootT602公共session/UI/guard；T604bdfd0e3→4138f04与cb06e9e公共缓存，8图/19actor/9NPC。059/023实服及197自然掉落仍待。
+- T606fb4918e→0f1c159，冻结205c880实际Chrome合成5场景/9API/7图；有界正常UI/取消/部分收据/旧会话隔离，非实服。
+- T6058670ac9→205c880 actual01冻结824c437仍failed：24真实75，057→003 B0，003→017 B0+B1、20167→20168认证成功。root核新198017/37136及完整状态后关闭196两Zone至199。零经济POST；evidence/t605-root-verification.json只证有限进入/收尾。
+- T60952cb378→4197abc，actual01冻结bca1554仍failed：新200017/37136网页及完整资产过，但先等远处NPC导致超时，零move/经济，正常cleanup201。root0221ccd修为原位置仅导航goal，出现后必须核当前实体再对话；14专项0.904s通过。
+- T609actual02冻结0221ccd **passed**：新202→8实际75到11387→原251菜单1/2/101/预览取消/唯一领取，42任务2=1+A7+三85；原1/32/预览取消/缺357拒绝零42/85；硬刷新零POST；唯一resync203新66/68/43/13槽/6宠/金币保持，旧拒绝仅history；normaloffline204。root审源码、10图SHA/三图目视及原包，evidence/t609-root-verification.json。
+- T610937279b→bca1554，实际SQL冻结8a9aa6d：一次console/8固定SELECT正常退出，29源Git字节与querySHA根审。任务1[1,2,1796684025,1796690807,1]保持；任务2[2,1,1796694080,0,0]；switch8/1001各count1/time0、9/10无行；身份前后一致、13槽全部字段与GP282476匹配。evidence/t610-root-verification.json。非即时hidden delta/多表原子/崩溃耐久证明。
+领取UUID002c7d11-e128-4e3a-89fc-e9de1143e80b，拒绝UUIDd6c80c28-bd2e-4f83-a10a-e2562a673f7d，禁止重放；旧task1/拾取UUID见历史。
 
-## 执行者与下一步
-T599/T600/T604/T605/T606/T607均停工；树599/600/604/605保留，59931文件与60464文件必要var已归档。T606离线Chrome子里程碑已验收，binary patch全等、clean/零独有var、全历史bundle验证后清树/分支/附件；证据保留。T605失败不清，T604新图实际仍待；本小边界尚未验收任务2领取/恢复，不能把这些待验树误清。每验收里程碑核完整binary patch等价、无独有成果、归档var、验证bundle后清临时树/分支/附件；保留main/root/活跃/待验。
-下一有限交付：从最新017重新登录，核新66/68/43、当前神树并实际移动→三珠领取/缺357真实拒绝/取消/刷新/单次自有恢复/正常下线；复用已有跨服成功及24移动，不重走057/003。跨entry宠物只按T373排除96..99，当前同entry及经济前后仍严格全记录。随后真实017→059→023、197自然恢复之叶→017交回，并核必要任务日志/资产保存。全部地图和完整1707仍有未完范围。
+## 回归与运行边界
+51617e0默认4969Python/165.272s通过，随后任务UI在本机Node24.15.0/darwin/arm64原生segfault退出139；孤立复现，原记录保留。准确runtime的单项--no-sparkplug下19组全过，所有未执行的默认后续Node/图标源像素/八图轨迹已补跑通过，零skip。scripts/test.sh只对这一准确环境加局部workaround，无游戏/断言变化；evidence/t609-t610-regression.json说明分段验证，不将原整命令冒称exit0。更早完整732e685默认4908通过为历史。
 
-活跃T609：树t609/codex/t609-quest2-017-live/base0ac921d，仅新017实服driver、unit、task三文件；T610：树t610/codex/t610-quest2-save/base0ac921d，仅任务2存档tool/model/unit/task四文件。两者仅离线写作，root唯一实际操作。共同报告沿T605 flags及accept/submit receipt，T610等待实际成功T609+root验证绑定，不消费旧failed证据。
+## 协作与清理
+T606已先清；本领取里程碑又清T599/T605/T609/T610四树/临时分支/附件。完整binary patch等价、clean、必要32个T599文件逐字节归档、全历史bundle验证及失败后继关系均记录evidence/t609-t610-worktree-cleanup.json；原失败源码/报告保留在主库。T600成功357提交仍待、T604两新图实际仍待，保留；main和root不动，不推送。
+活跃 **T612**：树/Users/jun/.codex/worktrees/t612/lrmm-web、codex/t612-quest2-leaf-route，base51617e0，仅新tests/browser/test_quest2_leaf_route_live.py、tests/unit/test_quest2_leaf_route_live_driver.py、docs/tasks/T612-quest2-leaf-route-live.md。只离线编写，root唯一实际操作。其它agent均停工。
 
-T609原52cb378→4197abc，T610原937279b→bca1554已集成，root13专项0.736s+11存档专项0.868s零skip。T609 actual01因出生点未出现远处NPC而超时，原failed保留；零移动/经济，正常cleanup201/close200。root核新017渲染/前像/非认证包，source bca1554；自有61826已停/wrapper14518退出143。现修有限导航条件，从201继续原位置走向神树、待当次可见实体才对话；14专项0.904s通过，T609只读复核中。T610已停工待真实成功输入。仍未消费三珠，当前没有在线操作。
-
-## 最新任务2领取验收（覆盖上面旧实施过程状态）
-T609 actual02 frozen0221ccd通过：新202实际017/37136，8真实75至11387，原可见神树（id以本次报告为准），原1/2/101预览取消/一次领取，42任务2=1+A7+三85清槽13/14/15；原1/32缺357预览取消/一次拒绝，零额外42/85；硬刷新零POST；自有恢复203新66/68/43仍task2进行中/13槽/六宠/GP282476，旧拒绝收据仅历史，不补ACK。正常下线204/close203/retry1。root逐原包/完整资产/源及10图SHA、三图目视完成，evidence/t609-root-verification.json。网关62264已空闲停止，wrapper81330退出143，lease释放。领取UUID002c7d11-e128-4e3a-89fc-e9de1143e80b、拒绝UUIDd6c80c28-bd2e-4f83-a10a-e2562a673f7d，禁止重放。
-T609与T610均已集成停工；T610下一步一console/8固定SELECT核任务1/2、8/9/10/1001及完整背包金币。任务2的357自然采集和成功提交仍未验，完整1707目标未完。T599/T600/T605/T609待本小里程碑存档核完再清；T604059/023实际待验保留。
+## 下一步
+T612从最新017出发，真实017→059→023、实际B0或已实现B1认证、current collision/移动75及新66/68/43恢复/正常下线；不能再把新gate全预设同服或等待远处全图实体。当前197若可见记录完整实际属性，不以静态spawnbox过滤；本步无战斗消费。随后197自然恢复之叶357（必要战斗/宠物原流程）、拾取、返回017交任务及必要保存；T611有限原配置/召唤限制已主核，勿重复全系统研究。任务2完成后NPC251 open会写隐藏10，下一阶段单独实现，不当只读自动重开。完整1707各系统/资源/多人与长时稳定性未完，任何子里程碑不代表总目标完成。

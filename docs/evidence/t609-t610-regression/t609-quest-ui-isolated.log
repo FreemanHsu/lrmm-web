@@ -1,0 +1,7 @@
+PASS both original branches preview actual ordinary bag counts, cancel with zero POST and no authority mutation
+PASS accept confirms once with exact body and submit may lack beads; refusal is distinct and displayed safely
+PASS complete quest log displays absent, active, completed and unknown states without receipts
+PASS shared lock fails closed and busy does not recurse into root gate
+PASS collection display follows authority only and a partial log does not claim full confirmation
+PASS malformed preimages, incomplete quests, other map/NPC and ambiguous menu fail closed
+PASS changed assets, NPC object/location, revision, stream, actor or world invalidate detached draft
