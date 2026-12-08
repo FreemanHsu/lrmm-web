@@ -1,0 +1,121 @@
+{
+  "status": "verified_partial_route_and_root_owned_close",
+  "source_commit": "824c437cb6993b159cc3e47701127d86e3d8340a",
+  "report_sha256": "54c267534e5fa3db72861f2392dcdae6a47215535833cbba22fdb1e3edf191a9",
+  "before_close_sha256": "aa37d5c16ba33836eded755dd8a19079092fdd490fc5edd2debf03128b252004",
+  "terminal_sha256": "fd6f538afe4a3de4a3d991291440911766b2baa81b2df6201d4f5a7321e48085",
+  "raw_sha256": "e2aee7fdc338452100976b505e93ceea0e52293e95a4217743d04f15261533b2",
+  "actual_game_server": true,
+  "original_report_status": "failed",
+  "entry_verified": true,
+  "entries": [
+    [
+      196,
+      "057",
+      [
+        173,
+        85
+      ]
+    ],
+    [
+      197,
+      "003",
+      [
+        24,
+        183
+      ]
+    ],
+    [
+      198,
+      "017",
+      [
+        37,
+        136
+      ]
+    ]
+  ],
+  "handoff": {
+    "from_port": 20167,
+    "to_port": 20168,
+    "received_ms": 2118710980.843375,
+    "authenticated_ms": 2118711008.283416
+  },
+  "actual_movement_updates": 24,
+  "movement_evidence": "Current SSE75 and send/receive counts; raw75 and auth/B1 payload excluded by capture policy",
+  "inventory_gold_player_skills_unchanged": true,
+  "pet_functional_fields_unchanged": true,
+  "pet_original_bytes_differences": {
+    "1:0": {
+      "offsets": [
+        96,
+        97,
+        98,
+        99
+      ],
+      "before": "00000000",
+      "after": "78f33d03"
+    },
+    "1:1": {
+      "offsets": [
+        96,
+        97,
+        98,
+        99
+      ],
+      "before": "00000000",
+      "after": "78f33d03"
+    },
+    "1:2": {
+      "offsets": [
+        96,
+        97,
+        98,
+        99
+      ],
+      "before": "00000000",
+      "after": "78f33d03"
+    },
+    "1:3": {
+      "offsets": [
+        96,
+        97,
+        98,
+        99
+      ],
+      "before": "00000000",
+      "after": "78f33d03"
+    },
+    "1:4": {
+      "offsets": [
+        96,
+        97,
+        98,
+        99
+      ],
+      "before": "00000000",
+      "after": "78f33d03"
+    },
+    "1:5": {
+      "offsets": [
+        96,
+        97,
+        98,
+        99
+      ],
+      "before": "00000000",
+      "after": "78f33d03"
+    }
+  },
+  "pet_difference_basis": "docs/tasks/T373-pet-reentry-timer.md; gateway/storage_pet.py matches_transfer_record",
+  "quest_actions": 0,
+  "quest2_accepted": false,
+  "offline_epoch": 199,
+  "closed_attempt": 196,
+  "closed_zones": 2,
+  "root_owned_close_verified": true,
+  "no_unresolved_economic_result": true,
+  "limitations": [
+    "Original T605 remains failed; no017 browser/render/movement or task2 action/recovery acceptance.",
+    "No SQL or permanent pet identity proof; raw records preserved, only packet96..99 differ."
+  ]
+}
