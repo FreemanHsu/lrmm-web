@@ -1,0 +1,16 @@
+{
+  "status": "cleaned_after_finite_module_acceptance",
+  "task": "T690",
+  "original": "39f62957293f441c4f30776838534f4a41d0a22c",
+  "integrated": "8b98144c659cdd9cf9a6a26d79b22a0d482bc9a4",
+  "binary_patch_equivalent": true,
+  "stopped": true,
+  "uncommitted": false,
+  "private_artifacts_archived": 0,
+  "bundle_sha256": "b3e658c011a7bf8905e18ce14fc345cc628c122f552f99a19262061794fa4a24",
+  "bundle_required_parent": "b5ece4b9ffdb9b7972349be571581815e4f842c0",
+  "branch": "codex/t690-ordinary-purchase-family",
+  "worktree": "/Users/jun/.codex/worktrees/t690/lrmm-web",
+  "validation": "a51bc21 provider7/candidate7/session8/ShopUI48 + current full22 configuration SELECT; no new MP live claim",
+  "removed": true
+}

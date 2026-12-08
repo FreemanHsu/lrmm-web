@@ -35,7 +35,7 @@ slot2 **1707120702** / type0 / serial7716523971272904706；057/[133,100]，Lv15�
 
 T690增量root provider7/候选7/购买session8与ShopUI48组通过；这些不冒称纳入先前5608全默认。
 
-本批T684、T682/T683/T686/T687已停工、精确binary补丁等价集成、归档必要var及核增量bundle后，任务树/临时分支/附件均清理。证据t684-milestone-cleanup、t688-milestone-cleanup。T683全部6私有文件在var/milestone-archives/t683/delivery；T684两文件同目录；各有accepted-task-branch.bundle。main/主集成保留。T690树已交付停工、根审接入，待本次有限里程碑清理；无独有var。
+本批T684、T682/T683/T686/T687已停工、精确binary补丁等价集成、归档必要var及核增量bundle后，任务树/临时分支/附件均清理。证据t684-milestone-cleanup、t688-milestone-cleanup。T683全部6私有文件在var/milestone-archives/t683/delivery；T684两文件同目录；各有accepted-task-branch.bundle。main/主集成保留。T690树也已按相同检查清理，精确补丁等价与bundle见t690-milestone-cleanup；无独有var。本批共清理六个已集成任务树。
 
 ## 两条队列与下一实际交付
 
@@ -51,4 +51,6 @@ T673自然伙伴driver已离线通过但排队，不能沿旧HP0前像直接运�
 
 ## 当前分派
 
-root负责公共接线、实服安排与主验。T682/683/684/686/687/689均完成有限交付并停工；前五树已清。T690原39f6295→8b98144已集成并root核当前full22，接入后的修改仍由root持有；当前无获授权的子agent实服执行者。新子任务须共同提交/明确文件归属、仅有限交付；每里程碑继续安全清理，不等总项目结束。
+root负责公共接线、实服安排与主验。T682/683/684/686/687/689均完成有限交付并停工；六个交付树已清。T690原39f6295→8b98144已集成并root核当前full22，接入后的修改仍由root持有；当前无获授权的子agent实服执行者。新子任务须共同提交/明确文件归属、仅有限交付；每里程碑继续安全清理，不等总项目结束。
+
+T691 root正在准备并审查共享会话观察器与3705买2用1/一次恢复闭环；仍无实服会话。T692独立树codex/t692-skill-family基线a51bc21，只读原资料并交付纯技能族分类模块，禁止实服；T693只读审查T691脚本，不修改共享文件。
