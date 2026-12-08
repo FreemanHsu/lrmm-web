@@ -56,6 +56,16 @@ def techniques(s):
     return deepcopy(v)
 
 
+def technique_entry(s,events):
+    values=techniques(s)
+    count=s.get('packet_counts',{}).get('zone:receive:68',0)
+    # trace() counts every packet but deliberately omits generic protocol44 SSE.
+    require(type(count) is int and count>=1 and any(e.get('epoch')==s['epoch']
+        and e.get('type')=='synthesis_techniques' and e.get('complete') is True
+        and e.get('values')==values for e in events),'Actual44 receive count and current full array SSE required')
+    return dict(receive_count=count,values=values)
+
+
 def historical():
     require(sha(ROOT/REPORT)==PINS[REPORT], 'Frozen T649 report changed')
     r,p=read(ROOT/REPORT),read(ROOT/PROOF)
@@ -199,11 +209,11 @@ def preflight(a):
     source=hashes();current=head();reference=historical()
     require(re.fullmatch('[0-9a-f]{40}',a.source_commit or '') and a.source_commit==current==a.loaded_gateway_commit
         and digest(source)==a.source_digest,'Frozen loaded source differs')
-    require(a.before_epoch==270 and type(a.gateway_pid) is int and a.gateway_pid>1 and a.exclusive_root_lease,'Fresh270/PID/root lease required')
+    require(type(a.before_epoch) is int and a.before_epoch>=270 and type(a.gateway_pid) is int and a.gateway_pid>1 and a.exclusive_root_lease,'Fresh root-attested epoch/PID/lease required')
     for name in ('offline_state','root_lease'):require(sha(Path(getattr(a,name)).resolve())==getattr(a,name+'_sha256'),'Frozen root input differs')
-    offline(read(Path(a.offline_state).resolve()),270);lease=read(Path(a.root_lease).resolve())
+    offline(read(Path(a.offline_state).resolve()),a.before_epoch);lease=read(Path(a.root_lease).resolve())
     expected=dict(owner='root',status='active',character='1707120702',slot=2,source_commit=current,
-        loaded_gateway_commit=current,gateway_pid=a.gateway_pid,before_offline_epoch=270,
+        loaded_gateway_commit=current,gateway_pid=a.gateway_pid,before_offline_epoch=a.before_epoch,
         offline_state_sha256=a.offline_state_sha256,account_ref='configured test account (not emitted)',baseline_report_sha256=PINS[REPORT])
     require(all(lease.get(k)==v for k,v in expected.items()) and 'T660' in lease.get('purpose','')
         and isinstance(lease.get('expected_end'),str) and bool(lease['expected_end']),'Exact active root lease required')
@@ -268,9 +278,7 @@ class Run(old.Run):
         if initial:require(s['world']['map']=='057' and m['cell']==[130,97],'Saved057 baseline')
         self.page.wait_for_function('id=>(window.t609LastSeen||0)>=id',arg=s['last_event_id'],timeout=3000);self.collect()
         evidence=q.entry_events(s,self.report['events']);evidence['synthesis_techniques']=v
-        rows=[e for e in self.report['events'] if e.get('epoch')==s['epoch']]
-        require(any(e['type']=='synthesis_techniques' and e.get('complete') is True and e.get('values')==v for e in rows)
-            and any(e['type']=='protocol' and e.get('opcode')==68 and e.get('direction')=='receive' for e in rows),'Actual44 protocol and full array SSE required')
+        evidence['actual44']=technique_entry(s,self.report['events'])
         self.report.setdefault('entries',[]).append(evidence);self.reference={k:deepcopy(s['world'][k]) for k in FIELDS}
         self.entry_pending=False;self.inspect(s);self.snapshot('entry_'+str(s['epoch']),s);self.view(s);self.shot('entry-'+str(s['epoch']))
     def pace(self,goal,gate=None):

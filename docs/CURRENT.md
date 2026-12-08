@@ -6,11 +6,11 @@
 
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测试服虚拟资产已获长期使用授权，无须逐笔询问；无现实付费、删除/重置存档、DB/规则/概率/GM修改、无关玩家或公共暴露授权。agent仅离线且按文件归属工作。
 
-当前无网关、游戏会话或SQL控制台。最后实际游戏为T649：269恢复后正常offline270/retry1/closed269，login/manager/zone三连接complete。网关16351已停、自有隧道释放；末次现场五端口18800/34005/33286/33167/33168无监听。T650三次SQL均已正常退出，所有lease released。下次启动须现场核fresh270/retry0/last_closeNone，不能把旧PID/坐标当运行事实。
+当前无网关、游戏会话或SQL控制台。T660 actual01冻结b7ef724，真实271入图已收到完整44十项均0；driver错误要求不存在的generic protocol44 SSE而在首移动前失败。仅login/select/logout，无移动/战斗/资产变化。root独核365源、22新原包及完整资产，正常offline272/retry0/closed271，三连接complete；自有gateway32096已停止，lease01 released。失败报告保留evidence/t660-core-actual01及root-verification-01。下次启动必须现场核fresh272/retry0/last_closeNone及端口，不沿用旧PID。
 
 ## 最后实际角色与资产
 
-专用slot2 **1707120702** / type0 / serial7716523971272904706；T649新66为057/[130,97]。Lv14，HP56/56，GP1717867，free44/SP9，skill1lv1 allocated4，任务1=2/任务2=2，无装备。槽0/1角色未操作。主人XP不在66，不声称已验其保存。
+专用slot2 **1707120702** / type0 / serial7716523971272904706；T660 actual01新66为057/[130,97]。Lv14，HP56/56，GP1717867，free44/SP9，skill1lv1 allocated4，任务1=2/任务2=2，无装备。槽0/1角色未操作。主人XP不在66，不声称已验其保存。
 
 12占用背包槽：0=8326×1 duration10800；1=8593×99；2=8115×9；3=5905×1、4=5904×1；5/6=5906/5907各1；7/8=5908各1；9/10=5909各1；11=5910×1；12空。3/4交换已实际保存，不能照旧布局复位。357已被任务2提交消耗。
 
@@ -38,7 +38,7 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测�
 - **T661已验收停工**：024132f→1d3250c；root实际Chrome发现兄弟面板未锁，536c0c4修复，5场景/7图/107源根核通过，正常关闭Chrome/静态服务。全部默认JS+缓存段通过。明确synthetic，无实服A0/资产结论。必要证据已归档，补丁等价/bundle验证后树/分支/附件已清，evidence/synthesis-execution-browser-cleanup.json。
 
 
-root独占实服/API/SQL/Chrome/进程/共享缓存；当前全部无连接，offline270及资产仍如上。下一真实网关必须现场核fresh270/retry0/last_closeNone。
+root独占实服/API/SQL/Chrome/进程/共享缓存；当前全部无连接，offline272及资产如上。T662短期只读审查driver，禁止联网或修改文件。
 
 ## 回归与后续
 
@@ -48,4 +48,4 @@ root独占实服/API/SQL/Chrome/进程/共享缓存；当前全部无连接，of
 
 下一步：审T660 → 正常UI沿已有地图实际移动到023层1、召唤/自然核心获取并恢复 → 用实际异性核心与现存208组成有效C2 → 真实A0成功/失败、异常恢复与必要保存。配方208+21→269门槛0，只有当前完整44/有效C2/完整双源才能执行。材料/其他711配方/全部功能矩阵范围继续保留，不把单闭环当完整客户端。
 
-T660 root14专项1.119s通过；下一实际运行冻结当前HEAD，由root持有1707120702唯一操作权，限已声明路线/满血slot1召唤/30攻击/300移动/900秒。运行期间具体PID、fresh状态、lease与结束情况写var/t660-root-lease-01.json、var/t660-offline-state-01.json及var/t660-core-actual01/report.json；开始前无网关、五端口无监听，角色仍历史offline270。若续接时报告存在，必须先查实际进程/报告，不能凭此旧段落重复登录。
+T660 actual01暴露验证脚本假设错误：生产仅对选定opcode发generic protocol事件，44实际计数及synthesis_techniques事件齐全。修正为当前epoch完整数组事件+实际44接收计数；保留原包根审，不修改生产trace。fresh epoch由当次离线快照和root lease精确共同绑定，允许正常结束后的272。下一actual02沿相同已声明范围，不重做已验离线浏览器。

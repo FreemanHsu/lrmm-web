@@ -10,7 +10,7 @@
 
 主人XP/baseXP/nextXP不在原66；恢复报告明确列出这些不可由入图核验的字段，不填造值或称主人经验保存已验。原口袋全120B与实际宠物成长投影持续核对；active67预算保留T616/T618已证转换差异。
 
-入口 `python3 tests/browser/test_synthesis_core_live.py --help`、`--print-source-digest` 完全离线；`--preflight-only` 验证源码、离线输入和rootlease，不打开浏览器。真实执行额外要求 `--execute-synthesis-core-live --exclusive-root-lease --source-commit <HEAD> --loaded-gateway-commit <HEAD> --source-digest <digest> --gateway-pid <PID> --before-epoch 270 --offline-state <file> --offline-state-sha256 <sha> --root-lease <file> --root-lease-sha256 <sha> --output var/t660-<fresh>`。可缩小 `--max-kills` / `--max-seconds`，不可扩大。lease字段沿T641，purpose含T660，baseline_report_sha256为T649 report SHA；必须独立现场fresh270/retry0/last_closeNone，不把历史offline直接当新网关。
+入口 `python3 tests/browser/test_synthesis_core_live.py --help`、`--print-source-digest` 完全离线；`--preflight-only` 验证源码、离线输入和rootlease，不打开浏览器。真实执行额外要求 `--execute-synthesis-core-live --exclusive-root-lease --source-commit <HEAD> --loaded-gateway-commit <HEAD> --source-digest <digest> --gateway-pid <PID> --before-epoch <fresh epoch> --offline-state <file> --offline-state-sha256 <sha> --root-lease <file> --root-lease-sha256 <sha> --output var/t660-<fresh>`。可缩小 `--max-kills` / `--max-seconds`，不可扩大。lease字段沿T641，purpose含T660，baseline_report_sha256为T649 report SHA；必须独立现场fresh epoch/retry0/last_closeNone，不把历史offline直接当新网关。
 
 root归档：report.json、全部截图、真实非认证transition-packets原包（各entry的66/67/68/43/44、战斗/B6/B8/BE/70、核心67/87；75/76另保留实际wire_update SSE，当前raw捕获名单不含这两项，不伪称原字节已归档）、网关日志与源/静态hash、独立offline/lease、必要选定SQL保存校验。driver不读配置、凭据、SQL、进程或共享cache，不产生原包。源和实际SSE/请求/全快照完整保存；raw重放和SQL验证保持false，等待root独立核对。
 
@@ -19,3 +19,6 @@ root归档：report.json、全部截图、真实非认证transition-packets原�
 离线验证：`PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests/unit -p test_synthesis_core_live_driver.py -v`，14项通过（1.082秒）。覆盖四门真实metadata路径、错epoch/目标换代、完整44、核心67/本人87/收据缺证、同sex核心保留、晚到伤害结算/竞争者/旧掉落拒绝、预算、不重发、关闭归属、完整资产与原66不暴露主人XP，以及help/digest不启动浏览器。未运行任何真实网络、SQL或Chrome。没有子树var产物需迁移。
 
 root a628608→3d72649，14专项1.119s通过。主库T661合成未决兄弟面板锁已修，默认全部JS和离线Chrome5场景通过；本driver调用的正常导航/召唤/战斗/核心接口未变。实服依然待执行。
+
+## Root actual01（失败，保留）
+冻结b7ef724，271真实入图44=10×0，22新原包、365源与完整资产根核。driver要求generic protocol44事件而生产仅选择部分opcode发generic事件，入图后首移动前失败；未移动、战斗或改资产。正常offline272/closed271/retry0，三连接complete，gateway32096停、lease01 released。改用实际zone:receive:68计数+同epoch完整数组SSE，仍独核原包；fresh epoch改为当前快照/lease精确绑定。actual02另建输出，actual01不改判。

@@ -66,6 +66,18 @@ class DriverTests(unittest.TestCase):
         for value in (None,[],[0]*9,[0]*9+[True],[0]*9+[65536]):
             s['world']['synthesis_techniques']=value
             with self.assertRaises(AssertionError):d.techniques(s)
+    def test_actual44_count_and_current_array_without_generic_protocol(self):
+        s=state();s['packet_counts']['zone:receive:68']=1
+        e=dict(type='synthesis_techniques',epoch=s['epoch'],complete=True,values=[0]*10)
+        self.assertEqual(d.technique_entry(s,[e])['receive_count'],1)
+        for change in ('count','missing','epoch','values','incomplete'):
+            a=deepcopy(s);rows=[deepcopy(e)]
+            if change=='count':a['packet_counts']['zone:receive:68']=0
+            if change=='missing':rows=[]
+            if change=='epoch':rows[0]['epoch']-=1
+            if change=='values':rows[0]['values'][0]=1
+            if change=='incomplete':rows[0]['complete']=False
+            with self.subTest(change=change),self.assertRaises(AssertionError):d.technique_entry(a,rows)
     def test_target_wrong_epoch_generation_resource_rejected(self):
         s=active(state());binding=d.target(s,'4:2');plan=dict(enemy=binding)
         b=d.expected_post(d.ATTACK,s,s['epoch'],{},plan)
