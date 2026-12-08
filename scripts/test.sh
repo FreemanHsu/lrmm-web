@@ -48,6 +48,8 @@ node tests/js/test_minimap_ui.js
 node tests/js/test_chat_ui.js
 node tests/js/test_selfheal_ui.js
 node tests/js/test_selfheal_presentation.js
+node tests/js/test_pet_heal_presentation.js
+node tests/js/test_pet_heal_sprite.js
 node tests/js/test_npc_ui.js
 node tests/js/test_storage_ui.js
 node tests/js/test_storage_gold_ui.js

@@ -39,3 +39,11 @@
 本单没有正常页面或新实服验证；root 后续可复用 T716 实际快照/三证进行正常 Chrome 离线回放，不必为了研究重发经济操作。Windows 原版逐帧/音频对照、实际收包与 native99 触发时差、动态 speed、目标死亡时原光效是否立即消失及其它资源 INA 声音仍是欠项。组件不声称这些已完成。
 
 只改约定四文件；新 web 文件受现有 ignore 规则影响时仅对该文件 `git add -f`，不改 .gitignore。无 var 目录、构建产物或独有未归档材料；必要实现与可复现专项都已进入提交。交付后停止，由 root 验收集成，再按每里程碑规则核补丁等价和无未保存成果后清理分支/工作树。
+
+## root接线与正常页验证
+
+原d823a92→0ce5795已集成。root绑定当前world.pets+sim actor对象/代际/资源，首批2035/2034八方向action2步数与50ms均核；角色pose按目标格方向、宠物pose显式frame且死亡优先，目标光效在真实pet绘制早退前绘制，按原Y排序；phase/快照/pagehide清理，移动分别取消姿态。正常Chrome03用T716实际state/receipt加显式合成时钟/移动，18项通过；原0095实际decoded/playing，未人耳/Windows测量；root目视截图。
+
+01回放pending夹具错误继承已确认HP/MP，触发正常只读恢复而非视觉；修正三证false。02未区分角色es017既有效果的Canvas读取，移动像素检查误计；改只捕获drawTarget的读取。03通过，产品没有为两次夹具失败放宽任何确认或像素规则。报告01–03保留。
+
+root另外target sprite有限检查通过，原selfheal16组/新13组通过。全默认JS前后段回归曾因旧VM局部提取fixture缺新增petHeal/Target变量、actorDraw按单行截取而失败；仅更新fixture依赖和完整函数边界，原断言保留。未为低风险视觉重复Python经济或实服施法。

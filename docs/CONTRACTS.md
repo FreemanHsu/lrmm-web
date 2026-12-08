@@ -658,3 +658,9 @@ root QuickbarIntegration负责来源与公共选择接口，SelfEvasionUI.select
 PetHeal三证分离：仅主人MP绝对值恰好前像−70、当前指定generation宠物HP BD/BC、匹配caster3/slot/owner/skill6的99(1)。共享RX水位及epoch/client/world/zone/owner_context/entry代际，目标移除/替换/死亡先失效，67/新快照不倒填ACK。与原技能共享一pending/ID/冷却/业务锁；unknown/部分结果只权威恢复不重发。UI不公开私有owner_context；绑定epoch/stream/world/map/player.entity_id和目标slot/generation/resource，不能用world.entity_generation代替入图token。原自疗仍独立受原既有规则保护。
 
 T716实际固定6lv5→自有slot1/2035满HP样本，BD01HP、BD03MP−70、99(1)三证；正常界面与完成后恢复不重放已观察。该真实证据不开放其它等级/目标，也不替代未知拒绝、未决恢复或原目标特效。原脚本对九条计时时效严格相等导致failed保留，时效需按原不同type/时间基准解释；不在产品中预测删除或自行改余时。
+
+## T720 目标治愈表现接线契约
+
+PetHealPresentation继承SelfHealPresentation共用已验RGB565/tick/audio，仅提取_startVisual，不放宽旧self_heal.observe。新observe(op,context,binding)只当前confirmed pet_heal6lv5/三证/raw1/非prior；binding为root从当前world.pets+唯一sim actor取得{slot,generation,resource,actor,ownerCell,targetCell,targetDirection,targetSteps}。actor有serverSlot/generation，无resource字段。首批仅2035=21步、2034=13步；其余不声称原目标动作已支持。
+
+casterPose/cancelPose与targetPose(actor,generation,resource)/cancelTargetPose独立；drawTarget仅同对象代际脚点后绘制；retainTarget(binding/null)校验slot+1/代际/资源/对象引用，坐标变化不删除跟随效果。reset沿共享context；snapshot只reset，不播历史。角色750ms action3按原九格方向，宠物action2每步50ms、原方向，光效2050ms回首帧/2075ms删除及原声95均复用。根接线保证真实pet提前return前画后效，目标死亡不盖死亡动作；不伪造combat或网络事件。

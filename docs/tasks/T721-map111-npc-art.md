@@ -49,3 +49,9 @@ PY=/Users/jun/Repos/lrmm-web/.venv/bin/python
 清理前整体归档 `var/t721-assets/`：历史29普通baseline（32文件）、默认31 output（34文件）、原始提取证据、source-reference报告、离线contact sheet和三个通过日志，逐bytes/SHA见 `delivery-manifest.json`。目录外只有空的测试临时父目录，无其它独有var文件；原件不入Git，生成资产不入Git。root集成后独占重建正常缓存/manifest并验证正常页面。
 
 提交后停止写入。root先验收、核补丁等价/成果集成并归档全部独有var，再按里程碑安全清理本任务工作树和临时分支；保留main/主集成/活跃任务，不自行删除或推送。
+
+## root接线与正常页验证
+
+原77564b0→0ffc7eb已集成。root7原资产专项/8映射通过；首轮仅指定临时父目录尚不存在，0测试启动，建目录后0.954s通过，不是产品回归。正常缓存重建31普通NPC（加2marked），旧29和其余资源未改；manifest154→156，仅三个NPC索引/验证文件改变，新增89/271 PNG，全部hash复核。
+
+正常Chrome t721-map111-browser-01复放T716 before_cast真实实体位置，真实鼠标拖镜头观察沃普/仓库管理员；原名、图集、真实canvas/Y排序和实体位置不变共3检查通过，root目视两截图。静态139GET、0API，未新实服/Windows验收。

@@ -1,12 +1,14 @@
 'use strict';
 // Real pet/pos/sprite and actorDraw methods; synthetic assets, no DOM or network.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const context={window:{},performance:{now:()=>1000},GAMEPLAY_ASSETS:{},WorldNavigation:{gridToWorld:(x,y)=>({x:x*48,y:y*24})},fetch(){throw Error('HTTP forbidden')},EventSource:class{constructor(){throw Error('SSE forbidden')}}};
+const context={window:{},petHeal:null,performance:{now:()=>1000},GAMEPLAY_ASSETS:{},WorldNavigation:{gridToWorld:(x,y)=>({x:x*48,y:y*24})},fetch(){throw Error('HTTP forbidden')},EventSource:class{constructor(){throw Error('SSE forbidden')}}};
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(__dirname+'/../../web/gameplay-ui.js','utf8'),context,{filename:'gameplay-ui.js'});
 // Exercise the production fallback contract without booting world-player or a browser.
 const playerSource=fs.readFileSync(__dirname+'/../../web/world-player.js','utf8');
-const actorDraw=playerSource.split('\n').find(line=>line.startsWith('function actorDraw('));
+const start=playerSource.indexOf('function actorDraw('),end=playerSource.indexOf('\nfunction anchor(',start);
+assert.ok(start>=0&&end>start);
+const actorDraw=playerSource.slice(start,end);
 assert.ok(actorDraw,'production actorDraw harness anchor');
 vm.runInContext(actorDraw,context,{filename:'world-player.actorDraw.js'});
 function setup(slots){

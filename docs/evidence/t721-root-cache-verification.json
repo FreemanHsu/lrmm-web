@@ -1,0 +1,19 @@
+{
+  "before_files": 154,
+  "after_files": 156,
+  "changed_existing": [
+    "npc-assets-validation.json",
+    "npc-assets.js",
+    "npc-assets.json"
+  ],
+  "new_files": [
+    "npc/89.png",
+    "npc/271.png"
+  ],
+  "all_other_files_unchanged": true,
+  "root_source_tests": "7 passed/0.954s; first attempt missing temp parent ran0, fixed environment only",
+  "manifest_sha256": "2583fce9cbc80ef6fab3fd26641234fe192573e0102cb07de3cf006f31b139ab",
+  "limits": [
+    "Generated cache and original resource checks; not fresh live or Windows evidence"
+  ]
+}

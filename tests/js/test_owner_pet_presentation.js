@@ -1,7 +1,7 @@
 'use strict';
 // Production handlers + real Navigation, synthetic authority, no browser/server.
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const context={window:{},performance:{now:()=>1000},structuredClone,document:{getElementById:()=>({checked:true})}};
+const context={window:{},petHeal:null,petHealTarget:null,performance:{now:()=>1000},structuredClone,document:{getElementById:()=>({checked:true})}};
 vm.createContext(context);
 for(const file of ['navigation.js','gameplay-ui.js'])vm.runInContext(fs.readFileSync(__dirname+'/../../web/'+file,'utf8'),context);
 const source=fs.readFileSync(__dirname+'/../../web/world-player.js','utf8');

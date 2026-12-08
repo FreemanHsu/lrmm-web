@@ -317,19 +317,20 @@ class GameplayUI {
   if(kind===5)return `npc:${resource}`;
   return [0,1,2,4].includes(kind)?String(resource):null;
  }
- sprite(resource,a,status,key,kind=4){
+ sprite(resource,a,status,key,kind=4,pose=null){
   const resourceKey=this.actorResourceKey(resource,kind),marked=kind===5&&this.markedNpcAssets?.[resourceKey],pack=marked||(resourceKey&&(this.actorAssets||GAMEPLAY_ASSETS)[resourceKey]),im=resourceKey&&this.images[resourceKey];if(!pack||(!marked&&(!im?.complete||!im.naturalWidth)))return false;
-  let action=status===1?5:performance.now()-(this.attacks.get(key)||-1e6)<450?2:a?.action||0;
-  const clip=pack.clips[`${action}:${a?.direction||0}`]||pack.clips['0:0'];if(!clip?.steps.length)return false;
-  let t=(Number.isFinite(a?.elapsed)?a.elapsed:performance.now())%clip.duration,frame=clip.steps.at(-1);for(const f of clip.steps){if(t<f.ms){frame=f;break}t-=f.ms}
+  const override=status!==1&&pose?.action===2&&Number.isInteger(pose.direction)&&pose.direction>=0&&pose.direction<8&&Number.isInteger(pose.step)&&pose.step>=0&&pack.clips[`2:${pose.direction}`]?.steps[pose.step]?pose:null;
+  let action=status===1?5:override?2:performance.now()-(this.attacks.get(key)||-1e6)<450?2:a?.action||0;
+  const clip=pack.clips[`${action}:${override?.direction??a?.direction??0}`]||pack.clips['0:0'];if(!clip?.steps.length)return false;
+  let t=(Number.isFinite(a?.elapsed)?a.elapsed:performance.now())%clip.duration,frame=clip.steps.at(-1);for(const f of clip.steps){if(t<f.ms){frame=f;break}t-=f.ms}if(override)frame=clip.steps[override.step];
   if(marked)return window.NpcMarkedRenderer?.draw(this.ctx,pack,frame.texture,a.pos,this.v.camera)===true;
   const f=pack.textures[frame.texture],p=a.pos,c=this.v.camera;this.ctx.drawImage(im,f.sx,f.sy,f.w,f.h,Math.round(p.x+f.dx-c.x),Math.round(p.y+f.dy-c.y),f.w,f.h);return true;
  }
- pet(a,index){
+ pet(a,index,pose=null){
   if(!this.world)return null;
   // A handled live actor must not fall through to actorDraw's generic pet.
   if(!a||this.petActor(a.serverSlot)!==a)return true;
-  const active=a.serverSlot-1,p=this.world.pets[`0:${active}`];return this.sprite(p.resource,a,p.status,`${active}:${this.world.player.entity_id}`);
+  const active=a.serverSlot-1,p=this.world.pets[`0:${active}`];return this.sprite(p.resource,a,p.status,`${active}:${this.world.player.entity_id}`,4,pose);
  }
  drawEntity(e){
   const ctx=this.ctx,c=this.v.camera,p=this.pos(e.key);if(!p)return;const x=p.x-c.x,y=p.y-c.y;
