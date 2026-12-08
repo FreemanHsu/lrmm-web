@@ -1,0 +1,21 @@
+{
+  "status": "removed_accepted_synthesis_browser_checkout",
+  "scope": "Offline actual Chrome, synthetic synthesis UI only; real A0 remains unverified.",
+  "tasks": [
+    {
+      "task": "t661",
+      "tree": "/Users/jun/.codex/worktrees/t661/lrmm-web",
+      "branch": "codex/t661-synthesis-browser",
+      "head": "024132f6b7d1eff40c6918a301fe14120af064f0",
+      "original": "024132f",
+      "integrated": "1d3250c",
+      "binary_patch_sha256": "439573b614ae5a66755bc6ce2c88541b674adcfed8b0246b40ddf5fca065caf8",
+      "artifacts": {},
+      "worktree_removed": true,
+      "branch_removed": true,
+      "bundle": "var/milestone-archives/t661/accepted-task-branch.bundle",
+      "bundle_sha256": "f8c0efdd665234f281e69fa5f7f46ad24d90e720ac51598cb57e572c7b4d9449",
+      "bundle_verified": true
+    }
+  ]
+}
