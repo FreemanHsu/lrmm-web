@@ -33,6 +33,16 @@ class SkillCaptureTests(unittest.TestCase):
         self.assertEqual(skill_capture(bytes.fromhex('4701')), {'data':'4701','redactions':[]})
         self.assertEqual(skill_capture(bytes.fromhex('460600')), {'data':'460600','redactions':[]})
 
+    def test_fixed_fireball_damage_requires_trusted_level_and_success(self):
+        import struct
+        body=struct.pack('<BHBHH',0x99,(3<<13)|(4<<10)|23,1,8,4321)
+        self.assertEqual(skill_capture(body,fireball_level=5),dict(data=body.hex(),redactions=[]))
+        for level in (None,True,5.0,4,6,'5'):
+            self.assertEqual(bytes.fromhex(skill_capture(body,fireball_level=level)['data'])[6:],b'\0\0')
+        for caster,target,skill,result in [(3,4,8,r) for r in (0,2,3,4,5,6,7,8,9,14,255)]+[(0,4,8,1),(3,3,8,1),(3,4,6,1)]:
+            packet=struct.pack('<BHBHH',0x99,(caster<<13)|(target<<10)|23,result,skill,0xbeef)
+            self.assertEqual(bytes.fromhex(skill_capture(packet,fireball_level=5)['data'])[6:],b'\0\0')
+
     def test_private_unknown_malformed_never_recorded(self):
         for body in (b'', b'\x98private', b'\x49opaque', b'\x99bad', b'\x4a\x02',
                      b'\x47\x00\x01', b'\x46', b'\x45', None):

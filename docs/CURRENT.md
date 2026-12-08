@@ -62,4 +62,4 @@ T721实际历史111可见资源89/271分别接np069/np065；root7资产/8映射�
 
 全部默认JS与缓存地图按02通过前段、04通过后段完成，无跳过；旧VM fixture的新增变量/函数边界已修且保留原断言，详t720-root-regression。未为本次低风险显示重复实服经济或完整Python检查，完整默认仍以cf75321历史记录为准。
 
-当前活跃：T723 /Users/jun/.codex/worktrees/t723/lrmm-web 与 T725 /Users/jun/.codex/worktrees/t725/lrmm-web，共同2d0e7a4，分别纯协议/意图和正常UI；root唯一配置查询权。T726仅查固定skill8/lv5与property8一条join、20数字，禁止修改和存档查询；五服务端口核空，无其它配置查询进程。查询结束立即释放控制台。
+当前活跃：T723 /Users/jun/.codex/worktrees/t723/lrmm-web 与 T725 /Users/jun/.codex/worktrees/t725/lrmm-web，共同2d0e7a4，分别纯协议/意图和正常UI；root唯一配置查询权。T726仅查固定skill8/lv5与property8一条join、20数字，禁止修改和存档查询；五服务端口核空，无其它配置查询进程。T726已成功查询20数字全部匹配并正常退出，lease released；可信provider已备，尚未实际施放。
