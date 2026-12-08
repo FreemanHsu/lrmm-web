@@ -49,3 +49,9 @@ git diff --check
 **独有var/临时材料：无。**全部新增复现材料在上述版本化JS专项中；真实资源继续复用已归档 `var/milestone-archives/t733/t738/var/t738-assets/pack` 三文件。没有本任务worktree-only素材需额外归档。
 
 边界：root尚需接入renderer、event/snapshot gate、真实type0/avatar与419 clip检查、目标动作取消/清理调用及有限浏览器验收；本任务不宣称已经接线可玩。原Windows逐帧/实际tick相位/显示格式RGB555/音频听测、mh537 slot10/0010动作音轨和其它怪物完整动作声音仍未验；不扩展原规则或再次做经济实服核验。提交后停止，待root验收集成与里程碑安全清理，不自行清树或推送。
+
+## root接线与有限浏览器验收
+
+72ab5f8→23060a3主审集成后，root接正常world-player双pass与动作、声音偏好、snapshot/phase/pagehide清理；gameplay.drawEntity显式传pose，只有当前419且8方向action2每个13×50ms才启目标pose。原upsertRemote每次真实状态更新会换player引用，现同kind/resource/entry_generation保留原player对象并同步新模拟字段，仍用原运动重算；新代替换对象。静止entity方向显式来自当前原记录，防默认0覆盖真实方向。观察-only不动运动继续沿T740。
+
+首轮Chrome脚本从300ms跳到400ms却期待375ms已被目标阶段观察并清理，违反已确认有限相位约定；原failure保留。脚本加真实375ms视觉阶段后02通过，未改产品清理规则。双特效200ms/主效400ms正常canvas截图已root目检；原资源11帧/89347像素18组根验，normal-page检查双pass顺序、同代引用/唯一声音、新代清理、snapshot不重播。01/02报告含源码工作树指纹；不是新的实服施放、Windows动态相位或音频听测。root将构建开放exact web/fireball并加入build_preview/cache manifest，继续禁止任意输出路径。

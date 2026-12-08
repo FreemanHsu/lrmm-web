@@ -332,13 +332,13 @@ class GameplayUI {
   if(!a||this.petActor(a.serverSlot)!==a)return true;
   const active=a.serverSlot-1,p=this.world.pets[`0:${active}`];return this.sprite(p.resource,a,p.status,`${active}:${this.world.player.entity_id}`,4,pose);
  }
- drawEntity(e){
+ drawEntity(e,pose=null){
   const ctx=this.ctx,c=this.v.camera,p=this.pos(e.key);if(!p)return;const x=p.x-c.x,y=p.y-c.y;
   const resourceKey=this.actorResourceKey(e.resource,e.kind),marked=e.kind===5&&this.markedNpcAssets?.[resourceKey];
   if(!marked&&(x< -180||x>1460||y< -180||y>1000))return;
   const a=this.v.remoteActors.get(e.key)?.player||{pos:p,direction:e.direction};
   if(this.selected===e.key){ctx.strokeStyle='#ffe191';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,32,12,0,0,Math.PI*2);ctx.stroke()}
-  if(!this.sprite(e.resource,a,e.status,e.key,e.kind)){ctx.fillStyle=e.kind===5?'#71c1df':'#df9875';ctx.beginPath();ctx.arc(x,y-12,12,0,Math.PI*2);ctx.fill()}
+  if(!this.sprite(e.resource,a,e.status,e.key,e.kind,pose)){ctx.fillStyle=e.kind===5?'#71c1df':'#df9875';ctx.beginPath();ctx.arc(x,y-12,12,0,Math.PI*2);ctx.fill()}
   ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='#162827';ctx.lineWidth=3;
   const label=(e.kind===5?(marked?.name||(this.actorAssets||GAMEPLAY_ASSETS)[resourceKey]?.name||'NPC #'+e.id):this.name(e.resource))+(marked||resourceKey&&(this.actorAssets||GAMEPLAY_ASSETS)[resourceKey]?'':' · 临时标记');ctx.strokeText(label,x,y+20);ctx.fillText(label,x,y+20);
   if(e.kind===4){ctx.fillStyle='#172628';ctx.fillRect(x-28,y+25,56,5);ctx.fillStyle=e.status===1?'#777':'#e9957d';ctx.fillRect(x-28,y+25,56*Math.max(0,Math.min(1,e.hp/Math.max(1,e.max_hp))),5)}ctx.textAlign='start';

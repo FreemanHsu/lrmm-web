@@ -678,3 +678,13 @@ T724原生产parser补充：怪物6A/6B静止entry仅cell，无target/deadline�
 T728火球写屏障补充：目标received_ms为本地浮点接收时间，仅诊断，不参与严格JSON资产/目标前像比较。删除该单个元字段后仍比较所有权威目标字段、entry_generation、HP/status/cell/target/deadline及现有完整角色资产；禁止放宽全局strict_equal、把浮点位置/HP视为合法或用新entry补旧ACK。实服整数时间fixture不足，新增生产float回归。
 
 T732整队移动：worldPreview.planMove(cell,options)为纯意图规划，普通command与有限travel共享每actor native可达核对；主人channel0/宠物channel1、真实稀疏槽/代、variant1省略保留。完整队形无可达候选时不发送；必要缩短仅当前单段并显示未到原点击目标，不隐式无限续走。moveProgress的reached只指本地参考在原计划终点且所需回复已清，不能当服务器精确坐标或切图凭据；新75/76原地停步偏离原计划标stalled，取消/换图/碰撞/队伍变代标invalidated，自动travel停止。原native规则及服务器权威不改。
+
+## T739/T740 昏迷术与怪物不完整状态
+
+固定4lv6能力、90MP/距8/6500ms共享CD/5500ms配置已核；POST /api/skill/monster-stun沿T737精确body，收据kind monster_stun不含damage/value。MP+当前自有99双证；99成功独立启动entity.skill_observations，45 kind4/action1按skill4结束，不按effect猜技能，不由timer清除。新entry/新monster generation/移除失效；complete永false、空列表仅未知。远端9A只脱敏diagnostic，不宣称已支持远端状态。保持单pending/请求ID/业务锁，未决关闭自有zone恢复不重发。
+
+entity事件带完整当前entity/原generation与epoch，web先投影再交UI。同代观察-only不重启运动；同代其它原更新保持真实渲染actor引用同时同步新模拟字段，新代必须替换。skill_observations与received_ms不进入火球/昏迷锁内目标资产前像，权威HP/status/cell/target/resource/generation等守卫保留。快捷激活只预览；每个target skill busy只豁免自身endpoint，不共享其它技能白名单。
+
+## T741 原火球有限表现
+
+当前confirmed8lv5/MP+success/raw1/合法damage事件且非prior才启动；snapshot终态不重播。绑定epoch/stream/world/target key/resource/generation/实际remote actor引用，原WAV94默认关闭须玩家开启。ef020 pass4全场实体前，ef021 pass1目标body后，均原target脚点/方向0无旋转；双timer与隐藏flag/u16截断保留。root每render实际25ms观察阶段清completed，同tick幂等；页面跳帧不会虚构未执行的Windows阶段。仅type0施法动作与419已核13步目标动作，未核声音10/其它目标动作仍欠项。
