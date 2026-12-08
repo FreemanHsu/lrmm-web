@@ -29,6 +29,17 @@ NP005_FILES = {
     'data/sprite/np005.an': '4c4aec91fa64b0372fe4c72f15d12eafcc3b62bf47206d672e1b48ebb584cc37',
 }
 VERIFIED = {
+    # T839: actual057 kind5 resource IDs, independent of entity slots42/31.
+    686: {'sprite': 551, 'menu_type': 51, 'files': {
+        'data/script/N0686.sct': '0cd9345db6abcab4e73043422f9b1353d17d2e2ec7f27c73be9b41bc0538ba6b',
+        'data/sprite/np551.ina': '2207a572e3cfbd6ae31ef009a4716c6573636974dff0da4c5f1fa12398d9a4b5',
+        'data/sprite/np551.an': 'f6cf6a72332d468747c833b0ad1aea4206b284d1e5b884d876ed6089d50af436',
+    }},
+    269: {'sprite': 14, 'menu_type': 51, 'files': {
+        'data/script/N0269.sct': 'c04bc260373ad653f9b010d27147a0e2661d9e9bb617fe575fb20e826883d47d',
+        'data/sprite/np014.ina': '48f66a6805b8fd2169c7d3ce32cb2c18fb5235a1e441dab2805725e5291b3db9',
+        'data/sprite/np014.an': '8090d00f1470ab24b9e07c6aa4b45bd0016dbedb436ba0ce0836c9081d87b0dd',
+    }},
     # T721: actual338/339 map111 resources; independent of entity IDs 4/5.
     89: {'sprite': 69, 'menu_type': 3, 'files': {
         'data/script/N0089.sct': '629a133c7a3c9213efdba93d2c7464a282635a3d97ffcc234a4e0bf0b32d5fa4',

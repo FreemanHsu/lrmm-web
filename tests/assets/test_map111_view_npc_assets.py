@@ -110,7 +110,7 @@ class Map111ViewNpcAssetsTests(unittest.TestCase):
     def test_old_twenty_nine_actors_and_pngs_unchanged_and_new_catalog_exact(self):
         baseline = self.evidence['old_actors']
         self.assertEqual(len(baseline), 29)
-        self.assertEqual(set(self.actors), set(baseline)|{'npc:89','npc:271'} | {'npc:77'})
+        self.assertEqual(set(self.actors), set(baseline)|{'npc:89','npc:271'} | {'npc:77','npc:269','npc:686'})
         for key, previous in baseline.items():
             actor = self.actors[key]
             self.assertEqual(npc.digest(json.dumps(actor,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()), previous['actor_sha256'])
@@ -118,16 +118,22 @@ class Map111ViewNpcAssetsTests(unittest.TestCase):
         self.assertEqual(json.loads((self.out/'npc-assets.json').read_text()), self.actors)
         files = {str(p.relative_to(self.out)):dict(bytes=p.stat().st_size,sha256=npc.digest(p.read_bytes()))
                  for p in self.out.rglob('*') if p.is_file()}
-        self.assertEqual(len(files),35)
-        # Restore only the explicitly added77 catalog entry/source before
-        # comparing every historical output byte; old PNGs stay untouched.
+        self.assertEqual(len(files),37)
+        # Remove only later explicit additions before comparing historical
+        # output bytes; original actor/PNG assertions stay unchanged.
         normalized=dict(files)
-        del normalized['npc/77.png']
-        actors={k:v for k,v in self.actors.items() if k!='npc:77'}
+        additions = (77, 269, 686)
+        for resource in additions:
+            del normalized[f'npc/{resource}.png']
+        actors={k:v for k,v in self.actors.items() if v['resource'] not in additions}
         payload=json.dumps(actors,ensure_ascii=False,separators=(',',':'))
         validation=json.loads((self.out/'npc-assets-validation.json').read_text())
-        validation['resources'].remove(77)
-        del validation['source_sha256']['data/script/N0077.sct']
+        for resource in additions:
+            validation['resources'].remove(resource)
+        remaining_sources = {name for resource in validation['resources']
+                             for name in npc.VERIFIED[resource]['files']}
+        validation['source_sha256'] = {name: sha for name, sha in validation['source_sha256'].items()
+                                       if name == 'MixMaster.exe' or name in remaining_sources}
         #77 shares np044 with90 but introduces that hash earlier in insertion
         #order. Restore the original31-resource order, not any source value.
         ordered=['MixMaster.exe']
