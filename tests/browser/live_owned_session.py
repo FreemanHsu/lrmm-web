@@ -124,6 +124,94 @@ class OwnedSession:
         self.report.setdefault('views', []).append({'step': label, 'text': self.page.evaluate('''() => Object.fromEntries(['minimap-position','minimap-status','shop-purchase-status','inventory-status'].map(id=>[id,document.getElementById(id)?.textContent]))''')})
         self.save()
 
+    def approach(self, resource, fallback_cell, check, *, limit=12):
+        """Bounded T691 approach; check(state, moves) owns assets/epoch/budget.
+
+        A static cell is only a planning hint. Interaction always requires a
+        unique fresh NPC and the full authoritative reported route near it.
+        """
+        require(type(limit) is int and 1 <= limit <= 12, 'Invalid approach bound')
+        for moves in range(limit + 1):
+            s = self.state(); check(s, moves)
+            visible = [n for n in s['world']['entities'].values()
+                       if n.get('kind') == 5 and n.get('resource') == resource]
+            require(len(visible) <= 1, 'Ambiguous current NPC')
+            if visible:
+                target = npc(s, resource)
+                try:
+                    npc(s, resource, near=True)
+                    return s, moves
+                except AssertionError:
+                    pass
+            else:
+                target = {'cell': fallback_cell}
+            require(moves < limit, 'Approach limit reached')
+            pacing = navigation(s, target, pacing=True)
+            if pacing['remaining_ms']:
+                self.page.wait_for_timeout(pacing['remaining_ms'] + 250)
+                s = self.state(); check(s, moves)
+                visible = [n for n in s['world']['entities'].values()
+                           if n.get('kind') == 5 and n.get('resource') == resource]
+                require(len(visible) <= 1, 'Ambiguous current NPC after pacing')
+                target = npc(s, resource) if visible else {'cell': fallback_cell}
+                if visible:
+                    try:
+                        npc(s, resource, near=True)
+                        return s, moves
+                    except AssertionError:
+                        pass
+            plan = navigation(s, target)
+            epoch = s['epoch']
+            expected = dict(epoch=epoch, actors=[dict(slot=0, generation=s['latest'][0]['generation'], target=plan['target'])])
+            reply = self.write('/api/move', expected,
+                               lambda: self.page.evaluate('t => worldPreview.live.move([t])', plan['target']))
+            s = self.wait(lambda s: s['epoch'] != epoch or
+                          s['pending'] is None and s['latest'][0].get('request_id') == reply['request_id'], timeout=8)
+            check(s, moves + 1)
+            require(s['latest'][0]['target'] == plan['target'] and s['latest'][0]['position_valid'], 'Actual motion response missing')
+            self.snapshot('actual_move_' + str(moves + 1), s)
+
+    def npc_menu(self, resource, choices, check):
+        """Normal UI read-only path; check(state, menus) validates each stage.
+
+        Only already-reviewed forward menus may be passed; economic choice201
+        is deliberately excluded. Each completed A7 binds current NPC/request.
+        """
+        require(type(choices) is tuple and 1 <= len(choices) <= 8 and choices[0] == 1
+                and all(type(c) is int and 1 <= c <= 65535 and c != 201 for c in choices), 'Read-only NPC path required')
+        self.panel('npc')
+        previous_revision = None
+        for menus, choice in enumerate(choices):
+            s = self.state(); check(s, menus)
+            n = npc(s, resource, near=True); flow = s['npc_session']; epoch = s['epoch']
+            require(not flow['pending'] and not flow['uncertain'], 'Unresolved NPC dialog')
+            expected = dict(epoch=epoch, npc_key=n['key'], expected_resource=resource)
+            if menus == 0:
+                require(flow['dialog'] is None, 'Unexpected pre-existing NPC dialog')
+                self.page.locator('#npc-list').select_option(n['key'])
+                selector, path = '#npc-open', '/api/npc/open'
+            else:
+                d = flow['dialog']
+                require(d and d['npc'] == n['id'] and d['resource'] == resource
+                        and d['revision'] == previous_revision
+                        and sum(o['id'] == choice for o in d['options']) == 1, 'Fresh forward NPC menu required')
+                expected.update(revision=d['revision'], choice=choice)
+                selector, path = '#npc-options [data-choice="' + str(choice) + '"]', '/api/npc/select'
+            self.click(selector, path, expected, fresh=True)
+            request_id = self.report['requests'][-1]['body']['request_id']
+            s = self.wait(lambda s: s['epoch'] != epoch or
+                          s['npc_session']['uncertain'] or not s['npc_session']['pending'])
+            check(s, menus + 1)
+            d = s['npc_session']['dialog']; current_npc = npc(s, resource, near=True)
+            require(not s['npc_session']['uncertain'] and d and d['request_id'] == request_id
+                    and current_npc['key'] == n['key'] and current_npc['cell'] == n['cell']
+                    and d['npc'] == n['id'] and d['resource'] == resource
+                    and (previous_revision is None or d['revision'] == previous_revision + 1), 'Current A7 menu missing')
+            previous_revision = d['revision']
+            self.snapshot('npc_choice_' + str(choice), s)
+            self.page.wait_for_function('id => npcUI.flow.dialog?.request_id === id && !npcUI.busy', arg=request_id)
+        return s
+
     def close(self):
         if not self.owned: return
         # Normal owned logout is allowed even after an earlier write failed.
