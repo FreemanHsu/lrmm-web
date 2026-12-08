@@ -7,3 +7,9 @@
 root UI参数化当前候选/收据的skill与名称；只允许1/2/3/7，完整expected只排除本次待学技能，不再因已学回避阻止其它技能。保持原HTTP形状、未知锁存/一次刷新不重发、晚HTTP/SSE和旧会话隔离。21 DOM组及transport通过，新增已学回避→另三技能预览/取消零POST/一次确认/错49不完成等边界。旧“skill2未知”用例改为仍未开放的skill4，保留跨skill回执拒绝；这是能力范围扩展，非放宽结果匹配。真实浏览器与实服仍待集成。
 
 T702内部可信_skill_learning_paths默认只旧PATH，root将绑定T700被当前provider允许的精确路径。完整连续前向原菜单绑定context/entity/revision后唯一决定skill；客户端skill仅匹配，不能凭text、回退菜单或最终201推断。原Lua83/88返回上级分类不一致已记录，回退/跨分支清链重开，不修服务端。
+
+T700原c2e5c66→e7eb1ce，T701原cc69c5f→e076535，T702原d9efda7→2fa8ba5已顺序集成。root full-source复验两套原件、6纯family专项、原包presentation24组通过。当前四行由classify_configuration按独立来源全部匹配（SHA f8adfa68efde5c4fbae11c90f0ca126dbdb08110af771868b523c53722fc9fc2），可信provider及paths开放1/2/3/7；npc_policy只新增74/83/84/88普通已证读菜单，201保持专用意图。root公共API/provider/policy实际类+假传输测试完成三条新增路径/权威回执；49取证丢弃末4B并显式redactions，不复制未初始化数据。学习相关84专项及新增1公共接线、capture4通过。
+
+真实Chrome159离线family02通过：从正常NPC201进入三项预览，取消无写，再各一次mockPOST及精确技能/余额反馈；API/外网零调用，原page/dispatcher/UI未换。01三项业务断言通过但快速切换合成场景造成未加载完成图片被取消，console socket错误使整体失败；保留原报告。02每个新场景等待networkidle并增加本地静态监听队列后零错误通过，未放宽错误断言或改生产代码。证据t703-learning-browser-01/02。不是实服学习。
+
+T701仅回避1–3级按原相同六槽/ef413/0088分支接原表现，4+和其它技能不同资源仍未接；root原包24组及full-source通过，不冒称新实服视觉。下一实际闭环优先学习强击→投入3SP→原7MP施放effect2→完成后恢复，不逐编号重复所有成功路径。

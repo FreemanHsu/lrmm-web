@@ -1,12 +1,18 @@
-"""Trusted T420 observed learning costs; actual 46/BE/49 remain authoritative.
+"""Trusted T703 current learning configuration, matched to T700 original paths.
 
-Only prerequisite-free skill1 is currently evidenced. Other skills are outside
-this provider, not declared unavailable in the original game. No HTTP overrides.
+Only prerequisite-free1/2/3/7 are enabled. Actual46/BE/49/A7 remain authoritative;
+current database observation is neither server memory nor an economic receipt.
 """
-CONFIGURATION_SHA256 = 'e5900fbc7e411f0eb5c80a17e454b2112832b0332eebc1c16c6e1d67161f0e31'
+from skill_learning_family import original_profile
+
+CONFIGURATION_SHA256 = 'f8adfa68efde5c4fbae11c90f0ca126dbdb08110af771868b523c53722fc9fc2'
 
 
 def profile(skill):
-    if type(skill) is not int or skill != 1:
-        return None
-    return dict(skill=1, prerequisite_group=0, learning_gold=3000, learning_sp=0)
+    candidate = original_profile(skill)
+    return candidate.session_parameters() if candidate is not None else None
+
+
+def paths():
+    """Detached trusted directory; callers still prove observed menu history."""
+    return {skill: original_profile(skill).path for skill in (1, 2, 3, 7)}

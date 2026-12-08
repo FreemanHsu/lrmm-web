@@ -252,8 +252,31 @@ def scenarios(page, out, report):
     assert not report['synthetic_results']['forbidden']
 
 
+def family_scenarios(page, out, report):
+    """Normal NPC201 dispatch for the three newly supported learning candidates."""
+    page.wait_for_load_state('networkidle')
+    for index, (skill, name, fee) in enumerate(((2,'强击术',5000),(3,'反击术',4000),(7,'遮蔽术',4000))):
+        page.evaluate("async ({epoch,skill,name,fee})=>{\n          const h=__t435;h.live.close();const s=h.state(epoch);\n          s.last_event_id=Math.max(h.eventId,h.live.lastId||0)+1;h.eventId=s.last_event_id;\n          s.world.skills=[{skill:1,level:2,allocated_sp:8}];\n          s.skill_learning.candidate.skill=skill;s.skill_learning.candidate.expected.skills=structuredClone(s.world.skills);\n          s.skill_learning.candidate.cost.gold=fee;\n          s.npc_session.dialog.text='SYNTHETIC FAMILY · 学习'+name+'（非实服）';\n          s.npc_session.dialog.options[0].text='是，学习'+name;\n          await h.live.sync(s,h.live.generation);worldPreview.setPaused(true);\n        }",dict(epoch=1000+index,skill=skill,name=name,fee=fee))
+        page.wait_for_load_state('networkidle')
+        if page.locator('#npc-panel').is_hidden():
+            page.locator('[data-panel-target="npc-panel"]').click()
+        page.locator('#npc-options [data-choice="201"]').click()
+        assert name in page.locator('#skill-learning-details').inner_text()
+        page.locator('#skill-learning-cancel').click()
+        assert page.evaluate('__t435.posts.length')==index
+        page.locator('#npc-options [data-choice="201"]').click()
+        page.locator('#skill-learning-confirm').click()
+        page.evaluate("async ({index,skill,fee})=>{\n          const h=__t435,{expected_resource,...b}=structuredClone(h.posts[index].body);\n          h.check(b.skill===skill,'selected skill request');\n          const row={skill,level:0,allocated_sp:0},gold=b.expected.gold-fee;\n          await h.event({type:'gold',gold});\n          await h.event({type:'skills_state',complete:true,skill_points:5,skills:[...b.expected.skills,row]});\n          await h.emit({kind:'learn_skill',...b,status:'confirmed',observed:{gold,skill_points:5,skill:row}});\n          h.settle(index,{status:'pending'});\n          h.check(!h.ui.busy,'confirmed releases busy');\n        }",dict(index=index,skill=skill,fee=fee))
+        assert '学会'+name in page.locator('#skill-learning-status').inner_text()
+        page.locator('#skill-learning-panel').screenshot(path=str(out/f'family-{skill}-confirmed.png'))
+        report['screenshots'].append(f'family-{skill}-confirmed.png')
+    report['family_results']=page.evaluate('()=>({posts:__t435.posts,events:__t435.events,all_http_settled:__t435.settlers.every(s=>s.done),forbidden:__t435Forbidden})')
+    assert len(report['family_results']['posts'])==3 and report['family_results']['all_http_settled'] and not report['family_results']['forbidden']
+
+
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--family-only', action='store_true', help='Only new learning-family normal UI checks, synthetic authority')
     parser.add_argument('--baseline', default='3c88ca046938494e1c9d078291ad8d153d0e220a', help='Reviewed production web source commit')
     parser.add_argument('--output', required=True, help='Fresh var/t435-skill-learning-browser-* directory')
     args=parser.parse_args(argv)
@@ -308,7 +331,9 @@ def main(argv=None):
             assert target.is_file() and sha(target)==digest, 'tracked production file differs: '+relative
             report['tracked_web_sha256'][relative]=digest
         report['production_baseline']=baseline_commit
-        server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
+        class StaticServer(http.server.ThreadingHTTPServer):
+            request_queue_size=128
+        server=StaticServer(('127.0.0.1',0),Handler)
         assert server.server_port!=18800
         origin=f'http://127.0.0.1:{server.server_port}';report['static_origin']=origin
         thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
@@ -340,7 +365,7 @@ def main(argv=None):
         page.goto(origin+'/',wait_until='networkidle')
         page.wait_for_function('!!window.worldPreview && !!window.skillLearningUI')
         report['setup']=page.evaluate(SETUP)
-        scenarios(page,out,report)
+        (family_scenarios if args.family_only else scenarios)(page,out,report)
         assert not report['errors'] and not report['blocked_requests'], report['errors']+report['blocked_requests']
         assert time.monotonic()-started<180
         browser.close();report['cleanup']['browser_closed']=not browser.is_connected();browser=None

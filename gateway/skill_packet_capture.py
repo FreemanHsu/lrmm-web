@@ -7,6 +7,7 @@ from skills import skill_list, skill_points
 from skill_allocation import allocation_result
 from skill_cast import skill_alarm
 from skill_effects import skill_effects
+from skill_learning import learned_skill
 
 
 def skill_capture(body):
@@ -23,6 +24,9 @@ def skill_capture(body):
             allocation_result(body)
             if body[1] == 0:
                 ranges = [(7 + 8 * i, 4) for i in range(body[2])]
+        elif op == 0x49:
+            learned_skill(body)
+            ranges = [(5, 4)]
         elif op == 0x4a:
             skill_list(body)
             ranges = [(6 + 8 * i, 4) for i in range(body[1])]

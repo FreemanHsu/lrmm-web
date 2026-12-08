@@ -19,7 +19,7 @@ from skill_effect_session import SkillEffectSession
 from shop_session import ShopSession,shop_capabilities
 from quest_action_session import QuestActionSession
 from quest_action_profile import menu_allowed
-from skill_learning_profiles import profile as skill_learning_profile
+from skill_learning_profiles import profile as skill_learning_profile,paths as skill_learning_paths
 from skill_allocation import allocation_result
 from skill_allocation_profiles import profile as skill_allocation_profile
 from player_growth import player_growth_notice
@@ -164,6 +164,8 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
   return self_effect_profile(skill,level)
  def _skill_learning_profile(self,skill):
   return skill_learning_profile(skill)
+ def _skill_learning_paths(self):
+  return skill_learning_paths()
  def _skill_allocation_profile(self,skill):
   return skill_allocation_profile(skill)
  def skill_allocation_capabilities_view(self):

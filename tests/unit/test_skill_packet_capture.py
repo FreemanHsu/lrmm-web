@@ -4,11 +4,13 @@ from skill_packet_capture import skill_capture
 from skills import skill_list
 from skill_allocation import allocation_result
 from skill_cast import skill_alarm
+from skill_learning import learned_skill
 
 
 class SkillCaptureTests(unittest.TestCase):
     def test_undefined_tails_redacted_defined_fields_preserved(self):
-        samples = [(bytes.fromhex('4a0101020800deadbeef'), skill_list, 6, 4),
+        samples = [(bytes.fromhex('4902000000deadbeef'), learned_skill, 5, 4),
+                   (bytes.fromhex('4a0101020800deadbeef'), skill_list, 6, 4),
                    (bytes.fromhex('47000101020800deadbeef00'), allocation_result, 7, 4),
                    (bytes.fromhex('99006c010100dead'), skill_alarm, 6, 2)]
         for body, decoder, offset, length in samples:
