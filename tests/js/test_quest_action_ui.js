@@ -121,4 +121,52 @@ test('real LiveConnection recovery changes stream once; stale refresh failure ca
  const y=setup();let rejectRead;y.live.refresh=()=>new Promise((_,reject)=>rejectRead=reject);y.preview();const q=y.ui.confirm(),a=y.calls[0];a.reject(Error('lost'));await new Promise(resolve=>setImmediate(resolve));const next=state();next.last_event_id=20;next.quest_action.operation=receipt(a.body,'confirmed');y.ui.sync(next);rejectRead(Error('stale read'));await q;assert.equal(y.ui.busy,false);assert.doesNotMatch(y.node('status').textContent,/同步未完成/);
  const z=setup();z.live.refresh=()=>Promise.reject(Error('read failed'));z.preview();const pending=z.ui.confirm();z.calls[0].reject(Error('lost'));await pending;assert.equal(z.ui.busy,true);assert.match(z.node('status').textContent,/同步未完成/);await z.ui.confirm();assert.equal(z.calls.length,1);
 });
-(async()=>{for(const [name,fn] of tests){await fn();console.log('PASS '+name)}console.log(tests.length+' QuestActionUI groups passed; synthetic DOM/authority, no live quest actions.')})().catch(error=>{console.error(error);process.exitCode=1});
+function treeState(action='accept'){
+ const s=state(action),c=s.quest_action.candidate;
+ Object.assign(c,{expected_resource:251,action});c.expected.quests=action==='accept'?{'1':2}:{'1':2,'2':1};
+ c.expected.inventory.pocket={'0':item(0,354,2),'2':item(2,355),'3':item(3,356),'4':item(4,357),'5':item(5,354,9)};
+ s.world.map='017';s.world.quests=copy(c.expected.quests);s.world.inventory=copy(c.expected.inventory);s.world.entities['5:7'].resource=251;
+ Object.assign(s.npc_session.dialog,{resource:251,options:[{id:action==='accept'?101:32,text:'原菜单',text_encoding_valid:true}]});return s;
+}
+function treeReceipt(body,status='confirmed'){
+ const op=receipt(body,status);op.quest=2;
+ if(status!=='pending'){
+  const ids=body.action==='accept'?[354,355,356]:[357];
+  op.observed={quest:status==='rejected'?null:{quest:2,state:body.action==='accept'?1:2},dialog:reply('原神树回复'),consumed:status==='rejected'?[]:ids.map(id=>{
+   const b=Object.values(body.expected.inventory.pocket).sort((a,b)=>a.slot-b.slot).find(r=>r.item===id&&r.count>0);
+   return {item:id,quantity:1,slot:b.slot,before:copy(b),after:b.count===1?null:{...copy(b),count:b.count-1}};
+  })};
+ }return op;
+}
+test('task2 previews real consumption, cancels locally and confirms only complete immutable receipt',async()=>{
+ for(const action of ['accept','submit']){
+  const x=setup(treeState(action));assert.equal(x.preview(),true);assert.match(x.node('details').textContent,/任务2「繁殖之树」.*消耗/);
+  assert.doesNotMatch(x.node('details').textContent,/3000|epoch|request_id/);x.ui.cancel();await x.ui.confirm();assert.equal(x.calls.length,0);
+  x.preview();const original=copy(x.ui.world),p=x.ui.confirm(),r=x.calls[0];assert.equal(r.body.expected_resource,251);
+  x.event(treeReceipt(r.body,'pending'));r.resolve({status:'pending'});await p;assert.equal(x.ui.busy,true);
+  const confirmed=treeReceipt(r.body);confirmed.observed.consumed.reverse();x.event(confirmed);assert.equal(x.ui.busy,false);assert.match(x.node('status').textContent,/已确认.*任务2「繁殖之树」.*神树的回复/);
+  assert.deepEqual(copy(x.ui.world),original);assert.equal(x.calls.length,1);
+ }
+});
+test('task2 preview includes decorated first matching stack and receipt preserves its fields',async()=>{
+ const s=treeState();delete s.world.inventory.pocket['5'];Object.assign(s.world.inventory.pocket['0'],{count:1,option:2,synergy:3});s.quest_action.candidate.expected.inventory=copy(s.world.inventory);
+ const x=setup(s);assert.equal(x.preview(),true);assert.match(x.node('details').textContent,/声音的起源 × 1.*匹配物品数量.*首个物品槽/);const p=x.ui.confirm(),r=x.calls[0];x.event(treeReceipt(r.body));r.resolve({});await p;assert.equal(x.ui.operation.status,'confirmed');assert.equal(x.ui.operation.observed.consumed[0].before.option,2);
+});
+test('task2 missing consumption, wrong first stack, options, count or quest cannot confirm',async()=>{
+ const changes=[o=>o.observed.consumed.pop(),o=>o.observed.consumed[0].slot=5,o=>o.observed.consumed[0].quantity=2,o=>o.observed.consumed[0].after.count=0,o=>o.observed.consumed[1].after={...o.observed.consumed[1].before,count:0},o=>o.observed.consumed[0].before.option++,o=>o.observed.consumed[1]=copy(o.observed.consumed[0]),o=>o.observed.quest.quest=1,o=>delete o.observed.consumed];
+ for(const change of changes){const x=setup(treeState());x.preview();const p=x.ui.confirm(),r=x.calls[0],op=treeReceipt(r.body);change(op);x.event(op);assert.equal(x.ui.operation,null);assert.equal(x.ui.busy,true);r.resolve({});await p;assert.equal(x.calls.length,1)}
+});
+test('task2 missing leaf refusal and partial recovery never replay or invent consumption',async()=>{
+ const s=treeState('submit');delete s.world.inventory.pocket['4'];s.quest_action.candidate.expected.inventory=copy(s.world.inventory);
+ const x=setup(s);assert.equal(x.preview(),true);const p=x.ui.confirm(),r=x.calls[0];x.event(treeReceipt(r.body,'rejected'));r.resolve({});await p;
+ assert.equal(x.ui.busy,false);assert.match(x.node('status').textContent,/未接受此次提交/);assert.deepEqual(copy(x.ui.world),s.world);
+ const y=setup(treeState());y.preview();const q=y.ui.confirm(),b=y.calls[0],op=treeReceipt(b.body,'unconfirmed');op.observed.dialog=null;op.observed.consumed=op.observed.consumed.slice(0,1);y.event(op);b.resolve({});await q;
+ assert.equal(y.ui.busy,true);assert.equal(y.refreshes,1);const next=treeState();next.last_event_id=20;next.quest_action={candidate:null,operation:{...op,prior_session:true}};next.world.quests['2']=1;y.live.generation++;y.ui.clear();y.ui.sync(next);assert.equal(y.ui.busy,false);assert.equal(y.calls.length,1);assert.equal(y.ui.previousOperation.status,'unconfirmed');assert.match(y.node('status').textContent,/上次任务操作记录.*未确认/);
+});
+test('task2 wrong stage, map, missing beads and completed menu are unavailable without writes',async()=>{
+ for(const edit of [s=>s.world.map='003',s=>s.world.quests['1']=1,s=>s.quest_action.candidate.expected.quests['1']=1,s=>s.world.entities['5:7'].resource=210,s=>s.npc_session.dialog.options=[{id:32}],s=>{delete s.world.inventory.pocket['2'];s.quest_action.candidate.expected.inventory=copy(s.world.inventory)}]){
+  const s=treeState();edit(s);const x=setup(s);assert.equal(x.preview(),false);await x.ui.confirm();assert.equal(x.calls.length,0);
+ }
+ const s=treeState();s.world.quests['2']=2;s.quest_action={candidate:null,operation:null};s.npc_session={dialog:null};const x=setup(s);assert.match(x.node('status').textContent,/任务2「繁殖之树」已完成.*后续.*写入/);assert.equal(x.calls.length,0);
+});
+(async()=>{for(const [name,fn] of tests){let timeout;try{await Promise.race([fn(),new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('Unfinished test: '+name)),5000)})])}finally{clearTimeout(timeout)}console.log('PASS '+name)}console.log(tests.length+' QuestActionUI groups passed; synthetic DOM/authority, no live quest actions.')})().catch(error=>{console.error(error);process.exitCode=1});

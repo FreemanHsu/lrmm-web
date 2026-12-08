@@ -1,4 +1,4 @@
-/* Finite quest-1 confirmation UI. Server state remains authoritative. */
+/* Reviewed quest confirmation UI. Server state remains authoritative. */
 (function(root){
 'use strict';
 const copy=x=>JSON.parse(JSON.stringify(x)),object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
@@ -11,22 +11,42 @@ const itemBounds={slot:79,item:65535,count:65535,option:255,option_level:255,dur
 const inventory=x=>exact(x,['pocket','equipment'])&&['pocket','equipment'].every(name=>object(x[name])&&Object.entries(x[name]).every(([key,row])=>exact(row,Object.keys(itemBounds))&&Object.entries(itemBounds).every(([field,max])=>int(row[field],field==='slot'&&name==='equipment'?14:max))&&key===String(row.slot)));
 const quests=x=>object(x)&&Object.keys(x).length<=1865&&Object.entries(x).every(([key,state])=>/^(0|[1-9][0-9]{0,4})$/.test(key)&&Number(key)<=65535&&int(state,255));
 const before=x=>exact(x,['quests','gold','inventory'])&&quests(x.quests)&&int(x.gold,4294967295)&&inventory(x.inventory);
-const actionBefore=(action,x)=>before(x)&&(action==='accept'?!Object.hasOwn(x.quests,'1'):action==='submit'&&x.quests['1']===1);
-const candidate=x=>exact(x,['epoch','npc_key','expected_resource','revision','action','expected'])&&positive(x.epoch)&&npcKey(x.npc_key)&&x.expected_resource===210&&positive(x.revision)&&actionBefore(x.action,x.expected);
-const choice=d=>object(d)&&Array.isArray(d.options)&&d.options.every(o=>object(o)&&int(o.id))&&d.options.filter(o=>o.id===6||o.id===12).length===1;
-const labels={pending:'已提交，等待服务器确认；发送后不能撤销。',confirmed:'服务器已确认任务操作。',rejected:'服务器未接受此次提交，请查看德比的回复。',conflict:'任务结果存在差异，请同步当前连接；不会自动重发。',unconfirmed:'任务结果未确认，请同步当前连接；不会自动重发。'};
+const profiles={210:{quest:1,map:'057',name:'德比',title:'传说的序章',accept:6,submit:12},251:{quest:2,map:'017',name:'神树',title:'繁殖之树',accept:101,submit:32}};
+const questProfile=q=>Object.values(profiles).find(p=>p.quest===q);
+const actionBefore=(action,x,q=1)=>before(x)&&!!questProfile(q)&&(q!==2||x.quests['1']===2)&&(action==='accept'?!Object.hasOwn(x.quests,String(q))&&(q!==2||[354,355,356].every(id=>Object.values(x.inventory.pocket).some(r=>r.item===id&&r.count>0))):action==='submit'&&x.quests[String(q)]===1);
+const candidate=x=>exact(x,['epoch','npc_key','expected_resource','revision','action','expected'])&&positive(x.epoch)&&npcKey(x.npc_key)&&Object.hasOwn(profiles,x.expected_resource)&&int(x.expected_resource)&&positive(x.revision)&&actionBefore(x.action,x.expected,profiles[x.expected_resource].quest);
+const choice=d=>object(d)&&Array.isArray(d.options)&&d.options.every(o=>object(o)&&int(o.id))&&Object.hasOwn(profiles,d.resource)&&int(d.resource)&&d.options.filter(o=>[profiles[d.resource].accept,profiles[d.resource].submit].includes(o.id)).length===1;
+const labels={pending:'已提交，等待服务器确认；发送后不能撤销。',confirmed:'服务器已确认任务操作。',rejected:'服务器未接受此次提交，请查看NPC的回复。',conflict:'任务结果存在差异，请同步当前连接；不会自动重发。',unconfirmed:'任务结果未确认，请同步当前连接；不会自动重发。'};
 const unsettled=op=>op&&['pending','conflict','unconfirmed'].includes(op.status);
 const dialogItem=x=>exact(x,['id','text','text_encoding_valid'])&&int(x.id)&&typeof x.text==='string'&&typeof x.text_encoding_valid==='boolean';
 const observedDialog=x=>exact(x,['npc','items','text','text_encoding_valid','options'])&&int(x.npc,63)&&Array.isArray(x.items)&&x.items.length<=255&&x.items.every(dialogItem)&&Array.isArray(x.options)&&equal(x.options,x.items.slice(1))&&x.text===(x.items[0]?.text||'')&&x.text_encoding_valid===(x.items[0]?.text_encoding_valid??true);
+function consumption(op){
+ const rows=op.observed?.consumed;
+ if(op.observed===null)return !['confirmed','rejected'].includes(op.status);
+ if(!Array.isArray(rows))return false;
+ const wanted=op.action==='accept'?[354,355,356]:[357],bag=copy(op.expected.inventory.pocket),seen=new Set();
+ if(rows.length>wanted.length)return false;
+ for(let i=0;i<rows.length;i++){
+  const r=rows[i];if(!exact(r,['item','quantity','slot','before','after'])||!wanted.includes(r.item)||seen.has(r.item)||r.quantity!==1||!int(r.slot,79))return false;
+  seen.add(r.item);
+  const source=Object.values(bag).sort((a,b)=>a.slot-b.slot).find(x=>x.item===r.item&&x.count>0);
+  if(!source||source.slot!==r.slot||!equal(source,r.before))return false;
+  const after=source.count===1?null:{...source,count:source.count-1};
+  if(!equal(after,r.after))return false;
+  if(after===null)delete bag[String(r.slot)];else bag[String(r.slot)]=after;
+ }
+ return op.status==='confirmed'?rows.length===wanted.length:op.status==='rejected'?rows.length===0:true;
+}
 function operation(op){
  const keys=['kind','request_id','action','quest','npc','expected','status','observed','epoch','npc_key','revision','write_started'];
  if(object(op)&&Object.hasOwn(op,'prior_session'))keys.push('prior_session');
- if(!exact(op,keys)||op.kind!=='quest_action'||typeof op.request_id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)||op.quest!==1||!int(op.npc,63)||op.npc_key!==`5:${op.npc}`||!actionBefore(op.action,op.expected)||!positive(op.epoch)||!positive(op.revision)||typeof op.status!=='string'||!Object.hasOwn(labels,op.status)||typeof op.write_started!=='boolean'||Object.hasOwn(op,'prior_session')&&typeof op.prior_session!=='boolean')return false;
+ if(!exact(op,keys)||op.kind!=='quest_action'||typeof op.request_id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)||!questProfile(op.quest)||!int(op.npc,63)||op.npc_key!==`5:${op.npc}`||!actionBefore(op.action,op.expected,op.quest)||!positive(op.epoch)||!positive(op.revision)||typeof op.status!=='string'||!Object.hasOwn(labels,op.status)||typeof op.write_started!=='boolean'||Object.hasOwn(op,'prior_session')&&typeof op.prior_session!=='boolean')return false;
  const o=op.observed;
- if(o!==null&&(!exact(o,['quest','dialog'])||o.quest!==null&&(!exact(o.quest,['quest','state'])||!int(o.quest.quest)||!int(o.quest.state,255))||o.dialog!==null&&!observedDialog(o.dialog)))return false;
+ if(o!==null&&(!exact(o,op.quest===2?['quest','dialog','consumed']:['quest','dialog'])||o.quest!==null&&(!exact(o.quest,['quest','state'])||!int(o.quest.quest)||!int(o.quest.state,255))||o.dialog!==null&&!observedDialog(o.dialog)))return false;
  if(o!==null&&!op.write_started)return false;
+ if(op.quest===2&&!consumption(op))return false;
  const d=o?.dialog,finishedDialog=d?.npc===op.npc&&d.text_encoding_valid===true&&d.items.length===1&&d.items[0].id===0;
- if(op.status==='confirmed')return op.write_started&&o?.quest?.quest===1&&o.quest.state===(op.action==='accept'?1:2)&&finishedDialog;
+ if(op.status==='confirmed')return op.write_started&&o?.quest?.quest===op.quest&&o.quest.state===(op.action==='accept'?1:2)&&finishedDialog;
  if(op.status==='rejected')return op.write_started&&op.action==='submit'&&o?.quest===null&&finishedDialog;
  return true;
 }
@@ -49,9 +69,9 @@ class QuestActionUI {
   const shared=this.v.questActionGate();return shared===''?'':typeof shared==='string'?shared:'请等待当前操作完成。';
  }
  matches(d){
-  const c=this.candidate,w=this.world,n=w?.entities?.[c?.npc_key];
-  return !!(candidate(c)&&c.epoch===this.v.live.epoch&&this.bound()&&w.map==='057'&&choice(d)&&int(d.npc,63)&&d.resource===210&&d.revision===c.revision&&c.npc_key===`5:${d.npc}`&&
-   d.options.some(o=>o.id===(c.action==='accept'?6:12))&&n?.key===c.npc_key&&n.kind===5&&n.id===d.npc&&n.resource===210&&w.quests_snapshot_complete===true&&
+  const c=this.candidate,w=this.world,n=w?.entities?.[c?.npc_key],p=profiles[c?.expected_resource];
+  return !!(candidate(c)&&c.epoch===this.v.live.epoch&&this.bound()&&w.map===p.map&&choice(d)&&int(d.npc,63)&&d.resource===c.expected_resource&&d.revision===c.revision&&c.npc_key===`5:${d.npc}`&&
+   d.options.some(o=>o.id===p[c.action])&&n?.key===c.npc_key&&n.kind===5&&n.id===d.npc&&n.resource===c.expected_resource&&w.quests_snapshot_complete===true&&
    equal(c.expected,{quests:w.quests,gold:w.player?.gold,inventory:w.inventory}));
  }
  sameDialog(d){return choice(d)&&choice(this.dialog)&&['npc','resource','revision'].every(k=>d[k]===this.dialog[k])&&equal(d.options,this.dialog.options)}
@@ -62,7 +82,7 @@ class QuestActionUI {
  }
  draftValid(){return !!this.draft&&this.current(this.draft)&&this.matches(this.dialog)&&equal(this.draft.candidate,this.candidate)&&this.draft.npc===this.world.entities[this.candidate.npc_key]&&equal(this.draft.cell,this.draft.npc.cell||null)}
  cancel(){this.draft=null;this.note=this.busy?'已收起预览；已提交的任务操作仍等待服务器结果。':'已取消预览，未提交任务操作。';this.paint()}
- sameIntent(a,b){return ['epoch','request_id','action','npc_key','revision'].every(k=>a[k]===b[k])&&equal(a.expected,b.expected)}
+ sameIntent(a,b){const resource=x=>x.expected_resource??Object.keys(profiles).map(Number).find(r=>profiles[r].quest===x.quest);return resource(a)===resource(b)&&['epoch','request_id','action','npc_key','revision'].every(k=>a[k]===b[k])&&equal(a.expected,b.expected)}
  applyOperation(op){
   if(!operation(op)||op.epoch!==this.v.live.epoch||op.prior_session===true||this.retired.has(op.epoch+':'+op.request_id)||this.request&&!this.sameIntent(this.request,op))return false;
   const old=this.operation;
@@ -121,7 +141,7 @@ class QuestActionUI {
    if(this.current(token)&&this.request?.request_id===id&&(!this.operation||result?.status==='unconfirmed'&&this.operation.status==='pending'))refresh=true;
   }catch(error){
    if(this.current(token)&&this.request?.request_id===id&&!this.operation){
-    if(error?.serverRejected){this.retired.add(c.epoch+':'+id);this.request=null;this.candidate=null;this.note='此次任务操作未提交，请重新打开德比的菜单。'}
+    if(error?.serverRejected){this.retired.add(c.epoch+':'+id);this.request=null;this.candidate=null;this.note='此次任务操作未提交，请重新打开当前NPC的菜单。'}
     else {this.unknown=true;this.note='任务结果未明，正在同步；不会自动重发。';refresh=true}
    }
   }finally{if(this.flight===token){this.flight=null;this.paint()}}
@@ -144,36 +164,45 @@ class QuestActionUI {
  }
  operationText(){
   const describe=op=>{
-   const action=op.action==='accept'?'领取':'提交';
-   const result=op.status==='confirmed'?`服务器已确认${action}任务1「传说的序章」。`:labels[op.status];
-   const partial=op.status!=='confirmed'&&op.observed?.quest?.quest===1?`已收到任务日志状态${op.observed.quest.state===1?'：进行中':op.observed.quest.state===2?'：已完成':'更新'}；本次操作仍以完整服务器结果为准。`:'';
+   const action=op.action==='accept'?'领取':'提交',p=questProfile(op.quest);
+   const result=op.status==='confirmed'?`服务器已确认${action}任务${op.quest}「${p.title}」。`:labels[op.status];
+   const partial=op.status!=='confirmed'&&op.observed?.quest?.quest===op.quest?`已收到任务日志状态${op.observed.quest.state===1?'：进行中':op.observed.quest.state===2?'：已完成':'更新'}；本次操作仍以完整服务器结果为准。`:'';
    const reply=op.observed?.dialog?.text;
-   return [result,partial,typeof reply==='string'&&reply?'德比的回复：'+reply:''].filter(Boolean).join(' ');
+   return [result,partial,typeof reply==='string'&&reply?p.name+'的回复：'+reply:''].filter(Boolean).join(' ');
   };
   const history=this.previousOperation?'上次任务操作记录：'+describe(this.previousOperation):'';
   const current=this.operation?describe(this.operation):this.request?'任务操作已提交，等待服务器结果；收起窗口不会撤销操作。':'';
   return [current,history].filter(Boolean).join(' ');
  }
- beadText(){
+ beadText(all=false){
   const w=this.world;
   if(!this.bound()||!inventory(w?.inventory))return '背包物品数量等待同步。';
   return [[354,'声音的起源'],[355,'声音的传播'],[356,'声音的消失']].map(([id,name])=>{
-   const count=Object.values(w.inventory.pocket).filter(r=>r.item===id&&['option','option_level','duration','synergy','synergy_level'].every(k=>r[k]===0)).reduce((n,r)=>n+r.count,0);
+   const count=Object.values(w.inventory.pocket).filter(r=>r.item===id&&(all||['option','option_level','duration','synergy','synergy_level'].every(k=>r[k]===0))).reduce((n,r)=>n+r.count,0);
    return `${name} × ${count}`;
-  }).join('；')+'。以上为当前背包普通物品数量，待服务器核验。';
+  }).join('；')+(all?'。以上为当前背包匹配物品数量，按首个物品槽消耗，待服务器核验。':'。以上为当前背包普通物品数量，待服务器核验。');
  }
  questText(){
-  const title='任务1「传说的序章」',w=this.world;
-  if(!this.bound()||w.quests_snapshot_complete!==true||!quests(w.quests))return title+'等待完整任务列表同步。';
-  if(!Object.hasOwn(w.quests,'1'))return title+'未领取（以当前任务日志为准）。';
-  if(w.quests['1']===1)return title+'进行中。'+this.beadText();
-  if(w.quests['1']===2)return title+'已完成（以当前任务日志为准）。';
-  return title+'状态尚无法识别，请与德比对话核对。';
+  const w=this.world;
+  if(!this.bound()||w.quests_snapshot_complete!==true||!quests(w.quests))return '任务等待完整任务列表同步。';
+  const q=Object.hasOwn(w.quests,'2')||w.quests['1']===2?2:1,p=questProfile(q),title=`任务${q}「${p.title}」`,state=w.quests[String(q)];
+  const first=q===2?'任务1「传说的序章」已完成（以当前任务日志为准）。 ':'';
+  if(state===undefined)return first+title+'未领取（以当前任务日志为准）。'+(q===2?'带三颗珠子前往米格瑞塔东海岸，与神树对话。':'');
+  if(state===1)return first+title+'进行中。'+(q===1?this.beadText():this.leafText()+' 前往米格瑞塔南部草原，从大头鹰处寻找恢复之叶，再返回神树。');
+  if(state===2)return first+title+'已完成（以当前任务日志为准）。'+(q===2?'后续神树对话会写入任务进度，当前后续阶段仍待接入。':'');
+  return first+title+'状态尚无法识别，请与任务NPC对话核对。';
  }
+ leafText(){
+  if(!this.bound()||!inventory(this.world?.inventory))return '背包物品数量等待同步。';
+  const count=Object.values(this.world.inventory.pocket).filter(r=>r.item===357).reduce((n,r)=>n+r.count,0);
+  return `恢复之叶 × ${count}，待服务器核验。`;
+ }
+
  paint(){
   if(this.draft&&!this.draftValid()){this.draft=null;this.note='菜单、角色状态或连接已变化，请重新选择任务操作。'}
   const c=this.draft?.candidate,gate=this.gate();this.$('preview').hidden=!c;
-  this.$('details').textContent=c?`${c.action==='accept'?'领取':'提交'}任务1「传说的序章」。${this.beadText()} ${c.action==='accept'?'前往马吉利塔北部，从天使蜜蜂、刺球和尖甲虫处寻找三颗珠子，再返回德比处提交。':'提交后由服务器检查任务条件；缺少物品时仍可提交查看德比的回复。'} 确认后提交一次，实际任务状态与资产以服务器为准。`:'';
+  const p=profiles[c?.expected_resource];
+  this.$('details').textContent=c?`${c.action==='accept'?'领取':'提交'}任务${p.quest}「${p.title}」。${p.quest===1||c.action==='accept'?this.beadText(p.quest===2):this.leafText()} ${p.quest===2?(c.action==='accept'?'领取会消耗三颗珠子各一颗。寻找恢复之叶后返回神树。':'提交成功会消耗一片恢复之叶；缺少时由服务器决定拒绝。'):(c.action==='accept'?'前往马吉利塔北部，从天使蜜蜂、刺球和尖甲虫处寻找三颗珠子，再返回德比处提交。':'提交后由服务器检查任务条件；缺少物品时仍可提交查看德比的回复。')} 确认后提交一次，实际任务状态与资产以服务器为准。`:'';
   this.$('confirm').disabled=!c||!!gate;this.$('cancel').disabled=!c;
   this.$('status').textContent=[this.operationText(),this.questText(),this.note,gate].filter(Boolean).join(' ');
  }

@@ -1,5 +1,5 @@
 {
-  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95. Includes map130 static original resources with explicitly offline preview coordinates. Avatar catalog now requires hair-layer4-v2; includes conditional ordinary type0 empty equipment/head8569. Obsolete wrong-layer packs are not exported by this manifest. Includes reviewed NPC383 np028 with NPC namespace, original -7 placement and 3s cycle pause. Includes reviewed NPC16/17/28 np003 with separate resource identities and 3800ms logical cycles; service authorization is independent. Four registered worlds now include verified optional region/static-label metadata; map057 retains its 108-byte opaque suffix. Runtime dynamic-region acceptance is recorded separately. Includes original map130 observed monster resources 1–5 and 204–206; default INA timing remains an explicit visual limitation. Includes pinned fixed self-evasion ef413 native RGB565 OR/16-bit overflow and original WAV88; authoritative state lifetime remains separate. Includes original NPC84 np004 (16 steps/3800ms) and NPC90 np044 (23 steps/4150ms); service authorization unchanged. Includes original map003 (马吉利塔北部) static resources and registered region metadata; live entry acceptance is separate. Includes original NPC210 np005 and map003 quest monsters149/201/252; selection is original configuration, actual gameplay acceptance remains separate.",
+  "description": "Verified local generated cache: baseline, ordinary equipment avatars with exact color keys, and es017 RGB565 effects; raw and generated art are not versioned. Includes pinned fixed self-heal ef140 RGB565 contributions and original WAV95. Includes map130 static original resources with explicitly offline preview coordinates. Avatar catalog now requires hair-layer4-v2; includes conditional ordinary type0 empty equipment/head8569. Obsolete wrong-layer packs are not exported by this manifest. Includes reviewed NPC383 np028 with NPC namespace, original -7 placement and 3s cycle pause. Includes reviewed NPC16/17/28 np003 with separate resource identities and 3800ms logical cycles; service authorization is independent. Four registered worlds now include verified optional region/static-label metadata; map057 retains its 108-byte opaque suffix. Runtime dynamic-region acceptance is recorded separately. Includes original map130 observed monster resources 1–5 and 204–206; default INA timing remains an explicit visual limitation. Includes pinned fixed self-evasion ef413 native RGB565 OR/16-bit overflow and original WAV88; authoritative state lifetime remains separate. Includes original NPC84 np004 (16 steps/3800ms) and NPC90 np044 (23 steps/4150ms); service authorization unchanged. Includes original map003 (马吉利塔北部) static resources and registered region metadata; live entry acceptance is separate. Includes original NPC210 np005 and map003 quest monsters149/201/252; selection is original configuration, actual gameplay acceptance remains separate. Includes original017 and NPC251 np030; original static map and art verification, live acceptance separately recorded.",
   "files": {
     "animations.js": {
       "bytes": 464744,
@@ -219,15 +219,15 @@
     },
     "maps/003/world-data.js": {
       "bytes": 464077,
-      "sha256": "65017130254dc65b655faa44f23a776d267b0155e688d302f7bbccdbf66ed988"
+      "sha256": "09936e0d8687fcaed10048c8d44b28ef09ea84b5ac61e12a71628841a5e9878e"
     },
     "maps/003/world-validation.json": {
       "bytes": 5992,
-      "sha256": "65c72847952501736cd9ffe4372781ca83c4124de5949e2dcd401d268b0680f6"
+      "sha256": "f454f5081e29106821046e5c5ddb96b94e4618d56747029c2a6825d5ee9ebdc8"
     },
     "maps/003/world.json": {
       "bytes": 464003,
-      "sha256": "7087bdf8f5d77134dc6284845c299d3f983061bc711913ccc0efb35623646b5e"
+      "sha256": "ceb3ade9acb7ffc547b6c24b2ddad2f62b5f4429f2fc52d87594574e3f9ccc49"
     },
     "maps/111/ground-atlas.png": {
       "bytes": 961828,
@@ -239,15 +239,15 @@
     },
     "maps/111/world-data.js": {
       "bytes": 564126,
-      "sha256": "25a2af2eb3e4ee68409b0412a0092547e32348a1f23fe9770c73e0931bdacac5"
+      "sha256": "e8e1b2b36da0237aed9a1188c1a7ac41ad75de8a2c57cb31159e72a88473b82f"
     },
     "maps/111/world-validation.json": {
       "bytes": 9525,
-      "sha256": "977bf6a23ffe6411d819f3ae3ce9fe99ed2614310495778600072d8e977d1804"
+      "sha256": "53956850e29ef55c5805423331d87792cf6309cce9081d0ea31dc2ce2500d9f3"
     },
     "maps/111/world.json": {
       "bytes": 564052,
-      "sha256": "48949e248346dd4587d4655fa159234d788fd9042b0b8d66151bc31e29f5fb4f"
+      "sha256": "c67969d78a05fb73e92a791e6a332a922bd111bbe9cef45fa7a5d83d811dce23"
     },
     "maps/112/ground-atlas.png": {
       "bytes": 727215,
@@ -259,15 +259,15 @@
     },
     "maps/112/world-data.js": {
       "bytes": 592036,
-      "sha256": "cd4b9535941db8515289d49c3c09ebf7c15f466a9d5545b70cebad64fc2e1afd"
+      "sha256": "0f9c845ff7f0343d64aaa7a5928b3d88158d04ace6cc18cf3cf0663b8181378e"
     },
     "maps/112/world-validation.json": {
       "bytes": 6431,
-      "sha256": "090b3a2d835c190803fd02d3471838ec5e7a7608fea9f24f8a5f21c528f7a5f7"
+      "sha256": "83a87adb7879c3ea135c5f5479e0c18b4b8de3ffc197eaa21ad08334eaa01d6c"
     },
     "maps/112/world.json": {
       "bytes": 591962,
-      "sha256": "cd1d5ddff2ec4b15f6b2d9d739fb39a81e9acc7df5825306c1bec004c3765e7a"
+      "sha256": "c0329b1888410e86fe76272939307d0eabdc566430cae2cb9509540533732254"
     },
     "maps/130/ground-atlas.png": {
       "bytes": 1562320,
@@ -279,27 +279,27 @@
     },
     "maps/130/world-data.js": {
       "bytes": 454401,
-      "sha256": "80b7305ed7605194bcedbff814a4fddce70f47867c13813b0e2189204a789c67"
+      "sha256": "ab81b7ac6057d9556a0a5c2aefba737636a2c0f3aaf58eeb839c27a81e3fc98b"
     },
     "maps/130/world-validation.json": {
       "bytes": 9521,
-      "sha256": "c252286b82299a604e9ae751c3d6d6aec31a73cac28f12ddecb3bca2435e25b5"
+      "sha256": "0f37c65848dfdda00ecc092fd168d30454725e343d77bb51358fac06ebac21f0"
     },
     "maps/130/world.json": {
       "bytes": 454327,
-      "sha256": "1721e6ed79077492d2864857d1e6b276d5d6046248c676f7ccb647ba0990ddf0"
+      "sha256": "f49a7860f5321e135ae8ef488053a3a2c55f70483e3ae154aa0925272bc7f2fd"
     },
     "npc-assets-validation.json": {
-      "bytes": 2641,
-      "sha256": "cee0eb2a61544f70e54ace5da97ba910b58f1991a2970e9575c2c6d2a0a65b50"
+      "bytes": 2940,
+      "sha256": "9536d45ec1d2a604c3bb2c40e3acc51a3f250b37fda46f31dc0b60742687969d"
     },
     "npc-assets.js": {
-      "bytes": 31102,
-      "sha256": "88f67989590941e524a13631b2661eecae71b867137d9f4d6afb84189d631163"
+      "bytes": 35705,
+      "sha256": "a5e2eaa2ff9e93e96cbb5013666b14ef08993409d28b999943316f5286cdaef9"
     },
     "npc-assets.json": {
-      "bytes": 31083,
-      "sha256": "522a76adb31fa7becd7cb4dbb914032204bc4301d6fff95913d0f31d8e537b11"
+      "bytes": 35686,
+      "sha256": "f115e3a14db935668dac0fe75cb0b5e206ed1f6949c7ec38619acdf379eaeb9c"
     },
     "npc/16.png": {
       "bytes": 13106,
@@ -379,15 +379,15 @@
     },
     "world-data.js": {
       "bytes": 624136,
-      "sha256": "d36ac1e7f1ccae54c8db736ee6f1fe0aadf7308ff77d3092a398b62a89a35304"
+      "sha256": "914dd78bf3e4cd2e836a7bfb42de6e19473a5217ae13fcae5bd8228c687ca600"
     },
     "world-validation.json": {
       "bytes": 8046,
-      "sha256": "13f111dd877ba5689deed53739468da78f05cc20bccf4a50683895fc56e2f25e"
+      "sha256": "737e6c1522aa8c678e2049894c5e581eda4596600e887c944fbd3f7e53698f3f"
     },
     "world.json": {
       "bytes": 624018,
-      "sha256": "9ec3b77d9fd4fb064e8f9073196bceb957ace727e3d69167a8fc483b2f755c95"
+      "sha256": "55b75ac996edb21c639827c2aa6e32cae4719cd77691abde70ff36b57f161a24"
     },
     "gameplay/149.png": {
       "bytes": 300475,
@@ -404,6 +404,30 @@
     "npc/210.png": {
       "bytes": 23295,
       "sha256": "bd459de3f6e35a8eced2620b85369c89c13dafada50d006560dc73b3c49f841d"
+    },
+    "maps/017/ground-atlas.png": {
+      "bytes": 1101893,
+      "sha256": "aecccd1a39a976ae2ec64bbdda8ba5e9cb13f668d69e85070746d4036ad17f46"
+    },
+    "maps/017/objects-atlas.png": {
+      "bytes": 846627,
+      "sha256": "7cb2e2ee7f83fb7f55aef91b887634737417e167fcf331a76defc3054cdf557d"
+    },
+    "maps/017/world-data.js": {
+      "bytes": 668110,
+      "sha256": "84b381cbd139539bb961e41053e161ded89f02b95acad7034acfc0479b1fdca0"
+    },
+    "maps/017/world-validation.json": {
+      "bytes": 5583,
+      "sha256": "40c61730e4498e804815884b5217923b975a278a1b95134309937c0df113a481"
+    },
+    "maps/017/world.json": {
+      "bytes": 668036,
+      "sha256": "6228e15d4bf37e574f7edac7db4702359c85185f2e0c2057ea8bf0859dc8bd15"
+    },
+    "npc/251.png": {
+      "bytes": 56554,
+      "sha256": "4c8434cbae3602b93e0c04c77c2311db155e1294f836388694d2a37bd8ef602d"
     }
   }
 }

@@ -16,6 +16,7 @@ from evasion_profile import profile as evasion_profile
 from skill_effect_session import SkillEffectSession
 from shop_session import ShopSession,shop_capabilities
 from quest_action_session import QuestActionSession
+from quest_action_profile import menu_allowed
 from skill_learning_profiles import profile as skill_learning_profile
 from skill_allocation import allocation_result
 from skill_allocation_profiles import profile as skill_allocation_profile
@@ -929,6 +930,7 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
    if not entity or entity['kind']!=5 or entity['resource']!=obj.get('expected_resource'):raise ValueError('NPC已离开或身份已变化')
    policy=POLICY.get(entity['resource'])
    if not policy:raise ValueError('此NPC服务尚未完成行为核验')
+   if not menu_allowed(entity['resource'],self.world):raise ValueError('此NPC的后续任务阶段尚未开放；不会重复写入进度')
    choice=1 if path=='/api/npc/open' else obj.get('choice')
    revision=None if path=='/api/npc/open' else obj.get('revision')
    npc_request(entity['id'],choice)
@@ -941,7 +943,7 @@ class StandaloneBridge(OrdinaryPickupSession,StoragePetSession,StorageGoldSessio
    if not send:return result
    self.publish_dialog(result);epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone;request_id=result['request_id']
    owned=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone and self.dialog_session is flow
-   allowed=lambda:owned() and self.ready and flow.pending is not None and flow.pending['request_id']==request_id
+   allowed=lambda:owned() and self.ready and menu_allowed(entity['resource'],world) and world['entities'].get(obj['npc_key']) is entity and flow.pending is not None and flow.pending['request_id']==request_id
    try:await asyncio.wait_for(client.send_guarded(npc_request(entity['id'],choice),allowed),3)
    except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
     if owned():

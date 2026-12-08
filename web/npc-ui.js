@@ -50,7 +50,7 @@ class NpcUI {
  }
  async select(option){
   const d=this.flow.dialog;if(!d)throw Error('对话已失效');
-  if(d.resource===210&&[6,12].includes(option.id)){this.previewQuest(d);return}
+  if(((d.resource===210&&[6,12].includes(option.id))||(d.resource===251&&[101,32].includes(option.id)))){this.previewQuest(d);return}
   if(d.resource===267&&option.id===201){this.previewLearning(d);return}
   if(d.resource===383&&option.id===2){
    if(!window.starterRewardUI?.preview(d))throw Error('首次奖励条件已变化，请同步后重新打开菜单');
@@ -91,18 +91,18 @@ class NpcUI {
   const signature=JSON.stringify(npcs.map((n,i)=>[n.key,n.resource,n.cell,labels[i]]));
   if(this.listSignature!==signature){this.listSignature=signature;$('npc-list').replaceChildren(new Option('请选择…',''),...npcs.map((n,i)=>new Option(labels[i],n.key)))}
   if(!npcs.some(n=>n.key===this.selected))this.selected=null;$('npc-list').value=this.selected||'';
-  const npc=this.world?.entities[this.selected],canOpen=!!this.capabilities[npc?.resource]?.open;
+  const npc=this.world?.entities[this.selected],treeStage=npc?.resource===251&&(this.world?.quests_snapshot_complete!==true||this.world?.map!=='017'||this.world?.quests?.['1']!==2||Object.hasOwn(this.world?.quests||{},'2')&&this.world.quests['2']!==1),canOpen=!!this.capabilities[npc?.resource]?.open&&!treeStage;
   $('npc-open').disabled=!ready||this.busy||!!pending||!!this.flow.uncertain||((window.petUI?.busy||(window.petReviveUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy||(window.growthUI?.busy||window.skillAllocationUI?.busy||window.selfEvasionUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||!canOpen;
   $('npc-list').disabled=!ready||this.busy||!!pending;
-  $('npc-coverage').textContent=npc&&!canOpen?'此NPC服务尚未接入。':'当前开放已确认的对话；未完成核验的选项暂不可选。';
+  $('npc-coverage').textContent=treeStage?'神树当前任务阶段不可对话；后续进度操作仍待接入。':npc&&!canOpen?'此NPC服务尚未接入。':'当前开放已确认的对话；未完成核验的选项暂不可选。';
   $('npc-dialog').hidden=!d&&!pending;
   paintText($('npc-text'),d?d.text:(pending?.closed?'对话窗口已关闭，等待旧回复结束。':pending?'正在等待服务器…':''),d?.text_encoding_valid);
   $('npc-close').disabled=!ready||this.busy||!(d||pending)||!!pending?.closed;
   const options=(d?.options||[]).map(option=>{
    const b=document.createElement('button');b.type='button';b.style.whiteSpace='pre-wrap';paintText(b,option.text,option.text_encoding_valid);
-   const allowed=((this.capabilities[d.resource]?.choices||[]).includes(option.id)||d.resource===383&&option.id===2&&window.starterRewardUI?.canPreview(d)||d.resource===267&&option.id===201&&window.skillLearningUI?.canPreview(d)||d.resource===210&&[6,12].includes(option.id)&&window.questActionUI?.canPreview(d))&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
+   const allowed=((this.capabilities[d.resource]?.choices||[]).includes(option.id)||d.resource===383&&option.id===2&&window.starterRewardUI?.canPreview(d)||d.resource===267&&option.id===201&&window.skillLearningUI?.canPreview(d)||((d.resource===210&&[6,12].includes(option.id))||(d.resource===251&&[101,32].includes(option.id)))&&window.questActionUI?.canPreview(d))&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
    b.disabled=!ready||this.busy||!!pending||((window.petUI?.busy||(window.petReviveUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy||(window.growthUI?.busy||window.skillAllocationUI?.busy||window.selfEvasionUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||!allowed;b.dataset.choice=option.id;
-   if(!allowed)b.title='此选项的结果尚未完成核验';b.onclick=d.resource===210&&[6,12].includes(option.id)?()=>this.previewQuest(d):d.resource===267&&option.id===201?()=>this.previewLearning(d):()=>this.run(()=>this.select(option));return b;
+   if(!allowed)b.title='此选项的结果尚未完成核验';b.onclick=((d.resource===210&&[6,12].includes(option.id))||(d.resource===251&&[101,32].includes(option.id)))?()=>this.previewQuest(d):d.resource===267&&option.id===201?()=>this.previewLearning(d):()=>this.run(()=>this.select(option));return b;
   });$('npc-options').replaceChildren(...options);
  }
 }

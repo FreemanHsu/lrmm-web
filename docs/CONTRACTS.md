@@ -562,3 +562,5 @@ T599新增017到现有按需地图注册/构建及NPC251原np030资源。原碰�
 T600新增独立gateway/quest_consumption.py纯模型，不直接改任务1公共类。建议ConsumptionQuestIntent(request_id,action,expected,*,npc,sequence)，quest固定2；expected沿用完整quests/gold/inventory。接受实际42/A7/85以及调用者已经投影的完整inventory，先由模型重放/核对原85前后像，再累计精确消耗；领取需要三珠各1减少、42/2/1与原A7，提交需要357×1减少、42/2/2与原A7。原Lua文本/扣物查找与重复堆/附加字段语义需小范围静态确认，不以加总猜槽，不能把68快照当旧ACK；未知/超量/无关改动冲突与恢复不重发，不能假造奖励。原task1所有行为不变，公共adapter由root在纯模型交付后集成。接口最终签名及支持范围先短消息确认，有证据不足点明确收窄可操作条件但保留范围。
 
 NPC251完成后choice1写隐藏switch10；不作为只读自动open，普通刷新只GET/SSE；领取前choice1/2必须是当前menu/原visible实体/同epoch绑定。choice101和32作为显式经济意图，只发一次；实际菜单没有33不得臆造。后续状态恢复只能重建当前状态，不补旧操作ACK。059/023 secondary视觉由有限原版研究确认，不能仅注册地图就称视觉一致。
+
+T600交付接口已接：inventory()为最后由实际85验证的全库存深拷贝，observe(body,sequence,inventory=已投影像)核完整重放；observed={quest,dialog,consumed:[{item,quantity:1,slot,before,after}]}，consumed按实际到达顺序为唯一资源子集，不要求固定三珠前缀。root先核其它资产再调用模型，连续性使用模型已证库存。任务2预览按原扣物路径统计所有匹配珠（含附加字段），任务1仍显示普通珠。NPC251完成后隐藏switch10普通open目前显式未开放，保留后续范围；不标整个任务链完成。

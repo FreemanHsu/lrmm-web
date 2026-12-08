@@ -5,6 +5,7 @@ The transport/state machinery is generic; only individually evidenced actions
 are enabled until economic postconditions for the remaining branches exist.
 """
 POLICY={
+    251:{'open':'quest_menu','choices':{n:'quest_menu' for n in (2,33)},'basis':'T598 quest251; stage guard excludes completed hidden-switch10 write;101/32 require consumption intent'},
     210:{'open':'read_only','choices':{n:'read_only' for n in (2,3,4,5)},'basis':'T558 original quest210 menu reads; final6/12 require separate quest action intent'},
     # T418 original267 menu branches only. Economic201 is separately guarded.
     267:{'open':'read_only','choices':{53:'read_only',72:'read_only',82:'read_only',121:'read_only',202:'read_only'},'basis':'T418 NPC_QUEST_267 original skill1 path; final201 requires skill learning intent'},
