@@ -163,7 +163,7 @@ def ensure_monster_visibility(x, state):
             state=x.state()
     raise AssertionError('Survey exhausted')
 
-def prepare_monster_target(x,selector=choose):
+def prepare_monster_target(x,selector=choose,*,recoverable_selection=None):
     p=x.page;p.goto(ORIGIN+'/',wait_until='domcontentloaded');p.wait_for_function('!!window.fireballUI && !!window.gameplay')
     s=x.snapshot('fresh_gateway');require(s['phase']=='offline' and not s['connected'] and s['world'] is None,'Gateway occupied')
     x.click('#character-login','/api/login',{'select_character':True});s=x.wait(lambda s:s['phase']=='selecting');x.snapshot('actual_roster',s)
@@ -183,7 +183,8 @@ def prepare_monster_target(x,selector=choose):
     try:s=x.wait(monster_visible,timeout=3)
     except AssertionError:s=ensure_monster_visibility(x,x.state())
     try:selector(s)
-    except AssertionError:
+    except AssertionError as error:
+        if recoverable_selection is not None and not recoverable_selection(error):raise
         entities=[e for e in s['world']['entities'].values() if e.get('kind')==4 and e.get('status')!=1 and e.get('hp',0)>0]
         goal=p.evaluate('''entities=>{
           const w=worldPreview,from=w.sim.player.cell,options=[];
@@ -204,7 +205,9 @@ def prepare_monster_target(x,selector=choose):
         def ready(s):
             if not complete(s):return False
             try:selector(s);return True
-            except AssertionError:return False
+            except AssertionError as error:
+                if recoverable_selection is not None and not recoverable_selection(error):raise
+                return False
         s=x.wait(ready,timeout=10)
     return s
 

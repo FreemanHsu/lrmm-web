@@ -41,4 +41,6 @@ root独占公共接口、主记录、配置缓存和实服。短期agent明确�
 
 每里程碑验收后清理：停止使用、原提交与集成等价、无未保存成果、ignored独有产物先hash归档、完整bundle核验，再移除任务树/临时本地分支/附件。保留main、当前集成及活跃/待验成果，不重写历史或覆盖改动。新增通用tools/cleanup_accepted_tasks.py复用经过root审核的计划，默认只读核验，显式execute才删除，避免逐批复制清理工具。完整目标active，阶段报告不是审批节点。
 
-T774接线进度：T775原e084ed5→de44d4a、T776原8e4a5ec→ec6c7b2已集成；root13位source门禁/正常文案与I/F1/shared gate/实体观察接线，12正常Chrome离线检查/37DOM/29Python通过，浏览器已关闭。T777会话在7a16b3d独立树实施，standalone实际95/endpoint尚未接，不能称实服可用。T775/T776停止但仍待整批集成验收后清理；T777活跃须保留。
+T774接线进度：T775原e084ed5→de44d4a、T776原8e4a5ec→ec6c7b2、T777原3e6f938→8036327已集成；root13位source门禁/正常文案与I/F1/shared gate/实体观察接线，12正常Chrome离线检查/37DOM通过。root已接生产Standalone的AreaStunSession继承、95分发、能力与endpoint，并将T777测试改为真实生产dispatcher，68项area相关Python通过。三代理停止，任务树保留至整批有限验收后清理。没有运行网关；默认无联网回归执行中，之后才申请root独占操作权运行一次群体技能。
+
+T778独立驱动复核指出唯一实际98计数、完整44/techniques/MP核对与靠近失败分类三项缺口；root已补齐，四项纯driver检查通过。实服脚本仅距离类失败可进入有限靠近；配置/MP/其他玩家/已观察效果均立即停止，绝不借重连清观察再施放。实际95和45、MP消费、恢复与完整资产仍未实测，本批不预先标通过。

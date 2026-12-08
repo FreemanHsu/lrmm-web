@@ -1,6 +1,6 @@
-"""Offline AreaStunSession + old production bridge harness, real write lock.
+"""Offline production StandaloneBridge area dispatch, real write lock.
 
-The explicit 95/continuity adapter is not a production dispatcher claim.
+No test-only 95 or continuity adapter replaces production routing.
 No account, network, API, current configuration or shared cache is accessed.
 """
 import _paths
@@ -17,17 +17,8 @@ from client import GameClient
 import test_fireball_session as fixture
 
 
-class AreaBridge(AreaStunSession, fixture.FireballBridge):
-    def _area_stun_profile(self):
-        return deepcopy(PROFILE)
-
-    async def on_packet(self, body, timestamp):
-        await super().on_packet(body, timestamp)
-        if self.world:
-            if body[0] == 0x95:
-                self.observe_area_stun_result(body)
-            self.check_area_stun_continuity()
-
+class AreaBridge(fixture.FireballBridge):
+    pass  # Use the production learned-skill capability and dispatcher.
 
 class AreaStunSessionTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
@@ -52,7 +43,7 @@ class AreaStunSessionTests(unittest.IsolatedAsyncioTestCase):
         await self.b.on_packet(body, 2167906507.630166 + self.b.skill_rx_seq)
 
     async def submit(self, **changes):
-        return await self.b.cast_area_stun(self.obj | changes)
+        return await self.b.api_post('/api/skill/area-stun', self.obj | changes)
 
     async def mp(self, value=90):
         await fixture.FireballSessionTests.mp(self, value)
