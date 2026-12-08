@@ -35,7 +35,9 @@ class QuestRouteAssetsTests(unittest.TestCase):
         cls.temp = tempfile.TemporaryDirectory(dir=parent)
         cls.out = Path(cls.temp.name)
         cls.evidence = json.loads(EVIDENCE.read_text())
-        cls.npcs = build_npc_assets(CLIENT, cls.out)
+        # Preserve the archived T563 eight-NPC payload and all its byte checks.
+        # Current default NPC251 coverage is in test_npc251_assets/test_npc_assets.
+        cls.npcs = build_npc_assets(CLIENT, cls.out, resources=(16,17,28,84,90,210,267,383))
         with contextlib.redirect_stdout(io.StringIO()):
             cls.report = gameplay.build(output_dir=cls.out)
         cls.monsters = read_packs(cls.out/'gameplay-assets.js')

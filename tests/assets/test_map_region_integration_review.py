@@ -246,7 +246,7 @@ class RegionIntegrationReview(unittest.TestCase):
                 suffix = Path('.') if mid == '057' else Path('maps')/mid
                 for name in ('world.json','world-data.js','world-validation.json','ground-atlas.png','objects-atlas.png'):
                     self.assertEqual((OUT/'registered'/suffix/name).read_bytes(), (OUT/'baseline'/suffix/name).read_bytes())
-        self.assertEqual(set(build_world.MAPS), {'057','111','112','130','003'})
+        self.assertEqual(set(build_world.MAPS), {'057','111','112','130','003','017'})
         self.report['checks']['default_unchanged'] = {'maps': 4, 'byte_identical_outputs': 20,
                                                      'baseline_commit': '6b0f2e1'}
 

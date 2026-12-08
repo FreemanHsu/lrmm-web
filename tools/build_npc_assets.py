@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline, explicit-root NPC art builder for reviewed NPC16/17/28/84/90/210/267/383.
+"""Offline, explicit-root NPC art builder for reviewed NPC16/17/28/84/90/210/251/267/383.
 
 Pure mapping/validation imports need neither Pillow nor resource configuration.
 Adding an NPC requires reviewed SCT/INA/AN fingerprints, not a monster-ID fallback.
@@ -46,6 +46,10 @@ VERIFIED = {
         'data/script/N0210.sct': '9b5fc1c5a4bc189dbd9b8a3d4bfd97e9e2f29365796239d28801cb8a4650abb3',
         'data/sprite/np005.ina': 'bab55a3ff60f72ef93523be10ea1c8b15bec5fa932430729d9bd4f234cbb8695',
         'data/sprite/np005.an': '4c4aec91fa64b0372fe4c72f15d12eafcc3b62bf47206d672e1b48ebb584cc37'}},
+    251: {'sprite': 30, 'menu_type': 51, 'files': {
+        'data/script/N0251.sct': '90b880d8a567f33a2e2eb3749a6bc44df06afc0f3558dae574e5454f36913ffd',
+        'data/sprite/np030.ina': 'a79f65a2fd283e8d42e70f0f8849bee5b87cf815b95924825a153a33d2f36251',
+        'data/sprite/np030.an': 'ce3540e7455b745d4dd68879663edeb09af8085211a42cd02cf3a4e19fe292e3'}},
     267: {'sprite': 56, 'menu_type': 51, 'files': {
         'data/script/N0267.sct': '43c629e68d6f2be3e3d598a20d9a1a9528410f74d5c5bdfb3d02eb3924936bf5',
         'data/sprite/np056.ina': '89dd0c311c40509852d2df5de1a8881d6ff1c08c2f166d1193c6af33999929b8',

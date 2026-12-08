@@ -84,7 +84,7 @@ class Ob138ProjectionAssetsTest(unittest.TestCase):
         (OUT/'asset-verification.json').write_text(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2))
 
     def test_registered_four_maps_byte_identical_under_explicit_profile(self):
-        self.assertEqual(set(MAPS), set(EXPECTED) | {'003'})
+        self.assertEqual(set(MAPS), set(EXPECTED) | {'003', '017'})
         for mid, (world_hash, atlas_hash) in EXPECTED.items():
             with self.subTest(map=mid), contextlib.redirect_stdout(io.StringIO()):
                 build(mid, output_dir=OUT/'registered', ina_profile=projection.PROFILE)
