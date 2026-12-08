@@ -2,6 +2,7 @@
 import argparse
 from copy import deepcopy
 import importlib.util
+import json
 from pathlib import Path
 import tempfile
 import struct
@@ -62,7 +63,90 @@ def prepared_input():
     return report,terminal,proof,args
 
 
+
+def preflight_inputs(out):
+    report,terminal,proof,_=prepared_input()
+    # T616 used an owned recovery: historical closed process retained retry1.
+    terminal['retry']=1;report['close_identity']['retry']=1;report['steps'][0]['state']['retry']=1
+    fresh=deepcopy(terminal);fresh['retry']=0;fresh['transport']['last_close']=None
+    a=argparse.Namespace(before_epoch=terminal['epoch'],gateway_pid=123,exclusive_root_lease=True,
+        source_commit='a'*40,loaded_gateway_commit='a'*40,source_digest=d.digest({}),preparation_source_commit='f'*40)
+    def save(name,value):
+        path=Path(out)/(name+'.json');path.write_text(json.dumps(value))
+        setattr(a,name,str(path));setattr(a,name+'_sha256',d.sha(path))
+    save('preparation_terminal',terminal);save('preparation_report',report)
+    proof.update(report_sha256=a.preparation_report_sha256,terminal_sha256=a.preparation_terminal_sha256)
+    save('preparation_proof',proof);save('offline_state',fresh)
+    lease=dict(owner='root',status='active',character='1707120702',slot=2,source_commit=a.source_commit,
+        loaded_gateway_commit=a.source_commit,gateway_pid=123,before_offline_epoch=a.before_epoch,
+        offline_state_sha256=a.offline_state_sha256,account_ref='configured test account (not emitted)',
+        purpose='T618 synthetic offline unit only',expected_end='test only')
+    save('root_lease',lease)
+    return a,fresh,terminal
+
+
 class DriverTests(unittest.TestCase):
+    def test_preflight_separates_historical_retry_close_from_fresh_gateway(self):
+        with tempfile.TemporaryDirectory() as out:
+            a,fresh,terminal=preflight_inputs(out)
+            with patch.object(d,'hashes',return_value={}),patch.object(d.q,'head',return_value=a.source_commit):
+                source,ref=d.preflight(a)
+            self.assertEqual(source,{})
+            self.assertEqual(terminal['retry'],1);self.assertIsNotNone(terminal['transport']['last_close'])
+            self.assertEqual(fresh['retry'],0);self.assertIsNone(fresh['transport']['last_close'])
+            self.assertNotEqual(a.offline_state,a.preparation_terminal)
+            self.assertNotEqual(a.offline_state_sha256,a.preparation_terminal_sha256)
+            self.assertEqual(ref['pets']['0:0']['resource'],208)
+            r=d.Run(a,source,ref,Path(out));r.fresh_gateway(fresh)
+            self.assertIn('offline_state',r.report['input_bindings'])
+            with self.assertRaises(AssertionError):r.fresh_gateway(terminal)
+
+    def test_preflight_rejects_historical_state_as_fresh_and_wrong_epoch_or_sha(self):
+        for problem in ('history','retry','close','epoch','lease_history_sha','fresh_sha'):
+            with self.subTest(problem=problem),tempfile.TemporaryDirectory() as out:
+                a,fresh,terminal=preflight_inputs(out)
+                if problem=='history':fresh=terminal
+                if problem=='retry':fresh['retry']=1
+                if problem=='close':fresh['transport']['last_close']=terminal['transport']['last_close']
+                if problem=='epoch':fresh['epoch']+=1
+                path=Path(a.offline_state);path.write_text(json.dumps(fresh));a.offline_state_sha256=d.sha(path)
+                lease=d.read(Path(a.root_lease));lease['offline_state_sha256']=a.preparation_terminal_sha256 if problem=='lease_history_sha' else a.offline_state_sha256
+                Path(a.root_lease).write_text(json.dumps(lease));a.root_lease_sha256=d.sha(Path(a.root_lease))
+                if problem=='fresh_sha':a.offline_state_sha256='0'*64
+                with patch.object(d,'hashes',return_value={}),patch.object(d.q,'head',return_value=a.source_commit),self.assertRaises(AssertionError):d.preflight(a)
+
+    def test_normal_real_login_guard_accepts_only_attested_fresh_state(self):
+        class StopAfterLogin(Exception):pass
+        with tempfile.TemporaryDirectory() as out:
+            a,fresh,_=preflight_inputs(out)
+            with patch.object(d,'hashes',return_value={}),patch.object(d.q,'head',return_value=a.source_commit):source,ref=d.preflight(a)
+            r=d.Run(a,source,ref,Path(out));r.page=Mock();r.state=Mock(return_value=fresh);r.observe=Mock()
+            r.wait_auth=Mock(side_effect=StopAfterLogin)
+            route=Mock();route.request.url=d.q.ORIGIN+d.LOGIN;route.request.method='POST';route.request.post_data_json=dict(select_character=True)
+            r.page.locator.return_value.click.side_effect=lambda:r.guard(route)
+            response=Mock();response.value.status=200
+            r.page.expect_response.return_value.__enter__=Mock(return_value=response)
+            r.page.expect_response.return_value.__exit__=Mock(return_value=False)
+            with patch.object(d.q,'hashes',return_value={}),patch.object(d.q,'head',return_value=a.source_commit),self.assertRaises(StopAfterLogin):r.normal()
+            route.continue_.assert_called_once();route.abort.assert_not_called()
+            self.assertEqual(r.budget.counts,{d.LOGIN:1});self.assertTrue(r.owned)
+            self.assertEqual(next(v['state'] for v in r.report['steps'] if v['step']=='fresh_gateway'),fresh)
+
+    def test_normal_and_guard_reject_stale_terminal_without_network(self):
+        for stage in ('normal','guard'):
+            with self.subTest(stage=stage),tempfile.TemporaryDirectory() as out:
+                a,fresh,terminal=preflight_inputs(out)
+                with patch.object(d,'hashes',return_value={}),patch.object(d.q,'head',return_value=a.source_commit):source,ref=d.preflight(a)
+                r=d.Run(a,source,ref,Path(out));r.page=Mock();r.state=Mock(return_value=terminal);r.observe=Mock()
+                if stage=='normal':
+                    with self.assertRaises(AssertionError):r.normal()
+                    r.observe.assert_not_called();r.page.locator.assert_not_called()
+                else:
+                    route=Mock();route.request.url=d.q.ORIGIN+d.LOGIN;route.request.method='POST';route.request.post_data_json=dict(select_character=True)
+                    r.armed=d.LOGIN;r.before=fresh;r.guard(route)
+                    route.abort.assert_called_once();route.continue_.assert_not_called();self.assertTrue(r.budget.poisoned)
+                self.assertFalse(r.budget.counts);self.assertFalse(r.owned)
+
     def test_t613_policy_isolation(self):
         s=state();f.enemy(s);self.assertEqual(f.d.expected_post(d.ATTACK,s,501,{},enemy=d.q.target(s,'4:8',()))['actor'],3)
         self.assertNotIn(d.RECALL,f.d.POSTS);self.assertIn(d.RECALL,d.q.POSTS)
@@ -286,7 +370,7 @@ class DriverTests(unittest.TestCase):
             r.observe=Mock();r.snapshot=Mock();r.click=Mock();r.wait_auth=Mock(return_value=(s,{}));r.wait=Mock(return_value=s);r.entry=Mock()
             r.approach_enemy=Mock(side_effect=d.q.Partial('no_current197_in_finite_search'));r.recall=Mock();r.recover=Mock()
             r.available_drops=Mock(return_value=[]);r.close_normal=Mock();r.pickup=Mock()
-            with patch.object(d.q,'offline'),patch.object(d,'expected_post'):r.normal()
+            with patch.object(r,'fresh_gateway'),patch.object(d,'expected_post'):r.normal()
             r.recall.assert_called_once();r.recover.assert_called_once_with(via_drop=None);r.close_normal.assert_called_once();r.pickup.assert_not_called()
             self.assertEqual(r.report['status'],'partial');self.assertFalse(r.report['collection_confirmed'])
             self.assertEqual(r.report['stop_reason'],'no_current197_in_finite_search')
@@ -297,7 +381,7 @@ class DriverTests(unittest.TestCase):
             r.observe=Mock();r.click=Mock();r.wait_auth=Mock(return_value=(s,{}));r.wait=Mock(return_value=s);r.entry=Mock()
             r.approach_enemy=Mock(side_effect=d.q.Partial('bounded_no_target'));r.recall=Mock(side_effect=AssertionError('Unknown receipt'))
             r.cleanup=Mock();r.recover=Mock();r.pickup=Mock();r.close_normal=Mock()
-            with patch.object(d.q,'offline'),patch.object(d,'expected_post'):r.normal()
+            with patch.object(r,'fresh_gateway'),patch.object(d,'expected_post'):r.normal()
             r.recall.assert_called_once();r.cleanup.assert_called_once();r.recover.assert_not_called();r.pickup.assert_not_called();r.close_normal.assert_not_called()
             self.assertEqual(r.report['status'],'partial');self.assertEqual(r.report['stop_reason'],'recall_not_confirmed')
             self.assertEqual(next(v['state'] for v in r.report['steps'] if v['step']=='partial_before_owned_close'),s)

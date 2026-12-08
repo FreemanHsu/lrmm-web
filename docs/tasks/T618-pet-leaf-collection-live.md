@@ -12,10 +12,17 @@
 
 ## root运行参数
 
-`--preparation-report/--preparation-terminal/--preparation-proof`各配同名`-sha256`；`--preparation-source-commit`为实际T616冻结源码；`--source-commit/--loaded-gateway-commit/--source-digest/--gateway-pid/--before-epoch`为当前root已验进程，`--root-lease/--root-lease-sha256 --exclusive-root-lease`绑定当前独占权。先`--preflight-only`，再显式`--execute-pet-leaf-live --output var/新目录`。`--help`和`--print-source-digest`完全离线。未提供真实未来输入不执行preflight、不伪造报告。
+`--preparation-report/--preparation-terminal/--preparation-proof`各配同名`-sha256`；另外必须提供新网关实际fresh离线的`--offline-state/--offline-state-sha256`，不能重用历史preparation-terminal；`--preparation-source-commit`为实际T616冻结源码；`--source-commit/--loaded-gateway-commit/--source-digest/--gateway-pid/--before-epoch`为当前root已验进程，`--root-lease/--root-lease-sha256 --exclusive-root-lease`绑定当前独占权。先`--preflight-only`，再显式`--execute-pet-leaf-live --output var/新目录`。`--help`和`--print-source-digest`完全离线。未提供真实未来输入不执行preflight、不伪造报告。
 
 ## 验证与保留范围
 
 已提交任务初版5d063f5，按root授权merge已提交依赖596dc226534e0bc06c767839dc587c816cc8a5bb后验证；依赖merge不作为任务补丁交付。23项离线专项全部通过（最终2.216秒），涵盖真实生产PetLifecycle的合成B6/B8/53/8E/67重放、正常UI选择、75/76、完整资产负向、随机无leaf、召回未知partial；这不是实服成功证明。`--help`、动态digest及diff whitespace检查通过。未登录、未调用API、未开浏览器或访问网络；真实准备、T617正常UI、T619成长投影、023宠战能力、随机357、召回和恢复均待root冻结集成后实服。
 
 本任务必要产物均为三个提交文件，无私有var产物。验收集成后由root按里程碑规则核补丁等价、clean和证据归档后清理本任务worktree/临时分支；当前仍待验收，保留。
+
+
+## T621审查后的fresh离线前态修正
+
+旧版本preflight错误把历史T616 terminal用作当前网关offline输入；真实历史含retry>=1与已关闭last_close，正常新网关LOGIN要求retry0/last_close=null，两者不能混用。追加独立fresh输入与SHA，preflight分别精确验证历史根审关闭和新网关fresh形状，两者epoch必须等于before_epoch。root lease的offline_state_sha256只绑定fresh；报告input_bindings和运行时冻结同时保存历史三文件与fresh文件。normal及LOGIN guard在原严格offline检查之外，再核当前完整fresh状态与独立root观测一致（仅bridge_ms/last_event_id是可变观测字段），没有修改生产登录或放宽旧关闭证明。
+
+27项离线专项3.142秒全部通过。新增测试按T616真实形状保留历史retry1/非空完整last_close，覆盖fresh成功、历史错用、错误epoch/SHA/lease绑定，以及normal实际click→继承LOGIN guard→一次budget的执行路径；没有mock掉offline拒绝。历史terminal在normal和guard均零业务拒绝。只新增修复提交，不改已有历史；仍无实服、API、浏览器或网络操作。

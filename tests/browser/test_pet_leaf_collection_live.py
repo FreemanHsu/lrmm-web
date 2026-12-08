@@ -20,6 +20,7 @@ FIELDS=q.FIELDS
 LOGIN,SELECT,MOVE,ATTACK,STOP,PICKUP,RESYNC,LOGOUT=q.LOGIN,q.SELECT,q.MOVE,q.ATTACK,q.STOP,q.PICKUP,q.RESYNC,q.LOGOUT
 RECALL='/api/pets/recall'
 INPUTS=('preparation_report','preparation_terminal','preparation_proof')
+FROZEN_INPUTS=(*INPUTS,'offline_state')
 OWN=('tests/browser/test_pet_leaf_collection_live.py','tests/unit/test_pet_leaf_collection_live_driver.py','docs/tasks/T618-pet-leaf-collection-live.md')
 original_hashes,original_assets,original_expected,original_cross=q.hashes,q.assets,q.expected_post,q.cross_entry_pets
 original_attribution=q.attributed_drops
@@ -290,14 +291,15 @@ def preflight(a):
     source=hashes();current=q.head()
     require(re.fullmatch('[0-9a-f]{40}',a.source_commit or '') and a.source_commit==a.loaded_gateway_commit==current
         and a.source_digest==digest(source),'Frozen loaded source differs')
-    for name in (*INPUTS,'root_lease'):
+    for name in (*FROZEN_INPUTS,'root_lease'):
         require(sha(Path(getattr(a,name)).resolve())==getattr(a,name+'_sha256'),'Exact input SHA required: '+name)
     r,t,p=(read(Path(getattr(a,k)).resolve()) for k in INPUTS)
     reference,cells=preparation_reference(r,t,p,report_sha=a.preparation_report_sha256,
         terminal_sha=a.preparation_terminal_sha256,source_commit=a.preparation_source_commit)
     require(type(a.before_epoch) is int and a.before_epoch==t['epoch'] and type(a.gateway_pid) is int and a.gateway_pid>1
         and a.exclusive_root_lease,'Exact actual offline epoch/PID/root lease required')
-    a.offline_state=a.preparation_terminal;a.offline_state_sha256=a.preparation_terminal_sha256;a.saved_cells=cells
+    fresh=read(Path(a.offline_state).resolve());q.offline(fresh,a.before_epoch)
+    a.saved_cells=cells
     lease=read(Path(a.root_lease).resolve())
     expected=dict(owner='root',status='active',character='1707120702',slot=2,source_commit=current,loaded_gateway_commit=current,
         gateway_pid=a.gateway_pid,before_offline_epoch=a.before_epoch,offline_state_sha256=a.offline_state_sha256,
@@ -307,7 +309,7 @@ def preflight(a):
 
 
 # Explicit hooks in the isolated helper module. No shared module monkeypatching.
-q.hashes=hashes;q.input_names=lambda a:INPUTS;q.assets=assets;q.cross_entry_pets=cross_pets
+q.hashes=hashes;q.input_names=lambda a:FROZEN_INPUTS;q.assets=assets;q.cross_entry_pets=cross_pets
 q.expected_post=expected_post;q.Budget=Budget;q.attributed_drops=attributed_drops;q.POSTS=q.POSTS|{RECALL}
 q.attack_paths=combat_paths
 
@@ -319,6 +321,23 @@ class Run(q.Run):
         self.report.update(tool='T618',preparation_source_commit=a.preparation_source_commit,pet_recalled=False)
         self.report.pop('route_source_commit');self.report.pop('partial_source_commit')
         self.report['limits'].append('Only actor0 with actual active generation; joint movement checks real75/76 separately; one confirmed recall before recovery.')
+
+    def fresh_gateway(self,s):
+        q.offline(s,self.args.before_epoch)
+        attested=read(Path(self.args.offline_state).resolve())
+        q.offline(attested,self.args.before_epoch)
+        volatile=('bridge_ms','last_event_id')
+        require({k:v for k,v in s.items() if k not in volatile}=={k:v for k,v in attested.items() if k not in volatile},
+            'Fresh gateway differs from independent root offline attestation')
+
+    def guard(self,route):
+        if route.request.method=='POST' and q.urlsplit(route.request.url).path==LOGIN:
+            try:self.fresh_gateway(self.state())
+            except Exception as e:
+                self.budget.poisoned=True
+                self.report['errors'].append(dict(source='guard',method='POST',path=LOGIN,error=q.safe_error(e)))
+                self.safe_save();route.abort();return
+        super().guard(route)
 
     def observe(self):
         # Same bounded passive observer, with complete owner lifecycle events.
@@ -465,7 +484,7 @@ class Run(q.Run):
     def normal(self):
         self.page.goto(q.ORIGIN+'/',wait_until='domcontentloaded')
         self.page.wait_for_function('() => !!window.worldPreview && !!window.gameplay && !!window.characterSelectionUI')
-        s=self.state();q.offline(s,self.args.before_epoch);self.snapshot('fresh_gateway',s);self.observe()
+        s=self.state();self.fresh_gateway(s);self.snapshot('fresh_gateway',s);self.observe()
         self.click('#character-login',LOGIN,s)
         s,_=self.wait_auth(start_epoch=self.epoch,start_retry=self.retry,goal='selecting',timeout=45)
         self.epoch=self.attempt=s['epoch'];self.retry=s['retry'];expected_post(SELECT,s,self.epoch,{})
@@ -513,7 +532,7 @@ class Run(q.Run):
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
     for n in ('print-source-digest','preflight-only','execute-pet-leaf-live','exclusive-root-lease'):p.add_argument('--'+n,action='store_true')
-    names=('source-commit','source-digest','loaded-gateway-commit','preparation-source-commit','root-lease','root-lease-sha256')
+    names=('source-commit','source-digest','loaded-gateway-commit','preparation-source-commit','root-lease','root-lease-sha256','offline-state','offline-state-sha256')
     for n in (*names,'output'):p.add_argument('--'+n)
     for n in INPUTS:p.add_argument('--'+n.replace('_','-'));p.add_argument('--'+n.replace('_','-')+'-sha256')
     p.add_argument('--before-epoch',type=int);p.add_argument('--gateway-pid',type=int);a=p.parse_args(argv)
