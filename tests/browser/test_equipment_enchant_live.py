@@ -1,4 +1,4 @@
-"""Root opt-in: normal 057 shops -> 875/201, or bounded --material311 random flow.
+"""Root opt-in: normal 057 shops -> 875/201, or bounded --material311/--material319 flows.
 
 Import and --self-check are offline. No service/credential/SQL control, retry,
 teleport, synthetic packet or historical-balance substitution. Root owns lease.
@@ -32,6 +32,12 @@ RANDOM_EXTRA = ('docs/tasks/T811-random-enchant-live.md',
                 'docs/evidence/t804-random-enchant-source.json',
                 'docs/evidence/t804-zero-price-source.json')
 RANDOM_LIMIT = 6
+OPTION_LIMIT = 4
+OPTION_PROFILE = dict(RANDOM_PROFILE, profile_id='ordinary-option-upgrade-319-v1',
+                      material_item=319, target_items=[201], option_level=2)
+OPTION_SOURCES = {319: (77, [155, 50], 0)}
+OPTION_EXTRA = ('docs/tasks/T828-option-live.md', 'docs/evidence/t822-option-upgrade-source.json',
+                'docs/evidence/t825-option-config-01.json')
 WITHDRAW = 3000000
 FIELDS = ('option', 'option_level', 'duration', 'synergy', 'synergy_level')
 
@@ -40,9 +46,11 @@ def ordinary(slot, item):
     return dict(slot=slot, item=item, count=1, **dict.fromkeys(FIELDS, 0))
 
 
-def reviewed_quote(catalog, item, *, random=False, quantity=1):
-    resource, _, ceiling = (RANDOM_SOURCES if random else SOURCES)[item]
-    require(type(quantity) is int and (quantity == 1 or random and item == 311 and quantity == RANDOM_LIMIT),
+def reviewed_quote(catalog, item, *, random=False, upgrade=False, quantity=1):
+    require(not upgrade or random and item == 319, 'Only reviewed319 upgrade acquisition')
+    resource, _, ceiling = (OPTION_SOURCES if upgrade else RANDOM_SOURCES if random else SOURCES)[item]
+    require(type(quantity) is int and (quantity == 1 and not upgrade or random and item == 311 and quantity == RANDOM_LIMIT
+            or upgrade and quantity == OPTION_LIMIT),
             'Only reviewed finite purchase quantity allowed')
     rows = [r for r in catalog['items'] if r['kind'] == 2 and r['resource'] == item]
     require(catalog['resource'] == resource and catalog['mode'] == 0
@@ -109,6 +117,7 @@ def one_command(before, after, opcode):
 
 class Flow:
     random = False
+    upgrade = False
     sources = SOURCES
 
     def __init__(self, session, raw):
@@ -186,7 +195,7 @@ class Flow:
         require(s['shop_capabilities'][str(resource)]['purchase_profiles'][str(item)] == dict(
             profile_id=f'ordinary-{item}-v1', item=item, max_count=1 if item == 201 else 999,
             generation='ordinary-zero-v1'), 'Current ordinary purchase capability differs')
-        quote, row = reviewed_quote(c, item, random=self.random, quantity=quantity)
+        quote, row = reviewed_quote(c, item, random=self.random, upgrade=self.upgrade, quantity=quantity)
         if self.random:
             self.prove(label, offset, catalog=c)
         self.p.wait_for_function('id => shopUI.flow.catalog?.request_id === id && !shopUI.locked()', arg=rid)
@@ -403,6 +412,16 @@ class Flow:
 class RandomFlow(Flow):
     random = True
     sources = RANDOM_SOURCES
+    profile = RANDOM_PROFILE
+
+    def target_before(self, slot):
+        return ordinary(slot, 201)
+
+    def postimage(self, target, branch):
+        require(type(branch) is int and branch in ((1, 2, 3, 4) if self.upgrade else (1, 2, 3)),
+                'Unknown random branch; never resend')
+        return {1: dict(target, option=1, option_level=self.profile['option_level']),
+                2: target, 3: None, 4: dict(target, option=0, option_level=0)}[branch]
 
     def snap(self, label, s=None):
         s = super().snap(label, s)
@@ -416,14 +435,19 @@ class RandomFlow(Flow):
         return s
 
     def enchant_random(self, material, target, attempt):
-        label = 'random_' + str(attempt)
+        label = ('upgrade_' if self.upgrade else 'random_') + str(attempt)
         s = self.check(self.x.state()); pocket = s['world']['inventory']['pocket']
+        supported = [{'profiles': [PROFILE, RANDOM_PROFILE, OPTION_PROFILE]}]
+        if not self.upgrade: supported.append({'profiles': [PROFILE, RANDOM_PROFILE]})
         require(s['enchant_capability'] == PROFILE
-                and s.get('enchant_capabilities') == {'profiles': [PROFILE, RANDOM_PROFILE]}
+                and s.get('enchant_capabilities') in supported
                 and s['shop_session']['catalog'] is None and s['storage_session']['closed']
-                and s['npc_session']['dialog'] is None and target == ordinary(target['slot'], 201)
+                and s['npc_session']['dialog'] is None and target == self.target_before(target['slot'])
+                and (not self.upgrade or target['slot'] == 14)
                 and target['slot'] != 12 and pocket.get(str(target['slot'])) == target
-                and material['item'] == 311 and pocket.get(str(material['slot'])) == material,
+                and type(material.get('count')) is int and 1 <= material['count'] <= (OPTION_LIMIT if self.upgrade else RANDOM_LIMIT)
+                and material == dict(ordinary(material['slot'], self.profile['material_item']), count=material['count'])
+                and pocket.get(str(material['slot'])) == material,
                 'Fresh purchased target/material and closed services required')
         self.x.panel('bag')
         def preview():
@@ -433,6 +457,9 @@ class RandomFlow(Flow):
             text = self.p.locator('#enchant-preview').inner_text()
             require('随机' in text and '永久销毁' in text and '消耗材料' in text,
                     'Normal preview must explicitly disclose random destruction and material consumption')
+            if self.upgrade:
+                require('清除附加属性' in text and '等级 1 升级至 1 / 等级 2' in text,
+                        'Upgrade preview must disclose property clearing and next level2')
             self.x.report.setdefault('random_previews', {})[label] = text
         self.cancel(label, preview, '#enchant-cancel'); preview()
         before = self.snap('before_' + label); offset = self.raw.stat().st_size
@@ -441,10 +468,9 @@ class RandomFlow(Flow):
             target_slot=target['slot'], expected_target=target), fresh=True)
         s, op = self.result('inventory_operation', before, 195, label + '_result')
         branch = (op.get('observed', {}).get('result') or {}).get('result')
-        require(type(branch) is int and branch in (1, 2, 3), 'Unknown random branch; never resend')
-        after = {1: dict(target, option=1, option_level=1), 2: target, 3: None}[branch]
+        after = self.postimage(target, branch)
         remaining = dict(material, count=material['count'] - 1) if material['count'] > 1 else None
-        require(op['kind'] == 'enchant_item' and op['profile_id'] == RANDOM_PROFILE['profile_id']
+        require(op['kind'] == 'enchant_item' and op['profile_id'] == self.profile['profile_id']
                 and op['material_slot'] == material['slot'] and op['material'] == material
                 and op['target_slot'] == target['slot'] and op['target'] == target
                 and op['expected_after'] == dict(material=remaining, target=after)
@@ -461,12 +487,13 @@ class RandomFlow(Flow):
         self.p.wait_for_function('id => equipmentEnchantUI.operation?.request_id === id && equipmentEnchantUI.operation.status === "confirmed"', arg=op['request_id'])
         self.x.shot(label + '_confirmed')
         feedback = self.p.locator('#enchant-status').inner_text()
-        require({1: '添加目标附加属性', 2: '保持原样', 3: '已销毁'}[branch] in feedback,
+        require({1: '成功升级至 1 / 等级 2' if self.upgrade else '添加目标附加属性',
+                 2: '保持原样', 3: '已销毁', 4: '附加属性已清除，装备保留'}[branch] in feedback,
                 'Normal UI does not show the actual random branch')
         self.x.report.setdefault('random_attempts', []).append(dict(
             attempt=attempt, request_id=op['request_id'], branch=branch, feedback=feedback,
             target_before=target, target_after=after, material_before=material, material_after=remaining,
-            raw_proof_label=label, outcome={1: 'success', 2: 'failed_retained', 3: 'failed_destroyed'}[branch]))
+            raw_proof_label=label, outcome={1: 'success', 2: 'failed_retained', 3: 'failed_destroyed', 4: 'failed_property_cleared'}[branch]))
         self.x.save()
         return remaining, branch
 
@@ -525,6 +552,78 @@ class RandomFlow(Flow):
         require(not self.x.report['errors'] and source_hashes(self.x.extra_sources) == self.x.source,
                 'Source drift/browser errors')
         self.x.report.update(status='observed_random_confirmed_requires_root_asset_review',
+                             source_hashes_stable=True, action_budget=counts)
+        self.x.save()
+
+
+class OptionFlow(RandomFlow):
+    upgrade = True
+    sources = OPTION_SOURCES
+    profile = OPTION_PROFILE
+
+    def target_before(self, slot):
+        return dict(ordinary(slot, 201), option=1, option_level=1)
+
+    def fresh_target(self, pocket):
+        require(all(type(v) is int for slot in ('12', '14') for v in (pocket.get(slot) or {}).values())
+                and pocket.get('12') == self.target_before(12)
+                and pocket.get('14') == self.target_before(14)
+                and not any(r['item'] == 319 for r in pocket.values()) and len(pocket) < 80,
+                'Fresh slot14 single201 option1/level1, protected slot12 and one empty material slot required')
+        return deepcopy(pocket['14'])
+
+    def run(self):
+        config = json.loads((ROOT / 'docs/evidence/t825-option-config-01.json').read_text())
+        require(all(config.get(k) is True for k in ('complete', 'console_logged_out', 'source_hashes_stable')),
+                'Reviewed current319 configuration required before entry')
+        self.p.goto(ORIGIN + '/', wait_until='domcontentloaded')
+        self.p.wait_for_function('!!window.equipmentEnchantUI && !!window.shopUI && !!window.storageUI')
+        self.x.select_owned_character(2, '1707120702')
+        s = self.x.wait(complete); self.epoch = s['epoch']; self.x.snapshot('fresh_entry', s)
+        self.expected = assets(s['world']); self.x.report['initial_assets'] = deepcopy(self.expected)
+        self.check(s)
+        require(writes(s) == {'zone:send:100': 1, 'zone:send:105': 1}, 'Initial entry contains unexpected action')
+        target = self.fresh_target(s['world']['inventory']['pocket'])
+        require(s.get('enchant_capability') == PROFILE
+                and s.get('enchant_capabilities') == {'profiles': [PROFILE, RANDOM_PROFILE, OPTION_PROFILE]},
+                'Fresh complete319 capability required before material acquisition')
+        self.x.report.update(protected_existing201=deepcopy(s['world']['inventory']['pocket']['12']),
+            upgrade_target=deepcopy(target), random_attempt_limit=OPTION_LIMIT,
+            historical_bank_reference=dict(stored_gold=4196989900,
+                source='T811 saved inventory / t811-root-acceptance; historical external reference only',
+                freshly_observed=False, no_bank_requests=True))
+        self.snap('initial_assets', s)
+        self.x.report['stage'] = 'npc77_fresh_catalog'; self.x.save()
+        _, quote, row = self.open_shop(319, 'initial_quote_319', quantity=OPTION_LIMIT)
+        self.close_shop()
+        material = self.buy(319, quote, row, label='319_batch4')
+        self.x.report['stage'] = 'option_upgrade_trials'; self.x.save()
+        observed = set()
+        for attempt in range(1, OPTION_LIMIT + 1):
+            self.snap('upgrade_trial_' + str(attempt) + '_full_before')
+            material, branch = self.enchant_random(material, target, attempt)
+            observed.add(branch)
+            if branch != 2: break  # Only fully confirmed original1/1 retained is eligible again.
+        self.x.report.update(observed_random_branches=sorted(observed),
+            missing_random_branches=sorted({1, 2, 3, 4} - observed), remaining319=deepcopy(material),
+            stop_reason={1: 'target_upgraded_to_level2', 3: 'target_destroyed',
+                         4: 'target_property_cleared'}.get(branch, 'four_attempt_limit'), fully_accepted=False)
+        self.recover(); self.snap('final_assets'); self.x.close()
+        attempts = len(self.x.report['random_attempts'])
+        limits = {'/api/login': 2, '/api/characters/select': 2, '/api/logout': 2,
+                  '/api/move': 24, '/api/shop/open': 2, '/api/shop/close': 2,
+                  '/api/shop/buy': 1, '/api/inventory/enchant': OPTION_LIMIT, '/api/resync': 1}
+        counts = {path: sum(r['path'] == path for r in self.x.report['requests']) for path in limits}
+        require(all(r['path'] in limits for r in self.x.report['requests'])
+                and all(counts[path] <= cap for path, cap in limits.items())
+                and counts['/api/shop/buy'] == 1 and counts['/api/inventory/enchant'] == attempts
+                and 1 <= attempts <= OPTION_LIMIT
+                and counts['/api/shop/open'] == counts['/api/shop/close'] == 2
+                and counts['/api/resync'] == 1 and self.spent == 0,
+                'Finite319 lifetime budget differs; no target purchase or withdrawal allowed')
+        require(not self.x.report['errors'] and source_hashes(self.x.extra_sources) == self.x.source,
+                'Source drift/browser errors')
+        self.x.report.update(status='observed_option_upgrade_confirmed_requires_root_asset_review',
                              source_hashes_stable=True, action_budget=counts)
         self.x.save()
 
@@ -631,22 +730,121 @@ def random_self_check():
     print('T811 offline fresh quote, zero-price batch6, three random branches and missing-receipt checks passed')
 
 
+def option_self_check():
+    """Pure319 quote/target/branch checks; no transport, credentials or browser."""
+    import struct
+    flow = object.__new__(OptionFlow)
+    old = object.__new__(RandomFlow)
+    target = flow.target_before(14); protected = flow.target_before(12)
+    pocket = {'12': protected, '14': target, '13': ordinary(13, 311)}
+    require(flow.fresh_target(pocket) == target, 'Existing311 may remain protected; never consume it')
+    for changed in ({'12': protected}, {'14': target},
+                    dict(pocket, **{'14': dict(target, option_level=2)}),
+                    dict(pocket, **{'14': ordinary(14, 201)}),
+                    dict(pocket, **{'14': dict(target, count=2)}),
+                    dict(pocket, **{'14': dict(target, count=True)}),
+                    dict(pocket, **{'15': ordinary(15, 319)})):
+        try: flow.fresh_target(changed)
+        except AssertionError: pass
+        else: raise AssertionError('Unreviewed fresh target/material accepted')
+    catalog = dict(npc=1, resource=77, mode=0, tax_ratio=100,
+                   items=[dict(kind=2, resource=319, slot=0, base_price=0)])
+    quote, _ = reviewed_quote(catalog, 319, random=True, upgrade=True, quantity=OPTION_LIMIT)
+    require(quote['quantity'] == 4 and quote['total'] == 0, 'Exactly four zero-price319 required')
+    for changed in (dict(catalog, tax_ratio=True), dict(catalog, tax_ratio=50), dict(catalog, items=[]),
+                    dict(catalog, items=catalog['items'] * 2),
+                    dict(catalog, items=[dict(catalog['items'][0], base_price=1)])):
+        try: reviewed_quote(changed, 319, random=True, upgrade=True, quantity=OPTION_LIMIT)
+        except AssertionError: pass
+        else: raise AssertionError('Unreviewed319 quote accepted')
+    for quantity in (True, 0, 1, 2, 3, 5, 999):
+        try: reviewed_quote(catalog, 319, random=True, upgrade=True, quantity=quantity)
+        except AssertionError: pass
+        else: raise AssertionError('Unreviewed319 batch size accepted')
+    catalog_raw = bytes((0x9c, 1, 0, 100, 1)) + struct.pack('<BII', 2, 319, 0)
+    require(raw_proofs([dict(data=catalog_raw.hex())], catalog=catalog)['catalog9C'], '319 current9C needed')
+    sys.path.insert(0, str(ROOT / 'gateway'))
+    try:
+        from equipment_enchant import EquipmentEnchant
+        from shop_purchase import OrdinaryPurchase
+        from enchant_profiles import enchant_capability
+        require(enchant_capability(319) == OPTION_PROFILE, 'Reviewed319 profile differs')
+        def delta(slot, record):
+            return bytes((0x85, slot, 0)) if record is None else bytes((0x85, slot, 1)) + struct.pack(
+                '<HHBBIBB', *(record[k] for k in ('item', 'count', *FIELDS)))
+        for count in (4, 1):
+            material = dict(ordinary(18, 319), count=count)
+            for branch in (1, 2, 3, 4):
+                op = EquipmentEnchant('offline-upgrade-' + str(count) + '-' + str(branch), 18, material, 14, target)
+                after = flow.postimage(target, branch)
+                require(after == {1: dict(target, option_level=2), 2: target, 3: None,
+                                  4: dict(target, option=0, option_level=0)}[branch], 'Exact319 postimage differs')
+                remaining = dict(material, count=count-1) if count > 1 else None
+                current = {'12': protected, '14': target, '18': material}
+                if remaining is None: del current['18']
+                else: current['18'] = remaining
+                require(op.observe(current, slot=18) is None, 'Material85 cannot confirm')
+                receipt = dict(result=branch, target_slot=14 if branch == 1 else None)
+                require(op.observe_result(current, receipt) is None, 'Actual target85 required even for retained1/1')
+                if after is None: del current['14']
+                else: current['14'] = after
+                require(op.observe(current, slot=14) == 'confirmed', 'All319 proofs must confirm')
+                require(current['12'] == protected and op.public()['expected_after'] == dict(material=remaining, target=after),
+                        '319 receipt/postimage or protected old201 changed')
+                c4 = bytes((0xc4, 1, 0, 14)) if branch == 1 else bytes((0xc4, branch, 0))
+                rows = [dict(data=b.hex()) for b in (delta(18, remaining), c4, delta(14, after))]
+                require(all(raw_proofs(rows, slots={18: remaining, 14: after}, target=14, branch=branch).values()),
+                        'Exact319 three raw proofs required')
+                require(not raw_proofs(rows[:2], slots={14: after})['slot85_14'], 'Missing target85 cannot confirm')
+                require(not raw_proofs(rows[::2], target=14, branch=branch)['enchantC4'], 'Missing C4 cannot confirm')
+                if branch == 3:
+                    early = EquipmentEnchant('offline-early-delete-' + str(count), 18, material, 14, target)
+                    before = {'12': protected, '18': material}
+                    require(early.observe(before, slot=14) is None, 'Early deletion alone cannot confirm')
+                    require(early.observe(current, slot=18) is None, 'Early two85 cannot confirm')
+                    require(early.observe_result(current, receipt) == 'confirmed', 'Early deletion must be preserved')
+                    proof = raw_proofs([rows[2], *rows], slots={14: None}, target=14, branch=3)
+                    require(len(proof['slot85_14']) == 2 and proof['enchantC4'], 'Duplicate deletion raw proof preserved')
+                if branch == 4:
+                    require(not raw_proofs([dict(data=(c4+b'\x0e').hex())], target=14, branch=4)['enchantC4'],
+                            'Result4 must be exact three bytes without target')
+        for invalid in (0, 5, True):
+            try: flow.postimage(target, invalid)
+            except AssertionError: pass
+            else: raise AssertionError('Unconfirmed/unknown319 branch accepted')
+        try: old.postimage(ordinary(14, 201), 4)
+        except AssertionError: pass
+        else: raise AssertionError('Old311 accepted319 result4')
+        profile = dict(profile_id='ordinary-319-v1', item=319, max_count=999, generation='ordinary-zero-v1',
+                       expected_new_fields=dict.fromkeys(FIELDS, 0))
+        buy = OrdinaryPurchase('offline-zero-four', pocket, 771212, 0,
+                               profile=profile, quantity=4, unit_price=0)
+        require(buy.observe_gold(771212, 1) is None, 'Same-valueBE cannot alone confirm319 purchase')
+        new = dict(pocket, **{'0': dict(ordinary(0, 319), count=4)})
+        require(buy.observe_inventory(new, 0, 2) == 'confirmed', 'Four319 actual85 plus unchangedBE required')
+    finally: sys.path.pop(0)
+    print('T828 offline fresh slot14, zero-price batch4, four319 branches, raw proofs and missing-evidence checks passed')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--self-check', action='store_true')
     parser.add_argument('--execute', action='store_true')
-    parser.add_argument('--material311', action='store_true', help='T811: buy six311 once; at most six independent new201 trials; never withdraw')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--material311', action='store_true', help='T811: buy six311 once; at most six independent new201 trials; never withdraw')
+    mode.add_argument('--material319', action='store_true', help='T828: buy four319 once; at most four attempts on fresh slot14 option1/level1; never withdraw')
     parser.add_argument('--output'); parser.add_argument('--gateway-pid', type=int)
     args = parser.parse_args()
     if args.self_check:
         require(not args.execute and not args.output and not args.gateway_pid, 'Self-check cannot execute')
         self_check()
         if args.material311: random_self_check()
+        if args.material319: option_self_check()
         return 0
     require(args.execute and args.gateway_pid and args.gateway_pid > 0 and args.output,
             'Explicit root-owned execution/output/PID required')
     out = (ROOT / args.output).resolve()
-    prefix = 't811-random-enchant-actual' if args.material311 else 't800-enchant-actual'
+    prefix = 't828-option-upgrade-actual' if args.material319 else 't811-random-enchant-actual' if args.material311 else 't800-enchant-actual'
     require(out.parent == ROOT / 'var' and out.name.startswith(prefix), 'Fresh dedicated output required')
     out.mkdir(exist_ok=False)
     report = dict(status='running', actual_game_server=True, synthetic_events=False, ended_offline=False,
@@ -663,6 +861,13 @@ def main():
             'No withdrawal or bank opening; bank reference is historical, not current total-wealth evidence.',
             'All observed results require three raw proofs; missing branches remain acceptance debt.',
             'Root reviews full assets/screenshots/raw and any selected SQL; no Windows/refusal/partial-cut claim.']
+    if args.material319:
+        report['limits'] = [
+            'Only319/fresh slot14 ordinary201 option1/level1; buy four materials once; at most four C3.',
+            'Only retained1/1 may continue; success1/2, clearing0/0 or destruction immediately ends trials.',
+            'Fresh exact NPC77 zero-price9C required; no target purchase,311 preparation, bank or withdrawal.',
+            'All confirmed outcomes require three raw proofs; missing branches remain acceptance debt.',
+            'Bank reference is historical only; root reviews full assets/raw/recovery/save; no Windows/refusal claim.']
     raw = ROOT / 'var/transition-packets.ndjson'; require(raw.is_file(), 'Existing root packet trace required')
     offset = raw.stat().st_size
     from playwright.sync_api import sync_playwright
@@ -670,15 +875,15 @@ def main():
         browser = pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless=True)
         report['browser'] = browser.version
         x = OwnedSession(browser.new_page(viewport={'width': 1440, 'height': 1100}), out, report,
-                         extra_sources=EXTRA + (RANDOM_EXTRA if args.material311 else ()))
-        flow = (RandomFlow if args.material311 else Flow)(x, raw)
+                         extra_sources=EXTRA + (OPTION_EXTRA if args.material319 else RANDOM_EXTRA if args.material311 else ()))
+        flow = (OptionFlow if args.material319 else RandomFlow if args.material311 else Flow)(x, raw)
         try: flow.run()
         except Exception as e:
             report.update(status='failed', failure=dict(type=type(e).__name__, message=str(e)[:200] if type(e) is AssertionError else ''))
             try:
                 s = x.snapshot('failed_current')
-                if args.material311: x.shot('failed_current')
-                if args.material311 and report.get('stage') == 'npc77_fresh_catalog' and not any(
+                if args.material311 or args.material319: x.shot('failed_current')
+                if (args.material311 or args.material319) and report.get('stage') == 'npc77_fresh_catalog' and not any(
                         r['path'] == '/api/shop/buy' for r in report['requests']):
                     flow.check(s)
                     report.update(stop_classification='stopped_before_material_acquisition_requires_root_review',

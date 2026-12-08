@@ -1,0 +1,53 @@
+{
+  "milestone": "t823",
+  "rows": [
+    {
+      "task": "t823",
+      "branch": "codex/t823-option-upgrade",
+      "base": "f4c405230b0c67ce684557525508fd674b50c729",
+      "head": "0749483136b2f5d647f3054428775f6d315358b0",
+      "worktree": "/Users/jun/.codex/worktrees/t823/lrmm-web",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "0749483136b2f5d647f3054428775f6d315358b0",
+          "integrated": "514be7135d86afad7fbb76bef4847f30b6aa2d0d",
+          "exact_patch_sha256": "0fb0f746d9ed92375bb52930e596f2cf352b9a1d4bf36864dca4eceb9f987472"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t824",
+      "branch": "codex/t824-option-upgrade-ui",
+      "base": "f4c405230b0c67ce684557525508fd674b50c729",
+      "head": "d7c01146fac4fd0f3943f4bad6b0cbf9580e89ab",
+      "worktree": "/Users/jun/.codex/worktrees/t824/lrmm-web",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "d7c01146fac4fd0f3943f4bad6b0cbf9580e89ab",
+          "integrated": "40b516e07fea06f963576756da61e7da61f3749b",
+          "exact_patch_sha256": "83c3abbd95a2e75986a1ec2058153a0038f75755c211e80a57b5c6a92b798fd9"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "plan_sha256": "07a5a94f0529d55d2dfba8d18d7886c171fa3d8c08d8e4d0525a46f71cefb1b3",
+  "tool_sha256": "064306421f90a7f4c033a68cd6a84f01c0aa7f913ba19d1b3180f819e6eec61f",
+  "bundle": "var/milestone-archives/t823/accepted-task-branches.bundle",
+  "bundle_sha256": "96e58bb61201025020105bd9ed091102241157cfbdf17eac19866f3bd3034d4d",
+  "bundle_verified": true,
+  "complete": true,
+  "attachments_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client"
+  ],
+  "retained_reasons": "Main/current integration and any task not named in reviewed plan."
+}
