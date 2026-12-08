@@ -1,0 +1,189 @@
+{
+  "scope": "Offline source/export consistency only; no live spawn, acquisition or visual acceptance.",
+  "baseline": "2c9e2ab",
+  "selection_source": "docs/evidence/t655-synthesis-partners-01.json",
+  "selection_source_sha256": "02d6329768adf573803f15553d9d8c076fd5e6d1943e225bb9e1d55424f2ca68",
+  "reused_export_report": "var/t657-partner-assets/gameplay-assets-validation.json (root workspace)",
+  "reused_export_report_sha256": "f5995cecfccb3d8b9d140289d893a3f5a4fcebd11b0f1ec00c950d3550636b65",
+  "actors": {
+    "21": "mh012",
+    "29": "mh014",
+    "77": "mh026",
+    "101": "mh032",
+    "195": "mh057",
+    "213": "mh072",
+    "249": "mh096",
+    "258": "mh101",
+    "272": "mh219"
+  },
+  "actor_coverage": {
+    "21": {
+      "source": "mh012",
+      "layer": 1,
+      "directions": 8,
+      "source_frames": 125,
+      "textures": 180,
+      "clips": 48,
+      "step_references": 400,
+      "missing_actions": [],
+      "empty_source_frames": [],
+      "missing_frame_references": []
+    },
+    "29": {
+      "source": "mh014",
+      "layer": 1,
+      "directions": 8,
+      "source_frames": 135,
+      "textures": 196,
+      "clips": 48,
+      "step_references": 680,
+      "missing_actions": [],
+      "empty_source_frames": [],
+      "missing_frame_references": []
+    },
+    "77": {
+      "source": "mh026",
+      "layer": 4,
+      "directions": 8,
+      "source_frames": 140,
+      "textures": 204,
+      "clips": 48,
+      "step_references": 448,
+      "missing_actions": [],
+      "empty_source_frames": [],
+      "missing_frame_references": []
+    },
+    "101": {
+      "source": "mh032",
+      "layer": 4,
+      "directions": 8,
+      "source_frames": 125,
+      "textures": 180,
+      "clips": 48,
+      "step_references": 592,
+      "missing_actions": [],
+      "empty_source_frames": [],
+      "missing_frame_references": []
+    },
+    "195": {
+      "source": "mh057",
+      "layer": 4,
+      "directions": 8,
+      "source_frames": 115,
+      "textures": 164,
+      "clips": 48,
+      "step_references": 368,
+      "missing_actions": [],
+      "empty_source_frames": [],
+      "missing_frame_references": []
+    },
+    "213": {
+      "source": "mh072",
+      "layer": 1,
+      "directions": 8,
+      "source_frames": 125,
+      "textures": 180,
+      "clips": 48,
+      "step_references": 400,
+      "missing_actions": [],
+      "empty_source_frames": [],
+      "missing_frame_references": []
+    },
+    "249": {
+      "source": "mh096",
+      "layer": 1,
+      "directions": 8,
+      "source_frames": 145,
+      "textures": 212,
+      "clips": 48,
+      "step_references": 688,
+      "missing_actions": [],
+      "empty_source_frames": [],
+      "missing_frame_references": []
+    },
+    "258": {
+      "source": "mh101",
+      "layer": 1,
+      "directions": 8,
+      "source_frames": 125,
+      "textures": 180,
+      "clips": 48,
+      "step_references": 400,
+      "missing_actions": [],
+      "empty_source_frames": [],
+      "missing_frame_references": []
+    },
+    "272": {
+      "source": "mh219",
+      "layer": 0,
+      "directions": 8,
+      "source_frames": 115,
+      "textures": 164,
+      "clips": 48,
+      "step_references": 464,
+      "missing_actions": [],
+      "empty_source_frames": [],
+      "missing_frame_references": []
+    }
+  },
+  "source_sha256": {
+    "monster": "accda570e641c49c31c520dc2965e8d2e5bb0f60cb4b913b0aeee68085ea2820",
+    "item": "57e56750964343f71968dc6ad648c1bef306490dbfcc686a1aaea0ce9896d323"
+  },
+  "sprite_source_sha256": {
+    "sprite/it000.an": "1032453d5f6951818d703fb61585cb0c9a1f655d67f9f5742b56a21f0bb89d9e",
+    "sprite/it000.ina": "e1f3107b42a2b8a454d1f662782492ee9612a9ea94c251605f31d4505e8ca6b6",
+    "sprite/mh012.an": "13cacf8caba3aeeb2bcc401c3ec764feb0ec0fdd5b1463ddb7cc2d89c29cd771",
+    "sprite/mh012.ina": "1b5c62590978c0524808c4499457a251fdd7811fe44ef82c1c260f21ca24e333",
+    "sprite/mh014.an": "41aac1619a8c6e71a6e33cb4541302053c7d8f4a6cb2e027045a7ec7920614ff",
+    "sprite/mh014.ina": "d2c21a72342d31c1270b39173acc1edbd59c5b210d99f06299635008dc557e35",
+    "sprite/mh026.an": "4dde796076d4182c96de255a204702ecb8c6b44d1401d8ea4b80175cfcae831a",
+    "sprite/mh026.ina": "bc4b9c3458602ea02bb1a07c2ab7b33e56906d2486976488912d5b0c230958e9",
+    "sprite/mh032.an": "76424992a06d54f09b4f14b190fe195e8102a61cd8bbb98522744f16b9f1a60a",
+    "sprite/mh032.ina": "e4f7a3d9dbb991466e01d8212e6ccb730703b0b86fb4d053ae262e0fe3f3c6c2",
+    "sprite/mh057.an": "d559adb24ba3ba2a3ddad78696d681b079a7af58728ef45f98d17779a382430f",
+    "sprite/mh057.ina": "72c0eea86405a508b5e7b71ef246c71245ec6d46cbfb5fda002bcc87e1204a98",
+    "sprite/mh072.an": "a7e42c6e55a481b71c012c8cf1a136aa82f990ff84677d0a6a1f0f68d20d9d9d",
+    "sprite/mh072.ina": "00bd9d706aa2efee0dafb635231e919aa57cd3c16a9974a201f587d03ee6998a",
+    "sprite/mh096.an": "e221fb10b8b988c7fd6cbde1fac8e1e5e396ba8f931c9efe793a3f862a820080",
+    "sprite/mh096.ina": "e5689996da7b8b21ecd4162de15fa398f54545021a531194757f6ec6464d09f4",
+    "sprite/mh101.an": "17c428333b977cff3cf02b344f20389c0d1b271e2c24f8ac293b752b0acfe0ea",
+    "sprite/mh101.ina": "7985e66792471da3dd8ebf77896d7cc7c13a1c8f8a285c8226bb494d58f4a43a",
+    "sprite/mh219.an": "583ce938d1c31ba7a6c6d369bc50a341d4e9c69946bfcfa83eddb9c2ab40f2b0",
+    "sprite/mh219.ina": "ef91368c58ddf58c9afa92bbdf33387eefe1783f3bcd4405139955dc8f5ca8da"
+  },
+  "output_sha256": {
+    "game-catalog.json": "ad0695665853abcda990e53a7f52b0a0a206cb93c469af0d0b60569a73143108",
+    "game-catalog.js": "d3539d447ffd45eb3b64dc69654a0746de74eefd550e86e77339baad2621827f",
+    "gameplay-assets.js": "c8d240e8b8bf896bb0baf6c48735eee74d5eed12d984c9397d5176f0ec5e1f53",
+    "gameplay/items.png": "63f99e8a16098706df95f1af139bad25a93ec7fdbaada9dc2f799da92ba9aa3b",
+    "gameplay/21.png": "7b827b5da5481d5c0c6a49e807de3d4c4612e1f06c6525780507a852f54eb62f",
+    "gameplay/29.png": "6900be7901450a7768b285cc799aecc4fb38369098abf4f5d62aa3a8ae648010",
+    "gameplay/77.png": "01ee594bedad3e225b082af6d42ca592e6fbd67b5e6cc02925704b84b9ca8799",
+    "gameplay/101.png": "27cf21147e255b7cc0d39804960f047d03d779c8791d115e0db9c24cb8ce845a",
+    "gameplay/195.png": "bf51b4cfeb4c6e7412c20c176d7cc230c948fe3b887826905ee03ef4cb131224",
+    "gameplay/213.png": "cb6778029195f10d94a03c472910249ee7998ac63644121534ff565dc5baa665",
+    "gameplay/249.png": "24e6db534cd47985f05b010079936e838aa300b39940ad697d48fb030f6d191b",
+    "gameplay/258.png": "add803520f76dbda274d8a1b4223fe79f0b773e244ef03769517598a441b03c8",
+    "gameplay/272.png": "95fb6eb1b9705c7b33c29f0a8f56c8d5c193cfe042e1c803b6ae89115c4526f1"
+  },
+  "verification": {
+    "kind": "offline original asset consistency",
+    "tests": 13,
+    "seconds": 31.332,
+    "exit_code": 0,
+    "log": "var/t659-assets/tests.log",
+    "log_sha256": "5c413e6efc5071968c130cb763c7f1dc2f927dae359fbcf5a32a508c788384b6",
+    "worktree_source_sha256": {
+      "tools/build_gameplay_assets.py": "4b52c401575632fde5adae5d53f11eb56d2e778a24f9b99d93b0a2b58742f22d",
+      "tests/assets/test_beginner_actor_assets.py": "ad019fe208acd90d1c36bc02e81ed854d6ae8bb54d248fca327a9d2b7cb4fce1",
+      "tests/assets/test_quest2_route_assets.py": "a0c33962f77f9d030822f5224ae1bd0cef3f8f3ddcf6c9bf2db6e1d69002b0b3",
+      "tests/assets/test_map023_actor_assets.py": "b62b6e858cca482a389e8daf44423b7ac35cde4e38a5f29994475e022b1fb1ff"
+    },
+    "default_actor_count": 32,
+    "historical_actor_counts": [
+      19,
+      23
+    ]
+  }
+}

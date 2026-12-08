@@ -38,7 +38,21 @@ MAP023_VERIFIED={
  215: (74,'1bcebb376d2618cf6b681b07220b4ce45643e276a2168e1478d14a9d30f2cc6f','e3c131317947a03039d5c8df393a3132af2b2ca208eb5359165a5c56e1fd890c'),
  247: (95,'b5b3e68dc263750a3f942babd9c708e7c4af06aa72980f51242ca106e61e294b','032e862de8d7579ddb426b9fafa997a75d0e31c001fc2a95bda008da97f7864e'),
 }
-DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS+MAP023_ACTORS
+# T655 original directed recipe partners; configuration, NOT live observations.
+SYNTHESIS_PARTNER_ACTORS=(21,29,77,101,195,213,249,258,272)
+SYNTHESIS_PARTNER_SOURCE='docs/evidence/t655-synthesis-partners-01.json (original recipe configuration; not live observed or visually accepted)'
+SYNTHESIS_PARTNER_VERIFIED={
+ 21: (12,'1b5c62590978c0524808c4499457a251fdd7811fe44ef82c1c260f21ca24e333','13cacf8caba3aeeb2bcc401c3ec764feb0ec0fdd5b1463ddb7cc2d89c29cd771'),
+ 29: (14,'d2c21a72342d31c1270b39173acc1edbd59c5b210d99f06299635008dc557e35','41aac1619a8c6e71a6e33cb4541302053c7d8f4a6cb2e027045a7ec7920614ff'),
+ 77: (26,'bc4b9c3458602ea02bb1a07c2ab7b33e56906d2486976488912d5b0c230958e9','4dde796076d4182c96de255a204702ecb8c6b44d1401d8ea4b80175cfcae831a'),
+ 101: (32,'e4f7a3d9dbb991466e01d8212e6ccb730703b0b86fb4d053ae262e0fe3f3c6c2','76424992a06d54f09b4f14b190fe195e8102a61cd8bbb98522744f16b9f1a60a'),
+ 195: (57,'72c0eea86405a508b5e7b71ef246c71245ec6d46cbfb5fda002bcc87e1204a98','d559adb24ba3ba2a3ddad78696d681b079a7af58728ef45f98d17779a382430f'),
+ 213: (72,'00bd9d706aa2efee0dafb635231e919aa57cd3c16a9974a201f587d03ee6998a','a7e42c6e55a481b71c012c8cf1a136aa82f990ff84677d0a6a1f0f68d20d9d9d'),
+ 249: (96,'e5689996da7b8b21ecd4162de15fa398f54545021a531194757f6ec6464d09f4','e221fb10b8b988c7fd6cbde1fac8e1e5e396ba8f931c9efe793a3f862a820080'),
+ 258: (101,'7985e66792471da3dd8ebf77896d7cc7c13a1c8f8a285c8226bb494d58f4a43a','17c428333b977cff3cf02b344f20389c0d1b271e2c24f8ac293b752b0acfe0ea'),
+ 272: (219,'ef91368c58ddf58c9afa92bbdf33387eefe1783f3bcd4405139955dc8f5ca8da','583ce938d1c31ba7a6c6d369bc50a341d4e9c69946bfcfa83eddb9c2ab40f2b0'),
+}
+DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS+MAP023_ACTORS+SYNTHESIS_PARTNER_ACTORS
 
 
 def rows(name):
@@ -65,7 +79,7 @@ def positive_id(value):
 
 def load_actor(resource,meta):
  name=f"mh{meta['sprite']:03d}"
- verified=MAP023_VERIFIED if resource in MAP023_VERIFIED else QUEST_ROUTE_VERIFIED
+ verified=QUEST_ROUTE_VERIFIED | MAP023_VERIFIED | SYNTHESIS_PARTNER_VERIFIED
  if resource in verified:
   sprite,ina_sha,an_sha=verified[resource]
   if meta['sprite']!=sprite or sha256(ROOT/'script/monster.sct')!=QUEST_MONSTER_SCT_SHA256:
@@ -174,6 +188,8 @@ def build(actors=None,output_dir=None):
          'scope':'Selected SCT mappings and INA actions 0..5; default INA timing, no claim of full combat-effect/attack-speed fidelity'}
  if any(r in MAP023_ACTORS for r in selected):
   report['map023_selection_sources']={str(r):MAP023_SOURCE for r in selected if r in MAP023_ACTORS}
+ if any(r in SYNTHESIS_PARTNER_ACTORS for r in selected):
+  report['synthesis_partner_selection_sources']={str(r):SYNTHESIS_PARTNER_SOURCE for r in selected if r in SYNTHESIS_PARTNER_ACTORS}
  (out/'gameplay-assets-validation.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
  print(f'Exported {len(packs)} actors; validation: {out / "gameplay-assets-validation.json"}')
  return report
@@ -183,7 +199,7 @@ def main():
  parser=argparse.ArgumentParser(description=__doc__)
  group=parser.add_mutually_exclusive_group()
  group.add_argument('--actors',type=positive_id,nargs='+',help='replace default actor selection with these SCT resource IDs')
- group.add_argument('--add-actors',type=positive_id,nargs='+',help='extend the default 7 legacy + 8 observed map130 + 4 original quest-route + 4 observed map023 actors')
+ group.add_argument('--add-actors',type=positive_id,nargs='+',help='extend the default 7 legacy + 8 observed map130 + 4 original quest-route + 4 observed map023 + 9 original synthesis-partner actors')
  parser.add_argument('--output-dir',type=Path,default=OUT,help='generated cache directory (default: worktree web)')
  args=parser.parse_args()
  selected=args.actors if args.actors is not None else DEFAULT_ACTORS+tuple(args.add_actors or [])

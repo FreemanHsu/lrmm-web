@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from PIL import Image
 import build_gameplay_assets as builder
 from ina import parse_ina, resolve
@@ -23,7 +24,9 @@ def read_pack(path):
 class BeginnerActorAssetsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.temp = tempfile.TemporaryDirectory(prefix='t425-assets-')
+        parent = PROJECT/'var/t659-assets/tests'
+        parent.mkdir(parents=True, exist_ok=True)
+        cls.temp = tempfile.TemporaryDirectory(prefix='t425-assets-', dir=parent)
         cls.out = Path(cls.temp.name)/'default'
         with contextlib.redirect_stdout(io.StringIO()):
             cls.report = builder.build(output_dir=cls.out)
@@ -41,10 +44,38 @@ class BeginnerActorAssetsTests(unittest.TestCase):
                 if key.endswith('visible_entities'):
                     observed.update(e['resource'] for e in entities if e['kind'] == 4)
         self.assertEqual(observed, set(builder.BEGINNER_ACTORS))
-        self.assertEqual(set(self.packs), {str(r) for r in observed | set(builder.LEGACY_ACTORS) | set(builder.QUEST_ROUTE_ACTORS) | set(builder.QUEST2_ROUTE_ACTORS) | set(builder.MAP023_ACTORS)})
+        self.assertEqual(set(self.packs), {str(r) for r in observed | set(builder.LEGACY_ACTORS) | set(builder.QUEST_ROUTE_ACTORS) | set(builder.QUEST2_ROUTE_ACTORS) | set(builder.MAP023_ACTORS) | set(builder.SYNTHESIS_PARTNER_ACTORS)})
         self.assertNotIn('383', self.packs)
         for rid, sprite in zip(builder.BEGINNER_ACTORS, range(1, 9)):
             self.assertEqual(self.packs[str(rid)]['source'], f'mh{sprite:03d}')
+
+    def test_synthesis_partners_match_recipe_selection_and_reused_original_exports(self):
+        evidence = json.loads((PROJECT/'docs/evidence/t659-synthesis-partner-art.json').read_text())
+        source = PROJECT/evidence['selection_source']
+        self.assertEqual(builder.sha256(source), evidence['selection_source_sha256'])
+        recipes = json.loads(source.read_text())['recipes']
+        existing = {208,278,327,341}
+        partners = {r[k] for r in recipes for k in ('main','sub')} - existing
+        self.assertEqual(builder.SYNTHESIS_PARTNER_ACTORS, (21,29,77,101,195,213,249,258,272))
+        self.assertEqual(set(builder.SYNTHESIS_PARTNER_ACTORS), partners)
+        self.assertEqual(len(builder.DEFAULT_ACTORS), 32)
+        for key, name in evidence['actors'].items():
+            self.assertEqual(self.packs[key]['source'], name)
+            self.assertEqual(self.report['actor_coverage'][key], evidence['actor_coverage'][key])
+            self.assertEqual(self.report['synthesis_partner_selection_sources'][key], builder.SYNTHESIS_PARTNER_SOURCE)
+            self.assertEqual(builder.sha256(self.out/f'gameplay/{key}.png'), evidence['output_sha256'][f'gameplay/{key}.png'])
+        for name, digest in evidence['source_sha256'].items():
+            self.assertEqual(self.report['source_sha256'][name], digest)
+        for name, digest in evidence['sprite_source_sha256'].items():
+            self.assertEqual(self.report['sprite_source_sha256'][name], digest)
+        # One representative exercises the common pre-publication source guard.
+        read = Path.read_bytes
+        def changed(path):
+            return read(path) + (b'bad' if path == builder.ROOT/'sprite/mh012.ina' else b'')
+        target = Path(self.temp.name)/'changed-partner'
+        with patch.object(Path, 'read_bytes', changed), self.assertRaises(ValueError):
+            builder.build([21], target)
+        self.assertFalse(target.exists())
 
     def test_every_original_pixel_anchor_mirror_and_clip_reference(self):
         opaque = clear = mirrored = references = 0

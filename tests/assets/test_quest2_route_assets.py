@@ -43,7 +43,7 @@ class Quest2RouteAssetsTest(unittest.TestCase):
         self.assertEqual(row[:3],['197','大头鹰','59'])
         self.assertEqual(gameplay.QUEST2_ROUTE_ACTORS,(197,))
         self.assertEqual(len(self.historical),19)
-        self.assertEqual(gameplay.DEFAULT_ACTORS,self.historical+gameplay.MAP023_ACTORS)
+        self.assertEqual(gameplay.DEFAULT_ACTORS,self.historical+gameplay.MAP023_ACTORS+gameplay.SYNTHESIS_PARTNER_ACTORS)
         self.assertEqual(set(self.packs),{str(r) for r in self.historical})
         self.assertEqual(self.packs['197']['source'],'mh059')
         self.assertEqual(self.report['actor_coverage']['197'],self.evidence['monster']['coverage'])

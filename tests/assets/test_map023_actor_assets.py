@@ -1,5 +1,7 @@
 """T614 actual map023 resources: original mapping, all references and pixels."""
 import _paths
+import contextlib
+import io
 import json
 import os
 from pathlib import Path
@@ -21,10 +23,21 @@ def packs(path):
 class Map023ActorAssetsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.out = Path(os.environ.get('LRMM_MAP023_EXPORT_ROOT', str(builder.OUT)))
+        # T614 complete-file hashes bind its historical 23-actor build.
+        parent = Path(os.environ.get('LRMM_ASSET_TEST_TMP', str(PROJECT/'var/t614-assets/tests')))
+        parent.mkdir(parents=True, exist_ok=True)
+        cls.temp = tempfile.TemporaryDirectory(dir=parent)
+        cls.out = Path(cls.temp.name)
+        cls.historical = builder.LEGACY_ACTORS+builder.BEGINNER_ACTORS+builder.QUEST_ROUTE_ACTORS+builder.QUEST2_ROUTE_ACTORS+builder.MAP023_ACTORS
+        with contextlib.redirect_stdout(io.StringIO()):
+            builder.build(cls.historical, cls.out)
         cls.evidence = json.loads((PROJECT/'docs/evidence/t614-map023-actors.json').read_text())
         cls.actors = packs(cls.out/'gameplay-assets.js')
         cls.report = json.loads((cls.out/'gameplay-assets-validation.json').read_text())
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.temp.cleanup()
 
     def test_actual_entry_selection_and_original_mapping(self):
         path = PROJECT/'docs/evidence/t612-quest2-leaf-route-live-02/report.json'
@@ -46,7 +59,8 @@ class Map023ActorAssetsTests(unittest.TestCase):
         self.assertEqual(entities613, self.evidence['observed_t613']['entities'])
         self.assertEqual({e['resource'] for e in entities613 if e['kind'] == 4}, set(builder.MAP023_ACTORS) | {197})
         self.assertEqual(builder.MAP023_ACTORS, (198,215,247,256))
-        self.assertEqual(set(self.actors), {str(r) for r in builder.DEFAULT_ACTORS})
+        self.assertEqual(builder.DEFAULT_ACTORS, self.historical+builder.SYNTHESIS_PARTNER_ACTORS)
+        self.assertEqual(set(self.actors), {str(r) for r in self.historical})
         self.assertEqual(len(self.actors), 23)
         rows = {r[0]: r for r in builder.rows('monster')}
         for resource, name, sprite in ((198,'小可爱',60),(215,'小鬼',74),(247,'绿幽灵',95),(256,'小滚珠',100)):
