@@ -1,0 +1,17 @@
+{
+  "task": "T700",
+  "original": "c2e5c6682ec5a55606198c8c2d920b123364197b",
+  "integrated": "e7eb1cecb2ad46abc10fcf178dd1f1d74716cd19",
+  "binary_patch_equivalent": true,
+  "stopped": true,
+  "uncommitted": false,
+  "ignored_reproducible_cache": [],
+  "private_artifacts_archived": 0,
+  "bundle_sha256": "8cb3b4091637aa57b47f130277e7acbd38b6c9b56c3dc142a31081b3a4671f60",
+  "bundle_required_parent": "bd72849ed4f4295b724fd6be7f2e6814343aafd3",
+  "worktree": "/Users/jun/.codex/worktrees/t700/lrmm-web",
+  "branch": "codex/t700-skill-learning-family",
+  "removed": true,
+  "status": "cleaned_after_finite_implementation_acceptance",
+  "validation": "T703 default03 5696 plus allJS/cache; current config/original matched; normalUI browser02; T701 historical receipt replay; live learning still queued T704"
+}

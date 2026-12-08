@@ -30,16 +30,16 @@ slot2 **1707120702** / type0 / serial7716523971272904706；057/[114,93]，Lv15�
 
 ## 验证与本里程碑清理
 
-最近完整默认：冻结8d8694b，5661 Python/222.380s及全部JS/缓存地图通过，无跳过（t697-default-01）。新UI Chrome159合成API/状态02通过，01 fixture游标错误保留；两轮图/报告已归档。上述不能冒充新增实服。
+最近完整默认：冻结5cdfa00，5696 Python/230.297s及全部JS/缓存地图通过，无跳过（t703-default-03）。01发现阶段模块同名失败、02旧49 capture假设失败均保留任务解释和proof；修复后未放宽原尾部不泄露要求。新UI Chrome159合成API/状态02通过，01 fixture游标错误保留；两轮图/报告已归档。上述不能冒充新增实服。
 
 T699实际01：7POST全200，零移动/NPC/购买；新RX技能记录45/46原样，47/4A每行无初始化保证末4B、99末2B清零且显式redactions，98私有identity不记录。当前7个driver专项、5共享、4脱敏capture及2公共API专项通过。root独立复解工具tools/verify_self_effect_evidence.py通过，已目视正常I确认/升级反馈与当前地图。仍未声称SQL存档、未决切断或Windows全视觉。
 
-T694/T695/T696/T699均已停止、核精确binary补丁等价及增量bundle，有限验收后清理工作树/临时分支/附件。T695独有62文件整体归档var/milestone-archives/t695/delivery；其它无独有成果，T699只丢弃可再生__pycache__。证明见各t69*-milestone-cleanup.json。此前T684/T682/T683/T686/T687/T690/T692等按原证清理，无需重做。保留main、主集成和当前T700/T701/T702活跃树。
+T694/T695/T696/T699均已停止、核精确binary补丁等价及增量bundle，有限验收后清理工作树/临时分支/附件。T695独有62文件整体归档var/milestone-archives/t695/delivery；其它无独有成果，T699只丢弃可再生__pycache__。证明见各t69*-milestone-cleanup.json。此前T684/T682/T683/T686/T687/T690/T692等按原证清理，无需重做。本次T700/T701/T702也已按相同等价补丁/bundle检查清理（各t70*-milestone-cleanup），无独有var。保留main、主集成、T704待实服工具与T706活跃资源树。
 
 ## 新增功能覆盖队列
 
-1. **T700 原NPC技能学习族**：同一已验机制扩展2/3/7的学习前件，复用T418/T420菜单/函数，先落实精确原菜单、费用和前置group的纯模块及必要接线，不逐编号重复研究。root统一当前配置和生产接线、实服。
-2. **T701 原表现扩展**：优先把已真实可玩的回避2级按原资源/动作/音效接全；有证据则同机制覆盖多等级/同族。保留既有1lv1像素混合、时间、去重与历史不重播。不同等级不因相似就假定共用。
+1. **T704 强击正常玩家闭环**：T700/T702/T703已接原NPC267技能2/3/7学习、当前费用/前置已核、正常UI三路径浏览器通过。root下一次实际一次学习2（5000GP）→3SP升级到1级→7MP施放→真实45结束→完整恢复；不逐编号重复已证成功路径。
+2. **T706 当前NPC原图缺口**：1348/1420→np618/np620需要原marked主体像素通道；独立构建/混合renderer进行中，普通29输出不变。T701回避1–3级原表现已按证据接通、原包24组及Chrome历史回执回放0POST/恢复不重播通过；新实服视觉和其它资源仍待。
 3. **多人基础**：第二账号到位后独立配置/HTTP/LRMM_RUNTIME，真实可见/移动/离开/私聊；不把同账号多登当多人。T685仅离线双进程隔离证据。
 4. 后续按NPC/技能/物品/装备机制与正常快捷栏、地图入口交付；原资源缺口并行。恢复/资产结果不明才优先中断覆盖，不让少数罕见边界拖住系统扩展。
 
@@ -51,15 +51,9 @@ T673自然伙伴driver仅离线通过，不能按旧HP0前像运行；T691/T699�
 
 ## 活跃任务与文件归属
 
-共同bd72849；root唯一公共接口、当前配置、实服/Chrome/构建生产缓存、总状态和验收者。
+root唯一公共接口、当前配置、实服/Chrome/构建生产缓存、总状态和验收者。当前无游戏/SQL/Chrome/网关会话；下一实际操作必须重新核端口/PID与fresh角色。
 
-- T700：/Users/jun/.codex/worktrees/t700/lrmm-web，codex/t700-skill-learning-family。仅新增skill_learning_family纯模块/原证工具/专项/任务记录；公共session/UI/provider需root协调后再改。
-- T701：/Users/jun/.codex/worktrees/t701/lrmm-web，codex/t701-effect-presentation-family。self-evasion-presentation及对应JS专项、必要映射/资源工具；仅自己的var构建。index/world-player与生产缓存归root。
+- **T704**：/Users/jun/.codex/worktrees/t704/lrmm-web，codex/t704-learning-playable-flow，原9503a0a→0b0a3fc已集成、交付停止。root9新/5共享/7兼容专项及help通过；共享OwnedSession只追加有界approach/npc_menu，守卫/退出保持。T705正在最后只读工具复核，经济会话前一次复核未发现具体缺陷。root将执行，工具树待验收清理。
+- **T706**：/Users/jun/.codex/worktrees/t706/lrmm-web，codex/t706-marked-npc-art，基线5cdfa00。独占NPC marked构建器/pure renderer/专项/原证，只有自己的var可写；root独占gameplay/index/manifest及实服。普通NPC潜在双通道锚点差异只记原证/欠项，不扩大本次范围。
 
-三个agent均离线，无SQL/浏览器/网络/实服权限，提交后停工，由root验收再清理。完整目标仍active、不编造整体完成率。
-
-T702增量分派（共同bd72849）：/Users/jun/.codex/worktrees/t702/lrmm-web，codex/t702-learning-session-family，仅skill_learning_session/专项/任务。内部可信paths hook默认旧skill1；root后续绑定已核原profile。T703当前四技能学习GP/SP/前置group固定SELECT已完成并正常退出，root UI21组通过，尚待T700原证和T702会话集成再开放。当前无游戏/SQL会话。
-
-T703当前集成：T700/e7eb1ce、T701/e076535、T702/2fa8ba5已接。1/2/3/7可信学习profile/path与NPC普通分支、正常UI已落地；原证+当前DB逐项匹配。Chrome离线family02通过、01资源加载取消失败保留。所有子agent已停止，任务树待本次有限集成验收后清理；root正在默认回归并准备强击学习→3SP→7MP施放→恢复。当前无游戏/SQL/Chrome会话。
-
-T704/0eb0d22隔离树codex/t704-learning-playable-flow正在离线准备一次强击学习完整流程，独占共享OwnedSession追加approach/npc_menu的有限辅助方法，guard/close不变。所有实服仍root；当前无网关/SQL/Chrome。T705只读复核通过无具体阻断，已停工。T701原表现已Chrome历史回执回放通过0POST/不改权威效果/恢复不重播，图有非实服标识，不称新实服视觉。
+已清理T700/T701/T702的全部交付与root当前配置/正常UI/集成证据见T703。所有agent无实服权限；T706还在工作，不能清理。完整目标仍active、不编造整体完成率。
