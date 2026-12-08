@@ -87,6 +87,14 @@ All outcomes latch, and a shared sequence watermark rejects stale/duplicate RX.
         self._consumed = False
         self._value = None
 
+    @property
+    def request_id(self):
+        return self._request_id
+
+    @property
+    def source(self):
+        return self._source
+
     def public(self):
         profile = self._profile
         before, maximum = self._pet[profile['stat']], self._pet[profile['maximum_stat']]

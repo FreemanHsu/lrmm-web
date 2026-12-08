@@ -35,6 +35,8 @@ from inventory_transfer_session import InventoryTransferSession
 from inventory_history import InventoryHistory
 from consumables import HpItemUse,hp_use_request,StatItemUse
 from stat_item_session import StatItemSession,capabilities as consumable_capabilities
+from pet_stat_session import PetStatItemSession,capabilities as pet_consumable_capabilities
+from pet_stat_consumables import PetStatItemUse
 from chat_session import ChatSession
 from npc import npc_request,system_message
 from dialogs import DialogSession
@@ -67,7 +69,7 @@ from storage_pet_session import StoragePetSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,MonsterStunSession,Bridge):
+class StandaloneBridge(ChatSession,PetStatItemSession,StatItemSession,PetSynthesisExecutionSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,MonsterStunSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -233,6 +235,7 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
   if (after is not before and context is self.owner_pet_context and self._owner_pet_current()
       and after.snapshot()['last_sequence']==self.skill_rx_seq):
    self.observe_pet_heal_owner(body,before,after)
+   self.observe_pet_stat_owner(body,before,after)
    self.observe_storage_pet_owner(body,before,after)
    self.observe_pet_summon(body,before,after)
    gold=self.world['player'].get('gold')
@@ -467,6 +470,7 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
    data=json.loads(map_file.read_text()) if map_file.is_file() else {}
    self.world=new_world;self.characters=self.client.characters
    self.world['consumable_capabilities']=consumable_capabilities()
+   self.world['pet_consumable_capabilities']=pet_consumable_capabilities()
    self.reset_chat_entry()
    self.reset_map_collision(data)
    self.gold_context=(self.epoch,self.client,self.world)
@@ -679,6 +683,7 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
      self.emit('speed',slot=0,budget=update['budget'])
      for index in (10,12):self.emit('vitals',actor_kind=3,index=index,value=stats[index],entity_id=None)
      self.observe_item_hp(update['hp'])
+     self.observe_pet_stat_inventory(full=True)
      self.observe_skill_stats(dict(enumerate(stats)))
   elif op in (0xb6,0xb8):
    update=player_growth_notice(b)
@@ -708,6 +713,7 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
    self.observe_skill_learning(b,self.skill_rx_seq)
    self.check_skill_learning_continuity()
    self.observe_ordinary_pickup(b);self.check_ordinary_pickup_continuity()
+   self.check_pet_stat_continuity()
    self.check_evasion_continuity();self.check_pet_heal_continuity();self.check_fireball_continuity();self.check_monster_stun_continuity();self.check_storage_item_continuity();self.check_storage_purchase_continuity();self.check_storage_gold_continuity();self.check_storage_pet_continuity()
    if scroll_before is not None and scroll_own and scroll_before[0] is self.world and scroll_before[1] is self.owner_pet_context:
     self.observe_pet_revive_scroll(b,scroll_before[2],self.owner_pets,scroll_before[4],self.world['player'].get('gold'),inventory_before=scroll_before[3],inventory_after=self.world['inventory'])
@@ -853,6 +859,7 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
    self.task(expire());return {'request_id':e['id'],'epoch':self.epoch}
  def observe_inventory(self,slot=None,full=False):
   operation=self.inventory_intent
+  if isinstance(operation,PetStatItemUse):return self.observe_pet_stat_inventory(slot,full)
   if not operation or isinstance(operation,(CorePickup,OrdinaryPickup)) or not self.world:return
   if self.inventory_requests.get(operation.request_id,{}).get('status')!='pending':return
   # Updates while queued for the socket write are state, not this request's ACK.
@@ -873,7 +880,7 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
  def finish_inventory(self,status):
   operation=self.inventory_intent
   if not operation:return
-  if isinstance(operation,(InventoryTransfer,OrdinaryPickup,StatItemUse)) and status in ('unconfirmed','conflict'):operation.finish(status)
+  if isinstance(operation,(InventoryTransfer,OrdinaryPickup,StatItemUse,PetStatItemUse)) and status in ('unconfirmed','conflict'):operation.finish(status)
   if isinstance(operation,OrdinaryPickup):status=operation.status
   result={**operation.public(),'status':status}
   self.remember_inventory_history(operation,result)
@@ -927,7 +934,7 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
   self.retire_ordinary_pickup_watch()
   request_id=operation.request_id
   self.inventory_intent=operation
-  if isinstance(operation,(InventoryTransfer,StatItemUse)):operation._gateway_write_gate_passed=False
+  if isinstance(operation,(InventoryTransfer,StatItemUse,PetStatItemUse)):operation._gateway_write_gate_passed=False
   self.start_inventory_history(operation)
   result={**operation.public(),'status':'pending'}
   self.inventory_requests[request_id]=result;self.world['inventory_operation']=result
@@ -935,16 +942,17 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
   epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone
   entry_generation=self.entry_generation
   transfer_before=copy.deepcopy(world['inventory']['pocket']) if isinstance(operation,InventoryTransfer) else None
-  def current():return self.epoch==epoch and self.client is client and self.world is world and getattr(self.client,'zone',None) is zone and (not isinstance(operation,StatItemUse) or self.entry_generation==entry_generation)
+  def current():return self.epoch==epoch and self.client is client and self.world is world and getattr(self.client,'zone',None) is zone and (not isinstance(operation,(StatItemUse,PetStatItemUse)) or self.entry_generation==entry_generation)
   def writable():
    valid=(current() and self.ready and self.inventory_intent is operation
           and self.inventory_requests.get(request_id,{}).get('status')=='pending'
           and (transfer_before is None or world['inventory']['pocket']==transfer_before)
-          and (not isinstance(operation,StatItemUse) or self.stat_item_writable(operation)))
+          and (not isinstance(operation,StatItemUse) or self.stat_item_writable(operation))
+          and (not isinstance(operation,PetStatItemUse) or self.pet_stat_item_writable(operation)))
    # Connection.send calls this under its write lock, with no await before write.
-   if valid and isinstance(operation,(InventoryTransfer,StatItemUse)):
+   if valid and isinstance(operation,(InventoryTransfer,StatItemUse,PetStatItemUse)):
     operation._gateway_write_gate_passed=True
-    if isinstance(operation,StatItemUse):operation._gateway_rx_floor=self.skill_rx_seq
+    if isinstance(operation,(StatItemUse,PetStatItemUse)):operation._gateway_rx_floor=self.skill_rx_seq
    return valid
   try:await asyncio.wait_for(client.send_guarded(payload,writable),3)
   except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
@@ -1107,6 +1115,7 @@ class StandaloneBridge(ChatSession,StatItemSession,PetSynthesisExecutionSession,
    return await self.send_move(obj.get('targets'),epoch=obj['epoch'],actors=obj.get('actors'))
   if path=='/api/inventory/move':return await self.move_inventory(obj)
   if path=='/api/inventory/use-stat':return await self.use_stat_inventory(obj)
+  if path=='/api/inventory/use-pet-stat':return await self.use_pet_stat_inventory(obj)
   if path=='/api/inventory/use-hp':return await self.move_inventory(obj,'use_hp')
   if path=='/api/core/pickup':return await self.pickup_core(obj)
   if path=='/api/pickup':return await self.pickup_item(obj)
