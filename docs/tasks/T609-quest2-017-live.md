@@ -39,3 +39,6 @@ python3 -B tests/browser/test_quest2_017_live.py --preflight-only \
 ## root actual01与有限修正
 冻结bca1554的actual01未领取：新200实际017/(37,136)完整66/68/43、六宠及网页渲染通过；出生可见范围没有NPC，driver先等待251导致10s超时，零移动/经济，仅login/select/logout三POST，正常cleanup到offline201/close200单zone。failed原件与截图/raw不改，root源SHA/原包/完整前像/目视见evidence/t609-entry-root-verification.json。
 root调整为先以原配置125,87作为普通导航目标；只有当次实际可见251身份/位置及near均确认才打开菜单，不合成NPC。新入口绑定最新failed零操作报告与offline201，保留T605原证明为旧基线；新预期202→恢复203→offline204。新增缺NPC导航/出现后绑定/错误位置拒绝和预算专项；14项0.904s通过，零skip。旧13项调用的199仅历史；现--before-epoch201、--offline-state docs/evidence/t609-entry-offline-final-state.json、SHA5b70aaa772baaadf08706b79263cc205d869e4bf304321daa302c42d31aabc23，新的var/t609-root-lease-02.json、var/t609-quest2-017-live-02，重算集成源摘要。已核旧网关61826正常离线后停止，五端口无占用，不重放旧请求。
+
+## root actual02通过
+原52cb378→4197abc，root可见范围修正0221ccd后actual02实际passed；新202→8move/当前251→一次领取三珠清13/14/15→缺357原A7拒绝→刷新零POST→一次自有resync203→offline204。10图、源/静态/原包、2新66/68/43、12宠67、5原A7/1任务42/3清槽85、8实际SSE75及预算已root核；capture不包含raw75。原01failed和T605failed不改，root三图目视，evidence/t609-root-verification.json。第一次离线根审误把之后新快照43纳入前次操作窗口，随后按该action.after.last_event_id截止复核，真实报告无需修改。领取002c7d11-e128-4e3a-89fc-e9de1143e80b；缺叶拒绝d6c80c28-bd2e-4f83-a10a-e2562a673f7d。最终017/11387、GP282476、13槽六宠；T610存档待。
