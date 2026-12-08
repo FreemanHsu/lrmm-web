@@ -28,11 +28,15 @@ POSTS = {LOGIN, SELECT, MOVE, RESYNC, LOGOUT, OPEN, CHOICE, CLOSE, ACTION}
 MAX_MOVES = 80
 DRAIN_EVENTS = "() => {const rows=window.t609Events||[];window.t609Events=[];return {rows,overflow:!!window.t609Overflow}}"
 BEFORE = 'docs/evidence/t605-before-root-owned-close.json'
-OFFLINE = 'docs/evidence/t605-offline-final-state.json'
+BASE_OFFLINE = 'docs/evidence/t605-offline-final-state.json'
+OFFLINE = 'docs/evidence/t609-entry-offline-final-state.json'
+ENTRY_REPORT = 'docs/evidence/t609-quest2-017-live-01/report.json'
 PROOF = 'docs/evidence/t605-root-verification.json'
 PINS = {
     BEFORE: 'aa37d5c16ba33836eded755dd8a19079092fdd490fc5edd2debf03128b252004',
-    OFFLINE: 'fd6f538afe4a3de4a3d991291440911766b2baa81b2df6201d4f5a7321e48085',
+    BASE_OFFLINE: 'fd6f538afe4a3de4a3d991291440911766b2baa81b2df6201d4f5a7321e48085',
+    OFFLINE: '5b70aaa772baaadf08706b79263cc205d869e4bf304321daa302c42d31aabc23',
+    ENTRY_REPORT: 'f21672083f5cb45619cd929bbd3b3a9dd82976bf36ffebede4470e257ef7a47c',
     PROOF: '2aa1ef542891903bc0222469d8ee47c04f9699d4d6c5bf0cd8004d0729f439d3',
     'docs/tasks/T373-pet-reentry-timer.md': 'e04017763f7bbb30ecb85a0a87e9f7d5bdc8f06140401de12b018dfefd55448f',
 }
@@ -187,12 +191,12 @@ def hashes():
 
 def historical():
     require(all(sha(ROOT/p)==v for p,v in PINS.items()),'Pinned T605/T373 evidence changed')
-    s,t,p=[read(ROOT/x) for x in (BEFORE,OFFLINE,PROOF)]
+    s,t,p=[read(ROOT/x) for x in (BEFORE,BASE_OFFLINE,PROOF)]
     require(p['status']=='verified_partial_route_and_root_owned_close'
         and p['original_report_status']=='failed' and p['actual_game_server'] is True
         and p['entry_verified'] and p['root_owned_close_verified'] and p['no_unresolved_economic_result']
         and p['quest_actions']==0 and p['quest2_accepted'] is False
-        and p['before_close_sha256']==PINS[BEFORE] and p['terminal_sha256']==PINS[OFFLINE]
+        and p['before_close_sha256']==PINS[BEFORE] and p['terminal_sha256']==PINS[BASE_OFFLINE]
         and p['offline_epoch']==199 and p['closed_attempt']==196 and p['closed_zones']==2,
         'Verified T605 partial017 entry and owned close required; original remains failed')
     offline(t,199,attempt=196,zones=2,retry=0)
@@ -214,6 +218,18 @@ def historical():
             'Exact ordinary bead record required')
     require(all(w[k] is True for k in FIELDS[-3:]),'Complete historical snapshots required')
     for key,row in w['pets'].items():validate_pet(key,row)
+    latest=read(ROOT/ENTRY_REPORT);terminal=read(ROOT/OFFLINE)
+    require(latest['status']=='failed' and latest['error']==dict(type='AssertionError',message='Timed out; no intent retry')
+        and latest['ended_offline'] and not latest['root_action_required'] and not latest['errors']
+        and latest['budget']['counts']=={LOGIN:1,SELECT:1,LOGOUT:1} and not latest['walks'],
+        'Latest failed entry must have zero movement/economic operations and safe owned cleanup')
+    offline(terminal,201,attempt=200,zones=1,retry=0)
+    require({k:v for k,v in terminal.items() if k!='bridge_ms'}==
+        {k:v for k,v in latest['terminal_state'].items() if k!='bridge_ms'},'Latest offline closure must match report')
+    entries=[x['state'] for x in latest['steps'] if x['step']=='entry_200']
+    require(len(entries)==1 and entries[0]['world']['player']['cell']==[37,136],'Actual017 reentry required')
+    assets(w,entries[0],[QUEST_BEFORE],False,cross_entry=True)
+    w['pets']=deepcopy(entries[0]['world']['pets'])
     return w
 
 
@@ -442,13 +458,13 @@ def preflight(a):
     source=hashes();current=head();reference=historical()
     require(re.fullmatch('[0-9a-f]{40}',a.source_commit or '') and a.source_commit==current
         and a.loaded_gateway_commit==current and a.source_digest==digest(source),'Frozen loaded source attestation differs')
-    require(a.before_epoch==199 and type(a.gateway_pid) is int and a.gateway_pid>1 and a.exclusive_root_lease,'Exact offline199/PID/root lease required')
+    require(a.before_epoch==201 and type(a.gateway_pid) is int and a.gateway_pid>1 and a.exclusive_root_lease,'Exact offline201/PID/root lease required')
     require(sha(Path(a.offline_state).resolve())==a.offline_state_sha256==PINS[OFFLINE],'Latest pinned offline proof required')
-    offline(read(Path(a.offline_state).resolve()),199,attempt=196,zones=2,retry=0)
+    offline(read(Path(a.offline_state).resolve()),201,attempt=200,zones=1,retry=0)
     require(sha(Path(a.root_lease).resolve())==a.root_lease_sha256,'Root lease SHA differs')
     lease=read(Path(a.root_lease).resolve())
     expected=dict(owner='root',status='active',character='1707120702',slot=2,source_commit=current,
-        loaded_gateway_commit=current,gateway_pid=a.gateway_pid,before_offline_epoch=199,
+        loaded_gateway_commit=current,gateway_pid=a.gateway_pid,before_offline_epoch=201,
         offline_state_sha256=a.offline_state_sha256,account_ref='configured test account (not emitted)')
     require(all(lease.get(k)==v for k,v in expected.items()) and 'T609' in lease.get('purpose','')
         and isinstance(lease.get('expected_end'),str) and bool(lease['expected_end']),'Current exclusive root lease required')
@@ -845,24 +861,32 @@ class Run:
             new_entry_cell=s['world']['player']['cell'],new43_preserves_task=True,prior_receipt_unchanged=True,no_old_POST_replay=True)
         self.snapshot('after_owned_recovery',s);self.shot('quest-recovered')
 
+    def approach_npc(self):
+        # Original NPC position is a navigation goal only. Require actual current
+        # server entity before any dialog; distant NPCs are not globally visible.
+        for _ in range(MAX_MOVES-self.budget.counts.get(MOVE,0)):
+            current=self.inspect(self.state())
+            rows=[e for e in current['world']['entities'].values() if e.get('kind')==5 and e.get('resource')==251]
+            if rows:
+                target=npc(current)['cell']
+                try:npc(current,near=True)
+                except AssertionError:pass
+                else:return
+            else:target=[125,87]
+            self.walk(target)
+        raise AssertionError('No current nearby251 within finite move budget')
+
     def normal(self):
         self.page.goto(ORIGIN+'/',wait_until='domcontentloaded')
         self.page.wait_for_function('() => !!window.worldPreview && !!window.gameplay && !!window.characterSelectionUI && !!window.questActionUI')
-        s=self.state();offline(s,199);self.snapshot('fresh_gateway',s)
+        s=self.state();offline(s,self.args.before_epoch);self.snapshot('fresh_gateway',s)
         self.click('#character-login',LOGIN,s);s=self.wait(lambda v:v['phase']=='selecting',timeout=45)
         expected_post(SELECT,s,self.epoch,{});self.snapshot('actual_roster',s)
         self.page.wait_for_function('() => !!worldPreview.live.source');self.observe()
         self.page.locator('#character-selection input[type="radio"][value="2"]').check()
         self.click('#character-selection button:has-text("进入游戏")',SELECT,s)
         s=self.wait(lambda v:v['ready'],timeout=45);self.entry(s,initial=True)
-        s=self.wait(lambda v:any(e.get('kind')==5 and e.get('resource')==251 for e in v['world']['entities'].values()),timeout=10)
-        self.inspect(s);npc(s)
-        for _ in range(MAX_MOVES-self.budget.counts.get(MOVE,0)):
-            current=self.inspect(self.state())
-            try:npc(current,near=True)
-            except AssertionError:self.walk(npc(current)['cell']);continue
-            break
-        npc(self.inspect(self.state()),near=True)
+        self.approach_npc()
         self.report['npc']=deepcopy(npc(self.state(),near=True));self.snapshot('near_current251',self.state())
         menu(self.read_menu(1),2);menu(self.read_menu(2),101)
         self.preview(101,cancel=True);self.preview(101);self.act(101)
@@ -887,11 +911,11 @@ def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
     for n in ('print-source-digest','preflight-only','execute-quest2-017-live','exclusive-root-lease'):p.add_argument('--'+n,action='store_true')
     for n in ('source-commit','source-digest','loaded-gateway-commit','offline-state','offline-state-sha256','root-lease','root-lease-sha256','output'):p.add_argument('--'+n)
-    p.add_argument('--before-epoch',type=int,default=199);p.add_argument('--gateway-pid',type=int);a=p.parse_args(argv)
+    p.add_argument('--before-epoch',type=int,default=201);p.add_argument('--gateway-pid',type=int);a=p.parse_args(argv)
     if a.print_source_digest:print(digest(hashes()));return 0
     require(all(getattr(a,n.replace('-','_')) is not None for n in ('source-commit','source-digest','loaded-gateway-commit','offline-state','offline-state-sha256','root-lease','root-lease-sha256','gateway-pid')),'Complete root attestations required')
     source,reference=preflight(a)
-    if a.preflight_only:print(json.dumps(dict(status='offline_preflight_passed',source_digest=digest(source),before_epoch=199)));return 0
+    if a.preflight_only:print(json.dumps(dict(status='offline_preflight_passed',source_digest=digest(source),before_epoch=201)));return 0
     require(a.execute_quest2_017_live and a.output,'Explicit execution and fresh output required')
     out=(ROOT/a.output).resolve();require(out.is_relative_to((ROOT/'var').resolve()) and out!=(ROOT/'var').resolve() and out.relative_to((ROOT/'var').resolve()).parts[0].startswith('t609-') and not out.exists(),'Fresh var output required')
     out.mkdir(parents=True,exist_ok=False);run=Run(a,source,reference,out);run.save();result=run.execute()

@@ -35,3 +35,7 @@ python3 -B tests/browser/test_quest2_017_live.py --preflight-only \
 ## 交付、未验与里程碑清理
 
 13项离线专项最终0.595s全部通过，无skip；覆盖新017基线/首entry重绑定、96..99允许与95/100拒绝、同entry原记录漂移拒绝、全部PetView/真实duration、实际66/68/43归属、原collision有限导航/75与B0B1禁止、80moves/两经济UUID/无第三open、完整receipt/缺叶零42/85、预览取消/刷新、恢复保旧收据、严格cleanup及未决不重发。help/digest离线路径通过；未重跑旧27同构测试或全默认套件。实服017保存落点、网页实际地图/移动、原菜单/三珠消费/缺叶A7、刷新、单次恢复及SQL保存均未由子任务执行，不把合成测试当实服通过。本任务无独有必要var；root在功能里程碑验收及实际补丁等价集成后，先归档必要报告/原包/截图/可复现材料，核任务停止、无未提交或独有成果，再清理本任务树及临时分支。保留活跃/待验/未集成果、用户分支、root主集成与main，不改main策略、不推送。当前已验历史证据复用，只深挖阻塞本闭环的具体未知，不把阶段报告当审批节点。
+
+## root actual01与有限修正
+冻结bca1554的actual01未领取：新200实际017/(37,136)完整66/68/43、六宠及网页渲染通过；出生可见范围没有NPC，driver先等待251导致10s超时，零移动/经济，仅login/select/logout三POST，正常cleanup到offline201/close200单zone。failed原件与截图/raw不改，root源SHA/原包/完整前像/目视见evidence/t609-entry-root-verification.json。
+root调整为先以原配置125,87作为普通导航目标；只有当次实际可见251身份/位置及near均确认才打开菜单，不合成NPC。新入口绑定最新failed零操作报告与offline201，保留T605原证明为旧基线；新预期202→恢复203→offline204。新增缺NPC导航/出现后绑定/错误位置拒绝和预算专项；14项0.904s通过，零skip。旧13项调用的199仅历史；现--before-epoch201、--offline-state docs/evidence/t609-entry-offline-final-state.json、SHA5b70aaa772baaadf08706b79263cc205d869e4bf304321daa302c42d31aabc23，新的var/t609-root-lease-02.json、var/t609-quest2-017-live-02，重算集成源摘要。已核旧网关61826正常离线后停止，五端口无占用，不重放旧请求。

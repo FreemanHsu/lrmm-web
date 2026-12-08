@@ -101,10 +101,10 @@ def offline(public,attempt,retry=0):
 
 
 class DriverTests(unittest.TestCase):
-    def test_pinned017_root_baseline_and_offline199(self):
+    def test_pinned017_root_baseline_and_offline201(self):
         w=d.historical();self.assertEqual(w['player']['cell'],[37,136]);self.assertEqual(w['quests'],{'1':2})
         self.assertEqual((len(w['inventory']['pocket']),len(w['pets'])),(16,6))
-        d.offline(d.read(ROOT/d.OFFLINE),199,attempt=196,zones=2,retry=0)
+        d.offline(d.read(ROOT/d.OFFLINE),201,attempt=200,zones=1,retry=0)
         with patch.object(d,'sha',return_value='0'*64),self.assertRaises(AssertionError):d.historical()
 
     def test_reentry_only_packet96_99_and_sameentry_strict(self):
@@ -271,13 +271,24 @@ class DriverTests(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError,'Unknown quest outcome'):r.wait(lambda s:False)
             r.page.evaluate.assert_not_called()
 
-    def test_preflight_pinned199_source_and_lease(self):
+    def test_distant_npc_navigation_waits_for_actual_entity_before_dialog(self):
+        with tempfile.TemporaryDirectory() as out:
+            r=run(out);far=state();far['world']['entities']={};near=state(near=True)
+            r.state=Mock(side_effect=[far,near]);r.inspect=Mock(side_effect=lambda x:x);r.walk=Mock()
+            r.approach_npc();r.walk.assert_called_once_with([125,87])
+            r.state=Mock(return_value=far);r.budget.counts={d.MOVE:d.MAX_MOVES}
+            with self.assertRaises(AssertionError):r.approach_npc()
+            wrong=state(near=True);wrong['world']['entities']['5:8']['cell']=[126,87]
+            r.budget.counts={};r.state=Mock(return_value=wrong)
+            with self.assertRaises(AssertionError):r.approach_npc()
+
+    def test_preflight_pinned201_source_and_lease(self):
         with tempfile.TemporaryDirectory() as out:
             current=d.head();source=d.hashes();lease=Path(out)/'lease.json'
             lease.write_text(json.dumps(dict(owner='root',status='active',character='1707120702',slot=2,
-                source_commit=current,loaded_gateway_commit=current,gateway_pid=123,before_offline_epoch=199,
+                source_commit=current,loaded_gateway_commit=current,gateway_pid=123,before_offline_epoch=201,
                 offline_state_sha256=d.PINS[d.OFFLINE],account_ref='configured test account (not emitted)',purpose='T609 synthetic lease',expected_end='fixture')))
-            a=argparse.Namespace(source_commit=current,loaded_gateway_commit=current,source_digest=d.digest(source),before_epoch=199,
+            a=argparse.Namespace(source_commit=current,loaded_gateway_commit=current,source_digest=d.digest(source),before_epoch=201,
                 gateway_pid=123,exclusive_root_lease=True,offline_state=str(ROOT/d.OFFLINE),offline_state_sha256=d.PINS[d.OFFLINE],
                 root_lease=str(lease),root_lease_sha256=d.sha(lease))
             d.preflight(a)
