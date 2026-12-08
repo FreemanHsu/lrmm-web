@@ -4,12 +4,13 @@
 
 ## 授权与运行
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。用户已授权全部测试服虚拟资产使用，无须逐笔审批；无现实付费、删/重置存档、改DB/服务器规则/GM、影响无关玩家、公开服务授权。
-当前 **offline216/retry2，无网关或SQL**。T613actual01冻结2953b6f：新21302322066看见197/4:175/HP57满，1实际75 target20866；零攻击/拾取。接近后提前进入恢复（原因待有限driver修正）；214管理服拒绝→生产215认证成功，driver额外retry断言failed，原报告保留。root核新21502320866与13槽/GP/六宠/任务完全保持，normalclose215→offline216，PID66541已停、wrapper54410退出143。evidence/t613-root-verification-01.json仅证接近与自有收尾，不证战斗/掉落。
+当前 **offline220/retry2，无网关或SQL，五端口待下次再次核对**。T613actual02冻结bc48f09：217管理认证拒绝后按完整实际关闭链续接218，02320866起步；3实际75到targets19667/18472/17584，绕山壁后原197离开视野，零attack/pickup，结果partial。唯一resync完整close218→新21902317584，正常close219→offline220；PID68366已停、wrapper12245退出143。root按原认证snapshot+SSE逐条重放认证门禁，两次66/68/43/12宠67、3真实75及所有资产保持通过，evidence/t613-root-verification-02.json，不证战斗/随机叶。
+历史T613actual01仍failed：新213见197满HP57、1move后恢复214被拒→215成功，root关闭至216；原证据保留。
 历史T612actual02冻结7baba27：20801711387→23实际75→20905975228→21002322066，两个B0/零B1、attempt208单Zone；resync新211和正常offline212已根审185原包及059/023/恢复截图。
 T612actual01冻结e123405原failed保留：manager205拒绝→自动206选角，零select/Zone/移动/资产；root精确取消至207。随后11a297c→7baba27只增加此已核207起点，运行时自动重连仍拒绝。历史T609任务领取/拒绝及T610选定SQL证据继续有效，不冒称本次重新SQL。
 
 ## 当前角色与资产
-专用slot2 1707120702/type0/serial7716523971272904706；最新新215实际023/(208,66)。Lv10/HP44/max44/MP15/free24/SP5，力量17/敏捷5/准确15/幸运5，skill1lv1 allocated4，GP282476。任务1=2，任务2=1进行中，无357。无装备/出战宠。
+专用slot2 1707120702/type0/serial7716523971272904706；最新新219实际023/(175,84)。Lv10/HP44/max44/MP15/free24/SP5，力量17/敏捷5/准确15/幸运5，skill1lv1 allocated4，GP282476。任务1=2，任务2=1进行中，无357。无装备/出战宠。
 13槽：0=8326×1 duration10800；1=8593×99；2=8115×10；3..6=5904..5907各1；7/8=5908各1；9/10=5909各1；11=5910×1；12=3704×1。13/14/15的356/354/355已在领取任务2时各消耗1并清槽，不能重放。口袋六宠资源208/208/208/341/327/278、等级16/16/16/38/38/35，全部variant1、HP满；现有召唤要求variant0，不等于按等级即能直接召唤。永久宠serial最近历史7716543578150952967..972，本次未查宠SQL。槽0/1未操作。
 跨entry宠物原记录仅T373已证96..99允许变化、完整原文/hash保留且每次PetView重解析；同entry与经济前后严格全记录。T609actual02本次两entry无新增此差异。不得推广为豁免duration/全部raw或SQL时间字段。
 
@@ -27,7 +28,7 @@ T612actual01冻结e123405原failed保留：manager205拒绝→自动206选角，
 
 ## 协作与清理
 T606已先清；本领取里程碑又清T599/T605/T609/T610四树/临时分支/附件。完整binary patch等价、clean、必要32个T599文件逐字节归档、全历史bundle验证及失败后继关系均记录evidence/t609-t610-worktree-cleanup.json；原失败源码/报告保留在主库。T600成功357提交仍待、T604两新图实际仍待，保留；main和root不动，不推送。
-T612两提交已集成/验收，任务停止，已清树/临时分支/附件，完整binary patch等价及全历史bundle验证见evidence/t612-worktree-cleanup.json；T600成功357提交未验、T604的197实际采集及实体表现仍待，保留。T613已交dbc8c1c（base92210dc），树/Users/jun/.codex/worktrees/t613/lrmm-web/codex/t613-natural-leaf，三个新文件：有限023主人普通197战斗/自然357拾取/一次恢复。root审查/集成及20离线专项已过，actual01接近后恢复断言失败，root收尾后T613有限修正进行中。另T614活跃：独立/Users/jun/.codex/worktrees/t614/lrmm-web/codex/t614-map023-actors/base2953b6f，5ce8ed6→30e084e已集成原198/215/247/256；root重建23actor并核122缓存条目，7旧+4新专项分段通过；主缓存已更新、必要60文件归档，实际023显示待验，树保留；其它agent停工。
+T612两提交已集成/验收，任务停止，已清树/临时分支/附件，完整binary patch等价及全历史bundle验证见evidence/t612-worktree-cleanup.json；T600成功357提交未验、T604的197实际采集及实体表现仍待，保留。T613已交dbc8c1c（base92210dc），树/Users/jun/.codex/worktrees/t613/lrmm-web/codex/t613-natural-leaf，三个新文件：有限023主人普通197战斗/自然357拾取/一次恢复。root审查/集成及20离线专项已过，bc8cb9d→bc48f09修正31专项2.714s过，actual02认证/恢复已根审但目标离开视野；T613仅继续攻击前有限搜寻/重选（最多3候选/24段、发出后不换目标），增加最新正常partial三文件proof输入。另T614活跃：独立/Users/jun/.codex/worktrees/t614/lrmm-web/codex/t614-map023-actors/base2953b6f，5ce8ed6→30e084e已集成原198/215/247/256；root重建23actor并核122缓存条目，7旧+4新专项分段通过；主缓存已更新、必要60文件归档，actual02四新atlas真实加载、截图确认198与原197，其他三个在视野内绘制/全时序仍待，树保留；T615活跃：/Users/jun/.codex/worktrees/t615/lrmm-web/codex/t615-quest2-return-submit/basebc48f09，仅新driver/unit/task，准备未来真实357根审后023→059→017原神树32唯一提交/恢复，暂无输入不可执行；其它agent停工。
 
 ## 下一步
 使用真实T612报告/终态/root proof绑定T613，当前023入口未见197，有限走向原layer4真实格寻找当前实体；不推断全图没有刷怪。自然357拾取后返回017交任务与必要保存。023附近小鬼/小可爱/绿幽灵仍临时标记、对象动画及全视觉还原保留缺陷，后续按真实资源接入；不要为了全量盘点阻断本玩法闭环。T611已有原配置与召唤限制复用。完整1707未完成。
