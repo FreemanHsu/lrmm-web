@@ -1,0 +1,1499 @@
+{
+  "status": "limited_independent_review_of_failed_actual03",
+  "original_status": "failed",
+  "source_commit": "9a13c027c67374ea25006db728f348f59480e91a",
+  "report_sha256": "8b5e79277022405eb5eb6f27376b729d8a7d7dfc95a80df1e9c36afa71bae56c",
+  "raw_sha256": "0025f68b0fde9ed0dfbaefb0b11809a055bd83c30af37bb0c493455b0a5f0e39",
+  "raw_rows": 288,
+  "source_files_verified": 245,
+  "source_matches": {
+    "assets-manifest.json": "current",
+    "docs/evidence/t795-map113-source.json": "current",
+    "docs/evidence/t803-map114-source.json": "current",
+    "docs/research/t791-next-map-frontier.md": "current",
+    "gateway/area_skill.py": "current",
+    "gateway/area_stun_intent.py": "current",
+    "gateway/area_stun_observations.py": "current",
+    "gateway/area_stun_profiles.py": "current",
+    "gateway/area_stun_session.py": "current",
+    "gateway/bridge.py": "current",
+    "gateway/character_creation.py": "current",
+    "gateway/character_creation_draft.py": "current",
+    "gateway/character_creation_intent.py": "current",
+    "gateway/character_creation_journal.py": "current",
+    "gateway/character_creation_request.py": "current",
+    "gateway/character_creation_session.py": "current",
+    "gateway/character_name_policy.py": "current",
+    "gateway/character_selection_session.py": "current",
+    "gateway/chat.py": "current",
+    "gateway/chat_session.py": "current",
+    "gateway/client.py": "current",
+    "gateway/consumable_profiles.py": "current",
+    "gateway/consumables.py": "current",
+    "gateway/core_pickup.py": "current",
+    "gateway/dialogs.py": "current",
+    "gateway/durable_json_store.py": "current",
+    "gateway/dye_item.py": "current",
+    "gateway/dye_item_session.py": "current",
+    "gateway/dye_profiles.py": "current",
+    "gateway/enchant_profiles.py": "current",
+    "gateway/enchant_purchase_profiles.py": "current",
+    "gateway/entry.py": "current",
+    "gateway/equipment.py": "current",
+    "gateway/equipment_enchant.py": "current",
+    "gateway/equipment_enchant_session.py": "current",
+    "gateway/equipment_intent.py": "current",
+    "gateway/equipment_profiles.py": "current",
+    "gateway/equipment_session.py": "current",
+    "gateway/evasion_profile.py": "current",
+    "gateway/fireball_intent.py": "current",
+    "gateway/fireball_profiles.py": "current",
+    "gateway/fireball_session.py": "current",
+    "gateway/gameplay.py": "current",
+    "gateway/growth_intent.py": "current",
+    "gateway/growth_session.py": "current",
+    "gateway/hero_revival_session.py": "current",
+    "gateway/inventory_history.py": "current",
+    "gateway/inventory_ops.py": "current",
+    "gateway/inventory_transfer.py": "current",
+    "gateway/inventory_transfer_session.py": "current",
+    "gateway/manager_creation_command.py": "current",
+    "gateway/manager_notifications.py": "current",
+    "gateway/manager_template_request.py": "current",
+    "gateway/map_collision.py": "current",
+    "gateway/map_regions.py": "current",
+    "gateway/monster_skill_observations.py": "current",
+    "gateway/monster_stun_intent.py": "current",
+    "gateway/monster_stun_profiles.py": "current",
+    "gateway/monster_stun_session.py": "current",
+    "gateway/movement_guard.py": "current",
+    "gateway/navigation_blocks.py": "current",
+    "gateway/npc.py": "current",
+    "gateway/npc_policy.py": "current",
+    "gateway/ordinary_pickup.py": "current",
+    "gateway/ordinary_pickup_session.py": "current",
+    "gateway/ordinary_purchase_family.py": "current",
+    "gateway/owner_move_plan.py": "current",
+    "gateway/owner_pet_session.py": "current",
+    "gateway/pet_control.py": "current",
+    "gateway/pet_growth.py": "current",
+    "gateway/pet_heal_intent.py": "current",
+    "gateway/pet_heal_profiles.py": "current",
+    "gateway/pet_heal_session.py": "current",
+    "gateway/pet_lifecycle.py": "current",
+    "gateway/pet_pocket_move.py": "current",
+    "gateway/pet_pocket_move_session.py": "current",
+    "gateway/pet_recall.py": "current",
+    "gateway/pet_recall_session.py": "current",
+    "gateway/pet_revive.py": "current",
+    "gateway/pet_revive_intent.py": "current",
+    "gateway/pet_revive_payment_session.py": "current",
+    "gateway/pet_revive_price.py": "current",
+    "gateway/pet_revive_scroll.py": "current",
+    "gateway/pet_revive_scroll_session.py": "current",
+    "gateway/pet_revive_service.py": "current",
+    "gateway/pet_revive_session.py": "current",
+    "gateway/pet_snapshot.py": "current",
+    "gateway/pet_stat_consumables.py": "current",
+    "gateway/pet_stat_session.py": "current",
+    "gateway/pet_summon.py": "current",
+    "gateway/pet_summon_session.py": "current",
+    "gateway/pet_synthesis.py": "current",
+    "gateway/pet_synthesis_execution.py": "current",
+    "gateway/pet_synthesis_execution_session.py": "current",
+    "gateway/pet_synthesis_price.py": "current",
+    "gateway/pet_synthesis_recipes.py": "current",
+    "gateway/pet_synthesis_service.py": "current",
+    "gateway/pet_synthesis_session.py": "current",
+    "gateway/pet_synthesis_technique.py": "current",
+    "gateway/pet_view.py": "current",
+    "gateway/player_growth.py": "current",
+    "gateway/protocol.py": "current",
+    "gateway/quest_action.py": "current",
+    "gateway/quest_action_profile.py": "current",
+    "gateway/quest_action_session.py": "current",
+    "gateway/quest_consumption.py": "current",
+    "gateway/quest_session.py": "current",
+    "gateway/quest_state.py": "current",
+    "gateway/self_effect_profiles.py": "current",
+    "gateway/self_evasion_intent.py": "current",
+    "gateway/self_evasion_session.py": "current",
+    "gateway/settings.py": "current",
+    "gateway/shop.py": "current",
+    "gateway/shop_catalog_session.py": "current",
+    "gateway/shop_purchase.py": "current",
+    "gateway/shop_purchase_profile.py": "current",
+    "gateway/shop_purchase_session.py": "current",
+    "gateway/shop_sale.py": "current",
+    "gateway/shop_sale_price.py": "current",
+    "gateway/shop_sale_session.py": "current",
+    "gateway/shop_session.py": "current",
+    "gateway/skill_allocation.py": "current",
+    "gateway/skill_allocation_profiles.py": "current",
+    "gateway/skill_allocation_session.py": "current",
+    "gateway/skill_cast.py": "current",
+    "gateway/skill_effect_session.py": "current",
+    "gateway/skill_effects.py": "current",
+    "gateway/skill_family_profiles.py": "current",
+    "gateway/skill_intent.py": "current",
+    "gateway/skill_learning.py": "current",
+    "gateway/skill_learning_family.py": "current",
+    "gateway/skill_learning_profiles.py": "current",
+    "gateway/skill_learning_session.py": "current",
+    "gateway/skill_packet_capture.py": "current",
+    "gateway/skill_session.py": "current",
+    "gateway/skills.py": "current",
+    "gateway/standalone.py": "current",
+    "gateway/starter_reward_configuration.py": "current",
+    "gateway/starter_reward_journal.py": "current",
+    "gateway/starter_reward_manifest.py": "current",
+    "gateway/starter_reward_registry.py": "current",
+    "gateway/starter_reward_session.py": "current",
+    "gateway/starter_reward_snapshot.py": "current",
+    "gateway/starter_reward_snapshot_adapter.py": "current",
+    "gateway/stat_item_session.py": "current",
+    "gateway/storage.py": "current",
+    "gateway/storage_gold.py": "current",
+    "gateway/storage_gold_session.py": "current",
+    "gateway/storage_item_session.py": "current",
+    "gateway/storage_pet.py": "current",
+    "gateway/storage_pet_session.py": "current",
+    "gateway/storage_purchase.py": "current",
+    "gateway/storage_purchase_session.py": "current",
+    "gateway/storage_session.py": "current",
+    "gateway/storage_state.py": "current",
+    "gateway/storage_transfer.py": "current",
+    "tests/browser/live_navigation.js": "current",
+    "tests/browser/live_owned_session.py": "current",
+    "tests/browser/test_fireball_live.py": "current",
+    "tests/browser/test_map113_live.py": "current",
+    "tests/browser/test_mp_consumable_live.py": "current",
+    "tests/browser/test_pet_heal_live.py": "current",
+    "tools/map-registered-regions.json": "current",
+    "web/animation.html": "current",
+    "web/animations.js": "current",
+    "web/area-stun-presentation.js": "current",
+    "web/area-stun-ui.js": "current",
+    "web/avatar-assets.js": "current",
+    "web/avatar.js": "current",
+    "web/character-creation-ui.js": "current",
+    "web/character-selection-ui.js": "current",
+    "web/chat-ui.css": "current",
+    "web/chat-ui.js": "current",
+    "web/comparison.html": "current",
+    "web/core-icons.js": "current",
+    "web/dye-item-ui.js": "current",
+    "web/effect-assets.js": "current",
+    "web/effects.js": "current",
+    "web/equipment-enchant-ui.js": "current",
+    "web/equipment-ui.js": "current",
+    "web/fireball-presentation.js": "current",
+    "web/fireball-ui.js": "current",
+    "web/game-catalog.js": "current",
+    "web/gameplay-assets.js": "current",
+    "web/gameplay-ui.js": "current",
+    "web/growth-ui.js": "current",
+    "web/hero-revival-ui.js": "current",
+    "web/index.html": "current",
+    "web/inventory-drag-ui.js": "current",
+    "web/inventory-transfer-ui.js": "current",
+    "web/live-connection.js": "current",
+    "web/low-fireball-presentation.js": "current",
+    "web/map-collision.js": "current",
+    "web/map-object-renderer.js": "current",
+    "web/maps/111/world-data.js": "current",
+    "web/maps/111/world.json": "current",
+    "web/maps/112/world-data.js": "current",
+    "web/maps/112/world.json": "current",
+    "web/maps/113/ground-atlas.png": "current",
+    "web/maps/113/objects-atlas.png": "current",
+    "web/maps/113/world-data.js": "current",
+    "web/maps/113/world-validation.json": "current",
+    "web/maps/113/world.json": "current",
+    "web/maps/114/ground-atlas.png": "current",
+    "web/maps/114/objects-atlas.png": "current",
+    "web/maps/114/world-data.js": "current",
+    "web/maps/114/world-validation.json": "current",
+    "web/maps/114/world.json": "current",
+    "web/minimap-ui.css": "current",
+    "web/minimap-ui.js": "current",
+    "web/monster-stun-presentation.js": "current",
+    "web/monster-stun-ui.js": "current",
+    "web/navigation.js": "current",
+    "web/npc-assets.js": "current",
+    "web/npc-marked-assets.js": "current",
+    "web/npc-marked-renderer.js": "current",
+    "web/npc-ui.js": "current",
+    "web/pet-heal-presentation.js": "current",
+    "web/pet-heal-ui.js": "current",
+    "web/pet-revive-scroll-ui.js": "current",
+    "web/pet-revive-ui.js": "current",
+    "web/pet-stat-item-ui.js": "current",
+    "web/pet-synthesis-ui.js": "current",
+    "web/pet-ui.js": "current",
+    "web/play-shell.css": "current",
+    "web/play-shell.js": "current",
+    "web/player.js": "current",
+    "web/quest-action-ui.js": "current",
+    "web/quickbar-integration.js": "current",
+    "web/quickbar-ui.css": "current",
+    "web/quickbar-ui.js": "current",
+    "web/runtime-calibration.js": "current",
+    "web/self-evasion-presentation.js": "current",
+    "web/self-evasion-ui.js": "current",
+    "web/selfheal-presentation.js": "current",
+    "web/shop-sale-ui.js": "current",
+    "web/shop-ui.js": "current",
+    "web/skill-allocation-ui.js": "current",
+    "web/skill-catalog.js": "current",
+    "web/skill-learning-ui.js": "current",
+    "web/skill-ui.js": "current",
+    "web/starter-reward-ui.js": "current",
+    "web/storage-ui.js": "current",
+    "web/world-data.js": "current",
+    "web/world-player.js": "current"
+  },
+  "request_counts": {
+    "/api/login": 1,
+    "/api/characters/select": 1,
+    "/api/move": 8,
+    "/api/resync": 1,
+    "/api/logout": 1
+  },
+  "entry_observations": [
+    {
+      "snapshot": "fresh_assets",
+      "epoch": 435,
+      "map": "113",
+      "cell": [
+        210,
+        90
+      ],
+      "raw_received_ms": 2190532919.493458
+    },
+    {
+      "snapshot": "entered_114",
+      "epoch": 436,
+      "map": "114",
+      "cell": [
+        31,
+        199
+      ],
+      "raw_received_ms": 2190539258.4275
+    },
+    {
+      "snapshot": "recovered_assets",
+      "epoch": 437,
+      "map": "114",
+      "cell": [
+        37,
+        199
+      ],
+      "raw_received_ms": 2190544000.193541
+    },
+    {
+      "snapshot": "failed_current",
+      "epoch": 438,
+      "map": "113",
+      "cell": [
+        224,
+        59
+      ],
+      "raw_received_ms": 2190547050.25375
+    }
+  ],
+  "original_snapshot_asset_checks": [
+    {
+      "scope": "fresh_assets",
+      "differences": [],
+      "maximum_elapsed_seconds": 3,
+      "all_other_fields_equal": true
+    },
+    {
+      "scope": "move_1",
+      "differences": [],
+      "maximum_elapsed_seconds": 5,
+      "all_other_fields_equal": true
+    },
+    {
+      "scope": "move_2",
+      "differences": [
+        {
+          "path": "/pets/0:0/stats",
+          "before": [
+            0,
+            379,
+            279,
+            332,
+            294,
+            192,
+            122,
+            369,
+            1313,
+            444,
+            41301,
+            346,
+            60724,
+            705
+          ],
+          "after": [
+            0,
+            379,
+            279,
+            332,
+            294,
+            192,
+            122,
+            369,
+            1313,
+            444,
+            41313,
+            358,
+            60724,
+            705
+          ]
+        },
+        {
+          "path": "/pets/0:1/stats",
+          "before": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            731,
+            65535,
+            1083
+          ],
+          "after": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            750,
+            65535,
+            1083
+          ]
+        },
+        {
+          "path": "/pets/0:2/stats",
+          "before": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            731,
+            65535,
+            1083
+          ],
+          "after": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            750,
+            65535,
+            1083
+          ]
+        }
+      ],
+      "maximum_elapsed_seconds": 7,
+      "all_other_fields_equal": true
+    },
+    {
+      "scope": "move_3",
+      "differences": [
+        {
+          "path": "/pets/0:0/stats",
+          "before": [
+            0,
+            379,
+            279,
+            332,
+            294,
+            192,
+            122,
+            369,
+            1313,
+            444,
+            41301,
+            346,
+            60724,
+            705
+          ],
+          "after": [
+            0,
+            379,
+            279,
+            332,
+            294,
+            192,
+            122,
+            369,
+            1313,
+            444,
+            41313,
+            358,
+            60724,
+            705
+          ]
+        },
+        {
+          "path": "/pets/0:1/stats",
+          "before": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            731,
+            65535,
+            1083
+          ],
+          "after": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            750,
+            65535,
+            1083
+          ]
+        },
+        {
+          "path": "/pets/0:2/stats",
+          "before": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            731,
+            65535,
+            1083
+          ],
+          "after": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            750,
+            65535,
+            1083
+          ]
+        }
+      ],
+      "maximum_elapsed_seconds": 9,
+      "all_other_fields_equal": true
+    },
+    {
+      "scope": "move_4",
+      "differences": [
+        {
+          "path": "/pets/0:0/stats",
+          "before": [
+            0,
+            379,
+            279,
+            332,
+            294,
+            192,
+            122,
+            369,
+            1313,
+            444,
+            41301,
+            346,
+            60724,
+            705
+          ],
+          "after": [
+            0,
+            379,
+            279,
+            332,
+            294,
+            192,
+            122,
+            369,
+            1313,
+            444,
+            41313,
+            358,
+            60724,
+            705
+          ]
+        },
+        {
+          "path": "/pets/0:1/stats",
+          "before": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            731,
+            65535,
+            1083
+          ],
+          "after": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            750,
+            65535,
+            1083
+          ]
+        },
+        {
+          "path": "/pets/0:2/stats",
+          "before": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            731,
+            65535,
+            1083
+          ],
+          "after": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            750,
+            65535,
+            1083
+          ]
+        }
+      ],
+      "maximum_elapsed_seconds": 9,
+      "all_other_fields_equal": true
+    },
+    {
+      "scope": "entered_114",
+      "differences": [
+        {
+          "path": "/inventory/equipment/1/duration",
+          "before": 2577740,
+          "after": 2577734
+        },
+        {
+          "path": "/inventory/equipment/11/duration",
+          "before": 31650,
+          "after": 31644
+        },
+        {
+          "path": "/inventory/equipment/3/duration",
+          "before": 2577814,
+          "after": 2577808
+        },
+        {
+          "path": "/inventory/pocket/0/duration",
+          "before": 2227961,
+          "after": 2227954
+        },
+        {
+          "path": "/inventory/pocket/12/duration",
+          "before": 2227962,
+          "after": 2227955
+        },
+        {
+          "path": "/inventory/pocket/3/duration",
+          "before": 931962,
+          "after": 931955
+        },
+        {
+          "path": "/inventory/pocket/4/duration",
+          "before": 931962,
+          "after": 931955
+        },
+        {
+          "path": "/inventory/pocket/7/duration",
+          "before": 2227962,
+          "after": 2227955
+        },
+        {
+          "path": "/inventory/pocket/8/duration",
+          "before": 845562,
+          "after": 845555
+        }
+      ],
+      "maximum_elapsed_seconds": 10,
+      "all_other_fields_equal": true
+    },
+    {
+      "scope": "move_6",
+      "differences": [
+        {
+          "path": "/inventory/equipment/1/duration",
+          "before": 2577740,
+          "after": 2577734
+        },
+        {
+          "path": "/inventory/equipment/11/duration",
+          "before": 31650,
+          "after": 31644
+        },
+        {
+          "path": "/inventory/equipment/3/duration",
+          "before": 2577814,
+          "after": 2577808
+        },
+        {
+          "path": "/inventory/pocket/0/duration",
+          "before": 2227961,
+          "after": 2227954
+        },
+        {
+          "path": "/inventory/pocket/12/duration",
+          "before": 2227962,
+          "after": 2227955
+        },
+        {
+          "path": "/inventory/pocket/3/duration",
+          "before": 931962,
+          "after": 931955
+        },
+        {
+          "path": "/inventory/pocket/4/duration",
+          "before": 931962,
+          "after": 931955
+        },
+        {
+          "path": "/inventory/pocket/7/duration",
+          "before": 2227962,
+          "after": 2227955
+        },
+        {
+          "path": "/inventory/pocket/8/duration",
+          "before": 845562,
+          "after": 845555
+        }
+      ],
+      "maximum_elapsed_seconds": 11,
+      "all_other_fields_equal": true
+    },
+    {
+      "scope": "before_refresh",
+      "differences": [
+        {
+          "path": "/inventory/equipment/1/duration",
+          "before": 2577740,
+          "after": 2577734
+        },
+        {
+          "path": "/inventory/equipment/11/duration",
+          "before": 31650,
+          "after": 31644
+        },
+        {
+          "path": "/inventory/equipment/3/duration",
+          "before": 2577814,
+          "after": 2577808
+        },
+        {
+          "path": "/inventory/pocket/0/duration",
+          "before": 2227961,
+          "after": 2227954
+        },
+        {
+          "path": "/inventory/pocket/12/duration",
+          "before": 2227962,
+          "after": 2227955
+        },
+        {
+          "path": "/inventory/pocket/3/duration",
+          "before": 931962,
+          "after": 931955
+        },
+        {
+          "path": "/inventory/pocket/4/duration",
+          "before": 931962,
+          "after": 931955
+        },
+        {
+          "path": "/inventory/pocket/7/duration",
+          "before": 2227962,
+          "after": 2227955
+        },
+        {
+          "path": "/inventory/pocket/8/duration",
+          "before": 845562,
+          "after": 845555
+        }
+      ],
+      "maximum_elapsed_seconds": 12,
+      "all_other_fields_equal": true
+    },
+    {
+      "scope": "after_refresh",
+      "differences": [
+        {
+          "path": "/inventory/equipment/1/duration",
+          "before": 2577740,
+          "after": 2577734
+        },
+        {
+          "path": "/inventory/equipment/11/duration",
+          "before": 31650,
+          "after": 31644
+        },
+        {
+          "path": "/inventory/equipment/3/duration",
+          "before": 2577814,
+          "after": 2577808
+        },
+        {
+          "path": "/inventory/pocket/0/duration",
+          "before": 2227961,
+          "after": 2227954
+        },
+        {
+          "path": "/inventory/pocket/12/duration",
+          "before": 2227962,
+          "after": 2227955
+        },
+        {
+          "path": "/inventory/pocket/3/duration",
+          "before": 931962,
+          "after": 931955
+        },
+        {
+          "path": "/inventory/pocket/4/duration",
+          "before": 931962,
+          "after": 931955
+        },
+        {
+          "path": "/inventory/pocket/7/duration",
+          "before": 2227962,
+          "after": 2227955
+        },
+        {
+          "path": "/inventory/pocket/8/duration",
+          "before": 845562,
+          "after": 845555
+        }
+      ],
+      "maximum_elapsed_seconds": 13,
+      "all_other_fields_equal": true
+    },
+    {
+      "scope": "recovered_assets",
+      "differences": [
+        {
+          "path": "/inventory/equipment/1/duration",
+          "before": 2577740,
+          "after": 2577731
+        },
+        {
+          "path": "/inventory/equipment/11/duration",
+          "before": 31650,
+          "after": 31641
+        },
+        {
+          "path": "/inventory/equipment/3/duration",
+          "before": 2577814,
+          "after": 2577805
+        },
+        {
+          "path": "/inventory/pocket/0/duration",
+          "before": 2227961,
+          "after": 2227950
+        },
+        {
+          "path": "/inventory/pocket/12/duration",
+          "before": 2227962,
+          "after": 2227951
+        },
+        {
+          "path": "/inventory/pocket/3/duration",
+          "before": 931962,
+          "after": 931951
+        },
+        {
+          "path": "/inventory/pocket/4/duration",
+          "before": 931962,
+          "after": 931951
+        },
+        {
+          "path": "/inventory/pocket/7/duration",
+          "before": 2227962,
+          "after": 2227951
+        },
+        {
+          "path": "/inventory/pocket/8/duration",
+          "before": 845562,
+          "after": 845551
+        }
+      ],
+      "maximum_elapsed_seconds": 15,
+      "all_other_fields_equal": true
+    },
+    {
+      "scope": "move_7",
+      "differences": [
+        {
+          "path": "/inventory/equipment/1/duration",
+          "before": 2577740,
+          "after": 2577731
+        },
+        {
+          "path": "/inventory/equipment/11/duration",
+          "before": 31650,
+          "after": 31641
+        },
+        {
+          "path": "/inventory/equipment/3/duration",
+          "before": 2577814,
+          "after": 2577805
+        },
+        {
+          "path": "/inventory/pocket/0/duration",
+          "before": 2227961,
+          "after": 2227950
+        },
+        {
+          "path": "/inventory/pocket/12/duration",
+          "before": 2227962,
+          "after": 2227951
+        },
+        {
+          "path": "/inventory/pocket/3/duration",
+          "before": 931962,
+          "after": 931951
+        },
+        {
+          "path": "/inventory/pocket/4/duration",
+          "before": 931962,
+          "after": 931951
+        },
+        {
+          "path": "/inventory/pocket/7/duration",
+          "before": 2227962,
+          "after": 2227951
+        },
+        {
+          "path": "/inventory/pocket/8/duration",
+          "before": 845562,
+          "after": 845551
+        }
+      ],
+      "maximum_elapsed_seconds": 17,
+      "all_other_fields_equal": true
+    },
+    {
+      "scope": "failed_current",
+      "differences": [
+        {
+          "path": "/inventory/equipment/1/duration",
+          "before": 2577740,
+          "after": 2577728
+        },
+        {
+          "path": "/inventory/equipment/11/duration",
+          "before": 31650,
+          "after": 31638
+        },
+        {
+          "path": "/inventory/equipment/3/duration",
+          "before": 2577814,
+          "after": 2577802
+        },
+        {
+          "path": "/inventory/pocket/0/duration",
+          "before": 2227961,
+          "after": 2227947
+        },
+        {
+          "path": "/inventory/pocket/12/duration",
+          "before": 2227962,
+          "after": 2227948
+        },
+        {
+          "path": "/inventory/pocket/3/duration",
+          "before": 931962,
+          "after": 931948
+        },
+        {
+          "path": "/inventory/pocket/4/duration",
+          "before": 931962,
+          "after": 931948
+        },
+        {
+          "path": "/inventory/pocket/7/duration",
+          "before": 2227962,
+          "after": 2227948
+        },
+        {
+          "path": "/inventory/pocket/8/duration",
+          "before": 845562,
+          "after": 845548
+        }
+      ],
+      "maximum_elapsed_seconds": 18,
+      "all_other_fields_equal": true
+    },
+    {
+      "scope": "recovery_window",
+      "differences": [
+        {
+          "path": "/inventory/equipment/1/duration",
+          "before": 2577734,
+          "after": 2577731
+        },
+        {
+          "path": "/inventory/equipment/11/duration",
+          "before": 31644,
+          "after": 31641
+        },
+        {
+          "path": "/inventory/equipment/3/duration",
+          "before": 2577808,
+          "after": 2577805
+        },
+        {
+          "path": "/inventory/pocket/0/duration",
+          "before": 2227954,
+          "after": 2227950
+        },
+        {
+          "path": "/inventory/pocket/12/duration",
+          "before": 2227955,
+          "after": 2227951
+        },
+        {
+          "path": "/inventory/pocket/3/duration",
+          "before": 931955,
+          "after": 931951
+        },
+        {
+          "path": "/inventory/pocket/4/duration",
+          "before": 931955,
+          "after": 931951
+        },
+        {
+          "path": "/inventory/pocket/7/duration",
+          "before": 2227955,
+          "after": 2227951
+        },
+        {
+          "path": "/inventory/pocket/8/duration",
+          "before": 845555,
+          "after": 845551
+        }
+      ],
+      "maximum_elapsed_seconds": 6,
+      "all_other_fields_equal": true
+    }
+  ],
+  "native_pet_snapshot_comparisons": 96,
+  "party_movement": [
+    {
+      "ordinal": 1,
+      "epoch": 435,
+      "snapshot": "move_1",
+      "actor_targets": [
+        [
+          215,
+          82
+        ],
+        [
+          215,
+          83
+        ],
+        [
+          215,
+          84
+        ],
+        [
+          215,
+          85
+        ]
+      ],
+      "packet_hashes": [
+        "1bfd9bc1762b674fdb330fcec1799a7efbb998c80988c41a3f214f5a5ecb8ce2",
+        "b54829041b740f13806e54925790953e0148ee8b3c88b0d79cda79a2ead805b9",
+        "1b4e5d2f976dc6d38540a262449a7650bc07a29771584db7f2da7604d311c829",
+        "da6badc1d620d70aeaefcfb48697fd0afbc7bec49e1c5bb87809f20109cbd08f"
+      ]
+    },
+    {
+      "ordinal": 2,
+      "epoch": 435,
+      "snapshot": "move_2",
+      "actor_targets": [
+        [
+          218,
+          74
+        ],
+        [
+          218,
+          75
+        ],
+        [
+          218,
+          76
+        ],
+        [
+          218,
+          77
+        ]
+      ],
+      "packet_hashes": [
+        "e712bdfaec4657ab3a44bfa95513c1953e2b19993deb246790f3bfea4987bfec",
+        "c071b4557cf6304819022bdf33d87a74e6c44e39e7a970090534bef24f5da3dc",
+        "86d5358f5b3e11a28938a7241bb3367c18799843e4a96ac0d621a51e05781576",
+        "b20267b07b55b05c3994dc27e6de8be6564e0cd5f078708ad6891d7f073fc4a7"
+      ]
+    },
+    {
+      "ordinal": 3,
+      "epoch": 435,
+      "snapshot": "move_3",
+      "actor_targets": [
+        [
+          222,
+          66
+        ],
+        [
+          221,
+          67
+        ],
+        [
+          221,
+          68
+        ],
+        [
+          221,
+          69
+        ]
+      ],
+      "packet_hashes": [
+        "daceb3dbacad00307c5d69d9ea1340b998cc879af3205fea7160f91b45d6c6a0",
+        "8864961bca1c85c9f010944094437b35684d81669e98ae072555d24d7d9cc9ae",
+        "9134117e47d85904984ccec94800d44efbc28ec17a7b6593b2025db530f36a10",
+        "99746cc6f93a71661b0c70eeed16997caee2a499a4371d44de1d03c028b38d07"
+      ]
+    },
+    {
+      "ordinal": 4,
+      "epoch": 435,
+      "snapshot": "move_4",
+      "actor_targets": [
+        [
+          225,
+          63
+        ],
+        [
+          224,
+          64
+        ],
+        [
+          223,
+          65
+        ],
+        [
+          222,
+          66
+        ]
+      ],
+      "packet_hashes": [
+        "9e454919a344cf162fb7d0276200d4d3c701e202adb3187946210e516d9c386a",
+        "64a54bc34ee63cf243bf40c61e7d7de641e1294ce82bffa8c3e37f17d1f34c8f",
+        "5a01f674eebca0a8e45e97dd88252e8019fba0b1498a137b0abf608ae34e917d",
+        "9574b878962cb7022ab5a7508ae4fd1163520567c7455479e8ada1537f80b7f6"
+      ]
+    },
+    {
+      "ordinal": 5,
+      "epoch": 435,
+      "snapshot": "entered_114",
+      "actor_targets": [
+        [
+          226,
+          62
+        ],
+        [
+          225,
+          63
+        ],
+        [
+          224,
+          64
+        ],
+        [
+          223,
+          65
+        ]
+      ],
+      "packet_hashes": [
+        "a667cb6d9da3a007f8dcd128e6f6cd59c4692d121a84bba3d22c59f2c91c3b9f",
+        "d802344bc46926336a182d11b80aa63749e60abfc42e73088907b79fdd769095",
+        "fbefc701c3aa469633a742ada6d3f7c0bd613ef79a683d10e7473d13ddaa382a",
+        "ef3909ac9e610edb1c6a2aebc63f5ced0ece207de5e37e2ebe20145851aa2153"
+      ]
+    },
+    {
+      "ordinal": 6,
+      "epoch": 436,
+      "snapshot": "move_6",
+      "actor_targets": [
+        [
+          37,
+          199
+        ],
+        [
+          36,
+          199
+        ],
+        [
+          35,
+          199
+        ],
+        [
+          34,
+          199
+        ]
+      ],
+      "packet_hashes": [
+        "8d1bc08db3190d9eb86127a1ebfe3d99f429debb5df5acc5eb78ee7151c1380c",
+        "26aa22921067b7744148db47bec3363336857df4ab84fc9a5c8db6da495591af",
+        "cf4ecdbcee592d2c1183e4cfa796418f0c4fe1cb998544b739b443e2bbf108c6",
+        "51103ede4cf44ab80ef8bf462d8e365fcfb67f5466fe1b87f78315b2c6aab6e0"
+      ]
+    },
+    {
+      "ordinal": 7,
+      "epoch": 437,
+      "snapshot": "move_7",
+      "actor_targets": [
+        [
+          29,
+          198
+        ],
+        [
+          30,
+          198
+        ],
+        [
+          31,
+          198
+        ],
+        [
+          32,
+          198
+        ]
+      ],
+      "packet_hashes": [
+        "c48e0d6737b1d05f2029089cdddd7a95b4e8e4db1fb11d0ae4c25493de7d5690",
+        "40d83be612a525621ae1c7ea12b349497e3a23a16588e678be529301040ca9f6",
+        "0eb18aad710d6dd83edb02031444e4239417ab21de5ac5a98f0006f23daf6d19",
+        "e87881cdd71fbf7512db35b7123ada0ceb6d7b73c6e57cccb4a65568395fe6dd"
+      ]
+    },
+    {
+      "ordinal": 8,
+      "epoch": 437,
+      "snapshot": "failed_current",
+      "actor_targets": [
+        [
+          28,
+          198
+        ],
+        [
+          29,
+          198
+        ],
+        [
+          30,
+          198
+        ],
+        [
+          31,
+          198
+        ]
+      ],
+      "packet_hashes": [
+        "7ff4ef54fb31bbab2727b91276f663a27bddf6055451e170f1a34306789d9d54",
+        "40f04d494abccbba799df724c7c556229afe31a7d277bbcec2aba71446afadee",
+        "43b99d9a329e9167fab8014a3ad8355d809b5feaac39effe41d0db00d95b23f8",
+        "1e218d97504749378f508d20c790d7f06e1bc31a546d3d87038eebba2cea998c"
+      ]
+    }
+  ],
+  "gate_observations": [
+    {
+      "original_snapshot": "entered_114",
+      "gate": 152,
+      "transition": {
+        "from_map": "113",
+        "started_ms": 2190539061.366875,
+        "previous_epoch": 435,
+        "new_zone_connection": true,
+        "to_map": "114",
+        "cell": [
+          31,
+          199
+        ],
+        "epoch": 436,
+        "completed_ms": 2190539299.560791
+      },
+      "handoff": {
+        "from_port": 20167,
+        "to_port": 20168,
+        "received_ms": 2190539106.400916,
+        "authenticated_ms": 2190539125.473125
+      }
+    },
+    {
+      "original_snapshot": "failed_current",
+      "gate": 101,
+      "transition": {
+        "from_map": "114",
+        "started_ms": 2190546506.719291,
+        "previous_epoch": 437,
+        "new_zone_connection": true,
+        "to_map": "113",
+        "cell": [
+          224,
+          59
+        ],
+        "epoch": 438,
+        "completed_ms": 2190547097.642166
+      },
+      "handoff": {
+        "from_port": 20168,
+        "to_port": 20167,
+        "received_ms": 2190546578.755625,
+        "authenticated_ms": 2190546606.540875
+      }
+    }
+  ],
+  "entry_vital_corrections": [
+    {
+      "epoch": 435,
+      "slot": 0,
+      "stat_index": 10,
+      "entry67": 41289,
+      "first_bd": 41301,
+      "delay_ms": 59.05708312988281
+    },
+    {
+      "epoch": 435,
+      "slot": 0,
+      "stat_index": 11,
+      "entry67": 334,
+      "first_bd": 346,
+      "delay_ms": 60.32800006866455
+    },
+    {
+      "epoch": 435,
+      "slot": 1,
+      "stat_index": 11,
+      "entry67": 712,
+      "first_bd": 731,
+      "delay_ms": 60.87287473678589
+    },
+    {
+      "epoch": 435,
+      "slot": 2,
+      "stat_index": 11,
+      "entry67": 712,
+      "first_bd": 731,
+      "delay_ms": 61.17399978637695
+    },
+    {
+      "epoch": 436,
+      "slot": 0,
+      "stat_index": 10,
+      "entry67": 41289,
+      "first_bd": 41301,
+      "delay_ms": 41.488625049591064
+    },
+    {
+      "epoch": 436,
+      "slot": 0,
+      "stat_index": 11,
+      "entry67": 334,
+      "first_bd": 346,
+      "delay_ms": 55.142250061035156
+    },
+    {
+      "epoch": 436,
+      "slot": 1,
+      "stat_index": 11,
+      "entry67": 712,
+      "first_bd": 731,
+      "delay_ms": 55.99162483215332
+    },
+    {
+      "epoch": 436,
+      "slot": 2,
+      "stat_index": 11,
+      "entry67": 712,
+      "first_bd": 731,
+      "delay_ms": 56.54475021362305
+    },
+    {
+      "epoch": 437,
+      "slot": 0,
+      "stat_index": 10,
+      "entry67": 41289,
+      "first_bd": 41301,
+      "delay_ms": 40.852333068847656
+    },
+    {
+      "epoch": 437,
+      "slot": 0,
+      "stat_index": 11,
+      "entry67": 334,
+      "first_bd": 346,
+      "delay_ms": 42.44437503814697
+    },
+    {
+      "epoch": 437,
+      "slot": 1,
+      "stat_index": 11,
+      "entry67": 712,
+      "first_bd": 731,
+      "delay_ms": 43.21629190444946
+    },
+    {
+      "epoch": 437,
+      "slot": 2,
+      "stat_index": 11,
+      "entry67": 712,
+      "first_bd": 731,
+      "delay_ms": 44.2039999961853
+    },
+    {
+      "epoch": 438,
+      "slot": 0,
+      "stat_index": 10,
+      "entry67": 41289,
+      "first_bd": 41301,
+      "delay_ms": 44.41912508010864
+    },
+    {
+      "epoch": 438,
+      "slot": 0,
+      "stat_index": 11,
+      "entry67": 334,
+      "first_bd": 346,
+      "delay_ms": 45.80316686630249
+    },
+    {
+      "epoch": 438,
+      "slot": 1,
+      "stat_index": 11,
+      "entry67": 712,
+      "first_bd": 731,
+      "delay_ms": 46.36004161834717
+    },
+    {
+      "epoch": 438,
+      "slot": 2,
+      "stat_index": 11,
+      "entry67": 712,
+      "first_bd": 731,
+      "delay_ms": 47.1180419921875
+    }
+  ],
+  "terminal_epoch": 439,
+  "existing_screenshots_sha256": {
+    "entered_114.png": "40072e1ddaf4ca51b929598d6c669e1760774decf40541e499e634190e41c734",
+    "interior_114.png": "5de40f3ca740cca71f007cc96231edc2384774494d37211c6aac802cf53abd3b",
+    "refreshed_114.png": "d35915e0729fe3fe2eb1a33a19184e4cb8f405a010a6e3ca3372ee0d943a1790",
+    "recovered_114.png": "83529e507214070b70d05c9a8dfd1b55d8a2aae4394a799a842c8ff31654f947"
+  },
+  "limits": [
+    "Original report remains failed; standard observed-success verifier is not satisfied.",
+    "No final_assets label, appended return transition report, returned113 screenshot or final source_hashes_stable attestation exists.",
+    "failed_current proves later complete returned state, not the exact unsaved state that raised.",
+    "Intermediate regenerated HP/MP gains are not shown to persist through entry/resync; native67 and BD reset to this run fresh baseline.",
+    "No SQL/crash durability, Windows comparison, combat/NPC business or full-map acceptance.",
+    "Visual review belongs to root; this script hashes only the four existing screenshots."
+  ]
+}

@@ -1,0 +1,12 @@
+'use strict';
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+global.window={};vm.runInThisContext(fs.readFileSync('web/equipment-ui.js','utf8'));
+const u=Object.create(window.EquipmentUI.prototype),i={slot:11,item:5910,count:1,option:1,option_level:1,duration:0,synergy:0,synergy_level:0};
+u.profiles={5910:{item:5910,required_level:5,allowed_slots:[6],ordinary:true,can_equip_type:true}};
+u.world={player:{level:15},inventory:{pocket:{11:i},equipment:{}}};
+assert.deepEqual(u.inspect('equip',i),{reason:'',equipment_slot:6});
+u.world.inventory={pocket:{},equipment:{6:{...i,slot:6}}};
+assert.deepEqual(u.inspect('unequip',{...i,slot:6}),{reason:'',equipment_slot:6});
+u.world.player.level=4;u.world.inventory={pocket:{11:i},equipment:{}};
+assert.match(u.inspect('equip',i).reason,/需要 5 级/);
+console.log(JSON.stringify({synthetic_ui:true,enchanted_equip_allowed:true,enchanted_unequip_allowed:true,level_gate_preserved:true,network_calls:0}));

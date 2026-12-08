@@ -1,3 +1,13 @@
+## T823–T824 · 319/201附加等级1→2实施契约
+
+原依据T822与t822-option-upgrade-source；实施不等于当前部署或实服已验。首批只开放319材料→普通201的现有option1/level1，duration/synergy/level0、单件。5910原rank0仅耗材保留，另列未实施的已确认拒绝/失败范围，不伪称可成功，也不移出总范围。
+
+- 复用同API/kind/C3、公共锁/写前重核/RX屏障/历史，无新端点/重试路径。新增精确七字段profile：`{'profile_id':'ordinary-option-upgrade-319-v1','material_item':319,'target_items':[201],'quantity':1,'option':1,'option_level':2,'random':True}`。旧875顶层及875/311 profile形状不变；profiles列表按875/311/319顺序。旧两profile快照仍可显示旧能力，不能凭缺失列表开放319。
+- 材料319完整8字段、count1..999、五附加字段0。新增纯`enchant_target(record,slot,material_item=875)`验证与材料匹配的目标：875/311仍0/0的201/5910；319仅1/1的201。保留`ordinary_record`原默认target语义，不能为319把311的已附加目标放开。材料选择改变要清理不兼容目标/预览。
+- 319 result1目标1/2；result2完整1/1保持；result3目标空；result4完整0/0（装备保留、附加属性清除）。三证实际材料85+C4+目标85才confirmed；result2也需实际原样85，result3重复清空幂等。C4 result4仅3字节kind0无目标槽；875/311遇4不得确认，按冲突处理；5等未知仍拒绝。允许写后预结果候选1/2、1/1、空、0/0，匹配后锁定，冲突诊断保留各合法候选，不能倒填确认。
+- 正常UI明确“消耗1材料；升级可能失败、清除附加属性或销毁装备”，结果分别显示成功升级/失败保留/销毁/属性清除；不标数值概率、不改变原规则。level2或0/0不满足首批319再次入口，不做自动连升。已发送取消仍不撤销，不以新68或重登补旧ACK。
+- T823独占enchant_profiles.py/equipment_enchant.py及纯专项；T824独占equipment-enchant-ui.js及其JS专项。root拥有equipment_enchant_session、普通319商品精确profile与当前配置核查、GamePlay公共反馈、集成和实服。T821独占角色growth-ui/HTML，与两者不交叉。
+
 ## T806 · 311随机附加属性扩展
 
 复用875的API、kind、两源完整前像、C3、公共写锁/RX屏障与恢复，不新增重试路径。保留旧顶层enchant_capability；新enchant_capabilities.profiles列875与311两个精确七字段profile。311目标201/5910未附加普通背包单件，max999消耗1，不能自动改概率。原失败读取目标rank（不是kind）：201 rank3可销毁，5910 rank0无行只保留。
