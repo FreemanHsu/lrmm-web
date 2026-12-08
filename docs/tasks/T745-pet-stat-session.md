@@ -1,0 +1,8 @@
+# T745 · 自有出战宠普通药品会话/API
+
+状态实施中。生产共同基线076b8cb（后续任务单提交仅文档），独立codex/t745-pet-stat-session /Users/jun/.codex/worktrees/t745/lrmm-web。root已审T743纯模型16项+原主人13项，原十项宠分支/84/85/BD有限证据足够，不再扩大调查。
+目标：接共享经济会话与可信能力/API，支持T743十项药给当前自有出战宠，根负责网页和实服。必读CURRENT、CONTRACTS物品/owner pet/恢复、T743任务与research、pet_stat_consumables.py、stat_item_session.py、standalone经济函数、inventory_history.py、owner_pet_session.py、pet_heal_session.py、test_stat_item_session相关。
+公共约定root确定：POST /api/inventory/use-pet-stat严格字段epoch/request_id/source_slot/expected/target/expected_pet。expected是完整源八字段；target严格{slot,generation,resource}，slot活跃0..2；expected_pet严格{status,hp,mp,max_hp,max_mp}，current owner lifecycle与stats数组导出；preview满值也可用，status0且HP0按原规则允许，主人必须正常可用。world.pet_consumable_capabilities={profiles:[profile字段profile_id,item,name,target,quantity,stat_index,stat,maximum_stat,amount]}，target固定own_active_pet。receipt沿T743 public kind use_pet_stat，shared inventory_operation，历史使用inventory_previous只读旧结果不补ACK。
+独占修改：新gateway/pet_stat_session.py、tests/unit/test_pet_stat_session.py和本任务；可最小改gateway/standalone.py、inventory_history.py、pet_stat_consumables.py（兼容共享submit所需只读request_id/source属性或明确适配），禁止改web、client发送协议、其它session/总文档。若公共改动扩大先报root。复用submit_economic而非复制新I/O引擎，under write lock核完整source/target/owner/context代际及共享锁/状态，RXfloor只实际write后开。请求ID重入不发重包，变体拒绝。
+通过OwnerPet成功应用的当前BD进行属性证据，不把浏览器target给迟到包贴身份。目标移除/换代/死亡/67/BC/68/phase/zone/owner变化终止为不明，旧源85或宠BD不得跨entry确认；其它资产冲突按既有框架恢复，绝无补发。双证前回执pending，85精确1与对应BD属性后确认；记录归属/otherasset检查不能依赖本地猜算。
+验证：生产dispatcher/真实Connection写锁synthetic正常两序、MP/HP代表、满值/HP0、旧RX/重复/身份替换/先死亡/queued lock变化/请求ID/共享锁、断线/恢复历史/无重放，另跑主人Stat与owner pet相关必要回归。禁止网络/API/SQL/Chrome/进程/本地配置/共享缓存/旧目录。交付提交、针对结果、具体已接钩子、未验范围与unique var，停止树。完成只待root验收。
