@@ -21,6 +21,12 @@ POLICY = MappingProxyType({90: MappingProxyType({
 }), 66: MappingProxyType({
     'service': 'ordinary_shop', 'menu_type': 2, 'server_type': 2,
     'map': '111', 'name': '杂货商人', 'evidence': 'T089',
+}), 33: MappingProxyType({
+    'service': 'ordinary_shop', 'menu_type': 2, 'server_type': 2,
+    'map': '057', 'name': '武器装备商人', 'evidence': 'T792/T798',
+}), 57: MappingProxyType({
+    'service': 'ordinary_shop', 'menu_type': 2, 'server_type': 2,
+    'map': '057', 'name': '特殊道具商人', 'evidence': 'T792/T798',
 })})
 
 def shop_capabilities():

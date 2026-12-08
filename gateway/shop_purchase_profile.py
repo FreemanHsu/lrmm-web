@@ -65,6 +65,11 @@ for _key, _candidate in _family_candidates().items():
 del _key, _candidate, _item
 
 
+# T792/T798: two reviewed zero-generation items; never imply a current quote.
+from enchant_purchase_profiles import profiles as _enchant_purchases
+_PROFILES.update({int(key): value for key, value in _enchant_purchases().items()})
+
+
 def ordinary_purchase_profile(item):
     """Return an isolated trusted profile or None; do not coerce item identity."""
     if type(item) is not int:

@@ -13,3 +13,5 @@ T793纯协议三证、T794独立UI、T795地图113注册/隔离构建，各独�
 当前集成：T793 fbc8f65→c677a0a、T794 eb1076e→2e43fc7，T795 cdabfcd→263cc46。root新增EquipmentEnchantSession、C4精确分流/三证与shared经济历史、正常背包两选择/确认/取消/共享锁/事件接线；HTTP不补成功。T796发现await后current缺owner细核，root加enchant_current，20附魔与19染色会话回归通过（离线）。T797准备正常页面有限回归；T798有限补原MakeNew/BuyItem生成证据，未授权任何代理实服操作。113五生成文件独立全等，旧八图24文件仅manifest来源指纹更新，189缓存全核；真实113往返和附魔尚未执行。
 
 root正常页面：28项离线Chrome通过，预览/确认截图目检，T797证据归档。113正常选择/数据/图集四项通过，4.487秒、源hash稳定，root目检；首次权限不足未启动任何browser/server，后按工具权限成功。当前NPC33/57与201/875两sale共四行一次固定SELECT同原表，console正常退出，未重读item行。
+
+新增普通商店覆盖：T798原证root复跑字节全等；仅增加NPC33/57正常菜单，以及普通201/875可信生成profile。当前配置、原menu_type2、MakeNew/BuyItem及零附加字段核同；现有9D/85+BE/目录锁与恢复直接复用。4项新实际生产API合成测试含非静态731报价证明9C决定扣款，241既有shop、61ordinary purchase、48组shop UI及NPC UI通过。尚未实际购入；强化201后再次购买同ID含非普通记录时仍可能被现有保守模型拒绝，登记为产品支持欠项，非原版禁止。

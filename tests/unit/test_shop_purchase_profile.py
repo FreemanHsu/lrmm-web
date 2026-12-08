@@ -72,10 +72,10 @@ class OrdinaryPurchaseProfileTests(unittest.TestCase):
 
     def test_enumeration_is_canonical_and_deeply_isolated(self):
         values = ordinary_purchase_profiles()
-        self.assertEqual(values, {str(i): ordinary_purchase_profile(i) for i in (806,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391)})
+        self.assertEqual(values, {str(i): ordinary_purchase_profile(i) for i in (806,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391,201,875)})
         values['806']['expected_new_fields']['duration'] = 9
         values.clear()
-        self.assertEqual(ordinary_purchase_profiles(), {str(i): ordinary_purchase_profile(i) for i in (806,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391)})
+        self.assertEqual(ordinary_purchase_profiles(), {str(i): ordinary_purchase_profile(i) for i in (806,3704,3705,8101,8127,8143,8144,8205,8344,8345,9391,201,875)})
 
     def test_evidence_hash_current_fields_and_server_version_match_archive(self):
         value = ordinary_purchase_profile(806)

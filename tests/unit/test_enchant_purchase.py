@@ -1,0 +1,54 @@
+"""Two original generation profiles through existing production purchase API.
+Synthetic9C/85/BE only; no actual purchase or serial persistence claim.
+"""
+import _paths
+import copy, hashlib, json, struct, unittest
+from pathlib import Path
+import test_shop_purchase_session as old
+from shop_purchase_profile import ordinary_purchase_profile
+from shop_session import POLICY, shop_capabilities
+ROOT=Path(__file__).resolve().parents[2]
+
+class Evidence(unittest.TestCase):
+ def test_every_generation_and_current_numeric_field_matches_archives(self):
+  evidence=json.loads((ROOT/'docs/evidence/t798-enchant-shop-generation.json').read_text())
+  observed=json.loads((ROOT/'docs/evidence/t792-enchant-config-01.json').read_text())
+  checked=json.loads((ROOT/'docs/evidence/t792-config-root-verification.json').read_text())
+  self.assertTrue(checked['all_values_equal'] and checked['console_logged_out'])
+  self.assertEqual(hashlib.sha256((ROOT/'docs/evidence/t792-enchant-config-01.json').read_bytes()).hexdigest(),checked['original_report_sha256'])
+  rows={r[observed['fields'].index('idx')]:dict(zip(observed['fields'],r))for r in observed['rows']}
+  for item in (201,875):
+   p=ordinary_purchase_profile(item);original=evidence['proposed_profiles'][str(item)]
+   for field in ('configuration','type','raw_max_count','max_count','expected_new_fields','generation','profile_id'):self.assertEqual(p[field],original[field])
+   for f,v in p['configuration'].items():self.assertEqual(v,rows[item][f])
+   for path,key in [('docs/evidence/t798-enchant-shop-generation.json','generation_evidence_sha256'),(p['current_configuration_evidence'],'current_configuration_sha256')]:self.assertEqual(hashlib.sha256((ROOT/path).read_bytes()).hexdigest(),p[key])
+ def test_two_menu_entries_are_pinned_and_do_not_enable_other_merchants(self):
+  e=json.loads((ROOT/'docs/evidence/t792-enchant-shop-config-01.json').read_text());self.assertTrue(e['complete'] and e['console_logged_out'])
+  self.assertEqual(set(POLICY),{90,66,33,57});caps=shop_capabilities()
+  for npc in (33,57):
+   self.assertEqual((POLICY[npc]['map'],POLICY[npc]['menu_type'],POLICY[npc]['server_type']),('057',2,2))
+   self.assertEqual(set(caps[str(npc)]['purchase_profiles'])&{'201','875','5910'},{'201','875'})
+  self.assertIsNone(ordinary_purchase_profile(5910));self.assertIsNone(ordinary_purchase_profile(311))
+
+class Production(unittest.IsolatedAsyncioTestCase):
+ async def asyncSetUp(self):await old.ShopPurchaseIntegration.asyncSetUp(self)
+ async def asyncTearDown(self):await old.ShopPurchaseIntegration.asyncTearDown(self)
+ async def run_purchase(self,item,npc):
+  self.b.world['map']='057';self.b.world['entities']['5:7']['resource']=npc
+  self.b.world['player']['gold']=10000000
+  self.b.reset_shop_entry();self.b.shop_session.request('selected',7,npc)
+  # Deliberately a nonstatic quote: fresh9C, not original price, drives debit.
+  await self.b.on_packet(b'\x9c\x07\0\x64\1'+struct.pack('<BII',2,item,731),100)
+  obj=copy.deepcopy(self.obj);obj.update(expected_resource=npc,revision=1,expected=dict(kind=2,resource=item,base_price=731,tax_ratio=100,quantity=1,total=731,profile_id=f'ordinary-{item}-v1'))
+  result=await self.b.api_post('/api/shop/buy',obj)
+  self.assertEqual(result['status'],'pending');self.assertEqual(self.sent,[bytes.fromhex('9d076401000100')])
+  self.assertEqual(self.b.world['player']['gold'],10000000)
+  await self.b.on_packet(bytes([0x85,0,1])+struct.pack('<HHBBIBB',item,1,0,0,0,0,0),101)
+  self.assertEqual(self.b.world['shop_operation']['status'],'pending')
+  await self.b.on_packet(struct.pack('<BI',0xbe,10000000-731),102)
+  op=self.b.world['shop_operation'];self.assertEqual(op['status'],'confirmed');self.assertTrue(op['inventory_observed'] and op['gold_observed'])
+  self.assertEqual(self.b.world['inventory']['pocket']['0']['item'],item)
+ async def test_201_nonstack_fresh_quote_and_both_receipts(self):await self.run_purchase(201,33)
+ async def test_875_material_fresh_quote_and_both_receipts(self):await self.run_purchase(875,57)
+
+if __name__=='__main__':unittest.main()
