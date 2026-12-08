@@ -1,0 +1,51 @@
+{
+  "status": "removed_three_accepted_swap_checkouts",
+  "tasks": [
+    {
+      "task": "t633",
+      "tree": "/Users/jun/.codex/worktrees/t633/lrmm-web",
+      "branch": "codex/t633-inventory-swap",
+      "head": "685a87bc9a8bb67c9e2d5cfde460e180b8ee95cd",
+      "original": "685a87b",
+      "integrated": "c3d6182",
+      "binary_patch_sha256": "25134a68412f7fa6b19ceac07327c6691c0287be031fe51c690dbfa49253548c",
+      "untracked_or_ignored_files": 0,
+      "worktree_removed": true,
+      "branch_removed": true,
+      "bundle": "var/milestone-archives/t633/accepted-task-branch.bundle",
+      "bundle_sha256": "4351ba4ea72a084f9a37406ce20a95474e2e624240c47a916542d6d25fc3c2d0",
+      "bundle_verified": true
+    },
+    {
+      "task": "t634",
+      "tree": "/Users/jun/.codex/worktrees/t634/lrmm-web",
+      "branch": "codex/t634-inventory-swap-live",
+      "head": "5614094afcca9f414fee826e9ea26996abcb6d6f",
+      "original": "5614094",
+      "integrated": "57aaeb1",
+      "binary_patch_sha256": "92174b9d48ca5f8bfc8e33c8f0e3ca13d5ffd17e5272eb72e00ba4b79241eb55",
+      "untracked_or_ignored_files": 0,
+      "worktree_removed": true,
+      "branch_removed": true,
+      "bundle": "var/milestone-archives/t634/accepted-task-branch.bundle",
+      "bundle_sha256": "872a01f6895001bb81a572a9e0583712c44506f668e9dc01205c7fa8a4f4a5af",
+      "bundle_verified": true
+    },
+    {
+      "task": "t636",
+      "tree": "/Users/jun/.codex/worktrees/t636/lrmm-web",
+      "branch": "codex/t636-inventory-swap-recovery",
+      "head": "4efb8cdd86ba946ad45b326b52d9ca47eb5369f2",
+      "original": "4efb8cd",
+      "integrated": "e000d79",
+      "binary_patch_sha256": "cd2c62cf13375e467d6fc7c9779b8492af13f2b1050d83b86bfc6d327680b12e",
+      "untracked_or_ignored_files": 0,
+      "worktree_removed": true,
+      "branch_removed": true,
+      "bundle": "var/milestone-archives/t636/accepted-task-branch.bundle",
+      "bundle_sha256": "529a45794f23153974d57b227dbc92d605b049942f457e9c6e391bbb64d07a36",
+      "bundle_verified": true
+    }
+  ],
+  "scope": "Plain distinct single-item swap normal UI, first85 interruption and authoritative recovery. Other types/SQL serial remain open."
+}

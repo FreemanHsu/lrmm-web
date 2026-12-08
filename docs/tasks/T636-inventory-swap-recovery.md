@@ -49,3 +49,8 @@ python3 -B -m unittest discover -s tests/unit -p test_inventory_swap_recovery_dr
 
 按用户调整复用已有可靠证据，以玩家功能和恢复异常闭环交付，不重复低风险研究。不以此阶段记录作审批节点。当前等待root集成实跑和验收；不把离线专项通过冒称实服成功。没有独有必要var产物。每个里程碑验收后由root统一核对停用、实际集成/补丁等价、clean和独有证据，先归档必要原包、截图、报告和可复现材料后清理任务树/本地临时分支；活跃/未验/main/root/用户分支保留，不推送或改main策略。
 
+# root实际01与验收
+
+原4efb8cd集成e000d79，root13专项0.817s通过。冻结e000d79实际250入图确认T634最终复位保存，唯一83/首source3实际85后pending切断，251自动恢复完整交换后背包与旧unconfirmed历史。只读Chrome initial/refresh/reload零POST；正常offline252/retry1、close251完整。root20原包/231源指纹/全资产/截图核验通过，T635独立复核通过，见evidence/t636-root-verification-01.json。专有探针98776退出，wrapper7393 exit0，隧道关闭、lease released。
+
+槽3=5905、槽4=5904各1，未自动换回；GP1719915/12占用槽/六宠/任务保持。本次生产api_post发起，T634正常UI证据保持独立；没有SQL serial或原子/崩溃耐久声明。原运行报告未修改，归档完整8文件。
