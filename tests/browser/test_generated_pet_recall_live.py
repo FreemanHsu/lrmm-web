@@ -7,6 +7,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+import struct
 import sys
 import time
 sys.path.insert(0,str(Path(__file__).resolve().parent))
@@ -27,6 +28,12 @@ PINS={REPORT:'2b5bd275a7b3805134b518f871c488c3e96d354d8c7ad8aa8c21a0a0fc27fc6d',
 OWN=('tests/browser/test_generated_pet_recall_live.py','tests/unit/test_generated_pet_recall_live_driver.py','docs/tasks/T679-generated-pet-recall.md')
 ACTIVE={'0:0',*('1:'+str(i) for i in (2,3,4,5,6))}
 POCKET={'1:'+str(i) for i in (0,2,3,4,5,6)}
+CONT_REPORT='docs/evidence/t679-generated-pet-recall-actual01/report.json'
+CONT_RAW='docs/evidence/t679-generated-pet-recall-actual01/transition-packets.ndjson'
+CONT_PROOF='docs/evidence/t679-root-verification-01.json'
+CONT_PINS={CONT_REPORT:'8cdcc29faf3219a8a2b22ff7bd2b8f9d092d911cdfcddbf6c363e4431c4c98c1',
+    CONT_RAW:'89c7a061c61ef43c6dbf4239e571f873ed0231b3be80ca8075500e979af72a9b',
+    CONT_PROOF:'96ec75b8516c0251c80b501e72390f8f660ef0171ca17788dcec7eb438bc032d'}
 
 
 def baseline():
@@ -58,7 +65,7 @@ def baseline():
 
 
 def hashes():
-    result=g.hashes();result.update({p:sha(ROOT/p) for p in (*OWN,*PINS)})
+    result=g.hashes();result.update({p:sha(ROOT/p) for p in (*OWN,*PINS,*CONT_PINS)})
     return dict(sorted(result.items()))
 
 
@@ -90,6 +97,9 @@ def replay(s,events,raw,*,entry_layout=ACTIVE):
     require(len(es)>=6,'All six actual entry owner events required')
     life=x.PetLifecycle(s['epoch']);seq=last_id=0;used=[];phase=[];initial={};cursor=-1
     frames=[r for r in raw if r['epoch']==s['epoch']]
+    boundaries=[i for i,r in enumerate(frames) if r['data'].startswith('66')]
+    require(len(boundaries)==1,'One actual66 lifecycle boundary')
+    boundary=boundaries[0]
     require(not any(r['data'].startswith('8f') for r in frames),'No summon in this continuation entry')
     for e in es:
         require(e['id']>last_id and type(e.get('sequence')) is int and e['sequence']>seq
@@ -116,9 +126,45 @@ def replay(s,events,raw,*,entry_layout=ACTIVE):
         used.append(frames[cursor]);seq=e['sequence'];last_id=e['id']
     require(set(initial)==entry_layout and x._rows(life.snapshot()['records'])==s['world']['pets']
         and life.snapshot()['revision']==s['world']['pet_roster_revision'],'Full initial/final owner evidence')
-    relevant=[r for r in frames[:cursor+1] if int(r['data'][:2],16) in {0x67,0x8f,0xbc,0xbd,0x53,0x8e}]
+    # Standalone.receive journals before dispatch, while observe_owner_pet is
+    # gated on self.world. Actual316 has BC00 before66, then matching active67.
+    # Preserve and validate that pre-entry body separately; never invent SSE.
+    pre_entry=frames[:boundary]
+    require(len(pre_entry)<=1,'Only observed single pre66 active BC is supported')
+    for r in pre_entry:
+        body=bytes.fromhex(r['data'])
+        require(entry_layout==ACTIVE and len(body)==31 and body[:2]==b'\xbc\x00'
+            and r['received_ms']<frames[boundary]['received_ms'],'Unexpected pre66 lifecycle packet')
+        values=struct.unpack('<BB14HB',body);pet=initial['0:0']
+        require(list(values[2:16])==pet['stats'] and values[16]==pet['synergy'],
+            'Pre66 BC must agree with authoritative initial67')
+    relevant=[r for r in frames[boundary+1:cursor+1] if int(r['data'][:2],16) in {0x67,0x8f,0xbc,0xbd,0x53,0x8e}]
     require(relevant==used,'Unconsumed raw lifecycle body')
-    return dict(raw=used,initial_pets=initial,phase=phase)
+    return dict(raw=used,initial_pets=initial,phase=phase,pre_entry_raw=pre_entry)
+
+
+def continuation_baseline():
+    require(all(sha(ROOT/p)==v for p,v in CONT_PINS.items()),'Frozen actual316 continuation changed')
+    r,p=read(ROOT/CONT_REPORT),read(ROOT/CONT_PROOF);raw=raw_rows((ROOT/CONT_RAW).read_bytes())
+    require(r['status']=='failed' and r['actual_game_server'] is True and r['real_browser'] is True
+        and r['synthetic_events'] is False and not r['recall_confirmed'] and not r['recovery_verified']
+        and p['status']=='verified_saved_active_entry_and_predispatch_driver_failure'
+        and p['report_sha256']==CONT_PINS[CONT_REPORT] and p['raw_sha256']==r['raw_sha256']==CONT_PINS[CONT_RAW]
+        and p['source_commit']==r['source_commit'] and p['source_digest']==r['source_digest']==digest(r['source_sha256'])
+        and p['recall_wire_count']==0 and p['normal_close'] and p['gateway_stopped'], 'Root-verified no-dispatch continuation only')
+    require([v['path'] for v in r['requests']]==[LOGIN,SELECT,LOGOUT]
+        and r['requests'][1]['body']['slot']==2,'No prior recall may be retried')
+    s=deepcopy(next(v['state'] for v in r['steps'] if v['step']=='before_owned_cleanup'))
+    proof=replay(s,r['events'],raw);prior_state=baseline()
+    cross_pets(prior_state['world']['pets'],proof['initial_pets'])
+    entry=deepcopy(s);entry['world']['pets']=proof['initial_pets']
+    x.entry_raw(entry,[v for v in raw if v['data'][:2] in ('66','67','68','43','44')])
+    expected=deepcopy(prior_state['world']);expected['pets']=deepcopy(s['world']['pets']);prior.assets(expected,s)
+    require(s['epoch']==316 and proof['phase']==[] and s['world']['pets']['0:0']['stats'][10:12]==[4,4]
+        and core.techniques(s)==h.TECHNIQUES and s['packet_counts'].get('zone:send:140',0)==0,
+        'Only proven passive HP/MP4 and unchanged complete assets')
+    offline(r['terminal_state'],317,attempt=316,zones=1,retry=0)
+    return s
 
 
 def expected_post(path,s,epoch,body,plan=None,choice=None,level=None):
@@ -151,13 +197,13 @@ operation_result=adapted(g.operation_result,replay=replay,expected_post=expected
 class Run(g.Run):
     def __init__(self,a,source,s,out):
         super().__init__(a,source,s,out);self.budget=Budget()
-        self.report.update(tool='T679',historical_evidence_sha256=PINS,historical_status='T676_failed_preserved',
+        self.report.update(tool='T679',historical_evidence_sha256={**PINS,**CONT_PINS},historical_status='T676_and_T679_actual01_failed_preserved',
             limits=['One normal UI recall0, one production resync; no summon, move, combat, economy, NPC, revive, SQL or retry.',
                 'New active67 must preserve proven saved stats; only actual current BC/BD can advance target stats.',
                 'Unknown remains unresolved; normal owned cleanup only. No crash durability claim.'])
     def frozen(self):
         adapted(old.Run.frozen,hashes=hashes)(self)
-        require(all(sha(ROOT/p)==v for p,v in PINS.items()),'Frozen T676 history changed');current_raw(self.args)
+        require(all(sha(ROOT/p)==v for p,v in {**PINS,**CONT_PINS}.items()),'Frozen continuation history changed');current_raw(self.args)
     def guard(self,route):
         def captured_expected(path,s,*a,**kw):
             expected=expected_post(path,s,*a,**kw)
@@ -223,11 +269,11 @@ class Run(g.Run):
 
 
 def preflight(a):
-    require(30<=a.max_seconds<=600,'Maximum600 seconds');source=hashes();state=baseline();current=head()
+    require(30<=a.max_seconds<=600,'Maximum600 seconds');source=hashes();state=continuation_baseline();current=head()
     require(re.fullmatch('[0-9a-f]{40}',a.source_commit or '') and a.source_commit==current==a.loaded_gateway_commit
         and digest(source)==a.source_digest,'Frozen loaded source differs')
-    require(type(a.before_epoch) is int and a.before_epoch>=315 and type(a.gateway_pid) is int and a.gateway_pid>1
-        and a.exclusive_root_lease,'Fresh >=315 epoch/PID/root lease')
+    require(type(a.before_epoch) is int and a.before_epoch>=317 and type(a.gateway_pid) is int and a.gateway_pid>1
+        and a.exclusive_root_lease,'Fresh >=317 epoch/PID/root lease')
     for name in ('offline_state','root_lease'):
         require(sha(Path(getattr(a,name)).resolve())==getattr(a,name+'_sha256'),'Root attestation changed')
     fresh=read(Path(a.offline_state).resolve());offline(fresh,a.before_epoch)
@@ -236,7 +282,7 @@ def preflight(a):
     expected=dict(owner='root',status='active',character='1707120702',slot=2,serial='7716523971272904706',
         source_commit=current,loaded_gateway_commit=current,source_digest=a.source_digest,gateway_pid=a.gateway_pid,
         before_offline_epoch=a.before_epoch,offline_state_sha256=a.offline_state_sha256,
-        account_ref='configured test account (not emitted)',historical_evidence_sha256=PINS,
+        account_ref='configured test account (not emitted)',historical_evidence_sha256={**PINS,**CONT_PINS},
         raw_capture=str(Path(a.raw_capture).resolve()),raw_prefix_bytes=a.raw_prefix_bytes,raw_prefix_sha256=a.raw_prefix_sha256)
     require(all(lease.get(k)==v for k,v in expected.items()) and 'T679' in lease.get('purpose','')
         and isinstance(lease.get('expected_end'),str) and bool(lease['expected_end']),'Exact current root lease')

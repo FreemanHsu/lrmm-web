@@ -15,3 +15,11 @@
 最终source select前完成截图/取消/frozen。继承严格guard内捕获真实dispatch_before，确认结果使用该已核来源而非预览旧state；测试同时覆盖旧来源拒绝零派发，以及选择前BD到达时接受新来源而不因旧预览误报。dispatch仍明确非原子，socket写guard保持生产原状；无409重试。
 
 本任务无实服/网络/Chrome/API/SQL/配置/缓存操作，无独有var产物。三个文件提交后停止写入，交root验收集成及后续唯一真实执行。
+
+## root actual01 与有界续接修正
+
+冻结30166e4实际316收到BC00在66之前。原包捕获发生于standalone.receive开头，主人宠物分支却明确要求self.world，因此此BC不发owner事件；随后新active67完整14stats/synergy与其一致。旧driver把全部raw BC要求对应owner SSE而failed；只有login/select/logout，零8C，正常offline317/closed316。root713源/110静态/1图/13原包核验，新67保存HP/MP3/3、随后真实BD到4/4，非目标资产/44不变，58821已停。原failed归档evidence/t679-generated-pet-recall-actual01，独立root proof t679-root-verification-01.json。实际图已看到原201凯利克与207狄默亚，未改服务权限。
+
+仅修driver：每epoch唯一实际66作为生命周期边界。其前只接受至多一条实际BC00完整31B，须时间早于66、完整stats及synergy等于初始active67，单独保留pre_entry_raw，不伪造SSE；其后所有生命周期包仍必须全部逐raw/SSE消费，未知/重复/别槽/错stats/移到66后均拒绝。没有生产协议或来源校验改变。
+
+下一次root预检改为完整SHA绑定本次failed report/raw/root proof，复验实际六67和BD后4/4基线、零收回与正常317关闭；T676历史pins仍完整保留。一次新玩家收回，不重放旧请求，仍单8C/单resync/正常logout。21离线专项6.538s通过（含实际316样本和边界反例）；此前完整5544回归对应73e1f64，不冒充包含本次driver增量。

@@ -60,7 +60,7 @@ def recalled(*,retired_update=False):
     return before,s,body,e,r,life
 
 
-def args():return argparse.Namespace(before_epoch=315,max_seconds=600,source_commit='a'*40,loaded_gateway_commit='a'*40,source_digest='b'*64,gateway_pid=123,root_lease_sha256='c'*64,offline_state_sha256='d'*64)
+def args():return argparse.Namespace(before_epoch=317,max_seconds=600,source_commit='a'*40,loaded_gateway_commit='a'*40,source_digest='b'*64,gateway_pid=123,root_lease_sha256='c'*64,offline_state_sha256='d'*64)
 
 
 class DriverTests(unittest.TestCase):
@@ -71,6 +71,26 @@ class DriverTests(unittest.TestCase):
         self.assertEqual(s['world']['pets']['0:0']['stats'][10:12],[3,3]);self.assertEqual(s['world']['player']['gold'],2825212)
         self.assertEqual(len(s['world']['inventory']['pocket']),12)
         with patch.dict(d.PINS,{d.RAW:'0'*64}),self.assertRaises(AssertionError):d.baseline()
+    def test_actual316_pre66_bc_has_no_owner_event_and_new_baseline_is4(self):
+        r=d.read(d.ROOT/d.CONT_REPORT);raw=d.raw_rows((d.ROOT/d.CONT_RAW).read_bytes())
+        s=r['steps'][-1]['state'];proof=d.replay(s,r['events'],raw)
+        self.assertEqual(proof['pre_entry_raw'],raw[:1])
+        self.assertEqual(proof['initial_pets']['0:0']['stats'][10:12],[3,3])
+        self.assertEqual(d.continuation_baseline()['world']['pets']['0:0']['stats'][10:12],[4,4])
+        self.assertEqual([v['path'] for v in r['requests']],[d.LOGIN,d.SELECT,d.LOGOUT])
+        with patch.dict(d.CONT_PINS,{d.CONT_RAW:'0'*64}),self.assertRaises(AssertionError):d.continuation_baseline()
+    def test_pre66_exception_cannot_hide_unknown_duplicate_or_post66_body(self):
+        r=d.read(d.ROOT/d.CONT_REPORT);raw=d.raw_rows((d.ROOT/d.CONT_RAW).read_bytes());s=r['steps'][-1]['state']
+        for kind in ('duplicate','bad_hp','other_slot','unknown','post66','missing66'):
+            rows=deepcopy(raw)
+            if kind=='duplicate':rows.insert(0,deepcopy(rows[0]))
+            if kind=='bad_hp':
+                b=bytearray.fromhex(rows[0]['data']);b[22]^=1;rows[0]['data']=b.hex()
+            if kind=='other_slot':rows[0]['data']='bc01'+rows[0]['data'][4:]
+            if kind=='unknown':rows[0]['data']='8f000000000000'
+            if kind=='post66':rows[0],rows[1]=rows[1],rows[0]
+            if kind=='missing66':rows.pop(1)
+            with self.subTest(kind=kind),self.assertRaises(AssertionError):d.replay(s,r['events'],rows)
     def test_saved_active_full_six_new67_budget0_and_raw(self):
         s,e,r,_=fixture();proof=d.replay(s,e,r);d.cross_pets(d.baseline()['world']['pets'],proof['initial_pets']);d.x.entry_raw(s,r)
         self.assertEqual(s['world']['pets']['0:0']['budget'],0);self.assertEqual(len(proof['raw']),6)
@@ -202,24 +222,24 @@ class DriverTests(unittest.TestCase):
             folder=Path(tmp).resolve();a=args();a.exclusive_root_lease=True;a.source_digest=d.digest({})
             a.raw_capture=str(folder/'raw');Path(a.raw_capture).write_bytes(b'');a.raw_prefix_bytes=0;a.raw_prefix_sha256=hashlib.sha256(b'').hexdigest()
             a.offline_state=str(folder/'offline');a.root_lease=str(folder/'lease')
-            fresh=d.read(d.ROOT/d.REPORT)['terminal_state'];fresh['retry']=0;fresh['transport']['last_close']=None
+            fresh=d.read(d.ROOT/d.CONT_REPORT)['terminal_state'];fresh['retry']=0;fresh['transport']['last_close']=None
             Path(a.offline_state).write_text(json.dumps(fresh));a.offline_state_sha256=d.sha(Path(a.offline_state))
             lease=dict(owner='root',status='active',character='1707120702',slot=2,serial='7716523971272904706',source_commit=a.source_commit,
-                loaded_gateway_commit=a.source_commit,source_digest=a.source_digest,gateway_pid=a.gateway_pid,before_offline_epoch=315,
-                offline_state_sha256=a.offline_state_sha256,account_ref='configured test account (not emitted)',historical_evidence_sha256=d.PINS,
+                loaded_gateway_commit=a.source_commit,source_digest=a.source_digest,gateway_pid=a.gateway_pid,before_offline_epoch=317,
+                offline_state_sha256=a.offline_state_sha256,account_ref='configured test account (not emitted)',historical_evidence_sha256={**d.PINS,**d.CONT_PINS},
                 raw_capture=a.raw_capture,raw_prefix_bytes=0,raw_prefix_sha256=a.raw_prefix_sha256,purpose='T679 synthetic test',expected_end='offline')
             def write(v):Path(a.root_lease).write_text(json.dumps(v));a.root_lease_sha256=d.sha(Path(a.root_lease))
             write(lease)
             with patch.object(d,'head',return_value=a.source_commit),patch.object(d,'hashes',return_value={}):
-                self.assertEqual(d.preflight(a)[1]['epoch'],314)
+                self.assertEqual(d.preflight(a)[1]['epoch'],316)
                 for key in ('historical_evidence_sha256','gateway_pid','raw_prefix_sha256','before_offline_epoch','purpose'):
                     bad=deepcopy(lease);bad[key]=None if key!='purpose' else 'T676';write(bad)
                     with self.subTest(key=key),self.assertRaises(AssertionError):d.preflight(a)
                 write(lease);a.max_seconds=601
                 with self.assertRaises(AssertionError):d.preflight(a)
-                a.max_seconds=600;a.before_epoch=314
+                a.max_seconds=600;a.before_epoch=316
                 with self.assertRaises(AssertionError):d.preflight(a)
-                a.before_epoch=315;Path(a.raw_capture).write_text(json.dumps(dict(epoch=316,received_ms=1,data='5300'))+'\n')
+                a.before_epoch=317;Path(a.raw_capture).write_text(json.dumps(dict(epoch=318,received_ms=1,data='5300'))+'\n')
                 with self.assertRaises(AssertionError):d.preflight(a)
     def test_new66_coordinate_and_saved_entry_without_mocking_pet_proof(self):
         s,e,raw,_=fixture()
