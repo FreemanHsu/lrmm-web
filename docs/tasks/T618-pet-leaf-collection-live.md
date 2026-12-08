@@ -4,7 +4,7 @@
 
 输入仅消费未来真实且根审T616：passed、actual_game_server/real_browser=true、synthetic_events=false、source_verified_before/after=true、preparation_confirmed/pet_summoned=true。唯一steps.before_normal_close完整状态给出当前HP/库存/全六宠；必须active0/resource208/Lv16，pocket1..5且0空，无357。offline_state与close_identity精确绑定。根审proof必须绑定report_sha256、terminal_sha256、source_commit，并确认full_other_assets_verified/preparation_confirmed。所有路径、SHA、源码与offline epoch参数化，不读取旧PIN作当前前像。
 
-正常UI取消owner-attack、选中pets-attack，唯一actor0攻击当前entry_generation的197。只接受自身宠物正伤害→唯一死亡→两秒两格内自然70普通357；70无owner字段，不宣称协议归属标签。其它掉落全部不操作，目标或代次改变立即停止；随机未出357或未杀死保留partial，不无限farm。完整owner_pets SSE按连续revision、固定generation/origin及精确provenance变更验证，BC/BD/6E及T619B6/B8不能忽略整个原record/装备/身份。原packet ledger由root独立核验，SSE不假装原body抓包。
+正常UI取消owner-attack、选中pets-attack，唯一actor0及实际active generation攻击当前entry_generation的197。接近使用正常live.move双成员目标，当前主人/宠物各自reported与paced native无门路径，实际75/76按各槽generation/motion_revision/target/received_ms与计数独立核验；原76不要求不存在的主人position_valid字段。只接受自身宠物正伤害→唯一死亡→两秒两格内自然70普通357；70无owner字段，不宣称协议归属标签。其它掉落全部不操作，目标或代次改变立即停止；随机未出357或未杀死保留partial，不无限farm。完整owner_pets SSE按原opcode/sequence/received_ms、连续revision、固定generation/origin及精确provenance变更验证，BC/BD/6E及T619B6/B8不能忽略整个原record/装备/身份。原packet ledger由root独立核验，SSE不假装原body抓包。
 
 战后正常UI至多一次召回active0到服务器首空pocket0，原53→8E→完整67和当前pet_operation共同确认。召回未证则partial，归档完整现场和关闭结果，绝不重发经济操作或造口袋。召回后唯一恢复复用原生产路径；战斗位置污染且有leaf时走正常pickup按钮的零81恢复，清旧选择并绑定新generation后才拾取一次。85+本人87+当前confirmed收据及完整库存增量才collection_confirmed。成功末态六pocket无active、任务2仍1，形状兼容T615（tool=T618，根审消费者须显式允许）。恢复发生于拾取前，未证明拾取后重登录保存。
 
@@ -16,6 +16,6 @@
 
 ## 验证与保留范围
 
-待补实际离线结果。未登录、未调用API、未开浏览器或访问网络；真实准备、T617正常UI、T619成长投影、023宠战能力、随机357、召回和恢复均待root冻结集成后实服。
+已提交任务初版5d063f5，按root授权merge已提交依赖596dc226534e0bc06c767839dc587c816cc8a5bb后验证；依赖merge不作为任务补丁交付。23项离线专项全部通过（最终2.216秒），涵盖真实生产PetLifecycle的合成B6/B8/53/8E/67重放、正常UI选择、75/76、完整资产负向、随机无leaf、召回未知partial；这不是实服成功证明。`--help`、动态digest及diff whitespace检查通过。未登录、未调用API、未开浏览器或访问网络；真实准备、T617正常UI、T619成长投影、023宠战能力、随机357、召回和恢复均待root冻结集成后实服。
 
 本任务必要产物均为三个提交文件，无私有var产物。验收集成后由root按里程碑规则核补丁等价、clean和证据归档后清理本任务worktree/临时分支；当前仍待验收，保留。

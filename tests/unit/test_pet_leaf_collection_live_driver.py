@@ -4,6 +4,7 @@ from copy import deepcopy
 import importlib.util
 from pathlib import Path
 import tempfile
+import struct
 import unittest
 from unittest.mock import Mock,patch
 
@@ -28,7 +29,7 @@ def state():
     raw[0:2]=bytes((0,0));raw[30]=0
     pet=PetView.from_packet(b'\x67'+raw);s['world']['pets']['0:0']=row(pet,7)
     s['world']['pet_roster_revision']=6
-    s['latest'].append(dict(s['latest'][0],slot=1,active_slot=0,generation=7))
+    s['latest'].append(dict(s['latest'][0],slot=1,active_slot=0,generation=7,motion_revision=0,position_source='owner_stationary_report'))
     return s
 
 
@@ -94,7 +95,7 @@ class DriverTests(unittest.TestCase):
     def test_attack_only_actor0_and_current_generation(self):
         s=state();e=f.enemy(s);binding=d.q.target(s,e['key'],())
         body=d.expected_post(d.ATTACK,s,501,{},enemy=binding)
-        self.assertEqual(body,dict(epoch=501,target='4:8',actor=0))
+        self.assertEqual(body,dict(epoch=501,target='4:8',actor=0,generation=7))
         e['entry_generation']+=1
         with self.assertRaises(AssertionError):d.expected_post(d.ATTACK,s,501,{},enemy=binding)
 
@@ -210,6 +211,96 @@ class DriverTests(unittest.TestCase):
             selectors=[x.args[0] for x in r.page.locator.call_args_list]
             self.assertIn('#owner-attack',selectors);self.assertIn('#pets-attack',selectors)
             self.assertLessEqual(r.report['fights'][0]['deadline_monotonic']-r.report['fights'][0]['started_monotonic'],20)
+
+    def test_production_lifecycle_growth_and_recall_replays_full_projection(self):
+        from pet_lifecycle import PetLifecycle
+        s=state();life=PetLifecycle(501);sequence=0
+        for value in s['world']['pets'].values():
+            sequence+=1;life.apply(b'\x67'+bytes.fromhex(value['record_hex']),501,sequence)
+        s['world']['pets']=_rows(life.snapshot()['records']);s['world']['pet_roster_revision']=life.snapshot()['revision']
+        ref=reference(s);old=deepcopy(s['world']['pets']['0:0']);events=f.events(s)
+        for e in events:
+            if e['type']=='attack_requested':e['actor']=0
+            if e['type']=='combat':e['source']='0:'+str(s['world']['player']['entity_id'])
+        stats=old['stats'];updated=[v+1 for v in stats]
+        xp=2**53+17;base=2**53+10;next_xp=2**53+100
+        body67=bytearray.fromhex(old['origin']['record_hex']);body67[0:2]=bytes((1,0))
+        struct.pack_into('<H',body67,35,17);struct.pack_into('<3Q',body67,37,xp,base,next_xp)
+        struct.pack_into('<14H',body67,62,*updated)
+        bodies=(struct.pack('<BBQ',0xb6,0,xp),struct.pack('<BBHHQQ14H',0xb8,0,17,0xbeef,base,next_xp,*updated),
+            b'\x53\0',b'\x8e\0\0'+bytes(12),b'\x67'+body67)
+        for body in bodies:
+            sequence+=1;life.apply(body,501,sequence)
+            event=dict(type='owner_pets',id=104+len(events)-3,epoch=501,opcode=body[0],sequence=sequence,received_ms=1000+sequence,
+                revision=life.snapshot()['revision'],pets=_rows(life.snapshot()['records']))
+            events.append(event)
+        s['world']['pets']=_rows(life.snapshot()['records']);s['world']['pet_roster_revision']=life.snapshot()['revision'];s['last_event_id']=events[-1]['id']
+        d.assets(ref,s,events)
+        self.assertEqual(s['world']['pets']['1:0']['experience'],str(xp));self.assertEqual(s['world']['pets']['1:0']['level'],17)
+        bad=deepcopy(events);bad[3]['opcode']=0xbd
+        with self.assertRaises(AssertionError):d.assets(ref,s,bad)
+        bad=deepcopy(events);bad[4]['sequence']=bad[3]['sequence']
+        with self.assertRaises(AssertionError):d.assets(ref,s,bad)
+        bad=deepcopy(events);bad[4]['revision']+=1
+        with self.assertRaises(AssertionError):d.assets(ref,s,bad)
+
+    def test_pet_actual76_does_not_require_owner_position_flags(self):
+        s=state();m=s['latest'][1];m.update(motion_revision=1)
+        m.pop('position_valid');m.pop('position_requires_resync');m.pop('position_source')
+        self.assertEqual(d.pet_navigation(s,[55,50])['planning_cell'],[50,50])
+        d.pet_paths(s,[55,50]);self.assertNotIn('position_valid',m)
+        m['generation']+=1
+        with self.assertRaises(AssertionError):d.pet_navigation(s,[55,50])
+
+    def test_joint_move_intent_binds_both_actual_generations(self):
+        s=state();target=[55,50];plan=dict(target=target,actors=[dict(slot=m['slot'],generation=m['generation'],target=target) for m in s['latest']])
+        body=d.expected_post(d.MOVE,s,501,{},plan=plan)
+        self.assertEqual(body['actors'],plan['actors']);self.assertEqual([a['slot'] for a in body['actors']],[0,1])
+        plan['actors'][1]['generation']+=1
+        with self.assertRaises(AssertionError):d.expected_post(d.MOVE,s,501,{},plan=plan)
+
+    def test_one_finite_joint_walk_requires_real75_and76(self):
+        for missing_pet in (False,True):
+            with self.subTest(missing_pet=missing_pet),tempfile.TemporaryDirectory() as out:
+                r=run(out);before=state();after=deepcopy(before);target=[55,50];result=dict(request_id=900,epoch=501)
+                after['last_event_id']=110;after['packet_counts'].update({'zone:receive:117':1,'zone:receive:118':0 if missing_pet else 1})
+                rows=[]
+                for m in after['latest']:
+                    m.update(target=target,received_ms=1100,motion_revision=1,request_id=900)
+                    if m['slot']==1:m.pop('position_valid');m.pop('position_requires_resync');m.pop('position_source')
+                    rows.append(dict(m,type='wire_update',epoch=501,id=105+m['slot']))
+                r.page=Mock();r.state=Mock(return_value=before);r.inspect=Mock(side_effect=lambda s:s)
+                r.pace=Mock(return_value=before);r.wait=Mock(return_value=after);r.collect=Mock();r.report['events']=rows
+                def evaluate(*args):r.armed=None;return result
+                r.page.evaluate.side_effect=evaluate
+                with patch.object(d.q,'navigation',return_value=dict(target=target)),patch.object(d,'pet_paths',return_value={}):
+                    if missing_pet:
+                        with self.assertRaisesRegex(AssertionError,'unique76'):r.walk(target)
+                    else:
+                        r.walk(target);self.assertEqual(len(r.report['walks'][0]['actual_wire_updates']),2)
+                        self.assertEqual(r.page.evaluate.call_args.args[1],[target,target])
+
+    def test_partial_no_target_recall_then_recovery_and_normal_close(self):
+        with tempfile.TemporaryDirectory() as out:
+            r=run(out);s=state();r.page=Mock();r.state=Mock(return_value=s);r.inspect=Mock(side_effect=lambda s:s)
+            r.observe=Mock();r.snapshot=Mock();r.click=Mock();r.wait_auth=Mock(return_value=(s,{}));r.wait=Mock(return_value=s);r.entry=Mock()
+            r.approach_enemy=Mock(side_effect=d.q.Partial('no_current197_in_finite_search'));r.recall=Mock();r.recover=Mock()
+            r.available_drops=Mock(return_value=[]);r.close_normal=Mock();r.pickup=Mock()
+            with patch.object(d.q,'offline'),patch.object(d,'expected_post'):r.normal()
+            r.recall.assert_called_once();r.recover.assert_called_once_with(via_drop=None);r.close_normal.assert_called_once();r.pickup.assert_not_called()
+            self.assertEqual(r.report['status'],'partial');self.assertFalse(r.report['collection_confirmed'])
+            self.assertEqual(r.report['stop_reason'],'no_current197_in_finite_search')
+
+    def test_unknown_recall_retains_full_partial_and_never_recovers_or_picks(self):
+        with tempfile.TemporaryDirectory() as out:
+            r=run(out);s=state();r.page=Mock();r.state=Mock(return_value=s);r.inspect=Mock(side_effect=lambda s:s)
+            r.observe=Mock();r.click=Mock();r.wait_auth=Mock(return_value=(s,{}));r.wait=Mock(return_value=s);r.entry=Mock()
+            r.approach_enemy=Mock(side_effect=d.q.Partial('bounded_no_target'));r.recall=Mock(side_effect=AssertionError('Unknown receipt'))
+            r.cleanup=Mock();r.recover=Mock();r.pickup=Mock();r.close_normal=Mock()
+            with patch.object(d.q,'offline'),patch.object(d,'expected_post'):r.normal()
+            r.recall.assert_called_once();r.cleanup.assert_called_once();r.recover.assert_not_called();r.pickup.assert_not_called();r.close_normal.assert_not_called()
+            self.assertEqual(r.report['status'],'partial');self.assertEqual(r.report['stop_reason'],'recall_not_confirmed')
+            self.assertEqual(next(v['state'] for v in r.report['steps'] if v['step']=='partial_before_owned_close'),s)
 
     def test_three_candidates_twentyfour_segments_remain_bounded(self):
         with tempfile.TemporaryDirectory() as out:

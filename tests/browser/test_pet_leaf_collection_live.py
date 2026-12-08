@@ -23,6 +23,7 @@ INPUTS=('preparation_report','preparation_terminal','preparation_proof')
 OWN=('tests/browser/test_pet_leaf_collection_live.py','tests/unit/test_pet_leaf_collection_live_driver.py','docs/tasks/T618-pet-leaf-collection-live.md')
 original_hashes,original_assets,original_expected,original_cross=q.hashes,q.assets,q.expected_post,q.cross_entry_pets
 original_attribution=q.attributed_drops
+original_attack_paths=q.attack_paths
 from owner_pet_session import _rows
 from pet_recall import _record_matches
 from pet_view import PetView
@@ -90,7 +91,7 @@ def cross_pets(before,after):
 
 def apply_pet_event(pets,retired,event,wire):
     """Verify each production owner_pets projection against its actual packet family.
-    Wire metadata is SSE evidence; root must independently replay archived bodies.
+    Opcode/sequence/time are actual production SSE metadata; root independently replays archived bodies.
     No packet bytes, hashes or server rows are manufactured.
     """
     require(type(event.get('opcode')) is int and type(event.get('sequence')) is int
@@ -193,8 +194,12 @@ def expected_post(path,s,epoch,body,plan=None,enemy=None,drop=None):
             and set(s['world']['pets'])=={'0:0',*('1:'+str(i) for i in range(1,6))},'Ready peaceful exact recall source required')
         return dict(epoch=epoch,request_id=body.get('request_id'),active_slot=0,expected_source=deepcopy(s['world']['pets']['0:0']))
     result=original_expected(path,s,epoch,body,plan,enemy,drop)
+    if path==MOVE and '0:0' in s['world']['pets']:
+        require(plan is not None and plan.get('actors')==[dict(slot=m['slot'],generation=m['generation'],target=plan['target']) for m in s['latest']],
+            'Exact owner/active0 current generations and bounded common target required')
+        result['actors']=deepcopy(plan['actors'])
     if path==ATTACK:
-        prepared_pets(s['world']['pets']);result['actor']=0
+        prepared_pets(s['world']['pets']);result.update(actor=0,generation=s['world']['pets']['0:0']['generation'])
     return result
 
 
@@ -208,6 +213,39 @@ class Budget(q.Budget):
                 and identity not in self.ids,'Unique recall request id required')
             self.ids.add(identity);self.counts[path]=1
         except Exception:self.poisoned=True;raise
+
+
+
+def pet_navigation(s,goal):
+    """Pacing from actual76 or fresh stationary owner seed; no invented flags."""
+    c=q.collision(s);rows=[m for m in s['latest'] if m['slot']==1]
+    require(len(rows)==1 and set(m['slot'] for m in s['latest'])=={0,1},'Exact owner/active0 motions required')
+    m=rows[0];pet=s['world']['pets']['0:0'];elapsed=s['bridge_ms']-m['received_ms']
+    require(m['generation']==pet['generation'] and pet['variant']==0 and type(m.get('motion_revision')) is int
+        and (m['motion_revision']>0 or m.get('position_source')=='owner_stationary_report' and m.get('position_valid') is True)
+        and s['pending'] is None and 0<=elapsed<=600000 and type(m['budget']) is int and 1<=m['budget']<=32,
+        'Current pet actual76 or stationary fresh-entry seed required')
+    data=dict(flags=c['flags_b64'],metadata=c['metadata_b64'],motion=m,elapsed_ms=elapsed,pacing=True,goal=goal,map=c['map'],gate=None)
+    result=json.loads(q.subprocess.check_output(['node','-e',q.NAV],input=json.dumps(data),cwd=ROOT,text=True,stderr=q.subprocess.PIPE,timeout=5))
+    require(0<=result['remaining_ms']<=12000,'Bounded actual pet pacing required')
+    return result
+
+
+def pet_paths(s,goal):
+    pace=pet_navigation(s,goal);c=q.collision(s);m=next(m for m in s['latest'] if m['slot']==1)
+    script="""const {Navigation}=require('./web/navigation.js'),fs=require('fs'),v=JSON.parse(fs.readFileSync(0,'utf8'));
+const n=new Navigation(256,256,Buffer.from(v.flags,'base64')),p=a=>({x:a[0],y:a[1]});
+process.stdout.write(JSON.stringify(v.starts.map(a=>n.findNative(p(a),p(v.goal)))));"""
+    paths=json.loads(q.subprocess.check_output(['node','-e',script],cwd=ROOT,text=True,timeout=5,
+        input=json.dumps(dict(flags=c['flags_b64'],starts=[m['cell'],pace['planning_cell']],goal=goal))))
+    metadata=q.struct.unpack('<65536H',q.base64.b64decode(c['metadata_b64']))
+    require(all(p['status']=='ok' and 1<=len(p['path'])<=25 and all(metadata[v['x']*256+v['y']]<100 for v in p['path']) for p in paths),
+        'Pet finite double-native no-gate approach required')
+    return dict(reported=paths[0],paced_reference=paths[1],pacing=pace,goal=deepcopy(goal),motion=deepcopy(m))
+
+
+def combat_paths(s,goal):
+    return dict(owner=original_attack_paths(s,goal),pet=pet_paths(s,goal))
 
 
 def attributed_drops(fight,events):
@@ -232,7 +270,8 @@ def preparation_reference(report,terminal,proof,*,report_sha,terminal_sha,source
         ('source_verified_before','source_verified_after','preparation_confirmed','pet_summoned','ended_offline','normal_close_verified'))
         and report.get('errors')==[] and report.get('root_action_required') is False,'Actual completed T616 preparation required')
     require(all(proof.get(k)==v for k,v in dict(report_sha256=report_sha,terminal_sha256=terminal_sha,source_commit=source_commit,
-        full_other_assets_verified=True,preparation_confirmed=True).items()),'Root proof must bind preparation, source, terminal and all assets')
+        full_other_assets_verified=True,preparation_confirmed=True).items())
+        and proof.get('full_other_assets_verified') is True and proof.get('preparation_confirmed') is True,'Root proof must bind preparation, source, terminal and all assets')
     require({k:v for k,v in terminal.items() if k!='bridge_ms'}=={k:v for k,v in report['offline_state'].items() if k!='bridge_ms'},'Exact T616 offline evidence required')
     close=report['close_identity'];q.offline(terminal,close['public']+1,attempt=close['attempt'],zones=close['zones'],retry=close['retry'])
     states=[x['state'] for x in report['steps'] if x['step']=='before_normal_close'];require(len(states)==1,'Unique full T616 final state required')
@@ -270,6 +309,7 @@ def preflight(a):
 # Explicit hooks in the isolated helper module. No shared module monkeypatching.
 q.hashes=hashes;q.input_names=lambda a:INPUTS;q.assets=assets;q.cross_entry_pets=cross_pets
 q.expected_post=expected_post;q.Budget=Budget;q.attributed_drops=attributed_drops;q.POSTS=q.POSTS|{RECALL}
+q.attack_paths=combat_paths
 
 
 class Run(q.Run):
@@ -278,6 +318,7 @@ class Run(q.Run):
         super().__init__(a,source,reference,out)
         self.report.update(tool='T618',preparation_source_commit=a.preparation_source_commit,pet_recalled=False)
         self.report.pop('route_source_commit');self.report.pop('partial_source_commit')
+        self.report['limits'].append('Only actor0 with actual active generation; joint movement checks real75/76 separately; one confirmed recall before recovery.')
 
     def observe(self):
         # Same bounded passive observer, with complete owner lifecycle events.
@@ -318,6 +359,55 @@ class Run(q.Run):
         expected=sum(r['path']==RECALL and r.get('attempt')==self.attempt for r in self.report['requests'])
         require(sent==expected,'At most actual unique8C recall allowed')
         super().audit(copy)
+
+    def pace(self,goal,gate=None):
+        s=self.inspect(self.state())
+        if '0:0' not in s['world']['pets']:return super().pace(goal,gate)
+        require(gate is None,'No gate permitted')
+        wait_ms=max(q.navigation(s,goal,pacing=True)['remaining_ms'],pet_navigation(s,goal)['remaining_ms'])
+        until=time.monotonic()+wait_ms/1000+.30
+        while time.monotonic()<until:
+            current=self.inspect(self.state())
+            if not q.healthy(current):raise q.Partial('owner_health_stop')
+            self.page.wait_for_timeout(100)
+        return self.inspect(self.state())
+
+    def walk(self,goal,*,gate=None):
+        if '0:0' not in self.state()['world']['pets']:return super().walk(goal,gate=gate)
+        require(gate is None,'No gate permitted')
+        if self.budget.counts.get(MOVE,0)+self.budget.counts.get(STOP,0)>=36:raise q.Partial('movement_budget_reserved_for_stop')
+        s=self.pace(goal)
+        try:
+            self.plan=q.navigation(s,goal);self.plan['pet_paths']=pet_paths(s,self.plan['target'])
+        except (AssertionError,q.subprocess.SubprocessError) as e:
+            self.report.setdefault('pet_navigation_obstacles',[]).append(dict(state=deepcopy(s),error=q.safe_error(e)));self.save()
+            raise q.Partial('no_current_safe_bounded_joint_route') from e
+        self.plan['actors']=[dict(slot=m['slot'],generation=m['generation'],target=deepcopy(self.plan['target'])) for m in s['latest']]
+        require([m['slot'] for m in s['latest']]==[0,1],'Sorted exact owner/pet0 movement required')
+        self.before=s;self.armed=MOVE;self.collect()
+        result=self.page.evaluate('targets => worldPreview.live.move(targets)',[a['target'] for a in self.plan['actors']])
+        row=dict(epoch=s['epoch'],map=s['world']['map'],before=deepcopy(s['latest']),plan=deepcopy(self.plan),response=result)
+        self.report['walks'].append(row);self.save()
+        require(self.armed is None and type(result) is dict and type(result.get('request_id')) is int and result.get('epoch')==s['epoch'],
+            'Unknown joint move dispatch; never retry')
+        after=self.wait(lambda v:v['epoch']==s['epoch'] and v['pending'] is None and v['latest'][0].get('request_id')==result['request_id'],timeout=10)
+        self.page.wait_for_function('id => (window.t613LastSeen||0)>=id',arg=after['last_event_id'],timeout=3000);self.collect()
+        q.movement(s,after,self.plan['target'],result)
+        observed=[]
+        for old in s['latest']:
+            if old['target']==self.plan['target']:continue
+            matches=[e for e in self.report['events'] if e.get('type')=='wire_update' and e.get('epoch')==s['epoch']
+                and e.get('slot')==old['slot'] and e.get('request_id')==result['request_id']]
+            require(len(matches)==1,'Unique actual75/76 per changed participant required')
+            e=matches[0];new=next(m for m in after['latest'] if m['slot']==old['slot'])
+            require(e['generation']==old['generation']==new['generation'] and e['target']==new['target']==self.plan['target']
+                and e['received_ms']>old['received_ms'] and e['motion_revision']>old.get('motion_revision',0)
+                and new['request_id']==result['request_id'],'Actual current changed participant motion required')
+            if old['slot']==1:
+                require(after['packet_counts'].get('zone:receive:118',0)==s['packet_counts'].get('zone:receive:118',0)+1,'Actual unique76 required')
+            observed.append(deepcopy(e))
+        row.update(after=deepcopy(after['latest']),actual_wire_updates=observed);self.inspect(after);self.save();self.pace(goal)
+        return False
 
     def fight(self,enemy):
         s=self.inspect(self.state());prepared_pets(s['world']['pets'])
@@ -412,6 +502,7 @@ class Run(q.Run):
                     else:reason='no_attributed_natural357_available'
                 except q.Partial as e:reason=str(e)
         else:reason=reason or 'owner_health_stop';self.report['recovery_skipped']='Owner health threshold'
+        self.report['pet_lifecycle_ledger']=[deepcopy(e) for e in self.report['events'] if e['type']=='owner_pets']
         self.close_normal();complete=bool(self.report['pickups'] and self.report.get('recovery') and self.report['pet_recalled'] and reason is None)
         self.report.update(status='passed' if complete else 'partial',collection_confirmed=bool(self.report['pickups']),
             stop_reason=reason or ('bounded_pet_natural_leaf_collected' if complete else 'no_natural_leaf_collected'),
