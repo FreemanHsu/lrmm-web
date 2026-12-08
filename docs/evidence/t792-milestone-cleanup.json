@@ -1,0 +1,85 @@
+{
+  "milestone": "T792 finite offline equipment enchant integration and map113 build; live acceptance remains pending",
+  "rows": [
+    {
+      "task": "t793",
+      "worktree": "/Users/jun/.codex/worktrees/t793/lrmm-web",
+      "branch": "codex/t793-enchant-intent",
+      "head": "fbc8f650d0a058d9e20a3eca0b4b1b4cd1bc3854",
+      "base": "2ab4e92754b7562395b9d8689f151ae8a0af4b12",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "fbc8f650d0a058d9e20a3eca0b4b1b4cd1bc3854",
+          "integrated": "c677a0a01aa7ce76296cf49072d67d6d6217a4ad",
+          "exact_patch_sha256": "966c30a75524ad01ae50116bb6b2bbce6c115771fcf13fd857b15c7bf8618880"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t794",
+      "worktree": "/Users/jun/.codex/worktrees/t794/lrmm-web",
+      "branch": "codex/t794-enchant-ui",
+      "head": "eb1076eaa1e610ecd54c5094869e5c55ea7c7147",
+      "base": "2ab4e92754b7562395b9d8689f151ae8a0af4b12",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "eb1076eaa1e610ecd54c5094869e5c55ea7c7147",
+          "integrated": "2e43fc75660aed00136161b541ded41994dcc297",
+          "exact_patch_sha256": "e4b4a754d9db5a4e36af1c612be802505c3773a5b0e6f30b259bdde327384002"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t795",
+      "worktree": "/Users/jun/.codex/worktrees/t795/lrmm-web",
+      "branch": "codex/t795-map113-build",
+      "head": "cdabfcdfcbec28dec1b5993a2a4028afc6f4af6c",
+      "base": "2ab4e92754b7562395b9d8689f151ae8a0af4b12",
+      "stopped": true,
+      "ignored_files": [
+        "var/t795-assets/after/maps/113/ground-atlas.png",
+        "var/t795-assets/after/maps/113/objects-atlas.png",
+        "var/t795-assets/after/maps/113/world-data.js",
+        "var/t795-assets/after/maps/113/world-validation.json",
+        "var/t795-assets/after/maps/113/world.json",
+        "var/t795-assets/archive-manifest.json",
+        "var/t795-assets/before/map-preview-specs.json",
+        "var/t795-assets/before/map-registered-regions.json",
+        "var/t795-assets/build-01.log",
+        "var/t795-assets/source-evidence.json",
+        "var/t795-assets/t791-frontier.json",
+        "var/t795-assets/tests-01.log",
+        "var/t795-assets/tests-02.log"
+      ],
+      "patches": [
+        {
+          "original": "cdabfcdfcbec28dec1b5993a2a4028afc6f4af6c",
+          "integrated": "263cc462ad2719bb8fdde4c7edd8dd4b4e95d8c6",
+          "exact_patch_sha256": "d4199468f0c414566eb1c6f2884f945afe2c74e2cfa32072d241c67a195aff29"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "plan_sha256": "1e9ec4c0241a315ef05bf73a01d5d000516b0b53184a4aec62342d2f4f7fe619",
+  "tool_sha256": "ea5863796381f6d1b75d15cbef66ec9931b3835187be67f02e71d0a19c60ea3f",
+  "bundle": "var/milestone-archives/t792/accepted-task-branches.bundle",
+  "bundle_sha256": "8832001131f741b0e918744c4adc43b10e71947f9b5919c6488f785f260746a6",
+  "bundle_verified": true,
+  "complete": true,
+  "attachments_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client"
+  ],
+  "retained_reasons": "Main/current integration and any task not named in reviewed plan."
+}
