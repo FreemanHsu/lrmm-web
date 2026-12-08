@@ -1,0 +1,86 @@
+{
+  "milestone": "T755 finite level UI and original stun presentation; full feature debt retained",
+  "source_commit": "352e41d9af43e399eb330f55d3d9b83e65be9de3",
+  "rows": [
+    {
+      "task": "t752",
+      "branch": "codex/t752-target-skill-family-backend",
+      "worktree": "/Users/jun/.codex/worktrees/t752/lrmm-web",
+      "head": "4837b43c44ffe79a4706a6d89d011946def38e7d",
+      "patches": [
+        {
+          "original": "2d33289b4f8f329c6853f5ac4b224af7c87f44ea",
+          "integrated": "09b34890915a91efe75af1d4ea0b06c1065422e4",
+          "exact_patch_sha256": "5b1dbc4db0afa9732ce4dabb27a4bd33259a3e01470b5b288e60bd0b702ac26e"
+        },
+        {
+          "original": "4837b43c44ffe79a4706a6d89d011946def38e7d",
+          "integrated": "d2676121fd5c090c42d46f14f35e346fb7666638",
+          "exact_patch_sha256": "35d1ccf8ba25727d826fc8f7f5fff0fc850143aa727e1aacf2b585c3198f843f"
+        }
+      ],
+      "clean": true,
+      "stopped": true,
+      "ignored_files": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t753",
+      "branch": "codex/t753-target-skill-family-ui",
+      "worktree": "/Users/jun/.codex/worktrees/t753/lrmm-web",
+      "head": "c091f88ebd7ebfc45d77d36f077f8419b86fe19a",
+      "patches": [
+        {
+          "original": "c091f88ebd7ebfc45d77d36f077f8419b86fe19a",
+          "integrated": "78f390b7ec6f408bf55a0297523d197830ea3c29",
+          "exact_patch_sha256": "06914dd825fbd7bf5b5129002f0555bf2130ac7626083a2e8868889e08834a4e"
+        }
+      ],
+      "clean": true,
+      "stopped": true,
+      "ignored_files": [],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t754",
+      "branch": "codex/t754-stun-presentation",
+      "worktree": "/Users/jun/.codex/worktrees/t754/lrmm-web",
+      "head": "b693dfcd548cacbfbd5a60afd01362e144b7a726",
+      "patches": [
+        {
+          "original": "73564176c0590f1ed8a47394fdbb62edbe92f2bc",
+          "integrated": "8710330282271e2aa7c861f6cf0f983972931e7c",
+          "exact_patch_sha256": "04466c30734554ec5eb0b902a88204c98dcdf4700072782e5a8b164fcfa0e9a0"
+        },
+        {
+          "original": "b693dfcd548cacbfbd5a60afd01362e144b7a726",
+          "integrated": "dbfa4188af2a4ddb4980c6996410883a45bfe4b5",
+          "exact_patch_sha256": "b20bf524348fee618ba2c0ce668a4c89968c0dc15d5dac104afdbc193683e482"
+        }
+      ],
+      "clean": true,
+      "stopped": true,
+      "ignored_files": [
+        "var/t754-build/pack/0092.wav",
+        "var/t754-build/pack/0093.wav",
+        "var/t754-build/pack/manifest.json",
+        "var/t754-build/pack/stun-assets.js"
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "archive_manifest_sha256": "70d5b2b293d8a653ada69d7cd0fd3e3f12490db11e456670f7d37cf3e3de2b7d",
+  "bundle": "var/milestone-archives/t755/accepted-task-branches.bundle",
+  "bundle_sha256": "c250820222a66654fd60c97dc22a549ff75a276e341c7d8e271fc03af31e54b2",
+  "bundle_verified": true,
+  "complete": true,
+  "attachments_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client"
+  ],
+  "retained_reasons": "Main and current integration; T756 stopped read-only documents already archived, no task tree."
+}

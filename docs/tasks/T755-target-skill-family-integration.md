@@ -25,3 +25,5 @@ T754-B b693dfc→dbfa418已根审集成；root受控发布web/stun四文件与�
 正常Chrome本批：family-browser-03共71检查/6.641s通过（11等级正常I/F1/取消/确认/跨级拒绝/迟到HTTP、两族skills_state实时升级及现F1继续使用）；stun-presentation-browser-01共12检查/4.013s通过（真实原包、正常本体后pass1、owner逻辑后继、前15隐藏步、声音92/93分别创建、45独立、换代/快照/pagehide清理）。全部非实服、零被禁止网络、错误空、浏览器和服务均已关闭。根肉眼检查ef170蓝白块和ef171头顶环及1级正常面板；未声明Windows对比、人耳试听、低级原动画或新增实服样本。family-browser-02失败来自验证脚本把preview.level错写preview.expected.level，生产未改；03修正原字段后通过，失败原report保留。下一步本生产冻结后的默认回归一次，然后有限验收/清理。
 
 冻结75510e6默认回归：6253 Python/237.640s OK（0skip），随后全部默认JS与缓存地图完成，整体exit0；var/t755-default-01.log完整保留且SHA归档。有限技能入口/原显示子范围根验收，低级实服和原Windows等未补证不改为完整完成。
+
+里程碑清理已完成：T752/T753/T754三树、三个临时分支及附件移除；五patch exact，T754四原包先hash归档，完整bundle验证，main/主集成保留。脚本与报告evidence/t755-integration/cleanup.py、t755-milestone-cleanup.json；T756纯文档已独立归档，无任务树。
