@@ -54,3 +54,5 @@ T673自然伙伴driver已离线通过但排队，不能沿旧HP0前像直接运�
 root负责公共接线、实服安排与主验。T691实际03闭环已通过并根核71原包/175源码指纹，证据t691-root-verification与三轮actual目录；T693两项脚本审查问题已修，均非产品缺陷。T692原5f22c06→14c0b8a已集成、root7专项通过、停止写入，已核精确补丁等价/bundle后清理任务树/分支/附件（t692-milestone-cleanup），等待下一批隔离分派。所有agent无实服操作权。第二账号问题只阻塞多人。
 
 每里程碑清理已集成停止任务，保留main/当前主集成与活跃树；新增覆盖和验收欠项两队列不合并。当前下一批：统一自用持续效果技能接线，以及057当前可见NPC原图补齐（不绑定实体ID，不改变服务权限）；root并行当前配置核对与正常UI。
+
+下一批已分派（共同7034acb）：T694隔离树负责既有自用效果会话/意图/私有sender参数化，T695隔离树负责最新057视野未导出的NPC原图，仅自己var构建；T696隔离树负责现有I技能面板自用效果族选择/施放/反馈。root独占配置核对、standalone/API/公共锁接线及实服；所有子agent离线。公共新契约state.self_effect_capabilities={profiles:[T692七字段]}、POST /api/skill/self-effect {epoch,request_id,expected:{skill,level,mp}}、收据kind=self_effect沿skill_operation/history。旧self-evasion API保留原行为；新族同槽占用保守关闭，此欠项不作原版禁令。

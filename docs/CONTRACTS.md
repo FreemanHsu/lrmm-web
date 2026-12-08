@@ -638,3 +638,9 @@ T273已确认record101是开放装备槽数0..3，非已穿戴件数。T668唯�
 ## T688 私聊与通用即时消耗
 `/api/chat/whisper`严格epoch/request_id/recipient/text，ChatState只当前entry；无服务端送达ACK，7F独立目标通知。chat_state完整有界快照替换，旧HTTP不得覆盖新SSE；非online清草稿和旧消息，重连不重发。正文不进入永久event/raw日志。首批ASCII发送只是部分支持。
 `/api/inventory/use-stat`严格epoch/request_id/source_slot/expected，固定数量1/角色3；world.consumable_capabilities.profiles定义十项zero-delay同族（T683当前整族配置已核）。MP按权威stats11/13读取；UI只预览加值不改变资产。write guard重验完整源和相关当前属性，接收序号下限+源85/对应主人BD双证确认；68/BC不是ACK。与现有资产意图同锁/去重/恢复，旧use-hp兼容保留。新物品恢复history仅同角色同自动恢复链，不升级成功。实服新MP仍待验。
+
+## T694/T696 自用持续效果族接线（7034acb后的批次）
+
+T692白名单1/2/3/7、对应原等级24组，root可信当前配置provider以(skill,level)返回精确七字段session_parameters；HTTP不得传profile/target/entity/identity。`self_effect_capabilities={profiles:[{skill,level,target,mp_cost,effect,cooldown_ms,duration_ms}]}`；POST `/api/skill/self-effect`接`{epoch,request_id,expected:{skill,level,mp}}`，新收据`kind=self_effect`沿现有`skill_operation`与history，并保留skill/level/expected三证。当前4A必须持有精确level，当前66/45完整且同effect槽为空，写锁再检查；相邻MP扣费+当前99+45三证，未决不重发/恢复不补ACK。旧self-evasion接口与原kind兼容，不额外改变已验占槽行为。新入口占槽保守关闭为支持边界，原版同槽刷新规则仍是欠项；不得用本地计时结束效果。UI只显示已提供能力、已学精确level，取消零POST，HTTP迟到不倒填旧会话。
+
+文件归属：T694 self_evasion_session/intent、skill_cast/client和专项；T696 self-evasion-ui/index技能局部及专项；T695 NPC构建与资源专项；root standalone/state/API/公共beforePost锁、provider/配置观察和总记录。各自隔离树，集成后root复核再实测。
