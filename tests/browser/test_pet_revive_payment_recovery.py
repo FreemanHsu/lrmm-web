@@ -37,7 +37,7 @@ PINS = {
 def hashes():
     result = live.hashes()
     for name in (*PINS, 'tools/run_pet_revive_payment_recovery.py',
-                 'tests/unit/test_pet_revive_payment_recovery.py', 'docs/tasks/T644-paid-revive-recovery.md'):
+                 'tests/unit/test_pet_revive_payment_recovery_driver.py', 'docs/tasks/T644-paid-revive-recovery.md'):
         result[name] = sha(ROOT/name)
     return dict(sorted(result.items()))
 
