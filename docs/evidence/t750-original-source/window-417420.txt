@@ -1,0 +1,45 @@
+00417420 push ebx
+00417421 push ebp
+00417422 push esi
+00417423 mov esi, dword ptr [esp + 0x10]
+00417427 mov eax, dword ptr [esi]
+00417429 push edi
+0041742a mov edi, dword ptr [eax + 8]
+0041742d cmp dword ptr [edi + 0xf4], 3
+00417434 mov ebx, ecx
+00417436 jne 0x417441
+00417438 push edi
+00417439 call 0x428070
+0041743e add esp, 4
+00417441 cmp dword ptr [edi + 0xf4], 4
+00417448 jne 0x417453
+0041744a push edi
+0041744b call 0x4280c0
+00417450 add esp, 4
+00417453 mov eax, dword ptr [esi]
+00417455 cmp eax, dword ptr [ebx + 0x100]
+0041745b mov ebp, dword ptr [eax]
+0041745d je 0x417484
+0041745f mov ecx, dword ptr [eax + 4]
+00417462 mov edx, dword ptr [eax]
+00417464 mov dword ptr [ecx], edx
+00417466 mov ecx, dword ptr [eax]
+00417468 mov edx, dword ptr [eax + 4]
+0041746b push eax
+0041746c mov dword ptr [ecx + 4], edx
+0041746f call 0x4f788d
+00417474 mov eax, dword ptr [ebx + 0x104]
+0041747a add esp, 4
+0041747d dec eax
+0041747e mov dword ptr [ebx + 0x104], eax
+00417484 mov dword ptr [esi], ebp
+00417486 mov eax, dword ptr [edi]
+00417488 push 1
+0041748a mov ecx, edi
+0041748c call dword ptr [eax]
+0041748e pop edi
+0041748f mov eax, esi
+00417491 pop esi
+00417492 pop ebp
+00417493 pop ebx
+00417494 ret 4

@@ -1,0 +1,11 @@
+004218e0 mov al, byte ptr [0x52d3e6]
+004218e5 test al, al
+004218e7 je 0x421900
+004218e9 mov ecx, dword ptr [esp + 4]
+004218ed xor eax, eax
+004218ef mov al, byte ptr [0x52d3e7]
+004218f4 push eax
+004218f5 push ecx
+004218f6 mov ecx, 0x19ec7f8
+004218fb call 0x453f60
+00421900 ret 

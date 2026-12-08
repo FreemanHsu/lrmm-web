@@ -1,0 +1,26 @@
+004175b0 push edi
+004175b1 mov edi, ecx
+004175b3 mov eax, dword ptr [edi + 0x104]
+004175b9 test eax, eax
+004175bb je 0x4175ee
+004175bd mov eax, dword ptr [edi + 0x100]
+004175c3 push esi
+004175c4 mov esi, dword ptr [eax]
+004175c6 cmp esi, eax
+004175c8 je 0x4175ed
+004175ca push ebx
+004175cb mov ebx, dword ptr [esp + 0x10]
+004175cf nop 
+004175d0 mov ecx, dword ptr [esi + 8]
+004175d3 cmp dword ptr [ecx + 0xf4], 1
+004175da jg 0x4175e2
+004175dc mov eax, dword ptr [ecx]
+004175de push ebx
+004175df call dword ptr [eax + 0x14]
+004175e2 mov esi, dword ptr [esi]
+004175e4 cmp esi, dword ptr [edi + 0x100]
+004175ea jne 0x4175d0
+004175ec pop ebx
+004175ed pop esi
+004175ee pop edi
+004175ef ret 4

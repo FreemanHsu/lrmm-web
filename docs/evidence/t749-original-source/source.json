@@ -1,0 +1,667 @@
+{
+  "baseline": "d5d7310",
+  "offline_only": true,
+  "live_verified": false,
+  "sources": {
+    "client": {
+      "path": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/MixMaster.exe",
+      "sha256": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a"
+    },
+    "server": {
+      "path": "/private/tmp/lrmm-growth.eTFN7n/ZoneServer",
+      "sha256": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb"
+    },
+    "client_asm": {
+      "path": "/Users/jun/Documents/lrmm/resource-lab/research/client-disassembly.txt",
+      "sha256": "baf6da4632682219be218b9c93bc0eec3509d4d57eb50c6ababb8c4647518f0e"
+    },
+    "server_asm": {
+      "path": "/private/tmp/lrmm-growth.eTFN7n/ZoneServer.asm",
+      "sha256": "dbe1821a4583aade4e683a6f4bb54a0e67f5abb2d42d6472a5305c8b7d524dea"
+    }
+  },
+  "static_source": "/Users/jun/Documents/lrmm/server-test/run/root-read.raw",
+  "table_sha256": {
+    "s_SkillData.frm": "9f4bf2563f0bf8269510253dc9993031daaade0ff3ae376fbe3ebc32900c0835",
+    "s_SkillData.MYD": "5d1e9b9d12dd39de495010fcc305ea26f8399567246d8c2ffd408a127dfac9fd",
+    "s_SkillProperty.frm": "3cf2b4ec7c827d37cd1ec66daec5b8824086071c7418fdd8fc0e5136dcecdb60",
+    "s_SkillProperty.MYD": "412ff925becf4b2eaf231577a8010a6d890b8f8efa10dc5dfc21d304918afea9"
+  },
+  "rows": [
+    {
+      "skill": 4,
+      "level": 1,
+      "offset": 304,
+      "values": [
+        255,
+        4,
+        1,
+        40,
+        8,
+        0,
+        30,
+        4000,
+        6000
+      ],
+      "hex": "ff04012808001e00a00f000070170000",
+      "sha256": "1024b7503d1397914502dba5dad3d84109c11f7c63ff5983891cdf1996c46fe6"
+    },
+    {
+      "skill": 4,
+      "level": 2,
+      "offset": 320,
+      "values": [
+        255,
+        4,
+        2,
+        50,
+        8,
+        0,
+        55,
+        4500,
+        6000
+      ],
+      "hex": "ff040232080037009411000070170000",
+      "sha256": "586bc81ed55fdbe176020abae921876cdebcfd18082ed010286a16051337fde7"
+    },
+    {
+      "skill": 4,
+      "level": 3,
+      "offset": 336,
+      "values": [
+        255,
+        4,
+        3,
+        60,
+        8,
+        0,
+        75,
+        4500,
+        5500
+      ],
+      "hex": "ff04033c08004b00941100007c150000",
+      "sha256": "6c6a4eb8aa796955ae880f341bb4e42b669dea92ea089305852f09eae85ecb7d"
+    },
+    {
+      "skill": 4,
+      "level": 4,
+      "offset": 352,
+      "values": [
+        255,
+        4,
+        4,
+        70,
+        8,
+        0,
+        90,
+        5000,
+        6500
+      ],
+      "hex": "ff04044608005a008813000064190000",
+      "sha256": "966f2ddea9204ebdc6da0e5a15fb8ae86fe0da6e9fb05d731b6f412873c7064a"
+    },
+    {
+      "skill": 4,
+      "level": 5,
+      "offset": 368,
+      "values": [
+        255,
+        4,
+        5,
+        80,
+        8,
+        0,
+        100,
+        5000,
+        6000
+      ],
+      "hex": "ff040550080064008813000070170000",
+      "sha256": "6b9be2d0578f9d216191979de7e69b78c09261e7f4c92b5183a0f39a3c7f3af0"
+    },
+    {
+      "skill": 4,
+      "level": 6,
+      "offset": 384,
+      "values": [
+        255,
+        4,
+        6,
+        90,
+        8,
+        0,
+        105,
+        5500,
+        6500
+      ],
+      "hex": "ff04065a080069007c15000064190000",
+      "sha256": "f29031c3236bdcc3a8891649d42c4243a123112ae71a8ac9b5416add5449fa99"
+    },
+    {
+      "skill": 8,
+      "level": 1,
+      "offset": 672,
+      "values": [
+        255,
+        8,
+        1,
+        15,
+        8,
+        0,
+        5,
+        0,
+        5500
+      ],
+      "hex": "ff08010f08000500000000007c150000",
+      "sha256": "3dc1a7f9c285409cfeb160c4edc8b8e228a7b985d73bedc2282e82936406e909"
+    },
+    {
+      "skill": 8,
+      "level": 2,
+      "offset": 688,
+      "values": [
+        255,
+        8,
+        2,
+        25,
+        8,
+        0,
+        13,
+        0,
+        5000
+      ],
+      "hex": "ff08021908000d000000000088130000",
+      "sha256": "a2ff065ff471622d223d9a062d4329a6f004bef8512fc559d5578ca1388a6214"
+    },
+    {
+      "skill": 8,
+      "level": 3,
+      "offset": 704,
+      "values": [
+        255,
+        8,
+        3,
+        35,
+        8,
+        0,
+        25,
+        0,
+        4500
+      ],
+      "hex": "ff080323080019000000000094110000",
+      "sha256": "ed897fdc489de0130e9b89beb8481b51b217b0eabc418b59b906f74dbddf0932"
+    },
+    {
+      "skill": 8,
+      "level": 4,
+      "offset": 720,
+      "values": [
+        255,
+        8,
+        4,
+        50,
+        8,
+        0,
+        42,
+        0,
+        4000
+      ],
+      "hex": "ff08043208002a0000000000a00f0000",
+      "sha256": "a4c2494d41291b0a8222f1ff5363d4ac5762f59d543bca01a20437c03ad3f1ce"
+    },
+    {
+      "skill": 8,
+      "level": 5,
+      "offset": 736,
+      "values": [
+        255,
+        8,
+        5,
+        65,
+        8,
+        0,
+        65,
+        0,
+        3500
+      ],
+      "hex": "ff0805410800410000000000ac0d0000",
+      "sha256": "6866195e56d7b24d48a3df4db58ddb9166ee43b6152fe7d2f281618f914bfc47"
+    }
+  ],
+  "properties": [
+    {
+      "skill": 8,
+      "source": "s_SkillProperty.MYD",
+      "offset": 308,
+      "hex": "030026028e020809e781abe79083e69caf0874303030303030310874303030313131310a0508701700000000",
+      "sha256": "5c2da6d07f8edfb64342644d993031d6b48e677dd0062a9870213c7a72e17b69"
+    },
+    {
+      "skill": 4,
+      "source": "s_SkillProperty.MYD",
+      "offset": 132,
+      "length": 44,
+      "hex": "0300260296020409e6988fe8bfb7e69caf087430303030303031087430303031313131040604307500000000",
+      "sha256": "ff6d23486d216c2f1581444ae492712065496c6dc53735a5a8666247da308435"
+    }
+  ],
+  "scripts": [
+    {
+      "path": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/skillinfo.sct",
+      "sha256": "ef4dcddfafb61ae594a2fdd6a4bf1a3230fa0c146be990d35b2bd3f9773d0899",
+      "lines": [
+        "4\t昏迷术\t6\t130\t131\t132\t133\t134\t135\t-1\t0\t0\t0\t1\t1\t0\t0\t0\t0\t1\t使对方陷入昏迷状态的技能",
+        "8\t火球术\t5\t170\t171\t172\t173\t174\t-1\t-1\t0\t0\t0\t1\t1\t0\t0\t0\t0\t1\t喷火攻击技能"
+      ]
+    },
+    {
+      "path": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/spl130.sct",
+      "sha256": "8fc50bbaa956f527b978217e280586235faa1d1744de7e40469bd14b0b1dedd6",
+      "lines": [
+        "130\t胶畔\t150\t1\t1\t1\t1\t8\t15\t1\t0\t40\t30\t55\t6000",
+        "1\t1\t0\t0\t0\t0",
+        "1\t2\t0\t0\t0\t0",
+        "2\t2\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "1\t1\t0\t0\t0\t0",
+        "0\t1\t0\t0\t0\t0",
+        "2\t2\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "1\t1\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "92\t93\t0\t0\t0\t0",
+        "150\t151\t0\t0\t0\t0",
+        "惑措甫 老沥矫埃 扁例矫虐绰 扁贱\t惑措甫 老沥矫埃 扁例矫虐绰 扁贱"
+      ]
+    },
+    {
+      "path": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/spl131.sct",
+      "sha256": "5df4716ed1fb13c3e4b353769ce71b01351b4dc030c6a679fc1ba9cc4fc8fe0d",
+      "lines": [
+        "131\t胶畔\t150\t1\t1\t1\t1\t8\t15\t1\t0\t50\t55\t75\t6000",
+        "1\t1\t0\t0\t0\t0",
+        "1\t2\t0\t0\t0\t0",
+        "2\t2\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "1\t1\t0\t0\t0\t0",
+        "0\t1\t0\t0\t0\t0",
+        "2\t2\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "1\t1\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "92\t93\t0\t0\t0\t0",
+        "150\t151\t0\t0\t0\t0",
+        "惑措甫 老沥矫埃 扁例矫虐绰 扁贱\t惑措甫 老沥矫埃 扁例矫虐绰 扁贱"
+      ]
+    },
+    {
+      "path": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/spl132.sct",
+      "sha256": "34aeaa23d54054e57af63d7d1c656af437f3d175d003571a8455dff7cf460ca1",
+      "lines": [
+        "132\t胶畔\t160\t1\t1\t1\t1\t8\t15\t1\t0\t60\t75\t90\t5500",
+        "1\t1\t0\t0\t0\t0",
+        "1\t2\t0\t0\t0\t0",
+        "2\t2\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "1\t1\t0\t0\t0\t0",
+        "0\t1\t0\t0\t0\t0",
+        "2\t2\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "1\t1\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "92\t93\t0\t0\t0\t0",
+        "160\t161\t0\t0\t0\t0",
+        "惑措甫 老沥矫埃 扁例矫虐绰 扁贱\t惑措甫 老沥矫埃 扁例矫虐绰 扁贱"
+      ]
+    },
+    {
+      "path": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/spl133.sct",
+      "sha256": "93ce43943a3c25cfc8f241078dd71e539c2b86cf7499749e04ccb72ec2d26af0",
+      "lines": [
+        "133\t胶畔\t160\t1\t1\t1\t1\t8\t15\t1\t0\t70\t90\t100\t6500",
+        "1\t1\t0\t0\t0\t0",
+        "1\t2\t0\t0\t0\t0",
+        "2\t2\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "1\t1\t0\t0\t0\t0",
+        "0\t1\t0\t0\t0\t0",
+        "2\t2\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "1\t1\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "92\t93\t0\t0\t0\t0",
+        "160\t161\t0\t0\t0\t0",
+        "惑措甫 老沥矫埃 扁例矫虐绰 扁贱\t惑措甫 老沥矫埃 扁例矫虐绰 扁贱"
+      ]
+    },
+    {
+      "path": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/spl134.sct",
+      "sha256": "1d30691cea8c160517fd29ddeb9df30529307e8b43e4b1d372e7f3260e40d9b2",
+      "lines": [
+        "134\t胶畔\t170\t1\t1\t1\t1\t8\t15\t1\t0\t80\t100\t105\t6000",
+        "1\t1\t0\t0\t0\t0",
+        "1\t2\t0\t0\t0\t0",
+        "2\t2\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "1\t1\t0\t0\t0\t0",
+        "0\t1\t0\t0\t0\t0",
+        "2\t2\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "1\t1\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "92\t93\t0\t0\t0\t0",
+        "170\t171\t0\t0\t0\t0",
+        "惑措甫 老沥矫埃 扁例矫虐绰 扁贱\t惑措甫 老沥矫埃 扁例矫虐绰 扁贱"
+      ]
+    },
+    {
+      "path": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/spl135.sct",
+      "sha256": "10117e67138531c9ec18109aa800fc1d6c2e58200205dbb73455866614f05750",
+      "lines": [
+        "135\t胶畔\t170\t1\t1\t1\t1\t8\t15\t1\t0\t90\t105\t0\t6500",
+        "1\t1\t0\t0\t0\t0",
+        "1\t2\t0\t0\t0\t0",
+        "2\t2\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "1\t1\t0\t0\t0\t0",
+        "0\t1\t0\t0\t0\t0",
+        "2\t2\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "1\t1\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "92\t93\t0\t0\t0\t0",
+        "170\t171\t0\t0\t0\t0",
+        "惑措甫 老沥矫埃 扁例矫虐绰 扁贱\t惑措甫 老沥矫埃 扁例矫虐绰 扁贱"
+      ]
+    },
+    {
+      "path": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/spl170.sct",
+      "sha256": "02698565d503b1a97481cb7ed7311faa6e3e234d7088d11685cd0b09c62bb2ec",
+      "lines": [
+        "170\t宏饭胶\t2\t1\t1\t1\t1\t8\t15\t1\t0\t15\t5\t13\t5500",
+        "1\t1\t1\t0\t0\t0",
+        "1\t2\t3\t0\t0\t0",
+        "1\t2\t2\t0\t0\t0",
+        "0\t1\t0\t0\t0\t0",
+        "1\t0\t1\t0\t0\t0",
+        "0\t1\t2\t0\t0\t0",
+        "2\t3\t2\t0\t0\t0",
+        "0\t1\t0\t0\t0\t0",
+        "1\t0\t2\t0\t0\t0",
+        "0\t-20\t0\t0\t0\t0",
+        "85\t86\t87\t0\t0\t0",
+        "2\t2\t2\t0\t0\t0",
+        "阂阑 徽绢 傍拜窍绰 扁贱\t阂阑 徽绢 傍拜窍绰 扁贱"
+      ]
+    },
+    {
+      "path": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/spl171.sct",
+      "sha256": "e1652563213bba7e4f46e7027de631fca16ff7f8d1d02d165c52afdd7652d01a",
+      "lines": [
+        "171\t宏饭胶\t2\t1\t1\t1\t1\t8\t15\t1\t0\t25\t13\t25\t5000",
+        "1\t1\t1\t0\t0\t0",
+        "1\t2\t3\t0\t0\t0",
+        "1\t2\t2\t0\t0\t0",
+        "0\t1\t0\t0\t0\t0",
+        "1\t0\t1\t0\t0\t0",
+        "0\t1\t2\t0\t0\t0",
+        "2\t3\t2\t0\t0\t0",
+        "0\t1\t0\t0\t0\t0",
+        "1\t0\t2\t0\t0\t0",
+        "0\t-20\t0\t0\t0\t0",
+        "85\t86\t87\t0\t0\t0",
+        "2\t2\t2\t0\t0\t0",
+        "阂阑 徽绢 傍拜窍绰 扁贱\t阂阑 徽绢 傍拜窍绰 扁贱"
+      ]
+    },
+    {
+      "path": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/spl172.sct",
+      "sha256": "440c325d72865e56341fd8268ea585761a95f1d86bc14415c249a207d2f0f953",
+      "lines": [
+        "172\t宏饭胶\t11\t1\t1\t1\t1\t8\t15\t1\t0\t35\t25\t42\t4500",
+        "1\t1\t0\t0\t0\t0",
+        "1\t2\t0\t0\t0\t0",
+        "2\t2\t0\t0\t0\t0",
+        "1\t0\t0\t0\t0\t0",
+        "0\t1\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "3\t2\t0\t0\t0\t0",
+        "1\t0\t0\t0\t0\t0",
+        "0\t2\t0\t0\t0\t0",
+        "-20\t0\t0\t0\t0\t0",
+        "86\t87\t0\t0\t0\t0",
+        "11\t10\t0\t0\t0\t0",
+        "阂阑 徽绢 傍拜窍绰 扁贱\t阂阑 徽绢 傍拜窍绰 扁贱"
+      ]
+    },
+    {
+      "path": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/spl173.sct",
+      "sha256": "8ff396112d5c73f9eb5556599b89a0846d1b951ae0090ff79cdaf82a360f37de",
+      "lines": [
+        "173\t宏饭胶\t11\t1\t1\t1\t1\t8\t15\t1\t0\t50\t42\t65\t4000",
+        "1\t1\t0\t0\t0\t0",
+        "1\t2\t0\t0\t0\t0",
+        "2\t2\t0\t0\t0\t0",
+        "1\t0\t0\t0\t0\t0",
+        "0\t1\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "3\t2\t0\t0\t0\t0",
+        "1\t0\t0\t0\t0\t0",
+        "0\t2\t0\t0\t0\t0",
+        "-20\t0\t0\t0\t0\t0",
+        "86\t87\t0\t0\t0\t0",
+        "11\t10\t0\t0\t0\t0",
+        "阂阑 徽绢 傍拜窍绰 扁贱\t阂阑 徽绢 傍拜窍绰 扁贱"
+      ]
+    },
+    {
+      "path": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/spl174.sct",
+      "sha256": "12d851744f725f5bf390cf4cb6f6b83d69516e90718a339da3d85987dd81992f",
+      "lines": [
+        "174\t宏饭胶\t21\t1\t1\t1\t1\t8\t15\t1\t0\t65\t65\t0\t3500",
+        "1\t0\t0\t0\t0\t0",
+        "1\t0\t0\t0\t0\t0",
+        "2\t0\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "1\t0\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "2\t0\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "1\t0\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "94\t0\t0\t0\t0\t0",
+        "21\t0\t0\t0\t0\t0",
+        "阂阑 徽绢 傍拜窍绰 扁贱\t阂阑 徽绢 傍拜窍绰 扁贱"
+      ]
+    },
+    {
+      "path": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/script/spl175.sct",
+      "sha256": "54313856203c3365ee35165e9080f890aa33e91ac6d108cddbb8bb4039e5a12d",
+      "lines": [
+        "175\t宏饭胶\t20\t1\t1\t1\t1\t8\t15\t1\t0\t0\t0\t0\t0",
+        "1\t0\t0\t0\t0\t0",
+        "1\t0\t0\t0\t0\t0",
+        "2\t0\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "4\t0\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "2\t0\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "1\t0\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "0\t0\t0\t0\t0\t0",
+        "20\t0\t0\t0\t0\t0",
+        "阂阑 徽绢 傍拜窍绰 扁贱\t阂阑 徽绢 傍拜窍绰 扁贱"
+      ]
+    }
+  ],
+  "windows": [
+    {
+      "source": "server",
+      "label": "stun success function",
+      "va": "0x804de60",
+      "end_exclusive": "0x804de6a",
+      "hex": "55b86400000089e55dc3",
+      "sha256": "7208a2ecb23a630d376f008d892c50195fc618d7084c8e0107403d9c657bbac5",
+      "disassembly": [
+        "0804de60 <CActiveSkillFormula::GetSuccessRateByStun(unsigned char, unsigned short*)>:",
+        " 804de60:      \tpush\tebp",
+        " 804de61:      \tmov\teax, 0x64",
+        " 804de66:      \tmov\tebp, esp",
+        " 804de68:      \tpop\tebp",
+        " 804de69:      \tret"
+      ]
+    },
+    {
+      "source": "server",
+      "label": "fireball level-dependent success function",
+      "va": "0x804dee0",
+      "end_exclusive": "0x804df21",
+      "hex": "5589e583ec080fb6450cd97dfe500fb745fedb042483c404d80d847b1208b40c668945fcd905847b1208dec1d96dfcdb5df8d96dfe8b45f8c98d04808d44002dc3",
+      "sha256": "2a972a746262ffb7768ba39eb96a21daeb2983ba1006f4a9be6cc022e1ec40a3",
+      "disassembly": [
+        "0804dee0 <CActiveSkillFormula::GetSuccessRateByFireBreath(unsigned char, unsigned short*)>:",
+        " 804dee0:      \tpush\tebp",
+        " 804dee1:      \tmov\tebp, esp",
+        " 804dee3:      \tsub\tesp, 0x8",
+        " 804dee6:      \tmovzx\teax, byte ptr [ebp + 0xc]",
+        " 804deea:      \tfnstcw\tword ptr [ebp - 0x2]",
+        " 804deed:      \tpush\teax",
+        " 804deee:      \tmovzx\teax, word ptr [ebp - 0x2]",
+        " 804def2:      \tfild\tdword ptr [esp]",
+        " 804def5:      \tadd\tesp, 0x4",
+        " 804def8:      \tfmul\tdword ptr [0x8127b84]",
+        " 804defe:      \tmov\tah, 0xc",
+        " 804df00:      \tmov\tword ptr [ebp - 0x4], ax",
+        " 804df04:      \tfld\tdword ptr [0x8127b84]",
+        " 804df0a:      \tfaddp\tst(1), st",
+        " 804df0c:      \tfldcw\tword ptr [ebp - 0x4]",
+        " 804df0f:      \tfistp\tdword ptr [ebp - 0x8]",
+        " 804df12:      \tfldcw\tword ptr [ebp - 0x2]",
+        " 804df15:      \tmov\teax, dword ptr [ebp - 0x8]",
+        " 804df18:      \tleave",
+        " 804df19:      \tlea\teax, [eax + 4*eax]",
+        " 804df1c:      \tlea\teax, [eax + eax + 0x2d]",
+        " 804df20:      \tret"
+      ]
+    },
+    {
+      "source": "server",
+      "label": "fireball level-dependent damage function",
+      "va": "0x804e090",
+      "end_exclusive": "0x804e0b3",
+      "hex": "5589e58b45140fb750080fb7400601c2b856555555f7ea8d42110fb6550c5d0fafc2c3",
+      "sha256": "3d2dffb1a5c9e08caacc7b1204d18848f4e659d8114c6778b896dc9cb94c1e71",
+      "disassembly": [
+        "0804e090 <CActiveSkillFormula::GetDamageByFireBreath(unsigned char, unsigned short, unsigned short*, unsigned short*, unsigned short)>:",
+        " 804e090:      \tpush\tebp",
+        " 804e091:      \tmov\tebp, esp",
+        " 804e093:      \tmov\teax, dword ptr [ebp + 0x14]",
+        " 804e096:      \tmovzx\tedx, word ptr [eax + 0x8]",
+        " 804e09a:      \tmovzx\teax, word ptr [eax + 0x6]",
+        " 804e09e:      \tadd\tedx, eax",
+        " 804e0a0:      \tmov\teax, 0x55555556",
+        " 804e0a5:      \timul\tedx",
+        " 804e0a7:      \tlea\teax, [edx + 0x11]",
+        " 804e0aa:      \tmovzx\tedx, byte ptr [ebp + 0xc]",
+        " 804e0ae:      \tpop\tebp",
+        " 804e0af:      \timul\teax, edx",
+        " 804e0b2:      \tret"
+      ]
+    },
+    {
+      "source": "client",
+      "label": "skill-level script selection",
+      "va": "0x41aab7",
+      "end_exclusive": "0x41aafa",
+      "hex": "0fb74424380fb74c244c8944240c6bc03203c18b04858ccbd20085c0c6442430010f8ce80400008bd869db780200008a83a876980084c08daba87698000f84cc040000",
+      "sha256": "688c04295856c349ed4fe433c61d0a572dbf2db1d39020971fb71c004186119a",
+      "disassembly": [
+        "0041aab7 movzx eax, word ptr [esp + 0x38]",
+        "0041aabc movzx ecx, word ptr [esp + 0x4c]",
+        "0041aac1 mov dword ptr [esp + 0xc], eax",
+        "0041aac5 imul eax, eax, 0x32",
+        "0041aac8 add eax, ecx",
+        "0041aaca mov eax, dword ptr [eax*4 + 0xd2cb8c]",
+        "0041aad1 test eax, eax",
+        "0041aad3 mov byte ptr [esp + 0x30], 1",
+        "0041aad8 jl 0x41afc6",
+        "0041aade mov ebx, eax",
+        "0041aae0 imul ebx, ebx, 0x278",
+        "0041aae6 mov al, byte ptr [ebx + 0x9876a8]",
+        "0041aaec test al, al",
+        "0041aaee lea ebp, [ebx + 0x9876a8]",
+        "0041aaf4 je 0x41afc6"
+      ]
+    },
+    {
+      "source": "client",
+      "label": "fireball only lv5 adds spl175",
+      "va": "0x41acc2",
+      "end_exclusive": "0x41ace7",
+      "hex": "6a016a006a01568bcd57e83fcc010066837c2450050f8519020000b9b0269a00e902020000",
+      "sha256": "e20a4914767ce8bc3287cc9c52ce1b390e817fc127ad4bbf163162ca82eeafb5",
+      "disassembly": [
+        "0041acc2 push 1",
+        "0041acc4 push 0",
+        "0041acc6 push 1",
+        "0041acc8 push esi",
+        "0041acc9 mov ecx, ebp",
+        "0041accb push edi",
+        "0041accc call 0x437910",
+        "0041acd1 cmp word ptr [esp + 0x50], 5",
+        "0041acd7 jne 0x41aef6",
+        "0041acdd mov ecx, 0x9a26b0",
+        "0041ace2 jmp 0x41aee9"
+      ]
+    },
+    {
+      "source": "client",
+      "label": "stun result mode and shared creation",
+      "va": "0x41aeaa",
+      "end_exclusive": "0x41af1a",
+      "hex": "807c24480e8b8314779800751183f801752bc7831477980000000000eb1f85c0751bc7831477980001000000eb0f6a016a006a0156578bcde829ca01008bcd6a016a006a015657e81aca01008a5c244880fb0e75126a026a006a015657b950589800e8ffc901008b176a038bcfff5228",
+      "sha256": "5c67f992957442aa50e2abef608691e8d3620050885003285f772c9838a3f32f",
+      "disassembly": [
+        "0041aeaa cmp byte ptr [esp + 0x48], 0xe",
+        "0041aeaf mov eax, dword ptr [ebx + 0x987714]",
+        "0041aeb5 jne 0x41aec8",
+        "0041aeb7 cmp eax, 1",
+        "0041aeba jne 0x41aee7",
+        "0041aebc mov dword ptr [ebx + 0x987714], 0",
+        "0041aec6 jmp 0x41aee7",
+        "0041aec8 test eax, eax",
+        "0041aeca jne 0x41aee7",
+        "0041aecc mov dword ptr [ebx + 0x987714], 1",
+        "0041aed6 jmp 0x41aee7",
+        "0041aed8 push 1",
+        "0041aeda push 0",
+        "0041aedc push 1",
+        "0041aede push esi",
+        "0041aedf push edi",
+        "0041aee0 mov ecx, ebp",
+        "0041aee2 call 0x437910",
+        "0041aee7 mov ecx, ebp",
+        "0041aee9 push 1",
+        "0041aeeb push 0",
+        "0041aeed push 1",
+        "0041aeef push esi",
+        "0041aef0 push edi",
+        "0041aef1 call 0x437910",
+        "0041aef6 mov bl, byte ptr [esp + 0x48]",
+        "0041aefa cmp bl, 0xe",
+        "0041aefd jne 0x41af11",
+        "0041aeff push 2",
+        "0041af01 push 0",
+        "0041af03 push 1",
+        "0041af05 push esi",
+        "0041af06 push edi",
+        "0041af07 mov ecx, 0x985850",
+        "0041af0c call 0x437910",
+        "0041af11 mov edx, dword ptr [edi]",
+        "0041af13 push 3",
+        "0041af15 mov ecx, edi",
+        "0041af17 call dword ptr [edx + 0x28]"
+      ]
+    }
+  ]
+}

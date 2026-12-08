@@ -1,0 +1,262 @@
+{
+  "status": "partial_live_use_confirmed_HP_recovery_discrepancy_open",
+  "source_commit": "c1a486573ab24b5f5a7027f4f9ac12bde552913e",
+  "source_hashes_checked": 206,
+  "generated_cache": [
+    "web/animations.js",
+    "web/avatar-assets.js",
+    "web/effect-assets.js",
+    "web/game-catalog.js",
+    "web/gameplay-assets.js",
+    "web/npc-assets.js",
+    "web/npc-marked-assets.js",
+    "web/runtime-calibration.js",
+    "web/world-data.js"
+  ],
+  "actual_dual_proof": [
+    {
+      "epoch": 369,
+      "received_ms": 2173438392.335833,
+      "data": "bd000a34ed",
+      "line": 60
+    },
+    {
+      "epoch": 369,
+      "received_ms": 2173438410.491458,
+      "data": "851201780ed8030000000000000000",
+      "line": 61
+    }
+  ],
+  "use_asset_differences": [
+    {
+      "path": "/inventory/pocket/18/count",
+      "before": 985,
+      "after": 984
+    },
+    {
+      "path": "/pets/0:0/stats",
+      "before": [
+        0,
+        379,
+        279,
+        332,
+        294,
+        192,
+        122,
+        369,
+        1313,
+        444,
+        41301,
+        346,
+        60724,
+        705
+      ],
+      "after": [
+        0,
+        379,
+        279,
+        332,
+        294,
+        192,
+        122,
+        369,
+        1313,
+        444,
+        60724,
+        346,
+        60724,
+        705
+      ]
+    }
+  ],
+  "recovery_and_relogin": [
+    {
+      "label": "recovered",
+      "epoch": 370,
+      "source_count": 984,
+      "observed_hp": 41301,
+      "asset_differences": [
+        {
+          "path": "/inventory/equipment/1/duration",
+          "before": 2577828,
+          "after": 2577827
+        },
+        {
+          "path": "/inventory/equipment/11/duration",
+          "before": 31738,
+          "after": 31737
+        },
+        {
+          "path": "/inventory/equipment/3/duration",
+          "before": 2577902,
+          "after": 2577901
+        },
+        {
+          "path": "/inventory/pocket/0/duration",
+          "before": 2245056,
+          "after": 2245053
+        },
+        {
+          "path": "/inventory/pocket/12/duration",
+          "before": 2245057,
+          "after": 2245054
+        },
+        {
+          "path": "/inventory/pocket/18/count",
+          "before": 985,
+          "after": 984
+        },
+        {
+          "path": "/inventory/pocket/3/duration",
+          "before": 949057,
+          "after": 949054
+        },
+        {
+          "path": "/inventory/pocket/4/duration",
+          "before": 949057,
+          "after": 949054
+        },
+        {
+          "path": "/inventory/pocket/7/duration",
+          "before": 2245057,
+          "after": 2245054
+        },
+        {
+          "path": "/inventory/pocket/8/duration",
+          "before": 862657,
+          "after": 862654
+        }
+      ]
+    },
+    {
+      "label": "relogged",
+      "epoch": 372,
+      "source_count": 984,
+      "observed_hp": 41301,
+      "asset_differences": [
+        {
+          "path": "/inventory/equipment/1/duration",
+          "before": 2577828,
+          "after": 2577826
+        },
+        {
+          "path": "/inventory/equipment/11/duration",
+          "before": 31738,
+          "after": 31736
+        },
+        {
+          "path": "/inventory/equipment/3/duration",
+          "before": 2577902,
+          "after": 2577900
+        },
+        {
+          "path": "/inventory/pocket/0/duration",
+          "before": 2245056,
+          "after": 2245052
+        },
+        {
+          "path": "/inventory/pocket/12/duration",
+          "before": 2245057,
+          "after": 2245053
+        },
+        {
+          "path": "/inventory/pocket/18/count",
+          "before": 985,
+          "after": 984
+        },
+        {
+          "path": "/inventory/pocket/3/duration",
+          "before": 949057,
+          "after": 949053
+        },
+        {
+          "path": "/inventory/pocket/4/duration",
+          "before": 949057,
+          "after": 949053
+        },
+        {
+          "path": "/inventory/pocket/7/duration",
+          "before": 2245057,
+          "after": 2245053
+        },
+        {
+          "path": "/inventory/pocket/8/duration",
+          "before": 862657,
+          "after": 862653
+        }
+      ]
+    }
+  ],
+  "hp_recovery_raw": [
+    {
+      "epoch": 370,
+      "received_ms": 2173440582.882,
+      "data": "6700002605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a000000007b0117014c012601c0007a0071012105bc0149a14e0134edc1020500000000002cf43d030103000000000000000000000000000000000000",
+      "line": 100
+    },
+    {
+      "epoch": 370,
+      "received_ms": 2173440632.508333,
+      "data": "bd000a55a1",
+      "line": 115
+    },
+    {
+      "epoch": 372,
+      "received_ms": 2173441929.107833,
+      "data": "6700002605d3a3d7d300000000000000000000000000000000000000000000000000c800c80018404eb59afb06000074424d9afb060000b43a0522350a000000007b0117014c012601c0007a0071012105bc0149a14e0134edc1020500000000002cf43d030103000000000000000000000000000000000000",
+      "line": 157
+    },
+    {
+      "epoch": 372,
+      "received_ms": 2173441980.649916,
+      "data": "bd000a55a1",
+      "line": 171
+    }
+  ],
+  "packet68_intervals_seconds": {
+    "370": 3.252140416622162,
+    "372": 4.599956957817078
+  },
+  "timed_rule_reference": "T718: equipment type1, pocket type2; no exact SQL/save-clock claim",
+  "normal_close_epochs": [
+    371,
+    373
+  ],
+  "final_character": {
+    "name": "arlen1707",
+    "map": "112",
+    "cell": [
+      41,
+      180
+    ],
+    "hp": 39543,
+    "mp": 915,
+    "gold": 4169224835
+  },
+  "final_pet": {
+    "slot": 0,
+    "resource": 1318,
+    "hp": 41301,
+    "max_hp": 60724,
+    "mp": 346
+  },
+  "final_source": {
+    "slot": 18,
+    "item": 3704,
+    "count": 984
+  },
+  "files": {
+    "server-result.png": "bf60545707c2dd1fe99459134375baf4e85bb1c479dfdf71afcddd008b2950b8",
+    "preview.png": "273d925d65eadafa305bbb74c6cd46d19a5c0064a3c46020e2a22833ba4fd98e",
+    "report.json": "26772082129bb7aacc40dbe7587c927176e8486deb5c68714b01fbe1df00ebad",
+    "relogged.png": "d8aa43976409fe80c30307b983446f6ae6f05026c42826eecca378edad6b51ca",
+    "recovered.png": "6f5978048c7b2c0ba769e60e8ccbc21d7f09cb1eebed5fc9b548340170495c99",
+    "packets.ndjson": "d8a5a96158f3d1989ffadb3c216c3c3f62e3e2b6ebfa4c7353ecb7e8fd9da5f1"
+  },
+  "limits": [
+    "One real ordinary3704 consumed; no MP item or other profile live sample.",
+    "HP60724 immediate result is real, but server sends41289 then41301 after recovery and relog; persistence NOT accepted. T751 investigates.",
+    "No direct normal-logout-before-resync sample: initial recovery abort happened before both normal exits. No rejection, pending-write disconnect, SQL or Windows comparison.",
+    "No asset operation repeated; old confirmed receipt is not rewritten as failed or reconciled with a fabricated current HP."
+  ]
+}

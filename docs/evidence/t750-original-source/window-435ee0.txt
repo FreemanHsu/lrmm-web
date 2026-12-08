@@ -1,0 +1,7 @@
+00435ee0 movzx eax, byte ptr [ecx + 0x118]
+00435ee7 dec eax
+00435ee8 cmp eax, 3
+00435eeb mov byte ptr [ecx + 0xe0], 1
+00435ef2 ja 0x43614d
+00435ef8 push esi
+00435ef9 jmp dword ptr [eax*4 + 0x436150]

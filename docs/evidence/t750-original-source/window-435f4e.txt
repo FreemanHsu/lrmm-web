@@ -1,0 +1,23 @@
+00435f4e movzx eax, word ptr [ecx + 0x120]
+00435f55 mov esi, dword ptr [ecx + 0xe8]
+00435f5b imul eax, eax, 0x278
+00435f61 movzx edx, dx
+00435f64 imul edx, edx, 0x34
+00435f67 mov edx, dword ptr [edx + eax + 0x987718]
+00435f6e cmp edx, esi
+00435f70 je 0x43614c
+00435f76 mov edx, dword ptr [ecx + 0x138]
+00435f7c push 1
+00435f7e push edx
+00435f7f mov edx, dword ptr [ecx + 0x134]
+00435f85 push edx
+00435f86 mov edx, dword ptr [ecx + 0x130]
+00435f8c push edx
+00435f8d mov edx, dword ptr [ecx + 0x12c]
+00435f93 movzx ecx, byte ptr [ecx + 0x124]
+00435f9a push edx
+00435f9b push ecx
+00435f9c lea ecx, [eax + 0x9876a8]
+00435fa2 call 0x437ea0
+00435fa7 pop esi
+00435fa8 ret 

@@ -1,0 +1,30 @@
+00436180 push ebx
+00436181 push esi
+00436182 mov esi, ecx
+00436184 xor ebx, ebx
+00436186 cmp word ptr [esi + 0x126], bx
+0043618d je 0x436288
+00436193 mov eax, dword ptr [esi + 0x100]
+00436199 inc word ptr [esi + 0x42]
+0043619d cmp eax, ebx
+0043619f jne 0x4361dd
+004361a1 mov ax, word ptr [esi + 0x42]
+004361a5 cmp ax, word ptr [esi + 0x44]
+004361a9 jl 0x436288
+004361af movsx eax, word ptr [esi + 0x40]
+004361b3 mov ecx, dword ptr [esi + 0x24]
+004361b6 inc word ptr [esi + 0x3e]
+004361ba mov ecx, dword ptr [ecx]
+004361bc push eax
+004361bd call 0x459fd0
+004361c2 movsx edx, word ptr [esi + 0x3e]
+004361c6 dec eax
+004361c7 cmp edx, eax
+004361c9 jl 0x4361d6
+004361cb mov ecx, esi
+004361cd mov word ptr [esi + 0x3e], bx
+004361d1 call 0x435ee0
+004361d6 mov word ptr [esi + 0x42], bx
+004361da pop esi
+004361db pop ebx
+004361dc ret 

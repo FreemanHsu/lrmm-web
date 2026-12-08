@@ -13,3 +13,15 @@ T745 0fba5bc→ef3b735共享会话、T746 da8b55a→e6c391c组件已顺序集成
 Chrome159离线正常页15项通过，4.74秒，145静态请求，无实际游戏请求/错误，浏览器关闭。evidence/t747-pet-item-browser-01保留原report和三截图，源hash逐项匹配当前工作树；原report保留当时HEAD ef3b735，不改写成提交后重测。root已目视preview：源槽18、HP补充药水、明确自有宠和满值仍消耗提示；该截图裁切为功能区域，所有数值为synthetic。此结果只验接线，不冒充消费或保存。待冻结默认检查与一次实服正常闭环。
 
 默认冻结d5d7310：6195 Python/250.936s通过、零实际跳过；首轮JS在旧装备抽取夹具缺paintPetStatSource停止。两旧夹具改为载入原生产函数，未改断言或生产代码；24装备/19卷轴专项及全部默认JS/缓存阶段11.028s通过。原首次失败日志与复验hash见evidence/t747-default/report.json；不声称首次整条命令通过，不重跑未变Python。五端口已核空，无本库网关占用；准备root独占启动。
+
+## actual01有限结果与异常
+
+冻结c1a4865，root专用21467/21466/21461；新369仅普通3704槽18×985给自有出战0/resource1318。预览取消零POST，唯一84，真实bd000a34ed→HP60724和851201780ed8030000000000000000→源984，confirmed。370完成后恢复only64/69、正常offline371；重新正常选择同角色372、源984仍在，正常offline373。没有移动、购买、战斗、技能、重复经济请求。
+
+重要差异：用前HP41301、use_result60724，但恢复370/重登372完整67投影回41301。不能标HP持久化通过，未再次使用物品。原report仍为observed_confirmed_requires_asset_review，原始raw/四图完整归档evidence/t747-pet-item-actual01；T751独立核原包/解析/服务端写入来源。三type1装备恢复−1/重登−2，六type2背包恢复−3/重登−4另列时效；其它完整资产待root最终核对。
+
+normaloffline373已核，own gateway/SSH/wrapper均停止，五端口核空，lease released。T745/T746已预归档exact patch/独有日志/full bundle，当前保留至差异审查后有限里程碑结案。
+
+root离线审查脚本tools/review_pet_stat_item_evidence.py核206来源hash、实际即时全资产仅源数量和目标HP两差异、恢复与重登十处差异（源数量+九时效）、真实67与BD回退、八次HTTP200、两个正常退出。首版审查器错误假设differences会递归数组，实际按整个stats数组输出；已改比较完整数组且只准HP索引变化，未放宽其它资产。见t747-root-verification-01，持久化差异仍open。
+
+准备一个区分路径：同一共享driver增--normal-logout-first，仅当前双证confirmed且同entry可直接正常退出，再重登核HP和数量；零/api/resync，不重复不明操作。actual01的主动恢复发生在两次正常退出之前，不能证明“直接正常下线”保存结论。该新路径先离线编译/help和原两专项通过，实服尚未执行。生产未改，不重跑不受影响的完整默认。

@@ -1,0 +1,72 @@
+00453f60 push ebx
+00453f61 mov ebx, dword ptr [esp + 8]
+00453f65 push esi
+00453f66 mov esi, ecx
+00453f68 movzx eax, word ptr [esi + 0x438]
+00453f6f cmp eax, ebx
+00453f71 jle 0x45403b
+00453f77 mov al, byte ptr [esi + 0x14]
+00453f7a test al, al
+00453f7c je 0x45403b
+00453f82 mov eax, dword ptr [esi + 0xc]
+00453f85 test eax, eax
+00453f87 je 0x45403b
+00453f8d mov ecx, dword ptr [esi + 0x18]
+00453f90 cmp dword ptr [ecx + ebx*4], 0
+00453f94 je 0x45403b
+00453f9a test ebx, ebx
+00453f9c je 0x45403b
+00453fa2 push edi
+00453fa3 xor edi, edi
+00453fa5 cmp word ptr [esi + 0x43a], di
+00453fac jbe 0x453fd0
+00453fae push ebp
+00453faf mov ebp, dword ptr [0x51b3f0]
+00453fb5 mov edx, dword ptr [esi + 0x1c]
+00453fb8 mov eax, dword ptr [edx + edi*4]
+00453fbb push eax
+00453fbc call ebp
+00453fbe cmp eax, 2
+00453fc1 je 0x453fcf
+00453fc3 movzx ecx, word ptr [esi + 0x43a]
+00453fca inc edi
+00453fcb cmp edi, ecx
+00453fcd jl 0x453fb5
+00453fcf pop ebp
+00453fd0 movzx edx, word ptr [esi + 0x43a]
+00453fd7 cmp edi, edx
+00453fd9 je 0x45403a
+00453fdb mov eax, dword ptr [esi + 0x1c]
+00453fde mov ecx, dword ptr [eax + edi*4]
+00453fe1 push ecx
+00453fe2 call dword ptr [0x51b3f4]
+00453fe8 mov edx, dword ptr [esi + ebx*4 + 0x20]
+00453fec push 0
+00453fee push edx
+00453fef call dword ptr [0x51b3f8]
+00453ff5 mov edx, dword ptr [esi + ebx*4 + 0x20]
+00453ff9 push eax
+00453ffa mov eax, dword ptr [esi + 0x18]
+00453ffd mov ecx, dword ptr [eax + ebx*4]
+00454000 mov eax, dword ptr [esi + 0x1c]
+00454003 add ecx, 4
+00454006 push ecx
+00454007 mov ecx, dword ptr [eax + edi*4]
+0045400a push edx
+0045400b push ecx
+0045400c call dword ptr [0x51b3fc]
+00454012 mov al, byte ptr [esp + 0x14]
+00454016 cmp al, 0x82
+00454018 jbe 0x45401c
+0045401a mov al, 0x82
+0045401c movzx edx, al
+0045401f mov eax, dword ptr [esi + 0x1c]
+00454022 mov ecx, dword ptr [eax + edi*4]
+00454025 push edx
+00454026 push ecx
+00454027 call dword ptr [0x51b3c0]
+0045402d mov edx, dword ptr [esi + 0x1c]
+00454030 mov eax, dword ptr [edx + edi*4]
+00454033 push eax
+00454034 call dword ptr [0x51b404]
+0045403a pop edi

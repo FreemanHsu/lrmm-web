@@ -39,7 +39,7 @@ def proofs(rows,epoch,item,target,maximum):
         return dict(source85=consumed,pet_hp_BD=restored)
     finally:sys.path.pop(0)
 
-def run(x,raw):
+def run(x,raw,*,normal_logout_first=False):
     p=x.page;p.goto(ORIGIN+'/',wait_until='domcontentloaded');p.wait_for_function('!!window.petStatItemUI')
     x.select_owned_character(0,'arlen1707');s=x.wait(complete);x.snapshot('fresh_entry',s)
     item,target,pet=choose(s);x.panel('bag')
@@ -63,31 +63,37 @@ def run(x,raw):
         require(all(x.report['raw_proofs'].values()),'Actual85/BD missing')
         require(writes(s)==(counts|{'zone:send:132':counts.get('zone:send:132',0)+1}),'Unexpected game command')
     x.save()
-    if s['epoch']==entry and s['ready']:x.write('/api/resync',dict(epoch=entry),lambda:p.evaluate('e=>worldPreview.live.post("/api/resync",{epoch:e})',entry))
-    s=x.wait(lambda s:complete(s) and s['epoch']>entry,timeout=60);x.snapshot('recovered',s)
-    require(writes(s)=={'zone:send:100':1,'zone:send:105':1},'Recovery replayed a command')
-    x.report['recovery_differences']=differences(stable_assets(before['world']),stable_assets(s['world']))
-    x.shot('recovered');x.snapshot('pre_logout');x.close()
+    if not normal_logout_first:
+        if s['epoch']==entry and s['ready']:x.write('/api/resync',dict(epoch=entry),lambda:p.evaluate('e=>worldPreview.live.post("/api/resync",{epoch:e})',entry))
+        s=x.wait(lambda s:complete(s) and s['epoch']>entry,timeout=60);x.snapshot('recovered',s)
+        require(writes(s)=={'zone:send:100':1,'zone:send:105':1},'Recovery replayed a command')
+        x.report['recovery_differences']=differences(stable_assets(before['world']),stable_assets(s['world']))
+        x.shot('recovered')
+    else:
+        require(s['epoch']==entry and s['ready'] and op['status']=='confirmed','Direct normal exit needs current confirmed result; no uncertain retry')
+        require(not any(q['path']=='/api/resync' for q in x.report['requests']),'Unexpected recovery before normal exit')
+    x.snapshot('pre_logout');x.close()
     x.report['completed_logouts']=[deepcopy(x.report['terminal_state'])];x.save()
     x.select_owned_character(0,'arlen1707',label='relogin');s=x.wait(complete);x.snapshot('relogged',s)
     require(writes(s)=={'zone:send:100':1,'zone:send:105':1},'Relog replayed a command')
     if op['status']=='confirmed':
         expected=dict(item,count=item['count']-1) if item['count']>1 else None
         require(s['world']['inventory']['pocket'].get(str(item['slot']))==expected,'Persisted source consumption differs')
+    x.report['relogged_pet_observation']=deepcopy(s['world']['pets'].get('0:'+str(target['slot'])))
     x.report['relogin_differences']=differences(stable_assets(before['world']),stable_assets(s['world']));x.shot('relogged');x.snapshot('final_assets');x.close()
     require(len([q for q in x.report['requests']if q['path']=='/api/inventory/use-pet-stat'])==1,'More than one use')
     require(not x.report['errors'] and source_hashes(x.extra_sources)==x.source,'Browser error or source drift')
     x.report.update(status='observed_'+op['status']+'_requires_asset_review',source_hashes_stable=True);x.save()
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--execute',action='store_true');p.add_argument('--output',required=True);p.add_argument('--gateway-pid',required=True,type=int);a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--execute',action='store_true');p.add_argument('--normal-logout-first',action='store_true');p.add_argument('--output',required=True);p.add_argument('--gateway-pid',required=True,type=int);a=p.parse_args()
     require(a.execute and a.gateway_pid>0,'Explicit root-owned execution required');out=(ROOT/a.output).resolve();require(out.parent==ROOT/'var' and out.name.startswith('t747-pet-item-actual'),'Fresh output required');out.mkdir(exist_ok=False)
-    r=dict(status='running',actual_game_server=True,synthetic_events=False,gateway_pid_attested=a.gateway_pid,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),limits=['One3704/one current injured own active pet; no ambiguous retry.','All asset differences retained for review; no SQL or MP item sample.'])
+    r=dict(status='running',normal_logout_first=a.normal_logout_first,actual_game_server=True,synthetic_events=False,gateway_pid_attested=a.gateway_pid,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),limits=['One3704/one current injured own active pet; no ambiguous retry.','All asset differences retained for review; no SQL or MP item sample.'])
     raw=ROOT/'var/transition-packets.ndjson';offset=raw.stat().st_size if raw.exists()else 0
     from playwright.sync_api import sync_playwright
     with sync_playwright()as pw:
         browser=pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless=True);r['browser']=browser.version;x=OwnedSession(browser.new_page(viewport={'width':1440,'height':1100}),out,r,extra_sources=EXTRA)
-        try:run(x,raw)
+        try:run(x,raw,normal_logout_first=a.normal_logout_first)
         except Exception as e:
             r.update(status='failed',failure={'type':type(e).__name__,'message':str(e)[:200]if type(e)is AssertionError else ''})
             try:x.snapshot('failed_current')

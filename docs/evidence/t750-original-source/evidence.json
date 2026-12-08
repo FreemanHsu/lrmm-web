@@ -1,0 +1,5749 @@
+{
+  "source_sha256": {
+    "MixMaster.exe": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
+    "client-disassembly.txt": "baf6da4632682219be218b9c93bc0eec3509d4d57eb50c6ababb8c4647518f0e",
+    "data/script/skillinfo.sct": "ef4dcddfafb61ae594a2fdd6a4bf1a3230fa0c146be990d35b2bd3f9773d0899",
+    "data/script/Sound.sct": "8dbaf3f7081f85b7051ff9511085499ecad21474d97207b295b640f2798b4872",
+    "data/script/etcspl007.sct": "7a2d4f90b297984a337091d73b7a32e9af4f3e106ef67974766b053507ec1314",
+    "data/script/spl130.sct": "8fc50bbaa956f527b978217e280586235faa1d1744de7e40469bd14b0b1dedd6",
+    "data/script/spl131.sct": "5df4716ed1fb13c3e4b353769ce71b01351b4dc030c6a679fc1ba9cc4fc8fe0d",
+    "data/script/spl132.sct": "34aeaa23d54054e57af63d7d1c656af437f3d175d003571a8455dff7cf460ca1",
+    "data/script/spl133.sct": "93ce43943a3c25cfc8f241078dd71e539c2b86cf7499749e04ccb72ec2d26af0",
+    "data/script/spl134.sct": "1d30691cea8c160517fd29ddeb9df30529307e8b43e4b1d372e7f3260e40d9b2",
+    "data/script/spl135.sct": "10117e67138531c9ec18109aa800fc1d6c2e58200205dbb73455866614f05750",
+    "data/sprite/ef170.ina": "f9758e825e3f16c86cc1bcb887c1a1aff0947b13388ca5468947378795eb6654",
+    "data/sprite/ef170.an": "952a9dd6aab135e46f875457a3626f9cc517125f81d608c8eb7701cf14b90ddc",
+    "data/sprite/ef171.ina": "2eeb88fa3b419e22b7210be675288136e0fd19c879908325405ccb3d00d85ad2",
+    "data/sprite/ef171.an": "143dad9aa1f7168afd6c913fcb22a4e0527d900e38c3a9ff4d69639077f23614",
+    "data/effect/0092.wav": "1e708742211768dc9b736a8c2df5d33554655443cb529187fca6879436dc813c",
+    "data/effect/0093.wav": "c765c3a0166316afbd7fc0e725c257306462dd6688ed489251ead64b79fa77bd",
+    "data/script/monster.sct": "accda570e641c49c31c520dc2965e8d2e5bb0f60cb4b913b0aeee68085ea2820",
+    "data/sprite/mh270.ina": "6da29f269f4321b5a74b1e8aac4c3df247f72b6f450e4357ad164f72b8d898d0"
+  },
+  "scripts": {
+    "skillinfo": "4\t昏迷术\t6\t130\t131\t132\t133\t134\t135\t-1\t0\t0\t0\t1\t1\t0\t0\t0\t0\t1\t使对方陷入昏迷状态的技能",
+    "Sound": "81\t92\n82\t93",
+    "etcspl007": "7\t胶懦固胶\t308\t0\t0\t1\t1\t8\t15\t1\t0\t0\t0\t0\t0\r\n1\t0\t0\t0\t0\t0\r\n1\t0\t0\t0\t0\t0\r\n2\t0\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n1\t0\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n2\t0\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n1\t0\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n308\t0\t0\t0\t0\t0\r\n胶懦固胶\t胶懦固胶\r\n",
+    "spl130": "130\t胶畔\t150\t1\t1\t1\t1\t8\t15\t1\t0\t40\t30\t55\t6000\r\n1\t1\t0\t0\t0\t0\r\n1\t2\t0\t0\t0\t0\r\n2\t2\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n1\t1\t0\t0\t0\t0\r\n0\t1\t0\t0\t0\t0\r\n2\t2\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n1\t1\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n92\t93\t0\t0\t0\t0\r\n150\t151\t0\t0\t0\t0\r\n惑措甫 老沥矫埃 扁例矫虐绰 扁贱\t惑措甫 老沥矫埃 扁例矫虐绰 扁贱\r\n",
+    "spl131": "131\t胶畔\t150\t1\t1\t1\t1\t8\t15\t1\t0\t50\t55\t75\t6000\r\n1\t1\t0\t0\t0\t0\r\n1\t2\t0\t0\t0\t0\r\n2\t2\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n1\t1\t0\t0\t0\t0\r\n0\t1\t0\t0\t0\t0\r\n2\t2\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n1\t1\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n92\t93\t0\t0\t0\t0\r\n150\t151\t0\t0\t0\t0\r\n惑措甫 老沥矫埃 扁例矫虐绰 扁贱\t惑措甫 老沥矫埃 扁例矫虐绰 扁贱\r\n",
+    "spl132": "132\t胶畔\t160\t1\t1\t1\t1\t8\t15\t1\t0\t60\t75\t90\t5500\r\n1\t1\t0\t0\t0\t0\r\n1\t2\t0\t0\t0\t0\r\n2\t2\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n1\t1\t0\t0\t0\t0\r\n0\t1\t0\t0\t0\t0\r\n2\t2\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n1\t1\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n92\t93\t0\t0\t0\t0\r\n160\t161\t0\t0\t0\t0\r\n惑措甫 老沥矫埃 扁例矫虐绰 扁贱\t惑措甫 老沥矫埃 扁例矫虐绰 扁贱\r\n",
+    "spl133": "133\t胶畔\t160\t1\t1\t1\t1\t8\t15\t1\t0\t70\t90\t100\t6500\r\n1\t1\t0\t0\t0\t0\r\n1\t2\t0\t0\t0\t0\r\n2\t2\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n1\t1\t0\t0\t0\t0\r\n0\t1\t0\t0\t0\t0\r\n2\t2\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n1\t1\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n92\t93\t0\t0\t0\t0\r\n160\t161\t0\t0\t0\t0\r\n惑措甫 老沥矫埃 扁例矫虐绰 扁贱\t惑措甫 老沥矫埃 扁例矫虐绰 扁贱\r\n",
+    "spl134": "134\t胶畔\t170\t1\t1\t1\t1\t8\t15\t1\t0\t80\t100\t105\t6000\r\n1\t1\t0\t0\t0\t0\r\n1\t2\t0\t0\t0\t0\r\n2\t2\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n1\t1\t0\t0\t0\t0\r\n0\t1\t0\t0\t0\t0\r\n2\t2\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n1\t1\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n92\t93\t0\t0\t0\t0\r\n170\t171\t0\t0\t0\t0\r\n惑措甫 老沥矫埃 扁例矫虐绰 扁贱\t惑措甫 老沥矫埃 扁例矫虐绰 扁贱\r\n",
+    "spl135": "135\t胶畔\t170\t1\t1\t1\t1\t8\t15\t1\t0\t90\t105\t0\t6500\r\n1\t1\t0\t0\t0\t0\r\n1\t2\t0\t0\t0\t0\r\n2\t2\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n1\t1\t0\t0\t0\t0\r\n0\t1\t0\t0\t0\t0\r\n2\t2\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n1\t1\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n92\t93\t0\t0\t0\t0\r\n170\t171\t0\t0\t0\t0\r\n惑措甫 老沥矫埃 扁例矫虐绰 扁贱\t惑措甫 老沥矫埃 扁例矫虐绰 扁贱\r\n"
+  },
+  "effects": {
+    "ef170": {
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "banks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "strides": [
+        26,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        {
+          "id": 0,
+          "steps": [
+            {
+              "frame": 0,
+              "flags": 32
+            },
+            {
+              "frame": 1,
+              "flags": 32
+            },
+            {
+              "frame": 2,
+              "flags": 32
+            },
+            {
+              "frame": 3,
+              "flags": 32
+            },
+            {
+              "frame": 4,
+              "flags": 32
+            },
+            {
+              "frame": 5,
+              "flags": 32
+            },
+            {
+              "frame": 6,
+              "flags": 32
+            },
+            {
+              "frame": 7,
+              "flags": 32
+            },
+            {
+              "frame": 8,
+              "flags": 32
+            },
+            {
+              "frame": 9,
+              "flags": 32
+            },
+            {
+              "frame": 10,
+              "flags": 32
+            },
+            {
+              "frame": 11,
+              "flags": 32
+            },
+            {
+              "frame": 12,
+              "flags": 32
+            },
+            {
+              "frame": 13,
+              "flags": 32
+            },
+            {
+              "frame": 14,
+              "flags": 32
+            },
+            {
+              "frame": 15,
+              "flags": 32
+            },
+            {
+              "frame": 16,
+              "flags": 32
+            },
+            {
+              "frame": 17,
+              "flags": 32
+            },
+            {
+              "frame": 18,
+              "flags": 32
+            },
+            {
+              "frame": 19,
+              "flags": 32
+            },
+            {
+              "frame": 20,
+              "flags": 32
+            },
+            {
+              "frame": 21,
+              "flags": 32
+            },
+            {
+              "frame": 22,
+              "flags": 32
+            },
+            {
+              "frame": 23,
+              "flags": 32
+            },
+            {
+              "frame": 24,
+              "flags": 32
+            },
+            {
+              "frame": 25,
+              "flags": 32
+            }
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "x": -34,
+          "y": -171,
+          "width": 78,
+          "height": 62,
+          "records": 129,
+          "source_offset": 4,
+          "next_offset": 6783,
+          "payload_bytes": 6765,
+          "payload_sha256": "97c79066eed60cf034f7c6f6fcebc27ad16810996712a2319dfd4acf632fccbe",
+          "decoded_xy_keep_rgb555_sha256": "2fc65a64dd76fccad4c17b02f48038155f8d679837b75d797e7b7859a2aad519"
+        },
+        {
+          "index": 1,
+          "x": -34,
+          "y": -179,
+          "width": 78,
+          "height": 72,
+          "records": 150,
+          "source_offset": 6783,
+          "next_offset": 16453,
+          "payload_bytes": 9656,
+          "payload_sha256": "dd5c67b3a9b828a90af335a22e98a4f17fee5885a9c0533c2ac0900f4e1c0f51",
+          "decoded_xy_keep_rgb555_sha256": "760d65969bc72969ff73d1313094e439ed20dcd164ae82cf6aaa5c09ad055ca5"
+        },
+        {
+          "index": 2,
+          "x": -42,
+          "y": -186,
+          "width": 86,
+          "height": 83,
+          "records": 179,
+          "source_offset": 16453,
+          "next_offset": 27582,
+          "payload_bytes": 11115,
+          "payload_sha256": "c4942fd857ac560c550a3f6d8f45bba9e1b8e7d39cbfee9f857f11dc74d04d9a",
+          "decoded_xy_keep_rgb555_sha256": "761221b8230d8283dcf6da16328efc46473a57210a35ac2a24e32e2b478610bc"
+        },
+        {
+          "index": 3,
+          "x": -42,
+          "y": -220,
+          "width": 97,
+          "height": 126,
+          "records": 266,
+          "source_offset": 27582,
+          "next_offset": 42421,
+          "payload_bytes": 14825,
+          "payload_sha256": "0aa88d34ebb287914c0dcd28f151973c0726d01f014b997e84c8772f6334eff9",
+          "decoded_xy_keep_rgb555_sha256": "08bc4880f87834040af61fd47d318b51aeace9aee6f33ec9e8396d777dae458b"
+        },
+        {
+          "index": 4,
+          "x": -42,
+          "y": -208,
+          "width": 97,
+          "height": 126,
+          "records": 268,
+          "source_offset": 42421,
+          "next_offset": 57446,
+          "payload_bytes": 15011,
+          "payload_sha256": "8bef5acec39604f53729a31e9e518d479026d763cf5e15423444ceb65dc66364",
+          "decoded_xy_keep_rgb555_sha256": "62decdce30210499d37c85db4760501d430fde2a5fee4610273159b91eb7134d"
+        },
+        {
+          "index": 5,
+          "x": -42,
+          "y": -209,
+          "width": 97,
+          "height": 142,
+          "records": 303,
+          "source_offset": 57446,
+          "next_offset": 74312,
+          "payload_bytes": 16852,
+          "payload_sha256": "7f7bb65d856e4d80ffca303df1e7f5a86a5262d43614f48600c702d764b6a0ed",
+          "decoded_xy_keep_rgb555_sha256": "0b5e32a2e05f534d2b9daddcabb197e60194de7633f38b954ab5bd4312007d4f"
+        },
+        {
+          "index": 6,
+          "x": -43,
+          "y": -230,
+          "width": 98,
+          "height": 182,
+          "records": 419,
+          "source_offset": 74312,
+          "next_offset": 98107,
+          "payload_bytes": 23781,
+          "payload_sha256": "35b44813901de9aa87d8232c2f96fcbf7586657d30dae06b210fdf79082643a3",
+          "decoded_xy_keep_rgb555_sha256": "c041a1b094d1ab8dce7db22170801c6a1b70bfac5dcee6dcdc3245f541dd7b73"
+        },
+        {
+          "index": 7,
+          "x": -43,
+          "y": -208,
+          "width": 98,
+          "height": 181,
+          "records": 417,
+          "source_offset": 98107,
+          "next_offset": 121918,
+          "payload_bytes": 23797,
+          "payload_sha256": "df29f4437bc12745d104ae714717e01ab7e25898ca29abcbf27ca49a2cffd15c",
+          "decoded_xy_keep_rgb555_sha256": "9951e86e72027796fa8c79921038b5eae0a950e1260e7afdbdfef82fc34381cb"
+        },
+        {
+          "index": 8,
+          "x": -43,
+          "y": -182,
+          "width": 98,
+          "height": 183,
+          "records": 423,
+          "source_offset": 121918,
+          "next_offset": 145874,
+          "payload_bytes": 23942,
+          "payload_sha256": "7390af62811c389e5b2e42ffeccd373b74385116eccfbf293b8ca6893cee7c07",
+          "decoded_xy_keep_rgb555_sha256": "176344d85441a6b8dc124e34dcb3462123011f98e9cb7214d75edf0f5056148f"
+        },
+        {
+          "index": 9,
+          "x": -43,
+          "y": -154,
+          "width": 98,
+          "height": 172,
+          "records": 415,
+          "source_offset": 145874,
+          "next_offset": 169814,
+          "payload_bytes": 23926,
+          "payload_sha256": "45f8be9def00b9f86234cedb4bad09d0c2b33e76b8734aa4d1ebb6df0fcee5d7",
+          "decoded_xy_keep_rgb555_sha256": "18ba3205a831f6dc031ee5292573b29c5ccfbc7b264152847703d7d755bf8b82"
+        },
+        {
+          "index": 10,
+          "x": -58,
+          "y": -209,
+          "width": 113,
+          "height": 240,
+          "records": 531,
+          "source_offset": 169814,
+          "next_offset": 203328,
+          "payload_bytes": 33500,
+          "payload_sha256": "5590f2a2661c5ba14408ea3f87af37ccdb1a63129137c4b68185f9379d428346",
+          "decoded_xy_keep_rgb555_sha256": "4d2a5964122766af975974413cf66a0d99a35faac2cd311b5f9bc7b5acfd903e"
+        },
+        {
+          "index": 11,
+          "x": -71,
+          "y": -173,
+          "width": 137,
+          "height": 209,
+          "records": 462,
+          "source_offset": 203328,
+          "next_offset": 238499,
+          "payload_bytes": 35157,
+          "payload_sha256": "567731ff267642054947efac8e85e7bb520297b569fd38995397831751a35893",
+          "decoded_xy_keep_rgb555_sha256": "da13338c4585d4cffce2b4811d133060db67b4d102494d69b6a40365943d0b54"
+        },
+        {
+          "index": 12,
+          "x": -53,
+          "y": -192,
+          "width": 137,
+          "height": 223,
+          "records": 450,
+          "source_offset": 238499,
+          "next_offset": 272168,
+          "payload_bytes": 33655,
+          "payload_sha256": "c09d1496da62a315920467228179b1d00f4df1629dc30940013039d321a16d24",
+          "decoded_xy_keep_rgb555_sha256": "375d401da20170c506b35d3b7a3010e5f5ebc31379865b5bc3d528b7abd7e972"
+        },
+        {
+          "index": 13,
+          "x": -63,
+          "y": -158,
+          "width": 127,
+          "height": 193,
+          "records": 371,
+          "source_offset": 272168,
+          "next_offset": 311315,
+          "payload_bytes": 39133,
+          "payload_sha256": "5748ebbe86e83467b25da283256b8aa6b309c45bff928da1797ee0c121074244",
+          "decoded_xy_keep_rgb555_sha256": "9bc1397483bb8edbf528646c333ffd7b753e17a2b8344a14aa0e742a13c08eba"
+        },
+        {
+          "index": 14,
+          "x": -78,
+          "y": -122,
+          "width": 170,
+          "height": 163,
+          "records": 386,
+          "source_offset": 311315,
+          "next_offset": 371873,
+          "payload_bytes": 60544,
+          "payload_sha256": "51c4f1b1fc09868b67b3daaf2b005439419707f9407aaf8946aee173d7d688cb",
+          "decoded_xy_keep_rgb555_sha256": "d1a48fff62693134cf30d101f439fd274b3755ec9468b5cbae8311caecd216d4"
+        },
+        {
+          "index": 15,
+          "x": -89,
+          "y": -135,
+          "width": 200,
+          "height": 151,
+          "records": 497,
+          "source_offset": 371873,
+          "next_offset": 421928,
+          "payload_bytes": 50041,
+          "payload_sha256": "2a90e59edcc6719cb7fb4383bc1bf4cbc9157fa1d53f8176bac00fe47b5b6b6c",
+          "decoded_xy_keep_rgb555_sha256": "bba7a07c1ca91d7d83834d1712a0c08888766b329dbc5578b95070b3c2f8b8df"
+        },
+        {
+          "index": 16,
+          "x": -98,
+          "y": -123,
+          "width": 216,
+          "height": 139,
+          "records": 455,
+          "source_offset": 421928,
+          "next_offset": 470201,
+          "payload_bytes": 48259,
+          "payload_sha256": "f7ca109d37ca8e34b54beb0697228c6e2c14c917e57e8e400e311d483820b86a",
+          "decoded_xy_keep_rgb555_sha256": "e0734ef410ae70a0cf5b87eef51be744feec001ba3ba5d6cacd817a537e5169f"
+        },
+        {
+          "index": 17,
+          "x": -106,
+          "y": -107,
+          "width": 230,
+          "height": 123,
+          "records": 424,
+          "source_offset": 470201,
+          "next_offset": 517425,
+          "payload_bytes": 47210,
+          "payload_sha256": "53e696d48a803c1fe976322f2bb65f617d52e137c755107c32f5f754ad48116e",
+          "decoded_xy_keep_rgb555_sha256": "bb118f43d2a369cddf168327beb5c28bbdee7c80a29ef702808bf8435f592943"
+        },
+        {
+          "index": 18,
+          "x": -56,
+          "y": -73,
+          "width": 114,
+          "height": 89,
+          "records": 209,
+          "source_offset": 517425,
+          "next_offset": 538553,
+          "payload_bytes": 21114,
+          "payload_sha256": "1adc4502b6426da767015f81c97cea8b086bd6708a99ea7fc1d22a10c065bcae",
+          "decoded_xy_keep_rgb555_sha256": "33a69d568edc1b47692906406425b40380b605a0596d60e19d8d5764127efd81"
+        },
+        {
+          "index": 19,
+          "x": -56,
+          "y": -68,
+          "width": 116,
+          "height": 84,
+          "records": 195,
+          "source_offset": 538553,
+          "next_offset": 559455,
+          "payload_bytes": 20888,
+          "payload_sha256": "1a960cab3b1ab092746de6c6c1da8ab384112efbcc9eb36b234fa05f2e7e893a",
+          "decoded_xy_keep_rgb555_sha256": "2c062f97be491c9c5d66168a4ca17cb72871f609a0de6fb44181dc89b784dc6a"
+        },
+        {
+          "index": 20,
+          "x": -56,
+          "y": -66,
+          "width": 116,
+          "height": 82,
+          "records": 184,
+          "source_offset": 559455,
+          "next_offset": 580212,
+          "payload_bytes": 20743,
+          "payload_sha256": "ff1caa2f2850bc813ae356ba91108e4985d47c4d29fa6897c50353d9738d86fa",
+          "decoded_xy_keep_rgb555_sha256": "0307b800e5f56ca0863e2d4c1904646d3c37973db4a3adff41af0835c6e12d93"
+        },
+        {
+          "index": 21,
+          "x": -56,
+          "y": -66,
+          "width": 116,
+          "height": 82,
+          "records": 185,
+          "source_offset": 580212,
+          "next_offset": 600978,
+          "payload_bytes": 20752,
+          "payload_sha256": "a3487bd978e55920ad715016145f1f7806ace3f055b44162336792e1cf388e61",
+          "decoded_xy_keep_rgb555_sha256": "c7c2928864c5994d6a3b72c38f938451d8397e52b5961414e52756acb997df59"
+        },
+        {
+          "index": 22,
+          "x": -56,
+          "y": -66,
+          "width": 116,
+          "height": 82,
+          "records": 185,
+          "source_offset": 600978,
+          "next_offset": 621744,
+          "payload_bytes": 20752,
+          "payload_sha256": "a3487bd978e55920ad715016145f1f7806ace3f055b44162336792e1cf388e61",
+          "decoded_xy_keep_rgb555_sha256": "c7c2928864c5994d6a3b72c38f938451d8397e52b5961414e52756acb997df59"
+        },
+        {
+          "index": 23,
+          "x": -56,
+          "y": -66,
+          "width": 116,
+          "height": 82,
+          "records": 185,
+          "source_offset": 621744,
+          "next_offset": 642510,
+          "payload_bytes": 20752,
+          "payload_sha256": "a3487bd978e55920ad715016145f1f7806ace3f055b44162336792e1cf388e61",
+          "decoded_xy_keep_rgb555_sha256": "c7c2928864c5994d6a3b72c38f938451d8397e52b5961414e52756acb997df59"
+        },
+        {
+          "index": 24,
+          "x": -56,
+          "y": -66,
+          "width": 116,
+          "height": 82,
+          "records": 185,
+          "source_offset": 642510,
+          "next_offset": 663276,
+          "payload_bytes": 20752,
+          "payload_sha256": "a3487bd978e55920ad715016145f1f7806ace3f055b44162336792e1cf388e61",
+          "decoded_xy_keep_rgb555_sha256": "c7c2928864c5994d6a3b72c38f938451d8397e52b5961414e52756acb997df59"
+        },
+        {
+          "index": 25,
+          "x": -56,
+          "y": -66,
+          "width": 116,
+          "height": 82,
+          "records": 185,
+          "source_offset": 663276,
+          "next_offset": 684042,
+          "payload_bytes": 20752,
+          "payload_sha256": "a3487bd978e55920ad715016145f1f7806ace3f055b44162336792e1cf388e61",
+          "decoded_xy_keep_rgb555_sha256": "c7c2928864c5994d6a3b72c38f938451d8397e52b5961414e52756acb997df59"
+        }
+      ],
+      "pixels": 209468,
+      "keep_counts": {
+        "0": 11676,
+        "1": 426,
+        "2": 666,
+        "3": 1060,
+        "4": 1627,
+        "5": 2771,
+        "6": 137951,
+        "7": 763,
+        "8": 1618,
+        "9": 588,
+        "10": 585,
+        "11": 819,
+        "12": 1425,
+        "13": 746,
+        "14": 618,
+        "15": 967,
+        "16": 965,
+        "17": 693,
+        "18": 979,
+        "19": 1009,
+        "20": 1227,
+        "21": 986,
+        "22": 1273,
+        "23": 1595,
+        "24": 2148,
+        "25": 2428,
+        "26": 2804,
+        "27": 3823,
+        "28": 5368,
+        "29": 7459,
+        "30": 12405
+      },
+      "overflow_pixels_on_white": 12350
+    },
+    "ef171": {
+      "directions": 1,
+      "enabled": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "banks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "strides": [
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        {
+          "id": 1,
+          "steps": [
+            {
+              "frame": 0,
+              "flags": 0
+            },
+            {
+              "frame": 0,
+              "flags": 0
+            },
+            {
+              "frame": 0,
+              "flags": 0
+            },
+            {
+              "frame": 0,
+              "flags": 0
+            },
+            {
+              "frame": 0,
+              "flags": 0
+            },
+            {
+              "frame": 0,
+              "flags": 0
+            },
+            {
+              "frame": 0,
+              "flags": 0
+            },
+            {
+              "frame": 0,
+              "flags": 0
+            },
+            {
+              "frame": 0,
+              "flags": 0
+            },
+            {
+              "frame": 0,
+              "flags": 0
+            },
+            {
+              "frame": 0,
+              "flags": 0
+            },
+            {
+              "frame": 0,
+              "flags": 0
+            },
+            {
+              "frame": 0,
+              "flags": 0
+            },
+            {
+              "frame": 0,
+              "flags": 0
+            },
+            {
+              "frame": 0,
+              "flags": 0
+            },
+            {
+              "frame": 0,
+              "flags": 32
+            },
+            {
+              "frame": 0,
+              "flags": 32
+            },
+            {
+              "frame": 1,
+              "flags": 32
+            },
+            {
+              "frame": 1,
+              "flags": 32
+            },
+            {
+              "frame": 2,
+              "flags": 32
+            },
+            {
+              "frame": 2,
+              "flags": 32
+            },
+            {
+              "frame": 3,
+              "flags": 32
+            },
+            {
+              "frame": 3,
+              "flags": 32
+            },
+            {
+              "frame": 4,
+              "flags": 32
+            },
+            {
+              "frame": 4,
+              "flags": 32
+            },
+            {
+              "frame": 5,
+              "flags": 32
+            },
+            {
+              "frame": 5,
+              "flags": 32
+            },
+            {
+              "frame": 6,
+              "flags": 32
+            },
+            {
+              "frame": 6,
+              "flags": 32
+            },
+            {
+              "frame": 7,
+              "flags": 32
+            },
+            {
+              "frame": 7,
+              "flags": 32
+            },
+            {
+              "frame": 0,
+              "flags": 32
+            },
+            {
+              "frame": 0,
+              "flags": 32
+            },
+            {
+              "frame": 1,
+              "flags": 32
+            },
+            {
+              "frame": 1,
+              "flags": 32
+            },
+            {
+              "frame": 2,
+              "flags": 32
+            },
+            {
+              "frame": 2,
+              "flags": 32
+            },
+            {
+              "frame": 3,
+              "flags": 32
+            },
+            {
+              "frame": 3,
+              "flags": 32
+            },
+            {
+              "frame": 4,
+              "flags": 32
+            },
+            {
+              "frame": 4,
+              "flags": 32
+            },
+            {
+              "frame": 5,
+              "flags": 32
+            },
+            {
+              "frame": 5,
+              "flags": 32
+            },
+            {
+              "frame": 6,
+              "flags": 32
+            },
+            {
+              "frame": 6,
+              "flags": 32
+            },
+            {
+              "frame": 7,
+              "flags": 32
+            },
+            {
+              "frame": 7,
+              "flags": 32
+            },
+            {
+              "frame": 0,
+              "flags": 32
+            },
+            {
+              "frame": 0,
+              "flags": 32
+            },
+            {
+              "frame": 1,
+              "flags": 32
+            },
+            {
+              "frame": 1,
+              "flags": 32
+            },
+            {
+              "frame": 2,
+              "flags": 32
+            },
+            {
+              "frame": 2,
+              "flags": 32
+            },
+            {
+              "frame": 3,
+              "flags": 32
+            },
+            {
+              "frame": 3,
+              "flags": 32
+            },
+            {
+              "frame": 4,
+              "flags": 32
+            },
+            {
+              "frame": 4,
+              "flags": 32
+            },
+            {
+              "frame": 5,
+              "flags": 32
+            },
+            {
+              "frame": 5,
+              "flags": 32
+            },
+            {
+              "frame": 6,
+              "flags": 32
+            },
+            {
+              "frame": 6,
+              "flags": 32
+            },
+            {
+              "frame": 7,
+              "flags": 32
+            },
+            {
+              "frame": 7,
+              "flags": 32
+            },
+            {
+              "frame": 0,
+              "flags": 32
+            },
+            {
+              "frame": 0,
+              "flags": 32
+            },
+            {
+              "frame": 1,
+              "flags": 32
+            },
+            {
+              "frame": 1,
+              "flags": 32
+            },
+            {
+              "frame": 2,
+              "flags": 32
+            },
+            {
+              "frame": 2,
+              "flags": 32
+            },
+            {
+              "frame": 3,
+              "flags": 32
+            },
+            {
+              "frame": 3,
+              "flags": 32
+            },
+            {
+              "frame": 4,
+              "flags": 32
+            },
+            {
+              "frame": 4,
+              "flags": 32
+            },
+            {
+              "frame": 5,
+              "flags": 32
+            },
+            {
+              "frame": 5,
+              "flags": 32
+            },
+            {
+              "frame": 6,
+              "flags": 32
+            },
+            {
+              "frame": 6,
+              "flags": 32
+            },
+            {
+              "frame": 7,
+              "flags": 32
+            },
+            {
+              "frame": 7,
+              "flags": 32
+            }
+          ]
+        }
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "x": -30,
+          "y": -127,
+          "width": 59,
+          "height": 39,
+          "records": 78,
+          "source_offset": 4,
+          "next_offset": 5861,
+          "payload_bytes": 5843,
+          "payload_sha256": "17c9c53479f05319a840f74d99d29ab4f3da1cef2f2c03098c0339e4c11ab4fb",
+          "decoded_xy_keep_rgb555_sha256": "68328fc8e205fb4e1137c01b22c02d7777c7a86f0d3bfda4aa123b8e5f643031"
+        },
+        {
+          "index": 1,
+          "x": -29,
+          "y": -126,
+          "width": 58,
+          "height": 38,
+          "records": 76,
+          "source_offset": 5861,
+          "next_offset": 11710,
+          "payload_bytes": 5835,
+          "payload_sha256": "f17bec610c9072a868022bf50f97136548a6aaa68d84baa55aa9023e6e0de3d2",
+          "decoded_xy_keep_rgb555_sha256": "cfe5e61b0500e0ead5e675ec4e6e316485bbbca9b5aaff4626c172cb45968b93"
+        },
+        {
+          "index": 2,
+          "x": -28,
+          "y": -125,
+          "width": 59,
+          "height": 37,
+          "records": 74,
+          "source_offset": 11710,
+          "next_offset": 17521,
+          "payload_bytes": 5797,
+          "payload_sha256": "b2256d28c66b6aa5cd3d37de340ee8dbf069b1f5becf585b8f70534abfb260bf",
+          "decoded_xy_keep_rgb555_sha256": "ea3082edcde046d936020bde3292c3a6c69bb513689114b153e375eff28faef4"
+        },
+        {
+          "index": 3,
+          "x": -27,
+          "y": -126,
+          "width": 59,
+          "height": 38,
+          "records": 76,
+          "source_offset": 17521,
+          "next_offset": 23379,
+          "payload_bytes": 5844,
+          "payload_sha256": "c43e9c3f66ce78d253b3613723927269c048f103b3de58dfa965515295a639fb",
+          "decoded_xy_keep_rgb555_sha256": "aba9cc4a7f724b3e1ca3ee71b22ec37c8e8fd94b50efddbeb54e6f12ec17a2d6"
+        },
+        {
+          "index": 4,
+          "x": -26,
+          "y": -127,
+          "width": 58,
+          "height": 39,
+          "records": 78,
+          "source_offset": 23379,
+          "next_offset": 29233,
+          "payload_bytes": 5840,
+          "payload_sha256": "80f912ae740972a02f9b298dfde914e2e08ed20014edbee056154ccd60effd51",
+          "decoded_xy_keep_rgb555_sha256": "fd3aa8fdf31185c505716ea52324719293d62c777400f5c8d73cc9475433206b"
+        },
+        {
+          "index": 5,
+          "x": -27,
+          "y": -128,
+          "width": 59,
+          "height": 39,
+          "records": 78,
+          "source_offset": 29233,
+          "next_offset": 35108,
+          "payload_bytes": 5861,
+          "payload_sha256": "26961aa991f28fe7bfbfff872396e02840d144e10427414188a047319e0d66d1",
+          "decoded_xy_keep_rgb555_sha256": "44b5d5c607688ecb0f70b0bc4176a8a52be5dc6b541d80aae1e8f18d7bb8f0e0"
+        },
+        {
+          "index": 6,
+          "x": -28,
+          "y": -128,
+          "width": 59,
+          "height": 38,
+          "records": 76,
+          "source_offset": 35108,
+          "next_offset": 40969,
+          "payload_bytes": 5847,
+          "payload_sha256": "8402d84ec8a74981669b03a2f8edb9265378c1d3a378fcad0775b3d2b54b560c",
+          "decoded_xy_keep_rgb555_sha256": "9e7c5de121d91200c1a84b191a1cf6b58d27a3dfe621179304e1fd11ebde0916"
+        },
+        {
+          "index": 7,
+          "x": -30,
+          "y": -128,
+          "width": 59,
+          "height": 39,
+          "records": 78,
+          "source_offset": 40969,
+          "next_offset": 46877,
+          "payload_bytes": 5894,
+          "payload_sha256": "3c0ccc7be9dacf61208e1b8600a68a0e1b65bbfba1ed02ab2f0489e752a65c9d",
+          "decoded_xy_keep_rgb555_sha256": "1a1b2d862eb112a3393274d743fcbf36e442588f2cd18ed67afe81e7819dc350"
+        }
+      ],
+      "pixels": 14149,
+      "keep_counts": {
+        "0": 504,
+        "1": 108,
+        "2": 138,
+        "3": 126,
+        "4": 119,
+        "5": 111,
+        "6": 113,
+        "7": 138,
+        "8": 147,
+        "9": 168,
+        "10": 209,
+        "11": 182,
+        "12": 241,
+        "13": 263,
+        "14": 270,
+        "15": 311,
+        "16": 293,
+        "17": 355,
+        "18": 417,
+        "19": 458,
+        "20": 500,
+        "21": 598,
+        "22": 737,
+        "23": 688,
+        "24": 623,
+        "25": 616,
+        "26": 679,
+        "27": 787,
+        "28": 966,
+        "29": 1256,
+        "30": 2028
+      },
+      "overflow_pixels_on_white": 2028
+    }
+  },
+  "sounds": {
+    "92": {
+      "channels": 2,
+      "sample_rate": 22050,
+      "frames": 15126,
+      "sample_width": 2
+    },
+    "93": {
+      "channels": 2,
+      "sample_rate": 22050,
+      "frames": 19784,
+      "sample_width": 2
+    }
+  },
+  "anchors": [
+    {
+      "label": "result1/result14 select slot1 active and extra resist effect",
+      "va": "0x41aeaa",
+      "end_exclusive": "0x41af1f",
+      "sha256": "0de85165b8c348da3066b5e1b9df6c51b8213221e7b8df9c107b5c29c3c1ef1a",
+      "hex": "807c24480e8b8314779800751183f801752bc7831477980000000000eb1f85c0751bc7831477980001000000eb0f6a016a006a0156578bcde829ca01008bcd6a016a006a015657e81aca01008a5c244880fb0e75126a026a006a015657b950589800e8ffc901008b176a038bcfff522880fb017573"
+    },
+    {
+      "label": "etcspl type2 table initialization",
+      "va": "0x424ae9",
+      "end_exclusive": "0x424b09",
+      "sha256": "012afcd8de2980420ead41f0d01f59e0faea6ced89fcfb7a634fa0ac3e10f76a",
+      "hex": "33ffbe084798006a02578bcee80620010081c6780200004781feb85f98007ce7"
+    },
+    {
+      "label": "etcspl filename type switch",
+      "va": "0x436c40",
+      "end_exclusive": "0x436c88",
+      "sha256": "5d5713b5838c15bfa84647aad5d585b70c0a20d02b6b111e1c94d007300ad306",
+      "hex": "0fb6c24883f803894424180f87bb0b0000ff24854c7843000fb7c7508d4c247c68a8c7510051e899060c0083c40ceb420fb7d7528d44247c6888c7510050e881060c0083c40ceb2a"
+    },
+    {
+      "label": "type switch table",
+      "va": "0x43784c",
+      "end_exclusive": "0x43785c",
+      "sha256": "e4c9769305f5299bfe0bf7121751c7df277365138ea96b2a4a6752da19888358",
+      "hex": "586c4300706c4300886c4300a06c4300"
+    },
+    {
+      "label": "etcspl filename",
+      "va": "0x51c788",
+      "end_exclusive": "0x51c7a8",
+      "sha256": "ee78bdd13286a123d9f7f4e4199117d6c738e4906da2207d02eaf4e55801063a",
+      "hex": "2e5c446174615c5363726970745c65746373706c253033642e73637400000000"
+    },
+    {
+      "label": "completion mark and branch",
+      "va": "0x435ee0",
+      "end_exclusive": "0x435f00",
+      "sha256": "bceb68301ed821734fdf9e2eb1e85bf63665b6a67b9e4491d6cba0e82898635d",
+      "hex": "0fb681180100004883f803c681e0000000010f875502000056ff248550614300"
+    },
+    {
+      "label": "completion type1 branch",
+      "va": "0x435f4e",
+      "end_exclusive": "0x435fa9",
+      "sha256": "a1ee2fb45d8331df921ff30886305df761c4bb6d408d5c3b458ee4dc234b4bbb",
+      "hex": "0fb781200100008bb1e800000069c0780200000fb7d26bd2348b9402187798003bd60f84d60100008b91380100006a01528b9134010000528b9130010000528b912c0100000fb6892401000052518d88a8769800e8f91e00005ec3"
+    },
+    {
+      "label": "completion branch table",
+      "va": "0x436150",
+      "end_exclusive": "0x436160",
+      "sha256": "076b092eb83b18ffae3801b0440319a76dabbe9581d0058408170ce01eba2966",
+      "hex": "005f4300a95f430052604300fb604300"
+    },
+    {
+      "label": "resolved objects then trigger+1",
+      "va": "0x437ff3",
+      "end_exclusive": "0x43801e",
+      "sha256": "bc413f0ae93d27692fd2da683ea15d9072025dd42027fda634a04027b5f3b174",
+      "hex": "0fb65424188b4c242c6bd2348b7424105133c98a4c323cfec16a005150538bcee8f8f8ffff5f5e5d5b59c2"
+    },
+    {
+      "label": "active and exact trigger gate",
+      "va": "0x437990",
+      "end_exclusive": "0x4379ab",
+      "sha256": "92b70a728c7ed1bee6f953fc15cf19d37268cfc088bd4045331ce300d267ac83",
+      "hex": "8b47ec33f63bc60f84570100000fb64424383947f00f8549010000"
+    },
+    {
+      "label": "attached sound and owner list",
+      "va": "0x437a60",
+      "end_exclusive": "0x437ae8",
+      "sha256": "79383ae2528f7f95188e52220deba3110012fdb0bd8b33cebd8c5980bc00f831",
+      "hex": "8b47f483f801750b8b43348b4b30505153eb0e83f80275708b53348b43305250558bcee8a8e8ffff8b471885c0740950e84b9efeff83c404837ff40175218a43483c0374123c02740e3c017512568bcbe8ab2cfeffeb08568bcbe83100feff837ff402752f8a45483c0374123c02740e3c017520568bcde8842cfeffeb16568bcde80a00feffeb0c"
+    },
+    {
+      "label": "timer completion",
+      "va": "0x436180",
+      "end_exclusive": "0x4361dd",
+      "sha256": "11452e9d353d6d24c1a58e7aa9ca13e39c805e9ac45469e262cccc34a9b2171c",
+      "hex": "53568bf133db66399e260100000f84f50000008b860001000066ff46423bc3753c668b4642663b46440f8cd90000000fbf46408b4e2466ff463e8b0950e80e3e02000fbf563e483bd07c0b8bce66895e3ee80afdffff66895e425e5bc3"
+    },
+    {
+      "label": "owner cleanup/update",
+      "va": "0x4177c0",
+      "end_exclusive": "0x417821",
+      "sha256": "4ccef28cfdcedcf05f67b058ee00844ef152ca1ffbe6e76ddc9450923e503f20",
+      "hex": "8b48088b91f400000085d2742283fa01741d83fa0274188a91e000000084d2742f8d442404508bcee833fcffffeb218a81e000000084c0740e8d4c2404518bcee81bfcffffeb098b11ff52088b4424048b003b86000100008944240475a25e59c3"
+    },
+    {
+      "label": "owner destructor",
+      "va": "0x4176be",
+      "end_exclusive": "0x4176d8",
+      "sha256": "89605ca227fcac24bf12f282855bd4b0f22bdde45d94a59c36eb88dbf02035c4",
+      "hex": "c70688ba5100c744241402000000e8cffcffff8bcee8c8fdffff"
+    },
+    {
+      "label": "effect destructor",
+      "va": "0x435c10",
+      "end_exclusive": "0x435c65",
+      "sha256": "0f9466720bb2ca0a2811add97f6af79698bd6332965fb80fda876ad3442edd25",
+      "hex": "6aff684877510064a100000000506489250000000051568bf189742404c70600c751008d8e08010000c744241000000000e82abd01008bcec7442410ffffffffe85ba701008b4c24085e64890d0000000083c410c3"
+    },
+    {
+      "label": "owner effect deletion",
+      "va": "0x417420",
+      "end_exclusive": "0x417495",
+      "sha256": "a920e523af4c1927fbce45bc0d38dcc55180968e59aeefd635fe4175728d67b1",
+      "hex": "5355568b7424108b06578b780883bff4000000038bd9750957e8320c010083c40483bff400000004750957e8700c010083c4048b063b83000100008b2874258b48048b1089118b088b500450895104e819040e008b830401000083c40448898304010000892e8b076a018bcfff105f8bc65e5d5bc2"
+    },
+    {
+      "label": "pass1 draw",
+      "va": "0x4175b0",
+      "end_exclusive": "0x4175f0",
+      "sha256": "c854b608df9f8db1b1e4da7547184d76fa6d5d7cbd5a1120f223b9a05930862a",
+      "hex": "578bf98b870401000085c074318b8700010000568b303bf07423538b5c2410908b4e0883b9f4000000017f068b0153ff50148b363bb70001000075e45b5e5fc2"
+    },
+    {
+      "label": "monster45 skill flag only",
+      "va": "0x40d4f3",
+      "end_exclusive": "0x40d54f",
+      "sha256": "5c3b1d12b4d24b98579a6b0d94cfedb3d31ce8e6fd66d24dbe2c34a2b0a54a15",
+      "hex": "80fb04884424120f85e70000008d442414508d4c241c51b978c19e01e8acfcffff8b003b057cc19e010f84720100008b78108a44241284c076220fb6e88bcee8894104008bce8ad8e8804104004d0fb6d3c6443a5e0075e58b6c2414"
+    },
+    {
+      "label": "global sound entry",
+      "va": "0x4218e0",
+      "end_exclusive": "0x421901",
+      "sha256": "c4f19f199ec51f255e5de6b998a3e4c17fc328ae10aa1a0e4d596fea7577fd98",
+      "hex": "a0e6d3520084c074178b4c240433c0a0e7d352005051b9f8c79e01e860260300c3"
+    },
+    {
+      "label": "mixer track selection/start",
+      "va": "0x453f60",
+      "end_exclusive": "0x45403b",
+      "sha256": "cfa102ab33845523ce7527f9cc9146084b96e245fcbcc6d2fc12f4950a905246",
+      "hex": "538b5c2408568bf10fb786380400003bc30f8ec40000008a461484c00f84b90000008b460c85c00f84ae0000008b4e18833c99000f84a100000085db0f84990000005733ff6639be3a0400007622558b2df0b351008b561c8b04ba50ffd583f802740c0fb78e3a040000473bf97ce65d0fb7963a0400003bfa745f8b461c8b0cb851ff15f4b351008b549e206a0052ff15f8b351008b549e20508b46188b0c988b461c83c104518b0cb85251ff15fcb351008a4424143c827602b0820fb6d08b461c8b0cb85251ff15c0b351008b561c8b04ba50ff1504b451005f"
+    }
+  ],
+  "actual_target_pose": {
+    "row": "373\t超级库玛\t270\t263\t6\t107\t8\t273000\t810\t0\t2\t0\t5034",
+    "ina": "mh270.ina",
+    "directions": 8,
+    "banks": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      5
+    ],
+    "enabled": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "action": {
+      "id": 2,
+      "offset": 8624,
+      "direction_offsets": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "steps": [
+        {
+          "offset": 8664,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 14,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 8794,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 14,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 8924,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 14,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 9054,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 14,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 9184,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 15,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 9314,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 15,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 9444,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 15,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 9574,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 15,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 9704,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 16,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 9834,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 16,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 9964,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 16,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 10094,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 16,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 10224,
+          "events": [
+            21,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 16,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 10354,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 17,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 10484,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 17,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 10614,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 17,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 10744,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 17,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 10874,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 18,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 11004,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 18,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 11134,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 18,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 11264,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 18,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 11394,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 19,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 11524,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 19,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 11654,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 19,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        },
+        {
+          "offset": 11784,
+          "events": [
+            -1,
+            -1,
+            -1,
+            -1,
+            -1
+          ],
+          "layers": [
+            {
+              "layer": 0,
+              "order": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 1,
+              "order": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 2,
+              "order": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 3,
+              "order": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 4,
+              "order": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 5,
+              "order": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 6,
+              "order": [
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6,
+                6
+              ],
+              "frame": -1,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 0
+            },
+            {
+              "layer": 7,
+              "order": [
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7,
+                7
+              ],
+              "frame": 19,
+              "rotation": 0,
+              "raw_aux": [
+                0,
+                0,
+                0
+              ],
+              "flags": 32
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

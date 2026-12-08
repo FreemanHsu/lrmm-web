@@ -1,0 +1,9 @@
+0043784c pop eax
+0043784d insb byte ptr es:[edi], dx
+0043784e inc ebx
+0043784f add byte ptr [eax + 0x6c], dh
+00437852 inc ebx
+00437853 add byte ptr [eax - 0x5fffbc94], cl
+00437859 insb byte ptr es:[edi], dx
+0043785a inc ebx
+0043785b add byte ptr [ebx + 0x75], bl

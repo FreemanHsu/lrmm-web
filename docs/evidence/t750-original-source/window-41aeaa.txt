@@ -1,0 +1,41 @@
+0041aeaa cmp byte ptr [esp + 0x48], 0xe
+0041aeaf mov eax, dword ptr [ebx + 0x987714]
+0041aeb5 jne 0x41aec8
+0041aeb7 cmp eax, 1
+0041aeba jne 0x41aee7
+0041aebc mov dword ptr [ebx + 0x987714], 0
+0041aec6 jmp 0x41aee7
+0041aec8 test eax, eax
+0041aeca jne 0x41aee7
+0041aecc mov dword ptr [ebx + 0x987714], 1
+0041aed6 jmp 0x41aee7
+0041aed8 push 1
+0041aeda push 0
+0041aedc push 1
+0041aede push esi
+0041aedf push edi
+0041aee0 mov ecx, ebp
+0041aee2 call 0x437910
+0041aee7 mov ecx, ebp
+0041aee9 push 1
+0041aeeb push 0
+0041aeed push 1
+0041aeef push esi
+0041aef0 push edi
+0041aef1 call 0x437910
+0041aef6 mov bl, byte ptr [esp + 0x48]
+0041aefa cmp bl, 0xe
+0041aefd jne 0x41af11
+0041aeff push 2
+0041af01 push 0
+0041af03 push 1
+0041af05 push esi
+0041af06 push edi
+0041af07 mov ecx, 0x985850
+0041af0c call 0x437910
+0041af11 mov edx, dword ptr [edi]
+0041af13 push 3
+0041af15 mov ecx, edi
+0041af17 call dword ptr [edx + 0x28]
+0041af1a cmp bl, 1
+0041af1d jne 0x41af92
