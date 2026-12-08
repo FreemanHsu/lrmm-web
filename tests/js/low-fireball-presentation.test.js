@@ -124,11 +124,11 @@ async function test(name,run){await run();groups++;console.log('PASS '+name)}
    if(level===3){assert(s.p.casterPose());while(s.p.current&&s.p.current.tick<30)s.advance();assert.equal(s.p.casterPose(),null);assert.equal(s.p.current,null)}
   }
  });
- await test('nine caster directions and alternating 50/25ms action3; target action4 stays explicitly unavailable',()=>{
+ await test('nine caster directions and alternating 50/25ms action3; unverified target action4 stays unavailable',()=>{
   const expected=[[6,5,4],[7,0,3],[0,1,2]];
   for(const dy of [-1,0,1])for(const dx of [-1,0,1]){const s=setup();s.b.targetCell={x:2+dx,y:2+dy};s.start();assert.equal(s.p.casterPose().direction,expected[dy+1][dx+1])}
   const s=setup();s.start();for(let i=0;i<20;i++){assert.equal(s.p.casterPose().step,i);s.advance(i%2?1:2)}assert.equal(s.p.casterPose(),null);
-  assert.equal(s.p.targetPose(s.b),null);assert(s.p.limitations.has('target_action4_clip_unavailable'));
+  assert.equal(s.p.targetPose(s.b),null);assert(s.p.limitations.has('target_action4_only_verified_419_idle'));
   const d=setup();d.b.dead=true;d.start();assert.equal(d.p.targetPose(d.b),null);d.p.cancelPose();assert.equal(d.p.casterPose(),null);d.advance(18);assert.equal(d.p.current.effects.length,2);
  });
  await test('caster and target actor replacement/removal, map resize, generation change and fractional later foot invalidate without successor',()=>{
@@ -177,6 +177,30 @@ async function test(name,run){await run();groups++;console.log('PASS '+name)}
   const s=setup();s.p.setSoundEnabled(true);s.start();s.audio.sounds[0].onerror();assert.equal(s.p.sounds.size,0);assert.equal(s.audio.sounds[0].pauses,1);
  });
  await test('receipt dedup capacity cannot evict and replay old effects',()=>{const s=setup();for(let i=0;i<256;i++)assert(s.start(String(i)));assert.equal(s.start('256'),false);assert.equal(s.start('0'),false)});
+ await test('verified419 hit starts only at impact, full12 steps/24 phases and outlives level3 impact particles',()=>{
+  for(const level of [1,3]){
+   const s=setup({level});Object.assign(s.b,{targetAction:0,targetAction4Steps:12});s.start();assert.equal(s.p.targetPose(s.b),null);
+   for(let i=0;i<80&&!s.p.current.targetPoseState;i++)s.advance();
+   assert.deepEqual(s.p.targetPose(s.b),{action:4,direction:6,step:0});
+   s.p.step25ms(s.b);assert.equal(s.p.targetPose(s.b).step,0);
+   s.advance();assert.equal(s.p.targetPose(s.b).step,0);s.advance();assert.equal(s.p.targetPose(s.b).step,1);
+   s.advance(13);if(level===3)assert(s.p.current.effects.every(e=>e.removed));
+   assert.equal(s.p.targetPose(s.b).step,7);s.advance(7);assert.equal(s.p.targetPose(s.b).step,11);
+   s.advance();assert.equal(s.p.targetPose(s.b).step,11);s.advance();assert.equal(s.p.targetPose(s.b),null);
+  }
+ });
+ await test('unverified clips, nonidle and dead targets never queue hit pose for later replay',()=>{
+  for(const fields of [{resource:420},{targetAction4Steps:0},{targetAction:2},{targetAction:1},{targetAction:5},{dead:true}]){
+   const s=setup({level:3});Object.assign(s.b,{targetAction:0,targetAction4Steps:12},fields);s.start();s.advance(20);assert.equal(s.p.targetPose(s.b),null);
+   Object.assign(s.b,{targetAction:0,dead:false});s.advance(2);assert.equal(s.p.targetPose(s.b),null);
+  }
+ });
+ await test('later attack, move, death, clip change and generation retire hit with no resume',()=>{
+  for(const change of [b=>b.targetAction=2,b=>b.targetAction=1,b=>b.dead=true,b=>b.targetAction4Steps=0,b=>b.entry_generation++]){
+   const s=setup({level:3});Object.assign(s.b,{targetAction:0,targetAction4Steps:12});s.start();for(let i=0;i<80&&!s.p.current.targetPoseState;i++)s.advance();
+   change(s.b);assert.equal(s.p.targetPose(s.b),null);Object.assign(s.b,{targetAction:0,targetAction4Steps:12,dead:false});s.advance();assert.equal(s.p.targetPose(s.b),null);
+  }
+ });
  if(process.argv[2])await test('explicit original pack: full 33 frames / 160270 pixels hash-match archived source and all levels render',()=>{
   const box={window:{}};vm.runInNewContext(fs.readFileSync(process.argv[2],'utf8'),box);const pack=box.window.LRMM_LOW_FIREBALL_ASSETS;assert(new Presentation(pack).pack);let frames=0,pixels=0;
   for(const [key,resource] of Object.entries(pack.resources))for(const [i,frame] of resource.frames.entries()){

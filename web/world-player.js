@@ -118,8 +118,10 @@ function retainFireball(){
  fireball?.targetCompletedCheck(binding);return binding;
 }
 function lowFireballBinding(target){
- const base=fireballBinding(target);
- return base?{...base,caster:sim.player,mapWidth:data.width,mapHeight:data.height,logicTick:Math.floor(sim.time/25)}:null;
+ const base=fireballBinding(target);if(!base)return null;
+ const pack=window.gameplay?.actorAssets?.[String(base.resource)];
+ const knownHit=base.resource===419&&Array.from({length:8},(_,d)=>pack?.clips?.['4:'+d]).every(c=>c?.steps.length===12&&c.steps.every(s=>s.ms===50));
+ return {...base,caster:sim.player,mapWidth:data.width,mapHeight:data.height,logicTick:Math.floor(sim.time/25),targetAction4Steps:knownHit?12:0,targetAction:window.gameplay?.action(base.key,base.actor.action)};
 }
 function currentLowFireballBinding(){
  const target=healContext?.lowFireballTarget;
@@ -368,7 +370,7 @@ function render(){
  if(marker)diamond(marker,marker.valid?'#aaf5d322':'#ef4e5755',marker.valid?'#aaf5d3':'#ff6675');
  if(hover)diamond(hover,null,nav.walkable(hover)?'#caffed':'#ff6675');
  const queue=layers[0].map(o=>({y:o.y,id:o.id,draw:()=>drawObject(o)}));
- if(liveWorld)for(const e of Object.values(liveWorld.entities)){const p=window.gameplay?.pos(e.key);if(p)queue.push({y:p.y,id:e.key,draw:()=>{const binding=fireBinding?.key===e.key?fireBinding:null;window.gameplay.drawEntity(e,binding?fireball?.targetPose(binding):null);if(binding)fireball?.draw(1,ctx,binding,camera);if(stunBinding?.key===e.key)window.monsterStunPresentation?.draw(1,ctx,stunBinding,camera);const lowBinding=currentLowFireballBinding();if(lowBinding?.key===e.key)lowFireball?.drawTargetAfterBody(ctx,lowBinding,camera)}})}
+ if(liveWorld)for(const e of Object.values(liveWorld.entities)){const p=window.gameplay?.pos(e.key);if(p)queue.push({y:p.y,id:e.key,draw:()=>{const binding=fireBinding?.key===e.key?fireBinding:null;const lowBinding=currentLowFireballBinding();const lowPose=lowBinding?.key===e.key?lowFireball?.targetPose(lowBinding):null;window.gameplay.drawEntity(e,lowPose||(binding?fireball?.targetPose(binding):null));if(binding)fireball?.draw(1,ctx,binding,camera);if(stunBinding?.key===e.key)window.monsterStunPresentation?.draw(1,ctx,stunBinding,camera);if(lowBinding?.key===e.key)lowFireball?.drawTargetAfterBody(ctx,lowBinding,camera)}})}
  queue.push({y:sim.player.pos.y,id:'character',draw:()=>actorDraw(sim.player,'character',character)});
  sim.pets.forEach((a,i)=>queue.push({y:a.pos.y,id:i?'pet-'+(i+1):'pet',draw:()=>actorDraw(a,'pet',pet)}));
  queue.sort((a,b)=>a.y-b.y);drawOrder=queue.map(o=>({id:o.id,y:o.y}));for(const o of queue)o.draw();for(const o of layers[1])drawObject(o);

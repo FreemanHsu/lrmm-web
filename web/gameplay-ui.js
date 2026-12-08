@@ -335,8 +335,9 @@ class GameplayUI {
  }
  sprite(resource,a,status,key,kind=4,pose=null){
   const resourceKey=this.actorResourceKey(resource,kind),marked=kind===5&&this.markedNpcAssets?.[resourceKey],pack=marked||(resourceKey&&(this.actorAssets||GAMEPLAY_ASSETS)[resourceKey]),im=resourceKey&&this.images[resourceKey];if(!pack||(!marked&&(!im?.complete||!im.naturalWidth)))return false;
-  const override=status!==1&&pose?.action===2&&Number.isInteger(pose.direction)&&pose.direction>=0&&pose.direction<8&&Number.isInteger(pose.step)&&pose.step>=0&&pack.clips[`2:${pose.direction}`]?.steps[pose.step]?pose:null;
-  let action=status===1?5:override?2:performance.now()-(this.attacks.get(key)||-1e6)<450?2:a?.action||0;
+  const hit=kind===4&&resource===419&&pose?.action===4&&a?.action===0&&this.action(key,a.action)===0;
+  const override=status!==1&&(pose?.action===2||hit)&&Number.isInteger(pose.direction)&&pose.direction>=0&&pose.direction<8&&Number.isInteger(pose.step)&&pose.step>=0&&pack.clips[`${pose.action}:${pose.direction}`]?.steps[pose.step]?pose:null;
+  let action=status===1?5:override?override.action:performance.now()-(this.attacks.get(key)||-1e6)<450?2:a?.action||0;
   const clip=pack.clips[`${action}:${override?.direction??a?.direction??0}`]||pack.clips['0:0'];if(!clip?.steps.length)return false;
   let t=(Number.isFinite(a?.elapsed)?a.elapsed:performance.now())%clip.duration,frame=clip.steps.at(-1);for(const f of clip.steps){if(t<f.ms){frame=f;break}t-=f.ms}if(override)frame=clip.steps[override.step];
   if(marked)return window.NpcMarkedRenderer?.draw(this.ctx,pack,frame.texture,a.pos,this.v.camera)===true;

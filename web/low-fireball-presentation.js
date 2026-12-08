@@ -105,7 +105,7 @@ class LowFireballPresentation {
   this.pack=validPack(pack)?pack:null;this.now=now;this.audioFactory=audioFactory;this.baseUrl=baseUrl;
   this.context=null;this.contextIdentity=null;this.seenContext=null;this.seen=new Set();this.current=null;
   this.sounds=new Set();this.soundStates=new Map();this.soundEnabled=false;this.volume=1;this.destroyed=false;
-  this.limitations=new Set(['target_action4_clip_unavailable']);if(!this.pack)this.limitations.add('invalid_asset_pack');
+  this.limitations=new Set(['target_action4_only_verified_419_idle']);if(!this.pack)this.limitations.add('invalid_asset_pack');
  }
  reset(context){
   this.current=null;this._stopSounds();this.context=!this.destroyed&&validContext(context)?context:null;
@@ -130,7 +130,7 @@ class LowFireballPresentation {
   const time=this.now();if(!Number.isFinite(time))return false;
   this._expirePendingSounds(time);this.seen.add(id);
   const actors=Object.fromEntries(['key','resource','entry_generation','actor','caster','mapWidth','mapHeight'].map(k=>[k,binding[k]]));
-  const instance={actors,family:this.pack.families[operation.level<=2?'1-2':'3-4'],tick:0,lastLogicTick:binding.logicTick,poseCancelled:false,targetPoseCancelled:binding.dead,
+  const instance={actors,family:this.pack.families[operation.level<=2?'1-2':'3-4'],tick:0,lastLogicTick:binding.logicTick,poseCancelled:false,targetPoseCancelled:binding.dead,targetPoseState:null,
    casterDirection:direction(binding.ownerCell,binding.targetCell),effects:[]};
   this.current=instance;this._create(instance,1,binding,time);return true;
  }
@@ -140,7 +140,11 @@ class LowFireballPresentation {
   const resource=this.pack.resources[spec.resource],effect={spec,resource,steps:resource.actions[String(spec.action)].steps,
    step:0,timer:0,reverse:false,completed:false,completedTick:null,removed:false,error:0,residual:0,started:time,
    pos:offsetFoot(spec.motion?binding.caster:spec.attach===1?binding.caster:binding.actor,spec.offset)};
-  instance.effects.push(effect);this._playSound(instance,effect);
+  instance.effects.push(effect);
+  if(spec.posture===2&&!binding.dead&&binding.resource===419&&binding.targetAction4Steps===12&&binding.targetAction===0){
+   instance.targetPoseCancelled=false;instance.targetPoseState={ticks:0};
+  }
+  this._playSound(instance,effect);
  }
  _complete(instance,effect,binding,time){
   if(effect.completed)return;effect.completed=true;effect.completedTick=instance.tick;
@@ -151,7 +155,7 @@ class LowFireballPresentation {
   const valid=identity(binding)&&this._feet(binding);
   if(this.current&&(!valid||!sameActors(this.current.actors,binding)))this.current=null;
   for(const [sound,state] of this.soundStates)if(!valid||!sameActors(state.instance.actors,binding))this._releaseSound(sound,true);
-  if(this.current&&binding.dead===true)this.cancelTargetPose();return !!this.current;
+  if(this.current&&(binding.dead===true||binding.targetAction!==0||binding.targetAction4Steps!==12))this.cancelTargetPose();return !!this.current;
  }
  step25ms(binding){
   if(!this.retainActors(binding))return false;
@@ -159,6 +163,7 @@ class LowFireballPresentation {
   this._expirePendingSounds();
   if(binding.logicTick<=instance.lastLogicTick)return false;
   instance.lastLogicTick=binding.logicTick;instance.tick++;
+  if(instance.targetPoseState&&++instance.targetPoseState.ticks>=24)instance.targetPoseState=null;
   const time=this.now();
   // Snapshot the owner list: newly created successors first update next phase.
   for(const effect of [...instance.effects]){
@@ -184,7 +189,7 @@ class LowFireballPresentation {
    }
   }
   this._expirePendingSounds(time);
-  if(instance.effects.every(e=>e.removed)&&(instance.poseCancelled||instance.tick>=30))this.current=null;
+  if(!instance.targetPoseState&&instance.effects.every(e=>e.removed)&&(instance.poseCancelled||instance.tick>=30))this.current=null;
   return true;
  }
  casterPose(){
@@ -192,9 +197,12 @@ class LowFireballPresentation {
   let elapsed=this.current.tick*25;
   for(let step=0;step<20;step++){const duration=step%2?25:50;if(elapsed<duration)return {action:3,direction:this.current.casterDirection,step};elapsed-=duration}return null;
  }
- targetPose(binding){if(this._live()&&this.current&&sameActors(this.current.actors,binding)&&binding.dead===true)this.cancelTargetPose();return null}
+ targetPose(binding){
+  if(!this.retainActors(binding)||!this.current.targetPoseState||!uint(binding.targetDirection,7))return null;
+  return {action:4,direction:binding.targetDirection,step:Math.floor(this.current.targetPoseState.ticks/2)};
+ }
  cancelPose(){if(this.current)this.current.poseCancelled=true}
- cancelTargetPose(){if(this.current)this.current.targetPoseCancelled=true}
+ cancelTargetPose(){if(this.current){this.current.targetPoseCancelled=true;this.current.targetPoseState=null}}
  _draw(attach,ctx,binding,camera){
   if(!this.retainActors(binding))return false;
   let drawn=false;
