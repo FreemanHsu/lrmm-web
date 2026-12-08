@@ -27,6 +27,7 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。用户全�
 - **T634实际冻结57aaeb1通过**：247正常背包5904槽3/5905槽4交换，真实双85；取消零POST/刷新零POST；248新66/六67/68/43确认交换后保存，再明确新UUID双85换回原位；正常offline249。root核24非认证原包、全部源/静态/截图及完整资产，evidence/t634-root-verification-01.json。无移动/NPC/战斗/消耗，GP1719915/六宠/任务状态保持。首85中断、第二次交换最终存档/serialSQL未验。
 - T634原5614094→57aaeb1，15专项0.529s通过，已停工；T633已停工。T635已只读独核实际交换通过并停工，见tasks/T635-swap-review.md。
 - 当前T633/T634树保留至交换异常恢复里程碑，不按正常两次交换宣称全交换已验收。T636活跃离线实现：/Users/jun/.codex/worktrees/t636/lrmm-web，codex/t636-inventory-swap-recovery，基线5f6afe4。仅新增test_inventory_swap_recovery.py、test_inventory_swap_recovery_driver.py及任务记录；复用T118/T128原source85切断机制，禁止实服/配置/缓存和生产文件修改，root独占实际操作。
+- T637有限只读收束已完成：T627历史恢复图已显示197/247/256，root目视复核；023临时标记精确为NPC39/223，不是四怪未接。T638活跃树/Users/jun/.codex/worktrees/t638/lrmm-web（codex/t638-map023-npc-art，基线cbb05a8）仅补39/223原np005资源与39已知SCT布局、专项/独立产物；不开放其业务，不写主缓存，不进行实服。继续复用已验路线，不深入受阻006。
 
 ## 当前回归
 最近整条默认exit0仍1917a58（5132Python及后续Node/资源skip0）。当前ecfeed1的sh scripts/test.sh：5191Python全部通过190.448s，随后旧HUD测试仍要求已移入debug的代次文字而失败；保留原exit1。生产HUD未改，仅修正测试显示约定、保留全部增长与旧epoch断言；从该项到脚本末尾的所有Node/图标/缓存地图步骤续跑exit0、资源skip0。另129背包Python/42转移UI组、inventory UI、play-shell通过。详evidence/t633-regression-01.json，不能冒称重跑整条默认exit0。T634普通swap正常/刷新/恢复已实测，单证中断/serialSQL未验。
@@ -36,4 +37,4 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。用户全�
 2. 按需复用固定只读存档查询核新布局及已有T626两件serial连续性，不扩展数据库或研究范围。
 3. 完成交换异常恢复里程碑后清理已验收T633/T634/T636树。必要证据/var与完整bundle先归档，停止使用、binary补丁等价/实际集成、clean/no unique成果均须核。
 
-任务2里程碑已清T600/T615/T618/T624/T626/T627/T630七树/分支/附件（evidence/quest2-milestone-cleanup.json）；完整bundle保留，无独有var丢失。历史T606/T599/T605/T609/T610/T612/T616/T617也已清。当前保留T604/T614剩余视觉、T613/T625原正向driver未验、T633/T634当前交换里程碑、活跃T636；main及主集成分支保留，不推送或改历史。
+任务2里程碑已清T600/T615/T618/T624/T626/T627/T630七树/分支/附件（evidence/quest2-milestone-cleanup.json）；完整bundle保留，无独有var丢失。历史T606/T599/T605/T609/T610/T612/T616/T617也已清。本次地图资源收束又清T604/T614两树/分支/附件：65/61归档文件（含manifest）逐字节一致，完整bundle先验证，原→集成binary补丁相等，见evidence/map023-assets-cleanup.json；剩余视觉范围保留于主库，不依赖旧树。当前保留T613/T625原正向driver未验、T633/T634当前交换里程碑、活跃T636/T638；main及主集成分支保留，不推送或改历史。
