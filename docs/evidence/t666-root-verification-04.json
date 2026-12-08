@@ -1,0 +1,30 @@
+{
+  "status": "verified_effective_synthesis_query_and_recovery",
+  "source_commit": "47f67c9e3b676af61d8f754483fbcc54ce7c0a61",
+  "report_sha256": "0d07d6f2a37dda9954936086a45aefd536e7decd84a6fc0114f19e685c9498b0",
+  "raw_sha256": "76f59a4f91fadf180b8578c20cc5ccae978ad87a4331a4c503f44d9e10b3dde6",
+  "source_files_verified": 685,
+  "static_files_verified": 107,
+  "screenshots_verified": 7,
+  "raw_packets": 553,
+  "actual_moves": 23,
+  "full_assets_recovered": true,
+  "effective_query_verified": true,
+  "effective_rate": 30,
+  "fee": 2600,
+  "actual_c2": "c21e021e0304",
+  "cancel_zero_A0": true,
+  "cancel_zero_POST": true,
+  "normal_close": true,
+  "normal_offline_epoch": 306,
+  "close_attempt": 305,
+  "final_map": "057",
+  "final_cell": [
+    130,
+    97
+  ],
+  "gold": 2827812,
+  "pocket_pet_count": 7,
+  "scroll8115_count": 8,
+  "limitation": "No actual A0/random synthesis result/selected SQL yet; prior failed attempts remain failed."
+}
