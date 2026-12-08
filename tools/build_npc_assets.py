@@ -29,6 +29,17 @@ NP005_FILES = {
     'data/sprite/np005.an': '4c4aec91fa64b0372fe4c72f15d12eafcc3b62bf47206d672e1b48ebb584cc37',
 }
 VERIFIED = {
+    # T721: actual338/339 map111 resources; independent of entity IDs 4/5.
+    89: {'sprite': 69, 'menu_type': 3, 'files': {
+        'data/script/N0089.sct': '629a133c7a3c9213efdba93d2c7464a282635a3d97ffcc234a4e0bf0b32d5fa4',
+        'data/sprite/np069.ina': 'ecf351a95b166c570003cd1ce3be77ac85309dcee06c0290389bafc9e167c98a',
+        'data/sprite/np069.an': '4b126df7d1ce5d0b6d6a1ecfad65d0645cf8c4dad465bceda6ca5dd4242fe8ec',
+    }},
+    271: {'sprite': 65, 'menu_type': 51, 'files': {
+        'data/script/N0271.sct': '16d9a1d6b9db07615fee78edcfa63ee81b1182d90a52d1420e43f2572da5b426',
+        'data/sprite/np065.ina': '979d28d5e118f6ed5db1a739380ee9dd7eba761346da5b391cf2d215c6890f28',
+        'data/sprite/np065.an': '55b3a7c0be10c6bb242cdd5219500478464884ae3810c0afcdca370ba09a114a',
+    }},
     # T695: actual325/326 kind5 resource IDs, never entity slots.
     9: {'sprite': 4, 'menu_type': 2, 'files': {
         'data/script/N0009.sct': '9ba3b2fe422b53e5233888e4ae69ed2dc48f0cde0acc0d9eed249e1f4a15fbcb',
@@ -163,6 +174,7 @@ MARKED_VERIFIED = {
 # (type, body count, row widths, blank-row indexes, menu rows).
 # Type 1 has body text only; types 2/3/5/12 include a final menu row.
 ART_TEXT_LAYOUTS = {
+    89: (3, 5, [7]*6, [], 1),
     84: (3, 4, [7]*6, [2], 1),
     90: (2, 2, [1, 6, 7], [], 1),
     9: (2, 2, [1, 7, 7], [], 1),

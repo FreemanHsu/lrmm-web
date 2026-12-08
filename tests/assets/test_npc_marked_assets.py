@@ -91,7 +91,9 @@ class NpcMarkedAssetsTests(unittest.TestCase):
 
     def test_old_twenty_nine_all_serialized_files_unchanged(self):
         current=self.out/'ordinary'
-        actors=build_npc_assets(CLIENT,current)
+        # Freeze the historical selection so all 32 serialized SHA checks remain exact.
+        previous=json.loads((ROOT/'docs/evidence/t721-map111-npc-art.json').read_text())['old_actors']
+        actors=build_npc_assets(CLIENT,current,[int(k.split(':')[1]) for k in previous])
         self.assertEqual(len(actors),29)
         expected=json.loads((ROOT/'docs/evidence/t706-ordinary-baseline.json').read_text())
         actual={str(p.relative_to(current)):digest(p.read_bytes()) for p in current.rglob('*') if p.is_file()}
