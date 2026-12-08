@@ -594,3 +594,12 @@ T646原版证据确认type4 mode1：9B npc01→9C npc01 tax；C1 npc main sub 50
 - snapshot `pet_synthesis_service`含service/pending/result/uncertain/revision；SSE同名事件用state=完整view。service为service:'pet_synthesis'/npc/resource/mode1/tax_ratio_raw/request_id/revision；pending含kind(open/query)/status:'pending'/request_id/closed/npc/resource/mode1，query期间service可保留。result含request_id/main_slot/sub_slot/main_generation/sub_generation/service_revision/effective_rate/skill_level/base_rate/min_loss/loss_span；最后五个是C2原u8。关闭/源变化/新query清除result。flow.revision非负整数，expected_service绑定服务自身revision。
 - `pet_synthesis_capabilities`按16/17/28含map057/open/query/read_only/name。当前只读，无A0按钮或发送路径；功能矩阵保持部分实施，不称合成完成。
 - 共享请求锁及双向互斥；9C按唯一pending路由且核mode，C2必须当前已写guard/RXfloor、唯一pending及完整双源/entry/client/world/zone/NPC。关窗pending仍持锁，迟包不重开，超时/身份失效只恢复自有连接不重查。HTTP/SSE/源异步结果不得跨代回填。界面选宠/取消/失效按当前完整state，不更改真实资产。
+
+## T650/T651 · 合成执行准备（尚未发送A0）
+基线55c0646，root独占真实执行。T650仅生成有界只读配置查询，information_schema列顺序确定后只取候选208/278/327/341及已可接近197/247/256的race/baselevel/forbid与定向type2/1/0配方数字字段；最多1001哨兵检测1000上限，不取全账户/秘密/全行，不改库。选定配方不等于获得异性核心。
+T651新增独立纯执行模型/codec，不修改现有只读service或启用API。无材料固定80/80，A0七字节；完整A3七字节与税拒绝三字节严格区分。当前C2=0不允许执行。真实成功必须双源移除、新67、BE与完整A3共同吻合；失败需真实降级/死亡或删除及BE和完整A3/result0，不猜结果或补偿。profile冻结允许资源/基础等级/费用，明确缺失证据时保守未决；所有非目标资产、写屏障、唯一请求/关闭恢复由root适配层负责。新入图不得回填旧收据，无自动A0重发。最终签名在交付前由root协调记录。
+
+### T652/T653 执行会话与界面接口（准备，尚未开放）
+root新增执行适配层；T653仅正常合成UI/index与专项。现有service/result保留不变，pet_synthesis_service新增可空candidate；有效候选包含query_request_id/main_slot/sub_slot/main_generation/sub_generation/fee/price_profile/profile_id/gold/affordable。候选仅由当前真实查询、完整双源及可信静态profile生成；无候选禁止执行，不能从客户端字段造候选。capabilities增加execute:true表示实现支持，read_only:false；原query-only兼容。
+POST /api/pets/synthesis/execute 精确字段epoch/request_id/expected_service/expected_query/main_slot/sub_slot/expected_main/expected_sub/expected_fee/expected_gold/expected_profile（profile_id字符串）。均绑定当前查询/双源/金币，root复核并只发一次A0。snapshot字段pet_synthesis_operation及pet_synthesis_operations与复活一致；SSE pet_synthesis_operation含operation。operation含kind=pet_synthesis/request_id/status/epoch/main_slot/sub_slot/fee/gold_before及原模型证据；status=pending/confirmed/rejected/conflict/unconfirmed，confirmed额外outcome=success/failure，后者指服务器实际随机失败，非请求拒绝。prior_session仅旧只读，不能补ACK或重发。
+UI先预览并明确金币、成功两宠被替换、失败可能降级死亡或消失，再独立确认；发送前取消零请求。发送后无撤销，不自动重查/重发；当前pending优先旧历史，源/查询/服务/epoch变化撤销未发确认，旧HTTP不污染新连接。root负责shared gate、world同步和API；T653不自行修改web/world-player.js或live-connection.js。首收费仅支持已证tax100，100*(主级+副级)，不复研通用浮点税。
