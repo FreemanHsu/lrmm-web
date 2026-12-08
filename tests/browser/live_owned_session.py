@@ -21,11 +21,12 @@ def require(ok, message):
         raise AssertionError(message)
 
 
-def source_hashes():
+def source_hashes(extra_sources=()):
     paths = sorted({p for folder in ('gateway', 'web') for p in (ROOT / folder).glob('*')
                     if p.suffix in ('.py', '.js', '.html', '.css')} |
                    {Path(__file__), ROOT / 'tests/browser/test_mp_consumable_live.py',
-                    ROOT / 'tests/browser/live_navigation.js', ROOT / 'web/navigation.js'})
+                    ROOT / 'tests/browser/live_navigation.js', ROOT / 'web/navigation.js'} |
+                   {ROOT / p for p in extra_sources})
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
 
 
@@ -45,11 +46,12 @@ def stable_assets(world):
 
 
 class OwnedSession:
-    def __init__(self, page, out, report):
+    def __init__(self, page, out, report, *, extra_sources=()):
         self.page, self.out, self.report = page, out, report
         self.armed = None
         self.owned = False
-        self.source = source_hashes()
+        self.extra_sources = tuple(extra_sources)
+        self.source = source_hashes(self.extra_sources)
         report.update(source_sha256=self.source, requests=[], steps=[], errors=[], screenshots=[])
         page.route('**/*', self.guard)
         page.on('pageerror', lambda e: self.report['errors'].append({'type': 'browser_pageerror'}))
@@ -72,7 +74,7 @@ class OwnedSession:
                     require(all(x['body'].get('request_id') != body['request_id'] for x in self.report['requests']), 'Repeated operation id')
                     expected = dict(expected, request_id=body['request_id'])
                 require(u.path == path and body == expected, 'Intent differs from reviewed one-shot intent')
-                require(path == '/api/logout' or source_hashes() == self.source, 'Source changed during session')
+                require(path == '/api/logout' or source_hashes(self.extra_sources) == self.source, 'Source changed during session')
                 self.armed = None  # reserve before dispatch; never replay ambiguous actions
                 if path == '/api/login': self.owned = True
                 self.report['requests'].append({'path': path, 'body': deepcopy(expected)})
