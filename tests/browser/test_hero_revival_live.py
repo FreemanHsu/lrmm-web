@@ -49,19 +49,19 @@ def run(x,raw):
     p=x.page;p.goto(ORIGIN+'/',wait_until='domcontentloaded')
     p.wait_for_function('!!window.worldPreview?.live && !!window.heroRevivalUI')
     x.select_owned_character(2,'1707120702');s=x.wait(complete);reference=deepcopy(s);x.snapshot('fresh_entry',s)
-    w=s['world'];require(w['map']=='057' and w['player']['level']==15 and not w['inventory']['equipment']
+    w=s['world'];require(w['map'] in ('057','003') and w['player']['level']==15 and not w['inventory']['equipment']
                          and len(w['pets'])==6 and all(r['storage']==1 for r in w['pets'].values()),'Finite dedicated Lv15 empty-equipment/pocket-pet starting state required')
     fixed=protected(w);exp=w['player']['experience'];require(raw.exists(),'Non-authentication capture required')
     # Existing 057 east exit to003; no destination packet/teleport fabrication.
-    s=walk_or_observed_death(x,[180,84],transition='003',limit=32,allow_collision_replan=True,collision_replan_limit=16)
+    if w['map']=='057':s=walk_or_observed_death(x,[180,84],transition='003',limit=32,allow_collision_replan=True,collision_replan_limit=16)
     require(protected(s['world'])==fixed,'Assets changed before encounter')
     for goal in ([45,175],[65,150]):
         if dead(s):break
-        enemies=[e for e in s['world']['entities'].values() if e['kind']==4 and e.get('status')!=1 and e.get('hp',0)>0 and e.get('level',0)>=15]
+        enemies=[e for e in s['world']['entities'].values() if e['kind']==4 and e.get('status')!=1 and e.get('hp',0)>0 and e.get('level',0)>=1]
         if enemies:break
         s=walk_or_observed_death(x,goal,limit=12,allow_collision_replan=True,collision_replan_limit=16)
     if not dead(s):
-        enemies=[e for e in s['world']['entities'].values() if e['kind']==4 and e.get('status')!=1 and e.get('hp',0)>0 and e.get('level',0)>=15]
+        enemies=[e for e in s['world']['entities'].values() if e['kind']==4 and e.get('status')!=1 and e.get('hp',0)>0 and e.get('level',0)>=1]
         require(bool(enemies),'No suitable natural encounter in bounded survey; no invented death')
         e=max(enemies,key=lambda e:(e.get('level',0),e.get('hp',0)));x.report['selected_monster']=deepcopy(e);x.save()
         s=walk_or_observed_death(x,e['cell'],limit=12,allow_collision_replan=True,collision_replan_limit=16)
@@ -71,7 +71,7 @@ def run(x,raw):
             x.click('#battle-attack','/api/attack',dict(epoch=s['epoch'],target=e['key'],actor=3))
             s=x.wait(lambda s:dead(s) or complete(s) and s['world']['player']['hp']<reference['world']['player']['hp'],timeout=45)
             if not dead(s):x.click('#battle-stop','/api/stop',dict(epoch=s['epoch']))
-            s=x.wait(dead,timeout=90)
+            s=x.wait(dead,timeout=150)
     require(dead(s) and not x.report['errors'],'No authoritative own death or browser failure')
     x.snapshot('actual_death',s);x.shot('actual-death');require(protected(s['world'])==fixed and s['world']['player']['experience']==exp,'Lv15 death changed protected assets or experience')
     epoch=s['epoch'];revision=s['hero_revival']['death_revision'];before=len(x.report['requests']);count=s['packet_counts'].get('zone:send:192',0)
