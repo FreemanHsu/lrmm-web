@@ -94,6 +94,10 @@ class DriverTests(unittest.TestCase):
         meta=struct.unpack('<65536H',base64.b64decode(s['world']['map_collision']['metadata_b64']))
         self.assertTrue(all(meta[x*256+y]==0 for x,y in goals))
         self.assertTrue(all((143<=x<=167 and 198<=y<=215) or (79<=x<=106 and 194<=y<=215) for x,y in goals))
+    def test_saved_owner_position_with_active_pet_does_not_drop_original_state(self):
+        s=d.saved_start();frozen=deepcopy(s)
+        self.assertEqual(d.saved_owner_path(s),[[222,65]])
+        self.assertEqual(s,frozen);self.assertEqual(len(s['latest']),2)
     def test_confirmed_prior_active_pet_budget_without_summon_replay(self):
         b=d.Budget();b.claim(d.LOGIN,{},{});b.claim(d.SELECT,{},{});b.prepared=True;b.claim(d.ATTACK,{},{})
         self.assertNotIn(d.SUMMON,b.counts)

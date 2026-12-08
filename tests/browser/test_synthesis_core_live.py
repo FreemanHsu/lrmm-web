@@ -52,6 +52,13 @@ pet_navigation=adapted(leaf.pet_navigation,q=pet_q)
 pet_paths=adapted(leaf.pet_paths,q=pet_q,pet_navigation=pet_navigation)
 
 
+def saved_owner_path(s):
+    owner=[m for m in s['latest'] if m['slot']==0]
+    require(len(owner)==1,'Unique authoritative owner position required')
+    view={**s,'latest':owner}
+    return adapted(paid.saved_path,collision=collision)(view)
+
+
 def techniques(s):
     w=s['world'];v=w.get('synthesis_techniques')
     require(w.get('synthesis_techniques_complete') is True and type(v) is list and len(v)==10
@@ -300,7 +307,7 @@ class Run(old.Run):
         else:require(v==self.first_techniques,'44 differs without synthesis')
         m=s['latest'][0];require(m['cell']==m['target']==s['world']['player']['cell']
             and m.get('position_valid') is True and not m.get('position_requires_resync'),'Fresh66 position required')
-        if initial:require(s['world']['map']==self.current_map and m['cell'] in paid.saved_path(saved_start()),'Actual saved continuation position')
+        if initial:require(s['world']['map']==self.current_map and m['cell'] in saved_owner_path(saved_start()),'Actual saved continuation position')
         self.page.wait_for_function('id=>(window.t609LastSeen||0)>=id',arg=s['last_event_id'],timeout=3000);self.collect()
         evidence=q.entry_events(s,self.report['events']);evidence['synthesis_techniques']=v
         evidence['actual44']=technique_entry(s,self.report['events'])
@@ -415,7 +422,7 @@ class Run(old.Run):
         require(self.armed is None and result==dict(resyncing=True,epoch=self.epoch),'Unknown resync result')
         s,auth=self.wait_auth(start_epoch=self.epoch+1,start_retry=self.retry+1,goal='online',origin_close=previous)
         require([x['path'] for x in self.report['requests'][count:]]==[RESYNC],'No old POST replay')
-        require(s['world']['map']=='023' and s['world']['player']['cell'] in paid.saved_path(before),'Actual saved native position')
+        require(s['world']['map']=='023' and s['world']['player']['cell'] in saved_owner_path(before),'Actual saved native position')
         self.epoch=self.attempt=s['epoch'];self.retry=s['retry'];self.moves=self.gates=0;self.recover_pending=False;self.entry_pending=True;self.entry(s)
         require(s['packet_counts'].get('zone:send:129',0)==0 and s['packet_counts'].get('zone:send:141',0)==0,'No pickup/summon replay')
         require(s['world'].get('inventory_operation') is None

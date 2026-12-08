@@ -28,3 +28,6 @@ root a628608→3d72649，14专项1.119s通过。主库T661合成未决兄弟面�
 
 ## Root actual03（跨地图/召唤通过，采集未开始）
 冻结9e8a37e，46实际75，003→017→059→023新66/44；023/[222,65]slot1→active0真实召唤confirmed（8F/BC），其他资产未变。巡逻条件误把region_metadata原刷怪label1当实时collision metadata，而当前静态label0仅投影出口标记，故无点并failed。367源/685原包根核，normaloffline280/closed276/retry0/两zone complete，gateway33249停/lease03 released。使用原XMP已固定ordered_regions label1矩形、当前flags/非出口metadata和原生分段路径；新entry核对完整active67后续接，不重复召唤。
+
+## Root actual04（出战重登成立，旧单actor位置helper失败）
+75c4cfa冻结，281真实023/[222,65]，新active67与全部资产跨entry核验通过，budget原转换3→fresh0属于既证active入图投影。旧paid.saved_path断言latest仅1项导致首移动前失败；现在提取唯一主人motion给位置helper，保持原完整state及宠物核验。正常offline282/closed281/retry0，gateway33752停/lease04 released；失败报告及原包/根审归档。

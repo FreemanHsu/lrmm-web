@@ -6,7 +6,7 @@
 
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测试服虚拟资产已获长期使用授权，无须逐笔询问；无现实付费、删除/重置存档、DB/规则/概率/GM修改、无关玩家或公共暴露授权。agent仅离线且按文件归属工作。
 
-当前无网关、游戏会话或SQL控制台。T660 actual03冻结9e8a37e，003→017→059→023和46次移动均已真实确认，023/[222,65]满血slot1→active0召唤confirmed。巡逻选点误把刷怪label1当collision metadata而失败，未攻击/拾取。正常offline280/retry0/closed276，login/manager/两zone complete；gateway33249已停，lease03 released。367源/685原包及其他资产根核，evidence/t660-core-actual03与root-verification-03。下次现场核fresh280/retry0/last_closeNone及端口。下一轮从023重新入图核active67，不重发已完成召唤。
+当前无网关、游戏会话或SQL控制台。最新T660 actual04冻结75c4cfa：281新66/67/44确认023/[222,65]，active0完整保存，全部资产跨entry核验通过。旧saved_path仅接受单actor导致首移动前失败，已改为独立提取唯一主人位置（不改/删宠物核验）。正常offline282/retry0/closed281，三连接complete，gateway33752已停/lease04 released。evidence/t660-core-actual04及root-verification-04保留失败。此前actual03的46移动/003→017→059→023/slot1召唤证据继续有效；其巡逻label假设已修。下次现场核fresh282/retry0/last_closeNone及端口，继续023现有出战宠物，不重发召唤。
 
 ## 最后实际角色与资产
 
@@ -38,7 +38,7 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测�
 - **T661已验收停工**：024132f→1d3250c；root实际Chrome发现兄弟面板未锁，536c0c4修复，5场景/7图/107源根核通过，正常关闭Chrome/静态服务。全部默认JS+缓存段通过。明确synthetic，无实服A0/资产结论。必要证据已归档，补丁等价/bundle验证后树/分支/附件已清，evidence/synthesis-execution-browser-cleanup.json。
 
 
-root独占实服/API/SQL/Chrome/进程/共享缓存；当前全部无连接，offline280及资产如上。T662只读审查已停，无文件改动。
+root独占实服/API/SQL/Chrome/进程/共享缓存；当前全部无连接，offline282及资产如上。T662只读审查已停，无文件改动。
 
 ## 回归与后续
 
