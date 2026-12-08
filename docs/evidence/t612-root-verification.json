@@ -1,0 +1,107 @@
+{
+  "status": "verified_actual_task2_leaf_route_and_recovery",
+  "source_commit": "7baba27a90b390f9d2e4c468c54d49c061bab0e2",
+  "report_sha256": "f33790d936bb8a69b7eb36d5b7e80472a4de9c456cbe55d3059d1b683ef1de82",
+  "terminal_sha256": "77842d7c2a3aa811cb30794fa4dff7b9c177b6498ecc4003145116e7ac31e068",
+  "raw_sha256": "e8c9ba08699a5ee57aa7f197c78ba2406f5603d388195e9efa5d3fa310875f57",
+  "route_verified": true,
+  "recovery_verified": true,
+  "full_other_assets_verified": true,
+  "actual_game_server": true,
+  "actual_browser": true,
+  "entries": [
+    [
+      208,
+      "017",
+      [
+        113,
+        87
+      ]
+    ],
+    [
+      209,
+      "059",
+      [
+        75,
+        228
+      ]
+    ],
+    [
+      210,
+      "023",
+      [
+        220,
+        66
+      ]
+    ],
+    [
+      211,
+      "023",
+      [
+        220,
+        66
+      ]
+    ]
+  ],
+  "transitions": [
+    {
+      "from_map": "017",
+      "to_map": "059",
+      "b0": 1,
+      "b1": 0,
+      "handoff": null,
+      "entry_cell": [
+        75,
+        228
+      ]
+    },
+    {
+      "from_map": "059",
+      "to_map": "023",
+      "b0": 1,
+      "b1": 0,
+      "handoff": null,
+      "entry_cell": [
+        220,
+        66
+      ]
+    }
+  ],
+  "actual_movement_updates": 23,
+  "raw_packets": 185,
+  "screenshots_checked": 5,
+  "source_files_checked": 232,
+  "static_files_checked": 95,
+  "recovery": {
+    "old_attempt": 208,
+    "old_public": 210,
+    "prior_connection_close": {
+      "epoch": 208,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    },
+    "new_attempt": 211,
+    "public_epoch": 211,
+    "new43_preserves_task": true,
+    "no_old_POST_replay": true,
+    "old_map_requests_isolated": true
+  },
+  "offline_epoch": 212,
+  "limitations": [
+    "No natural357, combat, task2 submission, SQL persistence or full visual parity claim.",
+    "Raw75 and authentication/B1 payload excluded; actual SSE75 and transport counters checked."
+  ],
+  "root_viewed": [
+    "entry-209.png",
+    "entry-210.png",
+    "entry-211.png"
+  ],
+  "visual_limitations": [
+    "023 nearby non197 entities still use temporary markers; not full actor coverage.",
+    "Original object animation and complete visual parity remain unverified."
+  ]
+}
