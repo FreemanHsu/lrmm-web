@@ -61,6 +61,43 @@ def box(cell, bounds):
     return len(cell) == 2 and bounds[0] <= cell[0] <= bounds[1] and bounds[2] <= cell[1] <= bounds[3]
 
 
+def party_motion(s):
+    """Owner proof is explicit; native pet76 uses its current slot generation.
+
+    Standalone.authoritative_update only adds position_valid to slot0. Fresh
+    pet entry has that flag, but replacing it with a decoded76 need not retain
+    it. An explicit invalid/resync flag still fails for every participant.
+    """
+    active = {}
+    for key, pet in s['world']['pets'].items():
+        if pet['storage'] != 0:continue
+        slot, generation = pet['slot'], pet.get('generation')
+        require(type(slot) is int and 0 <= slot <= 2 and key == f'0:{slot}'
+                and type(generation) is int and generation > 0, 'Invalid active pet identity')
+        active[slot+1] = generation
+    rows = s['latest']; slots = [m.get('slot') for m in rows]
+    require(all(type(slot) is int for slot in slots) and len(slots) == len(set(slots))
+            and set(slots) == {0, *active}, 'Current complete party motions required')
+    for m in rows:
+        slot = m['slot']
+        require(m.get('position_valid', True) is True and not m.get('position_requires_resync'),
+                'Explicit invalid party motion')
+        if slot == 0:
+            require(m.get('position_valid') is True and type(m.get('generation')) is int
+                    and m['generation'] >= 0, 'Authoritative owner position required')
+        else:
+            require(type(m.get('generation')) is int and m['generation'] == active[slot]
+                    and type(m.get('motion_revision')) is int and m['motion_revision'] >= 0,
+                    'Current pet motion generation required')
+        require(all(type(m.get(k)) is list and len(m[k]) == 2
+                    and all(type(v) is int and 0 <= v <= 255 for v in m[k])
+                    for k in ('cell', 'target'))
+                and type(m.get('budget')) is int and 0 <= m['budget'] <= (31 if slot else 32)
+                and type(m.get('deadline')) is int and 0 <= m['deadline'] <= 0xffffffff
+                and type(m.get('received_ms')) in (int,float) and m['received_ms'] >= 0,
+                'Complete native party motion fields required')
+
+
 def current(s):
     require(complete(s) and s['connected'] and s['pending'] is None, 'Fresh ready owner required')
     w = s['world']; c = w['map_collision']
@@ -73,7 +110,7 @@ def current(s):
     require(c['status'] == 'active' and c['epoch'] == s['epoch'] and c['map'] == w['map']
             and c['width'] == c['height'] == 256
             and len(base64.b64decode(c['metadata_b64'], validate=True)) == 131072, 'Current original collision required')
-    require(all(m.get('position_valid') is True and not m.get('position_requires_resync') for m in s['latest']), 'Authoritative party position required')
+    party_motion(s)
     return s
 
 

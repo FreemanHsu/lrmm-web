@@ -6,7 +6,7 @@
 
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。测试服全部虚拟资产已获长期使用授权；仍不授权现实付费、删除/重置存档、DB/规则/概率/GM修改、无关玩家消息或公共暴露。
 
-当前root为T799独占arlen1707/slot0操作权：自有gateway54104、parent54086、SSH54103，cwd主库，启动核对phase offline/epoch404；准备112→111→113→111、正常移动反馈/刷新/一次恢复，禁止经济动作。租约var/t799-map113-lease-01.json；以该文件后续状态为准。此前T784的释放记录如下。T784 actual01/source30eef2f已正常offline404；gateway48109/parent48099/SSH48108全部退出，18800/34005/33286/33167/33168五端口核空，`var/t784-dye-lease-01.json` released。一次选定存档SELECT已正常console退出。旧会话编号只作证据，不能复用为运行进程。
+当前root为T799独占arlen1707/slot0操作权：自有gateway54104、parent54086、SSH54103，cwd主库，启动核对phase offline/epoch404；首轮405唯一正常移动后因driver强求宠物可选字段而停止，已正常offline406；正在修复driver后继续112→111→113→111、正常移动反馈/刷新/一次恢复，禁止经济动作。租约var/t799-map113-lease-01.json；以该文件后续状态为准。此前T784的释放记录如下。T784 actual01/source30eef2f已正常offline404；gateway48109/parent48099/SSH48108全部退出，18800/34005/33286/33167/33168五端口核空，`var/t784-dye-lease-01.json` released。一次选定存档SELECT已正常console退出。旧会话编号只作证据，不能复用为运行进程。
 
 第二自有账号仍缺：已有配置/原bat仅同教程账号，先前询问配置路径或正常注册入口仍待回复。不重复问、不猜DB账号归属或改库建号；仅阻塞真实双会话可见/移动/离开/聊天验收。
 
@@ -48,3 +48,5 @@ T785原6851a2b→62debb3、T786原09eb82b→6dee863、T787原c41df3f→1352c5e�
 当前实现提示：HEAD3bf6b57（以Git为准）；8be32e4保存附魔会话/正常页面/113缓存接线，3bf6b57保存NPC33/57及201/875普通购买扩展。T796独立生产审查发现旧发送完成的owner换代隔离缺陷，root已补细所有权校验；20附魔+19染色生产回归通过。T797已交付并停止，root 28项离线Chrome通过；T798已交付并停止，root复跑875/201购买生成及两个NPC菜单证据同hash；4新生产API合成检查、241shop/61ordinary与48组shop UI通过，不能将静态sale视为当次商品。所有sub-agent均无外部操作权。root一次只读配置已console退出；三行各54数值按唯一ID核同，原文本排序导致的驱动失败与离线复核均保留，未重复SQL。已核本次自有网关离线，实际入图以后只由root操作。T799仅准备有限113真实往返驱动，尚未执行；root启动前核五端口空，启动后已登记独占网关与角色租约。默认6471Python/243.413s零skip、默认JS/地图缓存通过，证据t792-default-validation；原资源7项单独通过。
 
 本批清理见docs/evidence/t792-milestone-cleanup.json；只保留main/当前集成。T799活跃但共享主库仅独占其新driver/task，无独立树不受清理。875/201生成仍有“既有同ID附加装备导致再次购买被保守拒绝”的验收/支持欠项，不冒充原版限制。
+
+T799 actual01失败已归档：源eaa8e43，唯一72请求HTTP200并有主人/三宠真实反馈，driver把宠物回包未提供的owner专有position_valid当必填。完整资产除入图后宠物BD自然HP/MP恢复无变化；未进入113，不能算113验证。实际最终存储坐标待新入图核对，不能用旧world.cell或请求target当最终存档。T800仅编写下批正常材料取得/附魔驱动，无操作权。

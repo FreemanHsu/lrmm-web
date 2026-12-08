@@ -32,3 +32,38 @@ root先冻结当前源码、正常地图113及旧图provenance接线，核对独
 Python AST与离线import通过；digest纯计算与gate边界检查通过。Node仅内存合成地面调用现有Navigation/planPartyMove，四项有限检查通过：选定gate可规划、其它gate不进入、错误gate范围拒绝、宠物报告路线穿越禁门拒绝。首轮纯检查断言未通过：测试把错误bounds指向普通地面，暴露门目标枚举缺少metadata精确过滤；已补该过滤。该轮另有测试修改metadata后未更新base64输入，修正了测试输入。没有浏览器/游戏运行，也没有新实服结果。
 
 未验证边界：当前实际113路径/动态实体、跨图整队跟随、实际刷新恢复与完整资产，需要root执行；特殊条件拒绝、114/116分支、NPC300、随机结果、动画/Windows及SQL耐久均未验。本任务在有限驱动交付后停止，不继续派生研究。
+
+## actual01驱动假设修正（2026-12-09）
+
+root执行`var/t799-map113-actual01`：epoch405正常登录，唯一72获得HTTP200及实际主人75、三宠76；随后驱动报`Authoritative party position required`，root正常退出至offline406。该失败原报告/原包不修改，不将其标为113已验，也不重放request80。原因是驱动误把主人专用`position_valid`必备条件应用给每个宠物的后续原生移动反馈，属于验证假设错误。
+
+依据`protocol.decode_update`与`Standalone.authoritative_update`：主人75为slot0，网关明确附加position_valid/resync；宠物76解出slot1..3、cell、target、u32 deadline和低5位budget，当前代数/递增motion_revision由既有slot上下文附加。宠物fresh entry虽有position_valid:true，但后续76替换latest不保证保留该可选标记。修正仅在本driver提取`party_motion`：主人继续严格true；宠物可缺此字段，但显式false、未知非true值或resync仍拒绝；所有参与者slot必须唯一且精确覆盖主人与当次active宠物，宠物代数必须匹配当前storage0槽，原生格子/预算/时钟及接收时间字段完整。每次move的request_id/target/generation匹配和raw75检查继续保持。
+
+有限纯回归已执行：AST/import通过；只读actual01 fresh_assets和failed_current两快照，`current`均通过；11个deepcopy负例全部拒绝（主人缺valid、主人false、宠物false、宠物resync、旧代数、越界格子、缺budget、负deadline、重复slot、缺同行宠、负motion_revision）；原三条76用既有decode_update解析，与failed_current对应原生字段逐项相等。没有修改实服证据、产品或任何其它文件，没有Chrome/API/进程操作。
+
+复查正例及原包的最小离线命令（actual01仅作回归输入，不成为后续实服前像）：
+
+```sh
+.venv/bin/python -B - <<'PY'
+import json, sys
+from pathlib import Path
+sys.path[:0] = ['tests/browser', 'gateway']
+import test_map113_live as driver
+from protocol import decode_update
+report = json.loads(Path('var/t799-map113-actual01/report.json').read_text())
+states = {r['step']: r['state'] for r in report['steps']
+          if r['step'] in ('fresh_assets', 'failed_current')}
+for state in states.values(): driver.current(state)
+state = states['failed_current']
+rows = [json.loads(line) for line in Path('var/t799-map113-actual01/packets.ndjson').read_text().splitlines() if line]
+pets = [decode_update(bytes.fromhex(r['data'])) for r in rows
+        if r['epoch'] == state['epoch'] and r['data'].startswith('76')]
+assert len(pets) == 3
+for update in pets:
+    motion = next(m for m in state['latest'] if m['slot'] == update['slot'])
+    assert all(motion[k] == v for k, v in update.items())
+print('Two snapshots and three native pet76 records passed offline')
+PY
+```
+
+root后续重新冻结摘要、核独占offline并使用新的actual02输出；真实位置仍以新登录为准。本次修正后停止，实服复跑由root执行。
