@@ -1,0 +1,162 @@
+{
+  "base_commit": "4138f042ae9a460b400a9675de0fae426d9a9625",
+  "worktree_sha256": {
+    "gateway/map_collision.py": "d96da755ea59cbbdcbf3272dffabaea55b0e58a975dbc931be10d6c37638eaa4",
+    "web/map-collision.js": "3b69da51954921351fd29396ca1af5e3b2461ed224a5184be19a01452e949256",
+    "web/index.html": "b7b01d95bbe75a5aa333c97484e0d5a8dc96a4e90e0a21caee4289d2d9ba5909",
+    "tests/js/test_multimap.js": "5daef5a55cfeeb7e4730e14cb2774135b24917ed071624b355913f72885eb95b",
+    "assets-manifest.json": "5385c72c85e015e41ac03ec807fcb8a0ec235c718aa32852a71e43714200f93f",
+    "README.md": "5a0f062c8d3d5364d5a6363fa79d4e7ed748fde471f94a75f5741652ac2dc0bb"
+  },
+  "status": "targeted_checks_passed_with_import_invocation_error_resolved",
+  "new_maps": [
+    "059",
+    "023"
+  ],
+  "new_actor": 197,
+  "python_resource_and_registration_checks": 33,
+  "first_command_error": "One nonexistent test_map_collision module requested; 33 actual checks passed, whole first invocation failed and original log retained.",
+  "correct_collision_command": "test_map_collision_session test_registered_regions_review",
+  "correct_collision_tests": 23,
+  "multimap": {
+    "navigation_sha256": "347f745ad29dff7be9b249206b6a6b20b74bba958545843182db594cfc9672a4",
+    "map_specific_navigation_rules": 0,
+    "maps": [
+      {
+        "map": "057",
+        "reachable_component": 29978,
+        "paths": 48,
+        "checked_edges": 3499,
+        "follow_routes": 4,
+        "follow_simulated_ms": [
+          12775,
+          9375,
+          22775,
+          15375
+        ],
+        "disconnected_case": true,
+        "single_channel_block_checked": false
+      },
+      {
+        "map": "111",
+        "reachable_component": 12729,
+        "paths": 48,
+        "checked_edges": 3928,
+        "follow_routes": 4,
+        "follow_simulated_ms": [
+          2575,
+          22175,
+          16175,
+          19975
+        ],
+        "disconnected_case": true,
+        "single_channel_block_checked": true
+      },
+      {
+        "map": "112",
+        "reachable_component": 26407,
+        "paths": 48,
+        "checked_edges": 4378,
+        "follow_routes": 4,
+        "follow_simulated_ms": [
+          26575,
+          8375,
+          21375,
+          26975
+        ],
+        "disconnected_case": true,
+        "single_channel_block_checked": false
+      },
+      {
+        "map": "130",
+        "reachable_component": 8035,
+        "paths": 48,
+        "checked_edges": 2265,
+        "follow_routes": 4,
+        "follow_simulated_ms": [
+          9175,
+          18175,
+          7775,
+          11775
+        ],
+        "disconnected_case": true,
+        "single_channel_block_checked": false
+      },
+      {
+        "map": "003",
+        "reachable_component": 29327,
+        "paths": 48,
+        "checked_edges": 4101,
+        "follow_routes": 4,
+        "follow_simulated_ms": [
+          23775,
+          11575,
+          32575,
+          33775
+        ],
+        "disconnected_case": true,
+        "single_channel_block_checked": false
+      },
+      {
+        "map": "017",
+        "reachable_component": 34001,
+        "paths": 48,
+        "checked_edges": 3602,
+        "follow_routes": 4,
+        "follow_simulated_ms": [
+          22575,
+          9175,
+          20175,
+          20775
+        ],
+        "disconnected_case": true,
+        "single_channel_block_checked": false
+      },
+      {
+        "map": "059",
+        "reachable_component": 30025,
+        "paths": 48,
+        "checked_edges": 3111,
+        "follow_routes": 4,
+        "follow_simulated_ms": [
+          7975,
+          8375,
+          25775,
+          2775
+        ],
+        "disconnected_case": true,
+        "single_channel_block_checked": false
+      },
+      {
+        "map": "023",
+        "reachable_component": 27863,
+        "paths": 48,
+        "checked_edges": 4644,
+        "follow_routes": 4,
+        "follow_simulated_ms": [
+          37975,
+          19775,
+          28775,
+          31975
+        ],
+        "disconnected_case": true,
+        "single_channel_block_checked": false
+      }
+    ]
+  },
+  "logs_sha256": {
+    "var/t604-root-regression.log": "3ac50eb6b19b9af57769318d1ae5cd54a9652de97e1e7f8992ee54fa644f0a18",
+    "var/t604-root-collision-regression.log": "5d60c01db7a31f3344829de01242d64d0bcb41fc6aca1c17424b65d5b9ff2598",
+    "var/t604-root-map-collision-js.log": "6079480d738703afbd1587bbc3905e9ba9ea29b06ac1fa8926e2f10800cc73b4",
+    "var/t604-root-multimap.log": "284ac8be656512810492d743798e874c5f71e8cdfea75f62e8f760263c61ebe5"
+  },
+  "actual_game_server": false,
+  "actual_browser": false,
+  "scope": "Original resource/strict collision consumer/8-map offline paths; object animation and actual routes remain pending",
+  "artifacts_archived": {
+    "t599_files": 31,
+    "t604_files": 64,
+    "root": "var/milestone-archives",
+    "worktrees_retained": "Pending actual game milestone"
+  }
+}

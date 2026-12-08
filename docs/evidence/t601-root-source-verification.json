@@ -1,0 +1,21 @@
+{
+  "exe_sha256": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
+  "machine_code_ranges": [
+    {
+      "start": "0x44fad1",
+      "end": "0x44fbb5",
+      "sha256": "5215cb42827492aa04eb0ce6785c66c1ce610d68a889d50d1b79a7ac50ebbdf7"
+    },
+    {
+      "start": "0x44f740",
+      "end": "0x44f79a",
+      "sha256": "7c90431141d60284337defa88768e0c67679ce5bb9c88bfe81d0f3b94bbf466d"
+    },
+    {
+      "start": "0x44f1ed",
+      "end": "0x44f23a",
+      "sha256": "10e3e3023d23e61f6009c3bdcb94927651b895a67da54aa7c1b740509c8effd9"
+    }
+  ],
+  "scope": "Root verified original bytes and loader disassembly; no Windows runtime or real map acceptance"
+}

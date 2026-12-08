@@ -65,7 +65,7 @@ python3 scripts/setup_local.py \
 .venv/bin/python tools/build_preview.py
 ```
 
-完整构建为六张已注册地图（含017）导出区域配置，供网关和网页同步当前阻挡。只更新地图缓存也可运行
+完整构建为八张已注册地图（含017、059、023）导出区域配置，供网关和网页同步当前阻挡。只更新地图缓存也可运行
 `.venv/bin/python tools/build_playable_maps.py`。原地图057尚未解释的108字节尾部会保留在导出诊断中。
 
 `client_root` 指向包含 `data/` 和 `MixMaster.exe` 的原客户端目录，只在构建/资源解析测试时读取。日常游戏只需要生成缓存和账号配置。也可用 `LRMM_CLIENT_ROOT` 覆盖资源位置、`LRMM_CONFIG` 覆盖配置文件路径。`LRMM_SSH_HOST` 默认 mini，`LRMM_HTTP_PORT` 默认18800，`LRMM_PYTHON` 可指定 Python。

@@ -41,3 +41,6 @@ PYTHONPATH=tests/assets:tests/unit:tools /Users/jun/Repos/lrmm-web/.venv/bin/pyt
 新manifest SHA `d50c9836ab5a168cab26bcb8a771b119ba201f04287cc25abebcc1e726c3fe0d`，前值T599 `ab527259d87c83d6b47e36f23121ead27eadf90d3f38fb22ba204292b5243d3d`。root需统一更新gateway严格provenance、web mapID/按需入口、旧六图region provenance全局SHA与主assets-manifest，然后验收实际进入/移动反馈/刷新/恢复。新两图各五文件、19actor描述与197.png在after，旧18PNG及共享catalog/items完全不变。本子任务不把旧gateway对新manifest的严格拒绝称为产品回归或修改门禁。
 
 必要独有材料全部在`var/t604-assets`，`archive-manifest.json`保存其余所有文件相对路径、大小、SHA。root清理前须复制该目录并核manifest，确认任务停止、补丁等价集成与验收后再清理树/临时分支；本任务不自行清理、不推送。未验边界：浏览器表现、真实路线/碰撞与恢复、197实服实体/自然掉落、任务2经济操作、原Windows显示/战斗时钟与效果、地图对象动画和完整动态碰撞。
+
+## root集成
+原bdfd0e3→4138f04；公共gateway严格manifest/web白名单/index补8图；root重建8图与19actor并由实际build输出清单更新缓存。T601三段原机器码SHA主核，source证明归档。33新增资源/注册专项通过；同次误请求不存在test_map_collision导致该命令整体failed（日志保留），随后只跑正确test_map_collision_session/test_registered_regions_review通过；没有仅改期望消除错误。JS碰撞及八图各48路线/4跟随路线通过。evidence/t604-root-integration.json记录工作树SHA与日志SHA，非实服/Chrome。缓存维护曾误写gameplay-validation.json，断言在写清单前拒绝，改为读取真实gameplay-assets-validation.json输出清单；产物归档manifest是{files:...}，首次格式假设拒绝后按实际schema逐核64文件再复制到var/milestone-archives/t604/delivery。旧源/报告均未改，树保留待实服里程碑。
