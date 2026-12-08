@@ -1,0 +1,24 @@
+{
+  "task": "T606",
+  "status": "passed",
+  "source_commit": "205c880",
+  "report_sha256": "ffae116df0e3c31ea98b948967ccbf09f186ed2922abd8b5981b4174c1707465",
+  "synthetic": true,
+  "actual_browser": true,
+  "actual_game_server": false,
+  "api_requests": 9,
+  "checks": 5,
+  "screenshots": 7,
+  "unit_tests": 32,
+  "unit_seconds": 3.776,
+  "root_viewed": [
+    "01-normal-menu-decorated-first-stack-preview.png",
+    "03-all-three85-confirmed-exact-assets.png",
+    "06-new-epoch-restores-not-old-ack.png"
+  ],
+  "browser_server_closed": true,
+  "limitations": [
+    "Synthetic packet/state/UI evidence, not task2 actual game acceptance",
+    "No original-client visual comparison or real task2 persistence proof"
+  ]
+}

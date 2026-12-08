@@ -40,3 +40,5 @@ root唯一实服/API/SQL/Chrome/进程/共享生成缓存操作权。T592/T596/T
 活跃任务：T604树t604/codex/t604-quest2-route-assets/base2b32d4c，独占059/023/197构建注册与专属测试资料，不动公共gateway/web；T605树t605/codex/t605-quest2-accept-live/base732e685，仅实服driver/单测/task三文件，离线编写；T606树t606/codex/t606-quest2-browser/base732e685，仅离线Chrome验证脚本/任务与必要纯测试。三个agent均无实服/API/SQL/Chrome执行权。root随后运行合成Chrome并执行唯一真实057→003→017/任务2领取扣三珠/缺叶拒绝/刷新恢复。T599与T600已集成停工待实服验收；T59931文件已归档，未清树。当前源码732e685，所有游戏/SQLlease已释放、offline195，勿复用旧提交UUID。
 
 T604原bdfd0e3→4138f04已顺序集成，主缓存现8图/19actor/NPC9。公共manifest同步d50c9836，八图48路径各通过；33定向资源/注册检查及正确碰撞session/review专项通过（最初误命名模块导致整命令failed的日志保留）。T604独有64文件已归档，树待实服验收保留。完整默认不重新冒称当前新图已重跑，仍引用732e685的4908基线+本次定向回归。T605/T606仍离线编写，根进程/账号状态仍offline195无网关。
+
+T605原8670ac9→205c880、T606原fb4918e→0f1c159已顺序集成，32专项/3.776s零skip通过。T606 frozen205c880 Chrome actual01合成5场景/9API/7图通过，root目视三图及请求/截图SHA核验，报告已归档；仅离线浏览器，不冒称实服。两agent均停工，T607只读复核T605，root待首次真实执行。未改变offline195或三珠资产。
