@@ -1,0 +1,44 @@
+{
+  "task": "T696",
+  "baseline": "7034acb",
+  "scope": "offline synthetic DOM and adjacent JavaScript only",
+  "live_game_operations": 0,
+  "browser_runs": 0,
+  "checks": [
+    {
+      "command": "node tests/js/test_self_evasion_ui.js",
+      "result": "passed",
+      "coverage": "32 groups; original 22 retained, 10 new synthetic family groups"
+    },
+    {
+      "command": "node tests/js/test_skill_ui.js",
+      "result": "passed",
+      "coverage": "authoritative panel and safe I shortcut including input/IME"
+    },
+    {
+      "command": "node tests/js/test_skill_effect_transport.js",
+      "result": "passed",
+      "coverage": "current effect transport and no local expiry"
+    },
+    {
+      "command": "node tests/js/test_self_evasion_presentation.js",
+      "result": "passed",
+      "coverage": "19 groups, legacy presentation"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed",
+      "coverage": "clean"
+    }
+  ],
+  "files_sha256": {
+    "web/self-evasion-ui.js": "288a1296dc45b1472948e4c0098779cdee6443bc37d53e8a67b635c459310412",
+    "web/index.html": "72fda8fd60b7e973d055bb0dddc930979fcaaa2b24160bc32a692658986379ad",
+    "tests/js/test_self_evasion_ui.js": "9a4650c3eba0993c1491928b59a35ce9776c6a4808e565328bf826177895e118"
+  },
+  "limits": [
+    "Trusted current capability provider and API/shared guards are root integration work.",
+    "24-level routing fixtures are synthetic, not current configuration or live-cast verification.",
+    "No browser layout, new-family animation/audio, random result, cooldown, rejection or real recovery/persistence verified."
+  ]
+}
