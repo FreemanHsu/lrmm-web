@@ -15,3 +15,5 @@ hash覆盖生产Python/JS/样式/JSON、全部浏览器driver、tools依赖、ro
 里程碑由root验收集成后，先归档必要证据、检查无活动/未集成/独有var成果、核对补丁等价，再清理本任务worktree/本地分支；不等完整项目结束，不动main/主集成/用户分支或对外推送。
 
 离线验证：`PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests/unit -p test_core_revive_return_live_driver.py -v`，17项通过，1.732秒。覆盖actual08/Lv15/七宠、满HP variant1卷轴资格、A4/85/receipt缺证与顺序、全资产变化拒绝、53/8E/新67首空6、派生记录禁止直接查询、真实新67后C2/2600候选及0/255 partial、被动BD连续账本、四门metadata/native路径与占用端点、当前023原collision无需cache规划、每图七67+44、fresh epoch/lease、零A0/未知不重发/归属关闭和源码hash。合成测试不冒充实际。report保存stage/failed_stage，后续首实际错误可直接定位步骤，无认证内容。未跑全默认回归；root ffb88af已持有最新完整默认结果，未重新启动重复验证。没有任务var产物需迁移；实际资产仍以root最后offline291为准。
+
+root集成5dde429→2a95a10，17专项主库复核通过；无生产协议改动，actual08资产为唯一初始基线。agent停工，root将冻结提交后独占实际运行，lease/fresh/raw边界和报告另写var/t664-*；不把离线通过冒充真实复活/查询。
