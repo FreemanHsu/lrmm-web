@@ -49,3 +49,5 @@ PYTHONDONTWRITEBYTECODE=1 python3 tests/browser/test_equipment_enchant_live.py -
 源SHA覆盖现有生产/驱动/helper与T804两份归档证据、本记录；整段原包另保存SHA256。观察完成标记为`observed_random_confirmed_requires_root_asset_review`，不替代root资产/截图/原包/所选保存审查；真实拒绝、罕见切点、5910、319、其它配方及Windows保持欠项。
 
 代理验证边界：仅静态核对与AST，不执行self-check、浏览器或实服。AST语法、Flow/RandomFlow存在及唯一公共recover结构通过；`git diff --check`通过。静态核查已修正成功反馈断言为实际UI中的“添加目标附加属性”，未修改生产文案；result3原两次空目标85允许并保留，新增纯检查反例待root运行。代理已交付并停止，无提交，无必要var产物或临时工作树待清理。
+
+root actual01执行结果（源dcbab4d）：真实NPC77 9C报价0，正常311×6一次取得；五次新201购买各2500，原C4结果依次1/2/2/2/3，三类样本齐全提前结束。剩311槽13×1，旧201槽12保持，新增槽14强化1/1、15/16/17普通，18已销毁；GP771212，057/[110,81]。424动作→425完成态恢复→426退出→427重登→428正常退出；未开银行/取款，当前独审和所选SQL待。root目检实际失败保留/销毁全页面：明确材料消耗和装备结果，正常商店/背包可操作；无Windows对照。原包及35截图/完整报告归档t811-random-enchant-actual01，不能以随机样本估计概率。

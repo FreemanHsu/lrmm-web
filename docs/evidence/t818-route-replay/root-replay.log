@@ -1,0 +1,270 @@
+{
+  "original": {
+    "status": "error",
+    "message": "No safe goal route"
+  },
+  "proposed": {
+    "epoch": 431,
+    "actors": [
+      {
+        "slot": 0,
+        "generation": 0,
+        "target": [
+          186,
+          110
+        ]
+      },
+      {
+        "slot": 1,
+        "generation": 1,
+        "target": [
+          185,
+          110
+        ]
+      },
+      {
+        "slot": 2,
+        "generation": 2,
+        "target": [
+          184,
+          110
+        ]
+      },
+      {
+        "slot": 3,
+        "generation": 3,
+        "target": [
+          183,
+          110
+        ]
+      }
+    ]
+  },
+  "validation": [
+    {
+      "slot": 0,
+      "localCells": 7,
+      "reportedCells": 15,
+      "nearestLocal": 3,
+      "nearestReported": 4,
+      "threat383": {
+        "monster": "4:99",
+        "start": 3,
+        "local": [
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "reported": [
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "slot": 1,
+      "localCells": 7,
+      "reportedCells": 15,
+      "nearestLocal": 3,
+      "nearestReported": 4,
+      "threat383": {
+        "monster": "4:99",
+        "start": 3,
+        "local": [
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "reported": [
+          11,
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "slot": 2,
+      "localCells": 7,
+      "reportedCells": 15,
+      "nearestLocal": 4,
+      "nearestReported": 4,
+      "threat383": {
+        "monster": "4:99",
+        "start": 4,
+        "local": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "reported": [
+          12,
+          11,
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "slot": 3,
+      "localCells": 7,
+      "reportedCells": 15,
+      "nearestLocal": 4,
+      "nearestReported": 4,
+      "threat383": {
+        "monster": "4:99",
+        "start": 5,
+        "local": [
+          5,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "reported": [
+          13,
+          12,
+          11,
+          10,
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      }
+    }
+  ],
+  "checks": {
+    "readOnly": true,
+    "allNativePathsWalkable": true,
+    "allPathsNonGate": true,
+    "reportedOriginalFourCellClearance": true,
+    "localMonotonicEscapeNoReentry": true,
+    "allFinalTargetsFourCellClearance": true,
+    "unchangedBudgets": true
+  },
+  "counterexamples": [
+    {
+      "name": "new_unsafe_cell_same_distance",
+      "points": [
+        [
+          180,
+          109
+        ],
+        [
+          181,
+          109
+        ],
+        [
+          181,
+          110
+        ]
+      ],
+      "expected": false,
+      "accepted": false
+    },
+    {
+      "name": "closer_to_threat",
+      "points": [
+        [
+          180,
+          109
+        ],
+        [
+          181,
+          108
+        ],
+        [
+          181,
+          110
+        ]
+      ],
+      "expected": false,
+      "accepted": false
+    },
+    {
+      "name": "reenter_occupied_unsafe_cell",
+      "points": [
+        [
+          180,
+          109
+        ],
+        [
+          180,
+          110
+        ],
+        [
+          179,
+          109
+        ],
+        [
+          179,
+          110
+        ]
+      ],
+      "expected": false,
+      "accepted": false
+    },
+    {
+      "name": "reported_unsafe_start_still_rejected",
+      "accepted": false,
+      "expected": false
+    }
+  ]
+}

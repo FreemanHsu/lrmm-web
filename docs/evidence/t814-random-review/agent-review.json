@@ -1,0 +1,1786 @@
+{
+  "status": "finite_archive_review_consistent",
+  "report_sha256": "e585bd397f91f162de76e34776ae053894a2fc4f1dc22c76a3a16068fca30d28",
+  "raw_sha256": "1136bf476fe9ec6604442ca68b0729cae28b3c2a9414e063d80245574912c4f1",
+  "source": {
+    "count": 236,
+    "commit": "dcbab4df582a21367d9ec92914d3786e777d565c",
+    "resolved_from_commit": [
+      "docs/tasks/T811-random-enchant-live.md"
+    ]
+  },
+  "script_sha256": "ad67a0004fade08cc4fafe0dd6f0aaa0dd79a6f7b9c93e1d3028929953a3b4ed",
+  "http_count": 44,
+  "http_paths": {
+    "/api/login": 2,
+    "/api/characters/select": 2,
+    "/api/shop/open": 8,
+    "/api/shop/close": 8,
+    "/api/move": 10,
+    "/api/shop/buy": 6,
+    "/api/inventory/enchant": 5,
+    "/api/resync": 1,
+    "/api/logout": 2
+  },
+  "branches": [
+    1,
+    2,
+    2,
+    2,
+    3
+  ],
+  "operations": [
+    {
+      "label": "311_batch6",
+      "request_id": "3c0d4d0f-854a-4efc-a076-f9f82fab5fc7",
+      "intent_codec_hex": "9d0d6401000600"
+    },
+    {
+      "label": "201_trial_1",
+      "request_id": "9490336a-d16a-4cb2-91cc-d7d0bf26c3dd",
+      "intent_codec_hex": "9d086401070100"
+    },
+    {
+      "label": "random_1",
+      "request_id": "c8e3fb21-8364-46bb-a60c-8bdbcb4229aa",
+      "intent_codec_hex": "c3000e0d"
+    },
+    {
+      "label": "201_trial_2",
+      "request_id": "bf814b6f-b367-473d-96ea-b404d85519a8",
+      "intent_codec_hex": "9d086401070100"
+    },
+    {
+      "label": "random_2",
+      "request_id": "3cb066e9-20c9-488c-8ebc-6b9ab1df6465",
+      "intent_codec_hex": "c3000f0d"
+    },
+    {
+      "label": "201_trial_3",
+      "request_id": "cfe0fe38-4538-4541-a76f-83ec1ed31d9f",
+      "intent_codec_hex": "9d086401070100"
+    },
+    {
+      "label": "random_3",
+      "request_id": "954f09f6-11da-4e3d-9638-787291dcdc5d",
+      "intent_codec_hex": "c300100d"
+    },
+    {
+      "label": "201_trial_4",
+      "request_id": "ba5a55c3-49d5-481c-93da-45e4268b84dd",
+      "intent_codec_hex": "9d086401070100"
+    },
+    {
+      "label": "random_4",
+      "request_id": "312c3b25-470b-4037-bf8f-378c1bcfbd55",
+      "intent_codec_hex": "c300110d"
+    },
+    {
+      "label": "201_trial_5",
+      "request_id": "81c8f4af-b3d8-43d7-8caa-8b42dd72e6d2",
+      "intent_codec_hex": "9d086401070100"
+    },
+    {
+      "label": "random_5",
+      "request_id": "d69918bb-8257-4c34-8755-e59ce813fcc0",
+      "intent_codec_hex": "c300120d"
+    }
+  ],
+  "economic_packet_count": 28,
+  "economic_sequence": [
+    {
+      "raw_index": 73,
+      "epoch": 424,
+      "data": "850d01370106000000000000000000"
+    },
+    {
+      "raw_index": 74,
+      "epoch": 424,
+      "data": "be60f50b00"
+    },
+    {
+      "raw_index": 102,
+      "epoch": 424,
+      "data": "850e01c90001000000000000000000"
+    },
+    {
+      "raw_index": 103,
+      "epoch": 424,
+      "data": "be9ceb0b00"
+    },
+    {
+      "raw_index": 104,
+      "epoch": 424,
+      "data": "850d01370105000000000000000000"
+    },
+    {
+      "raw_index": 105,
+      "epoch": 424,
+      "data": "c401000e"
+    },
+    {
+      "raw_index": 106,
+      "epoch": 424,
+      "data": "850e01c90001000101000000000000"
+    },
+    {
+      "raw_index": 108,
+      "epoch": 424,
+      "data": "850f01c90001000000000000000000"
+    },
+    {
+      "raw_index": 109,
+      "epoch": 424,
+      "data": "bed8e10b00"
+    },
+    {
+      "raw_index": 110,
+      "epoch": 424,
+      "data": "850d01370104000000000000000000"
+    },
+    {
+      "raw_index": 111,
+      "epoch": 424,
+      "data": "c40200"
+    },
+    {
+      "raw_index": 112,
+      "epoch": 424,
+      "data": "850f01c90001000000000000000000"
+    },
+    {
+      "raw_index": 114,
+      "epoch": 424,
+      "data": "851001c90001000000000000000000"
+    },
+    {
+      "raw_index": 115,
+      "epoch": 424,
+      "data": "be14d80b00"
+    },
+    {
+      "raw_index": 116,
+      "epoch": 424,
+      "data": "850d01370103000000000000000000"
+    },
+    {
+      "raw_index": 117,
+      "epoch": 424,
+      "data": "c40200"
+    },
+    {
+      "raw_index": 118,
+      "epoch": 424,
+      "data": "851001c90001000000000000000000"
+    },
+    {
+      "raw_index": 120,
+      "epoch": 424,
+      "data": "851101c90001000000000000000000"
+    },
+    {
+      "raw_index": 121,
+      "epoch": 424,
+      "data": "be50ce0b00"
+    },
+    {
+      "raw_index": 122,
+      "epoch": 424,
+      "data": "850d01370102000000000000000000"
+    },
+    {
+      "raw_index": 123,
+      "epoch": 424,
+      "data": "c40200"
+    },
+    {
+      "raw_index": 124,
+      "epoch": 424,
+      "data": "851101c90001000000000000000000"
+    },
+    {
+      "raw_index": 126,
+      "epoch": 424,
+      "data": "851201c90001000000000000000000"
+    },
+    {
+      "raw_index": 127,
+      "epoch": 424,
+      "data": "be8cc40b00"
+    },
+    {
+      "raw_index": 128,
+      "epoch": 424,
+      "data": "851200"
+    },
+    {
+      "raw_index": 129,
+      "epoch": 424,
+      "data": "850d01370101000000000000000000"
+    },
+    {
+      "raw_index": 130,
+      "epoch": 424,
+      "data": "c40300"
+    },
+    {
+      "raw_index": 131,
+      "epoch": 424,
+      "data": "851200"
+    }
+  ],
+  "raw_catalogs": [
+    {
+      "phase": "initial_quote_201",
+      "npc_resource": 33,
+      "revision": 1,
+      "raw_index": 24
+    },
+    {
+      "phase": "initial_quote_311",
+      "npc_resource": 77,
+      "revision": 3,
+      "raw_index": 71
+    },
+    {
+      "phase": "purchase_catalog_311_batch6",
+      "npc_resource": 77,
+      "revision": 5,
+      "raw_index": 72
+    },
+    {
+      "phase": "purchase_catalog_201_trial_1",
+      "npc_resource": 33,
+      "revision": 7,
+      "raw_index": 101
+    },
+    {
+      "phase": "purchase_catalog_201_trial_2",
+      "npc_resource": 33,
+      "revision": 9,
+      "raw_index": 107
+    },
+    {
+      "phase": "purchase_catalog_201_trial_3",
+      "npc_resource": 33,
+      "revision": 11,
+      "raw_index": 113
+    },
+    {
+      "phase": "purchase_catalog_201_trial_4",
+      "npc_resource": 33,
+      "revision": 13,
+      "raw_index": 119
+    },
+    {
+      "phase": "purchase_catalog_201_trial_5",
+      "npc_resource": 33,
+      "revision": 15,
+      "raw_index": 125
+    }
+  ],
+  "phases": [
+    {
+      "phase": "fresh_entry",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 13
+    },
+    {
+      "phase": "initial_assets",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 13
+    },
+    {
+      "phase": "initial_quote_201",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 13
+    },
+    {
+      "phase": "actual_move_1",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 13
+    },
+    {
+      "phase": "actual_move_2",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 13
+    },
+    {
+      "phase": "actual_move_3",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 13
+    },
+    {
+      "phase": "actual_move_4",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 13
+    },
+    {
+      "phase": "actual_move_5",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 13
+    },
+    {
+      "phase": "actual_move_6",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 13
+    },
+    {
+      "phase": "initial_quote_311",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 13
+    },
+    {
+      "phase": "purchase_catalog_311_batch6",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 13
+    },
+    {
+      "phase": "buy_311_batch6_cancel",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 13
+    },
+    {
+      "phase": "before_buy_311_batch6",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 13
+    },
+    {
+      "phase": "buy_result_311_batch6",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 14
+    },
+    {
+      "phase": "buy_confirmed_311_batch6",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 14
+    },
+    {
+      "phase": "trial_1_full_before",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 14
+    },
+    {
+      "phase": "actual_move_1",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 14
+    },
+    {
+      "phase": "actual_move_2",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 14
+    },
+    {
+      "phase": "actual_move_3",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 14
+    },
+    {
+      "phase": "actual_move_4",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 14
+    },
+    {
+      "phase": "purchase_catalog_201_trial_1",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 14
+    },
+    {
+      "phase": "buy_201_trial_1_cancel",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 14
+    },
+    {
+      "phase": "before_buy_201_trial_1",
+      "epoch": 424,
+      "gold": 783712,
+      "purchase_cost": 0,
+      "pocket_count": 14
+    },
+    {
+      "phase": "buy_result_201_trial_1",
+      "epoch": 424,
+      "gold": 781212,
+      "purchase_cost": 2500,
+      "pocket_count": 15
+    },
+    {
+      "phase": "buy_confirmed_201_trial_1",
+      "epoch": 424,
+      "gold": 781212,
+      "purchase_cost": 2500,
+      "pocket_count": 15
+    },
+    {
+      "phase": "random_1_cancel",
+      "epoch": 424,
+      "gold": 781212,
+      "purchase_cost": 2500,
+      "pocket_count": 15
+    },
+    {
+      "phase": "before_random_1",
+      "epoch": 424,
+      "gold": 781212,
+      "purchase_cost": 2500,
+      "pocket_count": 15
+    },
+    {
+      "phase": "random_1_result",
+      "epoch": 424,
+      "gold": 781212,
+      "purchase_cost": 2500,
+      "pocket_count": 15
+    },
+    {
+      "phase": "random_1_confirmed",
+      "epoch": 424,
+      "gold": 781212,
+      "purchase_cost": 2500,
+      "pocket_count": 15
+    },
+    {
+      "phase": "trial_2_full_before",
+      "epoch": 424,
+      "gold": 781212,
+      "purchase_cost": 2500,
+      "pocket_count": 15
+    },
+    {
+      "phase": "purchase_catalog_201_trial_2",
+      "epoch": 424,
+      "gold": 781212,
+      "purchase_cost": 2500,
+      "pocket_count": 15
+    },
+    {
+      "phase": "buy_201_trial_2_cancel",
+      "epoch": 424,
+      "gold": 781212,
+      "purchase_cost": 2500,
+      "pocket_count": 15
+    },
+    {
+      "phase": "before_buy_201_trial_2",
+      "epoch": 424,
+      "gold": 781212,
+      "purchase_cost": 2500,
+      "pocket_count": 15
+    },
+    {
+      "phase": "buy_result_201_trial_2",
+      "epoch": 424,
+      "gold": 778712,
+      "purchase_cost": 5000,
+      "pocket_count": 16
+    },
+    {
+      "phase": "buy_confirmed_201_trial_2",
+      "epoch": 424,
+      "gold": 778712,
+      "purchase_cost": 5000,
+      "pocket_count": 16
+    },
+    {
+      "phase": "random_2_cancel",
+      "epoch": 424,
+      "gold": 778712,
+      "purchase_cost": 5000,
+      "pocket_count": 16
+    },
+    {
+      "phase": "before_random_2",
+      "epoch": 424,
+      "gold": 778712,
+      "purchase_cost": 5000,
+      "pocket_count": 16
+    },
+    {
+      "phase": "random_2_result",
+      "epoch": 424,
+      "gold": 778712,
+      "purchase_cost": 5000,
+      "pocket_count": 16
+    },
+    {
+      "phase": "random_2_confirmed",
+      "epoch": 424,
+      "gold": 778712,
+      "purchase_cost": 5000,
+      "pocket_count": 16
+    },
+    {
+      "phase": "trial_3_full_before",
+      "epoch": 424,
+      "gold": 778712,
+      "purchase_cost": 5000,
+      "pocket_count": 16
+    },
+    {
+      "phase": "purchase_catalog_201_trial_3",
+      "epoch": 424,
+      "gold": 778712,
+      "purchase_cost": 5000,
+      "pocket_count": 16
+    },
+    {
+      "phase": "buy_201_trial_3_cancel",
+      "epoch": 424,
+      "gold": 778712,
+      "purchase_cost": 5000,
+      "pocket_count": 16
+    },
+    {
+      "phase": "before_buy_201_trial_3",
+      "epoch": 424,
+      "gold": 778712,
+      "purchase_cost": 5000,
+      "pocket_count": 16
+    },
+    {
+      "phase": "buy_result_201_trial_3",
+      "epoch": 424,
+      "gold": 776212,
+      "purchase_cost": 7500,
+      "pocket_count": 17
+    },
+    {
+      "phase": "buy_confirmed_201_trial_3",
+      "epoch": 424,
+      "gold": 776212,
+      "purchase_cost": 7500,
+      "pocket_count": 17
+    },
+    {
+      "phase": "random_3_cancel",
+      "epoch": 424,
+      "gold": 776212,
+      "purchase_cost": 7500,
+      "pocket_count": 17
+    },
+    {
+      "phase": "before_random_3",
+      "epoch": 424,
+      "gold": 776212,
+      "purchase_cost": 7500,
+      "pocket_count": 17
+    },
+    {
+      "phase": "random_3_result",
+      "epoch": 424,
+      "gold": 776212,
+      "purchase_cost": 7500,
+      "pocket_count": 17
+    },
+    {
+      "phase": "random_3_confirmed",
+      "epoch": 424,
+      "gold": 776212,
+      "purchase_cost": 7500,
+      "pocket_count": 17
+    },
+    {
+      "phase": "trial_4_full_before",
+      "epoch": 424,
+      "gold": 776212,
+      "purchase_cost": 7500,
+      "pocket_count": 17
+    },
+    {
+      "phase": "purchase_catalog_201_trial_4",
+      "epoch": 424,
+      "gold": 776212,
+      "purchase_cost": 7500,
+      "pocket_count": 17
+    },
+    {
+      "phase": "buy_201_trial_4_cancel",
+      "epoch": 424,
+      "gold": 776212,
+      "purchase_cost": 7500,
+      "pocket_count": 17
+    },
+    {
+      "phase": "before_buy_201_trial_4",
+      "epoch": 424,
+      "gold": 776212,
+      "purchase_cost": 7500,
+      "pocket_count": 17
+    },
+    {
+      "phase": "buy_result_201_trial_4",
+      "epoch": 424,
+      "gold": 773712,
+      "purchase_cost": 10000,
+      "pocket_count": 18
+    },
+    {
+      "phase": "buy_confirmed_201_trial_4",
+      "epoch": 424,
+      "gold": 773712,
+      "purchase_cost": 10000,
+      "pocket_count": 18
+    },
+    {
+      "phase": "random_4_cancel",
+      "epoch": 424,
+      "gold": 773712,
+      "purchase_cost": 10000,
+      "pocket_count": 18
+    },
+    {
+      "phase": "before_random_4",
+      "epoch": 424,
+      "gold": 773712,
+      "purchase_cost": 10000,
+      "pocket_count": 18
+    },
+    {
+      "phase": "random_4_result",
+      "epoch": 424,
+      "gold": 773712,
+      "purchase_cost": 10000,
+      "pocket_count": 18
+    },
+    {
+      "phase": "random_4_confirmed",
+      "epoch": 424,
+      "gold": 773712,
+      "purchase_cost": 10000,
+      "pocket_count": 18
+    },
+    {
+      "phase": "trial_5_full_before",
+      "epoch": 424,
+      "gold": 773712,
+      "purchase_cost": 10000,
+      "pocket_count": 18
+    },
+    {
+      "phase": "purchase_catalog_201_trial_5",
+      "epoch": 424,
+      "gold": 773712,
+      "purchase_cost": 10000,
+      "pocket_count": 18
+    },
+    {
+      "phase": "buy_201_trial_5_cancel",
+      "epoch": 424,
+      "gold": 773712,
+      "purchase_cost": 10000,
+      "pocket_count": 18
+    },
+    {
+      "phase": "before_buy_201_trial_5",
+      "epoch": 424,
+      "gold": 773712,
+      "purchase_cost": 10000,
+      "pocket_count": 18
+    },
+    {
+      "phase": "buy_result_201_trial_5",
+      "epoch": 424,
+      "gold": 771212,
+      "purchase_cost": 12500,
+      "pocket_count": 19
+    },
+    {
+      "phase": "buy_confirmed_201_trial_5",
+      "epoch": 424,
+      "gold": 771212,
+      "purchase_cost": 12500,
+      "pocket_count": 19
+    },
+    {
+      "phase": "random_5_cancel",
+      "epoch": 424,
+      "gold": 771212,
+      "purchase_cost": 12500,
+      "pocket_count": 19
+    },
+    {
+      "phase": "before_random_5",
+      "epoch": 424,
+      "gold": 771212,
+      "purchase_cost": 12500,
+      "pocket_count": 19
+    },
+    {
+      "phase": "random_5_result",
+      "epoch": 424,
+      "gold": 771212,
+      "purchase_cost": 12500,
+      "pocket_count": 18
+    },
+    {
+      "phase": "random_5_confirmed",
+      "epoch": 424,
+      "gold": 771212,
+      "purchase_cost": 12500,
+      "pocket_count": 18
+    },
+    {
+      "phase": "recovered",
+      "epoch": 425,
+      "gold": 771212,
+      "purchase_cost": 12500,
+      "pocket_count": 18
+    },
+    {
+      "phase": "relogged",
+      "epoch": 427,
+      "gold": 771212,
+      "purchase_cost": 12500,
+      "pocket_count": 18
+    },
+    {
+      "phase": "final_assets",
+      "epoch": 427,
+      "gold": 771212,
+      "purchase_cost": 12500,
+      "pocket_count": 18
+    }
+  ],
+  "normal_closes": [
+    {
+      "closed_epoch": 425,
+      "offline_epoch": 426
+    },
+    {
+      "closed_epoch": 427,
+      "offline_epoch": 428
+    }
+  ],
+  "initial_assets": {
+    "map": "057",
+    "inventory": {
+      "pocket": {
+        "0": {
+          "slot": 0,
+          "item": 8326,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 10800,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "1": {
+          "slot": 1,
+          "item": 8593,
+          "count": 99,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "2": {
+          "slot": 2,
+          "item": 8115,
+          "count": 8,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "3": {
+          "slot": 3,
+          "item": 5905,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "4": {
+          "slot": 4,
+          "item": 5904,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "5": {
+          "slot": 5,
+          "item": 5906,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "6": {
+          "slot": 6,
+          "item": 5907,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "7": {
+          "slot": 7,
+          "item": 5908,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "8": {
+          "slot": 8,
+          "item": 5908,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "9": {
+          "slot": 9,
+          "item": 5909,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "10": {
+          "slot": 10,
+          "item": 5909,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "11": {
+          "slot": 11,
+          "item": 5910,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "12": {
+          "slot": 12,
+          "item": 201,
+          "count": 1,
+          "option": 1,
+          "option_level": 1,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "equipment": {}
+    },
+    "skills": [
+      {
+        "skill": 1,
+        "level": 2,
+        "allocated_sp": 8
+      },
+      {
+        "skill": 2,
+        "level": 1,
+        "allocated_sp": 3
+      },
+      {
+        "skill": 4,
+        "level": 0,
+        "allocated_sp": 0
+      },
+      {
+        "skill": 8,
+        "level": 0,
+        "allocated_sp": 0
+      }
+    ],
+    "skill_points": 3,
+    "quests": {
+      "1": 2,
+      "2": 2
+    },
+    "player": {
+      "name": "1707120702",
+      "type": 0,
+      "level": 15,
+      "gold": 783712,
+      "experience": "23100",
+      "base_experience": "17757",
+      "next_experience": "23569",
+      "free_points": 49,
+      "nickname": 1,
+      "color": 8569,
+      "appearance": 0,
+      "guild": {
+        "id": 0,
+        "name": "",
+        "rank": 0
+      },
+      "effects": [],
+      "hp": 59,
+      "max_hp": 59,
+      "stats": [
+        0,
+        17,
+        5,
+        15,
+        5,
+        3,
+        3,
+        1,
+        5,
+        0,
+        59,
+        15,
+        59,
+        15
+      ]
+    },
+    "pets": {
+      "1:0": {
+        "storage": 1,
+        "slot": 0,
+        "resource": 269,
+        "name": "马尔伊诺",
+        "level": 16,
+        "sex": 0,
+        "variant": 0,
+        "record91": 0,
+        "experience": "23569",
+        "base_experience": "23569",
+        "next_experience": "30753",
+        "synergy": 0,
+        "equipment_slots": 1,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "stats": [
+          0,
+          23,
+          27,
+          30,
+          23,
+          4,
+          4,
+          4,
+          12,
+          11,
+          5,
+          5,
+          116,
+          33
+        ]
+      },
+      "1:2": {
+        "storage": 1,
+        "slot": 2,
+        "resource": 208,
+        "name": "变异邦迪",
+        "level": 16,
+        "sex": 0,
+        "variant": 0,
+        "record91": 0,
+        "experience": "23569",
+        "base_experience": "23569",
+        "next_experience": "30753",
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "stats": [
+          0,
+          23,
+          12,
+          36,
+          25,
+          4,
+          4,
+          4,
+          12,
+          24,
+          121,
+          35,
+          121,
+          35
+        ]
+      },
+      "1:3": {
+        "storage": 1,
+        "slot": 3,
+        "resource": 341,
+        "name": "变异大眼",
+        "level": 38,
+        "sex": 0,
+        "variant": 1,
+        "record91": 0,
+        "experience": "1772989",
+        "base_experience": "1772989",
+        "next_experience": "2007498",
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "stats": [
+          0,
+          60,
+          28,
+          96,
+          64,
+          8,
+          8,
+          9,
+          36,
+          54,
+          606,
+          74,
+          606,
+          74
+        ]
+      },
+      "1:4": {
+        "storage": 1,
+        "slot": 4,
+        "resource": 327,
+        "name": "斯芬克思",
+        "level": 38,
+        "sex": 0,
+        "variant": 1,
+        "record91": 0,
+        "experience": "1772989",
+        "base_experience": "1772989",
+        "next_experience": "2007498",
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "stats": [
+          0,
+          60,
+          28,
+          129,
+          58,
+          8,
+          8,
+          9,
+          36,
+          16,
+          699,
+          68,
+          699,
+          68
+        ]
+      },
+      "1:5": {
+        "storage": 1,
+        "slot": 5,
+        "resource": 278,
+        "name": "顽皮球",
+        "level": 35,
+        "sex": 0,
+        "variant": 1,
+        "record91": 0,
+        "experience": "1184451",
+        "base_experience": "1184451",
+        "next_experience": "1363170",
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "stats": [
+          0,
+          92,
+          29,
+          83,
+          55,
+          7,
+          7,
+          8,
+          32,
+          14,
+          610,
+          65,
+          610,
+          65
+        ]
+      },
+      "1:6": {
+        "storage": 1,
+        "slot": 6,
+        "resource": 208,
+        "name": "变异邦迪",
+        "level": 16,
+        "sex": 0,
+        "variant": 0,
+        "record91": 0,
+        "experience": "29269",
+        "base_experience": "23569",
+        "next_experience": "30753",
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "stats": [
+          0,
+          24,
+          12,
+          36,
+          40,
+          4,
+          4,
+          4,
+          12,
+          8,
+          131,
+          50,
+          131,
+          50
+        ]
+      }
+    },
+    "initial_44": {
+      "bytes": 21,
+      "payload_hex": "0a0000020000000000000000000000000000000000"
+    },
+    "synthesis_techniques": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "final_assets": {
+    "map": "057",
+    "inventory": {
+      "pocket": {
+        "0": {
+          "slot": 0,
+          "item": 8326,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 10800,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "1": {
+          "slot": 1,
+          "item": 8593,
+          "count": 99,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "2": {
+          "slot": 2,
+          "item": 8115,
+          "count": 8,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "3": {
+          "slot": 3,
+          "item": 5905,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "4": {
+          "slot": 4,
+          "item": 5904,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "5": {
+          "slot": 5,
+          "item": 5906,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "6": {
+          "slot": 6,
+          "item": 5907,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "7": {
+          "slot": 7,
+          "item": 5908,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "8": {
+          "slot": 8,
+          "item": 5908,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "9": {
+          "slot": 9,
+          "item": 5909,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "10": {
+          "slot": 10,
+          "item": 5909,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "11": {
+          "slot": 11,
+          "item": 5910,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "12": {
+          "slot": 12,
+          "item": 201,
+          "count": 1,
+          "option": 1,
+          "option_level": 1,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "13": {
+          "slot": 13,
+          "item": 311,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "14": {
+          "slot": 14,
+          "item": 201,
+          "count": 1,
+          "option": 1,
+          "option_level": 1,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "15": {
+          "slot": 15,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "16": {
+          "slot": 16,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "17": {
+          "slot": 17,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "equipment": {}
+    },
+    "skills": [
+      {
+        "skill": 1,
+        "level": 2,
+        "allocated_sp": 8
+      },
+      {
+        "skill": 2,
+        "level": 1,
+        "allocated_sp": 3
+      },
+      {
+        "skill": 4,
+        "level": 0,
+        "allocated_sp": 0
+      },
+      {
+        "skill": 8,
+        "level": 0,
+        "allocated_sp": 0
+      }
+    ],
+    "skill_points": 3,
+    "quests": {
+      "1": 2,
+      "2": 2
+    },
+    "player": {
+      "name": "1707120702",
+      "type": 0,
+      "level": 15,
+      "gold": 771212,
+      "experience": "23100",
+      "base_experience": "17757",
+      "next_experience": "23569",
+      "free_points": 49,
+      "nickname": 1,
+      "color": 8569,
+      "appearance": 0,
+      "guild": {
+        "id": 0,
+        "name": "",
+        "rank": 0
+      },
+      "effects": [],
+      "hp": 59,
+      "max_hp": 59,
+      "stats": [
+        0,
+        17,
+        5,
+        15,
+        5,
+        3,
+        3,
+        1,
+        5,
+        0,
+        59,
+        15,
+        59,
+        15
+      ]
+    },
+    "pets": {
+      "1:0": {
+        "storage": 1,
+        "slot": 0,
+        "resource": 269,
+        "name": "马尔伊诺",
+        "level": 16,
+        "sex": 0,
+        "variant": 0,
+        "record91": 0,
+        "experience": "23569",
+        "base_experience": "23569",
+        "next_experience": "30753",
+        "synergy": 0,
+        "equipment_slots": 1,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "stats": [
+          0,
+          23,
+          27,
+          30,
+          23,
+          4,
+          4,
+          4,
+          12,
+          11,
+          5,
+          5,
+          116,
+          33
+        ]
+      },
+      "1:2": {
+        "storage": 1,
+        "slot": 2,
+        "resource": 208,
+        "name": "变异邦迪",
+        "level": 16,
+        "sex": 0,
+        "variant": 0,
+        "record91": 0,
+        "experience": "23569",
+        "base_experience": "23569",
+        "next_experience": "30753",
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "stats": [
+          0,
+          23,
+          12,
+          36,
+          25,
+          4,
+          4,
+          4,
+          12,
+          24,
+          121,
+          35,
+          121,
+          35
+        ]
+      },
+      "1:3": {
+        "storage": 1,
+        "slot": 3,
+        "resource": 341,
+        "name": "变异大眼",
+        "level": 38,
+        "sex": 0,
+        "variant": 1,
+        "record91": 0,
+        "experience": "1772989",
+        "base_experience": "1772989",
+        "next_experience": "2007498",
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "stats": [
+          0,
+          60,
+          28,
+          96,
+          64,
+          8,
+          8,
+          9,
+          36,
+          54,
+          606,
+          74,
+          606,
+          74
+        ]
+      },
+      "1:4": {
+        "storage": 1,
+        "slot": 4,
+        "resource": 327,
+        "name": "斯芬克思",
+        "level": 38,
+        "sex": 0,
+        "variant": 1,
+        "record91": 0,
+        "experience": "1772989",
+        "base_experience": "1772989",
+        "next_experience": "2007498",
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "stats": [
+          0,
+          60,
+          28,
+          129,
+          58,
+          8,
+          8,
+          9,
+          36,
+          16,
+          699,
+          68,
+          699,
+          68
+        ]
+      },
+      "1:5": {
+        "storage": 1,
+        "slot": 5,
+        "resource": 278,
+        "name": "顽皮球",
+        "level": 35,
+        "sex": 0,
+        "variant": 1,
+        "record91": 0,
+        "experience": "1184451",
+        "base_experience": "1184451",
+        "next_experience": "1363170",
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "stats": [
+          0,
+          92,
+          29,
+          83,
+          55,
+          7,
+          7,
+          8,
+          32,
+          14,
+          610,
+          65,
+          610,
+          65
+        ]
+      },
+      "1:6": {
+        "storage": 1,
+        "slot": 6,
+        "resource": 208,
+        "name": "变异邦迪",
+        "level": 16,
+        "sex": 0,
+        "variant": 0,
+        "record91": 0,
+        "experience": "29269",
+        "base_experience": "23569",
+        "next_experience": "30753",
+        "synergy": 0,
+        "equipment_slots": 0,
+        "equipment_items": [
+          0,
+          0,
+          0
+        ],
+        "equipment_durations": [
+          0,
+          0,
+          0
+        ],
+        "stats": [
+          0,
+          24,
+          12,
+          36,
+          40,
+          4,
+          4,
+          4,
+          12,
+          8,
+          131,
+          50,
+          131,
+          50
+        ]
+      }
+    },
+    "initial_44": {
+      "bytes": 21,
+      "payload_hex": "0a0000020000000000000000000000000000000000"
+    },
+    "synthesis_techniques": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "unexplained_differences": [],
+  "limits": [
+    "RX archive plus HTTP/counters; encoded intents are reconstructed, not outbound capture.",
+    "No probability estimation, refusal, pending cut, other target/recipe or Windows acceptance.",
+    "No fresh bank balance or SQL query; selected SQL/screenshots remain root review."
+  ]
+}

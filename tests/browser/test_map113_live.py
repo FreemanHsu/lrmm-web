@@ -145,8 +145,17 @@ PLAN = r'''v=>{
  const allowed=p=>p.x>=0&&p.x<256&&p.y>=0&&p.y<256&&
    (meta.getUint16(2*(p.x*256+p.y),true)<100||v.gate!==null&&meta.getUint16(2*(p.x*256+p.y),true)===v.gate&&inBox(p,v.bounds))&&
    !monsters.some(e=>Math.max(Math.abs(p.x-e.cell[0]),Math.abs(p.y-e.cell[1]))<4);
+ const hardAllowed=p=>p.x>=0&&p.x<256&&p.y>=0&&p.y<256&&(meta.getUint16(2*(p.x*256+p.y),true)<100||v.gate!==null&&meta.getUint16(2*(p.x*256+p.y),true)===v.gate&&inBox(p,v.bounds));
+ const occupied=p=>members.some(a=>a.cell.x===p.x&&a.cell.y===p.y);
+ const distance=(p,e)=>Math.max(Math.abs(p.x-e.cell[0]),Math.abs(p.y-e.cell[1]));
+ const escapePath=(path,a)=>path.every(p=>hardAllowed(p)&&(allowed(p)||occupied(p)))&&monsters.every(e=>{
+  const floor=Math.min(4,distance(a.cell,e));
+  if(path.some(p=>distance(p,e)<floor)||distance(path.at(-1),e)<4)return false;
+  for(let i=1;i<path.length;i++)if(distance(path[i],e)<Math.min(4,distance(path[i-1],e)))return false;
+  return true;
+ });
  const safe=new WorldNavigation.Navigation(256,256,w.nav.flags.slice());
- for(let x=0;x<256;x++)for(let y=0;y<256;y++)if(!allowed({x,y}))safe.flags[x*256+y]|=7;
+ for(let x=0;x<256;x++)for(let y=0;y<256;y++)if(!allowed({x,y})&&!(hardAllowed({x,y})&&occupied({x,y})))safe.flags[x*256+y]|=7;
  const from=w.sim.player.cell,goals=[];
  if(v.goal)goals.push({x:v.goal[0],y:v.goal[1]});
  else for(let x=v.bounds[0];x<=v.bounds[1];x++)for(let y=v.bounds[2];y<=v.bounds[3];y++)goals.push({x,y});
@@ -161,7 +170,7 @@ PLAN = r'''v=>{
      const a=members.find(m=>m.serverSlot===actor.slot),m=v.state.latest.find(m=>m.slot===actor.slot),to={x:actor.target[0],y:actor.target[1]};
      if(!a||!m||a.generation!==actor.generation||m.generation!==actor.generation){ok=false;break;}
      const local=w.nav.findNative(a.cell,to,actor.slot?1:0),reported=w.nav.findNative({x:m.cell[0],y:m.cell[1]},to,actor.slot?1:0);
-     if(local.status!=='ok'||reported.status!=='ok'||local.path.length>17||reported.path.length>49||!local.path.every(allowed)||!reported.path.every(allowed)){ok=false;break;}
+     if(local.status!=='ok'||reported.status!=='ok'||local.path.length>17||reported.path.length>49||!escapePath(local.path,a)||!reported.path.every(allowed)){ok=false;break;}
      paths.push({slot:actor.slot,local:local.path,reported:reported.path});
    }
    if(ok)return {goal,options,paths,stream:l.generation,body:{epoch:l.epoch,actors:plan.actors},target:plan.target,start:[from.x,from.y]};
@@ -206,7 +215,9 @@ class Flow:
             require(s['epoch'] == epoch and s['world']['map'] == map_id, 'Unexpected route entry')
             if goal is not None and p.evaluate('g=>worldPreview.sim.player.cell.x===g[0]&&worldPreview.sim.player.cell.y===g[1]',goal):return s
             require(self.moves < self.mode['max_moves'], 'Movement budget exhausted')
-            plan = p.evaluate(PLAN, dict(state=s,gate=attr if gate else None,bounds=bounds if gate else None,goal=goal))
+            preview = p.evaluate('v=>{try{return {plan:('+PLAN+')(v)}}catch(e){return {error:String(e.message)}}}', dict(state=s,gate=attr if gate else None,bounds=bounds if gate else None,goal=goal))
+            require('plan' in preview, 'Navigation preview refused: '+str(preview.get('error','unknown'))[:100])
+            plan = preview['plan']
             signature = (tuple(plan['start']), plan['target']['x'], plan['target']['y'])
             require(signature not in seen, 'Repeated segment; no speculative resend'); seen.add(signature)
             offset = self.raw.stat().st_size

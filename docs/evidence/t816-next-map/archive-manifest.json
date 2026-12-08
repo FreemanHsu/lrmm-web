@@ -1,0 +1,20 @@
+{
+  "scope": "T816 bounded gate exclusion; no live evidence",
+  "files": [
+    {
+      "path": "var/t816-review/check_routes.py",
+      "bytes": 2416,
+      "sha256": "65e3c69c4fc603ea9b2755fba4416cf5aa322c5476b73fbf89b558cfd934697f"
+    },
+    {
+      "path": "var/t816-review/routes.json",
+      "bytes": 1892,
+      "sha256": "998ce43ae2e0458569dd474bd6bb0f7de7f62f3404bea2caded0534d238633cf"
+    },
+    {
+      "path": "docs/tasks/T816-next-map.md",
+      "bytes": 4201,
+      "sha256": "c1e6194259fb5fac254c891d069db541e606bbc857628c309f48df65434bc9e3"
+    }
+  ]
+}

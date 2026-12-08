@@ -27,3 +27,20 @@ PYTHONDONTWRITEBYTECODE=1 python3 tools/check_enchant_result_save.py --material3
 ```
 
 代理已交付并停止，无待清理任务分支/worktree。root实际SQL结果另记，不能将上述纯检查作为SQL通过。
+
+## 实际SELECT01及serial规则纠正
+
+root随后唯一实际SELECT已返回75列，console_logged_out/source_hashes_stable均true；`var/t811-random-save-01.json` 保持原 `complete=false` 不覆盖。全部原expected非空值均相等，唯一失败是初版把可堆叠311的serial也要求正数。本次槽13实际serial=0；五个201序列均为正。上方“六个正serial”仅描述初版错误规则，已由以下原证纠正，不代表服务器存档缺陷。
+
+先向root报告依据后才改工具，未再API/SQL：
+
+- T798 `docs/evidence/t798-enchant-shop-generation.json` 原MakeNew：`08064e08`检查maxCnt，非零时`08064e12/08064e19`将serial低/高双字清0；只有maxCnt0经`08064e60..08064e83`调用 `CSerial::getSerial`写新serial。BuyItem `080c85a2`调用此MakeNew。
+- 同归档AddMyPocketItem：堆叠首空`080a418f`调用Set复制完整记录；已有堆`080a41b3`只更新count，不生成新serial。make_new/buy_initialize_and_capacity/pocket_nonstack_and_stack三窗原hex SHA均已重算核同，未读取配置或新增区域研究。
+- T804 `docs/evidence/t804-random-enchant-source.json`原表311 maxCnt999、201 maxCnt0，确定适用上述两个分支。
+- `docs/evidence/t128-split-save.json`为既有实际passed/console退出，普通3704槽18×985和79×1均serial字符串0；T120/T507已有一致的堆叠规则。此历史证据只是同机制旁证，不冒充本次311新查询。
+
+修正仅移除槽13的正数规则并把该列expected从None改为严格0；五个201仍必须正serial。75列查询完全未变，default875维持原形状。旧SQL执行时工具全文归档 `var/t815-review/original-check-enchant-result-save.py`，hash与原SQL报告记录一致。有限纯检查再次通过（含311非零serial拒绝）；未扩展测试范围。
+
+`var/t815-review/review-captured-save.py` 只使用已捕获75字段，核原报告失败/console退出/源稳定、实际报告hash、原QUERY精确相等、旧工具归档和其它传输依赖hash；先复现旧规则失败，再断言仅expected第25列None→0且正serial列移除25。重验原证hash及历史3704记录后，用修正规则离线比对全部75字段，保存 `var/t815-review/captured-save-review-01.json`：selected_fields_match=true、new_sql_queries=0、original_complete=false。原失败报告与实际报告原字节再次核同。
+
+离线复核确认已捕获GP771212、新读shared_bank4196989900与历史相等，311总量1、201总量5及相关槽全部匹配；不是当前新实时核对、未补造新offline守卫、未重查SQL，也未将原报告改成成功。代理再次冻结工具并停止；root可继续114流程。

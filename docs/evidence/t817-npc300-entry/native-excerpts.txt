@@ -1,0 +1,678 @@
+08072020 <CQuest::SendQuestLogRefreshPacket(QUEST_LOG_INFO const&, unsigned short)>:
+ 8072020:      	push	ebp
+ 8072021:      	mov	ebp, esp
+ 8072023:      	push	esi
+ 8072024:      	push	ebx
+ 8072025:      	sub	esp, 0x1030
+ 807202b:      	mov	eax, dword ptr [ebp + 0xc]
+ 807202e:      	lea	esi, [ebp - 0x101a]
+ 8072034:      	movzx	ebx, word ptr [ebp + 0x10]
+ 8072038:      	movzx	edx, word ptr [eax]
+ 807203b:      	mov	word ptr [ebp - 0xb], dx
+ 807203f:      	movzx	eax, byte ptr [eax + 0x2]
+ 8072043:      	mov	dword ptr [esp], esi
+ 8072046:      	mov	byte ptr [ebp - 0x9], al
+ 8072049:      	call	0x80cd6e0 <XPACKET::XPACKET()>
+ 807204e:      	mov	dword ptr [esp + 0x4], 0x42
+ 8072056:      	mov	dword ptr [esp], esi
+ 8072059:      	call	0x80cc7d0 <XPACKET::AddByte(unsigned char)>
+ 807205e:      	lea	eax, [ebp - 0xb]
+ 8072061:      	mov	dword ptr [esp + 0x8], 0x3
+ 8072069:      	mov	dword ptr [esp + 0x4], eax
+ 807206d:      	mov	dword ptr [esp], esi
+ 8072070:      	call	0x80cd3b0 <XPACKET::AddStruct(void*, unsigned short)>
+ 8072075:      	movzx	eax, bx
+ 8072078:      	mov	dword ptr [esp + 0x4], esi
+ 807207c:      	mov	dword ptr [esp], eax
+ 807207f:      	call	0x80e47c0 <AddTo_ZC_SendQ(unsigned short, XPACKET*)>
+ 8072084:      	mov	dword ptr [esp], esi
+ 8072087:      	call	0x80cd660 <XPACKET::~XPACKET()>
+ 807208c:      	add	esp, 0x1030
+ 8072092:      	pop	ebx
+ 8072093:      	pop	esi
+ 8072094:      	pop	ebp
+ 8072095:      	ret
+ 8072096:      	mov	ebx, eax
+ 8072098:      	mov	dword ptr [esp], esi
+ 807209b:      	call	0x80cd660 <XPACKET::~XPACKET()>
+ 80720a0:      	mov	dword ptr [esp], ebx
+ 80720a3:      	call	0x804d058 <_Unwind_Resume@plt>
+ 80720a8:      	nop
+ 80720a9:      	lea	esi, [esi + eiz]
+
+
+08072ba0 <CQuest::EndQuest(unsigned short, unsigned short)>:
+ 8072ba0:      	push	ebp
+ 8072ba1:      	mov	ebp, esp
+ 8072ba3:      	push	edi
+ 8072ba4:      	push	esi
+ 8072ba5:      	push	ebx
+ 8072ba6:      	sub	esp, 0x1c
+ 8072ba9:      	mov	edi, dword ptr [ebp + 0x8]
+ 8072bac:      	movzx	eax, word ptr [ebp + 0x10]
+ 8072bb0:      	movzx	ebx, word ptr [ebp + 0xc]
+ 8072bb4:      	lea	esi, [edi + 0x94]
+ 8072bba:      	mov	edx, dword ptr [esi + 0x8]
+ 8072bbd:      	mov	word ptr [ebp - 0xe], ax
+ 8072bc1:      	lea	eax, [edi + 0x98]
+ 8072bc7:      	mov	ecx, eax
+ 8072bc9:      	lea	esi, [esi + eiz]
+ 8072bd0:      	test	edx, edx
+ 8072bd2:      	je	0x8072be3 <CQuest::EndQuest(unsigned short, unsigned short)+0x43>
+ 8072bd4:      	cmp	bx, word ptr [edx + 0x10]
+ 8072bd8:      	ja	0x8072c07 <CQuest::EndQuest(unsigned short, unsigned short)+0x67>
+ 8072bda:      	mov	ecx, edx
+ 8072bdc:      	mov	edx, dword ptr [edx + 0x8]
+ 8072bdf:      	test	edx, edx
+ 8072be1:      	jne	0x8072bd4 <CQuest::EndQuest(unsigned short, unsigned short)+0x34>
+ 8072be3:      	cmp	ecx, eax
+ 8072be5:      	mov	edx, eax
+ 8072be7:      	je	0x8072bf0 <CQuest::EndQuest(unsigned short, unsigned short)+0x50>
+ 8072be9:      	cmp	bx, word ptr [ecx + 0x10]
+ 8072bed:      	jae	0x8072c0c <CQuest::EndQuest(unsigned short, unsigned short)+0x6c>
+ 8072bef:      	nop
+ 8072bf0:      	lea	eax, [esi + 0x4]
+ 8072bf3:      	cmp	edx, eax
+ 8072bf5:      	je	0x8072bfd <CQuest::EndQuest(unsigned short, unsigned short)+0x5d>
+ 8072bf7:      	cmp	byte ptr [edx + 0x16], 0x1
+ 8072bfb:      	je	0x8072c10 <CQuest::EndQuest(unsigned short, unsigned short)+0x70>
+ 8072bfd:      	add	esp, 0x1c
+ 8072c00:      	xor	eax, eax
+ 8072c02:      	pop	ebx
+ 8072c03:      	pop	esi
+ 8072c04:      	pop	edi
+ 8072c05:      	pop	ebp
+ 8072c06:      	ret
+ 8072c07:      	mov	edx, dword ptr [edx + 0xc]
+ 8072c0a:      	jmp	0x8072bd0 <CQuest::EndQuest(unsigned short, unsigned short)+0x30>
+ 8072c0c:      	mov	edx, ecx
+ 8072c0e:      	jmp	0x8072bf0 <CQuest::EndQuest(unsigned short, unsigned short)+0x50>
+ 8072c10:      	lea	esi, [edx + 0x14]
+ 8072c13:      	mov	byte ptr [esi + 0x2], 0x2
+ 8072c17:      	mov	dword ptr [esp], 0x0
+ 8072c1e:      	call	0x804cca8 <time@plt>
+ 8072c23:      	mov	dword ptr [esi + 0x8], eax
+ 8072c26:      	movzx	eax, word ptr [esi + 0xc]
+ 8072c2a:      	cmp	ax, 0xfde7
+ 8072c2e:      	ja	0x8072c37 <CQuest::EndQuest(unsigned short, unsigned short)+0x97>
+ 8072c30:      	add	eax, 0x1
+ 8072c33:      	mov	word ptr [esi + 0xc], ax
+ 8072c37:      	movzx	eax, word ptr [ebp - 0xe]
+ 8072c3b:      	mov	dword ptr [esp + 0x4], esi
+ 8072c3f:      	mov	dword ptr [esp], edi
+ 8072c42:      	mov	dword ptr [esp + 0x8], eax
+ 8072c46:      	call	0x8072020 <CQuest::SendQuestLogRefreshPacket(QUEST_LOG_INFO const&, unsigned short)>
+ 8072c4b:      	movzx	eax, bx
+ 8072c4e:      	mov	dword ptr [esp + 0x4], eax
+ 8072c52:      	mov	dword ptr [esp], edi
+ 8072c55:      	call	0x8072a30 <CQuest::AddLogReplaceList(unsigned short)>
+ 8072c5a:      	add	esp, 0x1c
+ 8072c5d:      	mov	eax, 0x1
+ 8072c62:      	pop	ebx
+ 8072c63:      	pop	esi
+ 8072c64:      	pop	edi
+ 8072c65:      	pop	ebp
+ 8072c66:      	ret
+ 8072c67:      	nop
+ 8072c68:      	nop
+ 8072c69:      	lea	esi, [esi + eiz]
+
+
+08072c70 <CQuest::StartQuest(unsigned short, unsigned short)>:
+ 8072c70:      	push	ebp
+ 8072c71:      	mov	ebp, esp
+ 8072c73:      	push	edi
+ 8072c74:      	push	esi
+ 8072c75:      	push	ebx
+ 8072c76:      	sub	esp, 0x5c
+ 8072c79:      	mov	edi, dword ptr [ebp + 0x8]
+ 8072c7c:      	movzx	eax, word ptr [ebp + 0x10]
+ 8072c80:      	movzx	esi, word ptr [ebp + 0xc]
+ 8072c84:      	add	edi, 0x94
+ 8072c8a:      	cmp	dword ptr [edi + 0x14], 0xc8
+ 8072c91:      	mov	word ptr [ebp - 0x4a], ax
+ 8072c95:      	je	0x8072dce <CQuest::StartQuest(unsigned short, unsigned short)+0x15e>
+ 8072c9b:      	mov	ecx, dword ptr [ebp + 0x8]
+ 8072c9e:      	mov	eax, dword ptr [edi + 0x8]
+ 8072ca1:      	add	ecx, 0x98
+ 8072ca7:      	mov	edx, ecx
+ 8072ca9:      	lea	esi, [esi + eiz]
+ 8072cb0:      	test	eax, eax
+ 8072cb2:      	je	0x8072cc3 <CQuest::StartQuest(unsigned short, unsigned short)+0x53>
+ 8072cb4:      	cmp	si, word ptr [eax + 0x10]
+ 8072cb8:      	ja	0x8072d22 <CQuest::StartQuest(unsigned short, unsigned short)+0xb2>
+ 8072cba:      	mov	edx, eax
+ 8072cbc:      	mov	eax, dword ptr [eax + 0x8]
+ 8072cbf:      	test	eax, eax
+ 8072cc1:      	jne	0x8072cb4 <CQuest::StartQuest(unsigned short, unsigned short)+0x44>
+ 8072cc3:      	cmp	edx, ecx
+ 8072cc5:      	jne	0x8072d27 <CQuest::StartQuest(unsigned short, unsigned short)+0xb7>
+ 8072cc7:      	lea	eax, [edi + 0x4]
+ 8072cca:      	cmp	ecx, eax
+ 8072ccc:      	je	0x8072d36 <CQuest::StartQuest(unsigned short, unsigned short)+0xc6>
+ 8072cce:      	xor	eax, eax
+ 8072cd0:      	cmp	byte ptr [ecx + 0x16], 0x1
+ 8072cd4:      	je	0x8072d1a <CQuest::StartQuest(unsigned short, unsigned short)+0xaa>
+ 8072cd6:      	lea	ebx, [ecx + 0x14]
+ 8072cd9:      	mov	byte ptr [ebx + 0x2], 0x1
+ 8072cdd:      	mov	dword ptr [esp], 0x0
+ 8072ce4:      	call	0x804cca8 <time@plt>
+ 8072ce9:      	mov	dword ptr [ebx + 0x4], eax
+ 8072cec:      	movzx	eax, word ptr [ebp - 0x4a]
+ 8072cf0:      	mov	dword ptr [esp + 0x4], ebx
+ 8072cf4:      	movzx	ebx, si
+ 8072cf7:      	mov	dword ptr [esp + 0x8], eax
+ 8072cfb:      	mov	eax, dword ptr [ebp + 0x8]
+ 8072cfe:      	mov	dword ptr [esp], eax
+ 8072d01:      	call	0x8072020 <CQuest::SendQuestLogRefreshPacket(QUEST_LOG_INFO const&, unsigned short)>
+ 8072d06:      	mov	dword ptr [esp + 0x4], ebx
+ 8072d0a:      	mov	eax, dword ptr [ebp + 0x8]
+ 8072d0d:      	mov	dword ptr [esp], eax
+ 8072d10:      	call	0x8072a30 <CQuest::AddLogReplaceList(unsigned short)>
+ 8072d15:      	mov	eax, 0x1
+ 8072d1a:      	lea	esp, [ebp - 0xc]
+ 8072d1d:      	pop	ebx
+ 8072d1e:      	pop	esi
+ 8072d1f:      	pop	edi
+ 8072d20:      	pop	ebp
+ 8072d21:      	ret
+ 8072d22:      	mov	eax, dword ptr [eax + 0xc]
+ 8072d25:      	jmp	0x8072cb0 <CQuest::StartQuest(unsigned short, unsigned short)+0x40>
+ 8072d27:      	cmp	si, word ptr [edx + 0x10]
+ 8072d2b:      	jb	0x8072cc7 <CQuest::StartQuest(unsigned short, unsigned short)+0x57>
+ 8072d2d:      	mov	ecx, edx
+ 8072d2f:      	lea	eax, [edi + 0x4]
+ 8072d32:      	cmp	ecx, eax
+ 8072d34:      	jne	0x8072cce <CQuest::StartQuest(unsigned short, unsigned short)+0x5e>
+ 8072d36:      	mov	dword ptr [ebp - 0x1c], 0x0
+ 8072d3d:      	mov	dword ptr [ebp - 0x18], 0x0
+ 8072d44:      	mov	word ptr [ebp - 0x14], 0x0
+ 8072d4a:      	mov	byte ptr [ebp - 0x12], 0x0
+ 8072d4e:      	mov	word ptr [ebp - 0x20], si
+ 8072d52:      	mov	byte ptr [ebp - 0x1e], 0x1
+ 8072d56:      	mov	dword ptr [esp], 0x0
+ 8072d5d:      	call	0x804cca8 <time@plt>
+ 8072d62:      	mov	dword ptr [ebp - 0x1c], eax
+ 8072d65:      	movzx	eax, word ptr [ebp - 0x4a]
+ 8072d69:      	mov	dword ptr [esp + 0x8], eax
+ 8072d6d:      	lea	eax, [ebp - 0x20]
+ 8072d70:      	mov	dword ptr [esp + 0x4], eax
+ 8072d74:      	mov	eax, dword ptr [ebp + 0x8]
+ 8072d77:      	mov	dword ptr [esp], eax
+ 8072d7a:      	call	0x8072020 <CQuest::SendQuestLogRefreshPacket(QUEST_LOG_INFO const&, unsigned short)>
+ 8072d7f:      	movzx	eax, byte ptr [ebp - 0x12]
+ 8072d83:      	movzx	ebx, si
+ 8072d86:      	lea	edx, [ebp - 0x48]
+ 8072d89:      	mov	word ptr [ebp - 0x34], bx
+ 8072d8d:      	mov	byte ptr [ebp - 0x22], al
+ 8072d90:      	movzx	eax, word ptr [ebp - 0x14]
+ 8072d94:      	mov	word ptr [ebp - 0x24], ax
+ 8072d98:      	mov	eax, dword ptr [ebp - 0x18]
+ 8072d9b:      	mov	dword ptr [ebp - 0x28], eax
+ 8072d9e:      	mov	eax, dword ptr [ebp - 0x1c]
+ 8072da1:      	mov	dword ptr [ebp - 0x2c], eax
+ 8072da4:      	movzx	eax, byte ptr [ebp - 0x1e]
+ 8072da8:      	mov	byte ptr [ebp - 0x2e], al
+ 8072dab:      	movzx	eax, word ptr [ebp - 0x20]
+ 8072daf:      	mov	word ptr [ebp - 0x30], ax
+ 8072db3:      	lea	eax, [ebp - 0x34]
+ 8072db6:      	mov	dword ptr [esp + 0x8], eax
+ 8072dba:      	mov	dword ptr [esp + 0x4], edi
+ 8072dbe:      	mov	dword ptr [esp], edx
+ 8072dc1:      	call	0x80737b0 <std::_Rb_tree<unsigned short, std::pair<unsigned short const, QUEST_LOG_INFO>, std::_Select1st<std::pair<unsigned short const, QUEST_LOG_INFO>>, std::less<unsigned short>, std::allocator<std::pair<unsigned short const, QUEST_LOG_INFO>>>::insert_unique(std::pair<unsigned short const, QUEST_LOG_INFO> const&)>
+ 8072dc6:      	sub	esp, 0x4
+ 8072dc9:      	jmp	0x8072d06 <CQuest::StartQuest(unsigned short, unsigned short)+0x96>
+ 8072dce:      	call	0x804d108 <pthread_self@plt>
+ 8072dd3:      	mov	dword ptr [esp + 0x8], 0x812b10c
+ 8072ddb:      	mov	dword ptr [esp], 0x825b000
+ 8072de2:      	mov	dword ptr [esp + 0x4], eax
+ 8072de6:      	call	0x8069c30 <CLogManager::addLogOnTime(int, char const*, ...)>
+ 8072deb:      	lea	esp, [ebp - 0xc]
+ 8072dee:      	xor	eax, eax
+ 8072df0:      	pop	ebx
+ 8072df1:      	pop	esi
+ 8072df2:      	pop	edi
+ 8072df3:      	pop	ebp
+ 8072df4:      	ret
+ 8072df5:      	mov	dword ptr [esp], eax
+ 8072df8:      	call	0x804d058 <_Unwind_Resume@plt>
+ 8072dfd:      	jmp	0x8072df5 <CQuest::StartQuest(unsigned short, unsigned short)+0x185>
+ 8072dff:      	nop
+
+
+08075510 <EndQuest(lua_State*)>:
+ 8075510:      	push	ebp
+ 8075511:      	mov	ebp, esp
+ 8075513:      	push	esi
+ 8075514:      	push	ebx
+ 8075515:      	sub	esp, 0x20
+ 8075518:      	mov	esi, dword ptr [ebp + 0x8]
+ 807551b:      	mov	dword ptr [esp + 0x4], 0x1
+ 8075523:      	mov	dword ptr [esp], esi
+ 8075526:      	call	0x8121e60 <luaL_checknumber>
+ 807552b:      	mov	dword ptr [esp + 0x4], 0x2
+ 8075533:      	mov	dword ptr [esp], esi
+ 8075536:      	fnstcw	word ptr [ebp - 0xa]
+ 8075539:      	movzx	eax, word ptr [ebp - 0xa]
+ 807553d:      	mov	ah, 0xc
+ 807553f:      	mov	word ptr [ebp - 0xc], ax
+ 8075543:      	fldcw	word ptr [ebp - 0xc]
+ 8075546:      	fistp	dword ptr [ebp - 0x10]
+ 8075549:      	fldcw	word ptr [ebp - 0xa]
+ 807554c:      	mov	ebx, dword ptr [ebp - 0x10]
+ 807554f:      	call	0x8121e60 <luaL_checknumber>
+ 8075554:      	movzx	edx, bx
+ 8075557:      	cmp	edx, dword ptr [0x9100424]
+ 807555d:      	fnstcw	word ptr [ebp - 0xa]
+ 8075560:      	movzx	eax, word ptr [ebp - 0xa]
+ 8075564:      	mov	ah, 0xc
+ 8075566:      	mov	word ptr [ebp - 0xc], ax
+ 807556a:      	fldcw	word ptr [ebp - 0xc]
+ 807556d:      	fistp	dword ptr [ebp - 0x10]
+ 8075570:      	fldcw	word ptr [ebp - 0xa]
+ 8075573:      	mov	eax, dword ptr [ebp - 0x10]
+ 8075576:      	jge	0x807557d <EndQuest(lua_State*)+0x6d>
+ 8075578:      	test	ax, ax
+ 807557b:      	jne	0x8075597 <EndQuest(lua_State*)+0x87>
+ 807557d:      	fldz
+ 807557f:      	mov	dword ptr [esp], esi
+ 8075582:      	fstp	qword ptr [esp + 0x4]
+ 8075586:      	call	0x81133e0 <lua_pushnumber>
+ 807558b:      	add	esp, 0x20
+ 807558e:      	mov	eax, 0x1
+ 8075593:      	pop	ebx
+ 8075594:      	pop	esi
+ 8075595:      	pop	ebp
+ 8075596:      	ret
+ 8075597:      	movzx	eax, ax
+ 807559a:      	mov	dword ptr [esp + 0x4], eax
+ 807559e:      	imul	eax, edx, 0x1da90
+ 80755a4:      	add	eax, dword ptr [0x91005dc]
+ 80755aa:      	add	eax, 0x6c
+ 80755ad:      	mov	dword ptr [esp], eax
+ 80755b0:      	call	0x809c9e0 <XHERO::EndQuest(unsigned short)>
+ 80755b5:      	movzx	eax, al
+ 80755b8:      	push	eax
+ 80755b9:      	fild	dword ptr [esp]
+ 80755bc:      	add	esp, 0x4
+ 80755bf:      	jmp	0x807557f <EndQuest(lua_State*)+0x6f>
+ 80755c1:      	nop
+ 80755c2:      	lea	esi, [esi + eiz]
+ 80755c9:      	lea	edi, [edi + eiz]
+
+
+080755d0 <StartQuest(lua_State*)>:
+ 80755d0:      	push	ebp
+ 80755d1:      	mov	ebp, esp
+ 80755d3:      	push	esi
+ 80755d4:      	push	ebx
+ 80755d5:      	sub	esp, 0x20
+ 80755d8:      	mov	esi, dword ptr [ebp + 0x8]
+ 80755db:      	mov	dword ptr [esp + 0x4], 0x1
+ 80755e3:      	mov	dword ptr [esp], esi
+ 80755e6:      	call	0x8121e60 <luaL_checknumber>
+ 80755eb:      	mov	dword ptr [esp + 0x4], 0x2
+ 80755f3:      	mov	dword ptr [esp], esi
+ 80755f6:      	fnstcw	word ptr [ebp - 0xa]
+ 80755f9:      	movzx	eax, word ptr [ebp - 0xa]
+ 80755fd:      	mov	ah, 0xc
+ 80755ff:      	mov	word ptr [ebp - 0xc], ax
+ 8075603:      	fldcw	word ptr [ebp - 0xc]
+ 8075606:      	fistp	dword ptr [ebp - 0x10]
+ 8075609:      	fldcw	word ptr [ebp - 0xa]
+ 807560c:      	mov	ebx, dword ptr [ebp - 0x10]
+ 807560f:      	call	0x8121e60 <luaL_checknumber>
+ 8075614:      	movzx	edx, bx
+ 8075617:      	cmp	edx, dword ptr [0x9100424]
+ 807561d:      	fnstcw	word ptr [ebp - 0xa]
+ 8075620:      	movzx	eax, word ptr [ebp - 0xa]
+ 8075624:      	mov	ah, 0xc
+ 8075626:      	mov	word ptr [ebp - 0xc], ax
+ 807562a:      	fldcw	word ptr [ebp - 0xc]
+ 807562d:      	fistp	dword ptr [ebp - 0x10]
+ 8075630:      	fldcw	word ptr [ebp - 0xa]
+ 8075633:      	mov	eax, dword ptr [ebp - 0x10]
+ 8075636:      	jge	0x807563d <StartQuest(lua_State*)+0x6d>
+ 8075638:      	test	ax, ax
+ 807563b:      	jne	0x8075657 <StartQuest(lua_State*)+0x87>
+ 807563d:      	fldz
+ 807563f:      	mov	dword ptr [esp], esi
+ 8075642:      	fstp	qword ptr [esp + 0x4]
+ 8075646:      	call	0x81133e0 <lua_pushnumber>
+ 807564b:      	add	esp, 0x20
+ 807564e:      	mov	eax, 0x1
+ 8075653:      	pop	ebx
+ 8075654:      	pop	esi
+ 8075655:      	pop	ebp
+ 8075656:      	ret
+ 8075657:      	movzx	eax, ax
+ 807565a:      	mov	dword ptr [esp + 0x4], eax
+ 807565e:      	imul	eax, edx, 0x1da90
+ 8075664:      	add	eax, dword ptr [0x91005dc]
+ 807566a:      	add	eax, 0x6c
+ 807566d:      	mov	dword ptr [esp], eax
+ 8075670:      	call	0x809ca20 <XHERO::StartQuest(unsigned short)>
+ 8075675:      	movzx	eax, al
+ 8075678:      	push	eax
+ 8075679:      	fild	dword ptr [esp]
+ 807567c:      	add	esp, 0x4
+ 807567f:      	jmp	0x807563f <StartQuest(lua_State*)+0x6f>
+ 8075681:      	nop
+ 8075682:      	lea	esi, [esi + eiz]
+ 8075689:      	lea	edi, [edi + eiz]
+
+
+08078360 <GetItemCount(lua_State*)>:
+ 8078360:      	push	ebp
+ 8078361:      	mov	ebp, esp
+ 8078363:      	sub	esp, 0x58
+ 8078366:      	mov	eax, dword ptr [ebp + 0x8]
+ 8078369:      	mov	dword ptr [ebp - 0xc], ebx
+ 807836c:      	mov	dword ptr [ebp - 0x8], esi
+ 807836f:      	mov	dword ptr [ebp - 0x4], edi
+ 8078372:      	mov	dword ptr [esp], eax
+ 8078375:      	mov	dword ptr [esp + 0x4], 0x1
+ 807837d:      	call	0x8121e60 <luaL_checknumber>
+ 8078382:      	mov	dword ptr [esp + 0x4], 0x2
+ 807838a:      	fnstcw	word ptr [ebp - 0x1a]
+ 807838d:      	movzx	eax, word ptr [ebp - 0x1a]
+ 8078391:      	mov	ah, 0xc
+ 8078393:      	mov	word ptr [ebp - 0x1c], ax
+ 8078397:      	fldcw	word ptr [ebp - 0x1c]
+ 807839a:      	fistp	dword ptr [ebp - 0x20]
+ 807839d:      	fldcw	word ptr [ebp - 0x1a]
+ 80783a0:      	mov	eax, dword ptr [ebp - 0x20]
+ 80783a3:      	mov	word ptr [ebp - 0x48], ax
+ 80783a7:      	mov	eax, dword ptr [ebp + 0x8]
+ 80783aa:      	mov	dword ptr [esp], eax
+ 80783ad:      	call	0x8121e60 <luaL_checknumber>
+ 80783b2:      	mov	dword ptr [esp + 0x4], 0x3
+ 80783ba:      	fnstcw	word ptr [ebp - 0x1a]
+ 80783bd:      	movzx	eax, word ptr [ebp - 0x1a]
+ 80783c1:      	mov	ah, 0xc
+ 80783c3:      	mov	word ptr [ebp - 0x1c], ax
+ 80783c7:      	mov	eax, dword ptr [ebp + 0x8]
+ 80783ca:      	fldcw	word ptr [ebp - 0x1c]
+ 80783cd:      	fistp	qword ptr [ebp - 0x28]
+ 80783d0:      	fldcw	word ptr [ebp - 0x1a]
+ 80783d3:      	mov	ebx, dword ptr [ebp - 0x28]
+ 80783d6:      	mov	dword ptr [esp], eax
+ 80783d9:      	call	0x8121e60 <luaL_checknumber>
+ 80783de:      	cmp	word ptr [ebp - 0x48], 0x0
+ 80783e3:      	je	0x80783e9 <GetItemCount(lua_State*)+0x89>
+ 80783e5:      	test	ebx, ebx
+ 80783e7:      	jne	0x8078420 <GetItemCount(lua_State*)+0xc0>
+ 80783e9:      	fstp	st(0)
+ 80783eb:      	fldz
+ 80783ed:      	fstp	qword ptr [ebp - 0x30]
+ 80783f0:      	call	0x807fb50 <noop()>
+ 80783f5:      	mov	eax, dword ptr [ebp + 0x8]
+ 80783f8:      	mov	dword ptr [esp], eax
+ 80783fb:      	fld	qword ptr [ebp - 0x30]
+ 80783fe:      	fstp	qword ptr [esp + 0x4]
+ 8078402:      	call	0x81133e0 <lua_pushnumber>
+ 8078407:      	mov	ebx, dword ptr [ebp - 0xc]
+ 807840a:      	mov	eax, 0x1
+ 807840f:      	mov	esi, dword ptr [ebp - 0x8]
+ 8078412:      	mov	edi, dword ptr [ebp - 0x4]
+ 8078415:      	mov	esp, ebp
+ 8078417:      	pop	ebp
+ 8078418:      	ret
+ 8078419:      	lea	esi, [esi + eiz]
+ 8078420:      	fnstcw	word ptr [ebp - 0x1a]
+ 8078423:      	movzx	eax, word ptr [ebp - 0x1a]
+ 8078427:      	mov	ah, 0xc
+ 8078429:      	mov	word ptr [ebp - 0x1c], ax
+ 807842d:      	fldcw	word ptr [ebp - 0x1c]
+ 8078430:      	fistp	dword ptr [ebp - 0x20]
+ 8078433:      	fldcw	word ptr [ebp - 0x1a]
+ 8078436:      	mov	eax, dword ptr [ebp - 0x20]
+ 8078439:      	cmp	ax, 0x3
+ 807843d:      	ja	0x80783eb <GetItemCount(lua_State*)+0x8b>
+ 807843f:      	movzx	eax, al
+ 8078442:      	mov	dword ptr [esp + 0x4], eax
+ 8078446:      	movzx	eax, word ptr [ebp - 0x48]
+ 807844a:      	mov	dword ptr [esp + 0x8], ebx
+ 807844e:      	imul	eax, eax, 0x1da90
+ 8078454:      	add	eax, dword ptr [0x91005dc]
+ 807845a:      	add	eax, 0x6c
+ 807845d:      	mov	dword ptr [esp], eax
+ 8078460:      	call	0x80a5790 <XHERO::Q_GetItemCount(unsigned char, unsigned int)>
+ 8078465:      	push	eax
+ 8078466:      	fild	dword ptr [esp]
+ 8078469:      	add	esp, 0x4
+ 807846c:      	fstp	qword ptr [ebp - 0x30]
+ 807846f:      	jmp	0x80783f0 <GetItemCount(lua_State*)+0x90>
+ 8078474:      	lea	esi, [esi]
+ 807847a:      	lea	edi, [edi]
+
+
+0809c9e0 <XHERO::EndQuest(unsigned short)>:
+ 809c9e0:      	push	ebp
+ 809c9e1:      	mov	ebp, esp
+ 809c9e3:      	sub	esp, 0x18
+ 809c9e6:      	mov	ecx, dword ptr [ebp + 0x8]
+ 809c9e9:      	movzx	edx, word ptr [ebp + 0xc]
+ 809c9ed:      	mov	eax, dword ptr [ecx + 0x1aed0]
+ 809c9f3:      	add	ecx, 0x144
+ 809c9f9:      	movzx	eax, word ptr [eax + 0x2]
+ 809c9fd:      	mov	dword ptr [esp + 0x4], edx
+ 809ca01:      	mov	dword ptr [esp], ecx
+ 809ca04:      	mov	dword ptr [esp + 0x8], eax
+ 809ca08:      	call	0x8072ba0 <CQuest::EndQuest(unsigned short, unsigned short)>
+ 809ca0d:      	leave
+ 809ca0e:      	movzx	eax, al
+ 809ca11:      	ret
+ 809ca12:      	lea	esi, [esi + eiz]
+ 809ca19:      	lea	edi, [edi + eiz]
+
+
+0809ca20 <XHERO::StartQuest(unsigned short)>:
+ 809ca20:      	push	ebp
+ 809ca21:      	mov	ebp, esp
+ 809ca23:      	sub	esp, 0x18
+ 809ca26:      	mov	ecx, dword ptr [ebp + 0x8]
+ 809ca29:      	movzx	edx, word ptr [ebp + 0xc]
+ 809ca2d:      	mov	eax, dword ptr [ecx + 0x1aed0]
+ 809ca33:      	add	ecx, 0x144
+ 809ca39:      	movzx	eax, word ptr [eax + 0x2]
+ 809ca3d:      	mov	dword ptr [esp + 0x4], edx
+ 809ca41:      	mov	dword ptr [esp], ecx
+ 809ca44:      	mov	dword ptr [esp + 0x8], eax
+ 809ca48:      	call	0x8072c70 <CQuest::StartQuest(unsigned short, unsigned short)>
+ 809ca4d:      	leave
+ 809ca4e:      	movzx	eax, al
+ 809ca51:      	ret
+ 809ca52:      	lea	esi, [esi + eiz]
+ 809ca59:      	lea	edi, [edi + eiz]
+
+
+0809d110 <XHERO::Q_MoveZone(unsigned short, unsigned short)>:
+ 809d110:      	push	ebp
+ 809d111:      	xor	eax, eax
+ 809d113:      	mov	ebp, esp
+ 809d115:      	push	ebx
+ 809d116:      	sub	esp, 0x24
+ 809d119:      	movzx	ecx, word ptr [ebp + 0xc]
+ 809d11d:      	movzx	ebx, word ptr [ebp + 0x10]
+ 809d121:      	test	cx, cx
+ 809d124:      	je	0x809d16e <XHERO::Q_MoveZone(unsigned short, unsigned short)+0x5e>
+ 809d126:      	mov	eax, dword ptr [ebp + 0x8]
+ 809d129:      	mov	edx, dword ptr [eax + 0x1aed0]
+ 809d12f:      	movzx	eax, bx
+ 809d132:      	mov	dword ptr [esp + 0xc], eax
+ 809d136:      	movzx	eax, cx
+ 809d139:      	mov	dword ptr [esp + 0x18], 0x0
+ 809d141:      	mov	dword ptr [esp + 0x14], 0x0
+ 809d149:      	mov	dword ptr [esp + 0x10], 0x0
+ 809d151:      	mov	dword ptr [esp + 0x8], eax
+ 809d155:      	movzx	eax, word ptr [edx + 0x2]
+ 809d159:      	mov	dword ptr [esp + 0x4], eax
+ 809d15d:      	mov	eax, dword ptr [edx + 0x1da6c]
+ 809d163:      	mov	dword ptr [esp], eax
+ 809d166:      	call	0x80d4060 <X_ZONE::MoveClient_ToZone(unsigned short, unsigned short, unsigned short, bool, unsigned char, unsigned char)>
+ 809d16b:      	movzx	eax, al
+ 809d16e:      	add	esp, 0x24
+ 809d171:      	pop	ebx
+ 809d172:      	pop	ebp
+ 809d173:      	ret
+ 809d174:      	lea	esi, [esi]
+ 809d17a:      	lea	edi, [edi]
+
+
+080a5790 <XHERO::Q_GetItemCount(unsigned char, unsigned int)>:
+ 80a5790:      	push	ebp
+ 80a5791:      	mov	ebp, esp
+ 80a5793:      	movzx	eax, byte ptr [ebp + 0xc]
+ 80a5797:      	push	esi
+ 80a5798:      	mov	ecx, dword ptr [ebp + 0x8]
+ 80a579b:      	push	ebx
+ 80a579c:      	mov	ebx, dword ptr [ebp + 0x10]
+ 80a579f:      	test	al, al
+ 80a57a1:      	jne	0x80a57e9 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x59>
+ 80a57a3:      	xor	esi, esi
+ 80a57a5:      	xor	edx, edx
+ 80a57a7:      	jmp	0x80a57bb <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x2b>
+ 80a57a9:      	lea	esi, [esi + eiz]
+ 80a57b0:      	add	edx, 0x28
+ 80a57b3:      	cmp	edx, 0xc80
+ 80a57b9:      	je	0x80a57e3 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x53>
+ 80a57bb:      	cmp	byte ptr [edx + ecx + 0x18abc], 0x0
+ 80a57c3:      	je	0x80a57b0 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x20>
+ 80a57c5:      	cmp	ebx, dword ptr [edx + ecx + 0x18ac0]
+ 80a57cc:      	jne	0x80a57b0 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x20>
+ 80a57ce:      	movzx	eax, word ptr [edx + ecx + 0x18ad0]
+ 80a57d6:      	add	edx, 0x28
+ 80a57d9:      	add	esi, eax
+ 80a57db:      	cmp	edx, 0xc80
+ 80a57e1:      	jne	0x80a57bb <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x2b>
+ 80a57e3:      	mov	eax, esi
+ 80a57e5:      	pop	ebx
+ 80a57e6:      	pop	esi
+ 80a57e7:      	pop	ebp
+ 80a57e8:      	ret
+ 80a57e9:      	cmp	al, 0x1
+ 80a57eb:      	je	0x80a5946 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x1b6>
+ 80a57f1:      	xor	esi, esi
+ 80a57f3:      	cmp	al, 0x2
+ 80a57f5:      	jne	0x80a57e3 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x53>
+ 80a57f7:      	cmp	byte ptr [ecx + 0x1a0a4], 0x0
+ 80a57fe:      	je	0x80a580c <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x7c>
+ 80a5800:      	cmp	ebx, dword ptr [ecx + 0x1a0a8]
+ 80a5806:      	je	0x80a597e <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x1ee>
+ 80a580c:      	xor	esi, esi
+ 80a580e:      	cmp	byte ptr [ecx + 0x1a0cc], 0x0
+ 80a5815:      	je	0x80a5823 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x93>
+ 80a5817:      	cmp	ebx, dword ptr [ecx + 0x1a0d0]
+ 80a581d:      	je	0x80a598a <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x1fa>
+ 80a5823:      	cmp	byte ptr [ecx + 0x1a0f4], 0x0
+ 80a582a:      	je	0x80a5838 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0xa8>
+ 80a582c:      	cmp	ebx, dword ptr [ecx + 0x1a0f8]
+ 80a5832:      	je	0x80a59fa <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x26a>
+ 80a5838:      	cmp	byte ptr [ecx + 0x1a11c], 0x0
+ 80a583f:      	je	0x80a584d <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0xbd>
+ 80a5841:      	cmp	ebx, dword ptr [ecx + 0x1a120]
+ 80a5847:      	je	0x80a59ec <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x25c>
+ 80a584d:      	cmp	byte ptr [ecx + 0x1a144], 0x0
+ 80a5854:      	je	0x80a5862 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0xd2>
+ 80a5856:      	cmp	ebx, dword ptr [ecx + 0x1a148]
+ 80a585c:      	je	0x80a5a32 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x2a2>
+ 80a5862:      	cmp	byte ptr [ecx + 0x1a16c], 0x0
+ 80a5869:      	je	0x80a5877 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0xe7>
+ 80a586b:      	cmp	ebx, dword ptr [ecx + 0x1a170]
+ 80a5871:      	je	0x80a5a24 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x294>
+ 80a5877:      	cmp	byte ptr [ecx + 0x1a194], 0x0
+ 80a587e:      	je	0x80a588c <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0xfc>
+ 80a5880:      	cmp	ebx, dword ptr [ecx + 0x1a198]
+ 80a5886:      	je	0x80a5a16 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x286>
+ 80a588c:      	cmp	byte ptr [ecx + 0x1a1bc], 0x0
+ 80a5893:      	je	0x80a58a1 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x111>
+ 80a5895:      	cmp	ebx, dword ptr [ecx + 0x1a1c0]
+ 80a589b:      	je	0x80a5a08 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x278>
+ 80a58a1:      	cmp	byte ptr [ecx + 0x1a1e4], 0x0
+ 80a58a8:      	je	0x80a58b6 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x126>
+ 80a58aa:      	cmp	ebx, dword ptr [ecx + 0x1a1e8]
+ 80a58b0:      	je	0x80a59c2 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x232>
+ 80a58b6:      	cmp	byte ptr [ecx + 0x1a20c], 0x0
+ 80a58bd:      	je	0x80a58cb <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x13b>
+ 80a58bf:      	cmp	ebx, dword ptr [ecx + 0x1a210]
+ 80a58c5:      	je	0x80a59b4 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x224>
+ 80a58cb:      	cmp	byte ptr [ecx + 0x1a234], 0x0
+ 80a58d2:      	je	0x80a58e0 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x150>
+ 80a58d4:      	cmp	ebx, dword ptr [ecx + 0x1a238]
+ 80a58da:      	je	0x80a59a6 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x216>
+ 80a58e0:      	cmp	byte ptr [ecx + 0x1a25c], 0x0
+ 80a58e7:      	je	0x80a58f5 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x165>
+ 80a58e9:      	cmp	ebx, dword ptr [ecx + 0x1a260]
+ 80a58ef:      	je	0x80a5998 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x208>
+ 80a58f5:      	cmp	byte ptr [ecx + 0x1a284], 0x0
+ 80a58fc:      	je	0x80a590a <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x17a>
+ 80a58fe:      	cmp	ebx, dword ptr [ecx + 0x1a288]
+ 80a5904:      	je	0x80a59de <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x24e>
+ 80a590a:      	cmp	byte ptr [ecx + 0x1a2ac], 0x0
+ 80a5911:      	je	0x80a591f <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x18f>
+ 80a5913:      	cmp	ebx, dword ptr [ecx + 0x1a2b0]
+ 80a5919:      	je	0x80a59d0 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x240>
+ 80a591f:      	cmp	byte ptr [ecx + 0x1a2d4], 0x0
+ 80a5926:      	je	0x80a57e3 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x53>
+ 80a592c:      	cmp	ebx, dword ptr [ecx + 0x1a2d8]
+ 80a5932:      	jne	0x80a57e3 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x53>
+ 80a5938:      	movzx	eax, word ptr [ecx + 0x1a2e8]
+ 80a593f:      	add	esi, eax
+ 80a5941:      	jmp	0x80a57e3 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x53>
+ 80a5946:      	xor	esi, esi
+ 80a5948:      	xor	edx, edx
+ 80a594a:      	jmp	0x80a595f <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x1cf>
+ 80a594c:      	lea	esi, [esi + eiz]
+ 80a5950:      	add	edx, 0x28
+ 80a5953:      	cmp	edx, 0x960
+ 80a5959:      	je	0x80a57e3 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x53>
+ 80a595f:      	cmp	byte ptr [edx + ecx + 0x19740], 0x0
+ 80a5967:      	je	0x80a5950 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x1c0>
+ 80a5969:      	cmp	ebx, dword ptr [edx + ecx + 0x19744]
+ 80a5970:      	jne	0x80a5950 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x1c0>
+ 80a5972:      	movzx	eax, word ptr [edx + ecx + 0x19754]
+ 80a597a:      	add	esi, eax
+ 80a597c:      	jmp	0x80a5950 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x1c0>
+ 80a597e:      	movzx	esi, word ptr [ecx + 0x1a0b8]
+ 80a5985:      	jmp	0x80a580e <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x7e>
+ 80a598a:      	movzx	eax, word ptr [ecx + 0x1a0e0]
+ 80a5991:      	add	esi, eax
+ 80a5993:      	jmp	0x80a5823 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x93>
+ 80a5998:      	movzx	eax, word ptr [ecx + 0x1a270]
+ 80a599f:      	add	esi, eax
+ 80a59a1:      	jmp	0x80a58f5 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x165>
+ 80a59a6:      	movzx	eax, word ptr [ecx + 0x1a248]
+ 80a59ad:      	add	esi, eax
+ 80a59af:      	jmp	0x80a58e0 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x150>
+ 80a59b4:      	movzx	eax, word ptr [ecx + 0x1a220]
+ 80a59bb:      	add	esi, eax
+ 80a59bd:      	jmp	0x80a58cb <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x13b>
+ 80a59c2:      	movzx	eax, word ptr [ecx + 0x1a1f8]
+ 80a59c9:      	add	esi, eax
+ 80a59cb:      	jmp	0x80a58b6 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x126>
+ 80a59d0:      	movzx	eax, word ptr [ecx + 0x1a2c0]
+ 80a59d7:      	add	esi, eax
+ 80a59d9:      	jmp	0x80a591f <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x18f>
+ 80a59de:      	movzx	eax, word ptr [ecx + 0x1a298]
+ 80a59e5:      	add	esi, eax
+ 80a59e7:      	jmp	0x80a590a <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x17a>
+ 80a59ec:      	movzx	eax, word ptr [ecx + 0x1a130]
+ 80a59f3:      	add	esi, eax
+ 80a59f5:      	jmp	0x80a584d <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0xbd>
+ 80a59fa:      	movzx	eax, word ptr [ecx + 0x1a108]
+ 80a5a01:      	add	esi, eax
+ 80a5a03:      	jmp	0x80a5838 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0xa8>
+ 80a5a08:      	movzx	eax, word ptr [ecx + 0x1a1d0]
+ 80a5a0f:      	add	esi, eax
+ 80a5a11:      	jmp	0x80a58a1 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0x111>
+ 80a5a16:      	movzx	eax, word ptr [ecx + 0x1a1a8]
+ 80a5a1d:      	add	esi, eax
+ 80a5a1f:      	jmp	0x80a588c <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0xfc>
+ 80a5a24:      	movzx	eax, word ptr [ecx + 0x1a180]
+ 80a5a2b:      	add	esi, eax
+ 80a5a2d:      	jmp	0x80a5877 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0xe7>
+ 80a5a32:      	movzx	eax, word ptr [ecx + 0x1a158]
+ 80a5a39:      	add	esi, eax
+ 80a5a3b:      	jmp	0x80a5862 <XHERO::Q_GetItemCount(unsigned char, unsigned int)+0xd2>
+

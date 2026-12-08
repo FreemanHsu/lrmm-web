@@ -1,0 +1,1162 @@
+{
+  "file": "/private/tmp/lrmm-pets.a88Xku/script/quest54.lua",
+  "sha256": "7fed2cb0489a892a40750abb753dbc08caec9cab853f7c8520cb470b70bb5da7",
+  "functions": [
+    {
+      "offset": "0xc",
+      "lines": [
+        0,
+        0
+      ],
+      "locals": [],
+      "upvalues": [],
+      "constants": [
+        "NPC_QUEST_300",
+        "NPC_QUEST_271"
+      ],
+      "code": [
+        {
+          "pc": 1,
+          "line": 54,
+          "op": "CLOSURE",
+          "a": 0,
+          "b": 0,
+          "c": 0
+        },
+        {
+          "pc": 2,
+          "line": 1,
+          "op": "SETGLOBAL",
+          "a": 0,
+          "b": 0,
+          "c": 0,
+          "constant": "NPC_QUEST_300"
+        },
+        {
+          "pc": 3,
+          "line": 111,
+          "op": "CLOSURE",
+          "a": 0,
+          "b": 0,
+          "c": 1
+        },
+        {
+          "pc": 4,
+          "line": 57,
+          "op": "SETGLOBAL",
+          "a": 0,
+          "b": 0,
+          "c": 1,
+          "constant": "NPC_QUEST_271"
+        },
+        {
+          "pc": 5,
+          "line": 111,
+          "op": "RETURN",
+          "a": 0,
+          "b": 1,
+          "c": 0
+        }
+      ]
+    },
+    {
+      "offset": "0xa3",
+      "lines": [
+        1,
+        54
+      ],
+      "locals": [
+        [
+          "cnum",
+          0,
+          89
+        ],
+        [
+          "reqNumber",
+          0,
+          89
+        ],
+        [
+          "ruinpass",
+          13,
+          89
+        ],
+        [
+          "checkruinpass",
+          15,
+          89
+        ]
+      ],
+      "upvalues": [],
+      "constants": [
+        68.0,
+        69.0,
+        95.0,
+        96.0,
+        940.0,
+        1316.0,
+        3711.0,
+        8178.0,
+        8226.0,
+        8499.0,
+        4363.0,
+        "req",
+        1.0,
+        2.0,
+        0.0,
+        "最后一战。这个地方是很危险的，你确定你想要去那里？",
+        "是的，我想",
+        "EndQuest",
+        165.0,
+        167.0,
+        "这个地方是很危险的，要小心。",
+        22.0,
+        "立即出发",
+        "你没有废墟通行证或者友谊的信物",
+        12.0,
+        "友谊的信物？",
+        "您可以从布买的沃普那里获得。",
+        32.0,
+        "我要怎么做呢？",
+        "MoveZone",
+        116.0,
+        254.0,
+        "StartQuest",
+        "你可以问沃普，他会告诉你的"
+      ],
+      "code": [
+        {
+          "pc": 1,
+          "line": 3,
+          "op": "NEWTABLE",
+          "a": 2,
+          "b": 11,
+          "c": 0
+        },
+        {
+          "pc": 2,
+          "line": 3,
+          "op": "LOADK",
+          "a": 3,
+          "b": 0,
+          "c": 0,
+          "constant": 68.0
+        },
+        {
+          "pc": 3,
+          "line": 3,
+          "op": "LOADK",
+          "a": 4,
+          "b": 0,
+          "c": 1,
+          "constant": 69.0
+        },
+        {
+          "pc": 4,
+          "line": 3,
+          "op": "LOADK",
+          "a": 5,
+          "b": 0,
+          "c": 2,
+          "constant": 95.0
+        },
+        {
+          "pc": 5,
+          "line": 3,
+          "op": "LOADK",
+          "a": 6,
+          "b": 0,
+          "c": 3,
+          "constant": 96.0
+        },
+        {
+          "pc": 6,
+          "line": 3,
+          "op": "LOADK",
+          "a": 7,
+          "b": 0,
+          "c": 4,
+          "constant": 940.0
+        },
+        {
+          "pc": 7,
+          "line": 3,
+          "op": "LOADK",
+          "a": 8,
+          "b": 0,
+          "c": 5,
+          "constant": 1316.0
+        },
+        {
+          "pc": 8,
+          "line": 3,
+          "op": "LOADK",
+          "a": 9,
+          "b": 0,
+          "c": 6,
+          "constant": 3711.0
+        },
+        {
+          "pc": 9,
+          "line": 3,
+          "op": "LOADK",
+          "a": 10,
+          "b": 0,
+          "c": 7,
+          "constant": 8178.0
+        },
+        {
+          "pc": 10,
+          "line": 3,
+          "op": "LOADK",
+          "a": 11,
+          "b": 0,
+          "c": 8,
+          "constant": 8226.0
+        },
+        {
+          "pc": 11,
+          "line": 3,
+          "op": "LOADK",
+          "a": 12,
+          "b": 0,
+          "c": 9,
+          "constant": 8499.0
+        },
+        {
+          "pc": 12,
+          "line": 3,
+          "op": "LOADK",
+          "a": 13,
+          "b": 0,
+          "c": 10,
+          "constant": 4363.0
+        },
+        {
+          "pc": 13,
+          "line": 3,
+          "op": "SETLIST",
+          "a": 2,
+          "b": 11,
+          "c": 1
+        },
+        {
+          "pc": 14,
+          "line": 11,
+          "op": "CLOSURE",
+          "a": 3,
+          "b": 0,
+          "c": 0
+        },
+        {
+          "pc": 15,
+          "line": 11,
+          "op": "MOVE",
+          "a": 0,
+          "b": 2,
+          "c": 0
+        },
+        {
+          "pc": 16,
+          "line": 14,
+          "op": "SETGLOBAL",
+          "a": 1,
+          "b": 0,
+          "c": 11,
+          "constant": "req"
+        },
+        {
+          "pc": 17,
+          "line": 16,
+          "op": "GETGLOBAL",
+          "a": 4,
+          "b": 0,
+          "c": 11,
+          "constant": "req"
+        },
+        {
+          "pc": 18,
+          "line": 16,
+          "op": "EQ",
+          "a": 0,
+          "b": 4,
+          "c": 268,
+          "lhs_rhs": [
+            "R4",
+            1.0
+          ]
+        },
+        {
+          "pc": 19,
+          "line": 16,
+          "op": "JMP",
+          "a": 0,
+          "b": 256,
+          "c": 6,
+          "target": 27
+        },
+        {
+          "pc": 20,
+          "line": 17,
+          "op": "LOADK",
+          "a": 4,
+          "b": 0,
+          "c": 13,
+          "constant": 2.0
+        },
+        {
+          "pc": 21,
+          "line": 17,
+          "op": "LOADK",
+          "a": 5,
+          "b": 0,
+          "c": 14,
+          "constant": 0.0
+        },
+        {
+          "pc": 22,
+          "line": 17,
+          "op": "LOADK",
+          "a": 6,
+          "b": 0,
+          "c": 15,
+          "constant": "最后一战。这个地方是很危险的，你确定你想要去那里？"
+        },
+        {
+          "pc": 23,
+          "line": 17,
+          "op": "LOADK",
+          "a": 7,
+          "b": 0,
+          "c": 13,
+          "constant": 2.0
+        },
+        {
+          "pc": 24,
+          "line": 17,
+          "op": "LOADK",
+          "a": 8,
+          "b": 0,
+          "c": 16,
+          "constant": "是的，我想"
+        },
+        {
+          "pc": 25,
+          "line": 17,
+          "op": "RETURN",
+          "a": 4,
+          "b": 6,
+          "c": 0
+        },
+        {
+          "pc": 26,
+          "line": 17,
+          "op": "JMP",
+          "a": 0,
+          "b": 256,
+          "c": 62,
+          "target": 90
+        },
+        {
+          "pc": 27,
+          "line": 19,
+          "op": "GETGLOBAL",
+          "a": 4,
+          "b": 0,
+          "c": 11,
+          "constant": "req"
+        },
+        {
+          "pc": 28,
+          "line": 19,
+          "op": "EQ",
+          "a": 0,
+          "b": 4,
+          "c": 269,
+          "lhs_rhs": [
+            "R4",
+            2.0
+          ]
+        },
+        {
+          "pc": 29,
+          "line": 19,
+          "op": "JMP",
+          "a": 0,
+          "b": 256,
+          "c": 26,
+          "target": 57
+        },
+        {
+          "pc": 30,
+          "line": 21,
+          "op": "MOVE",
+          "a": 4,
+          "b": 3,
+          "c": 0
+        },
+        {
+          "pc": 31,
+          "line": 21,
+          "op": "MOVE",
+          "a": 5,
+          "b": 0,
+          "c": 0
+        },
+        {
+          "pc": 32,
+          "line": 21,
+          "op": "CALL",
+          "a": 4,
+          "b": 2,
+          "c": 2
+        },
+        {
+          "pc": 33,
+          "line": 21,
+          "op": "TEST",
+          "a": 4,
+          "b": 0,
+          "c": 0
+        },
+        {
+          "pc": 34,
+          "line": 21,
+          "op": "JMP",
+          "a": 0,
+          "b": 256,
+          "c": 14,
+          "target": 50
+        },
+        {
+          "pc": 35,
+          "line": 23,
+          "op": "GETGLOBAL",
+          "a": 4,
+          "b": 0,
+          "c": 17,
+          "constant": "EndQuest"
+        },
+        {
+          "pc": 36,
+          "line": 23,
+          "op": "MOVE",
+          "a": 5,
+          "b": 0,
+          "c": 0
+        },
+        {
+          "pc": 37,
+          "line": 23,
+          "op": "LOADK",
+          "a": 6,
+          "b": 0,
+          "c": 18,
+          "constant": 165.0
+        },
+        {
+          "pc": 38,
+          "line": 23,
+          "op": "CALL",
+          "a": 4,
+          "b": 3,
+          "c": 1
+        },
+        {
+          "pc": 39,
+          "line": 24,
+          "op": "GETGLOBAL",
+          "a": 4,
+          "b": 0,
+          "c": 17,
+          "constant": "EndQuest"
+        },
+        {
+          "pc": 40,
+          "line": 24,
+          "op": "MOVE",
+          "a": 5,
+          "b": 0,
+          "c": 0
+        },
+        {
+          "pc": 41,
+          "line": 24,
+          "op": "LOADK",
+          "a": 6,
+          "b": 0,
+          "c": 19,
+          "constant": 167.0
+        },
+        {
+          "pc": 42,
+          "line": 24,
+          "op": "CALL",
+          "a": 4,
+          "b": 3,
+          "c": 1
+        },
+        {
+          "pc": 43,
+          "line": 25,
+          "op": "LOADK",
+          "a": 4,
+          "b": 0,
+          "c": 13,
+          "constant": 2.0
+        },
+        {
+          "pc": 44,
+          "line": 25,
+          "op": "LOADK",
+          "a": 5,
+          "b": 0,
+          "c": 14,
+          "constant": 0.0
+        },
+        {
+          "pc": 45,
+          "line": 25,
+          "op": "LOADK",
+          "a": 6,
+          "b": 0,
+          "c": 20,
+          "constant": "这个地方是很危险的，要小心。"
+        },
+        {
+          "pc": 46,
+          "line": 25,
+          "op": "LOADK",
+          "a": 7,
+          "b": 0,
+          "c": 21,
+          "constant": 22.0
+        },
+        {
+          "pc": 47,
+          "line": 25,
+          "op": "LOADK",
+          "a": 8,
+          "b": 0,
+          "c": 22,
+          "constant": "立即出发"
+        },
+        {
+          "pc": 48,
+          "line": 25,
+          "op": "RETURN",
+          "a": 4,
+          "b": 6,
+          "c": 0
+        },
+        {
+          "pc": 49,
+          "line": 25,
+          "op": "JMP",
+          "a": 0,
+          "b": 256,
+          "c": 39,
+          "target": 90
+        },
+        {
+          "pc": 50,
+          "line": 28,
+          "op": "LOADK",
+          "a": 4,
+          "b": 0,
+          "c": 13,
+          "constant": 2.0
+        },
+        {
+          "pc": 51,
+          "line": 28,
+          "op": "LOADK",
+          "a": 5,
+          "b": 0,
+          "c": 14,
+          "constant": 0.0
+        },
+        {
+          "pc": 52,
+          "line": 28,
+          "op": "LOADK",
+          "a": 6,
+          "b": 0,
+          "c": 23,
+          "constant": "你没有废墟通行证或者友谊的信物"
+        },
+        {
+          "pc": 53,
+          "line": 28,
+          "op": "LOADK",
+          "a": 7,
+          "b": 0,
+          "c": 24,
+          "constant": 12.0
+        },
+        {
+          "pc": 54,
+          "line": 28,
+          "op": "LOADK",
+          "a": 8,
+          "b": 0,
+          "c": 25,
+          "constant": "友谊的信物？"
+        },
+        {
+          "pc": 55,
+          "line": 28,
+          "op": "RETURN",
+          "a": 4,
+          "b": 6,
+          "c": 0
+        },
+        {
+          "pc": 56,
+          "line": 30,
+          "op": "JMP",
+          "a": 0,
+          "b": 256,
+          "c": 32,
+          "target": 90
+        },
+        {
+          "pc": 57,
+          "line": 36,
+          "op": "GETGLOBAL",
+          "a": 4,
+          "b": 0,
+          "c": 11,
+          "constant": "req"
+        },
+        {
+          "pc": 58,
+          "line": 36,
+          "op": "EQ",
+          "a": 0,
+          "b": 4,
+          "c": 280,
+          "lhs_rhs": [
+            "R4",
+            12.0
+          ]
+        },
+        {
+          "pc": 59,
+          "line": 36,
+          "op": "JMP",
+          "a": 0,
+          "b": 256,
+          "c": 6,
+          "target": 67
+        },
+        {
+          "pc": 60,
+          "line": 37,
+          "op": "LOADK",
+          "a": 4,
+          "b": 0,
+          "c": 13,
+          "constant": 2.0
+        },
+        {
+          "pc": 61,
+          "line": 37,
+          "op": "LOADK",
+          "a": 5,
+          "b": 0,
+          "c": 14,
+          "constant": 0.0
+        },
+        {
+          "pc": 62,
+          "line": 37,
+          "op": "LOADK",
+          "a": 6,
+          "b": 0,
+          "c": 26,
+          "constant": "您可以从布买的沃普那里获得。"
+        },
+        {
+          "pc": 63,
+          "line": 37,
+          "op": "LOADK",
+          "a": 7,
+          "b": 0,
+          "c": 27,
+          "constant": 32.0
+        },
+        {
+          "pc": 64,
+          "line": 37,
+          "op": "LOADK",
+          "a": 8,
+          "b": 0,
+          "c": 28,
+          "constant": "我要怎么做呢？"
+        },
+        {
+          "pc": 65,
+          "line": 37,
+          "op": "RETURN",
+          "a": 4,
+          "b": 6,
+          "c": 0
+        },
+        {
+          "pc": 66,
+          "line": 37,
+          "op": "JMP",
+          "a": 0,
+          "b": 256,
+          "c": 22,
+          "target": 90
+        },
+        {
+          "pc": 67,
+          "line": 41,
+          "op": "GETGLOBAL",
+          "a": 4,
+          "b": 0,
+          "c": 11,
+          "constant": "req"
+        },
+        {
+          "pc": 68,
+          "line": 41,
+          "op": "EQ",
+          "a": 0,
+          "b": 4,
+          "c": 277,
+          "lhs_rhs": [
+            "R4",
+            22.0
+          ]
+        },
+        {
+          "pc": 69,
+          "line": 41,
+          "op": "JMP",
+          "a": 0,
+          "b": 256,
+          "c": 5,
+          "target": 76
+        },
+        {
+          "pc": 70,
+          "line": 42,
+          "op": "GETGLOBAL",
+          "a": 4,
+          "b": 0,
+          "c": 29,
+          "constant": "MoveZone"
+        },
+        {
+          "pc": 71,
+          "line": 42,
+          "op": "MOVE",
+          "a": 5,
+          "b": 0,
+          "c": 0
+        },
+        {
+          "pc": 72,
+          "line": 42,
+          "op": "LOADK",
+          "a": 6,
+          "b": 0,
+          "c": 30,
+          "constant": 116.0
+        },
+        {
+          "pc": 73,
+          "line": 42,
+          "op": "LOADK",
+          "a": 7,
+          "b": 0,
+          "c": 31,
+          "constant": 254.0
+        },
+        {
+          "pc": 74,
+          "line": 42,
+          "op": "CALL",
+          "a": 4,
+          "b": 4,
+          "c": 1
+        },
+        {
+          "pc": 75,
+          "line": 42,
+          "op": "JMP",
+          "a": 0,
+          "b": 256,
+          "c": 13,
+          "target": 90
+        },
+        {
+          "pc": 76,
+          "line": 45,
+          "op": "GETGLOBAL",
+          "a": 4,
+          "b": 0,
+          "c": 11,
+          "constant": "req"
+        },
+        {
+          "pc": 77,
+          "line": 45,
+          "op": "EQ",
+          "a": 0,
+          "b": 4,
+          "c": 283,
+          "lhs_rhs": [
+            "R4",
+            32.0
+          ]
+        },
+        {
+          "pc": 78,
+          "line": 45,
+          "op": "JMP",
+          "a": 0,
+          "b": 256,
+          "c": 8,
+          "target": 88
+        },
+        {
+          "pc": 79,
+          "line": 46,
+          "op": "GETGLOBAL",
+          "a": 4,
+          "b": 0,
+          "c": 32,
+          "constant": "StartQuest"
+        },
+        {
+          "pc": 80,
+          "line": 46,
+          "op": "MOVE",
+          "a": 5,
+          "b": 0,
+          "c": 0
+        },
+        {
+          "pc": 81,
+          "line": 46,
+          "op": "LOADK",
+          "a": 6,
+          "b": 0,
+          "c": 18,
+          "constant": 165.0
+        },
+        {
+          "pc": 82,
+          "line": 46,
+          "op": "CALL",
+          "a": 4,
+          "b": 3,
+          "c": 1
+        },
+        {
+          "pc": 83,
+          "line": 47,
+          "op": "LOADK",
+          "a": 4,
+          "b": 0,
+          "c": 12,
+          "constant": 1.0
+        },
+        {
+          "pc": 84,
+          "line": 47,
+          "op": "LOADK",
+          "a": 5,
+          "b": 0,
+          "c": 14,
+          "constant": 0.0
+        },
+        {
+          "pc": 85,
+          "line": 47,
+          "op": "LOADK",
+          "a": 6,
+          "b": 0,
+          "c": 33,
+          "constant": "你可以问沃普，他会告诉你的"
+        },
+        {
+          "pc": 86,
+          "line": 47,
+          "op": "RETURN",
+          "a": 4,
+          "b": 4,
+          "c": 0
+        },
+        {
+          "pc": 87,
+          "line": 47,
+          "op": "JMP",
+          "a": 0,
+          "b": 256,
+          "c": 1,
+          "target": 90
+        },
+        {
+          "pc": 88,
+          "line": 51,
+          "op": "LOADK",
+          "a": 4,
+          "b": 0,
+          "c": 14,
+          "constant": 0.0
+        },
+        {
+          "pc": 89,
+          "line": 51,
+          "op": "RETURN",
+          "a": 4,
+          "b": 2,
+          "c": 0
+        },
+        {
+          "pc": 90,
+          "line": 54,
+          "op": "RETURN",
+          "a": 0,
+          "b": 1,
+          "c": 0
+        }
+      ]
+    },
+    {
+      "offset": "0x41d",
+      "lines": [
+        5,
+        11
+      ],
+      "locals": [
+        [
+          "cnum",
+          0,
+          20
+        ],
+        [
+          "ifhave",
+          1,
+          20
+        ],
+        [
+          "(for index)",
+          5,
+          19
+        ],
+        [
+          "(for limit)",
+          5,
+          19
+        ],
+        [
+          "(for step)",
+          5,
+          19
+        ],
+        [
+          "i",
+          6,
+          18
+        ]
+      ],
+      "upvalues": [
+        "ruinpass"
+      ],
+      "constants": [
+        1.0,
+        "GetItemCount",
+        0.0
+      ],
+      "code": [
+        {
+          "pc": 1,
+          "line": 6,
+          "op": "LOADBOOL",
+          "a": 1,
+          "b": 0,
+          "c": 0
+        },
+        {
+          "pc": 2,
+          "line": 7,
+          "op": "LOADK",
+          "a": 2,
+          "b": 0,
+          "c": 0,
+          "constant": 1.0
+        },
+        {
+          "pc": 3,
+          "line": 7,
+          "op": "GETUPVAL",
+          "a": 3,
+          "b": 0,
+          "c": 0
+        },
+        {
+          "pc": 4,
+          "line": 7,
+          "op": "LEN",
+          "a": 3,
+          "b": 3,
+          "c": 0
+        },
+        {
+          "pc": 5,
+          "line": 7,
+          "op": "LOADK",
+          "a": 4,
+          "b": 0,
+          "c": 0,
+          "constant": 1.0
+        },
+        {
+          "pc": 6,
+          "line": 7,
+          "op": "FORPREP",
+          "a": 2,
+          "b": 256,
+          "c": 11,
+          "target": 19
+        },
+        {
+          "pc": 7,
+          "line": 8,
+          "op": "TEST",
+          "a": 1,
+          "b": 0,
+          "c": 1
+        },
+        {
+          "pc": 8,
+          "line": 8,
+          "op": "JMP",
+          "a": 0,
+          "b": 256,
+          "c": 9,
+          "target": 19
+        },
+        {
+          "pc": 9,
+          "line": 8,
+          "op": "GETGLOBAL",
+          "a": 6,
+          "b": 0,
+          "c": 1,
+          "constant": "GetItemCount"
+        },
+        {
+          "pc": 10,
+          "line": 8,
+          "op": "MOVE",
+          "a": 7,
+          "b": 0,
+          "c": 0
+        },
+        {
+          "pc": 11,
+          "line": 8,
+          "op": "GETUPVAL",
+          "a": 8,
+          "b": 0,
+          "c": 0
+        },
+        {
+          "pc": 12,
+          "line": 8,
+          "op": "GETTABLE",
+          "a": 8,
+          "b": 8,
+          "c": 5
+        },
+        {
+          "pc": 13,
+          "line": 8,
+          "op": "LOADK",
+          "a": 9,
+          "b": 0,
+          "c": 2,
+          "constant": 0.0
+        },
+        {
+          "pc": 14,
+          "line": 8,
+          "op": "CALL",
+          "a": 6,
+          "b": 4,
+          "c": 2
+        },
+        {
+          "pc": 15,
+          "line": 8,
+          "op": "LT",
+          "a": 1,
+          "b": 258,
+          "c": 6,
+          "lhs_rhs": [
+            0.0,
+            "R6"
+          ]
+        },
+        {
+          "pc": 16,
+          "line": 8,
+          "op": "JMP",
+          "a": 0,
+          "b": 256,
+          "c": 0,
+          "target": 18
+        },
+        {
+          "pc": 17,
+          "line": 8,
+          "op": "LOADBOOL",
+          "a": 1,
+          "b": 0,
+          "c": 1
+        },
+        {
+          "pc": 18,
+          "line": 8,
+          "op": "LOADBOOL",
+          "a": 1,
+          "b": 1,
+          "c": 0
+        },
+        {
+          "pc": 19,
+          "line": 7,
+          "op": "FORLOOP",
+          "a": 2,
+          "b": 255,
+          "c": 498,
+          "target": 7
+        },
+        {
+          "pc": 20,
+          "line": 10,
+          "op": "RETURN",
+          "a": 1,
+          "b": 2,
+          "c": 0
+        },
+        {
+          "pc": 21,
+          "line": 11,
+          "op": "RETURN",
+          "a": 0,
+          "b": 1,
+          "c": 0
+        }
+      ]
+    }
+  ]
+}
