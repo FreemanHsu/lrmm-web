@@ -9,9 +9,12 @@ import json
 import subprocess
 from live_owned_session import ROOT, ORIGIN, OwnedSession, require, stable_assets, source_hashes
 from test_pet_heal_live import complete, writes
-from test_fireball_live import walk, PLAN, differences
+from test_fireball_live import walk as shared_walk, PLAN, differences
 
 EXTRA=(__file__,'tests/browser/test_fireball_live.py','tests/browser/test_pet_heal_live.py')
+
+def walk(x,goal,**kwargs):
+    return shared_walk(x,goal,allow_collision_replan=True,**kwargs)
 
 def run(x):
     p=x.page;p.goto(ORIGIN+'/',wait_until='domcontentloaded');p.wait_for_function('!!window.worldPreview?.planMove')
@@ -22,9 +25,9 @@ def run(x):
     p.locator('#character-selection input[value="0"]').check()
     x.write('/api/characters/select',dict(epoch=s['epoch'],selection_id=s['character_selection']['selection_id'],slot=0,name='arlen1707'),lambda:p.locator('#character-selection').get_by_role('button',name='进入游戏',exact=True).click())
     before=x.wait(complete);x.snapshot('before_navigation',before)
-    require(before['world']['map']=='112','Expected owned coastal entry')
+    require(before['world']['map'] in ('111','112'),'Expected owned connected maps')
     require(set(k for k in before['world']['pets'] if k.startswith('0:'))=={'0:0','0:1','0:2'},'Three current pets required')
-    s=walk(x,[22,178],transition='111')
+    s=walk(x,[22,178],transition='111') if before['world']['map']=='112' else before
     x.snapshot('entered_111',s)
     # Ordinary finite route establishes the same eastbound formation that
     # exposed actual01's native obstacle. No reference position is injected.

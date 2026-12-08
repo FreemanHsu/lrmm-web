@@ -23,8 +23,8 @@ PLAN=r'''goal=>{
  return {cell:plan.target,request_goal:goal,options,body:{epoch:l.epoch,actors:plan.actors},start:[p.cell.x,p.cell.y],steps:plan.path.length-1,shortened:plan.shortened};
 }'''
 
-def walk(x,goal,*,transition=None,limit=32):
-    p=x.page;start=x.state();epoch=start['epoch'];previous=None
+def walk(x,goal,*,transition=None,limit=32,allow_collision_replan=False):
+    p=x.page;start=x.state();epoch=start['epoch'];previous=None;replans=0
     for number in range(limit):
         s=x.state()
         if transition and s['epoch']!=epoch:
@@ -44,13 +44,36 @@ def walk(x,goal,*,transition=None,limit=32):
             return s
         require(plan['body']['epoch']==epoch and 1<=plan['steps']<=9 and plan['start']!=previous,'No bounded authoritative progress')
         previous=plan['start']
-        x.write('/api/move',plan['body'],lambda:p.evaluate('p=>worldPreview.command(p.request_goal,p.options)',plan))
+        x.write('/api/move',plan['body'],lambda:p.evaluate('''p=>{
+          const w=worldPreview,l=w.live;
+          window.__ownedPartyContext={world:w.liveWorld,sim:w.sim,nav:w.nav,flags:w.nav.flags,
+            collision:w.live.collision?.current,epoch:l.epoch,stream:l.generation,owner:l.ownerRevision,
+            actors:[w.sim.player,...w.sim.pets].map(a=>({actor:a,slot:a.serverSlot,generation:a.generation}))};
+          __ownedPartyContext.plan=w.command(p.request_goal,p.options);
+        }''',plan))
         p.wait_for_function('e=>worldPreview.live.epoch!==e||!["pending","moving"].includes(worldPreview.moveProgress())',arg=epoch,timeout=20000)
         s=x.state();x.snapshot('normal_move_'+start['world']['map']+'_'+str(number+1),s)
         if s['epoch']!=epoch:
             require(transition is not None,'Unexpected movement transition')
             s=x.wait(lambda s:complete(s) and s['world']['map']==transition,timeout=40);x.snapshot('entered_'+transition,s);return s
-        require(p.evaluate('worldPreview.moveProgress()')=='reached','Party stopped short or movement context changed; no automatic continuation')
+        progress=p.evaluate('worldPreview.moveProgress()')
+        if progress=='invalidated' and allow_collision_replan:
+            # This driver represents a new player click after the normal UI
+            # stopped on a collision update. It never resumes an old plan.
+            # Require the same actors/entry, no pending ACK, and completion
+            # of every ORIGINAL endpoint before choosing another segment.
+            same_context='''()=>{const w=worldPreview,l=w.live,c=window.__ownedPartyContext;
+              return c&&l.ready&&l.epoch===c.epoch&&l.generation===c.stream&&l.ownerRevision===c.owner&&
+                w.liveWorld===c.world&&w.sim===c.sim&&w.nav===c.nav&&
+                (w.nav.flags!==c.flags||l.collision?.current!==c.collision)&&
+                c.actors.length===w.sim.pets.length+1&&c.actors.every(m=>
+                  [w.sim.player,...w.sim.pets].includes(m.actor)&&m.actor.serverSlot===m.slot&&m.actor.generation===m.generation)}'''
+            require(replans<4 and p.evaluate(same_context),'Non-collision invalidation or replan budget exhausted')
+            p.wait_for_function('()=>{const w=worldPreview;return !w.live.pending.size&&[w.sim.player,...w.sim.pets].every(a=>!a.action&&!a.route.length&&!a.segment)}',timeout=20000)
+            require(p.evaluate(same_context) and p.evaluate('WorldNavigation.partyMoveProgress(__ownedPartyContext.plan,[worldPreview.sim.player,...worldPreview.sim.pets])')=='reached','Collision update stopped party short; no replan')
+            replans+=1;x.report.setdefault('completed_collision_replans',[]).append(dict(epoch=epoch,original_body=plan['body']))
+            x.snapshot('completed_segment_after_collision_change');continue
+        require(progress=='reached','Party stopped short or movement context changed; no automatic continuation')
     raise AssertionError('Normal movement budget exhausted; no further action')
 
 def choose(s):
