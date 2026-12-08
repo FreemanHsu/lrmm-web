@@ -33,11 +33,17 @@ REPORT = 'docs/evidence/t649-pet-synthesis-query-actual01/report.json'
 PROOF = 'docs/evidence/t649-root-verification-01.json'
 PINS = {REPORT:'0a968da7c5c0c753f536d553efee0bc4caf009947ad0c7c47a158d2f973dd8f7'}
 OWN = ('tests/browser/test_synthesis_core_live.py','tests/unit/test_synthesis_core_live_driver.py','docs/tasks/T660-synthesis-core-live.md')
-RESUME_REPORT='docs/evidence/t660-core-actual03/report.json'
-RESUME_PROOF='docs/evidence/t660-root-verification-03.json'
+PREP_REPORT='docs/evidence/t660-core-actual03/report.json'
+PREP_PROOF='docs/evidence/t660-root-verification-03.json'
+RESUME_REPORT='docs/evidence/t660-core-actual05/report.json'
+RESUME_PROOF='docs/evidence/t660-root-verification-05.json'
 collision = adapted(paid.collision, MAPS=MAPS)
 transition = adapted(t.transition, GATES=GATES, collision=collision, transport=paid.transport)
-navigation = adapted(paid.navigation, GATES=GATES, collision=collision)
+# Keep both native paths and all gate/length guards. An adjacent detour may
+# temporarily increase geometric distance when the older75 starts behind a bend.
+NAV=t.NAV.replace('if(dist(target,goal)<=dist(reference,goal))adjacent.push(target);','adjacent.push(target);')
+require(NAV!=t.NAV,'Known bounded navigation variant required')
+navigation = adapted(paid.navigation, GATES=GATES, collision=collision,t=SimpleNamespace(NAV=NAV))
 _target = adapted(leaf.q.target, BEAD_RESOURCES={21:21})
 
 
@@ -100,8 +106,8 @@ def historical():
 
 
 def saved_start():
-    r,p=read(ROOT/RESUME_REPORT),read(ROOT/RESUME_PROOF)
-    require(p['status']=='verified_route_and_summon_before_patrol_failure' and p['report_sha256']==sha(ROOT/RESUME_REPORT)
+    r,p=read(ROOT/PREP_REPORT),read(ROOT/PREP_PROOF)
+    require(p['status']=='verified_route_and_summon_before_patrol_failure' and p['report_sha256']==sha(ROOT/PREP_REPORT)
         and p['other_assets_unchanged'] is True and p['summon_confirmed'] is True
         and r['ended_offline'] is True and not r['root_action_required'], 'Root-reviewed continuation required')
     offline(r['terminal_state'],280,attempt=276,zones=2,retry=0)
@@ -109,7 +115,14 @@ def saved_start():
         and sum(x['path']==SUMMON for x in r['requests'])==1 and r['summon']['receipt']['status']=='confirmed','Only confirmed prior summon')
     s=r['steps'][-1]['state'];peaceful(historical(),r['summon']['before'],cross_entry=True);peaceful(r['summon']['after']['world'],s)
     require(s['world']['map']=='023' and s['latest'][0]['target']==[222,65], 'Actual023 saved route required')
-    return s
+    r,p=read(ROOT/RESUME_REPORT),read(ROOT/RESUME_PROOF)
+    require(p['status']=='verified_joint_movement_before_planner_failure' and p['report_sha256']==sha(ROOT/RESUME_REPORT)
+        and p['full_assets_unchanged'] is True and r['ended_offline'] is True and not r['root_action_required'], 'Reviewed current movement required')
+    offline(r['terminal_state'],284,attempt=283,zones=1,retry=0)
+    require(all(x['path'] in {LOGIN,SELECT,MOVE,LOGOUT} for x in r['requests']),'No unresolved asset changes')
+    current=r['steps'][-1]['state'];peaceful(s['world'],current,cross_entry=True)
+    require(current['world']['map']=='023' and current['latest'][0]['target']==[99,175],'Latest actual movement required')
+    return current
 
 
 def cross_pets(a,b):
@@ -231,7 +244,7 @@ def classify(acquisition,recovered):return 'passed' if acquisition and recovered
 def hashes():
     paths=set((ROOT/'gateway').glob('*.py'))|set((ROOT/'web').rglob('*.js'))|set((ROOT/'web').glob('*.css'))
     paths|=set((ROOT/'web').glob('*.json'))|set((ROOT/'web').glob('maps/*/world.json'))|set((ROOT/'tests/browser').glob('*.py'))
-    paths|={ROOT/p for p in (*OWN,REPORT,PROOF,RESUME_REPORT,RESUME_PROOF,'web/index.html','gateway/cipher-table.json','tools/map-registered-regions.json','scripts/start.sh')}
+    paths|={ROOT/p for p in (*OWN,REPORT,PROOF,PREP_REPORT,PREP_PROOF,RESUME_REPORT,RESUME_PROOF,'web/index.html','gateway/cipher-table.json','tools/map-registered-regions.json','scripts/start.sh')}
     if (ROOT/'assets-manifest.json').is_file():paths.add(ROOT/'assets-manifest.json')
     return {p.relative_to(ROOT).as_posix():sha(p) for p in sorted(paths)}
 

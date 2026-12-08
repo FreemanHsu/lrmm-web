@@ -31,3 +31,6 @@ root a628608→3d72649，14专项1.119s通过。主库T661合成未决兄弟面�
 
 ## Root actual04（出战重登成立，旧单actor位置helper失败）
 75c4cfa冻结，281真实023/[222,65]，新active67与全部资产跨entry核验通过，budget原转换3→fresh0属于既证active入图投影。旧paid.saved_path断言latest仅1项导致首移动前失败；现在提取唯一主人motion给位置helper，保持原完整state及宠物核验。正常offline282/closed281/retry0，gateway33752停/lease04 released；失败报告及原包/根审归档。
+
+## Root actual05（16组联合移动通过，有限选段卡弯道）
+冻结ef5f7c5，实际16主人75/16宠物76匹配当前request/generation/target；所有资产未变，无战斗或拾取。主人实际75 [105,172]→[99,175]，宠物[106,172]→[99,174]。t.NAV A*前12候选从旧75起点native stalled，相邻候选又禁止暂离最终目标，误排除[98,176]。T662离线确认主人两路径2/9节点、正常跟随宠物目标[99,175]两路径2/9节点，均无门区。局部driver变体仅移除此几何距离限制，保持原生双路径和长度/门区/预算。正常offline284/closed283/retry0，gateway33907停/lease05 released，原failed证据保留。

@@ -6,11 +6,11 @@
 
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测试服虚拟资产已获长期使用授权，无须逐笔询问；无现实付费、删除/重置存档、DB/规则/概率/GM修改、无关玩家或公共暴露授权。agent仅离线且按文件归属工作。
 
-当前无网关、游戏会话或SQL控制台。最新T660 actual04冻结75c4cfa：281新66/67/44确认023/[222,65]，active0完整保存，全部资产跨entry核验通过。旧saved_path仅接受单actor导致首移动前失败，已改为独立提取唯一主人位置（不改/删宠物核验）。正常offline282/retry0/closed281，三连接complete，gateway33752已停/lease04 released。evidence/t660-core-actual04及root-verification-04保留失败。此前actual03的46移动/003→017→059→023/slot1召唤证据继续有效；其巡逻label假设已修。下次现场核fresh282/retry0/last_closeNone及端口，继续023现有出战宠物，不重发召唤。
+当前无网关、游戏会话或SQL控制台。最新T660 actual05冻结ef5f7c5：023实际16组主人75/宠物76确认，最后主人cell[105,172]→target[99,175]，宠物cell[106,172]→target[99,174]；全部资产未变、无攻击/拾取。driver分段规划在弯道拒绝暂离目标一步而failed。正常offline284/retry0/closed283，三连接complete，gateway33907已停/lease05 released；evidence/t660-core-actual05与root-verification-05。T662离线双原生确认主人[98,176]、宠物[99,175]为合法绕行，无门区；修正仅允许有限相邻绕障，保留两起点原生/长度/门区约束和总移动预算。下次现场核fresh284/retry0/last_closeNone及端口，当前位置以新66为准。
 
 ## 最后实际角色与资产
 
-专用slot2 **1707120702** / type0 / serial7716523971272904706；T660 actual03新66为023/[222,65]。Lv14，HP56/56，GP1717867，free44/SP9，skill1lv1 allocated4，任务1=2/任务2=2，无装备。槽0/1角色未操作。主人XP不在66，不声称已验其保存。
+专用slot2 **1707120702** / type0 / serial7716523971272904706；T660 actual05在023，最后主人75目标[99,175]。Lv14，HP56/56，GP1717867，free44/SP9，skill1lv1 allocated4，任务1=2/任务2=2，无装备。槽0/1角色未操作。主人XP不在66，不声称已验其保存。
 
 12占用背包槽：0=8326×1 duration10800；1=8593×99；2=8115×9；3=5905×1、4=5904×1；5/6=5906/5907各1；7/8=5908各1；9/10=5909各1；11=5910×1；12空。3/4交换已实际保存，不能照旧布局复位。357已被任务2提交消耗。
 
@@ -38,7 +38,7 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测�
 - **T661已验收停工**：024132f→1d3250c；root实际Chrome发现兄弟面板未锁，536c0c4修复，5场景/7图/107源根核通过，正常关闭Chrome/静态服务。全部默认JS+缓存段通过。明确synthetic，无实服A0/资产结论。必要证据已归档，补丁等价/bundle验证后树/分支/附件已清，evidence/synthesis-execution-browser-cleanup.json。
 
 
-root独占实服/API/SQL/Chrome/进程/共享缓存；当前全部无连接，offline282及资产如上。T662只读审查已停，无文件改动。
+root独占实服/API/SQL/Chrome/进程/共享缓存；当前全部无连接，offline284及资产如上。T662只读审查已停，无文件改动。
 
 ## 回归与后续
 

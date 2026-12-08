@@ -96,8 +96,14 @@ class DriverTests(unittest.TestCase):
         self.assertTrue(all((143<=x<=167 and 198<=y<=215) or (79<=x<=106 and 194<=y<=215) for x,y in goals))
     def test_saved_owner_position_with_active_pet_does_not_drop_original_state(self):
         s=d.saved_start();frozen=deepcopy(s)
-        self.assertEqual(d.saved_owner_path(s),[[222,65]])
+        path=d.saved_owner_path(s);self.assertEqual(path[0],[105,172]);self.assertEqual(path[-1],[99,175])
         self.assertEqual(s,frozen);self.assertEqual(len(s['latest']),2)
+    def test_bend_allows_one_adjacent_detour_with_both_actual_native_paths(self):
+        s=d.saved_start();plan=d.navigation(s,[143,198])
+        self.assertEqual(plan['target'],[98,176])
+        self.assertEqual(plan['path'][0],[99,175]);self.assertEqual(plan['request_path_from_reported'][0],[105,172])
+        self.assertEqual(len(plan['path']),2);self.assertEqual(len(plan['request_path_from_reported']),9)
+        pet=d.pet_paths(s,[99,175]);self.assertEqual(pet['reported']['status'],'ok');self.assertEqual(pet['paced_reference']['status'],'ok')
     def test_confirmed_prior_active_pet_budget_without_summon_replay(self):
         b=d.Budget();b.claim(d.LOGIN,{},{});b.claim(d.SELECT,{},{});b.prepared=True;b.claim(d.ATTACK,{},{})
         self.assertNotIn(d.SUMMON,b.counts)
