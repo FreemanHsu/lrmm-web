@@ -4,13 +4,13 @@
 
 ## 授权与唯一操作权
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。用户已授权全部测试服虚拟资产使用，无须逐笔审批；没有现实付费、删除/重置存档、改DB/服务器规则/GM、影响无关玩家、公开服务授权。
-**当前无网关、无实服会话、无SQL。** 最新normaloffline230/retry1，closed_attempt229，login/manager/zone全部关闭。自有PID82766已停、wrapper54610退出143，var/t618-root-lease-02.json已释放；旧PID79712/75912也已停。下一网关须独立只读取得fresh230/retry0/lastcloseNone，不能复用历史terminal。T625已交付待root集成；T626仅离线准备任务2提交后的只读存档核对，其余agent已停工。
+**当前无网关、无实服会话、无SQL。** 最新normaloffline233/retry1，closed_attempt232，login/manager/zone全部关闭。自有PID84961已停、wrapper11110退出143，var/t625-root-lease-01.json已释放；旧PID82766/79712/75912也已停。下一网关须独立只读取得fresh233/retry0/lastcloseNone，不能复用历史terminal。T625已交付待root集成；T626仅离线准备任务2提交后的只读存档核对，其余agent已停工。
 
 ## 当前角色与资产
 专用slot2 **1707120702** / type0 / serial7716523971272904706；恢复229新66实际地图023/[184,133]，Lv14、HP56/56、GP1302594、free44/SP9、skill1lv1 allocated4。任务1=2、任务2=1，无装备、无357入袋。槽0/1角色未操作，本批无新SQL。主人原B6累计14700不在新66暴露，不把它当已核保存字段。
 12占用背包槽：0=8326×1 duration10800；1=8593×99；2=8115×9；3..6=5904..5907各1；7/8=5908各1；9/10=5909各1；11=5910×1。原槽12普通3704已消耗并清空，禁止重跑T616准备。
 无出战宠；六只均在口袋。slot0/resource208/Lv17/variant0/HP59/132、XP33969/base30753/next39848；其余1..5资源208/208/341/327/278、Lv16/16/38/38/35、variant1保持。228B8先HP132/132，后实际BC给56/132，再BD59/132；采用实际包，不推测伤害/治疗公式。53→8E→67召回及229新67保持level/XP/HP与全部资产。
-地面357 id6×1/[188,134]在229仍可见，**尚未拾取**；下次当前存续与generation须新70核验，不假定旧物品仍在。
+T625新232地面物品为空；先前229的357已不在当前视野，原因未证，不猜自然过期。**尚未拾取**；当前资产仍与229完整前像一致。
 
 ## 最近实测与验收
 - T616冻结94e9248：正常UI回血3704一次、8115复活一次（10→9）、召唤一次，三项取消零POST与权威确认齐全。恢复active67 budget3→0使原严格driver failed；T270/T129证基础口袋与当前active字段不同。root65原包/全资产/关闭+T622独审限定接受准备，不改原failed。见evidence/t616-root-verification-01.json。
@@ -24,10 +24,14 @@ root新增死目标结算先于“是否可继续战斗”的半血判断；新�
 前次默认5046/5065失败原日志保留，最终76个历史helper回归及默认剩余Node/图标像素/8图阶段分段通过、零资源skip，evidence/t619-segmented-regression.json；不把原完整命令写成exit0。
 
 ## 当前任务与下一步
-**T625已交付db613399，root审查接入唯一正常拾取后续。** 树 `/Users/jun/.codex/worktrees/t625/lrmm-web`，codex/t625-leaf-pickup-continuation，base988aef2，仅三个新driver/unit/task文件。读取根审actual02/terminal230/proof及独立fresh230，确认新70中同id/item/count/cell的357并绑定新generation，正常移动/唯一拾取双证、拾取后一次恢复、正常关闭。无新战斗/召唤/复活/NPC/SQL；物品消失/不一致则partial，不伪造归属或无限farm。root负责集成/真实操作/根审。
+**T625已集成db613399→75f3771，actual01 partial已根审。** 树 `/Users/jun/.codex/worktrees/t625/lrmm-web`，codex/t625-leaf-pickup-continuation，base988aef2，仅三个新driver/unit/task文件。读取根审actual02/terminal230/proof及独立fresh230，确认新70中同id/item/count/cell的357并绑定新generation，正常移动/唯一拾取双证、拾取后一次恢复、正常关闭。无新战斗/召唤/复活/NPC/SQL；物品消失/不一致则partial，不伪造归属或无限farm。root负责集成/真实操作/根审。
 T618、T624已停工，待对应闭环实际验收；T624树 `/Users/jun/.codex/worktrees/t624/lrmm-web`。取得真实357后，T615 023→059→017原神树菜单32唯一提交，再恢复/正常关闭与必要选定SQL；无材料不能执行。当前不重新研究已证区域，不再为本次拾取重复战斗。
 
 ## 每里程碑清理
 仅清理停工、成果已验收集成、binary patch等价/实际集成已核、clean且无独有未归档材料的任务树/临时分支；先归档证据与完整历史bundle。保留main/root/用户分支、活跃及待验成果，不推送或重写历史。
 T606/T599/T605/T609/T610/T612历史已清；本批T616、T617各已核补丁完全等价/无独有文件/bundle验证，清树/分支/附件，见evidence/t616-worktree-cleanup.json、t617-worktree-cleanup.json。
 当前保留T600/T604/T613/T614/T615（357提交或完整视觉/闭环未验）、T618/T624（闭环待验）、T625（待实际验收）、T626（活跃离线SQL模型，base988aef2，独占四个新文件）。T604必要64文件与T614必要60文件已归档，清理时仍实际重核。主当前状态仅root维护，子任务只写各自归属文件。
+
+## T625 actual01与下一步
+冻结75f3771，初始manager拒绝一次后232正常入023/[184,133]，新地面为空，唯一login/select/logout，无移动/战斗/拾取/恢复。正常233；33原包和完整非目标资产根核通过，evidence/t625-root-verification-01.json，tools/review_leaf_pickup_absence.py。17拾取专项2.237s、29提交专项4.045s通过。缺物品分支已实服验证，拾取成功/保存未验，不把partial改passed。
+下一批T627在明确新基线233上复用T616召唤及T618宠物采集：只召唤现存活宠0，等待真实HP恢复到健康门槛后最多一次197战斗，真实自然357立即在同次运行中收回/恢复/拾取；不再把掉落留到另一次审查后。若有限等待无实际回血、无掉落或健康不足正常partial，禁止伪造HP或结果。T626继续离线准备未来T615提交后固定8SELECT核对。

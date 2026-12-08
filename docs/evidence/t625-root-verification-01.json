@@ -1,0 +1,28 @@
+{
+  "status": "verified_current_leaf_absent_no_business_writes",
+  "report_sha256": "b2c36ce955f20d39b64fbe57d56feb26467cdf9fddc79727ad327646acf5eb19",
+  "terminal_sha256": "9b69f02b95496a1f1c6aea5d0b47ade99e238b652f7bef4c5f4daa69bc0a3939",
+  "source_commit": "75f377114125dc5e6cf811153be6272d909a3c37",
+  "source_digest": "74a969c925667bc9ce8c5cfca1566f0be54b9d424f7d2c93e572f38060c648cb",
+  "source_files_verified": 218,
+  "full_other_assets_verified": true,
+  "no_unresolved_economic_result": true,
+  "normal_close": true,
+  "baseline_step": "before_normal_close",
+  "baseline_state_sha256": "5b3222714a8e764a8057d8e9801b5912f1d64a38b109ac5f08b9d236f032f03b",
+  "possible_owner_cells": [
+    [
+      184,
+      133
+    ]
+  ],
+  "offline_epoch": 233,
+  "raw_packets": 33,
+  "raw_sha256": "2c1d6094081673f721b6da8988f6e16da849366890d4535386e4b1e9734cf761",
+  "collection_confirmed": false,
+  "limitations": [
+    "No current70 for prior leaf; disappearance cause not established",
+    "No move, attack, pickup, recovery or new SQL in this attempt",
+    "Pocket pet level17/XP33969/HP59 retained; owner XP unexposed in66"
+  ]
+}
