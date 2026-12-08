@@ -295,7 +295,7 @@ def assets(reference,s,*,stage=False,cross_entry=False):
 
 
 def leaf_reference(report,terminal,proof,*,report_sha,terminal_sha,source_commit):
-    require(report.get('tool') in ('T613','T618','T625') and report.get('status')=='passed'
+    require(report.get('tool') in ('T613','T618','T625','T627') and report.get('status')=='passed'
         and report.get('actual_game_server') is True and report.get('real_browser') is True
         and report.get('synthetic_events') is False and report.get('source_commit')==source_commit
         and re.fullmatch('[0-9a-f]{40}',source_commit or '')
@@ -303,7 +303,7 @@ def leaf_reference(report,terminal,proof,*,report_sha,terminal_sha,source_commit
         and all(report.get(k) is True for k in ('source_hashes_stable','protected_assets_verified',
             'collection_confirmed','ended_offline','normal_close_verified'))
         and report.get('root_action_required') is False and report.get('errors')==[],
-        'Actual root-accepted T613 collection success required')
+        'Actual root-accepted collection success required')
     require(proof.get('report_sha256')==report_sha and proof.get('terminal_sha256')==terminal_sha
         and proof.get('source_commit')==source_commit
         and proof.get('full_other_assets_verified') is True and proof.get('collection_confirmed') is True,

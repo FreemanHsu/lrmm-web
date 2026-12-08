@@ -38,3 +38,5 @@ T606/T599/T605/T609/T610/T612历史已清；本批T616、T617各已核补丁完�
 
 ## 当前完整默认回归
 冻结1917a58，sh scripts/test.sh 整体exit0：5132 Python测试186.968s及所有后续Node/图标像素/缓存地图阶段通过，资源skip0，evidence/t627-default-regression-01.json。此前失败与分段报告原样保留。本次完整默认不包含稍后集成T626；T626 root独立11专项1.208s通过，仍非真实SQL。T626严格固定8SELECT、任务2真实消费/恢复收据与rootproof绑定、动态最终资产、空装备，switch10仅观察，不开放额外SQL。
+
+T615成功材料消费者已允许T627走相同完整SHA/资产/唯一confirmed拾取门禁，未知tool仍拒绝；root29项4.054s通过。不降低passed条件，也不允许T625本次partial直接提交。

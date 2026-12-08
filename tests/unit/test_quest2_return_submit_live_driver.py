@@ -253,7 +253,7 @@ class ReturnSubmitTests(unittest.TestCase):
 
     def test_pet_collection_tool_binding(self):
         r,t,p,kw=bundle()
-        for tool in ('T618','T625'):
+        for tool in ('T618','T625','T627'):
             r['tool']=tool;d.leaf_reference(r,t,p,**kw)
         r['tool']='unknown'
         with self.assertRaises(AssertionError):d.leaf_reference(r,t,p,**kw)
