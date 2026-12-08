@@ -103,6 +103,9 @@ class PetSynthesisUI {
  event(e){
   if(e.epoch!==undefined&&e.epoch!==this.v.live.epoch)return;
   if(e.type==='phase'&&e.phase!=='online'){this.clear();return}
+  // LiveConnection hydrates snapshots while ready=false, then emits a local
+  // ready event without an epoch. Recheck only this bound snapshot after it.
+  if(e.type==='ready'){if(this.world&&this.boundEpoch===this.v.live.epoch&&this.v.live.ready){this.apply(this.flow);this.paint()}return}
   if(!this.world||e.epoch!==this.v.live.epoch)return;
   if(e.type==='pet_synthesis_service'){
    if(validFlow(e.state)&&e.state.revision<this.flow.revision)return;

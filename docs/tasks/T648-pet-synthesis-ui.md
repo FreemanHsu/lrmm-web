@@ -34,3 +34,9 @@ live-connection 两处 SSE allowlist 加当前epoch隔离，world-player 补sync
 ## 交付与清理
 
 交付后停止修改，等待root验收。全部必要源码、测试和本文均入提交，不依赖本工作树var产物；临时编辑脚本仅在/private/tmp，不是验收证据。root里程碑验收、核补丁集成/无独有成果后可按CONTRACTS清理本任务树和分支。本任务不自行删除工作树、不动main、不对外推送。
+
+## T647交叉审查后的ready时序补正
+
+首提交856d63c已由root集成7df6e5c。T647离线交叉发现：生产LiveConnection先将ready=false，再await hydrateLive/UI.sync，最后置ready=true并发送不含epoch的本地ready事件；首版始终ready=true的fixture掩盖了恢复结果不绑定、入口未重绘的问题。此次增量在UI中处理该本地ready，仅在当前boundEpoch/world且连接已ready时重新核对保存flow并重绘，不发送请求；仍拒绝旧epoch事件、未就绪或已清空状态。
+
+新增测试直接执行生产LiveConnection.sync，断言hydrate内ready=false、结果为空且入口禁用，随后无epoch ready解锁首次入图、在新页面恢复0/255结果，并验证同页旧选择在快照后清空、当前50%结果恢复；全程禁止fetch/POST。另验证ready不能复活已清空/不匹配epoch的快照。专项现21组通过；生产连接和play-shell回归及语法/diff检查通过。修复仅UI、专项测试和本文三文件，未改root正在处理的默认测试发现规则或其它字段。仍为离线验证，真实硬刷新由root/T649执行。

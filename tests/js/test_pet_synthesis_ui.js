@@ -18,7 +18,7 @@ function fixture(initial=opened()){
  const node=x=>nodes.get('pet-synthesis-'+x),selectNPC=()=>node('list').onchange({target:{value:'5:7'}});
  const choose=(which,value)=>{node(which).value=String(value);node(which).onchange()},pair=()=>{choose('main',0);choose('sub',1)};
  const event=flow=>ui.event({type:'pet_synthesis_service',epoch:live.epoch,state:flow});
- return {ui,live,node,selectNPC,choose,pair,event,snapshot,calls,win,get refreshes(){return refreshes}};
+ return {ui,live,node,selectNPC,choose,pair,event,snapshot,calls,win,context,get refreshes(){return refreshes}};
 }
 let groups=0;async function check(name,run){await run();groups++;console.log('PASS '+name)}
 (async()=>{
@@ -62,6 +62,27 @@ let groups=0;async function check(name,run){await run();groups++;console.log('PA
  await check('source changes while pending cannot relabel an old result with current attributes',async()=>{
   const f=fixture();f.pair();const p=f.ui.query();f.event({...opened(),pending:pending('request-1'),revision:2});f.ui.world.pets['1:0'].stats[0]++;f.ui.event({type:'owner_pets',epoch:3});
   f.event({...opened(),revision:3,result:{...result(50),request_id:'request-1'}});f.calls[0].resolve({status:'received'});await p;assert.equal(f.node('result').textContent,'');assert.equal(f.node('main').value,'');
+ });
+ await check('production LiveConnection ready sequence enables fresh entry and restores hard-refresh results',async()=>{
+  for(const flow of [empty(),{...opened(),result:result(0)},{...opened(),result:result(255)}]){
+   const f=fixture(empty()),stages=[];f.context.performance={now:()=>0};f.context.fetch=()=>{throw Error('Snapshot/ready must not send requests')};
+   vm.runInContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','utf8'),f.context);
+   const c=new f.win.LiveConnection(async state=>{
+    assert.equal(c.ready,false);f.ui.sync(state);stages.push('hydrated');assert.equal(f.node('list').disabled,true);assert.equal(f.node('result').textContent,'');await Promise.resolve();
+   },()=>{},()=>{},e=>{if(e.type==='ready'){assert.equal(e.epoch,undefined);stages.push('ready')}f.ui.event(e)});
+   f.ui.v.live=c;f.ui.clear();
+   const state=(current)=>{const s=f.snapshot(current);s.ready=true;s.phase='online';s.mode='standalone';s.latest=[];s.metrics=[];s.world.clock={source:'map_entry',server_tick:1,received_ms:0};return s};
+   await c.sync(state(flow),c.generation);assert.deepEqual(stages,['hydrated','ready']);assert.equal(f.node('list').disabled,false);
+   if(flow.result){assert.match(f.node('result').textContent,flow.result.effective_rate===0?/无法合成（0%）/:/未满足配方门槛/);assert.equal(f.node('window').hidden,false)}else{f.selectNPC();assert.equal(f.node('open').disabled,false)}
+   assert.equal(f.node('main').value,'');assert.equal(f.node('sub').value,'');assert.equal(f.calls.length,0);
+   // Same-page state refresh also hydrates while unready and drops old choices.
+   await c.sync(state(opened()),c.generation);f.pair();assert.equal(f.node('main').value,'0');assert.equal(f.node('sub').value,'1');
+   await c.sync(state({...opened(),result:result(50)}),c.generation);assert.equal(f.node('main').value,'');assert.equal(f.node('sub').value,'');assert.match(f.node('result').textContent,/50%/);assert.equal(f.calls.length,0);
+  }
+ });
+ await check('local ready cannot revive a cleared or mismatched snapshot',async()=>{
+  const f=fixture({...opened(),result:result(50)});f.live.ready=false;f.ui.sync(f.snapshot({...opened(),result:result(50)}));f.ui.event({type:'ready'});assert.equal(f.node('result').textContent,'');
+  f.live.ready=true;f.live.epoch++;f.ui.event({type:'ready'});assert.equal(f.node('result').textContent,'');f.ui.clear();f.ui.event({type:'ready'});assert.equal(f.node('window').hidden,true);assert.equal(f.calls.length,0);
  });
  await check('snapshot clears old choices and current result stays read-only',async()=>{
   const f=fixture();f.pair();f.ui.sync(f.snapshot({...opened(),result:result(50)}));assert.equal(f.node('main').value,'');assert.equal(f.node('sub').value,'');assert.match(f.node('result').textContent,/50%/);assert.equal(f.calls.length,0);
