@@ -37,7 +37,7 @@ class QuickbarIntegration {
  }
  gate(){
   if(!this.context().ready)return '请等待当前角色完整同步。';
-  if(root.selfEvasionUI?.busy||root.gameplay?.skillPanel?.selected)return '请先确认或取消当前技能选择。';
+  if(root.petHealUI?.busy||root.selfEvasionUI?.busy||root.gameplay?.skillPanel?.selected)return '请先确认或取消当前技能选择。';
   return this.v.selfEvasionGate?.()??'等待操作状态同步。';
  }
  activate(binding){

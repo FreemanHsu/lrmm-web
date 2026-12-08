@@ -651,7 +651,7 @@ T692白名单1/2/3/7、对应原等级24组，root可信当前配置provider以(
 
 root QuickbarIntegration负责来源与公共选择接口，SelfEvasionUI.select/SkillPanel.selectSelf/GameplayUI.selectInventory保持旧意图归属，所有快捷选择零POST。目标确认/经济结果仍走已有权威操作锁/去重/恢复，不能用DOM事件序列或快捷键绕过守卫。Tab只在游戏画布/body/快捷格作用域翻页，输入/IME/修饰/repeat/已消费与Shift+Tab保留浏览器焦点。
 
-## T709–T714 指定自有出战宠治愈（待接线）
+## T709–T714 指定自有出战宠治愈（已接线，待实服）
 
 固定角色6lv5→slot0..2存活自有出战宠；`/api/skill/heal-pet`仅{epoch,request_id,expected:{skill:6,level:5,mp,hp,max_hp},target:{slot,generation,resource}}。private98只在当前GameClient构造，协议targetID为主人entity、targetKind为出战槽，HTTP不给身份。当前T713已核70MP/8格/4000ms及关系2目标mask；可信pet_heal_capability为{skill:6,level:5,target:'own_active_pet',mp_cost:70,max_distance:8,cooldown_ms:4000}，不授予未知资源条件。
 

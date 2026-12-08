@@ -70,3 +70,5 @@ web/*
 !web/quickbar-integration.js
 !web/quickbar-ui.css
 !web/npc-marked-renderer.js
+
+!web/pet-heal-ui.js

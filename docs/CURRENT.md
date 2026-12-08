@@ -61,8 +61,12 @@ root唯一公共接口、当前配置、实服/Chrome/构建生产缓存、总�
 - **T709**：基线1c7431c，目标技能机制契约已交付停止；优先治愈到自有宠物/已支持目标规则，产出最小请求/结果/配置契约，独占docs/tasks/T709-target-skill-contract.md及var/t709-research（如需）。不扫全技能、不实服。
 - **T710**：独立树/Users/jun/.codex/worktrees/t710/lrmm-web，codex/t710-quickbar-ui，基线1c7431c；原07c75e9→d512ec1已集成停止；root正常适配与Chrome06共16项通过，前5轮失败原因保留。所有激活只进入现有选择、不发送请求；累计默认回归通过后，树/分支/附件已清理，bundle核验归档。
 - **T711**：独立树/Users/jun/.codex/worktrees/t711/lrmm-web，codex/t711-owned-pet-heal，基线1c7431c；原3a26255→447725d已集成停止，root19纯专项通过；固定6lv5→自有存活出战宠的11B codec与三证跟踪，尚不是可用功能，有限交付与默认回归通过后树/分支/附件已清理；T712从已集成447725d继续。
-- **T712**：独立树/Users/jun/.codex/worktrees/t712/lrmm-web，codex/t712-pet-heal-session，基线447725d；仅pet_heal_session.py/专项/任务记录。PetHealSession继承原共享技能会话，目标代际、不同actor三证、去重/恢复与写前守卫实施中。root独占standalone/client/profile/API/UI接线。
-- **T714**：独立树/Users/jun/.codex/worktrees/t714/lrmm-web，codex/t714-pet-heal-ui，基线ba9962a；仅pet-heal-ui.js/专项/任务，固定3出战目标的预览/确认/取消与旧事件隔离，实施中。
-- **root**：快捷栏正常页面有限离线验收和累计默认回归已通过；技能/物品预览、第一同ID槽与现有意图一致。T713当前固定配置及私有sender/profile已准备，3新client+7同族+15旧selfheal+1profile检查通过，尚未接API。T712/T714继续会话/UI，root随后接线及必要实服前件。全部子agent均无账户/浏览器/SQL/缓存/进程操作权。
+- **T712**：独立树/Users/jun/.codex/worktrees/t712/lrmm-web，codex/t712-pet-heal-session，基线447725d；仅pet_heal_session.py/专项/任务记录。PetHealSession继承原共享技能会话，目标代际、不同actor三证、去重/恢复与写前守卫已集成4cad1be；生产接线130专项通过，已停止，等待root有限验收清理。root独占standalone/client/profile/API/UI接线。
+- **T714**：独立树/Users/jun/.codex/worktrees/t714/lrmm-web，codex/t714-pet-heal-ui，基线ba9962a；仅pet-heal-ui.js/专项/任务，固定3出战目标的预览/确认/取消与旧事件隔离已集成f24dc57；20 UI专项及正常Chrome02的12项通过，已停止，待root验收清理。
+- **root**：快捷栏正常页面有限离线验收和累计默认回归已通过；技能/物品预览、第一同ID槽与现有意图一致。T713当前固定配置及私有sender/profile已准备，3新client+7同族+15旧selfheal+1profile检查通过，API/provider/正常I面板与共享互锁已接；T715独立复核153项通过，两处UI遗漏修复。正常Chrome02通过，01仅沙箱禁止绑定端口未启动浏览器。即将冻结接线并执行默认回归，随后fresh核arlen1707的6lv5/MP和出战宠前件；slot2不满足条件，不据历史假定资产。全部子agent均无账户/浏览器/SQL/缓存/进程操作权。
 
 当前无新增游戏操作，最终角色与资产仍为上方334。新增覆盖队列现为T708快捷操作/T709目标机制；新NPC显示与既有技能罕见边界进入验收欠项，第二账号仍只阻塞多人实际验收。完整目标active。
+
+### T712/T714 当前接线验收
+
+正常Chrome159合成状态/回执测试通过12项：选择/取消零POST、一次确认、HTTP不确认、三证回执、关闭已发意图保持锁、阻止竞争移动与技能、旧pending隔离、恢复历史不重放。桌面/390px截图root目视；来源为T704历史+显式合成宠/技能，绝非实服。证据t714-pet-heal-browser-02；01端口权限失败保留。当前无游戏或网关。
