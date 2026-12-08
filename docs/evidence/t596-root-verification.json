@@ -1,0 +1,50 @@
+{
+  "status": "verified_selected_task1_completion_sql",
+  "source_commit": "c43b7dd8d4fbd11768400fdac0edde58476e4e41",
+  "report_sha256": "f0667c74711495b2767a0560c78ab19c51197015ce45732d6c2ae57b2ef32189",
+  "live_source_commit": "0b31d26f3e49be0eb70c7d12e4da5ce189b7ff50",
+  "live_report_sha256": "8f6d17034584411ade7d8c9a0ec26618cd8e9e4818ab3b5db79d8e36dce486ec",
+  "offline_epoch": 195,
+  "fixed_queries": 5,
+  "console_sessions": 1,
+  "normal_console_logout": true,
+  "source_files_checked": 32,
+  "current_schema_fields": 12,
+  "identity_before_after_equal": true,
+  "quest_log": [
+    [
+      1,
+      2,
+      1796684025,
+      1796690807,
+      1
+    ]
+  ],
+  "hidden_switches": [
+    [
+      7,
+      1,
+      0
+    ],
+    [
+      8,
+      1,
+      0
+    ],
+    [
+      1000,
+      1,
+      0
+    ]
+  ],
+  "no_writes": true,
+  "limits": [
+    "Fixed owner1/slot2/name1707120702/serial7716523971272904706; identity before and after.",
+    "Task1 log and switches7/8/1000 only; no bag, pet, warehouse or other quest SQL.",
+    "Historical T572 comparison, not an immediate SQL delta; times are actual observations, NULL is not zero.",
+    "New43 is current state, never an old ACK; root proof attests the actual completed gameplay report.",
+    "Separate SELECTs; no atomic two-table save, transaction snapshot, save barrier or crash durability claim.",
+    "Lease/stopped gateway are root attestations, not a process lock; root verifies exclusivity separately.",
+    "One fresh console/zero retries; unknown exit/results remain provisional; no automatic redispatch."
+  ]
+}

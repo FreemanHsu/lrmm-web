@@ -57,3 +57,6 @@ SELECT switch_number,success_count,UNIX_TIMESTAMP(success_time) FROM gamedata.u_
 
 SELECT id_idx,hero_order,CAST(serial AS CHAR),COALESCE(BINARY name=BINARY '1707120702',0) FROM gamedata.u_hero WHERE serial=7716523971272904706 AND BINARY name=BINARY '1707120702' LIMIT 2;
 ```
+
+## root实际选定SQL验收
+集成c43b7dd，实际游戏来源0b31d26/T592，offline195。actual01一次console/5固定SELECT正常退出、零重试/写入；root核32源Git字节、查询SHA、完整12schema字段与数字帧及前后同身份[1,2,7716523971272904706,1]。日志[1,2,1796684025,1796690807,1]：任务2状态值指任务1已完成，并非quest2；隐藏7/8/1000各count1/time0。记录evidence/t596-quest-save-01.json与t596-root-verification.json。历史T572为对照，不称即时前后delta/双表原子保存/崩溃耐久；本轮无背包宠物SQL。8专项root0.667s通过，未重复全默认。lease已释放、网关仍停、角色offline195。里程碑清理见t592-t596-worktree-cleanup.json；原7258af与c43b7dd完整binary patch相等，clean/无独有var/ignored，完整bundle已核后清树/分支/附件。
