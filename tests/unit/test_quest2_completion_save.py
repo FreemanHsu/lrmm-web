@@ -65,6 +65,29 @@ def fixtures(count=1, gold=792535):
     return args, expected, data, inputs
 
 
+def recovery_fixtures():
+    """Synthetic T630 only; known origin identifiers are not live result evidence."""
+    args, _, data, inputs = fixtures()
+    report = inputs[args.live_report]
+    report['tool'] = 'T630'
+    historical = report.pop('submit')
+    historical.update(report_sha256=m.model.SUBMISSION_REPORT_SHA,
+        source_commit=m.model.SUBMISSION_SOURCE_COMMIT)
+    report['historical_submission'] = historical
+    del report['submit_receipt']
+    for key in set(m.model.SUCCESS_FLAGS)-set(m.model.RECOVERY_FLAGS): del report[key]
+    report.update({key:True for key in m.model.RECOVERY_FLAGS})
+    report['recovery'].pop('prior_receipt_unchanged')
+    report['recovery']['current_receipt_absent'] = True
+    final = report['steps'][0]['state']; final['quest_action']['operation'] = None
+    report['steps'].insert(0,dict(step='after_owned_recovery',state=copy.deepcopy(final)))
+    for key in ('report_sha256','source_commit'):
+        inputs[args.root_verification]['submission_'+key] = historical[key]
+    expected = m.model.snapshot(report,args.offline_epoch,args.live_source_commit)
+    expected['input_report_status'] = 'passed'
+    return args,expected,data,inputs
+
+
 class Tests(unittest.TestCase):
     def inspect(self, data=None, broken=False, drift=False, frame=None):
         args, expected, default, _ = fixtures(); data = default if data is None else data
@@ -85,6 +108,49 @@ class Tests(unittest.TestCase):
             try: m.inspect_save(result, args, {}, expected)
             except ValueError: return result, stream, False
         return result, stream, True
+
+    def test_t630_synthetic_recovery_and_historical_consumption_separate(self):
+        args,expected,_,inputs = recovery_fixtures()
+        with patch.object(m.safe,'read_json',side_effect=lambda p,*a:(inputs[p],'synthetic')):
+            self.assertEqual(m.read_inputs(args),expected)
+        self.assertEqual(expected['historical_submission'],dict(
+            report_sha256=m.model.SUBMISSION_REPORT_SHA,source_commit=m.model.SUBMISSION_SOURCE_COMMIT,
+            current_session_receipt_absent=True,new_snapshot_is_submission_ack=False))
+        # Same unchanged eight-SELECT executor, now with T630 expected evidence.
+        with patch(__name__+'.fixtures',return_value=(args,expected,recovery_fixtures()[2],inputs)):
+            result,stream,ok = self.inspect()
+        self.assertTrue(ok); self.assertEqual(result['queries_dispatched'],8)
+        self.assertEqual(result['console_sessions_started'],1)
+        self.assertEqual(result['comparison']['submission_evidence'],expected['historical_submission'])
+        self.assertFalse(result['comparison']['old_action_ack_inferred'])
+
+    def test_t630_rejects_missing_flags_current_receipts_and_wrong_origin(self):
+        args,_,_,inputs = recovery_fixtures(); report=inputs[args.live_report]
+        changes=[lambda r,k=k:r.__setitem__(k,False) for k in m.model.RECOVERY_FLAGS]
+        changes += [lambda r:r.__setitem__('status','failed'),lambda r:r.__setitem__('tool','T631'),
+            lambda r:r.__setitem__('submit',r['historical_submission']),
+            lambda r:r.__setitem__('submit_receipt',r['historical_submission']['receipt']),
+            lambda r:r['historical_submission'].__setitem__('report_sha256','0'*64),
+            lambda r:r['historical_submission'].__setitem__('source_commit','0'*40),
+            lambda r:r['recovery'].__setitem__('current_receipt_absent',False),
+            lambda r:r['historical_submission']['receipt'].__setitem__('status','unknown'),
+            lambda r:r['historical_submission']['body'].__setitem__('request_id','different'),
+            lambda r:r['historical_submission']['before']['world']['inventory']['pocket'].pop('19'),
+            lambda r:r['steps'][-1]['state']['world']['player'].__setitem__('gold',0)]
+        for index in (0,1):
+            changes.append(lambda r,i=index:r['steps'][i]['state']['quest_action'].__setitem__(
+                'operation',dict(r['historical_submission']['receipt'],prior_session=True)))
+        for mutate in changes:
+            r=copy.deepcopy(report); mutate(r)
+            with self.assertRaises(ValueError):m.model.snapshot(r,args.offline_epoch,args.live_source_commit)
+
+    def test_t630_root_proof_binds_both_source_reports(self):
+        args,_,_,inputs=recovery_fixtures()
+        for key in ('submission_report_sha256','submission_source_commit','report_sha256','source_commit'):
+            for value in (None,'0'*64):
+                changed=copy.deepcopy(inputs);changed[args.root_verification][key]=value
+                with self.subTest(key=key,value=value),patch.object(m.safe,'read_json',side_effect=lambda p,*a:(changed[p],'synthetic')):
+                    with self.assertRaises(ValueError):m.read_inputs(args)
 
     def test_synthetic_success_once_eight_and_dynamic_final_assets(self):
         result, stream, ok = self.inspect()

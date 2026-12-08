@@ -25,7 +25,7 @@ LIMITS = [
     'Fixed owner1/slot2/type0/name1707120702/serial7716523971272904706; identity before and after.',
     'Task1/2 logs; switches8/9/10/1001; complete final public bag, empty equipment and actual gold.',
     'T610 historical baseline is not immediate SQL before-state; switch10 is observation only.',
-    'No reopen251 or other gameplay; current T615 receipt and root proof bind one leaf consumption.',
+    'No reopen251/gameplay; T615 current receipt or T630 explicitly historical actual02 proof binds consumption.',
     'Actual timestamps retained; literal NULL is not zero; unknown schema/values fail closed.',
     'No pet/warehouse/experience SQL; no permanent item identity or full-save claim.',
     'Separate SELECTs do not prove atomic snapshot, save barrier or crash durability.',
@@ -68,6 +68,11 @@ def read_inputs(args):
         and proof.get('terminal_sha256')==args.offline_state_sha256
         and proof.get('source_commit')==args.live_source_commit
         and all(proof.get(k) is True for k in model.PROOF_FLAGS),'Root actual proof binding')
+    if report.get('tool') == 'T630':
+        historical = expected['historical_submission']
+        require(proof.get('submission_report_sha256') == historical['report_sha256']
+            and proof.get('submission_source_commit') == historical['source_commit'],
+            'Root proof must bind original submission separately from current recovery')
     lease,_=safe.read_json(args.root_lease,65536,args.root_lease_sha256)
     wanted=dict(owner='root',status='active',character=model.NAME,slot=2,serial=model.SERIAL,
         source_commit=args.source_commit,live_source_commit=args.live_source_commit,

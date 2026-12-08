@@ -1,6 +1,6 @@
 # T626：任务2完成后的固定存档核对
 
-基线988aef2，独立任务树。仅四个新增文件；root唯一实服、SQL、浏览器与进程操作权。本任务只做离线准备。当前尚无真实T615完成输入，不运行实际preflight，不伪造成功或357。无网络、SSH、SQL、API、凭据、配置或共享缓存访问。
+基线988aef2，独立任务树。仅四个新增文件；root唯一实服、SQL、浏览器与进程操作权。本任务只做离线准备。首版交付时尚无真实T615完成输入，未运行实际preflight或伪造成功/357；后续actual02兼容见文末。无网络、SSH、SQL、API、凭据、配置或共享缓存访问。
 
 ## 最小root证明接口
 
@@ -47,3 +47,16 @@ python3 -B -W error -m unittest discover -s tests/unit -p test_quest2_completion
 ```
 
 root确认保留完整空装备边界（当前任务没有装备操作）；非空装备失败关闭，未扩展装备SQL映射。所有成功fixture只在单测内构造并明确synthetic，不能作为实际preflight或实服成功证据。真实T615提交/恢复、实际任务2endtime/switch9、未来完整资产SQL、console正常退出与持久性均待root。本任务没有独有var产物；交付commit后clean停工。每个里程碑root验收实际集成（cherry-pick核补丁等价或实际记录）、停止使用与无独有未保存成果后，先归档必要证据/var/可复现材料和bundle，再清工作树及临时分支；保留活跃/待验/main/当前集成/用户分支，不改历史或对外推送。
+
+
+## T630完成恢复兼容续项
+
+续项仍只改本任务四文件，不改旧报告。root已根审T615 actual02唯一提交实际confirmed，原driver仅因错误期待42/85 protocol诊断而failed；原failed和旗标不改。只读主库实际报告并核字节得SHA `e4d8e17a7a90eafb2d308604554ad946582f4c21a69a3d88917c575ea79fc589`，原源码 `a0574a15830f3fde89f0f98988a2eb2e06316700`。这两个已知来源固定在模型中，不扩大为任意failed报告放行。真实before_submit/原before_owned_cleanup通过既有完整公共快照校验，分别13/12槽；仅做历史shape检查，没有构造实际T630成功输入或执行preflight。
+
+保留原T615正常passed路径，新增T630真passed路径。T630必须actual_game_server/real_browser true、synthetic_events false、无errors/root_action_required；completion_recovered、same_session_refresh_zero_POST、recovery_verified、ended_offline、normal_close_verified、source_hashes_stable、protected_assets_verified均true。recovery使用fresh66_68_43/new43_preserves_task/current_receipt_absent/no_old_POST_replay四true及当前public_epoch/new_attempt；最终close_identity与正常terminal保持原严格绑定。不要求T630虚构route/cancel/本次提交flags。
+
+`historical_submission={report_sha256,source_commit,before,after,body,receipt}`严格绑定上述actual02来源，before来自原before_submit，after来自原before_owned_cleanup，body来自原唯一ACTION，receipt来自该after.quest_action.operation。旧消费仍执行同一数值首357槽扣1、完整前后/最终背包、金币和当前历史提交receipt验证。T630本次顶层不允许submit或submit_receipt；所有本次online steps的quest_action.operation必须None，不能伪造prior_session收据或用新43/68补旧ACK。最终SQL预期仍取T630真实最终完整快照；输出另列historical_submission/submission_evidence，标明current_session_receipt_absent=true/new_snapshot_is_submission_ack=false，经济提交与新恢复来源明确分开。
+
+rootproof保留原四true及本次report_sha256/terminal_sha256/source_commit，T630路径另必需`submission_report_sha256`、`submission_source_commit`分别精确匹配historical_submission和上述原actual02来源。root须核T630中嵌入历史块确实逐字段来自SHA绑定原报告；新本次proof同时绑定这两份来源。CLI无新增参数；使用原命令时live-report/offline-state/live-source-commit等全部换成本次真实T630值，proof是本次恢复根审，绝不把原failed T615直接传成passed。
+
+14项专项1.322s全部通过，无skip；包含原11项及T630合成成功/同八SELECT、来源错配、旗标缺失、伪造当前或prior_session收据、消费缺失/变化和两份来源proof绑定反例。namespace隔离/原T615路径继续通过，不重做默认回归。QUERY_PLAN/REMOTE/执行器均未变，仍一次八SELECT、失败不重试。实际T630重入/刷新/resync/正常关闭及随后SQL尚待root；本任务无网络/实服/凭据/实际preflight或新var产物，提交后clean停工。

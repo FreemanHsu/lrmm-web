@@ -14,6 +14,11 @@ HISTORICAL_START = 1796694080
 SUCCESS_FLAGS = ('real_browser', 'ended_offline', 'normal_close_verified', 'source_hashes_stable',
     'protected_assets_verified', 'route_verified', 'recovery_verified', 'quest2_submission_confirmed',
     'cancel_zero_POST', 'same_session_refresh_zero_POST')
+RECOVERY_FLAGS = ('real_browser', 'ended_offline', 'normal_close_verified', 'source_hashes_stable',
+    'protected_assets_verified', 'completion_recovered', 'recovery_verified', 'same_session_refresh_zero_POST')
+# Root-reviewed T615 actual02: failed diagnostic flags remain in that original report.
+SUBMISSION_REPORT_SHA = 'e4d8e17a7a90eafb2d308604554ad946582f4c21a69a3d88917c575ea79fc589'
+SUBMISSION_SOURCE_COMMIT = 'a0574a15830f3fde89f0f98988a2eb2e06316700'
 PROOF_FLAGS = ('save_inspection_authorized', 'complete_final_public_snapshot_verified',
                'no_unresolved_economic_result', 'quest2_completion_confirmed')
 
@@ -33,10 +38,12 @@ def complete_state(state, quests):
 
 
 def snapshot(report, offline_epoch, live_source_commit):
-    require(report.get('tool') == 'T615' and report.get('status') == 'passed'
+    recovery_only = report.get('tool') == 'T630'
+    flags = RECOVERY_FLAGS if recovery_only else SUCCESS_FLAGS
+    require(report.get('tool') in ('T615', 'T630') and report.get('status') == 'passed'
         and report.get('actual_game_server') is True and report.get('synthetic_events') is False
         and report.get('root_action_required') is False and exact(report.get('errors'), [])
-        and all(report.get(k) is True for k in SUCCESS_FLAGS), 'Completed actual T615 required')
+        and all(report.get(k) is True for k in flags), 'Completed actual T615 or T630 required')
     require(type(live_source_commit) is str and re.fullmatch('[0-9a-f]{40}', live_source_commit)
         and report.get('source_commit') == live_source_commit, 'Explicit live source commit')
     finals = [s['state'] for s in report['steps'] if s.get('step') == 'before_normal_close']
@@ -48,14 +55,30 @@ def snapshot(report, offline_epoch, live_source_commit):
     require(exact(report['close_identity'], dict(attempt=state['epoch'], public=state['epoch'],
         zones=1, retry=state['retry'])), 'Final owned close identity')
     recovery = report['recovery']
+    receipt_flag = 'current_receipt_absent' if recovery_only else 'prior_receipt_unchanged'
     require(all(recovery.get(k) is True for k in ('fresh66_68_43', 'new43_preserves_task',
-        'prior_receipt_unchanged', 'no_old_POST_replay'))
+        receipt_flag, 'no_old_POST_replay'))
         and exact(recovery['public_epoch'], state['epoch'])
         and exact(recovery['new_attempt'], state['epoch']), 'Actual completed recovery required')
-    action = report['submit']; before = action['before']; after = action['after']; body = action['body']
+    if recovery_only:
+        require('submit' not in report and 'submit_receipt' not in report,
+            'T630 must not represent a new submission')
+        action = report['historical_submission']
+        require(action.get('report_sha256') == SUBMISSION_REPORT_SHA
+            and action.get('source_commit') == SUBMISSION_SOURCE_COMMIT,
+            'Root-reviewed original actual02 submission binding')
+        for step in report['steps']:
+            current = step.get('state')
+            if type(current) is dict and current.get('phase') == 'online':
+                require(current['quest_action']['operation'] is None,
+                    'Fresh recovery session cannot acquire an old/current receipt')
+        require(state['quest_action']['operation'] is None, 'Final current receipt absent')
+    else:
+        action = report['submit']
+    before = action['before']; after = action['after']; body = action['body']
     receipt = action['receipt']; old = complete_state(before, {'1': 2, '2': 1})
     new = complete_state(after, {'1': 2, '2': 2})
-    require(exact(receipt, report['submit_receipt']) and receipt.get('kind') == 'quest_action'
+    require((recovery_only or exact(receipt, report['submit_receipt'])) and receipt.get('kind') == 'quest_action'
         and receipt.get('action') == 'submit' and exact(receipt.get('quest'), 2)
         and receipt.get('status') == 'confirmed' and receipt.get('write_started') is True
         and not receipt.get('prior_session') and type(receipt.get('request_id')) is str
@@ -64,7 +87,7 @@ def snapshot(report, offline_epoch, live_source_commit):
         and exact(before['epoch'], body['epoch']) and exact(after['epoch'], body['epoch'])
         and body['epoch'] < state['epoch']
         and exact(after['quest_action']['operation'], receipt)
-        and exact(state['quest_action']['operation'], dict(receipt, prior_session=True)),
+        and (recovery_only or exact(state['quest_action']['operation'], dict(receipt, prior_session=True))),
         'Current submission receipt and historical-only restored receipt')
     expected = body['expected']; gold = world['player']['gold']
     require(exact(expected['inventory'], before['world']['inventory'])
@@ -81,11 +104,16 @@ def snapshot(report, offline_epoch, live_source_commit):
     require(exact(receipt['observed']['consumed'], [consumed])
         and exact(receipt['observed']['quest'], dict(quest=2, state=2))
         and exact(new, wanted) and exact(new, bag), 'Exact numeric first-slot leaf consumption and restored full bag')
-    return dict(character=dict(name=NAME, slot=SLOT, type=0, serial=SERIAL),
+    result = dict(character=dict(name=NAME, slot=SLOT, type=0, serial=SERIAL),
         public_player=copy.deepcopy(world['player']), inventory=bag, equipment=copy.deepcopy(world['inventory']['equipment']),
         public_quests=copy.deepcopy(world['quests']), snapshot_epoch=state['epoch'], offline_epoch=offline_epoch,
         report_source_commit=live_source_commit, confirmed_submission_request_id=receipt['request_id'],
         submitted_leaf=copy.deepcopy(consumed))
+    if recovery_only:
+        result['historical_submission'] = dict(report_sha256=action['report_sha256'],
+            source_commit=action['source_commit'], current_session_receipt_absent=True,
+            new_snapshot_is_submission_ack=False)
+    return result
 
 
 def validate_log(rows, schema):
@@ -112,7 +140,8 @@ def comparison(data, schema, expected):
         public_logs=validate_log(data['quest_log'], schema), hidden_switches=validate_switches(data['hidden_switches'], schema),
         quest_metadata=list(schema.values()), inventory_sql_verified=True, gold_sql_verified=True,
         equipment_sql_verified=True, inventory=expected['inventory'], equipment=expected['equipment'],
-        gold=expected['public_player']['gold'], historical_baseline_comparison=dict(report=HISTORICAL_REPORT,
+        gold=expected['public_player']['gold'], submission_evidence=copy.deepcopy(expected.get('historical_submission')),
+        historical_baseline_comparison=dict(report=HISTORICAL_REPORT,
             sha256=HISTORICAL_SHA, quest2=dict(state=1, start_time=HISTORICAL_START, end_time=0, end_count=0),
             switch9=dict(present=False), switch10=dict(present=False)),
         immediate_before_state_available=False, hidden_delta_verified=False, old_action_ack_inferred=False,
