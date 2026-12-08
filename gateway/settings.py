@@ -3,7 +3,7 @@ import json,os
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 WEB=ROOT/'web'
-RUNTIME=ROOT/'var'
+RUNTIME=Path(os.environ.get('LRMM_RUNTIME',str(ROOT/'var'))).expanduser().resolve()
 CONFIG=Path(os.environ.get('LRMM_CONFIG',str(ROOT/'config.local.json'))).expanduser()
 HTTP_PORT=int(os.environ.get('LRMM_HTTP_PORT','18800'))
 def local_config():

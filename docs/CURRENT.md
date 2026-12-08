@@ -26,7 +26,7 @@ T676实际新269唯一8D/7B8F/完整BC、自然BD回复、两次057联合75/76�
 
 最近完整默认73e1f64：5544Python/229.095s+全部JS/缓存地图通过，无跳过。之后仅driver边界修正：21专项root6.538s/独立6.562s通过；不把增量写成新全量。NPC43资源/8映射通过；首次旧缓存13失败解释保留。
 
-T676/T679/T680均停工、binary补丁等价集成、必要产物及增量bundle核验归档后，树/临时分支/附件已清理。T68040私有产物在var/milestone-archives/t680/delivery；清理证据generated-pet-cycle-cleanup.json及t680-milestone-cleanup.json。当前仅root树；main、主分支保留。每里程碑继续清理。
+T676/T679/T680均停工、binary补丁等价集成、必要产物及增量bundle核验归档后，树/临时分支/附件已清理。T68040私有产物在var/milestone-archives/t680/delivery；清理证据generated-pet-cycle-cleanup.json及t680-milestone-cleanup.json。本次旧任务清理后仅root树；其后新批活跃树见下表，main、主分支保留。每里程碑继续清理。
 
 ## 新依赖顺序与两条队列（用户最新要求）
 
@@ -39,3 +39,16 @@ T676/T679/T680均停工、binary补丁等价集成、必要产物及增量bundle
 验收欠项队列同时保留：合成直接confirmed UI/真实随机失败/更多配方材料；真实经济拒绝和尚缺断线切点；原Windows视觉/声音时序、更多外观/技能/装备；多浏览器/长时/多标签/跨服中断。每批新增系统覆盖并选取少量相关欠项关闭，缺证不标完整验收。T673下一自然伙伴driver已离线验收但暂停排队，若以后运行必须改绑本次319/HP5完整基线，不能沿用T670 HP0。
 
 账号缺失只阻塞真实双会话验收，不阻止协议/UI/机制与地图交互实现。只有资产结果不明、数据损坏或基础流程不可用优先打断主线。登录、快照、原包、退出、恢复共用既有能力，脚本假设错误与产品缺陷分开；低风险显示/资源不反复套全经济验证。阶段进度按新增玩家操作、首次系统流程和关闭缺口报告，不按测试或提交数。
+
+## 当前实际分派与独占文件
+
+三树共同提交6a50e29，均无实服权限；任务分支codex/、工作树位于~/.codex/worktrees/<编号>/lrmm-web，已关联本聊天。
+
+|执行者|有限任务|独占范围/公共集成|
+|---|---|---|
+|/root/t682_multiplayer_foundation|定向聊天原7E/7F codec/有界状态及多人存在同步缺口|新gateway/chat.py、单测、窄research与T682任务；root接standalone/API/UI；禁止消息实发|
+|/root/t683_item_mechanisms|普通即时HP/MP药品机制全集与通用双证|consumables.py/新profiles/对应单测、窄research与T683任务；root接session/UI|
+|/root/t684_minimap|正常小地图面板，原M属于大地图不借用|新minimap-ui.js/css及JS专项/T684任务；root独占index/play-shell/world-player接线|
+|root|集成/验收/账号与多实例安排|T685 runtime隔离准备已实现，两禁socket进程证明独立日志/持久epoch；无实际多人登录|
+
+第二账号的本地配置路径或普通注册入口已异步询问用户，答复待到；此项只阻塞真实双会话验收。其余三项持续实现。下一批不启动T673自然核心重复循环。
