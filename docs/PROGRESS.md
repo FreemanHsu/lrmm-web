@@ -494,3 +494,6 @@ T572任务1有限只读存档核对通过（5cb8426）：一新console五SELECT�
 ### T575/T576 普通拾取严格确认与恢复提示
 
 a02c5ee集成普通drop代次、UUID共锁、实际85与本人87双证、迟到矛盾提示和历史恢复，不以广播或新快照补ACK；实体entry_generation支持后续有限采集追踪。完整默认02通过4796 Python及全部Node/资源/地图，无skip；Chrome03十组合成/13图通过。首次全量共锁顺序缺陷和一次离线资源重置失败已保留并区分修复/重验；本版本真实随机采集仍待，不套用历史6162/107验收。按里程碑清理四个已验收停止子树，保留活跃T578与main/root，详情CURRENT。
+
+### T586 正常成长与HUD实服验收（931ca2a）
+真实20单点BB/BC：10力量+10准确、free34→14；普通3704×2→1补HP15→38。随后自然击杀252，Lv8→9、HP41、free19、GP114290，真实356珠与252核心掉落。T583 HUD同会话等级实际同步通过。普通采集仍未验收：driver在混合核心drop读取item抛KeyError，零81并正常下线182。保留失败并修筛选后继续，不重做成长。evidence/t586-root-verification.json，tasks/T586-growth-prepared-collection.md。

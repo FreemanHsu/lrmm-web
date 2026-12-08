@@ -12,3 +12,8 @@
 - `git diff --check` 通过。
 
 以上仅离线合成测试；未运行 Chrome、实服、API、SQL、服务进程、配置或共享缓存操作。root 负责将新 Node 测试接入默认检查并执行实际网页/实服验收。本任务无 var 产物；交付后停止，待 root 集成验收后按里程碑规则清理工作树和临时分支。
+
+## root实际验收
+T586实际931ca2a同会话epoch181从Lv8自然B8升Lv9；03-combat-1.png的HUD与角色面板同步显示9，原BC成长与B6经验不抹掉等级。root目视并核原包，evidence/t586-root-verification.json。HUD修复本子任务已验收，原采集driver仍因核心筛选KeyError失败，不能混淆。树caebfc2已停工，准备按补丁等价/bundle规则清理。
+
+本里程碑已清理T583树/临时分支/附件；完整binary patch等价、clean且零独有ignored/var，完整bundle verified。证据evidence/t583-worktree-cleanup.json。main/root/T578保留。

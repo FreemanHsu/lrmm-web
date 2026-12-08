@@ -11,3 +11,10 @@
 HUD Node通过。新增自然回血测试首次26项中1失败：合成fixture把收据stats和玩家stats引用同一数组，修改玩家时同时改写旧收据；改为独立快照，不改变生产/driver断言。失败结果已保留于任务记录，重跑结果另记。此前25项通过。尚无真实游戏操作。
 
 修正合成快照引用后26专项全部通过（3.137s），未修改生产断言。启动过但未登录的自有网关47122已在offline180/0zone后关闭，冻结修正提交后再启动。
+
+## 实际01（931ca2a）
+fresh180→181新66确认003[142,137]/Lv8/HP8/25/free34/GP56295。正常20次BB/BC逐点confirmed，free34→14，实际力量17/准确15/maxHP38。随后唯一3704 UUID 1e04b72b-7235-48f6-9024-af087bf49bcd，槽12×2→1/HP15→38。正常一次move/一次攻击252/4:260，实际伤害0/0/11/8并死亡；自然B8升8→9/free19/maxHP41，B6经验2500/base2100/next3028，BE56295→114290。真实四70：4375、5904、356各1，核心252variant1。
+
+报告failed：driver对kind1核心先取item字段抛KeyError；root用原实际混合drops复现，非生产拾取失败。未发81、未恢复、未拾取。正常cleanup关闭attempt181→offline182/retry0，其它资产完整重建无变化。最后75[143,120]→[141,117]位置污染，保存待新66。root核214源/155Git及174非认证包，20原BC与每份收据、唯一85、B8/B6/BE、伤害和四掉落全部核对；见review_growth_prepared_collection.py与evidence/t586-root-verification.json。网关47209下线后SIGTERM/wrapper30266 exit143/五端口free/lease released。
+
+root目视03-combat-1.png：同会话HUD/角色面板已同步Lv9，HP41/41、free19、GP114290；T583当前等级HUD修复实服验收通过。原报告failed状态保持；成长、补血、击杀和随机珠样本有独立证据，不冒充采集成功。下一次只继续采集，不再分配20点，不重用已耗药水UUID。

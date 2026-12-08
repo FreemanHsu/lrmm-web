@@ -5,19 +5,15 @@
 ## 仓库与授权
 主库/Users/jun/Repos/lrmm-web，codex/1707-complete-client，HEAD以Git为准；main143063a保留，无remote。root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作权。全部测试服虚拟资产已授权，无须逐笔确认；无现实付费/删重置存档/改DB服务端GM/影响无关玩家/公开服务授权。每里程碑清理已停工、完整补丁等价集成且验收的树/临时分支，先保必要var与verified bundle。
 
-## 当前实际：offline180，无网关
-T585实际01冻结7865612：fresh178→179新66确认003[147,140]、Lv8/HP16/GP56295。正常背包单次3704（槽12×3→2），HP自然16→17后用药17→25。一次普攻252/4:260使其20→16；自身25→20→14→7触发半血停止，随后自然恢复8。零击杀/掉落/拾取/恢复；partial，不声称采集完成。正常logout关闭attempt179→offline180/retry0。最后真实75是003[142,138]→[142,137]，position_attack_tainted；下次新66核保存位置。
+## 当前实际：offline182，无网关
+T586冻结931ca2a：fresh180→181新66实际003[142,137]；正常20次单点成长（力量10/准确10）free34→14/实际力量17准确15/maxHP38；单次3704槽12×2→1，HP15→38。随后一次move/攻击252/4:260，伤害0/0/11/8、死亡、自然B8升8→9/free19/HP41；BE56295→114290；B6经验2500/base2100/next3028。四自然70含普通356×1与核心252variant1。
 
-root核214源/155Git/86加载文件/98非认证包、完整其它资产不变，原子事件采集/资产重建通过；见evidence/t585-root-verification.json及t585-quest-collection-live-01。自有46029在offline后SIGTERM，wrapper55750 exit143，五端口free，var/t585-root-lease.json released。无在线角色、SQL或共享服务。T582失败历史及最初快照缺失限制保持，不以T585成功重建改写其失败报告。
+报告failed：driver筛选核心先读取item字段KeyError，已用实际drops复现；未拾取/恢复/新SQL。正常cleanup关闭attempt181→offline182/retry0。最后真实75是003[143,120]→[141,117]且位置污染，保存位置待新66。root核20原BC/唯一85/B8/B6/BE/攻击/四掉落/全其它资产、214源155Git174包，evidence/t586-root-verification.json。网关47209下线后SIGTERM/wrapper30266 exit143/五端口free/lease released。所有agent停工。
 
 ## 当前角色与资产
-专用slot2 1707120702/type0，Lv8，HP8/max25、MP15、free34、SP3，已学技能1lv1 allocated4。钱包56295；无装备/出战宠，六口袋宠0..5。任务1=1，背包三珠354/355/356均0。T581实际自然356在地面，未取得，不把旧drop当现在存在。
+专用slot2 1707120702/type0，Lv9，HP41/max41、MP15、free19、SP4（以报告最终state为准）；力量17/敏捷5/准确15/幸运5，已学skill1lv1 allocated4。钱包114290；无装备/出战宠，六口袋宠保持。任务1=1，背包354/355/356均0，旧地面珠不等于当前仍存在。
 
-13原背包保持：槽0 8326×1 duration10800；1 8593×99；2 8115×10；3 5904、4 5905、5 5906、6 5907、7/8 5908各1、9/10 5909各1、11 5910；12普通3704×2/五附加字段0。首空13。六宠resources208/208/208/341/327/278，无装备。charserial7716523971272904706；六宠serial7716543578150952967..972。
-
-经验最后真实B6（T581）1900/base1400/next2100；新66不公开这三个字段，未做新经验SQL，不声称重登保存通过。T581真实B8升6→7→8，BE4100→56295（+52195，未推奖励公式），全部原物品/宠物保持。T582 fresh新66已确认Lv8/free34/SP3/GP56295，T585最终HP8。最新完整public在T585 report before_owned_cleanup.state，须用latest解释当前位置。
-
-最新其它资产selected SQL仍T554：仓库GP4199989900/state5/60×60/空物品宠物库。T572仅任务SQL：task1 state1/start1796684025/end0/end_count0，switch1000=1/time0，7/8缺行；无before SQL不声称隐藏增量。未操作slot0arlen1707或slot1。
+槽0 8326×1 duration10800；1 8593×99；2 8115×10；3 5904、4 5905、5 5906、6 5907、7/8 5908各1、9/10 5909各1、11 5910；12普通3704×1/附加字段0。首空13。宠resources208/208/208/341/327/278；charserial7716523971272904706；宠serial7716543578150952967..972。最新public为T586 before_owned_cleanup.state；最新经验B6不声称新SQL保存。其它SQL仍T554仓库与T572任务选定保存；未操作slot0或slot1。
 
 ## 已验与未验
 - T560原003接入、057↔003实际B0往返/移动/刷新/恢复已验。T563原NPC210与三怪资源已接，不代表全资源。
@@ -28,19 +24,18 @@ root核214源/155Git/86加载文件/98非认证包、完整其它资产不变，
 - T580实际01五move/一次resync新66,68,43/资产保持/正常下线174。partial由静态出生框筛掉真实252，不是测试服无怪。已改当前entity代次/资源/距离选择。
 - T581实际01成功击杀252，伤害3/7/7/0/5、死亡HP0；自然4367×1、5904×1、356×1、核心252variant1四70。driver误拒战斗BE后下线176，未拾取。root逐原包核，报告仍failed。
 - T582 ledger已按本人攻击→正伤害→死亡→绝对BE核一次自然金币，不预测金额；20专项含真实回放与删证拒绝。实际01又遇事件重建差异，仍未验收采集。
-- T583正常HUD等级摘要已修，caebfc2→ed6b38d，默认入口已接；当前成长/旧epoch/stream/首入/经验专项Node通过。T582没有升级，真实同会话等级变化验证仍待。
+- T583正常HUD等级摘要已修，caebfc2→ed6b38d，默认入口已接；当前成长/旧epoch/stream/首入/经验专项Node通过。T582没有升级，T586同会话实际8→9已验。
 
 ## 执行者与归属
-root独占主库与所有真实操作。T578停止，树/Users/jun/.codex/worktrees/t578/lrmm-web/codex/t578-quest-collection-live，a9273e5/91eff79已集成2ba6a55/b09fb76；root后续修正均在主库，待本次真实采集验收后清理。T583停止，树t583/codex/t583-growth-hud，caebfc2→ed6b38d，待真实HUD验收。
+root独占主库与所有真实操作。T578停止，树/Users/jun/.codex/worktrees/t578/lrmm-web/codex/t578-quest-collection-live，a9273e5/91eff79已集成2ba6a55/b09fb76；root后续修正均在主库，待本次真实采集验收后清理。T583已实际验收并清理树/临时分支/附件，caebfc2与ed6b38d完整binary patch相同；verified完整bundle在var/milestone-archives/t583，无独有var。
 
 T584只读短审已停工：检查T582事件捕获/资产重放时序，禁止网络/Chrome/API/SQL/进程/配置/registry/cache，不改文件、不建树。root已修单evaluate原子drain、首次资产失败完整快照及cleanup补收事件；21专项通过后提交。独立审查未发现额外快照边界缺陷，effects潜在缺口本次无45不扩修，详T584。所有其它agent停工。
 
 T572/573/574/576在073b520里程碑已清理四树/分支/附件，六独有提交完整patch等价，无独有var，完整bundle var/milestone-archives/t572-576已验证。main/root/T578/T583保留。更早T564/565/568/569、T559–563已清，不重复。
 
 ## 下一步
-1. T584原子事件drain/首次失败snapshot已修，T585实服重建通过；不重复相同诊断。
-2. T586固定最新T585 offline180与完整前像。正常角色成长UI先分配10力量+10准确，每点独立UUID/BB/BC/收据，free34→14；实际属性由服务器决定，不预测效果。之后如有需要仅用1瓶当前3704×2，再按现有有限预算战斗/三珠拾取/恢复。
-3. 自然随机未出不冒充成功；成功拾取补必要重登/选定保存，再继续其余三珠和原Lua提交。T583真实同会话HUD等级变化随战斗验收。
-4. root统一验收后清理停止子树；不重复无关全量检查。
+1. 修driver先辨kind0再读普通物品字段，复用T586实际混合drops测试；修复证据不能改写原failed报告。
+2. 固定最新offline182/完整已成长前像，正常重登核保存；不再次分配20点，满HP不服药。继续有限自然三珠拾取与一次恢复，保护普通/核心区别，零盲重发。
+3. 成功拾取补必要重登/选定保存，再继续其余三珠和原Lua提交。T583 HUD本子任务已验收并清理树；T578采集仍待。
 
-已消耗UUID禁止重放：T585HP f3cd7f69-59b5-4859-b951-7315a728b2fc；T569accept e427ef8e-923c-4375-a720-76f01d98d5aa、submit e2abb611-d2e8-4763-8740-f8736302a99a；T552取10000 dbb3a694-c0c0-41a1-9727-1e3acbb54858、买3704×2 762707b4-e27d-45d1-a3ec-23aa27088e72；T553买×1 97ca6759-7919-4f58-af22-36733805972a。旧driver历史epoch不可重用。所有agent停工，root独占后续有限实服。
+已耗UUID不可重放：T586HP 1e04b72b-7235-48f6-9024-af087bf49bcd及报告20成长UUID；T585HP f3cd7f69-59b5-4859-b951-7315a728b2fc。更早经济UUID见对应报告/任务。旧driver历史epoch不可重用。root独占后续有限实服。
