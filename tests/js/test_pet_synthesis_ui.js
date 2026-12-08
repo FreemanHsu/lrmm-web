@@ -143,7 +143,7 @@ let groups=0;async function check(name,run){await run();groups++;console.log('PA
   const context=vm.createContext({window:win,fetch:async(path)=>{fetched.push(path);return {ok:true,json:async()=>({status:'received'})}},performance:{now:()=>0}});
   vm.runInContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','utf8'),context);
   const c=new win.LiveConnection(()=>{},()=>{},()=>{},e=>events.push(e));
-  const world=fs.readFileSync(__dirname+'/../../web/world-player.js','utf8'),gate=world.match(/live\.beforePost=\(path\)=>\{[\s\S]*?\n\};/g);assert.equal(gate.length,1);context.live=c;vm.runInContext(gate[0],context);
+  const world=fs.readFileSync(__dirname+'/../../web/world-player.js','utf8'),gate=world.match(/live\.beforePost=\(path\)=>\{[\s\S]*?\n\};/g);assert.equal(gate.length,1);context.live=c;context.liveWorld=null;vm.runInContext(gate[0],context);
   for(const path of ['/api/move','/api/shop/buy','/api/pets/revive/one','/api/inventory/transfer'])await assert.rejects(c.post(path,{}),e=>e.serverRejected===true);
   assert.equal(fetched.length,0);
   for(const path of ['/api/logout','/api/resync','/api/fault','/api/pets/synthesis/open','/api/pets/synthesis/query','/api/pets/synthesis/close'])await c.post(path,{});
@@ -155,7 +155,7 @@ let groups=0;async function check(name,run){await run();groups++;console.log('PA
   const f=fixture();f.pair();const old=f.ui.query(),closed=f.ui.close();assert.equal(f.ui.busy,true);
   f.live.ready=false;f.ui.event({type:'phase',phase:'offline',epoch:3});assert.equal(f.ui.busy,false);
   const fetched=[],win={petSynthesisUI:f.ui},context=vm.createContext({window:win,fetch:async(path)=>{fetched.push(path);return {ok:true,json:async()=>({})}},performance:{now:()=>0}});
-  vm.runInContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','utf8'),context);const c=new win.LiveConnection(()=>{},()=>{},()=>{});context.live=c;
+  vm.runInContext(fs.readFileSync(__dirname+'/../../web/live-connection.js','utf8'),context);const c=new win.LiveConnection(()=>{},()=>{},()=>{});context.live=c;context.liveWorld=null;
   vm.runInContext(fs.readFileSync(__dirname+'/../../web/world-player.js','utf8').match(/live\.beforePost=\(path\)=>\{[\s\S]*?\n\};/)[0],context);
   await c.post('/api/logout',{});await c.post('/api/login',{});assert.deepEqual(fetched,['/api/logout','/api/login']);
   f.live.epoch++;f.live.generation++;f.live.ready=true;f.ui.sync(f.snapshot({...opened(),result:result(50)}));
