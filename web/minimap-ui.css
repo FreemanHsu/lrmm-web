@@ -1,0 +1,6 @@
+#minimap-panel { max-width: 32rem; }
+#minimap-panel[hidden], #minimap-canvas[hidden], #minimap-legend[hidden] { display: none; }
+#minimap-canvas { display: block; width: 100%; height: auto; border: 1px solid #55756a; border-radius: .4rem; background: #172724; }
+#minimap-map-name { font-weight: 600; }
+#minimap-position { font-variant-numeric: tabular-nums; }
+#minimap-legend { color: #fff2a5; }
