@@ -97,14 +97,17 @@ class DelayedDriverTests(unittest.TestCase):
 
     def test_receipt_identity_epoch_and_both_evidence_required(self):
         _,_,item=driver.delayed_purchase(state())
-        op=dict(status='confirmed',kind='use_stat',epoch=4,request_id='test',source_slot=item['slot'],
+        op=dict(status='confirmed',kind='use_stat',request_id='test',source_slot=item['slot'],
                 item=item,profile_id=driver.DELAYED_PROFILE,stat_index=11,stat='mp',
                 observed=dict(source=True,stat=True,value=15))
-        driver.delayed_receipt(op,'test',4,item,15)
-        for key,value in [('status','unconfirmed'),('epoch',5),('request_id','old'),('prior_session',True),
+        driver.delayed_receipt(op,'test',4,item,15,actual_epoch=4)
+        for key,value in [('status','unconfirmed'),('request_id','old'),('prior_session',True),
                           ('observed',dict(source=False,stat=True,value=15)),('source_slot',79)]:
             bad=deepcopy(op);bad[key]=value
-            with self.assertRaises(AssertionError):driver.delayed_receipt(bad,'test',4,item,15)
+            with self.assertRaises(AssertionError):driver.delayed_receipt(bad,'test',4,item,15,actual_epoch=4)
+
+        for actual_epoch in (None,3,5):
+            with self.assertRaises(AssertionError):driver.delayed_receipt(op,'test',4,item,15,actual_epoch=actual_epoch)
 
     def test_capture_uses_current_epoch_and_byte_offset(self):
         with TemporaryDirectory() as d:

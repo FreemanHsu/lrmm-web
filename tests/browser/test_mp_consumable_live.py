@@ -105,9 +105,9 @@ def delayed_packets(raw, offset, epoch):
             if (r := json.loads(line))['epoch'] == epoch]
 
 
-def delayed_receipt(operation, request_id, epoch, item, expected_mp):
+def delayed_receipt(operation, request_id, epoch, item, expected_mp, *, actual_epoch=None):
     require(operation.get('status') == 'confirmed' and not operation.get('prior_session')
-            and operation.get('kind') == 'use_stat' and operation.get('epoch') == epoch
+            and operation.get('kind') == 'use_stat' and actual_epoch == epoch
             and operation.get('request_id') == request_id and operation.get('source_slot') == item['slot']
             and operation.get('profile_id') == DELAYED_PROFILE and operation.get('item') == item
             and operation.get('stat_index') == 11 and operation.get('stat') == 'mp'
@@ -281,7 +281,7 @@ def run(session, *, delayed=False, raw=None):
     op = s['world']['inventory_operation']; require(op['status'] == 'confirmed', 'MP use unconfirmed; stop')
     if delayed:
         expected_mp = min(before_use['world']['player']['stats'][13], before_use['world']['player']['stats'][11] + amount)
-        delayed_receipt(op, x.report['requests'][-1]['body']['request_id'], entry, item, expected_mp)
+        delayed_receipt(op, x.report['requests'][-1]['body']['request_id'], entry, item, expected_mp, actual_epoch=s['epoch'])
         x.report['use_raw_proof'] = delayed_use_proof(delayed_packets(raw, use_offset, entry), item, expected_mp)
         x.report['delay_after_use'] = delayed_state(s)
         p.wait_for_function('() => window.t851DelayObserved.some(e => e.type === "consumable_delay_state" && e.state?.remaining_ms?.["4376"] > 0)', timeout=3000)

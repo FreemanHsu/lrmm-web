@@ -38,3 +38,6 @@ python3 -B tests/browser/test_mp_consumable_live.py --delayed --execute --gatewa
 
 ## Root首轮实服驱动修正
 源d0a06144首轮在首次移动后停止，未买/用，正常offline457。驱动把移动包计数写为117(0x75)，实际protocol.py move_plain明确0x72(114)，当次zone:send:114=1；修正预算及对应离线用例，保留actual01失败报告。产品协议未改，不能以此声称经济验收。
+
+## Root第二轮结果与有限补验
+源eb13619，458正常NPC90实购4376×2/100GP入槽19，使用一次85减至1、BD03/11=15，当前confirmed；use_result状态延时remaining4376=57ms证明真实登记。driver错误要求纯receipt.epoch，实际epoch在外层state，修为显式传入外层epoch仍拒旧代。失败后正常offline459；不重复经济动作，T852仅fresh登录核剩1与全部资产、完成态resync、正常退出。原失败报告与未执行的SSE观察/标准收尾边界保留。
