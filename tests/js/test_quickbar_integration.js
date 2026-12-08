@@ -55,11 +55,24 @@ function fixture(){
 {
  const f=fixture(),binding={kind:'skill',id:8,caster:0};f.w.skills.push({skill:8,level:5});
  assert.equal(f.adapter.sources().some(x=>x.id===8&&x.kind==='skill'),false);
- const fire={busy:false,capability:{skill:8},gate:()=>'',select(){this.busy=true;f.calls.push(['fireballSelect']);return true}};f.window.fireballUI=fire;
+ const fire={busy:false,capability:{skill:8,level:5},getProfile(){return this.capability},gate:()=>'',select(){this.busy=true;f.calls.push(['fireballSelect']);return true}};f.window.fireballUI=fire;
  assert.equal(f.adapter.activate(binding).ok,true);assert.deepEqual(f.calls,[['openSkill',true],['fireballSelect']]);
  assert.equal(f.adapter.activate(binding).ok,false);assert.equal(f.calls.length,2);
  fire.busy=false;fire.gate=()=> '请选择目标';f.calls.length=0;
  assert.equal(f.adapter.activate(binding).ok,false);assert.deepEqual(f.calls,[['openSkill',true]]);
  f.w.skills.find(x=>x.skill===8).level=4;assert.equal(f.adapter.sources().some(x=>x.id===8&&x.kind==='skill'),false);
+ fire.capability.level=4;assert.equal(f.adapter.sources().some(x=>x.id===8&&x.kind==='skill'),true,'same binding follows current verified learned level');
+ fire.capability=null;assert.equal(f.adapter.sources().some(x=>x.id===8&&x.kind==='skill'),false,'incomplete configuration hides stale level');
 }
 console.log('Quickbar integration: guarded zero-POST skill/item selection, first same-ID stack, context change and bounded skill clearing passed');
+
+for(const [skill,max,name] of [[8,5,'fireballUI'],[4,6,'monsterStunUI']]){
+ for(let level=1;level<=max;level++){
+  const f=fixture();f.w.skills=[{skill,level}];let chosen=0;
+  const ui={busy:false,getProfile:()=>({skill,level}),gate:()=>'',select(){chosen++;return true}};f.window[name]=ui;
+  assert.equal(f.adapter.sources().filter(x=>x.kind==='skill'&&x.id===skill).length,1);
+  assert.equal(f.adapter.activate({kind:'skill',id:skill,caster:0}).ok,true);assert.equal(chosen,1);
+  ui.getProfile=()=>({skill,level:level===max?1:level+1});assert.equal(f.adapter.sources().some(x=>x.id===skill),false);
+ }
+}
+console.log('Target skill family quickbar: all11 current-level entries, stale/mismatched configuration and zero-transport selection passed');

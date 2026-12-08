@@ -125,6 +125,10 @@ class FireballUI {
   if(e.type==='phase'&&object(e.state)){this.sync(e.state,generation);return}
   if(e.type==='phase'&&e.phase!=='online'){if(e.id!==undefined)this.eventId=e.id;this.clear();return}
   if(!this.bound()||!this.v.live.ready)return;
+  if(e.type==='skills_state'){
+   if(e.epoch!==this.v.live.epoch||!int(e.id,Number.MAX_SAFE_INTEGER))return;
+   if(Object.hasOwn(e,'fireball_capability'))this.capability=capability(e.fireball_capability)?copy(e.fireball_capability):null;
+  }
   if(e.type==='skill_operation'){
    if(e.epoch!==this.v.live.epoch||!int(e.id,Number.MAX_SAFE_INTEGER))return;
    this.eventId=e.id;const changed=this.applyOperation(e.operation);this.paint();if(changed&&this.needsRefresh(this.operation))void this.refreshOnce(this.operation);return;

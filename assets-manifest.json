@@ -625,6 +625,22 @@
       "bytes": 2925599,
       "sha256": "3830f4d9d7be6b553be64d33022fac1b903fe1758288f25682240914934755fd"
     },
+    "stun/0092.wav": {
+      "bytes": 60548,
+      "sha256": "1e708742211768dc9b736a8c2df5d33554655443cb529187fca6879436dc813c"
+    },
+    "stun/0093.wav": {
+      "bytes": 79180,
+      "sha256": "c765c3a0166316afbd7fc0e725c257306462dd6688ed489251ead64b79fa77bd"
+    },
+    "stun/manifest.json": {
+      "bytes": 1433,
+      "sha256": "1958d102d45a2f7706cb45afbc530a1fec56c48d87e91053189134f139ee050a"
+    },
+    "stun/stun-assets.js": {
+      "bytes": 3638165,
+      "sha256": "05377959502f2e1fda87cd6275137ef1e9aeba45adc7490d905ce5d0ce391222"
+    },
     "world-data.js": {
       "bytes": 624136,
       "sha256": "ab31613327eaa601a45c100e2f851bcb138b56a8ad680f485739a184f6a1c7a9"

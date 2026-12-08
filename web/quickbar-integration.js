@@ -25,9 +25,10 @@ class QuickbarIntegration {
  sources(){
   const w=this.v.liveWorld;if(!this.context().ready)return [];
   const result=[],skills=w.skills_snapshot_complete===true&&Array.isArray(w.skills)?w.skills:[];
+  const targetProfiles=[[8,5,root.fireballUI],[4,6,root.monsterStunUI]].map(([id,max,ui])=>{const p=ui?.getProfile?.();return p?.skill===id&&Number.isInteger(p.level)&&p.level>=1&&p.level<=max?p:null});
   for(const row of skills){
    const profile=root.selfEvasionUI?.available().find(p=>p.skill===row.skill&&p.level===row.level);
-   if(!profile&&!(row.skill===6&&row.level===5)&&!(row.skill===8&&row.level===5&&root.fireballUI?.capability?.skill===8)&&!(row.skill===4&&row.level===6&&root.monsterStunUI?.capability?.skill===4))continue;
+   if(!profile&&!(row.skill===6&&row.level===5)&&!targetProfiles.some(p=>p&&p.skill===row.skill&&p.level===row.level))continue;
    result.push({kind:'skill',id:row.skill,caster:0,label:(root.SkillCatalog?.entries?.[row.skill]?.name||'技能 '+row.skill)+' · '+row.level+'级',available:row.level>0});
   }
   for(const p of w.consumable_capabilities?.profiles||[]){

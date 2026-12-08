@@ -130,4 +130,16 @@ for(const f of families){
   x.event(receipt(f,r.body,'confirmed'));r.resolve({});await pending;assert.equal(x.ui.busy,false);
  });
 }
+for(const f of families)test(`${f.kind}: current skill-state capability updates level without refresh; stale metadata cannot restore it`,()=>{
+ const x=setup(f),p=f.profiles[1];assert.equal(x.ui.select(),true);
+ x.ui.world.skills=[{skill:f.skill,level:p.level}];
+ x.ui.event({type:'skills_state',epoch:3,id:10,[f.kind+'_capability']:copy(p)});
+ assert.equal(x.ui.preview,null);assert.deepEqual(copy(x.ui.getProfile()),p);assert.equal(x.calls.length,0);assert.equal(x.refreshes,0);
+ for(const e of [{epoch:2,id:11},{epoch:4,id:11},{epoch:3,id:9},{epoch:3,id:10}])x.ui.event({type:'skills_state',...e,[f.kind+'_capability']:copy(f.profiles[0])});
+ x.ui.event({type:'skills_state',epoch:3,id:11,[f.kind+'_capability']:copy(f.profiles[0])},0);
+ assert.deepEqual(copy(x.ui.getProfile()),p);
+ x.ui.event({type:'skills_state',epoch:3,id:12,[f.kind+'_capability']:{...p,mp_cost:true}});assert.equal(x.ui.getProfile(),null);
+ x.ui.event({type:'skills_state',epoch:3,id:13,[f.kind+'_capability']:copy(p)});assert.equal(x.ui.getProfile().level,p.level);
+ x.ui.world.skills_snapshot_complete=false;x.ui.event({type:'skills_state',epoch:3,id:14,[f.kind+'_capability']:null});assert.equal(x.ui.getProfile(),null);assert.equal(x.calls.length,0);
+});
 (async()=>{for(const [name,fn] of tests){await fn();console.log('ok - '+name)}console.log(`${tests.length} target skill family UI tests passed`)})().catch(error=>{console.error(error);process.exitCode=1});

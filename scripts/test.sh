@@ -26,6 +26,7 @@ node tests/js/test_self_evasion_ui.js
 node tests/js/test_pet_heal_ui.js
 node tests/js/test_fireball_ui.js
 node tests/js/test_monster_stun_ui.js
+node tests/js/test_target_skill_family_ui.js
 node tests/js/test_monster_stun_integration.js
 node tests/js/test_self_evasion_presentation.js
 node tests/js/test_skill_effect_transport.js
@@ -55,6 +56,7 @@ node tests/js/test_selfheal_ui.js
 node tests/js/test_selfheal_presentation.js
 node tests/js/test_pet_heal_presentation.js
 node tests/js/test_fireball_presentation.js
+node tests/js/test_monster_stun_presentation.js
 node tests/js/test_pet_heal_sprite.js
 node tests/js/test_npc_ui.js
 node tests/js/test_storage_ui.js
