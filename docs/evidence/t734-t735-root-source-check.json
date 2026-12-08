@@ -1,0 +1,23 @@
+{
+  "734": {
+    "window_count": 20,
+    "window_bytes": 1976,
+    "all_window_bytes_match_original": true,
+    "source_hashes_verified": true,
+    "static_rows_checked": 6,
+    "source_table_hashes": {
+      "s_SkillData.frm": "9f4bf2563f0bf8269510253dc9993031daaade0ff3ae376fbe3ebc32900c0835",
+      "s_SkillData.MYD": "5d1e9b9d12dd39de495010fcc305ea26f8399567246d8c2ffd408a127dfac9fd",
+      "s_SkillProperty.frm": "3cf2b4ec7c827d37cd1ec66daec5b8824086071c7418fdd8fc0e5136dcecdb60",
+      "s_SkillProperty.MYD": "412ff925becf4b2eaf231577a8010a6d890b8f8efa10dc5dfc21d304918afea9"
+    },
+    "resource_field_correction": "spl135 both attach2; action0/1, per T735 loader table"
+  },
+  "735": {
+    "window_count": 18,
+    "window_bytes": 1310,
+    "all_window_bytes_match_original": true,
+    "source_hashes_verified": true,
+    "scope": "Source hash and 18 windows root checked; builder must independently validate full AN/INA pixel layout before output."
+  }
+}
