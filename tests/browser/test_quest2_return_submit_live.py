@@ -31,6 +31,7 @@ GATES={'023':(101,[228,233,63,70],'059'),'059':(102,[71,78,232,233],'017')}
 QUEST_BEFORE={'1':2,'2':1}
 QUEST_AFTER={'1':2,'2':2}
 INPUTS=('leaf_report','leaf_terminal','leaf_proof')
+FROZEN_INPUTS=(*INPUTS,'offline_state')
 DRAIN_EVENTS=q.DRAIN_EVENTS
 
 def offline(s, epoch, *, attempt=None, zones=0, retry=0):
@@ -330,13 +331,14 @@ def preflight(a):
     source=hashes();current=head()
     require(re.fullmatch('[0-9a-f]{40}',a.source_commit or '') and a.source_commit==current
         and a.loaded_gateway_commit==current and a.source_digest==digest(source),'Frozen loaded source differs')
-    for name in (*INPUTS,'root_lease'):
+    for name in (*FROZEN_INPUTS,'root_lease'):
         require(sha(Path(getattr(a,name)).resolve())==getattr(a,name+'_sha256'),'Exact input SHA required: '+name)
     r,t,p=(read(Path(getattr(a,k)).resolve()) for k in INPUTS)
     reference,cells=leaf_reference(r,t,p,report_sha=a.leaf_report_sha256,terminal_sha=a.leaf_terminal_sha256,source_commit=a.leaf_source_commit)
-    a.offline_state=a.leaf_terminal;a.offline_state_sha256=a.leaf_terminal_sha256;a.saved_cells=cells
     require(type(a.before_epoch) is int and a.before_epoch==t['epoch'] and type(a.gateway_pid) is int
         and a.gateway_pid>1 and a.exclusive_root_lease,'Latest actual offline/PID/root lease required')
+    offline(read(Path(a.offline_state).resolve()),a.before_epoch)
+    a.saved_cells=cells
     lease=read(Path(a.root_lease).resolve())
     expected=dict(owner='root',status='active',character='1707120702',slot=2,source_commit=current,
         loaded_gateway_commit=current,gateway_pid=a.gateway_pid,before_offline_epoch=a.before_epoch,
@@ -459,7 +461,7 @@ class Run(q.Run):
         self.budget=Budget();self.gates=0;self.cross_pending=False;self.gate_before=None;self.entry_pending=True
         self.current_map='023';self.end=time.monotonic()+870;self.auth_cleanup_proof=None
         self.report.update(tool='T615',leaf_source_commit=a.leaf_source_commit,
-            input_bindings={k:dict(sha256=getattr(a,k+'_sha256')) for k in INPUTS},
+            input_bindings={k:dict(sha256=getattr(a,k+'_sha256')) for k in FROZEN_INPUTS},
             limits=['Actual root-verified357 only; 160 moves/900 seconds including reserved close.',
                 '023attr101->059attr102->017; current NPC251 menu1/32 and one submit.',
                 '42state2 + originalA7 + exact85 required; no GP reward is invented.',
@@ -467,9 +469,16 @@ class Run(q.Run):
                 'No battle/pickup/pets/SQL; unknown assets or hostile combat stops the run.'])
     def frozen(self):
         require(head()==self.args.source_commit and hashes()==self.source,'Frozen source changed')
-        for name in (*INPUTS,'root_lease'):
+        for name in (*FROZEN_INPUTS,'root_lease'):
             require(sha(Path(getattr(self.args,name)).resolve())==getattr(self.args,name+'_sha256'),'Frozen root input changed')
         require(all(sha(ROOT/'web'/p)==v for p,v in self.report['static_sha256'].items()),'Loaded static changed')
+    def fresh_gateway(self,s):
+        offline(s,self.args.before_epoch)
+        attested=read(Path(self.args.offline_state).resolve())
+        offline(attested,self.args.before_epoch)
+        volatile=('bridge_ms','last_event_id')
+        require({k:v for k,v in s.items() if k not in volatile}=={k:v for k,v in attested.items() if k not in volatile},
+            'Fresh gateway differs from independent root offline attestation')
     def audit(self,s):audit(s,moves=self.moves,gates=self.gates,menus=self.menus,updates=self.updates,consumed=self.consumed)
     def inspect(self,s):
         require(not self.report['errors'] and time.monotonic()<self.end,'Browser error/deadline; cleanup only')
@@ -562,7 +571,7 @@ class Run(q.Run):
                 if path!=LOGOUT:
                     self.frozen();current=self.state()
                     require(current['mode']=='standalone' and current['retry']==self.retry,'Dispatch ownership/retry changed')
-                    if path==LOGIN:offline(current,self.args.before_epoch)
+                    if path==LOGIN:self.fresh_gateway(current)
                     elif path==SELECT:require(current['epoch']==self.epoch,'Selection ownership changed')
                     else:
                         self.inspect(current)
@@ -737,7 +746,7 @@ class Run(q.Run):
     def normal(self):
         self.page.goto(ORIGIN+'/',wait_until='domcontentloaded')
         self.page.wait_for_function('() => !!window.worldPreview && !!window.gameplay && !!window.characterSelectionUI && !!window.questActionUI')
-        s=self.state();offline(s,self.args.before_epoch);self.snapshot('fresh_gateway',s);self.observe()
+        s=self.state();self.fresh_gateway(s);self.snapshot('fresh_gateway',s);self.observe()
         self.click('#character-login',LOGIN,s)
         s,auth=self.wait_auth(start_epoch=self.epoch,start_retry=self.retry,goal='selecting',timeout=45)
         self.epoch=self.attempt=s['epoch'];self.retry=s['retry'];self.snapshot('actual_roster',s)
@@ -767,7 +776,7 @@ def main(argv=None):
     for n in ('print-source-digest','preflight-only','execute-quest2-return-submit-live','exclusive-root-lease'):p.add_argument('--'+n,action='store_true')
     names=('source-commit','source-digest','loaded-gateway-commit','leaf-source-commit',
         'leaf-report','leaf-report-sha256','leaf-terminal','leaf-terminal-sha256','leaf-proof','leaf-proof-sha256',
-        'root-lease','root-lease-sha256')
+        'root-lease','root-lease-sha256','offline-state','offline-state-sha256')
     for n in (*names,'output'):p.add_argument('--'+n)
     p.add_argument('--before-epoch',type=int);p.add_argument('--gateway-pid',type=int);a=p.parse_args(argv)
     if a.print_source_digest:print(digest(hashes()));return 0

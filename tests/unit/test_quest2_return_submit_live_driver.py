@@ -91,6 +91,40 @@ def run(out):
     return d.Run(a,{},reference(state()),Path(out))
 
 
+def preflight_inputs(out):
+    # Entire success shape is SYNTHETIC unit data, never a root/live attestation.
+    report,historical,proof,_=bundle();report['tool']='T618'
+    historical['retry']=1;report['close_identity']['retry']=1;report['steps'][0]['state']['retry']=1
+    fresh=deepcopy(historical);fresh['retry']=0;fresh['transport']['last_close']=None;fresh['packet_counts']={}
+    a=argparse.Namespace(before_epoch=historical['epoch'],gateway_pid=123,exclusive_root_lease=True,
+        source_commit='a'*40,loaded_gateway_commit='a'*40,source_digest=d.digest({}),leaf_source_commit=report['source_commit'])
+    def save(name,value):
+        path=Path(out)/(name+'.json');path.write_text(json.dumps(value))
+        setattr(a,name,str(path));setattr(a,name+'_sha256',d.sha(path))
+    save('leaf_terminal',historical);save('leaf_report',report)
+    proof.update(report_sha256=a.leaf_report_sha256,terminal_sha256=a.leaf_terminal_sha256)
+    save('leaf_proof',proof);save('offline_state',fresh)
+    save('root_lease',dict(owner='root',status='active',character='1707120702',slot=2,
+        source_commit=a.source_commit,loaded_gateway_commit=a.source_commit,gateway_pid=a.gateway_pid,
+        before_offline_epoch=a.before_epoch,offline_state_sha256=a.offline_state_sha256,
+        account_ref='configured test account (not emitted)',purpose='T615 SYNTHETIC offline unit only',expected_end='test only'))
+    return a,fresh,historical
+
+
+def login_route():
+    route=Mock();route.request.url=d.ORIGIN+d.LOGIN;route.request.method='POST'
+    route.request.post_data_json=dict(select_character=True)
+    return route
+
+
+def login_page(r,route):
+    r.page=Mock();r.observe=Mock()
+    r.page.locator.return_value.click.side_effect=lambda:r.guard(route)
+    response=Mock();response.value.status=200
+    r.page.expect_response.return_value.__enter__=Mock(return_value=response)
+    r.page.expect_response.return_value.__exit__=Mock(return_value=False)
+
+
 def submitted():
     s=state('017');ref=reference(s);request_id='00000000-0000-4000-8000-000000000001'
     expected=dict(epoch=501,request_id=request_id,npc_key='5:0',expected_resource=251,revision=2,action='submit',
@@ -110,6 +144,90 @@ def submitted():
 
 
 class ReturnSubmitTests(unittest.TestCase):
+    def test_preflight_separates_historical_retry_close_from_fresh_gateway(self):
+        with tempfile.TemporaryDirectory() as out:
+            a,fresh,historical=preflight_inputs(out)
+            with patch.object(d,'hashes',return_value={}),patch.object(d,'head',return_value=a.source_commit):
+                source,ref=d.preflight(a)
+            self.assertEqual((historical['retry'],fresh['retry']),(1,0))
+            self.assertIsNotNone(historical['transport']['last_close']);self.assertIsNone(fresh['transport']['last_close'])
+            self.assertNotEqual(a.offline_state,a.leaf_terminal);self.assertNotEqual(a.offline_state_sha256,a.leaf_terminal_sha256)
+            self.assertEqual(d.read(Path(a.leaf_terminal)),historical)
+            self.assertEqual(a.saved_cells,[[220,66]]);self.assertEqual(ref['inventory']['pocket']['13']['item'],357)
+            r=d.Run(a,source,ref,Path(out));r.fresh_gateway(fresh)
+            self.assertEqual(r.report['input_bindings']['offline_state']['sha256'],a.offline_state_sha256)
+            self.assertEqual((r.epoch,r.attempt,r.retry),(a.before_epoch+1,a.before_epoch+1,0))
+            with self.assertRaises(AssertionError):r.fresh_gateway(historical)
+
+    def test_preflight_rejects_history_retry_close_epoch_sha_and_lease_mismatch(self):
+        for problem in ('history','retry','close','fresh_epoch','before_epoch','lease_history_sha','fresh_sha'):
+            with self.subTest(problem=problem),tempfile.TemporaryDirectory() as out:
+                a,fresh,historical=preflight_inputs(out)
+                if problem=='history':fresh=historical
+                if problem=='retry':fresh['retry']=1
+                if problem=='close':fresh['transport']['last_close']=historical['transport']['last_close']
+                if problem=='fresh_epoch':fresh['epoch']+=1
+                if problem=='before_epoch':a.before_epoch+=1;fresh['epoch']+=1
+                path=Path(a.offline_state);path.write_text(json.dumps(fresh));a.offline_state_sha256=d.sha(path)
+                lease=d.read(Path(a.root_lease));lease['before_offline_epoch']=a.before_epoch
+                lease['offline_state_sha256']=a.leaf_terminal_sha256 if problem=='lease_history_sha' else a.offline_state_sha256
+                Path(a.root_lease).write_text(json.dumps(lease));a.root_lease_sha256=d.sha(Path(a.root_lease))
+                if problem=='fresh_sha':a.offline_state_sha256='0'*64
+                with patch.object(d,'hashes',return_value={}),patch.object(d,'head',return_value=a.source_commit),self.assertRaises(AssertionError):
+                    d.preflight(a)
+
+    def test_normal_actual_login_guard_accepts_fresh_with_only_volatile_changes(self):
+        class StopAfterLogin(Exception):pass
+        with tempfile.TemporaryDirectory() as out:
+            a,fresh,_=preflight_inputs(out)
+            with patch.object(d,'hashes',return_value={}),patch.object(d,'head',return_value=a.source_commit):
+                source,ref=d.preflight(a);r=d.Run(a,source,ref,Path(out));route=login_route();login_page(r,route)
+                observed=deepcopy(fresh);observed['bridge_ms']+=10;observed['last_event_id']+=1
+                r.state=Mock(return_value=observed);r.wait_auth=Mock(side_effect=StopAfterLogin)
+                with self.assertRaises(StopAfterLogin):r.normal()
+            route.continue_.assert_called_once();route.abort.assert_not_called()
+            self.assertEqual(r.budget.counts,{d.LOGIN:1});self.assertTrue(r.owned)
+            self.assertEqual(r.report['errors'],[]);self.assertEqual(r.report['requests'][0]['public_epoch'],a.before_epoch)
+            self.assertEqual(r.report['steps'][0],dict(step='fresh_gateway',state=observed))
+            self.assertEqual(d.read(Path(a.offline_state)),fresh)
+
+    def test_normal_and_actual_guard_reject_history_and_nonvolatile_drift(self):
+        for stage in ('normal','guard'):
+            for problem in ('history','close','packet_counts'):
+                with self.subTest(stage=stage,problem=problem),tempfile.TemporaryDirectory() as out:
+                    a,fresh,historical=preflight_inputs(out)
+                    with patch.object(d,'hashes',return_value={}),patch.object(d,'head',return_value=a.source_commit):
+                        source,ref=d.preflight(a);r=d.Run(a,source,ref,Path(out));route=login_route();login_page(r,route)
+                        changed=deepcopy(fresh)
+                        if problem=='history':changed=historical
+                        if problem=='close':changed['transport']['last_close']=historical['transport']['last_close']
+                        if problem=='packet_counts':changed['packet_counts']['zone:send:100']=1
+                        r.state=Mock(return_value=changed);r.wait_auth=Mock()
+                        if stage=='normal':
+                            with self.assertRaises(AssertionError):r.normal()
+                            r.observe.assert_not_called();r.page.locator.assert_not_called()
+                        else:
+                            # normal observes the valid file first; dispatch sees the changed state.
+                            r.state.side_effect=[fresh,changed]
+                            with self.assertRaises(AssertionError):r.normal()
+                            route.abort.assert_called_once();self.assertTrue(r.budget.poisoned)
+                        route.continue_.assert_not_called();r.wait_auth.assert_not_called()
+                        self.assertFalse(r.owned);self.assertEqual(r.budget.counts,{})
+                        self.assertEqual(r.report['requests'],[])
+
+    def test_actual_login_guard_freezes_independent_offline_file_sha(self):
+        with tempfile.TemporaryDirectory() as out:
+            a,fresh,_=preflight_inputs(out)
+            with patch.object(d,'hashes',return_value={}),patch.object(d,'head',return_value=a.source_commit):
+                source,ref=d.preflight(a);r=d.Run(a,source,ref,Path(out));r.frozen()
+                changed=deepcopy(fresh);changed['bridge_ms']+=1
+                Path(a.offline_state).write_text(json.dumps(changed))
+                # Volatile observations may change; the attested input bytes may not.
+                r.state=Mock(return_value=fresh);r.before=fresh;r.armed=d.LOGIN;route=login_route();r.guard(route)
+            route.abort.assert_called_once();route.continue_.assert_not_called()
+            self.assertFalse(r.owned);self.assertEqual(r.budget.counts,{})
+            self.assertTrue(r.budget.poisoned);self.assertEqual(r.report['errors'][0]['error']['message'],'Frozen root input changed')
+
     def test_actual_input_binding_dynamic_full_state_and_fail_closed(self):
         r,t,p,kw=bundle();ref,cells=d.leaf_reference(r,t,p,**kw)
         self.assertEqual((ref['player']['level'],ref['player']['hp'],ref['player']['gold']),(11,46,282481))
