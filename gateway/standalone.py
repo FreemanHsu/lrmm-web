@@ -681,8 +681,7 @@ class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,Storag
    if self.starter_snapshot_error is None:self.compare_starter_reward_entry()
    self._starter_reward_publish()
   if self.world and not self.loaded and self.pet_snapshot.complete and self.world['skills_snapshot_complete'] and REQUIRED.issubset(self.seen):
-   expected={p['slot']+1 for p in self.client.character['pets']}
-   if not expected.issubset(self.latest):return
+   if not self._entry_pet_motion_ready():return
    map_file=WEB/('world.json'if self.world['map']=='057'else f'maps/{self.world["map"]}/world.json')
    if not map_file.is_file():raise ProtocolError('Map assets not exported for current map')
    if self.collision_grid is None:
@@ -690,7 +689,7 @@ class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,Storag
     for cell in self.world['npc_block_centers']:apply_npc_block(self.flags,self.width,self.height,cell)
    epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone
    generation,snapshot=self.entry_generation,self.pet_snapshot
-   current=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone and self.entry_generation==generation and self.pet_snapshot is snapshot and snapshot.complete and world['skills_snapshot_complete'] and REQUIRED.issubset(self.seen)
+   current=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone and self.entry_generation==generation and self.pet_snapshot is snapshot and snapshot.complete and world['skills_snapshot_complete'] and REQUIRED.issubset(self.seen) and self._entry_pet_motion_ready()
    await client.send_guarded(b'\x69',current)
    if not current():raise ProtocolError('Entry acknowledgment context changed')
    self.loaded=True;self.ready=True;self.phase='online'
@@ -698,6 +697,15 @@ class StandaloneBridge(PetSynthesisExecutionSession,OrdinaryPickupSession,Storag
     self.transition.update(to_map=self.world['map'],cell=self.world['player']['cell'],epoch=self.epoch,completed_ms=now())
     self.transitions.append(dict(self.transition));self.transitions=self.transitions[-20:]
    self.emit('snapshot',state=self.state());self.emit('phase',phase='online',retry=self.retry)
+ def _entry_pet_motion_ready(self):
+  # The manager's selected-character roster is historical. Recall/summon can
+  # change it before a same-connection map transfer; fresh67 owns this barrier.
+  if not self._owner_pet_current():return False
+  records=self.owner_pets.snapshot()['records']
+  active={r['projection']['view']['slot']+1:r for r in records.values()
+          if r['projection']['view']['storage']==0}
+  return all(slot in self.latest and self.latest[slot].get('generation')==record['generation']
+             for slot,record in active.items())
  def remember_npc_block(self,entity):
   if entity['kind']!=5 or self.collision_grid is not None:return
   centers=self.world.setdefault('npc_block_centers',[]);cell=entity['cell']

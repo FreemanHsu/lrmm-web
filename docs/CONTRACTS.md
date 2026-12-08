@@ -616,3 +616,7 @@ T656仅证实原合成技巧数组入图字段/索引和真实A3更新关系后�
 ### T655 root实际配置与执行开放
 冻结42eb3fa实际六SELECT，只有type2/720条；四现宠关联九条唯一方向配方，main/sub mixnum门槛均0、18相关物种forbid均0。实际根审报告evidence/t655-root-verification-01.json，配置原报告SHA02d6329768adf573803f15553d9d8c076fd5e6d1943e225bb9e1d55424f2ca68。gateway/pet_synthesis_recipes.py只静态承载这九配方及原baselevel，未支持的组合返回None，不猜其他711条或运行时配置。
 Standalone provider已启用该subset、capabilities execute=true/read_only=false；真实C2/完整新44/双源/级别/性别/装备/费用与全资产门禁仍必需，开放能力不等于已有有效材料或实服成功。级别收费仅tax100，查询零率仍可显示但不可执行。其他配方、材料和特殊时间类型保留完整范围，不能以subset冒充全覆盖。
+
+
+### T664 入图出战屏障修复
+同连接地图交接时manager选角列表可能早于召回/召唤。69必需出战槽从当前owner lifecycle的新67快照得出，要求各motion generation与记录一致；owner context、entry generation、全量section和snapshot complete在socket写guard内再次检查。零出战合法，不等待历史槽。真实actual01七宠全口袋059暴露此问题；原失败与成功的复活/召回证据分别保留，不补写69或冒称返程完成。

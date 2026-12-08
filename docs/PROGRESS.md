@@ -586,3 +586,5 @@ T645已将存活宠物费用提示改为“当前存活，无需复活”，31�
 主agent整合修复了旧同名单元测试收集及手动入图/paint-group测试夹具缺新上下文；保留失败日志、不改期待结果。5287默认Python的6个fixture错误经129相关检查修复，全部默认Node/资源余项通过，详evidence/t647-t648-regression-01.json；不称整条默认exit0。T648实际snapshot就绪顺序问题亦已修，21组UI通过并被真实刷新验证。
 
 本里程碑T647/T648/T649三任务树、临时分支与附件均已验清；每个原提交到集成提交的完整binary补丁逐一相等，完整bundle先验证、无独有var产物。清理记录evidence/pet-synthesis-query-milestone-cleanup.json。保留T613/T625未验原正向driver、main及主集成分支。
+
+T664最新：新自然21核心已真实复活、原active宠已收回；返程059暴露历史出战列表导致的入图等待，root保留failed并核全资产正常关闭。修复/安全续接见CURRENT与tasks/T664、T666，不重复消耗卷轴，合成随机结果仍未验。

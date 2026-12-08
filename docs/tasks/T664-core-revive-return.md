@@ -17,3 +17,6 @@ hash覆盖生产Python/JS/样式/JSON、全部浏览器driver、tools依赖、ro
 离线验证：`PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests/unit -p test_core_revive_return_live_driver.py -v`，17项通过，1.732秒。覆盖actual08/Lv15/七宠、满HP variant1卷轴资格、A4/85/receipt缺证与顺序、全资产变化拒绝、53/8E/新67首空6、派生记录禁止直接查询、真实新67后C2/2600候选及0/255 partial、被动BD连续账本、四门metadata/native路径与占用端点、当前023原collision无需cache规划、每图七67+44、fresh epoch/lease、零A0/未知不重发/归属关闭和源码hash。合成测试不冒充实际。report保存stage/failed_stage，后续首实际错误可直接定位步骤，无认证内容。未跑全默认回归；root ffb88af已持有最新完整默认结果，未重新启动重复验证。没有任务var产物需迁移；实际资产仍以root最后offline291为准。
 
 root集成5dde429→2a95a10，17专项主库复核通过；无生产协议改动，actual08资产为唯一初始基线。agent停工，root将冻结提交后独占实际运行，lease/fresh/raw边界和报告另写var/t664-*；不把离线通过冒充真实复活/查询。
+
+
+实际01冻结b6af56f：C3复活新21/8115 9→8、8C召回active0到口袋6真实confirmed；19次移动后023→059新epoch293，全七口袋及完整sections已到，但历史manager列表仍期望active0导致无69/ready。driver原failed/root_action_required保持原样。root切片核各action事件、679源hash/353原包及全资产后正常logout至294，停自有39010，lease释放；证据见t664-root-verification-01.json及root-close。未C1/A0/SQL。root修生产入图屏障；T666显式续接复用该已完成结果，绝不重复C3/8C。

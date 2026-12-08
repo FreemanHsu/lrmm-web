@@ -1,6 +1,7 @@
 """Entry completion integration from archived packets; never connects to a server."""
 import _paths
 import asyncio,json,unittest
+import standalone
 import test_standalone
 
 class PetEntrySession(unittest.IsolatedAsyncioTestCase):
@@ -45,5 +46,48 @@ class PetEntrySession(unittest.IsolatedAsyncioTestCase):
   self.assertFalse(self.b.ready);self.assertFalse(self.b.world['pets_snapshot_complete']);self.assertEqual(self.sent,[])
   await self.b.on_packet(next(p for p in self.packets if p[0]==0x68),101)
   self.assertTrue(self.b.ready);self.assertEqual(self.sent,[b'\x69'])
+ async def test_recalled_roster_actual059_does_not_wait_for_manager_active_slot(self):
+  fixture=json.loads((_paths.ROOT/'tests/fixtures/recalled-pets-entry-059.json').read_text())
+  folder=standalone.WEB/'maps/059';folder.mkdir(parents=True)
+  (folder/'world.json').write_bytes((standalone.WEB/'maps/111/world.json').read_bytes())
+  self.b.client.character['pets']=[{'slot':slot} for slot in fixture['old_manager_active_slots']]
+  for packet in fixture['entry_packets']:await self.b.on_packet(bytes.fromhex(packet),100)
+  self.assertTrue(self.b.ready);self.assertEqual(self.sent,[b'\x69'])
+  self.assertEqual(self.b.world['map'],'059');self.assertEqual(set(self.b.latest),{0})
+  records=self.b.owner_pets.snapshot()['records']
+  self.assertEqual(len(records),fixture['expected_pocket_count'])
+  self.assertTrue(all(r['projection']['view']['storage']==1 for r in records.values()))
+  await self.b.on_packet(bytes.fromhex(fixture['entry_packets'][-1]),101)
+  self.assertEqual(self.sent,[b'\x69'])
+ async def test_current_active_roster_requires_matching_motion_even_when_manager_empty(self):
+  for packet in self.packets[:-1]:await self.b.on_packet(packet,100)
+  self.assertEqual(self.b.client.character['pets'],[])
+  motion=self.b.latest.pop(1)
+  await self.b.on_packet(self.packets[-1],101)
+  self.assertFalse(self.b.ready);self.assertEqual(self.sent,[])
+  self.b.latest[1]=dict(motion,generation=motion['generation']+100)
+  await self.b.on_packet(self.packets[-1],102)
+  self.assertFalse(self.b.ready);self.assertEqual(self.sent,[])
+  self.b.latest[1]=motion
+  await self.b.on_packet(self.packets[-1],103)
+  self.assertTrue(self.b.ready);self.assertEqual(self.sent,[b'\x69'])
+ async def test_motion_change_while_waiting_for_write_lock_blocks_ack(self):
+  for packet in self.packets[:-1]:await self.b.on_packet(packet,100)
+  original=self.b.client.send_guarded
+  async def changed(payload,guard):
+   self.b.latest.pop(1)
+   await original(payload,guard)
+  self.b.client.send_guarded=changed
+  with self.assertRaises(standalone.ProtocolError):await self.b.on_packet(self.packets[-1],101)
+  self.assertFalse(self.b.ready);self.assertFalse(self.b.loaded);self.assertEqual(self.sent,[])
+ async def test_owner_context_change_while_waiting_for_write_lock_blocks_ack(self):
+  for packet in self.packets[:-1]:await self.b.on_packet(packet,100)
+  original=self.b.client.send_guarded
+  async def changed(payload,guard):
+   self.b.invalidate_owner_pet_context()
+   await original(payload,guard)
+  self.b.client.send_guarded=changed
+  with self.assertRaises(standalone.ProtocolError):await self.b.on_packet(self.packets[-1],101)
+  self.assertFalse(self.b.ready);self.assertFalse(self.b.loaded);self.assertEqual(self.sent,[])
 
 if __name__=='__main__':unittest.main()
