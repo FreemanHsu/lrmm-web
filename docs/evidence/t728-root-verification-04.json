@@ -1,0 +1,249 @@
+{
+  "status": "verified_prewrite_refusal_and_owned_recovery_not_skill_success",
+  "source_commit": "bc6a4f10fb8102d047503f2893475601c1033614",
+  "source_hashes_checked": 196,
+  "cast_HTTP_count": 1,
+  "zone98_count": 0,
+  "server99_count": 0,
+  "normal_close_epoch": 352,
+  "recovery_new_epoch": 351,
+  "recovery_no_business_replay": true,
+  "late_pet_BD": [
+    {
+      "line": 190,
+      "received_ms": 2167909180.042666,
+      "packet": "bd000a55a1",
+      "pet": "0:0",
+      "stat": 10,
+      "value": 41301
+    },
+    {
+      "line": 191,
+      "received_ms": 2167909181.234166,
+      "packet": "bd000b5a01",
+      "pet": "0:0",
+      "stat": 11,
+      "value": 346
+    },
+    {
+      "line": 192,
+      "received_ms": 2167909182.275541,
+      "packet": "bd010bdb02",
+      "pet": "0:1",
+      "stat": 11,
+      "value": 731
+    },
+    {
+      "line": 193,
+      "received_ms": 2167909183.371583,
+      "packet": "bd020bdb02",
+      "pet": "0:2",
+      "stat": 11,
+      "value": 731
+    }
+  ],
+  "all_pet_stats_after_actual_late_BD_equal_before": true,
+  "all_report_differences": [
+    {
+      "path": "/inventory/equipment/1/duration",
+      "before": 2577875,
+      "after": 2577874
+    },
+    {
+      "path": "/inventory/equipment/11/duration",
+      "before": 31785,
+      "after": 31784
+    },
+    {
+      "path": "/inventory/equipment/3/duration",
+      "before": 2577949,
+      "after": 2577948
+    },
+    {
+      "path": "/inventory/pocket/0/duration",
+      "before": 2250587,
+      "after": 2250585
+    },
+    {
+      "path": "/inventory/pocket/12/duration",
+      "before": 2250588,
+      "after": 2250586
+    },
+    {
+      "path": "/inventory/pocket/3/duration",
+      "before": 954588,
+      "after": 954586
+    },
+    {
+      "path": "/inventory/pocket/4/duration",
+      "before": 954588,
+      "after": 954586
+    },
+    {
+      "path": "/inventory/pocket/7/duration",
+      "before": 2250588,
+      "after": 2250586
+    },
+    {
+      "path": "/inventory/pocket/8/duration",
+      "before": 868188,
+      "after": 868186
+    },
+    {
+      "path": "/pets/0:0/stats",
+      "before": [
+        0,
+        379,
+        279,
+        332,
+        294,
+        192,
+        122,
+        369,
+        1313,
+        444,
+        41301,
+        346,
+        60724,
+        705
+      ],
+      "after": [
+        0,
+        379,
+        279,
+        332,
+        294,
+        192,
+        122,
+        369,
+        1313,
+        444,
+        41289,
+        334,
+        60724,
+        705
+      ]
+    },
+    {
+      "path": "/pets/0:1/stats",
+      "before": [
+        0,
+        649,
+        414,
+        737,
+        564,
+        192,
+        122,
+        369,
+        1313,
+        849,
+        65535,
+        731,
+        65535,
+        1083
+      ],
+      "after": [
+        0,
+        649,
+        414,
+        737,
+        564,
+        192,
+        122,
+        369,
+        1313,
+        849,
+        65535,
+        712,
+        65535,
+        1083
+      ]
+    },
+    {
+      "path": "/pets/0:2/stats",
+      "before": [
+        0,
+        649,
+        414,
+        737,
+        564,
+        192,
+        122,
+        369,
+        1313,
+        849,
+        65535,
+        731,
+        65535,
+        1083
+      ],
+      "after": [
+        0,
+        649,
+        414,
+        737,
+        564,
+        192,
+        122,
+        369,
+        1313,
+        849,
+        65535,
+        712,
+        65535,
+        1083
+      ]
+    }
+  ],
+  "remaining_differences": [
+    {
+      "path": "/inventory/equipment/1/duration",
+      "before": 2577875,
+      "after": 2577874
+    },
+    {
+      "path": "/inventory/equipment/11/duration",
+      "before": 31785,
+      "after": 31784
+    },
+    {
+      "path": "/inventory/equipment/3/duration",
+      "before": 2577949,
+      "after": 2577948
+    },
+    {
+      "path": "/inventory/pocket/0/duration",
+      "before": 2250587,
+      "after": 2250585
+    },
+    {
+      "path": "/inventory/pocket/12/duration",
+      "before": 2250588,
+      "after": 2250586
+    },
+    {
+      "path": "/inventory/pocket/3/duration",
+      "before": 954588,
+      "after": 954586
+    },
+    {
+      "path": "/inventory/pocket/4/duration",
+      "before": 954588,
+      "after": 954586
+    },
+    {
+      "path": "/inventory/pocket/7/duration",
+      "before": 2250588,
+      "after": 2250586
+    },
+    {
+      "path": "/inventory/pocket/8/duration",
+      "before": 868188,
+      "after": 868186
+    }
+  ],
+  "duration_interpretation": "Nine duration changes retained: six type2 pocket -2, three type1 equipment -1; compatible with T718 original distinct timing baselines. No exact SQL/time persistence assertion.",
+  "full44_equal": true,
+  "raw_sha256": "864e0e3442906fd2114558a8070d6f79b32a88e55e771dd4e329f48c0699ad2b",
+  "root_review": "Actual UI screenshot shows unconfirmed/reconnect; no success claimed. Independent T731 reproduces exact prewrite float rejection and fixed one-frame send."
+}

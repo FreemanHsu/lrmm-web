@@ -124,6 +124,16 @@ class FireballSessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.b.motion_attack_tainted)
         self.b.check_skill_idle()
 
+    async def test_real_float_receive_clock_does_not_block_unchanged_target(self):
+        # Production bridge.now() is a fractional monotonic millisecond value;
+        # the old integer-only fixtures missed a guaranteed pre-write refusal.
+        self.entity()['received_ms'] = 2167906507.630166
+        result = await self.submit()
+        self.assertEqual(result['status'], 'pending')
+        self.assertEqual(len(self.frames), 1)
+        await self.mp();await self.alarm()
+        self.assertEqual(self.result()['status'], 'confirmed')
+
     async def test_alarm_first_projects_before_confirmation_and_duplicate_does_not_subtract(self):
         await self.submit()
         await self.alarm()

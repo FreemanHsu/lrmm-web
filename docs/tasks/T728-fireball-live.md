@@ -15,3 +15,7 @@ actual02（7069b88）新entry343确认实际保存111/[209,120]；停在hint原�
 T729又找到更具体原规则：XHERO::Stop只有三宠与主人距离各≤5才调用ClientMoveZone。actual01两宠76回落175,126，主人到209,120，可能阻止交接，不能把未等切图当唯一原因。actual02新入图四actor均209,120，故下一有限两步到211,120可按新入图集结状态执行；若再失败停止并独立排查跟随，不循环移动/施法。
 
 actual03（336d30b）单次普通移动成功111→112跨服345→346，实际落点29,177。之后到历史hint36,178，恢复347，目标怪物均距>8且初始6A晚于ready，因此有限driver停止，0施法，正常offline348。原failed保留。改为先等实际可见怪物（最多10秒），用当前可达路径≤16步接近实际怪物4格内（最多4段），恢复后最多10秒等当前静止目标；取消历史猎场坐标假设，不循环追怪。没有新的产品改动。
+
+actual04（bc6a4f1）入349，实际可见怪物接近至112/[40,183]后恢复350；预览取消零请求，唯一API火球指向4:86/resource420。即时unconfirmed、无zone:send:152/MP扣65/99；自动恢复351只64/69，历史未倒填，正常offline352。原状态observed_unconfirmed_requires_asset_review及3截图/raw归档evidence/t728-fireball-actual04。根定位真实浮点received_ms进入strict_equal导致发送guard失败；新回归在未修产品先失败（164中1失败），仅剔除本地时间元数据后209相关专项通过。资产差异完整保留：九时效及三出战宠HP/MP，完整44相等；不得把动态生命/MP变化虚称已解释。root停止已核自有1385/1379、24699退出143，五端口核空，lease01 released。T731独审修补中。
+
+T731独立20探针接受仅剔除received_ms；root再次从真实351原BD投影，全部宠物stats恢复至before_cast，四包晚于recovered快照2.7–6ms，非最终资产损失。原12项差异和9时效继续保留；根核全部source hash对应bc6a4f1、44相等，见evidence/t728-root-verification-04.json。driver追加截图后pre_logout真实快照与第二份差异，不抹早期快照或以固定延迟宣布结算。下一尝试是修复确定未写98的客户端缺陷后的新单次请求，不重放旧未决请求。

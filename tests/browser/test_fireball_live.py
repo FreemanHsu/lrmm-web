@@ -189,7 +189,14 @@ def run(x,raw):
     require(len([r for r in x.report['requests'] if r['path']=='/api/skill/fireball'])==1,'More than one cast')
     x.report['asset_differences']=differences(stable_assets(before['world']),stable_assets(s['world']))
     x.report['full44_equal']=before['world']['initial_sections'].get('0x44')==s['world']['initial_sections'].get('0x44')
-    x.report['recovery_no_replay']=True;x.shot('recovered');x.close()
+    x.report['recovery_no_replay']=True;x.shot('recovered')
+    # Preserve the entry snapshot and its differences: initial BC can be
+    # followed by authoritative BD after ready. Capture the later observed
+    # world too, without declaring any fixed delay an asset-settlement rule.
+    final=x.snapshot('pre_logout')
+    require(complete(final) and final['epoch']==s['epoch'],'Recovery entry changed before logout')
+    x.report['final_asset_differences']=differences(stable_assets(before['world']),stable_assets(final['world']))
+    x.close()
     require(not x.report['errors'] and source_hashes(x.extra_sources)==x.source,'Browser errors or source drift')
     x.report.update(status='observed_'+op['status']+'_requires_asset_review',source_hashes_stable=True);x.save()
 

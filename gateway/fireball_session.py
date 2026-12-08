@@ -137,7 +137,13 @@ class FireballSession(PetHealSession):
             positions.append(deepcopy(cell))
         if max(abs(a-b) for a, b in zip(*positions)) > PROFILE['max_distance']:
             raise ValueError('目标怪物超出火球术距离')
-        current.update(positions=positions, target=deepcopy(entity))
+        target_state = deepcopy(entity)
+        # Local receive timing is diagnostic metadata, not monster state.
+        # It is a fractional monotonic value in production, whereas the
+        # shared strict JSON asset comparison deliberately rejects floats.
+        # Keep every authoritative field (including generation and motion).
+        target_state.pop('received_ms', None)
+        current.update(positions=positions, target=target_state)
         from bridge import now
         if now() < self.skill_cooldown_until:
             raise ValueError('技能共享冷却尚未结束，请稍后再试')

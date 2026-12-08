@@ -674,3 +674,5 @@ casterPose/cancelPose与targetPose(actor,generation,resource)/cancelTargetPose�
 T723拥有新fireball_intent.py、skill_cast.py的有限新codec、相应纯测试；T725拥有新fireball-ui.js/专项与自身任务。root独占client/standalone/skill_packet_capture/可信配置/world-player/gameplay-ui/index/公共UI锁与接线。T724后续拥有新fireball_session.py及独立测试。所有agent无联网/SQL/浏览器/共享cache权，仅独立工作树代码；集成后root独审真实正常操作及恢复。
 
 T724原生产parser补充：怪物6A/6B静止entry仅cell，无target/deadline；仅两字段同时缺失时可视静止。含target则必须合法且等cell；无target却有deadline不接受。主人仍要求完整显式cell==target及motion证明，不套此例外。UI/会话一致；不改原parser数据或推测移动完成。
+
+T728火球写屏障补充：目标received_ms为本地浮点接收时间，仅诊断，不参与严格JSON资产/目标前像比较。删除该单个元字段后仍比较所有权威目标字段、entry_generation、HP/status/cell/target/deadline及现有完整角色资产；禁止放宽全局strict_equal、把浮点位置/HP视为合法或用新entry补旧ACK。实服整数时间fixture不足，新增生产float回归。
