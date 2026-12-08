@@ -1,4 +1,4 @@
-"""T650 root-only bounded synthesis configuration; two explicit offline-gated modes.
+"""T650/T655 root-only bounded synthesis configuration; explicit offline-gated modes.
 
 schema-only discovers exact tables/selected ordinals; candidates requires that
 successful report by SHA and revalidates metadata before any configuration data.
@@ -17,6 +17,12 @@ safe, shared, prior = accepted.safe, accepted.shared, accepted.prior
 require, sha, exact = accepted.require, accepted.sha, accepted.exact
 ROOT = Path(__file__).resolve().parents[1]
 RESOURCES = (197, 208, 247, 256, 278, 327, 341)
+CURRENT_RESOURCES = (208, 278, 327, 341)
+CURRENT_ROWS = [[208, 1, 16, 0], [278, 5, 35, 0], [327, 7, 38, 0], [341, 6, 38, 0]]
+SCHEMA_ARCHIVE = 'docs/evidence/t650-synthesis-schema-02.json'
+SCHEMA_SHA = 'c15ae3184a918d3997389aa7cb123dfbd7e27c212a10a2c2df980a1bb20d6d9e'
+ROOT_PROOF = 'docs/evidence/t650-root-verification-01.json'
+ROOT_PROOF_SHA = '383571135e534eb3435c5d4c6fb74e5adf7cd7209903e2b162106fbdd2629a4e'
 EPOCH = 270
 SERIAL = '7716523971272904706'
 TABLES = {1: 's_mix', 2: 's_monster'}
@@ -29,7 +35,9 @@ DECIMAL_MAX = 4294967295
 SOURCE_NAMES = tuple(sorted(set(accepted.SOURCE_NAMES) | {
     'tools/check_synthesis_configuration.py', 'tests/unit/test_synthesis_configuration.py',
     'docs/tasks/T650-synthesis-config.md', 'docs/tasks/T646-pet-synthesis-contract.md',
-    'docs/evidence/t646-pet-synthesis-contract.json', 'tools/research_pet_synthesis.py'}))
+    'docs/evidence/t646-pet-synthesis-contract.json', 'tools/research_pet_synthesis.py',
+    'tests/unit/test_synthesis_partners.py', 'docs/tasks/T655-synthesis-partners.md',
+    SCHEMA_ARCHIVE, ROOT_PROOF, 'docs/evidence/t650-synthesis-candidates-01.json'}))
 LIMITS = [
     'Configuration only: seven fixed resources and their directional type2/resource, type1/race-resource, type0/race-race recipes.',
     'Selected ordinals only; exact identifiers and known integer/text metadata required; no names, complete rows, accounts or character SQL.',
@@ -41,6 +49,14 @@ LIMITS = [
     'Root lease/stopped-gateway declarations are not locks; root separately checks exclusive offline270 ownership.',
     'One fresh console per invocation, zero retries; unknown exit or final drift leaves provisional evidence and requires root action.',
     'Separate SELECTs do not establish an atomic configuration snapshot.']
+PARTNER_LIMITS = [
+    'Ordinary no-material partner discovery only: at least one directional side matches resources 208/278/327/341 or their pinned races.',
+    'Mode counts retain unknown/NULL groups before refusal; LIMIT4 is the sentinel for the known 0/1/2 domain.',
+    'Recipe and related monster queries each use LIMIT1001; overflow refuses rather than truncates.',
+    'Related monsters contain only resource/race/baselevel/forbid for current resources, possible partners and results.',
+    'Current four numeric configurations must still equal the root-verified archive; no runtime or natural acquisition claim.',
+    'Schema02 is trusted only by pinned report/rootproof hashes, frozen Git source bytes and original numeric rows; current console rechecks metadata.',
+] + LIMITS[1:3] + LIMITS[4:6] + LIMITS[7:]
 
 
 def encoded_identifier(field):
@@ -207,6 +223,143 @@ def parse_recipes(rows, profile, candidates):
     return result
 
 
+def partner_plan(profile):
+    schema = quote(profile['schema'])
+    def projected(table, roles, alias):
+        columns = profile['columns'][table]
+        return ('(SELECT '+','.join(decimal_projection(columns[k])+' AS '+quote(k) for k in roles)
+                +' FROM '+schema+'.'+quote(table)+') AS '+alias)
+    resources = ','.join(map(str, CURRENT_RESOURCES))
+    races = ','.join(map(str, sorted({r[1] for r in CURRENT_ROWS})))
+    mix = projected('s_mix', ROLES[1], 'm')
+    monster = projected('s_monster', ROLES[2], 's')
+    predicate = ('(m.`type`=2 AND (m.`main` IN ('+resources+') OR m.`sub` IN ('+resources+')))'
+        +' OR (m.`type`=1 AND (m.`main` IN ('+races+') OR m.`sub` IN ('+resources+')))'
+        +' OR (m.`type`=0 AND (m.`main` IN ('+races+') OR m.`sub` IN ('+races+')))')
+    related = ('s.`resource`=m.`result`'
+        +' OR (m.`type`=2 AND ((m.`main` IN ('+resources+') AND s.`resource`=m.`sub`)'
+        +' OR (m.`sub` IN ('+resources+') AND s.`resource`=m.`main`)))'
+        +' OR (m.`type`=1 AND ((m.`main` IN ('+races+') AND s.`resource`=m.`sub`)'
+        +' OR (m.`sub` IN ('+resources+') AND s.`race`=m.`main`)))'
+        +' OR (m.`type`=0 AND ((m.`main` IN ('+races+') AND s.`race`=m.`sub`)'
+        +' OR (m.`sub` IN ('+races+') AND s.`race`=m.`main`)))')
+    fields = ','.join('m.'+quote(k) for k in ROLES[1])
+    return (('tables', TABLE_QUERY), ('columns', COLUMN_QUERY),
+        ('mode_counts', 'SELECT m.`type`,COUNT(*) FROM '+projected('s_mix', ('type',), 'm')
+            +' GROUP BY m.`type` ORDER BY m.`type` LIMIT 4;'),
+        ('partner_recipes', 'SELECT '+fields+' FROM '+mix+' WHERE '+predicate+' ORDER BY '+fields+' LIMIT 1001;'),
+        ('related_monsters', 'SELECT '+','.join('s.'+quote(k) for k in ROLES[2])+' FROM '+monster
+            +' WHERE s.`resource` IN ('+resources+') OR EXISTS (SELECT 1 FROM '+mix
+            +' WHERE ('+predicate+') AND ('+related+')) ORDER BY s.`resource` LIMIT 1001;'),
+        ('tables_after', TABLE_QUERY))
+
+
+def parse_mode_counts(rows):
+    numeric_rows(rows, 2, 4, nullable=True)
+    require(len(rows) <= 3, 'Fourth mode group is an overflow sentinel')
+    seen = []
+    for kind, count in rows:
+        integer(kind, 0, 2); integer(count, 1, 2**64-1)
+        seen.append(kind)
+    require(seen == sorted(set(seen)), 'Unique ordered known modes')
+    return [dict(type=kind, count=count) for kind, count in rows]
+
+
+def parse_partner_recipes(rows, profile, counts):
+    numeric_rows(rows, 6, 1001)
+    require(len(rows) <= 1000, '1001st partner recipe is overflow')
+    checked_values(rows, [profile['columns']['s_mix'][role] for role in ROLES[1]])
+    require(rows == sorted(rows), 'Deterministic partner recipe order')
+    resources = set(CURRENT_RESOURCES); races = {r[1] for r in CURRENT_ROWS}
+    for kind, main, _, sub, _, outcome in rows:
+        require(kind in (0, 1, 2) and outcome > 0, 'Known recipe type and positive result')
+        require(main in (resources if kind == 2 else races)
+            or sub in (races if kind == 0 else resources), 'At least one current directional side')
+    observed = {r['type']: r['count'] for r in counts}
+    require(all(sum(r[0] == kind for r in rows) <= observed.get(kind, 0) for kind in (0, 1, 2)),
+            'Selected recipes exceed observed mode counts')
+    return [dict(zip(ROLES[1], row)) for row in rows]
+
+
+def related_keys(recipes):
+    resources = set(CURRENT_RESOURCES); races = {r[1] for r in CURRENT_ROWS}
+    ids = set(resources); partner_races = set()
+    for recipe in recipes:
+        kind, main, sub = recipe['type'], recipe['main'], recipe['sub']
+        ids.add(recipe['result'])
+        if main in (resources if kind == 2 else races):
+            (partner_races if kind == 0 else ids).add(sub)
+        if sub in (races if kind == 0 else resources):
+            (ids if kind == 2 else partner_races).add(main)
+    return ids, partner_races
+
+
+def parse_related_monsters(rows, profile, recipes):
+    numeric_rows(rows, 4, 1001)
+    require(len(rows) <= 1000, '1001st related monster is overflow')
+    checked_values(rows, [profile['columns']['s_monster'][role] for role in ROLES[2]])
+    resources = [r[0] for r in rows]
+    require(resources == sorted(set(resources)), 'Unique ordered related resources')
+    require([r for r in rows if r[0] in CURRENT_RESOURCES] == CURRENT_ROWS, 'Current four configuration drift')
+    ids, races = related_keys(recipes)
+    require(ids <= set(resources) and races <= {r[1] for r in rows}, 'Missing related resource or race')
+    require(all(r[0] in ids or r[1] in races for r in rows), 'Only related numeric monsters')
+    return [dict(zip(ROLES[2], row)) for row in rows]
+
+
+def frozen_partner_profile(args):
+    # Only this previously root-reviewed archive can cross source generations.
+    # An arbitrary external report, even self-consistent, is never a trust root.
+    require(args.schema_report_sha256 == SCHEMA_SHA, 'Pinned schema02 digest')
+    schema_report, _ = safe.read_json(args.schema_report, 1024*1024, SCHEMA_SHA)
+    proof, _ = safe.read_json(ROOT/ROOT_PROOF, 1024*1024, ROOT_PROOF_SHA)
+    require(proof['reports'][SCHEMA_ARCHIVE] == SCHEMA_SHA, 'Rootproof schema binding')
+    reports = [schema_report]
+    for path, digest in proof['reports'].items():
+        archived, _ = safe.read_json(ROOT/path, 1024*1024, digest)
+        if path != SCHEMA_ARCHIVE: reports.append(archived)
+        else: require(exact(archived, schema_report), 'Archived schema report equality')
+    require(len(reports) == 2, 'Exactly schema and candidate archives')
+    candidate_report = reports[1]
+    require(candidate_report['schema_report_sha256'] == SCHEMA_SHA, 'Candidate schema binding')
+    metadata = schema_report['step_observations']
+    profile = profile_from_rows(metadata['tables']['rows'], metadata['columns']['rows'])
+    sources = schema_report['source_sha256_start']
+    require(len(sources) == proof['source_files'], 'Frozen source inventory')
+    for path, digest in sources.items():
+        body = subprocess.run(['git', 'show', proof['source_commit']+':'+path], cwd=ROOT,
+            check=True, capture_output=True, timeout=10).stdout
+        require(sha(body) == digest, 'Frozen Git source bytes')
+    for report, mode, plan in zip(reports, ('schema-only', 'candidates'), (SCHEMA_PLAN, candidate_plan(profile))):
+        wanted = dict(tool='T650', mode=mode, status='configuration_observed', read_only=True,
+            actual_sql=True, synthetic_events=False, inspection_complete=True, observation_provisional=False,
+            source_hashes_stable=True, root_action_required=False, console_logged_out=True,
+            maximum_console_sessions=1, console_sessions_started=1, retries=0,
+            maximum_queries=len(plan), queries_dispatched=len(plan), console_completed_steps=len(plan),
+            source_commit=proof['source_commit'], offline_epoch=EPOCH,
+            offline_file_sha256=args.offline_state_sha256)
+        require(all(exact(report.get(k), v) for k, v in wanted.items()), 'Frozen actual observation binding')
+        require(report['source_sha256_start'] == sources == report['source_sha256_end']
+            and report['source_digest'] == prior.source_digest(sources), 'Frozen source digest')
+        require(report['queries'] == [q for _, q in plan]
+            and report['query_sha256'] == [sha(q.encode()) for _, q in plan], 'Frozen exact SQL')
+        steps = report['step_observations']
+        require(set(steps) == {s for s, _ in plan}, 'Frozen exact steps')
+        for step in steps.values():
+            require(step['result_frame'] == 'complete' and step['row_count'] == len(step['rows']), 'Frozen complete frames')
+        require(steps['tables']['rows'] == metadata['tables']['rows'] == steps['tables_after']['rows']
+            and steps['columns']['rows'] == metadata['columns']['rows']
+            and exact(report['configuration'], profile), 'Frozen raw metadata')
+    steps = candidate_report['step_observations']
+    candidates = parse_candidates(steps['candidates']['rows'], profile)
+    recipes = parse_recipes(steps['recipes']['rows'], profile, candidates)
+    require(candidates == candidate_report['candidates'] == proof['candidates']
+        and recipes == candidate_report['recipes'] == proof['recipes'], 'Frozen raw candidates and recipes')
+    require([r for r in steps['candidates']['rows'] if r[0] in CURRENT_RESOURCES] == CURRENT_ROWS,
+            'Four current configurations from rootproof')
+    return profile
+
+
 def source_fingerprints():
     return {p: sha(prior.no_symlink(ROOT/p).read_bytes()) for p in SOURCE_NAMES}
 
@@ -222,6 +375,8 @@ def read_inputs(args):
     require(type(terminal.get('bridge_ms')) in (int, float)
         and 0 <= terminal['bridge_ms'] < float('inf'), 'Finite observation time')
     profile = None
+    if args.mode == 'partners':
+        profile = frozen_partner_profile(args)
     if args.mode == 'candidates':
         report, _ = safe.read_json(args.schema_report, 1024*1024, args.schema_report_sha256)
         required = dict(tool='T650', mode='schema-only', status='configuration_observed', read_only=True,
@@ -250,7 +405,7 @@ def read_inputs(args):
         mode=args.mode, schema_report_sha256=args.schema_report_sha256,
         account_ref='configured test account (not emitted)')
     require(all(exact(lease.get(k), v) for k, v in wanted.items()) and type(lease.get('purpose')) is str
-        and 'T650' in lease['purpose'] and type(lease.get('expected_end')) is str
+        and ('T655' if args.mode == 'partners' else 'T650') in lease['purpose'] and type(lease.get('expected_end')) is str
         and bool(lease['expected_end']), 'Root exclusive lease binding')
     return dict(mode=args.mode, profile=profile, offline_retry=1)
 
@@ -273,7 +428,8 @@ def inspect_configuration(result, args, sources, expected, plan, checkpoint=lamb
     def observe(index, step, frame, rows):
         nonlocal profile, candidates
         width, maximum = {'tables': (19, 3), 'tables_after': (19, 3), 'columns': (22, 11),
-                          'candidates': (4, 8), 'recipes': (6, 1001)}[step]
+                          'candidates': (4, 8), 'recipes': (6, 1001), 'mode_counts': (2, 4),
+                          'partner_recipes': (6, 1001), 'related_monsters': (4, 1001)}[step]
         bounded = True
         try: numeric_rows(rows, width, maximum, nullable=True)
         except ValueError: bounded = False
@@ -290,6 +446,11 @@ def inspect_configuration(result, args, sources, expected, plan, checkpoint=lamb
         elif step == 'candidates':
             candidates = parse_candidates(rows, profile); result['candidates'] = candidates
         elif step == 'recipes': result['recipes'] = parse_recipes(rows, profile, candidates)
+        elif step == 'mode_counts': result['mode_counts'] = parse_mode_counts(rows)
+        elif step == 'partner_recipes':
+            result['recipes'] = parse_partner_recipes(rows, profile, result['mode_counts'])
+        elif step == 'related_monsters':
+            result['related_monsters'] = parse_related_monsters(rows, profile, result['recipes'])
         elif step == 'tables_after':
             require(exact(rows, data['tables']), 'Table metadata changed')
         data[step] = rows; checkpoint()
@@ -307,7 +468,7 @@ def inspect_configuration(result, args, sources, expected, plan, checkpoint=lamb
 
 def argument_parser():
     p = prior.SafeParser(description=__doc__, allow_abbrev=False)
-    p.add_argument('--mode', choices=('schema-only', 'candidates'))
+    p.add_argument('--mode', choices=('schema-only', 'candidates', 'partners'))
     for n in ('print-source-digest', 'preflight-only', 'execute-fixed-queries', 'read-only',
               'exclusive-root-lease', 'gateway-stopped'): p.add_argument('--'+n, action='store_true')
     for n in ('source-commit', 'source-digest', 'offline-state-sha256', 'root-lease-sha256', 'schema-report-sha256'):
@@ -330,23 +491,25 @@ def main(argv=None):
         require(args.preflight_only != args.execute_fixed_queries, 'Choose preflight or execution')
         optional = {'print_source_digest', 'preflight_only', 'execute_fixed_queries', 'schema_report', 'schema_report_sha256'}
         require(all(v for k, v in vars(args).items() if k not in optional), 'Explicit root inputs/attestations')
-        require(bool(args.schema_report) == bool(args.schema_report_sha256) == (args.mode == 'candidates'), 'Exact mode inputs')
+        require(bool(args.schema_report) == bool(args.schema_report_sha256) == (args.mode in ('candidates', 'partners')), 'Exact mode inputs')
         require(all(re.fullmatch('[0-9a-f]{64}', v) for k, v in vars(args).items()
             if v and (k.endswith('sha256') or k == 'source_digest')), 'SHA format')
         output = prior.validate_output(args.output)
-        require(output.relative_to((ROOT/'var').resolve()).parts[0].startswith('t650-'), 'New var/t650-* output')
+        prefix = 't655-' if args.mode == 'partners' else 't650-'
+        require(output.relative_to((ROOT/'var').resolve()).parts[0].startswith(prefix), 'New task output')
         prior.no_symlink(args.setup_doc)  # Path only; never contents in preflight.
         sources = source_fingerprints()
         require(prior.source_digest(sources) == args.source_digest, 'Source digest')
         verify_source_commit(args.source_commit, sources); expected = read_inputs(args)
-        plan = SCHEMA_PLAN if args.mode == 'schema-only' else candidate_plan(expected['profile'])
+        plan = (SCHEMA_PLAN if args.mode == 'schema-only' else
+            partner_plan(expected['profile']) if args.mode == 'partners' else candidate_plan(expected['profile']))
         if args.preflight_only:
             print(json.dumps(dict(status='preflight_passed', network_access=False, credentials_loaded=False,
                                  registry_access=False, output_created=False, maximum_queries=len(plan))))
             return 0
     except Exception:
         print(json.dumps(dict(status='refused', error='preflight_failed'))); return 1
-    result = dict(tool='T650', mode=args.mode, status='running', read_only=True, actual_sql=True,
+    result = dict(tool='T655' if args.mode == 'partners' else 'T650', mode=args.mode, status='running', read_only=True, actual_sql=True,
         synthetic_events=False, source_commit=args.source_commit, source_digest=args.source_digest,
         source_sha256_start=sources, offline_file_sha256=args.offline_state_sha256,
         root_lease_sha256=args.root_lease_sha256, schema_report_sha256=args.schema_report_sha256,
@@ -354,8 +517,10 @@ def main(argv=None):
         queries_dispatched=0, queries=[q for _, q in plan], query_sha256=[sha(q.encode()) for _, q in plan],
         dispatch_may_have_executed=False, console_sessions_started=0, console_completed_steps=0,
         console_logged_out=True, inspection_complete=False, observation_provisional=True,
-        source_hashes_stable=False, root_action_required=False, limits=LIMITS,
+        source_hashes_stable=False, root_action_required=False, limits=PARTNER_LIMITS if args.mode == 'partners' else LIMITS,
         observed_start_utc=datetime.now(timezone.utc).isoformat())
+    if args.mode == 'partners':
+        result.update(root_proof_sha256=ROOT_PROOF_SHA, schema_source_commit='c8b2dbcc57db59fb487a77681095abbcf13ae2a4')
     writer = shared.ReportWriter(output)
     try:
         writer.write(result)
