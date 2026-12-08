@@ -38,6 +38,7 @@ from stat_item_session import StatItemSession,capabilities as consumable_capabil
 from pet_stat_session import PetStatItemSession,capabilities as pet_consumable_capabilities
 from pet_stat_consumables import PetStatItemUse
 from chat_session import ChatSession
+from hero_revival_session import HeroRevivalSession
 from npc import npc_request,system_message
 from dialogs import DialogSession
 from npc_policy import POLICY,capabilities
@@ -69,7 +70,7 @@ from storage_pet_session import StoragePetSession
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(ChatSession,PetStatItemSession,StatItemSession,PetSynthesisExecutionSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,MonsterStunSession,Bridge):
+class StandaloneBridge(HeroRevivalSession,ChatSession,PetStatItemSession,StatItemSession,PetSynthesisExecutionSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,MonsterStunSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -92,6 +93,13 @@ class StandaloneBridge(ChatSession,PetStatItemSession,StatItemSession,PetSynthes
   if self.epoch>0:self.advance_starter_reward_epoch()
   self._starter_reward_last_summary=copy.deepcopy(self.starter_reward_summary())
   self.init_chat_session()
+  self.init_hero_revival()
+ def _hero_revival_other_idle(self):
+  # Death ends local movement/combat, but never bypasses pending asset owners.
+  self.check_skill_idle();super().check_shop_idle();self.check_pet_summon_idle();self.check_pet_revive_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle();self.check_storage_idle()
+  if (self.inventory_intent is not None or self.world['pickup_pending']
+      or self.dialog_session.pending is not None or self.dialog_session.uncertain):
+   raise ValueError('请先等待物品或NPC操作结果同步')
  def _starter_reward_close_menu(self):
   super()._starter_reward_close_menu();self.publish_dialog()
  def _starter_reward_publish(self):
@@ -111,7 +119,7 @@ class StandaloneBridge(ChatSession,PetStatItemSession,StatItemSession,PetSynthes
    self.emit('starter_snapshot_unavailable',reason=self.starter_snapshot_error,opcode=body[0])
  def check_shop_idle(self):
   # Historical shop gate is shared by all mutually exclusive asset/actions.
-  super().check_shop_idle();self.check_pet_summon_idle();self.check_pet_revive_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle();self.check_storage_idle()
+  super().check_shop_idle();self.check_pet_summon_idle();self.check_pet_revive_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle();self.check_storage_idle();self.check_hero_revival_idle()
  def _storage_policy(self,resource,mapid):
   # T461 observed deployment + T459 original native type3 menu. Runtime still
   # requires the actual current kind5 object and the server's acceptance.
@@ -253,6 +261,7 @@ class StandaloneBridge(ChatSession,PetStatItemSession,StatItemSession,PetSynthes
   return parsed
  def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
  def set_phase(self,phase,**data):
+  self.hero_revival_phase(phase)
   if phase!='online':self.invalidate_map_collision();self.invalidate_starter_reward('disconnected')
   if phase!='online':self.invalidate_starter_snapshot_context()
   if phase!='online':self.invalidate_pet_summon();self.invalidate_pet_revive_payment();self.invalidate_pet_synthesis_execution();self.invalidate_quest_context();self.invalidate_storage_phase()
@@ -275,9 +284,10 @@ class StandaloneBridge(ChatSession,PetStatItemSession,StatItemSession,PetSynthes
     self.world['skills_snapshot_complete']=False
   self.emit('phase',phase=phase,retry=self.retry,**data)
   self._starter_reward_publish()
+  self.publish_hero_revival()
  def state(self):
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
-   'epoch':self.epoch,'retry':self.retry,'chat':self.chat_snapshot(),'world':self.world,'characters':self.characters,
+   'epoch':self.epoch,'retry':self.retry,'chat':self.chat_snapshot(),'hero_revival':self.hero_revival_snapshot(),'world':self.world,'characters':self.characters,
    'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'fireball_capability':self.fireball_capability_view(),'monster_stun_capability':self.monster_stun_capability_view(),
    'storage_session':self.storage_session_view(),'storage_capabilities':self.storage_capabilities_view(),
    'storage_operation':self.storage_operation_view(),'storage_operations':self.storage_operations_view(),
@@ -401,6 +411,7 @@ class StandaloneBridge(ChatSession,PetStatItemSession,StatItemSession,PetSynthes
    with (RUNTIME/'transition-packets.ndjson').open('a')as f:
     f.write(json.dumps({'epoch':self.epoch,'received_ms':t,'data':b.hex()})+'\n')
   if b[0] in (0xb0,0xb1):
+   self.hero_revival_transition(b[0])
    self.begin_transition(t)
    if b[0]==0xb1:self.transition['new_zone_connection']=True
    return
@@ -484,6 +495,7 @@ class StandaloneBridge(ChatSession,PetStatItemSession,StatItemSession,PetSynthes
    self.restore_inventory_history();self.init_ordinary_pickup()
    self.reset_skill_entry();self.reset_skill_effect_entry();self.reset_shop_entry();self.reset_shop_purchase_entry();self.reset_storage_entry()
    p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0,'position_valid':True}}
+   self.hero_revival_entry()
    self.motion_proof=True;self.motion_seen_targets={tuple(p['cell'])};self.motion_refresh=None;self.motion_attack_tainted=False
    self.reset_owner_pet_entry();self.reset_pet_summon_entry();self.reset_quest_entry();self.reset_pet_revive_entry();self.reset_pet_synthesis_entry()
    self.emit('entry',map=self.world['map'],cell=p['cell'],budget=p['budget'],entity_id=p['entity_id'],server_tick=self.world['clock']['server_tick'])
@@ -543,6 +555,7 @@ class StandaloneBridge(ChatSession,PetStatItemSession,StatItemSession,PetSynthes
    if identity==(3<<13|self.world['player']['entity_id']):
     self.world['player']['status']=b[3]
     if b[3]==1:self.world['player']['hp']=0
+    self.observe_hero_death(b)
    if e:
     if e['kind']==5:self.invalidate_pet_revive_npc(e['key']);self.invalidate_pet_synthesis_npc(e['key'])
     e.update(status=b[3],cell=list(b[4:6]),target=list(b[4:6]),received_ms=t)
@@ -729,6 +742,7 @@ class StandaloneBridge(ChatSession,PetStatItemSession,StatItemSession,PetSynthes
    self.observe_starter_reward_packet(b)
    if self.starter_snapshot_error is None:self.compare_starter_reward_entry()
    self._starter_reward_publish()
+   self.publish_hero_revival()
   if self.world and not self.loaded and self.pet_snapshot.complete and self.world['skills_snapshot_complete'] and REQUIRED.issubset(self.seen):
    if not self._entry_pet_motion_ready():return
    map_file=WEB/('world.json'if self.world['map']=='057'else f'maps/{self.world["map"]}/world.json')
@@ -742,6 +756,7 @@ class StandaloneBridge(ChatSession,PetStatItemSession,StatItemSession,PetSynthes
    await client.send_guarded(b'\x69',current)
    if not current():raise ProtocolError('Entry acknowledgment context changed')
    self.loaded=True;self.ready=True;self.phase='online'
+   self.hero_revival_ready()
    if self.transition:
     self.transition.update(to_map=self.world['map'],cell=self.world['player']['cell'],epoch=self.epoch,completed_ms=now())
     self.transitions.append(dict(self.transition));self.transitions=self.transitions[-20:]
@@ -1062,6 +1077,7 @@ class StandaloneBridge(ChatSession,PetStatItemSession,StatItemSession,PetSynthes
      if uncertain:self.publish_dialog(uncertain);self.reconcile_inventory()
    self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
+  if path=='/api/player/revive':return await self.revive_hero(obj)
   if path=='/api/chat/whisper':return await self.whisper_chat(obj)
   if path=='/api/npc/starter-reward':return await self.starter_reward_action(obj)
   if path=='/api/characters/select':return await self.select_character(obj)
