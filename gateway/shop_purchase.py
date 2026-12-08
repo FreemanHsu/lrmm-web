@@ -286,6 +286,9 @@ class OrdinaryPurchase(_PurchaseEvidence):
             # The newly added record and all stack rules remain exact.
             if self._profile['max_count'] == 1 and key in self._before:
                 fields = _STABLE
+                if (record['item'] == self._profile['item']
+                        and pocket[key]['duration'] > self._before[key]['duration']):
+                    return False
             if any(pocket[key][field] != record[field] for field in fields):
                 return False
         return True

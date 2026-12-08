@@ -68,6 +68,17 @@ class NonstackPurchase(unittest.TestCase):
                         self.assertEqual(use.observe_inventory(changed, int(slot), 12), 'conflict')
                         self.assertEqual(use.observe_gold(900, 13), 'conflict')
 
+    def test_old_same_id_duration_increase_conflicts_before_and_after_partial_receipt(self):
+        for stage in ('before', 'after', 'partial'):
+            with self.subTest(stage=stage):
+                use = intent()
+                if stage == 'partial':
+                    use.observe_inventory(purchased(), 1, 11)
+                changed = pocket() if stage == 'before' else purchased()
+                changed['2']['duration'] += 1
+                self.assertEqual(use.observe_inventory(changed, 2, 12), 'conflict')
+                self.assertEqual(use.observe_gold(900, 13), 'conflict')
+
     def test_new_record_must_be_exact_and_preserve_all_old_slots(self):
         variants = []
         for field in ('item', 'count', 'option', 'option_level', 'duration', 'synergy', 'synergy_level'):
