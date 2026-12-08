@@ -24,13 +24,16 @@ ORDINALS = {1: (1, 2, 3, 4, 5, 6), 2: (1, 3, 4, 29)}
 ROLES = {1: ('type', 'main', 'main_mixnum', 'sub', 'sub_mixnum', 'result'),
          2: ('resource', 'race', 'baselevel', 'forbid')}
 BITS = {1: 8, 2: 16, 3: 24, 4: 32, 5: 64}
+TEXT_TYPES = {6: 'char', 7: 'varchar', 8: 'tinytext', 9: 'text', 10: 'mediumtext', 11: 'longtext'}
+DECIMAL_MAX = 4294967295
 SOURCE_NAMES = tuple(sorted(set(accepted.SOURCE_NAMES) | {
     'tools/check_synthesis_configuration.py', 'tests/unit/test_synthesis_configuration.py',
     'docs/tasks/T650-synthesis-config.md', 'docs/tasks/T646-pet-synthesis-contract.md',
     'docs/evidence/t646-pet-synthesis-contract.json', 'tools/research_pet_synthesis.py'}))
 LIMITS = [
     'Configuration only: seven fixed resources and their directional type2/resource, type1/race-resource, type0/race-race recipes.',
-    'Selected ordinals only; exact identifier and numeric metadata required; no names, complete rows, accounts or character SQL.',
+    'Selected ordinals only; exact identifiers and known integer/text metadata required; no names, complete rows, accounts or character SQL.',
+    'Each data value must be 1..10 ASCII decimal digits within u32; NULL/invalid lexical values never become zero.',
     '1001st recipe is an overflow sentinel, never a truncated successful 1000-row result; transport byte limits can refuse earlier.',
     'Thresholds are mixnum, not level; forbid bits remain raw; directions and duplicate recipe rows are retained.',
     'No runtime loading, recipe precedence within a type, sex/core drop, availability, probability, gameplay or save verification.',
@@ -53,7 +56,8 @@ TABLE_QUERY = ('SELECT '+TAG+",(BINARY TABLE_TYPE='BASE TABLE'),OCTET_LENGTH(TAB
     + " FROM information_schema.TABLES WHERE BINARY TABLE_NAME IN ('s_mix','s_monster')"
     + ' ORDER BY BINARY TABLE_NAME,BINARY TABLE_SCHEMA LIMIT 3;')
 COLUMN_QUERY = ('SELECT '+TAG+",ORDINAL_POSITION,CASE DATA_TYPE WHEN 'tinyint' THEN 1"
-    + " WHEN 'smallint' THEN 2 WHEN 'mediumint' THEN 3 WHEN 'int' THEN 4 WHEN 'bigint' THEN 5 ELSE 0 END,"
+    + " WHEN 'smallint' THEN 2 WHEN 'mediumint' THEN 3 WHEN 'int' THEN 4 WHEN 'bigint' THEN 5"
+    + ''.join(f" WHEN '{name}' THEN {tag}" for tag, name in TEXT_TYPES.items()) + " ELSE 0 END,"
     + "(COLUMN_TYPE LIKE '%unsigned%'),(IS_NULLABLE='YES'),OCTET_LENGTH(COLUMN_NAME),"
     + ','.join(encoded_identifier('COLUMN_NAME'))
     + " FROM information_schema.COLUMNS WHERE (BINARY TABLE_NAME='s_mix' AND ORDINAL_POSITION BETWEEN 1 AND 6)"
@@ -82,10 +86,10 @@ def identifier(length, cells):
     return name
 
 
-def numeric_rows(rows, width, maximum):
+def numeric_rows(rows, width, maximum, *, nullable=False):
     require(type(rows) is list and len(rows) <= maximum, 'Row bound')
-    require(all(type(row) is list and len(row) == width and all(type(v) is int
-        and -2**63 <= v < 2**64 for v in row) for row in rows), 'Complete numeric rows')
+    require(all(type(row) is list and len(row) == width and all((nullable and v is None) or
+        (type(v) is int and -2**63 <= v < 2**64) for v in row) for row in rows), 'Complete numeric rows')
 
 
 def parse_tables(rows):
@@ -106,9 +110,10 @@ def parse_columns(rows):
     for tag, ordinal, dtype, unsigned, nullable, length, *cells in rows:
         require(tag in ORDINALS and ordinal in ORDINALS[tag] and (tag, ordinal) not in found,
                 'Unique known ordinal')
-        require(dtype in BITS and unsigned in (0, 1) and nullable == 0, 'Nonnullable integer schema')
+        require(dtype in (BITS.keys() | TEXT_TYPES.keys()) and unsigned in (0, 1)
+            and nullable in (0, 1) and (dtype in BITS or unsigned == 0), 'Known integer/text schema')
         found[tag, ordinal] = dict(name=identifier(length, cells), ordinal=ordinal,
-                                  data_type=dtype, unsigned=unsigned)
+                                  data_type=dtype, unsigned=unsigned, nullable=nullable)
     require(set(found) == {(t, o) for t in ORDINALS for o in ORDINALS[t]}, 'Complete selected schema')
     out = {}
     for tag in TABLES:
@@ -127,13 +132,34 @@ def quote(name):
     return '`'+name+'`'
 
 
+def decimal_projection(meta):
+    """No trim, sign, exponent, whitespace or loose CAST conversion is allowed.
+
+    Length and ASCII non-digit exclusion fully constrain the lexeme before CAST.
+    The ten-digit comparison is binary text, never MySQL numeric coercion.
+    Leading zeroes are decimal digits; the whole lexeme is still limited to ten.
+    """
+    field = quote(meta['name'])
+    require(meta['data_type'] in (BITS.keys() | TEXT_TYPES.keys()), 'Known projection type')
+    raw = 'CAST('+field+' AS CHAR)' if meta['data_type'] in BITS else field
+    length = 'OCTET_LENGTH('+raw+')'
+    return ('CASE WHEN '+length+' BETWEEN 1 AND 10 AND BINARY '+raw
+        + " NOT REGEXP '[^0-9]' AND ("+length+"<10 OR BINARY "+raw
+        + "<=BINARY '4294967295') THEN CAST("+raw+' AS UNSIGNED) ELSE NULL END')
+
+
 def candidate_plan(profile):
     schema = quote(profile['schema'])
-    mix = profile['columns']['s_mix']; monster = profile['columns']['s_monster']
-    m = {k: quote(v['name']) for k, v in mix.items()}
-    s = {k: quote(v['name']) for k, v in monster.items()}
+    # Fixed aliases ensure WHERE/ORDER/subqueries compare only checked numbers,
+    # including for nullable text schemas. No bare source-column predicates.
+    def projected(table, roles, alias):
+        columns = profile['columns'][table]
+        return ('(SELECT '+','.join(decimal_projection(columns[k])+' AS '+quote(k) for k in roles)
+                +' FROM '+schema+'.'+quote(table)+') AS '+alias)
+    mix_table = projected('s_mix', ROLES[1], 'mix_numbers')
+    monster_table = projected('s_monster', ROLES[2], 'monster_numbers')
+    m = {k: quote(k) for k in ROLES[1]}; s = {k: quote(k) for k in ROLES[2]}
     resource_sql = ','.join(map(str, RESOURCES))
-    monster_table = schema+'.`s_monster`'; mix_table = schema+'.`s_mix`'
     races = ('SELECT '+s['race']+' FROM '+monster_table+' WHERE '+s['resource']
              +' IN ('+resource_sql+')')
     predicate = ('('+m['type']+'=2 AND '+m['main']+' IN ('+resource_sql+') AND '+m['sub']+' IN ('+resource_sql+'))'
@@ -150,8 +176,11 @@ def candidate_plan(profile):
 def checked_values(rows, columns):
     for row in rows:
         for value, meta in zip(row, columns):
-            bits = BITS[meta['data_type']]
-            integer(value, 0, 2**(bits if meta['unsigned'] else bits-1)-1)
+            maximum = DECIMAL_MAX
+            if meta['data_type'] in BITS:
+                bits = BITS[meta['data_type']]
+                maximum = min(maximum, 2**(bits if meta['unsigned'] else bits-1)-1)
+            integer(value, 0, maximum)
 
 
 def parse_candidates(rows, profile):
@@ -246,7 +275,7 @@ def inspect_configuration(result, args, sources, expected, plan, checkpoint=lamb
         width, maximum = {'tables': (19, 3), 'tables_after': (19, 3), 'columns': (22, 11),
                           'candidates': (4, 8), 'recipes': (6, 1001)}[step]
         bounded = True
-        try: numeric_rows(rows, width, maximum)
+        try: numeric_rows(rows, width, maximum, nullable=True)
         except ValueError: bounded = False
         result.setdefault('step_observations', {})[step] = dict(result_frame=frame,
             row_count=len(rows) if type(rows) is list else None, rows=rows if bounded else None)

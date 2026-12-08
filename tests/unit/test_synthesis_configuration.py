@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import sys
 import subprocess
+import sqlite3
+import re
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -33,6 +35,17 @@ def data_fixture():
                [2, 197, 3, 208, 4, 403], [2, 208, 0, 197, 0, 404]]
     return dict(tables=tables, columns=columns, tables_after=copy.deepcopy(tables),
                 candidates=candidates, recipes=recipes)
+
+
+def observed_metadata_shape(dtype=0):
+    # Names/ordinals/nullable reflect root metadata01. dtype0 remains UNKNOWN:
+    # selecting a TEXT_TYPES code below is synthetic until root's next metadata.
+    data = data_fixture()
+    names = {1: ('mode','mainnum','maingrade','subnum','subgrade','result'),
+             2: ('type','race','start_base_level','mix_restrict')}
+    data['columns'] = [[tag, ordinal, dtype, 0, 1, *encoded(name)]
+        for tag in m.ORDINALS for ordinal,name in zip(m.ORDINALS[tag],names[tag])]
+    return data
 
 
 def fixture(mode='schema-only'):
@@ -128,11 +141,68 @@ class Tests(unittest.TestCase):
             lambda d:d['tables'][0].__setitem__(1,0), lambda d:d['tables'][1].__setitem__(0,1),
             lambda d:d['tables'].__setitem__(1,[2,1,*encoded('Other')]),
             lambda d:d['columns'].pop(),lambda d:d['columns'].append(d['columns'][0]),
-            lambda d:d['columns'][0].__setitem__(2,0),lambda d:d['columns'][0].__setitem__(4,1),
+            lambda d:d['columns'][0].__setitem__(2,0),lambda d:d['columns'][0].__setitem__(4,2),
             lambda d:d['columns'][0].__setitem__(1,9),lambda d:d['columns'][0].__setitem__(3,True)]
         for change in mutations:
             d=copy.deepcopy(data);change(d)
             with self.assertRaises(ValueError):m.profile_from_rows(d['tables'],d['columns'])
+
+    def test_observed_nullable_metadata_shape_does_not_guess_unknown_type(self):
+        actual_shape=observed_metadata_shape()
+        with self.assertRaises(ValueError):m.profile_from_rows(actual_shape['tables'],actual_shape['columns'])
+        for dtype,name in m.TEXT_TYPES.items():
+            data=observed_metadata_shape(dtype)
+            profile=m.profile_from_rows(data['tables'],data['columns'])
+            self.assertEqual(profile['columns']['s_mix']['type']['name'],'mode')
+            self.assertEqual(profile['columns']['s_monster']['forbid']['name'],'mix_restrict')
+            self.assertTrue(all(c['nullable']==1 and c['data_type']==dtype
+                for table in profile['columns'].values() for c in table.values()))
+            self.assertIn("WHEN '"+name+"' THEN "+str(dtype),m.COLUMN_QUERY)
+            self.assertEqual(len(m.parse_candidates(data['candidates'],profile)),7)
+            for step,col in (('candidates',1),('recipes',2)):
+                rows=copy.deepcopy(data[step]);rows[0][col]=None
+                with self.assertRaises(ValueError):
+                    if step=='candidates':m.parse_candidates(rows,profile)
+                    else:m.parse_recipes(rows,profile,m.parse_candidates(data['candidates'],profile))
+
+    def test_text_decimal_projection_and_predicates_use_strict_checked_values(self):
+        data=observed_metadata_shape(7);profile=m.profile_from_rows(data['tables'],data['columns'])
+        plan=dict(m.candidate_plan(profile))
+        # Execute the generated SELECTs against an in-memory syntax adapter.
+        # Only MySQL BINARY collation keywords are removed (SQLite default text
+        # comparison is binary); regexp/octet_length are explicit pure functions.
+        # This is semantic synthetic coverage, not a MySQL compatibility claim.
+        db=sqlite3.connect(':memory:')
+        self.addCleanup(db.close)
+        db.create_function('regexp',2,lambda pattern,value: None if value is None else
+            int(re.search(pattern,str(value)) is not None))
+        db.create_function('octet_length',1,lambda value: None if value is None else len(str(value).encode('utf-8')))
+        def sql(query):return re.sub(r'\bBINARY\s+','',query).replace('`S_Data`.','')
+        db.execute('CREATE TABLE s_monster(type TEXT,race TEXT,start_base_level TEXT,mix_restrict TEXT)')
+        db.executemany('INSERT INTO s_monster VALUES (?,?,?,?)',[[str(x) for x in row] for row in data['candidates']])
+        db.execute('CREATE TABLE s_mix(mode TEXT,mainnum TEXT,maingrade TEXT,subnum TEXT,subgrade TEXT,result TEXT)')
+        db.executemany('INSERT INTO s_mix VALUES (?,?,?,?,?,?)',[[str(x) for x in row] for row in data['recipes']])
+        self.assertEqual([list(r) for r in db.execute(sql(plan['candidates']))],data['candidates'])
+        self.assertEqual([list(r) for r in db.execute(sql(plan['recipes']))],data['recipes'])
+        expression=sql(m.decimal_projection(dict(name='value',data_type=7)))
+        for value,wanted in [('0',0),('197',197),('0000000197',197),('4294967295',4294967295),
+            ('4294967296',None),('9999999999',None),('00000000197',None),('',None),(None,None),
+            ('197junk',None),(' 197',None),('197 ',None),('+197',None),('-1',None),('1e2',None),
+            ('1.0',None),('197\n',None),('１２３',None),('1\x00',None)]:
+            with self.subTest(value=value):
+                self.assertEqual(db.execute('SELECT '+expression+' FROM (SELECT ? AS value)',[value]).fetchone()[0],wanted)
+        # Malformed identifying fields cannot match by loose MySQL conversion;
+        # invalid non-identifying values in an otherwise relevant row yield NULL
+        # and are rejected by the host, rather than silently becoming zero.
+        db.execute("INSERT INTO s_monster VALUES ('197junk','1','1','0')")
+        self.assertEqual(len(list(db.execute(sql(plan['candidates'])))),7)
+        db.execute("INSERT INTO s_mix VALUES ('2junk','197','0','208','0','401')")
+        db.execute("INSERT INTO s_mix VALUES ('2','197junk','0','208','0','401')")
+        self.assertEqual(len(list(db.execute(sql(plan['recipes'])))),4)
+        db.execute("INSERT INTO s_mix VALUES ('2','197','bad','208','0','401')")
+        rows=[list(r) for r in db.execute(sql(plan['recipes']))]
+        self.assertEqual(len(rows),5);self.assertTrue(any(row[2] is None for row in rows))
+        with self.assertRaises(ValueError):m.parse_recipes(rows,profile,m.parse_candidates(data['candidates'],profile))
 
     def test_both_modes_single_console_exact_dispatch_and_normal_exit(self):
         for mode,n in (('schema-only',3),('candidates',5)):
