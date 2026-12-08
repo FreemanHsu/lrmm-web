@@ -15,5 +15,12 @@
     "javascript": "not reached because unittest exit1",
     "log": "var/t675-default-02.log",
     "log_sha256": "f151beecec77a532d81b6ee456a4651e9fab2b2e39dea31d33c3cffb8428ef2f"
+  },
+  "attempt03": {
+    "status": "passed",
+    "source_commit": "92608887652013111b0afd182716796ab4fe5bc7",
+    "evidence": "docs/evidence/t675-regression-03.json",
+    "python_tests": 5505,
+    "exit_code": 0
   }
 }

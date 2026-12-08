@@ -13,3 +13,5 @@
 不C3/8C/A0/NPC/SQL，不改变规则或生产。root journal只读，归档执行后实际非认证suffix（包含战斗、成长、70/87等），不复制旧prefix；75/76当前生产不捕获raw，只保存真实wire_update SSE，不伪造原字节。失败/partial保留原状态、请求、事件、截图与原包。原66不含主人XP，不声称主人累计经验或SQL保存已由此验过；直接合成confirmed/真实随机失败仍待后续独立实际操作。
 
 离线专项禁止socket，使用已有实际原包与明确synthetic反例/传输mock，不启动Chrome或生成配置/地图缓存。专项 `PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests/unit -p test_synthesis_partner_cycle_live_driver.py -q` 共17项通过；覆盖固定原包/完整基线、slot6及派代、首核心即停、未知不重发/预算、67+本人87+receipt缺证、严格未派发/8候选遮挡、当前66与六67、无掉落恢复、旧收据隔离、归属变化禁止关闭、raw前缀/归档失败、lease/source/上限和离线help/digest。恢复/指针流程mock明确为synthetic，不冒充新实服。未跑默认全回归，复用已可靠T660/T666证据。无独有var实服产物。主agent在里程碑验收集成后核停用、完整补丁等价或实际集成记录、干净且无独有未保存证据，先归档再清理本临时worktree/分支；活跃、未验收、用户、main和主集成分支保留，不改历史、不推送。
+
+root离线验收：18cbbf0→9260888完整补丁等价，root17专项2.171s、独立17项2.074s、完整默认5505/210.182s及全部JS/缓存通过。仅接受有限工具交付，实际采集未运行；T676后需绑定新完整资产，不可沿用HP0前像。任务已停工、无独有var，bundle验证归档后树/分支/附件清理；未完成玩法由主库继续负责，evidence/t673-root-offline-review.json、generated-pet-preparation-cleanup.json。

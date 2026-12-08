@@ -51,3 +51,5 @@ root验收集成后先归档本目录全部36文件并校验manifest，保存必
 ## root接入
 
 6e8a84b→1aac1a3顺序集成。root重建13NPC输出与子任务16产物逐字节一致，36必要文件含manifest已归档var/milestone-archives/t674/delivery；manifest及9源码SHA核实。root38项NPC原资源检查2.619s通过、零跳过。初次归档核对命令使用旧manifest字段code_sha256而实际为sources，立即停止；按实际字段复核后归档，没有丢失或覆盖原件。共享manifest先完整135项核对，随后T677结果269加入为136。下一T676正常当前057显示/移动/恢复验收，服务权限未改，工作树保留待真实验收。
+
+root有限资源交付已验收：完整默认5505/210.182s/JS/cache通过，36私有产物完整归档及两提交binary等价核实，bundle验证后树/分支/附件已清理。现有地图实际画面与移动/恢复验证仍在T676，不将资源验收升级为实服或服务权限验收；见generated-pet-preparation-cleanup.json。

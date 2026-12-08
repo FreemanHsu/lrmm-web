@@ -34,6 +34,23 @@ class SessionTests(unittest.IsolatedAsyncioTestCase):
  async def asyncTearDown(self):
   for task in self.b.tasks:task.cancel()
   await asyncio.gather(*self.b.tasks,return_exceptions=True);self.web_patch.stop();self.runtime_patch.stop();self.bridge_runtime_patch.stop();self.tmp.cleanup()
+ async def test_opt_in_journal_preserves_owner_and_pet_movement_without_auth_packets(self):
+  # Synthetic non-auth movement bodies; the actual parser remains unchanged.
+  self.b.world=None
+  owner=bytes((0x75,10,11,12,13))+struct.pack('<I',12345)
+  pet=bytes((0x76,3,14,15,16,17))+struct.pack('<I',12346)
+  journal=standalone.RUNTIME/'transition-packets.ndjson'
+  await self.b.on_packet(owner,100)
+  self.assertFalse(journal.exists())
+  self.b.capture_packets=True
+  await self.b.on_packet(owner,101)
+  await self.b.on_packet(pet,102)
+  await self.b.on_packet(b'\x02synthetic-auth-negative',103)
+  self.b.capture_packets=False
+  await self.b.on_packet(owner,104)
+  rows=[json.loads(line) for line in journal.read_text().splitlines()]
+  self.assertEqual(rows,[dict(epoch=1,received_ms=101,data=owner.hex()),dict(epoch=1,received_ms=102,data=pet.hex())])
+
  async def test_unchanged_pet_target_needs_no_ack(self):
   targets=[[14,14],[13,13],[10,10],[11,11]]
   await self.b.send_move(targets)

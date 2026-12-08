@@ -8,9 +8,13 @@ from cleanup_quest2_milestone import ROOT, git, sha
 PAIRS = {'t657': ('dbce200', '643aadc'), 't659': ('74d3a31', '162265a')}
 
 
-def main(execute=False, browser=False, core=False, core_return=False, synthesis_result=False, synthesis_save=False):
+def main(execute=False, browser=False, core=False, core_return=False, synthesis_result=False, synthesis_save=False, generated_preparation=False):
     assert git('branch', '--show-current').strip() == b'codex/1707-complete-client'
-    if synthesis_save:
+    if generated_preparation:
+        assert json.loads((ROOT/'docs/evidence/t673-root-offline-review.json').read_text())['status']=='verified_offline_partner_cycle_driver'
+        assert json.loads((ROOT/'docs/evidence/t674-root-cache-01.json').read_text())['status']=='verified_original_synthesis_npc_art_cache'
+        assert json.loads((ROOT/'docs/evidence/t675-regression-03.json').read_text())['exit_code']==0
+    elif synthesis_save:
         assert json.loads((ROOT/'docs/evidence/t671-root-verification-01.json').read_text())['status']=='verified_selected_synthesis_saved_fields'
     elif synthesis_result:
         assert json.loads((ROOT/'docs/evidence/t670-root-verification-01.json').read_text())['status']=='verified_synthesis_result_display_and_recovery'
@@ -38,6 +42,9 @@ def main(execute=False, browser=False, core=False, core_return=False, synthesis_
     if synthesis_save:
         result['scope']='Bounded actual six SELECTs verify selected saved gold, twelve inventory slots and six pets. Technique SQL, full save and crash durability remain unverified.'
         pairs={'t671':('6e8abf6','4e724d7')}
+    if generated_preparation:
+        result['scope']='Root-reviewed offline partner driver and original NPC18/19 art/cache accepted. Actual next partner acquisition and map visual/movement verification remain tracked in root tasks; active T676 retained.'
+        pairs={'t673':('18cbbf0','9260888'),'t674':('6e8a84b','1aac1a3')}
     for task, (original, integrated) in pairs.items():
         tree = Path('/Users/jun/.codex/worktrees')/task/'lrmm-web'
         branch = git('branch', '--show-current', cwd=tree).decode().strip()
@@ -45,7 +52,16 @@ def main(execute=False, browser=False, core=False, core_return=False, synthesis_
         assert branch.startswith('codex/'+task+'-') and head == git('rev-parse', original).decode().strip()
         assert not git('status', '--porcelain', '--untracked-files=all', cwd=tree)
         ignored = git('ls-files', '--others', '--ignored', '--exclude-standard', cwd=tree).decode().splitlines()
-        assert ignored == (['var/t659-assets/tests.log'] if task == 't659' else [])
+        if task == 't674':
+            manifest = json.loads((tree/'var/t674-assets/delivery-manifest.json').read_text())
+            expected = {'var/t674-assets/'+n for n in manifest['files']} | {'var/t674-assets/delivery-manifest.json'}
+            assert set(ignored)==expected
+            accepted = json.loads((ROOT/'docs/evidence/t674-root-cache-01.json').read_text())
+            assert sha((tree/'var/t674-assets/delivery-manifest.json').read_bytes()) == accepted['archive_manifest_sha256']
+            for name,meta in manifest['files'].items():
+                assert sha((tree/'var/t674-assets'/name).read_bytes())==meta['sha256']
+        else:
+            assert ignored == (['var/t659-assets/tests.log'] if task == 't659' else [])
         assert set(git('rev-list', 'HEAD..'+head).decode().split()) == {head}
         patch = git('diff', '--binary', original+'^', original)
         assert patch == git('diff', '--binary', integrated+'^', integrated)
@@ -55,7 +71,7 @@ def main(execute=False, browser=False, core=False, core_return=False, synthesis_
             artifacts={name:sha((tree/name).read_bytes()) for name in ignored},
             worktree_removed=False, branch_removed=False))
     if execute:
-        path = ROOT/'docs/evidence'/('synthesis-save-cleanup.json' if synthesis_save else 'synthesis-result-cleanup.json' if synthesis_result else 'synthesis-core-return-cleanup.json' if core_return else 'synthesis-natural-core-cleanup.json' if core else 'synthesis-execution-browser-cleanup.json' if browser else 'synthesis-core-preparation-cleanup.json')
+        path = ROOT/'docs/evidence'/('generated-pet-preparation-cleanup.json' if generated_preparation else 'synthesis-save-cleanup.json' if synthesis_save else 'synthesis-result-cleanup.json' if synthesis_result else 'synthesis-core-return-cleanup.json' if core_return else 'synthesis-natural-core-cleanup.json' if core else 'synthesis-execution-browser-cleanup.json' if browser else 'synthesis-core-preparation-cleanup.json')
         assert not path.exists()
         def save(): path.write_text(json.dumps(result, indent=2)+'\n')
         for row in result['tasks']:
@@ -64,10 +80,14 @@ def main(execute=False, browser=False, core=False, core_return=False, synthesis_
             for name, digest in row['artifacts'].items():
                 source = Path(row['tree'])/name
                 assert source.is_file() and not source.is_symlink() and sha(source.read_bytes()) == digest
-                target = archive/'delivery'/name
+                relative = Path(name).relative_to('var/t674-assets') if row['task']=='t674' else Path(name)
+                target = archive/'delivery'/relative
                 target.parent.mkdir(parents=True, exist_ok=True)
-                assert not target.exists()
-                shutil.copyfile(source, target)
+                if row['task']=='t674' and target.exists():
+                    assert target.is_file() and not target.is_symlink() and sha(target.read_bytes())==digest
+                else:
+                    assert not target.exists()
+                    shutil.copyfile(source, target)
                 assert sha(target.read_bytes()) == digest
             bundle = archive/'accepted-task-branch.bundle'
             assert not bundle.exists()
@@ -84,10 +104,10 @@ def main(execute=False, browser=False, core=False, core_return=False, synthesis_
             git('worktree', 'remove', str(tree)); row['worktree_removed'] = True; save()
             assert git('rev-parse', row['branch']).decode().strip() == row['head']
             git('branch', '-D', row['branch']); row['branch_removed'] = True; save()
-        result['status'] = 'removed_accepted_synthesis_save_checkout' if synthesis_save else 'removed_accepted_synthesis_result_checkout' if synthesis_result else 'removed_accepted_core_return_checkout' if core_return else 'removed_accepted_natural_core_checkout' if core else 'removed_accepted_synthesis_browser_checkout' if browser else 'removed_two_accepted_core_preparation_checkouts'; save()
+        result['status'] = 'removed_accepted_generated_pet_preparation_checkouts' if generated_preparation else 'removed_accepted_synthesis_save_checkout' if synthesis_save else 'removed_accepted_synthesis_result_checkout' if synthesis_result else 'removed_accepted_core_return_checkout' if core_return else 'removed_accepted_natural_core_checkout' if core else 'removed_accepted_synthesis_browser_checkout' if browser else 'removed_two_accepted_core_preparation_checkouts'; save()
     print(json.dumps(dict(status=result['status'], tasks=[r['task'] for r in result['tasks']])))
 
 
 if __name__ == '__main__':
-    assert sys.argv[1:] in ([], ['--execute'], ['--browser'], ['--browser', '--execute'],['--core'],['--core','--execute'],['--return'],['--return','--execute'],['--result'],['--result','--execute'],['--save'],['--save','--execute'])
-    main('--execute' in sys.argv[1:], '--browser' in sys.argv[1:], '--core' in sys.argv[1:], '--return' in sys.argv[1:], '--result' in sys.argv[1:], '--save' in sys.argv[1:])
+    assert sys.argv[1:] in ([], ['--execute'], ['--browser'], ['--browser', '--execute'],['--core'],['--core','--execute'],['--return'],['--return','--execute'],['--result'],['--result','--execute'],['--save'],['--save','--execute'],['--generated'],['--generated','--execute'])
+    main('--execute' in sys.argv[1:], '--browser' in sys.argv[1:], '--core' in sys.argv[1:], '--return' in sys.argv[1:], '--result' in sys.argv[1:], '--save' in sys.argv[1:], '--generated' in sys.argv[1:])

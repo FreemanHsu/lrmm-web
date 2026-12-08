@@ -11,3 +11,5 @@ root仅修改gateway/pet_summon.py、pet_summon_session.py、web/pet-ui.js的宠
 专项用真实269原67建立源；随后8F/BC明确synthetic且BC仍HP0，检查唯一发送/双证/原HP保留/非目标不变。JS检查正常选中/明确确认及非法u16/显式state1；原主人死亡/来源漂移/复用请求/旧事件互斥检查保留。初次74专项两个新增夹具误用固定3duration8F，现有变长guard正确拒绝；改为capacity1对应7B8F，未修改生产解析或放宽guard。第二次74项0.860s通过（var/t675-summon-tests-02.log），PetUI专项及15组共享互斥JS通过。全默认与真实新269召唤/BD/移动/收回/恢复尚待，不把原67+合成8F/BC冒充真实操作。
 
 T675独立复核当前diff与归档通过，未重跑已通过专项。完整默认01在T671同名模块发现阶段失败；unit独立命名修复后02跑5488项/209.004s，仅旧revive测试仍要求恢复后的HP>0。依据原版state门禁，保留A4之前state1拒绝/容量4拒绝，增加A4后HP确为原maxHP（含0）且未本地填正数的断言，再允许state0合法容量建立意图。生产无需追加改动；专项通过，失败日志/原因见evidence/t675-regression-attempts.json，完整默认03待运行。
+
+完整默认03在9260888干净树通过：5505Python/210.182s、全部JS和缓存地图检查，exit0，无资源跳过。01/02失败原样保留；evidence/t675-regression-03.json。后续仅追加75/76非认证journal及T676有限driver，分别5/18专项通过；不重复宣称未重跑全量覆盖后续增量。新宠实际召唤/BD/运动仍待T676。

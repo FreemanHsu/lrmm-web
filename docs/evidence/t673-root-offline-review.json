@@ -1,0 +1,18 @@
+{
+  "status": "verified_offline_partner_cycle_driver",
+  "original_commit": "18cbbf047f1745b0c87ff7fb374be48c1581e50d",
+  "integrated_commit": "92608887652013111b0afd182716796ab4fe5bc7",
+  "source_sha256": {
+    "tests/browser/test_synthesis_partner_cycle_live.py": "f809efea064872605806b25bc0b4a25e544b922025329d7d205526d14c9c683d",
+    "tests/unit/test_synthesis_partner_cycle_live_driver.py": "a436b40ea03a452769fae60ed9e843eab71766b1a569fef0f1ac7dd68bb7f437",
+    "docs/tasks/T673-synthesis-partner-cycle.md": "c595a6f388f2dff8e2d167d1be2a58d5b0a427f8718f5e48f93ad1533e53c5a3"
+  },
+  "root_targeted_tests": 17,
+  "root_seconds": 2.171,
+  "independent_tests": 17,
+  "independent_seconds": 2.074,
+  "full_default_evidence": "docs/evidence/t675-regression-03.json",
+  "actual_game_server": false,
+  "remaining": "Actual partner cycle still pending. Before execution after T676, bind newly root-verified complete assets and update bounded baseline logic; do not reuse old HP0 preimage.",
+  "review": "Exact T670 report/proof/raw SHA and complete entries; slot6 summon; current own kill/new70, unique81/new67/own87 receipt; sequential BC/BD replay; full assets; bounded proven-undispatched pointer attempts; normal owned close; no new synthesis."
+}

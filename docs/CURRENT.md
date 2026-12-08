@@ -6,7 +6,7 @@
 
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测试服虚拟资产已获长期使用授权，无须逐笔询问；不授权现实付费、删除/重置存档、DB/规则/概率/GM修改、无关玩家或公共暴露。子agent只按有限任务离线工作。
 
-当前无网关、游戏会话、SQL或Chrome。T670 actual01冻结615063e真实311/312两入图、一次生产resync及完整资产恢复通过；正常offline313/retry2/closed312一zone，自有47666已停，lease01 released。首次登录310按既有有限机制重试至311，不能将历史假设epoch当实际。下次须现场核fresh313/retry0/last_closeNone和五端口。证据evidence/t670-root-verification-01.json。
+最后完成状态无网关、游戏会话、SQL或Chrome；现准备T676 actual01，运行时以var/t676-root-lease-01.json及真实report/现场状态为准，不能依本文旧离线值重复登录。T670 actual01冻结615063e真实311/312两入图、一次生产resync及完整资产恢复通过；正常offline313/retry2/closed312一zone，自有47666已停，lease01 released。首次登录310按既有有限机制重试至311，不能将历史假设epoch当实际。下次须现场核fresh313/retry0/last_closeNone和五端口。证据evidence/t670-root-verification-01.json。
 
 T668实际307唯一A0成功后容量误门禁引发conflict，308恢复与309关闭已独立根核；原failed/旧307conflict保留，不升级。capacity0..3且空三装备修复已在2d6ccb6集成，正常显示/恢复实测已通过。
 
@@ -33,11 +33,11 @@ T670已root验收：696源、105静态、6截图、20原包；六宠/全部背�
 
 T671冻结4e724d7实际六固定SELECT保存核验已通过，85源/数字frames/每选定字段根核；GP2825212、12背包槽、六宠含新269容量1/空三装备一致；单console正常退出、零重试，lease released。T672独立8专项及查询/输入边界复核通过。技巧SQL映射未确认，44重登已核另计；不声称全存档或崩溃耐久。证据evidence/t671-root-verification-01.json。
 
-T673已交付停工、待审集成独立树codex/t673-synthesis-partner-cycle（共同4e724d7），仅离线三个新文件driver/专项/task。复用既有四门057→003→017→059→023、slot6/208召唤、自然21击杀与本人核心拾取/恢复；当前六宠/GP/背包以T670完整前像绑定，原已消费208+21不复用。第一个自然核心即停止，不挑sex，不发送A0/复活/服务/SQL。root独占未来实服。
+T673已离线验收集成18cbbf0→9260888，任务树已归档清理，仅离线三个新文件driver/专项/task。复用既有四门057→003→017→059→023、slot6/208召唤、自然21击杀与本人核心拾取/恢复；当前六宠/GP/背包以T670完整前像绑定，原已消费208+21不复用。第一个自然核心即停止，不挑sex，不发送A0/复活/服务/SQL。root独占未来实服。
 
-T674已交付并集成1aac1a3、待实服验收独立树codex/t674-synthesis-npc-art（共同8981e91），仅接当前057实际可见18/19两名合成助手原图，私有var/t674-assets，复用kind5及np003、窄核np011，无业务授权/共享缓存写入。T675原两端已证state0/HP0合法召唤，root1fad227修三处门禁为合法u16含0，不补血/不改state/保留全部源与双证。74专项及PetUI/15互斥JS通过，独审已停工；默认01在旧SQL测试同名发现阶段失败已重命名修；02跑5488/209.004s仅一条旧revive HP>0断言失败，按原state规则修并保留死亡/容量拒绝；03待完整运行，原失败不改判。
+T674已有限原资源验收集成1aac1a3，36私有产物已归档、任务树清理，仅接当前057实际可见18/19两名合成助手原图，私有var/t674-assets，复用kind5及np003、窄核np011，无业务授权/共享缓存写入。T675原两端已证state0/HP0合法召唤，root1fad227修三处门禁为合法u16含0，不补血/不改state/保留全部源与双证。74专项及PetUI/15互斥JS通过，独审已停工；默认01在旧SQL测试同名发现阶段失败已重命名修；02跑5488/209.004s仅一条旧revive HP>0断言失败，按原state规则修并保留死亡/容量拒绝；03在9260888干净树5505/210.182s+全部JS/缓存通过，无跳过，原失败不改判。
 
-T676活跃独立树codex/t676-generated-pet-cycle（共同1aac1a3），离线准备当前新269正常召唤/真实BD回复/最多两次057联合移动/首空0收回/一次恢复，所有实服由root独占。root T677已接269原mh137动作，14原资源专项通过、32旧actor不变、136缓存核对，待默认与实际游玩。
+T676任务已停工交付32a16ec→dd46a63集成，待实服验收树codex/t676-generated-pet-cycle保留；root独占准备当前新269正常召唤/真实BD回复/最多两次057联合移动/首空0收回/一次恢复，所有实服由root独占。root T677已接269原mh137动作，14原资源专项通过、32旧actor不变、136缓存核对，默认03已通过，实际游玩仍待。
 
 下一闭环：优先新合成宠真正可用；T676实测若改变269的HP/MP/当前坐标，T673必须改绑新的完整基线再运行。随后自然取得普通伙伴，补直接confirmed UI及随机失败结果。不得复用已消费的原208+21前像、重复旧A0、用回放冒充新实测。按完整玩家入口推进，复用已有导航/恢复证据；只有具体未知点阻挡才深入。
 
@@ -47,4 +47,6 @@ T676活跃独立树codex/t676-generated-pet-cycle（共同1aac1a3），离线准
 
 导航复用原native双路径与当前碰撞，最多8未遮挡候选与实际canvas检查；最多3次严格已证未派发pointer尝试，无HTTP/pending、epoch/retry/context/motion/75/全资产不变。已派发或未知绝不重发。当前位置来自新66。
 
-本里程碑T668已核停工、完整binary patch1b550a4→dfdb355等价集成、干净且无ignored独有产物/进程CWD，bundle验证归档后工作树/分支/附件已清理，evidence/synthesis-result-cleanup.json。接受的是实际单次经济成功、capacity修复及结果显示/恢复，不代表整个合成系统完成；直接confirmed UI、实际随机失败和更多机制仍保留。此前T664/T660/T613/T625已清理。T671同样停工、6e8abf6→4e724d7完整binary等价、干净无独有产物/进程CWD，bundle核验后树/分支/附件已清理，evidence/synthesis-save-cleanup.json。当前root及待验T673、T674、活跃T676树；main、主集成分支保留。每个验收里程碑安全清理，不动活跃/未集成/用户成果，不推送。
+本里程碑T668已核停工、完整binary patch1b550a4→dfdb355等价集成、干净且无ignored独有产物/进程CWD，bundle验证归档后工作树/分支/附件已清理，evidence/synthesis-result-cleanup.json。接受的是实际单次经济成功、capacity修复及结果显示/恢复，不代表整个合成系统完成；直接confirmed UI、实际随机失败和更多机制仍保留。此前T664/T660/T613/T625已清理。T671同样停工、6e8abf6→4e724d7完整binary等价、干净无独有产物/进程CWD，bundle核验后树/分支/附件已清理，evidence/synthesis-save-cleanup.json。本批T673/T674有限工具/资源交付经主审、binary等价、无活跃CWD、完整bundle和36产物核验后树/分支/附件清理，evidence/generated-pet-preparation-cleanup.json；实际玩法/画面未验部分保留主库范围。当前仅root及待实服T676树；main、主集成分支保留。每个验收里程碑安全清理，不动活跃/未集成/用户成果，不推送。
+
+T676最新增量：root18专项1.766s/T678独立18项1.748s通过；原非认证journal增加75/76接收原文，5 session专项0.112s通过，不改运动行为/不记录认证。准备固定600秒、当前269单召唤/至多60秒真实BD/两短联合move/单收回首空0/单resync/正常logout，禁止复活、NPC、战斗、物品、A0和SQL。当前资产仍T670/T671，冻结后root不得改源/缓存；未知结果不重发。
