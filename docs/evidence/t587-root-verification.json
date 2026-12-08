@@ -1,0 +1,207 @@
+{
+  "status": "verified_live_natural_bead_pickup_with_pre_pickup_recovery",
+  "source_commit": "50965e66f5d40dc762c60a2520b6c0dc1716a563",
+  "actual_game_server": true,
+  "actual_browser": true,
+  "report_sha256": "8a251c5673fe9937b615412e035845689062532b8b6792a9665b2d40a367858f",
+  "source_files_checked": 214,
+  "tracked_equal_git": 155,
+  "loaded_static_files": 86,
+  "raw_non_auth_packets": 112,
+  "raw_sha256": "a1f7e349b776edf9b03323da70d326a80fd3443d195a19c3e47f90b1df7f4c52",
+  "full_other_assets_verified": true,
+  "entry_positions": [
+    [
+      141,
+      117
+    ],
+    [
+      134,
+      127
+    ]
+  ],
+  "pickup": {
+    "kind": "pickup_item",
+    "request_id": "7a692305-09c2-43a3-8c0a-d67c0bd9e2f6",
+    "drop": {
+      "id": 10,
+      "kind": 0,
+      "item": 356,
+      "count": 1,
+      "cell": [
+        133,
+        129
+      ],
+      "generation": 3
+    },
+    "status": "confirmed",
+    "slot": 13,
+    "item_observed": {
+      "slot": 13,
+      "item": 356,
+      "count": 1,
+      "option": 0,
+      "option_level": 0,
+      "duration": 0,
+      "synergy": 0,
+      "synergy_level": 0
+    },
+    "own_pickup_observed": true,
+    "recovery_required": false,
+    "reason": null
+  },
+  "pickup_epoch": 184,
+  "recovery": {
+    "prior_connection_close": {
+      "epoch": 183,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    },
+    "public_epoch": 184,
+    "fresh66_68_43": true,
+    "quest1_in_progress": true,
+    "no_old_POST_replay": true,
+    "before_pickups": 0,
+    "trigger": "normal_pickup_UI_zero81",
+    "proves_post_pickup_save": false,
+    "unexposed_growth_fields": {
+      "experience": "3100",
+      "base_experience": "3028",
+      "next_experience": "4402",
+      "status": 0
+    },
+    "experience_save_verified": false
+  },
+  "battle": {
+    "own_damage": [
+      11,
+      8,
+      8
+    ],
+    "level": [
+      9,
+      10
+    ],
+    "gold": [
+      114290,
+      172285
+    ],
+    "experience": "3100",
+    "random_drops": [
+      {
+        "id": 8,
+        "kind": 0,
+        "cell": [
+          134,
+          128
+        ],
+        "item": 4375,
+        "count": 1
+      },
+      {
+        "id": 9,
+        "kind": 0,
+        "cell": [
+          133,
+          128
+        ],
+        "item": 5904,
+        "count": 1
+      },
+      {
+        "id": 10,
+        "kind": 0,
+        "cell": [
+          133,
+          129
+        ],
+        "item": 356,
+        "count": 1
+      },
+      {
+        "id": 11,
+        "kind": 1,
+        "cell": [
+          134,
+          128
+        ],
+        "resource": 252,
+        "variant": 1
+      }
+    ]
+  },
+  "terminal": {
+    "epoch": 185,
+    "retry": 1,
+    "closed_attempt": 184
+  },
+  "final_player": {
+    "entity_id": 22,
+    "name": "1707120702",
+    "type": 0,
+    "cell": [
+      134,
+      127
+    ],
+    "level": 10,
+    "gold": 172285,
+    "free_points": 24,
+    "nickname": 1,
+    "budget": 4,
+    "stats": [
+      0,
+      17,
+      5,
+      15,
+      5,
+      3,
+      3,
+      1,
+      5,
+      0,
+      44,
+      15,
+      44,
+      15
+    ],
+    "color": 8569,
+    "appearance": 0,
+    "guild": {
+      "id": 0,
+      "name": "",
+      "rank": 0
+    },
+    "effects": [],
+    "hp": 44,
+    "max_hp": 44
+  },
+  "last_reported_segment": {
+    "cell": [
+      133,
+      129
+    ],
+    "target": [
+      134,
+      129
+    ]
+  },
+  "limits": [
+    "Post-pickup relog and selected SQL still pending.",
+    "Only actual356 natural bead sampled;354/355 and task reward loop remain open.",
+    "No pet core or unrelated drop picked."
+  ],
+  "terminal_sha256": "2321a57192fff493accd41f6c71e380367bf949581db1a3c41f0cb9a8c87cfd1",
+  "root_inspected_screenshots": [
+    "04-pickup-1.png"
+  ],
+  "process": {
+    "gateway_pid": 47830,
+    "verified_offline_before_sigterm": true,
+    "wrapper_exit": 143,
+    "all_five_ports_free": true
+  }
+}
