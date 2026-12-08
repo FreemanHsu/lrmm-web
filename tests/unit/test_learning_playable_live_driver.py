@@ -1,6 +1,7 @@
 """T704 pure state/guard boundaries; no browser, HTTP or original resources."""
 from copy import deepcopy
 import importlib.util
+import json
 from pathlib import Path
 import struct
 import sys
@@ -62,9 +63,18 @@ class StageTests(unittest.TestCase):
         s = deepcopy(self.reference); s['ready'] = False
         with self.assertRaises(AssertionError): driver.current(s, s['epoch'])
 
+    def test_actual_accepted_movement_trace_is_send72_not_receive75(self):
+        report=json.loads((ROOT/'docs/evidence/t691-mp-actual03/report.json').read_text())
+        steps={row['step']:row['state'] for row in report['steps']}
+        before=steps['fresh_entry']['packet_counts']
+        for index in range(4):
+            state=steps['actual_move_'+str(index)]
+            driver.send_budget(before,state,moved=index+1)
+            self.assertEqual(state['packet_counts'].get('zone:send:117',0),0)
+
     def test_exact_stage_budget_and_empty_heartbeat_monotonicity(self):
         before = self.reference['packet_counts']; s = deepcopy(self.reference)
-        s['packet_counts'].update({'zone:send:117': 3, 'zone:send:166': 6, 'zone:send:72': 1, 'zone:send:152': 1, 'zone:send:None': 4})
+        s['packet_counts'].update({'zone:send:114': 3, 'zone:send:166': 6, 'zone:send:72': 1, 'zone:send:152': 1, 'zone:send:None': 4})
         budget = dict(moved=3, menus=5, learned=1, allocated=1, cast=1)
         driver.send_budget(before, s, **budget)
         with self.assertRaises(AssertionError): driver.send_budget(before, s, **dict(budget, learned=0))

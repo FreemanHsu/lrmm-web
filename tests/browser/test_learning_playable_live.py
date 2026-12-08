@@ -68,7 +68,7 @@ def send_budget(before, state, *, moved=0, menus=0, learned=0, allocated=0, cast
         expected = {'zone:send:100': 1, 'zone:send:105': 1}
     else:
         expected = {k: v for k, v in before.items() if k.startswith('zone:send:') and k != 'zone:send:None' and v}
-        for op, n in ((117, moved), (166, menus + learned), (72, allocated), (152, cast)):
+        for op, n in ((0x72, moved), (0xa6, menus + learned), (0x48, allocated), (0x98, cast)):
             if n: expected['zone:send:' + str(op)] = expected.get('zone:send:' + str(op), 0) + n
     actual = {k: v for k, v in counts.items() if k.startswith('zone:send:') and k != 'zone:send:None' and v}
     require(all(type(v) is int and v >= 0 for k, v in counts.items() if k.startswith('zone:send:'))
