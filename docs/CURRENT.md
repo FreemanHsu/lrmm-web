@@ -34,7 +34,7 @@ slot2 **1707120702** / type0 / serial7716523971272904706；057/[103,106]，Lv15�
 
 T699实际01：7POST全200，零移动/NPC/购买；新RX技能记录45/46原样，47/4A每行无初始化保证末4B、99末2B清零且显式redactions，98私有identity不记录。当前7个driver专项、5共享、4脱敏capture及2公共API专项通过。root独立复解工具tools/verify_self_effect_evidence.py通过，已目视正常I确认/升级反馈与当前地图。仍未声称SQL存档、未决切断或Windows全视觉。
 
-T694/T695/T696/T699均已停止、核精确binary补丁等价及增量bundle，有限验收后清理工作树/临时分支/附件。T695独有62文件整体归档var/milestone-archives/t695/delivery；其它无独有成果，T699只丢弃可再生__pycache__。证明见各t69*-milestone-cleanup.json。此前T684/T682/T683/T686/T687/T690/T692等按原证清理，无需重做。本次T700/T701/T702也已按相同等价补丁/bundle检查清理（各t70*-milestone-cleanup），无独有var。T704实际闭环后也已安全清理，见t704-milestone-cleanup；T706独有41文件已归档、有限显示验收通过，正按里程碑清理。保留main与主集成。
+T694/T695/T696/T699均已停止、核精确binary补丁等价及增量bundle，有限验收后清理工作树/临时分支/附件。T695独有62文件整体归档var/milestone-archives/t695/delivery；其它无独有成果，T699只丢弃可再生__pycache__。证明见各t69*-milestone-cleanup.json。此前T684/T682/T683/T686/T687/T690/T692等按原证清理，无需重做。本次T700/T701/T702也已按相同等价补丁/bundle检查清理（各t70*-milestone-cleanup），无独有var。T704实际闭环后也已安全清理，见t704-milestone-cleanup；T706独有41文件已归档、有限显示验收通过，已清理树/分支/附件，见t706-milestone-cleanup。保留main与主集成。
 
 ## 新增功能覆盖队列
 
@@ -54,7 +54,7 @@ T673自然伙伴driver仅离线通过，不能按旧HP0前像运行；T691/T699�
 root唯一公共接口、当前配置、实服/Chrome/构建生产缓存、总状态和验收者。当前无游戏/SQL/Chrome/网关会话；下一实际操作必须重新核端口/PID与fresh角色。
 
 - **T704**：原9503a0a→0b0a3fc与root b075bb0修复，actual02/root原包验收已通过；工作树、任务分支、附件已清理，bundle归档。01脚本72/75错误和失败证据保留，不重复业务。
-- **T706**：原683d22d→390f633已精确补丁集成，root正常渲染/build_preview/154缓存接线与离线Chrome已验。全部独有var已归档到var/milestone-archives/t706/delivery，41文件/37461602B逐SHA核；任务树停止，准备安全清理。root接线指纹/报告见t706-root-verification。
+- **T706**：原683d22d→390f633已精确补丁集成，root正常渲染/build_preview/154缓存接线与离线Chrome已验。全部独有var已归档到var/milestone-archives/t706/delivery，41文件/37461602B逐SHA核；任务树/分支/附件已安全清理，bundle已验。root接线指纹/报告见t706-root-verification。
 - **T707**：独立只读review已交付停止，报告docs/tasks/T707-marked-review.md；固定契约内无像素阻断缺陷。构建多文件IO原子性/硬链接及透明/transform调用边界明确记录，不伪称已测。正常world确认不透明底色、identity transform、同设备像素坐标；Windows仍待。
 
 当前无新增游戏操作，最终角色与资产仍为上方334。下一批按新增覆盖推进原快捷栏与技能/物品机制，第二账号仍只阻塞多人实际验收；完整目标active。
