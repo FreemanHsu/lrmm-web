@@ -49,3 +49,8 @@ T641冻结a1829e4实际passed：258023→259059→260017→261003→262057，62�
 ## 活跃子任务 T644
 基线d490b93，独立树`/Users/jun/.codex/worktrees/t644/lrmm-web`、分支`codex/t644-paid-revive-recovery`已创建并关联本聊天。agent只实现四个新文件：tests/browser/test_pet_revive_payment_recovery.py、tests/unit/test_pet_revive_payment_recovery.py、tools/run_pet_revive_payment_recovery.py、docs/tasks/T644-paid-revive-recovery.md；不得改公共生产或实服/API/Chrome/SQL/配置/凭据/缓存。复用T636专有PID/SSH launcher、生产on_packet切点与只读Chrome history观察，以及T641当前服务/报价合同；只用口袋2一次正费9F，实际BE应用后pending切断，自动恢复核全资产与旧unconfirmed，不补ACK/重发/退款。正常UI依据沿已验T641，不重复四门或slot1付款；source/lease/fresh264必须由root现场确认，当前没有自有网关运行。
 预期税100另扣1024 GP至1717867仅是预计，须当次9C和实际回复证明。若未捕获切点或恢复为扣款未复活/其它资产漂移，保留partial/未知且不再换第三只试。待交付后root审代码、专项、真实执行与原包验收。T644为活跃树须保留；此前T641/T643已清，T613/T625未验仍保留。
+
+T645（0989256）已修正已存活宠物仍显示“暂未取得费用”的误导文字，改为由服务器variant0驱动“当前存活，无需复活”；既有付款21组及复活10组Node检查通过。只属离线UI修复，不改写T641原实测版本。
+
+## 活跃子任务 T646
+基线0989256，独立树`/Users/jun/.codex/worktrees/t646/lrmm-web`、分支`codex/t646-pet-synthesis-contract`已创建并关联。只读原客户端/服务端与配方资料，收束宠物合成的一个可实施首流程、请求与响应及必要前置条件；不执行实服、SQL或修改公共生产。文件独占tasks/T646-pet-synthesis-contract.md、tools/research_pet_synthesis.py、evidence/t646-pet-synthesis-contract.json；后两项按必要创建。当前宠物是否满足配方尚未知，不能以中文NPC名称推断机制或当前可用性。主agent继续T644恢复闭环，不等全配方盘点。
