@@ -1,4 +1,4 @@
-"""Fixed 875 enchant codecs and three-receipt, same-session intent.
+"""Original 875/311 enchant codecs and three-receipt, same-session intent.
 
 The caller owns the shared economic lock, request history, write/RX floor,
 epoch/entry ownership and actual 85 projection. No transport, world mutation,
@@ -26,13 +26,13 @@ def enchant_request(target_slot, material_slot):
 
 
 def enchant_result(body):
-    """Only complete C4 item success (4B) and item refusal (3B) are known."""
+    """Strict item C4 success (4B), refusal or consumed random failure (3B)."""
     if type(body) not in (bytes, bytearray) or len(body) not in (3, 4):
         raise ValueError('Invalid enchant result type or length')
     if body[0] != 0xC4 or body[2] != 0:
         raise ValueError('Invalid enchant result opcode or kind')
-    if body[1] == 0 and len(body) == 3:
-        return {'result': 0, 'target_slot': None}
+    if body[1] in (0, 2, 3) and len(body) == 3:
+        return {'result': body[1], 'target_slot': None}
     if body[1] == 1 and len(body) == 4:
         _slot(body[3])
         return {'result': 1, 'target_slot': body[3]}
@@ -52,7 +52,9 @@ class EquipmentEnchant:
         self._request_id = request_id
         self._material_slot, self._target_slot = material_slot, target_slot
         self._material, self._target = deepcopy(material), deepcopy(target)
-        self._profile = enchant_capability()
+        self._profile = enchant_capability(material['item'])
+        self._random_target_seen = set()
+        self._random_target_changed = None
         self._after = {
             'material': (dict(material, count=material['count'] - 1)
                          if material['count'] > 1 else None),
@@ -154,6 +156,8 @@ class EquipmentEnchant:
         if full:
             self._terminal = 'unconfirmed'
             return self._terminal
+        if self._profile['random']:
+            return self._advance_random(pocket, slot=slot)
         return self._advance(self._states(pocket), slot=slot)
 
     def observe_result(self, pocket, result):
@@ -162,14 +166,73 @@ class EquipmentEnchant:
             return self._terminal
         self._validate_pocket(pocket)
         if (type(result) is not dict or set(result) != {'result', 'target_slot'}
-                or type(result['result']) is not int or result['result'] not in (0, 1)):
+                or type(result['result']) is not int or result['result'] not in (0, 1, 2, 3)):
             raise ValueError('Invalid enchant result observation')
-        if result['result'] == 0:
+        if result['result'] != 1:
             if result['target_slot'] is not None:
-                raise ValueError('Refusal must not contain a target slot')
+                raise ValueError('Non-success must not contain a target slot')
         else:
             _slot(result['target_slot'])
+        if self._profile['random']:
+            return self._advance_random(pocket, result=result)
+        if result['result'] not in (0, 1):
+            self._terminal = 'conflict'
+            return self._terminal
         return self._advance(self._states(pocket), result=result)
+
+    def _advance_random(self, pocket, slot=None, result=None):
+        """Match actual result and both85 receipts, including unchanged target85.
+
+        311 result2 consumes material while retaining the target. Result3 also
+        destroys201(rank3);5910(rank0 without rank row) cannot take that branch.
+        C4 result0 remains a refusal without consumption. A new68 never supplies
+        a receipt; duplicates cannot turn unknown or confirmed into a new action.
+        """
+        if result is not None:
+            old = self._observed['result']
+            self._observed['result'] = deepcopy(result)
+            if old is not None and old != result:
+                return self.finish('conflict')
+        material = self._asset_state(pocket, 'material', self.material_slot, self._material)
+        target = pocket.get(str(self.target_slot))
+        success = dict(self._target, option=1, option_level=1)
+        if str(self.target_slot) not in pocket:
+            target_state = 'destroyed' if self._target['item'] == 201 else 'conflict'
+        elif (type(target) is not dict or set(target) != set(self._target)
+                or any(type(v) is not int for v in target.values())):
+            target_state = 'conflict'
+        else:
+            target_state = 'before' if target == self._target else 'success' if target == success else 'conflict'
+        if (material == 'conflict' or target_state == 'conflict'
+                or self._changed['material'] and material != 'after'
+                or self._random_target_changed is not None and target_state != self._random_target_changed):
+            return self.finish('conflict')
+        if material == 'after':
+            self._changed['material'] = True
+            if slot == self.material_slot:self._observed['material'] = True
+        if target_state != 'before':
+            self._random_target_changed = target_state
+            self._changed['target'] = True
+        if slot == self.target_slot:self._random_target_seen.add(target_state)
+        receipt = self._observed['result']
+        if receipt is None:
+            # A before-image85 cannot predict a random failure result.
+            self._observed['target'] = target_state != 'before' and target_state in self._random_target_seen
+            return None
+        code = receipt['result']
+        if code == 0:
+            self._terminal = 'conflict' if any(self._changed.values()) else 'rejected'
+            return self._terminal
+        if code == 1 and receipt['target_slot'] != self.target_slot or code == 3 and self._target['item'] != 201:
+            return self.finish('conflict')
+        expected_state = {1:'success', 2:'before', 3:'destroyed'}[code]
+        self._after['target'] = deepcopy({1:success, 2:self._target, 3:None}[code])
+        if target_state not in ('before', expected_state):
+            return self.finish('conflict')
+        self._observed['target'] = target_state == expected_state and expected_state in self._random_target_seen
+        if self._observed['material'] and self._observed['target']:
+            self._terminal = 'confirmed'
+        return self._terminal
 
     def finish(self, status):
         if type(status) is not str or status not in ('unconfirmed', 'conflict'):

@@ -2,27 +2,33 @@
 (function(root){
 'use strict';
 const PROFILE={profile_id:'refined-hit-stone-875-v1',material_item:875,target_items:[201,5910],quantity:1,option:1,option_level:1,random:false};
+const RANDOM_PROFILE={...PROFILE,profile_id:'ordinary-hit-stone-311-v1',material_item:311,random:true};
 const SOURCE=['slot','item','count','option','option_level','duration','synergy','synergy_level'];
 const copy=x=>x==null?null:JSON.parse(JSON.stringify(x));
 const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const int=(x,max=65535)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
 const exact=(x,keys)=>object(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 const sameSource=(a,b)=>exact(a,SOURCE)&&exact(b,SOURCE)&&SOURCE.every(k=>a[k]===b[k]);
-const source=(s,material=false)=>exact(s,SOURCE)&&SOURCE.every(k=>int(s[k]))&&int(s.slot,79)&&SOURCE.slice(3).every(k=>s[k]===0)&&(material?s.item===875&&s.count>=1&&s.count<=999:[201,5910].includes(s.item)&&s.count===1);
-const profile=p=>exact(p,Object.keys(PROFILE))&&Object.keys(PROFILE).every(k=>k==='target_items'?Array.isArray(p[k])&&p[k].length===2&&p[k][0]===201&&p[k][1]===5910:p[k]===PROFILE[k]);
+const source=(s,material=false)=>exact(s,SOURCE)&&SOURCE.every(k=>int(s[k]))&&int(s.slot,79)&&SOURCE.slice(3).every(k=>s[k]===0)&&(material?[875,311].includes(s.item)&&s.count>=1&&s.count<=999:[201,5910].includes(s.item)&&s.count===1);
+const profile=p=>[PROFILE,RANDOM_PROFILE].some(expected=>exact(p,Object.keys(expected))&&Object.keys(expected).every(k=>k==='target_items'?Array.isArray(p[k])&&p[k].length===2&&p[k][0]===201&&p[k][1]===5910:p[k]===expected[k]));
 const settled=op=>!!op&&['confirmed','rejected'].includes(op.status);
 const labels={pending:'已提交附加属性请求，等待服务器确认材料、目标与结果；发送后不能撤销。',confirmed:'服务器已确认消耗 1 件材料并添加目标附加属性。',rejected:'服务器拒绝此次附加属性操作，未确认任何材料或目标变化。',unconfirmed:'附加属性结果未确认，请同步当前连接核对；不会自动重发。',conflict:'附加属性结果存在差异，请同步当前连接核对；不会自动重发。'};
 function receipt(op){
  const keys=['kind','request_id','profile_id','material_slot','material','target_slot','target','status','expected_after','observed'];
  if(object(op)&&Object.hasOwn(op,'epoch'))keys.push('epoch');
- if(!exact(op,keys)||op.kind!=='enchant_item'||typeof op.request_id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)||!source(op.material,true)||!source(op.target)||op.material_slot!==op.material.slot||op.target_slot!==op.target.slot||op.material_slot===op.target_slot||op.profile_id!==PROFILE.profile_id||!Object.hasOwn(labels,op.status)||Object.hasOwn(op,'epoch')&&!int(op.epoch,Number.MAX_SAFE_INTEGER))return false;
- const after=op.expected_after,o=op.observed,m=op.material.count===1?null:{...op.material,count:op.material.count-1},t={...op.target,option:1,option_level:1};
- if(!exact(after,['material','target'])||!(m===null?after.material===null:sameSource(m,after.material))||!sameSource(t,after.target)||!exact(o,['material','target','result'])||typeof o.material!=='boolean'||typeof o.target!=='boolean')return false;
+ if(!exact(op,keys)||op.kind!=='enchant_item'||typeof op.request_id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)||!source(op.material,true)||!source(op.target)||op.material_slot!==op.material.slot||op.target_slot!==op.target.slot||op.material_slot===op.target_slot||op.profile_id!==(op.material.item===311?RANDOM_PROFILE:PROFILE).profile_id||!Object.hasOwn(labels,op.status)||Object.hasOwn(op,'epoch')&&!int(op.epoch,Number.MAX_SAFE_INTEGER))return false;
+ const after=op.expected_after,o=op.observed,random=op.material.item===311,m=op.material.count===1?null:{...op.material,count:op.material.count-1},success={...op.target,option:1,option_level:1};
+ if(!exact(after,['material','target'])||!(m===null?after.material===null:sameSource(m,after.material))||!exact(o,['material','target','result'])||typeof o.material!=='boolean'||typeof o.target!=='boolean')return false;
  const r=o.result;
- if(r!==null&&(!exact(r,['result','target_slot'])||!(r.result===0&&r.target_slot===null||r.result===1&&int(r.target_slot,79))))return false;
- if(op.status==='confirmed')return o.material&&o.target&&r?.result===1&&r.target_slot===op.target_slot;
+ if(r!==null&&(!exact(r,['result','target_slot'])||!([0,2,3].includes(r.result)&&r.target_slot===null||r.result===1&&int(r.target_slot,79))))return false;
+ const outcomeAllowed=r===null||r.result<2||random&&(r.result===2||op.target.item===201);
+ const t=random&&r?.result===2?op.target:random&&r?.result===3?null:success;
+ const targetMatches=t===null?after.target===null:sameSource(t,after.target);
+ if(op.status==='conflict')return sameSource(success,after.target)||random&&(sameSource(op.target,after.target)||op.target.item===201&&after.target===null);
+ if(!outcomeAllowed||!targetMatches)return false;
+ if(op.status==='confirmed')return o.material&&o.target&&r!==null&&r.result>0&&(r.result!==1||r.target_slot===op.target_slot);
  if(op.status==='rejected')return !o.material&&!o.target&&r?.result===0;
- return op.status!=='pending'||r===null||r.result===1&&r.target_slot===op.target_slot;
+ return op.status!=='pending'||r===null||r.result>0&&(r.result!==1||r.target_slot===op.target_slot);
 }
 class EquipmentEnchantUI {
  constructor(view){
@@ -35,7 +41,12 @@ class EquipmentEnchantUI {
  context(){return {serial:this.serial,epoch:this.v.live.epoch,stream:this.v.live.generation,world:this.world,map:this.world?.map,actor:this.world?.player?.entity_id}}
  current(c){return !!c&&c.serial===this.serial&&c.epoch===this.v.live.epoch&&c.stream===this.v.live.generation&&c.world===this.world&&c.map===this.world?.map&&c.actor===this.world?.player?.entity_id}
  bound(){return !!this.world&&this.epoch===this.v.live.epoch&&this.stream===this.v.live.generation&&this.map===this.world.map&&this.actor===this.world.player?.entity_id}
- getProfile(){return profile(this.capability)?copy(this.capability):null}
+ getProfile(item=this.materialChoice?.record.item??875){
+  if(item===875)return profile(this.capability)&&this.capability.material_item===875?copy(this.capability):null;
+  const ps=this.capabilities?.profiles;
+  if(!exact(this.capabilities,['profiles'])||!Array.isArray(ps)||ps.length!==2||!profile(ps[0])||ps[0].material_item!==875||!profile(ps[1])||ps[1].material_item!==311)return null;
+  return item===311?copy(ps[1]):null;
+ }
  owner(){const p=this.world?.player;return !!p&&int(p.hp)&&int(p.max_hp)&&p.hp>0&&p.hp<=p.max_hp&&(!Object.hasOwn(p,'status')||p.status===0)}
  gate(){
   const w=this.world;
@@ -50,21 +61,21 @@ class EquipmentEnchantUI {
   this.paint();if(this.gate())return false;
   const slot=typeof value==='number'&&int(value,79)?value:typeof value==='string'&&/^(0|[1-9][0-9]*)$/.test(value)&&int(Number(value),79)?Number(value):null;
   const record=slot===null?null:this.world?.inventory?.pocket?.[slot];this.preview=null;this[kind+'Choice']=null;
-  if(source(record,kind==='material')&&record.slot===slot&&(expected===undefined||sameSource(record,expected)))this[kind+'Choice']={...this.context(),record:copy(record),profile:this.getProfile()};
+  if(source(record,kind==='material')&&record.slot===slot&&(expected===undefined||sameSource(record,expected))&&this.getProfile(kind==='material'?record.item:undefined))this[kind+'Choice']={...this.context(),record:copy(record),profile:this.getProfile(kind==='material'?record.item:undefined)};
   this.note='';this.paint();return !!this[kind+'Choice'];
  }
  selectMaterial(slot,record){return this.choose('material',slot,record)}
  selectTarget(slot,record){return this.choose('target',slot,record)}
- choiceValid(c){return !!c&&this.current(c)&&this.owner()&&sameSource(c.record,this.world?.inventory?.pocket?.[c.record.slot])&&profile(c.profile)&&!!this.getProfile()}
+ choiceValid(c){return !!c&&this.current(c)&&this.owner()&&sameSource(c.record,this.world?.inventory?.pocket?.[c.record.slot])&&profile(c.profile)&&!!this.getProfile(c.profile.material_item)}
  select(){
   this.paint();if(this.gate()||!this.choiceValid(this.materialChoice)||!this.choiceValid(this.targetChoice))return false;
   const m=this.materialChoice.record,t=this.targetChoice.record;if(m.slot===t.slot)return false;
   this.preview={...this.context(),material_slot:m.slot,expected_material:copy(m),target_slot:t.slot,expected_target:copy(t),profile:this.getProfile()};this.note='';this.paint();return true;
  }
- previewValid(){const p=this.preview;return !!p&&this.current(p)&&this.owner()&&sameSource(p.expected_material,this.world?.inventory?.pocket?.[p.material_slot])&&sameSource(p.expected_target,this.world?.inventory?.pocket?.[p.target_slot])&&profile(p.profile)&&!!this.getProfile()}
+ previewValid(){const p=this.preview;return !!p&&this.current(p)&&this.owner()&&sameSource(p.expected_material,this.world?.inventory?.pocket?.[p.material_slot])&&sameSource(p.expected_target,this.world?.inventory?.pocket?.[p.target_slot])&&profile(p.profile)&&!!this.getProfile(p.expected_material.item)}
  cancel(){this.materialChoice=null;this.targetChoice=null;this.preview=null;this.note=this.flight||this.operation&&!settled(this.operation)?'已收起选择；已发送请求不能撤销，仍等待服务器结果。':'已取消选择，未发送附加属性请求。';this.paint()}
  close(){this.cancel()}
- clear(){this.serial++;this.world=null;this.capability=null;this.snapshotReady=false;this.materialChoice=null;this.targetChoice=null;this.preview=null;this.note='连接变化，等待服务器同步；不会自动重发。';this.paint()}
+ clear(){this.serial++;this.world=null;this.capability=null;this.capabilities=null;this.snapshotReady=false;this.materialChoice=null;this.targetChoice=null;this.preview=null;this.note='连接变化，等待服务器同步；不会自动重发。';this.paint()}
  sameIntent(a,b){return a.request_id===b.request_id&&a.material_slot===b.material_slot&&a.target_slot===b.target_slot&&sameSource(a.expected_material||a.material,b.material)&&sameSource(a.expected_target||a.target,b.target)}
  applyOperation(op){
   if(!receipt(op)||Object.hasOwn(op,'epoch')&&op.epoch!==this.epoch||this.retired.has(op.request_id)||op.request_id===this.previous?.operation.request_id)return false;
@@ -81,7 +92,7 @@ class EquipmentEnchantUI {
   if(this.stream===stream&&this.epoch===state.epoch&&int(state.last_event_id,Number.MAX_SAFE_INTEGER)&&state.last_event_id<this.eventId)return;
   const w=state.world,hasOwner=typeof w?.map==='string'&&!!w.map&&int(w.player?.entity_id,1023),sameOwner=this.epoch===state.epoch&&(!hasOwner||this.map===w.map&&this.actor===w.player.entity_id);
   if(!sameOwner){for(const op of [this.operation,this.flight])if(op)this.retired.add(op.request_id);this.operation=null;this.flight=null;this.previous=null;this.refreshed.clear()}
-  this.serial++;this.epoch=state.epoch;this.stream=stream;this.world=w||null;this.capability=copy(state.enchant_capability);this.snapshotReady=state.ready!==false&&(state.phase===undefined||state.phase==='online');if(hasOwner||!sameOwner){this.map=w?.map;this.actor=w?.player?.entity_id}this.eventId=int(state.last_event_id,Number.MAX_SAFE_INTEGER)?state.last_event_id:0;this.materialChoice=null;this.targetChoice=null;this.preview=null;this.note='';
+  this.serial++;this.epoch=state.epoch;this.stream=stream;this.world=w||null;this.capability=copy(state.enchant_capability);this.capabilities=copy(state.enchant_capabilities);this.snapshotReady=state.ready!==false&&(state.phase===undefined||state.phase==='online');if(hasOwner||!sameOwner){this.map=w?.map;this.actor=w?.player?.entity_id}this.eventId=int(state.last_event_id,Number.MAX_SAFE_INTEGER)?state.last_event_id:0;this.materialChoice=null;this.targetChoice=null;this.preview=null;this.note='';
   const previous=w?.inventory_previous;
   if(exact(previous,['original_epoch','prior_session','operation'])&&previous.prior_session===true&&int(previous.original_epoch,Number.MAX_SAFE_INTEGER)&&previous.original_epoch<state.epoch&&receipt(previous.operation)&&['unconfirmed','conflict'].includes(previous.operation.status)&&(!Object.hasOwn(previous.operation,'epoch')||previous.operation.epoch===previous.original_epoch)){this.previous=copy(previous);this.retired.add(previous.operation.request_id)}
   if(hasOwner&&w?.inventory_operation)this.applyOperation(w.inventory_operation);
@@ -122,6 +133,11 @@ class EquipmentEnchantUI {
   // Root projects authoritative inventory first. Full snapshots cannot supply missing ACKs.
   this.paint();
  }
+ operationLabel(op){
+  if(op.status==='confirmed'&&op.observed.result?.result===2)return '服务器已确认随机附加属性失败，消耗 1 件材料，装备保持原样。';
+  if(op.status==='confirmed'&&op.observed.result?.result===3)return '服务器已确认随机附加属性失败，消耗 1 件材料，目标装备已销毁。';
+  return labels[op.status];
+ }
  name(item){return root.GAME_CATALOG?.items?.[item]?.name||`物品 ${item}`}
  paint(){
   if(this.materialChoice&&!this.choiceValid(this.materialChoice)||this.targetChoice&&!this.choiceValid(this.targetChoice)||this.preview&&!this.previewValid()){
@@ -130,14 +146,14 @@ class EquipmentEnchantUI {
   const gate=this.gate(),p=this.preview;
   const option=(value,text)=>{const n=document.createElement('option');n.value=value;n.textContent=text;return n};
   for(const kind of ['material','target']){
-   const rows=[];for(let slot=0;slot<80;slot++){const r=this.world?.inventory?.pocket?.[slot];if(source(r,kind==='material')&&r.slot===slot)rows.push(option(String(slot),`背包槽 ${slot} · ${this.name(r.item)} × ${r.count}`))}
+   const rows=[];for(let slot=0;slot<80;slot++){const r=this.world?.inventory?.pocket?.[slot];if(source(r,kind==='material')&&r.slot===slot&&(kind!=='material'||this.getProfile(r.item)))rows.push(option(String(slot),`背包槽 ${slot} · ${this.name(r.item)} × ${r.count}`))}
    this.$(kind).replaceChildren(option('',kind==='material'?'请选择附加属性材料…':'请选择背包装备…'),...rows);this.$(kind).value=this[kind+'Choice']?String(this[kind+'Choice'].record.slot):'';this.$(kind).disabled=!!gate||!rows.length;
   }
   this.$('select').disabled=!!gate||!this.materialChoice||!this.targetChoice;
   this.$('confirm').disabled=!!gate||!p;this.$('cancel').disabled=!(p||this.materialChoice||this.targetChoice);
-  this.$('preview').textContent=p?`消耗 ${this.name(p.expected_material.item)} 1 件，为 ${this.name(p.expected_target.item)} 添加附加属性 1 / 等级 1。当前材料 ${p.expected_material.count} 件 → ${p.expected_material.count-1} 件。原规则固定成功，实际结果以服务器确认为准。${p.expected_target.item===201?'该装备可添加属性，不表示当前角色能够穿戴。':''}`:'从背包选择材料与目标装备，预览消耗 1 件材料和目标附加属性后确认；取消不发送请求。';
+  this.$('preview').textContent=p?`消耗 ${this.name(p.expected_material.item)} 1 件，为 ${this.name(p.expected_target.item)} 添加附加属性 1 / 等级 1。当前材料 ${p.expected_material.count} 件 → ${p.expected_material.count-1} 件。${p.profile.random?(p.expected_target.item===201?'原规则随机成功或失败；失败时可能保留或永久销毁这件装备，无论结果均消耗材料。':'原规则随机成功或失败；失败时装备保持原样，材料仍消耗。'):'原规则固定成功，实际结果以服务器确认为准。'}${p.expected_target.item===201?'该装备可添加属性，不表示当前角色能够穿戴。':''}`:'从背包选择材料与目标装备，预览消耗 1 件材料和目标附加属性后确认；取消不发送请求。';
   const history=this.previous?'上次附加属性记录未完整确认；当前状态仅供核对，不补记旧请求成功。':'';
-  this.$('status').textContent=[this.bound()&&this.operation?labels[this.operation.status]:this.bound()?history:'',this.note,gate].filter(Boolean).join(' ');
+  this.$('status').textContent=[this.bound()&&this.operation?this.operationLabel(this.operation):this.bound()?history:'',this.note,gate].filter(Boolean).join(' ');
  }
 
 }

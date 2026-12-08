@@ -225,7 +225,7 @@ class EquipmentEnchantSessionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_unknown_c4_preserves_authority_and_recovers_pending_only(self):
         for packet in (b'\xc4', bytes.fromhex('c40100'), bytes.fromhex('c4000013'),
-                       bytes.fromhex('c40200'), bytes.fromhex('c4010113'),
+                       bytes.fromhex('c40400'), bytes.fromhex('c4010113'),
                        bytes.fromhex('c4010050'), bytes.fromhex('c401001300')):
             with self.subTest(packet=packet.hex()):
                 await self.fresh()

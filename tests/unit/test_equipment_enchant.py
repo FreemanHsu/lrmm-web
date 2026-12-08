@@ -242,7 +242,7 @@ class EquipmentEnchantTests(unittest.TestCase):
     def test_constructor_rejects_incomplete_or_nonordinary_records(self):
         for material in (True, False):
             base = record(875, 17, 2) if material else record(201, 3)
-            cases = [None, {}, dict(base, extra=0), dict(base, item=311), dict(base, slot=18)]
+            cases = [None, {}, dict(base, extra=0), dict(base, item=319), dict(base, slot=18)]
             cases += [dict(base, **{key: 1}) for key in
                       ('option', 'option_level', 'duration', 'synergy', 'synergy_level')]
             cases += [{key: value for key, value in base.items() if key != missing}

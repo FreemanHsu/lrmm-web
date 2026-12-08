@@ -105,4 +105,29 @@ test('replacement owner or map retires old request and isolates its late respons
 test('failed refresh and phase loss do not release a submitted request',async()=>{
  const x=setup();x.live.refresh=()=>Promise.reject(Error('offline'));x.select();const done=x.ui.confirm();x.calls[0].reject(Error('lost'));await done;assert.match(x.node('status').textContent,/同步未完成/);x.ui.event({type:'phase',epoch:3,id:7,phase:'offline'});assert.equal(x.ui.busy,true);await x.ui.confirm();assert.equal(x.calls.length,1);assert.equal(x.node('confirm').disabled,true);
 });
+const randomState=()=>{const s=state();s.enchant_capabilities={profiles:[profile(),{...profile(),profile_id:'ordinary-hit-stone-311-v1',material_item:311,random:true}]};s.world.inventory.pocket[0]=item(311,0,2);return s};
+function randomReceipt(body,code,status='confirmed'){
+ const o=receipt(body,status);o.profile_id='ordinary-hit-stone-311-v1';o.observed.result={result:code,target_slot:code===1?body.target_slot:null};
+ if(code===2)o.expected_after.target=copy(o.target);if(code===3)o.expected_after.target=null;return o;
+}
+test('random risk preview uses selected material and target; cancellation sends nothing',async()=>{
+ const x=setup(randomState());for(const target of [1,2]){assert.ok(x.select(0,target));assert.match(x.node('preview').textContent,/随机成功或失败/);assert.doesNotMatch(x.node('preview').textContent,/固定成功/);assert.match(x.node('preview').textContent,target===1?/永久销毁/:/保持原样/);x.ui.cancel();await x.ui.confirm()}assert.equal(x.calls.length,0);
+ const s=randomState();delete s.enchant_capabilities;const y=setup(s);assert.equal(y.ui.selectMaterial(0),false);
+ const z=setup(randomState());assert.ok(z.select(0,1));z.ui.capabilities.profiles[1].random=false;await z.ui.confirm();assert.equal(z.calls.length,0);
+});
+test('random retained and destroyed outcomes settle with all receipts; late success cannot overwrite',async()=>{
+ for(const code of [1,2,3]){const x=setup(randomState());assert.ok(x.select());const before=copy(x.ui.world),done=x.ui.confirm(),request=x.calls[0];const r=randomReceipt(request.body,code);x.event(r);assert.equal(x.ui.operation.status,'confirmed');assert.equal(x.ui.busy,false);assert.match(x.node('status').textContent,code===2?/失败.*保持原样/:code===3?/失败.*已销毁/:/添加目标附加属性/);assert.deepEqual(x.ui.world,before);x.event(randomReceipt(request.body,1));assert.equal(x.ui.operation.observed.result.result,code);request.resolve({status:'confirmed'});await done;assert.equal(x.calls.length,1)}
+});
+test('random failures require original target85 and reject impossible necklaces or fixed outcomes',async()=>{
+ const x=setup(randomState());x.select();const done=x.ui.confirm(),request=x.calls[0],partial=randomReceipt(request.body,2,'pending');partial.observed.material=true;partial.observed.target=false;x.event(partial);assert.equal(x.ui.busy,true);const missing=randomReceipt(request.body,2);missing.observed.target=false;x.event(missing);assert.equal(x.ui.operation.status,'pending');x.event(randomReceipt(request.body,2));request.resolve({});await done;
+ const y=setup(randomState());y.select(0,2);const pending=y.ui.confirm(),r=y.calls[0];y.event(randomReceipt(r.body,3));assert.equal(y.ui.operation,null);y.event(randomReceipt(r.body,2));r.resolve({});await pending;
+ const z=setup();z.select();const finished=z.ui.confirm(),q=z.calls[0],bad=randomReceipt(q.body,2);bad.profile_id=profile().profile_id;z.event(bad);assert.equal(z.ui.operation,null);z.event(receipt(q.body,'confirmed'));q.resolve({});await finished;
+});
+test('contradictory random results retain strict conflict and recovered history',async()=>{
+ for(const first of [2,3])for(const next of [0,1,2,3].filter(v=>v!==first)){
+  const x=setup(randomState());x.select();const done=x.ui.confirm(),r=x.calls[0],op=randomReceipt(r.body,first,'pending');op.observed.material=false;op.observed.target=false;x.event(op);
+  const conflict=copy(op);conflict.status='conflict';conflict.observed.result={result:next,target_slot:next===1?1:null};x.event(conflict);assert.equal(x.ui.operation.status,'conflict');assert.equal(x.ui.busy,true);r.resolve({});await done;
+  const s=randomState();s.epoch=4;s.world.inventory_previous={original_epoch:3,prior_session:true,operation:conflict};x.live.epoch=4;x.live.generation=2;x.ui.sync(s);assert.equal(x.ui.previous.operation.status,'conflict');assert.match(x.node('status').textContent,/上次附加属性/);assert.equal(x.calls.length,1);
+ }
+});
 (async()=>{for(const [name,fn] of tests){await fn();console.log('ok - '+name)}console.log(tests.length+' enchant UI tests passed')})().catch(error=>{console.error(error);process.exitCode=1});

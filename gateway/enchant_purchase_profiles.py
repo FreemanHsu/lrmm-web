@@ -104,5 +104,38 @@ _PROFILES = {'201': {'profile_id': 'ordinary-201-v1',
          'current_configuration_sha256': '70448c7ddb928e975c0aaba66fc5839cce4afa698b6693f476e43de49de31b64',
          'generation_evidence_sha256': '18c148559bab17e132cd85f82c44fe1ef2045f8828aaa4e715bf6b205921cc2f'}}
 
+# T804/T806: exact311 zero-generation plus original zero-price85/BE flow.
+_PROFILES['311'] = copy.deepcopy(_PROFILES['875'])
+_PROFILES['311'].update(
+    profile_id='ordinary-311-v1',item=311,restrict_type=0,
+    source_item_offset=40323,
+    configuration={'idx': 311,
+ 'type': 4,
+ 'price': 0,
+ 'maxCnt': 999,
+ 'require_level': 0,
+ 'require_type': 0,
+ 'require_value': 0,
+ 'equip_type': 1,
+ 'equip_part0': 0,
+ 'equip_part1': 0,
+ 'equip_part2': 0,
+ 'block_part0': 0,
+ 'block_part1': 0,
+ 'duration': 0,
+ 'duration_type': 0,
+ 'restrict_type': 0,
+ 'make_synergy_type': 0,
+ 'make_synergy_level': 0,
+ 'roll_spell_idx': 0,
+ 'roll_spell_level': 0,
+ 'rarity': 0,
+ 'barter_price': 0},
+    evidence=['docs/evidence/t804-random-enchant-source.json','docs/evidence/t804-zero-price-source.json','docs/evidence/t806-random-enchant-config-02.json'],
+    evidence_sha='c4769793e9f59e43a3b93b244173662e6b52cb77d2c38b460a18ba34282daee2',
+    current_configuration_evidence='docs/evidence/t806-random-enchant-config-02.json',
+    current_configuration_sha256='76a4101d26929b45d507d59686e6783443dd6039b5e48857e34b51bf6b0769a2',
+    generation_evidence_sha256='4e4adecd10ccd81545570374e051bbd18486927f9567492448683f51c4bded9b')
+
 def profiles():
     return copy.deepcopy(_PROFILES)
