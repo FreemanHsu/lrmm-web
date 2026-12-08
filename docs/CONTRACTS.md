@@ -1,3 +1,19 @@
+# T784–T787 · 普通固定发色使用
+
+配置已核806/807/808普通单件：profile_id ordinary-dye-<item>-v1、item/name/target3/quantity1/color，具体由gateway/dye_profiles.py定义，snapshot新增dye_item_capabilities={profiles:[...] }。只有完整八字段普通源（count1及五附加字段0），不能用maxCnt0当不可使用。三固定色不是随机，同色仍耗一件。
+
+POST /api/inventory/use-dye：严格{epoch,request_id,source_slot,expected,expected_color}，expected是完整源记录，expected_color是本次预览的主人当前u16颜色，不接受目标/颜色选择/数量参数。共享inventory_intent/request去重/经济锁/写锁内guard/RX floor/同world与entry上下文；expected_color/源/死亡变化在写前阻止。结果未知只重新同步，不重发。root负责接共享会话，代理不得私改公共I/O。
+
+纯gateway/dye_item.py：dye_use_request(source)返回84 slot03；character_color(body)仅严格4字节FC/通道0，返回{channel:0,color:u16}，其它拒绝。DyeItemUse(request_id,source,item,*,color_before)依据固定profile，不允许外传染色值；属性request_id/source供现inventory调用。public返回独立clone的严格字段{kind:'use_dye',request_id,source_slot,item,profile_id,status,state_before:{color:before},expected_after:{color:fixed},observed:{source:bool,color:null|u16}}。status pending/confirmed/unconfirmed/conflict；observed.source只在实际源85清槽后true，color保留实际FC值包括冲突值。
+
+observe(pocket,slot=None,full=False)、observe_color(pocket,channel,color)返回None或terminal字符串；同会话两证任意顺序确认，重复幂等，full68/源替换/色值冲突不能造成功，full68终止unconfirmed。finish只接受unconfirmed/conflict且不覆盖已有终态。非法输入原子失败，不改输入。root保证write后floor，pure不生成状态/transport；正常结果无独立ACK，不把新66颜色/68补入旧意图。
+
+root处理FC先投影world.player.color再emit character_color(channel0,color)，前端LiveConnection同样先更新当前world再分发UI/AvatarRenderer.select(valid)。事件依旧受epoch/stream/id隔离；未知channel/畸形包不得更新颜色，必要脱敏诊断沿原网关。原FC没有实体ID，只更新主人，不推断远端发色广播。
+
+DyeItemUI(view)沿PetStatItemUI的独立world/epoch/generation、view.live和view.dyeItemGate()空串允许；sync(snapshot,generation)、event(event,generation)、selectSource(slot,record)、cancel()/clear()及busy getter。DOM dye-item-confirm/cancel/preview/status，背包外部入口由root调用selectSource；不要求独立select按钮。正常预览显示名称/固定颜色名/消耗1件，原色相同要明确提示仍消费；不在确认前修改角色外观。唯一POST使用上述body，当前回执确认只读；颜色事件本身不冒充消费确认；同会话刷新保持已知操作，inventory_previous只读历史且不自动重发。晚HTTP不能覆盖SSE，未决refresh最多一次。shared gate优先沿已有约定，不让自己的preview锁死自己的提交。
+
+T787仅导出已证type0既有装备和空装备两组合×三固定颜色；不据资源生成宣称实际使用/存档/Windows已通过。root接索引和缓存清单，所有其它角色/装备缺精确图继续明确未导出，不能用旧发色蒙混。
+
 # 公共接口与协作契约
 
 基线：143063a；最后更新：2026-12-06。公共代码由主 agent 协调，子任务只能写分派路径。
