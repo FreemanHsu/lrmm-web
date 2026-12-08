@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Build pinned fireball8/lv5 dual effects and original WAV94, offline only.
 
-Explicit output is restricted to this checkout's var/t738-assets. Whole-source
+Explicit output is restricted to this checkout's var/t738-assets or web/fireball. Whole-source
 SHA checks precede parsing, and all structural checks precede staging output.
-No renderer, actor pose, live state, asset cache or configuration is modified.
+No renderer, actor pose, live state or configuration is modified.
 """
 import argparse
 import hashlib
@@ -293,7 +293,8 @@ def build_fireball_assets(client_root, output_dir, *, profile=PROFILE):
     output_dir = output_dir.resolve()
     # Do not resolve the allowed root: a redirected var/ must not grant new scope.
     isolated = ROOT / 'var/t738-assets'
-    require(output_dir.is_relative_to(isolated), 'Output must be under this checkout var/t738-assets')
+    require(output_dir.is_relative_to(isolated) or output_dir == ROOT / 'web/fireball',
+            'Output must be under this checkout var/t738-assets or exactly web/fireball')
     require(not output_dir.is_relative_to(client_root) and not client_root.is_relative_to(output_dir),
             'Output must not overlap read-only source')
     names = ('0094.wav', 'manifest.json', 'fireball-assets.js')

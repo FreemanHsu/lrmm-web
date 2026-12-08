@@ -23,6 +23,7 @@ node tests/js/test_skill_learning_transport.js
 node tests/js/test_self_evasion_ui.js
 node tests/js/test_pet_heal_ui.js
 node tests/js/test_fireball_ui.js
+node tests/js/test_monster_stun_ui.js
 node tests/js/test_self_evasion_presentation.js
 node tests/js/test_skill_effect_transport.js
 node tests/js/test_growth_ui.js

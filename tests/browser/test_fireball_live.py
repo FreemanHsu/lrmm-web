@@ -76,17 +76,19 @@ def walk(x,goal,*,transition=None,limit=32,allow_collision_replan=False):
         require(progress=='reached','Party stopped short or movement context changed; no automatic continuation')
     raise AssertionError('Normal movement budget exhausted; no further action')
 
-def choose(s):
+def choose(s,*,stun=False):
     w=s['world'];owner=next(u for u in s['latest'] if u['slot']==0)
     require(owner.get('position_valid') is True and owner['cell']==owner['target'] and not owner.get('position_requires_resync'),'Fresh stationary owner required')
-    require(s.get('fireball_capability')==dict(skill=8,level=5,target='monster',mp_cost=65,max_distance=8,cooldown_ms=3500),'Verified capability missing')
-    require(any(r['skill']==8 and r['level']==5 for r in w['skills']) and w['player']['stats'][11]>=65,'Current learned skill and MP required')
+    profile=(dict(skill=4,level=6,target='monster',mp_cost=90,max_distance=8,cooldown_ms=6500,duration_ms=5500) if stun else dict(skill=8,level=5,target='monster',mp_cost=65,max_distance=8,cooldown_ms=3500))
+    require(s.get('monster_stun_capability' if stun else 'fireball_capability')==profile,'Verified capability missing')
+    require(any(r['skill']==profile['skill'] and r['level']==profile['level'] for r in w['skills']) and w['player']['stats'][11]>=profile['mp_cost'],'Current learned skill and MP required')
     rows=[]
     for e in w['entities'].values():
         if e['kind']!=4 or not 0<=e['id']<=1023 or e['status']==1 or e.get('hp',0)<=0:continue
         if 'target' in e:
             if e['cell']!=e['target']:continue
         elif 'deadline' in e:continue
+        if stun and 4 in (e.get('skill_observations') or {}).get('active_skills',[]):continue
         distance=max(abs(a-b) for a,b in zip(owner['cell'],e['cell']))
         if distance<=8:rows.append((distance,e['id'],e))
     require(rows,'No fresh stationary monster in range; no cast')
@@ -138,7 +140,7 @@ def proofs(rows,entry,target,before_mp):
         return dict(alarms=alarms,adjacent_mp_debits=debits,target_deaths=deaths)
     finally:sys.path.pop(0)
 
-def run(x,raw):
+def prepare_monster_target(x,selector=choose):
     p=x.page;p.goto(ORIGIN+'/',wait_until='domcontentloaded');p.wait_for_function('!!window.fireballUI && !!window.gameplay')
     s=x.snapshot('fresh_gateway');require(s['phase']=='offline' and not s['connected'] and s['world'] is None,'Gateway occupied')
     x.click('#character-login','/api/login',{'select_character':True});s=x.wait(lambda s:s['phase']=='selecting');x.snapshot('actual_roster',s)
@@ -156,7 +158,7 @@ def run(x,raw):
     # actual visible target for bounded ordinary approach, not a historical
     # hunting coordinate. Re-enter once for a fresh stationary owner report.
     s=x.wait(monster_visible,timeout=10)
-    try:choose(s)
+    try:selector(s)
     except AssertionError:
         entities=[e for e in s['world']['entities'].values() if e.get('kind')==4 and e.get('status')!=1 and e.get('hp',0)>0]
         goal=p.evaluate('''entities=>{
@@ -175,7 +177,15 @@ def run(x,raw):
         s=walk(x,goal['cell'],limit=4)
         epoch=s['epoch'];x.write('/api/resync',dict(epoch=epoch),lambda:p.evaluate('e=>worldPreview.live.post("/api/resync",{epoch:e})',epoch))
         s=x.wait(lambda s:complete(s) and s['epoch']>epoch,timeout=60);x.snapshot('stationary_hunting_entry',s)
-        s=x.wait(cast_ready,timeout=10)
+        def ready(s):
+            if not complete(s):return False
+            try:selector(s);return True
+            except AssertionError:return False
+        s=x.wait(ready,timeout=10)
+    return s
+
+def run(x,raw):
+    p=x.page;s=prepare_monster_target(x)
     target=choose(s);p.locator('#monster-list').select_option(target['key']);x.panel('skills')
     counts=writes(s);n=len(x.report['requests']);p.locator('#fireball-select').click();x.shot('preview');p.locator('#fireball-cancel').click()
     require(len(x.report['requests'])==n and writes(x.state())==counts,'Cancel sent a command');x.report['cancel_zero_POST']=True

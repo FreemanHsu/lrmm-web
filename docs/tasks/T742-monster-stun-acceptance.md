@@ -1,0 +1,7 @@
+# T742 · root昏迷术玩家流程验收
+
+依赖T739会话/API、T740正常页、T736/T737纯契约。当前无自有游戏连接，不能把root准备driver当实际已执行。root唯一操作权，待集成/专项/离线Chrome之后冻结源码再单次实服。当前配置SQL已完整核对并退出console，见t739-monster-stun-config-01。
+
+复用OwnedSession、已验正常整队plan/command/progress和共同prepare_monster_target；有限普通接近当前实际可见怪物，必要一次重新入图取权威静止主人，最多原有4段；不硬编码旧怪物/历史坐标。choose只增加固定stun profile，既有fireball默认不变。新test_monster_stun_live.py限定一次4lv6施放：正常I目标/预览/取消零POST，再freshMP/identity确认；MP+99双证，confirmed后等待当前同代45服务器结束（最多12秒，不本地补状态），随后一次恢复/unknown观察/only64/69及正常下线。随机/拒绝/未决不重试、不改概率；所有资产差异保留根审。确认路径缺45或生命周期失效则保留failure并下线，不伪成功。当前未执行实服。
+
+离线normal-page harness共享fireball SETUP和offline_page静态GET隔离，明确合成标签：I/F1/预览取消/共享技能锁、先观察活动后MP成功、迟到HTTP/重复、服务器结束投影、新entry未知、手机面板。不把synthetic当真实45样本。tests/unit/test_monster_stun_live_driver.py两个专项核当前profile/active不可重选和原MP/99/45按epoch/target隔离；旧driver四项通过。根审工具/测试重用，不派生另一移动实现。
