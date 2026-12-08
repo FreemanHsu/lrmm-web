@@ -107,7 +107,90 @@ def actual_kill_inputs():
     return report,state,ref,fight,folder
 
 
+def actual_collection_inputs():
+    report,_,_,_,folder=actual_kill_inputs()
+    paths=[folder/'report.json',folder.parent/'t618-offline-final-state-01.json',folder.parent/'t618-root-verification-01.json']
+    terminal,proof=(d.read(path) for path in paths[1:])
+    args=dict(report_sha=d.sha(paths[0]),terminal_sha=d.sha(paths[1]),source_commit=report['source_commit'])
+    return report,terminal,proof,args,paths
+
+
 class DriverTests(unittest.TestCase):
+    def test_actual_collection_continuation_uses_complete_new_assets_without_success_rewrite(self):
+        report,terminal,proof,args,_=actual_collection_inputs();unchanged=d.digest(report)
+        ref,cells=d.preparation_reference(report,terminal,proof,**args)
+        baseline=next(v['state'] for v in report['steps'] if v['step']=='before_owned_cleanup')
+        self.assertEqual(ref,reference(baseline));self.assertEqual(cells,proof['possible_owner_cells'])
+        self.assertEqual((baseline['epoch'],terminal['epoch'],terminal['retry']),(226,227,0))
+        self.assertEqual((ref['player']['level'],ref['player']['gold'],ref['skill_points']),(13,792535,8))
+        self.assertEqual(ref['pets']['0:0']['experience'],'28769');self.assertEqual(len(ref['pets']),6)
+        self.assertEqual(d.digest(report),unchanged);self.assertEqual(report['status'],'failed');self.assertEqual(report['pickups'],[])
+        self.assertNotIn('_battle_binding',ref)
+
+    def test_collection_continuation_rejects_unbound_or_replayed_evidence(self):
+        base=actual_collection_inputs()
+        for problem in ('report_sha','status','baseline_sha','source_count','source_after','close','assets','pickup','recall',
+            'reentry','cells','budget','generation','state','terminal','experience'):
+            report,terminal,proof,args=deepcopy(base[:4])
+            if problem=='report_sha':args['report_sha']=proof['report_sha256']='0'*64
+            if problem=='status':proof['status']='verified_other_failure'
+            if problem=='baseline_sha':proof['baseline_state_sha256']='0'*64
+            if problem=='source_count':proof['source_files_verified']-=1
+            if problem=='source_after':proof['source_verified_after']=False
+            if problem=='close':proof['owned_cleanup_close_verified']=False
+            if problem=='assets':proof['full_other_assets_verified']=False
+            if problem=='pickup':proof['leaf_picked_up']=True
+            if problem=='recall':proof['pet_recalled']=True
+            if problem=='reentry':proof['reentry_verified']=True
+            if problem=='cells':proof['possible_owner_cells'].append([185,133])
+            if problem=='budget':report['budget']['counts'][d.ATTACK]=2
+            if problem=='generation':report['requests'][3]['body']['generation']+=1
+            if problem=='state':next(v['state'] for v in report['steps'] if v['step']=='before_owned_cleanup')['world']['player']['gold']+=1
+            if problem=='terminal':terminal['transport']['last_close']=None
+            if problem=='experience':proof['actual_pet_experience_after']='23569'
+            with self.subTest(problem=problem),self.assertRaises(AssertionError):d.preparation_reference(report,terminal,proof,**args)
+
+    def test_collection_preflight_fresh227_starts_empty_attempt(self):
+        report,terminal,proof,args,paths=actual_collection_inputs()
+        with tempfile.TemporaryDirectory() as out:
+            a,_,_=preflight_inputs(out)
+            for name,path in zip(d.INPUTS,paths):setattr(a,name,str(path));setattr(a,name+'_sha256',d.sha(path))
+            a.preparation_source_commit=args['source_commit'];a.before_epoch=227
+            fresh=deepcopy(terminal);fresh['retry']=0;fresh['transport']['last_close']=None
+            Path(a.offline_state).write_text(json.dumps(fresh));a.offline_state_sha256=d.sha(Path(a.offline_state))
+            lease=d.read(Path(a.root_lease));lease.update(before_offline_epoch=227,offline_state_sha256=a.offline_state_sha256)
+            Path(a.root_lease).write_text(json.dumps(lease));a.root_lease_sha256=d.sha(Path(a.root_lease))
+            with patch.object(d,'hashes',return_value={}),patch.object(d.q,'head',return_value=a.source_commit):source,ref=d.preflight(a)
+            r=d.Run(a,source,ref,Path(out));r.fresh_gateway(fresh)
+            self.assertEqual(r.report['preparation_baseline']['original_tool'],'T618')
+            self.assertEqual(r.report['preparation_baseline']['original_report_status'],'failed')
+            self.assertEqual(r.report['fights'],[]);self.assertEqual(r.report['pickups'],[])
+            self.assertEqual(r.report['events'],[])
+            with self.assertRaises(AssertionError):r.fresh_gateway(terminal)
+
+    def test_collection_initial66_omitted_owner_xp_stays_unexposed(self):
+        report,terminal,proof,args,_=actual_collection_inputs()
+        ref,cells=d.preparation_reference(report,terminal,proof,**args)
+        s=deepcopy(next(v['state'] for v in report['steps'] if v['step']=='before_owned_cleanup'))
+        s['epoch']=228;s['retry']=0;s['last_event_id']=77
+        for key in ('experience','base_experience','next_experience'):s['world']['player'].pop(key)
+        old=ref['pets']['0:0'];raw=bytearray.fromhex(old['record_hex'])
+        struct.pack_into('<H',raw,35,old['level'])
+        struct.pack_into('<3Q',raw,37,*(int(old[k]) for k in ('experience','base_experience','next_experience')))
+        s['world']['pets']['0:0']=row(PetView.from_packet(b'\x67'+raw),old['generation']+1)
+        cell=cells[-1];s['world']['player']['cell']=cell
+        s['latest'][0].update(cell=cell,target=cell,position_valid=True,position_requires_resync=False)
+        s['latest'][0].pop('request_id',None)
+        with tempfile.TemporaryDirectory() as out:
+            r=run(out);r.reference=deepcopy(ref);r.pocket=deepcopy(ref['inventory']['pocket']);r.args.saved_cells=cells
+            r.inspect=Mock();r.view=Mock();r.snapshot=Mock();r.shot=Mock()
+            r.entry(s,initial=True)
+            self.assertEqual(set(r.report['initial_unexposed_growth_fields']),{'experience','base_experience','next_experience'})
+            self.assertFalse(r.report['initial_owner_experience_save_verified'])
+            self.assertNotIn('experience',r.reference['player']);self.assertEqual(r.reference['pets']['0:0']['experience'],'28769')
+            bad=deepcopy(s);bad['world']['player']['gold']+=1
+            with self.assertRaises(AssertionError):d.q.recovered_assets(dict(world=ref),bad,ref['inventory']['pocket'])
+
     def test_actual_death_growth_then_late7b_is_one_ordered_settlement(self):
         report,state,ref,fight,_=actual_kill_inputs();unchanged=d.digest(report['events'])
         d.assets(ref,state,report['events'])

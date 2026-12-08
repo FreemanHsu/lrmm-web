@@ -53,3 +53,12 @@ T618本地独立按原接收顺序重建完整主人资产，不再把宠物事�
 ### 已闭合结算后的目标离开
 
 root审查指出已完成结算后死体正常6D不应使原资产证明失效。只在完整结算边界内要求原binding代次及无移除；边界后有明确6D时允许死体缺失，同key重入必须另有真实新generation实体事件，不能再作为旧攻击/旧掉落的新归属。批内6D、换代、竞争仍拒绝；没有后继移除证据的缺体也不放行。等待期限固定锚定首death/reward，不随晚到伤害移动；Run首pending本地deadline同样锁定。40项离线专项4.273秒通过，包括批后移除/新代和批内反例、固定两秒超时。原actual报告不变。
+
+
+## actual01后续尝试输入桥接（独立提交）
+
+仅新增接受原T618 actual01报告SHA `0d30bafbd831be97158bdb076b8646be7ed2525442fdcd3fd3682c33393a4ffd`，不重用T616旧资产。沿用三个preparation参数，root proof必须为`verified_pet_kill_growth_and_unpicked_leaf`并绑定真实source/digest/验证文件数、完整baseline state SHA、历史terminal SHA、完整资产/源码/正常owned close/真实移动与宠战证明。唯一`before_owned_cleanup`226保持active0/5pocket；实际terminal227与独立fresh227分别严格验证，root possible_owner_cells必须等于实际有限native路径。原report继续failed，原错误与未pickup/未召回/未reentry事实不改写，proof本身SHA继续由CLI绑定。
+
+新报告明确保留来源tool/status/step。新尝试events/fights/pickups为空，不继承旧ground归属，不把实际已出现而未拾取的357宣称完成；最多一次新宠战等原上限不变。新66未暴露主人experience/base/next时复用既证`recovered_assets`规则，只记录unexposed字段，不硬填旧值、不宣称主人XP跨entry保存。宠物28769成长后的新67仍须通过所有功能字段及既定原字节保护。
+
+44项离线专项4.620秒全过。新增四组直接读取已公开actual原报告、terminal与rootproof，覆盖精确桥接/篡改与重放拒绝、226/227与独立fresh227、新尝试无旧事件归属，以及初始66遗漏XP但其它资产仍严格。此前40项保持通过。原始公开档案未修改、未复制到子树；无实服、API、浏览器、网络、进程、配置或共享缓存操作。真实新entry、后续随机357双证拾取、召回与恢复仍由root独占执行。本任务必要产物仅三个受控文件，验收集成后的worktree清理由root统一处理。

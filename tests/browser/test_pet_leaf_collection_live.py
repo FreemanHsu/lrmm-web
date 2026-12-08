@@ -21,6 +21,7 @@ LOGIN,SELECT,MOVE,ATTACK,STOP,PICKUP,RESYNC,LOGOUT=q.LOGIN,q.SELECT,q.MOVE,q.ATT
 RECALL='/api/pets/recall'
 INPUTS=('preparation_report','preparation_terminal','preparation_proof')
 FROZEN_INPUTS=(*INPUTS,'offline_state')
+FAILED_COLLECTION_REPORT_SHA='0d30bafbd831be97158bdb076b8646be7ed2525442fdcd3fd3682c33393a4ffd'
 FAILED_PREPARATION_REPORT_SHA='f3d421a4b04b339d2264d0fb3ef4f9a8978c75504b479df549b5706781233728'
 OWN=('tests/browser/test_pet_leaf_collection_live.py','tests/unit/test_pet_leaf_collection_live_driver.py','docs/tasks/T618-pet-leaf-collection-live.md')
 original_hashes,original_assets,original_expected,original_cross=q.hashes,q.assets,q.expected_post,q.cross_entry_pets
@@ -424,7 +425,64 @@ def failed_preparation_baseline(report,terminal,proof,report_sha):
     return state
 
 
+def prepared_reference_state(s,close):
+    w=s['world'];prepared_pets(w['pets'])
+    require(s['epoch']==close['public'] and s['retry']==close['retry'] and s['ready'] is True and s['connected'] is True
+        and s['phase']=='online' and s['pending'] is None and w['map']=='023' and w['player']['name']=='1707120702'
+        and w['player']['type']==0 and w['quests']=={'1':2,'2':1} and not w['inventory']['equipment']
+        and not w['combat']['target'] and not w['pickup_pending'] and q.healthy(s)
+        and not any(v['item']==357 for v in w['inventory']['pocket'].values()),'Complete healthy prepared023 without leaf required')
+    require(s['transport']['zone_connections']==close['zones']==1 and not s['transport']['handoffs'],'Prepared close topology differs')
+    reference={k:deepcopy(w[k]) for k in FIELDS};assets(reference,s)
+    return reference,q.saved_path(owner_only(s))
+
+
+
+def pet_kill_continuation_reference(report,terminal,proof,*,report_sha,terminal_sha,source_commit):
+    """Only the root-reviewed unpicked actual01; start a new bounded attempt."""
+    require(report_sha==FAILED_COLLECTION_REPORT_SHA and report.get('tool')=='T618' and report.get('status')=='failed'
+        and proof.get('status')=='verified_pet_kill_growth_and_unpicked_leaf' and proof.get('original_report_status')=='failed'
+        and report.get('actual_game_server') is True and report.get('real_browser') is True and report.get('synthetic_events') is False
+        and report.get('error')==dict(type='AssertionError',message='Pet growth requires preceding own pet damage/death')
+        and report.get('ended_offline') is True and report.get('normal_close_verified') is False
+        and report.get('errors')==[] and report.get('root_action_required') is False,
+        'Only exact root-reviewed failed T618 actual01 may supply continuation assets')
+    require(proof.get('report_sha256')==report_sha and proof.get('terminal_sha256')==terminal_sha
+        and proof.get('source_commit')==report.get('source_commit')==source_commit and re.fullmatch('[0-9a-f]{40}',source_commit or '')
+        and proof.get('source_digest')==report.get('source_digest')==digest(report['source_sha256'])
+        and proof.get('source_files_verified')==len(report['source_sha256'])
+        and all(proof.get(k) is True for k in ('source_verified_after','full_other_assets_verified','no_unresolved_economic_result',
+            'normal_close','owned_cleanup_close_verified','pet_attack_verified','pet_movement_verified')),
+        'Exact independent source/full-asset/attack/movement/owned-close proof required')
+    require(proof.get('leaf_picked_up') is False and proof.get('pet_recalled') is False and proof.get('reentry_verified') is False
+        and report.get('pickups')==[] and report.get('pet_recalled') is False and report.get('collection_confirmed') is not True
+        and report.get('budget')==dict(counts={path:1 for path in (LOGIN,SELECT,MOVE,ATTACK,LOGOUT)},poisoned=True)
+        and [r['path'] for r in report['requests']]==[LOGIN,SELECT,MOVE,ATTACK,LOGOUT]
+        and len(report.get('fights',[]))==1 and re.fullmatch('[0-9a-f]{64}',proof.get('raw_sha256',''))
+        and type(proof.get('raw_packets')) is int and proof['raw_packets']>0,
+        'One prior pet fight with no pickup/recall/reentry/economic replay required')
+    require(proof.get('baseline_step')=='before_owned_cleanup','Exact actual cleanup baseline required')
+    states=[r['state'] for r in report['steps'] if r['step']==proof['baseline_step']]
+    require(len(states)==1 and proof.get('baseline_state_sha256')==digest(states[0]),'Full original continuation state SHA required')
+    state=states[0];close=report['close_identity'];fight=report['fights'][0];pet=state['world']['pets']['0:0']
+    require({k:v for k,v in terminal.items() if k!='bridge_ms'}=={k:v for k,v in report['terminal_state'].items() if k!='bridge_ms'}
+        and proof.get('offline_epoch')==terminal['epoch'],'Exact actual continuation terminal required')
+    q.offline(terminal,close['public']+1,attempt=close['attempt'],zones=close['zones'],retry=close['retry'])
+    require(proof.get('actual_pet_experience_before')==fight['before']['world']['pets']['0:0']['experience']
+        and proof.get('actual_pet_experience_after')==pet['experience']
+        and proof.get('kill',{}).get('target')==fight['target']['entity']['key']
+        and proof.get('kill',{}).get('source')=='0:'+str(state['world']['player']['entity_id'])
+        and report['requests'][3]['body']==dict(epoch=fight['before']['epoch'],target=fight['target']['entity']['key'],
+            actor=0,generation=fight['before']['world']['pets']['0:0']['generation']),
+        'Original generation-bound pet attack and actual XP source required')
+    reference,cells=prepared_reference_state(state,close)
+    require(proof.get('possible_owner_cells')==cells,'Root possible owner cells must equal the actual finite reported path')
+    return reference,cells
+
+
 def preparation_reference(report,terminal,proof,*,report_sha,terminal_sha,source_commit):
+    if report.get('tool')=='T618':
+        return pet_kill_continuation_reference(report,terminal,proof,report_sha=report_sha,terminal_sha=terminal_sha,source_commit=source_commit)
     require(report.get('tool')=='T616' and report.get('status') in ('passed','failed') and report.get('actual_game_server') is True
         and report.get('real_browser') is True and report.get('synthetic_events') is False and report.get('source_commit')==source_commit
         and re.fullmatch('[0-9a-f]{40}',source_commit or '') and all(report.get(k) is True for k in
@@ -441,15 +499,7 @@ def preparation_reference(report,terminal,proof,*,report_sha,terminal_sha,source
             'Successful preparation must retain all original completion flags')
         states=[x['state'] for x in report['steps'] if x['step']=='before_normal_close'];require(len(states)==1,'Unique full T616 final state required')
         s=states[0]
-    w=s['world'];prepared_pets(w['pets'])
-    require(s['epoch']==close['public'] and s['retry']==close['retry'] and s['ready'] is True and s['connected'] is True
-        and s['phase']=='online' and s['pending'] is None and w['map']=='023' and w['player']['name']=='1707120702'
-        and w['player']['type']==0 and w['quests']=={'1':2,'2':1} and not w['inventory']['equipment']
-        and not w['combat']['target'] and not w['pickup_pending'] and q.healthy(s)
-        and not any(v['item']==357 for v in w['inventory']['pocket'].values()),'Complete healthy prepared023 without leaf required')
-    require(s['transport']['zone_connections']==close['zones']==1 and not s['transport']['handoffs'],'Prepared close topology differs')
-    reference={k:deepcopy(w[k]) for k in FIELDS};assets(reference,s)
-    return reference,q.saved_path(owner_only(s))
+    return prepared_reference_state(s,close)
 
 
 def preflight(a):
@@ -465,7 +515,7 @@ def preflight(a):
         and a.exclusive_root_lease,'Exact actual offline epoch/PID/root lease required')
     fresh=read(Path(a.offline_state).resolve());q.offline(fresh,a.before_epoch)
     a.saved_cells=cells
-    a.preparation_baseline=dict(original_report_status=r['status'],step=p.get('baseline_step') if r['status']=='failed' else 'before_normal_close',
+    a.preparation_baseline=dict(original_tool=r['tool'],original_report_status=r['status'],step=p.get('baseline_step') if r['status']=='failed' else 'before_normal_close',
         root_proof_status=p.get('status'),historical_terminal_epoch=t['epoch'],historical_terminal_retry=t['retry'])
     lease=read(Path(a.root_lease).resolve())
     expected=dict(owner='root',status='active',character='1707120702',slot=2,source_commit=current,loaded_gateway_commit=current,
@@ -523,6 +573,12 @@ class Run(q.Run):
 
     def entry(self,s,*,initial=False):
         differences=cross_pets(self.reference['pets'],s['world']['pets']) if initial else {}
+        if initial:
+            # Reuse the established new66 rule: omitted owner XP fields are
+            # unexposed, not invented from the previous entry or called saved.
+            self.reference,unexposed=q.recovered_assets(dict(world=self.reference),s,self.pocket)
+            self.report['initial_unexposed_growth_fields']=unexposed
+            self.report['initial_owner_experience_save_verified']=False
         self.reference['pets']=deepcopy(s['world']['pets']);self.reference['_event_floor']=s['last_event_id']
         self.reference['_roster_revision']=s['world']['pet_roster_revision']
         if initial:self.report['initial_pet_entry_differences']=differences
