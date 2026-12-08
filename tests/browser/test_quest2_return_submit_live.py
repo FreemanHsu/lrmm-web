@@ -32,6 +32,8 @@ QUEST_BEFORE={'1':2,'2':1}
 QUEST_AFTER={'1':2,'2':2}
 INPUTS=('leaf_report','leaf_terminal','leaf_proof')
 FROZEN_INPUTS=(*INPUTS,'offline_state')
+RESUME_INPUTS=('resume_report','resume_terminal','resume_proof')
+def input_names(a):return (*FROZEN_INPUTS,*RESUME_INPUTS) if getattr(a,'resume_report',None) else FROZEN_INPUTS
 DRAIN_EVENTS=q.DRAIN_EVENTS
 
 def offline(s, epoch, *, attempt=None, zones=0, retry=0):
@@ -126,7 +128,7 @@ def navigation(s, goal, *, gate=None, pacing=False):
     require(s['pending'] is None and m.get('position_valid') is True and not m.get('position_requires_resync')
         and 0 <= elapsed <= 600000 and type(m['budget']) is int and 1 <= m['budget'] <= 32, 'Current motion required')
     data=dict(flags=c['flags_b64'],metadata=c['metadata_b64'],motion=m,elapsed_ms=elapsed,pacing=pacing,
-        goal=goal,map=c['map'],gate=gate,approach=False,gate_bounds=GATES[c['map']][1] if gate else None)
+        goal=goal,map=c['map'],gate=gate,approach=gate is None and c['map']=='017' and goal==[125,87],gate_bounds=GATES[c['map']][1] if gate else None)
     result=json.loads(subprocess.check_output(['node','-e',NAV],input=json.dumps(data),cwd=ROOT,text=True,stderr=subprocess.PIPE,timeout=5))
     require(0 <= result['remaining_ms'] <= 12000, 'Bounded pacing required')
     if not pacing:
@@ -327,14 +329,49 @@ def leaf_reference(report,terminal,proof,*,report_sha,terminal_sha,source_commit
     return ref,saved_path(s)
 
 
+def route_resume(reference, a):
+    r,t,p=(read(Path(getattr(a,k)).resolve()) for k in RESUME_INPUTS)
+    require(r.get('tool')=='T615' and r.get('status')=='failed'
+        and r.get('error')==dict(type='CalledProcessError',message='No safe bounded gate/entry route')
+        and r.get('errors')==[] and r.get('unresolved_result') is False and r.get('root_action_required') is False
+        and r.get('ended_offline') is True and r.get('actual_game_server') is True
+        and r.get('real_browser') is True and r.get('synthetic_events') is False,'Only unchanged no-submission route failure may resume')
+    require(p.get('status')=='verified_return_route_without_submission'
+        and p.get('report_sha256')==a.resume_report_sha256 and p.get('terminal_sha256')==a.resume_terminal_sha256
+        and p.get('source_commit')==r.get('source_commit')==a.resume_source_commit
+        and re.fullmatch('[0-9a-f]{40}',a.resume_source_commit or '')
+        and p.get('source_digest')==r.get('source_digest')==digest(r['source_sha256'])
+        and p.get('source_files_verified')==len(r['source_sha256'])
+        and p.get('original_leaf_report_sha256')==r['input_bindings']['leaf_report']['sha256']==a.leaf_report_sha256
+        and all(p.get(k) is True for k in ('full_other_assets_verified','no_unresolved_economic_result','normal_close','leaf_preserved')),
+        'Independent complete route/assets/normal-close proof and original leaf binding required')
+    rows=[x['state'] for x in r['steps'] if x['step']==p.get('baseline_step')=='before_owned_cleanup']
+    require(len(rows)==1 and digest(rows[0])==p.get('baseline_state_sha256'),'Unique complete route endpoint required')
+    s=rows[0];identity=r['close_identity']
+    require({k:v for k,v in t.items() if k!='bridge_ms'}=={k:v for k,v in r['terminal_state'].items() if k!='bridge_ms'},'Exact route terminal')
+    offline(t,identity['public']+1,attempt=identity['attempt'],zones=identity['zones'],retry=identity['retry'])
+    require(s['epoch']==identity['public'] and s['retry']==identity['retry'] and s['phase']=='online'
+        and s['connected'] is True and s['ready'] is True and s['pending'] is None and s['world']['map']==p.get('start_map')=='017'
+        and t['epoch']==p.get('offline_epoch') and s['transport']['zone_connections']==identity['zones'],'Owned017 endpoint required')
+    paths=[x['path'] for x in r['requests']];require(paths==[LOGIN,SELECT]+[MOVE]*len(r['walks'])+[LOGOUT]
+        and 1<=len(r['walks'])<=MAX_MOVES and not any(x['path'] in (OPEN,ACTION,RESYNC) for x in r['requests']),
+        'Resume cannot repeat any prior NPC, economic or recovery operation')
+    assets(reference,s,stage=False,cross_entry=True)
+    ref={k:deepcopy(s['world'][k]) for k in FIELDS};leaf_plan(ref)
+    cells=saved_path(s);require(cells==p.get('possible_owner_cells'),'Actual native endpoint cells required')
+    return ref,cells,t
+
+
 def preflight(a):
     source=hashes();current=head()
     require(re.fullmatch('[0-9a-f]{40}',a.source_commit or '') and a.source_commit==current
         and a.loaded_gateway_commit==current and a.source_digest==digest(source),'Frozen loaded source differs')
-    for name in (*FROZEN_INPUTS,'root_lease'):
+    for name in (*input_names(a),'root_lease'):
         require(sha(Path(getattr(a,name)).resolve())==getattr(a,name+'_sha256'),'Exact input SHA required: '+name)
     r,t,p=(read(Path(getattr(a,k)).resolve()) for k in INPUTS)
     reference,cells=leaf_reference(r,t,p,report_sha=a.leaf_report_sha256,terminal_sha=a.leaf_terminal_sha256,source_commit=a.leaf_source_commit)
+    a.start_map='023'
+    if getattr(a,'resume_report',None):reference,cells,t=route_resume(reference,a);a.start_map='017'
     require(type(a.before_epoch) is int and a.before_epoch==t['epoch'] and type(a.gateway_pid) is int
         and a.gateway_pid>1 and a.exclusive_root_lease,'Latest actual offline/PID/root lease required')
     offline(read(Path(a.offline_state).resolve()),a.before_epoch)
@@ -459,9 +496,9 @@ class Run(q.Run):
     def __init__(self,a,source,reference,out):
         super().__init__(a,source,reference,out)
         self.budget=Budget();self.gates=0;self.cross_pending=False;self.gate_before=None;self.entry_pending=True
-        self.current_map='023';self.end=time.monotonic()+870;self.auth_cleanup_proof=None
+        self.current_map=getattr(a,'start_map','023');self.end=time.monotonic()+870;self.auth_cleanup_proof=None
         self.report.update(tool='T615',leaf_source_commit=a.leaf_source_commit,
-            input_bindings={k:dict(sha256=getattr(a,k+'_sha256')) for k in FROZEN_INPUTS},
+            input_bindings={k:dict(sha256=getattr(a,k+'_sha256')) for k in input_names(a)},
             limits=['Actual root-verified357 only; 160 moves/900 seconds including reserved close.',
                 '023attr101->059attr102->017; current NPC251 menu1/32 and one submit.',
                 '42state2 + originalA7 + exact85 required; no GP reward is invented.',
@@ -469,7 +506,7 @@ class Run(q.Run):
                 'No battle/pickup/pets/SQL; unknown assets or hostile combat stops the run.'])
     def frozen(self):
         require(head()==self.args.source_commit and hashes()==self.source,'Frozen source changed')
-        for name in (*FROZEN_INPUTS,'root_lease'):
+        for name in (*input_names(self.args),'root_lease'):
             require(sha(Path(getattr(self.args,name)).resolve())==getattr(self.args,name+'_sha256'),'Frozen root input changed')
         require(all(sha(ROOT/'web'/p)==v for p,v in self.report['static_sha256'].items()),'Loaded static changed')
     def fresh_gateway(self,s):
@@ -594,7 +631,7 @@ class Run(q.Run):
         m=s['latest'][0];p=s['world']['player']
         require(m['cell']==m['target']==p['cell'] and m.get('position_valid') is True
             and not m.get('position_requires_resync') and 'request_id' not in m,'Fresh66 position required')
-        if initial:require(s['world']['map']=='023' and p['cell'] in self.args.saved_cells,'Fresh66 must confirm actual final collection segment')
+        if initial:require(s['world']['map']==getattr(self.args,'start_map','023') and p['cell'] in self.args.saved_cells,'Fresh66 must confirm actual saved native segment')
         self.page.wait_for_function('id => (window.t609LastSeen||0)>=id',arg=s['last_event_id'],timeout=3000);self.collect()
         self.report.setdefault('entries',[]).append(entry_events(s,self.report['events']))
         self.report['pet_packet_local_differences'].append(dict(epoch=s['epoch'],pets=cross_entry_pets(self.reference['pets'],s['world']['pets'])))
@@ -778,9 +815,12 @@ def main(argv=None):
         'leaf-report','leaf-report-sha256','leaf-terminal','leaf-terminal-sha256','leaf-proof','leaf-proof-sha256',
         'root-lease','root-lease-sha256','offline-state','offline-state-sha256')
     for n in (*names,'output'):p.add_argument('--'+n)
+    for n in (*RESUME_INPUTS,*(v+'_sha256' for v in RESUME_INPUTS),'resume_source_commit'):p.add_argument('--'+n.replace('_','-'))
     p.add_argument('--before-epoch',type=int);p.add_argument('--gateway-pid',type=int);a=p.parse_args(argv)
     if a.print_source_digest:print(digest(hashes()));return 0
     require(all(getattr(a,n.replace('-','_')) is not None for n in (*names,'before-epoch','gateway-pid')),'Complete actual root/T613 attestations required')
+    resume_values=[getattr(a,k) for k in (*RESUME_INPUTS,*(v+'_sha256' for v in RESUME_INPUTS),'resume_source_commit')]
+    require(not any(resume_values) or all(resume_values),'All explicit resume bindings required together')
     source,reference=preflight(a)
     if a.preflight_only:print(json.dumps(dict(status='offline_preflight_passed',source_digest=digest(source),before_epoch=a.before_epoch)));return 0
     require(a.execute_quest2_return_submit_live and a.output,'Explicit root execution and fresh output required')

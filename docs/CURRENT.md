@@ -4,7 +4,7 @@
 
 ## 授权与唯一操作权
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。用户已授权全部测试服虚拟资产使用，无须逐笔审批；没有现实付费、删除/重置存档、改DB/服务器规则/GM、影响无关玩家、公开服务授权。
-**当前无网关、无实服会话、无SQL。** 最新normaloffline236/retry1，closed_attempt235，login/manager/zone全部关闭。自有PID87163已停、wrapper8143退出143，var/t627-root-lease-01.json已释放；旧PID84961/82766/79712/75912也已停。下一网关须独立只读取得fresh236/retry0/lastcloseNone，不能复用历史terminal。T625已交付待root集成；T626已交付并集成54b5c76→7daa23f，等待真实任务2提交后的只读存档核对，其余agent已停工。
+**当前无网关、实服或SQL。** T615已安全清理，PID87986停、wrapper14510退出143，lease01 released。 最新offline240/retry0，closed_attempt237/public239（397原包根审完整关闭，原failed标志保留），login/manager/zone全部关闭。自有PID87163已停、wrapper8143退出143，var/t627-root-lease-01.json已释放；旧PID84961/82766/79712/75912也已停。下一网关须独立只读取得fresh240/retry0/lastcloseNone，不能复用历史terminal。T625已交付待root集成；T626已交付并集成54b5c76→7daa23f，等待真实任务2提交后的只读存档核对，其余agent已停工。
 
 ## 当前角色与资产
 专用slot2 **1707120702** / type0 / serial7716523971272904706；恢复229新66实际地图023/[184,133]，Lv14、HP56/56、GP1719915、free44/SP9、skill1lv1 allocated4。任务1=2、任务2=1，无装备、357槽12×1已入袋（当前拾取后尚无新重入/SQL）。槽0/1角色未操作，本批无新SQL。主人原B6累计14700不在新66暴露，不把它当已核保存字段。
@@ -44,3 +44,9 @@ T615成功材料消费者已允许T627走相同完整SHA/资产/唯一confirmed�
 ## T627实际完整采集通过
 冻结5ffc2b6，234正常召唤活宠0；真实BC59/BD60→67达到健康门槛，actor0一次击杀197，petXP36569/GP1719915。一次收回到pocket0，一次恢复235，两个真实75普通移动，唯一本人87+85+currentconfirmed把357×1入槽12。正常offline236；完整245原包、全资产、源/缓存/截图根核通过，tools/review_pet_collection_cycle.py与evidence/t627-root-verification-01.json；T628独立关键经济复核同意，tasks/T628-pet-cycle-review.md。15专项0.779s通过。HUD诊断已移入debug且实际截图已查看，普通移动/拾取反馈可见。
 T627/T628已停工，接下来直接T615新入图核357与全资产、023→059→017神树提交，再恢复/下线和T626固定8SELECT；拾取前的235恢复不算拾取后保存。T627当前已通过限定采集闭环，整体1707仍未完成。里程碑结束统一清理满足验收条件的旧任务树；当前保持待提交/存档边界，不丢产物。
+
+当前实跑冻结e238c56：T615初始237新66/68确认023/[191,129]、GP1719915、槽12普通357×1保存；已进入059/238，按原出口回017，尚未宣称提交。不得在运行期间改HEAD/运行源或停止未知进程。
+
+## T615返程实际01失败与最小修复
+冻结e238c56：237新023确认拾取后槽12保存，32个真实75正常移动，经238/059入239/017。目标神树格12587实际flags7不可通行；driver未启用已有NPC邻域路线而报No safe bounded gate/entry route。零NPC open/submit，无材料/金币消耗；所有资产根审保持、最新实际native保存候选[149,72]至[143,81]（完整列表在proof），安全offline240。原normal_close_verified/protected_assets_verified=false及budget.poisoned=true保留，tools/review_quest2_return_partial.py独立核397原包、32SSE75、三完整入图、全资产和transport关闭；evidence/t615-root-verification-01.json。
+复用已有NAV邻域候选，仅对017神树目标启用；实际失败碰撞离线重放现在返回合法3格段14381→14181，未绕过通行/原生路径。既有T615增加可选resume-report/terminal/proof及SHA/source绑定，仍保留原T627成功材料输入；只接受根审零业务写的此类路径失败，从017当前保存段重入，不重走两图、不重发未知经济操作。32专项4.534s通过。待冻结后继续实际提交；当前没有提交成功或SQL。

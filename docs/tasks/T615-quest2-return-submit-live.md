@@ -50,3 +50,6 @@ python3 -B tests/browser/test_quest2_return_submit_live.py \
 
 ## root集成审查补充
 24576f0→19a4da1。发现NPC实体入场计数与地图入场计数被错误等同；实际T609 near_current251已有实体14/地图4证据。改为验证当前world实体计数范围及派发前完整NPC身份相等，新增真实历史状态回归（仍不冒充新实服）。允许经同一真实成功/SHA/完整资产门禁的T618宠物采集报告作为输入；T613旧报告继续兼容，未知tool拒绝。T618必须先召回至六口袋并真实根审；没有357不会执行。
+
+## root actual01与已有执行器续跑
+原失败e238c56与397原包保留，三图返程和32实际75已核，NPC格不可通行导致验证器原中心目标失败，零NPC/经济操作，offline240。已启用NAV现成7..12格邻域候选，原双native/碰撞/无门限制不变。可选 --resume-report/--resume-terminal/--resume-proof 各带-sha256，另 --resume-source-commit；必须全部提供，原leaf三文件仍绑定T627成功材料。根审proof状态verified_return_route_without_submission须绑定原材料SHA、完整当前前像/路径/关闭，且旧请求只login/select/move/logout；仅此种No safe bounded gate/entry route、无未知经济结果才允许017续跑。新fresh240与历史terminal240分开。原failed/false/poisoned保留，不能作为新成功；新成功route声明包含明确历史输入绑定，而非声称重走。32专项4.534s通过，真实提交仍待。

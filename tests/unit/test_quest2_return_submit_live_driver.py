@@ -460,4 +460,48 @@ class ReturnSubmitTests(unittest.TestCase):
             self.assertEqual(r.report['requests'],[]);self.assertTrue(r.budget.poisoned)
 
 
+class ActualReturnResumeTests(unittest.TestCase):
+    def inputs(self):
+        folder=ROOT/'docs/evidence'
+        lr=folder/'t627-pet-cycle-actual01/report.json';lt=folder/'t627-offline-final-state-01.json';lp=folder/'t627-root-verification-01.json'
+        r,t,p=(d.read(v) for v in (lr,lt,lp))
+        reference,_=d.leaf_reference(r,t,p,report_sha=d.sha(lr),terminal_sha=d.sha(lt),source_commit=r['source_commit'])
+        paths=[folder/v for v in ('t615-return-submit-actual01/report.json','t615-offline-final-state-01.json','t615-root-verification-01.json')]
+        a=argparse.Namespace(leaf_report_sha256=d.sha(lr),resume_source_commit=d.read(paths[0])['source_commit'])
+        for name,path in zip(d.RESUME_INPUTS,paths):setattr(a,name,str(path));setattr(a,name+'_sha256',d.sha(path))
+        return reference,a
+
+    def test_actual_blocked_npc_goal_uses_existing_bounded_approach(self):
+        r=d.read(ROOT/'docs/evidence/t615-return-submit-actual01/report.json');s=r['steps'][-1]['state']
+        flags=base64.b64decode(d.collision(s)['flags_b64']);self.assertEqual(flags[125*256+87]&7,7)
+        with patch.object(d,'NAV',d.NAV.replace('if(v.approach){','if(false){')):
+            with self.assertRaises(subprocess.CalledProcessError):d.navigation(s,[125,87])
+        plan=d.navigation(s,[125,87]);self.assertEqual(plan['planning_cell'],[143,81]);self.assertNotEqual(plan['target'],[125,87])
+        self.assertLessEqual(len(plan['path']),17)
+        self.assertTrue(all(not(flags[x*256+y]&7) for x,y in plan['path']))
+
+    def test_actual_failed_return_preserves_leaf_and_resumes_only_saved017(self):
+        ref,a=self.inputs();before=d.sha(Path(a.resume_report));new,cells,t=d.route_resume(ref,a)
+        self.assertEqual(new['inventory'],ref['inventory']);self.assertEqual(new['player']['gold'],1719915)
+        self.assertEqual(t['epoch'],240);self.assertIn([143,81],cells)
+        self.assertEqual(d.sha(Path(a.resume_report)),before)
+        self.assertEqual(d.input_names(a),(*d.FROZEN_INPUTS,*d.RESUME_INPUTS))
+        self.assertEqual(d.input_names(argparse.Namespace()),d.FROZEN_INPUTS)
+
+    def test_resume_rejects_changed_assets_unknown_result_or_prior_npc_write(self):
+        ref,a=self.inputs();original={getattr(a,k):d.read(Path(getattr(a,k))) for k in d.RESUME_INPUTS}
+        for kind in ('asset','unknown','npc','proof','leaf_binding','terminal'):
+            values=deepcopy(original);r=values[a.resume_report];proof=values[a.resume_proof]
+            if kind=='asset':
+                state=next(x['state'] for x in r['steps'] if x['step']=='before_owned_cleanup')
+                state['world']['inventory']['pocket']['12']['count']=2;proof['baseline_state_sha256']=d.digest(state)
+            elif kind=='unknown':r['unresolved_result']=True
+            elif kind=='npc':r['requests'].insert(-1,dict(path=d.OPEN))
+            elif kind=='proof':proof['normal_close']=False
+            elif kind=='leaf_binding':proof['original_leaf_report_sha256']='0'*64
+            else:values[a.resume_terminal]['retry']=1
+            with self.subTest(kind=kind),patch.object(d,'read',side_effect=lambda path:values[str(path)]):
+                with self.assertRaises(AssertionError):d.route_resume(ref,a)
+
+
 if __name__=='__main__':unittest.main()
