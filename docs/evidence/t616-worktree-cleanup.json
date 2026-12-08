@@ -1,0 +1,30 @@
+{
+  "task": "T616",
+  "status": "removed_accepted_stopped_task",
+  "patches": [
+    {
+      "original": "2ab7f3a",
+      "integrated": "538ee8d",
+      "binary_patch_sha256": "6c214cf64634d487a0fb7d987d54d15cf5b06f4f9682f020a8dbc3b5aa641433"
+    },
+    {
+      "original": "3ddab20",
+      "integrated": "94e9248",
+      "binary_patch_sha256": "31d4df2fc82fe2a940571dfa2b536db48332567e15dc17397fac95e267bc3b78"
+    }
+  ],
+  "unique_var_files": 0,
+  "scope": "Confirmed three preparation actions, qualified active-budget reentry and owned cleanup; no combat acceptance",
+  "worktree_removed": true,
+  "branch_removed": true,
+  "retained": {
+    "T600/T604/T613/T614/T615": "unaccepted remaining scopes",
+    "T617": "pet-only live control pending",
+    "T618": "active",
+    "main": "baseline",
+    "codex/1707-complete-client": "integration"
+  },
+  "bundle": "var/milestone-archives/t616/accepted-task-branch.bundle",
+  "bundle_sha256": "926d2cfc3f43a6da8cf225e68b0d8d03fc7761b771f187fb551350c5f5083d18",
+  "bundle_verified": true
+}
