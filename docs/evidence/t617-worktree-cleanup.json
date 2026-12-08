@@ -1,0 +1,24 @@
+{
+  "task": "T617",
+  "status": "removed_accepted_stopped_task",
+  "patches": [
+    {
+      "original": "09d178a",
+      "integrated": "25e76a3",
+      "binary_patch_sha256": "6228d1c54b5fb97b6c077f2f0d7447c29465133c08b6e3ef70e3c5867ebe0f1f"
+    }
+  ],
+  "unique_var_files": 0,
+  "scope": "Normal owner/pet selection, zero-member refusal and generation guards offline; real pet-only actor0 movement/kill. No claim for full combat or atomic server target generation",
+  "worktree_removed": true,
+  "branch_removed": true,
+  "retained": {
+    "T600/T604/T613/T614/T615": "unaccepted remaining scopes",
+    "T618": "active",
+    "main": "baseline",
+    "codex/1707-complete-client": "integration"
+  },
+  "bundle": "var/milestone-archives/t617/accepted-task-branch.bundle",
+  "bundle_sha256": "52c5419e750b527ccee66e586efd9ab2a216a84a02dfbf6b416ba6361cc45280",
+  "bundle_verified": true
+}

@@ -28,7 +28,7 @@ T622准备独立复核已停工；T623独立宠战原包/全资产复核已完�
 
 ## 协作与清理
 每个里程碑验收后root核任务停止、补丁等价/实际集成、clean、无独有未归档成果，归档证据/full-history bundle后清已验任务树和临时分支，不等总目标完成。保留main/root/用户分支、活跃或未验成果，不推送/重写历史。
-T606/T599/T605/T609/T610/T612已清，见原cleanup证据。本准备里程碑T616两补丁binary等价、无独有文件、完整历史bundle验证后已清树/临时分支/附件，见evidence/t616-worktree-cleanup.json。当前保留T600/T604/T613/T614/T615（任务357/全视觉或功能闭环未验）、T617（仅宠物实测待）、T618（活跃）。T604必要64文件、T614必要60文件已归档；清理前仍须实际重核，无未知进程终止。当前主状态由root维护，短期agent只改任务归属文件。
+T606/T599/T605/T609/T610/T612已清，见原cleanup证据。本准备里程碑T616两补丁binary等价、无独有文件、完整历史bundle验证后已清树/临时分支/附件，见evidence/t616-worktree-cleanup.json。当前保留T600/T604/T613/T614/T615（任务357/全视觉或功能闭环未验）、T618（活跃）。T617正常成员选择的限定scope已有真实actor0击杀证据；补丁等价、clean且无独有文件、完整bundle验证后已清树/临时分支/附件，见evidence/t617-worktree-cleanup.json。T604必要64文件、T614必要60文件已归档；清理前仍须实际重核，无未知进程终止。当前主状态由root维护，短期agent只改任务归属文件。
 
 ## T618 actual01 当前失败及确定结果
 原failed保留，error为Pet growth requires preceding own pet damage/death。实际服务器L69先6E死亡、L72掉357，L73–75主人B8升11/12/13，L76主人B6，L77宠B6，L78 BE，L80最后7B（死亡后32.309ms）。这是原包时序，非SSE乱序。仅本宠0:22对197/4:179一次普通攻击；damage36/extra28，目标HP64→0；extra含义不推测。357普通×1真实70在189125，另4370/5917和197核心自然出现，均未拾取；无召回/恢复/SQL。root103原包、完整资产、真实双75/76及关闭已通过tools/review_pet_leaf_kill.py；proof=evidence/t618-root-verification-01.json。
