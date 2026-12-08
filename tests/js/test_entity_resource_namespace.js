@@ -22,3 +22,18 @@ assert.equal(calls.at(-1)[0],npc);assert.doesNotMatch(labels.at(-1),/临时标�
 assert.equal(ui.sprite(383,actor,0,'4:7'),true);assert.equal(calls.at(-1)[0],monster);
 for(const resource of [null,undefined,0,-1,1.5,'383',true])assert.equal(ui.actorResourceKey(resource,5),null);
 console.log('entity resource namespaces: NPC/monster collision, unknown player kind, explicit pack and legacy pets passed');
+// Marked NPCs have no Image/atlas and must retain tall visible bounds even when
+// their foot lies below the old generic culling threshold.
+const marked={name:'原版光柱',clips:{'0:0':{duration:1500,steps:Array.from({length:30},(_,i)=>({texture:i,ms:50}))}}};
+const markedCalls=[];
+context.window.NpcMarkedRenderer={draw:(...args)=>{markedCalls.push(args);return true}};
+ui.markedNpcAssets={'npc:1348':marked};ui.pos=()=>({x:100,y:1100});
+ui.v.remoteActors.set('5:8',{player:{pos:ui.pos(),elapsed:1499,direction:0}});
+ui.drawEntity({key:'5:8',kind:5,id:8,resource:1348,status:0,direction:0});
+assert.equal(markedCalls.length,1);assert.equal(markedCalls[0][2],29);
+assert.equal(labels.at(-1),'原版光柱');assert.equal(ui.images['npc:1348'],undefined);
+ui.v.remoteActors.get('5:8').player.elapsed=1500;
+ui.drawEntity({key:'5:8',kind:5,id:8,resource:1348,status:0,direction:0});
+assert.equal(markedCalls.at(-1)[2],0);
+assert.equal(ui.sprite(1348,actor,0,'4:8',4),false,'marked resource cannot turn a monster into NPC');
+console.log('marked NPC normal dispatch: tall bounds, frame29/wrap, name and namespace passed');

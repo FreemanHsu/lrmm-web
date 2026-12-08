@@ -4,6 +4,7 @@ class GameplayUI {
  constructor(view,ctx){
   this.v=view;this.ctx=ctx;this.selected=null;this.selectedDrop=null;this.generation=0;this.busy=false;this.hits=[];this.attacks=new Map();this.log=[];this.fighting=new Set();this.images={};this.world=null;this.inventorySelection=null;this.inventoryDestination=null;
   this.actorAssets={...GAMEPLAY_ASSETS,...window.NPC_ASSETS};
+  this.markedNpcAssets=window.NPC_MARKED_ASSETS||{};
   for(const [id,a]of Object.entries(this.actorAssets)){const im=new Image();im.src=a.atlas;this.images[id]=im}
   this.icons=new Image();this.icons.src='gameplay/items.png';
   this.petIconNodes=[];this.selectedPet=null;
@@ -317,10 +318,11 @@ class GameplayUI {
   return [0,1,2,4].includes(kind)?String(resource):null;
  }
  sprite(resource,a,status,key,kind=4){
-  const resourceKey=this.actorResourceKey(resource,kind),pack=resourceKey&&(this.actorAssets||GAMEPLAY_ASSETS)[resourceKey],im=resourceKey&&this.images[resourceKey];if(!pack||!im?.complete||!im.naturalWidth)return false;
+  const resourceKey=this.actorResourceKey(resource,kind),marked=kind===5&&this.markedNpcAssets?.[resourceKey],pack=marked||(resourceKey&&(this.actorAssets||GAMEPLAY_ASSETS)[resourceKey]),im=resourceKey&&this.images[resourceKey];if(!pack||(!marked&&(!im?.complete||!im.naturalWidth)))return false;
   let action=status===1?5:performance.now()-(this.attacks.get(key)||-1e6)<450?2:a?.action||0;
   const clip=pack.clips[`${action}:${a?.direction||0}`]||pack.clips['0:0'];if(!clip?.steps.length)return false;
   let t=(Number.isFinite(a?.elapsed)?a.elapsed:performance.now())%clip.duration,frame=clip.steps.at(-1);for(const f of clip.steps){if(t<f.ms){frame=f;break}t-=f.ms}
+  if(marked)return window.NpcMarkedRenderer?.draw(this.ctx,pack,frame.texture,a.pos,this.v.camera)===true;
   const f=pack.textures[frame.texture],p=a.pos,c=this.v.camera;this.ctx.drawImage(im,f.sx,f.sy,f.w,f.h,Math.round(p.x+f.dx-c.x),Math.round(p.y+f.dy-c.y),f.w,f.h);return true;
  }
  pet(a,index){
@@ -331,13 +333,13 @@ class GameplayUI {
  }
  drawEntity(e){
   const ctx=this.ctx,c=this.v.camera,p=this.pos(e.key);if(!p)return;const x=p.x-c.x,y=p.y-c.y;
-  if(x< -180||x>1460||y< -180||y>1000)return;
+  const resourceKey=this.actorResourceKey(e.resource,e.kind),marked=e.kind===5&&this.markedNpcAssets?.[resourceKey];
+  if(!marked&&(x< -180||x>1460||y< -180||y>1000))return;
   const a=this.v.remoteActors.get(e.key)?.player||{pos:p,direction:e.direction};
   if(this.selected===e.key){ctx.strokeStyle='#ffe191';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,32,12,0,0,Math.PI*2);ctx.stroke()}
-  const resourceKey=this.actorResourceKey(e.resource,e.kind);
   if(!this.sprite(e.resource,a,e.status,e.key,e.kind)){ctx.fillStyle=e.kind===5?'#71c1df':'#df9875';ctx.beginPath();ctx.arc(x,y-12,12,0,Math.PI*2);ctx.fill()}
   ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='#162827';ctx.lineWidth=3;
-  const label=(e.kind===5?((this.actorAssets||GAMEPLAY_ASSETS)[resourceKey]?.name||'NPC #'+e.id):this.name(e.resource))+(resourceKey&&(this.actorAssets||GAMEPLAY_ASSETS)[resourceKey]?'':' · 临时标记');ctx.strokeText(label,x,y+20);ctx.fillText(label,x,y+20);
+  const label=(e.kind===5?(marked?.name||(this.actorAssets||GAMEPLAY_ASSETS)[resourceKey]?.name||'NPC #'+e.id):this.name(e.resource))+(marked||resourceKey&&(this.actorAssets||GAMEPLAY_ASSETS)[resourceKey]?'':' · 临时标记');ctx.strokeText(label,x,y+20);ctx.fillText(label,x,y+20);
   if(e.kind===4){ctx.fillStyle='#172628';ctx.fillRect(x-28,y+25,56,5);ctx.fillStyle=e.status===1?'#777':'#e9957d';ctx.fillRect(x-28,y+25,56*Math.max(0,Math.min(1,e.hp/Math.max(1,e.max_hp))),5)}ctx.textAlign='start';
  }
  drawDrops(){if(!this.world)return;const ctx=this.ctx,c=this.v.camera;for(const d of Object.values(this.world.drops)){const p=WorldNavigation.gridToWorld(...d.cell),x=p.x-c.x,y=p.y-c.y;ctx.strokeStyle=String(d.id)===this.selectedDrop?'#fff0a0':'#ceba85';ctx.beginPath();ctx.ellipse(x,y,20,9,0,0,Math.PI*2);ctx.stroke();const idx=GAME_CATALOG.items[d.item]?.icon;if(d.kind===0&&idx!==undefined&&this.icons.complete)ctx.drawImage(this.icons,idx%32*40,Math.floor(idx/32)*40,40,40,x-20,y-34,40,40);else if(!(d.kind===1&&this.coreIcons?.draw(ctx,this.coreIcons.select(d.resource,d.variant,'ground'),x,y).ok)){ctx.fillStyle='#9bdfff';ctx.fillRect(x-6,y-12,12,12)}}}

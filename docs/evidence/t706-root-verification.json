@@ -1,0 +1,24 @@
+{
+  "task": "T706",
+  "source_commit": "683d22de652ccabc9823bb2513de90814c40d64e",
+  "integrated_commit": "390f633",
+  "patch_exact": true,
+  "root_worktree_sources": "t706-browser-01/report.json:source_sha256",
+  "asset_checks": "7 passed / 13.688s; original 29 NPC / 32 files byte-identical",
+  "cache_files_verified": 154,
+  "browser": "Chrome159 offline normal-index, historical state with synthetic NPC placement; no game API",
+  "browser_report_sha256": "5b7c1d91997e95364da3bae18a3ac5517d35a2a90f89f2a84e15ccd693adf3ae",
+  "root_visual_review": "Green/purple original pillars, map background retained, original names; screenshot explicitly offline",
+  "independent_review": "docs/tasks/T707-marked-review.md",
+  "root_scope": "normal kind5 namespace, depth queue, timeline including final frame/wrap, tall-screen clipping, snapshot remove/rebuild, normal builder/cache",
+  "limits": [
+    "No new live NPC observation or Windows comparison",
+    "No interaction/service authorization change",
+    "No long-duration or other-browser performance acceptance",
+    "Pack 18MB; observed whole-page JS heap ~183MB and cold/steady mixed max draw ~52.7ms; no isolated memory baseline",
+    "Builder source validation is prior to publish, not multi-file IO transaction; clean owned output used; hardlink boundary documented by T707"
+  ],
+  "delivery_archive": "var/milestone-archives/t706/delivery",
+  "delivery_files": 41,
+  "delivery_bytes": 37461602
+}

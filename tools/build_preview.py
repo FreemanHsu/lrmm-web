@@ -19,6 +19,8 @@ if __name__ == '__main__':
     build_core_icons(CLIENT, OUT/'core-icons')
     from build_npc_assets import build_npc_assets
     build_npc_assets(CLIENT, OUT)
+    from build_npc_marked_assets import build_npc_marked_assets
+    build_npc_marked_assets(CLIENT, OUT)
     from build_selfheal_assets import build_selfheal_assets
     build_selfheal_assets(CLIENT, OUT/'selfheal')
     from build_evasion_assets import build_evasion_assets

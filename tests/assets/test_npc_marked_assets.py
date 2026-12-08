@@ -135,8 +135,8 @@ class NpcMarkedAssetsTests(unittest.TestCase):
         for bad in (raw[:-1],raw+b'\0',raw[:18]):
             with self.assertRaises(ValueError):decode_effect_an(bad)
 
-    def test_output_restrictions_no_original_shared_or_symlink_writes(self):
-        for out in (CLIENT,ROOT/'web',ROOT/'var/not-t706'):
+    def test_output_restrictions_no_original_or_foreign_or_symlink_writes(self):
+        for out in (CLIENT,ROOT/'tests',ROOT.parent/'foreign-web'):
             with self.assertRaises(ValueError):build_npc_marked_assets(CLIENT,out)
         link=self.out/'escape';link.symlink_to('/private/tmp',target_is_directory=True)
         with self.assertRaises(ValueError):build_npc_marked_assets(CLIENT,link/'t706')

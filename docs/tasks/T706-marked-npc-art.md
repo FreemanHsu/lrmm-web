@@ -66,3 +66,11 @@ LRMM_ASSET_TEST_TMP="$PWD/var/t706-marked-npc" "$PY" -m unittest discover -s tes
 清理前必须归档整个`var/t706-marked-npc/`，`delivery-manifest.json`列每个必要文件bytes/SHA：32文件普通baseline、两个marked完整输出、所有成功/失败日志、带离线标识的contact sheet与可复建脚本。测试TemporaryDirectory正常移除，目录外无独有产物。原件未复制进Git；生成文件不入Git。renderer因现有web默认忽略以显式force add跟踪，未修改公共.gitignore。
 
 提交后停止写入。root先验收集成、核补丁等价/无未保存成果、归档manifest所列独有var，再清理本任务树/分支；保留main/主集成/活跃任务，不推送或自行删除。
+
+## root集成验收（2026-12-08）
+
+原683d22d→390f633 binary patch完全一致。root将builder输出范围扩为本checkout的web或var，保留原件重叠/解析源/符号链接拒绝，build_preview正常构建调用已接；两输出hash与agent交付一致，154缓存逐项通过。正常gameplay只为kind5取独立marked pack，不创建空atlas Image、不走怪物同号；原时间选帧复用，特殊高光柱交专用bounds裁剪，名称与世界Y序列接入。
+
+主库7原资源专项13.688s通过；namespace/高光柱末帧及回环、既有Core与攻击成员相关JS通过。Chrome159测试test_marked_npc_offline.py正常index使用T704归档状态及明确标识的合成NPC位置，无API/外网；正常层级与帧0/1/29/1500ms回环、实Canvas六个截断frame的独立像素、状态不被显示修改、快照撤除/重建通过。root目视绿紫光柱及名称/背景，报告源hash稳定、130静态GET、零错误和请求违规、资源均关闭。记录冷/热混合draw最大52.7ms和整页heap约183MB，不声称长时性能或独立新增内存开销验收。
+
+T707只读独审无固定契约内像素阻断；正常world不透明底、无transform满足调用前提。多文件写入不是IO事务、既有硬链接保护边界保留，不伪称强事务发布。全部41独有var及原失败先归档到var/milestone-archives/t706/delivery，逐SHA核验。证据t706-root-verification、t706-browser-01；清理另记录t706-milestone-cleanup。新实服/Windows/初相/选择变色/普通两通道仍待；有限集成验收不代表NPC系统完成。

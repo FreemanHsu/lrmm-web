@@ -80,8 +80,8 @@ def javascript(actors):
 
 def build_npc_marked_assets(client_root, output_dir):
     source, output = Path(client_root).resolve(), Path(output_dir).resolve()
-    require(output.is_relative_to(ROOT.resolve()/'var/t706-marked-npc'),
-            'Output must be under this checkout var/t706-marked-npc')
+    require(output == ROOT.resolve()/'web' or output.is_relative_to(ROOT.resolve()/'var'),
+            'Output must be this checkout web cache or under var')
     require(not output.is_relative_to(source) and not source.is_relative_to(output), 'Output overlaps original')
     require(all(not (output/name).is_symlink() for name in OUTPUTS), 'Output file is a symlink')
     # Authenticate/decode every bank before publishing either output.
