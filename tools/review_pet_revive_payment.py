@@ -91,7 +91,9 @@ def review():
     final = steps['before_normal_close']
     assert final['epoch'] > epoch and final['world']['player']['gold'] == gold-fee
     assert stable_world(before['world']) == stable_world(after['world']) == stable_world(final['world'])
-    historical = read(ROOT/'docs/evidence/t639-map023-npc-actual01/report.json')
+    history_path = ROOT/'docs/evidence/t639-map023-npc-actual01/report.json'
+    assert sha(history_path)=='65324162a425de6ec5aa7fc36740a70bab525b30a6dac84f6018de9acce44cc1'
+    historical = read(history_path)
     base = next(x['state'] for x in historical['steps'] if x['step']=='before_normal_close')
     shared.cross_entry_pets(base['world']['pets'], before['world']['pets'])
     assert stable_world(base['world']) == stable_world(before['world'])
@@ -114,6 +116,8 @@ def review():
         e, b = row['epoch'], bytes.fromhex(row['data'])
         assert e in entries
         op, world = b[0], entries[e]['world']
+        assert op in (0x43,0x66,0x67,0x68,0x6a,0x6b,0x6c,0x6d,0x6e,
+                      0x70,0x77,0x78,0x9c,0xa4,0xb0,0xbe)
         counts[e,op] = counts.get((e,op),0)+1
         if op==0x66:
             value = map_entry(b,row['received_ms']); player=value['player']
@@ -160,6 +164,10 @@ def review():
     for walk,event in zip(r['walks'],movements):
         assert walk['actual_wire_update']==event and event in r['events']
         assert event['type']=='wire_update' and event['slot']==0 and event['target']==walk['plan']['target']
+        assert event['epoch']==walk['epoch'] and event['position_valid'] is True
+        assert not event.get('position_requires_resync')
+    counts_before_resync=steps['before_resync']['packet_counts']
+    assert counts_before_resync['zone:send:114']==counts_before_resync['zone:receive:117']==len(movements)
     identity=r['close_identity']
     shared.offline(terminal,identity['public']+1,attempt=identity['attempt'],zones=identity['zones'],retry=identity['retry'])
     assert terminal==r['terminal_state'] and terminal['epoch']==final['epoch']+1
