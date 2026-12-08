@@ -6,17 +6,17 @@
 
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测试服虚拟资产已获长期使用授权，无须逐笔询问；不授权现实付费、删除/重置存档、DB/规则/概率/GM修改、无关玩家或公共暴露。子agent只按有限任务离线工作。
 
-最后完成状态无网关、游戏会话、SQL或Chrome；现准备T676 actual01，运行时以var/t676-root-lease-01.json及真实report/现场状态为准，不能依本文旧离线值重复登录。T670 actual01冻结615063e真实311/312两入图、一次生产resync及完整资产恢复通过；正常offline313/retry2/closed312一zone，自有47666已停，lease01 released。首次登录310按既有有限机制重试至311，不能将历史假设epoch当实际。下次须现场核fresh313/retry0/last_closeNone和五端口。证据evidence/t670-root-verification-01.json。
+T676 actual01已结束：正常offline315/retry0/closed314；root自有55017已停，lease released，无活跃游戏/SQL/Chrome。原failed原样保留，下一步从实际active269补收回与恢复，禁止重跑召唤。T670 actual01冻结615063e真实311/312两入图、一次生产resync及完整资产恢复通过；正常offline313/retry2/closed312一zone，自有47666已停，lease01 released。首次登录310按既有有限机制重试至311，不能将历史假设epoch当实际。下次须现场核fresh313/retry0/last_closeNone和五端口。证据evidence/t670-root-verification-01.json。
 
 T668实际307唯一A0成功后容量误门禁引发conflict，308恢复与309关闭已独立根核；原failed/旧307conflict保留，不升级。capacity0..3且空三装备修复已在2d6ccb6集成，正常显示/恢复实测已通过。
 
 ## 最后实际角色与资产
 
-专用slot2 **1707120702** / type0 / serial7716523971272904706；最新312新66为057/[130,97]。Lv15、HP59/59、GP2825212、free49/SP10，skill1lv1 allocated4、任务1=2/2=2，无装备，完整44为[0,2,0,0,0,0,0,0,0,0]。主人XP不在66，不声称累计XP保存已验。
+专用slot2 **1707120702** / type0 / serial7716523971272904706；最新314新66为057/[130,97]，两次实际75后最后位置[133,100]；下次位置以新66为准。Lv15、HP59/59、GP2825212、free49/SP10，skill1lv1 allocated4、任务1=2/2=2，无装备，完整44为[0,2,0,0,0,0,0,0,0,0]。主人XP不在66，不声称累计XP保存已验。
 
 背包12占用槽：0=8326×1 duration10800；1=8593×99；2=8115×8；3=5905×1、4=5904×1；5/6=5906/5907各1；7/8=5908各1；9/10=5909各1；11=5910×1；12空。3/4交换已保存不复位；任务2的357已提交。
 
-六宠全部口袋、无active：口袋0为新269「马尔伊诺」/Lv16/sex0/variant0/HP0/116、XP23569，开放装备槽1但三items/durations均0；口袋1空。口袋2=208/Lv16/sex0/variant0/HP121/121、XP23569；3/4/5=341/327/278、Lv38/38/35、sex0、variant1；6=208/Lv16/sex0/variant0/HP131/131、XP29269。原口袋0的208Lv17和口袋1的21Lv9已真实合成消耗，不可沿用七宠旧前像或重复A0。最新新67/全资产/技巧恢复见T668 root-recovered-state-01；最新T671六SELECT已核当前金币、12背包槽和六宠选定存档；未覆盖技巧SQL或主人累计XP。
+T676后六宠：active0为新269「马尔伊诺」/Lv16/sex0/variant0/最后观察HP3/116、MP3、XP23569，开放装备槽1但三items/durations均0；口袋0/1空。口袋2=208/Lv16/sex0/variant0/HP121/121、XP23569；3/4/5=341/327/278、Lv38/38/35、sex0、variant1；6=208/Lv16/sex0/variant0/HP131/131、XP29269。原口袋0的208Lv17和口袋1的21Lv9已真实合成消耗，不可沿用七宠旧前像或重复A0。最新新67/全资产/技巧恢复见T668 root-recovered-state-01；最新T671六SELECT已核当前金币、12背包槽和六宠选定存档；未覆盖技巧SQL或主人累计XP。
 
 **任务2已完成，不得再次提交或自动打开NPC251**（完成后choice1写隐藏switch10）。NPC262/task3常规配置入口受阻，未知动态入口未排尽，保留范围；不为此重开006研究或改服。
 
@@ -50,3 +50,5 @@ T676任务已停工交付32a16ec→dd46a63集成，待实服验收树codex/t676-
 本里程碑T668已核停工、完整binary patch1b550a4→dfdb355等价集成、干净且无ignored独有产物/进程CWD，bundle验证归档后工作树/分支/附件已清理，evidence/synthesis-result-cleanup.json。接受的是实际单次经济成功、capacity修复及结果显示/恢复，不代表整个合成系统完成；直接confirmed UI、实际随机失败和更多机制仍保留。此前T664/T660/T613/T625已清理。T671同样停工、6e8abf6→4e724d7完整binary等价、干净无独有产物/进程CWD，bundle核验后树/分支/附件已清理，evidence/synthesis-save-cleanup.json。本批T673/T674有限工具/资源交付经主审、binary等价、无活跃CWD、完整bundle和36产物核验后树/分支/附件清理，evidence/generated-pet-preparation-cleanup.json；实际玩法/画面未验部分保留主库范围。当前仅root及待实服T676树；main、主集成分支保留。每个验收里程碑安全清理，不动活跃/未集成/用户成果，不推送。
 
 T676最新增量：root18专项1.766s/T678独立18项1.748s通过；原非认证journal增加75/76接收原文，5 session专项0.112s通过，不改运动行为/不记录认证。准备固定600秒、当前269单召唤/至多60秒真实BD/两短联合move/单收回首空0/单resync/正常logout，禁止复活、NPC、战斗、物品、A0和SQL。当前资产仍T670/T671，冻结后root不得改源/缓存；未知结果不重发。
+
+T676 actual01冻结ef1dc27：唯一8D/7B8F/完整BC、真实BD HP/MP0→1→2→3、两次057 owner75/pet76联合移动通过根核707源/108静态/7图/22原包。收回预览HP2后当前HP3，HTTP409且零8C/53/8E；未收回、未resync，原failed不改判。正常315/closed314、55017已停。截图269原图可见，NPC18/19仍临时标记，另查接入。证据t676-root-verification-01.json；继续从当前active宠做有限收回/恢复，不重做召唤移动。
