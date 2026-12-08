@@ -1,0 +1,34 @@
+{
+  "status": "verified_three_moves_before_undispatched_pointer_timeout",
+  "source_commit": "830905b2583b0606292b593e7bc923fb9a598513",
+  "report_sha256": "4fc2101aff570b45d93466400b8a8d0760df4310f554b12d97e9cf0b867da733",
+  "raw_sha256": "2432fe37c930c69822a6f01df1f45083f874aec5069a3d5230153f85b8c106e8",
+  "source_files_verified": 685,
+  "actual_moves": 3,
+  "full_assets_verified": true,
+  "map": "003",
+  "last_owner_motion": {
+    "slot": 0,
+    "cell": [
+      204,
+      36
+    ],
+    "target": [
+      192,
+      48
+    ],
+    "deadline": 312040801,
+    "budget": 4,
+    "generation": 0,
+    "motion_revision": 3,
+    "position_valid": true,
+    "position_requires_resync": false,
+    "received_ms": 2148167971.431458,
+    "delay_ms": 0,
+    "request_id": 130,
+    "rtt_ms": 38.0939998626709
+  },
+  "normal_offline_epoch": 302,
+  "close_attempt": 301,
+  "limitation": "Original failed report retained; fourth pointer produced no POST, no pending, no selection, no wire movement. No query/A0/economic request."
+}

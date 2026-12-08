@@ -336,6 +336,23 @@ class DriverTests(unittest.TestCase):
                 self.assertEqual(nav.call_count,8)
             self.assertEqual(r.report['requests'],[]);self.assertEqual(r.budget.counts,{})
 
+    def test_only_proven_undispatched_pointer_may_retry(self):
+        s=state();ui=dict(pending=0,liveReady=True,sameContext=True,selected=None)
+        self.assertTrue(d.undispatched_pointer(s,deepcopy(s),3,3,None,ui,[]))
+        self.assertFalse(d.undispatched_pointer(s,s,3,4,None,ui,[]))
+        for key in ('zone:send:114','zone:receive:117'):
+            bad=deepcopy(s);bad['packet_counts'][key]=bad['packet_counts'].get(key,0)+1
+            self.assertFalse(d.undispatched_pointer(s,bad,3,3,None,ui,[]))
+        for change in ('epoch','motion','gold','pending'):
+            bad=deepcopy(s)
+            if change=='epoch':bad['epoch']+=1
+            elif change=='motion':bad['latest'][0]['target']=[1,1]
+            elif change=='gold':bad['world']['player']['gold']-=1
+            else:bad['pending']={'id':1}
+            self.assertFalse(d.undispatched_pointer(s,bad,3,3,None,ui,[]))
+        for key,value in (('pending',1),('liveReady',False),('sameContext',False)):
+            self.assertFalse(d.undispatched_pointer(s,s,3,3,None,{**ui,key:value},[]))
+
     def test_continuation_recovery_does_not_require_or_accept_historical_receipts(self):
         for receipt_key in (None,'pet_revive_scroll_operation','pet_operation'):
             with self.subTest(receipt=receipt_key),tempfile.TemporaryDirectory() as out:

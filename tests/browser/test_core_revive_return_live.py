@@ -92,6 +92,19 @@ def owner(s):
 def saved_path(s):return adapted(paid.saved_path,collision=collision)({**s,'latest':[owner(s)]})
 
 
+def undispatched_pointer(before,after,request_count,new_count,prior_selection,ui,errors):
+    if not (request_count==new_count and not errors and ui.get('pending')==0
+        and ui.get('liveReady') is True and ui.get('sameContext') is True
+        and after['epoch']==before['epoch'] and after['retry']==before['retry']
+        and after['latest']==before['latest'] and after['pending'] is None
+        and after['world']['map']==before['world']['map']):return False
+    for key in ('zone:send:114','zone:receive:117'):
+        if after['packet_counts'].get(key,0)!=before['packet_counts'].get(key,0):return False
+    try:assets(before['world'],after)
+    except (AssertionError,ValueError,KeyError):return False
+    return True
+
+
 def historical():
     require(all(sha(ROOT/p)==v for p,v in PINS.items()),'Frozen actual08 evidence changed')
     r,p=read(ROOT/REPORT),read(ROOT/PROOF)
@@ -364,7 +377,12 @@ class Run(old.Run):
     fresh_gateway=adapted(t.Run.fresh_gateway,offline=offline)
     guard=adapted(old.Run.guard,POSTS=POSTS,expected_post=expected_post)
     response=adapted(core.baseline.Run.response,POSTS=POSTS)
-    observe=paid.Run.observe
+    def observe(self):
+        paid.Run.observe(self)
+        self.page.evaluate('''()=>{window.t660Pointers=[];
+          for(const type of ['pointerdown','pointerup','pointercancel'])document.addEventListener(type,e=>{
+            window.t660Pointers.push({type,target:e.target.id,x:e.clientX,y:e.clientY,buttons:e.buttons,time:performance.now()});
+            if(window.t660Pointers.length>30)window.t660Pointers.shift();},true);}''')
     view=adapted(route.Run.view,collision=collision)
     pace=adapted(old.Run.pace,navigation=navigation)
     def navigation_plan(self,s,goal,*,gate=None):
@@ -384,7 +402,11 @@ class Run(old.Run):
     def walk(self,goal=None):
         return adapted(old.Run.walk,MAX_MOVES=MAX_MOVES,GATES=GATES,navigation=self.navigation_plan,
             collision=collision,transition=transition)(self,goal)
-    canvas_move=core.Run.canvas_move
+    def canvas_move(self,target):
+        try:return adapted(core.Run.canvas_move,undispatched_selection=undispatched_pointer)(self,target)
+        finally:
+            rows=self.report.pop('undispatched_monster_selections',[])
+            if rows:self.report.setdefault('undispatched_pointer_attempts',[]).extend(rows)
     cleanup=adapted(paid.Run.cleanup,offline=offline,transport=paid.transport,GATES=GATES,transition=transition)
     def save(self):
         self.report['stage']=self.stage
