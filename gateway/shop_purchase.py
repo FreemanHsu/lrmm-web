@@ -231,10 +231,13 @@ class OrdinaryPurchase(_PurchaseEvidence):
         self._profile = _profile(profile)
         self._quote = purchase_quote(self._profile, quantity, unit_price, gold)
         item, limit = self._profile['item'], self._profile['max_count']
+        # Non-stacking AddMyPocketItem uses the first empty slot regardless of
+        # existing same-ID options (T798 080a4054 -> 080a40df). Only stacks can
+        # merge, so their existing records still require ordinary zero fields.
         for record in pocket.values():
             if record['item'] == item and (
                     not 1 <= record['count'] <= limit
-                    or any(record[field] != 0 for field in _ORDINARY)):
+                    or limit > 1 and any(record[field] != 0 for field in _ORDINARY)):
                 raise ValueError('Invalid existing ordinary purchase item')
         target = next((slot for slot in range(80)
                        if str(slot) in pocket and pocket[str(slot)]['item'] == item
@@ -278,6 +281,11 @@ class OrdinaryPurchase(_PurchaseEvidence):
             return False
         for key, record in expected.items():
             fields = (_BOUNDS if record['item'] == self._profile['item'] else _STABLE)
+            # Existing non-stacking equipment is untouched by this purchase.
+            # Its duration may elapse, but every stable field must survive.
+            # The newly added record and all stack rules remain exact.
+            if self._profile['max_count'] == 1 and key in self._before:
+                fields = _STABLE
             if any(pocket[key][field] != record[field] for field in fields):
                 return False
         return True
