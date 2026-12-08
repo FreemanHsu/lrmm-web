@@ -1,0 +1,20 @@
+{
+  "status": "verified_route_and_summon_before_patrol_failure",
+  "source_commit": "9e8a37e643e393d6306315e19827fd523c4f4e99",
+  "report_sha256": "b9ecf944e6ab5b7b940745781fe631e6929d87b6a6527997548d2201324dd7f0",
+  "source_files_verified": 367,
+  "raw_sha256": "cfc38655c6636a0575be7e637494de67e3fd4675dd88c19ea726a2defa531b9a",
+  "raw_packets": 685,
+  "other_assets_unchanged": true,
+  "summon_confirmed": true,
+  "moves": 46,
+  "attacks": 0,
+  "last_map": "023",
+  "last_target": [
+    222,
+    65
+  ],
+  "normal_offline_epoch": 280,
+  "close_attempt": 276,
+  "limitation": "Patrol incorrectly required spawn label1 in collision metadata. Original region_metadata provides geometry; current collision only projects travel labels. No core acquired."
+}

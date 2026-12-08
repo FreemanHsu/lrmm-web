@@ -87,6 +87,16 @@ class DriverTests(unittest.TestCase):
         self.assertFalse(d.undispatched_selection(s,s,1,2,None,ui,[]))
         self.assertFalse(d.undispatched_selection(s,s,1,1,'4:2',ui,[]))
         self.assertFalse(d.undispatched_selection(s,s,1,1,None,ui,['guard error']))
+    def test_original_spawn_regions_do_not_require_collision_spawn_labels(self):
+        s=d.saved_start();frozen=deepcopy(s)
+        goals=d.layer1_goals(s)
+        self.assertTrue(goals);self.assertEqual(s,frozen)
+        meta=struct.unpack('<65536H',base64.b64decode(s['world']['map_collision']['metadata_b64']))
+        self.assertTrue(all(meta[x*256+y]==0 for x,y in goals))
+        self.assertTrue(all((143<=x<=167 and 198<=y<=215) or (79<=x<=106 and 194<=y<=215) for x,y in goals))
+    def test_confirmed_prior_active_pet_budget_without_summon_replay(self):
+        b=d.Budget();b.claim(d.LOGIN,{},{});b.claim(d.SELECT,{},{});b.prepared=True;b.claim(d.ATTACK,{},{})
+        self.assertNotIn(d.SUMMON,b.counts)
     def test_target_wrong_epoch_generation_resource_rejected(self):
         s=active(state());binding=d.target(s,'4:2');plan=dict(enemy=binding)
         b=d.expected_post(d.ATTACK,s,s['epoch'],{},plan)

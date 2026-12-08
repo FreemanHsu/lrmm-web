@@ -25,3 +25,6 @@ root a628608→3d72649，14专项1.119s通过。主库T661合成未决兄弟面�
 
 ## Root actual02（部分路线成立，运行仍失败）
 40fe82d冻结，057→003/11次真实75，完整资产未变，365源/281原包根核。下一画布点击被移动怪物选择截获后无POST而Timeout；截图选中泡泡龙与pickAt语义支持该原因。正常offline275/closed273/retry0，gateway32749停、lease02 released。续接绑定已根审的actual02报告及003最后75路径，不重复057路线。仅明确未派发的误选可有限再次点击，同epoch/latest/world/generation/armed和当前怪物检查；实际POST或未知结果绝不重发。增加非认证指针与源码帧诊断。T662只读复核结束，无实服操作或文件修改。
+
+## Root actual03（跨地图/召唤通过，采集未开始）
+冻结9e8a37e，46实际75，003→017→059→023新66/44；023/[222,65]slot1→active0真实召唤confirmed（8F/BC），其他资产未变。巡逻条件误把region_metadata原刷怪label1当实时collision metadata，而当前静态label0仅投影出口标记，故无点并failed。367源/685原包根核，normaloffline280/closed276/retry0/两zone complete，gateway33249停/lease03 released。使用原XMP已固定ordered_regions label1矩形、当前flags/非出口metadata和原生分段路径；新entry核对完整active67后续接，不重复召唤。

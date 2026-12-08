@@ -6,15 +6,15 @@
 
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测试服虚拟资产已获长期使用授权，无须逐笔询问；无现实付费、删除/重置存档、DB/规则/概率/GM修改、无关玩家或公共暴露授权。agent仅离线且按文件归属工作。
 
-当前无网关、游戏会话或SQL控制台。T660 actual02冻结40fe82d，057→003正常交接，11次move均有唯一实际75。随后一次画布点击未发POST、Timeout后正常offline275/retry0/closed273，三连接complete，gateway32749已停/lease02 released。现场截图显示选中怪物，结合pickAt表明移动怪物可在安全检查和鼠标点击之间截获点击（T662只读复核）。无战斗/召唤/资产变更；最新实际75目标003/[97,157]，下次新66须核保存路径。原失败报告与281原包保留evidence/t660-core-actual02，365源及全资产根核见root-verification-02。下次启动现场核fresh275/retry0/last_closeNone及端口。actual01的44假设错误及22原包历史保留，不改判。
+当前无网关、游戏会话或SQL控制台。T660 actual03冻结9e8a37e，003→017→059→023和46次移动均已真实确认，023/[222,65]满血slot1→active0召唤confirmed。巡逻选点误把刷怪label1当collision metadata而失败，未攻击/拾取。正常offline280/retry0/closed276，login/manager/两zone complete；gateway33249已停，lease03 released。367源/685原包及其他资产根核，evidence/t660-core-actual03与root-verification-03。下次现场核fresh280/retry0/last_closeNone及端口。下一轮从023重新入图核active67，不重发已完成召唤。
 
 ## 最后实际角色与资产
 
-专用slot2 **1707120702** / type0 / serial7716523971272904706；T660 actual02入003，最后75目标[97,157]。Lv14，HP56/56，GP1717867，free44/SP9，skill1lv1 allocated4，任务1=2/任务2=2，无装备。槽0/1角色未操作。主人XP不在66，不声称已验其保存。
+专用slot2 **1707120702** / type0 / serial7716523971272904706；T660 actual03新66为023/[222,65]。Lv14，HP56/56，GP1717867，free44/SP9，skill1lv1 allocated4，任务1=2/任务2=2，无装备。槽0/1角色未操作。主人XP不在66，不声称已验其保存。
 
 12占用背包槽：0=8326×1 duration10800；1=8593×99；2=8115×9；3=5905×1、4=5904×1；5/6=5906/5907各1；7/8=5908各1；9/10=5909各1；11=5910×1；12空。3/4交换已实际保存，不能照旧布局复位。357已被任务2提交消耗。
 
-六只均口袋、无出战宠：slot0资源208/Lv17/variant0/HP68/132、XP36569/base30753/next39848；slot1资源208/Lv16/variant0/HP131/131、XP23569；slot2资源208/Lv16/variant0/HP121/121、XP23569；slot3/4/5资源341/327/278，Lv38/38/35，variant1。全sex0、原选定SQL mixnum0；无宠物装备。slot1/2分别由T641/T644真实金币复活。最近SQL保存核验仍T643（在slot2复活前），不得冒称覆盖之后存档。
+六只，其中原slot1已实际召唤到active0；其余五只口袋：slot0资源208/Lv17/variant0/HP68/132、XP36569/base30753/next39848；active0（原slot1）资源208/Lv16/variant0/HP131/131、XP23569；slot2资源208/Lv16/variant0/HP121/121、XP23569；slot3/4/5资源341/327/278，Lv38/38/35，variant1。全sex0、原选定SQL mixnum0；无宠物装备。slot1/2分别由T641/T644真实金币复活。最近SQL保存核验仍T643（在slot2复活前），不得冒称覆盖之后存档。
 
 **任务2已提交完成，不得再次提交或自动打开NPC251。** 完成后choice1会写隐藏switch10。NPC262/task3配置type52/map0/x0/y0常规入口受阻，未知动态入口未排尽；保留范围，不为它重开006地图研究或改服。
 
@@ -38,7 +38,7 @@ root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测�
 - **T661已验收停工**：024132f→1d3250c；root实际Chrome发现兄弟面板未锁，536c0c4修复，5场景/7图/107源根核通过，正常关闭Chrome/静态服务。全部默认JS+缓存段通过。明确synthetic，无实服A0/资产结论。必要证据已归档，补丁等价/bundle验证后树/分支/附件已清，evidence/synthesis-execution-browser-cleanup.json。
 
 
-root独占实服/API/SQL/Chrome/进程/共享缓存；当前全部无连接，offline275及资产如上。T662只读审查已停，无文件改动。
+root独占实服/API/SQL/Chrome/进程/共享缓存；当前全部无连接，offline280及资产如上。T662只读审查已停，无文件改动。
 
 ## 回归与后续
 
@@ -51,3 +51,5 @@ root独占实服/API/SQL/Chrome/进程/共享缓存；当前全部无连接，of
 T660 actual01暴露验证脚本假设错误：生产仅对选定opcode发generic protocol事件，44实际计数及synthesis_techniques事件齐全。修正为当前epoch完整数组事件+实际44接收计数；保留原包根审，不修改生产trace。fresh epoch由当次离线快照和root lease精确共同绑定，允许正常结束后的272。下一actual02沿相同已声明范围，不重做已验离线浏览器。
 
 actual03从已根审的actual02当前位置续接；只在零POST、无pending/errors、epoch/latest及浏览器world/generation未变、明确新选中当前怪物且armed仍MOVE时，最多重试画布选择3次。任何已发请求或未知结果均不重发；新增指针诊断仅记录非认证UI和源码帧。
+
+actual03失败原因已明确：region_metadata的label1原刷怪矩形不等于当前collision的metadata；后者静态label0只投影出口等通行标记。actual04改用已固定原XMP的ordered_regions label1矩形规划，仍以当前flags/metadata和原生分段路径验证；原03报告保留failed，不称核心已取得。

@@ -33,8 +33,8 @@ REPORT = 'docs/evidence/t649-pet-synthesis-query-actual01/report.json'
 PROOF = 'docs/evidence/t649-root-verification-01.json'
 PINS = {REPORT:'0a968da7c5c0c753f536d553efee0bc4caf009947ad0c7c47a158d2f973dd8f7'}
 OWN = ('tests/browser/test_synthesis_core_live.py','tests/unit/test_synthesis_core_live_driver.py','docs/tasks/T660-synthesis-core-live.md')
-RESUME_REPORT='docs/evidence/t660-core-actual02/report.json'
-RESUME_PROOF='docs/evidence/t660-root-verification-02.json'
+RESUME_REPORT='docs/evidence/t660-core-actual03/report.json'
+RESUME_PROOF='docs/evidence/t660-root-verification-03.json'
 collision = adapted(paid.collision, MAPS=MAPS)
 transition = adapted(t.transition, GATES=GATES, collision=collision, transport=paid.transport)
 navigation = adapted(paid.navigation, GATES=GATES, collision=collision)
@@ -94,12 +94,14 @@ def historical():
 
 def saved_start():
     r,p=read(ROOT/RESUME_REPORT),read(ROOT/RESUME_PROOF)
-    require(p['status']=='verified_failed_driver_pointer_only' and p['report_sha256']==sha(ROOT/RESUME_REPORT)
-        and p['full_assets_unchanged'] is True and r['ended_offline'] is True and not r['root_action_required'], 'Root-reviewed continuation required')
-    offline(r['terminal_state'],275,attempt=273,zones=1,retry=0)
-    require(all(x['path'] in {LOGIN,SELECT,MOVE,LOGOUT} for x in r['requests']), 'No unresolved asset actions')
-    s=r['steps'][-1]['state'];peaceful(historical(),s,cross_entry=True)
-    require(s['world']['map']=='003' and s['latest'][0]['target']==[97,157], 'Actual003 saved route required')
+    require(p['status']=='verified_route_and_summon_before_patrol_failure' and p['report_sha256']==sha(ROOT/RESUME_REPORT)
+        and p['other_assets_unchanged'] is True and p['summon_confirmed'] is True
+        and r['ended_offline'] is True and not r['root_action_required'], 'Root-reviewed continuation required')
+    offline(r['terminal_state'],280,attempt=276,zones=2,retry=0)
+    require(all(x['path'] in {LOGIN,SELECT,MOVE,SUMMON,LOGOUT} for x in r['requests'])
+        and sum(x['path']==SUMMON for x in r['requests'])==1 and r['summon']['receipt']['status']=='confirmed','Only confirmed prior summon')
+    s=r['steps'][-1]['state'];peaceful(historical(),r['summon']['before'],cross_entry=True);peaceful(r['summon']['after']['world'],s)
+    require(s['world']['map']=='023' and s['latest'][0]['target']==[222,65], 'Actual023 saved route required')
     return s
 
 
@@ -161,7 +163,7 @@ def expected_post(path,s,epoch,body,plan=None,choice=None,level=None):
 
 
 class Budget:
-    def __init__(self,max_kills=30):self.counts={};self.ids=set();self.poisoned=False;self.max_kills=max_kills
+    def __init__(self,max_kills=30):self.counts={};self.ids=set();self.poisoned=False;self.max_kills=max_kills;self.prepared=False
     def claim(self,path,body,expected):
         try:
             require(path in POSTS and body==expected and not self.counts.get(LOGOUT), 'Unarmed/changed/closed POST')
@@ -175,7 +177,7 @@ class Budget:
                     require(self.counts.get(SELECT)==1 and not self.counts.get(RESYNC), 'No replay after recovery')
                     require(n < (MAX_MOVES if path==MOVE else self.max_kills if path in (ATTACK,STOP) else 1), 'Finite action budget')
                     if path in (MOVE,STOP):require(self.counts.get(MOVE,0)+self.counts.get(STOP,0)<MAX_MOVES,'Combined300 movement/stop packet budget')
-                    if path==ATTACK:require(not self.counts.get(CORE) and self.counts.get(SUMMON)==1,'Only prepared pet before pickup')
+                    if path==ATTACK:require(not self.counts.get(CORE) and (self.counts.get(SUMMON)==1 or self.prepared),'Only prepared pet before pickup')
                     if path==CORE:require(self.counts.get(ATTACK,0)>0 and not self.counts.get(CORE),'Only one natural pickup')
                 if 'request_id' in body:
                     require(body['request_id'] not in self.ids, 'Never reuse action ID');self.ids.add(body['request_id'])
@@ -229,7 +231,7 @@ def hashes():
 
 def preflight(a):
     require(1<=a.max_kills<=30 and 30<=a.max_seconds<=900,'At most30 attacks/15minutes')
-    source=hashes();current=head();reference=historical()
+    source=hashes();current=head();reference={k:deepcopy(saved_start()['world'][k]) for k in FIELDS}
     require(re.fullmatch('[0-9a-f]{40}',a.source_commit or '') and a.source_commit==current==a.loaded_gateway_commit
         and digest(source)==a.source_digest,'Frozen loaded source differs')
     require(type(a.before_epoch) is int and a.before_epoch>=270 and type(a.gateway_pid) is int and a.gateway_pid>1 and a.exclusive_root_lease,'Fresh root-attested epoch/PID/lease required')
@@ -247,7 +249,7 @@ class Run(old.Run):
     def __init__(self,a,source,reference,out):
         super().__init__(a,source,reference,out)
         self.current_map=saved_start()['world']['map'];self.budget=Budget(a.max_kills);self.end=time.monotonic()+a.max_seconds
-        self.stage='peaceful'
+        self.stage='peaceful';self.active_ready=False
         self.report.update(tool='T660',historical_bindings=PINS,fights=[],acquisition=None,recovery_verified=False,
             limits=['30 attacks/300 moves/900 seconds maximum; no random core is partial.',
                     'Normal057->003->017->059->023; summon208 pocket1 and attack resource21 with pet0 only.',
@@ -305,7 +307,7 @@ class Run(old.Run):
         self.report.setdefault('entries',[]).append(evidence);self.reference={k:deepcopy(s['world'][k]) for k in FIELDS}
         self.entry_pending=False;self.inspect(s);self.snapshot('entry_'+str(s['epoch']),s);self.view(s);self.shot('entry-'+str(s['epoch']))
     def pace(self,goal,gate=None):
-        if not self.report.get('summon_confirmed'):return self._pace(goal,gate)
+        if not self.active_ready:return self._pace(goal,gate)
         require(gate is None,'Active movement only inside023');s=self.inspect(self.state())
         wait_ms=max(navigation(s,goal,pacing=True)['remaining_ms'],pet_navigation(s,goal)['remaining_ms'])
         until=time.monotonic()+wait_ms/1000+.30
@@ -342,7 +344,7 @@ class Run(old.Run):
                 self.report['pointer_failure']=evidence;self.safe_save();raise
     def walk(self,goal=None):
         self._walk(goal)
-        if self.report.get('summon_confirmed'):
+        if self.active_ready:
             row=self.report['walks'][-1];pet=row['plan']['actors'][1]
             self.wait(lambda s:any(m.get('slot')==1 and m.get('request_id')==row['response']['request_id'] for m in s['latest']),timeout=5)
             self.page.wait_for_function('id=>(window.t609LastSeen||0)>=id',arg=self.state()['last_event_id'],timeout=3000);self.collect()
@@ -364,7 +366,7 @@ class Run(old.Run):
         require(active['origin']==source['origin'] and active==leaf._rows({'x':leaf.projection(active)})['x'], 'Full actual summon origin/projection required')
         require(any(e['type']=='pet_operation' and e.get('operation')==op for e in self.report['events']),'Actual summon receipt SSE')
         a=deepcopy(s['world']);a['pets']=deepcopy(after['world']['pets']);peaceful(a,after)
-        self.report['summon_confirmed']=True;self.report['summon']=dict(before=s,after=after,receipt=op)
+        self.active_ready=True;self.report['summon_confirmed']=True;self.report['summon']=dict(before=s,after=after,receipt=op)
         self.reference={k:deepcopy(after['world'][k]) for k in FIELDS};self.stage='peaceful';self.snapshot('summoned_current208',after)
     def stop(self):
         s=self.inspect(self.state());self.click('#battle-stop',STOP,s)
@@ -439,7 +441,11 @@ class Run(old.Run):
         self.click('#character-selection button:has-text("进入游戏")',SELECT,s)
         self.entry(self.wait(lambda v:v['ready'],timeout=45),initial=True)
         while self.current_map!='023':self.walk()
-        self.summon()
+        if '0:0' in self.reference['pets']:
+            require(set(self.reference['pets'])=={'0:0','1:0','1:2','1:3','1:4','1:5'},'Exact resumed active roster')
+            self.active_ready=True;self.budget.prepared=True
+            self.report['prior_summon_verified']=dict(report=RESUME_REPORT,sha256=sha(ROOT/RESUME_REPORT))
+        else:self.summon()
         goals=layer1_goals(self.inspect(self.state()));require(goals,'No collision-reachable layer1 points')
         index=0;seen=set();reason='no_random_core'
         while self.budget.counts.get(ATTACK,0)<self.args.max_kills and time.monotonic()<self.end-90 and self.budget.counts.get(MOVE,0)+self.budget.counts.get(STOP,0)<MAX_MOVES-20:
@@ -476,9 +482,12 @@ def distance(a,b):return max(abs(a[i]-b[i]) for i in (0,1))
 
 def layer1_goals(s):
     c=collision(s);require(c['map']=='023','023 patrol only');meta=struct.unpack('<65536H',base64.b64decode(c['metadata_b64']));flags=base64.b64decode(c['flags_b64'])
+    regions=read(ROOT/'web/maps/023/world.json')['region_metadata']
+    require(regions['source_sha256']['map/023.xmp']=='e69a470e51a786ed31355cb2715cc2ef63bc08f2418eb1df0005a1fa0b402543','Original023 region source required')
     at=s['latest'][0]['target'];result=[]
-    for box in ((143,167,198,215),(79,106,194,215)):
-        cells=[[x,y] for x in range(box[0],box[1]+1) for y in range(box[2],box[3]+1) if meta[x*256+y]==1 and not flags[x*256+y]&7]
+    for region in (r for r in regions['ordered_regions'] if r['label']==1):
+        box=[region[k] for k in ('xmin','xmax','ymin','ymax')]
+        cells=[[x,y] for x in range(box[0],box[1]+1) for y in range(box[2],box[3]+1) if meta[x*256+y]<100 and not flags[x*256+y]&7]
         cells.sort(key=lambda p:(distance(at,p),p));count=0
         for cell in cells:
             if any(distance(cell,p)<10 for p in result):continue
