@@ -1,0 +1,22 @@
+{
+  "status": "removed_accepted_actual_npc_checkout",
+  "task": "T680",
+  "original_commit": "a38cc26c8212a0a2afd2336b54147af57edc2318",
+  "integrated_commit": "ed34f5a72ad6ab195bcb9e762a6502d5dce34143",
+  "binary_patch_sha256": "dc1c870a3c33f49cc61e251c2464cc123af140c00e342693c4ef5ce147e99b43",
+  "stopped": true,
+  "unique_commit_only": "a38cc26c8212a0a2afd2336b54147af57edc2318",
+  "archive_files_verified": 40,
+  "bundle": "var/milestone-archives/t680/accepted-task-branch.bundle",
+  "bundle_sha256": "40672a346698f929e85e072bf94b2ea35d8efe70e963f42f1bd039fd4f0ce257",
+  "bundle_prerequisite": "905eb48fac0c85d0547b6a3921d2956f8d778976",
+  "bundle_verified": true,
+  "worktree": "/Users/jun/.codex/worktrees/t680/lrmm-web",
+  "branch": "codex/t680-npc-art-wiring",
+  "worktree_removed": true,
+  "branch_removed": true,
+  "acceptance": [
+    "docs/evidence/t680-root-cache-01.json",
+    "docs/evidence/t679-root-verification-01.json"
+  ]
+}

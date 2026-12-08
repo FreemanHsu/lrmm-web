@@ -60,3 +60,5 @@ T680已停工并集成a38cc26→ed34f5a：实体5:18/5:19实际resource201/207�
 T679已停工ba3fbdd→73e1f64集成；root19专项6.230s/T681独立19项6.209s通过，无阻断。默认5544Python/229.095s+全部JS/缓存地图通过、无跳过。现在root准备冻结后独占actual01：仅新active269入图→唯一8C收回首空0→单resync→正常logout，禁止重复8D/移动/战斗/物品/NPC/SQL。现场lease和新报告为运行事实；不将315旧离线值当当前。NPC201/207同会话只看图。
 
 T679 actual01冻结30166e4：316入图前一条BC00与新active67完整stats一致，现有self.world门禁不发owner事件；driver误要求该入图前包有owner事件而停止，未8C/未恢复，只login/select/logout。root713源/110静态/1图/13原包已核；新67证保存HP3MP3，后真实BD到4/4，全部非目标/44不变。正常offline317/closed316，58821已停、lease released。截图实际201凯利克/207狄默亚原图已可见。原failed保留；root将仅修driver生命周期起点及以本次实际4/4绑定下一有限尝试，不改生产。
+
+T680原资源与当前057实际显示里程碑已验收；停工/完整binary补丁等价/独有40产物归档/增量bundle前置提交和内容核验后，树、临时分支、附件已清理，evidence/t680-milestone-cleanup.json。T676/T679待收回闭环保留，root/main保留。T679边界修正root21专项6.538s、T681独立21项6.562s通过；准备新的actual02，严格绑定最新316原包BD后4/4和317正常退出，不复用旧source3或重新召唤。
