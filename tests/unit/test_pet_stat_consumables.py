@@ -36,7 +36,7 @@ class PetStatConsumableTests(unittest.TestCase):
                                     index, value, sequence, opcode=opcode)
 
     def test_explicit_profile_family_and_copy_isolation(self):
-        profiles = pet_consumable_profiles()
+        profiles = [p for p in pet_consumable_profiles() if p['item'] in ITEMS]
         self.assertEqual(tuple(p['item'] for p in profiles), ITEMS)
         for profile in profiles:
             self.assertEqual(profile['target'], 'own_active_pet')
@@ -58,7 +58,7 @@ class PetStatConsumableTests(unittest.TestCase):
                 pet_stat_use_request(18, slot)
 
     def test_all_ten_items_all_active_slots_both_orders_last_and_stack(self):
-        for profile in pet_consumable_profiles():
+        for profile in (pet_consumable_profile(number) for number in ITEMS):
             for slot in range(3):
                 for order in ('source', 'stat'):
                     for count in (1, 3, 999):

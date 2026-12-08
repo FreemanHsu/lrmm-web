@@ -1,4 +1,4 @@
-"""T743 ordinary item -> own active pet, offline profiles and observation only.
+"""T743/T854 ordinary item -> own active pet, pure profiles and observation only.
 
 The adapter owns owner/context identity, complete authoritative pet projection,
 shared asset lock/ID deduplication, successful write guard, and the RX barrier.
@@ -8,9 +8,19 @@ Only actual current 85/BD packets belong here; recovery never acknowledges use.
 import copy
 
 from consumable_profiles import consumable_profile, ordinary_consumable
+from delayed_consumable_provider import profile as delayed_profile
 
 PROFILE_ID = 'ordinary-own-active-pet-stat-zero-delay-v1'
 ITEMS = (3704, 3705, 8101, 8127, 8143, 8144, 8205, 8344, 8345, 9391)
+DELAYED_PROFILE_ID = 'ordinary-own-active-pet-stat-delayed-v1'
+# T853 approved this exact T849 subset; future character IDs are not pet approval.
+DELAYED_ITEMS = (
+    164, 165, 166, 167, 168, 169, 186, 187, 299, 301, 302, 303, 304, 305,
+    306, 307, 308, 1191, 1192, 1196, 4272, 4273, 4336, 4337, 4338, 4339,
+    4366, 4367, 4368, 4370, 4372, 4373, 4374, 4375, 4376, 4377, 4378,
+    4379, 4380, 4381, 5900, 5901, 5902, 5903, 8227, 8228, 8254, 8255,
+    8585, 8617, 8618, 8619, 8620, 8659, 8660, 8661,
+)
 
 
 def _integer(value, low, high=None):
@@ -18,8 +28,22 @@ def _integer(value, low, high=None):
 
 
 def pet_consumable_profile(item):
-    """Explicit researched ten-item subset, never inherit future character IDs."""
-    if type(item) is not int or item not in ITEMS:
+    """Explicit old ten and trusted delayed56; never inherit future profiles."""
+    if type(item) is not int:
+        return None
+    if item in DELAYED_ITEMS:
+        result = delayed_profile(item)
+        if result is None:
+            return None
+        result = copy.deepcopy(result)
+        result.update(profile_id=DELAYED_PROFILE_ID, target='own_active_pet')
+        result['evidence'].update(
+            pet_source='T853 pinned own-active-pet branch and 56 original target rows',
+            pet_scope_evidence='docs/tasks/T853-delayed-pet-scope.md',
+            live_pet_use_verified=False,
+        )
+        return result
+    if item not in ITEMS:
         return None
     result = consumable_profile(item)
     result.update(profile_id=PROFILE_ID, target='own_active_pet')
@@ -31,7 +55,7 @@ def pet_consumable_profile(item):
 
 
 def pet_consumable_profiles():
-    return [pet_consumable_profile(item) for item in ITEMS]
+    return [pet_consumable_profile(item) for item in (*ITEMS, *DELAYED_ITEMS)]
 
 
 def pet_stat_use_request(source, slot):
@@ -102,7 +126,7 @@ All outcomes latch, and a shared sequence watermark rejects stale/duplicate RX.
             'kind': 'use_pet_stat', 'request_id': self._request_id,
             'source_slot': self._source, 'item': self._item,
             'target': self._target, 'pet_before': self._pet,
-            'profile_id': PROFILE_ID, 'stat': profile['stat'],
+            'profile_id': profile['profile_id'], 'stat': profile['stat'],
             'stat_index': profile['stat_index'], 'status': self._status,
             'state_before': {'before': before, 'maximum': maximum,
                              'expected_after': min(maximum, 65535, before + profile['amount'])},
