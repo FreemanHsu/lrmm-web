@@ -1,0 +1,549 @@
+{
+  "scope": "offline original sources; structural feasibility, not live acceptance or pixel validation",
+  "gate_source_sha256": {
+    "s_gate.frm": "46c8b52321614576ab6d4ff109e5018ce15c77040dbe87f5ddeafe21568980dc",
+    "s_gate.MYD": "d8598e27e92e3fb3fb3de0b523244a1614e57caaf74c7ff0fa1686bd7509735a"
+  },
+  "gate_fields": [
+    "MYD_offset",
+    "from_zone_idx",
+    "from_zone_attr",
+    "dest_zone_idx",
+    "dest_zone_layer"
+  ],
+  "registered_outgoing": {
+    "003": [
+      [
+        27,
+        3,
+        101,
+        17,
+        102
+      ],
+      [
+        36,
+        3,
+        102,
+        6,
+        103
+      ],
+      [
+        45,
+        3,
+        103,
+        57,
+        101
+      ]
+    ],
+    "017": [
+      [
+        135,
+        17,
+        101,
+        59,
+        102
+      ],
+      [
+        144,
+        17,
+        102,
+        3,
+        101
+      ],
+      [
+        153,
+        17,
+        103,
+        161,
+        102
+      ]
+    ],
+    "023": [
+      [
+        180,
+        23,
+        101,
+        59,
+        101
+      ],
+      [
+        189,
+        23,
+        102,
+        14,
+        103
+      ],
+      [
+        198,
+        23,
+        103,
+        14,
+        102
+      ],
+      [
+        207,
+        23,
+        104,
+        6,
+        101
+      ]
+    ],
+    "057": [
+      [
+        432,
+        57,
+        101,
+        3,
+        103
+      ],
+      [
+        441,
+        57,
+        102,
+        160,
+        101
+      ]
+    ],
+    "059": [
+      [
+        450,
+        59,
+        101,
+        23,
+        101
+      ],
+      [
+        459,
+        59,
+        102,
+        17,
+        101
+      ]
+    ],
+    "111": [
+      [
+        882,
+        111,
+        152,
+        112,
+        101
+      ],
+      [
+        891,
+        111,
+        151,
+        113,
+        151
+      ]
+    ],
+    "112": [
+      [
+        900,
+        112,
+        101,
+        111,
+        152
+      ]
+    ],
+    "130": []
+  },
+  "selected_edges": [
+    [
+      891,
+      111,
+      151,
+      113,
+      151
+    ],
+    [
+      909,
+      113,
+      151,
+      111,
+      151
+    ]
+  ],
+  "candidate_outgoing": [
+    [
+      909,
+      113,
+      151,
+      111,
+      151
+    ],
+    [
+      918,
+      113,
+      152,
+      114,
+      101
+    ]
+  ],
+  "map113_manifest_spec": {
+    "header_flag": 0,
+    "width": 256,
+    "height": 256,
+    "tile_set": 12,
+    "second_set": 0,
+    "tail_offset": 380897,
+    "bytes": 380999,
+    "sha256": "a5667058ede019516293f4f4c1d20aaf5a27691e9f5b54abe0595a4137d316bd",
+    "name_count": 5,
+    "object_count": 1562,
+    "region_count": 10,
+    "tail_sha256": "12759845fc416f90da76c07ecf9008dca3527f8910ef88fc6320b1ce88774977",
+    "background_byte": 0,
+    "suffix_bytes": 0,
+    "suffix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sct_row": {
+      "line": 88,
+      "offset": 2568,
+      "hex": "31313309d2c1cbb9bfadc9adc1d60934350932323809380930093009300d0a"
+    }
+  },
+  "ordered_regions": [
+    [
+      1,
+      173,
+      188,
+      108,
+      124
+    ],
+    [
+      1,
+      73,
+      90,
+      163,
+      172
+    ],
+    [
+      2,
+      75,
+      91,
+      69,
+      82
+    ],
+    [
+      1,
+      137,
+      154,
+      67,
+      78
+    ],
+    [
+      2,
+      186,
+      195,
+      82,
+      97
+    ],
+    [
+      2,
+      102,
+      118,
+      146,
+      161
+    ],
+    [
+      254,
+      100,
+      110,
+      132,
+      143
+    ],
+    [
+      151,
+      117,
+      129,
+      224,
+      229
+    ],
+    [
+      152,
+      216,
+      225,
+      58,
+      65
+    ],
+    [
+      110,
+      54,
+      63,
+      53,
+      58
+    ]
+  ],
+  "source_sha256": {
+    "map/113.xmp": "a5667058ede019516293f4f4c1d20aaf5a27691e9f5b54abe0595a4137d316bd",
+    "objects/ob043.ina": "8009d45dc256f319b3c984c4cff5908447d38047fe400af8286cbac6a2be2b4a",
+    "objects/ob043.an": "972e748c59121ae5a235c6901259a220a60229f899f436a4e6f4be497131fd91",
+    "objects/ob256.ina": "8d25f71bb11a51f7ee26bbb4db2e9b11452a44663aa66bd3bdd1ec0f12aa7c26",
+    "objects/ob256.an": "0cfc2456618c88d1cb343a305f17c704f06a0290d5d869e20465fc9a0098f1aa",
+    "objects/ob257.ina": "122658e7a00c881e87ebde2aff76b0214f7912ad01c28d9e0c6fc95189da756e",
+    "objects/ob257.an": "5e50dcac054c3d0e268c71d2a854d35502680f0ff8cb1f51e2a12a67000e0411",
+    "objects/ob258.ina": "e663032d87ee63a7bf584299a0552b06514a02ae13432af72f3bf5abdbe8eedb",
+    "objects/ob258.an": "8bb99bbe9c90a3e690b130a12afb04f829630e6a7b08e80fbf0c8d30cfadfea3",
+    "objects/ob259.ina": "f398c3d9c29a209d40e9e76c825e37b81837bc022458b16054edec2fc6f7a917",
+    "objects/ob259.an": "d577f028cb8e9143517e0993d273cc22cd2ca1648aa5a75ebb806dc6a7eb9180",
+    "tile/12.tile": "ca00bd2fd8035a8507ce9d24dcb8b82a3fc6cebc450a3e94b4e94ebc4776aab2",
+    "script/map.sct": "2b120932f2d623a2e87e5df7ab197e6abb9e707e53dcb85e2540e7e1ed3e2e87"
+  },
+  "map113_sct": {
+    "line": 88,
+    "offset": 2568,
+    "hex": "31313309d2c1cbb9bfadc9adc1d60934350932323809380930093009300d0a",
+    "text": "113\t伊斯凯森林\t45\t228\t8\t0\t0\t0"
+  },
+  "tile_frame_count": 272,
+  "initial_texture_count": 77,
+  "resources": [
+    {
+      "name": "ob043",
+      "objects": 4,
+      "frames": 32,
+      "initial_textures": 2,
+      "marked": false,
+      "empty_initial_frames": []
+    },
+    {
+      "name": "ob256",
+      "objects": 799,
+      "frames": 48,
+      "initial_textures": 48,
+      "marked": false,
+      "empty_initial_frames": []
+    },
+    {
+      "name": "ob257",
+      "objects": 1,
+      "frames": 24,
+      "initial_textures": 1,
+      "marked": false,
+      "empty_initial_frames": []
+    },
+    {
+      "name": "ob258",
+      "objects": 694,
+      "frames": 18,
+      "initial_textures": 9,
+      "marked": false,
+      "empty_initial_frames": []
+    },
+    {
+      "name": "ob259",
+      "objects": 64,
+      "frames": 44,
+      "initial_textures": 17,
+      "marked": false,
+      "empty_initial_frames": []
+    }
+  ],
+  "resources_not_used_by_registered_maps": [
+    "ob257",
+    "ob259"
+  ],
+  "maps": {
+    "111": {
+      "file": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/map/111.xmp",
+      "sha256": "1379048beba7012b73763738d78d15cd41c95b00e3d2dc78f3c6c7401707cc76",
+      "arrival_layers": [
+        {
+          "offset": 358944,
+          "id_xmin_xmax_ymin_ymax": [
+            151,
+            160,
+            173,
+            26,
+            30
+          ]
+        },
+        {
+          "offset": 358954,
+          "id_xmin_xmax_ymin_ymax": [
+            254,
+            125,
+            138,
+            109,
+            119
+          ]
+        },
+        {
+          "offset": 358964,
+          "id_xmin_xmax_ymin_ymax": [
+            152,
+            199,
+            207,
+            114,
+            129
+          ]
+        }
+      ],
+      "attributes": {
+        "101": {
+          "count": 8,
+          "walkable": 0,
+          "bbox": [
+            182,
+            185,
+            22,
+            24
+          ]
+        },
+        "151": {
+          "count": 75,
+          "walkable": 75,
+          "bbox": [
+            159,
+            173,
+            21,
+            25
+          ]
+        },
+        "152": {
+          "count": 105,
+          "walkable": 103,
+          "bbox": [
+            208,
+            214,
+            118,
+            132
+          ]
+        }
+      }
+    },
+    "113": {
+      "file": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端/data/map/113.xmp",
+      "sha256": "a5667058ede019516293f4f4c1d20aaf5a27691e9f5b54abe0595a4137d316bd",
+      "arrival_layers": [
+        {
+          "offset": 380898,
+          "id_xmin_xmax_ymin_ymax": [
+            1,
+            173,
+            188,
+            108,
+            124
+          ]
+        },
+        {
+          "offset": 380908,
+          "id_xmin_xmax_ymin_ymax": [
+            1,
+            73,
+            90,
+            163,
+            172
+          ]
+        },
+        {
+          "offset": 380918,
+          "id_xmin_xmax_ymin_ymax": [
+            2,
+            75,
+            91,
+            69,
+            82
+          ]
+        },
+        {
+          "offset": 380928,
+          "id_xmin_xmax_ymin_ymax": [
+            1,
+            137,
+            154,
+            67,
+            78
+          ]
+        },
+        {
+          "offset": 380938,
+          "id_xmin_xmax_ymin_ymax": [
+            2,
+            186,
+            195,
+            82,
+            97
+          ]
+        },
+        {
+          "offset": 380948,
+          "id_xmin_xmax_ymin_ymax": [
+            2,
+            102,
+            118,
+            146,
+            161
+          ]
+        },
+        {
+          "offset": 380958,
+          "id_xmin_xmax_ymin_ymax": [
+            254,
+            100,
+            110,
+            132,
+            143
+          ]
+        },
+        {
+          "offset": 380968,
+          "id_xmin_xmax_ymin_ymax": [
+            151,
+            117,
+            129,
+            224,
+            229
+          ]
+        },
+        {
+          "offset": 380978,
+          "id_xmin_xmax_ymin_ymax": [
+            152,
+            216,
+            225,
+            58,
+            65
+          ]
+        },
+        {
+          "offset": 380988,
+          "id_xmin_xmax_ymin_ymax": [
+            110,
+            54,
+            63,
+            53,
+            58
+          ]
+        }
+      ],
+      "attributes": {
+        "151": {
+          "count": 70,
+          "walkable": 65,
+          "bbox": [
+            117,
+            130,
+            230,
+            234
+          ]
+        },
+        "152": {
+          "count": 36,
+          "walkable": 30,
+          "bbox": [
+            226,
+            229,
+            57,
+            65
+          ]
+        }
+      }
+    }
+  },
+  "unresolved": [
+    "full tile/AN pixel export",
+    "actual B0/B1/66 and movement",
+    "refresh/recovery",
+    "113 NPC/monster coverage and original dynamic object timing"
+  ]
+}

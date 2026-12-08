@@ -1,3 +1,13 @@
+## T792–T795 当前装备附加属性与113接入约定
+
+T790原17窗口/6物品行已root精确复跑，T791原地图结构/普通gate亦复跑同hash。下批共同基线由root提交确定。装备强化与地图实现独占文件，root独占Standalone/shared history/LiveConnection/world-player/index/manifest公共接线与唯一实服。
+
+- 首装备机制仅875→普通201或5910，背包两槽不同，material完整8字段count1..999且五附加字段0，target完整8字段count1且五附加字段0。原restrict326 bit6必成，非网关保底；201对当前type0不能穿戴，不能因可强化改角色mask。能力顶层`enchant_capability`来自`gateway/enchant_profiles.py`精确clone。未完成当前配置核对前不启网关实服；取得路径root查当次9C。
+- 玩家意图`POST /api/inventory/enchant`仅`{epoch,request_id,material_slot,expected_material,target_slot,expected_target}`；唯一C3 `c3 00 target material`，数量固定1。共用inventory锁/请求历史、写前同epoch/client/zone/world/entry/owner及两完整源重核，不另建经济传输/重发循环。
+- 纯模块`gateway/equipment_enchant.py`：`enchant_request(target_slot,material_slot)`；`enchant_result(body)`只kind0，success `c4 01 00 target`→`{result:1,target_slot:n}`，failure `c4 00 00`→`{result:0,target_slot:None}`，其他抛ValueError且不得猜成功。`EquipmentEnchant(request_id,material_slot,material,target_slot,target)`：public `{kind:'enchant_item',request_id,profile_id,material_slot,material,target_slot,target,status,expected_after:{material:null|record,target:record},observed:{material:bool,target:bool,result:null|{result,target_slot}}}`；property request_id、material_slot、target_slot。`observe(pocket,slot=None,full=False)`仅实际85，`observe_result(pocket,result)`仅实际C4；`finish('unconfirmed'|'conflict')`。三个当前写后证据才confirmed；无资产变化的C4拒绝rejected，有变化则conflict；重复幂等终态锁定，缺证unconfirmed/full68不能补ACK。纯模块不改world、不拥有epoch/writeguard/网络。网关未知C4保留必要诊断，仅当前pending进入恢复，不降级既有终态。
+- `web/equipment-enchant-ui.js` global `EquipmentEnchantUI(view)`，view包含live和`enchantGate()`返回空串允许；四按钮/区块接口源`enchant-material`、目标`enchant-target` selects，`enchant-preview`/`enchant-status`，`enchant-select`预览、`enchant-confirm`、`enchant-cancel`。class提供sync(snapshot,generation)、event(event,generation)、clear、close/cancel、busy、selectMaterial(slot,record?)、selectTarget(slot,record?)、select()。顶层能力严格验证；主页面材料按钮调用selectMaterial。当前确认发一次完整意图，取消零POST，不假改槽/属性；迟到HTTP不可改SSE终态。phase/owner/epoch/stream/profile/两源变更失效，已发送不因关窗释放。root先投影85再转事件；三证收据才确认，fullsnapshot不能替旧请求补证。
+- T795只拥有map113构建注册与原区域manifest/专项测试，独立var导出；root随后同步gateway manifest SHA、web map白名单/正常资源入口及旧八图provenance。113无新解析规则，复用现有通用实现；实服入口111attr151↔113attr151，实际位置只来自新66。默认生成目录不得被子任务覆盖。
+
 # T784–T787 · 普通固定发色使用
 
 配置已核806/807/808普通单件：profile_id ordinary-dye-<item>-v1、item/name/target3/quantity1/color，具体由gateway/dye_profiles.py定义，snapshot新增dye_item_capabilities={profiles:[...] }。只有完整八字段普通源（count1及五附加字段0），不能用maxCnt0当不可使用。三固定色不是随机，同色仍耗一件。
