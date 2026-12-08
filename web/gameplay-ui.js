@@ -288,7 +288,7 @@ class GameplayUI {
   const w=this.world,pets=Object.values(w?.pets||{}).filter(p=>p.storage===1),nodes=[];
   this.petIconNodes=[];
   document.getElementById('pet-pocket-count').textContent=`宠物口袋 ${pets.length}/20`;
-  document.getElementById('pet-pocket-status').textContent=w?.pets_snapshot_complete===true?'口袋已完整同步；与出战宠物分开显示。':'口袋快照尚未完整同步，暂不能拾取核心。';
+  document.getElementById('pet-pocket-status').textContent=w?.pets_snapshot_complete===true?'口袋已完整同步；拖到其它口袋槽预览整只移动或交换，仍需确认。':'口袋快照尚未完整同步，暂不能拾取核心。';
   for(let slot=0;slot<20;slot++){
    const key=`1:${slot}`,pet=w?.pets?.[key],node=document.createElement(pet?'button':'div');node.className='bag-slot';node.dataset.slot=slot;
    const num=document.createElement('small');num.textContent=`槽 ${slot}`;node.append(num);
@@ -303,6 +303,7 @@ class GameplayUI {
    nodes.push(node);
   }
   document.getElementById('pet-pocket-grid').replaceChildren(...nodes);
+  window.petUI?.paintPocketDrag?.();
   this.petDetail();
  }
  petDetail(){
