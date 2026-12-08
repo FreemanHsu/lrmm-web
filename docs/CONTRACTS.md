@@ -697,3 +697,7 @@ entity事件带完整当前entity/原generation与epoch，web先投影再交UI�
 只开放T743证实的十个零延迟普通profile。POST /api/inventory/use-pet-stat使用epoch、request_id、source_slot、expected完整八字段、target{slot,generation,resource}、expected_pet{status,hp,mp,max_hp,max_mp}。slot只能当前自有出战0..2；服务器原84只含源槽和目标槽，不把客户端代际塞进协议。共享submit_economic锁内复核并只写一次；实际85精确减一与当前OwnerPet已应用BD对应属性双证才确认，完整快照/换代转未确认，不重发。满属性仍消费，HP0不自行等同死亡。
 
 正常背包显式选“给出战宠使用”，预览或未决回执持有共享操作权；取消只撤未发送预览，折叠已发送操作不撤销。HTTP成功不充当经济结果；恢复历史只读，不用新快照补旧ACK。源/宠/代际/完整属性变化使原预览失效。不同物品族、MP实际样本、拒绝与未决中断仍分列欠项。
+
+## T752/T753 等级族增量
+
+4lv1..6/8lv1..5的原11行已由T749根复验，并由t752-target-skill-family-config-01一次当前只读SELECT全量相等核对。沿现两个API和capability shape，只返回本人当前已学合法级对应profile；98不携带等级，绝不由浏览器选择低级。成本/冷却/目标与99解释冻结到发送操作，不以新级或新连接补旧结果。stun45仍不含等级且观察不完整；fireball尾只有当前可信8族成功可解damage。原火球表现继续只支持lv5；新昏迷表现只支持lv6，不能随协议扩级误播放。T752独占后端/相关测试，T753独占两UI/相关JS，T754独占新资源构建/独立presentation，root独占正常页、快捷栏、公共证据和实服。
