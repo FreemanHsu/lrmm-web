@@ -1,0 +1,27 @@
+{
+  "log_path": "var/t742-default-02/output.log",
+  "log_sha256": "d429eeb4a72d596d874ddbf8d8c226563f80fc8c2ac708f0a216f2b85e3ff478",
+  "python_passed": true,
+  "actual_skip_lines": [],
+  "failure_tail": [
+    "PASS snapshot history malformed or duplicate cannot hijack own request",
+    "PASS snapshot and preview arrays are detached while current values remain server owned",
+    "PASS late read failure and stale phase cannot overwrite a newer snapshot",
+    "PASS real LiveConnection refresh closes old stream and never POSTs again",
+    "19 GrowthUI groups passed; synthetic DOM/authority, no live allocation.",
+    "PASS growth receipts require current stream/epoch/ready and increasing event ID; synthetic transport only.",
+    "PASS own growth projection preserves u64, B8 stats/level/free points, budget and actor/epoch/stream boundaries; synthetic only.",
+    "ReferenceError: fireballTarget is not defined",
+    "    at LiveConnection.liveEvent [as onEvent] (evalmachine.<anonymous>:58:2)",
+    "    at LiveConnection.sync (evalmachine.<anonymous>:79:8)",
+    "    at /Users/jun/Repos/lrmm-web/tests/js/test_growth_hud.js:35:13",
+    "    at Object.<anonymous> (/Users/jun/Repos/lrmm-web/tests/js/test_growth_hud.js:52:3)",
+    "    at Module._compile (node:internal/modules/cjs/loader:1830:14)",
+    "    at Object..js (node:internal/modules/cjs/loader:1961:10)",
+    "    at Module.load (node:internal/modules/cjs/loader:1553:32)",
+    "    at Module._load (node:internal/modules/cjs/loader:1355:12)",
+    "    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)",
+    "    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)"
+  ],
+  "note": "Default02 Python all passed; growth HUD extracted renderer omitted new fireball globals. JS01 exposed same omission in pet UI extracted dispatcher. Test-only null bindings restored, existing assertions unchanged. JS02 all default JS/cache checks passed. No production edits after 3dc4aaa."
+}

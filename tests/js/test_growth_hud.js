@@ -5,7 +5,8 @@ const nodes=new Map(),el=id=>{if(!nodes.has(id))nodes.set(id,{textContent:'',che
 const noop=()=>{},presentation={reset:noop,select:noop,active:noop};
 const context={window:{},performance:{now:()=>0},setTimeout,clearTimeout,el,
  data:{map:'003',label:'测试地图'},worlds:{'003':{}},nav:{},remoteActors:new Map(),
- selfHeal:presentation,selfEvasion:presentation,petHeal:null,petHealTarget:null,effects:presentation,
+ selfHeal:presentation,selfEvasion:presentation,petHeal:null,petHealTarget:null,
+ fireball:null,fireballTarget:null,effects:presentation,
  avatar:{select:async()=>{},reason:''},applyMapCollision:noop,render:noop,
  liveUI:noop,sim:null,liveWorld:null,live:null,
  N:{gridToWorld:(x,y)=>({x,y}),Simulation:class{

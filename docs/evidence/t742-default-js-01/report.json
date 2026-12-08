@@ -1,0 +1,6 @@
+{
+  "exit_code": 1,
+  "elapsed_seconds": 6.148,
+  "scope": "all default post-Python JS and cached map checks after test-only growth harness globals correction",
+  "actual_game_server": false
+}

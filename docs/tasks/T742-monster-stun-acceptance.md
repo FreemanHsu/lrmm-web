@@ -11,3 +11,5 @@
 T739 22168bd→2b18e75后端已主审集成；root217相关会话/client/原火球/效果回归通过。T741根渲染接线后normal Chrome昏迷02与旧火球06均通过，均13检查、0API；未将静态页测试算实服。准备统一冻结默认检查后一次真实4lv6，不复测已证火球经济结果。
 
 33305ee完整默认首次6149项/229.124s出现53个错误，均共享invalidate_monster_observations对NPC无key投影的KeyError，JS阶段未执行。原失败摘要与错误清单归档t742-default-01；root修复为按实体表key查观察并核怪物kind及完整target代际，避免NPC依赖及旧观察污染新代。新增混合NPC与新代清理回归，44昏迷与25商店专项通过；待重跑完整默认后再实服，不把首次运行说通过。
+
+3dc4aaa重跑默认：6151 Python/230.908s全部通过无跳过；其后JS旧growth_hud及pet_ui_review截取生产函数的夹具缺fireball/fireballTarget变量，分别保留default02和js01失败。仅补null视觉依赖，不弱化断言，js02全部默认JS及缓存地图9.704s通过无实际跳过。生产源仍3dc4aaa，当前网关13819同源，准备单次实服。

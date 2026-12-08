@@ -1,0 +1,8 @@
+{
+  "log_path": "var/t742-default-js-02/output.log",
+  "log_sha256": "cfb591218ca107ec604a41bba2b2ea2488adb4777172291422a31cf8a32b3cbf",
+  "python_passed": false,
+  "actual_skip_lines": [],
+  "failure_tail": [],
+  "note": "Default02 Python all passed; growth HUD extracted renderer omitted new fireball globals. JS01 exposed same omission in pet UI extracted dispatcher. Test-only null bindings restored, existing assertions unchanged. JS02 all default JS/cache checks passed. No production edits after 3dc4aaa."
+}

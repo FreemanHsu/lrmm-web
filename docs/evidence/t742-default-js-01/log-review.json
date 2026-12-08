@@ -1,0 +1,27 @@
+{
+  "log_path": "var/t742-default-js-01/output.log",
+  "log_sha256": "71474b361c0919c9193407d40ef95fb6e8d907268c0d6dc5408e6d87818faf90",
+  "python_passed": false,
+  "actual_skip_lines": [],
+  "failure_tail": [
+    "Pet actor slots: all 8 subsets / 16 orders, resource/status/combat keys, invalid/duplicate/missing slots, zero-draw fallback and player/remote paths passed",
+    "PetUI: explicit choice, real body, unchanged assets, gates, source generation, SSE precedence, unknown recovery and snapshot/epoch isolation passed",
+    "FAIL unsent cancel sends nothing and source full body stays immutable: fireballTarget is not defined",
+    "FAIL real owner_pets reducer clears same-slot generation selection: fireballTarget is not defined",
+    "FAIL source projection changes clear choice while unrelated pet changes preserve it: fireballTarget is not defined",
+    "FAIL SSE terminal outranks late HTTP pending and HTTP error: fireballTarget is not defined",
+    "FAIL old epoch HTTP and old stream SSE cannot affect new world: fireballTarget is not defined",
+    "FAIL network error uses read refresh and never re-POSTs automatically: fireballTarget is not defined",
+    "FAIL 6E recovery projection is unconfirmed and non-online disables selection: fireballTarget is not defined",
+    "FAIL pet flight blocks actual sibling buttons before authoritative pending: fireballTarget is not defined",
+    "FAIL same epoch refresh without receipt retains unresolved HTTP lock: fireballTarget is not defined",
+    "FAIL shop open HTTP blocks summon before its SSE arrives: fireballTarget is not defined",
+    "FAIL shop pending SSE blocks summon after HTTP completes: fireballTarget is not defined",
+    "FAIL shop pending SSE repaints the summon confirm button immediately: fireballTarget is not defined",
+    "FAIL gameplay HTTP blocks summon before its server event arrives: fireballTarget is not defined",
+    "FAIL NPC open HTTP blocks summon before its SSE arrives: fireballTarget is not defined",
+    "FAIL quantity-transfer HTTP blocks summon before its SSE arrives: fireballTarget is not defined",
+    "T207: 0/15 passed"
+  ],
+  "note": "Default02 Python all passed; growth HUD extracted renderer omitted new fireball globals. JS01 exposed same omission in pet UI extracted dispatcher. Test-only null bindings restored, existing assertions unchanged. JS02 all default JS/cache checks passed. No production edits after 3dc4aaa."
+}
