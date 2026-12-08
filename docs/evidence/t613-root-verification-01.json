@@ -1,0 +1,24 @@
+{
+  "status": "verified_partial_precombat_and_owned_close",
+  "source_commit": "2953b6ff8a20da4944e1b457c6f22d2b429ca41e",
+  "report_sha256": "28ccf3f8c79171bae91aec67c5426dba956499fc8349b20f0732ce4e43a75592",
+  "terminal_sha256": "46ae4be50358a84fbd755228fccb45fc7cca934e677a7b6256f207f88d8a8750",
+  "before_close_sha256": "6935780701d673272f31084269b5c303df2b45989a39a6dea03ffc3182489f06",
+  "root_close_sha256": "c622ead9b7684ac77dc9a897930d758a6b73738c0a578570b55ff1b90ba94471",
+  "full_other_assets_verified": true,
+  "actual_movement_updates": 1,
+  "raw_packets": 392,
+  "source_files_checked": 214,
+  "offline_epoch": 216,
+  "current_cell": [
+    208,
+    66
+  ],
+  "attacks": 0,
+  "pickups": 0,
+  "collection_verified": false,
+  "limitations": [
+    "Approach stopped before attack; actual197 visible, no natural drop or combat evidence.",
+    "Original driver failed during extra manager-auth retry; root closure does not turn it into passed."
+  ]
+}
