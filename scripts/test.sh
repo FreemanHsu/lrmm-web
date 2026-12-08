@@ -104,3 +104,5 @@ else
 fi
 
 node tests/js/hero-revival-ui.test.js
+
+node tests/js/low-fireball-presentation.test.js

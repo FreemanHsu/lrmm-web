@@ -1,0 +1,63 @@
+"""Normal page + original low fireball assets; synthetic skill results only."""
+import argparse
+import json
+from offline_page import ROOT,run_page
+from test_fireball_offline import SETUP,HISTORY
+
+
+def verify(page,out,r):
+ r.update(synthetic_receipts=True,original_assets=True,limits=['No real low-level cast, MP consumption, damage, recovery or persistence proof.','No target action4 clip, original Windows phase or audible playback claim.'])
+ state=next(x['state']for x in json.loads((ROOT/HISTORY).read_text())['steps']if x['step']=='recovered')
+ page.evaluate(SETUP,state)
+ page.evaluate('''()=>{
+  window.__sounds=[];window.__draws=[];
+  const p=lowFireballPresentation;p.audioFactory=url=>{const a={url,play(){this.plays=(this.plays||0)+1;return Promise.resolve()},pause(){this.stopped=true},currentTime:0};__sounds.push(a);return a};
+  const caster=p.drawCasterAfterBody.bind(p),target=p.drawTargetAfterBody.bind(p);
+  p.drawCasterAfterBody=(...a)=>{__draws.push('caster-effect');return caster(...a)};
+  p.drawTargetAfterBody=(...a)=>{__draws.push('target-effect');return target(...a)};
+  const body=gameplay.drawEntity.bind(gameplay);gameplay.drawEntity=(e,pose)=>{__draws.push('body:'+e.key);return body(e,pose)};
+ }''')
+ def check(js,label):assert page.evaluate(js),label;r['checks'].append(label)
+ page.locator('#sound-enabled').check()
+ for level,cost,cooldown in ((1,15,5500),(2,25,5000),(3,35,4500),(4,50,4000)):
+  page.evaluate('''async p=>{
+   const s=__fireState,w=s.world;s.epoch++;w.map_collision.epoch=s.epoch;w.skill_effects.epoch=s.epoch;
+   s.fireball_capability={skill:8,level:p.level,target:'monster',mp_cost:p.cost,max_distance:8,cooldown_ms:p.cooldown};
+   const row=w.skills.find(x=>x.skill===8);if(row)row.level=p.level;else w.skills.push({skill:8,level:p.level,allocated_sp:0});
+   w.skill_operation=null;w.player.stats[11]=130;
+   const c=s.latest.find(u=>u.slot===0).cell;w.entities['4:23']={...w.entities['4:23'],resource:419,cell:[c[0]+6,c[1]],hp:10000,max_hp:10000,status:0};
+   window.__level=p;window.__soundStart=__sounds.length;await __seedFire();
+   __receipt=(status='pending')=>{const b=__calls.at(-1).body;return {kind:'fireball',epoch:b.epoch,request_id:b.request_id,skill:8,level:p.level,target:structuredClone(b.target),expected:{mp:130,cost:p.cost},status,mp_observed:status==='confirmed',success_observed:status==='confirmed',death_observed:false,started_ms:123,...(status==='confirmed'?{raw_result:1,damage:123}:{})}};
+  }''',dict(level=level,cost=cost,cooldown=cooldown))
+  if page.locator('#skills-panel').is_hidden():page.locator('#skills-toggle').click()
+  count=page.evaluate('__calls.length')
+  page.locator('#fireball-select').click();page.locator('#fireball-confirm').click()
+  page.evaluate('''()=>{__fireEvent({type:'skill_operation',operation:__receipt()});__fireEvent({type:'vitals',actor_kind:3,index:11,value:130-__level.cost});window.__confirmed=__receipt('confirmed');__fireEvent({type:'skill_operation',operation:__confirmed})}''')
+  check(f'__calls.length==={count+1} && fireballUI.operation.status==="confirmed" && !!lowFireballPresentation.pack && !!lowFireballPresentation.current && !fireballPresentation.current',f'level{level} normal receipt selects low family and preserves high5')
+  page.locator('#skills-toggle').click()
+  check('__sounds.length===__soundStart+1 && __sounds.at(-1).url.endsWith(__level.level<=2?"0085.wav":"0086.wav")',f'level{level} starts only first slot sound')
+  page.wait_for_timeout(90)
+  check('__sounds.length===__soundStart+1',f'level{level} paused render never creates successor')
+  if level<=2:page.locator('#world').screenshot(path=str(out/f'level{level}-charge.png'))
+  page.evaluate('worldPreview.setPaused(false)')
+  page.wait_for_function('__sounds.slice(__soundStart).some(a=>a.url.endsWith("0086.wav"))')
+  page.evaluate('worldPreview.setPaused(true)')
+  page.locator('#world').screenshot(path=str(out/f'level{level}-flight.png'))
+  page.evaluate('worldPreview.setPaused(false)')
+  page.wait_for_function('__sounds.slice(__soundStart).some(a=>a.url.endsWith("0087.wav"))')
+  page.evaluate('worldPreview.setPaused(true)')
+  check('__sounds.slice(__soundStart).map(a=>a.url.split("/").at(-1)).join(",")===(__level.level<=2?"0085.wav,0086.wav,0087.wav":"0086.wav,0087.wav")',f'level{level} original trigger chain and one sound per created slot')
+  page.locator('#world').screenshot(path=str(out/f'level{level}-impact.png'))
+  check('__draws.lastIndexOf("body:4:23")<__draws.lastIndexOf("target-effect")',f'level{level} attached effect draws after target body')
+  page.evaluate('''async()=>{__fireEvent({type:'skill_operation',operation:__confirmed});__calls.at(-1).resolve(__receipt());await Promise.resolve();await Promise.resolve()}''')
+  check(f'__calls.length==={count+1} && worldPreview.liveWorld.entities["4:23"].hp===10000 && worldPreview.liveWorld.player.stats[11]===130-__level.cost',f'level{level} visuals and duplicate result cannot synthesize damage or debit')
+  page.evaluate('worldPreview.setPaused(false)');page.wait_for_function('lowFireballPresentation.current===null');page.evaluate('worldPreview.setPaused(true)')
+  before=page.evaluate('__sounds.length')
+  page.evaluate('''async()=>{__fireState.world.skill_operation=__confirmed;await __seedFire();__fireEvent({type:'skill_operation',operation:__confirmed})}''')
+  check(f'!lowFireballPresentation.current && __sounds.length==={before}',f'level{level} snapshot history does not replay')
+ page.evaluate("window.dispatchEvent(new Event('pagehide'))")
+ check('lowFireballPresentation.context===null && __sounds.every(a=>a.stopped)','pagehide releases all low-family audio and effect context')
+
+if __name__=='__main__':
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);a=p.parse_args()
+ raise SystemExit(run_page(a.output,'t769-low-fireball-browser-',(__file__,HISTORY,'tests/browser/test_fireball_offline.py','docs/evidence/t766-fireball-level-source.json'),verify))

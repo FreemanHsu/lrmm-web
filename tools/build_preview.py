@@ -27,6 +27,8 @@ if __name__ == '__main__':
     build_evasion_assets(CLIENT, OUT/'evasion')
     from build_fireball_assets import build_fireball_assets
     build_fireball_assets(CLIENT, OUT/'fireball')
+    from build_low_fireball_assets import build_low_fireball_assets
+    build_low_fireball_assets(CLIENT, OUT/'fireball-low')
     from build_stun_assets import build_stun_assets
     build_stun_assets(CLIENT, OUT/'stun')
     from build_character_creation_preview import build_character_creation_preview

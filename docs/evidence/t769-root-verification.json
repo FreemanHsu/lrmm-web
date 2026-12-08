@@ -1,0 +1,32 @@
+{
+  "status": "passed",
+  "base_commit": "b0edc3f512eff44597d3feefe35afda80af2b535",
+  "worktree_sources": "Both browser reports freeze all loaded sources; root integration pending commit.",
+  "cache_files": 168,
+  "low_pack_frames": 33,
+  "low_pack_pixels": 160270,
+  "browser_reports": [
+    "var/t769-low-fireball-browser-01",
+    "var/t741-fireball-browser-t769"
+  ],
+  "low_node_groups": 22,
+  "adjacent_js": [
+    "high fireball 17",
+    "stun presentation 11",
+    "stun integration 6",
+    "hero revival 21",
+    "fireball UI 25",
+    "stun UI 31",
+    "live transport/session passed"
+  ],
+  "failure_notes": [
+    "Old isolated stun harness omitted new lowFireball global; added nullable binding, unchanged production behavior.",
+    "First high browser invocation had wrong dedicated output prefix and exited before browser startup; corrected prefix passed."
+  ],
+  "limits": [
+    "Synthetic skill results only, no live low-level cast.",
+    "Target action4 pending finite T770 verification.",
+    "No audible listening or Windows parity claim.",
+    "No full Python/default suite rerun in this visual integration."
+  ]
+}

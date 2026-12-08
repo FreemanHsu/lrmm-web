@@ -84,3 +84,5 @@ web/*
 !web/monster-stun-presentation.js
 
 !web/hero-revival-ui.js
+
+!web/low-fireball-presentation.js
