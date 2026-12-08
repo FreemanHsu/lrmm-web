@@ -1,4 +1,4 @@
-"""Original 875/311 enchant codecs and three-receipt, same-session intent.
+"""Original 875/311/319 enchant codecs and three-receipt, same-session intent.
 
 The caller owns the shared economic lock, request history, write/RX floor,
 epoch/entry ownership and actual 85 projection. No transport, world mutation,
@@ -6,7 +6,7 @@ retry, optimistic assets or recovered-snapshot acknowledgement lives here.
 """
 from copy import deepcopy
 
-from enchant_profiles import enchant_capability, ordinary_record
+from enchant_profiles import enchant_capability, enchant_target, ordinary_record
 
 _POCKET_KEYS = frozenset(str(i) for i in range(80))
 
@@ -31,7 +31,7 @@ def enchant_result(body):
         raise ValueError('Invalid enchant result type or length')
     if body[0] != 0xC4 or body[2] != 0:
         raise ValueError('Invalid enchant result opcode or kind')
-    if body[1] in (0, 2, 3) and len(body) == 3:
+    if body[1] in (0, 2, 3, 4) and len(body) == 3:
         return {'result': body[1], 'target_slot': None}
     if body[1] == 1 and len(body) == 4:
         _slot(body[3])
@@ -47,7 +47,7 @@ class EquipmentEnchant:
                            for c in request_id)):
             raise ValueError('Invalid request ID')
         if (not ordinary_record(material, material_slot, material=True)
-                or not ordinary_record(target, target_slot)):
+                or not enchant_target(target, target_slot, material['item'])):
             raise ValueError('Expected supported ordinary enchant records')
         self._request_id = request_id
         self._material_slot, self._target_slot = material_slot, target_slot
@@ -166,7 +166,7 @@ class EquipmentEnchant:
             return self._terminal
         self._validate_pocket(pocket)
         if (type(result) is not dict or set(result) != {'result', 'target_slot'}
-                or type(result['result']) is not int or result['result'] not in (0, 1, 2, 3)):
+                or type(result['result']) is not int or result['result'] not in (0, 1, 2, 3, 4)):
             raise ValueError('Invalid enchant result observation')
         if result['result'] != 1:
             if result['target_slot'] is not None:
@@ -185,6 +185,7 @@ class EquipmentEnchant:
 
         311 result2 consumes material while retaining the target. Result3 also
         destroys201(rank3);5910(rank0 without rank row) cannot take that branch.
+        319 upgrades only201 from1/1 to1/2; result4 clears its option to0/0.
         C4 result0 remains a refusal without consumption. A new68 never supplies
         a receipt; duplicates cannot turn unknown or confirmed into a new action.
         """
@@ -195,14 +196,19 @@ class EquipmentEnchant:
                 return self.finish('conflict')
         material = self._asset_state(pocket, 'material', self.material_slot, self._material)
         target = pocket.get(str(self.target_slot))
-        success = dict(self._target, option=1, option_level=1)
+        success = dict(self._target, option=self._profile['option'],
+                       option_level=self._profile['option_level'])
+        cleared = dict(self._target, option=0, option_level=0)
+        upgrade = self._profile['material_item'] == 319
         if str(self.target_slot) not in pocket:
             target_state = 'destroyed' if self._target['item'] == 201 else 'conflict'
         elif (type(target) is not dict or set(target) != set(self._target)
                 or any(type(v) is not int for v in target.values())):
             target_state = 'conflict'
         else:
-            target_state = 'before' if target == self._target else 'success' if target == success else 'conflict'
+            target_state = ('before' if target == self._target else
+                            'success' if target == success else
+                            'cleared' if upgrade and target == cleared else 'conflict')
         if (material == 'conflict' or target_state == 'conflict'
                 or self._changed['material'] and material != 'after'
                 or self._random_target_changed is not None and target_state != self._random_target_changed):
@@ -223,10 +229,12 @@ class EquipmentEnchant:
         if code == 0:
             self._terminal = 'conflict' if any(self._changed.values()) else 'rejected'
             return self._terminal
-        if code == 1 and receipt['target_slot'] != self.target_slot or code == 3 and self._target['item'] != 201:
+        if (code == 1 and receipt['target_slot'] != self.target_slot
+                or code == 3 and self._target['item'] != 201
+                or code == 4 and not upgrade):
             return self.finish('conflict')
-        expected_state = {1:'success', 2:'before', 3:'destroyed'}[code]
-        self._after['target'] = deepcopy({1:success, 2:self._target, 3:None}[code])
+        expected_state = {1:'success', 2:'before', 3:'destroyed', 4:'cleared'}[code]
+        self._after['target'] = deepcopy({1:success, 2:self._target, 3:None, 4:cleared}[code])
         if target_state not in ('before', expected_state):
             return self.finish('conflict')
         self._observed['target'] = target_state == expected_state and expected_state in self._random_target_seen
