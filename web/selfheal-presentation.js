@@ -39,7 +39,10 @@ class SelfHealPresentation {
  }
  observe(operation,context){
   if(this.destroyed||!this.pack||context==null||context!==this.context||!operation||operation.kind!=='self_heal'||operation.skill!==6||operation.level!==5||operation.status!=='confirmed'||operation.prior_session)return false;
-  const id=operation.request_id;
+  return this._startVisual(operation.request_id,context);
+ }
+ _startVisual(id,context){
+  if(this.destroyed||!this.pack||context==null||context!==this.context)return false;
   if(typeof id!=='string'||!id.trim()||this.seen.has(id)||this.seen.size>=MAX_REQUESTS)return false;
   const started=this.now();if(!Number.isFinite(started))return false;
   this._expirePendingSounds(started);
