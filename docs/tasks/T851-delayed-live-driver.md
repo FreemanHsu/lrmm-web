@@ -41,3 +41,6 @@ python3 -B tests/browser/test_mp_consumable_live.py --delayed --execute --gatewa
 
 ## Root第二轮结果与有限补验
 源eb13619，458正常NPC90实购4376×2/100GP入槽19，使用一次85减至1、BD03/11=15，当前confirmed；use_result状态延时remaining4376=57ms证明真实登记。driver错误要求纯receipt.epoch，实际epoch在外层state，修为显式传入外层epoch仍拒旧代。失败后正常offline459；不重复经济动作，T852仅fresh登录核剩1与全部资产、完成态resync、正常退出。原失败报告与未执行的SSE观察/标准收尾边界保留。
+
+## 里程碑清理
+原提交be617a85精确集成为d0a06144，root随后两项driver假设修正另提交eb13619/5ee36903。T847/T848/T851均停止，唯一var日志已归档并核hash，完整bundle已验证，三树/临时分支/附件全部清理；见evidence/t851-milestone-cleanup.json。actual01/02失败及实际双证已原样归档，不改变status。

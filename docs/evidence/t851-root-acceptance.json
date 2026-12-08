@@ -1,0 +1,51 @@
+{
+  "source_commit": "eb1361968aa944015ec2f39ceb6db94a4b34b3bf",
+  "report_sha256": "f45732484caefd126268f92c641b6fae3dfb1db686a97fcc6ff583cfbdad9919",
+  "full_assets": "matched",
+  "actual85": [
+    [
+      19,
+      {
+        "slot": 19,
+        "item": 4376,
+        "count": 2,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      }
+    ],
+    [
+      19,
+      {
+        "slot": 19,
+        "item": 4376,
+        "count": 1,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      }
+    ]
+  ],
+  "gp": 771112,
+  "use_raw": {
+    "source85": [
+      "851301181101000000000000000000"
+    ],
+    "owner_bd": [
+      "bd030b0f00"
+    ]
+  },
+  "delay_remaining_ms": 57,
+  "actual_use_count": 1,
+  "offline_epoch": 459,
+  "limitations": [
+    "driver status remains failed; receipt epoch assumption",
+    "recovery and relogin handled separately T852",
+    "no new SQL or Windows or all56 live claim",
+    "root first raw proof slicing started at85 and excluded precedingBD; corrected to after purchase85 respecting either order"
+  ]
+}

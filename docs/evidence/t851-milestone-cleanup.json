@@ -1,0 +1,73 @@
+{
+  "milestone": "t851",
+  "rows": [
+    {
+      "task": "t847",
+      "branch": "codex/t847-delayed-consumable-model",
+      "base": "b265ffee0d0f69ec498a0e741c649d4bc76f9e4a",
+      "head": "421310338997980d5bf8f33331173c2fc21d1ff1",
+      "worktree": "/Users/jun/.codex/worktrees/t847/lrmm-web",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "421310338997980d5bf8f33331173c2fc21d1ff1",
+          "integrated": "89d0e4b72d919e4f31f30ae917033a22ed30a17a",
+          "exact_patch_sha256": "0e164b54cd955134a103fbe1096f63e6c8229aa6bcad08682b9d2c9a6f025490"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t848",
+      "branch": "codex/t848-delayed-consumable-ui",
+      "base": "b265ffee0d0f69ec498a0e741c649d4bc76f9e4a",
+      "head": "0295e940a4ff0656d473d6ddc9c19e39fc9bc3f8",
+      "worktree": "/Users/jun/.codex/worktrees/t848/lrmm-web",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "0295e940a4ff0656d473d6ddc9c19e39fc9bc3f8",
+          "integrated": "cca5e432fca0b837b0b652aea324a4ab7013770c",
+          "exact_patch_sha256": "fdea84c1aced9c2dc47c9ad4d41d094c5387b1e555d73648c195c2ddf0125f57"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t851",
+      "branch": "codex/t851-delayed-consumable-live",
+      "base": "cca5e432fca0b837b0b652aea324a4ab7013770c",
+      "head": "be617a855b979065abeb7e1f4c8d6027d7c13a76",
+      "worktree": "/Users/jun/.codex/worktrees/t851/lrmm-web",
+      "stopped": true,
+      "ignored_files": [
+        "var/t851/offline-tests.txt"
+      ],
+      "patches": [
+        {
+          "original": "be617a855b979065abeb7e1f4c8d6027d7c13a76",
+          "integrated": "d0a06144a977e8a8bb0988f9a69280c8d45b4330",
+          "exact_patch_sha256": "d566bce078c823a51143541d1120b9c12923f793dae1dfa710ec3fb9dca734ef"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "plan_sha256": "ae11f084f570aad43f7eec27b7c2881980c025be82b45cd10d19cc30e180b2e9",
+  "tool_sha256": "064306421f90a7f4c033a68cd6a84f01c0aa7f913ba19d1b3180f819e6eec61f",
+  "bundle": "var/milestone-archives/t851/accepted-task-branches.bundle",
+  "bundle_sha256": "1cb083db68e4ee40b7088e4da415a4bd79aa85a89b5e25544c8d1a91bf098d05",
+  "bundle_verified": true,
+  "complete": true,
+  "attachments_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client"
+  ],
+  "retained_reasons": "Main/current integration and any task not named in reviewed plan."
+}
