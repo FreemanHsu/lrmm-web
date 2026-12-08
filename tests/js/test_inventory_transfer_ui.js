@@ -300,6 +300,11 @@ let groups=0;async function check(name,fn){await fn();groups++;console.log('PASS
   f.event({type:'inventory_delta',slot:4,item:{...a,slot:4}});f.operation('confirmed');
   f.calls[0].reject(rejected());await task;assert.equal(f.ui.operation.status,'confirmed');assert.match(f.node('status').textContent,/确认物品交换/);
  });
+ await check('swap names come from the shared item catalog as literal text',async()=>{
+  const f=fixture({3:item(3,1,{item:5904}),4:item(4,1,{item:5905})});
+  f.win.GAME_CATALOG={items:{5904:{name:'青铜头盔'},5905:{name:'<原物品名>'}}};f.choose(3,4);
+  assert.match(f.node('preview').textContent,/青铜头盔.*<原物品名>/);assert.equal(f.calls.length,0);
+ });
  await check('same-item, timed or modified singles never create swap choices',async()=>{
   for(const changes of [{item:5904},{duration:1},{option:1},{count:2}]){
    const f=fixture({3:item(3,1,{item:5904}),4:item(4,1,{item:5905,...changes})});f.choose(3,4);assert.equal(f.ui.choice,null);await f.ui.confirm();assert.equal(f.calls.length,0);

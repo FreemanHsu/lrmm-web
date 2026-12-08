@@ -34,3 +34,5 @@
 原685a87b已按binary patch集成c3d6182。root同API/session和现整理面板已接，交换自动数量1、两项预览/取消/独立确认；旧空槽移动不变。T635独立审查发现写前85可能误确认：实际83还在等待写锁，两个外来匹配85可先锁存confirmed。root增加仅InventoryTransfer私有写前门禁：85/68仍投影，但实际锁内guard通过前不累积确认；guard同时复核完整pocket。guard通过到writer.write无await；写后drain期间双85仍正常确认。T635复核修复通过，公开schema不变。
 
 root129项inventory Python通过3.563s（var/t633-inventory-regression-02.log）；41组转移UI、旧inventory UI与play-shell通过。首JS运行仅原拆合成功提示改名导致旧文案断言失败，恢复旧拆合提示、交换单独文案后通过，未放宽旧断言。一次误用不存在的test_gameplay_ui.js未执行任何测试，已改用现有test_inventory_ui.js。完整默认回归待当前集成提交执行；真实正常两向交换/刷新/恢复待T634，首85中断与serialSQL尚未验。
+
+默认回归冻结ecfeed1：5191Python通过190.448s；前端到旧HUD断言失败（旧测试要求正常HUD显示代次，与eaa491d已移debug的意图不符）。保持生产HUD，更新该测试期望同时保留等级增长/epoch隔离断言后，脚本从HUD至末尾全部续跑通过，资源skip0；原整条exit1保留，不称整条再次exit0。整理面板使用已有物品目录名称，42组UI通过；evidence/t633-regression-01.json绑定工作树文件指纹。

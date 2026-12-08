@@ -1,0 +1,40 @@
+{
+  "status": "required_checks_passed_in_segments",
+  "baseline_commit": "ecfeed1",
+  "original_default": {
+    "command": "sh scripts/test.sh",
+    "exit_code": 1,
+    "python_tests": 5191,
+    "python_seconds": 190.448,
+    "python_passed": true,
+    "resource_skips_before_failure": 0,
+    "failed_stage": "test_growth_hud.js stale diagnostic display expectation",
+    "log": "var/t633-default-regression-01.log",
+    "log_sha256": "65f1a753125ad56ab51510b05da6304398d94edef876ade99f2e448fd90dd7c6"
+  },
+  "correction": "Expected normal HUD player/level/map per eaa491d; all growth and epoch isolation assertions retained. Production HUD unchanged.",
+  "remaining": {
+    "command": "sh -eu var/t633-default-node-remainder-02.sh",
+    "exit_code": 0,
+    "source": "scripts/test.sh from node tests/js/test_growth_hud.js through EOF",
+    "resource_skips": 0,
+    "log": "var/t633-default-node-remainder-02.log",
+    "log_sha256": "4fa2676fc12915b7372ca3298bb1c4ea3714cba47ace367db913edd4187031fb"
+  },
+  "targeted": {
+    "inventory_python": 129,
+    "inventory_python_seconds": 3.563,
+    "transfer_ui_groups": 42,
+    "inventory_ui_passed": true,
+    "play_shell_passed": true
+  },
+  "worktree_source_sha256": {
+    "web/inventory-transfer-ui.js": "f6fb7a0174a4dc94daf3cb95c958feac5ff089b9ae0d0b6b6e3945901dd7ec99",
+    "tests/js/test_inventory_transfer_ui.js": "84d7cbbe9a91a30b68da6092465a3720bf50ca31bba181fa30fd88961feb19de",
+    "tests/js/test_growth_hud.js": "fa55a120819207d9967d90bb7f664f60460f17c2e2ac3605b71bc56d63b61967"
+  },
+  "limits": [
+    "Original whole-command failure retained; no claim of a second full sh scripts/test.sh run",
+    "Offline regressions; actual swap/recovery validation pending T634"
+  ]
+}

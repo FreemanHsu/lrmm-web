@@ -11,6 +11,7 @@ const ordinary=(item,index)=>!!item&&slot(index)&&item.slot===index&&Object.keys
 const single=(item,index)=>!!item&&slot(index)&&item.slot===index&&Object.keys(item).length===FIELDS.length&&FIELDS.every(k=>Object.hasOwn(item,k))&&Number.isInteger(item.item)&&item.item>0&&item.item<=65535&&item.count===1&&ZERO.every(k=>item[k]===0);
 const sourceAllowed=(item,index)=>ordinary(item,index)||single(item,index);
 const swapPair=(a,ai,b,bi)=>single(a,ai)&&single(b,bi)&&a.item!==b.item;
+const itemName=item=>window.GAME_CATALOG?.items?.[item.item]?.name||`物品${item.item}`;
 const modeName=mode=>mode==='swap'?'交换':mode==='split'?'拆分':'合并';
 const same=(a,b)=>a===null||b===null?a===b:FIELDS.every(k=>a?.[k]===b?.[k])&&Object.keys(a||{}).length===Object.keys(b||{}).length;
 class InventoryTransferUI {
@@ -161,8 +162,8 @@ class InventoryTransferUI {
   if(this.choice&&!this.choiceValid(this.choice))this.choice=null;
   const ready=this.ready(),locked=this.locked(),$=this.$;
   const options=(id,rows,value)=>{const node=$(id);node.replaceChildren(...rows.map(([value,label])=>{const el=document.createElement('option');el.value=String(value);el.textContent=label;return el}));node.value=value===null?'':String(value)};
-  options('inventory-transfer-source',[['','请选择源槽…'],...Object.entries(this.pocket).filter(([index,item])=>sourceAllowed(item,Number(index))).sort((a,b)=>Number(a[0])-Number(b[0])).map(([index,item])=>[index,`槽 ${index} · ${item.item===3704?'普通HP药水':'物品'}${item.item} × ${item.count}`])],this.source);
-  options('inventory-transfer-target',[['','请选择目标槽…'],...Array.from({length:80},(_,i)=>i).filter(i=>this.source!==null&&this.targetAllowed(i)).map(i=>[i,this.pocket[i]?`槽 ${i} · 物品${this.pocket[i].item} × ${this.pocket[i].count}`:`槽 ${i} · 空槽`])],this.target);
+  options('inventory-transfer-source',[['','请选择源槽…'],...Object.entries(this.pocket).filter(([index,item])=>sourceAllowed(item,Number(index))).sort((a,b)=>Number(a[0])-Number(b[0])).map(([index,item])=>[index,`槽 ${index} · ${itemName(item)} × ${item.count}`])],this.source);
+  options('inventory-transfer-target',[['','请选择目标槽…'],...Array.from({length:80},(_,i)=>i).filter(i=>this.source!==null&&this.targetAllowed(i)).map(i=>[i,this.pocket[i]?`槽 ${i} · ${itemName(this.pocket[i])} × ${this.pocket[i].count}`:`槽 ${i} · 空槽`])],this.target);
   $('inventory-transfer-source').disabled=!ready||locked;
   $('inventory-transfer-target').disabled=!ready||locked||this.source===null;
   $('inventory-transfer-count').value=this.quantity;$('inventory-transfer-count').disabled=!ready||locked||this.target===null||swapPair(this.sourceItem,this.source,this.targetItem,this.target);
@@ -170,7 +171,7 @@ class InventoryTransferUI {
   $('inventory-transfer-confirm').textContent=this.choice?.mode==='swap'?'确认交换':'确认数量转移';
   $('inventory-transfer-cancel').disabled=this.source===null&&this.target===null&&!this.quantity;
   const c=this.choice,s=this.sourceItem,t=this.targetItem;
-  $('inventory-transfer-preview').textContent=c?.mode==='swap'?`交换槽 ${c.source_slot} 的物品${s.item}与槽 ${c.target_slot} 的物品${t.item}，各1件；不使用、不丢弃物品。确认后发送。`:c?`${modeName(c.mode)} ${c.count} 个：源槽 ${c.source_slot} ${s.count} → ${s.count-c.count}；目标槽 ${c.target_slot} ${t?.count||0} → ${(t?.count||0)+c.count}。两槽总数 ${s.count+(t?.count||0)} 不变；确认后发送。`:this.target!==null?`源槽 ${this.source} × ${s.count}；目标槽 ${this.target} × ${t?.count||0}。请输入整数数量 1–${t?Math.min(s.count,999-t.count):s.count-1}。`:'选择普通3704拆分合并，或两个不同种类的单件永久物品交换位置。';
+  $('inventory-transfer-preview').textContent=c?.mode==='swap'?`交换槽 ${c.source_slot} 的${itemName(s)}与槽 ${c.target_slot} 的${itemName(t)}，各1件；不使用、不丢弃物品。确认后发送。`:c?`${modeName(c.mode)} ${c.count} 个：源槽 ${c.source_slot} ${s.count} → ${s.count-c.count}；目标槽 ${c.target_slot} ${t?.count||0} → ${(t?.count||0)+c.count}。两槽总数 ${s.count+(t?.count||0)} 不变；确认后发送。`:this.target!==null?`源槽 ${this.source} × ${s.count}；目标槽 ${this.target} × ${t?.count||0}。请输入整数数量 1–${t?Math.min(s.count,999-t.count):s.count-1}。`:'选择普通3704拆分合并，或两个不同种类的单件永久物品交换位置。';
   const messages={pending:'转移待确认：等待服务器同步两个槽位；发送后不能撤销。',confirmed:this.operation?.mode==='swap'?'服务器已确认物品交换，两个槽位已同步。':'服务器已确认数量转移，两个槽位已同步。',rejected:'转移未完成；请核对权威背包后重新选择。',conflict:'转移结果冲突，等待权威状态恢复；不会自动重发。',unconfirmed:'转移未完整确认，等待权威状态恢复；不会自动重发。'};
   const op=this.operation,operationText=op?`${op.prior_session?'上次记录：':''}${modeName(op.mode)} ${op.count} 个（源槽 ${op.source_slot} → 目标槽 ${op.target_slot}）。${messages[op.status]}`:'';
   const history=ready&&!op?this.previous?.operation:null;

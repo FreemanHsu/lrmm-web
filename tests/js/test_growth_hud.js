@@ -27,7 +27,8 @@ vm.runInContext(section('function networkStatus(', 'function applyMapCollision('
    clock:{source:'map_entry',server_tick:1,received_ms:0}},
   latest:[{slot:0,cell:[148,156],target:[148,156],budget:0,deadline:1,received_ms:0}]});
  const hud=()=>el('session-status').textContent;
- const expected=(level,epoch)=>`1707120702 · Lv.${level} · 地图 003 · 会话第 ${epoch} 代 · 入图时钟已同步`;
+ // Normal HUD shows player information; runtime diagnostics moved to the debug panel in eaa491d.
+ const expected=level=>`1707120702 · Lv.${level} · 地图 003`;
  let id=0;
  const growth=level=>({level,free_points:34,base_experience:'1400',next_experience:'2100',stats:Array(14).fill(25)});
  const send=(patch={},stream=live.generation,valid)=>live.event({id:++id,epoch:175,type:'player_growth',actor_kind:3,...patch},stream,valid);
