@@ -6,17 +6,17 @@
 
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。所有测试服虚拟资产已获长期使用授权；不授权现实付费、删除/重置存档、DB/规则/概率/GM修改、无关玩家消息或公共暴露。
 
-当前无网关/游戏/SQL/Chrome会话。最新T699 actual01冻结a37f24d：328真实技能升级/新入口施放/剩余MP药使用、329完整恢复、正常offline330/retry1/closed329（一zone）。自有网关78443及wrapper78435已停，lease01 released。T691三轮与其历史PID留在任务记录，不作当前进程事实。原包var/transition-packets.ndjson仅追加。T683/T690配置SELECT均已正常退出，不冒充本次存档SQL。下次必须核端口/PID/源码/fresh epoch，不凭旧编号直接操作。
+当前无网关/游戏/SQL/Chrome会话。最新T704 actual02冻结b075bb0：333实际3次移动、学习强击5000GP/3SP升级/7MP施放、334完整恢复、正常offline335/retry1/closed334。自有85456网关/85448wrapper和转发已停，lease02released；01仅一次移动因脚本send72/recv75预算错误停止，零经济、offline332，失败保留。原包var/transition-packets.ndjson仅追加。下次核端口/PID/源码/fresh状态，不凭历史编号操作；最新不是存档SQL。
 
 第二自有账号尚缺：本地配置和原bat是同一凭据，原资料仅同教程账号；本地配置路径或普通注册入口已异步询问用户，仍待回复。不猜测其他DB账号归属、不改库建号；只阻塞真实多人验收，其余继续。
 
-## 当前角色与资产（最后实测329）
+## 当前角色与资产（最后实测334）
 
-slot2 **1707120702** / type0 / serial7716523971272904706；057/[114,93]，Lv15、HP59/59、MP15/15、GP2815212、free49/SP6，skill1lv2 allocated8、任务1=2/2=2，无装备，完整44=[0,2,0,0,0,0,0,0,0,0]。主人累计XP不在66，未声称保存已验。
+slot2 **1707120702** / type0 / serial7716523971272904706；057/[103,106]，Lv15、HP59/59、MP10/15、GP2810212、free49/SP3，skill1lv2 allocated8、skill2lv1 allocated3、任务1=2/2=2，无装备，完整44=[0,2,0,0,0,0,0,0,0,0]。主人累计XP不在66，未声称保存已验。
 
 背包12占用槽：0=8326×1 duration10800；1=8593×99；2=8115×8；3=5905×1、4=5904×1；5/6=5906/5907各1；7/8=5908各1；9/10=5909各1；11=5910×1；12已空（T699用掉余下3705×1，MP4→15）。3/4交换已保存不复位；任务2的357已提交。
 
-六宠全口袋，无active：0新269「马尔伊诺」Lv16 sex0 variant0 HP5/116 MP5/33、XP23569、开放装备槽1但三items/durations全0；1空；2=208/Lv16/sex0/variant0/HP121/121/XP23569；3/4/5=341/327/278、Lv38/38/35、sex0、variant1；6=208/Lv16/sex0/variant0/HP131/131/XP29269。原208Lv17+21Lv9已消耗，不复用旧双源。最新全状态/原包见t699-self-effect-actual01/report.json；原269召回见t679-generated-pet-recall-actual02/report.json；此前T671六SELECT只代表当时选定保存字段，不能冒充本次新SQL。
+六宠全口袋，无active：0新269「马尔伊诺」Lv16 sex0 variant0 HP5/116 MP5/33、XP23569、开放装备槽1但三items/durations全0；1空；2=208/Lv16/sex0/variant0/HP121/121/XP23569；3/4/5=341/327/278、Lv38/38/35、sex0、variant1；6=208/Lv16/sex0/variant0/HP131/131/XP29269。原208Lv17+21Lv9已消耗，不复用旧双源。最新全状态/原包见t704-learning-playable-actual02/report.json；原269召回见t679-generated-pet-recall-actual02/report.json；此前T671六SELECT只代表当时选定保存字段，不能冒充本次新SQL。
 
 不得重交任务2或自动打开NPC251（完成choice1写隐藏switch10）。NPC262/task3入口阻塞仍保留，未排尽动态入口，不改服制造成功。
 
@@ -57,3 +57,5 @@ root唯一公共接口、当前配置、实服/Chrome/构建生产缓存、总�
 - **T706**：/Users/jun/.codex/worktrees/t706/lrmm-web，codex/t706-marked-npc-art，基线5cdfa00。独占NPC marked构建器/pure renderer/专项/原证，只有自己的var可写；root独占gameplay/index/manifest及实服。普通NPC潜在双通道锚点差异只记原证/欠项，不扩大本次范围。
 
 已清理T700/T701/T702的全部交付与root当前配置/正常UI/集成证据见T703。所有agent无实服权限；T706还在工作，不能清理。完整目标仍active、不编造整体完成率。
+
+T704 actual02闭环通过并根审原包/全资产，已正常释放操作权；当前强击正常学习→升级→自用效果可玩，不冒称原视觉、全族或未决中断已验。T704工作树停止，下一步按里程碑清理。T706 marked NPC仍活跃、未集成；root转入其原资源构建与正常渲染接入。

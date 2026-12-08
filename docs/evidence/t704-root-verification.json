@@ -1,0 +1,38 @@
+{
+  "status": "verified_learning_allocation_cast_completed_recovery",
+  "source_commit": "b075bb009490c4e868a815fbf51860658d38182f",
+  "actual_game_server": true,
+  "synthetic_events": false,
+  "report_sha256": "7cf13ec2047abc3a66a326b72b7dccea5a53ee071ec6fe02d7d785d508ccf3e9",
+  "raw_sha256": "1102223d08c79d3450cfc6c61f045f8ea34fe5cf8ae0e9403a98ac5d04588841",
+  "raw_packets": 91,
+  "entries": [
+    333,
+    334
+  ],
+  "offline_epoch": 335,
+  "moves": 3,
+  "skill": 2,
+  "learning_gold": 5000,
+  "learning_sp": 0,
+  "allocated_sp": 3,
+  "remaining_sp": 3,
+  "cast_mp": [
+    15,
+    8
+  ],
+  "final_mp": 10,
+  "gold": 2810212,
+  "map": "057",
+  "cell": [
+    103,
+    106
+  ],
+  "all_non_target_inventory_and_six_pet_stats_unchanged": true,
+  "defined_skill_fields_verified": true,
+  "completed_action_recovery": true,
+  "partial_cut": false,
+  "sql_save": false,
+  "whole_family_accepted": false,
+  "skill2_visuals_accepted": false
+}
