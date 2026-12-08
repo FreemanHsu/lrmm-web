@@ -1,0 +1,21 @@
+{
+  "task": "T699",
+  "original": "ab342b258859bb73197acf428600935fec954b27",
+  "integrated": "ca35790",
+  "binary_patch_equivalent": true,
+  "root_followup": "a37f24d heartbeat test budget fix",
+  "stopped": true,
+  "uncommitted": false,
+  "private_artifacts_archived": 0,
+  "discarded_reproducible_python_cache": [
+    "!! gateway/__pycache__/",
+    "!! tests/browser/__pycache__/",
+    "!! tests/unit/__pycache__/"
+  ],
+  "bundle_required_parent": "8d8694bba7bbad58bb84614028b326757a90b038",
+  "bundle_sha256": "fdd6747d0abbd36b4a757922d1e14f72f7eae41ae133a5d397f3eaedc0f757d0",
+  "removed": true,
+  "worktree": "/Users/jun/.codex/worktrees/t699/lrmm-web",
+  "branch": "codex/t699-effect-family-live",
+  "validation": "T699 actual01 accepted bd72849; evidence archived"
+}
