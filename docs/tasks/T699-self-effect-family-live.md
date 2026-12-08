@@ -11,3 +11,5 @@
 仅覆盖代表skill1lv2，不能宣称24级全部族实服验收；拒绝、同槽覆盖、随机结果、partial-cut、保存SQL、Windows/完整视觉均未验。root审查后以新var目录及明确--execute/--gateway-pid运行。默认import/help不启动Playwright或联网。正增量自然回满可记部分完成，不创建第二次施法预算。
 
 离线交付检查：`python3 -m unittest discover -s tests/unit -p test_self_effect_family_live.py -v` 六项通过（源前像/全部非目标资产、唯一目标变更、epoch变化停写、阶段与恢复零业务计数、真实当前本人45结束、额外源码漂移与退出）；共享`test_live_owned_session.py`五项兼容通过。`--help`通过，未启动Playwright或联网。未跑全默认/实服，不将离线检查计作真实技能验收。
+
+根审增量：T698发现脚本把合法空心跳zone:send:None算作新业务包，跨30秒会误报；root按client.send/heartbeat事实仅排除这个空包计数，另核非负/同epoch单调。所有真实opcode仍精确预算，新增离线专项。网关已启动但尚未登录，改动仅driver/专项/记录，生产源码未变；实服按修复后提交冻结。

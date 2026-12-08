@@ -57,6 +57,18 @@ class StageTests(unittest.TestCase):
         state = deepcopy(self.reference); state['packet_counts']['zone:send:117'] = 1
         with self.assertRaises(AssertionError): driver.send_budget(before, state)
 
+    def test_empty_heartbeat_can_advance_without_allowing_business_writes(self):
+        before = deepcopy(self.reference['packet_counts'])
+        before['zone:send:None'] = 2
+        state = deepcopy(self.reference); state['packet_counts']['zone:send:None'] = 3
+        driver.send_budget(before, state)
+        state['packet_counts']['zone:send:117'] = 1
+        with self.assertRaises(AssertionError): driver.send_budget(before, state)
+        del state['packet_counts']['zone:send:117']
+        state['packet_counts']['zone:send:None'] = 1
+        with self.assertRaises(AssertionError): driver.send_budget(before, state)
+        driver.send_budget(before, state, recovered=True)
+
     def test_only_current_epoch_owner_real45_ends_effect(self):
         end = struct.pack('<BBHBBBB',0x45,3,22,1,1,1,1)
         start = struct.pack('<BBHBBBB',0x45,3,22,0,1,1,1)

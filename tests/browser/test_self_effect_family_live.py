@@ -57,13 +57,16 @@ def assert_assets(reference, state, *, upgraded=False, consumed=False, allow_eff
 
 def send_budget(before, state, *, allocated=0, cast=0, used=0, recovered=False):
     counts = state['packet_counts']
+    heartbeat = counts.get('zone:send:None', 0)
+    require(type(heartbeat) is int and heartbeat >= (0 if recovered else before.get('zone:send:None', 0)),
+            'Invalid or regressing empty heartbeat counter')
     if recovered:
         expected = {'zone:send:100': 1, 'zone:send:105': 1}
     else:
-        expected = {k: v for k, v in before.items() if k.startswith('zone:send:') and v}
+        expected = {k: v for k, v in before.items() if k.startswith('zone:send:') and k != 'zone:send:None' and v}
         for op, n in ((72, allocated), (152, cast), (132, used)):
             if n: expected['zone:send:' + str(op)] = expected.get('zone:send:' + str(op), 0) + n
-    require({k: v for k, v in counts.items() if k.startswith('zone:send:') and v} == expected,
+    require({k: v for k, v in counts.items() if k.startswith('zone:send:') and k != 'zone:send:None' and v} == expected,
             'Unexpected zone writes or replay across epoch')
 
 
