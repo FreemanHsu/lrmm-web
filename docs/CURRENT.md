@@ -29,11 +29,11 @@ slot2 1707120702/type0，Lv10/HP44/max44/MP15/free24/SP5，力量17/敏捷5/准�
 ## 执行者与归属
 root独占所有真实操作与主库。T592活跃：tree/Users/jun/.codex/worktrees/t592/lrmm-web，codex/t592-quest-submit-live/base9d0e1e2，仅三文件（新提交浏览器driver/单测/task），不得实服或改主库；正在离线完成正常返回NPC提交。T590/T593已停工并root验收实际选定SQL。
 
-本采集保存里程碑已清T578/T590树/临时分支/附件，三个独有提交完整binary patch等价，clean且零独有var/ignored；verified完整bundle在var/milestone-archives/t578-t590，evidence/t578-t590-worktree-cleanup.json。T583及更早各里程碑已清，不重复。保留main/root/活跃T592。无其他活跃执行者或在线角色。
+本采集保存里程碑已清T578/T590树/临时分支/附件，三个独有提交完整binary patch等价，clean且零独有var/ignored；verified完整bundle在var/milestone-archives/t578-t590，evidence/t578-t590-worktree-cleanup.json。T583及更早各里程碑已清，不重复。保留main/root/活跃T592。T596同时活跃于隔离t596/codex/t596-quest-completion-save/base5e9d6b6，仅完成日志工具/模型/单测/task四文件，无真实操作权。无在线角色。
 
 ## 下一步
 1. T590选定存档已验收：docs/evidence/t590-root-verification.json；无需重复同一SQL。355后new66重登可合入T592。
-2. T592从offline191/三珠完整前像正常入图核保存，沿已验003 attr103返回057/NPC210；正常choice12/42state2、A7与收据，不扣珠、不虚构注释3000GP。预览取消、刷新、恢复、新43及必要任务日志SQL随后核。root审查/集成后唯一实服执行，子任务交付仅待验收。
-3. 所有旧失败记录保留，不以新采集通过改写；整体任务/完整1707仍未完成。当前公共模型/UI无新生产改动，相关driver29项、存档13项和T583 HUD回归通过；最近完整默认仍a02c5ee，不冒充当前重跑。
+2. T592从offline191/三珠完整前像正常入图核保存，沿已验003 attr103返回057/NPC210；正常choice12/42state2、A7与收据，不扣珠、不虚构注释3000GP。预览取消、刷新、恢复、新43及必要任务日志SQL由T596离线实现后root核。root审查/集成后唯一实服执行，子任务交付仅待验收。
+3. 所有旧失败记录保留，不以新采集通过改写；整体任务/完整1707仍未完成。当前公共模型/UI无新生产改动，相关driver29项、存档13项和T583 HUD回归通过；T594在5e9d6b6完整默认4838Python/155.817s及全部默认Node/核心图标/地图轨迹通过，零阶段skip；不含未集成T592/T596。
 
 已耗UUID：T591pickup4c360a96-e083-4d05-8288-d808ed419077；T589pickup c61b1371-08d8-4f9d-be89-461e2fd2a233；T587pickup7a692305-09c2-43a3-8c0a-d67c0bd9e2f6；更早见T586/T585。禁止重放，旧driver epoch不可复用。root唯一实服/API/SQL/进程操作权；T590 SQL lease已释放，仍offline191。
