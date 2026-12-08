@@ -1,4 +1,4 @@
-"""Whole-gateway ordinary3704 transfer integration, synthetic only."""
+"""Whole-gateway approved ordinary-stack transfer integration, synthetic only."""
 import _paths
 import asyncio,copy,unittest
 import test_inventory_session
@@ -21,6 +21,33 @@ class TransferSession(unittest.IsolatedAsyncioTestCase):
  async def update(self,slot,item=None):
   await self.b.on_packet(test_inventory_session.InventorySessionTests.update(self,slot,item),101)
  def operation(self):return self.b.world['inventory_operation']
+ async def test_material_split_and_merge_use_existing_authoritative_transport(self):
+  self.item.update(item=319,count=3)
+  self.b.world['inventory']['pocket']={'1':copy.deepcopy(self.item)}
+  self.obj['expected_source']=copy.deepcopy(self.item)
+  result=await self.transfer()
+  self.assertEqual((result['mode'],result['status']),('split','pending'))
+  source={**self.item,'count':2};target={**self.item,'slot':79,'count':1}
+  await self.update(1,source);self.assertEqual(self.operation()['status'],'pending')
+  await self.update(79,target);self.assertEqual(self.operation()['status'],'confirmed')
+  result=await self.transfer({**self.obj,'request_id':'merge-material','source_slot':79,'target_slot':1,
+                              'expected_source':target,'expected_target':source})
+  self.assertEqual((result['mode'],result['status']),('merge','pending'))
+  await self.update(79);self.assertEqual(self.operation()['status'],'pending')
+  await self.update(1,self.item);self.assertEqual(self.operation()['status'],'confirmed')
+  self.assertEqual(self.b.world['inventory']['pocket'],{'1':self.item})
+  self.assertEqual(self.sent,[bytes.fromhex('8300014f0100'),bytes.fromhex('83004f010100')])
+ async def test_family_cross_id_and_nonordinary_intents_never_send(self):
+  source={**self.item,'item':319,'count':3};target={**source,'slot':79,'item':311,'count':2}
+  self.b.world['inventory']['pocket']={'1':source,'79':target}
+  obj={**self.obj,'expected_source':source,'expected_target':target}
+  with self.assertRaises(ValueError):await self.transfer(obj)
+  for changes in ({'item':806},{'count':1000},{'duration':1},{'option':False},{'synergy_level':0.0}):
+   invalid={**source,**changes}
+   self.b.world['inventory']['pocket']={'1':invalid}
+   with self.subTest(changes=changes),self.assertRaises(ValueError):
+    await self.transfer({**self.obj,'expected_source':invalid})
+  self.assertEqual(self.sent,[])
  async def test_split_two_deltas_then_exact_cache_no_resend(self):
   before=copy.deepcopy(self.b.world['inventory']);r=await self.transfer()
   self.assertEqual(r['status'],'pending');self.assertEqual(r['mode'],'split')

@@ -1,13 +1,8 @@
-"""Ordinary3704 split/merge and plain single-item swap intent; shared transport owns confirmation."""
+"""Approved ordinary-stack split/merge and plain single-item swap intent; shared transport owns confirmation."""
 import copy,re
 from inventory_transfer import InventoryTransfer, plain_single
 
-FIELDS={'slot','item','count','option','option_level','duration','synergy','synergy_level'}
-def ordinary(record,slot):
- return (type(record)is dict and set(record)==FIELDS
-         and all(type(v)is int for v in record.values()) and record['slot']==slot
-         and record['item']==3704 and 1<=record['count']<=999
-         and all(record[k]==0 for k in FIELDS-{'slot','item','count'}))
+from inventory_transfer_profiles import MAX_COUNT, ordinary_stack
 
 class InventoryTransferSession:
  async def transfer_inventory(self,obj):
@@ -19,12 +14,13 @@ class InventoryTransferSession:
    rid=obj['request_id'];source,target,count=obj['source_slot'],obj['target_slot'],obj['count']
    if type(rid)is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,80}',rid):raise ValueError('无效背包操作编号')
    if any(type(v)is not int or not 0<=v<80 for v in (source,target)) or source==target:raise ValueError('请选择不同的有效背包槽位')
-   if type(count)is not int or not 1<=count<=999:raise ValueError('数量必须是1到999的整数')
+   if type(count)is not int or not 1<=count<=MAX_COUNT:raise ValueError('数量必须是1到999的整数')
    before,target_before=obj['expected_source'],obj['expected_target']
-   quantity_ok=ordinary(before,source) and (target_before is None or ordinary(target_before,target))
+   quantity_ok=ordinary_stack(before,source) and (target_before is None or
+                ordinary_stack(target_before,target) and before['item']==target_before['item'])
    swap_ok=(plain_single(before) and plain_single(target_before) and before['slot']==source
             and target_before['slot']==target and before['item']!=target_before['item'] and count==1)
-   if not quantity_ok and not swap_ok:raise ValueError('请选择普通3704拆分合并，或两个不同种类、无附加属性且各1件的永久物品交换')
+   if not quantity_ok and not swap_ok:raise ValueError('请选择支持的同种普通堆叠物品拆分合并，或两个不同种类、无附加属性且各1件的永久物品交换')
    expected={str(source):copy.deepcopy(before)}
    if target_before is not None:expected[str(target)]=copy.deepcopy(target_before)
    candidate=InventoryTransfer(rid,source,target,count,expected).public()

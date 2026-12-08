@@ -1,4 +1,4 @@
-"""Pure ordinary-3704 quantity transfer and plain-single occupied-slot swaps.
+"""Pure approved ordinary-stack quantity transfer and plain-single occupied-slot swaps.
 
 T102 supplies static protocol evidence, not real-server acceptance. The caller
 must serialize assets, bind client/world/epoch, and pass only post-send parsed
@@ -8,6 +8,7 @@ import copy
 import re
 
 from inventory_ops import move_request
+from inventory_transfer_profiles import MAX_COUNT, ordinary_stack
 
 
 _BOUNDS = {'slot': 79, 'item': 65535, 'count': 65535, 'option': 255,
@@ -29,12 +30,6 @@ def _pocket(value):
                        for field, bound in _BOUNDS.items())
                 or key != str(record['slot'])):
             raise ValueError('Invalid transfer pocket record')
-
-
-def _ordinary(record):
-    return (record is not None and record['item'] == 3704
-            and 1 <= record['count'] <= 999
-            and all(record[field] == 0 for field in _ZERO))
 
 
 def plain_single(record):
@@ -73,16 +68,18 @@ class InventoryTransfer:
             # Same IDs can merge, and indistinguishable singles cannot prove a swap.
             mode = 'swap'
         else:
-            if not _ordinary(item):
-                raise ValueError('Transfer requires ordinary 3704 or distinct plain singles')
+            if not ordinary_stack(item, source):
+                raise ValueError('Transfer requires approved ordinary stacks or distinct plain singles')
             if target_item is None:
                 if count >= item['count']:
                     raise ValueError('Split must leave a nonempty source')
                 mode = 'split'
             else:
-                if (not _ordinary(target_item) or count > item['count']
-                        or target_item['count'] + count > 999):
-                    raise ValueError('Merge requires compatible 3704 and capacity')
+                if (not ordinary_stack(target_item, target)
+                        or item['item'] != target_item['item']
+                        or count > item['count']
+                        or target_item['count'] + count > MAX_COUNT):
+                    raise ValueError('Merge requires the same ordinary item and capacity')
                 mode = 'merge'
         self._request_id, self._source, self._target = request_id, source, target
         self._count, self._mode = count, mode
