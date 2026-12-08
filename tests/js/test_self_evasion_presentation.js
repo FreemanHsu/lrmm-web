@@ -31,11 +31,66 @@ function setup(asset=pack(),options={}){
 let groups=0;
 async function test(name,fn){await fn();groups++;console.log('PASS '+name)}
 (async()=>{
- await test('new self-effect endpoint preserves only exact legacy1lv1 presentation and snapshot isolation',()=>{
+ await test('new self-effect endpoint preserves legacy1lv1 and rejects mismatched level/cost and snapshot replay',()=>{
   const a=setup();assert.equal(a.start('family-one',{kind:'self_effect'}),true);assert.ok(a.runtime.pose());
   for(const other of [{skill:2},{level:2}]){const b=setup();assert.equal(b.start('other',{kind:'self_effect',...other}),false)}
   const b=setup(),op=confirmed('snapshot',{kind:'self_effect'}),context={epoch:1,world:{skill_operation:op}};
   b.runtime.reset(context);assert.equal(b.runtime.observe(op,context),false);
+ });
+ await test('T701 original level mappings accept only exact three confirmed cost/effect tuples',()=>{
+  const evidence=JSON.parse(fs.readFileSync(__dirname+'/../../docs/evidence/t701-evasion-level-presentation.json','utf8'));
+  assert.deepEqual(evidence.supported.map(p=>[p.skill,p.level,p.mp_cost,p.effect,p.resource,p.sound,p.action]),
+   [[1,1,7,1,413,88,3],[1,2,12,1,413,88,3],[1,3,18,1,413,88,3]]);
+  for(const p of evidence.supported){
+   const rows=evidence.scripts[p.script].rows;
+   assert.equal(Number(evidence.skillinfo.rows[0][2+p.level]),p.script);
+   assert.deepEqual(rows.slice(1),evidence.scripts[100].rows.slice(1));
+   assert.equal(Number(rows[0][11]),p.mp_cost);
+   const extra={kind:'self_effect',level:p.level,expected:{mp:p.mp_cost,cost:p.mp_cost,effect:1}};
+   for(const change of [{expected:{...extra.expected,mp:p.mp_cost-1}},
+    {expected:{...extra.expected,mp:65536}},{expected:{...extra.expected,mp:'20'}},
+    {expected:{...extra.expected,cost:p.mp_cost+1}},{expected:{...extra.expected,cost:String(p.mp_cost)}},
+    {expected:{...extra.expected,effect:2}},{skill:2},{skill:3},{skill:7},
+    {level:String(p.level)},{level:true},{level:0},{level:4},{level:5},{level:6},{level:7},
+    {level:NaN},{level:Infinity},{level:1.5},{status:'pending'},{prior_session:true},
+    ...['mp_observed','success_observed','effect_observed'].map(key=>({[key]:false}))]){
+    const a=setup();assert.equal(a.start('candidate',{...extra,...change}),false);assert.equal(a.runtime.current,null);
+   }
+   const a=setup();assert.equal(a.start('candidate',extra),true);assert.equal(a.start('candidate',extra),false);
+   if(p.level>1)assert.equal(setup().start('legacy',{...extra,kind:'self_evasion'}),false);
+  }
+ });
+ await test('levels2/3 preserve every visual tick, pose cancellation, audio and cleanup of level1',()=>{
+  for(const [level,cost] of [[2,12],[3,18]]){
+   const base=setup(),audio=audioHarness(),a=setup(pack(),audio);
+   a.runtime.setSoundEnabled(true);a.runtime.setVolume(.35);
+   assert.equal(a.start('cast',{kind:'self_effect',level,expected:{mp:20,cost,effect:1}}),true);base.start();
+   assert.equal(audio.sounds.length,1);assert.equal(audio.sounds[0].url,'evasion/0088.wav');
+   assert.equal(audio.sounds[0].volume,.35);audio.sounds[0].onplaying();
+   for(let tick=0;tick<=42;tick++){
+    a.setTime(1000+tick*25);base.setTime(1000+tick*25);
+    if(tick===10){a.runtime.cancelPose();base.runtime.cancelPose()}
+    assert.deepEqual(json(a.runtime.pose()),json(base.runtime.pose()));
+    const actual=canvas(),original=canvas();a.runtime.draw(actual,point,point);base.runtime.draw(original,point,point);
+    assert.deepEqual(actual.data,original.data);assert.deepEqual(actual.writes,original.writes);
+   }
+   assert.equal(a.runtime.current,null);assert.equal(audio.sounds[0].pauses,0,'playing audio outlives visuals');
+   a.runtime.reset(null);assert.equal(audio.sounds[0].pauses,1);assert.equal(audio.sounds[0].currentTime,0);
+  }
+ });
+ await test('levels2/3 restored terminal receipts never replay and authoritative world stays unchanged',()=>{
+  for(const [level,cost] of [[2,12],[3,18]])for(const status of ['confirmed','unconfirmed','conflict']){
+   const op=confirmed('history',{kind:'self_effect',level,status,expected:{mp:20,cost,effect:1}});
+   const world={skill_operation:op,skill_effects:{effects:[{skill:1,effect:1}]},player:{stats:[20]}};
+   const before=json(world),audio=audioHarness(),a=setup(pack(),audio),context={epoch:1,world};
+   a.runtime.setSoundEnabled(true);a.runtime.reset(context);
+   assert.equal(a.runtime.observe({...op,status:'confirmed'},context),false);
+   assert.equal(audio.sounds.length,0);assert.equal(a.runtime.pose(),null);
+   assert.equal(a.runtime.observe({...op,status:'confirmed',request_id:'fresh'},context),true);
+   a.setTime(10000);a.runtime.draw(canvas(),point,point);assert.equal(a.runtime.current,null);
+   assert.deepEqual(world,before,'visual expiry cannot remove authoritative effect or change MP');
+   a.runtime.reset(null);assert.equal(audio.sounds[0].pauses,1);
+  }
  });
  await test('confirmation, exact skill/level, request IDs and strict context gate',()=>{
   const {runtime,context,start}=setup();
@@ -236,7 +291,8 @@ async function test(name,fn){await fn();groups++;console.log('PASS '+name)}
   assert.equal(require('node:crypto').createHash('sha256').update(source).digest('hex'),'8d768d4b2eeb87568fe168e7db8ce3815fea30bddbf74f8c4b335a86059e44d0');
   const assetScope={window:{}};vm.runInNewContext(source.toString(),assetScope);const asset=assetScope.window.LRMM_EVASION;
   assert.deepEqual(json(asset.frames[1].pixels[0]),[49,0,30,32]);
-  const {runtime,start,setTime}=setup(asset);assert.equal(start(),true);
+  for(const [level,cost] of [[1,7],[2,12],[3,18]]){
+  const {runtime,start,setTime}=setup(asset);assert.equal(start('actual-pack',{kind:'self_effect',level,expected:{mp:20,cost,effect:1}}),true);
   let ctx=canvas(200,200);runtime.draw(ctx,{x:100,y:100},point);assert.equal(ctx.reads.length,0);
   setTime(1050);ctx=canvas(200,200);runtime.draw(ctx,{x:100,y:100},point);
   assert.deepEqual(ctx.reads,[[36,74,128,75]]);
@@ -244,6 +300,7 @@ async function test(name,fn){await fn();groups++;console.log('PASS '+name)}
   setTime(1999);ctx=canvas(200,200);runtime.draw(ctx,{x:100,y:100},point);assert.deepEqual(ctx.reads,[[52,79,96,60]]);
   setTime(2000);ctx=canvas(200,200);runtime.draw(ctx,{x:100,y:100},point);assert.equal(ctx.reads.length,0);assert.notEqual(runtime.current,null);
   setTime(2025);runtime.draw(ctx,{x:100,y:100},point);assert.equal(runtime.current,null);
+  }
  });
  console.log(`Self-evasion presentation: ${groups} groups passed`);
 })().catch(error=>{console.error(error);process.exitCode=1});

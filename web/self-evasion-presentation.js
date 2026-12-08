@@ -1,7 +1,10 @@
-/* Fixed level-one self-evasion presentation only. No gameplay state, requests, or alpha art. */
+/* Original skill1 levels1–3 share spl100–102's ef413/action0/sound88.
+ * T701 proves the mapping; levels4+ use different resources and stay excluded.
+ * No gameplay state, requests, or alpha art. The pinned level-one pack is unchanged. */
 (function(root){
 'use strict';
 const PROFILE='evasion1-ef413-rgb565-or-v1',MAX_REQUESTS=256;
+const EVASION_COSTS=Object.freeze([null,7,12,18]);
 function validPack(pack){
  if(!pack||pack.profile!==PROFILE||pack.schema_version!==1||pack.skill!==1||pack.level!==1||pack.tick_ms!==25||pack.ticks_per_step!==2||pack.completion_step!==20||pack.cleanup_next_tick!==true)return false;
  if(!Array.isArray(pack.steps)||pack.steps.length!==21||pack.steps.some((v,i)=>v!==i))return false;
@@ -44,11 +47,14 @@ class SelfEvasionPresentation {
   if(['self_evasion','self_effect'].includes(snapshot?.kind)&&snapshot.status!=='pending'&&typeof snapshot.request_id==='string')this.seen.add(snapshot.request_id);
  }
  observe(operation,context){
-  if(this.destroyed||!this.pack||context==null||context!==this.context||!operation||!['self_evasion','self_effect'].includes(operation.kind)||operation.skill!==1||operation.level!==1||operation.target!=='self'||operation.status!=='confirmed'||(operation.prior_session!==undefined&&operation.prior_session!==false))return false;
+  if(this.destroyed||!this.pack||context==null||context!==this.context||!operation||!['self_evasion','self_effect'].includes(operation.kind)||operation.skill!==1||!Number.isInteger(operation.level)||operation.level<1||operation.level>3||operation.target!=='self'||operation.status!=='confirmed'||(operation.prior_session!==undefined&&operation.prior_session!==false))return false;
+  // Legacy receipts remain exactly1lv1; only the new family endpoint has other levels.
+  if(operation.kind==='self_evasion'&&operation.level!==1)return false;
   if(!Number.isSafeInteger(context.epoch)||context.epoch<0||operation.epoch!==context.epoch||operation.raw_result!==1||
    !['mp_observed','success_observed','effect_observed'].every(key=>operation[key]===true))return false;
   const expected=operation.expected;
-  if(!expected||!Number.isInteger(expected.mp)||expected.mp<7||expected.mp>65535||expected.cost!==7||expected.effect!==1)return false;
+  const cost=EVASION_COSTS[operation.level];
+  if(!expected||!Number.isInteger(expected.mp)||expected.mp<cost||expected.mp>65535||expected.cost!==cost||expected.effect!==1)return false;
   const id=operation.request_id;
   if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(id)||this.seen.has(id)||this.seen.size>=MAX_REQUESTS)return false;
   const started=this.now();if(!Number.isFinite(started))return false;
