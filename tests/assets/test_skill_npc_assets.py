@@ -89,7 +89,7 @@ class SkillNpcAssetTests(unittest.TestCase):
         self.assertEqual(self.actor['placement_offset'], [0,-7])
 
     def test_catalog_identity_and_static_tick_model(self):
-        self.assertEqual(set(self.actors), {'npc:16','npc:17','npc:28','npc:84','npc:90','npc:210','npc:251','npc:267','npc:383'})
+        self.assertEqual(set(self.actors), {'npc:16','npc:17','npc:28','npc:39','npc:84','npc:90','npc:210','npc:223','npc:251','npc:267','npc:383'})
         actor = self.actor
         self.assertEqual((actor['key'],actor['resource'],actor['source'],actor['name'],actor['directions']),
                          ('npc:267',267,'np056','光荣石碑',1))

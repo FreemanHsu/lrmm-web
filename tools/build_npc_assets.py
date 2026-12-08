@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline, explicit-root NPC art builder for reviewed NPC16/17/28/84/90/210/251/267/383.
+"""Offline, explicit-root NPC art builder for explicitly reviewed NPC art.
 
 Pure mapping/validation imports need neither Pillow nor resource configuration.
 Adding an NPC requires reviewed SCT/INA/AN fingerprints, not a monster-ID fallback.
@@ -24,6 +24,10 @@ NP003_FILES = {
     'data/sprite/np003.ina': '54f471c1034d20bc4b91e6389fb35ea2728084f491ec55fdc3c0b06e8d52803d',
     'data/sprite/np003.an': '3b7b36d5eaac871ed924999c3e45a38a0d31ce5cf6fc4e2ad09c9992cbd778c8',
 }
+NP005_FILES = {
+    'data/sprite/np005.ina': 'bab55a3ff60f72ef93523be10ea1c8b15bec5fa932430729d9bd4f234cbb8695',
+    'data/sprite/np005.an': '4c4aec91fa64b0372fe4c72f15d12eafcc3b62bf47206d672e1b48ebb584cc37',
+}
 VERIFIED = {
     16: {'sprite': 3, 'menu_type': 4, 'files': {
         'data/script/N0016.sct': '188286fd7d8d33474513f5ebb04b2c50aa48fe176c8ff50cea2329d443178914',
@@ -34,6 +38,9 @@ VERIFIED = {
     28: {'sprite': 3, 'menu_type': 4, 'files': {
         'data/script/N0028.sct': 'fde02623c2873603aaf4d7ef114ccdf7e1b8c8e643b7dbefd05eeecd3c5a3e6b',
         **NP003_FILES}},
+    39: {'sprite': 5, 'menu_type': 8, 'files': {
+        'data/script/N0039.sct': 'bc9b437ad800960c288d01403c47245a809ace4ade3c5b3ec6068acb7d5b79a5',
+        **NP005_FILES}},
     84: {'sprite': 4, 'menu_type': 3, 'files': {
         'data/script/N0084.sct': '1ba90506ae40cb2f71d92103af2c378a85b5dc3f0acd8ae5a3ad1d00a6be3ed0',
         'data/sprite/np004.ina': '02ab2e70b3a165affbab138d8a0b05063a0906ce50434ede266282cb4a423146',
@@ -44,8 +51,10 @@ VERIFIED = {
         'data/sprite/np044.an': '66e0869ffa2317eb0f4c50ae995556e44f282b263ce5690169674c20f7e6379c'}},
     210: {'sprite': 5, 'menu_type': 51, 'files': {
         'data/script/N0210.sct': '9b5fc1c5a4bc189dbd9b8a3d4bfd97e9e2f29365796239d28801cb8a4650abb3',
-        'data/sprite/np005.ina': 'bab55a3ff60f72ef93523be10ea1c8b15bec5fa932430729d9bd4f234cbb8695',
-        'data/sprite/np005.an': '4c4aec91fa64b0372fe4c72f15d12eafcc3b62bf47206d672e1b48ebb584cc37'}},
+        **NP005_FILES}},
+    223: {'sprite': 5, 'menu_type': 51, 'files': {
+        'data/script/N0223.sct': 'c0b742e6dd6a5699dc8b30d4f4d0ed012c9c74da6139edd80e24c69106a6c2e9',
+        **NP005_FILES}},
     251: {'sprite': 30, 'menu_type': 51, 'files': {
         'data/script/N0251.sct': '90b880d8a567f33a2e2eb3749a6bc44df06afc0f3558dae574e5454f36913ffd',
         'data/sprite/np030.ina': 'a79f65a2fd283e8d42e70f0f8849bee5b87cf815b95924825a153a33d2f36251',
@@ -114,7 +123,12 @@ def parse_npc(data, resource):
     else:
         require(all(len(r) == 7 and r[1:] == [''] * 6 for r in text_rows),
                 'Invalid NPC SCT text row')
-        if menu_type == 4:
+        if menu_type == 8:
+            # T637/T638: only N0039's two nonempty, TAB-padded text rows.
+            # Parsing its art metadata does not authorize its NPC service.
+            require(resource == 39 and body_count == 1 and len(text_rows) == 2
+                    and all(r[0] for r in text_rows), 'Unsupported NPC SCT layout')
+        elif menu_type == 4:
             require(len(text_rows) == body_count + 1, 'NPC SCT body/menu count mismatch')
         else:
             require(menu_type == 51 and body_count == 0 and not text_rows,
