@@ -13,3 +13,20 @@
 测试：沿旧生产fixture/真实Connection写锁模拟；你的树standalone尚未接area，必要测试以显式AreaStunSession+旧bridge harness绑定，不修改旧文件或声称完成最终95 dispatcher验收。root随后补实际production dispatch测试。覆盖单98、MP/95双顺序/空混列表、拒绝/99成功未知、malformed95/迟旧包、中心换代/副目标换代、源与请求隔离、写锁等待guard变化、连接/超时task隔离、旧结果/新char、45按skill结束与新entry未知、完整非目标资产不变。
 
 禁止网络/实服/SQL/Chrome/配置/cache/原目录/进程控制/递归代理。主库venv可用，无配置/cache不算回归。交付提交、tests与真实边界、必要var产物hash、task更新；完成停止，root审查集成后才验收。
+
+## 离线交付 · 2026-12-09 · 待root集成验收
+
+新增`gateway/area_stun_session.py`，继承MonsterStunSession，沿共享请求锁/skill_intent/请求表/CD/历史/恢复链；公共方法按任务约定，可信provider默认None。固定11/lv1与MP110由已提交模型冻结，95总1+相邻本人MP双证；空列表、逐行1/14保留，99只早拒绝。95在结束pending前处理本次局部operation；不修改HP、不公开value、不增加active_skills11、不以4500ms结束。
+
+真实Connection写锁guard重验完整角色/技能/配置/资产/中心/静止位置及上下文，并刷新RX屏障、冻结当时可归属怪物key/resource/generation。只有接收时仍同代对象得到逐行target；其余null且保留原kind/id/raw_result，中心换代整次未确认，副目标换代仅失去归属。现独立观察模型共享原≤1023身份边界，95其它13位怪物ID仍保留未归属；角色source独立支持8191。生命周期先super保留4，再独立11成功指示/45按skill结束；新entry未知、旧角色收据隐藏、迟包/旧timer/旧zone不补ACK或关闭替代连接。
+
+新增`tests/unit/test_area_stun_session.py`共39项。显式AreaStunSession+旧production bridge适配器补95与包尾continuity，真实GameClient/Connection framing和写锁；**不声称当前基线standalone已具备最终生产95 hook**。涵盖单98/并发去重、MP/95双序、空/混/中心不在列表、未知/重复/畸形95、99早拒绝与99成功不替代95、source13位/错误源与中心/RX隔离、写锁期间新副目标冻结/资产和配置变化拒写、中心与副目标移除换代、相邻MP自然增长、45跨技能/死亡、新epoch/char/owner/zone/timer、断线/超时/取消/晚drain错误、完整非目标资产保持、共享历史/限额/忙态、距离与已观察同效果保守门禁。
+
+根venv离线运行：
+- `test_area_stun*.py`：60项/0.537s（含本次39项）。
+- `test_area_skill.py`：8项/0.028s。
+- `test_monster_stun_session.py`：44项/0.537s。
+- `test_fireball_session.py`：164项/2.801s（含原共享技能回归）。
+- 共276项通过；`git diff --check`通过。首次source13位夹具错误是直接修改frozen dataclass，已改dataclasses.replace并重跑，不修改生产模型以适应夹具。
+
+仅本任务、新会话、新测试三文件；无专属var产物，无网络/实服/API/SQL/Chrome/配置/缓存/原目录/进程操作。最终production dispatcher/API/shared capture、旧4/8观察元字段排除与真实样本由root负责。未验随机/真实行14/空名单/PK/范围边界/覆盖/切点/Windows表现继续沿T774欠项，不阻塞本离线交付。交付后停止，等待root审查集成；未自行清理工作树或分支。
