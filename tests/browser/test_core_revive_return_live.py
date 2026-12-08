@@ -1,4 +1,5 @@
 """T664 root-only bounded revive/recall/return/C1 preview-cancel/recovery.
+T666 --continue-after-t664-actual01 resumes059 without repeating completed C3/8C.
 Import/help/digest/unit are offline. No A0, combat, pickup, quest, purchase, SQL.
 Unknown dispatched results never retry; root exclusively owns live execution.
 """
@@ -31,6 +32,51 @@ PINS={REPORT:'9439dc126e5dd84739e65b0fef621cc928782b7ca2986e834658112bb19f518f',
  PROOF:'c9fc636844ee3c3391fa551616340d75bf7628754f0a55282e47feb1ce787aeb',
  RAW:'3e075b11a28893f8d8d125a2ae024b52f8a767207791e1d01184d77df4e7d8bd'}
 OWN=('tests/browser/test_core_revive_return_live.py','tests/unit/test_core_revive_return_live_driver.py','docs/tasks/T664-core-revive-return.md')
+CONT_REPORT='docs/evidence/t664-core-return-actual01/report.json'
+CONT_PROOF='docs/evidence/t664-root-verification-01.json'
+CONT_RAW='docs/evidence/t664-core-return-actual01/transition-packets.ndjson'
+CONT_BEFORE='docs/evidence/t664-before-root-close-01.json'
+CONT_CLOSE='docs/evidence/t664-root-close-01.json'
+CONT_PINS={CONT_REPORT:'e521ce547c09a3f83bd436fbfa2b5ddb6cac8f1887b6f9f4e43beff016d7eaaa',
+ CONT_PROOF:'d74d6602bdfe9cf8826830e278f01d931753f25ba62dd5fd916a19c1e06becfa',
+ CONT_RAW:'dddf733fe3f734a7629c24f643b0dc2048d0dc3e507d633dbf3a92613704dbbf',
+ CONT_BEFORE:'e8b5c1313ae4490cf706bdef1fc74e46bfd930f99d306830c2870cfd698dd5d6',
+ CONT_CLOSE:'027ea456359097c854000e9ed2ff54a6822feeee25254a6ef38fb23feda68ab1'}
+CONT_DOC='docs/tasks/T666-core-return-continuation.md'
+
+
+def continuing(a):return getattr(a,'continue_after_t664_actual01',False)
+
+
+def continuation():
+    """Reuse immutable root-audited history, never import its events into this run."""
+    require(all(sha(ROOT/p)==v for p,v in CONT_PINS.items()),'Frozen actual01 continuation evidence changed')
+    r,p,s,c=(read(ROOT/x) for x in (CONT_REPORT,CONT_PROOF,CONT_BEFORE,CONT_CLOSE))
+    require(r['status']=='failed' and r['actual_game_server'] is True and r['real_browser'] is True
+        and r['synthetic_events'] is False and r['revive_confirmed'] and r['recall_confirmed']
+        and not r['query_verified'] and not r['recovery_verified'] and not r['unresolved_result']
+        and p['status']=='verified_revive_recall_before_stale_entry_barrier'
+        and p['report_sha256']==CONT_PINS[CONT_REPORT] and p['raw_sha256']==CONT_PINS[CONT_RAW]
+        and p['source_commit']==r['source_commit'] and p['full_assets_at_new66_verified']
+        and p['revive_A4_85_confirmed'] and p['recall_53_8e_67_confirmed']
+        and (p['scroll_before'],p['scroll_after'],p['recall_slot'])==(9,8,6),'Root verified completed C3/8C only')
+    paths=[x['path'] for x in r['requests']]
+    require(paths.count(SCROLL)==paths.count(RECALL)==1 and set(paths)<={LOGIN,SELECT,SCROLL,RECALL,MOVE},'No historical query/execution/replay')
+    for label,path in (('revive',SCROLL),('recall',RECALL)):
+        op=r[label];events=[e for e in r['events'] if e['id']<=op['after']['last_event_id']]
+        require(operation_result(op['before'],op['after'],op['body'],events,path)==op['receipt'],'Historical receipt replay')
+    assets(r['recall']['after']['world'],s,cross_entry=True)
+    require(s['epoch']==293 and s['phase']=='transitioning' and s['ready'] is False and s['connected'] is True
+        and s['world']['map']=='059' and s['world']['player']['cell']==[30,64]
+        and s['world']['player']['name']=='1707120702' and s['world']['player']['type']==0
+        and set(s['world']['pets'])=={'1:'+str(i) for i in range(7)}
+        and s['world']['inventory']['pocket']['2']['count']==8
+        and s['world']['pets']['1:1']['variant']==0 and core.techniques(s)==[0]*10,'Exact blocked059 saved asset baseline')
+    require(c['owner']=='root' and c['prior_epoch']==293 and c['prior_phase']=='transitioning'
+        and c['request']==LOGOUT and c['response']==dict(offline=True)
+        and p['normal_root_offline_epoch']==294 and p['close_attempt']==292,'Root owned normal close')
+    offline(c['final_state'],294,attempt=292,zones=1,retry=0)
+    return deepcopy(s)
 collision=adapted(paid.collision,MAPS=MAPS)
 RAW_FIELDS=core.baseline.RAW_FIELDS
 # Keep actual flags and both native paths; only exclude occupied click endpoints.
@@ -220,10 +266,11 @@ def query_result(s,body):
 
 
 class Budget:
-    def __init__(self):self.counts={};self.ids=set();self.poisoned=False
+    def __init__(self,*,continuation=False):self.counts={};self.ids=set();self.poisoned=False;self.continuation=continuation
     def claim(self,path,body,expected):
         try:
             require(path in POSTS and body==expected and not self.counts.get(LOGOUT),'Unarmed/changed/closed POST');n=self.counts.get(path,0)
+            require(not self.continuation or path not in (SCROLL,RECALL),'Completed historical C3/8C must never replay')
             if path==LOGOUT:require(self.counts.get(LOGIN)==1 and body=={},'Only own login may close')
             else:
                 require(not self.poisoned,'Unknown result: cleanup only')
@@ -232,7 +279,7 @@ class Budget:
                 else:
                     require(self.counts.get(SELECT)==1 and not self.counts.get(RESYNC),'No old action after resync')
                     require(n<(MAX_MOVES if path==MOVE else 1),'Finite action budget')
-                    need={SCROLL:SELECT,RECALL:SCROLL,MOVE:RECALL,OPEN:RECALL,QUERY:OPEN,CLOSE:QUERY,RESYNC:CLOSE}[path]
+                    need={SCROLL:SELECT,RECALL:SCROLL,MOVE:SELECT if self.continuation else RECALL,OPEN:SELECT if self.continuation else RECALL,QUERY:OPEN,CLOSE:QUERY,RESYNC:CLOSE}[path]
                     require(self.counts.get(need)==1,'Required prior stage')
                     if path in (SCROLL,RECALL,MOVE):require(not self.counts.get(OPEN),'No mutation after open')
                 if path not in (CLOSE,RESYNC) and 'request_id' in body:
@@ -276,22 +323,24 @@ def transition(before,after):
 def hashes():
     paths=set()
     for folder,pattern in (('gateway','*.py'),('tests/browser','*.py'),('tools','*.py'),('web','*.js'),('web','*.css'),('web','*.json')):paths.update((ROOT/folder).rglob(pattern))
-    paths|={ROOT/p for p in (*OWN,*PINS,'README.md','docs/CURRENT.md','docs/CONTRACTS.md','docs/tasks/T348-revive-scroll-behavior.md',
+    paths|={ROOT/p for p in (*OWN,*PINS,*CONT_PINS,CONT_DOC,'README.md','docs/CURRENT.md','docs/CONTRACTS.md','docs/tasks/T348-revive-scroll-behavior.md',
         'docs/tasks/T646-pet-synthesis-contract.md','docs/tasks/T660-synthesis-core-live.md','web/index.html','scripts/start.sh','tools/map-registered-regions.json')}
     if (ROOT/'assets-manifest.json').is_file():paths.add(ROOT/'assets-manifest.json')
     return {p.relative_to(ROOT).as_posix():sha(p) for p in sorted(paths)}
 
 
 def preflight(a):
-    require(30<=a.max_seconds<=1200,'Maximum1200 seconds');source=hashes();current=head();s=historical()
+    require(30<=a.max_seconds<=1200,'Maximum1200 seconds');source=hashes();current=head();resume=continuing(a);s=continuation() if resume else historical()
     require(re.fullmatch('[0-9a-f]{40}',a.source_commit or '') and a.source_commit==current==a.loaded_gateway_commit and digest(source)==a.source_digest,'Frozen loaded source differs')
-    require(type(a.before_epoch) is int and a.before_epoch>=291 and type(a.gateway_pid) is int and a.gateway_pid>1 and a.exclusive_root_lease,'Explicit root fresh epoch/PID/lease')
+    require(type(a.before_epoch) is int and a.before_epoch>=(294 if resume else 291) and type(a.gateway_pid) is int and a.gateway_pid>1 and a.exclusive_root_lease,'Explicit root fresh epoch/PID/lease')
     for n in ('offline_state','root_lease'):require(sha(Path(getattr(a,n)).resolve())==getattr(a,n+'_sha256'),'Frozen root input changed')
     offline(read(Path(a.offline_state).resolve()),a.before_epoch);lease=read(Path(a.root_lease).resolve())
     expected=dict(owner='root',status='active',character='1707120702',slot=2,serial='7716523971272904706',source_commit=current,
         loaded_gateway_commit=current,source_digest=a.source_digest,gateway_pid=a.gateway_pid,before_offline_epoch=a.before_epoch,
         offline_state_sha256=a.offline_state_sha256,account_ref='configured test account (not emitted)',baseline_report_sha256=PINS[REPORT],baseline_proof_sha256=PINS[PROOF])
-    require(all(lease.get(k)==v for k,v in expected.items()) and 'T664' in lease.get('purpose','') and isinstance(lease.get('expected_end'),str) and bool(lease['expected_end']),'Exact active root lease')
+    if resume:expected.update(baseline_report_sha256=CONT_PINS[CONT_REPORT],baseline_proof_sha256=CONT_PINS[CONT_PROOF],
+        continuation_mode='after_t664_actual01',continuation_bindings=CONT_PINS)
+    require(all(lease.get(k)==v for k,v in expected.items()) and ('T666' if resume else 'T664') in lease.get('purpose','') and isinstance(lease.get('expected_end'),str) and bool(lease['expected_end']),'Exact active root lease')
     return source,{k:deepcopy(s['world'][k]) for k in FIELDS}
 
 
@@ -299,12 +348,18 @@ class Run(old.Run):
     """Reuse only named transport/canvas primitives; all task policy is explicit."""
     def __init__(self,a,source,reference,out):
         q.Run.__init__(self,a,source,reference,out)
-        self.budget=Budget();self.current_map='023';self.gates=0;self.cross_pending=False;self.gate_before=None
+        self.continuation=continuing(a);self.budget=Budget(continuation=self.continuation);self.current_map='059' if self.continuation else '023';self.gates=0;self.cross_pending=False;self.gate_before=None
         self.auth_cleanup_proof=None;self.entry_pending=True;self.stage='peaceful';self.end=time.monotonic()+a.max_seconds
         self.report.update(tool='T664',historical_bindings=PINS,revive_confirmed=False,recall_confirmed=False,query_verified=False,recovery_verified=False,
             limits=['One C3/one8C/240 moves/one9B/oneC1/one resync; no A0, combat, pickup, task251, SQL.',
                 'Normal UI, exact Lv15 slot2 seven-pet baseline; fresh67 after A4 via original gates.',
                 'Raw independent replay and selected SQL save are root responsibilities; no unknown replay.'])
+        if self.continuation:
+            self.report.update(tool='T666',continuation_mode='after_t664_actual01',historical_bindings={**PINS,**CONT_PINS},
+                reused_historical_actions=dict(report=CONT_REPORT,revive_confirmed=True,recall_confirmed=True,not_current_run=True),
+                limits=['Zero C3/8C; 240 moves/one9B/oneC1/one resync; no A0, combat, pickup, task251, SQL.',
+                    'Fresh059/[30,64], seven pocket pets and8115x8; full actual01 assets and fresh67/44 required.',
+                    'Historical failed status unchanged; current events/counts never include historical actions.'])
     frozen=adapted(old.Run.frozen,hashes=hashes)
     fresh_gateway=adapted(t.Run.fresh_gateway,offline=offline)
     guard=adapted(old.Run.guard,POSTS=POSTS,expected_post=expected_post)
@@ -328,6 +383,10 @@ class Run(old.Run):
         self.page.wait_for_function('id=>(window.t609LastSeen||0)>=id',arg=s['last_event_id'],timeout=3000);self.collect()
     def audit(self,s):
         tr=paid.transport(s);c=s['packet_counts'];recovered=self.report.get('resync_started',False)
+        if self.continuation:
+            require(not any(self.budget.counts.get(path) for path in (SCROLL,RECALL)), 'No fabricated historical action budget')
+            require(all(c.get('zone:'+direction+':'+str(code),0)==0 for direction,code in
+                (('send',195),('send',140),('receive',164),('receive',83),('receive',142))), 'No historical action packet replay')
         count=lambda path:0 if recovered else self.budget.counts.get(path,0)
         expected={'login:send:10':1,'login:send:21':1,'login:send:27':1,'manager:send:0':1,'manager:send:2':1,'manager:send:6':1,
             'zone:send:100':tr['zone_connections'],'zone:send:105':self.gates+1,'zone:send:114':count(MOVE),
@@ -374,7 +433,14 @@ class Run(old.Run):
         else:require(v==self.first_techniques,'44 changed without execution')
         m=owner(s);require(m['cell']==m['target']==s['world']['player']['cell'] and m.get('position_valid') is True
             and not m.get('position_requires_resync') and 'request_id' not in m,'Fresh66 actual owner position')
-        if initial:require(s['world']['map']=='023' and m['cell']==[92,188],'Actual08 saved023 cell')
+        if initial:
+            require(s['world']['map']==('059' if self.continuation else '023')
+                and m['cell']==([30,64] if self.continuation else [92,188]),'Exact saved initial map/cell')
+            if self.continuation:
+                require(v==[0]*10,'Continuation initial44 differs from frozen actual01')
+                require(s.get('pet_revive_scroll_operation') is None and s['world'].get('pet_operation') is None,'No historical receipts in fresh gateway')
+                require(set(s['world']['pets'])=={'1:'+str(i) for i in range(7)}
+                and len(s['latest'])==1 and s['world']['inventory']['pocket']['2']['count']==8,'Continuation all-pocket/scroll8 preimage')
         self.sync_events(s);ev=q.entry_events(s,self.report['events']);ev['actual44']=core.technique_entry(s,self.report['events'])
         rows=[e for e in self.report['events'] if e.get('epoch')==s['epoch'] and e['type']=='owner_pets' and e.get('opcode')==0x67]
         require(len(rows)==7 and rows[-1]['pets']==s['world']['pets'],'Seven actual complete67 entry rows')
@@ -382,6 +448,7 @@ class Run(old.Run):
         self.report.setdefault('entries',[]).append(ev);self.remember(s);self.entry_pending=False;self.stage='peaceful'
         self.inspect(s);self.snapshot('entry_'+str(s['epoch']),s);self.view(s);self.shot('entry-'+str(s['epoch']))
     def operation(self,path):
+        require(not self.continuation,'Historical operations cannot execute in continuation')
         before=self.inspect(self.state());self.stage='scroll' if path==SCROLL else 'recall';self.panel('pets-panel')
         if path==SCROLL:
             self.page.locator('#pet-revive-scroll-item').select_option('2');self.page.locator('#pet-revive-scroll-source').select_option('1')
@@ -452,8 +519,11 @@ class Run(old.Run):
         self.entry(s);f=s['pet_synthesis_service']
         require(f['service'] is None and f['pending'] is None and f['result'] is None and f.get('candidate') is None and not f['uncertain'],'Old service/query/candidate isolated')
         for key,container in (('pet_revive_scroll_operation',s),('pet_operation',s['world'])):
-            op=container.get(key);original=self.report['revive' if key=='pet_revive_scroll_operation' else 'recall']['receipt']
-            require(op is None or op==dict(original,prior_session=True),'Old receipt cannot be upgraded or rebound')
+            op=container.get(key)
+            if self.continuation:require(op is None,'Fresh gateway cannot inherit historical operation receipt')
+            else:
+                original=self.report['revive' if key=='pet_revive_scroll_operation' else 'recall']['receipt']
+                require(op is None or op==dict(original,prior_session=True),'Old receipt cannot be upgraded or rebound')
         require(s.get('pet_synthesis_operation') is None,'No synthesis execution')
         self.panel('pet-synthesis-panel');self.page.wait_for_function('()=>document.getElementById("pet-synthesis-main").value===""&&document.getElementById("pet-synthesis-sub").value===""&&document.getElementById("pet-synthesis-confirm").disabled')
         self.report['recovery']=dict(authentication=auth,prior_close=previous,no_old_POST_replay=True,full_assets_verified=True,old_query_isolated=True,
@@ -470,7 +540,7 @@ class Run(old.Run):
         self.epoch=self.attempt=s['epoch'];self.retry=s['retry'];self.snapshot('actual_roster',s)
         expected_post(SELECT,s,self.epoch,{},level=15);self.page.locator('#character-selection input[type="radio"][value="2"]').check()
         self.click('#character-selection button:has-text("进入游戏")',SELECT,s);self.entry(self.wait(lambda v:v['ready'],timeout=45),initial=True)
-        self.operation(SCROLL);self.operation(RECALL)
+        if not self.continuation:self.operation(SCROLL);self.operation(RECALL)
         while self.current_map!='057':self.walk()
         self.approach();self.query();self.recover()
         self.stage='normal_owned_logout'
@@ -486,7 +556,7 @@ class Run(old.Run):
 def main(argv=None):
     argv=list(sys.argv[1:] if argv is None else argv);flags=[x.split('=',1)[0] for x in argv if x.startswith('--')]
     require(len(flags)==len(set(flags)),'Duplicate options refused');p=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
-    for n in ('print-source-digest','preflight-only','execute-core-revive-return-live','exclusive-root-lease'):p.add_argument('--'+n,action='store_true')
+    for n in ('print-source-digest','preflight-only','execute-core-revive-return-live','exclusive-root-lease','continue-after-t664-actual01'):p.add_argument('--'+n,action='store_true')
     names=('source-commit','source-digest','loaded-gateway-commit','offline-state','offline-state-sha256','root-lease','root-lease-sha256')
     for n in (*names,'output'):p.add_argument('--'+n)
     p.add_argument('--before-epoch',type=int,default=291);p.add_argument('--gateway-pid',type=int);p.add_argument('--max-seconds',type=int,default=1200);a=p.parse_args(argv)
@@ -497,7 +567,7 @@ def main(argv=None):
         require(not a.execute_core_revive_return_live,'Preflight cannot execute');print(json.dumps(dict(status='offline_preflight_passed',source_digest=digest(source))));return 0
     require(a.execute_core_revive_return_live and a.output,'Explicit execution and fresh output required')
     raw=ROOT/a.output;require(not any(x.is_symlink() for x in (raw,*raw.parents)),'No output symlinks')
-    out=raw.resolve();require(out.parent==ROOT/'var' and out.name.startswith('t664-') and not out.exists(),'Fresh var/t664-* output')
+    out=raw.resolve();require(out.parent==ROOT/'var' and out.name.startswith('t666-' if continuing(a) else 't664-') and not out.exists(),'Fresh mode-specific var/t664-* or var/t666-* output')
     out.mkdir(parents=True,exist_ok=False);run=Run(a,source,reference,out);run.save();run.execute()
     print(json.dumps({k:run.report.get(k) for k in ('status','partial_reason','ended_offline','root_action_required','error')}))
     return 0 if run.report['status'] in ('passed','partial') else 1

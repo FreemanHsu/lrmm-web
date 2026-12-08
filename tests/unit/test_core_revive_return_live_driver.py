@@ -234,4 +234,123 @@ class DriverTests(unittest.TestCase):
             with self.assertRaises(AssertionError):d.preflight(a)
 
 
+    def test_continuation_pins_failed_report_and_complete_consumed_baseline(self):
+        s=d.continuation()
+        self.assertEqual((s['epoch'],s['world']['map'],s['world']['player']['cell']),(293,'059',[30,64]))
+        self.assertEqual(set(s['world']['pets']),{'1:'+str(i) for i in range(7)})
+        self.assertEqual(s['world']['inventory']['pocket']['2']['count'],8)
+        self.assertEqual(s['world']['pets']['1:1']['variant'],0)
+        self.assertEqual(s['world']['pets']['1:6']['resource'],208)
+        self.assertEqual(d.read(d.ROOT/d.CONT_REPORT)['status'],'failed')
+        self.assertTrue(set(d.CONT_PINS)|{d.CONT_DOC}<=set(d.hashes()))
+        with patch.object(d,'sha',return_value='changed'):
+            with self.assertRaises(AssertionError):d.continuation()
+
+    def test_continuation_budget_skips_completed_actions_without_count_seeding(self):
+        b=d.Budget(continuation=True)
+        for p in (d.LOGIN,d.SELECT,d.MOVE,d.MOVE,d.OPEN,d.QUERY,d.CLOSE,d.RESYNC,d.LOGOUT):b.claim(p,{},{})
+        self.assertNotIn(d.SCROLL,b.counts);self.assertNotIn(d.RECALL,b.counts)
+        self.assertEqual(b.counts[d.MOVE],2)
+        for forbidden in (d.SCROLL,d.RECALL):
+            b=d.Budget(continuation=True)
+            for p in (d.LOGIN,d.SELECT):b.claim(p,{},{})
+            with self.assertRaises(AssertionError):b.claim(forbidden,{},{})
+            self.assertTrue(b.poisoned)
+            with self.assertRaises(AssertionError):b.claim(d.MOVE,{},{})
+            b.claim(d.LOGOUT,{},{})
+        b=d.Budget(continuation=True)
+        with self.assertRaises(AssertionError):b.claim(d.MOVE,{},{})
+
+    def test_continuation_run_audits_only_new_packets_and_never_inherits_events(self):
+        with tempfile.TemporaryDirectory() as out:
+            r=run(out);r.args.continue_after_t664_actual01=True
+            r=d.Run(r.args,{},d.continuation()['world'],Path(out))
+            self.assertEqual(r.current_map,'059');self.assertEqual(r.report['tool'],'T666')
+            self.assertEqual(r.budget.counts,{})
+            self.assertEqual(r.report['events'],[]);self.assertFalse(r.report['revive_confirmed'])
+            self.assertFalse(r.report['recall_confirmed']);self.assertFalse(r.unresolved())
+            self.assertNotIn('revive',r.report);self.assertNotIn('recall',r.report)
+            r.budget.counts={d.LOGIN:1,d.SELECT:1};r.audit(state())
+            for direction,code in (('send',195),('send',140),('receive',164),('receive',83),('receive',142)):
+                bad=state();bad['packet_counts']['zone:'+direction+':'+str(code)]=1
+                with self.assertRaises(AssertionError):r.audit(bad)
+            r.budget.counts[d.RECALL]=1
+            with self.assertRaises(AssertionError):r.audit(state())
+            r.state=Mock(side_effect=AssertionError('No state/browser access'))
+            with self.assertRaises(AssertionError):r.operation(d.SCROLL)
+            r.state.assert_not_called()
+
+    def test_continuation_rejects_wrong_saved_assets_including_raw_pets(self):
+        s=d.continuation();ref=deepcopy(s['world']);d.assets(ref,s,cross_entry=True)
+        for field in ('gold','hp','free_points'):
+            bad=deepcopy(s);bad['world']['player'][field]+=1
+            with self.assertRaises(AssertionError):d.assets(ref,bad,cross_entry=True)
+        for count in (7,9):
+            bad=deepcopy(s);bad['world']['inventory']['pocket']['2']['count']=count
+            with self.assertRaises(AssertionError):d.assets(ref,bad,cross_entry=True)
+        bad=deepcopy(s);bad['world']['pets']['0:0']=bad['world']['pets'].pop('1:6')
+        with self.assertRaises(AssertionError):d.assets(ref,bad,cross_entry=True)
+        bad=deepcopy(s);bad['world']['pets']['1:1']['variant']=1
+        with self.assertRaises(AssertionError):d.assets(ref,bad,cross_entry=True)
+        bad=deepcopy(s);p=bad['world']['pets']['1:2'];raw=bytearray.fromhex(p['record_hex']);raw[20]^=1;p['record_hex']=raw.hex()
+        with self.assertRaises(AssertionError):d.assets(ref,bad,cross_entry=True)
+
+    def test_continuation_initial_entry_rejects_old_map_cell_and_receipt(self):
+        with tempfile.TemporaryDirectory() as out:
+            r=run(out);r.args.continue_after_t664_actual01=True
+            s=d.continuation();r=d.Run(r.args,{},s['world'],Path(out));r.epoch=s['epoch']
+            r.sync_events=Mock(side_effect=AssertionError('Do not reach browser before preimage guards'))
+            for map_name,cell in (('023',[30,64]),('059',[31,64])):
+                bad=deepcopy(s);bad['world']['map']=map_name;bad['world']['player']['cell']=cell
+                bad['latest'][0].update(cell=cell,target=cell)
+                with self.assertRaisesRegex(AssertionError,'Exact saved initial map/cell'):r.entry(bad,initial=True)
+            bad=deepcopy(s);bad['pet_revive_scroll_operation']={'prior_session':True}
+            with self.assertRaisesRegex(AssertionError,'No historical receipts'):r.entry(bad,initial=True)
+            bad=deepcopy(s);bad['world']['synthesis_techniques'][0]=1
+            with self.assertRaisesRegex(AssertionError,'Continuation initial44'):r.entry(bad,initial=True)
+            r.sync_events.assert_not_called()
+
+    def test_continuation_recovery_does_not_require_or_accept_historical_receipts(self):
+        for receipt_key in (None,'pet_revive_scroll_operation','pet_operation'):
+            with self.subTest(receipt=receipt_key),tempfile.TemporaryDirectory() as out:
+                r=run(out);r.args.continue_after_t664_actual01=True
+                r=d.Run(r.args,{},d.continuation()['world'],Path(out));before=query_state();after=deepcopy(before)
+                r.epoch=r.attempt=before['epoch'];r.retry=before['retry'];after['epoch']+=1;after['retry']+=1
+                after['pet_synthesis_service'].update(service=None,pending=None,result=None,candidate=None,uncertain=False)
+                after['pet_revive_scroll_operation']=None;after['world']['pet_operation']=None
+                if receipt_key:
+                    container=after['world'] if receipt_key=='pet_operation' else after
+                    container[receipt_key]=dict(prior_session=True)
+                r.state=Mock(return_value=before);r.inspect=lambda s:s;r.sync_events=Mock();r.snapshot=Mock()
+                r.entry=Mock();r.panel=Mock();r.shot=Mock();r.page=Mock();r.wait_auth=Mock(return_value=(after,{}))
+                def resync(*args):
+                    r.armed=None;r.report['requests'].append(dict(path=d.RESYNC));return dict(resyncing=True,epoch=r.epoch)
+                r.page.evaluate.side_effect=resync
+                with patch.object(d,'saved_path',return_value=[after['world']['player']['cell']]):
+                    if receipt_key:
+                        with self.assertRaisesRegex(AssertionError,'Fresh gateway cannot inherit'):r.recover()
+                    else:
+                        r.recover();self.assertTrue(r.report['recovery_verified'])
+                        self.assertNotIn('revive',r.report);self.assertNotIn('recall',r.report)
+
+    def test_continuation_preflight_requires_explicit_matching_root_lease(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory=Path(tmp);terminal=d.read(d.ROOT/d.CONT_CLOSE)['final_state']
+            terminal['transport']['last_close']=None
+            off=directory/'offline.json';off.write_text(json.dumps(terminal));leasefile=directory/'lease.json';commit=d.head();h=d.hashes()
+            a=argparse.Namespace(max_seconds=1200,source_commit=commit,loaded_gateway_commit=commit,source_digest=d.digest(h),before_epoch=294,gateway_pid=123,exclusive_root_lease=True,
+                offline_state=str(off),offline_state_sha256=d.sha(off),root_lease=str(leasefile),root_lease_sha256='',continue_after_t664_actual01=True)
+            lease=dict(owner='root',status='active',character='1707120702',slot=2,serial='7716523971272904706',source_commit=commit,loaded_gateway_commit=commit,source_digest=a.source_digest,
+                gateway_pid=123,before_offline_epoch=294,offline_state_sha256=a.offline_state_sha256,account_ref='configured test account (not emitted)',
+                baseline_report_sha256=d.CONT_PINS[d.CONT_REPORT],baseline_proof_sha256=d.CONT_PINS[d.CONT_PROOF],purpose='T666',expected_end='bounded',
+                continuation_mode='after_t664_actual01',continuation_bindings=d.CONT_PINS)
+            leasefile.write_text(json.dumps(lease));a.root_lease_sha256=d.sha(leasefile)
+            _,ref=d.preflight(a);self.assertEqual(ref['map'],'059');self.assertEqual(ref['inventory']['pocket']['2']['count'],8)
+            for key in ('continuation_bindings','continuation_mode','baseline_report_sha256'):
+                bad=deepcopy(lease);bad.pop(key);leasefile.write_text(json.dumps(bad));a.root_lease_sha256=d.sha(leasefile)
+                with self.assertRaises(AssertionError):d.preflight(a)
+            leasefile.write_text(json.dumps(lease));a.root_lease_sha256=d.sha(leasefile);a.continue_after_t664_actual01=False
+            with self.assertRaises(AssertionError):d.preflight(a)
+
+
 if __name__=='__main__':unittest.main()
