@@ -11,3 +11,10 @@ T693独立只读审查完成：发现恢复packet_counts重置及口袋宠HP/MP�
 actual01冻结80ac72a，真实entry321/057[133,100]，完整资产与T679一致；NPC90不在服务器可见列表，旧纯导航helper取当前NPC失败。只有login/select/logout，zone仅64/69，零移动/经济包，normal offline322/closed321；网关73094已停，lease01 released。修为先向已有057商人位置[100,104]做有界寻路，仅规划可使用历史目的地；打开服务仍严格要求fresh实体、完整路径近距与fresh9C。不是产品缺陷，不重发已执行经济操作。原失败report/原包保留var/t691-mp-actual01。
 
 actual02冻结bc23635同样零业务包，旧NAV还硬编码T550局部矩形x70..110，当前133超界，normal offline324/closed323。已将现有纯规划核心提取为共享live_navigation.js，边界由当前权威起点/目标与地图尺寸形成有界走廊，不依赖历史角色坐标；仍要求原native路径、可走碰撞、最长单段16步、服务器75及服务近距证明。用actual02原状态离线重跑得到133,100→121,98，保留var/t691-navigation-offline.json；追加越旧区域/真实阻挡起点两专项。原失败保留，不当产品回归，不开启更多驱动。
+
+## actual03 主验
+冻结95040e3，Chrome159，175源码文件。325入图完整资产匹配历史，真实四次75到114,93；fresh NPC5:16/resource90/目录槽15/3705单价5000，预览取消零POST。唯一购买9D、85槽12×2、BE绝对2815212（扣10000）；正常背包使用唯一84，BD030b0f00与85槽12×1，UI两确认已截图目视。326一次权威重连68/66余量、金币与六宠完整14stats等非目标资产一致；完整44与T679一致，无购买/使用重发，normal offline327/retry1/closed326。源MP满15→15，不声称补充增量/partial-cut/SQL持久化/Windows一致。
+
+root独立tools/verify_mp_consumable_evidence.py从71非认证原包解析双66/68/85、核BD/BE/44及数量/计数，根证docs/evidence/t691-root-verification.json；原report、原包、7张截图与manifest归档t691-mp-actual03；actual01/02失败同档保留。根初次核44时错误把含count/u16的payload当10字节，被断言拦下后按实际21字节和历史完整payload比对，未改产品、未实服重试。已结束自有网关73439/wrapper73433及SSH转发，lease03 released。
+
+既有本工具硬绑定“没有3705”用于本次安全执行，当前已有剩余1件，禁止原样重复本轮购买流程；后续共享OwnedSession/导航可复用，按新的明确玩家功能编写小流程。主线转持续效果技能机制扩展；MP增量可在必要施法后顺带验，不独立反复立项。

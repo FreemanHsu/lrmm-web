@@ -1,0 +1,11 @@
+{
+  "use-preview.png": "a5253a20b50d02449e53a18a473600352ff131039da19bc83d2c665fbe48c1d2",
+  "report.json": "ba75545f51a8ed91b2b609f2136132e13a4301949fd4da64d723d903a3138d98",
+  "purchase-preview.png": "888c4d3ed4af4beafef4f014f2a19c0f11b725637f29957ee296def291d941cc",
+  "merchant-minimap.png": "f89110b7b7c3b8e1995b28a337b64e99ba7448187cf61e60ff3009e0fcd73d3a",
+  "entry-minimap.png": "8902ee91503072fb0f35c3914c064b45ed4017f6b7636b80d56c107b8bbef0eb",
+  "use-confirmed.png": "cda2f0838ce3b05885fad7215874607820841ded344583dccbbf57f04091f364",
+  "purchase-confirmed.png": "57d34b577c15a5db224775b7f0a9f83f31ddb8990cab96ff38faf2a3d35f521d",
+  "packets.ndjson": "4d9b3cdcd96b8b2c04fca6afc703f8b542b3c43a7b830640248d403e33e0281f",
+  "recovered-bag-minimap.png": "633fdb6760d2decf0da29a680fcc119a73ab29725024d31753b01df3063d0079"
+}
