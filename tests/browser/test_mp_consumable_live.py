@@ -83,7 +83,7 @@ def delayed_budget(before, state, *, moves=0, opened=0, bought=0, used=0, recove
     expected = {'zone:send:100': 1, 'zone:send:105': 1} if recovered else counts(before)
     require(0 <= moves <= 12, 'Movement budget exceeded')
     if not recovered:
-        for opcode, n in ((117, moves), (155, opened), (157, bought), (132, used)):
+        for opcode, n in ((114, moves), (155, opened), (157, bought), (132, used)):
             if n: expected['zone:send:' + str(opcode)] = expected.get('zone:send:' + str(opcode), 0) + n
     require(counts(state['packet_counts']) == expected, 'Unexpected zone write or economic replay')
 

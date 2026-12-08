@@ -117,7 +117,7 @@ class DelayedDriverTests(unittest.TestCase):
 
     def test_exact_zone_write_budget_and_zero_economic_recovery(self):
         s=state();before=deepcopy(s['packet_counts'])
-        for opcode,n in [(117,2),(155,1),(157,1),(132,1)]:s['packet_counts']['zone:send:'+str(opcode)]=n
+        for opcode,n in [(114,2),(155,1),(157,1),(132,1)]:s['packet_counts']['zone:send:'+str(opcode)]=n
         driver.delayed_budget(before,s,moves=2,opened=1,bought=1,used=1)
         s['packet_counts']['zone:send:132']=2
         with self.assertRaises(AssertionError):driver.delayed_budget(before,s,moves=2,opened=1,bought=1,used=1)

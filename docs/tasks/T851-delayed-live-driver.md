@@ -35,3 +35,6 @@ python3 -B tests/browser/test_mp_consumable_live.py --delayed --execute --gatewa
 原包仍复用T841已审非认证capture与当前standalone白名单：66/9C/85/BD/BE均既有，不新增收包/敏感原包类别，不在终端输出角色或私有原包。全部原包切片与快照只保存在root指定输出目录供验收。
 
 当前主库公共后端接线不在本分工树：新能力、fresh商店4376许可、delay快照与真实SSE必须由root集成后运行。无实服拒绝、未知中断、缺MP实际增量、其它55项药、HP分支、原Windows精确时序或完整族验收结论；若MP满值，仅证明服务器消费与满值BD，不称实际回复20。资产差异不由驱动修改/掩盖。单提交交付后停止写入，root验收/实际执行。
+
+## Root首轮实服驱动修正
+源d0a06144首轮在首次移动后停止，未买/用，正常offline457。驱动把移动包计数写为117(0x75)，实际protocol.py move_plain明确0x72(114)，当次zone:send:114=1；修正预算及对应离线用例，保留actual01失败报告。产品协议未改，不能以此声称经济验收。
