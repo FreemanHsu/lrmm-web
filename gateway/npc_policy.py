@@ -7,8 +7,8 @@ are enabled until economic postconditions for the remaining branches exist.
 POLICY={
     251:{'open':'quest_menu','choices':{n:'quest_menu' for n in (2,33)},'basis':'T598 quest251; stage guard excludes completed hidden-switch10 write;101/32 require consumption intent'},
     210:{'open':'read_only','choices':{n:'read_only' for n in (2,3,4,5)},'basis':'T558 original quest210 menu reads; final6/12 require separate quest action intent'},
-    # T418/T700 original267 forward learning branches. Economic201 is separately guarded.
-    267:{'open':'read_only','choices':{n:'read_only' for n in (53,72,74,82,83,84,88,121,202)},'basis':'T418/T700 NPC_QUEST_267 original skill1/2/3/7 forward paths; final201 requires bound learning intent'},
+    # T418/T700/T756 original267 forward learning branches. Economic201 is separately guarded.
+    267:{'open':'read_only','choices':{n:'read_only' for n in (53,72,73,74,82,83,84,85,88,89,121,202)},'basis':'T418/T700/T756 NPC_QUEST_267 original skill1/2/3/4/7/8 forward paths; final201 requires bound learning intent'},
     281:{'open':'read_only','choices':{},'basis':'NPC_QUEST_281 req1: GetHeroName and menu only'},
     295:{'open':'read_only','choices':{},'basis':'NPC_QUEST_295 req1: literal text only'},
     283:{'open':'read_only','choices':{2:'transition'},'basis':'Existing real 057 to 111 free transfer evidence'},

@@ -1,8 +1,12 @@
-"""T700 bounded NPC267 learning candidates, not an authorization provider.
+"""Bounded NPC267 learning candidates, not an authorization provider.
 
 Current configuration must be independently observed before a trusted provider
 uses these values. Paths are ordered original choices BEFORE economic choice201;
 callers must bind every observed transition to NPC/entity/revision/entry identity.
+T700 supplies original paths/field evidence for 1/2/3/7. For 4/8, T756
+supplies original menus and the shared LearnSkill mechanism; T757 supplies
+current deployment fields. Original compressed MYD learning fields for 4/8
+remain undecoded; these candidates do not claim original field equality.
 No Lua execution, transport, balance mutation or inference from server text.
 """
 from dataclasses import dataclass
@@ -19,7 +23,7 @@ class LearningProfile:
     prerequisite_group: int = 0
 
     def configuration(self):
-        """Expected original four columns; not proof of current DB or memory."""
+        """Expected four columns with the provenance above; not a live DB check."""
         return dict(skillIndex=self.skill, rquireUpdateType=self.prerequisite_group,
                     learningGold=self.learning_gold, learningSP=self.learning_sp)
 
@@ -33,7 +37,11 @@ _PROFILES = MappingProxyType({
     1: LearningProfile(1, '回避术', (1, 53, 72, 82, 121), 3000),
     2: LearningProfile(2, '强击术', (1, 53, 74, 83, 121), 5000),
     3: LearningProfile(3, '反击术', (1, 53, 72, 84, 121), 4000),
+    4: LearningProfile(4, '昏迷术', (1, 53, 74, 85, 121), 30000,
+                       learning_sp=0, prerequisite_group=0),
     7: LearningProfile(7, '遮蔽术', (1, 53, 72, 88, 121), 4000),
+    8: LearningProfile(8, '火球术', (1, 53, 73, 89, 121), 6000,
+                       learning_sp=0, prerequisite_group=0),
 })
 
 

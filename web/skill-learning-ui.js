@@ -9,7 +9,7 @@ const positive=x=>int(x,Number.MAX_SAFE_INTEGER)&&x>0;
 const npcKey=x=>typeof x==='string'&&/^5:(?:[0-9]|[1-5][0-9]|6[0-3])$/.test(x);
 const row=x=>exact(x,['skill','level','allocated_sp'])&&int(x.skill,31)&&x.skill>0&&int(x.level,9)&&int(x.allocated_sp);
 const skills=x=>Array.isArray(x)&&x.length<=31&&x.every(row)&&new Set(x.map(r=>r.skill)).size===x.length;
-const learningNames=Object.freeze({1:'回避术',2:'强击术',3:'反击术',7:'遮蔽术'});
+const learningNames=Object.freeze({1:'回避术',2:'强击术',3:'反击术',4:'昏迷术',7:'遮蔽术',8:'火球术'});
 const supported=skill=>Number.isInteger(skill)&&Object.hasOwn(learningNames,skill);
 const skillName=skill=>root.SkillCatalog?.entries?.[skill]?.name||learningNames[skill]||'技能 '+skill;
 const before=(x,skill)=>exact(x,['gold','skill_points','skills'])&&int(x.gold,4294967295)&&int(x.skill_points)&&skills(x.skills)&&!x.skills.some(r=>r.skill===skill);
