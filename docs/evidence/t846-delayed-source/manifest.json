@@ -1,0 +1,24 @@
+{
+  "files": [
+    {
+      "path": "var/t846-source/delayed-consumables-source.json",
+      "sha256": "25de3aeeb281be6736efc7c9989632184c6430ee59730a8082b353876dfa2c79",
+      "bytes": 326890
+    },
+    {
+      "path": "tools/research_delayed_consumable_gate.py",
+      "sha256": "962bee27db9df0afd0fe4be5975389e10254deb98314c3df315ce0814c41e55b",
+      "bytes": 8600
+    },
+    {
+      "path": "docs/tasks/T846-delayed-consumables.md",
+      "sha256": "7e0b6fa56dfb23a5d5a3fc2a5b7466f2c956ed70b5736146dccee4b8ec28719b",
+      "bytes": 14150
+    },
+    {
+      "path": "var/t846-source/verification.json",
+      "sha256": "2f30b60ad6a274f84d4ed5c491e7f7f57038096c770e891175bec599bdfdfb32",
+      "bytes": 501
+    }
+  ]
+}
