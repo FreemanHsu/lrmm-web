@@ -21,3 +21,38 @@ root原始journal必须包含66/六67/68/43/44与53/8E/8F/BC/BD、75/**76**；�
 冻结ef1dc27，入图314。根核707源/108静态/7图/22原包；8D/8F/BC成功，实际BD到HP3/MP3，两段75/76确认。收回HTTP409来源变化（预览HP2→当前3），零8C/53/8E，未重试；原failed报告保留。正常offline315/retry0/closed314，55017已停。全部非目标资产与44不变。下步新任务只从active269收回/恢复，不重复召唤移动。
 
 root复核命令最初把静态相对路径误作根目录、后将active投影误喂仅完整67的cross_entry比较器，均在检查阶段停止；已修为web相对路径、先跨入图比完整六口袋，再本epoch原包重演+非宠资产比较，所有实际检查通过。图中NPC18/19临时标记另列缺口，不升级T674资源验收为实服绘制成功。
+
+可复验实际包与状态（完全离线；源/静态707/108指纹是在停止网关前按原ef1dc27实测树核对，以下不把当前树冒充旧树）：
+
+```sh
+.venv/bin/python - <<'PYCODE'
+import sys
+from pathlib import Path
+from copy import deepcopy
+sys.path.insert(0, 'tests/browser')
+import test_generated_pet_cycle_live as d
+out = Path('docs/evidence/t676-generated-pet-actual01')
+r = d.read(out/'report.json')
+raw = d.raw_rows((out/'transition-packets.ndjson').read_bytes())
+last = r['steps'][-1]['state']
+entry = next(x['state'] for x in r['steps'] if x['step'] == 'entry_314')
+assert d.sha(out/'transition-packets.ndjson') == r['raw_sha256']
+for shot in r['screenshots']:
+    assert d.sha(out/shot['file']) == shot['sha256']
+d.prior.assets(d.baseline()['world'], entry, cross_entry=True)
+d.replay(last, r['events'], raw)
+z = r['summon']
+d.operation_result(z['before'], z['after'], z['body'], r['events'], raw, d.SUMMON)
+for w in r['walks']:
+    d.movement_evidence(w['before'], w['after'], w['plan'], w['response'], r['events'], raw)
+expected = deepcopy(entry['world'])
+expected['pets'] = deepcopy(last['world']['pets'])
+d.prior.assets(expected, last)
+assert d.core.techniques(last) == d.h.TECHNIQUES
+assert last['packet_counts'].get('zone:send:140', 0) == 0
+assert not any(int(x['data'][:2], 16) in (0x53, 0x8e) for x in raw)
+assert next(x for x in r['responses'] if x['path'] == d.RECALL)['status'] == 409
+d.offline(r['terminal_state'], 315, attempt=314, zones=1, retry=0)
+print('Actual summon, two joint moves, no recall dispatch, normal close verified')
+PYCODE
+```
