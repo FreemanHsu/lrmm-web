@@ -1,11 +1,13 @@
 """Shared live harness boundaries; all routes and pages are local fakes."""
 import sys
+import base64
+import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'browser'))
-from live_owned_session import OwnedSession
+from live_owned_session import OwnedSession, navigation
 
 class Page:
     def route(self, *_): pass
@@ -41,5 +43,21 @@ class OwnedSessionTests(unittest.TestCase):
             self.arm(); r = Route(self.body); self.x.guard(r); self.assertTrue(r.aborted)
             self.x.armed = ('/api/logout', {}, False); r = Route({}); r.request.url = 'http://127.0.0.1:18800/api/logout'
             self.x.guard(r); self.assertTrue(r.sent)
+
+class NavigationTests(unittest.TestCase):
+    def state(self, blocked=False):
+        flags = bytearray(256*256)
+        if blocked: flags[133*256+100] = 7
+        return dict(epoch=1, pending=None, bridge_ms=1000,
+                    world=dict(map='057', map_collision=dict(status='active', epoch=1, map='057', width=256, height=256, flags_b64=base64.b64encode(flags).decode())),
+                    latest=[dict(cell=[133,100], target=[133,100], budget=4, received_ms=500, deadline=1, position_valid=True)])
+    def test_current_position_outside_historical_rectangle_is_bounded(self):
+        result = navigation(self.state(), {'cell':[100,104]})
+        self.assertEqual(result['planning_cell'], [133,100])
+        self.assertLessEqual(len(result['path']),17)
+        self.assertLess(result['target'][0],133)
+        self.assertEqual(navigation(self.state(), {'cell':[100,104]}, pacing=True)['remaining_ms'],0)
+    def test_blocked_start_does_not_invent_a_route(self):
+        with self.assertRaises(subprocess.CalledProcessError): navigation(self.state(True), {'cell':[100,104]})
 
 if __name__ == '__main__': unittest.main()

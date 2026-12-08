@@ -3,6 +3,9 @@ No actions on import. Caller supplies reviewed intents; no credentials are logge
 """
 from copy import deepcopy
 import hashlib
+import base64
+import subprocess
+import sys
 import json
 from pathlib import Path
 import time
@@ -22,8 +25,7 @@ def source_hashes():
     paths = sorted({p for folder in ('gateway', 'web') for p in (ROOT / folder).glob('*')
                     if p.suffix in ('.py', '.js', '.html', '.css')} |
                    {Path(__file__), ROOT / 'tests/browser/test_mp_consumable_live.py',
-                    ROOT / 'tests/browser/test_ordinary_purchase_live.py',
-                    ROOT / 'tests/browser/test_shop90_catalog_current.py', ROOT / 'web/navigation.js'})
+                    ROOT / 'tests/browser/live_navigation.js', ROOT / 'web/navigation.js'})
     return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
 
 
@@ -130,3 +132,40 @@ class OwnedSession:
         require(close and close['complete'] and s['transport']['zone_connections'] == 0, 'Incomplete owned close')
         self.report.update(terminal_state=s, ended_offline=True, normal_close_verified=True)
         self.owned = False; self.save()
+
+
+def navigation(state, target, *, pacing=False):
+    c, m = state['world']['map_collision'], state['latest'][0]
+    require(c['status'] == 'active' and c['epoch'] == state['epoch'] and c['map'] == state['world']['map']
+            and m.get('position_valid') is True and not m.get('position_requires_resync') and state['pending'] is None,
+            'Current authoritative collision/motion required')
+    elapsed = state['bridge_ms'] - m['received_ms']
+    require(0 <= elapsed <= 60000, 'Stale planning state')
+    obj = dict(width=c['width'], height=c['height'], flags=c['flags_b64'], motion=m, elapsed_ms=elapsed,
+               pacing=pacing, goal=target['cell'])
+    result = json.loads(subprocess.check_output(['node', str(ROOT / 'tests/browser/live_navigation.js')],
+                        input=json.dumps(obj), text=True, stderr=subprocess.PIPE, timeout=5))
+    require(0 <= result['remaining_ms'] <= 12000, 'Unbounded pacing')
+    if not pacing:
+        require(2 <= len(result['path']) <= 17 and result['path'][0] == result['planning_cell']
+                and result['path'][-1] == result['target'] and result['target'] not in result['reported_path'],
+                'Bounded new route required')
+    return result
+
+
+def npc(state, resource, *, near=False):
+    rows = [n for n in state['world']['entities'].values() if n.get('kind') == 5 and n.get('resource') == resource]
+    require(len(rows) == 1, 'Unique current NPC required')
+    n = rows[0]
+    require(n['key'] == '5:' + str(n['id']) and 0 <= n['id'] < 64 and n.get('status') != 1, 'Current NPC identity invalid')
+    if near:
+        sys.path.insert(0, str(ROOT / 'gateway'))
+        try:
+            from movement_guard import reported_near
+        finally: sys.path.pop(0)
+        c, m = state['world']['map_collision'], state['latest'][0]
+        require(c['status'] == 'active' and c['epoch'] == state['epoch'] and c['map'] == state['world']['map']
+                and state['pending'] is None and m.get('position_valid') is True and not m.get('position_requires_resync')
+                and reported_near(m, n['cell'], 16, base64.b64decode(c['flags_b64'], validate=True), c['width'], c['height']),
+                'Full authoritative reported route must be near NPC')
+    return n

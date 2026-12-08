@@ -9,7 +9,7 @@ from pathlib import Path
 import subprocess
 from playwright.sync_api import sync_playwright
 from live_owned_session import ROOT, ORIGIN, OwnedSession, require, stable_assets, source_hashes
-from test_ordinary_purchase_live import navigation, npc
+from live_owned_session import navigation, npc
 
 BASELINE = ROOT / 'docs/evidence/t679-generated-pet-recall-actual02/report.json'
 BASELINE_SHA = '2af389a278a023e8fb0e15ae0c9e3d4567653a910461dac2fa1e9749a6850a2b'
