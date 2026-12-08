@@ -577,3 +577,6 @@ T600交付接口已接：inventory()为最后由实际85验证的全库存深拷
 - 不保证伤害包先于死亡、成长、金币或掉落。T618 actual01真实原包依次6E死亡→普通70(含357)→主人B8/B6与宠B6→BE→核心70→7B，末伤害比死亡晚32.309ms。生产状态按实际消息到达顺序应用，不能为了验证重排、改事件id或生成包。验证可将唯一当前自有actor/目标代次的正伤害、死亡与奖励作有界完整批关联；半批只读等待，超时不补结果。该关联不是70的协议归属标签，也不代表所有战斗模式都同序。
 - 完整结算已证后，目标正常离开视野不撤销已有资产结果；批内换代/移除/竞争仍不能混用。旧目标绑定不得用于新攻击，新drop/generation仍须重新核验。T618 actual01只有自然357出现，未拾取；入背包仍须本人87+85及当前确认收据，不能由70或新68倒填成功。
 - 来源：`evidence/t616-root-verification-01.json`、`evidence/t618-root-verification-01.json`、独立T622/T623。原两份failed报告保持原标志，限定root证明不伪造原driver整体通过。
+
+## T633 背包占槽交换（实施中）
+在现有InventoryTransfer及/api/inventory/transfer七字段内增加mode=swap，kind仍transfer。仅两个不同item、count各1、无option/option_level/duration/synergy/synergy_level的普通记录；count必须1。不同item原83整记录互换；同item会走合堆/满堆条件，暂不扩展同item交换。完整source/target前像、当前epoch与两槽身份重验、同ID不重发、其他资产守卫沿现有机制。仅两个实际85齐全确认；full68不能补ACK，未明只重取权威状态，历史不倒填。原3704拆分合并和旧InventoryMove接口不变。当前实测候选5904槽3/5905槽4，各1，沿T378 type1/maxCnt0普通永久配置，不重查。root负责session/API/网页与集成；T633仅纯模型/tests/task文件。

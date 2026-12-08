@@ -1,0 +1,49 @@
+{
+  "tool": "T632",
+  "source_commit": "b94ee610caca7fd272428cb7914ad209e93c1d01",
+  "source_sha256": {
+    "tools/check_quest3_entry_configuration.py": "bfe4cfb89279763943a0175949791e7b8f71e5f0b47d3fc0cd964134d99d4f93",
+    "tools/check_lowlevel_spawn_configuration.py": "c526d58a1b76270972c0dd4d372606683200d40e1ba631427c4090bc7ab7870b",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f"
+  },
+  "query": "SELECT 6320,idx,COALESCE(type,-1),COALESCE(birth_zone_idx,-1),COALESCE(birth_zone_x,-1),COALESCE(birth_zone_y,-1) FROM S_Data.s_npc WHERE idx=262 UNION ALL SELECT 6321,COUNT(*),0,0,0,0 FROM S_Data.s_npc WHERE idx=262;",
+  "read_only": true,
+  "maximum_queries": 1,
+  "retries": 0,
+  "console_attempts": 1,
+  "status": "configuration_observed",
+  "observed_start_utc": "2026-12-08T04:45:23.541498+00:00",
+  "observation": {
+    "rows": [
+      [
+        6320,
+        262,
+        52,
+        0,
+        0,
+        0
+      ],
+      [
+        6321,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "npc": [
+      {
+        "idx": 262,
+        "type": 52,
+        "map": 0,
+        "x": 0,
+        "y": 0
+      }
+    ],
+    "runtime_presence_verified": false
+  },
+  "console_logged_out": true,
+  "observed_end_utc": "2026-12-08T04:45:25.342108+00:00"
+}
