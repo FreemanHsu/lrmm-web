@@ -16,23 +16,11 @@ EXTRA=(__file__,'tests/browser/test_pet_heal_live.py','docs/evidence/t726-fireba
 # existing sparse-pet move body. Never sends or changes simulation state.
 PLAN=r'''goal=>{
  const w=worldPreview,l=w.live,p=w.sim.player;
- if(!l.ready||l.pending.size||[p,...w.sim.pets].some(a=>a.action||a.route.length))throw Error('Wait for normal motion');
- const route=w.nav.find(p.cell,goal);if(route.status!=='ok')throw Error('No normal route');if(route.path.length<=1)return null;
- let cell=null;
- for(let i=Math.min(8,route.path.length-1);i>=1;i--){const r=w.sim.find(p.cell,route.path[i]);if(r.status==='ok'&&r.path.length<=10){cell=route.path[i];break}}
- if(!cell)throw Error('No bounded normal route');
- const path=w.sim.find(p.cell,cell),prior=[...p.history].reverse().concat(path.path.slice(0,-1)).reverse();
- const targets=[cell,...w.sim.pets.map(a=>prior[Math.min(a.serverSlot-1,prior.length-1)])].map(c=>[c.x,c.y]);
- if(l.ownerRevision===null||targets.length!==l.slots.length)throw Error('Missing owner roster');
- const actors=[];
- for(const [i,slot] of l.slots.entries()){
-  const pet=slot?l.ownerPets['0:'+(slot-1)]:null,m=l.motion.get(slot);
-  if(slot&&(!pet||![0,1].includes(pet.variant)))throw Error('Unsupported actor');
-  if(slot&&pet.variant===1)continue;
-  if(!m||!Number.isSafeInteger(m.generation)||slot&&pet.generation!==m.generation)throw Error('Actor changed');
-  actors.push({slot,generation:m.generation,target:targets[i]});
- }
- return {cell,body:{epoch:l.epoch,actors},start:[p.cell.x,p.cell.y],steps:path.path.length-1};
+ if(!l.ready||l.pending.size||[p,...w.sim.pets].some(a=>a.action||a.route.length||a.segment))throw Error('Wait for normal motion');
+ if(p.cell.x===goal.x&&p.cell.y===goal.y)return null;
+ const options={route:'astar',maxSteps:8,maxNativeSteps:9},plan=w.planMove(goal,options);
+ if(plan.status!=='ok')throw Error('No bounded reachable party route');
+ return {cell:plan.target,request_goal:goal,options,body:{epoch:l.epoch,actors:plan.actors},start:[p.cell.x,p.cell.y],steps:plan.path.length-1,shortened:plan.shortened};
 }'''
 
 def walk(x,goal,*,transition=None,limit=32):
@@ -56,12 +44,13 @@ def walk(x,goal,*,transition=None,limit=32):
             return s
         require(plan['body']['epoch']==epoch and 1<=plan['steps']<=9 and plan['start']!=previous,'No bounded authoritative progress')
         previous=plan['start']
-        x.write('/api/move',plan['body'],lambda:p.evaluate('cell=>worldPreview.command(cell)',plan['cell']))
-        p.wait_for_function('e=>{const w=worldPreview;return w.live.epoch!==e||w.live.ready&&!w.live.pending.size&&[w.sim.player,...w.sim.pets].every(a=>!a.action&&!a.route.length)}',arg=epoch,timeout=20000)
+        x.write('/api/move',plan['body'],lambda:p.evaluate('p=>worldPreview.command(p.request_goal,p.options)',plan))
+        p.wait_for_function('e=>worldPreview.live.epoch!==e||!["pending","moving"].includes(worldPreview.moveProgress())',arg=epoch,timeout=20000)
         s=x.state();x.snapshot('normal_move_'+start['world']['map']+'_'+str(number+1),s)
         if s['epoch']!=epoch:
             require(transition is not None,'Unexpected movement transition')
             s=x.wait(lambda s:complete(s) and s['world']['map']==transition,timeout=40);x.snapshot('entered_'+transition,s);return s
+        require(p.evaluate('worldPreview.moveProgress()')=='reached','Party stopped short or movement context changed; no automatic continuation')
     raise AssertionError('Normal movement budget exhausted; no further action')
 
 def choose(s):

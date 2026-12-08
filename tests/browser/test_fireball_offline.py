@@ -59,7 +59,7 @@ def verify(page,out,r):
     page.evaluate('__seedFire()')
     goal=page.evaluate("()=>{const w=worldPreview,c=w.sim.player.cell;for(const [dx,dy] of [[3,0],[-3,0],[0,3],[0,-3]]){const g={x:c.x+dx,y:c.y+dy};if(w.nav.walkable(g)&&w.nav.find(c,g).status==='ok')return g}throw Error('No fixture route')}")
     plan=page.evaluate(PLAN,goal);assert plan and 1<=plan['steps']<=9
-    page.evaluate('cell=>worldPreview.command(cell)',plan['cell'])
+    page.evaluate('p=>worldPreview.command(p.request_goal,p.options)',plan)
     assert page.evaluate('__calls.at(-1).path')=='/api/move'
     assert page.evaluate('__calls.at(-1).body')==plan['body'];r['checks'].append('bounded live driver plan matches normal sparse-pet command body; no API access')
 

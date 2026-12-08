@@ -676,3 +676,5 @@ T723拥有新fireball_intent.py、skill_cast.py的有限新codec、相应纯测�
 T724原生产parser补充：怪物6A/6B静止entry仅cell，无target/deadline；仅两字段同时缺失时可视静止。含target则必须合法且等cell；无target却有deadline不接受。主人仍要求完整显式cell==target及motion证明，不套此例外。UI/会话一致；不改原parser数据或推测移动完成。
 
 T728火球写屏障补充：目标received_ms为本地浮点接收时间，仅诊断，不参与严格JSON资产/目标前像比较。删除该单个元字段后仍比较所有权威目标字段、entry_generation、HP/status/cell/target/deadline及现有完整角色资产；禁止放宽全局strict_equal、把浮点位置/HP视为合法或用新entry补旧ACK。实服整数时间fixture不足，新增生产float回归。
+
+T732整队移动：worldPreview.planMove(cell,options)为纯意图规划，普通command与有限travel共享每actor native可达核对；主人channel0/宠物channel1、真实稀疏槽/代、variant1省略保留。完整队形无可达候选时不发送；必要缩短仅当前单段并显示未到原点击目标，不隐式无限续走。moveProgress的reached只指本地参考在原计划终点且所需回复已清，不能当服务器精确坐标或切图凭据；新75/76原地停步偏离原计划标stalled，取消/换图/碰撞/队伍变代标invalidated，自动travel停止。原native规则及服务器权威不改。
