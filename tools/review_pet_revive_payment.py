@@ -172,6 +172,7 @@ def review():
     shared.offline(terminal,identity['public']+1,attempt=identity['attempt'],zones=identity['zones'],retry=identity['retry'])
     assert terminal==r['terminal_state'] and terminal['epoch']==final['epoch']+1
     return dict(status='verified_actual_paid_revive_and_reentry',source_commit=r['source_commit'],
+        source_digest=r['source_digest'],
         report_sha256=sha(FOLDER/'report.json'),terminal_sha256=sha(TERMINAL),
         raw_sha256=sha(FOLDER/'transition-packets.ndjson'),raw_packets=len(raw),
         movement_events_sha256=sha(FOLDER/'movement-events.ndjson'),actual_moves=len(movements),
