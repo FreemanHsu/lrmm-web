@@ -1,6 +1,8 @@
 """T921 bounded builder checks; optional original verification is explicitly opt-in."""
 import _paths
 from copy import deepcopy
+from contextlib import redirect_stderr, redirect_stdout
+import io
 import json
 import os
 from pathlib import Path
@@ -126,6 +128,89 @@ class PetFamilyAssetsTests(unittest.TestCase):
                 self.assertEqual(list((root / 'var').glob('.pet-family-*')), [])
             self.assertEqual(sentinel.read_bytes(), b'read-only original')
             self.assertEqual(sentinel.stat().st_mtime_ns, before)
+
+    def test_cache_build_repeats_exactly_publishes_js_last_and_keeps_old_on_failure(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            pack = dict(source_sha256={'fixture': 'digest'})
+            files = {f'{n:04}.wav': bytes([n]) for n in builder.SOUNDS}
+            published = []
+            replace = Path.replace
+            def record_replace(source, destination):
+                published.append(Path(destination).name)
+                return replace(source, destination)
+            with patch.object(builder, 'ROOT', root), patch.object(builder, 'build_pack', return_value=(pack, files)) as build, \
+                    patch.object(Path, 'replace', record_replace):
+                self.assertEqual(builder.build_pet_family_cache(root / 'client'), pack)
+                cache = root / 'web/pet-family'
+                before = {p.name: p.read_bytes() for p in cache.iterdir()}
+                self.assertEqual(published, list(builder.FILES))
+                self.assertEqual(published[-1], 'pet-family-assets.js')
+                builder.build_pet_family_cache(root / 'client')
+                self.assertEqual(before, {p.name: p.read_bytes() for p in cache.iterdir()})
+                self.assertEqual(published, list(builder.FILES) * 2)
+                build.side_effect = FormatError('bad source')
+                with self.assertRaisesRegex(FormatError, 'bad source'):
+                    builder.build_pet_family_cache(root / 'client')
+                self.assertEqual(before, {p.name: p.read_bytes() for p in cache.iterdir()})
+                self.assertEqual(published, list(builder.FILES) * 2)
+                self.assertEqual(list((root / 'var').iterdir()), [])
+
+    def test_cache_rejects_foreign_entries_symlinks_and_source_overlap_before_build(self):
+        cases = ('foreign', 'directory', 'file-link', 'var-link', 'web-link', 'cache-link', 'cache-file', 'overlap')
+        for case in cases:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary).resolve()
+                cache = root / 'web/pet-family'
+                cache.mkdir(parents=True)
+                (root / 'var').mkdir()
+                outside = root / 'outside'
+                outside.mkdir()
+                sentinel = outside / 'sentinel'
+                sentinel.write_bytes(b'keep')
+                if case == 'foreign':
+                    (cache / 'foreign').write_bytes(b'keep')
+                elif case == 'directory':
+                    (cache / '0092.wav').mkdir()
+                elif case == 'file-link':
+                    (cache / '0092.wav').symlink_to(sentinel)
+                elif case == 'var-link':
+                    (root / 'var').rmdir()
+                    (root / 'var').symlink_to(outside)
+                elif case == 'web-link':
+                    cache.rmdir()
+                    (root / 'web').rmdir()
+                    (root / 'web').symlink_to(outside)
+                elif case == 'cache-link':
+                    cache.rmdir()
+                    cache.symlink_to(outside)
+                elif case == 'cache-file':
+                    cache.rmdir()
+                    cache.write_bytes(b'keep')
+                with patch.object(builder, 'ROOT', root), patch.object(builder, 'build_pet_family_assets') as build:
+                    with self.assertRaises(FormatError):
+                        builder.build_pet_family_cache(root if case == 'overlap' else root / 'client')
+                    build.assert_not_called()
+                self.assertEqual(sentinel.read_bytes(), b'keep')
+                if case == 'foreign':
+                    self.assertEqual((cache / 'foreign').read_bytes(), b'keep')
+
+    def test_cli_requires_one_output_mode_and_dispatches_existing_output_api(self):
+        pack = dict(profile=builder.PROFILE, source_sha256={}, families={}, resources={}, actors={}, sounds={})
+        with patch.object(builder, 'build_pet_family_cache', return_value=pack) as cache, \
+                patch.object(builder, 'build_pet_family_assets', return_value=pack) as output:
+            for flags in ([], ['--cache', '--output', '/unused']):
+                with patch('sys.argv', ['builder', '--client-root', '/client', *flags]), redirect_stderr(io.StringIO()), \
+                        self.assertRaises(SystemExit) as failure:
+                    builder.main()
+                self.assertEqual(failure.exception.code, 2)
+            cache.assert_not_called()
+            output.assert_not_called()
+            for flags in (['--cache'], ['--output', '/fresh-output']):
+                with patch('sys.argv', ['builder', '--client-root', '/client', *flags]), redirect_stdout(io.StringIO()):
+                    builder.main()
+            cache.assert_called_once_with(Path('/client'))
+            output.assert_called_once_with(Path('/client'), Path('/fresh-output'))
 
     @unittest.skipUnless(os.environ.get('LRMM_PET_FAMILY_CLIENT'), 'explicit original source path required')
     def test_original_pixels_anchors_hidden_steps_actors_wavs_and_determinism(self):

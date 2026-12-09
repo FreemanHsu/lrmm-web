@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build fixed T920 pet15/21 assets offline into a fresh checkout var directory."""
+"""Build fixed T920 pet15/21 assets offline; explicit fresh output or cache publication."""
 import argparse
 from collections import Counter
 import io
@@ -206,16 +206,46 @@ def build_pet_family_assets(client_root, output_dir):
     return pack
 
 
+def build_pet_family_cache(client_root):
+    """Validate a fresh isolated pack before publishing the six fixed cache files."""
+    cache = ROOT / 'web/pet-family'
+    client = Path(client_root).resolve()
+
+    def check_destination():
+        require(not any(p.is_symlink() for p in (ROOT / 'var', ROOT / 'web', cache)),
+                'Cache paths must not be symlinks')
+        require(not cache.is_relative_to(client) and not client.is_relative_to(cache),
+                'Cache must not overlap read-only source')
+        if cache.exists():
+            require(cache.is_dir() and all(p.name in FILES and p.is_file() and not p.is_symlink()
+                    for p in cache.iterdir()), 'Unexpected cache entry')
+
+    check_destination()
+    (ROOT / 'var').mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='pet-family-rebuild-', dir=ROOT / 'var') as temporary:
+        stage = Path(temporary) / 'pack'
+        pack = build_pet_family_assets(client_root, stage)
+        check_destination()
+        cache.mkdir(parents=True, exist_ok=True)
+        # Fixed source pins make this profile immutable. Publish the JS entry last.
+        for name in FILES:
+            (stage / name).replace(cache / name)
+    return pack
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--client-root', type=Path, required=True)
-    parser.add_argument('--output', type=Path, required=True)
+    output = parser.add_mutually_exclusive_group(required=True)
+    output.add_argument('--output', type=Path)
+    output.add_argument('--cache', action='store_true', help='Rebuild this checkout web/pet-family after full validation')
     args = parser.parse_args()
-    pack = build_pet_family_assets(args.client_root, args.output)
+    pack = build_pet_family_cache(args.client_root) if args.cache else build_pet_family_assets(args.client_root, args.output)
+    destination = ROOT / 'web/pet-family' if args.cache else args.output.resolve()
     print(json.dumps(dict(profile=pack['profile'], source_files=len(pack['source_sha256']),
         families=len(pack['families']), resources=len(pack['resources']), actors=len(pack['actors']), sounds=len(pack['sounds']),
         frames=sum(len(r['frames']) for r in pack['resources'].values()),
-        pixels=sum(len(f['pixels']) for r in pack['resources'].values() for f in r['frames']), output=str(args.output.resolve()))))
+        pixels=sum(len(f['pixels']) for r in pack['resources'].values() for f in r['frames']), output=str(destination))))
 
 
 if __name__ == '__main__':
