@@ -1,0 +1,30 @@
+{
+  "source_commit": "30763813adeada5f48f595cfa9da54eddfb05a1a",
+  "source_files": 1690,
+  "source_unchanged": true,
+  "exit_code": 1,
+  "python": {
+    "run": 7670,
+    "passed": 7663,
+    "skipped": 7,
+    "seconds": 287.627
+  },
+  "javascript_failure": "test_party_navigation.js:106 fixture settles simulation without applying authoritative motion revision; new projection gate was applied to all modes unnecessarily",
+  "actual_server": false,
+  "current_change": {
+    "web/world-player.js": {
+      "before": "1736eac12870a6f939d7e7b40389c89e33c3521d324a8e2d635b5a500acd2af2",
+      "after": "28f840309b4a2998d2429dec2f62bec29635a95f483d3b6eecd1691eb6d204da"
+    }
+  },
+  "fix": "Scope new projectionPending to subset only. Old72/single modes already await delayed update; preserve existing behavior. No fixture or Python change.",
+  "tail_exit_code": 0,
+  "tail_start": "node tests/js/test_party_navigation.js",
+  "javascript_maps_canvas": "Corrected party_navigation and entire remaining default tail passed; optional original pet18 Node item explicitly skipped1",
+  "final_normal_chrome": {
+    "checks": 15,
+    "report": "browser04/report.json.gz",
+    "source_stable": true
+  },
+  "goal_complete": false
+}

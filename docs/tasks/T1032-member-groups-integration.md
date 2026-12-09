@@ -25,3 +25,5 @@ T1030新17组/旧14选择/14刷新/7攻击及其他定向；T1031纯Python44、N
 初版root Connection夹具替换zone后未更新原fixture绑定context，18项中3失败/5错误；修正仅测试绑定，第二次18通过。独立审查发现早76同目标、延迟update被淘汰、正反waiting集合、旧中间停止越过投影屏障；分别修产品并保留可重复合成检查。首浏览器命令输出目录不合既有prefix门，未启动浏览器；随后正确独占目录运行。原失败日志保留evidence/t1032-root。
 
 此文为离线集成边界；真实73/74子集路线、恢复保存、原Windows与真实组合普通攻击尚未验收。下一批root fresh核服务、操作权与资产后复用OwnedSession/现召唤召回原语，禁止把本报告作为实服通过。
+
+完整默认30763813：Python7670/7跳过通过；JS在旧party_navigation:106发现新projectionPending门广用于旧all模式。root收窄仅subset（旧all/single已有延迟ACK等待），未改夹具；该项及全部默认余段exit0，最终Chrome0415通过。原整命令exit1保留，详evidence/t1032-root/default-regression。

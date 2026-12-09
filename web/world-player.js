@@ -639,7 +639,7 @@ function commandSelected(cell,options={}){
 function trackPartyMove(plan){
  const epoch=live.epoch,generation=live.generation,world=liveWorld,simulation=sim,navigation=nav,flags=nav.flags,collisionRevision=nav.collisionRevision,collision=live.collision?.current,token=travelGeneration;
  const members=[sim.player,...sim.pets].map(a=>({actor:a,slot:a.serverSlot,generation:a.generation,variant:a.serverSlot?live.ownerPets[`0:${a.serverSlot-1}`]?.variant:null}));
- const move={plan,sent:false,error:false,reported:false,projectionPending:plan.actors.filter(a=>JSON.stringify(a.target)!==JSON.stringify(live.motion.get(a.slot)?.target)).map(a=>a.slot),revisions:new Map(plan.actors.map(a=>[a.slot,live.motion.get(a.slot)?.motion_revision??0]))};
+ const move={plan,sent:false,error:false,reported:false,projectionPending:plan.subset?plan.actors.filter(a=>JSON.stringify(a.target)!==JSON.stringify(live.motion.get(a.slot)?.target)).map(a=>a.slot):[],revisions:new Map(plan.actors.map(a=>[a.slot,live.motion.get(a.slot)?.motion_revision??0]))};
  move.current=()=>activePartyMove===move&&live.ready&&live.epoch===epoch&&live.generation===generation&&liveWorld===world&&sim===simulation&&nav===navigation&&nav.flags===flags&&nav.collisionRevision===collisionRevision&&live.collision?.current===collision&&travelGeneration===token&&members.length===sim.pets.length+1&&members.every(m=>[sim.player,...sim.pets].includes(m.actor)&&m.actor.serverSlot===m.slot&&m.actor.generation===m.generation&&(!m.slot||live.ownerPets[`0:${m.slot-1}`]?.variant===m.variant));
  return move;
 }

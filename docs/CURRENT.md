@@ -22,13 +22,13 @@
 ## 正在实施的下一批
 
 - T1027已主审原八组32B槽模板、1–4亦可覆盖、原Ctrl保存/数字恢复、原部分组选中73/74顺序与队形。静态原证不是当前页面或实服结论，见 `tasks/T1027-control-groups-contract.md`。
-- T1030在独立 `codex/t1030-member-groups` / `/Users/jun/.codex/worktrees/t1030/lrmm-web` 实施同一MemberSelectionUI的八组、本机角色隔离偏好、任意子集和输入门禁。T1031在独立 `codex/t1031-subset-plans` / `/Users/jun/.codex/worktrees/t1031/lrmm-web` 实施纯73/74子集计划与导航。共同基线5524fa30，已顺序集成4995d4a0/9ef4ecb5并完成有限离线主审；树待里程碑归档后清理。
-- root已接独立 `/api/move-members` 公共接口、一次共享锁下逐成员写前守卫、部分发送/未知恢复、正常页面接线。新15/旧22正常Chrome、18子集/42相关移动/38主人运动专项通过（集合含重叠），原资源navigation通过；正在执行里程碑默认回归。T1033只准备一次真实子集路线，不持实服权。原all72和single73/74保持各自入口，none零发送；技能/物品目标仍显式。T1029只读有限审查并发发送边界。
+- T1030在独立 `codex/t1030-member-groups` / `/Users/jun/.codex/worktrees/t1030/lrmm-web` 实施同一MemberSelectionUI的八组、本机角色隔离偏好、任意子集和输入门禁。T1031在独立 `codex/t1031-subset-plans` / `/Users/jun/.codex/worktrees/t1031/lrmm-web` 实施纯73/74子集计划与导航。共同基线5524fa30，已顺序集成4995d4a0/9ef4ecb5并完成有限离线主审；两树已按补丁等价、bundle verify和全部5/0份独有日志归档后清理，附件已解除。
+- root已接独立 `/api/move-members` 公共接口、一次共享锁下逐成员写前守卫、部分发送/未知恢复、正常页面接线。新15/旧22正常Chrome、18子集/42相关移动/38主人运动专项通过（集合含重叠），原资源navigation通过；里程碑默认Python7670项/7明确跳过通过；后续旧party_navigation在新等待广用于all时失败，已收窄仅subset，失败项及全部余段JS/地图/画布通过，最终Chrome15通过。原exit1保留，不记整命令全过。T1033只准备一次真实子集路线，不持实服权。原all72和single73/74保持各自入口，none零发送；技能/物品目标仍显式。T1029只读有限审查并发发送边界。
 - 新子agent均显式gpt-6-astra/high；主模型由宿主实际设置决定。子任务不默认获实服权限，交付先待主审。
 
 ## 清理与恢复
 
-已验收且无独有未保存成果的旧树均按补丁等价、bundle verify和产物清单归档再清理，恢复bundle保留于var/milestone-archives及对应evidence；不删main/集成/用户/活跃/未集成果。T1026亦已清理。此次主聊天fresh附件列表原为空、Git原仅主库，侧聊转达的旧附件无残留；随后新增的T1030/T1031是当前活跃树，已附加，不能清除。
+已验收且无独有未保存成果的旧树均按补丁等价、bundle verify和产物清单归档再清理，恢复bundle保留于var/milestone-archives及对应evidence；不删main/集成/用户/活跃/未集成果。T1026亦已清理。此次主聊天fresh附件列表原为空、Git原仅主库，侧聊转达的旧附件无残留；随后新增T1030/T1031亦已完成、验收集成并按相同流程归档清理；fresh附件再次为空，恢复材料核验仍在。
 
 ## 双队列与仍未解决项
 
@@ -43,3 +43,5 @@
 最近完整默认03f45daa整命令exit0：Python7652运行、7645通过、7明确原资源跳过，288.326秒；后续JS/地图/画布通过，宠18 Node可选真实包另1跳过。1695源码整轮稳定；原资源另8项和真实包表现14项通过。见 `evidence/t1024-root/default-regression`。后续成长等待34+45、宠18观察16、快捷栏14新JS/旧套件及正常Chrome11分别定向验证；不把历史全套称当前新实测，不机械重复未变依赖。
 
 更早默认7099/7522/7594及Node139、旧NPC断言、驱动假设等原失败和跳过仍留原evidence；运行项数不是全部通过数或功能数。CURRENT仅保留本页最新事实，过程和详细历史在tasks/evidence及FEATURES索引。
+
+T1032默认回归基线30763813，1690份版本化源码整轮稳定；Python7670运行/7663通过/7跳过，287.627秒。旧整队导航JS失败与root子集投影门范围修复、完整余段exit0分列于evidence/t1032-root/default-regression；仅world-player.js一处范围更改，未重复无关Python。最终正常Chrome0415项通过，仍无新子集实服结论。
