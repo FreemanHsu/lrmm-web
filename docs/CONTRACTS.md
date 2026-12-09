@@ -1,3 +1,19 @@
+# T899/T901/T902 · 自有宠20lv2首次手动施放
+
+T894原证与T899当前29列配置核同；T900纯模型82890b70。只当前活动宠269/208、16级→20lv2/10MP/距8/每宠5000ms，无主人SP消耗/主人共享CD，无未知值伤害。root公共接线，T901独立session/T902独立UI，各自新文件独占，无子agent实服权。
+
+POST /api/skill/pet-target严格{epoch,request_id,caster:{slot,generation,resource,level},target:{kind:4,id,generation,resource},expected:{skill:20,level:2,mp_cost:10}}，无HPMP本地扣/任意字节/身份尾。PetTargetSession独立方法init_pet_target()(仅构造器一次)、cast_pet_target(obj)、pet_target_capability_view()、pet_target_operation_view()、check_pet_target_idle()、pet_target_phase(phase)、pet_target_entry()、pet_target_ready()、observe_pet_target_owner(body,before,after)、observe_pet_target_alarm(body)、check_pet_target_continuity()。root client提供send_pet_target_guarded(slot,monster_id,guard)，沿现GameClient._send_self_skill_guarded+固定20/怪物零尾（同现8/4忽略尾策略）。不新公共低层发送。
+
+独立pending/requests/history，不占主人skill_intent，不写skill_cooldown_until。top state pet_target_capabilities={casters:[{caster:严格T900四字段,profile:T900 profile,cooldown_until:非负monotonic_ms}]}按活动槽排序，仅完整current可信活宠；pet_target_operation=null或T900 public+epoch/started_ms/cooldown_until，历史可prior_session:true。events pet_target_operation(operation=clone)，pet_target_state(capabilities=clone,operation=clone)；owner更新/ready时publish_state可去重。宠MP/实体变化仍沿已有权威事件；收据不再次投影。
+
+请求与实际写锁内复核epoch/client/zone/world/entrygeneration/ownercontext、角色存活/complete68/宠技能快照、actor0:slot完整stats_current/generation/resource/level/variant0、该宠HP>0/MP≥10、target当前kind4/key/id/resource/entry_generation、主人及宠latest静止/positionvalid、目标静止/活着（6A/6B无target允许cell静止）、从宠cell到target Chebyshev≤8。检查shared check_skill_idle/check_shop_idle及inventory/pickup/NPC不明/移动combat；guard只对自身reservation同步免除check_pet_target_idle，不免其他操作。root把check_pet_target_idle接公共skill/shop/storage/reward/revival旁路。请求exact重复语义可返回原收据，不重复写；异义/旧session拒绝。RXfloor+write_started在Connection实际write guard内设置。发送前冻结所有实际必要资格与位置，宠自然HPMP回复不能冻结roster revision；需重核MP足够，模型before_mp应使用真实write时当前MP，避免排队期间回复错归属。预先发pending可先用当前值，写锁前更新模型及冻结MP再发布一次，不变请求意图。
+
+CD按本entry+slot+petgeneration键：send guard成功时记started_ms，后续0/1/14至少至started+5000；保守发出即锁5000可接受但需文案为本次施放等待，不标服务器拒绝剩余CD。不得读取主人CD作为宠门禁；同槽换宠/新entry不继承旧演员CD。全局只有一个未决技能互斥，冷却期间可用主人或不同宠技能。未知结果只同步，禁止盲重发。
+
+root在严格OwnerPet reducer after被接受且last_sequence==skill_rx_seq后调用observe_pet_target_owner；仅该当前宠已投影BC/BD可给pure stats，67/新entry不补MP。99调用现skill_alarm严格五字段→pure，归属需同原context/generation且write_started/RXfloor后。99没有手动标记：首批只平静无普通攻击；任何当前pending期间7B/7C战斗、世界combat target、主人或宠attack motion、召回换代/level变/目标替换或删除/连接变须finish unconfirmed，不能将自动99凑成成功。root在7B/7C处理前调用pet_target_combat()（新增无参hook），持续检查在正常packet reduction之后。目标同代死亡可保留原对象结果但不能重绑；未确认时确实无法安全归属则未决。新phase或66结束旧pending；新的ready只释放旧uncertain锁并保留prior_session，不补ACK。超时/异常仅自有current transport abort沿现reconnect，不重发。
+
+T900结果1+该宠MP双证confirmed、14+MP抵挡resisted、0未扣MP failed、2/4/6/9未扣MP rejected、其它未知unconfirmed；value不展示。每宠CD/捕获归属与恢复由session维护；pure不是网络验收。既有安全capture99尾继续删去，若根接9A仅合法11B结构与尾value删去，不能将无初始化尾放报告。首实服只单次观察可能随机失败，不自动反复直至成功；完成后收回/恢复/重登核资产，更多机制与真实欠项独立排队。
+
 # T895/T896 · 8593普通回城卷轴跨入图契约
 
 依据T893固定原字节及T895当前17列配置相同；仅普通8593，无目标map/坐标参数。root已根复跑T893 probe与result字节一致。
