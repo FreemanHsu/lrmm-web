@@ -1,0 +1,16 @@
+{
+  "task": "t1021",
+  "head": "1a8d486a8bbba7afddf8b46d9c1f7c7e2d128cf4",
+  "branch": "codex/t1021-pet18-live-mode",
+  "integrated": [
+    "aff1ac96",
+    "b1757de4"
+  ],
+  "stable_patch_equal": true,
+  "bundle_verified": true,
+  "bundle_sha256": "40cf15acda40ebc9f39b4108b905d443fa7ecf098e091d294c6fc71ad1356581",
+  "archived_file_count": 0,
+  "archive_path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1021",
+  "status": "verified_archived_worktree_and_exact_branch_removed",
+  "milestone": "Root code review and16 narrow tests passed; original13/211 related retained, true18 pending. T1022 read-only followup archived in main and stopped."
+}
