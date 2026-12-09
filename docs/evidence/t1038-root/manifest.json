@@ -214,5 +214,30 @@
     "source_sha256": "d765158100444f20bd5c48dcc81acb2f92c5f0a1ef2230a784f519be508ccac9",
     "sha256": "d765158100444f20bd5c48dcc81acb2f92c5f0a1ef2230a784f519be508ccac9",
     "bytes": 7104
+  },
+  "reload/lease-released.json": {
+    "sha256": "9e6b5bcc75f3b414f95dbb9939aab24acf053abfc5afd269e74369e1388b4f5f",
+    "bytes": 924,
+    "source": "Root fresh reload attestation; compressed runtime/after evidence"
+  },
+  "reload/lease-active.json": {
+    "sha256": "66e6185c8cf7be8baac56301197209afc4ee4c34dc24093bd39768d5378f5337",
+    "bytes": 677,
+    "source": "Root fresh reload attestation; compressed runtime/after evidence"
+  },
+  "reload/runtime.json.gz": {
+    "sha256": "086209f10aa983e12e850bb610d123a049fce091ece195519f5dd0be93200ebb",
+    "bytes": 27537,
+    "source": "Root fresh reload attestation; compressed runtime/after evidence"
+  },
+  "reload/process-source.txt": {
+    "sha256": "9ac379879cdf401bedfe60923ae242b370dba287c782abafb5a6116fc8e99bed",
+    "bytes": 589,
+    "source": "Root fresh reload attestation; compressed runtime/after evidence"
+  },
+  "reload/before.json.gz": {
+    "sha256": "686492d3c4905479000d12e19f805a89cf04c74e86e34ca780ead5a024b6829c",
+    "bytes": 4559,
+    "source": "Root fresh reload attestation; compressed runtime/after evidence"
   }
 }
