@@ -1,4 +1,4 @@
-"""NPC267 learning: one A6, authoritative 46/BE/49 and matching A7."""
+"""Trusted ordinary/advanced NPC learning: one A6, authoritative 46/BE/49 and matching A7."""
 import asyncio
 from copy import copy, deepcopy
 import re
@@ -11,6 +11,7 @@ from shop import gold_update
 from skill_allocation_session import SkillAllocationSession
 from skill_learning import SkillLearningIntent, learned_skill
 from skills import skill_points
+from advanced_skill_learning_family import service as advanced_service
 
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
 PATH = (1, 53, 72, 82, 121)
@@ -114,6 +115,13 @@ class SkillLearningSession(SkillAllocationSession):
         """Internal trusted menu provider; default preserves skill1 only."""
         return {1: PATH}
 
+    def _learning_service(self, skill):
+        # The internal provider's path/profile still grants the capability.
+        # Ordinary267 and advanced256 have different final economic choices.
+        advanced = advanced_service(skill)
+        return (dict(resource=advanced['resource'], confirm=advanced['confirm_choice'])
+                if advanced else dict(resource=267, confirm=201))
+
     def _learning_paths(self):
         paths = self._skill_learning_paths()
         if type(paths) is not dict:
@@ -122,8 +130,8 @@ class SkillLearningSession(SkillAllocationSession):
             if (type(skill) is not int or not 1 <= skill <= 31
                     or type(path) is not tuple or len(path) < 2
                     or any(type(choice) is not int or not 1 <= choice <= 65535
-                           or choice == 201 for choice in path)
-                    or path[0] != 1 or path[-1] != 121):
+                           or choice == self._learning_service(skill)['confirm'] for choice in path)
+                    or path[0] != 1 or (path != advanced_service(skill)['path'] if skill == 9 else path[-1] != 121)):
                 raise ValueError('Invalid trusted learning path')
         return deepcopy(paths)
 
@@ -162,14 +170,14 @@ class SkillLearningSession(SkillAllocationSession):
                 or type(entity.get('id')) is not int or not 0 <= entity['id'] <= 63
                 or key != f"5:{entity['id']}" or type(entity.get('kind')) is not int
                 or entity['kind'] != 5 or type(entity.get('resource')) is not int
-                or entity['resource'] != 267 or self.world.get('map') != '057'):
+                or entity['resource'] not in (267, 256) or self.world.get('map') != '057'):
             raise ValueError('当前学习NPC身份不符')
         cell = entity.get('cell')
         if (type(cell) is not list or len(cell) != 2
                 or any(type(n) is not int or not 0 <= n <= 255 for n in cell)
                 or self.motion_proof is not True or self.motion_attack_tainted is not False
                 or not reported_near(self.latest.get(0), cell, 16, self.flags, self.width, self.height)
-                or frozen is not None and (entity is not frozen['entity'] or cell != frozen['cell'])):
+                or frozen is not None and (entity is not frozen['entity'] or cell != frozen['cell'] or entity['resource'] != frozen.get('resource'))):
             raise ValueError('请靠近技能NPC并等待服务器位置确认')
         return entity
 
@@ -187,6 +195,7 @@ class SkillLearningSession(SkillAllocationSession):
         if self.skill_learning_pending is not None or self._skill_learning_uncertain:
             raise ValueError('学习仍未确认')
         skill, path = self._learning_binding()
+        service = self._learning_service(skill)
         frozen = self._learning_snapshot(skill)
         chain, flow = self._skill_learning_chain, self.dialog_session
         menu = flow.dialog
@@ -194,15 +203,15 @@ class SkillLearningSession(SkillAllocationSession):
                 or chain['step'] != len(path) or flow.pending is not None or flow.uncertain
                 or type(menu) is not dict or menu['revision'] != chain['revision']
                 or flow.revision != chain['revision'] or menu['npc'] != chain['npc']
-                or menu['resource'] != 267 or type(menu.get('options')) is not list
-                or sum(type(row) is dict and type(row.get('id')) is int and row['id'] == 201
+                or menu['resource'] != service['resource'] or type(menu.get('options')) is not list
+                or sum(type(row) is dict and type(row.get('id')) is int and row['id'] == service['confirm']
                        for row in menu['options']) != 1):
             raise ValueError('请按当前NPC原菜单选择技能')
         key = f"5:{chain['npc']}"
         entity = self._learning_entity(key, chain)
         expected = dict(gold=frozen['role']['gold'], skill_points=frozen['points'], skills=frozen['skills'])
         SkillLearningIntent('candidate', skill, expected, frozen['profile'], sequence=self.skill_rx_seq)
-        candidate = dict(epoch=self.epoch, npc_key=key, expected_resource=267,
+        candidate = dict(epoch=self.epoch, npc_key=key, expected_resource=service['resource'],
                          revision=menu['revision'], skill=skill, expected=expected,
                          cost=dict(gold=frozen['profile']['learning_gold'],
                                    skill_points=frozen['profile']['learning_sp']))
@@ -234,7 +243,8 @@ class SkillLearningSession(SkillAllocationSession):
             if (operation['write_started'] and result.get('status') in ('received', 'closed')
                     and strict_equal(flow.requests.get(result['request_id']), result)
                     and result.get('npc') == operation['entity']['id']
-                    and result.get('resource') == 267 and result.get('choice') == 201
+                    and result.get('resource') == operation['request']['expected_resource']
+                    and result.get('choice') == self._learning_service(operation['request']['skill'])['confirm']
                     and result.get('requested_revision') == operation['request']['revision']
                     and flow.revision >= operation['request']['revision'] + 1
                     and flow.pending is None):
@@ -260,13 +270,13 @@ class SkillLearningSession(SkillAllocationSession):
                     raise ValueError('Unowned menu request')
                 entity = self._learning_entity(f"5:{result['npc']}")
                 choice = result['choice']
-                if result['resource'] != 267 or flow.pending is None:
+                if result['resource'] != entity['resource'] or flow.pending is None:
                     raise ValueError('Wrong NPC menu')
                 if choice == 1 and result['requested_revision'] is None:
                     paths = self._learning_paths()
                     chain = dict(context=self._skill_learning_context, step=0,
-                                 revision=flow.revision, npc=entity['id'], entity=entity,
-                                 cell=list(entity['cell']), paths=paths, candidates=paths)
+                                 revision=flow.revision, npc=entity['id'], entity=entity, resource=entity['resource'],
+                                 cell=list(entity['cell']), paths=paths, candidates={skill: path for skill, path in paths.items() if self._learning_service(skill)['resource'] == entity['resource']})
                 elif (chain is None or chain['context'] is not self._skill_learning_context
                       or not self._learning_paths_current(chain['paths'])
                       or result['requested_revision'] != chain['revision']
@@ -350,7 +360,7 @@ class SkillLearningSession(SkillAllocationSession):
                     or type(obj['epoch']) is not int or not 0 <= obj['epoch'] <= SAFE_INTEGER
                     or obj['epoch'] != self.epoch or type(obj['revision']) is not int
                     or not 1 <= obj['revision'] <= SAFE_INTEGER
-                    or type(obj['expected_resource']) is not int or obj['expected_resource'] != 267
+                    or type(obj['expected_resource']) is not int or obj['expected_resource'] not in (267, 256)
                     or type(obj['skill']) is not int or not 1 <= obj['skill'] <= 31
                     or type(obj['npc_key']) is not str or type(obj['request_id']) is not str
                     or re.fullmatch(r'[A-Za-z0-9_-]{1,80}', obj['request_id']) is None):
@@ -375,17 +385,18 @@ class SkillLearningSession(SkillAllocationSession):
                                 {k: v for k, v in obj.items() if k != 'request_id'}):
                 raise ValueError('学习菜单、角色或费用已变化，请重新选择')
             skill, path = self._learning_binding()
+            service = self._learning_service(skill)
             pure = SkillLearningIntent(obj['request_id'], skill, obj['expected'], frozen['profile'],
                                        sequence=self.skill_rx_seq)
             flow = self.dialog_session
-            result, send = flow.request(obj['request_id'], entity['id'], 267, 201, obj['revision'])
+            result, send = flow.request(obj['request_id'], entity['id'], service['resource'], service['confirm'], obj['revision'])
             if not send:
                 raise ValueError('NPC编号已使用，请重新选择')
             receipt = dict(intent=deepcopy(obj), result=None, character=self._learning_character())
             operation = dict(frozen, pure=pure, request=obj, receipt=receipt,
                 learning_paths=deepcopy(self._skill_learning_chain['paths']), learning_path=path,
                 context=self._skill_learning_context, owner_context=self.owner_pet_context,
-                character=self._learning_character(), entity=entity, cell=list(entity['cell']),
+                character=self._learning_character(), entity=entity, resource=entity['resource'], cell=list(entity['cell']),
                 write_started=False, dialog_received=False, terminal=None,
                 observed_role=deepcopy(frozen['role']), observed_pets=copy(self.owner_pets),
                 observed_skills=deepcopy(frozen['skills']), observed_points=frozen['points'],
@@ -425,7 +436,7 @@ class SkillLearningSession(SkillAllocationSession):
 
             try:
                 await asyncio.wait_for(operation['context'][1].send_guarded(
-                    npc_request(entity['id'], 201), guard), SEND_TIMEOUT)
+                    npc_request(entity['id'], service['confirm']), guard), SEND_TIMEOUT)
             except (OSError, ProtocolError, TimeoutError, asyncio.CancelledError) as error:
                 if receipt['result']['status'] == 'pending':
                     self._finish_learning(operation, 'unconfirmed')

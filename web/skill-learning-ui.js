@@ -9,13 +9,14 @@ const positive=x=>int(x,Number.MAX_SAFE_INTEGER)&&x>0;
 const npcKey=x=>typeof x==='string'&&/^5:(?:[0-9]|[1-5][0-9]|6[0-3])$/.test(x);
 const row=x=>exact(x,['skill','level','allocated_sp'])&&int(x.skill,31)&&x.skill>0&&int(x.level,9)&&int(x.allocated_sp);
 const skills=x=>Array.isArray(x)&&x.length<=31&&x.every(row)&&new Set(x.map(r=>r.skill)).size===x.length;
-const learningNames=Object.freeze({1:'回避术',2:'强击术',3:'反击术',4:'昏迷术',7:'遮蔽术',8:'火球术'});
+const learningNames=Object.freeze({1:'回避术',2:'强击术',3:'反击术',4:'昏迷术',7:'遮蔽术',8:'火球术',9:'虚弱术'});
+const learningResource=skill=>skill===9?256:267;
 const supported=skill=>Number.isInteger(skill)&&Object.hasOwn(learningNames,skill);
 const skillName=skill=>root.SkillCatalog?.entries?.[skill]?.name||learningNames[skill]||'技能 '+skill;
-const before=(x,skill)=>exact(x,['gold','skill_points','skills'])&&int(x.gold,4294967295)&&int(x.skill_points)&&skills(x.skills)&&!x.skills.some(r=>r.skill===skill);
+const before=(x,skill)=>exact(x,['gold','skill_points','skills'])&&int(x.gold,4294967295)&&int(x.skill_points)&&skills(x.skills)&&!x.skills.some(r=>r.skill===skill)&&(skill!==9||x.skills.some(r=>([1,2,5].includes(r.skill)&&r.level===7)||(r.skill===7&&r.level===5)));
 const cost=x=>exact(x,['gold','skill_points'])&&int(x.gold,4294967295)&&int(x.skill_points);
-const candidate=x=>exact(x,['epoch','npc_key','expected_resource','revision','skill','expected','cost'])&&positive(x.epoch)&&npcKey(x.npc_key)&&x.expected_resource===267&&positive(x.revision)&&supported(x.skill)&&before(x.expected,x.skill)&&cost(x.cost)&&x.expected.gold>=x.cost.gold&&x.expected.skill_points>=x.cost.skill_points;
-const choice=d=>object(d)&&Array.isArray(d.options)&&d.options.every(object)&&d.options.filter(o=>o.id===201).length===1;
+const candidate=x=>exact(x,['epoch','npc_key','expected_resource','revision','skill','expected','cost'])&&positive(x.epoch)&&npcKey(x.npc_key)&&x.expected_resource===learningResource(x.skill)&&positive(x.revision)&&supported(x.skill)&&before(x.expected,x.skill)&&cost(x.cost)&&x.expected.gold>=x.cost.gold&&x.expected.skill_points>=x.cost.skill_points;
+const choice=d=>object(d)&&Array.isArray(d.options)&&d.options.every(object)&&[267,256].includes(d.resource)&&d.options.filter(o=>o.id===(d.resource===256?202:201)).length===1;
 const labels={pending:'已提交，等待服务器确认；发送后不能撤销。',confirmed:'服务器已确认学习。',conflict:'学习结果存在差异，请同步当前连接；不会自动重发。',unconfirmed:'学习结果未确认，请同步当前连接；不会自动重发。'};
 const unsettled=op=>op&&['pending','conflict','unconfirmed'].includes(op.status);
 function operation(op){
@@ -46,8 +47,8 @@ class SkillLearningUI {
  }
  matches(d){
   const c=this.candidate,w=this.world,n=w?.entities?.[c?.npc_key];
-  return !!(candidate(c)&&c.epoch===this.v.live.epoch&&this.bound()&&choice(d)&&int(d.npc,63)&&d.resource===267&&d.revision===c.revision&&c.npc_key===`5:${d.npc}`&&
-   n?.key===c.npc_key&&n.kind===5&&n.id===d.npc&&n.resource===267&&w.skills_snapshot_complete===true&&
+  return !!(candidate(c)&&c.epoch===this.v.live.epoch&&this.bound()&&choice(d)&&int(d.npc,63)&&d.resource===c.expected_resource&&d.revision===c.revision&&c.npc_key===`5:${d.npc}`&&
+   n?.key===c.npc_key&&n.kind===5&&n.id===d.npc&&n.resource===c.expected_resource&&w.skills_snapshot_complete===true&&
    equal(c.expected,{gold:w.player?.gold,skill_points:w.skill_points,skills:w.skills}));
  }
  sameDialog(d){return choice(d)&&choice(this.dialog)&&['npc','resource','revision'].every(k=>d[k]===this.dialog[k])}

@@ -1,0 +1,6 @@
+............................................Executing <Task finished name='Task-106' coro=<SkillLearningSessionTests.test_all_four_proof_orderings() done, defined at /Users/jun/Repos/lrmm-web/tests/unit/test_skill_learning_session.py:171> result=None created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:109> took 0.401 seconds
+...................................................
+----------------------------------------------------------------------
+Ran 95 tests in 1.871s
+
+OK

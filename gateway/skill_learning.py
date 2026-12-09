@@ -12,6 +12,7 @@ import struct
 from shop import gold_update
 from skill_allocation import allocation_result
 from skills import skill_list, skill_points
+from advanced_skill_learning_family import prerequisite_ready
 
 
 _SEQUENCE_CAP = 2 ** 53 - 1
@@ -36,7 +37,7 @@ def learned_skill(packet):
 class SkillLearningIntent:
     """Require all three matching receipts after the floor, including zero cost.
 
-    Only prerequisite-free trusted profiles are supported. Known competing
+    Prerequisite-free profiles and exact skill9/group2 are supported. Known competing
     skill operations conflict, not confirm. Invalid relevant packets change no
     state; unrelated opcodes are left to their caller's parsers. Terminal states
     are stable, including against malformed or late input. There is no cancel,
@@ -70,7 +71,12 @@ class SkillLearningIntent:
                 'skill', 'prerequisite_group', 'learning_gold', 'learning_sp'}:
             raise ValueError('Invalid skill learning profile fields')
         _integer(profile['skill'], 1, 31, 'profile skill')
-        _integer(profile['prerequisite_group'], 0, 0, 'unsupported prerequisite group')
+        if type(profile['prerequisite_group']) is not int or (profile['prerequisite_group'] != 0
+                and not (skill == 9 and profile['prerequisite_group'] == 2
+                         and prerequisite_ready(rows, complete=True))):
+            raise ValueError('Unsupported or unmet skill learning prerequisite')
+        if skill == 9 and profile['prerequisite_group'] != 2:
+            raise ValueError('Advanced prerequisite cannot be bypassed')
         _integer(profile['learning_gold'], 0, 0xffffffff, 'learning gold')
         _integer(profile['learning_sp'], 0, 65535, 'learning SP')
         if (profile['skill'] != skill or profile['learning_gold'] > expected['gold']

@@ -1,6 +1,7 @@
 /* Generic server-dialog projection: text and option IDs never execute as code. */
 (function(root){
 'use strict';
+const learningChoice=(d,o)=>(d.resource===267&&o.id===201)||(d.resource===256&&o.id===202);
 // Project only proven GB18030 text; keep the server's strings and IDs intact.
 function paintText(node,text,encodingValid){
  node.dataset.textMode=encodingValid===true?'a7-at-lines-v1':'literal-fallback';
@@ -51,7 +52,7 @@ class NpcUI {
  async select(option){
   const d=this.flow.dialog;if(!d)throw Error('对话已失效');
   if(((d.resource===210&&[6,12].includes(option.id))||(d.resource===251&&[101,32].includes(option.id)))){this.previewQuest(d);return}
-  if(d.resource===267&&option.id===201){this.previewLearning(d);return}
+  if(learningChoice(d,option)){this.previewLearning(d);return}
   if(d.resource===383&&option.id===2){
    if(!window.starterRewardUI?.preview(d))throw Error('首次奖励条件已变化，请同步后重新打开菜单');
    return;
@@ -100,9 +101,9 @@ class NpcUI {
   $('npc-close').disabled=!ready||this.busy||!(d||pending)||!!pending?.closed;
   const options=(d?.options||[]).map(option=>{
    const b=document.createElement('button');b.type='button';b.style.whiteSpace='pre-wrap';paintText(b,option.text,option.text_encoding_valid);
-   const allowed=((this.capabilities[d.resource]?.choices||[]).includes(option.id)||d.resource===383&&option.id===2&&window.starterRewardUI?.canPreview(d)||d.resource===267&&option.id===201&&window.skillLearningUI?.canPreview(d)||((d.resource===210&&[6,12].includes(option.id))||(d.resource===251&&[101,32].includes(option.id)))&&window.questActionUI?.canPreview(d))&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
+   const allowed=((this.capabilities[d.resource]?.choices||[]).includes(option.id)||d.resource===383&&option.id===2&&window.starterRewardUI?.canPreview(d)||learningChoice(d,option)&&window.skillLearningUI?.canPreview(d)||((d.resource===210&&[6,12].includes(option.id))||(d.resource===251&&[101,32].includes(option.id)))&&window.questActionUI?.canPreview(d))&&option.id>0&&d.options.filter(o=>o.id===option.id).length===1;
    b.disabled=!ready||this.busy||!!pending||((window.petUI?.busy||(window.petReviveUI?.busy||window.petSynthesisUI?.busy||(window.storageUI?.busy||window.starterRewardUI?.busy||window.shopSaleUI?.busy||window.equipmentUI?.busy||(window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||window.petHealUI?.busy||window.fireballUI?.busy||(window.monsterStunUI?.busy||window.petStatItemUI?.busy))||window.skillLearningUI?.busy||window.questActionUI?.busy))))||this.world?.skill_operation?.status==='pending')||!allowed;b.dataset.choice=option.id;
-   if(!allowed)b.title='此选项的结果尚未完成核验';b.onclick=((d.resource===210&&[6,12].includes(option.id))||(d.resource===251&&[101,32].includes(option.id)))?()=>this.previewQuest(d):d.resource===267&&option.id===201?()=>this.previewLearning(d):()=>this.run(()=>this.select(option));return b;
+   if(!allowed)b.title='此选项的结果尚未完成核验';b.onclick=((d.resource===210&&[6,12].includes(option.id))||(d.resource===251&&[101,32].includes(option.id)))?()=>this.previewQuest(d):learningChoice(d,option)?()=>this.previewLearning(d):()=>this.run(()=>this.select(option));return b;
   });$('npc-options').replaceChildren(...options);
  }
 }

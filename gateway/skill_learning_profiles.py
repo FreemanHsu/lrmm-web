@@ -8,9 +8,15 @@ or an economic receipt. Adding a candidate never grants provider permission.
 """
 from types import MappingProxyType
 from skill_learning_family import classify_configuration
+from advanced_skill_learning_family import original_profile as advanced_original_profile
 
 CONFIGURATION_SHA256 = 'f8adfa68efde5c4fbae11c90f0ca126dbdb08110af771868b523c53722fc9fc2'
 TARGET_CONFIGURATION_SHA256 = '4562774c949c9f510968df08e6156688350248862a36c30897c17d56cec6fd0c'
+
+ADVANCED_CONFIGURATION_EVIDENCE = 'docs/evidence/t937-weaken-configuration/profiles.json'
+ADVANCED_CONFIGURATION_SHA256 = '52ff2b9d62ba84837cc7ac0d106738900cb442a412522350ef41484a6667d8f6'
+ADVANCED_PREREQUISITES_EVIDENCE = 'docs/evidence/t937-weaken-configuration/prerequisites.json'
+ADVANCED_PREREQUISITES_SHA256 = 'afff3592220c93ce35ff3565d5b97ae4fe99813dac440718ffa7bdfb1e8a407d'
 
 # Exact observed group/GP/SP rows, separate from the candidate directory.
 _CONFIGURATIONS = MappingProxyType({
@@ -20,6 +26,8 @@ _CONFIGURATIONS = MappingProxyType({
 
 
 def _verified_candidate(skill):
+    if type(skill) is int and skill == 9:
+        return advanced_original_profile(9)
     if type(skill) is not int or skill not in _CONFIGURATIONS:
         return None
     group, gold, sp = _CONFIGURATIONS[skill]
@@ -34,5 +42,5 @@ def profile(skill):
 
 def paths():
     """Detached trusted directory; callers still prove observed menu history."""
-    return {skill: candidate.path for skill in _CONFIGURATIONS
+    return {skill: candidate.path for skill in (*_CONFIGURATIONS, 9)
             if (candidate := _verified_candidate(skill)) is not None}
