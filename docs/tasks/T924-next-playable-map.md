@@ -15,3 +15,5 @@
 交付 `docs/research/t924-next-playable-map.md` 与 `docs/evidence/t924-map-frontier/{check.py,source.json,check_zone_fields.py,zone-fields.json,manifest.json}`，含可直接采用的registry/region spec、往返gate与范围、精确root查询键、最小接线文件和一次移动/返回/恢复流程；原工具误名world_data已注明实际build_world。root追加所需的s_zone字段已补三个固定原payload，提供四gate/三个zone精确查询与预期值，不扩机制研究。两个有限脚本exit0，后续重放逐字节一致、AST与git diff检查通过；不因本任务无缓存去跑无关旧资产测试。
 
 没有网络/SQL/游戏/浏览器/网关/配置/生产公共文件或共享缓存操作。只写授权docs与自身Git提交；无独有var。提交后停止研究，由root集成验收并在里程碑按既有安全规则归档清理此树/分支；未验事项维持独立欠项。
+
+复现勘误：s_zone固定FRM列名的分隔符实际为0xff，首版脚本误写0x00导致断言拒绝，首次zone-fields输出为空且manifest尚未刷新；原字段值不变。后续修正固定分隔符并重放两脚本、生成完整zone-fields及新manifest，检查全部通过。首版a7f5e4b5不是完整可用交付；须连同后续修复提交集成，不仅取首版。

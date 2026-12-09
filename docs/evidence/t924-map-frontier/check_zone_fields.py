@@ -38,7 +38,7 @@ try:
         assert hashlib.sha256(data).hexdigest()==PINS[name]
         tables[name]=data
 finally:fs.f.close()
-field_bytes=b'\0'.join(f.encode() for f in FIELDS)+b'\0'
+field_bytes=b'\xff'.join(f.encode() for f in FIELDS)+b'\xff'
 assert tables['s_zone.frm'][13302:13302+len(field_bytes)]==field_bytes
 rows=[]
 for offset,hexd in PAYLOADS:
