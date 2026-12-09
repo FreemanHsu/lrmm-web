@@ -1,0 +1,35 @@
+{
+  "status": "partial_route_observed_driver_planner_stopped",
+  "source_commit": "83dcd0fb08335d84e3bf2db91c8bbb29d2b041f6",
+  "protected_assets_equal": true,
+  "asset_differences": [
+    {
+      "path": "/map",
+      "before": "003",
+      "after": "023"
+    }
+  ],
+  "entry_maps": [
+    "003",
+    "006",
+    "023"
+  ],
+  "move_requests": 33,
+  "failure": {
+    "type": "AssertionError",
+    "message": "Navigation preview refused: No bounded safe normal party segment"
+  },
+  "ended_offline": true,
+  "normal_close_verified": true,
+  "terminal_epoch": 558,
+  "limits": [
+    "014 not reached; no014 move/refresh/recovery/return acceptance",
+    "No random, combat, item, NPC or SQL actions",
+    "Full original failed report preserved losslessly; no fake success"
+  ],
+  "artifacts": {
+    "packets.ndjson": "8ff7fc5cb4a88049e12b2656655cd71eb6289a62b8165912e17c567cf7d239b2",
+    "lease.json": "b67c4dfd56ece92eccdff0c99d34582edfc383b0f06c604d35d4073776bba4aa",
+    "report.json.gz": "0c16df71c50ba46be2927a3af592db6d1e7e1c23a2d9064b199944754f71072e"
+  }
+}

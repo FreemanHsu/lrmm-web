@@ -188,8 +188,8 @@ PLAN = r'''v=>{
  routes.sort((a,b)=>a.path.length-b.path.length);
  if(!routes.length)throw Error('No safe goal route');
  const options={route:'astar',maxSteps:8,maxNativeSteps:9};
- for(const route of routes){for(let i=Math.min(8,route.path.length-1);i>0;i--){
-   const goal=route.path[i],plan=w.planMove(goal,options);if(plan.status!=='ok'||plan.path.length<2)continue;
+ const checked=goal=>{
+   const plan=w.planMove(goal,options);if(plan.status!=='ok'||plan.path.length<2)return null;
    const paths=[];let ok=true;
    for(const actor of plan.actors){
      const a=members.find(m=>m.serverSlot===actor.slot),m=v.state.latest.find(m=>m.slot===actor.slot),to={x:actor.target[0],y:actor.target[1]};
@@ -198,8 +198,28 @@ PLAN = r'''v=>{
      if(local.status!=='ok'||reported.status!=='ok'||local.path.length>17||reported.path.length>49||!local.path.every(allowed)||!reported.path.every(allowed)){ok=false;break;}
      paths.push({slot:actor.slot,local:local.path,reported:reported.path});
    }
-   if(ok)return {goal,options,paths,stream:l.generation,body:{epoch:l.epoch,actors:plan.actors},target:plan.target,start:[from.x,from.y]};
- }}throw Error('No bounded safe normal party segment');
+   return ok?{goal,options,paths,stream:l.generation,body:{epoch:l.epoch,actors:plan.actors},target:plan.target,start:[from.x,from.y]}:null;
+ };
+ for(const route of routes){for(let i=Math.min(8,route.path.length-1);i>0;i--){
+   const plan=checked(route.path[i]);if(plan)return plan;
+ }}
+ // A reported75 retains the previous segment start. At a bend, all A* prefix
+ // targets can stall from that exact start although an adjacent step is safe.
+ // Try only eight neighbours, with the SAME native checks and strictly less
+ // remaining cost to an already reviewed goal. Never rewrite reported cells.
+ const cost=path=>path.slice(1).reduce((n,b,i)=>n+Math.hypot(b.x-path[i].x,b.y-path[i].y),0);
+ const before=Math.min(...routes.map(r=>cost(r.path))),alternatives=[];
+ for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+   if(!dx&&!dy)continue;
+   const goal={x:from.x+dx,y:from.y+dy};if(!allowed(goal)||!safe.walkable(goal))continue;
+   const plan=checked(goal);if(!plan||plan.target.x!==goal.x||plan.target.y!==goal.y)continue;
+   let remaining=Infinity;
+   for(const route of routes){const r=safe.find(goal,route.path[route.path.length-1]);if(r.status==='ok')remaining=Math.min(remaining,cost(r.path));}
+   if(remaining<before-1e-6)alternatives.push({...plan,adjacent_progress:{before,remaining}});
+ }
+ alternatives.sort((a,b)=>a.adjacent_progress.remaining-b.adjacent_progress.remaining||a.goal.x-b.goal.x||a.goal.y-b.goal.y);
+ if(alternatives.length)return alternatives[0];
+ throw Error('No bounded safe normal party segment');
 }'''
 
 

@@ -3,9 +3,11 @@ import _paths
 from contextlib import redirect_stdout
 from copy import deepcopy
 import io
+import gzip
 import json
 from pathlib import Path
 import sys
+import subprocess
 import unittest
 from unittest.mock import Mock, patch
 
@@ -148,6 +150,35 @@ class Map014LiveModeTests(unittest.TestCase):
                 d.main()
         self.assertEqual(raised.exception.code, 2)
         hashes.assert_not_called()
+
+    def test_actual023_bend_keeps_reported_native_route_and_makes_progress(self):
+        report = json.loads(gzip.decompress((_paths.ROOT / 'docs/evidence/t944-map014-actual01/report.json.gz').read_bytes()))
+        state = next(row['state'] for row in report['steps'] if row['step'] == 'failed_current')
+        data = dict(state={k: state[k] for k in ('epoch', 'latest', 'world')},
+                    previous=report['moves'][-1]['plan'], plan=d.PLAN,
+                    root=str(_paths.ROOT))
+        script = r'''
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const v=JSON.parse(fs.readFileSync(0,'utf8')),N=require(v.root+'/web/navigation.js');
+const s=v.state,nav=new N.Navigation(256,256,Uint8Array.from(Buffer.from(s.world.map_collision.flags_b64,'base64')));
+const player={cell:v.previous.target,history:[v.previous.target,v.previous.target,v.previous.target],serverSlot:0,generation:0,action:0,route:[],segment:null};
+const w={nav,sim:{player,pets:[]},live:{ready:true,pending:new Set(),epoch:s.epoch,generation:v.previous.stream},planMove:(goal,opts)=>N.planPartyMove(nav,player,[],goal,opts)};
+const fn=vm.runInNewContext('('+v.plan+')',{worldPreview:w,WorldNavigation:N,atob:x=>Buffer.from(x,'base64').toString('binary'),Uint8Array,DataView,Error});
+const arg={state:s,gate:102,bounds:[160,167,28,35],goal:null};
+const plan=fn(arg);assert.deepStrictEqual(JSON.parse(JSON.stringify(plan.goal)),{x:67,y:95});
+assert(plan.adjacent_progress.remaining<plan.adjacent_progress.before);
+assert.deepStrictEqual(JSON.parse(JSON.stringify(plan.paths[0].reported[0])),{x:66,y:104});
+assert.equal(plan.paths[0].local.length,2);assert.equal(plan.paths[0].reported.length,10);
+const meta=Buffer.from(s.world.map_collision.metadata_b64,'base64');
+for(const path of [plan.paths[0].local,plan.paths[0].reported])for(const p of path)assert(meta.readUInt16LE(2*(p.x*256+p.y))<100);
+// A fresh authoritative75 for the proposed neighbour restores original-prefix planning.
+player.cell=plan.target;s.latest[0].cell=[67,96];s.latest[0].target=[67,95];
+const next=fn(arg);assert(!next.adjacent_progress);assert.equal(next.paths[0].reported.length,9);
+// Additional candidates must not bypass stale actor generations.
+s.latest[0].generation=99;assert.throws(()=>fn(arg),/No bounded safe/);
+'''
+        result = subprocess.run(['node', '-e', script], input=json.dumps(data), text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == '__main__':

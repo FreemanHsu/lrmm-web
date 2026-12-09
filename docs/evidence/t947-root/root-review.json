@@ -14,9 +14,10 @@
     "new_live_npc_interactions": false
   },
   "map014": {
-    "root_offline_checks": 10,
+    "root_offline_checks": 11,
     "adjacent_hp_drop_guard": true,
-    "live": "pending"
+    "live": "actual01 partial003→006→023, original planner stopped safely, offline558",
+    "planner_fix": "eight adjacent fallback candidates with strictly decreasing safe goal cost; unchanged native/gate budgets"
   },
   "limits": [
     "No Windows parity",
@@ -24,5 +25,11 @@
     "No skill9 actual cast yet",
     "Active pet HP/MP rollback remains open",
     "Default7099 report has3 skips; reused historical baseline only"
-  ]
+  ],
+  "T948": {
+    "integrated": "d14e04de",
+    "root_python": 53,
+    "party_navigation_js": "passed",
+    "actual_cast": "pending"
+  }
 }
