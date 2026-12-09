@@ -38,7 +38,54 @@ def fixture(branch=1,material_count=1,target_slot=21,material_slot=37,final_slot
             transport=dict(zone_connections=0,last_close=dict(complete=True,epoch=13))))
 
 
+def finish_fixture(material_count=0):
+    r=fixture(None,material_count=max(1,material_count))
+    r.update(mode='finish_worn5910',resume_source_report_sha256='a'*64,
+        receipts=dict(unequip_result=dict(status='confirmed')))
+    for world in [r['initial_assets'],r['steps'][0]['state']['world']]:
+        item=world['inventory']['pocket'].pop('21')
+        world['inventory']['equipment']['6']=dict(item,slot=6)
+    if not material_count:
+        for world in [r['initial_assets']]+[x['state']['world']for x in r['steps']]:
+            del world['inventory']['pocket']['37']
+    return r
+
+
 class EnchantedEquipmentSaveTests(unittest.TestCase):
+    def test_finish_worn_only_unequips_full_record_with_material_and_gp_unchanged(self):
+        query=m.WEAR_QUERY
+        for count in (0,1,3):
+            r=finish_fixture(count);expected=m.wear_expectation(r)
+            self.assertEqual(expected[:15],[1,2,0,12345,1,1,0,0,5910,1,1,1,0,0,0])
+            self.assertEqual(expected[-2:],[int(count>0),count])
+            self.assertTrue(m.wear_matching_rows([[0 if v is None else v for v in expected]],expected))
+        self.assertEqual(m.WEAR_QUERY,query)
+        code,written,offline,_=self.run_main(report=finish_fixture())
+        self.assertEqual(code,0);self.assertTrue(written[0]['complete']);self.assertEqual(offline.call_count,2)
+        self.assertEqual(written[0]['report_mode'],'finish_worn5910')
+
+    def test_finish_worn_rejects_wrong_initial_container_branch_receipts_or_final_assets(self):
+        def initial(r):return r['initial_assets']['inventory']
+        edits=[lambda r:r.update(enchant_branch=1,enchant_skipped=False),
+            lambda r:r.update(wear_completed=False),lambda r:r['receipts'].clear(),
+            lambda r:r['receipts'].update(equip_result=dict(status='confirmed')),
+            lambda r:r['receipts'].update(random_1_result=dict(status='confirmed')),
+            lambda r:r['receipts']['unequip_result'].update(status='unknown'),
+            lambda r:initial(r)['equipment'].clear(),
+            lambda r:initial(r)['equipment'].update({'5':initial(r)['equipment'].pop('6')}),
+            lambda r:initial(r)['equipment']['6'].update(option=0),
+            lambda r:initial(r)['equipment']['6'].update(count=True),
+            lambda r:initial(r)['pocket'].update({'21':m._option_item(21,5910,level=1)}),
+            lambda r:r['steps'][0]['state']['world']['inventory']['equipment'].clear()]
+        for label in ('recovered','relogged','final_assets'):
+            edits.extend([
+                lambda r,l=label:next(x['state']['world']['inventory']['pocket']for x in r['steps']if x['step']==l).update({'37':m._option_item(37,311,2)}),
+                lambda r,l=label:next(x['state']['world']['inventory']['equipment']for x in r['steps']if x['step']==l).update({'6':m._option_item(6,5910,level=1)}),
+                lambda r,l=label:next(x['state']['world']['player']for x in r['steps']if x['step']==l).update(gold=12346)])
+        for edit in edits:
+            r=finish_fixture(3);edit(r)
+            with self.assertRaises((ValueError,KeyError)):m.wear_expectation(r)
+
     def test_fixed_query_owner_item_scope_no_socket_filter_bank_or_auth(self):
         self.assertEqual(len(m.WEAR_COLUMNS),18)
         self.assertEqual(m.WEAR_ALLOWED_QUERIES,(m.WEAR_QUERY,))

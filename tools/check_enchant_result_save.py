@@ -71,22 +71,31 @@ WEAR_ALLOWED_QUERIES=(WEAR_QUERY,)
 
 def wear_expectation(r):
  """Frozen T890 report contract; economic raw audit remains a separate root check."""
- require(r['mode']=='wear5910' and r['actual_game_server']is True and r['synthetic_events']is False and r['source_hashes_stable']is True and r['errors']==[] and r['ended_offline']is True and r['normal_close_verified']is True,'Completed genuine wear5910 source required')
+ require(r['mode']in ('wear5910','finish_worn5910') and r['actual_game_server']is True and r['synthetic_events']is False and r['source_hashes_stable']is True and r['errors']==[] and r['ended_offline']is True and r['normal_close_verified']is True,'Completed genuine wear5910 source required')
+ finish_worn=r['mode']=='finish_worn5910'
  require(type(r['enchant_skipped'])is bool and type(r['wear_completed'])is bool,'Strict wear branch flags')
  branch=r['enchant_branch'];skipped=r['enchant_skipped']
  require((skipped and branch is None)or(not skipped and type(branch)is int and branch in (1,2)),'Bounded one-attempt branch')
  require(r['wear_completed']is (skipped or branch==1),'Wear completion must agree with branch')
+ if finish_worn:
+  require(skipped and branch is None and r['wear_completed']is True,'Finish-worn only completes one unequip')
  labels=[x['step']for x in r['steps']];require(len(labels)==len(set(labels)),'Unique snapshot labels')
  states={x['step']:x['state']for x in r['steps']}
- def selected(w):
-  _option_inventory(w['inventory'])
+ def selected(w,worn=False):
+  inv=w['inventory']
+  if worn:
+   require(type(inv)is dict and set(inv)=={'pocket','equipment'} and type(inv['equipment'])is dict and set(inv['equipment'])=={'6'},'Finish-worn initial equipment6 only')
+   _option_inventory(dict(pocket=inv['pocket'],equipment={}))
+   _option_inventory(dict(pocket=inv['equipment'],equipment={}))
+   require(inv['equipment']['6']==_option_item(6,5910,level=1) and not any(x['item']==5910 for x in inv['pocket'].values()),'Unique complete1/1 initially worn5910')
+  else:_option_inventory(inv)
   p=w['player'];require(p['name']=='1707120702' and type(p['type'])is int and p['type']==0 and type(p['gold'])is int and 0<=p['gold']<=4200000000,'Owned fresh identity and GP')
-  pocket=w['inventory']['pocket'];targets=[x for x in pocket.values()if x['item']==5910]
-  require(len(targets)==1,'Unique full5910 in pocket required')
+  pocket=inv['pocket'];targets=[inv['equipment']['6']]if worn else [x for x in pocket.values()if x['item']==5910]
+  require(len(targets)==1,'Unique full5910 in expected container required')
   materials=sorted((x for x in pocket.values()if x['item']==311),key=lambda x:x['slot'])
   require(all(x==_option_item(x['slot'],311,x['count'])for x in materials),'Ordinary complete311 records required')
   return targets[0],materials,p['gold']
- initial=r['initial_assets'];target,materials,gold=selected(initial)
+ initial=r['initial_assets'];target,materials,gold=selected(initial,finish_worn)
  require(target==_option_item(target['slot'],5910,level=1 if skipped else 0),'Exact fresh5910 branch preimage')
  require(skipped or len(materials)==1,'One existing311 row required for bounded attempt')
  final=states['final_assets']['world'];after,remaining,final_gold=selected(final)
@@ -99,9 +108,10 @@ def wear_expectation(r):
  require(_option_equal(remaining,expected_materials),'Exactly one311 consumed, or unchanged when skipped')
  for label in ('initial_assets','recovered','relogged','final_assets'):
   s=states[label];require(type(s['epoch'])is int and s['epoch']>=0 and s['phase']=='online' and s['ready']is True,'Complete online '+label)
-  require(_option_equal(selected(s['world']),selected(initial)if label=='initial_assets'else selected(final)),label+' selected inventory/GP agrees')
+  require(_option_equal(selected(s['world'],finish_worn and label=='initial_assets'),selected(initial,finish_worn)if label=='initial_assets'else selected(final)),label+' selected inventory/GP agrees')
  require(states['initial_assets']['epoch']<states['recovered']['epoch']<states['relogged']['epoch']==states['final_assets']['epoch'],'Actual recovery and relogin epochs')
  receipts=r['receipts'];require(type(receipts)is dict,'Receipt map required')
+ if finish_worn:require(set(receipts)=={'unequip_result'},'Finish-worn report has only the current unequip receipt')
  for key in ('random_1_result','equip_result','unequip_result'):
   if key in receipts:
    op=receipts[key];require(op['status']=='confirmed' and not op.get('prior_session'),'Only confirmed current receipts')
@@ -320,8 +330,9 @@ def main():
   r.update(material319=True,serial_column=None,columns=OPTION_COLUMNS,raw_archive_sha256=archive_sha)
   r['limits'][0]='Selected owned slots12/13/14/18 and201/311/319 totals only; surviving201 positive serial, stack311/319 zero serial, empty slots all -1. Bank is newly observed with no current preimage; historical equality is informational, not inferred persistence.'
  if a.wear5910:
-  r.update(wear5910=True,serial_column=None,columns=WEAR_COLUMNS,raw_archive_sha256=archive_sha)
+  r.update(wear5910=True,report_mode=report['mode'],serial_column=None,columns=WEAR_COLUMNS,raw_archive_sha256=archive_sha)
   r['limits'][0]='Selected owner1/order2/type0/name1707120702 only: unique5910 actual socket and full stored record, nonnegative serial,311 row/count totals and carriedGP. No bank/auth/other owner read. Economic raw-packet audit remains independent root work.'
+  if report['mode']=='finish_worn5910':r['limits'].append('This report covers only finishing an already worn5910 by unequipping; original enchant/equip and resume-source linkage require separate root audit.')
  try:
   try:
    q=run_fixed_query(load_credentials(a.setup_doc),query,allowed_queries=WEAR_ALLOWED_QUERIES if a.wear5910 else OPTION_ALLOWED_QUERIES if a.material319 else (query,));r.update(rows=q.get('tabular_rows',[]),console_logged_out=q['console_logged_out'],diagnostic=q.get('diagnostic'))

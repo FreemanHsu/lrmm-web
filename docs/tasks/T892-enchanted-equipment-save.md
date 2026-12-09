@@ -23,3 +23,9 @@
 离线验证：`python3 -B -m unittest discover -s tests/unit -p test_enchanted_equipment_save.py -v` 11项通过；`... -p test_option_upgrade_save.py -v` 7项回归通过；`git diff --check`通过。合成内存测试覆盖三分支/动态槽位/311数量、固定查询范围、serial0、严格shape/数值、身份/正常退出、互斥/help零I/O、凭据前拒绝、异常后offline与脱敏、原包/报告/工具hash变更。全部真实访问均mock，未生成或宣称真实证据。
 
 另一次较宽`*equipment_save*.py`匹配带入既有`test_equipment_save_driver`：37项中36通过，旧`test_preflight_preserves_cipher_freeze_but_loaded_python_scope`因原报告固定主库cwd与本隔离树ROOT不同失败。保留该限制，不改旧报告/驱动，不以它重新启动已验经济流程。独有var：无。未执行SQL、网络/API/Chrome/游戏、凭据/配置读取或主缓存操作；实际存档核对与经济根审仍待root正常退出后有限使用。本地提交后停止。
+
+## root有界收尾追加 · finish_worn5910
+
+root消息说明actual01已311成功且88穿上成功，driver因错误的stats不变假设退出；该事实由root负责原证审核，本子任务未操作实服或读取其当前报告。新增仅由同一`--wear5910`选择的报告模式`finish_worn5910`：fresh initial_assets及initial_assets step必须仅装备6有完整5910/1/1、背包无5910，branch=None/skipped=true/wear_completed=true，receipts恰为本次confirmed unequip_result，拒绝equip/random混入。最终与recovered/relogged均空装备、完整1/1在fresh背包位置，311完整列表/总量及GP不变；正常epochs/退出、来源和原包hash门禁不变。SQL及18列完全不变。
+
+输出增加`report_mode`及本模式仅证明脱下收尾的限制说明；不把actual01强化/穿上伪写进本次报告。`resume_source_report_sha256`与actual01原报告/资产/经济原包的链接由root独立核查，工具不自行打开其它报告或新增SQL。新增2项具体分支纯测试后，本文件13项和旧319的7项全部通过，diff检查通过；无独有var，无新增真实验证。
