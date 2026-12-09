@@ -1107,7 +1107,7 @@ def growth_raw_proof(s,events,rows):
 
 
 def growth_health(reference,s,events):
-    owner_hp=reference['player']['hp']
+    owner_hp=reference['player']['hp'];pet_stop=False
     for e in q.current_events(s,events):
         if e['id']<=reference.get('_event_floor',0):continue
         if e['type']=='combat' and e.get('target')=='3:'+str(s['world']['player']['entity_id']) and e.get('damage',0)>0:
@@ -1119,10 +1119,10 @@ def growth_health(reference,s,events):
                 owner_hp=hp
         if e['type']=='owner_pets':
             pet=e['pets'].get('0:0')
-            if pet and (pet['hp']<=pet['max_hp']/2 or pet.get('variant')==1):return 'pet_half_health_or_death_stop'
+            if pet and (pet['hp']<=pet['max_hp']/2 or pet.get('variant')==1):pet_stop=True
     if not q.healthy(s):return 'owner_half_health_or_death_stop'
     pet=s['world']['pets'].get('0:0')
-    if pet and (pet['hp']<=pet['max_hp']/2 or pet.get('variant')==1):return 'pet_half_health_or_death_stop'
+    if pet_stop or pet and (pet['hp']<=pet['max_hp']/2 or pet.get('variant')==1):return 'pet_half_health_or_death_stop'
     return None
 
 
@@ -1339,7 +1339,8 @@ class GrowthRun(Run):
             self.audit(s)
             require(not any(e['type']=='attack_requested' and e.get('actor')!=0 for e in q.current_events(s,self.report['events'])),
                 'Only actual actor0 attack requests allowed')
-            self.health_reason=self.health_reason or growth_health(self.reference,s,self.report['events'])
+            health=growth_health(self.reference,s,self.report['events'])
+            self.health_reason=health if health and health.startswith('owner_') else self.health_reason or health
             self.report['inspection_stage']='complete';return s
 
     def wait_natural_full(self):
@@ -1348,8 +1349,10 @@ class GrowthRun(Run):
         reason='timeout';s=before
         while True:
             s=self.inspect(self.state());pet=s['world']['pets']['0:0'];owner=s['world']['player']
-            if pet['hp']==pet['max_hp'] and pet['stats'][11]==pet['stats'][13]:reason='actual_full_hp_mp';break
             if pet.get('variant')==1 or owner.get('status')==1 or owner['hp']<=0:reason='actual_death_stop';break
+            if not self.resume_only and (owner['hp']<owner['max_hp'] or
+                self.health_reason and self.health_reason.startswith('owner_')):reason='actual_owner_damage_stop';break
+            if pet['hp']==pet['max_hp'] and pet['stats'][11]==pet['stats'][13]:reason='actual_full_hp_mp';break
             if time.monotonic()>=until:break
             self.page.wait_for_timeout(100)
         require(self.budget.counts==counts,'Natural waiting must send zero POST')
@@ -1588,6 +1591,11 @@ class GrowthRun(Run):
         try:
             s=self.inspect(self.state())
             if s['world']['combat']['target']:self.stop()
+            s=self.inspect(self.state());owner=s['world']['player']
+            if (self.args.wait_natural_full_seconds and self.budget.settled and
+                self.health_reason in (None,'pet_half_health_or_death_stop') and
+                owner['hp']==owner['max_hp'] and owner.get('status')!=1):
+                self.wait_natural_full()
             self.recall();self.recover();self.close_normal()
         except q.Partial as e:
             reason=str(e);self.report['stop_reason']=reason;self.cleanup()
@@ -1607,8 +1615,7 @@ def growth_main(argv=None):
     p.add_argument('--before-epoch',type=int);p.add_argument('--gateway-pid',type=int)
     p.add_argument('--max-kills',type=int,choices=(1,2,3),default=1)
     p.add_argument('--wait-natural-full-seconds',type=int,default=0);a=p.parse_args(argv)
-    require(0<=a.wait_natural_full_seconds<=120 and (a.resume_recall_only or a.wait_natural_full_seconds==0),
-        'Natural waiting0..120 seconds is only available in explicit recall-only mode')
+    require(0<=a.wait_natural_full_seconds<=120,'Natural waiting must be within0..120 seconds')
     if a.print_source_digest:print(digest(growth_hashes()));return 0
     require(a.growth_only and all(getattr(a,n.replace('-','_')) is not None for n in (*names,*GROWTH_INPUTS,
         *(n+'-sha256' for n in GROWTH_INPUTS),'before-epoch','gateway-pid')),'Complete explicit T1019 root inputs required')

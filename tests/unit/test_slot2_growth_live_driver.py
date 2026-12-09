@@ -273,6 +273,11 @@ class GrowthTests(unittest.TestCase):
         low=deepcopy(s['world']['pets']);low['0:0']['hp']=1
         events=[dict(type='owner_pets',id=30,epoch=s['epoch'],pets=low),dict(type='owner_pets',id=31,epoch=s['epoch'],pets=s['world']['pets'])]
         self.assertEqual(d.growth_health(ref,s,events),'pet_half_health_or_death_stop')
+        # A prior pet stop must not hide owner damage followed by a level heal.
+        events=[events[0],dict(type='vitals',id=31,epoch=s['epoch'],actor_kind=3,index=10,value=58),
+            dict(type='player_growth',id=32,epoch=s['epoch'],actor_kind=3,hp=70)]
+        s['last_event_id']=32
+        self.assertEqual(d.growth_health(ref,s,events),'owner_first_damage_stop')
 
     def test_target_current_and_moving_target_both_have_native_paths(self):
         _,s,_,_,_=summoned();s['bridge_ms']=1100
@@ -490,7 +495,7 @@ class GrowthTests(unittest.TestCase):
 
     def test_natural_wait_is_bounded_and_does_not_fabricate_full_vitals(self):
         _,state,_,_,_=actual02();run=object.__new__(d.GrowthRun)
-        run.args=argparse.Namespace(wait_natural_full_seconds=120);run.end=1000;run.report={};run.budget=d.RecallOnlyBudget()
+        run.args=argparse.Namespace(wait_natural_full_seconds=120);run.end=1000;run.report={};run.budget=d.RecallOnlyBudget();run.resume_only=True;run.health_reason=None
         run.state=lambda:state;run.inspect=Mock(side_effect=lambda s:s);run.snapshot=Mock();run.page=Mock()
         with patch.object(d.time,'monotonic',side_effect=[0,121,121]):run.wait_natural_full()
         result=run.report['natural_wait'];self.assertEqual(result['reason'],'timeout');self.assertTrue(result['zero_POST'])
@@ -501,6 +506,14 @@ class GrowthTests(unittest.TestCase):
         run.state=lambda:full
         with patch.object(d.time,'monotonic',side_effect=[0,0]):run.wait_natural_full()
         self.assertEqual(run.report['natural_wait']['reason'],'actual_full_hp_mp')
+        # Normal growth cleanup must stop observing if owner damage occurs, even if pet is full.
+        run.resume_only=False;full['world']['player']['hp']-=1
+        with patch.object(d.time,'monotonic',side_effect=[0,0]):run.wait_natural_full()
+        self.assertEqual(run.report['natural_wait']['reason'],'actual_owner_damage_stop')
+        self.assertEqual(run.budget.counts,{})
+        full['world']['player']['hp']=full['world']['player']['max_hp'];run.health_reason='owner_first_damage_stop'
+        with patch.object(d.time,'monotonic',side_effect=[0,0]):run.wait_natural_full()
+        self.assertEqual(run.report['natural_wait']['reason'],'actual_owner_damage_stop')
 
     def test_recall_completion_with_current_vital_difference_never_claims_saved_baseline(self):
         run=object.__new__(d.GrowthRun);run.health_reason='pet_half_health_or_death_stop'
@@ -520,8 +533,9 @@ class GrowthTests(unittest.TestCase):
         with patch.object(d.q.Run,'close_normal',return_value=None):run.close_normal()
         self.assertTrue(run.report['normal_close_verified']);run.save.assert_called_once()
 
-    def test_wait_flag_does_not_extend_normal_growth_mode(self):
-        with self.assertRaises(AssertionError):d.growth_main(['--growth-only','--wait-natural-full-seconds','120','--print-source-digest'])
+    def test_wait_flag_is_bounded_for_both_modes(self):
+        with patch('builtins.print'):
+            self.assertEqual(d.growth_main(['--growth-only','--wait-natural-full-seconds','120','--print-source-digest']),0)
         for value in ('-1','121'):
             with self.assertRaises(AssertionError):d.growth_main(['--growth-only','--resume-recall-only','--wait-natural-full-seconds',value,'--print-source-digest'])
 
