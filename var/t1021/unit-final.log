@@ -1,0 +1,18 @@
+test_90_run_stops_zero_cast_and_closes_normally (__main__.PositiveLiveTests.test_90_run_stops_zero_cast_and_closes_normally) ... ok
+test_alive_never_repeats_revive_even_when_flag_true (__main__.PositiveLiveTests.test_alive_never_repeats_revive_even_when_flag_true) ... ok
+test_baseline_unused278_raw_and_mp_cannot_silently_regress (__main__.PositiveLiveTests.test_baseline_unused278_raw_and_mp_cannot_silently_regress) ... ok
+test_default_all_original_function_class_asts_unchanged (__main__.PositiveLiveTests.test_default_all_original_function_class_asts_unchanged) ... ok
+test_fail_resist_reject_unknown_and_missing_evidence_are_not_success (__main__.PositiveLiveTests.test_fail_resist_reject_unknown_and_missing_evidence_are_not_success) ... ok
+test_full_synthetic_normal_cast_refresh_recall_and_reentry (__main__.PositiveLiveTests.test_full_synthetic_normal_cast_refresh_recall_and_reentry) ... ok
+test_grown_baseline_freezes_owner_and_both208_without_old_constants (__main__.PositiveLiveTests.test_grown_baseline_freezes_owner_and_both208_without_old_constants) ... ok
+test_intent_fixed_self_top_entry_and_current_effects (__main__.PositiveLiveTests.test_intent_fixed_self_top_entry_and_current_effects) ... ok
+test_one_shot_failed_transport_and_unknown_do_not_retry (__main__.PositiveLiveTests.test_one_shot_failed_transport_and_unknown_do_not_retry) ... ok
+test_raw_lifecycle_summon_reject_and_recall (__main__.PositiveLiveTests.test_raw_lifecycle_summon_reject_and_recall) ... ok
+test_revival_one_scroll_requires_actual_new67_and_no_revival_on_old_origin (__main__.PositiveLiveTests.test_revival_one_scroll_requires_actual_new67_and_no_revival_on_old_origin) ... ok
+test_root_reference_sha_and_unique_step_binding (__main__.PositiveLiveTests.test_root_reference_sha_and_unique_step_binding) ... ok
+test_six_orders_and_end_before_mp_do_not_reopen_effect (__main__.PositiveLiveTests.test_six_orders_and_end_before_mp_do_not_reopen_effect) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.241s
+
+OK

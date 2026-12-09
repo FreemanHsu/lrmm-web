@@ -1334,4 +1334,406 @@ def main():
     return 0 if report['status'].startswith('observed_') and report['ended_offline'] and not report.get('cleanup_error') else 1
 
 
-if __name__ == '__main__': raise SystemExit(main())
+
+# T1021 is an explicit independent mode; all earlier entry points stay unchanged.
+sys.path.insert(0, str(ROOT / 'gateway'))
+try:
+    import pet_positive_skill  # cache the existing pure module for offline replay
+finally: sys.path.pop(0)
+
+POSITIVE_PATH = '/api/skill/pet-positive'
+POSITIVE_EXTRA = ('tests/unit/test_pet_positive_live_driver.py', 'docs/tasks/T1021-pet18-live-mode.md')
+
+
+def positive_digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()).hexdigest()
+
+
+def positive_scope(s, *, active=False):
+    require(ready(s) and s.get('connected') is True, 'Complete connected positive18 entry required')
+    w = s['world']; owner = w['player']
+    require(owner['name'] == CHARACTER and owner['type'] == 0 and type(owner['level']) is int
+            and owner['level'] >= 20 and w['map'] == '023' and owner.get('status', 0) == 0
+            and not w['inventory']['equipment'], 'Living grown slot2 owner on023 required; no business action')
+    require(s['pending'] is None and not w['combat']['target'] and not w['pickup_pending'], 'Peaceful idle entry required')
+    keys = {'1:'+str(i) for i in range(6)}
+    if active: keys = keys - {'1:5'} | {'0:0'}
+    require(set(w['pets']) == keys and {m['slot'] for m in s['latest']} == ({0,1} if active else {0}), 'Exact six-pet placement required')
+    stationary(s, 0)
+    for key, pet in w['pets'].items():
+        require(key == str(pet['storage'])+':'+str(pet['slot']) and pet.get('stats_current') is True, 'Current full pet rows required')
+        origin_bytes(pet)
+    for actor in [owner, *w['pets'].values()]:
+        st = actor['stats']
+        require(type(st) is list and len(st) == 14 and all(type(v) is int and 0 <= v <= 65535 for v in st)
+                and 0 <= st[10] <= st[12] and 0 <= st[11] <= st[13]
+                and actor['hp'] == st[10] and actor['max_hp'] == st[12], 'Invalid complete authoritative stats')
+    require(owner['hp'] > 0, 'Living owner required')
+    pet = w['pets']['0:0' if active else '1:5']
+    require((pet['resource'],pet['level']) == (278,35) and type(pet['generation']) is int
+            and pet['generation'] > 0 and type(pet['variant']) is int and pet['variant'] in (0,1), 'Exact owned278/35 required')
+    if active:
+        require(pet['variant'] == 0 and pet.get('status',0) == 0 and pet['hp'] > 0
+                and stationary(s,1)['generation'] == pet['generation'], 'Current living active278 required')
+    return deepcopy(pet)
+
+
+def positive_compare(x, reference, current, label, *, before_key='1:5', after_key='1:5', exact_selected=False, revived=False):
+    # Reuse the original full asset/immutable-origin contract. Growth is frozen
+    # by this new reviewed reference, never historical Lv15/208Lv16 constants.
+    a, b = assets(reference['world'],before_key), assets(current['world'],after_key)
+    if revived:
+        require(x.report.get('revival_raw_proof') and a['selected_pet']['variant'] == 1 and b['selected_pet']['variant'] == 0,
+                'Only independently proved A4 may change selected variant')
+        a['selected_pet']['variant']=0
+    elapsed = (current['bridge_ms']-reference['bridge_ms'])/1000
+    require(0 <= elapsed <= 3600, 'Baseline/observation clock outside reviewed one-hour bound')
+    record = dict(full_differences=differences(full_assets(reference['world']),full_assets(current['world'])),
+                  timers=[], elapsed_seconds=elapsed,
+                  vitals={name:dict(before=reference['world'][group][key]['stats'][10:14],after=current['world'][group][other]['stats'][10:14])
+                          for name,group,key,other in [('selected','pets',before_key,after_key)]})
+    record['vitals']['owner'] = dict(before=reference['world']['player']['stats'][10:14],after=current['world']['player']['stats'][10:14])
+    x.report.setdefault('positive_asset_observations',{})[label] = record; x.save()
+    require(reference['world']['map'] == current['world']['map'] == '023', 'Unexpected map change')
+    for group, items in b['inventory'].items():
+        require(items.keys() == a['inventory'][group].keys(), 'Inventory slots changed')
+        for slot,item in items.items():
+            old = a['inventory'][group][slot]
+            if item['duration'] != old['duration']:
+                require((group,old['item']) in EXISTING_TIMERS and type(item['duration']) is int
+                        and 0 < item['duration'] <= old['duration'] and old['duration']-item['duration'] <= elapsed+5,
+                        'Unreviewed inventory timer difference')
+                record['timers'].append(dict(group=group,slot=slot,before=old['duration'],after=item['duration']))
+                item['duration'] = old['duration']
+    if x.report.get('positive_once:'+POSITIVE_PATH):
+        original=a['player'].get('effects',[])
+        observed=b['player'].get('effects',[])
+        require(all(r['slot'] != 5 for r in original) and all(r['kind'] == 18 for r in observed if r['slot'] == 5),
+                'Unexpected effect5 occupant after18')
+        b['player']['effects']=[r for r in observed if r['slot'] != 5]
+    if exact_selected:
+        require(origin_bytes(reference['world']['pets'][before_key]) == origin_bytes(current['world']['pets'][after_key])
+                and record['vitals']['selected']['before'] == record['vitals']['selected']['after'],
+                'Unused selected278 raw67/vitals changed; new root review required')
+        prior, now = record['vitals']['owner']['before'],record['vitals']['owner']['after']
+        require(all(prior[i] <= now[i] <= prior[i+2] for i in (0,1)), 'Owner baseline vitals regressed')
+    record['protected_differences'] = differences(a,b); x.save()
+    require(not record['protected_differences'], 'Protected grown-owner/208/other asset difference; root review required')
+
+
+def positive_reference(args):
+    import gzip
+    paths = [(ROOT/getattr(args,name)).resolve() for name in ('baseline_report','baseline_proof')]
+    for path, sha in zip(paths,(args.baseline_sha256,args.baseline_proof_sha256)):
+        require(path.is_relative_to(ROOT) and path.is_file() and re.fullmatch('[0-9a-f]{64}',sha)
+                and hashlib.sha256(path.read_bytes()).hexdigest() == sha, 'Pinned root baseline file mismatch')
+    blob=paths[0].read_bytes()
+    report=json.loads(gzip.decompress(blob) if paths[0].suffix == '.gz' else blob)
+    blob=paths[1].read_bytes()
+    proof=json.loads(gzip.decompress(blob) if paths[1].suffix == '.gz' else blob)
+    require(proof.get('status') == 'verified_slot2_pet18_baseline' and proof.get('report_sha256') == args.baseline_sha256
+            and proof.get('full_other_assets_verified') is True and type(proof.get('source_commit')) is str
+            and re.fullmatch('[0-9a-f]{40}',proof['source_commit']) and proof['source_commit'] == report.get('source_commit')
+            and report.get('ended_offline') is True and report.get('normal_close_verified') is True,
+            'Explicit completed root-reviewed baseline required')
+    selected=[z['state'] for z in report['steps'] if z['step'] == proof.get('baseline_step')]
+    require(len(selected) == 1 and positive_digest(selected[0]) == proof.get('baseline_state_sha256'), 'Unique pinned baseline snapshot required')
+    positive_scope(selected[0])
+    return deepcopy(selected[0]),tuple(str(p.relative_to(ROOT)) for p in paths)
+
+
+def positive_intent(s):
+    from pet_positive_skill import profile
+    pet=positive_scope(s,active=True); owner=s['world']['player']
+    require(pet['stats'][11] >= 16 and type(s.get('entry_generation')) is int and s['entry_generation'] > 0
+            and type(owner['entity_id']) is int and 0 <= owner['entity_id'] <= 1023, 'Current MP/owner entry generation required')
+    require(max(abs(a-b) for a,b in zip(stationary(s,0)['cell'],stationary(s,1)['cell'])) <= 8, 'Owner outside8')
+    effects=s['world'].get('skill_effects') or {}
+    require(effects.get('complete') is True and effects.get('epoch') == s['epoch'] and effects.get('kind') == 3
+            and effects.get('entity') == owner['entity_id'] and type(effects.get('effects')) is list
+            and effects['effects'] == [dict(skill=r['kind'],effect=r['slot']) for r in sorted(owner['effects'],key=lambda r:r['slot'])]
+            and all(r['effect'] != 5 for r in effects['effects']), 'Complete current empty owner effect5 required')
+    caster={k:pet[k] for k in ('slot','generation','resource','level')}
+    caps=s.get('pet_positive_capabilities')
+    require(type(caps) is dict and set(caps) == {'casters'} and len(caps['casters']) == 1, 'One exact positive capability required')
+    c=caps['casters'][0]
+    require(set(c) == {'caster','profile','cooldown_until'} and c['caster'] == caster and c['profile'] == profile(caster)
+            and type(c['cooldown_until']) in (int,float) and math.isfinite(c['cooldown_until'])
+            and 0 <= c['cooldown_until'] <= s['bridge_ms'], 'Current positive capability/cooldown mismatch')
+    op=s.get('pet_positive_operation')
+    require(not op or op.get('prior_session') is True or op.get('status') in RESOLVED, 'Unresolved positive intent')
+    require(writes(s).get('zone:send:152',0) == 0, '98 already sent; no second cast')
+    return dict(epoch=s['epoch'],caster=caster,target=dict(kind=3,id=owner['entity_id'],entry_generation=s['entry_generation']),
+                expected=dict(skill=18,level=3,mp_cost=16))
+
+
+def positive_once(x, path, body, selector):
+    require(path in (POSITIVE_PATH,REVIVE_PATH,'/api/pets/summon','/api/pets/recall')
+            and not any(q['path'] == path for q in x.report['requests']), 'Positive18 action already attempted; never retry')
+    flag='positive_once:'+path
+    require(not x.report.get(flag), 'Ambiguous positive18 action; never retry')
+    x.report[flag]=True; x.save()
+    return x.write(path,body,lambda:x.page.locator(selector).click(timeout=1000),fresh=True)
+
+
+def positive_proof(before, body, rid, rows):
+    from pet_positive_skill import PetPositiveCast
+    from pet_control import parse_pet_control
+    from skill_cast import skill_alarm
+    from skill_effects import skill_effects
+    pet=before['world']['pets']['0:0']
+    tracker=PetPositiveCast(rid,body['caster'],body['target'],pet['stats'][11],pet['stats'][13],0)
+    evidence=dict(mp=[],alarms=[],effects=[],combat_before_closure=[])
+    for seq,row in enumerate(safe_rows(rows),1):
+        if row['epoch'] != body['epoch']: continue
+        b=bytes.fromhex(row['data'])
+        if tracker.public()['status'] == 'pending' and (b[0] == 0x66
+                or b[0] == 0x53 and len(b) > 1 and b[1] == body['caster']['slot']
+                or b[0] in (0x8e,0x8f) and parse_pet_control(b)['active_slot'] == body['caster']['slot']):
+            tracker.finish()
+        if b[0] in (0x7b,0x7c) and tracker.public()['status'] == 'pending':
+            evidence['combat_before_closure'].append(row); tracker.finish()
+        if b[0] in (0xbc,0xbd) and len(b) > 1 and b[1] < 3:
+            event=parse_pet_control(b)
+            values=dict(enumerate(event['stats'])) if event['kind'] == 'active_stats' else {event['index']:event['value']}
+            tracker.observe_stats(event['active_slot'],values,seq); evidence['mp'].append(row)
+        elif b[0] == 0x99:
+            tracker.observe_alarm(skill_alarm(b),seq); evidence['alarms'].append(row)
+        elif b[0] == 0x45:
+            tracker.observe_effect(skill_effects(b),seq); evidence['effects'].append(row)
+    tracker.finish()
+    return dict(replayed=tracker.public(),evidence=evidence)
+
+
+def positive_verify(op, body, rid, proof):
+    require(op.get('epoch') == body['epoch'] and op.get('request_id') == rid and op.get('status') in TERMINAL,
+            'Unrelated positive receipt')
+    replay=proof['replayed']
+    require(all(op.get(k) == v for k,v in replay.items()), 'Independent RX three-proof replay differs from receipt')
+    require(type(op.get('write_started_ms')) in (int,float) and op['write_started_ms'] >= op['started_ms']
+            and op.get('cooldown_until') == op['write_started_ms']+5000, 'Actual98 write/CD metadata required')
+    return op['status']
+
+
+def positive_lifecycle(before, after, body, rid, life, rows, *, summon):
+    from copy import copy
+    require(after['epoch'] == before['epoch'] == body['epoch'], 'Lifecycle epoch changed')
+    tracker=PetSummon(rid,5,0,life) if summon else PetRecall(rid,0,life)
+    frames=preparation_frames(rows,body['epoch'],before['world']['player']['entity_id'])
+    result=None
+    for row in frames:
+        prior=copy(life); seq=life.snapshot()['last_sequence']+1; packet=bytes.fromhex(row['data'])
+        life.apply(packet,body['epoch'],seq); result=tracker.observe(packet,prior,life,body['epoch'],seq)
+    op=after['world'].get('pet_operation')
+    require(result in ('confirmed','rejected') and op == dict(tracker.public(),status=result)
+            and _rows(life.snapshot()['records']) == after['world']['pets']
+            and life.snapshot()['revision'] == after['world']['pet_roster_revision'], 'Actual lifecycle and receipt/full rows differ')
+    control=[bytes.fromhex(r['data'])[0] for r in frames if bytes.fromhex(r['data'])[0] not in (0xbc,0xbd)]
+    require(control == ([0x90] if result == 'rejected' else [0x8f] if summon else [0x53,0x8e,0x67]), 'Single exact lifecycle sequence required')
+    require(result != 'rejected' or summon and after['world']['pets'] == before['world']['pets'], 'Rejected summon changed pets')
+    send_delta(before,after,0x8d if summon else 0x8c)
+    for opcode in set(control):
+        key='zone:receive:'+str(opcode)
+        require(after['packet_counts'].get(key,0)-before['packet_counts'].get(key,0) == control.count(opcode),
+                'Lifecycle RX count differs from actual rows')
+    return dict(receipt=deepcopy(op),raw=frames)
+
+
+def positive_resync(x, s, label):
+    require(not x.report.get('resync:'+label), 'Recovery already attempted')
+    x.report['resync:'+label]=True; x.save()
+    x.write('/api/resync',dict(epoch=s['epoch']),lambda:x.page.evaluate('e=>worldPreview.live.post("/api/resync",{epoch:e})',s['epoch']))
+    fresh=x.wait(lambda q:ready(q) and q['epoch'] > s['epoch'],timeout=60)
+    require(writes(fresh) == {'zone:send:100':1,'zone:send:105':1}, 'Recovery replayed a business command')
+    return x.snapshot(label,fresh)
+
+
+def positive_revive(x, s, raw, *, allowed):
+    pet=positive_scope(s)
+    if pet['variant'] == 0:
+        require(pet['hp'] > 0, 'Alive278 has invalid HP')
+        x.report['revival_skipped_already_alive']=True; x.save(); return s
+    require(allowed, 'Dead278 requires explicit --revive-first; zero business writes')
+    item=s['world']['inventory']['pocket'].get('2')
+    fields={'slot','item','count','option','option_level','duration','synergy','synergy_level'}
+    require(type(item) is dict and set(item) == fields and all(type(item[k]) is int for k in fields)
+            and item['slot'] == 2 and item['item'] == 8115 and 1 <= item['count'] <= 999
+            and all(item[k] == 0 for k in fields-{'slot','item','count'}), 'Fresh ordinary8115 source required')
+    x.panel('pets')
+    x.page.locator('#pet-revive-scroll-item').select_option('2')
+    x.page.locator('#pet-revive-scroll-source').select_option('5')
+    before=x.snapshot('before_revival'); pet=positive_scope(before)
+    positive_compare(x,s,before,'revival_write_gate',exact_selected=True)
+    item=before['world']['inventory']['pocket']['2']
+    body=dict(epoch=before['epoch'],item_slot=2,pocket_slot=5,expected_item=deepcopy(item),expected_source=pet,expected_gold=before['world']['player']['gold'])
+    offset=raw.stat().st_size
+    positive_once(x,REVIVE_PATH,body,'#pet-revive-scroll-confirm'); rid=x.report['requests'][-1]['body']['request_id']
+    after=x.wait(lambda q:(q.get('pet_revive_scroll_operation') or {}).get('request_id') == rid and (q.get('pet_revive_scroll_operation') or {}).get('status') != 'pending')
+    projected=revived_projection(pet); require(after['epoch'] == before['epoch'] and after['world']['pets']['1:5'] == projected, 'Exact A4 projection required')
+    expected_op=dict(kind='pet_revive_scroll',request_id=rid,epoch=before['epoch'],item_slot=2,pocket_slot=5,
+                     source_generation=pet['generation'],item_count_before=item['count'],gold_before=body['expected_gold'],status='confirmed')
+    require(after.get('pet_revive_scroll_operation') == expected_op, 'Exact revive receipt required'); send_delta(before,after,0xc3)
+    from gameplay import inventory_delta
+    evidence=[r for r in read_rows(raw,offset) if r['epoch'] == before['epoch'] and bytes.fromhex(r['data'])[0] in (0xa4,0x85)]
+    consumed=consumed_scroll(body)
+    require(len(evidence) == 2 and bytes.fromhex(evidence[0]['data']) == b'\xa4\x05'
+            and inventory_delta(bytes.fromhex(evidence[1]['data'])) == (2,consumed), 'One actual ordered A4/85 consumption required')
+    expected=deepcopy(before); expected['world']['pets']['1:5']=projected
+    if consumed is None: expected['world']['inventory']['pocket'].pop('2')
+    else: expected['world']['inventory']['pocket']['2']=consumed
+    a,b=full_assets(expected['world']),full_assets(after['world'])
+    for z in (a,b): z['player'].pop('hp',None); z['player']['stats'][10:12]=[None,None]
+    require(a == b, 'Revival changed other full assets')
+    require(all(origin_bytes(p) == origin_bytes(after['world']['pets'][key]) for key,p in before['world']['pets'].items() if key != '1:5'),
+            'Revival changed other raw67 origins')
+    for opcode in (0xa4,0x85):
+        key='zone:receive:'+str(opcode)
+        require(after['packet_counts'].get(key,0)-before['packet_counts'].get(key,0) == 1, 'Revival RX count differs')
+    x.report['revival_raw_proof']=dict(receipt=expected_op,raw=evidence); x.snapshot('revival_result',after)
+    resync_offset=raw.stat().st_size
+    fresh=positive_resync(x,after,'revival_recovered'); revived=positive_scope(fresh)
+    require(revived['variant'] == 0 and revived.get('provenance') == 'packet' and revived.get('projection_revision') == 0,
+            'Actual new67/state0 required, old A4 origin cannot substitute')
+    # Compare against the original immutable raw identity and observed A4 state.
+    expected=deepcopy(before); expected['world']['inventory']=deepcopy(after['world']['inventory'])
+    positive_compare(x,expected,fresh,'revival_recovered_assets',revived=True)
+    fresh67=[r for r in read_rows(raw,resync_offset) if r['epoch'] == fresh['epoch'] and bytes.fromhex(r['data']) == b'\x67'+origin_bytes(revived)]
+    require(len(fresh67) == 1, 'Actual unique new67/state0 required in recovery capture')
+    x.report['revival_new67']=fresh67[0]; x.save()
+    return fresh
+
+
+def positive_run(x, raw, reference, *, revive=False):
+    require(raw.exists(), 'Existing RX-only capture required'); capture=raw.stat().st_size
+    x.page.goto(ORIGIN+'/',wait_until='domcontentloaded')
+    x.page.wait_for_function('!!window.petPositiveUI && !!window.petUI && !!window.worldPreview?.live')
+    x.select_owned_character(2,CHARACTER); s=x.wait(ready); x.snapshot('fresh_entry',s)
+    require(writes(s) == {'zone:send:100':1,'zone:send:105':1}, 'Fresh entry replayed a command')
+    positive_scope(s); positive_compare(x,reference,s,'root_baseline',exact_selected=True)
+    s=positive_revive(x,s,raw,allowed=revive); baseline=deepcopy(s)
+    pet=positive_scope(s); require(pet['variant'] == 0 and pet['hp'] > 0 and pet['stats'][11] >= 16, 'Alive278 with16MP required before summon')
+    x.panel('pets'); x.page.locator('#pet-summon-source').select_option('5'); x.page.locator('#pet-summon-target').select_option('0')
+    before=x.snapshot('before_summon'); pet=positive_scope(before); positive_compare(x,baseline,before,'before_summon',exact_selected=True)
+    body=dict(epoch=before['epoch'],pocket_slot=5,active_slot=0,expected_source=pet,expected_target=None)
+    life=preparation_lifecycle(before,read_rows(raw,capture)); offset=raw.stat().st_size
+    positive_once(x,'/api/pets/summon',body,'#pet-summon-confirm'); rid=x.report['requests'][-1]['body']['request_id']
+    s=x.wait(lambda q:pet_terminal(q,rid),timeout=15); x.snapshot('summon_result',s)
+    proof=positive_lifecycle(before,s,body,rid,life,read_rows(raw,offset),summon=True)
+    x.report['summon_proof']=proof; x.save()
+    if proof['receipt']['status'] == 'rejected':
+        positive_scope(s); positive_compare(x,baseline,s,'summon_rejected')
+        x.report['actual_outcome']='not_attempted_summon_level_rejected'
+        x.snapshot('final_assets',s); x.close(); return
+    positive_scope(s,active=True); positive_compare(x,baseline,s,'summoned',after_key='0:0')
+    x.panel('skills'); count=len(x.report['requests']); counts=writes(s)
+    x.page.locator('#pet-positive-caster').select_option('0'); x.page.locator('#pet-positive-select').click()
+    x.shot('positive_preview'); x.page.locator('#pet-positive-cancel').click()
+    require(count == len(x.report['requests']) and counts == writes(x.state()), 'Preview/cancel sent POST')
+    x.report['cancel_zero_POST']=True
+    before=x.snapshot('before_cast'); body=positive_intent(before)
+    positive_compare(x,baseline,before,'before_cast',after_key='0:0')
+    x.page.locator('#pet-positive-select').click(); offset=raw.stat().st_size
+    x.report['actual_outcome']='unconfirmed'; x.save()
+    positive_once(x,POSITIVE_PATH,body,'#pet-positive-confirm'); rid=x.report['requests'][-1]['body']['request_id']
+    s=x.wait(lambda q:(q.get('pet_positive_operation') or {}).get('request_id') == rid and (q.get('pet_positive_operation') or {}).get('status') in TERMINAL)
+    x.snapshot('cast_result',s); proof=positive_proof(before,body,rid,read_rows(raw,offset))
+    x.report.update(cast_receipt=deepcopy(s['pet_positive_operation']),raw_proofs=proof)
+    outcome=positive_verify(s['pet_positive_operation'],body,rid,proof); x.report['actual_outcome']=outcome
+    if s['epoch'] == before['epoch']: x.report['cast_send_delta']=send_delta(before,s,0x98)
+    else: require(outcome == 'unconfirmed', 'Resolved cast lost entry counts')
+    x.save()
+    # Browser refresh is a read-only restoration check; it cannot re-POST18.
+    count=len(x.report['requests']); counts=writes(s); oldepoch=s['epoch']
+    x.page.reload(wait_until='domcontentloaded'); s=x.wait(ready)
+    require(count == len(x.report['requests']) and s['epoch'] == oldepoch and writes(s) == counts, 'Hard refresh replayed a command')
+    require(s.get('pet_positive_operation') == x.report['cast_receipt'], 'Hard refresh changed the frozen positive receipt')
+    x.snapshot('hard_refreshed',s); x.report['hard_refresh_zero_POST']=True
+    positive_scope(s,active=True); positive_compare(x,baseline,s,'hard_refreshed',after_key='0:0')
+    if outcome == 'unconfirmed':
+        s=positive_resync(x,s,'unconfirmed_recovered')
+        positive_scope(s,active=True); positive_compare(x,baseline,s,'unconfirmed_recovered',after_key='0:0')
+        x.snapshot('final_assets',s); x.close(); return
+    x.panel('pets'); x.page.locator('#pet-recall-source').select_option('0')
+    before=x.snapshot('before_recall'); pet=positive_scope(before,active=True)
+    require(next((i for i in range(20) if '1:'+str(i) not in before['world']['pets']),None) == 5, 'First recall pocket must be5')
+    body=dict(epoch=before['epoch'],active_slot=0,expected_source=pet)
+    life=preparation_lifecycle(before,read_rows(raw,capture)); offset=raw.stat().st_size
+    positive_once(x,'/api/pets/recall',body,'#pet-recall-confirm'); rid=x.report['requests'][-1]['body']['request_id']
+    s=x.wait(lambda q:pet_terminal(q,rid),timeout=15); x.snapshot('recall_result',s)
+    x.report['recall_proof']=positive_lifecycle(before,s,body,rid,life,read_rows(raw,offset),summon=False)
+    positive_scope(s); positive_compare(x,baseline,s,'recalled')
+    s=positive_resync(x,s,'recovered'); positive_scope(s); positive_compare(x,baseline,s,'recovered')
+    x.snapshot('final_assets',s); x.close()
+
+
+class PositiveOwnedSession(OwnedSession):
+    """Existing guard with a finite business window and explicit action budget."""
+    def __init__(self,*args,**kwargs):
+        import time
+        self.deadline=time.monotonic()+480  # retain120 seconds for normal close
+        super().__init__(*args,**kwargs)
+
+    def guard(self,route):
+        import time
+        if route.request.method == 'POST' and not route.request.url.endswith('/api/logout'):
+            if time.monotonic() >= self.deadline or len(self.report['requests']) >= 9:
+                self.armed=None; self.report['errors'].append(dict(type='PositiveBudgetExhausted')); self.save(); route.abort(); return
+        return super().guard(route)
+
+    def wait(self,predicate,timeout=40):
+        import time
+        remaining=self.deadline-time.monotonic()
+        # close has its own inherited bounded40-second observation.
+        if self.report['requests'] and self.report['requests'][-1]['path'] == '/api/logout': remaining=40
+        require(remaining > 0, 'Finite positive18 observation window exhausted')
+        return super().wait(predicate,timeout=min(timeout,remaining))
+
+
+def positive_arguments(argv=None):
+    parser=argparse.ArgumentParser(description='Explicit root-only one-shot pet18 owner observation')
+    parser.add_argument('--positive18',action='store_true',required=True)
+    parser.add_argument('--execute',action='store_true'); parser.add_argument('--gateway-pid',type=int,required=True)
+    parser.add_argument('--revive-first',action='store_true'); parser.add_argument('--output',required=True)
+    for flag in ('baseline-report','baseline-sha256','baseline-proof','baseline-proof-sha256'):
+        parser.add_argument('--'+flag,required=True)
+    return parser.parse_args(argv)
+
+
+def positive_main():
+    a=positive_arguments(); require(a.execute and a.gateway_pid > 0, 'Explicit root-owned execution required')
+    reference,sources=positive_reference(a)
+    out=(ROOT/a.output).resolve()
+    require(out.parent == ROOT/'var' and re.fullmatch(r't1021-pet18-actual[0-9]{2}',out.name), 'Fresh positive18 output directory required')
+    out.mkdir(exist_ok=False)
+    report=dict(status='running',actual_game_server=True,synthetic_events=False,actual_outcome='not_attempted',
+        ended_offline=False,gateway_pid_attested=a.gateway_pid,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        baseline_report=a.baseline_report,baseline_sha256=a.baseline_sha256,baseline_proof=a.baseline_proof,
+        baseline_proof_sha256=a.baseline_proof_sha256,limits=dict(max_seconds=600,business_seconds=480,
+        revive=1,summon=1,cast18=1,recall=1,resync=2,move=0,combat=0),save_claim=False)
+    raw=ROOT/'var/transition-packets.ndjson'; offset=raw.stat().st_size if raw.exists() else 0
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless=True)
+        x=PositiveOwnedSession(browser.new_page(viewport={'width':1440,'height':1100}),out,report,extra_sources=EXTRA+POSITIVE_EXTRA+sources)
+        try:
+            positive_run(x,raw,reference,revive=a.revive_first)
+            require(not report['errors'] and source_hashes(x.extra_sources) == x.source, 'Browser error/source drift')
+            report.update(status='observed_'+report['actual_outcome']+'_requires_root_review',source_hashes_stable=True)
+        except Exception as error:
+            report.update(status='failed',failure=safe_failure(error))
+            try: x.snapshot('failed_current')
+            except Exception: pass
+        finally:
+            try:
+                if x.owned and report['requests'] and report['requests'][-1]['path'] == '/api/logout': report['cleanup_error']='SentLogoutUnverifiedNoRetry'
+                else: x.close()
+            except Exception as error: report['cleanup_error']=type(error).__name__
+            if raw.exists():
+                data=''.join(json.dumps(r,ensure_ascii=False)+'\n' for r in read_rows(raw,offset)).encode()
+                (out/'packets.ndjson').write_bytes(data); report['raw_sha256']=hashlib.sha256(data).hexdigest()
+            x.save(); browser.close()
+    print(json.dumps({k:report.get(k) for k in ('status','actual_outcome','failure','ended_offline','cleanup_error')},ensure_ascii=False))
+    return 0 if report['status'].startswith('observed_') and report['ended_offline'] and not report.get('cleanup_error') else 1
+
+
+if __name__ == '__main__': raise SystemExit(positive_main() if '--positive18' in sys.argv[1:] else main())

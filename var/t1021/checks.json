@@ -1,0 +1,59 @@
+{
+  "base": "67b58db3",
+  "actual_live_actions": false,
+  "synthetic_only": true,
+  "original_definitions_unchanged": 59,
+  "checks": [
+    {
+      "command": "python3 -B tests/unit/test_pet_positive_live_driver.py -v",
+      "exit_code": 0,
+      "tests": 13,
+      "log": "unit-final.log"
+    },
+    {
+      "command": "python3 -B -m unittest discover -s tests/unit -p 'test_pet*live_driver.py' -v",
+      "exit_code": 0,
+      "tests": 211,
+      "includes_new_13": true,
+      "log": "related-drivers.log"
+    },
+    {
+      "command": "python3 -B tests/browser/test_pet_target_live.py --positive18 --help",
+      "exit_code": 0,
+      "log": "cli-help.log"
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "retained_initial_failures": [
+    "unit-initial.log: owner BD3 incorrectly parsed as pet; temporary root symlink mismatch",
+    "initial diff --check: extra EOF newline, corrected"
+  ],
+  "sha256": {
+    "tests/browser/test_pet_target_live.py": "1c94e371a82a4c4c1f132597507f8db479a04b1a3001dd6f7f8c9b3b7672dbf9",
+    "tests/unit/test_pet_positive_live_driver.py": "e064b1608a12f0793cd0e76b88686649b3e06129f98a06418a3c29eb2827e7cc",
+    "docs/tasks/T1021-pet18-live-mode.md": "5197247392f173a7f621d6603ecf3920e1942d3ff18a985de086a15295b0ce66",
+    "tests/browser/live_owned_session.py": "3cc129ce0fcbb5c39c17ed45f5b5dad55272168bca3fb0e6fe74f961845b22fd",
+    "gateway/pet_positive_skill.py": "9e55171ba67d525bea54503cf8e418be14b4ae774a26c7c06ac72af7e92c7b27",
+    "gateway/pet_positive_session.py": "103ba4e94ec4bc0be37aa46d7dc2436289de95a34519ef139cc176a84e594a47",
+    "gateway/pet_lifecycle.py": "044fcef98dc5d2a5c13a4fd7b0f11ddc1a0857798f613a0595ee89d41ec563a9",
+    "gateway/pet_summon.py": "1f73bfcc9a55b7a3fe6edfec16fd9997cdb9f6f505e98b5b757ac960f863a82e",
+    "gateway/pet_recall.py": "70572c37e43ddb53492009d399e4b1f4c5b410bba364a6863ae391897f5a82f9",
+    "web/pet-positive-ui.js": "6f8ad3c2b37f386f5cea57da407bdd6c5f97e9d2198b0b157813453ea40f3df1",
+    "docs/tasks/T1015-pet-positive-integration.md": "8992386ed19d4e1e03331961fb06f04c7f77790cc451a903c1b0c560981117cd",
+    "docs/tasks/T1016-pet-positive-primitives.md": "2f1ba9bca27016cfeb3171718150cf40d367b9c8ada1179dc0bf27da6a262cad",
+    "docs/tasks/T1017-pet18-growth-prerequisite.md": "a6960358649ac951e800e4fb38549870685ddb18c02270c08f3e0fc4e36d1be8",
+    "docs/tasks/T1018-pet-positive-session.md": "8ee26a3c2ffbd46cb755f51f04636f10f8c54a8aa9903955564e6f95003c9b6c",
+    "docs/tasks/T1020-pet-positive-ui.md": "d8260bd119003260835d4c557b0d54a48f307ce7a89684554bb044d42d4df9b4",
+    "docs/tasks/T923-positive-pet-skill-contract.md": "d072ee740e1f9280097c9c94fed1227d31601c3bdd487f842f299fe9fc212aec",
+    "docs/evidence/t1015-slot2-observe01/report.json.gz": "bf1ab5eb377db0c30ccdce2cee2f05fa92b78ca011267a85ec760b31885fc76f",
+    "var/t1021/cli-help.log": "4f915881fee434d6663260954b0526e8cfb8a33e822e1eb6809a2f61d19b44a7",
+    "var/t1021/related-drivers.log": "7cd25709b84c5d944a078327a140dfa4c048413acdeacf5b4131a7e30f09d680",
+    "var/t1021/unit-final.log": "ccc590dde035e6082aa30fb0e9b4ccab1bd4a35fcbae4b706127d39094c848b5",
+    "var/t1021/unit-initial.log": "9f8dfc9ffd2f599304179bf9393af40751577890b83e984c6dd621856d30b81d",
+    "var/t1021/unit-second.log": "1b9c0a2cdd2af70979431d9eb467eb575faeb8ae02d160db0848c90c4dd7f685",
+    "var/t1021/unit-third.log": "4a7efe129f4b854f68e65e0b837a4db49c1e86ee60046aa05683c428e24336d5"
+  }
+}
