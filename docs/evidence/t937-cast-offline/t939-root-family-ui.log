@@ -1,0 +1,41 @@
+ok - fireball level 1: source-bound profile, MP boundary, cancel, exact body and authoritative result
+ok - fireball level 2: source-bound profile, MP boundary, cancel, exact body and authoritative result
+ok - fireball level 3: source-bound profile, MP boundary, cancel, exact body and authoritative result
+ok - fireball level 4: source-bound profile, MP boundary, cancel, exact body and authoritative result
+ok - fireball level 5: source-bound profile, MP boundary, cancel, exact body and authoritative result
+ok - fireball: malformed profiles, learned levels and valid-but-different levels fail closed
+ok - fireball: getProfile copies current binding without shared-gate recursion
+ok - fireball: a changed learned level/configuration invalidates a frozen preview
+ok - fireball: in-flight receipts freeze level and cost across all level changes
+ok - fireball: old-level recovery/history stays frozen and stale stream or HTTP cannot complete
+ok - fireball: low-level shared lock, explicit refusals and unknown results retain authority
+ok - fireball: receipts reject unknown levels and mismatched cost without accepting synthetic results
+ok - monster_stun level 1: source-bound profile, MP boundary, cancel, exact body and authoritative result
+ok - monster_stun level 2: source-bound profile, MP boundary, cancel, exact body and authoritative result
+ok - monster_stun level 3: source-bound profile, MP boundary, cancel, exact body and authoritative result
+ok - monster_stun level 4: source-bound profile, MP boundary, cancel, exact body and authoritative result
+ok - monster_stun level 5: source-bound profile, MP boundary, cancel, exact body and authoritative result
+ok - monster_stun level 6: source-bound profile, MP boundary, cancel, exact body and authoritative result
+ok - monster_stun: malformed profiles, learned levels and valid-but-different levels fail closed
+ok - monster_stun: getProfile copies current binding without shared-gate recursion
+ok - monster_stun: a changed learned level/configuration invalidates a frozen preview
+ok - monster_stun: in-flight receipts freeze level and cost across all level changes
+ok - monster_stun: old-level recovery/history stays frozen and stale stream or HTTP cannot complete
+ok - monster_stun: low-level shared lock, explicit refusals and unknown results retain authority
+ok - monster_stun: receipts reject unknown levels and mismatched cost without accepting synthetic results
+ok - owner_weaken level 1: source-bound profile, MP boundary, cancel, exact body and authoritative result
+ok - owner_weaken level 2: source-bound profile, MP boundary, cancel, exact body and authoritative result
+ok - owner_weaken level 3: source-bound profile, MP boundary, cancel, exact body and authoritative result
+ok - owner_weaken level 4: source-bound profile, MP boundary, cancel, exact body and authoritative result
+ok - owner_weaken level 5: source-bound profile, MP boundary, cancel, exact body and authoritative result
+ok - owner_weaken: malformed profiles, learned levels and valid-but-different levels fail closed
+ok - owner_weaken: getProfile copies current binding without shared-gate recursion
+ok - owner_weaken: a changed learned level/configuration invalidates a frozen preview
+ok - owner_weaken: in-flight receipts freeze level and cost across all level changes
+ok - owner_weaken: old-level recovery/history stays frozen and stale stream or HTTP cannot complete
+ok - owner_weaken: low-level shared lock, explicit refusals and unknown results retain authority
+ok - owner_weaken: receipts reject unknown levels and mismatched cost without accepting synthetic results
+ok - fireball: current skill-state capability updates level without refresh; stale metadata cannot restore it
+ok - monster_stun: current skill-state capability updates level without refresh; stale metadata cannot restore it
+ok - owner_weaken: current skill-state capability updates level without refresh; stale metadata cannot restore it
+40 target skill family UI tests passed

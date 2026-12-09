@@ -1,0 +1,43 @@
+{
+  "status": "implemented_owner9_cast_pending_live",
+  "source_commit": "4b3f3f84ab1fc1750295c1d95b6b715cebc5481f",
+  "worktree_sha256": {
+    "gateway/standalone.py": "482d04d1048db1bd52853458c2dae35350e1f35382be796bf20db3eb3f0fb698",
+    "gateway/monster_stun_session.py": "27b7261f553eb0b1086df8584ce3e6a3191a9f6cf18b1659418db5ecf55a2b77",
+    "gateway/monster_skill_observations.py": "3920cb96e2733820a37cea8bb5d43e86290c967e53d6bf2274b73e50eb695635",
+    "gateway/client.py": "8ef47be58cff903a8370b0a48876669a328ce5695dbc5675aa13efbcd3d7bc25",
+    "gateway/skill_cast.py": "ad12656e2741fb0b074a667e85c67ab074bc19fc51f79a7e2fef79d987a973f9",
+    "gateway/owner_weaken_verified.py": "4967ca1c11dc3c1976856e95ff90b77366465cd8edd54bb47c1cd378926a3fd1",
+    "web/monster-stun-ui.js": "65c8cb59ed7c3168a92ec5b259f0a313e2d78f04794732b2691bc9375a57ec53",
+    "web/world-player.js": "e57d616eebd3becb89978649de8525c9efac6a002db9598fe4274927d9e0d505",
+    "web/index.html": "50b854ccca716010cd59a9dc4d9dd7d852d56c322ee0bdbbd011a3a00277e223",
+    "web/quickbar-integration.js": "71f48cd65765901fcdd67e707b9393132cac9f6818268f0291be72987d25e00c",
+    "tests/unit/test_owner_weaken_host.py": "f3a7cb4764d456ee9eab5b67f06358657af197c7960039fee63bdc0a1667acfa",
+    "scripts/test.sh": "e0b76f53983ed66ab163fe66e84992d97646ce79101d67fce53a7b0bc9d6b9be"
+  },
+  "checks": [
+    "199 production packet/Connection/host route and related4/9 unit checks passed",
+    "89 pure UI and existing4 integration groups passed",
+    "106 normal Chrome checks covering all16 configured4/8/9 levels, normalF1/confirmation/cancel,4/9 mutual exclusion, live-shaped upgrade,late HTTP, mobile viewport",
+    "Browser sources stable and current bytes equal archived source hash"
+  ],
+  "limits": [
+    "Synthetic levels/authority/receipts in browser; no live learning,allocation,9cast,asset debit or saving",
+    "No original9 animation/effect/audio or Windows parity accepted; success99/MP is not proof of effect duration or exact damage",
+    "Partial monster observations only; no local HP/attack changes or timer-based effect end",
+    "Browser inherited banner says11 levels; actual report/configured_levels has16 including9, no product behavior affected"
+  ],
+  "artifact_sha256": {
+    "t937-cast-integrated-unit.log": "bb101308602eb5eaa4b1a1b85ca8b611369c9c969285ea141d6a301dabf9ff18",
+    "t939-root-weaken-ui.log": "16211dd76b6de5394d21d82576cd97c1ffe609e3c7010c2f0cb6c40ee4b47104",
+    "t938-root-unit.log": "ca10edbe793faa326f6d34d21011dd442b9406d73fa3ff18407450da30f6eeb3",
+    "t939-root-family-ui.log": "7f854ffbcc30a1c29c9a5e00c359d1b5dcbe8545179af2dbd7f43776794274e1",
+    "t939-root-original-ui.log": "37e19d1f06ec21b2485859deafe30c995a95abb79d07b719cc1aeaab66b093b5",
+    "t939-root-integration-ui.log": "1a29298d09b3d3f8f53e7b6187f8d5c647695a4522875b2f2dcadff06d6dde83",
+    "browser-01/fireball-level1-synthetic.png": "be3be484a3bdb08880d15417f2996c016e9ea5e5631e4273d6daab7c777d5580",
+    "browser-01/report.json": "6a541d5a983b0fc78ccf9a7c2d968db808943b30113bb851bcb0047cdff8c6c5",
+    "browser-01/family-mobile-synthetic.png": "5269996fcb6ebe83fd9337064ea825a07577ef74c4169604e4b6bb369d67d3b2",
+    "browser-01/owner-weaken-level1-synthetic.png": "420caf0c3a362dcf999d32f2ce5256449bea5a0f4f9c416d1ba6a4710f9a4d0a",
+    "browser-01/monster-stun-level1-synthetic.png": "b37c941512d91e3fc2fcf751ffe4ad72dd5e3afc989fc8a8a5fd74db49d5fa14"
+  }
+}
