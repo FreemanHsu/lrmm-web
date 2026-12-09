@@ -1,0 +1,71 @@
+{
+  "milestone": "T931 original543 normal-page rendering accepted, T933 finite23PK contract independently reproduced; no claim of Windows/live23 acceptance",
+  "rows": [
+    {
+      "task": "t931",
+      "worktree": "/Users/jun/.codex/worktrees/t931/lrmm-web",
+      "branch": "codex/t931-pet543-mixed-rendering",
+      "base": "fa2e1a9d3bb8d6f9e6300c7ba40b293fb120ad3b",
+      "head": "620037e3f5385c3ab76b4888f567241498082ec0",
+      "stopped": true,
+      "ignored_files": [
+        "var/t931/artifact-sha256.json",
+        "var/t931/assets/manifest.json",
+        "var/t931/assets/pet543-assets.js",
+        "var/t931/aux-native.txt",
+        "var/t931/build.log",
+        "var/t931/compact-assets/manifest.json",
+        "var/t931/compact-assets/pet543-assets.js",
+        "var/t931/compact-build.log",
+        "var/t931/compact-js-tests.log",
+        "var/t931/compact-python-tests.log",
+        "var/t931/compact-size.json",
+        "var/t931/js-tests.log",
+        "var/t931/order-native.txt",
+        "var/t931/python-tests-initial-reference-error.log",
+        "var/t931/python-tests.log"
+      ],
+      "patches": [
+        {
+          "original": "620037e3f5385c3ab76b4888f567241498082ec0",
+          "integrated": "5fa1be3e254ad3c88f9069f463296c180a6890de",
+          "exact_patch_sha256": "d3b289661cf513bacedb8545486af259c1cde5a1446140828779a5d05303b4f1"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t933",
+      "worktree": "/Users/jun/.codex/worktrees/t933/lrmm-web",
+      "branch": "codex/t933-owner-poison-contract",
+      "base": "f90394d7cac6b86a2c58086a30527163478e1d78",
+      "head": "c94e62934c6082d93f4b0d7eab73151979f07ca2",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "c94e62934c6082d93f4b0d7eab73151979f07ca2",
+          "integrated": "54df2b4d2adb7ea0d3b3be736736ac8e88c64ea6",
+          "exact_patch_sha256": "f17a6fe5912a94846b21a57eef5ca59c69d9aef29c86cde8e29d55423526a9e3"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "plan_sha256": "22ca49cd28051b36824c618fd6da5f43eed266f0d71787cabc4de90a0afd8f22",
+  "tool_sha256": "064306421f90a7f4c033a68cd6a84f01c0aa7f913ba19d1b3180f819e6eec61f",
+  "bundle": "var/milestone-archives/t934/accepted-task-branches.bundle",
+  "bundle_sha256": "c36a6666aab73b496617e0ac3325c949c7d4c0f35c53f677acd34dcc60deeeca",
+  "bundle_verified": true,
+  "complete": true,
+  "attachments_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client",
+    "codex/t935-owner-weaken-learning",
+    "codex/t936-owner-weaken-intent"
+  ],
+  "retained_reasons": "main/integration and active next playable learning/intent tasks"
+}

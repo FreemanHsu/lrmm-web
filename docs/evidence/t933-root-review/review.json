@@ -1,0 +1,12 @@
+{
+  "status": "accepted_finite_source_contract_only",
+  "original_commit": "c94e62934c6082d93f4b0d7eab73151979f07ca2",
+  "integrated_commit": "54df2b4d2adb7ea0d3b3be736736ac8e88c64ea6",
+  "unit_tests": 7,
+  "root_original_reproduction_matches_fixture": true,
+  "fixture_sha256": "89d532153f6cc330fa69ef0be3bbfe1dba5b20be4b41bff0a1ccc51b223ec01f",
+  "tool_sha256": "e7cc2a4f4d13f6e3051e713337dbd469a23c9d40c00417a124bec8067fcd801d",
+  "unit_log_sha256": "0d3eb07bcd7f7b72341353804b9836e0a9cf876ffe9a684f11bfa206a880a4c0",
+  "scope": "23lv3 is learned,9/10 not learned;23 requires PK relations3..5, monster/self not legal; source contract only, no current config or live acceptance",
+  "next": "Second own session/legal PK/private target identity prerequisites retained; next ordinary monster9 learning/intention independent."
+}
