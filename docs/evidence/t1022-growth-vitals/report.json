@@ -1,0 +1,507 @@
+{
+  "task": "T1022",
+  "read_only": true,
+  "actual_live_actions": false,
+  "source_sha256": {
+    "actual02_report": "b7514e57e7284b19923b789095fa1664488e33a72c30963fa9eea456b6d30300",
+    "actual02_packets": "c21edc1c4a29edfd503818679d086cd729a4569e31fe1a149b6368fe719f006e",
+    "root_review": "cd76cf781d8d40cf94ee60b5886b986ed425a863dabc8842316ca7be083cc57a",
+    "server": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+    "server_asm": "dbe1821a4583aade4e683a6f4bb54a0e67f5abb2d42d6472a5305c8b7d524dea"
+  },
+  "archive_matches_var": true,
+  "facts": [
+    "Same epoch669; raw B8 first gives pet Lv17 full143/52, then BC gives62/15 with max143/52.",
+    "One monster4:165 to ownedpet0:22 counterattack has flags0 damage0 extra0.",
+    "Three subsequent actual BD pairs raise HP/MP62/15→65/17→68/19→71/21, intervals about3.0 seconds.",
+    "No treatment/item/cast/resync/recall POST in this actual02; final normal logout to670. No fresh post670 entry is present."
+  ],
+  "static_semantics": [
+    "B=Hero+slot*0x554+0x214; pet current HPMP=B+0x76/+0x78.",
+    "Hero stats start+0x52; owner CURRENT HPMP=Hero+0x66/+0x68, owner MAX HPMP=Hero+0x6a/+0x6c.",
+    "Pet AddExp Refresh writes its own max into current, sends B8 and B6. DivideExp then calls XHERO::HenchLevelUp.",
+    "When level changed, HenchLevelUp080ac424..44e writes owner MAX HPMP to pet CURRENT HPMP and sends BC; actual owner max62/15 equals pet postgrowth BC62/15.",
+    "ComState gates on alive/notbusy and tickdelta>2999ms, adds configured recovery words through LimitWord/SetAsyncSTS index10/11. The observed increments match the mechanism; no future cadence is guaranteed."
+  ],
+  "runtime_boundaries": [
+    "Raw sequence proves current server values, not a traced runtime program counter or intent of original rule.",
+    "Current runtime binary/path not independently inspected by this read-only task; static original source match is not runtime execution proof.",
+    "This same-entry postgrowth sequence is distinct from prior cross-entry HPMP persistence issue; no fix/save/root-cause closure claim."
+  ],
+  "next_step": "Use normal owned recovery/fresh entry and full current asset baseline. If the same143max and71HP are observed, 2*71<=143 remains the half-health stop. Wait only for actual authoritative BD/fresh stats to pass the existing health/survival gate before another finite ordinary fight. Do not infer recovery from elapsed time, grant a local heal, promise full HP or increase encounter budget.",
+  "events": [
+    {
+      "line": 32,
+      "epoch": 669,
+      "received_ms": 2252279793.795125,
+      "hex": "bc00000018000c00240028000400040004000c000800830032008300320000",
+      "opcode": "0xbc",
+      "actor": 0,
+      "stats": [
+        0,
+        24,
+        12,
+        36,
+        40,
+        4,
+        4,
+        4,
+        12,
+        8,
+        131,
+        50,
+        131,
+        50
+      ]
+    },
+    {
+      "line": 225,
+      "epoch": 669,
+      "received_ms": 2252331675.836708,
+      "hex": "7ba5100124000400",
+      "opcode": "0x7b",
+      "source": "0:22",
+      "target": "4:165",
+      "flags": 1,
+      "damage": 36,
+      "extra": 4
+    },
+    {
+      "line": 226,
+      "epoch": 669,
+      "received_ms": 2252331677.806208,
+      "hex": "7ca58016000000000000",
+      "opcode": "0x7c",
+      "source": "4:165",
+      "target": "0:22",
+      "flags": 0,
+      "damage": 0,
+      "extra": 0
+    },
+    {
+      "line": 236,
+      "epoch": 669,
+      "received_ms": 2252332892.129125,
+      "hex": "b80310003600115c00000000000021780000000000000000110005000f000500030003000100050000003e000f003e000f00",
+      "opcode": "0xb8",
+      "actor": 3,
+      "level": 16,
+      "base": 23569,
+      "next": 30753,
+      "stats": [
+        0,
+        17,
+        5,
+        15,
+        5,
+        3,
+        3,
+        1,
+        5,
+        0,
+        62,
+        15,
+        62,
+        15
+      ]
+    },
+    {
+      "line": 239,
+      "epoch": 669,
+      "received_ms": 2252332895.987166,
+      "hex": "b6036464000000000000",
+      "opcode": "0xb6",
+      "actor": 3,
+      "experience": 25700
+    },
+    {
+      "line": 240,
+      "epoch": 669,
+      "received_ms": 2252332897.261333,
+      "hex": "b800110000002178000000000000a89b000000000000000019000d0025002a000400040004000c0009008f0034008f003400",
+      "opcode": "0xb8",
+      "actor": 0,
+      "level": 17,
+      "base": 30753,
+      "next": 39848,
+      "stats": [
+        0,
+        25,
+        13,
+        37,
+        42,
+        4,
+        4,
+        4,
+        12,
+        9,
+        143,
+        52,
+        143,
+        52
+      ]
+    },
+    {
+      "line": 241,
+      "epoch": 669,
+      "received_ms": 2252332899.984833,
+      "hex": "b6007d7c000000000000",
+      "opcode": "0xb6",
+      "actor": 0,
+      "experience": 31869
+    },
+    {
+      "line": 242,
+      "epoch": 669,
+      "received_ms": 2252332901.795625,
+      "hex": "bc00000019000d0025002a000400040004000c0009003e000f008f00340000",
+      "opcode": "0xbc",
+      "actor": 0,
+      "stats": [
+        0,
+        25,
+        13,
+        37,
+        42,
+        4,
+        4,
+        4,
+        12,
+        9,
+        62,
+        15,
+        143,
+        52
+      ]
+    },
+    {
+      "line": 245,
+      "epoch": 669,
+      "received_ms": 2252332906.903041,
+      "hex": "7ba5100128000600",
+      "opcode": "0x7b",
+      "source": "0:22",
+      "target": "4:165",
+      "flags": 1,
+      "damage": 40,
+      "extra": 6
+    },
+    {
+      "line": 247,
+      "epoch": 669,
+      "received_ms": 2252332909.854166,
+      "hex": "bd000a4100",
+      "opcode": "0xbd",
+      "actor": 0,
+      "index": 10,
+      "value": 65
+    },
+    {
+      "line": 248,
+      "epoch": 669,
+      "received_ms": 2252332911.630916,
+      "hex": "bd000b1100",
+      "opcode": "0xbd",
+      "actor": 0,
+      "index": 11,
+      "value": 17
+    },
+    {
+      "line": 384,
+      "epoch": 669,
+      "received_ms": 2252335918.144041,
+      "hex": "bd000a4400",
+      "opcode": "0xbd",
+      "actor": 0,
+      "index": 10,
+      "value": 68
+    },
+    {
+      "line": 385,
+      "epoch": 669,
+      "received_ms": 2252335920.131458,
+      "hex": "bd000b1300",
+      "opcode": "0xbd",
+      "actor": 0,
+      "index": 11,
+      "value": 19
+    },
+    {
+      "line": 478,
+      "epoch": 669,
+      "received_ms": 2252338942.213791,
+      "hex": "bd000a4700",
+      "opcode": "0xbd",
+      "actor": 0,
+      "index": 10,
+      "value": 71
+    },
+    {
+      "line": 479,
+      "epoch": 669,
+      "received_ms": 2252338944.184708,
+      "hex": "bd000b1500",
+      "opcode": "0xbd",
+      "actor": 0,
+      "index": 11,
+      "value": 21
+    }
+  ],
+  "vitals": [
+    {
+      "line": 32,
+      "source": "BC",
+      "hp_mp_max": [
+        131,
+        50,
+        131,
+        50
+      ]
+    },
+    {
+      "line": 240,
+      "source": "B8",
+      "hp_mp_max": [
+        143,
+        52,
+        143,
+        52
+      ]
+    },
+    {
+      "line": 242,
+      "source": "BC",
+      "hp_mp_max": [
+        62,
+        15,
+        143,
+        52
+      ]
+    },
+    {
+      "line": 247,
+      "source": "BD",
+      "index": 10,
+      "value": 65
+    },
+    {
+      "line": 248,
+      "source": "BD",
+      "index": 11,
+      "value": 17
+    },
+    {
+      "line": 384,
+      "source": "BD",
+      "index": 10,
+      "value": 68
+    },
+    {
+      "line": 385,
+      "source": "BD",
+      "index": 11,
+      "value": 19
+    },
+    {
+      "line": 478,
+      "source": "BD",
+      "index": 10,
+      "value": 71
+    },
+    {
+      "line": 479,
+      "source": "BD",
+      "index": 11,
+      "value": 21
+    }
+  ],
+  "combat": [
+    {
+      "line": 225,
+      "epoch": 669,
+      "received_ms": 2252331675.836708,
+      "hex": "7ba5100124000400",
+      "opcode": "0x7b",
+      "source": "0:22",
+      "target": "4:165",
+      "flags": 1,
+      "damage": 36,
+      "extra": 4
+    },
+    {
+      "line": 226,
+      "epoch": 669,
+      "received_ms": 2252331677.806208,
+      "hex": "7ca58016000000000000",
+      "opcode": "0x7c",
+      "source": "4:165",
+      "target": "0:22",
+      "flags": 0,
+      "damage": 0,
+      "extra": 0
+    },
+    {
+      "line": 245,
+      "epoch": 669,
+      "received_ms": 2252332906.903041,
+      "hex": "7ba5100128000600",
+      "opcode": "0x7b",
+      "source": "0:22",
+      "target": "4:165",
+      "flags": 1,
+      "damage": 40,
+      "extra": 6
+    }
+  ],
+  "windows": [
+    {
+      "label": "pet_addexp_sets_pet_to_own_max",
+      "start": "0x8099ba3",
+      "end": "0x8099bbb",
+      "hex": "891c24e8c5fcffff0fb7437a668943760fb7437c66894378",
+      "sha256": "c824b05ca122e97d2ad75bd17ba3865923bd6fdedb19da3ce7ae58477e01f4da",
+      "assembly": [
+        " 8099ba3:      \tmov\tdword ptr [esp], ebx",
+        " 8099ba6:      \tcall\t0x8099870 <XBATTLE_HENCH::Refresh()>",
+        " 8099bab:      \tmovzx\teax, word ptr [ebx + 0x7a]",
+        " 8099baf:      \tmov\tword ptr [ebx + 0x76], ax",
+        " 8099bb3:      \tmovzx\teax, word ptr [ebx + 0x7c]",
+        " 8099bb7:      \tmov\tword ptr [ebx + 0x78], ax"
+      ]
+    },
+    {
+      "label": "pet_addexp_sends_B8",
+      "start": "0x8099bf9",
+      "end": "0x8099c09",
+      "hex": "891c24e88f8effff891c24e8f794ffff",
+      "sha256": "7de072fbc09437777221828eebc45eb380d206b393b0f35cb6b3b5f413da2ab9",
+      "assembly": [
+        " 8099bf9:      \tmov\tdword ptr [esp], ebx",
+        " 8099bfc:      \tcall\t0x8092a90 <XBATTLE_HENCH::SendLevelUpData()>",
+        " 8099c01:      \tmov\tdword ptr [esp], ebx",
+        " 8099c04:      \tcall\t0x8093100 <XBATTLE_HENCH::AlarmLevelUp()>"
+      ]
+    },
+    {
+      "label": "divideexp_calls_pet_addexp_then_owner_henchlevelup",
+      "start": "0x80b4c11",
+      "end": "0x80b4c4a",
+      "hex": "894424048d831402000089042489542408e8594efeff0fb783460200008944240c0fb745ecc744240400000000891c2489442408e8d675ffff",
+      "sha256": "21b6b235a8bd9f7e969052a55ec14021736c730ea1f895de1c3c4e337607d49d",
+      "assembly": [
+        " 80b4c11:      \tmov\tdword ptr [esp + 0x4], eax",
+        " 80b4c15:      \tlea\teax, [ebx + 0x214]",
+        " 80b4c1b:      \tmov\tdword ptr [esp], eax",
+        " 80b4c1e:      \tmov\tdword ptr [esp + 0x8], edx",
+        " 80b4c22:      \tcall\t0x8099a80 <XBATTLE_HENCH::AddExp(unsigned long long)>",
+        " 80b4c27:      \tmovzx\teax, word ptr [ebx + 0x246]",
+        " 80b4c2e:      \tmov\tdword ptr [esp + 0xc], eax",
+        " 80b4c32:      \tmovzx\teax, word ptr [ebp - 0x14]",
+        " 80b4c36:      \tmov\tdword ptr [esp + 0x4], 0x0",
+        " 80b4c3e:      \tmov\tdword ptr [esp], ebx",
+        " 80b4c41:      \tmov\tdword ptr [esp + 0x8], eax",
+        " 80b4c45:      \tcall\t0x80ac220 <XHERO::HenchLevelUp(unsigned char, unsigned short, unsigned short)>"
+      ]
+    },
+    {
+      "label": "henchlevelup_copies_OWNER_MAX_to_pet_CURRENT_then_BC",
+      "start": "0x80ac424",
+      "end": "0x80ac453",
+      "hex": "69558c540500000fb7476a8d0c3a6689818a0200000fb7476c8d943a140200006689818c020000891424e83d67feff",
+      "sha256": "f28c38408f0155921bb86d35bab7d03d092fe180a6c0f5d452441895bdfa07f2",
+      "assembly": [
+        " 80ac424:      \timul\tedx, dword ptr [ebp - 0x74], 0x554",
+        " 80ac42b:      \tmovzx\teax, word ptr [edi + 0x6a]",
+        " 80ac42f:      \tlea\tecx, [edx + edi]",
+        " 80ac432:      \tmov\tword ptr [ecx + 0x28a], ax",
+        " 80ac439:      \tmovzx\teax, word ptr [edi + 0x6c]",
+        " 80ac43d:      \tlea\tedx, [edx + edi + 0x214]",
+        " 80ac444:      \tmov\tword ptr [ecx + 0x28c], ax",
+        " 80ac44b:      \tmov\tdword ptr [esp], edx",
+        " 80ac44e:      \tcall\t0x8092b90 <XBATTLE_HENCH::SendRefreshSTS()>"
+      ]
+    },
+    {
+      "label": "BC_clamps_current_to_pet_max",
+      "start": "0x8092b9b",
+      "end": "0x8092bb7",
+      "hex": "0fb7467a663946767604668946760fb7467c66394678760466894678",
+      "sha256": "837948037fdeb13e3f569de8d40f8c91ef844229da82713085f35008be193ad9",
+      "assembly": [
+        " 8092b9b:      \tmovzx\teax, word ptr [esi + 0x7a]",
+        " 8092b9f:      \tcmp\tword ptr [esi + 0x76], ax",
+        " 8092ba3:      \tjbe\t0x8092ba9 <XBATTLE_HENCH::SendRefreshSTS()+0x19>",
+        " 8092ba5:      \tmov\tword ptr [esi + 0x76], ax",
+        " 8092ba9:      \tmovzx\teax, word ptr [esi + 0x7c]",
+        " 8092bad:      \tcmp\tword ptr [esi + 0x78], ax",
+        " 8092bb1:      \tjbe\t0x8092bb7 <XBATTLE_HENCH::SendRefreshSTS()+0x27>",
+        " 8092bb3:      \tmov\tword ptr [esi + 0x78], ax"
+      ]
+    },
+    {
+      "label": "natural_recovery_three_second_gate",
+      "start": "0x8093500",
+      "end": "0x8093558",
+      "hex": "5589e55383ec148b5d08807b2e017448a1f40510092b83500500003db70b0000763080bbeb0400000075270fb74376663b437a0f82e60000000fb74378663b437c0f82a6000000a1f405100989835005000083c4145b5dc3",
+      "sha256": "e822a8069623557d77114b372a16b91731b44639f36ada0cbcf2b3a7bc727876",
+      "assembly": [
+        " 8093500:      \tpush\tebp",
+        " 8093501:      \tmov\tebp, esp",
+        " 8093503:      \tpush\tebx",
+        " 8093504:      \tsub\tesp, 0x14",
+        " 8093507:      \tmov\tebx, dword ptr [ebp + 0x8]",
+        " 809350a:      \tcmp\tbyte ptr [ebx + 0x2e], 0x1",
+        " 809350e:      \tje\t0x8093558 <XBATTLE_HENCH::ComState()+0x58>",
+        " 8093510:      \tmov\teax, dword ptr [0x91005f4]",
+        " 8093515:      \tsub\teax, dword ptr [ebx + 0x550]",
+        " 809351b:      \tcmp\teax, 0xbb7",
+        " 8093520:      \tjbe\t0x8093552 <XBATTLE_HENCH::ComState()+0x52>",
+        " 8093522:      \tcmp\tbyte ptr [ebx + 0x4eb], 0x0",
+        " 8093529:      \tjne\t0x8093552 <XBATTLE_HENCH::ComState()+0x52>",
+        " 809352b:      \tmovzx\teax, word ptr [ebx + 0x76]",
+        " 809352f:      \tcmp\tax, word ptr [ebx + 0x7a]",
+        " 8093533:      \tjb\t0x809361f <XBATTLE_HENCH::ComState()+0x11f>",
+        " 8093539:      \tmovzx\teax, word ptr [ebx + 0x78]",
+        " 809353d:      \tcmp\tax, word ptr [ebx + 0x7c]",
+        " 8093541:      \tjb\t0x80935ed <XBATTLE_HENCH::ComState()+0xed>",
+        " 8093547:      \tmov\teax, dword ptr [0x91005f4]",
+        " 809354c:      \tmov\tdword ptr [ebx + 0x550], eax",
+        " 8093552:      \tadd\tesp, 0x14",
+        " 8093555:      \tpop\tebx",
+        " 8093556:      \tpop\tebp",
+        " 8093557:      \tret"
+      ]
+    },
+    {
+      "label": "natural_recovery_BD_HP_MP_setters",
+      "start": "0x80935ed",
+      "end": "0x8093651",
+      "hex": "0fb7c0894424040fb78302050000890424e8edceffffc74424040b000000891c240fb7c089442408e8a6fbffffe928ffffff0fb7c0894424040fb78300050000890424e8bbceffffc74424040a000000891c240fb7c089442408e874fbffffe9e8feffff",
+      "sha256": "85e8af6afcdd69e2a716b16c92c10a596efdcb03c4e5ac096e24cb9fb63e78f8",
+      "assembly": [
+        " 80935ed:      \tmovzx\teax, ax",
+        " 80935f0:      \tmov\tdword ptr [esp + 0x4], eax",
+        " 80935f4:      \tmovzx\teax, word ptr [ebx + 0x502]",
+        " 80935fb:      \tmov\tdword ptr [esp], eax",
+        " 80935fe:      \tcall\t0x80904f0 <LimitWord(int, int)>",
+        " 8093603:      \tmov\tdword ptr [esp + 0x4], 0xb",
+        " 809360b:      \tmov\tdword ptr [esp], ebx",
+        " 809360e:      \tmovzx\teax, ax",
+        " 8093611:      \tmov\tdword ptr [esp + 0x8], eax",
+        " 8093615:      \tcall\t0x80931c0 <XBATTLE_HENCH::SetAsyncSTS(unsigned char, unsigned short)>",
+        " 809361a:      \tjmp\t0x8093547 <XBATTLE_HENCH::ComState()+0x47>",
+        " 809361f:      \tmovzx\teax, ax",
+        " 8093622:      \tmov\tdword ptr [esp + 0x4], eax",
+        " 8093626:      \tmovzx\teax, word ptr [ebx + 0x500]",
+        " 809362d:      \tmov\tdword ptr [esp], eax",
+        " 8093630:      \tcall\t0x80904f0 <LimitWord(int, int)>",
+        " 8093635:      \tmov\tdword ptr [esp + 0x4], 0xa",
+        " 809363d:      \tmov\tdword ptr [esp], ebx",
+        " 8093640:      \tmovzx\teax, ax",
+        " 8093643:      \tmov\tdword ptr [esp + 0x8], eax",
+        " 8093647:      \tcall\t0x80931c0 <XBATTLE_HENCH::SetAsyncSTS(unsigned char, unsigned short)>",
+        " 809364c:      \tjmp\t0x8093539 <XBATTLE_HENCH::ComState()+0x39>"
+      ]
+    }
+  ]
+}
