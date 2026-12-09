@@ -22,7 +22,7 @@ def initial():
     return deepcopy(next(v['state'] for v in json.loads(data)['steps'] if v['step'] == 'relogged'))
 
 
-def synthetic(before, *, returned=False, learned=False, allocated=False, cast=False):
+def synthetic(before, *, returned=False, learned=False, allocated=False, cast=False, skill=9):
     s = deepcopy(before); s['bridge_ms'] += 1000
     if returned:
         s['world']['inventory']['pocket']['1']['count'] -= 1
@@ -30,10 +30,10 @@ def synthetic(before, *, returned=False, learned=False, allocated=False, cast=Fa
         s['world']['map_collision'].update(map='057', epoch=s['epoch'])
     if learned:
         s['world']['player']['gold'] -= 70000
-        s['world']['skills'].append(dict(skill=9, level=0, allocated_sp=0))
+        s['world']['skills'].append(dict(skill=skill, level=0, allocated_sp=0))
     if allocated:
         s['world']['skill_points'] -= 5
-        next(v for v in s['world']['skills'] if v['skill'] == 9).update(level=1, allocated_sp=5)
+        next(v for v in s['world']['skills'] if v['skill'] == skill).update(level=1, allocated_sp=5)
     if cast: s['world']['player']['stats'][11] -= 10
     return s
 
@@ -52,6 +52,71 @@ def timer(s, amount=1, *, raw=True, new_entry=True):
 
 
 class OwnerWeakenAssetsTests(unittest.TestCase):
+    def test_bind_stage_delta_preserves_existing_weaken_and_every_other_asset(self):
+        a=initial();a['world']['skills'].append(dict(skill=9,level=1,allocated_sp=5))
+        previous=a;flags={};frozen=deepcopy(a)
+        for stage in ('returned','learned','allocated','cast'):
+            current=synthetic(previous,skill=10,**{stage:True});flags[stage]=True
+            report=d.check(a,previous,current,skill=10,**flags)
+            self.assertTrue(report['safe'],report['protected_differences'])
+            self.assertEqual(next(v for v in current['world']['skills'] if v['skill']==9),
+                             dict(skill=9,level=1,allocated_sp=5))
+            previous=current
+        self.assertEqual(a,frozen)
+        for edit in (lambda q:q['world'].__setitem__('skills',[v for v in q['world']['skills'] if v['skill']!=9]),
+                     lambda q:next(v for v in q['world']['skills'] if v['skill']==9).update(allocated_sp=6),
+                     lambda q:q['world']['player'].__setitem__('gold',q['world']['player']['gold']-70000),
+                     lambda q:q['world'].__setitem__('skill_points',q['world']['skill_points']-5),
+                     lambda q:q['world']['inventory']['pocket']['1'].__setitem__('count',q['world']['inventory']['pocket']['1']['count']-1),
+                     lambda q:q['world']['pets']['0:0'].__setitem__('unknown_asset',1)):
+            bad=deepcopy(previous);edit(bad)
+            self.assertFalse(d.check(a,previous,bad,skill=10,**flags)['safe'])
+        with self.assertRaises(AssertionError):d.check(a,a,a)  # 9 already learned; never replay it.
+
+    def test_bind_fresh_unlearned_and_prepared_baselines_cannot_be_interchanged(self):
+        a=initial();a['world']['skills'].append(dict(skill=9,level=1,allocated_sp=5))
+        self.assertTrue(d.check(a,a,a,skill=10)['safe'])
+        with self.assertRaises(AssertionError):d.check(a,a,a,skill=10,prepared=True)
+        learned=synthetic(a,learned=True,skill=10)
+        with self.assertRaises(AssertionError):d.check(learned,learned,learned,skill=10,prepared=True)
+        allocated=synthetic(learned,allocated=True,skill=10)
+        self.assertTrue(d.check(allocated,allocated,allocated,skill=10,prepared=True)['safe'])
+        with self.assertRaises(AssertionError):d.check(allocated,allocated,allocated,skill=10)
+        for stage in ('returned','learned','allocated'):
+            with self.assertRaises(AssertionError):d.check(allocated,allocated,allocated,skill=10,prepared=True,**{stage:True})
+        # Segment two starts from fresh current balances; it does not spend again.
+        cast=synthetic(allocated,cast=True,skill=10)
+        self.assertTrue(d.check(allocated,allocated,cast,skill=10,prepared=True,cast=True)['safe'])
+        self.assertFalse(d.check(allocated,allocated,synthetic(allocated,allocated=True,skill=10),
+                                skill=10,prepared=True)['safe'])
+
+    def test_selected_skill_type_and_complete_six_group2_prerequisites(self):
+        a=initial()
+        for skill in (True,False,None,'10',10.0,4,11):
+            with self.subTest(skill=skill),self.assertRaisesRegex(AssertionError,'Only owner skill9/10'):
+                d.check(a,a,a,skill=skill)
+        for skill in (9,10):
+            for prerequisite,level in ((1,7),(2,7),(3,5),(5,7),(7,5),(27,3)):
+                fresh=deepcopy(a);fresh['world']['skills']=[dict(skill=prerequisite,level=level,allocated_sp=100)]
+                self.assertTrue(d.check(fresh,fresh,fresh,skill=skill)['safe'])
+                fresh['world']['skills'][0]['level']-=1
+                with self.assertRaises(AssertionError):d.check(fresh,fresh,fresh,skill=skill)
+
+    def test_bind_keeps_xp_vital_and_timer_review_strict(self):
+        a=initial();a['world']['skills'] += [dict(skill=9,level=1,allocated_sp=5),dict(skill=10,level=1,allocated_sp=5)]
+        for key in ('owner','0:0','0:1'):
+            b=deepcopy(a);actor=b['world']['player'] if key=='owner' else b['world']['pets'][key]
+            actor['experience']=str(int(actor['experience'])+300)
+            report=d.check(a,a,b,skill=10,prepared=True,cast=True)
+            self.assertFalse(report['safe']);self.assertTrue(report['experience'])
+        b=deepcopy(a);b['epoch']+=1;b['world']['map_collision']['epoch']=b['epoch']
+        b['world']['pets']['0:1']['stats'][11]-=1
+        report=d.check(a,a,b,skill=10,prepared=True)
+        self.assertIn('0:1:cross_entry_vitals_requires_root_review',report['requires_root_review'])
+        self.assertTrue(d.check(a,a,timer(a),skill=10,prepared=True)['safe'])
+        with self.assertRaises(AssertionError):d.check(a,a,timer(a,raw=False),skill=10,prepared=True)
+        with self.assertRaises(AssertionError):d.check(a,a,timer(a,amount=20),skill=10,prepared=True)
+
     def test_actual539_baseline_and_synthetic_stages_are_exact_detached_and_not_ack(self):
         a = initial(); original = deepcopy(a); prev = a; flags = {}
         self.assertTrue(d.check(a, a, a)['safe'])

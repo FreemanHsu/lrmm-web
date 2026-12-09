@@ -76,14 +76,15 @@ def _assets(w):
     return a
 
 
-def _expected(initial, returned, learned, allocated):
+def _expected(initial, returned, learned, allocated, skill=9):
+    require(type(skill) is int and skill in (9, 10), 'Only owner skill9/10 supported')
     expected = _assets(initial['world'])
     if returned:
         row = expected['inventory']['pocket']['1']; row['count'] -= 1
         if row['count'] == 0: del expected['inventory']['pocket']['1']
     if learned:
         expected['player']['gold'] -= 70000
-        expected['skills'].append(dict(skill=9, level=int(allocated), allocated_sp=5 if allocated else 0))
+        expected['skills'].append(dict(skill=skill, level=int(allocated), allocated_sp=5 if allocated else 0))
         expected['skills'].sort(key=lambda v: v['skill'])
     if allocated: expected['skill_points'] -= 5
     return expected
@@ -95,7 +96,7 @@ def _economy(a):
 
 
 def check(initial, previous, current, *, returned=False, learned=False,
-          allocated=False, cast=False, observation_limit_seconds=600, prepared=False):
+          allocated=False, cast=False, observation_limit_seconds=600, prepared=False, skill=9):
     """Compare cumulative reviewed results against the caller's fresh baseline.
 
     Require report['safe'] and resolve every requires_root_review before
@@ -104,14 +105,16 @@ def check(initial, previous, current, *, returned=False, learned=False,
     other protected differences remain in a safe=False report. Flags cannot
     authorize retries or establish that any receipt was received.
     """
+    require(type(skill) is int and skill in (9, 10), 'Only owner skill9/10 supported')
     require(all(type(v) is bool for v in (returned, learned, allocated, cast)), 'Boolean stages required')
     require(not allocated or learned, 'Allocation requires reviewed learning')
-    require(type(prepared) is bool and (not prepared or not learned and not allocated), 'Prepared mode cannot repeat learning/allocation')
+    require(type(prepared) is bool and (not prepared or not returned and not learned and not allocated), 'Prepared mode cannot repeat return/learning/allocation')
     require(not cast or allocated or prepared, 'Cast requires reviewed allocation')
     for s in (initial, previous, current): _scope(s)
     w = initial['world']; skills = {v['skill']: v for v in w['skills']}
-    require((skills.get(9)==dict(skill=9,level=1,allocated_sp=5) if prepared else 9 not in skills) and any(skills.get(k, {}).get('level') == level
-            for k, level in ((1, 7), (2, 7), (5, 7), (7, 5))), 'Fresh unlearned9 and full prerequisite required')
+    require((skills.get(skill)==dict(skill=skill,level=1,allocated_sp=5) if prepared else skill not in skills) and any(skills.get(k, {}).get('level') == level
+            for k, level in ((1, 7), (2, 7), (3, 5), (5, 7), (7, 5), (27, 3))),
+            f'Fresh {"prepared1/allocated5" if prepared else "unlearned"} skill{skill} and full prerequisite required')
     require(ordinary_return_scroll(w['inventory']['pocket'].get('1'), 1) is not None
             and w['player']['gold'] >= 70000 and w['skill_points'] >= 5, 'Fresh sufficient ordinary8593/GP/SP required')
     require(type(observation_limit_seconds) is int and observation_limit_seconds in (600, 3600), 'Finite observation limit required')
@@ -122,10 +125,10 @@ def check(initial, previous, current, *, returned=False, learned=False,
     elapsed = (current['bridge_ms'] - initial['bridge_ms']) / 1000
     require(elapsed <= observation_limit_seconds, 'Finite asset observation window required')
     a, prior, actual = (_assets(s['world']) for s in (initial, previous, current))
-    expected = _expected(initial, returned, learned, allocated)
+    expected = _expected(initial, returned, learned, allocated, skill)
     # A stale stage cannot roll back an already observed expenditure. Previous
     # must be one exact earlier economic stage; timings/vitals are checked below.
-    allowed = [_economy(_expected(initial, r, l, n))
+    allowed = [_economy(_expected(initial, r, l, n, skill))
                for r in (False, True) for l in (False, True) for n in (False, True)
                if r <= returned and l <= learned and n <= allocated and (not n or l)]
     require(_economy(prior) in allowed, 'Previous economic stage is unknown or newer than reviewed flags')

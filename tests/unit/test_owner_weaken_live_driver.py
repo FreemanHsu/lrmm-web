@@ -20,28 +20,224 @@ def rows(*packets, epoch=10):
     return [dict(epoch=epoch,received_ms=i,data=b.hex()) for i,b in enumerate(packets)]
 
 
-def state():
+def state(skill=9):
     s=returns.state(); s['world']['player']['name']=d.CHARACTER
     s['world']['player']['stats'][11:14]=[100,100,100]
     s['world']['map']='057'
     s['world']['skills']=[dict(skill=9,level=1,allocated_sp=5)]
     s['owner_weaken_capability']=d.profile(1)
+    if skill == 10:
+        s['world']['skills'].append(dict(skill=10,level=1,allocated_sp=5))
+        s['owner_bind_capability']=d.bind_profile(1)
     s['world']['entities']={'4:22':dict(key='4:22',kind=4,id=22,resource=269,entry_generation=3,
                                      cell=[22,30],target=[22,30],hp=100,status=0)}
     return s
 
 
-def cast_fixture():
-    s=state(); body=d.cast_intent(s)
-    op=dict(kind='owner_weaken',epoch=10,request_id='rid',skill=9,level=1,target=body['target'],
+def cast_fixture(skill=9):
+    s=state(skill); body=d.cast_intent(s,skill)
+    op=dict(kind=d.skill_mode(skill)['kind'],epoch=10,request_id='rid',skill=skill,level=1,target=body['target'],
             expected=dict(mp=100,cost=40),status='confirmed',mp_observed=True,success_observed=True,raw_result=1)
     s['world']['skill_operation']=op
-    alarm=struct.pack('<BHBHH',0x99,(3<<13)|(4<<10)|22,1,9,65535)
+    alarm=struct.pack('<BHBHH',0x99,(3<<13)|(4<<10)|22,1,skill,65535)
     mp=b'\xbd\x03\x0b'+struct.pack('<H',60)
     return s,body,alarm,mp
 
 
 class OwnerWeakenLiveTests(unittest.TestCase):
+    def test_modes_are_explicit_and_legacy_defaults_unchanged(self):
+        self.assertEqual(d.skill_mode()['menu'],(1,3,22))
+        self.assertEqual(d.skill_mode(10)['menu'],(1,3,23))
+        self.assertEqual(d.PATHS['cast'],'/api/skill/owner-weaken')
+        for skill in (None,True,False,'10',10.0,0,4,11):
+            with self.subTest(skill=skill):
+                for function,args in ((d.skill_mode,()),(d.cast_intent,(state(),)),
+                                      (d.learning_candidate,({},)),(d.allocation_intent,({},)),
+                                      (d.learning_receipt,({}, {}, 'rid', [])),
+                                      (d.allocation_receipt,({}, {}, 'rid', [])),
+                                      (d.cast_receipt,({}, {}, 'rid', []))):
+                    with self.assertRaisesRegex(AssertionError,'Only owner skill9/10'):
+                        function(*args,skill=skill)
+                with self.assertRaises(AssertionError):d.Flow(Mock(),state(),skill=skill)
+        s=state(10)
+        self.assertEqual(d.cast_intent(s),d.cast_intent(s,9))
+        self.assertEqual(d.cast_intent(s,10)['expected'],dict(skill=10,level=1,mp=100))
+        for edit in (lambda q:q.pop('owner_bind_capability'),
+                     lambda q:q.update(owner_bind_capability=d.profile(1)),
+                     lambda q:q['world'].__setitem__('skills',[dict(skill=9,level=1,allocated_sp=5)]),
+                     lambda q:q['world']['skills'].append(dict(skill=10,level=1,allocated_sp=5))):
+            bad=deepcopy(s);edit(bad)
+            with self.assertRaises(AssertionError):d.cast_intent(bad,10)
+
+    def test_bind_receipt_never_borrows_weaken99_kind_or_level(self):
+        s,body,alarm,mp=cast_fixture(10)
+        for order in ((alarm,mp),(mp,alarm)):
+            proof=d.cast_receipt(s,body,'rid',rows(*order),10)
+            self.assertTrue(proof['exact_initial_debit'])
+            self.assertEqual(proof['receipt']['skill'],10)
+            self.assertNotIn('damage',proof['alarms99'][0])
+        weaken_alarm=cast_fixture()[2]
+        for packets in (rows(weaken_alarm,mp),rows(alarm),rows(mp),rows(alarm,mp,epoch=9)):
+            with self.assertRaises(AssertionError):d.cast_receipt(s,body,'rid',packets,10)
+        for field,value in (('kind','owner_weaken'),('skill',9),('level',2),('prior_session',True)):
+            bad=deepcopy(s);bad['world']['skill_operation'][field]=value
+            with self.assertRaises(AssertionError):d.cast_receipt(bad,body,'rid',rows(alarm,mp),10)
+        with self.assertRaises(AssertionError):d.cast_receipt(s,body,'rid',rows(alarm,mp))
+
+    def test_bind_prepared_attempt_and_budget_forbid_weaken_path(self):
+        x=Mock();x.report={'requests':[]};s=state(10);flow=d.Flow(x,s,prepared=True,skill=10)
+        for stage in ('returned','learned','allocated'):
+            with self.assertRaises(AssertionError):flow.once(stage,'#x',{})
+        x.click.assert_not_called()
+        x.click.side_effect=RuntimeError('unknown HTTP')
+        body=d.cast_intent(s,10)
+        with self.assertRaises(RuntimeError):flow.once('cast','#owner-bind-confirm',body)
+        x.click.assert_called_once_with('#owner-bind-confirm','/api/skill/owner-bind',body,fresh=True)
+        with self.assertRaises(AssertionError):flow.once('cast','#owner-bind-confirm',body)
+        for path,allowed in (('/api/skill/owner-bind',True),('/api/skill/owner-weaken',False)):
+            x.report['requests']=[dict(path=path)]
+            after=deepcopy(s);after['packet_counts']['zone:send:152']=1
+            if allowed:flow.budget(after)
+            else:
+                with self.assertRaisesRegex(AssertionError,'Unexpected business path'):flow.budget(after)
+
+    def test_bind_learning_candidate_and_packets_are_exact_selected_skill(self):
+        s=state();s['world']['skill_points']=85;s['world']['player']['gold']=100000
+        s['npc_session']=dict(dialog=dict(revision=3,options=[{'id':202},{'id':203}]))
+        candidate=dict(epoch=10,npc_key='5:2',expected_resource=256,revision=3,skill=10,
+                       expected=dict(gold=100000,skill_points=85,skills=deepcopy(s['world']['skills'])),
+                       cost=dict(gold=70000,skill_points=0))
+        s['skill_learning']={'candidate':candidate}
+        with patch.object(d,'npc',return_value={'id':2,'key':'5:2'}):
+            self.assertEqual(d.learning_candidate(s,10),candidate)
+            with self.assertRaises(AssertionError):d.learning_candidate(s)
+            s['skill_learning']['operation']=dict(epoch=10,request_id='rid',status='confirmed',skill=10,
+                expected=candidate['expected'],observed=dict(gold=30000,skill_points=85,
+                skill=dict(skill=10,level=0,allocated_sp=0)))
+            s['npc_session']=dict(pending=None,uncertain=False,
+                dialog=dict(request_id='rid',npc=2,resource=256,revision=4))
+            raw=rows(b'\x46\x55\x00',b'\xbe'+struct.pack('<I',30000),b'\x49\x0a\x00'+bytes(6),b'\xa7\x02\x00\x00')
+            d.learning_receipt(s,candidate,'rid',raw,10)
+            for index in range(4):
+                with self.assertRaises(AssertionError):d.learning_receipt(s,candidate,'rid',raw[:index]+raw[index+1:],10)
+            raw[2]['data']=(b'\x49\x09\x00'+bytes(6)).hex()
+            with self.assertRaises(AssertionError):d.learning_receipt(s,candidate,'rid',raw,10)
+
+    def test_bind_allocation_needs_fresh_zero_and_exact46_47(self):
+        s=state();s['world']['skills'].append(dict(skill=10,level=0,allocated_sp=0));s['world']['skill_points']=85
+        s['skill_allocation_capabilities']={'skills':{'10':dict(skill=10,max_level=5,thresholds=[5,15,25,40,55])}}
+        body=d.allocation_intent(s,10)
+        self.assertEqual(body,dict(epoch=10,skill=10,points=5,expected=dict(level=0,allocated_sp=0,skill_points=85)))
+        result=dict(status=0,success=[dict(skill=10,level=1,allocated_sp=5)],failure=[])
+        s['skill_allocation_operation']=dict(body,request_id='rid',status='confirmed',kind='allocate_skill_sp',
+            observed=dict(skill_points=80,result=result))
+        raw=rows(b'\x46\x50\x00',b'\x47\x00\x01\x0a\x01\x05\x00'+bytes(5))
+        d.allocation_receipt(s,body,'rid',raw,10)
+        for packets in (raw[:1],raw[1:],rows(b'\x46\x50\x00',b'\x47\x00\x01\x09\x01\x05\x00'+bytes(5))):
+            with self.assertRaises(AssertionError):d.allocation_receipt(s,body,'rid',packets,10)
+        with self.assertRaises(AssertionError):d.allocation_receipt(s,body,'rid',raw)
+        s['world']['skills'][-1].update(level=1,allocated_sp=5)
+        with self.assertRaises(AssertionError):d.allocation_intent(s,10)
+
+    def test_prepared_run_gates_fresh_skill10_before_any_economic_or_cast_action(self):
+        import test_owner_weaken_assets as assets
+        for learned in (False,True):
+            s=assets.initial();s['world']['skills'].append(dict(skill=9,level=1,allocated_sp=5))
+            if learned:s['world']['skills'].append(dict(skill=10,level=1,allocated_sp=5))
+            x=Mock();x.report={'requests':[],'errors':[]};x.wait.return_value=s
+            with patch.object(d,'cast_and_recover') as cast:
+                if learned:
+                    d.run(x,Mock(),prepared=True,stationary_only=True,skill=10)
+                    self.assertEqual(cast.call_count,1)
+                    self.assertEqual(cast.call_args.args[1].skill,10)
+                    self.assertTrue(cast.call_args.kwargs['stationary_only'])
+                    with self.assertRaises(AssertionError):d.run(x,Mock(),skill=10)
+                    self.assertEqual(cast.call_count,1)  # Full mode cannot relearn fresh known10.
+                else:
+                    with self.assertRaises(AssertionError):d.run(x,Mock(),prepared=True,skill=10)
+                    cast.assert_not_called()
+            x.click.assert_not_called();x.npc_menu.assert_not_called();x.write.assert_not_called()
+
+    def test_bind_non_town_entry_uses_one_ordinary_scroll_and_stops_on_other_destination(self):
+        before=state();before['world']['map']='003'
+        with patch.object(returns.d,'CHARACTER',d.CHARACTER):
+            after=returns.result(before,destination='111')
+            raw=returns.rows_for(before,after)
+        x=Mock();x.report={'requests':[],'errors':[]};x.state.return_value=before
+        x.wait.side_effect=[before,after];x.snapshot.return_value=before
+        x.click.side_effect=lambda selector,path,body,**kw:x.report['requests'].append(dict(path=path,body=dict(body,request_id='rid')))
+        with patch.object(d.Flow,'check',side_effect=lambda s,*a,**k:s), \
+             patch.object(d,'read_rows',return_value=raw),patch.object(d,'cast_and_recover') as cast:
+            d.run(x,Mock(),skill=10,stop_after='allocation')
+        x.click.assert_called_once_with('#return-scroll-confirm','/api/inventory/use-return-scroll',
+            dict(epoch=before['epoch'],source_slot=1,expected=returns.item()),fresh=True)
+        self.assertEqual(x.report['status'],'confirmed_return_destination_not_057')
+        self.assertEqual(x.report['attempted'],['returned'])
+        self.assertEqual(x.report['receipts']['returned']['operation']['status'],'confirmed')
+        x.npc_menu.assert_not_called();cast.assert_not_called()
+
+    def test_bind_normal_ui_cast_routes_once_and_keeps_stationary_target_rules(self):
+        before,body,alarm,mp=cast_fixture(10);after=deepcopy(before)
+        after['packet_counts']['zone:send:152']=1
+        x=Mock();x.report={'requests':[],'errors':[]};x.state.return_value=before
+        x.snapshot.return_value=before;x.wait.return_value=after
+        x.click.side_effect=lambda selector,path,body,**kw:x.report['requests'].append(dict(path=path,body=dict(body,request_id='rid')))
+        flow=d.Flow(x,before,prepared=True,skill=10)
+        with patch.object(d.Flow,'check',side_effect=lambda s,*a,**k:s), \
+             patch.object(d,'read_rows',return_value=rows(alarm,mp)), \
+             patch.object(d,'recover_and_relogin') as recovery, \
+             patch.object(d,'checked_walk') as walk, patch.object(d,'recover_target_position') as resync:
+            d.cast_and_recover(x,flow,before,Mock(),stationary_only=True)
+        self.assertEqual([v['path'] for v in x.report['requests']],['/api/skill/owner-bind'])
+        x.click.assert_called_once_with('#owner-bind-confirm','/api/skill/owner-bind',body,fresh=True)
+        selectors=[call.args[0] for call in x.page.locator.call_args_list]
+        self.assertIn('#owner-bind-select',selectors);self.assertIn('#owner-bind-cancel',selectors)
+        self.assertFalse(any('weaken' in selector for selector in selectors))
+        self.assertIn('ownerBindUI.previewValid()',x.page.evaluate.call_args.args[0])
+        self.assertEqual(x.report['receipts']['cast']['receipt']['kind'],'owner_bind')
+        self.assertEqual(flow.attempted,{'cast'});recovery.assert_called_once_with(x,flow)
+        walk.assert_not_called();resync.assert_not_called()
+
+    def test_bind_allocation_stop_uses_exact_menu_and_never_casts_or_replays_nine(self):
+        s=state();s['world']['skill_points']=85;s['world']['player']['gold']=100000
+        s['npc_session']=dict(dialog=dict(revision=3,options=[{'id':202},{'id':203}]))
+        candidate=dict(epoch=10,npc_key='5:2',expected_resource=256,revision=3,skill=10,
+            expected=dict(gold=100000,skill_points=85,skills=deepcopy(s['world']['skills'])),cost=dict(gold=70000,skill_points=0))
+        s['skill_learning']={'candidate':candidate}
+        learned=deepcopy(s);learned['world']['skills'].append(dict(skill=10,level=0,allocated_sp=0))
+        learned['world']['player']['gold']=30000;learned['packet_counts']['zone:send:166']=1
+        learned['skill_learning']['operation']=dict(epoch=10,request_id='learn',status='confirmed',skill=10,
+            expected=candidate['expected'],observed=dict(gold=30000,skill_points=85,skill=dict(skill=10,level=0,allocated_sp=0)))
+        learned['npc_session']=dict(pending=None,uncertain=False,dialog=dict(request_id='learn',npc=2,resource=256,revision=4))
+        learned['skill_allocation_capabilities']={'skills':{'10':dict(skill=10,max_level=5,thresholds=[5,15,25,40,55])}}
+        closed=deepcopy(learned);closed['npc_session']['dialog']=None
+        body=d.allocation_intent(closed,10);allocated=deepcopy(closed)
+        allocated['world']['skills'][-1].update(level=1,allocated_sp=5);allocated['world']['skill_points']=80
+        allocated['packet_counts']['zone:send:72']=1
+        allocated['skill_allocation_operation']=dict(body,request_id='allocate',status='confirmed',kind='allocate_skill_sp',
+            observed=dict(skill_points=80,result=dict(status=0,success=[dict(skill=10,level=1,allocated_sp=5)],failure=[])))
+        x=Mock();x.report={'requests':[],'errors':[]};x.wait.side_effect=[s,learned,closed,allocated]
+        x.state.return_value=s;x.npc_menu.return_value=s
+        x.snapshot.side_effect=lambda label,*args:closed if label=='before_allocation' else s
+        def click(selector,path,body,**kw):
+            rid='allocate' if path=='/api/skills/allocate' else 'learn'
+            x.report['requests'].append(dict(path=path,body=dict(body,request_id=rid)))
+        x.click.side_effect=click
+        raw_learning=rows(b'\x46\x55\x00',b'\xbe'+struct.pack('<I',30000),b'\x49\x0a\x00'+bytes(6),b'\xa7\x02\x00\x00')
+        raw_allocation=rows(b'\x46\x50\x00',b'\x47\x00\x01\x0a\x01\x05\x00'+bytes(5))
+        with patch.object(d.Flow,'check',side_effect=lambda s,*a,**k:s), \
+             patch.object(d,'checked_walk',return_value=s), patch.object(d,'npc',return_value={'id':2,'key':'5:2'}), \
+             patch.object(d,'read_rows',side_effect=[raw_learning,raw_allocation]), \
+             patch.object(d,'recover_and_relogin') as recovery, patch.object(d,'cast_and_recover') as cast:
+            d.run(x,Mock(),skill=10,stop_after='allocation')
+        self.assertEqual(x.npc_menu.call_args.args[:2],(256,(1,3,23)))
+        self.assertEqual([v['path'] for v in x.report['requests']],['/api/skills/learn','/api/npc/close','/api/skills/allocate'])
+        self.assertEqual([v['body']['skill'] for v in x.report['requests'] if 'skill' in v['body']],[10,10])
+        self.assertEqual(x.report['stages'],dict(returned=False,learned=True,allocated=True,cast=False))
+        self.assertEqual(x.report['status'],'learning_allocation_verified_cast_not_attempted')
+        self.assertEqual(recovery.call_count,1);cast.assert_not_called()
+
+
     def test_current_kind4_target_and_exact_level_one_intent(self):
         s=state(); body=d.cast_intent(s)
         self.assertEqual(body,dict(epoch=10,expected=dict(skill=9,level=1,mp=100),

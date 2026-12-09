@@ -1,4 +1,4 @@
-"""T941 finite normal UI return/learn9/allocate5/cast9; root opt-in only.
+"""Finite normal UI return/learn9|10/allocate5/cast9|10; root opt-in only.
 
 Import/help are offline. Fresh login is the only baseline. Unknown stops without
 retry; raw99 tail never proves damage. No mutation on import.
@@ -19,6 +19,7 @@ from test_fireball_live import walk, approach_visible_monster, monster_visible
 sys.path.insert(0, str(ROOT / 'gateway'))
 from return_scroll_profiles import ordinary_return_scroll
 from owner_weaken_profiles import profile
+from owner_bind_profiles import profile as bind_profile
 from skill_allocation import allocation_result
 from skill_learning import learned_skill
 from skill_cast import skill_alarm
@@ -34,7 +35,21 @@ EXTRA = (__file__, 'tests/browser/owner_weaken_assets.py',
          'tests/browser/test_pet_heal_live.py', 'tests/browser/test_fireball_live.py',
          'tests/browser/test_area_stun_live.py', 'tests/browser/test_self_effect_family_live.py',
          'tests/unit/test_owner_weaken_live_driver.py',
-         'docs/evidence/t937-weaken-configuration/profiles.json')
+         'tests/unit/test_owner_weaken_assets.py',
+         'docs/evidence/t937-weaken-configuration/profiles.json',
+         'docs/evidence/t949-bind-configuration/profiles.json')
+
+
+def skill_mode(skill=9):
+    """Two explicit fixed modes; no fallback from unknown skill to weaken."""
+    require(type(skill) is int and skill in (9, 10), 'Only owner skill9/10 supported')
+    if skill == 9:
+        return dict(skill=9, kind='owner_weaken', capability='owner_weaken_capability',
+                    ui='ownerWeakenUI', prefix='owner-weaken', label='weaken',
+                    menu=(1, 3, 22), profile=profile(1), output='t937-weaken-actual')
+    return dict(skill=10, kind='owner_bind', capability='owner_bind_capability',
+                ui='ownerBindUI', prefix='owner-bind', label='bind',
+                menu=(1, 3, 23), profile=bind_profile(1), output='t954-bind-actual')
 
 
 def ready(s):
@@ -84,26 +99,29 @@ def return_receipt(before, after, item, rid, proof):
     check_counts(before, after)
 
 
-def learning_candidate(s):
+def learning_candidate(s, skill=9):
+    skill_mode(skill)
     n = npc(s, 256, near=True); w = s['world']; dialog = s['npc_session']['dialog']
     candidate = dict(epoch=s['epoch'], npc_key=n['key'], expected_resource=256,
-                     revision=dialog['revision'], skill=9,
+                     revision=dialog['revision'], skill=skill,
                      expected=dict(gold=w['player']['gold'], skill_points=w['skill_points'], skills=deepcopy(w['skills'])),
                      cost=dict(gold=70000, skill_points=0))
     require(s['skill_learning']['candidate'] == candidate and w['map'] == '057'
-            and sum(o['id'] == 202 for o in dialog['options']) == 1, 'Exact advanced9 candidate required')
+            and sum(o['id'] == 202 for o in dialog['options']) == 1, f'Exact advanced{skill} candidate required')
     return candidate
 
 
-def learning_receipt(s, candidate, rid, rows):
+def learning_receipt(s, candidate, rid, rows, skill=9):
+    skill_mode(skill)
+    require(candidate['skill'] == skill, 'Learning skill differs from selected mode')
     op = s['skill_learning']['operation']; expected = candidate['expected']
-    skill = dict(skill=9, level=0, allocated_sp=0)
-    observed = dict(gold=expected['gold']-70000, skill_points=expected['skill_points'], skill=skill)
+    learned = dict(skill=skill, level=0, allocated_sp=0)
+    observed = dict(gold=expected['gold']-70000, skill_points=expected['skill_points'], skill=learned)
     require(op.get('status') == 'confirmed' and not op.get('prior_session') and op['request_id'] == rid
-            and op['epoch'] == candidate['epoch'] and op['skill'] == 9 and op['expected'] == expected
+            and op['epoch'] == candidate['epoch'] and op['skill'] == skill and op['expected'] == expected
             and op['observed'] == observed, 'Learning unknown/incomplete; no retry')
     packets = received(rows, candidate['epoch']); n = npc(s, 256, near=True); d = s['npc_session']['dialog']
-    require(any(b[0] == 0x49 and learned_skill(b) == skill for b in packets)
+    require(any(b[0] == 0x49 and learned_skill(b) == learned for b in packets)
             and b'\x46' + expected['skill_points'].to_bytes(2, 'little') in packets
             and any(b[0] == 0xbe and gold_update(b) == observed['gold'] for b in packets)
             and any(b[0] == 0xa7 and npc_dialog(b)['npc'] == n['id'] for b in packets), 'Actual49/46/BE/A7 missing')
@@ -113,18 +131,21 @@ def learning_receipt(s, candidate, rid, rows):
     return deepcopy(op)
 
 
-def allocation_intent(s):
-    require([v for v in s['world']['skills'] if v['skill'] == 9] == [dict(skill=9, level=0, allocated_sp=0)]
+def allocation_intent(s, skill=9):
+    skill_mode(skill)
+    require([v for v in s['world']['skills'] if v['skill'] == skill] == [dict(skill=skill, level=0, allocated_sp=0)]
             and s['world']['skill_points'] >= 5
-            and s['skill_allocation_capabilities']['skills']['9'] == dict(skill=9, max_level=5, thresholds=[5,15,25,40,55]),
+            and s['skill_allocation_capabilities']['skills'][str(skill)] == dict(skill=skill, max_level=5, thresholds=[5,15,25,40,55]),
             'Fresh learned0/current allocation profile required')
-    return dict(epoch=s['epoch'], skill=9, points=5,
+    return dict(epoch=s['epoch'], skill=skill, points=5,
                 expected=dict(level=0, allocated_sp=0, skill_points=s['world']['skill_points']))
 
 
-def allocation_receipt(s, body, rid, rows):
+def allocation_receipt(s, body, rid, rows, skill=9):
+    skill_mode(skill)
+    require(body['skill'] == skill, 'Allocation skill differs from selected mode')
     op = s['skill_allocation_operation']; remaining = body['expected']['skill_points']-5
-    result = dict(status=0, success=[dict(skill=9, level=1, allocated_sp=5)], failure=[])
+    result = dict(status=0, success=[dict(skill=skill, level=1, allocated_sp=5)], failure=[])
     require(op.get('status') == 'confirmed' and not op.get('prior_session') and op['request_id'] == rid
             and op['epoch'] == body['epoch'] and op['kind'] == 'allocate_skill_sp'
             and all(op[k] == body[k] for k in ('skill','points','expected'))
@@ -135,11 +156,12 @@ def allocation_receipt(s, body, rid, rows):
     return deepcopy(op)
 
 
-def cast_intent(s):
+def cast_intent(s, skill=9):
+    mode = skill_mode(skill)
     current(s)
-    require(s.get('owner_weaken_capability') == profile(1)
-            and [v for v in s['world']['skills'] if v['skill'] == 9] == [dict(skill=9, level=1, allocated_sp=5)]
-            and s['world']['player']['stats'][11] >= 40, 'Fresh learned9lv1/capability/MP required')
+    require(s.get(mode['capability']) == mode['profile']
+            and [v for v in s['world']['skills'] if v['skill'] == skill] == [dict(skill=skill, level=1, allocated_sp=5)]
+            and s['world']['player']['stats'][11] >= 40, f'Fresh learned{skill}lv1/capability/MP required')
     owner = owner_motion(s)
     candidates = []
     for e in s['world']['entities'].values():
@@ -150,21 +172,24 @@ def cast_intent(s):
         if distance <= 8: candidates.append((distance, e['id'], e))
     require(candidates, 'No fresh stationary monster in range; no cast')
     target = min(candidates, key=lambda r:r[:2])[2]
-    return dict(epoch=s['epoch'], expected=dict(skill=9, level=1, mp=s['world']['player']['stats'][11]),
+    return dict(epoch=s['epoch'], expected=dict(skill=skill, level=1, mp=s['world']['player']['stats'][11]),
                 target={k: target[k] for k in ('key','resource','entry_generation')})
 
 
-def cast_receipt(s, body, rid, rows):
+def cast_receipt(s, body, rid, rows, skill=9):
+    mode = skill_mode(skill)
+    require(body['expected']['skill'] == skill and body['expected']['level'] == 1,
+            'Cast skill/level differs from selected mode')
     op = s['world']['skill_operation']; target = body['target']; before = body['expected']['mp']
-    require(op.get('status') == 'confirmed' and not op.get('prior_session') and op['kind'] == 'owner_weaken'
-            and op['request_id'] == rid and op['epoch'] == body['epoch'] and op['skill'] == 9 and op['level'] == 1
+    require(op.get('status') == 'confirmed' and not op.get('prior_session') and op['kind'] == mode['kind']
+            and op['request_id'] == rid and op['epoch'] == body['epoch'] and op['skill'] == skill and op['level'] == 1
             and op['target'] == target and op['expected'] == dict(mp=before,cost=40)
             and op.get('raw_result') == 1 and op['mp_observed'] and op['success_observed'], 'Cast unknown/incomplete; no retry')
     alarms, debits, updates = [], [], []; last = before
     for b in received(rows, body['epoch']):
         if b[0] == 0x99:
             a = skill_alarm(b)
-            if (a['caster_kind'], a['target_kind'], a['target_id'], a['skill']) == (3,4,int(target['key'][2:]),9): alarms.append(a)
+            if (a['caster_kind'], a['target_kind'], a['target_id'], a['skill']) == (3,4,int(target['key'][2:]),skill): alarms.append(a)
         value = (int.from_bytes(b[3:5], 'little') if len(b)==5 and b[:3]==b'\xbd\x03\x0b' else
                  int.from_bytes(b[24:26], 'little') if len(b)==31 and b[:2]==b'\xbc\x03' else None)
         if value is not None:
@@ -197,7 +222,9 @@ def reviewed_assets(report, cast_proof=None):
 
 
 class Flow:
-    def __init__(self, x, initial, *, prepared=False):
+    def __init__(self, x, initial, *, prepared=False, skill=9):
+        self.mode = skill_mode(skill); self.skill = skill
+        self.paths = dict(PATHS, cast='/api/skill/'+self.mode['prefix'])
         self.prepared=prepared
         self.x = x; self.initial = deepcopy(initial); self.previous = deepcopy(initial)
         self.stages = {k: False for k in PATHS}; self.attempted = set()
@@ -214,7 +241,7 @@ class Flow:
             sys.path.pop(0)
         current(s, None if cross_entry else self.epoch)
         require(not self.x.report['errors'], 'Browser/guard error; stop')
-        report = check(self.initial, self.previous, s, **self.stages, prepared=self.prepared)
+        report = check(self.initial, self.previous, s, **self.stages, prepared=self.prepared, skill=self.skill)
         row = dict(step=label, report=report, auto_review=[])
         self.x.report.setdefault('asset_checks', []).append(row); self.x.save()
         row['auto_review'] = reviewed_assets(report, cast_proof); self.x.save()
@@ -226,7 +253,7 @@ class Flow:
                 'Unexpected entry while checking writes')
         expected = deepcopy(self.counts)
         codes = {'/api/move':0x72, '/api/npc/open':0xa6, '/api/npc/select':0xa6,
-                 PATHS['learned']:0xa6, PATHS['allocated']:0x48, PATHS['cast']:0x98}
+                 self.paths['learned']:0xa6, self.paths['allocated']:0x48, self.paths['cast']:0x98}
         for request in self.x.report['requests'][self.request_at:]:
             path = request['path']
             require(path in codes or path == '/api/npc/close', 'Unexpected business path')
@@ -249,7 +276,7 @@ class Flow:
                 and 'returned' not in self.attempted, 'Previous stage not confirmed')
         self.attempted.add(stage)  # reserve even if click/HTTP fails
         self.x.report['attempted'] = sorted(self.attempted); self.x.save()
-        self.x.click(selector, PATHS[stage], body, fresh=True)
+        self.x.click(selector, self.paths[stage], body, fresh=True)
         return self.x.report['requests'][-1]['body']['request_id']
 
     def confirmed(self, stage, s, proof):
@@ -299,12 +326,13 @@ def recover_and_relogin(x, flow):
     x.report['completed_recovery_no_replay']=True; x.save()
 
 
-def run(x, raw, *, stop_after='cast', prepared=False, stationary_only=False):
+def run(x, raw, *, stop_after='cast', prepared=False, stationary_only=False, skill=9):
+    mode=skill_mode(skill)
     p=x.page; require(raw.exists(),'Existing sanitized RX capture required')
     p.goto(ORIGIN+'/',wait_until='domcontentloaded')
-    p.wait_for_function('!!window.returnScrollUI && !!window.skillLearningUI && !!window.skillAllocationUI && !!window.ownerWeakenUI')
+    p.wait_for_function('!!window.returnScrollUI && !!window.skillLearningUI && !!window.skillAllocationUI && !!window.'+mode['ui'])
     x.select_owned_character(0,CHARACTER); s=x.wait(ready); x.snapshot('fresh_entry',s)
-    flow=Flow(x,s,prepared=prepared); flow.check(s,'fresh_assets'); owner_motion(s)
+    flow=Flow(x,s,prepared=prepared,skill=skill); flow.check(s,'fresh_assets'); owner_motion(s)
     if prepared:
         x.report['prepared_cast_only']=True;x.save()
         return cast_and_recover(x,flow,s,raw,stationary_only=stationary_only)
@@ -331,24 +359,24 @@ def run(x, raw, *, stop_after='cast', prepared=False, stationary_only=False):
     # Existing bounded normal-party movement; NPC coordinates are planning hints.
     s=checked_walk(x,flow,[85,118],limit=24,stop_when=near_npc,allow_collision_replan=True,collision_replan_limit=16)
     flow.check(s,'near_npc'); flow.budget(s); npc(s,256,near=True); x.shot('near-choice-mirror')
-    s=x.npc_menu(256,(1,3,22),lambda state,menus:(flow.check(state,'npc_menu_'+str(menus)),flow.budget(state)))
-    candidate=learning_candidate(s)
-    p.wait_for_function('!skillLearningUI.busy && skillLearningUI.candidate?.skill===9')
+    s=x.npc_menu(256,mode['menu'],lambda state,menus:(flow.check(state,'npc_menu_'+str(menus)),flow.budget(state)))
+    candidate=learning_candidate(s,skill)
+    p.wait_for_function(f'!skillLearningUI.busy && skillLearningUI.candidate?.skill==={skill}')
     open_learning=lambda:p.locator('#npc-options [data-choice="202"]').click()
     cancel_preview(x,open_learning,'#skill-learning-cancel','learning-preview')
     s=flow.check(x.snapshot('before_learning'),'before_learning'); flow.budget(s)
-    require(learning_candidate(s)==candidate,'Learning candidate changed'); open_learning(); offset=raw.stat().st_size
+    require(learning_candidate(s,skill)==candidate,'Learning candidate changed'); open_learning(); offset=raw.stat().st_size
     rid=flow.once('learned','#skill-learning-confirm',{k:v for k,v in candidate.items() if k!='cost'})
     s=x.wait(lambda s:s['epoch']!=flow.epoch or terminal(s,'learned',rid)); x.snapshot('learning_result',s); current(s,flow.epoch)
-    proof=learning_receipt(s,candidate,rid,read_rows(raw,offset)); flow.confirmed('learned',s,proof); flow.budget(s); x.shot('learned9')
+    proof=learning_receipt(s,candidate,rid,read_rows(raw,offset),skill); flow.confirmed('learned',s,proof); flow.budget(s); x.shot(f'learned{skill}')
     p.wait_for_function('skillLearningUI.operation?.status==="confirmed" && !skillLearningUI.busy && !npcUI.busy')
     x.click('#npc-close','/api/npc/close',dict(epoch=s['epoch'],request_id=rid))
     s=x.wait(lambda s:s['epoch']!=flow.epoch or s['npc_session']['dialog'] is None); flow.check(s,'closed_npc'); flow.budget(s)
-    x.panel('skills'); p.locator('#skill-allocation-select').select_option('9'); p.locator('#skill-allocation-points').fill('5')
-    s=flow.check(x.snapshot('before_allocation'),'before_allocation'); body=allocation_intent(s); offset=raw.stat().st_size
+    x.panel('skills'); p.locator('#skill-allocation-select').select_option(str(skill)); p.locator('#skill-allocation-points').fill('5')
+    s=flow.check(x.snapshot('before_allocation'),'before_allocation'); body=allocation_intent(s,skill); offset=raw.stat().st_size
     rid=flow.once('allocated','#skill-allocation-confirm',body)
     s=x.wait(lambda s:s['epoch']!=flow.epoch or terminal(s,'allocated',rid)); x.snapshot('allocation_result',s); current(s,flow.epoch)
-    proof=allocation_receipt(s,body,rid,read_rows(raw,offset)); flow.confirmed('allocated',s,proof); flow.budget(s); x.shot('allocated9-level1')
+    proof=allocation_receipt(s,body,rid,read_rows(raw,offset),skill); flow.confirmed('allocated',s,proof); flow.budget(s); x.shot(f'allocated{skill}-level1')
     if stop_after=='allocation':
         recover_and_relogin(x,flow); x.report['status']='learning_allocation_verified_cast_not_attempted'; x.save(); return
     return cast_and_recover(x,flow,s,raw)
@@ -357,8 +385,8 @@ NO_TARGET = 'No fresh stationary monster in range; no cast'
 NO_STATIONARY_OWNER = 'Fresh stationary owner required'
 
 
-def target_selection_error(s):
-    try: cast_intent(s)
+def target_selection_error(s, skill=9):
+    try: cast_intent(s,skill)
     except AssertionError as error:
         if str(error) not in (NO_TARGET, NO_STATIONARY_OWNER): raise
         return str(error)
@@ -379,11 +407,11 @@ def recover_target_position(x, flow):
     return s
 
 
-def prepare_cast_target(x, flow, *, stationary_only=False):
+def prepare_cast_target(x, flow, *, stationary_only=False, skill=9):
     """Fresh selection, optional town exit, one current-entity approach; no cast."""
     s=flow.check(x.snapshot('fresh_cast_target'),'fresh_cast_target'); flow.budget(s)
     require(writes(s).get('zone:send:152',0)==0,'Unexpected cast before target')
-    error=target_selection_error(s)
+    error=target_selection_error(s,skill)
     if error is None: return s
     if stationary_only:
         # A normal arrival need not emit a final stationary75 (T039).
@@ -392,16 +420,16 @@ def prepare_cast_target(x, flow, *, stationary_only=False):
         def stationary_target(state):
             if not ready(state): return False
             flow.check(state,'stationary_wait_assets'); flow.budget(state)
-            return target_selection_error(state) is None
+            return target_selection_error(state,skill) is None
         return x.wait(stationary_target,timeout=30)
     if s['world']['map']=='057':
         # This verified exit belongs only to fresh057, never to current003.
         s=checked_walk(x,flow,[180,84],transition='003',limit=32,
                        allow_collision_replan=True,collision_replan_limit=16)
-        error=target_selection_error(s)
+        error=target_selection_error(s,skill)
     if error==NO_STATIONARY_OWNER:
         s=recover_target_position(x,flow)
-        error=target_selection_error(s)
+        error=target_selection_error(s,skill)
     if error is None: return s
     require(error==NO_TARGET,'Fresh stationary owner required')
     if not monster_visible(s):
@@ -412,39 +440,40 @@ def prepare_cast_target(x, flow, *, stationary_only=False):
             flow.check(state,'target_visibility_assets'); flow.budget(state)
             return monster_visible(state)
         s=x.wait(visible,timeout=3)
-        error=target_selection_error(s)
+        error=target_selection_error(s,skill)
         if error is None: return s
         require(error==NO_TARGET,'Fresh stationary owner required')
     s=approach_visible_monster(x,s,walker=lambda session,goal,**options:checked_walk(session,flow,goal,**options))
     # The normal movement may retain the reported start; never rewrite it.
-    error=target_selection_error(s)
+    error=target_selection_error(s,skill)
     if error==NO_STATIONARY_OWNER:
         s=recover_target_position(x,flow)
     def selectable(state):
         if not ready(state): return False
         flow.check(state,'target_wait_assets'); flow.budget(state)
-        return target_selection_error(state) is None
+        return target_selection_error(state,skill) is None
     s=x.wait(selectable,timeout=10)
     flow.check(s,'current_target_assets'); flow.budget(s)
-    cast_intent(s)  # Re-select only the current entry; approach_hint is not an identity.
+    cast_intent(s,skill)  # Re-select only the current entry; approach_hint is not an identity.
     return s
 
 
 def cast_and_recover(x,flow,s,raw,*,stationary_only=False):
+    skill=flow.skill; mode=flow.mode; prefix=mode['prefix']; ui=mode['ui']
     p=x.page;x.panel('skills')
     p.wait_for_function('!skillAllocationUI.busy && !!worldPreview.live')
-    s=prepare_cast_target(x,flow,stationary_only=stationary_only)
-    body=cast_intent(s)
+    s=prepare_cast_target(x,flow,stationary_only=stationary_only,skill=skill)
+    body=cast_intent(s,skill)
     flow.check(s,'before_cast_selection'); flow.budget(s)
     p.locator('#monster-list').select_option(body['target']['key'])
-    open_cast=lambda:p.locator('#owner-weaken-select').click()
-    cancel_preview(x,open_cast,'#owner-weaken-cancel','weaken-preview')
+    open_cast=lambda:p.locator('#'+prefix+'-select').click()
+    cancel_preview(x,open_cast,'#'+prefix+'-cancel',mode['label']+'-preview')
     s=flow.check(x.snapshot('before_cast'),'before_cast'); flow.budget(s)
-    require(cast_intent(s)==body,'Fresh selected target/MP changed; no cast'); open_cast()
-    require(p.evaluate('b=>ownerWeakenUI.previewValid() && ownerWeakenUI.preview?.mp===b.expected.mp && ownerWeakenUI.preview?.target.key===b.target.key',body),'Normal target preview not valid')
-    offset=raw.stat().st_size; rid=flow.once('cast','#owner-weaken-confirm',body)
+    require(cast_intent(s,skill)==body,'Fresh selected target/MP changed; no cast'); open_cast()
+    require(p.evaluate(f'b=>{ui}.previewValid() && {ui}.preview?.mp===b.expected.mp && {ui}.preview?.target.key===b.target.key',body),'Normal target preview not valid')
+    offset=raw.stat().st_size; rid=flow.once('cast','#'+prefix+'-confirm',body)
     s=x.wait(lambda s:s['epoch']!=flow.epoch or terminal(s,'cast',rid)); x.snapshot('cast_result',s); current(s,flow.epoch)
-    proof=cast_receipt(s,body,rid,read_rows(raw,offset)); flow.confirmed('cast',s,proof); flow.budget(s); x.shot('weaken-result')
+    proof=cast_receipt(s,body,rid,read_rows(raw,offset),skill); flow.confirmed('cast',s,proof); flow.budget(s); x.shot(mode['label']+'-result')
     recover_and_relogin(x,flow)
     x.report['status']='confirmed_flow_recovery_relogin'; x.save()
 
@@ -459,18 +488,20 @@ def main(argv=None):
     parser.add_argument('--execute',action='store_true'); parser.add_argument('--output',required=True)
     parser.add_argument('--gateway-pid',type=int,required=True)
     parser.add_argument('--stop-after',choices=('allocation','cast'),default='cast')
-    parser.add_argument('--prepared-cast',action='store_true',help='Fresh learned9lv1 only; forbids return/learning/allocation')
+    parser.add_argument('--skill',type=int,choices=(9,10),default=9,help='Fixed skill mode; legacy default9, bind10')
+    parser.add_argument('--prepared-cast',action='store_true',help='Fresh selected skill lv1/allocated5 only; forbids return/learning/allocation')
     parser.add_argument('--stationary-only',action='store_true',help='Prepared only: wait at most30s for current in-range target; no approach or pre-cast resync')
     a=parser.parse_args(argv); require(a.execute and a.gateway_pid>0,'Explicit root-owned execution required')
+    mode=skill_mode(a.skill)
     require(not a.stationary_only or a.prepared_cast,'Stationary observation requires prepared mode')
     out=(ROOT/a.output).resolve()
-    require(out.parent==ROOT/'var' and out.name.startswith('t937-weaken-actual'),'Fresh dedicated output required')
+    require(out.parent==ROOT/'var' and out.name.startswith(mode['output']),'Fresh dedicated output required')
     out.mkdir(exist_ok=False)
     raw=ROOT/'var/transition-packets.ndjson'; require(raw.exists(),'Capture must exist before login'); offset=raw.stat().st_size
     report=dict(status='running',actual_game_server=True,synthetic_events=False,gateway_pid_attested=a.gateway_pid,
-                ended_offline=False,stop_after=a.stop_after,
+                ended_offline=False,stop_after=a.stop_after,skill=a.skill,
                 source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
-                limits=[('Prepared cast only: no return item, learning or SP allocation; at most one9lv1/40MP.' if a.prepared_cast else 'One return8593, one learn9/70000GP, one5SP, at most one9lv1/40MP.'),
+                limits=[(f'Prepared cast only: no return item, learning or SP allocation; at most one{a.skill}lv1/40MP.' if a.prepared_cast else f'One return8593, one learn{a.skill}/70000GP, one5SP, at most one{a.skill}lv1/40MP.'),
                         'No pending-cut, random0/14/refusal, damage-value, SQL or Windows acceptance claim.',
                         'Root authorizes strict fresh67 non-increasing clocks and same-cast exact40MP/99 review only.',
                         'Other asset review or unknown stops; no external evidence resumption or business retry.'])
@@ -478,7 +509,7 @@ def main(argv=None):
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless=True)
         x=OwnedSession(browser.new_page(viewport={'width':1440,'height':1100}),out,report,extra_sources=EXTRA)
-        try: run(x,raw,stop_after=a.stop_after,prepared=a.prepared_cast,stationary_only=a.stationary_only)
+        try: run(x,raw,stop_after=a.stop_after,prepared=a.prepared_cast,stationary_only=a.stationary_only,skill=a.skill)
         except Exception as error:
             report.update(status='stopped_requires_root_review',failure=dict(type=type(error).__name__,
                           message=str(error)[:1400] if type(error) is AssertionError else ''))
