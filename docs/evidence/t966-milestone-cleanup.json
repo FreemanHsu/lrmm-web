@@ -1,0 +1,18 @@
+{
+  "task": "t966",
+  "head": "f948c4ef5edbeb8c55da7e01d903143210726205",
+  "branch": "refs/heads/codex/t966-self-effect-selection",
+  "stable_patch_equal": true,
+  "integrations": [
+    [
+      "f948c4ef",
+      "c67e694d"
+    ]
+  ],
+  "bundle_verified": true,
+  "bundle_sha256": "9ec49d1fe86e997b46071005b9297f9448da1db6da485ad61d91da9dd6cfb47e",
+  "status": "verified_archived_worktree_and_exact_branch_removed",
+  "archived_var_count": 7,
+  "archive_manifest_sha256": "0fd820c84544b73d738faa84a04807f7a3deb4f5fafd204e1aa6014fa5030a9d",
+  "archive_path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t966"
+}

@@ -1,0 +1,27 @@
+{
+  "status": "accepted_original28lv3_normal_presentation",
+  "actual_game_server": false,
+  "original_source_pins": 10,
+  "frames": 16,
+  "pixels": 204254,
+  "creation_count": 2,
+  "audio_requests": 2,
+  "sound": 237,
+  "visual_completion_ms": 750,
+  "visual_cleanup_ms": 775,
+  "root_rebuild_byte_equal_to_agent": true,
+  "old_cache_files_unchanged": 254,
+  "shared_cache_files": 257,
+  "python_asset_tests": 4,
+  "related_js_tests": 37,
+  "normal_browser_checks": 12,
+  "bind_regression_checks": 28,
+  "selection_regression_checks": 8,
+  "visual_review": "Root inspected original double blue/violet self effect at600ms on normal world canvas.",
+  "limits": [
+    "No additional real28cast or natural45end",
+    "No attack interval or otherlevels/type coverage",
+    "Windows phase/mixer and audible output unverified",
+    "Visual end never clears authoritative effect; serverend never directly deletes finiteparticles"
+  ]
+}

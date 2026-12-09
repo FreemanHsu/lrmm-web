@@ -1016,6 +1016,18 @@
     "owner-bind/manifest.json": {
       "bytes": 753341,
       "sha256": "8ea8556b265b4d4174e6fc1f7a6893c799c0cda49c1c3b4d585d691ed6fa7db5"
+    },
+    "owner-speed/owner-speed-assets.js": {
+      "bytes": 3019766,
+      "sha256": "fba5d331f9efd82d4e4ae1668bcefe7c3700617f0367769bf1cf135c9e02daeb"
+    },
+    "owner-speed/manifest.json": {
+      "bytes": 168742,
+      "sha256": "319c5499036a5638de0c35b936f0b25990be274d661d9c883a6ab1024e8a482c"
+    },
+    "owner-speed/0237.wav": {
+      "bytes": 70604,
+      "sha256": "250bc01c71895ac1c73af2fbd58d176ee3d9565d0f3df6c7f21aad1c0c7c4203"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial. T958 adds owner10lv1 ef060 plus local cosmetic CRT-mod3 ef061/062/063 and two WAV98 creation requests; original RNG seed sequence and Windows mixer remain unverified."
