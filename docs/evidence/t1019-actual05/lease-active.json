@@ -1,0 +1,47 @@
+{
+  "owner": "root",
+  "status": "active",
+  "character": "1707120702",
+  "slot": 2,
+  "purpose": "T1019 bounded ordinary208 growth, at most3 current197 kills only after each full settlement",
+  "source_commit": "85cdac681ef67eef7ec9054a43ca4b7caaeda1e4",
+  "loaded_gateway_commit": "85cdac681ef67eef7ec9054a43ca4b7caaeda1e4",
+  "gateway_pid": 70750,
+  "ssh_pid": 70749,
+  "session": 61457,
+  "before_offline_epoch": 675,
+  "offline_state_sha256": "686fea4bf5fd30d4ef2945fef4092a625055c56a0c907e1e541d1d6f7151aff5",
+  "account_ref": "configured test account (not emitted)",
+  "expected_end": "One summon, at most3 distinct current197 attacks with full raw settlement between each,24 total segments,600sec, immediate health-stop; one normal recall/resync/logout; no item/skill/loot",
+  "started_at_utc": "2026-12-09T14:49:50.941574+00:00",
+  "before": {
+    "level": 16,
+    "experience": "25700",
+    "map": "023",
+    "gold": 771112,
+    "pocket1": {
+      "resource": 208,
+      "level": 17,
+      "experience": "31869",
+      "hp": 143,
+      "max_hp": 143,
+      "mp": 52,
+      "max_mp": 52
+    },
+    "pockets": 6,
+    "active": 0,
+    "cell": [
+      180,
+      122
+    ]
+  },
+  "before_owned_close": {
+    "epoch": 674,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  }
+}
