@@ -27,3 +27,5 @@ fresh 当前 offline 检查、slot0 arlen1707 正常选角、OwnedSession 一次
 ## root集成审查
 
 ca508278→9f48d4ee。root重跑16专项及7旧火球检查；首次有限目标收紧HP>1并加入既有当前目标拒绝检查，避免原1HP特殊边界。旧helper未改；原99名义量与绝对HP保持分离。实服尚未执行，证据evidence/t997-root。
+
+actual01 fresh629完整角色已到、实体列表仍空，立即停止、零移动/施放/经济后offline630；不是服务器技能失败或产品缺陷。root仅新增最多20秒/40次只读实体等待，每次复核同entry/完整资产/原send计数，资产异常立即停止；无survey、不借旧实体、不自动重试施放。原失败报告保留。

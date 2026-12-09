@@ -95,6 +95,21 @@ class SnatcherLiveModeTests(unittest.TestCase):
             s=fixture();edit(s)
             with self.assertRaises(d.SnatcherStop):d.snatcher_choose(s)
 
+    def test_entry_visibility_wait_is_read_only_bounded_and_checks_assets(self):
+        empty=fixture();empty['world']['entities']={};ready=fixture()
+        x=SimpleNamespace(page=Mock(),state=Mock(side_effect=[empty,ready]));flow=Mock()
+        self.assertIs(d.snatcher_wait_visible(x,flow,empty),ready)
+        self.assertEqual(x.page.wait_for_timeout.call_args_list,[((500,),),((500,),)])
+        self.assertEqual(flow.check.call_count,2);self.assertEqual(flow.budget.call_count,2)
+        x=SimpleNamespace(page=Mock(),state=Mock(return_value=empty));flow=Mock()
+        with self.assertRaisesRegex(d.SnatcherStop,'20s read-only'):d.snatcher_wait_visible(x,flow,empty)
+        self.assertEqual(x.state.call_count,40);self.assertEqual(flow.check.call_count,40)
+        self.assertEqual(flow.budget.call_count,40)
+        x=SimpleNamespace(page=Mock(),state=Mock(return_value=ready));flow=Mock()
+        flow.check.side_effect=d.SnatcherStop('protected difference')
+        with self.assertRaisesRegex(d.SnatcherStop,'protected difference'):d.snatcher_wait_visible(x,flow,empty)
+        self.assertEqual(x.state.call_count,1)
+
     def test_three_independent_proofs_full_hp_damage0_and_any_arrival_order(self):
         import itertools
         for damage in (0,16,65535):

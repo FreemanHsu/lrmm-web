@@ -518,6 +518,16 @@ def snatcher_walk(x,flow,goal,*,limit=4):
     return s
 
 
+def snatcher_wait_visible(x,flow,s):
+    """Role completion precedes entity streaming; at most20s of read-only waits."""
+    for poll in range(41):
+        if monster_visible(s): return s
+        if poll==40: raise SnatcherStop('No current visible monster after20s read-only entry wait; no approach or cast')
+        x.page.wait_for_timeout(500)
+        s=x.state();flow.check(s,'snatcher_visibility_'+str(poll+1));flow.budget(s)
+    raise AssertionError('Unreachable visibility budget')
+
+
 def snatcher_prepare(x,flow,s):
     # One approach, selected from current visible entities, and at most one
     # normal resync. Never borrow T970 movement eligibility for skill5.
@@ -559,7 +569,7 @@ def run_snatcher(x,raw):
     require(writes(s)=={'zone:send:100':1,'zone:send:105':1},'Unexpected fresh-entry business')
     flow=SnatcherFlow(x,s)
     try:
-        flow.check(s,'fresh_snatcher_assets');s=snatcher_prepare(x,flow,s)
+        flow.check(s,'fresh_snatcher_assets');s=snatcher_wait_visible(x,flow,s);s=snatcher_prepare(x,flow,s)
         target=snatcher_choose(s);p.locator('#monster-list').select_option(target['key'])
         require(p.locator('#skills-panel').is_hidden(),'Fresh skills panel must be closed')
         p.locator('#skills-toggle').focus();p.keyboard.press('i')
