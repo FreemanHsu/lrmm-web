@@ -1,0 +1,25 @@
+PASS strict pack rejects changed sources, family rules, action timing, malformed pixels and WAV86 stereo
+PASS only current confirmed skill8 level1–4 with exact MP/success/raw1/damage and target starts
+PASS integer feet, actual actor/map/tick binding and strict target identity are required
+PASS all levels select only their original first slot; render is pure, no historical wallclock catch-up
+PASS logicTick permits multiple actual phases at same wall time, rejects same/old phase, skips no imaginary phase
+PASS 450ms charge creates flight once, follows caster, and completed zero frame survives until next actual phase
+PASS same projected cell arrives before exact point, still moves/times and only next phase deletes flight
+PASS original asymmetric integer axes, persistent error, moving target and frozen projectile origin
+PASS native truncation and map clamps govern arrival, not Euclidean proximity
+PASS ef002 action1 ping-pongs 0..10,10..0 while ef011 loops 0..4, never final unused step
+PASS arrival at a nonzero flight frame keeps the native remaining timer update and byte residual
+PASS impact finite terminal steps reset and remove at 750/350ms; short chain retains caster pose until 750ms
+PASS nine caster directions and alternating 50/25ms action3; unverified target action4 stays unavailable
+PASS caster and target actor replacement/removal, map resize, generation change and fractional later foot invalidate without successor
+PASS context world/epoch/stream mutation, snapshot resets, prior_session and stale context never replay
+PASS RGB565 OR/u16 overflow preserves keep30 pixel and alpha, camera clipping and owner draw order
+PASS marked blend keeps the native 5-bit green destination and word overflow across keep values
+PASS sound defaults off, each successor obeys current toggle/volume, playing audio ends naturally
+PASS late and rejected audio promises cannot resurrect after completion/reset/dispose or overwrite newer cast
+PASS each motion/finite sound has late-onset expiry and error/throw disposal without affecting visuals
+PASS receipt dedup capacity cannot evict and replay old effects
+PASS verified419 hit starts only at impact, full12 steps/24 phases and outlives level3 impact particles
+PASS unverified clips, nonidle and dead targets never queue hit pose for later replay
+PASS later attack, move, death, clip change and generation retire hit with no resume
+24 low fireball groups passed; synthetic sparse fixture only (no original pixel claim)

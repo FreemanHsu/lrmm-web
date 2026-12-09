@@ -1,0 +1,31 @@
+{
+  "status": "finite_original13_presentation_offline_accepted",
+  "product_commit": "bb78447a9b57cd63d12fd55ce10a829150bd19ec",
+  "driver_worktree_sha256": "463fad305365135197e60b510da79746dee422a95f02e6e920eb11374d2283a3",
+  "normal_browser_checks": 19,
+  "old_low_browser_checks": 37,
+  "browser": "159.0.8154.58",
+  "original_center": {
+    "frames": 13,
+    "steps": 56,
+    "pixels": 562739,
+    "root_matches_isolated": true,
+    "audio219": false
+  },
+  "tests": {
+    "resource_units": 8,
+    "new_presentation_groups": 15,
+    "old_low_groups": 24
+  },
+  "screenshots_root_inspected": [
+    "browser-01/area-damage-lv1-400ms.png",
+    "browser-01/area-damage-lv2-400ms.png"
+  ],
+  "limits": [
+    "Synthetic two-target rows are NOT real multiplayer/multi-target skill evidence",
+    "Center posture1/state2 and resistance14 visuals partial",
+    "No Windows frame/audio-device comparison",
+    "No new live cast or asset mutation; T881 original evidence reused",
+    "Per-entry presentation dedup cap256 remains a long-session coverage debt"
+  ]
+}

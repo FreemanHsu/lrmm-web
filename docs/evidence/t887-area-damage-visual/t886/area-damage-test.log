@@ -1,0 +1,16 @@
+PASS strict original source and center schema including event18, silent219, sparse ordering and family references
+PASS only fresh confirmed13 two-level rows; malformed and foreign/history/failed receipts do not start
+PASS two levels have independent target slots and repeated caster sounds; final valid row controls direction
+PASS center only on a real successfully bound row; empty/unbound/resist receipts consume once and retire old chains
+PASS invalid binding does not block other rows, and 13bit subordinate identities do not widen old skill8 gate
+PASS 25ms only: same/old phase ignored, skipped phases not caught up, draw and wallclock never advance
+PASS center immediate background, real target following, exactly55 phases then zero frame until next phase, no219
+PASS target draw is per owner with no sibling removal; caster draw retains all charge slots and target Y ordering is host-owned
+PASS center never starts action4, noncenter verified419 gets24 phases and death/attack interrupt without replay
+PASS same-generation death preserves particles and ground, but replacement/removal/generation/map-size invalidates only affected actor
+PASS context/map/epoch/generation/offline/dispose isolates objects and snapshot reset never replays same request
+PASS caster alternating50/25ms expires at750ms; cancellation leaves all target/ground effects
+PASS independent slot audio natural endings, disable stops without catch-up and enabled successors use current volume
+PASS late audio promises cannot resurrect after expiry/reset/removal/disable or affect another target
+PASS dedup capacity does not evict consumed receipts
+15 area damage groups passed; synthetic sparse fixtures only (no original pixel/live/Windows claim)

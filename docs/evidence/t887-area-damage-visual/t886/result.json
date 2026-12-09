@@ -1,0 +1,20 @@
+{
+  "task": "T886",
+  "baseline": "a1f48c24d9cff0eb270a86f08fe2ad1c0ad334e1",
+  "offline_only": true,
+  "synthetic_fixtures": true,
+  "area_groups": 15,
+  "low_fireball_groups": 24,
+  "original_pixels_verified": false,
+  "live_verified": false,
+  "chrome_verified": false,
+  "source_sha256": {
+    "web/area-damage-presentation.js": "3db79b9e02e5206ec22f6d1476560568fa498bc71c83150969e0b78606c524ca",
+    "web/low-fireball-presentation.js": "3949999c013474112ce1b6798707e4dd27ed8a1057d8c6b52c3d1f6f44becd8f",
+    "tests/js/area-damage-presentation.test.js": "ba0f318b0d164ecdbe068a6c3493f8f308d600727c4918fb431f0a77c4cc0602",
+    "tests/js/low-fireball-presentation.test.js": "aae1349d24959223e759126e78b5bdef9714ddc79c0c2ecde107a6063c1bee75",
+    "docs/evidence/t883-area-damage-visual-source/source.json": "62f8f04740ab3d79c33f11cca93a672ba7f33702728de0d4e0ef662560e66839",
+    "var/t886/area-damage-test.log": "e707ba3d07981dfb618a7290fa378d65641557446e357a6a91745bde81618e2f",
+    "var/t886/low-fireball-test.log": "328599a76667c8d276835b15d8f36d816854c6d7ba48e4d915f39c47eaacceb0"
+  }
+}

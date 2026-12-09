@@ -58,6 +58,11 @@ def verify(page,out,r):
   check('areaDamagePresentation.instances.length===2','same-generation death retains confirmed particles')
   page.evaluate('''()=>{const old=worldPreview.remoteActors.get('4:2048');old.player={...old.player,pos:{...old.player.pos}};worldPreview.render()}''')
   check('areaDamagePresentation.instances.length===1','same-id actor replacement releases only its own chain')
+  if level==1:
+   page.evaluate('worldPreview.setPaused(false)')
+   page.wait_for_function('areaDamagePresentation.instances.length===0')
+   page.evaluate('worldPreview.setPaused(true)')
+   check('areaDamagePresentation.instances.length===0','normal RAF phases finish target and independent center without extra writes')
   page.evaluate("window.dispatchEvent(new Event('pagehide'));worldPreview.render()")
   check('areaDamagePresentation.instances.length===0 && areaDamagePresentation.context===null','pagehide releases effects without redraw resurrection')
  r['normal_cancel_and_cast_cycles']=2
