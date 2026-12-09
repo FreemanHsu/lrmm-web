@@ -57,6 +57,8 @@ from chat_session import ChatSession
 from hero_revival_session import HeroRevivalSession
 from return_scroll_session import ReturnScrollSession
 from pet_target_session import PetTargetSession
+from pet_positive_session import PetPositiveSession
+from pet_positive_skill import profile as pet_positive_profile
 from npc import npc_request,system_message
 from dialogs import DialogSession
 from npc_policy import POLICY,capabilities
@@ -90,7 +92,7 @@ from selected_move_plan import build_selected_move_plan
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,ChatSession,PetStatItemSession,EquipmentEnchantSession,DyeItemSession,StatItemSession,PetSynthesisExecutionSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,AreaDamageSession,Bridge):
+class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,HeroRevivalSession,ChatSession,PetStatItemSession,EquipmentEnchantSession,DyeItemSession,StatItemSession,PetSynthesisExecutionSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestActionSession,ShopSession,SkillEffectSession,AreaDamageSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -116,11 +118,11 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
   self.init_chat_session()
   self.init_hero_revival()
   self.init_return_scroll()
-  self.init_pet_target()
+  self.init_pet_target();self.init_pet_positive()
   self.init_stat_item_delays()
  def _hero_revival_other_idle(self):
   # Death ends local movement/combat, but never bypasses pending asset owners.
-  self.check_return_scroll_idle();self.check_pet_target_idle()
+  self.check_return_scroll_idle();self.check_pet_target_idle();self.check_pet_positive_idle()
   self.check_skill_idle();super().check_shop_idle();self.check_pet_summon_idle();self.check_pet_revive_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle();self.check_storage_idle()
   if (self.inventory_intent is not None or self.world['pickup_pending']
       or self.dialog_session.pending is not None or self.dialog_session.uncertain):
@@ -143,11 +145,11 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
    self.invalidate_starter_snapshot_context();self.starter_snapshot_error='entry_evidence_unavailable'
    self.emit('starter_snapshot_unavailable',reason=self.starter_snapshot_error,opcode=body[0])
  def check_skill_idle(self):
-  self.check_pet_target_idle()
+  self.check_pet_target_idle();self.check_pet_positive_idle()
   super().check_skill_idle()
  def check_shop_idle(self):
   # Historical shop gate is shared by all mutually exclusive asset/actions.
-  super().check_shop_idle();self.check_pet_summon_idle();self.check_pet_revive_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle();self.check_storage_idle();self.check_hero_revival_idle();self.check_return_scroll_idle();self.check_pet_target_idle()
+  super().check_shop_idle();self.check_pet_summon_idle();self.check_pet_revive_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle();self.check_storage_idle();self.check_hero_revival_idle();self.check_return_scroll_idle();self.check_pet_target_idle();self.check_pet_positive_idle()
  def _storage_policy(self,resource,mapid):
   # T461 observed deployment + T459 original native type3 menu. Runtime still
   # requires the actual current kind5 object and the server's acceptance.
@@ -189,7 +191,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
  def check_storage_shared_idle(self):
   # Skip only our own storage lock; check all other shared owners, including
   # movement, at preparation AND the real Connection write guard.
-  self.check_return_scroll_idle();self.check_pet_target_idle();super().check_shop_idle();self.check_skill_idle();self.check_pet_summon_idle();self.check_pet_revive_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle()
+  self.check_return_scroll_idle();self.check_pet_target_idle();self.check_pet_positive_idle();super().check_shop_idle();self.check_skill_idle();self.check_pet_summon_idle();self.check_pet_revive_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle()
   if (not self.world or self.pending is not None or self.world['combat']['target']
       or self.inventory_intent is not None or self.world['pickup_pending']
       or self.dialog_session.pending is not None or self.dialog_session.uncertain):
@@ -197,7 +199,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
  def _pet_summon_other_idle(self):
   super()._pet_summon_other_idle();self.check_pet_revive_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle();self.check_storage_idle()
  def _starter_reward_other_idle(self):
-  self.check_return_scroll_idle();self.check_pet_target_idle();super()._starter_reward_other_idle();self.check_pet_synthesis_idle()
+  self.check_return_scroll_idle();self.check_pet_target_idle();self.check_pet_positive_idle();super()._starter_reward_other_idle();self.check_pet_synthesis_idle()
  def _pet_revive_other_idle(self):
   super()._pet_revive_other_idle();self.check_pet_synthesis_idle();self.check_starter_reward_idle();self.check_storage_idle()
  def _evasion_profile(self):
@@ -232,6 +234,10 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
   if world.get('skills_snapshot_complete') is not True or type(world.get('skills')) is not list:return None
   rows=[row for row in world['skills'] if type(row) is dict and type(row.get('skill')) is int and row['skill']==11]
   return area_stun_profile(rows[0].get('level')) if len(rows)==1 else None
+ def _pet_positive_profile(self,caster):
+  # T1015 current fixed27-column18/3 +278 race5 matched original T923.
+  # Deployment-bound permission; not arbitrary runtime skills/configuration.
+  return pet_positive_profile(caster)
  def _owner_cleanse_profile(self):
   world=self.world or {}
   if world.get('skills_snapshot_complete') is not True or type(world.get('skills')) is not list:return None
@@ -314,6 +320,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
   if (after is not before and context is self.owner_pet_context and self._owner_pet_current()
       and after.snapshot()['last_sequence']==self.skill_rx_seq):
    self.observe_pet_target_owner(body,before,after)
+   self.observe_pet_positive_owner(body,before,after)
    self.observe_pet_heal_owner(body,before,after)
    self.observe_area_heal_owner(body,before,after)
    self.observe_pet_stat_owner(body,before,after)
@@ -328,7 +335,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
   return parsed
  def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
  def set_phase(self,phase,**data):
-  self.pet_target_phase(phase)
+  self.pet_target_phase(phase);self.pet_positive_phase(phase)
   self.return_scroll_phase(phase)
   self.hero_revival_phase(phase)
   if phase!='online':self.invalidate_map_collision();self.invalidate_starter_reward('disconnected')
@@ -359,7 +366,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
   if self.world:self.world['consumable_delay_state']=self.stat_item_delay_state()
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
    'epoch':self.epoch,'entry_generation':self.entry_generation,'retry':self.retry,'chat':self.chat_snapshot(),'hero_revival':self.hero_revival_snapshot(),'world':self.world,'characters':self.characters,
-   'inventory_transfer_capability':transfer_capability(),'enchant_capability':enchant_capability(),'enchant_capabilities':enchant_capabilities(),'dye_item_capabilities':{'profiles':dye_profiles()},'pet_target_capabilities':self.pet_target_capability_view(),'pet_target_operation':self.pet_target_operation_view(),'return_scroll_capabilities':self.return_scroll_capability_view(),'return_scroll_operation':self.return_scroll_operation_view(),'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'owner_cleanse_capability':self.owner_cleanse_capability_view(),'owner_snatcher_capability':self.owner_snatcher_capability_view(),'fireball_capability':self.fireball_capability_view(),'monster_stun_capability':self.monster_stun_capability_view(),'owner_weaken_capability':self.owner_weaken_capability_view(),'owner_bind_capability':self.owner_bind_capability_view(),'area_stun_capability':self.area_stun_capability_view(),'area_heal_capability':self.area_heal_capability_view(),'area_damage_capability':self.area_damage_capability_view(),
+   'inventory_transfer_capability':transfer_capability(),'enchant_capability':enchant_capability(),'enchant_capabilities':enchant_capabilities(),'dye_item_capabilities':{'profiles':dye_profiles()},'pet_target_capabilities':self.pet_target_capability_view(),'pet_target_operation':self.pet_target_operation_view(),'pet_positive_capabilities':self.pet_positive_capability_view(),'pet_positive_operation':self.pet_positive_operation_view(),'return_scroll_capabilities':self.return_scroll_capability_view(),'return_scroll_operation':self.return_scroll_operation_view(),'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'owner_cleanse_capability':self.owner_cleanse_capability_view(),'owner_snatcher_capability':self.owner_snatcher_capability_view(),'fireball_capability':self.fireball_capability_view(),'monster_stun_capability':self.monster_stun_capability_view(),'owner_weaken_capability':self.owner_weaken_capability_view(),'owner_bind_capability':self.owner_bind_capability_view(),'area_stun_capability':self.area_stun_capability_view(),'area_heal_capability':self.area_heal_capability_view(),'area_damage_capability':self.area_damage_capability_view(),
    'storage_session':self.storage_session_view(),'storage_capabilities':self.storage_capabilities_view(),
    'storage_operation':self.storage_operation_view(),'storage_operations':self.storage_operations_view(),
    'storage_purchase_operation':self.storage_purchase_operation_view(),'storage_purchase_operations':self.storage_purchase_operations_view(),
@@ -594,7 +601,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
    self.owner_motion_commands.reset(self.epoch,self.entry_generation,p['cell']);self.publish_owner_motion()
    self.reset_owner_pet_entry();self.reset_pet_summon_entry();self.reset_quest_entry();self.reset_pet_revive_entry();self.reset_pet_synthesis_entry()
    self.return_scroll_entry()
-   self.pet_target_entry()
+   self.pet_target_entry();self.pet_positive_entry()
    self.emit('entry',map=self.world['map'],cell=p['cell'],budget=p['budget'],entity_id=p['entity_id'],server_tick=self.world['clock']['server_tick'])
    self.emit('gold',gold=p['gold'],received_ms=t)
   elif op==0xf8 and self.world:
@@ -753,7 +760,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
    else:self.emit('unattributed_pickup_rejection',opcode=op)
   elif op in (0x7b,0x7c) and self.world:
    event=attack_event(b,self.world['player']['entity_id']);event['received_ms']=t
-   self.pet_target_combat(event['source'])
+   self.pet_target_combat(event['source']);self.pet_positive_combat(event['source'])
    e=self.world['entities'].get(event['target'])
    if e and e.get('hp')is not None:
     e['hp']=max(0,e['hp']-event['damage']);self.emit('entity',entity=dict(e))
@@ -765,6 +772,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
    effect=self.observe_skill_effect_state(b)
    self.observe_evasion_effect(effect)
    self.observe_owner_cleanse_effect(b)
+   self.observe_pet_positive_effect(b)
   elif op==0x95:
    skill=int.from_bytes(b[7:9],'little') if len(b)>=12 else None
    if skill==13:self.observe_area_damage_result(b)
@@ -777,6 +785,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
     else:self.observe_area_stun_result(b)
   elif op==0x99:
    self.observe_pet_target_alarm(b)
+   self.observe_pet_positive_alarm(b)
    self.observe_skill_alarm(b)
   elif op==0x9a:
    # Diagnostic fields only; the uninitialized tail is never read or exposed.
@@ -858,7 +867,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
    self.check_skill_learning_continuity()
    self.observe_ordinary_pickup(b);self.check_ordinary_pickup_continuity()
    self.check_pet_stat_continuity()
-   self.check_pet_target_continuity()
+   self.check_pet_target_continuity();self.check_pet_positive_continuity()
    self.check_evasion_continuity();self.check_pet_heal_continuity();self.check_owner_snatcher_continuity();self.check_owner_cleanse_continuity();self.check_fireball_continuity();self.check_monster_stun_continuity();self.check_area_stun_continuity();self.check_area_heal_continuity();self.check_area_damage_continuity();self.check_storage_item_continuity();self.check_storage_purchase_continuity();self.check_storage_gold_continuity();self.check_storage_pet_continuity()
    if scroll_before is not None and scroll_own and scroll_before[0] is self.world and scroll_before[1] is self.owner_pet_context:
     self.observe_pet_revive_scroll(b,scroll_before[2],self.owner_pets,scroll_before[4],self.world['player'].get('gold'),inventory_before=scroll_before[3],inventory_after=self.world['inventory'])
@@ -885,7 +894,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
    self.world['consumable_delay_state']=self.stat_item_delay_state()
    self.hero_revival_ready()
    self.return_scroll_ready()
-   self.pet_target_ready()
+   self.pet_target_ready();self.pet_positive_ready()
    if not current() or not self.ready or self.phase!='online':return
    if self.transition:
     self.transition.update(to_map=self.world['map'],cell=self.world['player']['cell'],epoch=self.epoch,completed_ms=now())
@@ -1270,6 +1279,10 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
      if uncertain:self.publish_dialog(uncertain);self.reconcile_inventory()
    self.task(expire());return copy.deepcopy(flow.requests[request_id])
  async def api_post(self,path,obj):
+  if (path.startswith("/api/skill/") and path!="/api/skill/pet-positive"
+      and type(obj)is dict and type(obj.get("request_id"))is str
+      and obj["request_id"] in self._pet_positive_requests):
+   raise ValueError("其他技能操作编号不能重新使用")
   if path=='/api/player/revive':return await self.revive_hero(obj)
   if path=='/api/chat/whisper':return await self.whisper_chat(obj)
   if path=='/api/npc/starter-reward':return await self.starter_reward_action(obj)
@@ -1308,6 +1321,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
   if path=='/api/shop/buy':return await self.buy_ordinary_shop_item(obj)
   if path in ('/api/shop/open','/api/shop/close'):return await self.shop_action(path,obj)
   if path=='/api/skill/self-evasion':return await self.cast_self_evasion(obj)
+  if path=='/api/skill/pet-positive':return await self.cast_pet_positive(obj)
   if path=='/api/skill/pet-target':return await self.cast_pet_target(obj)
   if path=='/api/skill/monster-stun':return await self.cast_monster_stun(obj)
   if path=='/api/skill/owner-weaken':return await self.cast_owner_weaken(obj)
@@ -1376,7 +1390,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
       self.motion_proof=False;self.motion_refresh=None;self.motion_attack_tainted=True
       self.motion_seen_targets.add(tuple(self.latest[0]['target']));self.latest[0].update(position_valid=False,position_requires_resync=True)
      await self.send_motion_action(attack_request(e['id'],actor),actor_current,motion_ticket=ticket)
-     if actor<3:self.pet_target_attack(actor)
+     if actor<3:self.pet_target_attack(actor);self.check_pet_positive_continuity()
      self.world['combat']['target']=key;self.emit('attack_requested',target=key,actor=actor)
      return {'sent':True}
     if path=='/api/stop':

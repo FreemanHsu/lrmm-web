@@ -178,7 +178,7 @@ class LiveConnection {
   if(e.epoch!==undefined&&e.epoch<this.epoch)return;
   if(['owner_motion_eligibility','consumable_delay_state','character_color','hero_revival','chat_state','equipment_delta','equipment_operation','growth_operation','skill_allocation_operation','skill_learning','quest_action','player_growth','player_stats','skills_state','skill_effects','skill_operation','gold','quests_state','nickname','storage_session','storage_operation','storage_purchase_operation','storage_gold_operation','storage_pet_operation','shop_session','shop_sale_session','shop_sale_operation','pet_synthesis_service','synthesis_techniques','pet_synthesis_operation','pet_revive_service','pet_revive_operation','pet_revive_scroll_operation','shop_operation','pet_operation','pet_notice'].includes(e.type)&&e.epoch!==this.epoch)return;
   if(e.type==='character_color'&&(e.channel!==0||!integer(e.color,0,65535)))return;
-  if(['return_scroll_operation','pet_target_operation','pet_target_state'].includes(e.type)){
+  if(['return_scroll_operation','pet_target_operation','pet_target_state','pet_positive_operation','pet_positive_state'].includes(e.type)){
    // This receipt spans a normal map entry, never a previous event stream.
    if(e.epoch!==this.epoch)return;
    this.onEvent(e);return;

@@ -17,3 +17,7 @@ Root当前配置：c3d037e4固定只读27列SELECT已核完整18lv3 Data8/Proper
 当前locale窄读已核两Zone磁盘korea/原召唤差15；loaded_global_verified=false，不以磁盘代替真实召唤。slot2零业务664→offline665核完整资产与562同、六原67逐字同，Lv15/XP23100/023[166,39]，满血208 pocket1/2可作正常成长前件；原表Lv20门槛65136。证据evidence/t1015-summon-locale01.json、t1015-slot2-observe01，三份lease均released。
 
 T1016 72d5ba1b→a8356dd6经root代码审查及24新测通过；T1017 0c8926dd→a19f02cc正常成长有限方案已读并集成。后继T1018新session、T1019现驱动growth-only模式、T1020新UI仅离线独占；root公共接线、当前配置许可、实服权和验收。slot2首批只一次197宠战，再按真实结算决定下一小批，不能预报收益。
+
+Root已接固定sender e3369bc7、T1018 40181447→38bd812d、T1020 5c82da0d→4a639516及公共MRO/HTTP/accepted BC-BD/owner45/99/phase-entry-ready/普通攻击归属/共享锁。顶层entry_generation新显式供预览，当前部署许可只精确原T923固定profile。原46加入正常RX白名单供成长SP逐包账本，无TX或凭据。
+
+root定向：24纯、19session、4sender、22guardedtransport、4旧cleanse sender、5公共integration、7旧pet integration、333相关pet session、101cleanse、5standalone通过；部分集合重复导入，不报唯一合计。23 UI组及旧connection/pet-target/quickbar/play-shell通过。normal Chrome var/t1015-positive-browser-01通过13检查、4.461秒、零errors/API，桌面/430宽目视；合成278/结果明确标离线，不替代实服。最初公共接线脚本仅因预期clear出现一次但实际两处断言停止，未写文件；确认pagehide与phase两处后重跑，无产品失败。

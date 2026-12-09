@@ -1,3 +1,11 @@
+# 当前有效补充 · T1015宠18本人正向接口
+
+T1016纯语义、T1018会话、T1020正常遮蔽术面板已接，当前T1015固定27列18lv3/race278配置等于原T923；不是泛化任意宠技许可。仅278Lv35/state0出战宠→本人kind3/entity≤1023；16宠MP、8格、同宠共享CD5000、effect5。HTTP严格`POST /api/skill/pet-positive {epoch,request_id,caster:{slot,generation,resource,level},target:{kind:3,id,entry_generation},expected:{skill:18,level:3,mp_cost:16}}`；entry_generation取当前顶层state，私有五字节只由当前鉴权socket编码。
+
+完整68/宠生命周期/属性/主人效果与权威静止位置、空effect5在预约和实际write前复核。started_ms固定预约；write_started_ms为真实write时刻，CD与RX水位从此开始，共享旧宠技冷却及普通攻击污染记录。成功须宠相邻16MP＋匹配99(1)＋主人45开始18:5三证，六序相同；旧epoch/代际/他人/主人MP不能补证。0失败、14付费抵挡、2/4/6/9拒绝、未知或矛盾unconfirmed；恢复不重发。效果结束由原owner reducer按slot处理；结束先于迟到MP可完成历史receipt但不重新开启当前效果。公共共享锁与双向跨技能request_id排他，正常预览/确认/取消已接，面板关闭取消未发选择。
+
+主库5公共集成＋4固定sender＋19会话、333相关宠session/101解毒及正常Chrome12检查通过（均离线；后两集合含重复导入，不是唯一总数）。正常Chrome已目视桌面/430宽显示；无真实18/新伤害/自然效果收益/随机/恢复保存/原动画音效或Windows结论。本批未加18快捷栏绑定，自宠等目标仍欠。slot2最新664前像、正常成长到20/278复活召唤与首次施放由T1019及root续接。
+
 # 当前有效补充 · T1011毒系23/24原目标限制
 
 T1011主审四源SHA、六级原表和54有限窗口已复跑通过。原23/24普通mask t0000000、PK t0001110，关系6怪物不合法；不新增kind4施放接口或用网页模拟毒周期。怪物通用槽8/9可到期结束45，标准Com无DOT，slot8另被攻击间隔读取消费，不能混为完全无效。合法PK目标需第二自有会话/原关系与区域/可信目标身份，当前部署配置和真实样本未核；25仅清8/15、不清9保持。详见tasks/T1011-owner-poison-contract.md、var/t1011；本条精化旧T933描述，不声称原静态表为当前runtime。
