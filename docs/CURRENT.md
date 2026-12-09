@@ -6,7 +6,7 @@
 
 - 主库 `/Users/jun/Repos/lrmm-web`，集成分支 `codex/1707-complete-client`。最近宠18实服源码5524fa30；当前网关加载4641abea，产品宠18实现67b58db3、原表现03f45daa、快捷栏6ea96c8f/6187d282；946a0a59修正硬刷新观察的模块就绪门。
 - 自有网关94250、SSH94249、scripts/start.sh/session11144，仅127.0.0.1:18800；加载4641abea。旧88817/88816在fresh offline717/零连接后正常结束，五端口核空闲才重启。200份backend（含cipher-table.json）、271份生成缓存、14份HTTP与磁盘精确相同，见evidence/t1038-root/reload；每次新操作仍须fresh核PID/来源/使用者。
-- **当前fresh只读核offline718**，world/pending空、zone连接0，重启后last_close空；T1038重载、旧重载、T1021 lease02、T1033 lease01/02/03均released，无角色操作权持有者。
+- **当前fresh offline720**，world/pending空、zone0，last_close719完整login/manager。所有lease已released，无角色操作权持有者。T1039启动01系统Python缺Playwright、零登录；actual02项目.venv成功认证719，但旧auth解析拒绝首次启动的空hero_revival通知，选角前停止；root按原认证链及精确selection_id取消至720，零地图/施放/资产操作。失败及关闭证据见evidence/t1039-auth-stops。
 - **T1033首次真实组5路线715→716已根审**：唯一208口袋1→active0、默认组5保存/硬刷新零POST；一次73+74，请求424分别原75/76确认主人189,126→188,126、宠0→187,126，两者新revision1/当前代次，正常页面本地抵达目视通过。唯一召回首空1、716恢复六原67/完整资产/生命核同，原66保存主人188,126；正常退出717。GP8004676、8115×7、208182/58与278610/49保持。见evidence/t1033-subset-actual03；只验主人+宠0默认组，未扩3/4成员、组合攻击或全局活动宠vital修复。
 - actual01零移动和actual02认证阶段停止均保留：711拒绝→712成功但旧驱动代次门拦选角，随后713超时重试；root精确取消至714，无角色操作。有限认证补丁用本次原事件证明初次/唯一拒绝重试，超时仅清理不续业务；actual03直接715成功。根审初版漏考虑fresh66主人未显式motion_revision而KeyError，保留原失败；依据首次发送计数及主人C=T，初始隐含0与实际新1分别核验，无新动作。
 - slot2角色1707120702最后权威：主人Lv20/XP67300/HP73/MP15，GP8004676；208口袋1/Lv20/XP73469/182/58；278口袋5/Lv35/state0/HP610/MP49、max610/65；六口袋宠、无出战宠，普通8115槽2×7。坐标/实体/epoch仅历史结果，下次必须fresh。
