@@ -25,3 +25,11 @@ snapshot顶部return_scroll_capabilities={profiles:[冻结profile]}和return_scr
 检查：node tests/js/test_return_scroll_ui.js，18组离线语义测试通过。覆盖count1/99、严格字段/能力/来源/共享门禁、预览取消零POST、一次确认、动态源/位置/地图/entry/stream/角色、同图及跨epoch正常确认、缺85正常确认、单证不补ACK、历史只读、HTTP迟到/错误、clear恢复、事件ID/stream隔离、移动后from、无world切图锁保持、证据单调和重复ID防发。初次位置读取调整时测试fixture缺latest导致失败，补全实际snapshot形状后通过；未降低生产门禁。
 
 未验证：正常Chrome入口/实服/真实消费、随机或拒绝、跨服旧85实际可见性、真实断线恢复、Windows对照均由root后续有限验收，不以离线实现冒充功能完整通过。未调用网络/API/SQL/Chrome/游戏/配置/凭据/进程/共享缓存。无独有var文件，无复制配置或生成缓存。停止待root验收和集成；里程碑由root统一安全清理工作树/临时分支。
+
+## 根验反馈修复：无state的phase新epoch
+
+root集成48b803ee后，正常Chrome离线脚本test_return_scroll_offline.py第9项暴露：LiveConnection先更新live.epoch，再转发无state的phase；原UI错误地先要求UI旧epoch等于事件新epoch，导致phase和后续同次回城收据都被忽略。根验初次失败保留，不将本次合成检查冒充Chrome复验。
+
+修复仅本任务三文件：合法当前stream/epoch/id的phase先更新UI绑定epoch并失效world/preview/旧HTTP，保留未决flight、原请求epoch与character，随后可接收transitioning和正常新entry结果；无id本地phase只失效界面，不提供收据/不确认旧操作，显式错误epoch/stream或畸形id仍拒绝。相同epoch的online通知不丢弃已经同步的world。
+
+node tests/js/test_return_scroll_ui.js现21组通过，新增真实LiveConnection无state切图调用顺序、无id本地断线/重连、phase旧id/epoch/stream拒绝三组。仍无外部操作或独有var，补丁提交后停止待root复验。

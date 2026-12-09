@@ -94,11 +94,27 @@ class ReturnScrollUI {
   this.paint();
  }
  event(e,stream=this.v.live.generation){
-  if(!object(e)||stream!==this.v.live.generation||e.stream!==undefined&&e.stream!==stream||e.epoch!==this.v.live.epoch||!uint(e.id)||e.id<=this.eventId)return;
+  if(!object(e)||stream!==this.v.live.generation||e.stream!==undefined&&e.stream!==stream)return;
+  // Local disconnect/reconnect notices have no server envelope. They may only
+  // invalidate the view; they cannot provide a receipt or complete a handoff.
+  if(e.type==='phase'&&!Object.hasOwn(e,'id')&&!Object.hasOwn(e,'state')){
+   if(Object.hasOwn(e,'epoch')&&e.epoch!==this.v.live.epoch)return;
+   if(this.stream!==stream)this.eventId=0;
+   this.epoch=this.v.live.epoch;this.stream=stream;this.clear();return;
+  }
+  if(e.epoch!==this.v.live.epoch||!uint(e.epoch)||!uint(e.id)||this.stream===stream&&e.id<=this.eventId)return;
   if(e.type==='phase'&&object(e.state)){this.sync(e.state,stream);return}
+  // LiveConnection updates its epoch before forwarding a server phase, without
+  // a state object. Follow that envelope while retaining the original request.
+  if(e.type==='phase'){
+   const changed=this.epoch!==e.epoch||this.stream!==stream;
+   this.epoch=e.epoch;this.stream=stream;this.eventId=e.id;
+   if(changed||e.phase!=='online')this.clear();
+   else this.paint();
+   return;
+  }
   if(this.epoch!==e.epoch||this.stream!==stream)return;
   this.eventId=e.id;
-  if(e.type==='phase'&&e.phase!=='online'){this.clear();return}
   this.readWorld();
   if(e.type==='return_scroll_operation')this.applyOperation(e.operation);
   this.paint();

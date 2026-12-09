@@ -91,4 +91,24 @@ test('unknown receipt remains locked across missing-world handoff, but new chara
 test('receipt evidence cannot regress and completed request id cannot be sent again',async()=>{
  const x=setup();x.select();const done=x.ui.confirm(),r=x.calls[0];x.event(receipt(r.body,'pending',true));x.event(receipt(r.body));assert.equal(x.ui.operation.observed.source85,true);const op=receipt(r.body,'confirmed',true);x.sync(nextState(op));x.event(receipt(r.body,'confirmed',false),{id:40});assert.equal(x.ui.operation.observed.source85,true);r.resolve({});await done;x.context.crypto.randomUUID=()=>r.body.request_id;assert.equal(x.ui.selectSource(7),true);assert.equal(await x.ui.confirm(),false);assert.equal(x.calls.length,1);
 });
+test('LiveConnection phase without state follows its new epoch before the cross-entry receipt',async()=>{
+ const x=setup();x.select();const done=x.ui.confirm(),r=x.calls[0];x.event(receipt(r.body));
+ // The real LiveConnection mutates these fields before calling onEvent.
+ x.live.epoch=4;x.live.ready=false;x.live.motion=new Map();
+ x.ui.event({type:'phase',phase:'transitioning',epoch:4,id:20});
+ assert.equal(x.ui.epoch,4);assert.equal(x.ui.world,null);assert.equal(x.ui.preview,null);assert.equal(x.ui.character,'owner');assert.equal(x.ui.busy,true);
+ x.event(receipt(r.body,'transitioning'),{id:21});assert.equal(x.ui.operation.status,'transitioning');assert.match(x.node('status').textContent,/正在交接地图/);
+ const op=receipt(r.body,'confirmed');x.event(op,{id:22});assert.equal(x.ui.operation.status,'confirmed');assert.equal(x.ui.world,null);assert.equal(x.node('confirm').disabled,true);
+ x.live.ready=true;x.sync(nextState(op));r.resolve({status:'pending'});await done;assert.equal(x.ui.operation.status,'confirmed');assert.equal(x.ui.busy,false);assert.equal(x.calls.length,1);
+});
+test('local phase without id clears preview and invalidates HTTP without acknowledging pending use',async()=>{
+ const preview=setup();preview.select();preview.ui.event({type:'phase',phase:'failed'});assert.equal(preview.ui.preview,null);assert.equal(preview.ui.world,null);assert.equal(preview.ui.operation,null);assert.equal(preview.calls.length,0);
+ const x=setup();x.select();const done=x.ui.confirm(),r=x.calls[0];x.event(receipt(r.body));x.live.generation=2;x.ui.event({type:'phase',phase:'reconnecting'});assert.equal(x.ui.stream,2);assert.equal(x.ui.world,null);assert.equal(x.ui.character,'owner');assert.equal(x.ui.operation.status,'pending');assert.equal(x.ui.busy,true);
+ r.reject({serverRejected:true});await done;assert.equal(x.ui.busy,true);assert.equal(x.ui.operation.status,'pending');assert.equal(x.calls.length,1);
+});
+test('phase handling still rejects wrong epoch, old id, malformed id and obsolete streams',()=>{
+ for(const [patch,stream] of [[{epoch:2,id:20},1],[{epoch:3,id:5},1],[{epoch:3,id:true},1],[{epoch:3,id:null},1],[{epoch:3,id:20,stream:0},1],[{epoch:3,id:20},0],[{stream:0},1],[{},0]]){
+  const x=setup();x.select();x.ui.event({type:'phase',phase:'transitioning',...patch},stream);assert.ok(x.ui.preview);assert.ok(x.ui.world);assert.equal(x.ui.epoch,3);
+ }
+});
 (async()=>{for(const [name,fn] of tests){await fn();console.log('ok - '+name)}console.log(tests.length+' return scroll UI tests passed')})().catch(error=>{console.error(error);process.exitCode=1});
