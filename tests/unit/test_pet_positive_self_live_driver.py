@@ -121,6 +121,7 @@ class SelfLiveTests(unittest.TestCase):
         life=d.preparation_lifecycle(active,prefix+summon)
         life.apply(bytes.fromhex(cast_rows[0]['data']),cast['epoch'],life.snapshot()['last_sequence']+1)
         cast['world']['pets']=d._rows(life.snapshot()['records']);cast['world']['pet_roster_revision']=life.snapshot()['revision']
+        cast['bridge_ms']=stamp+6
         cast['packet_counts']['zone:send:152']=1
         cast['pet_positive_operation']=dict(replay,epoch=cast['epoch'],started_ms=stamp+1,write_started_ms=stamp+2,cooldown_until=stamp+5002)
         recalled,recall=old.transfer(cast,life,summon=False)

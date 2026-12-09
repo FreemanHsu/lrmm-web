@@ -822,9 +822,21 @@ def preparation_frames(rows, epoch, owner):
     return result
 
 
+def snapshot_rx_prefix(s, rows):
+    """Keep actual ordered RX at or before this bridge-clock snapshot."""
+    entry = [r for r in safe_rows(rows) if r['epoch'] == s['epoch']]
+    clock=lambda value:type(value) in (int,float) and math.isfinite(value) and value >= 0
+    require(clock(s.get('bridge_ms')) and all(clock(r.get('received_ms')) for r in entry)
+            and all(a['received_ms'] <= b['received_ms'] for a,b in zip(entry,entry[1:])),
+            'Finite ordered RX/snapshot bridge clocks required; no write')
+    # read_rows runs after the snapshot; later natural updates remain in the
+    # capture but do not belong to this frozen lifecycle. Never sort or seed it.
+    return [r for r in entry if r['received_ms'] <= s['bridge_ms']]
+
+
 def preparation_lifecycle(s, rows):
     """Replay this actual entry up to the exact frozen snapshot, never seed views."""
-    entry = [r for r in safe_rows(rows) if r['epoch'] == s['epoch']]
+    entry = snapshot_rx_prefix(s, rows)
     boundaries = [i for i,r in enumerate(entry) if bytes.fromhex(r['data'])[0] == 0x66]
     require(len(boundaries) == 1, 'One actual current66 boundary required')
     frames = preparation_frames(entry[boundaries[0]+1:], s['epoch'], s['world']['player']['entity_id'])
@@ -1651,7 +1663,10 @@ def positive_lifecycle(before, after, body, rid, life, rows, *, summon):
     from copy import copy
     require(after['epoch'] == before['epoch'] == body['epoch'], 'Lifecycle epoch changed')
     tracker=PetSummon(rid,5,0,life) if summon else PetRecall(rid,0,life)
-    frames=preparation_frames(rows,body['epoch'],before['world']['player']['entity_id'])
+    snapshot_rx_prefix(before,[])  # validate the lower snapshot clock too
+    require(before['bridge_ms'] <= after['bridge_ms'], 'Lifecycle snapshot clocks reversed')
+    interval=[r for r in snapshot_rx_prefix(after,rows) if r['received_ms'] > before['bridge_ms']]
+    frames=preparation_frames(interval,body['epoch'],before['world']['player']['entity_id'])
     result=None
     for row in frames:
         prior=copy(life); seq=life.snapshot()['last_sequence']+1; packet=bytes.fromhex(row['data'])
@@ -1752,9 +1767,10 @@ def positive_run(x, raw, reference, *, revive=False, self_pet=False):
     baseline=deepcopy(s)
     pet=positive_scope(s,self_pet=self_pet); require(pet['variant'] == 0 and pet['hp'] > 0 and pet['stats'][11] >= 16, 'Alive278 with16MP required before summon')
     x.panel('pets'); x.page.locator('#pet-summon-source').select_option('5'); x.page.locator('#pet-summon-target').select_option('0')
+    offset=raw.stat().st_size  # retain RX between the frozen snapshot and dispatch
     before=x.snapshot('before_summon'); pet=positive_scope(before,self_pet=self_pet); positive_compare(x,baseline,before,'before_summon',exact_selected=True,self_pet=self_pet)
     body=dict(epoch=before['epoch'],pocket_slot=5,active_slot=0,expected_source=pet,expected_target=None)
-    life=preparation_lifecycle(before,read_rows(raw,capture)); offset=raw.stat().st_size
+    life=preparation_lifecycle(before,read_rows(raw,capture))
     positive_once(x,'/api/pets/summon',body,'#pet-summon-confirm'); rid=x.report['requests'][-1]['body']['request_id']
     s=x.wait(lambda q:pet_terminal(q,rid),timeout=15); x.snapshot('summon_result',s)
     proof=positive_lifecycle(before,s,body,rid,life,read_rows(raw,offset),summon=True)
@@ -1803,10 +1819,11 @@ def positive_run(x, raw, reference, *, revive=False, self_pet=False):
         positive_scope(s,active=True,self_pet=self_pet); positive_compare(x,baseline,s,'unconfirmed_recovered',after_key='0:0',self_pet=self_pet)
         x.snapshot('final_assets',s); x.close(); return
     x.panel('pets'); x.page.locator('#pet-recall-source').select_option('0')
+    offset=raw.stat().st_size  # retain RX between the frozen snapshot and dispatch
     before=x.snapshot('before_recall'); pet=positive_scope(before,active=True,self_pet=self_pet)
     require(next((i for i in range(20) if '1:'+str(i) not in before['world']['pets']),None) == 5, 'First recall pocket must be5')
     body=dict(epoch=before['epoch'],active_slot=0,expected_source=pet)
-    life=preparation_lifecycle(before,read_rows(raw,capture)); offset=raw.stat().st_size
+    life=preparation_lifecycle(before,read_rows(raw,capture))
     positive_once(x,'/api/pets/recall',body,'#pet-recall-confirm'); rid=x.report['requests'][-1]['body']['request_id']
     s=x.wait(lambda q:pet_terminal(q,rid),timeout=15); x.snapshot('recall_result',s)
     x.report['recall_proof']=positive_lifecycle(before,s,body,rid,life,read_rows(raw,offset),summon=False)

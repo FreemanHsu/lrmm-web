@@ -20,7 +20,8 @@ def initial():
     report = json.loads((root/'report.json').read_text())
     s = deepcopy(next(v['state'] for v in report['steps'] if v['step']=='relogged'))
     packets = [json.loads(v) for v in (root/'packets.ndjson').read_text().splitlines()]
-    return s, [v for v in packets if v['epoch']==s['epoch']]
+    # Synthetic continuation starts after this archived frozen snapshot only.
+    return s, [v for v in packets if v['epoch']==s['epoch'] and v['received_ms']<=s['bridge_ms']]
 
 
 def synthetic_step(before, prefix, *, summon=False):
@@ -34,7 +35,7 @@ def synthetic_step(before, prefix, *, summon=False):
         raw = bytearray(d.origin_bytes(source));raw[:2]=bytes((1,5))
         struct.pack_into('<14H',raw,62,*source['stats']);raw[100]=source['synergy']
         packets = [b'\x53\x00',struct.pack('<BBB3I',0x8e,0,5,*source['equipment_durations']),b'\x67'+raw]
-    data = rows(*packets,epoch=before['epoch'])
+    data = [dict(r,received_ms=before['bridge_ms']+1) for r in rows(*packets,epoch=before['epoch'])]
     after = deepcopy(before); result_life=copy(life)
     for row in data:
         result_life.apply(bytes.fromhex(row['data']),before['epoch'],result_life.snapshot()['last_sequence']+1)

@@ -15,9 +15,14 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 from argparse import Namespace
-from test_pet_target_live_driver import d, rows
+from test_pet_target_live_driver import d, rows as untimed_rows
 from pet_positive_skill import profile
 from pet_view import PetView
+
+
+def rows(*packets, epoch=10):
+    # Explicit synthetic clock; production helpers reject missing RX clocks.
+    return [dict(r,received_ms=0) for r in untimed_rows(*packets,epoch=epoch)]
 
 
 def fixture(*, active=False, dead=False):
@@ -73,7 +78,8 @@ def transfer(before,life,*,summon=True,reject=False,recall_bc=False):
     if summon and not reject:
         owner=after['latest'][0]
         after['latest'].append(dict(slot=1,generation=after['world']['pets']['0:0']['generation'],cell=owner['cell'],target=owner['cell'],position_valid=True))
-    return after,rows(*packets,epoch=before['epoch'])
+    after['bridge_ms']=before['bridge_ms']+2
+    return after,[dict(r,received_ms=before['bridge_ms']+1) for r in rows(*packets,epoch=before['epoch'])]
 
 
 def channels(s,code=1):
@@ -93,6 +99,8 @@ class PositiveLiveTests(unittest.TestCase):
         current=Path(d.__file__).read_text()
         definitions=lambda text:{n.name:ast.dump(n,include_attributes=False) for n in ast.parse(text).body if isinstance(n,(ast.FunctionDef,ast.ClassDef))}
         a,b=definitions(old),definitions(current)
+        # T1081 actual763 authorizes only this earlier helper's clock boundary fix.
+        a.pop('preparation_lifecycle')
         self.assertTrue(a);self.assertEqual(a,{k:b[k] for k in a})
 
     def test_grown_baseline_freezes_owner_and_both208_without_old_constants(self):
@@ -247,6 +255,7 @@ class PositiveLiveTests(unittest.TestCase):
         cast=deepcopy(active);life=d.preparation_lifecycle(active,prefix+summon)
         packet=bytes.fromhex(cast_rows[0]['data']);life.apply(packet,cast['epoch'],life.snapshot()['last_sequence']+1)
         cast['world']['pets']=d._rows(life.snapshot()['records']);cast['world']['pet_roster_revision']=life.snapshot()['revision']
+        cast['bridge_ms']=stamp+6
         cast['packet_counts']['zone:send:152']=1
         cast['pet_positive_operation']=dict(proof['replayed'],epoch=cast['epoch'],started_ms=stamp+1,write_started_ms=stamp+2,cooldown_until=stamp+5002)
         cast['world']['player']['effects']=[dict(kind=18,slot=5)]

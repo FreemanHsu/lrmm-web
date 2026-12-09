@@ -49,3 +49,15 @@ python3 -B tests/browser/test_pet_target_live.py --positive18 --self-pet --execu
 self cancel 与原 logout 一样可越过业务期限/业务计数门，随后仍使用原最多40秒关闭观察窗口；默认 owner 的超时与取消策略保持原样。未修改 raw、业务流程、baseline 或资产规则。
 
 本次只跑相关窄测试：新增 cleanup 测试、既有 self 预算/default owner 兼容两项，以及原 owner16项，共19项通过（0.259秒）。覆盖超时下已 armed selecting cancel/online logout 一次派发、各自之后 cancel/logout/业务拒绝、cancel body 错误仍拒绝、关闭观察窗口及 owner 原超时门保持。前一版23项日志继续保留，不宣称重跑其它 self 场景。日志 `var/t1081-pet18-self/cleanup-final.log`，本次指纹 `cleanup-checks.json`。仍纯离线，第二提交后停止待 root 顺序审查。
+
+## actual763 后的冻结快照前缀修正
+
+真实自身施放收到99结果0，MP52未消费；正常hard refresh零POST，随后在 before_recall 的准备重放处失败，未发召回/resync，正常offline764。原报告 status/actual_outcome 的 failed 保留，不重演施放。
+
+精确原因：before_recall.bridge_ms=2279721350.952125、pet_roster_revision9、active0 projection_revision3/MP52。随后4.385833ms到达 `BD00 0B 3700`，received_ms=2279721355.337958；旧 preparation_lifecycle 虽声明只重放到冻结快照，却纳入快照后 read_rows 读到的原包，得到revision10/projection_revision4/MP55。其余宠物/字段均一致。按快照时界截断后，全部六宠和revision精确等于 before_recall；完整后缀重放又精确等于 failed_current。没有产品投影失配或缺包证据。
+
+最小修订：共用 snapshot_rx_prefix 核当前epoch所有实际RX与snapshot时钟为有限非负数、拒bool/缺失/逆序，再取 received_ms≤snapshot.bridge_ms，保持输入接收顺序、不排序、不从snapshot种状态、不删除原capture。preparation_lifecycle 仍要求唯一真实66、完整原包/全部rows/revision对齐；缺66、缺包、等时错序不能通过。
+
+positive_lifecycle 的 after snapshot→read_rows 也存在同类窗口，因此复用严格 `(before.bridge_ms, after.bridge_ms]` 原包区间。positive召唤/召回各自的offset提前到before snapshot之前：保留snapshot与dispatch之间的真实更新，并由区间下界排除已纳入快照的包，避免截断后丢掉gap原包。原PetSummon/PetRecall、完整rows/revision及控制序列保持。没有改施法、随机结果、资产/raw例外或产品代码。
+
+相关旧synthetic夹具补显式时钟，旧AST保护只豁免此次授权的 preparation_lifecycle；T928归档前像的合成续作只取该归档snapshot内原包，不把其后真实事件插到更早的synthetic事件之后。首轮38项中9项揭示这些旧夹具时钟不一致，保留 prefix-first.log。修正夹具并增加区间gap保护后，最终39项全部通过（新时界4、自身8、owner16、原pet19准备11，0.957秒），日志 prefix-second.log；未重跑不相关集合。实际763只读探针与原件SHA在 actual-prefix-probe.json/actual-prefix-probe.py，原件操作前后SHA相同。指纹 prefix-checks.json。修补不把实际failed改成功；下一步由root独占正常召回续作，不重复施放。
