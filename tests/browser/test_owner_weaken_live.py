@@ -470,8 +470,18 @@ def cast_and_recover(x,flow,s,raw,*,stationary_only=False):
     p.locator('#monster-list').select_option(body['target']['key'])
     open_cast=lambda:p.locator('#'+prefix+'-select').click()
     cancel_preview(x,open_cast,'#'+prefix+'-cancel',mode['label']+'-preview')
-    s=flow.check(x.snapshot('before_cast'),'before_cast'); flow.budget(s)
-    require(cast_intent(s,skill)==body,'Fresh selected target/MP changed; no cast'); open_cast()
+    # Cancelled preview is not a target reservation. Re-select from current
+    # authority after its screenshot; never reuse a moving monster identity.
+    s=flow.check(x.state(),'after_cancel_selection'); flow.budget(s)
+    if target_selection_error(s,skill) is not None:
+        def selectable_after_cancel(state):
+            if not ready(state): return False
+            flow.check(state,'after_cancel_wait_assets'); flow.budget(state)
+            return target_selection_error(state,skill) is None
+        s=x.wait(selectable_after_cancel,timeout=10)
+    body=cast_intent(s,skill)
+    p.locator('#monster-list').select_option(body['target']['key'])
+    x.snapshot('before_cast',s); flow.check(s,'before_cast'); flow.budget(s); open_cast()
     require(p.evaluate(f'b=>{ui}.previewValid() && {ui}.preview?.mp===b.expected.mp && {ui}.preview?.target.key===b.target.key',body),'Normal target preview not valid')
     offset=raw.stat().st_size; rid=flow.once('cast','#'+prefix+'-confirm',body)
     s=x.wait(lambda s:s['epoch']!=flow.epoch or terminal(s,'cast',rid)); x.snapshot('cast_result',s); current(s,flow.epoch)

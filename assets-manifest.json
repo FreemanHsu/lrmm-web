@@ -992,7 +992,19 @@
     "gameplay/423.png": {
       "bytes": 1149153,
       "sha256": "ab2b710a7651302de87d6bb361e9bda4519d3699230445786ba677ae5a29adf0"
+    },
+    "owner-weaken/0097.wav": {
+      "bytes": 211060,
+      "sha256": "b0c83fe7e3b7a503e42f72a0f3943adffc0cfc8ecc972fa82efb960acfda81f2"
+    },
+    "owner-weaken/manifest.json": {
+      "bytes": 36347,
+      "sha256": "03eacda69ce500661a3bb550272a9c14f245b239911e63a849ca82e8ae48b7bb"
+    },
+    "owner-weaken/owner-weaken-assets.js": {
+      "bytes": 824256,
+      "sha256": "f72cd36a91f7420f4572fa7942d872476f8f4b5a52f8be35bb4d97c416c377f3"
     }
   },
-  "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate."
+  "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial."
 }

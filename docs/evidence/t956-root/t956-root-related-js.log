@@ -1,0 +1,31 @@
+PASS fixed raw1 live receipt, MP+success, unique requests and binding guards
+PASS normal target stages chain 1250ms, hidden 750ms, complete 3900ms then explicit cleanup
+PASS render cannot create successor; paused long frame starts it at actual owner stage
+PASS 45 is independent; no actor/world mutation and animation completion does not clear state
+PASS same actor moves; removal, generation/resource/actor replacement prevents successor and old binding draw
+PASS session identity, snapshot-terminal reset, pagehide and request cap fail closed
+PASS caster nine directions and original alternating 750ms pose; cancellation independent
+PASS sound creation preferences, volume and no late enable replay
+PASS pending sound expiry and late promise/playing cannot revive removed or finished audio
+PASS invalid fixed pack structures rejected without touching gameplay
+PASS keep30/native u16 sparse draw and clipping use actual target footpoint
+11 groups passed
+✔ tests/js/test_monster_stun_presentation.js (67.86325ms)
+✔ fixed owner profile and source pins reject pet script, extras, timing and corrupt sparse data (4.347291ms)
+✔ strict owner9lv1 confirmed1 MP/result only; HTTP/history/prior/14 and unknown never play (5.78ms)
+✔ simultaneous ordered layers, hidden091 until 500ms, exact marked helper and current foot (1.508584ms)
+✔ independent completion at 1850/2050ms then explicit next target phase removes; no successors (0.574167ms)
+✔ 20 owner type0 action3 steps alternate 50/25ms for 750ms; explicit ticks only (1.670667ms)
+✔ duplicate and missing binding consume once; same-context reset cannot replay; cap is fail closed (1.866417ms)
+✔ current context identity, epoch, stream, map and target actor/generation retire effects/audio (2.682833ms)
+✔ death and45 retain particles; no target pose, numeric damage or authority mutations (1.071542ms)
+✔ sound97 once, default mute, volume, no retroactive playback and natural end (1.306209ms)
+✔ pending sound stops at expiry, target removal, context change; late callbacks cannot restart (2.010042ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 72.551375

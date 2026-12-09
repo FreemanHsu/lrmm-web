@@ -1,0 +1,1360 @@
+{
+  "evidence_sha256": "9453fd5581db2e2af3b74ae6442168a0e1721d6e96b9223bb089bed47a1f7cad",
+  "metadata": {
+    "caster": {
+      "action": 3,
+      "step_ms": [
+        50,
+        25,
+        50,
+        25,
+        50,
+        25,
+        50,
+        25,
+        50,
+        25,
+        50,
+        25,
+        50,
+        25,
+        50,
+        25,
+        50,
+        25,
+        50,
+        25
+      ],
+      "type": 0
+    },
+    "effects": {
+      "ef090": {
+        "action": 0,
+        "active": 1,
+        "attach": 2,
+        "completion_step": 41,
+        "creation_sound": 97,
+        "direction": 0,
+        "format": "marked_rgb565",
+        "frames": [
+          {
+            "height": 10,
+            "width": 28,
+            "x": -15,
+            "y": -5
+          },
+          {
+            "height": 12,
+            "width": 33,
+            "x": -18,
+            "y": -6
+          },
+          {
+            "height": 13,
+            "width": 39,
+            "x": -22,
+            "y": -7
+          },
+          {
+            "height": 16,
+            "width": 44,
+            "x": -25,
+            "y": -9
+          },
+          {
+            "height": 17,
+            "width": 48,
+            "x": -26,
+            "y": -9
+          },
+          {
+            "height": 20,
+            "width": 52,
+            "x": -27,
+            "y": -11
+          },
+          {
+            "height": 24,
+            "width": 62,
+            "x": -32,
+            "y": -12
+          },
+          {
+            "height": 26,
+            "width": 68,
+            "x": -34,
+            "y": -13
+          },
+          {
+            "height": 30,
+            "width": 76,
+            "x": -38,
+            "y": -14
+          },
+          {
+            "height": 35,
+            "width": 92,
+            "x": -48,
+            "y": -16
+          },
+          {
+            "height": 37,
+            "width": 105,
+            "x": -56,
+            "y": -16
+          },
+          {
+            "height": 24,
+            "width": 64,
+            "x": -32,
+            "y": -10
+          },
+          {
+            "height": 26,
+            "width": 72,
+            "x": -35,
+            "y": -11
+          },
+          {
+            "height": 30,
+            "width": 77,
+            "x": -36,
+            "y": -12
+          },
+          {
+            "height": 33,
+            "width": 86,
+            "x": -40,
+            "y": -13
+          },
+          {
+            "height": 34,
+            "width": 97,
+            "x": -45,
+            "y": -14
+          },
+          {
+            "height": 23,
+            "width": 59,
+            "x": -29,
+            "y": -11
+          },
+          {
+            "height": 27,
+            "width": 68,
+            "x": -34,
+            "y": -12
+          },
+          {
+            "height": 28,
+            "width": 77,
+            "x": -38,
+            "y": -13
+          },
+          {
+            "height": 33,
+            "width": 86,
+            "x": -43,
+            "y": -16
+          },
+          {
+            "height": 36,
+            "width": 95,
+            "x": -48,
+            "y": -18
+          }
+        ],
+        "motion": 0,
+        "offset": [
+          0,
+          0
+        ],
+        "original_frame_proofs": [
+          {
+            "decoded_xy_keep_rgb555_sha256": "56830b9c997b1fcd8e35947bac8bc209d312908aeac1119ccc5a5ade5917013f",
+            "height": 10,
+            "index": 0,
+            "next_offset": 850,
+            "payload_bytes": 832,
+            "payload_sha256": "dba8bd59e6faea80aac2253d422358a35c61b4b5a482539f331d8374e03e5301",
+            "records": 21,
+            "source_offset": 4,
+            "width": 28,
+            "x": -15,
+            "y": -5
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "f3e23f149a6038f3079875b09a7d047a9709530f6c2a151ff09028d29628864a",
+            "height": 12,
+            "index": 1,
+            "next_offset": 1928,
+            "payload_bytes": 1064,
+            "payload_sha256": "2d0d39effc42d866597f9dbce846f50f35f56028033321e03b382305e8f06365",
+            "records": 25,
+            "source_offset": 850,
+            "width": 33,
+            "x": -18,
+            "y": -6
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "9f35d5b745cdf9b0072b4f8793db2324d5cbc1a632954b7a07c632268b96c850",
+            "height": 13,
+            "index": 2,
+            "next_offset": 3275,
+            "payload_bytes": 1333,
+            "payload_sha256": "1ef7e96ef5001d6de0e0b802490adbfc2dbd0aa58301b643d6ef1c4073925341",
+            "records": 29,
+            "source_offset": 1928,
+            "width": 39,
+            "x": -22,
+            "y": -7
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "406813111dcd6213650ac1ee701a89c40b1059b6c9e4179f1915531e6d3948e1",
+            "height": 16,
+            "index": 3,
+            "next_offset": 4988,
+            "payload_bytes": 1699,
+            "payload_sha256": "2b6f90d173693807de28525d9be807d0cc1e9ebc68d8a18c89c3a29814709ee7",
+            "records": 34,
+            "source_offset": 3275,
+            "width": 44,
+            "x": -25,
+            "y": -9
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "efccf742076e02fb68748bc2e2517cb977ac8d3f36c03678924d1ef2b9e1b35c",
+            "height": 17,
+            "index": 4,
+            "next_offset": 7120,
+            "payload_bytes": 2118,
+            "payload_sha256": "d1fa6499b7c87aaf28c2ab772d460793b2c32b451dfdf8420a6fee4794d6dc92",
+            "records": 38,
+            "source_offset": 4988,
+            "width": 48,
+            "x": -26,
+            "y": -9
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "13b3fec5942dd2a48df1494e4673759a5486de1f70d689936d3cb62ee34b62d7",
+            "height": 20,
+            "index": 5,
+            "next_offset": 9810,
+            "payload_bytes": 2676,
+            "payload_sha256": "e221ad2e263b32a319889feb7e0514632a36705517f748344bf8f5b961e3d56a",
+            "records": 42,
+            "source_offset": 7120,
+            "width": 52,
+            "x": -27,
+            "y": -11
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "f7061c72c282b162b354cf4a94abf4affb5fa4d1ec9197fb7959ce73901aa9ab",
+            "height": 24,
+            "index": 6,
+            "next_offset": 13216,
+            "payload_bytes": 3392,
+            "payload_sha256": "6591a8008f293da14f70ccbbbc602b72d734b33be94633e3ed67b1702a06e718",
+            "records": 50,
+            "source_offset": 9810,
+            "width": 62,
+            "x": -32,
+            "y": -12
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "6263926c4794dc407ee5b6b9656dc18e2e9e39b81c011f8baccfbd5bb58cd41f",
+            "height": 26,
+            "index": 7,
+            "next_offset": 17418,
+            "payload_bytes": 4188,
+            "payload_sha256": "4926836289b0c1a70df4ecb993ef22a047ba627a02b269641e85a314f066122b",
+            "records": 53,
+            "source_offset": 13216,
+            "width": 68,
+            "x": -34,
+            "y": -13
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "319163caa99774926557c42dbc04ef92cf1eff1f95740fc96f29e9758cee60dd",
+            "height": 30,
+            "index": 8,
+            "next_offset": 23017,
+            "payload_bytes": 5585,
+            "payload_sha256": "80acc0eaa9ac15c50d658c16db85a7eb7b2f1189539b92e4647befa09a9c4049",
+            "records": 62,
+            "source_offset": 17418,
+            "width": 76,
+            "x": -38,
+            "y": -14
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "94258ee10324cd137a69c0b52f2874b42ea5142777b951941b99b434f99938ef",
+            "height": 35,
+            "index": 9,
+            "next_offset": 30840,
+            "payload_bytes": 7809,
+            "payload_sha256": "26bad64ddff3ed586b3e2d8c7a418873028fe878a7e1d8023d7cd1d73ec97637",
+            "records": 72,
+            "source_offset": 23017,
+            "width": 92,
+            "x": -48,
+            "y": -16
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "008b23d8505bd2eff69f19178617e01feece85f6e187e8051c78651865a79771",
+            "height": 37,
+            "index": 10,
+            "next_offset": 40485,
+            "payload_bytes": 9631,
+            "payload_sha256": "5b03b073b3b821aa801c103d8c86201cacd4c613ee886995a39a70fde7fdc773",
+            "records": 80,
+            "source_offset": 30840,
+            "width": 105,
+            "x": -56,
+            "y": -16
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "971c940a9d3c88d52d5baf057b00030c4b38c204645004c45ce0c46c860fd027",
+            "height": 24,
+            "index": 11,
+            "next_offset": 44086,
+            "payload_bytes": 3587,
+            "payload_sha256": "d6738e763d212d7578518685833a96d8eb0d08115caee169de7965f93f380e28",
+            "records": 52,
+            "source_offset": 40485,
+            "width": 64,
+            "x": -32,
+            "y": -10
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "51001943e388331b80bc74ee251f124ec38460d710c0765aa5c2110a55aa0fe3",
+            "height": 26,
+            "index": 12,
+            "next_offset": 48438,
+            "payload_bytes": 4338,
+            "payload_sha256": "a27c1118145543f003bfc95e640705968626db032b385649bcc707df20c7f7ab",
+            "records": 59,
+            "source_offset": 44086,
+            "width": 72,
+            "x": -35,
+            "y": -11
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "6d52cdb30eb164f3cb1bcc934088b6597c8527353fe52cf90d74cccc60eaf1e7",
+            "height": 30,
+            "index": 13,
+            "next_offset": 53986,
+            "payload_bytes": 5534,
+            "payload_sha256": "7cae62a2ff532948773ac2566a9c4d57ee574987cc5710235c09138f58d2048a",
+            "records": 65,
+            "source_offset": 48438,
+            "width": 77,
+            "x": -36,
+            "y": -12
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "5221f1545ace7a6ce13a3b2c42adbb3bd29c84bb78ca4fbf7a3fc4f7a7de0ff3",
+            "height": 33,
+            "index": 14,
+            "next_offset": 60998,
+            "payload_bytes": 6998,
+            "payload_sha256": "75524a45866181bdc7531b57c3df33e1ca6d59a3de9fa408dbb57deaecd1ca0d",
+            "records": 74,
+            "source_offset": 53986,
+            "width": 86,
+            "x": -40,
+            "y": -13
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "4f73011287f6a1d5a154dd0cd26776e90255221bdb57cfc7113d839829219046",
+            "height": 34,
+            "index": 15,
+            "next_offset": 69113,
+            "payload_bytes": 8101,
+            "payload_sha256": "3a50f49c22f94517aae06be4579df4a3f7f0004a884e877e7b93e2217634870a",
+            "records": 76,
+            "source_offset": 60998,
+            "width": 97,
+            "x": -45,
+            "y": -14
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "aa997b6bdc22477499c6a133f95eb4762b36149c5238fd2d39dd856d42a10563",
+            "height": 23,
+            "index": 16,
+            "next_offset": 72667,
+            "payload_bytes": 3540,
+            "payload_sha256": "9318c4c5ee5f1d8c4ec2fa2191edc6419731cfa974c58cfda61297b59b6c5548",
+            "records": 49,
+            "source_offset": 69113,
+            "width": 59,
+            "x": -29,
+            "y": -11
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "41492497c0a4cd40495a135f1bf3b9cdb134b000439b2f3c2b48cd4db82a318c",
+            "height": 27,
+            "index": 17,
+            "next_offset": 77204,
+            "payload_bytes": 4523,
+            "payload_sha256": "5ed503586eb6d8a6c9e5c11c30524d2ca331ef0d3e2c763d9497221ba5520ad5",
+            "records": 57,
+            "source_offset": 72667,
+            "width": 68,
+            "x": -34,
+            "y": -12
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "7314608583d0fa558d20c839aaa164099718016c9280ad2d4006b33afe6d66f0",
+            "height": 28,
+            "index": 18,
+            "next_offset": 82646,
+            "payload_bytes": 5428,
+            "payload_sha256": "b4d60f2f411787355bc21e38db3698d590a3a16fb9c268ce049136c728c2043e",
+            "records": 59,
+            "source_offset": 77204,
+            "width": 77,
+            "x": -38,
+            "y": -13
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "0c670a3b5ed29bd7c6b33046948d0077b02d9f4de0d180fc2cfb32438692fa2b",
+            "height": 33,
+            "index": 19,
+            "next_offset": 89580,
+            "payload_bytes": 6920,
+            "payload_sha256": "25f0f8b3db22b7468bb1bc4dc2d971ae8bff1d20cfea649fefcc91d559829b1b",
+            "records": 67,
+            "source_offset": 82646,
+            "width": 86,
+            "x": -43,
+            "y": -16
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "9b62b22bb3470a39ff5ec1d9401ed3792f4739b23cc71cffe2dfc97262cc7eb6",
+            "height": 36,
+            "index": 20,
+            "next_offset": 96607,
+            "payload_bytes": 7013,
+            "payload_sha256": "2c093f13b64591d3471896d304da46999c454ed2063fd84d06181d33aa29d8bc",
+            "records": 91,
+            "source_offset": 89580,
+            "width": 95,
+            "x": -48,
+            "y": -18
+          }
+        ],
+        "pass": 1,
+        "pixel_count": 29423,
+        "posture": 1,
+        "resource": "ef090",
+        "script": "spl180",
+        "steps": [
+          {
+            "flags": 32,
+            "frame": 0,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 0,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 1,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 1,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 2,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 2,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 3,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 3,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 4,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 4,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 5,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 5,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 6,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 6,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 7,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 7,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 8,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 8,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 9,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 9,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 10,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 10,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 11,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 11,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 12,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 12,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 13,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 13,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 14,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 14,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 15,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 15,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 16,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 16,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 17,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 17,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 18,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 18,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 19,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 19,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 20,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 20,
+            "visible": true
+          }
+        ],
+        "ticks_per_step": 2,
+        "trigger": 1
+      },
+      "ef091": {
+        "action": 0,
+        "active": 1,
+        "attach": 2,
+        "completion_step": 37,
+        "creation_sound": 0,
+        "direction": 0,
+        "format": "marked_rgb565",
+        "frames": [
+          {
+            "height": 24,
+            "width": 27,
+            "x": -15,
+            "y": -23
+          },
+          {
+            "height": 44,
+            "width": 73,
+            "x": -38,
+            "y": -64
+          },
+          {
+            "height": 69,
+            "width": 87,
+            "x": -45,
+            "y": -111
+          },
+          {
+            "height": 69,
+            "width": 73,
+            "x": -44,
+            "y": -147
+          },
+          {
+            "height": 41,
+            "width": 52,
+            "x": -56,
+            "y": -156
+          },
+          {
+            "height": 84,
+            "width": 82,
+            "x": -61,
+            "y": -165
+          },
+          {
+            "height": 73,
+            "width": 94,
+            "x": -49,
+            "y": -157
+          },
+          {
+            "height": 55,
+            "width": 68,
+            "x": -7,
+            "y": -128
+          },
+          {
+            "height": 61,
+            "width": 93,
+            "x": -22,
+            "y": -114
+          },
+          {
+            "height": 73,
+            "width": 78,
+            "x": -17,
+            "y": -127
+          },
+          {
+            "height": 56,
+            "width": 100,
+            "x": -45,
+            "y": -120
+          },
+          {
+            "height": 67,
+            "width": 100,
+            "x": -50,
+            "y": -101
+          },
+          {
+            "height": 76,
+            "width": 81,
+            "x": -44,
+            "y": -75
+          },
+          {
+            "height": 42,
+            "width": 43,
+            "x": -22,
+            "y": -36
+          }
+        ],
+        "motion": 0,
+        "offset": [
+          0,
+          0
+        ],
+        "original_frame_proofs": [
+          {
+            "decoded_xy_keep_rgb555_sha256": "41193131c5489851eb31c51d0fd16e5d2a7dcad79dc766bc24a81e6dceb760bb",
+            "height": 24,
+            "index": 0,
+            "next_offset": 1787,
+            "payload_bytes": 1769,
+            "payload_sha256": "8a1d37cc9932c3809dc8e883284f8a47e819132a08130933af43bef4b944d120",
+            "records": 55,
+            "source_offset": 4,
+            "width": 27,
+            "x": -15,
+            "y": -23
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "88749b4eb8b2fac28e01c1dbc69897c72b0d0ad9dbd4a17bbb1b95e7620a2d5b",
+            "height": 44,
+            "index": 1,
+            "next_offset": 4837,
+            "payload_bytes": 3036,
+            "payload_sha256": "adcc5b652148107e90dcac84a28cee5d93004a54bc646f5a05879347c1de2ab3",
+            "records": 102,
+            "source_offset": 1787,
+            "width": 73,
+            "x": -38,
+            "y": -64
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "8594769d9b97663e4b1d378b9552c62baa49d05b8418c48f112d72fabbce7b9c",
+            "height": 69,
+            "index": 2,
+            "next_offset": 8819,
+            "payload_bytes": 3968,
+            "payload_sha256": "4e8cc5be84b14d038109fbd1fd7f5a4ab33956a2e9e03e72c4002eb418693519",
+            "records": 150,
+            "source_offset": 4837,
+            "width": 87,
+            "x": -45,
+            "y": -111
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "348cf38ba4f7509e7b42195149fb6fef6f78b9ad8b5aa40fb12b69d7cfdf0b97",
+            "height": 69,
+            "index": 3,
+            "next_offset": 13806,
+            "payload_bytes": 4973,
+            "payload_sha256": "74279b0b34ac1914c4329e0d6f7c42274b61ee804275b8c829217b25f21df391",
+            "records": 150,
+            "source_offset": 8819,
+            "width": 73,
+            "x": -44,
+            "y": -147
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "a3abb05bff2364b3dc3c9193a39170625e438d5a34e0ee85b743de7d61143e6d",
+            "height": 41,
+            "index": 4,
+            "next_offset": 17738,
+            "payload_bytes": 3918,
+            "payload_sha256": "7475e06302553219d24d597ef8e85fb9a0e0198c5acfa09221f1c6a49bccc280",
+            "records": 83,
+            "source_offset": 13806,
+            "width": 52,
+            "x": -56,
+            "y": -156
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "8ef390269ddee43cf7a214ac072ea05c93cd8507a23c9d6cfa4ca26bfa295a03",
+            "height": 84,
+            "index": 5,
+            "next_offset": 23253,
+            "payload_bytes": 5501,
+            "payload_sha256": "b91af7a27ad8c86e380860fa6f6234fd4552973ce03be130523331814e8195bf",
+            "records": 158,
+            "source_offset": 17738,
+            "width": 82,
+            "x": -61,
+            "y": -165
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "6cb23b6aa118074a33a012e8a1e297b1b3714c1f4fd1555228295ddee7913431",
+            "height": 73,
+            "index": 6,
+            "next_offset": 29697,
+            "payload_bytes": 6430,
+            "payload_sha256": "97931d6628cf2b8c3c920a86cc780d00e6e7da341357949dce87073c16d0e098",
+            "records": 146,
+            "source_offset": 23253,
+            "width": 94,
+            "x": -49,
+            "y": -157
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "2f9ff8d44eed756a367fe6bf522ef4c0e32b577bb0de42397b92fcd040a2cc2d",
+            "height": 55,
+            "index": 7,
+            "next_offset": 35934,
+            "payload_bytes": 6223,
+            "payload_sha256": "6c9ee6d9603623f0ee2cb58992e5ed41974fcfbf91115c9084044424effa019d",
+            "records": 112,
+            "source_offset": 29697,
+            "width": 68,
+            "x": -7,
+            "y": -128
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "77e9d2dbd39e3e05e0d7ecb38d122bac9add01d5d4be33a3597d2d35c6e924a9",
+            "height": 61,
+            "index": 8,
+            "next_offset": 43962,
+            "payload_bytes": 8014,
+            "payload_sha256": "e5c66813bbb1e87ab87ce81b63ac3fcf9c9b9463741225f38330657f2b2c973d",
+            "records": 160,
+            "source_offset": 35934,
+            "width": 93,
+            "x": -22,
+            "y": -114
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "abff7efaf3956466009ee6cd15a9aeb8a29a4d0374ee44e727fbf69b8ec74207",
+            "height": 73,
+            "index": 9,
+            "next_offset": 53214,
+            "payload_bytes": 9238,
+            "payload_sha256": "886730f1838d14694681fd9362605951ed46ec33110e991e60b9240bd6d69c51",
+            "records": 168,
+            "source_offset": 43962,
+            "width": 78,
+            "x": -17,
+            "y": -127
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "18da70372df7ddc69f2c94221e4daf14d6e6cbff8bf52a22bc36bcea2ef4050c",
+            "height": 56,
+            "index": 10,
+            "next_offset": 61748,
+            "payload_bytes": 8520,
+            "payload_sha256": "b311b68f45c83dcabd4cb03c8087159fce2b873867d75d8165dfce8d1aa1bae1",
+            "records": 151,
+            "source_offset": 53214,
+            "width": 100,
+            "x": -45,
+            "y": -120
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "46a52b05d25bdf677cfece3f26de6911cb574b023f51c360eb69b5c43325b1bb",
+            "height": 67,
+            "index": 11,
+            "next_offset": 70694,
+            "payload_bytes": 8932,
+            "payload_sha256": "404a2eade84f4a92965aba082e923c331c3d58abac8e715d0e16bad1672f8a02",
+            "records": 194,
+            "source_offset": 61748,
+            "width": 100,
+            "x": -50,
+            "y": -101
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "f5e362846bcf31298212a420516d4c819c204e40d54f0254cd243e0bb03844d4",
+            "height": 76,
+            "index": 12,
+            "next_offset": 79283,
+            "payload_bytes": 8575,
+            "payload_sha256": "9cb963f324aeb69edb1299012e465067af21bb2c11e6153042512d79abdf5ee0",
+            "records": 208,
+            "source_offset": 70694,
+            "width": 81,
+            "x": -44,
+            "y": -75
+          },
+          {
+            "decoded_xy_keep_rgb555_sha256": "1511212f735ab8e35069e9355519933bda95d88e752809ac52d6367acdc30691",
+            "height": 42,
+            "index": 13,
+            "next_offset": 82632,
+            "payload_bytes": 3335,
+            "payload_sha256": "8ad79359f70dcfd62f763b827090a9a61507ea36489def8076454b502528d0d0",
+            "records": 116,
+            "source_offset": 79283,
+            "width": 43,
+            "x": -22,
+            "y": -36
+          }
+        ],
+        "pass": 1,
+        "pixel_count": 23006,
+        "posture": 1,
+        "resource": "ef091",
+        "script": "spl185",
+        "steps": [
+          {
+            "flags": 0,
+            "frame": 0,
+            "visible": false
+          },
+          {
+            "flags": 0,
+            "frame": 0,
+            "visible": false
+          },
+          {
+            "flags": 0,
+            "frame": 0,
+            "visible": false
+          },
+          {
+            "flags": 0,
+            "frame": 0,
+            "visible": false
+          },
+          {
+            "flags": 0,
+            "frame": 0,
+            "visible": false
+          },
+          {
+            "flags": 0,
+            "frame": 0,
+            "visible": false
+          },
+          {
+            "flags": 0,
+            "frame": 0,
+            "visible": false
+          },
+          {
+            "flags": 0,
+            "frame": 0,
+            "visible": false
+          },
+          {
+            "flags": 0,
+            "frame": 0,
+            "visible": false
+          },
+          {
+            "flags": 0,
+            "frame": 0,
+            "visible": false
+          },
+          {
+            "flags": 32,
+            "frame": 0,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 0,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 1,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 1,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 2,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 2,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 3,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 3,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 4,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 4,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 5,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 5,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 6,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 6,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 7,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 7,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 8,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 8,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 9,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 9,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 10,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 10,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 11,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 11,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 12,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 12,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 13,
+            "visible": true
+          },
+          {
+            "flags": 32,
+            "frame": 13,
+            "visible": true
+          }
+        ],
+        "ticks_per_step": 2,
+        "trigger": 1
+      }
+    },
+    "scripts": {
+      "spl180": {
+        "plaintext": "180\t\u80f6\u4e54\u590d\u56f0\u5974\t90\t2\t1\t1\t1\t8\t15\t1\t0\t40\t5\t15\t6000\r\n1\t0\t0\t0\t0\t0\r\n1\t0\t0\t0\t0\t0\r\n2\t0\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n1\t0\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n2\t0\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n1\t0\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n97\t0\t0\t0\t0\t0\r\n90\t0\t0\t0\t0\t0\r\n\u5355\u56fa\u7624 \u508d\u62dc\u82de \u7a83\u818a \u60d1\u63aa\u72fc \u508d\u62dc\u4eff\u9611 \u4e34\u635e\u7ef0 \u6241\u8d31\t\u5355\u56fa\u7624 \u508d\u62dc\u82de \u7a83\u818a \u60d1\u63aa\u72fc \u508d\u62dc\u4eff\u9611 \u4e34\u635e\u7ef0 \u6241\u8d31\r\n",
+        "slots": [
+          [
+            1,
+            1,
+            2,
+            0,
+            1,
+            0,
+            2,
+            0,
+            1,
+            0,
+            97,
+            90
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "spl185": {
+        "plaintext": "185\t\u80f6\u4e54\u590d\t91\t2\t1\t1\t1\t8\t15\t1\t0\t0\t0\t0\t0\r\n1\t0\t0\t0\t0\t0\r\n1\t0\t0\t0\t0\t0\r\n2\t0\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n1\t0\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n2\t0\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n1\t0\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n0\t0\t0\t0\t0\t0\r\n91\t0\t0\t0\t0\t0\r\n\u5355\u56fa\u7624 \u508d\u62dc\u82de \u7a83\u818a \u60d1\u63aa\u72fc \u96c0\u4e54\u4eff\u9611 \u4e34\u635e\u7ef0 \u6241\u8d31\t\u5355\u56fa\u7624 \u508d\u62dc\u82de \u7a83\u818a \u60d1\u63aa\u72fc \u96c0\u4e54\u4eff\u9611 \u4e34\u635e\u7ef0 \u6241\u8d31\r\n",
+        "slots": [
+          [
+            1,
+            1,
+            2,
+            0,
+            1,
+            0,
+            2,
+            0,
+            1,
+            0,
+            0,
+            91
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "skill9_row": "9\t\u865a\u5f31\u672f\t5\t180\t181\t182\t183\t184\t-1\t-1\t0\t0\t0\t1\t1\t0\t0\t0\t0\t1\t\u51cf\u5f31\u653b\u51fb\u529b\u7684\u6280\u80fd",
+    "sound97": {
+      "channels": 2,
+      "frames": 52754,
+      "loader_rows": [
+        "86\t97"
+      ],
+      "sample_rate": 22050,
+      "sample_width": 2
+    }
+  },
+  "output_sha256": {
+    "0097.wav": "b0c83fe7e3b7a503e42f72a0f3943adffc0cfc8ecc972fa82efb960acfda81f2",
+    "owner-weaken-assets.js": "f72cd36a91f7420f4572fa7942d872476f8f4b5a52f8be35bb4d97c416c377f3"
+  },
+  "profile": "owner9lv1-ef090-ef091-v1",
+  "schema_version": 1,
+  "source_sha256": {
+    "MixMaster.exe": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
+    "data/effect/0097.wav": "b0c83fe7e3b7a503e42f72a0f3943adffc0cfc8ecc972fa82efb960acfda81f2",
+    "data/script/Sound.sct": "8dbaf3f7081f85b7051ff9511085499ecad21474d97207b295b640f2798b4872",
+    "data/script/skillinfo.sct": "ef4dcddfafb61ae594a2fdd6a4bf1a3230fa0c146be990d35b2bd3f9773d0899",
+    "data/script/spl180.sct": "187be6c3260cccc44a1c6eba54ea32449156771746158f861f59a54e8c326da4",
+    "data/script/spl185.sct": "eb53bfd7c5e82f44058930c7b201def6915b34615cfc9909cea503276f972ef5",
+    "data/sprite/ef090.an": "63a2b7fa1f88fc7a78d3a9682d34b9a389da486a634c5d5f69220b3a7ac3e419",
+    "data/sprite/ef090.ina": "b143b0d3bb4d3e42dc004bf06ecd97ad7f0cd6feb74a30ffc55cf4c229793045",
+    "data/sprite/ef091.an": "9f1e82871cc84e5ba200a5a19e23b3f05fcd5c09af1125b8f001a513e28cd4ab",
+    "data/sprite/ef091.ina": "ca7b4c0472570a8c69d462b8b2f7f3e2e99e92e63578724c177ca351617247a9"
+  }
+}

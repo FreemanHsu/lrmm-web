@@ -208,6 +208,22 @@ class OwnerWeakenLiveTests(unittest.TestCase):
         self.assertEqual(flow.attempted,{'cast'});recovery.assert_called_once_with(x,flow)
         walk.assert_not_called();resync.assert_not_called()
 
+    def test_cancelled_preview_reselects_new_current_target_without_reusing_old_identity(self):
+        before,_,_,_=cast_fixture(10);fresh=deepcopy(before)
+        target=fresh['world']['entities'].pop('4:22');target.update(key='4:23',id=23,entry_generation=4)
+        fresh['world']['entities']['4:23']=target
+        x=Mock();x.report={'requests':[],'errors':[]};x.state.return_value=fresh
+        flow=d.Flow(x,before,prepared=True,skill=10)
+        class ReachedConfirm(Exception):pass
+        with patch.object(d,'prepare_cast_target',return_value=before), \
+             patch.object(d,'cancel_preview'),patch.object(d.Flow,'check',side_effect=lambda s,*a,**k:s), \
+             patch.object(d.Flow,'once',side_effect=ReachedConfirm) as send:
+            with self.assertRaises(ReachedConfirm):d.cast_and_recover(x,flow,before,Mock(),stationary_only=True)
+        body=send.call_args.args[2]
+        self.assertEqual(body['target']['key'],'4:23');self.assertEqual(body['target']['entry_generation'],4)
+        send.assert_called_once();x.wait.assert_not_called()
+        self.assertEqual(x.page.locator('#monster-list').select_option.call_args.args,('4:23',))
+
     def test_bind_allocation_stop_uses_exact_menu_and_never_casts_or_replays_nine(self):
         s=state();s['world']['skill_points']=85;s['world']['player']['gold']=100000
         s['npc_session']=dict(dialog=dict(revision=3,options=[{'id':202},{'id':203}]))
