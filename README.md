@@ -108,6 +108,14 @@ python3 scripts/setup_local.py \
 .venv/bin/python tools/build_forest_attached_effect.py --client-root /path/to/original-client --output web/forest-effect
 ```
 
+群体治疗两级的原目标光效（220/221）和中心光效（222）及声音95可单独重建；完整构建也包含此步骤：
+
+```sh
+.venv/bin/python tools/build_area_heal_assets.py --client-root /path/to/original-client --output web/area-heal
+```
+
+特效使用服务器实际确认名单；历史收据和刷新不会补播。当前只绑定本人及自有出战宠，其他玩家表现、原Windows逐帧对照和活动宠HP恢复回退仍见功能矩阵。
+
 ## 检查
 
 ```sh
