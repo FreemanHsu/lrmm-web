@@ -1,3 +1,7 @@
+## T918 当前活动宠7级（沿既有目标族接口）
+
+精确新增2035/currentLv200/state0→own-pet15-level7-v1，50MP/8格/5500ms；2034/currentLv200/state0→own-pet21-level7-v1，50MP/8格/5000ms。15原duration5000仅配置，不建本地状态倒计时；仍按首次同代99观察及精确45结束。当前两行×27列、物种race唯一性已核同，evidence/t918-pet-active-config-01.json。其余profile/receipt/API同T912；3级与7级expected不可混用，UI等待按冻结profile，20表现白名单不变。新的实服必须fresh当前自有活动身份，历史T881不作新实测。T919只扩现driver，无召唤/收回/复活前置；不为38级宠先练级。
+
 ## T917 生存状态勘误（覆盖以下T912历史variant约定）
 
 327/341技能资格必须为当前存活variant0，与正常召唤规则一致。历史口袋variant1是待复活状态，不能作为施法资格；必须正常8115或NPC复活取得权威state0后才可出战。T908/T912把历史state1硬编码到技能门禁属实现前提错误，原报告保留并标注，绝不放宽召唤门禁。首次实服actual01零8D/98、正常offline510，未消费；root正在修正并用既有复活机制建立前置。
