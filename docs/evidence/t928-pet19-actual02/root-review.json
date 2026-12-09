@@ -1,0 +1,65 @@
+{
+  "status": "accepted_current19_success_preparation_recovery_selected_save",
+  "source_commit": "c9d298b2d6550ebe2d356e9690b1910edf626f62",
+  "tracked_sources": 261,
+  "cached_sources": 9,
+  "raw_count": 239,
+  "only_cast": {
+    "skill": 19,
+    "level": 7,
+    "caster_resource": 543,
+    "caster_slot": 0,
+    "epoch": 536,
+    "mp_before": 144,
+    "mp_after": 94,
+    "result": 1
+  },
+  "no_repeat_management": true,
+  "cancel_zero_POST": true,
+  "recovery_epoch": 537,
+  "relogin_epoch": 539,
+  "offline_epoch": 540,
+  "post_confirmation_observations": {
+    "hp_decrease_ms": 1.5559582710266113,
+    "hp_before": 10825,
+    "hp_after": 10196,
+    "ordinary_counterattack_ms": 2.9443750381469727,
+    "reported_damage": 625,
+    "reported_extra": 4,
+    "extra_semantics": "not inferred"
+  },
+  "selected_sql": {
+    "complete": true,
+    "console_logged_out": true,
+    "owned_pets": 8,
+    "placements_and_selected_fields_equal": true,
+    "vital_differences": [],
+    "gold": 4169224835
+  },
+  "limits": [
+    "Only current19lv7 success/debit/cancel/completed recovery/relogin and selected SQL fields accepted.",
+    "Target HP stayed15696 in this receipt window; no inferred skill damage from redacted99 tail.",
+    "Actual0/14, refusal/unconfirmed-cutpoints, original19 presentation and full543 art remain incomplete.",
+    "Initial535 two existing pets MP731→712 is retained existing recovery debt, not declared repaired.",
+    "Selected SQL excludes equipment duration, whole database, permanent serial mapping and crash durability."
+  ],
+  "files": {
+    "preview.png": "ff98385c385e2c65e2febdf688854b030e73b11ed34ed154c34f28075dd95cb2",
+    "report.json": "7f77971416534bbb0c4882766236316033b2a9259315b3b18848c5cb95660497",
+    "cast-result.png": "9a5c9571d69465110dc735e789a3fc3443e8375604642fead37a5c468091ca46",
+    "packets.ndjson": "c4f298b0ed7506af927aad2c4c78ee53ec1e7fcf23844e77d539c07b1f54e26e",
+    "selected-save-01.json": "539a71a0fb0f93c2b821d3babf2e45f3354ce0d56a845d6f55ff662dc5ea831d",
+    "verify.py": "36000715b5fcf48d2f2d8a2a08961f6aab46320083fcbb331b65cd7c7d44de8c",
+    "selected_save.py": "5c80f3b49fea491c4a32aac78d6bef8c94a337b2a9ddfee704aba14b13d3d40b"
+  },
+  "independent_review": {
+    "task": "T932",
+    "result": "bounded_pass",
+    "notes": [
+      "RX-only: one TX98 supported by guarded HTTP plus send-counter delta, not captured TX bytes.",
+      "Every8 origin matched actual67 in535/536/537/539; five pocket complete records unchanged.",
+      "Old536 result prior_session:true after recovery, never completes new ACK.",
+      "SQL8 rows match539; historic recovery debt and other missing branches retained."
+    ]
+  }
+}
