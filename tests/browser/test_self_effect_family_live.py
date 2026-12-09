@@ -878,5 +878,347 @@ def speed_main():
     return 0 if report['status'] == 'passed' else 1
 
 
+# T1010: separate opt-in mode; prior functions remain unchanged.
+CLEANSE_PROFILE = dict(skill=25, level=3, target='self_or_owned_pet', mp_cost=60,
+                       max_distance=8, duration_ms=0, cooldown_ms=5000)
+CLEANSE_POSTS = ('/api/login', '/api/characters/select', '/api/skill/owner-cleanse', '/api/logout')
+CLEANSE_EXTRA = (__file__, 'tests/unit/test_owner_cleanse_live_driver.py',
+    'tests/browser/owner_weaken_assets.py', 'tests/browser/test_pet_target_live.py',
+    'tests/browser/test_fireball_live.py', 'tests/browser/test_pet_heal_live.py',
+    'docs/tasks/T1010-owner-cleanse-live-mode.md',
+    'docs/evidence/t999-owner-cleanse-contract/source.json',
+    'docs/evidence/t1001-cleanse-configuration/profiles.json')
+
+
+def cleanse_scope(s, choice, *, castable=False):
+    sys.path.insert(0,str(ROOT/'gateway'))
+    try:
+        from owner_weaken_assets import _scope
+        from test_pet_target_live import stationary
+    finally: sys.path.pop(0)
+    require(choice in ('self', 'pet0', 'pet1', 'pet2'), 'Explicit owned cleanse target required')
+    _scope(s)
+    w = s['world']; p = w['player']; e = w['skill_effects']
+    require(s.get('owner_cleanse_capability') == CLEANSE_PROFILE and all(
+        type(s['owner_cleanse_capability'][k]) is type(v) for k, v in CLEANSE_PROFILE.items()),
+        'Fresh exact verified25lv3 capability required')
+    require([r for r in w['skills'] if r['skill'] == 25] == [dict(skill=25,level=3,allocated_sp=63)],
+            'Fresh unique25lv3 allocated63 required')
+    require(type(p['entity_id']) is int and 0 <= p['entity_id'] <= 1023
+            and e['epoch'] == s['epoch'] and e['kind'] == 3 and e['entity'] == p['entity_id']
+            and e['complete'] is True, 'Complete current owner66 effects required')
+    require(type(e['effects']) is list and all(type(r) is dict and set(r) == {'skill','effect'}
+            and all(type(r[k]) is int and 0 <= r[k] <= 255 for k in r) for r in e['effects'])
+            and len({r['effect'] for r in e['effects']}) == len(e['effects'])
+            and not set(e['known_absent']) & {r['effect'] for r in e['effects']}
+            and p['effects'] == [dict(kind=r['skill'],slot=r['effect']) for r in e['effects']],
+            'Invalid current owner effect projection')
+    require(s['pending'] is None and not w['combat']['target'] and not w['pickup_pending'],
+            'Peaceful idle context required')
+    owner = stationary(s, 0)
+    for m in (owner,) if choice == 'self' else (owner,stationary(s,int(choice[-1])+1)):
+        require(type(m['cell']) is list and len(m['cell'])==2 and all(type(v) is int and 0<=v<=255 for v in m['cell'])
+                and ('motion_revision' not in m or type(m['motion_revision']) is int and 0<=m['motion_revision']<=2**53-1),
+                'Exact current stationary coordinates/revision required')
+    require(type(owner.get('generation',0)) is int and owner.get('generation', 0) == 0, 'Owner generation differs')
+    target = dict(kind=3,id=p['entity_id'],generation=0,resource=0)
+    if choice != 'self':
+        slot = int(choice[-1]); pet = w['pets']['0:'+str(slot)]; motion = stationary(s, slot+1)
+        require(pet['storage'] == 0 and pet['slot'] == slot and pet['variant'] == 0
+                and pet['stats_current'] is True and pet['hp'] > 0
+                and type(pet['generation']) is int and pet['generation'] > 0
+                and type(pet['resource']) is int and 0 < pet['resource'] <= 65535
+                and motion['generation'] == pet['generation']
+                and type(motion.get('motion_revision')) is int and motion['motion_revision'] >= 0
+                and max(abs(a-b) for a,b in zip(owner['cell'],motion['cell'])) <= 8,
+                'Current living stationary in-range owned pet required')
+        target.update(kind=slot,generation=pet['generation'],resource=pet['resource'])
+    if castable:
+        require(p['stats'][11] >= 60, 'Fresh60MP required; no replenishment')
+        require(choice != 'self' or not any(r['effect'] == 10 for r in e['effects']),
+                'Known owner effect10 blocks self only')
+        require((w.get('skill_operation') or {}).get('status') not in ('pending','unconfirmed','conflict'),
+                'Unresolved skill operation; stop')
+    return target
+
+
+def cleanse_preimage(s, target):
+    return dict(complete=target['kind'] == 3, effects=sorted(
+        (deepcopy(r) for r in s['world']['skill_effects']['effects'] if r['effect'] in (8,15)),
+        key=lambda r:(r['effect'],r['skill'])) if target['kind'] == 3 else [])
+
+
+def cleanse_rows(raw, offset):
+    # Preserve existing full sanitized RX, including fresh66/67. Validate99
+    # before safe_rows, which otherwise silently drops malformed99.
+    from test_pet_target_live import read_rows
+    require(raw.exists() and raw.stat().st_size >= offset, 'Capture missing/truncated')
+    with raw.open('rb') as f:
+        f.seek(offset)
+        for line in f:
+            if not line.strip(): continue
+            r = json.loads(line)
+            if r.get('direction','receive') != 'receive' or r.get('role','zone') != 'zone': continue
+            b = bytes.fromhex(r['data'])
+            if b and b[0] == 0x99: skill_alarm(b)  # exact8B, tail opaque
+    return read_rows(raw, offset)
+
+
+def cleanse_proofs(rows, epoch, target, mp):
+    alarms = []; updates = []; debits = []; effects = []; last = mp
+    for r in rows:
+        if r['epoch'] != epoch or r.get('direction','receive') != 'receive' or r.get('role','zone') != 'zone': continue
+        b = bytes.fromhex(r['data'])
+        if not b: continue
+        if b[0] == 0x99:
+            a = skill_alarm(b)
+            require((a['caster_kind'],a['target_kind'],a['target_id'],a['skill']) ==
+                    (3,target['kind'],target['id'],25), 'Unrelated99 contaminates unique cast')
+            alarms.append(a)
+        if b[0] == 0x45:
+            e = skill_effects(b)
+            if (e['kind'],e['entity']) == (target['kind'],target['id']): effects.append(e)
+        value = None
+        if b[:3] == b'\xbd\x03\x0b':
+            require(len(b) == 5, 'Malformed ownerMP BD'); value = int.from_bytes(b[3:5],'little')
+        elif b[:2] == b'\xbc\x03':
+            require(len(b) in (31,33), 'Malformed ownerBC'); value = int.from_bytes(b[24:26],'little')
+        if value is not None:
+            change = dict(before=last,after=value,packet=b.hex()); updates.append(change)
+            if b[0] == 0xbd and last-value == 60: debits.append(change)
+            last = value
+    return dict(alarms99=alarms,owner_mp_updates=updates,adjacent_mp_debits=debits,
+                target_effect_packets45=effects,tail_interpreted=False,effect_end_causality_proven=False)
+
+
+def cleanse_receipt(s, before, body, request_id, rows):
+    op = (s.get('world') or {}).get('skill_operation') or {}
+    pre = cleanse_preimage(before,body['target'])
+    require(s['epoch'] == body['epoch'] and not op.get('prior_session') and
+            op.get('kind') == 'owner_cleanse' and op.get('epoch') == body['epoch']
+            and op.get('request_id') == request_id and op.get('skill') == 25 and op.get('level') == 3
+            and op.get('target') == body['target'] and op.get('expected') ==
+                dict(mp=body['expected']['mp'],cost=60,effects=pre['effects'])
+            and op.get('effects_complete') is pre['complete']
+            and op.get('effect_end_causality_proven') is False, 'Mismatched current cleanse receipt')
+    proof = cleanse_proofs(rows,body['epoch'],body['target'],body['expected']['mp'])
+    require(len(proof['alarms99']) == 1, 'Unique current matching99 required')
+    result = proof['alarms99'][0]['raw_result']
+    require(op.get('raw_result') == result, 'Receipt99 result differs')
+    decreases = [v for v in proof['owner_mp_updates'] if v['after'] < v['before']]
+    if op.get('status') == 'confirmed':
+        require(result == 1 and all(op.get(k) is True for k in ('cast_confirmed','mp_observed','success_observed'))
+                and len(proof['adjacent_mp_debits']) == 1 and decreases == proof['adjacent_mp_debits'],
+                'Exact adjacent ownerBD60MP plus unique99 proof missing')
+    elif op.get('status') == 'rejected':
+        require(2 <= result <= 8 and all(op.get(k) is False for k in ('cast_confirmed','mp_observed','success_observed'))
+                and not decreases, 'Rejected result conflicts with consumption evidence')
+    else: raise AssertionError('Unknown/unconfirmed cleanse result; stop without retry')
+    def pairs(values):
+        require(type(values) is list and all(type(v) is dict and set(v)=={'skill','effect'}
+            and all(type(v[k]) is int and 0<=v[k]<=255 for k in v) for v in values), 'Invalid effect receipt rows')
+        result = {(v['skill'],v['effect']) for v in values}
+        require(len(result)==len(values), 'Duplicate effect receipt rows'); return result
+    ended = pairs(op.get('ended_effects_observed'))
+    raw_ended = {(r['skill'],r['effect']) for e in proof['target_effect_packets45'] if e['action']==1 for r in e['effects']}
+    expected = pairs(pre['effects']); matched = expected & ended
+    require(ended <= raw_ended and pairs(op.get('expected_effects_ended_observed')) == matched
+            and op.get('expected_effects_all_ended_observed') is (bool(expected) and matched==expected),
+            'Exact preimage ending evidence differs')
+    proof.update(receipt=deepcopy(op),preimage=pre,
+        consumption_only=not bool(expected),pet_effect_preimage_unknown=body['target']['kind'] != 3,
+        owner_effect9_before=[r for r in before['world']['skill_effects']['effects'] if r['effect']==9],
+        owner_effect9_after=[r for r in s['world']['skill_effects']['effects'] if r['effect']==9],
+        poison_clear_causality_verified=False)
+    return proof
+
+
+def cleanse_progress(previous, current):
+    changing={'ended_effects_observed','expected_effects_ended_observed','expected_effects_all_ended_observed'}
+    require({k:v for k,v in previous.items() if k not in changing} ==
+            {k:v for k,v in current.items() if k not in changing}, 'Terminal receipt identity/evidence changed')
+    require(all(r in current['ended_effects_observed'] for r in previous['ended_effects_observed']),
+            'Receipt endings regressed')
+
+
+def cleanse_review_assets(record, proof=None):
+    require(record['safe'] and not record['protected_differences'], 'Protected assets changed; stop')
+    reviewed = []
+    for reason in record['requires_root_review']:
+        require(reason == 'owner:owner_cast_mp_requires_root_review', 'Unapproved asset observation: '+reason)
+        changes = [v for v in record['vitals'] if v['actor']=='owner' and v['index']==11]
+        updates = (proof or {}).get('owner_mp_updates',[])
+        debits = (proof or {}).get('adjacent_mp_debits',[])
+        require(proof and proof['receipt']['status']=='confirmed' and len(changes)==len(debits)==1 and updates
+                and changes[0]['before']==updates[0]['before'] and changes[0]['after']==updates[-1]['after']
+                and all(v['after']>=v['before'] or v==debits[0] for v in updates),
+                'Same-cast60MP full raw chain asset proof missing')
+        reviewed.append(reason)
+    return reviewed
+
+
+class CleanseFlow:
+    def __init__(self, x, initial, choice):
+        import time
+        from test_pet_heal_live import writes
+        self.x=x; self.initial=deepcopy(initial); self.previous=deepcopy(initial); self.choice=choice
+        self.started=time.monotonic(); self.epoch=initial['epoch']; self.counts=writes(initial); self.proof=None
+        self.target=cleanse_scope(initial,choice,castable=True)
+        self.motion={m['slot']:deepcopy(m['cell']) for m in initial['latest'] if m['slot'] in (0,self.target['kind']+1 if choice!='self' else 0)}
+
+    def budget(self, s):
+        import time
+        from test_pet_heal_live import writes
+        require(time.monotonic()-self.started <= 600, 'Fixed600s budget exhausted')
+        paths=tuple(r['path'] for r in self.x.report['requests'])
+        require(paths == CLEANSE_POSTS[:len(paths)] and len(paths)<=3, 'Unexpected cleanse HTTP order/count')
+        expected=dict(self.counts)
+        if '/api/skill/owner-cleanse' in paths: expected['zone:send:152']=expected.get('zone:send:152',0)+1
+        require(s['epoch']==self.epoch and writes(s)==expected, 'Unexpected entry or wire sends; zero movement required')
+
+    def check(self, s, label):
+        from owner_weaken_assets import check
+        self.budget(s)
+        require(not self.x.report['errors'], 'Browser/guard errors')
+        record=check(self.initial,self.previous,s,prepared=True,skill=9,cast=self.proof is not None,
+                     observation_limit_seconds=600)
+        row=dict(step=label,report=record,asset_comparator='prepared9_only_no_skill9_action',
+                 actual_cast_skill=25 if self.proof else None,auto_review=[])
+        self.x.report.setdefault('asset_checks',[]).append(row); self.x.save()
+        row['auto_review']=cleanse_review_assets(record,self.proof)
+        require(cleanse_scope(s,self.choice)==self.target and s['world']['map']==self.initial['world']['map'],
+                'Target or map changed')
+        require(all(m['cell']==self.motion[m['slot']] for m in s['latest'] if m['slot'] in self.motion),
+                'Owner/selected target moved')
+        self.previous=deepcopy(s); self.x.save(); return s
+
+
+def run_cleanse(x, raw, choice):
+    import time
+    started=time.monotonic()
+    from test_pet_heal_live import writes
+    p=x.page; p.goto(ORIGIN+'/',wait_until='domcontentloaded')
+    p.wait_for_function('() => window.worldPreview?.live && window.ownerCleanseUI && window.quickbarIntegration')
+    require(raw.exists(),'Non-authentication capture required')
+    x.select_owned_character(0,'arlen1707')
+    s=x.wait(lambda s:complete(s) and s['world'].get('synthesis_techniques_complete') is True)
+    x.snapshot('fresh_cleanse_entry',s)
+    try:
+        require(writes(s)=={'zone:send:100':1,'zone:send:105':1}, 'Unexpected fresh-entry business')
+        flow=CleanseFlow(x,s,choice); flow.started=started; flow.check(s,'fresh_cleanse_assets')
+        require(p.locator('#skills-panel').is_hidden(), 'Fresh skills panel must be closed')
+        p.locator('#skills-toggle').focus(); p.keyboard.press('i')
+        require(p.locator('#skills-panel').is_visible(), 'Normal I panel missing')
+        p.locator('#owner-cleanse-target').select_option(choice)
+        n=len(x.report['requests']); counts=writes(s)
+        p.locator('#quickbar-source').select_option('skill:25:0'); p.locator('#quickbar-target').select_option('0')
+        p.locator('#quickbar-bind').click(); p.locator('#quickbar-bind').blur(); p.keyboard.press('F1')
+        require(p.evaluate('ownerCleanseUI.previewValid() && ownerCleanseUI.preview.level===3 && ownerCleanseUI.preview.cost===60'),
+                'Normal F1 cleanse preview missing')
+        x.shot('cleanse_preview'); p.locator('#owner-cleanse-cancel').click()
+        s=flow.check(x.snapshot('cleanse_cancelled'),'cleanse_cancelled')
+        require(len(x.report['requests'])==n and writes(s)==counts, 'Preview/cancel sent POST')
+        x.report['cancel_zero_POST']=True; x.save()
+        p.locator('#owner-cleanse-select').click()
+        s=flow.check(x.snapshot('before_cleanse_cast'),'before_cleanse_cast')
+        target=cleanse_scope(s,choice,castable=True); before=deepcopy(s)
+        body=dict(epoch=s['epoch'],expected=dict(skill=25,level=3,mp=s['world']['player']['stats'][11]),target=target)
+        require(p.evaluate('b=>ownerCleanseUI.previewValid() && ownerCleanseUI.preview.mp===b.expected.mp && JSON.stringify(ownerCleanseUI.preview.target)===JSON.stringify(b.target)',body),
+                'Fresh preview differs; no retry')
+    except AssertionError as error:
+        x.report.update(status='stopped_precondition',stop_reason=str(error),protected_assets_verified=False)
+        x.save(); return
+    offset=raw.stat().st_size; x.report['cast_capture_offset']=offset; x.save()
+    x.click('#owner-cleanse-confirm','/api/skill/owner-cleanse',body,fresh=True)
+    request=x.report['requests'][-1]['body']['request_id']
+    s=x.wait(lambda s:((s.get('world')or{}).get('skill_operation')or{}).get('request_id')==request
+        and ((s.get('world')or{})['skill_operation']['status']!='pending'))
+    x.snapshot('cleanse_cast_result',s); x.report['cast_receipt']=deepcopy(s['world']['skill_operation']); x.save()
+    rows=cleanse_rows(raw,offset)
+    x.report['raw_proofs']=cleanse_proofs(rows,body['epoch'],target,body['expected']['mp']); x.save()
+    flow.proof=cleanse_receipt(s,before,body,request,rows); x.report['raw_proofs']=flow.proof; x.save()
+    flow.check(s,'cleanse_result_assets'); x.shot('cleanse_server_result'); n=len(x.report['requests'])
+    p.reload(wait_until='domcontentloaded')
+    p.wait_for_function('() => worldPreview.live.ready && window.ownerCleanseUI?.bound()')
+    s=x.snapshot('cleanse_hard_refreshed')
+    require(len(x.report['requests'])==n,'Hard refresh sent POST')
+    proof=cleanse_receipt(s,before,body,request,cleanse_rows(raw,offset))
+    cleanse_progress(flow.proof['receipt'],proof['receipt'])
+    x.report['raw_proofs']=proof; flow.check(s,'cleanse_refresh_assets')
+    require(p.evaluate('!ownerCleanseUI.preview && !ownerCleanseUI.flight && !ownerCleanseUI.busy'), 'Refresh restored active intent')
+    x.report['hard_refresh_zero_POST']=True; x.shot('cleanse_refreshed')
+    s=flow.check(x.snapshot('cleanse_before_close'),'cleanse_before_close')
+    final_proof=cleanse_receipt(s,before,body,request,cleanse_rows(raw,offset))
+    cleanse_progress(proof['receipt'],final_proof['receipt'])
+    x.report['raw_proofs']=final_proof
+    x.report.update(status='observed_cleanse_'+proof['receipt']['status'],protected_assets_verified=True,
+        independent_relogin_verified=False,persistence_verified=False,poison_clear_causality_verified=False)
+    x.save()
+
+
+def cleanse_arguments(argv):
+    parser=argparse.ArgumentParser(description='T1010: explicit single prepared25lv3 cleanse; root execution only')
+    parser.add_argument('--owner-cleanse',action='store_true')
+    parser.add_argument('--cleanse-target',required=True,choices=('self','pet0','pet1','pet2'))
+    parser.add_argument('--self-check',action='store_true'); parser.add_argument('--execute',action='store_true')
+    parser.add_argument('--output'); parser.add_argument('--gateway-pid',type=int)
+    args=parser.parse_args(argv)
+    require(args.owner_cleanse,'Explicit cleanse mode required')
+    if args.self_check:
+        require(not args.execute and args.output is None and args.gateway_pid is None,'Self-check is offline only')
+    else:
+        require(args.execute and args.output and args.gateway_pid and args.gateway_pid>0,'Explicit root execution/PID required')
+        out=(ROOT/args.output).resolve(); prefix='t1007-cleanse-actual'
+        require(out.parent==ROOT/'var' and out.name.startswith(prefix)
+                and out.name[len(prefix):].isascii() and out.name[len(prefix):].isdigit(),
+                'Fresh direct var/t1007-cleanse-actualNN numeric output required')
+    return args
+
+
+def cleanse_main():
+    args=cleanse_arguments(sys.argv[1:])
+    if args.self_check:
+        import unittest
+        suite=unittest.defaultTestLoader.discover(str(ROOT/'tests/unit'),pattern='test_owner_cleanse_live_driver.py')
+        return 0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1
+    out=(ROOT/args.output).resolve(); out.mkdir(exist_ok=False)
+    report=dict(status='running',mode='owner-cleanse',target_choice=args.cleanse_target,actual_game_server=True,
+        synthetic_events=False,gateway_pid_attested=args.gateway_pid,ended_offline=False,
+        source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        capture_note='Existing full sanitized RX archive; private98 excluded;99 tail opaque/redacted',
+        limits=['One25lv3 attempt;600s;zero movement/learning/allocation/items/attack/resync/retry',
+                'MP+99 confirms consumption only;45 endings independent, natural expiry possible;pet preimage unknown',
+                'Independent observer/SQL and persistence belong to root separately'])
+    raw=ROOT/'var/transition-packets.ndjson'; offset=raw.stat().st_size if raw.exists() else 0
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless=True)
+        report['browser']=browser.version
+        x=OwnedSession(browser.new_page(viewport={'width':1440,'height':1050}),out,report,extra_sources=CLEANSE_EXTRA)
+        try: run_cleanse(x,raw,args.cleanse_target)
+        except Exception as e:
+            report.update(status='failed',failure=dict(type=type(e).__name__,message=str(e)[:200] if type(e) is AssertionError else ''))
+            try: x.snapshot('failed_current')
+            except Exception: pass
+        finally:
+            try:
+                if x.owned and report['requests'] and report['requests'][-1]['path']=='/api/logout':
+                    report['cleanup_error']='SentLogoutUnverifiedNoRetry'
+                else: x.close()
+            except Exception as e: report['cleanup_error']=type(e).__name__
+            try:
+                if raw.exists():
+                    from test_pet_target_live import read_rows
+                    data=''.join(json.dumps(r,ensure_ascii=False)+'\n' for r in read_rows(raw,offset)).encode()
+                    (out/'packets.ndjson').write_bytes(data); report['raw_sha256']=hashlib.sha256(data).hexdigest()
+                require(not report['errors'] and source_hashes(x.extra_sources)==x.source,'Browser errors/source drift')
+                require(report.get('normal_close_verified') and report.get('ended_offline'), 'Normal owned close unverified')
+                report['source_hashes_stable']=True
+            except Exception as e: report['verification_error']=type(e).__name__
+            x.save(); browser.close()
+    print(json.dumps({k:report.get(k) for k in ('status','failure','stop_reason','ended_offline','cleanup_error','verification_error')},ensure_ascii=False))
+    return 0 if report['status'] in ('observed_cleanse_confirmed','observed_cleanse_rejected') and not report.get('cleanup_error') and not report.get('verification_error') else 1
+
+
 if __name__ == '__main__':
-    raise SystemExit(speed_main() if '--owner-speed-prepared' in sys.argv or '--prepared-haste' in sys.argv else existing_main() if '--existing-self-family' in sys.argv or '--self-check' in sys.argv else main())
+    raise SystemExit(cleanse_main() if '--owner-cleanse' in sys.argv else speed_main() if '--owner-speed-prepared' in sys.argv or '--prepared-haste' in sys.argv else existing_main() if '--existing-self-family' in sys.argv or '--self-check' in sys.argv else main())
