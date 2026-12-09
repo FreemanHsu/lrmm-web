@@ -48,15 +48,15 @@ class Client(GameClient):
         self.attempts = []
         self.entered = asyncio.Event()
 
-    async def send_pet_target_guarded(self, slot, target, guard):
+    async def send_pet_target_guarded(self, slot, target, guard, skill=20):
         self.attempts.append((slot, target))
         self.entered.set()
         # Root adds this tiny bounded public wrapper in its own checkout.
         # Until then exercise the actual production private sender and lock.
         if hasattr(GameClient, 'send_pet_target_guarded'):
-            return await super().send_pet_target_guarded(slot, target, guard)
+            return await super().send_pet_target_guarded(slot, target, guard, skill=skill)
         return await self._send_self_skill_guarded(target, guard,
-            lambda monster, _identity: pet_target_request(slot, monster), 'Pet-target')
+            lambda monster, _identity: pet_target_request(slot, monster, skill), 'Pet-target')
 
 
 class Owner(PetTargetSession, OwnerPetSession):

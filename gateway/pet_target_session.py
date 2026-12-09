@@ -1,4 +1,4 @@
-"""Bounded manual pet20 session, independent of the owner's skill cooldown.
+"""Bounded manual pet target-family session, independent of the owner's skill cooldown.
 
 The host owns normal login/entry, accepted owner reduction and packet routing.
 Initialize once; route 7B/7C through combat() BEFORE ordinary reduction, owner
@@ -13,8 +13,10 @@ from client import ProtocolError
 from pet_control import parse_pet_control
 from pet_lifecycle import PetLifecycle
 from pet_summon_session import strict_equal
-from pet_target_skill import PetTargetCast, profile, _integer, _SAFE_INTEGER
+from pet_target_skill import PetTargetCast, profile, caster_variant, _integer, _SAFE_INTEGER
 from skill_cast import skill_alarm
+from skill_effects import skill_effects
+from pet_stun_observations import PetStunObservations
 
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
 
@@ -26,6 +28,7 @@ def _cell(value):
 
 class PetTargetSession:
     def init_pet_target(self):
+        self._pet_stun_observations = {}
         self._pet_target_pending = None
         self._pet_target_requests = {}
         self._pet_target_cooldowns = {}
@@ -80,7 +83,7 @@ class PetTargetSession:
                 or not strict_equal(view.get('slot'), caster['slot'])
                 or not strict_equal(view.get('resource'), caster['resource'])
                 or not strict_equal(view.get('level'), caster['level'])
-                or not strict_equal(view.get('variant'), 0)
+                or not strict_equal(view.get('variant'), caster_variant(caster))
                 or type(stats) is not list or len(stats) != 14
                 or any(not _integer(v, 0, 65535) for v in stats)
                 or not 0 < stats[10] <= stats[12] or stats[11] > stats[13]
@@ -163,8 +166,9 @@ class PetTargetSession:
                 or self.motion_proof is not True or self.motion_attack_tainted is not False
                 or self.pending is not None or self.world['combat']['target']):
             raise ValueError('请等待角色存活且停止战斗与移动')
-        if not written and pet['stats'][11] < 10:
-            raise ValueError('当前宠物MP不足10')
+        selected = profile(obj['caster'])
+        if not written and pet['stats'][11] < selected['mp_cost']:
+            raise ValueError(f"当前宠物MP不足{selected['mp_cost']}")
         target = obj['target']
         key = f"4:{target['id']}"
         entity = self.world.get('entities', {}).get(key)
@@ -190,7 +194,7 @@ class PetTargetSession:
         if not _cell(entity.get('cell')) or not strict_equal(entity['cell'], target_cell):
             raise ValueError('请等待目标怪物停止移动')
         positions.append(deepcopy(entity['cell']))
-        if max(abs(a-b) for a, b in zip(positions[1], positions[2])) > 8:
+        if max(abs(a-b) for a, b in zip(positions[1], positions[2])) > selected['max_distance']:
             raise ValueError('目标怪物超出宠物技能距离')
         if not written and now() < self._pet_target_cooldowns.get(self._pet_target_cd_key(obj['caster']), 0):
             raise ValueError('请等待本次宠物施放冷却结束')
@@ -223,12 +227,15 @@ class PetTargetSession:
             self._pet_target_recover(operation)
 
     def pet_target_phase(self, phase):
+        if phase != 'online':
+            self._clear_pet_stun_observations()
         if phase != 'online' and self._pet_target_pending is not None:
             self._pet_target_pending['prior_session'] = True
             self._pet_target_finish(self._pet_target_pending)
             self._publish_pet_target()
 
     def pet_target_entry(self):
+        self._clear_pet_stun_observations()
         if self._pet_target_pending is not None:
             self._pet_target_pending['prior_session'] = True
             self._pet_target_finish(self._pet_target_pending)
@@ -244,6 +251,7 @@ class PetTargetSession:
         self._publish_pet_target()
 
     def check_pet_target_continuity(self):
+        self._retain_pet_stun_observations()
         operation = self._pet_target_active()
         if operation is None:
             return
@@ -292,8 +300,73 @@ class PetTargetSession:
         parsed = skill_alarm(body)
         operation = self._pet_target_observing()
         if operation is not None:
+            before = operation['pure'].public()
             operation['pure'].observe_alarm(parsed, self.skill_rx_seq)
+            result = operation['pure'].public()
+            if (result['skill'] == 15 and not before['result_observed']
+                    and result['result_observed'] and result['raw_result'] == 1):
+                self._observe_pet_stun_success(operation)
             self._pet_target_outcome(operation)
+
+    def _publish_pet_stun(self, entity, observation):
+        entity['pet_skill_observations'] = observation.public()
+        self.emit('entity', entity=deepcopy(entity))
+
+    def _clear_pet_stun_observations(self):
+        for entity in (self.world or {}).get('entities', {}).values():
+            if 'pet_skill_observations' in entity:
+                entity.pop('pet_skill_observations')
+                self.emit('entity', entity=deepcopy(entity))
+        self._pet_stun_observations.clear()
+
+    def _retain_pet_stun_observations(self):
+        for key, (context, observation) in list(self._pet_stun_observations.items()):
+            entity = (self.world or {}).get('entities', {}).get(key)
+            target = {k: (entity or {}).get(k) for k in ('key', 'resource', 'entry_generation')}
+            if (self.phase != 'online' or not self._pet_target_current(context)
+                    or not strict_equal(target, observation.public()['target'])):
+                self._pet_stun_observations.pop(key)
+                if entity is not None and 'pet_skill_observations' in entity:
+                    entity.pop('pet_skill_observations')
+                    self.emit('entity', entity=deepcopy(entity))
+            elif entity.get('status') == 1 or entity.get('hp') == 0:
+                before = observation.public()
+                observation.invalidate()
+                if observation.public() != before:
+                    self._publish_pet_stun(entity, observation)
+
+    def _observe_pet_stun_success(self, operation):
+        # Called only for the first matched, post-write success99. MP and
+        # duplicate alarms cannot start or restart this partial observation.
+        target = operation['intent']['target']
+        key = f"4:{target['id']}"
+        entity = self.world['entities'][key]
+        if entity.get('status') == 1 or entity.get('hp') == 0:
+            return
+        row = self._pet_stun_observations.get(key)
+        if row is None:
+            observation = PetStunObservations(self.epoch,
+                {k: entity[k] for k in ('key', 'resource', 'entry_generation')})
+            self._pet_stun_observations[key] = (operation['context'], observation)
+        else:
+            observation = row[1]
+        observation.observe_success(self.skill_rx_seq)
+        self._publish_pet_stun(entity, observation)
+
+    def observe_pet_target_effect(self, body):
+        """Host routes current 45; it never contributes to the request's ACK."""
+        event = skill_effects(body)
+        self._retain_pet_stun_observations()
+        key = f"4:{event['entity']}"
+        row = self._pet_stun_observations.get(key) if event['kind'] == 4 else None
+        if row is None:
+            return
+        observation = row[1]
+        entity = self.world['entities'][key]
+        observation.observe_end(event, self.skill_rx_seq)
+        if entity.get('status') == 1 or entity.get('hp') == 0:
+            observation.invalidate()
+        self._publish_pet_stun(entity, observation)
 
     def observe_pet_target_owner(self, body, before, after):
         operation = self._pet_target_observing()
@@ -329,11 +402,14 @@ class PetTargetSession:
     async def cast_pet_target(self, obj):
         async with self.request_lock:
             if (type(obj) is not dict or set(obj) != {'epoch', 'request_id', 'caster', 'target', 'expected'}
-                    or not _integer(obj['epoch'], 0, _SAFE_INTEGER)
-                    or not strict_equal(obj['expected'], {'skill': 20, 'level': 2, 'mp_cost': 10})):
+                    or not _integer(obj['epoch'], 0, _SAFE_INTEGER)):
                 raise ValueError('无效宠物技能请求')
+            selected = profile(obj['caster'])
+            if (selected is None or not strict_equal(obj['expected'],
+                    {k: selected[k] for k in ('skill', 'level', 'mp_cost')})):
+                raise ValueError('宠物技能能力已变化')
             # Pure validation enforces the complete bounded public identity and ID.
-            PetTargetCast(obj['request_id'], obj['caster'], obj['target'], 10, 0)
+            PetTargetCast(obj['request_id'], obj['caster'], obj['target'], selected['mp_cost'], 0)
             cached = self._pet_target_requests.get(obj['request_id'])
             if cached is not None:
                 if (not strict_equal(cached['intent'], obj) or cached['prior_session']
@@ -371,14 +447,14 @@ class PetTargetSession:
                 operation['pure'] = PetTargetCast(obj['request_id'], obj['caster'], obj['target'], write_mp, self.skill_rx_seq)
                 operation.update(write_started=True, rx_floor=self.skill_rx_seq,
                                  started_ms=now())
-                operation['cooldown_until'] = operation['started_ms'] + 5000
+                operation['cooldown_until'] = operation['started_ms'] + selected['cooldown_ms']
                 self._pet_target_cooldowns[self._pet_target_cd_key(obj['caster'])] = operation['cooldown_until']
                 self._publish_pet_target()
                 return True
 
             try:
                 await asyncio.wait_for(operation['context'][1].send_pet_target_guarded(
-                    obj['caster']['slot'], obj['target']['id'], guard), SEND_TIMEOUT)
+                    obj['caster']['slot'], obj['target']['id'], guard, skill=selected['skill']), SEND_TIMEOUT)
             except (Exception, asyncio.CancelledError) as error:
                 if self._pet_target_finish(operation):
                     self._pet_target_recover(operation)

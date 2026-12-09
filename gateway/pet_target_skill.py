@@ -1,4 +1,4 @@
-"""Fixed own-pet skill20/lv2 codec and evidence, with no I/O or stat writes.
+"""Bounded own-pet target-family codec and evidence, with no I/O or stat writes.
 
 The host owns permission, receive routing, actor/target generations, automatic
 battle exclusion, cooldown, timeout and recovery. On any loss of attribution
@@ -10,6 +10,9 @@ import struct
 
 
 _SAFE_INTEGER = 2 ** 53 - 1
+# resource/current pet level -> skill/skill level/MP/accepted variant.
+_PROFILES = {(269, 16): (20, 2, 10, 0), (208, 16): (20, 2, 10, 0),
+             (327, 38): (15, 3, 16, 1), (341, 38): (21, 3, 16, 1)}
 
 
 def _integer(value, low, high):
@@ -23,22 +26,30 @@ def profile(caster):
             or not _integer(caster['slot'], 0, 2)
             or not _integer(caster['generation'], 1, _SAFE_INTEGER)
             or not _integer(caster['resource'], 1, 65535)
-            or caster['resource'] not in (269, 208)
-            or not _integer(caster['level'], 16, 16)):
+            or not _integer(caster['level'], 1, 65535)
+            or (caster['resource'], caster['level']) not in _PROFILES):
         return None
-    return {'profile_id': 'own-pet20-level2-v1', 'skill': 20, 'level': 2,
+    skill, level, cost, _variant = _PROFILES[(caster['resource'], caster['level'])]
+    return {'profile_id': f'own-pet{skill}-level{level}-v1', 'skill': skill, 'level': level,
             'resource': caster['resource'], 'pet_generation': caster['generation'],
-            'pet_level': 16, 'mp_cost': 10, 'max_distance': 8,
+            'pet_level': caster['level'], 'mp_cost': cost, 'max_distance': 8,
             'cooldown_ms': 5000, 'target': 'monster'}
 
 
-def pet_target_request(slot, monster_id):
-    """Fixed skill20 -> monster, with five normalized ignored tail bytes."""
+def caster_variant(caster):
+    """Accepted variant is private policy, not an added public profile field."""
+    return None if profile(caster) is None else _PROFILES[(caster['resource'], caster['level'])][3]
+
+
+def pet_target_request(slot, monster_id, skill=20):
+    """Bounded 20/15/21 -> monster, with five normalized ignored tail bytes."""
     if not _integer(slot, 0, 2):
         raise ValueError('Invalid pet-target active slot')
     if not _integer(monster_id, 0, 1023):
         raise ValueError('Invalid pet-target monster ID')
-    return struct.pack('<BBBBH', 0x98, slot, 20, 4, monster_id) + b'\0' * 5
+    if type(skill) is not int or skill not in (20, 15, 21):
+        raise ValueError('Invalid pet-target skill')
+    return struct.pack('<BBBBH', 0x98, slot, skill, 4, monster_id) + b'\0' * 5
 
 
 class PetTargetCast:
@@ -55,7 +66,8 @@ class PetTargetCast:
                 or not all(c.isascii() and (c.isalnum() or c in '-_')
                            for c in request_id)):
             raise ValueError('Invalid pet-target request ID')
-        if profile(caster) is None:
+        selected = profile(caster)
+        if selected is None:
             raise ValueError('Invalid pet-target caster')
         bounds = {'kind': (4, 4), 'id': (0, 1023),
                   'generation': (1, _SAFE_INTEGER), 'resource': (1, 65535)}
@@ -63,10 +75,11 @@ class PetTargetCast:
                 or any(not _integer(target[key], *limits)
                        for key, limits in bounds.items())):
             raise ValueError('Invalid pet-target target')
-        if not _integer(before_mp, 10, 65535):
+        if not _integer(before_mp, selected['mp_cost'], 65535):
             raise ValueError('Invalid pet-target MP preimage')
         if not _integer(barrier, 0, _SAFE_INTEGER):
             raise ValueError('Invalid pet-target sequence barrier')
+        self._profile = selected
         self.request_id = request_id
         self._caster = copy.deepcopy(caster)
         self._target = copy.deepcopy(target)
@@ -82,9 +95,9 @@ class PetTargetCast:
         """Return exactly the frozen public evidence; no epoch or timing."""
         return copy.deepcopy({
             'kind': 'pet_target', 'request_id': self.request_id,
-            'skill': 20, 'level': 2, 'caster': self._caster,
+            'skill': self._profile['skill'], 'level': self._profile['level'], 'caster': self._caster,
             'target': self._target,
-            'expected': {'mp': self._before_mp, 'cost': 10},
+            'expected': {'mp': self._before_mp, 'cost': self._profile['mp_cost']},
             'status': self._state, 'mp_observed': self._mp_observed,
             'result_observed': self._result_observed,
             'raw_result': self._raw_result})
@@ -119,7 +132,7 @@ class PetTargetCast:
             raise ValueError('Invalid pet-target stat observation')
         self._last_sequence = seq
         if slot == self._caster['slot'] and 11 in values:
-            self._mp_observed |= self._last_mp - values[11] == 10
+            self._mp_observed |= self._last_mp - values[11] == self._profile['mp_cost']
             self._last_mp = values[11]
         return self._result()
 
@@ -138,7 +151,7 @@ class PetTargetCast:
             raise ValueError('Invalid parsed pet-target alarm')
         self._last_sequence = seq
         if (parsed99['caster_kind'] != self._caster['slot']
-                or parsed99['skill'] != 20 or parsed99['target_kind'] != 4
+                or parsed99['skill'] != self._profile['skill'] or parsed99['target_kind'] != 4
                 or parsed99['target_id'] != self._target['id']):
             return None
         result = parsed99['raw_result']
