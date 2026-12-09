@@ -372,7 +372,7 @@ def verify_damage13_receipt(op,proof):
     else:require(False,'13 actual result not accepted; preserve evidence without retry')
 
 def run_damage13(x,raw):
-    p=x.page;s=prepare_monster_target(x,select_damage13,recoverable_selection=recoverable_selection,allowed_start_maps=('111','112','113'))
+    p=x.page;s=prepare_monster_target(x,select_damage13,recoverable_selection=recoverable_selection,allowed_start_maps=('111','112','113','114'))
     require(p.evaluate('!!window.areaDamageUI'),'Normal13 UI missing');target=select_damage13(s)
     p.locator('#monster-list').select_option(target['key']);x.panel('skills');count=len(x.report['requests']);cancel_counts=writes(s)
     p.locator('#area-damage-select').click();x.shot('preview');p.locator('#area-damage-cancel').click()

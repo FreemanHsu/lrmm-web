@@ -14,14 +14,29 @@ EXTRA=(__file__,'tests/browser/test_pet_heal_live.py','docs/evidence/t726-fireba
 
 # Read-only preview of the normal worldPreview.command input and its exact
 # existing sparse-pet move body. Never sends or changes simulation state.
-PLAN=r'''goal=>{
+INTERIOR_PARTY=r'''(w,plan)=>{
+ const meta64=w.liveWorld?.map_collision?.metadata_b64;
+ if(typeof meta64!=='string')return false;
+ const bytes=Uint8Array.from(atob(meta64),c=>c.charCodeAt(0));if(bytes.length!==131072)return false;
+ const meta=new DataView(bytes.buffer),allowed=p=>p.x>=0&&p.x<256&&p.y>=0&&p.y<256&&meta.getUint16(2*(p.x*256+p.y),true)<100;
+ const members=[w.sim.player,...w.sim.pets];
+ for(const actor of plan.actors){
+  const a=members.find(m=>m.serverSlot===actor.slot),m=w.live.motion.get(actor.slot),to={x:actor.target[0],y:actor.target[1]};
+  if(!a||!m||a.generation!==actor.generation||m.generation!==actor.generation)return false;
+  const local=w.nav.findNative(a.cell,to,actor.slot?1:0),reported=w.nav.findNative({x:m.cell[0],y:m.cell[1]},to,actor.slot?1:0);
+  if(local.status!=='ok'||reported.status!=='ok'||local.path.length>17||reported.path.length>49||!local.path.every(allowed)||!reported.path.every(allowed))return false;
+ }return true;
+}'''
+
+PLAN=(r'''goal=>{
  const w=worldPreview,l=w.live,p=w.sim.player;
  if(!l.ready||l.pending.size||[p,...w.sim.pets].some(a=>a.action||a.route.length||a.segment))throw Error('Wait for normal motion');
  if(p.cell.x===goal.x&&p.cell.y===goal.y)return null;
  const options={route:'astar',maxSteps:8,maxNativeSteps:9},plan=w.planMove(goal,options);
  if(plan.status!=='ok')throw Error('No bounded reachable party route');
+ if(goal.avoidExits&& !(__INTERIOR__)(w,plan))throw Error('Interior move would cross an exit or lose actor context');
  return {cell:plan.target,request_goal:goal,options,body:{epoch:l.epoch,actors:plan.actors},start:[p.cell.x,p.cell.y],steps:plan.path.length-1,shortened:plan.shortened};
-}'''
+}''').replace('__INTERIOR__',INTERIOR_PARTY)
 
 def walk(x,goal,*,transition=None,limit=32,allow_collision_replan=False,collision_replan_limit=4):
     require(type(collision_replan_limit) is int and 0<=collision_replan_limit<=32,'Bounded collision replan limit required')
@@ -35,7 +50,7 @@ def walk(x,goal,*,transition=None,limit=32,allow_collision_replan=False,collisio
         if transition and s['world']['map']==transition:return s
         require(s['epoch']==epoch and s['world']['map']==start['world']['map'],'Unexpected movement entry')
         p.wait_for_function('()=>{const w=worldPreview;return w.live.ready&&!w.live.pending.size&&[w.sim.player,...w.sim.pets].every(a=>!a.action&&!a.route.length)}',timeout=20000)
-        plan=p.evaluate(PLAN,{'x':goal[0],'y':goal[1]})
+        plan=p.evaluate(PLAN,{'x':goal[0],'y':goal[1],'avoidExits':transition is None})
         if plan is None:
             if transition:
                 # Browser motion completion is not the server's zone-handoff
@@ -144,18 +159,18 @@ def proofs(rows,entry,target,before_mp):
 def ensure_monster_visibility(x, state):
     """Two bounded ordinary survey clicks, never an assumed target or attack."""
     epoch=state['epoch'];map_id=state['world']['map']
-    require(map_id in ('112','113'),'Survey context changed: unsupported map')
+    require(map_id in ('112','113','114'),'Survey context changed: unsupported map')
     for attempt in range(3):
         if monster_visible(state):return state
         require(complete(state) and state['epoch']==epoch and state['world']['map']==map_id,'Survey context changed')
         require(attempt<2,'No current visible monster after bounded survey; no cast')
         goal=x.page.evaluate('''()=>{
           const w=worldPreview,from=w.sim.player.cell;
-          for(const [dx,dy] of [[4,0],[4,4],[0,4]]){
+          for(const [dx,dy] of [[4,0],[-4,0],[0,4],[0,-4],[4,4],[-4,4],[4,-4],[-4,-4]]){
             const cell={x:from.x+dx,y:from.y+dy},r=w.nav.find(from,cell);
-            if(r.status==='ok'&&r.path.length>1&&r.path.length<=9)return [cell.x,cell.y];
+            if(r.status==='ok'&&r.path.length>1&&r.path.length<=9){const plan=w.planMove(cell,{route:'astar',maxSteps:8,maxNativeSteps:9});if(plan.status==='ok'&&(__INTERIOR__)(w,plan))return [cell.x,cell.y]}
           }return null;
-        }''')
+        }'''.replace('__INTERIOR__',INTERIOR_PARTY))
         require(goal is not None,'No short navigable survey waypoint; no cast')
         state=walk(x,goal,limit=2)
         x.snapshot('visibility_survey_'+str(attempt+1),state)
@@ -193,11 +208,11 @@ def prepare_monster_target(x,selector=choose,*,recoverable_selection=None,allowe
             if(Math.max(Math.abs(tx-from.x),Math.abs(ty-from.y))>24)continue;
             for(let x=tx-4;x<=tx+4;x++)for(let y=ty-4;y<=ty+4;y++){
               const r=w.nav.find(from,{x,y});
-              if(r.status==='ok'&&r.path.length>1&&r.path.length<=17)options.push({cell:[x,y],length:r.path.length,key:e.key});
+              if(r.status==='ok'&&r.path.length>1&&r.path.length<=17){const plan=w.planMove({x,y},{route:'astar',maxSteps:8,maxNativeSteps:9});if(plan.status==='ok'&&(__INTERIOR__)(w,plan))options.push({cell:[x,y],length:r.path.length,key:e.key})}
             }
           }
           options.sort((a,b)=>a.length-b.length||a.key.localeCompare(b.key));return options[0]||null;
-        }''',entities)
+        }'''.replace('__INTERIOR__',INTERIOR_PARTY),entities)
         require(goal is not None,'No bounded approach to a current visible monster; no cast')
         x.report['approach_hint']=goal;x.save()
         s=walk(x,goal['cell'],limit=4)
