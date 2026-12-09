@@ -4,17 +4,20 @@ Import/help are offline. Fresh login is the only baseline. Unknown stops without
 retry; raw99 tail never proves damage. No mutation on import.
 """
 import argparse
+import base64
+import binascii
 from copy import deepcopy
 import hashlib
 import json
 import subprocess
 import sys
+import time
 
 from live_owned_session import ROOT, ORIGIN, OwnedSession, require, source_hashes, npc
 from test_return_scroll_live import after_source, check_counts, owner_motion, proofs as return_proofs
 from test_pet_target_live import read_rows, safe_rows
 from test_pet_heal_live import complete, writes
-from test_fireball_live import walk, approach_visible_monster, monster_visible
+from test_fireball_live import walk, approach_visible_monster, monster_visible, INTERIOR_PARTY
 
 sys.path.insert(0, str(ROOT / 'gateway'))
 from return_scroll_profiles import ordinary_return_scroll
@@ -25,6 +28,7 @@ from skill_learning import learned_skill
 from skill_cast import skill_alarm
 from npc import npc_dialog
 from shop import gold_update
+from owner_motion_envelope import motion_envelope
 sys.path.pop(0)
 
 CHARACTER = 'arlen1707'
@@ -35,6 +39,10 @@ EXTRA = (__file__, 'tests/browser/owner_weaken_assets.py',
          'tests/browser/test_pet_heal_live.py', 'tests/browser/test_fireball_live.py',
          'tests/browser/test_area_stun_live.py', 'tests/browser/test_self_effect_family_live.py',
          'tests/unit/test_owner_weaken_live_driver.py',
+         'tests/unit/test_owner_motion_live_driver.py',
+         'gateway/owner_motion_envelope.py', 'gateway/owner_motion_commands.py',
+         'web/owner-motion-envelope.js', 'web/world-player.js', 'web/monster-stun-ui.js',
+         'docs/tasks/T974-motion-live-driver.md',
          'tests/unit/test_owner_weaken_assets.py',
          'docs/evidence/t937-weaken-configuration/profiles.json',
          'docs/evidence/t949-bind-configuration/profiles.json')
@@ -156,20 +164,57 @@ def allocation_receipt(s, body, rid, rows, skill=9):
     return deepcopy(op)
 
 
-def cast_intent(s, skill=9):
+def moving_owner(s):
+    """Read current server projection; this is never an HTTP proof payload."""
+    current(s)
+    owners=[m for m in s['latest'] if m.get('slot')==0]
+    require(len(owners)==1, 'One current owner motion required')
+    owner=owners[0]; proof=s['world'].get('owner_motion_eligibility') or {}
+    collision=s['world'].get('map_collision') or {}
+    require(owner.get('position_valid') is True and not owner.get('position_requires_resync')
+            and type(owner.get('generation')) is int and owner['generation']==0
+            and owner.get('cell')!=owner.get('target')
+            and type(owner.get('motion_revision')) is int and owner['motion_revision']>0,
+            'Current nonstationary wire owner required')
+    require(proof.get('confirmed') is True and proof.get('kind')=='move'
+            and type(proof.get('epoch')) is int and type(proof.get('motion_revision')) is int
+            and type(proof.get('generation')) is int and proof['generation']>0
+            and proof.get('epoch')==s['epoch'] and proof.get('motion_revision')==owner['motion_revision']
+            and proof.get('target')==owner['target']
+            and type(proof.get('entry_generation')) is int and proof['entry_generation']>0,
+            'Current confirmed owner motion command required')
+    require(collision.get('status')=='active' and collision.get('epoch')==s['epoch']
+            and collision.get('entry_generation')==proof['entry_generation']
+            and collision.get('map')==s['world']['map']
+            and type(collision.get('revision')) is int and collision['revision']>=0
+            and type(collision.get('map_sha256')) is str and len(collision['map_sha256'])==64
+            and collision.get('width')==256 and collision.get('height')==256,
+            'Current complete collision projection required')
+    try:
+        flags=base64.b64decode(collision['flags_b64'],validate=True)
+        metadata=base64.b64decode(collision['metadata_b64'],validate=True)
+    except (KeyError, ValueError, TypeError, binascii.Error):
+        raise AssertionError('Current complete collision grids required') from None
+    require(len(flags)==65536 and len(metadata)==131072, 'Current complete collision grids required')
+    attrs=[int.from_bytes(metadata[i:i+2],'little') for i in range(0,len(metadata),2)]
+    return owner, flags, attrs
+
+
+def cast_intent(s, skill=9, *, moving=False):
     mode = skill_mode(skill)
     current(s)
     require(s.get(mode['capability']) == mode['profile']
             and [v for v in s['world']['skills'] if v['skill'] == skill] == [dict(skill=skill, level=1, allocated_sp=5)]
             and s['world']['player']['stats'][11] >= 40, f'Fresh learned{skill}lv1/capability/MP required')
-    owner = owner_motion(s)
+    owner, flags, attrs = moving_owner(s) if moving else (owner_motion(s), None, None)
     candidates = []
     for e in s['world']['entities'].values():
         if (e.get('kind') != 4 or e.get('key') != '4:'+str(e.get('id')) or not 0 <= e['id'] <= 1023
                 or e.get('status') == 1 or e.get('hp',0) <= 0 or e.get('entry_generation',0) <= 0): continue
         if ('target' in e and e['cell'] != e['target']) or ('target' not in e and 'deadline' in e): continue
         distance = max(abs(a-b) for a,b in zip(owner['cell'], e['cell']))
-        if distance <= 8: candidates.append((distance, e['id'], e))
+        if distance <= 8 and (not moving or motion_envelope(owner,e['cell'],flags,attrs,256,256)):
+            candidates.append((distance, e['id'], e))
     require(candidates, 'No fresh stationary monster in range; no cast')
     target = min(candidates, key=lambda r:r[:2])[2]
     return dict(epoch=s['epoch'], expected=dict(skill=skill, level=1, mp=s['world']['player']['stats'][11]),
@@ -222,10 +267,13 @@ def reviewed_assets(report, cast_proof=None):
 
 
 class Flow:
-    def __init__(self, x, initial, *, prepared=False, skill=9):
+    def __init__(self, x, initial, *, prepared=False, skill=9, moving=False):
+        require(not moving or prepared, 'Moving observation requires prepared mode')
         self.mode = skill_mode(skill); self.skill = skill
         self.paths = dict(PATHS, cast='/api/skill/'+self.mode['prefix'])
         self.prepared=prepared
+        self.moving=moving; self.started=time.monotonic()
+        self.motion_request_at=len(x.report['requests'])
         self.x = x; self.initial = deepcopy(initial); self.previous = deepcopy(initial)
         self.stages = {k: False for k in PATHS}; self.attempted = set()
         self.anchor(initial)
@@ -234,6 +282,7 @@ class Flow:
         self.epoch = state['epoch']; self.counts = writes(state); self.request_at = len(self.x.report['requests'])
 
     def check(self, s, label, *, cast_proof=None, cross_entry=False):
+        if self.moving: self.moving_limits()
         sys.path.insert(0, str(ROOT / 'gateway'))
         try:
             from owner_weaken_assets import check
@@ -249,6 +298,7 @@ class Flow:
         return s
 
     def budget(self, s, *, handoff=False):
+        if self.moving: self.moving_limits()
         require(s['epoch'] > self.epoch if handoff else s['epoch'] == self.epoch,
                 'Unexpected entry while checking writes')
         expected = deepcopy(self.counts)
@@ -256,6 +306,8 @@ class Flow:
                  self.paths['learned']:0xa6, self.paths['allocated']:0x48, self.paths['cast']:0x98}
         for request in self.x.report['requests'][self.request_at:]:
             path = request['path']
+            require(not self.moving or path in ('/api/move',self.paths['cast']),
+                    'Moving prepared mode forbids other business')
             require(path in codes or path == '/api/npc/close', 'Unexpected business path')
             if path in codes:
                 key = 'zone:send:'+str(codes[path]); expected[key] = expected.get(key,0)+1
@@ -267,7 +319,13 @@ class Flow:
             if delta: expected['zone:send:100'] = expected.get('zone:send:100',0)+1
         require(writes(s) == expected, 'Unexpected Zone send or business replay')
 
+    def moving_limits(self, *, before_move=False):
+        moves=sum(r['path']=='/api/move' for r in self.x.report['requests'][self.motion_request_at:])
+        require(moves < 140 if before_move else moves <= 140, 'Moving prepared movement budget exhausted')
+        require(time.monotonic()-self.started<=1800, 'Moving prepared time budget exhausted')
+
     def once(self, stage, selector, body):
+        if self.moving: self.moving_limits()
         require(stage in PATHS and stage not in self.attempted and not self.stages[stage], 'Lifetime operation already attempted')
         require(not self.prepared or stage=='cast','Prepared mode forbids return/learn/allocation')
         predecessor = {'learned':'returned','allocated':'learned','cast':'allocated'}.get(stage)
@@ -298,6 +356,7 @@ def checked_walk(x, flow, goal, **options):
         def __getattr__(self, key): return getattr(x,key)
         def write(self, *args, **kwargs):
             s=flow.check(x.snapshot('before_walk_segment'),'before_walk_segment'); flow.budget(s)
+            if flow.moving is True: flow.moving_limits(before_move=True)
             return x.write(*args, **kwargs)
         def snapshot(self, label, state=None):
             s=x.snapshot(label,state)
@@ -326,7 +385,13 @@ def recover_and_relogin(x, flow):
     x.report['completed_recovery_no_replay']=True; x.save()
 
 
-def run(x, raw, *, stop_after='cast', prepared=False, stationary_only=False, skill=9, no_return=False):
+def validate_mode(*, prepared=False, stationary_only=False, moving=False, stop_after='cast'):
+    require(not moving or prepared and not stationary_only and stop_after=='cast',
+            'Moving prepared requires --prepared-cast, cast stage and no --stationary-only')
+
+
+def run(x, raw, *, stop_after='cast', prepared=False, stationary_only=False, skill=9, no_return=False, moving=False):
+    validate_mode(prepared=prepared,stationary_only=stationary_only,moving=moving,stop_after=stop_after)
     mode=skill_mode(skill)
     p=x.page; require(raw.exists(),'Existing sanitized RX capture required')
     p.goto(ORIGIN+'/',wait_until='domcontentloaded')
@@ -334,9 +399,9 @@ def run(x, raw, *, stop_after='cast', prepared=False, stationary_only=False, ski
     x.select_owned_character(0,CHARACTER); s=x.wait(ready); x.snapshot('fresh_entry',s)
     require(not no_return or prepared or s['world']['map']=='057',
             'Return already completed: fresh057 required; do not consume another scroll')
-    flow=Flow(x,s,prepared=prepared,skill=skill); flow.check(s,'fresh_assets'); owner_motion(s)
+    flow=Flow(x,s,prepared=prepared,skill=skill,moving=moving); flow.check(s,'fresh_assets'); owner_motion(s)
     if prepared:
-        x.report['prepared_cast_only']=True;x.save()
+        x.report['prepared_cast_only']=True;x.report['moving_prepared']=moving;x.save()
         return cast_and_recover(x,flow,s,raw,stationary_only=stationary_only)
     if s['world']['map'] != '057':
         item=deepcopy(s['world']['inventory']['pocket']['1']); cap=ordinary_return_scroll(item,1)
@@ -460,12 +525,110 @@ def prepare_cast_target(x, flow, *, stationary_only=False, skill=9):
     return s
 
 
+SHORT_MOTION_GOAL=r'''entities=>{
+ const w=worldPreview,l=w.live,from=w.sim.player.cell;
+ if(!l.ready||l.pending.size||[w.sim.player,...w.sim.pets].some(a=>a.action||a.route.length||a.segment))return null;
+ const projection=w.liveWorld?.map_collision;if(!projection||!window.OwnerMotionEnvelope)return null;
+ const current=entities.map(e=>{
+  const m=w.liveWorld.entities?.[e.key];
+  return m&&m.kind===4&&m.hp>0&&m.status!==1&&m.resource===e.resource&&m.entry_generation===e.entry_generation
+   &&JSON.stringify(m.cell)===JSON.stringify(e.cell)
+   &&(m.target?JSON.stringify(m.cell)===JSON.stringify(m.target):!Object.hasOwn(m,'deadline'))?m:null;
+ }).filter(Boolean);
+ if(!current.length)return null;
+ const bytes=Uint8Array.from(atob(projection.metadata_b64),c=>c.charCodeAt(0));
+ if(bytes.length!==131072)return null;
+ const view=new DataView(bytes.buffer),attrs=Array.from({length:65536},(_,i)=>view.getUint16(i*2,true));
+ // Sixteen current local offsets, at most sixteen current entities; no survey.
+ for(const size of [1,2])for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){
+  const goal={x:from.x+size*dx,y:from.y+size*dy};
+  const plan=w.planMove(goal,{route:'astar',maxSteps:8,maxNativeSteps:9});
+  if(plan.status!=='ok'||plan.shortened||plan.path.length<2||plan.path.length>3||!(__INTERIOR__)(w,plan))continue;
+  const owner=plan.actors.find(a=>a.slot===0);
+  if(!owner||owner.target[0]!==goal.x||owner.target[1]!==goal.y)continue;
+  for(const e of current){
+   if(window.OwnerMotionEnvelope.evaluate({cell:[from.x,from.y],target:owner.target},e.cell,w.nav.flags,attrs,256,256))
+    return {cell:owner.target,key:e.key};
+  }
+ }return null;
+}'''.replace('__INTERIOR__',INTERIOR_PARTY)
+
+MOVING_UI_MATCH=r'''e=>{
+ const w=worldPreview,l=w.live,u=l.motion.get(0),m=w.liveWorld?.entities?.[e.target.key];
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),c=l.collision?.current?.projection;
+ return l.ready&&l.epoch===e.epoch&&!l.pending.size&&w.moveProgress()==='reached'
+  &&u&&['cell','target','generation','motion_revision','position_valid'].every(k=>same(u[k],e.owner[k]))
+  &&same(w.liveWorld.owner_motion_eligibility,e.proof)&&same(w.liveWorld.map_collision,e.collision)
+  &&same(c,e.collision)&&m&&['key','kind','id','resource','entry_generation','cell','target','deadline','hp','status'].every(k=>same(m[k],e.target[k]))
+  &&!!window[e.ui]?.v.ownerMotionEnvelope(u,m);
+}'''
+
+
+def moving_selection(x, flow, s):
+    """Require this run's actual normal72 and current normal UI, never arrival."""
+    flow.check(s,'moving_selection_assets'); flow.budget(s)
+    body=cast_intent(s,flow.skill,moving=True)
+    owner,_,_=moving_owner(s); proof=s['world']['owner_motion_eligibility']
+    moves=[r for r in x.report['requests'][flow.motion_request_at:] if r['path']=='/api/move']
+    require(moves and all(r.get('http_status')==200 for r in moves), 'This run needs a successful normal move')
+    actors=moves[-1]['body']['actors']; issued=[a for a in actors if a.get('slot')==0]
+    baseline=next(m for m in flow.initial['latest'] if m['slot']==0)
+    old_proof=flow.initial['world'].get('owner_motion_eligibility') or {}
+    require(moves[-1]['body']['epoch']==s['epoch'] and len(issued)==1
+            and issued[0].get('generation')==owner['generation'] and issued[0].get('target')==owner['target']
+            and owner['motion_revision']>baseline.get('motion_revision',0)
+            and proof['generation']>old_proof.get('generation',0), 'Normal move/current wire attribution differs')
+    target=s['world']['entities'][body['target']['key']]
+    expected=dict(epoch=s['epoch'],owner=owner,proof=proof,collision=s['world']['map_collision'],target=target,ui=flow.mode['ui'])
+    require(x.page.evaluate(MOVING_UI_MATCH,expected) is True, 'Current normal UI reached/envelope/collision required')
+    x.report.setdefault('moving_selections',[]).append(dict(epoch=s['epoch'],owner=deepcopy(owner),
+        command=deepcopy(proof),collision_revision=expected['collision']['revision'],target=deepcopy(body['target'])))
+    x.save()
+    return body
+
+
+def prepare_moving_target(x, flow):
+    """One existing approach plus one tiny normal segment, no pre-cast recovery."""
+    require(flow.prepared and flow.moving, 'Explicit moving prepared flow required')
+    s=flow.check(x.snapshot('fresh_moving_target'),'fresh_moving_target'); flow.budget(s)
+    require(writes(s).get('zone:send:152',0)==0, 'Unexpected cast before target')
+    error=target_selection_error(s,flow.skill)
+    require(error in (None,NO_TARGET), 'Fresh stationary owner required')
+    if not monster_visible(s):
+        def visible(state):
+            if not ready(state): return False
+            flow.check(state,'moving_visibility_assets'); flow.budget(state)
+            return monster_visible(state)
+        s=x.wait(visible,timeout=3)
+        error=target_selection_error(s,flow.skill)
+        require(error in (None,NO_TARGET), 'Fresh stationary owner required')
+    if error==NO_TARGET:
+        s=approach_visible_monster(x,s,walker=lambda session,goal,**options:checked_walk(session,flow,goal,**options))
+    # Even a fresh near target must follow an actual ordinary move in this run.
+    # The planning cell is local only; selection below rechecks real wire C/T.
+    s=flow.check(x.snapshot('before_short_motion'),'before_short_motion'); flow.budget(s)
+    entities=[e for e in s['world']['entities'].values() if e.get('kind')==4
+              and e.get('key')=='4:'+str(e.get('id')) and e.get('hp',0)>0 and e.get('status')!=1
+              and e.get('entry_generation',0)>0 and e.get('cell')==e.get('target',e.get('cell'))
+              and ('target' in e or 'deadline' not in e)]
+    entities=sorted(entities,key=lambda e:e['id'])[:16]
+    require(entities, 'No current stationary target for short motion')
+    goal=x.page.evaluate(SHORT_MOTION_GOAL,entities)
+    require(type(goal) is dict and goal.get('key') in [e['key'] for e in entities],
+            'No bounded safe current short motion; no cast')
+    x.report['short_motion_hint']=goal;x.save()
+    s=checked_walk(x,flow,goal['cell'],limit=2)
+    moving_selection(x,flow,s)
+    return s
+
+
 def cast_and_recover(x,flow,s,raw,*,stationary_only=False):
     skill=flow.skill; mode=flow.mode; prefix=mode['prefix']; ui=mode['ui']
     p=x.page;x.panel('skills')
     p.wait_for_function('!skillAllocationUI.busy && !!worldPreview.live')
-    s=prepare_cast_target(x,flow,stationary_only=stationary_only,skill=skill)
-    body=cast_intent(s,skill)
+    s=(prepare_moving_target(x,flow) if flow.moving else
+       prepare_cast_target(x,flow,stationary_only=stationary_only,skill=skill))
+    body=moving_selection(x,flow,s) if flow.moving else cast_intent(s,skill)
     flow.check(s,'before_cast_selection'); flow.budget(s)
     p.locator('#monster-list').select_option(body['target']['key'])
     open_cast=lambda:p.locator('#'+prefix+'-select').click()
@@ -473,16 +636,19 @@ def cast_and_recover(x,flow,s,raw,*,stationary_only=False):
     # Cancelled preview is not a target reservation. Re-select from current
     # authority after its screenshot; never reuse a moving monster identity.
     s=flow.check(x.state(),'after_cancel_selection'); flow.budget(s)
-    if target_selection_error(s,skill) is not None:
+    if not flow.moving and target_selection_error(s,skill) is not None:
         def selectable_after_cancel(state):
             if not ready(state): return False
             flow.check(state,'after_cancel_wait_assets'); flow.budget(state)
             return target_selection_error(state,skill) is None
         s=x.wait(selectable_after_cancel,timeout=10)
-    body=cast_intent(s,skill)
+    body=moving_selection(x,flow,s) if flow.moving else cast_intent(s,skill)
     p.locator('#monster-list').select_option(body['target']['key'])
     x.snapshot('before_cast',s); flow.check(s,'before_cast'); flow.budget(s); open_cast()
     require(p.evaluate(f'b=>{ui}.previewValid() && {ui}.preview?.mp===b.expected.mp && {ui}.preview?.target.key===b.target.key',body),'Normal target preview not valid')
+    if flow.moving:
+        require(moving_selection(x,flow,x.state())==body, 'Moving selection changed before confirm; no cast')
+        require(p.evaluate(f'{ui}.previewValid()') is True, 'Moving preview expired before confirm; no cast')
     offset=raw.stat().st_size; rid=flow.once('cast','#'+prefix+'-confirm',body)
     s=x.wait(lambda s:s['epoch']!=flow.epoch or terminal(s,'cast',rid)); x.snapshot('cast_result',s); current(s,flow.epoch)
     proof=cast_receipt(s,body,rid,read_rows(raw,offset),skill); flow.confirmed('cast',s,proof); flow.budget(s); x.shot(mode['label']+'-result')
@@ -504,9 +670,11 @@ def main(argv=None):
     parser.add_argument('--no-return',action='store_true',help='Full flow requires fresh057; never consume another return scroll')
     parser.add_argument('--prepared-cast',action='store_true',help='Fresh selected skill lv1/allocated5 only; forbids return/learning/allocation')
     parser.add_argument('--stationary-only',action='store_true',help='Prepared only: wait at most30s for current in-range target; no approach or pre-cast resync')
+    parser.add_argument('--moving-prepared',action='store_true',help='Prepared9/10 only: actual normal move, current wire C!=T and complete remaining envelope; no pre-cast resync')
     a=parser.parse_args(argv); require(a.execute and a.gateway_pid>0,'Explicit root-owned execution required')
     mode=skill_mode(a.skill)
     require(not a.stationary_only or a.prepared_cast,'Stationary observation requires prepared mode')
+    validate_mode(prepared=a.prepared_cast,stationary_only=a.stationary_only,moving=a.moving_prepared,stop_after=a.stop_after)
     out=(ROOT/a.output).resolve()
     require(out.parent==ROOT/'var' and out.name.startswith(mode['output']),'Fresh dedicated output required')
     out.mkdir(exist_ok=False)
@@ -522,7 +690,7 @@ def main(argv=None):
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless=True)
         x=OwnedSession(browser.new_page(viewport={'width':1440,'height':1100}),out,report,extra_sources=EXTRA)
-        try: run(x,raw,stop_after=a.stop_after,prepared=a.prepared_cast,stationary_only=a.stationary_only,skill=a.skill,no_return=a.no_return)
+        try: run(x,raw,stop_after=a.stop_after,prepared=a.prepared_cast,stationary_only=a.stationary_only,skill=a.skill,no_return=a.no_return,moving=a.moving_prepared)
         except Exception as error:
             report.update(status='stopped_requires_root_review',failure=dict(type=type(error).__name__,
                           message=str(error)[:1400] if type(error) is AssertionError else ''))

@@ -1,0 +1,10 @@
+root worktree HEAD: 28d4be07028fc52950b567330ba49068701eea29
+tests/browser/test_owner_weaken_live.py lines=717 sha256=065eb22ead1f2e60a9b82229c09d66c0ac4c41cb50675a4ec7148f21ed1c3fcc
+tests/unit/test_owner_motion_live_driver.py lines=239 sha256=3776cf13bef355fc830f71d974c01c4f233c593484af6e6d56408982ec49decc
+docs/tasks/T974-motion-live-driver.md lines=32 sha256=54823e42dc66a0ab74e8367560d1fbc13d5e43653b5397e0a0214cd4f188bee0
+Source fingerprints verified: 274 files
+git diff --check: passed
+No real server, browser, network, SQL, account or process management performed.
+ M tests/browser/test_owner_weaken_live.py
+?? docs/tasks/T974-motion-live-driver.md
+?? tests/unit/test_owner_motion_live_driver.py
