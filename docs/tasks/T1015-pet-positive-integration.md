@@ -11,3 +11,5 @@
 T1016只负责新gateway/pet_positive_skill.py及窄unit/task：profile(caster)、caster_variant(caster)、pet_positive_request(slot,owner_id,identity)、PetPositiveCast(request_id,caster,target,before_mp,max_mp,barrier)。profile沿T923冻结字典；纯类public沿pet_target加effect_observed/expected.effect5，observe_stats(slot,values,seq)、observe_alarm(parsed99,seq)、observe_effect(parsed45,seq)、finish()；统一水位/严格字段/副本/终态。确认必须宠相邻16MP+99(1)+本人18:5真实开始45三证，六排列；未知/矛盾不重发。host提供epoch/start/CD/prior与当前权威归约，纯类不修改HP/MP/effects、不计时、不联网。
 
 T1017只核slot2成长与原召唤依赖的可执行有限方案，复用现有登录/导航/战斗/原B6/B8/资产比较；不得执行游戏或改公共源码。所有子agent使用GPT-6-Astra/high、明确短期停止点，离线交付待root顺序验收。后端/session/UI在纯接口收束后分派，不让多个agent覆盖公共代码。
+
+Root当前配置：c3d037e4固定只读27列SELECT已核完整18lv3 Data8/Property13字节条件与唯一计数、278 race5均等于原T923；console退出/源稳定，前后同offline663/zone0，配置lease released。证据evidence/t1015-pet18-config01.json。它不证明runtime内存或宠物fresh资格，未进行复活/召唤/成长/18施放。

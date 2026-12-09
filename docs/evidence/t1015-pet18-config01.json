@@ -1,0 +1,95 @@
+{
+  "read_only": true,
+  "actual_game_server": false,
+  "query": "SELECT COALESCE(d.skill_index,-1),COALESCE(d.level,-1),COALESCE(d.consumedMp,-1),COALESCE(d.maxTargetDistance,-1),COALESCE(d.targetRange,-1),COALESCE(d.requireSP,-1),COALESCE(d.continuityTime,-1),COALESCE(d.coolTime,-1),COALESCE(p.skillIndex,-1),COALESCE(p.targetRangeClass,-1),COALESCE(p.positiveEffect,-1),COALESCE(p.effectIndex,-1),COALESCE(p.effectingStat,-1),COALESCE(p.maxLevel,-1),COALESCE(LENGTH(p.targetClass),-1),COALESCE(CAST(p.targetClass AS BINARY)=CAST('t1111110' AS BINARY),-1),COALESCE(LENGTH(p.pkTargetClass),-1),COALESCE(CAST(p.pkTargetClass AS BINARY)=CAST('t1111111' AS BINARY),-1),(SELECT COUNT(*) FROM S_Data.s_SkillData dc WHERE dc.skill_index=18 AND dc.level=d.level),(SELECT COUNT(*) FROM S_Data.s_SkillProperty pc WHERE pc.skillIndex=18),COALESCE(HEX(p.name)='E981AEE894BDE69CAF',-1),COALESCE(p.upgradeType,-1),COALESCE(p.rquireUpdateType,-1),COALESCE(p.learningGold,-1),COALESCE(p.learningSP,-1),COALESCE((SELECT m.race FROM S_Data.s_monster m WHERE m.type=278 LIMIT 1),-1),(SELECT COUNT(*) FROM S_Data.s_monster m WHERE m.type=278) FROM S_Data.s_SkillData d JOIN S_Data.s_SkillProperty p ON p.skillIndex=d.skill_index WHERE d.skill_index=18 AND d.level=3 ORDER BY d.level LIMIT 3;",
+  "expected_original": [
+    [
+      18,
+      3,
+      16,
+      8,
+      0,
+      16,
+      6000,
+      5000,
+      18,
+      0,
+      1,
+      5,
+      0,
+      7,
+      8,
+      1,
+      8,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      10,
+      0,
+      5,
+      1
+    ]
+  ],
+  "complete": true,
+  "console_logged_out": true,
+  "source_commit": "c3d037e4a91a1668f38049fab83101fb73ab04d1",
+  "source_sha256": {
+    "var/t1015_config.py": "23bdee8c276f28200fceed75221754f81a18b388d327e8f277e3f44918d6eb6e",
+    "tools/owned_console_query.py": "be0fb23141d6b78f76f3403cb136ad56e626d2e420669f54f371ccadbfe773c4",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "docs/research/t923-positive-pet-contract.md": "b2662dae77c50bd2e98e110e8747566777ea7ec621a5cfba346ca41fc708290c",
+    "docs/evidence/t923-positive-pet-contract/source.json": "a508b6c9a8a7f1322530a1ece8cb669d295d4a51b24d494b2c6f80db41e35fe7"
+  },
+  "observed_at_utc": "2026-12-09T13:44:01.184105+00:00",
+  "before": {
+    "phase": "offline",
+    "epoch": 663,
+    "zone_connections": 0
+  },
+  "limits": [
+    "Current DB configuration only, not runtime memory or fresh caster qualification.",
+    "No login, revival, summon, growth or skill use; source/target prerequisites remain mandatory."
+  ],
+  "rows": [
+    [
+      18,
+      3,
+      16,
+      8,
+      0,
+      16,
+      6000,
+      5000,
+      18,
+      0,
+      1,
+      5,
+      0,
+      7,
+      8,
+      1,
+      8,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      10,
+      0,
+      5,
+      1
+    ]
+  ],
+  "diagnostic": null,
+  "after": {
+    "phase": "offline",
+    "epoch": 663,
+    "zone_connections": 0
+  },
+  "source_hashes_stable": true
+}
