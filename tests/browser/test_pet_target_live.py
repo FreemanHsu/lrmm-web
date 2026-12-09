@@ -382,8 +382,11 @@ def finish_summon_rejection(x, before, after, baseline, source_key, pocket, rid,
     x.save()
 
 
-def cast_once(x, body):
-    require(not any(q['path'] == CAST_PATH for q in x.report['requests']), 'Cast already attempted; never retry')
+def cast_once(x, body, *, timeout=None):
+    require(not x.report.get('cast_once_attempted') and not any(q['path'] == CAST_PATH for q in x.report['requests']), 'Cast already attempted; never retry')
+    x.report['cast_once_attempted'] = True; x.save()
+    if timeout is not None:
+        return x.write(CAST_PATH, body, lambda:x.page.locator('#pet-target-confirm').click(timeout=timeout), fresh=True)
     return x.click('#pet-target-confirm', CAST_PATH, body, fresh=True)
 
 
@@ -730,26 +733,102 @@ def prepare_active_target(x, profile_id):
         allowed_start_maps=ACTIVE_MAPS, visibility_strategy=visibility)
 
 
+def active_ui_stage(x, stage, body=None):
+    """Read only bounded UI diagnostics; no text/HTML, credentials or raw error."""
+    x.report['ui_stage'] = stage; x.save()
+    observed = x.page.evaluate('''body=>{
+      const u=window.petTargetUI,el=id=>document.getElementById(id),p=u?.preview;
+      const control=id=>{const e=el(id);return {present:!!e,disabled:e?.disabled??null}};
+      const option=(id,value)=>{const e=el(id),o=e&&[...e.options].find(o=>o.value===value);return {present:!!o,disabled:o?.disabled??null,selected:e?.value??null}};
+      return {epoch:u?.epoch??null,bound:u?.bound()??false,gate:(u?.gate()??'UI unavailable').slice(0,512),
+        caster:option('pet-target-caster',String(body?.caster?.slot??'')),
+        monster:option('monster-list',body?'4:'+body.target.id:''),
+        select:control('pet-target-select'),confirm:control('pet-target-confirm'),cancel:control('pet-target-cancel'),
+        preview_valid:u?.previewValid()??false,
+        preview:p?{epoch:p.epoch,caster:p.caster,target:p.target,expected:{skill:p.profile.skill,level:p.profile.level,mp_cost:p.profile.mp_cost},mp:p.mp}:null};
+    }''', body)
+    x.report.setdefault('ui_steps', []).append(dict(stage=stage,observed=observed)); x.save()
+    return observed
+
+
+def active_preview_matches(observed, body, s):
+    p = observed.get('preview')
+    return (observed.get('preview_valid') is True and not observed.get('gate')
+            and observed.get('confirm', {}).get('disabled') is False and type(p) is dict
+            and all(p.get(k) == body[k] for k in ('epoch','caster','target','expected'))
+            and p.get('mp') == s['world']['pets']['0:'+str(body['caster']['slot'])]['stats'][11])
+
+
+def prepare_active_preview(x, profile_id):
+    """At most three local previews/10 seconds; never retry a cast attempt."""
+    import time
+    deadline = time.monotonic()+10
+    count = len(x.report['requests']); initial_counts = writes(x.state())
+    for attempt in range(1,4):
+        require(not x.report.get('cast_once_attempted') and not any(q['path'] == CAST_PATH for q in x.report['requests']),
+                'Cast already attempted; local selection cannot restart')
+        if time.monotonic() >= deadline: break
+        stage = 'preview_' + str(attempt)
+        active_ui_stage(x,stage+'_fresh_state')
+        s = x.state()
+        require(count == len(x.report['requests']) and writes(s) == initial_counts, 'Local preview sent a command')
+        try: body = intent(s,profile_id)
+        except AssertionError as error:
+            if str(error) not in ('No fresh stationary living monster within8; no cast','Fresh stationary actor required'): raise
+            x.report.setdefault('local_preview_retries', []).append(dict(attempt=attempt,reason=str(error)))
+            x.save(); x.page.wait_for_timeout(200); continue
+        check_active_assets(x,s,stage+'_assets')
+        observed = active_ui_stage(x,stage+'_options',body)
+        if not all(observed[k]['present'] and not observed[k]['disabled'] for k in ('monster','caster')): continue
+        try:
+            active_ui_stage(x,stage+'_choose_monster',body)
+            x.page.locator('#monster-list').select_option('4:'+str(body['target']['id']),timeout=500)
+            active_ui_stage(x,stage+'_choose_caster',body)
+            x.page.locator('#pet-target-caster').select_option(str(body['caster']['slot']),timeout=500)
+            observed = active_ui_stage(x,stage+'_select_gate',body)
+            if observed['gate'] or observed['select']['disabled']: continue
+            x.page.locator('#pet-target-select').click(timeout=500)
+            observed = active_ui_stage(x,stage+'_selected',body)
+            if not active_preview_matches(observed,body,s): continue
+            if not x.report.get('cancel_zero_POST'):
+                x.shot('preview'); active_ui_stage(x,stage+'_cancel',body)
+                x.page.locator('#pet-target-cancel').click(timeout=500)
+                require(count == len(x.report['requests']) and initial_counts == writes(x.state()), 'Preview/cancel sent a command')
+                x.report['cancel_zero_POST'] = True; x.save(); continue
+            require(time.monotonic() < deadline, 'Local preview time budget exhausted; no cast')
+            return s,body
+        except Exception as error:
+            if type(error).__name__ != 'TimeoutError': raise
+            x.report.setdefault('local_preview_retries', []).append(dict(attempt=attempt,stage=x.report['ui_stage'],error=safe_failure(error)))
+            x.save()
+    raise AssertionError('No current UI-valid preview within three attempts/10 seconds; no cast')
+
+
+def safe_failure(error):
+    """File/function/line only: exception messages may contain request data."""
+    import traceback
+    from pathlib import Path
+    return dict(type=type(error).__name__,message=str(error)[:1400] if type(error) is AssertionError else '',
+                frames=[dict(file=Path(f.filename).name,line=f.lineno,function=f.name)
+                        for f in traceback.extract_tb(error.__traceback__)[-8:]])
+
+
 def run_active(x, raw, profile_id):
     require(raw.exists(), 'Existing reviewed RX capture required')
     profile = fixed_profile(profile_id); key = '0:' + str(profile['active_slot'])
     x.report.update(fixed_profile=profile,actual_outcome='not_attempted'); x.save()
-    s = prepare_active_target(x,profile_id); p = x.page
-    p.wait_for_function('!!window.petTargetUI'); x.panel('skills')
-    def preview(body):
-        p.locator('#monster-list').select_option('4:' + str(body['target']['id']))
-        p.locator('#pet-target-caster').select_option(str(body['caster']['slot']))
-        p.locator('#pet-target-select').click()
-    body = intent(s,profile_id); count, counts = len(x.report['requests']), writes(s)
-    preview(body); x.shot('preview'); p.locator('#pet-target-cancel').click()
-    require(count == len(x.report['requests']) and counts == writes(x.state()), 'Preview/cancel sent a command')
-    x.report['cancel_zero_POST'] = True
-    before = x.snapshot('before_cast'); body = intent(before,profile_id); entry = body['epoch']
-    check_active_assets(x,before,'before_cast'); preview(body)
+    prepare_active_target(x,profile_id); p = x.page
+    active_ui_stage(x,'open_skills')
+    p.wait_for_function('!!window.petTargetUI',timeout=1000); x.panel('skills')
+    before,body = prepare_active_preview(x,profile_id); entry = body['epoch']
+    x.snapshot('before_cast',before)
     mp, owner = before['world']['pets'][key]['stats'][11], before['world']['player']['entity_id']
     offset = raw.stat().st_size
+    observed = active_ui_stage(x,'confirm_gate',body)
+    require(active_preview_matches(observed,body,before), 'Preview changed before confirmation; no cast')
     x.report.update(actual_outcome='unconfirmed',cast_attempted=True,cast_raw_offset=offset); x.save()
-    cast_once(x,body); rid = x.report['requests'][-1]['body']['request_id']
+    x.report['ui_stage'] = 'confirm_once'; x.save()
+    cast_once(x,body,timeout=500); rid = x.report['requests'][-1]['body']['request_id']
     after = x.wait(lambda q:terminal(q,rid),timeout=40); x.snapshot('cast_result',after)
     op = deepcopy(after['pet_target_operation'])
     proof = proofs(read_rows(raw,offset),entry,body,mp,owner)
@@ -930,7 +1009,7 @@ def main():
         x = OwnedSession(browser.new_page(viewport={'width':1440,'height':1100}), out, report, extra_sources=EXTRA)
         try: run(x, raw, a.profile, revive=a.revive_first)
         except Exception as e:
-            report.update(status='failed', failure={'type':type(e).__name__, 'message':str(e)[:1400] if type(e) is AssertionError else ''})
+            report.update(status='failed', failure=safe_failure(e))
             try: x.snapshot('failed_current')
             except Exception: pass
             try: recover_cast_error(x)

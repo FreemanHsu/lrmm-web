@@ -32,6 +32,12 @@ def session(s, profile=P21):
     return x
 
 
+def preview_state(s,body):
+    return dict(gate='',preview_valid=True,confirm={'disabled':False},select={'disabled':False},
+                monster={'present':True,'disabled':False},caster={'present':True,'disabled':False},
+                preview=dict(body,mp=s['world']['pets']['0:'+str(body['caster']['slot'])]['stats'][11]))
+
+
 class ActiveFamilyLiveDriverTests(unittest.TestCase):
     def test_archived_state_is_historical_not_current_capability(self):
         report = json.loads((d.ROOT/'docs/evidence/t881-area-damage-actual03/report.json').read_text())
@@ -143,20 +149,58 @@ class ActiveFamilyLiveDriverTests(unittest.TestCase):
                     x.snapshot.side_effect=lambda label,current=None:s if current is None else current
                     def click(selector,path,payload,**kw):
                         x.report['requests'].append(dict(path=path,body=dict(payload,request_id='rid')))
-                    x.click.side_effect=click
+                    def write(path,payload,action,**kw):
+                        if path==d.CAST_PATH:click('#pet-target-confirm',path,payload)
+                    x.write.side_effect=write
                     packets=[alarm(skill,result,caster=slot)]
                     if result==1:packets.insert(0,mp(662,slot))
-                    with patch.object(d,'prepare_active_target',return_value=s),patch.object(d,'source_hashes',return_value={}),patch.object(d,'read_rows',return_value=rows(*packets,epoch=s['epoch'])):
+                    with patch.object(d,'prepare_active_target',return_value=s),patch.object(d,'prepare_active_preview',return_value=(s,body)),patch.object(d,'active_ui_stage',return_value=preview_state(s,body)),patch.object(d,'source_hashes',return_value={}),patch.object(d,'read_rows',return_value=rows(*packets,epoch=s['epoch'])):
                         d.run_active(x,Mock(),profile)
-                    self.assertEqual(x.click.call_count,1)
-                    self.assertEqual(x.click.call_args.args[0:2],('#pet-target-confirm',d.CAST_PATH))
-                    choices=x.page.locator('#pet-target-caster').select_option.call_args_list
-                    self.assertIn(((str(slot),),{}),choices)
+                    x.click.assert_not_called()
+                    self.assertEqual(x.write.call_count,2)
+                    self.assertEqual(x.write.call_args_list[0].args[0:2],(d.CAST_PATH,body))
                     self.assertEqual(x.write.call_args.args[:2],('/api/resync',{'epoch':s['epoch']}))
                     x.select_owned_character.assert_called_once_with(0,'arlen1707',label='relogin')
                     self.assertEqual(x.close.call_count,2)
                     self.assertTrue(x.report['source_hashes_stable'])
                     self.assertEqual(x.report['actual_outcome'],'failed' if result==0 else 'confirmed')
+
+    def test_preview_reselects_current_target_with_three_local_attempts(self):
+        old=state();fresh=deepcopy(old)
+        fresh['world']['entities']['4:38']=fresh['world']['entities'].pop('4:37')
+        fresh['world']['entities']['4:38'].update(id=38,key='4:38',entry_generation=72)
+        x=session(old);x.state.side_effect=[old,old,fresh,fresh,fresh]
+        observed=[]
+        def stage(session,label,body=None):
+            observed.append((label,body));session.report['ui_stage']=label
+            result=preview_state(fresh,body or d.intent(fresh,P21))
+            if label=='preview_1_select_gate':result.update(gate='Moving target',select={'disabled':True})
+            return result
+        with patch.object(d,'active_ui_stage',side_effect=stage):
+            before,body=d.prepare_active_preview(x,P21)
+        self.assertEqual(body['target']['id'],38)
+        self.assertTrue(x.report['cancel_zero_POST']);x.write.assert_not_called();x.click.assert_not_called()
+        self.assertEqual([b['target']['id'] for name,b in observed if name.endswith('_choose_monster')],[37,38,38])
+        self.assertEqual(x.page.locator('#pet-target-select').click.call_count,3) # two previews + one cancel, shared Mock locator
+        self.assertTrue(all(call.kwargs.get('timeout')==500 for call in x.page.locator.return_value.click.call_args_list))
+
+    def test_local_preview_exhaustion_and_post_attempt_latch(self):
+        s=state();x=session(s);x.state.return_value=s
+        blocked=preview_state(s,d.intent(s,P21));blocked['monster']['present']=False
+        with patch.object(d,'active_ui_stage',return_value=blocked) as stage:
+            with self.assertRaisesRegex(AssertionError,'three attempts'):d.prepare_active_preview(x,P21)
+        self.assertEqual(stage.call_count,6);x.write.assert_not_called();x.page.locator.assert_not_called()
+        body=d.intent(s,P21)
+        class TimeoutError(Exception):pass
+        x.write.side_effect=TimeoutError('private authentication data must not leak')
+        with self.assertRaises(TimeoutError):d.cast_once(x,body,timeout=500)
+        with self.assertRaisesRegex(AssertionError,'already attempted'):d.cast_once(x,body,timeout=500)
+        self.assertEqual(x.write.call_count,1)
+        with self.assertRaisesRegex(AssertionError,'already attempted'):d.prepare_active_preview(x,P21)
+        try:raise TimeoutError('private authentication data must not leak')
+        except TimeoutError as error:failure=d.safe_failure(error)
+        self.assertEqual(failure['message'],'');self.assertNotIn('authentication',json.dumps(failure))
+        self.assertTrue(failure['frames']);self.assertEqual(set(failure['frames'][0]),{'file','line','function'})
 
     def test_cli_fresh_t919_paths_and_no_revival(self):
         for profile,skill in ((P15,15),(P21,21)):

@@ -20,3 +20,11 @@ CLI保持显式--execute、--gateway-pid、单--profile、新profile固定own-pe
 - 固定三活动五口袋完整八宠；同entry generation、原始身份段、非生命属性、经济资产/技能/44严格。九类既有计时物品按原共享白名单及有限elapsed减时分类；活动宠HPMP/跨entry回退完整保存，标root复核，绝不把T747旧回退债写成通过。经验等非生命变化即使合理亦保存并停供root审。
 - 离线：T881 actual03历史完整正常自有快照只作fixture，新7级能力/怪/结果明确synthetic。原pet*live_driver共181项全过（含首批8项）；最终专项9项含两profile×成功/随机失败完整UI调用序列，另覆盖wrongslot/50MP/CD/3vs7、距离/静止、资产/代次、恢复不重发和CLI。
 - 未验：新7级任何实际施放/拒绝/随机结果/恢复/资源表现；均由root集成T918后唯一执行首21、后15，每进程一次。无Chrome、网络、SQL、SSH、游戏或进程操作，无独有var。
+
+### actual01 后有限 UI 竞态修正
+
+root实际01正常offline513，仅login/select/logout、零98；fresh512候选后目标有移动，原报告无local stage且TimeoutError message空，具体超时locator仍未知。root正常Chrome静态重放同一fresh快照可选择slot2/4:57并零POST预览，支持实时竞态解释，不修改产品静止/资格门禁。
+
+驱动增加每个本地选择/预览/取消/确认阶段、当前gate、选项存在/disabled、公开preview身份与有效性；异常只记录type和安全file/function/line，不取异常字符串（除既有明确AssertionError）或源码/locals/认证。98前最多三次、十秒，每次fresh state重新选择当前宠距离内可用活怪；option与本地按钮单步500ms，禁force，不用旧API候选等待30秒。首次正常取消仍必须零POST，再次有效预览才进入一次确认；cast_once新增永久attempt latch，即使超时未捕获HTTP也不得重试。原actual01及产品文件未改，无实服操作。
+
+有限离线验证：`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/unit python3 -m unittest test_pet_target_live_driver test_pet_family_live_driver test_pet_active_family_live_driver` 共38项通过（active专项11项）；`git diff --check`通过。新增重选新目标、三次耗尽零发送、确认已尝试不可重发、脱敏traceback；第二次真实仍由root审后唯一执行，无新实服成功主张、无独有var。
