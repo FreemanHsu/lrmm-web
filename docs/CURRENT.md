@@ -5,8 +5,8 @@
 ## 代码、运行与操作权
 
 - 主库`/Users/jun/Repos/lrmm-web`，分支`codex/1707-complete-client`。当前集成里程碑aeeb81b3；最近集成：T943 f4362c19、T944 2556b8a3、T948 d14e04de、T949 c0fc72d0、T950 6985fab2、T951 ed48da82、T949勘误09e8a668、T952 ba9f388f。root验收与缓存记录已随aeeb81b3落盘。
-- 网关69422/SSH69421属jun、cwd主库、启动14:09:01，仅127.0.0.1:18800；目前仍加载a395a457的175源文件。T953公共10接线、学习及T952正常入口已在磁盘，**尚未重载**；当前运行进程不具备新10业务。
-- 最新只读核对：offline574、world空、pending空、地图连接0。actual07及独立observe01游戏操作权均released；T949两次只读console SELECT均退出，配置租约released。当前无人持有账号操作权；下一操作仍必须fresh核对，不能直接用旧PID/epoch/坐标。
+- 已按fresh下线/无连接/来源核对优雅退出旧69422及其SSH69421；新自有网关2348/SSH2347由同一scripts/start.sh启动，仅127.0.0.1:18800。178个gateway源已加载cfc6c1ef（运行代码同aeeb81b3），五个关键网页字节与磁盘一致，248缓存全核同。记录见t953-root/loaded-runtime.json。
+- 最新只读状态offline575、world/pending空、地图连接0。重载租约released，零新游戏登录/资产变化；下一操作必须fresh核对，PID/epoch不是长期授权依据。
 - 共享缓存248项：新增七种014怪物，并将已存在但旧清单遗漏的四种114怪物PNG补入清单。旧44演员对象及47旧输出逐字节不变；NPC36种保留。配置0600，凭据不输出。第二账号未发现新可用条件，旧询问待答。
 
 ## 本批完成的玩家流程与边界
@@ -19,9 +19,9 @@
 
 ## 下一批与协作
 
-- 主线继续技能10束缚术正常入口、公共session/发送/恢复接线与实际流程。T951纯模型与T952正常入口已集成，T953公共后端/学习入口完成，root240相关检查和26学习UI组通过；正常Chrome21等级/138检查通过、root目视10面板；完整回归运行中，之后fresh核对再实服。
+- 主线继续技能10束缚术正常入口、公共session/发送/恢复接线与实际流程。T951纯模型与T952正常入口已集成，T953公共后端/学习入口完成，root240相关检查和26学习UI组通过；正常Chrome21等级/138检查通过、root目视10面板；完整回归7178项/3跳过、后续JS/地图/缓存全部通过，整命令0；新后端已加载，T954有限10流程待主审再实服。
 - T949五等级Data/Property当前只读核同；原完整前置group2清单遗漏3/27，原服务判断所有满级group2。旧LIMIT5查询失败保留；09e8a668修正后LIMIT7+COUNT6只读核对六行一致，均console退出。正常9/10学习前置现按完整六项。
-- T943/T944树已归档verified bundle及独有产物并清理；T948/T949/T950/T951/T952五树均已精确补丁核同、verified bundle及全部独有var/log归档到var/milestone-archives后清理。活跃T954独占树基线aeeb81b3，仅给既有driver扩固定10模式，无实服权限。
+- T943/T944树已归档verified bundle及独有产物并清理；T948/T949/T950/T951/T952五树均已精确补丁核同、verified bundle及全部独有var/log归档到var/milestone-archives后清理。活跃T954独占树基线aeeb81b3，仅给既有driver扩固定10模式，无实服权限。T955只读核9lv1原视听候选，不改主库/共享缓存。
 - 子agent显式gpt-6-astra/high，均无实服权限。主模型由实际宿主设置决定，不声称提示词能切换。root独占共享代码/缓存和账号操作。
 
 ## 双队列与未解问题
@@ -33,3 +33,5 @@
 ## 检查复用与实际结果
 
 9290bbcb硬刷新19项和默认7099（含3明确跳过）保留复用。集成里程碑a5ac2993默认Python运行7118、3跳过；随后Node storage-pet-ui段进程segfault导致整命令139，原失败日志保留。同一Node单项重跑0，余下JS/地图/缓存脚本0。新stationary-only模式另23项通过，不冒称被此前Python覆盖；T950/T951由各专项覆盖。详[evidence/t947-integrated-regression/review.json](evidence/t947-integrated-regression/review.json)。
+
+最新T953完整默认：aeeb81b3 Python7178/3明确跳过，后续JS/地图/T931缓存画布通过，整命令0；与此前a5ac的Node失败分别保存，不抹去旧失败。

@@ -10,7 +10,21 @@
   ],
   "limits": [
     "No real skill10 learning/allocation/cast yet.",
-    "No original skill10 audiovisual or Windows comparison.",
-    "Gateway has not reloaded disk changes."
-  ]
+    "No original skill10 audiovisual or Windows comparison."
+  ],
+  "full_regression": {
+    "source_commit": "aeeb81b3",
+    "python_run": 7178,
+    "python_skipped": 3,
+    "python_seconds": 267.887,
+    "command_exit": 0,
+    "javascript_maps_cached_canvas": "passed",
+    "log_sha256": "389971fe3cdfc1b6166e55af59c750b9ffc0ec7b4142d8ce356a01dcbeca58ac"
+  },
+  "normal_chrome": {
+    "configured_levels": 21,
+    "checks": 138,
+    "synthetic": true
+  },
+  "runtime_loaded": "loaded-runtime.json"
 }
