@@ -1,0 +1,23 @@
+{
+  "holder": "root",
+  "character": {
+    "slot": 0,
+    "name": "arlen1707"
+  },
+  "purpose": "One current safe adjacent interior ordinary move while fresh29 active/budget7; reuse existing Flow/checked_walk, no98/economy/recovery/retry",
+  "gateway_pid": 38302,
+  "ssh_pid": 38301,
+  "before": {
+    "phase": "offline",
+    "epoch": 615,
+    "zone_connections": 0
+  },
+  "preimage": "docs/evidence/t981-haste-observe01 plus new fresh_entry; decline if29 no longer active",
+  "script": "var/t983_haste_motion.py",
+  "script_sha256": "0995eacad547fe92817119ed4f8e5e5496116202195243b5a53f0dabf8adc3bc",
+  "status": "released",
+  "started_at_utc": "2026-12-09T10:43:44.370998+00:00",
+  "end_condition": "No more than one adjacent ordinary move, full assets/original75/localreached separately reviewed, normallogout",
+  "ended_offline_epoch": 617,
+  "review": "No candidate, zero72/98/economy; protected assets match; normaloffline617"
+}

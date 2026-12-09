@@ -1,0 +1,14 @@
+{
+  "source_commit": "285489cf6f5b93f61b5f060f1e9601fbebab253b",
+  "exit_code": 0,
+  "python_run": 7306,
+  "python_skipped": 3,
+  "python_seconds": 277.583,
+  "remaining_js_maps_canvas_passed": true,
+  "source_fingerprints_stable": true,
+  "limits": [
+    "3 original-resource skips are not passes",
+    "Offline regression is not live/Windows/long-duration acceptance",
+    "Subsequent bad77dfc driver diagnostic alias fix separately verified by41 related tests"
+  ]
+}

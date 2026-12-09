@@ -1,0 +1,22 @@
+{
+  "holder": "root",
+  "character": {
+    "slot": 0,
+    "name": "arlen1707"
+  },
+  "purpose": "Independent zero-business fresh login/resync/logout: verify29effect/budget and protected assets; no recast or movement",
+  "gateway_pid": 38302,
+  "ssh_pid": 38301,
+  "before": {
+    "phase": "offline",
+    "epoch": 612,
+    "zone_connections": 0
+  },
+  "preimage": "var/t981/actual01/report.json fresh_entry/before_close, docs/evidence/t981-haste-actual01/root-review.json",
+  "status": "released",
+  "started_at_utc": "2026-12-09T10:39:29.615464+00:00",
+  "end_condition": "Only login/select/resync/logout; current raw66/effects/budget plus assets root reviewed and normaloffline",
+  "ended_offline_epoch": 615,
+  "released_at_utc": "2026-12-09T10:41:09.141106+00:00",
+  "review": "613 fresh/614 recovery original66 retains29:14 and budget7; protected assets/timers agree, old611 receipt history only; pet vitals explicitly not accepted"
+}

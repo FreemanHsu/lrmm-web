@@ -1,0 +1,52 @@
+{
+  "status": "accepted_first_real29_self_cast_refresh_and_budget",
+  "source_commit": "285489cf6f5b93f61b5f060f1e9601fbebab253b",
+  "epoch": 611,
+  "normal_offline": 612,
+  "unique29_mp_debit": [
+    915,
+    845
+  ],
+  "original99": [
+    "99166c011d000000"
+  ],
+  "original45": [
+    "4503160000011d0e"
+  ],
+  "original_bc": [
+    {
+      "stats": [
+        0,
+        1116,
+        907,
+        716,
+        705,
+        153,
+        83,
+        235,
+        239,
+        0,
+        39543,
+        845,
+        39543,
+        915
+      ],
+      "free_points": 0,
+      "budget": 7,
+      "raw": "bc0300005c048b03cc02c10299005300eb00ef000000779a4d03779a9303000007"
+    }
+  ],
+  "authoritative_budget": [
+    5,
+    7
+  ],
+  "protected_asset_checks": 6,
+  "cancel_zero_POST": true,
+  "hard_refresh_zero_POST": true,
+  "diagnostic_issue": "haste_authority stored BC stats list aliased final BD replay: final report can show MP867 beside rawBC845. Raw bytes and actual snapshot correct; strict original fields checked before mutation. Root separately decoded immutable BC above; fix pending, no resend.",
+  "limits": [
+    "No real movement segment, natural expiry, precise480000ms, failure0/14 or Windows acceptance",
+    "Independent fresh/recovery still pending",
+    "Pet vital persistence unresolved"
+  ]
+}

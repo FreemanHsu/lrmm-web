@@ -1,0 +1,12 @@
+{
+  "status": "accepted_finite_original_contract_only",
+  "source_sha256": "1f47aa7e1d03e300afd1a5c642b105f427c9d62b6bd983fd6d64b1ab903fd058",
+  "root_probe_pass": true,
+  "windows": 35,
+  "levels": 5,
+  "synthetic99": 512,
+  "live": false,
+  "current_configuration": false,
+  "implementation_enabled": false,
+  "decision": "Do not implement presumed monster slow/attack slow; preserve original26 cumulative budget and27 no observed effect12 consumer plus common hero-index Refresh anomaly. No server changes requested."
+}
