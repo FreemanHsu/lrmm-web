@@ -1,0 +1,27 @@
+{
+  "scope": "read_only_preparation_no_live_actions",
+  "historical_only": true,
+  "last_epoch": 772,
+  "terminal_epoch": 773,
+  "item4376": [],
+  "first_empty_historical": 13,
+  "pet_count": 6,
+  "source_sha256": {
+    "tests/browser/quickbar_member_item_flow.py": "61adbf0d490d43abe2d73926c29b8d631ac39c123b1e0180e63c57cf3bd94cb7",
+    "var/t1052_root_runner.py": "6779c1dd85a0a8e1e8f06868934cbddc529b903bfaffaa0117dc8cccef160e2a",
+    "tests/browser/test_mp_consumable_live.py": "7fbbf0f62243363cc02ddb36b567ad4bf517f73fd0f3ed69d1ef4ef86cc4d38e",
+    "tests/browser/test_delayed_consumable_recovery_live.py": "ecafc5ae25976d424ba620ecc5991282fb480d52d771cc85adc65a6bd209118f",
+    "tests/browser/live_owned_session.py": "3cc129ce0fcbb5c39c17ed45f5b5dad55272168bca3fb0e6fe74f961845b22fd",
+    "tests/browser/live_navigation.js": "a724282b129cc7f7fceec4bfa6496e0a7443ef5e2342fc6cdd9a154e3d1b33c1",
+    "docs/tasks/T1052-quickbar-member-item-flow.md": "04672578b4fa605992fb98b19bc3581d8ed1e7f5fda399ddc834f494714fe063",
+    "docs/tasks/T851-delayed-live-driver.md": "1be7a6d965634e808c4d1f605fa9b3d4f1850999917f38903bc6ed1dd63945dc",
+    "docs/tasks/T852-delayed-recovery.md": "e0b17d1f779e8018e0ef6cceaf039187f85c20c27eeac00419b14a637f084366",
+    "var/t1090-pet18-other-actual02/report.json": "582ce126a017a4f24ce7565adfa316032cfe427204b1a9eac409543e273b6954",
+    "var/t1090-pet18-other-actual02/packets.ndjson": "720fd945e567037955636c57bd546d477665138f3c800491c97e8ed107e87a8b",
+    "docs/evidence/t851-delayed-actual02/report.json": "f45732484caefd126268f92c641b6fae3dfb1db686a97fcc6ff583cfbdad9919",
+    "docs/evidence/t851-delayed-actual02/packets.ndjson": "9a7e542543c8d7f465bcfd2b0dfd23f8950ca9668838945ff4f4b5490938b2e8",
+    "docs/evidence/t852-delayed-recovery-actual01/report.json": "d8159704921b8978368aaee4bb39af9b252a29e62f2dc577bbfb5c4d7bd52c00"
+  },
+  "t852_existing_evidence_verifier": "passed offline; historical actual02 report/raw identity, source85 and ownerBD proof verified",
+  "contract_sha256": "f5d62eb640c68a28b6a182dfe79c025e582210e33d339ac99fc61aed24727d52"
+}
