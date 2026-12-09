@@ -13,3 +13,15 @@ snapshot顶部return_scroll_capabilities={profiles:[冻结profile]}和return_scr
 反馈区分消费85已观测、正常传送新入图后态确认（可能未见85）和未确认/冲突；别说没收到85=没消费，别把恢复后资产等于after称旧操作成功。超时不自行发新84，提供同步提示即可，不复制重连框架。收到confirmed不改变背包/坐标、完成后不能重复confirm。clear隐藏preview并使旧异步回调失效，完整新snapshot可恢复当前顶层operation；不跨角色留旧结果。
 
 必要node验证：fresh来源门禁/count1与99/字段严格/能力不符/预览取消零写、一次确认/连点、源变化、map/generation变化、正常跨epoch同receipt、85未见但正常entry_inventory确认、单证pending、旧session不可补ACK、晚HTTP/SSE优先、不同角色清理。测试检查用户动作语义，不镜像实现；提交结果和未验证边界后停止待root验收。不得写root共享文件。
+
+## 2026-12-09 有限实现交付
+
+基线67724600daa7e8ba3ad3266bdedb711ded1f8b2f；独立分支codex/t897-return-scroll-ui。本次仅新增web/return-scroll-ui.js、tests/js/test_return_scroll_ui.js并更新本任务。实现window/CommonJS ReturnScrollUI及sync/event/selectSource/cancel/clear/busy；按root补充暴露只读canSelectSource(slot,expected)，供正常背包入口复用严格候选校验，查询不建预览、不改变状态或发送。
+
+仅冻结普通8593 profile与八字段源，预览说明消耗1张、回服务器保存村庄、失败可能消费、发送不可撤销。单flight和请求ID退役阻止重复确认；HTTP只作发送反馈，SSE或完整snapshot独立收据才可更新结果。正常B0后的新epoch允许原请求收据继续展示；确认需要transition+entry_inventory+合法to，区分已见source85和未见85的正常新入图后态。单证、未知、冲突不称成功、不自动重发或登录；仅提示同步当前连接。prior_session只读历史，旧HTTP不能覆盖SSE终态/新代/不同角色。
+
+依root核实，位置证明与冻结from取live.motion.get(0)，缺此API时取克隆的snapshot.latest slot0；不拿world.player.cell入图位置冒充移动后位置。缺位置/已污染/非静止/战斗/不完整生命背包宠物技能均关闭，且returnScrollGate必须明确返回空串。root仍负责正常共享门禁、入口/HTML、live事件路由和完整入图快照；本模块不包含这些公共接线。输入能力、收据、预览及world读模型均克隆；保留只读快照world身份引用以在root事件投影后重新克隆，不修改外部世界。
+
+检查：node tests/js/test_return_scroll_ui.js，18组离线语义测试通过。覆盖count1/99、严格字段/能力/来源/共享门禁、预览取消零POST、一次确认、动态源/位置/地图/entry/stream/角色、同图及跨epoch正常确认、缺85正常确认、单证不补ACK、历史只读、HTTP迟到/错误、clear恢复、事件ID/stream隔离、移动后from、无world切图锁保持、证据单调和重复ID防发。初次位置读取调整时测试fixture缺latest导致失败，补全实际snapshot形状后通过；未降低生产门禁。
+
+未验证：正常Chrome入口/实服/真实消费、随机或拒绝、跨服旧85实际可见性、真实断线恢复、Windows对照均由root后续有限验收，不以离线实现冒充功能完整通过。未调用网络/API/SQL/Chrome/游戏/配置/凭据/进程/共享缓存。无独有var文件，无复制配置或生成缓存。停止待root验收和集成；里程碑由root统一安全清理工作树/临时分支。
