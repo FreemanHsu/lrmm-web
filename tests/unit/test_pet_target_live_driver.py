@@ -153,6 +153,7 @@ class PetTargetLiveDriverTests(unittest.TestCase):
     def test_non_target_assets_protected_but_vitals_and_recall_location_recorded(self):
         s=state(False);baseline=d.assets(s['world'],'1:6');after=state()
         after['world']['pets']['0:0']['stats'][10:12]=[100,40]
+        after['world']['pets']['0:0']['hp']=100
         after['world']['player']['stats'][10:12]=[40,14];after['world']['player']['hp']=40
         x=Mock();x.report={}
         d.check_assets(x,baseline,after,'0:0','active')
