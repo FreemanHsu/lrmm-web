@@ -1,0 +1,29 @@
+{
+  "sources": {
+    "MixMaster.exe": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
+    "data/script/skillinfo.sct": "ef4dcddfafb61ae594a2fdd6a4bf1a3230fa0c146be990d35b2bd3f9773d0899",
+    "data/script/Sound.sct": "8dbaf3f7081f85b7051ff9511085499ecad21474d97207b295b640f2798b4872",
+    "data/script/spl262.sct": "f6aa872a0fb6756eef1c1afc3cec11505c79460bcb238e0aade7d6efd9ebd5b7",
+    "data/script/etcspl007.sct": "7a2d4f90b297984a337091d73b7a32e9af4f3e106ef67974766b053507ec1314",
+    "data/sprite/ef253.ina": "65cb2f3c428e9af16e234572016ca5acbdde8fadc93137fdb7d0b39a3237d191",
+    "data/sprite/ef552.an": "a4e743c3573a3212a473b0fbc31c72771a526f75dc68c91706acb0996038dda1",
+    "data/sprite/ef553.an": "ee9804c45c299f1f8afc7f8f2abdfd315d33e0fd311cf24bf57ff515fe1caad5",
+    "data/sprite/hg000.ina": "74dcc73d1018e4aab721c11658884b0132ac4e6fe229131e312e893996d70e6a",
+    "data/effect/0234.wav": "5c7f2ee5604926a998b4194ec21efc9305d6786e406b7208e2b4d6f79e4b9e4c",
+    "data/sprite/ef308.ina": "32f69516065f99a289a7bcd7a94a794443549931da44f423e482465bf5ba50ed",
+    "data/sprite/ef308.an": "dd3ea66a23b54145f9a312b10f96e5c61d499c732b5add4b37b6517aef8d9814"
+  },
+  "asm": "baf6da4632682219be218b9c93bc0eec3509d4d57eb50c6ababb8c4647518f0e",
+  "dependencies": {
+    "gateway/protocol.py": "d020533e47da6110ae1c55d3c4aa90332973c480972efad1176c4682ae591135",
+    "tools/ina.py": "1032a7a1fc5677937e8ec04ff9ca6b56ad46968ba8146e0c8dc897b9fda3e3c6",
+    "tools/fireball_effect.py": "198d38c81a7c377b3ebdb64520badbf2596dbc56dc3086ca119ef8523fbc7664",
+    "tools/build_pet_target_assets.py": "3ed223aa9b90a5da65f7564113628fe0f1627ba910a20bbb680f28f8cdd8ba37",
+    "tools/research_effect_timing.py": "149e0690575ba64f82987ad77abcc4fefd69e587c90741e501987b23c04f6ed2"
+  },
+  "references": {
+    "docs/evidence/t999-owner-cleanse-contract/source.json": "13f1616d4e4b64949fae876302c1146f91030bd05530b20b62feccd7643bd94b",
+    "docs/evidence/t993-snatcher-presentation/source.json": "db799a65d9f059417507e72106c9cd5a6e6832817c021f31b6770e2bc140853d",
+    "docs/evidence/t977-haste-presentation/source.json": "721a512e095c75c08982aee682c0305f2e9d5d2ea45e43edcfb98e823bd8fdd4"
+  }
+}
