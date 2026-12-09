@@ -260,4 +260,21 @@ test('core unconfirmed malformed resist value stays null and does not claim a ze
  for(const value of [1,-1,65536,'0',false]){x.event({...op,results:[{...bad14,value}]});assert.equal(x.ui.operation,null)}
  x.event(op);r.resolve({});await p;assert.equal(x.ui.operation.status,'unconfirmed');assert.equal(x.ui.operation.results[0].value,null);assert.equal(x.refreshes,1);assert.equal(x.ui.busy,true);assert.match(x.node('results').textContent,/结果14（抵挡数值异常，未确认）/);assert.doesNotMatch(x.node('results').textContent,/伤害 0|抵挡 0|生命显示已按该次伤害同步/);assert.deepEqual(copy(x.ui.world),before);
 });
+test('13-bit bound secondary targets are accepted without widening selectable or receipt centers',async()=>{
+ for(const id of [1024,8191]){
+  const x=setup(),secondary={...monster(),id,key:'4:'+id,entry_generation:9};x.ui.world.entities[secondary.key]=secondary;
+  x.choose(secondary);assert.equal(x.ui.select(),false);await x.ui.confirm();assert.equal(x.calls.length,0);
+  const bound={key:secondary.key,resource:secondary.resource,entry_generation:secondary.entry_generation};
+  const s=state();s.world.skill_operation=receipt({epoch:3,request_id:'bad-center',expected:{mp:140,level:1},target:bound},'confirmed');assert.equal(setup(s).ui.operation,null);
+  x.choose(x.ui.world.entities['4:17']);x.ui.select();const p=x.ui.confirm(),r=x.calls[0],before=copy(x.ui.world);assert.equal(r.body.target.key,'4:17');
+  x.event({...receipt(r.body,'confirmed'),results:[row(id,1,93,bound)]});r.resolve({});await p;assert.equal(x.ui.operation.status,'confirmed');assert.equal(x.ui.operation.results[0].target.key,secondary.key);assert.match(x.node('results').textContent,/服务器伤害 93.*归属当前怪物/);assert.equal(x.ui.busy,false);assert.equal(x.refreshes,0);assert.deepEqual(copy(x.ui.world),before);
+  secondary.entry_generation++;x.ui.paint();assert.match(x.node('results').textContent,/未归属当前实体/);
+ }
+});
+test('result target rejects 8192 and malformed identities while preserving 8191 boundary',async()=>{
+ const x=setup();x.ui.select();const p=x.ui.confirm(),r=x.calls[0];const bound={key:'4:8191',resource:208,entry_generation:9};
+ const edits=[z=>{z.id=8192;z.target.key='4:8192'},z=>z.target.key='4:8192',z=>z.target.key='4:08191',z=>z.target.key='4:-1',z=>z.target.entry_generation=0,z=>z.target.entry_generation='9',z=>z.target.resource=0,z=>z.target.resource=65536,z=>z.target.extra=true,z=>z.kind=3];
+ for(const edit of edits){const result=row(8191,1,93,copy(bound));edit(result);x.event({...receipt(r.body,'confirmed'),results:[result]});assert.equal(x.ui.operation,null)}
+ x.event({...receipt(r.body,'confirmed'),results:[row(8191,1,93,bound)]});r.resolve({});await p;assert.equal(x.ui.operation.status,'confirmed');assert.equal(x.ui.operation.results[0].id,8191);
+});
 (async()=>{for(const [name,fn] of tests){await fn();console.log('ok - '+name)}console.log(`${tests.length} area damage UI tests passed`)})().catch(error=>{console.error(error);process.exitCode=1});

@@ -23,3 +23,7 @@
 修复真实core形状的 `status=unconfirmed/raw_result=1/area_observed=false`：混合未知行或重复身份导致整包未确认时，已知怪物行1保留u16或null，行14允许0或null；仅此诊断条件放宽值存在性，仍拒绝坏类型/越界/非零14。`damage_applied`继续必须有area_observed与绑定怪物，failed/rejected条件不变，pending携行必须已有area_observed。怪物行14的null明确显示“抵挡数值异常，未确认”，不显示虚假的零抵挡或伤害同步。
 
 新增两项core形状合成回归（混合unknown/duplicate及bad14 null），同时检查坏类型、不当damage_applied、pending/confirmed/failed/rejected不被放宽。`node tests/js/test_area_damage_ui.js`现40项通过；`git diff --check`通过。无新增var，外部与浏览器边界不变。
+
+### root 审查增量：中心与副目标编号边界
+
+分离请求中心身份与95结果目标身份：中心选择/操作回执/POST仍限定0..1023；结果行绑定允许0..8191，规范key、resource和entry_generation检查保持一致，不改旧技能11。新增1024/8191合法可见副目标绑定、中心1024/8191拒绝、8192及畸形身份拒绝、同编号换代转历史展示的专项。`node tests/js/test_area_damage_ui.js`42项通过，`git diff --check`通过；无新增var或外部操作。

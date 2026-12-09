@@ -7,7 +7,9 @@ const exact=(x,keys)=>object(x)&&Object.keys(x).length===keys.length&&keys.every
 // T875 original rules + T876 fixed two-level configuration.
 const profile=level=>level===1?{cost:70,cooldown:6000}:level===2?{cost:100,cooldown:4500}:null;
 const capability=x=>exact(x,['skill','level','target','mp_cost','max_distance','target_range','cooldown_ms','duration_ms'])&&x.skill===13&&!!profile(x.level)&&x.target==='monster'&&x.mp_cost===profile(x.level).cost&&x.max_distance===8&&x.target_range===4&&x.cooldown_ms===profile(x.level).cooldown&&x.duration_ms===0;
-const target=x=>exact(x,['key','resource','entry_generation'])&&typeof x.key==='string'&&/^4:(0|[1-9][0-9]{0,3})$/.test(x.key)&&Number(x.key.slice(2))<=1023&&int(x.resource)&&x.resource>0&&int(x.entry_generation,Number.MAX_SAFE_INTEGER)&&x.entry_generation>0;
+const monsterIdentity=(x,maxId)=>exact(x,['key','resource','entry_generation'])&&typeof x.key==='string'&&/^4:(0|[1-9][0-9]{0,3})$/.test(x.key)&&Number(x.key.slice(2))<=maxId&&int(x.resource)&&x.resource>0&&int(x.entry_generation,Number.MAX_SAFE_INTEGER)&&x.entry_generation>0;
+// Request centers keep the 10-bit limit; 95 result identities carry 13 bits.
+const target=x=>monsterIdentity(x,1023),resultTarget=x=>monsterIdentity(x,8191);
 const identity=x=>({key:x.key,resource:x.resource,entry_generation:x.entry_generation});
 const sameTarget=(a,b)=>!!a&&!!b&&['key','resource','entry_generation'].every(k=>a[k]===b[k]);
 const cell=x=>Array.isArray(x)&&x.length===2&&x.every(n=>int(n,255));
@@ -19,7 +21,7 @@ const labels={failed:'服务器已判定此次爆裂火焰随机失败：没有�
 const refusals={2:'主人 MP 不足。',3:'目标距离不满足要求。',4:'共享冷却尚未结束。',5:'关系或目标条件不满足。',6:'当前禁止施放。',7:'目标不可用。',8:'地图或射线条件不满足。',9:'技能不可用，需恢复技能状态。'};
 function result(row,op){
  if(!exact(row,['kind','id','raw_result','value','target','death_observed','damage_applied'])||!int(row.kind,4)||!int(row.id,8191)||!int(row.raw_result,255)||
-  !(row.target===null||row.kind===4&&target(row.target)&&row.target.key==='4:'+row.id)||
+  !(row.target===null||row.kind===4&&resultTarget(row.target)&&row.target.key==='4:'+row.id)||
   typeof row.death_observed!=='boolean'||typeof row.damage_applied!=='boolean')return false;
  // Later alarms can change the total result; keep the first observed 95 values.
  const supported=op.area_observed&&row.kind===4;
