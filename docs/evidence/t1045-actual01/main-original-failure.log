@@ -1,0 +1,60 @@
+{
+  "source_sha256": "5e947485aa93b79ec07e14201a0073cfc334d47874555691f33fe24669e73d6a",
+  "results": [
+    {
+      "case": "nested_guard_timing",
+      "windows": [
+        {
+          "path": "/outer",
+          "started_utc": "2026-12-09T18:31:35.662869+00:00",
+          "requests_before": 0
+        },
+        {
+          "path": "/inner",
+          "started_utc": "2026-12-09T18:31:35.662979+00:00",
+          "requests_before": 0,
+          "ended_utc": "2026-12-09T18:31:35.662996+00:00",
+          "requests_after": 2
+        }
+      ],
+      "all_closed": false
+    },
+    {
+      "case": "cleanup_with_archive_and_source_failure",
+      "close_count": 1,
+      "browser_closed": true,
+      "error": null,
+      "saved_first": {
+        "normal_close_verified": false,
+        "status": "failed_cleanup",
+        "cleanup_error": {
+          "type": "AssertionError",
+          "message": "synthetic exact close failed"
+        },
+        "root_action_required": true,
+        "observed_end_utc": "2026-12-09T18:31:35.663188+00:00"
+      },
+      "saved_last": {
+        "normal_close_verified": false,
+        "status": "failed_source_audit",
+        "cleanup_error": {
+          "type": "AssertionError",
+          "message": "synthetic exact close failed"
+        },
+        "root_action_required": true,
+        "observed_end_utc": "2026-12-09T18:31:35.663188+00:00",
+        "archive_error": "OSError",
+        "source_hashes_stable": false,
+        "source_audit_error": "OSError"
+      }
+    },
+    {
+      "case": "cleanup_with_save_failure",
+      "close_count": 1,
+      "browser_closed": true,
+      "error": "OSError",
+      "saved_first": null,
+      "saved_last": null
+    }
+  ]
+}

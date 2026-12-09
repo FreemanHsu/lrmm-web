@@ -1,0 +1,12 @@
+{
+  "owner": "root",
+  "status": "active",
+  "character": "1707120702",
+  "slot": 2,
+  "purpose": "T1046 after fixed SELECT; own idle gateway stopped",
+  "gateway_pid": 7238,
+  "ssh_pid": 7237,
+  "offline_epoch": 731,
+  "checked_utc": "2026-12-09T18:39:50.435022+00:00",
+  "expected_end": "Five fixed SELECT observations and normal console exit; zero retry"
+}

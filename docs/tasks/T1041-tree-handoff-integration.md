@@ -39,3 +39,13 @@ root新增QuestHandoffSession，复用旧任务完整资产门、DialogSession�
 不完整selected character触发摘要AttributeError：改为严格dict绑定或安全不可用，不让辅助摘要中断普通入图。旧owner epoch/phase/private context包触发无关quest_handoff通知：仅当前handoff及owner上下文允许被动发布，不放宽原旧包隔离断言。原3error/3failure、源前后指纹、79相关复核均保留。
 
 默认JS余段的旧monster-stun合成DOM夹具只载旧任务组件，生产构造切片新增组件后TypeError。补载真实QuestHandoffUI及其7个作用域节点；产品constructor不改成忽略缺失。10个bind夹具组及全部剩余默认JS/地图/画布exit0，原停止日志保留。
+
+## T1045/T1046 有限实服收束
+
+真实运行源码be46f46d：slot2 fresh726/023经727/059到728/017，共50次普通主人移动；六宠均口袋，五次entry原66/30份67/五份68与121次资产观察重核。写前一次正常恢复729/C=T，正常预览取消零POST；唯一tree-handoff六字段body、唯一A6 choice1与原89B A7精确指引，原sequence509→510。正常硬刷新零POST，写后730历史prior_session防重、一般锁释放，正常731完整关闭。root目视真实地图/NPC/回复/历史提示；不是Windows对照。
+
+T1046前后各五固定SELECT、首尾实际身份核同且console正常退出。switch10从缺行变count1/time0，其它所选任务/hidden字段不变。只有区间与一次addw相容；不证明Lua即时前态、写函数返回、无延后旧写、保存屏障或完整存档。UI的null/false/false保持，未重发交接。before/after操作权均released。
+
+证据：`docs/evidence/t1045-actual01`（89MB原report无损gzip，manifest含原始/归档SHA及本地保留路径）、`t1046-before01`、`t1046-after01`。root入口独立审查的原收尾/UTC重入失败及修复保留；执行本身无失败。完整默认检查复用原T1041结果，不因新编排工具机械重跑全套。
+
+此项只收束一个可玩流程。主动重复询问意图、真实不同A7/未决切点、跨进程历史显示、Windows对照与任务3正常NPC依赖继续欠项，总客户端目标未完成。

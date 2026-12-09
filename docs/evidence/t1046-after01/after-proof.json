@@ -1,0 +1,23 @@
+{
+  "report_sha256": "6f0fadcd6188aa078a568c8b8f34b920a6283e4fd8bde2b1efea8be0234bb9f5",
+  "terminal_sha256": "1dcf0b3e830b09ffa110b6bb784a8993a5ea43c12fe3636c9d341a7fdbf0887a",
+  "source_commit": "be46f46d7b98be69f953cc1f86ec0730d454d807",
+  "mode": "after",
+  "offline_checked_utc": "2026-12-09T18:39:50.435022+00:00",
+  "save_inspection_authorized": true,
+  "fresh_offline_verified": true,
+  "exclusive_owner_verified": true,
+  "gateway_stopped_verified": true,
+  "actual_inputs_verified": true,
+  "before_report_sha256": "14c1bc18efa2bba00dc77cae3f41eeee99c4af05a2449def66b91c1a2bec7270",
+  "execution_report_sha256": "39c4f033f96560b6bb5dab28fd78e333266ff1cc50be4ef570088b001d592ca6",
+  "time_source_sha256": "88736f5e7e3dafb354ab73347fd97df5dd54cb7a684d3778d7182acf4f741d85",
+  "handoff_request_id": "0a0e993a-4763-44b5-8f18-9772ee9f15f3",
+  "before_report_actual_verified": true,
+  "unique_handoff_verified": true,
+  "original_result_verified": true,
+  "interval_exclusive_verified": true,
+  "time_mapping_verified": true,
+  "root_audit_sha256": "dfa194fb878d6207b16e5e351041d262de76668492a2ca3799d57640b05685da",
+  "time_mapping_limit": "Actual protocol timestamp mapped through intersection of actual UTC query windows, width 39.205ms; not precise server wall-clock or save ACK"
+}

@@ -1,0 +1,58 @@
+[
+  {
+    "original": "var/t1045-actual01/report.json",
+    "archive": "report.json.gz",
+    "original_bytes": 89260218,
+    "original_sha256": "39c4f033f96560b6bb5dab28fd78e333266ff1cc50be4ef570088b001d592ca6",
+    "archive_bytes": 3580308,
+    "archive_sha256": "46291b6f4f02d1d3fe3a8c9ef7fc323c01b3dd883bd2e9bd9d5bee3280328a96"
+  },
+  {
+    "original": "var/t1045-actual01/handoff_recovered.png",
+    "archive": "handoff_recovered.png",
+    "original_bytes": 1529014,
+    "original_sha256": "f6467209996f02bfe351d038a561ab0d58fbdffd717cf10f99cc3f6a3b247264",
+    "archive_bytes": 1529014,
+    "archive_sha256": "f6467209996f02bfe351d038a561ab0d58fbdffd717cf10f99cc3f6a3b247264"
+  },
+  {
+    "original": "var/t1045-actual01/handoff_cancel_preview.png",
+    "archive": "handoff_cancel_preview.png",
+    "original_bytes": 1531941,
+    "original_sha256": "71ad7ceebd5d12f3e683189837a3cf2f3a189b965044531345e4b305fe67a730",
+    "archive_bytes": 1531941,
+    "archive_sha256": "71ad7ceebd5d12f3e683189837a3cf2f3a189b965044531345e4b305fe67a730"
+  },
+  {
+    "original": "var/t1045-actual01/handoff_refreshed.png",
+    "archive": "handoff_refreshed.png",
+    "original_bytes": 1534071,
+    "original_sha256": "d410aa95b32dec89678b59e113436b4b70935a009569e6d63e9af1faf1b5e521",
+    "archive_bytes": 1534071,
+    "archive_sha256": "d410aa95b32dec89678b59e113436b4b70935a009569e6d63e9af1faf1b5e521"
+  },
+  {
+    "original": "var/t1045-actual01/packets.ndjson",
+    "archive": "packets.ndjson",
+    "original_bytes": 55434,
+    "original_sha256": "b64fa37b8ee9efd59cd2efcb082dc539413cef787db41429c24d83f5f5c4f89f",
+    "archive_bytes": 55434,
+    "archive_sha256": "b64fa37b8ee9efd59cd2efcb082dc539413cef787db41429c24d83f5f5c4f89f"
+  },
+  {
+    "original": "var/t1045-actual01/time-source.json",
+    "archive": "time-source.json",
+    "original_bytes": 3917,
+    "original_sha256": "88736f5e7e3dafb354ab73347fd97df5dd54cb7a684d3778d7182acf4f741d85",
+    "archive_bytes": 3917,
+    "archive_sha256": "88736f5e7e3dafb354ab73347fd97df5dd54cb7a684d3778d7182acf4f741d85"
+  },
+  {
+    "original": "var/t1045-actual01/root-audit.json",
+    "archive": "root-audit.json",
+    "original_bytes": 2447,
+    "original_sha256": "dfa194fb878d6207b16e5e351041d262de76668492a2ca3799d57640b05685da",
+    "archive_bytes": 2447,
+    "archive_sha256": "dfa194fb878d6207b16e5e351041d262de76668492a2ca3799d57640b05685da"
+  }
+]

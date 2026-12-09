@@ -1,0 +1,15 @@
+[
+  "/Users/jun/Repos/lrmm-web/.venv/bin/python",
+  "-B",
+  "/Users/jun/Repos/lrmm-web/var/t1045_root_runner.py",
+  "--runtime",
+  "/Users/jun/Repos/lrmm-web/var/t1045-runtime01.json",
+  "--runtime-sha256",
+  "c46c7a6ca3cb3558fbc48a1d54a47737684a8f675c0ff74b89c64c0bc7a2a0c4",
+  "--lease",
+  "/Users/jun/Repos/lrmm-web/var/t1045-lease01-active.json",
+  "--lease-sha256",
+  "afb2cd4484d5fe62da036bb9d566f0580c28365a60a398564c286b1139571b6d",
+  "--output",
+  "var/t1045-actual01"
+]
