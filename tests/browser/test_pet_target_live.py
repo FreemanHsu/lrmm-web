@@ -1553,7 +1553,8 @@ def positive_intent(s, *, self_pet=False):
     caster={k:pet[k] for k in ('slot','generation','resource','level')}
     caps=s.get('pet_positive_capabilities')
     field='self_casters' if self_pet else 'casters'
-    require(type(caps) is dict and set(caps) in ({'casters'},{'casters','self_casters'})
+    require(type(caps) is dict and set(caps) in ({'casters'},{'casters','self_casters'},
+            {'casters','self_casters','other_pet_casters'})
             and type(caps.get(field)) is list and len(caps[field]) == 1, 'One exact positive capability required')
     c=caps[field][0]
     require(set(c) == {'caster','profile','cooldown_until'} and c['caster'] == caster and c['profile'] == (self_profile(caster) if self_pet else profile(caster))

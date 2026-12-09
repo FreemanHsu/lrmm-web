@@ -161,6 +161,7 @@ node tests/js/test_return_scroll_ui.js
 node tests/js/test_pet_target_ui.js
 node tests/js/test_pet_positive_ui.js
 node tests/js/test_pet_positive_self_ui.js
+node tests/js/test_pet_positive_other_ui.js
 node tests/js/test_pet_target_quickbar.js
 node tests/js/test_pet_positive_quickbar.js
 node tests/js/test_pet_target_drag.js

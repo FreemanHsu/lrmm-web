@@ -428,6 +428,12 @@ class GameClient:
         await self._send_self_skill_guarded(entity_id,guard,
             lambda owner,identity:pet_positive_self_request(slot,owner,identity),
             'Pet-positive-self',on_write_started=on_write_started)
+    async def send_pet_positive_other(self,entity_id,slot,target_slot,*,guard,on_write_started):
+        """Fixed18 to another active own pet; use this connection's identity."""
+        from pet_positive_skill import pet_positive_other_request
+        await self._send_self_skill_guarded(entity_id,guard,
+            lambda owner,identity:pet_positive_other_request(slot,target_slot,owner,identity),
+            'Pet-positive-other',on_write_started=on_write_started)
     async def send_owner_cleanse_guarded(self, entity_id, target_kind, guard):
         """Fixed owner25 to self/owned pet; private identity stays in socket."""
         from owner_cleanse_codec import owner_cleanse_request
