@@ -1,0 +1,26 @@
+{
+  "status": "verified_current278_recall_refresh_and_recovery",
+  "report_sha256": "b66615f04f7dc8f31aa9378575e8620659ce8cccea54cf2a5054ec8393fd04c7",
+  "raw_sha256": "a862ba55e26436a2105e940eaf720dfbea147fbca0aa839259eb15ed00e8689e",
+  "source_commit": "946a0a59aa280f286cb79c07de74ede5a2cd533d",
+  "full_other_assets_verified": true,
+  "raw_replay_verified": true,
+  "normal_close_verified": true,
+  "hard_refresh_zero_POST": true,
+  "recall_epoch": 701,
+  "recovery_epoch": 702,
+  "offline_epoch": 703,
+  "owner_level": 20,
+  "owner_xp": "67300",
+  "gold": 8004676,
+  "revive_scroll": 7,
+  "pet_vitals": [
+    610,
+    65,
+    610,
+    65
+  ],
+  "current_full_assets_after_recall_and_recovery_equal": true,
+  "global_prior_vital_debt_resolved": false,
+  "limits": "Specific current278 recall/recovery full assets incl vitals verified; no additional18/revival/summon, no SQL or general save claim"
+}

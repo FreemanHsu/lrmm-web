@@ -1,0 +1,40 @@
+{
+  "owner": "root",
+  "status": "active",
+  "character": "1707120702",
+  "slot": 2,
+  "purpose": "Only current278 recall and read-only refresh/recovery; no revive/summon/skill/movement/combat",
+  "source_commit": "946a0a59aa280f286cb79c07de74ede5a2cd533d",
+  "gateway_pid": 70750,
+  "ssh_pid": 70749,
+  "session": 61457,
+  "before_offline_epoch": 700,
+  "before_owned_close": {
+    "epoch": 699,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "started_at_utc": "2026-12-09T15:40:22.955026+00:00",
+  "before": {
+    "owner_level": 20,
+    "owner_xp": "67300",
+    "gold": 8004676,
+    "active0": {
+      "resource": 278,
+      "level": 35,
+      "variant": 0,
+      "vitals": [
+        610,
+        65,
+        610,
+        65
+      ]
+    },
+    "revive_scroll_count": 7
+  },
+  "expected_end": "At most1recall/1resync/normal logout, max480business+120cleanup; zero18/revival/summon"
+}
