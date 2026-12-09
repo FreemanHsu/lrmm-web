@@ -1,0 +1,19 @@
+{
+  "python_run": 102,
+  "python_skipped": 4,
+  "python_exit": 0,
+  "js_self_groups": 14,
+  "js_owner_groups": 23,
+  "js_quickbar_groups": 14,
+  "browser_checks": 11,
+  "browser_actual": true,
+  "synthetic_authority": true,
+  "actual_game_server": false,
+  "root_visual": "desktop and430wide self-result images viewed; explicit target and unknown effect; no horizontal overflow",
+  "remaining": [
+    "actual self-cast",
+    "self effect state/benefit/end",
+    "original self-target audiovisual/Windows",
+    "global pet HPMP persistence"
+  ]
+}

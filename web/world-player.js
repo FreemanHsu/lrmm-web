@@ -345,7 +345,7 @@ function liveEvent(e){
    healContext.petTargetBindings=[...active.map(({caster,target})=>({caster:{...caster},target:{...target}})),identities];
   }
  }
- if(e.type==='pet_positive_operation'&&live.ready&&healContext?.world===liveWorld&&healContext.epoch===e.epoch&&healContext.generation===live.generation&&window.petPositiveUI?.operation!==oldPetPositive&&window.petPositiveUI?.operation?.request_id===e.operation?.request_id){
+ if(e.type==='pet_positive_operation'&&e.operation?.kind==='pet_positive'&&e.operation?.target?.kind===3&&live.ready&&healContext?.world===liveWorld&&healContext.epoch===e.epoch&&healContext.generation===live.generation&&window.petPositiveUI?.operation!==oldPetPositive&&window.petPositiveUI?.operation?.request_id===e.operation?.request_id){
   const op=window.petPositiveUI.operation,identities={caster:{...op.caster},target:{...op.target,type:0}},binding=petPositiveBinding(identities);
   if(window.petPositivePresentation?.observe(op,healContext,binding)&&binding){
    const active=(healContext.petPositiveBindings||[]).map(petPositiveBinding).filter(b=>b&&b.caster.slot!==binding.caster.slot);

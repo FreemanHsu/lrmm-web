@@ -25,3 +25,5 @@ T1077只改 gateway/pet_positive_skill.py、gateway/pet_positive_session.py、�
 实服由root稍后独占选择自有1707120702，新fresh核其278完整前像；历史704/705已完成复活和成长，不重复复活/升级或主人目标施法。一次正常召唤→self18单次结果（不刷随机成功）→必要正常召回/恢复/资产核对。活动HPMP跨entry债务、self状态收益/自然结束/原视听/Windows均继续留队列。当前arlen八宠没有已审278，不可混用角色或profile。
 
 交付必须commit、clean、实际测试日志和源码/产物指纹；只进入待root验收，完成后停止短期任务。无默认实服权限，不创建永久自治目标。
+
+root补充：self目标距离为caster→自己0，不套主人与宠8格；原owner分支不改。双方真实静止/代际前件仍保留。

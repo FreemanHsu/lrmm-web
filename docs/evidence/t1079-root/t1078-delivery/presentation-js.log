@@ -1,0 +1,22 @@
+✔ fixed schema/source pins and complete geometry; unknown assets fail closed (3.21025ms)
+✔ only confirmed current written MP+99+45 evidence can start (4.081333ms)
+✔ actual bridge fractional milliseconds are accepted; malformed or unordered times refused (3.295208ms)
+✔ hydrate including pending consumes receipt, repeats and same-entry resets never replay (1.279333ms)
+✔ old entry or owner rejected even with matching epoch; current next entry can cast (0.607208ms)
+✔ current caster and owner actor identities required; missing/ambiguous binding not backfilled (1.209666ms)
+✔ 30 original steps: 1450ms resets to frame0, next owner tick cleans; authority untouched (1.206125ms)
+✔ caster action3 850ms; sound96 creation and sound169 departure step6 at350ms (0.840042ms)
+✔ eight direction mappings retain mirrored original indices; facing uses projected foot (0.606459ms)
+✔ render does not advance; monotone logic phases never wallclock catch up (0.407292ms)
+✔ replacement/movement/death cancels poses monotonically and context changes stop sounds (1.965917ms)
+✔ sound toggle and volume apply; enabling never backfills missed events (0.723125ms)
+✔ late pending audio promise cannot resurrect after cleanup/reset (0.41875ms)
+﹣ optional original asset pack is validated, not required for portable synthetic tests (0.029333ms) # SKIP
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 65.65625

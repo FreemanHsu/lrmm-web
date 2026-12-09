@@ -1,0 +1,134 @@
+[
+  {
+    "scope": "synthetic_offline_not_live",
+    "profile": {
+      "profile_id": "own-pet18-level3-self-pet-v1",
+      "skill": 18,
+      "level": 3,
+      "resource": 278,
+      "pet_level": 35,
+      "pet_generation": 1,
+      "mp_cost": 16,
+      "max_distance": 8,
+      "cooldown_ms": 5000,
+      "effect": 5,
+      "target": "self_pet"
+    },
+    "receipt": {
+      "kind": "pet_positive_self",
+      "request_id": "synthetic-self-0",
+      "skill": 18,
+      "level": 3,
+      "caster": {
+        "slot": 0,
+        "generation": 1,
+        "resource": 278,
+        "level": 35
+      },
+      "target": {
+        "kind": 0,
+        "id": 12,
+        "entry_generation": 3,
+        "generation": 1
+      },
+      "expected": {
+        "mp": 40,
+        "cost": 16,
+        "effect": 5
+      },
+      "status": "result_observed",
+      "mp_observed": true,
+      "result_observed": true,
+      "effect_observed": false,
+      "raw_result": 1
+    }
+  },
+  {
+    "scope": "synthetic_offline_not_live",
+    "profile": {
+      "profile_id": "own-pet18-level3-self-pet-v1",
+      "skill": 18,
+      "level": 3,
+      "resource": 278,
+      "pet_level": 35,
+      "pet_generation": 1,
+      "mp_cost": 16,
+      "max_distance": 8,
+      "cooldown_ms": 5000,
+      "effect": 5,
+      "target": "self_pet"
+    },
+    "receipt": {
+      "kind": "pet_positive_self",
+      "request_id": "synthetic-self-1",
+      "skill": 18,
+      "level": 3,
+      "caster": {
+        "slot": 1,
+        "generation": 1,
+        "resource": 278,
+        "level": 35
+      },
+      "target": {
+        "kind": 1,
+        "id": 12,
+        "entry_generation": 3,
+        "generation": 1
+      },
+      "expected": {
+        "mp": 40,
+        "cost": 16,
+        "effect": 5
+      },
+      "status": "result_observed",
+      "mp_observed": true,
+      "result_observed": true,
+      "effect_observed": false,
+      "raw_result": 1
+    }
+  },
+  {
+    "scope": "synthetic_offline_not_live",
+    "profile": {
+      "profile_id": "own-pet18-level3-self-pet-v1",
+      "skill": 18,
+      "level": 3,
+      "resource": 278,
+      "pet_level": 35,
+      "pet_generation": 1,
+      "mp_cost": 16,
+      "max_distance": 8,
+      "cooldown_ms": 5000,
+      "effect": 5,
+      "target": "self_pet"
+    },
+    "receipt": {
+      "kind": "pet_positive_self",
+      "request_id": "synthetic-self-2",
+      "skill": 18,
+      "level": 3,
+      "caster": {
+        "slot": 2,
+        "generation": 1,
+        "resource": 278,
+        "level": 35
+      },
+      "target": {
+        "kind": 2,
+        "id": 12,
+        "entry_generation": 3,
+        "generation": 1
+      },
+      "expected": {
+        "mp": 40,
+        "cost": 16,
+        "effect": 5
+      },
+      "status": "result_observed",
+      "mp_observed": true,
+      "result_observed": true,
+      "effect_observed": false,
+      "raw_result": 1
+    }
+  }
+]
