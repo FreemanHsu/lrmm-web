@@ -1,0 +1,18 @@
+{
+  "task": "t1046",
+  "head": "b44f86bc6ed6fec69862c782eba4a45198c5aed9",
+  "branch": "codex/t1046-handoff-selected-save",
+  "integrated": [
+    "fb3f86cc"
+  ],
+  "stable_patch_equal": true,
+  "bundle_verified": true,
+  "bundle_sha256": "71ab2e422adf695b83922e5f0dd7d0e5dd3b03e4529207e6fc1100db33c0886c",
+  "archived_file_count": 0,
+  "archive_manifest_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "archive_path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1046",
+  "status": "verified_archived_worktree_and_exact_branch_removed",
+  "milestone": "T1045 actual01 real route/one A6/original A7/refresh/recovery/normal close and five entry asset audit; T1046 before/after five SELECT complete; root milestone e133ff73.",
+  "attachment_removed": true,
+  "bundle_sha_verified_after_attachment_removal": true
+}
