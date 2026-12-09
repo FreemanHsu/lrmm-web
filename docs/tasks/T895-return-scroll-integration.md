@@ -18,3 +18,5 @@ root公共接线在主工作树进行中（暂未提交）：standalone的初始
 正常Chrome01发现UI拒收无state新epoch phase，修复；02的B0旧world保留假设错误，产品已正确清世界，修正脚本；03共12项正常页合成检查通过（3.754秒），截图根已目检。三份原报告归档evidence/t895-return-scroll-offline，失败不覆盖；不是实服通过。T898隔离实现一次真实验证驱动，root稍后专属使用已有8593一张，不重复成功样本。当前无网关或实服连接，公共接线已可运行。
 
 T898 actual01源a6baff18 fresh490在任何消费前因driver拒绝非源duration而停止，正常offline491；真实slot0/8326/duration10800与T891历史相同，不是新异常或产品拒绝。root去掉全背包duration零的无依据前置，但全部非目标八字段仍严格相等；增加实际布局专项，未使用8593、不重试已提交消费。原failed保留var/t898-return-scroll-actual01。
+
+T898 actual02源71fc5327：492fresh057[101,90]源99，单84→B0/源85→493完整新66/68/69为057[89,110]源98；495恢复、497重登仅64/69无重发，498正常offline。八HTTP、两报告各252源码hash、21/95原包根独立核，全部非目标完整资产及六宠原record_hex/raw_hash相同；15列固定保存核源98/GP771112一致、console退出。见evidence/t895-return-scroll-root/verify.py/result.json，正常截图root目检。仅同图服务器保存点正常路径有限验收；跨服回城/禁图/拒绝/未决切点/Windows仍欠，不重复本成功样本。自有session99209已退出130、五端口空、租约released。接续T899/T900首宠技20实现。
