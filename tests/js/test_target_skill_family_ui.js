@@ -7,6 +7,11 @@ assert.equal(evidence.complete,true);assert.deepEqual(evidence.rows,evidence.exp
 const families=[{skill:8,name:'火球术',kind:'fireball',prefix:'fireball',ctor:'FireballUI',gate:'fireballGate'},
  {skill:4,name:'昏迷术',kind:'monster_stun',prefix:'monster-stun',ctor:'MonsterStunUI',gate:'monsterStunGate'}];
 for(const f of families)f.profiles=evidence.rows.filter(r=>r[0]===f.skill).map(r=>({skill:r[0],level:r[1],target:'monster',mp_cost:r[2],max_distance:r[3],cooldown_ms:r[7],...(f.skill===4?{duration_ms:r[6]}:{})}));
+// T936 original candidates are independent of UI constants; deployment/fresh learning is root-owned.
+const weakenEvidence=require('../fixtures/owner_weaken_contract.json');
+assert.equal(weakenEvidence.offline_only,true);assert.equal(weakenEvidence.rows.length,5);
+families.push({skill:9,name:'虚弱术',kind:'owner_weaken',prefix:'owner-weaken',ctor:'OwnerWeakenUI',gate:'ownerWeakenGate',file:'monster-stun',
+ profiles:weakenEvidence.rows.map(({data:r})=>({skill:r.skill_index,level:r.level,target:'monster',mp_cost:r.consumedMp,max_distance:r.maxTargetDistance,cooldown_ms:r.coolTime,duration_ms:r.continuityTime}))});
 const identity={key:'4:17',resource:208,entry_generation:7};
 function state(f,p=f.profiles[0]){return {epoch:3,last_event_id:5,[f.kind+'_capability']:copy(p),world:{map:'057',
  player:{entity_id:22,hp:50,max_hp:60,status:0,stats:[1,2,3,4,5,6,7,8,9,10,50,140,60,200]},
@@ -20,7 +25,7 @@ function receipt(f,body,status='pending'){
 function setup(f,s=state(f)){
  const nodes=new Map(['target','select','confirm','cancel','preview','status','state'].map(k=>[f.prefix+'-'+k,{textContent:'',disabled:false}]));
  const context=vm.createContext({window:{},document:{getElementById:id=>{assert.ok(nodes.has(id),id);return nodes.get(id)}},crypto:{randomUUID:()=>'cast-'+(++serial)}});
- vm.runInContext(fs.readFileSync(__dirname+'/../../web/'+f.prefix+'-ui.js','utf8'),context);
+ vm.runInContext(fs.readFileSync(__dirname+'/../../web/'+(f.file||f.prefix)+'-ui.js','utf8'),context);
  const calls=[];let serial=0,eventId=5,refreshes=0,shared='';
  const live={ready:true,epoch:3,generation:1,lastId:5,pending:new Set(),motion:new Map([[0,{slot:0,generation:0,cell:[100,100],target:[100,100],position_valid:true}]]),
   post:(path,body)=>new Promise((resolve,reject)=>calls.push({path,body:copy(body),resolve,reject})),refresh:()=>{refreshes++;return Promise.resolve()}};
@@ -31,14 +36,14 @@ function setup(f,s=state(f)){
 function changeLevel(x,f,p){x.ui.world.skills=[{skill:f.skill,level:p.level}];x.ui.capability=copy(p);x.ui.paint()}
 const tests=[];const test=(name,fn)=>tests.push([name,fn]);
 for(const f of families){
- for(const p of f.profiles)test(`${f.kind} level ${p.level}: verified profile, MP boundary, cancel, exact body and authoritative result`,async()=>{
+ for(const p of f.profiles)test(`${f.kind} level ${p.level}: source-bound profile, MP boundary, cancel, exact body and authoritative result`,async()=>{
   const s=state(f,p);s.world.player.stats[11]=p.mp_cost-1;const x=setup(f,s);
   assert.equal(x.ui.select(),false);assert.match(x.node('status').textContent,new RegExp(p.mp_cost+' MP.*不足'));await x.ui.confirm();assert.equal(x.calls.length,0);
   x.ui.world.player.stats[11]=p.mp_cost;x.ui.paint();const before=copy(x.ui.world);
   assert.deepEqual(copy(x.ui.getProfile()),p);assert.equal(x.ui.select(),true);
   assert.match(x.node('preview').textContent,new RegExp(p.level+' 级'+f.name+'消耗主人 '+p.mp_cost+' MP'));
   assert.ok(x.node('status').textContent.includes('共享冷却 '+p.cooldown_ms/1000+' 秒'));
-  if(f.skill===4)assert.ok(x.node('status').textContent.includes('配置持续 '+p.duration_ms/1000+' 秒'));
+  if(f.skill!==8)assert.ok(x.node('status').textContent.includes('配置持续 '+p.duration_ms/1000+' 秒'));
   x.ui.cancel();await x.ui.confirm();assert.equal(x.calls.length,0);
   assert.equal(x.ui.select(),true);const pending=x.ui.confirm(),r=x.calls[0];await x.ui.confirm();
   assert.equal(r.path,'/api/skill/'+f.prefix);
@@ -53,7 +58,7 @@ for(const f of families){
    const mutations=[s=>s[f.kind+'_capability'].extra=1,s=>delete s[f.kind+'_capability'].cooldown_ms,s=>s.world.skills_snapshot_complete=false,
     s=>s.world.skills=[],s=>s.world.skills.push(copy(s.world.skills[0])),s=>s.world.skills[0].skill=true,
     ...[0,-1,true,false,'1',1.5,99,null,undefined].flatMap(level=>[s=>s[f.kind+'_capability'].level=level,s=>s.world.skills[0].level=level]),
-    ...['skill','mp_cost','max_distance','cooldown_ms',...(f.skill===4?['duration_ms']:[])].flatMap(key=>[s=>s[f.kind+'_capability'][key]++,s=>s[f.kind+'_capability'][key]=true,s=>s[f.kind+'_capability'][key]=String(p[key])]),
+    ...['skill','mp_cost','max_distance','cooldown_ms',...(f.skill!==8?['duration_ms']:[])].flatMap(key=>[s=>s[f.kind+'_capability'][key]++,s=>s[f.kind+'_capability'][key]=true,s=>s[f.kind+'_capability'][key]=String(p[key])]),
     s=>s[f.kind+'_capability'].target='self'];
    for(const edit of mutations){const s=state(f,p);edit(s);const x=setup(f,s);assert.equal(x.ui.getProfile(),null);assert.equal(x.ui.select(),false);await x.ui.confirm();assert.equal(x.calls.length,0)}
    for(const other of f.profiles.filter(q=>q.level!==p.level)){
