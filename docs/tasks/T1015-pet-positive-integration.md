@@ -21,3 +21,5 @@ T1016 72d5ba1b→a8356dd6经root代码审查及24新测通过；T1017 0c8926dd�
 Root已接固定sender e3369bc7、T1018 40181447→38bd812d、T1020 5c82da0d→4a639516及公共MRO/HTTP/accepted BC-BD/owner45/99/phase-entry-ready/普通攻击归属/共享锁。顶层entry_generation新显式供预览，当前部署许可只精确原T923固定profile。原46加入正常RX白名单供成长SP逐包账本，无TX或凭据。
 
 root定向：24纯、19session、4sender、22guardedtransport、4旧cleanse sender、5公共integration、7旧pet integration、333相关pet session、101cleanse、5standalone通过；部分集合重复导入，不报唯一合计。23 UI组及旧connection/pet-target/quickbar/play-shell通过。normal Chrome var/t1015-positive-browser-01通过13检查、4.461秒、零errors/API，桌面/430宽目视；合成278/结果明确标离线，不替代实服。最初公共接线脚本仅因预期clear出现一次但实际两处断言停止，未写文件；确认pagehide与phase两处后重跑，无产品失败。
+
+集成67b58db3完整默认检查7594项含3skip、唯一旧NPC38限定断言失败；该历史断言漏更新，T1014原源/实际38已有独立证据。修正仅测试，4相关layout与精确后续默认全部JS/地图/cachecanvas通过，原exit1/305.833秒及修正边界分别保留evidence/t1015-root/default-regression。T1019 a83e0b5e→769955ac主审及18专项过；下一步只重载已核offline665的自有网关，再执行首批一次208普通197战斗，不重做未改变配置/资源或旧技能。

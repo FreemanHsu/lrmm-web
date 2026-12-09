@@ -16,11 +16,13 @@ def sct(resource=39, kind=8, count=1, rows=('正文', '菜单')):
 
 class Map023NpcLayoutTests(unittest.TestCase):
     def test_only_known_type8_identity_and_layout(self):
-        meta = parse_npc(encoded(sct()), 39)
-        self.assertEqual((meta['resource'], meta['sprite'], meta['loop_delay_flag'],
-                          meta['raw_field4'], meta['menu_type'], meta['body_count']),
-                         (39, 5, 5, 0, 8, 1))
-        for resource in (38, 40, 210, 223):
+        # T1014 independently verified the same original type8 layout for38.
+        for resource in (38, 39):
+            meta = parse_npc(encoded(sct(resource=resource)), resource)
+            self.assertEqual((meta['resource'], meta['sprite'], meta['loop_delay_flag'],
+                              meta['raw_field4'], meta['menu_type'], meta['body_count']),
+                             (resource, 5, 5, 0, 8, 1))
+        for resource in (40, 210, 223):
             with self.subTest(resource=resource), self.assertRaises(ValueError):
                 parse_npc(encoded(sct(resource=resource)), resource)
 
