@@ -208,6 +208,7 @@ class Flow:
         self.x, self.raw = session, raw
         self.mode = MODES[mode]
         self.started = time.monotonic(); self.moves = 0; self.reference = None
+        self.previous_hp = None
 
     def check(self, s):
         require(time.monotonic() - self.started <= self.mode['max_seconds'], 'Total time budget exhausted')
@@ -215,6 +216,9 @@ class Flow:
         if self.mode.get('no_active_pets'):
             require(all(p['storage'] != 0 for p in s['world']['pets'].values()),
                     'This route requires no active pets')
+            hp = s['world']['player']['stats'][10]
+            require(self.previous_hp is None or hp >= self.previous_hp,
+                    'Owner HP decreased since last check; stop for root review')
         if self.reference is not None:
             now = assets(s['world']); before = self.reference
             require(protected(now) == protected(before), 'Protected assets changed; stop for root review')
@@ -227,6 +231,8 @@ class Flow:
                 require(all(old['stats'][i] <= row['stats'][i] <= row['stats'][i+2] for i in (10,11)), 'Pet vitals decreased; stop for root review')
             require(all(before['player']['stats'][i] <= now['player']['stats'][i] <= now['player']['stats'][i+2] for i in (10,11)), 'Owner vitals decreased')
         require(set(writes(s)) <= {'zone:send:100','zone:send:105','zone:send:114'}, 'Unexpected game write')
+        if self.mode.get('no_active_pets'):
+            self.previous_hp = s['world']['player']['stats'][10]
         return s
 
     def idle(self):

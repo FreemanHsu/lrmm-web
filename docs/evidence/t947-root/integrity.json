@@ -1,0 +1,49 @@
+{
+  "delivery_files": 79,
+  "manifest_entries": 78,
+  "manifest_sha256": "386cfea28ed9a198b7a11012c09930bc01c0c02a8096cc6e73bc36553d079345",
+  "baseline_rebuilt_from_main_equal": 37,
+  "actual_entity_identity": {
+    "5:27": {
+      "kind": 5,
+      "id": 27,
+      "direction": 0,
+      "resource": 256,
+      "budget": 1,
+      "status": 0,
+      "cell": [
+        85,
+        118
+      ],
+      "level": 1,
+      "key": "5:27",
+      "received_ms": 2221017428.588291,
+      "entry_generation": 8
+    },
+    "5:28": {
+      "kind": 5,
+      "id": 28,
+      "direction": 0,
+      "resource": 260,
+      "budget": 1,
+      "status": 0,
+      "cell": [
+        87,
+        124
+      ],
+      "level": 1,
+      "key": "5:28",
+      "received_ms": 2221017464.6235,
+      "entry_generation": 11
+    }
+  },
+  "actual_report_sha256": "518a937ddcef56260cbb5635586aa2eb91a4386d6c519304857ed6175288d4fc",
+  "actual_screenshot_sha256": "b3a84299e6044bfbd48b1253a8667300b3ac9858756eb481e207d6a5b45f19d6",
+  "rebuilt_output_equal": 39,
+  "shared_cache_old_actors_png_equal": 34,
+  "offline_tests": 20,
+  "product_files_changed": [
+    "tools/build_npc_assets.py"
+  ],
+  "no_service_permission_change": true
+}

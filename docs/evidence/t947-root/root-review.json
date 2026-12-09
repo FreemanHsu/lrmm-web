@@ -1,0 +1,28 @@
+{
+  "status": "npc_art_accepted_offline_map014_ready_for_live",
+  "baseline": "9290bbcb",
+  "integrations": {
+    "T944": "2556b8a3",
+    "T943": "f4362c19"
+  },
+  "npc": {
+    "original_checks": 20,
+    "old_actors_and_pngs_unchanged": 34,
+    "normal_chrome_checks": 3,
+    "root_viewed_screenshots": true,
+    "cache_files": 237,
+    "new_live_npc_interactions": false
+  },
+  "map014": {
+    "root_offline_checks": 10,
+    "adjacent_hp_drop_guard": true,
+    "live": "pending"
+  },
+  "limits": [
+    "No Windows parity",
+    "No NPC260 service expansion",
+    "No skill9 actual cast yet",
+    "Active pet HP/MP rollback remains open",
+    "Default7099 report has3 skips; reused historical baseline only"
+  ]
+}

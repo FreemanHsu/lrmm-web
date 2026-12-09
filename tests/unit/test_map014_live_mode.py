@@ -123,6 +123,18 @@ class Map014LiveModeTests(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(AssertionError):
                 flow.check(bad)
 
+    def test_damage_after_regeneration_stops_even_above_initial_hp(self):
+        state = self.state()
+        state['world']['player']['stats'][10] = 55
+        flow = d.Flow(Mock(), Path('unused'), '014')
+        flow.check(state)
+        flow.reference = d.assets(state['world'])
+        state['world']['player']['stats'][10] = 58
+        flow.check(state)
+        state['world']['player']['stats'][10] = 57
+        with self.assertRaisesRegex(AssertionError, 'HP decreased since last check'):
+            flow.check(state)
+
     def test_map014_digest_cli_uses_same_driver_without_execution(self):
         with patch.object(sys, 'argv', ['test_map113_live.py', '--map014', '--digest']), \
                 patch.object(d, 'source_hashes', return_value={'offline': 'fixture'}) as hashes, \

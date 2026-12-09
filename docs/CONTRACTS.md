@@ -1,7 +1,7 @@
 <a id="current-contract-index"></a>
-# 当前有效约定索引 · 2026-12-09交接
+# 当前有效约定索引 · 2026-12-09恢复推进
 
-本文件下面保留分阶段合同，包含已过时的“当前/待实施”措辞；运行/任务状态只认[CURRENT](CURRENT.md)，接续顺序认[HANDOFF](HANDOFF.md)。先用以下索引判定适用修正，再读原合同；不能把旧分支或旧角色状态直接当现态。交接暂停期间不分派新任务。
+本文件下面保留分阶段合同，包含已过时的“当前/待实施”措辞；运行/任务状态只认[CURRENT](CURRENT.md)，接续顺序认[HANDOFF](HANDOFF.md)。先用以下索引判定适用修正，再读原合同；不能把旧分支或旧角色状态直接当现态。用户在本聊天明确恢复持续推进；HANDOFF暂停仅为历史交接，不再限制当前执行。
 
 |主题|当前有效入口与覆盖关系|
 |---|---|
@@ -12,7 +12,7 @@
 |地图与缓存|T942原014/source/root证据；map_registered_regions清单为当前12图，gateway pin、JS白名单、根assets-manifest、共享缓存必须同批一致。新worktree缺缓存不算回归。|
 |移动/实际工具|tests/browser/test_fireball_live.py与owner_weaken_assets.py当前实现及T941研究：身份用slot/generation/resource/variant等，不用会随HPMP变化的ownerRevision；保留碰撞/原终点/有限重规划，等待内fresh完整handoff优先识别。|
 |网页连接时钟|`web/live-connection.js`：读取状态返回后，当前连接代次和当前 SSE 流版本都有效才可以更新网关时钟偏移。`tests/js/test_hard_reload_resume.js` 覆盖替换连接和同一 SSE 流重连时的迟到响应。|
-|未集成候选|T943083d324d、T9444725126f在各保留树；不属当前产品合同，先root审查。无公接口变更已被默许。|
+|本批集成|T943083d324d→f4362c19原NPC256/260普通外观，服务行为不变；T9444725126f→2556b8a3复用共享普通路线。root补014相邻已核HP下降即停；正常页与实服分别验收。|
 
 ## 当前角色9有限合同（root集成）
 
