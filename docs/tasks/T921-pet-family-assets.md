@@ -7,3 +7,7 @@
 实现精确53source/固定evidence哈希，输出schema按CONTRACTS；13资源含marked与普通308，所有steps/hidden/empty/后继/声音/四演员八方向引用严格源核。复用已有decoder，不复制所有渲染/协议；不导出全地图/全演员。明确--client-root --output，fresh隔离输出，完整校验前不得覆盖；必要发布/总构建接线root做。
 
 以真实原资源运行一次，核全引用/像素hash/帧尺寸/anchor/actor refs/WAV元数据及错误源拒绝，必要少量单元；不跑经济/网络测试。交付commit、生成包路径/输出哈希、测试/未验边界、独有var清单并停止；子成果只待root验收，不能自称产品已发布或实服通过。
+
+## 子任务交付（待root验收）
+
+已实现独占builder/tests并完成真实固定原源构建，53源/13ef/192帧/939354像素、四actor八方向472引用、四WAV核验通过；6组窄测试全过，原源mtime/hash未变，测试两次fresh输出逐字一致。细节、复现命令、输出hash与未验边界见 `docs/evidence/t921-pet-family-assets/README.md` / `verification.json`；独有var为本树 `var/t921-pet-family-assets-01/`，root清理前应归档或核同重建。无共享缓存/部署/产品接线/实服操作。successor_trigger按root澄清仅15 base=2，其余null。完成即停，等待root顺序验收集成。
