@@ -239,4 +239,25 @@ test('unbound row never adopts visible id and repeated receipt cannot change ser
  const x=setup();x.ui.select();const p=x.ui.confirm(),r=x.calls[0],before=copy(x.ui.world);const op={...receipt(r.body,'confirmed'),results:[row(17,1,45,null)]};x.event(op);r.resolve({});await p;assert.match(x.node('results').textContent,/未归属当前实体/);assert.doesNotMatch(x.node('results').textContent,/生命显示已按该次伤害同步/);
  x.event(op);x.event({...op,results:[row(17,1,46)]});assert.equal(x.ui.operation.results[0].value,45);assert.equal(x.ui.operation.results[0].target,null);assert.deepEqual(copy(x.ui.world),before);
 });
+test('core unconfirmed mixed unknown or duplicate rows retain diagnostic values without area evidence',async()=>{
+ const known={kind:4,id:17,raw_result:1,value:75,target:null,death_observed:false,damage_applied:false};
+ for(const rows of [[known,{...known,id:18,raw_result:255,value:null}],[known,{...known,value:23}]]){
+  const x=setup();x.ui.select();const p=x.ui.confirm(),r=x.calls[0],before=copy(x.ui.world);
+  const op={...receipt(r.body,'unconfirmed'),raw_result:1,area_observed:false,results:rows};
+  for(const status of ['pending','failed','rejected']){x.event({...op,status});assert.equal(x.ui.operation,null)}
+  for(const value of [-1,65536,'75',false]){x.event({...op,results:[{...known,value},rows[1]]});assert.equal(x.ui.operation,null)}
+  x.event({...op,results:[{...known,damage_applied:true,target:copy(r.body.target)},rows[1]]});assert.equal(x.ui.operation,null);
+  x.event(op);r.resolve({});await p;assert.equal(x.ui.operation.status,'unconfirmed');assert.equal(x.ui.operation.area_observed,false);assert.deepEqual(copy(x.ui.operation.results),rows);assert.equal(x.refreshes,1);assert.equal(x.ui.busy,true);assert.match(x.node('results').textContent,/服务器伤害 75/);assert.doesNotMatch(x.node('results').textContent,/生命显示已按该次伤害同步/);assert.deepEqual(copy(x.ui.world),before);
+ }
+});
+test('core unconfirmed malformed resist value stays null and does not claim a zero resist or apply damage',async()=>{
+ const x=setup();x.ui.select();const p=x.ui.confirm(),r=x.calls[0],before=copy(x.ui.world);
+ const bad14={kind:4,id:17,raw_result:14,value:null,target:null,death_observed:false,damage_applied:false};
+ const op={...receipt(r.body,'unconfirmed'),raw_result:1,area_observed:false,results:[bad14]};
+ x.event({...op,status:'confirmed',area_observed:true,mp_observed:true});assert.equal(x.ui.operation,null);
+ x.event({...op,status:'pending',area_observed:true});assert.equal(x.ui.operation,null);
+ x.event({...op,status:'pending'});assert.equal(x.ui.operation,null);
+ for(const value of [1,-1,65536,'0',false]){x.event({...op,results:[{...bad14,value}]});assert.equal(x.ui.operation,null)}
+ x.event(op);r.resolve({});await p;assert.equal(x.ui.operation.status,'unconfirmed');assert.equal(x.ui.operation.results[0].value,null);assert.equal(x.refreshes,1);assert.equal(x.ui.busy,true);assert.match(x.node('results').textContent,/结果14（抵挡数值异常，未确认）/);assert.doesNotMatch(x.node('results').textContent,/伤害 0|抵挡 0|生命显示已按该次伤害同步/);assert.deepEqual(copy(x.ui.world),before);
+});
 (async()=>{for(const [name,fn] of tests){await fn();console.log('ok - '+name)}console.log(`${tests.length} area damage UI tests passed`)})().catch(error=>{console.error(error);process.exitCode=1});

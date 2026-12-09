@@ -17,3 +17,9 @@
 验证：`node tests/js/test_area_damage_ui.js` 38项通过；覆盖两级正常预览、取消/单次POST、严格public失败及逐行形状、混合/空/未知/重复/非怪物/未归属行、同代死亡/对象换代、MP证据前后序、冲突保留、旧事件/迟HTTP/恢复隔离；`git diff --cached --check`通过。测试只在Node VM离线执行，无Chrome/真实服务器/API/SQL/凭据/进程/缓存操作。
 
 修改仅本task、新UI和新测试。无独有var、无需额外归档产物。页面HTML/地图/快捷栏/共享CD接线和浏览器验收由root负责；当前持有、两级真实成功/随机失败/多目标/抵挡/死亡、实服拒绝/恢复及原表现均未由本任务验证，不能称完整验收。
+
+### root 审查增量：未确认诊断行
+
+修复真实core形状的 `status=unconfirmed/raw_result=1/area_observed=false`：混合未知行或重复身份导致整包未确认时，已知怪物行1保留u16或null，行14允许0或null；仅此诊断条件放宽值存在性，仍拒绝坏类型/越界/非零14。`damage_applied`继续必须有area_observed与绑定怪物，failed/rejected条件不变，pending携行必须已有area_observed。怪物行14的null明确显示“抵挡数值异常，未确认”，不显示虚假的零抵挡或伤害同步。
+
+新增两项core形状合成回归（混合unknown/duplicate及bad14 null），同时检查坏类型、不当damage_applied、pending/confirmed/failed/rejected不被放宽。`node tests/js/test_area_damage_ui.js`现40项通过；`git diff --check`通过。无新增var，外部与浏览器边界不变。

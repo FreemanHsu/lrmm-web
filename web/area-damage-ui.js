@@ -23,7 +23,10 @@ function result(row,op){
   typeof row.death_observed!=='boolean'||typeof row.damage_applied!=='boolean')return false;
  // Later alarms can change the total result; keep the first observed 95 values.
  const supported=op.area_observed&&row.kind===4;
- if(supported&&row.raw_result===1){if(!int(row.value))return false}
+ const diagnostic=op.status==='unconfirmed'&&op.raw_result===1&&!op.area_observed&&row.kind===4;
+ if(diagnostic&&row.raw_result===1){if(row.value!==null&&!int(row.value))return false}
+ else if(diagnostic&&row.raw_result===14){if(row.value!==null&&row.value!==0)return false}
+ else if(supported&&row.raw_result===1){if(!int(row.value))return false}
  else if(supported&&row.raw_result===14){if(row.value!==0)return false}
  else if(row.value!==null)return false;
  return (!row.death_observed||!!row.target)&&(!row.damage_applied||!!row.target&&supported&&row.raw_result===1&&op.area_observed);
@@ -38,6 +41,7 @@ function receipt(op){
   Array.isArray(op.results)&&op.results.length<=65535&&op.results.every(r=>result(r,op))&&
   (!Object.hasOwn(op,'prior_session')||typeof op.prior_session==='boolean')&&(!Object.hasOwn(op,'started_ms')||Number.isFinite(op.started_ms)&&op.started_ms>=0)&&
   (!Object.hasOwn(op,'raw_result')||int(op.raw_result,255))&&
+  (op.status!=='pending'||op.results.length===0||op.area_observed)&&
   (op.status!=='confirmed'||op.mp_observed&&op.area_observed&&op.raw_result===1&&op.results.every(r=>[1,14].includes(r.raw_result))&&new Set(op.results.map(r=>r.kind+':'+r.id)).size===op.results.length)&&
   (!Object.hasOwn(op,'failure_reason')||op.status==='failed'&&op.failure_reason==='random_failure')&&
   (op.status!=='failed'||op.raw_result===0&&op.failure_reason==='random_failure'&&!op.area_observed&&!op.mp_observed&&op.results.length===0)&&
@@ -164,7 +168,7 @@ class AreaDamageUI {
   return op.results.map((r,i)=>{
    const current=!history&&r.target&&sameTarget(r.target,this.world?.entities?.[r.target.key]);
    const identityText=current?this.name(this.world.entities[r.target.key]):r.target?this.name({resource:r.target.resource}):'未识别对象';
-   const meaning=r.raw_result===1?(r.value===null?'服务器成功结果（伤害值未支持）':`服务器伤害 ${r.value}（非净 HP 减少量）`):r.raw_result===14?'抵挡':'未知服务器结果 '+r.raw_result;
+   const meaning=r.raw_result===1?(r.value===null?'服务器结果1（伤害值未支持）':`服务器伤害 ${r.value}（非净 HP 减少量）`):r.raw_result===14?(r.kind===4&&r.value===null?'服务器结果14（抵挡数值异常，未确认）':'抵挡'):'未知服务器结果 '+r.raw_result;
    const death=r.death_observed?'；已观察该代死亡，不归因此次技能':'';
    const applied=r.damage_applied?'；生命显示已按该次伤害同步':'';
    return `${i+1}. ${identityText}（${r.kind}:${r.id}）：${meaning}；${current?'归属当前怪物':'未归属当前实体，不能凭编号认领新代'}${death}${applied}。`;
