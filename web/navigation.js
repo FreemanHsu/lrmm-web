@@ -44,7 +44,7 @@ class Navigation {
  id(p){return p.x*this.height+p.y}
  cell(i){return point(Math.floor(i/this.height),i%this.height)}
  walkable(p,channel=0){return Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&p.x<this.width&&p.y<this.height&&!(this.flags[this.id(p)]&(1<<channel))}
- edge(a,b){const dx=b.x-a.x,dy=b.y-a.y;return Math.abs(dx)<=1&&Math.abs(dy)<=1&&(dx!==0||dy!==0)&&this.walkable(a)&&this.walkable(b)&&(!dx||!dy||(this.walkable(point(a.x+dx,a.y))&&this.walkable(point(a.x,a.y+dy))))}
+ edge(a,b,channel=0){const dx=b.x-a.x,dy=b.y-a.y;return Math.abs(dx)<=1&&Math.abs(dy)<=1&&(dx!==0||dy!==0)&&this.walkable(a,channel)&&this.walkable(b,channel)&&(!dx||!dy||(this.walkable(point(a.x+dx,a.y),channel)&&this.walkable(point(a.x,a.y+dy),channel)))}
  nativeStep(start,goal,channel=0){
   const free=p=>Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&p.x<this.width&&p.y<this.height&&!(this.flags[this.id(p)]&(1<<channel));
   const candidates=nativeSort(nativeDirections.map(([x,y],dir)=>{const cell=point(start.x+x,start.y+y);return {dir,cell,score:nativeScore(cell,goal)}}));
@@ -62,8 +62,8 @@ class Navigation {
   while(!same(current,goal)){const next=this.nativeStep(current,goal,channel);if(!next)return {status:'stalled',path,visited:path.length*8};path.push(next);current=next}
   return {status:'ok',path,visited:(path.length-1)*8};
  }
- find(start,goal){
-  if(!this.walkable(start)||!this.walkable(goal))return {status:'blocked',path:[],visited:0};
+ find(start,goal,channel=0){
+  if(!this.walkable(start,channel)||!this.walkable(goal,channel))return {status:'blocked',path:[],visited:0};
   const size=this.width*this.height,g=new Float64Array(size);g.fill(Infinity);
   const parents=new Int32Array(size);parents.fill(-1);const done=new Uint8Array(size),heap=new Heap();
   const sid=this.id(start),gid=this.id(goal),heuristic=p=>{const x=Math.abs(p.x-goal.x),y=Math.abs(p.y-goal.y);return Math.max(x,y)+(Math.SQRT2-1)*Math.min(x,y)};
@@ -73,7 +73,7 @@ class Navigation {
    if(id===gid){const path=[];for(let n=id;n!==-1;n=parents[n])path.push(this.cell(n));return {status:'ok',path:path.reverse(),visited}}
    const a=this.cell(id);
    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
-    const b=point(a.x+dx,a.y+dy);if(!this.edge(a,b))continue;
+    const b=point(a.x+dx,a.y+dy);if(!this.edge(a,b,channel))continue;
     const bid=this.id(b),cost=g[id]+(dx&&dy?Math.SQRT2:1);
     if(cost>=g[bid])continue;g[bid]=cost;parents[bid]=id;heap.push({id:bid,f:cost+heuristic(b)});
    }
@@ -104,6 +104,19 @@ function planPartyMove(nav,player,pets,goal,{route='native',maxSteps=Infinity,ma
   if(reachable)return {status:'ok',path:owner.path,actors,targets,requested:{...goal},target:{...target},shortened:!same(target,goal),remaining:full.path.length-1-i,routeStatus:full.status};
  }
  return fail('party-blocked');
+}
+// Single selected member: no formation targets and no local arrival claim.
+function planActorMove(nav,actor,goal,{route='native',maxSteps=Infinity,maxNativeSteps=Infinity}={}){
+ const fail=status=>({status,path:[],actors:[],targets:[],requested:{...goal}});
+ if(!actor||!Number.isInteger(actor.serverSlot)||actor.serverSlot<0||actor.serverSlot>3||!Number.isSafeInteger(actor.generation)||actor.generation<0||actor.serverSlot&&(actor.generation===0||actor.variant!==0))return fail('invalid-party');
+ const channel=actor.serverSlot?1:0,start=motionReference(actor),full=route==='astar'?nav.find(start,goal,channel):nav.findNative(start,goal,channel);
+ if(!['ok','stalled'].includes(full.status))return fail(full.status);
+ for(let i=Math.min(full.path.length-1,maxSteps);i>0||i===0&&same(start,goal);i--){
+  const target=full.path[i],native=nav.findNative(start,target,channel);
+  if(native.status!=='ok'||native.path.length-1>maxNativeSteps)continue;
+  return {status:'ok',single:true,path:native.path,actors:[{slot:actor.serverSlot,generation:actor.generation,target:[target.x,target.y]}],targets:[[target.x,target.y]],requested:{...goal},target:{...target},shortened:!same(target,goal),remaining:full.path.length-1-i,routeStatus:full.status};
+ }
+ return fail('blocked');
 }
 // Compare with the ORIGINAL intent, never the target overwritten by a stop packet.
 function partyMoveProgress(plan,actors){
@@ -237,6 +250,6 @@ class Simulation {
   while(this.accumulator>=25){this.accumulator-=25;this.time+=25;this.flushUpdates();this.move(this.player);for(const pet of this.pets)this.move(pet)}
  }
 }
-const api={gridToWorld,worldToGrid,Navigation,Simulation,distance,same,objectOpacity,catchupBudget,planPartyMove,partyMoveProgress};
+const api={gridToWorld,worldToGrid,Navigation,Simulation,distance,same,objectOpacity,catchupBudget,planPartyMove,planActorMove,partyMoveProgress};
 if(typeof module!=='undefined')module.exports=api;else root.WorldNavigation=api;
 })(typeof window!=='undefined'?window:globalThis);

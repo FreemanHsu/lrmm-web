@@ -1,0 +1,3 @@
+PASS: 4 original SHA256; 32 mapped byte windows
+PASS: extracted native defaults, focus/scan/send anchors, synthetic UI boundaries
+No native execution, lifecycle/live validation, packet transmission or production changes

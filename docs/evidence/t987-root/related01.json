@@ -1,0 +1,37 @@
+[
+  {
+    "check": "backend",
+    "returncode": 0,
+    "tail": "..........................\n----------------------------------------------------------------------\nRan 26 tests in 0.066s\n\nOK\n"
+  },
+  {
+    "check": "selected",
+    "returncode": 0,
+    "tail": "..............................\n----------------------------------------------------------------------\nRan 30 tests in 0.100s\n\nOK\n"
+  },
+  {
+    "check": "test_navigation",
+    "returncode": 0,
+    "tail": " \"checked_edges\": 371,\n  \"movement_samples\": 312,\n  \"max_player_step_px\": 5,\n  \"max_pet_step_px\": 5,\n  \"mid_edge_retarget_no_snap\": true,\n  \"blocked_command_retains_route\": true,\n  \"pet_settles_without_jitter\": true,\n  \"goal\": {\n    \"x\": 90,\n    \"y\": 99\n  }\n}\n"
+  },
+  {
+    "check": "test_party_navigation",
+    "returncode": 1,
+    "tail": "un/Repos/lrmm-web/tests/js/test_party_navigation.js:104:10 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: '\u79fb\u52a8\u8bf7\u6c42\u5df2\u53d1\u9001\uff0c\u7b49\u5f85\u771f\u5b9e\u670d\u52a1\u5668\u786e\u8ba4\u3002\u672c\u6b21\u4ec5\u8d70\u5230\u5b89\u5168\u4e0b\u4e00\u6bb5 (181, 126)\uff1b\u5c1a\u672a\u5230\u8fbe\u6240\u70b9\u76ee\u6807 (184, 124)\uff0c\u8bf7\u518d\u6b21\u70b9\u51fb\u7ee7\u7eed\u3002',\n  expected: /\u4ec5\u8d70\u5230\u6574\u961f\u5b89\u5168\u4e0b\u4e00\u6bb5/,\n  operator: 'match',\n  diff: 'simple'\n}\n"
+  },
+  {
+    "check": "test_live_connection",
+    "returncode": 0,
+    "tail": "apshot, stats, removal/reuse, atomic malformed rejection, epoch/generation/revision isolation, legacy and close passed\nBrowser session: unchanged-pet ACK exclusion, disconnect freeze, epoch isolation, entry clock, SSE hydration races and snapshot retry passed\n"
+  },
+  {
+    "check": "test_owner_motion_ui",
+    "returncode": 0,
+    "tail": "11 owner motion UI groups passed (synthetic; no real navigation/cast)\n"
+  },
+  {
+    "check": "test_selected_member_movement",
+    "returncode": 0,
+    "tail": "Selected-member pure navigation and transport guards passed\n"
+  }
+]

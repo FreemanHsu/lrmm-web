@@ -1,0 +1,15 @@
+PASS CommonJS/browser global and exact five accessible local controls
+PASS all follows sparse current roster; normalized order does not notify
+PASS button and code mappings select movement slots 0..3, backquote all
+PASS single follows exact identity only; removal/replacement leaves none until explicit choice
+PASS empty slot key clears selection, disabled button does not; none never falls back to all
+PASS readiness disables inputs; same-entry recovery stays none; new ready epoch/entry defaults all
+PASS repeat selections and snapshots do not notify; callbacks see current independent snapshot
+PASS context input and every snapshot/callback/return are isolated
+PASS unchanged sync/snapshot/selection write no DOM; initial and real changes still paint
+PASS focus guards include form controls, editing ancestors, active element and composed path
+PASS handled/repeat/IME/modifiers ignored; no key-only, numpad or 5..8 alias
+PASS malformed identity context fails closed, no invented actor or unsafe label HTML
+PASS keyboard/buttons are zero business operations and never alter unrelated state or focus
+PASS destroy releases listener and disables controls
+T988 member selection UI: 14 groups passed

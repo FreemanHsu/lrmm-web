@@ -1,3 +1,11 @@
+# 当前有效补充 · T987单成员移动与普通攻击选择
+
+T986原4源SHA/32窗口已root重核，见evidence/t986-member-selection-contract。原73正文`73 x y`、74正文`74 activeSlot x y`独立于整队72；只控制指定成员，75/76仍为原权威路径，无本地坐标或ACK合成。本批仅默认1–4与反引号：纯本地选角色/出战槽/全队，作用于正常地图点击和普通攻击；技能/物品仍用各自显式选择。Ctrl保存/5–8/任意编组未开放，原重登最终选择尚未知；网页明确新entry默认全选，所选槽替换/失效变none，none不能fallback72。输入焦点/IME/repeat/修饰不抢，原NumPad不扩。
+
+`POST /api/move-actor`精确`{epoch,actor:{slot,generation,target:[x,y]}}`，slot0主人、1–3对应宠0–2，generation不入原包。原/api/move完整72语义不变。独立SelectedMovePlan复用完整有效roster，所选必须当前variant0；shared request_lock、最终Connection write guard、collision、generation、生命与同entry均核。主人73仍沿唯一写后75移动资格；宠74使用kind pet_move只使旧资格失效，76不能授予主人移动范围证明。单成员移动只通知清该成员普通攻击；全队停止接口保持。
+
+原Move同当前格可不回启动包，运行时C又可能领先报告C。本批对target==reported C且C!=T的单成员请求拒绝，不能当到达/无ACK成功；当前可信死亡或写前死亡亦拒绝。其它发送不明/超时沿已有恢复，不重发，不把选择切换当服务器停止。已通过离线公共/正常Chrome16及独立缺口修复，实际73/74流程仍待。证据evidence/t987-root。
+
 # 当前有效补充 · T978急行术29本人接口
 
 原合同evidence/t976-owner-haste-contract；独立当前配置evidence/t978-haste-configuration，固定两行25字段、COUNT1/1/2及LIMIT3核同，console已退出。显式self_effect_candidates当前集合1/2/3/7/28/29，覆盖下文旧集合；29独立owner_haste_profiles/verified，旧28与T697许可不扩。两级MP50/70、effect14、名义360000/480000、CD15000/25000；完整当前本人效果槽11/14同时空才允许首次流程，任意skill占用拒绝。本人身份/唯一fresh已学/锁/最终写guard/三证/恢复不补旧ACK沿现self-effect。

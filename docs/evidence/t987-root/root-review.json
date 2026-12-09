@@ -1,0 +1,31 @@
+{
+  "status": "accepted_offline_integration_pending_real_server",
+  "pure_model": 18,
+  "selected_session_after_review": 16,
+  "owner_existing": 26,
+  "owner_motion_existing": 38,
+  "member_ui_groups": 14,
+  "selected_attack_groups": 7,
+  "existing_attack_groups": 40,
+  "normal_chrome_checks": 16,
+  "actual_game_server": false,
+  "root_visual_review": true,
+  "source_pins": "t987-member-browser-03/report.json.gz",
+  "independent_findings_fixed": [
+    "Owner authoritative death checked before intent and at final write",
+    "Ambiguous selected target equal reported C while C!=T rejected before intent and at final write; not treated as arrival or guaranteed ACK"
+  ],
+  "limits": [
+    "Existing72 unchanged; explicit new73/74 only",
+    "Local default digits1..4/backquote; no custom groups/skill or item target rebinding",
+    "Original current-slot replacement/reentry final selection unknown; web explicitly resets new entry to all",
+    "No Windows or real server73/74/75/76 acceptance yet",
+    "Active pet vital persistence debt remains"
+  ],
+  "failures_preserved": [
+    "related01 party-navigation expected old wording; original fullparty wording preserved, selected-specific wording added",
+    "Independent finiteprobe6 includes3 assertions reproducing pre-fix defects; not6 correctness passes",
+    "Initial shell wrapper used zsh readonly status variable after unit16 predecessor12 passed; unit log preserved, later explicit execution validated",
+    "Initial patch syntax/anchor corrected before browser validation; no runtime reload"
+  ]
+}

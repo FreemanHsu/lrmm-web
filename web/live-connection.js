@@ -232,6 +232,16 @@ class LiveConnection {
   this.pending=new Set(participants.filter(slot=>JSON.stringify(this.targets.get(slot))!==JSON.stringify(targets[this.slots.indexOf(slot)])));
   try{return await this.post('/api/move',data)}catch(e){if(generation===this.generation&&epoch===this.epoch)this.pending.clear();throw e}
  }
+ async moveActor(actor){
+  if(!this.ready||this.ownerRevision===null)throw Error('连接或成员尚未同步');
+  if(this.pending.size)throw Error('正在等待上一条移动确认');
+  if(!actor||Object.keys(actor).sort().join(',')!=='generation,slot,target'||!integer(actor.slot,0,3)||!integer(actor.generation,0)||!Array.isArray(actor.target)||actor.target.length!==2||actor.target.some(v=>!integer(v,0,255)))throw Error('无效单成员移动目标');
+  const motion=this.motion.get(actor.slot),pet=actor.slot?this.ownerPets[`0:${actor.slot-1}`]:null;
+  if(!this.slots.includes(actor.slot)||!motion||motion.generation!==actor.generation||actor.slot&&(!pet||pet.variant!==0||pet.generation!==actor.generation))throw Error('所选成员已变化，请重新选择');
+  const generation=this.generation,epoch=this.epoch,copy={slot:actor.slot,generation:actor.generation,target:[...actor.target]};
+  this.pending=new Set(JSON.stringify(this.targets.get(actor.slot))===JSON.stringify(copy.target)?[]:[actor.slot]);
+  try{return await this.post('/api/move-actor',{epoch,actor:copy})}catch(e){if(this.generation===generation&&this.epoch===epoch)this.pending.clear();throw e}
+ }
  async delay(ms){return this.post('/api/delay',{ms})}
  async disconnect(selection=null){
   if(this.disconnectGeneration===this.generation)throw Error('下线请求正在等待确认');

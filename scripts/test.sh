@@ -108,6 +108,9 @@ node tests/js/test_attack_members_ui.js
 node tests/js/test_pet_growth_ui.js
 node tests/js/test_owner_pet_presentation.js
 node tests/js/test_owner_move_transport.js
+node tests/js/test_member_selection_ui.js
+node tests/js/test_selected_member_movement.js
+node tests/js/test_member_selection_attack.js
 node tests/js/test_party_navigation.js
 node tests/js/test_owner_pet_review_regressions.js
 if [ -f web/core-icons/core-icons.json ]; then

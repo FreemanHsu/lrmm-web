@@ -1,0 +1,9 @@
+test_each_private_context_boundary_discards_delivery (test_owner_motion_delivery.OwnerMotionDeliveryTests.test_each_private_context_boundary_discards_delivery) ... ok
+test_newer_same_actor_motion_supersedes_delayed_old_motion (test_owner_motion_delivery.OwnerMotionDeliveryTests.test_newer_same_actor_motion_supersedes_delayed_old_motion) ... ok
+test_same_epoch_removed_or_replaced_actor_never_receives_old_delivery (test_owner_motion_delivery.OwnerMotionDeliveryTests.test_same_epoch_removed_or_replaced_actor_never_receives_old_delivery) ... ok
+test_valid_delivery_and_unknown_slot (test_owner_motion_delivery.OwnerMotionDeliveryTests.test_valid_delivery_and_unknown_slot) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.026s
+
+OK

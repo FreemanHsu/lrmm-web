@@ -537,6 +537,7 @@ function render(){
  el('position').textContent=`角色 (${sim.player.cell.x}, ${sim.player.cell.y}) · 宠物 ${sim.pets.map(a=>'('+a.cell.x+','+a.cell.y+')').join(' ')}`;
  el('motion').textContent=`${paused?'已暂停':sim.player.action?'行走中':'待机'} · ${followCamera?'镜头跟随':'自由查看'} · ${liveMode?'在线':replay?'实测回放':'离线模拟'}`;
  if(liveMode&&live.ready&&live.metrics.length){const m=live.metrics.at(-1),c=sim.catchupEvents.at(-1);networkStatus(`请求→角色确认 ${m.rtt_ms.toFixed(1)} ms · 待确认 ${live.pending.size} · ${c?'追赶预算 '+c.budget+' / 基础 '+c.base+'，迟到 '+c.lateMs+' ms':'尚未触发追赶'}`)}
+ window.memberSelectionUI?.sync();
  el('performance').textContent=`${fps} FPS · 画面对象 ${layers.flat().length} / ${data.objects.length}${liveWorld?' · 已同步周边实体 '+Object.keys(liveWorld.entities).length+' · 会话第 '+live.epoch+' 代':''} · 剩余 ${sim.player.route.length} 格 · 主轴 ${sim.player.budget*40} px/s · 待应用更新 ${sim.updates.length}`;
 }
 function planMove(cell,options={}){
@@ -552,6 +553,38 @@ function planMove(cell,options={}){
   plan.actors=slots.flatMap(slot=>plan.actors.filter(a=>a.slot===slot));
  }
  return plan;
+}
+function memberContext(){
+ const c=live.collision?.current?.projection;
+ if(!liveMode||!live.ready||!liveWorld||c?.epoch!==live.epoch||!Number.isSafeInteger(c?.entry_generation)||liveWorld.player.hp<=0||liveWorld.player.status===1)return {ready:false};
+ const actors=[];
+ for(const slot of live.slots){
+  const a=[sim.player,...sim.pets].find(a=>a.serverSlot===slot),m=live.motion.get(slot),p=slot?live.ownerPets[`0:${slot-1}`]:null;
+  if(!a||!m||m.generation!==a.generation)return {ready:false};
+  if(slot&&(!p||p.generation!==m.generation))return {ready:false};
+  if(slot&&(p.variant!==0||!(p.hp>0)||p.status===1))continue;
+  actors.push({slot,generation:m.generation,label:slot?String(window.gameplay?.name(p.resource)||p.resource):liveWorld.player.name});
+ }
+ return {ready:true,epoch:live.epoch,entry_generation:c.entry_generation,actors};
+}
+function planSelectedMove(cell,selection,options={}){
+ const fail=()=>({status:'invalid-selection',path:[]});
+ const context=memberContext();
+ if(!context.ready||selection?.epoch!==context.epoch||selection.entry_generation!==context.entry_generation)return fail();
+ if(selection.mode==='all')return planMove(cell,options);
+ if(!context.ready||selection?.mode!=='single'||selection.epoch!==context.epoch||selection.entry_generation!==context.entry_generation||selection.actors?.length!==1)return fail();
+ const selected=selection.actors[0];
+ if(!context.actors.some(a=>a.slot===selected.slot&&a.generation===selected.generation))return fail();
+ const actor=[sim.player,...sim.pets].find(a=>a.serverSlot===selected.slot&&a.generation===selected.generation);
+ const plan=N.planActorMove(nav,{...actor,variant:selected.slot?live.ownerPets[`0:${selected.slot-1}`].variant:0},cell,options),motion=live.motion.get(selected.slot);
+ if(plan.status==='ok'&&JSON.stringify(plan.actors[0].target)===JSON.stringify(motion.cell)&&JSON.stringify(motion.cell)!==JSON.stringify(motion.target))return {status:'ambiguous-current',path:[]};
+ return plan;
+}
+function commandSelected(cell,options={}){
+ if(!liveMode)return command(cell,options);
+ const selected=window.memberSelectionUI?.snapshot();
+ if(!selected||selected.mode==='none'){el('status').textContent='请先选择要移动的角色或出战宠物。';return {status:'invalid-selection',path:[]}}
+ return command(cell,options,selected);
 }
 function trackPartyMove(plan){
  const epoch=live.epoch,generation=live.generation,world=liveWorld,simulation=sim,navigation=nav,flags=nav.flags,collisionRevision=nav.collisionRevision,collision=live.collision?.current,token=travelGeneration;
@@ -573,7 +606,7 @@ function moveProgress(move=activePartyMove){
 function validOwnerMotionProof(p){
  return !!p&&typeof p==='object'&&!Array.isArray(p)&&Object.keys(p).length===7
   &&['epoch','entry_generation','generation'].every(k=>Number.isSafeInteger(p[k])&&p[k]>=0)
-  &&p.epoch===live.epoch&&['entry','move','stop','attack','other'].includes(p.kind)&&typeof p.confirmed==='boolean'
+  &&p.epoch===live.epoch&&['entry','move','pet_move','stop','attack','other'].includes(p.kind)&&typeof p.confirmed==='boolean'
   &&(p.target===null||Array.isArray(p.target)&&p.target.length===2&&p.target.every(v=>Number.isInteger(v)&&v>=0&&v<=255))
   &&(p.motion_revision===null||Number.isSafeInteger(p.motion_revision)&&p.motion_revision>=0);
 }
@@ -593,7 +626,7 @@ function currentOwnerEnvelope(owner,monster){
  const result=window.OwnerMotionEnvelope.evaluate(owner,monster.cell,nav.flags,ownerEnvelopeAttrs,nav.width,nav.height);
  ownerEnvelopeCache={key,nav,meta,collision,result};return result;
 }
-function moveSegmentMessage(plan){return plan.shortened?`本次仅走到整队安全下一段 (${plan.target.x}, ${plan.target.y})；尚未到达所点目标 (${plan.requested.x}, ${plan.requested.y})，请再次点击继续。`:''}
+function moveSegmentMessage(plan){return plan.shortened?`本次仅走到${plan.single?'所选成员':'整队'}安全下一段 (${plan.target.x}, ${plan.target.y})；尚未到达所点目标 (${plan.requested.x}, ${plan.requested.y})，请再次点击继续。`:''}
 function reportMoveProgress(){
  if(!activePartyMove||activePartyMove.reported)return;
  const progress=moveProgress();
@@ -601,11 +634,11 @@ function reportMoveProgress(){
  activePartyMove.reported=true;
  // Local completion can enable the bounded range gate without another packet.
  window.monsterStunUI?.paint();
- if(progress==='stalled')el('status').textContent='整队已停步但未到本段目标，请重新选择路线。';
+ if(progress==='stalled')el('status').textContent='所选移动成员已停步但未到本段目标，请重新选择路线。';
  else if(progress==='invalidated')el('status').textContent='移动计划已取消或地图、队伍状态已变化，请重新选择路线。';
- else if(progress==='reached')el('status').textContent='本段整队移动已结束（位置以服务器为准）。'+moveSegmentMessage(activePartyMove.plan);
+ else if(progress==='reached')el('status').textContent='本段移动已结束（位置以服务器为准）。'+moveSegmentMessage(activePartyMove.plan);
 }
-function command(cell,options={}){
+function command(cell,options={},selected=null){
  if(liveMode){
   if(liveWorld?.player.status===1||window.heroRevivalUI?.busy){el('status').textContent='角色已死亡或正在确认复活，不能移动';return {status:'unavailable',path:[]}}
   if(window.starterRewardUI?.busy){el('status').textContent='请先取消奖励预览或等待奖励状态同步';return {status:'pending',path:[]}}
@@ -617,11 +650,11 @@ function command(cell,options={}){
   if(liveWorld?.skill_operation?.status==='pending'){el('status').textContent='请等待技能结果同步';return {status:'pending',path:[]}}
   if(!live.ready){el('status').textContent='连接未就绪，等待重新入图';return {status:'offline',path:[]}}
   if(live.collision?.status!=='active'&&data.region_metadata!==undefined){el('status').textContent='地图通行状态尚未同步，请同步当前连接';return {status:'unsynced',path:[]}}
-  const r=planMove(cell,options);
-  if(r.status!=='ok'){el('status').textContent='该目标暂无整队可达的安全下一段，请重新选择路线。';return r}
+  const r=selected?planSelectedMove(cell,selected,options):planMove(cell,options);
+  if(r.status!=='ok'){el('status').textContent='该目标暂无所选成员可达的安全下一段，请重新选择路线。';return r}
   marker={...r.target,valid:true};
   const movement=trackPartyMove(r);activePartyMove=movement;
-  live.move(r.targets).then(()=>{movement.sent=true;if(movement.current())el('status').textContent='移动请求已发送，等待真实服务器确认。'+moveSegmentMessage(r)}).catch(e=>{movement.error=true;if(movement.current())el('status').textContent=e.message});return r;
+  (selected?.mode==='single'?live.moveActor(r.actors[0]):live.move(r.targets)).then(()=>{movement.sent=true;if(movement.current())el('status').textContent='移动请求已发送，等待真实服务器确认。'+moveSegmentMessage(r)}).catch(e=>{movement.error=true;if(movement.current())el('status').textContent=e.message});return r;
  }
  if(replay)sim.updates=[];replay=null;const r=sim.command(cell);marker={...cell,valid:r.status==='ok'};el('status').textContent=r.status==='ok'?`已请求 ${r.path.length-1} 段路线 · ${sim.planner==='native'?'原版逐格选路':'A* 对照'} · 宠物更新偏移 ${sim.petDelay} ms（模拟）`:r.status==='stalled'?`原版选路在 ${r.path.length-1} 格后停止，无法继续接近目标。`:r.status==='blocked'?'该格子不可通行，保留当前路线。':'目标与当前位置不连通，保留当前路线。';return r}
 async function playReplay(index){
@@ -640,12 +673,12 @@ el('replay').onclick=()=>playReplay(Number(el('replay-case').value)).catch(conso
 function pointer(e){const rect=canvas.getBoundingClientRect();return {x:(e.clientX-rect.left)*canvas.width/rect.width,y:(e.clientY-rect.top)*canvas.height/rect.height}}
 canvas.addEventListener('pointerdown',e=>{travelGeneration++;const p=pointer(e);dragging={start:p,camera:{...camera},moved:false};canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{const p=pointer(e);if(dragging){const dx=p.x-dragging.start.x,dy=p.y-dragging.start.y;if(Math.hypot(dx,dy)>6)dragging.moved=true;if(dragging.moved){followCamera=false;camera.x=dragging.camera.x-dx;camera.y=dragging.camera.y-dy}}hover=N.worldToGrid(p.x+camera.x,p.y+camera.y);const inside=hover.x>=0&&hover.x<data.width&&hover.y>=0&&hover.y<data.height;el('hover').textContent=inside?`格子 (${hover.x}, ${hover.y}) · ${liveMode&&!live.ready?'通行情况尚未同步':nav.walkable(hover)?'可通行':'此处受阻'}`:'地图边界之外'});
-canvas.addEventListener('pointerup',e=>{if(dragging&&!dragging.moved){const p=pointer(e);if(!window.npcUI?.pickAt(p.x+camera.x,p.y+camera.y)&&!window.gameplay?.pickAt(p.x+camera.x,p.y+camera.y))command(N.worldToGrid(p.x+camera.x,p.y+camera.y))}dragging=null});
+canvas.addEventListener('pointerup',e=>{if(dragging&&!dragging.moved){const p=pointer(e);if(!window.npcUI?.pickAt(p.x+camera.x,p.y+camera.y)&&!window.gameplay?.pickAt(p.x+camera.x,p.y+camera.y))commandSelected(N.worldToGrid(p.x+camera.x,p.y+camera.y))}dragging=null});
 canvas.addEventListener('pointercancel',()=>{dragging=null});canvas.addEventListener('pointerleave',()=>{hover=null});
 el('reset').onclick=()=>reset();el('pause').onclick=()=>{paused=!paused;accumulator=0;el('pause').textContent=paused?'继续':'暂停'};el('center').onclick=()=>{followCamera=true};
 document.addEventListener('visibilitychange',()=>{last=null;accumulator=0});
 // Readable test interface: the exact simulation and draw ordering used on screen.
-window.worldPreview={get live(){return live},get liveMode(){return liveMode},get liveWorld(){return liveWorld},get remoteActors(){return remoteActors},playReplay,get replay(){return replay},get data(){return data},get sim(){return sim},get nav(){return nav},switchMap,get camera(){return camera},get drawOrder(){return drawOrder},get fadedObjects(){return fadedObjects},planMove,moveProgress,command,render,setPaused(v){paused=v;accumulator=0;el('pause').textContent=v?'继续':'暂停'},advance(ms){for(let t=0;t<ms;t+=25){sim.tick(Math.min(25,ms-t));if(ms-t>=25){window.gameplay?.stepForest();window.areaHealPresentation?.targetCompletedCheck(currentAreaHealBindings());window.areaDamagePresentation?.step25ms(currentAreaDamageBindings());window.ownerWeakenPresentation?.step25ms(currentWeakenBinding());window.ownerBindPresentation?.step25ms(currentBindBinding());window.ownerSpeedPresentation?.step25ms(currentSpeedBinding());window.ownerHastePresentation?.step25ms(currentHasteBinding());window.petTargetPresentation?.step25ms(currentPetTargetBindings());window.petFamilyPresentation?.step25ms(currentPetTargetBindings())}}render()},screen(cell){const w=N.gridToWorld(cell.x,cell.y);return {x:w.x-camera.x,y:w.y-camera.y}}};
+window.worldPreview={get live(){return live},get liveMode(){return liveMode},get liveWorld(){return liveWorld},get remoteActors(){return remoteActors},playReplay,get replay(){return replay},get data(){return data},get sim(){return sim},get nav(){return nav},switchMap,get camera(){return camera},get drawOrder(){return drawOrder},get fadedObjects(){return fadedObjects},planMove,planSelectedMove,moveProgress,command,commandSelected,memberContext,render,setPaused(v){paused=v;accumulator=0;el('pause').textContent=v?'继续':'暂停'},advance(ms){for(let t=0;t<ms;t+=25){sim.tick(Math.min(25,ms-t));if(ms-t>=25){window.gameplay?.stepForest();window.areaHealPresentation?.targetCompletedCheck(currentAreaHealBindings());window.areaDamagePresentation?.step25ms(currentAreaDamageBindings());window.ownerWeakenPresentation?.step25ms(currentWeakenBinding());window.ownerBindPresentation?.step25ms(currentBindBinding());window.ownerSpeedPresentation?.step25ms(currentSpeedBinding());window.ownerHastePresentation?.step25ms(currentHasteBinding());window.petTargetPresentation?.step25ms(currentPetTargetBindings());window.petFamilyPresentation?.step25ms(currentPetTargetBindings())}}render()},screen(cell){const w=N.gridToWorld(cell.x,cell.y);return {x:w.x-camera.x,y:w.y-camera.y}}};
 window.chatUI=new window.ChatUI({document,getContext:()=>({epoch:live.epoch,generation:live.generation,world:liveWorld,ready:live.ready,phase:characterSelectionPhase}),onSend:body=>live.post('/api/chat/whisper',body)});
 window.minimapUI=new window.MinimapUI({document,navigation:N});
 window.npcUI=new window.NpcUI(window.worldPreview);
@@ -674,6 +707,9 @@ window.petReviveUI=new window.PetReviveUI(window.worldPreview);
 window.petSynthesisUI=new window.PetSynthesisUI(window.worldPreview);
 window.petReviveScrollUI=new window.PetReviveScrollUI(window.worldPreview);
 window.gameplay=new window.GameplayUI(window.worldPreview,ctx);
+window.memberSelectionUI=window.MemberSelectionUI?new window.MemberSelectionUI({container:el('member-selection'),context:memberContext,changed:()=>{}}):null;
+if(window.memberSelectionUI){el('owner-attack').parentElement.hidden=true;el('pets-attack').parentElement.hidden=true;}
+
 window.inventoryTransferUI=new window.InventoryTransferUI(window.worldPreview);
 window.starterRewardUI=new window.StarterRewardUI(window.worldPreview);
 // Inspect only other UI owners here: calling shared locked() methods would

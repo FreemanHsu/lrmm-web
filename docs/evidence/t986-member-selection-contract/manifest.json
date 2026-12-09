@@ -1,0 +1,35 @@
+{
+  "task": "T986",
+  "files": [
+    {
+      "name": "T986-contract.md",
+      "sha256": "3a88a2e0a77e784273ea95376e0ef40851e0d6b6499275d6b4e031692490a1d4",
+      "bytes": 13191
+    },
+    {
+      "name": "offline_probe.py",
+      "sha256": "8ceb89eb3287f16559b0f1b7a55508488494611ae7df75ee8ad34fcd6900475a",
+      "bytes": 7091
+    },
+    {
+      "name": "original-excerpts.asm",
+      "sha256": "df3b3847652bca8b08a915a4b798df1c2e81e9dbb9319891253c23bacb1b713f",
+      "bytes": 25658
+    },
+    {
+      "name": "probe.log",
+      "sha256": "8db3cf495b9bdcda0504fbe56de83093f564ce9d59c98d3023a4745819eb0372",
+      "bytes": 220
+    },
+    {
+      "name": "server-move-excerpts.asm",
+      "sha256": "0ca7e8b80d56d062cffb53c86c5de597b7f449a2e86b80e8edd13fab91c7a429",
+      "bytes": 14323
+    },
+    {
+      "name": "source-pins.json",
+      "sha256": "ebe9b527cbfc41d5c31c7a1414180ff5e6d46ff41d6ae6489e564aeb18ba056b",
+      "bytes": 19963
+    }
+  ]
+}

@@ -21,7 +21,7 @@ class OwnerMotionCommands:
         return self.reserve('entry')
 
     def reserve(self,kind):
-        if type(kind)is not str or kind not in ('entry','move','stop','attack','other'):raise ValueError('Invalid motion kind')
+        if type(kind)is not str or kind not in ('entry','move','pet_move','stop','attack','other'):raise ValueError('Invalid motion kind')
         if kind=='other':self.unknown=True
         self.sequence+=1
         self.command=dict(generation=self.sequence,kind=kind,target=None,unique=False,

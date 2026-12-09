@@ -47,3 +47,9 @@ button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visi
 }
 
 #area-heal-results{white-space:pre-wrap;overflow-wrap:anywhere}
+
+#member-selection{margin:10px 0;padding:12px;border:1px solid #44605e;border-radius:8px;background:#182c30}
+.member-selection-panel h3{margin:0 0 8px;font-size:15px}
+.member-selection-panel [role="group"]{display:flex;flex-wrap:wrap;gap:6px}
+.member-selection-panel button[aria-pressed="true"]{border-color:#ffdfa2;background:#355b54}
+.member-selection-panel p{font-size:13px;line-height:1.5;margin:8px 0 0}

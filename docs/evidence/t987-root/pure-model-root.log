@@ -1,0 +1,23 @@
+test_bad_containers_keys_and_motion_identity_fail_closed (test_selected_move_plan.SelectedMovePlanTests.test_bad_containers_keys_and_motion_identity_fail_closed) ... ok
+test_empty_and_variant_one_slots_cannot_be_selected (test_selected_move_plan.SelectedMovePlanTests.test_empty_and_variant_one_slots_cannot_be_selected) ... ok
+test_entire_roster_validation_is_required_for_owner_selection (test_selected_move_plan.SelectedMovePlanTests.test_entire_roster_validation_is_required_for_owner_selection) ... ok
+test_exact_owner_and_all_pet_wire_vectors_in_every_occupancy (test_selected_move_plan.SelectedMovePlanTests.test_exact_owner_and_all_pet_wire_vectors_in_every_occupancy) ... ok
+test_exact_single_actor_fields_reject_multi_actor_and_duplicates (test_selected_move_plan.SelectedMovePlanTests.test_exact_single_actor_fields_reject_multi_actor_and_duplicates) ... ok
+test_excluded_variant_one_replacement_preserves_effective_roster (test_selected_move_plan.SelectedMovePlanTests.test_excluded_variant_one_replacement_preserves_effective_roster) ... ok
+test_existing_72_body_is_unchanged (test_selected_move_plan.SelectedMovePlanTests.test_existing_72_body_is_unchanged) ... ok
+test_hp_mp_and_effects_do_not_infer_variant_or_arrival (test_selected_move_plan.SelectedMovePlanTests.test_hp_mp_and_effects_do_not_infer_variant_or_arrival) ... ok
+test_owner_generation_is_guarded_for_pet_selection (test_selected_move_plan.SelectedMovePlanTests.test_owner_generation_is_guarded_for_pet_selection) ... ok
+test_pocket_and_position_changes_do_not_claim_arrival (test_selected_move_plan.SelectedMovePlanTests.test_pocket_and_position_changes_do_not_claim_arrival) ... ok
+test_public_is_independent_and_plan_keeps_no_private_input (test_selected_move_plan.SelectedMovePlanTests.test_public_is_independent_and_plan_keeps_no_private_input) ... ok
+test_roster_add_remove_and_variant_changes_invalidate (test_selected_move_plan.SelectedMovePlanTests.test_roster_add_remove_and_variant_changes_invalidate) ... ok
+test_same_slot_removal_and_reuse_do_not_restore_plan (test_selected_move_plan.SelectedMovePlanTests.test_same_slot_removal_and_reuse_do_not_restore_plan) ... ok
+test_selected_and_unselected_replacement_invalidate_all_plans (test_selected_move_plan.SelectedMovePlanTests.test_selected_and_unselected_replacement_invalidate_all_plans) ... ok
+test_strict_actor_scalars_and_target_shape (test_selected_move_plan.SelectedMovePlanTests.test_strict_actor_scalars_and_target_shape) ... ok
+test_u8_edges_and_large_generation_are_not_truncated (test_selected_move_plan.SelectedMovePlanTests.test_u8_edges_and_large_generation_are_not_truncated) ... ok
+test_unknown_variant_fails_even_on_unselected_pet (test_selected_move_plan.SelectedMovePlanTests.test_unknown_variant_fails_even_on_unselected_pet) ... ok
+test_variant_one_does_not_renumber_sparse_pet (test_selected_move_plan.SelectedMovePlanTests.test_variant_one_does_not_renumber_sparse_pet) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.006s
+
+OK

@@ -1,0 +1,52 @@
+"""Normal page member controls with synthetic authority; zero game/API access."""
+import argparse,json
+from offline_page import ROOT,run_page
+from test_fireball_offline import HISTORY,SETUP
+
+def verify(page,out,r):
+ r.update(synthetic_authority=True,limits=['No actual73/74/75/76 server movement or combat acceptance','Original custom groups, Windows and skill/item selection integration remain open'])
+ state=next(x['state']for x in json.loads((ROOT/HISTORY).read_text())['steps']if x['step']=='recovered')
+ setup=SETUP.replace('OFFLINE FIREBALL','OFFLINE MEMBER SELECTION').replace('1725','1987')
+ def check(js,label):
+  if not page.evaluate(js):
+   r['failure_context']=page.evaluate("()=>({selection:memberSelectionUI.snapshot(),context:worldPreview.memberContext(),progress:worldPreview.moveProgress(),calls:__calls.map(c=>({path:c.path,body:c.body})),status:document.getElementById('status').textContent})")
+   raise AssertionError(label)
+  r['checks'].append(label)
+ def seed():
+  page.evaluate(setup,state);page.wait_for_load_state('networkidle');page.evaluate('worldPreview.render()')
+ def select(code):
+  page.evaluate('document.activeElement?.blur()');page.keyboard.press(code)
+ def move():
+  return page.evaluate('''()=>{const v=worldPreview,s=memberSelectionUI.snapshot(),a=[v.sim.player,...v.sim.pets].find(a=>a.serverSlot===s.actors[0]?.slot);for(const[dx,dy]of [[-1,0],[0,-1],[1,0],[0,1]]){const g={x:a.cell.x+dx,y:a.cell.y+dy},p=v.planSelectedMove(g,s,{route:'astar',maxSteps:1,maxNativeSteps:1});if(p.status==='ok'&&p.path.length===2)return v.commandSelected(g,{route:'astar',maxSteps:1,maxNativeSteps:1})}throw Error('No one-step fixture route')}''')
+ def ack(plan):
+  page.evaluate('''async p=>{__calls.at(-1).resolve({sent:true});await Promise.resolve();await Promise.resolve();const v=worldPreview;for(const a of p.actors){const m=v.live.motion.get(a.slot);await __fireEvent({...m,type:'update',target:a.target,motion_revision:(m.motion_revision||0)+1,received_ms:performance.now(),deadline:v.live.serverNow(),budget:5})}for(let i=0;i<300&&v.moveProgress()!=='reached';i++)v.advance(25);v.render()}''',plan)
+ seed();check("memberSelectionUI.snapshot().mode==='all'&&memberSelectionUI.snapshot().actors.length===4&&__calls.length===0",'initial current entry exposes four members with zero intent')
+ select('2');check("memberSelectionUI.snapshot().mode==='single'&&memberSelectionUI.snapshot().actors[0].slot===1&&__calls.length===0",'upper-row2 selects only first active pet without request')
+ page.locator('#quickbar-source').focus();page.keyboard.press('1');check("memberSelectionUI.snapshot().actors[0].slot===1",'select input focus does not steal digit')
+ page.locator('#quickbar-source').blur();page.keyboard.press('Control+1');check("memberSelectionUI.snapshot().actors[0].slot===1",'Ctrl group shortcut is not claimed')
+ before=page.evaluate('worldPreview.live.motion.get(0)');plan=move();check("__calls.length===1&&__calls[0].path==='/api/move-actor'&&__calls[0].body.actor.slot===1&&worldPreview.live.pending.size===1&&worldPreview.live.pending.has(1)",'pet normal command captures one versioned selected member intent')
+ assert page.evaluate('worldPreview.live.motion.get(0)')==before;r['checks'].append('pet intent does not optimistically move owner')
+ ack(plan);check("worldPreview.moveProgress()==='reached'&&worldPreview.live.pending.size===0",'only selected synthetic76 completes local pet segment')
+ assert page.evaluate('worldPreview.live.motion.get(0)')==before;r['checks'].append('owner authoritative motion unchanged after pet confirmation')
+ page.locator('#member-selection').screenshot(path=str(out/'pet-selected-moved.png'))
+ seed();select('1');plan=move();check("__calls.length===1&&__calls[0].path==='/api/move-actor'&&__calls[0].body.actor.slot===0",'digit1 normal movement submits only owner')
+ ack(plan);check("worldPreview.moveProgress()==='reached'",'owner synthetic75 independently reaches locally')
+ seed();select('Backquote');plan=move();check("__calls.length===1&&__calls[0].path==='/api/move'&&__calls[0].body.actors.length===4",'backquote all preserves original full72 interface')
+ ack(plan)
+ seed();select('4');page.locator('#battle-attack').click();check("__calls.length===1&&__calls[0].path==='/api/attack'&&__calls[0].body.actor===2&&__calls[0].body.generation===worldPreview.live.ownerPets['0:2'].generation",'normal attack button sends only selected third pet')
+ page.evaluate('async()=>{__calls[0].resolve({sent:true});await Promise.resolve();await Promise.resolve()}');page.wait_for_function('!gameplay.busy')
+ # The exact current roster source changes; no server event or real removal is claimed.
+ page.evaluate("()=>{delete worldPreview.live.ownerPets['0:2'];memberSelectionUI.sync()}")
+ check("memberSelectionUI.snapshot().mode==='none'",'incomplete current roster invalidates selection instead of selecting replacement')
+ check("worldPreview.commandSelected({x:1,y:1}).status==='invalid-selection'&&__calls.length===1",'none cannot fall back to whole party movement')
+ seed();select('3');page.set_viewport_size({'width':430,'height':932});page.locator('#member-selection').screenshot(path=str(out/'member-mobile.png'))
+ check("memberSelectionUI.snapshot().actors[0].slot===2&&document.querySelector('#member-selection button[aria-pressed=true]').textContent.includes('宠物2')",'mobile normal panel retains chosen identity')
+ # Real pointer route through the normal canvas, with a deliberately empty fixture scene.
+ seed();select('1');page.set_viewport_size({'width':1440,'height':1100})
+ point=page.evaluate('''()=>{const v=worldPreview;v.liveWorld.entities={};gameplay.world.entities={};gameplay.selected=null;const c=v.sim.player.cell,g={x:c.x-1,y:c.y};if(v.planSelectedMove(g,memberSelectionUI.snapshot(),{route:'native'}).status!=='ok')throw Error('Pointer route unavailable');const p=v.screen(g),box=document.getElementById('world').getBoundingClientRect();return {x:box.x+p.x*box.width/1280,y:box.y+p.y*box.height/820}}''')
+ page.mouse.click(point['x'],point['y']);check("__calls.length===1&&__calls[0].path==='/api/move-actor'&&__calls[0].body.actor.slot===0",'actual normal canvas click respects owner-only selection')
+ page.locator('#member-selection').screenshot(path=str(out/'owner-selected.png'))
+
+if __name__=='__main__':
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);a=p.parse_args()
+ raise SystemExit(run_page(a.output,'t987-member-browser-',(__file__,HISTORY,'tests/browser/test_fireball_offline.py','web/member-selection-ui.js','web/navigation.js','web/live-connection.js','web/world-player.js','web/gameplay-ui.js'),verify))

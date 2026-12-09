@@ -84,6 +84,7 @@ from storage_purchase_session import StoragePurchaseSession
 from storage_gold_session import StorageGoldSession
 from storage_pet_session import StoragePetSession
 from owner_motion_commands import OwnerMotionCommands
+from selected_move_plan import build_selected_move_plan
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
@@ -980,8 +981,21 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
   return build_owner_move_plan(records,self.latest,actors)
  def owner_plan_current(self,plan):
   return self._owner_pet_current() and plan.matches(self.owner_pets.snapshot()['records'],self.latest)
- async def send_move(self,targets=None,source='standalone',epoch=None,actors=None):
-  ticket=self.reserve_owner_motion('move')
+ def selected_move_current(self,plan):
+  if not self.owner_plan_current(plan):return False
+  owner=self.world.get('player',{})
+  if type(owner.get('hp'))is not int or owner['hp']<=0 or owner.get('status')==1:return False
+  row=plan.public()['actors'][0];slot=row['slot'];motion=self.latest.get(slot,{})
+  if slot:
+   pet=self.world.get('pets',{}).get(f'0:{slot-1}',{})
+   if pet.get('generation')!=row['generation'] or pet.get('variant')!=0 or type(pet.get('hp'))is not int or pet['hp']<=0 or pet.get('status')==1:return False
+  # Reported C can lag actual C. A return to reported C during motion may be
+  # ignored without75/76; neither wait for a guaranteed reply nor invent arrival.
+  return not (row['target']==motion.get('cell') and motion.get('cell')!=motion.get('target'))
+ async def send_move(self,targets=None,source='standalone',epoch=None,actors=None,selected_actor=None):
+  single=selected_actor is not None
+  if single and (targets is not None or actors is not None):raise ValueError('请选择一种明确移动意图')
+  ticket=self.reserve_owner_motion('pet_move' if single and isinstance(selected_actor,dict) and selected_actor.get('slot')!=0 else 'move')
   async with self.request_lock:
    if ticket!=self.owner_motion_commands.sequence:raise ValueError('移动意图已更新，请重新选择')
    if epoch is not None and epoch!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
@@ -993,29 +1007,40 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
    if self.dialog_session.pending or self.dialog_session.uncertain:raise ValueError('请等待NPC对话结果同步')
    plan=None
    if self.owner_pets is not None:
-    if actors is None and not self.owner_roster_legacy_safe:raise ValueError('出战宠物已变化，请刷新页面后重新选择目标')
-    plan=self.owner_move_plan(targets,actors)
+    if single:
+     if not self._owner_pet_current():raise ValueError('宠物状态尚未同步')
+     plan=build_selected_move_plan(self.owner_pets.snapshot()['records'],self.latest,selected_actor)
+     if not self.selected_move_current(plan):raise ValueError('所选成员不可移动或目标存在歧义，请重新选择')
+    else:
+     if actors is None and not self.owner_roster_legacy_safe:raise ValueError('出战宠物已变化，请刷新页面后重新选择目标')
+     plan=self.owner_move_plan(targets,actors)
     rows=plan.public()['actors'];slots=[row['slot'] for row in rows];targets=[row['target'] for row in rows];payload=plan.payload
    else:
     # Offline legacy fixtures do not have a real entry lifecycle. Production
     # always initializes it at 66; explicit versioned intents cannot bypass it.
-    if actors is not None:raise ValueError('宠物状态尚未同步')
+    if actors is not None or single:raise ValueError('宠物状态尚未同步')
     slots=sorted(self.latest)
     if not isinstance(targets,list) or len(targets)!=len(slots) or any(not isinstance(p,list)or len(p)!=2 for p in targets):raise ValueError('实体数量与当前入图状态不符')
     payload=movement(targets)
-   if any(x>=self.width or y>=self.height or self.flags[x*self.height+y]&1 for x,y in targets):raise ValueError('目标不可通行')
-   if not self.owner_motion_commands.prepare(ticket,targets[slots.index(0)]):raise ValueError('主人移动意图已变化')
+   channel=1 if single and slots[0]>0 else 0
+   if any(x>=self.width or y>=self.height or self.flags[x*self.height+y]&(1<<channel) for x,y in targets):raise ValueError('目标不可通行')
+   has_owner=0 in slots
+   if has_owner and not self.owner_motion_commands.prepare(ticket,targets[slots.index(0)]):raise ValueError('主人移动意图已变化')
    self.publish_owner_motion()
-   e=self.emit('request',targets=targets,source=source)
-   if not self.motion_proof:
+   e=self.emit('request',targets=targets,source=source,slots=slots)
+   if has_owner and not self.motion_proof:
     target=tuple(targets[slots.index(0)])
     self.motion_refresh={'target':target,'sent_ms':e['bridge_ms']} if target not in self.motion_seen_targets else None
    changed=[(slot,target) for slot,target in zip(slots,targets) if target!=self.latest[slot]['target']]
    self.pending={'id':e['id'],'targets':[t for _,t in changed],'slots':[s for s,_ in changed],'received':[],'sent_ms':e['bridge_ms']} if changed else None
    sent_epoch,sent_client,sent_world=self.epoch,self.client,self.world
    collision_token=self.collision_move_token()
-   await self.send_motion_action(payload,lambda:self.collision_move_current(collision_token) and (plan is None or self.owner_plan_current(plan)),motion_ticket=ticket)
-   self.world['combat']['target']=None;self.emit('attack_stopped')
+   await self.send_motion_action(payload,lambda:self.collision_move_current(collision_token) and (self.selected_move_current(plan) if single else plan is None or self.owner_plan_current(plan)),motion_ticket=ticket)
+   if single:
+    # Original73/74 clear only that member's attack reservation.
+    self.emit('attack_stopped',actor=3 if slots[0]==0 else slots[0]-1)
+   else:
+    self.world['combat']['target']=None;self.emit('attack_stopped')
    async def expire():
     await asyncio.sleep(5)
     if self.epoch==sent_epoch and self.client is sent_client and self.world is sent_world and self.pending and self.pending['id']==e['id']:
@@ -1289,9 +1314,12 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
     self.set_phase('reconnecting',reason='Requested authoritative position resync')
     self.client.zone.writer.transport.abort()
     return {'resyncing':True,'epoch':self.epoch}
-  if path in ('/api/move','/api/teleporter','/api/attack','/api/stop','/api/pickup','/api/core/pickup','/api/inventory/move','/api/inventory/use-hp','/api/npc/open','/api/npc/select','/api/npc/close') and obj.get('epoch')!=self.epoch:
+  if path in ('/api/move','/api/move-actor','/api/teleporter','/api/attack','/api/stop','/api/pickup','/api/core/pickup','/api/inventory/move','/api/inventory/use-hp','/api/npc/open','/api/npc/select','/api/npc/close') and obj.get('epoch')!=self.epoch:
    raise ValueError('地图或会话已变化，请重新同步后操作')
   if path in ('/api/npc/open','/api/npc/select','/api/npc/close'):return await self.npc_action(path,obj)
+  if path=='/api/move-actor':
+   if set(obj)!={'epoch','actor'} or type(obj['epoch'])is not int or type(obj['actor'])is not dict:raise ValueError('无效单成员移动意图')
+   return await self.send_move(epoch=obj['epoch'],selected_actor=obj['actor'])
   if path=='/api/move':
    if ('actors'in obj)==('targets'in obj):raise ValueError('请选择一种明确移动意图')
    if 'actors'in obj and type(obj['actors'])is not list:raise ValueError('无效移动成员')

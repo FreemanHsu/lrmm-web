@@ -1,0 +1,21 @@
+test_current_generation_required_for_owner_and_pet (test_selected_move_session.SelectedMoveSessionTests.test_current_generation_required_for_owner_and_pet) ... ok
+test_dead_owner_or_selected_pet_is_refused (test_selected_move_session.SelectedMoveSessionTests.test_dead_owner_or_selected_pet_is_refused) ... ok
+test_epoch_changed_at_write_is_never_sent (test_selected_move_session.SelectedMoveSessionTests.test_epoch_changed_at_write_is_never_sent) ... ok
+test_exact_route_rejects_extra_fields_bad_epoch_or_missing_actor (test_selected_move_session.SelectedMoveSessionTests.test_exact_route_rejects_extra_fields_bad_epoch_or_missing_actor) ... ok
+test_legacy72_still_rejects_partial_actor_list (test_selected_move_session.SelectedMoveSessionTests.test_legacy72_still_rejects_partial_actor_list) ... ok
+test_new_intent_supersedes_selected_move_before_write (test_selected_move_session.SelectedMoveSessionTests.test_new_intent_supersedes_selected_move_before_write) ... ok
+test_owner73_does_not_send_or_wait_for_pet_movements (test_selected_move_session.SelectedMoveSessionTests.test_owner73_does_not_send_or_wait_for_pet_movements) ... ok
+test_owner_death_at_actual_write_refuses_selected_movement (test_selected_move_session.SelectedMoveSessionTests.test_owner_death_at_actual_write_refuses_selected_movement) ... ok
+test_pending_previous_move_blocks_another_member (test_selected_move_session.SelectedMoveSessionTests.test_pending_previous_move_blocks_another_member) ... ok
+test_pet_removed_while_waiting_for_write_is_never_sent (test_selected_move_session.SelectedMoveSessionTests.test_pet_removed_while_waiting_for_write_is_never_sent) ... ok
+test_return_to_reported_current_while_moving_is_refused (test_selected_move_session.SelectedMoveSessionTests.test_return_to_reported_current_while_moving_is_refused) ... ok
+test_selected_pet_uses_pet_collision_channel (test_selected_move_session.SelectedMoveSessionTests.test_selected_pet_uses_pet_collision_channel) ... ok
+test_sparse_pet74_uses_real_slot_and_only76_can_clear_pending (test_selected_move_session.SelectedMoveSessionTests.test_sparse_pet74_uses_real_slot_and_only76_can_clear_pending) ... ok
+test_target_becomes_ambiguous_while_queued_is_refused (test_selected_move_session.SelectedMoveSessionTests.test_target_becomes_ambiguous_while_queued_is_refused) ... ok
+test_unchanged_target_never_waits_for_nonexistent_start_ack (test_selected_move_session.SelectedMoveSessionTests.test_unchanged_target_never_waits_for_nonexistent_start_ack) ... ok
+test_write_then_context_change_enters_recovery (test_selected_move_session.SelectedMoveSessionTests.test_write_then_context_change_enters_recovery) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.128s
+
+OK

@@ -102,7 +102,7 @@ class GameplayUI {
   if(e.type==='pickup_requested')w.pickup_pending[e.drop_id]=true;
   if(e.type==='pickup_unconfirmed'){delete w.pickup_pending[e.drop_id];this.note(e.message)}
   if(e.type==='attack_requested'){w.combat.target=e.target;this.fighting.add(e.actor)}
-  if(e.type==='attack_stopped'){w.combat.target=null;this.fighting.clear()}
+  if(e.type==='attack_stopped'){if(Number.isInteger(e.actor)&&e.actor>=0&&e.actor<=3)this.fighting.delete(e.actor);else{w.combat.target=null;this.fighting.clear()}}
   if(e.type==='entity_removed'&&e.key===this.selected){this.generation++;this.selected=null;w.combat.target=null;this.fighting.clear()}
   if(e.type==='entity'&&e.entity.key===w.combat.target&&e.entity.status===1){w.combat.target=null;this.fighting.clear();this.note(`${this.name(e.entity.resource)}已死亡，攻击结束。`)}
   if(e.type==='entity_state'){
@@ -119,14 +119,18 @@ class GameplayUI {
  async attack(){
   const world=this.world,target=this.selected,e=world?.entities[target];if(!e||e.kind!==4||e.status===1||e.hp===0)throw Error('请选择存活的怪物');
   const generation=++this.generation,epoch=this.v.live.epoch,stream=this.v.live.generation,resource=e.resource,entry=e.entry_generation,ownerId=world.player.entity_id;
-  const owner=document.getElementById('owner-attack').checked,includePets=document.getElementById('pets-attack').checked;
-  const pets=includePets?Object.values(world.pets).filter(p=>p.storage===0&&p.hp>0&&p.status!==1).sort((a,b)=>a.slot-b.slot).map(p=>({slot:p.slot,generation:p.generation,resource:p.resource})):[];
+  const selection=window.memberSelectionUI?.snapshot();
+  if(selection&&(selection.mode==='none'||selection.epoch!==epoch)){this.note('请先选择要普通攻击的角色或出战宠物；未发送请求。');return}
+  const selectedPets=selection?selection.actors.filter(a=>a.slot>0):null;
+  const owner=selection?selection.actors.some(a=>a.slot===0):document.getElementById('owner-attack').checked,includePets=selection?selectedPets.length>0:document.getElementById('pets-attack').checked;
+  const pets=includePets?Object.values(world.pets).filter(p=>p.storage===0&&(!selection||p.variant===0)&&p.hp>0&&p.status!==1&&(!selection||selectedPets.some(a=>a.slot===p.slot+1&&a.generation===p.generation))).sort((a,b)=>a.slot-b.slot).map(p=>({slot:p.slot,generation:p.generation,resource:p.resource})):[];
   if(!owner&&!pets.length){this.note(includePets?'没有存活的出战宠物；未发送攻击请求。':'请选择主人或出战宠物；未发送攻击请求。');return}
   const check=()=>{
    const current=world.entities[target];
    if(this.world!==world||this.generation!==generation||this.v.live.epoch!==epoch||this.v.live.generation!==stream||!this.v.live.ready||this.selected!==target||!current||current.kind!==4||current.resource!==resource||current.entry_generation!==entry||current.status===1||current.hp===0)throw Error('会话或目标已变化，后续攻击已取消');
    if(world.player.entity_id!==ownerId||world.player.hp<=0||world.player.status===1)throw Error('主人状态已变化，后续攻击已取消');
-   if(document.getElementById('owner-attack').checked!==owner||document.getElementById('pets-attack').checked!==includePets)throw Error('参战选择已变化，后续攻击已取消');
+   if(selection){const now=window.memberSelectionUI?.snapshot();if(!now||now.revision!==selection.revision||now.epoch!==selection.epoch||now.entry_generation!==selection.entry_generation)throw Error('参战选择已变化，后续攻击已取消')}
+   else if(document.getElementById('owner-attack').checked!==owner||document.getElementById('pets-attack').checked!==includePets)throw Error('参战选择已变化，后续攻击已取消');
    for(const p of pets){const current=world.pets[`0:${p.slot}`];if(!Number.isSafeInteger(p.generation)||p.generation<=0||!current||current.storage!==0||current.slot!==p.slot||current.generation!==p.generation||current.resource!==p.resource||!(current.hp>0)||current.status===1)throw Error('出战宠物已变化，后续攻击已取消')}
   };
   const members=[...(owner?[{actor:3}]:[]),...pets.map(p=>({actor:p.slot,generation:p.generation}))];
