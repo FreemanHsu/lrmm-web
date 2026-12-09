@@ -1,0 +1,24 @@
+{
+  "holder": "root",
+  "character": "arlen1707",
+  "slot": 0,
+  "purpose": "Observe already-active28 natural45end at most600s; no casts,resync,moves,attacks,items,economy; normal login and logout only",
+  "gateway_pid": 32803,
+  "ssh_pid": 32802,
+  "runtime_record": "var/t967-loaded-runtime.json",
+  "before": {
+    "phase": "offline",
+    "epoch": 599,
+    "world_empty": true,
+    "pending_empty": true,
+    "zone_connections": 0
+  },
+  "asset_preimage": "fresh_entry var/t968/actual01/report.json",
+  "output": "var/t968/actual01",
+  "end_condition": "normal logout then root receipt/raw/full asset review; ambiguous result stops without recast",
+  "status": "released",
+  "started_at_utc": "2026-12-09T09:30:15.506649+00:00",
+  "ended_offline_epoch": 601,
+  "released_at_utc": "2026-12-09T09:40:12.759612+00:00",
+  "review": "423 same-entry full protected asset checks; raw45end current600 owner22 28:13; normaloffline601; no business intents"
+}

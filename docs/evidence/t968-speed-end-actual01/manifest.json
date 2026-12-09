@@ -1,0 +1,38 @@
+{
+  "asset-reviews.json.gz": {
+    "size": 9225,
+    "sha256": "8d7fe4663cef1bfeb4436638617b38f69844fe4ddaea64f32654a079253f0895"
+  },
+  "final-observation.png": {
+    "size": 1475463,
+    "sha256": "8a83283f775060bf1122f751021db54721e5e492f6ad482d4c8d7b6228e69f63"
+  },
+  "fresh-entry.png": {
+    "size": 1473857,
+    "sha256": "d03ddf03d9c8ccf7538dfa1d605dd9dfa3297006a3316026169dbe486fa7a38b"
+  },
+  "lease.json": {
+    "size": 952,
+    "sha256": "cb0db0caeca1878b0753ef3fb7b8668d32bfb1667c28a932bddff566bd326d5d"
+  },
+  "observations.ndjson.gz": {
+    "size": 6253277,
+    "sha256": "2459434e06e3be079322c57400e1ba3389459a0ec875400486cc70668bd17114"
+  },
+  "packets.ndjson": {
+    "size": 100357,
+    "sha256": "701a92e9032d64457530c4a85c1dfa673c76dde9144078fb77901b772597cea6"
+  },
+  "report.json.gz": {
+    "size": 69135,
+    "sha256": "eb393005f9f789ce59ee4d45275d1b52efaceef8f52003c3772a912f20647ca9"
+  },
+  "root-review-script.py": {
+    "size": 5087,
+    "sha256": "1f8cb0c3ea33e250e03a3374551933c69b10eec46253bfa43f7722ff39986092"
+  },
+  "root-review.json": {
+    "size": 642,
+    "sha256": "3c2f1dcbce9fdff50a3f70d9069322032da9397c5af961848a30aa1514a217ef"
+  }
+}

@@ -1,6 +1,6 @@
 ## T961 当前速攻术28本人接口
 
-独立owner_speed_profiles与owner_speed_verified绑定t961-speed-configuration三等级当前配置，旧T697 provider不扩许可。显式self_effect_candidates仅1/2/3/7/28，复用self_effect、/api/skill/self-effect和原私有本人身份/共享锁/冷却。28仅1..3级，MP50/60/70、效果13、名义持续240000/360000/480000、CD15000/20000/25000；fresh完整效果12和13同时为空才准发。任意skill占任一槽均拒绝；等级/MP/当前身份仍重新核对。MP+匹配99(1)+45开始三证确认；45结束先到不禁止迟到MP确认历史收据，但不能重开状态。新66不补旧ACK，刷新不补发。T964actual01已完成唯一3级三证与刷新，独立597/598新66恢复28:13，旧收据仍历史；不得重放首次流程。T967固定28lv3原表现只当前三证confirmed1且当前完整28:13 active，独立双ef556、双237、30tick完成31tick清理；root正常本人body后层、动作方向0 overlay、显式25ms，不改服务器方向或状态。45结束不直接删有限粒子，启动前已结束的迟到收据消费不补播；66/历史不播。攻击间隔/自然结束/Windows另验。
+独立owner_speed_profiles与owner_speed_verified绑定t961-speed-configuration三等级当前配置，旧T697 provider不扩许可。显式self_effect_candidates仅1/2/3/7/28，复用self_effect、/api/skill/self-effect和原私有本人身份/共享锁/冷却。28仅1..3级，MP50/60/70、效果13、名义持续240000/360000/480000、CD15000/20000/25000；fresh完整效果12和13同时为空才准发。任意skill占任一槽均拒绝；等级/MP/当前身份仍重新核对。MP+匹配99(1)+45开始三证确认；45结束先到不禁止迟到MP确认历史收据，但不能重开状态。新66不补旧ACK，刷新不补发。T964actual01已完成唯一3级三证与刷新，独立597/598新66恢复28:13，旧收据仍历史；不得重放首次流程。T967固定28lv3原表现只当前三证confirmed1且当前完整28:13 active，独立双ef556、双237、30tick完成31tick清理；root正常本人body后层、动作方向0 overlay、显式25ms，不改服务器方向或状态。45结束不直接删有限粒子，启动前已结束的迟到收据消费不补播；66/历史不播。T968当前600真实45结束、完整状态13缺席及423份保护资产已验，正常601退出；不据未知fresh剩余时间验证精确480000ms。攻击间隔/Windows仍欠。
 
 <a id="current-contract-index"></a>
 
