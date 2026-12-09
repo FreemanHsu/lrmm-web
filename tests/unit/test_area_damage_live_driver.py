@@ -29,6 +29,11 @@ class Damage13DriverTests(unittest.TestCase):
   for raw in ((mp(100),area(rows)),(area(rows),mp(100)),(mp(205),mp(105),area(rows))):driver.verify_damage13_receipt(r,self.proof(*raw))
   for raw in ((area(rows),),(mp(100),),(mp(100),area(list(reversed(rows)))),(mp(100),area(rows),alarm(0))):
    with self.assertRaises(AssertionError):driver.verify_damage13_receipt(r,self.proof(*raw))
+ def test_full_owner_bc33_cost_is_evidence_but_truncated31_is_not(self):
+  b=bytearray(33);b[:2]=b'\xbc\x03';struct.pack_into('<H',b,24,100)
+  r=self.receipt('confirmed',[])
+  driver.verify_damage13_receipt(r,self.proof(bytes(b),area([])))
+  with self.assertRaises(AssertionError):driver.verify_damage13_receipt(r,self.proof(bytes(b[:31]),area([])))
  def test_old_epoch_foreign_source_and_skill_do_not_ack(self):
   r=self.receipt('confirmed',[]);raw=packets(mp(100),area([],owner=23));raw.append(dict(epoch=6,data=area([]).hex()))
   p=driver.damage13_proofs(raw,7,22,self.target,200)

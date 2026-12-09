@@ -353,7 +353,7 @@ def damage13_proofs(rows,epoch,source,target,before_mp):
                 a=skill_alarm(b)
                 if (a['caster_kind'],a['target_kind'],a['target_id'],a['skill'])==(3,4,int(target['key'][2:]),13):result['alarms'].append(dict(index=i,parsed=a))
             if len(b)==5 and b[:3]==b'\xbd\x03\x0b':value=int.from_bytes(b[3:5],'little')
-            elif len(b)==31 and b[:2]==b'\xbc\x03':value=int.from_bytes(b[24:26],'little')
+            elif len(b)==33 and b[:2]==b'\xbc\x03':value=int.from_bytes(b[24:26],'little')
             if value is not None:
                 if last-value==100:result['adjacent_mp_debits'].append(dict(index=i,before=last,after=value))
                 last=value
