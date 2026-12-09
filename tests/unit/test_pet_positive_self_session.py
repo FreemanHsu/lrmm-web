@@ -33,7 +33,7 @@ class SelfSessionTests(unittest.IsolatedAsyncioTestCase):
         view=self.b.pet_positive_capability_view()
         self.assertEqual(view['casters'],[]);self.assertEqual(len(view['self_casters']),3)
         self.b.config_allowed=False
-        self.assertEqual(self.b.pet_positive_capability_view(),dict(casters=[],self_casters=[]))
+        self.assertEqual(self.b.pet_positive_capability_view(),dict(casters=[],self_casters=[],other_pet_casters=[]))
         with self.assertRaises(ValueError):await self.submit()
         self.assertEqual(self.b.client.attempts,[])
 

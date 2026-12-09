@@ -1,4 +1,4 @@
-"""Fixed own-pet18/3 -> owner or caster-self primitives; no state writes.
+"""Fixed own-pet18/3 -> owner, caster-self or another own pet; no state writes.
 
 The host owns current permission/configuration, the authenticated identity,
 entry/caster generations, exclusive attribution, shared pet cooldown and
@@ -43,6 +43,13 @@ def caster_variant(caster):
     return None if profile(caster) is None else 0
 
 
+def other_profile(caster):
+    """Fixed18 for another active own pet; never a permission grant."""
+    candidate = profile(caster)
+    return (dict(candidate, profile_id='own-pet18-level3-other-pet-v1', target='other_pet')
+            if candidate is not None else None)
+
+
 def pet_positive_request(slot, owner_id, identity):
     """Encode fixed18/kind3, with the current private five-byte identity.
 
@@ -63,6 +70,14 @@ def pet_positive_self_request(slot, owner_id, identity):
     """Fixed18 target-kind equals caster slot; the private tail stays private."""
     packet = pet_positive_request(slot, owner_id, identity)
     return packet[:3] + bytes((slot,)) + packet[4:]
+
+
+def pet_positive_other_request(caster_slot, target_slot, owner_id, identity):
+    """Fixed18 between distinct active slots, using the private identity tail."""
+    packet = pet_positive_request(caster_slot, owner_id, identity)
+    if not _integer(target_slot, 0, 2) or target_slot == caster_slot:
+        raise ValueError('Invalid pet-positive other target slot')
+    return packet[:3] + bytes((target_slot,)) + packet[4:]
 
 
 class PetPositiveCast:
@@ -267,3 +282,20 @@ class PetPositiveSelfCast(PetPositiveCast):
             elif self._raw_result == 14:
                 self._state = 'resisted'
         return None if self._state == 'pending' else self._state
+
+
+class PetPositiveOtherCast(PetPositiveSelfCast):
+    """Another own pet: two observed facts, no claim about current effects."""
+    _kind = 'pet_positive_other'
+
+    @staticmethod
+    def _target_bounds(caster):
+        return {'kind': (0, 2), 'id': (0, 1023),
+                'entry_generation': (1, _SAFE_INTEGER),
+                'generation': (1, _SAFE_INTEGER),
+                'resource': (0, 65535), 'level': (1, 65535)}
+
+    def __init__(self, request_id, caster, target, before_mp, max_mp, barrier):
+        super().__init__(request_id, caster, target, before_mp, max_mp, barrier)
+        if target['kind'] == caster['slot']:
+            raise ValueError('Pet-positive other target must be another active slot')

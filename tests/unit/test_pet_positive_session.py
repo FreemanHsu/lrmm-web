@@ -224,7 +224,7 @@ class PetPositiveSessionTests(unittest.IsolatedAsyncioTestCase):
         for value in (None, {}, profile(self.obj['caster']) | {'mp_cost': 15},
                       profile(self.obj['caster']) | {'effect': True}):
             with patch.object(self.b, '_pet_positive_profile', return_value=value):
-                self.assertEqual(self.b.pet_positive_capability_view(), {'casters': [], 'self_casters': []})
+                self.assertEqual(self.b.pet_positive_capability_view(), {'casters': [], 'self_casters': [], 'other_pet_casters': []})
                 with self.assertRaises(ValueError): await self.submit()
         self.assertEqual(self.b.client.attempts, [])
 
