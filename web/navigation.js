@@ -118,6 +118,40 @@ function planActorMove(nav,actor,goal,{route='native',maxSteps=Infinity,maxNativ
  }
  return fail('blocked');
 }
+// T1027 partial-group formation is anchored to the click, not an owner trail.
+// Every member must retain its exact formation target within its own limits.
+function planSubsetMove(nav,actors,goal,options={}){
+ const fail=status=>({status,path:[],paths:[],actors:[],targets:[],requested:{...goal}});
+ const cell=p=>p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&p.x<=255&&p.y<=255;
+ if(!Array.isArray(actors)||actors.length<2||actors.length>4)return fail('invalid-party');
+ for(let i=0;i<actors.length;i++){
+  const a=actors[i];
+  if(!a||!Number.isInteger(a.serverSlot)||a.serverSlot<0||a.serverSlot>3||i&&a.serverSlot<=actors[i-1].serverSlot||!Number.isSafeInteger(a.generation)||a.generation<0||a.serverSlot&&(a.generation===0||a.variant!==0))return fail('invalid-party');
+  if(!cell(a.cell)||a.segment&&(!Array.isArray(a.route)||!cell(a.route[0])))return fail('invalid-party');
+ }
+ if(!cell(goal))return fail('blocked');
+ if(!options||typeof options!=='object'||Array.isArray(options))return fail('invalid-options');
+ const {route='native',maxSteps=Infinity,maxNativeSteps=Infinity}=options;
+ const limit=n=>n===Infinity||Number.isSafeInteger(n)&&n>=0;
+ if(!['native','astar'].includes(route)||!limit(maxSteps)||!limit(maxNativeSteps))return fail('invalid-options');
+ const plans=[];
+ for(let i=0;i<actors.length;i++){
+  const a=actors[i],activeSlot=a.serverSlot-1;
+  const target=i?point(goal.x+activeSlot-1,goal.y+(activeSlot&1)):{...goal};
+  if(!cell(target))return fail('blocked');
+  const plan=planActorMove(nav,a,target,{route,maxSteps,maxNativeSteps});
+  if(plan.status!=='ok')return fail(plan.status);
+  // Shortening even one route would break the requested formation. Do not
+  // clamp, omit a participant or enlarge its budget to make the group fit.
+  if(plan.shortened||!same(plan.target,target))return fail('formation-blocked');
+  plans.push(plan);
+ }
+ const first=plans[0];
+ return {status:'ok',subset:true,path:first.path,paths:plans.map(p=>p.path),
+  actors:plans.map(p=>p.actors[0]),targets:plans.map(p=>p.targets[0]),
+  requested:{...goal},target:{...first.target},shortened:false,
+  remaining:first.remaining,routeStatus:first.routeStatus};
+}
 // Compare with the ORIGINAL intent, never the target overwritten by a stop packet.
 function partyMoveProgress(plan,actors){
  if(plan.status!=='ok'||!plan.actors.length)return 'invalidated';
@@ -250,6 +284,6 @@ class Simulation {
   while(this.accumulator>=25){this.accumulator-=25;this.time+=25;this.flushUpdates();this.move(this.player);for(const pet of this.pets)this.move(pet)}
  }
 }
-const api={gridToWorld,worldToGrid,Navigation,Simulation,distance,same,objectOpacity,catchupBudget,planPartyMove,planActorMove,partyMoveProgress};
+const api={gridToWorld,worldToGrid,Navigation,Simulation,distance,same,objectOpacity,catchupBudget,planPartyMove,planActorMove,planSubsetMove,partyMoveProgress};
 if(typeof module!=='undefined')module.exports=api;else root.WorldNavigation=api;
 })(typeof window!=='undefined'?window:globalThis);
