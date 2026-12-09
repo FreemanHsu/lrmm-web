@@ -1,0 +1,42 @@
+{
+  "status": "finite_pet20_random_failure_recall_recovery_selected_save_accepted",
+  "source_counts": [
+    254,
+    254
+  ],
+  "raw_counts": [
+    141,
+    91
+  ],
+  "actual_casts": 1,
+  "raw_result": 0,
+  "pet_mp": [
+    50,
+    50
+  ],
+  "cooldown_ms": 5000,
+  "pocket_move": [
+    6,
+    1
+  ],
+  "full_non_target_assets_and_six_records_match": true,
+  "cancel_zero_POST": true,
+  "recovery_epoch": 504,
+  "relogin_epoch": 506,
+  "offline_epoch": 507,
+  "character": "1707120702",
+  "map": "003",
+  "cell": [
+    35,
+    189
+  ],
+  "gold": 771112,
+  "original_failure_preserved": true,
+  "limits": [
+    "One actual random failure only; success/resistance/actual debit/unknown interruption remain unverified.",
+    "Selected SQL is not full database or permanent serial proof.",
+    "76 stationary fix is synthetic dispatcher-tested; no actual pet76 in this cast.",
+    "Normal movement can leave segment coordinates; conservative cast gate requires current entry or explicit sync.",
+    "Original visuals/Windows and other pet skill families remain pending."
+  ]
+}

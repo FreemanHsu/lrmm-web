@@ -1,0 +1,62 @@
+{
+  "read_only": true,
+  "actual_game_server": false,
+  "query": "SELECT h.id_idx,h.hero_order,h.hero_type,h.gold,(SELECT COUNT(*) FROM gamedata.u_hero c WHERE c.id_idx=1 AND c.hero_order=2),(SELECT COUNT(*) FROM gamedata.u_hench_1 p WHERE p.id_idx=h.id_idx AND p.hero_order=h.hero_order),(SELECT COUNT(*) FROM gamedata.u_hench_1 p WHERE p.id_idx=h.id_idx AND p.hero_order=h.hero_order AND p.position=0),(SELECT COUNT(*) FROM gamedata.u_hench_1 p WHERE p.id_idx=h.id_idx AND p.hero_order=h.hero_order AND p.position=1 AND p.hench_order=1),COALESCE((SELECT p.`monster_type` FROM gamedata.u_hench_1 p WHERE p.id_idx=h.id_idx AND p.hero_order=h.hero_order AND p.position=1 AND p.hench_order=1 LIMIT 1),-1),COALESCE((SELECT p.`baselevel` FROM gamedata.u_hench_1 p WHERE p.id_idx=h.id_idx AND p.hero_order=h.hero_order AND p.position=1 AND p.hench_order=1 LIMIT 1),-1),COALESCE((SELECT p.`sex` FROM gamedata.u_hench_1 p WHERE p.id_idx=h.id_idx AND p.hero_order=h.hero_order AND p.position=1 AND p.hench_order=1 LIMIT 1),-1),COALESCE((SELECT p.`state` FROM gamedata.u_hench_1 p WHERE p.id_idx=h.id_idx AND p.hero_order=h.hero_order AND p.position=1 AND p.hench_order=1 LIMIT 1),-1),COALESCE((SELECT p.`hp` FROM gamedata.u_hench_1 p WHERE p.id_idx=h.id_idx AND p.hero_order=h.hero_order AND p.position=1 AND p.hench_order=1 LIMIT 1),-1),COALESCE((SELECT p.`mp` FROM gamedata.u_hench_1 p WHERE p.id_idx=h.id_idx AND p.hero_order=h.hero_order AND p.position=1 AND p.hench_order=1 LIMIT 1),-1),COALESCE((SELECT p.`item_slot_total` FROM gamedata.u_hench_1 p WHERE p.id_idx=h.id_idx AND p.hero_order=h.hero_order AND p.position=1 AND p.hench_order=1 LIMIT 1),-1),(SELECT COUNT(*) FROM gamedata.u_hench_1 p WHERE p.id_idx=h.id_idx AND p.hero_order=h.hero_order AND p.position=1 AND p.hench_order=6) FROM gamedata.u_hero h WHERE h.id_idx=1 AND h.hero_order=2 AND h.hero_type=0 AND BINARY h.name=BINARY '1707120702' LIMIT 2;",
+  "expected": [
+    1,
+    2,
+    0,
+    771112,
+    1,
+    6,
+    0,
+    1,
+    208,
+    16,
+    0,
+    0,
+    131,
+    50,
+    0,
+    0
+  ],
+  "source_commit": "0842fa83dbf52f9d1aa9707feb4b058af6847e76",
+  "source_sha256": {
+    "docs/evidence/t899-pet20-root/selected_save.py": "3513fe44748b56fdbf127ce26f7f74ac0f90f7548b4f0a44814e811e19ca8695",
+    "tools/owned_console_query.py": "be0fb23141d6b78f76f3403cb136ad56e626d2e420669f54f371ccadbfe773c4",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18",
+    "tools/check_enchant_result_save.py": "54016aea730fcc998eec44fe1a15ee5ff20863307915ebbbcb4c4d983a46431a"
+  },
+  "report_sha256": "f15e655f9fbd82c08f83dcba9341857a2e781459d6549242e8b8eaf7d98481b3",
+  "raw_sha256": "cc2eeba0229101c2597b9cfd1e1f412e33c7e05401b0443c17d8675db3652100",
+  "observed_at_utc": "2026-12-09T02:23:59.976806+00:00",
+  "complete": true,
+  "console_logged_out": true,
+  "limits": [
+    "Only selected pocket1 type/level/sex/state/HPMP/equipment-slot count, old pocket6 absence, owned total/active count and GP; not full database or permanent serial mapping.",
+    "Actual failed result0 only; no claim for success, resistance, debit persistence or crash durability."
+  ],
+  "rows": [
+    [
+      1,
+      2,
+      0,
+      771112,
+      1,
+      6,
+      0,
+      1,
+      208,
+      16,
+      0,
+      0,
+      131,
+      50,
+      0,
+      0
+    ]
+  ],
+  "source_hashes_stable": true,
+  "report_stable": true
+}
