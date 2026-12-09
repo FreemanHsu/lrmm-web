@@ -34,3 +34,7 @@ memberContext 将正常 refresh、EventSource.onerror、主人 HP0/status1、缺
 - 合成 DOM/碰撞/SSE/状态不冒充实际服务器、正常页浏览器或完整原版验收。没有新增整套驱动或扩大技能/编组。
 
 代码 SHA-256、基线和四份生产源逐字相同证据见 `var/t1012/report.json`。只交付相关测试、任务记录及独占证据，提交后停止。
+
+## Root审查修正
+
+原新增浏览器用例在正常 hydration 后直接调用 gameplay.attack；但 gameplay.sync 已清除 selected，会先触发“请选择存活的怪物”，尚未到成员 none 守卫。修正为通过正常 `#monster-list` 下拉重新选择当前合成存活目标 `4:23`，显式核对 kind4/HP正/status非死亡且成员仍 none，再调用真实 attack；不捕获或吞掉缺少目标异常。最终同时核对成员选择提示、none、零请求和移动拒绝。此修正仅测试与记录；Python AST及既有选成员攻击7组复核通过，完整正常页浏览器仍因隔离资源缺失未运行，原未运行结论不变。

@@ -55,8 +55,12 @@ def verify(page,out,r):
  check("worldPreview.commandSelected({x:1,y:1}).status==='invalid-selection'&&__calls.length===0",'refresh none cannot issue selected or full-party movement')
  page.evaluate("async()=>{await worldPreview.live.sync(structuredClone(__fireState),worldPreview.live.generation);worldPreview.setPaused(true);worldPreview.render()}")
  check("worldPreview.live.ready&&memberSelectionUI.snapshot().epoch===__memberBeforeRefresh.epoch&&memberSelectionUI.snapshot().entry_generation===__memberBeforeRefresh.entry_generation&&memberSelectionUI.snapshot().mode==='none'&&__calls.length===0",'same-entry normal hydration conservatively retains none')
+ # Hydration clears the combat target independently of member selection.
+ # Re-select through the ordinary dropdown so attack reaches the none guard.
+ page.locator('#monster-list').select_option('4:23')
+ check("gameplay.selected==='4:23'&&gameplay.world.entities[gameplay.selected].kind===4&&gameplay.world.entities[gameplay.selected].hp>0&&gameplay.world.entities[gameplay.selected].status!==1&&memberSelectionUI.snapshot().mode==='none'&&__calls.length===0",'normal dropdown selects current living fixture target while members remain none')
  page.evaluate('gameplay.attack()')
- check("worldPreview.commandSelected({x:1,y:1}).status==='invalid-selection'&&__calls.length===0",'recovered none cannot send ordinary attack or whole-party fallback')
+ check("memberSelectionUI.snapshot().mode==='none'&&document.getElementById('battle-status').textContent==='请先选择要普通攻击的角色或出战宠物；未发送请求。'&&worldPreview.commandSelected({x:1,y:1}).status==='invalid-selection'&&__calls.length===0",'recovered none with valid target cannot send ordinary attack or whole-party fallback')
  page.locator('#member-selection').screenshot(path=str(out/'same-entry-refresh-none.png'))
  select('2');check("memberSelectionUI.snapshot().mode==='single'&&memberSelectionUI.snapshot().actors[0].slot===1&&__calls.length===0",'explicit reselection restores current member with zero request')
 
