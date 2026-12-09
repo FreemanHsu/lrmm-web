@@ -1,0 +1,43 @@
+{
+  "task": "T993",
+  "baseline": "948a7d8c",
+  "exclusive_output": "/private/tmp/t993-exclusive",
+  "offline_only": true,
+  "live_verified": false,
+  "windows_verified": false,
+  "files_sha256": {
+    "report.md": "97f9b15576cfe04fb32723e9739c1c9bcdde35280cb0d2c94abc78433e90cca6",
+    "source.json": "db799a65d9f059417507e72106c9cd5a6e6832817c021f31b6770e2bc140853d",
+    "probe.py": "74a3d15df535ff300f7ebc66cfa7fef38996e3bc2a9bebb5fefcacba60f2d064",
+    "verification.json": "8cf288c9c6ba25f263e9617ea89ae74fb8970a0a44334d821bedf0fbd01131e9"
+  },
+  "original_source_sha256": {
+    "MixMaster.exe": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a",
+    "data/script/skillinfo.sct": "ef4dcddfafb61ae594a2fdd6a4bf1a3230fa0c146be990d35b2bd3f9773d0899",
+    "data/script/Sound.sct": "8dbaf3f7081f85b7051ff9511085499ecad21474d97207b295b640f2798b4872",
+    "data/script/monster.sct": "accda570e641c49c31c520dc2965e8d2e5bb0f60cb4b913b0aeee68085ea2820",
+    "data/script/spl140.sct": "c1c7a878156a2aec092ebf317cfaf1b9d5c12f7f83bd697ff8c97abb74633f64",
+    "data/script/spl141.sct": "d29a1af697222956cb38801bc025b0e9700cb5aaefd113b2779a07ab5c453a6c",
+    "data/script/spl142.sct": "d9c566ff35207b75c360f57e222b2f7ed96bd9404eeff259fe3c02bdecc74aff",
+    "data/script/spl143.sct": "9600ccbb6840abf3d00fd92ec2b8687cb887e6fd3e829c2654a6d22cd6d5e4ff",
+    "data/script/spl144.sct": "2c3860ee60bc92a4b803c31a7e1d15b125c670b8e8e3b69f29699ffad0c1fd7d",
+    "data/script/spl145.sct": "4fd928b0f7bb10bb09bb6d351eb9bf4d6a4e8f5d940d2cbf9f0ff61e48f72c47",
+    "data/script/spl146.sct": "debdb56af9ef48175b691fe3bfcb16b18a9fa7c8594f79e76f12b3109290c1d8",
+    "data/script/etcspl007.sct": "7a2d4f90b297984a337091d73b7a32e9af4f3e106ef67974766b053507ec1314",
+    "data/sprite/ef210.ina": "faec7d0fd043992a96bf3692c727036f8d7a95fdcc078ad08d78990e629112d5",
+    "data/sprite/ef210.an": "4906eb717284ba64da5a9bd9fffd3d6f0c9f214a043efdc31878ef8e65bbd218",
+    "data/sprite/ef220.ina": "1c0f3346b0254132dc4c7862bbd98d508b234cb654a8a2190623c89707b44148",
+    "data/sprite/ef220.an": "b4c6b715e8f8ad3a57127cb67fb551d18708424bd03a7a2433f01eadaa6b539d",
+    "data/sprite/ef230.ina": "1078a6e5178bc9f5d7f6df702efd2661c53e5e397c7e351bd8963f515459a767",
+    "data/sprite/ef230.an": "bb68bec12feee99eccf39b926d86d91e3ffc4b0b60d7428d9eb19221490dea45",
+    "data/sprite/ef308.ina": "32f69516065f99a289a7bcd7a94a794443549931da44f423e482465bf5ba50ed",
+    "data/sprite/ef308.an": "dd3ea66a23b54145f9a312b10f96e5c61d499c732b5add4b37b6517aef8d9814",
+    "data/sprite/hg000.ina": "74dcc73d1018e4aab721c11658884b0132ac4e6fe229131e312e893996d70e6a",
+    "data/sprite/mh001.ina": "f8cb777e157016200e53f56afca253ccf8648bc3d3b18aead5015b6bf8ac3515",
+    "data/effect/0094.wav": "930f155b6ef021cc50425eabfebc42478397c0c68c3716c63246b17b4b976a93",
+    "data/effect/0148.wav": "af64ab588037d48442650dcd173d5cb48cccb6f4996869ffc93ebcd9af31ba07"
+  },
+  "asm_sha256": "baf6da4632682219be218b9c93bc0eec3509d4d57eb50c6ababb8c4647518f0e",
+  "bounded_pe_windows": 47,
+  "reproduce": "python3 -B /private/tmp/t993-exclusive/probe.py"
+}
