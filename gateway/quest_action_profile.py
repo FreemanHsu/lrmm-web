@@ -26,6 +26,8 @@ def menu_allowed(resource, world):
     This is an enabled scope guard, not a claim that public logs prove hidden
     switch values. Each allowed read still requires a fresh explicit NPC request.
     """
+    if resource == 300:
+        return world.get('map') == '113'
     if resource != 251:
         return True
     quests=world.get('quests')

@@ -433,7 +433,7 @@ function liveEvent(e){
  else if(e.type==='map_collision'&&liveWorld)applyMapCollision(true);
  else if(e.type==='npc_blocks'&&liveWorld){liveWorld.npc_block_centers=e.centers;nav.setNpcBlocks(e.centers)}
 
- window.npcUI?.event(e);window.storageUI?.event(e);window.shopUI?.event(e);window.shopSaleUI?.event(e);window.equipmentUI?.event(e);window.growthUI?.event(e);window.skillAllocationUI?.event(e);window.petReviveUI?.event(e);window.petSynthesisUI?.event(e);window.petReviveScrollUI?.event(e);window.petUI?.event(e);window.gameplay?.paint();
+ window.npcUI?.event(e);window.npc300GuidanceUI?.event(e,live.generation);window.storageUI?.event(e);window.shopUI?.event(e);window.shopSaleUI?.event(e);window.equipmentUI?.event(e);window.growthUI?.event(e);window.skillAllocationUI?.event(e);window.petReviveUI?.event(e);window.petSynthesisUI?.event(e);window.petReviveScrollUI?.event(e);window.petUI?.event(e);window.gameplay?.paint();
  if(e.type==='speed'){const a=[sim.player,...sim.pets].find(a=>a.serverSlot===e.slot);if(a)a.budget=a.storedBudget=e.budget;}
  if(window.ownerWeakenPresentation)currentWeakenBinding();
  if(window.ownerBindPresentation)currentBindBinding();
@@ -797,9 +797,15 @@ window.worldPreview.questActionGate=()=>window.growthUI?.busy||window.skillAlloc
 window.questActionUI=new window.QuestActionUI(window.worldPreview);
 window.questHandoffUI=new window.QuestHandoffUI({root:el('quest-handoff'),live,
  getState:()=>window.questActionUI.handoffState,
- gate:()=>window.questActionUI.localBusy?'请先结束当前任务操作。':window.worldPreview.questActionGate(),
+ gate:()=>window.questActionUI.localBusy||window.questActionUI.guidance?.busy?'请先结束当前任务操作。':window.worldPreview.questActionGate(),
  render:()=>window.questActionUI.paint()});
 window.questActionUI.handoff=window.questHandoffUI;
+window.npc300GuidanceUI=new window.NPC300GuidanceUI({root:el('npc300-guidance'),live,
+ getWorld:()=>window.questActionUI.world,getState:()=>window.questActionUI.guidanceState,
+ getDialog:()=>window.npcUI?.flow.dialog,getEntry:()=>healContext?.world===liveWorld?healContext.entry_generation:undefined,
+ gate:()=>window.questActionUI.localBusy||window.questHandoffUI.busy?'请先结束当前任务操作。':window.worldPreview.questActionGate(),
+ render:()=>{window.questActionUI.paint();window.npcUI?.paint()}});
+window.questActionUI.guidance=window.npc300GuidanceUI;
 window.growthUI=new window.GrowthUI(window.worldPreview);
 window.skillAllocationUI=new window.SkillAllocationUI(window.worldPreview);
 window.skillLearningUI=new window.SkillLearningUI(window.worldPreview);

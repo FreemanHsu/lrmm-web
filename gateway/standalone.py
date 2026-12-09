@@ -30,7 +30,7 @@ from owner_haste_verified import profile as owner_haste_profile
 from evasion_profile import profile as evasion_profile
 from skill_effect_session import SkillEffectSession
 from shop_session import ShopSession,shop_capabilities
-from quest_handoff_session import QuestHandoffSession
+from npc300_guidance_session import NPC300GuidanceSession
 from quest_action_profile import menu_allowed
 from skill_learning_profiles import profile as skill_learning_profile,paths as skill_learning_paths
 from skill_allocation import allocation_result
@@ -93,7 +93,7 @@ from subset_move_plan import build_subset_move_plan
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
-class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,HeroRevivalSession,ChatSession,PetStatItemSession,EquipmentEnchantSession,DyeItemSession,StatItemSession,PetSynthesisExecutionSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,QuestHandoffSession,ShopSession,SkillEffectSession,AreaDamageSession,Bridge):
+class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,HeroRevivalSession,ChatSession,PetStatItemSession,EquipmentEnchantSession,DyeItemSession,StatItemSession,PetSynthesisExecutionSession,OrdinaryPickupSession,StoragePetSession,StorageGoldSession,StoragePurchaseSession,StorageItemSession,MapCollisionSession,StarterRewardSession,StarterRewardSnapshotAdapter,PetReviveScrollSession,QuestSession,PetPocketMoveSession,CharacterCreationSession,CharacterSelectionSession,OwnerPetSession,InventoryHistory,InventoryTransferSession,NPC300GuidanceSession,ShopSession,SkillEffectSession,AreaDamageSession,Bridge):
  def __init__(self,capture_packets=False):
   super().__init__();self.log=RUNTIME/'standalone-events.ndjson'
   self.epoch=0;self.phase='offline';self.world=None;self.client=None;self.runner=None
@@ -378,7 +378,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
    'storage_gold_operation':self.storage_gold_operation_view(),'storage_gold_operations':self.storage_gold_operations_view(),
    'storage_pet_operation':self.storage_pet_operation_view(),'storage_pet_operations':self.storage_pet_operations_view(),
    'equipment_capabilities':self.equipment_capabilities_view(),'equipment_operation':self.equipment_operation_view(),'equipment_operations':self.equipment_operations_view(),
-   'skill_learning':self.skill_learning_view(),'quest_action':self.quest_action_view(),'quest_handoff':self.quest_handoff_view(),
+   'skill_learning':self.skill_learning_view(),'quest_action':self.quest_action_view(),'quest_handoff':self.quest_handoff_view(),'npc300_guidance':self.npc300_guidance_view(),
    'skill_allocation_capabilities':self.skill_allocation_capabilities_view(),'skill_allocation_operation':self.skill_allocation_operation_view(),'skill_allocation_operations':self.skill_allocation_operations_view(),
    'growth_operation':self.growth_operation_view(),'growth_operations':self.growth_operations_view(),
    'shop_sale_session':self.shop_sale_session_view(),'shop_sale_operation':self.shop_sale_operation_view(),'shop_sale_operations':self.shop_sale_operations_view(),
@@ -643,7 +643,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
     self.finish_inventory('unconfirmed');self.reconcile_inventory()
   elif op in (0x6a,0x6b,0x6c) and self.world:
    e=parsed_entity if op in (0x6a,0x6b) else entity_entry(b);e['received_ms']=t;previous=self.world['entities'].get(e['key'])
-   if e['kind']==5 and previous:self.invalidate_quest_handoff_npc(e['key']);self.invalidate_pet_revive_npc(e['key']);self.invalidate_pet_synthesis_npc(e['key']);self.invalidate_storage_npc(e['key'])
+   if e['kind']==5 and previous:self.invalidate_quest_handoff_npc(e['key']);self.invalidate_npc300_guidance_npc(e['key']);self.invalidate_pet_revive_npc(e['key']);self.invalidate_pet_synthesis_npc(e['key']);self.invalidate_storage_npc(e['key'])
    if e['kind']==5 and previous and previous['resource']!=e['resource']:self.invalidate_npc(e['key']);self.invalidate_shop_npc(e['key'])
    if op==0x6a:self.observe_map_collision(b,e)
    self.world['entity_generation']=self.world.get('entity_generation',0)+1
@@ -1315,6 +1315,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   self.emit('dialog',dialog=copy.deepcopy(self.dialog))
  def invalidate_npc(self,key):
   self.invalidate_quest_handoff_npc(key)
+  self.invalidate_npc300_guidance_npc(key)
   self.invalidate_storage_npc(key)
   flow=self.dialog_session;active=flow.pending or flow.dialog
   if not active or key!=f"5:{active['npc']}":return
@@ -1394,6 +1395,7 @@ class StandaloneBridge(PetPositiveSession,PetTargetSession,ReturnScrollSession,H
   if path=='/api/equipment/equip':return await self.equip_item(obj)
   if path=='/api/equipment/unequip':return await self.unequip_item(obj)
   if path=='/api/quests/action':return await self.quest_action(obj)
+  if path=='/api/quests/npc300-guidance':return await self.npc300_guidance_action(obj)
   if path=='/api/quests/tree-handoff':return await self.quest_handoff_action(obj)
   if path=='/api/skills/learn':return await self.skill_learning_action(obj)
   if path=='/api/skills/allocate':return await self.allocate_skill_points(obj)

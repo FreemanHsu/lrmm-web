@@ -56,14 +56,15 @@ class QuestActionUI {
   this.request=null;this.flight=null;this.operation=null;this.previousOperation=null;this.unknown=false;this.retired=new Set();this.refreshed=new Set();
   this.clear();this.$('confirm').onclick=()=>this.confirm();this.$('cancel').onclick=()=>this.cancel();
  }
- clear(){this.handoffState=null;this.handoff?.clear();this.serial++;this.world=null;this.dialog=null;this.candidate=null;this.draft=null;this.flight=null;this.note='等待任务状态同步。';this.paint()}
+ clear(){this.guidanceState=null;this.guidance?.clear();this.handoffState=null;this.handoff?.clear();this.serial++;this.world=null;this.dialog=null;this.candidate=null;this.draft=null;this.flight=null;this.note='等待任务状态同步。';this.paint()}
  // The root combines independent busy flags; never call the shared gate here.
  get localBusy(){return !!(this.draft||this.flight||this.request||this.unknown||this.invalid||unsettled(this.operation))}
- get busy(){return this.localBusy||!!this.handoff?.busy}
+ get busy(){return this.localBusy||!!this.handoff?.busy||!!this.guidance?.busy}
  context(){return {serial:this.serial,epoch:this.v.live.epoch,stream:this.v.live.generation,world:this.world,map:this.world?.map,actor:this.world?.player?.entity_id}}
  current(c){return c.serial===this.serial&&c.epoch===this.v.live.epoch&&c.stream===this.v.live.generation&&c.world===this.world&&c.map===this.world?.map&&c.actor===this.world?.player?.entity_id}
  bound(){return !!this.world&&typeof this.world.map==='string'&&!!this.world.map&&this.boundEpoch===this.v.live.epoch&&this.boundStream===this.v.live.generation&&this.boundMap===this.world.map&&this.boundActor===this.world.player?.entity_id}
  gate(){
+  if(this.guidance?.busy)return '请先结束卡勒尼询问预览或等待结果同步。';
   if(this.handoff?.busy)return '请先结束神树询问预览或等待结果同步。';
   if(!this.v.live.ready||!this.bound()||!int(this.world.player?.entity_id)||this.invalid)return '等待当前连接与任务同步。';
   if(this.flight||this.request||this.unknown||unsettled(this.operation))return '请等待任务结果；结果未明时不会重发。';
@@ -125,6 +126,7 @@ class QuestActionUI {
   if(Object.hasOwn(s,'quest_action'))this.apply(s.quest_action);
   else {this.candidate=null;this.invalid=false;this.note='当前没有可用的任务操作菜单。'}
   this.handoffState=s;this.handoff?.sync(s,generation);
+  this.guidanceState=s.npc300_guidance??null;this.guidance?.sync();
   this.paint();if(unsettled(this.operation)&&this.operation.status!=='pending')void this.refreshOnce(this.operation);
  }
  async refreshOnce(token){
@@ -157,6 +159,7 @@ class QuestActionUI {
   if(e.type==='phase'&&object(e.state)){this.sync(e.state,generation);return}
   if(e.type==='phase'&&e.phase!=='online'){if(e.id!==undefined)this.eventId=e.id;this.clear();return}
   if(!this.bound()||!this.v.live.ready)return;
+  if(e.type==='npc300_guidance'&&e.epoch===this.v.live.epoch&&int(e.id,Number.MAX_SAFE_INTEGER))this.guidanceState=e.state;
   if(e.type==='quest_action'){
    if(e.epoch!==this.v.live.epoch||!int(e.id,Number.MAX_SAFE_INTEGER))return;
    this.eventId=e.id;this.apply(e.state);this.paint();
@@ -209,7 +212,7 @@ class QuestActionUI {
   this.$('details').textContent=c?`${c.action==='accept'?'领取':'提交'}任务${p.quest}「${p.title}」。${p.quest===1||c.action==='accept'?this.beadText(p.quest===2):this.leafText()} ${p.quest===2?(c.action==='accept'?'领取会消耗三颗珠子各一颗。寻找恢复之叶后返回神树。':'提交成功会消耗一片恢复之叶；缺少时由服务器决定拒绝。'):(c.action==='accept'?'前往马吉利塔北部，从天使蜜蜂、刺球和尖甲虫处寻找三颗珠子，再返回德比处提交。':'提交后由服务器检查任务条件；缺少物品时仍可提交查看德比的回复。')} 确认后提交一次，实际任务状态与资产以服务器为准。`:'';
   this.$('confirm').disabled=!c||!!gate;this.$('cancel').disabled=!c;
   this.$('status').textContent=[this.operationText(),this.questText(),this.note,gate].filter(Boolean).join(' ');
-  this.handoff?.paint();
+  this.handoff?.paint();this.guidance?.paint();
  }
 
 }

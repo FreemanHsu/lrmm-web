@@ -70,6 +70,7 @@ else
 fi
 node tests/js/test_quest_action_transport.js
 node tests/js/test_quest_handoff_ui.js
+node tests/js/test_npc300_guidance_ui.js
 node tests/js/test_skill_ui.js
 node tests/js/test_quickbar_ui.js
 node tests/js/test_quickbar_integration.js

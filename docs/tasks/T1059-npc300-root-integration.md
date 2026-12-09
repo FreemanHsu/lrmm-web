@@ -1,0 +1,11 @@
+# T1059 · NPC300公共集成
+
+T1056源4b7dd3a6→5e379164、T1057源587cf172→afc4a9d8，root已读完整模型/会话及实际公共接线。Standalone采用NPC300GuidanceSession继承既有QuestHandoff，状态/HTTP/学习观察链/同资源替换及删除invalidate接入。普通policy只open1与12，menu_allowed在generic初检及最终guard限定map113；2/32只专用意图，22不开放。
+
+页面通过QuestActionUI组合busy，旧任务/神树互斥；NpcUI真实2/32菜单进入独立预览。LiveConnection仅当前epoch/ready投递npc300_guidance，parent先保存原state引用，child在NpcUI投影后接收。getEntry取与当前world同一healContext代次，避免hydrate期间ready=false导致无成员上下文。正常旧菜单与确认使用原对象、当前代次和完整前像，不造任务或奖励。
+
+根2项完整Standalone/MRO、3项generic入口、17组组件JS、旧19组QuestAction与87项handoff回归通过。独立审查41项（含重叠30session/2Standalone/3generic和新6探针）通过，不累加为独立功能覆盖。新探针覆盖原6B替换、close+A7后6D删除、双42/A7两端顺序、phase迟包、read12后终态迟42矛盾。evidence/t1059-root保留代码指纹/探针/日志。
+
+正常隔离Chrome05九项通过、root目视预览/无物回复；全部游戏数据明确合成，未访问网关或实服。01 sandbox不能绑定随机本机端口；02 root getEntry时序接线错误；03驱动误折叠自动展开NPC面板；04 root遗漏SSE事件许可；原失败均保留。Standalone01仅测试误用不存在snapshot方法，改实际state后02通过。没有把这些失败当实服结果。默认整轮回归已启动，尚未宣称完成。
+
+仍待真实当前NPC300可见、导航、原菜单及2/32实际分支、硬刷新/恢复/退出、所选任务存档；不可用离线A7/42冒充，不能为取得无物分支更动物品。四个子任务树及全部独有产物留待真实里程碑归档。总目标进行中。
