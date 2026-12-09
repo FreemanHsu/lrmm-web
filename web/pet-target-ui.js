@@ -8,7 +8,7 @@ const uint=(x,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=ma
 const time=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
 const cell=x=>Array.isArray(x)&&x.length===2&&x.every(n=>uint(n,255));
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-const family=c=>[269,208].includes(c?.resource)&&c.level===16?{skill:20,level:2,mp_cost:10,variant:0,name:'虚弱术'}:c?.resource===327&&c.level===38?{skill:15,level:3,mp_cost:16,variant:1,name:'昏迷术'}:c?.resource===341&&c.level===38?{skill:21,level:3,mp_cost:16,variant:1,name:'大地之力'}:null;
+const family=c=>[269,208].includes(c?.resource)&&c.level===16?{skill:20,level:2,mp_cost:10,variant:0,name:'虚弱术'}:c?.resource===327&&c.level===38?{skill:15,level:3,mp_cost:16,variant:0,name:'昏迷术'}:c?.resource===341&&c.level===38?{skill:21,level:3,mp_cost:16,variant:0,name:'大地之力'}:null;
 const caster=x=>exact(x,['slot','generation','resource','level'])&&uint(x.slot,2)&&uint(x.generation)&&x.generation>0&&!!family(x);
 const target=x=>exact(x,['kind','id','generation','resource'])&&x.kind===4&&uint(x.id,1023)&&uint(x.generation)&&x.generation>0&&uint(x.resource,65535)&&x.resource>0;
 const sameCaster=(a,b)=>!!a&&!!b&&['slot','generation','resource','level'].every(k=>a[k]===b[k]);

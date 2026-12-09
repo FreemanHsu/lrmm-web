@@ -11,8 +11,9 @@ import struct
 
 _SAFE_INTEGER = 2 ** 53 - 1
 # resource/current pet level -> skill/skill level/MP/accepted variant.
+# Pocket state 1 is dormant; revival and normal summon require state 0.
 _PROFILES = {(269, 16): (20, 2, 10, 0), (208, 16): (20, 2, 10, 0),
-             (327, 38): (15, 3, 16, 1), (341, 38): (21, 3, 16, 1)}
+             (327, 38): (15, 3, 16, 0), (341, 38): (21, 3, 16, 0)}
 
 
 def _integer(value, low, high):

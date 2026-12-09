@@ -21,7 +21,7 @@ def effect(skill=15, effect=4, action=1, entity=37, kind=4):
     return struct.pack('<BBHBBBB', 0x45, kind, entity, action, 1, skill, effect)
 
 
-def family_pet(resource, variant=1, level=38, mp=40, slot=0):
+def family_pet(resource, variant=0, level=38, mp=40, slot=0):
     raw = bytearray(pet_packet(resource=resource, level=level, mp=mp, slot=slot))
     raw[31] = variant
     return bytes(raw)
@@ -41,7 +41,7 @@ class PetDebuffPureTests(unittest.TestCase):
             self.assertEqual(p, dict(profile_id=f'own-pet{skill}-level3-v1', skill=skill,
                 level=3, resource=resource, pet_generation=3, pet_level=38,
                 mp_cost=16, max_distance=8, cooldown_ms=5000, target='monster'))
-            self.assertEqual(caster_variant(caster(resource)), 1)
+            self.assertEqual(caster_variant(caster(resource)), 0)
             for slot, target in itertools.product(range(3), (0, 37, 1023)):
                 self.assertEqual(pet_target_request(slot, target, skill),
                     struct.pack('<BBBBH', 0x98, slot, skill, 4, target) + b'\0' * 5)
@@ -114,7 +114,7 @@ class PetDebuffSessionTests(unittest.IsolatedAsyncioTestCase):
         for task in tasks: task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
 
-    def fresh(self, resource=327, variant=1, level=38, mp=40):
+    def fresh(self, resource=327, variant=0, level=38, mp=40):
         b = Owner(); self.owners.append(b)
         b.pet(family_pet(resource, variant, level, mp))
         obj = b.intent()
@@ -132,7 +132,7 @@ class PetDebuffSessionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_strict_profile_expected_variant_and_insufficient_mp_no_write(self):
         for resource in (327, 341):
-            for variant in (0, 2):
+            for variant in (1, 2):
                 b, obj = self.fresh(resource, variant)
                 self.assertNotIn(0, [r['caster']['slot'] for r in b.pet_target_capability_view()['casters']])
                 with self.assertRaises(ValueError): await b.cast_pet_target(obj)
@@ -270,7 +270,7 @@ class PetDebuffSessionTests(unittest.IsolatedAsyncioTestCase):
             await client.zone.lock.acquire()
             task = asyncio.create_task(b.cast_pet_target(obj)); await client.entered.wait()
             if change == 'mp': b.pet(delta(value=15))
-            elif change == 'variant': b.pet(family_pet(resource, variant=0))
+            elif change == 'variant': b.pet(family_pet(resource, variant=1))
             else: b.owner_pet_context = tuple(list(b.owner_pet_context))
             client.zone.lock.release(); await task
             self.assertEqual(b._pet_target_pending['pure'].public()['status'], 'unconfirmed')

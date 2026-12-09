@@ -6,12 +6,12 @@ HISTORY='docs/evidence/t899-pet20-root/actual02/report.json'
 
 def verify(page,out,r):
     original=next(x['state']for x in json.loads((ROOT/HISTORY).read_text())['steps']if x['step']=='before_cast')
-    r['limits']=['Current owned identities from historical evidence, synthetic active placement/results/MP only.','No real cast/random/effect/consumption or Windows verification.']
+    r['limits']=['Current owned identities from historical evidence, synthetic revived state0/active placement/results/MP only; historical pocket state1 was dormant.','No real cast/random/effect/consumption or Windows verification.']
     def check(js,label):assert page.evaluate(js),label;r['checks'].append(label)
     for resource,skill,name in ((341,21,'大地之力'),(327,15,'昏迷术')):
         state=copy.deepcopy(original);pets=state['world']['pets'];key=next(k for k,v in pets.items()if v['resource']==resource)
         chosen=pets.pop(key);old=pets.pop('0:0');old.update(storage=1,slot=1);pets['1:1']=old
-        chosen.update(storage=0,slot=0,generation=10000+skill);pets['0:0']=chosen
+        chosen.update(storage=0,slot=0,variant=0,generation=10000+skill);pets['0:0']=chosen
         next(m for m in state['latest']if m['slot']==1)['generation']=chosen['generation']
         caster={k:chosen[k]for k in ('slot','generation','resource','level')};p=profile(caster)
         assert p['skill']==skill and p['mp_cost']==16

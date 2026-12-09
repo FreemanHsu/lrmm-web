@@ -1,3 +1,7 @@
+## T917 生存状态勘误（覆盖以下T912历史variant约定）
+
+327/341技能资格必须为当前存活variant0，与正常召唤规则一致。历史口袋variant1是待复活状态，不能作为施法资格；必须正常8115或NPC复活取得权威state0后才可出战。T908/T912把历史state1硬编码到技能门禁属实现前提错误，原报告保留并标注，绝不放宽召唤门禁。首次实服actual01零8D/98、正常offline510，未消费；root正在修正并用既有复活机制建立前置。
+
 ## T912–T914 当前宠目标族扩展（冻结接口）
 
 20旧接口不变；仅新增resource327/currentLv38/variant1→15lv3与341/currentLv38/variant1→21lv3，固定profile_id own-pet15-level3-v1 / own-pet21-level3-v1、mp_cost16、distance8、cooldown5000。其余profile/API/receipt字段沿20；不新增可选任意skill参数。expected必须等于当前profile。技能名分别昏迷术/大地之力，MP/等级来自已核配置。当前库两行27列与原证匹配（t912-pet-debuff-config-01），不等于实服。

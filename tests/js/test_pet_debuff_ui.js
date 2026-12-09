@@ -20,7 +20,7 @@ const profile=c=>{const skill={327:15,341:21,208:20}[c.resource],level=skill===2
 const petBinding=slot=>({kind:'pet-skill',id:profile(caster(slot)).skill,caster:slot});
 function fixture(saved=new Map()){
  const document=new Document(),posts=[],opens=[];
- const w={map:'057',entry_generation:7,player:{entity_id:22,entry_generation:7,name:'TEST',type:0,hp:40,max_hp:120,status:0,stats:stats(0)},pets_snapshot_complete:true,skills_snapshot_complete:true,skills:[{skill:1,level:2}],skill_cooldown_until:99999999,pets:Object.fromEntries([0,1,2].map(slot=>['0:'+slot,{...caster(slot),storage:0,variant:slot===2?0:1,stats_current:true,name:'宠物'+slot,hp:40,max_hp:120,status:0,stats:stats()}])),entities:{'4:9':{key:'4:9',kind:4,id:9,entry_generation:4,resource:33,hp:100,max_hp:100,status:0,cell:[108,100]}}};
+ const w={map:'057',entry_generation:7,player:{entity_id:22,entry_generation:7,name:'TEST',type:0,hp:40,max_hp:120,status:0,stats:stats(0)},pets_snapshot_complete:true,skills_snapshot_complete:true,skills:[{skill:1,level:2}],skill_cooldown_until:99999999,pets:Object.fromEntries([0,1,2].map(slot=>['0:'+slot,{...caster(slot),storage:0,variant:0,stats_current:true,name:'宠物'+slot,hp:40,max_hp:120,status:0,stats:stats()}])),entities:{'4:9':{key:'4:9',kind:4,id:9,entry_generation:4,resource:33,hp:100,max_hp:100,status:0,cell:[108,100]}}};
  const cap={casters:[0,1,2].map(slot=>({caster:caster(slot),profile:profile(caster(slot)),cooldown_until:0}))};
  const live={ready:true,epoch:3,generation:1,pending:new Set(),motion:new Map([0,1,2,3].map(slot=>[slot,{slot,generation:slot?slot+6:0,position_valid:true,cell:[100+slot,100],target:[100+slot,100]}])),bridgeNow:()=>100.5,post(...args){posts.push(args);throw Error('No POST allowed')}};
  let chosen={kind:4,id:9,generation:4,resource:33},shared='';
@@ -63,7 +63,7 @@ test('both new profiles and legacy20 render exact labels, preview costs and canc
 });
 test('exact profile, variant, level and 16MP qualification rejects unsupported combinations',()=>{
  for(const slot of [0,1]){
-  for(const change of [f=>f.w.pets['0:'+slot].variant=0,f=>f.w.pets['0:'+slot].variant=true,f=>f.w.pets['0:'+slot].level=37,f=>f.w.pets['0:'+slot].resource=329,f=>f.w.pets['0:'+slot].stats[11]=15]){
+  for(const change of [f=>f.w.pets['0:'+slot].variant=1,f=>f.w.pets['0:'+slot].variant=true,f=>f.w.pets['0:'+slot].level=37,f=>f.w.pets['0:'+slot].resource=329,f=>f.w.pets['0:'+slot].stats[11]=15]){
    const f=fixture();change(f);f.pet.selectCaster(slot);assert.equal(f.pet.select(),false);
   }
   const f=fixture();f.w.pets['0:'+slot].stats[11]=16;f.pet.selectCaster(slot);assert.equal(f.pet.select(),true);
