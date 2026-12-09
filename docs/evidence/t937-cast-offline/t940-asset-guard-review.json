@@ -1,0 +1,7 @@
+{
+  "original": "dc8fe00f3829b5996f9ab37233ef8fdccc2e2a83",
+  "integrated": "eb0850c25292e7acc96851722b2c0d46b518acef",
+  "root_review": "8 narrow unit checks passed; read full helper and tests; detached exact stages, full protected deltas, strict original pet identity and bounded non-increasing timers. No live claim.",
+  "log_sha256": "50514bf941dfe2a7c1cfdec1bb59d042d3e5beff4a9d6571640cca081bcb3f04",
+  "driver_policy": "Only strict fresh67 non-increasing equipment clock and exact same-cast40MP plus matching99 may be automatically reviewed; original differences retained. Other review stops business."
+}
