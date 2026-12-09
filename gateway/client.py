@@ -416,6 +416,16 @@ class GameClient:
         """Bounded owned-pet20/15/19/21 to monster; permission and slot generation are guarded."""
         await self._send_self_skill_guarded(monster_id,guard,
             lambda target,_identity:pet_target_request(slot,target,skill),'Pet-target')
+    async def send_owner_cleanse_guarded(self, entity_id, target_kind, guard):
+        """Fixed owner25 to self/owned pet; private identity stays in socket."""
+        from owner_cleanse_codec import owner_cleanse_request
+        def encode(entity, identity):
+            if type(identity) is not bytes or len(identity) != 5:
+                raise ValueError('Invalid owner-cleanse identity type or length')
+            return owner_cleanse_request(target_kind, entity,
+                int.from_bytes(identity[:4], 'little'), identity[4])
+        return await self._send_self_skill_guarded(entity_id, guard, encode, 'OwnerCleanse')
+
     async def send_owner_snatcher_guarded(self, monster_id, guard):
         from owner_snatcher_codec import owner_snatcher_request
         return await self._send_self_skill_guarded(monster_id, guard,
