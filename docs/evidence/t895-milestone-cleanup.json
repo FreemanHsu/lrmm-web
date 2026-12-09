@@ -1,0 +1,115 @@
+{
+  "milestone": "T895 finite ordinary8593 return and T894 original pet skill input",
+  "rows": [
+    {
+      "task": "t893",
+      "branch": "codex/t893-return-scroll-mechanism",
+      "base": "ac80e4d8e9534e575294dde1ff019ad5909e5cfd",
+      "head": "2c1889c1cbe8881dd79a56b232445764bc0f71bd",
+      "worktree": "/Users/jun/.codex/worktrees/t893/lrmm-web",
+      "stopped": true,
+      "ignored_files": [
+        "var/t893/recheck.json"
+      ],
+      "patches": [
+        {
+          "original": "2c1889c1cbe8881dd79a56b232445764bc0f71bd",
+          "integrated": "a9cc7e0ac59f3e7b49e6115e02e1777fef2a4e9b",
+          "exact_patch_sha256": "4732ffcb34c8dc11498d8db456eb766a81c7b2f2a6c47a96377f966cefeea5d2"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t894",
+      "branch": "codex/t894-pet-skill-entry",
+      "base": "ac80e4d8e9534e575294dde1ff019ad5909e5cfd",
+      "head": "15bfa2b0e3a9560c7cad0d3a03916a5b1b1c6afa",
+      "worktree": "/Users/jun/.codex/worktrees/t894/lrmm-web",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "15bfa2b0e3a9560c7cad0d3a03916a5b1b1c6afa",
+          "integrated": "f875714c782483c6b875b21b99d169ae4109f465",
+          "exact_patch_sha256": "83770f5eba1da57136d69bde3c8bfab7bad24d79f612ba2cb90199c9be0147da"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t896",
+      "branch": "codex/t896-return-scroll-state-session",
+      "base": "1666cc266f989bf4e996696fee59764443b089b2",
+      "head": "827d45c8e12d872d7b2535e79846fcb430f67917",
+      "worktree": "/Users/jun/.codex/worktrees/t896/lrmm-web",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "827d45c8e12d872d7b2535e79846fcb430f67917",
+          "integrated": "bef829343f8973931f73f9b6f94c554ab3777540",
+          "exact_patch_sha256": "d476a621a8b03b634c4b4bed07462aa15bde76588ffa3af1357ca6a2bf8a1a84"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t897",
+      "branch": "codex/t897-return-scroll-ui",
+      "base": "67724600daa7e8ba3ad3266bdedb711ded1f8b2f",
+      "head": "e4cc2e69d16846ee2f2a7ef77ca3a1c877dfb34c",
+      "worktree": "/Users/jun/.codex/worktrees/t897/lrmm-web",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "464f9fcf9b9bded4360fed865696eac410a093fb",
+          "integrated": "48b803ee9b445e1d9e3a9f05398baa3f836e030a",
+          "exact_patch_sha256": "aae3a74054fce7e2879597a13972f0d3b42e8e6646648df813dcd2d39adcad49"
+        },
+        {
+          "original": "e4cc2e69d16846ee2f2a7ef77ca3a1c877dfb34c",
+          "integrated": "0d47978786e5ebc8c6511c1a7c50a868729cdcd1",
+          "exact_patch_sha256": "36438aa796f57a4469ccaf59af1f83b714630205fa10005a4216d45d0f3f1d65"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t898",
+      "branch": "codex/t898-return-scroll-live-driver",
+      "base": "a9bf88fe0a5f0407d37f075b321c81527d2c8a91",
+      "head": "d1d04c25ec679ed2d9c49024483cffd18a1e2b3b",
+      "worktree": "/Users/jun/.codex/worktrees/t898/lrmm-web",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "d1d04c25ec679ed2d9c49024483cffd18a1e2b3b",
+          "integrated": "a6baff182d3167bc666a8d93997ff8a750a9d6ce",
+          "exact_patch_sha256": "939ee54dbb450b7949a880c5b29228f13812b84cbc670e6576eccc575c1672d3"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "plan_sha256": "a3c7bebba5652722de5cfc8619ea01a35d9d8c5b248fa3466452e641f840b048",
+  "tool_sha256": "064306421f90a7f4c033a68cd6a84f01c0aa7f913ba19d1b3180f819e6eec61f",
+  "bundle": "var/milestone-archives/t895/accepted-task-branches.bundle",
+  "bundle_sha256": "89c4587fc51a0d0d2b31c58490c86a390e639af048288643e65bc6ced01c3602",
+  "bundle_verified": true,
+  "complete": true,
+  "attachments_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client",
+    "codex/t900-pet20-pure-model"
+  ],
+  "retained_reasons": "main/current integration retained; T900 stopped delivered but not yet root-integrated/accepted."
+}
