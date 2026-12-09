@@ -1,0 +1,19 @@
+{
+  "baseline": "b0f72b390e6baec368ca8065052e5bfdfec96528",
+  "scope": "offline synthetic only; no live cast",
+  "sha256": {
+    "gateway/pet_target_skill.py": "64e8f673d95e7523c08c971db67244e854605ab77a748181c5e0d38ff08bf8a1",
+    "gateway/pet_target_session.py": "4ffd38095e6db01b3c1ba8d586e8cada703459e9595da22f73d8028269b8b582",
+    "gateway/pet_stun_observations.py": "3ddf2209693eaaab245ee751c60f9cdc0036cf8789b549d09c951f1158bdf51e",
+    "gateway/client.py": "f7f5fcd236976cc1b137eb229b032aa77469ecd86626ab9f11295c55b44534ef",
+    "gateway/standalone.py": "eb6027ccbdcd0317f4592abb831754e115aa974e31456320d72362fcfb4e5fe7",
+    "web/pet-target-ui.js": "8ac398661313deee68b79064f265a8cbc7d99dae8f12cf941c4844cb544b58bd",
+    "web/quickbar-ui.js": "d93a92827233b9b206f87ad6df8e076e7da8d58718684dfe9b2760f85e7bcbb8",
+    "web/quickbar-integration.js": "eaf003d9de822808fd312e4eab2555cada3935f4cec5163ee464f1a70eeb4e72",
+    "web/world-player.js": "c948c96effb0bec8f99a399aeae8e181cebc92061b5a8306442d22b6e2952c58",
+    "tests/unit/test_pet_debuff_family.py": "c330679f36b9fb066dead139925d0d3e6d92dc698af65329f60d1b17a46b1de5",
+    "tests/unit/test_pet_debuff_integration.py": "0fa586834b67f45ef8ca057037296ac6fdffaaae0279100e69a2e8c0711caf1a",
+    "tests/js/test_pet_debuff_ui.js": "d6c814b212bceb228d1a6fefec9773e75b5d4349a31b84f56044097fc54ef837",
+    "docs/evidence/t916-pet-family-review/review_checks.py": "992ba88e1f2aefe314582a5b0bc44141dbcae121d6ab6f3d208a6e6f44d91021"
+  }
+}

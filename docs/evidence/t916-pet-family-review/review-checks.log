@@ -1,0 +1,15 @@
+test_15_end_late_mp_no_reopen_or_owner4_pollution (__main__.ReviewChecks.test_15_end_late_mp_no_reopen_or_owner4_pollution) ... ok
+test_21_generation_replacement_cannot_borrow_proofs (__main__.ReviewChecks.test_21_generation_replacement_cannot_borrow_proofs) ... ok
+test_21_hp0_before_both (__main__.ReviewChecks.test_21_hp0_before_both) ... ok
+test_21_hp0_between_alarm_and_mp (__main__.ReviewChecks.test_21_hp0_between_alarm_and_mp) ... ok
+test_21_hp0_between_mp_and_alarm (__main__.ReviewChecks.test_21_hp0_between_mp_and_alarm) ... ok
+test_21_owner_other_pet_mp_not_debit (__main__.ReviewChecks.test_21_owner_other_pet_mp_not_debit) ... ok
+test_21_removed_before_both (__main__.ReviewChecks.test_21_removed_before_both) ... ok
+test_21_removed_between_alarm_and_mp (__main__.ReviewChecks.test_21_removed_between_alarm_and_mp) ... ok
+test_21_removed_between_mp_and_alarm (__main__.ReviewChecks.test_21_removed_between_mp_and_alarm) ... ok
+test_21_same_generation_dead_before_both (__main__.ReviewChecks.test_21_same_generation_dead_before_both) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.216s
+
+OK
