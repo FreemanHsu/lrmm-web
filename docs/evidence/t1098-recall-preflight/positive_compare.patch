@@ -1,0 +1,67 @@
+--- a/tests/browser/test_pet_target_live.py
++++ b/tests/browser/test_pet_target_live.py
+@@ -1420,7 +1420,7 @@
+     return deepcopy(pet)
+ 
+ 
+-def positive_compare(x, reference, current, label, *, before_key='1:5', after_key='1:5', exact_selected=False, revived=False, self_pet=False, exact_origin=False):
++def positive_compare(x, reference, current, label, *, before_key='1:5', after_key='1:5', exact_selected=False, revived=False, self_pet=False, exact_origin=False, allow_cross_entry_packet_fields=False):
+     # Reuse the original full asset/immutable-origin contract. Growth is frozen
+     # by this new reviewed reference, never historical Lv15/208Lv16 constants.
+     a, b = assets(reference['world'],before_key), assets(current['world'],after_key)
+@@ -1476,6 +1476,13 @@
+                 'Unused selected278 raw67/vitals changed; new root review required')
+         prior, now = record['vitals']['owner']['before'],record['vitals']['owner']['after']
+         require(all(prior[i] <= now[i] <= prior[i+2] for i in (0,1)), 'Owner baseline vitals regressed')
++    if allow_cross_entry_packet_fields:
++        require(self_pet and reference['epoch'] != current['epoch'], 'Packet-local exception requires explicit cross-entry self comparator')
++        from storage_pet import matches_transfer_record
++        require(a['other_pet_origins'].keys() == b['other_pet_origins'].keys(), 'Other pet raw addresses changed')
++        for key, raw in a['other_pet_origins'].items():
++            require(matches_transfer_record(raw, b['other_pet_origins'][key]), 'Other pet raw changed outside96..99')
++            b['other_pet_origins'][key] = raw
+     record['protected_differences'] = differences(a,b); x.save()
+     require(not record['protected_differences'], 'Protected grown-owner/208/other asset difference; root review required')
+ 
+--- a/tests/unit/test_pet_positive_self_live_driver.py
++++ b/tests/unit/test_pet_positive_self_live_driver.py
+@@ -223,4 +223,39 @@
+                 with self.assertRaises(AssertionError):d.positive_reference(args)
+ 
+ 
++    def test_cross_entry_other_pet_packet_fields_opt_in_keeps_original_evidence(self):
++        s,_=fixture(True)
++        for offset in (96,99):
++            with self.subTest(offset=offset):
++                current=deepcopy(s);current['epoch']+=1;current['bridge_ms']+=1
++                pet=current['world']['pets']['1:1'];raw=bytearray(d.origin_bytes(pet));raw[offset]^=1
++                pet['origin']['record_hex']=raw.hex();pet['origin']['raw_hash']=hashlib.sha256(raw).hexdigest()
++                original=deepcopy((s,current));x=old.session()
++                d.positive_compare(x,s,current,'packet_local',before_key='0:0',after_key='0:0',
++                                   self_pet=True,allow_cross_entry_packet_fields=True)
++                self.assertEqual((s,current),original)
++                record=x.report['positive_asset_observations']['packet_local']
++                self.assertEqual(record['protected_differences'],[])
++                self.assertEqual(record['pet_wire_changes'][0]['offsets'],[offset])
++                self.assertEqual(record['pet_wire_changes'][0]['after'],raw.hex())
++                self.assertEqual(record['pet_wire_changes'][0]['after_sha256'],hashlib.sha256(raw).hexdigest())
++
++    def test_packet_field_opt_in_does_not_relax_default_same_entry_address_or_decoded(self):
++        s,_=fixture(True)
++        for name,offset,same,flag,mp in (('default',96,False,False,False),('same',96,True,True,False),
++                ('address',1,False,True,False),('protected92',92,False,True,False),
++                ('other100',100,False,True,False),('decoded_mp',96,False,True,True)):
++            with self.subTest(name=name):
++                current=deepcopy(s);current['epoch']+=not same;current['bridge_ms']+=1
++                pet=current['world']['pets']['1:1'];raw=bytearray(d.origin_bytes(pet));raw[offset]^=1
++                pet['origin']['record_hex']=raw.hex();pet['origin']['raw_hash']=hashlib.sha256(raw).hexdigest()
++                if mp:pet['stats'][11]-=1
++                original=deepcopy((s,current));x=old.session()
++                with self.assertRaises((AssertionError,ValueError)):
++                    d.positive_compare(x,s,current,name,before_key='0:0',after_key='0:0',
++                                       self_pet=True,allow_cross_entry_packet_fields=flag)
++                self.assertEqual((s,current),original)
++                self.assertEqual(x.report['positive_asset_observations'][name]['pet_wire_changes'][0]['offsets'],[offset])
++
++
+ if __name__=='__main__':unittest.main()

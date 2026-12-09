@@ -1,0 +1,56 @@
+[
+  {
+    "case": "cross_entry96",
+    "accepted": true,
+    "expected": true,
+    "inputs_unmodified": true
+  },
+  {
+    "case": "cross_entry99",
+    "accepted": true,
+    "expected": true,
+    "inputs_unmodified": true
+  },
+  {
+    "case": "default_strict96",
+    "accepted": false,
+    "expected": false,
+    "inputs_unmodified": true
+  },
+  {
+    "case": "same_entry96",
+    "accepted": false,
+    "expected": false,
+    "inputs_unmodified": true
+  },
+  {
+    "case": "protected92",
+    "accepted": false,
+    "expected": false,
+    "inputs_unmodified": true
+  },
+  {
+    "case": "address0",
+    "accepted": false,
+    "expected": false,
+    "inputs_unmodified": true
+  },
+  {
+    "case": "other_byte100",
+    "accepted": false,
+    "expected": false,
+    "inputs_unmodified": true
+  },
+  {
+    "case": "decoded_otherMP",
+    "accepted": false,
+    "expected": false,
+    "inputs_unmodified": true
+  },
+  {
+    "case": "not_self_mode",
+    "accepted": false,
+    "expected": false,
+    "inputs_unmodified": true
+  }
+]

@@ -1420,7 +1420,7 @@ def positive_scope(s, *, active=False, self_pet=False, other_pet=False, target_a
     return deepcopy(pet)
 
 
-def positive_compare(x, reference, current, label, *, before_key='1:5', after_key='1:5', exact_selected=False, revived=False, self_pet=False, exact_origin=False):
+def positive_compare(x, reference, current, label, *, before_key='1:5', after_key='1:5', exact_selected=False, revived=False, self_pet=False, exact_origin=False, allow_cross_entry_packet_fields=False):
     # Reuse the original full asset/immutable-origin contract. Growth is frozen
     # by this new reviewed reference, never historical Lv15/208Lv16 constants.
     a, b = assets(reference['world'],before_key), assets(current['world'],after_key)
@@ -1476,6 +1476,13 @@ def positive_compare(x, reference, current, label, *, before_key='1:5', after_ke
                 'Unused selected278 raw67/vitals changed; new root review required')
         prior, now = record['vitals']['owner']['before'],record['vitals']['owner']['after']
         require(all(prior[i] <= now[i] <= prior[i+2] for i in (0,1)), 'Owner baseline vitals regressed')
+    if allow_cross_entry_packet_fields:
+        require(self_pet and reference['epoch'] != current['epoch'], 'Packet-local exception requires explicit cross-entry self comparator')
+        from storage_pet import matches_transfer_record
+        require(a['other_pet_origins'].keys() == b['other_pet_origins'].keys(), 'Other pet raw addresses changed')
+        for key, raw in a['other_pet_origins'].items():
+            require(matches_transfer_record(raw, b['other_pet_origins'][key]), 'Other pet raw changed outside96..99')
+            b['other_pet_origins'][key] = raw
     record['protected_differences'] = differences(a,b); x.save()
     require(not record['protected_differences'], 'Protected grown-owner/208/other asset difference; root review required')
 
