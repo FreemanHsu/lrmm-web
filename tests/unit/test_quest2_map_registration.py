@@ -19,13 +19,15 @@ class Quest2RegistrationTest(unittest.TestCase):
         self.manifest=json.loads(regions.MANIFEST.read_text())
 
     def test_exact_registry_original_names_and_old_specs(self):
-        self.assertEqual(set(MAPS), {'003','017','023','057','059','111','112','113','114','130'})
+        self.assertEqual(set(MAPS), {'003','006','017','023','057','059','111','112','113','114','130'})
         self.assertEqual(set(MAPS),set(regions.MAP_IDS))
         newest=json.loads((REPO/'docs/evidence/t795-map113-source.json').read_text())
         self.assertEqual(newest['previous_manifest_sha256'],self.evidence['manifest_sha256'])
         current=json.loads((REPO/'docs/evidence/t803-map114-source.json').read_text())
         self.assertEqual(current['previous_manifest_sha256'],newest['manifest_sha256'])
-        self.assertEqual(regions.sha(regions.MANIFEST.read_bytes()),current['manifest_sha256'])
+        added = json.loads((REPO/'docs/evidence/t925-map006-source.json').read_text())
+        self.assertEqual(added['previous_manifest_sha256'], current['manifest_sha256'])
+        self.assertEqual(regions.sha(regions.MANIFEST.read_bytes()), added['manifest_sha256'])
         for mid,spec in self.evidence['old_map_specs'].items():
             self.assertEqual(self.manifest['maps'][mid],spec)
         for mid,tile,second in [('059',2,3),('023',8,2)]:

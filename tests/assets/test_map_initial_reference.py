@@ -150,7 +150,7 @@ class InitialReferenceAssetsTest(unittest.TestCase):
             self.report['builds'][mid]=dict(objects=len(world['objects']),textures=len(world['textures']),
                 tail_bytes=json.loads((folder/'world-validation.json').read_text())['unparsed_tail_bytes'],
                 output_sha256={p.name:sha(p.read_bytes()) for p in folder.iterdir() if p.is_file()})
-        self.assertEqual(set(MAPS),set(EXPECTED) | {'003', '017', '023', '059', '113', '114'})
+        self.assertEqual(set(MAPS),set(EXPECTED) | {'003', '006', '017', '023', '059', '113', '114'})
 
     def test_four_registered_maps_default_bytes_unchanged(self):
         for mid,(world_hash,atlas_hash) in EXPECTED.items():

@@ -83,7 +83,7 @@ class RegionAssetsTest(unittest.TestCase):
         for kwargs in ({'ina_profile':'any'},{'reference_profile':'any'}, {'ina_profile':False}):
             with self.assertRaisesRegex(ValueError,'mixed profiles'):build('176',region_profile=region.PROFILE,**kwargs)
         with self.assertRaisesRegex(ValueError,'explicit preview'):build('176',region_profile=region.PROFILE)
-        self.assertEqual(set(MAPS),{'057','111','112','113','114','130','003','017','023','059'})
+        self.assertEqual(set(MAPS),{'057','111','112','113','114','130','003','006','017','023','059'})
 
     def test_every_tail_truncation_suffix_background_and_count_rejected(self):
         for data in [self.tail[:i] for i in range(412)] + [self.tail+b'\0', b'\x28'+self.tail[1:], self.tail[:-1]+b'\1']:
