@@ -51,3 +51,9 @@ PYTHONDONTWRITEBYTECODE=1 /Users/jun/Repos/lrmm-web/.venv/bin/python -B var/t101
 第一条在基线8d46c7fb执行，新代码上禁止覆盖已有baseline。当前仅重建新包可把output-dir改为独占新目录；定向两项可追加 `--resource 38 --resource 963`。runner固定LRMM_CLIENT_ROOT/CLIENT_ROOT及不存在的LRMM_CONFIG哨兵，临时测试目录亦限制于自身var。
 
 没有新实服、正常页面或Windows显示验收；Windows显示模式、初相与实际时钟沿旧欠项。root后续集成正常缓存、核当次kind5资源对应原图；本任务不扩服务能力或声称完整地图/NPC验收。原源和生成媒体不入Git、不公开上传。提交后保留树及全部独有产物等待root核补丁等价、manifest及归档；不自行清理。
+
+## Root集成验收
+
+5d1898ae顺序集成，root逐核delivery其余84文件和41份独立重建输出全部相同，基线36全部PNG/actor及catalog与原共享缓存一致。9映射+3新原资源专项通过；首轮测试父临时目录未创建导致0项error，原日志保留，建独占父目录后3项通过，不称产品失败。旧262个非本批缓存文件不变，仅三catalog和两新PNG改动，根清单267项；自有4338网关只读HTTP五文件逐hash核同，196backend源未变，无重启、无游戏登录，仍offline663。
+
+正常Chrome 5项显示检查：历史657实际38/963实体经过正常sync/hydrate和原Gameplay.sprite，两个原atlas实际加载、渲染返回true、原名称显示、没有临时标记回退；root目视003地图两NPC原图。离线静态服务阻断游戏/API，页面素材验收不冒充实服/服务行为/Windows。证据evidence/t1014-root；var/t1014-loaded-runtime.json保留原startup7f57b142并单列新静态包，不将新builder提交冒称后端重载。

@@ -1,0 +1,46 @@
+{
+  "assets-initial-missing-temp-parent.log": {
+    "bytes": 1271,
+    "sha256": "c065807b4181ad134f08ef178d88acf0d26bf627887c3a7bbc7f4a1b70c6b96d"
+  },
+  "assets.log": {
+    "bytes": 613,
+    "sha256": "88874614c9bdad6e03a088700ba51cf02ac4e1f7d10d06a96aa68884328deee7"
+  },
+  "browser-report.json.gz": {
+    "bytes": 20474,
+    "sha256": "4a5aadc4e13c8f934fda62165f5b3a30eddbf23d98e1142e6b582bcdd178d89c"
+  },
+  "cache-review.json": {
+    "bytes": 357,
+    "sha256": "475150a17c92bbe3f73c4937118cbe568149d7ff392bfbe79900b875102cbe5b"
+  },
+  "delivery-manifest.json.gz": {
+    "bytes": 2304,
+    "sha256": "d6da13ab09533f4c78411d5b63098168a5221e6c72027350431c4a3373e588d9"
+  },
+  "loaded-runtime.json.gz": {
+    "bytes": 22524,
+    "sha256": "b36dc902d7fa33bce1875c12d0c2fe11f634dde50ed5c476d28fa0078bdbb92e"
+  },
+  "map003-original-npcs.png": {
+    "bytes": 1278070,
+    "sha256": "e7d4d0588aa523f99af04e8f5744f37b8d0ba90e3f07ee02413eab4976353264"
+  },
+  "normal-page-check.py": {
+    "bytes": 2327,
+    "sha256": "afb817eb33a6d9085f5d472d98c7ba2a8cd9fcb5f8461e0193bdbbd9cb30dfbf"
+  },
+  "source-evidence.json.gz": {
+    "bytes": 2238,
+    "sha256": "82c5f3a6a07d76cc6105bf0b9aa33f371e1e4d823f493f6b20d9a1a2433cb2af"
+  },
+  "test-results.json.gz": {
+    "bytes": 5489,
+    "sha256": "8be5b6e4ccb13ced6c587c6d8b61351000c453b8fea7f7bcdb02e823ac850501"
+  },
+  "unit.log": {
+    "bytes": 1470,
+    "sha256": "1d3eada4cb5980e314cbb958b7f9ec12c92c838e503c2d2d540cf42cc40eb678"
+  }
+}

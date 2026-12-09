@@ -454,16 +454,16 @@
       "sha256": "2ec0eea4d62bb2e6a9556f46c0a4b392ce851974fe2ce81cece5e3a4cd1d73f4"
     },
     "npc-assets-validation.json": {
-      "bytes": 9650,
-      "sha256": "dd42e983f6b8644aca8dc634570a8df3d0b53d092797153b7ab5c24c0e8b12ed"
+      "bytes": 9861,
+      "sha256": "abbd0452cd900fa0ddc7710aecbcbc2d1ae16d1a9ff702e72a8005f42df5e697"
     },
     "npc-assets.js": {
-      "bytes": 213505,
-      "sha256": "a9a7cafb178eb2162996ca179b34cc75e9624cf0e4104c39c90d550f5614631a"
+      "bytes": 222705,
+      "sha256": "f20c78ff9f1e6f032328d44013f8ec29f207ff293d6d2c3cc489bad83e33aa77"
     },
     "npc-assets.json": {
-      "bytes": 213486,
-      "sha256": "201d98af941da6fe81c1780e458c5770b05261102e61743a2992abc5d6e5165d"
+      "bytes": 222686,
+      "sha256": "1b6c3cf52a8b0305a7060f2be33081ec3ff039ca554d568b03603c55f467cce4"
     },
     "npc-marked-assets.js": {
       "bytes": 18037576,
@@ -1060,6 +1060,14 @@
     "area-damage/manifest.json": {
       "bytes": 2452,
       "sha256": "9e146f2202d44fd1364193fab02344e52adc7c3f03b75cfa8f43718adef7a370"
+    },
+    "npc/38.png": {
+      "bytes": 23295,
+      "sha256": "bd459de3f6e35a8eced2620b85369c89c13dafada50d006560dc73b3c49f841d"
+    },
+    "npc/963.png": {
+      "bytes": 23295,
+      "sha256": "bd459de3f6e35a8eced2620b85369c89c13dafada50d006560dc73b3c49f841d"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial. T958 adds owner10lv1 ef060 plus local cosmetic CRT-mod3 ef061/062/063 and two WAV98 creation requests; original RNG seed sequence and Windows mixer remain unverified."
