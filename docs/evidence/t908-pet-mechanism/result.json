@@ -1,0 +1,296 @@
+{
+  "status": "PASS",
+  "configurations": [
+    {
+      "resource": 327,
+      "pet_level": 38,
+      "variant": 1,
+      "race": 7,
+      "property": {
+        "skillIndex": 15,
+        "name": "昏迷术",
+        "targetClass": "t0000001",
+        "pkTargetClass": "t0001111",
+        "targetRangeClass": 0,
+        "positiveEffect": 0,
+        "effectIndex": 4,
+        "effectingStat": 0,
+        "maxLevel": 7,
+        "upgradeType": 1,
+        "rquireUpdateType": 0,
+        "learningGold": 10,
+        "learningSP": 0
+      },
+      "data": {
+        "skill_index": 15,
+        "level": 3,
+        "consumedMp": 16,
+        "maxTargetDistance": 8,
+        "targetRange": 0,
+        "requireSP": 16,
+        "continuityTime": 3000,
+        "coolTime": 5000
+      }
+    },
+    {
+      "resource": 278,
+      "pet_level": 35,
+      "variant": 1,
+      "race": 5,
+      "property": {
+        "skillIndex": 18,
+        "name": "遮蔽术",
+        "targetClass": "t1111110",
+        "pkTargetClass": "t1111111",
+        "targetRangeClass": 0,
+        "positiveEffect": 1,
+        "effectIndex": 5,
+        "effectingStat": 0,
+        "maxLevel": 7,
+        "upgradeType": 1,
+        "rquireUpdateType": 0,
+        "learningGold": 10,
+        "learningSP": 0
+      },
+      "data": {
+        "skill_index": 18,
+        "level": 3,
+        "consumedMp": 16,
+        "maxTargetDistance": 8,
+        "targetRange": 0,
+        "requireSP": 16,
+        "continuityTime": 6000,
+        "coolTime": 5000
+      }
+    },
+    {
+      "resource": 341,
+      "pet_level": 38,
+      "variant": 1,
+      "race": 6,
+      "property": {
+        "skillIndex": 21,
+        "name": "大地之力",
+        "targetClass": "t0000001",
+        "pkTargetClass": "t0001111",
+        "targetRangeClass": 0,
+        "positiveEffect": 0,
+        "effectIndex": 7,
+        "effectingStat": 10,
+        "maxLevel": 7,
+        "upgradeType": 1,
+        "rquireUpdateType": 0,
+        "learningGold": 10,
+        "learningSP": 0
+      },
+      "data": {
+        "skill_index": 21,
+        "level": 3,
+        "consumedMp": 16,
+        "maxTargetDistance": 8,
+        "targetRange": 0,
+        "requireSP": 16,
+        "continuityTime": 0,
+        "coolTime": 5000
+      }
+    }
+  ],
+  "malformed_property_rejections": 142,
+  "formula_dispatch_only": [
+    {
+      "skill": 15,
+      "success": "0x804daa0",
+      "damage": "0x804e830",
+      "healing": "0x804e840",
+      "effect": "0x804e850"
+    },
+    {
+      "skill": 18,
+      "success": "0x804daf0",
+      "damage": "0x804e830",
+      "healing": "0x804e840",
+      "effect": "0x804dde0"
+    },
+    {
+      "skill": 21,
+      "success": "0x804d9f0",
+      "damage": "0x804dbf0",
+      "healing": "0x804e840",
+      "effect": "0x804ddf0"
+    }
+  ],
+  "synthetic_vectors": [
+    {
+      "skill": 15,
+      "caster": 0,
+      "request": "98000f0425000000000000",
+      "alarm": "992510010f00baab",
+      "parsed_alarm": {
+        "caster_kind": 0,
+        "target_kind": 4,
+        "target_id": 37,
+        "raw_result": 1,
+        "skill": 15
+      },
+      "broadcast": "9a5b002580010f00000003",
+      "synthetic_only": true
+    },
+    {
+      "skill": 15,
+      "caster": 1,
+      "request": "98010f0425000000000000",
+      "alarm": "992530010f00baab",
+      "parsed_alarm": {
+        "caster_kind": 1,
+        "target_kind": 4,
+        "target_id": 37,
+        "raw_result": 1,
+        "skill": 15
+      },
+      "broadcast": "9a5b202580010f00000003",
+      "synthetic_only": true
+    },
+    {
+      "skill": 15,
+      "caster": 2,
+      "request": "98020f0425000000000000",
+      "alarm": "992550010f00baab",
+      "parsed_alarm": {
+        "caster_kind": 2,
+        "target_kind": 4,
+        "target_id": 37,
+        "raw_result": 1,
+        "skill": 15
+      },
+      "broadcast": "9a5b402580010f00000003",
+      "synthetic_only": true
+    },
+    {
+      "skill": 18,
+      "caster": 0,
+      "request": "9800120325004433221102",
+      "alarm": "99250c011200baab",
+      "parsed_alarm": {
+        "caster_kind": 0,
+        "target_kind": 3,
+        "target_id": 37,
+        "raw_result": 1,
+        "skill": 18
+      },
+      "broadcast": "9a5b002560011200000003",
+      "synthetic_only": true
+    },
+    {
+      "skill": 18,
+      "caster": 1,
+      "request": "9801120325004433221102",
+      "alarm": "99252c011200baab",
+      "parsed_alarm": {
+        "caster_kind": 1,
+        "target_kind": 3,
+        "target_id": 37,
+        "raw_result": 1,
+        "skill": 18
+      },
+      "broadcast": "9a5b202560011200000003",
+      "synthetic_only": true
+    },
+    {
+      "skill": 18,
+      "caster": 2,
+      "request": "9802120325004433221102",
+      "alarm": "99254c011200baab",
+      "parsed_alarm": {
+        "caster_kind": 2,
+        "target_kind": 3,
+        "target_id": 37,
+        "raw_result": 1,
+        "skill": 18
+      },
+      "broadcast": "9a5b402560011200000003",
+      "synthetic_only": true
+    },
+    {
+      "skill": 21,
+      "caster": 0,
+      "request": "9800150425000000000000",
+      "alarm": "992510011500baab",
+      "parsed_alarm": {
+        "caster_kind": 0,
+        "target_kind": 4,
+        "target_id": 37,
+        "raw_result": 1,
+        "skill": 21
+      },
+      "broadcast": "9a5b002580011500000003",
+      "synthetic_only": true
+    },
+    {
+      "skill": 21,
+      "caster": 1,
+      "request": "9801150425000000000000",
+      "alarm": "992530011500baab",
+      "parsed_alarm": {
+        "caster_kind": 1,
+        "target_kind": 4,
+        "target_id": 37,
+        "raw_result": 1,
+        "skill": 21
+      },
+      "broadcast": "9a5b202580011500000003",
+      "synthetic_only": true
+    },
+    {
+      "skill": 21,
+      "caster": 2,
+      "request": "9802150425000000000000",
+      "alarm": "992550011500baab",
+      "parsed_alarm": {
+        "caster_kind": 2,
+        "target_kind": 4,
+        "target_id": 37,
+        "raw_result": 1,
+        "skill": 21
+      },
+      "broadcast": "9a5b402580011500000003",
+      "synthetic_only": true
+    }
+  ],
+  "synthetic_ends": [
+    {
+      "hex": "4504250001010f04",
+      "parsed": {
+        "kind": 4,
+        "entity": 37,
+        "action": 1,
+        "effects": [
+          {
+            "skill": 15,
+            "effect": 4
+          }
+        ]
+      },
+      "synthetic_only": true
+    },
+    {
+      "hex": "4504250001011507",
+      "parsed": {
+        "kind": 4,
+        "entity": 37,
+        "action": 1,
+        "effects": [
+          {
+            "skill": 21,
+            "effect": 7
+          }
+        ]
+      },
+      "synthetic_only": true
+    }
+  ],
+  "synthetic_owner18_start": "4503250000011205",
+  "selected_next": "341Lv38 -> skill21lv3 -> monster",
+  "skill15_same_batch": "same pet-target transport; separate partial monster observation keyed by skill15",
+  "live_verified": false,
+  "current_configuration_verified": false
+}
