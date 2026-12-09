@@ -1,0 +1,18 @@
+{
+  "task": "t952",
+  "head": "cbff1033f9236e409aaa1e54d47acfcc7bfbae71",
+  "branch": "refs/heads/codex/t952-owner-bind-ui",
+  "stable_patch_equal": true,
+  "integrations": [
+    [
+      "cbff1033",
+      "ba9f388f"
+    ]
+  ],
+  "bundle_verified": true,
+  "bundle_sha256": "ae706a6b776b9d2b325950dd40b554001e9332e10d17eaec5efb9b9cf2ea996b",
+  "status": "verified_archived_worktree_and_exact_branch_removed",
+  "archived_var_count": 25,
+  "archive_manifest_sha256": "50c09c67819ab1862053b56674935d11230a51d9c57963a41def1812d7497827",
+  "archive_path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t952"
+}

@@ -1,0 +1,22 @@
+{
+  "task": "t949",
+  "head": "037925ba31f7355ad1c92cb1823ff5294d605fa7",
+  "branch": "refs/heads/codex/t949-owner-bind-contract",
+  "stable_patch_equal": true,
+  "integrations": [
+    [
+      "82cfccb0",
+      "c0fc72d0"
+    ],
+    [
+      "037925ba",
+      "09e8a668"
+    ]
+  ],
+  "bundle_verified": true,
+  "bundle_sha256": "551987d93eb7b638f7b72b5f8316ceeec53ad598d21a0b45725886c2ec2451eb",
+  "status": "verified_archived_worktree_and_exact_branch_removed",
+  "archived_var_count": 2,
+  "archive_manifest_sha256": "9db04b0ea4f6ceb07a30377b65abd99e7bd326aae2613cc8f1e8209944763c33",
+  "archive_path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t949"
+}
