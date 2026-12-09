@@ -1,0 +1,127 @@
+{
+  "milestone": "T918 finite original configuration, state correction, normal UI and driver acceptance; live family evidence remains pending",
+  "rows": [
+    {
+      "task": "t913",
+      "worktree": "/Users/jun/.codex/worktrees/t913/lrmm-web",
+      "branch": "codex/t913-pet-debuff-core",
+      "base": "ce30b6450a9ff1fcebd34ff4629905491ad675b9",
+      "head": "38da616881b6fc144d84639e721ff534b3e65eb5",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "38da616881b6fc144d84639e721ff534b3e65eb5",
+          "integrated": "a3ff8dd8718b729613dea8ea87acdcb620eb006e",
+          "exact_patch_sha256": "4fcdff6e7743618708b83d41371ef52dfc7fdf7afdc35490f9183964d3adaf33"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t914",
+      "worktree": "/Users/jun/.codex/worktrees/t914/lrmm-web",
+      "branch": "codex/t914-pet-debuff-ui",
+      "base": "ce30b6450a9ff1fcebd34ff4629905491ad675b9",
+      "head": "2d418c05e89311eeae142d3fd6789c64f1e3a9e6",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "2d418c05e89311eeae142d3fd6789c64f1e3a9e6",
+          "integrated": "8c245d9f522e9f94291442d9d4f8b69e65583a54",
+          "exact_patch_sha256": "03ce802adbf60dbb2aefbe537c5f16a556cdda52567e36d53bd390b216a6ee68"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t915",
+      "worktree": "/Users/jun/.codex/worktrees/t915/lrmm-web",
+      "branch": "codex/t915-pet-family-live-driver",
+      "base": "e33196c7c8e8ef4c4a6e60e159f59ed04b009481",
+      "head": "dfefe0fe8a06f66234a3af516333458a1d4a1b75",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "dfefe0fe8a06f66234a3af516333458a1d4a1b75",
+          "integrated": "d78a3393cb8d57cfff259fe2f8dae7cd77a51335",
+          "exact_patch_sha256": "23eb5805e2527aab0c84872cbf57d49c68ce900d9d0d88fa0447b01b941d0a43"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t916",
+      "worktree": "/Users/jun/.codex/worktrees/t916/lrmm-web",
+      "branch": "codex/t916-pet-family-review",
+      "base": "b0f72b390e6baec368ca8065052e5bfdfec96528",
+      "head": "ee793c948dde9222f6d4817323c1b9bf61598d07",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "ee793c948dde9222f6d4817323c1b9bf61598d07",
+          "integrated": "c20c48c2e68325df5dbb791c6d06355ca34ba7ae",
+          "exact_patch_sha256": "9dc722453ab266522db673238423cb28b506291d3616772b6d02e57028ebe7bc"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t917",
+      "worktree": "/Users/jun/.codex/worktrees/t917/lrmm-web",
+      "branch": "codex/t917-pet-revival-prerequisite",
+      "base": "09a411b4550fe423a75a0460bdc5d2b5c37949f1",
+      "head": "99cf753137d4809bf24ffc3c2841adc7142c7681",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "99cf753137d4809bf24ffc3c2841adc7142c7681",
+          "integrated": "ddc83d298ff1ab5744f7f72f2cc259813aab4625",
+          "exact_patch_sha256": "b0c31dfa2bfa3e51fd3ee266bac3d58fd0b7548e1452ee4de392c1889ee7b99b"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t918",
+      "worktree": "/Users/jun/.codex/worktrees/t918/lrmm-web",
+      "branch": "codex/t918-current-active-family",
+      "base": "98c9c2f9f1d048776d46b69e4ee3e2e3056f8a23",
+      "head": "cc11c4bc8e73105fc9dde2ebe37371933e497fe3",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "cc11c4bc8e73105fc9dde2ebe37371933e497fe3",
+          "integrated": "3fcd74383ed1fa5b9757928c3330f06a0a935b76",
+          "exact_patch_sha256": "ed31594f538cb586ff5f66949390027dc7c93a80f90e624132f53e7b71b19cfe"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "plan_sha256": "0201a0101dc0ab7fa4b354dd62e36bd23f9aa1700f9d055ac0e80a7ec771fc81",
+  "tool_sha256": "064306421f90a7f4c033a68cd6a84f01c0aa7f913ba19d1b3180f819e6eec61f",
+  "bundle": "var/milestone-archives/t918/accepted-task-branches.bundle",
+  "bundle_sha256": "39de35a0de0286d7f101abad16feadc841f03421256826b9dae067313c71b506",
+  "bundle_verified": true,
+  "complete": true,
+  "attachments_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client",
+    "codex/t919-active-pet-live-driver",
+    "codex/t920-pet-original-presentation"
+  ],
+  "retained_reasons": "main/current integration and active T919/T920. Removed tasks accepted only within code/offline/source/normal-browser scope; real family casts and original audio/visual remain in main FEATURES/CURRENT queues."
+}
