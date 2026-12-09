@@ -1,0 +1,14 @@
+{
+  "task": "t1004",
+  "head": "5329f32b997c396716f280731268fa5d63c6ef55",
+  "branch": "codex/t1004-cleanse-ui",
+  "integrated": "d87c0296",
+  "stable_patch_equal": true,
+  "bundle_verified": true,
+  "bundle_sha256": "daeb4cf483ed8bb5873fd9d5608fcf8afbf3e57fd9d62660f74a9255d262452a",
+  "archived_file_count": 1,
+  "archive_manifest_sha256": "e77674a4f2f6e8189b33fe0cffcb2df90f17d83df8ba54a4945675787bfe7eaa",
+  "archive_path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1004",
+  "status": "verified_archived_worktree_and_exact_branch_removed",
+  "milestone": "T1007 integration full regression and offline normal-page acceptance; actual25 still pending, resource gap preserved"
+}

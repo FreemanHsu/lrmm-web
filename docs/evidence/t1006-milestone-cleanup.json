@@ -1,0 +1,14 @@
+{
+  "task": "t1006",
+  "head": "ce77d52d19a081f25472aef8ef8059a930de19fd",
+  "branch": "codex/t1006-active-pet-save-probe",
+  "integrated": "a68ddf2b",
+  "stable_patch_equal": true,
+  "bundle_verified": true,
+  "bundle_sha256": "57cc859a7715b084d6da3b43ba16e905f3a4b46ec25ca607d66cde2c47f45ba9",
+  "archived_file_count": 0,
+  "archive_manifest_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "archive_path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1006",
+  "status": "verified_archived_worktree_and_exact_branch_removed",
+  "milestone": "T1007 integration full regression and offline normal-page acceptance; actual25 still pending, resource gap preserved"
+}

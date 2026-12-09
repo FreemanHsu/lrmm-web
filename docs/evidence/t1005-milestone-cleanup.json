@@ -1,0 +1,14 @@
+{
+  "task": "t1005",
+  "head": "45e87b4ba7d2092a5dc53753ca78dfe85f812459",
+  "branch": "codex/t1005-cleanse-session",
+  "integrated": "d858e51e",
+  "stable_patch_equal": true,
+  "bundle_verified": true,
+  "bundle_sha256": "69e7a75c9136f0eb4800e89bda1b5cb1452e831719bdeb1189b74ff65b811dfb",
+  "archived_file_count": 0,
+  "archive_manifest_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "archive_path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1005",
+  "status": "verified_archived_worktree_and_exact_branch_removed",
+  "milestone": "T1007 integration full regression and offline normal-page acceptance; actual25 still pending, resource gap preserved"
+}

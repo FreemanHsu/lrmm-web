@@ -103,6 +103,14 @@
     "bytes": 21216,
     "sha256": "42e6064cdc16547ec9d17114925c56dd9d9a4ebbebade4df7380dd86292800b6"
   },
+  "runtime/lease.json": {
+    "bytes": 721,
+    "sha256": "e3f5b63d45965c5a3ec62c7a40b43f7ffa6384cb9a31def57e5006a3a9f628b2"
+  },
+  "runtime/loaded-runtime.json": {
+    "bytes": 60255,
+    "sha256": "d4202de534fd4c76e75ed0449db69308da6636dbb7b446b0bca27d9591657bee"
+  },
   "t1007-cleanse-backend01.log": {
     "bytes": 180,
     "sha256": "0a376e1ace42c736a85635b4be9be0d07d636b66686ab5845a4c5cb57cefe996"
