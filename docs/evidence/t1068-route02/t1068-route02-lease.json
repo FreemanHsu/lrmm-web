@@ -1,0 +1,38 @@
+{
+  "owner": "root",
+  "status": "released",
+  "character": "arlen1707",
+  "slot": 0,
+  "character_profile": "slot0-pocket8",
+  "phase": "route",
+  "source_commit": "cc08e3c533390813e77d85f1345313014188f87f",
+  "purpose": "T1068 bounded NPC300 route",
+  "max_check_passage": 1,
+  "max_ask_guidance": 1,
+  "max_moves": 140,
+  "max_seconds": 1800,
+  "max_recalls": 0,
+  "script_sha256": "b93d122367ac88da62c220e0ad90177f6e3b585c292f0d84b9bd46831581bf37",
+  "runtime_sha256": "59bee52ec2db1d73050c76dc49167150ec73f32a005f367e4290138ae1ead68e",
+  "issued_at_utc": "2026-12-09T21:29:09.550348+00:00",
+  "expires_at_utc": "2026-12-09T21:58:57.262294+00:00",
+  "prior_route_elapsed_seconds": 12.288054,
+  "before_offline_epoch": 752,
+  "before_last_close": {
+    "epoch": 750,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "gateway_pid": 24721,
+  "ssh_pid": 24720,
+  "expected_end": "Exact own normal logout, preserve original result and full assets; no unresolved business retry",
+  "released_at_utc": "2026-12-09T21:35:15.210056+00:00",
+  "report_sha256": "80fea10db35741b3c2a93153bb1d86d32aa3b6049f8f5eeed9b69c3eab5dacec",
+  "offline_after_sha256": "a83e97cc4a72c37af600a1e64f5eda4ef337427c09f53d91c8ec3ff68972ced4",
+  "normal_close_verified": true,
+  "offline_epoch": 759
+}

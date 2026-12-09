@@ -1,0 +1,15 @@
+{
+  "status": "independent_route02_pass_reply_recovery_return_verified",
+  "report_sha256": "80fea10db35741b3c2a93153bb1d86d32aa3b6049f8f5eeed9b69c3eab5dacec",
+  "raw_count": 568,
+  "moves_current": 65,
+  "moves_total": 69,
+  "execution_seconds": 296.346149,
+  "total_execution_seconds": 308.634203,
+  "source_count": 533,
+  "current_source_mismatches": [],
+  "backend_mismatches": [],
+  "normal_close_verified": true,
+  "quest42_observed": false,
+  "persistence_verified": false
+}

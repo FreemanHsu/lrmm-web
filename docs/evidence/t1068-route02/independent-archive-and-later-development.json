@@ -1,0 +1,22 @@
+{
+  "gateway/client.py": {
+    "original_commit_sha256": "c05a27070ec829508568bc3ff315080ec52ea5c0b5a0640e4c653fdb9396cf9d",
+    "current_sha256": "5c0a2ffda9fd9572c54ed2523483debe8cfafc63cca88c4a35c367e2ae3b4919"
+  },
+  "web/index.html": {
+    "original_commit_sha256": "ad8fad141eecff4588b80f4ae910affb415cff1d5a3d693a576f8105709ca11a",
+    "current_sha256": "50c4ae0d130b4e2c4e3750b9781694d0fcc02bf44ab44f4004bada2273111ac1"
+  },
+  "web/world-player.js": {
+    "original_commit_sha256": "bbb2d471d4f027b31a5f0c21f9a1b58d84cc065d01f121dda9307e89b8181f08",
+    "current_sha256": "e224441c38a326f3341903b228b9ab0b6473cf1bd72dd29b8fcb227fc1aa5495"
+  },
+  "report.json.gz": {
+    "decompressed_sha256": "80fea10db35741b3c2a93153bb1d86d32aa3b6049f8f5eeed9b69c3eab5dacec",
+    "bytes": 118147695
+  },
+  "packets.ndjson.gz": {
+    "decompressed_sha256": "ed1a496f44da000b759fab36aa65162a0c5da75e75c714ee0753fdb5c95bde71",
+    "bytes": 75956
+  }
+}

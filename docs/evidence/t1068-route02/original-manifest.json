@@ -1,0 +1,12 @@
+{
+  "report.json": {
+    "bytes": 118147695,
+    "sha256": "80fea10db35741b3c2a93153bb1d86d32aa3b6049f8f5eeed9b69c3eab5dacec",
+    "archive": "report.json.gz"
+  },
+  "packets.ndjson": {
+    "bytes": 75956,
+    "sha256": "ed1a496f44da000b759fab36aa65162a0c5da75e75c714ee0753fdb5c95bde71",
+    "archive": "packets.ndjson.gz"
+  }
+}

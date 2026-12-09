@@ -1120,3 +1120,7 @@ T877–T879 value澄清：公开数值仅总1下kind4行1的u16与kind4行14原�
 ## T975 有限原证补充：移动怪请求语义
 
 见evidence/t975-moving-monster-contract。原客户端已核选择→98链无怪物静止或8格门，服务器按处理时current/射线/关系判定；6C/78没有AI queued目标/代次。此结论不修改T970当前静止怪产品接口，不构成执行时范围保证；待后续独立实现和实服。
+
+## T1075实际范围与T1077自身目标增量
+
+T1068 route02在cc08e3c5完成真实NPC300 pass咨询/零任务42/两恢复/正常返回退出，原回复与完整资产验收见tasks/T1075-npc300-route02-acceptance.md；不覆盖no_pass、165写、22/116或SQL保存。T1077-pet18-self-contract.md为在建精确self目标接口，补充原T1015 owner-only限制但不降低原主人MP/99/45三证；owner profile/收据不变，新self分支独立kind/result_observed、同宠generation、当前效果未知，未集成实测前不得称可用。self实际距离为caster→自身0，owner原8格保持，双方仍须权威静止和归属前件。
