@@ -97,3 +97,5 @@ web/*
 !web/forest-attached-effect.js
 
 !web/area-heal-presentation.js
+
+!web/area-damage-ui.js

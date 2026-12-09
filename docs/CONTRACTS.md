@@ -860,3 +860,5 @@ POST `/api/skill/area-damage` 精确沿11的epoch/request_id/expected{skill:13,l
 `AreaDamageUI(view)`新文件，view{live,getTarget,areaDamageGate}同11，DOM前缀area-damage及title/target/state/select/confirm/cancel/preview/status/results；sync/event/clear/getProfile/selected/select/confirm/cancel/paint/busy沿11。当前怪中心预览/取消零POST/一次确认，按真实行展示伤害/抵挡/未归属；不写HP/MP，不虚构名单。failed为已决无伤害/不扣MP但冷却的明确文案，释放flight、不触发refresh，结果列表空；新技能可与旧技能切换且共享CD。正常模块严格支持两级冻结profile、epoch/stream/request与迟HTTP隔离。
 
 任务隔离：T877仅新profiles/codec/intent及独立单测；T878仅新UI与JS测试；T879仅新session及独立harness测试。root独占client/standalone/capture/index/world-player/live/quickbar/.gitignore/scripts和总记录/实服/共享缓存。代理不读取凭据、不联网、不Chrome、不运行真实游戏、无共享产物构建；以本提交共同基线工作，提交后待root审查。原表现/PK/完整各分支仍欠，不借本契约称实服验收。
+
+T877–T879 value澄清：公开数值仅总1下kind4行1的u16与kind4行14原值0；kind0..3所有行value=null（含14）。kind4行14原值非0则value=null并令意图unconfirmed，不能制造0。非怪物语义未支持仍可保留已知结果指示，但不投影其HP。

@@ -6,6 +6,7 @@ from entry import servers,characters
 from settings import account
 from area_skill import area_stun_request
 from area_heal_codec import area_heal_request
+from area_damage_codec import area_damage_request
 from skill_cast import self_heal_request,self_evasion_request,self_effect_request,fireball_request,monster_stun_request
 from pet_heal_intent import pet_heal_request
 
@@ -422,6 +423,10 @@ class GameClient:
         """Fixed12 own center, private identity from this authenticated socket."""
         await self._send_self_skill_guarded(entity_id,guard,
             lambda entity,identity:area_heal_request(entity,kind,identity),'Area-heal')
+    async def send_area_damage_guarded(self,monster_id,guard):
+        """Fixed character13/monster center; server owns actual area membership."""
+        await self._send_self_skill_guarded(monster_id,guard,
+            lambda target,_identity:area_damage_request(target),'Area-damage')
     async def send_area_stun_guarded(self,monster_id,guard):
         """Fixed character11/monster center; no target array or private tail."""
         await self._send_self_skill_guarded(monster_id,guard,
