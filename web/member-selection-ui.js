@@ -74,7 +74,7 @@ class MemberSelectionUI {
    row.appendChild(select);row.appendChild(save);this.groups.appendChild(row);this.groupButtons.push(select);this.saveButtons.push(save);
   }
   this.status=make('p');this.status.setAttribute('role','status');this.status.setAttribute('aria-live','polite');
-  this.help=make('p','上排 1–8 恢复组，` 动态全选；勾选成员后点击“保存到组”，或在游戏区域按 Ctrl+1–8 保存。组 1–8 均可改写，本机按角色保存。勾选与任意 Ctrl 键为网页适配，仅改变后续移动与普通攻击成员。');
+  this.help=make('p','上排 1–8 恢复组，` 动态全选；勾选成员后点击“保存到组”，或在游戏区域按 Ctrl+1–8 保存。组 1–8 均可改写，本机按角色保存。勾选与任意 Ctrl 键为网页适配。当前选择用于后续移动、普通攻击及支持直用的 F 键普通药；用药须只选一名成员，满值仍消耗。');
   for(const node of [this.controls,this.subsets,this.groups,this.status,this.help])this.panel.appendChild(node);
   container.replaceChildren(this.panel);
   this._keydown=event=>{

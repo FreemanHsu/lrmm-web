@@ -381,6 +381,10 @@ class ReturnSubmitTests(unittest.TestCase):
         closes={'501':origin,'504':s['transport']['last_close']}
         kw=dict(start_epoch=504,start_retry=1,origin_close=origin,goal='online',expected_map='017')
         self.assertTrue(d.auth_progress(s,events,deepcopy(closes),**kw)['extra_used'])
+        other=deepcopy(s);other['world']['player']['name']='arlen1707'
+        with self.assertRaises(AssertionError):d.auth_progress(other,events,deepcopy(closes),**kw)
+        self.assertTrue(d.auth_progress(other,events,deepcopy(closes),expected_character='arlen1707',**kw)['accepted'])
+        with self.assertRaises(AssertionError):d.auth_progress(s,events,deepcopy(closes),expected_character='arlen1707',**kw)
         for change in ('missing_origin','second_retry','wrong_map','business','missing_rejected_close'):
             ss=deepcopy(s);ee=deepcopy(events);cc=deepcopy(closes);kk=dict(kw)
             if change=='missing_origin':cc.pop('501')

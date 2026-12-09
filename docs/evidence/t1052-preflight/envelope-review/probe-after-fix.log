@@ -1,0 +1,73 @@
+{
+  "sha256": "a19464eabc9571a7265eccdab61ad4f62ff3bf45f30012f816a224c4c6c2be8a",
+  "results": [
+    {
+      "case": "exact_changed_entry_generation",
+      "accepted": false,
+      "error": "Exact selected slot0 online world required"
+    },
+    {
+      "case": "exact_changed_entity_id",
+      "accepted": false,
+      "error": "Exact selected slot0 online world required"
+    },
+    {
+      "case": "decorated_first3704",
+      "accepted": false,
+      "error": "Complete ordinary current source"
+    },
+    {
+      "case": "resync_status_only_receipt",
+      "accepted": false,
+      "error": "Only complete confirmed own item may enter recovery"
+    },
+    {
+      "case": "bad_uuid_fresh_True",
+      "continued": false,
+      "errors": [
+        {
+          "type": "RootOwnershipRejected",
+          "reason": "ValueError"
+        }
+      ]
+    },
+    {
+      "case": "bad_uuid_fresh_False",
+      "continued": false,
+      "errors": [
+        {
+          "type": "RootOwnershipRejected",
+          "reason": "ValueError"
+        }
+      ]
+    },
+    {
+      "case": "resync_unarmed",
+      "continued": false,
+      "recovery_retained": false,
+      "stages": [],
+      "requests": 3
+    },
+    {
+      "case": "resync_source",
+      "continued": false,
+      "recovery_retained": false,
+      "stages": [],
+      "requests": 3
+    },
+    {
+      "case": "resync_continue",
+      "continued": true,
+      "recovery_retained": true,
+      "stages": [
+        "post_resync"
+      ],
+      "requests": 4
+    },
+    {
+      "case": "duplicate_item",
+      "first": true,
+      "second": false
+    }
+  ]
+}

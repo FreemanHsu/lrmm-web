@@ -172,7 +172,7 @@ def transition(before,after):
     return dict(from_map=source,to_map=target,b0=1,b1=b1,handoff=deepcopy(b['handoffs'][-1]) if b1 else None,
         entry_cell=deepcopy(after['world']['player']['cell']))
 
-def auth_progress(s,events,closes,*,start_epoch,start_retry,origin_close=None,extra_available=True,goal='online',expected_map='017'):
+def auth_progress(s,events,closes,*,start_epoch,start_retry,origin_close=None,extra_available=True,goal='online',expected_map='017',expected_character='1707120702'):
     """One narrow manager0 -> next manager1 exception, never a general retry gate.
     Polling remains read-only until a complete accepted boundary proof exists.
     """
@@ -225,7 +225,7 @@ def auth_progress(s,events,closes,*,start_epoch,start_retry,origin_close=None,ex
         and s['transport']['zone_connections']==(1 if goal=='online' else 0),
         'Accepted authentication must preserve exact predecessor and Zone count')
     if goal=='selecting':require(not s['ready'] and s['world'] is None,'Initial authentication must stop at normal selection')
-    else:require(s['ready'] is True and s['world']['map']==expected_map and s['world']['player']['name']=='1707120702'
+    else:require(s['ready'] is True and s['world']['map']==expected_map and s['world']['player']['name']==expected_character
         and s['world']['player']['type']==0,'Owned recovery must return exact current character/map')
     return dict(accepted=True,epoch=epoch,retry=retry,extra_used=bool(extra),actual_closes=deepcopy(closes),
         manager_results=[dict(epoch=e['epoch'],id=e['id'],result=e['result']) for e in events

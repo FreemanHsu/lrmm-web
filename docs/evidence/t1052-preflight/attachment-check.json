@@ -1,0 +1,28 @@
+{
+  "checked_at_utc": "2026-12-09T19:10:41.197171+00:00",
+  "fresh_main_attachments": [
+    "/Users/jun/.codex/worktrees/t1048/lrmm-web",
+    "/Users/jun/.codex/worktrees/t1049/lrmm-web"
+  ],
+  "old_requested_attachments_remaining": [],
+  "old_directories_exist": {
+    "t948": false,
+    "t949": false,
+    "t950": false,
+    "t951": false,
+    "t952": false,
+    "t954": false,
+    "t956": false,
+    "t958": false,
+    "t962": false,
+    "t963": false,
+    "t964": false,
+    "t966": false,
+    "t967": false,
+    "t968": false,
+    "t969": false,
+    "t970": false
+  },
+  "action": "No remove needed; only retained current milestone trees attached. No recovery materials, branches, code or service changed.",
+  "sidechat_recovery": "/Users/jun/.codex/visualizations/2026/12/09/01a25a27-dc54-7db0-aafa-352cca558659/worktree-attachment-recovery.json"
+}
