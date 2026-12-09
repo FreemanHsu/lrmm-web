@@ -1,0 +1,29 @@
+{
+  "task": "T924",
+  "base": "3e03446a8f9d451e270407588103ecc1bff3a88a",
+  "checks": {
+    "source_replay_byte_equal": true,
+    "python_ast": true,
+    "live": false,
+    "pixel_export": false
+  },
+  "unique_var": [],
+  "files": {
+    "docs/evidence/t924-map-frontier/check.py": {
+      "bytes": 6242,
+      "sha256": "38d3ab5153ca10244f2362e13339f04e27c0dae9c5f338ca770c30fc2b3c4ad3"
+    },
+    "docs/evidence/t924-map-frontier/source.json": {
+      "bytes": 20709,
+      "sha256": "2a932e3396bb83b243dac37db1e707f437a3d2e5a1561bad96e0e5dc25a68e52"
+    },
+    "docs/research/t924-next-playable-map.md": {
+      "bytes": 10793,
+      "sha256": "074a3d43bfdd552555a2e82e1891715ca0e490cb750b82bc4b5526b59cc2d89d"
+    },
+    "docs/tasks/T924-next-playable-map.md": {
+      "bytes": 2810,
+      "sha256": "4054176a16d567636825431e0da2dc324a8bba1d77da852ef83e10cab6c843b7"
+    }
+  }
+}
