@@ -1,0 +1,12 @@
+--- a/var/t1084_self_cast_root.py
++++ b/var/t1084_self_cast_root.py
+@@ -50,7 +50,8 @@
+         def state(self):
+             s=super().state()
+             anchor=self.self_cast_anchor
+-            sent=[q for q in self.report['requests'] if q['path']==self.automatic_cleanup_path]
++            sent=[q for q in self.report['requests'] if anchor and q['path']==self.automatic_cleanup_path
++                  and strict_equal(q['body'],anchor['request_body'])]
+             explicit=any(q['path'] in ('/api/resync','/api/logout','/api/characters/cancel') for q in self.report['requests'])
+             if anchor and len(sent)==1 and strict_equal(sent[0]['body'],anchor['request_body']) and not explicit and self.recovery is None:
+                 before=anchor['before']

@@ -1125,6 +1125,6 @@ T877–T879 value澄清：公开数值仅总1下kind4行1的u16与kind4行14原�
 
 T1068 route02在cc08e3c5完成真实NPC300 pass咨询/零任务42/两恢复/正常返回退出，原回复与完整资产验收见tasks/T1075-npc300-route02-acceptance.md；不覆盖no_pass、165写、22/116或SQL保存。T1077-pet18-self-contract.md为在建精确self目标接口，补充原T1015 owner-only限制但不降低原主人MP/99/45三证；owner profile/收据不变，新self分支独立kind/result_observed、同宠generation、当前效果未知，未集成实测前不得称可用。self实际距离为caster→自身0，owner原8格保持，双方仍须权威静止和归属前件。
 
-## T1087另一自有活动宠目标（待实现）
+## T1087另一自有活动宠目标（当前有效）
 
-有效待实施合同见tasks/T1087-pet18-other-contract.md，原证见T1085。六字段other target、独立other_pet_casters能力与pet_positive_other双证结果语义；不覆盖owner三证或self四字段契约，不扩远端/口袋/任意技能。无真实other施放证据。
+有效合同见tasks/T1087-pet18-other-contract.md，原证见T1085，产品6ff6f5e1/72099e8c与root73028712已实施。六字段other target、独立other_pet_casters能力与pet_positive_other双证结果语义；不覆盖owner三证或self四字段契约，不扩远端/口袋/任意技能。T1094首次实际769原99(1)+施法宠MP16形成result_observed；宠当前效果、收益与结束仍未知。T1093驱动另外核完整施放窗口的相邻MP，终态收据冻结不表示后续额外下降可忽略。完整收回/恢复接续及原失败见CURRENT/T1094；离线和首个请求结果不代表全部验收。

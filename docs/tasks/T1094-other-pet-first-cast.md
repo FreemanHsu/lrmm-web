@@ -11,3 +11,9 @@ root封装复用现有make_session/RootPositive鉴权、精确session归属、�
 var/t1094_other_cast_root.py候选及两兼容patch经独审离线guard核查后由root应用；原封装已归档，不改历史evidence。lease记录持有人、角色、用途、来源、前像、网关、各动作预算、截止和释放状态；未准备lease前所有角色操作权released。
 
 验收区分真实原99/施法宠MP、未知宠效果/收益、异常、刷新/恢复/完整资产；原随机失败不写成功，原工具失败不改passed，不声称SQL、完整保存或全局宠vital问题修复。
+
+## 首次实际有限结果
+
+源f154401d、加载22b9927d；root fresh768后唯一769登录。正常5→active0、1→active1两召唤confirmed；一次other target1/id22/双generation，原99(1)、caster MP61→45，正常页面显示请求成功与16MP消耗，宠效果未知。完整施法窗口仅一次16下降后自然45→48，无额外下降；预览取消和硬刷新零POST。target active1回首空1 confirmed，逐包生命周期及全资产保护核同。
+
+caster第二recall按钮click1000ms超时，原报告failed；只有目标那一次recall POST/8C，无第二召回或resync。随后正常logout770，fresh离线完整last_close769，553源全部核同，操作权释放。尾部caster48→51有原自然BD，root纯比较完整其它资产/身份核同。按钮原因尚待有限离线诊断，不能仅凭自然MP更新推定实际DOM状态。独审与余下召回恢复继续；绝不重放成功技能。原报告、原包、截图、封装、lease、前像合成来源及root有限audit见evidence/t1094-other-actual01。
