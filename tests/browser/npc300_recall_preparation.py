@@ -138,7 +138,7 @@ def interval(before, after, life, rows, *, body=None, baseline=None):
             and _rows(life.snapshot()['records']) == before['world']['pets']
             and life.snapshot()['revision'] == before['world']['pet_roster_revision'], 'Stale source lifecycle')
     out = dict(raw=deepcopy(rows), receipt=None, vitals=[], timers=[], pet_equipment_timers=[],
-               non_source_pets=[], protected_differences=[], persistence_verified=False)
+               non_source_pets=[], source_mp_clamps=[], protected_differences=[], persistence_verified=False)
     tracker = None
     if body is not None:
         require(set(body) == {'epoch', 'request_id', 'active_slot', 'expected_source'}
@@ -161,18 +161,46 @@ def interval(before, after, life, rows, *, body=None, baseline=None):
         if packet[0] in (0xbc, 0xbd):
             key = '0:' + str(packet[1]); records = prior.snapshot()
             record = records['records'].get(key) or records['retired'].get(str(packet[1]))
-            require(record is not None, 'Unknown vital source'); old = record['projection']['view']
+            require(record is not None, 'Unknown vital source')
+            old_record = record; old = record['projection']['view']
         life.apply(packet, before['epoch'], seq)
         if packet[0] in (0xbc, 0xbd):
             records = life.snapshot(); record = records['records'].get(key) or records['retired'].get(str(packet[1]))
             now = record['projection']['view']
-            require(all(old['stats'][i] <= now['stats'][i] <= now['stats'][i+2] for i in (10, 11)),
-                    'Pet vitality decreased; unresolved HPMP debt is not normal recall')
+            require(old['stats'][10] <= now['stats'][10] <= now['stats'][12],
+                    'Pet HP vitality decreased; unresolved HPMP debt is not normal recall')
+            classification = 'actual_BC_BD_observed_not_persistence'
+            if now['stats'][11] < old['stats'][11]:
+                # T1070 original BattleOff -> SendRefreshSTS clamps MP before
+                # source BC. This finite profile is NOT a generic vital waiver.
+                source = body['expected_source'] if tracker else {}
+                profile = {543: [3709, 3709, 3709], 2035: [0, 0, 0], 2034: [0, 0, 0]}
+                require(tracker is not None and packet[0] == 0xbc and packet[1] == body['active_slot']
+                        and key in prior.snapshot()['records']  # BC precedes53, not a retired source.
+                        and old_record['generation'] == record['generation'] == source['generation']
+                        == tracker.public()['source_generation']
+                        and before['epoch'] == after['epoch'] == body['epoch'] == tracker.public()['epoch']
+                        and all(p['resource'] == source['resource'] and p['equipment_slots'] == 3
+                                and p['equipment_items'] == profile.get(source['resource'])
+                                and p['storage'] == 0 and p['slot'] == body['active_slot']
+                                and p['variant'] in (0, 1) for p in (source, old, now))
+                        and 0 <= now['stats'][4] <= 65525
+                        and now['stats'][13] == now['stats'][4] + 10 < old['stats'][13]
+                        and now['stats'][11] == min(old['stats'][11], now['stats'][13]),
+                        'Pet MP vitality decreased outside exact recall source BC max-MP clamp')
+                classification = 'actual_recall_source_max_mp_clamp_not_persistence'
+                out['source_mp_clamps'].append(dict(actor=key, generation=record['generation'],
+                    epoch=body['epoch'], before_mp=old['stats'][11], after_mp=now['stats'][11],
+                    before_max_mp=old['stats'][13], after_max_mp=now['stats'][13],
+                    new_stat4=now['stats'][4], raw=deepcopy(row), classification=classification,
+                    persistence_verified=False))
+            else:
+                require(now['stats'][11] <= now['stats'][13], 'Invalid bounded pet MP')
             if not tracker or packet[1] != body['active_slot']:
                 require(all(old['stats'][i] == now['stats'][i] for i in range(14) if i not in (10, 11))
                         and old['synergy'] == now['synergy'], 'Non-source pet stat/synergy changed')
             out['vitals'].append(dict(actor=key, before=old, after=now, raw=deepcopy(row),
-                classification='actual_BC_BD_observed_not_persistence'))
+                classification=classification))
         if tracker: result = tracker.observe(packet, prior, life, before['epoch'], seq)
     require(not life.snapshot()['retired'] and _rows(life.snapshot()['records']) == after['world']['pets']
             and life.snapshot()['revision'] == after['world']['pet_roster_revision'], 'Actual full lifecycle/after mismatch')

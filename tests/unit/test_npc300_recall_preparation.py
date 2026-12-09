@@ -337,6 +337,64 @@ class RecallPreparation(unittest.TestCase):
         after, packets, life, body = step(s, rows)
         self.assertEqual(f.interval(s, after, life, packets, body=body)['destination']['hp'], 0)
 
+    def test_t1071_exact_source_bc_mp_clamp_three_profiles(self):
+        for slot in (0, 1, 2):
+            s, prefix = historical(); p = s['world']['pets']['0:'+str(slot)]
+            stats = deepcopy(p['stats']); stats[13] = stats[4]+10
+            stats[11] = min(stats[11], stats[13])
+            self.assertLess(stats[11], p['stats'][11])
+            update = struct.pack('<BB14HB', 0xbc, slot, *stats, p['synergy'])
+            after, rows, life, body = step(s, prefix, slot, updates=[update])
+            out = f.interval(s, after, life, rows, body=body)
+            self.assertEqual(len(out['source_mp_clamps']), 1)
+            self.assertEqual(out['vitals'][0]['classification'], 'actual_recall_source_max_mp_clamp_not_persistence')
+            self.assertFalse(out['source_mp_clamps'][0]['persistence_verified'])
+            self.assertEqual(out['destination']['stats'][11:14:2], [stats[11],stats[13]])
+
+    def test_t1071_wrong_max_arbitrary_mp_and_hp_loss_rejected(self):
+        s, prefix = historical(); p = s['world']['pets']['0:0']
+        for mp, maximum, hp, stat4 in ((212,212,p['hp'],201), (210,211,p['hp'],201),
+                                      (211,211,p['hp']-1,201), (211,211,p['hp'],65526)):
+            stats = deepcopy(p['stats']); stats[11] = mp; stats[13] = maximum
+            stats[10] = hp; stats[4] = stat4
+            update = struct.pack('<BB14HB',0xbc,0,*stats,p['synergy'])
+            after, rows, life, body = step(s,prefix,updates=[update])
+            with self.assertRaisesRegex(AssertionError, 'vitality decreased'):
+                f.interval(s,after,life,rows,body=body)
+
+    def test_t1071_non_source_bd_and_cross_entry_do_not_gain_exception(self):
+        s, prefix = historical(); p = s['world']['pets']['0:1']
+        stats = deepcopy(p['stats']); stats[13]=stats[4]+10; stats[11]=min(stats[11],stats[13])
+        update=struct.pack('<BB14HB',0xbc,1,*stats,p['synergy'])
+        after,rows,life,body=step(s,prefix,updates=[update])
+        with self.assertRaisesRegex(AssertionError, 'outside exact'):
+            f.interval(s,after,life,rows,body=body)
+        p=s['world']['pets']['0:0']; maximum=p['stats'][4]+10
+        updates=[struct.pack('<BBBH',0xbd,0,13,maximum),struct.pack('<BBBH',0xbd,0,11,maximum)]
+        after,rows,life,body=step(s,prefix,updates=updates)
+        with self.assertRaises(AssertionError):f.interval(s,after,life,rows,body=body)
+        stats=deepcopy(p['stats']);stats[11]=stats[13]=maximum
+        update=struct.pack('<BB14HB',0xbc,0,*stats,p['synergy'])
+        after,rows,life,body=step(s,prefix,updates=[update]);after['epoch']+=1
+        with self.assertRaises(AssertionError):f.interval(s,after,life,rows,body=body)
+
+    def test_t1071_unknown_resource_and_full_equipment_profile_rejected(self):
+        for resource, items in ((544,[3709]*3),(543,[3709,3709,0]),(2035,[3709]*3)):
+            s, prefix = fixture(1); model=PetLifecycle(s['epoch'])
+            for row in prefix:
+                if row['data'].startswith('670000'):
+                    raw=bytearray.fromhex(row['data']);struct.pack_into('<H',raw,3,resource)
+                    for i,item in enumerate(items):struct.pack_into('<H',raw,103+i*6,item)
+                    row['data']=raw.hex()
+            for i,row in enumerate(f.preparation_frames(prefix,s['epoch'],s['world']['player']['entity_id']),1):
+                model.apply(bytes.fromhex(row['data']),s['epoch'],i)
+            s['world']['pets']=f._rows(model.snapshot()['records']);p=s['world']['pets']['0:0']
+            stats=deepcopy(p['stats']);stats[11]=stats[13]=stats[4]+10
+            update=struct.pack('<BB14HB',0xbc,0,*stats,p['synergy'])
+            after,rows,life,body=step(s,prefix,updates=[update])
+            with self.assertRaisesRegex(AssertionError, 'outside exact'):
+                f.interval(s,after,life,rows,body=body)
+
     def test_original_source_files_and_raw_capture_are_not_modified(self):
         import ast
         tree = ast.parse(Path(f.__file__).read_text())
