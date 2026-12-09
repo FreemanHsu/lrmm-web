@@ -1,0 +1,14 @@
+{
+  "area-heal-assets.js": {
+    "bytes": 14561074,
+    "sha256": "8dc91ebe68ddb95f272a1a786706ef704a7f2c9ee5c3b6d9a2908a386800667d"
+  },
+  "manifest.json": {
+    "bytes": 1559,
+    "sha256": "d2cfc197bdab01de8d2c62c8c9a0a4f47caf062d8d98a2a0654f7d649b9bd052"
+  },
+  "0095.wav": {
+    "bytes": 197548,
+    "sha256": "bfda132b4936c6ff754f2eb055ea39f82cc09c12bb7c50bb7c5eabc6713d69c8"
+  }
+}

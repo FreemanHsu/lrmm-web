@@ -1,0 +1,14 @@
+PASS synthetic: fixed source pins, scripts, INA timing, full frame dimensions and pixels
+PASS synthetic: strict current confirmed12/lv1–2, MP/95 total1, frozen identities and source guards
+PASS synthetic: four same-owner kind namespaces, row order, one center, four sounds and last direction
+PASS synthetic: empty, foreign, unobserved, resisted and unbound rows consumed without later replay
+PASS synthetic: missing center and invalid binding skip only that row, not unrelated valid targets
+PASS synthetic: actual two-level INA timing, center dual timer, completed frame0 then target cleanup, no successor
+PASS synthetic: drawing each pass is scoped to each actor; following movement never restarts time
+PASS synthetic: removal/resource/generation/actor replacement retires only that kind and audio
+PASS synthetic: all full frame bounds, overflow OR/word store, keep30, black writes, sparse skip, clipping and alpha
+PASS synthetic: context mutation/reset/destroy stop audio; history dedup survives same-context reset
+PASS synthetic: finite750ms caster, no target pose or authority mutation, finite effects survive pose cancellation
+PASS synthetic: late draws cannot chain or replay sounds and clock rewind does not rewind steps
+PASS synthetic: audio pending expiry, late resolve/playing, replacement, reset, mute, reject and destroy
+INFO original pack not supplied; 13 synthetic behavior groups passed (not original resource or Windows acceptance)
