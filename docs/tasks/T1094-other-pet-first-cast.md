@@ -17,3 +17,5 @@ var/t1094_other_cast_root.py候选及两兼容patch经独审离线guard核查后
 源f154401d、加载22b9927d；root fresh768后唯一769登录。正常5→active0、1→active1两召唤confirmed；一次other target1/id22/双generation，原99(1)、caster MP61→45，正常页面显示请求成功与16MP消耗，宠效果未知。完整施法窗口仅一次16下降后自然45→48，无额外下降；预览取消和硬刷新零POST。target active1回首空1 confirmed，逐包生命周期及全资产保护核同。
 
 caster第二recall按钮click1000ms超时，原报告failed；只有目标那一次recall POST/8C，无第二召回或resync。随后正常logout770，fresh离线完整last_close769，553源全部核同，操作权释放。尾部caster48→51有原自然BD，root纯比较完整其它资产/身份核同。按钮原因尚待有限离线诊断，不能仅凭自然MP更新推定实际DOM状态。独审与余下召回恢复继续；绝不重放成功技能。原报告、原包、截图、封装、lease、前像合成来源及root有限audit见evidence/t1094-other-actual01。
+
+T1097独立实际复核完成：553源码/加载/lease与原包SHA核同，38个原包重建12个online快照；两summon、一recall原proof及完整资产核同，唯一61→45后只有48/51自然上升，target已口袋1、caster仍active0；唯一logout完整关闭769，终态770。未发现接续资产/来源阻塞，原报告仍failed。独审evidence/t1097-other-actual-review保留初次复核脚本的schema/原包长度等假设错误及修正日志，不能当作实服失败。

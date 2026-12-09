@@ -1,0 +1,10 @@
+{
+  "verification": "verify-04.log is final successful finite audit; original run remains failed",
+  "retained_review_failures": {
+    "verify-01.log": "Review assumption corrected: runtime source set contains cipher-table.json outside 553 driver pins; its current SHA independently matches runtime.",
+    "verify-02.log": "Review label mapping corrected: root_script is t1060_root_runner_before_t1068.py; t1094_other_cast_root.py is root_envelope. Both pins verified.",
+    "verify-03.log": "Initial driver raw proof read includes natural45->48 after cast_result snapshot. Recomputed bounded and recorded windows both preserve identical frozen receipt; complete hard-refresh window independently audited."
+  },
+  "repository_writes": false,
+  "live_actions": false
+}
