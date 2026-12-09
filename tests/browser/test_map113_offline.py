@@ -55,11 +55,11 @@ def verify(page, out, report):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--output', required=True)
-    p.add_argument('--map', choices=['113','114'], default='113')
+    p.add_argument('--map', choices=['113','114','006'], default='113')
     a = p.parse_args()
     global MAP,EVIDENCE
-    MAP=a.map;EVIDENCE='docs/evidence/'+('t795-map113-source.json' if MAP=='113' else 't803-map114-source.json')
-    return run_page(a.output, 't795-map113-browser-' if MAP=='113' else 't803-map114-browser-',
+    MAP=a.map;task={'113':'t795','114':'t803','006':'t925'}[MAP];EVIDENCE=f'docs/evidence/{task}-map{MAP}-source.json'
+    return run_page(a.output, f'{task}-map{MAP}-browser-',
                     [str(Path(__file__).relative_to(ROOT)), EVIDENCE,
                      'tests/browser/test_map003_offline.py'], verify)
 

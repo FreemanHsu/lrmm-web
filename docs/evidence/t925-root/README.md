@@ -1,0 +1,1 @@
+root已重建006，原五文件与T925输出逐项匹配；旧十图30份JSON/JS/validation只替换全局manifest provenance，全部228清单文件核同。此前四条旧已验产物清单漏更新已按历史归档字节证明修正，见t925-cache-manifest-repair.json。50项相关Python与地图collision JS通过，正常Chrome006/111/006加载、原图集和导航数据4项通过。真实移动/切图/恢复尚待，不能从注册声称可玩验收。
