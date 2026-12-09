@@ -1,0 +1,38 @@
+{
+  "archive_checks": "passed",
+  "synthetic_checks": "passed",
+  "windows": 19,
+  "source_files": 20,
+  "result_effects": {
+    "0": [],
+    "1": [
+      "ef090",
+      "ef091"
+    ],
+    "14": [
+      "ef090",
+      "ef091",
+      "ef308"
+    ]
+  },
+  "effect_timelines": {
+    "ef090": {
+      "complete_tick": 82,
+      "nominal_complete_ms": 2050,
+      "cleanup": "next_owner_phase"
+    },
+    "ef091": {
+      "complete_tick": 74,
+      "nominal_complete_ms": 1850,
+      "cleanup": "next_owner_phase"
+    },
+    "ef308": {
+      "complete_tick": 58,
+      "nominal_complete_ms": 1450,
+      "cleanup": "next_owner_phase"
+    }
+  },
+  "original_playback_verified": false,
+  "live_verified": false,
+  "source_checks": "not_run"
+}
