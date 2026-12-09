@@ -14,7 +14,7 @@ T913–T918短期交付均已顺序集成和有限根审。T913/914最初把历�
 
 ## 操作权、进程与最新实服事实
 
-旧37602/37601已关闭，T912旧lease released。root核五端口空后新启动自有网关PID41605/SSH41604、工具session44057，主库产品代码3fcd7438、HEAD85c97cff，仅127.0.0.1:18800；只读核epoch511/offline/world为空，尚无新游戏操作。新独占租约var/t919-active-pet21-lease-01.json为root/arlen1707 slot0/当前活动2034一次21lv7，T919根审后执行；结束须正常offline并记录。下次仍重核实际PID。
+旧37602/37601已关闭，T912旧lease released。root核五端口空后新启动自有网关PID41605/SSH41604、工具session44057，主库产品代码3fcd7438、HEAD85c97cff，仅127.0.0.1:18800；只读核epoch511/offline/world为空，尚无新游戏操作。新独占租约var/t919-active-pet21-lease-01.json为root/arlen1707 slot0/当前活动2034一次21lv7，T919已b06ed397集成，actual01在512仅正常登录/退出513，零技能；初始近距静止怪后续移动，具体超时locator因旧driver未记stage未知。58f68d4e只修发送前有限fresh预览/诊断，38专项通过，等待actual02。结束须正常offline并记录。下次仍重核实际PID。
 
 最新真实操作是T915/49179311：1707120702在509入图003[35,189]，341口袋3仍variant1，正常召唤选项disabled导致driver超时；仅login/select/logout，零8D、98、C3、消费，正常offline510。证据evidence/t912-pet21-prerequisite-failure。不是技能成功、随机失败或复活验证。原LoadMyInfo仅设召唤等级差5/15，15级主人不能召38级宠；因此改用已有高等级活动宠，不为此专门练级。
 
@@ -49,3 +49,5 @@ slot1 **1707120701**仍历史Lv1；任务2不重交，NPC262/task3部署阻塞�
 root已核T918原源逐字一致、当前两行×27列SQL一致且console退出；7新+18既有结果专项、12UI组、正常Chrome26项通过。首次命令误写测试模块名导致ImportError，正确模块7项复跑通过，非产品失败。存活0修正后的Chrome02有13项通过；旧Chrome01以合成active1作为前提不代表有效召唤链。完整默认检查未为这些有限增量重跑，历史完整/分段回归结果见PROGRESS及各任务，不能宣称新提交全套默认通过。
 
 T907和T910里程碑的旧任务树已清理，有精确补丁/var归档/bundle证据。T918本次清理T913–T918六树：停止、干净、精确补丁已集成且无独有var；完成结果以evidence/t918-milestone-cleanup.json为准。原variant错误和未实服边界留在主库，不因清理移出目标。保留main、当前集成分支及活跃T919/T920。每里程碑继续相同安全清理，不动未验/未保存成果或用户分支。
+
+T919 actual01 protected资产根核无差异，完整failed/raw保留evidence/t919-pet21-actual01；同fresh512快照的正常Chrome静态预览零POST通过，说明该静态资格/入口本身可用，不能据此冒称动态实服。当前网关仍41605/offline513，未新施放。T920静态原证已4a92c49b集成，root53源/26窗口重读通过；T921资源包与T922独立表现模块按d8f702cc合同在隔离树开展，不改实服网关/共享缓存。
