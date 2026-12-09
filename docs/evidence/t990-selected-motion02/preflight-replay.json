@@ -1,0 +1,15 @@
+{
+  "script_sha256": "d2d96e117d931abd75e9011de2ac6b8ef04de3ab0d36509fe3512db340cb7907",
+  "authority": {
+    "original66_budget": 7,
+    "original66_effects": [
+      {
+        "kind": 29,
+        "slot": 14
+      }
+    ],
+    "owner_status_omitted": true
+  },
+  "complete_assets_safe": true,
+  "actual_game_server": false
+}

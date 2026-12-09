@@ -1,0 +1,22 @@
+{
+  "status": "accepted_zero_business_selected_owner_position_loading",
+  "epochs": [
+    625,
+    626
+  ],
+  "normal_offline": 627,
+  "owner_saved_cell": [
+    40,
+    181
+  ],
+  "authoritative66_effect29_14": true,
+  "authoritative66_budget": 7,
+  "protected_assets_match": true,
+  "zero_business_intents": true,
+  "no_old_cast_receipt_replayed": true,
+  "pet_vitals_persistence": false,
+  "limits": [
+    "73/74 actual movement separately accepted in t990-selected-motion02; no pet-position persistence, expiry/time/failure/Windows acceptance",
+    "No SQL or full save claim; activepetMP rollback remains unresolved"
+  ]
+}

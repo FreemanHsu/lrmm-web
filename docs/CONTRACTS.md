@@ -4,13 +4,13 @@ T986原4源SHA/32窗口已root重核，见evidence/t986-member-selection-contrac
 
 `POST /api/move-actor`精确`{epoch,actor:{slot,generation,target:[x,y]}}`，slot0主人、1–3对应宠0–2，generation不入原包。原/api/move完整72语义不变。独立SelectedMovePlan复用完整有效roster，所选必须当前variant0；shared request_lock、最终Connection write guard、collision、generation、生命与同entry均核。主人73仍沿唯一写后75移动资格；宠74使用kind pet_move只使旧资格失效，76不能授予主人移动范围证明。单成员移动只通知清该成员普通攻击；全队停止接口保持。
 
-原Move同当前格可不回启动包，运行时C又可能领先报告C。本批对target==reported C且C!=T的单成员请求拒绝，不能当到达/无ACK成功；当前可信死亡或写前死亡亦拒绝。其它发送不明/超时沿已有恢复，不重发，不把选择切换当服务器停止。已通过离线公共/正常Chrome16及独立缺口修复，实际73/74流程仍待。证据evidence/t987-root。
+原Move同当前格可不回启动包，运行时C又可能领先报告C。本批对target==reported C且C!=T的单成员请求拒绝，不能当到达/无ACK成功；当前可信死亡或写前死亡亦拒绝。其它发送不明/超时沿已有恢复，不重发，不把选择切换当服务器停止。已通过离线公共/正常Chrome16及独立缺口修复，T990/623正常数字单选真实74/76与73/75、保护资产/刷新零POST通过，625/626原66加载主人40,181且旧移动资格撤销；新选择普通攻击实服仍待。证据evidence/t987-root、t990-selected-motion02、t990-observe01。
 
 # 当前有效补充 · T978急行术29本人接口
 
 原合同evidence/t976-owner-haste-contract；独立当前配置evidence/t978-haste-configuration，固定两行25字段、COUNT1/1/2及LIMIT3核同，console已退出。显式self_effect_candidates当前集合1/2/3/7/28/29，覆盖下文旧集合；29独立owner_haste_profiles/verified，旧28与T697许可不扩。两级MP50/70、effect14、名义360000/480000、CD15000/25000；完整当前本人效果槽11/14同时空才允许首次流程，任意skill占用拒绝。本人身份/唯一fresh已学/锁/最终写guard/三证/恢复不补旧ACK沿现self-effect。
 
-原BC03严格33B的尾byte是服务器移动预算。仅当前29实际写后/RX屏障后允许这个原投影同步意图role.budget，随后共享MRO完整stats/资产连续性仍核；其它技能、写前变化、旧代和无BC变化仍拒绝。speed不是三证，45和本地名义时长不改移动速度或恢复默认预算；新66与BC保持原权威路径。T981 actual01/611已完成唯一29lv2真实施放：70MP、99(1)、45开始与BC预算5→7；正常刷新零重发，613/614独立新66加载29:14和预算7，旧收据仅历史。实际移动、自然结束伴随BC重算、0/14、覆盖抵消、Windows仍待；T983两次检查停在驱动前置、零移动，不能当通过。
+原BC03严格33B的尾byte是服务器移动预算。仅当前29实际写后/RX屏障后允许这个原投影同步意图role.budget，随后共享MRO完整stats/资产连续性仍核；其它技能、写前变化、旧代和无BC变化仍拒绝。speed不是三证，45和本地名义时长不改移动速度或恢复默认预算；新66与BC保持原权威路径。T981 actual01/611已完成唯一29lv2真实施放：70MP、99(1)、45开始与BC预算5→7；正常刷新零重发，613/614独立新66加载29:14和预算7，旧收据仅历史。T990/623真实单成员73/74、原66/76预算7已覆盖有限普通移动；自然结束伴随BC重算、0/14、覆盖抵消、Windows仍待。T983两次检查停在驱动前置、零移动，原失败仍保留。
 
 T980固定29lv2原表现owner29lv2-spl301-ef257-ef557-double-v1：双ef557、双238、750ms type0姿势、66tick完成67清理，音频1729.138ms独立。只当前live三证confirmed1且当前29:14有效触发，HTTP/历史/66/重复不补播；45结束不直接删除有限粒子。其它等级/type/Windows另欠。
 

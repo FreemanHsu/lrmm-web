@@ -1,0 +1,20 @@
+{
+  "holder": "root",
+  "purpose": "Idle owned gateway reload after T987 original protocol/root Chrome/related/default stages accepted; no game login",
+  "old_gateway_pid": 38302,
+  "old_ssh_pid": 38301,
+  "source_commit": "f5816d5a1743bf53eb853537627a24d91393afb1",
+  "before": {
+    "phase": "offline",
+    "epoch": 619,
+    "zone_connections": 0,
+    "port_users": []
+  },
+  "status": "released",
+  "started_at_utc": "2026-12-09T11:22:18.277721+00:00",
+  "end_condition": "New owned gateway loopback only, exact gateway/cache/HTTP pin verification, no account login",
+  "new_gateway_pid": 74805,
+  "new_ssh_pid": 74804,
+  "ended_offline_epoch": 620,
+  "released_at_utc": "2026-12-09T11:23:50.642112+00:00"
+}

@@ -1,0 +1,25 @@
+{
+  "holder": "root",
+  "character": {
+    "slot": 0,
+    "name": "arlen1707"
+  },
+  "purpose": "First original single pet74 then owner73 normal adjacent movement, zero casts/economy; refresh zero replay and normal exit",
+  "gateway_pid": 74805,
+  "ssh_pid": 74804,
+  "source_commit": "f5816d5a1743bf53eb853537627a24d91393afb1",
+  "before": {
+    "phase": "offline",
+    "epoch": 620,
+    "zone_connections": 0
+  },
+  "preimage": "Known GP4169084835/SP80/8593 slot1x94/9lv1 SP5/10lv1 SP5/29lv2 SP65 plus complete fresh assets and eight-pet identity before any movement",
+  "script": "var/t990_selected_motion.py",
+  "script_sha256": "7ae18a08af456b137a803b231e52530be8670c2eb0affe041af197d4a2301e1b",
+  "status": "released",
+  "started_at_utc": "2026-12-09T11:23:50.642593+00:00",
+  "end_condition": "At most2 adjacent ordinary single-member moves; any precondition/asset/ACK failure stops without retry; normal logout then root reviews/release",
+  "ended_offline_epoch": 622,
+  "released_at_utc": "2026-12-09T11:26:33.545639+00:00",
+  "review": "Normal entry omits alive status; driver KeyError before any movement. Raw66 still29:14 andbudget7; no expiry inferred from wall time. Protected assets unchanged."
+}
