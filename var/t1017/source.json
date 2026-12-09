@@ -1,0 +1,577 @@
+{
+  "task": "T1017",
+  "scope": "original static source and historical archive only; no current runtime claim",
+  "source_sha256": {
+    "server": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+    "server_asm": "dbe1821a4583aade4e683a6f4bb54a0e67f5abb2d42d6472a5305c8b7d524dea"
+  },
+  "windows": [
+    {
+      "start": "0x8084042",
+      "end_exclusive": "0x808418f",
+      "hex": "c785e0fbffff73656c65c785e4fbffff6374202ac785e8fbffff2066726fc785ecfbffff6d20735fc785f0fbffff4c765573c785f4fbffff6572496ec785f8fbffff666f204fc785fcfbffff52444552c78500fcffff20425920c78504fcffff274c7627c78508fcffff20415343c6850cfcffff00890424e8b163fdff8d55e08d8de0fbffff8954240c894c2408c744240401000000c7042400071009e88c68fdff3cfa89c7741e8b9584fbffffc7442408b8c51208c7042420b1250889542404e8285bfeff85ff0f8e7f00000031db8d4de0c744240800000000895c2404890c24e8d766fdff663dfa0089c20f873d0800000fb7c08d3440668914b5605dd1088d55e0c744240801000000895c2404891424e86663fdffc744240c0000000083c301c74424080a000000c744240400000000890424e84b8cfcff39fb8904b5645dd1088914b5685dd1087583",
+      "sha256": "50dcb9463f69f1bf7318f5a45ef29c53f512ede8874613edf8d8f7ec9feb7245",
+      "assembly": [
+        " 8084042:      \tmov\tdword ptr [ebp - 0x420], 0x656c6573",
+        " 808404c:      \tmov\tdword ptr [ebp - 0x41c], 0x2a207463",
+        " 8084056:      \tmov\tdword ptr [ebp - 0x418], 0x6f726620",
+        " 8084060:      \tmov\tdword ptr [ebp - 0x414], 0x5f73206d",
+        " 808406a:      \tmov\tdword ptr [ebp - 0x410], 0x7355764c",
+        " 8084074:      \tmov\tdword ptr [ebp - 0x40c], 0x6e497265",
+        " 808407e:      \tmov\tdword ptr [ebp - 0x408], 0x4f206f66",
+        " 8084088:      \tmov\tdword ptr [ebp - 0x404], 0x52454452",
+        " 8084092:      \tmov\tdword ptr [ebp - 0x400], 0x20594220",
+        " 808409c:      \tmov\tdword ptr [ebp - 0x3fc], 0x27764c27",
+        " 80840a6:      \tmov\tdword ptr [ebp - 0x3f8], 0x43534120",
+        " 80840b0:      \tmov\tbyte ptr [ebp - 0x3f4], 0x0",
+        " 80840b7:      \tmov\tdword ptr [esp], eax",
+        " 80840ba:      \tcall\t0x805a470 <CMySQLRes::CMySQLRes()>",
+        " 80840bf:      \tlea\tedx, [ebp - 0x20]",
+        " 80840c2:      \tlea\tecx, [ebp - 0x420]",
+        " 80840c8:      \tmov\tdword ptr [esp + 0xc], edx",
+        " 80840cc:      \tmov\tdword ptr [esp + 0x8], ecx",
+        " 80840d0:      \tmov\tdword ptr [esp + 0x4], 0x1",
+        " 80840d8:      \tmov\tdword ptr [esp], 0x9100700",
+        " 80840df:      \tcall\t0x805a970 <CExecuteQuery::DoQueryUnLocked(int, char*, CMySQLRes*)>",
+        " 80840e4:      \tcmp\tal, -0x6",
+        " 80840e6:      \tmov\tedi, eax",
+        " 80840e8:      \tje\t0x8084108 <LoadDefaultSData()+0xf8>",
+        " 80840ea:      \tmov\tedx, dword ptr [ebp - 0x47c]",
+        " 80840f0:      \tmov\tdword ptr [esp + 0x8], 0x812c5b8",
+        " 80840f8:      \tmov\tdword ptr [esp], 0x825b120",
+        " 80840ff:      \tmov\tdword ptr [esp + 0x4], edx",
+        " 8084103:      \tcall\t0x8069c30 <CLogManager::addLogOnTime(int, char const*, ...)>",
+        " 8084108:      \ttest\tedi, edi",
+        " 808410a:      \tjle\t0x808418f <LoadDefaultSData()+0x17f>",
+        " 8084110:      \txor\tebx, ebx",
+        " 8084112:      \tlea\tecx, [ebp - 0x20]",
+        " 8084115:      \tmov\tdword ptr [esp + 0x8], 0x0",
+        " 808411d:      \tmov\tdword ptr [esp + 0x4], ebx",
+        " 8084121:      \tmov\tdword ptr [esp], ecx",
+        " 8084124:      \tcall\t0x805a800 <CMySQLRes::GetFieldIntData(int, int)>",
+        " 8084129:      \tcmp\tax, 0xfa",
+        " 808412d:      \tmov\tedx, eax",
+        " 808412f:      \tja\t0x8084972 <LoadDefaultSData()+0x962>",
+        " 8084135:      \tmovzx\teax, ax",
+        " 8084138:      \tlea\tesi, [eax + 2*eax]",
+        " 808413b:      \tmov\tword ptr [4*esi + 0x8d15d60], dx",
+        " 8084143:      \tlea\tedx, [ebp - 0x20]",
+        " 8084146:      \tmov\tdword ptr [esp + 0x8], 0x1",
+        " 808414e:      \tmov\tdword ptr [esp + 0x4], ebx",
+        " 8084152:      \tmov\tdword ptr [esp], edx",
+        " 8084155:      \tcall\t0x805a4c0 <CMySQLRes::GetFieldData(int, int)>",
+        " 808415a:      \tmov\tdword ptr [esp + 0xc], 0x0",
+        " 8084162:      \tadd\tebx, 0x1",
+        " 8084165:      \tmov\tdword ptr [esp + 0x8], 0xa",
+        " 808416d:      \tmov\tdword ptr [esp + 0x4], 0x0",
+        " 8084175:      \tmov\tdword ptr [esp], eax",
+        " 8084178:      \tcall\t0x804cdc8 <__strtoull_internal@plt>",
+        " 808417d:      \tcmp\tebx, edi",
+        " 808417f:      \tmov\tdword ptr [4*esi + 0x8d15d64], eax",
+        " 8084186:      \tmov\tdword ptr [4*esi + 0x8d15d68], edx",
+        " 808418d:      \tjne\t0x8084112 <LoadDefaultSData()+0x102>"
+      ]
+    },
+    {
+      "start": "0x8090410",
+      "end_exclusive": "0x8090459",
+      "hex": "5589e50fb745085d0fb7c08d140001c28b0495645dd1088b1495685dd108c3905531c089e531d20fb74d086685c974178d41ff0fb7c08d04408b1485685dd1088b0485645dd1085dc3",
+      "sha256": "f498f9c9071484b0d4370041211b526ed0352a934d40f4e94fd403ad3e05b24c",
+      "assembly": [
+        " 8090410:      \tpush\tebp",
+        " 8090411:      \tmov\tebp, esp",
+        " 8090413:      \tmovzx\teax, word ptr [ebp + 0x8]",
+        " 8090417:      \tpop\tebp",
+        " 8090418:      \tmovzx\teax, ax",
+        " 809041b:      \tlea\tedx, [eax + eax]",
+        " 809041e:      \tadd\tedx, eax",
+        " 8090420:      \tmov\teax, dword ptr [4*edx + 0x8d15d64]",
+        " 8090427:      \tmov\tedx, dword ptr [4*edx + 0x8d15d68]",
+        " 809042e:      \tret",
+        " 809042f:      \tnop",
+        " 8090430:      \tpush\tebp",
+        " 8090431:      \txor\teax, eax",
+        " 8090433:      \tmov\tebp, esp",
+        " 8090435:      \txor\tedx, edx",
+        " 8090437:      \tmovzx\tecx, word ptr [ebp + 0x8]",
+        " 809043b:      \ttest\tcx, cx",
+        " 809043e:      \tje\t0x8090457 <GetBaseExp(unsigned short)+0x27>",
+        " 8090440:      \tlea\teax, [ecx - 0x1]",
+        " 8090443:      \tmovzx\teax, ax",
+        " 8090446:      \tlea\teax, [eax + 2*eax]",
+        " 8090449:      \tmov\tedx, dword ptr [4*eax + 0x8d15d68]",
+        " 8090450:      \tmov\teax, dword ptr [4*eax + 0x8d15d64]",
+        " 8090457:      \tpop\tebp",
+        " 8090458:      \tret"
+      ]
+    },
+    {
+      "start": "0x80b47c0",
+      "end_exclusive": "0x80b48c5",
+      "hex": "5589e5565381ec201000008b55108b450c8b5d0889d109c174190343341353383b53408943348953387315891c24e81d83feff81c4201000005b5e5dc38d76000f86af0000000fb74322663dc70066900f87af00000083c001668943220fb7c0890424e8e8bbfdff89433c0fb74322895340890424e8f6bbfdff668383b600000005895348894344891c24e890d5ffff0fb7436a6683839c8a010001668943660fb7436c66894368891c24e8f092feff891c24e84887feff0fb74366894424080fb7436a891c2489442404e8e071feff0fb74322891c2489442404e8b070feff8b53383b53408b43340f8757ffffff0f8236ffffff3b433c0f8348ffffff6690e926ffffff",
+      "sha256": "be55b5e9003370ba975e1b9dda265e50f7c569f575752b1908e7ddd2a6b29be8",
+      "assembly": [
+        " 80b47c0:      \tpush\tebp",
+        " 80b47c1:      \tmov\tebp, esp",
+        " 80b47c3:      \tpush\tesi",
+        " 80b47c4:      \tpush\tebx",
+        " 80b47c5:      \tsub\tesp, 0x1020",
+        " 80b47cb:      \tmov\tedx, dword ptr [ebp + 0x10]",
+        " 80b47ce:      \tmov\teax, dword ptr [ebp + 0xc]",
+        " 80b47d1:      \tmov\tebx, dword ptr [ebp + 0x8]",
+        " 80b47d4:      \tmov\tecx, edx",
+        " 80b47d6:      \tor\tecx, eax",
+        " 80b47d8:      \tje\t0x80b47f3 <XHERO::AddExp(unsigned long long)+0x33>",
+        " 80b47da:      \tadd\teax, dword ptr [ebx + 0x34]",
+        " 80b47dd:      \tadc\tedx, dword ptr [ebx + 0x38]",
+        " 80b47e0:      \tcmp\tedx, dword ptr [ebx + 0x40]",
+        " 80b47e3:      \tmov\tdword ptr [ebx + 0x34], eax",
+        " 80b47e6:      \tmov\tdword ptr [ebx + 0x38], edx",
+        " 80b47e9:      \tjae\t0x80b4800 <XHERO::AddExp(unsigned long long)+0x40>",
+        " 80b47eb:      \tmov\tdword ptr [esp], ebx",
+        " 80b47ee:      \tcall\t0x809cb10 <XHERO::SendRefreshExpPercentData()>",
+        " 80b47f3:      \tadd\tesp, 0x1020",
+        " 80b47f9:      \tpop\tebx",
+        " 80b47fa:      \tpop\tesi",
+        " 80b47fb:      \tpop\tebp",
+        " 80b47fc:      \tret",
+        " 80b47fd:      \tlea\tesi, [esi]",
+        " 80b4800:      \tjbe\t0x80b48b5 <XHERO::AddExp(unsigned long long)+0xf5>",
+        " 80b4806:      \tmovzx\teax, word ptr [ebx + 0x22]",
+        " 80b480a:      \tcmp\tax, 0xc7",
+        " 80b480e:      \tnop",
+        " 80b4810:      \tja\t0x80b48c5 <XHERO::AddExp(unsigned long long)+0x105>",
+        " 80b4816:      \tadd\teax, 0x1",
+        " 80b4819:      \tmov\tword ptr [ebx + 0x22], ax",
+        " 80b481d:      \tmovzx\teax, ax",
+        " 80b4820:      \tmov\tdword ptr [esp], eax",
+        " 80b4823:      \tcall\t0x8090410 <GetNextExp(unsigned short)>",
+        " 80b4828:      \tmov\tdword ptr [ebx + 0x3c], eax",
+        " 80b482b:      \tmovzx\teax, word ptr [ebx + 0x22]",
+        " 80b482f:      \tmov\tdword ptr [ebx + 0x40], edx",
+        " 80b4832:      \tmov\tdword ptr [esp], eax",
+        " 80b4835:      \tcall\t0x8090430 <GetBaseExp(unsigned short)>",
+        " 80b483a:      \tadd\tword ptr [ebx + 0xb6], 0x5",
+        " 80b4842:      \tmov\tdword ptr [ebx + 0x48], edx",
+        " 80b4845:      \tmov\tdword ptr [ebx + 0x44], eax",
+        " 80b4848:      \tmov\tdword ptr [esp], ebx",
+        " 80b484b:      \tcall\t0x80b1de0 <XHERO::Refresh()>",
+        " 80b4850:      \tmovzx\teax, word ptr [ebx + 0x6a]",
+        " 80b4854:      \tadd\tword ptr [ebx + 0x18a9c], 0x1",
+        " 80b485c:      \tmov\tword ptr [ebx + 0x66], ax",
+        " 80b4860:      \tmovzx\teax, word ptr [ebx + 0x6c]",
+        " 80b4864:      \tmov\tword ptr [ebx + 0x68], ax",
+        " 80b4868:      \tmov\tdword ptr [esp], ebx",
+        " 80b486b:      \tcall\t0x809db60 <XHERO::SendLevelUpData()>",
+        " 80b4870:      \tmov\tdword ptr [esp], ebx",
+        " 80b4873:      \tcall\t0x809cfc0 <XHERO::AlarmLevelUp()>",
+        " 80b4878:      \tmovzx\teax, word ptr [ebx + 0x66]",
+        " 80b487c:      \tmov\tdword ptr [esp + 0x8], eax",
+        " 80b4880:      \tmovzx\teax, word ptr [ebx + 0x6a]",
+        " 80b4884:      \tmov\tdword ptr [esp], ebx",
+        " 80b4887:      \tmov\tdword ptr [esp + 0x4], eax",
+        " 80b488b:      \tcall\t0x809ba70 <XHERO::SendPartyHP(unsigned short, unsigned short)>",
+        " 80b4890:      \tmovzx\teax, word ptr [ebx + 0x22]",
+        " 80b4894:      \tmov\tdword ptr [esp], ebx",
+        " 80b4897:      \tmov\tdword ptr [esp + 0x4], eax",
+        " 80b489b:      \tcall\t0x809b950 <XHERO::SendPartyLvUp(unsigned short)>",
+        " 80b48a0:      \tmov\tedx, dword ptr [ebx + 0x38]",
+        " 80b48a3:      \tcmp\tedx, dword ptr [ebx + 0x40]",
+        " 80b48a6:      \tmov\teax, dword ptr [ebx + 0x34]",
+        " 80b48a9:      \tja\t0x80b4806 <XHERO::AddExp(unsigned long long)+0x46>",
+        " 80b48af:      \tjb\t0x80b47eb <XHERO::AddExp(unsigned long long)+0x2b>",
+        " 80b48b5:      \tcmp\teax, dword ptr [ebx + 0x3c]",
+        " 80b48b8:      \tjae\t0x80b4806 <XHERO::AddExp(unsigned long long)+0x46>",
+        " 80b48be:      \tnop",
+        " 80b48c0:      \tjmp\t0x80b47eb <XHERO::AddExp(unsigned long long)+0x2b>"
+      ]
+    },
+    {
+      "start": "0x80e800c",
+      "end_exclusive": "0x80e8020",
+      "hex": "c7442404acb41208c70424e3f21208e8c84af6ff",
+      "sha256": "52e4445d2e4f7e758be5e2ffde7e517ac1ca2482ab3ccab07eac6640302d7e7a",
+      "assembly": [
+        " 80e800c:      \tmov\tdword ptr [esp + 0x4], 0x812b4ac",
+        " 80e8014:      \tmov\tdword ptr [esp], 0x812f2e3",
+        " 80e801b:      \tcall\t0x804cae8 <fopen@plt>"
+      ]
+    },
+    {
+      "start": "0x80e8164",
+      "end_exclusive": "0x80e81a3",
+      "hex": "8bb568ffffffbfd4f31208b90b000000fcf3a6752a8d9c1d75ffffffbfe0f31208b90500000089def3a60f851a010000c705a0bb250801000000e94affffff",
+      "sha256": "c833f67b2ca201bd84ffaa3e7ff3333469478716cc430a4cccc4e1e6c47b341f",
+      "assembly": [
+        " 80e8164:      \tmov\tesi, dword ptr [ebp - 0x98]",
+        " 80e816a:      \tmov\tedi, 0x812f3d4",
+        " 80e816f:      \tmov\tecx, 0xb",
+        " 80e8174:      \tcld",
+        " 80e8175:      \trep\t\tcmpsb\tbyte ptr [esi], byte ptr es:[edi]",
+        " 80e8177:      \tjne\t0x80e81a3 <LoadMyInfo()+0x1a3>",
+        " 80e8179:      \tlea\tebx, [ebp + ebx - 0x8b]",
+        " 80e8180:      \tmov\tedi, 0x812f3e0",
+        " 80e8185:      \tmov\tecx, 0x5",
+        " 80e818a:      \tmov\tesi, ebx",
+        " 80e818c:      \trep\t\tcmpsb\tbyte ptr [esi], byte ptr es:[edi]",
+        " 80e818e:      \tjne\t0x80e82ae <LoadMyInfo()+0x2ae>",
+        " 80e8194:      \tmov\tdword ptr [0x825bba0], 0x1",
+        " 80e819e:      \tjmp\t0x80e80ed <LoadMyInfo()+0xed>"
+      ]
+    },
+    {
+      "start": "0x80e82ae",
+      "end_exclusive": "0x80e82d2",
+      "hex": "fcbfe6f31208b90500000089def3a60f85d7000000c705a0bb250802000000e91bfeffff",
+      "sha256": "54d4183059295513e7ffb646148a222c794143be4aeb60d3bd93a6b3158177ca",
+      "assembly": [
+        " 80e82ae:      \tcld",
+        " 80e82af:      \tmov\tedi, 0x812f3e6",
+        " 80e82b4:      \tmov\tecx, 0x5",
+        " 80e82b9:      \tmov\tesi, ebx",
+        " 80e82bb:      \trep\t\tcmpsb\tbyte ptr [esi], byte ptr es:[edi]",
+        " 80e82bd:      \tjne\t0x80e839a <LoadMyInfo()+0x39a>",
+        " 80e82c3:      \tmov\tdword ptr [0x825bba0], 0x2",
+        " 80e82cd:      \tjmp\t0x80e80ed <LoadMyInfo()+0xed>"
+      ]
+    },
+    {
+      "start": "0x80e839a",
+      "end_exclusive": "0x80e83be",
+      "hex": "fcbfecf31208b90500000089def3a60f855f010000c705a0bb250803000000e92ffdffff",
+      "sha256": "60e1821621e8a1740eee85690137119443b2a72d77d560941053c8b6ed6dcf69",
+      "assembly": [
+        " 80e839a:      \tcld",
+        " 80e839b:      \tmov\tedi, 0x812f3ec",
+        " 80e83a0:      \tmov\tecx, 0x5",
+        " 80e83a5:      \tmov\tesi, ebx",
+        " 80e83a7:      \trep\t\tcmpsb\tbyte ptr [esi], byte ptr es:[edi]",
+        " 80e83a9:      \tjne\t0x80e850e <LoadMyInfo()+0x50e>",
+        " 80e83af:      \tmov\tdword ptr [0x825bba0], 0x3",
+        " 80e83b9:      \tjmp\t0x80e80ed <LoadMyInfo()+0xed>"
+      ]
+    },
+    {
+      "start": "0x80b3d27",
+      "end_exclusive": "0x80b3d40",
+      "hex": "660fb605a4bb250866034622663b472e897df00f82ff020000",
+      "sha256": "eea2b3af44f125f6b10efad95ea13d670d1b0edea5fa64c4f21bc6896d689055",
+      "assembly": [
+        " 80b3d27:      \tmovzx\tax, byte ptr [0x825bba4]",
+        " 80b3d2f:      \tadd\tax, word ptr [esi + 0x22]",
+        " 80b3d33:      \tcmp\tax, word ptr [edi + 0x2e]",
+        " 80b3d37:      \tmov\tdword ptr [ebp - 0x10], edi",
+        " 80b3d3a:      \tjb\t0x80b403f <XHERO::Make_CoreToBatleHench(unsigned char, unsigned char)+0x3cf>"
+      ]
+    }
+  ],
+  "table": {
+    "member": "/var/lib/mysql/S_Data/s_LvUserInfo",
+    "frm_sha256": "fb4a03a8a54fe175acfb5fc6bf9dd58513ad6719ab45f5bb8ea1019410435dd4",
+    "myd_sha256": "c55cacecf47627fb7fb610f626a28a6570f8805fc4d3fca459ef5cfe94a4e252",
+    "frm_column_names": {
+      "offset": 8579,
+      "hex": "ff4c76ff4c765570457870ff00"
+    },
+    "format": "fixed11: active marker ff + Lv u16LE + LvUpExp u64LE",
+    "rows": [
+      {
+        "Lv": 14,
+        "LvUpExp": "17757",
+        "offset": 143,
+        "hex": "ff0e005d45000000000000"
+      },
+      {
+        "Lv": 15,
+        "LvUpExp": "23569",
+        "offset": 154,
+        "hex": "ff0f00115c000000000000"
+      },
+      {
+        "Lv": 16,
+        "LvUpExp": "30753",
+        "offset": 165,
+        "hex": "ff10002178000000000000"
+      },
+      {
+        "Lv": 17,
+        "LvUpExp": "39848",
+        "offset": 176,
+        "hex": "ff1100a89b000000000000"
+      },
+      {
+        "Lv": 18,
+        "LvUpExp": "51299",
+        "offset": 187,
+        "hex": "ff120063c8000000000000"
+      },
+      {
+        "Lv": 19,
+        "LvUpExp": "65136",
+        "offset": 198,
+        "hex": "ff130070fe000000000000"
+      },
+      {
+        "Lv": 20,
+        "LvUpExp": "81751",
+        "offset": 209,
+        "hex": "ff1400573f010000000000"
+      },
+      {
+        "Lv": 21,
+        "LvUpExp": "102368",
+        "offset": 220,
+        "hex": "ff1500e08f010000000000"
+      },
+      {
+        "Lv": 22,
+        "LvUpExp": "127144",
+        "offset": 231,
+        "hex": "ff1600a8f0010000000000"
+      },
+      {
+        "Lv": 23,
+        "LvUpExp": "156754",
+        "offset": 242,
+        "hex": "ff17005264020000000000"
+      },
+      {
+        "Lv": 24,
+        "LvUpExp": "193506",
+        "offset": 253,
+        "hex": "ff1800e2f3020000000000"
+      },
+      {
+        "Lv": 25,
+        "LvUpExp": "239082",
+        "offset": 264,
+        "hex": "ff1900eaa5030000000000"
+      },
+      {
+        "Lv": 26,
+        "LvUpExp": "292971",
+        "offset": 275,
+        "hex": "ff1a006b78040000000000"
+      },
+      {
+        "Lv": 27,
+        "LvUpExp": "356475",
+        "offset": 286,
+        "hex": "ff1b007b70050000000000"
+      },
+      {
+        "Lv": 28,
+        "LvUpExp": "431088",
+        "offset": 297,
+        "hex": "ff1c00f093060000000000"
+      },
+      {
+        "Lv": 29,
+        "LvUpExp": "518526",
+        "offset": 308,
+        "hex": "ff1d007ee9070000000000"
+      },
+      {
+        "Lv": 30,
+        "LvUpExp": "620762",
+        "offset": 319,
+        "hex": "ff1e00da78090000000000"
+      }
+    ]
+  },
+  "archive_pins": {
+    "docs/tasks/T355-summon-level-prerequisite.md": "0b2672e74819721372e50f4f4e319475816e3fe24d994ee641f6ac8cb498f944",
+    "docs/evidence/t356-summon-locale-01.json": "83b871d6af894b128636e4e88ad8df0b84325f11863f6efb316da390fb269961",
+    "docs/evidence/t912-pet21-prerequisite-failure/summon-level-source.json": "a630dff3e7f0ac3bb61f74a4ce941f02abd4e8cfe326d19f971b192540f8fb9c",
+    "docs/evidence/t944-map014-actual02/report.json.gz": "d4e5b0c697a7f391fde894b8da337840130a3d75fc6c1a4b75a179ed8f075b22",
+    "docs/evidence/t944-map014-actual02/root-review.json": "377611dea4d688b71cadc66a1dc1e9a5263b3a2b8ab8ca8999f7d462c1156150",
+    "docs/evidence/t924-map006-config/root-review.json": "8fe816d093477a56a419f8b78b2fc0e68a216cbae413980a63ae4a2b60e9ea51",
+    "docs/evidence/t618-pet-leaf-actual01/report.json": "0d30bafbd831be97158bdb076b8646be7ed2525442fdcd3fd3682c33393a4ffd",
+    "docs/evidence/t618-pet-leaf-actual01/transition-packets.ndjson": "507157a2ef09fd8deb2b706e359f8728130fcea6d511f9307dac9664dd37d952",
+    "docs/evidence/t618-root-verification-01.json": "5c365ae86dc79f427a9a6ac96492fdec77302a649f544b4087f49afaaa770dd9",
+    "var/t1013_selected_attack.py": "f729e639785c3e9203025c729f6fc87b6dd4bdc70a102bfd17f7b3d21b977704",
+    "gateway/player_growth.py": "00b6b1dc74942d8acb7cfe5d30ac602e3fa9d782eb427a4d8843a65bb21a59ae",
+    "tests/browser/test_pet_leaf_collection_live.py": "77b713c849556403cd502d8f84faed0b5f189783867ab8d53852f8d1ae735700",
+    "tests/browser/test_map113_live.py": "77587e36702d2cf8c4bedbb17797aabf7de8653924cdbbb9e6f898f0505b470c",
+    "tests/browser/live_owned_session.py": "3cc129ce0fcbb5c39c17ed45f5b5dad55272168bca3fb0e6fe74f961845b22fd",
+    "tests/browser/owner_weaken_assets.py": "eaeb59d3e1c75cd1b7837c6cd02ace95a28fb92f4e3b8a33fc876b6713a65e1c"
+  },
+  "historical_t944_final": {
+    "epoch": 562,
+    "map": "023",
+    "player": {
+      "name": "1707120702",
+      "level": 15,
+      "cell": [
+        166,
+        39
+      ],
+      "experience": "23100",
+      "base_experience": "17757",
+      "next_experience": "23569",
+      "free_points": 49,
+      "gold": 771112,
+      "stats": [
+        0,
+        17,
+        5,
+        15,
+        5,
+        3,
+        3,
+        1,
+        5,
+        0,
+        59,
+        15,
+        59,
+        15
+      ]
+    },
+    "pets": {
+      "1:0": {
+        "resource": 269,
+        "level": 16,
+        "variant": 0,
+        "stats": [
+          0,
+          23,
+          27,
+          30,
+          23,
+          4,
+          4,
+          4,
+          12,
+          11,
+          6,
+          26,
+          116,
+          33
+        ]
+      },
+      "1:1": {
+        "resource": 208,
+        "level": 16,
+        "variant": 0,
+        "stats": [
+          0,
+          24,
+          12,
+          36,
+          40,
+          4,
+          4,
+          4,
+          12,
+          8,
+          131,
+          50,
+          131,
+          50
+        ]
+      },
+      "1:2": {
+        "resource": 208,
+        "level": 16,
+        "variant": 0,
+        "stats": [
+          0,
+          23,
+          12,
+          36,
+          25,
+          4,
+          4,
+          4,
+          12,
+          24,
+          121,
+          35,
+          121,
+          35
+        ]
+      },
+      "1:3": {
+        "resource": 341,
+        "level": 38,
+        "variant": 1,
+        "stats": [
+          0,
+          60,
+          28,
+          96,
+          64,
+          8,
+          8,
+          9,
+          36,
+          54,
+          606,
+          74,
+          606,
+          74
+        ]
+      },
+      "1:4": {
+        "resource": 327,
+        "level": 38,
+        "variant": 1,
+        "stats": [
+          0,
+          60,
+          28,
+          129,
+          58,
+          8,
+          8,
+          9,
+          36,
+          16,
+          699,
+          68,
+          699,
+          68
+        ]
+      },
+      "1:5": {
+        "resource": 278,
+        "level": 35,
+        "variant": 1,
+        "stats": [
+          0,
+          92,
+          29,
+          83,
+          55,
+          7,
+          7,
+          8,
+          32,
+          14,
+          610,
+          65,
+          610,
+          65
+        ]
+      }
+    },
+    "active_count": 0
+  },
+  "targets": [
+    {
+      "hero_level": 20,
+      "pet_level": 35,
+      "delta": 15,
+      "base_experience": "65136",
+      "needed_from_historical23100": "42036"
+    },
+    {
+      "hero_level": 30,
+      "pet_level": 35,
+      "delta": 5,
+      "base_experience": "518526",
+      "needed_from_historical23100": "495426"
+    }
+  ]
+}

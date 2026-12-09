@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "offline_only": true,
+  "archive_pins": 15,
+  "source_windows": 8,
+  "threshold_rows": 17,
+  "historical_t618_owner_xp_delta": 5200,
+  "historical_t618_b8_levels": [
+    11,
+    12,
+    13
+  ],
+  "current_queries_executed": 0,
+  "current_game_actions": 0,
+  "limits": [
+    "Original thresholds are not current loaded table proof",
+    "T356 disk korea is historical, not loaded global",
+    "Historical XP is not a current per-kill guarantee"
+  ]
+}
