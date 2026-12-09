@@ -1,0 +1,5 @@
+{
+  "epoch_high_water": 760,
+  "epoch_state": "ready",
+  "note": "Original stop-after registry_epoch null meant that top-level field does not exist; correct schema uses epoch_high_water/epoch_state. Original record unchanged."
+}

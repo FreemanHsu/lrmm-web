@@ -1,0 +1,55 @@
+{
+  "reviewed_commit": "1f35e1806aec1d26936b69ffa0ac26ab544b63dd",
+  "driver_sha256": "a6f5cf1f5ec8ebc612fbec4dbc1939496fd71b25029cffdf3c3e283531ef82a0",
+  "pure_only": true,
+  "results": [
+    {
+      "case": "actual761_full_baseline_self_scope_and_exact_compare",
+      "passed": true,
+      "selected_resource": 278,
+      "selected_vitals": [
+        610,
+        49,
+        610,
+        65
+      ]
+    },
+    {
+      "case": "budget_rejection",
+      "prior": [
+        "/api/logout"
+      ],
+      "attempt": "/api/characters/cancel",
+      "rejected": true
+    },
+    {
+      "case": "budget_rejection",
+      "prior": [
+        "/api/characters/cancel"
+      ],
+      "attempt": "/api/logout",
+      "rejected": true
+    },
+    {
+      "case": "budget_rejection",
+      "prior": [
+        "/api/skill/pet-positive"
+      ],
+      "attempt": "/api/skill/pet-positive",
+      "rejected": true
+    },
+    {
+      "case": "budget_rejection",
+      "prior": [],
+      "attempt": "/api/move",
+      "rejected": true
+    },
+    {
+      "case": "budget_rejection",
+      "prior": [],
+      "attempt": "/api/pets/revive/scroll",
+      "rejected": true
+    }
+  ],
+  "retained_prepositive_definition_count": 59
+}

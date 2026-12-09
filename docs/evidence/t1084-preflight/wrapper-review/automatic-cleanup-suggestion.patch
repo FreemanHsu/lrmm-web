@@ -1,0 +1,78 @@
+--- a/var/t1084_self_cast_root.py
++++ b/var/t1084_self_cast_root.py
+@@ -45,9 +45,38 @@
+         def __init__(self,*a,**kw):
+             super().__init__(*a,**kw)
+             self.report.update(root_scope=PURPOSE,root_wrapper_sha256=sha(ROOT/SELF))
++            self.self_cast_anchor=None; self.auto_cleanup=None
+             self.self_cast_anchor=None;self.auto_cleanup=None;self.cleanup_only=False
+         def state(self):
+             s=super().state()
++            a=self.self_cast_anchor
++            # Separate from explicit resync/post_resync; no new command or retry.
++            closes={'/api/logout','/api/characters/cancel'}
++            sent=[q for q in self.report['requests'] if q['path']==d.POSITIVE_PATH]
++            if (a is not None and self.auto_cleanup is None and self.recovery is None
++                    and len(sent)==1 and strict_equal(sent[0]['body'],a['request_body'])
++                    and not any(q['path'] in closes|{'/api/resync'} for q in self.report['requests'])
++                    and any(s[k]!=a['before'][k] for k in ('epoch','retry','phase'))):
++                self.auto_cleanup=dict(closes={},accepted=False)
++                self.report['cleanup_only']=True
++                self.report['errors'].append(dict(type='AutomaticSelfRecoveryCleanupOnly'))
++            if self.auto_cleanup is not None and not self.auto_cleanup['accepted']:
++                r=self.auto_cleanup
++                rows=m.metadata(self.journal,a['offset'],a['before']['last_event_id'],s)
++                proof=recovery.auth_progress(s,rows,r['closes'],
++                    start_epoch=a['before']['epoch']+1,start_retry=a['before']['retry']+1,
++                    origin_close=a['origin_close'],extra_available=True,goal='online',
++                    expected_map='057',expected_character=m.CHARACTER)
++                r['latest_proof']=deepcopy(proof)
++                observations=self.report.setdefault('automatic_cleanup_observations',[])
++                observations.append(dict(epoch=s['epoch'],retry=s['retry'],phase=s['phase'],
++                    last_event_id=s['last_event_id'],transport=deepcopy(s['transport']),proof=deepcopy(proof)))
++                d.require(len(observations)<=2000,'Automatic cleanup polling bound exceeded')
++                if proof['accepted']:
++                    d.require(s['entry_generation']>a['before']['entry_generation'], 'Automatic recovery entry is not fresh')
++                    self.adopt(s,proof['epoch']); self.exact(s)
++                    r['accepted']=True
++                self.save()
+             anchor=self.self_cast_anchor
+             sent=[q for q in self.report['requests'] if q['path']==d.POSITIVE_PATH]
+             explicit=any(q['path']=='/api/resync' for q in self.report['requests'])
+@@ -89,6 +118,14 @@
+             s=super().snapshot(label,state)
+             if label=='cast_result':self.shot('self-cast-result')
+             return s
++        def close(self):
++            if not self.owned:return
++            # Read-only proof completion has the existing cleanup observation
++            # budget, even when the business deadline/errors have already fired.
++            self.state()
++            if self.auto_cleanup is not None and not self.auto_cleanup['accepted']:
++                d.OwnedSession.wait(self,lambda s:self.auto_cleanup['accepted'],timeout=40)
++            return super().close()
+         def transition(self,before,after):
+             raise AssertionError('Self cast has no map transitions')
+         def prewrite(self,path,body,s,*,dispatch=False):
+@@ -101,6 +138,7 @@
+             d.require(not self.cleanup_only or path in ('/api/logout','/api/characters/cancel'),'Automatic recovery permits exact cleanup only')
+             if path in ('/api/login','/api/characters/select','/api/characters/cancel','/api/logout'):
+                 return super().prewrite(path,body,s,dispatch=dispatch)
++            d.require(not self.report.get('cleanup_only'),'Automatic recovery permits exact cleanup only')
+             d.require(dt.datetime.now(dt.timezone.utc)<dt.datetime.fromisoformat(lease['expires_at_utc'])
+                 and not self.report['errors'],'Lease ended/error; exact cleanup only')
+             self.exact(s)
+@@ -147,6 +185,13 @@
+                 self.self_cast_anchor=dict(before=deepcopy(s),offset=m.complete_offset(self.journal),
+                     request_body=deepcopy(body),origin_close=dict(epoch=self.context['attempt'],complete=True,
+                     roles=['login','manager']+['zone']*s['transport']['zone_connections']))
++            if dispatch and path==d.POSITIVE_PATH:
++                # Candidate anchor alone authorizes nothing: state() must also
++                # see the exact sole request recorded by OwnedSession.guard.
++                self.self_cast_anchor=dict(before=deepcopy(s),request_body=deepcopy(body),
++                    offset=m.complete_offset(self.journal),origin_close=dict(
++                        epoch=self.context['attempt'],complete=True,
++                        roles=['login','manager']+['zone']*s['transport']['zone_connections']))
+             # Canonical unique UUID and frozen complete envelope are also checked by OwnedSession.guard.
+     return RootPositive
+ 

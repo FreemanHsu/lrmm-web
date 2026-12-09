@@ -1,0 +1,706 @@
+{
+  "status": "verified_loading_only",
+  "checks": {
+    "report_scope": true,
+    "exact_three_requests": true,
+    "entry_epoch_and_identity": true,
+    "source_ref_links": true,
+    "hash_chain": true,
+    "lease_identity_release": true,
+    "lease_close_predecessor": true,
+    "script_refs": true,
+    "release_within_lease": true,
+    "deployment_runtime_sources": true,
+    "terminal_normal_close": true,
+    "independent_offline_normal_close": true,
+    "success_flags": true,
+    "raw_hash": true,
+    "capture_count": true,
+    "capture_epoch_order": true,
+    "captured_opcode_set": true,
+    "counter_66": true,
+    "counter_43": true,
+    "counter_67": true,
+    "counter_68": true,
+    "counter_4a": true,
+    "counter_46": true,
+    "counter_44": true,
+    "counter_6a": true,
+    "zero_business_wire_writes": true,
+    "single_zone": true,
+    "owner_raw66": true,
+    "six_raw67_full_projection": true,
+    "inventory_raw68": true,
+    "skills_raw4a": true,
+    "points_raw46": true,
+    "quests_raw43": true,
+    "techniques_raw44": true,
+    "section_68": true,
+    "section_44": true,
+    "entity_5:3": true,
+    "entity_5:14": true,
+    "entity_5:7": true,
+    "entity_5:11": true,
+    "entity_5:16": true,
+    "entity_5:2": true,
+    "entity_5:27": true,
+    "entity_5:30": true,
+    "entity_5:43": true,
+    "entity_5:28": true,
+    "entity_5:58": true,
+    "entity_5:29": true,
+    "all_decoded_assets_vs742": true,
+    "within_loading_assets_exact": true,
+    "raw120_1:0": true,
+    "raw120_1:1": true,
+    "raw120_1:2": true,
+    "raw120_1:3": true,
+    "raw120_1:4": true,
+    "raw120_1:5": true,
+    "historical_source_536": true,
+    "no_captured_tail_after_final": true
+  },
+  "source_commit": "3d248031451cb23961bdf6e0ef7cb682a29fd9c3",
+  "sha256": {
+    "var/t1082-loading01/report.json": "fc3121f5b4bf76a5b96a71493865b5a894eb4c3b551a45bdf29d3cf926f188a7",
+    "var/t1082-loading01/packets.ndjson": "755acf03f52fd421bc32c2edacd016f0ce8b4ad7fce59868036391a1d9903c09",
+    "var/t1082-loading01/offline-after.json": "a39ecc2c8ff530e95360c44238c372a480a99f293649aaf9abdb77d3ea5b4941",
+    "var/t1082-lease01.json": "2b2ce0f45308894ae933e7253f8cb04628fd2ff2325192ca7bf433577a1d4fb9",
+    "var/t1082-lease01-active.json": "def1f3d0b89f77ad99a364a643d4693f2bec51014bfbdac0e26fe58da2365b9c",
+    "var/t1082-runtime01.json": "1b435357eff7be0f89999aa8467073e2a9f334849c8b05cdab81b11b50473db7",
+    "var/t1082-deployment01.json": "ab50818ff43136dd96362c79f816e79be0fa4a28af932f5a05a3616f2026346d",
+    "var/t1064-loading01/report.json": "ae8e46f88c4ed5b3fcc6bcef030ccfb9c24d2b7ae30cafe1223603b27b2a2f35",
+    "var/t1064-loading01/packets.ndjson": "56292b28c724956ada994b2409b4cda8647bd771bbe3e9574fb3de9abf2ab6c7",
+    "var/t1064-loading01/root-audit.json": "02bfa52c6ea90fd1a9e7e9bdde09e5836555b20dc052e025ef75efc93d0da781"
+  },
+  "requests": [
+    {
+      "path": "/api/login",
+      "body": {
+        "select_character": true
+      },
+      "http_status": 200
+    },
+    {
+      "path": "/api/characters/select",
+      "body": {
+        "epoch": 761,
+        "selection_id": 3,
+        "slot": 2,
+        "name": "1707120702"
+      },
+      "http_status": 200
+    },
+    {
+      "path": "/api/logout",
+      "body": {},
+      "http_status": 200
+    }
+  ],
+  "entry": {
+    "before_epoch": 760,
+    "online_epoch": 761,
+    "offline_epoch": 762,
+    "map": "057",
+    "cell": [
+      88,
+      113
+    ],
+    "owner": {
+      "entity_id": 22,
+      "name": "1707120702",
+      "type": 0,
+      "cell": [
+        88,
+        113
+      ],
+      "level": 20,
+      "gold": 8004676,
+      "experience": "65639",
+      "base_experience": "65136",
+      "next_experience": "81751",
+      "free_points": 74,
+      "nickname": 1,
+      "budget": 4,
+      "stats": [
+        0,
+        17,
+        5,
+        15,
+        5,
+        3,
+        3,
+        1,
+        5,
+        0,
+        73,
+        15,
+        73,
+        15
+      ],
+      "color": 8569,
+      "appearance": 0,
+      "guild": {
+        "id": 0,
+        "name": "",
+        "rank": 0
+      },
+      "effects": [],
+      "hp": 73,
+      "max_hp": 73
+    },
+    "transport": {
+      "last_close": null,
+      "manager_login_result": 1,
+      "zone_port": 20167,
+      "zone_connections": 1,
+      "handoffs": []
+    }
+  },
+  "raw": {
+    "capture_lines": 25,
+    "unique_captured_receive_records": 24,
+    "zone_receive_count": 26,
+    "duplicates": [
+      {
+        "line_1based": 12,
+        "epoch": 761,
+        "received_ms": 2279082308.755333,
+        "opcode": "46",
+        "data": "460800"
+      }
+    ],
+    "unique_opcode_counts": {
+      "66": 1,
+      "43": 1,
+      "67": 6,
+      "68": 1,
+      "4a": 1,
+      "46": 1,
+      "44": 1,
+      "6a": 12
+    },
+    "uncaptured_zone_opcodes": {
+      "0x65": 1,
+      "0xce": 1
+    },
+    "tail_after_final": [],
+    "last_captured_received_ms": 2279082498.691708,
+    "final_bridge_ms": 2279083733.414541
+  },
+  "assets": {
+    "prior_epoch": 742,
+    "decoded_differences": [],
+    "within_loading_differences": [],
+    "pet_raw_comparison": [
+      {
+        "key": "1:0",
+        "resource": 269,
+        "level": 16,
+        "variant": 0,
+        "vitals": [
+          6,
+          26,
+          116,
+          33
+        ],
+        "raw_sha256": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b",
+        "different_offsets": [],
+        "bytes96_99_before": "00000000",
+        "bytes96_99_after": "00000000",
+        "record92_95": "00023800"
+      },
+      {
+        "key": "1:1",
+        "resource": 208,
+        "level": 20,
+        "variant": 0,
+        "vitals": [
+          182,
+          58,
+          182,
+          58
+        ],
+        "raw_sha256": "64f44eba5b5e1329500754c9a432b83fd27505a927d773191988ba42cf00988b",
+        "different_offsets": [],
+        "bytes96_99_before": "00000000",
+        "bytes96_99_after": "00000000",
+        "record92_95": "d2dab3b0"
+      },
+      {
+        "key": "1:2",
+        "resource": 208,
+        "level": 16,
+        "variant": 0,
+        "vitals": [
+          121,
+          35,
+          121,
+          35
+        ],
+        "raw_sha256": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca",
+        "different_offsets": [],
+        "bytes96_99_before": "00000000",
+        "bytes96_99_after": "00000000",
+        "record92_95": "d2dab3b0"
+      },
+      {
+        "key": "1:3",
+        "resource": 341,
+        "level": 38,
+        "variant": 1,
+        "vitals": [
+          606,
+          74,
+          606,
+          74
+        ],
+        "raw_sha256": "5dc64e0d28cfd2855f92c578b7216da5be23682169aa5596e40d37bad89ee0fa",
+        "different_offsets": [],
+        "bytes96_99_before": "00000000",
+        "bytes96_99_after": "00000000",
+        "record92_95": "d2dab3b0"
+      },
+      {
+        "key": "1:4",
+        "resource": 327,
+        "level": 38,
+        "variant": 1,
+        "vitals": [
+          699,
+          68,
+          699,
+          68
+        ],
+        "raw_sha256": "cddf7d380281067ed198c5244380ca97ce3f6ddc5869ac06f4995520433bad9c",
+        "different_offsets": [],
+        "bytes96_99_before": "00000000",
+        "bytes96_99_after": "00000000",
+        "record92_95": "d2dab3b0"
+      },
+      {
+        "key": "1:5",
+        "resource": 278,
+        "level": 35,
+        "variant": 0,
+        "vitals": [
+          610,
+          49,
+          610,
+          65
+        ],
+        "raw_sha256": "7d2627bafc35745cae2d86853591c0633b77ed2e95a51e72fca108c0d7a3fee4",
+        "different_offsets": [],
+        "bytes96_99_before": "00000000",
+        "bytes96_99_after": "00000000",
+        "record92_95": "d2dab3b0"
+      }
+    ],
+    "inventory": {
+      "pocket": {
+        "0": {
+          "slot": 0,
+          "item": 8326,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 10800,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "1": {
+          "slot": 1,
+          "item": 8593,
+          "count": 98,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "2": {
+          "slot": 2,
+          "item": 8115,
+          "count": 7,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "3": {
+          "slot": 3,
+          "item": 5905,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "4": {
+          "slot": 4,
+          "item": 5904,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "5": {
+          "slot": 5,
+          "item": 5906,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "6": {
+          "slot": 6,
+          "item": 5907,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "7": {
+          "slot": 7,
+          "item": 5908,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "8": {
+          "slot": 8,
+          "item": 5908,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "9": {
+          "slot": 9,
+          "item": 5909,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "10": {
+          "slot": 10,
+          "item": 5909,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "11": {
+          "slot": 11,
+          "item": 5910,
+          "count": 1,
+          "option": 1,
+          "option_level": 1,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "12": {
+          "slot": 12,
+          "item": 201,
+          "count": 1,
+          "option": 1,
+          "option_level": 1,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "14": {
+          "slot": 14,
+          "item": 201,
+          "count": 1,
+          "option": 1,
+          "option_level": 2,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "15": {
+          "slot": 15,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "16": {
+          "slot": 16,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "17": {
+          "slot": 17,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "18": {
+          "slot": 18,
+          "item": 319,
+          "count": 3,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "equipment": {}
+    },
+    "skills": [
+      {
+        "skill": 1,
+        "level": 2,
+        "allocated_sp": 8
+      },
+      {
+        "skill": 2,
+        "level": 1,
+        "allocated_sp": 3
+      },
+      {
+        "skill": 4,
+        "level": 0,
+        "allocated_sp": 0
+      },
+      {
+        "skill": 8,
+        "level": 0,
+        "allocated_sp": 0
+      }
+    ],
+    "skill_points": 8,
+    "quests": {
+      "1": 2,
+      "2": 2
+    },
+    "synthesis_techniques": [
+      0,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "world_nonasset_differences": [
+      {
+        "path": "/clock/received_ms",
+        "before": 2273292090.638458,
+        "after": 2279082255.758666
+      },
+      {
+        "path": "/clock/server_tick",
+        "before": 437164988,
+        "after": 442955226
+      },
+      {
+        "path": "/consumable_delay_state/epoch",
+        "before": 742,
+        "after": 761
+      },
+      {
+        "path": "/entities/5:11/received_ms",
+        "before": 2273292227.78,
+        "after": 2279082392.89675
+      },
+      {
+        "path": "/entities/5:14/received_ms",
+        "before": 2273292202.04475,
+        "after": 2279082366.143041
+      },
+      {
+        "path": "/entities/5:16/received_ms",
+        "before": 2273292240.443833,
+        "after": 2279082405.634208
+      },
+      {
+        "path": "/entities/5:2/received_ms",
+        "before": 2273292253.249333,
+        "after": 2279082418.348791
+      },
+      {
+        "path": "/entities/5:27/received_ms",
+        "before": 2273292265.713166,
+        "after": 2279082431.291958
+      },
+      {
+        "path": "/entities/5:28/received_ms",
+        "before": 2273292309.254166,
+        "after": 2279082471.927166
+      },
+      {
+        "path": "/entities/5:29/received_ms",
+        "before": 2273292335.921041,
+        "after": 2279082498.691708
+      },
+      {
+        "path": "/entities/5:3/received_ms",
+        "before": 2273292188.189541,
+        "after": 2279082348.936916
+      },
+      {
+        "path": "/entities/5:30/received_ms",
+        "before": 2273292278.492416,
+        "after": 2279082446.125708
+      },
+      {
+        "path": "/entities/5:43/received_ms",
+        "before": 2273292295.730208,
+        "after": 2279082458.886583
+      },
+      {
+        "path": "/entities/5:58/received_ms",
+        "before": 2273292322.612083,
+        "after": 2279082485.5005
+      },
+      {
+        "path": "/entities/5:7/received_ms",
+        "before": 2273292215.069416,
+        "after": 2279082379.591916
+      },
+      {
+        "path": "/map_collision/entry_generation",
+        "before": 13,
+        "after": 4
+      },
+      {
+        "path": "/map_collision/epoch",
+        "before": 742,
+        "after": 761
+      },
+      {
+        "path": "/owner_motion_eligibility/entry_generation",
+        "before": 13,
+        "after": 4
+      },
+      {
+        "path": "/owner_motion_eligibility/epoch",
+        "before": 742,
+        "after": 761
+      },
+      {
+        "path": "/owner_motion_eligibility/generation",
+        "before": 72,
+        "after": 1
+      },
+      {
+        "path": "/skill_effects/epoch",
+        "before": 742,
+        "after": 761
+      }
+    ]
+  },
+  "sources": {
+    "count": 536,
+    "mismatches": [],
+    "evidence": "Historical commit bytes for tracked files; retained bytes for original untracked wrapper/deployment sources. Does not treat subsequent driver integration as runtime drift."
+  },
+  "boundaries": [
+    "25 capture lines are 24 unique captured RX; duplicated SP46 is double recording, not second receive.",
+    "No use of 96..99 exception: all six 120B records are exactly equal across742/761.",
+    "Only loading and normal close observed; no summon/self18/recall, task write, SQL or save acknowledgement.",
+    "Actual process identity is attested by root artifacts; this audit performs no live process or HTTP check."
+  ],
+  "t1081_review": {
+    "reviewed_commits": [
+      "ee453a9738056ba2509c3301f3cf3e7cfb1c5142",
+      "1f35e1806aec1d26936b69ffa0ac26ab544b63dd"
+    ],
+    "driver_sha256": "a6f5cf1f5ec8ebc612fbec4dbc1939496fd71b25029cffdf3c3e283531ef82a0",
+    "new_concrete_blockers": [],
+    "pure_probe": {
+      "reviewed_commit": "1f35e1806aec1d26936b69ffa0ac26ab544b63dd",
+      "driver_sha256": "a6f5cf1f5ec8ebc612fbec4dbc1939496fd71b25029cffdf3c3e283531ef82a0",
+      "pure_only": true,
+      "results": [
+        {
+          "case": "actual761_full_baseline_self_scope_and_exact_compare",
+          "passed": true,
+          "selected_resource": 278,
+          "selected_vitals": [
+            610,
+            49,
+            610,
+            65
+          ]
+        },
+        {
+          "case": "budget_rejection",
+          "prior": [
+            "/api/logout"
+          ],
+          "attempt": "/api/characters/cancel",
+          "rejected": true
+        },
+        {
+          "case": "budget_rejection",
+          "prior": [
+            "/api/characters/cancel"
+          ],
+          "attempt": "/api/logout",
+          "rejected": true
+        },
+        {
+          "case": "budget_rejection",
+          "prior": [
+            "/api/skill/pet-positive"
+          ],
+          "attempt": "/api/skill/pet-positive",
+          "rejected": true
+        },
+        {
+          "case": "budget_rejection",
+          "prior": [],
+          "attempt": "/api/move",
+          "rejected": true
+        },
+        {
+          "case": "budget_rejection",
+          "prior": [],
+          "attempt": "/api/pets/revive/scroll",
+          "rejected": true
+        }
+      ],
+      "retained_prepositive_definition_count": 59
+    },
+    "scope": "Root wrapper automatic recovery/cleanup is a separate review; not certified here."
+  }
+}

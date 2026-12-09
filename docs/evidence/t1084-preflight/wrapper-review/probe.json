@@ -1,0 +1,49 @@
+{
+  "auto_online_seen": 665,
+  "context_after_state": 664,
+  "context_remained_old": true,
+  "current_wrapper_close_failure": "Cleanup requires current dispatched NPC283 transition",
+  "same_existing_auth_progress_accepts_bound_recovery": {
+    "accepted": true,
+    "epoch": 665,
+    "retry": 1,
+    "extra_used": false,
+    "actual_closes": {
+      "664": {
+        "epoch": 664,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      }
+    },
+    "manager_results": [
+      {
+        "epoch": 665,
+        "id": 19,
+        "result": 1
+      }
+    ],
+    "predecessor_close": {
+      "epoch": 664,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    },
+    "goal": "online"
+  },
+  "wrong_map_rejected": "Owned recovery must return exact current character/map",
+  "actual_serialized_receipt_kind": "pet_positive_self",
+  "source_sha256": {
+    "var/t1084_self_cast_root.py": "3ce8c5e77ed8e6622eb984bbd32d8e26bd7ad10b7d3c4835ec490e07c54335c2",
+    "var/t1060_root_runner_before_t1068.py": "185eb1d1ad275badf48b4c3fd3c5490ed9168ac75d4b656a53dae95bcd7d589b",
+    "gateway/pet_positive_skill.py": "9f397ee5fb26122e34433ba780751b953311d2e52dca6b2fe59d8bf258c3d6ea",
+    "gateway/pet_positive_session.py": "e90f316eda3a93bf929de0cf32f6da5fdba169572a04f215b72c17e77696eb22",
+    "tests/browser/test_quest2_return_submit_live.py": "09fee925d831eb47e761fc0ffddb0171c5141be9b385a322b8e3bd5cc5ba5577"
+  }
+}
