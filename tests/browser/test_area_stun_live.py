@@ -7,7 +7,7 @@ from copy import deepcopy
 import hashlib,json,subprocess,sys
 from live_owned_session import ROOT,ORIGIN,OwnedSession,require,stable_assets,source_hashes
 from test_pet_heal_live import complete,writes
-from test_fireball_live import prepare_monster_target,differences
+from test_fireball_live import prepare_monster_target,differences,walk,monster_visible,ensure_monster_visibility,INTERIOR_PARTY
 EXTRA=(__file__,'tests/browser/test_fireball_live.py','tests/browser/test_pet_heal_live.py','docs/evidence/t774-area-stun-config-01.json')
 PROFILE=dict(skill=11,level=1,target='monster',mp_cost=110,max_distance=4,target_range=4,cooldown_ms=6000,duration_ms=4500)
 NO_CENTER='No fresh stationary area center in range; no cast'
@@ -316,7 +316,41 @@ def run(x,raw):
 
 
 DAMAGE13_PROFILE=dict(skill=13,level=2,target='monster',mp_cost=100,max_distance=8,target_range=4,cooldown_ms=4500,duration_ms=0)
-DAMAGE13_EXTRA=EXTRA+('docs/evidence/t876-area-damage-config-01.json','tests/unit/test_area_damage_live_driver.py')
+DAMAGE13_EXTRA=EXTRA+('docs/evidence/t884-hunting-maps-01.json','docs/evidence/t876-area-damage-config-01.json','tests/unit/test_area_damage_live_driver.py')
+
+
+def approach_damage_habitat(x,s):
+    """Current fixed spawn config is a walking hint, never a target identity."""
+    map_id=s['world']['map']
+    if map_id not in ('113','114'):return ensure_monster_visibility(x,s)
+    config=json.loads((ROOT/'docs/evidence/t884-hunting-maps-01.json').read_text())
+    require(config['complete'] and [int(map_id),1] in config['zones'],'Current enabled hunting map configuration missing')
+    layers=sorted({row[i+1] for row in config['mobs'] for i in range(2,20,3) if row[i]==int(map_id) and row[i+2]>0})
+    require(layers==[1,2],'Unexpected hunting region configuration')
+    goal=x.page.evaluate('''layers=>{
+      const w=worldPreview,from=w.sim.player.cell,regions=w.data.region_metadata?.ordered_regions;
+      if(!Array.isArray(regions))throw Error('No original region metadata');
+      const bytes=Uint8Array.from(atob(w.liveWorld.map_collision.metadata_b64),c=>c.charCodeAt(0)),meta=new DataView(bytes.buffer);
+      const options=[];
+      for(const r of regions.filter(r=>layers.includes(r.label))){
+       const px=Math.max(r.xmin,Math.min(r.xmax,from.x)),py=Math.max(r.ymin,Math.min(r.ymax,from.y));
+       for(const [x,y] of [[px,py],[r.xmin,r.ymin],[r.xmin,r.ymax],[r.xmax,r.ymin],[r.xmax,r.ymax],[Math.floor((r.xmin+r.xmax)/2),Math.floor((r.ymin+r.ymax)/2)]]){
+        const goal={x,y},route=w.nav.find(from,goal);
+        if(route.status!=='ok'||route.path.length<2||route.path.length>129||!route.path.every(p=>meta.getUint16(2*(p.x*256+p.y),true)<100))continue;
+        const plan=w.planMove(goal,{route:'astar',maxSteps:8,maxNativeSteps:9});
+        if(plan.status==='ok'&&(__INTERIOR__)(w,plan))options.push({cell:[x,y],length:route.path.length,region:r});
+       }
+      }options.sort((a,b)=>a.length-b.length);return options[0]||null;
+    }'''.replace('__INTERIOR__',INTERIOR_PARTY),layers)
+    require(goal is not None,'No bounded interior route to original habitat; no cast')
+    x.report['habitat_walking_hint']=dict(map=map_id,**goal);x.save()
+    s=walk(x,goal['cell'],limit=18,stop_when=lambda s:complete(s) and monster_visible(s))
+    x.snapshot('habitat_approach',s)
+    if not monster_visible(s):s=x.wait(monster_visible,timeout=5)
+    epoch=s['epoch'];x.write('/api/resync',dict(epoch=epoch),lambda:x.page.evaluate('e=>worldPreview.live.post("/api/resync",{epoch:e})',epoch))
+    s=x.wait(lambda s:complete(s) and s['epoch']>epoch and monster_visible(s),timeout=60)
+    x.snapshot('habitat_fresh_entry',s)
+    return s
 
 def select_damage13(s):
     require(complete(s) and s.get('area_damage_capability')==DAMAGE13_PROFILE,'Fresh fixed13/lv2 capability required')
@@ -372,7 +406,7 @@ def verify_damage13_receipt(op,proof):
     else:require(False,'13 actual result not accepted; preserve evidence without retry')
 
 def run_damage13(x,raw):
-    p=x.page;s=prepare_monster_target(x,select_damage13,recoverable_selection=recoverable_selection,allowed_start_maps=('111','112','113','114'))
+    p=x.page;s=prepare_monster_target(x,select_damage13,recoverable_selection=recoverable_selection,allowed_start_maps=('111','112','113','114'),visibility_strategy=approach_damage_habitat)
     require(p.evaluate('!!window.areaDamageUI'),'Normal13 UI missing');target=select_damage13(s)
     p.locator('#monster-list').select_option(target['key']);x.panel('skills');count=len(x.report['requests']);cancel_counts=writes(s)
     p.locator('#area-damage-select').click();x.shot('preview');p.locator('#area-damage-cancel').click()

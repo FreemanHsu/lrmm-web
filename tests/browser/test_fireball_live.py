@@ -38,11 +38,12 @@ PLAN=(r'''goal=>{
  return {cell:plan.target,request_goal:goal,options,body:{epoch:l.epoch,actors:plan.actors},start:[p.cell.x,p.cell.y],steps:plan.path.length-1,shortened:plan.shortened};
 }''').replace('__INTERIOR__',INTERIOR_PARTY)
 
-def walk(x,goal,*,transition=None,limit=32,allow_collision_replan=False,collision_replan_limit=4):
+def walk(x,goal,*,transition=None,limit=32,allow_collision_replan=False,collision_replan_limit=4,stop_when=None):
     require(type(collision_replan_limit) is int and 0<=collision_replan_limit<=32,'Bounded collision replan limit required')
     p=x.page;start=x.state();epoch=start['epoch'];previous=None;replans=0
     for number in range(limit):
         s=x.state()
+        if (stop_when is not None and s['epoch']==epoch and (s.get('world')or{}).get('map')==start['world']['map'] and stop_when(s)):return s
         if transition and s['epoch']!=epoch:
             s=x.wait(lambda s:complete(s) and s['world']['map']==transition,timeout=40)
             x.snapshot('entered_'+transition,s);return s
@@ -179,7 +180,7 @@ def ensure_monster_visibility(x, state):
             state=x.state()
     raise AssertionError('Survey exhausted')
 
-def prepare_monster_target(x,selector=choose,*,recoverable_selection=None,allowed_start_maps=('111','112')):
+def prepare_monster_target(x,selector=choose,*,recoverable_selection=None,allowed_start_maps=('111','112'),visibility_strategy=ensure_monster_visibility):
     p=x.page;p.goto(ORIGIN+'/',wait_until='domcontentloaded');p.wait_for_function('!!window.fireballUI && !!window.gameplay')
     s=x.snapshot('fresh_gateway');require(s['phase']=='offline' and not s['connected'] and s['world'] is None,'Gateway occupied')
     x.click('#character-login','/api/login',{'select_character':True});s=x.wait(lambda s:s['phase']=='selecting');x.snapshot('actual_roster',s)
@@ -197,7 +198,7 @@ def prepare_monster_target(x,selector=choose,*,recoverable_selection=None,allowe
     # actual visible target for bounded ordinary approach, not a historical
     # hunting coordinate. Re-enter once for a fresh stationary owner report.
     try:s=x.wait(monster_visible,timeout=3)
-    except AssertionError:s=ensure_monster_visibility(x,x.state())
+    except AssertionError:s=visibility_strategy(x,x.state())
     try:selector(s)
     except AssertionError as error:
         if recoverable_selection is not None and not recoverable_selection(error):raise

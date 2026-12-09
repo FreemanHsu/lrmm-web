@@ -41,6 +41,28 @@ class Damage13DriverTests(unittest.TestCase):
   with self.assertRaises(AssertionError):driver.verify_damage13_receipt(r,p)
  def test_full_asset_diff_is_not_normalized_by_receipt_extraction(self):
   r=self.receipt();before=deepcopy(r);p=self.proof(alarm(0));original=deepcopy(p);driver.verify_damage13_receipt(r,p);self.assertEqual(r,before);self.assertEqual(p,original)
+ def test_habitat_hint_only_walks_then_freshens_real_visible_entities(self):
+  from types import SimpleNamespace
+  from unittest.mock import Mock,patch
+  initial=dict(epoch=7,ready=True,phase='online',world=dict(map='114',entities={},pets_snapshot_complete=True,skills_snapshot_complete=True,quests_snapshot_complete=True))
+  seen=deepcopy(initial);seen['world']['entities']={'4:27':dict(kind=4,status=0,hp=100)}
+  fresh=deepcopy(seen);fresh['epoch']=8
+  x=SimpleNamespace(page=Mock(),report={},save=Mock(),snapshot=Mock(),write=Mock(),wait=Mock(return_value=fresh))
+  x.page.evaluate.return_value=dict(cell=[70,200],length=33,region=dict(label=2,xmin=70,xmax=93,ymin=175,ymax=201))
+  with patch.object(driver,'walk',return_value=seen) as move,patch.object(driver,'complete',return_value=True):
+   self.assertIs(driver.approach_damage_habitat(x,initial),fresh)
+   self.assertEqual(move.call_args.args[1],[70,200]);self.assertEqual(move.call_args.kwargs['limit'],18)
+   self.assertFalse(move.call_args.kwargs['stop_when'](initial));self.assertTrue(move.call_args.kwargs['stop_when'](seen))
+   self.assertEqual(x.write.call_args.args[:2],('/api/resync',{'epoch':7}))
+   self.assertFalse(x.wait.call_args.args[0](seen));self.assertTrue(x.wait.call_args.args[0](fresh))
+   self.assertEqual(initial['world']['entities'],{});self.assertEqual(x.page.evaluate.call_args.args[1],[1,2])
+ def test_no_interior_habitat_route_stops_without_move_or_resync(self):
+  from types import SimpleNamespace
+  from unittest.mock import Mock,patch
+  x=SimpleNamespace(page=Mock(),write=Mock());x.page.evaluate.return_value=None
+  with patch.object(driver,'walk') as move:
+   with self.assertRaisesRegex(AssertionError,'No bounded interior route'):driver.approach_damage_habitat(x,dict(world=dict(map='114')))
+   move.assert_not_called();x.write.assert_not_called()
  def test_uncertain_refusal_not_success(self):
   for status in ('pending','rejected','unconfirmed','conflict'):
    with self.assertRaises(AssertionError):driver.verify_damage13_receipt(self.receipt(status),self.proof(alarm(0)))
