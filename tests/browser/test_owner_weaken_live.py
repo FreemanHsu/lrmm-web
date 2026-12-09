@@ -40,6 +40,7 @@ EXTRA = (__file__, 'tests/browser/owner_weaken_assets.py',
          'tests/browser/test_area_stun_live.py', 'tests/browser/test_self_effect_family_live.py',
          'tests/unit/test_owner_weaken_live_driver.py',
          'tests/unit/test_owner_motion_live_driver.py',
+         'tests/unit/test_owner_weaken_moving_target_live_driver.py',
          'gateway/owner_motion_envelope.py', 'gateway/owner_motion_commands.py',
          'web/owner-motion-envelope.js', 'web/world-player.js', 'web/monster-stun-ui.js',
          'docs/tasks/T974-motion-live-driver.md',
@@ -200,23 +201,38 @@ def moving_owner(s):
     return owner, flags, attrs
 
 
-def cast_intent(s, skill=9, *, moving=False):
+def reported_cell(value):
+    return (type(value) is list and len(value)==2
+            and all(type(v) is int and 0 <= v <= 255 for v in value))
+
+
+def cast_intent(s, skill=9, *, moving=False, moving_target=False):
     mode = skill_mode(skill)
+    require(not moving_target or skill==9 and not moving, 'Moving target requires stationary owner skill9')
     current(s)
     require(s.get(mode['capability']) == mode['profile']
             and [v for v in s['world']['skills'] if v['skill'] == skill] == [dict(skill=skill, level=1, allocated_sp=5)]
             and s['world']['player']['stats'][11] >= 40, f'Fresh learned{skill}lv1/capability/MP required')
     owner, flags, attrs = moving_owner(s) if moving else (owner_motion(s), None, None)
+    if moving_target:
+        require(reported_cell(owner.get('cell')) and reported_cell(owner.get('target')),
+                'Strict reported owner C/T required')
     candidates = []
     for e in s['world']['entities'].values():
+        if moving_target and (any(type(e.get(k)) is not int for k in ('id','resource','entry_generation'))
+                or not 0<e['resource']<=65535 or not 0<e['entry_generation']<=2**53-1): continue
         if (e.get('kind') != 4 or e.get('key') != '4:'+str(e.get('id')) or not 0 <= e['id'] <= 1023
                 or e.get('status') == 1 or e.get('hp',0) <= 0 or e.get('entry_generation',0) <= 0): continue
-        if ('target' in e and e['cell'] != e['target']) or ('target' not in e and 'deadline' in e): continue
+        if moving_target:
+            if (not reported_cell(e.get('cell')) or not reported_cell(e.get('target'))
+                    or e['cell']==e['target']
+                    or max(abs(a-b) for a,b in zip(owner['cell'],e['target']))>8): continue
+        elif ('target' in e and e['cell'] != e['target']) or ('target' not in e and 'deadline' in e): continue
         if skill == 9 and (type(e.get('motion_revision')) is not int or not 0 <= e['motion_revision'] <= 2**53-1): continue
         distance = max(abs(a-b) for a,b in zip(owner['cell'], e['cell']))
         if distance <= 8 and (not moving or motion_envelope(owner,e['cell'],flags,attrs,256,256)):
             candidates.append((distance, e['id'], e))
-    require(candidates, 'No fresh stationary monster in range; no cast')
+    require(candidates, NO_MOVING_TARGET if moving_target else 'No fresh stationary monster in range; no cast')
     target = min(candidates, key=lambda r:r[:2])[2]
     expected = dict(skill=skill, level=1, mp=s['world']['player']['stats'][11])
     if skill == 9: expected['target_motion_revision'] = target['motion_revision']
@@ -270,8 +286,11 @@ def reviewed_assets(report, cast_proof=None):
 
 
 class Flow:
-    def __init__(self, x, initial, *, prepared=False, skill=9, moving=False):
+    def __init__(self, x, initial, *, prepared=False, skill=9, moving=False, moving_target=False):
         require(not moving or prepared, 'Moving observation requires prepared mode')
+        validate_mode(prepared=prepared,skill=skill,moving=moving,moving_target=moving_target)
+        self.moving_target=moving_target
+        self.target_deadline=None
         self.mode = skill_mode(skill); self.skill = skill
         self.paths = dict(PATHS, cast='/api/skill/'+self.mode['prefix'])
         self.prepared=prepared
@@ -309,6 +328,8 @@ class Flow:
                  self.paths['learned']:0xa6, self.paths['allocated']:0x48, self.paths['cast']:0x98}
         for request in self.x.report['requests'][self.request_at:]:
             path = request['path']
+            require(not self.moving_target or path==self.paths['cast'],
+                    'Moving target prepared forbids all other business')
             require(not self.moving or path in ('/api/move',self.paths['cast']),
                     'Moving prepared mode forbids other business')
             require(path in codes or path == '/api/npc/close', 'Unexpected business path')
@@ -320,7 +341,17 @@ class Flow:
             delta = writes(s).get('zone:send:100',0)-expected.get('zone:send:100',0)
             require(delta in (0,1), 'Unexpected extra zone connect')
             if delta: expected['zone:send:100'] = expected.get('zone:send:100',0)+1
+        if self.moving_target:
+            require(sum(r['path']==self.paths['cast'] for r in self.x.report['requests'][self.request_at:])<=1,
+                    'Moving target allows at most one cast')
         require(writes(s) == expected, 'Unexpected Zone send or business replay')
+
+    def target_remaining(self):
+        require(self.moving_target and self.target_deadline is not None,
+                'Moving target observation window not started')
+        remaining=self.target_deadline-time.monotonic()
+        require(remaining>0, 'Moving target 30-second observation window exhausted')
+        return remaining
 
     def moving_limits(self, *, before_move=False):
         moves=sum(r['path']=='/api/move' for r in self.x.report['requests'][self.motion_request_at:])
@@ -329,6 +360,7 @@ class Flow:
 
     def once(self, stage, selector, body):
         if self.moving: self.moving_limits()
+        if self.moving_target: self.target_remaining()
         require(stage in PATHS and stage not in self.attempted and not self.stages[stage], 'Lifetime operation already attempted')
         require(not self.prepared or stage=='cast','Prepared mode forbids return/learn/allocation')
         predecessor = {'learned':'returned','allocated':'learned','cast':'allocated'}.get(stage)
@@ -388,13 +420,15 @@ def recover_and_relogin(x, flow):
     x.report['completed_recovery_no_replay']=True; x.save()
 
 
-def validate_mode(*, prepared=False, stationary_only=False, moving=False, stop_after='cast'):
+def validate_mode(*, prepared=False, stationary_only=False, moving=False, moving_target=False, skill=9, stop_after='cast'):
+    require(not moving_target or prepared and skill==9 and not moving and not stationary_only and stop_after=='cast',
+            'Moving target prepared requires --prepared-cast --skill 9 --stop-after cast and no other motion mode')
     require(not moving or prepared and not stationary_only and stop_after=='cast',
             'Moving prepared requires --prepared-cast, cast stage and no --stationary-only')
 
 
-def run(x, raw, *, stop_after='cast', prepared=False, stationary_only=False, skill=9, no_return=False, moving=False):
-    validate_mode(prepared=prepared,stationary_only=stationary_only,moving=moving,stop_after=stop_after)
+def run(x, raw, *, stop_after='cast', prepared=False, stationary_only=False, skill=9, no_return=False, moving=False, moving_target=False):
+    validate_mode(prepared=prepared,stationary_only=stationary_only,moving=moving,moving_target=moving_target,skill=skill,stop_after=stop_after)
     mode=skill_mode(skill)
     p=x.page; require(raw.exists(),'Existing sanitized RX capture required')
     p.goto(ORIGIN+'/',wait_until='domcontentloaded')
@@ -402,9 +436,9 @@ def run(x, raw, *, stop_after='cast', prepared=False, stationary_only=False, ski
     x.select_owned_character(0,CHARACTER); s=x.wait(ready); x.snapshot('fresh_entry',s)
     require(not no_return or prepared or s['world']['map']=='057',
             'Return already completed: fresh057 required; do not consume another scroll')
-    flow=Flow(x,s,prepared=prepared,skill=skill,moving=moving); flow.check(s,'fresh_assets'); owner_motion(s)
+    flow=Flow(x,s,prepared=prepared,skill=skill,moving=moving,moving_target=moving_target); flow.check(s,'fresh_assets'); owner_motion(s)
     if prepared:
-        x.report['prepared_cast_only']=True;x.report['moving_prepared']=moving;x.save()
+        x.report['prepared_cast_only']=True;x.report['moving_prepared']=moving;x.report['moving_target_prepared']=moving_target;x.save()
         return cast_and_recover(x,flow,s,raw,stationary_only=stationary_only)
     if s['world']['map'] != '057':
         item=deepcopy(s['world']['inventory']['pocket']['1']); cap=ordinary_return_scroll(item,1)
@@ -451,6 +485,7 @@ def run(x, raw, *, stop_after='cast', prepared=False, stationary_only=False, ski
         recover_and_relogin(x,flow); x.report['status']='learning_allocation_verified_cast_not_attempted'; x.save(); return
     return cast_and_recover(x,flow,s,raw)
 
+NO_MOVING_TARGET = 'No fresh moving monster within both conservative endpoints; no cast'
 NO_TARGET = 'No fresh stationary monster in range; no cast'
 NO_STATIONARY_OWNER = 'Fresh stationary owner required'
 
@@ -640,13 +675,56 @@ def prepare_moving_target(x, flow):
     return s
 
 
+def prepare_moving_target_observation(x, flow):
+    """Both candidate selections share one read-only 30-second window."""
+    require(flow.moving_target and flow.prepared and flow.skill==9, 'Explicit moving target mode required')
+    if flow.target_deadline is None:
+        flow.target_deadline=time.monotonic()+30
+    def candidate(state):
+        flow.target_remaining()
+        # Do not wait through loss of current ownership/readiness.
+        flow.check(state,'moving_target_observation_assets'); flow.budget(state)
+        try: cast_intent(state,9,moving_target=True)
+        except AssertionError as error:
+            if str(error)==NO_MOVING_TARGET: return False
+            raise
+        return True
+    state=x.state()
+    return state if candidate(state) else x.wait(candidate,timeout=flow.target_remaining())
+
+
+def moving_target_stamp(s, body):
+    """Freeze whole target plus authoritative owner; exclude diagnostic receive time."""
+    entity=deepcopy(s['world']['entities'][body['target']['key']])
+    entity.pop('received_ms',None)
+    owner=deepcopy(owner_motion(s)); owner.pop('received_ms',None)
+    return dict(body=deepcopy(body),target=entity,owner=owner,
+                owner_eligibility=deepcopy(s['world'].get('owner_motion_eligibility')))
+
+
+def confirm_moving_target(x, flow, body, frozen):
+    flow.target_remaining()
+    s=x.snapshot('moving_target_before_confirm')
+    flow.check(s,'moving_target_confirm_assets'); flow.budget(s)
+    fresh=cast_intent(s,9,moving_target=True)
+    require(fresh==body and moving_target_stamp(s,fresh)==frozen,
+            'Moving target frozen preimage changed; no cast')
+    require(x.page.evaluate("""b=>ownerWeakenUI.previewValid() &&
+        ownerWeakenUI.preview.epoch===b.epoch && ownerWeakenUI.preview.mp===b.expected.mp &&
+        ownerWeakenUI.preview.targetMotionRevision===b.expected.target_motion_revision &&
+        ['key','resource','entry_generation'].every(k=>ownerWeakenUI.preview.target[k]===b.target[k])""",body) is True,
+        'Moving target preview invalid; no cast')
+    x.report['moving_target_confirmed_preimage']=deepcopy(frozen); x.save()
+
+
 def cast_and_recover(x,flow,s,raw,*,stationary_only=False):
     skill=flow.skill; mode=flow.mode; prefix=mode['prefix']; ui=mode['ui']
     p=x.page;x.panel('skills')
     p.wait_for_function('!skillAllocationUI.busy && !!worldPreview.live')
-    s=(prepare_moving_target(x,flow) if flow.moving else
+    s=(prepare_moving_target_observation(x,flow) if flow.moving_target else
+       prepare_moving_target(x,flow) if flow.moving else
        prepare_cast_target(x,flow,stationary_only=stationary_only,skill=skill))
-    body=moving_selection(x,flow,s) if flow.moving else cast_intent(s,skill)
+    body=moving_selection(x,flow,s) if flow.moving else cast_intent(s,skill,moving_target=flow.moving_target)
     flow.check(s,'before_cast_selection'); flow.budget(s)
     p.locator('#monster-list').select_option(body['target']['key'])
     open_cast=lambda:p.locator('#'+prefix+'-select').click()
@@ -654,24 +732,67 @@ def cast_and_recover(x,flow,s,raw,*,stationary_only=False):
     # Cancelled preview is not a target reservation. Re-select from current
     # authority after its screenshot; never reuse a moving monster identity.
     s=flow.check(x.state(),'after_cancel_selection'); flow.budget(s)
-    if not flow.moving and target_selection_error(s,skill) is not None:
+    if flow.moving_target:
+        s=prepare_moving_target_observation(x,flow)
+    elif not flow.moving and target_selection_error(s,skill) is not None:
         def selectable_after_cancel(state):
             if not ready(state): return False
             flow.check(state,'after_cancel_wait_assets'); flow.budget(state)
             return target_selection_error(state,skill) is None
         s=x.wait(selectable_after_cancel,timeout=10)
-    body=moving_selection(x,flow,s) if flow.moving else cast_intent(s,skill)
+    body=moving_selection(x,flow,s) if flow.moving else cast_intent(s,skill,moving_target=flow.moving_target)
     p.locator('#monster-list').select_option(body['target']['key'])
+    frozen=moving_target_stamp(s,body) if flow.moving_target else None
     x.snapshot('before_cast',s); flow.check(s,'before_cast'); flow.budget(s); open_cast()
     require(p.evaluate(f'b=>{ui}.previewValid() && {ui}.preview?.mp===b.expected.mp && {ui}.preview?.target.key===b.target.key',body),'Normal target preview not valid')
     if flow.moving:
         require(moving_selection(x,flow,x.state())==body, 'Moving selection changed before confirm; no cast')
         require(p.evaluate(f'{ui}.previewValid()') is True, 'Moving preview expired before confirm; no cast')
+    if flow.moving_target:
+        x.report['moving_target_selected_preimage']=deepcopy(frozen); x.save()
+        confirm_moving_target(x,flow,body,frozen)
+    if flow.moving_target:
+        x.report['moving_target_outcome']=dict(cast_terminal='attempt_not_completed',
+            asset_review='pending_root_review',recovery_save='recovery_pending',root_review_required=True)
+        x.save()
     offset=raw.stat().st_size; rid=flow.once('cast','#'+prefix+'-confirm',body)
-    s=x.wait(lambda s:s['epoch']!=flow.epoch or terminal(s,'cast',rid)); x.snapshot('cast_result',s); current(s,flow.epoch)
+    s=x.wait(lambda s:s['epoch']!=flow.epoch or terminal(s,'cast',rid)); x.snapshot('cast_result',s)
+    if flow.moving_target:
+        # Preserve the terminal even if the raw capture is absent/truncated.
+        x.report['moving_target_outcome'].update(cast_terminal=deepcopy((s.get('world') or {}).get('skill_operation')),
+                                                observed_epoch=s['epoch'],request_id=rid)
+        x.save()
+        return finish_moving_target(x,flow,s,body,rid,read_rows(raw,offset))
+    current(s,flow.epoch)
     proof=cast_receipt(s,body,rid,read_rows(raw,offset),skill); flow.confirmed('cast',s,proof); flow.budget(s); x.shot(mode['label']+'-result')
     recover_and_relogin(x,flow)
     x.report['status']='confirmed_flow_recovery_relogin'; x.save()
+
+
+def finish_moving_target(x, flow, s, body, rid, rows):
+    """Persist actual terminal before any evidence/asset assertion can stop us."""
+    outcome=x.report.setdefault('moving_target_outcome',{})
+    outcome.update(cast_terminal=deepcopy((s.get('world') or {}).get('skill_operation')),
+                   observed_epoch=s['epoch'],request_id=rid,asset_review='pending_root_review',
+                   recovery_save='recovery_pending',root_review_required=True)
+    x.save()
+    current(s,flow.epoch);flow.budget(s)
+    before=next(v['state'] for v in reversed(x.report['steps']) if v['step']=='moving_target_before_confirm')
+    from owner_weaken_assets import check, review_moving_target_b6
+    outcome['unadjusted_asset_report']=check(flow.initial,before,s,prepared=True,skill=9,
+        cast=s['world']['skill_operation'].get('status')=='confirmed')
+    x.save()
+    if not terminal(s,'cast',rid) or s['world']['skill_operation']['status']!='confirmed':
+        x.report['status']='moving_target_attempt_stopped_recovery_pending';x.save();return
+    bounded=[r for r in rows if before['bridge_ms']<r['received_ms']<=s['bridge_ms']]
+    proof=cast_receipt(s,body,rid,bounded,9)
+    outcome['cast_proof']=deepcopy(proof);x.save()
+    review=review_moving_target_b6(flow.initial,before,s,body,proof,bounded)
+    outcome['asset_review']=review;x.save()
+    reviewed_assets(review['asset_report'])
+    x.report['status']='moving_target_confirmed_finite_review_recovery_pending';x.save()
+    # Root performs a separately owned zero-business loading/save review.
+    # Do not automatically resync/relogin or retry a rejected/unknown cast.
 
 
 def near_npc(s):
@@ -689,12 +810,13 @@ def main(argv=None):
     parser.add_argument('--prepared-cast',action='store_true',help='Fresh selected skill lv1/allocated5 only; forbids return/learning/allocation')
     parser.add_argument('--stationary-only',action='store_true',help='Prepared only: wait at most30s for current in-range target; no approach or pre-cast resync')
     parser.add_argument('--moving-prepared',action='store_true',help='Prepared9/10 only: actual normal move, current wire C!=T and complete remaining envelope; no pre-cast resync')
+    parser.add_argument('--moving-target-prepared',action='store_true',help='Prepared9 only: one30s read-only moving-monster window; no movement or pre-cast resync')
     a=parser.parse_args(argv); require(a.execute and a.gateway_pid>0,'Explicit root-owned execution required')
     mode=skill_mode(a.skill)
     require(not a.stationary_only or a.prepared_cast,'Stationary observation requires prepared mode')
-    validate_mode(prepared=a.prepared_cast,stationary_only=a.stationary_only,moving=a.moving_prepared,stop_after=a.stop_after)
+    validate_mode(prepared=a.prepared_cast,stationary_only=a.stationary_only,moving=a.moving_prepared,moving_target=a.moving_target_prepared,skill=a.skill,stop_after=a.stop_after)
     out=(ROOT/a.output).resolve()
-    require(out.parent==ROOT/'var' and out.name.startswith(mode['output']),'Fresh dedicated output required')
+    require(out.parent==ROOT/'var' and out.name.startswith('t1039' if a.moving_target_prepared else mode['output']),'Fresh dedicated output required')
     out.mkdir(exist_ok=False)
     raw=ROOT/'var/transition-packets.ndjson'; require(raw.exists(),'Capture must exist before login'); offset=raw.stat().st_size
     report=dict(status='running',actual_game_server=True,synthetic_events=False,gateway_pid_attested=a.gateway_pid,
@@ -708,11 +830,16 @@ def main(argv=None):
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless=True)
         x=OwnedSession(browser.new_page(viewport={'width':1440,'height':1100}),out,report,extra_sources=EXTRA)
-        try: run(x,raw,stop_after=a.stop_after,prepared=a.prepared_cast,stationary_only=a.stationary_only,skill=a.skill,no_return=a.no_return,moving=a.moving_prepared)
+        try: run(x,raw,stop_after=a.stop_after,prepared=a.prepared_cast,stationary_only=a.stationary_only,skill=a.skill,no_return=a.no_return,moving=a.moving_prepared,moving_target=a.moving_target_prepared)
         except Exception as error:
             report.update(status='stopped_requires_root_review',failure=dict(type=type(error).__name__,
                           message=str(error)[:1400] if type(error) is AssertionError else ''))
-            try:x.snapshot('failed_current')
+            try:
+                failed=x.snapshot('failed_current')
+                if a.moving_target_prepared and 'moving_target_outcome' in report:
+                    report['moving_target_outcome']['failure_observation']=dict(epoch=failed['epoch'],
+                        operation=deepcopy((failed.get('world') or {}).get('skill_operation')))
+                    x.save()
             except Exception:pass
         finally:
             try:

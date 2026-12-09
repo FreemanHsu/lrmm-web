@@ -197,3 +197,105 @@ def check(initial, previous, current, *, returned=False, learned=False,
     record['protected_differences'] = differences(expected, b)
     record['safe'] = not record['protected_differences']
     return record
+
+
+def review_moving_target_b6(initial, before, current, body, proof, rows):
+    """Explicit T1039 same-entry evidence review, never an economic exemption.
+
+    B6 changes the projection, not the saved 67 origin. Preserve every origin
+    byte (including all eight experience bytes 37:45); cross-entry 67 needs an
+    independent root loading review and is deliberately rejected here.
+    """
+    from test_pet_target_live import safe_rows
+    from skill_cast import skill_alarm
+    require(initial['epoch']==before['epoch']==current['epoch']==body['epoch'],
+            'Cross-entry raw67 experience/save review remains pending')
+    for state in (initial,before,current): _scope(state)
+    receipt=proof['receipt']
+    require(receipt==current['world']['skill_operation'] and receipt['kind']=='owner_weaken'
+            and receipt['skill']==9 and receipt['status']=='confirmed' and receipt['raw_result']==1
+            and receipt['epoch']==body['epoch'] and receipt['target']==body['target']
+            and proof['exact_initial_debit'], 'Exact successful current9 proof required')
+    require(0<=current['bridge_ms']-before['bridge_ms']<=40000,
+            'Finite same-cast receive window exceeded')
+    target=before['world']['entities'][body['target']['key']]
+    now_target=current['world']['entities'].get(body['target']['key'])
+    require(now_target and all(target[k]==now_target[k]==body['target'][k]
+            for k in ('key','resource','entry_generation')), 'Current target identity changed')
+    require(initial['world']['player']['entity_id']==before['world']['player']['entity_id']
+            ==current['world']['player']['entity_id'], 'Owner actor identity changed')
+    actors=lambda s: {3:s['world']['player'], **{p['slot']:p for p in s['world']['pets'].values() if p['storage']==0}}
+    base, prior, after=actors(initial),actors(before),actors(current)
+    require(set(base)==set(prior)==set(after), 'Current actor roster changed')
+    # Do not erase a single raw byte, alias, pocket field or non-MP stat.
+    for key,pet in initial['world']['pets'].items():
+        require(origin_bytes(pet)==origin_bytes(before['world']['pets'][key])
+                ==origin_bytes(current['world']['pets'][key]),
+                'Same-entry full raw67 changed; root review required')
+    xp={}; mp=before['world']['player']['stats'][11]; updates=[]; deaths=[]; growth=[]
+    last_ms=before['bridge_ms']
+    audited_codes={0x66,0x67,0xb6,0xb8,0xbc,0xbd,0x6e,0x6a,0x6b,0x6d,0x7b,0x7c,0x53,0x8e,0x8f,0x99,0x9a,0x95}
+    observed={code:0 for code in audited_codes}
+    for row in safe_rows(rows):
+        t=row['received_ms']
+        require(type(t) in (int,float) and isfinite(t), 'Finite raw receive timestamp required')
+        if t<=before['bridge_ms'] or t>current['bridge_ms']: continue
+        require(row['epoch']==body['epoch'] and t>=last_ms, 'Raw entry/order changed')
+        last_ms=t; b=bytes.fromhex(row['data'])
+        if b[0] in observed: observed[b[0]]+=1
+        require(b[0] not in (0x66,0x67,0x6a,0x6b,0x6d,0xb8,0x7b,0x7c,0x53,0x8e,0x8f,0x9a,0x95),
+                'Entry/level/combat/lifecycle evidence outside finite B6 scope')
+        if b[0]==0x99:
+            alarm=skill_alarm(b)
+            require((alarm['caster_kind'],alarm['target_kind'],alarm['target_id'],alarm['skill'],alarm['raw_result'])
+                    ==(3,4,int(target['key'][2:]),9,1), 'Other skill result outside finite B6 scope')
+        elif b[0]==0x6e:
+            require(len(b)==11, 'Malformed original6E')
+            if b[3]==1:
+                require(int.from_bytes(b[1:3],'little')==(4<<13)|int(target['key'][2:]),
+                        'Other target death outside finite B6 scope')
+                deaths.append(deepcopy(row))
+        elif b[0]==0xb6:
+            require(len(b)==10 and b[1] in prior and b[1] not in xp, 'Unknown/duplicate B6 actor')
+            actor=b[1]; value=int.from_bytes(b[2:10],'little')
+            require(int(prior[actor]['experience'])<value<int(prior[actor]['next_experience']), 'B6 is not a same-level absolute increase')
+            xp[actor]=str(value); growth.append(deepcopy(row))
+        elif b[0] in (0xbc,0xbd):
+            # Narrow first sample: only original owner MP BD is normalized.
+            # Any pet/full-stat update needs root's wider lifecycle replay.
+            require(len(b)==5 and b[:3]==b'\xbd\x03\x0b', 'Other raw stat update requires root review')
+            value=int.from_bytes(b[3:5],'little');updates.append(dict(before=mp,after=value));mp=value
+    for code,count in observed.items():
+        key='zone:receive:'+str(code)
+        first=before['packet_counts'].get(key,0);last=current['packet_counts'].get(key,0)
+        require(type(first) is int and type(last) is int and last-first==count,
+                'Raw packet capture does not close receive counters')
+    require(observed[0x99]==1, 'One exact original99 required')
+    require(len(deaths)<=1 and (not growth or len(deaths)==1 and now_target.get('status')==1
+            and now_target.get('hp')==0), 'B6 lacks unique same-target death')
+    require(updates and updates[0]==dict(before=body['expected']['mp'],after=body['expected']['mp']-40)
+            and all(v['after']>=v['before'] for v in updates[1:])
+            and current['world']['player']['stats'][11]==mp,
+            'Snapshot-cut original MP debit/recovery does not close')
+    normalized=deepcopy(current)
+    normalized_actors=actors(normalized)
+    for actor,old in prior.items():
+        actual=after[actor]
+        identity=('name','type','entity_id','level') if actor==3 else ('storage','slot','generation','resource','variant','level')
+        require(all(old[k]==actual[k] for k in identity), 'Current actor identity/level changed')
+        require(old['experience']==base[actor]['experience']
+                and actual['experience']==xp.get(actor,old['experience']), 'Snapshot-cut B6 experience does not close')
+        require(all(old['stats'][i]==actual['stats'][i] for i in range(14) if (actor,i)!=(3,11)),
+                'Other actor stats changed')
+        normalized_actors[actor]['experience']=base[actor]['experience']
+    # Only after complete raw MP replay, use a detached audit copy to remove
+    # the proved debit/recovery. The original report and snapshots stay intact.
+    normalized['world']['player']['stats'][11]=before['world']['player']['stats'][11]
+    report=check(initial,before,normalized,prepared=True,skill=9,cast=True)
+    return dict(status='finite_same_entry_review',asset_report=report,
+                original_experience={str(k):v['experience'] for k,v in after.items()},
+                growth_B6=growth,target_deaths_6E=deaths,owner_mp_updates=updates,
+                receive_counter_closure={str(k):v for k,v in observed.items()},
+                raw67=dict(same_entry_all_bytes_unchanged=True,experience_byte_range=[37,45],
+                           cross_entry_verified=False),
+                recovery_pending=True,root_review_required=True)
