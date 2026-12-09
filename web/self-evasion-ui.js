@@ -38,7 +38,11 @@ class SelfEvasionUI {
  // Flight includes an unresolved submitted request, even after HTTP completes.
  // Shared gates must not participate here: root combines independent busy flags.
  get busy(){return !!(this.preview||this.flight)}
- clear(){this.serial++;this.world=null;this.capability=null;this.familyMode=false;this.profiles=[];this.selectedKey='';this.effects=null;this.preview=null;this.note='等待回避术状态同步。';this.paint()}
+ // A transport refresh cancels the preview, but may retain a display preference.
+ // Never restore that preference into another owner/epoch/map or create a preview.
+ clear(preserveSelection=false){
+  this.suspendedSelection=preserveSelection?(this.suspendedSelection||(this.world&&this.selectedKey?{key:this.selectedKey,epoch:this.boundEpoch,map:this.boundMap,actor:this.boundActor}:null)):null;
+  this.serial++;this.world=null;this.capability=null;this.familyMode=false;this.profiles=[];this.selectedKey='';this.effects=null;this.preview=null;this.note='等待回避术状态同步。';this.paint()}
  context(){return {serial:this.serial,epoch:this.v.live.epoch,stream:this.v.live.generation,world:this.world,map:this.world?.map,actor:this.world?.player?.entity_id}}
  current(c){return c.serial===this.serial&&c.epoch===this.v.live.epoch&&c.stream===this.v.live.generation&&c.world===this.world&&c.map===this.world?.map&&c.actor===this.world?.player?.entity_id}
  bound(){return !!this.world&&this.boundEpoch===this.v.live.epoch&&this.boundStream===this.v.live.generation&&this.boundMap===this.world.map&&this.boundActor===this.world.player?.entity_id}
@@ -90,7 +94,11 @@ class SelfEvasionUI {
   this.capability=capability(state.evasion_capability)?copy(state.evasion_capability):null;
   this.familyMode=Object.hasOwn(state,'self_effect_capabilities');this.profiles=capabilities(state.self_effect_capabilities)?copy(state.self_effect_capabilities.profiles):[];
   this.eventId=int(state.last_event_id,Number.MAX_SAFE_INTEGER)?state.last_event_id:(this.v.live.lastId||0);
-  if(!same){for(const op of [this.flight,this.operation])if(op)this.retired.add(op.epoch+':'+op.request_id);this.flight=null;this.operation=null;this.previousOperation=null;this.refreshed.clear()}
+  if(!same){this.selectedKey='';this.suspendedSelection=null;for(const op of [this.flight,this.operation])if(op)this.retired.add(op.epoch+':'+op.request_id);this.flight=null;this.operation=null;this.previousOperation=null;this.refreshed.clear()}
+  if(hasContext&&this.suspendedSelection){
+   const saved=this.suspendedSelection;this.suspendedSelection=null;
+   if(saved.epoch===state.epoch&&saved.map===this.boundMap&&saved.actor===this.boundActor)this.selectedKey=saved.key;
+  }
   this.effects=effects(this.world?.skill_effects,state.epoch,this.boundActor)?copy(this.world.skill_effects):null;
   const op=this.world?.skill_operation;
   if(op?.prior_session===true){if(receipt(op)&&op.epoch<state.epoch&&op.status!=='pending')this.previousOperation=copy(op)}
@@ -122,7 +130,7 @@ class SelfEvasionUI {
   if(!object(e)||generation!==this.v.live.generation||e.stream!==undefined&&e.stream!==generation||e.epoch!==undefined&&e.epoch!==this.v.live.epoch)return;
   if(e.id!==undefined&&(!int(e.id,Number.MAX_SAFE_INTEGER)||e.id<=this.eventId))return;
   if(e.type==='phase'&&object(e.state)){this.sync(e.state,generation);return}
-  if(e.type==='phase'&&e.phase!=='online'){if(e.id!==undefined)this.eventId=e.id;this.clear();return}
+  if(e.type==='phase'&&e.phase!=='online'){if(e.id!==undefined)this.eventId=e.id;this.clear(e.phase==='reconnecting');return}
   if(!this.bound()||!this.v.live.ready)return;
   if(['skill_operation','skill_effects'].includes(e.type)){
    if(e.epoch!==this.v.live.epoch||!int(e.id,Number.MAX_SAFE_INTEGER))return;
@@ -163,8 +171,8 @@ class SelfEvasionUI {
   const history=this.bound()&&this.previousOperation?'上次'+skillName(this.previousOperation.skill)+'记录：'+this.operationLabel(this.previousOperation)+' 此记录不确认当前施放。':'';
   const preview=p?`已选择自己：施放 ${p.profile.level} 级${skillName(p.profile.skill)}消耗 ${p.profile.mp_cost} MP，预计 MP ${p.mp} → ${p.mp-p.profile.mp_cost}；这是预览，实际 MP 以服务器为准。`:'';
   const duration=c?.skill===28?`${c.duration_ms/60000} 分钟`:`${c?.duration_ms/1000} 秒`;
-  const timing=c?`共享冷却 ${c.cooldown_ms/1000} 秒，由服务器判定。`+(this.familyMode?`配置持续时间 ${duration}，实际结束以服务器通知为准。`:''):'';
-  this.$('status').textContent=[preview,op?this.operationLabel(op):history,this.note,gate,timing,this.effectText()].filter(Boolean).join(' ');
+  const timing=c?`当前选择：${skillName(c.skill)} · ${c.level} 级。共享冷却 ${c.cooldown_ms/1000} 秒，由服务器判定。`+(this.familyMode?`配置持续时间 ${duration}，实际结束以服务器通知为准。`:''):'';
+  this.$('status').textContent=[preview,op?`施放收据：${skillName(op.skill)} · ${op.level} 级 · ${op.expected.cost} MP。${this.operationLabel(op)}`:history,this.note,gate,timing,this.effectText()].filter(Boolean).join(' ');
  }
 
 }
