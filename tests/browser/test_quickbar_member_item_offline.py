@@ -48,6 +48,98 @@ def verify(page,out,r):
  page.set_viewport_size({'width':430,'height':932});page.locator('#quickbar').screenshot(path=str(out/'quick-item-mobile-synthetic.png'))
  check("document.getElementById('quickbar').textContent.includes('满值仍消耗')",'normal pre-action help states consumption at full vitals')
 
+
+# Same normal page and isolation harness, with a fixed already-approved profile.
+SETUP_DELAYED=SETUP_ITEMS.replace('3705','4376').replace('stat-zero-delay-v1','stat-delayed-v1').replace('amount:65535','amount:20,client_delay_ms:231').replace('await __seedFire();', "w.consumable_delay_state={profile_id:'same-item-client-delay-v1',epoch:s.epoch,blocked_ms:0,capacity_remaining_ms:0,remaining_ms:{}};await __seedFire();",1).replace('火球术','延迟药 F 入口')
+
+def verify_delayed(page,out,r):
+ r.update(synthetic_authority=True,actual_game_server=False,delayed=True,item=4376,
+          limits=['Only synthetic owner/pet 4376 MP20/231ms authority; no actual84/85/BD, game server, save or Windows timing proof.',
+                  'T1099 public pet sender post-callback delay recheck remains a separate root integration requirement.',
+                  'Refresh coverage here is production sync hydration of synthetic state, not live HTTP hard reload.'])
+ state=next(q['state'] for q in json.loads((ROOT/HISTORY).read_text())['steps'] if q['step']=='recovered')
+ def check(js,label):
+  if not page.evaluate(js):
+   r['failure_context']=page.evaluate("()=>({selection:memberSelectionUI.snapshot(),note:document.getElementById('quickbar-status').textContent,itemNote:document.getElementById('inventory-status').textContent,petNote:document.getElementById('pet-stat-item-status').textContent,calls:__delayedPosts,delay:gameplay.consumableDelay,gate:quickbarIntegration.gate()})")
+   raise AssertionError(label)
+  r['checks'].append(label)
+ def key(k):page.evaluate('document.activeElement?.blur()');page.keyboard.press(k)
+ def seed():
+  page.evaluate(SETUP_DELAYED,state);page.wait_for_load_state('networkidle')
+  page.evaluate("""()=>{
+   window.__delayedPosts??=[];
+   for(const id of ['bag-panel','quickbar']){document.getElementById('t1100-'+id)?.remove();const badge=document.createElement('div');badge.id='t1100-'+id;badge.textContent='OFFLINE / SYNTHETIC · 4376 延迟药 · 零实服请求';badge.style='background:#8b1616;color:white;padding:8px';document.getElementById(id).prepend(badge)}
+   const live=worldPreview.live;
+   live.post=(path,body)=>{
+    live.beforePost(path);
+    const expectedPath=__delayedPosts.length===0?'/api/inventory/use-stat':'/api/inventory/use-pet-stat';
+    if(__delayedPosts.length>=2||path!==expectedPath||body.expected?.item!==4376||body.source_slot!==79)throw Error('Unexpected synthetic delayed intent');
+    __delayedPosts.push({path,body:structuredClone(body)});
+    return new Promise((resolve,reject)=>__calls.push({path,body:structuredClone(body),resolve,reject}));
+   };
+   window.__delay=remaining=>__fireEvent({type:'consumable_delay_state',state:{profile_id:'same-item-client-delay-v1',epoch:live.epoch,blocked_ms:0,capacity_remaining_ms:0,remaining_ms:{4376:remaining}}});
+   worldPreview.render();quickbarIntegration.paint();
+  }""")
+  page.locator('#quickbar-source').select_option('item:4376:0');page.locator('#quickbar-target').select_option('0');page.locator('#quickbar-bind').click();page.locator('#quickbar-bind').blur()
+ seed();key('1')
+ check("gameplay.consumableDelayRemaining(worldPreview.liveWorld.consumable_capabilities.profiles[0])===0",'normal hydrate retains fixed delayed capability and shared ready state')
+ page.locator('[data-quickbar-slot="0"]').click()
+ check('gameplay.inventorySelection?.source_slot===79&&__delayedPosts.length===0','delayed pointer selects source with zero POST')
+ check("document.getElementById('inventory-use-hp').title.includes('231')",'normal inventory exposes original 231ms interval')
+ page.locator('#inventory-cancel').click();check('!gameplay.inventorySelection&&__delayedPosts.length===0','delayed normal cancel zero POST')
+ page.evaluate('gameplay.resetConsumableDelay()');key('F1');check('__delayedPosts.length===0','unknown shared delay rejects owner F')
+ key('2');key('F1');check('__delayedPosts.length===0','unknown shared delay rejects pet F')
+ page.evaluate('__delay(967)');key('1');key('F1');key('2');key('F1')
+ check('__delayedPosts.length===0','same-ID positive interval blocks owner and pet F')
+ page.wait_for_function('gameplay.consumableDelayRemaining(worldPreview.liveWorld.consumable_capabilities.profiles[0])===0')
+ check('__delayedPosts.length===0','interval expiry does not queue or automatically resend')
+ key('1');key('F1')
+ check("__delayedPosts.length===1&&__calls.length===1&&__calls[0].path==='/api/inventory/use-stat'&&__calls[0].body.expected.item===4376&&gameplay.statItemBusy",'new normal F1 submits one delayed owner intent')
+ check('worldPreview.liveWorld.inventory.pocket[79].count===2&&worldPreview.liveWorld.player.stats[11]===130','delayed owner dispatch has no optimistic quantity or MP')
+ page.evaluate("async()=>{__calls[0].resolve({status:'pending',request_id:__calls[0].body.request_id});await Promise.resolve();await Promise.resolve()}");page.wait_for_function('!gameplay.busy')
+ page.evaluate('__delay(0)');key('F1');check('__delayedPosts.length===1&&gameplay.statItemBusy','expired interval and HTTP pending do not release unresolved owner intent')
+ page.evaluate("""async()=>{const q=__calls[0].body,w=worldPreview.liveWorld,value=Math.min(w.player.stats[13],130+20);
+  await __fireEvent({type:'inventory_delta',slot:79,item:{...q.expected,count:1}});
+  await __fireEvent({type:'vitals',actor_kind:3,index:11,value});
+  await __fireEvent({type:'inventory_operation',operation:{kind:'use_stat',request_id:q.request_id,source_slot:79,item:q.expected,profile_id:'ordinary-character-stat-delayed-v1',stat:'mp',stat_index:11,status:'confirmed',state_before:{before:130,maximum:w.player.stats[13],expected_after:value},observed:{source:true,stat:true,value}}});
+ }""")
+ check('!gameplay.statItemBusy&&worldPreview.liveWorld.inventory.pocket[79].count===1&&__delayedPosts.length===1','matching synthetic source/stat authority confirms delayed owner once')
+ page.locator('#bag-panel').screenshot(path=str(out/'delayed-owner-confirmed-synthetic.png'))
+ seed();key('2')
+ # Normal bag bridge/select/cancel remains local, not a shortcut submit.
+ page.locator('[data-quickbar-slot="0"]').click();page.locator('#inventory-use-pet').click()
+ page.locator('#pet-stat-item-target').select_option('0');page.locator('#pet-stat-item-select').click()
+ check('!!petStatItemUI.preview&&__calls.length===0&&__delayedPosts.length===1','normal delayed pet preview zero POST')
+ page.locator('#pet-stat-item-cancel').click();check('!petStatItemUI.busy&&__delayedPosts.length===1','normal delayed pet cancel zero POST')
+ key('F1')
+ check("__calls.length===1&&__delayedPosts.length===2&&__calls[0].path==='/api/inventory/use-pet-stat'&&__calls[0].body.target.slot===0&&__calls[0].body.target.generation===worldPreview.liveWorld.pets['0:0'].generation",'normal delayed F1 maps sole member1 to exact active pet0')
+ check('worldPreview.liveWorld.inventory.pocket[79].count===2','delayed pet dispatch has no optimistic decrement')
+ page.evaluate('__delay(0)');key('F1');check('__calls.length===1&&petStatItemUI.busy','ready interval does not unlock pending pet intent')
+ page.evaluate("""async()=>{const q=__calls[0].body,pr=petStatItemUI.profile(4376),before=q.expected_pet.mp,maximum=q.expected_pet.max_mp,value=Math.min(maximum,before+20),pets=structuredClone(gameplay.world.pets);
+  window.__delayedPetReceipt={kind:'use_pet_stat',request_id:q.request_id,source_slot:79,item:q.expected,target:q.target,pet_before:q.expected_pet,profile_id:pr.profile_id,stat:'mp',stat_index:11,status:'confirmed',state_before:{before,maximum,expected_after:value},observed:{source:true,stat:true,value}};
+  await __fireEvent({type:'inventory_delta',slot:79,item:{...q.expected,count:1}});
+  pets['0:0'].stats[11]=value;
+  await __fireEvent({type:'owner_pets',revision:(gameplay.world.pet_roster_revision||0)+1,pets,actors_added:[],actors_removed:[],pending_cancelled_slots:[]});
+  await __fireEvent({type:'inventory_operation',operation:__delayedPetReceipt});
+  __calls[0].resolve({...__delayedPetReceipt,status:'pending',observed:{source:false,stat:false,value:null}});
+ }""")
+ page.wait_for_function('petStatItemUI.operation?.status==="confirmed"&&!petStatItemUI.busy')
+ check('__delayedPosts.length===2&&worldPreview.liveWorld.inventory.pocket[79].count===1','synthetic pet two-part authority wins over late pending HTTP')
+ page.set_viewport_size({'width':430,'height':932})
+ page.locator('#bag-panel').screenshot(path=str(out/'delayed-pet-mobile-synthetic.png'))
+ page.locator('#quickbar').screenshot(path=str(out/'delayed-quickbar-mobile-synthetic.png'))
+ check("document.getElementById('quickbar').getBoundingClientRect().right<=innerWidth&&document.getElementById('pet-stat-item-panel').getBoundingClientRect().right<=innerWidth",'normal quickbar and pet panel containers fit narrow viewport')
+ r['narrow_control_bounds']=page.evaluate("()=>['pet-stat-item-source','pet-stat-item-target'].map(id=>{const b=document.getElementById(id).getBoundingClientRect();return {id,left:b.left,right:b.right,width:b.width,viewport:innerWidth,fits:b.left>=0&&b.right<=innerWidth}})")
+ r['narrow_controls_fit']=all(q['fits'] for q in r['narrow_control_bounds'])
+ r['synthetic_pet_result_text']=page.evaluate("()=>({inventory:document.getElementById('inventory-status').textContent,pet:document.getElementById('pet-stat-item-status').textContent})")
+ page.evaluate("()=>{const l=worldPreview.live;return l.event({id:l.lastId+1,type:'consumable_delay_state',epoch:l.epoch-1,state:{profile_id:'same-item-client-delay-v1',epoch:l.epoch-1,blocked_ms:967,capacity_remaining_ms:0,remaining_ms:{4376:967}}},l.generation)}")
+ check('gameplay.consumableDelay.state.epoch===worldPreview.live.epoch&&__delayedPosts.length===2','old epoch interval event does not replace current anchor or resend')
+ page.evaluate('__seedFire()');check('__delayedPosts.length===2&&!gameplay.statItemBusy&&!petStatItemUI.busy','normal synthetic sync hydration restores capability without replay')
+ page.locator('#quickbar-source').focus();page.keyboard.press('F1');check('__delayedPosts.length===2','editing focus remains zero additional POST')
+ page.locator('#quickbar-source').blur();page.evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'F1',repeat:true,bubbles:true}))");check('__delayedPosts.length===2','repeat key remains zero additional POST')
+ r['synthetic_posts']=page.evaluate('__delayedPosts');r['synthetic_refresh_reads']=page.evaluate('__reads')
+ if not r['narrow_controls_fit']:raise AssertionError('Normal narrow pet target control overflows viewport; public CSS fix belongs to root')
+
 if __name__=='__main__':
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);a=p.parse_args()
- raise SystemExit(run_page(a.output,'t1051-quick-item-browser-',(__file__,HISTORY,'tests/browser/test_fireball_offline.py','web/quickbar-ui.js','web/quickbar-integration.js','web/member-selection-ui.js','web/gameplay-ui.js','web/pet-stat-item-ui.js','web/world-player.js'),verify))
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);p.add_argument('--delayed',action='store_true');a=p.parse_args()
+ raise SystemExit(run_page(a.output,'t1100-delayed-quick-item-' if a.delayed else 't1051-quick-item-browser-',(__file__,HISTORY,'tests/browser/test_fireball_offline.py','web/quickbar-ui.js','web/quickbar-integration.js','web/member-selection-ui.js','web/gameplay-ui.js','web/pet-stat-item-ui.js','web/world-player.js'),verify_delayed if a.delayed else verify))
