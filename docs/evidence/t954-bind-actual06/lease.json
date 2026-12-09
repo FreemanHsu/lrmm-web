@@ -1,0 +1,24 @@
+{
+  "holder": "root",
+  "character": "arlen1707",
+  "slot": 0,
+  "purpose": "fresh prepared10 stationary target window; reselect after cancelled preview at most10s; at most one40MP cast; no moves/economic replay before cast",
+  "gateway_pid": 2348,
+  "ssh_pid": 2347,
+  "runtime_record": "var/t953-loaded-runtime.json",
+  "before": {
+    "phase": "offline",
+    "epoch": 589,
+    "world_empty": true,
+    "pending_empty": true,
+    "zone_connections": 0
+  },
+  "asset_preimage": "fresh_entry var/t954-bind-actual06/report.json",
+  "output": "var/t954-bind-actual06",
+  "end_condition": "normal logout and root packet/full asset review; unknown stops no retry",
+  "status": "released",
+  "started_at_utc": "2026-12-09T08:31:18.647593+00:00",
+  "ended_offline_epoch": 591,
+  "released_at_utc": "2026-12-09T08:32:54.426646+00:00",
+  "review": "Unique10cast confirmed40MP/99(1)/same-target6E, threeB6+300; original XP guard stop retained, no recast"
+}

@@ -4,7 +4,7 @@
 
 T937 actual07已取得角色9唯一真实施放：匹配99(1)+相邻40MP、同目标死亡；独立观察572/573核加载经验与所选资产。原driver的XP守卫停止保留，不能称全脚本通过；宠HPMP恢复仍未解决，移动后施法仍受原静止守卫限制。此前“尚无真实9”是历史范围。见[evidence/t937-weaken-actual07/root-review.json](evidence/t937-weaken-actual07/root-review.json)。
 
-T949原完整group2研究遗漏3/27；当前五级skill10 Data/Property已只读核同，完整前置已以LIMIT7+COUNT6只读核同，见t949-bind-configuration。旧1/2/5/7只是充分子集，不得声明完整原规则。T951纯10模型不授予部署许可；T953独立verified provider绑定当前配置，公共session仅明确4/9/10、固定owner_bind/10及/api/skill/owner-bind；完整唯一fresh等级仍必须核对。正常NPC256学习10路径1/3/23、确认202/取消203，六项满级group2前置与9共用。T954 actual02真实10学习/5SP，actual03/04 fresh保护资产保存已核；尚无10施放。T956正常9lv1表现只接受当前live confirmed1+MP双证；双层并行，不把粒子生命周期当服务器状态，45不删粒子。
+T949原完整group2研究遗漏3/27；当前五级skill10 Data/Property已只读核同，完整前置已以LIMIT7+COUNT6只读核同，见t949-bind-configuration。旧1/2/5/7只是充分子集，不得声明完整原规则。T951纯10模型不授予部署许可；T953独立verified provider绑定当前配置，公共session仅明确4/9/10、固定owner_bind/10及/api/skill/owner-bind；完整唯一fresh等级仍必须核对。正常NPC256学习10路径1/3/23、确认202/取消203，六项满级group2前置与9共用。T954 actual02真实10学习/5SP，actual03/04 fresh保护资产保存已核；actual06首次10已真实确认，见root-review；原XP停止不改passed。后续不得重学/分点/回城/重放首次施放。T956正常9lv1表现只接受当前live confirmed1+MP双证；双层并行，不把粒子生命周期当服务器状态，45不删粒子。
 
 # 当前有效约定索引 · 2026-12-09恢复推进
 

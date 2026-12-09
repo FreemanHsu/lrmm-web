@@ -1,0 +1,185 @@
+{
+  "status": "accepted_first_real10_cast_and_selected_zero_business_reentry",
+  "source_commit": "b19ba5c3320144fe1df6bf3a73b7d14f85bfd095",
+  "source_hashes_match": true,
+  "raw_sha256": "f952f23e5b3e3f23d3c55bd5e80f9b9436ed253efb69aa394608df4fb64fc39d",
+  "epoch": 590,
+  "normal_offline_epoch": 591,
+  "one_send98": true,
+  "zero_moves_before_cast": true,
+  "no_economic_replay": true,
+  "cast_proof": {
+    "receipt": {
+      "kind": "owner_bind",
+      "request_id": "d076fd03-4290-4c51-8234-491743f6a1d5",
+      "skill": 10,
+      "level": 1,
+      "target": {
+        "key": "4:51",
+        "resource": 2,
+        "entry_generation": 3
+      },
+      "expected": {
+        "mp": 915,
+        "cost": 40
+      },
+      "status": "confirmed",
+      "mp_observed": true,
+      "success_observed": true,
+      "death_observed": true,
+      "raw_result": 1,
+      "epoch": 590,
+      "started_ms": 2230781216.43575
+    },
+    "alarms99": [
+      {
+        "caster_kind": 3,
+        "target_kind": 4,
+        "target_id": 51,
+        "raw_result": 1,
+        "skill": 10
+      }
+    ],
+    "adjacent_mp_debits": [
+      {
+        "before": 915,
+        "after": 875,
+        "packet": "bd030b6b03"
+      }
+    ],
+    "owner_mp_updates": [
+      {
+        "before": 915,
+        "after": 875,
+        "packet": "bd030b6b03"
+      }
+    ],
+    "exact_initial_debit": true
+  },
+  "target_deaths6E": [
+    "6e33800126ae0000000000"
+  ],
+  "server_experience_B6": {
+    "3": "1965490030346200",
+    "1": "1965491745604208",
+    "2": "1965491745604208"
+  },
+  "experience_differences": [
+    {
+      "path": "/pets/0:1/experience",
+      "before": "1965491745603908",
+      "after": "1965491745604208"
+    },
+    {
+      "path": "/pets/0:2/experience",
+      "before": "1965491745603908",
+      "after": "1965491745604208"
+    },
+    {
+      "path": "/player/experience",
+      "before": "1965490030345900",
+      "after": "1965490030346200"
+    }
+  ],
+  "other_protected_differences": [],
+  "original_driver_status": "stopped_requires_root_review",
+  "original_failure": {
+    "type": "AssertionError",
+    "message": "Protected assets changed; root review required"
+  },
+  "limits": [
+    "Original driver recovery not reached due XP guard",
+    "No numeric damage,45 surviving end,0/14/refusal/pending-cut or original10visual/Windows",
+    "PetHPMP persistence unresolved; fresh592/recovered593 selected protection/XP loading accepted only, no SQL"
+  ],
+  "observation": {
+    "epochs": {
+      "fresh_entry": 592,
+      "recovered": 593,
+      "final_assets": 593
+    },
+    "normal_offline": 594,
+    "zero_business_intents": true,
+    "protected_except_exact_same_cast_B6": [],
+    "fresh67_experience_bytes_match": true,
+    "asset_review_file": "../t954-cast-observe01/asset-reviews.json.gz",
+    "vitals_unaccepted": {
+      "fresh_entry": [
+        {
+          "actor": "owner",
+          "index": 11,
+          "before": 915,
+          "after": 897,
+          "category": "cross_entry_vitals_requires_root_review"
+        },
+        {
+          "actor": "0:0",
+          "index": 10,
+          "before": 10696,
+          "after": 10716,
+          "category": "cross_entry_vitals_requires_root_review"
+        },
+        {
+          "actor": "0:1",
+          "index": 11,
+          "before": 712,
+          "after": 731,
+          "category": "cross_entry_vitals_requires_root_review"
+        },
+        {
+          "actor": "0:2",
+          "index": 11,
+          "before": 712,
+          "after": 731,
+          "category": "cross_entry_vitals_requires_root_review"
+        }
+      ],
+      "recovered": [
+        {
+          "actor": "0:0",
+          "index": 10,
+          "before": 10696,
+          "after": 10726,
+          "category": "cross_entry_vitals_requires_root_review"
+        },
+        {
+          "actor": "0:1",
+          "index": 11,
+          "before": 712,
+          "after": 731,
+          "category": "cross_entry_vitals_requires_root_review"
+        },
+        {
+          "actor": "0:2",
+          "index": 11,
+          "before": 712,
+          "after": 731,
+          "category": "cross_entry_vitals_requires_root_review"
+        }
+      ],
+      "final_assets": [
+        {
+          "actor": "0:0",
+          "index": 10,
+          "before": 10696,
+          "after": 10726,
+          "category": "cross_entry_vitals_requires_root_review"
+        },
+        {
+          "actor": "0:1",
+          "index": 11,
+          "before": 712,
+          "after": 731,
+          "category": "cross_entry_vitals_requires_root_review"
+        },
+        {
+          "actor": "0:2",
+          "index": 11,
+          "before": 712,
+          "after": 731,
+          "category": "cross_entry_vitals_requires_root_review"
+        }
+      ]
+    }
+  }
+}

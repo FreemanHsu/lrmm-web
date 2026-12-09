@@ -1,0 +1,90 @@
+{
+  "epochs": {
+    "fresh_entry": 592,
+    "recovered": 593,
+    "final_assets": 593
+  },
+  "normal_offline": 594,
+  "zero_business_intents": true,
+  "protected_except_exact_same_cast_B6": [],
+  "fresh67_experience_bytes_match": true,
+  "asset_review_file": "../t954-cast-observe01/asset-reviews.json.gz",
+  "vitals_unaccepted": {
+    "fresh_entry": [
+      {
+        "actor": "owner",
+        "index": 11,
+        "before": 915,
+        "after": 897,
+        "category": "cross_entry_vitals_requires_root_review"
+      },
+      {
+        "actor": "0:0",
+        "index": 10,
+        "before": 10696,
+        "after": 10716,
+        "category": "cross_entry_vitals_requires_root_review"
+      },
+      {
+        "actor": "0:1",
+        "index": 11,
+        "before": 712,
+        "after": 731,
+        "category": "cross_entry_vitals_requires_root_review"
+      },
+      {
+        "actor": "0:2",
+        "index": 11,
+        "before": 712,
+        "after": 731,
+        "category": "cross_entry_vitals_requires_root_review"
+      }
+    ],
+    "recovered": [
+      {
+        "actor": "0:0",
+        "index": 10,
+        "before": 10696,
+        "after": 10726,
+        "category": "cross_entry_vitals_requires_root_review"
+      },
+      {
+        "actor": "0:1",
+        "index": 11,
+        "before": 712,
+        "after": 731,
+        "category": "cross_entry_vitals_requires_root_review"
+      },
+      {
+        "actor": "0:2",
+        "index": 11,
+        "before": 712,
+        "after": 731,
+        "category": "cross_entry_vitals_requires_root_review"
+      }
+    ],
+    "final_assets": [
+      {
+        "actor": "0:0",
+        "index": 10,
+        "before": 10696,
+        "after": 10726,
+        "category": "cross_entry_vitals_requires_root_review"
+      },
+      {
+        "actor": "0:1",
+        "index": 11,
+        "before": 712,
+        "after": 731,
+        "category": "cross_entry_vitals_requires_root_review"
+      },
+      {
+        "actor": "0:2",
+        "index": 11,
+        "before": 712,
+        "after": 731,
+        "category": "cross_entry_vitals_requires_root_review"
+      }
+    ]
+  }
+}

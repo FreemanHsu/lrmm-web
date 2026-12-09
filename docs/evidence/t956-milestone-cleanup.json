@@ -1,0 +1,18 @@
+{
+  "task": "t956",
+  "head": "244f1a574e0af2d56df603031d7583b5643d8af8",
+  "branch": "refs/heads/codex/t956-weaken-presentation",
+  "stable_patch_equal": true,
+  "integrations": [
+    [
+      "244f1a57",
+      "2106d947"
+    ]
+  ],
+  "bundle_verified": true,
+  "bundle_sha256": "2f1f57ec253c23c98abcde626e002370fad5504b37d4ce66a5d88733aded0f93",
+  "status": "verified_archived_worktree_and_exact_branch_removed",
+  "archived_var_count": 6,
+  "archive_manifest_sha256": "4e284c42e45c2e8b3f0a1c91358f21804376f00e932f95938b90453fa4077b1b",
+  "archive_path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t956"
+}
