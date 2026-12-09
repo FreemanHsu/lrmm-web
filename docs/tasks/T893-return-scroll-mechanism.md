@@ -11,3 +11,11 @@
 允许修改范围：docs/research/t893-return-scroll.md; docs/evidence/t893-return-scroll-source/; 本任务记录; 独占var/t893/。禁止修改共享CURRENT/FEATURES/CONTRACTS/production/tests既有文件。独立worktree，不复制本机配置，不构建共享资源；输出在自己var或新证据目录。必要脚本必须保留在可追踪证据目录。测试仅离线原字节/严格解码与合成，无联网。
 
 完成标准：新功能最小实现契约已能交root，或明确具体仍缺字段及证据；一次短任务即提交代码/记录、检查结果、独有var清单并停止待验，不持续包揽系统。禁止将研究标功能完成，不给整体百分比。
+
+## 2026-12-09 有限静态交付
+
+已完成本任务研究范围，等待root验收/集成；不标8593功能完成。报告 `docs/research/t893-return-scroll.md`，跟踪探针与原字节结果 `docs/evidence/t893-return-scroll-source/{probe.py,result.json}`。离线probe exit0，原四SHA/静态四表与SCT/唯一8593两行/关键分发与原指令/三合成请求通过。
+
+关键结论：840103仅为历史槽1合成示例；正式固定84+fresh slot+03。effect6/12/0从保存回城点调用现传送，同图也B0；B0先入队随后减1/85，传送bool被忽略故拒绝也可能扣物；跨B1不能保证旧85被读到，需独立receipt跨合法entry，fresh登录不能补旧ACK。root已收到字段与17列部署预期；公共接口/实现及全部外部操作由root继续。
+
+未定边界留报告：真实包顺序/失败/跨服85可见性/未决恢复/Windows手势；不是继续扩大调查理由。无配置复制、无共享文件修改、无网络或资产操作。独有var仅var/t893/recheck.json，与跟踪result.json经cmp完全相同，无必要产物遗漏；全部必要证据已跟踪。
