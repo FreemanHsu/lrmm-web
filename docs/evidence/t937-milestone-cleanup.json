@@ -1,0 +1,55 @@
+{
+  "milestone": "Advanced9 learning normal offline flow and original candidate/intention accepted; actual learning/casting still pending T937/938/939",
+  "rows": [
+    {
+      "task": "t935",
+      "worktree": "/Users/jun/.codex/worktrees/t935/lrmm-web",
+      "branch": "codex/t935-owner-weaken-learning",
+      "base": "b9e66831e7046b6b25d7cd25009986111e65a92d",
+      "head": "4f87a2f3f3090a146d9aef148e4f1e85354d2b7d",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "4f87a2f3f3090a146d9aef148e4f1e85354d2b7d",
+          "integrated": "a24ec61480c9db86304aebcb2df0b0b27195b4ae",
+          "exact_patch_sha256": "f8c60d04ec846f3f46bacd0b6f47e8de09b75e3a4e224529d5b3f090afd69e97"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t936",
+      "worktree": "/Users/jun/.codex/worktrees/t936/lrmm-web",
+      "branch": "codex/t936-owner-weaken-intent",
+      "base": "b9e66831e7046b6b25d7cd25009986111e65a92d",
+      "head": "33f5fd2ce07637866048aa9710f59281f7186e5e",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "33f5fd2ce07637866048aa9710f59281f7186e5e",
+          "integrated": "487132749a27ae6686548426153e559248279407",
+          "exact_patch_sha256": "822c23c7e695bbf4b8c6f73a66c7e8171fc12dd03bfaafb5dbebca3eef773cf5"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "plan_sha256": "c9f211df498abd1597ba2b05d3c46f506b390a8e969d411a1b1ff4ff429f81b0",
+  "tool_sha256": "064306421f90a7f4c033a68cd6a84f01c0aa7f913ba19d1b3180f819e6eec61f",
+  "bundle": "var/milestone-archives/t937/accepted-task-branches.bundle",
+  "bundle_sha256": "6cd8923da03aa2022f79942d593d843225f4cc4c10807bd99fc7cb3089bb0e6c",
+  "bundle_verified": true,
+  "complete": true,
+  "attachments_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client",
+    "codex/t938-owner-weaken-session",
+    "codex/t939-owner-weaken-ui"
+  ],
+  "retained_reasons": "main/integration and active shared-session/normal-UI tasks"
+}
