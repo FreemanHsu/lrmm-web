@@ -1,0 +1,41 @@
+{
+  "status": "root_audit_passed",
+  "report_sha256": "ae8e46f88c4ed5b3fcc6bcef030ccfb9c24d2b7ae30cafe1223603b27b2a2f35",
+  "raw_sha256": "56292b28c724956ada994b2409b4cda8647bd771bbe3e9574fb3de9abf2ab6c7",
+  "epoch": 742,
+  "map": "057",
+  "cell": [
+    88,
+    113
+  ],
+  "hp": 73,
+  "mp": 15,
+  "experience": "65639",
+  "previous_experience": "67300",
+  "death_cost": 1661,
+  "protected_asset_differences": [],
+  "original66": true,
+  "original67_count": 6,
+  "original68": true,
+  "original43": true,
+  "C0_sent": 0,
+  "automatic_logout_return_observed": true,
+  "manual_revival_not_claimed": true,
+  "terminal_transport": {
+    "last_close": {
+      "epoch": 742,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    },
+    "manager_login_result": null,
+    "zone_port": null,
+    "zone_connections": 0,
+    "handoffs": []
+  },
+  "offline_epoch": 743,
+  "persistence_scope": "Normal post-death loading of selected protected assets and current location/vitals/experience; no SQL/full-save/barrier claim"
+}

@@ -1,0 +1,70 @@
+{
+  "actual01-audit.json": {
+    "bytes": 3755,
+    "sha256": "50d44eb43e0c3cadeaf295010839510bdb5158dcd9273bb53535d3bc2dd76b0f"
+  },
+  "actual01-audit.log": {
+    "bytes": 3755,
+    "sha256": "50d44eb43e0c3cadeaf295010839510bdb5158dcd9273bb53535d3bc2dd76b0f"
+  },
+  "actual01-audit.py": {
+    "bytes": 5250,
+    "sha256": "2026c8a832bc6e9a49ee3259af7a68d04d80eb521159c99d4108718169f161ff"
+  },
+  "actual01-entryproof.log": {
+    "bytes": 270,
+    "sha256": "6056aaa2dff6953802b94e2eb65bb99421651be17278ea1b0c107e8d216f6ca9"
+  },
+  "actual01-review.md": {
+    "bytes": 5773,
+    "sha256": "f214883e9749311eaffedb4b801007125db1f9c0ae96f8435e4d53e671530ce4"
+  },
+  "packets.ndjson": {
+    "bytes": 95436,
+    "sha256": "036c26651d405e7307c00c4eb5f8c307f7981a048e34bc4e94672e9f8b83362a"
+  },
+  "report-archive.json": {
+    "bytes": 241,
+    "sha256": "80b81a80932cff518e534ab557f74aaab52b6f90f0b84f590770d714fb534d2a"
+  },
+  "report.json.gz": {
+    "bytes": 4516125,
+    "sha256": "391ba525f8476ecf6093aba70ad849f31e528dfdccaeeb0c0bd680eb6d48635a"
+  },
+  "t1060-command01.json": {
+    "bytes": 470,
+    "sha256": "a8810df3fc7f9e5655e9894cfa79190975e8896aed9f4e7c9c60efb0531ab179"
+  },
+  "t1060-execution01.json": {
+    "bytes": 330,
+    "sha256": "7a987c757010c6f8b07921a9d137ee02e7b7c5ae17afc38f13498872ebbbfa78"
+  },
+  "t1060-lease01-active.json": {
+    "bytes": 796,
+    "sha256": "4ff09d16887db109af1ccec31409016bf768dc874aae9c118c0cafba2b19b705"
+  },
+  "t1060-lease01.json": {
+    "bytes": 1061,
+    "sha256": "4e2418d998a9af0d90b337461afd0ae579fdef74a2e2a8050a15da1b3826c48e"
+  },
+  "t1060-preflight01.json": {
+    "bytes": 135,
+    "sha256": "734d30e58fde6130260e82240b2bc26fe6bf01f08dbdfdf23893aa0554a3376d"
+  },
+  "t1060-runtime01.json": {
+    "bytes": 208918,
+    "sha256": "8e98191b1a8b747a6c2cc737af11626d74ce29e6dff2e44fcd1a39cc0866717e"
+  },
+  "t1060-startup.json": {
+    "bytes": 61673,
+    "sha256": "2700e38ff9a1638ffb83f2b5863bd4c6e09daf98400e75c1513519b3c5b595e5"
+  },
+  "t1060_prepare_runtime.py": {
+    "bytes": 4758,
+    "sha256": "aebdbbe28c59bc61a43b426fa36d3627197fdf1a9bcf0ea9257e437c24c19a60"
+  },
+  "t1060_root_runner.py": {
+    "bytes": 33189,
+    "sha256": "185eb1d1ad275badf48b4c3fd3c5490ed9168ac75d4b656a53dae95bcd7d589b"
+  }
+}

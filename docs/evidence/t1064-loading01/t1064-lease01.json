@@ -1,0 +1,31 @@
+{
+  "owner": "root",
+  "status": "released",
+  "character": "1707120702",
+  "slot": 2,
+  "purpose": "T1064 post-death ordinary loading only",
+  "max_logins": 1,
+  "max_resync": 0,
+  "max_business": 0,
+  "script_sha256": "185eb1d1ad275badf48b4c3fd3c5490ed9168ac75d4b656a53dae95bcd7d589b",
+  "observer_sha256": "cbbc4795a881641a86153b81bcbada51dea6d844969d72b9e59b5a47fae97c67",
+  "runtime_sha256": "3b332d6af5d64d014c5515c5584f23da65c20fdde5e2c8c4fca1b1d7b017b00d",
+  "issued_at_utc": "2026-12-09T20:19:42.927773+00:00",
+  "expires_at_utc": "2026-12-09T20:29:42.927773+00:00",
+  "before_offline_epoch": 741,
+  "before_last_close": {
+    "epoch": 736,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone",
+      "zone"
+    ]
+  },
+  "gateway_pid": 24721,
+  "expected_end": "One normal selected entry, snapshots and exact own logout; no C0/move/NPC/item/skill",
+  "released_utc": "2026-12-09T20:20:40.196276+00:00",
+  "outcome": "normal automatic logout-return observed057 fullHPMP; XP65639 preserved; zero business; normal close743",
+  "report_sha256": "ae8e46f88c4ed5b3fcc6bcef030ccfb9c24d2b7ae30cafe1223603b27b2a2f35"
+}
