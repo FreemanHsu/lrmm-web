@@ -29,6 +29,12 @@ NP005_FILES = {
     'data/sprite/np005.an': '4c4aec91fa64b0372fe4c72f15d12eafcc3b62bf47206d672e1b48ebb584cc37',
 }
 VERIFIED = {
+    # T1069: actual entity5:29 is resource265; art grants no NPC service.
+    265: {'sprite': 12, 'menu_type': 51, 'files': {
+        'data/script/N0265.sct': '6ea91327c879a2f4db6cd4bbf9a04732f1098e355b20f4ac2d7e68a27df0a2df',
+        'data/sprite/np012.ina': '333cb703bca18964e80cb1f893f34c90b80d2937760a28bcc3625ac4818ab9fa',
+        'data/sprite/np012.an': 'f50e73f20d458b1079829bafee94b498b6cbd18d3a127fe23461efea616fbdbd',
+    }},
     # T1065: original NPC29 art only; type2 text grants no shop service.
     29: {'sprite': 10, 'menu_type': 2, 'files': {
         'data/script/N0029.sct': 'ffb53debce90dd7b0d854c13939fb9210d59e19236f20ae2757517a827b25c33',
