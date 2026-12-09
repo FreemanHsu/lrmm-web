@@ -31,6 +31,7 @@ node tests/js/test_skill_learning_ui.js
 node tests/js/test_skill_learning_transport.js
 node tests/js/test_self_evasion_ui.js
 node tests/js/test_owner_speed_ui.js
+node tests/js/test_owner_haste_ui.js
 node tests/js/test_self_effect_selection.js
 node tests/js/test_pet_heal_ui.js
 node tests/js/test_fireball_ui.js
@@ -74,6 +75,7 @@ node tests/js/test_monster_stun_presentation.js
 node --test tests/js/test_owner_weaken_presentation.js
 node --test tests/js/test_owner_bind_presentation.js
 OWNER_SPEED_ASSETS=web/owner-speed/owner-speed-assets.js node --test tests/js/test_owner_speed_presentation.js
+node --test tests/js/test_owner_haste_presentation.js
 node tests/js/test_pet_heal_sprite.js
 node tests/js/test_npc_ui.js
 node tests/js/test_storage_ui.js

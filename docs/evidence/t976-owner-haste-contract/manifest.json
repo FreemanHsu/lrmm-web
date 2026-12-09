@@ -1,0 +1,18 @@
+{
+  "task": "T976",
+  "status": "finite offline research complete",
+  "repository_modified": false,
+  "network_sql_process_browser_live": false,
+  "verified": [
+    "two original level rows",
+    "37 pinned finite windows with source asm line numbers",
+    "256 synthetic99 codes",
+    "synthetic45 begin/end and66 current effect recovery"
+  ],
+  "files": {
+    "probe.py": "0c90c902b90fb7b94394bb44549cb6da129227380f7c11c4fa0d27fef369f799",
+    "source.json": "15149bca7bedf749a1ee11ed6be20d6c543bc94fc6aac7d886d77913374ab4bc",
+    "report.md": "a0d8a30bbe9214923ca0e5306a1b7d7264446c8f95f7c08d8f209ab95a480e53"
+  },
+  "verification": "PASS original sources and synthetic codecs; public working reference drift reported separately during concurrent root implementation"
+}

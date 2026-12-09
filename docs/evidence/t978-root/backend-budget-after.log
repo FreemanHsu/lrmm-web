@@ -1,0 +1,141 @@
+....E..Eunhandled exception during asyncio.run() shutdown
+task: <Task finished name='Task-29' coro=<OwnerHasteSessionTests.submit() done, defined at /Users/jun/Repos/lrmm-web/tests/unit/test_owner_haste_session.py:60> exception=FileNotFoundError(2, 'No such file or directory') created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/tasks.py:395>
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/gateway/self_evasion_session.py", line 300, in _cast_self_effect
+    await asyncio.wait_for(send, SEND_TIMEOUT)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/tasks.py", line 488, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_self_effect_session.py", line 64, in send
+    await self.b.client.send_guarded(self_effect_request(entity, b'FAKE!', skill), recorded)
+  File "/Users/jun/Repos/lrmm-web/gateway/client.py", line 397, in send_guarded
+    await zone.send(payload,True,guard=lambda:not self._closed and self.zone is zone and guard())
+  File "/Users/jun/Repos/lrmm-web/gateway/client.py", line 36, in send
+    async with self.lock:
+               ^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/locks.py", line 14, in __aenter__
+    await self.acquire()
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/locks.py", line 110, in acquire
+    await fut
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_owner_haste_session.py", line 61, in submit
+    return await self.b.api_post('/api/skill/self-effect',self.obj|changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 1281, in api_post
+    if path=='/api/skill/self-effect':return await self.cast_self_effect(obj)
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/area_damage_session.py", line 82, in cast_self_effect
+    return await super().cast_self_effect(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/area_heal_session.py", line 79, in cast_self_effect
+    return await super().cast_self_effect(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/area_stun_session.py", line 88, in cast_self_effect
+    return await super().cast_self_effect(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/monster_stun_session.py", line 123, in cast_self_effect
+    return await super().cast_self_effect(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/fireball_session.py", line 82, in cast_self_effect
+    return await super().cast_self_effect(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/pet_heal_session.py", line 91, in cast_self_effect
+    return await super().cast_self_effect(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/self_evasion_session.py", line 232, in cast_self_effect
+    return await self._cast_self_effect(obj, kind='self_effect')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/self_evasion_session.py", line 303, in _cast_self_effect
+    self.finish_skill('unconfirmed')
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/area_damage_session.py", line 203, in finish_skill
+    return super().finish_skill(outcome)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/area_heal_session.py", line 205, in finish_skill
+    return super().finish_skill(outcome)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/area_stun_session.py", line 207, in finish_skill
+    return super().finish_skill(outcome)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/monster_stun_session.py", line 252, in finish_skill
+    return super().finish_skill(outcome)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/fireball_session.py", line 182, in finish_skill
+    return super().finish_skill(outcome)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/pet_heal_session.py", line 171, in finish_skill
+    return super().finish_skill(outcome)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/self_evasion_session.py", line 205, in finish_skill
+    self._publish_evasion(operation)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/self_evasion_session.py", line 197, in _publish_evasion
+    self.emit('skill_operation', operation=deepcopy(result))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 316, in emit
+    def emit(self,kind,**data):return super().emit(kind,epoch=self.epoch,**data)
+                                      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/gateway/bridge.py", line 24, in emit
+    with self.log.open('a')as f:f.write(json.dumps(logged,separators=(',',':'))+'\n')
+         ~~~~~~~~~~~~~^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/9d/xh_5kx9x1zbc3mbrbq0m953h0000gn/T/tmp41vdy41u/events'
+....
+======================================================================
+ERROR: test_current_bc_budget_is_authoritative_in_all_four_event_orders (test_owner_haste_session.OwnerHasteSessionTests.test_current_bc_budget_is_authoritative_in_all_four_event_orders)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_owner_haste_session.py", line 122, in test_current_bc_budget_is_authoritative_in_all_four_event_orders
+    for key in order:await events[key]()
+                     ^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_owner_haste_session.py", line 114, in budget
+    await self.receive(bytes([0xbc,3])+struct.pack('<14H',*p['stats'])+struct.pack('<H',p['free_points'])+bytes([value]))
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_self_evasion_session.py", line 69, in receive
+    await self.b.on_packet(body, 200 + self.b.skill_rx_seq)
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_self_evasion_session.py", line 36, in on_packet
+    await super().on_packet(body, timestamp)
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 813, in on_packet
+    self.observe_skill_stats(dict(enumerate(stats)),owner_budget=update['budget'])
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: AreaDamageSession.observe_skill_stats() got an unexpected keyword argument 'owner_budget'
+
+======================================================================
+ERROR: test_queued_bc_budget_invalidates_selection_before_write (test_owner_haste_session.OwnerHasteSessionTests.test_queued_bc_budget_invalidates_selection_before_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_owner_haste_session.py", line 129, in test_queued_bc_budget_invalidates_selection_before_write
+    lock,task=await self.queued();await self.budget(7);lock.release()
+                                  ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_owner_haste_session.py", line 114, in budget
+    await self.receive(bytes([0xbc,3])+struct.pack('<14H',*p['stats'])+struct.pack('<H',p['free_points'])+bytes([value]))
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_self_evasion_session.py", line 69, in receive
+    await self.b.on_packet(body, 200 + self.b.skill_rx_seq)
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_self_evasion_session.py", line 36, in on_packet
+    await super().on_packet(body, timestamp)
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 813, in on_packet
+    self.observe_skill_stats(dict(enumerate(stats)),owner_budget=update['budget'])
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: AreaDamageSession.observe_skill_stats() got an unexpected keyword argument 'owner_budget'
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.212s
+
+FAILED (errors=2)

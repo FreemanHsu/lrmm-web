@@ -24,6 +24,7 @@ from area_heal_profiles import profile as area_heal_profile
 from area_damage_profiles import profile as area_damage_profile
 from self_effect_profiles import profile as self_effect_profile
 from owner_speed_verified import profile as owner_speed_profile
+from owner_haste_verified import profile as owner_haste_profile
 from evasion_profile import profile as evasion_profile
 from skill_effect_session import SkillEffectSession
 from shop_session import ShopSession,shop_capabilities
@@ -236,6 +237,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
  def _pet_heal_profile(self):
   return pet_heal_profile()
  def _self_effect_profile(self,skill,level):
+  if type(skill) is int and skill==29:return owner_haste_profile(skill,level)
   if type(skill) is int and skill==28:return owner_speed_profile(skill,level)
   return self_effect_profile(skill,level)
  def _skill_learning_profile(self,skill):
@@ -808,6 +810,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
      for index in (10,12):self.emit('vitals',actor_kind=3,index=index,value=stats[index],entity_id=None)
      self.observe_item_hp(update['hp'])
      self.observe_pet_stat_inventory(full=True)
+     self.observe_evasion_owner_budget(update['budget'])
      self.observe_skill_stats(dict(enumerate(stats)))
   elif op in (0xb6,0xb8):
    update=player_growth_notice(b)

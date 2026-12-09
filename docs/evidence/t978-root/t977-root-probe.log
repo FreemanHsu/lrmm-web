@@ -1,0 +1,1 @@
+{"status": "passed", "source_sha256": "721a512e095c75c08982aee682c0305f2e9d5d2ea45e43edcfb98e823bd8fdd4", "original_files": 9, "pe_windows": 38, "frames": 34, "pixels": 400376, "instances": 2, "sounds": 2, "completion_ms": 1650, "cleanup_ms": 1675, "sound_ms": 1729.1383219954648}

@@ -1,0 +1,49 @@
+{
+  "status": "accepted_finite_offline_integration_not_live",
+  "backend_tests": 154,
+  "independent_backend_tests": 18,
+  "driver_tests": 40,
+  "original_asset_tests": 5,
+  "new_js_presentation_tests": 13,
+  "normal_haste_ui_checks": 23,
+  "normal_haste_presentation_checks": 13,
+  "prior28_browser_checks": 12,
+  "selection_browser_checks": 8,
+  "root_images_viewed": [
+    "owner29-level2-active.png",
+    "owner29-mobile.png",
+    "owner29-double-600ms.png"
+  ],
+  "cache": {
+    "old": 257,
+    "new": 260,
+    "old_sha_unchanged": true
+  },
+  "failures_preserved": [
+    "Original shared session conflicts when29 BC budget precedes45; narrow originalBC callback fixed",
+    "First keyword callback failed through existing MRO; separate callback repaired",
+    "Fixture reused after intentional conflict/recovery, split into independent tests",
+    "Initial Chrome output path/prefix rejected; system Python missingPlaywright; used existing .venv",
+    "New draw assertion retained old speed label; test corrected",
+    "Nonexistent test_party_state name corrected to existing test_party_navigation; original MODULE_NOT_FOUND retained"
+  ],
+  "limits": [
+    "No current29 real98/MP/99/45/BC acceptance yet",
+    "No original Windows phase/audio or lv1/type other than0 presentation acceptance",
+    "No movement performance/actual buff benefit/persistence/expiry or random result acceptance",
+    "Pet vitals persistence still unresolved"
+  ],
+  "source_sha256": {
+    "gateway/owner_haste_profiles.py": "059093adcc39184f965987f3a028c8efb2ca85884e848ab9ab2c8ca7e103ace3",
+    "gateway/owner_haste_verified.py": "e37b8d8a8627aad4c25c405686b081f7976d2dd6ec3f18e5130024f085d87ad9",
+    "gateway/self_effect_candidates.py": "6c912d80798af5f9407fecc81be2184969249ee00c7b3e332d12ecde86617ed4",
+    "gateway/self_evasion_session.py": "4a1fcd1444326dbdd62b08a18ed577b755cda2620d79ce2329e04c56aa7c5e7e",
+    "gateway/standalone.py": "83343deef1c4c8027c0b9fee6110f52861e3b3b10ada90cf3962f67577af5a15",
+    "gateway/skill_cast.py": "3b9a531258770d16fd9ef0c49cc003035693c5c9494d8621a51479988bfaba03",
+    "web/self-evasion-ui.js": "efa37394ee4246ae6d7a7b5fa9dd287a19845807c5492d25bb7b318d0e309bb7",
+    "web/owner-haste-presentation.js": "18e862094aa707d8d856b0fdd63d8e2b2202ae473f831aaff1cc8bfc8a5fbc77",
+    "web/world-player.js": "adb744a062ab01b57adda655f46428d088b9f112ee55ae189632fa32217e7137",
+    "web/index.html": "2fdc058661cad685e27d7d7bd569882fcdf25d2f94fefad13c4c13693b7b5055",
+    "assets-manifest.json": "ddb88e0429e6fccc48d7f770e2ba0959c6977f999409d4efc83fd6abae3f208d"
+  }
+}

@@ -1,0 +1,10 @@
+PASS HTTP before SSE: same-owner refresh preserves 28 selection without preview or resend
+PASS HTTP before SSE: same-owner refresh preserves 1 selection without preview or resend
+PASS HTTP before SSE: same-owner refresh preserves 2 selection without preview or resend
+PASS HTTP before SSE: same-owner refresh preserves 3 selection without preview or resend
+PASS HTTP before SSE: same-owner refresh preserves 7 selection without preview or resend
+PASS SSE-first sequence MP, 99, 45 and stats retains selection; late HTTP never refreshes or resends
+PASS user choice after confirmation survives duplicate receipt and refresh; receipt and choice are named separately
+PASS different epoch, map, actor or explicit clear discards suspended selection; stale results cannot restore preview
+PASS incomplete or changed learned snapshot never grants authorization to retained display preference
+9 selection groups passed; synthetic offline authority, no browser or live cast.

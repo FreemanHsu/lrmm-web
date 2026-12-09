@@ -1,3 +1,11 @@
+# 当前有效补充 · T978急行术29本人接口
+
+原合同evidence/t976-owner-haste-contract；独立当前配置evidence/t978-haste-configuration，固定两行25字段、COUNT1/1/2及LIMIT3核同，console已退出。显式self_effect_candidates当前集合1/2/3/7/28/29，覆盖下文旧集合；29独立owner_haste_profiles/verified，旧28与T697许可不扩。两级MP50/70、effect14、名义360000/480000、CD15000/25000；完整当前本人效果槽11/14同时空才允许首次流程，任意skill占用拒绝。本人身份/唯一fresh已学/锁/最终写guard/三证/恢复不补旧ACK沿现self-effect。
+
+原BC03严格33B的尾byte是服务器移动预算。仅当前29实际写后/RX屏障后允许这个原投影同步意图role.budget，随后共享MRO完整stats/资产连续性仍核；其它技能、写前变化、旧代和无BC变化仍拒绝。speed不是三证，45和本地名义时长不改移动速度或恢复默认预算；新66与BC保持原权威路径。当前仅离线集成，不宣称29已实服。
+
+T980固定29lv2原表现owner29lv2-spl301-ef257-ef557-double-v1：双ef557、双238、750ms type0姿势、66tick完成67清理，音频1729.138ms独立。只当前live三证confirmed1且当前29:14有效触发，HTTP/历史/66/重复不补播；45结束不直接删除有限粒子。其它等级/type/Windows另欠。
+
 # 当前有效补充 · T970本人移动后4/9/10范围（覆盖旧仅C=T选择门）
 
 `owner_motion_envelope` Python/JS只做固定8格充分几何判定；必须当前静止怪物、实际报告C/T均在范围内，长段按原native score完整剩余方形检attrs<100，短邻段检两点。不能用时间、RTT、画面到达改写C或宣称服务器站定，远C9格近T仍拒绝。

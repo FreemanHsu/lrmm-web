@@ -1,0 +1,2 @@
+Quickbar integration: guarded zero-POST skill/item selection, first same-ID stack, context change and bounded skill clearing passed
+Target skill family quickbar: all21 current-level entries, stale/mismatched configuration and zero-transport selection passed

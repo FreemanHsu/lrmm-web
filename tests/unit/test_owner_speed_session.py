@@ -27,7 +27,7 @@ class OwnerSpeedConfiguration(unittest.TestCase):
             self.assertEqual(c,dict(skill_data=data,skill_property=prop))
             self.assertEqual(classify_configuration(data,prop,data_count=row[18],property_count=row[19]),p)
             self.assertEqual(verified(28,level),p.session_parameters());self.assertIsNone(legacy_verified(28,level))
-        for skill in (True,28.0,23,24,26,27,29):
+        for skill in (True,28.0,23,24,26,27,30):
             self.assertIsNone(candidate(skill,1));self.assertIsNone(verified(skill,1))
             with self.assertRaises(ValueError):self_effect_request(7,b'FAKE!',skill)
 
@@ -94,7 +94,7 @@ class OwnerSpeedSessionTests(unittest.IsolatedAsyncioTestCase):
         await self.effect(action=1,skill=28,effect=13);await self.mp(30);await self.alarm(skill=28)
         self.assertEqual(self.result()['status'],'confirmed');self.assertEqual(self.b.world['skill_effects']['effects'],[])
     async def test_config_unknown_duplicate_skill_and_http_target_are_zero_writes(self):
-        self.assertEqual(len(self.b.self_effect_capability_view()['profiles']),27)
+        self.assertEqual(len(self.b.self_effect_capability_view()['profiles']),29)
         with patch.object(self.b,'_self_effect_profile',return_value=None):
             with self.assertRaises(ValueError):await self.submit()
         for extra in ({'target':'self'},{'entity':7},{'profile':self.profile.session_parameters()}):

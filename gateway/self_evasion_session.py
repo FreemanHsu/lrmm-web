@@ -315,6 +315,18 @@ class SelfEvasionSession(SkillSession):
                 self.task(expire())
             return deepcopy(operation['result'])
 
+    def observe_evasion_owner_budget(self, budget):
+        """BC03 projection only; authoritative state, never cast evidence."""
+        operation = self._evasion_active()
+        if (operation is None or operation['pure'].skill != 29
+                or not self._evasion_current(operation) or not operation['write_started']
+                or self.skill_rx_seq <= operation['pure'].barrier):
+            return
+        if type(budget) is int and 0 <= budget <= 255:
+            # Subsequent ordinary stats callback still compares every other
+            # role/asset field; queued-before-write changes remain invalid.
+            operation['role']['budget'] = budget
+
     def observe_skill_stats(self, values):
         operation = self._evasion_active()
         if operation is None:

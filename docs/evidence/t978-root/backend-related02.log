@@ -1,0 +1,8 @@
+.........Executing <Task finished name='Task-22' coro=<OwnerHasteSessionTests.test_current_bc_budget_is_authoritative_in_all_four_event_orders() done, defined at /Users/jun/Repos/lrmm-web/tests/unit/test_owner_haste_session.py:115> result=None created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:109> took 0.101 seconds
+............................................................Executing <Task finished name='Task-321' coro=<SelfHealSessionTests.test_exact_256_id_limit_preserves_existing_idempotence() done, defined at /Users/jun/Repos/lrmm-web/tests/unit/test_selfheal_session.py:190> result=None created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:109> took 0.110 seconds
+..Executing <Task finished name='Task-331' coro=<SelfHealSessionTests.test_invalid_vitals_death_and_mp_gate() done, defined at /Users/jun/Repos/lrmm-web/tests/unit/test_selfheal_session.py:241> result=None created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:109> took 0.168 seconds
+...................................................................................
+----------------------------------------------------------------------
+Ran 154 tests in 2.865s
+
+OK

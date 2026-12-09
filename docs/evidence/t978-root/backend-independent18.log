@@ -1,0 +1,23 @@
+test_asset_free_points (__main__.Review.test_asset_free_points) ... ok
+test_asset_gold (__main__.Review.test_asset_gold) ... ok
+test_asset_inventory (__main__.Review.test_asset_inventory) ... ok
+test_asset_learned (__main__.Review.test_asset_learned) ... ok
+test_asset_map (__main__.Review.test_asset_map) ... ok
+test_asset_sp (__main__.Review.test_asset_sp) ... ok
+test_budget_only_proves_none_of_three (__main__.Review.test_budget_only_proves_none_of_three) ... ok
+test_context_character (__main__.Review.test_context_character) ... ok
+test_context_client (__main__.Review.test_context_client) ... ok
+test_context_epoch (__main__.Review.test_context_epoch) ... ok
+test_context_generation (__main__.Review.test_context_generation) ... ok
+test_context_owner_context (__main__.Review.test_context_owner_context) ... ok
+test_context_world (__main__.Review.test_context_world) ... ok
+test_context_zone (__main__.Review.test_context_zone) ... ok
+test_malformed_bc_never_rebases (__main__.Review.test_malformed_bc_never_rebases) ... ok
+test_rx_floor_does_not_rebase (__main__.Review.test_rx_floor_does_not_rebase) ... ok
+test_same_packet_mp_and_budget_through_actual_mro (__main__.Review.test_same_packet_mp_and_budget_through_actual_mro) ... ok
+test_wrong_actor_budget_is_not_admitted (__main__.Review.test_wrong_actor_budget_is_not_admitted) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.280s
+
+OK

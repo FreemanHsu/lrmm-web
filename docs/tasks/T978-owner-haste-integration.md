@@ -9,3 +9,9 @@
 T979短期agent只改web/self-evasion-ui.js、tests/js/test_owner_haste_ui.js、docs/tasks/T979-owner-haste-ui.md，在独立codex/t979-owner-haste-ui树；gpt-6-astra/high，禁止账号/网络/SQL/配置/进程/Chrome/共享缓存。新增正常同一选择器29两级、cap上限29（旧27+2）、精确profile/收据成本、槽11/14占用拒绝、名字/分钟文案、取消零POST/当前epoch与历史隔离测试。原1/2/3/7/28行为保持。不能改公共后端/quickbar/world-player；root接线。任务交付仅待主审。独占var输出，完成后提交并停止。
 
 root后续：核原合同及当前配置，纯候选/独立provider与公共selector顺序接线，相关后端/正常Chrome验收；共享原表现资源单独建设；只有fresh本人/完整资产/空槽确认后才能唯一正常施放29，无新学习/分配/道具，预览取消零发送、MP/99/45、刷新和必要恢复/资产核对分别记录。活动宠vital回退不掩盖。完整目标保持未完成。
+
+## root有限集成验收
+
+T976 source15149bca、T977 source721a512e已重新执行probe核原源；当前29配置SHA293757b6固定25列两行全部相符，console退出/离线609不变。T979 ce41c9da→1e5792de、T980 b9affbb5→c2b0ca67、T981 ffda1a3c→a996be4b顺序主审集成。root154相关后端/独立18/40新旧driver、5原资源/13JS、正常Chrome23入口+13原表现、旧28 Chrome12+选择8通过并目视。证据evidence/t978-root。
+
+实质兼容修复：原BC预算可在45前到，旧完整role比较把29误判冲突；现在只当前29写后BC03原投影更新role.budget，后续MRO完整stats/资产仍核，不把速度当成功证据，写前/其它技能/无BC变化继续拒绝。原失败及测试夹具/依赖问题保留。260缓存旧257逐hash保持；公共parser不改，用已pin原34帧边界逐帧有界解码。当前没有真实29，未借旧28或9证据。

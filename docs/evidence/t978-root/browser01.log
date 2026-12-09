@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/jun/Repos/lrmm-web/tests/browser/test_owner_haste_offline.py", line 37, in <module>
+    p=argparse.ArgumentParser();p.add_argument('--output',required=True);a=p.parse_args();raise SystemExit(run_page(a.output,'t978-haste-browser-',(__file__,HISTORY,'tests/browser/test_fireball_offline.py'),verify))
+                                                                                                           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/Repos/lrmm-web/tests/browser/offline_page.py", line 19, in run_page
+    if out.parent!=ROOT/'var' or not out.name.startswith(prefix) or out.exists():raise ValueError('Fresh dedicated var output required')
+                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Fresh dedicated var output required
