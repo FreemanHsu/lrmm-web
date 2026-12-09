@@ -1,0 +1,106 @@
+{
+  "status": "offline_checks_passed",
+  "actual_game_server": false,
+  "synthetic_events": true,
+  "live_execution": false,
+  "base_commit": "a19f02cc8ca1a145d7e8a224cd7dd5a1c7646641",
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/unit",
+        "-p",
+        "test_slot2_growth_live_driver.py",
+        "-q"
+      ],
+      "returncode": 0,
+      "seconds": 1.669,
+      "stdout": "",
+      "stderr": "----------------------------------------------------------------------\nRan 18 tests in 1.485s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/unit",
+        "-p",
+        "test_pet_leaf_collection_live_driver.py",
+        "-q"
+      ],
+      "returncode": 0,
+      "seconds": 5.508,
+      "stdout": "",
+      "stderr": "----------------------------------------------------------------------\nRan 45 tests in 5.321s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "tests/browser/test_pet_leaf_collection_live.py",
+        "--help"
+      ],
+      "returncode": 0,
+      "seconds": 0.117,
+      "stdout": "help parsed offline",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "tests/browser/test_pet_leaf_collection_live.py",
+        "--growth-only",
+        "--help"
+      ],
+      "returncode": 0,
+      "seconds": 0.109,
+      "stdout": "help parsed offline",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "tests/browser/test_pet_leaf_collection_live.py",
+        "--print-source-digest"
+      ],
+      "returncode": 0,
+      "seconds": 0.146,
+      "stdout": "c3adc633a92fe9d2495c39e1653bb71611b364574be9100eb8fac0c83151349f\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "tests/browser/test_pet_leaf_collection_live.py",
+        "--growth-only",
+        "--print-source-digest"
+      ],
+      "returncode": 0,
+      "seconds": 0.126,
+      "stdout": "149c9d7e7ceeca9377482fcceb5753574e5d99d7f9043c512c8befde78a39e3f\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "returncode": 0,
+      "seconds": 0.028,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

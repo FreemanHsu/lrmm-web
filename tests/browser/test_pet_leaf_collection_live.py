@@ -781,4 +781,610 @@ def main(argv=None):
     print(json.dumps({k:run.report.get(k) for k in ('status','collection_confirmed','pet_recalled','stop_reason','ended_offline','root_action_required')}));return result
 
 
-if __name__=='__main__':raise SystemExit(main())
+# T1019 is an opt-in policy over the existing T618/T613 driver. The default
+# functions/classes above intentionally retain their original AST.
+SUMMON='/api/pets/summon'
+GROWTH_INPUTS=('growth_baseline_report','growth_baseline_proof','offline_state')
+GROWTH_EXTRA=('synthesis_techniques','synthesis_techniques_complete')
+
+
+def growth_hashes():
+    return dict(hashes(),**{p:sha(ROOT/p) for p in
+        ('tests/unit/test_slot2_growth_live_driver.py','docs/tasks/T1019-slot2-growth-mode.md')})
+
+
+def growth_reference(s):
+    value={k:deepcopy(s['world'][k]) for k in (*FIELDS,*GROWTH_EXTRA)}
+    value['_section44']=deepcopy(s['world']['initial_sections'].get('0x44'))
+    value['_event_floor']=s['last_event_id'];value['_roster_revision']=s['world']['pet_roster_revision']
+    return value
+
+
+def growth_scope(s,*,pocket=False):
+    w=s['world'];p=w['player']
+    require(s['mode']=='standalone' and s['ready'] and s['phase']=='online' and s['connected']
+        and s['pending'] is None and w['map']=='023' and p['name']=='1707120702' and p['type']==0
+        and all(w[k] is True for k in (*FIELDS[-3:],'synthesis_techniques_complete')),
+        'Fresh complete slot2/map023 context required')
+    require(len(w['pets'])==6 and not w['pickup_pending'] and w['inventory_operation'] is None,
+        'Six pets and no pending economic action required')
+    if pocket:
+        require(set(w['pets'])=={'1:'+str(i) for i in range(6)},'Fresh six pocket pets, no active required')
+        for row in w['pets'].values():packet_row(row)
+        pet=w['pets']['1:1']
+        require(pet['resource']==208 and pet['variant']==0 and type(pet['level']) is int and 16<=pet['level']<=25
+            and pet['hp']==pet['max_hp']>0,'Fresh full-health pocket1/resource208/Lv16..25 required')
+        require(w['pets']['1:5']['resource']==278 and w['pets']['1:5']['level']==35
+            and w['pets']['1:5']['variant']==1,'Preserved pocket5/278/Lv35/state1 required')
+        require(not w['combat']['target'] and p['hp']==p['max_hp']>0,'Peaceful full-health owner required')
+    for key in ('experience','base_experience','next_experience'):
+        require(type(p.get(key)) is str and re.fullmatch('0|[1-9][0-9]*',p[key])
+            and int(p[key])<=0xffffffffffffffff,'Fresh exact owner u64 growth fields required')
+
+
+def growth_baseline(report,proof,a):
+    require(re.fullmatch('[0-9a-f]{40}',a.growth_baseline_source_commit or '') is not None
+        and report['source_commit']==a.growth_baseline_source_commit,'Complete baseline source SHA required')
+    rows=[r['state'] for r in report['steps'] if r['step']==a.growth_baseline_step]
+    require(len(rows)==1,'Unique explicit full baseline step required');s=rows[0]
+    expected=dict(status='verified_slot2_growth_baseline',report_sha256=a.growth_baseline_report_sha256,
+        source_commit=a.growth_baseline_source_commit,baseline_step=a.growth_baseline_step,
+        baseline_state_sha256=digest(s),full_other_assets_verified=True)
+    require(all(proof.get(k)==v for k,v in expected.items()) and report['actual_game_server'] is True
+        and report['synthetic_events'] is False and report['ended_offline'] is True
+        and report['normal_close_verified'] is True and not report['errors'],'Independent root baseline review required')
+    growth_scope(s,pocket=True)
+    return growth_reference(s)
+
+
+def growth_preflight(a):
+    source=growth_hashes();current=q.head()
+    require(re.fullmatch('[0-9a-f]{40}',a.source_commit or '') is not None
+        and a.source_commit==a.loaded_gateway_commit==current and a.source_digest==digest(source),'Frozen loaded source differs')
+    for name in (*GROWTH_INPUTS,'root_lease'):
+        require(sha(Path(getattr(a,name)).resolve())==getattr(a,name+'_sha256'),'Exact input SHA required: '+name)
+    ref=growth_baseline(read(Path(a.growth_baseline_report)),read(Path(a.growth_baseline_proof)),a)
+    q.offline(read(Path(a.offline_state)),a.before_epoch)
+    lease=read(Path(a.root_lease));expected=dict(owner='root',status='active',character='1707120702',slot=2,
+        source_commit=current,loaded_gateway_commit=current,gateway_pid=a.gateway_pid,
+        before_offline_epoch=a.before_epoch,offline_state_sha256=a.offline_state_sha256,
+        account_ref='configured test account (not emitted)')
+    require(a.exclusive_root_lease and type(a.gateway_pid) is int and a.gateway_pid>1
+        and all(lease.get(k)==v for k,v in expected.items()) and 'T1019' in lease.get('purpose','')
+        and bool(lease.get('expected_end')),'Current exclusive T1019 root lease required')
+    raw=Path(a.growth_raw_capture).resolve()
+    require(raw.is_file() and not raw.is_symlink(),'Existing normal root RX capture required')
+    return source,ref
+
+
+def growth_pet_ledger(reference,s,events,*,floor=0,initial_revision=None):
+    # The only new conversion is pocket1 -> active0 -> actual first empty1.
+    # Combat updates still use T618's full-field projection reducer.
+    pets=deepcopy(reference);retired={};revision=initial_revision;sequence=None
+    for e in q.current_events(s,events):
+        if e['id']<=floor or e['type']!='owner_pets':continue
+        require(type(e.get('sequence')) is int and (sequence is None or e['sequence']>sequence)
+            and e['revision']==revision+1,'Contiguous actual pet lifecycle required')
+        op=e['opcode'];candidate=e['pets']
+        if op in (0x8f,0x8e):
+            if op==0x8f:
+                require('1:1' in pets and '0:0' not in pets and not retired,'Single fresh pocket1 summon required')
+                old=pets.pop('1:1');key='0:0';storage,slot=0,0
+            else:
+                require('0' in retired and '0:0' not in pets,'Recall must follow53')
+                old=retired.pop('0');slot=next(i for i in range(20) if '1:'+str(i) not in pets)
+                require(slot==1,'This fixed six-pet layout must recall to current first empty1')
+                key='1:'+str(slot);storage=1
+            row=candidate[key];new=deepcopy(old)
+            new.update(storage=storage,slot=slot,equipment_durations=deepcopy(row['equipment_durations']),
+                generation=row['generation'],projection_revision=old['projection_revision']+1,provenance='conversion',stats_current=False)
+            require(row['generation']>old['generation'],'Conversion must advance generation')
+            if (new['origin']['storage'],new['origin']['slot'])==(storage,slot):
+                new.update(record_hex=new['origin']['record_hex'],raw_hash=new['origin']['raw_hash'])
+            else:new.pop('record_hex',None);new.pop('raw_hash',None)
+            pets[key]=new;require(pets==candidate,'Conversion altered unrelated pet fields')
+        elif op==0x67:
+            require('1:1' in pets and pets['1:1']['provenance']=='conversion','Only recalled fresh67 allowed')
+            row=candidate['1:1'];packet_row(row)
+            require(_record_matches(projection(pets['1:1']),projection(row))
+                and row['generation']>pets['1:1']['generation'],'Fresh recall67 differs from proved current projection')
+            pets['1:1']=deepcopy(row);require(pets==candidate,'Other pets changed during recall67')
+        else:pets=apply_pet_event(pets,retired,e,None)
+        revision=e['revision'];sequence=e['sequence']
+    require(revision==s['world']['pet_roster_revision'] and pets==s['world']['pets'],
+        'Current roster lacks complete ordered pet evidence')
+    return pets
+
+
+def growth_expected_post(path,s,epoch,body,plan=None,enemy=None,drop=None):
+    if path in (SUMMON,RECALL):
+        require(s['epoch']==epoch and s['ready'] and s['phase']=='online' and s['pending'] is None
+            and not s['world']['combat']['target'] and not s['world']['pickup_pending'],'Peaceful current pet intent required')
+        if path==SUMMON:
+            growth_scope(s,pocket=True)
+            return dict(epoch=epoch,request_id=body.get('request_id'),pocket_slot=1,active_slot=0,
+                expected_source=deepcopy(s['world']['pets']['1:1']),expected_target=None)
+        require('0:0' in s['world']['pets'],'Current active0 required')
+        return dict(epoch=epoch,request_id=body.get('request_id'),active_slot=0,expected_source=deepcopy(s['world']['pets']['0:0']))
+    require(path!=PICKUP,'Growth mode never picks up')
+    result=original_expected(path,s,epoch,body,plan,enemy,drop)
+    if path==MOVE:result['actors']=deepcopy(plan['actors'])
+    if path==ATTACK:
+        pet=s['world']['pets']['0:0']
+        require(pet['resource']==208 and pet['variant']==0 and pet['hp']>pet['max_hp']/2,'Current healthy active208 required')
+        result.update(actor=0,generation=pet['generation'])
+    return result
+
+
+class GrowthBudget(q.Budget):
+    def __init__(self,max_kills=1):
+        super().__init__();require(type(max_kills) is int and 1<=max_kills<=3,'One to three kills only')
+        self.max_kills=max_kills;self.settled=0
+
+    def claim(self,path,body,expected,*,token=None):
+        try:
+            require(path!=PICKUP,'No pickup in growth mode')
+            if path in (SUMMON,RECALL,ATTACK):
+                require(not self.poisoned and body==expected and self.counts.get(SELECT)==1
+                    and not self.counts.get(RESYNC) and not self.counts.get(LOGOUT),'Current one-shot pre-recovery intent required')
+                n=self.counts.get(path,0)
+                if path==ATTACK:
+                    require(self.counts.get(SUMMON)==1 and not self.counts.get(RECALL) and n<self.max_kills
+                        and n==self.settled and token is not None and token not in self.targets,'Only new target after settled previous attack')
+                    self.targets.add(token)
+                else:
+                    require(n==0 and (path==SUMMON and not self.counts.get(ATTACK) or path==RECALL and self.counts.get(SUMMON)==1),
+                        'Single summon and single recall only')
+                    rid=body.get('request_id');require(type(rid) is str and re.fullmatch('[A-Za-z0-9_-]{1,80}',rid)
+                        and rid not in self.ids,'Unique pet intent ID required');self.ids.add(rid)
+                self.counts[path]=n+1;return
+            if path==MOVE:require(self.counts.get(MOVE,0)<24,'Total24 navigation segments')
+            if path==RESYNC:require(self.counts.get(RECALL)==1,'Save observation only after one recall')
+            super().claim(path,body,expected,token=token)
+        except Exception:self.poisoned=True;raise
+
+
+def growth_raw_proof(s,events,rows):
+    """Match received bytes to SSE in order, independently replay every pet event.
+
+    The caller supplies root's existing sanitized RX capture. No capture setup,
+    auth/private TX, body manufacture, or packet sending occurs here.
+    """
+    from pet_lifecycle import PetLifecycle
+    from player_growth import player_growth_notice
+    from pet_growth import parse_pet_growth
+    from skills import skill_points
+    from gameplay import attack_event
+    from entry import map_entry
+    wire=[r for r in rows if r.get('epoch')==s['epoch'] and r.get('direction','receive')=='receive'
+        and r.get('role','zone')=='zone' and r['received_ms']<=s['bridge_ms']]
+    current=q.current_events(s,events);life=PetLifecycle(s['epoch']);last=-1;ledger=[]
+    for e in current:
+        if e['type'] not in ('owner_pets','player_growth','player_stats','gold','combat'):continue
+        if e['type']=='gold' and not any(bytes.fromhex(r['data'])[0]==0xbe and r['received_ms']==e.get('received_ms') for r in wire):continue
+        matches=[(i,r) for i,r in enumerate(wire) if r['received_ms']==e.get('received_ms')]
+        require(len(matches)==1,'Unique captured RX body required for actual SSE timestamp');i,r=matches[0];b=bytes.fromhex(r['data'])
+        require(i>last,'Received mutation order differs from SSE');last=i
+        if e['type']=='owner_pets':
+            require(b[0]==e['opcode'],'Pet raw opcode differs')
+            if b[0]==0x6e:
+                identity=int.from_bytes(b[1:3],'little')
+                require(identity&8191==s['world']['player']['entity_id'] and identity>>13==0,'Only current owned active0 state')
+                life.observe_state(0,b[3],s['epoch'],e['sequence'])
+            else:life.apply(b,s['epoch'],e['sequence'])
+            require(life.snapshot()['revision']==e['revision'] and _rows(life.snapshot()['records'])==e['pets'],
+                'Original pet body replay differs from full SSE projection')
+        elif e['type']=='player_growth':
+            value=player_growth_notice(b);require(value is not None and all(e.get(k)==v for k,v in value.items()),'Original owner growth differs')
+        elif e['type']=='player_stats':
+            require(b[:2]==b'\xbc\x03' and len(b)==33,'Original full owner BC required')
+            value=dict(stats=list(q.struct.unpack_from('<14H',b,2)),free_points=int.from_bytes(b[30:32],'little'),budget=b[32])
+            require(all(e.get(k)==v for k,v in value.items()),'Owner BC differs')
+        elif e['type']=='combat':
+            value=attack_event(b,s['world']['player']['entity_id'])
+            require(all(e.get(k)==v for k,v in value.items()),'Original ordinary combat differs')
+        else:require(b[0]==0xbe and len(b)==5 and int.from_bytes(b[1:],'little')==e['gold'],'Original BE differs')
+        item=dict(event_id=e['id'],received_ms=r['received_ms'],opcode=b[0],data=b.hex())
+        if b[0]==0xb8 and b[1]<3:item['reserved_hex']=parse_pet_growth(b)['reserved_hex']
+        ledger.append(item)
+    require(_rows(life.snapshot()['records'])==s['world']['pets'],'Raw lifecycle final roster differs')
+    entries=[r for r in wire if bytes.fromhex(r['data'])[0]==0x66]
+    require(len(entries)==1,'One original fresh66 per epoch required')
+    raw_player=map_entry(bytes.fromhex(entries[0]['data']),entries[0]['received_ms'])['player']
+    # Independently fold all owner fields from fresh66 and original bodies.
+    owner=deepcopy(raw_player);owner.update(hp=owner['stats'][10],max_hp=owner['stats'][12])
+    for r in wire:
+        b=bytes.fromhex(r['data']);op=b[0]
+        if op in (0xb6,0xb8) and b[1]==3:owner.update(player_growth_notice(b))
+        elif op==0xbc and b[1]==3:
+            require(len(b)==33,'Complete original owner BC required')
+            owner.update(stats=list(q.struct.unpack_from('<14H',b,2)),free_points=int.from_bytes(b[30:32],'little'),budget=b[32])
+            owner.update(hp=owner['stats'][10],max_hp=owner['stats'][12])
+        elif op==0xbd and b[1]==3:
+            require(len(b)==5 and b[2]<14,'Complete original owner BD required')
+            owner['stats'][b[2]]=int.from_bytes(b[3:5],'little')
+            if b[2]==10:owner['hp']=owner['stats'][10]
+            if b[2]==12:owner['max_hp']=owner['stats'][12]
+        elif op==0xbe:
+            require(len(b)==5,'Complete original BE required');owner['gold']=int.from_bytes(b[1:],'little')
+        elif op==0x6e and int.from_bytes(b[1:3],'little')==(3<<13|owner['entity_id']):
+            require(len(b)==11,'Complete owner6E required');owner['status']=b[3]
+            if b[3]==1:owner['hp']=0
+    require(all(s['world']['player'].get(k)==v for k,v in owner.items() if k!='cell'),
+        'Fresh66 plus original B6/B8/BC/BD/BE/6E differs from owner projection')
+    # Every 46/SP value is matched in wire order, including initial entry.
+    actual=[skill_points(bytes.fromhex(r['data'])) for r in wire if bytes.fromhex(r['data'])[0]==0x46]
+    observed=[e['skill_points'] for e in current if e['type']=='skills_state' and e.get('skill_points') is not None]
+    compact=lambda values:[v for i,v in enumerate(values) if i==0 or values[i-1]!=v]
+    require(actual and compact(actual)==compact(observed) and actual[-1]==s['world']['skill_points'],'Original46/SP chain missing or differs')
+    states=[]
+    for r in wire:
+        b=bytes.fromhex(r['data'])
+        if b[0]!=0x6e:continue
+        require(len(b)==11,'Complete original6E required')
+        identity=int.from_bytes(b[1:3],'little')
+        states.append(dict(key=str(identity>>13)+':'+str(identity&8191),status=b[3],cell=list(b[4:6])))
+    require(states==[{k:e[k] for k in ('key','status','cell')} for e in current if e['type']=='entity_state'],
+        'Original6E state/death order differs from SSE')
+    return dict(ledger=ledger,original66_player=raw_player,original46_values=actual,original6E_states=states,
+        pet_b8_reserved_are_not_free_points=True)
+
+
+def growth_health(reference,s,events):
+    owner_hp=reference['player']['hp']
+    for e in q.current_events(s,events):
+        if e['id']<=reference.get('_event_floor',0):continue
+        if e['type']=='combat' and e.get('target')=='3:'+str(s['world']['player']['entity_id']) and e.get('damage',0)>0:
+            return 'owner_first_damage_stop'
+        if e['type'] in ('vitals','player_stats','player_growth') and e.get('actor_kind')==3:
+            hp=e.get('value') if e['type']=='vitals' and e.get('index')==10 else e.get('hp')
+            if hp is not None:
+                if hp<owner_hp:return 'owner_first_damage_stop'
+                owner_hp=hp
+        if e['type']=='owner_pets':
+            pet=e['pets'].get('0:0')
+            if pet and (pet['hp']<=pet['max_hp']/2 or pet.get('variant')==1):return 'pet_half_health_or_death_stop'
+    if not q.healthy(s):return 'owner_half_health_or_death_stop'
+    pet=s['world']['pets'].get('0:0')
+    if pet and (pet['hp']<=pet['max_hp']/2 or pet.get('variant')==1):return 'pet_half_health_or_death_stop'
+    return None
+
+
+def growth_assets(reference,s,events=(),*,pocket=None):
+    """Apply actual SSE values in received order; bounded batch gates rewards."""
+    w=s['world'];a={k:deepcopy(reference[k]) for k in FIELDS};b={k:deepcopy(w[k]) for k in FIELDS}
+    require(w['map'] in q.GATES and all(w[k] is True for k in FIELDS[-3:])
+        and [m['slot'] for m in s['latest']].count(0)==1,'Complete selected-player snapshots required')
+    require(all(w[k]==reference[k] for k in GROWTH_EXTRA) and w['initial_sections'].get('0x44')==reference['_section44'], 'Techniques or original44 changed')
+    floor=reference.get('_event_floor',0);rows=[e for e in q.current_events(s,events) if e.get('id',0)>floor]
+    a['pets']=growth_pet_ledger(a['pets'],s,events,floor=floor,initial_revision=reference.get('_roster_revision'))
+    binding=reference.get('_battle_binding');batch=settlement_batch(s,events,binding=binding,
+        floor=reference.get('_battle_floor',floor),initial_gold=reference['player']['gold'],initial_sp=reference['skill_points'])
+    reward_ids=set(batch['reward_event_ids']) if batch else set();gold_rewards=0
+    for e in rows:
+        kind=e['type'];p=a['player']
+        if kind in ('player_growth','player_stats') and e.get('actor_kind')==3:
+            if kind=='player_growth':require(e['id'] in reward_ids,'Owner growth is outside the bound settlement')
+            keys=('experience','level','free_points','base_experience','next_experience','stats','hp','max_hp') if kind=='player_growth' else ('stats','free_points','budget','hp','max_hp')
+            for key in keys:
+                if key in e:p[key]=deepcopy(e[key])
+        elif kind=='vitals' and e.get('actor_kind')==3:
+            require(type(e.get('index')) is int and 0<=e['index']<14,'Known own vitals index required')
+            p['stats'][e['index']]=e['value']
+            if e['index']==10:p['hp']=e['value']
+            if e['index']==12:p['max_hp']=e['value']
+        elif kind=='entity_state' and e.get('key')=='3:'+str(w['player']['entity_id']):
+            p['status']=e['status']
+            if e['status']==1:p['hp']=0
+        elif kind=='skills_state' and e.get('complete') is True:
+            require(e['skills']==a['skills'],'Natural battle cannot alter learned allocations')
+            if e['skill_points']!=a['skill_points']:
+                require(e['id'] in reward_ids and p['level']>reference['player']['level'],'SP change requires actual same-batch B8 level gain')
+            a['skill_points']=e['skill_points']
+        elif kind=='gold':
+            require(type(e.get('gold')) is int and 0<=e['gold']<=0xffffffff,'Valid authoritative gold required')
+            if e['gold']!=p['gold']:
+                require(e['id'] in reward_ids and e['gold']>p['gold'] and gold_rewards==0,'One actual reward BE per bound death required')
+                gold_rewards+=1;p['gold']=e['gold']
+    if pocket is not None:require(pocket==a['inventory']['pocket'], 'No inventory override in growth mode')
+    for value in (a,b):
+        value.pop('map')
+        for key in ('cell','entity_id'):value['player'].pop(key)
+    require(a==b,'Full assets differ from actual ordered server field evidence; cleanup only')
+    if batch and not batch['complete']:raise SettlementPending(batch)
+    return {k:deepcopy(w[k]) for k in FIELDS}
+
+
+
+def growth_combat_paths(s,goal,binding=None):
+    if binding is None:
+        candidates=[e for e in s['world']['entities'].values() if e.get('kind')==4 and e.get('resource')==197 and e.get('cell')==goal]
+        require(len(candidates)==1,'Unique current197 at dispatch goal required')
+        binding=q.target(s,candidates[0]['key'],())
+    e=q.target(s,binding['entity']['key'],(),binding)['entity']
+    end=e.get('target',e['cell'])
+    require(type(end) is list and len(end)==2,'Actual moving target C/T required')
+    return dict(cell=combat_paths(s,e['cell']),target=combat_paths(s,end),entity=deepcopy(e))
+
+def growth_differences(before,after,path=''):
+    if type(before) is dict and type(after) is dict:
+        return [v for k in sorted(set(before)|set(after)) for v in growth_differences(before.get(k),after.get(k),path+'/'+k)]
+    if before!=after:return [dict(path=path,before=deepcopy(before),after=deepcopy(after))]
+    return []
+
+
+class GrowthRun(Run):
+    def __init__(self,a,source,reference,out):
+        # Call the existing session engine directly: no historical preparation.
+        a.route_source_commit=a.growth_baseline_source_commit
+        q.Run.__init__(self,a,source,reference,out)
+        self.budget=GrowthBudget(a.max_kills);self.raw=Path(a.growth_raw_capture).resolve()
+        self.raw_offset=self.raw.stat().st_size;self.health_reason=None
+        self.report.update(tool='T1019',mode='slot2-growth-only',max_kills=a.max_kills,
+            baseline_source_commit=a.growth_baseline_source_commit,baseline_step=a.growth_baseline_step,
+            pet_summoned=False,pet_recalled=False,growth_save_verified=False,raw_capture_start_offset=self.raw_offset,
+            limits=['One pocket1/208 summon, 1..3 current197 attacks, 24 total joint navigation segments.',
+                '20 seconds per single attack plus at most2 seconds read-only settlement;600 seconds including close.',
+                'Digit2 selects only active0; no pickup, potion, revival, skill, allocation or gate.',
+                'First owner damage, any half-health/death, unknown settlement or asset difference stops new combat.',
+                'One normal recall53/8E/new67 and at most one owned resync; persistence differences are not repaired.'])
+        self.report.pop('route_source_commit');self.report.pop('partial_source_commit')
+
+    def raw_rows(self):
+        require(self.raw.is_file() and self.raw.stat().st_size>=self.raw_offset,'Original RX capture truncated')
+        with self.raw.open('rb') as f:
+            f.seek(self.raw_offset);data=f.read()
+        # A writer may currently be appending one final line; never invent it.
+        return [json.loads(line) for line in data[:data.rfind(b'\n')+1].splitlines() if line]
+
+    def inspect(self,s):
+        self.page.wait_for_function('id => (window.t613LastSeen||0)>=id',arg=s['last_event_id'],timeout=3000);self.collect()
+        # Raw verification precedes projection acceptance, including B8-before-hit.
+        self.report['raw_current_proof']=growth_raw_proof(s,self.report['events'],self.raw_rows())
+        result=Run.inspect(self,s)
+        self.report['raw_current_proof']=growth_raw_proof(result,self.report['events'],self.raw_rows())
+        self.health_reason=self.health_reason or growth_health(self.reference,result,self.report['events'])
+        return result
+
+    def audit(self,s):
+        value=deepcopy(s)
+        for path,opcode in ((SUMMON,0x8d),(RECALL,0x8c)):
+            actual=value['packet_counts'].pop('zone:send:'+str(opcode),0)
+            require(actual==sum(r['path']==path and r.get('attempt')==self.attempt for r in self.report['requests']),
+                'Actual pet command count differs from unique intent')
+        q.Run.audit(self,value)
+
+    def entry(self,s,*,initial=False):
+        growth_scope(s,pocket=initial)
+        self.page.wait_for_function('id => (window.t613LastSeen||0)>=id',arg=s['last_event_id'],timeout=3000);self.collect()
+        self.report['raw_current_proof']=growth_raw_proof(s,self.report['events'],self.raw_rows())
+        if initial:
+            original_cross(self.reference['pets'],s['world']['pets'])
+            expected=deepcopy(self.reference);expected['pets']=deepcopy(s['world']['pets'])
+            expected['_event_floor']=s['last_event_id'];expected['_roster_revision']=s['world']['pet_roster_revision']
+            growth_assets(expected,s)
+            require(s['world']['player']['cell']==self.reference['player']['cell'],'Fresh saved position differs')
+        self.reference=growth_reference(s)
+        for opcode in (102,104,67):require(s['packet_counts'].get('zone:receive:'+str(opcode))==1,'Fresh66/68/43 required')
+        self.inspect(s);self.view(s);self.snapshot('entry_'+str(s['epoch']),s)
+
+    def summon(self):
+        s=self.inspect(self.state());growth_scope(s,pocket=True);self.panel('pets-panel')
+        self.page.locator('#pet-summon-source').select_option('1');self.page.locator('#pet-summon-target').select_option('0')
+        self.snapshot('before_pet_summon',s);self.economic_pending=True
+        self.click('#pet-summon-confirm',SUMMON,s)
+        body=next(r['body'] for r in reversed(self.report['requests']) if r['path']==SUMMON)
+        after=self.wait(lambda v:(v.get('world',{}).get('pet_operation') or {}).get('request_id')==body['request_id']
+            and v['world']['pet_operation']['status']!='pending',timeout=12)
+        self.snapshot('pet_summon_result',after)
+        expected=dict(kind='pet_summon',request_id=body['request_id'],epoch=s['epoch'],pocket_slot=1,
+            active_slot=0,source_generation=body['expected_source']['generation'],status='confirmed')
+        require(after['world']['pet_operation']==expected,'Single summon not confirmed; never retry')
+        for direction,op in (('send',0x8d),('receive',0x8f)):
+            key='zone:'+direction+':'+str(op);require(after['packet_counts'].get(key,0)==s['packet_counts'].get(key,0)+1,'Unique original8D/8F required')
+        self.inspect(after)
+        events=[e for e in q.current_events(after,self.report['events']) if e['id']>s['last_event_id'] and e['type']=='owner_pets']
+        require([e['opcode'] for e in events][:2]==[0x8f,0xbc] and after['world']['pets']['0:0']['stats_current'],
+            'Actual8F then fullBC required')
+        self.economic_pending=False;self.report.update(pet_summoned=True,summon=dict(before=s,after=after,body=body,receipt=expected))
+        self.reference=growth_reference(after);self.save()
+
+    def candidates(self,s):
+        result=[]
+        for key in s['world']['entities']:
+            try:binding=q.target(s,key,())
+            except AssertionError:continue
+            token=(s['epoch'],key,binding['entry_generation'])
+            if token not in self.budget.targets:result.append(binding)
+        return sorted(result,key=lambda b:sum(abs(b['entity']['cell'][i]-s['latest'][0]['target'][i]) for i in (0,1)))
+
+    def approach_enemy(self,binding=None):
+        # Reuse actual layer4 navigation hints, never historical spawn boxes
+        # or an attack identity; dispatch still requires a fresh current197.
+        seen=set();empty_until=min(self.end,time.monotonic()+3);goals=None;goal_index=0
+        while len(seen)<3:
+            s=self.inspect(self.state())
+            if self.health_reason:raise q.Partial(self.health_reason)
+            choices=[b for b in self.candidates(s) if (b['entity']['key'],b['entry_generation']) not in seen]
+            if not choices:
+                if not seen and time.monotonic()<empty_until:
+                    self.page.wait_for_timeout(100);continue
+                if goals is None:
+                    goals=q.layer4_goals(s);self.report['search_goals_from_actual_layer4']=deepcopy(goals)
+                while goal_index<len(goals) and max(abs(goals[goal_index][i]-s['latest'][0]['target'][i]) for i in (0,1))<=1:
+                    goal_index+=1
+                if goal_index>=len(goals):raise q.Partial('no_current197_in_finite_search')
+                if self.budget.counts.get(MOVE,0)>=24:raise q.Partial('total_twentyfour_navigation_segments')
+                self.walk(goals[goal_index]);continue
+            binding=choices[0];seen.add((binding['entity']['key'],binding['entry_generation']))
+            while True:
+                s=self.inspect(self.state())
+                if self.health_reason:raise q.Partial(self.health_reason)
+                try:binding=q.target(s,binding['entity']['key'],(),binding)
+                except AssertionError:break
+                try:growth_combat_paths(s,binding['entity']['cell'],binding)
+                except (AssertionError,q.subprocess.SubprocessError):pass
+                else:return binding
+                if self.budget.counts.get(MOVE,0)>=24:raise q.Partial('total_twentyfour_navigation_segments')
+                self.walk(binding['entity']['cell'])
+        raise q.Partial('three_current_candidates_exhausted')
+
+    def pace(self,goal,gate=None):
+        require(gate is None,'No gate in fixed growth mode')
+        s=self.inspect(self.state())
+        wait_ms=max(q.navigation(s,goal,pacing=True)['remaining_ms'],pet_navigation(s,goal)['remaining_ms'])
+        until=min(self.end,time.monotonic()+wait_ms/1000+.30)
+        while time.monotonic()<until:
+            self.inspect(self.state())
+            if self.health_reason:raise q.Partial(self.health_reason)
+            self.page.wait_for_timeout(100)
+        return self.inspect(self.state())
+
+    def fight(self,enemy):
+        s=self.inspect(self.state())
+        if self.health_reason:raise q.Partial(self.health_reason)
+        self.enemy=q.target(s,enemy['entity']['key'],(),enemy);proof=growth_combat_paths(s,self.enemy['entity']['cell'],self.enemy)
+        self.panel('battle-panel');self.page.locator('#monster-list').select_option(self.enemy['entity']['key'])
+        self.page.locator('#battle-attack').focus();self.page.keyboard.press('2')
+        selection=self.page.evaluate('() => memberSelectionUI.snapshot()')
+        require(selection['mode']=='single' and selection['epoch']==s['epoch'] and selection['actors']==[
+            dict(slot=1,generation=s['world']['pets']['0:0']['generation'])],'Digit2 must select only current active0')
+        row=dict(target=deepcopy(self.enemy),before=deepcopy(s),approach=proof,selection=selection,kill_verified=False)
+        self.reference['_battle_binding']=deepcopy(self.enemy);self.reference['_battle_floor']=s['last_event_id']
+        self.report['fights'].append(row);self.snapshot('before_attack_'+str(len(self.report['fights'])),s)
+        started=time.monotonic();self.attack_deadline=min(self.end-30,started+20);row['deadline_monotonic']=self.attack_deadline
+        self.click('#battle-attack',ATTACK,s);reason='no_bounded_kill';after=s
+        while time.monotonic()<self.attack_deadline:
+            after=self.inspect(self.state())
+            batch=settlement_batch(after,self.report['events'],binding=self.enemy,floor=s['last_event_id'],
+                initial_gold=s['world']['player']['gold'],initial_sp=s['world']['skill_points'])
+            if batch and batch['complete']:
+                updates=[e for e in q.current_events(after,self.report['events']) if e['id']>s['last_event_id']]
+                owner_b6=any(e['type']=='player_growth' and 'experience' in e for e in updates)
+                pet_b6=any(e['type']=='owner_pets' and e['opcode']==0xb6 for e in updates)
+                if owner_b6 and pet_b6:
+                    row.update(kill_verified=True,settlement_batch=batch);reason='observed_kill';break
+                if after['bridge_ms']>=batch['deadline_ms']:
+                    reason='kill_without_complete_owner_and_pet_B6';break
+            if self.health_reason:reason=self.health_reason;break
+            self.page.wait_for_timeout(100)
+        # The existing inspect() waits only the fixed first-reward/death +2s
+        # settlement tail. A quiet20s timeout sends only normal stop, never attack.
+        self.stop();after=self.inspect(self.state());row.update(after=deepcopy(after),reason=reason)
+        self.enemy=None
+        if not row['kill_verified']:raise q.Partial(reason)
+        p=after['world']['player']
+        require(int(p['base_experience'])<=int(p['experience'])<int(p['next_experience']),
+            'Stable owner XP must fit the latest real B8 range')
+        pet=after['world']['pets']['0:0']
+        require(int(p['experience'])>int(s['world']['player']['experience']) and
+            int(pet['experience'])>int(s['world']['pets']['0:0']['experience']) and
+            int(pet['base_experience'])<=int(pet['experience'])<int(pet['next_experience']),
+            'Stable complete owner and active pet positive XP required')
+        self.budget.settled+=1;self.reference=growth_reference(after);self.save()
+
+    def recall(self):
+        s=self.inspect(self.state());self.panel('pets-panel');self.page.locator('#pet-recall-source').select_option('0')
+        slot=next(i for i in range(20) if '1:'+str(i) not in s['world']['pets'])
+        require(slot==1 and ('当前首空口袋槽 '+str(slot)) in self.page.locator('#pet-recall-preview').text_content(),
+            'Actual server first empty pocket1 preview required')
+        self.snapshot('before_pet_recall',s);self.economic_pending=True;self.click('#pet-recall-confirm',RECALL,s)
+        body=next(r['body'] for r in reversed(self.report['requests']) if r['path']==RECALL)
+        after=self.wait(lambda v:(v.get('world',{}).get('pet_operation') or {}).get('request_id')==body['request_id']
+            and v['world']['pet_operation']['status']!='pending',timeout=12)
+        self.snapshot('pet_recall_result',after)
+        expected=dict(kind='pet_recall',request_id=body['request_id'],active_slot=0,pocket_slot=slot,
+            source_generation=body['expected_source']['generation'],epoch=s['epoch'],status='confirmed')
+        require(after['world']['pet_operation']==expected,'Single recall unconfirmed; never retry')
+        self.inspect(after)
+        rows=[e for e in q.current_events(after,self.report['events']) if e['id']>s['last_event_id'] and e['type']=='owner_pets']
+        require([e['opcode'] for e in rows]==[0x53,0x8e,0x67],'Ordered actual53/8E/new67 required')
+        for direction,op in (('send',0x8c),('receive',0x53),('receive',0x8e),('receive',0x67)):
+            key='zone:'+direction+':'+str(op);require(after['packet_counts'].get(key,0)==s['packet_counts'].get(key,0)+1,'Unique recall wire count required')
+        self.economic_pending=False;self.report.update(pet_recalled=True,recall=dict(before=s,after=after,body=body,receipt=expected))
+        self.reference=growth_reference(after);self.save()
+
+    def recover(self,*,via_drop=None):
+        require(via_drop is None,'No pickup recovery in growth mode')
+        before=self.inspect(self.state());self.snapshot('before_resync',before)
+        prior=dict(epoch=self.attempt,complete=True,roles=['login','manager','zone'])
+        self.before=before;self.armed=RESYNC;self.recover_pending=True
+        result=self.page.evaluate('epoch => worldPreview.live.post("/api/resync",{epoch})',self.epoch)
+        require(self.armed is None and result==dict(resyncing=True,epoch=self.epoch),'Unknown owned resync; no retry')
+        s,auth=self.wait_auth(start_epoch=self.epoch+1,start_retry=self.retry+1,goal='online',origin_close=prior)
+        self.epoch=self.attempt=s['epoch'];self.retry=s['retry'];self.recover_pending=False
+        self.snapshot('after_owned_recovery',s)
+        self.report['recovery']=dict(authentication=auth,prior_connection_close=prior,verified=False,
+            differences=growth_differences(growth_reference(before),growth_reference(s)),repair_claimed=False)
+        self.report['raw_current_proof']=growth_raw_proof(s,self.report['events'],self.raw_rows())
+        try:
+            original_cross(before['world']['pets'],s['world']['pets'])
+            expected=growth_reference(before);expected['pets']=deepcopy(s['world']['pets'])
+            expected['_event_floor']=s['last_event_id'];expected['_roster_revision']=s['world']['pet_roster_revision']
+            growth_assets(expected,s)
+            require(s['world']['map']==before['world']['map'],'Saved map differs')
+            require(s['world']['player']['cell'] in q.saved_path(before),'Saved position outside actual last native path')
+        except Exception as e:
+            self.report['recovery']['error']=q.safe_error(e);self.save();raise q.Partial('saved_assets_differ_requires_root_review') from e
+        self.report['recovery']['verified']=True;self.report['growth_save_verified']=True
+        self.entry(s);self.save()
+
+    def normal(self):
+        self.page.goto(q.ORIGIN+'/',wait_until='domcontentloaded')
+        self.page.wait_for_function('() => !!window.worldPreview && !!window.gameplay && !!window.characterSelectionUI')
+        s=self.state();self.fresh_gateway(s);self.snapshot('fresh_gateway',s);self.observe()
+        self.click('#character-login',LOGIN,s)
+        s,_=self.wait_auth(start_epoch=self.epoch,start_retry=self.retry,goal='selecting',timeout=45)
+        self.epoch=self.attempt=s['epoch'];self.retry=s['retry'];growth_expected_post(SELECT,s,self.epoch,{})
+        self.snapshot('actual_roster',s);self.page.locator('#character-selection input[type="radio"][value="2"]').check()
+        self.click('#character-selection button:has-text("进入游戏")',SELECT,s)
+        self.entry(self.wait(lambda v:v['ready'],timeout=45),initial=True);reason=None
+        if self.reference['player']['level']>=20:
+            self.report.update(status='partial',stop_reason='owner_already_at_least20');self.close_normal();self.save();return
+        self.summon()
+        try:
+            for _ in range(self.args.max_kills):
+                if self.health_reason:raise q.Partial(self.health_reason)
+                self.fight(self.approach_enemy())
+                if self.reference['player']['level']>=20:break
+        except q.Partial as e:reason=str(e)
+        self.report['stop_reason']=reason
+        try:
+            s=self.inspect(self.state())
+            if s['world']['combat']['target']:self.stop()
+            self.recall();self.recover();self.close_normal()
+        except q.Partial as e:
+            reason=str(e);self.report['stop_reason']=reason;self.cleanup()
+        self.report.update(status='passed' if self.budget.settled and self.report['growth_save_verified'] and not reason else 'partial',
+            stop_reason=reason or 'bounded_growth_observed',owner_health_stop=self.health_reason,
+            kills_verified=self.budget.settled,collection_confirmed=False,quest_completed=False)
+        self.save()
+
+
+def growth_main(argv=None):
+    p=argparse.ArgumentParser(description='T1019 fixed slot2 growth over existing T618; root execution only.',allow_abbrev=False)
+    for n in ('growth-only','print-source-digest','preflight-only','execute-pet-leaf-live','exclusive-root-lease'):p.add_argument('--'+n,action='store_true')
+    names=('source-commit','source-digest','loaded-gateway-commit','growth-baseline-source-commit','growth-baseline-step',
+        'growth-raw-capture','root-lease','root-lease-sha256')
+    for n in (*names,'output'):p.add_argument('--'+n)
+    for n in GROWTH_INPUTS:p.add_argument('--'+n.replace('_','-'));p.add_argument('--'+n.replace('_','-')+'-sha256')
+    p.add_argument('--before-epoch',type=int);p.add_argument('--gateway-pid',type=int)
+    p.add_argument('--max-kills',type=int,choices=(1,2,3),default=1);a=p.parse_args(argv)
+    if a.print_source_digest:print(digest(growth_hashes()));return 0
+    require(a.growth_only and all(getattr(a,n.replace('-','_')) is not None for n in (*names,*GROWTH_INPUTS,
+        *(n+'-sha256' for n in GROWTH_INPUTS),'before-epoch','gateway-pid')),'Complete explicit T1019 root inputs required')
+    source,reference=growth_preflight(a)
+    if a.preflight_only:print(json.dumps(dict(status='offline_preflight_passed',mode='slot2-growth-only',source_digest=digest(source))));return 0
+    require(a.execute_pet_leaf_live and a.output,'Explicit root execution and fresh output required')
+    out=(ROOT/a.output).resolve();require(out.is_relative_to((ROOT/'var').resolve()) and out!=(ROOT/'var').resolve() and not out.exists(),'Fresh var output required')
+    # These hooks affect only the already-private T613 module and only this
+    # explicit mode. The default module functions and main() are unchanged.
+    q.hashes=growth_hashes;q.input_names=lambda a:GROWTH_INPUTS;q.assets=growth_assets
+    q.expected_post=growth_expected_post;q.POSTS=(q.POSTS|{SUMMON,RECALL})-{PICKUP}
+    q.attack_paths=growth_combat_paths
+    out.mkdir(parents=True,exist_ok=False);run=GrowthRun(a,source,reference,out);run.save();result=run.execute()
+    print(json.dumps({k:run.report.get(k) for k in ('status','kills_verified','growth_save_verified','stop_reason','ended_offline')}));return result
+
+
+if __name__=='__main__':
+    raise SystemExit(growth_main() if '--growth-only' in q.sys.argv[1:] else main())
