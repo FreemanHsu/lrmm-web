@@ -57,6 +57,7 @@
  let skillsHidden=$('skills-panel').hidden;
  new MutationObserver(()=>{
   const next=$('skills-panel').hidden;
+  if(!skillsHidden&&next)window.petTargetUI?.cancel();
   if(skillsHidden&&!next){$('skills-panel').focus({preventScroll:true});$('skills-panel').scrollIntoView({block:'nearest'})}
   skillsHidden=next;
  }).observe($('skills-panel'),{attributes:true,attributeFilter:['hidden']});

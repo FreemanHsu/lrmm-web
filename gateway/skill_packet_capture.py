@@ -8,7 +8,7 @@ from area_heal_codec import area_heal_capture
 from area_damage_codec import area_damage_capture
 from skills import skill_list, skill_points
 from skill_allocation import allocation_result
-from skill_cast import skill_alarm
+from skill_cast import skill_alarm, skill_broadcast
 from skill_effects import skill_effects
 from skill_learning import learned_skill
 
@@ -40,6 +40,9 @@ def skill_capture(body, *, fireball_level=None):
         elif op == 0x4a:
             skill_list(body)
             ranges = [(6 + 8 * i, 4) for i in range(body[1])]
+        elif op == 0x9a:
+            skill_broadcast(body)
+            ranges = [(8, 2)]
         elif op == 0x99:
             alarm = skill_alarm(body)
             known_damage = (type(fireball_level) is int and 1 <= fireball_level <= 5

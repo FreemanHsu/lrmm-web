@@ -9,6 +9,7 @@ from area_heal_codec import area_heal_request
 from area_damage_codec import area_damage_request
 from skill_cast import self_heal_request,self_evasion_request,self_effect_request,fireball_request,monster_stun_request
 from pet_heal_intent import pet_heal_request
+from pet_target_skill import pet_target_request
 
 PORTS={22005:34005,21286:33286,20167:33167,20168:33168}
 CLOSE_TIMEOUT_SECONDS=2
@@ -411,6 +412,10 @@ class GameClient:
         """Fixed character skill6 to an owned active slot; private identity stays here."""
         await self._send_self_skill_guarded(entity_id,guard,
             lambda entity,identity:pet_heal_request(entity,slot,identity),'Pet-heal')
+    async def send_pet_target_guarded(self,slot,monster_id,guard):
+        """Fixed owned-pet20 to monster; permission and slot generation are guarded."""
+        await self._send_self_skill_guarded(monster_id,guard,
+            lambda target,_identity:pet_target_request(slot,target),'Pet-target')
     async def send_fireball_guarded(self,monster_id,guard):
         """Fixed8/monster only; kind4 ignores target identity, so never send ours."""
         await self._send_self_skill_guarded(monster_id,guard,

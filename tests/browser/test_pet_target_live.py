@@ -7,6 +7,7 @@ import argparse
 from copy import deepcopy
 import hashlib
 import json
+import math
 import re
 import subprocess
 import sys
@@ -102,7 +103,8 @@ def intent(s):
     require(len(caps['casters']) == 1, 'Exact one current caster capability required')
     c = caps['casters'][0]
     require(set(c) == {'caster', 'profile', 'cooldown_until'} and c['caster'] == caster
-            and c['profile'] == expected_profile and type(c['cooldown_until']) is int
+            and c['profile'] == expected_profile and type(c['cooldown_until']) in (int,float)
+            and math.isfinite(c['cooldown_until'])
             and 0 <= c['cooldown_until'] <= s['bridge_ms'], 'Exact fresh capability or cooldown mismatch')
     op = s.get('pet_target_operation') or {}
     require(not op or op.get('prior_session') is True or op.get('status') in RESOLVED,

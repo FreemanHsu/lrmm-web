@@ -58,6 +58,8 @@ class PetTargetLiveDriverTests(unittest.TestCase):
             target=dict(kind=4,id=37,generation=71,resource=385),expected=dict(skill=20,level=2,mp_cost=10)))
         self.assertEqual(pet_target_request(body['caster']['slot'],body['target']['id']).hex(),'9800140425000000000000')
         self.assertEqual(d.source(state(False))['slot'],6)
+        current=deepcopy(s);current['pet_target_capabilities']['casters'][0]['cooldown_until']=50.25
+        self.assertEqual(d.intent(current),body)
         for mutate in (lambda q:q['world']['pets']['0:0'].update(resource=269),
                        lambda q:q['world']['pets']['0:0']['stats'].__setitem__(11,9),
                        lambda q:q['world']['entities']['4:37'].update(entry_generation=True),
@@ -66,6 +68,7 @@ class PetTargetLiveDriverTests(unittest.TestCase):
                        lambda q:q['latest'][1].update(generation=14),
                        lambda q:q['latest'][0].update(target=[21,30]),
                        lambda q:q['pet_target_capabilities']['casters'][0].update(cooldown_until=101),
+                       lambda q:q['pet_target_capabilities']['casters'][0].update(cooldown_until=True),
                        lambda q:q['pet_target_capabilities']['casters'][0]['profile'].update(mp_cost=11),
                        lambda q:q['world']['combat'].update(target='4:37')):
             bad=deepcopy(s);mutate(bad)
