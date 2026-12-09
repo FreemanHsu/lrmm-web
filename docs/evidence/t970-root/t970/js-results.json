@@ -1,0 +1,34 @@
+[
+  {
+    "test": "test_monster_stun_integration",
+    "exit_code": 0
+  },
+  {
+    "test": "test_owner_bind_ui",
+    "exit_code": 0
+  },
+  {
+    "test": "test_owner_weaken_ui",
+    "exit_code": 0
+  },
+  {
+    "test": "test_monster_stun_ui",
+    "exit_code": 0
+  },
+  {
+    "test": "test_owner_motion_ui",
+    "exit_code": 0
+  },
+  {
+    "test": "test_owner_motion_envelope",
+    "exit_code": 0
+  },
+  {
+    "test": "test_live_connection",
+    "exit_code": 0
+  },
+  {
+    "test": "test_navigation",
+    "exit_code": 1
+  }
+]

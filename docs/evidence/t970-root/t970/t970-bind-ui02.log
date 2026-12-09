@@ -1,0 +1,9 @@
+PASS normal I/F1 entry, exact HTML, preview cancellation and preserved close callback for 4/9/10
+PASS absent capability, incomplete/duplicate/unlearned10 disable normal controls and quickbar
+ReferenceError: activePartyMove is not defined
+    at Object.currentOwnerEnvelope [as ownerMotionEnvelope] (evalmachine.<anonymous>:10:89)
+    at MonsterTargetUI.motionEnvelope (evalmachine.<anonymous>:75:74)
+    at MonsterTargetUI.gate (evalmachine.<anonymous>:94:32)
+    at MonsterTargetUI.select (evalmachine.<anonymous>:101:11)
+    at /Users/jun/.codex/worktrees/t970/lrmm-web/tests/js/test_owner_bind_ui.js:31:56
+    at async /Users/jun/.codex/worktrees/t970/lrmm-web/tests/js/test_owner_bind_ui.js:85:42

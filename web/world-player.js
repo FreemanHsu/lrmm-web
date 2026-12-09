@@ -271,6 +271,11 @@ function upsertRemote(e){
 function liveEvent(e){
  if(e.epoch!==undefined&&e.epoch!==live.epoch||e.stream!==undefined&&e.stream!==live.generation)return;
  // All consumers see the complete authoritative entity before their event/paint.
+ if(e.type==='owner_motion_eligibility'&&liveWorld){
+  if(!live.ready||e.epoch!==live.epoch)return;
+  // An invalid or empty projection revokes eligibility; never retain old proof.
+  liveWorld.owner_motion_eligibility=validOwnerMotionProof(e.state)?JSON.parse(JSON.stringify(e.state)):null;
+ }
  if(e.type==='character_color'){if(!live.ready||!liveWorld||e.channel!==0||!Number.isSafeInteger(e.color)||e.color<0||e.color>65535)return;liveWorld.player.color=e.color}
  if(e.type==='entity'&&liveWorld)upsertRemote(e.entity);
  else if(e.type==='entity_removed'&&liveWorld){delete liveWorld.entities[e.key];remoteActors.delete(e.key)}
@@ -550,12 +555,37 @@ function moveProgress(move=activePartyMove){
  if(!move.sent||live.pending.size)return 'pending';
  return N.partyMoveProgress(move.plan,[sim.player,...sim.pets]);
 }
+function validOwnerMotionProof(p){
+ return !!p&&typeof p==='object'&&!Array.isArray(p)&&Object.keys(p).length===7
+  &&['epoch','entry_generation','generation'].every(k=>Number.isSafeInteger(p[k])&&p[k]>=0)
+  &&p.epoch===live.epoch&&['entry','move','stop','attack','other'].includes(p.kind)&&typeof p.confirmed==='boolean'
+  &&(p.target===null||Array.isArray(p.target)&&p.target.length===2&&p.target.every(v=>Number.isInteger(v)&&v>=0&&v<=255))
+  &&(p.motion_revision===null||Number.isSafeInteger(p.motion_revision)&&p.motion_revision>=0);
+}
+let ownerEnvelopeCache=null,ownerEnvelopeMeta=null,ownerEnvelopeAttrs=null;
+function currentOwnerEnvelope(owner,monster){
+ const proof=liveWorld?.owner_motion_eligibility,collision=live.collision?.current;
+ if(!window.OwnerMotionEnvelope||!live.ready||!validOwnerMotionProof(proof)||!proof.confirmed||proof.kind!=='move')return null;
+ const plan=activePartyMove?.plan?.actors?.find(a=>a.slot===0);
+ if(!plan
+  ||proof.motion_revision!==owner.motion_revision||!Array.isArray(proof.target)||!proof.target.every((v,i)=>v===owner.target?.[i])
+  ||moveProgress()!=='reached'||!plan||!plan.target.every((v,i)=>v===owner.target[i])
+  ||owner.motion_revision<=activePartyMove.revisions.get(0)||!collision||collision.projection.status!=='active'
+  ||collision.projection.epoch!==live.epoch||collision.projection.entry_generation!==proof.entry_generation||collision.projection.map!==liveWorld.map||!nav.collisionActive)return null;
+ const key=JSON.stringify([live.epoch,live.generation,proof,owner.cell,owner.target,monster.cell,nav.collisionRevision,collision.projection.revision,collision.projection.map_sha256]);
+ if(ownerEnvelopeCache?.key===key&&ownerEnvelopeCache.nav===nav&&ownerEnvelopeCache.meta===meta&&ownerEnvelopeCache.collision===collision)return ownerEnvelopeCache.result;
+ if(ownerEnvelopeMeta!==meta){ownerEnvelopeAttrs=Array.from({length:nav.width*nav.height},(_,i)=>meta.getUint16(i*2,true));ownerEnvelopeMeta=meta}
+ const result=window.OwnerMotionEnvelope.evaluate(owner,monster.cell,nav.flags,ownerEnvelopeAttrs,nav.width,nav.height);
+ ownerEnvelopeCache={key,nav,meta,collision,result};return result;
+}
 function moveSegmentMessage(plan){return plan.shortened?`本次仅走到整队安全下一段 (${plan.target.x}, ${plan.target.y})；尚未到达所点目标 (${plan.requested.x}, ${plan.requested.y})，请再次点击继续。`:''}
 function reportMoveProgress(){
  if(!activePartyMove||activePartyMove.reported)return;
  const progress=moveProgress();
  if(['pending','moving'].includes(progress))return;
  activePartyMove.reported=true;
+ // Local completion can enable the bounded range gate without another packet.
+ window.monsterStunUI?.paint();
  if(progress==='stalled')el('status').textContent='整队已停步但未到本段目标，请重新选择路线。';
  else if(progress==='invalidated')el('status').textContent='移动计划已取消或地图、队伍状态已变化，请重新选择路线。';
  else if(progress==='reached')el('status').textContent='本段整队移动已结束（位置以服务器为准）。'+moveSegmentMessage(activePartyMove.plan);
@@ -668,11 +698,11 @@ window.petHealUI=new window.PetHealUI(window.worldPreview);
 window.worldPreview.fireballGate=()=>((window.monsterStunUI?.busy||window.ownerWeakenUI?.busy||window.ownerBindUI?.busy)||(window.areaStunUI?.busy||(window.areaHealUI?.busy||window.areaDamageUI?.busy)))||window.petHealUI?.busy||window.selfEvasionUI?.busy||window.growthUI?.busy||window.skillAllocationUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy||window.gameplay?.skillPanel?.selected?'请先结束其它角色或技能选择':allocationSharedGate();
 window.fireballUI=window.FireballUI?new window.FireballUI({live,fireballGate:()=>window.worldPreview.fireballGate(),getTarget:()=>window.gameplay?.world?.entities?.[window.gameplay.selected]||null}):null;
 window.worldPreview.monsterStunGate=()=>window.ownerWeakenUI?.busy?'请先结束虚弱术选择':window.ownerBindUI?.busy?'请先结束束缚术选择':(window.areaStunUI?.busy||(window.areaHealUI?.busy||window.areaDamageUI?.busy))||window.fireballUI?.busy||window.petHealUI?.busy||window.selfEvasionUI?.busy||window.growthUI?.busy||window.skillAllocationUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy||window.gameplay?.skillPanel?.selected?'请先结束其它角色或技能选择':allocationSharedGate();
-window.monsterStunUI=window.MonsterStunUI?new window.MonsterStunUI({live,monsterStunGate:()=>window.worldPreview.monsterStunGate(),getTarget:()=>window.gameplay?.world?.entities?.[window.gameplay.selected]||null}):null;
+window.monsterStunUI=window.MonsterStunUI?new window.MonsterStunUI({live,ownerMotionEnvelope:currentOwnerEnvelope,monsterStunGate:()=>window.worldPreview.monsterStunGate(),getTarget:()=>window.gameplay?.world?.entities?.[window.gameplay.selected]||null}):null;
 window.worldPreview.ownerWeakenGate=()=>window.monsterStunUI?.busy?'请先结束昏迷术选择':(window.ownerBindUI?.busy||window.areaStunUI?.busy||(window.areaHealUI?.busy||window.areaDamageUI?.busy))||window.fireballUI?.busy||window.petHealUI?.busy||window.selfEvasionUI?.busy||window.growthUI?.busy||window.skillAllocationUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy||window.gameplay?.skillPanel?.selected?'请先结束其它角色或技能选择':allocationSharedGate();
-window.ownerWeakenUI=window.OwnerWeakenUI?new window.OwnerWeakenUI({live,ownerWeakenGate:()=>window.worldPreview.ownerWeakenGate(),getTarget:()=>window.gameplay?.world?.entities?.[window.gameplay.selected]||null}):null;
+window.ownerWeakenUI=window.OwnerWeakenUI?new window.OwnerWeakenUI({live,ownerMotionEnvelope:currentOwnerEnvelope,ownerWeakenGate:()=>window.worldPreview.ownerWeakenGate(),getTarget:()=>window.gameplay?.world?.entities?.[window.gameplay.selected]||null}):null;
 window.worldPreview.ownerBindGate=()=>window.monsterStunUI?.busy?'请先结束昏迷术选择':(window.ownerWeakenUI?.busy||window.areaStunUI?.busy||(window.areaHealUI?.busy||window.areaDamageUI?.busy))||window.fireballUI?.busy||window.petHealUI?.busy||window.selfEvasionUI?.busy||window.growthUI?.busy||window.skillAllocationUI?.busy||window.skillLearningUI?.busy||window.questActionUI?.busy||window.gameplay?.skillPanel?.selected?'请先结束其它角色或技能选择':allocationSharedGate();
-window.ownerBindUI=window.OwnerBindUI?new window.OwnerBindUI({live,ownerBindGate:()=>window.worldPreview.ownerBindGate(),getTarget:()=>window.gameplay?.world?.entities?.[window.gameplay.selected]||null}):null;
+window.ownerBindUI=window.OwnerBindUI?new window.OwnerBindUI({live,ownerMotionEnvelope:currentOwnerEnvelope,ownerBindGate:()=>window.worldPreview.ownerBindGate(),getTarget:()=>window.gameplay?.world?.entities?.[window.gameplay.selected]||null}):null;
 // Preserve the normal close handler; only previews are cancelled, never sent intents.
 if(window.gameplay.skillPanel){
  const panel=window.gameplay.skillPanel,close=panel.onClose;

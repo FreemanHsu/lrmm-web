@@ -24,6 +24,7 @@ function setup(){
  const s=state(),view={live,$,get liveWorld(){return globals.liveWorld}};w.worldPreview=view;
  Object.assign(globals,{live,liveWorld:s.world,el:$,liveMode:true,characterSelectionPhase:'online',healContext:null,healSnapshotTerminal:null,petHeal:null,counter:null,petHealTarget:null,fireball:null,lowFireball:null,fireballTarget:null,travelGeneration:0,paused:false,accumulator:0,remoteActors:new Map(),ownerPetActors(){},selfHeal:{reset(){},cancelPose(){}},selfEvasion:{reset(){},cancelPose(){}},effects:{active(){}},avatar:{clear(){}},sim:{player:{},pets:[]},nav:{},N:{Simulation:class{constructor(){this.player={route:[]}}plan(){}move(){}}}});
  for(const [name,klass] of [['gameplay','GameplayUI'],['npcUI','NpcUI'],['shopUI','ShopUI'],['storageUI','StorageUI'],['shopSaleUI','ShopSaleUI'],['equipmentUI','EquipmentUI'],['inventoryTransferUI','InventoryTransferUI'],['petUI','PetUI'],['petReviveUI','PetReviveUI'],['petReviveScrollUI','PetReviveScrollUI'],['petSynthesisUI','PetSynthesisUI'],['starterRewardUI','StarterRewardUI']])w[name]=new w[klass](view,{});
+ run(source.slice(source.indexOf('function validOwnerMotionProof(p){'),source.indexOf('function moveSegmentMessage(plan)')));
  run(source.slice(source.indexOf('const allocationSharedGate='),source.indexOf('function loop(time)')));
  run(source.slice(source.indexOf('function upsertRemote(e){'),source.indexOf('\nlive=new window.LiveConnection')));
  run(source.match(/live\.beforePost=\(path\)=>\{[\s\S]*?\n\};/)[0]);

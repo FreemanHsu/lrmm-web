@@ -1,0 +1,3 @@
+Initial UI wiring stopped after index insertion because both epoch filter and dispatch matched the event-list prefix. Continued by changing both lists, then remaining wiring. No live operations.
+Old sliced JS harness initially omitted currentOwnerEnvelope and activePartyMove; harness now loads production helper, helper checks proof before accessing movement. Original bind-ui failures retained.
+T971 found unknown low-level sends did not track issued coordinates; current-entry unknown latch added and covered.

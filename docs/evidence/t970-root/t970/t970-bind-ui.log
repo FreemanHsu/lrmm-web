@@ -1,0 +1,15 @@
+evalmachine.<anonymous>:36
+window.monsterStunUI=window.MonsterStunUI?new window.MonsterStunUI({live,ownerMotionEnvelope:currentOwnerEnvelope,monsterStunGate:()=>window.worldPreview.monsterStunGate(),getTarget:()=>window.gameplay?.world?.entities?.[window.gameplay.selected]||null}):null;
+                                                                                             ^
+
+ReferenceError: currentOwnerEnvelope is not defined
+    at evalmachine.<anonymous>:36:94
+    at Script.runInContext (node:vm:149:12)
+    at Object.runInContext (node:vm:301:6)
+    at run (/Users/jun/.codex/worktrees/t970/lrmm-web/tests/js/test_monster_stun_integration.js:21:52)
+    at setup (/Users/jun/.codex/worktrees/t970/lrmm-web/tests/js/test_monster_stun_integration.js:27:2)
+    at setup (/Users/jun/.codex/worktrees/t970/lrmm-web/tests/js/test_owner_bind_ui.js:8:26)
+    at /Users/jun/.codex/worktrees/t970/lrmm-web/tests/js/test_owner_bind_ui.js:13:10
+    at /Users/jun/.codex/worktrees/t970/lrmm-web/tests/js/test_owner_bind_ui.js:85:48
+    at Object.<anonymous> (/Users/jun/.codex/worktrees/t970/lrmm-web/tests/js/test_owner_bind_ui.js:85:182)
+    at Module._compile (node:internal/modules/cjs/loader:1830:14)

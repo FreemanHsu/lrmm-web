@@ -1,0 +1,5 @@
+{
+  "source": "/Users/jun/Repos/lrmm-web/web/world.json",
+  "sha256": "4eded6d570d8c3969c8622e5b7775ce735df42d61ebb7310d024920b098819ac",
+  "reason": "isolated worktree lacks ignored generated resource; exact copy for existing navigation regression"
+}

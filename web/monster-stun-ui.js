@@ -71,6 +71,14 @@ class MonsterTargetUI {
  learned(){return capability(this.capability)&&this.world?.skills_snapshot_complete===true&&Array.isArray(this.world.skills)&&this.world.skills.filter(r=>r?.skill===skill).length===1&&this.world.skills.some(r=>r?.skill===skill&&r.level===this.capability.level)}
  // Read-only source for host titles/quickbar; deliberately independent of shared gate.
  getProfile(){return this.v.live.ready&&this.bound()&&this.learned()?copy(this.capability):null}
+ motionEnvelope(owner=this.v.live.motion?.get(0),m=this.selected()){
+  return typeof this.v.ownerMotionEnvelope==='function'&&owner&&m?this.v.ownerMotionEnvelope(owner,m):null;
+ }
+ positionStamp(){
+  const o=this.v.live.motion?.get(0),m=this.selected();
+  return JSON.stringify([o?.cell,o?.target,o?.motion_revision,this.world?.owner_motion_eligibility,
+   [this.world?.map_collision?.epoch,this.world?.map_collision?.entry_generation,this.world?.map_collision?.revision,this.world?.map_collision?.map_sha256],m?.cell,m?.target,m?.deadline,stationary(o)?null:this.motionEnvelope(o,m)]);
+ }
  gate(){
   const w=this.world,p=w?.player,m=this.selected();
   if(!this.v.live.ready||!this.bound()||!int(this.v.live.epoch,Number.MAX_SAFE_INTEGER)||typeof w.map!=='string'||!w.map||!int(p?.entity_id,1023))return '等待当前连接同步。';
@@ -82,7 +90,8 @@ class MonsterTargetUI {
   if(!m||!int(m.hp)||m.hp===0||!int(m.max_hp)||m.hp>m.max_hp||m.status===1)return '请在地图或怪物列表选择当前存活的怪物。';
   if(this.observation(m)?.active_skills.includes(skill))return `已观察目标${effect}活动，等待服务器结束后再选择。`;
   const owner=this.v.live.motion?.get(0);
-  if(owner?.slot!==0||owner.generation!==0||owner.position_valid!==true||owner.position_requires_resync===true||!stationary(owner)||!stationaryMonster(m)||this.v.live.pending?.size)return '等待主人与目标怪物的权威静止位置。';
+  if(owner?.slot!==0||owner.generation!==0||owner.position_valid!==true||owner.position_requires_resync===true||!stationaryMonster(m)||this.v.live.pending?.size)return '等待当前主人位置与静止目标确认。';
+  if(!stationary(owner)&&!this.motionEnvelope(owner,m))return '请完成当前移动，等待技能范围确认。';
   if(Math.max(...owner.cell.map((n,i)=>Math.abs(n-m.cell[i])))>8)return '目标怪物距离超过 8 格；请正常移动后重新选择。';
   if(w.combat?.target)return `请先停止普通攻击，再选择${name}。`;
   if(typeof this.v[gateName]!=='function')return '等待操作状态同步。';
@@ -90,9 +99,9 @@ class MonsterTargetUI {
  }
  select(){
   if(this.gate())return false;const p=this.selected();
-  this.preview={...this.context(),target:identity(p),mp:this.world.player.stats[11],level:this.capability.level,cost:this.capability.mp_cost,name:this.name(p)};this.note='';this.paint();return true;
+  this.preview={...this.context(),target:identity(p),position:this.positionStamp(),mp:this.world.player.stats[11],level:this.capability.level,cost:this.capability.mp_cost,name:this.name(p)};this.note='';this.paint();return true;
  }
- previewValid(){const s=this.preview,p=this.selected();return !!s&&this.current(s)&&capability(this.capability)&&s.level===this.capability.level&&s.cost===this.capability.mp_cost&&sameTarget(s.target,p)&&s.mp===this.world.player?.stats?.[11]&&this.learned()&&p.hp>0&&p.status!==1}
+ previewValid(){const s=this.preview,p=this.selected();return !!s&&this.current(s)&&s.position===this.positionStamp()&&capability(this.capability)&&s.level===this.capability.level&&s.cost===this.capability.mp_cost&&sameTarget(s.target,p)&&s.mp===this.world.player?.stats?.[11]&&this.learned()&&p.hp>0&&p.status!==1}
  cancel(){this.preview=null;this.note=this.flight?`已收起预览；已发送的${name}不能撤销。`:'已取消预览，未发送技能请求。';this.paint()}
  sameIntent(a,b){return a.epoch===b.epoch&&a.request_id===b.request_id&&sameTarget(a.target,b.target)&&a.mp===b.expected.mp&&a.level===b.level&&a.cost===b.expected.cost}
  applyOperation(op){

@@ -1,0 +1,13 @@
+ok - exports preserve CommonJS skill4 and distinct fixed constructors; previews are independent
+ok - fresh full unique learned9 is mandatory; absent, 0-level and incomplete skills block
+ok - owner/monster identity, HP, authoritative stationary position, distance and shared gate are required
+ok - all valid mixed4/9 observations remain incomplete and each panel reads only its skill
+ok - malformed, duplicate, intersecting, unsupported and stale mixed observations stay unknown
+ok - cross-skill receipts cannot acknowledge, unlock or replace another instance history
+ok - confirmation requires full exact receipt; no HP/MP/effect projection or 99 tail interpretation
+ok - each mixed observation ends independently; ending4 cannot clear9 or acknowledge pending9
+ok - unknown0/9/14 results stay locked, read once, and survive snapshot without new ACK
+ok - HTTP failure sync never retries and stale stream/epoch events cannot unlock pending9
+ok - preview change cancels zero POST; target replacement or death cannot apply old effects
+ok - prior_session history is skill-specific and old-context HTTP does not trigger recovery
+12 owner weaken UI tests passed (offline only)

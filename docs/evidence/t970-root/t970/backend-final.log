@@ -1,0 +1,8 @@
+.......................................................................................................................................Executing <Task finished name='Task-656' coro=<OwnerMotionIntegrationTests.test_far_current_moving_monster_and_exit_metadata_reject() done, defined at /Users/jun/.codex/worktrees/t970/lrmm-web/tests/unit/test_owner_motion_commands_integration.py:152> result=None created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:109> took 0.140 seconds
+....Executing <Task finished name='Task-689' coro=<OwnerMotionIntegrationTests.test_remaining_envelope_each_profile_writes_once_and_confirms() done, defined at /Users/jun/.codex/worktrees/t970/lrmm-web/tests/unit/test_owner_motion_commands_integration.py:133> result=None created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:109> took 0.164 seconds
+..............Executing <Task finished name='Task-761' coro=<Production.test_same_rx_old_context_and_snapshot_reads_do_not_replay() done, defined at /Users/jun/.codex/worktrees/t970/lrmm-web/tests/unit/test_map_collision_session.py:166> result=None created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:109> took 0.211 seconds
+..................................
+----------------------------------------------------------------------
+Ran 187 tests in 4.325s
+
+OK

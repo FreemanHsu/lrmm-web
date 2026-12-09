@@ -1,0 +1,39 @@
+{
+  "status": "accepted_offline_pending_integration_and_live",
+  "source_sha256": {
+    "gateway/owner_motion_commands.py": "49c960487bee7bd6de5147b145f16e029c6726407fe547f0eaa347795b36741b",
+    "gateway/owner_motion_envelope.py": "d7ef54fdceab8820400c71f8035bc062221e11427b9b43fd550c7568cac4c278",
+    "gateway/monster_stun_session.py": "51481ff27724fee624858fe9b324f1feeca4970e47973565a9b19ff93063baa0",
+    "gateway/standalone.py": "4cc01b8656d810dd653404523847a7f2b5664705c6cc85dc3a5f752f59087769",
+    "web/world-player.js": "fb30230a8d7a5d51768c09868ad0c9e9c6f3043edc93ff97dbc8664a97eed09c",
+    "web/monster-stun-ui.js": "6eb76a8cc1edb5355a2d1757111bf343bb7cb6c54bbb0370edb30b778f197da7",
+    "web/live-connection.js": "5879d7bd8ea170e0e79f32835b45a40090b6c72b95ae41e0b7d9d01f4584e1d3",
+    "web/owner-motion-envelope.js": "3318d7e0be2d7e55e50e3910454a9bea2c90fa228e7b9c1a11aaa5326983a9a8",
+    "web/index.html": "494d23e3ed1f4bd6727b086d01a1e19a1ec02cd72ace5f6e6147178ef8c8b933",
+    "scripts/test.sh": "97b9bb40f0484150fc6c0546c149b88de7801d7e966e8128c6427fdc6ee46d7e"
+  },
+  "geometry": "T969 original remaining native-score envelope; no arrival inference",
+  "checks": {
+    "related_python": 187,
+    "send_supersession": "send-supersession-after.log",
+    "js_suites": 9,
+    "normal_chrome": 27,
+    "root_visual": [
+      "skill10-single-intent.png",
+      "skill4-far-c-denied.png"
+    ]
+  },
+  "failures_preserved": [
+    "unknown low-level issued target provenance fixed by current-entry latch",
+    "normal local arrival did not repaint skill buttons, fixed once at terminal movement",
+    "written move supersession before timeout registration could strand pending, now existing own-connection recovery",
+    "isolated navigation cache absent, exact existing world.json copy; not regression",
+    "old sliced JS fixture omitted new helper; fixed fixture and fail-closed helper order",
+    "T972 expected mapping after failed drain invalidated context; fixture corrected"
+  ],
+  "limits": [
+    "No actual move-to-cast acceptance yet",
+    "Only static current monster owner4/9/10; reported C nine cells away stays refused",
+    "No new damage, random outcomes, Windows, or pet vital persistence acceptance"
+  ]
+}

@@ -19,6 +19,7 @@ from monster_stun_profiles import profile as family_profile, validated_profile
 from skill_cast import skill_alarm
 from skill_effects import skill_effects
 from monster_skill_observations import MonsterSkillObservations
+from owner_motion_envelope import motion_envelope
 
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
 PROFILE = family_profile()  # Compatibility for existing fixed-level callers.
@@ -183,20 +184,36 @@ class MonsterStunSession(FireballSession):
         if (type(owner) is not dict or owner.get('position_valid') is not True
                 or type(owner.get('generation')) is not int or owner['generation'] != 0):
             raise ValueError('主人位置尚未完整同步')
-        positions = []
-        for actor in (owner, entity):
-            cell = actor.get('cell')
-            # Static6A/6B entry has neither target nor deadline. A moving
-            # record missing its target is never treated as stationary.
-            target_cell = (cell if actor is entity and 'target' not in actor
-                           and 'deadline' not in actor else actor.get('target'))
-            if (type(cell) is not list or len(cell) != 2
-                    or any(type(v) is not int or not 0 <= v <= 255 for v in cell)
-                    or not strict_equal(cell, target_cell)):
-                raise ValueError('请等待主人与目标怪物停止移动')
-            positions.append(deepcopy(cell))
-        if max(abs(a-b) for a, b in zip(*positions)) > current['profile']['max_distance']:
+        cell=entity.get('cell')
+        target_cell=(cell if 'target'not in entity and 'deadline'not in entity else entity.get('target'))
+        if (type(cell)is not list or len(cell)!=2 or any(type(v)is not int or not 0<=v<=255 for v in cell)
+                or not strict_equal(cell,target_cell)):
+            raise ValueError('请等待目标怪物停止移动')
+        owner_cell=owner.get('cell');owner_target=owner.get('target')
+        if (type(owner_cell)is not list or len(owner_cell)!=2 or any(type(v)is not int or not 0<=v<=255 for v in owner_cell)):
+            raise ValueError('主人位置尚未完整同步')
+        proof=getattr(self,'owner_motion_state',lambda:None)()
+        motion=dict(mode='reported_stationary',motion_revision=owner.get('motion_revision'),
+                    command_generation=(proof or {}).get('generation'))
+        if not strict_equal(owner_cell,owner_target):
+            collision=(self.world or {}).get('map_collision') or {}
+            if (not proof or proof.get('confirmed')is not True or proof.get('epoch')!=self.epoch
+                    or proof.get('entry_generation')!=self.entry_generation
+                    or proof.get('motion_revision')!=owner.get('motion_revision')
+                    or not strict_equal(proof.get('target'),owner_target)
+                    or collision.get('status')!='active' or collision.get('epoch')!=self.epoch
+                    or collision.get('entry_generation')!=self.entry_generation
+                    or collision.get('map')!=self.world['map']):
+                raise ValueError('请等待当前主人移动命令与位置确认')
+            envelope=motion_envelope(owner,cell,self.flags,self.attrs,self.width,self.height)
+            if envelope is None:raise ValueError('当前报告剩余运动范围尚未全部进入8格内图区域')
+            motion.update(mode=envelope.mode,command=deepcopy(proof),collision_revision=collision.get('revision'),
+                          collision_hash=collision.get('map_sha256'),target=deepcopy(owner_target),
+                          native_score=envelope.native_score,bound=envelope.bound,checked_cells=envelope.checked_cells)
+        elif max(abs(a-b)for a,b in zip(owner_cell,cell))>current['profile']['max_distance']:
             raise ValueError('目标怪物超出技能距离')
+        positions=[deepcopy(owner_cell),deepcopy(cell)]
+        current['owner_motion']=motion
         target_state = deepcopy(entity)
         # Local receive timing is diagnostic metadata, not monster state.
         # It is a fractional monotonic value in production, whereas the
@@ -316,7 +333,8 @@ class MonsterStunSession(FireballSession):
             operation = dict(pure=pure, intent=obj, context=context, generation=self.entry_generation,
                 owner_context=self.owner_pet_context, character=self._evasion_character(), frozen=frozen,
                 entity_id=frozen['role']['entity_id'], sequence=self.skill_rx_seq, projected=False,
-                write_started=False, started_ms=now(), requests=self.skill_requests, result=None)
+                write_started=False, started_ms=now(), requests=self.skill_requests, result=None,
+                motion_collision=(self.collision_move_token() if frozen['owner_motion']['mode']=='reported_motion_envelope' else None))
             self._monster_stun_operation = operation
             self.skill_intent, self.skill_context, self.skill_started_ms = pure, context, operation['started_ms']
             self._monster_stun_requests[obj['request_id']] = dict(intent=obj, character=operation['character'])
@@ -326,6 +344,8 @@ class MonsterStunSession(FireballSession):
                 if not self._monster_stun_current(operation) or self._monster_stun_active() is not operation:
                     return False
                 try:
+                    if (operation['frozen']['owner_motion']['mode']=='reported_motion_envelope'
+                            and not self.collision_move_current(operation['motion_collision'])):return False
                     self._monster_stun_selection(obj, frozen)
                     replacement = make_intent()
                 except ValueError:

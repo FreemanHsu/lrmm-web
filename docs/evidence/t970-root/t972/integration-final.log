@@ -1,0 +1,20 @@
+test_aba_repeat_issued_and_seen_targets_never_reauthorize (test_owner_motion_commands_integration.OwnerMotionCommandTests.test_aba_repeat_issued_and_seen_targets_never_reauthorize) ... ok
+test_postwrite75_waits_for_send_return_and_rejects_failed_send (test_owner_motion_commands_integration.OwnerMotionCommandTests.test_postwrite75_waits_for_send_return_and_rejects_failed_send) ... ok
+test_prewrite75_cannot_acknowledge_later_write (test_owner_motion_commands_integration.OwnerMotionCommandTests.test_prewrite75_cannot_acknowledge_later_write) ... ok
+test_unknown_fallback_latches_for_entry_and_fresh_reset_clears_it (test_owner_motion_commands_integration.OwnerMotionCommandTests.test_unknown_fallback_latches_for_entry_and_fresh_reset_clears_it) ... ok
+test_far_current_moving_monster_and_exit_metadata_reject (test_owner_motion_commands_integration.OwnerMotionIntegrationTests.test_far_current_moving_monster_and_exit_metadata_reject) ... Executing <Task finished name='Task-2' coro=<OwnerMotionIntegrationTests.test_far_current_moving_monster_and_exit_metadata_reject() done, defined at /Users/jun/.codex/worktrees/t970/lrmm-web/tests/unit/test_owner_motion_commands_integration.py:152> result=None created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:109> took 0.200 seconds
+ok
+test_final_write_rechecks_context_command_revision_collision_and_target (test_owner_motion_commands_integration.OwnerMotionIntegrationTests.test_final_write_rechecks_context_command_revision_collision_and_target) ... ok
+test_queued_public_motion_intents_revoke_final_98 (test_owner_motion_commands_integration.OwnerMotionIntegrationTests.test_queued_public_motion_intents_revoke_final_98) ... ok
+test_real_movement_drain_controls_postwrite75_qualification (test_owner_motion_commands_integration.OwnerMotionIntegrationTests.test_real_movement_drain_controls_postwrite75_qualification) ... ok
+test_remaining_envelope_each_profile_writes_once_and_confirms (test_owner_motion_commands_integration.OwnerMotionIntegrationTests.test_remaining_envelope_each_profile_writes_once_and_confirms) ... Executing <Task finished name='Task-35' coro=<OwnerMotionIntegrationTests.test_remaining_envelope_each_profile_writes_once_and_confirms() done, defined at /Users/jun/.codex/worktrees/t970/lrmm-web/tests/unit/test_owner_motion_commands_integration.py:133> result=None created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:109> took 0.159 seconds
+ok
+test_written_98_receipt_survives_later_rejected_movement (test_owner_motion_commands_integration.OwnerMotionIntegrationTests.test_written_98_receipt_survives_later_rejected_movement) ... ok
+test_production_api_profile_unique_wire_and_two_proofs (test_monster_stun_session.MonsterStunSessionTests.test_production_api_profile_unique_wire_and_two_proofs) ... ok
+test_same_pending_dedup_and_cross_four_nine_id_lock (test_owner_weaken_session.OwnerWeakenSessionTests.test_same_pending_dedup_and_cross_four_nine_id_lock) ... ok
+test_shared_pending_request_ids_and_cooldown_all_three (test_owner_bind_session.OwnerBindSessionTests.test_shared_pending_request_ids_and_cooldown_all_three) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 1.023s
+
+OK

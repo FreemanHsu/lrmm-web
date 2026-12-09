@@ -1,0 +1,10 @@
+Owner motion envelope: 30 shared vectors plus strict input, score counterexample and immutable-result checks passed (offline)
+✔ tests/js/test_owner_motion_envelope.js (44.530291ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48.790083

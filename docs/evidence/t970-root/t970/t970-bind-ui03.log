@@ -1,0 +1,11 @@
+PASS normal I/F1 entry, exact HTML, preview cancellation and preserved close callback for 4/9/10
+PASS absent capability, incomplete/duplicate/unlearned10 disable normal controls and quickbar
+PASS skill10 preserves stationary position, distance, target life and fresh identity gates
+PASS closing skill panel preserves pending9 as well as its existing cancel handlers
+PASS all 27 independent 4/9/10 observations; painting never changes world or nominal timers
+PASS unknown, duplicate, intersecting and stale observation schemas stay unknown for all three skills
+PASS preview/flight block competing POSTs and movement; close preserves flight and exact10 receipt only
+PASS all sibling locks block10; owner4/9 have no blanket endpoint exemption
+PASS partial/0/14/unknown results remain locked through close and snapshot, refresh once without retry
+PASS target selection/replacement, new entry, phase/pagehide and late HTTP retain generation boundaries
+10 owner bind production UI groups passed (synthetic DOM/transport only).

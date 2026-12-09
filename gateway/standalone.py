@@ -82,6 +82,7 @@ from storage_item_session import StorageItemSession
 from storage_purchase_session import StoragePurchaseSession
 from storage_gold_session import StorageGoldSession
 from storage_pet_session import StoragePetSession
+from owner_motion_commands import OwnerMotionCommands
 
 # These sections precede the original client's map-loaded 0x69 acknowledgment.
 REQUIRED={0x66,0x68,0x4a,0x46,0x44,0xce}
@@ -103,6 +104,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
   self.init_starter_snapshot_adapter();self.starter_snapshot_error=None
   self.gold_context=None;self.init_shop_session();self.init_shop_purchase();self.init_pet_summon_session();self.init_pet_revive_session();self.init_pet_synthesis_session()
   self.motion_proof=True;self.motion_seen_targets=set();self.motion_refresh=None;self.motion_attack_tainted=False
+  self.owner_motion_commands=OwnerMotionCommands();self.owner_motion_context=None
   self.init_starter_reward_session(RUNTIME/'starter-reward-journal.json',directory=RUNTIME/'starter-reward-characters')
   self.epoch=max(self.epoch,self.starter_reward_epoch_high_water)
   if self.epoch>0:self.advance_starter_reward_epoch()
@@ -338,6 +340,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
   self._starter_reward_publish()
   self.publish_hero_revival()
  def state(self):
+  if self.world:self.world['owner_motion_eligibility']=self.owner_motion_state()
   if self.world:self.world['consumable_delay_state']=self.stat_item_delay_state()
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
    'epoch':self.epoch,'retry':self.retry,'chat':self.chat_snapshot(),'hero_revival':self.hero_revival_snapshot(),'world':self.world,'characters':self.characters,
@@ -572,6 +575,8 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
    p=self.world['player'];p.update(hp=p['stats'][10],max_hp=p['stats'][12]);self.latest={0:{'slot':0,'cell':p['cell'],'target':p['cell'],'budget':p['budget'],'deadline':self.world['clock']['server_tick'],'received_ms':t,'delay_ms':0,'position_valid':True}}
    self.hero_revival_entry()
    self.motion_proof=True;self.motion_seen_targets={tuple(p['cell'])};self.motion_refresh=None;self.motion_attack_tainted=False
+   self.owner_motion_context=(self.epoch,self.client,self.world,getattr(self.client,'zone',None),self.entry_generation)
+   self.owner_motion_commands.reset(self.epoch,self.entry_generation,p['cell']);self.publish_owner_motion()
    self.reset_owner_pet_entry();self.reset_pet_summon_entry();self.reset_quest_entry();self.reset_pet_revive_entry();self.reset_pet_synthesis_entry()
    self.return_scroll_entry()
    self.pet_target_entry()
@@ -884,6 +889,20 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
    # Copy even when an offline test supplied immutable base flags.
    self.flags=bytearray(self.flags);apply_npc_block(self.flags,self.width,self.height,cell)
   self.emit('npc_blocks',centers=copy.deepcopy(centers))
+ def owner_motion_current(self):
+  c=self.owner_motion_context
+  return c is not None and c[0]==self.epoch and c[1]is self.client and c[2]is self.world and c[3]is getattr(self.client,'zone',None) and c[4]==self.entry_generation
+ def owner_motion_state(self):
+  if not self.owner_motion_current():return None
+  result=self.owner_motion_commands.view(self.latest.get(0))
+  if result and (self.motion_proof is not True or self.motion_attack_tainted is not False):result.update(confirmed=False,motion_revision=None)
+  return result
+ def publish_owner_motion(self):
+  if self.world is not None:
+   self.world['owner_motion_eligibility']=self.owner_motion_state()
+   self.emit('owner_motion_eligibility',state=copy.deepcopy(self.world['owner_motion_eligibility']))
+ def reserve_owner_motion(self,kind):
+  ticket=self.owner_motion_commands.reserve(kind);self.publish_owner_motion();return ticket
  async def authoritative_update(self,u,received):
   epoch=self.epoch;slot=u['slot'];p=self.pending
   if slot not in self.latest:return
@@ -911,6 +930,8 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
    p['received'].append(slot)
    if set(p['received'])==set(p['slots']):self.pending=None
   self.latest[slot]=u;self.emit('wire_update',**u)
+  if slot==0 and self.owner_motion_current():
+   self.owner_motion_commands.observe(u['target'],u.get('motion_revision'));self.publish_owner_motion()
   async def deliver():
    await asyncio.sleep(u['delay_ms']/1000)
    current=self.latest.get(slot)
@@ -921,12 +942,16 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
     self.dropped_old_updates+=1;return
    self.emit('update',**u,delivered_ms=now())
   self.task(deliver())
- async def send_motion_action(self,payload,guard=lambda:True):
+ async def send_motion_action(self,payload,guard=lambda:True,motion_ticket=None):
+  if motion_ticket is None:motion_ticket=self.reserve_owner_motion('other')
   epoch,client,world,zone=self.epoch,self.client,self.world,self.client.zone
   entry_generation=self.entry_generation
   owned=lambda:self.epoch==epoch and self.client is client and self.world is world and getattr(client,'zone',None) is zone and self.entry_generation==entry_generation
-  try:await asyncio.wait_for(client.send_guarded(payload,lambda:owned() and self.ready and guard()),3)
+  def write_gate():
+   return owned() and self.ready and motion_ticket==self.owner_motion_commands.sequence and guard() and self.owner_motion_commands.gate(motion_ticket)
+  try:await asyncio.wait_for(client.send_guarded(payload,write_gate),3)
   except (OSError,ProtocolError,TimeoutError,asyncio.CancelledError) as error:
+   self.owner_motion_commands.fail(motion_ticket);self.publish_owner_motion()
    if owned():
     self.motion_proof=False;self.motion_refresh=None
     if 0 in self.latest:self.latest[0]['position_valid']=False
@@ -934,12 +959,13 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
     if client and client.zone:client.zone.writer.transport.abort()
    if isinstance(error,asyncio.CancelledError):raise
    raise ValueError('移动或攻击发送结果不明，正在重新同步') from error
-  if owned() and self.ready and not guard():
-   # The write may already have reached the server. A removed participant can
-   # invalidate the plan before send_move installs its confirmation timeout.
-   self.set_phase('reconnecting',reason='Movement participants changed during send')
+  if owned() and self.ready and (not guard() or motion_ticket!=self.owner_motion_commands.sequence):
+   # A changed participant or queued intent can invalidate a written move
+   # before send_move installs its confirmation timeout. Do not strand pending.
+   self.set_phase('reconnecting',reason='Movement context changed during send')
    zone.writer.transport.abort()
-  if not owned() or not self.ready or not guard():raise ValueError('会话或动作成员已变化，旧移动或攻击结果已丢弃')
+  if not owned() or not self.ready or not guard() or motion_ticket!=self.owner_motion_commands.sequence:raise ValueError('会话或动作成员已变化，旧移动或攻击结果已丢弃')
+  self.owner_motion_commands.sent(motion_ticket);self.publish_owner_motion()
  def owner_move_plan(self,targets=None,actors=None):
   if not self._owner_pet_current():raise ValueError('宠物状态尚未同步')
   records=self.owner_pets.snapshot()['records']
@@ -952,7 +978,9 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
  def owner_plan_current(self,plan):
   return self._owner_pet_current() and plan.matches(self.owner_pets.snapshot()['records'],self.latest)
  async def send_move(self,targets=None,source='standalone',epoch=None,actors=None):
+  ticket=self.reserve_owner_motion('move')
   async with self.request_lock:
+   if ticket!=self.owner_motion_commands.sequence:raise ValueError('移动意图已更新，请重新选择')
    if epoch is not None and epoch!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
    if not self.ready or not self.client:raise ValueError('独立会话尚未完成入图')
    self.check_skill_idle();self.check_shop_idle()
@@ -973,6 +1001,8 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
     if not isinstance(targets,list) or len(targets)!=len(slots) or any(not isinstance(p,list)or len(p)!=2 for p in targets):raise ValueError('实体数量与当前入图状态不符')
     payload=movement(targets)
    if any(x>=self.width or y>=self.height or self.flags[x*self.height+y]&1 for x,y in targets):raise ValueError('目标不可通行')
+   if not self.owner_motion_commands.prepare(ticket,targets[slots.index(0)]):raise ValueError('主人移动意图已变化')
+   self.publish_owner_motion()
    e=self.emit('request',targets=targets,source=source)
    if not self.motion_proof:
     target=tuple(targets[slots.index(0)])
@@ -981,7 +1011,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
    self.pending={'id':e['id'],'targets':[t for _,t in changed],'slots':[s for s,_ in changed],'received':[],'sent_ms':e['bridge_ms']} if changed else None
    sent_epoch,sent_client,sent_world=self.epoch,self.client,self.world
    collision_token=self.collision_move_token()
-   await self.send_motion_action(payload,lambda:self.collision_move_current(collision_token) and (plan is None or self.owner_plan_current(plan)))
+   await self.send_motion_action(payload,lambda:self.collision_move_current(collision_token) and (plan is None or self.owner_plan_current(plan)),motion_ticket=ticket)
    self.world['combat']['target']=None;self.emit('attack_stopped')
    async def expire():
     await asyncio.sleep(5)
@@ -1270,7 +1300,9 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
   if path=='/api/core/pickup':return await self.pickup_core(obj)
   if path=='/api/pickup':return await self.pickup_item(obj)
   if path in ('/api/attack','/api/stop'):
+   ticket=self.reserve_owner_motion('attack' if path=='/api/attack' else 'stop')
    async with self.request_lock:
+    if ticket!=self.owner_motion_commands.sequence:raise ValueError('动作意图已更新，请重新选择')
     self.check_skill_idle();self.check_shop_idle()
     if obj.get('epoch')!=self.epoch:raise ValueError('地图或会话已变化，请重新同步后操作')
     if not self.ready or not self.world or not self.client:raise ValueError('请等待重新入图')
@@ -1294,7 +1326,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
      if actor==3:
       self.motion_proof=False;self.motion_refresh=None;self.motion_attack_tainted=True
       self.motion_seen_targets.add(tuple(self.latest[0]['target']));self.latest[0].update(position_valid=False,position_requires_resync=True)
-     await self.send_motion_action(attack_request(e['id'],actor),actor_current)
+     await self.send_motion_action(attack_request(e['id'],actor),actor_current,motion_ticket=ticket)
      if actor<3:self.pet_target_attack(actor)
      self.world['combat']['target']=key;self.emit('attack_requested',target=key,actor=actor)
      return {'sent':True}
@@ -1304,7 +1336,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
      # A normal move request clears all reserved attacks, even at the current targets.
      plan=self.owner_move_plan() if self.owner_pets is not None else None
      collision_token=self.collision_move_token()
-     await self.send_motion_action(plan.payload if plan else movement([u['target']for _,u in sorted(self.latest.items())]),lambda:self.collision_move_current(collision_token) and (plan is None or self.owner_plan_current(plan)))
+     await self.send_motion_action(plan.payload if plan else movement([u['target']for _,u in sorted(self.latest.items())]),lambda:self.collision_move_current(collision_token) and (plan is None or self.owner_plan_current(plan)),motion_ticket=ticket)
      self.world['combat']['target']=None;self.emit('attack_stopped');return {'sent':True}
   if path=='/api/teleporter':
    if not self.ready or not self.world or self.world['map']!='057':raise ValueError('请先进入 057 马吉利塔')
