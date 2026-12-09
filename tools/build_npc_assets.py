@@ -29,6 +29,12 @@ NP005_FILES = {
     'data/sprite/np005.an': '4c4aec91fa64b0372fe4c72f15d12eafcc3b62bf47206d672e1b48ebb584cc37',
 }
 VERIFIED = {
+    # T1065: original NPC29 art only; type2 text grants no shop service.
+    29: {'sprite': 10, 'menu_type': 2, 'files': {
+        'data/script/N0029.sct': 'ffb53debce90dd7b0d854c13939fb9210d59e19236f20ae2757517a827b25c33',
+        'data/sprite/np010.ina': 'e60da265329cb39ac663bedf084841c6d21b630ff17c124b4ec1710312d3f962',
+        'data/sprite/np010.an': 'b5fe9573734862740870dbb4208dc843281e05538fd071c592377bef713ace2e',
+    }},
     # T1055: original NPC300 art only; this registration grants no service.
     300: {'sprite': 73, 'menu_type': 51, 'files': {
         'data/script/N0300.sct': '6c550d5142c1423a446a998a76aef94d872dd064853cbc5dd1ffde18491ac3cb',
@@ -214,6 +220,7 @@ MARKED_VERIFIED = {
 # (type, body count, row widths, blank-row indexes, menu rows).
 # Type 1 has body text only; types 2/3/5/12 include a final menu row.
 ART_TEXT_LAYOUTS = {
+    29: (2, 6, [7]*7, [], 1),
     963: (1, 6, [7]*6, [], 0),
     89: (3, 5, [7]*6, [], 1),
     84: (3, 4, [7]*6, [2], 1),
