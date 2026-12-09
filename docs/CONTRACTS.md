@@ -1,5 +1,20 @@
 # T899/T901/T902 · 自有宠20lv2首次手动施放
 
+## T906/T907 · 宠20lv2原表现包/模块冻结契约
+
+共同原证T904 source.json SHA256 `9756fcf5133471ae1931da9bd3bb22da44902daf1bafb2a08081c6eee065f48f`；root重放原源相等。profile `pet20lv2-ef090-ef091-v1`，schema_version1/tick_ms25/evidence_sha256/source_sha256（精确20项）/effects/actors/sounds；window.PET_TARGET_ASSETS。builder输出manifest.json、pet-target-assets.js、0097.wav/0148.wav/0190.wav，manifest给输入/输出hash，不把自己hash递归放入自身。
+
+`effects`为精确资源键ef090/ef091/ef308的object。每值：resource、script（spl061/spl185/etcspl007）、format（marked_rgb565/ordinary_rgb555）、active1/trigger1/attach2/pass1/action0/direction0/offset[0,0]/posture1/motion0/ticks_per_step2/completion_step（41/37/29）/creation_sound（97/0/0）、steps（{frame,flags,visible}严格等原INA action0）、frames（{x,y,width,height,pixels}原anchor/尺寸），无其它未确认运行字段。marked pixels=[x,y,keep,rgb555]，普通pixels=[x,y,rgb555]，按y/x递增；普通零尺寸帧保留且pixels空。RGB555颜色值范围按原数据确认，不因字段名先裁高位；绘制按原低15位通道。source.json中的完整metadata/像素hash由manifest承载而非运行包。
+
+`actors`精确键269/208，各值{resource,sprite,layer,action:3,ticks_per_step:2,step_count,sound_events,direction_frames}。sprite mh137/mh067、layer0/1、step_count8/12；sound_events数组{step,id}为269[{step:5,id:190}]和208[{step:2,id:148},{step:6,id:148},{step:10,id:148}]，在离开该步时触发。direction_frames为8个数组（方向0..7），每数组是完整action3原解析的[frame,mirror]对；mirror为bool，builder从resolve原输出规范化。不是另画宠物图，root与原GAMEPLAY_ASSETS clip交叉核。
+
+`sounds`精确键97/148/190，每值{id,file,sha256,sample_rate,channels,sample_width,sample_frames}，均原22050Hz/width2，帧数52754/9637/8829、声道2/1/2。播放开关/音量沿既有设置，不自动开声音。
+
+模块context={world,epoch,generation}，其中generation为浏览器stream。binding={caster:{slot,generation,resource,level},casterActor,target:{key,resource,entry_generation},targetActor,logicTick,mapWidth,mapHeight,casterAction,targetAction,casterDead,targetDead}。actor.pos是当前屏幕世界脚点{x,y}，actor引用必须同一个；root仅从实际当前liveWorld/sim/gameplay构造，不接远端传入对象。target.key='4:'+id；level固定16。当前绑定名单多宠可存在但一事件唯一exact match。
+
+接口：reset(context)，observe(operation,context,binding)（仅live事件调用，返回是否新建），retainActors(bindings)，step25ms(bindings)，drawTargetAfterBody(ctx,binding,camera)，casterPose(binding)（{action:3,direction,step,pet_skill20:true}或null），setSoundEnabled(bool)，setVolume(number)，destroy()。模块暴露static validPack与可只读limitations；source/target静止只用于取消冲突姿态而不改网络。consume同context已见request去重，明确有限上限/清context释放，不为低风险visual引入无限历史。目标posture/action2未知保持limitation，由root后续补，不能临时借主人或419姿态。
+
+
 T894原证与T899当前29列配置核同；T900纯模型82890b70。只当前活动宠269/208、16级→20lv2/10MP/距8/每宠5000ms，无主人SP消耗/主人共享CD，无未知值伤害。root公共接线，T901独立session/T902独立UI，各自新文件独占，无子agent实服权。
 
 POST /api/skill/pet-target严格{epoch,request_id,caster:{slot,generation,resource,level},target:{kind:4,id,generation,resource},expected:{skill:20,level:2,mp_cost:10}}，无HPMP本地扣/任意字节/身份尾。PetTargetSession独立方法init_pet_target()(仅构造器一次)、cast_pet_target(obj)、pet_target_capability_view()、pet_target_operation_view()、check_pet_target_idle()、pet_target_phase(phase)、pet_target_entry()、pet_target_ready()、observe_pet_target_owner(body,before,after)、observe_pet_target_alarm(body)、check_pet_target_continuity()。root client提供send_pet_target_guarded(slot,monster_id,guard)，沿现GameClient._send_self_skill_guarded+固定20/怪物零尾（同现8/4忽略尾策略）。不新公共低层发送。
