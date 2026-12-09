@@ -38,7 +38,7 @@ check('CommonJS/browser global and exact five accessible local controls',()=>{
  assert.equal(f.container.children[0],f.ui.panel);assert.equal(f.ui.buttons[0].getAttribute('aria-pressed'),'true');
  assert.equal(f.ui.buttons[3].disabled,true);
  for(const button of f.ui.buttons)assert.equal(button.type,'button');
- assert.match(f.ui.help.textContent,/暂不支持自定义组/);
+ assert.match(f.ui.help.textContent,/组 1–8 均可改写/);
  assert.deepEqual(f.ui.snapshot(),{mode:'all',epoch:5,entry_generation:7,revision:1,actors:[{slot:0,generation:10},{slot:1,generation:11},{slot:3,generation:13}]});
 });
 check('all follows sparse current roster; normalized order does not notify',()=>{
@@ -120,11 +120,11 @@ check('focus guards include form controls, editing ancestors, active element and
  assert.equal(f.key('Digit1',{target:{isContentEditable:true}}).prevented,0);
  const nonEditing=new Element('div',document);nonEditing.setAttribute('contenteditable','false');assert.equal(f.key('Digit1',{target:nonEditing}).prevented,1);
 });
-check('handled/repeat/IME/modifiers ignored; no key-only, numpad or 5..8 alias',()=>{
+check('handled/repeat/IME/modifiers ignored; no key-only, numpad or 9/0 alias',()=>{
  for(const extra of [{defaultPrevented:true},{repeat:true},{isComposing:true},{keyCode:229},{ctrlKey:true},{altKey:true},{metaKey:true},{shiftKey:true}]){
   const f=fixture(),before=f.ui.snapshot();assert.equal(f.key('Digit2',extra).prevented,0);assert.deepEqual(f.ui.snapshot(),before);assert.equal(f.changes.length,1);
  }
- for(const code of ['Numpad1','Numpad2','Digit5','Digit8','',undefined]){
+ for(const code of ['Numpad1','Numpad2','Digit9','Digit0','',undefined]){
   const f=fixture(),before=f.ui.snapshot();assert.equal(f.key(code,{key:'1'}).prevented,0);assert.deepEqual(f.ui.snapshot(),before);
  }
 });
@@ -143,7 +143,7 @@ check('keyboard/buttons are zero business operations and never alter unrelated s
  const f=fixture(state(),window.MemberSelectionUI);f.document.activeElement=f.container;
  for(const code of ['Digit1','Digit2','Digit3','Digit4','Backquote'])f.key(code);
  for(const button of f.ui.buttons)button.onclick();assert.equal(calls,0);assert.deepEqual(unrelated,before);assert.equal(f.document.activeElement,f.container);
- assert.doesNotMatch(source,/\b(fetch|XMLHttpRequest|WebSocket|localStorage|sessionStorage)\b|\/api\//);
+ assert.doesNotMatch(source,/\b(fetch|XMLHttpRequest|WebSocket|sessionStorage)\b|\/api\//);
 });
 check('destroy releases listener and disables controls',()=>{
  const f=fixture(),before=f.ui.snapshot();f.ui.destroy();assert.equal(f.listeners.size,0);assert.ok(f.ui.buttons.every(button=>button.disabled&&button.onclick===null));
