@@ -1,0 +1,109 @@
+{
+  "milestone": "T907 original pet20 presentation finite acceptance",
+  "rows": [
+    {
+      "task": "t904",
+      "worktree": "/Users/jun/.codex/worktrees/t904/lrmm-web",
+      "branch": "codex/t904-pet20-presentation",
+      "base": "4c2f9349052900af22e43e9f7f7b8e0044f77585",
+      "head": "78deb8b2adc0f3a187eb09007de3f2a1ef676a13",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "78deb8b2adc0f3a187eb09007de3f2a1ef676a13",
+          "integrated": "836768c182ea0742653d90f3466c3b04f0dd96cb",
+          "exact_patch_sha256": "71dc418a69ee40de0024dc589d5446ebe1d9b7218a39b0515a1d0fa4d5a5e310"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t905",
+      "worktree": "/Users/jun/.codex/worktrees/t905/lrmm-web",
+      "branch": "codex/t905-pet20-quickbar",
+      "base": "076f0f245d35bd571b1cf84c6bc68e1ab3ebb387",
+      "head": "0aaf201226494d0fa6cca500db2bc1bacc310462",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "0aaf201226494d0fa6cca500db2bc1bacc310462",
+          "integrated": "74ac69386bb98f11eb4b8aaf5bc8aad819b9df39",
+          "exact_patch_sha256": "5b0358b4d3dda9927327507cd3dee19897bb6b5dc515048e689af369d6a792a8"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t906",
+      "worktree": "/Users/jun/.codex/worktrees/t906/lrmm-web",
+      "branch": "codex/t906-pet20-assets",
+      "base": "a2521f9d0bdc7cf96cd0753fec6193cf78082c34",
+      "head": "b9de8ff6bc845bbf86f34899614e96c6a98166a0",
+      "stopped": true,
+      "ignored_files": [
+        "var/t906/check_outputs.py",
+        "var/t906/gameplay-208-01/game-catalog.js",
+        "var/t906/gameplay-208-01/game-catalog.json",
+        "var/t906/gameplay-208-01/gameplay-assets-validation.json",
+        "var/t906/gameplay-208-01/gameplay-assets.js",
+        "var/t906/gameplay-208-01/gameplay/208.png",
+        "var/t906/gameplay-208-01/gameplay/items.png",
+        "var/t906/gameplay-208-02/game-catalog.js",
+        "var/t906/gameplay-208-02/game-catalog.json",
+        "var/t906/gameplay-208-02/gameplay-assets-validation.json",
+        "var/t906/gameplay-208-02/gameplay-assets.js",
+        "var/t906/gameplay-208-02/gameplay/208.png",
+        "var/t906/gameplay-208-02/gameplay/items.png",
+        "var/t906/pet-target-01/0097.wav",
+        "var/t906/pet-target-01/0148.wav",
+        "var/t906/pet-target-01/0190.wav",
+        "var/t906/pet-target-01/manifest.json",
+        "var/t906/pet-target-01/pet-target-assets.js",
+        "var/t906/verification.json"
+      ],
+      "patches": [
+        {
+          "original": "b9de8ff6bc845bbf86f34899614e96c6a98166a0",
+          "integrated": "d2cb0ebc006a8ad548e48fc04848bfd25421afe1",
+          "exact_patch_sha256": "b13190807d1c14c541a0e12da00fcb665a5c1b13aecde0ca9508c555cc4c8f81"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t907",
+      "worktree": "/Users/jun/.codex/worktrees/t907/lrmm-web",
+      "branch": "codex/t907-pet20-presentation",
+      "base": "a2521f9d0bdc7cf96cd0753fec6193cf78082c34",
+      "head": "f5f7ef2d943097dc2b9d19bdbc8a7a785972ebb2",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "f5f7ef2d943097dc2b9d19bdbc8a7a785972ebb2",
+          "integrated": "17f6a36f387b8e5654e8a6d9aa173e4e8581e087",
+          "exact_patch_sha256": "d979a045884aa2d024690a941c151dc00e20f691182d2eedbfd5a7caa79b8144"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "plan_sha256": "17b9f8b9d4ffde387e16fb6a6a71598d4ea4421a78756947e290fc683a6edb75",
+  "tool_sha256": "064306421f90a7f4c033a68cd6a84f01c0aa7f913ba19d1b3180f819e6eec61f",
+  "bundle": "var/milestone-archives/t907/accepted-task-branches.bundle",
+  "bundle_sha256": "facbd4bf27a78f78972eb72447c24d231998dc1f294fbdc2966e8c8fd630c318",
+  "bundle_verified": true,
+  "complete": true,
+  "attachments_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client"
+  ],
+  "retained_reasons": "Main/current integration and any task not named in reviewed plan."
+}
