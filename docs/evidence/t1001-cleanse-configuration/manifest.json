@@ -1,0 +1,10 @@
+{
+  "lease.json": {
+    "bytes": 707,
+    "sha256": "b47ec3a88260547c945803cf9c1fa03b016c03d04f8ab7444595511230f3613d"
+  },
+  "profiles.json": {
+    "bytes": 5745,
+    "sha256": "606fcf63ac5e28b86965d5da23bdf97732084f29a82089ad7623a264597c9bd3"
+  }
+}

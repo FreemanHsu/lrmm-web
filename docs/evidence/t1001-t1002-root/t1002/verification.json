@@ -1,0 +1,19 @@
+{
+  "task": "T1002",
+  "baseline": "aa506124",
+  "offline_only": true,
+  "tests": {
+    "intent": 25,
+    "finite_regression": 85
+  },
+  "initial_syntax_failure_retained": true,
+  "dependency": "T1001 profile read in place; not copied or committed",
+  "sha256": {
+    "gateway/owner_cleanse_intent.py": "c0af8d2ce8113220b84b8b5dda33e09be3146ae46d68299408c4f403775ede9f",
+    "tests/unit/test_owner_cleanse_intent.py": "1a9e12740eb2cd9fe525b77ffefaf71948b7c8eece834f9a3d639ade54a4b49d",
+    "docs/tasks/T1002-owner-cleanse-intent.md": "ed0df8e0034c4c87c6c86451fa47edbb2a2475224d0199371307d3e96947d3db",
+    "/Users/jun/.codex/worktrees/t1001/lrmm-web/gateway/owner_cleanse_profiles.py": "7036f3b9078d536847a5317541aaa2293a623546f9d2cb317676f92d73a4d8ba",
+    "docs/evidence/t999-owner-cleanse-contract/source.json": "13f1616d4e4b64949fae876302c1146f91030bd05530b20b62feccd7643bd94b",
+    "docs/evidence/t1000-cleanse-review/review.md": "dd69619c2507c9210bd144ec3402c394d9a6b919891540400121c8166723a847"
+  }
+}

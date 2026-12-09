@@ -1,0 +1,1 @@
+Independent reviewed source snapshots are preserved byte-for-byte in two verified tar.gz archives. Member size/SHA and archive SHA are in source-archives.json. Extract to an isolated directory retaining the archived directory names when re-running archived probes; original reference paths and source pins are preserved. No original failure or source evidence was discarded.

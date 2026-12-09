@@ -1,0 +1,38 @@
+{
+  "status": "accepted_finite_real5_and_independent_protected_loading",
+  "actual_epoch": 641,
+  "observer_epochs": [
+    644,
+    645
+  ],
+  "normal_offline": 646,
+  "unique5_success": true,
+  "nominal_damage": 16,
+  "owner_mp": [
+    915,
+    835
+  ],
+  "owner_hp": [
+    39543,
+    39543
+  ],
+  "target_hp_projection": [
+    17,
+    1
+  ],
+  "target_hp_independent_BD": false,
+  "full_hp_cap_sample": true,
+  "positive_heal_amount": false,
+  "actual_success_target_moving": false,
+  "previous_moving_target_result3": true,
+  "protected_assets_match": true,
+  "zero_refresh_POST": true,
+  "independent_zero_business": true,
+  "pet_vitals_persistence": false,
+  "limits": [
+    "Static6A target success; moving target actual04 only range rejection, not moving-target success.",
+    "Owner HP cap same-value BD; no positive healing sample or random probability/0/14 sample.",
+    "Target1HP is nominal99 projection, no separate targetHP packet; no attack or XP gain.",
+    "No SQL/full save/Windows or live audio phase acceptance; petHPMP rollback remains."
+  ]
+}

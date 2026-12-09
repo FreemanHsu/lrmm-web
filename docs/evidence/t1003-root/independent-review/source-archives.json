@@ -1,0 +1,114 @@
+{
+  "reviewed-source": {
+    "archive": "reviewed-source.tar.gz",
+    "sha256": "39be426cf20ba64ea7e30d167d50c82077ee345ac10905cdf360d6bcd229d0ff",
+    "members": {
+      "docs/evidence/t975-moving-monster-contract/report.md": {
+        "bytes": 10747,
+        "sha256": "9e681fb7d564eddb44d637298e741bfcd988f3109ceac360b39d54894270443f"
+      },
+      "docs/evidence/t975-moving-monster-contract/source.json": {
+        "bytes": 7224,
+        "sha256": "7eeff7020b445428653adc3ce49e5b2199dd1d9447176bec5df1fc6f26049f48"
+      },
+      "docs/evidence/t991-owner-snatcher-contract/report.md": {
+        "bytes": 13823,
+        "sha256": "f2c9a7f08f241c53ed1d6704c16bd4f8a60252be0fef24745c7690555d1776bb"
+      },
+      "docs/evidence/t991-owner-snatcher-contract/source.json": {
+        "bytes": 251211,
+        "sha256": "3b65e25694770ad55df70417187cae18ff42bc820ffa3db555c473095ef41ac1"
+      },
+      "gateway/entry.py": {
+        "bytes": 5992,
+        "sha256": "9e973597e7f2e2f71f28f4d9eda0bc5c81fb5d0aacc16419398f1939788403e6"
+      },
+      "gateway/fireball_session.py": {
+        "bytes": 18971,
+        "sha256": "318c482d31e4a9b57fc44c4350d31a1fd8c58b700b6f2ef733a59bdc896bf17b"
+      },
+      "gateway/monster_stun_session.py": {
+        "bytes": 27104,
+        "sha256": "0bebabdc3c7c23fd4869cb6c30997e312cf42cb5a3def3ff12a404bc6de5f5ac"
+      },
+      "gateway/owner_snatcher_intent.py": {
+        "bytes": 8641,
+        "sha256": "a64a1e7031f2bad8843f02d4346f47fc8ad68e8ae53ef460c480aa3bd644b0fd"
+      },
+      "gateway/owner_snatcher_session.py": {
+        "bytes": 20778,
+        "sha256": "7b6092b2cbe7cc6c1c55eb6f5b4dbb6964ff4037680ccd4e23519d3f93fdf3d9"
+      },
+      "gateway/pet_summon_session.py": {
+        "bytes": 11561,
+        "sha256": "e2355723b008fc10c61f27b461f98bd561fbf89f01b2e49081ed7dfd3580dfe4"
+      },
+      "gateway/standalone.py": {
+        "bytes": 101945,
+        "sha256": "d3165154e6b67a8d454d5db0c34d67fdaab04a20933602796b72605550df69fc"
+      },
+      "tests/browser/test_fireball_live.py": {
+        "bytes": 46310,
+        "sha256": "121895235a0a0766b67d21e99ef32827683abe1d7e375ba35b36c58c26e680fc"
+      },
+      "tests/unit/test_owner_snatcher_session.py": {
+        "bytes": 10174,
+        "sha256": "9bd3f614749f31a10fab236c6d45fb88e6ca8c20a47f3cf73ac37f418ba8c55c"
+      },
+      "web/owner-snatcher-ui.js": {
+        "bytes": 16746,
+        "sha256": "36ab5fa6b51891258573ec54226a03d41a839297872b121011da2ac7329b693a"
+      }
+    }
+  },
+  "implementation-source": {
+    "archive": "implementation-source.tar.gz",
+    "sha256": "ac0826437b6ae4c9ecc0dca826559c2994b0d07165997e0c80e4245287dade16",
+    "members": {
+      ".gitignore": {
+        "bytes": 1789,
+        "sha256": "390ef7a62bc2d34575b008158006aab8b14472c04c9e2ba68fda3ff3de44531a"
+      },
+      "gateway/client.py": {
+        "bytes": 30692,
+        "sha256": "675711e160077a2ae1bf2743a57188e4d2cefc8c08c0a997987fa805767b782d"
+      },
+      "gateway/owner_snatcher_session.py": {
+        "bytes": 21257,
+        "sha256": "3df6ab5317d77ea9146aa54a6097ddb5347bd084925d55c68d5b7a44c89ee9f1"
+      },
+      "gateway/standalone.py": {
+        "bytes": 102314,
+        "sha256": "c8077c9dd0169ff31f792b988c89ba656a93548535fef0c46709a1578bca427f"
+      },
+      "tests/browser/test_fireball_live.py": {
+        "bytes": 46855,
+        "sha256": "f3dc9fe4b59d1d9c750f4e7e9e4f3bb740ddde6f46587b7130395eef93308b27"
+      },
+      "tests/browser/test_owner_snatcher_offline.py": {
+        "bytes": 8356,
+        "sha256": "f3b0a7f24902a76a1ac066b86c8a0a5752b82f3c20e8b5cdc590b53e5704a0f6"
+      },
+      "tests/js/test_owner_snatcher_ui.js": {
+        "bytes": 23483,
+        "sha256": "2b0542e874c6b42c8ff939271109a9c970906887306739a02bc80ff8e4615c1f"
+      },
+      "tests/unit/test_owner_snatcher_session.py": {
+        "bytes": 12922,
+        "sha256": "b1e302cc3ba90262745003dbadf1ecc1f0e2c0af16f85d439d0d0e4b7b5d5d6f"
+      },
+      "tests/unit/test_snatcher_live_mode.py": {
+        "bytes": 17931,
+        "sha256": "055936ba3993930fdc3cc8ec0582acdda4436f7346315f863a8741ad37312f9e"
+      },
+      "web/owner-snatcher-ui.js": {
+        "bytes": 17009,
+        "sha256": "ef8dc7384b7deca6848b86235a7f021fafb2c65839bf8014db8a7c77eee5ba86"
+      },
+      "web/world-player.js": {
+        "bytes": 102230,
+        "sha256": "50dd5d8f73eb55432f9ec644025e6ea063e264abe7198cf93445308a7d90f91d"
+      }
+    }
+  }
+}

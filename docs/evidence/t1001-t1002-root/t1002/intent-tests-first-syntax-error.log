@@ -1,0 +1,22 @@
+test_owner_cleanse_intent (unittest.loader._FailedTest.test_owner_cleanse_intent) ... ERROR
+
+======================================================================
+ERROR: test_owner_cleanse_intent (unittest.loader._FailedTest.test_owner_cleanse_intent)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_owner_cleanse_intent
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/loader.py", line 426, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/unittest/loader.py", line 367, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/Users/jun/.codex/worktrees/t1002/lrmm-web/tests/unit/test_owner_cleanse_intent.py", line 291
+    [dict(skill=23, effect=8, extra=0)], [(23, 8)]))]
+                                                   ^
+SyntaxError: closing parenthesis ')' does not match opening parenthesis '[' on line 288
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

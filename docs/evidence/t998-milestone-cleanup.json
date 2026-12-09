@@ -1,0 +1,14 @@
+{
+  "task": "t998",
+  "head": "ca5082782319af3cde05d77119fc9c11ee74db62",
+  "branch": "codex/t998-snatcher-live-mode",
+  "integrated": "9f48d4ee",
+  "stable_patch_equal": true,
+  "bundle_verified": true,
+  "bundle_sha256": "18ea5aad187e9c58fb32c2b3a76ea652ce31432d7f80673e858e6e051b4d3c03",
+  "archived_file_count": 5,
+  "archive_manifest_sha256": "b327ca6cdb08ec74db820c7466daadddf040fb989e4ca87001abcf3cbc2c8965",
+  "archive_path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t998",
+  "status": "verified_archived_worktree_and_exact_branch_removed",
+  "milestone": "T995 actual05 real5 and independent observer protected loading accepted; residual limitations retained"
+}

@@ -1,0 +1,14 @@
+{
+  "task": "t994",
+  "head": "294d00ba587d723a05387b46ae134b5256ddfd99",
+  "branch": "codex/t994-owner-snatcher-intent",
+  "integrated": "7a50442e",
+  "stable_patch_equal": true,
+  "bundle_verified": true,
+  "bundle_sha256": "7e90c977741542d9fbf41c6070e41a1851ff999ebfdc8f81c2b1ffaf931e7058",
+  "archived_file_count": 4,
+  "archive_manifest_sha256": "31abfef299a5c49ed289794a1341b84be7bd9bf3da73b1ef0b8cbe2d3bf881be",
+  "archive_path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t994",
+  "status": "verified_archived_worktree_and_exact_branch_removed",
+  "milestone": "T995 actual05 real5 and independent observer protected loading accepted; residual limitations retained"
+}
