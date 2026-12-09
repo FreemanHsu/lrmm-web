@@ -1,4 +1,4 @@
-/* Fixed own-pet遮蔽术 -> owner. Receipts never project current effects or retry a cast. */
+/* Fixed own-pet遮蔽术 -> owner or the caster itself. Receipts never project current effects or retry a cast. */
 (function(root){
 'use strict';
 const copy=x=>x==null?null:JSON.parse(JSON.stringify(x));
@@ -10,33 +10,39 @@ const cell=x=>Array.isArray(x)&&x.length===2&&x.every(n=>uint(n,255));
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 // Name verified in the original skill catalog, entry18. No inferred benefit/duration.
 const caster=x=>exact(x,['slot','generation','resource','level'])&&uint(x.slot,2)&&uint(x.generation)&&x.generation>0&&x.resource===278&&x.level===35;
-const target=x=>exact(x,['kind','id','entry_generation'])&&x.kind===3&&uint(x.id,1023)&&uint(x.entry_generation)&&x.entry_generation>0;
+const target=(x,c,self=false)=>exact(x,self?['kind','id','entry_generation','generation']:['kind','id','entry_generation'])&&uint(x.kind,3)&&x.kind===(self?c?.slot:3)&&uint(x.id,1023)&&uint(x.entry_generation)&&x.entry_generation>0&&(!self||uint(x.generation)&&x.generation>0&&x.generation===c?.generation);
 const sameCaster=(a,b)=>!!a&&!!b&&['slot','generation','resource','level'].every(k=>a[k]===b[k]);
-const sameTarget=(a,b)=>!!a&&!!b&&['kind','id','entry_generation'].every(k=>a[k]===b[k]);
-const expectedProfile=c=>({profile_id:'own-pet18-level3-self-v1',skill:18,level:3,resource:278,pet_level:35,pet_generation:c.generation,mp_cost:16,max_distance:8,cooldown_ms:5000,effect:5,target:'owner'});
-const profile=(p,c)=>caster(c)&&exact(p,Object.keys(expectedProfile(c)))&&Object.entries(expectedProfile(c)).every(([k,v])=>p[k]===v);
+const sameTarget=(a,b)=>!!a&&!!b&&['kind','id','entry_generation','generation'].every(k=>a[k]===b[k]);
+const expectedProfile=(c,self=false)=>({profile_id:self?'own-pet18-level3-self-pet-v1':'own-pet18-level3-self-v1',skill:18,level:3,resource:278,pet_level:35,pet_generation:c.generation,mp_cost:16,max_distance:8,cooldown_ms:5000,effect:5,target:self?'self_pet':'owner'});
+const profile=(p,c,self=false)=>caster(c)&&exact(p,Object.keys(expectedProfile(c,self)))&&Object.entries(expectedProfile(c,self)).every(([k,v])=>p[k]===v);
 function capabilities(value){
- if(!exact(value,['casters'])||!Array.isArray(value.casters)||value.casters.length>3)return null;
- const slots=new Set();
- for(const row of value.casters){if(!exact(row,['caster','profile','cooldown_until'])||!profile(row.profile,row.caster)||!time(row.cooldown_until)||slots.has(row.caster.slot))return null;slots.add(row.caster.slot)}
+ if(!object(value)||!exact(value,Object.hasOwn(value,'self_casters')?['casters','self_casters']:['casters']))return null;
+ for(const key of Object.keys(value)){
+  if(!Array.isArray(value[key])||value[key].length>3)return null;
+  const slots=new Set();
+  for(const row of value[key]){if(!exact(row,['caster','profile','cooldown_until'])||!profile(row.profile,row.caster,key==='self_casters')||!time(row.cooldown_until)||slots.has(row.caster.slot))return null;slots.add(row.caster.slot)}
+ }
  return copy(value);
 }
 const labels={pending:'遮蔽术已提交，等待服务器结果；已发送请求不能撤销。',confirmed:'服务器已确认遮蔽术施放，已观察到此宠 MP 消耗与本人效果开始。',failed:'服务器报告此次遮蔽术施放失败。',resisted:'服务器报告此次遮蔽术被抵挡，已观察到此宠 MP 消耗。',rejected:'服务器拒绝此次遮蔽术施放。',unconfirmed:'此次遮蔽术结果未完整确认，请同步核对；不会自动重发。'};
+const selfLabels={...labels,result_observed:'服务器已返回此次遮蔽术成功结果，已观察到施法宠消耗 16 MP；宠物当前效果状态未知。'};
 const unresolved=op=>!!op&&['pending','unconfirmed'].includes(op.status);
 function receipt(op){
  const keys=['kind','request_id','skill','level','caster','target','expected','status','mp_observed','result_observed','effect_observed','raw_result','epoch','started_ms','write_started_ms','cooldown_until'];
  if(object(op)&&Object.hasOwn(op,'prior_session'))keys.push('prior_session');
- if(!exact(op,keys)||op.kind!=='pet_positive'||!caster(op.caster)||op.skill!==18||op.level!==3||!target(op.target)||typeof op.request_id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)||!uint(op.epoch)||!time(op.started_ms)||!time(op.cooldown_until)||typeof op.status!=='string'||!Object.hasOwn(labels,op.status))return false;
+ const self=op?.kind==='pet_positive_self';
+ if(!exact(op,keys)||!['pet_positive','pet_positive_self'].includes(op.kind)||!caster(op.caster)||op.skill!==18||op.level!==3||!target(op.target,op.caster,self)||typeof op.request_id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)||!uint(op.epoch)||!time(op.started_ms)||!time(op.cooldown_until)||typeof op.status!=='string'||!Object.hasOwn(self?selfLabels:labels,op.status)||self&&(op.status==='confirmed'||op.effect_observed!==false))return false;
  if(!exact(op.expected,['mp','cost','effect'])||!uint(op.expected.mp,65535)||op.expected.mp<16||op.expected.cost!==16||op.expected.effect!==5||!['mp_observed','result_observed','effect_observed'].every(k=>typeof op[k]==='boolean')||Object.hasOwn(op,'prior_session')&&typeof op.prior_session!=='boolean')return false;
  if(op.write_started_ms===null){
   if(op.cooldown_until!==0||op.mp_observed||op.result_observed||op.effect_observed||!['pending','unconfirmed'].includes(op.status))return false;
  }else if(!time(op.write_started_ms)||op.write_started_ms<op.started_ms||op.cooldown_until!==op.write_started_ms+5000)return false;
  if(op.result_observed?!uint(op.raw_result,255):op.raw_result!==null)return false;
+ if(op.status==='result_observed')return self&&op.mp_observed&&op.result_observed&&!op.effect_observed&&op.raw_result===1;
  if(op.status==='confirmed')return op.mp_observed&&op.result_observed&&op.effect_observed&&op.raw_result===1;
  if(op.status==='resisted')return op.mp_observed&&op.result_observed&&!op.effect_observed&&op.raw_result===14;
  if(op.status==='failed')return !op.mp_observed&&!op.effect_observed&&op.result_observed&&op.raw_result===0;
  if(op.status==='rejected')return !op.mp_observed&&!op.effect_observed&&op.result_observed&&[2,4,6,9].includes(op.raw_result);
- if(op.status==='pending')return !op.result_observed||op.raw_result===1&&!(op.mp_observed&&op.effect_observed)||op.raw_result===14&&!op.mp_observed&&!op.effect_observed;
+ if(op.status==='pending')return !op.result_observed||op.raw_result===1&&!(op.mp_observed&&(self||op.effect_observed))||op.raw_result===14&&!op.mp_observed&&!op.effect_observed;
  return true;
 }
 function effects(x,epoch,id){return exact(x,['epoch','kind','entity','complete','effects','known_absent'])&&x.epoch===epoch&&x.kind===3&&x.entity===id&&typeof x.complete==='boolean'&&Array.isArray(x.effects)&&x.effects.length<=256&&x.effects.every(r=>exact(r,['skill','effect'])&&uint(r.skill,255)&&uint(r.effect,255))&&Array.isArray(x.known_absent)&&x.known_absent.every(n=>uint(n,255))&&new Set([...x.effects.map(r=>r.effect),...x.known_absent]).size===x.effects.length+x.known_absent.length}
@@ -49,7 +55,11 @@ function stats(p){const s=p?.stats;return Array.isArray(s)&&s.length===14&&s.eve
 class PetPositiveUI {
  constructor(view,doc=globalThis.document){
   this.v=view;this.doc=doc;this.$=id=>(view.$||(key=>this.doc.getElementById(key)))('pet-positive-'+id);
-  this.serial=0;this.eventId=0;this.flight=null;this.operation=null;this.previous=null;this.retired=new Set();this.refreshed=new Set();this.selectedSlot=null;this.clear();
+  this.serial=0;this.eventId=0;this.flight=null;this.operation=null;this.previous=null;this.retired=new Set();this.refreshed=new Set();this.selectedSlot=null;this.targetMode='owner';
+  // Older embedded fixtures/pages have no target selector. They stay owner-only.
+  try{this.targetChoice=this.$('target')}catch{this.targetChoice=null}
+  this.clear();
+  if(this.targetChoice)this.targetChoice.onchange=()=>this.selectTarget(this.targetChoice.value);
   this.$('caster').onchange=()=>this.selectCaster(this.$('caster').value);
   this.$('select').onclick=()=>this.select();this.$('confirm').onclick=()=>this.confirm();this.$('cancel').onclick=()=>this.cancel();
  }
@@ -63,11 +73,12 @@ class PetPositiveUI {
  current(t){const c=this.context();return this.bound()&&['serial','epoch','stream','world','map','actor','entry'].every(k=>t[k]===c[k])}
  available(){
   if(this.world?.pets_snapshot_complete!==true||!object(this.world.pets))return [];
-  return (this.capabilities?.casters||[]).filter(row=>{const p=this.world.pets['0:'+row.caster.slot];return profile(row.profile,row.caster)&&p?.storage===0&&sameCaster(row.caster,p)&&p.variant===0&&p.stats_current===true&&stats(p)});
+  return (this.capabilities?.[this.targetMode==='self_pet'?'self_casters':'casters']||[]).filter(row=>{const p=this.world.pets['0:'+row.caster.slot];return profile(row.profile,row.caster,this.targetMode==='self_pet')&&p?.storage===0&&sameCaster(row.caster,p)&&p.variant===0&&p.stats_current===true&&stats(p)});
  }
  skillLabel(){return '遮蔽术3级'}
  selected(){return this.available().find(row=>row.caster.slot===this.selectedSlot)||null}
  owner(){const t={kind:3,id:this.world?.player?.entity_id,entry_generation:this.entry};return target(t)?t:null}
+ castTarget(c=this.selected()?.caster,self=this.targetMode==='self_pet'){const t=this.owner();if(!t)return null;if(self){if(!caster(c))return null;t.kind=c.slot;t.generation=c.generation}return t}
  ownerEffects(){const x=this.world?.skill_effects;return effects(x,this.epoch,this.world?.player?.entity_id)?x:null}
  position(slot,generation){
   const m=this.v.live.motion?.get(slot);
@@ -93,13 +104,19 @@ class PetPositiveUI {
   const p=w.pets['0:'+row.caster.slot];if(p.stats[11]<row.profile.mp_cost)return `此宠施放需要 ${row.profile.mp_cost} MP，当前 MP 不足。`;
   const remaining=this.remaining(row);if(remaining===null)return '等待宠技冷却时钟同步。';if(remaining>0)return `此宠本次施放等待剩余 ${(remaining/1000).toFixed(1)} 秒。`;
   if(!this.owner())return '等待本人状态同步。';
-  const e=this.ownerEffects();if(e?.complete!==true)return '本人效果状态未知，等待完整同步。';
-  if(e.effects.some(r=>r.effect===5))return '本人已有同类效果，当前暂不能施放遮蔽术。';
+  if(this.targetMode==='owner'){
+   const e=this.ownerEffects();if(e?.complete!==true)return '本人效果状态未知，等待完整同步。';
+   if(e.effects.some(r=>r.effect===5))return '本人已有同类效果，当前暂不能施放遮蔽术。';
+  }
   const pos=this.positions(row);if(!pos||this.v.live.pending?.size)return '等待本人及施法宠的权威静止位置。';
-  if(Math.max(...pos.pet.map((n,i)=>Math.abs(n-pos.owner[i])))>8)return '本人距离此宠超过 8 格，请移动后重新选择。';
+  if(this.targetMode==='owner'&&Math.max(...pos.pet.map((n,i)=>Math.abs(n-pos.owner[i])))>8)return '本人距离此宠超过 8 格，请移动后重新选择。';
   if(w.combat?.target)return '请先停止普通攻击，再选择宠技。';
   if(typeof this.v.petPositiveGate!=='function')return '等待共享操作状态同步。';
   const reason=this.v.petPositiveGate();return reason===''?'':typeof reason==='string'?reason:'请等待其他操作完成。';
+ }
+ selectTarget(value){
+  if(this.flight||!this.targetChoice||!['owner','self_pet'].includes(value)){this.paint();return false}
+  this.preview=null;this.targetMode=value;this.note='';this.paint();return true;
  }
  selectCaster(value){
   if(this.flight)return false;
@@ -109,18 +126,18 @@ class PetPositiveUI {
  select(){
   this.paint();if(this.gate())return false;
   const row=this.selected(),p=this.world.pets['0:'+row.caster.slot];
-  this.preview={...this.context(),caster:copy(row.caster),target:copy(this.owner()),profile:copy(row.profile),positions:this.positions(row),mp:p.stats[11],name:typeof p.name==='string'?p.name:'宠物 '+p.resource};
+  this.preview={...this.context(),caster:copy(row.caster),target:copy(this.castTarget(row.caster)),kind:this.targetMode==='self_pet'?'pet_positive_self':'pet_positive',profile:copy(row.profile),positions:this.positions(row),mp:p.stats[11],name:typeof p.name==='string'?p.name:'宠物 '+p.resource};
   this.note='';this.paint();return true;
  }
  previewValid(){
   const p=this.preview,row=this.selected();
-  return !!p&&this.current(p)&&!!row&&sameCaster(p.caster,row.caster)&&sameTarget(p.target,this.owner())&&equal(p.profile,row.profile)&&equal(p.positions,this.positions(row))&&p.mp===this.world.pets['0:'+row.caster.slot]?.stats?.[11]&&!this.gate();
+  return !!p&&this.current(p)&&!!row&&sameCaster(p.caster,row.caster)&&sameTarget(p.target,this.castTarget(row.caster))&&equal(p.profile,row.profile)&&equal(p.positions,this.positions(row))&&p.mp===this.world.pets['0:'+row.caster.slot]?.stats?.[11]&&!this.gate();
  }
  cancel(){this.preview=null;this.note=this.flight?'已收起预览；已发送请求不能撤销。':'已取消预览，未发送宠技请求。';this.paint()}
- matches(a,b){return a.epoch===b.epoch&&a.request_id===b.request_id&&sameCaster(a.caster,b.caster)&&sameTarget(a.target,b.target)}
+ matches(a,b){return a.kind===b.kind&&a.epoch===b.epoch&&a.request_id===b.request_id&&sameCaster(a.caster,b.caster)&&sameTarget(a.target,b.target)}
  applyOperation(op){
   if(!receipt(op)||op.epoch!==this.epoch||op.prior_session===true||this.retired.has(op.epoch+':'+op.request_id)||this.flight&&!this.matches(this.flight,op))return false;
-  if(!sameTarget(op.target,this.owner()))return false;
+  if(!sameTarget(op.target,this.castTarget(op.caster,op.kind==='pet_positive_self')))return false;
   if(!this.flight&&!sameCaster(op.caster,this.world?.pets?.['0:'+op.caster.slot]))return false;
   const old=this.operation;
   if(old){
@@ -130,7 +147,7 @@ class PetPositiveUI {
   this.operation=copy(op);this.previous=null;this.preview=null;this.note='';
   // Server write-time MP may follow natural recovery; never infer an ACK from
   // later world stats or require them to equal the preview's former MP.
-  this.flight=unresolved(op)?{...this.context(),epoch:op.epoch,request_id:op.request_id,caster:copy(op.caster),target:copy(op.target)}:null;
+  this.flight=unresolved(op)?{...this.context(),epoch:op.epoch,request_id:op.request_id,kind:op.kind,caster:copy(op.caster),target:copy(op.target)}:null;
   return true;
  }
  sync(state,stream=this.v.live.generation){
@@ -189,8 +206,9 @@ class PetPositiveUI {
   }
   if(this.current(token))this.paint();if(refresh)await this.refreshOnce(token);return true;
  }
- describe(op){return labels[op.status]}
+ describe(op){return (op.kind==='pet_positive_self'?selfLabels:labels)[op.status]}
  observation(){
+  if(this.targetMode==='self_pet')return '施法宠当前效果状态未知。';
   const e=this.bound()?this.ownerEffects():null;
   if(!e)return '本人当前效果状态未知。';
   if(e.effects.some(r=>r.skill===18&&r.effect===5))return '服务器当前记录本人带有遮蔽术效果。';
@@ -205,12 +223,16 @@ class PetPositiveUI {
    this.choiceSignature=signature;const options=rows.map(row=>{const p=this.world.pets['0:'+row.caster.slot],o=this.doc.createElement('option');o.value=String(p.slot);o.textContent=`出战槽 ${p.slot+1} · ${typeof p.name==='string'?p.name:'宠物 '+p.resource} · ${p.level} 级 · MP ${p.stats[11]}/${p.stats[13]}`;return o});
    if(!options.length){const o=this.doc.createElement('option');o.value='';o.textContent='暂无已确认可施放的出战宠物';options.push(o)}choice.replaceChildren(...options);
   }
+  if(this.targetChoice){
+   this.targetChoice.value=this.targetMode;this.targetChoice.disabled=!this.bound()||this.v.live.ready!==true||!!this.flight;
+   for(const o of Array.from(this.targetChoice.options||this.targetChoice.children||[]))if(o.value==='self_pet')o.disabled=!this.capabilities?.self_casters?.length;
+  }
   choice.value=this.selectedSlot===null?'':String(this.selectedSlot);choice.disabled=!this.bound()||this.v.live.ready!==true||!!this.flight||!rows.length;
   if(this.preview&&!this.previewValid()){this.preview=null;this.note='施法宠、目标、位置、MP 或连接已变化，请重新预览。'}
   const p=this.preview,gate=this.gate(),op=this.bound()?this.operation:null;
   this.$('select').textContent=`预览${this.skillLabel()}`;this.$('confirm').textContent=`确认施放${this.skillLabel()}`;
   this.$('select').disabled=!!gate;this.$('confirm').disabled=!!gate||!p;this.$('cancel').disabled=!p;
-  this.$('preview').textContent=p?`出战槽 ${p.caster.slot+1}：${p.name} → 本人。遮蔽术 3 级，消耗此宠 16 MP（当前 ${p.mp}），距离不超过 8 格，此宠技能共享冷却 5 秒；实际效果以服务器结果为准。`:'选择施法宠，对本人预览遮蔽术后确认；取消不发送请求。';
+  this.$('preview').textContent=p?`出战槽 ${p.caster.slot+1}：${p.name} → ${p.target.kind===3?'本人':'施法宠自己'}。遮蔽术 3 级，消耗此宠 16 MP（当前 ${p.mp}），距离不超过 8 格，此宠技能共享冷却 5 秒；实际效果以服务器结果为准。`:`选择施法宠，对${this.targetMode==='self_pet'?'施法宠自己':'本人'}预览遮蔽术后确认；取消不发送请求。`;
   const history=this.bound()&&this.previous?'此前遮蔽术记录：'+this.describe(this.previous)+' 新登录不会补记旧请求成功。':'';
   this.$('status').textContent=[op?this.describe(op):history,this.note,gate,this.observation(),this.selected()?`此宠施放等待 ${this.selected().profile.cooldown_ms/1000} 秒；距离、射线与施放结果由服务器最终判定。`:'距离、射线与施放结果由服务器最终判定。'].filter(Boolean).join(' ');
  }
