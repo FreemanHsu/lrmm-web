@@ -65,7 +65,17 @@ FOREST_VERIFIED={
  421:(542,'d8798e0767ba43cd534df5badac22ad1d2b0f72d973359610c0cb05c7ef98d47','7708b42478ca10790725acbaa1799c7e376543b09d6c4df99e1c76df0d59b225'),
  422:(175,'2a654fcf0dc46ad72e7c6e375723d03c78a3dfb50e8a06f11aac86f410426fc9','36672c4e29775ce3307d95f8165b0104dca49f5e5668d8abc59547c7b440c768'),
 }
-DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS+MAP023_ACTORS+SYNTHESIS_PARTNER_ACTORS+SYNTHESIS_RESULT_ACTORS+FOREST_ACTORS
+# T881 actual03 map114 kind4 entries. Base AN/INA only; resource385 has
+# SCT effect810, whose rendering is separate and is not enabled by this builder.
+MAP114_ACTORS=(385,386,418,423)
+MAP114_SOURCE='docs/evidence/t881-area-damage-actual03/report.json (actual map114 kind4 entries; base AN/INA only)'
+MAP114_VERIFIED={
+ 385:(523,'326d392f78558ffe88b58b9f6b858004c835da876d1f176ce6d9b5e8064822a2','659e1933b47cb95e8b30285a88265b67e4bc68da898ca6501e093ca3f02d38a4'),
+ 386:(517,'1a170849ad9787eb1a371bde2d91b0599f71c9632f13f5b6e135902fe36b0c2a','de72b3eff75252c78ec0f92761affeaf97b319a03971b548fe064c4c48a7bd43'),
+ 418:(522,'a9947349f173db863d3c970f78b4fd269ae77b6d637fec8aff61bed892cd2462','14568404d7aa95cbaa4b8929418976a7891cdc5fe0fb4e75c261f192583c8180'),
+ 423:(538,'e14af6314f97841c59e9fa2819e15cb1c3cfa327f60a50dc5a7bde10574f0f6f','334caf77d5f27049b7ca529e517eeb907e7168021df08880aa79ddf202aceb0e'),
+}
+DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS+MAP023_ACTORS+SYNTHESIS_PARTNER_ACTORS+SYNTHESIS_RESULT_ACTORS+MAP114_ACTORS+FOREST_ACTORS
 
 
 def rows(name):
@@ -92,7 +102,7 @@ def positive_id(value):
 
 def load_actor(resource,meta):
  name=f"mh{meta['sprite']:03d}"
- verified=QUEST_ROUTE_VERIFIED | MAP023_VERIFIED | SYNTHESIS_PARTNER_VERIFIED | SYNTHESIS_RESULT_VERIFIED | FOREST_VERIFIED
+ verified=QUEST_ROUTE_VERIFIED | MAP023_VERIFIED | SYNTHESIS_PARTNER_VERIFIED | SYNTHESIS_RESULT_VERIFIED | FOREST_VERIFIED | MAP114_VERIFIED
  if resource in verified:
   sprite,ina_sha,an_sha=verified[resource]
   if meta['sprite']!=sprite or sha256(ROOT/'script/monster.sct')!=QUEST_MONSTER_SCT_SHA256:
@@ -207,6 +217,17 @@ def build(actors=None,output_dir=None):
   report['synthesis_result_selection_sources']={str(r):SYNTHESIS_RESULT_SOURCE for r in selected if r in SYNTHESIS_RESULT_ACTORS}
  if any(r in FOREST_ACTORS for r in selected):
   report['forest_selection_sources']={str(r):FOREST_SOURCE for r in selected if r in FOREST_ACTORS}
+ if any(r in MAP114_ACTORS for r in selected):
+  report['map114_selection_sources']={str(r):MAP114_SOURCE for r in selected if r in MAP114_ACTORS}
+  monster_rows={int(row[0]):row for row in rows('monster')}
+  report['map114_base_scope']={str(r):{
+   'sct_attached_effect':int(monster_rows[r][8]),
+   'attached_effect_exported':False,
+   'ina_events':[{'action':act['id'],'step':i,'events':step['events']}
+                 for act in loaded[r][1]['actions'] for i,step in enumerate(act['steps'])
+                 if step['events']!=[-1]*5],
+   'events_played':False,'timing':'existing generic pet profile: 50ms per step; not original combat-speed validation'
+  }for r in selected if r in MAP114_ACTORS}
  (out/'gameplay-assets-validation.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
  print(f'Exported {len(packs)} actors; validation: {out / "gameplay-assets-validation.json"}')
  return report

@@ -7,3 +7,11 @@
 范围仅tools/build_gameplay_assets.py、tests/assets/test_map114_actor_assets.py、本task（必要有界研究记录docs/research/t888-map114-actors.md），独立树var/t888构建/报告。不改通用renderer/decoder/配置/主缓存/其他agent文件；不改原资料，无实服/API/SQL/Chrome/账号/进程权限。已有builder输出配置可显式自树路径，自己构建不影响T885/886。
 
 输出：四个新默认资源及固定来源/映射pins，复用既有按需加载；每动作/方向帧引用全核、透明/翻转/INA事件保留语义，无伪造动作时长。当前builder支持即可实施，遇不支持层先给root具体事实且保留欠项，不用阻塞其他可支持资源。资源专项与原forest回归，真实隔离构建检查全部引用，报告源与输出hash/独有var。提交本地分支后停止，root审查集成/正常Chrome；静态资源不称Windows或运行新实测。
+
+## 子任务交付 · 2026-12-09
+
+已补MAP114_ACTORS=(385,386,418,423)默认选择、精确SCT与8源pins；不改解码器/渲染器。真实隔离build完成，192 clips/2656帧引用/936 textures逐像素与镜像/透明核对通过，新4+旧forest3专项共7通过（22.854秒）。首轮测试唯一纹理总量假设错误1024→936已修正并保留原failed日志，不是产品像素失败。
+
+385/mh523 SCT附加effect810仍未接，原INA事件只审计不播放；通用50ms每步不声称原战斗速度。普通页/实地图/Windows未新验。具体来源、事件、输出hash及复现见[有限核对](../research/t888-map114-actors.md)。
+
+独有材料仅本树var/t888（build全部输出、build.log、tests.log、tests-failed-count-assumption.log、artifact-sha256.json），root清理前归档；无实服/API/SQL/Chrome/网络操作，无原资源/配置/主缓存写入。本地提交后停止等待root集成。
