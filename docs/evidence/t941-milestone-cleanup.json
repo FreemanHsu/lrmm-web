@@ -1,0 +1,59 @@
+{
+  "milestone": "Finite9 advanced learning, allocation, independent zero-business recovery and selected save accepted; cast remains root acceptance debt. Shared helper/driver reviewed and integrated with root fixes.",
+  "rows": [
+    {
+      "task": "t940",
+      "worktree": "/Users/jun/.codex/worktrees/t940/lrmm-web",
+      "branch": "codex/t940-owner-weaken-assets",
+      "base": "c3b129523305d663c923e0a50d67af4ee174a161",
+      "head": "dc8fe00f3829b5996f9ab37233ef8fdccc2e2a83",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "dc8fe00f3829b5996f9ab37233ef8fdccc2e2a83",
+          "integrated": "eb0850c25292e7acc96851722b2c0d46b518acef",
+          "exact_patch_sha256": "d2061464af631cd1ce6bd1c4f6aaa7f22946113e7b41635750d5a5eb8e546274"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t941",
+      "worktree": "/Users/jun/.codex/worktrees/t941/lrmm-web",
+      "branch": "codex/t941-owner-weaken-live-flow",
+      "base": "f6d1fa19f5f9730c63d8c483cc26865159d0d85a",
+      "head": "d5e204efb2f973430648629372a6fa6bb6ba3526",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "7b2b6959fea98e8552b408981178f3c35367199f",
+          "integrated": "f7ef2c15330be15cc9a2645be4f873a918b0c59a",
+          "exact_patch_sha256": "bce48e1b43d84c388b533a1c8032fdcab108c28c5dab7396c03007d3cd94110b"
+        },
+        {
+          "original": "d5e204efb2f973430648629372a6fa6bb6ba3526",
+          "integrated": "94ddf586d52b3f08d089e2bece10663991bcfca3",
+          "exact_patch_sha256": "0b2546061be782b18ac3e786ad4f38a6a7d108caea7beecdee85d8ac626b3170"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "plan_sha256": "3f45a3c519e344ae34d70e8e3c387688151c7fd65c060f60be73b756b925c38b",
+  "tool_sha256": "064306421f90a7f4c033a68cd6a84f01c0aa7f913ba19d1b3180f819e6eec61f",
+  "bundle": "var/milestone-archives/t941/accepted-task-branches.bundle",
+  "bundle_sha256": "b7ec68fd284ea2783868da60eeacede12eeb807a4401e8c229c551b233f16d2d",
+  "bundle_verified": true,
+  "complete": true,
+  "attachments_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client",
+    "codex/t942-map014-build"
+  ],
+  "retained_reasons": "T942 stopped but unintegrated014 outputs retained; main and current integration preserved."
+}
