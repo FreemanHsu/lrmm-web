@@ -3,6 +3,7 @@ import _paths
 import ast
 from copy import deepcopy
 import gzip
+import hashlib
 import json
 from pathlib import Path
 import struct
@@ -134,13 +135,19 @@ class OwnerSpeedEndObserverTests(unittest.TestCase):
             with patch.object(d, 'source_hashes', return_value=source or x.source):
                 result = d.observe_speed_end(x, raw, 0, self.s, clock=iter(times).__next__)
             self.assertTrue(all(0 < ms <= 1000 for ms in x.page.waits))
+            x.saved_states=[]
+            for entry in x.report.get('observations',[]):
+                raw=(x.out/entry['state_gzip']).read_bytes()
+                self.assertEqual(hashlib.sha256(raw).hexdigest(),entry['sha256'])
+                x.saved_states.append(json.loads(gzip.decompress(raw)))
             return result, x
 
     def test_end_needs_raw45_and_complete_current_absence(self):
         result, x = self.loop(ended(self.s), [end_packet(self.s)])
         self.assertEqual(result, 'observed_natural_end')
         self.assertEqual(x.report['end_proof']['epoch'], self.s['epoch'])
-        self.assertEqual(x.report['steps'][0]['state'], ended(self.s))
+        self.assertEqual(x.saved_states[0],ended(self.s))
+        self.assertEqual(len(x.report['steps']),0)
         with self.assertRaises(AssertionError): self.loop(ended(self.s), [])
         bad = ended(self.s); bad['world']['skill_effects']['known_absent'] = []
         with self.assertRaises(AssertionError): self.loop(bad, [end_packet(self.s)])

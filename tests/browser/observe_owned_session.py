@@ -136,7 +136,18 @@ def speed_end_state(initial, previous, state):
 def speed_end_record(x, label, state, previous_label=None):
     # Save the complete state BEFORE any assertion; retain the asset projection
     # without normalizing vitals or claiming protected assets/persistence passed.
-    x.snapshot(label, state)
+    if label == 'fresh_entry':
+        x.snapshot(label, state)
+    else:
+        # Long idle observations must not rewrite every earlier full world on
+        # each one-second poll. Each full preimage stays independently readable.
+        import gzip
+        data = gzip.compress(json.dumps(state, ensure_ascii=False, indent=2).encode(), mtime=0)
+        name = label + '-state.json.gz'
+        (x.out / name).write_bytes(data)
+        x.report.setdefault('observations', []).append(dict(step=label, state_gzip=name,
+            sha256=hashlib.sha256(data).hexdigest(), previous_step=previous_label))
+        x.save()
     from test_self_effect_family_live import speed_scope
     speed_scope(state)
     from owner_weaken_assets import _assets

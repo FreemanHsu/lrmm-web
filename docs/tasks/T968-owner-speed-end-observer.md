@@ -35,3 +35,5 @@ PYTHONPATH=tests/unit python3 -B -m unittest -v test_owner_speed_end_observer te
 上述新旧回归38/38通过，日志 `var/t968/offline-tests-final.log`；首轮新增10/10通过，日志 `var/t968/offline-tests-first.log`。`git diff --check`通过。
 
 本交付待root审查。自然45结束、完整保护资产根审、正常页面实际无补播、宠HPMP保存与精确持续时间均不由这些离线测试宣称通过。
+
+root集成调整：1秒轮询仍保留每份完整前像，但每个观察写独立`observe_NNN-state.json.gz`并在report列SHA/索引；不把累计完整world每秒重复写入report，避免长观察的二次增长写入。fresh/failed_current继续原完整steps；资产投影仍逐份保留。离线圆回核状态内容与索引，不改变实服动作或验收边界。
