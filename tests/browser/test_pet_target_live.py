@@ -30,6 +30,7 @@ EXTRA = (__file__, 'tests/browser/test_fireball_live.py', 'tests/browser/test_pe
          'tests/unit/test_pet_active_family_live_driver.py', 'tests/browser/test_self_effect_family_live.py',
          'docs/tasks/T919-current-active-pet-live-driver.md',
          'docs/tasks/T928-pet19-owned-preparation.md', 'tests/unit/test_pet19_preparation_live_driver.py',
+         'docs/evidence/t489-timed-profile-source.json',
          'docs/tasks/T915-pet-family-live-driver.md', 'docs/tasks/T917-pet-family-revival-prerequisite.md', 'docs/CONTRACTS.md')
 CHARACTER = '1707120702'
 CAST_PATH = '/api/skill/pet-target'
@@ -733,6 +734,34 @@ def check_active_assets(x, s, label, *, observation_limit_seconds=600, reference
                         and old['duration']-duration <= elapsed+5, 'Unexpected item duration change')
                 record['timers'].append(dict(group=group, slot=slot, before=old['duration'], after=duration))
                 item['duration'] = old['duration']
+    # T930: only this proved active543/three3709 can expose elapsed seconds
+    # on a fresh67. Keep raw/snapshot values and require explicit root review;
+    # this bounded observation is not a claim about save-time clock behavior.
+    for key, pet in b['pets'].items():
+        old = a['pets'][key]
+        prior = previous['world']['pets'][key]
+        if pet['equipment_durations'] == old['equipment_durations'] == prior['equipment_durations']: continue
+        actual = s['world']['pets'][key]
+        raw = origin_bytes(actual)
+        require(x.report['fixed_profile']['profile_id'] == PET19 and key == '0:0'
+                and (record['crossed_epoch'] or (s['epoch'] != ref['epoch']
+                     and pet['equipment_durations'] == prior['equipment_durations']
+                     and raw == origin_bytes(prior))) and raw[:2] == b'\x00\x00'
+                and all(v['resource'] == 543 and v['equipment_slots'] == 3
+                        and v['equipment_items'] == [3709,3709,3709] for v in (old,pet,prior))
+                and raw[101] == 3, 'Unreviewed pet equipment clock profile')
+        for slot,(start,last,value) in enumerate(zip(old['equipment_durations'],prior['equipment_durations'],pet['equipment_durations'])):
+            require(all(type(v) is int for v in (start,last,value)) and 0 < value <= last <= start
+                    and start-value <= elapsed+5
+                    and int.from_bytes(raw[102+6*slot:104+6*slot],'little') == 3709
+                    and int.from_bytes(raw[104+6*slot:108+6*slot],'little') == value,
+                    'Unexpected pet equipment duration or fresh67 mismatch')
+            if value != start:
+                record.setdefault('pet_equipment_timers',[]).append(dict(actor=key,slot=slot,item=3709,
+                    before=start,previous=last,after=value,raw_hash=actual['origin']['raw_hash'],
+                    category='cross_entry_pet_equipment_seconds_requires_root_review'))
+        x.report.setdefault('partial_reasons',[]).append(label+':0:0:pet_equipment_seconds_requires_root_review')
+        pet['equipment_durations'] = deepcopy(old['equipment_durations'])
     actors = [('owner',a['player'],b['player'],previous['world']['player'])] + [
         (key,a['pets'][key],b['pets'][key],previous['world']['pets'][key]) for key in a['pets'] if key.startswith('0:')]
     selected = '0:' + str(x.report['fixed_profile']['active_slot'])

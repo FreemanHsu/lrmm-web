@@ -52,3 +52,5 @@ LRMM_CONFIG=/dev/null LRMM_CLIENT_ROOT='/Users/jun/Documents/lrmm/client-test/�
 ```
 
 只提交有限研究/任务记录/测试；root决定有限验收、归档和本里程碑清理。没有主缓存、游戏/API/SQL、Chrome、网络或服务进程操作。
+
+Root723791c2有限集成；新3资源检查零skip，独立重跑完整审计与原source-audit.json逐字一致。必要审计器已移入可追踪tools/audit_pet543_sources.py，使用`--output var/t929-root-audit`等fresh目录；原var工具和失败日志留待归档。543尚无可发布演员，后续T931仅这一混合演员实现，不用研究完成冒充功能。

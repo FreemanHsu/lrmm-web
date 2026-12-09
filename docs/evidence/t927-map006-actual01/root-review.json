@@ -48,7 +48,7 @@
     "pocket_pets": 6,
     "active_pets": 0
   },
-  "visual_review": "Root viewed interior_006.png: original ground/objects and owner render, current map/name/coordinate and ended-movement feedback visible. Two yellow fallback entities remain: not claimed full monster art coverage.",
+  "visual_review": "Root viewed interior_006.png: original ground/objects and owner render, map/name/coordinate and ended-movement feedback visible. Two yellow shapes are visible, but006 entity/drop snapshots are empty: cannot infer missing actors from appearance. Exact original visual comparison remains debt.",
   "limits": [
     "One ordinary003↔006 route; 002/023 exits and all other conditions untested.",
     "No normal logout/relogin or SQL persistence comparison in this route run; no economic mutations.",

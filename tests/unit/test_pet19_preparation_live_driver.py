@@ -159,6 +159,44 @@ class Pet19PreparationTests(unittest.TestCase):
         pet['origin']=dict(storage=0,slot=0,record_hex=raw.hex(),raw_hash=hashlib.sha256(raw).hexdigest())
         d.check_active_assets(session(active,d.PET19),fresh,'reentry')
 
+    def test_known3709_fresh67_seconds_are_bounded_and_preserve_raw_differences(self):
+        _,_,_,_,_,active,_,_=self.pair()
+        fresh=deepcopy(active);fresh['epoch']+=1;fresh['bridge_ms']+=20000
+        pet=fresh['world']['pets']['0:0'];raw=bytearray(d.origin_bytes(pet));raw[:2]=bytes((0,0))
+        for slot in range(3):
+            pet['equipment_durations'][slot]-=20
+            struct.pack_into('<I',raw,104+6*slot,pet['equipment_durations'][slot])
+        pet['origin']=dict(storage=0,slot=0,record_hex=raw.hex(),raw_hash=hashlib.sha256(raw).hexdigest())
+        x=session(active,d.PET19);original=deepcopy(fresh)
+        d.check_active_assets(x,fresh,'timer_reentry')
+        self.assertEqual(fresh,original)
+        record=x.report['active_asset_observations']['timer_reentry']
+        self.assertEqual(len(record['pet_equipment_timers']),3)
+        self.assertTrue(record['differences']);self.assertEqual(record['protected_differences'],[])
+        self.assertTrue(x.report['partial_reasons'])
+        d.check_active_assets(x,fresh,'same_current_entry')
+        for epoch in (fresh['epoch'],fresh['epoch']+1):
+            rollback=deepcopy(fresh);rollback['epoch']=epoch
+            old=active['world']['pets']['0:0']['equipment_durations']
+            back=rollback['world']['pets']['0:0'];back['equipment_durations']=deepcopy(old)
+            restored=bytearray(d.origin_bytes(back))
+            for slot,value in enumerate(old):struct.pack_into('<I',restored,104+6*slot,value)
+            back['origin']=dict(storage=0,slot=0,record_hex=restored.hex(),raw_hash=hashlib.sha256(restored).hexdigest())
+            with self.subTest(rollback_epoch=epoch),self.assertRaises(AssertionError):
+                d.check_active_assets(x,rollback,'rollback_to_initial')
+        for edit in (
+            lambda q:q.update(epoch=active['epoch']),
+            lambda q:q['world']['pets']['0:0']['equipment_items'].__setitem__(0,3708),
+            lambda q:q['world']['pets']['0:0']['equipment_durations'].__setitem__(0,0),
+            lambda q:q['world']['pets']['0:0']['equipment_durations'].__setitem__(0,40000),
+            lambda q:q.update(bridge_ms=active['bridge_ms']+1000),
+            lambda q:q['world']['pets']['0:0']['equipment_durations'].__setitem__(0,pet['equipment_durations'][0]-1),
+            lambda q:q['world']['pets']['1:1']['equipment_durations'].__setitem__(0,1),
+        ):
+            bad=deepcopy(fresh);edit(bad)
+            with self.subTest(edit=edit),self.assertRaises(AssertionError):
+                d.check_active_assets(session(active,d.PET19),bad,'invalid_timer')
+
     def test_prepared_run_one_cast_recovery_relogin_retains_layout_for_all_random_outcomes(self):
         for result in (0,1,14):
             _,_,_,_,_,s,_,_=self.pair();body=d.intent(s,d.PET19)
