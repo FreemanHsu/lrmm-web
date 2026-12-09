@@ -1,3 +1,7 @@
+# 当前有效补充 · T1110 全体口袋复活（实现中）
+
+公共接口冻结见[T1110](tasks/T1110-bulk-revive-shared-contract.md)，原证见evidence/t1108-bulk-pet-revive及独审t1109-bulk-budget-review。新C7沿原三字节，服务器忽略尾税、20槽逐只执行、BE→A4逐对确认；没有整体ACK或回滚，不套单只9F的税校验。全部完整候选仅现可信16/35/38域，首批余额须覆盖逐只全u8税最高费之和；这是网页有限准入，原客户端低余额门精确数学/兼容仍欠。新独立all API/收据/逐行进度、全20前像与one/all共享锁依合同；未知不重发，恢复不补ACK。当前仅合同，不表示后端已接、已加载或实服通过。
+
 # 当前有效补充 · T1102 延迟普通药F直用
 
 本条覆盖T1050及更早“延迟药F仍仅预览”的旧适配范围。T846/T849已确认的56项原目标列1/非零间隔普通HP/MP药，按精确item/stat/amount/client_delay_ms/maximum_stat及owner/pet profile进入既有唯一成员F直用；鼠标仍预览，快捷偏好/MIME格式不变。精确首堆、完整八字段、owner/epoch/stream/entry/member revision/宠代际及属性在冻结、paint、最终callback再核。

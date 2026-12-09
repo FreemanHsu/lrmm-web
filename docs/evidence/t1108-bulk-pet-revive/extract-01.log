@@ -1,0 +1,1 @@
+{"status": "static_source_verified", "sources": 4, "windows": 23, "bytes": 2662, "direct_calls": 12, "bulk_controls": [{"control": "0x179", "table_address": "0x4921c5", "index": "0x53", "target": "0x48c934"}, {"control": "0x17e", "table_address": "0x4921ca", "index": "0x53", "target": "0x48c934"}]}

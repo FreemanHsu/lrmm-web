@@ -1,0 +1,20 @@
+{
+  "docs/tasks/T1108-bulk-pet-revive-contract.md": "ee81ce17f4efa76d3fbc75c60d265684403dcc87a19dae87c4d467d059ade4a8",
+  "docs/tasks/T206-starter-pet-variant.md": "25a5c2f86ecc7ead40bd36f47569440d36f8d355aee9a9789990a38154e4a98a",
+  "docs/tasks/T215-pet-revive-update.md": "82176f1533200429e006625802c1cdeb3595c98caad1a9e217273a68fa52b157",
+  "docs/tasks/T219-pet-revive-service.md": "50bdd4381a0a8bcdf31a2f8882ffebc4dffa2a762b78609608c34b84c3f3245c",
+  "docs/tasks/T335-revive-fee-library.md": "a850e16d84425975f6ca5fc70bbb356fc120141c26fadde672f4221df4691543",
+  "docs/tasks/T335-revive-math-probe.md": "b4ad0c945ec162770fe84fd8287027c5431ce38d82d0b1349a73e905f52aa798",
+  "docs/tasks/T338-revive-math-probe-runner.md": "fce90107fcd130a929ae2faaedb8d3e1668269ec7810269bb54c4c97132b4b41",
+  "docs/tasks/T343-pet-revive-price.md": "e7d6539a6a8fef81ffaffe5554121196083681e2e859c3ca1d7b26ea76944ac8",
+  "docs/tasks/T336-pet-revive-intent.md": "5586ef385927e9e39ccc06692e4e70e1df041158825048e301454615707cd5c6",
+  "docs/tasks/T340-pet-revive-payment-session.md": "bda65c21c669966c9adee8a6824d6b01a70f9a22a8d84bd407094b05a21c4569",
+  "gateway/pet_revive.py": "4fa2276b7d65b92a15fc66796e72c332c100cd5083984755f4df58363b6d1cb0",
+  "gateway/pet_revive_price.py": "9bb0d6c2730ce593ff7a03cbf4b8d84489ad5255da6595b4ad5144f388c59cf9",
+  "gateway/pet_revive_service.py": "13435d1dd09bb08f602a10266252f0b6d5b2208ca9ffc5bc3ed5f1de6382d73f",
+  "gateway/pet_revive_session.py": "b5acfd33ae228ef70e67b4eb0f4bd292fd5caa8bfd7699801c81012ff45c5f6f",
+  "gateway/pet_revive_payment_session.py": "07fd081cb1917dc6e486e81ce8e026a4b9400410a432d31b6f990b4c8f3d46ad",
+  "gateway/pet_revive_intent.py": "aa49e9cfe49ee81013d66f05acc3c207fa1165920851d289d6282d887e098dd2",
+  "web/pet-revive-ui.js": "a3cb987184ea66fdcd52f1ad656d20005a763c81ba755f458ec3f531f5a6ab6b",
+  "docs/evidence/t999-owner-cleanse-contract/source.json": "13f1616d4e4b64949fae876302c1146f91030bd05530b20b62feccd7643bd94b"
+}

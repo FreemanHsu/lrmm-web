@@ -1,0 +1,13 @@
+{
+  "checks-01.log": "bb0fce6783a99c7f7c02a1993f1ae8ef5288ea109e271b2d322ce0890213a186",
+  "checks.py": "139fa5d698d564b03cfdf1f335028438284564c84d3b089601d4ee4791403ce7",
+  "client-excerpts.txt": "4ad5813622f138be4018bd1e4396152e15ef7b299decb691d4fde2881bcecacf",
+  "contract-draft.md": "05c7112b4152ce91dca25e8c92458e7aaf2e0354bb2f7c04f306b0de007b0aa2",
+  "extract-01.log": "3e346cac1b655891ba43b51f711ebcb8fc314b3ea8ccd26f17f4d7fdd187873b",
+  "extract.py": "274e05a62ff7ce0f0e71ba0a67db89791f6d2f4ea2a8cf66580d49c34994c435",
+  "findings.md": "dcb254c4177d1c3030bf1a3120a96a37c0cca561d3dfa44d30e73570e434a964",
+  "finite-checks.json": "691caa3fbadb48417dc814ec936df1b0b3f14cf88ad8150da9fb8801cf9ebd56",
+  "input-sha256.json": "2ebc9ee6818cfcc91861faa1e3a36b059a61be92f6bdaa72cb0c59e072f40be6",
+  "server-excerpts.txt": "6a737a7fb219e7f6ba6955358e27d97212491a3d193c96a74a39401650f9fbd0",
+  "source-evidence.json": "9e82b75f953b7a57d4b4a5add9efc4210f7e9df14e522905bb5a1136b587d398"
+}

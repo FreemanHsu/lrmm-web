@@ -494,5 +494,29 @@
   {
     "path": "independent/source-archive-reference.json",
     "sha256": "4fbd36c758bbd54c64c8e4be1ab5bdca7ce88c0565382de4b4a8cb1f49ea6c56"
+  },
+  {
+    "path": "cleanup/t1103_cleanup.py",
+    "sha256": "cad08f31b5dc4e37b3abd1269376bf69ead4c82efa20731cf11d15ec854306be"
+  },
+  {
+    "path": "cleanup/t1103-cleanup01.log",
+    "sha256": "f502a7eba2fa94908f505ed69b0129047a0c424e18b028eedb2998a14d307d34"
+  },
+  {
+    "path": "cleanup/cleanup.json",
+    "sha256": "c73bee5c226daf6182856ce6dc5b0f184479d002bd7dcc082e6dfc6b624ad5ab"
+  },
+  {
+    "path": "cleanup/t1103-attachments-before.json",
+    "sha256": "e82ef4bcca309b8a642875053c266483791e518af1635ac008b1f337fed31651"
+  },
+  {
+    "path": "cleanup/t1103-attachments-after.json",
+    "sha256": "3fe695eb73c55fe6570ddb37b24503ebd708b0ccb057d10c998379d28548db5e"
+  },
+  {
+    "path": "cleanup/recovery.json",
+    "sha256": "b98034e0fc8435e3b2140634e19babd91a5e2834491597a3d3d8d54a21af07e0"
   }
 ]
