@@ -104,3 +104,4 @@ web/*
 
 !web/pet543-renderer.js
 !web/owner-weaken-presentation.js
+!web/owner-bind-presentation.js
