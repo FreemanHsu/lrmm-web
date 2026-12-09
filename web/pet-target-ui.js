@@ -1,4 +1,4 @@
-/* Own active pet20/lv2. Server receipts never project stats or retry a cast. */
+/* Verified own active pet target skills. Server receipts never project stats or retry a cast. */
 (function(root){
 'use strict';
 const copy=x=>x==null?null:JSON.parse(JSON.stringify(x));
@@ -8,12 +8,13 @@ const uint=(x,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=ma
 const time=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
 const cell=x=>Array.isArray(x)&&x.length===2&&x.every(n=>uint(n,255));
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-const caster=x=>exact(x,['slot','generation','resource','level'])&&uint(x.slot,2)&&uint(x.generation)&&x.generation>0&&[269,208].includes(x.resource)&&x.level===16;
+const family=c=>[269,208].includes(c?.resource)&&c.level===16?{skill:20,level:2,mp_cost:10,variant:0,name:'虚弱术'}:c?.resource===327&&c.level===38?{skill:15,level:3,mp_cost:16,variant:1,name:'昏迷术'}:c?.resource===341&&c.level===38?{skill:21,level:3,mp_cost:16,variant:1,name:'大地之力'}:null;
+const caster=x=>exact(x,['slot','generation','resource','level'])&&uint(x.slot,2)&&uint(x.generation)&&x.generation>0&&!!family(x);
 const target=x=>exact(x,['kind','id','generation','resource'])&&x.kind===4&&uint(x.id,1023)&&uint(x.generation)&&x.generation>0&&uint(x.resource,65535)&&x.resource>0;
 const sameCaster=(a,b)=>!!a&&!!b&&['slot','generation','resource','level'].every(k=>a[k]===b[k]);
 const sameTarget=(a,b)=>!!a&&!!b&&['kind','id','generation','resource'].every(k=>a[k]===b[k]);
 const identity=m=>({kind:m.kind,id:m.id,generation:m.entry_generation,resource:m.resource});
-const expectedProfile=c=>({profile_id:'own-pet20-level2-v1',skill:20,level:2,resource:c.resource,pet_generation:c.generation,pet_level:16,mp_cost:10,max_distance:8,cooldown_ms:5000,target:'monster'});
+const expectedProfile=c=>{const f=family(c);return {profile_id:`own-pet${f.skill}-level${f.level}-v1`,skill:f.skill,level:f.level,resource:c.resource,pet_generation:c.generation,pet_level:c.level,mp_cost:f.mp_cost,max_distance:8,cooldown_ms:5000,target:'monster'}};
 const profile=(p,c)=>caster(c)&&exact(p,Object.keys(expectedProfile(c)))&&Object.entries(expectedProfile(c)).every(([k,v])=>p[k]===v);
 function capabilities(value){
  if(!exact(value,['casters'])||!Array.isArray(value.casters)||value.casters.length>3)return null;
@@ -26,8 +27,8 @@ const unresolved=op=>!!op&&['pending','unconfirmed'].includes(op.status);
 function receipt(op){
  const keys=['kind','request_id','skill','level','caster','target','expected','status','mp_observed','result_observed','raw_result','epoch','started_ms','cooldown_until'];
  if(object(op)&&Object.hasOwn(op,'prior_session'))keys.push('prior_session');
- if(!exact(op,keys)||op.kind!=='pet_target'||op.skill!==20||op.level!==2||!caster(op.caster)||!target(op.target)||typeof op.request_id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)||!uint(op.epoch)||!time(op.started_ms)||!time(op.cooldown_until)||!Object.hasOwn(labels,op.status))return false;
- if(!exact(op.expected,['mp','cost'])||!uint(op.expected.mp,65535)||op.expected.mp<10||op.expected.cost!==10||typeof op.mp_observed!=='boolean'||typeof op.result_observed!=='boolean'||Object.hasOwn(op,'prior_session')&&typeof op.prior_session!=='boolean')return false;
+ if(!exact(op,keys)||op.kind!=='pet_target'||!caster(op.caster)||op.skill!==family(op.caster).skill||op.level!==family(op.caster).level||!target(op.target)||typeof op.request_id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(op.request_id)||!uint(op.epoch)||!time(op.started_ms)||!time(op.cooldown_until)||!Object.hasOwn(labels,op.status))return false;
+ if(!exact(op.expected,['mp','cost'])||!uint(op.expected.mp,65535)||op.expected.mp<family(op.caster).mp_cost||op.expected.cost!==family(op.caster).mp_cost||typeof op.mp_observed!=='boolean'||typeof op.result_observed!=='boolean'||Object.hasOwn(op,'prior_session')&&typeof op.prior_session!=='boolean')return false;
  if(op.result_observed?!uint(op.raw_result,255):op.raw_result!==null)return false;
  if(op.status==='confirmed')return op.mp_observed&&op.result_observed&&op.raw_result===1;
  if(op.status==='resisted')return op.mp_observed&&op.result_observed&&op.raw_result===14;
@@ -50,8 +51,9 @@ class PetTargetUI {
  current(t){const c=this.context();return this.bound()&&['serial','epoch','stream','world','map','actor','entry','playerEntry'].every(k=>t[k]===c[k])}
  available(){
   if(this.world?.pets_snapshot_complete!==true||!object(this.world.pets))return [];
-  return (this.capabilities?.casters||[]).filter(row=>{const p=this.world.pets['0:'+row.caster.slot];return p?.storage===0&&sameCaster(row.caster,p)&&p.variant===0&&p.stats_current===true&&stats(p)});
+  return (this.capabilities?.casters||[]).filter(row=>{const p=this.world.pets['0:'+row.caster.slot];return profile(row.profile,row.caster)&&p?.storage===0&&sameCaster(row.caster,p)&&p.variant===family(row.caster).variant&&p.stats_current===true&&stats(p)});
  }
+ skillLabel(row=this.selected()){return row&&profile(row.profile,row.caster)?`${family(row.caster).name}${row.profile.level}级`:'宠技'}
  selected(){return this.available().find(row=>row.caster.slot===this.selectedSlot)||null}
  monster(){
   const chosen=typeof this.v.getTarget==='function'?this.v.getTarget():null;
@@ -81,7 +83,7 @@ class PetTargetUI {
   if(this.flight)return '请先核对此次宠技结果；结果未明时不要重复施放。';
   if(!stats(w.player))return '等待存活角色的完整属性同步。';
   if(!row)return '请选择配置已确认、完整同步且存活的出战宠物。';
-  const p=w.pets['0:'+row.caster.slot];if(p.stats[11]<10)return '此宠施放需要 10 MP，当前 MP 不足。';
+  const p=w.pets['0:'+row.caster.slot];if(p.stats[11]<row.profile.mp_cost)return `此宠施放需要 ${row.profile.mp_cost} MP，当前 MP 不足。`;
   const remaining=this.remaining(row);if(remaining===null)return '等待宠技冷却时钟同步。';if(remaining>0)return `此宠本次施放等待剩余 ${(remaining/1000).toFixed(1)} 秒。`;
   if(!m||!uint(m.hp,65535)||!uint(m.max_hp,65535)||m.hp===0||m.hp>m.max_hp||m.status===1)return '请在地图或怪物列表选择当前存活的怪物。';
   const pos=this.positions(row,m);if(!pos||this.v.live.pending?.size)return '等待主人、施法宠与目标怪物的权威静止位置。';
@@ -166,7 +168,7 @@ class PetTargetUI {
   if(this.operation)this.retired.add(this.operation.epoch+':'+this.operation.request_id);
   this.operation=null;this.previous=null;this.flight=token;this.preview=null;this.note='宠技请求发送中，等待服务器结果。';this.paint();let refresh=false;
   try{
-   await this.v.live.post('/api/skill/pet-target',{epoch:token.epoch,request_id:token.request_id,caster:copy(token.caster),target:copy(token.target),expected:{skill:20,level:2,mp_cost:10}});
+   await this.v.live.post('/api/skill/pet-target',{epoch:token.epoch,request_id:token.request_id,caster:copy(token.caster),target:copy(token.target),expected:{skill:token.profile.skill,level:token.profile.level,mp_cost:token.profile.mp_cost}});
    if(this.current(token)&&this.flight?.request_id===token.request_id&&!this.operation)refresh=true;
   }catch(error){
    if(this.current(token)&&this.flight?.request_id===token.request_id&&(!this.operation||this.operation.status==='pending')){
@@ -176,7 +178,13 @@ class PetTargetUI {
   }
   if(this.current(token))this.paint();if(refresh)await this.refreshOnce(token);return true;
  }
- describe(op){return labels[op.status]+(op.raw_result===null?'':` 服务器结果编号 ${op.raw_result}。`)}
+ describe(op){return `${family(op.caster).name}${op.level}级（宠技 ${op.skill}）：`+labels[op.status]+(op.raw_result===null?'':` 服务器结果编号 ${op.raw_result}。`)}
+ observation(){
+  if(!this.bound()||this.selected()?.profile.skill!==15)return '';
+  const m=this.monster(),o=m?.pet_skill_observations;
+  const valid=exact(o,['epoch','target','complete','active_skills','ended_skills','sequence'])&&o.epoch===this.epoch&&o.complete===false&&uint(o.sequence)&&exact(o.target,['key','resource','entry_generation'])&&o.target.key===m.key&&o.target.resource===m.resource&&o.target.entry_generation===m.entry_generation&&[o.active_skills,o.ended_skills].every(a=>Array.isArray(a)&&(a.length===0||a.length===1&&a[0]===15))&&!(o.active_skills.length&&o.ended_skills.length);
+  return valid&&o.active_skills.length?'宠技15：服务器报告昏迷活动，其他状态未知。':valid&&o.ended_skills.length?'宠技15：服务器报告昏迷结束，其他状态未知。':'宠技15：昏迷状态未知。';
+ }
  paint(){
   const rows=this.available(),choice=this.$('caster');
   // Invalidated selection stays invalid; never silently swap the caster.
@@ -197,15 +205,16 @@ class PetTargetUI {
   }
   if(this.dragSource){
    const row=this.selected(),ready=this.bound()&&this.snapshotReady&&this.v.live.ready===true&&!!row&&!this.busy&&this.v.petTargetGate?.()==='';
-   this.dragSource.textContent=row?`出战槽 ${row.caster.slot+1} · 虚弱术2级 · 拖入快捷栏`:'虚弱术 · 等待出战宠物';
+   this.dragSource.textContent=row?`出战槽 ${row.caster.slot+1} · ${this.skillLabel(row)} · 拖入快捷栏`:'宠技 · 等待出战宠物';
    this.dragSource.draggable=ready;this.dragSource.disabled=!ready;
    this.dragSource.title='拖入快捷栏任意页；也可使用快捷栏来源下拉绑定。';
   }
   const p=this.preview,gate=this.gate(),op=this.bound()?this.operation:null;
+  this.$('select').textContent=`预览${this.skillLabel()}`;this.$('confirm').textContent=`确认施放${this.skillLabel()}`;
   this.$('select').disabled=!!gate;this.$('confirm').disabled=!!gate||!p;this.$('cancel').disabled=!p;
-  this.$('preview').textContent=p?`出战槽 ${p.caster.slot+1}：${p.name} → ${p.targetName}（4:${p.target.id}）。宠技 20 · 2 级，消耗此宠 10 MP（当前 ${p.mp}）；实际效果以服务器结果为准。`:'选择施法宠和地图上的怪物，预览后确认；取消不发送请求。';
+  this.$('preview').textContent=p?`出战槽 ${p.caster.slot+1}：${p.name} → ${p.targetName}（4:${p.target.id}）。${family(p.caster).name}（宠技 ${p.profile.skill} · ${p.profile.level} 级），消耗此宠 ${p.profile.mp_cost} MP（当前 ${p.mp}）；实际效果以服务器结果为准。`:'选择施法宠和地图上的怪物，预览后确认；取消不发送请求。';
   const history=this.bound()&&this.previous?'此前宠技历史：'+this.describe(this.previous)+' 新登录不会补记旧请求成功。':'';
-  this.$('status').textContent=[op?this.describe(op):history,this.note,gate,'每宠冷却 5 秒；距离、射线与施放结果由服务器最终判定。'].filter(Boolean).join(' ');
+  this.$('status').textContent=[op?this.describe(op):history,this.note,gate,this.observation(),'每宠冷却 5 秒；距离、射线与施放结果由服务器最终判定。'].filter(Boolean).join(' ');
  }
 }
 root.PetTargetUI=PetTargetUI;
