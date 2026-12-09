@@ -32,3 +32,9 @@
 `python3 -B tests/browser/test_owner_weaken_live.py --help`离线成功，列出新参数；`git diff --check`通过。日志：`var/t954/owner-weaken-unit.log`、`var/t954/live-driver-help.txt`。最初创建日志目录受文件沙箱限制，按本任务独占目录授权重试后成功；此前没有执行测试或写入日志，不涉及产品失败。
 
 完成最小提交后停止待root审，无push。真实10学习、分配、施放、保存与恢复结果尚待root独立取得；本任务不宣称其通过，也不修复现有宠HP/MP恢复问题。
+
+## root集成与首次实际回城
+
+703a35ce经审查顺序集成3a6261a5。actual01 fresh576003→577057的唯一普通8593完整85/B0/66/68收据成立，槽1×95→94；GP4169154835、SP85、19项技能与全部其它保护资产相同。宠0HP10516→10526跨入图触发守卫，原stopped状态保留，正常offline578；没有10学习、分配或施放。root独立核原包SHA与代码指纹，见evidence/t954-bind-actual01/root-review.json。自然HP变化不等于宠保存修复。
+
+继续已有driver增加`--no-return`：非prepared必须fresh057，先于资产/移动检查拒绝其它地图，绝不再消耗回城卷轴；057沿原正常学习分配流程。47项driver/资产检查通过。初次新测试用历史地图collision前像导致旧complete检查先拒绝，原失败日志保留；将明确地图禁令提前，验证003及111零业务并保留057正向流程，未放宽资产检查。三份日志随本次证据归档。下一次必须fresh057并使用该标志，不能重放返回或技能9。

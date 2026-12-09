@@ -326,12 +326,14 @@ def recover_and_relogin(x, flow):
     x.report['completed_recovery_no_replay']=True; x.save()
 
 
-def run(x, raw, *, stop_after='cast', prepared=False, stationary_only=False, skill=9):
+def run(x, raw, *, stop_after='cast', prepared=False, stationary_only=False, skill=9, no_return=False):
     mode=skill_mode(skill)
     p=x.page; require(raw.exists(),'Existing sanitized RX capture required')
     p.goto(ORIGIN+'/',wait_until='domcontentloaded')
     p.wait_for_function('!!window.returnScrollUI && !!window.skillLearningUI && !!window.skillAllocationUI && !!window.'+mode['ui'])
     x.select_owned_character(0,CHARACTER); s=x.wait(ready); x.snapshot('fresh_entry',s)
+    require(not no_return or prepared or s['world']['map']=='057',
+            'Return already completed: fresh057 required; do not consume another scroll')
     flow=Flow(x,s,prepared=prepared,skill=skill); flow.check(s,'fresh_assets'); owner_motion(s)
     if prepared:
         x.report['prepared_cast_only']=True;x.save()
@@ -489,6 +491,7 @@ def main(argv=None):
     parser.add_argument('--gateway-pid',type=int,required=True)
     parser.add_argument('--stop-after',choices=('allocation','cast'),default='cast')
     parser.add_argument('--skill',type=int,choices=(9,10),default=9,help='Fixed skill mode; legacy default9, bind10')
+    parser.add_argument('--no-return',action='store_true',help='Full flow requires fresh057; never consume another return scroll')
     parser.add_argument('--prepared-cast',action='store_true',help='Fresh selected skill lv1/allocated5 only; forbids return/learning/allocation')
     parser.add_argument('--stationary-only',action='store_true',help='Prepared only: wait at most30s for current in-range target; no approach or pre-cast resync')
     a=parser.parse_args(argv); require(a.execute and a.gateway_pid>0,'Explicit root-owned execution required')
@@ -499,9 +502,9 @@ def main(argv=None):
     out.mkdir(exist_ok=False)
     raw=ROOT/'var/transition-packets.ndjson'; require(raw.exists(),'Capture must exist before login'); offset=raw.stat().st_size
     report=dict(status='running',actual_game_server=True,synthetic_events=False,gateway_pid_attested=a.gateway_pid,
-                ended_offline=False,stop_after=a.stop_after,skill=a.skill,
+                ended_offline=False,stop_after=a.stop_after,skill=a.skill,no_return=a.no_return,
                 source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
-                limits=[(f'Prepared cast only: no return item, learning or SP allocation; at most one{a.skill}lv1/40MP.' if a.prepared_cast else f'One return8593, one learn{a.skill}/70000GP, one5SP, at most one{a.skill}lv1/40MP.'),
+                limits=[(f'Prepared cast only: no return item, learning or SP allocation; at most one{a.skill}lv1/40MP.' if a.prepared_cast else ('No return scroll; ' if a.no_return else 'One return8593, ')+f'one learn{a.skill}/70000GP, one5SP, at most one{a.skill}lv1/40MP.'),
                         'No pending-cut, random0/14/refusal, damage-value, SQL or Windows acceptance claim.',
                         'Root authorizes strict fresh67 non-increasing clocks and same-cast exact40MP/99 review only.',
                         'Other asset review or unknown stops; no external evidence resumption or business retry.'])
@@ -509,7 +512,7 @@ def main(argv=None):
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless=True)
         x=OwnedSession(browser.new_page(viewport={'width':1440,'height':1100}),out,report,extra_sources=EXTRA)
-        try: run(x,raw,stop_after=a.stop_after,prepared=a.prepared_cast,stationary_only=a.stationary_only,skill=a.skill)
+        try: run(x,raw,stop_after=a.stop_after,prepared=a.prepared_cast,stationary_only=a.stationary_only,skill=a.skill,no_return=a.no_return)
         except Exception as error:
             report.update(status='stopped_requires_root_review',failure=dict(type=type(error).__name__,
                           message=str(error)[:1400] if type(error) is AssertionError else ''))

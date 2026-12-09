@@ -176,6 +176,16 @@ class OwnerWeakenLiveTests(unittest.TestCase):
         self.assertEqual(x.report['receipts']['returned']['operation']['status'],'confirmed')
         x.npc_menu.assert_not_called();cast.assert_not_called()
 
+    def test_completed_return_cannot_consume_again_when_fresh_map_differs(self):
+        import test_owner_weaken_assets as assets
+        for map_id in ('003','111'):
+            s=assets.initial();s['world']['map']=map_id
+            s['world']['skills'].append(dict(skill=9,level=1,allocated_sp=5))
+            x=Mock();x.report={'requests':[],'errors':[]};x.wait.return_value=s
+            with self.assertRaisesRegex(AssertionError,'Return already completed'):
+                d.run(x,Mock(),skill=10,no_return=True,stop_after='allocation')
+            x.click.assert_not_called();x.npc_menu.assert_not_called();x.write.assert_not_called()
+
     def test_bind_normal_ui_cast_routes_once_and_keeps_stationary_target_rules(self):
         before,body,alarm,mp=cast_fixture(10);after=deepcopy(before)
         after['packet_counts']['zone:send:152']=1
@@ -229,7 +239,7 @@ class OwnerWeakenLiveTests(unittest.TestCase):
              patch.object(d,'checked_walk',return_value=s), patch.object(d,'npc',return_value={'id':2,'key':'5:2'}), \
              patch.object(d,'read_rows',side_effect=[raw_learning,raw_allocation]), \
              patch.object(d,'recover_and_relogin') as recovery, patch.object(d,'cast_and_recover') as cast:
-            d.run(x,Mock(),skill=10,stop_after='allocation')
+            d.run(x,Mock(),skill=10,stop_after='allocation',no_return=True)
         self.assertEqual(x.npc_menu.call_args.args[:2],(256,(1,3,23)))
         self.assertEqual([v['path'] for v in x.report['requests']],['/api/skills/learn','/api/npc/close','/api/skills/allocate'])
         self.assertEqual([v['body']['skill'] for v in x.report['requests'] if 'skill' in v['body']],[10,10])

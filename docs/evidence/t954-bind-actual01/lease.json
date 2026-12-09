@@ -1,0 +1,24 @@
+{
+  "holder": "root",
+  "character": "arlen1707",
+  "slot": 0,
+  "purpose": "first skill10 ordinary return if needed, NPC256 learning70000GP, ordinary5SP; stop after allocation; no skill9 replay",
+  "gateway_pid": 2348,
+  "ssh_pid": 2347,
+  "runtime_record": "var/t953-loaded-runtime.json",
+  "before": {
+    "phase": "offline",
+    "epoch": 575,
+    "world_empty": true,
+    "pending_empty": true,
+    "zone_connections": 0
+  },
+  "asset_preimage": "Fresh login full snapshot in var/t954-bind-actual01/report.json before any business; historical state is not authorization preimage",
+  "output": "var/t954-bind-actual01",
+  "end_condition": "normal owned logout and root asset/packet review, no unknown retry",
+  "status": "released",
+  "started_at_utc": "2026-12-09T08:15:56.493895+00:00",
+  "ended_offline_epoch": 578,
+  "released_at_utc": "2026-12-09T08:17:46.580932+00:00",
+  "review": "Unique return confirmed; GP/SP/all19skills and other protected assets exact; only pet0HP+10跨入图观察, no full vital persistence acceptance; no10 learning/allocation/cast. Next flow must fresh057 and prohibit return."
+}
