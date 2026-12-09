@@ -1,0 +1,18 @@
+{
+  "status": "finite_original_base_art_accepted",
+  "actual_game_server": false,
+  "normal_chrome_checks": 7,
+  "root_asset_tests": 4,
+  "preserved_actors": 41,
+  "preserved_cache_files": 213,
+  "scope": [
+    341,
+    327,
+    278
+  ],
+  "limits": [
+    "synthetic placement and poses",
+    "no original combat timing/audio or Windows comparison",
+    "no new real summon"
+  ]
+}

@@ -150,8 +150,8 @@
       "sha256": "9df6dac98f55f2edc7388e7d56b1bcdcada003b2939ca039ec6cbbf8cec01d4a"
     },
     "gameplay-assets.js": {
-      "bytes": 1354281,
-      "sha256": "d7fd041364be95f562887978bf3b6514a5a7b0bb4276d3b1bdd0a337fa361656"
+      "bytes": 1444735,
+      "sha256": "ca442544fb957174f29e3ca96725871671023c851f4d8b94d2a0a0a9afec1790"
     },
     "gameplay/1.png": {
       "bytes": 311306,
@@ -856,6 +856,18 @@
     "pet-target/pet-target-assets.js": {
       "bytes": 892134,
       "sha256": "8dbe2155a067e559284fedaed97c630b5a2f6b05f6a7cd75a7a43d1b9e51e81a"
+    },
+    "gameplay/341.png": {
+      "bytes": 451824,
+      "sha256": "c207dcbfe99f2fe8b599aecfb1145785289366349aa445f91335c3b9279039aa"
+    },
+    "gameplay/327.png": {
+      "bytes": 891569,
+      "sha256": "f3f8aaf2d00ffaefe9ee3b1c9b6e8d393b38b62f7f2d9d104b48963787330d8a"
+    },
+    "gameplay/278.png": {
+      "bytes": 161437,
+      "sha256": "abb1ae4e36ce0ca22370759395a39a509eb450061503af865a8d994627b57400"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate."

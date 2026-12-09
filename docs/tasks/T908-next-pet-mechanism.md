@@ -11,3 +11,5 @@
 有限离线调查完成，见 `docs/research/t908-next-pet-mechanism.md` 与 `docs/evidence/t908-pet-mechanism/{probe.py,source.json,result.json}`。三条完整命名配置及历史variant1归档；优先341Lv38→21lv3怪物，15可同批复用宠目标通道并独立维护不完整昏迷观察，18正向目标另排。已明确现有variant0门禁及20/2/10、skill4观察硬编码的最小接线差异。当前部署/实服/生产实现均未由本任务验收。
 
 默认离线探针和--sources原源复跑通过并逐字相等；检查3条配置、142畸形Property、9组纯合成协议矢量、45差异，复用已确认来源与共享链，不普查公式。未联网/API/SQL/Chrome/游戏/进程/配置/原目录写入。无独有var；必要产物均跟踪入Git。提交后停写，由root验收集成及里程碑清理。
+
+Root43b41e6f已集成，--sources/default两探针逐字复跑一致；T912实际两行27列配置只读匹配。仅机制子范围已审，生产/实服不因此完成；无独有var，待本批安全清理。
