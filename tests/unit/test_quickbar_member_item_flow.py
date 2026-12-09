@@ -65,6 +65,15 @@ def used(before, item):
 
 
 class FiniteFlow(unittest.TestCase):
+    def test_explicit_readonly_observation_window_keeps_default_and_bound(self):
+        s=state();later=deepcopy(s);later['bridge_ms']+=181000
+        with self.assertRaises(AssertionError):f.asset_observation(s,s,later,None,consumed=False)
+        self.assertEqual(f.asset_observation(s,s,later,None,consumed=False,max_seconds=3600)['protected_differences'],[])
+        for cap in (True,0,-1,3601,3600.0):
+            with self.assertRaises(AssertionError):f.asset_observation(s,s,later,None,consumed=False,max_seconds=cap)
+        later['bridge_ms']=s['bridge_ms']+3600001
+        with self.assertRaises(AssertionError):f.asset_observation(s,s,later,None,consumed=False,max_seconds=3600)
+
     def test_first_stack_full_fields_and_no_skip_or_substitute(self):
         s=state();self.assertEqual(f.choose(s),source())
         for replacement in (dict(source(),count=True), dict(source(),extra=0), dict(source(),duration=1)):

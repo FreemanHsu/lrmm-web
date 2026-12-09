@@ -70,5 +70,9 @@
   "terminal-flags-02.json": {
     "bytes": 121,
     "sha256": "636a715369f1a906c875e44e087cd049ed61b6564e21a9f9bd2755396b1e5baf"
+  },
+  "t1067-review.md": {
+    "bytes": 4600,
+    "sha256": "4ef3cf61b801f2db344e37ce02b54faa4ce33ac53746fe19136dcc0e15f81dfa"
   }
 }

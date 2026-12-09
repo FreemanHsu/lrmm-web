@@ -1,0 +1,70 @@
+{
+  "files": {
+    "audit-01.log": {
+      "bytes": 3278,
+      "sha256": "04877989cc09becb4edf7ca33033f861750c0628b8a7179ad290605dc7768fd7"
+    },
+    "audit.json.gz": {
+      "bytes": 8636,
+      "sha256": "2afe15e9850fde38c7dfa8f3ed35c2230beb1ed4a0531056c18b7ca393d4a350"
+    },
+    "audit.py": {
+      "bytes": 7372,
+      "sha256": "c9c9b2932248d313164b62f18187f9fc4b85cdcc5a216041d4604eb95c8803d5"
+    },
+    "command.json": {
+      "bytes": 581,
+      "sha256": "eb904865e1360deff45313ab2349ddd33c8e942580aab47124d8bacd1ea680c9"
+    },
+    "execution.log": {
+      "bytes": 186,
+      "sha256": "7e56e9f5113f0da9341bd134e8ab977c2dc67bf148d9900cc011810842759e0b"
+    },
+    "lease-active.json": {
+      "bytes": 988,
+      "sha256": "444bec44efe26683491ea4b7c4b0733de300c5b842ed25b8fded60915a0a534c"
+    },
+    "lease.json": {
+      "bytes": 1494,
+      "sha256": "7cce87a80c95763da2e07c3383f956cf0bd14205c1165f401d9fc9bcfa81a560"
+    },
+    "offline-after.json": {
+      "bytes": 83191,
+      "sha256": "e172c68a7a1326893caacdab711395368dcdf0f89c40fb39a2929dd5fa922eff"
+    },
+    "packets.ndjson.gz": {
+      "bytes": 1801,
+      "sha256": "e05b68483b37664343d5f3aeb110e94564e093e6c75298af4f7b4233f4f2c4df"
+    },
+    "preflight.log": {
+      "bytes": 73,
+      "sha256": "75177065a7701b9c232c5fd53576208223d45fb5b50390f953f08394c14d8d83"
+    },
+    "report.json.gz": {
+      "bytes": 300508,
+      "sha256": "d7d7fe5bfc914afa5b044003adf84d1c53d0c52feb8a02c5c4e2853a536015f0"
+    },
+    "review.md": {
+      "bytes": 6420,
+      "sha256": "9a67382c9ddc4d62279061c7d8ac9945bf9d7c5a363b6d6ae1a52eb99559a8c9"
+    },
+    "runtime.json": {
+      "bytes": 212799,
+      "sha256": "51ac09c0f937faaa1cfd4b3604d91211f3d388c875ec61df0f56b3534279716c"
+    },
+    "root-partial-audit.json": {
+      "bytes": 2424,
+      "sha256": "4b415c45951a74f1156f6a978c5f599ce9c9c602ff3af8de32cefdbf4738ea67"
+    }
+  },
+  "report_original": {
+    "bytes": 7662614,
+    "sha256": "4b73e80bc340911aa827550bdd3fe750955a3ea88c0de2c2998f15a0f76c988d"
+  },
+  "raw_original": {
+    "bytes": 12815,
+    "sha256": "c4b8316ae58460028d4b38d3eba89c815d6ff465db2c208b5b0fe7adc41355c7"
+  },
+  "original_status": "failed",
+  "all_recalls_verified": false
+}

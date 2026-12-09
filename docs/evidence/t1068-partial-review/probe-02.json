@@ -1,0 +1,52 @@
+[
+  {
+    "case": "correct_unchanged",
+    "accepted": true
+  },
+  {
+    "case": "bad_report_sha",
+    "accepted": false,
+    "error": "AssertionError",
+    "message": "Partial original or audit changed"
+  },
+  {
+    "case": "bad_audit_sha",
+    "accepted": false,
+    "error": "AssertionError",
+    "message": "Partial original or audit changed"
+  },
+  {
+    "case": "unconfirmed_material",
+    "accepted": false,
+    "error": "AssertionError",
+    "message": "Source0 is completed and must never be replayed"
+  },
+  {
+    "case": "source0_reappears",
+    "accepted": false,
+    "error": "AssertionError",
+    "message": "Pet roster changed"
+  },
+  {
+    "case": "pocket0_opaque_time_change",
+    "accepted": false,
+    "error": "AssertionError",
+    "message": "Completed pocket source or existing pocket raw changed"
+  },
+  {
+    "case": "gold_change",
+    "accepted": false,
+    "error": "AssertionError",
+    "message": "Unclassified partial preparation fresh assets"
+  },
+  {
+    "case": "inventory_count_change",
+    "accepted": false,
+    "error": "AssertionError",
+    "message": "Unclassified partial preparation fresh assets"
+  },
+  {
+    "case": "permitted_inventory_timer",
+    "accepted": true
+  }
+]

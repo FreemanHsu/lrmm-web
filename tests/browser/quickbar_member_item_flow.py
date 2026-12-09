@@ -97,7 +97,7 @@ def entry_proof(rows, s):
     return dict(epoch=s['epoch'], owner66=p, pets67=len(observed), full68=True)
 
 
-def asset_observation(initial, previous, s, item, *, consumed):
+def asset_observation(initial, previous, s, item, *, consumed, max_seconds=MAX_SECONDS):
     """Reuse the complete stable asset projection; separately retain all vitals.
 
     Pet HP/MP changes are observations, never a persistence pass. Cross-entry
@@ -106,9 +106,10 @@ def asset_observation(initial, previous, s, item, *, consumed):
     only evidenced inventory/packet timers and active543 three3709 may vary.
     """
     current(s)
+    require(type(max_seconds) is int and 0 < max_seconds <= 3600, 'Finite explicit observation cap required')
     stamps = [q['bridge_ms'] for q in (initial, previous, s)]
     require(all(type(v) in (int, float) and isfinite(v) for v in stamps)
-            and stamps[0] <= stamps[1] <= stamps[2] and stamps[2] - stamps[0] <= MAX_SECONDS * 1000,
+            and stamps[0] <= stamps[1] <= stamps[2] and stamps[2] - stamps[0] <= max_seconds * 1000,
             'Finite monotonic observation window required')
     a, b = assets(initial['world']), assets(s['world'])
     evidence = dict(vitals=[], pet_raw_changes=[], timers=[], pet_equipment_timers=[],

@@ -1,0 +1,11 @@
+{
+  "accepted": true,
+  "report_status": "failed",
+  "report_sha256": "4b73e80bc340911aa827550bdd3fe750955a3ea88c0de2c2998f15a0f76c988d",
+  "audit_sha256": "4b415c45951a74f1156f6a978c5f599ce9c9c602ff3af8de32cefdbf4738ea67",
+  "all_recalls_verified": false,
+  "confirmed_slots": [
+    0
+  ],
+  "prior_epoch": 744
+}

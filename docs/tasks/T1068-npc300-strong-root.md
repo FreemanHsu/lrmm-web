@@ -11,3 +11,13 @@ root当前只改驱动/文档，运行gateway仍加载09b33b46。预检绑定原
 当前root外壳只是草稿/编译通过，仍需与T1066/T1067交付审查、有限离线拒绝测试、当前角色前像和实际调用吻合后执行。无新SQL；T1061 slot2 before02不能当slot0存档前像，选定保存需另有严格身份合同。
 
 有限根审：召回未决/移动/错误源与缺少准备前像原6反例均拒绝；原确认链及错误回调/错SHA/错资产分别核验。正常退出材料另补connected/ready/latest/ended_offline，八例核验。T1067与真实root回调/dispatch离线组合0/1/3召回、错误回执/缺乱包、错误epoch后只close三组通过。原探针失败日志均保留evidence/t1068-root-review；这些不是实服证据。
+
+## preparation01真实结果与独立继续条件
+
+744唯一active0→pocket0原BC/53/8E/67已确认，源MP/maxMP295→211、三3709秒数35049→35046；组件的“不下降”保守测试假设触发停止，原failed不改。其余七宠和完整经济资产独审核同，尾包两活动宠MP731→750另为原包观察。正常745退出/原attempt744完整关闭，操作权已释放；无第二召回、移动、NPC或resync。见evidence/t1068-preparation01。
+
+T1070主审五源SHA与14原ELF窗口：原BattleOff撤主人出战效果，Refresh重算上限，SendRefreshSTS在发BC前MP=min(MP,maxMP)；本源三3709只EXP，主人两9002解释211×140%截断295。该机制不等于跨入图保存修复；当前配置/运行指令追踪未新取。T1071只拟在已审当前召回源BC/精确装备profile接受原式夹限，非源、BD、HP下降与未知变化仍停。
+
+允许另一次fresh准备的根条件：固定原01报告/partial-audit SHA、原failed/已确认唯一source0、正常745终态与当前一致；fresh完整八宠与最后在线经济前像通过既有quickbar asset_observation（显式只读比较窗口≤3600秒，默认180秒不改），九库存timer按地址核，所有已口袋120B必须逐字同，旧active0不得重现。活动HPMP差异及原尾包750→fresh变化明确列observed/decreased，persistence=false；不借新的鲜明基线抹掉债务。没有完成三只不得进入route。根对全部准备完成的报告/审核门仍独立保留。
+
+partial根审原timer记录无item字段触发KeyError的离线失败已保留；修复从完整库存同地址取item，未改helper输出合同。真实partial材料、允许timer、错SHA/未确认/source0重现/口袋raw/GP/数量定向探针通过，尾包差异单列。见evidence/t1068-partial-review。仅测试工具的asset_observation新增有限max_seconds参数；13相关检查通过。
