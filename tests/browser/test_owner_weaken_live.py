@@ -328,7 +328,7 @@ def run(x, raw, *, stop_after='cast', prepared=False):
         x.report['return_skipped'] = 'Fresh complete057 entry; no return item needed or resent'
         x.save()
     # Existing bounded normal-party movement; NPC coordinates are planning hints.
-    s=checked_walk(x,flow,[85,118],limit=24,stop_when=near_npc,allow_collision_replan=True)
+    s=checked_walk(x,flow,[85,118],limit=24,stop_when=near_npc,allow_collision_replan=True,collision_replan_limit=16)
     flow.check(s,'near_npc'); flow.budget(s); npc(s,256,near=True); x.shot('near-choice-mirror')
     s=x.npc_menu(256,(1,3,22),lambda state,menus:(flow.check(state,'npc_menu_'+str(menus)),flow.budget(state)))
     candidate=learning_candidate(s)
@@ -361,7 +361,7 @@ def cast_and_recover(x,flow,s,raw):
         # Normal 003 entry supplies a fresh stationary report; never rewrite it.
         if str(error) not in ('No fresh stationary monster in range; no cast','Fresh stationary owner required'): raise
         # Previously verified normal east exit; never force a map or teleport.
-        s=checked_walk(x,flow,[180,84],transition='003',limit=32,allow_collision_replan=True)
+        s=checked_walk(x,flow,[180,84],transition='003',limit=32,allow_collision_replan=True,collision_replan_limit=16)
         require(writes(s).get('zone:send:152',0)==0,'Unexpected cast before target')
         try: body=cast_intent(s)
         except AssertionError as error:
