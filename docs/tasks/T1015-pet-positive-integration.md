@@ -1,0 +1,13 @@
+# T1015 · 宠18本人正向机制集成
+
+起点057a46ac；root负责公共接口、当前配置、正常页面和唯一实服权。不是重复19/15/21，也不把已有负向宠技证据当正向18通过。复用T908/T923已归档原协议，不再普查全部技能。完整目标持续，18的真实前件与实现并行推进。
+
+唯一已知278/Lv35/state1在自有slot2角色1707120702的口袋5；不是slot0 arlen1707的宠。最近T944真实562/final时该主人Lv15/XP23100/next23569、地图023[166,39]、六口袋无活动宠，均只历史研究前像。arlen200不能代替其等级或借用其宠。真实18需正常复活、该角色正常成长至原召唤等级规则允许、正常8D→8F/BC出战、fresh278/35/state0/MP及全资产再确认。无需重新询问已授权虚拟资产；不能DB/GM造结果或重发未决。多人账号仍旧待答，不阻塞本机制。
+
+固定首批18lv3/278lv35/variant0，仅宠→本人kind3，16宠MP、8格、每宠共享CD5000、effect5、原duration6000但不预测当前剩余或本地清。原T923两mask/完整Property/Data/race及原私有身份协议保持；当前配置需独立固定SELECT核唯一、完整字段和字节。原18到自宠、覆盖/抵消、随机/收益/完整原视听/Windows另欠，不假按钮/假效果。
+
+公共请求按T923精确 `POST /api/skill/pet-positive {epoch,request_id,caster:{slot,generation,resource,level},target:{kind:3,id,entry_generation},expected:{skill:18,level:3,mp_cost:16}}`。私有5B仅当前已鉴权连接内部提供；client窄sender固定18/3。caster槽与owner实体、私有角色槽三者不可混。
+
+T1016只负责新gateway/pet_positive_skill.py及窄unit/task：profile(caster)、caster_variant(caster)、pet_positive_request(slot,owner_id,identity)、PetPositiveCast(request_id,caster,target,before_mp,max_mp,barrier)。profile沿T923冻结字典；纯类public沿pet_target加effect_observed/expected.effect5，observe_stats(slot,values,seq)、observe_alarm(parsed99,seq)、observe_effect(parsed45,seq)、finish()；统一水位/严格字段/副本/终态。确认必须宠相邻16MP+99(1)+本人18:5真实开始45三证，六排列；未知/矛盾不重发。host提供epoch/start/CD/prior与当前权威归约，纯类不修改HP/MP/effects、不计时、不联网。
+
+T1017只核slot2成长与原召唤依赖的可执行有限方案，复用现有登录/导航/战斗/原B6/B8/资产比较；不得执行游戏或改公共源码。所有子agent使用GPT-6-Astra/high、明确短期停止点，离线交付待root顺序验收。后端/session/UI在纯接口收束后分派，不让多个agent覆盖公共代码。
