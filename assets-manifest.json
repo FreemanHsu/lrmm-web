@@ -1068,6 +1068,22 @@
     "npc/963.png": {
       "bytes": 23295,
       "sha256": "bd459de3f6e35a8eced2620b85369c89c13dafada50d006560dc73b3c49f841d"
+    },
+    "pet-positive/pet-positive-assets.js": {
+      "bytes": 2961656,
+      "sha256": "0035633174ce373824f2f2618d98f785dce0df21eba40886ae78839c425823a6"
+    },
+    "pet-positive/0096.wav": {
+      "bytes": 111712,
+      "sha256": "14a9338fde3a586fc30687ccbb6e6063ef1899c56d3d253139ee8475d5bdb10a"
+    },
+    "pet-positive/manifest.json": {
+      "bytes": 196447,
+      "sha256": "a65ea87fc355ff948832749366d6bf368706a6464863c0c5d964a24a6836f48b"
+    },
+    "pet-positive/0169.wav": {
+      "bytes": 39488,
+      "sha256": "ef2f307a57e2c2646c8de1a4a4dfbb9e5ced4aa9b18c32016d04b38b88837940"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate. T956 adds fixed owner9lv1 dual ef090/091, type0 action3 and WAV97; target action2/species audio and Windows parity remain partial. T958 adds owner10lv1 ef060 plus local cosmetic CRT-mod3 ef061/062/063 and two WAV98 creation requests; original RNG seed sequence and Windows mixer remain unverified."

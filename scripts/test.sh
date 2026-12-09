@@ -157,6 +157,7 @@ node tests/js/test_pet_target_drag.js
 node tests/js/test_pet_debuff_ui.js
 node tests/js/test_pet_target_presentation.js
 node tests/js/test_pet_family_presentation.js
+node tests/js/test_pet_positive_presentation.js
 
 if [ -f web/pet543/pet543-assets.js ]; then
   node tests/js/test_pet543_renderer.js web/pet543/pet543-assets.js
