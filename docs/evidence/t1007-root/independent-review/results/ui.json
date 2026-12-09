@@ -1,0 +1,51 @@
+[
+  {
+    "name": "real_public_receipts_to_UI",
+    "finding": "P1 started_ms drift rejects confirmed and same-context refresh",
+    "states": [
+      {
+        "input": "pending",
+        "input_started": 1000,
+        "accepted_status": "pending",
+        "accepted_started": 1000,
+        "busy": true
+      },
+      {
+        "input": "pending",
+        "input_started": 2000,
+        "accepted_status": "pending",
+        "accepted_started": 1000,
+        "busy": true
+      },
+      {
+        "input": "pending",
+        "input_started": 2000,
+        "accepted_status": "pending",
+        "accepted_started": 1000,
+        "busy": true
+      },
+      {
+        "input": "confirmed",
+        "input_started": 2000,
+        "accepted_status": "pending",
+        "accepted_started": 1000,
+        "busy": true
+      }
+    ],
+    "after_refresh": "pending",
+    "busy": true
+  },
+  {
+    "name": "production_quickbar_shared_gate",
+    "status": "pass",
+    "checks": [
+      "skill25 quickbar reuses preview",
+      "preview does not self-lock",
+      "pet skill and fireball busy block both entries",
+      "owner incomplete effects block pet",
+      "occupied owner10 allows pet, blocks self",
+      "fresh slot0 without motion_revision accepted"
+    ],
+    "boundary": "No browser/key event/DOM rendering acceptance"
+  }
+]

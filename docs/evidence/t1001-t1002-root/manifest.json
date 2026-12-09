@@ -22,5 +22,9 @@
   "t1002/verification.json": {
     "bytes": 1008,
     "sha256": "ca0c9d55c9b90cd6b02f81aa3e6c223ce58f10f1cca68bfe613a935347577da7"
+  },
+  "client-sender-root.log": {
+    "bytes": 862,
+    "sha256": "6b81057fa76fc57dc14895b1a58587d63bc6ee6261fee95dfd9c32ad90a8aab0"
   }
 }

@@ -1,0 +1,26 @@
+[
+  {
+    "name": "fixed_public_timing_receipts",
+    "status": "pass",
+    "evidence": {
+      "started": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ],
+      "statuses": [
+        "pending",
+        "pending",
+        "pending",
+        "confirmed",
+        "confirmed"
+      ],
+      "writes": 1,
+      "write_ms": 2000,
+      "cooldown_until": 5000,
+      "prewrite99_counted": false
+    }
+  }
+]

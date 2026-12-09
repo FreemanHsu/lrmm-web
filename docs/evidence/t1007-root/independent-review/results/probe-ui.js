@@ -1,0 +1,32 @@
+const fs=require('fs'),vm=require('vm'),path=require('path'),{createRequire}=require('module');
+const root=path.resolve(__dirname,'..'),fixture=root+'/tests/js/test_owner_cleanse_ui.js';
+const prelude=fs.readFileSync(fixture,'utf8').split('const tests=[];')[0];
+const custom=`
+const results=[];
+const receipts=JSON.parse(fs.readFileSync(${JSON.stringify(root+'/results/timing-receipts.json')},'utf8'));
+const s=state(1);s.epoch=1;s.world.skill_effects.epoch=1;s.world.player.stats[11]=100;s.world.skill_effects.effects=[];
+const x=setup(s);x.live.epoch=1;x.ui.sync(s);
+const states=[];for(const op of receipts){x.event(op);states.push({input:op.status,input_started:op.started_ms,accepted_status:x.ui.operation?.status,accepted_started:x.ui.operation?.started_ms,busy:x.ui.busy})}
+assert.equal(x.ui.operation.status,'pending');assert.equal(x.ui.operation.started_ms,1000);assert.equal(x.ui.busy,true);
+s.world.skill_operation=receipts.at(-1);s.last_event_id=100;x.ui.sync(s);
+assert.equal(x.ui.operation.status,'pending');assert.equal(x.ui.busy,true);
+results.push({name:'real_public_receipts_to_UI',finding:'P1 started_ms drift rejects confirmed and same-context refresh',states,after_refresh:x.ui.operation.status,busy:x.ui.busy});
+const q=setup(state(1));delete q.live.motion.get(0).motion_revision;
+const w=q.ui.world;w.player.name='synthetic';w.player.type=0;
+const win={ownerCleanseUI:q.ui,worldPreview:{},gameplay:{world:w,skillPanel:{selected:false,open:()=>{}}}};
+const host=vm.createContext({window:win,document:{},location:{origin:'offline://synthetic'},live:q.live,liveWorld:w});
+const hostSource=fs.readFileSync(${JSON.stringify(root+'/web/world-player.js')},'utf8');
+const shared=hostSource.slice(hostSource.indexOf('const allocationSharedGate='),hostSource.indexOf('window.worldPreview.heroRevivalGate='));
+const gateLine=hostSource.split('\\n').find(l=>l.startsWith('window.worldPreview.ownerCleanseGate='));
+vm.runInContext(shared+'\\n'+gateLine,host);
+q.view.ownerCleanseGate=()=>win.worldPreview.ownerCleanseGate();
+vm.runInContext(fs.readFileSync(${JSON.stringify(root+'/web/quickbar-integration.js')},'utf8'),host);
+const qb=Object.create(win.QuickbarIntegration.prototype);qb.v={live:q.live,liveWorld:w,selfEvasionGate:()=>win.worldPreview.ownerCleanseGate()};
+assert.equal(qb.activate({kind:'skill',id:25,caster:0}).ok,true);assert.equal(q.ui.busy,true);assert.equal(q.ui.previewValid(),true);q.ui.cancel();
+win.petTargetUI={busy:true,paint(){}};assert.equal(qb.activate({kind:'skill',id:25,caster:0}).ok,false);assert.equal(q.ui.select(),false);delete win.petTargetUI;
+win.fireballUI={busy:true,getProfile(){return null}};assert.equal(qb.activate({kind:'skill',id:25,caster:0}).ok,false);assert.equal(q.ui.select(),false);delete win.fireballUI;
+w.skill_effects.complete=false;q.choose('pet0');assert.equal(q.ui.select(),false);w.skill_effects.complete=true;w.skill_effects.effects.push({skill:7,effect:10});assert.equal(q.ui.select(),true);q.ui.cancel();q.choose('self');assert.equal(q.ui.select(),false);
+results.push({name:'production_quickbar_shared_gate',status:'pass',checks:['skill25 quickbar reuses preview','preview does not self-lock','pet skill and fireball busy block both entries','owner incomplete effects block pet','occupied owner10 allows pet, blocks self','fresh slot0 without motion_revision accepted'],boundary:'No browser/key event/DOM rendering acceptance'});
+fs.writeFileSync(${JSON.stringify(root+'/results/ui.json')},JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2));
+`;
+vm.runInNewContext(prelude+'\n'+custom,{require:createRequire(fixture),__dirname:path.dirname(fixture),console,process});

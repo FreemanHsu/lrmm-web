@@ -1,0 +1,23 @@
+{
+  "holder": "root",
+  "character": {
+    "slot": 0,
+    "name": "arlen1707"
+  },
+  "purpose": "One fixed read-only active-pet HP/MP SELECT before next fresh login; no game login or save writes",
+  "gateway_pid": 56223,
+  "ssh_pid": 56222,
+  "before": {
+    "phase": "offline",
+    "epoch": 646,
+    "zone_connections": 0
+  },
+  "preimage": "Prior independent fresh644/resync645 ended offline646, protected roster 543/2035/2034; HPMP persistence remains unresolved",
+  "status": "released",
+  "started_at_utc": "2026-12-09T12:59:20.156226+00:00",
+  "source_commit": "a046be80ae10be3c331bc9d3d35b678c4a570dca",
+  "end_condition": "One numeric query, console logout and same offline epoch checked; release before separate login authority",
+  "released_at_utc": "2026-12-09T13:00:34.452639+00:00",
+  "ended_offline_epoch": 646,
+  "review": "Fixed three owned active-pet rows read; next fresh first BC/67 still required; no save-queue or clamp execution proof"
+}

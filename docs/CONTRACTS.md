@@ -2,9 +2,15 @@
 
 本条覆盖T995/T997关于5仅静止怪的工程门；主人仍必须权威静止。HTTP expected新增必填target_motion_revision，目标身份/receipt仍原三字段。kind4每新入场revision0，78/6E每次递增，同值亦撤销未发预览；HTTP入口及最终write均核。仅按当前reportedC<=8请求，不能保证服务器执行时坐标或AI目标不变；最终99/MP/HP结果仍权威、拒绝/未知不重发。发送后运动不取消原身份收据。详见tasks/T1003-snatcher-moving-target.md；原T975/T991语义依据，实服单独记录。
 
-## 待实施：主人25解毒术原合同 · T999/T1000
+## 当前接口：主人25解毒术 · T1007（覆盖T999待实施状态）
 
-十进制25=解毒，17=宠治愈。原25对本人/自有存活出战宠清effect8和15的到期时间，不清9；已有8毒本人和所有自宠均不能要求25:10开始45。施放MP+99与逐槽45结束观察分开；45无因果/请求标识，自宠目前无完整效果表来源，不借主人66。无毒也可消费成功，不能冒充解除有毒。原三级40/50/60MP、8格、3000/4000/5000CD；当前配置未核，不开放按钮。T999四源/47窗口root重核、T1000独立21项通过，原证/接口未变；并发文档漂移独立记录。证据evidence/t999-owner-cleanse-contract、t1000-cleanse-review。
+原合同T999/T1000继续有效，当前配置T1001三级3×25字段及名称/mask字节已核。独立OwnerCleanseSession已接公共MRO、45权威reducer后的原包观察及每包continuity；正常I/F1默认本人、可选自有出战槽0..2。`POST /api/skill/owner-cleanse`精确`{epoch,request_id,expected:{skill:25,level,mp},target:{kind,id,generation,resource}}`，id是本人entity；self kind3/gen0/resource0，自宠kind0..2/当前generation/resource。私有身份仅sender从当前socket取得，HTTP禁止提供。主人及宠静止、8格、完整资产/已学/效果门；本人已占10暂拒，宠效果前像始终unknown。
+
+三级40/50/60MP与3000/4000/5000共享CD。MP相邻精确扣费+匹配99(1)确认消费；写后45精确8/15前像结束另列，25:10不算清毒、9保留、因果false。本人有8或自宠不要求25:10开始。无毒也可消费；宠无完整效果表，不借主人66称全清。已确认同目标收据可单调追加45，新操作/替换/死亡/新entry停止归属，旧成功不回滚。
+
+原宠BC/BD经PetLifecycle完整重放，只允许同代HP/MP更新及一致投影，非vital/原67身份/装备/资产仍精确；宠MP不能作主人消费证据，此规则不修复持久化回退。public started_ms固定预约时刻，内部write_started_ms独立记录最终写包，CD用后者；T1009已复现并修正双pending时间漂移导致UI拒绝confirmed的问题，原失败及跨Python→UI复验保留evidence/t1007-root。
+
+正常Chrome本人/自宠17项有限离线检查通过，82相关后端含40会话、23组独立UI及原有快捷/技能互斥通过；尚无真实25施放或解除毒。T1008原25lv3双ef253/双234与750ms type0动作已研究，但ef253.ina缺末六步启用记录，不能猜补完整动画。当前开放协议和真实状态入口，完整原视听/Windows单列欠项。
 
 ## 当前抢夺术5七级原表现接线 · T997
 

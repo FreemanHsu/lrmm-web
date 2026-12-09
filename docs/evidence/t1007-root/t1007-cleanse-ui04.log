@@ -1,0 +1,24 @@
+PASS three exact learned profiles; self default; read-only host profile
+PASS self and all three pets use owner entity; one exact HTTP; never expose private fields or mutate authority
+PASS cancel and target changes never send; pet preview honestly unknown; complete empty self allows no-poison consumption
+PASS profile, learned completeness, live owner and MP gates fail closed
+PASS incomplete or stale owner effect projection stays unknown; known occupied10 blocks
+PASS pocket, dead, variant1, stale roster, malformed stats and old-generation pets unavailable
+PASS static motion, eight cells, no pending/ordinary attack and shared gate enforced
+PASS production owner motion omits revision; current pets still require it
+PASS all preview preimage/context changes cancel before send; pet replacement never falls back to self
+PASS malformed receipts, wrong identity/epoch/level and missing MP or success cannot acknowledge
+PASS confirmed receipt permits monotonic exact end sets, but rejects rollback or fixed-evidence mutation
+PASS end8 of different stored skill and end10 never match poison preimage
+PASS pet receipts never complete table; confirmed later45 survives motion but cannot bind replacement
+PASS partial evidence refreshes once; pending evidence and end sets cannot roll backward
+PASS HTTP is not ACK; response or loss refreshes once without retry or refund
+PASS gateway pre-submit rejection releases and retires; late rejection cannot undo receipt
+PASS unknown 0/9/14 stays unresolved; safe 2..8 rejection releases; terminal receipts latch
+PASS stale event ID/stream/epoch ignored; context change retires delayed HTTP and old receipt
+PASS new request retires old confirmed end appends and late HTTP; previous epoch is display-only
+PASS duplicate confirmed and monotonic45 append preserve a newer unsent preview
+PASS new-epoch snapshot accepts its own lower event watermark, and old pet generations never restore
+PASS public accumulated ends may exceed one packet; all entries remain exact unique byte pairs
+PASS skills_state capability is strict and old snapshot cannot restore preview
+23 owner cleanse UI synthetic tests passed
