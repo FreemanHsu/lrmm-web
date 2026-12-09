@@ -1,0 +1,26 @@
+{
+  "command": "sh scripts/test.sh",
+  "source_commit": "5bceb9c5f84d45631b47f2effc38823e0e1ffcb4",
+  "exit_code": 0,
+  "python_total": 6967,
+  "python_skipped": 3,
+  "skipped_cases": [
+    "setUpClass (test_forest_attached_effect.ForestBuildTests) ... skipped 'Explicit LRMM_CLIENT_ROOT absent; fixture pixel test still runs'",
+    "test_original_pixels_anchors_hidden_steps_actors_wavs_and_determinism (test_pet_family_assets.PetFamilyAssetsTests.test_original_pixels_anchors_hidden_steps_actors_wavs_and_determinism) ... skipped 'explicit original source path required'",
+    "test_explicit_original_pack_pixels_hidden_steps_audio_and_determinism (test_pet_target_assets.PetTargetAssetsTests.test_explicit_original_pack_pixels_hidden_steps_audio_and_determinism) ... skipped 'explicit original client not requested'"
+  ],
+  "all_script_js_completed": true,
+  "cached_map_trajectory_checks_completed": true,
+  "log_path": "var/t922-default-retry.log",
+  "log_sha256": "4756a1dc87fef2376f0c74104be31edc7d125dbfbd2400efe9d6342e04b519a3",
+  "new_original_pet_family_separate_tests": {
+    "total": 9,
+    "skipped": 0,
+    "log_path": "var/t922-family-assets-tests.log",
+    "log_sha256": "fdc10f0c7ee817aa6cf821e4cca67cf4020376649466268ad2a7c484ba8b6df0"
+  },
+  "limits": [
+    "Default source-specific forest and pet20/pet-family opt-in tests explicitly skipped; only pet-family source test additionally run this milestone.",
+    "No new live/Windows/browser compatibility claim from default tests."
+  ]
+}

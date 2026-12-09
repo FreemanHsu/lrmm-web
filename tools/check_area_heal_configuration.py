@@ -41,7 +41,16 @@ PET_ACTIVE_QUERY=PET_DEBUFF_QUERY.replace('d.level=3','d.level=7').replace('THEN
 PET_ACTIVE_EXPECTED=[[15,7,50,8,0,24,5000,5500,15,0,0,4,0,7,8,1,8,1,1,1,1,1,0,10,0,7,1],
                      [21,7,50,8,0,24,0,5000,21,0,0,7,10,7,8,1,8,1,1,1,1,1,0,10,0,6,1]]
 
+# T923 exact existing pocket543/Lv200: negative pet fireball, not positive18.
+PET19_QUERY=QUERY.replace('=12','=19').replace("'t1111000'","'t0000001'").replace("'t1111010'","'t0001111'").replace('d.level IN (1,2)','d.level=7')
+PET19_QUERY=PET19_QUERY.replace(' FROM S_Data.s_SkillData d JOIN',
+ ",COALESCE(HEX(p.name)='E781ABE79083E69CAF',-1),COALESCE(p.upgradeType,-1),COALESCE(p.rquireUpdateType,-1),COALESCE(p.learningGold,-1),COALESCE(p.learningSP,-1)"
+ +",COALESCE((SELECT m.race FROM S_Data.s_monster m WHERE m.type=543 LIMIT 1),-1),(SELECT COUNT(*) FROM S_Data.s_monster m WHERE m.type=543)"
+ +' FROM S_Data.s_SkillData d JOIN')
+PET19_EXPECTED=[[19,7,50,8,0,24,0,5000,19,0,0,0,10,7,8,1,8,1,1,1,1,1,0,10,0,0,1]]
+
 def family_spec(family):
+    if family=='pet19':return PET19_QUERY,PET19_EXPECTED,'docs/research/t923-positive-pet-contract.md'
     if family=='pet-active':return PET_ACTIVE_QUERY,PET_ACTIVE_EXPECTED,'docs/tasks/T918-current-active-pet-family.md'
     if family=='heal':return QUERY,EXPECTED,'docs/tasks/T859-area-heal-scope.md'
     if family=='damage':return DAMAGE_QUERY,DAMAGE_EXPECTED,'docs/tasks/T875-area-damage-scope.md'
@@ -55,7 +64,7 @@ def classify(rows, family="heal"):
             and all(type(v) is int for v in r) for r in rows) and rows==expected)
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--family',choices=('heal','damage','pet20','pet-debuff','pet-active'),default='heal');p.add_argument('--setup-doc',required=True,type=Path);p.add_argument('--output',required=True,type=Path);a=p.parse_args();out=a.output.resolve()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--family',choices=('heal','damage','pet20','pet-debuff','pet-active','pet19'),default='heal');p.add_argument('--setup-doc',required=True,type=Path);p.add_argument('--output',required=True,type=Path);a=p.parse_args();out=a.output.resolve()
     if not out.is_relative_to(ROOT/'var')or out.exists():p.error('Fresh var output required')
     query,expected,task=family_spec(a.family)
     paths=('tools/check_area_heal_configuration.py','tools/owned_console_query.py','tools/check_starter_reward_save.py','tools/check_inventory_save.py',task)

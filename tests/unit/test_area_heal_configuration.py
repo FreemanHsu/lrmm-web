@@ -4,10 +4,21 @@ from copy import deepcopy
 import sys
 import unittest
 sys.path.insert(0, str(_paths.ROOT / 'tools'))
-from check_area_heal_configuration import EXPECTED, DAMAGE_EXPECTED, QUERY, DAMAGE_QUERY, classify, family_spec, PET_ACTIVE_QUERY, PET_ACTIVE_EXPECTED, PET20_QUERY, PET20_EXPECTED, PET_DEBUFF_QUERY, PET_DEBUFF_EXPECTED
+from check_area_heal_configuration import EXPECTED, DAMAGE_EXPECTED, QUERY, DAMAGE_QUERY, classify, family_spec, PET_ACTIVE_QUERY, PET_ACTIVE_EXPECTED, PET19_QUERY, PET19_EXPECTED, PET20_QUERY, PET20_EXPECTED, PET_DEBUFF_QUERY, PET_DEBUFF_EXPECTED
 
 
 class AreaHealConfigurationTests(unittest.TestCase):
+    def test_pet19_exact_current_candidate_and_all_fields_required(self):
+        self.assertTrue(classify(PET19_EXPECTED,'pet19'))
+        self.assertFalse(classify(PET_ACTIVE_EXPECTED,'pet19'))
+        self.assertFalse(classify(PET19_EXPECTED+PET19_EXPECTED,'pet19'))
+        for j,v in enumerate(PET19_EXPECTED[0]):
+            for wrong in (v+1,True,None):
+                bad=deepcopy(PET19_EXPECTED);bad[0][j]=wrong
+                self.assertFalse(classify(bad,'pet19'))
+        for text in ('d.skill_index=19','d.level=7','m.type=543','E781ABE79083E69CAF'):
+            self.assertIn(text,PET19_QUERY)
+
     def test_active_pet_level7_exact_cost_duration_cooldown_and_identity(self):
         self.assertTrue(classify(PET_ACTIVE_EXPECTED,'pet-active'))
         self.assertFalse(classify(PET_DEBUFF_EXPECTED,'pet-active'))

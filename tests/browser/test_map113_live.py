@@ -1,4 +1,4 @@
-"""T799/T810 root-only bounded ordinary map flow (default113; --map114).
+"""T799/T810 root-only bounded ordinary map flow (default113; --map114 or --map006).
 
 Import / --digest are offline. Only --execute launches Chrome. No historical
 asset preimage, game configuration, SQL, process control or synthetic events.
@@ -37,7 +37,21 @@ EXTRA114 = EXTRA + ('docs/evidence/t803-map114-source.json',
                     'web/maps/114/world-data.js', 'web/maps/114/world.json',
                     'web/maps/114/world-validation.json', 'web/maps/114/ground-atlas.png',
                     'web/maps/114/objects-atlas.png')
+GATES006 = {'003': (102, (69,78,27,30), '006', (50,62,215,219)),
+            '006': (103, (48,63,220,226), '003', (70,77,33,36))}
+EXTRA006 = (__file__, 'tests/browser/test_pet_heal_live.py', 'tests/browser/test_fireball_live.py',
+            'docs/research/t924-next-playable-map.md', 'docs/evidence/t924-map006-config/root-review.json',
+            'tools/map-registered-regions.json', 'assets-manifest.json',
+            'web/maps/003/world-data.js', 'web/maps/003/world.json',
+            'web/maps/006/world-data.js', 'web/maps/006/world.json',
+            'web/maps/006/world-validation.json', 'web/maps/006/ground-atlas.png',
+            'web/maps/006/objects-atlas.png')
+
 MODES = {
+    '006': dict(gates=GATES006, starts=('003',), target='006', returned='003',
+                character=(2,'1707120702'),approach=(('003',48),),interior=((0,-6),(-4,-6),(4,-6),(0,-4)),
+                max_moves=64,max_seconds=900,extra=EXTRA006,
+                output_prefix='t927-map006-actual',route='003->006->003'),
     '113': dict(gates=GATES, starts=('112', '111'), target='113', returned='111',
                 approach=(('112', 24), ('111', 40)), interior=((0,-6),(-4,-6),(4,-6),(0,-4)),
                 max_moves=MAX_MOVES, max_seconds=MAX_SECONDS, extra=EXTRA,
@@ -117,10 +131,10 @@ def party_motion(s):
                 'Complete native party motion fields required')
 
 
-def current(s, gates=GATES):
+def current(s, gates=GATES, character='arlen1707'):
     require(complete(s) and s['connected'] and s['pending'] is None, 'Fresh ready owner required')
     w = s['world']; c = w['map_collision']
-    require(w['map'] in gates and w['player']['name'] == 'arlen1707' and w['player']['type'] == 0
+    require(w['map'] in gates and w['player']['name'] == character and w['player']['type'] == 0
             and w['player']['hp'] > 0 and w['player'].get('status') != 1, 'Unexpected owner/map/death')
     require(w.get('synthesis_techniques_complete') is True and isinstance(w['initial_sections'].get('0x44'), dict), 'Full44/techniques required')
     require(not w['combat']['target'] and not w['pickup_pending'], 'Combat or pickup stops navigation')
@@ -176,7 +190,7 @@ class Flow:
 
     def check(self, s):
         require(time.monotonic() - self.started <= self.mode['max_seconds'], 'Total time budget exhausted')
-        current(s, self.mode['gates'])
+        current(s, self.mode['gates'], self.mode.get('character',(0,'arlen1707'))[1])
         if self.reference is not None:
             now = assets(s['world']); before = self.reference
             require(protected(now) == protected(before), 'Protected assets changed; stop for root review')
@@ -269,7 +283,7 @@ class Flow:
         x,p=self.x,self.x.page
         mode=self.mode;target=mode['target'];returned=mode['returned']
         p.goto(ORIGIN+'/',wait_until='domcontentloaded');p.wait_for_function('!!window.worldPreview?.planMove')
-        x.select_owned_character(0,'arlen1707');s=x.wait(complete)
+        x.select_owned_character(*mode.get('character',(0,'arlen1707')));s=x.wait(complete)
         require(s['world']['map'] in mode['starts'], 'Unknown starting map; no movement')
         self.check(s);self.reference=assets(s['world']);x.snapshot('fresh_assets',s)
         for map_id,limit in mode['approach']:
@@ -322,8 +336,10 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--digest',action='store_true');parser.add_argument('--execute',action='store_true')
     parser.add_argument('--output');parser.add_argument('--gateway-pid',type=int);parser.add_argument('--source-digest')
-    parser.add_argument('--map114',action='store_true',help='T810: start111/113, visit114, return113')
-    a=parser.parse_args();mode_id='114' if a.map114 else '113';mode=MODES[mode_id]
+    modes=parser.add_mutually_exclusive_group()
+    modes.add_argument('--map114',action='store_true',help='T810: start111/113, visit114, return113')
+    modes.add_argument('--map006',action='store_true',help='T927: owned slot2 starts003, visits006 and returns003')
+    a=parser.parse_args();mode_id='006' if a.map006 else '114' if a.map114 else '113';mode=MODES[mode_id]
     source=source_hashes(mode['extra'])
     if a.digest:
         require(not a.execute,'Digest is offline only');print(digest(source));return 0
