@@ -63,10 +63,10 @@ test('preview and flight lock old skills, NPC, items, pets, economic and movemen
   assert.equal(x.$('skill-self-select').disabled,true);assert.equal(x.$('fireball-select').disabled,true);assert.equal(x.$('pet-heal-select').disabled,true);assert.equal(x.$('battle-attack').disabled,true);assert.equal(x.$('npc-open').disabled,true);
   for(const key of ['shopSaleUI','equipmentUI','petReviveUI','petReviveScrollUI','petSynthesisUI','starterRewardUI'])assert.equal(x.w[key].externalBusy(),true,key);
   assert.equal(x.w.shopUI.locked(),true);assert.equal(x.w.inventoryTransferUI.locked(),true);assert.notEqual(x.w.petUI.gate(),'');
-  for(const path of ['/api/skill/self-heal','/api/skill/heal-pet','/api/skill/fireball','/api/skill/self-effect','/api/attack','/api/move','/api/inventory/use-stat','/api/npc/open','/api/pets/synthesis/execute'])await assert.rejects(x.live.post(path,{}),e=>e.serverRejected===true,path);
+  for(const path of ['/api/skill/self-heal','/api/skill/heal-pet','/api/skill/fireball','/api/skill/self-effect','/api/attack','/api/move','/api/move-actor','/api/inventory/use-stat','/api/npc/open','/api/pets/synthesis/execute'])await assert.rejects(x.live.post(path,{}),e=>e.serverRejected===true,path);
   await x.w.gameplay.selfHeal();assert.equal(x.w.gameplay.skillPanel.selectSelf(),false);
   for(const path of ['/api/logout','/api/resync','/api/fault','/api/chat/whisper','/api/skill/monster-stun'])assert.doesNotThrow(()=>x.live.beforePost(path));
-  x.run(source.slice(source.indexOf('function command(cell,options={}){'),source.indexOf('\ncanvas.',source.indexOf('function command(cell,options={}){'))).split('\nfunction ')[0]);
+  x.run(source.slice(source.indexOf('function command('),source.indexOf('\ncanvas.',source.indexOf('function command('))).split('\nfunction ')[0]);
   assert.equal(x.globals.command({x:101,y:100}).status,'pending');
  }
  const r=x.calls[0];await x.emit('skill_operation',{operation:receipt(r.body)});r.resolve({status:'pending'});await x.pending;assert.equal(ui.busy,true);assert.equal(x.calls.length,1);

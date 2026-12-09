@@ -56,9 +56,9 @@ test('preview/flight block competing POSTs and movement; close preserves flight 
   if(phase==='flight'){pending=ui.confirm();assert.equal(x.calls.length,1);x.w.gameplay.skillPanel.open(false);assert.equal(ui.busy,true)}
   for(const gate of ['heroRevivalGate','storageGate','growthGate','skillAllocationGate','selfEvasionGate','skillLearningGate','questActionGate','petHealGate','fireballGate','monsterStunGate','ownerWeakenGate','areaStunGate','areaHealGate','areaDamageGate','petStatItemGate','dyeItemGate','returnScrollGate','petTargetGate','enchantGate'])assert.notEqual(x.view[gate](),'',gate);
   assert.equal(x.w.monsterStunUI.select(),false);assert.equal(x.w.ownerWeakenUI.select(),false);assert.notEqual(x.w.quickbarIntegration.gate(),'');
-  for(const path of ['/api/skill/monster-stun','/api/skill/owner-weaken','/api/skill/self-heal','/api/skill/fireball','/api/skill/pet-target','/api/attack','/api/move','/api/inventory/use-stat','/api/npc/open','/api/pets/synthesis/execute'])await assert.rejects(x.live.post(path,{}),e=>e.serverRejected===true,path);
+  for(const path of ['/api/skill/monster-stun','/api/skill/owner-weaken','/api/skill/self-heal','/api/skill/fireball','/api/skill/pet-target','/api/attack','/api/move','/api/move-actor','/api/inventory/use-stat','/api/npc/open','/api/pets/synthesis/execute'])await assert.rejects(x.live.post(path,{}),e=>e.serverRejected===true,path);
   for(const path of ['/api/logout','/api/resync','/api/fault','/api/chat/whisper','/api/skill/owner-bind'])assert.doesNotThrow(()=>x.live.beforePost(path));
-  x.run(source.slice(source.indexOf('function command(cell,options={}){'),source.indexOf('\ncanvas.',source.indexOf('function command(cell,options={}){'))).split('\nfunction ')[0]);assert.equal(x.globals.command({x:101,y:100}).status,'pending');
+  x.run(source.slice(source.indexOf('function command('),source.indexOf('\ncanvas.',source.indexOf('function command('))).split('\nfunction ')[0]);assert.equal(x.globals.command({x:101,y:100}).status,'pending');
  }
  const r=x.calls[0];assert.equal(r.path,'/api/skill/owner-bind');assert.deepEqual(r.body.expected,{skill:10,level:1,mp:140});
  const good=receipt(r.body,'confirmed');

@@ -1,0 +1,22 @@
+{
+  "source_commit": "183d7cbaeb90e5e645d87bb8da468dc4a3eb508c",
+  "python_run": 7341,
+  "python_skipped": 3,
+  "python_seconds": 280.479,
+  "whole_original_exit_code": 1,
+  "original_failure": "Old isolated JS harness extracted exact command signature and got no function after third argument addition",
+  "changed_files_after_original": [
+    "tests/js/test_monster_stun_integration.js",
+    "tests/js/test_owner_bind_ui.js"
+  ],
+  "fix": "Locate named command function independently of full parameter signature; keep original assertions and add move-actor competing-operation rejection",
+  "suffix_from": "node tests/js/test_owner_bind_ui.js",
+  "suffix_exit_code": 0,
+  "all_default_stages_completed": true,
+  "whole_command_rerun": false,
+  "production_sources_unchanged": true,
+  "limits": [
+    "Original whole command remains exit1; suffix success is separate",
+    "Not actual game server, random, recovery or persistence proof"
+  ]
+}
