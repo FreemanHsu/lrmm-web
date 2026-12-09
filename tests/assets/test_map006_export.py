@@ -10,6 +10,7 @@ from pathlib import Path
 import unittest
 from decode import ROOT, OUT
 from build_world import parse_map
+import map_registered_regions as regions
 from test_quest2_maps_export import RouteMapChecks
 
 REPO = Path(__file__).resolve().parents[2]
@@ -37,5 +38,25 @@ class Map006ExportTest(RouteMapChecks, unittest.TestCase):
         self.assertEqual(len(self.report['source_sha256']),25)
         self.assertEqual(set(self.evidence['output_sha256']),
                          {'world.json','world-data.js','world-validation.json','ground-atlas.png','objects-atlas.png'})
+        expected = regions.prepare('006', self.raw, self.original,
+                                   lambda relative: (ROOT/relative).read_bytes(), profile=regions.PROFILE)
         for name,digest in self.evidence['output_sha256'].items():
-            self.assertEqual(sha256((self.folder/name).read_bytes()).hexdigest(),digest,name)
+            raw = (self.folder/name).read_bytes()
+            if name in ('world.json', 'world-data.js', 'world-validation.json'):
+                if name == 'world-data.js':
+                    prefix = b'window.MAP_WORLDS = window.MAP_WORLDS || {}; window.MAP_WORLDS["006"] = '
+                    self.assertTrue(raw.startswith(prefix))
+                    self.assertTrue(raw.endswith(b';\n'))
+                    value = json.loads(raw[len(prefix):-2])
+                else:
+                    value = json.loads(raw)
+                self.assertEqual(value['region_metadata'], expected)
+                current = regions.MANIFEST_SHA256.encode('ascii')
+                historical = self.evidence['manifest_sha256'].encode('ascii')
+                self.assertEqual(raw.count(current), 1, name)
+                if current != historical:
+                    self.assertNotIn(historical, raw, name)
+                # Restore this sole provenance value; every other original byte
+                # still has to match the complete pinned T925 output digest.
+                raw = raw.replace(current, historical, 1)
+            self.assertEqual(sha256(raw).hexdigest(),digest,name)

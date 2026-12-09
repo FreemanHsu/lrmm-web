@@ -44,6 +44,28 @@
       "tile_set": 8,
       "width": 256
     },
+    "014": {
+      "background_byte": 0,
+      "bytes": 385787,
+      "header_flag": 0,
+      "height": 256,
+      "name_count": 8,
+      "object_count": 1702,
+      "region_count": 8,
+      "sct_row": {
+        "hex": "313409d2c1cbb9c0adb2bccaaab5d8093433350934373009340930093009300d0a",
+        "line": 14,
+        "offset": 389
+      },
+      "second_set": 4,
+      "sha256": "0723fbcebff7dd7c730c648ceee3fcc74aad0025da49fec6e4a2e16bcb96b04c",
+      "suffix_bytes": 0,
+      "suffix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tail_offset": 385705,
+      "tail_sha256": "5feb58996747a4c0acd22f8b297b8fa2df777e6b4b9c029fc86370d87af3af5c",
+      "tile_set": 9,
+      "width": 256
+    },
     "017": {
       "background_byte": 0,
       "bytes": 370029,
