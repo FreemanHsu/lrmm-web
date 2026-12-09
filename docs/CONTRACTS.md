@@ -875,3 +875,6 @@ T877–T879 value澄清：公开数值仅总1下kind4行1的u16与kind4行14原�
 只接live完整confirmed13/mp+95/raw1/非prior，按context+request一次消费，空或未绑定也消费避免后补；results按真实顺序，kind4/result1且身份同代才建独立链。不可伪装skill8收据/等级；纯混色/移动/方向/pack验证可从低火球导出静态helpers，保留旧8入口与验证不变。N个lv1目标各有蓄势/声音，caster方向取最后有效行；中心必须在实际绑定成功行内，立即独立创建232，不等投射命中。每条链独立目标Y排序，中心地图后实体前。死亡同代保留粒子、死亡姿态优先；移除/换代清理。25ms单调逻辑阶段同/旧号忽略、跳号不补帧，draw不推进。
 
 首批中心posture1/state2动作明确部分支持：不伪造idle/action2时长，不无条件在中心建action4；中心目标整条有限链抑制新增action4并记录局限。非中心只复用已核419 idle/action4 12步24tick；不推广其它怪。行14仅文字，原抵挡视觉欠项。reset/epoch/map/连接/pagehide清理，历史快照不补播；不改变HP/MP/请求/冷却。Windows混音、中心完整动作与同tick相位不冒充通过。
+# T889 · 固定附加810资源映射增量
+
+经T888固定monster.sct与T860通用resource查表窗口确认，385与422均引用effect810。新包profile=`forest-ef810-rgb565-v2`、schema_version=2、resources=[385,422]替代单resource；类`ForestAttachedEffect`及全局`LRMM_FOREST_ATTACHED_EFFECT`保持。新增实例`supportsResource(resource)`，gameplay绑定/自有宠/绘制共用此判断，不复制第二套附加层。旧`forest422-ef810-rgb565-v1`/schema1严格仅支持422，不凭新代码给旧源包声明385。源monster.sct固定SHA和两个实际资源映射由构建器核明，像素/6帧/25ms/混色/前景主体前层级与代际清理保持。root独占主缓存重建与正常页验证；不包含385完整战斗时序或INA声音。
