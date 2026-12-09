@@ -4,7 +4,7 @@
 
 子任务只新增gateway/npc300_guidance_session.py、tests/unit/test_npc300_guidance_session.py、docs/tasks/T1056-npc300-session.md及独占var。class NPC300GuidanceSession(QuestHandoffSession)；不得改父类/standalone/model/shared locks文件。复用既有request_lock/send_guarded/DialogueSession/父级角色与五坐标完整快照，按现生命周期super链接，不造协议/代理请求/重试。
 
-公开方法npc300_guidance_action(obj)、npc300_guidance_view()->{candidate,operation}；事件npc300_guidance state同view。HTTP由root接/api/quests/npc300-guidance，精确八字段epoch/request_id/npc_key/expected_resource/revision/action/expected（实际七个字段，与QuestActionSession FIELDS一致；按集合计数而非本句词数），resource=300，action=check_passage或ask_guidance，expected={quests,gold,inventory}完整前像；candidate为去request_id的同形对象。只map113/currentkind5 id0..63/16格/权威静止/存活角色/完整43及inventory，角色/epoch/client/zone/world/entry/dialog对象及NPC实体cell/owner_context/菜单revision全部冻结，任何ABA/代次/前像变化撤销候选。
+公开方法npc300_guidance_action(obj)、npc300_guidance_view()->{candidate,operation}；事件npc300_guidance state同view。HTTP由root接/api/quests/npc300-guidance，精确七字段epoch/request_id/npc_key/expected_resource/revision/action/expected（与QuestActionSession FIELDS一致），resource=300，action=check_passage或ask_guidance，expected={quests,gold,inventory}完整前像；candidate为去request_id的同形对象。只map113/currentkind5 id0..63/16格/权威静止/存活角色/完整43及inventory，角色/epoch/client/zone/world/entry/dialog对象及NPC实体cell/owner_context/菜单revision全部冻结，任何ABA/代次/前像变化撤销候选。
 
 普通open1、select12由root既有npc_action执行，policy仅登记这两条真实只读路径；2和32永远不能通用API发送，22永远不开放。适配器通过observe_skill_learning_dialog的super链记录真实只读request/reply与实体对象，只有原1回复的唯一选项2可给check_passage；只有本次read12回复唯一32可给ask_guidance。不能从Lua静态常量预造菜单。check_passage收到真实无物12后，正常通用12选择只沿当下flow.menu/revision；该读reply再绑定32。root会在generic300读请求初检与write guard增加map113门，不由子任务更改dispatcher。
 
