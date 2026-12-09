@@ -1,4 +1,4 @@
-"""Root opt-in: normal 057 shops -> 875/201, or bounded --material311/--material319 flows.
+"""Root opt-in: normal 057 shops -> 875/201, or bounded --material311/--material319/--wear5910 flows.
 
 Import and --self-check are offline. No service/credential/SQL control, retry,
 teleport, synthetic packet or historical-balance substitution. Root owns lease.
@@ -241,7 +241,7 @@ class Flow:
 
     def result(self, field, before, opcode, label):
         rid = self.x.report['requests'][-1]['body']['request_id']
-        def operation(s): return s.get(field) if field == 'storage_gold_operation' else (s.get('world') or {}).get(field)
+        def operation(s): return s.get(field) if field in ('storage_gold_operation', 'equipment_operation') else (s.get('world') or {}).get(field)
         s = self.wait(lambda s: (operation(s) or {}).get('request_id') == rid
                       and operation(s)['status'] != 'pending')
         self.x.snapshot(label, s)
@@ -417,6 +417,13 @@ class RandomFlow(Flow):
     def target_before(self, slot):
         return ordinary(slot, 201)
 
+    def target_slot_allowed(self, slot):
+        return (not self.upgrade or slot == 14) and slot != 12
+
+    def check_random_preview(self, text):
+        require('随机' in text and '永久销毁' in text and '消耗材料' in text,
+                'Normal preview must disclose random destruction and material consumption')
+
     def postimage(self, target, branch):
         require(type(branch) is int and branch in ((1, 2, 3, 4) if self.upgrade else (1, 2, 3)),
                 'Unknown random branch; never resend')
@@ -443,8 +450,7 @@ class RandomFlow(Flow):
                 and s.get('enchant_capabilities') in supported
                 and s['shop_session']['catalog'] is None and s['storage_session']['closed']
                 and s['npc_session']['dialog'] is None and target == self.target_before(target['slot'])
-                and (not self.upgrade or target['slot'] == 14)
-                and target['slot'] != 12 and pocket.get(str(target['slot'])) == target
+                and self.target_slot_allowed(target['slot']) and pocket.get(str(target['slot'])) == target
                 and type(material.get('count')) is int and 1 <= material['count'] <= (OPTION_LIMIT if self.upgrade else RANDOM_LIMIT)
                 and material == dict(ordinary(material['slot'], self.profile['material_item']), count=material['count'])
                 and pocket.get(str(material['slot'])) == material,
@@ -455,8 +461,7 @@ class RandomFlow(Flow):
             self.p.locator('#enchant-target').select_option(str(target['slot']))
             self.p.locator('#enchant-select').click()
             text = self.p.locator('#enchant-preview').inner_text()
-            require('随机' in text and '永久销毁' in text and '消耗材料' in text,
-                    'Normal preview must explicitly disclose random destruction and material consumption')
+            self.check_random_preview(text)
             if self.upgrade:
                 require('清除附加属性' in text and '等级 1 升级至 1 / 等级 2' in text,
                         'Upgrade preview must disclose property clearing and next level2')
@@ -626,6 +631,284 @@ class OptionFlow(RandomFlow):
         self.x.report.update(status='observed_option_upgrade_confirmed_requires_root_asset_review',
                              source_hashes_stable=True, action_budget=counts)
         self.x.save()
+
+
+WEAR_EXTRA = ('docs/tasks/T890-enchanted-equipment-flow.md',
+              'docs/tasks/T819-enchanted-wear.md', 'docs/tasks/T821-character-stats.md',
+              'tests/unit/test_enchanted_equipment_live_driver.py')
+WEAR_CAPABILITY = dict(item=5910, required_level=5, allowed_slots=[6], ordinary=True, can_equip_type=True)
+
+
+def wear_choose(pocket):
+    """Unique fresh records, with no historical slots or material acquisition."""
+    targets = [r for r in pocket.values() if r['item'] == 5910]
+    require(len(targets) == 1, 'Exactly one existing5910 required; no acquisition/substitution')
+    target = targets[0]
+    require(type(target.get('slot')) is int and 0 <= target['slot'] < 80
+            and all(type(v) is int for v in target.values())
+            and target in (ordinary(target['slot'], 5910),
+                           dict(ordinary(target['slot'], 5910), option=1, option_level=1))
+            and pocket.get(str(target['slot'])) == target, 'Fresh full ordinary or1/1 single5910 required')
+    if target['option'] == 1:
+        return deepcopy(target), None
+    materials = [r for r in pocket.values() if r['item'] == 311]
+    require(len(materials) == 1, 'Unique existing311 required; never buy more')
+    material = materials[0]
+    require(type(material.get('slot')) is int and 0 <= material['slot'] < 80
+            and all(type(v) is int for v in material.values())
+            and material == ordinary(material['slot'], 311)
+            and pocket.get(str(material['slot'])) == material, 'Only one existing ordinary311 permitted')
+    return deepcopy(target), deepcopy(material)
+
+
+def wear_assets(expected, actual, elapsed):
+    """Exact non-target assets; only monotonic living-owner regen and timers."""
+    normalized = deepcopy(actual)
+    p, old = normalized['player'], expected['player']
+    require(len(p['stats']) == 14 and all(type(v) is int and 0 <= v <= 65535 for v in p['stats'])
+            and p['hp'] == p['stats'][10] and p['max_hp'] == p['stats'][12], 'Full owner stats differ')
+    for index, maximum in ((10, 12), (11, 13)):
+        require(old['stats'][index] <= p['stats'][index] <= p['stats'][maximum],
+                'Only bounded natural owner HP/MP increase allowed')
+        p['stats'][index] = old['stats'][index]
+    p['hp'] = old['hp']
+    for group in ('pocket', 'equipment'):
+        require(normalized['inventory'][group].keys() == expected['inventory'][group].keys(),
+                'Unexpected inventory container/slot change')
+        for slot, item in normalized['inventory'][group].items():
+            prior = expected['inventory'][group][slot]['duration']
+            duration = item['duration']
+            require(type(duration) is int and (duration == prior or
+                    0 < duration <= prior and prior - duration <= elapsed + 5),
+                    'Unbounded timer change or expiry; stop for review')
+            item['duration'] = prior
+    require(normalized == expected, 'Non-target full assets changed; stop for root review')
+
+
+def wear_raw(rows, epoch, kind, actor, item, pocket_slot, player):
+    """Replay actual85/33B BC/own8A or8B; never infer stats from an item name."""
+    import struct
+    sys.path.insert(0, str(ROOT / 'gateway'))
+    try:
+        from gameplay import inventory_delta
+        from equipment import equipment_event
+        require(kind in ('equip', 'unequip'), 'Unknown equipment action')
+        after = None if kind == 'equip' else dict(item, slot=pocket_slot)
+        worn = dict(item, slot=6) if kind == 'equip' else None
+        result = dict(inventory85=[], ownerBC=[], equipment=[], ownerBD=[])
+        role = deepcopy(player)
+        for i, row in enumerate(rows):
+            if row['epoch'] != epoch:
+                continue
+            b = bytes.fromhex(row['data'])
+            require(b, 'Empty raw record')
+            require(b[0] not in (0x66, 0x67, 0x68, 0x8e, 0x8f, 0x53),
+                    'Entry/roster/full inventory changed during equipment proof')
+            if b[0] == 0x85:
+                require(inventory_delta(b) == (pocket_slot, after) and not result['inventory85'],
+                        'Unexpected or duplicate inventory85')
+                result['inventory85'].append(dict(index=i, raw=deepcopy(row)))
+            elif b[:2] == b'\xbc\x03':
+                require(len(b) == 33 and result['inventory85'], 'Owner BC03 must be exactly33B after85')
+                stats = list(struct.unpack_from('<14H', b, 2))
+                free = int.from_bytes(b[30:32], 'little')
+                require(stats[:5] == player['stats'][:5] and free == player['free_points'],
+                        'Equipment cannot allocate basic stats/free points')
+                role.update(stats=stats, hp=stats[10], max_hp=stats[12], free_points=free, budget=b[32])
+                result['ownerBC'].append(dict(index=i, raw=deepcopy(row), stats=stats[:],
+                                             free_points=free, budget=b[32]))
+            elif b[:2] == b'\xbd\x03':
+                require(len(b) == 5 and b[2] in (10, 11), 'Unexpected owner stat delta during equipment')
+                index, value = b[2], int.from_bytes(b[3:5], 'little')
+                require(role['stats'][index] <= value <= role['stats'][index + 2],
+                        'Only actual bounded natural HP/MP delta allowed')
+                role['stats'][index] = value
+                if index == 10: role['hp'] = value
+                result['ownerBD'].append(dict(index=i, raw=deepcopy(row)))
+            elif b[0] in (0x8a, 0x8b):
+                event = equipment_event(b)
+                if event['actor'] != actor:
+                    continue
+                require(event['opcode'] == (0x8a if kind == 'equip' else 0x8b)
+                        and event['slot'] == 6 and event['item'] == worn and event['reason'] in (None, 0)
+                        and result['inventory85'] and result['ownerBC'] and not result['equipment'],
+                        'Missing ordered85/BC or wrong own equipment receipt')
+                role['appearance'] = event['appearance']
+                result['equipment'].append(dict(index=i, raw=deepcopy(row), parsed=event))
+        require(result['inventory85'] and result['ownerBC'] and result['equipment'],
+                'Actual ordered85/33B BC/own8A or8B proof required')
+        result['player_after_raw'] = role
+        result['all14_differences'] = [dict(index=i, before=a, after=b) for i, (a, b) in
+                                      enumerate(zip(player['stats'], role['stats'])) if a != b]
+        result['root_stat_review_required'] = True
+        return result
+    finally:
+        sys.path.pop(0)
+
+
+class WearFlow(RandomFlow):
+    """One finite existing-material flow; all transport/cleanup stays shared."""
+    def __init__(self, session, raw):
+        super().__init__(session, raw)
+        self.started = time.monotonic()
+        self.deadline = self.started + 600
+        self.claimed = set()
+
+    def claim(self, opcode):
+        require(time.monotonic() < self.deadline and opcode in (195, 136, 137)
+                and opcode not in self.claimed, '600s/oneC3/one88/one89 hard budget exceeded')
+        self.claimed.add(opcode)  # Reserve before dispatch, even if response is unknown.
+
+    def target_before(self, slot):
+        return ordinary(slot, 5910)
+
+    def target_slot_allowed(self, slot):
+        return type(slot) is int and 0 <= slot < 80
+
+    def check_random_preview(self, text):
+        require('随机' in text and '失败时装备保持原样' in text and '材料仍消耗' in text
+                and '永久销毁' not in text, 'Rank0 preview must disclose retained failure and material consumption')
+
+    def postimage(self, target, branch):
+        require(type(branch) is int and branch in (1, 2), 'Rank0 only success or retained failure; never retry')
+        return dict(target, option=1, option_level=1) if branch == 1 else deepcopy(target)
+
+    def enchant_random(self, material, target, attempt):
+        require(attempt == 1 and wear_choose(self.check(self.x.state())['world']['inventory']['pocket'])
+                == (target, material), 'One freshly located existing311/5910 required')
+        self.claim(195)
+        return super().enchant_random(material, target, attempt)
+
+    def check(self, s, _moves=0):
+        require(time.monotonic() < self.deadline and complete(s) and s['epoch'] == self.epoch
+                and not self.x.report['errors'], 'Complete same-entry owner within600s required')
+        w, p = s['world'], s['world']['player']
+        require(w['map'] == '057' and p['name'] == '1707120702' and p['type'] == 0
+                and p['level'] >= 5 and p['hp'] > 0 and p.get('status', 0) == 0
+                and len(w['pets']) == 6 and all(r['storage'] == 1 for r in w['pets'].values())
+                and w.get('synthesis_techniques_complete') is True and not s.get('pending')
+                and not w.get('pickup_pending') and not w['combat']['target']
+                and len(s['latest']) == 1 and s['latest'][0]['slot'] == 0
+                and s['latest'][0].get('position_valid') is True
+                and s['latest'][0]['cell'] == s['latest'][0]['target']
+                and not s['latest'][0].get('position_requires_resync'),
+                'Peaceful stationary same owned character and six pocket pets required')
+        require(s['shop_session']['catalog'] is None and s['storage_session']['closed']
+                and s['npc_session']['dialog'] is None, 'No NPC/service interactions permitted')
+        if self.expected is not None:
+            wear_assets(self.expected, assets(w), time.monotonic() - self.started)
+        return s
+
+    def equipment(self, kind):
+        s = self.check(self.x.state()); inv = s['world']['inventory']
+        require(s.get('equipment_capabilities', {}).get('items', {}).get('5910') == WEAR_CAPABILITY,
+                'Fresh exact5910 equipment capability required')
+        if kind == 'equip':
+            item, material = wear_choose(inv['pocket'])
+            require(material is None and item['option'] == item['option_level'] == 1 and not inv['equipment'],
+                    'Only confirmed1/1 into empty equipment6 permitted')
+            destination = item['slot']
+        else:
+            require(kind == 'unequip' and set(inv['equipment']) == {'6'}, 'Only current equipment6 permitted')
+            item = deepcopy(inv['equipment']['6'])
+            require(item == dict(ordinary(6, 5910), option=1, option_level=1), 'Current full1/1 record required')
+            destination = next((i for i in range(80) if str(i) not in inv['pocket']), None)
+            require(destination is not None, 'Fresh first empty pocket required')
+        self.x.panel('bag')
+        def preview():
+            self.p.locator('#equipment-source' if kind == 'equip' else '#equipment-worn').select_option(str(item['slot']))
+            require('附加 1/1' in self.p.locator('#equipment-preview').inner_text(), 'Full1/1 normal preview required')
+        self.cancel(kind, preview, '#equipment-cancel'); preview()
+        before = self.snap('before_' + kind); self.claim(136 if kind == 'equip' else 137)
+        body = dict(epoch=self.epoch, equipment_slot=6, expected_item=item)
+        if kind == 'equip': body['pocket_slot'] = item['slot']
+        offset = self.raw.stat().st_size
+        self.x.click('#equipment-confirm', '/api/equipment/' + kind, body, fresh=True)
+        s, op = self.result('equipment_operation', before, 136 if kind == 'equip' else 137, kind + '_result')
+        required = dict(kind=kind, epoch=self.epoch, actor=before['world']['player']['entity_id'],
+                        pocket_slot=destination, equipment_slot=6, item=item, assets_status='assets_confirmed',
+                        inventory_observed=True, equipment_observed=True, assets_confirmed=True, stats_observed=True)
+        require(all(type(op.get(k)) is type(v) and op[k] == v for k, v in required.items()), 'Attributed equipment receipt differs')
+        proof = wear_raw(raw_rows(self.raw, offset, self.epoch), self.epoch, kind,
+                         required['actor'], item, destination, before['world']['player'])
+        self.x.report.setdefault('raw_proofs', {})[kind] = proof; self.x.save()
+        actual_player = s['world']['player']; raw_player = proof['player_after_raw']
+        # Snapshot may be after another natural HP/MP tick; protect every nonvital stat.
+        for i in range(14):
+            require(raw_player['stats'][i] <= actual_player['stats'][i] <= actual_player['stats'][i + 2]
+                    if i in (10, 11) else raw_player['stats'][i] == actual_player['stats'][i],
+                    'Snapshot stats not backed by actual equipment BC')
+        require(all(actual_player[k] == raw_player[k] for k in ('appearance', 'max_hp', 'free_points', 'budget')),
+                'Snapshot equipment role not backed by raw BC/8A/8B')
+        if kind == 'unequip':
+            initial = self.x.report['initial_assets']['player']
+            require(all(actual_player['stats'][i] == initial['stats'][i] for i in range(14) if i not in (10, 11))
+                    and actual_player['appearance'] == initial['appearance'], 'Unequip did not restore original nonvital stats/appearance')
+        candidate = deepcopy(self.expected)
+        if kind == 'equip':
+            del candidate['inventory']['pocket'][str(item['slot'])]
+            candidate['inventory']['equipment']['6'] = dict(item, slot=6)
+        else:
+            del candidate['inventory']['equipment']['6']
+            candidate['inventory']['pocket'][str(destination)] = dict(item, slot=destination)
+        for key in ('stats', 'hp', 'max_hp', 'appearance', 'free_points'):
+            candidate['player'][key] = deepcopy(raw_player[key])
+        wear_assets(candidate, assets(s['world']), time.monotonic() - self.started)
+        self.expected = candidate
+        self.snap(kind + '_confirmed', s)
+        self.p.wait_for_function('id => equipmentUI.operation?.request_id === id && equipmentUI.operation.status === "confirmed" && !equipmentUI.busy', arg=op['request_id'])
+        self.x.shot(kind + '_confirmed')
+
+    def run(self):
+        self.p.goto(ORIGIN + '/', wait_until='domcontentloaded')
+        self.p.wait_for_function('!!window.equipmentEnchantUI && !!window.equipmentUI')
+        self.x.select_owned_character(2, '1707120702')
+        s = self.x.wait(complete); self.epoch = s['epoch']; self.x.snapshot('fresh_entry', s)
+        self.expected = assets(s['world']); self.x.report['initial_assets'] = deepcopy(self.expected)
+        self.check(s)
+        require(writes(s) == {'zone:send:100': 1, 'zone:send:105': 1} and not s['world']['inventory']['equipment']
+                and s.get('equipment_capabilities', {}).get('items', {}).get('5910') == WEAR_CAPABILITY,
+                'Fresh no-equipment entry,5910 capability and only64/69 required')
+        target, material = wear_choose(s['world']['inventory']['pocket'])
+        self.x.report.update(mode='wear5910', wear_completed=False, fresh_target=target, fresh_material=material, fully_accepted=False,
+                             stat_attribution_requires_root_review=True)
+        self.snap('initial_assets', s)
+        branch = None
+        if material is not None:
+            _, branch = self.enchant_random(material, target, 1)
+        success = material is None or branch == 1
+        if success:
+            self.equipment('equip'); self.equipment('unequip')
+        self.x.report.update(enchant_skipped=material is None, enchant_branch=branch, wear_completed=success,
+                             enchanted_wear_observed=success,
+                             stop_reason='completed_one_wear_cycle' if success else 'rank0_failure_retained_no_retry')
+        self.recover(); self.snap('final_assets'); self.x.close()
+        expected_paths = ['/api/login', '/api/characters/select']
+        if material is not None: expected_paths += ['/api/inventory/enchant']
+        if success: expected_paths += ['/api/equipment/equip', '/api/equipment/unequip']
+        expected_paths += ['/api/resync', '/api/logout', '/api/login', '/api/characters/select', '/api/logout']
+        require([r['path'] for r in self.x.report['requests']] == expected_paths,
+                'Lifetime exact action sequence differs; no extra purchase/move/interaction permitted')
+        require(time.monotonic() < self.deadline and not self.x.report['errors']
+                and source_hashes(self.x.extra_sources) == self.x.source, '600s deadline/source drift/browser errors')
+        self.x.report.update(status='observed_enchanted_wear_requires_root_asset_review' if success else
+                             'observed_rank0_failure_retained_requires_root_asset_review',
+                             source_hashes_stable=True, action_budget={p: expected_paths.count(p) for p in set(expected_paths)})
+        self.x.save()
+
+
+def wear_self_check():
+    import unittest
+    import importlib.util
+    path = ROOT / 'tests/unit/test_enchanted_equipment_live_driver.py'
+    sys.path.insert(0, str(path.parent))
+    try:
+        spec = importlib.util.spec_from_file_location('t890_offline_checks', path)
+        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        result = unittest.TextTestRunner(verbosity=1).run(unittest.defaultTestLoader.loadTestsFromModule(module))
+        require(result.wasSuccessful(), 'T890 pure driver checks failed')
+    finally:
+        sys.path.pop(0)
 
 
 def self_check():
@@ -833,6 +1116,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--material311', action='store_true', help='T811: buy six311 once; at most six independent new201 trials; never withdraw')
     mode.add_argument('--material319', action='store_true', help='T828: buy four319 once; at most four attempts on fresh slot14 option1/level1; never withdraw')
+    mode.add_argument('--wear5910', action='store_true', help='T890: one existing311 at most, then one5910 equip/unequip; no acquisition')
     parser.add_argument('--output'); parser.add_argument('--gateway-pid', type=int)
     args = parser.parse_args()
     if args.self_check:
@@ -840,11 +1124,12 @@ def main():
         self_check()
         if args.material311: random_self_check()
         if args.material319: option_self_check()
+        if args.wear5910: wear_self_check()
         return 0
     require(args.execute and args.gateway_pid and args.gateway_pid > 0 and args.output,
             'Explicit root-owned execution/output/PID required')
     out = (ROOT / args.output).resolve()
-    prefix = 't828-option-upgrade-actual' if args.material319 else 't811-random-enchant-actual' if args.material311 else 't800-enchant-actual'
+    prefix = 't890-enchanted-equipment-actual' if args.wear5910 else 't828-option-upgrade-actual' if args.material319 else 't811-random-enchant-actual' if args.material311 else 't800-enchant-actual'
     require(out.parent == ROOT / 'var' and out.name.startswith(prefix), 'Fresh dedicated output required')
     out.mkdir(exist_ok=False)
     report = dict(status='running', actual_game_server=True, synthetic_events=False, ended_offline=False,
@@ -868,6 +1153,14 @@ def main():
             'Fresh exact NPC77 zero-price9C required; no target purchase,311 preparation, bank or withdrawal.',
             'All confirmed outcomes require three raw proofs; missing branches remain acceptance debt.',
             'Bank reference is historical only; root reviews full assets/raw/recovery/save; no Windows/refusal claim.']
+    if args.wear5910:
+        report.update(mode='wear5910', wear_completed=False)
+        report['limits'] = [
+            'Only fresh existing5910 and at most one existing311; 600 seconds, oneC3/one88/one89.',
+            'Already1/1 skips C3; result2 consumes material and retains target, without wear or retry.',
+            'All14 stats come from actual33B BC; full differences require independent root review.',
+            'No bank, purchase, movement, foreign interaction, probability, refusal or partial-cut claim.',
+            'Normal completed recovery and relogin only; no SQL/Windows or full acceptance claim.']
     raw = ROOT / 'var/transition-packets.ndjson'; require(raw.is_file(), 'Existing root packet trace required')
     offset = raw.stat().st_size
     from playwright.sync_api import sync_playwright
@@ -875,14 +1168,14 @@ def main():
         browser = pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless=True)
         report['browser'] = browser.version
         x = OwnedSession(browser.new_page(viewport={'width': 1440, 'height': 1100}), out, report,
-                         extra_sources=EXTRA + (OPTION_EXTRA if args.material319 else RANDOM_EXTRA if args.material311 else ()))
-        flow = (OptionFlow if args.material319 else RandomFlow if args.material311 else Flow)(x, raw)
+                         extra_sources=EXTRA + (WEAR_EXTRA if args.wear5910 else OPTION_EXTRA if args.material319 else RANDOM_EXTRA if args.material311 else ()))
+        flow = (WearFlow if args.wear5910 else OptionFlow if args.material319 else RandomFlow if args.material311 else Flow)(x, raw)
         try: flow.run()
         except Exception as e:
             report.update(status='failed', failure=dict(type=type(e).__name__, message=str(e)[:200] if type(e) is AssertionError else ''))
             try:
                 s = x.snapshot('failed_current')
-                if args.material311 or args.material319: x.shot('failed_current')
+                if args.material311 or args.material319 or args.wear5910: x.shot('failed_current')
                 if (args.material311 or args.material319) and report.get('stage') == 'npc77_fresh_catalog' and not any(
                         r['path'] == '/api/shop/buy' for r in report['requests']):
                     flow.check(s)
