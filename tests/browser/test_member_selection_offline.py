@@ -46,6 +46,19 @@ def verify(page,out,r):
  point=page.evaluate('''()=>{const v=worldPreview;v.liveWorld.entities={};gameplay.world.entities={};gameplay.selected=null;const c=v.sim.player.cell,g={x:c.x-1,y:c.y};if(v.planSelectedMove(g,memberSelectionUI.snapshot(),{route:'native'}).status!=='ok')throw Error('Pointer route unavailable');const p=v.screen(g),box=document.getElementById('world').getBoundingClientRect();return {x:box.x+p.x*box.width/1280,y:box.y+p.y*box.height/820}}''')
  page.mouse.click(point['x'],point['y']);check("__calls.length===1&&__calls[0].path==='/api/move-actor'&&__calls[0].body.actor.slot===0",'actual normal canvas click respects owner-only selection')
  page.locator('#member-selection').screenshot(path=str(out/'owner-selected.png'))
+ # T1012: exercise actual public refresh + full normal-page hydration. The
+ # existing setup replaces refresh; call its prototype explicitly and suppress
+ # only openEvents so this never creates a transport connection.
+ seed();select('2')
+ page.evaluate("""()=>{const l=worldPreview.live;window.__memberBeforeRefresh=memberSelectionUI.snapshot();const open=l.openEvents;l.openEvents=()=>{};try{LiveConnection.prototype.refresh.call(l)}finally{l.openEvents=open}worldPreview.render()}""")
+ check("!worldPreview.live.ready&&memberSelectionUI.snapshot().mode==='none'&&Array.from(document.querySelectorAll('#member-selection button')).every(b=>b.disabled)&&__calls.length===0",'actual refresh exposes disabled none without business request')
+ check("worldPreview.commandSelected({x:1,y:1}).status==='invalid-selection'&&__calls.length===0",'refresh none cannot issue selected or full-party movement')
+ page.evaluate("async()=>{await worldPreview.live.sync(structuredClone(__fireState),worldPreview.live.generation);worldPreview.setPaused(true);worldPreview.render()}")
+ check("worldPreview.live.ready&&memberSelectionUI.snapshot().epoch===__memberBeforeRefresh.epoch&&memberSelectionUI.snapshot().entry_generation===__memberBeforeRefresh.entry_generation&&memberSelectionUI.snapshot().mode==='none'&&__calls.length===0",'same-entry normal hydration conservatively retains none')
+ page.evaluate('gameplay.attack()')
+ check("worldPreview.commandSelected({x:1,y:1}).status==='invalid-selection'&&__calls.length===0",'recovered none cannot send ordinary attack or whole-party fallback')
+ page.locator('#member-selection').screenshot(path=str(out/'same-entry-refresh-none.png'))
+ select('2');check("memberSelectionUI.snapshot().mode==='single'&&memberSelectionUI.snapshot().actors[0].slot===1&&__calls.length===0",'explicit reselection restores current member with zero request')
 
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True);a=p.parse_args()
