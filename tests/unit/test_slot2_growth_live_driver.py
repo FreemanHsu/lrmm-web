@@ -70,6 +70,21 @@ def budget(max_kills=1):
     return b
 
 
+def actual01():
+    folder=ROOT/'var/t1019-actual01'
+    if not folder.is_dir():folder=Path('/Users/jun/Repos/lrmm-web/var/t1019-actual01')
+    expected={'report.json':'442017456477eec1f8888cc621eee319204532cf96cac81418fefcce263ebe07',
+        'packets.ndjson':'154fbd127c1f423da20dc5f46a19541cbc896c65900fa6baccac87bce71dbae2',
+        'root-review.json':'40247b5abfa0a1658ab7e9c43eca606b9e191d639f55b86d68b3d65438ee4eba'}
+    for name,value in expected.items():d.require(d.sha(folder/name)==value,'Original actual01 archive changed')
+    report=d.read(folder/'report.json');review=d.read(folder/'root-review.json')
+    d.require(review['raw_replay_verified'] and review['full_assets_equal'],'Actual01 independent root replay required')
+    before=next(x['state'] for x in report['steps'] if x['step']=='before_pet_recall')
+    after=next(x['state'] for x in report['steps'] if x['step']=='pet_recall_result')
+    raw=[json.loads(line) for line in (folder/'packets.ndjson').read_text().splitlines()]
+    return report,before,after,raw
+
+
 class GrowthTests(unittest.TestCase):
     def test_default_original_ast_is_unchanged(self):
         old=subprocess.check_output(['git','show','a19f02cc:tests/browser/test_pet_leaf_collection_live.py'],cwd=ROOT,text=True)
@@ -288,6 +303,88 @@ class GrowthTests(unittest.TestCase):
                 self.assertEqual(d.growth_preflight(a)[1]['player']['level'],15)
                 fresh['retry']=1;save('offline_state',fresh)
                 with self.assertRaises(AssertionError):d.growth_preflight(a)
+                fresh['transport']['last_close']=dict(epoch=899,complete=True,roles=['login','manager','zone'])
+                save('offline_state',fresh)
+                lease=d.read(Path(a.root_lease));lease['offline_state_sha256']=a.offline_state_sha256
+                save('root_lease',lease)
+                with self.assertRaises(AssertionError):d.growth_preflight(a)
+                lease['before_owned_close']=deepcopy(fresh['transport']['last_close']);save('root_lease',lease)
+                self.assertEqual(d.growth_preflight(a)[1]['player']['level'],15)
+                self.assertEqual(a.initial_retry,1);self.assertEqual(a.initial_owned_close['epoch'],899)
+
+    def test_actual01_BC_then_recall_control_chain_passes_full_replay(self):
+        report,before,after,raw=actual01();original=d.digest(report)
+        proof=d.growth_recall_sequence(before,after,report['events'],raw)
+        self.assertEqual(proof['opcodes'],[0xbc,0x53,0x8e,0x67])
+        self.assertTrue(proof['full_raw_and_asset_replay']);self.assertEqual(d.digest(report),original)
+        self.assertEqual(report['status'],'failed')
+
+    def test_recall_unknown_opcode_and_changed_BC_still_rejected(self):
+        report,before,after,raw=actual01();rows=report['events']
+        bad=deepcopy(rows)
+        e=next(e for e in bad if e['id']>before['last_event_id'] and e['type']=='owner_pets')
+        e['opcode']=0xa4
+        with self.assertRaises(AssertionError):d.growth_recall_sequence(before,after,bad,raw)
+        bad=deepcopy(rows);e=next(e for e in bad if e['id']>before['last_event_id'] and e['type']=='owner_pets')
+        e['pets']['0:0']['stats'][11]+=1
+        with self.assertRaises(AssertionError):d.growth_recall_sequence(before,after,bad,raw)
+        # Even if reducer mocks claim acceptance, unknown/duplicate control opcodes fail.
+        with patch.object(d,'growth_raw_proof'),patch.object(d,'growth_assets'):
+            for op in (0xa4,0x53,0x67,0xb8):
+                bad=deepcopy(rows);extra=deepcopy(next(e for e in bad if e['id']>before['last_event_id'] and e['type']=='owner_pets'))
+                extra['opcode']=op;bad.append(extra)
+                with self.assertRaises(AssertionError):d.growth_recall_sequence(before,after,bad,raw)
+
+    def test_zero_and_gate_metadata_falls_back_to_pinned_single_waypoint(self):
+        _,before,_,_=actual01()
+        self.assertEqual(d.q.layer4_goals(before),[])
+        goals,hint=d.growth_search_goals(before)
+        self.assertEqual(goals,[[189,126]]);self.assertTrue(hint['navigation_only'])
+        self.assertNotIn('entry_generation',hint);self.assertNotIn('id',hint)
+        self.assertEqual(hint['source_sha256'],d.GROWTH_HISTORY_PINS)
+        with patch.object(d,'sha',return_value='0'*64):
+            with self.assertRaises(AssertionError):d.growth_history_waypoint()
+
+    def test_historical_goal_uses_current_short_owner_and_pet_native_segment(self):
+        _,before,_,_=actual01();goal=d.growth_search_goals(before)[0][0]
+        plan=d.q.navigation(before,goal);pet=d.pet_paths(before,plan['target'])
+        self.assertEqual(plan['target'],[166,51]);self.assertNotEqual(plan['target'],goal)
+        self.assertLessEqual(len(plan['path']),17);self.assertLessEqual(len(pet['reported']['path']),25)
+        self.assertEqual(pet['goal'],plan['target'])
+
+    def test_navigation_hint_cannot_be_returned_as_a_current_target(self):
+        _,before,_,_=actual01();run=object.__new__(d.GrowthRun)
+        run.end=1000;run.health_reason=None;run.budget=d.GrowthBudget();run.report={};run.save=Mock()
+        run.state=lambda:before;run.inspect=lambda value:value;run.page=Mock()
+        run.walk=Mock(side_effect=d.q.Partial('navigation_only_stop'))
+        self.assertEqual(run.candidates(before),[])
+        with patch.object(d.time,'monotonic',side_effect=[0,4]):
+            with self.assertRaisesRegex(d.q.Partial,'navigation_only_stop'):run.approach_enemy()
+        run.walk.assert_called_once_with([189,126]);self.assertEqual(run.budget.targets,set())
+        self.assertTrue(run.report['search_navigation_hints'][0]['navigation_only'])
+
+    def test_closed_gateway_login_guard_and_auth_preserve_exact_previous_close(self):
+        report,_,_,_=actual01();fresh=deepcopy(report['terminal_state']);close=fresh['transport']['last_close']
+        d.growth_offline(fresh,668)
+        with self.assertRaises(AssertionError):d._original_growth_offline(fresh,668)
+        for value in (dict(close,complete=False),dict(close,epoch=666),dict(close,roles=['login','manager'])):
+            bad=deepcopy(fresh);bad['transport']['last_close']=value
+            with self.assertRaises(AssertionError):d.growth_offline(bad,668)
+        with tempfile.TemporaryDirectory() as out:
+            file=Path(out)/'offline.json';file.write_text(json.dumps(fresh))
+            run=object.__new__(d.GrowthRun);run.args=argparse.Namespace(before_epoch=668,offline_state=str(file))
+            run.retry=0;run.epoch=run.attempt=669;run.armed=d.LOGIN;run.before=fresh
+            run.state=lambda:fresh;run.frozen=Mock();run.save=Mock();run.safe_save=Mock()
+            run.report=dict(errors=[],requests=[]);run.budget=d.GrowthBudget();run.plan=run.enemy=run.drop=None;run.owned=False
+            route=Mock();route.request.method='POST';route.request.url=d.q.ORIGIN+d.LOGIN
+            route.request.post_data_json=dict(select_character=True)
+            with patch.object(d.q,'offline',d.growth_offline):run.guard(route)
+            route.continue_.assert_called_once();route.abort.assert_not_called();self.assertTrue(run.owned)
+        selecting=deepcopy(fresh);selecting.update(epoch=669,phase='selecting',connected=True)
+        selecting['transport']['manager_login_result']=1
+        event=dict(type='login_status',epoch=669,id=1,stage='manager_auth',shape='valid',result=1)
+        proof=d.q.auth_progress(selecting,[event],{},start_epoch=669,start_retry=0,origin_close=close,goal='selecting')
+        self.assertTrue(proof['accepted']);self.assertEqual(proof['predecessor_close'],close)
 
     def test_default_and_growth_help_are_offline(self):
         p=ROOT/'tests/browser/test_pet_leaf_collection_live.py'

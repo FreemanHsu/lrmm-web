@@ -790,8 +790,66 @@ GROWTH_EXTRA=('synthesis_techniques','synthesis_techniques_complete')
 
 def growth_hashes():
     return dict(hashes(),**{p:sha(ROOT/p) for p in
-        ('tests/unit/test_slot2_growth_live_driver.py','docs/tasks/T1019-slot2-growth-mode.md')})
+        ('tests/unit/test_slot2_growth_live_driver.py','docs/tasks/T1019-slot2-growth-mode.md',*GROWTH_HISTORY_PINS)})
 
+
+
+GROWTH_HISTORY_PINS={
+    'docs/evidence/t618-pet-leaf-actual01/report.json':'0d30bafbd831be97158bdb076b8646be7ed2525442fdcd3fd3682c33393a4ffd',
+    'docs/evidence/t618-pet-leaf-actual01/transition-packets.ndjson':'507157a2ef09fd8deb2b706e359f8728130fcea6d511f9307dac9664dd37d952',
+    'docs/evidence/t618-root-verification-01.json':'5c365ae86dc79f427a9a6ac96492fdec77302a649f544b4087f49afaaa770dd9'}
+_original_growth_offline=q.offline
+
+
+def growth_offline(s,epoch,*,attempt=None,zones=0,retry=0):
+    # Mode-local hook; normal T613/T618 offline behavior remains untouched.
+    if attempt is not None or s['transport']['last_close'] is None:
+        return _original_growth_offline(s,epoch,attempt=attempt,zones=zones,retry=retry)
+    require(type(s['retry']) is int and s['retry']>=0,'Exact nonnegative retained retry required')
+    _original_growth_offline(s,epoch,attempt=epoch-1,zones=1,retry=s['retry'])
+
+
+def growth_history_waypoint():
+    from entry import entity_entry
+    for path,value in GROWTH_HISTORY_PINS.items():require(sha(ROOT/path)==value,'Pinned historical navigation source changed')
+    report=read(ROOT/'docs/evidence/t618-pet-leaf-actual01/report.json')
+    proof=read(ROOT/'docs/evidence/t618-root-verification-01.json')
+    source='8c865dd3296d0e931e6bf00ab449e423f9101473'
+    require(report['source_commit']==proof['source_commit']==source and
+        proof['status']=='verified_pet_kill_growth_and_unpicked_leaf' and proof['pet_attack_verified'] is True
+        and proof['report_sha256']==GROWTH_HISTORY_PINS['docs/evidence/t618-pet-leaf-actual01/report.json']
+        and proof['raw_sha256']==GROWTH_HISTORY_PINS['docs/evidence/t618-pet-leaf-actual01/transition-packets.ndjson'],
+        'Independent historical pet197 root review required')
+    binding=report['fights'][0]['target'];entity=binding['entity']
+    raw=[json.loads(line) for line in (ROOT/'docs/evidence/t618-pet-leaf-actual01/transition-packets.ndjson').read_text().splitlines()]
+    rows=[r for r in raw if r['epoch']==binding['epoch'] and r['received_ms']==entity['received_ms']]
+    require(binding['epoch']==226 and len(rows)==1,'Unique original historical entry required')
+    decoded=entity_entry(bytes.fromhex(rows[0]['data']))
+    require(all(decoded[k]==entity[k] for k in ('key','resource','level','cell','target','hp','max_hp'))
+        and decoded['resource']==197 and decoded['cell']==[189,126],'Original197 navigation cell differs')
+    # Deliberately omit the historical entity ID/generation from runtime hints.
+    return dict(map='023',cell=deepcopy(decoded['cell']),navigation_only=True,source_epoch=226,
+        source_commit=source,source_sha256=deepcopy(GROWTH_HISTORY_PINS),source='original197_entry_cell')
+
+
+def growth_search_goals(s):
+    goals=q.layer4_goals(s)
+    if goals:return goals,dict(source='current_collision_layer4',navigation_only=True,goals=deepcopy(goals))
+    hint=growth_history_waypoint()
+    require(s['world']['map']==hint['map'],'Historical hint cannot change map')
+    return [deepcopy(hint['cell'])],hint
+
+
+def growth_recall_sequence(before,after,events,raw):
+    # BC/BD are accepted only after both complete reducers prove every field.
+    growth_raw_proof(after,events,raw)
+    growth_assets(growth_reference(before),after,events)
+    rows=[e for e in q.current_events(after,events) if e['id']>before['last_event_id'] and e['type']=='owner_pets']
+    opcodes=[e['opcode'] for e in rows]
+    require(all(op in (0xbc,0xbd,0x53,0x8e,0x67) for op in opcodes)
+        and [op for op in opcodes if op not in (0xbc,0xbd)]==[0x53,0x8e,0x67],
+        'Unique ordered53/8E/new67 with fully proved BC/BD only required')
+    return dict(opcodes=opcodes,control_chain=[0x53,0x8e,0x67],full_raw_and_asset_replay=True)
 
 def growth_reference(s):
     value={k:deepcopy(s['world'][k]) for k in (*FIELDS,*GROWTH_EXTRA)}
@@ -844,7 +902,8 @@ def growth_preflight(a):
     for name in (*GROWTH_INPUTS,'root_lease'):
         require(sha(Path(getattr(a,name)).resolve())==getattr(a,name+'_sha256'),'Exact input SHA required: '+name)
     ref=growth_baseline(read(Path(a.growth_baseline_report)),read(Path(a.growth_baseline_proof)),a)
-    q.offline(read(Path(a.offline_state)),a.before_epoch)
+    fresh=read(Path(a.offline_state));growth_offline(fresh,a.before_epoch)
+    a.initial_retry=fresh['retry'];a.initial_owned_close=deepcopy(fresh['transport']['last_close'])
     lease=read(Path(a.root_lease));expected=dict(owner='root',status='active',character='1707120702',slot=2,
         source_commit=current,loaded_gateway_commit=current,gateway_pid=a.gateway_pid,
         before_offline_epoch=a.before_epoch,offline_state_sha256=a.offline_state_sha256,
@@ -852,6 +911,8 @@ def growth_preflight(a):
     require(a.exclusive_root_lease and type(a.gateway_pid) is int and a.gateway_pid>1
         and all(lease.get(k)==v for k,v in expected.items()) and 'T1019' in lease.get('purpose','')
         and bool(lease.get('expected_end')),'Current exclusive T1019 root lease required')
+    if a.initial_owned_close is not None:
+        require(lease.get('before_owned_close')==a.initial_owned_close,'Root lease must bind exact previous owned close')
     raw=Path(a.growth_raw_capture).resolve()
     require(raw.is_file() and not raw.is_symlink(),'Existing normal root RX capture required')
     return source,ref
@@ -1118,6 +1179,7 @@ class GrowthRun(Run):
         # Call the existing session engine directly: no historical preparation.
         a.route_source_commit=a.growth_baseline_source_commit
         q.Run.__init__(self,a,source,reference,out)
+        self.retry=getattr(a,'initial_retry',0)
         self.budget=GrowthBudget(a.max_kills);self.raw=Path(a.growth_raw_capture).resolve()
         self.raw_offset=self.raw.stat().st_size;self.health_reason=None
         self.report.update(tool='T1019',mode='slot2-growth-only',max_kills=a.max_kills,
@@ -1210,7 +1272,7 @@ class GrowthRun(Run):
                 if not seen and time.monotonic()<empty_until:
                     self.page.wait_for_timeout(100);continue
                 if goals is None:
-                    goals=q.layer4_goals(s);self.report['search_goals_from_actual_layer4']=deepcopy(goals)
+                    goals,hint=growth_search_goals(s);self.report.setdefault('search_navigation_hints',[]).append(hint);self.save()
                 while goal_index<len(goals) and max(abs(goals[goal_index][i]-s['latest'][0]['target'][i]) for i in (0,1))<=1:
                     goal_index+=1
                 if goal_index>=len(goals):raise q.Partial('no_current197_in_finite_search')
@@ -1298,7 +1360,7 @@ class GrowthRun(Run):
         require(after['world']['pet_operation']==expected,'Single recall unconfirmed; never retry')
         self.inspect(after)
         rows=[e for e in q.current_events(after,self.report['events']) if e['id']>s['last_event_id'] and e['type']=='owner_pets']
-        require([e['opcode'] for e in rows]==[0x53,0x8e,0x67],'Ordered actual53/8E/new67 required')
+        self.report['recall_sequence']=growth_recall_sequence(s,after,self.report['events'],self.raw_rows())
         for direction,op in (('send',0x8c),('receive',0x53),('receive',0x8e),('receive',0x67)):
             key='zone:'+direction+':'+str(op);require(after['packet_counts'].get(key,0)==s['packet_counts'].get(key,0)+1,'Unique recall wire count required')
         self.economic_pending=False;self.report.update(pet_recalled=True,recall=dict(before=s,after=after,body=body,receipt=expected))
@@ -1334,7 +1396,8 @@ class GrowthRun(Run):
         self.page.wait_for_function('() => !!window.worldPreview && !!window.gameplay && !!window.characterSelectionUI')
         s=self.state();self.fresh_gateway(s);self.snapshot('fresh_gateway',s);self.observe()
         self.click('#character-login',LOGIN,s)
-        s,_=self.wait_auth(start_epoch=self.epoch,start_retry=self.retry,goal='selecting',timeout=45)
+        s,_=self.wait_auth(start_epoch=self.epoch,start_retry=self.retry,goal='selecting',
+            origin_close=deepcopy(getattr(self.args,'initial_owned_close',None)),timeout=45)
         self.epoch=self.attempt=s['epoch'];self.retry=s['retry'];growth_expected_post(SELECT,s,self.epoch,{})
         self.snapshot('actual_roster',s);self.page.locator('#character-selection input[type="radio"][value="2"]').check()
         self.click('#character-selection button:has-text("进入游戏")',SELECT,s)
@@ -1379,7 +1442,7 @@ def growth_main(argv=None):
     out=(ROOT/a.output).resolve();require(out.is_relative_to((ROOT/'var').resolve()) and out!=(ROOT/'var').resolve() and not out.exists(),'Fresh var output required')
     # These hooks affect only the already-private T613 module and only this
     # explicit mode. The default module functions and main() are unchanged.
-    q.hashes=growth_hashes;q.input_names=lambda a:GROWTH_INPUTS;q.assets=growth_assets
+    q.hashes=growth_hashes;q.input_names=lambda a:GROWTH_INPUTS;q.assets=growth_assets;q.offline=growth_offline
     q.expected_post=growth_expected_post;q.POSTS=(q.POSTS|{SUMMON,RECALL})-{PICKUP}
     q.attack_paths=growth_combat_paths
     out.mkdir(parents=True,exist_ok=False);run=GrowthRun(a,source,reference,out);run.save();result=run.execute()
