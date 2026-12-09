@@ -890,10 +890,39 @@ def preparation_once(x, body, *, summon=False):
     return x.write('/api/pets/'+name,body,lambda:x.page.locator('#pet-'+name+'-confirm').click(timeout=500),fresh=True)
 
 
+def load_prepared_reference(path):
+    """Explicit reviewed zero-cast preparation; never redo management on resume."""
+    folder = (ROOT/path).resolve().parent
+    require(folder.parent == ROOT/'docs/evidence' and re.fullmatch(r't928-pet19-actual[0-9]{2}',folder.name)
+            and (ROOT/path).resolve().name == 'report.json', 'Reviewed preparation archive required')
+    review=json.loads((folder/'root-review.json').read_text())
+    require(review.get('status') == 'accepted_preparation_zero_cast' and review.get('preparation_verified') is True
+            and review.get('cast_count') == 0, 'Root acceptance of zero-cast preparation required')
+    for name in ('report.json','packets.ndjson','verify.py'):
+        require(hashlib.sha256((folder/name).read_bytes()).hexdigest() == review['files'][name], 'Preparation archive changed')
+    previous=json.loads((folder/'report.json').read_text())
+    require(previous.get('pet19_preparation_complete') is True and previous.get('actual_outcome') == 'not_attempted'
+            and previous.get('ended_offline') and previous.get('normal_close_verified')
+            and previous['terminal_state']['world'] is None
+            and not any(q['path'] == CAST_PATH for q in previous['requests']), 'Prior preparation unresolved or already cast')
+    state=next(z['state']for z in reversed(previous['steps'])if z['state'].get('world'))
+    active_scope(state,roster=PET19_ROSTER)
+    return deepcopy(state),tuple(str((folder/n).relative_to(ROOT))for n in ('report.json','packets.ndjson','verify.py','root-review.json'))
+
+
 def prepare_pet19(x, s, raw):
     require(raw is not None and raw.exists() and not x.report.get('preparation_recall_attempted')
             and not x.report.get('preparation_summon_attempted'), 'Fresh single preparation required')
     initial = next(step['state'] for step in x.report['steps'] if step['step']=='fresh_entry')
+    if x.report.get('prepared_reference') is not None:
+        require(writes(initial) == {'zone:send:100':1,'zone:send:105':1}, 'Prepared entry replayed a command')
+        check_active_assets(x,initial,'prepared_fresh_reentry',reference=x.report['prepared_reference'],
+                            roster=PET19_ROSTER,observation_limit_seconds=3600)
+        x.report.update(pet19_preparation_complete=True,active_initial_state=deepcopy(initial),
+            active_previous_state=deepcopy(initial),initial_assets=full_assets(initial['world']),
+            protected_initial_assets=active_assets(initial['world']),
+            retained_preparation=dict(active_slot0=543,pocket_slot5=1318,automatic_restore=False,already_proved=True))
+        x.save();return initial
     active_scope(initial)
     require(writes(initial) == {'zone:send:100':1,'zone:send:105':1}, 'Fresh login replayed a command')
     x.report['preparation_initial_state'] = deepcopy(initial)
@@ -1243,11 +1272,13 @@ def arguments(argv=None):
     parser.add_argument('--revive-first', action='store_true', help='One ordinary8115 via normal UI before fixed15/21; never retry')
     parser.add_argument('--output', required=True)
     parser.add_argument('--reconcile-from', help='Prior actual report; only normal login/select/logout, no skill')
+    parser.add_argument('--prepared-from', help='Root-reviewed zero-cast pet19 preparation; no repeat recall/summon')
     result = parser.parse_args(argv)
     if len(result.profile) != 1: parser.error('Exactly one fixed --profile is required')
     result.profile = result.profile[0]
     if result.revive_first and result.profile not in ('own-pet15-level3-v1', 'own-pet21-level3-v1'): parser.error('--revive-first is only for fixed15/21')
     if result.reconcile_from and (result.profile == PET19 or result.revive_first or 'active_slot' not in fixed_profile(result.profile)): parser.error('Reconcile requires an existing active profile, no revival')
+    if result.prepared_from and (result.profile != PET19 or result.revive_first or result.reconcile_from): parser.error('Prepared continuation requires only fixed pet19')
     return result
 
 
@@ -1264,6 +1295,7 @@ def output_path(a):
 
 def main():
     a = arguments(); out = output_path(a)
+    prepared,prepared_sources = load_prepared_reference(a.prepared_from) if a.prepared_from else (None,())
     out.mkdir(exist_ok=False)
     report = dict(status='running', actual_game_server=True, synthetic_events=False, gateway_pid_attested=a.gateway_pid,
         ended_offline=False, fixed_profile=fixed_profile(a.profile), revive_first=a.revive_first,
@@ -1273,12 +1305,13 @@ def main():
                 '15 end45 is optional; missing end remains unknown; no monster start45 requirement.',
                 '21 HP/death is a server observation, not inferred damage or an alive-after-cast requirement.',
                 'All asset/vital changes require root review; no full-save/Windows claim.'])
+    if prepared is not None: report.update(prepared_reference=prepared,prepared_from=a.prepared_from)
     raw = ROOT / 'var/transition-packets.ndjson'; offset = raw.stat().st_size if raw.exists() else 0
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless=True)
         report['browser'] = browser.version
-        x = OwnedSession(browser.new_page(viewport={'width':1440,'height':1100}), out, report, extra_sources=EXTRA)
+        x = OwnedSession(browser.new_page(viewport={'width':1440,'height':1100}), out, report, extra_sources=EXTRA+prepared_sources)
         try: run(x, raw, a.profile, revive=a.revive_first, reconcile=a.reconcile_from)
         except Exception as e:
             report.update(status='failed', failure=safe_failure(e))

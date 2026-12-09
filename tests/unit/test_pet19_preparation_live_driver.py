@@ -197,6 +197,27 @@ class Pet19PreparationTests(unittest.TestCase):
             with self.subTest(edit=edit),self.assertRaises(AssertionError):
                 d.check_active_assets(session(active,d.PET19),bad,'invalid_timer')
 
+    def test_reviewed_real_preparation_continues_without_any_management(self):
+        previous,files=d.load_prepared_reference('docs/evidence/t928-pet19-actual01/report.json')
+        self.assertEqual(len(files),4)
+        fresh=deepcopy(previous);fresh['epoch']+=2;fresh['bridge_ms']+=10000
+        x=session(fresh,d.PET19)
+        x.report.update(prepared_reference=previous,steps=[dict(step='fresh_entry',state=fresh)])
+        self.assertEqual(d.prepare_pet19(x,fresh,Mock()),fresh)
+        self.assertTrue(x.report['pet19_preparation_complete'])
+        x.write.assert_not_called();x.panel.assert_not_called()
+        self.assertEqual(x.report['retained_preparation']['pocket_slot5'],1318)
+        for edit in (lambda q:q['world']['pets']['1:5'].update(resource=543),
+                     lambda q:q['world']['inventory']['pocket'].clear()):
+            bad=deepcopy(fresh);edit(bad);x=session(fresh,d.PET19)
+            x.report.update(prepared_reference=previous,steps=[dict(step='fresh_entry',state=bad)])
+            with self.assertRaises(AssertionError):d.prepare_pet19(x,bad,Mock())
+            x.write.assert_not_called()
+        with self.assertRaises(AssertionError):d.load_prepared_reference('var/t928-pet19-actual01/report.json')
+        with self.assertRaises(SystemExit),redirect_stderr(io.StringIO()):
+            d.arguments(['--execute','--gateway-pid','1','--profile','own-pet15-level7-v1',
+                         '--output','var/t919-pet15-actual99','--prepared-from','docs/evidence/t928-pet19-actual01/report.json'])
+
     def test_prepared_run_one_cast_recovery_relogin_retains_layout_for_all_random_outcomes(self):
         for result in (0,1,14):
             _,_,_,_,_,s,_,_=self.pair();body=d.intent(s,d.PET19)

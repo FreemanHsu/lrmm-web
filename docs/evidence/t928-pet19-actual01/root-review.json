@@ -1,0 +1,41 @@
+{
+  "status": "accepted_preparation_zero_cast",
+  "source_commit": "fa2e1a9d3bb8d6f9e6300c7ba40b293fb120ad3b",
+  "source_count": {
+    "tracked": 257,
+    "cached": 9
+  },
+  "raw_count": 139,
+  "preparation_verified": true,
+  "cast_count": 0,
+  "offline_epoch": 533,
+  "retained": {
+    "active0": 543,
+    "pocket5": 1318
+  },
+  "clock_difference": {
+    "record": "1:5/1318",
+    "offsets": [
+      96,
+      97,
+      98,
+      99
+    ],
+    "before": "c0092508",
+    "after": "00000000",
+    "duration92_95": "00000000",
+    "other120bytes_equal": true,
+    "basis": "T270 explicitly separates92..99 duration/time from identity; only this observed zero-duration time-field reset classified. No generic pocket identity omission or server fix. Original failed report remains."
+  },
+  "pet_equipment_timers": "Actual fresh67: selected543 three3709 each35823→35820, bounded3 seconds; not proof of every save/load clock branch.",
+  "limits": [
+    "No19 sent or99 observed; actual_outcome not_attempted.",
+    "Preparation/one move/one completed resync only; no relog or SQL on this run.",
+    "Only raw time metadata96..99 changed for recalled1318. Full assets, fixed count/item/placement, identities and raw remain retained."
+  ],
+  "files": {
+    "report.json": "e0d985d7d7aa4432743d539067fc1f9b68c872cf3f52d9447a783eb62c36d041",
+    "packets.ndjson": "a62478422000132ced9b8c0eb8830df6bc8e0486ee5c4e7253b333ad97ee3977",
+    "verify.py": "eb4d4cde6406a40f0d5d4bdc9b9be9865e734835aa1336e49ac5e27328c63d15"
+  }
+}

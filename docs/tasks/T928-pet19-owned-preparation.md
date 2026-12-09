@@ -24,3 +24,5 @@
 验证：`PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests/unit python3 -m unittest -q test_pet_target_live_driver test_pet_family_live_driver test_pet_active_family_live_driver test_pet19_preparation_live_driver`，50项通过（原41＋新9）。新专项读取归档实际524前像及原包重放；所有新控制包和19结果明确合成。覆盖两步顺序、正常UI调用、精确资产、错误槽/身份/代际/缺证/中断、单次超时锁、三种随机结果、完整一次施法→恢复→重登且无换回；旧20/3级/活动15/21保留。`git diff --check`通过。
 
 仅修改共享driver、新窄unit、本task；没有生产/web/config/cache/CURRENT改动，没有Chrome、网络、SQL、API、网关或游戏操作。无独有var；临时编辑草稿在系统tmp，不是必要证据。提交后停止待root验收；后续实服只由root执行。
+
+Root实际01/源fa2e1a9d完成两次管理与一次移动、532恢复；zero98，因1318新口袋time96..99归零停止，offline533。原failed/139原包保留，257源码/9缓存和实际双证/全记录已独审，证据evidence/t928-pet19-actual01。T270既有时效元数据范围支持这次零duration/time归零解释；不扩大字段豁免，不重做准备。共享driver新增显式prepared-from，须根验归档hash/已完成准备/零cast/正常退出、fresh已准备布局及资产比较后才走原单次施法；准备函数该分支零管理写入。52专项包含真实01初态、无再次管理、错布局/经济变化拒绝及profile限制。新反例测试首次在构造session时先触发身份拒绝，已调整测试构造顺序，未改产品守卫。
