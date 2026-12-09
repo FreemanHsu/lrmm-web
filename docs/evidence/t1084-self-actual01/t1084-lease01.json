@@ -1,0 +1,40 @@
+{
+  "owner": "root",
+  "status": "released",
+  "character": "1707120702",
+  "slot": 2,
+  "purpose": "T1084 slot2 one pet18 caster-self cast on057, no revive or move",
+  "max_logins": 1,
+  "max_resync": 1,
+  "max_summon": 1,
+  "max_cast": 1,
+  "max_recall": 1,
+  "max_move": 0,
+  "max_revive": 0,
+  "script_sha256": "185eb1d1ad275badf48b4c3fd3c5490ed9168ac75d4b656a53dae95bcd7d589b",
+  "wrapper_sha256": "4f8cd109dc3a4b4bc2ca1e6bb101cc269de50b927f1ce2a03f8f0075376c617f",
+  "runtime_sha256": "aef5e84be8f7718018cf92d4b594d531ca639bc30572c20cb8abd8e68915c241",
+  "issued_at_utc": "2026-12-09T22:06:47.625721+00:00",
+  "expires_at_utc": "2026-12-09T22:16:47.625721+00:00",
+  "before_offline_epoch": 762,
+  "before_last_close": {
+    "epoch": 761,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "gateway_pid": 44342,
+  "owner_cell": [
+    88,
+    113
+  ],
+  "baseline_state_sha256": "5da8af27db5cd7eeb3f236a4c99b1869f0c0d43474ddaf5ea3b5df77515aefb9",
+  "expected_end": "One cast outcome retained; hard refresh; resolved recall; one recovery; exact own close; no repeat",
+  "released_at_utc": "2026-12-09T22:07:32.488245+00:00",
+  "offline_epoch": 764,
+  "report_sha256": "58048ea85d05936845e965d19ba6ba99efd8ec9d55c2dd3c70d7f97584e97a0d",
+  "offline_after_sha256": "528300da56a0aae979fd58251470226daf192cb614a8c27e363b6c3346a585f5"
+}

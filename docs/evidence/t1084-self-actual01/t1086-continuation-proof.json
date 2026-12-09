@@ -1,0 +1,14 @@
+{
+  "status": "verified_self_cast_failure_continuation",
+  "report_sha256": "58048ea85d05936845e965d19ba6ba99efd8ec9d55c2dd3c70d7f97584e97a0d",
+  "full_other_assets_verified": true,
+  "baseline_step": "failed_current",
+  "baseline_state_sha256": "db5babd5d061956bd39036ff6862d0acf37a1637b6efb178186f23385f430eb5",
+  "audit_sha256": "47fd8fe92bec73d037284186afcf50548b597bb99c946abd75b1971d18514c16",
+  "actual_result": 0,
+  "cast_count": 1,
+  "recall_count": 0,
+  "source_commit": "124b077bbc72dac9e1a2dcbed7759b2c6357301a",
+  "normal_close_verified": true,
+  "scope": "Only recall/recovery continuation; failed cast not replayed, active HP/MP reentry debt remains"
+}

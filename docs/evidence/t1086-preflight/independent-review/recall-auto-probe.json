@@ -1,0 +1,10 @@
+{
+  "context_epoch": 664,
+  "current_epoch": 665,
+  "adopted_for_cleanup": false,
+  "close_error": "Cleanup requires current dispatched NPC283 transition",
+  "source_sha256": {
+    "/Users/jun/Repos/lrmm-web/var/t1086_recall_continuation.py": "8d9ebe2f1cf460a9950047a462c1e08bc3cc962ea596fbcee27b76148af1255d",
+    "/Users/jun/Repos/lrmm-web/var/t1084_self_cast_root.py": "4f8cd109dc3a4b4bc2ca1e6bb101cc269de50b927f1ce2a03f8f0075376c617f"
+  }
+}

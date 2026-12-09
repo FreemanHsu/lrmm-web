@@ -1,0 +1,13 @@
+{
+  "auto_recovery_exact_cleanup_after_expired_lease_and_errors": "passed",
+  "no_explicit_resync_stage_pollution": "passed",
+  "wrong_map_role_close_entry_manager_rejected": "passed",
+  "unsent_unbound_duplicate_anchor_never_adopted": "passed",
+  "recall_then_plain_logout_without_any_recovery": "passed",
+  "source_sha256": {
+    "/Users/jun/Repos/lrmm-web/var/t1086_recall_continuation.py": "f40004e38913b42d953d0a11bc09f713130b60a9caa7fe98e2e01a2504fe7b4c",
+    "/Users/jun/Repos/lrmm-web/var/t1084_self_cast_root.py": "b808f3fb88c4b63915c312dbf44acee54603d97e917899b46b68624d995bad23",
+    "/Users/jun/Repos/lrmm-web/docs/evidence/t1084-self-actual01/t1084_self_cast_root.py": "4f8cd109dc3a4b4bc2ca1e6bb101cc269de50b927f1ce2a03f8f0075376c617f"
+  },
+  "recall_binding_path": "passed"
+}

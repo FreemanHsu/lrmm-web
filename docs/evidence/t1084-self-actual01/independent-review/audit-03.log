@@ -1,0 +1,12 @@
+{
+  "status": "verified_partial_failed_run",
+  "checks": 61,
+  "MP": [
+    49,
+    52,
+    55
+  ],
+  "source_mismatches": [],
+  "future_BD_delta_ms": 4.385832786560059,
+  "no_recall_resync": true
+}

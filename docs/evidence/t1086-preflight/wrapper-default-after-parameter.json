@@ -1,0 +1,8 @@
+{
+  "auto_recovery_exact_cleanup_after_expired_lease_and_errors": "passed",
+  "no_explicit_resync_stage_pollution": "passed",
+  "wrong_map_role_close_entry_manager_rejected": "passed",
+  "unsent_unbound_duplicate_anchor_never_adopted": "passed",
+  "cast_then_plain_logout_without_any_recovery": "passed",
+  "wrapper_sha256": "b808f3fb88c4b63915c312dbf44acee54603d97e917899b46b68624d995bad23"
+}
