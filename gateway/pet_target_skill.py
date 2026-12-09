@@ -14,7 +14,8 @@ _SAFE_INTEGER = 2 ** 53 - 1
 # Pocket state 1 is dormant; revival and normal summon require state 0.
 _PROFILES = {(269, 16): (20, 2, 10, 0, 5000), (208, 16): (20, 2, 10, 0, 5000),
              (327, 38): (15, 3, 16, 0, 5000), (341, 38): (21, 3, 16, 0, 5000),
-             (2035, 200): (15, 7, 50, 0, 5500), (2034, 200): (21, 7, 50, 0, 5000)}
+             (2035, 200): (15, 7, 50, 0, 5500), (2034, 200): (21, 7, 50, 0, 5000),
+             (543, 200): (19, 7, 50, 0, 5000)}
 
 
 def _integer(value, low, high):
@@ -44,12 +45,12 @@ def caster_variant(caster):
 
 
 def pet_target_request(slot, monster_id, skill=20):
-    """Bounded 20/15/21 -> monster, with five normalized ignored tail bytes."""
+    """Bounded 20/15/19/21 -> monster, with five normalized ignored tail bytes."""
     if not _integer(slot, 0, 2):
         raise ValueError('Invalid pet-target active slot')
     if not _integer(monster_id, 0, 1023):
         raise ValueError('Invalid pet-target monster ID')
-    if type(skill) is not int or skill not in (20, 15, 21):
+    if type(skill) is not int or skill not in (20, 15, 19, 21):
         raise ValueError('Invalid pet-target skill')
     return struct.pack('<BBBBH', 0x98, slot, skill, 4, monster_id) + b'\0' * 5
 

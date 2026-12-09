@@ -413,7 +413,7 @@ class GameClient:
         await self._send_self_skill_guarded(entity_id,guard,
             lambda entity,identity:pet_heal_request(entity,slot,identity),'Pet-heal')
     async def send_pet_target_guarded(self,slot,monster_id,guard,skill=20):
-        """Bounded owned-pet20/15/21 to monster; permission and slot generation are guarded."""
+        """Bounded owned-pet20/15/19/21 to monster; permission and slot generation are guarded."""
         await self._send_self_skill_guarded(monster_id,guard,
             lambda target,_identity:pet_target_request(slot,target,skill),'Pet-target')
     async def send_fireball_guarded(self,monster_id,guard):

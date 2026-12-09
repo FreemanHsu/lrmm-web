@@ -4,7 +4,7 @@
 const MIME='application/x-lrmm-quickslot',PREFIX='lrmm.quickbar.v1:';
 const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const exact=(x,keys)=>object(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
-const valid=x=>exact(x,['kind','id','caster'])&&Number.isInteger(x.id)&&x.id>0&&x.id<=65535&&(x.kind==='pet-skill'?[15,20,21].includes(x.id)&&Number.isInteger(x.caster)&&x.caster>=0&&x.caster<=2:['skill','item'].includes(x.kind)&&x.caster===0);
+const valid=x=>exact(x,['kind','id','caster'])&&Number.isInteger(x.id)&&x.id>0&&x.id<=65535&&(x.kind==='pet-skill'?[15,19,20,21].includes(x.id)&&Number.isInteger(x.caster)&&x.caster>=0&&x.caster<=2:['skill','item'].includes(x.kind)&&x.caster===0);
 const binding=x=>({kind:x.kind,id:x.id,caster:x.caster});
 const key=x=>x.kind+':'+x.id+':'+x.caster;
 const empty=()=>Array(20).fill(null);

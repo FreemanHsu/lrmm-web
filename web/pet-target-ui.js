@@ -14,7 +14,8 @@ const families={
  '327:38':{skill:15,level:3,mp_cost:16,cooldown_ms:5000,variant:0,name:'昏迷术'},
  '341:38':{skill:21,level:3,mp_cost:16,cooldown_ms:5000,variant:0,name:'大地之力'},
  '2035:200':{skill:15,level:7,mp_cost:50,cooldown_ms:5500,variant:0,name:'昏迷术'},
- '2034:200':{skill:21,level:7,mp_cost:50,cooldown_ms:5000,variant:0,name:'大地之力'}
+ '2034:200':{skill:21,level:7,mp_cost:50,cooldown_ms:5000,variant:0,name:'大地之力'},
+ '543:200':{skill:19,level:7,mp_cost:50,cooldown_ms:5000,variant:0,name:'火球术'}
 };
 const family=c=>uint(c?.resource,65535)&&uint(c?.level,65535)?families[c.resource+':'+c.level]||null:null;
 const caster=x=>exact(x,['slot','generation','resource','level'])&&uint(x.slot,2)&&uint(x.generation)&&x.generation>0&&!!family(x);
