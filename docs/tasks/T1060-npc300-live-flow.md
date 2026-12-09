@@ -21,7 +21,7 @@ result = flow.run()
 
 page、owned.page与report、owned.report必须分别是同一对象，owned必须为OwnedSession或其子类。raw_path和entry_offset均必传；offset由root在本批有限登录前记录，不能读旧全文件凑entry。run从已经fresh选定slot2/1707120702开始；核本报告最后选角请求、当前名字/type0、六口袋宠、无出战、初始仅100/105两个原发送。允许017/003/057/111/113起图，其它即停。
 
-root拥有部署/操作权/源稳定/认证及finally正常退出，特别是所有异常路径。flow不创建浏览器、不读配置或凭据、不登录、不重试、不退出、不修改服务。可选`owned.npc300_boundary(stage,before,after)`仅追加root审核，返回须严格True；不设置该钩子也不跳过任何内建原包/资产检查。Flow.walk与PLAN直接继承复用，未复制移动驱动；tree_handoff_flow.asset_observation、raw_rows及既有packet_rows/transport等沿用。
+root拥有部署/操作权/源稳定/认证及finally正常退出，特别是所有异常路径。flow不创建浏览器、不读配置或凭据、不登录、不重试、不退出、不修改服务。`owned.npc300_boundary(stage,before,after)`在恢复前后必须提供：root负责可信attempt/origin_close与独立auth_progress、accepted latest_state归属，返回须严格True；缺少钩子在任何resync发送前停止。其它阶段该钩子仍只追加root审核，不替代内建原包/资产检查。Flow.walk与PLAN直接继承复用，未复制移动驱动；tree_handoff_flow.asset_observation、raw_rows及既有packet_rows/transport等沿用。
 
 root另明确授权可选`allow_pre_write_resync=True`：仅在113 fresh唯一300已经靠近、无其菜单/业务尝试、权威C!=T时一次pre_resync，然后核新113/唯一300/16格/C=T，再进入正常菜单；默认False直接停止。已尝试2或32后不能通过此前置恢复继续写。完成后post_resync仍只有一次。所有等待、导航、靠近和返回共用140移动段/1800秒，不重置时间或资产基线。
 
@@ -80,3 +80,14 @@ run到113后先fresh判断当前实体。已有唯一实际300则跳过观察，
 `observation-unit-01.log`新增观察后的27项flow离线检查通过；`observation-unit-02.log`加观察+approach合计32段预算检查后28项通过。覆盖未给/无效proof、冻结深拷贝、当前已可见零观察、真实末态、无实体/错位置/多实体/错epoch/额外A6、出口/阻挡/无native路线、错图/已有菜单/已有写/总预算不足、失败不可重试。全部合成，不构成实际观察路线、实体可见或游戏业务证明。原54相关通过及所有失败日志保持，不重跑未改共享模型。
 
 追加产物保留 `observation-source-binding.json`、上述两份日志及 `delivery-observation-manifest.json`；原 `delivery-manifest.json`继续作为初版2b27c31f的不可变清单，本追加清单另记当前文件与原清单hash，不覆盖原始交付记录。
+
+
+## 追加修复：公共epoch与连接attempt分离
+
+独立复审在原增量 `e16bdf1f3e89fc08559628cb0520ad24197f1d2f` 找到验证器假阴性：普通gate增加公共epoch，但整个GameClient仍属于初始登录attempt，recover错误地要求last_close.epoch等于恢复前公共epoch。原例public4/attempt1、三个Zone完整关闭后恢复public5是合法关闭链，原验证器却拒绝。原review/probe/probe-01.json已逐字复制到独占 `recovery-review-original/` 保留；不修改或覆盖原报告，不把此错误归因服务端。
+
+本修复仅改原三文件。recover发送前必须有root可信 `npc300_boundary`，先执行stage_before验证；收到新snapshot后按既有HandoffFlow顺序立即调用stage边界。root在实际dispatch前已从自身context.attempt冻结origin_close，并由真实auth_progress和accepted latest_state绑定核验；flow不从after.last_close推导attempt，不把公共epoch当连接epoch。root边界通过后flow仍核完整close结构/complete=True/全部原login、manager、Zone角色，及原有新entry、路径、零重放、完整66/67/68/43、资产和历史收据。根边界仅调用一次，未新增重试或补写；异常时保留root已验证连接归属，供root正常退出。
+
+离线 `recovery-fix-unit-01.log` 32项通过；增加写前恢复正向例后的 `recovery-fix-unit-02.log` 33项通过。新增5项中使用现有真实auth_progress和合成root可信attempt证据，核public4/attempt1合法写前/写后恢复；错误attempt、未完整关闭、旧accepted latest_state拒绝且不adopt/不续动作；缺root边界在发送前拒绝；即便测试hook错误批准，flow自己的完整角色检查仍拒绝。测试不依赖主库var、临时审查文件、凭据或真实会话。
+
+本修复未改root runner、NPC283 cleanup或任何网关逻辑；该独立问题由root负责。本任务仍无实服/HTTP/SSH/进程操作，原提交和清单保留，新增修复清单另存 `delivery-recovery-fix-manifest.json`。

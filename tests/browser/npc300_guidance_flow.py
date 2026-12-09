@@ -522,6 +522,8 @@ class Npc300GuidanceFlow(Flow):
 
     def recover(self, stage):
         require(stage in ('pre_resync','post_resync') and not self.used[stage], 'Recovery budget exhausted')
+        require(callable(getattr(self.x, 'npc300_boundary', None)),
+                'Root trusted attempt/authentication boundary required before recovery')
         before = self.check(self.x.snapshot('npc300_before_'+stage))
         if stage == 'pre_resync':
             require(self.allow_pre_write_resync and before['world']['map'] == '113'
@@ -548,12 +550,20 @@ class Npc300GuidanceFlow(Flow):
                      lambda:self.x.page.evaluate('e=>worldPreview.live.post("/api/resync",{epoch:e})', before['epoch']))
         after = self.x.wait(lambda s: complete(s) and s['epoch'] != before['epoch'], timeout=60)
         self.x.snapshot('npc300_after_'+stage+'_before_assertions', after)
+        # Public epochs advance at ordinary gates; a GameClient attempt does
+        # not. Root captured origin_close from its trusted attempt at dispatch
+        # and independently checked auth_progress plus accepted latest_state.
+        # Require that proof BEFORE adoption here; never infer it from last_close.
+        self.boundary(stage, before, after)
+        close = after['transport']['last_close']
+        require(type(close) is dict and set(close) == {'epoch','complete','roles'}
+                and type(close['epoch']) is int and close['epoch'] >= 0 and close['complete'] is True
+                and close['roles'] == ['login','manager']+['zone']*before['transport']['zone_connections'],
+                'Complete original owned connection roles required')
         require(after['epoch'] == before['epoch']+1 and after['retry'] == before['retry']+1
                 and after['entry_generation'] > before['entry_generation']
                 and after['world']['map'] == before['world']['map'] and after['world']['player']['cell'] in saved
                 and writes(after) == {'zone:send:100':1,'zone:send:105':1}
-                and after['transport']['last_close'] == dict(epoch=before['epoch'], complete=True,
-                    roles=['login','manager']+['zone']*before['transport']['zone_connections'])
                 and after['transport']['zone_connections'] == 1 and not after['transport']['handoffs']
                 and [r['path'] for r in self.x.report['requests'][count:]] == ['/api/resync'],
                 'Complete recovery/path/owned close/no-replay proof failed')
@@ -563,7 +573,6 @@ class Npc300GuidanceFlow(Flow):
         else:
             self.tracked = deepcopy(npc(after, 300, near=True))
             require(after['latest'][0]['cell'] == after['latest'][0]['target'], 'Recovered stationary owner required')
-        self.boundary(stage, before, after)
         self.module_ready(); self.x.panel('quest'); self.x.shot('npc300_'+stage)
         return after
 

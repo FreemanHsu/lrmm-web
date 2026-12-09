@@ -201,7 +201,7 @@ class Npc300FlowTests(unittest.TestCase):
             if case=='stationary':s['latest'][0]['target']=[1,1]
             if case=='attempted':f.used['check_passage']=True
             if case=='menu':s['npc_session']['dialog']={}
-            f.check=lambda s:s;x.snapshot.return_value=s
+            f.check=lambda s:s;x.snapshot.return_value=s;x.npc300_boundary=Mock(return_value=True)
             with self.assertRaises(AssertionError):f.recover('pre_resync')
             x.write.assert_not_called()
 
@@ -370,6 +370,89 @@ class Npc300FlowTests(unittest.TestCase):
             f.transact=Mock(side_effect=lambda action:f.receipts.append({'branch':'pass'}))
             f.refresh=Mock();f.recover=Mock();f.cross_gate=Mock(return_value={'world':{'map':'111'}})
             f.run();f.approach.assert_called_once_with(300,2)
+
+    def recovery_fixture(self, directory, *, close_attempt=1, stale=False, incomplete=False):
+        # Synthetic public4 follows gates on GameClient attempt1. Actual existing
+        # auth_progress verifies this root-owned attempt, not a fabricated ACK.
+        from test_quest2_return_submit_live import auth_progress
+        raw=Path(directory)/'raw';raw.write_text('');f,x=flow_mock(raw)
+        f.check=lambda s:s;f.raw_proof=Mock();f.module_ready=Mock()
+        before=dict(epoch=4,retry=0,entry_generation=8,last_event_id=20,
+            mode='standalone',connected=True,ready=True,phase='online',
+            latest=[dict(cell=[10,10],target=[10,10])],npc_session={'dialog':None},
+            world=dict(map='113',player=dict(cell=[10,10],name='1707120702',type=0,entity_id=9),
+                map_collision=dict(flags_b64=base64.b64encode(bytes(65536)).decode(),
+                                   metadata_b64=base64.b64encode(bytes(131072)).decode())),
+            transport=dict(zone_connections=3),packet_counts={})
+        after=deepcopy(before);after.update(epoch=5,retry=1,entry_generation=9,last_event_id=30,
+            packet_counts={'zone:send:100':1,'zone:send:105':1})
+        after['transport']=dict(zone_connections=1,handoffs=[],manager_login_result=1,
+            last_close=dict(epoch=close_attempt,complete=not incomplete,roles=['login','manager','zone','zone','zone']))
+        original={'request_id':'synthetic-completed'};f.receipts=[original]
+        after['npc300_guidance']={'operation':dict(original,prior_session=True)}
+        observed=deepcopy(after)
+        if stale:observed['entry_generation']-=1
+        # origin_close is frozen from the root's independent attempt context.
+        origin_close=dict(epoch=1,complete=True,roles=['login','manager','zone','zone','zone'])
+        events=[dict(epoch=5,id=21,type='login_status',stage='manager_auth',shape='valid',result=1)]
+        stages=[]
+        def boundary(stage,b,a):
+            stages.append(stage)
+            if stage.endswith('_before'):
+                self.assertEqual(b,before);self.assertEqual(a,before);return True
+            proof=auth_progress(observed,events,{},start_epoch=5,start_retry=1,
+                                origin_close=origin_close,expected_map='113')
+            d.require(proof['accepted'] and observed==a,'Root accepted latest_state differs')
+            return True
+        x.npc300_boundary=Mock(side_effect=boundary)
+        x.snapshot.return_value=before;x.wait.return_value=after
+        x.page.evaluate.return_value={'status':'ok','path':[{'x':10,'y':10}]}
+        x.write.side_effect=lambda *a,**k:x.report['requests'].append({'path':'/api/resync'})
+        return f,x,before,after,stages
+
+    def test_cross_gate_recovery_uses_trusted_attempt_not_public_epoch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            f,x,b,a,stages=self.recovery_fixture(directory)
+            self.assertIs(f.recover('post_resync'),a)
+            self.assertNotEqual(b['epoch'],a['transport']['last_close']['epoch'])
+            self.assertEqual(stages,['post_resync_before','post_resync'])
+            f.raw_proof.assert_called_once();self.assertEqual(f.context,(5,'113'))
+            self.assertEqual([r['path'] for r in x.report['requests']],['/api/resync'])
+
+    def test_authorized_pre_write_recovery_also_preserves_attempt_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            f,x,b,a,stages=self.recovery_fixture(directory)
+            f.allow_pre_write_resync=True;b['latest'][0]['target']=[11,10]
+            entity=dict(key='5:3',kind=5,id=3,resource=300,cell=[12,10])
+            with patch.object(d,'npc',return_value=entity):
+                self.assertIs(f.recover('pre_resync'),a)
+            self.assertEqual(stages,['pre_resync_before','pre_resync'])
+            self.assertEqual(f.tracked,entity);self.assertTrue(f.used['pre_resync'])
+            self.assertFalse(f.used['post_resync'])
+
+    def test_wrong_attempt_incomplete_close_or_old_root_state_cannot_adopt(self):
+        for changes in ({'close_attempt':4},{'incomplete':True},{'stale':True}):
+            with self.subTest(changes=changes),tempfile.TemporaryDirectory() as directory:
+                f,x,b,a,stages=self.recovery_fixture(directory,**changes)
+                with self.assertRaises(AssertionError):f.recover('post_resync')
+                self.assertIsNone(f.context);f.raw_proof.assert_not_called()
+                self.assertEqual(stages,['post_resync_before','post_resync'])
+                self.assertEqual([r['path'] for r in x.report['requests']],['/api/resync'])
+                with self.assertRaisesRegex(AssertionError,'budget'):f.recover('post_resync')
+                x.write.assert_called_once();x.close.assert_not_called()
+
+    def test_recovery_without_trusted_root_boundary_stops_before_dispatch(self):
+        f,x=flow_mock()
+        with self.assertRaisesRegex(AssertionError,'trusted attempt'):f.recover('post_resync')
+        x.snapshot.assert_not_called();x.write.assert_not_called()
+
+    def test_flow_still_requires_complete_close_even_if_hook_approves(self):
+        with tempfile.TemporaryDirectory() as directory:
+            f,x,b,a,stages=self.recovery_fixture(directory)
+            x.npc300_boundary=Mock(return_value=True)
+            a['transport']['last_close']['roles'].pop()
+            with self.assertRaisesRegex(AssertionError,'connection roles'):f.recover('post_resync')
+            f.raw_proof.assert_not_called();self.assertIsNone(f.context)
 
     def test_run_no_pass_only_real_branch_permits12_and32(self):
         with tempfile.TemporaryDirectory() as out:
