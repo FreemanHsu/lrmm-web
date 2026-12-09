@@ -1,0 +1,33 @@
+{
+  "status": "accepted_finite014_resource_and_normal_page_integration_pending_live",
+  "source_commit": "be292c7a86f0d49f221ece51d43dfd6b71a77bf5",
+  "worktree_sha256": {
+    "gateway/map_collision.py": "6c25c6ab5be7389cd256c9e17d3c200ab41b540bda5d1abd5916df6a2ee6a2ca",
+    "web/map-collision.js": "551a13779b153e5e5f6120a8ff93d7b2c469ca7524dcd2a2dcb1ced0a7470258",
+    "web/index.html": "87587ed9a19e705b6e1ddab228d698e77c2236c49ce171be58cbb58bf5472a9d",
+    "assets-manifest.json": "2fe540e319646c33501c9d5dcd0f01dfa75465cde4778eac7bdcf51451604f03",
+    "tools/check_map_frontier_configuration.py": "209f250622338c9836d3052897d9f77e7800303c99db77803df80ad7ae8bdbf2",
+    "tests/browser/test_map113_offline.py": "d7a8d37fb88dc710fbfa24d63a46a4427be82913a8ff850f4efd85dae49ee6ba"
+  },
+  "checks": [
+    "62 registration/original export checks passed; old11 specifications retained",
+    "18 collision session tests and JS collision suite passed",
+    "NormalChrome4 checks014->111->014 and all atlas bounds passed; root viewed actual screenshot",
+    "235 shared cache files verified; old11 maps exactly33 provenance substitutions, original images/grid/objects unchanged",
+    "Two actual readonlygate and twozone rows match original; offline554 before/after and both consoles logged out"
+  ],
+  "limits": [
+    "No actual014 enter/return/move/recovery or Windows visual parity yet",
+    "006<->023 prerequisite route is new actual travel, not covered by prior003<->006",
+    "Other014 branch/025 exit and full animations/entities not complete"
+  ],
+  "artifact_sha256": {
+    "t942-root-targeted.log": "218640e15247c496569d0ccb874e367cab9707136b0e7b974ab364cc83998d48",
+    "t942-map014-configuration-01.json": "e26c3c50ce574cd2e96fd353f628a59be2cadb71d1a27c5b93126a4056abb444",
+    "t942-root-collision-session.log": "9cd39775232e9486ddf23562e9daee5830d5b8b3d74b5e7bafe6dec2f77bc357",
+    "t942-root-collision-js.log": "6079480d738703afbd1587bbc3905e9ba9ea29b06ac1fa8926e2f10800cc73b4",
+    "t942-root-cache-refresh.json": "8eee51fddf1065639cfb109b7f0f5f7ba769edaa5f56ae57b7556d15722244bf",
+    "browser01/report.json": "54daca33804acb13ca30c5b348bcbd1c578087200f98532ffe053f4f1c76ab6f",
+    "browser01/map014-offline.png": "234199d8ff9f1d29825c1345e879e58d0fd450b632457e07c04c038975bc2b7a"
+  }
+}

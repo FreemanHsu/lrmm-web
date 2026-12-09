@@ -323,15 +323,15 @@
     },
     "maps/003/world-data.js": {
       "bytes": 464077,
-      "sha256": "0a18dc979c017074c8ba1571b5a293f1fa15cfc0cd703f20f3d2eb951096c5a7"
+      "sha256": "d542a1c13df64bcb8e1e04e751a72d3a841a63992a4c032cfff7be7de3b0b2b9"
     },
     "maps/003/world-validation.json": {
       "bytes": 5992,
-      "sha256": "d9e0e06c6b1df160f2a62b1950caccc49c6feaaac18c1a5deb03a305b7cf3438"
+      "sha256": "5d763069b0abc80f6da72417486d2dd89bf6fc02bb7c25830d3e95825335c1bf"
     },
     "maps/003/world.json": {
       "bytes": 464003,
-      "sha256": "fcd6a019d10a0d32a9a52299b1634d3a97f41045f0d67e2dcc023443f3fc46cc"
+      "sha256": "22385f5cda72fdcf1d1b4b394c553cd372330be3534d7106445aa7371a31a48c"
     },
     "maps/017/ground-atlas.png": {
       "bytes": 1101893,
@@ -343,15 +343,15 @@
     },
     "maps/017/world-data.js": {
       "bytes": 668110,
-      "sha256": "4cc6bb070241435732c81dfffa4e03a57cee5465c6e3fe339c775b12f2e135b0"
+      "sha256": "4cc0fc6018c6ac3e7fad7dcf23f7c4ab416aac02f7819aa63ceba9d2e8af9cc1"
     },
     "maps/017/world-validation.json": {
       "bytes": 5583,
-      "sha256": "c3d6d6ec6cc5c1950f979503764ec2e9ff820d31cb26cea75b2202b64fabad8f"
+      "sha256": "d0afb5f6a89914f2453fec78ff4fb68e15bc02647d15e2b3758e4c2de14d5328"
     },
     "maps/017/world.json": {
       "bytes": 668036,
-      "sha256": "834e1770bc515990aaccc7c1297f0e4407151fbb39072e9bb1877eb812f5a8ae"
+      "sha256": "c72a747f21ca5aed91b07f27fad8f70e433f1a78cd63519425624f10dc9e713f"
     },
     "maps/023/ground-atlas.png": {
       "bytes": 1101893,
@@ -363,15 +363,15 @@
     },
     "maps/023/world-data.js": {
       "bytes": 936987,
-      "sha256": "d660525263c132029d8be73faf97d776893f2bb74f39c89ae9ea12c5b3696098"
+      "sha256": "8000bec7fb22a59a1d4187e4cb58dcb6ff4ba684e0941d4aeefe73c1ffc437f9"
     },
     "maps/023/world-validation.json": {
       "bytes": 5329,
-      "sha256": "500fbb3092963c50bfa418924c094cd625aeda36d71862350bc671caa9cfbbb4"
+      "sha256": "a6da2ea02f074e23fe4ada8fc1363fa4907ca1cb6750c6d6ec7d86a14a42455e"
     },
     "maps/023/world.json": {
       "bytes": 936913,
-      "sha256": "1cc272e6f2c5130d2c1ed19a3a5744abb320975eb2c4497835ffb21d500f522f"
+      "sha256": "cfd9c83122d2efff21914c6fffff887f7d2b0f859c7b6adf7b11cebc878cceb9"
     },
     "maps/059/ground-atlas.png": {
       "bytes": 730355,
@@ -383,15 +383,15 @@
     },
     "maps/059/world-data.js": {
       "bytes": 619195,
-      "sha256": "7c1d77ee0d0f7a6b66a8a8b69d16e832dcca7fd2bead31b598f03d69420c4bee"
+      "sha256": "3b3e8029238e50005a98cb46ad60af20a4fe6e1b8e331486cc7016cfe37f688d"
     },
     "maps/059/world-validation.json": {
       "bytes": 7458,
-      "sha256": "e0a09aa113f326b058235bf9e39de63d4bd771ae1158a9ea62b1f5d35d0bbb9e"
+      "sha256": "b4318c9444cd83c9c2ab0d8f11eb1ba3896570719e1d870e70471aef971ccb60"
     },
     "maps/059/world.json": {
       "bytes": 619121,
-      "sha256": "c306453779d2acc716aaf66ffb9ce817f80f56f6e1ad1e1a0f1855027560f5c8"
+      "sha256": "f6f688a388aff87b28ddfc4fef82ae1b5acb742076976e2527339e95b8231a2f"
     },
     "maps/111/ground-atlas.png": {
       "bytes": 961828,
@@ -403,15 +403,15 @@
     },
     "maps/111/world-data.js": {
       "bytes": 564126,
-      "sha256": "8530e195c4a8daf01f39e9714f4b2125a1a7be40f6a6423ebda560c89087dcf3"
+      "sha256": "b4086b5e7b3ff4dd0c999267ac609428dc2b4f2ad1fa08988c81368f1266bc79"
     },
     "maps/111/world-validation.json": {
       "bytes": 9525,
-      "sha256": "94cf5cd0a10a6b39207a303a44878137526c919180150e1c8416e24542a3c398"
+      "sha256": "4a04906dfa415b6cda3fbbd4058233d87b1535c14c0e194eb083e1e40edaec49"
     },
     "maps/111/world.json": {
       "bytes": 564052,
-      "sha256": "66a694ea1eac9e5f59321be608e1213165b89a07a49359c60aa7eceb7bdd75a6"
+      "sha256": "96a42aa3088dd227f5cfc1f0a5456a2c048409e1fb1339058679fdae65845231"
     },
     "maps/112/ground-atlas.png": {
       "bytes": 727215,
@@ -423,15 +423,15 @@
     },
     "maps/112/world-data.js": {
       "bytes": 592036,
-      "sha256": "0e133b4ac5105db0cae0698be8d16dbcae862af81c1e82c3a38e98a708d76168"
+      "sha256": "6c489ec954271a9b181c119c056fa08e1a3e10632ac2d2b656357a83573728da"
     },
     "maps/112/world-validation.json": {
       "bytes": 6431,
-      "sha256": "7e2a014e1ded2ac6e1a4c6f1509fd0f788b61d6f5c91b0c9c2dac917280f56bb"
+      "sha256": "61c713051f15759720b56b9873f6f2d27920ae3fc03242dbeae4bb405722f00a"
     },
     "maps/112/world.json": {
       "bytes": 591962,
-      "sha256": "8de7a4cc26d47d03362e2ca0548953f63d54f3ad76e5c7b04fb3bfc9d9533d45"
+      "sha256": "905739c2e9529fe7043b42e0c9184a7c232b8d5c97af72009925d3ec057f20b3"
     },
     "maps/130/ground-atlas.png": {
       "bytes": 1562320,
@@ -443,15 +443,15 @@
     },
     "maps/130/world-data.js": {
       "bytes": 454401,
-      "sha256": "e0b43a5cd10fc89d3c580bcbcfbd6c84e0891a31ab4249ff3e5dd514f28b55f0"
+      "sha256": "d12f1e33fc27128a750881e3bb5b6aa187064b0bf1632a2f77830d5b7ebd7b6c"
     },
     "maps/130/world-validation.json": {
       "bytes": 9521,
-      "sha256": "566824ac4d6204cf420b8c6beaf12aaf1d82e738e39f4506b3d51e9e29e05f46"
+      "sha256": "e9a358839f060b9bec522ea52bb084ec67fd6bdb6ed338631402fa9acc733278"
     },
     "maps/130/world.json": {
       "bytes": 454327,
-      "sha256": "c5b38616bd99159651335192a0c1e7b0616d961feed21ce2c69742e884cab144"
+      "sha256": "2ec0eea4d62bb2e6a9556f46c0a4b392ce851974fe2ce81cece5e3a4cd1d73f4"
     },
     "npc-assets-validation.json": {
       "bytes": 9052,
@@ -663,15 +663,15 @@
     },
     "world-data.js": {
       "bytes": 624136,
-      "sha256": "c2ad95f54359b3df55077d32936eae2f57746a85c7ac623f8697c0b7a4b3a094"
+      "sha256": "b96c6b6927f37306592858d648d4729917bbe66b39f08a65cccd5f252786e8c0"
     },
     "world-validation.json": {
       "bytes": 8046,
-      "sha256": "29e170205c5b38cfd36a51b72f41be6319db750d37196e8893bfb8c90a68c18c"
+      "sha256": "a1e567396a9dcb83a52771fc2079dac522b6afd8ff1c10ece4da4af84bd936d0"
     },
     "world.json": {
       "bytes": 624018,
-      "sha256": "fbbbd89d0a03e6805d0e6fafb26cf167aeaf5230605e1e902f822cda419bd8d1"
+      "sha256": "4eded6d570d8c3969c8622e5b7775ce735df42d61ebb7310d024920b098819ac"
     },
     "area-stun/area-stun-assets.js": {
       "bytes": 11830284,
@@ -747,27 +747,27 @@
     },
     "maps/113/world-data.js": {
       "bytes": 742810,
-      "sha256": "f37cc8efa6e332bfc65207c389e021f02ebaa57a9efd71050510ca1eef4685a1"
+      "sha256": "32d44e93327485c9051435c707ed6c524c04c7f7be0fbdfc53f759217f552b0c"
     },
     "maps/113/world-validation.json": {
       "bytes": 5041,
-      "sha256": "90fc6b8df83048ccfcbbe9502e1f3ede9981ffce48869cd0179521a7c92ec300"
+      "sha256": "38bd7e8c8892e58e86394d7da3e4b37a1fe9791af831aba3a2b8baadb1863275"
     },
     "maps/113/world.json": {
       "bytes": 742736,
-      "sha256": "3748a74c0621474d90c454f92da0f5be7beb58689e656a6565cbeaed77c60e07"
+      "sha256": "022cd71a91d126ebefee82e01cced1b5c1157efc5efd4352ec26fb4c7167bc57"
     },
     "maps/114/world.json": {
       "bytes": 478068,
-      "sha256": "c4c4ebbc4c79f2edee110beb0de513d51a965a5c0ad9dc9693f25d849c4bb684"
+      "sha256": "7fd77477058da8547decb822e0f53f0be2a123c6b2038f48b3d8206b57f79abe"
     },
     "maps/114/world-data.js": {
       "bytes": 478142,
-      "sha256": "270acd27fca0c5fb1629d15e4b721776c2eef68c8981b19477714cb9fa103b47"
+      "sha256": "c2ed751bf5b12d74332276e6519791eccf895befcf5c84e5a2465be5947dd171"
     },
     "maps/114/world-validation.json": {
       "bytes": 6471,
-      "sha256": "3557d9139223e65169de436e01c7a159612f7523bb6ddd0bd86e02815a577201"
+      "sha256": "38f0928d92c549df7063013a5dc4178904523fd0481070c3199a49576e696fbd"
     },
     "maps/114/ground-atlas.png": {
       "bytes": 727215,
@@ -895,15 +895,15 @@
     },
     "maps/006/world.json": {
       "bytes": 909066,
-      "sha256": "412fe3d52b88a35e9f4db13d36f70ac02d1d727f27356da11c530045303b45f7"
+      "sha256": "82effc32c8ee132d7717603e39f31ffd2e52f0e49e661fc7eac6e4c79ab8c1ac"
     },
     "maps/006/world-data.js": {
       "bytes": 909140,
-      "sha256": "d5d9f9afb986e081b02cb3221fb5af61b2ea3ac50db5f076adce09725c699c44"
+      "sha256": "3fec63f89f156d6d0b04108c91a23fe15c76231a1a31d2a237270a204adf1d5c"
     },
     "maps/006/world-validation.json": {
       "bytes": 6391,
-      "sha256": "71a0af576195612a265d20923250d5d5947a363c1159adc3ec43b485d3f37b4f"
+      "sha256": "8fe3bf177b808b8b81ab499b667080b34d2a8a6336dba03bc65ea267ec80a9f3"
     },
     "maps/006/ground-atlas.png": {
       "bytes": 1101893,
@@ -920,6 +920,26 @@
     "pet543/manifest.json": {
       "bytes": 1472,
       "sha256": "f30b7bda12d16396f3226fcde4dec9821c27b32598caab7f4b982c8e5b8e1425"
+    },
+    "maps/014/world.json": {
+      "bytes": 781656,
+      "sha256": "8d5896bcbb0f28e38f2616807606ee1d33e15057e397464696d2aa19c8e3900a"
+    },
+    "maps/014/world-data.js": {
+      "bytes": 781730,
+      "sha256": "4b7096aa6c88dee9045ab10bbbcc5b152b698f44d0636d5dabc9f4a16f0a0774"
+    },
+    "maps/014/world-validation.json": {
+      "bytes": 5377,
+      "sha256": "656a8df1d7b353a466c79730234deb6bcfa439194cbb8f01c95333aa297e5f2d"
+    },
+    "maps/014/ground-atlas.png": {
+      "bytes": 365691,
+      "sha256": "90a910c02e770db7a28d56ce4d1e8e6690f6db4e2202a3ce62da1c7ebe523285"
+    },
+    "maps/014/objects-atlas.png": {
+      "bytes": 895176,
+      "sha256": "0168be887ce13d225d562d328f7136fac954c64e5e879d2f4f004c3c1a4f5c67"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate."

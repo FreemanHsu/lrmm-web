@@ -45,5 +45,6 @@
     "relogin01/recovered.png": "bb2fb25ca6040510b90e828d197e26e6c982207e991c4424686e8a88ddbf72f8",
     "relogin01/packets.ndjson": "c243f636cab73e954ff503f6bca56545e8804f3f68e1c17933568e9f38cbdb83",
     "relogin01/fresh-entry.png": "d79cf065a3bba359c5f6f12a9f603d5944bc2891f1aa9415958d12f4ea6404d6"
-  }
+  },
+  "correction": "The screenshot second temporary NPC label is entity slot28, whose actual resource is260, not257. Confirmed source allocation_result:5:27/resource256/[85,118],5:28/resource260/[87,124]. Prior limits wording256/257 was an entity/resource interpretation error; original report and screenshot retained."
 }

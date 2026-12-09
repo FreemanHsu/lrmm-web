@@ -1,0 +1,24 @@
+test_66_initializes_before_npc_and_before_69 (test_map_collision_session.Production.test_66_initializes_before_npc_and_before_69) ... ok
+test_6b_replaces_visible_6d_removes_neither_changes_grid (test_map_collision_session.Production.test_6b_replaces_visible_6d_removes_neither_changes_grid) ... ok
+test_bad_packet_and_projection_failure_are_atomic (test_map_collision_session.Production.test_bad_packet_and_projection_failure_are_atomic) ... ok
+test_ee_attribute_sync_high_flags_and_observed_not_completion (test_map_collision_session.Production.test_ee_attribute_sync_high_flags_and_observed_not_completion) ... ok
+test_fault_freezes_and_old_delayed_update_is_discarded (test_map_collision_session.Production.test_fault_freezes_and_old_delayed_update_is_discarded) ... ok
+test_kind5_6c_6e_78_ignored_and_regular_npc_unchanged (test_map_collision_session.Production.test_kind5_6c_6e_78_ignored_and_regular_npc_unchanged) ... ok
+test_missing_region_metadata_is_explicit_old_path (test_map_collision_session.Production.test_missing_region_metadata_is_explicit_old_path) ... ok
+test_normal_ready_does_not_wait_for_ee_or_reinitialize_npc_counts (test_map_collision_session.Production.test_normal_ready_does_not_wait_for_ee_or_reinitialize_npc_counts) ... ok
+test_opt_in_journal_preserves_owner_and_pet_movement_without_auth_packets (test_map_collision_session.Production.test_opt_in_journal_preserves_owner_and_pet_movement_without_auth_packets) ... ok
+test_pending_move_rejects_changed_projection_before_write (test_map_collision_session.Production.test_pending_move_rejects_changed_projection_before_write) ... ok
+test_real_map_transfer_resets_every_entry_section (test_map_collision_session.Production.test_real_map_transfer_resets_every_entry_section) ... ok
+test_same_body_different_receives_shared_ee_counts_and_no_or (test_map_collision_session.Production.test_same_body_different_receives_shared_ee_counts_and_no_or) ... ok
+test_same_rx_old_context_and_snapshot_reads_do_not_replay (test_map_collision_session.Production.test_same_rx_old_context_and_snapshot_reads_do_not_replay) ... Executing <Task finished name='Task-64' coro=<Production.test_same_rx_old_context_and_snapshot_reads_do_not_replay() done, defined at /Users/jun/Repos/lrmm-web/tests/unit/test_map_collision_session.py:166> result=None created at /opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py:109> took 0.196 seconds
+ok
+test_unchanged_pet_target_needs_no_ack (test_map_collision_session.Production.test_unchanged_pet_target_needs_no_ack) ... ok
+test_visibility_removal_uses_npc_packed_identity (test_map_collision_session.Production.test_visibility_removal_uses_npc_packed_identity) ... ok
+test_bad_present_resource_never_falls_back (test_map_collision_session.Resources.test_bad_present_resource_never_falls_back) ... ok
+test_four_pinned_profiles_and_old_missing_only (test_map_collision_session.Resources.test_four_pinned_profiles_and_old_missing_only) ... ok
+test_npc_minimum_is_not_an_exact_tail_policy (test_map_collision_session.Resources.test_npc_minimum_is_not_an_exact_tail_policy) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.870s
+
+OK

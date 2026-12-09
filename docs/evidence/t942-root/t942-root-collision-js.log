@@ -1,0 +1,1 @@
+Map collision: full projection validation, atomic replacement, identity/revision, legacy isolation, path replan, hydration race and fail-closed transport passed (offline synthetic)
