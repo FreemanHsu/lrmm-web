@@ -1,0 +1,37 @@
+{
+  "cache_files": 274,
+  "old40_unchanged": true,
+  "inventory_sha256": "b850e1a3f96987f672650d7dde36041914e392e961f8270c583ce7dc6a8b9022",
+  "manifest_before_sha256": "255b0c74528d0a9802207a45aff741b0d5e03203956ee5d24566e285d510a740",
+  "manifest_after_sha256": "f55626b601b0e2b5180852937b79f5f313dd7f3083611a6c2967d84b7450c087",
+  "changed": {
+    "npc-assets.json": {
+      "before_sha256": "46981a112ce3829f9a9fa9e509310fd9ae2f7dded3f0e6d5c7ca15edd75fafbe",
+      "after": {
+        "bytes": 235670,
+        "sha256": "63ba59fb995c5fdfad14a46a7e1c73ba212d3398af5a9bdb82e3467ae7a2ab24"
+      }
+    },
+    "npc-assets.js": {
+      "before_sha256": "8d07c8b0c2867ed7ba9f8f707b6dc3896d7a4ff49de7a452576789875b2ce4da",
+      "after": {
+        "bytes": 235689,
+        "sha256": "6b6313275fd103b2d4f8791962773a9fc3f2a0275370d1a0579cf17efe3be223"
+      }
+    },
+    "npc-assets-validation.json": {
+      "before_sha256": "888dfaf55eb09b573344eb8546e5fdc845b140761e352bd5c1bba2e88e5ef8a0",
+      "after": {
+        "bytes": 10757,
+        "sha256": "c5b236e203e611ec2178abc28f796dbaea525d8c868bed60c2f2a16eebb414e8"
+      }
+    },
+    "npc/265.png": {
+      "before_sha256": null,
+      "after": {
+        "bytes": 15231,
+        "sha256": "f0bb0e3eaad9d4d3f0d9f62feec4c830d5cb41332b911d0b4a47444559c674e3"
+      }
+    }
+  }
+}

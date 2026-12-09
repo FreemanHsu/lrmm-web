@@ -1,0 +1,2266 @@
+{
+  "client_root": "/Users/jun/Documents/lrmm/client-test/猎人mm客户端",
+  "files": {
+    "MixMaster.exe": {
+      "size": 1306624,
+      "sha256": "666c377770910e7fcef136017ecb10ac226ab1e19943bccd403dcaf6d4c5950a"
+    },
+    "data/script/N0265.sct": {
+      "size": 26,
+      "sha256": "6ea91327c879a2f4db6cd4bbf9a04732f1098e355b20f4ac2d7e68a27df0a2df"
+    },
+    "data/sprite/np012.ina": {
+      "size": 1754,
+      "sha256": "333cb703bca18964e80cb1f893f34c90b80d2937760a28bcc3625ac4818ab9fa"
+    },
+    "data/sprite/np012.an": {
+      "size": 35910,
+      "sha256": "f50e73f20d458b1079829bafee94b498b6cbd18d3a127fe23461efea616fbdbd"
+    }
+  },
+  "metadata": {
+    "resource": 265,
+    "name": "阿弗莱德",
+    "sprite": 12,
+    "loop_delay_flag": 5,
+    "raw_field4": 0,
+    "menu_type": 51,
+    "body_count": 0,
+    "raw_fields": [
+      "265",
+      "阿弗莱德",
+      "12",
+      "5",
+      "0",
+      "51",
+      "0"
+    ]
+  },
+  "sct_text": "265\t阿弗莱德\t12\t5\t0\t51\t0\r\n",
+  "ina": {
+    "source": "<bytes>",
+    "size": 1754,
+    "enabled": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "names": [
+      "np012",
+      "Layer 2 ( image 없음 )",
+      "Layer 3 ( image 없음 )",
+      "Layer 4 ( image 없음 )",
+      "Layer 5 ( image 없음 )",
+      "Layer 6 ( image 없음 )",
+      "Layer 7 ( image 없음 )",
+      "Layer 8 ( image 없음 )"
+    ],
+    "strides": [
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "banks": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "directions": 1,
+    "actions": [
+      {
+        "id": 0,
+        "offset": 484,
+        "direction_offsets": [
+          0
+        ],
+        "steps": [
+          {
+            "offset": 496,
+            "events": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "layers": [
+              {
+                "layer": 0,
+                "order": [
+                  0
+                ],
+                "frame": 0,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 32
+              },
+              {
+                "layer": 1,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 2,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 3,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 4,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 5,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 6,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 7,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              }
+            ]
+          },
+          {
+            "offset": 570,
+            "events": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "layers": [
+              {
+                "layer": 0,
+                "order": [
+                  0
+                ],
+                "frame": 0,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 32
+              },
+              {
+                "layer": 1,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 2,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 3,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 4,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 5,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 6,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 7,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              }
+            ]
+          },
+          {
+            "offset": 644,
+            "events": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "layers": [
+              {
+                "layer": 0,
+                "order": [
+                  0
+                ],
+                "frame": 1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 32
+              },
+              {
+                "layer": 1,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 2,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 3,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 4,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 5,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 6,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 7,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              }
+            ]
+          },
+          {
+            "offset": 718,
+            "events": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "layers": [
+              {
+                "layer": 0,
+                "order": [
+                  0
+                ],
+                "frame": 1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 32
+              },
+              {
+                "layer": 1,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 2,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 3,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 4,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 5,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 6,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 7,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              }
+            ]
+          },
+          {
+            "offset": 792,
+            "events": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "layers": [
+              {
+                "layer": 0,
+                "order": [
+                  0
+                ],
+                "frame": 1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 32
+              },
+              {
+                "layer": 1,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 2,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 3,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 4,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 5,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 6,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 7,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              }
+            ]
+          },
+          {
+            "offset": 866,
+            "events": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "layers": [
+              {
+                "layer": 0,
+                "order": [
+                  0
+                ],
+                "frame": 2,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 32
+              },
+              {
+                "layer": 1,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 2,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 3,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 4,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 5,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 6,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 7,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              }
+            ]
+          },
+          {
+            "offset": 940,
+            "events": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "layers": [
+              {
+                "layer": 0,
+                "order": [
+                  0
+                ],
+                "frame": 2,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 32
+              },
+              {
+                "layer": 1,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 2,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 3,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 4,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 5,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 6,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 7,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              }
+            ]
+          },
+          {
+            "offset": 1014,
+            "events": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "layers": [
+              {
+                "layer": 0,
+                "order": [
+                  0
+                ],
+                "frame": 2,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 32
+              },
+              {
+                "layer": 1,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 2,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 3,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 4,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 5,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 6,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 7,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              }
+            ]
+          },
+          {
+            "offset": 1088,
+            "events": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "layers": [
+              {
+                "layer": 0,
+                "order": [
+                  0
+                ],
+                "frame": 3,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 32
+              },
+              {
+                "layer": 1,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 2,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 3,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 4,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 5,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 6,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 7,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              }
+            ]
+          },
+          {
+            "offset": 1162,
+            "events": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "layers": [
+              {
+                "layer": 0,
+                "order": [
+                  0
+                ],
+                "frame": 3,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 32
+              },
+              {
+                "layer": 1,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 2,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 3,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 4,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 5,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 6,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 7,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              }
+            ]
+          },
+          {
+            "offset": 1236,
+            "events": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "layers": [
+              {
+                "layer": 0,
+                "order": [
+                  0
+                ],
+                "frame": 3,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 32
+              },
+              {
+                "layer": 1,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 2,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 3,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 4,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 5,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 6,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 7,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              }
+            ]
+          },
+          {
+            "offset": 1310,
+            "events": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "layers": [
+              {
+                "layer": 0,
+                "order": [
+                  0
+                ],
+                "frame": 4,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 32
+              },
+              {
+                "layer": 1,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 2,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 3,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 4,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 5,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 6,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 7,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              }
+            ]
+          },
+          {
+            "offset": 1384,
+            "events": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "layers": [
+              {
+                "layer": 0,
+                "order": [
+                  0
+                ],
+                "frame": 4,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 32
+              },
+              {
+                "layer": 1,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 2,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 3,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 4,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 5,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 6,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 7,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              }
+            ]
+          },
+          {
+            "offset": 1458,
+            "events": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "layers": [
+              {
+                "layer": 0,
+                "order": [
+                  0
+                ],
+                "frame": 4,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 32
+              },
+              {
+                "layer": 1,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 2,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 3,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 4,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 5,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 6,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 7,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              }
+            ]
+          },
+          {
+            "offset": 1532,
+            "events": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "layers": [
+              {
+                "layer": 0,
+                "order": [
+                  0
+                ],
+                "frame": 5,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 32
+              },
+              {
+                "layer": 1,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 2,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 3,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 4,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 5,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 6,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 7,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              }
+            ]
+          },
+          {
+            "offset": 1606,
+            "events": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "layers": [
+              {
+                "layer": 0,
+                "order": [
+                  0
+                ],
+                "frame": 5,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 32
+              },
+              {
+                "layer": 1,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 2,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 3,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 4,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 5,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 6,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 7,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              }
+            ]
+          },
+          {
+            "offset": 1680,
+            "events": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "layers": [
+              {
+                "layer": 0,
+                "order": [
+                  0
+                ],
+                "frame": 5,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 32
+              },
+              {
+                "layer": 1,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 2,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 3,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 4,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 5,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 6,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              },
+              {
+                "layer": 7,
+                "order": [
+                  0
+                ],
+                "frame": -1,
+                "rotation": 0,
+                "raw_aux": [
+                  0,
+                  0,
+                  0
+                ],
+                "flags": 0
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "frames": [
+    {
+      "bounds": [
+        -15,
+        -90,
+        33,
+        99
+      ],
+      "opaque_pixels": 2320,
+      "source_pixels_sha256": "332bc572c094b68a990b9de4995ee9df88db94f9cecb7ed7d6a2899b20be91e9"
+    },
+    {
+      "bounds": [
+        -15,
+        -90,
+        33,
+        99
+      ],
+      "opaque_pixels": 2301,
+      "source_pixels_sha256": "5896e3b9aa064e766e325866f78a06e05320bb6d3806e6bde07da531ba7c2c74"
+    },
+    {
+      "bounds": [
+        -15,
+        -89,
+        33,
+        98
+      ],
+      "opaque_pixels": 2285,
+      "source_pixels_sha256": "9e6f89c8905d88f3fc886b6d537670b2711842f91ec9c8da52ff86f7217b133d"
+    },
+    {
+      "bounds": [
+        -15,
+        -89,
+        33,
+        98
+      ],
+      "opaque_pixels": 2283,
+      "source_pixels_sha256": "f9abde67584bb61c01e9420c652a2027e6e47a3df1a064bfd90627d2d5162368"
+    },
+    {
+      "bounds": [
+        -15,
+        -89,
+        33,
+        98
+      ],
+      "opaque_pixels": 2285,
+      "source_pixels_sha256": "ffec25ea240e72f7740f51b98e16b3b7ad5576d8e0ef6a782f9cd75956487f55"
+    },
+    {
+      "bounds": [
+        -15,
+        -90,
+        33,
+        99
+      ],
+      "opaque_pixels": 2300,
+      "source_pixels_sha256": "c8af85c14a37c4a4e89af819edcd16cf002a722dce88116e351c307d8446c553"
+    }
+  ]
+}

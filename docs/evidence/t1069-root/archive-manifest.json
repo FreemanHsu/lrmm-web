@@ -1,0 +1,30 @@
+{
+  "actual-entity-identity.json": {
+    "bytes": 1022,
+    "sha256": "79c87d6b3dca13702513656c72ef31b78e8a491d75c069155cee91c4c2137c32"
+  },
+  "cache-integration.json": {
+    "bytes": 1325,
+    "sha256": "44236c507138713a684effb2b91d898456f312857d85b43c379b64e8fe6f4594"
+  },
+  "delivery-inventory.json": {
+    "bytes": 41009,
+    "sha256": "b850e1a3f96987f672650d7dde36041914e392e961f8270c583ce7dc6a8b9022"
+  },
+  "npc265-original-recorded-position.png": {
+    "bytes": 1376872,
+    "sha256": "4ce583fb295c5293afaceb6512ebf3658a6ef773f6c782f7f34c4dad656eb75d"
+  },
+  "report.json": {
+    "bytes": 48446,
+    "sha256": "4075d346ce4564837c7034d6d89da8a7b5bbd7769e5c5963fdd766480c5d256a"
+  },
+  "root-review.json": {
+    "bytes": 514,
+    "sha256": "7dc85281895017d30e79367b625a4f3e4e9c1cac77350944d8779972b749a4b9"
+  },
+  "source-inspection.json": {
+    "bytes": 50872,
+    "sha256": "94fbf0e9b98556626e9fd1deb279512d250adcfcb66e96aed5718a7cfd4c2ffb"
+  }
+}

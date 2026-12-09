@@ -1,0 +1,45 @@
+{
+  "source": "/Users/jun/Repos/lrmm-web/docs/evidence/t1064-loading01/report.json",
+  "source_sha256": "ae8e46f88c4ed5b3fcc6bcef030ccfb9c24d2b7ae30cafe1223603b27b2a2f35",
+  "selected_evidence": [
+    {
+      "step": "fresh_entry",
+      "entity": {
+        "kind": 5,
+        "id": 29,
+        "direction": 0,
+        "resource": 265,
+        "budget": 1,
+        "status": 0,
+        "cell": [
+          88,
+          131
+        ],
+        "level": 1,
+        "key": "5:29",
+        "received_ms": 2273292335.921041,
+        "entry_generation": 12
+      }
+    },
+    {
+      "step": "final_assets",
+      "entity": {
+        "kind": 5,
+        "id": 29,
+        "direction": 0,
+        "resource": 265,
+        "budget": 1,
+        "status": 0,
+        "cell": [
+          88,
+          131
+        ],
+        "level": 1,
+        "key": "5:29",
+        "received_ms": 2273292335.921041,
+        "entry_generation": 12
+      }
+    }
+  ],
+  "scope": "Existing root observation only; no new login or server interaction"
+}

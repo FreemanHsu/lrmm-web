@@ -1,0 +1,34 @@
+[
+  {
+    "case": "complete_offline",
+    "accepted": true
+  },
+  {
+    "case": "connected",
+    "accepted": false
+  },
+  {
+    "case": "ready",
+    "accepted": false
+  },
+  {
+    "case": "latest",
+    "accepted": false
+  },
+  {
+    "case": "phase",
+    "accepted": false
+  },
+  {
+    "case": "world",
+    "accepted": false
+  },
+  {
+    "case": "pending",
+    "accepted": false
+  },
+  {
+    "case": "ended_offline",
+    "accepted": false
+  }
+]

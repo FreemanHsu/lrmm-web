@@ -1,3 +1,9 @@
+# 当前有效补充 · T1068 强角色两阶段 NPC300 验收
+
+公共NPC300协议仍以T1054/T1056/T1057为准。有限流程现在保留默认 `slot2-pocket6`，并由T1066显式增加 `slot0-pocket8`（slot0/arlen1707/type0/Lv200）；不能从后像推断宠物数量。T1067 `prepare_slot0_pocket_roster(page,owned,report,raw_path=...,entry_offset=...)`只组合既有正常PetRecall及根回调；最多三次/180秒，每源一次，无移动/NPC/重连/自有cleanup。完整原53→8E→67、当前收据和八宠重放核同后才允许下一源，异常只交root精确退出。
+
+root在同一既有外壳分preparation与route权限。准备正常退出、独立审核及报告/原包SHA固定后，另一fresh八口袋入图须与已验完整准备末态映射，才准开始140段/1800秒路线；不得裁包、清计数或同次入图冒充fresh。进程仍绑定原09b33b46加载证明，当前静态manifest/HTTP另核。实际状态只认CURRENT和原证据；活动宠vital保存债务不因召回或新口袋基线而关闭。见[T1068](tasks/T1068-npc300-strong-root.md)。
+
 # 当前有效补充 · T1059 NPC300咨询与任务指引
 
 本条覆盖T817/T1053“NPC300服务未接”的工程状态，不改变22/116未开放边界。原np073已接普通资源链；精确模型/会话/UI合同见[T1054](tasks/T1054-npc300-guidance-contract.md)、[T1056](tasks/T1056-npc300-session-contract.md)、[T1057](tasks/T1057-npc300-ui-contract.md)，集成及真实状态分别见[T1059](tasks/T1059-npc300-root-integration.md)和CURRENT。

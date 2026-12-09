@@ -1,0 +1,91 @@
+test_confirmed_boundary_rejects_old_epoch_and_next_write (__main__.Tests.test_confirmed_boundary_rejects_old_epoch_and_next_write) ... ERROR
+test_receipt_and_raw_failures_stop_next_recall_but_close (__main__.Tests.test_receipt_and_raw_failures_stop_next_recall_but_close) ... 
+  test_receipt_and_raw_failures_stop_next_recall_but_close (__main__.Tests.test_receipt_and_raw_failures_stop_next_recall_but_close) (failure='unconfirmed') ... ERROR
+  test_receipt_and_raw_failures_stop_next_recall_but_close (__main__.Tests.test_receipt_and_raw_failures_stop_next_recall_but_close) (failure='wrong_receipt') ... ERROR
+  test_receipt_and_raw_failures_stop_next_recall_but_close (__main__.Tests.test_receipt_and_raw_failures_stop_next_recall_but_close) (failure='missing_8e') ... ERROR
+test_zero_one_three_actual_root_callbacks_and_dispatch (__main__.Tests.test_zero_one_three_actual_root_callbacks_and_dispatch) ... 
+  test_zero_one_three_actual_root_callbacks_and_dispatch (__main__.Tests.test_zero_one_three_actual_root_callbacks_and_dispatch) (count=0) ... ERROR
+  test_zero_one_three_actual_root_callbacks_and_dispatch (__main__.Tests.test_zero_one_three_actual_root_callbacks_and_dispatch) (count=1) ... ERROR
+  test_zero_one_three_actual_root_callbacks_and_dispatch (__main__.Tests.test_zero_one_three_actual_root_callbacks_and_dispatch) (count=3) ... ERROR
+
+======================================================================
+ERROR: test_confirmed_boundary_rejects_old_epoch_and_next_write (__main__.Tests.test_confirmed_boundary_rejects_old_epoch_and_next_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/t1068-review/t1067-integration-probe.py", line 75, in test_confirmed_boundary_rejects_old_epoch_and_next_write
+    o.close();self.assertTrue(o.report['normal_close_verified'])
+    ~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1060_root_runner.py", line 383, in close
+    s=self.wait(lambda q:q['phase']=='offline' and not q['connected']);c=self.closing
+TypeError: Session.wait() missing 1 required positional argument: 'timeout'
+
+======================================================================
+ERROR: test_receipt_and_raw_failures_stop_next_recall_but_close (__main__.Tests.test_receipt_and_raw_failures_stop_next_recall_but_close) (failure='unconfirmed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/t1068-review/t1067-integration-probe.py", line 63, in test_receipt_and_raw_failures_stop_next_recall_but_close
+    o.close();self.assertTrue(o.report['normal_close_verified'])
+    ~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1060_root_runner.py", line 383, in close
+    s=self.wait(lambda q:q['phase']=='offline' and not q['connected']);c=self.closing
+TypeError: Session.wait() missing 1 required positional argument: 'timeout'
+
+======================================================================
+ERROR: test_receipt_and_raw_failures_stop_next_recall_but_close (__main__.Tests.test_receipt_and_raw_failures_stop_next_recall_but_close) (failure='wrong_receipt')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/t1068-review/t1067-integration-probe.py", line 63, in test_receipt_and_raw_failures_stop_next_recall_but_close
+    o.close();self.assertTrue(o.report['normal_close_verified'])
+    ~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1060_root_runner.py", line 383, in close
+    s=self.wait(lambda q:q['phase']=='offline' and not q['connected']);c=self.closing
+TypeError: Session.wait() missing 1 required positional argument: 'timeout'
+
+======================================================================
+ERROR: test_receipt_and_raw_failures_stop_next_recall_but_close (__main__.Tests.test_receipt_and_raw_failures_stop_next_recall_but_close) (failure='missing_8e')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/t1068-review/t1067-integration-probe.py", line 63, in test_receipt_and_raw_failures_stop_next_recall_but_close
+    o.close();self.assertTrue(o.report['normal_close_verified'])
+    ~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1060_root_runner.py", line 383, in close
+    s=self.wait(lambda q:q['phase']=='offline' and not q['connected']);c=self.closing
+TypeError: Session.wait() missing 1 required positional argument: 'timeout'
+
+======================================================================
+ERROR: test_zero_one_three_actual_root_callbacks_and_dispatch (__main__.Tests.test_zero_one_three_actual_root_callbacks_and_dispatch) (count=0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/t1068-review/t1067-integration-probe.py", line 54, in test_zero_one_three_actual_root_callbacks_and_dispatch
+    o.close();self.assertTrue(o.report['normal_close_verified'])
+    ~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1060_root_runner.py", line 383, in close
+    s=self.wait(lambda q:q['phase']=='offline' and not q['connected']);c=self.closing
+TypeError: Session.wait() missing 1 required positional argument: 'timeout'
+
+======================================================================
+ERROR: test_zero_one_three_actual_root_callbacks_and_dispatch (__main__.Tests.test_zero_one_three_actual_root_callbacks_and_dispatch) (count=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/t1068-review/t1067-integration-probe.py", line 54, in test_zero_one_three_actual_root_callbacks_and_dispatch
+    o.close();self.assertTrue(o.report['normal_close_verified'])
+    ~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1060_root_runner.py", line 383, in close
+    s=self.wait(lambda q:q['phase']=='offline' and not q['connected']);c=self.closing
+TypeError: Session.wait() missing 1 required positional argument: 'timeout'
+
+======================================================================
+ERROR: test_zero_one_three_actual_root_callbacks_and_dispatch (__main__.Tests.test_zero_one_three_actual_root_callbacks_and_dispatch) (count=3)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/t1068-review/t1067-integration-probe.py", line 54, in test_zero_one_three_actual_root_callbacks_and_dispatch
+    o.close();self.assertTrue(o.report['normal_close_verified'])
+    ~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/var/t1060_root_runner.py", line 383, in close
+    s=self.wait(lambda q:q['phase']=='offline' and not q['connected']);c=self.closing
+TypeError: Session.wait() missing 1 required positional argument: 'timeout'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.491s
+
+FAILED (errors=7)
