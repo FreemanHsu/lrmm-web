@@ -1,3 +1,11 @@
+# 当前有效补充 · T1038技能9移动怪请求
+
+T1034原证、T1036后端与T1037正常UI已根审集成。本条仅扩9对当前移动怪的显式请求：主人须权威静止；静止怪仍保留旧T970主人移动包络，4/10范围不变，双方同时运动仍未开放。reported主人C与怪物C的8格门仅限制请求，不保证服务器处理时current/射线/关系必成功。
+
+`/api/skill/owner-weaken`的expected现在严格四字段`{skill,level,mp,target_motion_revision}`，9静止和移动目标均须revision为0..2^53-1非bool整数并等当前实体；旧三字段9拒绝。4/10仍原三字段；target与receipt身份不变，revision不入原98。正常预览冻结revision，78/6E同值或ABA也撤销未发选择；预约及Connection实际write前复核完整前像。写后合法运动不撤销原MP/99收据，换代/移除与旧连接仍隔离；不复制5伤害/回血语义，不自动追击/重发。
+
+root98相关后端、39正常隔离Chrome（含原27和新增12）及独立代码复核通过；默认Python7682运行、7报告跳过、1旧驱动断言失败已保留，修断言后51相关及全部剩余默认JS/地图/画布通过，未机械重跑不变Python。旧实际驱动仅补9新字段兼容，未开放新移动怪模式；实服新样本、原视听/Windows和完整随机/保存另欠。见tasks/T1038-moving-weaken-integration.md及evidence/t1038-root。部署加载状态只认CURRENT，不能以磁盘集成冒充网关已重载。
+
 # 当前有效补充 · T1032八控制组与子集移动
 
 本条覆盖下方T987“Ctrl/5–8/任意编组未开放”的旧实现状态；原证见T1027，具体接口/适配/有限验收见tasks/T1032-member-groups-integration.md。正常MemberSelectionUI新增subset、八个按槽保存的角色隔离本机组、勾选组合、1–8恢复与画布焦点Ctrl保存；组模板不保存generation，但当前选择仍冻结epoch/entry/generation并在失效时整组none。组1–4可改写，反引号动态all独立；立即存本机/勾选是明确网页适配。

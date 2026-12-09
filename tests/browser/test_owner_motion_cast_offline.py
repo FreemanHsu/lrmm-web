@@ -9,7 +9,7 @@ CACHE=Path('/Users/jun/Repos/lrmm-web/web')
 SETUP=FIRE.replace('1725','1973').replace('OFFLINE FIREBALL','T973 OFFLINE MOTION').replace('await __seedFire();window.__calls=[];',"""
  s.epoch+=window.__fixtureEpoch=(window.__fixtureEpoch||0)+1;
  w.map_collision.epoch=s.epoch;w.skill_effects.epoch=s.epoch;
- s.latest=s.latest.filter(u=>u.slot===0);s.latest[0].motion_revision=1;
+ s.latest=s.latest.filter(u=>u.slot===0);s.latest[0].motion_revision=1;w.entities['4:23'].motion_revision=0;
  w.pets={};w.player.stats[11]=180;w.owner_motion_eligibility=null;
  w.skills=w.skills.filter(r=>![4,9,10].includes(r.skill));
  for(const skill of [4,9,10])w.skills.push({skill,level:1,allocated_sp:5});
@@ -80,6 +80,36 @@ def verify(page,out,r):
   page.evaluate("""()=>{const v=worldPreview,o=v.live.motion.get(0),t=o.target,c=[t[0]-9,t[1]];__fireEvent({...o,type:'update',cell:c,target:t,motion_revision:o.motion_revision+1,received_ms:performance.now()});__fireEvent({type:'owner_motion_eligibility',state:{...v.liveWorld.owner_motion_eligibility,motion_revision:o.motion_revision+1}});for(let i=0;i<300&&v.moveProgress()!=='reached';i++)v.advance(25)}""")
   check(f'worldPreview.moveProgress()==="reached" && Math.max(...worldPreview.live.motion.get(0).cell.map((n,i)=>Math.abs(n-worldPreview.liveWorld.entities["4:23"].cell[i])))===9 && !!{ui}.gate() && __skillCalls().length===0',f'{skill}: C nine cells away and T at monster denied even after local reached')
   page.locator('#'+prefix+'-select').locator('xpath=ancestor::section[1]').screenshot(path=str(out/f'skill{skill}-far-c-denied.png'))
+
+ # T1038: the actual shared normal page, with synthetic authority only.
+ seed()
+ page.evaluate("""()=>{const m=worldPreview.liveWorld.entities['4:23'];__fireEvent({type:'entity',entity:{...m,target:[m.cell[0]+1,m.cell[1]],deadline:worldPreview.live.serverNow()+5000,motion_revision:1}})}""")
+ check('ownerWeakenUI.gate()==="" && !!monsterStunUI.gate() && !!ownerBindUI.gate()', 'moving monster: only9 accepts a stationary owner;4/10 remain denied')
+ page.locator('#owner-weaken-select').click()
+ check('ownerWeakenUI.preview?.targetMotionRevision===1 && __skillCalls().length===0', 'moving monster preview freezes original revision with zero POST')
+ check('document.querySelector("#owner-weaken-preview").textContent.includes("服务器最终判定")', 'moving monster preview describes the server decision')
+ page.locator('#owner-weaken-cancel').click()
+ check('!ownerWeakenUI.preview && __skillCalls().length===0', 'moving monster cancel sends nothing')
+ page.locator('#owner-weaken-select').click()
+ page.evaluate("__fireEvent({type:'entity',entity:{...worldPreview.liveWorld.entities['4:23'],motion_revision:2}})")
+ check('!ownerWeakenUI.preview && __skillCalls().length===0', 'same-coordinate target revision invalidates an unsubmitted preview')
+ page.locator('#owner-weaken-select').click()
+ page.evaluate("""()=>{const m=structuredClone(worldPreview.liveWorld.entities['4:23']);__fireEvent({type:'entity',entity:{...m,target:[m.target[0]+1,m.target[1]],motion_revision:3}});__fireEvent({type:'entity',entity:{...m,motion_revision:4}})}""")
+ check('!ownerWeakenUI.preview && __skillCalls().length===0', 'ABA target position cannot restore an old preview')
+ page.locator('#owner-weaken-select').click();page.locator('#owner-weaken-confirm').click()
+ check('__skillCalls().length===1 && __skillCalls()[0].body.expected.target_motion_revision===4 && Object.keys(__skillCalls()[0].body.expected).length===4', 'normal moving9 confirm sends one exact frozen-revision intent')
+ page.evaluate("__fireEvent({type:'entity',entity:{...worldPreview.liveWorld.entities['4:23'],motion_revision:5}})")
+ check('!!ownerWeakenUI.flight && ownerWeakenUI.flight.targetMotionRevision===4 && __skillCalls().length===1', 'post-write target movement preserves the submitted receipt identity')
+ page.evaluate("""()=>{const b=__skillCalls()[0].body;window.__movingReceipt=status=>({kind:'owner_weaken',epoch:b.epoch,request_id:b.request_id,skill:9,level:1,target:structuredClone(b.target),expected:{mp:b.expected.mp,cost:40},status,mp_observed:status==='confirmed',success_observed:status==='confirmed',death_observed:false,started_ms:123,...(status==='confirmed'?{raw_result:1}:{})});__fireEvent({type:'vitals',actor_kind:3,index:11,value:b.expected.mp-40});__fireEvent({type:'skill_operation',operation:__movingReceipt('confirmed')})}""")
+ check('ownerWeakenUI.operation?.status==="confirmed" && !ownerWeakenUI.busy && __skillCalls().length===1', 'current moving9 receipt completes after later target movement')
+ page.evaluate("async()=>{__skillCalls()[0].resolve(__movingReceipt('pending'));await Promise.resolve();await Promise.resolve()}")
+ check('ownerWeakenUI.operation?.status==="confirmed" && __skillCalls().length===1', 'late pending HTTP cannot downgrade confirmed moving9 or resend')
+ page.locator('#owner-weaken-select').locator('xpath=ancestor::section[1]').screenshot(path=str(out/'skill9-moving-target-confirmed.png'))
+ page.evaluate('__refreshSnapshot()')
+ check('__skillCalls().length===1 && !ownerWeakenUI.flight', 'refresh after moving9 receipt causes no replay')
+ seed();page.evaluate('__moveNear()')
+ page.evaluate("""()=>{const m=worldPreview.liveWorld.entities['4:23'];__fireEvent({type:'entity',entity:{...m,target:[m.cell[0]+1,m.cell[1]],deadline:worldPreview.live.serverNow()+5000,motion_revision:1}})}""")
+ check('!!ownerWeakenUI.gate() && __skillCalls().length===0', 'simultaneous owner and monster movement remains denied')
 
 def run(output):
  out=(ROOT/output).resolve()

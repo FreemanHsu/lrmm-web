@@ -1,0 +1,16 @@
+{
+  "task": "t1036",
+  "head": "6b74d3947f3dc6a8660691667cca99d9bbc3b3c9",
+  "branch": "codex/t1036-weaken-moving-backend",
+  "integrated": [
+    "b95eea5c"
+  ],
+  "stable_patch_equal": true,
+  "bundle_verified": true,
+  "bundle_sha256": "90401f764c0c54b06d6abf41b3fadd6cc0f15e5d856883607032fa18c72640d3",
+  "archived_file_count": 4,
+  "archive_manifest_sha256": "44bdba05323f7230dc6d9d147afe972fcba2549866c8ddb1550bd3d99b985bf8",
+  "archive_path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1036",
+  "status": "verified_archived_worktree_and_exact_branch_removed",
+  "milestone": "Root reviewed9 moving-target contract,158 child/98root related backend (overlap),39 normalChrome, independent review and default regression. No real moving-target9 cast claim."
+}

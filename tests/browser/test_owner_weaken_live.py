@@ -212,12 +212,15 @@ def cast_intent(s, skill=9, *, moving=False):
         if (e.get('kind') != 4 or e.get('key') != '4:'+str(e.get('id')) or not 0 <= e['id'] <= 1023
                 or e.get('status') == 1 or e.get('hp',0) <= 0 or e.get('entry_generation',0) <= 0): continue
         if ('target' in e and e['cell'] != e['target']) or ('target' not in e and 'deadline' in e): continue
+        if skill == 9 and (type(e.get('motion_revision')) is not int or not 0 <= e['motion_revision'] <= 2**53-1): continue
         distance = max(abs(a-b) for a,b in zip(owner['cell'], e['cell']))
         if distance <= 8 and (not moving or motion_envelope(owner,e['cell'],flags,attrs,256,256)):
             candidates.append((distance, e['id'], e))
     require(candidates, 'No fresh stationary monster in range; no cast')
     target = min(candidates, key=lambda r:r[:2])[2]
-    return dict(epoch=s['epoch'], expected=dict(skill=skill, level=1, mp=s['world']['player']['stats'][11]),
+    expected = dict(skill=skill, level=1, mp=s['world']['player']['stats'][11])
+    if skill == 9: expected['target_motion_revision'] = target['motion_revision']
+    return dict(epoch=s['epoch'], expected=expected,
                 target={k: target[k] for k in ('key','resource','entry_generation')})
 
 

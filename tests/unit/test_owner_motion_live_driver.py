@@ -49,7 +49,9 @@ class OwnerMotionLiveTests(unittest.TestCase):
         for skill in (9,10):
             body=d.cast_intent(state(skill),skill,moving=True)
             self.assertEqual(set(body),{'epoch','expected','target'})
-            self.assertEqual(body['expected'],dict(skill=skill,level=1,mp=100))
+            expected=dict(skill=skill,level=1,mp=100)
+            if skill==9:expected['target_motion_revision']=0
+            self.assertEqual(body['expected'],expected)
             self.assertEqual(body['target']['key'],'4:22')
         for skill in (4,8,True,'10'):
             with self.assertRaises(AssertionError):d.cast_intent(s,skill,moving=True)

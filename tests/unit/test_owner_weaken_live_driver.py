@@ -29,7 +29,7 @@ def state(skill=9):
     if skill == 10:
         s['world']['skills'].append(dict(skill=10,level=1,allocated_sp=5))
         s['owner_bind_capability']=d.bind_profile(1)
-    s['world']['entities']={'4:22':dict(key='4:22',kind=4,id=22,resource=269,entry_generation=3,
+    s['world']['entities']={'4:22':dict(key='4:22',kind=4,id=22,resource=269,entry_generation=3,motion_revision=0,
                                      cell=[22,30],target=[22,30],hp=100,status=0)}
     return s
 
@@ -266,9 +266,9 @@ class OwnerWeakenLiveTests(unittest.TestCase):
 
     def test_current_kind4_target_and_exact_level_one_intent(self):
         s=state(); body=d.cast_intent(s)
-        self.assertEqual(body,dict(epoch=10,expected=dict(skill=9,level=1,mp=100),
+        self.assertEqual(body,dict(epoch=10,expected=dict(skill=9,level=1,mp=100,target_motion_revision=0),
             target=dict(key='4:22',resource=269,entry_generation=3)))
-        for change in (dict(kind=3),dict(status=1),dict(hp=0),dict(entry_generation=0),dict(target=[23,30]),dict(cell=[80,30],target=[80,30])):
+        for change in (dict(kind=3),dict(status=1),dict(hp=0),dict(entry_generation=0),dict(motion_revision=None),dict(motion_revision=True),dict(motion_revision=-1),dict(motion_revision=2**53),dict(target=[23,30]),dict(cell=[80,30],target=[80,30])):
             bad=deepcopy(s);bad['world']['entities']['4:22'].update(change)
             with self.assertRaises(AssertionError):d.cast_intent(bad)
         for changes in ([dict(skill=9,level=0,allocated_sp=0)],[],[dict(skill=9,level=2,allocated_sp=15)]):
