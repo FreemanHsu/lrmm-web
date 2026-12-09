@@ -26,3 +26,7 @@ T940 helper依赖root已集成eb0850c2，本树未复制其文件。root明确�
 复现：`PYTHONPATH=tests/unit:gateway:tests/browser python3 -B -m unittest test_owner_weaken_live test_owner_weaken_assets test_return_scroll_live_driver`（需先集成T940）；`python3 -B tests/browser/test_owner_weaken_live.py --help`。root实测命令入口为`--execute --gateway-pid <owned_pid> --output var/t937-weaken-actualNN [--stop-after allocation]`。
 
 未验边界：整个实服流程、随机0/14/拒绝/未决切点、跨entry vitals回退、更多等级/配方、003额外搜怪/远距离approach、实际伤害/攻击降低/45自然结束、SQL保存与Windows原视觉。本离线交付不把这些标完成；root统一审查后执行与后续里程碑清理。
+
+## actual02有限跟进 · 2026-12-09
+
+root授权只读定位实际02移动中断，仅新增[一页结论](../research/t941-movement-interruption.md)并更新本task；没有修改driver/产品或触碰实服。真实学习9/70000GP与5SP已确认、零cast、normaloffline546来自root主库实际报告，不能回灌本任务离线提交为实服验证。中断充分原因是walk的ownerRevision相等把同代宠物正常HP/MP五更新（18→23）误判为队伍身份变化；同期确有NPC碰撞12→15。建议用精确成员语义+保留原endpoint reached判据修复，并先记录逐项诊断；未绕过守卫，不声称本段已到达。五相关源码hash匹配实际冻结源；无新增var，完成提交后再次停止。
