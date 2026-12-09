@@ -116,6 +116,7 @@ python3 scripts/setup_local.py \
 .venv/bin/python tools/build_area_heal_assets.py --client-root /path/to/original-client --output web/area-heal
 .venv/bin/python tools/build_area_damage_assets.py --client-root /path/to/original-client --output web/area-damage
 .venv/bin/python tools/build_pet_target_assets.py --client-root /path/to/original-client --cache
+.venv/bin/python tools/build_pet_family_assets.py --client-root /path/to/original-client --cache
 ```
 
 特效使用服务器实际确认名单；历史收据和刷新不会补播。当前只绑定本人及自有出战宠，其他玩家表现、原Windows逐帧对照和活动宠HP恢复回退仍见功能矩阵。
@@ -131,6 +132,8 @@ sh scripts/test.sh
 .venv/bin/python tests/browser/test_multimap_browser.py
 .venv/bin/python tests/browser/test_runtime_browser.py
 ```
+
+默认检查优先使用已准备的 `.venv/bin/python`；`LRMM_PYTHON` 可显式覆盖，未创建虚拟环境时回退到 `python3`。宠15/21四族原缓存使用 `web/pet-family`，包含原动作元数据、13特效和4音轨，总构建已接入。
 
 `tests/unit` 无需账号、网络或原始资源。地图/动画测试需要本地生成缓存；`tests/assets` 还需要原始资源。浏览器默认使用 macOS Chrome，可通过 `LRMM_CHROME` 指定路径。
 

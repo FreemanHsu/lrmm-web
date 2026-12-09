@@ -112,12 +112,21 @@ class OwnerPetDispatchTests(unittest.IsolatedAsyncioTestCase):
         self.b.latest[3].update(route=[[9, 9]], deadline=999, motion_revision=7)
         self.b.pending = {'id': 8, 'slots': [0, 3], 'targets': [[8, 8], [9, 9]], 'received': [3]}
         with patch('pet_view.pet_entry', side_effect=AssertionError('invented 67')):
+            offset = len(self.b.events)
             await self.b.on_packet(b'\x53\x02', 200)
             self.assertNotIn(3, self.b.latest)
             self.assertNotIn('0:2', self.b.world['pets'])
             self.assertEqual(self.b.pending, {'id': 8, 'slots': [0], 'targets': [[8, 8]], 'received': []})
-            event = self.b.events[-1]
-            self.assertEqual(event['type'], 'owner_pets')
+            emitted = self.b.events[offset:]
+            # Roster removal must precede the newly available capability update.
+            # A later skill-state event must not hide or replace lifecycle data.
+            owner_events = [e for e in emitted if e['type'] == 'owner_pets']
+            self.assertEqual(len(owner_events), 1)
+            event = owner_events[0]
+            states = [e for e in emitted if e['type'] == 'pet_target_state']
+            self.assertEqual(len(states), 1)
+            self.assertLess(emitted.index(event), emitted.index(states[0]))
+            self.assertFalse(any(c['caster']['slot'] == 2 for c in states[0]['capabilities']['casters']))
             self.assertEqual(event['actors_removed'], [{'slot': 3, 'generation': generation}])
             self.assertEqual(event['pending_cancelled_slots'], [3])
             await self.b.on_packet(delta(value=777), 201)

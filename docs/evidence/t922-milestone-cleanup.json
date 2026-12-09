@@ -1,0 +1,108 @@
+{
+  "milestone": "T919–T922 finite live15/21 receipts/recovery and original normal-page presentation accepted; full feature debts retained",
+  "rows": [
+    {
+      "task": "t919",
+      "worktree": "/Users/jun/.codex/worktrees/t919/lrmm-web",
+      "branch": "codex/t919-active-pet-live-driver",
+      "base": "90a60871600d61a78602f8408f0ddd1cb6d52ba0",
+      "head": "e587aaf7ca0759a4e305d3f9d9129ea8c12b38f3",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "4de989a2a0ae063b9ebbadcc95f4ec93c4c0b6f4",
+          "integrated": "b06ed397867f28f4ba3404fd7de496c25609d4d0",
+          "exact_patch_sha256": "401e2c399379e73b7ddd79b7036ca22fb6a99157fee4cb4bf7a8442af5775fac"
+        },
+        {
+          "original": "e587aaf7ca0759a4e305d3f9d9129ea8c12b38f3",
+          "integrated": "58f68d4ea433d512ba48b41be43fe7124ef27040",
+          "exact_patch_sha256": "0e3af35566730cfd7da32892d867de138450c45729a05a03ef784da4830c4adc"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t920",
+      "worktree": "/Users/jun/.codex/worktrees/t920/lrmm-web",
+      "branch": "codex/t920-pet-original-presentation",
+      "base": "58992a439fce373915577c95adda3db5eeb71c65",
+      "head": "7fc0e4a6f766093e4bdcc213f46fc030ea07cbca",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "7fc0e4a6f766093e4bdcc213f46fc030ea07cbca",
+          "integrated": "4a92c49b745993a5127df1001d52842396570860",
+          "exact_patch_sha256": "96612c5a4b5d5c9000f6806a08f654cd5c1eed809f44e83bb77fe0c881c368db"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t921",
+      "worktree": "/Users/jun/.codex/worktrees/t921/lrmm-web",
+      "branch": "codex/t921-pet-family-assets",
+      "base": "d8f702ccee38738dc8be236670a3f206edbd1825",
+      "head": "1f9f46d180529395da4692755ec5c16b327be399",
+      "stopped": true,
+      "ignored_files": [
+        "var/t921-pet-family-assets-01/0092.wav",
+        "var/t921-pet-family-assets-01/0093.wav",
+        "var/t921-pet-family-assets-01/0098.wav",
+        "var/t921-pet-family-assets-01/0189.wav",
+        "var/t921-pet-family-assets-01/manifest.json",
+        "var/t921-pet-family-assets-01/pet-family-assets.js"
+      ],
+      "patches": [
+        {
+          "original": "4280c4ccc1dd01ef54e0b26b1ab9f13a71345702",
+          "integrated": "0b88f8ae9d66003000238ce8fa7f5b351176a0fd",
+          "exact_patch_sha256": "71b9a7ba3811a0174861ae8970c974e408e76a3cf91ad64737eeb02346d88800"
+        },
+        {
+          "original": "1f9f46d180529395da4692755ec5c16b327be399",
+          "integrated": "24b0a8e7c4316f16eb71a80ad00b45e7b3d8a9a9",
+          "exact_patch_sha256": "02513c2a8b75d4933f7f153bdd9cba9ee1207f0323f8b3acc662b1cb48fe4865"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t922",
+      "worktree": "/Users/jun/.codex/worktrees/t922/lrmm-web",
+      "branch": "codex/t922-pet-family-presentation",
+      "base": "d8f702ccee38738dc8be236670a3f206edbd1825",
+      "head": "a7333dcbb131ea89ddca621c406190e8a5a0e640",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "a7333dcbb131ea89ddca621c406190e8a5a0e640",
+          "integrated": "c9656bfc05ca4ca9e68b9963ae5f5e4a0970f19c",
+          "exact_patch_sha256": "8d50f2d2f70723f58b7911660ef846ab4c21d21f9a4d271200013edf2aae0832"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "plan_sha256": "0058bb142030e86f0956058e07b9bc96683e748db01bbb9f88e43d6f6c6b3a2b",
+  "tool_sha256": "064306421f90a7f4c033a68cd6a84f01c0aa7f913ba19d1b3180f819e6eec61f",
+  "bundle": "var/milestone-archives/t922/accepted-task-branches.bundle",
+  "bundle_sha256": "423d7c176d09218ce038421038948dcc3f78e39cb8e7948e6439f600dd7477a4",
+  "bundle_verified": true,
+  "complete": true,
+  "attachments_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client",
+    "codex/t923-positive-pet-contract",
+    "codex/t924-next-playable-map"
+  ],
+  "retained_reasons": "Main/current integration and any task not named in reviewed plan."
+}

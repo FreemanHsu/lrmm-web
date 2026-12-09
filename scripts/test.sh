@@ -1,7 +1,10 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-python_bin="${LRMM_PYTHON:-python3}"
+python_bin="${LRMM_PYTHON:-}"
+if [ -z "$python_bin" ]; then
+  if [ -x .venv/bin/python ]; then python_bin=.venv/bin/python; else python_bin=python3; fi
+fi
 "$python_bin" -m unittest discover -s tests/unit -v
 node tests/js/test_live_connection.js
 node tests/js/test_hard_reload_resume.js
