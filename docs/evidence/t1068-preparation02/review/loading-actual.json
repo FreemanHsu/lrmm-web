@@ -1,0 +1,19 @@
+{
+  "accepted": true,
+  "returned_epoch": 746,
+  "expected_next_offline": 747,
+  "reference": {
+    "report_path": "var/t1068-preparation01/report.json",
+    "report_sha256": "4b73e80bc340911aa827550bdd3fe750955a3ea88c0de2c2998f15a0f76c988d",
+    "audit_path": "var/t1068-preparation01/root-partial-audit.json",
+    "audit_sha256": "4b415c45951a74f1156f6a978c5f599ce9c9c602ff3af8de32cefdbf4738ea67",
+    "loading": {
+      "report_path": "var/t1068-preparation02/report.json",
+      "report_sha256": "7675b3ff0b43bcb8a67ae07db2d5ba1f7577286246209cae47056e91ada7446b",
+      "audit_path": "var/t1068-preparation02/root-audit.json",
+      "audit_sha256": "6e7d12c6ef3ddce9198cf9f23b127e898e64d953e12a888bc0caf121ff351a87"
+    }
+  },
+  "all_recalls_verified": false,
+  "original_status": "failed"
+}

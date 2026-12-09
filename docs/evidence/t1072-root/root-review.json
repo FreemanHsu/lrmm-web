@@ -1,0 +1,9 @@
+{
+  "source_commit": "c180a49e1ac0e445877cd77d8ac22ff68f3853c0",
+  "integration_commit": "b801831a",
+  "root_tests": 60,
+  "tree_tests": 17,
+  "current_npc300_tests": 43,
+  "reuses": "T373/T530 matches_transfer_record; same-entry strict; no source identity waiver",
+  "new_live_calls": 0
+}

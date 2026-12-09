@@ -1,0 +1,32 @@
+{
+  "owner": "root",
+  "status": "active",
+  "character": "arlen1707",
+  "slot": 0,
+  "character_profile": "slot0-pocket8",
+  "phase": "preparation",
+  "source_commit": "bc940d409600cde9cb67c6ec1ad8795087be2246",
+  "purpose": "T1068 bounded NPC300 preparation",
+  "max_check_passage": 0,
+  "max_ask_guidance": 0,
+  "max_moves": 0,
+  "max_seconds": 180,
+  "max_recalls": 3,
+  "script_sha256": "eafc3db872db0063d05f640a69a57ca90d1d1fc1623b97ef873811bce91d4018",
+  "runtime_sha256": "9ed549fe6cf5d4f3062b38bc52793f09448e8b85d60492fbd7f8c3fe18233931",
+  "issued_at_utc": "2026-12-09T21:00:00.077682+00:00",
+  "expires_at_utc": "2026-12-09T21:04:00.077682+00:00",
+  "before_offline_epoch": 745,
+  "before_last_close": {
+    "epoch": 744,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "gateway_pid": 24721,
+  "ssh_pid": 24720,
+  "expected_end": "Exact own normal logout, preserve original result and full assets; no unresolved business retry"
+}

@@ -1,5 +1,7 @@
 # 当前有效补充 · T1068 强角色两阶段 NPC300 验收
 
+T1072复用既有T373/T530：tree_handoff_flow资产观察在跨entry使用matches_transfer_record默认严格地址，仅96..99封包局部字节可不同；同epoch全raw仍严格，其他116B、decoded业务字段、时效92..95无豁免，报告保留真实差异/原文/hash并标not_persistence。原01/02失败保持；root完整准备准入仍需独立审核。
+
 T1071补充T1067源生命门：仅当前tracker、53前、同epoch/代次源BC，543三3709或2035/2034三空装备，可接受newMax=new.stats[4]+10且无溢出/低于旧max、newMP=min(oldMP,newMax)的原式截断。HP下降、非源/BD/跨entry仍不豁免；完整原链和八宠保护不变，分类明确not_persistence。原744失败不改，精确原依据见evidence/t1070-recall-source-review。
 
 公共NPC300协议仍以T1054/T1056/T1057为准。有限流程现在保留默认 `slot2-pocket6`，并由T1066显式增加 `slot0-pocket8`（slot0/arlen1707/type0/Lv200）；不能从后像推断宠物数量。T1067 `prepare_slot0_pocket_roster(page,owned,report,raw_path=...,entry_offset=...)`只组合既有正常PetRecall及根回调；最多三次/180秒，每源一次，无移动/NPC/重连/自有cleanup。完整原53→8E→67、当前收据和八宠重放核同后才允许下一源，异常只交root精确退出。
