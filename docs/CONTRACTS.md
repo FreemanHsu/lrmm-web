@@ -1,3 +1,28 @@
+<a id="current-contract-index"></a>
+# 当前有效约定索引 · 2026-12-09交接
+
+本文件下面保留分阶段合同，包含已过时的“当前/待实施”措辞；运行/任务状态只认[CURRENT](CURRENT.md)，接续顺序认[HANDOFF](HANDOFF.md)。先用以下索引判定适用修正，再读原合同；不能把旧分支或旧角色状态直接当现态。交接暂停期间不分派新任务。
+
+|主题|当前有效入口与覆盖关系|
+|---|---|
+|用户授权、协作、清理|下文“测试服虚拟资产追加授权”“里程碑后的任务分支与工作树清理”“推进与验收双队列”继续有效；HANDOFF归纳最新停止/接管要求。资产使用授权不允许删存档/改DB规则/现实付费等。|
+|角色9高级学习与施放|tasks/T937-owner-weaken-integration.md及evidence/t937-weaken-configuration、actual02根审；下面新增的当前约定优先，旧“未学”已被真实学习覆盖。|
+|宠目标15/21/19与生存条件|T917覆盖T912中variant1资格：必须当前存活variant0。T918为7级profile，T925/T926增加543Lv200/state0→19lv7；不能借其它等级/技能收据、特效或随机样本。|
+|表现包|T921/T922、T906/T907、T885/T886等各自精确family白名单有效；T931原543普通演员不等于宠19技能表现，视听不修改服务器状态。|
+|地图与缓存|T942原014/source/root证据；map_registered_regions清单为当前12图，gateway pin、JS白名单、根assets-manifest、共享缓存必须同批一致。新worktree缺缓存不算回归。|
+|移动/实际工具|tests/browser/test_fireball_live.py与owner_weaken_assets.py当前实现及T941研究：身份用slot/generation/resource/variant等，不用会随HPMP变化的ownerRevision；保留碰撞/原终点/有限重规划，等待内fresh完整handoff优先识别。|
+|未集成候选|T943083d324d、T9444725126f在各保留树；不属当前产品合同，先root审查。无公接口变更已被默许。|
+
+## 当前角色9有限合同（root集成）
+
+NPC256选择之镜高级学习链1→3→22→202支付/203取消；group2/70000GP/0SP，基础1/2/5lv7或7lv5任一满级。当前五级配置、四前件和菜单是独立可信pin，候选漂移拒绝。46/BE/49/A7确认学习，普通48→46/47确认5SP分配；actual02已完成，不能重放。当前9lv1/allocated5，仅fresh权威状态可成为新请求前像。
+
+固定POST /api/skill/owner-weaken沿4/9共享pending/锁/冷却/有限历史，正常I/F1入口，0级不可施放；9lv1 MP40/距8/CD6000，目标普通怪物关系，MP+99相邻双证确认，HP/死亡只认服务器。部分状态观察4/9分开，45按匹配技能清理；原即时damage存在但不能把99尾当伤害。真实9施放、45、伤害、0/14等尚无验收。
+
+实际prepared-cast禁止卷轴/学习/分配，未知结果只核对不重发。Completed transition历史仅在epoch/map/完成时间精确匹配时视为已完成，不放松进行中交接屏障。资产safe只保证保护数量/身份，vital/时效review另按证据审，不把活动宠回退静默视为正常。
+
+---
+
 ## T925/T926 当前公共变更边界
 
 T925仅增加原006注册与region manifest；root更新消费者SHA、JS白名单/index及共享缓存。T926仅增加精确543Lv200/state0→宠19lv7（50MP、距8、5000ms）的既有pet_target接口白名单；HTTP/SSE形状、98怪目标私有尾归零策略、99+相邻宠MP双证及服务器HP/死亡不变。19不借15/20/21或主人8表现，不增加效果状态。当前配置由root固定查询核原值，真实换宠/施放由root独占。18本人正向身份尾/三证仍为独立待实现契约，不能因19可用称18完成。

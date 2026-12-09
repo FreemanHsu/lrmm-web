@@ -1,0 +1,39 @@
+{
+  "scope": "Handoff preservation only; not implementation acceptance",
+  "agents_stopped": true,
+  "tasks": [
+    {
+      "task": "t943",
+      "path": "/Users/jun/.codex/worktrees/t943/lrmm-web",
+      "head": "083d324d11e34be5989c07553f6dd1e77c57c5c8",
+      "branch": "codex/t943-choice-mirror-assets",
+      "tracked_untracked_clean": true,
+      "integrated": false,
+      "root_accepted": false,
+      "retained": true
+    },
+    {
+      "task": "t944",
+      "path": "/Users/jun/.codex/worktrees/t944/lrmm-web",
+      "head": "4725126fda47108c577d304467250b1055703a9f",
+      "branch": "codex/t944-map014-live-mode",
+      "tracked_untracked_clean": true,
+      "integrated": false,
+      "root_accepted": false,
+      "retained": true
+    }
+  ],
+  "t943_artifacts": {
+    "files_including_manifest": 79,
+    "manifest_entries": 78,
+    "bytes_checked": 3178258,
+    "hash_mismatches": [],
+    "manifest_sha256": "386cfea28ed9a198b7a11012c09930bc01c0c02a8096cc6e73bc36553d079345",
+    "storage": "/Users/jun/.codex/worktrees/t943/lrmm-web/var/t943-assets",
+    "action": "Preserved in stopped worktree; do not remove before acceptance and archive"
+  },
+  "t944_artifacts": {
+    "unique_var_files_reported_by_agent": 0,
+    "action": "Preserved clean worktree"
+  }
+}
