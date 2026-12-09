@@ -1,0 +1,719 @@
+{
+  "profile": {
+    "profile_id": "own-pet18-level3-self-v1",
+    "skill": 18,
+    "level": 3,
+    "resource": 278,
+    "pet_level": 35,
+    "pet_generation": 7,
+    "mp_cost": 16,
+    "max_distance": 8,
+    "cooldown_ms": 5000,
+    "effect": 5,
+    "target": "owner"
+  },
+  "orders": [
+    {
+      "order": [
+        "mp",
+        "result",
+        "effect"
+      ],
+      "states": [
+        {
+          "kind": "pet_positive",
+          "request_id": "python-mp-result-effect",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": false,
+          "raw_result": null
+        },
+        {
+          "kind": "pet_positive",
+          "request_id": "python-mp-result-effect",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "pending",
+          "mp_observed": true,
+          "result_observed": false,
+          "effect_observed": false,
+          "raw_result": null
+        },
+        {
+          "kind": "pet_positive",
+          "request_id": "python-mp-result-effect",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "pending",
+          "mp_observed": true,
+          "result_observed": true,
+          "effect_observed": false,
+          "raw_result": 1
+        },
+        {
+          "kind": "pet_positive",
+          "request_id": "python-mp-result-effect",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "confirmed",
+          "mp_observed": true,
+          "result_observed": true,
+          "effect_observed": true,
+          "raw_result": 1
+        }
+      ]
+    },
+    {
+      "order": [
+        "mp",
+        "effect",
+        "result"
+      ],
+      "states": [
+        {
+          "kind": "pet_positive",
+          "request_id": "python-mp-effect-result",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": false,
+          "raw_result": null
+        },
+        {
+          "kind": "pet_positive",
+          "request_id": "python-mp-effect-result",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "pending",
+          "mp_observed": true,
+          "result_observed": false,
+          "effect_observed": false,
+          "raw_result": null
+        },
+        {
+          "kind": "pet_positive",
+          "request_id": "python-mp-effect-result",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "pending",
+          "mp_observed": true,
+          "result_observed": false,
+          "effect_observed": true,
+          "raw_result": null
+        },
+        {
+          "kind": "pet_positive",
+          "request_id": "python-mp-effect-result",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "confirmed",
+          "mp_observed": true,
+          "result_observed": true,
+          "effect_observed": true,
+          "raw_result": 1
+        }
+      ]
+    },
+    {
+      "order": [
+        "result",
+        "mp",
+        "effect"
+      ],
+      "states": [
+        {
+          "kind": "pet_positive",
+          "request_id": "python-result-mp-effect",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": false,
+          "raw_result": null
+        },
+        {
+          "kind": "pet_positive",
+          "request_id": "python-result-mp-effect",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": true,
+          "effect_observed": false,
+          "raw_result": 1
+        },
+        {
+          "kind": "pet_positive",
+          "request_id": "python-result-mp-effect",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "pending",
+          "mp_observed": true,
+          "result_observed": true,
+          "effect_observed": false,
+          "raw_result": 1
+        },
+        {
+          "kind": "pet_positive",
+          "request_id": "python-result-mp-effect",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "confirmed",
+          "mp_observed": true,
+          "result_observed": true,
+          "effect_observed": true,
+          "raw_result": 1
+        }
+      ]
+    },
+    {
+      "order": [
+        "result",
+        "effect",
+        "mp"
+      ],
+      "states": [
+        {
+          "kind": "pet_positive",
+          "request_id": "python-result-effect-mp",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": false,
+          "raw_result": null
+        },
+        {
+          "kind": "pet_positive",
+          "request_id": "python-result-effect-mp",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": true,
+          "effect_observed": false,
+          "raw_result": 1
+        },
+        {
+          "kind": "pet_positive",
+          "request_id": "python-result-effect-mp",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": true,
+          "effect_observed": true,
+          "raw_result": 1
+        },
+        {
+          "kind": "pet_positive",
+          "request_id": "python-result-effect-mp",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "confirmed",
+          "mp_observed": true,
+          "result_observed": true,
+          "effect_observed": true,
+          "raw_result": 1
+        }
+      ]
+    },
+    {
+      "order": [
+        "effect",
+        "mp",
+        "result"
+      ],
+      "states": [
+        {
+          "kind": "pet_positive",
+          "request_id": "python-effect-mp-result",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": false,
+          "raw_result": null
+        },
+        {
+          "kind": "pet_positive",
+          "request_id": "python-effect-mp-result",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": true,
+          "raw_result": null
+        },
+        {
+          "kind": "pet_positive",
+          "request_id": "python-effect-mp-result",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "pending",
+          "mp_observed": true,
+          "result_observed": false,
+          "effect_observed": true,
+          "raw_result": null
+        },
+        {
+          "kind": "pet_positive",
+          "request_id": "python-effect-mp-result",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "confirmed",
+          "mp_observed": true,
+          "result_observed": true,
+          "effect_observed": true,
+          "raw_result": 1
+        }
+      ]
+    },
+    {
+      "order": [
+        "effect",
+        "result",
+        "mp"
+      ],
+      "states": [
+        {
+          "kind": "pet_positive",
+          "request_id": "python-effect-result-mp",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": false,
+          "raw_result": null
+        },
+        {
+          "kind": "pet_positive",
+          "request_id": "python-effect-result-mp",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": false,
+          "effect_observed": true,
+          "raw_result": null
+        },
+        {
+          "kind": "pet_positive",
+          "request_id": "python-effect-result-mp",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "pending",
+          "mp_observed": false,
+          "result_observed": true,
+          "effect_observed": true,
+          "raw_result": 1
+        },
+        {
+          "kind": "pet_positive",
+          "request_id": "python-effect-result-mp",
+          "skill": 18,
+          "level": 3,
+          "caster": {
+            "slot": 0,
+            "generation": 7,
+            "resource": 278,
+            "level": 35
+          },
+          "target": {
+            "kind": 3,
+            "id": 22,
+            "entry_generation": 7
+          },
+          "expected": {
+            "mp": 60,
+            "cost": 16,
+            "effect": 5
+          },
+          "status": "confirmed",
+          "mp_observed": true,
+          "result_observed": true,
+          "effect_observed": true,
+          "raw_result": 1
+        }
+      ]
+    }
+  ]
+}
