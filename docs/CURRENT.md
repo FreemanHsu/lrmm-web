@@ -14,7 +14,7 @@ T913–T918短期交付均已顺序集成和有限根审。T913/914最初把历�
 
 ## 操作权、进程与最新实服事实
 
-当前没有自有网关、SSH隧道、游戏或SQL连接。旧自有网关PID37602/SSH37601、工具session27340已正常关闭，exit0；下次重新核端口和代码来源，不能沿用PID。T912旧租约`var/t912-pet21-lease-01.json`已released；新arlen实服须另立root独占租约。
+旧37602/37601已关闭，T912旧lease released。root核五端口空后新启动自有网关PID41605/SSH41604、工具session44057，主库产品代码3fcd7438、HEAD85c97cff，仅127.0.0.1:18800；只读核epoch511/offline/world为空，尚无新游戏操作。新独占租约var/t919-active-pet21-lease-01.json为root/arlen1707 slot0/当前活动2034一次21lv7，T919根审后执行；结束须正常offline并记录。下次仍重核实际PID。
 
 最新真实操作是T915/49179311：1707120702在509入图003[35,189]，341口袋3仍variant1，正常召唤选项disabled导致driver超时；仅login/select/logout，零8D、98、C3、消费，正常offline510。证据evidence/t912-pet21-prerequisite-failure。不是技能成功、随机失败或复活验证。原LoadMyInfo仅设召唤等级差5/15，15级主人不能召38级宠；因此改用已有高等级活动宠，不为此专门练级。
 
