@@ -1,0 +1,187 @@
+{
+  "task": "T935",
+  "baseline": "b9e66831",
+  "offline_only": true,
+  "current_configuration_verified": false,
+  "live_verified": false,
+  "table_sha256": {
+    "s_SkillProperty.frm": "3cf2b4ec7c827d37cd1ec66daec5b8824086071c7418fdd8fc0e5136dcecdb60",
+    "s_SkillProperty.MYD": "412ff925becf4b2eaf231577a8010a6d890b8f8efa10dc5dfc21d304918afea9"
+  },
+  "server_sha256": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+  "references": [
+    {
+      "path": "docs/evidence/t756-learning-source/quest33.luac",
+      "sha256": "69be2f9a03f083cd2ca2749b8e0cc9f90b3fe6239ef26175eb408582509870b1"
+    },
+    {
+      "path": "docs/evidence/t894-pet-skill-source/probe.py",
+      "sha256": "a6b517320366cbbf31f196bf1ef5fae2c1ce719b99c941b252cac5c5eeab407f"
+    },
+    {
+      "path": "docs/evidence/t700-skill-learning-family.json",
+      "sha256": "9cc40e1cd50bd69975cf61b97b8e4f7c185f99de8eedafe95a13b9826f9be01a"
+    }
+  ],
+  "script_index": {
+    "file_count": 125,
+    "manifest_sha256": "7db0a0d984eb415f387e4cdb2b0b95b288e8a10995fd5e11426d38578e8c8cb9",
+    "literal_matches": [
+      "quest33_练习技能.lua"
+    ],
+    "limited_to_literal_symbols": true
+  },
+  "advanced_script": {
+    "child": 1,
+    "offset": 5809,
+    "code_words": 248,
+    "code_sha256": "921ec33a49680bfe712db25d9297b72fcee65e5cb8e6e0e16da4f82708845a50",
+    "top_code": [
+      164,
+      0,
+      8388608,
+      135,
+      16548,
+      8388608,
+      16519,
+      8388638
+    ],
+    "top_constants": [
+      "NPC_QUEST_267",
+      "NPC_QUEST_256"
+    ],
+    "path": [
+      1,
+      3,
+      22
+    ],
+    "confirm_choice": 202,
+    "cancel_choice": 203
+  },
+  "properties": [
+    {
+      "skill": 1,
+      "offset": 0,
+      "hex": "0300270192020109e59b9ee981bfe69caf08743131313030303008743131313030303001010702b80b000000",
+      "sha256": "82662ba861206c51c5c6fc58a1566e0a18c4cd8d533b3147635bc4e811e17677",
+      "decoded": {
+        "skillIndex": 1,
+        "name": "回避术",
+        "targetClass": "t1110000",
+        "pkTargetClass": "t1110000",
+        "targetRangeClass": 0,
+        "positiveEffect": 1,
+        "effectIndex": 1,
+        "effectingStat": 0,
+        "maxLevel": 7,
+        "upgradeType": 2,
+        "rquireUpdateType": 0,
+        "learningGold": 3000,
+        "learningSP": 0
+      }
+    },
+    {
+      "skill": 2,
+      "offset": 44,
+      "hex": "0300270192020209e5bcbae587bbe69caf087431313130303030087431313130303030010207028813000000",
+      "sha256": "3f1673e2e4d82b5c9c69890546a071af3e511dd09e01be48d9a876d661e7b95a",
+      "decoded": {
+        "skillIndex": 2,
+        "name": "强击术",
+        "targetClass": "t1110000",
+        "pkTargetClass": "t1110000",
+        "targetRangeClass": 0,
+        "positiveEffect": 1,
+        "effectIndex": 2,
+        "effectingStat": 0,
+        "maxLevel": 7,
+        "upgradeType": 2,
+        "rquireUpdateType": 0,
+        "learningGold": 5000,
+        "learningSP": 0
+      }
+    },
+    {
+      "skill": 5,
+      "offset": 176,
+      "hex": "030026028e020509e68aa2e5a4bae69caf0874303030303030310874303030313131310a0702102700000000",
+      "sha256": "856a1da18712206d6be923070685590f63c1f4b5ae55f34ad7d14651ea9c6301",
+      "decoded": {
+        "skillIndex": 5,
+        "name": "抢夺术",
+        "targetClass": "t0000001",
+        "pkTargetClass": "t0001111",
+        "targetRangeClass": 0,
+        "positiveEffect": 0,
+        "effectIndex": 0,
+        "effectingStat": 10,
+        "maxLevel": 7,
+        "upgradeType": 2,
+        "rquireUpdateType": 0,
+        "learningGold": 10000,
+        "learningSP": 0
+      }
+    },
+    {
+      "skill": 7,
+      "offset": 264,
+      "hex": "0300270192020709e981aee894bde69caf08743131313131313008743131313131313001050502a00f000000",
+      "sha256": "a107877325fd702a947a5162d1ca5e4d7429e72a1b64e1e63a6b4d70af87d538",
+      "decoded": {
+        "skillIndex": 7,
+        "name": "遮蔽术",
+        "targetClass": "t1111110",
+        "pkTargetClass": "t1111110",
+        "targetRangeClass": 0,
+        "positiveEffect": 1,
+        "effectIndex": 5,
+        "effectingStat": 0,
+        "maxLevel": 5,
+        "upgradeType": 2,
+        "rquireUpdateType": 0,
+        "learningGold": 4000,
+        "learningSP": 0
+      }
+    },
+    {
+      "skill": 9,
+      "offset": 352,
+      "hex": "0300280006020909e8999ae5bcb1e69caf087430303030303031087430303031313131060a05030270110100",
+      "sha256": "f1830acd39b02cb8b020b69f325fcb53e7da98844a1a4e3e08a8e8f97cdcf704",
+      "decoded": {
+        "skillIndex": 9,
+        "name": "虚弱术",
+        "targetClass": "t0000001",
+        "pkTargetClass": "t0001111",
+        "targetRangeClass": 0,
+        "positiveEffect": 0,
+        "effectIndex": 6,
+        "effectingStat": 10,
+        "maxLevel": 5,
+        "upgradeType": 3,
+        "rquireUpdateType": 2,
+        "learningGold": 70000,
+        "learningSP": 0
+      }
+    }
+  ],
+  "npc": {
+    "offset": 7282,
+    "hex": "0332353612e5bd95e58da4e8849ce88499e8848ce8849f023531023537023835033131380130013001300130",
+    "sha256": "98628a6f69a864818a129c7999d29e81a42b2bb1ab47101682dcc624b751c9d5",
+    "table_sha256": "8920ce8cba7fc502ef6c9ee002de486d31c7ab656d84123e5bdb19e276fd1aed",
+    "values": [
+      "256",
+      "录卤脜脙脌脟",
+      "51",
+      "57",
+      "85",
+      "118",
+      "0",
+      "0",
+      "0",
+      "0"
+    ]
+  },
+  "original_sources_verified": true
+}
