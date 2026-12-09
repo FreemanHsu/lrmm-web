@@ -25,6 +25,7 @@
 - T1027已主审原八组32B槽模板、1–4亦可覆盖、原Ctrl保存/数字恢复、原部分组选中73/74顺序与队形。静态原证不是当前页面或实服结论，见 `tasks/T1027-control-groups-contract.md`。
 - T1030在独立 `codex/t1030-member-groups` / `/Users/jun/.codex/worktrees/t1030/lrmm-web` 实施同一MemberSelectionUI的八组、本机角色隔离偏好、任意子集和输入门禁。T1031在独立 `codex/t1031-subset-plans` / `/Users/jun/.codex/worktrees/t1031/lrmm-web` 实施纯73/74子集计划与导航。共同基线5524fa30，已顺序集成4995d4a0/9ef4ecb5并完成有限离线主审；两树已按补丁等价、bundle verify和全部5/0份独有日志归档后清理，附件已解除。
 - root已接独立 `/api/move-members` 公共接口、一次共享锁下逐成员写前守卫、部分发送/未知恢复、正常页面接线。新15/旧22正常Chrome、18子集/42相关移动/38主人运动专项通过（集合含重叠），原资源navigation通过；里程碑默认Python7670项/7明确跳过通过；后续旧party_navigation在新等待广用于all时失败，已收窄仅subset，失败项及全部余段JS/地图/画布通过，最终Chrome15通过。原exit1保留，不记整命令全过。T1033只准备一次真实子集路线，不持实服权。原all72和single73/74保持各自入口，none零发送；技能/物品目标仍显式。T1029只读有限审查并发发送边界。
+- 下一功能T1034已核原9移动怪协议和26份摘录：T1036后端与T1037页面在独立codex工作树并行，基线544116fa；仅9新增主人静止+移动怪，原T970静止怪路径保持，未集成/未实服。T1035神树完成后交接只读合同已交；隐藏switch10重复累加且A7不证明持久化，尚未开放。
 - 新子agent均显式gpt-6-astra/high；主模型由宿主实际设置决定。子任务不默认获实服权限，交付先待主审。
 
 ## 清理与恢复
