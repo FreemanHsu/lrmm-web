@@ -4,9 +4,9 @@
 
 ## 代码、服务与操作权
 
-- 主库 `/Users/jun/Repos/lrmm-web`，集成分支 `codex/1707-complete-client`。本批实服源码5524fa30，产品宠18实现67b58db3、原表现03f45daa、快捷栏6ea96c8f/6187d282；946a0a59修正硬刷新观察的模块就绪门。
-- 自有网关70750、SSH70749、scripts/start.sh/session61457，仅127.0.0.1:18800，启动backend685951c7。最近本批runtime02核199份backend、271份生成缓存和11份正常HTTP与磁盘一致，未重启。PID/使用者/加载代码每次新操作前重新只读核对，旧PID不能直接授权。
-- **当前fresh只读核offline706**，world/pending空、zone连接0；last_close705的login/manager/zone完整。T1021 lease02已released，无实服操作权持有者。全部子agent无实服权限；root始终唯一账号执行者。
+- 主库 `/Users/jun/Repos/lrmm-web`，集成分支 `codex/1707-complete-client`。最近宠18实服源码5524fa30；当前控制组加载aa052276，产品宠18实现67b58db3、原表现03f45daa、快捷栏6ea96c8f/6187d282；946a0a59修正硬刷新观察的模块就绪门。
+- 自有网关88817、SSH88816、scripts/start.sh/session44207，仅127.0.0.1:18800；加载aa052276。旧70750/70749在fresh offline706/零连接后正常结束，18800核空闲才启动新进程。新200份backend（含cipher-table.json）、271份生成缓存、13份HTTP与磁盘精确相同，见evidence/t1032-root/reload；每次新操作仍须fresh核PID/来源/使用者。
+- **当前fresh只读核offline707**，world/pending空、zone连接0，重启后last_close=None；重载lease与T1021 lease02均released，无实服操作权持有者。此次加载没有登录或角色操作，全部子agent无实服权限。
 - slot2角色1707120702最后权威：主人Lv20/XP67300/HP73/MP15，GP8004676；208口袋1/Lv20/XP73469/182/58；278口袋5/Lv35/state0/HP610/MP49、max610/65；六口袋宠、无出战宠，普通8115槽2×7。坐标/实体/epoch仅历史结果，下次必须fresh。
 - 本地配置0600，凭据和私有98身份尾不入提交、报告或截图。第二自有账号仍缺可用条件，旧询问待答，不重复问；只阻塞多人相关项。
 

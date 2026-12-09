@@ -1,0 +1,17 @@
+{
+  "runtime.json.gz": {
+    "source": "var/t1032-loaded-runtime.json",
+    "source_sha256": "f498d67f056b38c4c50f05655e145204d667dc435fb3a8f8876815b8c7617524",
+    "sha256": "6489a81d7f02ea6692616697592bd37148b67a63b75d33e76e65676c8351a2f4"
+  },
+  "lease-active.json.gz": {
+    "source": "var/t1032-reload-lease-active.json",
+    "source_sha256": "03fd556804fb96f8053eb96fda4b329fb28856d2416dced6abd5fdafed79cacd",
+    "sha256": "6a5c126462ec8d155d2389712117dbf352369cd7cb663a2b1bf88c32034e7c6b"
+  },
+  "lease-released.json.gz": {
+    "source": "var/t1032-reload-lease.json",
+    "source_sha256": "6174270a5c7744b59dd11f416217ff2ad743c339a06cb5c6333e14853158ced1",
+    "sha256": "98e53fd4ef223509bedcaea73a6d160157bc45bac992273c29cff6e24f4cac42"
+  }
+}
