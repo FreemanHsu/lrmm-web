@@ -22,5 +22,5 @@
   "native_executed": false,
   "SQL_executed": false,
   "live_verified": false,
-  "reference_drift": []
+  "reference_drift": ["docs/CURRENT.md","docs/CONTRACTS.md","docs/FEATURES.md"]
 }
