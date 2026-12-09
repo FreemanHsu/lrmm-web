@@ -1,0 +1,183 @@
+{
+  "profile": "map006",
+  "read_only": true,
+  "actual_game_server": false,
+  "complete": false,
+  "source_commit": "5bceb9c5f84d45631b47f2effc38823e0e1ffcb4",
+  "source_sha256": {
+    "tools/check_map_frontier_configuration.py": "07927cb50b673882e01de22c7fd06c4f9b92e94b2107df84af35ebf9aedd9cc6",
+    "tools/owned_console_query.py": "be0fb23141d6b78f76f3403cb136ad56e626d2e420669f54f371ccadbfe773c4",
+    "tools/check_inventory_save.py": "ae912cd319295e1613d675554c4098ea3548cc73da87f2b284b93336e94aaa0f",
+    "tools/check_starter_reward_save.py": "045acfdfd03eed88402b5ecd88c3b4acee45e51a1769bbaec2d65797d1fc3a18"
+  },
+  "observed_utc": "2026-12-09T04:08:16.547990+00:00",
+  "queries": {
+    "gates": "SELECT COALESCE(from_zone_idx,-1),COALESCE(from_zone_attr,-1),COALESCE(dest_zone_idx,-1),COALESCE(dest_zone_layer,-1) FROM S_Data.s_gate WHERE from_zone_idx=6 OR dest_zone_idx=6 ORDER BY from_zone_idx,from_zone_attr,dest_zone_idx,dest_zone_layer LIMIT 17;",
+    "zones": "SELECT COALESCE(`idx`,-1),COALESCE(`min_level`,-1),COALESCE(`max_level`,-1),COALESCE(`restriction`,-1),COALESCE(`item_idx`,-1),COALESCE(`CollisionLayer`,-1),COALESCE(`RootZone`,-1),COALESCE(`Ability`,-1),COALESCE(`PkZoneFlag`,-1),COALESCE(`mob_able`,-1) FROM S_Data.s_zone WHERE idx IN (3,6,23) ORDER BY idx LIMIT 4;"
+  },
+  "zone_fields": [
+    "idx",
+    "min_level",
+    "max_level",
+    "restriction",
+    "item_idx",
+    "CollisionLayer",
+    "RootZone",
+    "Ability",
+    "PkZoneFlag",
+    "mob_able"
+  ],
+  "limits": [
+    "Database configuration only, not loaded runtime or successful travel.",
+    "No game/DB write; independent SELECTs are not an atomic snapshot."
+  ],
+  "gates": {
+    "rows": [
+      [
+        2,
+        103,
+        6,
+        102
+      ],
+      [
+        3,
+        102,
+        6,
+        103
+      ],
+      [
+        6,
+        101,
+        23,
+        104
+      ],
+      [
+        6,
+        102,
+        2,
+        103
+      ],
+      [
+        6,
+        103,
+        3,
+        102
+      ],
+      [
+        23,
+        104,
+        6,
+        101
+      ]
+    ],
+    "expected_original": [
+      [
+        3,
+        102,
+        6,
+        103
+      ],
+      [
+        6,
+        101,
+        23,
+        104
+      ],
+      [
+        6,
+        103,
+        3,
+        102
+      ],
+      [
+        23,
+        104,
+        6,
+        101
+      ]
+    ],
+    "console_logged_out": true,
+    "matches_original": false
+  },
+  "zones": {
+    "rows": [
+      [
+        23,
+        1,
+        1000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        3,
+        1,
+        1000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        6,
+        1,
+        1000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "expected_original": [
+      [
+        3,
+        1,
+        1000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        6,
+        1,
+        1000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        23,
+        1,
+        1000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "console_logged_out": true,
+    "matches_original": false
+  },
+  "source_hashes_stable": true
+}

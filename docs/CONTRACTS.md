@@ -1,3 +1,7 @@
+## T925/T926 当前公共变更边界
+
+T925仅增加原006注册与region manifest；root更新消费者SHA、JS白名单/index及共享缓存。T926仅增加精确543Lv200/state0→宠19lv7（50MP、距8、5000ms）的既有pet_target接口白名单；HTTP/SSE形状、98怪目标私有尾归零策略、99+相邻宠MP双证及服务器HP/死亡不变。19不借15/20/21或主人8表现，不增加效果状态。当前配置由root固定查询核原值，真实换宠/施放由root独占。18本人正向身份尾/三证仍为独立待实现契约，不能因19可用称18完成。
+
 ## T921/T922 · 原15/21四family表现包与模块
 
 原证evidence/t920-pet15-21-presentation/source.json SHA c77037c91ac30c24dca24e50716570f44500ed8ba6c9dbeb191fa7dc7c1ade7b，root已重读53源匹配。独立profile `pet15-21-levels3-7-original-v1`，global `PET_FAMILY_ASSETS`。builder API build_pet_family_assets(client_root,output_dir)，CLI --client-root/--output，只fresh隔离目录。输出manifest.json、pet-family-assets.js、0092/0093/0098/0189.wav；root接总构建和web/pet-family发布。

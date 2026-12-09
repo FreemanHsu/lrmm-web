@@ -1,0 +1,88 @@
+{
+  "status": "selected_original_configuration_matches",
+  "actual_sha256": "07af7ff4000076937b70e69e69e244c1e808f75d78b1e4f1a8b4b45461c23ae9",
+  "selected_gates": [
+    [
+      3,
+      102,
+      6,
+      103
+    ],
+    [
+      6,
+      101,
+      23,
+      104
+    ],
+    [
+      6,
+      103,
+      3,
+      102
+    ],
+    [
+      23,
+      104,
+      6,
+      101
+    ]
+  ],
+  "zones": [
+    [
+      3,
+      1,
+      1000,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      6,
+      1,
+      1000,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      23,
+      1,
+      1000,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ]
+  ],
+  "excluded_not_authorized_routes": [
+    [
+      2,
+      103,
+      6,
+      102
+    ],
+    [
+      6,
+      102,
+      2,
+      103
+    ]
+  ],
+  "reason": "Initial checker queried all links of006 while expecting four chosen links and assumed numeric SQL ordering of varchar zone IDs. Selected unique four gates and three zone identities match original exactly; no repeated SQL necessary.",
+  "limits": [
+    "Original complete:false report retained.",
+    "002 route not opened or verified.",
+    "No runtime entry/movement evidence."
+  ]
+}
