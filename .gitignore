@@ -107,4 +107,5 @@ web/*
 !web/owner-bind-presentation.js
 
 !web/owner-snatcher-ui.js
+!web/owner-cleanse-ui.js
 !web/owner-snatcher-presentation.js

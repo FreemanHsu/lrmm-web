@@ -13,7 +13,7 @@ from owner_weaken_intent import OwnerWeaken
 from owner_bind_intent import OwnerBind
 from owner_bind_profiles import profile as bind_profile, validated_profile as validated_bind_profile
 from owner_weaken_profiles import profile as weaken_profile, validated_profile as validated_weaken_profile
-from owner_snatcher_session import OwnerSnatcherSession
+from owner_cleanse_session import OwnerCleanseSession
 from pet_summon_session import SAFE_INTEGER, strict_equal
 from monster_stun_profiles import profile as family_profile, validated_profile
 from skill_cast import skill_alarm
@@ -31,7 +31,7 @@ _FAMILIES = {
 _KINDS = tuple(row[0] for row in _FAMILIES.values())
 
 
-class MonsterStunSession(OwnerSnatcherSession):
+class MonsterStunSession(OwnerCleanseSession):
     def init_skill_session(self):
         super().init_skill_session()
         self._monster_stun_operation = None

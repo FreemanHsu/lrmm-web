@@ -52,12 +52,7 @@ class OwnerCleanseSessionTests(unittest.IsolatedAsyncioTestCase):
         client._self_heal_zone = client.zone
         client._self_heal_identity = b'\x12\x34\x56\x78\x00'
         client._send_self_skill_guarded = lambda *a: GameClient._send_self_skill_guarded(client, *a)
-        async def send(entity, kind, guard):
-            # Future fixed sender interface, sharing the REAL final write lock.
-            await client._send_self_skill_guarded(entity, guard, lambda entity, identity:
-                owner_cleanse_request(kind, entity, int.from_bytes(identity[:4], 'little'), identity[4]),
-                'Owner-cleanse')
-        client.send_owner_cleanse_guarded = send
+        client.send_owner_cleanse_guarded = lambda *args: GameClient.send_owner_cleanse_guarded(client, *args)
 
     async def asyncTearDown(self):
         await fixture.PetSummonSessionTests.asyncTearDown(self)

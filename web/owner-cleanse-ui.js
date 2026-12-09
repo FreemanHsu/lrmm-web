@@ -66,7 +66,7 @@ class OwnerCleanseUI {
   if(this.selectedKey==='self')return target({kind:3,id:this.world?.player?.entity_id,generation:0,resource:0})?{kind:3,id:this.world.player.entity_id,generation:0,resource:0}:null;
   const p=this.available().find(p=>'pet'+p.slot===this.selectedKey);return p?{kind:p.slot,id:this.world.player.entity_id,generation:p.generation,resource:p.resource}:null;
  }
- stationary(slot,generation){const m=this.v.live.motion?.get(slot);return m?.slot===slot&&m.generation===generation&&int(m.motion_revision,Number.MAX_SAFE_INTEGER)&&m.position_valid===true&&m.position_requires_resync!==true&&cell(m.cell)&&cell(m.target)&&m.cell.every((n,i)=>n===m.target[i])?m:null}
+ stationary(slot,generation){const m=this.v.live.motion?.get(slot);return m?.slot===slot&&m.generation===generation&&(slot===0&&!Object.hasOwn(m,'motion_revision')||int(m.motion_revision,Number.MAX_SAFE_INTEGER))&&m.position_valid===true&&m.position_requires_resync!==true&&cell(m.cell)&&cell(m.target)&&m.cell.every((n,i)=>n===m.target[i])?m:null}
  targetName(t){if(t?.kind===3)return '本人';const p=this.world?.pets?.['0:'+t?.kind];return '出战槽 '+(t.kind+1)+' · '+(typeof p?.name==='string'?p.name:'宠物 '+t.resource)}
  learned(){return capability(this.capability)&&this.world?.skills_snapshot_complete===true&&Array.isArray(this.world.skills)&&this.world.skills.filter(r=>r?.skill===25).length===1&&this.world.skills.some(r=>r?.skill===25&&r.level===this.capability.level)}
  getProfile(){return this.v.live.ready&&this.bound()&&this.learned()?copy(this.capability):null}
@@ -85,7 +85,8 @@ class OwnerCleanseUI {
   if(!owner||!dest||this.v.live.pending?.size)return '等待主人与目标的权威静止位置。';
   if(Math.max(...owner.cell.map((n,i)=>Math.abs(n-dest.cell[i])))>8)return '目标宠物距离超过 8 格；请正常移动后重新选择。';
   if(w.combat?.target)return '请先停止普通攻击，再选择解毒术。';
-  if(t.kind===3){const e=this.ownerEffects();if(e?.effects.some(r=>r.effect===10))return '本人效果槽 10 已占用，当前有限流程暂不支持此组合。';if(e?.complete!==true)return '本人毒槽状态未知，等待完整效果表同步。';}
+  const e=this.ownerEffects();if(e?.complete!==true)return '本人效果状态未知，等待完整效果表同步。';
+  if(t.kind===3&&e.effects.some(r=>r.effect===10))return '本人效果槽 10 已占用，当前有限流程暂不支持此组合。';
   if(typeof this.v.ownerCleanseGate!=='function')return '等待操作状态同步。';
   const shared=this.v.ownerCleanseGate();return shared===''?'':typeof shared==='string'?shared:'请等待当前操作完成。';
  }
