@@ -56,7 +56,7 @@ class Npc251AssetsTest(unittest.TestCase):
                 self.assertEqual(atlas.crop((x,y,x+tex['w'],y+tex['h'])).tobytes(),expected.tobytes())
 
     def test_all_eight_old_npcs_and_images_unchanged(self):
-        self.assertEqual(set(self.actors),set(self.evidence['old_npcs'])|{'npc:201','npc:207','npc:18','npc:19','npc:39','npc:223','npc:251'} | {'npc:9','npc:10','npc:32','npc:33','npc:57','npc:70','npc:80','npc:91','npc:377','npc:742','npc:978','npc:981','npc:1152','npc:1577','npc:89','npc:271'} | {'npc:77','npc:269','npc:686'})
+        self.assertEqual(set(self.actors),set(self.evidence['old_npcs'])|{'npc:201','npc:207','npc:18','npc:19','npc:39','npc:223','npc:251'} | {'npc:9','npc:10','npc:32','npc:33','npc:57','npc:70','npc:80','npc:91','npc:377','npc:742','npc:978','npc:981','npc:1152','npc:1577','npc:89','npc:271'} | {'npc:77','npc:269','npc:686','npc:256','npc:260'})
         for key, expected in self.evidence['old_npcs'].items():
             actor = self.actors[key]
             raw = json.dumps(actor,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()

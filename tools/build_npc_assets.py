@@ -29,6 +29,17 @@ NP005_FILES = {
     'data/sprite/np005.an': '4c4aec91fa64b0372fe4c72f15d12eafcc3b62bf47206d672e1b48ebb584cc37',
 }
 VERIFIED = {
+    # T943: actual057 kind5 resources256/260, independent of entity slots27/28.
+    256: {'sprite': 57, 'menu_type': 51, 'files': {
+        'data/script/N0256.sct': '4c3f6020b38e7135c0922a571219aac397c669afe86d9d7c52c3ae2a5445d31c',
+        'data/sprite/np057.ina': '88dd5e664177abfda4ac4303f297cff8e7fced324d57957fe2112822290d9f45',
+        'data/sprite/np057.an': 'c2e99ba7a4eb2acf2a7addeea5d1068fa47de61a6d9a809158ecc532a117cd67',
+    }},
+    260: {'sprite': 48, 'menu_type': 51, 'files': {
+        'data/script/N0260.sct': '97ee721eb47d2fdcca2bae24342cbdafba98d49d7b2f46df639b65d3724a8099',
+        'data/sprite/np048.ina': 'ffad6c8c3869158851815696d35f9c64743a0323448ed5096d54ad15978d6db4',
+        'data/sprite/np048.an': '0bf0b2bf4f1cc1d40283726786fbe3c048b98c5f1048119c104a374f23be86f1',
+    }},
     # T839: actual057 kind5 resource IDs, independent of entity slots42/31.
     686: {'sprite': 551, 'menu_type': 51, 'files': {
         'data/script/N0686.sct': '0cd9345db6abcab4e73043422f9b1353d17d2e2ec7f27c73be9b41bc0538ba6b',
