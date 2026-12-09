@@ -29,6 +29,12 @@ NP005_FILES = {
     'data/sprite/np005.an': '4c4aec91fa64b0372fe4c72f15d12eafcc3b62bf47206d672e1b48ebb584cc37',
 }
 VERIFIED = {
+    # T1055: original NPC300 art only; this registration grants no service.
+    300: {'sprite': 73, 'menu_type': 51, 'files': {
+        'data/script/N0300.sct': '6c550d5142c1423a446a998a76aef94d872dd064853cbc5dd1ffde18491ac3cb',
+        'data/sprite/np073.ina': 'ade2d146e2dbb0b8023c526de98e37289dcaa0ee2eb9f228a446f441bcd6b7e4',
+        'data/sprite/np073.an': '3b8c5cc4c060bed117c4302612467302411d4db474b6d8c191e0fdd8387a607c',
+    }},
     # T1014: map003 resource IDs, never historical entity slots 0/4.
     38: {'sprite': 5, 'menu_type': 8, 'files': {
         'data/script/N0038.sct': '66e799a417ca9b792fbfdb24e2c153c36af18039e17f0777b847a7798e4c1758',
