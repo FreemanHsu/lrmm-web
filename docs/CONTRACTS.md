@@ -845,3 +845,18 @@ CounterPresentation只消费当前context/epoch/generation经正常skill_operati
 正常UI由既有背包使用入口消费world.consumable_delay_state：`{profile_id:"same-item-client-delay-v1",epoch,blocked_ms,capacity_remaining_ms,remaining_ms:{"物品ID":毫秒}}`，三个等待值均为非负整数（逐项最大967）；每次snapshot或同名SSE事件是当前剩余时间，浏览器从接收时performance.now递减仅作提示。新族缺失/坏形状/旧epoch状态时不开放，旧族兼容；按钮到时仅重绘，不发送、不清资产pending/unknown，不改变数量/属性。root负责LiveConnection精确epoch事件白名单和网关投影；T848负责GameplayUI同步/事件消费、单一有限刷新计时器、提示和取消清理。
 
 纯门禁T847不拥有I/O：同ID跨槽保留，严格elapsed>原delay、总表容量20；注入单调毫秒钟用于测试。root在真实write guard前查/登记、发送调用返回后保守重记时间，失败已可能写出的记录不撤销；同主人跨epoch/刷新不清，主人切换隔离。网关重启丢钟的>966ms启动等待明确本地保守策略。时间到不构成BD/85确认，未知资产仍沿原恢复锁。多项压缩与原Windows帧边界尚未复现，不称完整一致。
+
+
+## T877–T879 技能13群体伤害公共接口
+
+原T875及当前固定两级T876核通过（evidence/t876-area-damage-config-01.json SHA 0e957543b3937ce01eff64e9b7186a755b18be0eed6b0ba657d898ba38bcb788）。profile严格skill13/level1|2/target monster、70|100MP、距离8/范围4、CD6000|4500、duration0。当前完整skills唯一级才能开放，HTTP不能选低级；98固定3/13/4/id≤1023/尾5B零。
+
+POST `/api/skill/area-damage` 精确沿11的epoch/request_id/expected{skill:13,level,mp}/target{key,resource,entry_generation}。纯`AreaDamage(request_id,target,before_mp,barrier,*,source_id,profile)`和observe_owner_stats/observe_area/observe_alarm/finish API沿AreaStun；新模块area_damage_profiles.py、area_damage_codec.py、area_damage_intent.py。codec `area_damage_request(id)`、`area_damage_result(body)`、`area_damage_capture(body)`。95严格12+6*N，固定13/1..2；行{kind,id,raw_result,value}，总1时kind4行1 value为实际施加伤害（可超过剩HP），行14仅原值0可公开；其他value=null，capture将其2B清零、注明unsupported_area_damage_value，不称未初始化。畸形不dump，未知码保留诊断但不确认。
+
+纯public沿11增加value、动态level；总1+无重复的1/14行与相邻成本MP双证confirmed，空名单允许。所有事件共RX水位，坏输入原子；同一有效95重复不变，不同名单/value必须conflict并保留第一份有效结果。当前匹配99(0)且尚无MP扣费/95为明确failed、failure_reason='random_failure'；不需同值MP包、不自动恢复、不重发、仍占共享CD。99(2..8)无证据为rejected；0/2..8与已有MP/95冲突则conflict；9/14/未知为unconfirmed。所有99尾不读。终态不可被旧包/历史改写。
+
+会话`AreaDamageSession(AreaHealSession)`只新文件，由root将Standalone接到此类；继承共享锁/历史/门禁，所有旧技能入口拒绝已用13请求ID，13也拒绝旧族ID。方法_area_damage_profile/area_damage_capability_view/cast_area_damage/observe_area_damage_result/check_area_damage_continuity；send_area_damage_guarded(id,guard)由root GameClient接线。收到95前后MP均可，先到6E同代死亡不撤pending；中心移除/换代结束未确认，副目标移除仅不归属。发送guard冻结所有可见怪身份；只同epoch/world/代际/资源匹配的行可绑。每行在public增加target:null|身份、death_observed:bool、damage_applied:bool。death_observed只表示本代已收到死亡状态，不归因此技能；damage_applied表示实际95行1已一次投影，不是另一个ACK。实际95（总1、所有行已知无重复）首次到达即可对绑定kind4行1 hp=max(0,hp-value)并发entity，即使MP尚未到；不造状态死亡/经验/掉落。死亡HP0仍归属，重复/不同名单不双扣，不给替换对象扣血，恢复快照不补ACK。会话在发布first95前记录绑定和投影标志，终态receipt保持冻结，不在事后按世界重算归属。缺MP后恢复不回滚真实伤害。
+
+`AreaDamageUI(view)`新文件，view{live,getTarget,areaDamageGate}同11，DOM前缀area-damage及title/target/state/select/confirm/cancel/preview/status/results；sync/event/clear/getProfile/selected/select/confirm/cancel/paint/busy沿11。当前怪中心预览/取消零POST/一次确认，按真实行展示伤害/抵挡/未归属；不写HP/MP，不虚构名单。failed为已决无伤害/不扣MP但冷却的明确文案，释放flight、不触发refresh，结果列表空；新技能可与旧技能切换且共享CD。正常模块严格支持两级冻结profile、epoch/stream/request与迟HTTP隔离。
+
+任务隔离：T877仅新profiles/codec/intent及独立单测；T878仅新UI与JS测试；T879仅新session及独立harness测试。root独占client/standalone/capture/index/world-player/live/quickbar/.gitignore/scripts和总记录/实服/共享缓存。代理不读取凭据、不联网、不Chrome、不运行真实游戏、无共享产物构建；以本提交共同基线工作，提交后待root审查。原表现/PK/完整各分支仍欠，不借本契约称实服验收。
