@@ -40,3 +40,5 @@ LRMM_CONFIG=/dev/null LRMM_CLIENT_ROOT='/Users/jun/Documents/lrmm/client-test/�
 - `gameplay-208-02/`是重复构建的逐字相同副本，可在归档verification及第一份后删除。原源测试的临时重复包已由TemporaryDirectory清理，无其它独有var。
 
 本子任务到此停止；root验收、归档、集成、发布与阶段清理。真实1/14、Windows播放、208正常页展示及目标姿态欠项仍在主线验收队列，不能因资源包通过而标完整实服验收。
+
+2026-12-09 root有限验收：见evidence/t907-pet20-visual/result.json。对应原证、快捷栏、原资源或表现子范围已集成并核实际代码/正常Chrome；不代表真实1/14或Windows完成。执行者已停止，必要var归档后进入本里程碑安全清理。

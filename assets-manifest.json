@@ -150,8 +150,8 @@
       "sha256": "9df6dac98f55f2edc7388e7d56b1bcdcada003b2939ca039ec6cbbf8cec01d4a"
     },
     "gameplay-assets.js": {
-      "bytes": 1178071,
-      "sha256": "e464bd3e1cf3d0eb435a6963f322d12ae11ac6d5cba8b288e2b9e27679eb3a36"
+      "bytes": 1354281,
+      "sha256": "d7fd041364be95f562887978bf3b6514a5a7b0bb4276d3b1bdd0a337fa361656"
     },
     "gameplay/1.png": {
       "bytes": 311306,
@@ -832,6 +832,30 @@
     "area-heal/0095.wav": {
       "bytes": 197548,
       "sha256": "bfda132b4936c6ff754f2eb055ea39f82cc09c12bb7c50bb7c5eabc6713d69c8"
+    },
+    "gameplay/208.png": {
+      "bytes": 267961,
+      "sha256": "8b1de4e97b52d794491d9caf509184fd5a946c6d9c35609add25459486993720"
+    },
+    "pet-target/0097.wav": {
+      "bytes": 211060,
+      "sha256": "b0c83fe7e3b7a503e42f72a0f3943adffc0cfc8ecc972fa82efb960acfda81f2"
+    },
+    "pet-target/0148.wav": {
+      "bytes": 19318,
+      "sha256": "af64ab588037d48442650dcd173d5cb48cccb6f4996869ffc93ebcd9af31ba07"
+    },
+    "pet-target/0190.wav": {
+      "bytes": 35360,
+      "sha256": "a1d8399d20138154a29840abe58134db0ab6d81f430291e5b37072b5345d0fb0"
+    },
+    "pet-target/manifest.json": {
+      "bytes": 623277,
+      "sha256": "c0357f93bd3feea20599c66410cb52a0d93b88e9cf7eeb6a7156593357e050fd"
+    },
+    "pet-target/pet-target-assets.js": {
+      "bytes": 892134,
+      "sha256": "8dbe2155a067e559284fedaed97c630b5a2f6b05f6a7cd75a7a43d1b9e51e81a"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate."

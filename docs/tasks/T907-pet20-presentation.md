@@ -19,3 +19,5 @@
 最终有限验证：`node --test tests/js/test_pet_target_presentation.js`，14/14通过。覆盖严格包/篡改、0/1/14与拒绝未决/历史、090/091同时建立、091 20tick显露、308 34tick显露及普通颜色透明、82/74/58tick归零和下一阶段移除、269 16tick/第12tick音190、208 24tick/第6/14/22tick音148、缺绑定消费/迟代/引用替换/重复/256上限、多宠及同宠新动作冲突、目标死亡、声音默认关闭/音量/mute/自然结束/迟起/Promise拒绝/销毁、权威不变。有限合成测试没有实服、API、SQL、Chrome、原Windows音画或共享缓存操作。
 
 交付限制：目标posture1/action2及物种音轨未实现；Windows实际同tick排序/设备混音、208原图集可见、真实1/14和经济恢复欠项未宣称通过；原像素与正常Chrome由root接线验证。`limitations`为只读冻结字符串数组。临时 `/tmp/t907-body.js`、`/tmp/test_pet_target_presentation.js`、`/tmp/t907-delivery.md`都是已入跟踪内容的拷贝，无独有var或必须保留的未跟踪产物。提交后停止等待root验收；未改共享文件。
+
+2026-12-09 root有限验收：见evidence/t907-pet20-visual/result.json。对应原证、快捷栏、原资源或表现子范围已集成并核实际代码/正常Chrome；不代表真实1/14或Windows完成。执行者已停止，必要var归档后进入本里程碑安全清理。

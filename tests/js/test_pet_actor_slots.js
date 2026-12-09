@@ -6,6 +6,10 @@ vm.createContext(context);
 vm.runInContext(fs.readFileSync(__dirname+'/../../web/gameplay-ui.js','utf8'),context,{filename:'gameplay-ui.js'});
 // Exercise the production fallback contract without booting world-player or a browser.
 const playerSource=fs.readFileSync(__dirname+'/../../web/world-player.js','utf8');
+context.healContext=null;
+const bindingsStart=playerSource.indexOf('function petTargetBinding('),bindingsEnd=playerSource.indexOf('\nfunction currentAreaDamageBindings(',bindingsStart);
+assert.ok(bindingsStart>=0&&bindingsEnd>bindingsStart);
+vm.runInContext(playerSource.slice(bindingsStart,bindingsEnd),context,{filename:'world-player.petBindings.js'});
 const start=playerSource.indexOf('function actorDraw('),end=playerSource.indexOf('\nfunction anchor(',start);
 assert.ok(start>=0&&end>start);
 const actorDraw=playerSource.slice(start,end);

@@ -153,6 +153,10 @@ def check(ref):
             assert 0<=s['layers'][0]['frame']<frames
     assert [s['layers'][0]['frame'] for s in ref['effects']['ef090']['ina']['actions'][0]['steps']]==[i for i in range(21) for _ in range(2)]
     a=ref['effects']['ef091']['ina']['actions'][0]['steps'];assert [s['layers'][0]['flags'] for s in a]==[0]*10+[32]*28
+    # T907/root erratum: full archived INA was correct; prose counted the zero
+    # frame run as sixteen instead of seventeen. Never change the source steps.
+    b=ref['effects']['ef308']['ina']['actions'][0]['steps']
+    assert [s['layers'][0]['frame'] for s in b]==[0]*17+list(range(1,8))+[8]*6
     assert ref['effects']['ef090']['pixels']==29423 and ref['effects']['ef091']['pixels']==23006
     for sound in (97,148,190):assert any(row[1]==sound for row in ref['sound_rows'])
     assert [(k,len(a['action3']['steps']),a['total_ms']) for k,a in ref['actors'].items()]==[('269',8,400),('208',12,600)]
@@ -170,7 +174,8 @@ def check(ref):
     cases={str(result):([] if result==0 else ['ef090','ef091']+(['ef308'] if result==14 else [])) for result in [0,1,14]}
     assert cases=={'0':[],'1':['ef090','ef091'],'14':['ef090','ef091','ef308']}
     return dict(archive_checks='passed',synthetic_checks='passed',windows=len(ref['windows']),source_files=len(ref['source_sha256']),
-        result_effects=cases,effect_timelines=timelines,original_playback_verified=False,live_verified=False)
+        result_effects=cases,effect_timelines=timelines,ef308_first_visible_step=17,
+        ef308_first_visible_tick=34,ef308_first_visible_ms=850,original_playback_verified=False,live_verified=False)
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--sources',action='store_true');args=parser.parse_args()

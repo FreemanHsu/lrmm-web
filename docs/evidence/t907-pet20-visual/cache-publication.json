@@ -1,0 +1,102 @@
+{
+  "status": "passed",
+  "offline_only": true,
+  "compared": [
+    {
+      "path": "var/t906-root-pet-target-01/0097.wav",
+      "sha256": "b0c83fe7e3b7a503e42f72a0f3943adffc0cfc8ecc972fa82efb960acfda81f2"
+    },
+    {
+      "path": "var/t906-root-pet-target-01/0148.wav",
+      "sha256": "af64ab588037d48442650dcd173d5cb48cccb6f4996869ffc93ebcd9af31ba07"
+    },
+    {
+      "path": "var/t906-root-pet-target-01/0190.wav",
+      "sha256": "a1d8399d20138154a29840abe58134db0ab6d81f430291e5b37072b5345d0fb0"
+    },
+    {
+      "path": "var/t906-root-pet-target-01/manifest.json",
+      "sha256": "c0357f93bd3feea20599c66410cb52a0d93b88e9cf7eeb6a7156593357e050fd"
+    },
+    {
+      "path": "var/t906-root-pet-target-01/pet-target-assets.js",
+      "sha256": "8dbe2155a067e559284fedaed97c630b5a2f6b05f6a7cd75a7a43d1b9e51e81a"
+    },
+    {
+      "path": "var/t906-root-gameplay-208-01/game-catalog.js",
+      "sha256": "d3539d447ffd45eb3b64dc69654a0746de74eefd550e86e77339baad2621827f"
+    },
+    {
+      "path": "var/t906-root-gameplay-208-01/game-catalog.json",
+      "sha256": "ad0695665853abcda990e53a7f52b0a0a206cb93c469af0d0b60569a73143108"
+    },
+    {
+      "path": "var/t906-root-gameplay-208-01/gameplay/208.png",
+      "sha256": "8b1de4e97b52d794491d9caf509184fd5a946c6d9c35609add25459486993720"
+    },
+    {
+      "path": "var/t906-root-gameplay-208-01/gameplay/items.png",
+      "sha256": "63f99e8a16098706df95f1af139bad25a93ec7fdbaada9dc2f799da92ba9aa3b"
+    },
+    {
+      "path": "var/t906-root-gameplay-208-01/gameplay-assets-validation.json",
+      "sha256": "168d70478f36ac3fae88263c57c52a2ba04d151d28eb6347afd3ae55e8a58222"
+    },
+    {
+      "path": "var/t906-root-gameplay-208-01/gameplay-assets.js",
+      "sha256": "9ef312a6ac2a02be8d3db192c506e602bdd2688c28ce212e3e194824390ceb33"
+    }
+  ],
+  "preserved_actors": [
+    "1",
+    "101",
+    "1318",
+    "149",
+    "195",
+    "197",
+    "198",
+    "2",
+    "201",
+    "2034",
+    "2035",
+    "204",
+    "205",
+    "206",
+    "21",
+    "213",
+    "215",
+    "247",
+    "249",
+    "252",
+    "256",
+    "258",
+    "269",
+    "272",
+    "29",
+    "3",
+    "372",
+    "373",
+    "374",
+    "381",
+    "385",
+    "386",
+    "4",
+    "418",
+    "419",
+    "421",
+    "422",
+    "423",
+    "5",
+    "77"
+  ],
+  "preserved_cache_count": 207,
+  "published": {
+    "gameplay-assets.js": "d7fd041364be95f562887978bf3b6514a5a7b0bb4276d3b1bdd0a337fa361656",
+    "gameplay/208.png": "8b1de4e97b52d794491d9caf509184fd5a946c6d9c35609add25459486993720",
+    "pet-target/0097.wav": "b0c83fe7e3b7a503e42f72a0f3943adffc0cfc8ecc972fa82efb960acfda81f2",
+    "pet-target/0148.wav": "af64ab588037d48442650dcd173d5cb48cccb6f4996869ffc93ebcd9af31ba07",
+    "pet-target/0190.wav": "a1d8399d20138154a29840abe58134db0ab6d81f430291e5b37072b5345d0fb0",
+    "pet-target/manifest.json": "c0357f93bd3feea20599c66410cb52a0d93b88e9cf7eeb6a7156593357e050fd",
+    "pet-target/pet-target-assets.js": "8dbe2155a067e559284fedaed97c630b5a2f6b05f6a7cd75a7a43d1b9e51e81a"
+  }
+}
