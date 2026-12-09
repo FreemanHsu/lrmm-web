@@ -186,8 +186,16 @@ class MonsterStunSession(OwnerCleanseSession):
             raise ValueError('主人位置尚未完整同步')
         cell=entity.get('cell')
         target_cell=(cell if 'target'not in entity and 'deadline'not in entity else entity.get('target'))
-        if (type(cell)is not list or len(cell)!=2 or any(type(v)is not int or not 0<=v<=255 for v in cell)
-                or not strict_equal(cell,target_cell)):
+        def cell_ok(value):
+            return (type(value) is list and len(value) == 2
+                    and all(type(v) is int and 0 <= v <= 255 for v in value))
+        if skill == 9:
+            if (not cell_ok(cell) or not cell_ok(target_cell)
+                    or type(entity.get('motion_revision')) is not int
+                    or not 0 <= entity['motion_revision'] <= SAFE_INTEGER
+                    or entity['motion_revision'] != obj['expected']['target_motion_revision']):
+                raise ValueError('目标位置记录已变化或不完整，请重新选择')
+        elif not cell_ok(cell) or not strict_equal(cell, target_cell):
             raise ValueError('请等待目标怪物停止移动')
         owner_cell=owner.get('cell');owner_target=owner.get('target')
         if (type(owner_cell)is not list or len(owner_cell)!=2 or any(type(v)is not int or not 0<=v<=255 for v in owner_cell)):
@@ -196,6 +204,10 @@ class MonsterStunSession(OwnerCleanseSession):
         motion=dict(mode='reported_stationary',motion_revision=owner.get('motion_revision'),
                     command_generation=(proof or {}).get('generation'))
         if not strict_equal(owner_cell,owner_target):
+            # Only skill9 adds a reported moving target, with a stationary owner.
+            # Keep T970's existing owner envelope for stationary targets.
+            if not strict_equal(cell, target_cell):
+                raise ValueError('移动目标需要主人权威静止位置')
             collision=(self.world or {}).get('map_collision') or {}
             if (not proof or proof.get('confirmed')is not True or proof.get('epoch')!=self.epoch
                     or proof.get('entry_generation')!=self.entry_generation
@@ -214,6 +226,8 @@ class MonsterStunSession(OwnerCleanseSession):
             raise ValueError('目标怪物超出技能距离')
         positions=[deepcopy(owner_cell),deepcopy(cell)]
         current['owner_motion']=motion
+        # The received target revision binds selection to the final write,
+        # not server AI queued motion or the later MP/99 receipt identity.
         target_state = deepcopy(entity)
         # Local receive timing is diagnostic metadata, not monster state.
         # It is a fractional monotonic value in production, whereas the
@@ -291,14 +305,18 @@ class MonsterStunSession(OwnerCleanseSession):
         if type(skill) is not int or skill not in _FAMILIES:
             raise ValueError('Unsupported owner monster skill')
         kind, family, _, intent_type = _FAMILIES[skill]
+        expected_keys = {'skill', 'level', 'mp'}
+        if skill == 9:
+            expected_keys.add('target_motion_revision')
         async with self.request_lock:
             self._owner_snatcher_reused_id(obj)
             if (type(obj) is not dict or set(obj) != {'epoch', 'request_id', 'expected', 'target'}
                     or type(obj['epoch']) is not int or not 0 <= obj['epoch'] <= SAFE_INTEGER
                     or obj['epoch'] != self.epoch or type(obj['request_id']) is not str
                     or re.fullmatch(r'[A-Za-z0-9_-]{1,80}', obj['request_id']) is None
-                    or type(obj['expected']) is not dict or set(obj['expected']) != {'skill', 'level', 'mp'}
+                    or type(obj['expected']) is not dict or set(obj['expected']) != expected_keys
                     or any(type(v) is not int for v in obj['expected'].values())
+                    or skill == 9 and not 0 <= obj['expected']['target_motion_revision'] <= SAFE_INTEGER
                     or obj['expected']['skill'] != skill or family(obj['expected']['level']) is None
                     or type(obj['target']) is not dict):
                 raise ValueError('无效或过期的角色目标技能确认字段')

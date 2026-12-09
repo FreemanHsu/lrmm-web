@@ -94,10 +94,12 @@ class OwnerBindSessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(*(await asyncio.gather(self.submit(), self.submit())))
         for skill, level, route in ((4, 6, 'monster-stun'), (9, 1, 'owner-weaken')):
             obj=self.obj|dict(request_id=f'other-{skill}', expected=dict(skill=skill, level=level, mp=100))
+            if skill == 9: obj['expected']['target_motion_revision'] = self.entity()['motion_revision']
             with self.assertRaises(ValueError): await self.b.api_post('/api/skill/'+route,obj)
         await self.alarm(); await self.mp(); await self.mp(100)
         for skill, level, route in ((4, 6, 'monster-stun'), (9, 1, 'owner-weaken')):
             obj=self.obj|dict(expected=dict(skill=skill, level=level, mp=100))
+            if skill == 9: obj['expected']['target_motion_revision'] = self.entity()['motion_revision']
             with self.assertRaises(ValueError): await self.b.api_post('/api/skill/'+route,obj)
             with self.assertRaisesRegex(ValueError,'冷却'):
                 await self.b.api_post('/api/skill/'+route,obj|dict(request_id=f'other-{skill}'))
@@ -128,6 +130,7 @@ class OwnerBindSessionTests(unittest.IsolatedAsyncioTestCase):
     async def test_other_routes_pending_cooldown_and_history_block_bind(self):
         for skill,level,route,cost in ((4,6,'monster-stun',90),(9,1,'owner-weaken',40)):
             obj=self.obj|dict(request_id=f'prior-{skill}',expected=dict(skill=skill,level=level,mp=100))
+            if skill == 9: obj['expected']['target_motion_revision'] = self.entity()['motion_revision']
             await self.b.api_post('/api/skill/'+route,obj)
             with self.assertRaises(ValueError):await self.submit()
             await self.alarm(skill=skill);await self.mp(100-cost);await self.mp(100)

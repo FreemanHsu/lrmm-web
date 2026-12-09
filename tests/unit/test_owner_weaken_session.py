@@ -43,7 +43,8 @@ class OwnerWeakenSessionTests(unittest.IsolatedAsyncioTestCase):
         self.level = level
         rows = [(1, 1, 4), (4, 6, 105), (6, 5, 70), (8, 5, 65), (9, level, 55)]
         await self.receive(bytes((0x4a, len(rows))) + b''.join(struct.pack('<BBH4x', *r) for r in rows))
-        self.obj.update(request_id='weaken', expected=dict(skill=9, level=level, mp=100))
+        self.obj.update(request_id='weaken', expected=dict(skill=9, level=level, mp=100,
+            target_motion_revision=self.entity()['motion_revision']))
 
     async def submit(self, **changes):
         return await self.b.cast_owner_weaken(self.obj | changes)

@@ -42,6 +42,8 @@ class MotionHarness(unittest.IsolatedAsyncioTestCase):
         client.send_owner_weaken_guarded = lambda *a: GameClient.send_owner_weaken_guarded(client, *a)
         client.send_owner_bind_guarded = lambda *a: GameClient.send_owner_bind_guarded(client, *a)
         self.obj.update(expected=dict(skill=skill, level=6 if skill == 4 else 1, mp=100))
+        if skill == 9:
+            self.obj['expected']['target_motion_revision'] = self.entity()['motion_revision']
 
     async def submit(self, **changes):
         path = {4: 'monster-stun', 9: 'owner-weaken', 10: 'owner-bind'}[self.skill]
