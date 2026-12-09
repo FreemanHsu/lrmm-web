@@ -64,3 +64,5 @@ JavaScript 14组首轮通过，无跳过（`var/t958-assets/js-test-initial.log`
 93f6d146顺序集成8d774f5b。root重建63帧250242像素/17原源pin/192步骤，三产物逐字节核同agent；原资产5组与JS14组通过。正常页面接当前live10lv1confirmed1+MP，独立target/context，主人姿态、目标本体后双层、25ms、双98音、静音/离开/换代/历史隔离。共享缓存251→254，旧项全部hash不变。
 
 隔离正常Chrome三附加变体共28检查通过，root目视1300ms图；注入15位视觉随机值仅作确定性分支覆盖，不是新游戏随机样本，不复现原CRT种子序列，不触发实服。原10实际06与592/593保存证据保持独立，未重放。其它等级/14、目标action2/物种音、Windows混音与原随机序列仍部分支持。默认test.sh纳入新JS。详evidence/t958-root。
+
+本里程碑852526b0完整默认回归：Python7193运行/3跳过，265.823秒，后续JS/地图/T931缓存画布通过，整命令0。运行期间gateway/web/tests/scripts无改动；不冒充新实服或浏览器性能。T958树已归档verified bundle与6个独有var并清理，见t958-milestone-cleanup。

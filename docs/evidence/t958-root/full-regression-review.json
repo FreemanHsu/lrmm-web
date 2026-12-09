@@ -1,0 +1,14 @@
+{
+  "start_commit": "852526b0",
+  "product_test_script_trees_unchanged_through_finish": true,
+  "python_run": 7193,
+  "python_skipped": 3,
+  "python_seconds": 265.823,
+  "full_command_exit": 0,
+  "js_maps_canvas": "passed",
+  "log_sha256": "df50416e33a98daf11f0356e62976b2ecfcd1e59441ff7b99ab5e3d977007ea3",
+  "limits": [
+    "Skipped original-resource cases are not passes",
+    "No live/random/save or browser performance claim"
+  ]
+}
