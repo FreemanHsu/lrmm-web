@@ -97,7 +97,7 @@ class Map023NpcAssetTests(unittest.TestCase):
             self.assertEqual(npc.digest((self.out/actor['atlas']).read_bytes()), expected['png_sha256'], key)
 
     def test_full_default_catalog_and_serialized_source_provenance(self):
-        self.assertEqual(set(self.actors), set(BASELINE) | {'npc:201', 'npc:207', 'npc:18', 'npc:19', 'npc:39', 'npc:223'} | {'npc:9','npc:10','npc:32','npc:33','npc:57','npc:70','npc:80','npc:91','npc:377','npc:742','npc:978','npc:981','npc:1152','npc:1577','npc:89','npc:271'} | {'npc:77','npc:269','npc:686','npc:256','npc:260'})
+        self.assertEqual(set(self.actors), set(BASELINE) | {'npc:201', 'npc:207', 'npc:18', 'npc:19', 'npc:39', 'npc:223'} | {'npc:9','npc:10','npc:32','npc:33','npc:57','npc:70','npc:80','npc:91','npc:377','npc:742','npc:978','npc:981','npc:1152','npc:1577','npc:89','npc:271'} | {'npc:77','npc:269','npc:686','npc:256','npc:260','npc:38','npc:963'})
         self.assertEqual(json.loads((self.out/'npc-assets.json').read_text()), self.actors)
         self.assertEqual((self.out/'npc-assets.js').read_text(),
                          'window.NPC_ASSETS='+json.dumps(self.actors, ensure_ascii=False, separators=(',', ':'))+';\n')

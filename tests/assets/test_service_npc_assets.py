@@ -113,7 +113,7 @@ class ServiceNpcAssetTests(unittest.TestCase):
                 self.assertEqual(frame_at(now),actor['source_references']['0:0'][index]['parts'][0]['frame'],(n,now))
 
     def test_default_catalog_and_all_five_baseline_actors_unchanged(self):
-        self.assertEqual(set(self.actors),{'npc:16','npc:17','npc:201','npc:207','npc:18','npc:19','npc:28','npc:39','npc:84','npc:90','npc:210','npc:223','npc:251','npc:267','npc:383'} | {'npc:9','npc:10','npc:32','npc:33','npc:57','npc:70','npc:80','npc:91','npc:377','npc:742','npc:978','npc:981','npc:1152','npc:1577','npc:89','npc:271'} | {'npc:77','npc:269','npc:686','npc:256','npc:260'})
+        self.assertEqual(set(self.actors),{'npc:16','npc:17','npc:201','npc:207','npc:18','npc:19','npc:28','npc:39','npc:84','npc:90','npc:210','npc:223','npc:251','npc:267','npc:383'} | {'npc:9','npc:10','npc:32','npc:33','npc:57','npc:70','npc:80','npc:91','npc:377','npc:742','npc:978','npc:981','npc:1152','npc:1577','npc:89','npc:271'} | {'npc:77','npc:269','npc:686','npc:256','npc:260','npc:38','npc:963'})
         self.assertEqual(json.loads((self.out/'npc-assets.json').read_text()),self.actors)
         self.assertEqual((self.out/'npc-assets.js').read_text(),
             'window.NPC_ASSETS='+json.dumps(self.actors,ensure_ascii=False,separators=(',',':'))+';\n')

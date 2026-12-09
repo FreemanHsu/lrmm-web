@@ -29,6 +29,13 @@ NP005_FILES = {
     'data/sprite/np005.an': '4c4aec91fa64b0372fe4c72f15d12eafcc3b62bf47206d672e1b48ebb584cc37',
 }
 VERIFIED = {
+    # T1014: map003 resource IDs, never historical entity slots 0/4.
+    38: {'sprite': 5, 'menu_type': 8, 'files': {
+        'data/script/N0038.sct': '66e799a417ca9b792fbfdb24e2c153c36af18039e17f0777b847a7798e4c1758',
+        **NP005_FILES}},
+    963: {'sprite': 5, 'menu_type': 1, 'files': {
+        'data/script/N0963.sct': '777ccc3db10073f0573da89ff0b38518bf30fa01cefe5f1c5b7d3915b85612ac',
+        **NP005_FILES}},
     # T943: actual057 kind5 resources256/260, independent of entity slots27/28.
     256: {'sprite': 57, 'menu_type': 51, 'files': {
         'data/script/N0256.sct': '4c3f6020b38e7135c0922a571219aac397c669afe86d9d7c52c3ae2a5445d31c',
@@ -201,6 +208,7 @@ MARKED_VERIFIED = {
 # (type, body count, row widths, blank-row indexes, menu rows).
 # Type 1 has body text only; types 2/3/5/12 include a final menu row.
 ART_TEXT_LAYOUTS = {
+    963: (1, 6, [7]*6, [], 0),
     89: (3, 5, [7]*6, [], 1),
     84: (3, 4, [7]*6, [2], 1),
     77: (2, 1, [7, 7], [], 1),
@@ -266,9 +274,9 @@ def parse_npc(data, resource):
         require(all(len(r) == 7 and r[1:] == [''] * 6 for r in text_rows),
                 'Invalid NPC SCT text row')
         if menu_type == 8:
-            # T637/T638: only N0039's two nonempty, TAB-padded text rows.
+            # T637/T638/T1014: only N0038/N0039's two TAB-padded text rows.
             # Parsing its art metadata does not authorize its NPC service.
-            require(resource == 39 and body_count == 1 and len(text_rows) == 2
+            require(resource in (38, 39) and body_count == 1 and len(text_rows) == 2
                     and all(r[0] for r in text_rows), 'Unsupported NPC SCT layout')
         elif menu_type == 4:
             require(len(text_rows) == body_count + 1, 'NPC SCT body/menu count mismatch')

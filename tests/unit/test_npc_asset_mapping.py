@@ -9,7 +9,7 @@ class NpcMappingTests(unittest.TestCase):
     def test_namespaced_identity_and_reviewed_scope(self):
         self.assertEqual(npc_key(383), 'npc:383')
         self.assertEqual(VERIFIED[383]['sprite'], 28)
-        self.assertEqual(set(VERIFIED), {9,10,16,17,18,19,28,32,33,39,57,70,77,80,84,89,90,91,201,207,210,223,251,256,260,267,269,271,377,383,686,742,978,981,1152,1577})
+        self.assertEqual(set(VERIFIED), {9,10,16,17,18,19,28,32,33,38,39,57,70,77,80,84,89,90,91,201,207,210,223,251,256,260,267,269,271,377,383,686,742,963,978,981,1152,1577})
         for resource in (16,17,28):
             self.assertEqual(npc_key(resource), f'npc:{resource}')
             self.assertEqual((VERIFIED[resource]['sprite'], VERIFIED[resource]['menu_type']), (3,4))
@@ -74,6 +74,22 @@ class NpcMappingTests(unittest.TestCase):
             for text in mutations:
                 with self.subTest(resource=resource,text=text), self.assertRaises(ValueError):
                     parse_npc(encode(text),resource if not text.startswith('85\t') else 85)
+
+    def test_map003_exact_art_layouts_do_not_expand_service_shapes(self):
+        encode = lambda text: crypt(text.encode('gb18030'),123,TABLE[500])
+        for resource, kind, count, rows in ((38,8,1,2),(963,1,6,6)):
+            header = f'{resource}\t名字\t5\t5\t0\t{kind}\t{count}\r\n'
+            body = '正文'+'\t'*6+'\r\n'
+            valid = header+body*rows
+            self.assertEqual(parse_npc(encode(valid),resource)['body_count'],count)
+            for text in (header+body*(rows-1), header+body*(rows+1),
+                         valid.replace('正文','',1), valid.replace('正文','正文\tBAD',1),
+                         valid.replace(f'\t{kind}\t{count}',f'\t{kind}\t{count+1}',1)):
+                with self.subTest(resource=resource,text=text), self.assertRaises(ValueError):
+                    parse_npc(encode(text),resource)
+            other = 37 if resource == 38 else 962
+            with self.assertRaisesRegex(ValueError,'Unsupported'):
+                parse_npc(encode(valid.replace(str(resource)+'\t',str(other)+'\t',1)),other)
 
     def fixture(self):
         layers = [dict(frame=-1, flags=0, raw_aux=[0,0,0], rotation=0, order=[i]*8) for i in range(8)]
