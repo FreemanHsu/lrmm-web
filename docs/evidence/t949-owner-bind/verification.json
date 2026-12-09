@@ -1,7 +1,47 @@
 {
   "task": "T949",
   "rows": 5,
-  "windows": 12,
+  "windows": 14,
+  "prerequisite_group": [
+    [
+      1,
+      2,
+      7,
+      6
+    ],
+    [
+      2,
+      2,
+      7,
+      6
+    ],
+    [
+      3,
+      2,
+      5,
+      6
+    ],
+    [
+      5,
+      2,
+      7,
+      6
+    ],
+    [
+      7,
+      2,
+      5,
+      6
+    ],
+    [
+      27,
+      2,
+      3,
+      6
+    ]
+  ],
+  "property_blocks": 31,
+  "group_query_negative_cases": 5,
   "lua_path": [
     1,
     3,

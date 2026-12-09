@@ -145,27 +145,43 @@
     },
     {
       "name": "complete prerequisite group2",
-      "sql": "SELECT COALESCE(skillIndex,-1),COALESCE(upgradeType,-1),COALESCE(maxLevel,-1) FROM S_Data.s_SkillProperty WHERE upgradeType=2 ORDER BY skillIndex LIMIT 5;",
+      "sql": "SELECT COALESCE(skillIndex,-1),COALESCE(upgradeType,-1),COALESCE(maxLevel,-1),(SELECT COUNT(*) FROM S_Data.s_SkillProperty pc WHERE pc.upgradeType=2) FROM S_Data.s_SkillProperty WHERE upgradeType=2 ORDER BY skillIndex LIMIT 7;",
       "expected": [
         [
           1,
           2,
-          7
+          7,
+          6
         ],
         [
           2,
           2,
-          7
+          7,
+          6
+        ],
+        [
+          3,
+          2,
+          5,
+          6
         ],
         [
           5,
           2,
-          7
+          7,
+          6
         ],
         [
           7,
           2,
-          5
+          5,
+          6
+        ],
+        [
+          27,
+          2,
+          3,
+          6
         ]
       ]
     }
@@ -173,6 +189,7 @@
   "limits": [
     "Strict integer rows, exact ordering/shape/count; NULL sentinel -1; any drift disables support.",
     "Configuration query is not runtime-memory validation or learned permission.",
-    "Fresh complete owned skills snapshot and current NPC menu still required."
+    "Fresh complete owned skills snapshot and current NPC menu still required.",
+    "Group2 must match all six original rows and COUNT=6 in every row; LIMIT7 retains an overflow sentinel. Prior LIMIT5/four-row expectation was incomplete, not evidence of server drift."
   ]
 }
