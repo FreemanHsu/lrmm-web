@@ -1,0 +1,11 @@
+# T978 · 29急行术本人可玩流程
+
+共同基线0bb586d0，主agent负责公共API/候选分派/独立配置核验/provider、网关/缓存、实服和集成。T976有限原机制合同、T977原表现并行只读，尚不冒充实现或实服。此前9/10/28学习分配施放不重放。
+
+原已核29 max2、positiveEffect2、effect14、本人关系允许；lv1 MP50/requireSP30/360000ms/CD15000，lv2 MP70/requireSP65/480000ms/CD25000。完整当前本人效果槽11与14均空才启用首批（不覆盖或抵消）。历史29lv2/allocated65只作线索，需fresh唯一已学行。独立当前配置SELECT尚待root执行；候选不授信。原名“急行术”。移动预算必须来自原BC/66/75，不能按25%/50%本地加速、假坐标或假到达。效果三证MP/99/45、旧代隔离、结束/加载沿共享self-effect；HTTP精确形状和私有身份不扩大。
+
+## 有限分工
+
+T979短期agent只改web/self-evasion-ui.js、tests/js/test_owner_haste_ui.js、docs/tasks/T979-owner-haste-ui.md，在独立codex/t979-owner-haste-ui树；gpt-6-astra/high，禁止账号/网络/SQL/配置/进程/Chrome/共享缓存。新增正常同一选择器29两级、cap上限29（旧27+2）、精确profile/收据成本、槽11/14占用拒绝、名字/分钟文案、取消零POST/当前epoch与历史隔离测试。原1/2/3/7/28行为保持。不能改公共后端/quickbar/world-player；root接线。任务交付仅待主审。独占var输出，完成后提交并停止。
+
+root后续：核原合同及当前配置，纯候选/独立provider与公共selector顺序接线，相关后端/正常Chrome验收；共享原表现资源单独建设；只有fresh本人/完整资产/空槽确认后才能唯一正常施放29，无新学习/分配/道具，预览取消零发送、MP/99/45、刷新和必要恢复/资产核对分别记录。活动宠vital回退不掩盖。完整目标保持未完成。
