@@ -136,6 +136,25 @@ class PetTargetAssetsTests(unittest.TestCase):
             self.assertEqual(sentinel.read_bytes(), b'original')
             self.assertEqual(sentinel.stat().st_mtime_ns, before)
 
+    def test_cache_rebuild_validates_before_replace_and_rejects_foreign_entries(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve();client = root / 'client';client.mkdir()
+            pack = dict(source_sha256={'fixture': 'digest'})
+            files = {f'{n:04}.wav': bytes([n]) for n in (97, 148, 190)}
+            with patch.object(builder, 'ROOT', root), patch.object(builder, 'build_pack', return_value=(pack, files)) as build:
+                builder.build_pet_target_cache(client)
+                cache = root / 'web/pet-target';before = {p.name: p.read_bytes() for p in cache.iterdir()}
+                builder.build_pet_target_cache(client)
+                self.assertEqual(before, {p.name: p.read_bytes() for p in cache.iterdir()})
+                build.side_effect = FormatError('bad source')
+                with self.assertRaises(FormatError):builder.build_pet_target_cache(client)
+                self.assertEqual(before, {p.name: p.read_bytes() for p in cache.iterdir()})
+                self.assertEqual(list((root / 'var').iterdir()), [])
+                (cache / 'foreign').write_bytes(b'keep')
+                build.reset_mock()
+                with self.assertRaisesRegex(FormatError, 'Unexpected cache'):builder.build_pet_target_cache(client)
+                build.assert_not_called();self.assertEqual((cache / 'foreign').read_bytes(), b'keep')
+
     def test_unsafe_output_paths_fail_before_source_read(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve()

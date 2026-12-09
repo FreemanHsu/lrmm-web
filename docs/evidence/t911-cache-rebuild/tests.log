@@ -1,0 +1,15 @@
+test_actors_use_exact_layer_all_eight_directions_and_sound_events (test_pet_target_assets.PetTargetAssetsTests.test_actors_use_exact_layer_all_eight_directions_and_sound_events) ... ok
+test_all_effect_references_and_original_unused_placeholders (test_pet_target_assets.PetTargetAssetsTests.test_all_effect_references_and_original_unused_placeholders) ... ok
+test_atomic_deterministic_output_and_failure_leaves_source_unchanged (test_pet_target_assets.PetTargetAssetsTests.test_atomic_deterministic_output_and_failure_leaves_source_unchanged) ... ok
+test_cache_rebuild_validates_before_replace_and_rejects_foreign_entries (test_pet_target_assets.PetTargetAssetsTests.test_cache_rebuild_validates_before_replace_and_rejects_foreign_entries) ... ok
+test_evidence_inventory_and_each_input_pin_before_decoding (test_pet_target_assets.PetTargetAssetsTests.test_evidence_inventory_and_each_input_pin_before_decoding) ... ok
+test_explicit_original_pack_pixels_hidden_steps_audio_and_determinism (test_pet_target_assets.PetTargetAssetsTests.test_explicit_original_pack_pixels_hidden_steps_audio_and_determinism) ... ok
+test_gameplay208_registration_uses_layer1_and_exports_all_actions (test_pet_target_assets.PetTargetAssetsTests.test_gameplay208_registration_uses_layer1_and_exports_all_actions) ... ok
+test_ordinary_empty_frame_and_full_color_words (test_pet_target_assets.PetTargetAssetsTests.test_ordinary_empty_frame_and_full_color_words) ... ok
+test_scripts_validate_full_slots_actor_skill_and_sound_rows (test_pet_target_assets.PetTargetAssetsTests.test_scripts_validate_full_slots_actor_skill_and_sound_rows) ... ok
+test_unsafe_output_paths_fail_before_source_read (test_pet_target_assets.PetTargetAssetsTests.test_unsafe_output_paths_fail_before_source_read) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.306s
+
+OK

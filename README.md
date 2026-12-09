@@ -115,9 +115,12 @@ python3 scripts/setup_local.py \
 ```sh
 .venv/bin/python tools/build_area_heal_assets.py --client-root /path/to/original-client --output web/area-heal
 .venv/bin/python tools/build_area_damage_assets.py --client-root /path/to/original-client --output web/area-damage
+.venv/bin/python tools/build_pet_target_assets.py --client-root /path/to/original-client --cache
 ```
 
 特效使用服务器实际确认名单；历史收据和刷新不会补播。当前只绑定本人及自有出战宠，其他玩家表现、原Windows逐帧对照和活动宠HP恢复回退仍见功能矩阵。
+
+宠20缓存包含原090/091、抵挡308和97/148/190声音；`--cache`严格核源后更新本仓库`web/pet-target`，也已纳入总构建。开发隔离构建可用`--output-dir var/pet-target-new`（目录须新建），无需账号配置。
 
 ## 检查
 

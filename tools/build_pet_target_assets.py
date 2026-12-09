@@ -242,14 +242,33 @@ def build_pet_target_assets(client_root, output_dir, *, profile=PROFILE):
     return pack
 
 
+def build_pet_target_cache(client_root):
+    """Explicit normal rebuild; validate a fresh pack before replacing fixed cache files."""
+    cache = ROOT / 'web/pet-target'
+    require(not any(p.is_symlink() for p in (ROOT / 'var', ROOT / 'web', cache)), 'Cache paths must not be symlinks')
+    if cache.exists():
+        require(cache.is_dir() and all(p.name in FILES and p.is_file() and not p.is_symlink() for p in cache.iterdir()), 'Unexpected cache entry')
+    (ROOT / 'var').mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='pet-target-rebuild-', dir=ROOT / 'var') as temporary:
+        stage = Path(temporary) / 'pack'
+        pack = build_pet_target_assets(client_root, stage)
+        cache.mkdir(parents=True, exist_ok=True)
+        # The fixed source pins make files immutable within this profile. JS is last.
+        for name in FILES:
+            (stage / name).replace(cache / name)
+    return pack
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--client-root', type=Path, required=True)
-    parser.add_argument('--output-dir', type=Path, required=True)
+    output = parser.add_mutually_exclusive_group(required=True)
+    output.add_argument('--output-dir', type=Path)
+    output.add_argument('--cache', action='store_true', help='Rebuild this checkout web/pet-target after full validation')
     args = parser.parse_args()
-    pack = build_pet_target_assets(args.client_root, args.output_dir)
+    pack = build_pet_target_cache(args.client_root) if args.cache else build_pet_target_assets(args.client_root, args.output_dir)
     print(json.dumps(dict(profile=pack['profile'], frames=sum(len(e['frames']) for e in pack['effects'].values()),
-                          pixels=sum(len(f['pixels']) for e in pack['effects'].values() for f in e['frames']), output=str(args.output_dir.resolve()))))
+                          pixels=sum(len(f['pixels']) for e in pack['effects'].values() for f in e['frames']), output=str((ROOT / 'web/pet-target') if args.cache else args.output_dir.resolve()))))
 
 
 if __name__ == '__main__':
