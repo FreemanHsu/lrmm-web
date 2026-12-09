@@ -1,0 +1,3342 @@
+{
+  "tool": "T1046-root-input",
+  "mode": "before",
+  "actual_game_server": true,
+  "synthetic_events": false,
+  "source_commit": "4641abeae58a9012374800e1ded5434a97ea1355",
+  "character": {
+    "owner": 1,
+    "slot": 2,
+    "type": 0,
+    "name": "1707120702",
+    "serial": "7716523971272904706"
+  },
+  "terminal_state": {
+    "mode": "standalone",
+    "ready": false,
+    "connected": false,
+    "phase": "offline",
+    "epoch": 725,
+    "entry_generation": 17,
+    "retry": 1,
+    "chat": {
+      "epoch": 724,
+      "active": false,
+      "messages": [],
+      "request_count": 0,
+      "request_limit": 256,
+      "message_limit": 128
+    },
+    "hero_revival": {
+      "eligible": false,
+      "death_revision": 0,
+      "operation": null
+    },
+    "world": null,
+    "characters": [
+      {
+        "slot": 0,
+        "name": "arlen1707",
+        "type": 0,
+        "level": 200,
+        "stats": [
+          8569,
+          9315,
+          9001
+        ],
+        "status": 0,
+        "status_time": 604800,
+        "pets": [
+          {
+            "slot": 0,
+            "resource": 543
+          },
+          {
+            "slot": 1,
+            "resource": 2035
+          },
+          {
+            "slot": 2,
+            "resource": 2034
+          }
+        ]
+      },
+      {
+        "slot": 1,
+        "name": "1707120701",
+        "type": 0,
+        "level": 1,
+        "stats": [
+          8569,
+          0,
+          0
+        ],
+        "status": 0,
+        "status_time": 604800,
+        "pets": []
+      },
+      {
+        "slot": 2,
+        "name": "1707120702",
+        "type": 0,
+        "level": 20,
+        "stats": [
+          8569,
+          0,
+          0
+        ],
+        "status": 0,
+        "status_time": 604800,
+        "pets": []
+      }
+    ],
+    "inventory_transfer_capability": {
+      "profile_id": "ordinary-stack-transfer-v1",
+      "items": [
+        311,
+        319,
+        875,
+        3704,
+        3705,
+        8101,
+        8127,
+        8143,
+        8144,
+        8205,
+        8344,
+        8345,
+        9391
+      ],
+      "max_count": 999
+    },
+    "enchant_capability": {
+      "profile_id": "refined-hit-stone-875-v1",
+      "material_item": 875,
+      "target_items": [
+        201,
+        5910
+      ],
+      "quantity": 1,
+      "option": 1,
+      "option_level": 1,
+      "random": false
+    },
+    "enchant_capabilities": {
+      "profiles": [
+        {
+          "profile_id": "refined-hit-stone-875-v1",
+          "material_item": 875,
+          "target_items": [
+            201,
+            5910
+          ],
+          "quantity": 1,
+          "option": 1,
+          "option_level": 1,
+          "random": false
+        },
+        {
+          "profile_id": "ordinary-hit-stone-311-v1",
+          "material_item": 311,
+          "target_items": [
+            201,
+            5910
+          ],
+          "quantity": 1,
+          "option": 1,
+          "option_level": 1,
+          "random": true
+        },
+        {
+          "profile_id": "ordinary-option-upgrade-319-v1",
+          "material_item": 319,
+          "target_items": [
+            201
+          ],
+          "quantity": 1,
+          "option": 1,
+          "option_level": 2,
+          "random": true
+        }
+      ]
+    },
+    "dye_item_capabilities": {
+      "profiles": [
+        {
+          "profile_id": "ordinary-dye-806-v1",
+          "item": 806,
+          "name": "靛蓝色染色药-头发",
+          "target": 3,
+          "quantity": 1,
+          "color": 8569
+        },
+        {
+          "profile_id": "ordinary-dye-807-v1",
+          "item": 807,
+          "name": "棕色染色药-头发",
+          "target": 3,
+          "quantity": 1,
+          "color": 23017
+        },
+        {
+          "profile_id": "ordinary-dye-808-v1",
+          "item": 808,
+          "name": "橄榄绿染色药-头发",
+          "target": 3,
+          "quantity": 1,
+          "color": 22176
+        }
+      ]
+    },
+    "pet_target_capabilities": {
+      "casters": []
+    },
+    "pet_target_operation": null,
+    "pet_positive_capabilities": {
+      "casters": []
+    },
+    "pet_positive_operation": null,
+    "return_scroll_capabilities": {
+      "profiles": [
+        {
+          "profile_id": "ordinary-return-scroll-8593-v1",
+          "item": 8593,
+          "name": "回城卷轴（活动）",
+          "target": 3,
+          "quantity": 1,
+          "maximum_count": 999,
+          "destination": "server_saved_return_zone",
+          "client_delay_ms": 0,
+          "failure_may_consume": true
+        }
+      ]
+    },
+    "return_scroll_operation": null,
+    "starter_reward": {
+      "profile": "starter383-first-grant-v1",
+      "available": false,
+      "reason": "candidate_unavailable",
+      "candidate": null,
+      "operations": [],
+      "storage_fault": false,
+      "revision": 0
+    },
+    "evasion_capability": {
+      "skill": 1,
+      "level": 1,
+      "target": "self",
+      "mp_cost": 7,
+      "cooldown_ms": 5000
+    },
+    "self_effect_capabilities": {
+      "profiles": [
+        {
+          "skill": 1,
+          "level": 1,
+          "target": "self",
+          "mp_cost": 7,
+          "effect": 1,
+          "cooldown_ms": 5000,
+          "duration_ms": 3000
+        },
+        {
+          "skill": 1,
+          "level": 2,
+          "target": "self",
+          "mp_cost": 12,
+          "effect": 1,
+          "cooldown_ms": 4500,
+          "duration_ms": 3000
+        },
+        {
+          "skill": 1,
+          "level": 3,
+          "target": "self",
+          "mp_cost": 18,
+          "effect": 1,
+          "cooldown_ms": 5000,
+          "duration_ms": 3500
+        },
+        {
+          "skill": 1,
+          "level": 4,
+          "target": "self",
+          "mp_cost": 25,
+          "effect": 1,
+          "cooldown_ms": 4500,
+          "duration_ms": 3500
+        },
+        {
+          "skill": 1,
+          "level": 5,
+          "target": "self",
+          "mp_cost": 33,
+          "effect": 1,
+          "cooldown_ms": 5000,
+          "duration_ms": 4000
+        },
+        {
+          "skill": 1,
+          "level": 6,
+          "target": "self",
+          "mp_cost": 43,
+          "effect": 1,
+          "cooldown_ms": 4500,
+          "duration_ms": 4000
+        },
+        {
+          "skill": 1,
+          "level": 7,
+          "target": "self",
+          "mp_cost": 55,
+          "effect": 1,
+          "cooldown_ms": 5000,
+          "duration_ms": 4500
+        },
+        {
+          "skill": 2,
+          "level": 1,
+          "target": "self",
+          "mp_cost": 7,
+          "effect": 2,
+          "cooldown_ms": 4500,
+          "duration_ms": 3000
+        },
+        {
+          "skill": 2,
+          "level": 2,
+          "target": "self",
+          "mp_cost": 12,
+          "effect": 2,
+          "cooldown_ms": 4000,
+          "duration_ms": 3000
+        },
+        {
+          "skill": 2,
+          "level": 3,
+          "target": "self",
+          "mp_cost": 18,
+          "effect": 2,
+          "cooldown_ms": 4500,
+          "duration_ms": 3500
+        },
+        {
+          "skill": 2,
+          "level": 4,
+          "target": "self",
+          "mp_cost": 26,
+          "effect": 2,
+          "cooldown_ms": 4000,
+          "duration_ms": 3500
+        },
+        {
+          "skill": 2,
+          "level": 5,
+          "target": "self",
+          "mp_cost": 35,
+          "effect": 2,
+          "cooldown_ms": 4500,
+          "duration_ms": 4000
+        },
+        {
+          "skill": 2,
+          "level": 6,
+          "target": "self",
+          "mp_cost": 46,
+          "effect": 2,
+          "cooldown_ms": 4000,
+          "duration_ms": 4000
+        },
+        {
+          "skill": 2,
+          "level": 7,
+          "target": "self",
+          "mp_cost": 60,
+          "effect": 2,
+          "cooldown_ms": 4500,
+          "duration_ms": 4500
+        },
+        {
+          "skill": 3,
+          "level": 1,
+          "target": "self",
+          "mp_cost": 10,
+          "effect": 3,
+          "cooldown_ms": 4000,
+          "duration_ms": 3500
+        },
+        {
+          "skill": 3,
+          "level": 2,
+          "target": "self",
+          "mp_cost": 20,
+          "effect": 3,
+          "cooldown_ms": 4000,
+          "duration_ms": 3500
+        },
+        {
+          "skill": 3,
+          "level": 3,
+          "target": "self",
+          "mp_cost": 30,
+          "effect": 3,
+          "cooldown_ms": 5000,
+          "duration_ms": 4500
+        },
+        {
+          "skill": 3,
+          "level": 4,
+          "target": "self",
+          "mp_cost": 40,
+          "effect": 3,
+          "cooldown_ms": 5000,
+          "duration_ms": 4500
+        },
+        {
+          "skill": 3,
+          "level": 5,
+          "target": "self",
+          "mp_cost": 50,
+          "effect": 3,
+          "cooldown_ms": 6000,
+          "duration_ms": 5500
+        },
+        {
+          "skill": 7,
+          "level": 1,
+          "target": "self",
+          "mp_cost": 10,
+          "effect": 5,
+          "cooldown_ms": 3000,
+          "duration_ms": 3300
+        },
+        {
+          "skill": 7,
+          "level": 2,
+          "target": "self",
+          "mp_cost": 20,
+          "effect": 5,
+          "cooldown_ms": 4000,
+          "duration_ms": 4100
+        },
+        {
+          "skill": 7,
+          "level": 3,
+          "target": "self",
+          "mp_cost": 30,
+          "effect": 5,
+          "cooldown_ms": 5000,
+          "duration_ms": 4900
+        },
+        {
+          "skill": 7,
+          "level": 4,
+          "target": "self",
+          "mp_cost": 40,
+          "effect": 5,
+          "cooldown_ms": 6000,
+          "duration_ms": 5700
+        },
+        {
+          "skill": 7,
+          "level": 5,
+          "target": "self",
+          "mp_cost": 50,
+          "effect": 5,
+          "cooldown_ms": 7000,
+          "duration_ms": 6500
+        },
+        {
+          "skill": 28,
+          "level": 1,
+          "target": "self",
+          "mp_cost": 50,
+          "effect": 13,
+          "cooldown_ms": 15000,
+          "duration_ms": 240000
+        },
+        {
+          "skill": 28,
+          "level": 2,
+          "target": "self",
+          "mp_cost": 60,
+          "effect": 13,
+          "cooldown_ms": 20000,
+          "duration_ms": 360000
+        },
+        {
+          "skill": 28,
+          "level": 3,
+          "target": "self",
+          "mp_cost": 70,
+          "effect": 13,
+          "cooldown_ms": 25000,
+          "duration_ms": 480000
+        },
+        {
+          "skill": 29,
+          "level": 1,
+          "target": "self",
+          "mp_cost": 50,
+          "effect": 14,
+          "cooldown_ms": 15000,
+          "duration_ms": 360000
+        },
+        {
+          "skill": 29,
+          "level": 2,
+          "target": "self",
+          "mp_cost": 70,
+          "effect": 14,
+          "cooldown_ms": 25000,
+          "duration_ms": 480000
+        }
+      ]
+    },
+    "pet_heal_capability": {
+      "skill": 6,
+      "level": 5,
+      "target": "own_active_pet",
+      "mp_cost": 70,
+      "max_distance": 8,
+      "cooldown_ms": 4000
+    },
+    "owner_cleanse_capability": null,
+    "owner_snatcher_capability": null,
+    "fireball_capability": null,
+    "monster_stun_capability": null,
+    "owner_weaken_capability": null,
+    "owner_bind_capability": null,
+    "area_stun_capability": null,
+    "area_heal_capability": null,
+    "area_damage_capability": null,
+    "storage_session": {
+      "session_id": null,
+      "generation": 0,
+      "npc_key": null,
+      "resource": null,
+      "state": null,
+      "pending": null,
+      "quote": null,
+      "uncertain": true,
+      "closed": true
+    },
+    "storage_capabilities": {
+      "84": {
+        "map": "057",
+        "open": true,
+        "gold": true,
+        "max_gold": 4200000000,
+        "pet_transfer": true,
+        "pet_ids": [
+          208,
+          278,
+          327,
+          341
+        ],
+        "item_ids": [
+          5904,
+          8115
+        ],
+        "stack_limits": {
+          "8115": 999
+        }
+      },
+      "89": {
+        "map": "111",
+        "open": true,
+        "gold": true,
+        "max_gold": 4200000000,
+        "pet_transfer": true,
+        "pet_ids": [
+          208,
+          278,
+          327,
+          341
+        ],
+        "item_ids": [
+          5904,
+          8115
+        ],
+        "stack_limits": {
+          "8115": 999
+        }
+      }
+    },
+    "storage_operation": null,
+    "storage_operations": [],
+    "storage_purchase_operation": null,
+    "storage_purchase_operations": [],
+    "storage_gold_operation": null,
+    "storage_gold_operations": [],
+    "storage_pet_operation": null,
+    "storage_pet_operations": [],
+    "equipment_capabilities": {
+      "items": {
+        "5910": {
+          "item": 5910,
+          "required_level": 5,
+          "allowed_slots": [
+            6
+          ],
+          "ordinary": true,
+          "can_equip_type": false
+        },
+        "6162": {
+          "item": 6162,
+          "required_level": 102,
+          "allowed_slots": [
+            6
+          ],
+          "ordinary": true,
+          "can_equip_type": false
+        },
+        "9004": {
+          "item": 9004,
+          "required_level": 140,
+          "allowed_slots": [
+            6
+          ],
+          "ordinary": true,
+          "can_equip_type": false
+        }
+      }
+    },
+    "equipment_operation": null,
+    "equipment_operations": [],
+    "skill_learning": {
+      "candidate": null,
+      "operation": null
+    },
+    "quest_action": {
+      "candidate": null,
+      "operation": null
+    },
+    "skill_allocation_capabilities": {
+      "skills": {
+        "1": {
+          "skill": 1,
+          "max_level": 7,
+          "thresholds": [
+            3,
+            8,
+            16,
+            24,
+            35,
+            46,
+            60
+          ]
+        },
+        "2": {
+          "skill": 2,
+          "max_level": 7,
+          "thresholds": [
+            3,
+            8,
+            16,
+            24,
+            35,
+            46,
+            60
+          ]
+        },
+        "3": {
+          "skill": 3,
+          "max_level": 5,
+          "thresholds": [
+            4,
+            10,
+            20,
+            32,
+            45
+          ]
+        },
+        "4": {
+          "skill": 4,
+          "max_level": 6,
+          "thresholds": [
+            30,
+            55,
+            75,
+            90,
+            100,
+            105
+          ]
+        },
+        "5": {
+          "skill": 5,
+          "max_level": 7,
+          "thresholds": [
+            3,
+            8,
+            16,
+            26,
+            39,
+            55,
+            75
+          ]
+        },
+        "6": {
+          "skill": 6,
+          "max_level": 5,
+          "thresholds": [
+            4,
+            13,
+            27,
+            46,
+            70
+          ]
+        },
+        "7": {
+          "skill": 7,
+          "max_level": 5,
+          "thresholds": [
+            5,
+            12,
+            22,
+            35,
+            50
+          ]
+        },
+        "8": {
+          "skill": 8,
+          "max_level": 5,
+          "thresholds": [
+            5,
+            13,
+            25,
+            42,
+            65
+          ]
+        },
+        "9": {
+          "skill": 9,
+          "max_level": 5,
+          "thresholds": [
+            5,
+            15,
+            25,
+            40,
+            55
+          ]
+        },
+        "10": {
+          "skill": 10,
+          "max_level": 5,
+          "thresholds": [
+            5,
+            15,
+            25,
+            40,
+            55
+          ]
+        },
+        "11": {
+          "skill": 11,
+          "max_level": 1,
+          "thresholds": [
+            20
+          ]
+        },
+        "12": {
+          "skill": 12,
+          "max_level": 2,
+          "thresholds": [
+            15,
+            45
+          ]
+        },
+        "13": {
+          "skill": 13,
+          "max_level": 2,
+          "thresholds": [
+            15,
+            45
+          ]
+        },
+        "14": {
+          "skill": 14,
+          "max_level": 7,
+          "thresholds": [
+            12,
+            14,
+            16,
+            18,
+            20,
+            22,
+            24
+          ]
+        },
+        "15": {
+          "skill": 15,
+          "max_level": 7,
+          "thresholds": [
+            12,
+            14,
+            16,
+            18,
+            20,
+            22,
+            24
+          ]
+        },
+        "16": {
+          "skill": 16,
+          "max_level": 7,
+          "thresholds": [
+            12,
+            14,
+            16,
+            18,
+            20,
+            22,
+            24
+          ]
+        },
+        "17": {
+          "skill": 17,
+          "max_level": 7,
+          "thresholds": [
+            12,
+            14,
+            16,
+            18,
+            20,
+            22,
+            24
+          ]
+        },
+        "18": {
+          "skill": 18,
+          "max_level": 7,
+          "thresholds": [
+            12,
+            14,
+            16,
+            18,
+            20,
+            22,
+            24
+          ]
+        },
+        "19": {
+          "skill": 19,
+          "max_level": 7,
+          "thresholds": [
+            12,
+            14,
+            16,
+            18,
+            20,
+            22,
+            24
+          ]
+        },
+        "20": {
+          "skill": 20,
+          "max_level": 7,
+          "thresholds": [
+            12,
+            14,
+            16,
+            18,
+            20,
+            22,
+            24
+          ]
+        },
+        "21": {
+          "skill": 21,
+          "max_level": 7,
+          "thresholds": [
+            12,
+            14,
+            16,
+            18,
+            20,
+            22,
+            24
+          ]
+        },
+        "22": {
+          "skill": 22,
+          "max_level": 1,
+          "thresholds": [
+            24
+          ]
+        },
+        "23": {
+          "skill": 23,
+          "max_level": 3,
+          "thresholds": [
+            20,
+            45,
+            75
+          ]
+        },
+        "24": {
+          "skill": 24,
+          "max_level": 3,
+          "thresholds": [
+            20,
+            45,
+            75
+          ]
+        },
+        "25": {
+          "skill": 25,
+          "max_level": 3,
+          "thresholds": [
+            18,
+            39,
+            63
+          ]
+        },
+        "26": {
+          "skill": 26,
+          "max_level": 2,
+          "thresholds": [
+            30,
+            65
+          ]
+        },
+        "27": {
+          "skill": 27,
+          "max_level": 3,
+          "thresholds": [
+            18,
+            39,
+            63
+          ]
+        },
+        "28": {
+          "skill": 28,
+          "max_level": 3,
+          "thresholds": [
+            18,
+            39,
+            63
+          ]
+        },
+        "29": {
+          "skill": 29,
+          "max_level": 2,
+          "thresholds": [
+            30,
+            65
+          ]
+        },
+        "30": {
+          "skill": 30,
+          "max_level": 1,
+          "thresholds": [
+            30
+          ]
+        },
+        "31": {
+          "skill": 31,
+          "max_level": 1,
+          "thresholds": [
+            30
+          ]
+        }
+      }
+    },
+    "skill_allocation_operation": null,
+    "skill_allocation_operations": [],
+    "growth_operation": null,
+    "growth_operations": [],
+    "shop_sale_session": {
+      "pending": null,
+      "offer": null,
+      "uncertain": true
+    },
+    "shop_sale_operation": null,
+    "shop_sale_operations": [],
+    "character_selection": null,
+    "creation_operation": null,
+    "creation_previous": null,
+    "creation_last_result": {
+      "active": true,
+      "epoch": 59,
+      "head": 8569,
+      "listed": true,
+      "name": "1707120702",
+      "phase": "completed",
+      "request_id": "8e0ff428-50be-494a-82b7-4afa105f0ae7",
+      "selection_id": 2,
+      "sent": true,
+      "slot": 2,
+      "status": "created_unverified",
+      "type": 0
+    },
+    "creation_unavailable": false,
+    "latest": [],
+    "bridge_ms": 2266729806.900583,
+    "map": null,
+    "delay_ms": 0,
+    "pending": null,
+    "metrics": [],
+    "last_event_id": 523,
+    "dropped_old_updates": 0,
+    "transition": null,
+    "transitions": [],
+    "dialog": null,
+    "npc_session": {
+      "dialog": null,
+      "pending": null,
+      "uncertain": false
+    },
+    "npc_capabilities": {
+      "256": {
+        "open": true,
+        "choices": [
+          3,
+          22,
+          23,
+          203
+        ]
+      },
+      "251": {
+        "open": true,
+        "choices": [
+          2,
+          33
+        ]
+      },
+      "210": {
+        "open": true,
+        "choices": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "267": {
+        "open": true,
+        "choices": [
+          53,
+          72,
+          73,
+          74,
+          82,
+          83,
+          84,
+          85,
+          88,
+          89,
+          121,
+          202
+        ]
+      },
+      "281": {
+        "open": true,
+        "choices": []
+      },
+      "295": {
+        "open": true,
+        "choices": []
+      },
+      "283": {
+        "open": true,
+        "choices": [
+          2
+        ]
+      },
+      "383": {
+        "open": true,
+        "choices": []
+      }
+    },
+    "shop_session": {
+      "catalog": null,
+      "pending": null,
+      "uncertain": true
+    },
+    "shop_capabilities": {
+      "90": {
+        "map": "057",
+        "name": "普通道具商人",
+        "open": true,
+        "purchase_profiles": {
+          "806": {
+            "profile_id": "ordinary-806-v1",
+            "item": 806,
+            "max_count": 1,
+            "generation": "ordinary-zero-v1"
+          },
+          "3704": {
+            "profile_id": "ordinary-3704-v1",
+            "item": 3704,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "3705": {
+            "profile_id": "ordinary-3705-v1",
+            "item": 3705,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8101": {
+            "profile_id": "ordinary-8101-v1",
+            "item": 8101,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8127": {
+            "profile_id": "ordinary-8127-v1",
+            "item": 8127,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8143": {
+            "profile_id": "ordinary-8143-v1",
+            "item": 8143,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8144": {
+            "profile_id": "ordinary-8144-v1",
+            "item": 8144,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8205": {
+            "profile_id": "ordinary-8205-v1",
+            "item": 8205,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8344": {
+            "profile_id": "ordinary-8344-v1",
+            "item": 8344,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8345": {
+            "profile_id": "ordinary-8345-v1",
+            "item": 8345,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "9391": {
+            "profile_id": "ordinary-9391-v1",
+            "item": 9391,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "201": {
+            "profile_id": "ordinary-201-v1",
+            "item": 201,
+            "max_count": 1,
+            "generation": "ordinary-zero-v1"
+          },
+          "875": {
+            "profile_id": "ordinary-875-v1",
+            "item": 875,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "311": {
+            "profile_id": "ordinary-311-v1",
+            "item": 311,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "319": {
+            "profile_id": "ordinary-319-v1",
+            "item": 319,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "164": {
+            "profile_id": "ordinary-164-v1",
+            "item": 164,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "165": {
+            "profile_id": "ordinary-165-v1",
+            "item": 165,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "166": {
+            "profile_id": "ordinary-166-v1",
+            "item": 166,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "167": {
+            "profile_id": "ordinary-167-v1",
+            "item": 167,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "168": {
+            "profile_id": "ordinary-168-v1",
+            "item": 168,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "169": {
+            "profile_id": "ordinary-169-v1",
+            "item": 169,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "186": {
+            "profile_id": "ordinary-186-v1",
+            "item": 186,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "187": {
+            "profile_id": "ordinary-187-v1",
+            "item": 187,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "299": {
+            "profile_id": "ordinary-299-v1",
+            "item": 299,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "301": {
+            "profile_id": "ordinary-301-v1",
+            "item": 301,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "302": {
+            "profile_id": "ordinary-302-v1",
+            "item": 302,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "303": {
+            "profile_id": "ordinary-303-v1",
+            "item": 303,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "304": {
+            "profile_id": "ordinary-304-v1",
+            "item": 304,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "305": {
+            "profile_id": "ordinary-305-v1",
+            "item": 305,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "306": {
+            "profile_id": "ordinary-306-v1",
+            "item": 306,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "307": {
+            "profile_id": "ordinary-307-v1",
+            "item": 307,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "308": {
+            "profile_id": "ordinary-308-v1",
+            "item": 308,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "1191": {
+            "profile_id": "ordinary-1191-v1",
+            "item": 1191,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "1192": {
+            "profile_id": "ordinary-1192-v1",
+            "item": 1192,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "1196": {
+            "profile_id": "ordinary-1196-v1",
+            "item": 1196,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4272": {
+            "profile_id": "ordinary-4272-v1",
+            "item": 4272,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4273": {
+            "profile_id": "ordinary-4273-v1",
+            "item": 4273,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4336": {
+            "profile_id": "ordinary-4336-v1",
+            "item": 4336,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4337": {
+            "profile_id": "ordinary-4337-v1",
+            "item": 4337,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4338": {
+            "profile_id": "ordinary-4338-v1",
+            "item": 4338,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4339": {
+            "profile_id": "ordinary-4339-v1",
+            "item": 4339,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4366": {
+            "profile_id": "ordinary-4366-v1",
+            "item": 4366,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4367": {
+            "profile_id": "ordinary-4367-v1",
+            "item": 4367,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4368": {
+            "profile_id": "ordinary-4368-v1",
+            "item": 4368,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4370": {
+            "profile_id": "ordinary-4370-v1",
+            "item": 4370,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4372": {
+            "profile_id": "ordinary-4372-v1",
+            "item": 4372,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4373": {
+            "profile_id": "ordinary-4373-v1",
+            "item": 4373,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4374": {
+            "profile_id": "ordinary-4374-v1",
+            "item": 4374,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4375": {
+            "profile_id": "ordinary-4375-v1",
+            "item": 4375,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4376": {
+            "profile_id": "ordinary-4376-v1",
+            "item": 4376,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4377": {
+            "profile_id": "ordinary-4377-v1",
+            "item": 4377,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4378": {
+            "profile_id": "ordinary-4378-v1",
+            "item": 4378,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4379": {
+            "profile_id": "ordinary-4379-v1",
+            "item": 4379,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4380": {
+            "profile_id": "ordinary-4380-v1",
+            "item": 4380,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4381": {
+            "profile_id": "ordinary-4381-v1",
+            "item": 4381,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "5900": {
+            "profile_id": "ordinary-5900-v1",
+            "item": 5900,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "5901": {
+            "profile_id": "ordinary-5901-v1",
+            "item": 5901,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "5902": {
+            "profile_id": "ordinary-5902-v1",
+            "item": 5902,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "5903": {
+            "profile_id": "ordinary-5903-v1",
+            "item": 5903,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8227": {
+            "profile_id": "ordinary-8227-v1",
+            "item": 8227,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8228": {
+            "profile_id": "ordinary-8228-v1",
+            "item": 8228,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8254": {
+            "profile_id": "ordinary-8254-v1",
+            "item": 8254,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8255": {
+            "profile_id": "ordinary-8255-v1",
+            "item": 8255,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8585": {
+            "profile_id": "ordinary-8585-v1",
+            "item": 8585,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8617": {
+            "profile_id": "ordinary-8617-v1",
+            "item": 8617,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8618": {
+            "profile_id": "ordinary-8618-v1",
+            "item": 8618,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8619": {
+            "profile_id": "ordinary-8619-v1",
+            "item": 8619,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8620": {
+            "profile_id": "ordinary-8620-v1",
+            "item": 8620,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8659": {
+            "profile_id": "ordinary-8659-v1",
+            "item": 8659,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8660": {
+            "profile_id": "ordinary-8660-v1",
+            "item": 8660,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8661": {
+            "profile_id": "ordinary-8661-v1",
+            "item": 8661,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          }
+        }
+      },
+      "66": {
+        "map": "111",
+        "name": "杂货商人",
+        "open": true,
+        "purchase_profiles": {
+          "806": {
+            "profile_id": "ordinary-806-v1",
+            "item": 806,
+            "max_count": 1,
+            "generation": "ordinary-zero-v1"
+          },
+          "3704": {
+            "profile_id": "ordinary-3704-v1",
+            "item": 3704,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "3705": {
+            "profile_id": "ordinary-3705-v1",
+            "item": 3705,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8101": {
+            "profile_id": "ordinary-8101-v1",
+            "item": 8101,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8127": {
+            "profile_id": "ordinary-8127-v1",
+            "item": 8127,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8143": {
+            "profile_id": "ordinary-8143-v1",
+            "item": 8143,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8144": {
+            "profile_id": "ordinary-8144-v1",
+            "item": 8144,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8205": {
+            "profile_id": "ordinary-8205-v1",
+            "item": 8205,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8344": {
+            "profile_id": "ordinary-8344-v1",
+            "item": 8344,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8345": {
+            "profile_id": "ordinary-8345-v1",
+            "item": 8345,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "9391": {
+            "profile_id": "ordinary-9391-v1",
+            "item": 9391,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "201": {
+            "profile_id": "ordinary-201-v1",
+            "item": 201,
+            "max_count": 1,
+            "generation": "ordinary-zero-v1"
+          },
+          "875": {
+            "profile_id": "ordinary-875-v1",
+            "item": 875,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "311": {
+            "profile_id": "ordinary-311-v1",
+            "item": 311,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "319": {
+            "profile_id": "ordinary-319-v1",
+            "item": 319,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "164": {
+            "profile_id": "ordinary-164-v1",
+            "item": 164,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "165": {
+            "profile_id": "ordinary-165-v1",
+            "item": 165,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "166": {
+            "profile_id": "ordinary-166-v1",
+            "item": 166,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "167": {
+            "profile_id": "ordinary-167-v1",
+            "item": 167,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "168": {
+            "profile_id": "ordinary-168-v1",
+            "item": 168,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "169": {
+            "profile_id": "ordinary-169-v1",
+            "item": 169,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "186": {
+            "profile_id": "ordinary-186-v1",
+            "item": 186,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "187": {
+            "profile_id": "ordinary-187-v1",
+            "item": 187,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "299": {
+            "profile_id": "ordinary-299-v1",
+            "item": 299,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "301": {
+            "profile_id": "ordinary-301-v1",
+            "item": 301,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "302": {
+            "profile_id": "ordinary-302-v1",
+            "item": 302,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "303": {
+            "profile_id": "ordinary-303-v1",
+            "item": 303,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "304": {
+            "profile_id": "ordinary-304-v1",
+            "item": 304,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "305": {
+            "profile_id": "ordinary-305-v1",
+            "item": 305,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "306": {
+            "profile_id": "ordinary-306-v1",
+            "item": 306,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "307": {
+            "profile_id": "ordinary-307-v1",
+            "item": 307,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "308": {
+            "profile_id": "ordinary-308-v1",
+            "item": 308,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "1191": {
+            "profile_id": "ordinary-1191-v1",
+            "item": 1191,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "1192": {
+            "profile_id": "ordinary-1192-v1",
+            "item": 1192,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "1196": {
+            "profile_id": "ordinary-1196-v1",
+            "item": 1196,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4272": {
+            "profile_id": "ordinary-4272-v1",
+            "item": 4272,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4273": {
+            "profile_id": "ordinary-4273-v1",
+            "item": 4273,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4336": {
+            "profile_id": "ordinary-4336-v1",
+            "item": 4336,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4337": {
+            "profile_id": "ordinary-4337-v1",
+            "item": 4337,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4338": {
+            "profile_id": "ordinary-4338-v1",
+            "item": 4338,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4339": {
+            "profile_id": "ordinary-4339-v1",
+            "item": 4339,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4366": {
+            "profile_id": "ordinary-4366-v1",
+            "item": 4366,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4367": {
+            "profile_id": "ordinary-4367-v1",
+            "item": 4367,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4368": {
+            "profile_id": "ordinary-4368-v1",
+            "item": 4368,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4370": {
+            "profile_id": "ordinary-4370-v1",
+            "item": 4370,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4372": {
+            "profile_id": "ordinary-4372-v1",
+            "item": 4372,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4373": {
+            "profile_id": "ordinary-4373-v1",
+            "item": 4373,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4374": {
+            "profile_id": "ordinary-4374-v1",
+            "item": 4374,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4375": {
+            "profile_id": "ordinary-4375-v1",
+            "item": 4375,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4376": {
+            "profile_id": "ordinary-4376-v1",
+            "item": 4376,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4377": {
+            "profile_id": "ordinary-4377-v1",
+            "item": 4377,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4378": {
+            "profile_id": "ordinary-4378-v1",
+            "item": 4378,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4379": {
+            "profile_id": "ordinary-4379-v1",
+            "item": 4379,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4380": {
+            "profile_id": "ordinary-4380-v1",
+            "item": 4380,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4381": {
+            "profile_id": "ordinary-4381-v1",
+            "item": 4381,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "5900": {
+            "profile_id": "ordinary-5900-v1",
+            "item": 5900,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "5901": {
+            "profile_id": "ordinary-5901-v1",
+            "item": 5901,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "5902": {
+            "profile_id": "ordinary-5902-v1",
+            "item": 5902,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "5903": {
+            "profile_id": "ordinary-5903-v1",
+            "item": 5903,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8227": {
+            "profile_id": "ordinary-8227-v1",
+            "item": 8227,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8228": {
+            "profile_id": "ordinary-8228-v1",
+            "item": 8228,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8254": {
+            "profile_id": "ordinary-8254-v1",
+            "item": 8254,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8255": {
+            "profile_id": "ordinary-8255-v1",
+            "item": 8255,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8585": {
+            "profile_id": "ordinary-8585-v1",
+            "item": 8585,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8617": {
+            "profile_id": "ordinary-8617-v1",
+            "item": 8617,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8618": {
+            "profile_id": "ordinary-8618-v1",
+            "item": 8618,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8619": {
+            "profile_id": "ordinary-8619-v1",
+            "item": 8619,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8620": {
+            "profile_id": "ordinary-8620-v1",
+            "item": 8620,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8659": {
+            "profile_id": "ordinary-8659-v1",
+            "item": 8659,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8660": {
+            "profile_id": "ordinary-8660-v1",
+            "item": 8660,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8661": {
+            "profile_id": "ordinary-8661-v1",
+            "item": 8661,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          }
+        }
+      },
+      "33": {
+        "map": "057",
+        "name": "武器装备商人",
+        "open": true,
+        "purchase_profiles": {
+          "806": {
+            "profile_id": "ordinary-806-v1",
+            "item": 806,
+            "max_count": 1,
+            "generation": "ordinary-zero-v1"
+          },
+          "3704": {
+            "profile_id": "ordinary-3704-v1",
+            "item": 3704,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "3705": {
+            "profile_id": "ordinary-3705-v1",
+            "item": 3705,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8101": {
+            "profile_id": "ordinary-8101-v1",
+            "item": 8101,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8127": {
+            "profile_id": "ordinary-8127-v1",
+            "item": 8127,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8143": {
+            "profile_id": "ordinary-8143-v1",
+            "item": 8143,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8144": {
+            "profile_id": "ordinary-8144-v1",
+            "item": 8144,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8205": {
+            "profile_id": "ordinary-8205-v1",
+            "item": 8205,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8344": {
+            "profile_id": "ordinary-8344-v1",
+            "item": 8344,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8345": {
+            "profile_id": "ordinary-8345-v1",
+            "item": 8345,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "9391": {
+            "profile_id": "ordinary-9391-v1",
+            "item": 9391,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "201": {
+            "profile_id": "ordinary-201-v1",
+            "item": 201,
+            "max_count": 1,
+            "generation": "ordinary-zero-v1"
+          },
+          "875": {
+            "profile_id": "ordinary-875-v1",
+            "item": 875,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "311": {
+            "profile_id": "ordinary-311-v1",
+            "item": 311,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "319": {
+            "profile_id": "ordinary-319-v1",
+            "item": 319,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "164": {
+            "profile_id": "ordinary-164-v1",
+            "item": 164,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "165": {
+            "profile_id": "ordinary-165-v1",
+            "item": 165,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "166": {
+            "profile_id": "ordinary-166-v1",
+            "item": 166,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "167": {
+            "profile_id": "ordinary-167-v1",
+            "item": 167,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "168": {
+            "profile_id": "ordinary-168-v1",
+            "item": 168,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "169": {
+            "profile_id": "ordinary-169-v1",
+            "item": 169,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "186": {
+            "profile_id": "ordinary-186-v1",
+            "item": 186,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "187": {
+            "profile_id": "ordinary-187-v1",
+            "item": 187,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "299": {
+            "profile_id": "ordinary-299-v1",
+            "item": 299,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "301": {
+            "profile_id": "ordinary-301-v1",
+            "item": 301,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "302": {
+            "profile_id": "ordinary-302-v1",
+            "item": 302,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "303": {
+            "profile_id": "ordinary-303-v1",
+            "item": 303,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "304": {
+            "profile_id": "ordinary-304-v1",
+            "item": 304,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "305": {
+            "profile_id": "ordinary-305-v1",
+            "item": 305,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "306": {
+            "profile_id": "ordinary-306-v1",
+            "item": 306,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "307": {
+            "profile_id": "ordinary-307-v1",
+            "item": 307,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "308": {
+            "profile_id": "ordinary-308-v1",
+            "item": 308,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "1191": {
+            "profile_id": "ordinary-1191-v1",
+            "item": 1191,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "1192": {
+            "profile_id": "ordinary-1192-v1",
+            "item": 1192,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "1196": {
+            "profile_id": "ordinary-1196-v1",
+            "item": 1196,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4272": {
+            "profile_id": "ordinary-4272-v1",
+            "item": 4272,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4273": {
+            "profile_id": "ordinary-4273-v1",
+            "item": 4273,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4336": {
+            "profile_id": "ordinary-4336-v1",
+            "item": 4336,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4337": {
+            "profile_id": "ordinary-4337-v1",
+            "item": 4337,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4338": {
+            "profile_id": "ordinary-4338-v1",
+            "item": 4338,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4339": {
+            "profile_id": "ordinary-4339-v1",
+            "item": 4339,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4366": {
+            "profile_id": "ordinary-4366-v1",
+            "item": 4366,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4367": {
+            "profile_id": "ordinary-4367-v1",
+            "item": 4367,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4368": {
+            "profile_id": "ordinary-4368-v1",
+            "item": 4368,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4370": {
+            "profile_id": "ordinary-4370-v1",
+            "item": 4370,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4372": {
+            "profile_id": "ordinary-4372-v1",
+            "item": 4372,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4373": {
+            "profile_id": "ordinary-4373-v1",
+            "item": 4373,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4374": {
+            "profile_id": "ordinary-4374-v1",
+            "item": 4374,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4375": {
+            "profile_id": "ordinary-4375-v1",
+            "item": 4375,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4376": {
+            "profile_id": "ordinary-4376-v1",
+            "item": 4376,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4377": {
+            "profile_id": "ordinary-4377-v1",
+            "item": 4377,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4378": {
+            "profile_id": "ordinary-4378-v1",
+            "item": 4378,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4379": {
+            "profile_id": "ordinary-4379-v1",
+            "item": 4379,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4380": {
+            "profile_id": "ordinary-4380-v1",
+            "item": 4380,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4381": {
+            "profile_id": "ordinary-4381-v1",
+            "item": 4381,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "5900": {
+            "profile_id": "ordinary-5900-v1",
+            "item": 5900,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "5901": {
+            "profile_id": "ordinary-5901-v1",
+            "item": 5901,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "5902": {
+            "profile_id": "ordinary-5902-v1",
+            "item": 5902,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "5903": {
+            "profile_id": "ordinary-5903-v1",
+            "item": 5903,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8227": {
+            "profile_id": "ordinary-8227-v1",
+            "item": 8227,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8228": {
+            "profile_id": "ordinary-8228-v1",
+            "item": 8228,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8254": {
+            "profile_id": "ordinary-8254-v1",
+            "item": 8254,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8255": {
+            "profile_id": "ordinary-8255-v1",
+            "item": 8255,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8585": {
+            "profile_id": "ordinary-8585-v1",
+            "item": 8585,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8617": {
+            "profile_id": "ordinary-8617-v1",
+            "item": 8617,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8618": {
+            "profile_id": "ordinary-8618-v1",
+            "item": 8618,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8619": {
+            "profile_id": "ordinary-8619-v1",
+            "item": 8619,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8620": {
+            "profile_id": "ordinary-8620-v1",
+            "item": 8620,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8659": {
+            "profile_id": "ordinary-8659-v1",
+            "item": 8659,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8660": {
+            "profile_id": "ordinary-8660-v1",
+            "item": 8660,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8661": {
+            "profile_id": "ordinary-8661-v1",
+            "item": 8661,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          }
+        }
+      },
+      "57": {
+        "map": "057",
+        "name": "特殊道具商人",
+        "open": true,
+        "purchase_profiles": {
+          "806": {
+            "profile_id": "ordinary-806-v1",
+            "item": 806,
+            "max_count": 1,
+            "generation": "ordinary-zero-v1"
+          },
+          "3704": {
+            "profile_id": "ordinary-3704-v1",
+            "item": 3704,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "3705": {
+            "profile_id": "ordinary-3705-v1",
+            "item": 3705,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8101": {
+            "profile_id": "ordinary-8101-v1",
+            "item": 8101,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8127": {
+            "profile_id": "ordinary-8127-v1",
+            "item": 8127,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8143": {
+            "profile_id": "ordinary-8143-v1",
+            "item": 8143,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8144": {
+            "profile_id": "ordinary-8144-v1",
+            "item": 8144,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8205": {
+            "profile_id": "ordinary-8205-v1",
+            "item": 8205,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8344": {
+            "profile_id": "ordinary-8344-v1",
+            "item": 8344,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8345": {
+            "profile_id": "ordinary-8345-v1",
+            "item": 8345,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "9391": {
+            "profile_id": "ordinary-9391-v1",
+            "item": 9391,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "201": {
+            "profile_id": "ordinary-201-v1",
+            "item": 201,
+            "max_count": 1,
+            "generation": "ordinary-zero-v1"
+          },
+          "875": {
+            "profile_id": "ordinary-875-v1",
+            "item": 875,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "311": {
+            "profile_id": "ordinary-311-v1",
+            "item": 311,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "319": {
+            "profile_id": "ordinary-319-v1",
+            "item": 319,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "164": {
+            "profile_id": "ordinary-164-v1",
+            "item": 164,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "165": {
+            "profile_id": "ordinary-165-v1",
+            "item": 165,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "166": {
+            "profile_id": "ordinary-166-v1",
+            "item": 166,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "167": {
+            "profile_id": "ordinary-167-v1",
+            "item": 167,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "168": {
+            "profile_id": "ordinary-168-v1",
+            "item": 168,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "169": {
+            "profile_id": "ordinary-169-v1",
+            "item": 169,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "186": {
+            "profile_id": "ordinary-186-v1",
+            "item": 186,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "187": {
+            "profile_id": "ordinary-187-v1",
+            "item": 187,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "299": {
+            "profile_id": "ordinary-299-v1",
+            "item": 299,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "301": {
+            "profile_id": "ordinary-301-v1",
+            "item": 301,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "302": {
+            "profile_id": "ordinary-302-v1",
+            "item": 302,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "303": {
+            "profile_id": "ordinary-303-v1",
+            "item": 303,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "304": {
+            "profile_id": "ordinary-304-v1",
+            "item": 304,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "305": {
+            "profile_id": "ordinary-305-v1",
+            "item": 305,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "306": {
+            "profile_id": "ordinary-306-v1",
+            "item": 306,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "307": {
+            "profile_id": "ordinary-307-v1",
+            "item": 307,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "308": {
+            "profile_id": "ordinary-308-v1",
+            "item": 308,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "1191": {
+            "profile_id": "ordinary-1191-v1",
+            "item": 1191,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "1192": {
+            "profile_id": "ordinary-1192-v1",
+            "item": 1192,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "1196": {
+            "profile_id": "ordinary-1196-v1",
+            "item": 1196,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4272": {
+            "profile_id": "ordinary-4272-v1",
+            "item": 4272,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4273": {
+            "profile_id": "ordinary-4273-v1",
+            "item": 4273,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4336": {
+            "profile_id": "ordinary-4336-v1",
+            "item": 4336,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4337": {
+            "profile_id": "ordinary-4337-v1",
+            "item": 4337,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4338": {
+            "profile_id": "ordinary-4338-v1",
+            "item": 4338,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4339": {
+            "profile_id": "ordinary-4339-v1",
+            "item": 4339,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4366": {
+            "profile_id": "ordinary-4366-v1",
+            "item": 4366,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4367": {
+            "profile_id": "ordinary-4367-v1",
+            "item": 4367,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4368": {
+            "profile_id": "ordinary-4368-v1",
+            "item": 4368,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4370": {
+            "profile_id": "ordinary-4370-v1",
+            "item": 4370,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4372": {
+            "profile_id": "ordinary-4372-v1",
+            "item": 4372,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4373": {
+            "profile_id": "ordinary-4373-v1",
+            "item": 4373,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4374": {
+            "profile_id": "ordinary-4374-v1",
+            "item": 4374,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4375": {
+            "profile_id": "ordinary-4375-v1",
+            "item": 4375,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4376": {
+            "profile_id": "ordinary-4376-v1",
+            "item": 4376,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4377": {
+            "profile_id": "ordinary-4377-v1",
+            "item": 4377,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4378": {
+            "profile_id": "ordinary-4378-v1",
+            "item": 4378,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4379": {
+            "profile_id": "ordinary-4379-v1",
+            "item": 4379,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4380": {
+            "profile_id": "ordinary-4380-v1",
+            "item": 4380,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4381": {
+            "profile_id": "ordinary-4381-v1",
+            "item": 4381,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "5900": {
+            "profile_id": "ordinary-5900-v1",
+            "item": 5900,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "5901": {
+            "profile_id": "ordinary-5901-v1",
+            "item": 5901,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "5902": {
+            "profile_id": "ordinary-5902-v1",
+            "item": 5902,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "5903": {
+            "profile_id": "ordinary-5903-v1",
+            "item": 5903,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8227": {
+            "profile_id": "ordinary-8227-v1",
+            "item": 8227,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8228": {
+            "profile_id": "ordinary-8228-v1",
+            "item": 8228,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8254": {
+            "profile_id": "ordinary-8254-v1",
+            "item": 8254,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8255": {
+            "profile_id": "ordinary-8255-v1",
+            "item": 8255,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8585": {
+            "profile_id": "ordinary-8585-v1",
+            "item": 8585,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8617": {
+            "profile_id": "ordinary-8617-v1",
+            "item": 8617,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8618": {
+            "profile_id": "ordinary-8618-v1",
+            "item": 8618,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8619": {
+            "profile_id": "ordinary-8619-v1",
+            "item": 8619,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8620": {
+            "profile_id": "ordinary-8620-v1",
+            "item": 8620,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8659": {
+            "profile_id": "ordinary-8659-v1",
+            "item": 8659,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8660": {
+            "profile_id": "ordinary-8660-v1",
+            "item": 8660,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8661": {
+            "profile_id": "ordinary-8661-v1",
+            "item": 8661,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          }
+        }
+      },
+      "77": {
+        "map": "057",
+        "name": "预备商人",
+        "open": true,
+        "purchase_profiles": {
+          "806": {
+            "profile_id": "ordinary-806-v1",
+            "item": 806,
+            "max_count": 1,
+            "generation": "ordinary-zero-v1"
+          },
+          "3704": {
+            "profile_id": "ordinary-3704-v1",
+            "item": 3704,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "3705": {
+            "profile_id": "ordinary-3705-v1",
+            "item": 3705,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8101": {
+            "profile_id": "ordinary-8101-v1",
+            "item": 8101,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8127": {
+            "profile_id": "ordinary-8127-v1",
+            "item": 8127,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8143": {
+            "profile_id": "ordinary-8143-v1",
+            "item": 8143,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8144": {
+            "profile_id": "ordinary-8144-v1",
+            "item": 8144,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8205": {
+            "profile_id": "ordinary-8205-v1",
+            "item": 8205,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8344": {
+            "profile_id": "ordinary-8344-v1",
+            "item": 8344,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8345": {
+            "profile_id": "ordinary-8345-v1",
+            "item": 8345,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "9391": {
+            "profile_id": "ordinary-9391-v1",
+            "item": 9391,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "201": {
+            "profile_id": "ordinary-201-v1",
+            "item": 201,
+            "max_count": 1,
+            "generation": "ordinary-zero-v1"
+          },
+          "875": {
+            "profile_id": "ordinary-875-v1",
+            "item": 875,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "311": {
+            "profile_id": "ordinary-311-v1",
+            "item": 311,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "319": {
+            "profile_id": "ordinary-319-v1",
+            "item": 319,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "164": {
+            "profile_id": "ordinary-164-v1",
+            "item": 164,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "165": {
+            "profile_id": "ordinary-165-v1",
+            "item": 165,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "166": {
+            "profile_id": "ordinary-166-v1",
+            "item": 166,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "167": {
+            "profile_id": "ordinary-167-v1",
+            "item": 167,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "168": {
+            "profile_id": "ordinary-168-v1",
+            "item": 168,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "169": {
+            "profile_id": "ordinary-169-v1",
+            "item": 169,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "186": {
+            "profile_id": "ordinary-186-v1",
+            "item": 186,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "187": {
+            "profile_id": "ordinary-187-v1",
+            "item": 187,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "299": {
+            "profile_id": "ordinary-299-v1",
+            "item": 299,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "301": {
+            "profile_id": "ordinary-301-v1",
+            "item": 301,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "302": {
+            "profile_id": "ordinary-302-v1",
+            "item": 302,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "303": {
+            "profile_id": "ordinary-303-v1",
+            "item": 303,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "304": {
+            "profile_id": "ordinary-304-v1",
+            "item": 304,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "305": {
+            "profile_id": "ordinary-305-v1",
+            "item": 305,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "306": {
+            "profile_id": "ordinary-306-v1",
+            "item": 306,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "307": {
+            "profile_id": "ordinary-307-v1",
+            "item": 307,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "308": {
+            "profile_id": "ordinary-308-v1",
+            "item": 308,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "1191": {
+            "profile_id": "ordinary-1191-v1",
+            "item": 1191,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "1192": {
+            "profile_id": "ordinary-1192-v1",
+            "item": 1192,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "1196": {
+            "profile_id": "ordinary-1196-v1",
+            "item": 1196,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4272": {
+            "profile_id": "ordinary-4272-v1",
+            "item": 4272,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4273": {
+            "profile_id": "ordinary-4273-v1",
+            "item": 4273,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4336": {
+            "profile_id": "ordinary-4336-v1",
+            "item": 4336,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4337": {
+            "profile_id": "ordinary-4337-v1",
+            "item": 4337,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4338": {
+            "profile_id": "ordinary-4338-v1",
+            "item": 4338,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4339": {
+            "profile_id": "ordinary-4339-v1",
+            "item": 4339,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4366": {
+            "profile_id": "ordinary-4366-v1",
+            "item": 4366,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4367": {
+            "profile_id": "ordinary-4367-v1",
+            "item": 4367,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4368": {
+            "profile_id": "ordinary-4368-v1",
+            "item": 4368,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4370": {
+            "profile_id": "ordinary-4370-v1",
+            "item": 4370,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4372": {
+            "profile_id": "ordinary-4372-v1",
+            "item": 4372,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4373": {
+            "profile_id": "ordinary-4373-v1",
+            "item": 4373,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4374": {
+            "profile_id": "ordinary-4374-v1",
+            "item": 4374,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4375": {
+            "profile_id": "ordinary-4375-v1",
+            "item": 4375,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4376": {
+            "profile_id": "ordinary-4376-v1",
+            "item": 4376,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4377": {
+            "profile_id": "ordinary-4377-v1",
+            "item": 4377,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4378": {
+            "profile_id": "ordinary-4378-v1",
+            "item": 4378,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4379": {
+            "profile_id": "ordinary-4379-v1",
+            "item": 4379,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4380": {
+            "profile_id": "ordinary-4380-v1",
+            "item": 4380,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "4381": {
+            "profile_id": "ordinary-4381-v1",
+            "item": 4381,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "5900": {
+            "profile_id": "ordinary-5900-v1",
+            "item": 5900,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "5901": {
+            "profile_id": "ordinary-5901-v1",
+            "item": 5901,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "5902": {
+            "profile_id": "ordinary-5902-v1",
+            "item": 5902,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "5903": {
+            "profile_id": "ordinary-5903-v1",
+            "item": 5903,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8227": {
+            "profile_id": "ordinary-8227-v1",
+            "item": 8227,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8228": {
+            "profile_id": "ordinary-8228-v1",
+            "item": 8228,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8254": {
+            "profile_id": "ordinary-8254-v1",
+            "item": 8254,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8255": {
+            "profile_id": "ordinary-8255-v1",
+            "item": 8255,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8585": {
+            "profile_id": "ordinary-8585-v1",
+            "item": 8585,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8617": {
+            "profile_id": "ordinary-8617-v1",
+            "item": 8617,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8618": {
+            "profile_id": "ordinary-8618-v1",
+            "item": 8618,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8619": {
+            "profile_id": "ordinary-8619-v1",
+            "item": 8619,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8620": {
+            "profile_id": "ordinary-8620-v1",
+            "item": 8620,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8659": {
+            "profile_id": "ordinary-8659-v1",
+            "item": 8659,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8660": {
+            "profile_id": "ordinary-8660-v1",
+            "item": 8660,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          },
+          "8661": {
+            "profile_id": "ordinary-8661-v1",
+            "item": 8661,
+            "max_count": 999,
+            "generation": "ordinary-zero-v1"
+          }
+        }
+      }
+    },
+    "pet_synthesis_service": {
+      "service": null,
+      "pending": null,
+      "result": null,
+      "uncertain": true,
+      "revision": 1,
+      "candidate": null
+    },
+    "pet_synthesis_operation": null,
+    "pet_synthesis_operations": [],
+    "pet_synthesis_capabilities": {
+      "16": {
+        "map": "057",
+        "name": "合成助手",
+        "open": true,
+        "query": true,
+        "read_only": false,
+        "execute": true
+      },
+      "17": {
+        "map": "057",
+        "name": "合成助手",
+        "open": true,
+        "query": true,
+        "read_only": false,
+        "execute": true
+      },
+      "28": {
+        "map": "057",
+        "name": "恢复宠物",
+        "open": true,
+        "query": true,
+        "read_only": false,
+        "execute": true
+      }
+    },
+    "pet_revive_service": {
+      "service": null,
+      "pending": null,
+      "uncertain": true,
+      "quotes": []
+    },
+    "pet_revive_operation": null,
+    "pet_revive_operations": [],
+    "pet_revive_scroll_operation": null,
+    "pet_revive_scroll_operations": [],
+    "pet_revive_capabilities": {
+      "16": {
+        "map": "057",
+        "name": "合成助手",
+        "open": true,
+        "read_only": false,
+        "single_revive": true
+      },
+      "17": {
+        "map": "057",
+        "name": "合成助手",
+        "open": true,
+        "read_only": false,
+        "single_revive": true
+      },
+      "28": {
+        "map": "057",
+        "name": "恢复宠物",
+        "open": true,
+        "read_only": false,
+        "single_revive": true
+      }
+    },
+    "packet_counts": {
+      "login:send:10": 1,
+      "login:receive:11": 1,
+      "login:send:21": 1,
+      "login:receive:22": 1,
+      "login:send:27": 1,
+      "login:receive:28": 1,
+      "manager:send:0": 1,
+      "manager:receive:7": 1,
+      "manager:receive:0": 1,
+      "manager:send:2": 1,
+      "manager:receive:2": 1,
+      "manager:receive:9": 1,
+      "manager:send:6": 1,
+      "manager:receive:6": 1,
+      "zone:receive:101": 1,
+      "zone:send:100": 1,
+      "zone:receive:188": 36,
+      "zone:receive:102": 1,
+      "zone:receive:67": 1,
+      "zone:receive:103": 8,
+      "zone:receive:104": 1,
+      "zone:receive:74": 1,
+      "zone:receive:70": 1,
+      "zone:receive:68": 1,
+      "zone:receive:206": 1,
+      "zone:send:105": 1,
+      "zone:receive:106": 11,
+      "zone:receive:108": 5,
+      "zone:receive:189": 3,
+      "zone:receive:109": 2,
+      "zone:receive:120": 6
+    },
+    "transport": {
+      "last_close": {
+        "epoch": 724,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      },
+      "manager_login_result": null,
+      "zone_port": null,
+      "zone_connections": 0,
+      "handoffs": []
+    }
+  }
+}

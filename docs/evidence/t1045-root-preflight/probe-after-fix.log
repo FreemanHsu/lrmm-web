@@ -1,0 +1,97 @@
+[
+  {
+    "name": "precheck_is_inert",
+    "recovery": null,
+    "last_move": null
+  },
+  {
+    "name": "inherited_guard_rejects_resync",
+    "aborted": true,
+    "continued": false,
+    "recorded_requests": 0,
+    "recovery_installed": false,
+    "next_state_error": null
+  },
+  {
+    "name": "multi_zone_attempt_close_and_recovery",
+    "accepted": true,
+    "origin_close": {
+      "epoch": 100,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone",
+        "zone",
+        "zone",
+        "zone",
+        "zone"
+      ]
+    },
+    "new_attempt": 105,
+    "new_public": 105
+  },
+  {
+    "name": "recovery_proof_drift",
+    "accepted": false,
+    "error": "Recovery lacks independently observed auth/close proof",
+    "adopted_context": {
+      "epoch": 104,
+      "attempt": 100,
+      "retry": 0,
+      "map": "017",
+      "transport": {
+        "last_close": {
+          "epoch": 99,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "manager_login_result": 1,
+        "zone_port": 20167,
+        "zone_connections": 5,
+        "handoffs": [
+          {
+            "from_port": 20167,
+            "to_port": 20168,
+            "received_ms": 100,
+            "authenticated_ms": 101
+          },
+          {
+            "from_port": 20168,
+            "to_port": 20167,
+            "received_ms": 110,
+            "authenticated_ms": 111
+          },
+          {
+            "from_port": 20167,
+            "to_port": 20168,
+            "received_ms": 120,
+            "authenticated_ms": 121
+          },
+          {
+            "from_port": 20168,
+            "to_port": 20167,
+            "received_ms": 130,
+            "authenticated_ms": 131
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "fresh_six_field_uuid",
+    "continued": true,
+    "aborted": false,
+    "requests": 1
+  },
+  {
+    "name": "fresh_six_field_bad_uuid",
+    "continued": false,
+    "aborted": true,
+    "requests": 0
+  }
+]

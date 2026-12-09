@@ -1,0 +1,76 @@
+[
+  {
+    "name": "precheck_is_inert",
+    "recovery": null,
+    "last_move": null
+  },
+  {
+    "name": "inherited_guard_rejects_resync",
+    "aborted": true,
+    "continued": false,
+    "recorded_requests": 0,
+    "recovery_installed": true,
+    "next_state_error": "Only requested old connection teardown allowed"
+  },
+  {
+    "name": "multi_zone_attempt_close_and_recovery",
+    "accepted": true,
+    "origin_close": {
+      "epoch": 100,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone",
+        "zone",
+        "zone",
+        "zone",
+        "zone"
+      ]
+    },
+    "new_attempt": 105,
+    "new_public": 105
+  },
+  {
+    "name": "recovery_proof_drift",
+    "accepted": true,
+    "error": null,
+    "adopted_context": {
+      "epoch": 105,
+      "attempt": 105,
+      "retry": 2,
+      "map": "099",
+      "transport": {
+        "last_close": {
+          "epoch": 100,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone",
+            "zone",
+            "zone",
+            "zone",
+            "zone"
+          ]
+        },
+        "manager_login_result": 1,
+        "zone_port": 20168,
+        "zone_connections": 1,
+        "handoffs": []
+      }
+    }
+  },
+  {
+    "name": "fresh_six_field_uuid",
+    "continued": true,
+    "aborted": false,
+    "requests": 1
+  },
+  {
+    "name": "fresh_six_field_bad_uuid",
+    "continued": false,
+    "aborted": true,
+    "requests": 0
+  }
+]

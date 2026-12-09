@@ -1,0 +1,29 @@
+{
+  "owner": "root",
+  "status": "released",
+  "character": "1707120702",
+  "slot": 2,
+  "purpose": "T1046 before fixed SELECT; stop own idle gateway then read once",
+  "gateway_pid": 94250,
+  "ssh_pid": 94249,
+  "offline_epoch": 725,
+  "before": {
+    "last_close": {
+      "epoch": 724,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    },
+    "manager_login_result": null,
+    "zone_port": null,
+    "zone_connections": 0,
+    "handoffs": []
+  },
+  "checked_utc": "2026-12-09T18:30:35.487611+00:00",
+  "expected_end": "Own idle process exits, five ports free; five SELECT console normal exit; lease release",
+  "ended_utc": "2026-12-09T18:31:47.364523+00:00",
+  "result": "Gateway and tunnel exited normally, ports free, before observation complete"
+}

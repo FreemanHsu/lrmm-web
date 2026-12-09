@@ -1,0 +1,5 @@
+{
+  "exit_code": 0,
+  "stdout": "{\"status\": \"selected_fields_observed\", \"queries_dispatched\": 5, \"console_logged_out\": true, \"root_action_required\": false}\n",
+  "stderr": ""
+}

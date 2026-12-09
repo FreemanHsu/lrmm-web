@@ -1,0 +1,13 @@
+{
+  "report_sha256": "bb35941a1bcd57239c3e9a3e93b80dfbb14e365451393e3805f98257f02c389e",
+  "terminal_sha256": "149870ac0f2f85a82b90b39e30f9a5e7973b55e13d00fab583ea5e82c7029885",
+  "source_commit": "4641abeae58a9012374800e1ded5434a97ea1355",
+  "mode": "before",
+  "offline_checked_utc": "2026-12-09T18:30:35.487611+00:00",
+  "save_inspection_authorized": true,
+  "fresh_offline_verified": true,
+  "exclusive_owner_verified": true,
+  "gateway_stopped_verified": true,
+  "actual_inputs_verified": true,
+  "handoff_not_yet_attempted": true
+}

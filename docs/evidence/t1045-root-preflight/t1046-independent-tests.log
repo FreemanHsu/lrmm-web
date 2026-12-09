@@ -1,0 +1,16 @@
+test_before_report_must_match_frames_and_complete_console (test_tree_handoff_save.Tests.test_before_report_must_match_frames_and_complete_console) ... ok
+test_counts_absence_zero_repeat_wrap_and_null (test_tree_handoff_save.Tests.test_counts_absence_zero_repeat_wrap_and_null) ... ok
+test_each_failure_stops_next_query (test_tree_handoff_save.Tests.test_each_failure_stops_next_query) ... ok
+test_five_once_checkpoint_before_dispatch (test_tree_handoff_save.Tests.test_five_once_checkpoint_before_dispatch) ... ok
+test_import_source_inventory (test_tree_handoff_save.Tests.test_import_source_inventory) ... ok
+test_namespace_fixed_plan_and_strict_null_parser (test_tree_handoff_save.Tests.test_namespace_fixed_plan_and_strict_null_parser) ... ok
+test_offline_modes_no_credential_registry_network_or_output (test_tree_handoff_save.Tests.test_offline_modes_no_credential_registry_network_or_output) ... ok
+test_root_bindings_and_fresh_lease (test_tree_handoff_save.Tests.test_root_bindings_and_fresh_lease) ... ok
+test_strict_identity_duplicates_rows_and_schema (test_tree_handoff_save.Tests.test_strict_identity_duplicates_rows_and_schema) ... ok
+test_unique_original_a7_receipt_and_time_order (test_tree_handoff_save.Tests.test_unique_original_a7_receipt_and_time_order) ... ok
+test_unknown_exit_and_final_drift_no_retry (test_tree_handoff_save.Tests.test_unknown_exit_and_final_drift_no_retry) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.179s
+
+OK
