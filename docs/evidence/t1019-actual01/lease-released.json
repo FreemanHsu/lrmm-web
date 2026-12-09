@@ -1,0 +1,34 @@
+{
+  "owner": "root",
+  "status": "released",
+  "character": "1707120702",
+  "slot": 2,
+  "purpose": "T1019 first one-kill ordinary208 growth batch; root exclusive slot2 summon/bounded197 battle/recall/recovery/logout",
+  "source_commit": "685951c73bf6ca914c5e9d1c9c5798611de7d23d",
+  "loaded_gateway_commit": "685951c73bf6ca914c5e9d1c9c5798611de7d23d",
+  "gateway_pid": 70750,
+  "ssh_pid": 70749,
+  "session": 61457,
+  "before_offline_epoch": 666,
+  "offline_state_sha256": "04d7df36c046baa06537a667c9a56cf9a5ebc6218dac8dcdd26da556311e1170",
+  "account_ref": "configured test account (not emitted)",
+  "expected_end": "At most one208 summon/one current197 ordinary attack/24 navigation segments/600 seconds, normal recall+owned recovery+offline; unknown never retry",
+  "started_at_utc": "2026-12-09T14:16:14.404038+00:00",
+  "before": {
+    "level": 15,
+    "experience": "23100",
+    "map": "023",
+    "cell": [
+      166,
+      39
+    ],
+    "gold": 771112,
+    "pockets": 6,
+    "active": 0,
+    "revival_scroll_8115": 8
+  },
+  "ended_offline_epoch": 668,
+  "released_at_utc": "2026-12-09T14:19:15.957513+00:00",
+  "root_review": "var/t1019-actual01/root-review.json",
+  "outcome": "One208 summon and recall verified; no197/noattack/XP; driver extraBC recall assertion preserved; no asset change"
+}

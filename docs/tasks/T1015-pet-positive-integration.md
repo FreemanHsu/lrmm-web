@@ -23,3 +23,5 @@ Root已接固定sender e3369bc7、T1018 40181447→38bd812d、T1020 5c82da0d→4
 root定向：24纯、19session、4sender、22guardedtransport、4旧cleanse sender、5公共integration、7旧pet integration、333相关pet session、101cleanse、5standalone通过；部分集合重复导入，不报唯一合计。23 UI组及旧connection/pet-target/quickbar/play-shell通过。normal Chrome var/t1015-positive-browser-01通过13检查、4.461秒、零errors/API，桌面/430宽目视；合成278/结果明确标离线，不替代实服。最初公共接线脚本仅因预期clear出现一次但实际两处断言停止，未写文件；确认pagehide与phase两处后重跑，无产品失败。
 
 集成67b58db3完整默认检查7594项含3skip、唯一旧NPC38限定断言失败；该历史断言漏更新，T1014原源/实际38已有独立证据。修正仅测试，4相关layout与精确后续默认全部JS/地图/cachecanvas通过，原exit1/305.833秒及修正边界分别保留evidence/t1015-root/default-regression。T1019 a83e0b5e→769955ac主审及18专项过；下一步只重载已核offline665的自有网关，再执行首批一次208普通197战斗，不重做未改变配置/资源或旧技能。
+
+已在offline665/零连接下正常关闭自有4338并加载685951c7为70750/SSH70749/session61457，199后端文件（含cipherJSON）/267cache/8HTTP pin通过，runtimelease released。T1019actual01/667一次正常208召唤及召回，全部功能资产原包重放相同，正常offline668；未见197/旧metadata4提示为空，无移动攻击XP。召回前合法BC使严格三包脚本失败，原失败保留evidence/t1019-actual01；root接受召唤召回事实、不接受成长或独立保存。T1019在原树有限修两处并支持已完成owned close的新批；T1021离线交付待审。
