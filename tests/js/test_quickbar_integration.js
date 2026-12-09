@@ -66,7 +66,7 @@ function fixture(){
 }
 console.log('Quickbar integration: guarded zero-POST skill/item selection, first same-ID stack, context change and bounded skill clearing passed');
 
-for(const [skill,max,name] of [[8,5,'fireballUI'],[4,6,'monsterStunUI']]){
+for(const [skill,max,name] of [[8,5,'fireballUI'],[4,6,'monsterStunUI'],[9,5,'ownerWeakenUI'],[10,5,'ownerBindUI']]){
  for(let level=1;level<=max;level++){
   const f=fixture();f.w.skills=[{skill,level}];let chosen=0;
   const ui={busy:false,getProfile:()=>({skill,level}),gate:()=>'',select(){chosen++;return true}};f.window[name]=ui;
@@ -75,4 +75,4 @@ for(const [skill,max,name] of [[8,5,'fireballUI'],[4,6,'monsterStunUI']]){
   ui.getProfile=()=>({skill,level:level===max?1:level+1});assert.equal(f.adapter.sources().some(x=>x.id===skill),false);
  }
 }
-console.log('Target skill family quickbar: all11 current-level entries, stale/mismatched configuration and zero-transport selection passed');
+console.log('Target skill family quickbar: all21 current-level entries, stale/mismatched configuration and zero-transport selection passed');

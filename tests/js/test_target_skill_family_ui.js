@@ -12,6 +12,11 @@ const weakenEvidence=require('../fixtures/owner_weaken_contract.json');
 assert.equal(weakenEvidence.offline_only,true);assert.equal(weakenEvidence.rows.length,5);
 families.push({skill:9,name:'虚弱术',kind:'owner_weaken',prefix:'owner-weaken',ctor:'OwnerWeakenUI',gate:'ownerWeakenGate',file:'monster-stun',
  profiles:weakenEvidence.rows.map(({data:r})=>({skill:r.skill_index,level:r.level,target:'monster',mp_cost:r.consumedMp,max_distance:r.maxTargetDistance,cooldown_ms:r.coolTime,duration_ms:r.continuityTime}))});
+// T949 independent skill10 source, never derive expectations from skill9.
+const bindEvidence=require('../../docs/evidence/t949-owner-bind/source.json');
+assert.equal(bindEvidence.offline_only,true);assert.equal(bindEvidence.rows.length,5);
+families.push({skill:10,name:'束缚术',kind:'owner_bind',prefix:'owner-bind',ctor:'OwnerBindUI',gate:'ownerBindGate',file:'monster-stun',
+ profiles:bindEvidence.rows.map(({data:r})=>({skill:r.skill_index,level:r.level,target:'monster',mp_cost:r.consumedMp,max_distance:r.maxTargetDistance,cooldown_ms:r.coolTime,duration_ms:r.continuityTime}))});
 const identity={key:'4:17',resource:208,entry_generation:7};
 function state(f,p=f.profiles[0]){return {epoch:3,last_event_id:5,[f.kind+'_capability']:copy(p),world:{map:'057',
  player:{entity_id:22,hp:50,max_hp:60,status:0,stats:[1,2,3,4,5,6,7,8,9,10,50,140,60,200]},

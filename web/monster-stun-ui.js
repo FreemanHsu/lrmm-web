@@ -1,6 +1,6 @@
-/* Fixed learned owner skills 4/lv1..6 and 9/lv1..5 -> the current monster.
+/* Fixed learned owner skills 4/lv1..6, 9/lv1..5 and 10/lv1..5 -> the current monster.
  * One implementation, separate instance state; host owns shared locks/CD.
- * Receipts never mutate HP/MP, attack strength or effect duration. */
+ * Receipts never mutate HP/MP, attack strength/speed or effect duration. */
 (function(root){
 'use strict';
 const copy=x=>JSON.parse(JSON.stringify(x)),object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
@@ -8,13 +8,16 @@ const int=(x,max=65535)=>Number.isSafeInteger(x)&&x>=0&&x<=max;
 const exact=(x,keys)=>object(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 // Private factory: callers cannot supply a skill/profile through the public constructor.
 function createUI(skill){
- const weaken=skill===9,name=weaken?'虚弱术':'昏迷术',effect=weaken?'虚弱':'昏迷';
- const kind=weaken?'owner_weaken':'monster_stun',prefix=weaken?'owner-weaken':'monster-stun';
- const capabilityKey=kind+'_capability',gateName=weaken?'ownerWeakenGate':'monsterStunGate';
- // T749/T752 fixed 4 rows; T936 fixed 9 rows, deployment qualification belongs to host.
- const profiles=Object.freeze((weaken?
-  [[40,6000,5500],[50,6500,6000],[60,7000,6500],[70,7500,7000],[80,8000,7500]]:
-  [[40,6000,4000],[50,6000,4500],[60,5500,4500],[70,6500,5000],[80,6000,5000],[90,6500,5500]]).map(Object.freeze));
+ const family={
+  4:{name:'昏迷术',effect:'昏迷',kind:'monster_stun',prefix:'monster-stun',gate:'monsterStunGate',rows:[[40,6000,4000],[50,6000,4500],[60,5500,4500],[70,6500,5000],[80,6000,5000],[90,6500,5500]]},
+  9:{name:'虚弱术',effect:'虚弱',kind:'owner_weaken',prefix:'owner-weaken',gate:'ownerWeakenGate',rows:[[40,6000,5500],[50,6500,6000],[60,7000,6500],[70,7500,7000],[80,8000,7500]]},
+  10:{name:'束缚术',effect:'束缚',kind:'owner_bind',prefix:'owner-bind',gate:'ownerBindGate',rows:[[40,6000,5500],[50,6500,6000],[60,7000,6500],[70,7500,7000],[80,8000,7500]]}
+ }[skill];
+ if(!family)throw Error('Unsupported monster target skill');
+ const {name,effect,kind,prefix,gate:gateName}=family,capabilityKey=kind+'_capability';
+ // T749/T752 skill4, T936 skill9 and independent T949 skill10 original rows.
+ // Deployment qualification belongs to the host; no capability means no cast.
+ const profiles=Object.freeze(family.rows.map(Object.freeze));
  const profile=level=>int(level,profiles.length)&&level>0?profiles[level-1]:null;
 const capability=x=>exact(x,['skill','level','target','mp_cost','max_distance','cooldown_ms','duration_ms'])&&x.skill===skill&&!!profile(x.level)&&x.target==='monster'&&x.mp_cost===profile(x.level)[0]&&x.max_distance===8&&x.cooldown_ms===profile(x.level)[1]&&x.duration_ms===profile(x.level)[2];
 const target=x=>exact(x,['key','resource','entry_generation'])&&typeof x.key==='string'&&/^4:(0|[1-9][0-9]{0,3})$/.test(x.key)&&Number(x.key.slice(2))<=1023&&int(x.resource)&&x.resource>0&&int(x.entry_generation,Number.MAX_SAFE_INTEGER)&&x.entry_generation>0;
@@ -45,7 +48,7 @@ function observations(x,epoch,m){
  return exact(x,['epoch','target','complete','active_skills','ended_skills','sequence'])&&
   x.epoch===epoch&&target(x.target)&&sameTarget(x.target,m)&&x.complete===false&&
   int(x.sequence,Number.MAX_SAFE_INTEGER)&&
-  ['active_skills','ended_skills'].every(k=>Array.isArray(x[k])&&x[k].length<=2&&new Set(x[k]).size===x[k].length&&x[k].every(n=>n===4||n===9))&&
+  ['active_skills','ended_skills'].every(k=>Array.isArray(x[k])&&x[k].length<=3&&new Set(x[k]).size===x[k].length&&x[k].every(n=>n===4||n===9||n===10))&&
   !x.active_skills.some(n=>x.ended_skills.includes(n));
 }
 function stats(p){const s=p?.stats;return Array.isArray(s)&&s.length===14&&s.every(n=>int(n))&&s[10]>0&&s[10]<=s[12]&&s[11]<=s[13]&&p.hp===s[10]&&p.max_hp===s[12]&&p.status!==1}
@@ -181,8 +184,9 @@ class MonsterTargetUI {
 }
 return MonsterTargetUI;
 }
-const MonsterStunUI=createUI(4),OwnerWeakenUI=createUI(9);
+const MonsterStunUI=createUI(4),OwnerWeakenUI=createUI(9),OwnerBindUI=createUI(10);
 root.MonsterStunUI=MonsterStunUI;
 root.OwnerWeakenUI=OwnerWeakenUI;
+root.OwnerBindUI=OwnerBindUI;
 if(typeof module==='object'&&module.exports)module.exports=MonsterStunUI;
 })(typeof window==='object'?window:globalThis);

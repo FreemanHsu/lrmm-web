@@ -28,7 +28,7 @@ function setup(){
  run(source.slice(source.indexOf('function upsertRemote(e){'),source.indexOf('\nlive=new window.LiveConnection')));
  run(source.match(/live\.beforePost=\(path\)=>\{[\s\S]*?\n\};/)[0]);
  run(source.match(/window\.addEventListener\('pagehide',[^\n]+/)[0]);
- const sync=next=>{globals.liveWorld=next.world;w.gameplay.sync(next.world);for(const key of ['npcUI','shopUI','storageUI','shopSaleUI','equipmentUI','inventoryTransferUI','petUI','petReviveUI','petReviveScrollUI','petSynthesisUI','starterRewardUI','questActionUI','growthUI','skillAllocationUI','skillLearningUI','selfEvasionUI','petHealUI','fireballUI','monsterStunUI'])w[key].sync(next,live.generation);w.gameplay.paint()};
+ const sync=next=>{globals.liveWorld=next.world;w.gameplay.sync(next.world);for(const key of ['npcUI','shopUI','storageUI','shopSaleUI','equipmentUI','inventoryTransferUI','petUI','petReviveUI','petReviveScrollUI','petSynthesisUI','starterRewardUI','questActionUI','growthUI','skillAllocationUI','skillLearningUI','selfEvasionUI','petHealUI','fireballUI','monsterStunUI','ownerWeakenUI','ownerBindUI'])w[key].sync(next,live.generation);w.gameplay.paint()};
  sync(s);
  const choose=(id='4:17')=>$('monster-list').onchange({target:{value:id}}),emit=(type,patch={},generation=live.generation)=>live.event({id:++eventId,epoch:live.epoch,type,...patch},generation);
  choose();
@@ -100,4 +100,5 @@ test('new entry, phase, pagehide and late HTTP cannot restore old preview or app
  assert.equal(ui.select(),true);x.windowEvents.pagehide();assert.equal(ui.preview,null);assert.equal(ui.world,null);
  x.sync(next);x.choose();assert.equal(ui.select(),true);await x.emit('phase',{phase:'offline'});assert.equal(ui.preview,null);assert.equal(ui.world,null);assert.equal(x.calls.length,1);
 });
-(async()=>{for(const [name,fn] of tests){await fn();console.log('PASS '+name)}console.log(`${tests.length} production monster-stun integration groups passed (synthetic DOM/transport only).`)})().catch(e=>{console.error(e);process.exitCode=1});
+module.exports={setup,state,receipt,Element,source,html,copy};
+if(require.main===module)(async()=>{for(const [name,fn] of tests){await fn();console.log('PASS '+name)}console.log(`${tests.length} production monster-stun integration groups passed (synthetic DOM/transport only).`)})().catch(e=>{console.error(e);process.exitCode=1});
