@@ -1,0 +1,23 @@
+{
+  "status": "released",
+  "holder": "root",
+  "purpose": "Load independently verified28 backend in owned idle gateway",
+  "character": null,
+  "gateway_pid": 2348,
+  "ssh_pid": 2347,
+  "before": {
+    "epoch": 594,
+    "phase": "offline",
+    "zone_connections": 0
+  },
+  "end_condition": "new owned loopback gateway idle and hashes recorded",
+  "started_at": "2026-12-09T08:59:42.383394+00:00",
+  "after": {
+    "gateway_pid": 32803,
+    "ssh_pid": 32802,
+    "epoch": 594,
+    "phase": "offline",
+    "zone_connections": 0
+  },
+  "ended_at": "2026-12-09T09:01:06.503450+00:00"
+}

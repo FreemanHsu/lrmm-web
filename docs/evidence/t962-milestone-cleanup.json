@@ -1,0 +1,18 @@
+{
+  "task": "t962",
+  "head": "8574039a167e472308382b0f2491fc53ca902e3d",
+  "branch": "refs/heads/codex/t962-owner-speed-profile",
+  "stable_patch_equal": true,
+  "integrations": [
+    [
+      "8574039a",
+      "b1410d36"
+    ]
+  ],
+  "bundle_verified": true,
+  "bundle_sha256": "d0085d1e1d9d5380ca6dffa1cfd4b53faa22b6d30f7247b899eedc22590bac5e",
+  "status": "verified_archived_worktree_and_exact_branch_removed",
+  "archived_var_count": 1,
+  "archive_manifest_sha256": "905ba3cf14aeb12e8a3740f3f96f55b1d58a965f440fbf43fadd919e0275f363",
+  "archive_path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t962"
+}
