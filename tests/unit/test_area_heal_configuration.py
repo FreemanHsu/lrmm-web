@@ -4,10 +4,22 @@ from copy import deepcopy
 import sys
 import unittest
 sys.path.insert(0, str(_paths.ROOT / 'tools'))
-from check_area_heal_configuration import EXPECTED, DAMAGE_EXPECTED, QUERY, DAMAGE_QUERY, classify, family_spec, PET20_QUERY, PET20_EXPECTED
+from check_area_heal_configuration import EXPECTED, DAMAGE_EXPECTED, QUERY, DAMAGE_QUERY, classify, family_spec, PET20_QUERY, PET20_EXPECTED, PET_DEBUFF_QUERY, PET_DEBUFF_EXPECTED
 
 
 class AreaHealConfigurationTests(unittest.TestCase):
+    def test_two_fixed_pet_debuff_rows_and_species_required(self):
+        self.assertTrue(classify(PET_DEBUFF_EXPECTED,'pet-debuff'))
+        for i,row in enumerate(PET_DEBUFF_EXPECTED):
+            for j,value in enumerate(row):
+                for wrong in (value+1, True, None):
+                    bad=deepcopy(PET_DEBUFF_EXPECTED);bad[i][j]=wrong
+                    self.assertFalse(classify(bad,'pet-debuff'))
+        for bad in ([],PET_DEBUFF_EXPECTED[:1],PET_DEBUFF_EXPECTED[::-1],PET20_EXPECTED):
+            self.assertFalse(classify(bad,'pet-debuff'))
+        for token in ('d.skill_index IN (15,21)','d.level=3','THEN 327','THEN 341','ORDER BY d.skill_index','LIMIT 3'):
+            self.assertIn(token,PET_DEBUFF_QUERY)
+        self.assertEqual(PET_DEBUFF_QUERY.count(';'),1)
     def test_both_levels_every_value_type_and_cardinality_are_required(self):
         self.assertTrue(classify(EXPECTED))
         for row in range(2):

@@ -1,3 +1,11 @@
+## T912–T914 当前宠目标族扩展（冻结接口）
+
+20旧接口不变；仅新增resource327/currentLv38/variant1→15lv3与341/currentLv38/variant1→21lv3，固定profile_id own-pet15-level3-v1 / own-pet21-level3-v1、mp_cost16、distance8、cooldown5000。其余profile/API/receipt字段沿20；不新增可选任意skill参数。expected必须等于当前profile。技能名分别昏迷术/大地之力，MP/等级来自已核配置。当前库两行27列与原证匹配（t912-pet-debuff-config-01），不等于实服。
+
+15新增entity.pet_skill_observations，结构{epoch,target:{key,resource,entry_generation},complete:false,active_skills:[]或[15],ended_skills:[]或[15],sequence}，仅当前唯一匹配99(1)观察；与MP请求确认分离，不因晚MP重开已结束状态。45只skill15/effect4终止，不能清主人4；不需要怪45开始。T913公开observe_pet_target_effect(body)，root路由45并维护绘制实体同代引用；旧schema skill_observations不变。phase/entry/目标换代或移除清。21只显示已证结果/MP，HP死亡沿服务器绝对更新，不解99尾/造伤害。
+
+T913拥有pure/session/client窄函数及新观察；T914拥有petUI/quickbar；root拥有standalone/world-player/index/公共文档及所有外部操作。15/21绝不借播20表现。三任务基于同一公共提交，原资源T910另行主库合并，不依赖未提交缓存。
+
 # T899/T901/T902 · 自有宠20lv2首次手动施放
 
 ## T906/T907 · 宠20lv2原表现包/模块冻结契约

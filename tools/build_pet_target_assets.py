@@ -245,6 +245,8 @@ def build_pet_target_assets(client_root, output_dir, *, profile=PROFILE):
 def build_pet_target_cache(client_root):
     """Explicit normal rebuild; validate a fresh pack before replacing fixed cache files."""
     cache = ROOT / 'web/pet-target'
+    client = Path(client_root).resolve()
+    require(not cache.is_relative_to(client) and not client.is_relative_to(cache), 'Cache must not overlap read-only source')
     require(not any(p.is_symlink() for p in (ROOT / 'var', ROOT / 'web', cache)), 'Cache paths must not be symlinks')
     if cache.exists():
         require(cache.is_dir() and all(p.name in FILES and p.is_file() and not p.is_symlink() for p in cache.iterdir()), 'Unexpected cache entry')

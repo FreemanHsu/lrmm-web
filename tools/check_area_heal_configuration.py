@@ -27,10 +27,20 @@ PET20_QUERY=PET20_QUERY.replace(' FROM S_Data.s_SkillData d JOIN',
  +' FROM S_Data.s_SkillData d JOIN')
 PET20_EXPECTED=[[20,2,10,8,0,14,0,5000,20,0,0,6,10,7,8,1,8,1,1,1,1,1,0,10,0,1,1,1,1]]
 
+# T908: two bounded current owned-pet negative-target families. No positive18.
+PET_DEBUFF_QUERY=QUERY.replace('dc.skill_index=12','dc.skill_index=d.skill_index').replace('pc.skillIndex=12','pc.skillIndex=p.skillIndex').replace("'t1111000'","'t0000001'").replace("'t1111010'","'t0001111'").replace('d.skill_index=12 AND d.level IN (1,2)','d.skill_index IN (15,21) AND d.level=3').replace('ORDER BY d.level','ORDER BY d.skill_index')
+PET_DEBUFF_QUERY=PET_DEBUFF_QUERY.replace(' FROM S_Data.s_SkillData d JOIN',
+ ",COALESCE(HEX(p.name)=CASE p.skillIndex WHEN 15 THEN 'E6988FE8BFB7E69CAF' WHEN 21 THEN 'E5A4A7E59CB0E4B98BE58A9B' END,-1),COALESCE(p.upgradeType,-1),COALESCE(p.rquireUpdateType,-1),COALESCE(p.learningGold,-1),COALESCE(p.learningSP,-1)"
+ +",COALESCE((SELECT m.race FROM S_Data.s_monster m WHERE m.type=CASE p.skillIndex WHEN 15 THEN 327 WHEN 21 THEN 341 END LIMIT 1),-1),(SELECT COUNT(*) FROM S_Data.s_monster m WHERE m.type=CASE p.skillIndex WHEN 15 THEN 327 WHEN 21 THEN 341 END)"
+ +' FROM S_Data.s_SkillData d JOIN')
+PET_DEBUFF_EXPECTED=[[15,3,16,8,0,16,3000,5000,15,0,0,4,0,7,8,1,8,1,1,1,1,1,0,10,0,7,1],
+                     [21,3,16,8,0,16,0,5000,21,0,0,7,10,7,8,1,8,1,1,1,1,1,0,10,0,6,1]]
+
 def family_spec(family):
     if family=='heal':return QUERY,EXPECTED,'docs/tasks/T859-area-heal-scope.md'
     if family=='damage':return DAMAGE_QUERY,DAMAGE_EXPECTED,'docs/tasks/T875-area-damage-scope.md'
     if family=='pet20':return PET20_QUERY,PET20_EXPECTED,'docs/tasks/T894-pet-skill-entry.md'
+    if family=='pet-debuff':return PET_DEBUFF_QUERY,PET_DEBUFF_EXPECTED,'docs/research/t908-next-pet-mechanism.md'
     raise ValueError('Unsupported fixed skill family')
 
 def classify(rows, family="heal"):
@@ -39,7 +49,7 @@ def classify(rows, family="heal"):
             and all(type(v) is int for v in r) for r in rows) and rows==expected)
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--family',choices=('heal','damage','pet20'),default='heal');p.add_argument('--setup-doc',required=True,type=Path);p.add_argument('--output',required=True,type=Path);a=p.parse_args();out=a.output.resolve()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--family',choices=('heal','damage','pet20','pet-debuff'),default='heal');p.add_argument('--setup-doc',required=True,type=Path);p.add_argument('--output',required=True,type=Path);a=p.parse_args();out=a.output.resolve()
     if not out.is_relative_to(ROOT/'var')or out.exists():p.error('Fresh var output required')
     query,expected,task=family_spec(a.family)
     paths=('tools/check_area_heal_configuration.py','tools/owned_console_query.py','tools/check_starter_reward_save.py','tools/check_inventory_save.py',task)

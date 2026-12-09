@@ -22,3 +22,5 @@ QuickbarIntegration 仅包装当前实例 dragPayload/drop，不改 QuickbarUI p
 - git diff --check：通过。
 
 初次沙箱写入因隔离树不在 writable roots 被拒，未改文件；随后仅对分配树授权文件走 require_escalated 写入成功。没有网络/API/SQL/游戏/Chrome/进程/配置/共享缓存/原目录写入；未生成独有 var 产物。未进行浏览器原生拖放与正式页面布局验收，亦不新增实服施放/经济/恢复结论；root 后续检查正常 Chrome。本子任务提交后停止等待 root 审查、集成和里程碑清理，不将本地合成通过称作完整验收。
+
+Root已15a6f8c3集成，7组新JS及正常Chrome原生鼠标7项通过，见evidence/t909-pet-drag-root；原drag_to未触发事件的失败保留，不是产品修复。无实服操作。待本批归档后清理。
