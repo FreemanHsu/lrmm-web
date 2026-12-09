@@ -1,0 +1,25 @@
+{
+  "files": [
+    {
+      "path": "report.json",
+      "size": 83885,
+      "sha256": "565077d2d5254b02a2cf1b28de5a199ad4157c5f3ae956cb3c9a2606e8a2f846"
+    },
+    {
+      "path": "lease-active.json",
+      "size": 399,
+      "sha256": "470350c0a0ca369093a88982c5a446d692d68f6aeaabaa7fe6b740abc4f25b8d"
+    },
+    {
+      "path": "execution-script.py",
+      "size": 4097,
+      "sha256": "a368422a892efdf272f754699edfcd4bdf326c2ce2e4a6b93cf2d08de3ab6400"
+    },
+    {
+      "path": "lease.json",
+      "size": 482,
+      "sha256": "142ae014711735b82f089501dba37cb6d5c72eb7639c054f68c86010faacfa08"
+    }
+  ],
+  "scope": "fresh disk/config only; no current NPC entity or game action"
+}

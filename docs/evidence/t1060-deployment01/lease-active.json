@@ -1,0 +1,12 @@
+{
+  "owner": "root",
+  "status": "active",
+  "purpose": "T1060 three finite fresh read-only deployment/configuration reads",
+  "character": "1707120702",
+  "slot": 2,
+  "gateway_pid": 9596,
+  "ssh_pid": 9595,
+  "before_offline_epoch": 734,
+  "expected_end": "Three new consoles normally logged out; same offline world; no retry or game action",
+  "started_utc": "2026-12-09T19:53:52.445476+00:00"
+}

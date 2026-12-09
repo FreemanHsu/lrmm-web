@@ -1,0 +1,22 @@
+{
+  "owner": "root",
+  "status": "active",
+  "character": "1707120702",
+  "slot": 2,
+  "serial": "7716523971272904706",
+  "source_commit": "a45eb45fb78b6f0c8d96e1d8c977661f9ca12725",
+  "live_source_commit": "8fdd50799283de4e60f06569983ce0cc113c87fc",
+  "offline_epoch": 734,
+  "offline_retry": 1,
+  "mode": "before",
+  "offline_state_sha256": "1279bfbc2636c276f1544a247b88e248a730ed2241fb3a78ddfe913ee082a670",
+  "live_report_sha256": "87a2cb8a7a3364e751fd510a81721f2b0255c0402584ea7b5ac64862d684b707",
+  "root_verification_sha256": "6f72a180dcd7f1b4c9d45d1ab3acaed2a79fa9e5474c4df91bb099f6d49cf9d1",
+  "gateway_stopped": true,
+  "account_ref": "configured test account (not emitted)",
+  "purpose": "T1061 before selected165/167 fields, four SELECTs only",
+  "expected_end": "One fresh console normal exit and gateway stays stopped; zero retries",
+  "issued_utc": "2026-12-09T19:57:10.592731+00:00",
+  "offline_checked_utc": "2026-12-09T19:57:10.592731+00:00",
+  "expires_utc": "2026-12-09T20:09:10.592731+00:00"
+}

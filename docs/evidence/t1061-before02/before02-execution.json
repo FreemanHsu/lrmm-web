@@ -1,0 +1,7 @@
+{
+  "start_utc": "2026-12-09T20:08:13.460242+00:00",
+  "end_utc": "2026-12-09T20:08:23.787118+00:00",
+  "exit_code": 0,
+  "stdout": "{\"status\": \"selected_fields_observed\", \"queries_dispatched\": 4, \"console_logged_out\": true, \"root_action_required\": false}\n",
+  "stderr_present": false
+}

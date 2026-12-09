@@ -1,0 +1,11 @@
+test_normal_283_cleanup_full_logout (__main__.CleanupTests.test_normal_283_cleanup_full_logout) ... ok
+test_stale_dispatch_epoch_rejected_before_logout (__main__.CleanupTests.test_stale_dispatch_epoch_rejected_before_logout) ... ok
+test_stale_preimage_epoch_rejected_before_logout (__main__.CleanupTests.test_stale_preimage_epoch_rejected_before_logout) ... ok
+test_undispatched_parent_rejection_rolls_back_markers (__main__.CleanupTests.test_undispatched_parent_rejection_rolls_back_markers) ... ok
+test_wrong_destination_rejected_before_logout (__main__.CleanupTests.test_wrong_destination_rejected_before_logout) ... ok
+test_wrong_resource_rejected_before_logout (__main__.CleanupTests.test_wrong_resource_rejected_before_logout) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.002s
+
+OK

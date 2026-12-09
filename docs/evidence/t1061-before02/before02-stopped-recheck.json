@@ -1,0 +1,24 @@
+{
+  "checked_utc": "2026-12-09T20:07:49.858303+00:00",
+  "original_stop_sha256": "a9efef99fe69f9e2811f6aac35fbeb0c598f4d2a152b6fff7788b68396ec4c41",
+  "original_api_sha256": "1279bfbc2636c276f1544a247b88e248a730ed2241fb3a78ddfe913ee082a670",
+  "old_pids_absent": true,
+  "local_ports_unbound": true,
+  "shutdown_files_verified": {
+    "epoch_high_water": 735,
+    "epoch_state": "ready",
+    "sha256": "7ddc184044757f033b9708a483b535cf386c1bdcef0015efbaf34b8651bfcb0c",
+    "api_offline_epoch": 734,
+    "journal_sha256": "c621b80058427453ab86e0fe4d592e7679390f953724d2e4c9ab9f270a29a0de",
+    "journal_bytes": 702330113,
+    "last_event": {
+      "id": 246,
+      "type": "phase",
+      "bridge_ms": 2271925031.820416,
+      "epoch": 735,
+      "phase": "offline",
+      "retry": 1
+    }
+  },
+  "note": "Independent stopped-process/file recheck; original HTTP snapshot remains epoch734"
+}
