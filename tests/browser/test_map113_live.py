@@ -1,4 +1,4 @@
-"""T799/T810 root-only bounded ordinary map flow (default113; --map114 or --map006).
+"""T799/T810 root-only bounded ordinary map flow (default113; --map114, --map006 or --map014).
 
 Import / --digest are offline. Only --execute launches Chrome. No historical
 asset preimage, game configuration, SQL, process control or synthetic events.
@@ -47,7 +47,28 @@ EXTRA006 = (__file__, 'tests/browser/test_pet_heal_live.py', 'tests/browser/test
             'web/maps/006/world-validation.json', 'web/maps/006/ground-atlas.png',
             'web/maps/006/objects-atlas.png')
 
+# T924 original003/006/023 bounds plus T942 preferred014 gate pair only.
+GATES014 = {'003': GATES006['003'],
+            '006': (101, (230,234,182,193), '023', (28,35,168,177)),
+            '023': (102, (160,167,28,35), '014', (149,154,217,225)),
+            '014': (103, (147,155,226,231), '023', (160,167,37,42))}
+EXTRA014 = (__file__, 'tests/browser/test_pet_heal_live.py', 'tests/browser/test_fireball_live.py',
+            'docs/research/t924-next-playable-map.md', 'docs/evidence/t924-map-frontier/source.json',
+            'docs/evidence/t924-map006-config/root-review.json',
+            'docs/research/t942-map014.md', 'docs/evidence/t942-map014-source.json',
+            'docs/evidence/t942-root/t942-map014-configuration-01.json',
+            'tools/map-registered-regions.json', 'assets-manifest.json') + tuple(
+                f'web/maps/{map_id}/{name}' for map_id in ('003','006','023','014')
+                for name in ('world-data.js','world.json','world-validation.json',
+                             'ground-atlas.png','objects-atlas.png'))
+
 MODES = {
+    '014': dict(gates=GATES014, starts=('003','006','023'), target='014', returned='023',
+                character=(2,'1707120702'),no_active_pets=True,
+                approach=(('003',48),('006',40),('023',36)),
+                interior=((0,-6),(-4,-6),(4,-6),(0,-4)),
+                max_moves=140,max_seconds=1800,extra=EXTRA014,
+                output_prefix='t944-map014-actual',route='003->006->023->014->023'),
     '006': dict(gates=GATES006, starts=('003',), target='006', returned='003',
                 character=(2,'1707120702'),approach=(('003',48),),interior=((0,-6),(-4,-6),(4,-6),(0,-4)),
                 max_moves=64,max_seconds=900,extra=EXTRA006,
@@ -191,6 +212,9 @@ class Flow:
     def check(self, s):
         require(time.monotonic() - self.started <= self.mode['max_seconds'], 'Total time budget exhausted')
         current(s, self.mode['gates'], self.mode.get('character',(0,'arlen1707'))[1])
+        if self.mode.get('no_active_pets'):
+            require(all(p['storage'] != 0 for p in s['world']['pets'].values()),
+                    'This route requires no active pets')
         if self.reference is not None:
             now = assets(s['world']); before = self.reference
             require(protected(now) == protected(before), 'Protected assets changed; stop for root review')
@@ -339,7 +363,8 @@ def main():
     modes=parser.add_mutually_exclusive_group()
     modes.add_argument('--map114',action='store_true',help='T810: start111/113, visit114, return113')
     modes.add_argument('--map006',action='store_true',help='T927: owned slot2 starts003, visits006 and returns003')
-    a=parser.parse_args();mode_id='006' if a.map006 else '114' if a.map114 else '113';mode=MODES[mode_id]
+    modes.add_argument('--map014',action='store_true',help='T944: owned slot2 starts003/006/023, visits014 and returns023; no active pets')
+    a=parser.parse_args();mode_id='014' if a.map014 else '006' if a.map006 else '114' if a.map114 else '113';mode=MODES[mode_id]
     source=source_hashes(mode['extra'])
     if a.digest:
         require(not a.execute,'Digest is offline only');print(digest(source));return 0
