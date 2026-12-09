@@ -3,11 +3,15 @@
 'use strict';
 const itemFields=['slot','item','count','option','option_level','duration','synergy','synergy_level'];
 const ordinary=(item,id)=>item&&item.item===id&&Object.keys(item).length===itemFields.length&&itemFields.every(k=>Number.isInteger(item[k]))&&item.slot>=0&&item.slot<80&&item.count>0&&item.count<=999&&itemFields.slice(3).every(k=>item[k]===0);
+const directItems=new Set([3704,3705,8101,8127,8143,8144,8205,8344,8345,9391]);
+const copy=value=>JSON.parse(JSON.stringify(value));
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const natural=n=>Number.isSafeInteger(n)&&n>=0;
 const firstItem=(world,id)=>Object.entries(world?.inventory?.pocket||{}).filter(([,item])=>item?.item===id).sort((a,b)=>Number(a[0])-Number(b[0]))[0]||null;
 class QuickbarIntegration {
  constructor(view,element){
   this.v=view;
-  this.ui=new root.QuickbarUI({element,getContext:()=>this.context(),getSources:()=>this.sources(),onActivate:b=>this.activate(b)});
+  this.ui=new root.QuickbarUI({element,getContext:()=>this.context(),getSources:()=>this.sources(),onActivate:(b,source)=>this.activate(b,source)});
   // Keep transient pet identities out of the persisted slot binding and MIME.
   const dragPayload=this.ui.dragPayload.bind(this.ui),drop=this.ui.drop?.bind(this.ui);
   this.ui.dragPayload=b=>{
@@ -74,6 +78,7 @@ class QuickbarIntegration {
  }
  gate(){
   if(!this.context().ready)return '请等待当前角色完整同步。';
+  if(root.gameplay?.statItemBusy)return '请先同步此次用药结果；结果未明时不会重发。';
   // Clear invalid previews in both families before checking their shared lock.
   // Host paint hooks may revisit quickbar controls; never recursively paint here.
   if(this.checkingGate)return '等待操作状态同步。';
@@ -82,7 +87,83 @@ class QuickbarIntegration {
   if(root.petPositiveUI?.busy||root.petTargetUI?.busy||((root.monsterStunUI?.busy||root.ownerWeakenUI?.busy||root.ownerBindUI?.busy)||root.areaStunUI?.busy||root.areaHealUI?.busy||root.areaDamageUI?.busy)||root.ownerCleanseUI?.busy||root.ownerSnatcherUI?.busy||root.fireballUI?.busy||root.petHealUI?.busy||root.selfEvasionUI?.busy||root.gameplay?.skillPanel?.selected)return '请先确认或取消当前技能选择。';
   return this.v.selfEvasionGate?.()??'等待操作状态同步。';
  }
- activate(binding){
+ clear(){this.directFlight=null;this.petDrag=null}
+ directContext(){return {world:this.v.liveWorld,epoch:this.v.live.epoch,stream:this.v.live.generation,entry:this.v.memberContext?.().entry_generation,game:root.gameplay,generation:root.gameplay?.generation}}
+ sameDirectContext(c){const now=this.directContext();return !!c&&Object.keys(now).every(k=>now[k]===c[k])}
+ refreshDirect(){if(this.directFlight&&!this.sameDirectContext(this.directFlight.context))this.clear()}
+ directState(id){
+  const w=this.v.liveWorld,p=w?.player,member=root.memberSelectionUI,selection=member?.snapshot(),roster=this.v.memberContext?.();
+  if(!this.context().ready||!natural(this.v.live.epoch)||!natural(this.v.live.generation)||!natural(p?.entity_id)||p.entity_id>1023||!roster?.ready||roster.epoch!==this.v.live.epoch||!natural(roster.entry_generation)||!selection||!natural(selection.revision)||selection.epoch!==roster.epoch||selection.entry_generation!==roster.entry_generation||!['single','subset','all'].includes(selection.mode)||!Array.isArray(selection.actors)||selection.actors.length!==1)return null;
+  const actor=selection.actors[0];
+  if(!natural(actor?.slot)||actor.slot>3||!natural(actor.generation)||!Array.isArray(roster.actors)||roster.actors.filter(a=>a.slot===actor.slot&&a.generation===actor.generation).length!==1)return null;
+  const stats=p.stats;
+  if(!Array.isArray(stats)||stats.length!==14||!stats.every(n=>natural(n)&&n<=65535)||p.hp!==stats[10]||p.max_hp!==stats[12]||p.hp<=0||p.hp>p.max_hp||stats[11]>stats[13]||p.status!==undefined&&p.status!==0)return null;
+  const first=firstItem(w,id);
+  if(!first||String(first[1].slot)!==first[0]||!ordinary(first[1],id))return null;
+  const item=first[1],game=root.gameplay,pet=actor.slot?root.petStatItemUI:null;
+  let profile,target=null,targetRow=null;
+  if(actor.slot){
+   if(pet?.world!==w||!pet.bound?.())return null;
+   profile=pet.profile(id);const row=pet.available().find(row=>row.slot===actor.slot-1&&row.generation===actor.generation);
+   if(!row||row.storage!==0||!natural(row.resource)||row.resource===0||row.resource>65535||row.generation===0||row.stats_current!==true||!Array.isArray(row.stats)||row.stats.length!==14||row.variant!==0||row.status!==undefined&&row.status!==0)return null;
+   targetRow=row;target={slot:row.slot,generation:row.generation,resource:row.resource,status:row.variant,hp:row.stats[10],mp:row.stats[11],max_hp:row.stats[12],max_mp:row.stats[13]};
+   if(![target.hp,target.mp,target.max_hp,target.max_mp].every(n=>natural(n)&&n<=65535)||target.hp!==row.hp||target.max_hp!==row.max_hp||target.hp<=0||target.hp>target.max_hp||target.mp>target.max_mp)return null;
+   if(profile?.profile_id!=='ordinary-own-active-pet-stat-zero-delay-v1'||profile.target!=='own_active_pet')return null;
+  }else{
+   const profiles=w.consumable_capabilities?.profiles,rows=Array.isArray(profiles)?profiles.filter(row=>row?.item===id):[];
+   profile=rows.length===1?rows[0]:null;
+   if(profile?.target!==3||profile.profile_id!==undefined&&profile.profile_id!=='ordinary-character-stat-zero-delay-v1')return null;
+  }
+  if(!profile||profile.item!==id||profile.quantity!==1||!['hp','mp'].includes(profile.stat)||profile.stat_index!==(profile.stat==='hp'?10:11)||!natural(profile.amount)||profile.amount<1||profile.amount>65535||profile.client_delay_ms!==undefined&&profile.client_delay_ms!==0)return null;
+  return {world:w,game,pet,member,source:item,owner:p,targetRow,data:copy({epoch:this.v.live.epoch,stream:this.v.live.generation,generation:game.generation,map:w.map,owner:{name:p.name,type:p.type,entity_id:p.entity_id,status:p.status,stats},selection,item,profile,target})};
+ }
+ directCurrent(frozen){
+  const now=this.directState(frozen.data.item.item);
+  return !!now&&now.world===frozen.world&&now.game===frozen.game&&now.pet===frozen.pet&&now.member===frozen.member&&now.source===frozen.source&&now.owner===frozen.owner&&now.targetRow===frozen.targetRow&&same(now.data,frozen.data);
+ }
+ openBag(){const panel=document.getElementById('bag-panel');if(panel?.hidden)document.querySelector('[data-panel-target="bag-panel"]')?.click()}
+ directItem(binding,flight){
+  const frozen=flight.frozen;
+  if(!frozen){this.openBag();return {ok:false,message:'未直接用药：请明确选择一名当前有效成员，再按 F 键；也可在背包明确选择角色或自有出战宠并预览。'}}
+  const {game,pet,data}=frozen,changed=()=>({ok:false,message:'成员、药品或连接已变化，未提交快捷用药；请重新选择。'});
+  const current=()=>!this.destroyed&&this.directFlight===flight&&this.sameDirectContext(flight.context)&&this.directCurrent(frozen)&&this.directFlight===flight&&this.sameDirectContext(flight.context);
+  const sourceCurrent=()=>pet?pet.sourceSlot===data.item.slot&&same(pet.sourceItem,data.item)&&pet.targetSlot===data.target.slot:game.inventorySelection?.source_slot===data.item.slot&&same(game.inventorySelection.expected,data.item)&&game.inventoryDestination===null;
+  if(!current())return changed();
+  let selectedChoice=null,selectedPreview=null;
+  if(pet){
+   if(pet.selectSource(data.item.slot,copy(data.item))!==true||!current()||pet.sourceSlot!==data.item.slot||!same(pet.sourceItem,data.item))return changed();
+   if(pet.selectTarget(data.target.slot)!==true||!current()||!sourceCurrent())return changed();
+   if(pet.select()!==true||!current()||!sourceCurrent()||!pet.previewValid())return changed();
+  }else{
+   game.selectInventory(data.item.slot);
+   if(!current()||!sourceCurrent()||!same(game.consumableSelection()?.profile,data.profile))return changed();
+  }
+  selectedChoice=pet?pet.sourceItem:game.inventorySelection;selectedPreview=pet?.preview;
+  const choiceCurrent=()=>sourceCurrent()&&(pet?pet.sourceItem===selectedChoice&&pet.preview===selectedPreview:game.inventorySelection===selectedChoice);
+  this.openBag();if(!current()||!choiceCurrent())return changed();
+  const label=pet?`出战槽 ${data.target.slot+1}`:`角色 ${data.owner.name}`;
+  this.ui.note=`快捷用药目标：${label}，使用 1 件；满值仍消耗 1 件。数量与属性等待服务器双证确认。`;this.ui.paint();
+  if(!current()||!choiceCurrent())return changed();
+  // The business sender calls this again at its final prewrite boundary.
+  const check=()=>current()&&choiceCurrent()&&(pet?pet.previewValid():same(game.consumableSelection()?.profile,data.profile));
+  let result;
+  try{result=pet?pet.confirm(check):game.run(()=>game.useStat(check))}catch{return changed()}
+  flight.pending=true;
+  const finish=()=>{if(this.directFlight===flight)this.directFlight=null};
+  Promise.resolve(result).then(finish,finish);
+  return {ok:true,message:`已请求给${label}使用 1 件；满值仍消耗。实际结果请查看用药状态，只有源数量与目标属性双证才确认。`};
+ }
+ activate(binding,source='pointer'){
+  if(this.destroyed)return {ok:false,message:'快捷栏已关闭。'};
+  this.refreshDirect();
+  if(this.directFlight)return {ok:false,message:'快捷用药处理中，请等待当前结果。'};
+  // Reserve before gate/snapshot/paint: any of those may synchronously reenter.
+  const direct=source==='function-key'&&binding?.kind==='item'&&directItems.has(binding.id);
+  const flight=direct?{context:this.directContext(),pending:false}:null;
+  if(flight)this.directFlight=flight;
+  try{if(flight)flight.frozen=this.directState(binding.id);return this.activateChoice(binding,flight)}finally{if(flight&&!flight.pending&&this.directFlight===flight)this.directFlight=null}
+ }
+ activateChoice(binding,flight){
   if(!binding||Array.isArray(binding)||Object.keys(binding).length!==3||!['kind','id','caster'].every(k=>Object.hasOwn(binding,k))||!Number.isInteger(binding.id)||binding.id<1||binding.id>65535||!(binding.kind==='pet-skill'?[15,18,19,20,21].includes(binding.id)&&Number.isInteger(binding.caster)&&binding.caster>=0&&binding.caster<=2:['skill','item'].includes(binding.kind)&&binding.caster===0))return {ok:false,message:'快捷项格式无效，请重新绑定。'};
   const reason=this.gate();if(reason)return {ok:false,message:reason};
   if(!this.sources().some(s=>s.kind===binding.kind&&s.id===binding.id&&s.caster===binding.caster&&s.available))return {ok:false,message:'当前技能或物品不可用，请核对服务器状态。'};
@@ -158,6 +239,7 @@ class QuickbarIntegration {
    panel.open(true);
    return {ok:ui.select()===true,message:'已选择对自己施放；请在技能面板确认或取消。'};
   }
+  if(flight)return this.directItem(binding,flight);
   const token=this.context().token,w=this.v.liveWorld;
   const first=firstItem(w,binding.id);
   if(!first||String(first[1].slot)!==first[0]||!ordinary(first[1],binding.id))return {ok:false,message:'背包中已没有此物品。'};
@@ -169,6 +251,7 @@ class QuickbarIntegration {
   return {ok:true,message:'已按物品编号选择当前背包槽；点击“使用”确认给角色使用，或取消选择。'};
  }
  paint(){
+  this.refreshDirect();
   this.ui.paint();
   const w=this.v.liveWorld;
   if(this.context().ready&&w.skills_snapshot_complete===true&&Array.isArray(w.skills)){
@@ -185,7 +268,7 @@ class QuickbarIntegration {
    const summary=node.querySelector?.('summary');if(summary)summary.draggable=available;
   }
  }
- destroy(){this.petDrag=null;document.removeEventListener('dragstart',this.drag);document.removeEventListener('dragend',this.dragEnd);this.ui.destroy()}
+ destroy(){this.destroyed=true;this.clear();document.removeEventListener('dragstart',this.drag);document.removeEventListener('dragend',this.dragEnd);this.ui.destroy()}
 }
 root.QuickbarIntegration=QuickbarIntegration;
 })(window);
