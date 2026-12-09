@@ -1,0 +1,10 @@
+test_all_marked_pixels_direct_record_reference (test_pet543_mixed_assets.Pet543MixedAssetsTests.test_all_marked_pixels_direct_record_reference) ... ok
+test_all_ordinary_pixels_independent_decoder (test_pet543_mixed_assets.Pet543MixedAssetsTests.test_all_ordinary_pixels_independent_decoder) ... ok
+test_builder_publishes_hashes_and_rejects_before_write (test_pet543_mixed_assets.Pet543MixedAssetsTests.test_builder_publishes_hashes_and_rejects_before_write) ... ok
+test_every_reference_matches_original_ina (test_pet543_mixed_assets.Pet543MixedAssetsTests.test_every_reference_matches_original_ina) ... ok
+test_native_aux_all_directions_and_signed_rounding (test_pet543_mixed_assets.Pet543MixedAssetsTests.test_native_aux_all_directions_and_signed_rounding) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 5.737s
+
+OK

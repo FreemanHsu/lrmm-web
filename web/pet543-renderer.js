@@ -38,7 +38,7 @@ function validate(pack){
    for(let i=0;i<bytes;i+=stride){
     const x=view.getUint16(i,true),y=view.getUint16(i+2,true),index=y*f.width+x;
     require(x<f.width&&y<f.height&&index>previous,'pixel position');
-    require(!l||(view.getUint8(i+4)<=30&&view.getUint16(i+5,true)<=32767),'color');previous=index;
+    require(l?(view.getUint8(i+4)<=30&&view.getUint16(i+5,true)<=32767):view.getUint16(i+4,true)<=32767,'color');previous=index;
    }
   }
  }
@@ -95,6 +95,20 @@ function draw(ctx,pack,action,direction,elapsed,position,camera){
  }
  ctx.putImageData(region,left,top);return true;
 }
-const api={PROFILE,validate,draw,blend};root.Pet543Renderer=api;
+let loading=null;
+function ready(){return !!root.PET543_ASSETS&&prepared.has(root.PET543_ASSETS)}
+function load(){
+ if(ready())return Promise.resolve(root.PET543_ASSETS);
+ if(loading)return loading;
+ loading=new Promise((resolve,reject)=>{
+  if(root.PET543_ASSETS){try{validate(root.PET543_ASSETS);resolve(root.PET543_ASSETS)}catch(e){reject(e)}return}
+  const script=document.createElement('script');script.src='pet543/pet543-assets.js';script.async=true;
+  const fail=()=>{script.remove();reject(Error('543原外观资源加载失败'))};
+  script.onerror=fail;script.onload=()=>{try{validate(root.PET543_ASSETS);script.remove();resolve(root.PET543_ASSETS)}catch(_){fail()}};
+  document.head.append(script);
+ });
+ return loading;
+}
+const api={PROFILE,validate,draw,blend,load,ready};root.Pet543Renderer=api;
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

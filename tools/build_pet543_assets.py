@@ -110,7 +110,23 @@ def build_pet543_assets(client_root,output_dir):
  for name,data in outputs.items(): (output/name).write_bytes(data)
  (output/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
  return manifest
+def build_pet543_cache(client_root):
+ import tempfile
+ root=Path(__file__).resolve().parents[1];cache=root/'web/pet543';client=Path(client_root).resolve()
+ def check():
+  require(not any(p.is_symlink() for p in (root/'var',root/'web',cache)),'Cache symlink forbidden')
+  require(not cache.is_relative_to(client) and not client.is_relative_to(cache),'Cache/source overlap')
+  if cache.exists():require(cache.is_dir() and all(p.name in ('pet543-assets.js','manifest.json') and p.is_file() and not p.is_symlink() for p in cache.iterdir()),'Unexpected cache entry')
+ check();(root/'var').mkdir(exist_ok=True)
+ with tempfile.TemporaryDirectory(prefix='pet543-rebuild-',dir=root/'var') as temporary:
+  stage=Path(temporary)/'pack';result=build_pet543_assets(client,stage);check();cache.mkdir(exist_ok=True)
+  for name in ('manifest.json','pet543-assets.js'):(stage/name).replace(cache/name)
+ return result
+
 if __name__=='__main__':
  parser=argparse.ArgumentParser(description=__doc__)
- parser.add_argument('--client-root',type=Path,required=True);parser.add_argument('--output',type=Path,required=True)
- args=parser.parse_args();print(json.dumps(build_pet543_assets(args.client_root,args.output),ensure_ascii=False,indent=2))
+ parser.add_argument('--client-root',type=Path,required=True)
+ output=parser.add_mutually_exclusive_group(required=True)
+ output.add_argument('--output',type=Path);output.add_argument('--cache',action='store_true')
+ args=parser.parse_args();result=build_pet543_cache(args.client_root)if args.cache else build_pet543_assets(args.client_root,args.output)
+ print(json.dumps(result,ensure_ascii=False,indent=2))

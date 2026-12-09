@@ -1,0 +1,88 @@
+{
+  "status": "accepted_original543_normal_page_subscope",
+  "source_commit": "5fa1be3e254ad3c88f9069f463296c180a6890de",
+  "source_sha256": {
+    "tools/build_pet543_assets.py": "e3a964d60d9a4076e2206dff646dd6cda6e0f3b8762a7a4b999e3bb8cd4a5854",
+    "tools/build_preview.py": "cb874286916d9f9743574b63a82df5c4b3b99a5b890f883d71cfe2a3f46a372a",
+    "scripts/test.sh": "356eaa45cc0c050f1e8a7d3ba562b6aeacff8264958163bff22ab8a0248b635e",
+    ".gitignore": "fadce9d994e8c9200cd3332f8f068f93d6e1a63b8a0958ac91d6cdac50007b9e",
+    "assets-manifest.json": "f3b9978c147947651b9575536da70a93760e5f5b1ea463ecb21da28e145485ca",
+    "web/gameplay-ui.js": "fffd08e0926e625a2273e3b3ead0391d7e5809bb69558913e1959506b1200727",
+    "web/pet543-renderer.js": "3c9a4135ec866e374bdfd9e8af87fb6ca6f5c4e7f602b85c6c9b94d15e6a3b6c",
+    "web/index.html": "7bc09f15aae22af36366994acbdb8205ac282177d8793858959ee9b04a36b345",
+    "tests/browser/test_pet543_art_offline.py": "06ac82347c401981de3e812975cdd66904aba0cf72008243118a292e96501544"
+  },
+  "checks": [
+    "Root rebuilt original pack byte-equal to delivered compact output",
+    "5 explicit-source asset tests with no skip",
+    "3000 full-canvas reference comparisons and 8 clipped directions",
+    "48 normal-page poses; lazy asset loaded once; no world writes or API posts; departed actor not drawn",
+    "Chrome159 source hashes stable; browser/server closed",
+    "All228 prior manifest entries and actual bytes preserved"
+  ],
+  "memory": {
+    "measurements": {
+      "before_actor": {
+        "usedSize": 244402656,
+        "totalSize": 304611328,
+        "embedderHeapUsedSize": 2796640,
+        "backingStorageSize": 105587702
+      },
+      "after_actor": {
+        "usedSize": 247231368,
+        "totalSize": 297746432,
+        "embedderHeapUsedSize": 3533904,
+        "backingStorageSize": 183901342
+      },
+      "after_pixel_comparisons": {
+        "usedSize": 248383504,
+        "totalSize": 286818304,
+        "embedderHeapUsedSize": 3664488,
+        "backingStorageSize": 183893164
+      },
+      "after_departure": {
+        "usedSize": 248645204,
+        "totalSize": 275300352,
+        "embedderHeapUsedSize": 3520496,
+        "backingStorageSize": 183873352
+      }
+    },
+    "interpretation": "After GC actor load adds about2.83MB used JS heap and78.31MB backing storage; baseline page already244.4MB JS plus105.6MB backing. Comparison-loop transient heap not retained leak proof. Pack retained intentionally for future visible543. Long-run/multi-browser/cache unloading remain debt."
+  },
+  "limits": [
+    "Offline normal Chrome using historical539 identity with synthetic pose/position; not new game-server evidence",
+    "No original Windows visual/timing comparison, audio175 or skill19 effects accepted",
+    "Generic old actor renderer unchanged; 543 native mirrored +1 edge intentionally scoped",
+    "Browser timing120 draws is finite benchmark, not sustained population acceptance"
+  ],
+  "browser_metrics": {
+    "draw_p50_ms": 0.3000001907348633,
+    "draw_p95_ms": 0.40000009536743164,
+    "draw_max_ms": 0.5999999046325684,
+    "resource_requests": [
+      {
+        "duration": 106,
+        "encoded": 28417104,
+        "decoded": 28417104
+      }
+    ],
+    "heap": {
+      "used": 635453793,
+      "total": 689215185
+    }
+  },
+  "artifact_sha256": {
+    "t931-root-renderer-test.log": "b161a9168863c664c2a7e7537ddd2736ee62ff3ea8fde1309742150b084418be",
+    "t931-root-build.log": "f30b7bda12d16396f3226fcde4dec9821c27b32598caab7f4b982c8e5b8e1425",
+    "t931-root-assets-test.log": "fc24edd24785ae6bb45b212be6bcef7fad9fc93455bc71039a8b115f1384bed3",
+    "browser-01/report.json": "ba08621a59e694e2a56c7f91a30096cf471025a92c91664b4af6de8dfcbaef76",
+    "browser-01/pet543-action0.png": "907fbd6e7b245d835cd4e47351188232f69604a738050e309104dd3c25a9c26b",
+    "browser-01/pet543-action5.png": "3ec38d19c7d804bbd806cd50702c4b5f2fde61baf2784f8fa92245b6adc70fc0",
+    "browser-01/pet543-action4.png": "955f27e299c420dabd10849a077b3a7ff00cde0f4a77508b3065032fc5b8923e",
+    "browser-02/report.json": "5fa01a54678e4fc4377fd5197482034ddaed26448ba3715a48cd645988cefd5a",
+    "browser-02/pet543-action0.png": "4a4fb2fb659615ef733bec136e1b9784623f03484c1daa61fff8536afb9b6e83",
+    "browser-02/pet543-action5.png": "ebed82ea3cda790f2442348fb2974be051e64dccdda075dc3cee2d69aa96b5a0",
+    "browser-02/pet543-action4.png": "32fe30ae70e171df52d59dbba1c687176499f58528800fb73286e263561b051e"
+  },
+  "review_correction": "Initial archive assertion compared top-level manifest including files map; corrected to compare each prior files entry and its current bytes. No product/cache changed."
+}

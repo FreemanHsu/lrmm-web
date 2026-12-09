@@ -406,6 +406,14 @@ class GameplayUI {
  retainForest(){this.forestLayer?.retain(this.forestBindings())}
  stepForest(){this.retainForest();this.forestLayer?.step25ms()}
  sprite(resource,a,status,key,kind=4,pose=null){
+  if(resource===543&&[0,1,2,4].includes(kind)&&window.Pet543Renderer){
+   if(!window.Pet543Renderer.ready()){
+    if(!this.pet543Loading){this.pet543Loading=true;window.Pet543Renderer.load().catch(()=>this.note('卡鲁昆原外观资源尚未加载，请检查资源缓存后刷新。'))}
+    return false;
+   }
+   const action=status===1?5:this.action(key,a?.action||0),elapsed=Number.isFinite(a?.elapsed)?Math.max(0,a.elapsed):performance.now();
+   return window.Pet543Renderer.draw(this.ctx,window.PET543_ASSETS,action,a?.direction??0,elapsed,a.pos,this.v.camera);
+  }
   const resourceKey=this.actorResourceKey(resource,kind),marked=kind===5&&this.markedNpcAssets?.[resourceKey],pack=marked||(resourceKey&&(this.actorAssets||GAMEPLAY_ASSETS)[resourceKey]),im=resourceKey&&this.images[resourceKey];if(!pack||(!marked&&(!im?.complete||!im.naturalWidth)))return false;
   const hit=kind===4&&resource===419&&pose?.action===4&&a?.action===0&&this.action(key,a.action)===0;
   const petCast=kind===4&&(([269,208].includes(resource)&&pose?.pet_skill20===true)||([327,341,2034,2035].includes(resource)&&pose?.pet_family_skill===true))&&pose?.action===3&&a?.action===0&&this.action(key,a.action)===0&&this.petActor(a.serverSlot)===a&&this.world?.pets?.['0:'+(a.serverSlot-1)]?.generation===a.generation;

@@ -912,6 +912,14 @@
     "maps/006/objects-atlas.png": {
       "bytes": 1371014,
       "sha256": "361533073e30ea3f94d2f3f73ee900a85c8067a4ce3ae5a7b0f7874c3457a203"
+    },
+    "pet543/pet543-assets.js": {
+      "bytes": 28417104,
+      "sha256": "cc024a791476437fc19097c3b5f4a506d9d4503767c350fb26f259475e6b375c"
+    },
+    "pet543/manifest.json": {
+      "bytes": 1472,
+      "sha256": "f30b7bda12d16396f3226fcde4dec9821c27b32598caab7f4b982c8e5b8e1425"
     }
   },
   "notes": " T782 includes pinned original skill11lv1 ef150/ef161/ef411 and WAV92/93; actual one-target cast evidence remains T774, multi-target rendering is separately offline verified. T873 adds pinned original skill12 lv1/2 ef120/ef130 and center ef412 with WAV95; current own-actor presentation only, HP recovery debt and Windows parity remain separate."

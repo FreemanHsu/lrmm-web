@@ -101,3 +101,5 @@ web/*
 !web/area-damage-ui.js
 
 !web/area-damage-presentation.js
+
+!web/pet543-renderer.js
