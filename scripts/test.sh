@@ -125,3 +125,4 @@ node tests/js/test_forest_attached_effect.js
 node tests/js/test_area_damage_ui.js
 node tests/js/test_return_scroll_ui.js
 node tests/js/test_pet_target_ui.js
+node tests/js/test_pet_target_quickbar.js
