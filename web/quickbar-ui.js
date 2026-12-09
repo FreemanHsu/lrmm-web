@@ -54,7 +54,7 @@ class QuickbarUI {
   this.clearButton=this.button('清除此格',()=>{if(this.guard())this.clearSlot(this.selected)});
   for(const [name,n] of Object.entries({page:this.pageLabel,flip:this.pageButton,source:this.sourceSelect,target:this.targetSelect,bind:this.bindButton,clear:this.clearButton}))n.id='quickbar-'+name;
   this.status=this.node('p',null,'quickbar-status');this.status.id='quickbar-status';this.status.setAttribute('role','status');this.status.setAttribute('aria-live','polite');
-  const help=this.node('p','F1–F10 激活当前页快捷项：普通 HP/MP 药对当前唯一成员使用1件，满值仍消耗；技能只进入选择。鼠标或按钮点击进入目标选择或预览，确认后才使用。Tab 翻页，右键清除。本机按角色保存。');
+  const help=this.node('p','F1–F10 激活当前页快捷项：支持直用的普通 HP/MP 药对当前唯一成员使用1件，满值仍消耗；其余物品与技能进入选择。鼠标或按钮点击进入目标选择或预览，确认后才使用。Tab 翻页，右键清除。本机按角色保存。');
   this.element.replaceChildren(this.pageLabel,this.pageButton,bar,this.sourceSelect,this.targetSelect,this.bindButton,this.clearButton,this.status,help);
  }
  read(){

@@ -34,3 +34,7 @@
 |最终语法及补丁格式|`node --check`两文件和`git diff --check` exit0；`final-static.log`|
 
 仅交付本任务文档、`web/quickbar-ui.js`、`tests/js/test_quickbar_ui.js` 三文件。未作浏览器/HTTP/凭据/实服/进程/公共缓存操作；未自行集成、清理或派子agent。当前主库接线尚待root/T1049适配，单独此提交不宣称 F 已完成普通用药；后续正常页面和真实入口验收由root进行。
+
+### Root审查后提示收窄
+
+按root审查将正常帮助限定为“支持直用的普通 HP/MP 药对当前唯一成员使用1件，满值仍消耗；其余物品与技能进入选择”，避免将本批排除的延迟药泛化为F直接使用。同步收窄现有文案断言，不修改来源路由或物品规则。仅重跑原UI窄检查，exit0；追加日志 `var/t1048/root-help-scope-ui.log`，保留此前提交及所有原日志。

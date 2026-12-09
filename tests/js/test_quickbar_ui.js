@@ -49,7 +49,7 @@ function fixture(saved=new Map()){
  assert.equal(f.ui.drop(1,JSON.stringify({binding:{...item(3705),source:'function-key'},token:'epoch1/stream1'})),false);
  assert.equal(f.ui.drop(1,JSON.stringify({binding:item(3705),token:'epoch1/stream1',source:'function-key'})),false);
  const help=f.element.children.at(-1).textContent;
- assert.match(help,/当前唯一成员/);assert.match(help,/普通.*1件/);assert.match(help,/满值仍消耗/);assert.match(help,/鼠标.*预览/);assert.match(help,/技能.*选择/);
+ assert.match(help,/当前唯一成员/);assert.match(help,/支持直用的普通 HP\/MP 药对当前唯一成员使用1件/);assert.match(help,/满值仍消耗/);assert.match(help,/鼠标.*预览/);assert.match(help,/其余物品与技能进入选择/);
  f.ui.destroy();
 }
 // Item F1/F10 on both pages retain focus/IME/repeat guards before any callback.
