@@ -1,0 +1,439 @@
+"""Root opt-in: one pet20 observation; normal walk/UI/recall/recovery only.
+
+No action on import. Random failure and resistance are observations, not retries.
+All raw evidence is RX-only; send98 is proved by one HTTP intent and counter delta.
+"""
+import argparse
+from copy import deepcopy
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from live_owned_session import ROOT, ORIGIN, OwnedSession, require, source_hashes, stable_assets
+from test_fireball_live import walk, INTERIOR_PARTY, differences
+from test_pet_heal_live import complete, writes
+
+EXTRA = (__file__, 'tests/browser/test_fireball_live.py', 'tests/browser/test_pet_heal_live.py',
+         'tests/unit/test_pet_target_live_driver.py', 'docs/CONTRACTS.md')
+CHARACTER = '1707120702'
+CAST_PATH = '/api/skill/pet-target'
+TERMINAL = {'confirmed', 'failed', 'resisted', 'rejected', 'unconfirmed'}
+RESOLVED = TERMINAL - {'unconfirmed'}
+EXPECTED = dict(skill=20, level=2, mp_cost=10)
+
+
+def ready(s):
+    return complete(s) and s['world'].get('synthesis_techniques_complete') is True
+
+
+def stationary(s, slot):
+    rows = [m for m in s['latest'] if m['slot'] == slot]
+    require(len(rows) == 1, 'Unique current actor required')
+    m = rows[0]
+    require(m.get('position_valid') is True and not m.get('position_requires_resync')
+            and m['cell'] == m['target'] and not m.get('attack'), 'Fresh stationary actor required')
+    return m
+
+
+def scope(s, *, active=False):
+    require(ready(s), 'Complete current owned entry required')
+    w = s['world']; p = w['player']
+    require(p['name'] == CHARACTER and p['level'] == 15 and w['map'] in ('057', '003')
+            and p.get('status', 0) == 0 and 0 < p['hp'] == p['stats'][10] <= p['max_hp'] == p['stats'][12]
+            and not w['inventory']['equipment'], 'Dedicated living Lv15 unequipped character required')
+    require(s['pending'] is None and not w['combat']['target'] and not w['pickup_pending'], 'Idle peaceful entry required')
+    require(len(w['pets']) == 6 and {k for k, v in w['pets'].items() if v['storage'] == 0}
+            == ({'0:0'} if active else set()), 'Six pets and expected active roster required')
+    require(all(v.get('stats_current') is True for v in w['pets'].values()), 'Complete current pet stats required')
+    require({m['slot'] for m in s['latest']} == ({0, 1} if active else {0}), 'Unexpected owned motion roster')
+    stationary(s, 0)
+
+
+def source(s, *, active=False):
+    scope(s, active=active)
+    pet = s['world']['pets'].get('0:0' if active else '1:6')
+    require(pet and pet['storage'] == (0 if active else 1) and pet['slot'] == (0 if active else 6)
+            and pet['resource'] == 208 and pet['level'] == 16 and pet['variant'] == 0
+            and pet.get('status', 0) == 0 and type(pet['generation']) is int and pet['generation'] > 0
+            and 0 < pet['hp'] == pet['stats'][10] <= pet['max_hp'] == pet['stats'][12]
+            and 10 <= pet['stats'][11] <= pet['stats'][13], 'Fresh pocket6/208lv16 with >=10MP required')
+    if active:
+        require(stationary(s, 1)['generation'] == pet['generation'], 'Current pet motion generation required')
+    return deepcopy(pet)
+
+
+def monsters(s):
+    result = []
+    for key, e in s['world']['entities'].items():
+        if (e.get('kind') != 4 or type(e.get('id')) is not int or not 0 <= e['id'] <= 1023
+                or key != '4:' + str(e['id']) or e.get('key') != key
+                or e.get('status') == 1 or e.get('hp', 0) <= 0
+                or type(e.get('entry_generation')) is not int or e['entry_generation'] < 1
+                or type(e.get('resource')) is not int or not 1 <= e['resource'] <= 65535):
+            continue
+        if ('target' in e and e['cell'] != e['target']) or ('target' not in e and 'deadline' in e):
+            continue
+        result.append(e)
+    return result
+
+
+def target(s, actor_slot):
+    require(s['world']['map'] == '003', 'Only current003 monster selection allowed')
+    cell = stationary(s, actor_slot)['cell']
+    options = [(max(abs(a-b) for a, b in zip(cell, e['cell'])), e['id'], e) for e in monsters(s)]
+    options = [row for row in options if row[0] <= 8]
+    require(options, 'No fresh stationary living monster within8; no cast')
+    return deepcopy(min(options, key=lambda r: r[:2])[2])
+
+
+def intent(s):
+    pet = source(s, active=True); e = target(s, 1)
+    require(writes(s).get('zone:send:152', 0) == 0, 'An98 already exists in this entry; no further cast')
+    caster = {k: pet[k] for k in ('slot', 'generation', 'resource', 'level')}
+    sys.path.insert(0, str(ROOT / 'gateway'))
+    try:
+        from pet_target_skill import profile
+        expected_profile = profile(caster)
+    finally: sys.path.pop(0)
+    caps = s.get('pet_target_capabilities')
+    require(type(caps) is dict and set(caps) == {'casters'} and type(caps['casters']) is list,
+            'Fresh pet target capabilities required')
+    require(len(caps['casters']) == 1, 'Exact one current caster capability required')
+    c = caps['casters'][0]
+    require(set(c) == {'caster', 'profile', 'cooldown_until'} and c['caster'] == caster
+            and c['profile'] == expected_profile and type(c['cooldown_until']) is int
+            and 0 <= c['cooldown_until'] <= s['bridge_ms'], 'Exact fresh capability or cooldown mismatch')
+    op = s.get('pet_target_operation') or {}
+    require(not op or op.get('prior_session') is True or op.get('status') in RESOLVED,
+            'Unresolved previous cast; no further cast')
+    return dict(epoch=s['epoch'], caster=caster,
+                target=dict(kind=4, id=e['id'], generation=e['entry_generation'], resource=e['resource']),
+                expected=deepcopy(EXPECTED))
+
+
+def assets(w, selected_key):
+    """Protect every stable decoded asset; retain full snapshots separately.
+
+    Only selected-pet placement and owner/selected-pet HP/MP are normalized.
+    Other pet stats, all inventory fields/GP/skills/quests/44 stay exact.
+    """
+    a = stable_assets(w); a.pop('map')
+    a['player'].pop('hp', None)
+    a['player']['stats'] = deepcopy(w['player']['stats']); a['player']['stats'][10:12] = [None, None]
+    a['synthesis_techniques'] = deepcopy(w['synthesis_techniques'])
+    a['section44'] = deepcopy(w['initial_sections']['0x44'])
+    require(selected_key in a['pets'], 'Selected pet missing; no identity substitution')
+    selected = a['pets'].pop(selected_key)
+    selected['storage'] = selected['slot'] = None; selected['stats'][10:12] = [None, None]
+    a['selected_pet'] = selected
+    return a
+
+
+def full_assets(w):
+    result = stable_assets(w)
+    result['player']['stats'] = deepcopy(w['player']['stats'])
+    result['synthesis_techniques'] = deepcopy(w['synthesis_techniques'])
+    result['section44'] = deepcopy(w['initial_sections']['0x44'])
+    return result
+
+
+def check_assets(x, baseline, s, selected_key, label):
+    require(ready(s), 'Full assets required for comparison')
+    actual = assets(s['world'], selected_key)
+    x.report.setdefault('asset_differences', {})[label] = differences(baseline, actual)
+    if 'initial_assets' in x.report:
+        x.report.setdefault('full_asset_differences', {})[label] = differences(
+            x.report['initial_assets'], full_assets(s['world']))
+    x.report.setdefault('vitals', {})[label] = dict(owner=deepcopy(s['world']['player']['stats'][10:14]),
+        pet=deepcopy(s['world']['pets'][selected_key]['stats'][10:14]), selected_key=selected_key)
+    x.save()
+    require(not x.report['asset_differences'][label], 'Protected non-target asset difference; root review required')
+
+
+def send_delta(before, after, opcode):
+    require(before['epoch'] == after['epoch'], 'Entry changed; send delta cannot be inferred across recovery')
+    a, b = writes(before), writes(after)
+    delta = {k: b.get(k, 0)-a.get(k, 0) for k in set(a) | set(b) if b.get(k, 0) != a.get(k, 0)}
+    require(delta == {'zone:send:' + str(opcode): 1}, 'Exactly one reviewed command required; extra98/other write forbidden')
+    return delta
+
+
+def cast_once(x, body):
+    require(not any(q['path'] == CAST_PATH for q in x.report['requests']), 'Cast already attempted; never retry')
+    return x.click('#pet-target-confirm', CAST_PATH, body, fresh=True)
+
+
+def terminal(s, rid):
+    op = s.get('pet_target_operation') or {}
+    return op.get('request_id') == rid and op.get('status') in TERMINAL
+
+
+def safe_rows(rows):
+    """Existing sanitized RX log; additionally strip unknown99/9A value tails."""
+    result = []
+    for row in rows:
+        if row.get('direction', 'receive') != 'receive' or row.get('role', 'zone') != 'zone': continue
+        b = bytearray.fromhex(row['data'])
+        if not b or b[0] == 0x98: continue
+        r = deepcopy(row)
+        if b[0] in (0x99, 0x9a):
+            size, offset = (8, 6) if b[0] == 0x99 else (11, 8)
+            if len(b) != size: continue
+            b[offset:offset+2] = bytes(2)
+            r['redactions'] = [dict(offset=offset, length=2, reason='uninterpreted_skill_value')]
+        r['data'] = b.hex(); result.append(r)
+    return result
+
+
+def read_rows(raw, offset):
+    require(raw.exists() and raw.stat().st_size >= offset, 'Capture missing/truncated')
+    with raw.open('rb') as f:
+        f.seek(offset)
+        return safe_rows([json.loads(line) for line in f if line.strip()])
+
+
+def proofs(rows, entry, body, before_mp, owner_id):
+    sys.path.insert(0, str(ROOT / 'gateway'))
+    try:
+        from skill_cast import skill_alarm, skill_broadcast
+        from pet_control import parse_pet_control
+        result = dict(alarms99=[], adjacent_pet_mp_debits=[], pet_mp_updates=[], broadcasts9A=[], combat_packets=[])
+        last = before_mp
+        for row in safe_rows(rows):
+            if row['epoch'] != entry: continue
+            b = bytes.fromhex(row['data'])
+            if b[0] in (0x7b, 0x7c): result['combat_packets'].append(row)
+            if b[0] == 0x99:
+                a = skill_alarm(b)
+                if (a['caster_kind'], a['target_kind'], a['target_id'], a['skill']) == (0, 4, body['target']['id'], 20):
+                    result['alarms99'].append(dict(parsed=a, packet=row))
+            if b[0] == 0x9a:
+                a = skill_broadcast(b)
+                if (a['source_kind'], a['source_id'], a['target_kind'], a['target_id'], a['skill'], a['level']) == (0, owner_id, 4, body['target']['id'], 20, 2):
+                    result['broadcasts9A'].append(dict(parsed=a, packet=row))
+            if b[0] in (0xbc, 0xbd) and len(b) > 1 and b[1] == 0:
+                e = parse_pet_control(b)
+                if e['kind'] == 'active_stats': value = e['stats'][11]
+                elif e['index'] == 11: value = e['value']
+                else: continue
+                update = dict(before=last, after=value, packet=row)
+                result['pet_mp_updates'].append(update)
+                if last-value == 10: result['adjacent_pet_mp_debits'].append(update)
+                last = value
+        return result
+    finally: sys.path.pop(0)
+
+
+def verify_receipt(op, body, rid, proof):
+    require(op.get('kind') == 'pet_target' and op.get('epoch') == body['epoch']
+            and op.get('request_id') == rid and op.get('caster') == body['caster']
+            and op.get('target') == body['target'] and op.get('skill') == 20 and op.get('level') == 2
+            and op.get('status') in TERMINAL
+            and (not op.get('prior_session') or op['status'] == 'unconfirmed'), 'Unrelated/prior-session receipt')
+    if op['status'] == 'unconfirmed': return 'unconfirmed'
+    raw = op.get('raw_result')
+    expected = {1:'confirmed', 14:'resisted', 0:'failed', 2:'rejected', 4:'rejected', 6:'rejected', 9:'rejected'}
+    require(type(raw) is int and expected.get(raw) == op['status'] and op.get('result_observed') is True
+            and any(a['parsed']['raw_result'] == raw for a in proof['alarms99']), 'Actual matching99 missing')
+    require(not proof['combat_packets'], 'Combat overlaps observation; attribution requires root review')
+    debit = bool(proof['adjacent_pet_mp_debits'])
+    require(op.get('mp_observed') is (op['status'] in ('confirmed', 'resisted'))
+            and debit == op['mp_observed'], 'Actual pet adjacent10MP and result disagree')
+    return op['status']
+
+
+def lifecycle_proof(rows, epoch, *, summon, pocket_slot):
+    sys.path.insert(0, str(ROOT / 'gateway'))
+    try:
+        from pet_control import parse_pet_control
+        from entry import pet_entry
+        conversion = None
+        for row in safe_rows(rows):
+            if row['epoch'] != epoch: continue
+            b = bytes.fromhex(row['data'])
+            if b[0] == (0x8f if summon else 0x8e):
+                e = parse_pet_control(b)
+                if e['active_slot'] == 0 and e['pocket_slot'] == pocket_slot: conversion = row
+            elif conversion and summon and b[:2] == b'\xbc\x00':
+                parse_pet_control(b); return dict(conversion=conversion, fullBC=row)
+            elif conversion and not summon and b[0] == 0x67:
+                e = pet_entry(b)
+                if (e['storage'], e['slot'], e['resource'], e['level']) == (1, pocket_slot, 208, 16):
+                    return dict(conversion=conversion, pocket67=row)
+        raise AssertionError('Ordered actual lifecycle dual proof missing')
+    finally: sys.path.pop(0)
+
+
+def prepare_target(x, s):
+    """At most two short surveys or one bounded approach, before summoning."""
+    for attempt in range(3):
+        source(s)
+        try: target(s, 0); return s
+        except AssertionError: pass
+        visible = monsters(s)
+        if visible:
+            goal = x.page.evaluate('''entities=>{
+              const w=worldPreview,from=w.sim.player.cell,options=[];
+              for(const e of entities){const [tx,ty]=e.cell;
+                if(Math.max(Math.abs(tx-from.x),Math.abs(ty-from.y))>24)continue;
+                for(let x=tx-4;x<=tx+4;x++)for(let y=ty-4;y<=ty+4;y++){
+                  const r=w.nav.find(from,{x,y});
+                  if(r.status==='ok'&&r.path.length>1&&r.path.length<=17){
+                    const plan=w.planMove({x,y},{route:'astar',maxSteps:8,maxNativeSteps:9});
+                    if(plan.status==='ok'&&(__INTERIOR__)(w,plan))options.push({cell:[x,y],length:r.path.length,key:e.key});}}
+              }options.sort((a,b)=>a.length-b.length||a.key.localeCompare(b.key));return options[0]||null;
+            }'''.replace('__INTERIOR__', INTERIOR_PARTY), visible)
+            require(goal, 'No short approach to actual visible monster')
+            x.report['approach_hint'] = goal; x.save()
+            s = walk(x, goal['cell'], limit=4)
+            source(s); target(s, 0); return s
+        require(attempt < 2, 'No visible monster after two surveys; stop')
+        goal = x.page.evaluate('''()=>{
+          const w=worldPreview,from=w.sim.player.cell;
+          for(const [dx,dy] of [[4,0],[-4,0],[0,4],[0,-4]]){
+            const cell={x:from.x+dx,y:from.y+dy},r=w.nav.find(from,cell);
+            if(r.status==='ok'&&r.path.length>1&&r.path.length<=9){
+              const plan=w.planMove(cell,{route:'astar',maxSteps:8,maxNativeSteps:9});
+              if(plan.status==='ok'&&(__INTERIOR__)(w,plan))return [cell.x,cell.y];}}
+          return null;
+        }'''.replace('__INTERIOR__', INTERIOR_PARTY))
+        require(goal, 'No short interior survey route')
+        s = walk(x, goal, limit=2); x.snapshot('survey_' + str(attempt+1), s)
+    raise AssertionError('Target preparation exhausted')
+
+
+def pet_terminal(s, rid):
+    op = (s.get('world') or {}).get('pet_operation') or {}
+    return op.get('request_id') == rid and op.get('status') != 'pending'
+
+
+def run(x, raw):
+    require(raw.exists(), 'Existing reviewed RX capture required')
+    p = x.page; p.goto(ORIGIN + '/', wait_until='domcontentloaded')
+    p.wait_for_function('!!window.petTargetUI && !!window.petUI && !!window.worldPreview?.live')
+    x.select_owned_character(2, CHARACTER); s = x.wait(ready); x.snapshot('fresh_entry', s)
+    pocket = source(s); require(s['world']['map'] == '057', 'Reviewed057 starting entry required')
+    require(writes(s) == {'zone:send:100':1, 'zone:send:105':1}, 'Fresh login replayed a command')
+    baseline = assets(s['world'], '1:6')
+    x.report.update(initial_assets=full_assets(s['world']), protected_initial_assets=deepcopy(baseline),
+                    selected_source=pocket, actual_outcome='not_attempted')
+    x.save()
+    s = walk(x, [180,84], transition='003', limit=32, allow_collision_replan=True, collision_replan_limit=16)
+    check_assets(x, baseline, s, '1:6', 'arrived003')
+    s = prepare_target(x, s); x.panel('pets')
+    p.locator('#pet-summon-source').select_option('6'); p.locator('#pet-summon-target').select_option('0')
+    s = x.snapshot('before_summon'); pocket = source(s); target(s, 0); entry = s['epoch']
+    check_assets(x, baseline, s, '1:6', 'before_summon'); offset = raw.stat().st_size
+    x.click('#pet-summon-confirm', '/api/pets/summon', dict(epoch=entry, pocket_slot=6, active_slot=0,
+            expected_source=pocket, expected_target=None), fresh=True)
+    rid = x.report['requests'][-1]['body']['request_id']
+    after = x.wait(lambda q: pet_terminal(q, rid), timeout=15); x.snapshot('summon_result', after)
+    op = (after.get('world') or {}).get('pet_operation') or {}
+    require(after['epoch'] == entry and op.get('status') == 'confirmed' and op.get('kind') == 'pet_summon'
+            and op.get('source_generation') == pocket['generation'] and op.get('active_slot') == 0
+            and op.get('pocket_slot') == 6, 'Summon unresolved; stop without retry')
+    send_delta(s, after, 0x8d)
+    x.report['summon_raw_proof'] = lifecycle_proof(read_rows(raw, offset), entry, summon=True, pocket_slot=6)
+    check_assets(x, baseline, after, '0:0', 'summoned')
+    x.panel('skills')
+    def preview(body):
+        p.locator('#monster-list').select_option('4:' + str(body['target']['id']))
+        p.locator('#pet-target-caster').select_option('0'); p.locator('#pet-target-select').click()
+    body = intent(x.state()); count = len(x.report['requests']); counts = writes(x.state())
+    preview(body); x.shot('preview'); p.locator('#pet-target-cancel').click()
+    require(count == len(x.report['requests']) and counts == writes(x.state()), 'Preview/cancel sent a command')
+    x.report['cancel_zero_POST'] = True
+    before = x.snapshot('before_cast'); body = intent(before)
+    require(before['epoch'] == entry, 'Entry changed before cast')
+    check_assets(x, baseline, before, '0:0', 'before_cast'); preview(body)
+    offset = raw.stat().st_size
+    x.report['actual_outcome'] = 'unconfirmed'; x.save()
+    cast_once(x, body); rid = x.report['requests'][-1]['body']['request_id']
+    after = x.wait(lambda q: terminal(q, rid), timeout=40); x.snapshot('cast_result', after)
+    op = deepcopy(after['pet_target_operation']); x.report['cast_receipt'] = op; x.report['actual_outcome'] = op['status']
+    proof = proofs(read_rows(raw, offset), entry, body, before['world']['pets']['0:0']['stats'][11],
+                   before['world']['player']['entity_id'])
+    x.report['raw_proofs'] = proof; x.save()
+    # A recovery can reset counters. Never infer a missing delta from raw RX98.
+    if after['epoch'] == entry: x.report['cast_send_delta'] = send_delta(before, after, 0x98)
+    else: x.report['partial_reasons'] = ['Cast epoch changed; TX counter delta unavailable; no second cast.']
+    outcome = verify_receipt(op, body, rid, proof); x.shot('cast-result')
+    if outcome not in RESOLVED:
+        x.snapshot('final_assets'); x.close()
+        x.report['status'] = 'observed_unconfirmed_requires_root_review'; x.save(); return
+    require(after['epoch'] == entry, 'Resolved cast entry changed before recall')
+    check_assets(x, baseline, after, '0:0', 'cast_result')
+    x.panel('pets'); p.locator('#pet-recall-source').select_option('0')
+    before = x.snapshot('before_recall'); scope(before, active=True)
+    pet = deepcopy(before['world']['pets']['0:0'])
+    require(pet['generation'] == body['caster']['generation'] and pet['resource'] == 208 and pet['level'] == 16,
+            'Original active pet changed; no recall substitution')
+    destination = next((n for n in range(20) if '1:' + str(n) not in before['world']['pets']), None)
+    require(destination is not None, 'No empty recall destination')
+    offset = raw.stat().st_size
+    x.click('#pet-recall-confirm', '/api/pets/recall', dict(epoch=entry, active_slot=0, expected_source=pet), fresh=True)
+    rid = x.report['requests'][-1]['body']['request_id']
+    after = x.wait(lambda q: pet_terminal(q, rid), timeout=15); x.snapshot('recall_result', after)
+    recall = (after.get('world') or {}).get('pet_operation') or {}
+    require(after['epoch'] == entry and recall.get('status') == 'confirmed' and recall.get('kind') == 'pet_recall'
+            and recall.get('source_generation') == pet['generation'] and recall.get('active_slot') == 0
+            and recall.get('pocket_slot') == destination, 'Recall unresolved; stop without retry')
+    send_delta(before, after, 0x8c)
+    x.report['recall_receipt'] = deepcopy(recall)
+    x.report['recall_raw_proof'] = lifecycle_proof(read_rows(raw, offset), entry, summon=False, pocket_slot=destination)
+    selected_key = '1:' + str(destination)
+    check_assets(x, baseline, after, selected_key, 'recalled')
+    x.write('/api/resync', dict(epoch=entry), lambda:p.evaluate('e=>worldPreview.live.post("/api/resync",{epoch:e})', entry))
+    s = x.wait(lambda q: ready(q) and q['epoch'] > entry, timeout=60); x.snapshot('recovered', s)
+    require(writes(s) == {'zone:send:100':1, 'zone:send:105':1}, 'Recovery replayed a command')
+    check_assets(x, baseline, s, selected_key, 'recovered'); x.close()
+    x.report['completed_logouts'] = [deepcopy(x.report['terminal_state'])]; x.save()
+    x.select_owned_character(2, CHARACTER, label='relogin'); s = x.wait(ready); x.snapshot('relogged', s)
+    require(writes(s) == {'zone:send:100':1, 'zone:send:105':1}, 'Relogin replayed a command')
+    check_assets(x, baseline, s, selected_key, 'relogged'); x.snapshot('final_assets'); x.close()
+    require(sum(q['path'] == CAST_PATH for q in x.report['requests']) == 1, 'One cast HTTP required')
+    require(not x.report['errors'] and source_hashes(x.extra_sources) == x.source, 'Browser error/source drift')
+    x.report.update(status='observed_' + outcome + '_requires_root_review', source_hashes_stable=True)
+    x.save()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--execute', action='store_true'); parser.add_argument('--gateway-pid', type=int, required=True)
+    parser.add_argument('--output', required=True); a = parser.parse_args()
+    require(a.execute and a.gateway_pid > 0, 'Explicit root-owned execution required')
+    out = (ROOT / a.output).resolve()
+    require(out.parent == ROOT / 'var' and re.fullmatch(r't903-pet20-actual[0-9]{2}', out.name), 'Fresh dedicated actualNN output required')
+    out.mkdir(exist_ok=False)
+    report = dict(status='running', actual_game_server=True, synthetic_events=False, gateway_pid_attested=a.gateway_pid,
+        ended_offline=False, source_commit=subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip(),
+        limits=['One pet20 attempt including random failure/resistance; never retry.',
+                'RX-only raw; sole TX98 from HTTP and same-entry send delta.',
+                'All asset/vital changes require root review; no full-save/Windows claim.'])
+    raw = ROOT / 'var/transition-packets.ndjson'; offset = raw.stat().st_size if raw.exists() else 0
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless=True)
+        report['browser'] = browser.version
+        x = OwnedSession(browser.new_page(viewport={'width':1440,'height':1100}), out, report, extra_sources=EXTRA)
+        try: run(x, raw)
+        except Exception as e:
+            report.update(status='failed', failure={'type':type(e).__name__, 'message':str(e)[:1400] if type(e) is AssertionError else ''})
+            try: x.snapshot('failed_current')
+            except Exception: pass
+        finally:
+            try:
+                if x.owned and report['requests'] and report['requests'][-1]['path'] == '/api/logout':
+                    report['cleanup_error'] = 'SentLogoutUnverifiedNoRetry'
+                else: x.close()
+            except Exception as e: report['cleanup_error'] = type(e).__name__
+            if raw.exists():
+                data = ''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in read_rows(raw, offset)).encode()
+                (out / 'packets.ndjson').write_bytes(data); report['raw_sha256'] = hashlib.sha256(data).hexdigest()
+            x.save(); browser.close()
+    print(json.dumps({k:report.get(k) for k in ('status','actual_outcome','failure','ended_offline','cleanup_error')}, ensure_ascii=False))
+    return 0 if report['status'].startswith('observed_') and report['ended_offline'] and not report.get('cleanup_error') else 1
+
+
+if __name__ == '__main__': raise SystemExit(main())
