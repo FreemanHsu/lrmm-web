@@ -1,0 +1,1 @@
+{"status": "failed", "errors": ["KeyError: 'entry_generation'"], "cleanup": {"browser": "closed", "playwright": "closed", "server": "closed"}, "elapsed_seconds": 3.21}

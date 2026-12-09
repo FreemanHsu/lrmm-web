@@ -1,0 +1,66 @@
+{
+  "files": [
+    {
+      "source": "var/t1055-root/asset-tests.log",
+      "archive": "docs/evidence/t1055-root/t1055-root/asset-tests.log",
+      "size": 104,
+      "sha256": "db3062ca34333827484952082a5316943cb0df9b36c5baf45abdd7e2a8ace09e"
+    },
+    {
+      "source": "var/t1055-root/cache-integration.json",
+      "archive": "docs/evidence/t1055-root/t1055-root/cache-integration.json",
+      "size": 1148,
+      "sha256": "237c4061f245647fa5d5c169d8321184537cebcfb65b12c30a8f1d5afa9c67ae"
+    },
+    {
+      "source": "var/t1055-root/normal-page-02.log",
+      "archive": "docs/evidence/t1055-root/t1055-root/normal-page-02.log",
+      "size": 139,
+      "sha256": "14ece3e383e03032fef8c296ac807d230e26dd23b60adbe3e33393c20a6f2bc5"
+    },
+    {
+      "source": "var/t1055-root/normal-page-03.log",
+      "archive": "docs/evidence/t1055-root/t1055-root/normal-page-03.log",
+      "size": 139,
+      "sha256": "be29d52916dc7dacda925a6b6636bc7eb64b58ecba51e3229131ad6b93409e0b"
+    },
+    {
+      "source": "var/t1055-root/normal-page.log",
+      "archive": "docs/evidence/t1055-root/t1055-root/normal-page.log",
+      "size": 168,
+      "sha256": "3a400eb95511c9d3b54a04c60c27bbe6dbb9486ac8c880e46aadf946fdb2995c"
+    },
+    {
+      "source": "var/t1055-npc300-browser-01/report.json",
+      "archive": "docs/evidence/t1055-root/t1055-npc300-browser-01/report.json",
+      "size": 47558,
+      "sha256": "901e1c1d8ad7e6fe54a6dcf180fcd68d0e84cb473a7e52cabcc04ad7369a1e6b"
+    },
+    {
+      "source": "var/t1055-npc300-browser-02/npc300-original-synthetic-placement.png",
+      "archive": "docs/evidence/t1055-root/t1055-npc300-browser-02/npc300-original-synthetic-placement.png",
+      "size": 1246539,
+      "sha256": "ff346ecfb3f474903487b95ef59bed96bf1c61f85569d08c403a0bbae5a36996"
+    },
+    {
+      "source": "var/t1055-npc300-browser-02/report.json",
+      "archive": "docs/evidence/t1055-root/t1055-npc300-browser-02/report.json",
+      "size": 48179,
+      "sha256": "5b78797d6d46f551cb0d08812ca71f2383b174cfa0437917e10438090ce617ad"
+    },
+    {
+      "source": "var/t1055-npc300-browser-03/npc300-original-synthetic-placement.png",
+      "archive": "docs/evidence/t1055-root/t1055-npc300-browser-03/npc300-original-synthetic-placement.png",
+      "size": 1220858,
+      "sha256": "4a2d11bd9d5375a96b8a88a640cf7a9c7914e489785271ffc87a0ed937fd340e"
+    },
+    {
+      "source": "var/t1055-npc300-browser-03/report.json",
+      "archive": "docs/evidence/t1055-root/t1055-npc300-browser-03/report.json",
+      "size": 48179,
+      "sha256": "6b6149efcbea8622376d708a410a7d5cfce0cebf5982d945dbdc8cdc93737a1b"
+    }
+  ],
+  "scope": "offline art only; no live NPC service",
+  "visual_review": "root reviewed browser03; original NPC sprite separately visible"
+}
