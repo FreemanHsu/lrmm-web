@@ -9,3 +9,5 @@
 部署核同已完成：evidence/t912-pet-debuff-config-01.json固定两行×27列全部匹配、每键唯一、console正常退出、源指纹稳定。只证明当前库值，不是运行内存或实服施放；原T908 root两种探针逐字匹配。
 
 root已集成T913 a3ff8dd8、T914 8c245d9f与公共b0f72b39接线；正常Chrome13、生产分发3、新family15、旧相关session287通过。T915 dfefe0fe→d78a3393，root相关live_driver通配168离线测试通过（包括其它既有宠物驱动，不称168项全为新增）。T916独立有限审正在固定b0f72b39树执行。当前新本地自有网关37602/SSH37601/session27340、epoch508离线，root已记录一次21租约；还未登录/施放，历史T899不改。
+
+T917/T918实际转向：49179311首次509入图后正常召唤待复活341被禁选，driver timeout，唯一login/select/logout、零8D/98/C3，510正常offline；完整failed与原包见evidence/t912-pet21-prerequisite-failure。09a411b4修技能门禁存活0，并补T908误判勘误；18结果/状态测试、8UI组、13正常Chrome02通过。原LoadMyInfo仅初始化等级差5/15，旧15级主人无法召38，有限原窗口已归档。为新增覆盖改用arlen已有2034/2035Lv200活动0，原7级50MP与独立CD已核，当前两行×27列SQL匹配且正常关闭（t918-pet-active-config-01）。T917只做可选复活驱动，T918补同族7级profile/UI，root后续首次真实21；未将前置失败记为技能成功，不以练级反复拖主线。旧网关/隧道已关闭，旧lease released，未新游戏连接。

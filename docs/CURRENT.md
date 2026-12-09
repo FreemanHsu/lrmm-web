@@ -16,7 +16,7 @@ T904–T907四树/临时分支/附件已清理：均停止/干净/精确补丁�
 
 root唯一实服/API/SQL/Chrome/进程/配置/共享缓存操作者。测试服全部虚拟资产已获长期使用授权；仍不授权现实付费、删除/重置存档、DB/规则/概率/GM修改、无关玩家联系或公共暴露。
 
-T912实际509只登录→正常offline510，召唤前UI因variant1待复活禁选，零8D/98/消费。原failed归档evidence/t912-pet21-prerequisite-failure；不是技能成功或随机失败。root已09a411b4修技能资格为复活后variant0，T917短期agent只补现有driver的正常8115复活前置。已有网关37602/SSH37601/session27340仍自有离线且是旧加载代码；新测试前必须自有重启。root唯一角色操作权，租约var/t912-pet21-lease-01.json仍reserved；最新8115槽2×8，341口袋3/HP606/MP74/variant1，未变资产。
+T912实际509只登录→正常offline510，召唤前UI因variant1待复活禁选，零8D/98/消费。原failed归档evidence/t912-pet21-prerequisite-failure；不是技能成功或随机失败。root已09a411b4修技能资格为复活后variant0，T917短期agent只补现有driver的正常8115复活前置。已有网关37602/SSH37601/session27340仍自有离线且是旧加载代码；新测试前必须自有重启。root唯一角色操作权，租约var/t912-pet21-lease-01.json已released；最新8115槽2×8，341口袋3/HP606/MP74/variant1，未变资产。
 
 第二自有账号仍缺：现配置/原bat仅同教程账号，前次询问配置路径或正常注册入口仍待回复。不重复问、不猜DB归属、不改库建号；仅阻塞双会话可见/移动/离开/聊天等真实多人验收。
 
@@ -99,3 +99,5 @@ T900已82890b70集成，18纯测root复跑通过；T901独立session与T902正�
 
 
 T917补充依赖调整：原LoadMyInfo对召唤等级差只设5/15，15级主人不能召唤38级宠；不为此专门练级。已找到arlen历史现成活动2034/2035 Lv200/state0对应21/15lv7，优先扩同族50MP配置（15cd5500，21cd5000），T918实施profile/UI，root核当前配置并fresh自有会话。T917只收束可选8115/90拒绝driver，复活与低角色召唤拒绝未实测，排欠项。旧网关37602已由root正常关闭，启动session27340 exit0；未新启。修正存活0后Chrome13项通过，evidence/t912-pet-debuff-offline/browser02，历史browser01合成active1前提错误已保留，不当完整前置验证。
+
+T918当前部署已核两条×27列全部一致、console正常退出、source稳定，evidence/t918-pet-active-config-01.json；不是运行内存/施放证据。新真实操作需单独root/arlen租约，当前无活动网关或游戏会话。

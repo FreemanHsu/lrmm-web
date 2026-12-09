@@ -36,7 +36,13 @@ PET_DEBUFF_QUERY=PET_DEBUFF_QUERY.replace(' FROM S_Data.s_SkillData d JOIN',
 PET_DEBUFF_EXPECTED=[[15,3,16,8,0,16,3000,5000,15,0,0,4,0,7,8,1,8,1,1,1,1,1,0,10,0,7,1],
                      [21,3,16,8,0,16,0,5000,21,0,0,7,10,7,8,1,8,1,1,1,1,1,0,10,0,6,1]]
 
+# T918 exact existing high-level active pets; the 15/7 cooldown differs from 3.
+PET_ACTIVE_QUERY=PET_DEBUFF_QUERY.replace('d.level=3','d.level=7').replace('THEN 327','THEN 2035').replace('THEN 341','THEN 2034')
+PET_ACTIVE_EXPECTED=[[15,7,50,8,0,24,5000,5500,15,0,0,4,0,7,8,1,8,1,1,1,1,1,0,10,0,7,1],
+                     [21,7,50,8,0,24,0,5000,21,0,0,7,10,7,8,1,8,1,1,1,1,1,0,10,0,6,1]]
+
 def family_spec(family):
+    if family=='pet-active':return PET_ACTIVE_QUERY,PET_ACTIVE_EXPECTED,'docs/tasks/T918-current-active-pet-family.md'
     if family=='heal':return QUERY,EXPECTED,'docs/tasks/T859-area-heal-scope.md'
     if family=='damage':return DAMAGE_QUERY,DAMAGE_EXPECTED,'docs/tasks/T875-area-damage-scope.md'
     if family=='pet20':return PET20_QUERY,PET20_EXPECTED,'docs/tasks/T894-pet-skill-entry.md'
@@ -49,7 +55,7 @@ def classify(rows, family="heal"):
             and all(type(v) is int for v in r) for r in rows) and rows==expected)
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--family',choices=('heal','damage','pet20','pet-debuff'),default='heal');p.add_argument('--setup-doc',required=True,type=Path);p.add_argument('--output',required=True,type=Path);a=p.parse_args();out=a.output.resolve()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--family',choices=('heal','damage','pet20','pet-debuff','pet-active'),default='heal');p.add_argument('--setup-doc',required=True,type=Path);p.add_argument('--output',required=True,type=Path);a=p.parse_args();out=a.output.resolve()
     if not out.is_relative_to(ROOT/'var')or out.exists():p.error('Fresh var output required')
     query,expected,task=family_spec(a.family)
     paths=('tools/check_area_heal_configuration.py','tools/owned_console_query.py','tools/check_starter_reward_save.py','tools/check_inventory_save.py',task)
