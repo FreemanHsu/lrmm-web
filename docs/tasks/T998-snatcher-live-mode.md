@@ -23,3 +23,7 @@ fresh 当前 offline 检查、slot0 arlen1707 正常选角、OwnedSession 一次
 最终专项16项通过，日志 `var/t998/unit04.log`；原火球驱动7项离线回归通过，日志 `var/t998/fireball-regression.log`。额外覆盖完整MP自然增长序列/其它下降拒绝、认证包过滤、0与名义CD分离以及无授权业务send计数拒绝。
 
 这不是新增实服5验收。首次真实施放、正向回血、随机0、实际14/未知、持久化、各级和Windows仍待root独立验收。
+
+## root集成审查
+
+ca508278→9f48d4ee。root重跑16专项及7旧火球检查；首次有限目标收紧HP>1并加入既有当前目标拒绝检查，避免原1HP特殊边界。旧helper未改；原99名义量与绝对HP保持分离。实服尚未执行，证据evidence/t997-root。

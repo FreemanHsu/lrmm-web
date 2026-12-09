@@ -1,0 +1,42 @@
+{
+  "review.json": {
+    "bytes": 943,
+    "sha256": "7a00c94268b313741e9f37a7924739688ab308a8fa92bc94e9644aefa34181b2"
+  },
+  "t995-snatcher-assets-root.log": {
+    "bytes": 103,
+    "sha256": "2667c569a156e3fdef0381f4f1f204f81eaf6bfcc020b4ce3ecbf29991a0fb4a"
+  },
+  "t995-snatcher-presentation-root.log": {
+    "bytes": 1353,
+    "sha256": "6ac5eb2224c2b0c09900d8908070fc0383559f71351496fc0e122ccedfead4a5"
+  },
+  "t997-presentation-integrated.log": {
+    "bytes": 1356,
+    "sha256": "02a9d3387aaae977fe34316d3baeaddf2708ecdd6f69578a349fa0d279b01bd3"
+  },
+  "t997-snatcher-presentation-browser-01/report.json.gz": {
+    "bytes": 20442,
+    "sha256": "2da7fb3b81945c4ff2fcebc6ffa1d6c88ea1e020318f7d2f3d2393aa124cd748"
+  },
+  "t997-snatcher-presentation-browser-01/snatcher-500ms-offline.png": {
+    "bytes": 1206152,
+    "sha256": "249f0de10c2559e963a209a8889715b9001b5bb4f515c12d00fc493574762b95"
+  },
+  "t997-snatcher-presentation-browser-02/report.json.gz": {
+    "bytes": 20443,
+    "sha256": "615e66408ef7cedd539e2c9a36d61c07326ced78426114620a1566624ecad45b"
+  },
+  "t997-snatcher-presentation-browser-02/snatcher-500ms-offline.png": {
+    "bytes": 1206763,
+    "sha256": "5b89dce80770a44f89791a328a394d25a1bf7ad66fe2d4d3a656e650e1fa1afe"
+  },
+  "t998-fireball-root.log": {
+    "bytes": 1427,
+    "sha256": "490bf4d34caaf4e462187b119c7e7d189b84bc663a25e169646d4c701740f696"
+  },
+  "t998-root-unit.log": {
+    "bytes": 2897,
+    "sha256": "6cde56eb6da8d7febe9c8347baadfb15f36eb27796ddb280258800c033c7d6ff"
+  }
+}

@@ -89,6 +89,7 @@ class SnatcherLiveModeTests(unittest.TestCase):
                      lambda s:s['latest'][0].update(position_requires_resync=True),
                      lambda s:s['world']['entities']['4:23'].update(target=[1,1]),
                      lambda s:s['world']['entities']['4:23'].update(status=1),
+                     lambda s:s['world']['entities']['4:23'].update(hp=1),
                      lambda s:s['world']['entities']['4:23'].update(entry_generation=0),
                      lambda s:s['world']['entities']['4:23'].update(cell=[255,255])):
             s=fixture();edit(s)

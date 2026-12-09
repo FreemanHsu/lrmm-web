@@ -1,3 +1,7 @@
+## 当前抢夺术5七级原表现接线 · T997
+
+在T995原三证接口之上，正常页只把当前可信skill_operation交给OwnerSnatcherPresentation。固定type0/lv7、ef230单目标层及一次94；目标key/resource/entry_generation和对象锁定，25ms逻辑tick，750ms主人动作、1850ms完成/1875ms清理。快照/历史/重复/旧代不回播，不写HP/MP。共享缓存263项；其他等级、目标受击动作音效和Windows仍欠。见tasks/T997-owner-snatcher-presentation.md与evidence/t997-root。
+
 # 当前有效补充 · T995 抢夺术5
 
 独立七级profile/配置pin、`POST /api/skill/owner-snatcher`精确`{epoch,request_id,expected:{skill:5,level,mp},target:{key,resource,entry_generation}}`。fresh完整唯一已学、存活主人与普通怪、静止位置/八格及共享操作锁、最终写guard；当前未借用4/9/10移动资格。98固定主人3/skill5/怪4，私有尾零。新family共享ID缓存和跨entry各family历史拒复用。

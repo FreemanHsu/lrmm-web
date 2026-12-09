@@ -332,7 +332,7 @@ def snatcher_choose(s):
     candidates = []
     for e in s['world']['entities'].values():
         if (e.get('kind') != 4 or type(e.get('id')) is not int or not 0 <= e['id'] <= 1023
-                or e.get('key') != '4:'+str(e['id']) or e.get('status') == 1 or e.get('hp',0) <= 0
+                or e.get('key') != '4:'+str(e['id']) or e.get('status') == 1 or e.get('hp',0) <= 1
                 or type(e.get('resource')) is not int or e['resource'] <= 0
                 or type(e.get('entry_generation')) is not int or e['entry_generation'] <= 0): continue
         if ('target' in e and e['cell'] != e['target']) or ('target' not in e and 'deadline' in e): continue

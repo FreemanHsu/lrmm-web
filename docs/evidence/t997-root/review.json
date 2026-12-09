@@ -1,0 +1,21 @@
+{
+  "status": "accepted_offline_pending_actual5",
+  "cache": {
+    "old260_unchanged": true,
+    "new3_root_agent_build_equal": true,
+    "total": 263
+  },
+  "asset_tests": 5,
+  "presentation_tests": 12,
+  "live_driver_tests": 16,
+  "old_fireball_driver_tests": 7,
+  "normal_browser_checks": 12,
+  "root_visual_review": "500ms original single ef230 goblet above unobscured target; normal world and original body visible; synthetic receipt only",
+  "root_driver_adjustment": "Exclude HP<=1 from first finite real cast target; new regression case preserves current normal target selection",
+  "limits": [
+    "No actual5 cast/positive healing/random/recovery/persistence acceptance.",
+    "Type0 lv7 only; target hurt pose/audio148 and Windows phase/mixer remain unimplemented.",
+    "Audio factory checks one94 request, not audible mixing.",
+    "Existing full regression stage results reused; targeted integration checks recorded here."
+  ]
+}
