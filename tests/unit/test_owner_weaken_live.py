@@ -102,6 +102,16 @@ class OwnerWeakenLiveTests(unittest.TestCase):
         other=d.Flow(x,s);other.attempted.add('returned')
         with self.assertRaises(AssertionError):other.once('learned','#x',{})
 
+    def test_prepared_flow_cannot_repeat_economic_operations(self):
+        x=Mock();x.report={'requests':[]};f=d.Flow(x,state(),prepared=True)
+        for stage in ('returned','learned','allocated'):
+            with self.assertRaises(AssertionError):f.once(stage,'#x',{})
+        self.assertEqual(x.click.call_count,0)
+        x.click.side_effect=RuntimeError('unknown cast HTTP')
+        with self.assertRaises(RuntimeError):f.once('cast','#x',{})
+        with self.assertRaises(AssertionError):f.once('cast','#x',{})
+        self.assertEqual(x.click.call_count,1)
+
     def test_party_move_is_one72_and_budget_rejects_extra_business(self):
         payload=movement([[10,20],[11,20],[10,21],[11,21]])
         self.assertEqual(payload,b'\x72\x0a\x14\x0b\x14\x0a\x15\x0b\x15')

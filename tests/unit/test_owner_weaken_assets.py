@@ -98,6 +98,13 @@ class OwnerWeakenAssetsTests(unittest.TestCase):
             bad=deepcopy(b);bad['transition'][field]=value
             with self.subTest(field=field), self.assertRaises(AssertionError):d.check(a,a,bad,returned=True)
 
+    def test_prepared_cast_requires_existing_level_one_and_forbids_new_learning(self):
+        a=initial();a['world']['skills'].append(dict(skill=9,level=1,allocated_sp=5))
+        b=deepcopy(a);b['world']['player']['stats'][11]-=40
+        self.assertTrue(d.check(a,a,b,cast=True,prepared=True)['safe'])
+        with self.assertRaises(AssertionError):d.check(a,a,b,prepared=True,learned=True)
+        with self.assertRaises(AssertionError):d.check(initial(),initial(),initial(),prepared=True)
+
     def test_source_last_scroll_disappears_only_with_reviewed_return(self):
         a = initial(); a['world']['inventory']['pocket']['1']['count'] = 1
         b = deepcopy(a); del b['world']['inventory']['pocket']['1']

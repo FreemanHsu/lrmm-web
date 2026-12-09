@@ -65,7 +65,7 @@ def walk(x,goal,*,transition=None,limit=32,allow_collision_replan=False,collisio
           const w=worldPreview,l=w.live;
           window.__ownedPartyContext={world:w.liveWorld,sim:w.sim,nav:w.nav,flags:w.nav.flags,
             collision:w.live.collision?.current,epoch:l.epoch,stream:l.generation,owner:l.ownerRevision,
-            actors:[w.sim.player,...w.sim.pets].map(a=>({actor:a,slot:a.serverSlot,generation:a.generation}))};
+            actors:[w.sim.player,...w.sim.pets].map(a=>({actor:a,slot:a.serverSlot,generation:a.generation,resource:a.serverSlot?l.ownerPets[`0:${a.serverSlot-1}`]?.resource:null,variant:a.serverSlot?l.ownerPets[`0:${a.serverSlot-1}`]?.variant:null}))};
           __ownedPartyContext.plan=w.command(p.request_goal,p.options);
         }''',plan))
         p.wait_for_function('e=>worldPreview.live.epoch!==e||!["pending","moving"].includes(worldPreview.moveProgress())',arg=epoch,timeout=20000)
@@ -80,11 +80,13 @@ def walk(x,goal,*,transition=None,limit=32,allow_collision_replan=False,collisio
             # Require the same actors/entry, no pending ACK, and completion
             # of every ORIGINAL endpoint before choosing another segment.
             same_context='''()=>{const w=worldPreview,l=w.live,c=window.__ownedPartyContext;
-              return c&&l.ready&&l.epoch===c.epoch&&l.generation===c.stream&&l.ownerRevision===c.owner&&
+              return c&&l.ready&&l.epoch===c.epoch&&l.generation===c.stream&&
                 w.liveWorld===c.world&&w.sim===c.sim&&w.nav===c.nav&&
                 (w.nav.flags!==c.flags||l.collision?.current!==c.collision)&&
                 c.actors.length===w.sim.pets.length+1&&c.actors.every(m=>
-                  [w.sim.player,...w.sim.pets].includes(m.actor)&&m.actor.serverSlot===m.slot&&m.actor.generation===m.generation)}'''
+                  [w.sim.player,...w.sim.pets].includes(m.actor)&&m.actor.serverSlot===m.slot&&m.actor.generation===m.generation&&
+                  (!m.slot||(l.ownerPets[`0:${m.slot-1}`]?.resource===m.resource&&l.ownerPets[`0:${m.slot-1}`]?.variant===m.variant)))}'''
+            x.report.setdefault('collision_replan_contexts',[]).append(p.evaluate('''()=>{const w=worldPreview,l=w.live,c=window.__ownedPartyContext;return {epoch:l.epoch,oldEpoch:c?.epoch,ownerRevision:l.ownerRevision,oldOwnerRevision:c?.owner,streamSame:l.generation===c?.stream,worldSame:w.liveWorld===c?.world,simulationSame:w.sim===c?.sim,navigationSame:w.nav===c?.nav,collisionChanged:w.nav.flags!==c?.flags||l.collision?.current!==c?.collision,members:c?.actors.map(m=>({slot:m.slot,generation:m.generation,actorRetained:[w.sim.player,...w.sim.pets].includes(m.actor),currentGeneration:m.actor.generation,resource:m.resource,currentResource:m.slot?l.ownerPets[`0:${m.slot-1}`]?.resource:null,variant:m.variant,currentVariant:m.slot?l.ownerPets[`0:${m.slot-1}`]?.variant:null})),originalProgress:c?.plan?WorldNavigation.partyMoveProgress(c.plan,[w.sim.player,...w.sim.pets]):null}}'''));x.save()
             require(replans<collision_replan_limit and p.evaluate(same_context),'Non-collision invalidation or replan budget exhausted')
             p.wait_for_function('()=>{const w=worldPreview;return !w.live.pending.size&&[w.sim.player,...w.sim.pets].every(a=>!a.action&&!a.route.length&&!a.segment)}',timeout=20000)
             require(p.evaluate(same_context) and p.evaluate('WorldNavigation.partyMoveProgress(__ownedPartyContext.plan,[worldPreview.sim.player,...worldPreview.sim.pets])')=='reached','Collision update stopped party short; no replan')

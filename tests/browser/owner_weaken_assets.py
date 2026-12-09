@@ -95,7 +95,7 @@ def _economy(a):
 
 
 def check(initial, previous, current, *, returned=False, learned=False,
-          allocated=False, cast=False, observation_limit_seconds=600):
+          allocated=False, cast=False, observation_limit_seconds=600, prepared=False):
     """Compare cumulative reviewed results against the caller's fresh baseline.
 
     Require report['safe'] and resolve every requires_root_review before
@@ -106,10 +106,11 @@ def check(initial, previous, current, *, returned=False, learned=False,
     """
     require(all(type(v) is bool for v in (returned, learned, allocated, cast)), 'Boolean stages required')
     require(not allocated or learned, 'Allocation requires reviewed learning')
-    require(not cast or allocated, 'Cast requires reviewed allocation')
+    require(type(prepared) is bool and (not prepared or not learned and not allocated), 'Prepared mode cannot repeat learning/allocation')
+    require(not cast or allocated or prepared, 'Cast requires reviewed allocation')
     for s in (initial, previous, current): _scope(s)
     w = initial['world']; skills = {v['skill']: v for v in w['skills']}
-    require(9 not in skills and any(skills.get(k, {}).get('level') == level
+    require((skills.get(9)==dict(skill=9,level=1,allocated_sp=5) if prepared else 9 not in skills) and any(skills.get(k, {}).get('level') == level
             for k, level in ((1, 7), (2, 7), (5, 7), (7, 5))), 'Fresh unlearned9 and full prerequisite required')
     require(ordinary_return_scroll(w['inventory']['pocket'].get('1'), 1) is not None
             and w['player']['gold'] >= 70000 and w['skill_points'] >= 5, 'Fresh sufficient ordinary8593/GP/SP required')

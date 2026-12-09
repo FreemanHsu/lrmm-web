@@ -196,7 +196,8 @@ def reviewed_assets(report, cast_proof=None):
 
 
 class Flow:
-    def __init__(self, x, initial):
+    def __init__(self, x, initial, *, prepared=False):
+        self.prepared=prepared
         self.x = x; self.initial = deepcopy(initial); self.previous = deepcopy(initial)
         self.stages = {k: False for k in PATHS}; self.attempted = set()
         self.anchor(initial)
@@ -212,7 +213,7 @@ class Flow:
             sys.path.pop(0)
         current(s, None if cross_entry else self.epoch)
         require(not self.x.report['errors'], 'Browser/guard error; stop')
-        report = check(self.initial, self.previous, s, **self.stages)
+        report = check(self.initial, self.previous, s, **self.stages, prepared=self.prepared)
         row = dict(step=label, report=report, auto_review=[])
         self.x.report.setdefault('asset_checks', []).append(row); self.x.save()
         row['auto_review'] = reviewed_assets(report, cast_proof); self.x.save()
@@ -240,8 +241,9 @@ class Flow:
 
     def once(self, stage, selector, body):
         require(stage in PATHS and stage not in self.attempted and not self.stages[stage], 'Lifetime operation already attempted')
+        require(not self.prepared or stage=='cast','Prepared mode forbids return/learn/allocation')
         predecessor = {'learned':'returned','allocated':'learned','cast':'allocated'}.get(stage)
-        require(not predecessor or self.stages[predecessor] or
+        require(not predecessor or self.stages[predecessor] or stage=='cast' and self.prepared or
                 stage == 'learned' and self.initial['world']['map'] == '057'
                 and 'returned' not in self.attempted, 'Previous stage not confirmed')
         self.attempted.add(stage)  # reserve even if click/HTTP fails
@@ -296,12 +298,15 @@ def recover_and_relogin(x, flow):
     x.report['completed_recovery_no_replay']=True; x.save()
 
 
-def run(x, raw, *, stop_after='cast'):
+def run(x, raw, *, stop_after='cast', prepared=False):
     p=x.page; require(raw.exists(),'Existing sanitized RX capture required')
     p.goto(ORIGIN+'/',wait_until='domcontentloaded')
     p.wait_for_function('!!window.returnScrollUI && !!window.skillLearningUI && !!window.skillAllocationUI && !!window.ownerWeakenUI')
     x.select_owned_character(0,CHARACTER); s=x.wait(ready); x.snapshot('fresh_entry',s)
-    flow=Flow(x,s); flow.check(s,'fresh_assets'); owner_motion(s)
+    flow=Flow(x,s,prepared=prepared); flow.check(s,'fresh_assets'); owner_motion(s)
+    if prepared:
+        x.report['prepared_cast_only']=True;x.save()
+        return cast_and_recover(x,flow,s,raw)
     if s['world']['map'] != '057':
         item=deepcopy(s['world']['inventory']['pocket']['1']); cap=ordinary_return_scroll(item,1)
         require(cap is not None and s['return_scroll_capabilities']=={'profiles':[cap]},'Fresh ordinary8593 slot1 capability required')
@@ -345,7 +350,11 @@ def run(x, raw, *, stop_after='cast'):
     proof=allocation_receipt(s,body,rid,read_rows(raw,offset)); flow.confirmed('allocated',s,proof); flow.budget(s); x.shot('allocated9-level1')
     if stop_after=='allocation':
         recover_and_relogin(x,flow); x.report['status']='learning_allocation_verified_cast_not_attempted'; x.save(); return
-    p.wait_for_function('skillAllocationUI.operation?.status==="confirmed" && !skillAllocationUI.busy')
+    return cast_and_recover(x,flow,s,raw)
+
+def cast_and_recover(x,flow,s,raw):
+    p=x.page;x.panel('skills')
+    p.wait_for_function('!skillAllocationUI.busy && !!worldPreview.live')
     try: body=cast_intent(s)
     except AssertionError as error:
         # A completed walking segment can retain its old reported start cell.
@@ -383,6 +392,7 @@ def main(argv=None):
     parser.add_argument('--execute',action='store_true'); parser.add_argument('--output',required=True)
     parser.add_argument('--gateway-pid',type=int,required=True)
     parser.add_argument('--stop-after',choices=('allocation','cast'),default='cast')
+    parser.add_argument('--prepared-cast',action='store_true',help='Fresh learned9lv1 only; forbids return/learning/allocation')
     a=parser.parse_args(argv); require(a.execute and a.gateway_pid>0,'Explicit root-owned execution required')
     out=(ROOT/a.output).resolve()
     require(out.parent==ROOT/'var' and out.name.startswith('t937-weaken-actual'),'Fresh dedicated output required')
@@ -399,7 +409,7 @@ def main(argv=None):
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless=True)
         x=OwnedSession(browser.new_page(viewport={'width':1440,'height':1100}),out,report,extra_sources=EXTRA)
-        try: run(x,raw,stop_after=a.stop_after)
+        try: run(x,raw,stop_after=a.stop_after,prepared=a.prepared_cast)
         except Exception as error:
             report.update(status='stopped_requires_root_review',failure=dict(type=type(error).__name__,
                           message=str(error)[:1400] if type(error) is AssertionError else ''))
