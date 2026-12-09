@@ -137,6 +137,9 @@ test('production sibling paint propagation releases scroll controls after late H
  const dyeStart=source.indexOf('function paintDyeSource(){'),dyeEnd=source.indexOf("if(el('inventory-use-dye'))",dyeStart);
  assert.ok(dyeStart>=0&&dyeEnd>dyeStart);
  vm.runInContext(source.slice(dyeStart,dyeEnd),x.context);
+ const returnStart=source.indexOf('function paintReturnScrollSource(){'),returnEnd=source.indexOf("if(el('inventory-use-return-scroll'))",returnStart);
+ assert.ok(returnStart>=0&&returnEnd>returnStart);
+ vm.runInContext(source.slice(returnStart,returnEnd),x.context);
  const helperStart=source.indexOf('function paintPetStatSource(){'),helperEnd=source.indexOf("el('inventory-use-pet').onclick",helperStart);
  assert.ok(helperStart>=0&&helperEnd>helperStart);
  vm.runInContext('const el=id=>document.getElementById(id);\n'+source.slice(helperStart,helperEnd),x.context);

@@ -52,6 +52,21 @@ def receipt(body, status='confirmed', result=1):
 
 
 class PetTargetLiveDriverTests(unittest.TestCase):
+    def test_position_recovery_once_before_any_summon_or_cast(self):
+        old=state(False);old['latest'][0]['target']=[21,30]
+        fresh=state(False);fresh['epoch']=11;fresh['latest'][0]['cell']=fresh['latest'][0]['target']=[21,30]
+        x=Mock();x.report={'requests':[]};x.wait.return_value=fresh
+        self.assertIs(d.settle_owner(x,old),fresh)
+        self.assertEqual(x.write.call_args.args[:2],('/api/resync',{'epoch':10}))
+        self.assertEqual(old['latest'][0]['cell'],[20,30])
+        with self.assertRaises(AssertionError):d.settle_owner(x,old)
+        x.write.assert_called_once()
+        for active,requests in ((True,[]),(False,[{'path':d.CAST_PATH}])):
+            s=state(active);s['latest'][0]['target']=[21,30]
+            x=Mock();x.report={'requests':requests}
+            with self.assertRaises(AssertionError):d.settle_owner(x,s)
+            x.write.assert_not_called()
+
     def test_fresh_candidate_exact_intent_and_encoding(self):
         s=state(); body=d.intent(s)
         self.assertEqual(body,dict(epoch=10,caster=dict(slot=0,generation=13,resource=208,level=16),

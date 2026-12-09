@@ -288,7 +288,7 @@ def prepare_target(x, s):
             }'''.replace('__INTERIOR__', INTERIOR_PARTY), visible)
             require(goal, 'No short approach to actual visible monster')
             x.report['approach_hint'] = goal; x.save()
-            s = walk(x, goal['cell'], limit=4)
+            s = settle_owner(x, walk(x, goal['cell'], limit=4))
             source(s); target(s, 0); return s
         require(attempt < 2, 'No visible monster after two surveys; stop')
         goal = x.page.evaluate('''()=>{
@@ -301,8 +301,33 @@ def prepare_target(x, s):
           return null;
         }'''.replace('__INTERIOR__', INTERIOR_PARTY))
         require(goal, 'No short interior survey route')
-        s = walk(x, goal, limit=2); x.snapshot('survey_' + str(attempt+1), s)
+        s = settle_owner(x, walk(x, goal, limit=2)); x.snapshot('survey_' + str(attempt+1), s)
     raise AssertionError('Target preparation exhausted')
+
+
+def settle_owner(x, s):
+    """One normal resync can replace an ended segment with real entry position.
+
+    No elapsed-time coordinate rewrite, and never used after summon or cast.
+    """
+    try:
+        stationary(s, 0)
+        return s
+    except AssertionError:
+        pass
+    require(ready(s) and s['world']['map']=='003' and s['pending'] is None
+            and not any(p['storage']==0 for p in s['world']['pets'].values())
+            and not s['world']['combat']['target']
+            and not any(q['path']==CAST_PATH for q in x.report['requests'])
+            and not x.report.get('precast_position_resync'), 'Position resync unavailable; stop')
+    x.page.wait_for_function('()=>{const w=worldPreview;return w.live.ready&&!w.live.pending.size&&[w.sim.player,...w.sim.pets].every(a=>!a.action&&!a.route.length&&!a.segment)}',timeout=20000)
+    x.snapshot('before_position_resync',s);epoch=s['epoch']
+    x.report['precast_position_resync']=True;x.save()
+    x.write('/api/resync',dict(epoch=epoch),lambda:x.page.evaluate('e=>worldPreview.live.post("/api/resync",{epoch:e})',epoch))
+    fresh=x.wait(lambda q:ready(q) and q['epoch']>epoch and q['world']['map']=='003',timeout=60)
+    require(writes(fresh)=={'zone:send:100':1,'zone:send:105':1},'Position recovery replayed a command')
+    stationary(fresh,0);x.snapshot('position_resynced',fresh)
+    return fresh
 
 
 def pet_terminal(s, rid):
@@ -315,13 +340,14 @@ def run(x, raw):
     p = x.page; p.goto(ORIGIN + '/', wait_until='domcontentloaded')
     p.wait_for_function('!!window.petTargetUI && !!window.petUI && !!window.worldPreview?.live')
     x.select_owned_character(2, CHARACTER); s = x.wait(ready); x.snapshot('fresh_entry', s)
-    pocket = source(s); require(s['world']['map'] == '057', 'Reviewed057 starting entry required')
+    pocket = source(s); require(s['world']['map'] in ('057','003'), 'Reviewed057 or saved003 starting entry required')
     require(writes(s) == {'zone:send:100':1, 'zone:send:105':1}, 'Fresh login replayed a command')
     baseline = assets(s['world'], '1:6')
     x.report.update(initial_assets=full_assets(s['world']), protected_initial_assets=deepcopy(baseline),
                     selected_source=pocket, actual_outcome='not_attempted')
     x.save()
-    s = walk(x, [180,84], transition='003', limit=32, allow_collision_replan=True, collision_replan_limit=16)
+    if s['world']['map']=='057':
+        s = walk(x, [180,84], transition='003', limit=32, allow_collision_replan=True, collision_replan_limit=16)
     check_assets(x, baseline, s, '1:6', 'arrived003')
     s = prepare_target(x, s); x.panel('pets')
     p.locator('#pet-summon-source').select_option('6'); p.locator('#pet-summon-target').select_option('0')
