@@ -18,6 +18,24 @@ def end(**changes):
 
 
 class MonsterSkillObservationTests(unittest.TestCase):
+    def test_four_nine_independent_end_and_strict_skill_levels(self):
+        obj = state()
+        obj.observe_success(6, 1)
+        obj.observe_success(5, 2, skill=9)
+        self.assertEqual(obj.public()['active_skills'], [4, 9])
+        obj.observe_end(end(effects=[{'skill': 9, 'effect': 4}]), 3)
+        self.assertEqual(obj.public()['active_skills'], [4])
+        self.assertEqual(obj.public()['ended_skills'], [9])
+        obj.observe_end(end(effects=[{'skill': 4, 'effect': 6}]), 4)
+        self.assertEqual(obj.public()['active_skills'], [])
+        self.assertEqual(obj.public()['ended_skills'], [4, 9])
+        saved = obj.public()
+        for skill, level in ((9, 6), (9, 0), (9, True), (True, 1), (15, 1), (9.0, 1)):
+            with self.assertRaises(ValueError): obj.observe_success(level, 5, skill=skill)
+            self.assertEqual(obj.public(), saved)
+        self.assertEqual(obj.observe_success(1, 3, skill=9), saved)
+        self.assertFalse(saved['complete'])
+
     def test_unknown_initial_success_and_ended_never_complete(self):
         obj = state()
         self.assertEqual(obj.public(), {'epoch': 7, 'target': TARGET, 'complete': False,

@@ -64,6 +64,13 @@ def monster_stun_request(monster_id: int) -> bytes:
     return struct.pack('<BBBBH', 0x98, 3, 4, 4, monster_id) + b'\0' * 5
 
 
+def owner_weaken_request(monster_id: int) -> bytes:
+    """Fixed character9 -> monster; permission remains a session decision."""
+    if type(monster_id) is not int or not 0 <= monster_id <= 1023:
+        raise ValueError('Invalid owner-weaken monster ID')
+    return struct.pack('<BBBBH', 0x98, 3, 9, 4, monster_id) + bytes(5)
+
+
 def _packet(packet: bytes, opcode: int, length: int) -> bytes:
     if not isinstance(packet, (bytes, bytearray)) or len(packet) != length:
         raise ValueError('Invalid skill reply type or length')

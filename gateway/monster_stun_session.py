@@ -1,4 +1,4 @@
-"""4/lv1..6 shared skill lifecycle and partial monster observations.
+"""Fixed owner4/lv1..6 and owner9/lv1..5 shared skill lifecycle.
 
 Host routes entry/removal/phase/45 and checks continuity after reduction.
 Only controlled current own99 starts observations; no timer or damage writes.
@@ -9,6 +9,8 @@ import re
 
 from client import ProtocolError
 from monster_stun_intent import MonsterStun
+from owner_weaken_intent import OwnerWeaken
+from owner_weaken_profiles import profile as weaken_profile, validated_profile as validated_weaken_profile
 from fireball_session import FireballSession
 from pet_summon_session import SAFE_INTEGER, strict_equal
 from monster_stun_profiles import profile as family_profile, validated_profile
@@ -36,10 +38,21 @@ class MonsterStunSession(FireballSession):
         """Trusted current configuration only; disabled by default."""
         return None
 
+    def _owner_weaken_profile(self):
+        """Trusted current deployment only; original candidates do not enable it."""
+        return None
+
     def monster_stun_capability_view(self):
-        value = self._monster_stun_profile()
+        return self._monster_target_capability(4)
+
+    def owner_weaken_capability_view(self):
+        return self._monster_target_capability(9)
+
+    def _monster_target_capability(self, skill):
+        value = self._monster_stun_profile() if skill == 4 else self._owner_weaken_profile()
+        validate = validated_profile if skill == 4 else validated_weaken_profile
         try:
-            value = validated_profile(value)
+            value = validate(value)
         except ValueError:
             return None
         world = self.world or {}
@@ -47,7 +60,7 @@ class MonsterStunSession(FireballSession):
         if world.get('skills_snapshot_complete') is not True or type(rows) is not list:
             return None
         learned = [row for row in rows if type(row) is dict
-                   and type(row.get('skill')) is int and row['skill'] == 4]
+                   and type(row.get('skill')) is int and row['skill'] == skill]
         if len(learned) != 1 or not strict_equal(learned[0].get('level'), value['level']):
             return None
         return value
@@ -62,20 +75,20 @@ class MonsterStunSession(FireballSession):
         for entity in self.world.get('entities', {}).values():
             self.reset_monster_observation(entity)
         previous = self.world.get('skill_operation')
-        if (previous and previous.get('kind') == 'monster_stun'
+        if (previous and previous.get('kind') in ('monster_stun', 'owner_weaken')
                 and self._evasion_character() != self._monster_stun_history_character):
             self.world['skill_operation'] = None
 
     def check_skill_idle(self):
         if self._monster_stun_uncertain:
-            raise ValueError('请等待昏迷术结果重新同步；不要重复提交')
+            raise ValueError('请等待角色目标技能结果重新同步；不要重复提交')
         super().check_skill_idle()
 
     def _monster_stun_reused_id(self, obj):
         if type(obj) is dict and type(obj.get('request_id')) is str:
             request_id = obj['request_id']
             cached = self.skill_requests.get(request_id)
-            if (cached and cached.get('kind') == 'monster_stun'
+            if (cached and cached.get('kind') in ('monster_stun', 'owner_weaken')
                     or self._monster_stun_history and self._monster_stun_history['request_id'] == request_id):
                 raise ValueError('技能编号已用于不同确认或历史操作')
 
@@ -125,7 +138,8 @@ class MonsterStunSession(FireballSession):
                 and self.world['player'].get('entity_id') == operation['entity_id']
                 and self.world.get('skills_snapshot_complete') is True
                 and strict_equal(self.world.get('skills'), operation['frozen']['skills'])
-                and strict_equal(self.monster_stun_capability_view(), operation['frozen']['profile'])):
+                and strict_equal(self._monster_target_capability(operation['intent']['expected']['skill']),
+                                 operation['frozen']['profile'])):
             return False
         try:
             entity = self._monster_stun_target(operation['intent']['target'])
@@ -137,10 +151,11 @@ class MonsterStunSession(FireballSession):
 
     def _monster_stun_selection(self, obj, frozen=None):
         current = self._evasion_snapshot()
-        current['profile'] = self.monster_stun_capability_view()
+        skill = obj['expected']['skill']
+        current['profile'] = self._monster_target_capability(skill)
         if (current['profile'] is None or current['role']['stats'][11] != obj['expected']['mp']
                 or current['profile']['level'] != obj['expected']['level']):
-            raise ValueError('当前昏迷术等级、可信配置或MP已变化')
+            raise ValueError('当前角色目标技能等级、可信配置或MP已变化')
         entity = self._monster_stun_target(obj['target'])
         if (type(entity.get('hp')) is not int or not 0 < entity['hp'] <= 65535
                 or type(entity.get('status')) is not int or entity['status'] == 1):
@@ -164,7 +179,7 @@ class MonsterStunSession(FireballSession):
                 raise ValueError('请等待主人与目标怪物停止移动')
             positions.append(deepcopy(cell))
         if max(abs(a-b) for a, b in zip(*positions)) > current['profile']['max_distance']:
-            raise ValueError('目标怪物超出昏迷术距离')
+            raise ValueError('目标怪物超出技能距离')
         target_state = deepcopy(entity)
         # Local receive timing is diagnostic metadata, not monster state.
         # It is a fractional monotonic value in production, whereas the
@@ -178,8 +193,8 @@ class MonsterStunSession(FireballSession):
         observation = self._current_monster_observation(entity)
         if observation is None:
             raise ValueError('目标怪物观察会话已变化，请重新同步')
-        if 4 in observation.public()['active_skills']:
-            raise ValueError('已观察到昏迷活动，请等待服务器确认结束')
+        if skill in observation.public()['active_skills']:
+            raise ValueError('已观察到该技能活动，请等待服务器确认结束')
         current.update(positions=positions, target=target_state)
         from bridge import now
         if now() < self.skill_cooldown_until:
@@ -216,7 +231,7 @@ class MonsterStunSession(FireballSession):
         if (not self._monster_stun_owned(operation)
                 or self.entry_generation != operation['generation']):
             return
-        self.set_phase('reconnecting', reason='MonsterStun requires authoritative resync')
+        self.set_phase('reconnecting', reason='Character target skill requires authoritative resync')
         if self._monster_stun_owned(operation) and operation['context'][3] is not None:
             operation['context'][3].writer.transport.abort()
 
@@ -229,6 +244,16 @@ class MonsterStunSession(FireballSession):
             self._publish_monster_stun(operation)
 
     async def cast_monster_stun(self, obj):
+        return await self._cast_monster_target(obj, 4)
+
+    async def cast_owner_weaken(self, obj):
+        return await self._cast_monster_target(obj, 9)
+
+    async def _cast_monster_target(self, obj, skill):
+        # Only the two fixed public routes choose this internal family.
+        family = family_profile if skill == 4 else weaken_profile
+        intent_type = MonsterStun if skill == 4 else OwnerWeaken
+        kind = 'monster_stun' if skill == 4 else 'owner_weaken'
         async with self.request_lock:
             if (type(obj) is not dict or set(obj) != {'epoch', 'request_id', 'expected', 'target'}
                     or type(obj['epoch']) is not int or not 0 <= obj['epoch'] <= SAFE_INTEGER
@@ -236,24 +261,27 @@ class MonsterStunSession(FireballSession):
                     or re.fullmatch(r'[A-Za-z0-9_-]{1,80}', obj['request_id']) is None
                     or type(obj['expected']) is not dict or set(obj['expected']) != {'skill', 'level', 'mp'}
                     or any(type(v) is not int for v in obj['expected'].values())
-                    or obj['expected']['skill'] != 4 or family_profile(obj['expected']['level']) is None
+                    or obj['expected']['skill'] != skill or family(obj['expected']['level']) is None
                     or type(obj['target']) is not dict):
-                raise ValueError('无效或过期的昏迷术确认字段')
+                raise ValueError('无效或过期的角色目标技能确认字段')
             obj = deepcopy(obj)
-            selected_profile = family_profile(obj['expected']['level'])
+            selected_profile = family(obj['expected']['level'])
             def make_intent():
-                return MonsterStun(obj['request_id'], obj['target'], obj['expected']['mp'], self.skill_rx_seq,
+                return intent_type(obj['request_id'], obj['target'], obj['expected']['mp'], self.skill_rx_seq,
                                 profile=selected_profile)
             pure = make_intent()  # Canonical target, range and MP checks.
             cached = self.skill_requests.get(obj['request_id'])
             if cached is not None:
                 original = self._monster_stun_requests.get(obj['request_id'])
-                if (cached.get('kind') != 'monster_stun' or original is None
+                if (cached.get('kind') != kind or original is None
                         or not strict_equal(original['intent'], obj)
                         or original['character'] != self._evasion_character()):
                     raise ValueError('技能编号已用于不同确认')
                 return deepcopy(cached)
-            for history in (self._monster_stun_history, self._fireball_history, self._pet_heal_history,
+            for history in (getattr(self, '_area_damage_history', None),
+                            getattr(self, '_area_heal_history', None),
+                            getattr(self, '_area_stun_history', None),
+                            self._monster_stun_history, self._fireball_history, self._pet_heal_history,
                             self._evasion_history, self.last_skill_operation):
                 if history and history['request_id'] == obj['request_id']:
                     raise ValueError('历史技能编号不能用于新的发送')
@@ -290,8 +318,9 @@ class MonsterStunSession(FireballSession):
                 return True
 
             try:
-                await asyncio.wait_for(context[1].send_monster_stun_guarded(
-                    int(obj['target']['key'][2:]), guard), SEND_TIMEOUT)
+                send = (context[1].send_monster_stun_guarded if skill == 4
+                        else context[1].send_owner_weaken_guarded)
+                await asyncio.wait_for(send(int(obj['target']['key'][2:]), guard), SEND_TIMEOUT)
             except (OSError, ProtocolError, TimeoutError, asyncio.CancelledError) as error:
                 if self._monster_stun_active() is operation:
                     self.finish_skill('unconfirmed')
@@ -355,7 +384,7 @@ class MonsterStunSession(FireballSession):
                 # Death terminates presentation, but same-generation 99/MP
                 # can still complete the pending receipt without resurrection.
                 if entity.get('status') != 1:
-                    observation.observe_success(result['level'], self.skill_rx_seq)
+                    observation.observe_success(result['level'], self.skill_rx_seq, skill=result['skill'])
                     self._publish_monster_observation(entity, observation)
                 operation['projected'] = True
         except ValueError:

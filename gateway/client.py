@@ -7,7 +7,7 @@ from settings import account
 from area_skill import area_stun_request
 from area_heal_codec import area_heal_request
 from area_damage_codec import area_damage_request
-from skill_cast import self_heal_request,self_evasion_request,self_effect_request,fireball_request,monster_stun_request
+from skill_cast import self_heal_request,self_evasion_request,self_effect_request,fireball_request,monster_stun_request,owner_weaken_request
 from pet_heal_intent import pet_heal_request
 from pet_target_skill import pet_target_request
 
@@ -424,6 +424,10 @@ class GameClient:
         """Fixed4/monster only; private target identity is always zero."""
         await self._send_self_skill_guarded(monster_id,guard,
             lambda target,_identity:monster_stun_request(target),'Monster-stun')
+    async def send_owner_weaken_guarded(self,monster_id,guard):
+        """Fixed9/monster only; reuse the owned zone/write guard and zero tail."""
+        await self._send_self_skill_guarded(monster_id,guard,
+            lambda target,_identity:owner_weaken_request(target),'Owner-weaken')
     async def send_area_heal_guarded(self,entity_id,kind,guard):
         """Fixed12 own center, private identity from this authenticated socket."""
         await self._send_self_skill_guarded(entity_id,guard,
