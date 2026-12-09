@@ -1,0 +1,226 @@
+test_complete_single_select_current_epoch_and_redaction (test_active_pet_vitals_save.ActiveExecution.test_complete_single_select_current_epoch_and_redaction) ... ERROR
+test_console_exception_still_rechecks_offline_and_redacts (test_active_pet_vitals_save.ActiveExecution.test_console_exception_still_rechecks_offline_and_redacts) ... ERROR
+test_console_logout_must_be_exact_true (test_active_pet_vitals_save.ActiveExecution.test_console_logout_must_be_exact_true) ... ERROR
+test_credentials_exception_never_queries (test_active_pet_vitals_save.ActiveExecution.test_credentials_exception_never_queries) ... ERROR
+test_existing_output_preserved (test_active_pet_vitals_save.ActiveExecution.test_existing_output_preserved) ... ok
+test_explicit_flags_required_no_external_action (test_active_pet_vitals_save.ActiveExecution.test_explicit_flags_required_no_external_action) ... ok
+test_import_and_both_help_paths_have_no_external_actions (test_active_pet_vitals_save.ActiveExecution.test_import_and_both_help_paths_have_no_external_actions) ... ok
+test_invalid_console_rows_never_leak (test_active_pet_vitals_save.ActiveExecution.test_invalid_console_rows_never_leak) ... ERROR
+test_nested_and_symlink_outputs_rejected (test_active_pet_vitals_save.ActiveExecution.test_nested_and_symlink_outputs_rejected) ... ok
+test_offline_wrapper_reuses_existing_guard (test_active_pet_vitals_save.ActiveExecution.test_offline_wrapper_reuses_existing_guard) ... ok
+test_pinned_archive_drift_before_credentials (test_active_pet_vitals_save.ActiveExecution.test_pinned_archive_drift_before_credentials) ... ERROR
+test_post_offline_failure_never_complete (test_active_pet_vitals_save.ActiveExecution.test_post_offline_failure_never_complete) ... ERROR
+test_pre_offline_failure_blocks_credentials_and_query (test_active_pet_vitals_save.ActiveExecution.test_pre_offline_failure_blocks_credentials_and_query) ... ERROR
+test_source_disappearance_after_query_fails (test_active_pet_vitals_save.ActiveExecution.test_source_disappearance_after_query_fails) ... ERROR
+test_source_drift_after_query_fails (test_active_pet_vitals_save.ActiveExecution.test_source_drift_after_query_fails) ... ERROR
+test_fixed_query_scope_and_null_sentinels (test_active_pet_vitals_save.ActiveRows.test_fixed_query_scope_and_null_sentinels) ... ok
+test_legacy_ast_and_historical_rows_unchanged (test_active_pet_vitals_save.ActiveRows.test_legacy_ast_and_historical_rows_unchanged) ... ok
+test_missing_duplicate_extra_wrong_resource_and_counts (test_active_pet_vitals_save.ActiveRows.test_missing_duplicate_extra_wrong_resource_and_counts) ... ok
+test_null_bool_float_string_width_range_rejected (test_active_pet_vitals_save.ActiveRows.test_null_bool_float_string_width_range_rejected) ... ok
+test_pinned_original67_and_historical_only_reference (test_active_pet_vitals_save.ActiveRows.test_pinned_original67_and_historical_only_reference) ... ok
+test_three_unique_slots_unordered_and_boundaries (test_active_pet_vitals_save.ActiveRows.test_three_unique_slots_unordered_and_boundaries) ... ok
+
+======================================================================
+ERROR: test_complete_single_select_current_epoch_and_redaction (test_active_pet_vitals_save.ActiveExecution.test_complete_single_select_current_epoch_and_redaction)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tests/unit/test_active_pet_vitals_save.py", line 137, in test_complete_single_select_current_epoch_and_redaction
+    code, report = self.run_case()
+                   ~~~~~~~~~~~~~^^
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tests/unit/test_active_pet_vitals_save.py", line 133, in run_case
+    code = m.active_main(self.args)
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tools/check_pet_stat_selected_save.py", line 160, in active_main
+    parser.error('Explicit execution, current offline epoch and fresh direct var output required')
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2782, in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2769, in exit
+    _sys.exit(status)
+    ~~~~~~~~~^^^^^^^^
+SystemExit: 2
+
+======================================================================
+ERROR: test_console_exception_still_rechecks_offline_and_redacts (test_active_pet_vitals_save.ActiveExecution.test_console_exception_still_rechecks_offline_and_redacts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tests/unit/test_active_pet_vitals_save.py", line 160, in test_console_exception_still_rechecks_offline_and_redacts
+    code, report = self.run_case()
+                   ~~~~~~~~~~~~~^^
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tests/unit/test_active_pet_vitals_save.py", line 133, in run_case
+    code = m.active_main(self.args)
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tools/check_pet_stat_selected_save.py", line 160, in active_main
+    parser.error('Explicit execution, current offline epoch and fresh direct var output required')
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2782, in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2769, in exit
+    _sys.exit(status)
+    ~~~~~~~~~^^^^^^^^
+SystemExit: 2
+
+======================================================================
+ERROR: test_console_logout_must_be_exact_true (test_active_pet_vitals_save.ActiveExecution.test_console_logout_must_be_exact_true)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tests/unit/test_active_pet_vitals_save.py", line 183, in test_console_logout_must_be_exact_true
+    code, report = self.run_case()
+                   ~~~~~~~~~~~~~^^
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tests/unit/test_active_pet_vitals_save.py", line 133, in run_case
+    code = m.active_main(self.args)
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tools/check_pet_stat_selected_save.py", line 160, in active_main
+    parser.error('Explicit execution, current offline epoch and fresh direct var output required')
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2782, in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2769, in exit
+    _sys.exit(status)
+    ~~~~~~~~~^^^^^^^^
+SystemExit: 2
+
+======================================================================
+ERROR: test_credentials_exception_never_queries (test_active_pet_vitals_save.ActiveExecution.test_credentials_exception_never_queries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tests/unit/test_active_pet_vitals_save.py", line 167, in test_credentials_exception_never_queries
+    code, report = self.run_case()
+                   ~~~~~~~~~~~~~^^
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tests/unit/test_active_pet_vitals_save.py", line 133, in run_case
+    code = m.active_main(self.args)
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tools/check_pet_stat_selected_save.py", line 160, in active_main
+    parser.error('Explicit execution, current offline epoch and fresh direct var output required')
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2782, in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2769, in exit
+    _sys.exit(status)
+    ~~~~~~~~~^^^^^^^^
+SystemExit: 2
+
+======================================================================
+ERROR: test_invalid_console_rows_never_leak (test_active_pet_vitals_save.ActiveExecution.test_invalid_console_rows_never_leak)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tests/unit/test_active_pet_vitals_save.py", line 174, in test_invalid_console_rows_never_leak
+    code, report = self.run_case()
+                   ~~~~~~~~~~~~~^^
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tests/unit/test_active_pet_vitals_save.py", line 133, in run_case
+    code = m.active_main(self.args)
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tools/check_pet_stat_selected_save.py", line 160, in active_main
+    parser.error('Explicit execution, current offline epoch and fresh direct var output required')
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2782, in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2769, in exit
+    _sys.exit(status)
+    ~~~~~~~~~^^^^^^^^
+SystemExit: 2
+
+======================================================================
+ERROR: test_pinned_archive_drift_before_credentials (test_active_pet_vitals_save.ActiveExecution.test_pinned_archive_drift_before_credentials)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tests/unit/test_active_pet_vitals_save.py", line 205, in test_pinned_archive_drift_before_credentials
+    code, report = self.run_case()
+                   ~~~~~~~~~~~~~^^
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tests/unit/test_active_pet_vitals_save.py", line 133, in run_case
+    code = m.active_main(self.args)
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tools/check_pet_stat_selected_save.py", line 160, in active_main
+    parser.error('Explicit execution, current offline epoch and fresh direct var output required')
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2782, in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2769, in exit
+    _sys.exit(status)
+    ~~~~~~~~~^^^^^^^^
+SystemExit: 2
+
+======================================================================
+ERROR: test_post_offline_failure_never_complete (test_active_pet_vitals_save.ActiveExecution.test_post_offline_failure_never_complete)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tests/unit/test_active_pet_vitals_save.py", line 153, in test_post_offline_failure_never_complete
+    code, report = self.run_case()
+                   ~~~~~~~~~~~~~^^
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tests/unit/test_active_pet_vitals_save.py", line 133, in run_case
+    code = m.active_main(self.args)
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tools/check_pet_stat_selected_save.py", line 160, in active_main
+    parser.error('Explicit execution, current offline epoch and fresh direct var output required')
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2782, in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2769, in exit
+    _sys.exit(status)
+    ~~~~~~~~~^^^^^^^^
+SystemExit: 2
+
+======================================================================
+ERROR: test_pre_offline_failure_blocks_credentials_and_query (test_active_pet_vitals_save.ActiveExecution.test_pre_offline_failure_blocks_credentials_and_query)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tests/unit/test_active_pet_vitals_save.py", line 146, in test_pre_offline_failure_blocks_credentials_and_query
+    code, report = self.run_case()
+                   ~~~~~~~~~~~~~^^
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tests/unit/test_active_pet_vitals_save.py", line 133, in run_case
+    code = m.active_main(self.args)
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tools/check_pet_stat_selected_save.py", line 160, in active_main
+    parser.error('Explicit execution, current offline epoch and fresh direct var output required')
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2782, in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2769, in exit
+    _sys.exit(status)
+    ~~~~~~~~~^^^^^^^^
+SystemExit: 2
+
+======================================================================
+ERROR: test_source_disappearance_after_query_fails (test_active_pet_vitals_save.ActiveExecution.test_source_disappearance_after_query_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tests/unit/test_active_pet_vitals_save.py", line 200, in test_source_disappearance_after_query_fails
+    code, report = self.run_case()
+                   ~~~~~~~~~~~~~^^
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tests/unit/test_active_pet_vitals_save.py", line 133, in run_case
+    code = m.active_main(self.args)
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tools/check_pet_stat_selected_save.py", line 160, in active_main
+    parser.error('Explicit execution, current offline epoch and fresh direct var output required')
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2782, in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2769, in exit
+    _sys.exit(status)
+    ~~~~~~~~~^^^^^^^^
+SystemExit: 2
+
+======================================================================
+ERROR: test_source_drift_after_query_fails (test_active_pet_vitals_save.ActiveExecution.test_source_drift_after_query_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tests/unit/test_active_pet_vitals_save.py", line 192, in test_source_drift_after_query_fails
+    code, report = self.run_case()
+                   ~~~~~~~~~~~~~^^
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tests/unit/test_active_pet_vitals_save.py", line 133, in run_case
+    code = m.active_main(self.args)
+  File "/Users/jun/.codex/worktrees/t1006/lrmm-web/tools/check_pet_stat_selected_save.py", line 160, in active_main
+    parser.error('Explicit execution, current offline epoch and fresh direct var output required')
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2782, in error
+    self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/argparse.py", line 2769, in exit
+    _sys.exit(status)
+    ~~~~~~~~~^^^^^^^^
+SystemExit: 2
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.103s
+
+FAILED (errors=10)

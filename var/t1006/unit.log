@@ -1,0 +1,26 @@
+test_complete_single_select_current_epoch_and_redaction (test_active_pet_vitals_save.ActiveExecution.test_complete_single_select_current_epoch_and_redaction) ... ok
+test_console_exception_still_rechecks_offline_and_redacts (test_active_pet_vitals_save.ActiveExecution.test_console_exception_still_rechecks_offline_and_redacts) ... ok
+test_console_logout_must_be_exact_true (test_active_pet_vitals_save.ActiveExecution.test_console_logout_must_be_exact_true) ... ok
+test_credentials_exception_never_queries (test_active_pet_vitals_save.ActiveExecution.test_credentials_exception_never_queries) ... ok
+test_existing_output_preserved (test_active_pet_vitals_save.ActiveExecution.test_existing_output_preserved) ... ok
+test_explicit_flags_required_no_external_action (test_active_pet_vitals_save.ActiveExecution.test_explicit_flags_required_no_external_action) ... ok
+test_import_and_both_help_paths_have_no_external_actions (test_active_pet_vitals_save.ActiveExecution.test_import_and_both_help_paths_have_no_external_actions) ... ok
+test_invalid_console_rows_never_leak (test_active_pet_vitals_save.ActiveExecution.test_invalid_console_rows_never_leak) ... ok
+test_nested_and_symlink_outputs_rejected (test_active_pet_vitals_save.ActiveExecution.test_nested_and_symlink_outputs_rejected) ... ok
+test_offline_wrapper_reuses_existing_guard (test_active_pet_vitals_save.ActiveExecution.test_offline_wrapper_reuses_existing_guard) ... ok
+test_pinned_archive_drift_before_credentials (test_active_pet_vitals_save.ActiveExecution.test_pinned_archive_drift_before_credentials) ... ok
+test_post_offline_failure_never_complete (test_active_pet_vitals_save.ActiveExecution.test_post_offline_failure_never_complete) ... ok
+test_pre_offline_failure_blocks_credentials_and_query (test_active_pet_vitals_save.ActiveExecution.test_pre_offline_failure_blocks_credentials_and_query) ... ok
+test_source_disappearance_after_query_fails (test_active_pet_vitals_save.ActiveExecution.test_source_disappearance_after_query_fails) ... ok
+test_source_drift_after_query_fails (test_active_pet_vitals_save.ActiveExecution.test_source_drift_after_query_fails) ... ok
+test_fixed_query_scope_and_null_sentinels (test_active_pet_vitals_save.ActiveRows.test_fixed_query_scope_and_null_sentinels) ... ok
+test_legacy_ast_and_historical_rows_unchanged (test_active_pet_vitals_save.ActiveRows.test_legacy_ast_and_historical_rows_unchanged) ... ok
+test_missing_duplicate_extra_wrong_resource_and_counts (test_active_pet_vitals_save.ActiveRows.test_missing_duplicate_extra_wrong_resource_and_counts) ... ok
+test_null_bool_float_string_width_range_rejected (test_active_pet_vitals_save.ActiveRows.test_null_bool_float_string_width_range_rejected) ... ok
+test_pinned_original67_and_historical_only_reference (test_active_pet_vitals_save.ActiveRows.test_pinned_original67_and_historical_only_reference) ... ok
+test_three_unique_slots_unordered_and_boundaries (test_active_pet_vitals_save.ActiveRows.test_three_unique_slots_unordered_and_boundaries) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.360s
+
+OK
