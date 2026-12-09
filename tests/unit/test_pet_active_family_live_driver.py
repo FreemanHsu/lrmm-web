@@ -202,6 +202,57 @@ class ActiveFamilyLiveDriverTests(unittest.TestCase):
         self.assertEqual(failure['message'],'');self.assertNotIn('authentication',json.dumps(failure))
         self.assertTrue(failure['frames']);self.assertEqual(set(failure['frames'][0]),{'file','line','function'})
 
+    def test_actual02_closure_order_keeps_retaliation_separate(self):
+        root=d.ROOT/'docs/evidence/t919-pet21-actual02'
+        r=json.loads((root/'report.json').read_text())
+        op=r['cast_receipt'];body=next(q['body']for q in r['requests']if q['path']==d.CAST_PATH)
+        packets=[json.loads(v)for v in (root/'packets.ndjson').read_text().splitlines()]
+        packets=[v for v in packets if v['epoch']==op['epoch'] and v['received_ms']>=op['started_ms']]
+        before=next(z['state']for z in r['steps']if z['step']=='before_cast')
+        def proof(data):return d.proofs(data,op['epoch'],body,before['world']['pets']['0:2']['stats'][11],22)
+        p=proof(packets)
+        self.assertEqual(d.verify_receipt(op,body,body['request_id'],p),'confirmed')
+        self.assertEqual(len(p['combat_packets']),1)
+        self.assertEqual(p['combat_before_result_closure'],[])
+        self.assertEqual(len(p['post_result_combat']),1)
+        combat=next(v for v in packets if bytes.fromhex(v['data'])[0]in(0x7b,0x7c))
+        reordered=[combat]+[v for v in packets if v is not combat]
+        with self.assertRaisesRegex(AssertionError,'pending result'):
+            d.verify_receipt(op,body,body['request_id'],proof(reordered))
+        missing=[v for v in packets if bytes.fromhex(v['data'])[0]!=0x99]
+        with self.assertRaises(AssertionError):d.verify_receipt(op,body,body['request_id'],proof(missing))
+
+    def test_raw_asset_diff_survives_normalization_and_reconciliation_is_bounded(self):
+        s=state();after=deepcopy(s);after['bridge_ms']+=700000
+        after['world']['pets']['0:2']['stats'][11]-=50
+        with self.assertRaisesRegex(AssertionError,'Finite'):d.check_active_assets(session(s),after,'late')
+        x=session(s);d.check_active_assets(x,after,'relogged',observation_limit_seconds=3600)
+        record=x.report['active_asset_observations']['relogged']
+        self.assertTrue(record['differences']);self.assertFalse(record['protected_differences'])
+        self.assertNotEqual(record['differences'][0].get('before'),record['differences'][0].get('after'))
+        after['bridge_ms']=s['bridge_ms']+3601000
+        with self.assertRaisesRegex(AssertionError,'Finite'):d.check_active_assets(session(s),after,'too_late',observation_limit_seconds=3600)
+
+    def test_reconciliation_only_login_select_logout_without_cast(self):
+        path=d.ROOT/'var/t919-pet21-actual02/report.json'
+        archived=d.ROOT/'docs/evidence/t919-pet21-actual02'
+        old=json.loads((archived/'report.json').read_text())
+        current=deepcopy(next(z['state']for z in old['steps']if z['step']=='before_cast'))
+        current['epoch']+=4;current['packet_counts']={'zone:send:100':1,'zone:send:105':1}
+        x=session(current);x.extra_sources=();x.source={};x.report['errors']=[]
+        x.wait.return_value=current
+        def select(*a,**k):x.report['requests'] += [{'path':'/api/login'},{'path':'/api/characters/select'}]
+        def close():x.report['requests'].append({'path':'/api/logout'})
+        x.select_owned_character.side_effect=select;x.close.side_effect=close
+        from pathlib import Path
+        original=Path.read_bytes
+        def read(p):return original(archived/p.name)if p.parent==path.parent else original(p)
+        with patch.object(Path,'read_bytes',read),patch.object(d,'source_hashes',return_value={}):
+            d.run(x,Mock(),P21,reconcile=path)
+        x.write.assert_not_called();x.click.assert_not_called()
+        x.select_owned_character.assert_called_once_with(0,'arlen1707',label='reconcile_login')
+        self.assertEqual(x.report['status'],'observed_reconciled_confirmed_requires_root_review')
+
     def test_cli_fresh_t919_paths_and_no_revival(self):
         for profile,skill in ((P15,15),(P21,21)):
             argv=['--execute','--gateway-pid','123','--profile',profile,'--output',f'var/t919-pet{skill}-actual01']

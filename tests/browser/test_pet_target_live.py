@@ -430,7 +430,9 @@ def proofs(rows, entry, body, before_mp, owner_id):
                       pet15_ends45=[], expected=deepcopy(body['expected']),
                       context={k:deepcopy(body[k]) for k in ('epoch','caster','target')})
         last = before_mp
-        for row in safe_rows(rows):
+        ordered = safe_rows(rows)
+        order = {id(row):i for i,row in enumerate(ordered)}
+        for row in ordered:
             if row['epoch'] != entry: continue
             b = bytes.fromhex(row['data'])
             if b[0] in (0x7b, 0x7c): result['combat_packets'].append(row)
@@ -455,6 +457,21 @@ def proofs(rows, entry, body, before_mp, owner_id):
                 result['pet_mp_updates'].append(update)
                 if last-value == p['mp_cost']: result['adjacent_pet_mp_debits'].append(update)
                 last = value
+        # A completed request is not invalidated by an ordinary attack arriving
+        # later in the same browser polling window. Preserve both sets and use
+        # actual RX order, never timestamps or target damage, for the boundary.
+        alarms = result['alarms99']; debits = result['adjacent_pet_mp_debits']
+        values = {a['parsed']['raw_result'] for a in alarms}
+        boundary = None
+        if len(values) == 1:
+            value = next(iter(values)); alarm_at = order[id(alarms[0]['packet'])]
+            if value in (1,14) and len(debits) == 1:
+                boundary = max(alarm_at, order[id(debits[0]['packet'])])
+            elif value in (0,2,4,6,9) and not debits:
+                boundary = alarm_at
+        result['result_closure_capture_index'] = boundary
+        result['combat_before_result_closure'] = [r for r in result['combat_packets'] if boundary is None or order[id(r)] <= boundary]
+        result['post_result_combat'] = [r for r in result['combat_packets'] if boundary is not None and order[id(r)] > boundary]
         return result
     finally: sys.path.pop(0)
 
@@ -476,7 +493,7 @@ def verify_receipt(op, body, rid, proof):
     require(type(raw) is int and expected.get(raw) == op['status'] and op.get('result_observed') is True
             and proof['alarms99'] and all(a['parsed']['raw_result'] == raw for a in proof['alarms99']),
             'Actual matching99 missing or contradictory')
-    require(not proof['combat_packets'], 'Combat overlaps observation; attribution requires root review')
+    require(not proof.get('combat_before_result_closure', proof['combat_packets']), 'Combat overlaps pending result; attribution requires root review')
     debit = bool(proof['adjacent_pet_mp_debits'])
     require(op.get('mp_observed') is (op['status'] in ('confirmed', 'resisted'))
             and debit == op['mp_observed'], 'Actual pet adjacent profile MP and result disagree')
@@ -664,11 +681,11 @@ def active_assets(w):
     return a
 
 
-def check_active_assets(x, s, label):
+def check_active_assets(x, s, label, *, observation_limit_seconds=600):
     """Keep full deltas; classify observed timers/vitals without a save claim."""
     ref = x.report['active_initial_state']; previous = x.report.get('active_previous_state', ref)
     a, b = active_assets(ref['world']), active_assets(s['world'])
-    record = dict(differences=differences(a,b), crossed_epoch=previous['epoch'] != s['epoch'],
+    record = dict(differences=deepcopy(differences(a,b)), crossed_epoch=previous['epoch'] != s['epoch'],
                   timers=[], vitals=[], experience=[])
     x.report.setdefault('active_asset_observations', {})[label] = record; x.save()
     active_scope(s)
@@ -677,7 +694,9 @@ def check_active_assets(x, s, label):
                 == {k:p['generation'] for k,p in s['world']['pets'].items()},
                 'Same-entry pet generation changed; no identity substitution')
     elapsed = (s['bridge_ms'] - ref['bridge_ms']) / 1000
-    require(0 <= elapsed <= 600, 'Finite asset observation window required')
+    require(observation_limit_seconds in (600,3600) and 0 <= elapsed <= observation_limit_seconds, 'Finite asset observation window required')
+    record['elapsed_seconds'] = elapsed
+    record['observation_limit_seconds'] = observation_limit_seconds
     for group, items in b['inventory'].items():
         require(items.keys() == a['inventory'][group].keys(), 'Inventory slots changed')
         for slot, item in items.items():
@@ -853,9 +872,50 @@ def run_active(x, raw, profile_id):
     x.save()
 
 
-def run(x, raw, profile_id, *, revive=False):
+def reconcile_active(x, profile_id, report_path):
+    """A separate normal login/close only; never repeat the archived skill."""
+    from pathlib import Path
+    p = Path(report_path).resolve(); selected = fixed_profile(profile_id)
+    require('active_slot' in selected and p.name == 'report.json' and p.parent.parent == ROOT/'var'
+            and re.fullmatch(r't919-pet' + str(selected['skill']) + r'-actual[0-9]{2}',p.parent.name),
+            'Fixed prior active skill report required')
+    data=p.read_bytes();old=json.loads(data);packet_data=p.with_name('packets.ndjson').read_bytes()
+    require(old['actual_game_server'] is True and old['synthetic_events'] is False
+            and old['fixed_profile']==selected and old['ended_offline'] and old['normal_close_verified']
+            and old['terminal_state']['world'] is None and old['terminal_state']['phase']=='offline'
+            and hashlib.sha256(packet_data).hexdigest()==old['raw_sha256'], 'Prior actual report/raw/offline mismatch')
+    casts=[q for q in old['requests'] if q['path']==CAST_PATH]
+    require(len(casts)==1 and old.get('cast_send_delta')=={'zone:send:152':1}, 'One archived cast required')
+    op=old['cast_receipt'];body=casts[0]['body']
+    prior=next(z['state']for z in old['steps']if z['step']=='before_cast')
+    rows=[json.loads(line)for line in packet_data.splitlines()]
+    rows=[r for r in rows if r['epoch']==op['epoch'] and r['received_ms']>=op['started_ms']]
+    proof=proofs(rows,op['epoch'],body,prior['world']['pets']['0:'+str(selected['active_slot'])]['stats'][11],prior['world']['player']['entity_id'])
+    outcome=verify_receipt(op,body,body['request_id'],proof)
+    require(outcome in RESOLVED, 'Unresolved prior cast is not a resolved reconciliation')
+    previous=next((z['state']for z in reversed(old['steps'])if z['state'].get('world')),prior)
+    x.report.update(fixed_profile=selected,actual_outcome=outcome,active_initial_state=deepcopy(prior),
+                    active_previous_state=deepcopy(previous),prior_report_sha256=hashlib.sha256(data).hexdigest(),
+                    prior_raw_sha256=old['raw_sha256'],prior_cast_receipt=deepcopy(op),prior_raw_proofs=proof,
+                    initial_assets=full_assets(prior['world']),protected_initial_assets=active_assets(prior['world']))
+    x.save();x.page.goto(ORIGIN+'/',wait_until='domcontentloaded');x.page.wait_for_function('!!window.petTargetUI && !!window.worldPreview?.live')
+    x.select_owned_character(0,'arlen1707',label='reconcile_login');current=x.wait(ready)
+    x.snapshot('relogged',current)
+    require(writes(current)=={'zone:send:100':1,'zone:send:105':1},'Reconciliation replayed a command')
+    check_active_assets(x,current,'relogged',observation_limit_seconds=3600);x.snapshot('final_assets',current);x.close()
+    require([q['path']for q in x.report['requests']]==['/api/login','/api/characters/select','/api/logout'],
+            'Reconciliation must only login/select/logout')
+    require(not x.report['errors'] and source_hashes(x.extra_sources)==x.source,'Browser error/source drift')
+    x.report.update(status='observed_reconciled_'+outcome+'_requires_root_review',source_hashes_stable=True)
+    x.save()
+
+
+def run(x, raw, profile_id, *, revive=False, reconcile=None):
     require(profile_id in PROFILES, 'Explicit fixed profile required for execution')
     profile = fixed_profile(profile_id)
+    if reconcile is not None:
+        require(not revive,'Reconciliation forbids revival')
+        return reconcile_active(x,profile_id,reconcile)
     if 'active_slot' in profile:
         require(not revive, 'Active profile forbids revival')
         return run_active(x, raw, profile_id)
@@ -973,10 +1033,12 @@ def arguments(argv=None):
     parser.add_argument('--profile', choices=tuple(PROFILES), action='append', required=True)
     parser.add_argument('--revive-first', action='store_true', help='One ordinary8115 via normal UI before fixed15/21; never retry')
     parser.add_argument('--output', required=True)
+    parser.add_argument('--reconcile-from', help='Prior actual report; only normal login/select/logout, no skill')
     result = parser.parse_args(argv)
     if len(result.profile) != 1: parser.error('Exactly one fixed --profile is required')
     result.profile = result.profile[0]
     if result.revive_first and result.profile not in ('own-pet15-level3-v1', 'own-pet21-level3-v1'): parser.error('--revive-first is only for fixed15/21')
+    if result.reconcile_from and (result.revive_first or 'active_slot' not in fixed_profile(result.profile)): parser.error('Reconcile requires an existing active profile, no revival')
     return result
 
 
@@ -985,7 +1047,8 @@ def output_path(a):
     profile = fixed_profile(a.profile)
     out = (ROOT / a.output).resolve()
     prefix = 't919' if 'active_slot' in profile else 't915'
-    require(out.parent == ROOT / 'var' and re.fullmatch(prefix + r'-pet' + str(profile['skill']) + r'-actual[0-9]{2}', out.name),
+    mode = 'reconcile' if getattr(a,'reconcile_from',None) else 'actual'
+    require(out.parent == ROOT / 'var' and re.fullmatch(prefix + r'-pet' + str(profile['skill']) + '-' + mode + r'[0-9]{2}', out.name),
             'Fresh profile-specific output directory required')
     return out
 
@@ -1007,7 +1070,7 @@ def main():
         browser = pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless=True)
         report['browser'] = browser.version
         x = OwnedSession(browser.new_page(viewport={'width':1440,'height':1100}), out, report, extra_sources=EXTRA)
-        try: run(x, raw, a.profile, revive=a.revive_first)
+        try: run(x, raw, a.profile, revive=a.revive_first, reconcile=a.reconcile_from)
         except Exception as e:
             report.update(status='failed', failure=safe_failure(e))
             try: x.snapshot('failed_current')

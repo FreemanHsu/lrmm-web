@@ -125,7 +125,7 @@ class PetTargetLiveDriverTests(unittest.TestCase):
                         [bytes.fromhex('bd010b2800'),alarm()],
                         [bytes.fromhex('bd000b2900'),alarm()],
                         [bytes.fromhex('bd000b2800'),alarm(target=38)],
-                        [bytes.fromhex('bd000b2800'),alarm(),b'\x7b']):
+                        [bytes.fromhex('bd000b2800'),b'\x7b',alarm()]):
             proof=d.proofs(rows(*packets),10,body,50,9)
             with self.assertRaises(AssertionError):d.verify_receipt(receipt(body),body,'rid',proof)
         # Natural +1 then exact10 debit is retained separately, no fixed snapshot deduction.

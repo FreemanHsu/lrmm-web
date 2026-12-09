@@ -139,7 +139,7 @@ class PetFamilyLiveDriverTests(unittest.TestCase):
                 self.assertEqual(d.verify_receipt(receipt(body,result),body,'rid',proof), receipt(body,result)['status'])
             for packets in ([mp(50-cost),alarm(18)], [mp(50-cost,3),alarm(skill)],
                             [mp(50-cost,1),alarm(skill)], [mp(50-cost-1),alarm(skill)],
-                            [mp(50-cost),alarm(skill,caster=1)], [mp(50-cost),alarm(skill),b'\x7c']):
+                            [mp(50-cost),alarm(skill,caster=1)], [mp(50-cost),b'\x7c',alarm(skill)]):
                 with self.assertRaises(AssertionError):
                     d.verify_receipt(receipt(body),body,'rid',d.proofs(rows(*packets),10,body,50,9))
 

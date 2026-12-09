@@ -1,0 +1,325 @@
+{
+  "original_report_status": "failed",
+  "resolved_receipt": "confirmed",
+  "raw_sha256": "ad43db1875db2472da3625b6c6cd7d23f4472ec93336a13aa64822e51485517b",
+  "source_commit": "ae1d1b349c3e63d8b14cdd42ae8f33fe3eb0c550",
+  "tracked_source_count": 253,
+  "current_cache_count": 9,
+  "one_cast": true,
+  "post_confirmation_combat_delay_ms": 2.888333320617676,
+  "proof": {
+    "alarms99": [
+      {
+        "parsed": {
+          "caster_kind": 2,
+          "target_kind": 4,
+          "target_id": 24,
+          "raw_result": 1,
+          "skill": 21
+        },
+        "packet": {
+          "epoch": 515,
+          "received_ms": 2213600009.907375,
+          "data": "9918500115000000",
+          "redactions": [
+            {
+              "offset": 6,
+              "length": 2,
+              "reason": "uninterpreted_skill_value"
+            }
+          ]
+        }
+      }
+    ],
+    "adjacent_pet_mp_debits": [
+      {
+        "before": 731,
+        "after": 681,
+        "packet": {
+          "epoch": 515,
+          "received_ms": 2213599991.978416,
+          "data": "bd020ba902"
+        }
+      }
+    ],
+    "pet_mp_updates": [
+      {
+        "before": 731,
+        "after": 681,
+        "packet": {
+          "epoch": 515,
+          "received_ms": 2213599991.978416,
+          "data": "bd020ba902"
+        }
+      }
+    ],
+    "broadcasts9A": [],
+    "combat_packets": [
+      {
+        "epoch": 515,
+        "received_ms": 2213600012.795708,
+        "data": "7c1880164001d4012c00"
+      }
+    ],
+    "pet15_ends45": [],
+    "expected": {
+      "skill": 21,
+      "level": 7,
+      "mp_cost": 50
+    },
+    "context": {
+      "epoch": 515,
+      "caster": {
+        "slot": 2,
+        "generation": 3,
+        "resource": 2034,
+        "level": 200
+      },
+      "target": {
+        "kind": 4,
+        "id": 24,
+        "generation": 6,
+        "resource": 385
+      }
+    },
+    "result_closure_capture_index": 1,
+    "combat_before_result_closure": [],
+    "post_result_combat": [
+      {
+        "epoch": 515,
+        "received_ms": 2213600012.795708,
+        "data": "7c1880164001d4012c00"
+      }
+    ]
+  },
+  "asset_observations": {
+    "cast_result": {
+      "differences": [
+        {
+          "path": "/pets/0:2/stats",
+          "before": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            731,
+            65535,
+            1083
+          ],
+          "after": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65023,
+            681,
+            65535,
+            1083
+          ]
+        }
+      ],
+      "crossed_epoch": false,
+      "timers": [],
+      "vitals": [
+        {
+          "actor": "0:2",
+          "index": 10,
+          "before": 65535,
+          "after": 65023,
+          "category": "unexpected_decrease_requires_root_review"
+        },
+        {
+          "actor": "0:2",
+          "index": 11,
+          "before": 731,
+          "after": 681,
+          "category": "selected_cast_mp"
+        }
+      ],
+      "experience": [],
+      "elapsed_seconds": 0.8415199580192566,
+      "observation_limit_seconds": 600,
+      "protected_differences": []
+    },
+    "unconfirmed_recovered": {
+      "differences": [
+        {
+          "path": "/inventory/equipment/1/duration",
+          "before": 2577632,
+          "after": 2577630
+        },
+        {
+          "path": "/inventory/equipment/11/duration",
+          "before": 31542,
+          "after": 31540
+        },
+        {
+          "path": "/inventory/equipment/3/duration",
+          "before": 2577706,
+          "after": 2577704
+        },
+        {
+          "path": "/inventory/pocket/0/duration",
+          "before": 2204895,
+          "after": 2204889
+        },
+        {
+          "path": "/inventory/pocket/12/duration",
+          "before": 2204896,
+          "after": 2204890
+        },
+        {
+          "path": "/inventory/pocket/3/duration",
+          "before": 908896,
+          "after": 908890
+        },
+        {
+          "path": "/inventory/pocket/4/duration",
+          "before": 908896,
+          "after": 908890
+        },
+        {
+          "path": "/inventory/pocket/7/duration",
+          "before": 2204896,
+          "after": 2204890
+        },
+        {
+          "path": "/inventory/pocket/8/duration",
+          "before": 822496,
+          "after": 822490
+        },
+        {
+          "path": "/pets/0:2/stats",
+          "before": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65535,
+            731,
+            65535,
+            1083
+          ],
+          "after": [
+            0,
+            649,
+            414,
+            737,
+            564,
+            192,
+            122,
+            369,
+            1313,
+            849,
+            65042,
+            700,
+            65535,
+            1083
+          ]
+        }
+      ],
+      "crossed_epoch": true,
+      "timers": [
+        {
+          "group": "pocket",
+          "slot": "0",
+          "before": 2204895,
+          "after": 2204889
+        },
+        {
+          "group": "pocket",
+          "slot": "3",
+          "before": 908896,
+          "after": 908890
+        },
+        {
+          "group": "pocket",
+          "slot": "4",
+          "before": 908896,
+          "after": 908890
+        },
+        {
+          "group": "pocket",
+          "slot": "7",
+          "before": 2204896,
+          "after": 2204890
+        },
+        {
+          "group": "pocket",
+          "slot": "8",
+          "before": 822496,
+          "after": 822490
+        },
+        {
+          "group": "pocket",
+          "slot": "12",
+          "before": 2204896,
+          "after": 2204890
+        },
+        {
+          "group": "equipment",
+          "slot": "1",
+          "before": 2577632,
+          "after": 2577630
+        },
+        {
+          "group": "equipment",
+          "slot": "3",
+          "before": 2577706,
+          "after": 2577704
+        },
+        {
+          "group": "equipment",
+          "slot": "11",
+          "before": 31542,
+          "after": 31540
+        }
+      ],
+      "vitals": [
+        {
+          "actor": "0:2",
+          "index": 10,
+          "before": 65023,
+          "after": 65042,
+          "category": "cross_entry_vitals_requires_root_review"
+        },
+        {
+          "actor": "0:2",
+          "index": 11,
+          "before": 681,
+          "after": 700,
+          "category": "cross_entry_vitals_requires_root_review"
+        }
+      ],
+      "experience": [],
+      "elapsed_seconds": 5.525994540691376,
+      "observation_limit_seconds": 600,
+      "protected_differences": []
+    }
+  },
+  "limitations": [
+    "No inferred target damage from redacted99 tail or unchanged HP.",
+    "Original failure was polling-window attribution assumption; preserved unchanged.",
+    "Recovery vitals differ and do not establish persistent-save correctness.",
+    "Separate zero-cast relog evidence required."
+  ]
+}
