@@ -1,3 +1,9 @@
+# 当前有效补充 · T1050 F键单成员普通用药
+
+本条覆盖下方T708/T710“F物品只选源”和缺单成员模型的旧状态。T1048/T1049/root已接：QuickbarUI回调`onActivate(binding, source)`仅pointer/function-key，只有原守卫后的F路径携带后者；binding/localStorage/MIME不变。十项zero-delay普通药仅当前唯一有效成员可直用，none/多选不默认主人；技能/延迟药与鼠标仍原预览。完整接口及有限验证见 [T1050集成](tasks/T1050-quickbar-item-integration.md)。
+
+GameplayUI.useStat(beforeDispatch=null)、PetStatItemUI.confirm(beforeDispatch=null)可选最终同步严格true检查；调用后重新核自身源/当前角色与未决状态，宠路径最后检查至post无paint空隙。新主人直用的statItemFlight只为本地未决锁，HTTP完成不释放；statItemBusy接共享门，匹配当前ID/完整意图及权威双证才释放，明确零发送拒绝与新epoch分别处理。不得保存target/generation/前像为快捷偏好，不创造药效/数量或重发。真实实服状态只认CURRENT；正常页面合成结果不能替代84/85/BD。
+
 # 当前有效补充 · T1041 神树后续询问
 
 本条覆盖下方任务2完成态“后续尚未接入”的工程状态；普通 NPC open 仍拒绝完成态，不把打开窗口变成写入。精确接口以 [T1041合同](tasks/T1041-tree-handoff-integration-contract.md) 为准。T1040纯模型8679a947、T1042日志00cde826/12618796、T1043组件f6e1485b及root宿主/正常任务面板已集成；部署和实服状态只认CURRENT。

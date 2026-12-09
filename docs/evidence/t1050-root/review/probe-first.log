@@ -1,0 +1,42 @@
+[
+  {
+    "case": "owner_guard_new_pending",
+    "posts": 1
+  },
+  {
+    "case": "owner_guard_new_unknown",
+    "posts": 1
+  },
+  {
+    "case": "owner_guard_new_conflict",
+    "posts": 1
+  },
+  {
+    "case": "owner_guard_new_unconfirmed",
+    "posts": 1
+  },
+  {
+    "case": "owner_synchronous_reentry",
+    "posts": 1
+  },
+  {
+    "case": "pet_synchronous_reentry",
+    "posts": 1
+  },
+  {
+    "case": "old_owner_http_world",
+    "notes": 0
+  },
+  {
+    "case": "old_owner_http_stream",
+    "notes": 0
+  },
+  {
+    "case": "old_owner_http_epoch",
+    "notes": 0
+  },
+  {
+    "case": "old_owner_http_generation",
+    "notes": 0
+  }
+]

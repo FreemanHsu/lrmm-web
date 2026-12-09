@@ -1,0 +1,54 @@
+[
+  {
+    "case": "owner_guard_new_pending",
+    "posts": 0
+  },
+  {
+    "case": "owner_guard_new_unknown",
+    "posts": 0
+  },
+  {
+    "case": "owner_guard_new_conflict",
+    "posts": 0
+  },
+  {
+    "case": "owner_guard_new_unconfirmed",
+    "posts": 0
+  },
+  {
+    "case": "owner_synchronous_reentry",
+    "posts": 1
+  },
+  {
+    "case": "pet_synchronous_reentry",
+    "posts": 1
+  },
+  {
+    "case": "old_owner_http_world",
+    "notes": 0
+  },
+  {
+    "case": "old_owner_http_stream",
+    "notes": 0
+  },
+  {
+    "case": "old_owner_http_epoch",
+    "notes": 0
+  },
+  {
+    "case": "old_owner_http_generation",
+    "notes": 0
+  },
+  {
+    "case": "owner_transport_unknown_repeat",
+    "posts": 2,
+    "busy": true,
+    "operation": null
+  },
+  {
+    "case": "owner_late_error_generation",
+    "notes": [
+      "synthetic old-generation failure"
+    ]
+  }
+]

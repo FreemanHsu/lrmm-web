@@ -34,7 +34,7 @@ class GameplayUI {
  selectDrop(id){this.generation++;this.selectedDrop=id||null;const d=this.world?.drops[this.selectedDrop];this.selectedDropSnapshot=d&&[0,1].includes(d.kind)?this.dropExpected(d):null;this.selectedDropContext={world:this.world,epoch:this.v.live.epoch,stream:this.v.live.generation};this.paint()}
  ordinaryPickupBlocked(){const w=this.world,p=w?.player;if(!Number.isInteger(p?.hp)||p.hp<=0||p.status===1)return '角色未处于可拾取的存活状态';if(w?.combat?.target||this.fighting.size)return '请先停止战斗，再拾取物品';if(['inventory_operation','shop_operation','pet_operation','skill_operation'].some(k=>!w?.[k]?.prior_session&&['pending','conflict','unconfirmed'].includes(w?.[k]?.status))||Object.keys(w?.pickup_pending||{}).length||window.npcUI?.flow?.pending||window.npcUI?.flow?.uncertain)return '请等待当前操作结束或重新同步';return ''}
  coreBlocked(){const w=this.world,p=w?.player;if(w?.skill_operation?.status==='pending')return '请等待技能结果同步';if(w?.pets_snapshot_complete!==true)return '宠物口袋尚未完整同步';if(!Number.isInteger(p?.hp)||p.hp<=0||p.status===1)return '角色未处于可拾取的存活状态';if(Object.values(w.pets||{}).filter(p=>p.storage===1).length>=20)return '宠物口袋已满（20/20）';if(['pending','conflict','unconfirmed'].includes(w.inventory_operation?.status)||Object.keys(w.pickup_pending||{}).length||window.npcUI?.flow?.pending||window.npcUI?.flow?.uncertain)return '请等待当前操作结束或重新同步';return ''}
- async post(path,data){if(!this.v.live.ready)throw Error('连接未就绪');if((window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.ownerCleanseUI?.busy||window.ownerSnatcherUI?.busy||window.fireballUI?.busy||((window.monsterStunUI?.busy||(window.areaStunUI?.busy||(window.areaHealUI?.busy||window.areaDamageUI?.busy)))||(window.petStatItemUI?.busy||(window.dyeItemUI?.busy||window.equipmentEnchantUI?.busy)))))||window.skillLearningUI?.busy||window.questActionUI?.busy))throw Error('请先结束当前角色或技能操作');if(window.equipmentUI?.busy)throw Error('请等待装备结果同步');if(window.shopSaleUI?.busy)throw Error('请等待出售结果同步');if(window.storageUI?.busy||window.starterRewardUI?.busy)throw Error('请先取消奖励预览或等待奖励状态同步');return this.v.live.post(path,{...data,epoch:this.v.live.epoch})}
+ async post(path,data){if(this.statItemBusy&&!(path==='/api/inventory/use-stat'&&data?.request_id===this.statItemFlight.request_id))throw Error('请同步当前用药结果；不会重复提交');if(!this.v.live.ready)throw Error('连接未就绪');if((window.growthUI?.busy||window.skillAllocationUI?.busy||(window.selfEvasionUI?.busy||(window.petHealUI?.busy||window.ownerCleanseUI?.busy||window.ownerSnatcherUI?.busy||window.fireballUI?.busy||((window.monsterStunUI?.busy||(window.areaStunUI?.busy||(window.areaHealUI?.busy||window.areaDamageUI?.busy)))||(window.petStatItemUI?.busy||(window.dyeItemUI?.busy||window.equipmentEnchantUI?.busy)))))||window.skillLearningUI?.busy||window.questActionUI?.busy))throw Error('请先结束当前角色或技能操作');if(window.equipmentUI?.busy)throw Error('请等待装备结果同步');if(window.shopSaleUI?.busy)throw Error('请等待出售结果同步');if(window.storageUI?.busy||window.starterRewardUI?.busy)throw Error('请先取消奖励预览或等待奖励状态同步');if(path==='/api/inventory/use-stat'&&data?.request_id===this.statItemFlight?.request_id)this.statItemFlight.mayHaveSent=true;return this.v.live.post(path,{...data,epoch:this.v.live.epoch})}
  async run(fn){if(this.busy)return;const world=this.world,epoch=this.v.live.epoch,stream=this.v.live.generation,valid=()=>this.world===world&&this.v.live.epoch===epoch&&this.v.live.generation===stream;this.busy=true;this.paint();try{await fn()}catch(e){if(valid())this.note(e.message)}finally{if(valid()){this.busy=false;this.paint()}}}
  note(s){document.getElementById('battle-status').textContent=s}
  sync(world){this.forestSuspended=false;this.forestGeneration++;this.forestLayer?.clear();this.resetConsumableDelay();this.selectedPet=null;this.inventorySelection=null;this.inventoryDestination=null;this.generation++;this.world=world;this.receiveConsumableDelay(world?.consumable_delay_state);this.selected=null;this.selectedDrop=null;this.selectedDropSnapshot=null;this.busy=false;this.attacks.clear();this.fighting.clear();this.hits=[];this.log=[];this.paint();this.note('已从服务器重建战斗、地面物品、背包和宠物口袋；请选择目标。');this.inventoryNote('背包已从服务器同步。点击物品，再选择一个空槽。');const history=world?.inventory_previous,previous=history?.operation;if(history?.prior_session===true&&Number.isSafeInteger(history.original_epoch)&&history.original_epoch<this.v.live.epoch&&previous?.kind==='pickup_item'){const status={pending:'等待确认',confirmed:'已确认',rejected:'已拒绝',conflict:'结果冲突',unconfirmed:'确认不完整'}[previous.status]||'结果待核对';const message=`上次普通拾取记录：${status}，${previous.recovery_required?'后续消息与原结果矛盾，请核对恢复后的背包；':''}仅供核对；新快照不会补记旧请求成功。`;this.note(message);this.inventoryNote(message)}if(history?.prior_session===true&&Number.isSafeInteger(history.original_epoch)&&history.original_epoch<this.v.live.epoch&&previous?.kind==='use_stat'){this.inventoryNote(`上次${previous.stat==='mp'?'MP':'HP'}物品使用未完整确认；当前背包和属性已重新同步，请核对后重新选择，不会自动重发。`)}if(world?.inventory_operation?.kind==='pickup_item'&&!world.inventory_operation.prior_session)this.event({type:'inventory_operation',epoch:this.v.live.epoch,operation:world.inventory_operation})}
@@ -299,14 +299,45 @@ class GameplayUI {
   if(!Number.isInteger(p.hp)||!Number.isInteger(p.max_hp)||p.hp<=0||p.hp>p.max_hp||p.max_hp>65535||p.status===1||!Number.isInteger(before)||!Number.isInteger(maximum)||before<0||before>maximum||maximum>65535)return null;
   return {profile,before,maximum};
  }
- async useStat(){
+ get statItemBusy(){
+  const f=this.statItemFlight;if(!f||f.epoch!==this.v.live.epoch)return false;
+  const o=this.world?.inventory_operation,p=this.world?.player,fields=['slot','item','count','option','option_level','duration','synergy','synergy_level'];
+  const current=p&&p.name===f.owner.name&&p.type===f.owner.type&&p.entity_id===f.owner.entity_id;
+  if(current&&o?.kind==='use_stat'&&o.request_id===f.request_id&&!o.prior_session&&(o.epoch===undefined||o.epoch===f.epoch)&&o.status==='confirmed'&&o.source_slot===f.selection.source_slot&&o.item&&Object.keys(o.item).length===fields.length&&fields.every(k=>o.item[k]===f.selection.expected[k])&&o.stat===f.profile.stat&&o.stat_index===f.profile.stat_index&&o.profile_id===(f.profile.profile_id||'ordinary-character-stat-zero-delay-v1')&&o.observed?.source===true&&o.observed.stat===true&&Number.isInteger(o.observed.value)&&o.observed.value>=0&&o.observed.value<=65535){this.statItemFlight=null;return false}
+  return true;
+ }
+ async useStat(beforeDispatch=null){
+  if(this.statItemBusy)throw Error('请同步当前用药结果；不会重复提交');
   const selected=this.consumableSelection();if(!selected)throw Error('请选择当前可用的普通HP或MP物品');
   if(!this.world.inventory_operation?.prior_session&&['pending','unknown','conflict','unconfirmed'].includes(this.world.inventory_operation?.status))throw Error('请等待物品操作结果同步');
   const selection=structuredClone(this.inventorySelection),epoch=this.v.live.epoch,stream=this.v.live.generation,generation=this.generation,world=this.world;
-  const result=await this.post('/api/inventory/use-stat',{...selection,request_id:crypto.randomUUID()});
-  if(epoch!==this.v.live.epoch||stream!==this.v.live.generation||generation!==this.generation||world!==this.world)return;
+  const valid=()=>epoch===this.v.live.epoch&&stream===this.v.live.generation&&generation===this.generation&&world===this.world;
+  if(beforeDispatch!==null){
+   const owner=JSON.stringify(world.player),profile=JSON.stringify(selected),choice=JSON.stringify(selection);
+   if(typeof beforeDispatch!=='function'||beforeDispatch()!==true||!this.v.live.ready||!valid()||JSON.stringify(world.player)!==owner||JSON.stringify(this.consumableSelection())!==profile||JSON.stringify(this.inventorySelection)!==choice||JSON.stringify(world.inventory?.pocket?.[selection.source_slot])!==JSON.stringify(selection.expected))throw Error('快捷用药的成员、源或连接已变化；未发送请求');
+   if(this.statItemBusy||!world.inventory_operation?.prior_session&&['pending','unknown','conflict','unconfirmed'].includes(world.inventory_operation?.status))throw Error('请等待物品操作结果同步');
+  }
+  const request_id=crypto.randomUUID(),token=beforeDispatch===null?null:{request_id,epoch,selection,profile:structuredClone(selected.profile),owner:{name:world.player.name,type:world.player.type,entity_id:world.player.entity_id}};
+  if(token)this.statItemFlight=token; // Local unresolved intent, never a server receipt.
+  let result;
+  try{result=await this.post('/api/inventory/use-stat',{...selection,request_id})}
+  catch(error){
+   if(!valid())return;
+   if(token){
+    // An authoritative receipt wins even if HTTP subsequently fails. Unknown
+    // delivery keeps the local lock until matching authority or a new epoch.
+    const locked=this.statItemBusy;
+    if(!locked)return;
+    if((!token.mayHaveSent||error?.serverRejected&&world.inventory_operation?.request_id!==token.request_id)&&this.statItemFlight===token)this.statItemFlight=null;
+    else this.inventoryNote('用药结果未明，请同步当前连接核对；不会自动重发。');
+   }
+   throw error;
+  }
+  if(!valid())return;
+  if(token)this.statItemBusy; // Reconcile only a matching authoritative receipt.
   if(result.status==='pending'&&!(world.inventory_operation?.request_id===result.request_id&&world.inventory_operation.status!=='pending'))this.inventoryNote(`使用请求已发送，等待服务器${selected.profile.stat.toUpperCase()}和数量确认。`);
  }
+
  async useHp(){
   const selection=this.inventorySelection;if(selection?.expected.item!==3704)throw Error('请选择普通HP补充药水');
   const epoch=this.v.live.epoch,generation=this.generation;
@@ -341,7 +372,7 @@ class GameplayUI {
   $('drop-pickup').title=coreReason;$('drop-cancel').disabled=!this.selectedDrop;$('drop-list').disabled=!ready||actionBusy;
   $('actor-health').textContent=w?[`角色 ${w.player.hp}/${w.player.max_hp} · ${w.player.hp===0?'死亡':this.fighting.has(3)?'接近／攻击中':'待命'}`,...Object.values(w.pets).filter(p=>p.storage===0).map(p=>`宠物${p.slot+1} ${this.name(p.resource)} ${p.hp}/${p.max_hp} · ${p.hp===0?'死亡':this.fighting.has(p.slot)?'接近／攻击中':'跟随'}`)].join('　｜　'):'未连接真实服务器';
   $('combat-log').textContent=this.log.join('\n')||'普通攻击结果将在这里显示';
-  const inventoryBusy=actionBusy||(!w?.inventory_operation?.prior_session&&['pending','unknown','conflict','unconfirmed'].includes(w?.inventory_operation?.status));
+  const inventoryBusy=actionBusy||this.statItemBusy||(!w?.inventory_operation?.prior_session&&['pending','unknown','conflict','unconfirmed'].includes(w?.inventory_operation?.status));
   this.paintConsumableDelay($('inventory-use-hp'),this.consumableSelection(true),ready,inventoryBusy);
   $('inventory-move').disabled=!ready||inventoryBusy||!this.inventorySelection||this.inventoryDestination===null;
   $('inventory-cancel').disabled=inventoryBusy||!this.inventorySelection;

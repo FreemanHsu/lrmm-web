@@ -1,0 +1,32 @@
+[
+  {
+    "gate": "questActionUI",
+    "mayHaveSent": false,
+    "statItemBusy": false,
+    "posts": 0
+  },
+  {
+    "gate": "equipmentUI",
+    "mayHaveSent": false,
+    "statItemBusy": false,
+    "posts": 0
+  },
+  {
+    "gate": "shopSaleUI",
+    "mayHaveSent": false,
+    "statItemBusy": false,
+    "posts": 0
+  },
+  {
+    "gate": "storageUI",
+    "mayHaveSent": false,
+    "statItemBusy": false,
+    "posts": 0
+  },
+  {
+    "gate": "starterRewardUI",
+    "mayHaveSent": false,
+    "statItemBusy": false,
+    "posts": 0
+  }
+]

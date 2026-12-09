@@ -146,14 +146,27 @@ class PetStatItemUI {
   const key=token&&token.epoch+':'+token.request_id;if(!waiting()||this.refreshed.has(key))return;this.refreshed.add(key);
   try{await this.v.live.refresh()}catch{if(waiting()){this.note='同步未完成，请使用“同步当前连接”核对；不要重复用药。';this.paint()}}
  }
- async confirm(){
+ async confirm(beforeDispatch=null){
   this.paint();if(this.gate()||!this.previewValid()||this.delayRemaining(this.preview.profile)!==0)return false;
   const token={...this.preview,request_id:crypto.randomUUID()};
   if(!/^[A-Za-z0-9_-]{1,80}$/.test(token.request_id)||this.retired.has(this.key(token.request_id))||this.operation?.request_id===token.request_id){this.note='请求标识已使用，请重新预览；未发送请求。';this.preview=null;this.paint();return false}
   const body={epoch:token.epoch,request_id:token.request_id,source_slot:token.source_slot,expected:copy(token.expected),target:copy(token.target),expected_pet:copy(token.expected_pet)};
-  if(this.operation)this.retired.add(this.key(this.operation.request_id));this.operation=null;this.flight=token;this.resetChoice();this.note='用药请求发送中；数量和宠物属性以服务器为准。';this.paint();let refresh=false;
+  if(beforeDispatch!==null){
+   let accepted=false;
+   try{accepted=typeof beforeDispatch==='function'&&beforeDispatch()===true}catch{}
+   if(!accepted||!this.current(token)||this.gate()||!this.previewValid()||this.preview.source_slot!==token.source_slot||!sameSource(this.preview.expected,token.expected)||!sameTarget(this.preview.target,token.target)||!equal(this.preview.expected_pet,token.expected_pet,PET)){
+    if(this.current(token)){this.note='快捷用药的成员、源或连接已变化；未发送请求。';this.paint()}
+    return false;
+   }
+  }
+  if(this.operation)this.retired.add(this.key(this.operation.request_id));this.operation=null;this.flight=token;this.resetChoice();this.note='用药请求发送中；数量和宠物属性以服务器为准。';
+  // Direct F-key checks run after the last preparatory paint. Keep the flight
+  // reserved synchronously, then dispatch before any further repaint callback.
+  if(beforeDispatch===null)this.paint();let refresh=false;
   try{
-   const result=await this.v.live.post('/api/inventory/use-pet-stat',body);
+   const pending=this.v.live.post('/api/inventory/use-pet-stat',body);
+   if(beforeDispatch!==null)this.paint();
+   const result=await pending;
    if(this.current(token)&&this.flight?.request_id===token.request_id&&(!this.operation||result?.status!=='pending'&&this.operation.status==='pending'))refresh=true;
   }catch(error){
    if(this.current(token)&&this.flight?.request_id===token.request_id&&(!this.operation||this.operation.status==='pending')){

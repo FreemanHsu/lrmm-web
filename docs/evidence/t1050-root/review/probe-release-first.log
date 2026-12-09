@@ -1,0 +1,14 @@
+{
+  "case": "prior_confirmed_then_new_explicit_rejection",
+  "posts": 1,
+  "statItemBusy": true,
+  "operation": {
+    "kind": "use_stat",
+    "request_id": "previous-confirmed",
+    "status": "confirmed"
+  },
+  "notes": [
+    "用药结果未明，请同步当前连接核对；不会自动重发。",
+    "not submitted"
+  ]
+}

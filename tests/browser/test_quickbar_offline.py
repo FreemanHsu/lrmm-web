@@ -20,7 +20,7 @@ SETUP=r'''async state=>{
  const banner=document.createElement('div');banner.textContent='OFFLINE / SYNTHETIC · 快捷栏入口 · 零实服请求';banner.style='background:#8b1616;color:white;padding:8px';document.getElementById('quickbar').prepend(banner);
 }'''
 def verify(page,out,r):
-    r.update(historical_state_replay=True,synthetic_inventory=True,limits=['No real skill/item operation or original Windows comparison.','No pet shortcuts or original F-key single-actor direct-use yet.'])
+    r.update(historical_state_replay=True,synthetic_inventory=True,limits=['No real skill/item operation or original Windows comparison.','This legacy check covers pointer item previews; F-key member item dispatch is checked separately.'])
     state=json.loads((ROOT/HISTORY).read_text())['steps'][-1]['state']
     def check(js,label):
         assert page.evaluate(js),label;r['checks'].append(label)
@@ -34,8 +34,8 @@ def verify(page,out,r):
     page.locator('#self-evasion-cancel').click()
     check('selfEvasionUI.preview===null','normal cancel')
     bind('item:3705:0',10)
-    page.locator('#quickbar-bind').blur();page.keyboard.press('F1')
-    check('gameplay.inventorySelection?.source_slot===15 && !document.getElementById("bag-panel").hidden','second page F1 selects current item')
+    page.locator('#quickbar-bind').blur();page.locator('[data-quickbar-slot="10"]').click()
+    check('gameplay.inventorySelection?.source_slot===15 && !document.getElementById("bag-panel").hidden','second page pointer previews current item')
     page.locator('#inventory-cancel').click()
     page.evaluate('()=>{delete __quickState.world.inventory.pocket[15];__quickState.world.inventory.pocket[16]={slot:16,item:3705,count:1,option:0,option_level:0,duration:0,synergy:0,synergy_level:0}}')
     page.evaluate('__quickSeed()');page.locator('#quickbar-target').select_option('10');page.locator('[data-quickbar-slot="10"]').click()
