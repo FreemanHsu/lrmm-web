@@ -63,3 +63,7 @@ root请求修正两处兼容后停止。只读核 `var/t1019-actual01/report.jso
 positive_proof现由实际调用传入receipt。source核 `gateway.standalone` 的snapshot bridge_ms、RX received_ms与 `pet_positive_session` callback write_started_ms 均来自 `bridge.now()`。采集offset前移到before_cast快照之前，按 `before.bridge_ms < received_ms <= write_started_ms` 仅折叠同epoch当前caster实际BC/BD，再要求重建MP精确等于receipt.expected.mp；快照已覆盖旧包不重复折叠，仅实写后RX进入三证。自然MP例50→52在写前，真实扣费52→36在写后，可正常confirmed。clock缺失/逆序、漏包或MP基线不一致保留实际receipt及review_reason，观察结论unconfirmed/根审，不把它报为产品错误，不重发。原raw/HPMP不改。
 
 新增close schema矩阵、BC夹带、一个写前自然回MP场景后共16项定向离线通过（0.241秒），其中含原全部函数/类AST保护和完整正常流程；未重复已过211项集合。日志 `compat-initial.log`（15项）、`compat-final.log`（16项）。没有实际登录/HTTP/SQL/网络/Chrome/服务操作，没有改原T1019报告或主树。本次提交后再次停止。
+
+## 首次actual01后的有限刷新观察修正
+
+698普通8115真实8→7/A4，699新67/state0及正常8F/BC召唤；首次18原99结果0/MP65不变/无45已根审，实际失败样本保留。其后reload观察Error，正常offline700；原异常message为空，不能证明具体JS异常。旧代码在DOMContentLoaded后立即经worldPreview.live.get轮询，存在模块尚未初始化的读取间隙。仅positive_run加显式最长15秒客户端模块就绪屏障，再走原authoritative ready轮询；记录navigation/client-ready/state/verified阶段，缺证仍退出，零重发。16项既有专项通过，不代表原失败已变通过。原active278需要正常只召回收束，不重新复活或自动补发。

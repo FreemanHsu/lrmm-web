@@ -1,0 +1,57 @@
+{
+  "status": "verified_first_real_pet18_result0_after_revive_and_summon",
+  "report_sha256": "d75868296df00dc3ecdff0664186f95897d671fff3b450e9502116e1219fe9d5",
+  "raw_sha256": "bb59931bb1d61b5e1dca24fd6b79cf84c4a25f691abd95ae5b85371c576c619c",
+  "source_commit": "a4188998a00daf042601e0ae98afebe7936469a2",
+  "source_unchanged": true,
+  "revival": {
+    "epoch": 698,
+    "item": 8115,
+    "slot": 2,
+    "before": 8,
+    "after": 7,
+    "pet": 278,
+    "pocket": 5,
+    "new67_epoch": 699
+  },
+  "summon": {
+    "epoch": 699,
+    "resource": 278,
+    "level": 35,
+    "owner_level": 20,
+    "active_slot": 0,
+    "actual_success": true
+  },
+  "cast": {
+    "epoch": 699,
+    "skill": 18,
+    "level": 3,
+    "raw_result": 0,
+    "outcome": "failed",
+    "pet_mp_before": 65,
+    "pet_mp_after": 65,
+    "owner_effect5": false,
+    "unique_send98": true,
+    "raw_alarm": [
+      {
+        "epoch": 699,
+        "received_ms": 2255830956.804666,
+        "data": "99160c0012000000",
+        "redactions": [
+          {
+            "offset": 6,
+            "length": 2,
+            "reason": "uninterpreted_skill_value"
+          }
+        ]
+      }
+    ]
+  },
+  "full_other_assets_verified": true,
+  "normal_close_verified": true,
+  "offline_epoch": 700,
+  "active_pet_remains": true,
+  "hard_refresh": "Unaccepted: Error during page evaluation after reload; latest failed_current obtained same complete state, no extra POST. Exact browser exception text unavailable.",
+  "next": "Only fresh full assets/active278 recall and recovery; never repeat revival or unknown actions",
+  "save_claim": false
+}

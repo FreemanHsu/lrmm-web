@@ -1,0 +1,11 @@
+{
+  "status": "verified_slot2_pet18_baseline",
+  "report_sha256": "2a0e3dd16fe7120de12d18185c193f8cca528c1f4170f6f1a719ff716d4f8b15",
+  "source_commit": "6187d2829e0f5dfea6455f5ddea4cd1d3e760724",
+  "baseline_step": "before_normal_close",
+  "baseline_state_sha256": "9666c85ce71bddeb7587f2e271503527674c4d27d22338702a4de94007e95864",
+  "full_other_assets_verified": true,
+  "raw_replay_verified": true,
+  "normal_close_verified": true,
+  "growth_root_review_sha256": "2a10cee136da5b0b7eaf8a4db04fc4d2f0f92d884553fcdde3e6998ee66aa71c"
+}

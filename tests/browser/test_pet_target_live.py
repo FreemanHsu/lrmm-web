@@ -1728,10 +1728,16 @@ def positive_run(x, raw, reference, *, revive=False):
     x.save()
     # Browser refresh is a read-only restoration check; it cannot re-POST18.
     count=len(x.report['requests']); counts=writes(s); oldepoch=s['epoch']
-    x.page.reload(wait_until='domcontentloaded'); s=x.wait(ready)
+    x.report['observation_stage']='hard_refresh_navigation';x.save()
+    x.page.reload(wait_until='domcontentloaded')
+    x.report['observation_stage']='hard_refresh_client_ready';x.save()
+    x.page.wait_for_function('() => !!window.worldPreview?.live?.get && !!window.petPositiveUI && !!window.petUI',timeout=15000)
+    x.report['observation_stage']='hard_refresh_authoritative_state';x.save()
+    s=x.wait(ready)
     require(count == len(x.report['requests']) and s['epoch'] == oldepoch and writes(s) == counts, 'Hard refresh replayed a command')
     require(s.get('pet_positive_operation') == x.report['cast_receipt'], 'Hard refresh changed the frozen positive receipt')
     x.snapshot('hard_refreshed',s); x.report['hard_refresh_zero_POST']=True
+    x.report['observation_stage']='hard_refresh_verified';x.save()
     positive_scope(s,active=True); positive_compare(x,baseline,s,'hard_refreshed',after_key='0:0')
     if outcome == 'unconfirmed':
         s=positive_resync(x,s,'unconfirmed_recovered')
