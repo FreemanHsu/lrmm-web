@@ -1,3 +1,7 @@
+## 待实施：主人25解毒术原合同 · T999/T1000
+
+十进制25=解毒，17=宠治愈。原25对本人/自有存活出战宠清effect8和15的到期时间，不清9；已有8毒本人和所有自宠均不能要求25:10开始45。施放MP+99与逐槽45结束观察分开；45无因果/请求标识，自宠目前无完整效果表来源，不借主人66。无毒也可消费成功，不能冒充解除有毒。原三级40/50/60MP、8格、3000/4000/5000CD；当前配置未核，不开放按钮。T999四源/47窗口root重核、T1000独立21项通过，原证/接口未变；并发文档漂移独立记录。证据evidence/t999-owner-cleanse-contract、t1000-cleanse-review。
+
 ## 当前抢夺术5七级原表现接线 · T997
 
 在T995原三证接口之上，正常页只把当前可信skill_operation交给OwnerSnatcherPresentation。固定type0/lv7、ef230单目标层及一次94；目标key/resource/entry_generation和对象锁定，25ms逻辑tick，750ms主人动作、1850ms完成/1875ms清理。快照/历史/重复/旧代不回播，不写HP/MP。共享缓存263项；其他等级、目标受击动作音效和Windows仍欠。见tasks/T997-owner-snatcher-presentation.md与evidence/t997-root。
