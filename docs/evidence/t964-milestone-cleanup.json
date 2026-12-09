@@ -1,0 +1,18 @@
+{
+  "task": "t964",
+  "head": "5da9e462f24108f00485b8ace29d85b3590a95a8",
+  "branch": "refs/heads/codex/t964-owner-speed-live",
+  "stable_patch_equal": true,
+  "integrations": [
+    [
+      "5da9e462",
+      "4cd67b76"
+    ]
+  ],
+  "bundle_verified": true,
+  "bundle_sha256": "7fdc6320b7630494f63a35ea89c9c477afdca0225ddc32e4cfe02178c3f8bf26",
+  "status": "verified_archived_worktree_and_exact_branch_removed",
+  "archived_var_count": 4,
+  "archive_manifest_sha256": "fa9577d1141bde2b2d714181f6ecfaa1c7812ce278964889cb1a02c5b2631cbc",
+  "archive_path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t964"
+}

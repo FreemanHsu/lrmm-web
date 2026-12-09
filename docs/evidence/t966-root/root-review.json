@@ -1,0 +1,18 @@
+{
+  "status": "accepted_normal_page_selection_fix",
+  "actual_game_server": false,
+  "js_selection_groups": 9,
+  "legacy_self_groups": 32,
+  "speed_ui_groups": 15,
+  "normal_browser_checks": 8,
+  "visual_review": [
+    "28 retainsselected with70MP/25s/8min/active effect",
+    "User-selected1 remains selected; prior28receipt separately named"
+  ],
+  "root_cause": "Reproduced real LiveConnection refresh phase before SSE; clear lost preference. Actual01 did not record HTTP/SSE delivery ordering, so matching reproducible path only.",
+  "first_browser_stop": "Sandbox PermissionError before browser/playwright/server startup; retained. Approved isolated rerun passed.",
+  "limits": [
+    "No additional actual28cast or saved-state acceptance",
+    "Original28visuals and Windows remain separate"
+  ]
+}
