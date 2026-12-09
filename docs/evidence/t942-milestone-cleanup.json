@@ -1,0 +1,53 @@
+{
+  "milestone": "Original014 resource/build/root consumer/normalChrome and current configuration accepted; live route retained T944.",
+  "rows": [
+    {
+      "task": "t942",
+      "worktree": "/Users/jun/.codex/worktrees/t942/lrmm-web",
+      "branch": "codex/t942-map014-build",
+      "base": "db125c61a6a273d0858f7836045b02e0e1897c1a",
+      "head": "d563e6b1cd9e2eae4bba4eea3f578239a43c15ad",
+      "stopped": true,
+      "ignored_files": [
+        "var/t942-assets/after/maps/014/ground-atlas.png",
+        "var/t942-assets/after/maps/014/objects-atlas.png",
+        "var/t942-assets/after/maps/014/world-data.js",
+        "var/t942-assets/after/maps/014/world-validation.json",
+        "var/t942-assets/after/maps/014/world.json",
+        "var/t942-assets/archive-manifest.json",
+        "var/t942-assets/before/map-preview-specs.json",
+        "var/t942-assets/before/map-registered-regions.json",
+        "var/t942-assets/build.log",
+        "var/t942-assets/input-output-manifest.json",
+        "var/t942-assets/inspection.json",
+        "var/t942-assets/source-replay.json",
+        "var/t942-assets/tests-01.log",
+        "var/t942-assets/tests-final.log",
+        "var/t942-assets/validation.json"
+      ],
+      "patches": [
+        {
+          "original": "d563e6b1cd9e2eae4bba4eea3f578239a43c15ad",
+          "integrated": "be292c7a86f0d49f221ece51d43dfd6b71a77bf5",
+          "exact_patch_sha256": "82db68ad6df5ca94d52e23f822e5f323bed097f4592a491df02d9dc39f41cdf7"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "plan_sha256": "5bd0f6bf702908af644b4b3c17a7fdce9cbf22308d9877d370661e0ba3d90380",
+  "tool_sha256": "064306421f90a7f4c033a68cd6a84f01c0aa7f913ba19d1b3180f819e6eec61f",
+  "bundle": "var/milestone-archives/t942/accepted-task-branches.bundle",
+  "bundle_sha256": "7105baa0bec121cd742e9b80d26ad14b8dd9e7df059839ff50af144249b48d91",
+  "bundle_verified": true,
+  "complete": true,
+  "attachments_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client",
+    "codex/t943-choice-mirror-assets",
+    "codex/t944-map014-live-mode"
+  ],
+  "retained_reasons": "Active NPC original-appearance and014 live-route tasks plus main/current integration."
+}

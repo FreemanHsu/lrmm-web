@@ -17,7 +17,7 @@
 
 ## 进程、操作权与最新实际
 
-root自有网关PID64371/SSH64370、工具session7154，cwd主库、仅127.0.0.1:18800，加载eb0850c2（产品ad22cbf9）；重启后实际只读确认offline540/world为空/zone_connections0，指纹var/t937-loaded-runtime.json。旧50138/50137已在核offline540/cwd/command后正常关闭，端口确认释放才启动新进程；此前41605/41604也已退出。不复用旧session或坐标。T927及T928两份租约均released；当前无账号执行者。
+root自有网关PID69422/SSH69421、工具session58781，cwd主库、仅127.0.0.1:18800，加载a395a457（产品dbad0732/014）；重启后实际只读确认offline554/world为空/zone_connections0，指纹var/t942-loaded-runtime.json。旧64371/64370在核offline554及来源后正常关闭。旧50138/50137已在核offline540/cwd/command后正常关闭，端口确认释放才启动新进程；此前41605/41604也已退出。不复用旧session或坐标。T927及T928两份租约均released；当前无账号执行者。
 
 T927 source1bb838d6：526专用slot2入003[35,189]→527进006[61,219]→真实内侧移动[61,213]→刷新零POST→528一次resync只有64/69→529回003[76,35]→530正常退出。30实际75/四66/两B0、431原包；250跟踪源码/16缓存核同。全部完整资产及恢复资产差异零；root已查看内部场景/主人/移动反馈。006实体/掉落快照为空，截图黄色图形不能直接解释为缺资源演员；原版同位置视觉/动画仍待；没有本轮SQL或重登保存核对。证据evidence/t927-map006-actual01/verify.py及root-review.json。
 
@@ -76,3 +76,5 @@ T937当前有限收束：actual03/04均只移动、零98/零经济意图，已�
 T941里程碑清理已执行：T940/T941两树/分支/附件移除，三提交补丁精确等价/无独有var/verified bundle归档，证evidence/t941-milestone-cleanup.json。仅保留main/当前集成与T942待验014树，其15独有var产物尚未归档清理；未丢弃欠验功能。
 
 T942d563e6b1→be292c7a已根审并接014消费者/共享缓存，62原源注册+18会话/JS+正常Chrome4通过，235缓存核hash/旧11仅33provenance替换，现gate/zone两查询匹配；evidence/t942-root。状态已实现未实服。当前gateway64371仍载旧eb0850c2，**不得再游戏登录，须先正常重启加载新manifest消费pin**；现offline554无租约。T942树仍留15独有var待归档清理。NPC图标勘误：实际5:28为resource260，不是257，已追加root证据更正。
+
+T942里程碑已清理：一树/分支/附件，原补丁精确等价、15独有var和verified bundle归档，证evidence/t942-milestone-cleanup.json。当前只保留main/集成与活跃T943选择之镜256/邻近260原外观、T944复用地图驱动的014正常路由模式。T943只NPC builder/自身缓存，T944只既有driver模式，均无实服权限；root持公共代码与实际操作调度。新gateway69422/SSH69421/session58781已载014清单、offline554，旧64371不再运行；此前“不得登录旧pin”告警已通过协调重启解除。
