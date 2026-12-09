@@ -4,7 +4,7 @@
 
 ## 代码、运行与操作权
 
-- 主库 `/Users/jun/Repos/lrmm-web`，集成分支 `codex/1707-complete-client`。T1077/T1078共同基线78c5b95b；root正在接T1079公共发送/HTML/表现隔离。NPC300实际运行基线cc08e3c5，后续开发不冒充新实服验收。
+- 主库 `/Users/jun/Repos/lrmm-web`，集成分支 `codex/1707-complete-client`。T1077/T1078与T1079公共发送/HTML/表现隔离已集成d07bdd02，正常页11检查与相关Python102运行/4跳过、JS相关组通过，默认回归进行中。NPC300实际运行基线cc08e3c5，后续开发不冒充新实服验收。
 - **所有角色操作权released**。自有网关24721、SSH24720、session48230仍运行，仅127.0.0.1:18800；最新独立fresh为offline759/retry2/world/pending空、latest空、零zone，last_close attempt757完整login/manager/zone。原加载后端09b33b46；205后端、274缓存/21 HTTP在route02前fresh核同，533运行源退出后也核同。之后T1079修改磁盘，尚未重启加载；下次仍须新鲜核对。
 - 主agent唯一实服执行者；子任务不得HTTP/登录/移动/切图/战斗/拾取/退出/重启/故障注入。凭据/票据/密钥不入报告、截图、提交。本地配置0600。
 - 第二自有账号仍缺可用条件，旧询问待答不重复；只阻塞真实多人，不用同账号重登替代。新sub-agent显式gpt-6-astra/high；主模型以实际宿主设置为准。
@@ -25,7 +25,7 @@ T1060低级角色原736→740/113死亡失败保留：怪381/Lv126伤331，HP/MP
 
 ## 当前下一批
 
-T1077/T1078实现“宠18对施法宠自己”，共同合同[任务T1077](tasks/T1077-pet18-self-contract.md)。复用精确278/Lv35、18lv3、16MP、同宠CD与私有98；self kind=本caster槽且同generation，独立result_observed只表示原99成功与MP消耗，当前宠效果未知。原主人confirmed仍须MP/99/45三证，不混用效果表、不造6秒结束或主人动画。T1077模型/session和T1078正常UI各独立树；root负责公共client/HTML/集成。实际使用待完成相关检查、加载后，root另fresh选自有slot2正常召唤；不重复复活、成长或已验主人目标，不刷随机成功。
+T1077/T1078实现“宠18对施法宠自己”，共同合同[任务T1077](tasks/T1077-pet18-self-contract.md)。复用精确278/Lv35、18lv3、16MP、同宠CD与私有98；self kind=本caster槽且同generation，独立result_observed只表示原99成功与MP消耗，当前宠效果未知。原主人confirmed仍须MP/99/45三证，不混用效果表、不造6秒结束或主人动画。T1077模型/session和T1078正常UI已根审集成；T1081在独立树仅扩现有positive18的显式self-pet模式，固定057/禁止复活/零移动，复用原生命周期与资产检查。实际使用待默认回归及加载后，root另fresh选自有slot2正常召唤；不重复复活、成长或已验主人目标，不刷随机成功。
 
 后续继续技能、物品、装备、NPC正式交互和地图资源；多人条件可用即优先真实双会话。NPC30022→116返程未闭合，保留依赖，不盲进再找路。缺条件只阻塞相关项。
 
@@ -39,7 +39,7 @@ T1077/T1078实现“宠18对施法宠自己”，共同合同[任务T1077](tasks
 
 ## 工作树与归档
 
-T1054/55/56/57/60/61/66/67已交付集成、独有产物仍保留，NPC300有限里程碑完成后按补丁等价与完整恢复核验再清理。新T1077/T1078为活跃独立树，绝不清理；T1067执行者当前在新T1077树，不再改旧T1067树。
+T1080已清理T1054/55/56/57/60/61/66/67八旧树/任务分支/本聊天附件：15原提交均与主库补丁等价（非原提交祖先），230独有文件/7615158字节完整复制并逐SHA核对，八incremental bundle及其前置base均验证并保留。解除附件后再次核bundle SHA不变；恢复映射/全清单在var/milestone-archives/tNNNN及evidence/t1080-cleanup。未触服务、main或集成。当前仅T1077/T1078已交付待本批收束树和T1081活跃驱动树attached；T1067执行者现于T1081树。
 
 T1065/T1069资源29/265已验原图和正常页面有限显示，两提交补丁等价；539份var/17370108字节与incremental delivery.bundle已核归档，bundle SHA970166ba…b24de，前置7907c633保留。旧树/分支/附件已清理，所有恢复材料仍在var/milestone-archives/t1065-t1069。
 

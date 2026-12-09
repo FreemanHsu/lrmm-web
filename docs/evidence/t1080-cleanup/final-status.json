@@ -1,0 +1,50 @@
+[
+  {
+    "task": "T1054",
+    "head": "19d3b3f1a258040f0168e382882c6ca7a0f45acb",
+    "branch": "codex/t1054-npc300-guidance-model",
+    "status": ""
+  },
+  {
+    "task": "T1055",
+    "head": "270458ea3708ef896b59ed7fdcae7753fa927a5b",
+    "branch": "codex/t1055-npc300-assets",
+    "status": ""
+  },
+  {
+    "task": "T1056",
+    "head": "4b7dd3a6ba2b44062068dfeaac6a4b451131878b",
+    "branch": "codex/t1056-npc300-guidance-session",
+    "status": ""
+  },
+  {
+    "task": "T1057",
+    "head": "587cf1729f521a54ba2aaf6a976a114b057c4b8a",
+    "branch": "codex/t1057-npc300-guidance-ui",
+    "status": ""
+  },
+  {
+    "task": "T1060",
+    "head": "ee20ec57ef7183f53d57405ab244d752ede65fcb",
+    "branch": "codex/t1060-npc300-live-flow",
+    "status": ""
+  },
+  {
+    "task": "T1061",
+    "head": "5e3297c1417e348bc0a3ed466a3c88b09bb08b84",
+    "branch": "codex/t1061-npc300-selected-save",
+    "status": ""
+  },
+  {
+    "task": "T1066",
+    "head": "34f6f2984bf0877ef385cf0924e00c32409d376f",
+    "branch": "codex/t1066-npc300-slot0-flow",
+    "status": ""
+  },
+  {
+    "task": "T1067",
+    "head": "c180a49e1ac0e445877cd77d8ac22ff68f3853c0",
+    "branch": "codex/t1067-slot0-recall-preparation",
+    "status": ""
+  }
+]

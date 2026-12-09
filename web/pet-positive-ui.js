@@ -232,7 +232,7 @@ class PetPositiveUI {
   const p=this.preview,gate=this.gate(),op=this.bound()?this.operation:null;
   this.$('select').textContent=`预览${this.skillLabel()}`;this.$('confirm').textContent=`确认施放${this.skillLabel()}`;
   this.$('select').disabled=!!gate;this.$('confirm').disabled=!!gate||!p;this.$('cancel').disabled=!p;
-  this.$('preview').textContent=p?`出战槽 ${p.caster.slot+1}：${p.name} → ${p.target.kind===3?'本人':'施法宠自己'}。遮蔽术 3 级，消耗此宠 16 MP（当前 ${p.mp}），距离不超过 8 格，此宠技能共享冷却 5 秒；实际效果以服务器结果为准。`:`选择施法宠，对${this.targetMode==='self_pet'?'施法宠自己':'本人'}预览遮蔽术后确认；取消不发送请求。`;
+  this.$('preview').textContent=p?`出战槽 ${p.caster.slot+1}：${p.name} → ${p.target.kind===3?'本人':'施法宠自己'}。遮蔽术 3 级，消耗此宠 16 MP（当前 ${p.mp}），${p.target.kind===3?'距离不超过 8 格':'目标为施法宠自身'}，此宠技能共享冷却 5 秒；实际效果以服务器结果为准。`:`选择施法宠，对${this.targetMode==='self_pet'?'施法宠自己':'本人'}预览遮蔽术后确认；取消不发送请求。`;
   const history=this.bound()&&this.previous?'此前遮蔽术记录：'+this.describe(this.previous)+' 新登录不会补记旧请求成功。':'';
   this.$('status').textContent=[op?this.describe(op):history,this.note,gate,this.observation(),this.selected()?`此宠施放等待 ${this.selected().profile.cooldown_ms/1000} 秒；距离、射线与施放结果由服务器最终判定。`:'距离、射线与施放结果由服务器最终判定。'].filter(Boolean).join(' ');
  }

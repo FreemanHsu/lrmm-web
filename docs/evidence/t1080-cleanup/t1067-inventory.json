@@ -1,0 +1,426 @@
+{
+  "task": "T1067",
+  "path": "/Users/jun/.codex/worktrees/t1067/lrmm-web",
+  "head": "c180a49e1ac0e445877cd77d8ac22ff68f3853c0",
+  "branch": "codex/t1067-slot0-recall-preparation",
+  "merge_base": "bf193c1f74274f95b33b317fe10371403a63acbd",
+  "head_actual_ancestor": false,
+  "base_actual_ancestor": true,
+  "cherry": [
+    "- 4851eb8c2063a577a118bf1c9cac7f4be1f92738",
+    "- a5e7bb42b50441b7d118263cbcaf73dd2bb7c858",
+    "- c180a49e1ac0e445877cd77d8ac22ff68f3853c0"
+  ],
+  "all_patch_equivalent": true,
+  "status_z": "",
+  "tracked_var": [
+    "var/t1005/verification.json",
+    "var/t1006/offline-review.json",
+    "var/t1006/offline-review.py",
+    "var/t1006/query.sql",
+    "var/t1006/unit-01-fixture-path-failure.log",
+    "var/t1006/unit.log",
+    "var/t1008/manifest.json",
+    "var/t1008/pins.json",
+    "var/t1008/probe.py",
+    "var/t1008/source.json",
+    "var/t1008/verification.json",
+    "var/t1010/ast-comparison.json",
+    "var/t1010/existing-drivers.log",
+    "var/t1010/initial-write-failure.log",
+    "var/t1010/self-check.log",
+    "var/t1010/tests-attempt01.log",
+    "var/t1010/tests-attempt02.log",
+    "var/t1010/tests-final.log",
+    "var/t1010/verification.json",
+    "var/t1011/build-output.json",
+    "var/t1011/deployment-query.json",
+    "var/t1011/manifest.json",
+    "var/t1011/probe.py",
+    "var/t1011/recheck-output.json",
+    "var/t1011/source.json",
+    "var/t1011/verification.json",
+    "var/t1012/browser-preflight.json",
+    "var/t1012/live-connection.log",
+    "var/t1012/refresh-selection.log",
+    "var/t1012/report.json",
+    "var/t1012/selected-movement.log",
+    "var/t1012/selection-attack.log",
+    "var/t1012/selection-ui.log",
+    "var/t1013_selected_attack.py",
+    "var/t1015_config.py",
+    "var/t1015_locale.py",
+    "var/t1016/archive-check.log",
+    "var/t1016/checks.json",
+    "var/t1016/related-pure.log",
+    "var/t1016/setup-failure.log",
+    "var/t1016/source-hashes.json",
+    "var/t1016/unit-initial.log",
+    "var/t1017/build_evidence.py",
+    "var/t1017/check.json",
+    "var/t1017/probe.py",
+    "var/t1017/source.json",
+    "var/t1018/checks.json",
+    "var/t1018/related-effect-session.log",
+    "var/t1018/related-pet-target.log",
+    "var/t1018/related-positive-pure.log",
+    "var/t1018/session-final.log",
+    "var/t1018/session-initial.log",
+    "var/t1019/actual02-diagnostic-check.json",
+    "var/t1019/check.json",
+    "var/t1019/followup-check.json",
+    "var/t1019/original664.json",
+    "var/t1020/build-primitives-fixture.py",
+    "var/t1020/checks.json",
+    "var/t1020/primitives-fixture.json",
+    "var/t1020/source-hashes.json",
+    "var/t1020/ui-efficient.log",
+    "var/t1020/ui-final.log",
+    "var/t1020/ui-initial.log",
+    "var/t1021/checks.json",
+    "var/t1021/cli-help.log",
+    "var/t1021/compat-final.log",
+    "var/t1021/compat-initial.log",
+    "var/t1021/related-drivers.log",
+    "var/t1021/t1019-close-schema.json",
+    "var/t1021/unit-final.log",
+    "var/t1021/unit-initial.log",
+    "var/t1021/unit-second.log",
+    "var/t1021/unit-third.log",
+    "var/t1023-checks/build.log",
+    "var/t1023-checks/source.log",
+    "var/t1023-checks/unit-final.log",
+    "var/t1023-checks/unit-initial.log",
+    "var/t1024/checks.json",
+    "var/t1024/pack-metadata.json",
+    "var/t1024/related.log",
+    "var/t1024/test-final.log",
+    "var/t1024/test-initial.log",
+    "var/t1024/test-initial.raw.log.gz",
+    "var/t1024/test-time-review.log",
+    "var/t1026/checks.json",
+    "var/t1026/new-initial.log",
+    "var/t1026/source-hashes.json",
+    "var/t1026/test_pet_positive_quickbar.log",
+    "var/t1026/test_pet_target_drag.log",
+    "var/t1026/test_pet_target_quickbar.log",
+    "var/t1026/test_quickbar_integration.log",
+    "var/t1026/test_quickbar_ui.log"
+  ],
+  "artifact_files": 26,
+  "artifact_bytes": 1996746,
+  "var_files": 26,
+  "var_bytes": 1996746,
+  "other_artifacts": [],
+  "groups": {
+    "var/t1067-recall-preparation": {
+      "files": 11,
+      "bytes": 938068
+    },
+    "var/t1070-recall-source-review": {
+      "files": 7,
+      "bytes": 1005419
+    },
+    "var/t1071-recall-clamp": {
+      "files": 5,
+      "bytes": 43918
+    },
+    "var/t1072-cross-entry-pet-wire": {
+      "files": 3,
+      "bytes": 9341
+    }
+  },
+  "private_names": [],
+  "excluded_cache_files": 0,
+  "excluded_cache_bytes": 0,
+  "symlinks": [],
+  "artifact_inventory": [
+    {
+      "path": "var/t1067-recall-preparation/build_offline_evidence.py",
+      "bytes": 1964,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "59b143501f87df892cc948a654c42049c4fb5485076c353c9818974ac58ca76f"
+    },
+    {
+      "path": "var/t1067-recall-preparation/manifest.json",
+      "bytes": 3390,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "de3e93e52b23b943cbdf8389e352e50bdb6abb2a40e96170eff161ad0d42ebba"
+    },
+    {
+      "path": "var/t1067-recall-preparation/offline-0-packets.ndjson.gz",
+      "bytes": 1360,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "78ca6e41c4bf26e0edd07fa19ff72b045372005ef237a26d80ffc32702cd3971"
+    },
+    {
+      "path": "var/t1067-recall-preparation/offline-0-report.json.gz",
+      "bytes": 48862,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "11c2a5f18cd4cf14da4b2c0e3a88e691e2bf9a9cab0b31dd209f40e317ff01d5"
+    },
+    {
+      "path": "var/t1067-recall-preparation/offline-1-packets.ndjson.gz",
+      "bytes": 1400,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "93551fbe465881e9d0d8fcc08565deba5cf1282f98ec65de8f7870efea593956"
+    },
+    {
+      "path": "var/t1067-recall-preparation/offline-1-report.json.gz",
+      "bytes": 238802,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "9be1954acc301d49983facf0dbbbad7b2c092ae502f5926e5da21d156a75de99"
+    },
+    {
+      "path": "var/t1067-recall-preparation/offline-3-packets.ndjson.gz",
+      "bytes": 1775,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "08b716466ff2a90f8f4df36723dd783b030027d52bfd0877a6805b5a4341f096"
+    },
+    {
+      "path": "var/t1067-recall-preparation/offline-3-report.json.gz",
+      "bytes": 624631,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "5a7bdbb58b823e5fa8c2509340c7a85aaf468257b1a037a5640514c4a7cd7b6a"
+    },
+    {
+      "path": "var/t1067-recall-preparation/unit-final.log",
+      "bytes": 8137,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "b338be3d991340d1a6c59ae1244b8c930594afb0b5cba5ea4e0e55563d4904cf"
+    },
+    {
+      "path": "var/t1067-recall-preparation/unit-first.log",
+      "bytes": 4722,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "79a880240addc61cb75aa42d061f262a66ec30599501cfd3befcb8301e8ea456"
+    },
+    {
+      "path": "var/t1067-recall-preparation/unit-second.log",
+      "bytes": 3025,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "2c0c1bf880c6d8e499d580b33e9db1626844299d5aed856734fd24568530b9cf"
+    },
+    {
+      "path": "var/t1070-recall-source-review/manifest.json",
+      "bytes": 797,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "299d0a08971738a56e59bbd368e24303a56da8c5b5d73287e569742f08812b21"
+    },
+    {
+      "path": "var/t1070-recall-source-review/remaining-synergy-review.json",
+      "bytes": 22693,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "fe34392507f4ea72c1e4ed4fbb6b43a4edff54c2c426536acdfdfece59619d33"
+    },
+    {
+      "path": "var/t1070-recall-source-review/remaining-synergy-review.md",
+      "bytes": 1922,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "32d43ba4e7d19f00fb31b62286a49bf9309cdfdd554eb7330e014c6ffbf10684"
+    },
+    {
+      "path": "var/t1070-recall-source-review/remaining-synergy-review.py",
+      "bytes": 2759,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "bf0626742aa8d54e4598d75f2ca014501f58007850abe5d36b8d341ea70f9613"
+    },
+    {
+      "path": "var/t1070-recall-source-review/review.md",
+      "bytes": 6180,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "b316769293cee48d354a40832edf05cc13896d108f6f41d4fbb12ae0d02b5bf6"
+    },
+    {
+      "path": "var/t1070-recall-source-review/review.py",
+      "bytes": 7044,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "b0515d39f82c9d0013e0338bf7ba1b28b05b8c83fcbbd4c4d980c76be38d67c5"
+    },
+    {
+      "path": "var/t1070-recall-source-review/source-review.json",
+      "bytes": 964024,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "1611087df4d681be96b7b3f80d6a8f3a0c23015d2a1dcf33bcc7378229ffd6f7"
+    },
+    {
+      "path": "var/t1071-recall-clamp/actual-replay.log",
+      "bytes": 202,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "709ba7fdaadde838fcf64234e0c1f9a98a928f37e8d78f591ee5d88e24e998f8"
+    },
+    {
+      "path": "var/t1071-recall-clamp/actual744-offline-classification.json",
+      "bytes": 35602,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "afe442911e370cc5d706f7f15aa0260a3a24c83a4c3782189c27bdbe3677b170"
+    },
+    {
+      "path": "var/t1071-recall-clamp/manifest.json",
+      "bytes": 1248,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "763a1151843bc5996b2782099aac41fb0989c1ec8f599eb58b455f1345244056"
+    },
+    {
+      "path": "var/t1071-recall-clamp/replay_actual.py",
+      "bytes": 2429,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "fde13dae43822127797b25337a13d997638527ecce6bd49719291c793b06ec7c"
+    },
+    {
+      "path": "var/t1071-recall-clamp/unit-first.log",
+      "bytes": 4437,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "41dd987c186a5fe77cd5622797a14d950595de1824af71f8c33b0e17274e4156"
+    },
+    {
+      "path": "var/t1072-cross-entry-pet-wire/manifest.json",
+      "bytes": 769,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "f6bebb6681aa01bfd8856b90159290dee146cbc1e47cc0bceec1b6af2193a6fa"
+    },
+    {
+      "path": "var/t1072-cross-entry-pet-wire/npc300-related.log",
+      "bytes": 5680,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "d00541578c42bb062a5aa765fdc3e5b1277076b640f90d39d7d4cea4f303ff7a"
+    },
+    {
+      "path": "var/t1072-cross-entry-pet-wire/unit-first.log",
+      "bytes": 2892,
+      "type": "regular",
+      "mode": "0o644",
+      "git": "ignored",
+      "private_name": false,
+      "main_same_path_exists": false,
+      "sha256": "a04470126f17b340a90f51be1186e5f17c72bbe9c3b588c3e7a957c35b126f5b"
+    }
+  ],
+  "patch_equivalence_map": [
+    {
+      "commit": "4851eb8c2063a577a118bf1c9cac7f4be1f92738",
+      "patch_id": "f0f491c7bf24a2620925dbd7ff8f0100449d8935",
+      "main_commits": [
+        "6b11166402f393766406a14ae59b5497b2185cb9"
+      ]
+    },
+    {
+      "commit": "a5e7bb42b50441b7d118263cbcaf73dd2bb7c858",
+      "patch_id": "7c1da1a23201aca0e3b7e5e8406b038a8c41c0bb",
+      "main_commits": [
+        "4346a8e1fe247caab39839408c44d3cee0b1c0d3"
+      ]
+    },
+    {
+      "commit": "c180a49e1ac0e445877cd77d8ac22ff68f3853c0",
+      "patch_id": "9d4cff094c346f2b86a5778135876e5d9f7563a6",
+      "main_commits": [
+        "b801831a66a11e28f498e5766adf14de18045231"
+      ]
+    }
+  ],
+  "unique_vs_main_same_path_count": 26,
+  "unique_vs_main_same_path_bytes": 1996746,
+  "same_main_path_count": 0,
+  "conflicting_main_path_count": 0
+}

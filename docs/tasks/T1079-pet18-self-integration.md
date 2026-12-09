@@ -9,3 +9,5 @@ root新增真实sender/standalone专项，核三槽wire目标等于caster、私�
 正常隔离Chrome11检查通过：实际HTML目标切换取消旧预览、取消零POST、唯一确认、单99仍pending、双证result_observed、收据不改worldMP/效果、无主人动画、迟HTTP不重发、430宽无横向溢出。root目视desktop/mobile截图。合成权威是离线UI证据，不是新实服施法；原日志、两交付指纹及浏览器报告见[evidence/t1079-root](../evidence/t1079-root/root-checks.json)。
 
 尚未加载本次后端至自有网关。下一复用既有test_pet_target_live.py的positive18流程增加显式自身模式，禁止重复复活/成长/主人目标；root fresh核自有slot2现前像后正常召唤、一次自身施放、召回/恢复及完整资产核对。随机结果不刷成功，活动HPMP保存债务与self效果/收益/自然结束/原视听/Windows保持欠项。
+
+默认回归在d07bdd02完成：Python7987运行/7明确跳过，后续JS/地图/缓存画布全部exit0，1359源前后同SHA；默认JS中另有可选原资源包skip，跳过不等于通过。其后仅修self预览目标距离文案（自身距离0）并将已过self UI组纳入默认script，14组self重新通过；未机械重跑完整Python。原默认日志/前后指纹与增量日志均归档。
