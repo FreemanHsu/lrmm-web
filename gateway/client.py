@@ -416,6 +416,12 @@ class GameClient:
         """Bounded owned-pet20/15/19/21 to monster; permission and slot generation are guarded."""
         await self._send_self_skill_guarded(monster_id,guard,
             lambda target,_identity:pet_target_request(slot,target,skill),'Pet-target')
+    async def send_pet_positive(self,entity_id,slot,*,guard,on_write_started):
+        """Fixed pet18 to owner; take private identity from this socket only."""
+        from pet_positive_skill import pet_positive_request
+        await self._send_self_skill_guarded(entity_id,guard,
+            lambda owner,identity:pet_positive_request(slot,owner,identity),
+            'Pet-positive',on_write_started=on_write_started)
     async def send_owner_cleanse_guarded(self, entity_id, target_kind, guard):
         """Fixed owner25 to self/owned pet; private identity stays in socket."""
         from owner_cleanse_codec import owner_cleanse_request
@@ -459,7 +465,7 @@ class GameClient:
         """Fixed character11/monster center; no target array or private tail."""
         await self._send_self_skill_guarded(monster_id,guard,
             lambda target,_identity:area_stun_request(target),'Area-stun')
-    async def _send_self_skill_guarded(self,entity_id,guard,encode,label):
+    async def _send_self_skill_guarded(self,entity_id,guard,encode,label,*,on_write_started=None):
         zone,identity=self.zone,self._self_heal_identity
         if self._closed or zone is None or zone is not self._self_heal_zone or identity is None:
             raise ProtocolError(label+' connection is not ready')
@@ -467,10 +473,16 @@ class GameClient:
         # Capture both before the first await: a handoff/close must never pair
         # this payload with a replacement socket or another session's identity.
         cancelled=False
+        def current_write():
+            if not (not self._closed and self.zone is zone and self._self_heal_zone is zone
+                    and self._self_heal_identity is identity and guard()):
+                return False
+            # Connection invokes this under its write lock, with no await
+            # before framing/write. A queued reservation is not a debit/CD.
+            if on_write_started is not None:on_write_started()
+            return True
         try:
-            await zone.send(payload,True,guard=lambda:(
-                not self._closed and self.zone is zone and self._self_heal_zone is zone
-                and self._self_heal_identity is identity and guard()))
+            await zone.send(payload,True,guard=current_write)
         except asyncio.CancelledError:
             cancelled=True
         except Exception:
