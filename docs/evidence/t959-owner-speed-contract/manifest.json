@@ -1,0 +1,50 @@
+{
+  "task": "T959",
+  "scope": "28速攻术本人有限契约；四项Property快速筛选，23/24只引用T933",
+  "baseline": "b19ba5c3320144fe1df6bf3a73b7d14f85bfd095",
+  "scope_changed_by_root": true,
+  "original_sources_rebuilt_and_byte_equal": true,
+  "verification": {
+    "task": "T959",
+    "verified": true,
+    "levels": 3,
+    "preselection_rows": 4,
+    "finite_windows": 31,
+    "synthetic99_codes": 256,
+    "existing45_and66_codec_checked": true,
+    "production28_implemented": false,
+    "current_configuration_verified": false,
+    "live_verified": false
+  },
+  "permissions": {
+    "main_repository_write": false,
+    "original_source_write": false,
+    "network": false,
+    "sql_executed": false,
+    "live_game": false,
+    "browser": false,
+    "server_change": false,
+    "production_implementation": false
+  },
+  "files": {
+    "report.md": {
+      "sha256": "802f34f8e008b24268b58881f2f769689636f141d88c45fd61a5d3996f9e3e9c",
+      "bytes": 14109
+    },
+    "source.json": {
+      "sha256": "3e4d947069ea9e366dd2a56ed72ff457a5497c5f733b09e0069c33371fcc3ac0",
+      "bytes": 119849
+    },
+    "probe.py": {
+      "sha256": "3266dfe448a8127ca8ebbbc095c8b93cd962afd4608a79154cde9f08006b3b45",
+      "bytes": 12074
+    }
+  },
+  "limitations": [
+    "Current deployment and loaded runtime are not verified.",
+    "Historical28lv3 is not a fresh cast authorization.",
+    "No real28cast,45expiry,opposition,refresh,reentry persistence,attack timing or original presentation verified.",
+    "Synthetic codec checks are not production28 implementation tests."
+  ],
+  "stopped_after_delivery": true
+}

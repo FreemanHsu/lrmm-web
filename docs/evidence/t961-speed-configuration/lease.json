@@ -1,0 +1,20 @@
+{
+  "holder": "root",
+  "purpose": "single fixed read-only skill28 configuration SELECT via private console; no gameplay/account/save writes",
+  "gateway_pid": 2348,
+  "ssh_pid": 2347,
+  "before": {
+    "phase": "offline",
+    "epoch": 594,
+    "zone_connections": 0
+  },
+  "character": null,
+  "console_session": "new temporary owned console via mini",
+  "status": "released",
+  "started_at_utc": "2026-12-09T08:44:13.674385+00:00",
+  "end_condition": "console_logged_out plus gateway remains offline sameepoch",
+  "output": "var/t961-speed-config-01.json",
+  "released_at_utc": "2026-12-09T08:44:50.429850+00:00",
+  "ended_offline_epoch": 594,
+  "console_logged_out": true
+}
