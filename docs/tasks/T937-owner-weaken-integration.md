@@ -17,3 +17,7 @@ T9354f87a2f3→a24ec614、T93633f5fd2c→48713274，root原菜单/fixture/5专�
 学习Session按技能绑定可信资源/连续路径/付费选项，共用原收据/锁/恢复；pure仅新增精确9/group2且当前完整已学满足任一满级，不降group0。NPC policy仅开256的3/22/203只读，202仅独立学习请求。UI新增9与256/202绑定，足额/前件/取消/未确认保持；95相关（含7新高级会话）、23UI组和正常Chrome5检查通过。浏览器截图发现旧提示只写光荣石碑，已修为石碑或选择之镜，属于显示文案，不重复经济验证。尚未真实高级学习/分配/施放。T938/T939并行完成9Session/UI，root持host与实服调度。
 
 角色9施放已接：T9383b33ed12→cd0da9c9共享4/9Session，T939a85af60b→4b3f3f84共享正常UI。root部署provider、Standalone snapshot/skills_state、固定POST /api/skill/owner-weaken、正常HTML/实例/多操作互斥与快捷栏已接。199后台/实际Connection/host离线、89纯UI与正常Chrome106项（16等级，含4/9互斥、F1/取消/晚HTTP/升级/手机布局）通过；根证evidence/t937-cast-offline。没有真实9施放/新资产消费。下一步复用shared owned Session，fresh arlen完整资产后普通8593回城到服务器实际目的地、NPC256学习9（70000GP）、分配5SP至1级，再单次对合法当前怪物施放与恢复/重登/所选保存。先完成驱动范围与资产核对，别复用历史坐标为权限；如果回城目的不是057，停止后续学习而保留已确认卷轴结果。
+
+## 默认回归修复与实际工具
+
+87d9f408默认7070测试中三项旧provider范围失败，原因是旧断言仍排除9。ad22cbf9增加高级配置/四前件/菜单独立pin与变更拒绝，更新未知候选为未开放10；新增两项证据hash/行计数与候选漂移覆盖，七定向通过，完整默认重跑中。初次失败log保留var/t937-default-regression.log。T940纯资产核对、T941有限共享OwnedSession正常流程分别隔离；root收据及单操作权不变。对helper已严格fresh67/elapsed/非增核验的cross_entry_pet_equipment_seconds可用固定规则自动审核；施法owner40MP下降仅与同次99成功及完整收据核同才自动审核，其它review原因停止业务。这复用可靠证据而不静默清除差异。
