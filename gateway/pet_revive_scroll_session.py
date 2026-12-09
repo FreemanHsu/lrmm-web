@@ -10,14 +10,14 @@ import re
 
 from client import ProtocolError
 from owner_pet_session import _rows
-from pet_revive_payment_session import PetRevivePaymentSession
+from pet_revive_all_session import PetReviveAllSession
 from pet_revive_scroll import PetReviveScrollIntent
 from pet_summon_session import SAFE_INTEGER, strict_equal
 
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
 
 
-class PetReviveScrollSession(PetRevivePaymentSession):
+class PetReviveScrollSession(PetReviveAllSession):
     def init_pet_revive_session(self):
         self.pet_revive_scroll_pending = None
         self.pet_revive_scroll_requests = {}
@@ -219,7 +219,7 @@ class PetReviveScrollSession(PetRevivePaymentSession):
                 try:
                     # Check NPC query/payment and all other economic operations,
                     # without rejecting our own already-reserved scroll slot.
-                    PetRevivePaymentSession.check_pet_revive_idle(self)
+                    PetReviveAllSession.check_pet_revive_idle(self)
                     self._pet_revive_other_idle()
                     self._pet_revive_scroll_selection(receipt['intent'], operation)
                     operation['pure'] = prepare()  # Actual write-lock RX floor.

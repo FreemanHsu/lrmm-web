@@ -1,6 +1,6 @@
 # T1110 · C7全体口袋复活公共合同（root冻结）
 
-状态：待实现，尚无C7实服。共同基线为本合同提交，根前置ac5ac4c8。总目标继续；用户虚拟资产授权有效，不另询问。主agent统筹公共接线/集成/验收，T1111纯模型、T1112会话、T1113正常UI在三个独立codex树，均无实服/HTTP/SQL/浏览器/服务/共享缓存权限。所有上下文沿已指定Astra/high。完成各自有限commit后停止待根审。
+状态：三模块及root公共接线已集成、离线有限验收通过，尚无C7实服。共同基线为本合同提交，根前置ac5ac4c8。总目标继续；用户虚拟资产授权有效，不另询问。主agent统筹公共接线/集成/验收，T1111纯模型、T1112会话、T1113正常UI在三个独立codex树，均无实服/HTTP/SQL/浏览器/服务/共享缓存权限。所有上下文沿已指定Astra/high。完成各自有限commit后停止待根审。
 
 ## 必读与已核差异
 
@@ -84,3 +84,19 @@ T1113仅新增`web/pet-revive-all-ui.js`及对应独立JS窄测，class `PetRevi
 纯模型覆盖真实A4/Lifecycle和BE：两目标、0费每只独立BE、非前缀部分、异额、单总BE、不完整/重复/旧代/换源/额外字段、全20集合、深拷贝与终态。adapter覆盖真实继承one/all互斥、queued source/quote/余额/NPC更改零C7、重复ID/上限、BE/A4两证、超时部分/cleanup归属/旧流、局部查询不受损。UI覆盖完整前像预览取消、足额门/未知等级全体禁用、逐行/异常、SSE先于HTTP/多标签/历史/没有自动补发。只测新增实质边界，不为数字镜像实现。
 
 所有子任务只在各自规定树/文件与独占var工作，遵守其task，保存原失败、命令与SHA；不改root docs/current/contracts/features/index/standalone/公共缓存；不推送/清理别的树。根审顺序集成后做正常隔离Chrome、相关回归、必要完整里程碑回归，再独占准备首个真实C7代表流程及恢复保存观察。完整目标、活动宠vital回退、低余额兼容和Windows/其它等级均保留。
+
+## root集成准备记录
+
+共同基线8e6bca4c，三个独立树已建立并附主聊天，现有Astra/high短期执行者各有单一文件归属。root公共后端待集成修改包括All置于Scroll/Payment之间、Scroll实际write时显式All共享门、all快照/API/能力；新模块未根验前不加载新网关。前端接线补丁暂存在var/t1110-root/frontend.patch，等组件交付后应用，避免提供缺失脚本。
+
+root新正常Chrome场景复用T342隔离static/禁止API/正常LiveConnection框架；框架仅增可选setup/scenario/输出前缀/证据源参数，旧默认不变。历史来源为T1103原report.gz逐解压SHA及完整六口袋；第一版误取不存在final_assets步骤，生成setup时StopIteration、零浏览器/网络，原脚本/失败说明保留var/t1110-root/browser-preparation-01*，改用原quick_item_before_close后生成通过。不得将准备生成或合成场景当实服。
+
+## root有限集成验收
+
+T1111原399ad61e→da96da2b、T1113原2d3fe781→b8507617、T1112原d709cd66→dc891efe顺序集成；原树交付/所有日志逐SHA核同并归档evidence/t1110-bulk-revive-integration。root实际Standalone继承链5项通过，整组复活364项全部通过；日志末尾mock launch_chrome failed是既有故障清理测试预期输出，无真实Chrome启动失败。旧单只严格service keys断言加新bulk_quote，不放宽业务断言。
+
+root正常Chrome使用最终新UI/真实LiveConnection/正常page，10场景通过：完整20槽及两目标/费用和最大值、预览取消、唯一POST和共同资产锁、部分双证不补全、SSE终态优先迟HTTP错误、未明保留、非目标源变化零写、旧entry/stream隔离及430窄屏。原单只默认Chrome11场景也通过；浏览器/独立静态服务均正常关闭、源SHA稳定，未连接18800或游戏API。截图有明确synthetic条幅。
+
+原失败逐份保留：browser01默认沙箱不能绑定随机回环端口，零浏览器；browser02确认零POST，root遗漏old.externalBusy经inventoryTransfer.locked读回all自身锁，改localBusy并补原聚合中唯一未直接列出的petStatItemUI.busy；T1115真实三组件六例独审核同。browser03新增event未加入LiveConnection的当前epoch白名单与派发名单，导致已送合成SSE不进UI，补两个名单；browser04通过。旧scroll JS提取公共actionPaints的旧模块fixture无all实例而抛错，改为与其它新增模块一致的存在时push（正常页构造仍强制存在），旧19组恢复通过，最终browser05通过。没有将这些失败改写为通过。
+
+当前验收不含新C7实服、随机部分结果/税变或保存。T1114复用现有OwnedSession/导航/根认证的600秒有限首次流程正准备，root需在部署加载、fresh全资产和操作权冻结后再执行。

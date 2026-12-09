@@ -1,0 +1,22 @@
+test_all_tax_bytes_preserved_without_normalization (test_pet_revive.PetReviveRequestTests.test_all_tax_bytes_preserved_without_normalization) ... ok
+test_all_valid_npc_and_pocket_indices (test_pet_revive.PetReviveRequestTests.test_all_valid_npc_and_pocket_indices) ... ok
+test_each_argument_requires_builtin_int (test_pet_revive.PetReviveRequestTests.test_each_argument_requires_builtin_int) ... ok
+test_literal_open_bytes_and_fixed_mode (test_pet_revive.PetReviveRequestTests.test_literal_open_bytes_and_fixed_mode) ... ok
+test_literal_single_pet_bytes_and_field_order (test_pet_revive.PetReviveRequestTests.test_literal_single_pet_bytes_and_field_order) ... ok
+test_no_variable_mode_quantity_or_independent_tax_version (test_pet_revive.PetReviveRequestTests.test_no_variable_mode_quantity_or_independent_tax_version) ... ok
+test_out_of_range_fields_never_wrap (test_pet_revive.PetReviveRequestTests.test_out_of_range_fields_never_wrap) ... ok
+test_bytearray_input_and_results_are_independent (test_pet_revive.PetReviveServiceTests.test_bytearray_input_and_results_are_independent) ... ok
+test_every_invalid_npc_rejected (test_pet_revive.PetReviveServiceTests.test_every_invalid_npc_rejected) ... ok
+test_every_nonzero_mode_rejected (test_pet_revive.PetReviveServiceTests.test_every_nonzero_mode_rejected) ... ok
+test_every_truncation_and_trailing_data_rejected (test_pet_revive.PetReviveServiceTests.test_every_truncation_and_trailing_data_rejected) ... ok
+test_every_valid_npc_and_raw_tax (test_pet_revive.PetReviveServiceTests.test_every_valid_npc_and_raw_tax) ... ok
+test_every_wrong_opcode_rejected (test_pet_revive.PetReviveServiceTests.test_every_wrong_opcode_rejected) ... ok
+test_literal_reply_and_unsigned_boundaries (test_pet_revive.PetReviveServiceTests.test_literal_reply_and_unsigned_boundaries) ... ok
+test_nonbinary_values_are_not_coerced (test_pet_revive.PetReviveServiceTests.test_nonbinary_values_are_not_coerced) ... ok
+test_ordinary_catalogs_and_revive_replies_are_not_interchangeable (test_pet_revive.PetReviveServiceTests.test_ordinary_catalogs_and_revive_replies_are_not_interchangeable) ... ok
+test_reply_tax_is_the_single_echoed_submission_byte (test_pet_revive.PetReviveServiceTests.test_reply_tax_is_the_single_echoed_submission_byte) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.016s
+
+OK

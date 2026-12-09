@@ -1,0 +1,14 @@
+{
+  "web/pet-revive-all-ui.js": "83267589312a7cd4b549daf3f0fe6e0f993adb9d88d1a914caf9cf3e850b2e93",
+  "tests/js/test_pet_revive_all_ui.js": "052ea659563d509dfb0e4ab5f0b22efecd5c50681f98d99026727a05f5e004ef",
+  "docs/tasks/T1113-bulk-revive-ui.md": "9b56b555a09f8c3e6a57203c63a6fe8e01ddbe4ce7d81cd1d3b9b681efab80b5",
+  "var/t1113/existing-payment.log": "467eb0acd065affdc9866c9c631b9cbd36c98934a986fc83feb591f926085cc3",
+  "var/t1113/existing-query.log": "3b4b6a667b9fdd52c8a80d784d23327fe0504ffd03c9d367d9dfb314fe804404",
+  "var/t1113/existing-scroll.log": "02316055d1cbd55e18d9e30218b075ac0e1f207ab2a279b9aa78e56d4ce48d4d",
+  "var/t1113/js-01.log": "fe5649999b8c83a8d5ee9fac4f647cadc54d5f59ea2488a5199d6bfbb4719202",
+  "var/t1113/js-02.log": "95ccb439ab250ecde904478715f4589c64631277de9256cebce46410a1b9db8d",
+  "var/t1113/js-03.log": "b719e9fa6351b2f167e89da332c2c690198b7b7c6972ba646e05f80989fccf61",
+  "var/t1113/js-04.log": "b719e9fa6351b2f167e89da332c2c690198b7b7c6972ba646e05f80989fccf61",
+  "var/t1113/js-05.log": "bc8efd766692d614102b7d3a4a253f2a2935fbe153933095c98dc5cbe2e37834",
+  "var/t1113/js-06.log": "bc8efd766692d614102b7d3a4a253f2a2935fbe153933095c98dc5cbe2e37834"
+}

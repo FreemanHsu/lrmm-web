@@ -209,20 +209,21 @@ def scenarios(page, out, report):
     assert not report['synthetic_results']['forbidden']
 
 
-def main(argv=None):
+def main(argv=None, *, setup=SETUP, scenario=scenarios,
+         output_prefix='t342-pet-revive-browser-', evidence_sources=()):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', required=True, help='Fresh var/t342-pet-revive-browser-* directory')
     args=parser.parse_args(argv)
     out=(ROOT/args.output).resolve()
-    if out.parent!=ROOT/'var' or not out.name.startswith('t342-pet-revive-browser-') or out.exists():
-        parser.error('output must be a fresh var/t342-pet-revive-browser-* directory')
+    if out.parent!=ROOT/'var' or not out.name.startswith(output_prefix) or out.exists():
+        parser.error(f'output must be a fresh var/{output_prefix}* directory')
     web=Path(os.environ.get('LRMM_WEB_ROOT',str(ROOT/'web'))).resolve()
     if not (web/'index.html').is_file():parser.error('LRMM_WEB_ROOT must contain normal web/index.html')
     out.mkdir(parents=True)
     report={'status':'running','synthetic':True,'actual_game_server':False,'actual_browser':False,
             'started_utc':datetime.now(timezone.utc).isoformat(),'web_root':str(web),
             'screenshots':[],'static_requests':[],'blocked_requests':[],'errors':[],
-            'source_sha256':{str(Path(__file__).resolve()):sha(Path(__file__))},'cleanup':{},
+            'source_sha256':{str(p.resolve()):sha(p) for p in (Path(__file__), *map(Path,evidence_sources))},'cleanup':{},
             'boundaries':['Synthetic quotes/snapshots/SSE/HTTP only; no real payment, packets, funds or persistence evidence.',
                           'Normal production page, UI, LiveConnection and dispatcher; only transport is replaced.',
                           'Static loopback server and browser route blocks; this is not an OS-wide network audit.',
@@ -276,8 +277,8 @@ def main(argv=None):
         page.on('pageerror',lambda e:report['errors'].append(str(e)))
         page.goto(origin+'/',wait_until='networkidle')
         page.wait_for_function('!!window.worldPreview && !!window.petReviveUI')
-        report['setup']=page.evaluate(SETUP)
-        scenarios(page,out,report)
+        report['setup']=page.evaluate(setup)
+        scenario(page,out,report)
         assert not report['errors'] and not report['blocked_requests'], report['errors']+report['blocked_requests']
         assert time.monotonic()-started<180
         browser.close();report['cleanup']['browser_closed']=not browser.is_connected();browser=None

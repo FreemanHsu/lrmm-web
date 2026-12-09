@@ -1,0 +1,11 @@
+PASS normal service query preserves raw rate and never submits revival
+PASS pending close holds request and late reply stays hidden
+PASS received SSE wins over late HTTP error
+PASS unknown HTTP refreshes state without resending
+PASS same epoch snapshot keeps in-flight guard until HTTP resolves
+PASS old epoch HTTP and SSE cannot change new service
+PASS late close failure does not reopen or hide replacement service
+PASS missing policy, wrong map, wrong entity and malformed tax stay closed
+PASS current entity removal invalidates visible service without request
+PASS service state copies and external action locks are preserved
+10 revive UI groups passed; synthetic transport only.

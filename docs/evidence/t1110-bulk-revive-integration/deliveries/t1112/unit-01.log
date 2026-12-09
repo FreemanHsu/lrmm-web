@@ -1,0 +1,43 @@
+test_actual_mismatched_fee_a4_retained_conflict (test_pet_revive_all_session.PetReviveAllSessionTests.test_actual_mismatched_fee_a4_retained_conflict) ... ok
+test_cancellation_unknown_no_retry (test_pet_revive_all_session.PetReviveAllSessionTests.test_cancellation_unknown_no_retry) ... ok
+test_close_keeps_lock_and_result_no_overall_notice_rejection (test_pet_revive_all_session.PetReviveAllSessionTests.test_close_keeps_lock_and_result_no_overall_notice_rejection) ... ERROR
+test_complete_quotes_bound_budget_and_local_price_reuse (test_pet_revive_all_session.PetReviveAllSessionTests.test_complete_quotes_bound_budget_and_local_price_reuse) ... ok
+test_entry_history_only_same_character_and_no_snapshot_ack (test_pet_revive_all_session.PetReviveAllSessionTests.test_entry_history_only_same_character_and_no_snapshot_ack) ... ok
+test_late_drain_error_does_not_erase_terminal (test_pet_revive_all_session.PetReviveAllSessionTests.test_late_drain_error_does_not_erase_terminal) ... ok
+test_malformed_maximum_profile_and_u32_sum_disable_bulk_only (test_pet_revive_all_session.PetReviveAllSessionTests.test_malformed_maximum_profile_and_u32_sum_disable_bulk_only) ... ok
+test_mixed_level_profiles_cannot_publish_an_unsubmittable_quote (test_pet_revive_all_session.PetReviveAllSessionTests.test_mixed_level_profiles_cannot_publish_an_unsubmittable_quote) ... ok
+test_nonprefix_partial_timeout_preserves_actual_progress (test_pet_revive_all_session.PetReviveAllSessionTests.test_nonprefix_partial_timeout_preserves_actual_progress) ... ok
+test_npc_invalidation_and_unrouted_asset_changes_recover (test_pet_revive_all_session.PetReviveAllSessionTests.test_npc_invalidation_and_unrouted_asset_changes_recover) ... ok
+test_one_all_and_shared_actions_are_mutually_exclusive (test_pet_revive_all_session.PetReviveAllSessionTests.test_one_all_and_shared_actions_are_mutually_exclusive) ... ok
+test_one_pending_blocks_bulk_then_cross_kind_id_stays_reserved (test_pet_revive_all_session.PetReviveAllSessionTests.test_one_pending_blocks_bulk_then_cross_kind_id_stays_reserved) ... ok
+test_queued_full_source_service_price_balance_identity_guards (test_pet_revive_all_session.PetReviveAllSessionTests.test_queued_full_source_service_price_balance_identity_guards) ... ok
+test_replacement_context_never_mutated_or_aborted_by_old_drain (test_pet_revive_all_session.PetReviveAllSessionTests.test_replacement_context_never_mutated_or_aborted_by_old_drain) ... ok
+test_request_lock_queued_bulk_claims_id_before_one (test_pet_revive_all_session.PetReviveAllSessionTests.test_request_lock_queued_bulk_claims_id_before_one) ... ok
+test_request_lock_queued_last_capacity_and_self_reserved_one_guard (test_pet_revive_all_session.PetReviveAllSessionTests.test_request_lock_queued_last_capacity_and_self_reserved_one_guard) ... ok
+test_schema_full20_and_fee_are_exact_preimages (test_pet_revive_all_session.PetReviveAllSessionTests.test_schema_full20_and_fee_are_exact_preimages) ... ok
+test_unsupported_candidate_cannot_be_skipped_or_break_query (test_pet_revive_all_session.PetReviveAllSessionTests.test_unsupported_candidate_cannot_be_skipped_or_break_query) ... ok
+test_write_pairs_progress_sse_deepcopy_and_cached_terminal (test_pet_revive_all_session.PetReviveAllSessionTests.test_write_pairs_progress_sse_deepcopy_and_cached_terminal) ... ok
+
+======================================================================
+ERROR: test_close_keeps_lock_and_result_no_overall_notice_rejection (test_pet_revive_all_session.PetReviveAllSessionTests.test_close_keeps_lock_and_result_no_overall_notice_rejection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/.codex/worktrees/t1112/lrmm-web/tests/unit/test_pet_revive_all_session.py", line 191, in test_close_keeps_lock_and_result_no_overall_notice_rejection
+    await self.b.on_packet(body, 110)
+  File "/Users/jun/.codex/worktrees/t1112/lrmm-web/gateway/standalone.py", line 824, in on_packet
+    elif op==0x52 and self.world:self.observe_shop_notice(b,t)
+                                 ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/Users/jun/.codex/worktrees/t1112/lrmm-web/gateway/shop_session.py", line 140, in observe_shop_notice
+    raise ValueError('Invalid shop notice')
+ValueError: Invalid shop notice
+
+----------------------------------------------------------------------
+Ran 19 tests in 1.248s
+
+FAILED (errors=1)

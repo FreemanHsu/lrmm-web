@@ -1,0 +1,10 @@
+test_explicit_capability_and_complete_dispatch_receipts (test_pet_revive_all_dispatch.BulkReviveDispatchTests.test_explicit_capability_and_complete_dispatch_receipts) ... ok
+test_invalid_complete_preimages_never_write (test_pet_revive_all_dispatch.BulkReviveDispatchTests.test_invalid_complete_preimages_never_write) ... ok
+test_one_and_scroll_cannot_bypass_bulk_shared_lock (test_pet_revive_all_dispatch.BulkReviveDispatchTests.test_one_and_scroll_cannot_bypass_bulk_shared_lock) ... ok
+test_partial_phase_end_retains_rows_and_never_confirms_unseen_targets (test_pet_revive_all_dispatch.BulkReviveDispatchTests.test_partial_phase_end_retains_rows_and_never_confirms_unseen_targets) ... ok
+test_unknown_candidate_cannot_be_silently_omitted (test_pet_revive_all_dispatch.BulkReviveDispatchTests.test_unknown_candidate_cannot_be_silently_omitted) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.178s
+
+OK

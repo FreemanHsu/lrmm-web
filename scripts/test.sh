@@ -98,6 +98,7 @@ node tests/js/test_shop_ui.js
 node tests/js/test_shop_sale_ui.js
 node tests/js/test_pet_revive_ui.js
 node tests/js/test_pet_revive_payment_ui.js
+node tests/js/test_pet_revive_all_ui.js
 node tests/js/test_pet_synthesis_ui.js
 node tests/js/test_pet_revive_scroll_ui.js
 node tests/js/test_starter_reward_transport.js

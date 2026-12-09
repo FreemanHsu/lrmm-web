@@ -72,7 +72,7 @@ class PetRevivePaymentTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_quotes_full_historical_candidates_and_default_provider_closed(self):
         state = self.b.state()['pet_revive_service']
-        self.assertEqual(set(state), {'service', 'pending', 'uncertain', 'quotes'})
+        self.assertEqual(set(state), {'service', 'pending', 'uncertain', 'quotes', 'bulk_quote'})
         self.assertEqual(len(state['quotes']), 6)
         quote = state['quotes'][0]
         self.assertEqual(quote, dict(pocket_slot=0, source_generation=self.obj['expected_source']['generation'],
