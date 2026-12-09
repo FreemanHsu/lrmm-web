@@ -1,0 +1,64 @@
+--- a/tests/browser/quickbar_member_item_flow.py
++++ b/tests/browser/quickbar_member_item_flow.py
+@@ -103,7 +103,7 @@
+     Pet HP/MP changes are observations, never a persistence pass. Cross-entry
+     active-pet decreases are known unresolved debt, not a new F-key defect.
+     All non-vital assets, raw opaque pet bytes and pocket pet vitals stay exact;
+-    only the already evidenced inventory timers and pet packet timer may vary.
++    only evidenced inventory/packet timers and active543 three3709 may vary.
+     """
+     current(s)
+     stamps = [q['bridge_ms'] for q in (initial, previous, s)]
+@@ -111,7 +111,8 @@
+             and stamps[0] <= stamps[1] <= stamps[2] and stamps[2] - stamps[0] <= MAX_SECONDS * 1000,
+             'Finite monotonic observation window required')
+     a, b = assets(initial['world']), assets(s['world'])
+-    evidence = dict(vitals=[], pet_raw_changes=[], timers=[], protected_differences=[], vital_persistence_verified=False)
++    evidence = dict(vitals=[], pet_raw_changes=[], timers=[], pet_equipment_timers=[],
++                    protected_differences=[], vital_persistence_verified=False)
+     if consumed:
+         if after_item(item) is None: del a['inventory']['pocket'][str(item['slot'])]
+         else: a['inventory']['pocket'][str(item['slot'])] = after_item(item)
+@@ -151,6 +152,42 @@
+                 'Complete original pet record/hash required')
+         changed = [i for i, pair in enumerate(zip(oldraw, newraw)) if pair[0] != pair[1]]
+         allowed = set(range(96, 100)) | (set(range(82, 86)) if old['storage'] == 0 else set())
++        # T930/T937 existing narrow profile: fresh67 may expose elapsed seconds
++        # for active slot0/resource543's three3709. This is not a save assertion.
++        durations = [pet['equipment_durations'] for pet in (old, prev, now)]
++        if not durations[0] == durations[1] == durations[2]:
++            raws = [bytes.fromhex(pet['record_hex']) for pet in (old, prev, now)]
++            require(key == '0:0' and all(pet['storage'] == 0 and pet['slot'] == 0
++                    and type(pet['resource']) is int and pet['resource'] == 543
++                    and type(pet['equipment_slots']) is int and pet['equipment_slots'] == 3
++                    and pet['equipment_items'] == [3709, 3709, 3709]
++                    and all(type(v) is int for v in pet['equipment_items'])
++                    and len(pet['equipment_durations']) == 3 for pet in (old, prev, now))
++                    and (previous['epoch'] != s['epoch'] or (s['epoch'] != initial['epoch']
++                         and durations[1] == durations[2] and raws[1] == raws[2])),
++                    'Unreviewed pet equipment clock profile')
++            for pet, raw in zip((old, prev, now), raws):
++                require(len(raw) == 120 and raw[:2] == b'\x00\x00' and raw[101] == 3
++                        and hashlib.sha256(raw).hexdigest() == pet['raw_hash']
++                        and pet['origin']['record_hex'] == pet['record_hex']
++                        and pet['origin']['raw_hash'] == pet['raw_hash'], 'Pet equipment origin differs')
++            for slot, (start, recent, value) in enumerate(zip(*durations)):
++                offset = 104 + 6 * slot
++                require(all(type(v) is int for v in (start, recent, value))
++                        and 0 < value <= recent <= start <= 0xffffffff
++                        and start - value <= (stamps[2] - stamps[0]) / 1000 + 5
++                        and recent - value <= (stamps[2] - stamps[1]) / 1000 + 5
++                        and all(int.from_bytes(raw[offset-2:offset], 'little') == 3709
++                                and int.from_bytes(raw[offset:offset+4], 'little') == duration
++                                for raw, duration in zip(raws, (start, recent, value))),
++                        'Unexpected pet equipment duration or complete67 mismatch')
++                if value != start:
++                    allowed.update(range(offset, offset + 4))
++                    evidence['pet_equipment_timers'].append(dict(actor=key, slot=slot, item=3709,
++                        initial=start, previous=recent, current=value, raw_offset=offset,
++                        initial_raw_hash=old['raw_hash'], current_raw_hash=now['raw_hash'],
++                        classification='cross_entry_pet_equipment_seconds_observed_not_save_verified'))
++            b['pets'][key]['equipment_durations'] = deepcopy(old['equipment_durations'])
+         require(set(changed) <= allowed, 'Non-vital opaque pet bytes changed')
+         if changed: evidence['pet_raw_changes'].append(dict(actor=key, offsets=changed,
+             before=old['record_hex'], after=now['record_hex'], classification='observed_not_save_verified'))

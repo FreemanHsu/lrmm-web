@@ -1,0 +1,1102 @@
+{
+  "report_sha256": "c428f1d54ac0f6926dbeffe20d6dc27b3b8bfba2f68d38018dd6db4de6242874",
+  "packet_sha256": "9ccd41958b621b4ef75c95ddf9fa68fbaf6bc83d921ceabe255c4b5e93970c49",
+  "packet_hash_matches_report": true,
+  "packet_lines": 150,
+  "entries": [
+    {
+      "label": "fresh",
+      "epoch": 732,
+      "entry_generation": 4,
+      "66_line": 37,
+      "68_line": 47,
+      "67_lines": [
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46
+      ],
+      "map": "003",
+      "player": {
+        "name": "arlen1707",
+        "type": 0,
+        "entity_id": 22,
+        "stats": [
+          0,
+          1116,
+          907,
+          716,
+          705,
+          153,
+          83,
+          235,
+          239,
+          0,
+          39543,
+          915,
+          39543,
+          915
+        ],
+        "gold": 4169084835,
+        "experience": "1965490030347400",
+        "level": 200
+      },
+      "source": {
+        "slot": 18,
+        "item": 3704,
+        "count": 983,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "all67_exact": true,
+      "full68_exact": true
+    },
+    {
+      "label": "recovered",
+      "epoch": 733,
+      "entry_generation": 9,
+      "66_line": 119,
+      "68_line": 129,
+      "67_lines": [
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128
+      ],
+      "map": "003",
+      "player": {
+        "name": "arlen1707",
+        "type": 0,
+        "entity_id": 22,
+        "stats": [
+          0,
+          1116,
+          907,
+          716,
+          705,
+          153,
+          83,
+          235,
+          239,
+          0,
+          39543,
+          915,
+          39543,
+          915
+        ],
+        "gold": 4169084835,
+        "experience": "1965490030347400",
+        "level": 200
+      },
+      "source": {
+        "slot": 18,
+        "item": 3704,
+        "count": 982,
+        "option": 0,
+        "option_level": 0,
+        "duration": 0,
+        "synergy": 0,
+        "synergy_level": 0
+      },
+      "all67_exact": true,
+      "full68_exact": true
+    }
+  ],
+  "all_snapshot_stats_replayed": [
+    {
+      "label": "quick_item_fresh",
+      "epoch": 732,
+      "all14_owner_active_stats_match": true,
+      "stats": {
+        "3": [
+          39543,
+          915,
+          39543,
+          915
+        ],
+        "0": [
+          13056,
+          295,
+          65535,
+          295
+        ],
+        "1": [
+          65535,
+          731,
+          65535,
+          1083
+        ],
+        "2": [
+          65535,
+          731,
+          65535,
+          1083
+        ]
+      }
+    },
+    {
+      "label": "quick_item_before_use",
+      "epoch": 732,
+      "all14_owner_active_stats_match": true,
+      "stats": {
+        "3": [
+          39543,
+          915,
+          39543,
+          915
+        ],
+        "0": [
+          13056,
+          295,
+          65535,
+          295
+        ],
+        "1": [
+          65535,
+          731,
+          65535,
+          1083
+        ],
+        "2": [
+          65535,
+          731,
+          65535,
+          1083
+        ]
+      }
+    },
+    {
+      "label": "quick_item_result",
+      "epoch": 732,
+      "all14_owner_active_stats_match": true,
+      "stats": {
+        "3": [
+          39543,
+          915,
+          39543,
+          915
+        ],
+        "0": [
+          13056,
+          295,
+          65535,
+          295
+        ],
+        "1": [
+          65535,
+          731,
+          65535,
+          1083
+        ],
+        "2": [
+          65535,
+          731,
+          65535,
+          1083
+        ]
+      }
+    },
+    {
+      "label": "quick_item_confirmed_assets",
+      "epoch": 732,
+      "all14_owner_active_stats_match": true,
+      "stats": {
+        "3": [
+          39543,
+          915,
+          39543,
+          915
+        ],
+        "0": [
+          13056,
+          295,
+          65535,
+          295
+        ],
+        "1": [
+          65535,
+          731,
+          65535,
+          1083
+        ],
+        "2": [
+          65535,
+          731,
+          65535,
+          1083
+        ]
+      }
+    },
+    {
+      "label": "quick_item_hard_reload",
+      "epoch": 732,
+      "all14_owner_active_stats_match": true,
+      "stats": {
+        "3": [
+          39543,
+          915,
+          39543,
+          915
+        ],
+        "0": [
+          13066,
+          295,
+          65535,
+          295
+        ],
+        "1": [
+          65535,
+          750,
+          65535,
+          1083
+        ],
+        "2": [
+          65535,
+          750,
+          65535,
+          1083
+        ]
+      }
+    },
+    {
+      "label": "quick_item_before_resync",
+      "epoch": 732,
+      "all14_owner_active_stats_match": true,
+      "stats": {
+        "3": [
+          39543,
+          915,
+          39543,
+          915
+        ],
+        "0": [
+          13066,
+          295,
+          65535,
+          295
+        ],
+        "1": [
+          65535,
+          750,
+          65535,
+          1083
+        ],
+        "2": [
+          65535,
+          750,
+          65535,
+          1083
+        ]
+      }
+    },
+    {
+      "label": "quick_item_recovered",
+      "epoch": 733,
+      "all14_owner_active_stats_match": true,
+      "stats": {
+        "3": [
+          39543,
+          915,
+          39543,
+          915
+        ],
+        "0": [
+          13076,
+          295,
+          65535,
+          295
+        ],
+        "1": [
+          65535,
+          731,
+          65535,
+          1083
+        ],
+        "2": [
+          65535,
+          731,
+          65535,
+          1083
+        ]
+      }
+    },
+    {
+      "label": "quick_item_recovered_assets",
+      "epoch": 733,
+      "all14_owner_active_stats_match": true,
+      "stats": {
+        "3": [
+          39543,
+          915,
+          39543,
+          915
+        ],
+        "0": [
+          13076,
+          295,
+          65535,
+          295
+        ],
+        "1": [
+          65535,
+          731,
+          65535,
+          1083
+        ],
+        "2": [
+          65535,
+          731,
+          65535,
+          1083
+        ]
+      }
+    },
+    {
+      "label": "root_failed_current",
+      "epoch": 733,
+      "all14_owner_active_stats_match": true,
+      "stats": {
+        "3": [
+          39543,
+          915,
+          39543,
+          915
+        ],
+        "0": [
+          13076,
+          295,
+          65535,
+          295
+        ],
+        "1": [
+          65535,
+          731,
+          65535,
+          1083
+        ],
+        "2": [
+          65535,
+          731,
+          65535,
+          1083
+        ]
+      }
+    }
+  ],
+  "asset_diffs": {
+    "result": [
+      {
+        "path": "/inventory/pocket/18/count",
+        "before": 983,
+        "after": 982
+      }
+    ],
+    "reload": [
+      {
+        "path": "/inventory/pocket/18/count",
+        "before": 983,
+        "after": 982
+      },
+      {
+        "path": "/pets/0:0/stats/10",
+        "before": 13056,
+        "after": 13066
+      },
+      {
+        "path": "/pets/0:1/stats/11",
+        "before": 731,
+        "after": 750
+      },
+      {
+        "path": "/pets/0:2/stats/11",
+        "before": 731,
+        "after": 750
+      }
+    ],
+    "pre_resync": [
+      {
+        "path": "/inventory/pocket/18/count",
+        "before": 983,
+        "after": 982
+      },
+      {
+        "path": "/pets/0:0/stats/10",
+        "before": 13056,
+        "after": 13066
+      },
+      {
+        "path": "/pets/0:1/stats/11",
+        "before": 731,
+        "after": 750
+      },
+      {
+        "path": "/pets/0:2/stats/11",
+        "before": 731,
+        "after": 750
+      }
+    ],
+    "recovered": [
+      {
+        "path": "/inventory/equipment/1/duration",
+        "before": 2576854,
+        "after": 2576849
+      },
+      {
+        "path": "/inventory/equipment/11/duration",
+        "before": 30764,
+        "after": 30759
+      },
+      {
+        "path": "/inventory/equipment/3/duration",
+        "before": 2576928,
+        "after": 2576923
+      },
+      {
+        "path": "/inventory/pocket/0/duration",
+        "before": 2149260,
+        "after": 2149254
+      },
+      {
+        "path": "/inventory/pocket/12/duration",
+        "before": 2149261,
+        "after": 2149255
+      },
+      {
+        "path": "/inventory/pocket/18/count",
+        "before": 983,
+        "after": 982
+      },
+      {
+        "path": "/inventory/pocket/3/duration",
+        "before": 853261,
+        "after": 853255
+      },
+      {
+        "path": "/inventory/pocket/4/duration",
+        "before": 853261,
+        "after": 853255
+      },
+      {
+        "path": "/inventory/pocket/7/duration",
+        "before": 2149261,
+        "after": 2149255
+      },
+      {
+        "path": "/inventory/pocket/8/duration",
+        "before": 766861,
+        "after": 766855
+      },
+      {
+        "path": "/pets/0:0/equipment_durations/0",
+        "before": 35056,
+        "after": 35051
+      },
+      {
+        "path": "/pets/0:0/equipment_durations/1",
+        "before": 35056,
+        "after": 35051
+      },
+      {
+        "path": "/pets/0:0/equipment_durations/2",
+        "before": 35056,
+        "after": 35051
+      },
+      {
+        "path": "/pets/0:0/stats/10",
+        "before": 13056,
+        "after": 13076
+      }
+    ],
+    "last": [
+      {
+        "path": "/inventory/equipment/1/duration",
+        "before": 2576854,
+        "after": 2576849
+      },
+      {
+        "path": "/inventory/equipment/11/duration",
+        "before": 30764,
+        "after": 30759
+      },
+      {
+        "path": "/inventory/equipment/3/duration",
+        "before": 2576928,
+        "after": 2576923
+      },
+      {
+        "path": "/inventory/pocket/0/duration",
+        "before": 2149260,
+        "after": 2149254
+      },
+      {
+        "path": "/inventory/pocket/12/duration",
+        "before": 2149261,
+        "after": 2149255
+      },
+      {
+        "path": "/inventory/pocket/18/count",
+        "before": 983,
+        "after": 982
+      },
+      {
+        "path": "/inventory/pocket/3/duration",
+        "before": 853261,
+        "after": 853255
+      },
+      {
+        "path": "/inventory/pocket/4/duration",
+        "before": 853261,
+        "after": 853255
+      },
+      {
+        "path": "/inventory/pocket/7/duration",
+        "before": 2149261,
+        "after": 2149255
+      },
+      {
+        "path": "/inventory/pocket/8/duration",
+        "before": 766861,
+        "after": 766855
+      },
+      {
+        "path": "/pets/0:0/equipment_durations/0",
+        "before": 35056,
+        "after": 35051
+      },
+      {
+        "path": "/pets/0:0/equipment_durations/1",
+        "before": 35056,
+        "after": 35051
+      },
+      {
+        "path": "/pets/0:0/equipment_durations/2",
+        "before": 35056,
+        "after": 35051
+      },
+      {
+        "path": "/pets/0:0/stats/10",
+        "before": 13056,
+        "after": 13076
+      }
+    ]
+  },
+  "pet_raw_diffs": [
+    {
+      "pet": "0:0",
+      "resource": 543,
+      "offsets": [
+        82,
+        83,
+        104,
+        110,
+        116
+      ],
+      "vitals_raw_before": [
+        13046,
+        295,
+        65535,
+        295
+      ],
+      "vitals_raw_after": [
+        13066,
+        295,
+        65535,
+        295
+      ],
+      "record92_before": "00000000",
+      "record92_after": "00000000",
+      "record96_before": "2c646502",
+      "record96_after": "2c646502",
+      "equipment_items": [
+        3709,
+        3709,
+        3709
+      ],
+      "duration_before": [
+        35056,
+        35056,
+        35056
+      ],
+      "duration_after": [
+        35051,
+        35051,
+        35051
+      ],
+      "unclassified_offsets": []
+    },
+    {
+      "pet": "0:1",
+      "resource": 2035,
+      "offsets": [],
+      "vitals_raw_before": [
+        65535,
+        712,
+        65535,
+        1083
+      ],
+      "vitals_raw_after": [
+        65535,
+        712,
+        65535,
+        1083
+      ],
+      "record92_before": "00000000",
+      "record92_after": "00000000",
+      "record96_before": "2c646502",
+      "record96_after": "2c646502",
+      "equipment_items": [
+        0,
+        0,
+        0
+      ],
+      "duration_before": [
+        0,
+        0,
+        0
+      ],
+      "duration_after": [
+        0,
+        0,
+        0
+      ],
+      "unclassified_offsets": []
+    },
+    {
+      "pet": "0:2",
+      "resource": 2034,
+      "offsets": [],
+      "vitals_raw_before": [
+        65535,
+        712,
+        65535,
+        1083
+      ],
+      "vitals_raw_after": [
+        65535,
+        712,
+        65535,
+        1083
+      ],
+      "record92_before": "00000000",
+      "record92_after": "00000000",
+      "record96_before": "2c646502",
+      "record96_after": "2c646502",
+      "equipment_items": [
+        0,
+        0,
+        0
+      ],
+      "duration_before": [
+        0,
+        0,
+        0
+      ],
+      "duration_after": [
+        0,
+        0,
+        0
+      ],
+      "unclassified_offsets": []
+    },
+    {
+      "pet": "1:1",
+      "resource": 543,
+      "offsets": [],
+      "vitals_raw_before": [
+        8848,
+        104,
+        65535,
+        211
+      ],
+      "vitals_raw_after": [
+        8848,
+        104,
+        65535,
+        211
+      ],
+      "record92_before": "00000000",
+      "record92_after": "00000000",
+      "record96_before": "00000000",
+      "record96_after": "00000000",
+      "equipment_items": [
+        3709,
+        3709,
+        3709
+      ],
+      "duration_before": [
+        35823,
+        35823,
+        35823
+      ],
+      "duration_after": [
+        35823,
+        35823,
+        35823
+      ],
+      "unclassified_offsets": []
+    },
+    {
+      "pet": "1:2",
+      "resource": 543,
+      "offsets": [],
+      "vitals_raw_before": [
+        6208,
+        104,
+        65535,
+        211
+      ],
+      "vitals_raw_after": [
+        6208,
+        104,
+        65535,
+        211
+      ],
+      "record92_before": "00000000",
+      "record92_after": "00000000",
+      "record96_before": "00000000",
+      "record96_after": "00000000",
+      "equipment_items": [
+        3709,
+        3709,
+        3709
+      ],
+      "duration_before": [
+        35822,
+        35822,
+        35822
+      ],
+      "duration_after": [
+        35822,
+        35822,
+        35822
+      ],
+      "unclassified_offsets": []
+    },
+    {
+      "pet": "1:3",
+      "resource": 419,
+      "offsets": [],
+      "vitals_raw_before": [
+        5006,
+        209,
+        5006,
+        209
+      ],
+      "vitals_raw_after": [
+        5006,
+        209,
+        5006,
+        209
+      ],
+      "record92_before": "00000000",
+      "record92_after": "00000000",
+      "record96_before": "00000000",
+      "record96_after": "00000000",
+      "equipment_items": [
+        0,
+        0,
+        0
+      ],
+      "duration_before": [
+        0,
+        0,
+        0
+      ],
+      "duration_after": [
+        0,
+        0,
+        0
+      ],
+      "unclassified_offsets": []
+    },
+    {
+      "pet": "1:4",
+      "resource": 419,
+      "offsets": [],
+      "vitals_raw_before": [
+        5382,
+        297,
+        5382,
+        297
+      ],
+      "vitals_raw_after": [
+        5382,
+        297,
+        5382,
+        297
+      ],
+      "record92_before": "00000000",
+      "record92_after": "00000000",
+      "record96_before": "00000000",
+      "record96_after": "00000000",
+      "equipment_items": [
+        0,
+        0,
+        0
+      ],
+      "duration_before": [
+        0,
+        0,
+        0
+      ],
+      "duration_after": [
+        0,
+        0,
+        0
+      ],
+      "unclassified_offsets": []
+    },
+    {
+      "pet": "1:5",
+      "resource": 1318,
+      "offsets": [],
+      "vitals_raw_before": [
+        30813,
+        239,
+        30813,
+        239
+      ],
+      "vitals_raw_after": [
+        30813,
+        239,
+        30813,
+        239
+      ],
+      "record92_before": "00000000",
+      "record92_after": "00000000",
+      "record96_before": "00000000",
+      "record96_after": "00000000",
+      "equipment_items": [
+        0,
+        0,
+        0
+      ],
+      "duration_before": [
+        0,
+        0,
+        0
+      ],
+      "duration_after": [
+        0,
+        0,
+        0
+      ],
+      "unclassified_offsets": []
+    }
+  ],
+  "85": [
+    {
+      "line": 74,
+      "epoch": 732,
+      "received_ms": 2269236638.94525,
+      "delta": [
+        18,
+        {
+          "slot": 18,
+          "item": 3704,
+          "count": 982,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      ]
+    }
+  ],
+  "BD": [
+    {
+      "line": 64,
+      "epoch": 732,
+      "received_ms": 2269234718.343625,
+      "actor": 0,
+      "stat": 10,
+      "value": 13056
+    },
+    {
+      "line": 65,
+      "epoch": 732,
+      "received_ms": 2269234720.113833,
+      "actor": 1,
+      "stat": 11,
+      "value": 731
+    },
+    {
+      "line": 66,
+      "epoch": 732,
+      "received_ms": 2269234722.015,
+      "actor": 2,
+      "stat": 11,
+      "value": 731
+    },
+    {
+      "line": 73,
+      "epoch": 732,
+      "received_ms": 2269236621.241625,
+      "actor": 3,
+      "stat": 10,
+      "value": 39543
+    },
+    {
+      "line": 77,
+      "epoch": 732,
+      "received_ms": 2269237673.91275,
+      "actor": 0,
+      "stat": 10,
+      "value": 13066
+    },
+    {
+      "line": 78,
+      "epoch": 732,
+      "received_ms": 2269237692.1945,
+      "actor": 1,
+      "stat": 11,
+      "value": 750
+    },
+    {
+      "line": 79,
+      "epoch": 732,
+      "received_ms": 2269237700.197375,
+      "actor": 2,
+      "stat": 11,
+      "value": 750
+    },
+    {
+      "line": 147,
+      "epoch": 733,
+      "received_ms": 2269241107.674291,
+      "actor": 0,
+      "stat": 10,
+      "value": 13076
+    },
+    {
+      "line": 148,
+      "epoch": 733,
+      "received_ms": 2269241109.412375,
+      "actor": 1,
+      "stat": 11,
+      "value": 731
+    },
+    {
+      "line": 149,
+      "epoch": 733,
+      "received_ms": 2269241111.43425,
+      "actor": 2,
+      "stat": 11,
+      "value": 731
+    }
+  ],
+  "writes": {
+    "fresh": {
+      "zone:send:100": 1,
+      "zone:send:105": 1
+    },
+    "before": {
+      "zone:send:100": 1,
+      "zone:send:105": 1
+    },
+    "result": {
+      "zone:send:100": 1,
+      "zone:send:105": 1,
+      "zone:send:132": 1
+    },
+    "reload": {
+      "zone:send:100": 1,
+      "zone:send:105": 1,
+      "zone:send:132": 1
+    },
+    "pre_resync": {
+      "zone:send:100": 1,
+      "zone:send:105": 1,
+      "zone:send:132": 1
+    },
+    "recovered": {
+      "zone:send:100": 1,
+      "zone:send:105": 1
+    },
+    "last": {
+      "zone:send:100": 1,
+      "zone:send:105": 1
+    },
+    "terminal": {
+      "zone:send:100": 1,
+      "zone:send:105": 1
+    }
+  },
+  "elapsed_entry_seconds": 5.9200139169693,
+  "terminal": {
+    "epoch": 734,
+    "retry": 1,
+    "phase": "offline",
+    "connected": false,
+    "ready": false,
+    "world": null,
+    "latest": [],
+    "pending": null,
+    "transport": {
+      "last_close": {
+        "epoch": 733,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      },
+      "manager_login_result": null,
+      "zone_port": null,
+      "zone_connections": 0,
+      "handoffs": []
+    }
+  },
+  "http_windows": [
+    {
+      "path": "/api/login",
+      "started_utc": "2026-12-09T19:12:19.535156+00:00",
+      "requests_before": 0,
+      "ended_utc": "2026-12-09T19:12:19.667865+00:00",
+      "requests_after": 1
+    },
+    {
+      "path": "/api/characters/select",
+      "started_utc": "2026-12-09T19:12:19.974528+00:00",
+      "requests_before": 1,
+      "ended_utc": "2026-12-09T19:12:20.045141+00:00",
+      "requests_after": 2
+    },
+    {
+      "path": "/api/inventory/use-stat",
+      "started_utc": "2026-12-09T19:12:21.976730+00:00",
+      "requests_before": 2,
+      "ended_utc": "2026-12-09T19:12:22.195751+00:00",
+      "requests_after": 3
+    },
+    {
+      "path": "/api/resync",
+      "started_utc": "2026-12-09T19:12:24.559187+00:00",
+      "requests_before": 3,
+      "ended_utc": "2026-12-09T19:12:24.686530+00:00",
+      "requests_after": 4
+    },
+    {
+      "path": "/api/logout",
+      "started_utc": "2026-12-09T19:12:27.959517+00:00",
+      "requests_before": 4,
+      "ended_utc": "2026-12-09T19:12:28.049613+00:00",
+      "requests_after": 5
+    }
+  ],
+  "source_stable_recorded": true,
+  "current_source_changed": []
+}

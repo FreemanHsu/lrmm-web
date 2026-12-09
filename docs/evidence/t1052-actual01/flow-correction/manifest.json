@@ -1,0 +1,23 @@
+{
+  "source_sha256": {
+    "tests/browser/quickbar_member_item_flow.py": "2f7d1045495f80b66592e46aa714801b0b89092aa8676589a5a416dc6eff769c",
+    "tests/browser/owner_weaken_assets.py": "eb9fe5fcb71eb1ab9bc4110edc830661e2d531f5616036c5f5c8e395ebf3509b",
+    "tests/browser/test_owner_weaken_live.py": "771267ab972afda03927428e22ceb2d17e8298f1b0622132a879c3112c4de37d",
+    "tests/browser/test_pet_target_live.py": "76160edb0a4bdc069e83f102f90dbeb9572cd2e123b0d4a8ba4e6362ce5e89f9",
+    "tests/browser/test_self_effect_family_live.py": "eb0b385dd872c1f8054c19fd6cf5f25d8b0724f9616c24cc8c96528244e050b1",
+    "var/t1052-actual01/report.json": "c428f1d54ac0f6926dbeffe20d6dc27b3b8bfba2f68d38018dd6db4de6242874",
+    "var/t1052-actual01/packets.ndjson": "9ccd41958b621b4ef75c95ddf9fa68fbaf6bc83d921ceabe255c4b5e93970c49"
+  },
+  "delivery_sha256": {
+    "fix.patch": "200ab954d20cf11055618ac37641908a1c16a8f2681938e1fcae3c55a07a3a6d",
+    "offline-tests.log": "4e3a80b6a63bc298fe3f175ee3f66c75a652fe4eb05bf658acc9d0cc1586b5c4",
+    "quickbar_member_item_flow.py": "424e0e6d6da9f8d289c9afd63f466f74b8b8574f5f093934ddf4f74ff16365c6",
+    "README.md": "f4c0d99d8a6b1ea68101817589a55ccb42a2dda09a89ee0c2ae180e8083a0ec8",
+    "replay.py": "3a51f302dfdd34917026353212ae8e7d280fc4453236356a7e01759b63553303",
+    "replay-report.json": "0c1cb89e937e33fcb32bed09ce828711acc3604f5df04d5ecaa29bcdf2e89efb",
+    "replay.log": "42d31943adb79c43bdfb6f08fcd77842fcbdbedd5309a1f2afdf22d4c72d485b",
+    "test_quickbar_member_item_flow.py": "a0de806cddd855066827c18f5f58c674367410dd692d84ea25746c49405fda58"
+  },
+  "network_actions": 0,
+  "original_report_status": "failed"
+}
