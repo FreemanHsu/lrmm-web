@@ -3,7 +3,10 @@
 'use strict';
 const itemFields=['slot','item','count','option','option_level','duration','synergy','synergy_level'];
 const ordinary=(item,id)=>item&&item.item===id&&Object.keys(item).length===itemFields.length&&itemFields.every(k=>Number.isInteger(item[k]))&&item.slot>=0&&item.slot<80&&item.count>0&&item.count<=999&&itemFields.slice(3).every(k=>item[k]===0);
-const directItems=new Set([3704,3705,8101,8127,8143,8144,8205,8344,8345,9391]);
+// T846/T849 fixed family: [stat index, amount, original client interval ms].
+// Original target column 8 is 1 for every row; unknown items keep preview-only.
+const delayedItems={164:[10,30,252],165:[10,100,357],166:[10,150,399],167:[11,50,357],168:[11,100,441],169:[11,150,504],186:[10,300,441],187:[11,50,336],299:[10,5,105],301:[10,10,210],302:[10,20,252],303:[10,50,315],304:[10,100,378],305:[10,250,441],306:[11,5,105],307:[11,20,231],308:[11,40,315],1191:[10,600,504],1192:[11,100,420],1196:[10,200,399],4272:[10,30,231],4273:[10,30,231],4336:[10,320,483],4337:[11,80,399],4338:[10,500,504],4339:[11,110,462],4366:[10,15,210],4367:[10,30,252],4368:[10,60,315],4370:[10,240,441],4372:[10,480,525],4373:[10,600,546],4374:[11,5,105],4375:[11,10,168],4376:[11,20,231],4377:[11,40,315],4378:[11,60,357],4379:[11,80,399],4380:[11,100,441],4381:[11,120,483],5900:[10,420,504],5901:[11,90,399],5902:[10,720,546],5903:[11,150,483],8227:[10,300,441],8228:[11,50,336],8254:[10,3000,441],8255:[10,9000,441],8585:[10,1000,315],8617:[10,500,651],8618:[10,1000,756],8619:[10,2500,861],8620:[10,5000,966],8659:[10,1080,756],8660:[10,1320,861],8661:[10,1560,966]};
+const directItems=new Set([3704,3705,8101,8127,8143,8144,8205,8344,8345,9391,...Object.keys(delayedItems).map(Number)]);
 const copy=value=>JSON.parse(JSON.stringify(value));
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const natural=n=>Number.isSafeInteger(n)&&n>=0;
@@ -101,6 +104,7 @@ class QuickbarIntegration {
   const first=firstItem(w,id);
   if(!first||String(first[1].slot)!==first[0]||!ordinary(first[1],id))return null;
   const item=first[1],game=root.gameplay,pet=actor.slot?root.petStatItemUI:null;
+  const delayed=Object.hasOwn(delayedItems,id)?delayedItems[id]:null;
   let profile,target=null,targetRow=null;
   if(actor.slot){
    if(pet?.world!==w||!pet.bound?.())return null;
@@ -108,13 +112,19 @@ class QuickbarIntegration {
    if(!row||row.storage!==0||!natural(row.resource)||row.resource===0||row.resource>65535||row.generation===0||row.stats_current!==true||!Array.isArray(row.stats)||row.stats.length!==14||row.variant!==0||row.status!==undefined&&row.status!==0)return null;
    targetRow=row;target={slot:row.slot,generation:row.generation,resource:row.resource,status:row.variant,hp:row.stats[10],mp:row.stats[11],max_hp:row.stats[12],max_mp:row.stats[13]};
    if(![target.hp,target.mp,target.max_hp,target.max_mp].every(n=>natural(n)&&n<=65535)||target.hp!==row.hp||target.max_hp!==row.max_hp||target.hp<=0||target.hp>target.max_hp||target.mp>target.max_mp)return null;
-   if(profile?.profile_id!=='ordinary-own-active-pet-stat-zero-delay-v1'||profile.target!=='own_active_pet')return null;
+   if(profile?.profile_id!==(delayed?'ordinary-own-active-pet-stat-delayed-v1':'ordinary-own-active-pet-stat-zero-delay-v1')||profile.target!=='own_active_pet')return null;
   }else{
    const profiles=w.consumable_capabilities?.profiles,rows=Array.isArray(profiles)?profiles.filter(row=>row?.item===id):[];
    profile=rows.length===1?rows[0]:null;
-   if(profile?.target!==3||profile.profile_id!==undefined&&profile.profile_id!=='ordinary-character-stat-zero-delay-v1')return null;
+   if(profile?.target!==3||(delayed?profile.profile_id!=='ordinary-character-stat-delayed-v1':profile.profile_id!==undefined&&profile.profile_id!=='ordinary-character-stat-zero-delay-v1'))return null;
   }
-  if(!profile||profile.item!==id||profile.quantity!==1||!['hp','mp'].includes(profile.stat)||profile.stat_index!==(profile.stat==='hp'?10:11)||!natural(profile.amount)||profile.amount<1||profile.amount>65535||profile.client_delay_ms!==undefined&&profile.client_delay_ms!==0)return null;
+  if(!profile||profile.item!==id||profile.quantity!==1||!['hp','mp'].includes(profile.stat)||profile.stat_index!==(profile.stat==='hp'?10:11)||!natural(profile.amount)||profile.amount<1||profile.amount>65535)return null;
+  if(delayed){
+   if(profile.stat_index!==delayed[0]||profile.amount!==delayed[1]||profile.client_delay_ms!==delayed[2]||profile.maximum_stat!=='max_'+profile.stat)return null;
+   // Read the existing shared gate at every frozen/prewrite comparison. No
+   // local timer or queued retry: becoming ready requires another user F.
+   try{if((pet?pet.delayRemaining?.(profile):game.consumableDelayRemaining?.(profile))!==0)return null}catch{return null}
+  }else if(profile.client_delay_ms!==undefined&&profile.client_delay_ms!==0)return null;
   return {world:w,game,pet,member,source:item,owner:p,targetRow,data:copy({epoch:this.v.live.epoch,stream:this.v.live.generation,generation:game.generation,map:w.map,owner:{name:p.name,type:p.type,entity_id:p.entity_id,status:p.status,stats},selection,item,profile,target})};
  }
  directCurrent(frozen){
@@ -124,7 +134,7 @@ class QuickbarIntegration {
  openBag(){const panel=document.getElementById('bag-panel');if(panel?.hidden)document.querySelector('[data-panel-target="bag-panel"]')?.click()}
  directItem(binding,flight){
   const frozen=flight.frozen;
-  if(!frozen){this.openBag();return {ok:false,message:'未直接用药：请明确选择一名当前有效成员，再按 F 键；也可在背包明确选择角色或自有出战宠并预览。'}}
+  if(!frozen){this.openBag();return {ok:false,message:'未直接用药：请确认唯一当前成员、药品及使用间隔后再按 F 键；也可在背包预览。'}}
   const {game,pet,data}=frozen,changed=()=>({ok:false,message:'成员、药品或连接已变化，未提交快捷用药；请重新选择。'});
   const current=()=>!this.destroyed&&this.directFlight===flight&&this.sameDirectContext(flight.context)&&this.directCurrent(frozen)&&this.directFlight===flight&&this.sameDirectContext(flight.context);
   const sourceCurrent=()=>pet?pet.sourceSlot===data.item.slot&&same(pet.sourceItem,data.item)&&pet.targetSlot===data.target.slot:game.inventorySelection?.source_slot===data.item.slot&&same(game.inventorySelection.expected,data.item)&&game.inventoryDestination===null;
