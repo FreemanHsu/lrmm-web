@@ -1,0 +1,40 @@
+test_archive_windows_timing_and_fixed_scope (__main__.ArchiveTests.test_archive_windows_timing_and_fixed_scope) ... ok
+test_each_source_pin_rejects_before_decode (__main__.ArchiveTests.test_each_source_pin_rejects_before_decode) ... ok
+test_exact_direction_refs_and_native_blending (__main__.ArchiveTests.test_exact_direction_refs_and_native_blending) ... ok
+test_output_scope_and_failure_do_not_publish (__main__.ArchiveTests.test_output_scope_and_failure_do_not_publish) ... FAIL
+test_every_sparse_pixel_against_independent_record_walk (__main__.OriginalTests.test_every_sparse_pixel_against_independent_record_walk) ... ok
+test_fresh_build_determinism_manifest_and_js (__main__.OriginalTests.test_fresh_build_determinism_manifest_and_js) ... ERROR
+test_only_success_family_audio_and_target_idle_metadata (__main__.OriginalTests.test_only_success_family_audio_and_target_idle_metadata) ... ok
+test_parser_limits_mutations_and_complete_ina (__main__.OriginalTests.test_parser_limits_mutations_and_complete_ina) ... ok
+
+======================================================================
+ERROR: test_fresh_build_determinism_manifest_and_js (__main__.OriginalTests.test_fresh_build_determinism_manifest_and_js)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1023/lrmm-web/tests/unit/test_pet_positive_assets.py", line 154, in test_fresh_build_determinism_manifest_and_js
+    b.build_pet_positive_assets(CLIENT,one);b.build_pet_positive_assets(CLIENT,two)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1023/lrmm-web/tools/build_pet_positive_assets.py", line 153, in build_pet_positive_assets
+    require(not any(p.is_symlink() for p in (output, *output.parents)), 'Output must not use symlinks')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jun/.codex/worktrees/t1023/lrmm-web/tools/build_pet_target_assets.py", line 39, in require
+    raise FormatError(message)
+ina.FormatError: Output must not use symlinks
+
+======================================================================
+FAIL: test_output_scope_and_failure_do_not_publish (__main__.ArchiveTests.test_output_scope_and_failure_do_not_publish)
+----------------------------------------------------------------------
+ina.FormatError: Output must not use symlinks
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/jun/.codex/worktrees/t1023/lrmm-web/tests/unit/test_pet_positive_assets.py", line 48, in test_output_scope_and_failure_do_not_publish
+    with self.assertRaisesRegex(FormatError, 'var/t1023'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "var/t1023" does not match "Output must not use symlinks"
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.433s
+
+FAILED (failures=1, errors=1)

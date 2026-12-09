@@ -1,0 +1,2 @@
+Initial exploratory decode: passing max_frames=100 to shared decoder was rejected by its documented 26-frame implementation cap; source has 30 complete frames. Adopted existing T980 single-frame envelope pattern without changing shared parser.
+First source capture failed before output: effect INA has one direction; checking range(8) raised IndexError in ina.resolve. Corrected audit to actual ina.directions; actor still requires 8. No source or test result was overwritten.
