@@ -1,0 +1,39 @@
+{
+  "component_sha256": "a0261164e4637c816632b22a7e96a6b6b5eb61f57792c3b264edf25f092d69f9",
+  "original_status": "failed",
+  "input_sha256": [
+    "4b73e80bc340911aa827550bdd3fe750955a3ea88c0de2c2998f15a0f76c988d",
+    "c4b8316ae58460028d4b38d3eba89c815d6ff465db2c208b5b0fe7adc41355c7"
+  ],
+  "clamps": [
+    {
+      "actor": "0:0",
+      "generation": 1,
+      "epoch": 744,
+      "before_mp": 295,
+      "after_mp": 211,
+      "before_max_mp": 295,
+      "after_max_mp": 211,
+      "new_stat4": 201,
+      "raw": {
+        "epoch": 744,
+        "received_ms": 2274784193.556875,
+        "data": "bc000000c900c800ca00c9002a002a008700370492011e33d300ffffd30000"
+      },
+      "classification": "actual_recall_source_max_mp_clamp_not_persistence",
+      "persistence_verified": false
+    }
+  ],
+  "receipt": {
+    "kind": "pet_recall",
+    "request_id": "ecd3e057-69a2-41b7-920e-ac16cb2ebf2e",
+    "active_slot": 0,
+    "pocket_slot": 0,
+    "source_generation": 1,
+    "epoch": 744,
+    "status": "confirmed"
+  },
+  "non_source_count": 7,
+  "protected_differences": [],
+  "persistence_verified": false
+}

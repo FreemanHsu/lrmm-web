@@ -1,5 +1,7 @@
 # 当前有效补充 · T1068 强角色两阶段 NPC300 验收
 
+T1071补充T1067源生命门：仅当前tracker、53前、同epoch/代次源BC，543三3709或2035/2034三空装备，可接受newMax=new.stats[4]+10且无溢出/低于旧max、newMP=min(oldMP,newMax)的原式截断。HP下降、非源/BD/跨entry仍不豁免；完整原链和八宠保护不变，分类明确not_persistence。原744失败不改，精确原依据见evidence/t1070-recall-source-review。
+
 公共NPC300协议仍以T1054/T1056/T1057为准。有限流程现在保留默认 `slot2-pocket6`，并由T1066显式增加 `slot0-pocket8`（slot0/arlen1707/type0/Lv200）；不能从后像推断宠物数量。T1067 `prepare_slot0_pocket_roster(page,owned,report,raw_path=...,entry_offset=...)`只组合既有正常PetRecall及根回调；最多三次/180秒，每源一次，无移动/NPC/重连/自有cleanup。完整原53→8E→67、当前收据和八宠重放核同后才允许下一源，异常只交root精确退出。
 
 root在同一既有外壳分preparation与route权限。准备正常退出、独立审核及报告/原包SHA固定后，另一fresh八口袋入图须与已验完整准备末态映射，才准开始140段/1800秒路线；不得裁包、清计数或同次入图冒充fresh。进程仍绑定原09b33b46加载证明，当前静态manifest/HTTP另核。实际状态只认CURRENT和原证据；活动宠vital保存债务不因召回或新口袋基线而关闭。见[T1068](tasks/T1068-npc300-strong-root.md)。

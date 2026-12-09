@@ -1,0 +1,34 @@
+{
+  "var/t1071-recall-clamp/actual-replay.log": {
+    "size": 202,
+    "sha256": "709ba7fdaadde838fcf64234e0c1f9a98a928f37e8d78f591ee5d88e24e998f8"
+  },
+  "var/t1071-recall-clamp/actual744-offline-classification.json": {
+    "size": 35602,
+    "sha256": "afe442911e370cc5d706f7f15aa0260a3a24c83a4c3782189c27bdbe3677b170"
+  },
+  "var/t1071-recall-clamp/replay_actual.py": {
+    "size": 2429,
+    "sha256": "fde13dae43822127797b25337a13d997638527ecce6bd49719291c793b06ec7c"
+  },
+  "var/t1071-recall-clamp/unit-first.log": {
+    "size": 4437,
+    "sha256": "41dd987c186a5fe77cd5622797a14d950595de1824af71f8c33b0e17274e4156"
+  },
+  "tests/browser/npc300_recall_preparation.py": {
+    "size": 23723,
+    "sha256": "a0261164e4637c816632b22a7e96a6b6b5eb61f57792c3b264edf25f092d69f9"
+  },
+  "tests/unit/test_npc300_recall_preparation.py": {
+    "size": 25651,
+    "sha256": "0119bb2c337bbe9f9eec971b8545fbf0fde7e9f034d6af2061015b96690a00b7"
+  },
+  "docs/tasks/T1071-recall-source-mp-clamp.md": {
+    "size": 2560,
+    "sha256": "90266aee101250a016cfbccf9698419f7170d4815f8c3cba6ed11027813f68ab"
+  },
+  "var/t1070-recall-source-review/manifest.json": {
+    "size": 797,
+    "sha256": "299d0a08971738a56e59bbd368e24303a56da8c5b5d73287e569742f08812b21"
+  }
+}
