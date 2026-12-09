@@ -11,3 +11,8 @@ T893已有限确认8593原17配置列[8593,2,999,0,0,0,0,0,2,0,0,8593,6,12,0,1,1
 下一步静态根审→固定部署值核同→冻结窄纯状态/会话与UI契约→短期agent实现→root接线和相关离线→单实际8593取消/用1/入图/恢复/保存；不为同map成功样本反复消费，不碰服务规则/概率。
 
 部署核对已通过：docs/evidence/t895-return-scroll-config-01.json，SHA256 ed7d2286f3811c1c38a51481c6264d0b3a2a873fdb5099009104667765d3b24a，固定17列精确等于原值、唯一计数均1、console正常退出、source稳定。未发生游戏使用或服务修改。
+
+root公共接线在主工作树进行中（暂未提交）：standalone的初始化/topstate/sharedgate、早期原包观察/B0前transition/66entry/69ready/phase/API，以及正常页面入口、LiveConnection跨入图事件、source按钮与共享UI互斥。依赖T896/T897独立新模块，集成前不启动网关；仅syntax检查通过，不称运行通过。T897额外只读canSelectSource用于正常按钮，不复制资格校验。
+
+根集成：T896 827d45c8→bef82934；T897 464f9fcf→48b803ee、e4cc2e69→0d479787。独审发现storage/reward旁路锁及ready冲突恢复后仍online，root补显式门禁/重核并加入真实Standalone专项。30项新Python通过；旧hero23/storage103/starter33与LiveConnection/play-shell/拖放19组回归通过。
+正常Chrome01发现UI拒收无state新epoch phase，修复；02的B0旧world保留假设错误，产品已正确清世界，修正脚本；03共12项正常页合成检查通过（3.754秒），截图根已目检。三份原报告归档evidence/t895-return-scroll-offline，失败不覆盖；不是实服通过。T898隔离实现一次真实验证驱动，root稍后专属使用已有8593一张，不重复成功样本。当前无网关或实服连接，公共接线已可运行。
