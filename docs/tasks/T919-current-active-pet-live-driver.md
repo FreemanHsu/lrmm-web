@@ -11,3 +11,12 @@ CLI保持显式--execute、--gateway-pid、单--profile、新profile固定own-pe
 恢复/正常下线/重登可复用现x.write/x.wait/x.close/x.select_owned_character；旧request无重发。原包与完整前后快照必须保存。资产严格保护物品/货币/装备/技能/44/宠身份/非生命属性；现arlen九计时装备自然减时、活动宠自然HPMP/已有T747回退债不可误当同槽丢宠，分别保留完整差异和合理字段分类，不能把旧回退写成通过。正常施法可能经验等变化也记录交root审，绝不放宽身份/经济一致性或改测试期望去消掉真实差异。未知结果只恢复/保存/关闭，不补ACK、不再98；源hash稳定和正常离线必核。首21随机结果只一次，无论成功失败都停止本次。
 
 离线测试使用T881历史正常owned快照（标历史）和明确synthetic 7级结果，重点wrongslot/50MP/不同CD/3vs7profile混用、同一caster一次、当前目标距离、恢复零重发与历史guard。沿原proofs进行参数化，避免重复原99/MP解析。交付commit/专项结果/未验边界/独有var并停止，root审核后唯一执行。
+
+## 交付（离线，待root唯一实服）
+
+- 既有驱动新增 `own-pet21-level7-v1`（slot2/2034/50MP/5000ms）、`own-pet15-level7-v1`（slot1/2035/50MP/5500ms）；单profile及全新 `var/t919-pet21-actualNN` / `var/t919-pet15-actualNN`，7级明确拒绝revive-first。旧20/3级及T917保持兼容。
+- 复用OwnedSession、prepare_monster_target、既有两次近邻survey/一次可达怪接近及必要precast resync；111/112/113/114有界，当前实际位置优先，目标从当前宠cell量8格，不假定历史坐标可用。无可达目标记录失败并正常关闭。
+- 实际pet-target UI选相应slot；一次预览取消零POST，一次确认，原99/同宠相邻50MP证明复用。共享恢复零重发，正常下线/重登再次零重放；15可选45独立，21不解未知value。
+- 固定三活动五口袋完整八宠；同entry generation、原始身份段、非生命属性、经济资产/技能/44严格。九类既有计时物品按原共享白名单及有限elapsed减时分类；活动宠HPMP/跨entry回退完整保存，标root复核，绝不把T747旧回退债写成通过。经验等非生命变化即使合理亦保存并停供root审。
+- 离线：T881 actual03历史完整正常自有快照只作fixture，新7级能力/怪/结果明确synthetic。原pet*live_driver共181项全过（含首批8项）；最终专项9项含两profile×成功/随机失败完整UI调用序列，另覆盖wrongslot/50MP/CD/3vs7、距离/静止、资产/代次、恢复不重发和CLI。
+- 未验：新7级任何实际施放/拒绝/随机结果/恢复/资源表现；均由root集成T918后唯一执行首21、后15，每进程一次。无Chrome、网络、SQL、SSH、游戏或进程操作，无独有var。

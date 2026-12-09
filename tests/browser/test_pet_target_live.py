@@ -12,11 +12,14 @@ import re
 import subprocess
 import sys
 from live_owned_session import ROOT, ORIGIN, OwnedSession, require, source_hashes, stable_assets
-from test_fireball_live import walk, INTERIOR_PARTY, differences
+from test_fireball_live import walk, INTERIOR_PARTY, differences, prepare_monster_target, ensure_monster_visibility
+from test_self_effect_family_live import EXISTING_TIMERS
 from test_pet_heal_live import complete, writes
 
 EXTRA = (__file__, 'tests/browser/test_fireball_live.py', 'tests/browser/test_pet_heal_live.py',
          'tests/unit/test_pet_target_live_driver.py', 'tests/unit/test_pet_family_live_driver.py',
+         'tests/unit/test_pet_active_family_live_driver.py', 'tests/browser/test_self_effect_family_live.py',
+         'docs/tasks/T919-current-active-pet-live-driver.md',
          'docs/tasks/T915-pet-family-live-driver.md', 'docs/tasks/T917-pet-family-revival-prerequisite.md', 'docs/CONTRACTS.md')
 CHARACTER = '1707120702'
 CAST_PATH = '/api/skill/pet-target'
@@ -24,7 +27,11 @@ REVIVE_PATH = '/api/pets/revive/scroll'
 TERMINAL = {'confirmed', 'failed', 'resisted', 'rejected', 'unconfirmed'}
 RESOLVED = TERMINAL - {'unconfirmed'}
 EXPECTED = dict(skill=20, level=2, mp_cost=10)
+ACTIVE_MAPS = ('111', '112', '113', '114')
+ACTIVE_ROSTER = {'0:0':1318, '0:1':2035, '0:2':2034, '1:0':543, '1:1':543, '1:2':543, '1:3':419, '1:4':419}
 PROFILES = {
+    'own-pet15-level7-v1': dict(resource=2035, pet_level=200, variant=0, active_slot=1, skill=15, level=7, mp_cost=50, cooldown_ms=5500),
+    'own-pet21-level7-v1': dict(resource=2034, pet_level=200, variant=0, active_slot=2, skill=21, level=7, mp_cost=50, cooldown_ms=5000),
     'own-pet20-level2-v1': dict(resource=208, pet_level=16, variant=0, pocket_slot=1, **EXPECTED),
     'own-pet15-level3-v1': dict(resource=327, pet_level=38, variant=0, pocket_slot=4, skill=15, level=3, mp_cost=16),
     'own-pet21-level3-v1': dict(resource=341, pet_level=38, variant=0, pocket_slot=3, skill=21, level=3, mp_cost=16),
@@ -44,7 +51,7 @@ def fixed_profile(profile_id=None):
 def expected_profile(p, caster):
     return dict(profile_id=p['profile_id'], skill=p['skill'], level=p['level'],
                 resource=p['resource'], pet_generation=caster['generation'], pet_level=p['pet_level'],
-                mp_cost=p['mp_cost'], max_distance=8, cooldown_ms=5000, target='monster')
+                mp_cost=p['mp_cost'], max_distance=8, cooldown_ms=p.get('cooldown_ms', 5000), target='monster')
 
 
 def body_profile(body):
@@ -54,7 +61,9 @@ def body_profile(body):
                   and e == {k:p[k] for k in ('skill', 'level', 'mp_cost')}]
     require(len(candidates) == 1 and all(type(e[k]) is int for k in e)
             and type(c['slot']) is int and 0 <= c['slot'] <= 2, 'Frozen profile/expected mismatch')
-    return candidates[0]
+    p = candidates[0]
+    require('active_slot' not in p or c['slot'] == p['active_slot'], 'Fixed active caster slot differs')
+    return p
 
 
 def origin_bytes(p):
@@ -97,6 +106,9 @@ def source(s, profile_id=None, *, active=False, awaiting_revival=False):
     p = fixed_profile(profile_id)
     require(not awaiting_revival or not active and profile_id in ('own-pet15-level3-v1', 'own-pet21-level3-v1'),
             'Only fixed pocket15/21 may use the revival prerequisite')
+    if 'active_slot' in p:
+        require(active and not awaiting_revival, 'Existing active pet only; no lifecycle prerequisite')
+        return active_source(s, p)
     variant = 1 if awaiting_revival else p['variant']
     scope(s, active=active)
     if profile_id is not None:
@@ -128,8 +140,8 @@ def monsters(s):
     return result
 
 
-def target(s, actor_slot):
-    require(s['world']['map'] == '003', 'Only current003 monster selection allowed')
+def target(s, actor_slot, *, allowed_maps=('003',)):
+    require(s['world']['map'] in allowed_maps, 'Unsupported current monster selection map')
     cell = stationary(s, actor_slot)['cell']
     options = [(max(abs(a-b) for a, b in zip(cell, e['cell'])), e['id'], e) for e in monsters(s)]
     options = [row for row in options if row[0] <= 8]
@@ -139,15 +151,18 @@ def target(s, actor_slot):
 
 def intent(s, profile_id=None):
     p = fixed_profile(profile_id)
-    pet = source(s, profile_id, active=True); e = target(s, 1)
+    pet = source(s, profile_id, active=True)
+    e = target(s, pet['slot']+1, allowed_maps=ACTIVE_MAPS if 'active_slot' in p else ('003',))
     require(writes(s).get('zone:send:152', 0) == 0, 'An98 already exists in this entry; no further cast')
     caster = {k: pet[k] for k in ('slot', 'generation', 'resource', 'level')}
     capability = expected_profile(p, caster)
     caps = s.get('pet_target_capabilities')
     require(type(caps) is dict and set(caps) == {'casters'} and type(caps['casters']) is list,
             'Fresh pet target capabilities required')
-    require(len(caps['casters']) == 1, 'Exact one current caster capability required')
-    c = caps['casters'][0]
+    matches = [c for c in caps['casters'] if c.get('caster', {}).get('slot') == caster['slot']]
+    require(len(matches) == 1 and ('active_slot' in p or len(caps['casters']) == 1),
+            'Exact one selected current caster capability required')
+    c = matches[0]
     require(set(c) == {'caster', 'profile', 'cooldown_until'} and c['caster'] == caster
             and c['profile'] == capability and type(c['cooldown_until']) in (int,float)
             and math.isfinite(c['cooldown_until'])
@@ -584,7 +599,9 @@ def recover_unknown(x, s, baseline, body):
     require(s['epoch'] > body['epoch'] and writes(s) == {'zone:send:100':1,'zone:send:105':1},
             'Unknown-result recovery replayed a command')
     x.snapshot('unconfirmed_recovered', s)
-    check_assets(x, baseline, s, '0:0', 'unconfirmed_recovered')
+    if 'active_slot' in body_profile(body):
+        check_active_assets(x, s, 'unconfirmed_recovered')
+    else: check_assets(x, baseline, s, '0:0', 'unconfirmed_recovered')
     x.report.setdefault('partial_reasons', []).append(
         'Cast evidence requires root review; recovery does not complete old ACK; no recall/cast retry.')
     x.save()
@@ -603,9 +620,167 @@ def recover_cast_error(x):
     recover_unknown(x, x.state(), x.report['protected_initial_assets'], casts[0]['body'])
 
 
+def active_scope(s):
+    require(ready(s) and s.get('connected') is True, 'Complete connected owned entry required')
+    w = s['world']; owner = w['player']
+    require(owner['name'] == 'arlen1707' and owner['type'] == 0 and owner['level'] == 200
+            and w['map'] in ACTIVE_MAPS and owner.get('status', 0) == 0
+            and 0 < owner['hp'] == owner['stats'][10] <= owner['max_hp'] == owner['stats'][12],
+            'Current living owned slot0 Lv200 character required')
+    require(s['pending'] is None and not w['combat']['target'] and not w['pickup_pending'], 'Idle peaceful entry required')
+    require({k:p['resource'] for k,p in w['pets'].items()} == ACTIVE_ROSTER,
+            'Exact three active/five pocket roster required')
+    require({m['slot'] for m in s['latest']} == {0,1,2,3}, 'Complete owned motion roster required')
+    for key, pet in w['pets'].items():
+        require(key == str(pet['storage']) + ':' + str(pet['slot']) and pet.get('stats_current') is True,
+                'Complete exact current pet placement required')
+        origin_bytes(pet)
+
+
+def active_source(s, p):
+    active_scope(s); stationary(s, 0)
+    pet = s['world']['pets']['0:' + str(p['active_slot'])]
+    require(all(type(pet[k]) is int for k in ('slot','storage','resource','level','variant','generation'))
+            and pet['slot'] == p['active_slot'] and pet['storage'] == 0
+            and pet['resource'] == p['resource'] and pet['level'] == p['pet_level']
+            and pet['variant'] == 0 and pet.get('status', 0) == 0 and pet['generation'] > 0
+            and 0 < pet['hp'] == pet['stats'][10] <= pet['max_hp'] == pet['stats'][12]
+            and p['mp_cost'] <= pet['stats'][11] <= pet['stats'][13],
+            'Fresh exact active profile/state0 and sufficient MP required')
+    require(stationary(s, pet['slot']+1)['generation'] == pet['generation'], 'Current pet motion generation required')
+    return deepcopy(pet)
+
+
+def active_assets(w):
+    a = full_assets(w); a.pop('map')
+    a['pet_origin_identity'] = {}
+    for key, pet in w['pets'].items():
+        raw = origin_bytes(pet)
+        a['pet_origin_identity'][key] = ([raw[start:end].hex() for start,end in ((0,35),(90,92))]
+                                        if pet['storage'] == 0 else raw.hex())
+    return a
+
+
+def check_active_assets(x, s, label):
+    """Keep full deltas; classify observed timers/vitals without a save claim."""
+    ref = x.report['active_initial_state']; previous = x.report.get('active_previous_state', ref)
+    a, b = active_assets(ref['world']), active_assets(s['world'])
+    record = dict(differences=differences(a,b), crossed_epoch=previous['epoch'] != s['epoch'],
+                  timers=[], vitals=[], experience=[])
+    x.report.setdefault('active_asset_observations', {})[label] = record; x.save()
+    active_scope(s)
+    if not record['crossed_epoch']:
+        require({k:p['generation'] for k,p in previous['world']['pets'].items()}
+                == {k:p['generation'] for k,p in s['world']['pets'].items()},
+                'Same-entry pet generation changed; no identity substitution')
+    elapsed = (s['bridge_ms'] - ref['bridge_ms']) / 1000
+    require(0 <= elapsed <= 600, 'Finite asset observation window required')
+    for group, items in b['inventory'].items():
+        require(items.keys() == a['inventory'][group].keys(), 'Inventory slots changed')
+        for slot, item in items.items():
+            old = a['inventory'][group][slot]; duration = item['duration']
+            if duration != old['duration']:
+                require((group,old['item']) in EXISTING_TIMERS and type(duration) is int
+                        and 0 < duration <= previous['world']['inventory'][group][slot]['duration'] <= old['duration']
+                        and old['duration']-duration <= elapsed+5, 'Unexpected item duration change')
+                record['timers'].append(dict(group=group, slot=slot, before=old['duration'], after=duration))
+                item['duration'] = old['duration']
+    actors = [('owner',a['player'],b['player'],previous['world']['player'])] + [
+        (key,a['pets'][key],b['pets'][key],previous['world']['pets'][key]) for key in a['pets'] if key.startswith('0:')]
+    selected = '0:' + str(x.report['fixed_profile']['active_slot'])
+    for key, old, now, prior in actors:
+        for index in (10,11):
+            value = now['stats'][index]
+            require(type(value) is int and 0 <= value <= now['stats'][index+2], 'Invalid authoritative vital bounds')
+            if value != prior['stats'][index]:
+                category = ('cross_entry_vitals_requires_root_review' if record['crossed_epoch'] else
+                            'selected_cast_mp' if key == selected and index == 11 and x.report.get('cast_attempted') else
+                            'natural_recovery' if value >= prior['stats'][index] else 'unexpected_decrease_requires_root_review')
+                record['vitals'].append(dict(actor=key,index=index,before=prior['stats'][index],after=value,category=category))
+                if 'requires_root_review' in category:
+                    x.report.setdefault('partial_reasons', []).append(label + ':' + key + ':' + category)
+            now['stats'][index] = old['stats'][index]
+        if key == 'owner': now['hp'] = old['hp']
+        if now.get('experience') != old.get('experience'):
+            record['experience'].append(dict(actor=key,before=old.get('experience'),after=now.get('experience')))
+            # Preserve and stop on non-vital asset changes, even plausible gains.
+    record['protected_differences'] = differences(a,b); x.save()
+    require(not record['protected_differences'], 'Protected assets changed; root review required')
+    x.report['active_previous_state'] = deepcopy(s); x.save()
+
+
+def prepare_active_target(x, profile_id):
+    def capture_initial():
+        if 'active_initial_state' not in x.report:
+            initial = next(step['state'] for step in x.report['steps'] if step['step'] == 'fresh_entry')
+            active_scope(initial)
+            require(writes(initial) == {'zone:send:100':1,'zone:send:105':1}, 'Fresh login replayed a command')
+            x.report.update(active_initial_state=deepcopy(initial), initial_assets=full_assets(initial['world']),
+                            protected_initial_assets=active_assets(initial['world']))
+            x.save()
+    def selector(s):
+        capture_initial(); check_active_assets(x,s,'precast_selection')
+        return intent(s,profile_id)
+    def visibility(session,s):
+        capture_initial(); check_active_assets(x,s,'before_survey')
+        return ensure_monster_visibility(session,s)
+    def recoverable(error):
+        return str(error) in ('No fresh stationary living monster within8; no cast', 'Fresh stationary actor required')
+    return prepare_monster_target(x, selector, recoverable_selection=recoverable,
+        allowed_start_maps=ACTIVE_MAPS, visibility_strategy=visibility)
+
+
+def run_active(x, raw, profile_id):
+    require(raw.exists(), 'Existing reviewed RX capture required')
+    profile = fixed_profile(profile_id); key = '0:' + str(profile['active_slot'])
+    x.report.update(fixed_profile=profile,actual_outcome='not_attempted'); x.save()
+    s = prepare_active_target(x,profile_id); p = x.page
+    p.wait_for_function('!!window.petTargetUI'); x.panel('skills')
+    def preview(body):
+        p.locator('#monster-list').select_option('4:' + str(body['target']['id']))
+        p.locator('#pet-target-caster').select_option(str(body['caster']['slot']))
+        p.locator('#pet-target-select').click()
+    body = intent(s,profile_id); count, counts = len(x.report['requests']), writes(s)
+    preview(body); x.shot('preview'); p.locator('#pet-target-cancel').click()
+    require(count == len(x.report['requests']) and counts == writes(x.state()), 'Preview/cancel sent a command')
+    x.report['cancel_zero_POST'] = True
+    before = x.snapshot('before_cast'); body = intent(before,profile_id); entry = body['epoch']
+    check_active_assets(x,before,'before_cast'); preview(body)
+    mp, owner = before['world']['pets'][key]['stats'][11], before['world']['player']['entity_id']
+    offset = raw.stat().st_size
+    x.report.update(actual_outcome='unconfirmed',cast_attempted=True,cast_raw_offset=offset); x.save()
+    cast_once(x,body); rid = x.report['requests'][-1]['body']['request_id']
+    after = x.wait(lambda q:terminal(q,rid),timeout=40); x.snapshot('cast_result',after)
+    op = deepcopy(after['pet_target_operation'])
+    proof = proofs(read_rows(raw,offset),entry,body,mp,owner)
+    x.report.update(cast_receipt=op,raw_proofs=proof,actual_outcome=op['status'],
+        target_observations=dict(before=target_observation(before,body),after=target_observation(after,body)))
+    x.save()
+    if after['epoch'] == entry: x.report['cast_send_delta'] = send_delta(before,after,0x98)
+    outcome = verify_receipt(op,body,rid,proof); x.shot('cast-result')
+    check_active_assets(x,after,'cast_result')
+    # Shared resync owns the zero-replay guard and never upgrades an old receipt.
+    recovered = recover_unknown(x,after,x.report['protected_initial_assets'],body)
+    x.snapshot('recovered',recovered); x.close()
+    x.report['completed_logouts'] = [deepcopy(x.report['terminal_state'])]; x.save()
+    x.select_owned_character(0,'arlen1707',label='relogin')
+    s = x.wait(ready); x.snapshot('relogged',s)
+    require(writes(s) == {'zone:send:100':1,'zone:send:105':1}, 'Relogin replayed a command')
+    check_active_assets(x,s,'relogged'); x.snapshot('final_assets'); x.close()
+    x.report['optional_pet15_ends45'] = proofs(read_rows(raw,offset),entry,body,mp,owner)['pet15_ends45']
+    require(sum(q['path'] == CAST_PATH for q in x.report['requests']) == 1, 'Exactly one cast HTTP required')
+    require(not x.report['errors'] and source_hashes(x.extra_sources) == x.source, 'Browser error/source drift')
+    x.report.update(status='observed_' + outcome + '_requires_root_review',source_hashes_stable=True)
+    x.save()
+
+
 def run(x, raw, profile_id, *, revive=False):
     require(profile_id in PROFILES, 'Explicit fixed profile required for execution')
-    profile = fixed_profile(profile_id); pocket_slot = profile['pocket_slot']; source_key = '1:' + str(pocket_slot)
+    profile = fixed_profile(profile_id)
+    if 'active_slot' in profile:
+        require(not revive, 'Active profile forbids revival')
+        return run_active(x, raw, profile_id)
+    pocket_slot = profile['pocket_slot']; source_key = '1:' + str(pocket_slot)
     require(raw.exists(), 'Existing reviewed RX capture required')
     p = x.page; p.goto(ORIGIN + '/', wait_until='domcontentloaded')
     p.wait_for_function('!!window.petTargetUI && !!window.petUI && !!window.worldPreview?.live')
@@ -722,7 +897,7 @@ def arguments(argv=None):
     result = parser.parse_args(argv)
     if len(result.profile) != 1: parser.error('Exactly one fixed --profile is required')
     result.profile = result.profile[0]
-    if result.revive_first and result.profile == 'own-pet20-level2-v1': parser.error('--revive-first is only for fixed15/21')
+    if result.revive_first and result.profile not in ('own-pet15-level3-v1', 'own-pet21-level3-v1'): parser.error('--revive-first is only for fixed15/21')
     return result
 
 
@@ -730,8 +905,9 @@ def output_path(a):
     require(a.execute and a.gateway_pid > 0, 'Explicit root-owned execution required')
     profile = fixed_profile(a.profile)
     out = (ROOT / a.output).resolve()
-    require(out.parent == ROOT / 'var' and re.fullmatch(r't915-pet' + str(profile['skill']) + r'-actual[0-9]{2}', out.name),
-            'Fresh profile-specific t915-petSKILL-actualNN output required')
+    prefix = 't919' if 'active_slot' in profile else 't915'
+    require(out.parent == ROOT / 'var' and re.fullmatch(prefix + r'-pet' + str(profile['skill']) + r'-actual[0-9]{2}', out.name),
+            'Fresh profile-specific output directory required')
     return out
 
 
