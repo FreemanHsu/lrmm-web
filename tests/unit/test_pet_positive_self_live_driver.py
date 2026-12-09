@@ -163,6 +163,36 @@ class SelfLiveTests(unittest.TestCase):
         d.PositiveOwnedSession.guard(x,route);route.abort.assert_called_once()
         self.assertEqual(x.report['errors'][-1]['type'],'PositiveBudgetExhausted')
 
+    def test_selecting_cleanup_is_once_mutually_exclusive_and_survives_timeout(self):
+        cancel='/api/characters/cancel'; logout='/api/logout'
+        def session(self_pet=True):
+            x=object.__new__(d.PositiveOwnedSession)
+            x.report=dict(self_pet=self_pet,requests=[dict(path='/api/login',body={})],errors=[])
+            x.deadline=0;x.save=Mock();x.extra_sources=();x.source={}
+            return x
+        def route(path,body):
+            r=Mock();r.request.method='POST';r.request.url=d.ORIGIN+path;r.request.post_data_json=body
+            return r
+        for first,body in ((cancel,dict(epoch=17)),(logout,{})):
+            with self.subTest(first=first),patch('live_owned_session.source_hashes',return_value={}):
+                x=session();x.armed=(first,body,False);r=route(first,body)
+                x.guard(r)  # Root arms the exact owned selecting/online close.
+                r.continue_.assert_called_once();r.abort.assert_not_called()
+                self.assertEqual(x.report['requests'][-1],dict(path=first,body=body))
+                for path in (cancel,logout,d.POSITIVE_PATH,'/api/pets/summon','/api/resync'):
+                    x.armed=(path,{},False);r=route(path,{})
+                    x.guard(r);r.abort.assert_called_once();r.continue_.assert_not_called()
+                self.assertEqual(len(x.report['requests']),2)
+                with patch.object(d.OwnedSession,'wait',return_value='offline') as wait:
+                    self.assertEqual(x.wait(bool,timeout=60),'offline')
+                    wait.assert_called_once_with(bool,timeout=40)
+        with patch('live_owned_session.source_hashes',return_value={}):
+            x=session();x.armed=(cancel,dict(epoch=17),False);r=route(cancel,dict(epoch=18))
+            x.guard(r);r.abort.assert_called_once();r.continue_.assert_not_called()
+            self.assertEqual(len(x.report['requests']),1)  # No relaxation of exact intent/body.
+        x=session(False);x.armed=(cancel,dict(epoch=17),False);r=route(cancel,dict(epoch=17))
+        x.guard(r);r.abort.assert_called_once()  # Default owner timeout policy stays unchanged.
+
     def test_baseline_map_age_hash_decoded_raw_and_vitals_fail_with_evidence(self):
         s,_=fixture();x=old.session()
         for change in (lambda q:q['world'].update(map='023'),lambda q:q.update(bridge_ms=s['bridge_ms']+3600001),

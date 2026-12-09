@@ -41,3 +41,11 @@ python3 -B tests/browser/test_pet_target_live.py --positive18 --self-pet --execu
 新增测试覆盖默认owner仍可用且不能借 self_casters、自身目标kind/generation与真实位置前件、复活零调用、两证两序/缺证/错误目标/本人45/失败/14、写前自然MP重建与缺包不明、正常UI取消/唯一施放/hard refresh/召回/完整恢复、错误基线SHA/地图/经验/位置/时效/raw/HPMP、未知路径/重复动作/第三次resync及业务超时拒绝。全流程夹具显式 synthetic，不能证明实服自身效果或保存成功。原16项包括旧模式正常流程与所有更早入口函数/类 AST 保持检查。
 
 提交后停止，等待 root 顺序独审及新 fresh 基线；不自行执行实际、不复活、不成长、不再 owner 施法。
+
+## 根审修订：selecting 异常的正常 cleanup
+
+根审指出 self 白名单误拒绝原 OwnedSession/root 鉴权边界使用的 `/api/characters/cancel`。最小修订仅允许 self 一次正常 cancel，并与 logout 互斥：任一关闭请求经原 intent/body 审核并记录为派发尝试后，所有后续 POST（业务、cancel、logout）均拒绝，不等待关闭成功再限制。具体 selecting 所有权和 body 仍由 root 与 OwnedSession 原 guard 核验，未增加新的会话关闭方式。
+
+self cancel 与原 logout 一样可越过业务期限/业务计数门，随后仍使用原最多40秒关闭观察窗口；默认 owner 的超时与取消策略保持原样。未修改 raw、业务流程、baseline 或资产规则。
+
+本次只跑相关窄测试：新增 cleanup 测试、既有 self 预算/default owner 兼容两项，以及原 owner16项，共19项通过（0.259秒）。覆盖超时下已 armed selecting cancel/online logout 一次派发、各自之后 cancel/logout/业务拒绝、cancel body 错误仍拒绝、关闭观察窗口及 owner 原超时门保持。前一版23项日志继续保留，不宣称重跑其它 self 场景。日志 `var/t1081-pet18-self/cleanup-final.log`，本次指纹 `cleanup-checks.json`。仍纯离线，第二提交后停止待 root 顺序审查。

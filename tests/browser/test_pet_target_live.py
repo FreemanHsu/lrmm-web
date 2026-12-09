@@ -1352,7 +1352,9 @@ def positive_terminals(self_pet=False):
 
 def positive_budget(x, path):
     if not x.report.get('self_pet'): return
-    limits = {'/api/login':1, '/api/characters/select':1, '/api/logout':1,
+    closes = {'/api/logout', '/api/characters/cancel'}
+    require(not any(q['path'] in closes for q in x.report['requests']), 'Self-pet close already attempted; no further POST')
+    limits = {'/api/login':1, '/api/characters/select':1, '/api/logout':1, '/api/characters/cancel':1,
               '/api/pets/summon':1, POSITIVE_PATH:1, '/api/pets/recall':1, '/api/resync':2}
     require(path in limits and sum(q['path'] == path for q in x.report['requests']) < limits[path],
             'Self-pet action budget/zero revive and move violated')
@@ -1829,7 +1831,8 @@ class PositiveOwnedSession(OwnedSession):
             try: positive_budget(self,urlsplit(route.request.url).path)
             except AssertionError:
                 self.armed=None; self.report['errors'].append(dict(type='SelfPetBudgetRejected')); self.save(); route.abort(); return
-        if route.request.method == 'POST' and not route.request.url.endswith('/api/logout'):
+        self_cancel = self.report.get('self_pet') and route.request.url == ORIGIN+'/api/characters/cancel'
+        if route.request.method == 'POST' and not route.request.url.endswith('/api/logout') and not self_cancel:
             if time.monotonic() >= self.deadline or len(self.report['requests']) >= 9:
                 self.armed=None; self.report['errors'].append(dict(type='PositiveBudgetExhausted')); self.save(); route.abort(); return
         return super().guard(route)
@@ -1838,7 +1841,8 @@ class PositiveOwnedSession(OwnedSession):
         import time
         remaining=self.deadline-time.monotonic()
         # close has its own inherited bounded40-second observation.
-        if self.report['requests'] and self.report['requests'][-1]['path'] == '/api/logout': remaining=40
+        closes = {'/api/logout', '/api/characters/cancel'} if self.report.get('self_pet') else {'/api/logout'}
+        if self.report['requests'] and self.report['requests'][-1]['path'] in closes: remaining=40
         require(remaining > 0, 'Finite positive18 observation window exhausted')
         return super().wait(predicate,timeout=min(timeout,remaining))
 
