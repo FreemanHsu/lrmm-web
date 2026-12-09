@@ -607,15 +607,30 @@ def prepare_moving_target(x, flow):
     # Even a fresh near target must follow an actual ordinary move in this run.
     # The planning cell is local only; selection below rechecks real wire C/T.
     s=flow.check(x.snapshot('before_short_motion'),'before_short_motion'); flow.budget(s)
-    entities=[e for e in s['world']['entities'].values() if e.get('kind')==4
-              and e.get('key')=='4:'+str(e.get('id')) and e.get('hp',0)>0 and e.get('status')!=1
-              and e.get('entry_generation',0)>0 and e.get('cell')==e.get('target',e.get('cell'))
-              and ('target' in e or 'deadline' not in e)]
-    entities=sorted(entities,key=lambda e:e['id'])[:16]
-    require(entities, 'No current stationary target for short motion')
-    goal=x.page.evaluate(SHORT_MOTION_GOAL,entities)
-    require(type(goal) is dict and goal.get('key') in [e['key'] for e in entities],
-            'No bounded safe current short motion; no cast')
+    def short_goal(state):
+        if not ready(state): return None
+        flow.check(state,'short_motion_wait_assets'); flow.budget(state)
+        entities=[e for e in state['world']['entities'].values() if e.get('kind')==4
+                  and e.get('key')=='4:'+str(e.get('id')) and e.get('hp',0)>0 and e.get('status')!=1
+                  and e.get('entry_generation',0)>0 and e.get('cell')==e.get('target',e.get('cell'))
+                  and ('target' in e or 'deadline' not in e)]
+        entities=sorted(entities,key=lambda e:e['id'])[:16]
+        if not entities: return None
+        candidate=x.page.evaluate(SHORT_MOTION_GOAL,entities)
+        return candidate if type(candidate)is dict and candidate.get('key')in[e['key']for e in entities] else None
+    goal=short_goal(s)
+    if goal is None:
+        # A nearby current monster can be moving at approach completion. Wait
+        # read-only once; no extra approach, position recovery or skill request.
+        selected={}
+        def available(state):
+            candidate=short_goal(state)
+            if candidate is None:return False
+            selected['goal']=candidate;return True
+        s=x.wait(available,timeout=30)
+        goal=selected.get('goal')
+    require(type(goal)is dict, 'No bounded safe current short motion; no cast')
+    x.snapshot('short_motion_ready',s)
     x.report['short_motion_hint']=goal;x.save()
     s=checked_walk(x,flow,goal['cell'],limit=2)
     moving_selection(x,flow,s)

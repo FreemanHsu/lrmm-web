@@ -1,0 +1,41 @@
+{
+  "status": "reviewed_zero_cast_precondition_stop",
+  "source_commit": "782296e91f62a41b92ee9d9a2c62cc0ecf402350",
+  "epoch": 603,
+  "normal_offline_epoch": 604,
+  "normal_moves": 2,
+  "raw75": [
+    "751eab25b2b344d917",
+    "7525b229b64f4fd917"
+  ],
+  "latest_owner_cell": [
+    37,
+    178
+  ],
+  "latest_owner_target": [
+    41,
+    182
+  ],
+  "command": {
+    "epoch": 603,
+    "entry_generation": 4,
+    "generation": 3,
+    "kind": "move",
+    "confirmed": true,
+    "target": [
+      41,
+      182
+    ],
+    "motion_revision": 2
+  },
+  "asset_reviews": 8,
+  "protected_assets_match": true,
+  "zero98": true,
+  "zero_economy": true,
+  "reason": "No bounded safe current short motion; no cast",
+  "limits": [
+    "No move-to-cast acceptance",
+    "No pet vital persistence acceptance",
+    "No further login or retry authorized by this record; next work needs fresh lease"
+  ]
+}

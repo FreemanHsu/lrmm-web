@@ -7,5 +7,6 @@
   "checks/motion-driver.log": "a3ef093a98a389b99f0d45351591ae3eaabf572015a1ce154c894d3e87ef8d06",
   "checks/offline-help.log": "f6d9bb17c6e9c496d24b7a6648c3ac237578b68da084b5154ba3c136d5e8ef58",
   "checks/root-review-tests.log": "62061aa01b48e6b3f467cf29c1e46708abc21d6689e00f76d01e898dbab7c6fc",
+  "readonly-wait-tests.log": "b6df3c0f2f1deadfbd48c955d5067f6b6abd5ae7c921eac6f791be1291c35631",
   "root-review.json": "5f7429c2c2078300b2e02bdd757e8f9914bd337f973dd09087d4eff995d7f78c"
 }

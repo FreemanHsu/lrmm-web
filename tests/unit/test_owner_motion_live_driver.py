@@ -163,6 +163,25 @@ class OwnerMotionLiveTests(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError,'No bounded safe'):d.prepare_moving_target(x,flow)
         walk.assert_not_called();resync.assert_not_called();x.click.assert_not_called()
 
+    def test_short_goal_waits_readonly_once_for_current_target(self):
+        x,flow,after=transport();before=state(moved=False)
+        x.report['requests']=[];x.snapshot.return_value=before
+        x.page.evaluate.side_effect=[None,dict(cell=[21,30],key='4:22')]
+        def wait(predicate,timeout):
+            self.assertEqual(timeout,30);self.assertTrue(predicate(before));return before
+        x.wait.side_effect=wait
+        with patch.object(d,'checked_walk',return_value=after)as walk,patch.object(d,'moving_selection'),patch.object(d,'recover_target_position')as resync:
+            d.prepare_moving_target(x,flow)
+        x.wait.assert_called_once();walk.assert_called_once_with(x,flow,[21,30],limit=2)
+        resync.assert_not_called();x.write.assert_not_called();x.click.assert_not_called()
+
+    def test_readonly_short_goal_timeout_never_moves_or_casts(self):
+        x,flow,_=transport();x.report['requests']=[];x.snapshot.return_value=state(moved=False)
+        x.page.evaluate.return_value=None;x.wait.side_effect=AssertionError('bounded readonly timeout')
+        with patch.object(d,'checked_walk')as walk,patch.object(d,'recover_target_position')as resync:
+            with self.assertRaisesRegex(AssertionError,'bounded readonly timeout'):d.prepare_moving_target(x,flow)
+        self.assertEqual(x.wait.call_args.kwargs,dict(timeout=30));walk.assert_not_called();resync.assert_not_called();x.click.assert_not_called()
+
     def test_cancel_reselects_current_target_and_unknown_cast_is_never_retried(self):
         for skill in (9,10):
             x,flow,before=transport(skill);fresh=deepcopy(before)

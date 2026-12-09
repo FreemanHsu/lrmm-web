@@ -1,0 +1,26 @@
+{
+  "holder": "root",
+  "character": "arlen1707",
+  "slot": 0,
+  "purpose": "Prepared9lv1 only: existing bounded current-entity approach if needed, mandatory1-2cell normal move, cancel zero POST, at most one9 cast through new current motion envelope; original full assets/MP99/recovery gates remain; no scroll/learning/SP",
+  "gateway_pid": 5521,
+  "ssh_pid": 5520,
+  "runtime_record": "var/t970-loaded-runtime.json",
+  "before": {
+    "phase": "offline",
+    "epoch": 602,
+    "world_empty": true,
+    "pending_empty": true,
+    "zone_connections": 0
+  },
+  "prior_asset_evidence": "docs/evidence/t968-speed-end-actual01/report.json.gz",
+  "asset_preimage": "fresh_entry in var/t937-weaken-actual08/report.json",
+  "source_commit": "782296e91f62a41b92ee9d9a2c62cc0ecf402350",
+  "output": "var/t937-weaken-actual08",
+  "end_condition": "One cast at most; any unknown stops without retry; normal logout and root full receipt/assets review then release",
+  "status": "released",
+  "started_at_utc": "2026-12-09T10:02:08.842214+00:00",
+  "ended_offline_epoch": 604,
+  "released_at_utc": "2026-12-09T10:04:30.164521+00:00",
+  "review": "603 normal two moves/2raw75; no current eligible static short target; zero98/economy, full protected assets checked; normaloffline604"
+}
