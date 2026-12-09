@@ -47,7 +47,14 @@ class LiveConnection {
   });
  }
  bridgeNow(){return performance.now()+this.offset}
- async get(path){const begin=performance.now(),r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error('本机协议网关不可用');const data=await r.json();if(data.bridge_ms)this.offset=data.bridge_ms-(begin+performance.now())/2;return data}
+ async get(path,valid=()=>true){
+  const generation=this.generation,begin=performance.now();
+  const response=await fetch(path,{cache:'no-store'});
+  if(!response.ok)throw Error('本机协议网关不可用');
+  const data=await response.json();
+  if(data.bridge_ms&&generation===this.generation&&valid())this.offset=data.bridge_ms-(begin+performance.now())/2;
+  return data;
+ }
  async post(path,data){this.beforePost?.(path,data);const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Bridge-Token':this.token},body:JSON.stringify(data)});const value=await r.json();if(!r.ok){const error=Error(value.error||'协议网关拒绝请求');error.serverRejected=true;throw error}return value}
  collisionCheck(check){
   try{return check()}catch(error){
@@ -113,7 +120,7 @@ class LiveConnection {
    return this.enqueue(async()=>{
     if(!valid())return;
     try{
-    const state=await this.get('/api/state');if(!valid())return;
+    const state=await this.get('/api/state',valid);if(!valid())return;
     this.lastId=state.last_event_id;await this.sync(state,generation,valid);if(!valid())return;
     initialized=true;attempt=0;const queued=buffer;buffer=[];
     for(const e of queued){if(!valid())return;await this.event(e,generation,valid)}

@@ -33,7 +33,7 @@ EXTRA = (__file__, 'tests/browser/owner_weaken_assets.py',
          'tests/browser/test_return_scroll_live.py', 'tests/browser/test_pet_target_live.py',
          'tests/browser/test_pet_heal_live.py', 'tests/browser/test_fireball_live.py',
          'tests/browser/test_area_stun_live.py', 'tests/browser/test_self_effect_family_live.py',
-         'tests/unit/test_owner_weaken_live.py',
+         'tests/unit/test_owner_weaken_live_driver.py',
          'docs/evidence/t937-weaken-configuration/profiles.json')
 
 

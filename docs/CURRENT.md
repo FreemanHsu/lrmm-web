@@ -1,14 +1,13 @@
-# 当前任务与运行状态 · 2026-12-09交接快照
+# 当前任务与运行状态 · 2026-12-09接管核对
 
-用户已要求停止推进、整理交接，由新主聊天继续。完整1707网页复现**未完成**；本聊天仅收束交接，结束时暂停持续目标，不标完成。不再开启功能、实服批次或子任务。接续入口：[HANDOFF](HANDOFF.md)。旧追加状态已移至[任务历史](tasks/T937-942-current-history.md)，下文为唯一当前快照。
+新主聊天已核对交接。原定1707复现目标仍未完成，两项待验交付继续保留。本次完成本机运行核对、默认测试发现修复和浏览器重连时钟隔离。原交接见[HANDOFF](HANDOFF.md)，早期状态见[任务历史](tasks/T937-942-current-history.md)。
 
 ## 代码、运行与操作权
 
-- 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`；交接前HEAD `710f27e7`，本次仅文档/证据更新，最终交接提交以Git HEAD为准。main仍`143063a`；无远程。交接开始主树干净。
-- 14:15北京时间只读实核：自有gateway PID69422，SSH69421，cwd主库，监听仅`127.0.0.1:18800`；隧道仅本机34005/33286/33167/33168。进程加载`a395a457`（产品`dbad0732`），175份gateway字节与当前主树一致；根目录assets-manifest与加载指纹一致。工具session58781仅历史辅助，不可当新聊天句柄。
-- HTTP实际`offline`、epoch554、world为空、zone_connections0；T937 lease01–04均released，无角色操作权持有者，无未决经济操作。正常离线已完成，无需为交接再次登录或退出。网关保留运行，未中断服务；旧64371/64370等已停止。下次必须重新核PID/cwd/端口/HTTP状态，不能只信本快照。
-- 本机config.local.json及.venv现有；配置不入Git、不输出。根目录assets-manifest.json记录235生成文件、12地图（057/111/112/130/017/059/023/114/113/003/006/014）；缓存可用，T942已核哈希。新worktree默认无配置/缓存，不误判回归，不并发覆盖共享缓存。
-- 脱敏交接实核：[runtime](evidence/handoff-20261209-runtime.json)；本机完整加载指纹`var/t942-loaded-runtime.json`、日志`var/t942-gateway.log`。
+- 主库 `/Users/jun/Repos/lrmm-web`，分支 `codex/1707-complete-client`。接管时 HEAD `84433286`，工作区干净；保留 main `143063a` 和两个待验分支，无远程。
+- 接管时以监听端口和进程工作目录重新确认网关 PID69422 和 SSH PID69421。HTTP 仅监听 `127.0.0.1:18800`，隧道仅监听回环端口 34005/33286/33167/33168。本机加载记录为 `a395a457`，记录中的 175 份网关文件及根目录缓存清单指纹与当前磁盘一致。网关继续运行。
+- 本机 `GET /api/state` 返回 `offline`、epoch554、空 world、零 zone 连接、空 pending。T937 四份租约均为 `released`。接管期间无登录、实服操作或角色操作权变更。涉及角色资产的证据仍用下文历史快照。
+- 本机 `config.local.json` 权限为 `0600`，`.venv` 可用。按根目录 `assets-manifest.json` 重新校验的 235 项生成缓存，大小及 SHA-256 全部一致。网关提供的 `live-connection.js` 与修复后的磁盘文件一致。见[接管核对证据](evidence/takeover-20261209.json)，本机加载指纹保存在 `var/t942-loaded-runtime.json`。
 
 ## 已集成的最近成果与验收边界
 
@@ -23,7 +22,7 @@
 |T943 NPC256/260原外观|codex/t943-choice-mirror-assets / 083d324d / `/Users/jun/.codex/worktrees/t943/lrmm-web`|干净且已停；agent报告20项离线通过，36演员中旧34输出不变。root尚未审查/集成/接共享缓存。独有`var/t943-assets`79文件必须保留，内含78文件哈希清单；不得只留提交后删除树。完整交付记录在此树docs/tasks/T943-choice-mirror-assets.md。|
 |T944 014正常路由模式|codex/t944-map014-live-mode / 4725126f / `/Users/jun/.codex/worktrees/t944/lrmm-web`|干净且已停；仅共享driver、窄单测和task三文件，agent报告9项离线通过。无独有var/进程。root未审查/集成/执行；无014真实证据。完整交付记录在此树docs/tasks/T944-map014-live-mode.md。|
 
-子任务均无实服/SQL/Chrome/共享缓存操作权；当前无活跃执行任务。主库同名task是派工范围，交付详情须读对应保留树。未为交接集成未验成果。
+接管已读两棵树的完整交付记录，两树干净，保持未集成。T943 保留目录实有 79 个文件，清单所列 78 项的大小和 SHA-256 全部一致，清单自身与交接证据相符。两树和两分支均保留。主库同名任务文件记录原派工范围。
 
 ## 角色资产最后证据（历史，不是新操作前像）
 
@@ -31,9 +30,9 @@ arlen1707 slot0：actual04最新入图553，003/[24,180]，正常offline554；GP
 
 1707120702 slot2：历史529003/[76,35]，正常offline530，Lv15/HP59/MP15/GP771112；18包、空装备、6口袋宠、无活动宠，8593槽1×98、8115槽2×8、5910槽11附加1/1、319槽18×3、311已用完。269Lv16与208×2Lv16 state0；341Lv38/327Lv38/278Lv35 state1。见[evidence/t927-map006-actual01](evidence/t927-map006-actual01/root-review.json)。同账号其它槽不可同时操作；下一次以fresh为准。
 
-## 接管后的新增覆盖队列
+## 交接保留的新增覆盖队列
 
-1. 审查T943最小原外观交付并接正常页；审查T944复用路线，准备有限006→023→014→023真实移动/刷新/恢复，不重建验证框架。此处是新主聊天待办，本聊天不执行。
+1. T943 原外观交付待产品集成验收，T944 路线模式及 006→023→014→023 待验。
 2. 角色9只在fresh已学1级条件下用prepared-cast继续；复用既有当前怪物有界接近，driver目前只接受8格内目标。历史最近怪9格不构成当前目标。禁再次回城、学习、分配点数。
 3. 第二自有账号取得后优先真实双会话可见/移动/离开及定向聊天；既有询问仍待回复，不重复问，仅阻塞多人。其它技能/物品机制、地图资源、正式交互按依赖并行。
 
@@ -46,7 +45,11 @@ arlen1707 slot0：actual04最新入图553，003/[24,180]，正常offline554；GP
 
 ## 验证与清理
 
-最近全默认针对ad22cbf9：7072 Python、3明确原资源skip，后续JS/地图/543画布通过；原7070中3旧许可测试失败已保留并修复。见[evidence/t937-cast-offline/default-regression.json](evidence/t937-cast-offline/default-regression.json)。之后T940/T941/移动修复/T942仅各自专项，不声称7072覆盖最终代码。交接仅状态核对和文档校验，不补跑无关实服或全默认。
+接管时 `sh scripts/test.sh` 在 Python 发现阶段报 `ImportError`，原因是浏览器驱动和单测模块同名。单测改名为 `test_owner_weaken_live_driver.py`，同步更新驱动列出的源码指纹路径，保留原测试断言。浏览器的状态读取同时兼顾连接代次和当前 SSE 流有效性，迟到的旧响应无法修改当前时钟偏移。新增离线回归覆盖页面替换连接和同一流重连；专项硬刷新套件 19 项通过。
+
+本次 README 默认检查退出码为 0。Python 报告运行 7099 项，森林附加特效、宠物技能族及宠物目标技能的原始资源专项因未显式指定源目录跳过，共 3 项。其后的 JS、地图和缓存画布均通过。初次发现失败与通过日志分别保存在 `var/takeover-20261209`。旧 `ad22cbf9` 默认回归仍见[历史报告](evidence/t937-cast-offline/default-regression.json)。
+
+异常恢复本次增加离线回归，实服施放、地图通行和断线恢复未执行，随机结果与持久化均无新观察。角色9已完成的学习、分配与回城直接复用历史证据。活动宠HP/MP回退仍待修复。见[接管核对证据](evidence/takeover-20261209.json)。
 
 T938/T939、T940/T941、T942已在对应里程碑核精确补丁、verified bundle及必要独有var后清理。最新T942的15独有文件已归档`var/milestone-archives/t942`，见[evidence/t942-milestone-cleanup.json](evidence/t942-milestone-cleanup.json)。当前只保留main/集成与T943/T944两个待验分支和树；无满足条件却遗漏的旧任务树。本次交接不删除未集成果。
 

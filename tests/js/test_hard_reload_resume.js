@@ -113,6 +113,28 @@ function onlyReads(p){assert(p.requests.every(r=>!r.options.method),'resume must
   p.connection.get=async()=>({mode:'standalone'});await p.connection.attach();pending.resolve(state('offline'));await opening;
   assert.equal(p.store.values.get(key),'1');assert.equal(old.closed,true);
  });
+ await test('late state responses cannot change the clock after stream replacement or reconnect',async()=>{
+  for(const replace of [true,false]){
+   const p=page();await p.connection.attach();await open(p);
+   const source=p.sources[0],stale=deferred(),current=deferred(),reading=deferred();
+   let reads=0;
+   p.context.fetch=async()=>({ok:true,json:()=>{
+    if(++reads===1){reading.resolve();return stale.promise}
+    return current.promise;
+   }});
+   const oldOpen=source.onopen();await reading.promise;
+   if(replace)p.connection.refresh();else source.onerror();
+   const newOpen=p.sources.at(-1).onopen();
+   if(replace){current.resolve({...state(),bridge_ms:1000,last_event_id:22});await newOpen}
+   const clock=p.connection.bridgeNow();
+   stale.resolve({...state(),bridge_ms:500,last_event_id:11});await oldOpen;
+   assert.equal(p.connection.bridgeNow(),clock,'an invalid stream cannot recalibrate the current clock');
+   if(!replace){current.resolve({...state(),bridge_ms:1000,last_event_id:22});await newOpen}
+   assert.equal(p.connection.bridgeNow(),1000);
+   assert.equal(p.connection.lastId,22);
+   assert.equal(p.connection.ready,true);
+  }
+ });
  await test('transitional snapshots and connection error keep intent until explicit offline snapshot',async()=>{
   const p=page();await p.connection.attach();
   for(const phase of ['login','characters','selecting','entering','transitioning','reconnecting','failed'])await p.connection.sync(state(phase),p.connection.generation);

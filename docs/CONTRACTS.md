@@ -11,6 +11,7 @@
 |表现包|T921/T922、T906/T907、T885/T886等各自精确family白名单有效；T931原543普通演员不等于宠19技能表现，视听不修改服务器状态。|
 |地图与缓存|T942原014/source/root证据；map_registered_regions清单为当前12图，gateway pin、JS白名单、根assets-manifest、共享缓存必须同批一致。新worktree缺缓存不算回归。|
 |移动/实际工具|tests/browser/test_fireball_live.py与owner_weaken_assets.py当前实现及T941研究：身份用slot/generation/resource/variant等，不用会随HPMP变化的ownerRevision；保留碰撞/原终点/有限重规划，等待内fresh完整handoff优先识别。|
+|网页连接时钟|`web/live-connection.js`：读取状态返回后，当前连接代次和当前 SSE 流版本都有效才可以更新网关时钟偏移。`tests/js/test_hard_reload_resume.js` 覆盖替换连接和同一 SSE 流重连时的迟到响应。|
 |未集成候选|T943083d324d、T9444725126f在各保留树；不属当前产品合同，先root审查。无公接口变更已被默许。|
 
 ## 当前角色9有限合同（root集成）
