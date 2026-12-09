@@ -21,3 +21,5 @@ T9354f87a2f3→a24ec614、T93633f5fd2c→48713274，root原菜单/fixture/5专�
 ## 默认回归修复与实际工具
 
 87d9f408默认7070测试中三项旧provider范围失败，原因是旧断言仍排除9。ad22cbf9增加高级配置/四前件/菜单独立pin与变更拒绝，更新未知候选为未开放10；新增两项证据hash/行计数与候选漂移覆盖，七定向通过，完整默认重跑中。初次失败log保留var/t937-default-regression.log。T940纯资产核对、T941有限共享OwnedSession正常流程分别隔离；root收据及单操作权不变。对helper已严格fresh67/elapsed/非增核验的cross_entry_pet_equipment_seconds可用固定规则自动审核；施法owner40MP下降仅与同次99成功及完整收据核同才自动审核，其它review原因停止业务。这复用可靠证据而不静默清除差异。
+
+默认重跑完成：7072/3明确skip和全部后续JS/地图/543画布通过，产品ad22cbf9，运行期间仅docs变化，T940/941/942未计入；证evidence/t937-cast-offline/default-regression.json。已清理T938/T939两树/分支/附件，完整bundle与精确补丁归档，保留活跃和未集成成果。

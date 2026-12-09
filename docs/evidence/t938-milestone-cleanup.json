@@ -1,0 +1,56 @@
+{
+  "milestone": "Root accepted finite owner9 session and normal UI with199 backend,89 UI and106 normal Chrome checks; full live remains pending.",
+  "rows": [
+    {
+      "task": "t938",
+      "worktree": "/Users/jun/.codex/worktrees/t938/lrmm-web",
+      "branch": "codex/t938-owner-weaken-session",
+      "base": "aef19fa4366d7f430699faff4896c12ec02099b3",
+      "head": "3b33ed1206b7b009fb5e93b4e9f560acc157be3d",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "3b33ed1206b7b009fb5e93b4e9f560acc157be3d",
+          "integrated": "cd0da9c91362fc80ce62a39d9aba89ba988a5526",
+          "exact_patch_sha256": "b2dfb1ac5fccad0c0bb01e21a0fac6da41b0003584eea5caa8b195c95868397a"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    },
+    {
+      "task": "t939",
+      "worktree": "/Users/jun/.codex/worktrees/t939/lrmm-web",
+      "branch": "codex/t939-owner-weaken-ui",
+      "base": "cad7dc26fd7e2f33060a54fae6194ef03bab5c6a",
+      "head": "a85af60becb594b3e61ca65e146f55ec6130f1f0",
+      "stopped": true,
+      "ignored_files": [],
+      "patches": [
+        {
+          "original": "a85af60becb594b3e61ca65e146f55ec6130f1f0",
+          "integrated": "4b3f3f84ab1fc1750295c1d95b6b715cebc5481f",
+          "exact_patch_sha256": "e7a356328bc326fe90c7f2fe26c4676af349fff59df9899c2698eba849939704"
+        }
+      ],
+      "worktree_removed": true,
+      "branch_removed": true
+    }
+  ],
+  "plan_sha256": "146f30a4c5216cb0646328939732e9681ba0e8b3b5737591a80b79edb501c125",
+  "tool_sha256": "064306421f90a7f4c033a68cd6a84f01c0aa7f913ba19d1b3180f819e6eec61f",
+  "bundle": "var/milestone-archives/t938/accepted-task-branches.bundle",
+  "bundle_sha256": "713d4cf22ebc9d3bdf5b338b82f1a770d0644746af442ce910fc2c9c44e9d6e6",
+  "bundle_verified": true,
+  "complete": true,
+  "attachments_removed": true,
+  "retained": [
+    "main",
+    "codex/1707-complete-client",
+    "codex/t940-owner-weaken-assets",
+    "codex/t941-owner-weaken-live-flow",
+    "codex/t942-map014-build"
+  ],
+  "retained_reasons": "T940 root reviewed but integration pending; T941/T942 active; main and current integration preserved."
+}
