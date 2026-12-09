@@ -7,3 +7,9 @@
 只允许自身research/t923-positive-pet-contract.md、evidence/t923-positive-pet-contract/及本task；必要最小可重复probe同目录。复用已证源，不扩大反汇编或公式普查，不写生产协议、不联网/SQL/浏览器/网关、不改原源或共享缓存/配置/其他任务。无真实操作权。
 
 完成标准：有具体可用caster或明确阻塞与可推进实现，字段/证据/依赖足够root立即分派实现；只做阻碍闭环的未知。提交独立证据与测试/未验证边界，停止待验收；不把静态研究视实服完成。
+
+## 有限交付（2026-12-09）
+
+已交付 `docs/research/t923-positive-pet-contract.md` 与 `docs/evidence/t923-positive-pet-contract/`。现活动及口袋无立即可用18，278Lv35/state1受复活和主人15级限制；明确18本人私有98/99+宠MP+45三证接口、owner效果槽覆盖/结束/恢复，以及现库核对键。
+
+root追加授权仅补原19两行及已有分派窗口：543Lv200/state0正常换宠后派生19lv7，但原19是**负向火球术**，50MP/距8/CD5000/effect0/stat10/monster mask；不当18正向替代。建议19先走已证负向族新增覆盖，18接口与真实前件独立推进。无生产改动或实服操作；默认有限probe PASS，原件模式已复核，缺配置不算回归。全部必要产物已入本任务Git范围，无独有var。提交后停止待root审查。

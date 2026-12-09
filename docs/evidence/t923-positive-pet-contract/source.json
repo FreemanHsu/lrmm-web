@@ -1,0 +1,369 @@
+{
+  "task": "T923",
+  "baseline": "3e03446a",
+  "offline_only": true,
+  "live_verified": false,
+  "current_configuration_verified": false,
+  "original_server": {
+    "path": "/private/tmp/lrmm-growth.eTFN7n/ZoneServer",
+    "sha256": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb"
+  },
+  "original_tables": {
+    "s_SkillData.frm": "9f4bf2563f0bf8269510253dc9993031daaade0ff3ae376fbe3ebc32900c0835",
+    "s_SkillData.MYD": "5d1e9b9d12dd39de495010fcc305ea26f8399567246d8c2ffd408a127dfac9fd",
+    "s_SkillProperty.frm": "3cf2b4ec7c827d37cd1ec66daec5b8824086071c7418fdd8fc0e5136dcecdb60",
+    "s_SkillProperty.MYD": "412ff925becf4b2eaf231577a8010a6d890b8f8efa10dc5dfc21d304918afea9"
+  },
+  "references": [
+    {
+      "path": "docs/evidence/t894-pet-skill-source/source.json",
+      "sha256": "c80cc38ed69d8b62031d7cda5e46c896db74452a06b008c0da3b69a4b19a9f3f"
+    },
+    {
+      "path": "docs/evidence/t908-pet-mechanism/source.json",
+      "sha256": "6cc8cdd9e63a9fcb685f64dbbff8cf3706afe1e8c85fe2364133f31dba5a4f8c"
+    },
+    {
+      "path": "docs/evidence/t918-current-active-family/source.json",
+      "sha256": "fb43c5d9105ddcd3ee38d51e9d83b6dacb38315cc59095859bd239afdc01d731"
+    },
+    {
+      "path": "docs/evidence/t919-pet15-actual01/report.json",
+      "sha256": "6c55f72899ed5c419c4ee6f0eda65bfba634cfae69cf25f1c9bcb04f8e91b818"
+    },
+    {
+      "path": "docs/evidence/t912-pet21-prerequisite-failure/report.json",
+      "sha256": "1a9d87005ccdeb0fa586c7939e19a9a33630eff4c1e2e5f0f974117f443a1158"
+    },
+    {
+      "path": "docs/evidence/t912-pet21-prerequisite-failure/summon-level-source.json",
+      "sha256": "a630dff3e7f0ac3bb61f74a4ce941f02abd4e8cfe326d19f971b192540f8fb9c"
+    },
+    {
+      "path": "docs/evidence/t412-skill-allocation-configuration-01.json",
+      "sha256": "1ec6a5dff3b796ea64bf2611373c0dda4fcc912f273ed7d489d4f6a6857ecb00"
+    },
+    {
+      "path": "docs/research/core-icons.md",
+      "sha256": "4965dc859496a348b7594a5d9af245c6eec972f80386d714822a7f34d0975e26"
+    }
+  ],
+  "pet_sets": [
+    {
+      "path": "docs/evidence/t919-pet15-actual01/report.json",
+      "pets": [
+        {
+          "key": "0:0",
+          "resource": 1318,
+          "level": 200,
+          "variant": 0,
+          "race": 1,
+          "derived_skill": 20,
+          "derived_level": 7
+        },
+        {
+          "key": "0:1",
+          "resource": 2035,
+          "level": 200,
+          "variant": 0,
+          "race": 7,
+          "derived_skill": 15,
+          "derived_level": 7
+        },
+        {
+          "key": "0:2",
+          "resource": 2034,
+          "level": 200,
+          "variant": 0,
+          "race": 6,
+          "derived_skill": 21,
+          "derived_level": 7
+        },
+        {
+          "key": "1:0",
+          "resource": 543,
+          "level": 200,
+          "variant": 0,
+          "race": 0,
+          "derived_skill": 19,
+          "derived_level": 7
+        },
+        {
+          "key": "1:1",
+          "resource": 543,
+          "level": 200,
+          "variant": 0,
+          "race": 0,
+          "derived_skill": 19,
+          "derived_level": 7
+        },
+        {
+          "key": "1:2",
+          "resource": 543,
+          "level": 200,
+          "variant": 0,
+          "race": 0,
+          "derived_skill": 19,
+          "derived_level": 7
+        },
+        {
+          "key": "1:3",
+          "resource": 419,
+          "level": 106,
+          "variant": 1,
+          "race": 2,
+          "derived_skill": 14,
+          "derived_level": 7
+        },
+        {
+          "key": "1:4",
+          "resource": 419,
+          "level": 106,
+          "variant": 1,
+          "race": 2,
+          "derived_skill": 14,
+          "derived_level": 7
+        }
+      ]
+    },
+    {
+      "path": "docs/evidence/t912-pet21-prerequisite-failure/report.json",
+      "pets": [
+        {
+          "key": "1:0",
+          "resource": 269,
+          "level": 16,
+          "variant": 0,
+          "race": 1,
+          "derived_skill": 20,
+          "derived_level": 2
+        },
+        {
+          "key": "1:1",
+          "resource": 208,
+          "level": 16,
+          "variant": 0,
+          "race": 1,
+          "derived_skill": 20,
+          "derived_level": 2
+        },
+        {
+          "key": "1:2",
+          "resource": 208,
+          "level": 16,
+          "variant": 0,
+          "race": 1,
+          "derived_skill": 20,
+          "derived_level": 2
+        },
+        {
+          "key": "1:3",
+          "resource": 341,
+          "level": 38,
+          "variant": 1,
+          "race": 6,
+          "derived_skill": 21,
+          "derived_level": 3
+        },
+        {
+          "key": "1:4",
+          "resource": 327,
+          "level": 38,
+          "variant": 1,
+          "race": 7,
+          "derived_skill": 15,
+          "derived_level": 3
+        },
+        {
+          "key": "1:5",
+          "resource": 278,
+          "level": 35,
+          "variant": 1,
+          "race": 5,
+          "derived_skill": 18,
+          "derived_level": 3
+        }
+      ]
+    }
+  ],
+  "pet18": {
+    "resource": 278,
+    "pet_level": 35,
+    "variant": 1,
+    "race": 5,
+    "property": {
+      "skillIndex": 18,
+      "name": "遮蔽术",
+      "targetClass": "t1111110",
+      "pkTargetClass": "t1111111",
+      "targetRangeClass": 0,
+      "positiveEffect": 1,
+      "effectIndex": 5,
+      "effectingStat": 0,
+      "maxLevel": 7,
+      "upgradeType": 1,
+      "rquireUpdateType": 0,
+      "learningGold": 10,
+      "learningSP": 0
+    },
+    "data": {
+      "skill_index": 18,
+      "level": 3,
+      "consumedMp": 16,
+      "maxTargetDistance": 8,
+      "targetRange": 0,
+      "requireSP": 16,
+      "continuityTime": 6000,
+      "coolTime": 5000
+    },
+    "property_source": {
+      "offset": 768,
+      "hex": "0300270192021209e981aee894bde69caf087431313131313130087431313131313131010507010a00000000",
+      "sha256": "9fc510f5d563dca68220c465b134796f7646cd090e58cc1ff7e1d7b7c9d60bcf"
+    },
+    "data_source": {
+      "offset": 1472,
+      "hex": "ff120310080010007017000088130000",
+      "sha256": "72a1e7292ed47e1d29a6a1903421da94cfcd3571041584d56ab961230f5dd984"
+    }
+  },
+  "pet19": {
+    "resource": 543,
+    "pet_level": 200,
+    "accepted_variant": 0,
+    "race": 0,
+    "property": {
+      "skillIndex": 19,
+      "name": "火球术",
+      "targetClass": "t0000001",
+      "pkTargetClass": "t0001111",
+      "targetRangeClass": 0,
+      "positiveEffect": 0,
+      "effectIndex": 0,
+      "effectingStat": 10,
+      "maxLevel": 7,
+      "upgradeType": 1,
+      "rquireUpdateType": 0,
+      "learningGold": 10,
+      "learningSP": 0
+    },
+    "data": {
+      "skill_index": 19,
+      "level": 7,
+      "consumedMp": 50,
+      "maxTargetDistance": 8,
+      "targetRange": 0,
+      "requireSP": 24,
+      "continuityTime": 0,
+      "coolTime": 5000
+    },
+    "property_source": {
+      "offset": 812,
+      "hex": "030026028e021309e781abe79083e69caf0874303030303030310874303030313131310a07010a0000000000",
+      "sha256": "c372170f24723bbfdb54f6537d3b1e5f18ed684b37e7aa3d210aeea0388aab65"
+    },
+    "data_source": {
+      "offset": 1648,
+      "hex": "ff130732080018000000000088130000",
+      "sha256": "ddf333a535890be6b550edfef4276305c17202953aa61c069784b535dd42716d"
+    }
+  },
+  "windows": [
+    {
+      "path": "docs/evidence/t894-pet-skill-source/source.json",
+      "label": "race and level skill derivation",
+      "va": "0x807ab70",
+      "sha256": "a9df70fdd41b86ce205703a1047f2f9921c515d23477fe42f39b8da24728efed"
+    },
+    {
+      "path": "docs/evidence/t894-pet-skill-source/source.json",
+      "label": "race jump table",
+      "va": "0x812b98c",
+      "sha256": "31f8653836ca6d1affd6b60e4722604d52d07885abbfa62ea948c88ef13d0527"
+    },
+    {
+      "path": "docs/evidence/t894-pet-skill-source/source.json",
+      "label": "named pet20 formula dispatch",
+      "va": "0x804d280",
+      "sha256": "597d155082d7c796dfcc33e8457b7b0750e1c536d6251e61aac615f80a28dc37"
+    },
+    {
+      "path": "docs/evidence/t894-pet-skill-source/source.json",
+      "label": "pet preconditions MP and own cooldown",
+      "va": "0x80944d0",
+      "sha256": "a338cb0b9003202ffad877676335b4120f2b23feb3bd81ea3700633ea180cb27"
+    },
+    {
+      "path": "docs/evidence/t894-pet-skill-source/source.json",
+      "label": "pet shared cooldown before formula",
+      "va": "0x807c2c0",
+      "sha256": "bf1e8c14c0fd4700daf8ac0f394ed3fb33586c3a946080225dc6f99e4bd0133b"
+    },
+    {
+      "path": "docs/evidence/t894-pet-skill-source/source.json",
+      "label": "pet MP decrement and async stat11",
+      "va": "0x807c677",
+      "sha256": "9251703018dfc40f829a1f5817f44453485a7a983ee9bda425c311c7bf531924"
+    },
+    {
+      "path": "docs/evidence/t894-pet-skill-source/source.json",
+      "label": "single success99 and9A",
+      "va": "0x807c741",
+      "sha256": "58d6400a675065364e6de6b922092cf0110bae6276959b5037e48089517e4a10"
+    },
+    {
+      "path": "docs/evidence/t894-pet-skill-source/source.json",
+      "label": "effect storage including expiry at current tick",
+      "va": "0x807acb0",
+      "sha256": "2d924c5b35da3e54b18d110169e410e87a89c569dcb96b74e1c52129b18f982f"
+    },
+    {
+      "path": "docs/evidence/t894-pet-skill-source/source.json",
+      "label": "98 dispatch including target identity",
+      "va": "0x80dfee0",
+      "sha256": "803559649bccc5b46e84c6e8354fed82471914fab65af3cdcc38953e307ba8a0"
+    },
+    {
+      "path": "docs/evidence/t908-pet-mechanism/source.json",
+      "label": "relation self owner sibling pet monster",
+      "va": "0x8079d90",
+      "sha256": "4c7637cd52cc7a5173b5fb41b33d768d0f574f5b78abe17eb004c90a5c6fd166"
+    },
+    {
+      "path": "docs/evidence/t908-pet-mechanism/source.json",
+      "label": "normal mask selected outside PK",
+      "va": "0x807cff5",
+      "sha256": "a13a00f55108bd7d7112ce1df4087d3c9db249eadfa8cbf3bd2db712611c95da"
+    },
+    {
+      "path": "docs/evidence/t908-pet-mechanism/source.json",
+      "label": "single target selection and duration",
+      "va": "0x807c3eb",
+      "sha256": "8f436150a7bcda43fb526522d46598e6309587b95b633b2daf3c38b63c74294f"
+    },
+    {
+      "path": "docs/evidence/t908-pet-mechanism/source.json",
+      "label": "only hero target gets start45",
+      "va": "0x807c88a",
+      "sha256": "08dc6d35e3c6c531d88e1049b11dce5c568573560fe88e8d0c32174c3225a679"
+    },
+    {
+      "path": "docs/evidence/t908-pet-mechanism/source.json",
+      "label": "start45 exact fields",
+      "va": "0x8079c40",
+      "sha256": "4e47e2b063bddf561c269712e6590a1d1f01cfac6af775d6381af2b7b3f79678"
+    },
+    {
+      "path": "docs/evidence/t908-pet-mechanism/source.json",
+      "label": "pet or hero target identity validity",
+      "va": "0x8094190",
+      "sha256": "d927c8c3c87aa99a9a4d483f5bd05999e391116c8a4e74da649a1956e704297b"
+    }
+  ],
+  "limitations": [
+    "Historical snapshots are not fresh caster permission.",
+    "18 variant1 is dormant; accepted active variant must be0.",
+    "19 is negative monster-target fireball, not a positive18 substitute.",
+    "No new skill session or live operation was executed."
+  ]
+}
