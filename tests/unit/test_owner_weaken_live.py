@@ -85,13 +85,22 @@ class OwnerWeakenLiveTests(unittest.TestCase):
         with self.assertRaises(AssertionError):d.reviewed_assets(bad,proof)
 
     def test_one_lifetime_attempt_even_on_http_unknown_and_strict_dependencies(self):
-        x=Mock();x.report={'requests':[]};f=d.Flow(x,state())
+        x=Mock();x.report={'requests':[]};initial=state();initial['world']['map']='114';f=d.Flow(x,initial)
         with self.assertRaises(AssertionError):f.once('learned','#x',{})
         x.click.side_effect=RuntimeError('ambiguous HTTP')
         with self.assertRaises(RuntimeError):f.once('returned','#x',{})
         with self.assertRaises(AssertionError):f.once('returned','#x',{})
         with self.assertRaises(AssertionError):f.once('learned','#x',{})
         self.assertEqual(x.click.call_count,1);self.assertFalse(any(f.stages.values()))
+
+    def test_fresh_town_skips_return_but_never_bypasses_unknown_return(self):
+        x=Mock();x.report={'requests':[]};s=state();s['world']['map']='057';f=d.Flow(x,s)
+        x.click.side_effect=RuntimeError('ambiguous HTTP')
+        with self.assertRaises(RuntimeError):f.once('learned','#x',{})
+        self.assertEqual(f.attempted,{'learned'})
+        with self.assertRaises(AssertionError):f.once('learned','#x',{})
+        other=d.Flow(x,s);other.attempted.add('returned')
+        with self.assertRaises(AssertionError):other.once('learned','#x',{})
 
     def test_party_move_is_one72_and_budget_rejects_extra_business(self):
         payload=movement([[10,20],[11,20],[10,21],[11,21]])
