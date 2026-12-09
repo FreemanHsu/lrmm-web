@@ -129,3 +129,4 @@ node tests/js/test_pet_target_quickbar.js
 node tests/js/test_pet_target_drag.js
 node tests/js/test_pet_debuff_ui.js
 node tests/js/test_pet_target_presentation.js
+node tests/js/test_pet_family_presentation.js

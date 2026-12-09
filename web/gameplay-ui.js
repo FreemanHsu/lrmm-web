@@ -408,7 +408,7 @@ class GameplayUI {
  sprite(resource,a,status,key,kind=4,pose=null){
   const resourceKey=this.actorResourceKey(resource,kind),marked=kind===5&&this.markedNpcAssets?.[resourceKey],pack=marked||(resourceKey&&(this.actorAssets||GAMEPLAY_ASSETS)[resourceKey]),im=resourceKey&&this.images[resourceKey];if(!pack||(!marked&&(!im?.complete||!im.naturalWidth)))return false;
   const hit=kind===4&&resource===419&&pose?.action===4&&a?.action===0&&this.action(key,a.action)===0;
-  const petCast=kind===4&&[269,208].includes(resource)&&pose?.action===3&&pose.pet_skill20===true&&a?.action===0&&this.action(key,a.action)===0&&this.petActor(a.serverSlot)===a&&this.world?.pets?.['0:'+(a.serverSlot-1)]?.generation===a.generation;
+  const petCast=kind===4&&(([269,208].includes(resource)&&pose?.pet_skill20===true)||([327,341,2034,2035].includes(resource)&&pose?.pet_family_skill===true))&&pose?.action===3&&a?.action===0&&this.action(key,a.action)===0&&this.petActor(a.serverSlot)===a&&this.world?.pets?.['0:'+(a.serverSlot-1)]?.generation===a.generation;
   const override=status!==1&&(pose?.action===2||hit||petCast)&&Number.isInteger(pose.direction)&&pose.direction>=0&&pose.direction<8&&Number.isInteger(pose.step)&&pose.step>=0&&pack.clips[`${pose.action}:${pose.direction}`]?.steps[pose.step]?pose:null;
   let action=status===1?5:override?override.action:performance.now()-(this.attacks.get(key)||-1e6)<450?2:a?.action||0;
   const clip=pack.clips[`${action}:${override?.direction??a?.direction??0}`]||pack.clips['0:0'];if(!clip?.steps.length)return false;

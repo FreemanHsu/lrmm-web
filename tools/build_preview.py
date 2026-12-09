@@ -43,6 +43,8 @@ if __name__ == '__main__':
     build_area_damage_assets(CLIENT, OUT/'area-damage')
     from build_pet_target_assets import build_pet_target_cache
     build_pet_target_cache(CLIENT)
+    from build_pet_family_assets import build_pet_family_cache
+    build_pet_family_cache(CLIENT)
     from build_character_creation_preview import build_character_creation_preview
     from build_character_name_policy import build_policy
     build_character_creation_preview(CLIENT, OUT/'character-creation')
