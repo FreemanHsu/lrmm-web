@@ -1,0 +1,802 @@
+{
+  "task": "T949",
+  "baseline": "a5ac29937743bba78d827e52774aa1891b524163",
+  "offline_only": true,
+  "current_configuration_verified": false,
+  "live_verified": false,
+  "source_sha256": {
+    "server": "5746dc0f1a82ea4fc180eb6bc4f95866d9f1741526810cfda0055c8cddcf58bb",
+    "server_asm": "dbe1821a4583aade4e683a6f4bb54a0e67f5abb2d42d6472a5305c8b7d524dea"
+  },
+  "table_sha256": {
+    "s_SkillData.frm": "9f4bf2563f0bf8269510253dc9993031daaade0ff3ae376fbe3ebc32900c0835",
+    "s_SkillData.MYD": "5d1e9b9d12dd39de495010fcc305ea26f8399567246d8c2ffd408a127dfac9fd",
+    "s_SkillProperty.frm": "3cf2b4ec7c827d37cd1ec66daec5b8824086071c7418fdd8fc0e5136dcecdb60",
+    "s_SkillProperty.MYD": "412ff925becf4b2eaf231577a8010a6d890b8f8efa10dc5dfc21d304918afea9"
+  },
+  "rows": [
+    {
+      "offset": 832,
+      "hex": "ff0a0128080005007c15000070170000",
+      "sha256": "d1148bc58cdb4307b724461142ffc2bc819c949bde3169bffa9e8b736c87802b",
+      "data": {
+        "skill_index": 10,
+        "level": 1,
+        "consumedMp": 40,
+        "maxTargetDistance": 8,
+        "targetRange": 0,
+        "requireSP": 5,
+        "continuityTime": 5500,
+        "coolTime": 6000
+      }
+    },
+    {
+      "offset": 848,
+      "hex": "ff0a023208000f007017000064190000",
+      "sha256": "3d8837ea137b9abd0f19e27a807c6aeeaaaa97ed473c61fab8ac23cbfdc003f6",
+      "data": {
+        "skill_index": 10,
+        "level": 2,
+        "consumedMp": 50,
+        "maxTargetDistance": 8,
+        "targetRange": 0,
+        "requireSP": 15,
+        "continuityTime": 6000,
+        "coolTime": 6500
+      }
+    },
+    {
+      "offset": 864,
+      "hex": "ff0a033c0800190064190000581b0000",
+      "sha256": "c482b7868b6ad0123f054d5120ff6636465f231cec7a3be733d3d0742e8a94a5",
+      "data": {
+        "skill_index": 10,
+        "level": 3,
+        "consumedMp": 60,
+        "maxTargetDistance": 8,
+        "targetRange": 0,
+        "requireSP": 25,
+        "continuityTime": 6500,
+        "coolTime": 7000
+      }
+    },
+    {
+      "offset": 880,
+      "hex": "ff0a044608002800581b00004c1d0000",
+      "sha256": "67f0c1ae461e1ce6a9db1a0c02e76b5292a52d211d92878abb739e87a9779639",
+      "data": {
+        "skill_index": 10,
+        "level": 4,
+        "consumedMp": 70,
+        "maxTargetDistance": 8,
+        "targetRange": 0,
+        "requireSP": 40,
+        "continuityTime": 7000,
+        "coolTime": 7500
+      }
+    },
+    {
+      "offset": 896,
+      "hex": "ff0a0550080037004c1d0000401f0000",
+      "sha256": "817a13a2a07c599d75f1fe0af2e9db9fe5fa17f9b1433199feef56dcd8c876ac",
+      "data": {
+        "skill_index": 10,
+        "level": 5,
+        "consumedMp": 80,
+        "maxTargetDistance": 8,
+        "targetRange": 0,
+        "requireSP": 55,
+        "continuityTime": 7500,
+        "coolTime": 8000
+      }
+    }
+  ],
+  "property": {
+    "offset": 396,
+    "hex": "0300280006020a09e69d9fe7bc9ae69caf087430303030303031087430303031313131070a05030270110100",
+    "sha256": "b36a337e9215dbf3eca10f03e6d1151292d6b0335a7a839cf178c41da1aea182",
+    "data": {
+      "skillIndex": 10,
+      "name": "束缚术",
+      "targetClass": "t0000001",
+      "pkTargetClass": "t0001111",
+      "targetRangeClass": 0,
+      "positiveEffect": 0,
+      "effectIndex": 7,
+      "effectingStat": 10,
+      "maxLevel": 5,
+      "upgradeType": 3,
+      "rquireUpdateType": 2,
+      "learningGold": 70000,
+      "learningSP": 0
+    }
+  },
+  "windows": [
+    {
+      "label": "success dispatch",
+      "va": "0x804d4b0",
+      "end_exclusive": "0x804d4be",
+      "hex": "c7415400000000c7415040df0408",
+      "sha256": "3e7a0b62746295b5486c3fa12b6a8df14f58191949e90ca967896b511c1e7dbc",
+      "disassembly": [
+        " 804d4b0:      \tmov\tdword ptr [ecx + 0x54], 0x0",
+        " 804d4b7:      \tmov\tdword ptr [ecx + 0x50], 0x804df40"
+      ]
+    },
+    {
+      "label": "immediate dispatch",
+      "va": "0x804d5aa",
+      "end_exclusive": "0x804d5be",
+      "hex": "c7815401000000000000c78150010000c0e00408",
+      "sha256": "f2a3db1aa677a2354522dce94abfb90ee0926acce4c9f2ea1bb581ee4f6f8e54",
+      "disassembly": [
+        " 804d5aa:      \tmov\tdword ptr [ecx + 0x154], 0x0",
+        " 804d5b4:      \tmov\tdword ptr [ecx + 0x150], 0x804e0c0"
+      ]
+    },
+    {
+      "label": "effect dispatch",
+      "va": "0x804d762",
+      "end_exclusive": "0x804d776",
+      "hex": "c7815403000000000000c7815003000050e20408",
+      "sha256": "e3b9bbd29f9aac6fac1f3b3e614f2d751d9fdc8d38e7f3c9b64fae48d59ffeda",
+      "disassembly": [
+        " 804d762:      \tmov\tdword ptr [ecx + 0x354], 0x0",
+        " 804d76c:      \tmov\tdword ptr [ecx + 0x350], 0x804e250"
+      ]
+    },
+    {
+      "label": "base success100",
+      "va": "0x804df40",
+      "end_exclusive": "0x804df4a",
+      "hex": "55b86400000089e55dc3",
+      "sha256": "7208a2ecb23a630d376f008d892c50195fc618d7084c8e0107403d9c657bbac5",
+      "disassembly": [
+        "0804df40 <CActiveSkillFormula::GetSuccessRateByForce(unsigned char, unsigned short*)>:",
+        " 804df40:      \tpush\tebp",
+        " 804df41:      \tmov\teax, 0x64",
+        " 804df46:      \tmov\tebp, esp",
+        " 804df48:      \tpop\tebp",
+        " 804df49:      \tret"
+      ]
+    },
+    {
+      "label": "immediate80level100",
+      "va": "0x804e0c0",
+      "end_exclusive": "0x804e0d2",
+      "hex": "5589e50fb6450c5d8d0480c1e00483c064c3",
+      "sha256": "5aa52c6b87434858f20a538e0b240a628d1daa6dd37ea75201cb3e554fa3c404",
+      "disassembly": [
+        "0804e0c0 <CActiveSkillFormula::GetDamageByForce(unsigned char, unsigned short, unsigned short*, unsigned short*, unsigned short)>:",
+        " 804e0c0:      \tpush\tebp",
+        " 804e0c1:      \tmov\tebp, esp",
+        " 804e0c3:      \tmovzx\teax, byte ptr [ebp + 0xc]",
+        " 804e0c7:      \tpop\tebp",
+        " 804e0c8:      \tlea\teax, [eax + 4*eax]",
+        " 804e0cb:      \tshl\teax, 0x4",
+        " 804e0ce:      \tadd\teax, 0x64",
+        " 804e0d1:      \tret"
+      ]
+    },
+    {
+      "label": "effect multiplier",
+      "va": "0x804e250",
+      "end_exclusive": "0x804e26f",
+      "hex": "5589e50fb6450c83c00350db042483c404d835947b12085dd8058c7b1208c3",
+      "sha256": "8646c94310acf86d8c300f1d89c4da2de9300eaf4a96022b649d089b996ec28c",
+      "disassembly": [
+        "0804e250 <CActiveSkillFormula::GetEffectValueByForce(unsigned char, unsigned short*, unsigned short*)>:",
+        " 804e250:      \tpush\tebp",
+        " 804e251:      \tmov\tebp, esp",
+        " 804e253:      \tmovzx\teax, byte ptr [ebp + 0xc]",
+        " 804e257:      \tadd\teax, 0x3",
+        " 804e25a:      \tpush\teax",
+        " 804e25b:      \tfild\tdword ptr [esp]",
+        " 804e25e:      \tadd\tesp, 0x4",
+        " 804e261:      \tfdiv\tdword ptr [0x8127b94]",
+        " 804e267:      \tpop\tebp",
+        " 804e268:      \tfadd\tdword ptr [0x8127b8c]",
+        " 804e26e:      \tret"
+      ]
+    },
+    {
+      "label": "ratio constants",
+      "va": "0x8127b8c",
+      "end_exclusive": "0x8127b9c",
+      "hex": "0000803fcdcccc3e0000a0410000a0c1",
+      "sha256": "e6467f99959f427ff5d5b22d51493c5e6280c4669a33767687eb074308100d5c",
+      "disassembly": []
+    },
+    {
+      "label": "PE dispatch",
+      "va": "0x804d880",
+      "end_exclusive": "0x804d8de",
+      "hex": "5589e583ec0c891c2489742404897c24088b55080fb65d0cd945108b7d148b75188b8cda00040000f6c101740e8b84da040400008b04028b4c01ff897514d95d0c897d100394da040400008955088b1c248b7424048b7c240889ec5dffe1",
+      "sha256": "16249f1a8f0ca481e45780e12bd9882304858393c4759ad4eeb7062a045bf001",
+      "disassembly": [
+        "0804d880 <CActiveSkillFormula::CallPESkill(unsigned char, float, unsigned int, unsigned int)>:",
+        " 804d880:      \tpush\tebp",
+        " 804d881:      \tmov\tebp, esp",
+        " 804d883:      \tsub\tesp, 0xc",
+        " 804d886:      \tmov\tdword ptr [esp], ebx",
+        " 804d889:      \tmov\tdword ptr [esp + 0x4], esi",
+        " 804d88d:      \tmov\tdword ptr [esp + 0x8], edi",
+        " 804d891:      \tmov\tedx, dword ptr [ebp + 0x8]",
+        " 804d894:      \tmovzx\tebx, byte ptr [ebp + 0xc]",
+        " 804d898:      \tfld\tdword ptr [ebp + 0x10]",
+        " 804d89b:      \tmov\tedi, dword ptr [ebp + 0x14]",
+        " 804d89e:      \tmov\tesi, dword ptr [ebp + 0x18]",
+        " 804d8a1:      \tmov\tecx, dword ptr [edx + 8*ebx + 0x400]",
+        " 804d8a8:      \ttest\tcl, 0x1",
+        " 804d8ab:      \tje\t0x804d8bb <CActiveSkillFormula::CallPESkill(unsigned char, float, unsigned int, unsigned int)+0x3b>",
+        " 804d8ad:      \tmov\teax, dword ptr [edx + 8*ebx + 0x404]",
+        " 804d8b4:      \tmov\teax, dword ptr [edx + eax]",
+        " 804d8b7:      \tmov\tecx, dword ptr [ecx + eax - 0x1]",
+        " 804d8bb:      \tmov\tdword ptr [ebp + 0x14], esi",
+        " 804d8be:      \tfstp\tdword ptr [ebp + 0xc]",
+        " 804d8c1:      \tmov\tdword ptr [ebp + 0x10], edi",
+        " 804d8c4:      \tadd\tedx, dword ptr [edx + 8*ebx + 0x404]",
+        " 804d8cb:      \tmov\tdword ptr [ebp + 0x8], edx",
+        " 804d8ce:      \tmov\tebx, dword ptr [esp]",
+        " 804d8d1:      \tmov\tesi, dword ptr [esp + 0x4]",
+        " 804d8d5:      \tmov\tedi, dword ptr [esp + 0x8]",
+        " 804d8d9:      \tmov\tesp, ebp",
+        " 804d8db:      \tpop\tebp",
+        " 804d8dc:      \tjmp\tecx"
+      ]
+    },
+    {
+      "label": "default multiplication truncation",
+      "va": "0x804e380",
+      "end_exclusive": "0x804e3b1",
+      "hex": "5531d289e583ec108b451052d97dfe50df2c2483c408d84d0c0fb745feb40c668945fcd96dfcdf7df0d96dfe8b45f0c9c3",
+      "sha256": "5f007079c7b8f71efa3a62183eb69a12f64dc9ae83e336eb7e9dcbab52ce8a23",
+      "disassembly": [
+        "0804e380 <CActiveSkillFormula::GetMathEffectValueByDefault(float, unsigned int, unsigned int)>:",
+        " 804e380:      \tpush\tebp",
+        " 804e381:      \txor\tedx, edx",
+        " 804e383:      \tmov\tebp, esp",
+        " 804e385:      \tsub\tesp, 0x10",
+        " 804e388:      \tmov\teax, dword ptr [ebp + 0x10]",
+        " 804e38b:      \tpush\tedx",
+        " 804e38c:      \tfnstcw\tword ptr [ebp - 0x2]",
+        " 804e38f:      \tpush\teax",
+        " 804e390:      \tfild\tqword ptr [esp]",
+        " 804e393:      \tadd\tesp, 0x8",
+        " 804e396:      \tfmul\tdword ptr [ebp + 0xc]",
+        " 804e399:      \tmovzx\teax, word ptr [ebp - 0x2]",
+        " 804e39d:      \tmov\tah, 0xc",
+        " 804e39f:      \tmov\tword ptr [ebp - 0x4], ax",
+        " 804e3a3:      \tfldcw\tword ptr [ebp - 0x4]",
+        " 804e3a6:      \tfistp\tqword ptr [ebp - 0x10]",
+        " 804e3a9:      \tfldcw\tword ptr [ebp - 0x2]",
+        " 804e3ac:      \tmov\teax, dword ptr [ebp - 0x10]",
+        " 804e3af:      \tleave",
+        " 804e3b0:      \tret"
+      ]
+    },
+    {
+      "label": "unexpired effect application",
+      "va": "0x807ab00",
+      "end_exclusive": "0x807ab67",
+      "hex": "5589e583ec288975f88b750c895df48b5510897dfc0fb75d1c8b46043b05f405100989d77631e8255000000fb7c3894424100fb7c78944240c8b4608894424080fb64601894424048b45088b00890424e82b2dfdff89c28b5df40fb7c28b75f88b7dfc89ec5dc3",
+      "sha256": "1c5106c91b136f7b7e9d5df9f53026d9b00e7110e2e22f5e2954bb5ac78756ad",
+      "disassembly": [
+        "0807ab00 <CSkillDriver::CallPESkill(st_USkillEffectData, unsigned short, unsigned short, unsigned char, unsigned short)>:",
+        " 807ab00:      \tpush\tebp",
+        " 807ab01:      \tmov\tebp, esp",
+        " 807ab03:      \tsub\tesp, 0x28",
+        " 807ab06:      \tmov\tdword ptr [ebp - 0x8], esi",
+        " 807ab09:      \tmov\tesi, dword ptr [ebp + 0xc]",
+        " 807ab0c:      \tmov\tdword ptr [ebp - 0xc], ebx",
+        " 807ab0f:      \tmov\tedx, dword ptr [ebp + 0x10]",
+        " 807ab12:      \tmov\tdword ptr [ebp - 0x4], edi",
+        " 807ab15:      \tmovzx\tebx, word ptr [ebp + 0x1c]",
+        " 807ab19:      \tmov\teax, dword ptr [esi + 0x4]",
+        " 807ab1c:      \tcmp\teax, dword ptr [0x91005f4]",
+        " 807ab22:      \tmov\tedi, edx",
+        " 807ab24:      \tjbe\t0x807ab57 <CSkillDriver::CallPESkill(st_USkillEffectData, unsigned short, unsigned short, unsigned char, unsigned short)+0x57>",
+        " 807ab26:      \tcall\t0x807fb50 <noop()>",
+        " 807ab2b:      \tmovzx\teax, bx",
+        " 807ab2e:      \tmov\tdword ptr [esp + 0x10], eax",
+        " 807ab32:      \tmovzx\teax, di",
+        " 807ab35:      \tmov\tdword ptr [esp + 0xc], eax",
+        " 807ab39:      \tmov\teax, dword ptr [esi + 0x8]",
+        " 807ab3c:      \tmov\tdword ptr [esp + 0x8], eax",
+        " 807ab40:      \tmovzx\teax, byte ptr [esi + 0x1]",
+        " 807ab44:      \tmov\tdword ptr [esp + 0x4], eax",
+        " 807ab48:      \tmov\teax, dword ptr [ebp + 0x8]",
+        " 807ab4b:      \tmov\teax, dword ptr [eax]",
+        " 807ab4d:      \tmov\tdword ptr [esp], eax",
+        " 807ab50:      \tcall\t0x804d880 <CActiveSkillFormula::CallPESkill(unsigned char, float, unsigned int, unsigned int)>",
+        " 807ab55:      \tmov\tedx, eax",
+        " 807ab57:      \tmov\tebx, dword ptr [ebp - 0xc]",
+        " 807ab5a:      \tmovzx\teax, dx",
+        " 807ab5d:      \tmov\tesi, dword ptr [ebp - 0x8]",
+        " 807ab60:      \tmov\tedi, dword ptr [ebp - 0x4]",
+        " 807ab63:      \tmov\tesp, ebp",
+        " 807ab65:      \tpop\tebp",
+        " 807ab66:      \tret"
+      ]
+    },
+    {
+      "label": "monster attack interval effect slots",
+      "va": "0x80c420b",
+      "end_exclusive": "0x80c4339",
+      "hex": "89cf0fb7118b87a40200000fb789f00400008945a88b87a80200008945ac8b87ac0200008945b00fb787b0020000668945b48d45a8c744241400000000c7442410040000008954240c894c240889442404a1c0ae2508890424e89768fbff8b97b40200000fb7c00fb70f8955b88b97b80200008955bc8b97bc0200008955c00fb797c0020000668955c4894424088d45b8c744241400000000c744241004000000894c240c89442404a1c0ae2508890424e83f68fbff8b55080fb7c00fb75e020fb64a1189d78b92040300008955c88b97080300008955cc8b970c0300008955d00fb79710030000668955d4894424088d45c8c744241400000000894c2410895c240c89442404a1c0ae2508890424e8e167fbff8b4d080fb7c08b15f40510092b91ec04000039c20f828ffaffff",
+      "sha256": "95678770477e9830495fe5aa70b520bcfd3907b2cb7cd9572bc217764df54a12",
+      "disassembly": [
+        " 80c420b:      \tmov\tedi, ecx",
+        " 80c420d:      \tmovzx\tedx, word ptr [ecx]",
+        " 80c4210:      \tmov\teax, dword ptr [edi + 0x2a4]",
+        " 80c4216:      \tmovzx\tecx, word ptr [ecx + 0x4f0]",
+        " 80c421d:      \tmov\tdword ptr [ebp - 0x58], eax",
+        " 80c4220:      \tmov\teax, dword ptr [edi + 0x2a8]",
+        " 80c4226:      \tmov\tdword ptr [ebp - 0x54], eax",
+        " 80c4229:      \tmov\teax, dword ptr [edi + 0x2ac]",
+        " 80c422f:      \tmov\tdword ptr [ebp - 0x50], eax",
+        " 80c4232:      \tmovzx\teax, word ptr [edi + 0x2b0]",
+        " 80c4239:      \tmov\tword ptr [ebp - 0x4c], ax",
+        " 80c423d:      \tlea\teax, [ebp - 0x58]",
+        " 80c4240:      \tmov\tdword ptr [esp + 0x14], 0x0",
+        " 80c4248:      \tmov\tdword ptr [esp + 0x10], 0x4",
+        " 80c4250:      \tmov\tdword ptr [esp + 0xc], edx",
+        " 80c4254:      \tmov\tdword ptr [esp + 0x8], ecx",
+        " 80c4258:      \tmov\tdword ptr [esp + 0x4], eax",
+        " 80c425c:      \tmov\teax, dword ptr [0x825aec0]",
+        " 80c4261:      \tmov\tdword ptr [esp], eax",
+        " 80c4264:      \tcall\t0x807ab00 <CSkillDriver::CallPESkill(st_USkillEffectData, unsigned short, unsigned short, unsigned char, unsigned short)>",
+        " 80c4269:      \tmov\tedx, dword ptr [edi + 0x2b4]",
+        " 80c426f:      \tmovzx\teax, ax",
+        " 80c4272:      \tmovzx\tecx, word ptr [edi]",
+        " 80c4275:      \tmov\tdword ptr [ebp - 0x48], edx",
+        " 80c4278:      \tmov\tedx, dword ptr [edi + 0x2b8]",
+        " 80c427e:      \tmov\tdword ptr [ebp - 0x44], edx",
+        " 80c4281:      \tmov\tedx, dword ptr [edi + 0x2bc]",
+        " 80c4287:      \tmov\tdword ptr [ebp - 0x40], edx",
+        " 80c428a:      \tmovzx\tedx, word ptr [edi + 0x2c0]",
+        " 80c4291:      \tmov\tword ptr [ebp - 0x3c], dx",
+        " 80c4295:      \tmov\tdword ptr [esp + 0x8], eax",
+        " 80c4299:      \tlea\teax, [ebp - 0x48]",
+        " 80c429c:      \tmov\tdword ptr [esp + 0x14], 0x0",
+        " 80c42a4:      \tmov\tdword ptr [esp + 0x10], 0x4",
+        " 80c42ac:      \tmov\tdword ptr [esp + 0xc], ecx",
+        " 80c42b0:      \tmov\tdword ptr [esp + 0x4], eax",
+        " 80c42b4:      \tmov\teax, dword ptr [0x825aec0]",
+        " 80c42b9:      \tmov\tdword ptr [esp], eax",
+        " 80c42bc:      \tcall\t0x807ab00 <CSkillDriver::CallPESkill(st_USkillEffectData, unsigned short, unsigned short, unsigned char, unsigned short)>",
+        " 80c42c1:      \tmov\tedx, dword ptr [ebp + 0x8]",
+        " 80c42c4:      \tmovzx\teax, ax",
+        " 80c42c7:      \tmovzx\tebx, word ptr [esi + 0x2]",
+        " 80c42cb:      \tmovzx\tecx, byte ptr [edx + 0x11]",
+        " 80c42cf:      \tmov\tedi, edx",
+        " 80c42d1:      \tmov\tedx, dword ptr [edx + 0x304]",
+        " 80c42d7:      \tmov\tdword ptr [ebp - 0x38], edx",
+        " 80c42da:      \tmov\tedx, dword ptr [edi + 0x308]",
+        " 80c42e0:      \tmov\tdword ptr [ebp - 0x34], edx",
+        " 80c42e3:      \tmov\tedx, dword ptr [edi + 0x30c]",
+        " 80c42e9:      \tmov\tdword ptr [ebp - 0x30], edx",
+        " 80c42ec:      \tmovzx\tedx, word ptr [edi + 0x310]",
+        " 80c42f3:      \tmov\tword ptr [ebp - 0x2c], dx",
+        " 80c42f7:      \tmov\tdword ptr [esp + 0x8], eax",
+        " 80c42fb:      \tlea\teax, [ebp - 0x38]",
+        " 80c42fe:      \tmov\tdword ptr [esp + 0x14], 0x0",
+        " 80c4306:      \tmov\tdword ptr [esp + 0x10], ecx",
+        " 80c430a:      \tmov\tdword ptr [esp + 0xc], ebx",
+        " 80c430e:      \tmov\tdword ptr [esp + 0x4], eax",
+        " 80c4312:      \tmov\teax, dword ptr [0x825aec0]",
+        " 80c4317:      \tmov\tdword ptr [esp], eax",
+        " 80c431a:      \tcall\t0x807ab00 <CSkillDriver::CallPESkill(st_USkillEffectData, unsigned short, unsigned short, unsigned char, unsigned short)>",
+        " 80c431f:      \tmov\tecx, dword ptr [ebp + 0x8]",
+        " 80c4322:      \tmovzx\teax, ax",
+        " 80c4325:      \tmov\tedx, dword ptr [0x91005f4]",
+        " 80c432b:      \tsub\tedx, dword ptr [ecx + 0x4ec]",
+        " 80c4331:      \tcmp\tedx, eax",
+        " 80c4333:      \tjb\t0x80c3dc8 <XMOB::ComAttack()+0x18>"
+      ]
+    },
+    {
+      "label": "monster expiry45",
+      "va": "0x80c2da0",
+      "end_exclusive": "0x80c2f67",
+      "hex": "5589e557565381ec3c2000008d85e6efffff890424e826a900008d95d8dfffff891424e818a900008b5d0831ff31f6eb0b83c60183c31083fe10746f80bb340200000074ec8b83380200003b05f405100977de0fb6833502000083c701894424048d85e6efffff890424e8c19900008d95e6efffff89742404891424e8af99000083c601c7833802000000000000c6834002000000c6833402000000c683350200000083c31083fe10759185ff0f84ed000000c70424202a2508e831990000c744240445000000c70424202a2508e85d990000c744240404000000c70424202a2508e8499900008b55080fb702c70424202a250889442404e8c3a50000c744240401000000c70424202a2508e81f99000089fa0fb6c289442404c70424202a2508e80a9900008d85e6efffff890424e88c9800008d95e6efffff0fb7d8891424e85b980000895c240889442404c70424202a2508e8b7a400008b5508c744241802000000c744241402000000c7442410ffffffff0fb682d80400008944240c0fb682d7040000c7442404202a2508894424088b82c4040000890424e870d400008d95d8dfffff891424e812a700008d95e6efffff891424e804a7000081c43c2000005b5e5f5dc3",
+      "sha256": "170fa16beb9ea96b938c897f50c7afb0316be90bdc4f86209c6d981f7e82fd5c",
+      "disassembly": [
+        "080c2da0 <XMOB::ComSkillEffectTime()>:",
+        " 80c2da0:      \tpush\tebp",
+        " 80c2da1:      \tmov\tebp, esp",
+        " 80c2da3:      \tpush\tedi",
+        " 80c2da4:      \tpush\tesi",
+        " 80c2da5:      \tpush\tebx",
+        " 80c2da6:      \tsub\tesp, 0x203c",
+        " 80c2dac:      \tlea\teax, [ebp - 0x101a]",
+        " 80c2db2:      \tmov\tdword ptr [esp], eax",
+        " 80c2db5:      \tcall\t0x80cd6e0 <XPACKET::XPACKET()>",
+        " 80c2dba:      \tlea\tedx, [ebp - 0x2028]",
+        " 80c2dc0:      \tmov\tdword ptr [esp], edx",
+        " 80c2dc3:      \tcall\t0x80cd6e0 <XPACKET::XPACKET()>",
+        " 80c2dc8:      \tmov\tebx, dword ptr [ebp + 0x8]",
+        " 80c2dcb:      \txor\tedi, edi",
+        " 80c2dcd:      \txor\tesi, esi",
+        " 80c2dcf:      \tjmp\t0x80c2ddc <XMOB::ComSkillEffectTime()+0x3c>",
+        " 80c2dd1:      \tadd\tesi, 0x1",
+        " 80c2dd4:      \tadd\tebx, 0x10",
+        " 80c2dd7:      \tcmp\tesi, 0x10",
+        " 80c2dda:      \tje\t0x80c2e4b <XMOB::ComSkillEffectTime()+0xab>",
+        " 80c2ddc:      \tcmp\tbyte ptr [ebx + 0x234], 0x0",
+        " 80c2de3:      \tje\t0x80c2dd1 <XMOB::ComSkillEffectTime()+0x31>",
+        " 80c2de5:      \tmov\teax, dword ptr [ebx + 0x238]",
+        " 80c2deb:      \tcmp\teax, dword ptr [0x91005f4]",
+        " 80c2df1:      \tja\t0x80c2dd1 <XMOB::ComSkillEffectTime()+0x31>",
+        " 80c2df3:      \tmovzx\teax, byte ptr [ebx + 0x235]",
+        " 80c2dfa:      \tadd\tedi, 0x1",
+        " 80c2dfd:      \tmov\tdword ptr [esp + 0x4], eax",
+        " 80c2e01:      \tlea\teax, [ebp - 0x101a]",
+        " 80c2e07:      \tmov\tdword ptr [esp], eax",
+        " 80c2e0a:      \tcall\t0x80cc7d0 <XPACKET::AddByte(unsigned char)>",
+        " 80c2e0f:      \tlea\tedx, [ebp - 0x101a]",
+        " 80c2e15:      \tmov\tdword ptr [esp + 0x4], esi",
+        " 80c2e19:      \tmov\tdword ptr [esp], edx",
+        " 80c2e1c:      \tcall\t0x80cc7d0 <XPACKET::AddByte(unsigned char)>",
+        " 80c2e21:      \tadd\tesi, 0x1",
+        " 80c2e24:      \tmov\tdword ptr [ebx + 0x238], 0x0",
+        " 80c2e2e:      \tmov\tbyte ptr [ebx + 0x240], 0x0",
+        " 80c2e35:      \tmov\tbyte ptr [ebx + 0x234], 0x0",
+        " 80c2e3c:      \tmov\tbyte ptr [ebx + 0x235], 0x0",
+        " 80c2e43:      \tadd\tebx, 0x10",
+        " 80c2e46:      \tcmp\tesi, 0x10",
+        " 80c2e49:      \tjne\t0x80c2ddc <XMOB::ComSkillEffectTime()+0x3c>",
+        " 80c2e4b:      \ttest\tedi, edi",
+        " 80c2e4d:      \tje\t0x80c2f40 <XMOB::ComSkillEffectTime()+0x1a0>",
+        " 80c2e53:      \tmov\tdword ptr [esp], 0x8252a20",
+        " 80c2e5a:      \tcall\t0x80cc790 <XPACKET::Clean()>",
+        " 80c2e5f:      \tmov\tdword ptr [esp + 0x4], 0x45",
+        " 80c2e67:      \tmov\tdword ptr [esp], 0x8252a20",
+        " 80c2e6e:      \tcall\t0x80cc7d0 <XPACKET::AddByte(unsigned char)>",
+        " 80c2e73:      \tmov\tdword ptr [esp + 0x4], 0x4",
+        " 80c2e7b:      \tmov\tdword ptr [esp], 0x8252a20",
+        " 80c2e82:      \tcall\t0x80cc7d0 <XPACKET::AddByte(unsigned char)>",
+        " 80c2e87:      \tmov\tedx, dword ptr [ebp + 0x8]",
+        " 80c2e8a:      \tmovzx\teax, word ptr [edx]",
+        " 80c2e8d:      \tmov\tdword ptr [esp], 0x8252a20",
+        " 80c2e94:      \tmov\tdword ptr [esp + 0x4], eax",
+        " 80c2e98:      \tcall\t0x80cd460 <XPACKET::AddWord(unsigned short)>",
+        " 80c2e9d:      \tmov\tdword ptr [esp + 0x4], 0x1",
+        " 80c2ea5:      \tmov\tdword ptr [esp], 0x8252a20",
+        " 80c2eac:      \tcall\t0x80cc7d0 <XPACKET::AddByte(unsigned char)>",
+        " 80c2eb1:      \tmov\tedx, edi",
+        " 80c2eb3:      \tmovzx\teax, dl",
+        " 80c2eb6:      \tmov\tdword ptr [esp + 0x4], eax",
+        " 80c2eba:      \tmov\tdword ptr [esp], 0x8252a20",
+        " 80c2ec1:      \tcall\t0x80cc7d0 <XPACKET::AddByte(unsigned char)>",
+        " 80c2ec6:      \tlea\teax, [ebp - 0x101a]",
+        " 80c2ecc:      \tmov\tdword ptr [esp], eax",
+        " 80c2ecf:      \tcall\t0x80cc760 <XPACKET::GetBodySize()>",
+        " 80c2ed4:      \tlea\tedx, [ebp - 0x101a]",
+        " 80c2eda:      \tmovzx\tebx, ax",
+        " 80c2edd:      \tmov\tdword ptr [esp], edx",
+        " 80c2ee0:      \tcall\t0x80cc740 <XPACKET::GetBodyData()>",
+        " 80c2ee5:      \tmov\tdword ptr [esp + 0x8], ebx",
+        " 80c2ee9:      \tmov\tdword ptr [esp + 0x4], eax",
+        " 80c2eed:      \tmov\tdword ptr [esp], 0x8252a20",
+        " 80c2ef4:      \tcall\t0x80cd3b0 <XPACKET::AddStruct(void*, unsigned short)>",
+        " 80c2ef9:      \tmov\tedx, dword ptr [ebp + 0x8]",
+        " 80c2efc:      \tmov\tdword ptr [esp + 0x18], 0x2",
+        " 80c2f04:      \tmov\tdword ptr [esp + 0x14], 0x2",
+        " 80c2f0c:      \tmov\tdword ptr [esp + 0x10], 0xffffffff",
+        " 80c2f14:      \tmovzx\teax, byte ptr [edx + 0x4d8]",
+        " 80c2f1b:      \tmov\tdword ptr [esp + 0xc], eax",
+        " 80c2f1f:      \tmovzx\teax, byte ptr [edx + 0x4d7]",
+        " 80c2f26:      \tmov\tdword ptr [esp + 0x4], 0x8252a20",
+        " 80c2f2e:      \tmov\tdword ptr [esp + 0x8], eax",
+        " 80c2f32:      \tmov\teax, dword ptr [edx + 0x4c4]",
+        " 80c2f38:      \tmov\tdword ptr [esp], eax",
+        " 80c2f3b:      \tcall\t0x80d03b0 <X_ZONE::SendPacketToCompanySubZone(XPACKET*, unsigned char, unsigned char, int, unsigned char, unsigned char)>",
+        " 80c2f40:      \tlea\tedx, [ebp - 0x2028]",
+        " 80c2f46:      \tmov\tdword ptr [esp], edx",
+        " 80c2f49:      \tcall\t0x80cd660 <XPACKET::~XPACKET()>",
+        " 80c2f4e:      \tlea\tedx, [ebp - 0x101a]",
+        " 80c2f54:      \tmov\tdword ptr [esp], edx",
+        " 80c2f57:      \tcall\t0x80cd660 <XPACKET::~XPACKET()>",
+        " 80c2f5c:      \tadd\tesp, 0x203c",
+        " 80c2f62:      \tpop\tebx",
+        " 80c2f63:      \tpop\tesi",
+        " 80c2f64:      \tpop\tedi",
+        " 80c2f65:      \tpop\tebp",
+        " 80c2f66:      \tret"
+      ]
+    }
+  ],
+  "lua": {
+    "sha256": "69be2f9a03f083cd2ca2749b8e0cc9f90b3fe6239ef26175eb408582509870b1",
+    "child": 1,
+    "offset": 5809,
+    "words": 248,
+    "code_sha256": "921ec33a49680bfe712db25d9297b72fcee65e5cb8e6e0e16da4f82708845a50",
+    "path": [
+      1,
+      3,
+      23
+    ],
+    "confirm": 202,
+    "cancel": 203
+  },
+  "history": {
+    "path": "docs/evidence/t937-weaken-actual02/report.json",
+    "json_path": "steps[9].state.world.skills",
+    "epoch": 545,
+    "complete": true,
+    "skills": [
+      {
+        "skill": 1,
+        "level": 7,
+        "allocated_sp": 60
+      },
+      {
+        "skill": 2,
+        "level": 7,
+        "allocated_sp": 60
+      },
+      {
+        "skill": 3,
+        "level": 5,
+        "allocated_sp": 45
+      },
+      {
+        "skill": 4,
+        "level": 6,
+        "allocated_sp": 105
+      },
+      {
+        "skill": 5,
+        "level": 7,
+        "allocated_sp": 75
+      },
+      {
+        "skill": 6,
+        "level": 5,
+        "allocated_sp": 70
+      },
+      {
+        "skill": 7,
+        "level": 5,
+        "allocated_sp": 50
+      },
+      {
+        "skill": 8,
+        "level": 5,
+        "allocated_sp": 65
+      },
+      {
+        "skill": 11,
+        "level": 1,
+        "allocated_sp": 20
+      },
+      {
+        "skill": 12,
+        "level": 2,
+        "allocated_sp": 45
+      },
+      {
+        "skill": 13,
+        "level": 2,
+        "allocated_sp": 45
+      },
+      {
+        "skill": 23,
+        "level": 3,
+        "allocated_sp": 75
+      },
+      {
+        "skill": 24,
+        "level": 3,
+        "allocated_sp": 75
+      },
+      {
+        "skill": 25,
+        "level": 3,
+        "allocated_sp": 63
+      },
+      {
+        "skill": 26,
+        "level": 2,
+        "allocated_sp": 65
+      },
+      {
+        "skill": 27,
+        "level": 3,
+        "allocated_sp": 63
+      },
+      {
+        "skill": 28,
+        "level": 3,
+        "allocated_sp": 63
+      },
+      {
+        "skill": 29,
+        "level": 2,
+        "allocated_sp": 65
+      },
+      {
+        "skill": 9,
+        "level": 1,
+        "allocated_sp": 5
+      }
+    ],
+    "save_path": "docs/evidence/t937-weaken-actual02/t937-learning-save-01.json",
+    "save_complete": true,
+    "saved_skills": [
+      [
+        1,
+        1,
+        7,
+        60,
+        1
+      ],
+      [
+        1,
+        2,
+        7,
+        60,
+        1
+      ],
+      [
+        1,
+        3,
+        5,
+        45,
+        1
+      ],
+      [
+        1,
+        4,
+        6,
+        105,
+        1
+      ],
+      [
+        1,
+        5,
+        7,
+        75,
+        1
+      ],
+      [
+        1,
+        6,
+        5,
+        70,
+        1
+      ],
+      [
+        1,
+        7,
+        5,
+        50,
+        1
+      ],
+      [
+        1,
+        8,
+        5,
+        65,
+        1
+      ],
+      [
+        1,
+        9,
+        1,
+        5,
+        1
+      ],
+      [
+        1,
+        11,
+        1,
+        20,
+        1
+      ],
+      [
+        1,
+        12,
+        2,
+        45,
+        1
+      ],
+      [
+        1,
+        13,
+        2,
+        45,
+        1
+      ],
+      [
+        1,
+        23,
+        3,
+        75,
+        1
+      ],
+      [
+        1,
+        24,
+        3,
+        75,
+        1
+      ],
+      [
+        1,
+        25,
+        3,
+        63,
+        1
+      ],
+      [
+        1,
+        26,
+        2,
+        65,
+        1
+      ],
+      [
+        1,
+        27,
+        3,
+        63,
+        1
+      ],
+      [
+        1,
+        28,
+        3,
+        63,
+        1
+      ],
+      [
+        1,
+        29,
+        2,
+        65,
+        1
+      ]
+    ]
+  },
+  "references": [
+    {
+      "path": "tests/fixtures/owner_poison_contract.json",
+      "sha256": "89d532153f6cc330fa69ef0be3bbfe1dba5b20be4b41bff0a1ccc51b223ec01f"
+    },
+    {
+      "path": "tests/fixtures/owner_weaken_contract.json",
+      "sha256": "20c5b435d6d57cb61ec4d2c03608c1fb203ccb62132969185b20b883b61efcf0"
+    },
+    {
+      "path": "tests/fixtures/advanced_skill_learning_family.json",
+      "sha256": "1f1af8332187383f6d2be02ba81a08b4d8bfecd3470f174c149f0d6ffb10d728"
+    },
+    {
+      "path": "docs/evidence/t700-skill-learning-family.json",
+      "sha256": "9cc40e1cd50bd69975cf61b97b8e4f7c185f99de8eedafe95a13b9826f9be01a"
+    },
+    {
+      "path": "docs/tasks/T734-monster-status-contract.md",
+      "sha256": "61518501184302970ee45364d87ed0f6feb636a8802801ecd33cb4e978b105d5"
+    },
+    {
+      "path": "docs/evidence/t894-pet-skill-source/probe.py",
+      "sha256": "a6b517320366cbbf31f196bf1ef5fae2c1ce719b99c941b252cac5c5eeab407f"
+    },
+    {
+      "path": "docs/evidence/t756-learning-source/quest33.luac",
+      "sha256": "69be2f9a03f083cd2ca2749b8e0cc9f90b3fe6239ef26175eb408582509870b1"
+    },
+    {
+      "path": "docs/evidence/t937-weaken-actual02/report.json",
+      "sha256": "518a937ddcef56260cbb5635586aa2eb91a4386d6c519304857ed6175288d4fc"
+    },
+    {
+      "path": "docs/evidence/t937-weaken-actual02/t937-learning-save-01.json",
+      "sha256": "cb48cbe43c2daa13d0841fb9505709824de12fd10a4f51e36522a2b3cdfdf7a3"
+    }
+  ]
+}

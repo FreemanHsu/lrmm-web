@@ -1,0 +1,14 @@
+{
+  "task": "T949",
+  "rows": 5,
+  "windows": 12,
+  "lua_path": [
+    1,
+    3,
+    23
+  ],
+  "history_skill10_present": false,
+  "synthetic_alarm_codes": 256,
+  "current_configuration_verified": false,
+  "live_verified": false
+}
