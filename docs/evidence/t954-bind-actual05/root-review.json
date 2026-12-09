@@ -1,0 +1,10 @@
+{
+  "original_status": "stopped_requires_root_review",
+  "source_commit": "b0f2d05ed5c16cf96514f6ad1f315f49997fdd0a",
+  "source_hashes_match": true,
+  "raw_sha256": "4657893330469121539f438f2347716bfb2fb477ffe13e862a8f5d9208630fb2",
+  "zero_business_writes": true,
+  "protected_differences": [],
+  "finding": "Current target was selectable before cancel-preview; target no longer stationary/in range after preview screenshot. Guard stopped before98. Existing cancel preview evidenced; no real10cast.",
+  "next": "Reacquire current selection after cancelled preview within existing finite wait, retaining all asset and UI gates."
+}

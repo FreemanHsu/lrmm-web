@@ -1,0 +1,783 @@
+{
+  "original_status": "stopped_requires_root_review",
+  "source_commit": "b0f2d05ed5c16cf96514f6ad1f315f49997fdd0a",
+  "source_hashes_match": true,
+  "raw_sha256": "5731e832bfe2263429d3591271fe987050bc8be5f35b3176c5dd29b23054ef42",
+  "accepted": "fresh582057 confirms saved10lv1/allocated5; normal12 moves eastgate003 epoch583",
+  "no_cast_or_economic_writes": true,
+  "protected_differences": [],
+  "fresh_persistence_check": {
+    "safe": true,
+    "differences": [
+      {
+        "path": "/inventory/equipment/1/duration",
+        "before": 2577547,
+        "after": 2577540
+      },
+      {
+        "path": "/inventory/equipment/11/duration",
+        "before": 31457,
+        "after": 31450
+      },
+      {
+        "path": "/inventory/equipment/3/duration",
+        "before": 2577621,
+        "after": 2577614
+      },
+      {
+        "path": "/inventory/pocket/0/duration",
+        "before": 2188275,
+        "after": 2188170
+      },
+      {
+        "path": "/inventory/pocket/12/duration",
+        "before": 2188276,
+        "after": 2188171
+      },
+      {
+        "path": "/inventory/pocket/3/duration",
+        "before": 892276,
+        "after": 892171
+      },
+      {
+        "path": "/inventory/pocket/4/duration",
+        "before": 892276,
+        "after": 892171
+      },
+      {
+        "path": "/inventory/pocket/7/duration",
+        "before": 2188276,
+        "after": 2188171
+      },
+      {
+        "path": "/inventory/pocket/8/duration",
+        "before": 805876,
+        "after": 805771
+      },
+      {
+        "path": "/pets/0:0/equipment_durations",
+        "before": [
+          35749,
+          35749,
+          35749
+        ],
+        "after": [
+          35742,
+          35742,
+          35742
+        ]
+      },
+      {
+        "path": "/pets/0:0/stats",
+        "before": [
+          0,
+          201,
+          200,
+          202,
+          201,
+          42,
+          42,
+          135,
+          1079,
+          402,
+          10526,
+          295,
+          65535,
+          295
+        ],
+        "after": [
+          0,
+          201,
+          200,
+          202,
+          201,
+          42,
+          42,
+          135,
+          1079,
+          402,
+          10556,
+          295,
+          65535,
+          295
+        ]
+      },
+      {
+        "path": "/player/gold",
+        "before": 4169154835,
+        "after": 4169084835
+      },
+      {
+        "path": "/skill_points",
+        "before": 85,
+        "after": 80
+      },
+      {
+        "path": "/skills",
+        "before": [
+          {
+            "skill": 1,
+            "level": 7,
+            "allocated_sp": 60
+          },
+          {
+            "skill": 2,
+            "level": 7,
+            "allocated_sp": 60
+          },
+          {
+            "skill": 3,
+            "level": 5,
+            "allocated_sp": 45
+          },
+          {
+            "skill": 4,
+            "level": 6,
+            "allocated_sp": 105
+          },
+          {
+            "skill": 5,
+            "level": 7,
+            "allocated_sp": 75
+          },
+          {
+            "skill": 6,
+            "level": 5,
+            "allocated_sp": 70
+          },
+          {
+            "skill": 7,
+            "level": 5,
+            "allocated_sp": 50
+          },
+          {
+            "skill": 8,
+            "level": 5,
+            "allocated_sp": 65
+          },
+          {
+            "skill": 9,
+            "level": 1,
+            "allocated_sp": 5
+          },
+          {
+            "skill": 11,
+            "level": 1,
+            "allocated_sp": 20
+          },
+          {
+            "skill": 12,
+            "level": 2,
+            "allocated_sp": 45
+          },
+          {
+            "skill": 13,
+            "level": 2,
+            "allocated_sp": 45
+          },
+          {
+            "skill": 23,
+            "level": 3,
+            "allocated_sp": 75
+          },
+          {
+            "skill": 24,
+            "level": 3,
+            "allocated_sp": 75
+          },
+          {
+            "skill": 25,
+            "level": 3,
+            "allocated_sp": 63
+          },
+          {
+            "skill": 26,
+            "level": 2,
+            "allocated_sp": 65
+          },
+          {
+            "skill": 27,
+            "level": 3,
+            "allocated_sp": 63
+          },
+          {
+            "skill": 28,
+            "level": 3,
+            "allocated_sp": 63
+          },
+          {
+            "skill": 29,
+            "level": 2,
+            "allocated_sp": 65
+          }
+        ],
+        "after": [
+          {
+            "skill": 1,
+            "level": 7,
+            "allocated_sp": 60
+          },
+          {
+            "skill": 2,
+            "level": 7,
+            "allocated_sp": 60
+          },
+          {
+            "skill": 3,
+            "level": 5,
+            "allocated_sp": 45
+          },
+          {
+            "skill": 4,
+            "level": 6,
+            "allocated_sp": 105
+          },
+          {
+            "skill": 5,
+            "level": 7,
+            "allocated_sp": 75
+          },
+          {
+            "skill": 6,
+            "level": 5,
+            "allocated_sp": 70
+          },
+          {
+            "skill": 7,
+            "level": 5,
+            "allocated_sp": 50
+          },
+          {
+            "skill": 8,
+            "level": 5,
+            "allocated_sp": 65
+          },
+          {
+            "skill": 9,
+            "level": 1,
+            "allocated_sp": 5
+          },
+          {
+            "skill": 10,
+            "level": 1,
+            "allocated_sp": 5
+          },
+          {
+            "skill": 11,
+            "level": 1,
+            "allocated_sp": 20
+          },
+          {
+            "skill": 12,
+            "level": 2,
+            "allocated_sp": 45
+          },
+          {
+            "skill": 13,
+            "level": 2,
+            "allocated_sp": 45
+          },
+          {
+            "skill": 23,
+            "level": 3,
+            "allocated_sp": 75
+          },
+          {
+            "skill": 24,
+            "level": 3,
+            "allocated_sp": 75
+          },
+          {
+            "skill": 25,
+            "level": 3,
+            "allocated_sp": 63
+          },
+          {
+            "skill": 26,
+            "level": 2,
+            "allocated_sp": 65
+          },
+          {
+            "skill": 27,
+            "level": 3,
+            "allocated_sp": 63
+          },
+          {
+            "skill": 28,
+            "level": 3,
+            "allocated_sp": 63
+          },
+          {
+            "skill": 29,
+            "level": 2,
+            "allocated_sp": 65
+          }
+        ]
+      }
+    ],
+    "previous_differences": [
+      {
+        "path": "/inventory/equipment/1/duration",
+        "before": 2577547,
+        "after": 2577540
+      },
+      {
+        "path": "/inventory/equipment/11/duration",
+        "before": 31457,
+        "after": 31450
+      },
+      {
+        "path": "/inventory/equipment/3/duration",
+        "before": 2577621,
+        "after": 2577614
+      },
+      {
+        "path": "/inventory/pocket/0/duration",
+        "before": 2188275,
+        "after": 2188170
+      },
+      {
+        "path": "/inventory/pocket/12/duration",
+        "before": 2188276,
+        "after": 2188171
+      },
+      {
+        "path": "/inventory/pocket/3/duration",
+        "before": 892276,
+        "after": 892171
+      },
+      {
+        "path": "/inventory/pocket/4/duration",
+        "before": 892276,
+        "after": 892171
+      },
+      {
+        "path": "/inventory/pocket/7/duration",
+        "before": 2188276,
+        "after": 2188171
+      },
+      {
+        "path": "/inventory/pocket/8/duration",
+        "before": 805876,
+        "after": 805771
+      },
+      {
+        "path": "/pets/0:0/equipment_durations",
+        "before": [
+          35749,
+          35749,
+          35749
+        ],
+        "after": [
+          35742,
+          35742,
+          35742
+        ]
+      },
+      {
+        "path": "/pets/0:0/stats",
+        "before": [
+          0,
+          201,
+          200,
+          202,
+          201,
+          42,
+          42,
+          135,
+          1079,
+          402,
+          10526,
+          295,
+          65535,
+          295
+        ],
+        "after": [
+          0,
+          201,
+          200,
+          202,
+          201,
+          42,
+          42,
+          135,
+          1079,
+          402,
+          10556,
+          295,
+          65535,
+          295
+        ]
+      },
+      {
+        "path": "/player/gold",
+        "before": 4169154835,
+        "after": 4169084835
+      },
+      {
+        "path": "/skill_points",
+        "before": 85,
+        "after": 80
+      },
+      {
+        "path": "/skills",
+        "before": [
+          {
+            "skill": 1,
+            "level": 7,
+            "allocated_sp": 60
+          },
+          {
+            "skill": 2,
+            "level": 7,
+            "allocated_sp": 60
+          },
+          {
+            "skill": 3,
+            "level": 5,
+            "allocated_sp": 45
+          },
+          {
+            "skill": 4,
+            "level": 6,
+            "allocated_sp": 105
+          },
+          {
+            "skill": 5,
+            "level": 7,
+            "allocated_sp": 75
+          },
+          {
+            "skill": 6,
+            "level": 5,
+            "allocated_sp": 70
+          },
+          {
+            "skill": 7,
+            "level": 5,
+            "allocated_sp": 50
+          },
+          {
+            "skill": 8,
+            "level": 5,
+            "allocated_sp": 65
+          },
+          {
+            "skill": 9,
+            "level": 1,
+            "allocated_sp": 5
+          },
+          {
+            "skill": 11,
+            "level": 1,
+            "allocated_sp": 20
+          },
+          {
+            "skill": 12,
+            "level": 2,
+            "allocated_sp": 45
+          },
+          {
+            "skill": 13,
+            "level": 2,
+            "allocated_sp": 45
+          },
+          {
+            "skill": 23,
+            "level": 3,
+            "allocated_sp": 75
+          },
+          {
+            "skill": 24,
+            "level": 3,
+            "allocated_sp": 75
+          },
+          {
+            "skill": 25,
+            "level": 3,
+            "allocated_sp": 63
+          },
+          {
+            "skill": 26,
+            "level": 2,
+            "allocated_sp": 65
+          },
+          {
+            "skill": 27,
+            "level": 3,
+            "allocated_sp": 63
+          },
+          {
+            "skill": 28,
+            "level": 3,
+            "allocated_sp": 63
+          },
+          {
+            "skill": 29,
+            "level": 2,
+            "allocated_sp": 65
+          }
+        ],
+        "after": [
+          {
+            "skill": 1,
+            "level": 7,
+            "allocated_sp": 60
+          },
+          {
+            "skill": 2,
+            "level": 7,
+            "allocated_sp": 60
+          },
+          {
+            "skill": 3,
+            "level": 5,
+            "allocated_sp": 45
+          },
+          {
+            "skill": 4,
+            "level": 6,
+            "allocated_sp": 105
+          },
+          {
+            "skill": 5,
+            "level": 7,
+            "allocated_sp": 75
+          },
+          {
+            "skill": 6,
+            "level": 5,
+            "allocated_sp": 70
+          },
+          {
+            "skill": 7,
+            "level": 5,
+            "allocated_sp": 50
+          },
+          {
+            "skill": 8,
+            "level": 5,
+            "allocated_sp": 65
+          },
+          {
+            "skill": 9,
+            "level": 1,
+            "allocated_sp": 5
+          },
+          {
+            "skill": 10,
+            "level": 1,
+            "allocated_sp": 5
+          },
+          {
+            "skill": 11,
+            "level": 1,
+            "allocated_sp": 20
+          },
+          {
+            "skill": 12,
+            "level": 2,
+            "allocated_sp": 45
+          },
+          {
+            "skill": 13,
+            "level": 2,
+            "allocated_sp": 45
+          },
+          {
+            "skill": 23,
+            "level": 3,
+            "allocated_sp": 75
+          },
+          {
+            "skill": 24,
+            "level": 3,
+            "allocated_sp": 75
+          },
+          {
+            "skill": 25,
+            "level": 3,
+            "allocated_sp": 63
+          },
+          {
+            "skill": 26,
+            "level": 2,
+            "allocated_sp": 65
+          },
+          {
+            "skill": 27,
+            "level": 3,
+            "allocated_sp": 63
+          },
+          {
+            "skill": 28,
+            "level": 3,
+            "allocated_sp": 63
+          },
+          {
+            "skill": 29,
+            "level": 2,
+            "allocated_sp": 65
+          }
+        ]
+      }
+    ],
+    "protected_differences": [],
+    "crossed_epoch": true,
+    "elapsed_seconds": 105.11782695913315,
+    "observation_limit_seconds": 600,
+    "stages": {
+      "returned": false,
+      "learned": true,
+      "allocated": true,
+      "cast": false
+    },
+    "timers": [
+      {
+        "group": "pocket",
+        "slot": "0",
+        "before": 2188275,
+        "previous": 2188275,
+        "after": 2188170
+      },
+      {
+        "group": "pocket",
+        "slot": "3",
+        "before": 892276,
+        "previous": 892276,
+        "after": 892171
+      },
+      {
+        "group": "pocket",
+        "slot": "4",
+        "before": 892276,
+        "previous": 892276,
+        "after": 892171
+      },
+      {
+        "group": "pocket",
+        "slot": "7",
+        "before": 2188276,
+        "previous": 2188276,
+        "after": 2188171
+      },
+      {
+        "group": "pocket",
+        "slot": "8",
+        "before": 805876,
+        "previous": 805876,
+        "after": 805771
+      },
+      {
+        "group": "pocket",
+        "slot": "12",
+        "before": 2188276,
+        "previous": 2188276,
+        "after": 2188171
+      },
+      {
+        "group": "equipment",
+        "slot": "1",
+        "before": 2577547,
+        "previous": 2577547,
+        "after": 2577540
+      },
+      {
+        "group": "equipment",
+        "slot": "3",
+        "before": 2577621,
+        "previous": 2577621,
+        "after": 2577614
+      },
+      {
+        "group": "equipment",
+        "slot": "11",
+        "before": 31457,
+        "previous": 31457,
+        "after": 31450
+      }
+    ],
+    "pet_equipment_timers": [
+      {
+        "actor": "0:0",
+        "slot": 0,
+        "item": 3709,
+        "before": 35749,
+        "previous": 35749,
+        "after": 35742,
+        "raw_hash": "4af0b010450e920947fbaea7ef917644bb6ae80ffa27e28b2878debe6872c9d8"
+      },
+      {
+        "actor": "0:0",
+        "slot": 1,
+        "item": 3709,
+        "before": 35749,
+        "previous": 35749,
+        "after": 35742,
+        "raw_hash": "4af0b010450e920947fbaea7ef917644bb6ae80ffa27e28b2878debe6872c9d8"
+      },
+      {
+        "actor": "0:0",
+        "slot": 2,
+        "item": 3709,
+        "before": 35749,
+        "previous": 35749,
+        "after": 35742,
+        "raw_hash": "4af0b010450e920947fbaea7ef917644bb6ae80ffa27e28b2878debe6872c9d8"
+      }
+    ],
+    "vitals": [
+      {
+        "actor": "0:0",
+        "index": 10,
+        "before": 10526,
+        "after": 10556,
+        "category": "cross_entry_vitals_requires_root_review"
+      }
+    ],
+    "experience": [],
+    "requires_root_review": [
+      "cross_entry_pet_equipment_seconds",
+      "0:0:cross_entry_vitals_requires_root_review"
+    ],
+    "pet_origin_differences": [
+      {
+        "path": "/0:0/raw_hash",
+        "before": "7847d268c56e46e55233c727fa496f21c5b3edc7af6f5206985df5d5fba4c9a7",
+        "after": "4af0b010450e920947fbaea7ef917644bb6ae80ffa27e28b2878debe6872c9d8"
+      },
+      {
+        "path": "/0:0/record_hex",
+        "before": "00001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00000000c900c800ca00c9002a002a008700370492011e292701ffff27010500000000002c64650200037d0ea58b00007d0ea58b00007d0ea58b0000",
+        "after": "00001f02bfa8c2b3c0a50000000000000000000000000000000000000000000000c800c8000074424d9afb06000074424d9afb060000b43a0522350a00000000c900c800ca00c9002a002a008700370492013c292701ffff27010500000000002c64650200037d0e9e8b00007d0e9e8b00007d0e9e8b0000"
+      }
+    ]
+  },
+  "final_vitals": [
+    {
+      "actor": "0:0",
+      "index": 10,
+      "before": 10636,
+      "after": 10656,
+      "category": "cross_entry_vitals_requires_root_review"
+    },
+    {
+      "actor": "0:1",
+      "index": 11,
+      "before": 864,
+      "after": 731,
+      "category": "cross_entry_vitals_requires_root_review"
+    },
+    {
+      "actor": "0:2",
+      "index": 11,
+      "before": 864,
+      "after": 731,
+      "category": "cross_entry_vitals_requires_root_review"
+    }
+  ],
+  "limits": [
+    "Cross-entry petvital unresolved; original stopped retained",
+    "No10 cast or SQL claim"
+  ]
+}
