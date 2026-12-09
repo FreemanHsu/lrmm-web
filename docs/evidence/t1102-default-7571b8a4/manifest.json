@@ -1,0 +1,23 @@
+[
+  {
+    "source": "var/t1102-default/before.json",
+    "path": "before.json",
+    "source_sha256": "beb30ca3a9fd4027a21506236b064bb5e1820614a3bf57a111729883353dfa0f",
+    "sha256": "beb30ca3a9fd4027a21506236b064bb5e1820614a3bf57a111729883353dfa0f",
+    "compressed": false
+  },
+  {
+    "source": "var/t1102-default/default-01.log",
+    "path": "default-01.log.gz",
+    "source_sha256": "d78635266f07594693bfc19bcdbee009addba2e0a0fd2b022f3e5cec908740ec",
+    "sha256": "5823882355225602db5839816de2d90333f752852db6e3ba132205e092331f4c",
+    "compressed": true
+  },
+  {
+    "source": "var/t1102-default/result.json",
+    "path": "result.json",
+    "source_sha256": "d22838dd0b5dd905859e469f546a77cfb386dba40acb7b4021d9902cecdc6082",
+    "sha256": "d22838dd0b5dd905859e469f546a77cfb386dba40acb7b4021d9902cecdc6082",
+    "compressed": false
+  }
+]

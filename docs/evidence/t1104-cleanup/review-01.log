@@ -1,0 +1,38 @@
+[
+  {
+    "task": "t1087",
+    "head": "b9405bd6",
+    "commits": 1,
+    "artifacts": 6,
+    "not_yet_archived": 6,
+    "cache": 0,
+    "followup_files": 0
+  },
+  {
+    "task": "t1088",
+    "head": "2ec1f14f",
+    "commits": 2,
+    "artifacts": 9,
+    "not_yet_archived": 5,
+    "cache": 0,
+    "followup_files": 2
+  },
+  {
+    "task": "t1090",
+    "head": "8a32e589",
+    "commits": 1,
+    "artifacts": 5,
+    "not_yet_archived": 5,
+    "cache": 0,
+    "followup_files": 2
+  },
+  {
+    "task": "t1096",
+    "head": "fd985a11",
+    "commits": 2,
+    "artifacts": 30,
+    "not_yet_archived": 0,
+    "cache": 274,
+    "followup_files": 1
+  }
+]
