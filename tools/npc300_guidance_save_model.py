@@ -117,7 +117,8 @@ def action_result(action):
     body, receipt = action['body'], action['receipt']
     require(type(body) is dict and set(body)=={'epoch','request_id','npc_key','expected_resource','revision','action','expected'},
         'Exact seven-field guidance body')
-    require(all(type(body[k]) is int and 0 <= body[k] < 2**53 for k in ('epoch','revision'))
+    require(type(body['epoch']) is int and 0 <= body['epoch'] < 2**53
+        and type(body['revision']) is int and 1 <= body['revision'] < 2**53
         and exact(action['epoch'],body['epoch']) and exact(body['expected_resource'],300)
         and type(body['npc_key']) is str and re.fullmatch(r'5:(0|[1-9][0-9]?)',body['npc_key']),
         'Fixed guidance epoch/resource/NPC')
@@ -156,8 +157,12 @@ def action_result(action):
         packet_hashes.append(dict(original_index=original_index,received_ms=received_ms,
             replay_sequence=sequence,sha256=safe.sha(payload)))
     rebuilt=intent.public()
+    host_receipt = dict(rebuilt, epoch=body['epoch'], npc_key=body['npc_key'],
+        revision=body['revision'], write_started=True)
+    if 'prior_session' in receipt:
+        host_receipt['prior_session'] = False
     require(seen_dialog and rebuilt['status'] in ('confirmed','reply_observed')
-        and all(k in receipt and exact(receipt[k],v) for k,v in rebuilt.items()), 'Complete original branch/42/A7 receipt')
+        and exact(receipt,host_receipt), 'Exact complete original host/branch/42/A7 receipt')
     final=expected_quests(body['action'],body['expected'],rebuilt['branch'])
     changes={k:v for k,v in final.items() if body['expected']['quests'].get(k)!=v}
     require(exact(changes,seen_quests),'All and only required original42 updates')
@@ -190,7 +195,7 @@ def guidance_results(actions):
 
 def comparison(data, schema, expected):
     image=selected_image(data)
-    result=dict(image,public_tasks_match=True,observation_mode=expected['mode'],
+    result=dict(image,selected_observation_valid=True,public_tasks_match=None,observation_mode=expected['mode'],
         immediate_before_state_available=False,database_before_image_available=expected['mode']=='after',
         persistence_verified=False,lua_function_return_verified=False,hidden_write_verified=False,
         atomic_multi_table_save_verified=False,save_barrier_verified=False,crash_durability_verified=False,
@@ -209,4 +214,5 @@ def comparison(data, schema, expected):
             database_before_matches_visible_baseline=exact(visible(before['public_logs']),chosen(actions[0]['before_quests'])),
             database_after_matches_visible_result=exact(visible(image['public_logs']),chosen(actions[-1]['after_quests'])),
             attribution='root_bound_interval_observation_not_vm_or_write_success_proof')
+        result['public_tasks_match'] = result['database_after_matches_visible_result']
     return result

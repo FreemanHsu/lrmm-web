@@ -13,7 +13,7 @@ after含before_report_sha256/execution_report_sha256/time_source_sha256及guidan
 每项精确业务内容：
 
 - body是原HTTP七字段epoch/request_id/npc_key/expected_resource/revision/action/expected；resource300，action为check_passage或ask_guidance，expected完整quests/gold/inventory。npc_key为本次5:0..63，不能填300。
-- receipt是实际原公共收据，含完整GuidanceIntent.public()及宿主epoch，prior_session不能true。
+- receipt必须严格等于完整GuidanceIntent.public()加宿主epoch/npc_key/revision/write_started:true，分别绑定body；只额外允许可选prior_session:false，缺字段、额外字段或不同值都拒绝。body.revision必须1..2^53-1。
 - packets是有序数组，每项恰为{original_index,received_ms,replay_sequence,body_hex}；原解密42或A7小写hex，单包最多1000B、共最多16包、original_index为原capture行索引且严格递增，received_ms为原采集值且非递减；replay_sequence恰为receipt.write_sequence+1..N，只供纯模型归一化重放，不冒充原采集不存在的真实RX序号。root须按完整原流/请求窗口证明原包归属。要求一个本NPC原A7及每个所需任务各一条42；重复包超出本次有限输入范围，不当原协议禁止。不能从正文或模板重造包。
 - epoch与body/receipt一致；character完整固定身份，map="113"，http_attempts=1，a6_send_count_delta=1。
 - write_observed_utc/result_observed_utc为根审映射的显式UTC，before观察结束 < write ≤ result ≤ fresh offline检查；before.offline_epoch < epoch < after.offline_epoch。时间不是服务器保存ACK。
@@ -28,7 +28,7 @@ lease沿T1046，purpose含T1061，source_commit冻结工具HEAD、live_source_co
 
 沿check_tree_handoff_save CLI参数，将工具换为tools/check_npc300_guidance_save.py，--mode before/after，输出只能全新var/t1061/*.json。after加--before-report及SHA。先运行--help、--print-source-digest、带全部冻结输入的--preflight-only；实际仅root明确使用--execute-fixed-queries。不能更换输出名自动重试；失败保留原件。
 
-后像输出逐字段差异及数据库前/后与原公共任务前/后表的相容性，false相容性也保留观察。public_tasks_match仅供原runner表示有效所选观察完成，不代表业务结果或保存一致。独立SELECT不证明VM即时前态、原函数返回、保存屏障、原子存档、崩溃耐久或完整角色保存；persistence_verified等始终false。没有推测end_count增量或时间更新规则。
+后像输出逐字段差异及数据库前/后与原公共任务前/后表的相容性，false相容性也保留观察。selected_observation_valid表示所选四帧有效；public_tasks_match在before为null，在after严格等于database_after_matches_visible_result。旧runner尾部的true完成标记仅放在adapter私有副本，所有checkpoint落盘及最终结果均投影真实匹配结果，包括失败路径，不改旧runner。独立SELECT不证明VM即时前态、原函数返回、保存屏障、原子存档、崩溃耐久或完整角色保存；persistence_verified等始终false。没有推测end_count增量或时间更新规则。
 
 仅新增合同四文件与独占var。未运行实际console、SQL、HTTP、SSH、凭据读取或进程操作；不改游戏、数据库或公共记录。
 
@@ -41,3 +41,9 @@ T817三件归档现场SHA分别7fed2cb0489a892a40750abb753dbc08caec9cab853f7c852
 最终同进程回归T1061/T1046/T610/T626共46项，2.592秒全部通过、无skip，见var/t1061-checks/combined-03.log。独立help/digest退出0；两模式合成preflight由专项阻断凭据/registry/console/writer后验证通过，未运行实际preflight。最终Git源码冻结核对和SHA清单在同目录，交付仅待root验收。
 
 复现有限同进程回归：主库.venv/bin/python -B -W error，以unittest加载test_npc300_guidance_save、test_tree_handoff_save、test_quest2_acceptance_save、test_quest2_completion_save；tests/unit需在sys.path。没有为新树缺私有配置或缓存创建替代物，也不将缺失当产品回归。
+
+## 根验后追加修复
+
+原662449ef保留。根验/private/tmp/t1061-review/probe-01.json证实旧after接受缺宿主字段、write_started=false、错npc_key/revision、额外save_verified及body revision0；这些确为门禁缺口，补严格完整宿主收据等值和revision下界。另修公共public_tasks_match恒true误导：模型给真实after匹配，before为null，selected_observation_valid独立表示观察有效；适配器私有副本只为旧runner尾门保留true，每次落盘与返回都恢复真实语义。不改任何共用执行器或u8界限。新增定向单测覆盖全部拒绝例、revision正边界、可选prior_session:false、after不相容的每次checkpoint和unknown-exit结果。原失败probe与先前日志均保留。
+
+追加修复定向12项通过，受影响T1061/T1046/T610/T626同进程48项、2.599秒全部通过、无skip（var/t1061-checks/unit-04.log、combined-05.log）。before全部checkpoint的null语义及after不相容/unknown-exit的false语义均已覆盖。root-probe-01.json保留原接受错误案例；旧日志及旧SHA清单不覆盖，新冻结源码与产物清单另编号。

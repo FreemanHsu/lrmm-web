@@ -71,7 +71,7 @@ def fixture(mode='before',branch='no_pass',quests=None,ask=False):
                     intent.observe(body,sequence=sequence);packets.append(dict(original_index=sequence,received_ms=sequence*10,replay_sequence=sequence,body_hex=body.hex()))
             sequence+=1; body=pure._reply_bytes(3,b)
             intent.observe(body,sequence=sequence);packets.append(dict(original_index=sequence,received_ms=sequence*10,replay_sequence=sequence,body_hex=body.hex()))
-            receipt=intent.public();receipt['epoch']=101
+            receipt=dict(intent.public(),epoch=101,npc_key='5:3',revision=4+i,write_started=True)
             actions.append(dict(body=dict(epoch=101,request_id='synthetic-'+str(i),npc_key='5:3',expected_resource=300,
                 revision=4+i,action=action,expected=expected),receipt=receipt,packets=packets,epoch=101,
                 character=m.model.CHARACTER,map='113',http_attempts=1,a6_send_count_delta=1,
@@ -106,8 +106,8 @@ class Stream:
 
 
 class Tests(unittest.TestCase):
-    def inspect(self,data=None,broken=False,missing=None,drift=False):
-        args,expected,default,_=fixture('after',ask=True);data=default if data is None else data
+    def inspect(self,data=None,broken=False,missing=None,drift=False,mode='after'):
+        args,expected,default,_=fixture(mode,ask=True);data=default if data is None else data
         result=dict(inspection_complete=False,observation_provisional=True)
         stream=Stream(data,broken);points=[]
         if missing is not None:stream.replies[missing*2+1]['frame']='missing'
@@ -150,9 +150,11 @@ class Tests(unittest.TestCase):
                 _,expected,data,_=fixture('after',branch,quests,ask)
                 comp=m.model.comparison(data,{},expected)
                 self.assertTrue(comp['database_after_matches_visible_result'])
+                self.assertTrue(comp['public_tasks_match']);self.assertTrue(comp['selected_observation_valid'])
                 data['quest_log']=[[165,200,123,456,99]]
                 altered=m.model.comparison(data,{},expected)
                 self.assertFalse(altered['database_after_matches_visible_result'])
+                self.assertFalse(altered['public_tasks_match']);self.assertTrue(altered['selected_observation_valid'])
                 self.assertFalse(altered['persistence_verified']);self.assertTrue(altered['differences'])
 
     def test_strict_rows_schema_identity(self):
@@ -212,9 +214,48 @@ class Tests(unittest.TestCase):
         for i,p in enumerate(action['packets'],26):p.update(original_index=i,received_ms=i*10,replay_sequence=i)
         self.assertEqual(m.model.action_result(action)['branch'],'pass')
 
+    def test_exact_complete_host_receipt_and_revision(self):
+        args,_,_,inputs=fixture('after',ask=True)
+        original=inputs[args.live_report]['guidance_actions'][0]
+        for field in ('epoch','npc_key','revision','write_started'):
+            action=copy.deepcopy(original);action['receipt'].pop(field)
+            with self.subTest(missing=field),self.assertRaises(ValueError):m.model.action_result(action)
+        for field,value in (('write_started',False),('write_started',1),('npc_key','5:4'),
+            ('revision',5),('revision',True),('save_verified',True),('prior_session',True),('prior_session',0)):
+            action=copy.deepcopy(original);action['receipt'][field]=value
+            with self.subTest(field=field,value=value),self.assertRaises(ValueError):m.model.action_result(action)
+        for revision in (0,-1,True,2**53):
+            action=copy.deepcopy(original)
+            action['body']['revision']=action['receipt']['revision']=revision
+            with self.subTest(revision=revision),self.assertRaises(ValueError):m.model.action_result(action)
+        for revision in (1,2**53-1):
+            action=copy.deepcopy(original)
+            action['body']['revision']=action['receipt']['revision']=revision
+            self.assertEqual(m.model.action_result(action)['branch'],'no_pass')
+        action=copy.deepcopy(original);action['receipt']['prior_session']=False
+        self.assertEqual(m.model.action_result(action)['branch'],'no_pass')
+
+    def test_public_match_is_real_at_every_checkpoint_and_on_failure(self):
+        _,expected,before,_=fixture()
+        self.assertIsNone(m.model.comparison(before,{},expected)['public_tasks_match'])
+        result,_,points,ok=self.inspect(mode='before');self.assertTrue(ok)
+        for visible in [result]+[r for r,_ in points if 'comparison' in r]:
+            self.assertIsNone(visible['comparison']['public_tasks_match'])
+            self.assertTrue(visible['comparison']['selected_observation_valid'])
+        _,_,data,_=fixture('after',ask=True)
+        data['quest_log']=[[165,2,0,None,0]]  # Legal observation, unlike the visible result1.
+        for broken in (False,True):
+            result,_,points,ok=self.inspect(data=data,broken=broken)
+            self.assertEqual(ok,not broken)
+            for visible in [result]+[r for r,_ in points if 'comparison' in r]:
+                self.assertFalse(visible['comparison']['public_tasks_match'])
+                self.assertTrue(visible['comparison']['selected_observation_valid'])
+                self.assertFalse(visible['comparison']['persistence_verified'])
+            self.assertEqual(result['inspection_complete'],not broken)
+
     def test_runner_namespace_and_fixed_sql(self):
-        for name in ('inspect_save','verify_source_commit'):
-            self.assertIs(getattr(m,name).__code__,getattr(m.accepted_driver,name).__code__)
+        for name,original in (('_inspect_selected','inspect_save'),('verify_source_commit','verify_source_commit')):
+            self.assertIs(getattr(m,name).__code__,getattr(m.accepted_driver,original).__code__)
             self.assertIs(getattr(m,name).__globals__,vars(m))
         snapshot=dict(vars(old));self.inspect()
         for k,v in snapshot.items():self.assertIs(vars(old)[k],v)

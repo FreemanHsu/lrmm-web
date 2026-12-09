@@ -1,6 +1,7 @@
 """T1061 root-only before/after selected observation. Offline help/digest/preflight.
 One unchanged controlled console, four fixed SELECTs, zero retries.
 """
+import copy
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -56,7 +57,40 @@ def _bind(function):
 
 
 verify_source_commit = _bind(accepted_driver.verify_source_commit)
-inspect_save = _bind(accepted_driver.inspect_save)
+_inspect_selected = _bind(accepted_driver.inspect_save)
+
+
+def inspect_save(result, args, sources, expected, checkpoint=lambda: None):
+    """Keep the reviewed executor's completion sentinel private to its own copy.
+
+    Its historic public_tasks_match=True tail gate means valid observations,
+    not actual task compatibility. Every persisted/external view instead uses
+    the truthful comparison and the explicitly named validity flag.
+    """
+    internal = copy.deepcopy(result)
+
+    def publish():
+        visible = copy.deepcopy(internal)
+        comparison = visible.get('comparison')
+        if comparison is not None:
+            comparison['public_tasks_match'] = (
+                comparison['database_after_matches_visible_result']
+                if expected['mode'] == 'after' else None)
+        result.clear()
+        result.update(visible)
+
+    def checkpoint_selected():
+        publish()
+        checkpoint()
+        if 'comparison' in internal:
+            internal['comparison']['public_tasks_match'] = (
+                internal['comparison'].get('selected_observation_valid') is True)
+
+    try:
+        _inspect_selected(internal, args, sources, expected, checkpoint_selected)
+    finally:
+        publish()
+
 observation = model.observation
 
 
