@@ -6,7 +6,7 @@
 
 - 主库`/Users/jun/Repos/lrmm-web`，分支`codex/1707-complete-client`。当前集成里程碑aeeb81b3；最近集成：T943 f4362c19、T944 2556b8a3、T948 d14e04de、T949 c0fc72d0、T950 6985fab2、T951 ed48da82、T949勘误09e8a668、T952 ba9f388f。root验收与缓存记录已随aeeb81b3落盘。
 - 已按fresh下线/无连接/来源核对优雅退出旧69422及其SSH69421；新自有网关2348/SSH2347由同一scripts/start.sh启动，仅127.0.0.1:18800。178个gateway源已加载cfc6c1ef（运行代码同aeeb81b3），五个关键网页字节与磁盘一致，248缓存全核同。记录见t953-root/loaded-runtime.json。
-- 最新只读状态offline578、world/pending空、地图连接0。重载与T954 lease01均released；当前无人持有账号操作权。T954 actual01唯一普通卷轴95→94返回057，宠0HP10516→10526触发守卫停止，未学习/分配/施放10；下一轮fresh057并明确禁止再次回城。其他agent无实服权限。PID/epoch不是长期授权依据。
+- 最新只读状态offline581、world/pending空、地图连接0。重载与T954 lease01均released；T954 lease02已released，当前无人持有账号。actual02完成一次10学习70000GP及5SP：GP4169084835/SP80/10lv1 allocated5/卷轴94；恢复580保护资产一致，宠HP跨入图守卫停止，完整宠保存不宣称通过。下一次仅fresh prepared10施放。T954 actual01唯一普通卷轴95→94返回057，宠0HP10516→10526触发守卫停止，未学习/分配/施放10；下一轮fresh057并明确禁止再次回城。其他agent无实服权限。PID/epoch不是长期授权依据。
 - 共享缓存248项：新增七种014怪物，并将已存在但旧清单遗漏的四种114怪物PNG补入清单。旧44演员对象及47旧输出逐字节不变；NPC36种保留。配置0600，凭据不输出。第二账号未发现新可用条件，旧询问待答。
 
 ## 本批完成的玩家流程与边界
