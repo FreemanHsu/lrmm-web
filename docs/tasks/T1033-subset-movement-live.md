@@ -17,3 +17,9 @@ root独立审查曾误读纯tracker.public()有status字段，KeyError原脚本/
 正常页面初选后，在唯一POST拦截时用fresh HTTP state的完整怪物表作只读重核并保存该前像；不注入或修改产品权威状态。选择、碰撞、内侧和4格上限及精确body保持；仍只一次组合移动，失败不重试。正常刷新先等模块就绪，RX前后证明按snapshot.bridge_ms切界，不把迟到包放入旧前像。所有业务POST核script/lease/source/期限，logout保留精确归属关闭能力。
 
 准备期修改候选参数名时曾与内层options重名；独审发现后改planOptions并由Node编译实际字符串通过，未进行浏览器或新实服操作。此记录仅说明驱动修订，真实移动仍待独立样本。
+
+## actual02：认证阶段停止，未进入地图
+
+源码386ff5ca，退离策略复审通过后新lease02执行。唯一HTTP login触发711 manager0拒绝、712认证1；驱动把预期代次固定711，阻止角色选择和异常退出，原Timeout/Error保留。712选角超时后713仍属同唯一登录，root用原phase/login_status/protocol连续链、无zone与精确selection_id证明归属，正常取消至offline714，释放lease02。关闭首个只读前置错过712；下一次POST缺本地令牌403，未到api dispatch；最终正常带令牌取消成功，令牌仅内存不归档。
+
+见[evidence/t1033-subset-actual02](../evidence/t1033-subset-actual02/root-review.json)。没有角色选择、地图、召唤、移动或资产操作；不是新路线/保存通过。基线709保持，原失败不重写。下一次只修有限初次认证重试归属检查，不改变游戏动作预算和完整资产守卫。

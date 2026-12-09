@@ -1,0 +1,53 @@
+{
+  "owner": "root",
+  "status": "active",
+  "character": "1707120702",
+  "slot": 2,
+  "purpose": "T1033 one subset move",
+  "max_move_members": 1,
+  "gateway_pid": 88817,
+  "ssh_pid": 88816,
+  "session": 44207,
+  "source_commit": "386ff5cab829fa2d72715c68b469f4b7fe5a6b5d",
+  "runtime_sha256": "262be1b414db1106fd24341906f9b08664dc2b1d47f11de75eeab86d90f2c43a",
+  "baseline_sha256": "94971cd1c1a654aac593044bb85efb477f5d5ba8d82efe6212ed697537e3a9c8",
+  "proof_sha256": "5667178c1f8d363209b5e1ee2094d11c609b6f0a6dc7693492848f4eba6506d1",
+  "script_sha256": "9208e628ab27ffb8675924e51e1af6af08d46e012f1bc596d8fdd6447c61e08d",
+  "before_offline_epoch": 710,
+  "before_owned_close": {
+    "epoch": 709,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "started_at_utc": "2026-12-09T16:29:51.876680+00:00",
+  "expires_at_utc": "2026-12-09T16:43:22.482471+00:00",
+  "before": {
+    "owner_level": 20,
+    "owner_xp": "67300",
+    "gold": 8004676,
+    "owner_hp": 73,
+    "owner_mp": 15,
+    "active_pets": 0,
+    "pocket_pets": 6,
+    "selected": {
+      "pocket": 1,
+      "resource": 208,
+      "level": 20,
+      "xp": "73469",
+      "hp": 182,
+      "mp": 58
+    },
+    "protected278": {
+      "pocket": 5,
+      "hp": 610,
+      "mp": 49
+    },
+    "scroll8115": 7
+  },
+  "end": "One208 summon; group5 save/refresh zeroPOST; at most one current4-step subset73+74; one recall1/resync; normal logout; no revival/cast/attack/economy/retry; unknown stops",
+  "refreshed_before_execution_at_utc": "2026-12-09T16:33:22.482471+00:00"
+}
