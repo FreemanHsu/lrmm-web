@@ -99,3 +99,5 @@ web/*
 !web/area-heal-presentation.js
 
 !web/area-damage-ui.js
+
+!web/area-damage-presentation.js

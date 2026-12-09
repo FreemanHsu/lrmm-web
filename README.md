@@ -112,6 +112,7 @@ python3 scripts/setup_local.py \
 
 ```sh
 .venv/bin/python tools/build_area_heal_assets.py --client-root /path/to/original-client --output web/area-heal
+.venv/bin/python tools/build_area_damage_assets.py --client-root /path/to/original-client --output web/area-damage
 ```
 
 特效使用服务器实际确认名单；历史收据和刷新不会补播。当前只绑定本人及自有出战宠，其他玩家表现、原Windows逐帧对照和活动宠HP恢复回退仍见功能矩阵。
