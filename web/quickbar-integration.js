@@ -14,9 +14,9 @@ class QuickbarIntegration {
    this.petDrag=null;
    if(b?.kind!=='pet-skill')return dragPayload(b);
    if(this.gate())return null;
-   const pet=root.petTargetUI,row=this.petRows().find(r=>r.caster.slot===b.caster&&r.profile.skill===b.id);
+   const pet=this.petUI(b.id),row=this.petRows(pet).find(r=>r.caster.slot===b.caster&&r.profile.skill===b.id);
    if(!row)return null;
-   const snapshot={context:pet.context(),slot:pet.selectedSlot,row:JSON.stringify([row.caster,row.profile])};
+   const snapshot={ui:pet,context:pet.context(),slot:pet.selectedSlot,row:JSON.stringify([row.caster,row.profile])};
    const raw=dragPayload(b);
    if(raw)this.petDrag={...snapshot,raw};
    return raw;
@@ -25,9 +25,9 @@ class QuickbarIntegration {
    if(typeof raw!=='string'||new TextEncoder().encode(raw).length>512)return drop(index,raw);
    let binding;try{binding=JSON.parse(raw)?.binding}catch{}
    if(binding?.kind!=='pet-skill')return drop(index,raw);
-   const drag=this.petDrag,pet=root.petTargetUI;this.petDrag=null;
-   const row=this.petRows().find(r=>r.caster.slot===binding.caster&&r.profile.skill===binding.id);
-   if(!drag||drag.raw!==raw||!pet?.current(drag.context)||pet.selectedSlot!==drag.slot||!row||JSON.stringify([row.caster,row.profile])!==drag.row||this.gate()){
+   const drag=this.petDrag,pet=this.petUI(binding.id);this.petDrag=null;
+   const blocked=this.gate(),row=this.petRows(pet).find(r=>r.caster.slot===binding.caster&&r.profile.skill===binding.id);
+   if(blocked||!drag||drag.raw!==raw||pet!==drag.ui||!pet?.current(drag.context)||pet.selectedSlot!==drag.slot||!row||JSON.stringify([row.caster,row.profile])!==drag.row){
     this.ui.note='宠物或操作状态已变化，请从当前技能重新拖入。';this.ui.paint();return false;
    }
    return drop(index,raw);
@@ -49,9 +49,9 @@ class QuickbarIntegration {
   const w=this.v.liveWorld,p=w?.player,valid=p&&typeof p.name==='string'&&p.name.length>0&&p.name.length<=64&&Number.isInteger(p.type);
   return {ready:!!(valid&&this.v.live.ready&&root.gameplay?.world===w),identity:valid?JSON.stringify([location.origin,p.type,p.name]):'',token:JSON.stringify([this.v.live.epoch,this.v.live.generation,valid?[location.origin,p.type,p.name]:null])};
  }
- petRows(){
-  const ui=root.petTargetUI;
-  return this.context().ready&&ui?.world===this.v.liveWorld&&ui.snapshotReady===true&&ui.bound()?ui.available():[];
+ petUI(skill){return skill===18?root.petPositiveUI:root.petTargetUI}
+ petRows(ui){
+  return this.context().ready&&this.v.liveWorld.skills_snapshot_complete===true&&ui?.world===this.v.liveWorld&&ui.snapshotReady===true&&ui.bound()?ui.available():[];
  }
  sources(){
   const w=this.v.liveWorld;if(!this.context().ready)return [];
@@ -62,9 +62,9 @@ class QuickbarIntegration {
    if(!profile&&!(row.skill===6&&row.level===5)&&!targetProfiles.some(p=>p&&p.skill===row.skill&&p.level===row.level))continue;
    result.push({kind:'skill',id:row.skill,caster:0,label:(root.SkillCatalog?.entries?.[row.skill]?.name||'技能 '+row.skill)+' · '+row.level+'级',available:row.level>0});
   }
-  for(const row of this.petRows()){
+  for(const ui of [root.petTargetUI,root.petPositiveUI])for(const row of this.petRows(ui)){
    const slot=row.caster.slot,p=w.pets['0:'+slot];
-   result.push({kind:'pet-skill',id:row.profile.skill,caster:slot,label:`出战槽 ${slot+1} · ${typeof p.name==='string'?p.name:'宠物 '+p.resource} · ${root.petTargetUI.skillLabel(row)}`,available:true});
+   result.push({kind:'pet-skill',id:row.profile.skill,caster:slot,label:`出战槽 ${slot+1} · ${typeof p.name==='string'?p.name:'宠物 '+p.resource} · ${ui.skillLabel(row)}`,available:true});
   }
   for(const p of w.consumable_capabilities?.profiles||[]){
    if(p.target!==3||p.quantity!==1||!['hp','mp'].includes(p.stat)||!Number.isInteger(p.item)||result.some(r=>r.kind==='item'&&r.id===p.item))continue;
@@ -74,23 +74,28 @@ class QuickbarIntegration {
  }
  gate(){
   if(!this.context().ready)return '请等待当前角色完整同步。';
-  root.petTargetUI?.paint(); // Drop a stale generation preview before checking the shared lock.
+  // Clear invalid previews in both families before checking their shared lock.
+  // Host paint hooks may revisit quickbar controls; never recursively paint here.
+  if(this.checkingGate)return '等待操作状态同步。';
+  this.checkingGate=true;
+  try{root.petTargetUI?.paint();root.petPositiveUI?.paint()}finally{this.checkingGate=false}
   if(root.petPositiveUI?.busy||root.petTargetUI?.busy||((root.monsterStunUI?.busy||root.ownerWeakenUI?.busy||root.ownerBindUI?.busy)||root.areaStunUI?.busy||root.areaHealUI?.busy||root.areaDamageUI?.busy)||root.ownerCleanseUI?.busy||root.ownerSnatcherUI?.busy||root.fireballUI?.busy||root.petHealUI?.busy||root.selfEvasionUI?.busy||root.gameplay?.skillPanel?.selected)return '请先确认或取消当前技能选择。';
   return this.v.selfEvasionGate?.()??'等待操作状态同步。';
  }
  activate(binding){
-  if(!binding||Array.isArray(binding)||Object.keys(binding).length!==3||!['kind','id','caster'].every(k=>Object.hasOwn(binding,k))||!Number.isInteger(binding.id)||binding.id<1||binding.id>65535||!(binding.kind==='pet-skill'?[15,19,20,21].includes(binding.id)&&Number.isInteger(binding.caster)&&binding.caster>=0&&binding.caster<=2:['skill','item'].includes(binding.kind)&&binding.caster===0))return {ok:false,message:'快捷项格式无效，请重新绑定。'};
+  if(!binding||Array.isArray(binding)||Object.keys(binding).length!==3||!['kind','id','caster'].every(k=>Object.hasOwn(binding,k))||!Number.isInteger(binding.id)||binding.id<1||binding.id>65535||!(binding.kind==='pet-skill'?[15,18,19,20,21].includes(binding.id)&&Number.isInteger(binding.caster)&&binding.caster>=0&&binding.caster<=2:['skill','item'].includes(binding.kind)&&binding.caster===0))return {ok:false,message:'快捷项格式无效，请重新绑定。'};
   const reason=this.gate();if(reason)return {ok:false,message:reason};
   if(!this.sources().some(s=>s.kind===binding.kind&&s.id===binding.id&&s.caster===binding.caster&&s.available))return {ok:false,message:'当前技能或物品不可用，请核对服务器状态。'};
   if(binding.kind==='pet-skill'){
-   const ui=root.petTargetUI,token=this.context().token,w=this.v.liveWorld;
-   const row=JSON.stringify(this.petRows().find(r=>r.caster.slot===binding.caster&&r.profile.skill===binding.id));
+   const ui=this.petUI(binding.id),token=this.context().token,w=this.v.liveWorld,context=ui.context();
+   const row=JSON.stringify(this.petRows(ui).find(r=>r.caster.slot===binding.caster&&r.profile.skill===binding.id));
    root.gameplay.skillPanel.open(true);
-   const current=()=>this.context().token===token&&this.v.liveWorld===w&&JSON.stringify(this.petRows().find(r=>r.caster.slot===binding.caster&&r.profile.skill===binding.id))===row;
+   const current=()=>this.petUI(binding.id)===ui&&ui.current(context)&&this.context().token===token&&this.v.liveWorld===w&&JSON.stringify(this.petRows(ui).find(r=>r.caster.slot===binding.caster&&r.profile.skill===binding.id))===row;
    if(!current()||ui.selectCaster(binding.caster)!==true)return {ok:false,message:'当前出战宠已变化，请重新选择。'};
    const blocked=ui.gate();if(blocked)return {ok:false,message:blocked};
-   if(!current())return {ok:false,message:'当前出战宠或连接已变化，请重新选择。'};
+   if(!current()||ui.selectedSlot!==binding.caster)return {ok:false,message:'当前出战宠或连接已变化，请重新选择。'};
    const selected=ui.select()===true;
+   if(selected&&(!current()||ui.selectedSlot!==binding.caster)){ui.cancel();return {ok:false,message:'当前出战宠或连接已变化，请重新选择。'}}
    return {ok:selected,message:selected?`已选择此出战宠施放${ui.skillLabel()}；请在技能面板确认或取消。`:'未能预览此宠技能，请核对当前宠物和目标。'};
   }
   if(binding.kind==='skill'){

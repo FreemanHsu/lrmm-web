@@ -1,0 +1,69 @@
+[
+  {
+    "command": [
+      "node",
+      "tests/js/test_pet_positive_quickbar.js"
+    ],
+    "exit_code": 0,
+    "log": "var/t1026/test_pet_positive_quickbar.log"
+  },
+  {
+    "command": [
+      "node",
+      "tests/js/test_quickbar_ui.js"
+    ],
+    "exit_code": 0,
+    "log": "var/t1026/test_quickbar_ui.log"
+  },
+  {
+    "command": [
+      "node",
+      "tests/js/test_quickbar_integration.js"
+    ],
+    "exit_code": 0,
+    "log": "var/t1026/test_quickbar_integration.log"
+  },
+  {
+    "command": [
+      "node",
+      "tests/js/test_pet_target_quickbar.js"
+    ],
+    "exit_code": 0,
+    "log": "var/t1026/test_pet_target_quickbar.log"
+  },
+  {
+    "command": [
+      "node",
+      "tests/js/test_pet_target_drag.js"
+    ],
+    "exit_code": 0,
+    "log": "var/t1026/test_pet_target_drag.log"
+  },
+  {
+    "command": [
+      "node",
+      "--check",
+      "web/quickbar-ui.js"
+    ],
+    "exit_code": 0,
+    "output": ""
+  },
+  {
+    "command": [
+      "node",
+      "--check",
+      "web/quickbar-integration.js"
+    ],
+    "exit_code": 0,
+    "output": ""
+  },
+  {
+    "command": [
+      "node",
+      "--check",
+      "tests/js/test_pet_positive_quickbar.js"
+    ],
+    "exit_code": 0,
+    "output": ""
+  }
+]

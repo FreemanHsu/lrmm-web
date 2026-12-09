@@ -78,7 +78,7 @@ test('late epoch, stale PetTarget world, and character-specific storage fail clo
 });
 test('strict pet payloads reject types, unknown skills, extra fields, duplicate keys and pollution',()=>{
  const f=fixture();f.bind(0,0);const token=f.adapter.context().token;
- const malformed=[{...petBinding(0),caster:true},{...petBinding(0),caster:'0'},{...petBinding(0),caster:3},{...petBinding(0),id:18},{...petBinding(0),kind:'skill',caster:1},{...petBinding(0),generation:7}];
+ const malformed=[{...petBinding(0),caster:true},{...petBinding(0),caster:'0'},{...petBinding(0),caster:3},{...petBinding(0),id:17},{...petBinding(0),kind:'skill',caster:1},{...petBinding(0),generation:7}];
  for(const b of malformed){assert.equal(f.ui.bind(1,b),false);assert.equal(f.adapter.activate(b).ok,false);assert.equal(f.ui.drop(1,JSON.stringify({binding:b,token})),false)}
  const payload=JSON.stringify({binding:petBinding(0),token});
  for(const raw of [payload.replace('"id":20','"id":21,"id":20'),payload.replace('"caster":0','"caster":1,"\\u0063aster":0'),payload.replace('"id":20','"id":20,"__proto__":{}')])assert.equal(f.ui.drop(1,raw),false);

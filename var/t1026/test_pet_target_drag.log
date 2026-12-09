@@ -1,0 +1,8 @@
+ok - normal panel source creates exact two-page bindings without selecting or casting
+ok - dropping only binds; later keyboard activation previews current slot and cancel sends nothing
+ok - drag start rechecks current eligibility and shared operation gate
+ok - old drag rejects replacement, recall, offline, identity, profile, selection and new preview
+ok - quickbar-origin pet drags use the same generation guard and preserve source binding
+ok - missing snapshot, ended drag, repeated drop and destroyed integration cannot bind
+ok - strict existing parser still rejects malformed and duplicated fields; non-pet drag remains unchanged
+7 pet target drag tests passed; no transport
