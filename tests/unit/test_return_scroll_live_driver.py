@@ -73,6 +73,14 @@ def rows_for(before, after, with85=False):
 
 
 class ReturnScrollDriverTests(unittest.TestCase):
+    def test_existing_non_source_duration_remains_exactly_protected(self):
+        before=state();before['world']['inventory']['pocket']['0']=dict(item(),slot=0,item=8326,count=1,duration=10800)
+        self.assertEqual(d.choose(before),item())
+        after=result(before);after['world']['inventory']['pocket']['0']=deepcopy(before['world']['inventory']['pocket']['0'])
+        d.check_assets(before,after,item())
+        after['world']['inventory']['pocket']['0']['duration']-=1
+        with self.assertRaises(AssertionError):d.check_assets(before,after,item())
+
     def test_fresh_quantity_and_complete_eight_fields(self):
         for count in (1,7,99,999): self.assertEqual(d.choose(state(count)),item(count))
         for edit in (lambda s:s['world']['inventory']['pocket']['1'].update(count=True),

@@ -45,7 +45,8 @@ def check_scope(s):
     require(s['pending'] is None and not w['combat']['target'] and not w['pickup_pending'],
             'No movement, combat or pickup pending allowed')
     require(not w['inventory']['equipment'] and not p['effects'], 'No equipment or timed effects allowed')
-    require(all(r['duration'] == 0 for r in w['inventory']['pocket'].values()), 'Timed item outside scope')
+    # Existing unequipped8326 has duration10800 even in the accepted T891 baseline.
+    # Keep every non-source duration exact in check_assets; do not exclude its presence.
     pets = w['pets']
     require(len(pets) == 6 and all(p['storage'] == 1 and p.get('stats_current') is True
             and not any(p['equipment_durations']) for p in pets.values()), 'Six complete pocket pets; no active or timed pet required')

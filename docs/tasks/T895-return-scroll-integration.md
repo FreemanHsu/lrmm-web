@@ -16,3 +16,5 @@ root公共接线在主工作树进行中（暂未提交）：standalone的初始
 
 根集成：T896 827d45c8→bef82934；T897 464f9fcf→48b803ee、e4cc2e69→0d479787。独审发现storage/reward旁路锁及ready冲突恢复后仍online，root补显式门禁/重核并加入真实Standalone专项。30项新Python通过；旧hero23/storage103/starter33与LiveConnection/play-shell/拖放19组回归通过。
 正常Chrome01发现UI拒收无state新epoch phase，修复；02的B0旧world保留假设错误，产品已正确清世界，修正脚本；03共12项正常页合成检查通过（3.754秒），截图根已目检。三份原报告归档evidence/t895-return-scroll-offline，失败不覆盖；不是实服通过。T898隔离实现一次真实验证驱动，root稍后专属使用已有8593一张，不重复成功样本。当前无网关或实服连接，公共接线已可运行。
+
+T898 actual01源a6baff18 fresh490在任何消费前因driver拒绝非源duration而停止，正常offline491；真实slot0/8326/duration10800与T891历史相同，不是新异常或产品拒绝。root去掉全背包duration零的无依据前置，但全部非目标八字段仍严格相等；增加实际布局专项，未使用8593、不重试已提交消费。原failed保留var/t898-return-scroll-actual01。
