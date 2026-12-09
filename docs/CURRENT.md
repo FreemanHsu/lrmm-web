@@ -4,6 +4,8 @@
 
 ## 代码、服务与操作权
 
+- **T1052操作权已released**：root唯一F1 732/slot0，3704槽18由983→982、原85/BD双证，硬刷新零POST；一次恢复733后原flow因漏分类三件3709装备计时器停止，原报告failed保留，已正常关闭734/完整733三连接。fresh只读仍offline734、retry1/world与pending为空，见var/t1052-lease01.json；正在对已保存数据独立核验，不重用药。
+
 - 主库 `/Users/jun/Repos/lrmm-web`，集成分支 `codex/1707-complete-client`。T1041神树后续询问产品、T1045有限路线与T1046所选SQL工具已集成，真实运行源码be46f46d；当前下一批为原F键单成员普通用药入口，不推送/发布。
 - 本批自有网关7238/SSH7237/session57055加载be46f46d，203份backend、271缓存、16HTTP已核同，仅127.0.0.1。实际交接结束后fresh offline731/无游戏连接，已正常结束自有网关及隧道供后像五SELECT；后像完整正常退出，全部操作权released。随后已恢复本地网关9596/SSH9595/session52606、启动8fdd5079；203份backend/271缓存同已验代码，fresh offline731、retry0/last_close空（新进程），五loopback监听，无新登录。旧94250/94249/session11144已正常结束。
 - **T1045真实神树交接已根审**：slot2 fresh726地图023→727/059→728/017，50次普通主人移动、六口袋宠、无出战。唯一写前resync729形成当前C=T；正常预览取消零POST，唯一A6/choice1→原89B A7后续指引。硬刷新零POST，唯一写后恢复730保留prior_session历史/防重且释放一般操作锁；正常退出731/完整730关闭。五份原66、30份原67、五份68与121资产观察重核，GP/SP/技能/物品/六宠完整记录一致。证据evidence/t1045-actual01，原89MB报告无损gzip归档及SHA映射保留。
