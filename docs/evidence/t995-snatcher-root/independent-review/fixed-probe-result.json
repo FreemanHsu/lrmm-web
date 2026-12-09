@@ -1,0 +1,20 @@
+{
+  "tests": 2,
+  "errors": 0,
+  "failures": 0,
+  "findings": [
+    {
+      "case": "fireball history to skill5",
+      "rejected": true,
+      "new_writes": 0
+    },
+    {
+      "case": "skill5 history to skill4",
+      "rejected": true,
+      "new_writes": 0
+    }
+  ],
+  "network": false,
+  "configuration_reads": false,
+  "sql": false
+}

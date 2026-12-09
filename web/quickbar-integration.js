@@ -56,7 +56,7 @@ class QuickbarIntegration {
  sources(){
   const w=this.v.liveWorld;if(!this.context().ready)return [];
   const result=[],skills=w.skills_snapshot_complete===true&&Array.isArray(w.skills)?w.skills:[];
-  const targetProfiles=[[8,5,root.fireballUI],[4,6,root.monsterStunUI],[9,5,root.ownerWeakenUI],[10,5,root.ownerBindUI],[11,1,root.areaStunUI],[12,2,root.areaHealUI],[13,2,root.areaDamageUI]].map(([id,max,ui])=>{const p=ui?.getProfile?.();return p?.skill===id&&Number.isInteger(p.level)&&p.level>=1&&p.level<=max?p:null});
+  const targetProfiles=[[5,7,root.ownerSnatcherUI],[8,5,root.fireballUI],[4,6,root.monsterStunUI],[9,5,root.ownerWeakenUI],[10,5,root.ownerBindUI],[11,1,root.areaStunUI],[12,2,root.areaHealUI],[13,2,root.areaDamageUI]].map(([id,max,ui])=>{const p=ui?.getProfile?.();return p?.skill===id&&Number.isInteger(p.level)&&p.level>=1&&p.level<=max?p:null});
   for(const row of skills){
    const profile=root.selfEvasionUI?.available().find(p=>p.skill===row.skill&&p.level===row.level);
    if(!profile&&!(row.skill===6&&row.level===5)&&!targetProfiles.some(p=>p&&p.skill===row.skill&&p.level===row.level))continue;
@@ -75,7 +75,7 @@ class QuickbarIntegration {
  gate(){
   if(!this.context().ready)return '请等待当前角色完整同步。';
   root.petTargetUI?.paint(); // Drop a stale generation preview before checking the shared lock.
-  if(root.petTargetUI?.busy||((root.monsterStunUI?.busy||root.ownerWeakenUI?.busy||root.ownerBindUI?.busy)||root.areaStunUI?.busy||root.areaHealUI?.busy||root.areaDamageUI?.busy)||root.fireballUI?.busy||root.petHealUI?.busy||root.selfEvasionUI?.busy||root.gameplay?.skillPanel?.selected)return '请先确认或取消当前技能选择。';
+  if(root.petTargetUI?.busy||((root.monsterStunUI?.busy||root.ownerWeakenUI?.busy||root.ownerBindUI?.busy)||root.areaStunUI?.busy||root.areaHealUI?.busy||root.areaDamageUI?.busy)||root.ownerSnatcherUI?.busy||root.fireballUI?.busy||root.petHealUI?.busy||root.selfEvasionUI?.busy||root.gameplay?.skillPanel?.selected)return '请先确认或取消当前技能选择。';
   return this.v.selfEvasionGate?.()??'等待操作状态同步。';
  }
  activate(binding){
@@ -125,6 +125,11 @@ class QuickbarIntegration {
     panel.open(true);const ui=root.ownerBindUI,blocked=ui?.gate()??'等待束缚术状态同步。';
     if(blocked)return {ok:false,message:blocked};
     return {ok:ui.select()===true,message:'已选择当前怪物施放束缚术；请在技能面板确认或取消。'};
+   }
+   if(binding.id===5){
+    panel.open(true);const ui=root.ownerSnatcherUI,blocked=ui?.gate()??'等待抢夺术状态同步。';
+    if(blocked)return {ok:false,message:blocked};
+    return {ok:ui.select()===true,message:'已选择当前怪物施放抢夺术；请在技能面板确认或取消。'};
    }
    if(binding.id===8){
     panel.open(true);const ui=root.fireballUI,blocked=ui?.gate()??'等待火球术状态同步。';

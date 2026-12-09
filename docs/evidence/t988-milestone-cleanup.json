@@ -1,0 +1,13 @@
+{
+  "task": "t988",
+  "head": "2e17ec393b648270997034ba9d5bf61b19b2779c",
+  "branch": "codex/t988-member-selection-ui",
+  "integrated": "1267a679",
+  "stable_patch_equal": true,
+  "bundle_verified": true,
+  "bundle_sha256": "05bec8c8f014ba476bbba834acc0dd63421ae494b264e52405d31db477e64f0e",
+  "archived_file_count": 2,
+  "archive_manifest_sha256": "1ff84e6ccfa539bc40732712dd6f8f80eb90a69dccabcad713a58aa22b803d21",
+  "archive_path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t988",
+  "status": "verified_archived_worktree_and_exact_branch_removed"
+}

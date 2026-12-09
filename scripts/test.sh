@@ -35,6 +35,7 @@ node tests/js/test_owner_haste_ui.js
 node tests/js/test_self_effect_selection.js
 node tests/js/test_pet_heal_ui.js
 node tests/js/test_fireball_ui.js
+node tests/js/test_owner_snatcher_ui.js
 node tests/js/test_monster_stun_ui.js
 node tests/js/test_target_skill_family_ui.js
 node tests/js/test_owner_weaken_ui.js

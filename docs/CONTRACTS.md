@@ -1,3 +1,9 @@
+# 当前有效补充 · T995 抢夺术5
+
+独立七级profile/配置pin、`POST /api/skill/owner-snatcher`精确`{epoch,request_id,expected:{skill:5,level,mp},target:{key,resource,entry_generation}}`。fresh完整唯一已学、存活主人与普通怪、静止位置/八格及共享操作锁、最终写guard；当前未借用4/9/10移动资格。98固定主人3/skill5/怪4，私有尾零。新family共享ID缓存和跨entry各family历史拒复用。
+
+唯一当次99成功名义damage只投影当前目标一次，死亡零HP不复活、换代不投影、迟绝对BD覆盖；主人HP绝不本地加。确认需相邻精确MP扣费、匹配成功99与写后独立BD03/10绝对HP三证，任意序。`hp_after`是首次窗口内HP同步值，非因果净回复或99尾；BC/快照不可补HP证据，满血同值和名义伤害0有效，无45效果。0/14/9未知保留并恢复不重发，2..8按费用/成功证据拒绝或冲突。7级80MP/CD4000仅已核配置；正常I/F1预览、取消零发送与三证收据已离线验收，未真实施放。证据t991-owner-snatcher-contract、t995-snatcher-configuration、t995-snatcher-root；原表现另T997待集。
+
 # 当前有效补充 · T987单成员移动与普通攻击选择
 
 T986原4源SHA/32窗口已root重核，见evidence/t986-member-selection-contract。原73正文`73 x y`、74正文`74 activeSlot x y`独立于整队72；只控制指定成员，75/76仍为原权威路径，无本地坐标或ACK合成。本批仅默认1–4与反引号：纯本地选角色/出战槽/全队，作用于正常地图点击和普通攻击；技能/物品仍用各自显式选择。Ctrl保存/5–8/任意编组未开放，原重登最终选择尚未知；网页明确新entry默认全选，所选槽替换/失效变none，none不能fallback72。输入焦点/IME/repeat/修饰不抢，原NumPad不扩。

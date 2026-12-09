@@ -15,6 +15,7 @@ from skill_learning import learned_skill
 from shop import gold_update
 from area_damage_session import AreaDamageSession
 from pet_heal_profiles import profile as pet_heal_profile
+from owner_snatcher_verified import profile as owner_snatcher_profile
 from fireball_profiles import profile as fireball_profile
 from monster_stun_profiles import profile as monster_stun_profile
 from owner_weaken_verified import profile as owner_weaken_profile
@@ -230,6 +231,11 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
   if world.get('skills_snapshot_complete') is not True or type(world.get('skills')) is not list:return None
   rows=[row for row in world['skills'] if type(row) is dict and type(row.get('skill')) is int and row['skill']==11]
   return area_stun_profile(rows[0].get('level')) if len(rows)==1 else None
+ def _owner_snatcher_profile(self):
+  world=self.world or {}
+  if world.get('skills_snapshot_complete') is not True or type(world.get('skills')) is not list:return None
+  rows=[row for row in world['skills'] if type(row) is dict and type(row.get('skill')) is int and row['skill']==5]
+  return owner_snatcher_profile(rows[0].get('level')) if len(rows)==1 else None
  def _fireball_profile(self):
   world=self.world or {}
   if world.get('skills_snapshot_complete') is not True or type(world.get('skills')) is not list:return None
@@ -252,7 +258,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
  def resync_skill_state(self,preserve_rows=False):
   self.skill_change_resync=True;self.seen.difference_update({0x4a,0x46})
   if self.world:self.world.update(skills=self.world['skills'] if preserve_rows else [],skill_points=None,skills_snapshot_complete=False)
-  self.emit('skills_state',skills=copy.deepcopy(self.world['skills']) if self.world else [],skill_points=None,complete=False,fireball_capability=self.fireball_capability_view(),monster_stun_capability=self.monster_stun_capability_view(),owner_weaken_capability=self.owner_weaken_capability_view(),owner_bind_capability=self.owner_bind_capability_view(),area_stun_capability=self.area_stun_capability_view(),area_heal_capability=self.area_heal_capability_view(),area_damage_capability=self.area_damage_capability_view())
+  self.emit('skills_state',skills=copy.deepcopy(self.world['skills']) if self.world else [],skill_points=None,complete=False,owner_snatcher_capability=self.owner_snatcher_capability_view(),fireball_capability=self.fireball_capability_view(),monster_stun_capability=self.monster_stun_capability_view(),owner_weaken_capability=self.owner_weaken_capability_view(),owner_bind_capability=self.owner_bind_capability_view(),area_stun_capability=self.area_stun_capability_view(),area_heal_capability=self.area_heal_capability_view(),area_damage_capability=self.area_damage_capability_view())
   self.set_phase('reconnecting',reason='Skill change requires authoritative resync')
   if self.client and self.client.zone:self.client.zone.writer.transport.abort()
  def _equipment_profile(self,item):
@@ -347,7 +353,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
   if self.world:self.world['consumable_delay_state']=self.stat_item_delay_state()
   return {'mode':'standalone','ready':self.ready,'connected':self.client is not None,'phase':self.phase,
    'epoch':self.epoch,'retry':self.retry,'chat':self.chat_snapshot(),'hero_revival':self.hero_revival_snapshot(),'world':self.world,'characters':self.characters,
-   'inventory_transfer_capability':transfer_capability(),'enchant_capability':enchant_capability(),'enchant_capabilities':enchant_capabilities(),'dye_item_capabilities':{'profiles':dye_profiles()},'pet_target_capabilities':self.pet_target_capability_view(),'pet_target_operation':self.pet_target_operation_view(),'return_scroll_capabilities':self.return_scroll_capability_view(),'return_scroll_operation':self.return_scroll_operation_view(),'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'fireball_capability':self.fireball_capability_view(),'monster_stun_capability':self.monster_stun_capability_view(),'owner_weaken_capability':self.owner_weaken_capability_view(),'owner_bind_capability':self.owner_bind_capability_view(),'area_stun_capability':self.area_stun_capability_view(),'area_heal_capability':self.area_heal_capability_view(),'area_damage_capability':self.area_damage_capability_view(),
+   'inventory_transfer_capability':transfer_capability(),'enchant_capability':enchant_capability(),'enchant_capabilities':enchant_capabilities(),'dye_item_capabilities':{'profiles':dye_profiles()},'pet_target_capabilities':self.pet_target_capability_view(),'pet_target_operation':self.pet_target_operation_view(),'return_scroll_capabilities':self.return_scroll_capability_view(),'return_scroll_operation':self.return_scroll_operation_view(),'starter_reward':self.starter_reward_summary(),'evasion_capability':self.evasion_capability_view(),'self_effect_capabilities':self.self_effect_capability_view(),'pet_heal_capability':self.pet_heal_capability_view(),'owner_snatcher_capability':self.owner_snatcher_capability_view(),'fireball_capability':self.fireball_capability_view(),'monster_stun_capability':self.monster_stun_capability_view(),'owner_weaken_capability':self.owner_weaken_capability_view(),'owner_bind_capability':self.owner_bind_capability_view(),'area_stun_capability':self.area_stun_capability_view(),'area_heal_capability':self.area_heal_capability_view(),'area_damage_capability':self.area_damage_capability_view(),
    'storage_session':self.storage_session_view(),'storage_capabilities':self.storage_capabilities_view(),
    'storage_operation':self.storage_operation_view(),'storage_operations':self.storage_operations_view(),
    'storage_purchase_operation':self.storage_purchase_operation_view(),'storage_purchase_operations':self.storage_purchase_operations_view(),
@@ -483,7 +489,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
   self.observe_return_scroll_packet(b)
   # Non-authentication fixtures for reproducible map/visibility parser checks.
   if self.capture_packets:
-   safe_skill=skill_capture(b,fireball_level=self.fireball_capture_level(b))
+   safe_skill=skill_capture(b,fireball_level=self.fireball_capture_level(b),snatcher_level=self.owner_snatcher_capture_level(b))
    if safe_skill is not None:
     with (RUNTIME/'transition-packets.ndjson').open('a')as f:
      f.write(json.dumps({'epoch':self.epoch,'received_ms':t,**safe_skill})+'\n')
@@ -599,15 +605,15 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
    if op==0x4a:self.world['skills']=parsed_skills
    else:self.world['skill_points']=parsed_points
    self.world['skills_snapshot_complete']={0x4a,0x46}.issubset(self.seen)
-   self.emit('skills_state',skills=copy.deepcopy(self.world['skills']),skill_points=self.world['skill_points'],complete=self.world['skills_snapshot_complete'],fireball_capability=self.fireball_capability_view(),monster_stun_capability=self.monster_stun_capability_view(),owner_weaken_capability=self.owner_weaken_capability_view(),owner_bind_capability=self.owner_bind_capability_view(),area_stun_capability=self.area_stun_capability_view(),area_heal_capability=self.area_heal_capability_view(),area_damage_capability=self.area_damage_capability_view())
+   self.emit('skills_state',skills=copy.deepcopy(self.world['skills']),skill_points=self.world['skill_points'],complete=self.world['skills_snapshot_complete'],owner_snatcher_capability=self.owner_snatcher_capability_view(),fireball_capability=self.fireball_capability_view(),monster_stun_capability=self.monster_stun_capability_view(),owner_weaken_capability=self.owner_weaken_capability_view(),owner_bind_capability=self.owner_bind_capability_view(),area_stun_capability=self.area_stun_capability_view(),area_heal_capability=self.area_heal_capability_view(),area_damage_capability=self.area_damage_capability_view())
   elif op==0x47 and self.world:
    replacements={row['skill']:row for row in parsed_allocation['success']}
    self.world['skills']=[copy.deepcopy(replacements.get(row['skill'],row)) for row in self.world['skills']]
-   self.emit('skills_state',skills=copy.deepcopy(self.world['skills']),skill_points=self.world['skill_points'],complete=self.world['skills_snapshot_complete'],fireball_capability=self.fireball_capability_view(),monster_stun_capability=self.monster_stun_capability_view(),owner_weaken_capability=self.owner_weaken_capability_view(),owner_bind_capability=self.owner_bind_capability_view(),area_stun_capability=self.area_stun_capability_view(),area_heal_capability=self.area_heal_capability_view(),area_damage_capability=self.area_damage_capability_view())
+   self.emit('skills_state',skills=copy.deepcopy(self.world['skills']),skill_points=self.world['skill_points'],complete=self.world['skills_snapshot_complete'],owner_snatcher_capability=self.owner_snatcher_capability_view(),fireball_capability=self.fireball_capability_view(),monster_stun_capability=self.monster_stun_capability_view(),owner_weaken_capability=self.owner_weaken_capability_view(),owner_bind_capability=self.owner_bind_capability_view(),area_stun_capability=self.area_stun_capability_view(),area_heal_capability=self.area_heal_capability_view(),area_damage_capability=self.area_damage_capability_view())
   elif op==0x49 and self.world:
    # Passive authoritative append only; this is not an NPC intent receipt.
    self.world['skills']=[*self.world['skills'],parsed_learning]
-   self.emit('skills_state',skills=copy.deepcopy(self.world['skills']),skill_points=self.world['skill_points'],complete=True,fireball_capability=self.fireball_capability_view(),monster_stun_capability=self.monster_stun_capability_view(),owner_weaken_capability=self.owner_weaken_capability_view(),owner_bind_capability=self.owner_bind_capability_view(),area_stun_capability=self.area_stun_capability_view(),area_heal_capability=self.area_heal_capability_view(),area_damage_capability=self.area_damage_capability_view())
+   self.emit('skills_state',skills=copy.deepcopy(self.world['skills']),skill_points=self.world['skill_points'],complete=True,owner_snatcher_capability=self.owner_snatcher_capability_view(),fireball_capability=self.fireball_capability_view(),monster_stun_capability=self.monster_stun_capability_view(),owner_weaken_capability=self.owner_weaken_capability_view(),owner_bind_capability=self.owner_bind_capability_view(),area_stun_capability=self.area_stun_capability_view(),area_heal_capability=self.area_heal_capability_view(),area_damage_capability=self.area_damage_capability_view())
   elif self.world and (op in (0x67,0x53,0x8e,0x8f,0x90,0x91,0xa4)
                         or op in (0xbc,0xbd,0xb6,0xb8) and len(b)>1 and b[1]<3):
    pet=self.observe_owner_pet(b,t)
@@ -778,7 +784,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
     if index==12:actor['max_hp']=value
     self.emit('vitals',actor_kind=kind,index=index,value=value,entity_id=actor.get('id'))
     if kind==3:
-     if index==10:self.observe_item_hp(value)
+     if index==10:self.observe_item_hp(value);self.observe_owner_snatcher_hp(value)
      self.observe_item_stat(kind,index,value)
      self.observe_skill_stats({index:value})
   elif op==0xf3 and self.world:
@@ -843,7 +849,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
    self.observe_ordinary_pickup(b);self.check_ordinary_pickup_continuity()
    self.check_pet_stat_continuity()
    self.check_pet_target_continuity()
-   self.check_evasion_continuity();self.check_pet_heal_continuity();self.check_fireball_continuity();self.check_monster_stun_continuity();self.check_area_stun_continuity();self.check_area_heal_continuity();self.check_area_damage_continuity();self.check_storage_item_continuity();self.check_storage_purchase_continuity();self.check_storage_gold_continuity();self.check_storage_pet_continuity()
+   self.check_evasion_continuity();self.check_pet_heal_continuity();self.check_owner_snatcher_continuity();self.check_fireball_continuity();self.check_monster_stun_continuity();self.check_area_stun_continuity();self.check_area_heal_continuity();self.check_area_damage_continuity();self.check_storage_item_continuity();self.check_storage_purchase_continuity();self.check_storage_gold_continuity();self.check_storage_pet_continuity()
    if scroll_before is not None and scroll_own and scroll_before[0] is self.world and scroll_before[1] is self.owner_pet_context:
     self.observe_pet_revive_scroll(b,scroll_before[2],self.owner_pets,scroll_before[4],self.world['player'].get('gold'),inventory_before=scroll_before[3],inventory_after=self.world['inventory'])
    self.check_pet_revive_scroll_continuity()
@@ -1302,6 +1308,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
   if path=='/api/skill/area-damage':return await self.cast_area_damage(obj)
   if path=='/api/skill/area-heal':return await self.cast_area_heal(obj)
   if path=='/api/skill/area-stun':return await self.cast_area_stun(obj)
+  if path=='/api/skill/owner-snatcher':return await self.cast_owner_snatcher(obj)
   if path=='/api/skill/fireball':return await self.cast_fireball(obj)
   if path=='/api/skill/heal-pet':return await self.cast_pet_heal(obj)
   if path=='/api/skill/self-effect':return await self.cast_self_effect(obj)

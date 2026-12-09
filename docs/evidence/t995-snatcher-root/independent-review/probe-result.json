@@ -1,0 +1,20 @@
+{
+  "tests": 17,
+  "errors": 0,
+  "failures": 0,
+  "findings": [
+    {
+      "case": "fireball historical ID reused by skill5 after intervening operation and entry reset",
+      "new_wire": "980305041b000000000000",
+      "status": "pending"
+    },
+    {
+      "case": "skill5 historical ID reused by skill4 after intervening operation and entry reset",
+      "new_wire": "980304041b000000000000",
+      "status": "pending"
+    }
+  ],
+  "network": false,
+  "configuration_reads": false,
+  "sql": false
+}

@@ -1,0 +1,26 @@
+.....................................E............
+======================================================================
+ERROR: test_death_before_late_evidence_never_resurrects (test_owner_snatcher_session.OwnerSnatcherSessionTests.test_death_before_late_evidence_never_resurrects)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_owner_snatcher_session.py", line 104, in test_death_before_late_evidence_never_resurrects
+    await self.receive(struct.pack('<BHB', 0x6e, (4 << 13) | 27, 1))
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_fireball_session.py", line 72, in receive
+    await self.b.on_packet(body, 200 + self.b.skill_rx_seq)
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_fireball_session.py", line 38, in on_packet
+    await super().on_packet(body, timestamp)
+  File "/Users/jun/Repos/lrmm-web/gateway/standalone.py", line 642, in on_packet
+    if len(b)!=11:raise ValueError('Invalid entity state length')
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Invalid entity state length
+
+----------------------------------------------------------------------
+Ran 50 tests in 1.720s
+
+FAILED (errors=1)

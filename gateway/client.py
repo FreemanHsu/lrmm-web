@@ -416,6 +416,11 @@ class GameClient:
         """Bounded owned-pet20/15/19/21 to monster; permission and slot generation are guarded."""
         await self._send_self_skill_guarded(monster_id,guard,
             lambda target,_identity:pet_target_request(slot,target,skill),'Pet-target')
+    async def send_owner_snatcher_guarded(self, monster_id, guard):
+        from owner_snatcher_codec import owner_snatcher_request
+        return await self._send_self_skill_guarded(monster_id, guard,
+            lambda target, _identity: owner_snatcher_request(target), 'OwnerSnatcher')
+
     async def send_fireball_guarded(self,monster_id,guard):
         """Fixed8/monster only; kind4 ignores target identity, so never send ours."""
         await self._send_self_skill_guarded(monster_id,guard,

@@ -13,11 +13,12 @@ from skill_effects import skill_effects
 from skill_learning import learned_skill
 
 
-def skill_capture(body, *, fireball_level=None):
+def skill_capture(body, *, fireball_level=None, snatcher_level=None):
     """fireball_level is a trusted current pending-context hint, never HTTP.
 
     Only verified8/lv1..5 character-to-monster success has a proven damage tail.
-    Default, all rejection/unknown paths and other skills retain redaction.
+    Explicit current snatcher_level similarly admits only owner5/monster success
+    nominal damage. Default, rejection/unknown paths retain redaction.
     """
     if not isinstance(body, (bytes, bytearray)) or not body:
         return None
@@ -48,7 +49,10 @@ def skill_capture(body, *, fireball_level=None):
             known_damage = (type(fireball_level) is int and 1 <= fireball_level <= 5
                 and alarm['caster_kind'] == 3 and alarm['target_kind'] == 4
                 and alarm['skill'] == 8 and alarm['raw_result'] == 1)
-            ranges = [] if known_damage else [(6, 2)]
+            known_snatcher = (type(snatcher_level) is int and 1 <= snatcher_level <= 7
+                and alarm['caster_kind'] == 3 and alarm['target_kind'] == 4
+                and alarm['skill'] == 5 and alarm['raw_result'] == 1)
+            ranges = [] if known_damage or known_snatcher else [(6, 2)]
         else:
             return None
     except ValueError:

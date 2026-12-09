@@ -234,6 +234,7 @@ class AreaStunSession(MonsterStunSession):
 
     async def cast_area_stun(self, obj):
         async with self.request_lock:
+            self._owner_snatcher_reused_id(obj)
             if (type(obj) is not dict or set(obj) != {'epoch', 'request_id', 'expected', 'target'}
                     or type(obj['epoch']) is not int or not 0 <= obj['epoch'] <= SAFE_INTEGER
                     or obj['epoch'] != self.epoch or type(obj['request_id']) is not str

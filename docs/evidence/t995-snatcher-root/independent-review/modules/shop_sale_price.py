@@ -1,0 +1,20 @@
+"""T378 reviewed ordinary-item prices; live 9C still owns the sell ratio.
+
+Only this observed configuration profile is enabled. It is not a general
+price table or a claim that future server configuration cannot change. The
+sale observer must still confirm the exact inventory and actual BE result.
+"""
+from types import MappingProxyType
+
+EVIDENCE_SHA256 = 'ba0e38436b1e736b7d04a4aa760a158b2633b477f6a377c9cc59b15563ba15d8'
+PROFILE = 't378-' + EVIDENCE_SHA256
+_PRICES = MappingProxyType({5904: 550, 5905: 550, 5906: 550, 5907: 550,
+                           5908: 825, 5909: 825, 5910: 825})
+
+
+def profile(item):
+    """Return a copy of the trusted profile; unknown items remain unsupported."""
+    if type(item) is not int or item not in _PRICES:
+        return None
+    return dict(item=item, base_price=_PRICES[item], max_count=0, duration=0,
+                duration_type=0, restrict_type=2, price_profile=PROFILE)
