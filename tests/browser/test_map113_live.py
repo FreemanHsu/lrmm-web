@@ -285,7 +285,7 @@ class Flow:
                 require(gate, 'Unexpected interior transition')
                 after = x.wait(lambda q: complete(q) and q['world']['map'] == destination,timeout=40)
                 self.check(after)
-                require(after['epoch'] == epoch+1 and after['retry'] == s['retry'] and box(after['world']['player']['cell'],arrival), 'Unexpected actual gate arrival')
+                self.validate_gate_arrival(s, after, arrival)
                 rows = [r for r in after['transitions'] if r['epoch'] == after['epoch']]
                 require(len(rows)==1 and rows[0]['from_map']==map_id and rows[0]['to_map']==destination and rows[0]['previous_epoch']==epoch, 'Current transition record missing')
                 delta=lambda k:after['packet_counts'].get(k,0)-s['packet_counts'].get(k,0)
@@ -314,6 +314,13 @@ class Flow:
             proof=self.raw_proof(offset,after,entry=False)
             x.report.setdefault('moves',[]).append(dict(plan=plan,reply=reply,proof=proof));x.snapshot('move_'+str(self.moves),after)
         raise AssertionError('Finite route limit exhausted')
+
+    def validate_gate_arrival(self, before, after, arrival):
+        # Default map modes retain their exact reviewed destination boxes.
+        # A narrowly owned flow may instead verify its original B0/B1/entry
+        # contract here, without copying or weakening the navigation loop.
+        require(after['epoch'] == before['epoch']+1 and after['retry'] == before['retry']
+                and box(after['world']['player']['cell'],arrival), 'Unexpected actual gate arrival')
 
     def raw_proof(self, offset, state, *, entry):
         with self.raw.open('rb') as f:
