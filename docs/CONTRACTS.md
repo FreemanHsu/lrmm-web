@@ -1,5 +1,7 @@
 # 当前有效补充 · T1068 强角色两阶段 NPC300 验收
 
+T1073补齐NPC300自身永久roster锁：entry_proof/transition_proof可选roster_baseline_epoch，默认或同epoch仍全raw严格，仅显式前向新epoch使用T373/T530比较；flow保持最初baseline及SHA不替换，同entry连续性另由asset_observation严核。新entry实际67与当前120B/hash仍先逐字核同，不能用宽比较替代源证据。
+
 T1072复用既有T373/T530：tree_handoff_flow资产观察在跨entry使用matches_transfer_record默认严格地址，仅96..99封包局部字节可不同；同epoch全raw仍严格，其他116B、decoded业务字段、时效92..95无豁免，报告保留真实差异/原文/hash并标not_persistence。原01/02失败保持；root完整准备准入仍需独立审核。
 
 T1071补充T1067源生命门：仅当前tracker、53前、同epoch/代次源BC，543三3709或2035/2034三空装备，可接受newMax=new.stats[4]+10且无溢出/低于旧max、newMP=min(oldMP,newMax)的原式截断。HP下降、非源/BD/跨entry仍不豁免；完整原链和八宠保护不变，分类明确not_persistence。原744失败不改，精确原依据见evidence/t1070-recall-source-review。

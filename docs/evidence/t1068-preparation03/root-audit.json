@@ -1,0 +1,60 @@
+{
+  "status": "root_preparation_verified",
+  "report_sha256": "e74b9387a4dac09b92960a2799bfdf79497842c54a335d44e9726e0ebcbd4beb",
+  "raw_sha256": "dbb695a2ebbd950277e968f869cfd07d4a0cc4232aad0e634df72aee17211dd6",
+  "independent_audit_sha256": "b3eb6dc339768fcd0e60d0a22bcde1c735f6f72135da5ef75e40af0df0c341fb",
+  "all_recalls_verified": true,
+  "unclassified_asset_changes": [],
+  "normal_close_verified": true,
+  "vital_persistence_verified": false,
+  "prepared_count": 8,
+  "active_count": 0,
+  "completed_in_prior_preparation": [
+    0
+  ],
+  "completed_in_this_preparation": [
+    1,
+    2
+  ],
+  "prior_references": {
+    "report_path": "var/t1068-preparation01/report.json",
+    "report_sha256": "4b73e80bc340911aa827550bdd3fe750955a3ea88c0de2c2998f15a0f76c988d",
+    "audit_path": "var/t1068-preparation01/root-partial-audit.json",
+    "audit_sha256": "4b415c45951a74f1156f6a978c5f599ce9c9c602ff3af8de32cefdbf4738ea67",
+    "loading": {
+      "report_path": "var/t1068-preparation02/report.json",
+      "report_sha256": "7675b3ff0b43bcb8a67ae07db2d5ba1f7577286246209cae47056e91ada7446b",
+      "audit_path": "var/t1068-preparation02/root-audit.json",
+      "audit_sha256": "6e7d12c6ef3ddce9198cf9f23b127e898e64d953e12a888bc0caf121ff351a87"
+    }
+  },
+  "cross_entry_vital_debt": [
+    {
+      "actor": "0:1",
+      "previous_final_online_mp": 731,
+      "previous_raw_tail_mp": 731,
+      "new67_mp": 712,
+      "fresh_bd_mp": 731,
+      "raw": {
+        "epoch": 748,
+        "received_ms": 2276111762.194208,
+        "data": "bd010bdb02"
+      },
+      "persistence_verified": false
+    },
+    {
+      "actor": "0:2",
+      "previous_final_online_mp": 731,
+      "previous_raw_tail_mp": 731,
+      "new67_mp": 712,
+      "fresh_bd_mp": 731,
+      "raw": {
+        "epoch": 748,
+        "received_ms": 2276111764.233458,
+        "data": "bd020bdb02"
+      },
+      "persistence_verified": false
+    }
+  ],
+  "scope": "Complete current eight-pocket preparation and exact prior conversion chain; separate fresh route required; original01/02 remain failed; no SQL or global vital persistence claim"
+}

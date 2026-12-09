@@ -1,0 +1,5 @@
+# T1073 · NPC300固定宠物前像的entry范围
+
+主审发现T1066自身永久roster锁仍在所有entry要求完整120B相等，与已有效T373/T530及T1072比较规则不一致。本次复用matches_transfer_record；entry_proof/transition_proof新增可选roster_baseline_epoch，省略或同epoch仍完整raw严格，仅显式前向epoch可区分96..99。键、地址、六/八固定数量、其余116B及每条原67与当前full raw真实性不变。flow传最初已证initial epoch，永不替换原baseline/摘要；check之后共享asset_observation继续核previous同epoch全部raw，不能把跨entry例外扩到当前source。
+
+root 44 NPC300＋17 tree资产专项通过，独立只读复核及定向测试无阻断。原preparation03在此次修改前533源核同；该证据不冒称修改后重测。无实服或产品协议变更。见evidence/t1073-root。

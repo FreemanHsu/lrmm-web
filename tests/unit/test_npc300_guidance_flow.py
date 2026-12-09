@@ -577,6 +577,25 @@ class Npc300ProfileTests(unittest.TestCase):
         with self.assertRaisesRegex(AssertionError,'locked'):
             d.entry_proof(rows,s,'slot0-pocket8',baseline)
 
+    def test_locked_roster_only_explicit_new_entry_accepts_local_wire_fields(self):
+        rows,s=full_entry('slot0-pocket8');baseline=d.entry_proof(rows,s,'slot0-pocket8')['roster_baseline']
+        old_epoch=s['epoch'];s['epoch']+=1
+        for row in rows:row['epoch']=s['epoch']
+        raw=bytearray.fromhex(s['world']['pets']['1:0']['record_hex']);raw[96:100]=bytes.fromhex('781ef9bf')
+        s['world']['pets']['1:0']=pet_projection(raw);rows[1]['data']=(b'\x67'+raw).hex()
+        for baseline_epoch in (None,s['epoch']):
+            with self.assertRaisesRegex(AssertionError,'locked'):
+                d.entry_proof(rows,s,'slot0-pocket8',baseline,roster_baseline_epoch=baseline_epoch)
+        result=d.entry_proof(rows,s,'slot0-pocket8',baseline,roster_baseline_epoch=old_epoch)
+        self.assertEqual(result['roster_baseline']['1:0'],raw.hex())
+        for offset in (0,1,31,92,95,104,119):
+            changed=bytearray(raw);changed[offset]^=1
+            roster=dict(result['roster_baseline']);roster['1:0']=changed.hex()
+            try:accepted=d.locked_roster_matches(roster,baseline,s['epoch'],old_epoch)
+            except ValueError:accepted=False
+            self.assertFalse(accepted)
+        with self.assertRaises(AssertionError):d.locked_roster_matches(result['roster_baseline'],baseline,s['epoch'],s['epoch']+1)
+
     def test_slot0_gate_count_and_locked_roster_not_after_derived(self):
         rows,s=full_entry('slot0-pocket8');baseline=d.entry_proof(rows,s,'slot0-pocket8')['roster_baseline']
         for source in d.ROUTE:

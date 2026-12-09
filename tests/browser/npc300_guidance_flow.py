@@ -91,7 +91,17 @@ def captured(rows, s, before=None):
             and (before is None or r['received_ms'] >= before['bridge_ms'])]
 
 
-def entry_proof(rows, state, character_profile='slot2-pocket6', roster_baseline=None):
+def locked_roster_matches(roster, baseline, epoch, baseline_epoch=None):
+    """Keep the original roster lock; explicit new entries use T373/T530 only."""
+    if baseline is None:return True
+    if baseline_epoch is None or epoch == baseline_epoch:return roster == baseline
+    require(type(baseline_epoch) is int and baseline_epoch > 0 and type(epoch) is int and epoch > baseline_epoch,
+            'Explicit forward baseline entry required')
+    from storage_pet import matches_transfer_record
+    return roster.keys() == baseline.keys() and all(matches_transfer_record(baseline[k],roster[k]) for k in roster)
+
+
+def entry_proof(rows, state, character_profile='slot2-pocket6', roster_baseline=None, *, roster_baseline_epoch=None):
     """Decode complete original entry packets, not just projected map/name."""
     profile = character_profile_spec(character_profile)
     selected = captured(rows, state)
@@ -116,7 +126,7 @@ def entry_proof(rows, state, character_profile='slot2-pocket6', roster_baseline=
     roster = roster_records(world, profile)
     require(len(pets) == profile.pets and sorted(pets) == sorted(roster.values()),
             'All frozen profile complete original67 records required')
-    require(roster_baseline is None or roster == roster_baseline,
+    require(locked_roster_matches(roster, roster_baseline, state['epoch'], roster_baseline_epoch),
             'Original67 roster differs from locked fresh baseline')
     require([parse_quest_snapshot(p) for p in packets if p[0] == 0x43] == [world['quests']],
             'One complete original43 required; no partial quest baseline')
@@ -125,7 +135,7 @@ def entry_proof(rows, state, character_profile='slot2-pocket6', roster_baseline=
                 roster_baseline=roster)
 
 
-def transition_proof(before, after, arrival, character_profile='slot2-pocket6', roster_baseline=None):
+def transition_proof(before, after, arrival, character_profile='slot2-pocket6', roster_baseline=None, *, roster_baseline_epoch=None):
     """Same T1045 complete handoff checks with this route's destination table."""
     profile = character_profile_spec(character_profile)
     require(len(before['world']['pets']) == len(after['world']['pets']) == profile.pets,
@@ -133,7 +143,7 @@ def transition_proof(before, after, arrival, character_profile='slot2-pocket6', 
     if roster_baseline is not None:
         for state in (before, after):
             profile_owner(state['world']['player'], profile)
-            require(roster_records(state['world'], profile) == roster_baseline,
+            require(locked_roster_matches(roster_records(state['world'], profile), roster_baseline, state['epoch'], roster_baseline_epoch),
                     'Gate roster differs from locked fresh baseline')
     source = before['world']['map']; target = GATES[source][2]
     a, b = transport(before), transport(after)
@@ -281,7 +291,7 @@ class Npc300GuidanceFlow(Flow):
             require(self.transition_target == context, 'Unplanned epoch/map change')
         profile_owner(w['player'], self.profile)
         roster = roster_records(w, self.profile)
-        require(self.roster_baseline is None or roster == self.roster_baseline,
+        require(locked_roster_matches(roster, self.roster_baseline, state['epoch'], self.initial['epoch'] if self.initial is not None else None),
                 'Current roster differs from locked fresh baseline')
         require(len(base64.b64decode(w['map_collision']['flags_b64'], validate=True)) == 65536
                 and not state['latest'][0].get('attack') and not w['combat'].get('events'),
@@ -341,7 +351,7 @@ class Npc300GuidanceFlow(Flow):
     def validate_gate_arrival(self, before, after, arrival):
         self.x.snapshot('npc300_gate_before_assertions', after)
         require(self.roster_baseline is not None, 'Fresh roster must be locked before a gate')
-        proof = transition_proof(before, after, arrival, self.character_profile, self.roster_baseline)
+        proof = transition_proof(before, after, arrival, self.character_profile, self.roster_baseline, roster_baseline_epoch=self.initial['epoch'] if self.initial is not None else None)
         self.x.report.setdefault('npc300_gates', []).append(proof); self.x.save()
         self.boundary('transition', before, after)
 
@@ -353,7 +363,7 @@ class Npc300GuidanceFlow(Flow):
                 require(sum(r['epoch'] == state['epoch']-1 and r['data'].startswith('b0') for r in rows) == 1,
                         'One actual original B0 from the outgoing entry required')
             require(self.roster_baseline is not None, 'Fresh roster must be locked before a new entry')
-            proof = entry_proof(rows, state, self.character_profile, self.roster_baseline)
+            proof = entry_proof(rows, state, self.character_profile, self.roster_baseline, roster_baseline_epoch=self.initial['epoch'] if self.initial is not None else None)
             self.x.report.setdefault('npc300_entries', []).append(proof); self.x.save()
         return inherited
 

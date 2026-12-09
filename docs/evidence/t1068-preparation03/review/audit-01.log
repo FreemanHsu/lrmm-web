@@ -1,0 +1,28 @@
+{
+  "status": "independent_preparation03_review_complete",
+  "report_sha256": "e74b9387a4dac09b92960a2799bfdf79497842c54a335d44e9726e0ebcbd4beb",
+  "raw_count": 75,
+  "raw_opcodes": {
+    "0xbc": 26,
+    "0x66": 1,
+    "0x43": 1,
+    "0x67": 10,
+    "0x68": 1,
+    "0x4a": 1,
+    "0x46": 2,
+    "0x44": 1,
+    "0x6c": 6,
+    "0x6a": 7,
+    "0xbd": 3,
+    "0x78": 11,
+    "0x53": 2,
+    "0x8e": 2,
+    "0x6d": 1
+  },
+  "all_recalls_verified": true,
+  "source_count": 533,
+  "source_mismatches": [],
+  "backend_mismatches": [],
+  "normal_close_verified": true,
+  "persistence_verified": false
+}

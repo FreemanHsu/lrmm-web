@@ -1,0 +1,21 @@
+{
+  "args": [
+    ".venv/bin/python",
+    "-B",
+    "var/t1060_root_runner.py",
+    "--runtime",
+    "/Users/jun/Repos/lrmm-web/var/t1068-preparation03-runtime.json",
+    "--runtime-sha256",
+    "cac3e54474add20d3ba1f3fa1e15312c7a7a956ba4231596c5cede9be91a7ba9",
+    "--lease",
+    "/Users/jun/Repos/lrmm-web/var/t1068-preparation03-lease-active.json",
+    "--lease-sha256",
+    "2e5afdb63e29043d0184ebf8aa27959d13e9bd0fb7dd3d5dbee4ac0014848843",
+    "--output",
+    "var/t1068-preparation03",
+    "--phase",
+    "preparation",
+    "--character-profile",
+    "slot0-pocket8"
+  ]
+}
