@@ -712,8 +712,7 @@ def wear_raw(rows, epoch, kind, actor, item, pocket_slot, player):
                 require(len(b) == 33 and result['inventory85'], 'Owner BC03 must be exactly33B after85')
                 stats = list(struct.unpack_from('<14H', b, 2))
                 free = int.from_bytes(b[30:32], 'little')
-                require(stats[:5] == player['stats'][:5] and free == player['free_points'],
-                        'Equipment cannot allocate basic stats/free points')
+                require(free == player['free_points'], 'Equipment cannot allocate free points')
                 role.update(stats=stats, hp=stats[10], max_hp=stats[12], free_points=free, budget=b[32])
                 result['ownerBC'].append(dict(index=i, raw=deepcopy(row), stats=stats[:],
                                              free_points=free, budget=b[32]))
@@ -841,7 +840,7 @@ class WearFlow(RandomFlow):
         require(all(actual_player[k] == raw_player[k] for k in ('appearance', 'max_hp', 'free_points', 'budget')),
                 'Snapshot equipment role not backed by raw BC/8A/8B')
         if kind == 'unequip':
-            initial = self.x.report['initial_assets']['player']
+            initial = getattr(self, 'unworn_player', self.x.report['initial_assets']['player'])
             require(all(actual_player['stats'][i] == initial['stats'][i] for i in range(14) if i not in (10, 11))
                     and actual_player['appearance'] == initial['appearance'], 'Unequip did not restore original nonvital stats/appearance')
         candidate = deepcopy(self.expected)
@@ -894,6 +893,67 @@ class WearFlow(RandomFlow):
         self.x.report.update(status='observed_enchanted_wear_requires_root_asset_review' if success else
                              'observed_rank0_failure_retained_requires_root_asset_review',
                              source_hashes_stable=True, action_budget={p: expected_paths.count(p) for p in set(expected_paths)})
+        self.x.save()
+
+
+def worn_resume_source(path):
+    """Validate a completed equip before a driver-only stop; never repeat it."""
+    raw = path.read_bytes(); report = json.loads(raw)
+    require(report['mode'] == 'wear5910' and report['status'] == 'failed'
+            and report['failure'] == dict(type='AssertionError', message='Equipment cannot allocate basic stats/free points')
+            and report['actual_game_server'] is True and report['synthetic_events'] is False
+            and report['ended_offline'] is True and report['normal_close_verified'] is True
+            and not report['errors'], 'Only reviewed completed-equip driver stop may resume')
+    packets = (path.parent / 'packets.ndjson').read_bytes()
+    require(hashlib.sha256(packets).hexdigest() == report['raw_sha256'], 'Prior packet archive changed')
+    require([r['path'] for r in report['requests']] == ['/api/login', '/api/characters/select',
+            '/api/inventory/enchant', '/api/equipment/equip', '/api/logout'], 'Prior exact one enchant/equip sequence')
+    states = {s['step']: s['state'] for s in report['steps']}
+    require(len(states) == len(report['steps']), 'Unique prior states required')
+    before, after = states['before_equip'], states['failed_current']
+    item = report['receipts']['equip_result']['item']
+    require(item == dict(ordinary(item['slot'], 5910), option=1, option_level=1)
+            and report['receipts']['equip_result']['status'] == 'confirmed'
+            and report['receipts']['random_1_result']['observed']['result']['result'] == 1
+            and after['world']['inventory']['equipment'] == {'6': dict(item, slot=6)}
+            and not any(r['item'] in (5910, 311) for r in after['world']['inventory']['pocket'].values()),
+            'Prior actual success and full worn item required')
+    # Root reviews complete original85/BC/8A and assets separately; no report rewrite.
+    return report, states, hashlib.sha256(raw).hexdigest()
+
+
+class FinishWornFlow(WearFlow):
+    def claim(self, opcode):
+        require(opcode == 137, 'Finish mode permits only one89; no enchant or equip replay')
+        super().claim(opcode)
+
+    def run(self):
+        prior, states, digest = worn_resume_source(self.resume_source)
+        self.p.goto(ORIGIN + '/', wait_until='domcontentloaded')
+        self.p.wait_for_function('!!window.equipmentUI')
+        self.x.select_owned_character(2, '1707120702')
+        s = self.x.wait(complete); self.epoch = s['epoch']; self.x.snapshot('fresh_entry', s)
+        self.expected = assets(s['world'])
+        wear_assets(assets(states['failed_current']['world']), self.expected, 600)
+        self.unworn_player = deepcopy(prior['initial_assets']['player'])
+        self.x.report.update(mode='finish_worn5910', initial_assets=deepcopy(self.expected),
+            resume_source_report=str(self.resume_source.relative_to(ROOT)), resume_source_report_sha256=digest,
+            resume_source_raw_sha256=prior['raw_sha256'], enchant_skipped=True, enchant_branch=None,
+            wear_completed=False, fully_accepted=False, stat_attribution_requires_root_review=True)
+        self.check(s)
+        require(writes(s) == {'zone:send:100': 1, 'zone:send:105': 1}, 'Fresh finish entry only64/69')
+        self.snap('initial_assets', s)
+        self.equipment('unequip')
+        self.x.report.update(wear_completed=True, stop_reason='finished_prior_confirmed_equip_once')
+        self.recover(); self.snap('final_assets'); self.x.close()
+        require([r['path'] for r in self.x.report['requests']] == ['/api/login', '/api/characters/select',
+            '/api/equipment/unequip', '/api/resync', '/api/logout', '/api/login', '/api/characters/select', '/api/logout'],
+            'Finish sequence must never replay C3 or88')
+        require(time.monotonic() < self.deadline and not self.x.report['errors']
+                and source_hashes(self.x.extra_sources) == self.x.source
+                and hashlib.sha256(self.resume_source.read_bytes()).hexdigest() == digest,
+                'Finish source/deadline/browser drift')
+        self.x.report.update(status='observed_finished_worn_requires_root_asset_review', source_hashes_stable=True)
         self.x.save()
 
 
@@ -1117,6 +1177,8 @@ def main():
     mode.add_argument('--material311', action='store_true', help='T811: buy six311 once; at most six independent new201 trials; never withdraw')
     mode.add_argument('--material319', action='store_true', help='T828: buy four319 once; at most four attempts on fresh slot14 option1/level1; never withdraw')
     mode.add_argument('--wear5910', action='store_true', help='T890: one existing311 at most, then one5910 equip/unequip; no acquisition')
+    mode.add_argument('--finish-worn5910', action='store_true', help='T891: only one unequip after reviewed completed-equip driver stop')
+    parser.add_argument('--resume-report', type=__import__('pathlib').Path)
     parser.add_argument('--output'); parser.add_argument('--gateway-pid', type=int)
     args = parser.parse_args()
     if args.self_check:
@@ -1124,12 +1186,18 @@ def main():
         self_check()
         if args.material311: random_self_check()
         if args.material319: option_self_check()
-        if args.wear5910: wear_self_check()
+        if args.wear5910 or args.finish_worn5910: wear_self_check()
         return 0
     require(args.execute and args.gateway_pid and args.gateway_pid > 0 and args.output,
             'Explicit root-owned execution/output/PID required')
+    require(bool(args.resume_report) == args.finish_worn5910, 'Resume report only for finish mode')
+    if args.finish_worn5910:
+        args.resume_report = args.resume_report.resolve()
+        require(args.resume_report.is_relative_to(ROOT / 'var'), 'Owned local prior report required')
+        worn_resume_source(args.resume_report)
+    wear_mode = args.wear5910 or args.finish_worn5910
     out = (ROOT / args.output).resolve()
-    prefix = 't890-enchanted-equipment-actual' if args.wear5910 else 't828-option-upgrade-actual' if args.material319 else 't811-random-enchant-actual' if args.material311 else 't800-enchant-actual'
+    prefix = 't891-finish-worn-actual' if args.finish_worn5910 else 't890-enchanted-equipment-actual' if args.wear5910 else 't828-option-upgrade-actual' if args.material319 else 't811-random-enchant-actual' if args.material311 else 't800-enchant-actual'
     require(out.parent == ROOT / 'var' and out.name.startswith(prefix), 'Fresh dedicated output required')
     out.mkdir(exist_ok=False)
     report = dict(status='running', actual_game_server=True, synthetic_events=False, ended_offline=False,
@@ -1153,7 +1221,7 @@ def main():
             'Fresh exact NPC77 zero-price9C required; no target purchase,311 preparation, bank or withdrawal.',
             'All confirmed outcomes require three raw proofs; missing branches remain acceptance debt.',
             'Bank reference is historical only; root reviews full assets/raw/recovery/save; no Windows/refusal claim.']
-    if args.wear5910:
+    if wear_mode:
         report.update(mode='wear5910', wear_completed=False)
         report['limits'] = [
             'Only fresh existing5910 and at most one existing311; 600 seconds, oneC3/one88/one89.',
@@ -1161,6 +1229,8 @@ def main():
             'All14 stats come from actual33B BC; full differences require independent root review.',
             'No bank, purchase, movement, foreign interaction, probability, refusal or partial-cut claim.',
             'Normal completed recovery and relogin only; no SQL/Windows or full acceptance claim.']
+        if args.finish_worn5910:
+            report['limits'][0] = 'Only one89 from fresh worn5910 after reviewed prior success; no C3/88 replay.'
     raw = ROOT / 'var/transition-packets.ndjson'; require(raw.is_file(), 'Existing root packet trace required')
     offset = raw.stat().st_size
     from playwright.sync_api import sync_playwright
@@ -1168,14 +1238,15 @@ def main():
         browser = pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless=True)
         report['browser'] = browser.version
         x = OwnedSession(browser.new_page(viewport={'width': 1440, 'height': 1100}), out, report,
-                         extra_sources=EXTRA + (WEAR_EXTRA if args.wear5910 else OPTION_EXTRA if args.material319 else RANDOM_EXTRA if args.material311 else ()))
-        flow = (WearFlow if args.wear5910 else OptionFlow if args.material319 else RandomFlow if args.material311 else Flow)(x, raw)
+                         extra_sources=EXTRA + (WEAR_EXTRA if wear_mode else OPTION_EXTRA if args.material319 else RANDOM_EXTRA if args.material311 else ()))
+        flow = (FinishWornFlow if args.finish_worn5910 else WearFlow if args.wear5910 else OptionFlow if args.material319 else RandomFlow if args.material311 else Flow)(x, raw)
+        if args.finish_worn5910: flow.resume_source = args.resume_report
         try: flow.run()
         except Exception as e:
             report.update(status='failed', failure=dict(type=type(e).__name__, message=str(e)[:200] if type(e) is AssertionError else ''))
             try:
                 s = x.snapshot('failed_current')
-                if args.material311 or args.material319 or args.wear5910: x.shot('failed_current')
+                if args.material311 or args.material319 or wear_mode: x.shot('failed_current')
                 if (args.material311 or args.material319) and report.get('stage') == 'npc77_fresh_catalog' and not any(
                         r['path'] == '/api/shop/buy' for r in report['requests']):
                     flow.check(s)

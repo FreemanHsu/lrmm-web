@@ -173,16 +173,30 @@ class EnchantedEquipmentDriverTests(unittest.TestCase):
                     [dict(rows[0], data=(b'\x85\x00\x01' + encoded(dict(item, option=0))).hex()), *rows[1:]]):
             with self.assertRaises(AssertionError): d.wear_raw(bad, 9, 'unequip', 7, item, 0, player())
 
-    def test_bc_is_authoritative_but_basic_points_are_protected(self):
+    def test_bc_allows_real_equipment_attribute_changes_but_free_points_are_protected(self):
         item, rows = packets()
-        for offset in (2, 30):
+        for offset in (30,):
             b = bytearray.fromhex(rows[1]['data']); b[offset] += 1
             with self.assertRaises(AssertionError):
                 d.wear_raw([rows[0], row(b), rows[2]], 9, 'equip', 7, item, 22, player())
+        # Actual5910 modifies accuracy3 by6, option5 by1 and derived maxHP.
+        p = player(); p['stats'] = [0,17,5,15,5,3,3,1,5,0,59,15,59,15]
+        expected = [0,17,5,21,5,4,3,1,5,0,59,15,66,15]
+        bc = b'\xbc\x03' + struct.pack('<14HHB', *expected, 12, 0)
+        proof = d.wear_raw([rows[0], row(bc), rows[2]], 9, 'equip', 7, item, 22, p)
+        self.assertEqual(proof['player_after_raw']['stats'], expected)
+        self.assertEqual([r['index'] for r in proof['all14_differences']], [3,5,12])
         # Same-value BC is still a valid server receipt, not locally forced +1.
         bc = b'\xbc\x03' + struct.pack('<14HHB', *player()['stats'], 12, 0)
         proof = d.wear_raw([rows[0], row(bc), rows[2]], 9, 'equip', 7, item, 22, player())
         self.assertEqual(proof['all14_differences'], [])
+
+    def test_finish_worn_budget_never_replays_enchant_or_equip(self):
+        flow = d.FinishWornFlow(SimpleNamespace(page=None), None)
+        for opcode in (195,136):
+            with self.assertRaises(AssertionError): flow.claim(opcode)
+        flow.claim(137)
+        with self.assertRaises(AssertionError): flow.claim(137)
 
     def test_whole_asset_comparison_rejects_unrelated_economic_and_pet_changes(self):
         before = protected()

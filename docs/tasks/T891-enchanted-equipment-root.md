@@ -7,3 +7,11 @@ root唯一实服/API/SQL/Chrome/进程权；T890只交离线共享驱动。T819�
 raw BC主人精确33B；穿上完整85/BC/8A、脱下85/BC/8B，不用额外自算属性替代。全部14项BC及原Y攻击/命中/回避显示核对，前后差异独立根验；只接受明确完整资产变换与自然计时/生命例外。若实际已完成但driver失败，保留原failed，不重复操作，按真实资产重定位。所选只读存档依据实际final字段，使用既有owned_console_query固定查询；不是改库/随机控制。
 
 当前T889385附加与T890驱动并行；root已核五端口无监听，尚未启动新网关/租约/游戏连接。arlen最后offline480状态保留。第二账号缺失只阻塞多人，未再询问。
+
+## actual01有限结果与驱动修正
+
+源8699034c，fresh482，唯一C3成功1/1，唯一88已confirmed；驱动错误要求stats前5不变而停，原failed报告完整保留var/t890-enchanted-equipment-actual01，正常offline483。root原包核85清材料13/C4成功/85目标11，再85清11/精确33B BC/自己8A装备6；GP771112与全部其它资产不变，当前装备6为5910完整1/1。
+
+原BC stats3准确15→21、stats5 3→4、maxHP59→66；HP包内59，后续自然BD61，free49不变。T819误用“ech全零”推无属性的风险由T890后续只读纠正：s_ItemEffectiveData.MYD offset136949唯一5910/type1/subtype3/value6；LoadSItemData0808155a..080815c7、GetItemSTS08064c70、RefreshEffectCnt080b1aa3..080b1ab7。原Refresh080b2622..080b26a3按trunc(level*(13*s1+3*s2+12*s3+5*s4)/150+15)，本例59→66。opt1/lv1至stats5+1复用T819/T821。未新核当前效果表，实际BC与原机制相符；不是客户端丢属性。
+
+root已更正driver仅保护free_points、实际14stats由原BC核，保留独立变化审查；新增--finish-worn5910严格关联原failed报告及原包hash、fresh装备与完整资产核对，只允许一次89，禁止C3/88，再恢复/重登/正常退出，不重复消费或穿上。已17项纯检查通过；T892收束保存模式13项通过。原failed不改成功。
