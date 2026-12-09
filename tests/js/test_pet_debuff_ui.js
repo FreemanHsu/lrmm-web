@@ -16,12 +16,13 @@ class Node {
 class Document extends Node {constructor(){super('#document');this.ownerDocument=this;this.nodes=new Map()}createElement(tag){return new Node(tag,this)}getElementById(id){if(!this.nodes.has(id))this.nodes.set(id,this.createElement('div'));return this.nodes.get(id)}querySelectorAll(){return []}}
 const stats=(mp=60)=>[1,2,3,4,5,6,7,8,9,10,40,mp,120,200];
 const caster=slot=>({slot,generation:slot+7,resource:[327,341,208][slot],level:slot===2?16:38});
-const profile=c=>{const skill={327:15,341:21,208:20}[c.resource],level=skill===20?2:3;return {profile_id:`own-pet${skill}-level${level}-v1`,skill,level,resource:c.resource,pet_generation:c.generation,pet_level:c.level,mp_cost:skill===20?10:16,max_distance:8,cooldown_ms:5000,target:'monster'}};
+const profile=c=>{const skill={327:15,341:21,208:20,2035:15,2034:21}[c.resource],level=c.level===200?7:skill===20?2:3;return {profile_id:`own-pet${skill}-level${level}-v1`,skill,level,resource:c.resource,pet_generation:c.generation,pet_level:c.level,mp_cost:level===7?50:skill===20?10:16,max_distance:8,cooldown_ms:level===7&&skill===15?5500:5000,target:'monster'}};
 const petBinding=slot=>({kind:'pet-skill',id:profile(caster(slot)).skill,caster:slot});
-function fixture(saved=new Map()){
+function fixture(saved=new Map(),active=false){
+ const currentCaster=slot=>active&&slot<2?{...caster(slot),resource:slot===0?2035:2034,level:200}:caster(slot);
  const document=new Document(),posts=[],opens=[];
- const w={map:'057',entry_generation:7,player:{entity_id:22,entry_generation:7,name:'TEST',type:0,hp:40,max_hp:120,status:0,stats:stats(0)},pets_snapshot_complete:true,skills_snapshot_complete:true,skills:[{skill:1,level:2}],skill_cooldown_until:99999999,pets:Object.fromEntries([0,1,2].map(slot=>['0:'+slot,{...caster(slot),storage:0,variant:0,stats_current:true,name:'宠物'+slot,hp:40,max_hp:120,status:0,stats:stats()}])),entities:{'4:9':{key:'4:9',kind:4,id:9,entry_generation:4,resource:33,hp:100,max_hp:100,status:0,cell:[108,100]}}};
- const cap={casters:[0,1,2].map(slot=>({caster:caster(slot),profile:profile(caster(slot)),cooldown_until:0}))};
+ const w={map:'057',entry_generation:7,player:{entity_id:22,entry_generation:7,name:'TEST',type:0,hp:40,max_hp:120,status:0,stats:stats(0)},pets_snapshot_complete:true,skills_snapshot_complete:true,skills:[{skill:1,level:2}],skill_cooldown_until:99999999,pets:Object.fromEntries([0,1,2].map(slot=>['0:'+slot,{...currentCaster(slot),storage:0,variant:0,stats_current:true,name:'宠物'+slot,hp:40,max_hp:120,status:0,stats:stats()}])),entities:{'4:9':{key:'4:9',kind:4,id:9,entry_generation:4,resource:33,hp:100,max_hp:100,status:0,cell:[108,100]}}};
+ const cap={casters:[0,1,2].map(slot=>({caster:currentCaster(slot),profile:profile(currentCaster(slot)),cooldown_until:0}))};
  const live={ready:true,epoch:3,generation:1,pending:new Set(),motion:new Map([0,1,2,3].map(slot=>[slot,{slot,generation:slot?slot+6:0,position_valid:true,cell:[100+slot,100],target:[100+slot,100]}])),bridgeNow:()=>100.5,post(...args){posts.push(args);throw Error('No POST allowed')}};
  let chosen={kind:4,id:9,generation:4,resource:33},shared='';
  const view={liveWorld:w,live,getTarget:()=>chosen,petTargetGate:()=>shared,selfEvasionGate:()=>shared};
@@ -42,7 +43,7 @@ const transfer=()=>({values:new Map(),types:[],setData(type,value){this.values.s
 const start=f=>{const dataTransfer=transfer(),event=f.document.fire('dragstart',{target:f.pet.dragSource,dataTransfer});return {event,dataTransfer,raw:dataTransfer.getData('application/x-lrmm-quickslot')}};
 const node=(f,id)=>f.document.getElementById('pet-target-'+id);
 const observation=(f,ended=false)=>({epoch:3,target:{key:'4:9',resource:33,entry_generation:4},complete:false,active_skills:ended?[]:[15],ended_skills:ended?[15]:[],sequence:10});
-const receipt=(body,status='pending')=>({kind:'pet_target',request_id:body.request_id,epoch:body.epoch,skill:body.expected.skill,level:body.expected.level,caster:copy(body.caster),target:copy(body.target),expected:{mp:60,cost:body.expected.mp_cost},status,mp_observed:status==='confirmed',result_observed:status==='confirmed',raw_result:status==='confirmed'?1:null,started_ms:100,cooldown_until:5100});
+const receipt=(body,status='pending')=>({kind:'pet_target',request_id:body.request_id,epoch:body.epoch,skill:body.expected.skill,level:body.expected.level,caster:copy(body.caster),target:copy(body.target),expected:{mp:60,cost:body.expected.mp_cost},status,mp_observed:status==='confirmed',result_observed:status==='confirmed',raw_result:status==='confirmed'?1:null,started_ms:100,cooldown_until:100+(body.expected.level===7&&body.expected.skill===15?5500:5000)});
 function transport(f){
  const calls=[];let id=5,refreshes=0;
  f.live.post=(path,body)=>new Promise((resolve,reject)=>{const call={path,body:copy(body),resolve,reject};calls.push(call)});
@@ -129,5 +130,60 @@ test('new-profile old HTTP cannot overwrite terminal SSE or confirm after replac
   g.pet.event({type:'pet_target_operation',epoch:3,id:21,operation:receipt(a.body,'confirmed')},1);a.resolve(receipt(a.body,'confirmed'));await q;
   assert.equal(g.pet.operation,null);assert.equal(u.refreshes,0);assert.equal(u.calls.length,1);
  }
+});
+test('current active 7-level profiles render 50MP and exact cooldown and use normal quickbar',()=>{
+ const f=fixture(new Map(),true),before=copy(f.w);
+ for(const [slot,name,cd] of [[0,'昏迷术7级','5.5'],[1,'大地之力7级','5']]){
+  f.pet.selectCaster(slot);assert.equal(f.pet.select(),true);
+  assert.match(node(f,'select').textContent,new RegExp(name));
+  assert.match(node(f,'preview').textContent,/50 MP/);
+  assert.ok(node(f,'preview').textContent.includes(`等待 ${cd} 秒`));
+  assert.ok(node(f,'status').textContent.includes(`等待 ${cd} 秒`));
+  assert.doesNotMatch(node(f,'preview').textContent,/虚弱术|3 级|16 MP/);
+  assert.match(f.ui.sources.find(s=>s.kind==='pet-skill'&&s.caster===slot).label,new RegExp(name));
+  f.pet.cancel();const d=start(f);assert.ok(d.raw);assert.equal(f.ui.drop(slot,d.raw),true);
+  f.key(slot===0?'F1':'F2');assert.equal(f.pet.preview.profile.level,7);f.pet.cancel();
+ }
+ assert.deepEqual(copy(f.w),before);assert.equal(f.posts.length,0);
+});
+test('current active exact state, current level, resource, cost and cooldown reject 3/7 mixing',()=>{
+ for(const slot of [0,1]){
+  for(const change of [f=>f.w.pets['0:'+slot].variant=1,f=>f.w.pets['0:'+slot].level=199,
+   f=>f.w.pets['0:'+slot].level='200',f=>f.w.pets['0:'+slot].resource=2033,
+   f=>f.w.pets['0:'+slot].stats[11]=49]){
+   const f=fixture(new Map(),true);change(f);f.pet.selectCaster(slot);assert.equal(f.pet.select(),false);
+  }
+  for(const change of [p=>p.level=3,p=>p.mp_cost=16,p=>p.profile_id=`own-pet${p.skill}-level3-v1`,
+   p=>p.cooldown_ms=slot===0?5000:5500]){
+   const f=fixture(new Map(),true),cap=copy(f.cap);change(cap.casters[slot].profile);
+   f.pet.sync({epoch:3,ready:true,last_event_id:6,pet_target_capabilities:cap,world:f.w});assert.equal(f.pet.available().length,0);
+  }
+  const f=fixture(new Map(),true);f.w.pets['0:'+slot].stats[11]=50;f.pet.selectCaster(slot);assert.equal(f.pet.select(),true);
+ }
+});
+test('current active sends one exact 7-level intent, rejects mixed receipt and preserves authoritative timing',async()=>{
+ for(const slot of [0,1]){
+  const f=fixture(new Map(),true),t=transport(f),before=copy(f.w);f.pet.selectCaster(slot);f.pet.select();
+  const pending=f.pet.confirm(),call=t.calls[0];assert.deepEqual(call.body.expected,{skill:slot===0?15:21,level:7,mp_cost:50});
+  assert.equal(call.body.caster.resource,slot===0?2035:2034);assert.equal(call.body.caster.level,200);
+  for(const edit of [o=>o.level=3,o=>o.expected.cost=16,o=>o.caster.level=38]){
+   const op=receipt(call.body,'confirmed');edit(op);t.event(op);assert.equal(f.pet.operation,null);assert.equal(f.pet.busy,true);
+  }
+  await f.pet.confirm();assert.equal(t.calls.length,1);
+  if(slot===0){f.w.entities['4:9'].pet_skill_observations=observation(f,true)}
+  const final=receipt(call.body,'confirmed');t.event(final);call.reject(Error('late'));await pending;
+  assert.equal(f.pet.operation.status,'confirmed');assert.equal(t.refreshes,0);
+  f.live.bridgeNow=()=>final.cooldown_until-1;assert.equal(f.pet.select(),false);
+  f.live.bridgeNow=()=>final.cooldown_until;assert.equal(f.pet.select(),true);f.pet.cancel();
+  if(slot===0)assert.match(node(f,'status').textContent,/服务器报告昏迷结束/);
+  delete f.w.entities['4:9'].pet_skill_observations;assert.deepEqual(copy(f.w),before);
+ }
+});
+test('same skill changing from 3 to 7 invalidates old preview and uses current frozen profile',()=>{
+ const f=fixture();f.bind(0,0);f.pet.selectCaster(0);f.pet.select();
+ const c={...caster(0),resource:2035,level:200,generation:8};Object.assign(f.w.pets['0:0'],c);
+ f.pet.capabilities.casters[0]={caster:c,profile:profile(c),cooldown_until:0};f.live.motion.get(1).generation=8;
+ f.pet.paint();assert.equal(f.pet.preview,null);f.key('F1');assert.equal(f.pet.preview.profile.level,7);
+ assert.equal(f.pet.preview.profile.mp_cost,50);f.pet.cancel();assert.equal(f.posts.length,0);
 });
 (async()=>{for(const [name,fn]of tests){await fn();console.log('ok - '+name)}console.log(`${tests.length} pet debuff UI groups passed; mock transport only`)})().catch(error=>{console.error(error);process.exitCode=1});

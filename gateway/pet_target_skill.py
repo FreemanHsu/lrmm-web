@@ -10,10 +10,11 @@ import struct
 
 
 _SAFE_INTEGER = 2 ** 53 - 1
-# resource/current pet level -> skill/skill level/MP/accepted variant.
+# resource/current pet level -> skill/skill level/MP/accepted variant/cooldown ms.
 # Pocket state 1 is dormant; revival and normal summon require state 0.
-_PROFILES = {(269, 16): (20, 2, 10, 0), (208, 16): (20, 2, 10, 0),
-             (327, 38): (15, 3, 16, 0), (341, 38): (21, 3, 16, 0)}
+_PROFILES = {(269, 16): (20, 2, 10, 0, 5000), (208, 16): (20, 2, 10, 0, 5000),
+             (327, 38): (15, 3, 16, 0, 5000), (341, 38): (21, 3, 16, 0, 5000),
+             (2035, 200): (15, 7, 50, 0, 5500), (2034, 200): (21, 7, 50, 0, 5000)}
 
 
 def _integer(value, low, high):
@@ -30,11 +31,11 @@ def profile(caster):
             or not _integer(caster['level'], 1, 65535)
             or (caster['resource'], caster['level']) not in _PROFILES):
         return None
-    skill, level, cost, _variant = _PROFILES[(caster['resource'], caster['level'])]
+    skill, level, cost, _variant, cooldown_ms = _PROFILES[(caster['resource'], caster['level'])]
     return {'profile_id': f'own-pet{skill}-level{level}-v1', 'skill': skill, 'level': level,
             'resource': caster['resource'], 'pet_generation': caster['generation'],
             'pet_level': caster['level'], 'mp_cost': cost, 'max_distance': 8,
-            'cooldown_ms': 5000, 'target': 'monster'}
+            'cooldown_ms': cooldown_ms, 'target': 'monster'}
 
 
 def caster_variant(caster):

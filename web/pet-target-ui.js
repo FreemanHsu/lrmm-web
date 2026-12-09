@@ -8,13 +8,21 @@ const uint=(x,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=ma
 const time=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
 const cell=x=>Array.isArray(x)&&x.length===2&&x.every(n=>uint(n,255));
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-const family=c=>[269,208].includes(c?.resource)&&c.level===16?{skill:20,level:2,mp_cost:10,variant:0,name:'虚弱术'}:c?.resource===327&&c.level===38?{skill:15,level:3,mp_cost:16,variant:0,name:'昏迷术'}:c?.resource===341&&c.level===38?{skill:21,level:3,mp_cost:16,variant:0,name:'大地之力'}:null;
+const families={
+ '269:16':{skill:20,level:2,mp_cost:10,cooldown_ms:5000,variant:0,name:'虚弱术'},
+ '208:16':{skill:20,level:2,mp_cost:10,cooldown_ms:5000,variant:0,name:'虚弱术'},
+ '327:38':{skill:15,level:3,mp_cost:16,cooldown_ms:5000,variant:0,name:'昏迷术'},
+ '341:38':{skill:21,level:3,mp_cost:16,cooldown_ms:5000,variant:0,name:'大地之力'},
+ '2035:200':{skill:15,level:7,mp_cost:50,cooldown_ms:5500,variant:0,name:'昏迷术'},
+ '2034:200':{skill:21,level:7,mp_cost:50,cooldown_ms:5000,variant:0,name:'大地之力'}
+};
+const family=c=>uint(c?.resource,65535)&&uint(c?.level,65535)?families[c.resource+':'+c.level]||null:null;
 const caster=x=>exact(x,['slot','generation','resource','level'])&&uint(x.slot,2)&&uint(x.generation)&&x.generation>0&&!!family(x);
 const target=x=>exact(x,['kind','id','generation','resource'])&&x.kind===4&&uint(x.id,1023)&&uint(x.generation)&&x.generation>0&&uint(x.resource,65535)&&x.resource>0;
 const sameCaster=(a,b)=>!!a&&!!b&&['slot','generation','resource','level'].every(k=>a[k]===b[k]);
 const sameTarget=(a,b)=>!!a&&!!b&&['kind','id','generation','resource'].every(k=>a[k]===b[k]);
 const identity=m=>({kind:m.kind,id:m.id,generation:m.entry_generation,resource:m.resource});
-const expectedProfile=c=>{const f=family(c);return {profile_id:`own-pet${f.skill}-level${f.level}-v1`,skill:f.skill,level:f.level,resource:c.resource,pet_generation:c.generation,pet_level:c.level,mp_cost:f.mp_cost,max_distance:8,cooldown_ms:5000,target:'monster'}};
+const expectedProfile=c=>{const f=family(c);return {profile_id:`own-pet${f.skill}-level${f.level}-v1`,skill:f.skill,level:f.level,resource:c.resource,pet_generation:c.generation,pet_level:c.level,mp_cost:f.mp_cost,max_distance:8,cooldown_ms:f.cooldown_ms,target:'monster'}};
 const profile=(p,c)=>caster(c)&&exact(p,Object.keys(expectedProfile(c)))&&Object.entries(expectedProfile(c)).every(([k,v])=>p[k]===v);
 function capabilities(value){
  if(!exact(value,['casters'])||!Array.isArray(value.casters)||value.casters.length>3)return null;
@@ -212,9 +220,9 @@ class PetTargetUI {
   const p=this.preview,gate=this.gate(),op=this.bound()?this.operation:null;
   this.$('select').textContent=`预览${this.skillLabel()}`;this.$('confirm').textContent=`确认施放${this.skillLabel()}`;
   this.$('select').disabled=!!gate;this.$('confirm').disabled=!!gate||!p;this.$('cancel').disabled=!p;
-  this.$('preview').textContent=p?`出战槽 ${p.caster.slot+1}：${p.name} → ${p.targetName}（4:${p.target.id}）。${family(p.caster).name}（宠技 ${p.profile.skill} · ${p.profile.level} 级），消耗此宠 ${p.profile.mp_cost} MP（当前 ${p.mp}）；实际效果以服务器结果为准。`:'选择施法宠和地图上的怪物，预览后确认；取消不发送请求。';
+  this.$('preview').textContent=p?`出战槽 ${p.caster.slot+1}：${p.name} → ${p.targetName}（4:${p.target.id}）。${family(p.caster).name}（宠技 ${p.profile.skill} · ${p.profile.level} 级），消耗此宠 ${p.profile.mp_cost} MP（当前 ${p.mp}），此宠施放等待 ${p.profile.cooldown_ms/1000} 秒；实际效果以服务器结果为准。`:'选择施法宠和地图上的怪物，预览后确认；取消不发送请求。';
   const history=this.bound()&&this.previous?'此前宠技历史：'+this.describe(this.previous)+' 新登录不会补记旧请求成功。':'';
-  this.$('status').textContent=[op?this.describe(op):history,this.note,gate,this.observation(),'每宠冷却 5 秒；距离、射线与施放结果由服务器最终判定。'].filter(Boolean).join(' ');
+  this.$('status').textContent=[op?this.describe(op):history,this.note,gate,this.observation(),this.selected()?`此宠施放等待 ${this.selected().profile.cooldown_ms/1000} 秒；距离、射线与施放结果由服务器最终判定。`:'距离、射线与施放结果由服务器最终判定。'].filter(Boolean).join(' ');
  }
 }
 root.PetTargetUI=PetTargetUI;

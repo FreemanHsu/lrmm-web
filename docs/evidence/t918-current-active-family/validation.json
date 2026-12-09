@@ -1,0 +1,29 @@
+{
+  "task": "T918",
+  "base": "98c9c2f9",
+  "offline_only": true,
+  "original_reread_matches_archive": true,
+  "source_probe": "PASS",
+  "python": {
+    "interpreter": "/Users/jun/Repos/lrmm-web/.venv/bin/python",
+    "patterns": ["test_pet_target_*.py", "test_pet_debuff_*.py", "test_pet_current_active_family.py"],
+    "run": 88,
+    "passed": 87,
+    "skipped": 1,
+    "skip_reason": "existing original client asset build requires explicit LRMM_PET_TARGET_CLIENT",
+    "initial_system_python_failure": "Pillow unavailable; same affected suite passes in existing project venv"
+  },
+  "javascript": {
+    "test_pet_debuff_ui.js": 12,
+    "test_pet_target_ui.js": 21,
+    "test_pet_target_quickbar.js": 8,
+    "test_pet_target_drag.js": 7,
+    "test_pet_target_presentation.js": 14,
+    "status": "PASS",
+    "transport": "mock only"
+  },
+  "current_configuration_verified": false,
+  "live_verified": false,
+  "unique_var_artifacts": [],
+  "shared_wiring_changes_required": false
+}
