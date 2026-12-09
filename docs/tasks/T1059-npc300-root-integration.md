@@ -9,3 +9,9 @@ T1056源4b7dd3a6→5e379164、T1057源587cf172→afc4a9d8，root已读完整模�
 正常隔离Chrome05九项通过、root目视预览/无物回复；全部游戏数据明确合成，未访问网关或实服。01 sandbox不能绑定随机本机端口；02 root getEntry时序接线错误；03驱动误折叠自动展开NPC面板；04 root遗漏SSE事件许可；原失败均保留。Standalone01仅测试误用不存在snapshot方法，改实际state后02通过。没有把这些失败当实服结果。默认整轮回归已启动，尚未宣称完成。
 
 仍待真实当前NPC300可见、导航、原菜单及2/32实际分支、硬刷新/恢复/退出、所选任务存档；不可用离线A7/42冒充，不能为取得无物分支更动物品。四个子任务树及全部独有产物留待真实里程碑归档。总目标进行中。
+
+## 默认回归及菜单接力补验
+
+整轮1345源指纹始终相同，Python7873项/296.349秒、报告7个skip；不以7873称通过数，skip包含class级跳过。原整命令exit1/305.243秒：test_owner_bind_ui所复用test_monster_stun_integration夹具未载NPC300GuidanceUI，新增真实组件加载后从失败处补跑。余段01在新组件样式赋值遇fake DOM缺style，使用同等setAttribute原DOM接口后从该点余段02到最终地图/画布exit0。两次原失败及所有原日志保留，未重跑未受影响Python或先前已过JS。
+
+正常Chrome06共13项/5.308秒通过，新增真实正常12→32菜单接力（candidate先于菜单）、合成42+A7确认restart，真正page.reload后合成历史hydrate且零API。根目视预览/原回复/最终指引。status/history/details保留原换行。不把浏览器实际reload称实服恢复或存档。UI独立只读审查原报告保留。

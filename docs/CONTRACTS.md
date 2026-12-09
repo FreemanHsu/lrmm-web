@@ -1,3 +1,11 @@
+# 当前有效补充 · T1059 NPC300咨询与任务指引
+
+本条覆盖T817/T1053“NPC300服务未接”的工程状态，不改变22/116未开放边界。原np073已接普通资源链；精确模型/会话/UI合同见[T1054](tasks/T1054-npc300-guidance-contract.md)、[T1056](tasks/T1056-npc300-session-contract.md)、[T1057](tasks/T1057-npc300-ui-contract.md)，集成及真实状态分别见[T1059](tasks/T1059-npc300-root-integration.md)和CURRENT。
+
+`POST /api/quests/npc300-guidance`精确七字段epoch/request_id/npc_key/expected_resource/revision/action/expected，resource300，action仅check_passage或ask_guidance，expected完整quests/gold/inventory。候选仅113当前可见NPC300真实read1→2/read12→32菜单；同对象/owner/entry/静止16格/全前像及实际write最终守卫。generic只允许1与12，2/32绝不走generic，22禁用。合法42逐包投影并与原A7归属核同，单A7仅reply_observed，不从背包推断分支；未知不重发，终态迟矛盾42仍隔离恢复。持久化标志始终false。
+
+正常QuestAction组合guidance/handoff busy，getEntry取同world的healContext；当前SSE原引用与NpcUI菜单投影相接。刷新/新entry仅显示历史，不补旧ACK。T1060复用Flow/OwnedSession的同步run及显式raw_path，T1061只读所选165/167工具均待真实root验收；子任务无实服权限。
+
 # 当前有效补充 · T1050 F键单成员普通用药
 
 本条覆盖下方T708/T710“F物品只选源”和缺单成员模型的旧状态。T1048/T1049/root已接：QuickbarUI回调`onActivate(binding, source)`仅pointer/function-key，只有原守卫后的F路径携带后者；binding/localStorage/MIME不变。十项zero-delay普通药仅当前唯一有效成员可直用，none/多选不默认主人；技能/延迟药与鼠标仍原预览。完整接口及有限验证见 [T1050集成](tasks/T1050-quickbar-item-integration.md)。

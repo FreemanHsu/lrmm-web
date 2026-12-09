@@ -53,6 +53,7 @@ class NPC300GuidanceUI {
   this.v={root:container,live,getWorld,getState,getDialog,getEntry,gate,render};this.nodes={};
   for(const name of ['title','current','preview','details','confirm','cancel','status','history','limits']){
    const n=container.ownerDocument.createElement(['preview','confirm','cancel'].includes(name)?'button':'p');
+   if(['details','status','history'].includes(name))n.setAttribute('style','white-space:pre-wrap');
    n.setAttribute('data-role','npc300-guidance-'+name);if(n.tagName?.toLowerCase()==='button')n.type='button';container.appendChild(n);this.nodes[name]=n;
   }
   this.nodes.title.textContent='卡勒尼的咨询与任务';this.nodes.preview.textContent='预览当前操作';this.nodes.confirm.textContent='确认提交一次';this.nodes.cancel.textContent='取消预览';

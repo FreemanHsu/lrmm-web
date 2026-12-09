@@ -46,9 +46,74 @@
       "sha256": "e1c261ef06740b5d22ec19e7fe0e31f3dffabcae1e958c678f7a59213f743da8"
     },
     {
+      "path": "browser-06/guidance-result.png",
+      "size": 95593,
+      "sha256": "59644f6031746cc3211a5e753ec02efc56387653e0ce42a4e08301b4ca5f39c7"
+    },
+    {
+      "path": "browser-06/history.png",
+      "size": 100178,
+      "sha256": "099a6740356b4445740d53ec60522c28d67cf55f54de67c4dfba2b4707bd4713"
+    },
+    {
+      "path": "browser-06/preview.png",
+      "size": 113954,
+      "sha256": "3722ceeb63b12d588d6502b2237ee945618e27a2bb186c34010677263ac6840b"
+    },
+    {
+      "path": "browser-06/reply.png",
+      "size": 102212,
+      "sha256": "c698958e8876a7317e6ccfbac255f671884441633726150c04b9c9163370ffe1"
+    },
+    {
+      "path": "browser-06/report.json",
+      "size": 51652,
+      "sha256": "85f9f408b821a0385eca520620595e3179e130bf04c3d1070c0ffe376679f2e3"
+    },
+    {
       "path": "checks/component-js.log",
       "size": 1839,
       "sha256": "fd3ffb49220c58617e903e7be2f31f14459ad8f807ac76f74fab0c67bd87cf64"
+    },
+    {
+      "path": "checks/default-after.json",
+      "size": 149753,
+      "sha256": "04eec24b90228056bff1f9c4ac930d09337e986ac2308be443d3ef1a7470cabd"
+    },
+    {
+      "path": "checks/default-before.json",
+      "size": 149753,
+      "sha256": "afad83a1fc34a3bdcd559a675a449ffb6125b67211a3ea5707af84bea4ee5b90"
+    },
+    {
+      "path": "checks/default-js-remainder-02.log",
+      "size": 97639,
+      "sha256": "b79ab080851c7431b53a9ee7b21e4ffc0194b9fd83d641dc331ebec71c6c7ec7"
+    },
+    {
+      "path": "checks/default-js-remainder-02.sh",
+      "size": 4183,
+      "sha256": "16ecdae64903df9334b5e4966e5010290138c80f1c1cca060792ffb78d8bc603"
+    },
+    {
+      "path": "checks/default-js-remainder.log",
+      "size": 28117,
+      "sha256": "5dd7e53119290d48fe24ab9d1351f5b800da813eca0b3ac4dfa59260d04805ca"
+    },
+    {
+      "path": "checks/default-js-remainder.sh",
+      "size": 5349,
+      "sha256": "d51158403f064f9be2769c80d230fdf0a2791dadf262d66f0b9668156da57a11"
+    },
+    {
+      "path": "checks/default-result.json",
+      "size": 103,
+      "sha256": "b81f67b783d0e621d101fb4f52f69daed71c39a14ad60474808a1b0d382bdb2a"
+    },
+    {
+      "path": "checks/default.log",
+      "size": 1392037,
+      "sha256": "aeab3157dff56360ea7e67e0e3230ad2742afefcc6d3fd1d614c11aa20fe5774"
     },
     {
       "path": "checks/handoff-regression.log",
@@ -79,6 +144,11 @@
       "path": "checks/normal-page-05.log",
       "size": 139,
       "sha256": "d853cfd51503aa99bdf3417c911b48398b84515d7810d9889792d02b4aaa74de"
+    },
+    {
+      "path": "checks/normal-page-06.log",
+      "size": 139,
+      "sha256": "517c7ade6a055fe8beb62a0be13712043f1a6c3ef1ad3d90ce05d52467cfe0f0"
     },
     {
       "path": "checks/public-entry-02.log",
@@ -129,7 +199,17 @@
       "path": "independent-review/standalone.log",
       "size": 478,
       "sha256": "5469f47f65ad9c83a9ee63d3cffd3cde18430ff618ba761042882a0ff8cf59d6"
+    },
+    {
+      "path": "ui-review/review.md",
+      "size": 3472,
+      "sha256": "83ba937b0965ca6142bf5c110974d94f7e320854cf4bf3b76e222177a9a8beb9"
+    },
+    {
+      "path": "ui-review/source-hashes.json",
+      "size": 871,
+      "sha256": "3ff8ce5c5217320da1801341aebcc26f63dc3880530cad5cc1e23d9fb257d6d2"
     }
   ],
-  "scope": "offline integration only; default regression in progress; no live NPC300"
+  "scope": "offline integration; Python7873 reports7 skips; original default exit1 retained, JS remainder completed; no live NPC300"
 }

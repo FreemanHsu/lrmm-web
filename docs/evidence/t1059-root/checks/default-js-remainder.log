@@ -1,0 +1,384 @@
+PASS normal I/F1 entry, exact HTML, preview cancellation and preserved close callback for 4/9/10
+PASS absent capability, incomplete/duplicate/unlearned10 disable normal controls and quickbar
+PASS skill10 preserves stationary position, distance, target life and fresh identity gates
+PASS closing skill panel preserves pending9 as well as its existing cancel handlers
+PASS all 27 independent 4/9/10 observations; painting never changes world or nominal timers
+PASS unknown, duplicate, intersecting and stale observation schemas stay unknown for all three skills
+PASS preview/flight block competing POSTs and movement; close preserves flight and exact10 receipt only
+PASS all sibling locks block10; owner4/9 have no blanket endpoint exemption
+PASS partial/0/14/unknown results remain locked through close and snapshot, refresh once without retry
+PASS target selection/replacement, new entry, phase/pagehide and late HTTP retain generation boundaries
+10 owner bind production UI groups passed (synthetic DOM/transport only).
+PASS normal constructors reference real HTML; I panel and F1 select/cancel send zero POST
+PASS list/map use the same target; changing target cancels preview
+PASS preview and flight lock old skills, NPC, items, pets, economic and movement paths without recursion
+PASS all sibling local locks block new stun selection; target owners exempt only their own endpoint
+PASS complete entity is projected before component event; observation-only updates preserve actor movement
+PASS new entry, phase, pagehide and late HTTP cannot restore old preview or apply receipts
+6 production monster-stun integration groups passed (synthetic DOM/transport only).
+20 owner motion UI groups passed (synthetic; no real navigation/cast)
+Owner motion envelope: 30 shared vectors plus strict input, score counterexample and immutable-result checks passed (offline)
+✔ tests/js/test_owner_motion_envelope.js (38.127834ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 42.108208
+PASS new self-effect endpoint preserves legacy1lv1 and rejects mismatched level/cost and snapshot replay
+PASS T701 original level mappings accept only exact three confirmed cost/effect tuples
+PASS levels2/3 preserve every visual tick, pose cancellation, audio and cleanup of level1
+PASS levels2/3 restored terminal receipts never replay and authoritative world stays unchanged
+PASS confirmation, exact skill/level, request IDs and strict context gate
+PASS only a matching epoch and all three authoritative confirmations can start
+PASS snapshot terminal history and old contexts never replay or mutate authoritative state
+PASS request retention fails closed after shared 256-ID session bound
+PASS every 25ms tick and adjacent boundary through reset frame and deletion
+PASS 20 actor steps alternate 50/25ms, end at 750ms, cancellation persists
+PASS each confirmation owns its phase; clock rollback never rewinds or resurrects
+PASS RGB565 known vectors, missing pixels and alpha preservation
+PASS T447 exact ef413 overflow vectors preserve cross-channel OR and u16 wrap
+PASS all 65,536 destination words: keep30 is exact dest & 0xffdf
+PASS every valid keep/source contribution against all 32 channel levels
+PASS AN anchor and current target/camera position, four-edge clipping and offscreen
+PASS narrow profile rejects unsupported timing, actor, sound and malformed pixels
+PASS audio default-off, bounded settings, once per request and independent lifetime
+PASS audio reset/destroy, stale callbacks and delayed play resolution stay isolated
+PASS audio rejected/throwing/unavailable/error never changes accepted visual result
+PASS same-context pending audio expires at 1025ms and late resolve/playing cannot revive it
+PASS playing event or timely play resolution preserves full sound beyond effect expiry
+PASS new casts preserve older playing audio and do not extend older pending audio deadline
+Self-evasion presentation: 23 groups passed
+PASS only exact current skill3lv5 three-source confirmation triggers
+PASS snapshot, same-context reset, new epoch and destroyed instances do not replay or mutate state
+PASS 34 INA steps use threshold2: final frame16, completion frame0, cleanup at1675ms
+PASS 750ms original pose and movement cancellation leave effect attached to supplied position
+PASS native sparse writes keep destination green-bit truncation and clipping
+PASS bad resource/profile/timing cannot start a visual
+PASS sound91 respects opt-in, dedupe, volume, reset and asynchronous expiry
+Counter presentation: 7 groups passed
+PASS own skill effects use current stream/epoch/actor, complete snapshots and authoritative end; no local expiry or requests.
+PASS browser and CommonJS exports, original labels and actual four fields
+PASS original combat totals use authoritative stats, native integer rounding and no percent suffix
+PASS missing stats, disconnect and character/session replacement never retain combat totals
+PASS equipment BC, BD and level projections repaint totals without predicting or mutating server data
+PASS all four previews lock locally, cancellation sends nothing, exact single POST preserves values
+PASS unknown points differ from zero and all malformed states fail closed
+PASS shared gate required and preview does not recurse through busy
+PASS full expected or actor/map/stream change invalidates preview
+PASS HTTP receipt cannot confirm and an unknown transport refreshes once without retry
+PASS authoritative terminals latch against repeated events and delayed HTTP
+PASS explicit pre-submission rejection unlocks and never confirms
+PASS pending authority survives rejection and HTTP success cannot advance it
+PASS same epoch snapshot recovers own history before unrelated latest receipt
+PASS snapshot with no own receipt preserves pending request across stream replacement
+PASS prior-session terminal is detached read-only history and cannot confirm new operation
+PASS stale/future epochs, duplicate IDs, unready delivery and old generations are ignored
+PASS new epoch/actor rejects old promises and receipt context
+PASS malformed and mismatched receipts cannot change pending ownership
+PASS snapshot history malformed or duplicate cannot hijack own request
+PASS snapshot and preview arrays are detached while current values remain server owned
+PASS late read failure and stale phase cannot overwrite a newer snapshot
+PASS real LiveConnection refresh closes old stream and never POSTs again
+22 GrowthUI groups passed; synthetic DOM/authority, no live allocation.
+PASS growth receipts require current stream/epoch/ready and increasing event ID; synthetic transport only.
+PASS own growth projection preserves u64, B8 stats/level/free points, budget and actor/epoch/stream boundaries; synthetic only.
+PASS growth HUD: initial/re-entry snapshot, 6→7→8, experience-only updates, validated projection and epoch/stream/ready isolation; offline synthetic only.
+Gold UI: unsigned absolute balances, pending operations unchanged, exact epoch/stream/ready guards and fresh snapshot display passed
+Quest/nickname: absolute server projection, complete barrier, strict epoch/stream, malformed isolation, no requests or reward claims passed
+Quest UI: Node 24.15.0 darwin arm64 baseline-JIT workaround (--no-sparkplug); all 19 groups still required.
+PASS both original branches preview actual ordinary bag counts, cancel with zero POST and no authority mutation
+PASS accept confirms once with exact body and submit may lack beads; refusal is distinct and displayed safely
+PASS complete quest log displays absent, active, completed and unknown states without receipts
+PASS shared lock fails closed and busy does not recurse into root gate
+PASS collection display follows authority only and a partial log does not claim full confirmation
+PASS malformed preimages, incomplete quests, other map/NPC and ambiguous menu fail closed
+PASS changed assets, NPC object/location, revision, stream, actor or world invalidate detached draft
+PASS terminal SSE wins late HTTP errors/success and cannot regress or swap terminal results
+PASS HTTP alone never confirms; unknown refreshes once without repost; explicit HTTP rejection needs fresh menu
+PASS malformed or wrong-intent receipts cannot confirm; matching full snapshot can and detaches receipt
+PASS old events, phase, generation, epoch, map and actor cannot hijack current request
+PASS unresolved same-epoch clear remains locked; incomplete or unrelated snapshots cannot unlock it
+PASS sealed prior-session history survives re-entry without confirming again or blocking fresh menu
+PASS real LiveConnection recovery changes stream once; stale refresh failure cannot overwrite terminal snapshot
+PASS task2 previews real consumption, cancels locally and confirms only complete immutable receipt
+PASS task2 preview includes decorated first matching stack and receipt preserves its fields
+PASS task2 missing consumption, wrong first stack, options, count or quest cannot confirm
+PASS task2 missing leaf refusal and partial recovery never replay or invent consumption
+PASS task2 wrong stage, map, missing beads and completed menu are unavailable without writes
+19 QuestActionUI groups passed; synthetic DOM/authority, no live quest actions.
+PASS quest action/handoff candidates and receipts require current stream/epoch/ready and increasing event ID; synthetic transport only.
+ok - UMD constructor is scoped; preview/cancel never POST or generate IDs and never alter authority
+ok - confirm posts exactly six frozen fields once; double click/cancel cannot retract flight
+ok - SSE exact reply wins over late HTTP pending, failure and conflicting terminal reply
+ok - HTTP terminal validates receipt without inventing hidden completion or new candidates
+ok - unexpected menu remains inert literal text; no option IDs or HTML are interpreted
+ok - transport failure and even HTTP rejection remain unknown until authoritative not_sent
+ok - HTTP unknown result keeps current flight busy until an authoritative summary settles source isolation
+ok - durable marker failure may have sent with null write watermark is unknown, never success
+ok - shared gate is bidirectional and busy never invokes the root gate
+ok - missing gate fails closed without locking unrelated actions
+ok - every frozen context/candidate/NPC mutation cancels preview with zero POST
+ok - same-valued server candidate ABA revision change cancels draft
+ok - sync cancels draft even same state; stale snapshot/event/epoch/stream cannot replace a reply
+ok - new entry releases current busy but preserves repeat guard and truthful prior history
+ok - clear and fresh empty same-character snapshot cannot silently permit another request
+ok - different character has no leaked history and late old promise cannot alter new flight
+ok - hard reload shows history without POST, repeat prevention never becomes permanent global busy
+ok - terminal receipts and may_have_sent never regress on newer SSE
+ok - malformed receipt/state boundaries fail closed and do not adopt success or hidden claims
+ok - candidate exact fields, scalar types, duplicates, bounds and absent role never create a local candidate
+ok - multiple server candidates require explicit selection and stale DOM cannot forge a candidate
+ok - HTTP wrong request/envelope/hidden fields and generic 200 never count as a reply
+ok - SSE receipt must match the frozen request before clearing its flight
+ok - same-revision durable mark/finish failure can only conservatively seal pending as unknown
+ok - prepared -> marker -> terminal is monotonic and prepared history cannot masquerade as prior pending
+25/25 quest handoff UI groups passed
+✖ scoped constructor, UMD, preview/cancel zero transport and exact seven-field single POST (2.073042ms)
+✖ all real model stages and every u8 guidance before-state validate with truthful outcomes (0.946917ms)
+✖ strict receipt fields, branch/result/evidence/write flags never allow forged success (0.538791ms)
+✖ source objects, menu source, complete before-image and generation drift cancel before write (0.4695ms)
+✖ observed ABA cancels permanently even when old object/value returns (0.435208ms)
+✖ shared gate, disconnected/invalid state, log capacity and full arbitrary u8 quest table (0.405791ms)
+✖ SSE terminal wins over late HTTP pending, error or contradictory result (0.399708ms)
+✖ HTTP terminal wins over stale SSE and ordered events reject old epoch/stream/id/request (0.418083ms)
+✖ unknown HTTP keeps flight and busy, refreshes once, never retries, pending close only hides (0.417625ms)
+✖ clear and same-epoch new world isolate old flight; history never confirms new operation (1.001292ms)
+✖ fresh authoritative sync rebuilds pending/terminal after stream and world replacement (0.452625ms)
+✖ unconfirmed receipt refreshes once; HTML-like conflict reply is literal with no selectable 22 (0.393291ms)
+✖ paint does not call parent render and busy never calls gate (0.3415ms)
+✖ missing capability leaves old workflows unlocked; invalid explicit shape stays closed (0.341583ms)
+✖ fresh same-epoch entry with reused revision is available; absent state cannot release a flight (0.386ms)
+✖ new candidate can arrive before menu; old snapshot watermark cannot rewind current receipt (0.370625ms)
+✖ unconfirmed terminal never upgrades on a delayed complete receipt (0.348917ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 0
+ℹ fail 17
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13.164875
+
+✖ failing tests:
+
+test at tests/js/test_npc300_guidance_ui.js:77:1
+✖ scoped constructor, UMD, preview/cancel zero transport and exact seven-field single POST (2.073042ms)
+  TypeError: Cannot set properties of undefined (setting 'whiteSpace')
+      at new NPC300GuidanceUI (evalmachine.<anonymous>:56:71)
+      at setup (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:71:11)
+      at TestContext.<anonymous> (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:79:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.start (node:internal/test_runner/test:1096:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+
+test at tests/js/test_npc300_guidance_ui.js:83:1
+✖ all real model stages and every u8 guidance before-state validate with truthful outcomes (0.946917ms)
+  TypeError: Cannot set properties of undefined (setting 'whiteSpace')
+      at new NPC300GuidanceUI (evalmachine.<anonymous>:56:71)
+      at setup (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:71:11)
+      at TestContext.<anonymous> (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:85:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+
+test at tests/js/test_npc300_guidance_ui.js:95:1
+✖ strict receipt fields, branch/result/evidence/write flags never allow forged success (0.538791ms)
+  TypeError: Cannot set properties of undefined (setting 'whiteSpace')
+      at new NPC300GuidanceUI (evalmachine.<anonymous>:56:71)
+      at setup (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:71:11)
+      at TestContext.<anonymous> (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:98:35)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests/js/test_npc300_guidance_ui.js:102:1
+✖ source objects, menu source, complete before-image and generation drift cancel before write (0.4695ms)
+  TypeError: Cannot set properties of undefined (setting 'whiteSpace')
+      at new NPC300GuidanceUI (evalmachine.<anonymous>:56:71)
+      at setup (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:71:11)
+      at TestContext.<anonymous> (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:104:39)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests/js/test_npc300_guidance_ui.js:107:1
+✖ observed ABA cancels permanently even when old object/value returns (0.435208ms)
+  TypeError: Cannot set properties of undefined (setting 'whiteSpace')
+      at new NPC300GuidanceUI (evalmachine.<anonymous>:56:71)
+      at setup (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:71:11)
+      at TestContext.<anonymous> (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:109:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests/js/test_npc300_guidance_ui.js:116:1
+✖ shared gate, disconnected/invalid state, log capacity and full arbitrary u8 quest table (0.405791ms)
+  TypeError: Cannot set properties of undefined (setting 'whiteSpace')
+      at new NPC300GuidanceUI (evalmachine.<anonymous>:56:71)
+      at setup (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:71:11)
+      at TestContext.<anonymous> (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:117:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests/js/test_npc300_guidance_ui.js:123:1
+✖ SSE terminal wins over late HTTP pending, error or contradictory result (0.399708ms)
+  TypeError: Cannot set properties of undefined (setting 'whiteSpace')
+      at new NPC300GuidanceUI (evalmachine.<anonymous>:56:71)
+      at setup (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:71:11)
+      at TestContext.<anonymous> (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:125:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests/js/test_npc300_guidance_ui.js:130:1
+✖ HTTP terminal wins over stale SSE and ordered events reject old epoch/stream/id/request (0.418083ms)
+  TypeError: Cannot set properties of undefined (setting 'whiteSpace')
+      at new NPC300GuidanceUI (evalmachine.<anonymous>:56:71)
+      at setup (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:71:11)
+      at TestContext.<anonymous> (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:131:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests/js/test_npc300_guidance_ui.js:137:1
+✖ unknown HTTP keeps flight and busy, refreshes once, never retries, pending close only hides (0.417625ms)
+  TypeError: Cannot set properties of undefined (setting 'whiteSpace')
+      at new NPC300GuidanceUI (evalmachine.<anonymous>:56:71)
+      at setup (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:71:11)
+      at TestContext.<anonymous> (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:139:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests/js/test_npc300_guidance_ui.js:145:1
+✖ clear and same-epoch new world isolate old flight; history never confirms new operation (1.001292ms)
+  TypeError: Cannot set properties of undefined (setting 'whiteSpace')
+      at new NPC300GuidanceUI (evalmachine.<anonymous>:56:71)
+      at setup (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:71:11)
+      at TestContext.<anonymous> (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:147:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests/js/test_npc300_guidance_ui.js:154:1
+✖ fresh authoritative sync rebuilds pending/terminal after stream and world replacement (0.452625ms)
+  TypeError: Cannot set properties of undefined (setting 'whiteSpace')
+      at new NPC300GuidanceUI (evalmachine.<anonymous>:56:71)
+      at setup (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:71:11)
+      at TestContext.<anonymous> (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:155:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests/js/test_npc300_guidance_ui.js:159:1
+✖ unconfirmed receipt refreshes once; HTML-like conflict reply is literal with no selectable 22 (0.393291ms)
+  TypeError: Cannot set properties of undefined (setting 'whiteSpace')
+      at new NPC300GuidanceUI (evalmachine.<anonymous>:56:71)
+      at setup (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:71:11)
+      at TestContext.<anonymous> (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:160:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests/js/test_npc300_guidance_ui.js:163:1
+✖ paint does not call parent render and busy never calls gate (0.3415ms)
+  TypeError: Cannot set properties of undefined (setting 'whiteSpace')
+      at new NPC300GuidanceUI (evalmachine.<anonymous>:56:71)
+      at setup (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:71:11)
+      at TestContext.<anonymous> (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:164:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests/js/test_npc300_guidance_ui.js:168:1
+✖ missing capability leaves old workflows unlocked; invalid explicit shape stays closed (0.341583ms)
+  TypeError: Cannot set properties of undefined (setting 'whiteSpace')
+      at new NPC300GuidanceUI (evalmachine.<anonymous>:56:71)
+      at setup (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:71:11)
+      at TestContext.<anonymous> (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:169:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests/js/test_npc300_guidance_ui.js:173:1
+✖ fresh same-epoch entry with reused revision is available; absent state cannot release a flight (0.386ms)
+  TypeError: Cannot set properties of undefined (setting 'whiteSpace')
+      at new NPC300GuidanceUI (evalmachine.<anonymous>:56:71)
+      at setup (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:71:11)
+      at TestContext.<anonymous> (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:174:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests/js/test_npc300_guidance_ui.js:178:1
+✖ new candidate can arrive before menu; old snapshot watermark cannot rewind current receipt (0.370625ms)
+  TypeError: Cannot set properties of undefined (setting 'whiteSpace')
+      at new NPC300GuidanceUI (evalmachine.<anonymous>:56:71)
+      at setup (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:71:11)
+      at TestContext.<anonymous> (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:179:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+
+test at tests/js/test_npc300_guidance_ui.js:184:1
+✖ unconfirmed terminal never upgrades on a delayed complete receipt (0.348917ms)
+  TypeError: Cannot set properties of undefined (setting 'whiteSpace')
+      at new NPC300GuidanceUI (evalmachine.<anonymous>:56:71)
+      at setup (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:71:11)
+      at TestContext.<anonymous> (/Users/jun/Repos/lrmm-web/tests/js/test_npc300_guidance_ui.js:185:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1201:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+      at Test.postRun (node:internal/test_runner/test:1330:19)
+      at Test.run (node:internal/test_runner/test:1258:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
