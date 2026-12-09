@@ -1,0 +1,32 @@
+{
+  "status": "verified_zero_move_group_preference_and_recall_recovery",
+  "report_sha256": "882846bef094fa21674e6d463cea59e479a00366982b840810a2bd3217c2a73d",
+  "raw_sha256": "f24afa249945169014b3b5897bda354ddf6ef3779261ce95dc6644e31d005311",
+  "script_sha256": "d3c3910ae0fd2d54acd7a9d66ceaac421f4dfa1335266a8e3ba6cdb5a208c356",
+  "source_commit": "aec4c9e0e40790e9d99730181add485ef1b7ebc0",
+  "source_unchanged": true,
+  "epoch": 708,
+  "recovery_epoch": 709,
+  "offline_epoch": 710,
+  "summon208_once": true,
+  "recall208_pocket1_once": true,
+  "subset_move_count": 0,
+  "zero_move_reason": "All12 navigation plans statusok; additional conservative6cell monster current/target exclusion rejected candidates including retreat",
+  "group5_saved_refresh_zero_POST": true,
+  "default_group_only": true,
+  "original_lifecycle_replayed": true,
+  "complete_assets_vitals_equal": true,
+  "owner_cell": [
+    189,
+    126
+  ],
+  "protected278_mp": 49,
+  "gold": 8004676,
+  "scroll8115": 7,
+  "normal_close_verified": true,
+  "limits": [
+    "No actual subset73/74 occurred",
+    "Group5 default[0,1] persistence only; not live custom-template deserialization",
+    "Specific pocket recovery; global active-pet vital rollback unresolved"
+  ]
+}
