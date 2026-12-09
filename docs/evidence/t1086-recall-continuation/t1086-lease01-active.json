@@ -1,0 +1,37 @@
+{
+  "owner": "root",
+  "status": "active",
+  "character": "1707120702",
+  "slot": 2,
+  "purpose": "T1086 slot2 recall current278 after recorded self failure, then recovery; zero cast/summon/move",
+  "max_logins": 1,
+  "max_recall": 1,
+  "max_resync": 1,
+  "max_cast": 0,
+  "max_summon": 0,
+  "max_move": 0,
+  "max_revive": 0,
+  "script_sha256": "185eb1d1ad275badf48b4c3fd3c5490ed9168ac75d4b656a53dae95bcd7d589b",
+  "wrapper_sha256": "b808f3fb88c4b63915c312dbf44acee54603d97e917899b46b68624d995bad23",
+  "continuation_sha256": "f40004e38913b42d953d0a11bc09f713130b60a9caa7fe98e2e01a2504fe7b4c",
+  "runtime_sha256": "1564c34eb109b418abf4b6b4d0b4af912575f17f32ab6915ec0ba2d6f3f749f9",
+  "issued_at_utc": "2026-12-09T22:15:30.533332+00:00",
+  "expires_at_utc": "2026-12-09T22:25:30.533332+00:00",
+  "before_offline_epoch": 764,
+  "before_last_close": {
+    "epoch": 763,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "gateway_pid": 44342,
+  "owner_cell": [
+    88,
+    113
+  ],
+  "baseline_state_sha256": "db5babd5d061956bd39036ff6862d0acf37a1637b6efb178186f23385f430eb5",
+  "expected_end": "One normal recall/recovery/close; no skill or repeat summon"
+}

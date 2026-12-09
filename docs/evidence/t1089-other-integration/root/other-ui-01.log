@@ -1,0 +1,17 @@
+ok - normal controls offer two explicit targets with safe names; switching or cancelling posts nothing
+ok - HTML exposes labelled other target only in mode, with bounded flexible select structure
+ok - missing third capability or missing new control cannot grant another-pet permission
+ok - malformed, duplicate, same-caster and out-of-order capabilities fail closed
+ok - target must match current active identity and full live stats, without needing a caster profile
+ok - range is caster to target at 8/9 cells; three stationary actors required
+ok - both pet identities, target position, caster MP and capability withdrawal revoke frozen preview
+ok - same numeric generation on distinct slots is valid; all six directed slot pairs send exact request once
+ok - both evidence orders complete only result_observed; target MP and owner45 never supplement facts
+ok - strict six-field receipt cannot cross target or caster identities or borrow owner/self success
+ok - target or caster replacement rejects late success yet matching unconfirmed retires attribution
+ok - failed, resisted, rejected and unknown results freeze and do not reopen after late HTTP
+ok - unknown HTTP refreshes once; no HTTP receipt confirms; target modes share caster CD and IDs
+ok - old stream/epoch, late HTTP and prior history cannot resend or complete a new connection
+ok - refresh begins in owner mode and displays current receipt as history facts without replay
+ok - withdrawn target is not silently replaced by remaining eligible pet
+16 T1088 pet-positive other UI synthetic tests passed

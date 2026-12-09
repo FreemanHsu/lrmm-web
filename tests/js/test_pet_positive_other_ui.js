@@ -58,6 +58,10 @@ test('target must match current active identity and full live stats, without nee
  for(const edit of edits){const s=state();edit(s.world.pets['0:1']);const x=choose(setup(s));choosePet(x,1);assert.equal(x.ui.select(),false)}
  const s=state();s.world.pets['0:1'].stats[11]=0;const x=choose(setup(s));assert.equal(x.ui.select(),true);assert.equal(x.ui.preview.target.resource,208);assert.equal(x.ui.preview.target.level,20);assert.equal(x.ui.available().length,1);
 });
+test('target resource bounds match the authoritative six-field uint16 contract',()=>{
+ for(const resource of [0,65535]){const s=state();s.world.pets['0:1'].resource=resource;s.pet_positive_capabilities.other_pet_casters[0].targets[0].resource=resource;const x=choose(setup(s));choosePet(x,1);assert.equal(x.ui.select(),true);assert.equal(x.ui.preview.target.resource,resource);assert.equal(x.calls.length,0)}
+ for(const resource of [-1,65536,true]){const s=state();s.world.pets['0:1'].resource=resource;s.pet_positive_capabilities.other_pet_casters[0].targets[0].resource=resource;const x=choose(setup(s));assert.equal(x.ui.select(),false);assert.equal(x.calls.length,0)}
+});
 test('range is caster to target at 8/9 cells; three stationary actors required',()=>{
  const x=choose(setup());Object.assign(x.live.motion.get(0),{cell:[10,10],target:[10,10]});Object.assign(x.live.motion.get(1),{cell:[100,100],target:[100,100]});Object.assign(x.live.motion.get(2),{cell:[108,108],target:[108,108]});assert.equal(x.ui.select(),true);
  Object.assign(x.live.motion.get(2),{cell:[109,100],target:[109,100]});Object.assign(x.live.motion.get(0),{cell:[109,100],target:[109,100]});assert.equal(x.ui.select(),false);assert.match(x.ui.gate(),/目标宠距离/);

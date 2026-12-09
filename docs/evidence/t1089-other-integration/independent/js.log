@@ -1,0 +1,2 @@
+PASS actual backend third capability/6-field target and pending/success receipts round-trip through current UI
+PASS replacement rejects old target success; matching unconfirmed stays locked and refreshes once

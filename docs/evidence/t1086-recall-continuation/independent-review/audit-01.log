@@ -1,0 +1,13 @@
+{
+  "status": "verified_recall_recovery_and_separate_normal_cleanup",
+  "checks": 97,
+  "selected_raw_offsets": [
+    96,
+    97,
+    98,
+    99
+  ],
+  "source_mismatches": [],
+  "cleanup01_POSTs": 0,
+  "cleanup02_logout": 1
+}

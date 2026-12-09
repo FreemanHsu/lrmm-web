@@ -1,0 +1,24 @@
+ok - module and injected document; literal names; three slots preview/cancel issue zero POST
+ok - one exact fixed request; owner entity differs from pet slot and entry from pet generation
+ok - unknown capabilities, keys, duplicate slots and all malformed profile fields fail closed
+ok - explicit snapshot entry_generation required; complete/ready owner and shared lock required
+ok - full current owner effect table and empty matching slot required; all unknown shapes revoke preview
+ok - caster-to-owner range eight; stationary both and no movement/combat pending
+ok - preview binds generation, epoch, stream, positions, MP, capability and lock
+ok - per-pet cooldown uses bridge clock; owner MP/CD irrelevant
+ok - capability events clone and withdrawal/unknown capability clear preview
+ok - six evidence orders remain pending until all three; never mutate world
+ok - T1016 Python-generated profile and all six public receipt sequences interoperate
+ok - strict receipt keys/types/identity/timing/three evidence cannot be fabricated
+ok - every raw code and evidence combination follows pending/terminal consistency
+ok - reservation time frozen; MP rebase allowed exactly before write; write and evidence monotonic
+ok - current world stats/effects do not fill receipt; end before final MP stays ended after confirmation
+ok - effect presence is never expired locally and unknown is never called absent
+ok - all terminal states freeze against pending, late success, old HTTP and old snapshot
+ok - HTTP response never ACKs; unknown transport refreshes once and never retries
+ok - safe server rejection releases before receipt only and retires later ACK
+ok - disconnect cancels unsent preview; submitted flight remains locked across stream change
+ok - new epoch complete history releases old flight without supplying missing evidence
+ok - stream, epoch, sequence and owner entry reject stale data; normal ready sequence works
+ok - UUID reuse and old operations cannot overwrite new flight; refresh failure keeps lock
+23 pet-positive UI synthetic tests passed

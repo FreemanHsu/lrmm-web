@@ -1,0 +1,760 @@
+{
+  "status": "verified_recall_recovery_and_separate_normal_cleanup",
+  "original_failed_report_preserved": true,
+  "original_whole_flow_passed": false,
+  "checks": {
+    "original_failed_kept": true,
+    "four_original_requests": true,
+    "cleanup1_no_new_requests": true,
+    "cleanup2_one_new_logout": true,
+    "errors_none": true,
+    "raw_hash": true,
+    "runtime_lease_hash": true,
+    "release_refs": true,
+    "cleanup_script_hashes": true,
+    "source_envelope": true,
+    "exclusive_identity": true,
+    "released_chain": true,
+    "terminal": true,
+    "fresh_offline_after": true,
+    "cleanup_success_flags": true,
+    "auth_progress_independent": true,
+    "metadata_only_allowlist": true,
+    "bounded_original_window": true,
+    "same_recovered_identity": true,
+    "main_capture_no_missing_tail": true,
+    "capture_counts": true,
+    "raw_count_765_bc": true,
+    "raw_count_765_66": true,
+    "raw_count_765_43": true,
+    "raw_count_765_67": true,
+    "raw_count_765_68": true,
+    "raw_count_765_4a": true,
+    "raw_count_765_46": true,
+    "raw_count_765_44": true,
+    "raw_count_765_6a": true,
+    "raw_count_765_bd": true,
+    "raw_count_765_53": true,
+    "raw_count_765_8e": true,
+    "raw_count_766_66": true,
+    "raw_count_766_43": true,
+    "raw_count_766_67": true,
+    "raw_count_766_68": true,
+    "raw_count_766_4a": true,
+    "raw_count_766_46": true,
+    "raw_count_766_44": true,
+    "raw_count_766_6a": true,
+    "765_only_one_recall_wire": true,
+    "766_no_gameplay_write": true,
+    "unique_accepted_prefix_fresh765": true,
+    "unique_accepted_prefix_before_recall": true,
+    "unique_accepted_prefix_recall_result": true,
+    "unique_accepted_prefix_recovered766": true,
+    "unique_accepted_prefix_cleanup766": true,
+    "recall_frame_is_original_bc": true,
+    "recall_frame_is_original_53": true,
+    "recall_frame_is_original_8e": true,
+    "recall_frame_is_original_67": true,
+    "independent_recall_confirmed": true,
+    "exact_recall_body": true,
+    "owner66_765": true,
+    "inventory_raw_765": true,
+    "skills_raw_765": true,
+    "skill_points_raw_765": true,
+    "quests_raw_765": true,
+    "synthesis_techniques_raw_765": true,
+    "owner66_766": true,
+    "inventory_raw_766": true,
+    "skills_raw_766": true,
+    "skill_points_raw_766": true,
+    "quests_raw_766": true,
+    "synthesis_techniques_raw_766": true,
+    "protected_fresh_to_recall": true,
+    "protected_recall_to_recovery": true,
+    "protected_recovery_to_cleanup": true,
+    "protected_early_recovery_to_cleanup": true,
+    "pet_valid_raw_1:0": true,
+    "pet_transfer_1:0": true,
+    "pet_decoded_1:0": true,
+    "pet_valid_raw_1:1": true,
+    "pet_transfer_1:1": true,
+    "pet_decoded_1:1": true,
+    "pet_valid_raw_1:2": true,
+    "pet_transfer_1:2": true,
+    "pet_decoded_1:2": true,
+    "pet_valid_raw_1:3": true,
+    "pet_transfer_1:3": true,
+    "pet_decoded_1:3": true,
+    "pet_valid_raw_1:4": true,
+    "pet_transfer_1:4": true,
+    "pet_decoded_1:4": true,
+    "pet_valid_raw_1:5": true,
+    "pet_transfer_1:5": true,
+    "pet_decoded_1:5": true,
+    "non_source_same_entry_1:0": true,
+    "non_source_same_entry_1:1": true,
+    "non_source_same_entry_1:2": true,
+    "non_source_same_entry_1:3": true,
+    "non_source_same_entry_1:4": true,
+    "mp_chain": true,
+    "no_self_replay": true,
+    "554_sources_match": true,
+    "loaded_backend_205_match": true
+  },
+  "sha256": {
+    "var/t1081-pet18-self-actual02/report.json": "7ee5d31bb5bacefc1ab2d8d578afd6c8f4946e2a5eae49fe99134b9ec455e8cc",
+    "var/t1081-pet18-self-actual02/packets.ndjson": "90b6392ac48e4e910a5f708f68f3a1d2d79e7df8b14cba26207b4c7cbb564957",
+    "var/t1086-recovery-current01.json": "5a1c8d5aa7e1bba8f884a45f5d6423c14c20419dfddd1f652eb89eaeb54577ca",
+    "var/t1086-owned-cleanup01/report.json": "50301a9a99b2fee6a58686c42482066b04163374465d5320259fdf080be901fe",
+    "var/t1086-owned-cleanup02/report.json": "7568889ed746ca3f48c3ade4159fe97bb6f5e5a28cf7e79429193073ae02d3b8",
+    "var/t1086-owned-cleanup02/recovery-state.json": "e00886229bd885fede0064573ad5af84563c7638af8799f84729ea82b7ff9e0b",
+    "var/t1086-owned-cleanup02/recovery-metadata.json": "3f0f964999996e74816e71329b7d99ab90b498f5b55ad362b903f6269018c118",
+    "var/t1086-owned-cleanup02/offline-after.json": "31adfd5532cfcf2592a6e6fb4a68be54df15d9edb5ec60f73594a3db93e72219",
+    "var/t1086-lease01.json": "7929c1c357e9c6a8b3d63c65cfd8124ffb2ab5047adbe7023898c462c22bd0c4",
+    "var/t1086-lease01-active.json": "3a36dac79765b5a011b3f0373f4e455e33003e0d95390efb8afc26fe3d20f5b8",
+    "var/t1086-runtime01.json": "1564c34eb109b418abf4b6b4d0b4af912575f17f32ab6915ec0ba2d6f3f749f9",
+    "var/t1086_owned_cleanup.py": "82440ed30c4d7d95251e6e52f783629e42508bb64e09b8fd32b69ff7d5c4fd44",
+    "var/t1086_owned_cleanup02.py": "cc9f77e395b0231cf483e21984bdf0e3ed7308236ec69c7f9a9d124433b070c6",
+    "var/t1086-owned-cleanup01.log": "dc7367b1986a3a450e73d4c763d8e00338810bd98a6046f0dd1305cef4453cf9",
+    "var/t1086-owned-cleanup02.log": "ecc607f85a8040b5ce4a9c70ae8e9205707622f0849a9e23ac4e763a41499a19"
+  },
+  "execution_commit": "8ee8738e8e9cb362e81eb0e98b406b395247ef6d",
+  "loaded_backend_commit": "3d248031451cb23961bdf6e0ef7cb682a29fd9c3",
+  "requests": {
+    "original_paths": [
+      "/api/login",
+      "/api/characters/select",
+      "/api/pets/recall",
+      "/api/resync"
+    ],
+    "cleanup01_new_POSTs": 0,
+    "cleanup02_new_POSTs": [
+      "/api/logout"
+    ],
+    "total_recall": 1,
+    "total_resync": 1,
+    "total_cast": 0,
+    "total_summon": 0,
+    "total_logout": 1
+  },
+  "raw": {
+    "lines": 56,
+    "unique_records": 54,
+    "duplicates": [
+      {
+        "line": 13,
+        "epoch": 765,
+        "opcode": "46"
+      },
+      {
+        "line": 43,
+        "epoch": 766,
+        "opcode": "46"
+      }
+    ],
+    "opcode_counts_by_epoch": {
+      "765": {
+        "bc": 2,
+        "66": 1,
+        "43": 1,
+        "67": 7,
+        "68": 1,
+        "4a": 1,
+        "46": 1,
+        "44": 1,
+        "6a": 12,
+        "bd": 1,
+        "53": 1,
+        "8e": 1
+      },
+      "766": {
+        "66": 1,
+        "43": 1,
+        "67": 6,
+        "68": 1,
+        "4a": 1,
+        "46": 1,
+        "44": 1,
+        "6a": 12
+      }
+    },
+    "main_filtered_window_rows": 56,
+    "main_extra_tail": [],
+    "window_bounds_ms": [
+      2280238434.120916,
+      2280401231.53325
+    ],
+    "pre66_BC_765": {
+      "epoch": 765,
+      "received_ms": 2280238434.120916,
+      "data": "bc0000005c001d005300370007000700080020000e00620237006202410000"
+    },
+    "note": "Initial BC before66 is retained but not seeded into new lifecycle; 46 duplicated per entry."
+  },
+  "snapshot_prefixes": [
+    {
+      "snapshot": "fresh765",
+      "epoch": 765,
+      "matched_lifecycle_prefix_length": 6,
+      "revision": 6,
+      "raw_received_before_snapshot_not_in_projection": [
+        {
+          "opcode": "bd",
+          "received_ms": 2280238706.809958
+        }
+      ]
+    },
+    {
+      "snapshot": "before_recall",
+      "epoch": 765,
+      "matched_lifecycle_prefix_length": 7,
+      "revision": 7,
+      "raw_received_before_snapshot_not_in_projection": []
+    },
+    {
+      "snapshot": "recall_result",
+      "epoch": 765,
+      "matched_lifecycle_prefix_length": 11,
+      "revision": 11,
+      "raw_received_before_snapshot_not_in_projection": []
+    },
+    {
+      "snapshot": "recovered766",
+      "epoch": 766,
+      "matched_lifecycle_prefix_length": 6,
+      "revision": 6,
+      "raw_received_before_snapshot_not_in_projection": []
+    },
+    {
+      "snapshot": "cleanup766",
+      "epoch": 766,
+      "matched_lifecycle_prefix_length": 6,
+      "revision": 6,
+      "raw_received_before_snapshot_not_in_projection": []
+    }
+  ],
+  "recall": {
+    "receipt": {
+      "kind": "pet_recall",
+      "request_id": "e7cc8866-055a-40b0-a89c-66d9a5d42f54",
+      "active_slot": 0,
+      "pocket_slot": 5,
+      "source_generation": 1,
+      "epoch": 765,
+      "status": "confirmed"
+    },
+    "independent_result": "confirmed",
+    "wire_order": [
+      "BC",
+      "53",
+      "8E",
+      "67"
+    ]
+  },
+  "recovery": {
+    "proof": {
+      "accepted": true,
+      "epoch": 766,
+      "retry": 1,
+      "extra_used": false,
+      "actual_closes": {
+        "765": {
+          "epoch": 765,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        }
+      },
+      "manager_results": [
+        {
+          "epoch": 766,
+          "id": 366,
+          "result": 1
+        }
+      ],
+      "predecessor_close": {
+        "epoch": 765,
+        "complete": true,
+        "roles": [
+          "login",
+          "manager",
+          "zone"
+        ]
+      },
+      "goal": "online"
+    },
+    "metadata_bounds": {
+      "start": 740559485,
+      "end": 748263676,
+      "bytes": 7704191,
+      "limit": 16777216
+    },
+    "metadata_allowlist_rows": 25,
+    "single_manager_result": 1,
+    "extra_auth_used": false,
+    "map": "057"
+  },
+  "assets": {
+    "protected": [
+      {
+        "stage": "fresh_to_recall",
+        "differences": []
+      },
+      {
+        "stage": "recall_to_recovery",
+        "differences": []
+      },
+      {
+        "stage": "recovery_to_cleanup",
+        "differences": []
+      },
+      {
+        "stage": "early_recovery_to_cleanup",
+        "differences": []
+      }
+    ],
+    "pet_cross_entry": [
+      {
+        "key": "1:0",
+        "resource": 269,
+        "vitals_before": [
+          6,
+          26,
+          116,
+          33
+        ],
+        "vitals_after": [
+          6,
+          26,
+          116,
+          33
+        ],
+        "generation_before": 2,
+        "generation_after": 1,
+        "different_offsets": [],
+        "before96_99": "00000000",
+        "after96_99": "00000000",
+        "same92_95": true,
+        "before_sha256": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b",
+        "after_sha256": "602212afb7df11bfebd9b1c1e3ff662d2a62c28bca9ed8c4a27262e5a535f10b"
+      },
+      {
+        "key": "1:1",
+        "resource": 208,
+        "vitals_before": [
+          182,
+          58,
+          182,
+          58
+        ],
+        "vitals_after": [
+          182,
+          58,
+          182,
+          58
+        ],
+        "generation_before": 3,
+        "generation_after": 2,
+        "different_offsets": [],
+        "before96_99": "00000000",
+        "after96_99": "00000000",
+        "same92_95": true,
+        "before_sha256": "64f44eba5b5e1329500754c9a432b83fd27505a927d773191988ba42cf00988b",
+        "after_sha256": "64f44eba5b5e1329500754c9a432b83fd27505a927d773191988ba42cf00988b"
+      },
+      {
+        "key": "1:2",
+        "resource": 208,
+        "vitals_before": [
+          121,
+          35,
+          121,
+          35
+        ],
+        "vitals_after": [
+          121,
+          35,
+          121,
+          35
+        ],
+        "generation_before": 4,
+        "generation_after": 3,
+        "different_offsets": [],
+        "before96_99": "00000000",
+        "after96_99": "00000000",
+        "same92_95": true,
+        "before_sha256": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca",
+        "after_sha256": "077a7c768add33dd2b7de90dcb64c8ac3323571998867ab50e2f5427e247c6ca"
+      },
+      {
+        "key": "1:3",
+        "resource": 341,
+        "vitals_before": [
+          606,
+          74,
+          606,
+          74
+        ],
+        "vitals_after": [
+          606,
+          74,
+          606,
+          74
+        ],
+        "generation_before": 5,
+        "generation_after": 4,
+        "different_offsets": [],
+        "before96_99": "00000000",
+        "after96_99": "00000000",
+        "same92_95": true,
+        "before_sha256": "5dc64e0d28cfd2855f92c578b7216da5be23682169aa5596e40d37bad89ee0fa",
+        "after_sha256": "5dc64e0d28cfd2855f92c578b7216da5be23682169aa5596e40d37bad89ee0fa"
+      },
+      {
+        "key": "1:4",
+        "resource": 327,
+        "vitals_before": [
+          699,
+          68,
+          699,
+          68
+        ],
+        "vitals_after": [
+          699,
+          68,
+          699,
+          68
+        ],
+        "generation_before": 6,
+        "generation_after": 5,
+        "different_offsets": [],
+        "before96_99": "00000000",
+        "after96_99": "00000000",
+        "same92_95": true,
+        "before_sha256": "cddf7d380281067ed198c5244380ca97ce3f6ddc5869ac06f4995520433bad9c",
+        "after_sha256": "cddf7d380281067ed198c5244380ca97ce3f6ddc5869ac06f4995520433bad9c"
+      },
+      {
+        "key": "1:5",
+        "resource": 278,
+        "vitals_before": [
+          610,
+          58,
+          610,
+          65
+        ],
+        "vitals_after": [
+          610,
+          58,
+          610,
+          65
+        ],
+        "generation_before": 8,
+        "generation_after": 6,
+        "different_offsets": [
+          96,
+          97,
+          98,
+          99
+        ],
+        "before96_99": "781ef9bf",
+        "after96_99": "00000000",
+        "same92_95": true,
+        "before_sha256": "4ecc4e855a646cf9816b4c3bdc67623265711555ef5c4bac180d661ae1491535",
+        "after_sha256": "1a86dd12e55870e282bd0cd121318d490ee20670b58b30a3c986109d6973640e"
+      }
+    ],
+    "owner": {
+      "entity_id": 22,
+      "name": "1707120702",
+      "type": 0,
+      "cell": [
+        88,
+        113
+      ],
+      "level": 20,
+      "gold": 8004676,
+      "experience": "65639",
+      "base_experience": "65136",
+      "next_experience": "81751",
+      "free_points": 74,
+      "nickname": 1,
+      "budget": 4,
+      "stats": [
+        0,
+        17,
+        5,
+        15,
+        5,
+        3,
+        3,
+        1,
+        5,
+        0,
+        73,
+        15,
+        73,
+        15
+      ],
+      "color": 8569,
+      "appearance": 0,
+      "guild": {
+        "id": 0,
+        "name": "",
+        "rank": 0
+      },
+      "effects": [],
+      "hp": 73,
+      "max_hp": 73
+    },
+    "inventory": {
+      "pocket": {
+        "0": {
+          "slot": 0,
+          "item": 8326,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 10800,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "1": {
+          "slot": 1,
+          "item": 8593,
+          "count": 98,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "2": {
+          "slot": 2,
+          "item": 8115,
+          "count": 7,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "3": {
+          "slot": 3,
+          "item": 5905,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "4": {
+          "slot": 4,
+          "item": 5904,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "5": {
+          "slot": 5,
+          "item": 5906,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "6": {
+          "slot": 6,
+          "item": 5907,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "7": {
+          "slot": 7,
+          "item": 5908,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "8": {
+          "slot": 8,
+          "item": 5908,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "9": {
+          "slot": 9,
+          "item": 5909,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "10": {
+          "slot": 10,
+          "item": 5909,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "11": {
+          "slot": 11,
+          "item": 5910,
+          "count": 1,
+          "option": 1,
+          "option_level": 1,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "12": {
+          "slot": 12,
+          "item": 201,
+          "count": 1,
+          "option": 1,
+          "option_level": 1,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "14": {
+          "slot": 14,
+          "item": 201,
+          "count": 1,
+          "option": 1,
+          "option_level": 2,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "15": {
+          "slot": 15,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "16": {
+          "slot": 16,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "17": {
+          "slot": 17,
+          "item": 201,
+          "count": 1,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "18": {
+          "slot": 18,
+          "item": 319,
+          "count": 3,
+          "option": 0,
+          "option_level": 0,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        }
+      },
+      "equipment": {}
+    },
+    "skills": [
+      {
+        "skill": 1,
+        "level": 2,
+        "allocated_sp": 8
+      },
+      {
+        "skill": 2,
+        "level": 1,
+        "allocated_sp": 3
+      },
+      {
+        "skill": 4,
+        "level": 0,
+        "allocated_sp": 0
+      },
+      {
+        "skill": 8,
+        "level": 0,
+        "allocated_sp": 0
+      }
+    ],
+    "skill_points": 8,
+    "quests": {
+      "1": 2,
+      "2": 2
+    },
+    "mp_sequence": [
+      55,
+      58,
+      58
+    ],
+    "full_raw_equal_selected": false,
+    "selected_116B_plus_address_and92_95_preserved": true
+  },
+  "cleanup": {
+    "first_report_status": "cleanup_running",
+    "first_failure_external_log": "Page.expect_response timeout45000ms; zero logout dispatched",
+    "second_report_status": "normal_close_verified",
+    "misleading_inherited_actual_outcome": "recall_not_attempted",
+    "interpretation": "recall_not_attempted is cleanup constructor default; original recall remains confirmed and cleanup added no gameplay",
+    "terminal_close": {
+      "epoch": 766,
+      "complete": true,
+      "roles": [
+        "login",
+        "manager",
+        "zone"
+      ]
+    },
+    "offline_epoch": 767,
+    "retry": 1,
+    "lease_status": "released"
+  },
+  "source_count": 554,
+  "source_mismatches": [],
+  "limitations": [
+    "Original failed resync flow and cleanup01 report are not rewritten passed.",
+    "Recovery entry observes recalled selected MP58; does not settle general active HP/MP persistence debt or promise next login values.",
+    "No new skill/effect/save/SQL success claimed.",
+    "Only local preserved artifacts and bounded gameplay RX read; no live process or network verification."
+  ]
+}

@@ -1,0 +1,122 @@
+[
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1089-root/default-before.json",
+    "archive": "root/default-before.json.gz",
+    "bytes": 196483,
+    "sha256": "95ed303663629d44671e63b2df2b849bb7f97167a606410b65eb8fabce8a8667"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1089-root/default-result.json",
+    "archive": "root/default-result.json",
+    "bytes": 374,
+    "sha256": "1a893172b991715f1939f8d0043fe7d0011991ed595c64726083e30720a8701d"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1089-root/default-01.log",
+    "archive": "root/default-01.log.gz",
+    "bytes": 1529610,
+    "sha256": "d28d010e740eaa7ea90720e8e0e72ce7f7f46a3bd25c71daa038bc5a6ea0fc26"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1089-root/python-positive-01.log",
+    "archive": "root/python-positive-01.log",
+    "bytes": 23152,
+    "sha256": "b74070a17605d4bfb02d669000b84ab229d9696878ff7848ec3532c21113784d"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1089-root/other-ui-01.log",
+    "archive": "root/other-ui-01.log",
+    "bytes": 1563,
+    "sha256": "3e4b3c756187d19ae942f304fb435229d317786ca78c6491747582d8df2880bf"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1089-root/owner-ui-01.log",
+    "archive": "root/owner-ui-01.log",
+    "bytes": 2052,
+    "sha256": "7a0e17d0a42dee1e048db88e8f087b22e5f90fb03c0002fb066f8d2653e6dca8"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1089-root/self-ui-01.log",
+    "archive": "root/self-ui-01.log",
+    "bytes": 1303,
+    "sha256": "fa5367f04f4ee4851ff9a0f6b5b2d55caa1abb05282d8b39997739068645c597"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1089-root/quickbar-01.log",
+    "archive": "root/quickbar-01.log",
+    "bytes": 1473,
+    "sha256": "ab5eb540c9225834c58ec817845becda90c92eba9818925cbb632ca06440a80d"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1089-root/other-ui-bounds-02.log",
+    "archive": "root/other-ui-bounds-02.log",
+    "bytes": 1641,
+    "sha256": "354b4c03f696f75b906d7dfd249c72c4e8abfc680ca2761d40ba76bc7b56d724"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1089-root/owner-ui-bounds-02.log",
+    "archive": "root/owner-ui-bounds-02.log",
+    "bytes": 2052,
+    "sha256": "7a0e17d0a42dee1e048db88e8f087b22e5f90fb03c0002fb066f8d2653e6dca8"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1089-root/self-ui-bounds-02.log",
+    "archive": "root/self-ui-bounds-02.log",
+    "bytes": 1303,
+    "sha256": "fa5367f04f4ee4851ff9a0f6b5b2d55caa1abb05282d8b39997739068645c597"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1089-other-browser-01/report.json",
+    "archive": "normal-browser/report.json",
+    "bytes": 50463,
+    "sha256": "9a8c9bac1b986fa32450a99b605ef9d8c53c6b489c3770c64989b24425ed6852"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1089-other-browser-01/other-result-mobile-synthetic.png",
+    "archive": "normal-browser/other-result-mobile-synthetic.png",
+    "bytes": 77709,
+    "sha256": "15c5eb3cda1b25acc8dd0defc750e1f4f26f7642a8172437d75097867422d3e1"
+  },
+  {
+    "source": "/Users/jun/Repos/lrmm-web/var/t1089-other-browser-01/other-result-desktop-synthetic.png",
+    "archive": "normal-browser/other-result-desktop-synthetic.png",
+    "bytes": 82218,
+    "sha256": "bd917e3d995f39833fb0e4d760ce413eb1d764df58220841c67576bca99d9aa2"
+  },
+  {
+    "source": "/tmp/t1089-integration-review/report.json",
+    "archive": "independent/report.json",
+    "bytes": 1258,
+    "sha256": "cdf2a1919e93fd734f2097952133d57bd76ea09938994f3aaff007c388f9a96a"
+  },
+  {
+    "source": "/tmp/t1089-integration-review/js.log",
+    "archive": "independent/js.log",
+    "bytes": 209,
+    "sha256": "95a4b16c1c3eb33bf8b9b8557fc6dc7b2a8ea3ad3244406136b962f721dcfff8"
+  },
+  {
+    "source": "/tmp/t1089-integration-review/probe.py",
+    "archive": "independent/probe.py",
+    "bytes": 3079,
+    "sha256": "3dede1d5544979d2a8d5f140650fe6349206cd50854792c727935095c525b6ca"
+  },
+  {
+    "source": "/tmp/t1089-integration-review/backend-shapes.json",
+    "archive": "independent/backend-shapes.json",
+    "bytes": 13802,
+    "sha256": "a7b6194551fdc30d30ca838cdd9c3f22a8163733515dda02d3df37955dd7f87a"
+  },
+  {
+    "source": "/tmp/t1089-integration-review/python.log",
+    "archive": "independent/python.log",
+    "bytes": 264,
+    "sha256": "abf47dfe3aa066a16360df4d9a4488d276c4eab8978bf209419035b943353af5"
+  },
+  {
+    "source": "/tmp/t1089-integration-review/probe.js",
+    "archive": "independent/probe.js",
+    "bytes": 2409,
+    "sha256": "9ac2cd4706cbdf5810107fcc7fafcf37b1484dbfdb3a4241e9750406379e996f"
+  }
+]
