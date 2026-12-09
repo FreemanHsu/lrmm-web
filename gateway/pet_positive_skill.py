@@ -1,4 +1,4 @@
-"""Fixed own-pet18/3 -> owner primitives, without transport or state writes.
+"""Fixed own-pet18/3 -> owner or caster-self primitives; no state writes.
 
 The host owns current permission/configuration, the authenticated identity,
 entry/caster generations, exclusive attribution, shared pet cooldown and
@@ -31,6 +31,13 @@ def profile(caster):
                 target='owner')
 
 
+def self_profile(caster):
+    """The same verified constants, limited to the caster itself as target."""
+    candidate = profile(caster)
+    return (dict(candidate, profile_id='own-pet18-level3-self-pet-v1', target='self_pet')
+            if candidate is not None else None)
+
+
 def caster_variant(caster):
     """Only living variant0 is allowed; historical variant1 is dormant."""
     return None if profile(caster) is None else 0
@@ -52,6 +59,12 @@ def pet_positive_request(slot, owner_id, identity):
     return struct.pack('<BBBBH', 0x98, slot, 18, 3, owner_id) + identity
 
 
+def pet_positive_self_request(slot, owner_id, identity):
+    """Fixed18 target-kind equals caster slot; the private tail stays private."""
+    packet = pet_positive_request(slot, owner_id, identity)
+    return packet[:3] + bytes((slot,)) + packet[4:]
+
+
 class PetPositiveCast:
     """Latch adjacent caster16MP + matching99(1) + owner18:5 start45.
 
@@ -61,6 +74,14 @@ class PetPositiveCast:
     including if a later end arrives before the final MP evidence.
     """
 
+    _kind = 'pet_positive'
+    _owner_effects = True
+
+    @staticmethod
+    def _target_bounds(caster):
+        return {'kind': (3, 3), 'id': (0, 1023),
+                'entry_generation': (1, _SAFE_INTEGER)}
+
     def __init__(self, request_id, caster, target, before_mp, max_mp, barrier):
         if (type(request_id) is not str or not 1 <= len(request_id) <= 80
                 or not all(c.isascii() and (c.isalnum() or c in '-_')
@@ -68,8 +89,7 @@ class PetPositiveCast:
             raise ValueError('Invalid pet-positive request ID')
         if profile(caster) is None:
             raise ValueError('Invalid pet-positive caster')
-        bounds = {'kind': (3, 3), 'id': (0, 1023),
-                  'entry_generation': (1, _SAFE_INTEGER)}
+        bounds = self._target_bounds(caster)
         if (type(target) is not dict or set(target) != set(bounds)
                 or any(not _integer(target[key], *limits)
                        for key, limits in bounds.items())):
@@ -94,7 +114,7 @@ class PetPositiveCast:
     def public(self):
         """Frozen receipt facts only; host adds epoch/start/CD/prior metadata."""
         return deepcopy(dict(
-            kind='pet_positive', request_id=self.request_id, skill=18, level=3,
+            kind=self._kind, request_id=self.request_id, skill=18, level=3,
             caster=self._caster, target=self._target,
             expected=dict(mp=self._before_mp, cost=16, effect=5),
             status=self._state, mp_observed=self._mp_observed,
@@ -163,7 +183,7 @@ class PetPositiveCast:
             raise ValueError('Invalid parsed pet-positive alarm')
         self._last_sequence = seq
         if (parsed99['caster_kind'] != self._caster['slot']
-                or parsed99['skill'] != 18 or parsed99['target_kind'] != 3
+                or parsed99['skill'] != 18 or parsed99['target_kind'] != self._target['kind']
                 or parsed99['target_id'] != self._target['id']):
             return None
         result = parsed99['raw_result']
@@ -209,7 +229,8 @@ class PetPositiveCast:
             if row['effect'] == 5:
                 final_skill = row['skill']
         self._last_sequence = seq
-        if (parsed45['kind'] == 3 and parsed45['entity'] == self._target['id']
+        if (self._owner_effects and parsed45['kind'] == 3
+                and parsed45['entity'] == self._target['id']
                 and parsed45['action'] == 0 and final_skill is not None):
             if final_skill == 18:
                 self._effect_observed = True
@@ -222,3 +243,27 @@ class PetPositiveCast:
         if self._state == 'pending':
             self._state = 'unconfirmed'
         return self._state
+
+
+class PetPositiveSelfCast(PetPositiveCast):
+    """Observe a self-pet reply and its MP cost, never current pet effects.
+
+    Reuse strict adjacent-MP/alarm/45 validation and the shared RX watermark.
+    A valid45 only advances that watermark; no45 can establish or undo evidence.
+    """
+    _kind = 'pet_positive_self'
+    _owner_effects = False
+
+    @staticmethod
+    def _target_bounds(caster):
+        return {'kind': (caster['slot'], caster['slot']), 'id': (0, 1023),
+                'entry_generation': (1, _SAFE_INTEGER),
+                'generation': (caster['generation'], caster['generation'])}
+
+    def _result(self):
+        if self._state == 'pending' and self._mp_observed:
+            if self._raw_result == 1:
+                self._state = 'result_observed'
+            elif self._raw_result == 14:
+                self._state = 'resisted'
+        return None if self._state == 'pending' else self._state

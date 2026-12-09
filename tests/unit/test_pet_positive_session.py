@@ -16,7 +16,7 @@ from unittest.mock import patch
 from client import Connection, GameClient, ProtocolError
 from owner_pet_session import OwnerPetSession
 from pet_positive_session import PetPositiveSession
-from pet_positive_skill import pet_positive_request, profile
+from pet_positive_skill import pet_positive_request, pet_positive_self_request, profile
 from pet_snapshot import PetSnapshot
 from pet_target_session import PetTargetSession
 from skill_effect_session import SkillEffectSession
@@ -55,6 +55,19 @@ class Client(GameClient):
             return True
         await self._send_self_skill_guarded(owner_entity, final_guard,
             lambda owner, identity: pet_positive_request(caster_slot, owner, identity), 'PetPositive')
+
+    async def send_pet_positive_self(self, owner_entity, caster_slot, *, guard, on_write_started):
+        self.attempts.append((owner_entity, caster_slot))
+        self.entered.set()
+        if self.guard_probe:
+            self.guard_probe(guard)
+        def final_guard():
+            if not guard():
+                return False
+            on_write_started()
+            return True
+        await self._send_self_skill_guarded(owner_entity, final_guard,
+            lambda owner, identity: pet_positive_self_request(caster_slot, owner, identity), 'PetPositiveSelf')
 
 
 class Owner(PetPositiveSession, PetTargetSession, OwnerPetSession, SkillEffectSession):
@@ -211,7 +224,7 @@ class PetPositiveSessionTests(unittest.IsolatedAsyncioTestCase):
         for value in (None, {}, profile(self.obj['caster']) | {'mp_cost': 15},
                       profile(self.obj['caster']) | {'effect': True}):
             with patch.object(self.b, '_pet_positive_profile', return_value=value):
-                self.assertEqual(self.b.pet_positive_capability_view(), {'casters': []})
+                self.assertEqual(self.b.pet_positive_capability_view(), {'casters': [], 'self_casters': []})
                 with self.assertRaises(ValueError): await self.submit()
         self.assertEqual(self.b.client.attempts, [])
 

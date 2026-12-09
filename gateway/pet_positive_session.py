@@ -1,4 +1,4 @@
-"""Fixed pet18 -> current owner adapter; host owns all authoritative reduction.
+"""Fixed pet18 -> owner/caster-self adapter; host owns authoritative reduction.
 
 Initialize after PetTargetSession and SkillEffectSession. Route accepted BC/BD
 with before/after lifecycles, 45 AFTER owner effects, 99 after RX increment,
@@ -13,7 +13,8 @@ from bridge import now
 from client import ProtocolError
 from pet_control import parse_pet_control
 from pet_lifecycle import PetLifecycle
-from pet_positive_skill import PetPositiveCast, profile, caster_variant
+from pet_positive_skill import (PetPositiveCast, PetPositiveSelfCast, profile,
+                                self_profile, caster_variant)
 from pet_summon_session import strict_equal
 from pet_target_session import _cell
 from pet_target_skill import _integer, _SAFE_INTEGER
@@ -21,6 +22,13 @@ from skill_cast import skill_alarm
 from skill_effects import skill_effects, reduce_skill_effects, SelfSkillEffects
 
 SEND_TIMEOUT = REPLY_TIMEOUT = 3
+
+
+def _cast_type(target):
+    # Constructors strictly validate the selected shape before any reservation.
+    return (PetPositiveSelfCast if type(target) is dict
+            and type(target.get('kind')) is int and 0 <= target['kind'] <= 2
+            else PetPositiveCast)
 
 
 class PetPositiveSession:
@@ -100,6 +108,11 @@ class PetPositiveSession:
         pet = self._pet_positive_pet(obj['caster'])
         selected = self._pet_positive_verified_profile(obj['caster'])
         p, target = self.world['player'], obj['target']
+        is_self = _cast_type(target) is PetPositiveSelfCast
+        expected_target = dict(kind=3, id=p.get('entity_id'), entry_generation=self.entry_generation)
+        if is_self:
+            expected_target.update(kind=obj['caster']['slot'], generation=obj['caster']['generation'])
+            selected = self_profile(obj['caster'])
         stats = p.get('stats')
         if (type(stats) is not list or len(stats) != 14
                 or any(not _integer(v, 0, 65535) for v in stats)
@@ -108,17 +121,18 @@ class PetPositiveSession:
                 or not strict_equal(p.get('max_hp'), stats[12]) or p.get('status') == 1
                 or type(p.get('name')) is not str or not p['name']
                 or not _integer(p.get('entity_id'), 0, 1023)
-                or not strict_equal(target, dict(kind=3, id=p['entity_id'],
-                                                entry_generation=self.entry_generation))
+                or not strict_equal(target, expected_target)
                 or self.motion_proof is not True or self.motion_attack_tainted is not False
                 or self.pending is not None or self.world['combat']['target']):
             raise ValueError('请等待当前主人存活且停止战斗与移动')
-        effects = self._pet_positive_effects()
-        occupant = dict(effects.active).get(5)
-        if not written and occupant is not None:
-            raise ValueError('当前主人效果槽5已占用')
-        if written and occupant not in (None, 18):
-            raise ValueError('主人效果槽5归属已变化')
+        effects = None
+        if not is_self:
+            effects = self._pet_positive_effects()
+            occupant = dict(effects.active).get(5)
+            if not written and occupant is not None:
+                raise ValueError('当前主人效果槽5已占用')
+            if written and occupant not in (None, 18):
+                raise ValueError('主人效果槽5归属已变化')
         if not written and pet['stats'][11] < selected['mp_cost']:
             raise ValueError('当前宠物MP不足16')
         positions = []
@@ -126,10 +140,11 @@ class PetPositiveSession:
             actor = self.latest.get(slot, {})
             if (not strict_equal(actor.get('generation'), generation)
                     or actor.get('position_valid') is not True or not _cell(actor.get('cell'))
+                    or is_self and actor.get('position_requires_resync') is True
                     or not strict_equal(actor['cell'], actor.get('target'))):
                 raise ValueError('请等待主人与施法宠物的权威静止位置')
             positions.append(deepcopy(actor['cell']))
-        if max(abs(a - b) for a, b in zip(*positions)) > selected['max_distance']:
+        if not is_self and max(abs(a - b) for a, b in zip(*positions)) > selected['max_distance']:
             raise ValueError('主人超出宠物技能距离')
         if not written and now() < self._pet_target_cooldowns.get(self._pet_target_cd_key(obj['caster']), 0):
             raise ValueError('请等待本次宠物施放冷却结束')
@@ -139,21 +154,24 @@ class PetPositiveSession:
         return frozen, pet['stats'][11], effects
 
     def pet_positive_capability_view(self):
-        casters = []
+        casters, self_casters = [], []
         if self._pet_target_complete():
             for slot in range(3):
                 row = self.world.get('pets', {}).get(f'0:{slot}', {})
                 caster = {k: row.get(k) for k in ('slot', 'generation', 'resource', 'level')}
                 try:
                     self._pet_positive_pet(caster)
-                    # Keep eligibility visible during CD/pending, as pet_target
-                    # does; actual submission always validates every preimage.
+                except ValueError:
+                    continue
+                cooldown = self._pet_target_cooldowns.get(self._pet_target_cd_key(caster), 0)
+                self_casters.append(dict(caster=caster, profile=self_profile(caster), cooldown_until=cooldown))
+                try:
+                    # Owner effects are not evidence about the pet's effect slot.
                     self._pet_positive_effects()
                 except ValueError:
                     continue
-                casters.append(dict(caster=caster, profile=profile(caster),
-                    cooldown_until=self._pet_target_cooldowns.get(self._pet_target_cd_key(caster), 0)))
-        return deepcopy({'casters': casters})
+                casters.append(dict(caster=caster, profile=profile(caster), cooldown_until=cooldown))
+        return deepcopy({'casters': casters, 'self_casters': self_casters})
 
     def _pet_positive_view(self, operation):
         result = dict(operation['pure'].public(), epoch=operation['context'][0],
@@ -312,10 +330,11 @@ class PetPositiveSession:
         if operation is not None:
             try:
                 event = skill_effects(body)
-                expected = reduce_skill_effects(operation['effects'], event, epoch=self.epoch)
-                if not strict_equal(expected.public(), self._pet_positive_effects().public()):
-                    raise ValueError('Missing accepted owner effect reduction')
-                operation['effects'] = self._skill_effect_state
+                if not isinstance(operation['pure'], PetPositiveSelfCast):
+                    expected = reduce_skill_effects(operation['effects'], event, epoch=self.epoch)
+                    if not strict_equal(expected.public(), self._pet_positive_effects().public()):
+                        raise ValueError('Missing accepted owner effect reduction')
+                    operation['effects'] = self._skill_effect_state
                 operation['pure'].observe_effect(event, self.skill_rx_seq)
                 operation['observed_seq'] = self.skill_rx_seq
             except ValueError:
@@ -337,7 +356,8 @@ class PetPositiveSession:
             if (selected is None or not strict_equal(obj['expected'],
                     {k: selected[k] for k in ('skill', 'level', 'mp_cost')})):
                 raise ValueError('宠物正向技能能力已变化')
-            PetPositiveCast(obj['request_id'], obj['caster'], obj['target'], 16, 16, 0)
+            cast_type = _cast_type(obj['target'])
+            cast_type(obj['request_id'], obj['caster'], obj['target'], 16, 16, 0)
             cached = self._pet_positive_requests.get(obj['request_id'])
             if cached is not None:
                 if (not strict_equal(cached['intent'], obj) or cached['prior_session']
@@ -355,7 +375,7 @@ class PetPositiveSession:
             self._pet_positive_other_idle()
             if len(self._pet_positive_requests) >= 256:
                 raise ValueError('操作记录已达上限，请重新建立会话')
-            operation = dict(pure=PetPositiveCast(obj['request_id'], obj['caster'], obj['target'],
+            operation = dict(pure=cast_type(obj['request_id'], obj['caster'], obj['target'],
                 mp, frozen['max_mp'], self.skill_rx_seq), intent=obj, frozen=frozen,
                 character=frozen['character'], context=self._pet_target_context(),
                 owner_context=self.owner_pet_context, effects=effects,
@@ -384,7 +404,7 @@ class PetPositiveSession:
                 if not guard():
                     raise ProtocolError('Pet positive write context changed')
                 _, write_mp, write_effects = self._pet_positive_selection(obj)
-                operation['pure'] = PetPositiveCast(obj['request_id'], obj['caster'], obj['target'],
+                operation['pure'] = cast_type(obj['request_id'], obj['caster'], obj['target'],
                     write_mp, frozen['max_mp'], self.skill_rx_seq)
                 operation.update(write_started=True, write_started_ms=now(),
                                  rx_floor=self.skill_rx_seq, observed_seq=self.skill_rx_seq, effects=write_effects)
@@ -393,7 +413,9 @@ class PetPositiveSession:
                 self._publish_pet_positive()
 
             try:
-                await asyncio.wait_for(operation['context'][1].send_pet_positive(
+                sender = (operation['context'][1].send_pet_positive_self
+                          if cast_type is PetPositiveSelfCast else operation['context'][1].send_pet_positive)
+                await asyncio.wait_for(sender(
                     obj['target']['id'], obj['caster']['slot'], guard=guard,
                     on_write_started=on_write_started), SEND_TIMEOUT)
             except (Exception, asyncio.CancelledError) as error:
