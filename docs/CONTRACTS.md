@@ -1,3 +1,13 @@
+# 当前有效补充 · T970本人移动后4/9/10范围（覆盖旧仅C=T选择门）
+
+`owner_motion_envelope` Python/JS只做固定8格充分几何判定；必须当前静止怪物、实际报告C/T均在范围内，长段按原native score完整剩余方形检attrs<100，短邻段检两点。不能用时间、RTT、画面到达改写C或宣称服务器站定，远C9格近T仍拒绝。
+
+`OwnerMotionCommands`每次entry清目标集合但命令代次只增；所有普通move/stop/attack在等待request_lock前reserve，issued与seen目标都永久记入本entry。唯一新目标必须在实际Connection write gate之后匹配75/revision、send成功返回才confirmed；重复/ABA、早包、失败不给资格。底层无ticket发送unknown锁存至fresh66，不能被普通move洗白。写后drain期间代次变更沿既有自有连接恢复，不把pending留在线上。
+
+公开只读`world.owner_motion_eligibility`/同名SSE `{epoch,entry_generation,generation,kind,confirmed,target,motion_revision}`，仅内部上下文计算，不接受HTTP自带证明。4/9/10选择冻结当前proof、owner revision/实际C/T、目标完整前像、当前碰撞对象，98最后write gate全部重验；新意图或旧entry/实体/碰撞不能授权。已写98的MP/99归属不被后续被拒移动抹掉。其它技能分支不扩。
+
+正常UI额外要求本次普通command的整队local reached、相同目标与新revision，刷新不可恢复历史local move；移动完成首次刷新动作面板，资格/位置/碰撞/目标变化取消预览。UI只送既有epoch/request_id/expected/target。T970已集成df13f75e，相关187后端/9组JS套件/正常Chrome27及root目视通过，写后代次竞争另验；默认检查各段完成（原139、单项/余段0分别保留）；实服移动后施放尚待，不借合成成功冒充实服。见`evidence/t970-root`。
+
 ## T961 当前速攻术28本人接口
 
 独立owner_speed_profiles与owner_speed_verified绑定t961-speed-configuration三等级当前配置，旧T697 provider不扩许可。显式self_effect_candidates仅1/2/3/7/28，复用self_effect、/api/skill/self-effect和原私有本人身份/共享锁/冷却。28仅1..3级，MP50/60/70、效果13、名义持续240000/360000/480000、CD15000/20000/25000；fresh完整效果12和13同时为空才准发。任意skill占任一槽均拒绝；等级/MP/当前身份仍重新核对。MP+匹配99(1)+45开始三证确认；45结束先到不禁止迟到MP确认历史收据，但不能重开状态。新66不补旧ACK，刷新不补发。T964actual01已完成唯一3级三证与刷新，独立597/598新66恢复28:13，旧收据仍历史；不得重放首次流程。T967固定28lv3原表现只当前三证confirmed1且当前完整28:13 active，独立双ef556、双237、30tick完成31tick清理；root正常本人body后层、动作方向0 overlay、显式25ms，不改服务器方向或状态。45结束不直接删有限粒子，启动前已结束的迟到收据消费不补播；66/历史不播。T968当前600真实45结束、完整状态13缺席及423份保护资产已验，正常601退出；不据未知fresh剩余时间验证精确480000ms。攻击间隔/Windows仍欠。

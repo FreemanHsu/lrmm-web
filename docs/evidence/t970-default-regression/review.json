@@ -1,0 +1,16 @@
+{
+  "commit": "df13f75e272943c9b541e712054bb9523afc30d2",
+  "python_run": 7254,
+  "python_skipped": 3,
+  "python_seconds": 290.448,
+  "original_command_exit": 139,
+  "failed_command": "node tests/js/test_pet_synthesis_ui.js",
+  "individual_rerun_exit": 0,
+  "remaining_script_exit": 0,
+  "source_stable": true,
+  "status": "all_required_sections_completed_across_recorded_runs_original_crash_retained",
+  "limits": [
+    "Not a single full-command zero exit",
+    "Not actual server, randomized outcome, persistence or Windows acceptance"
+  ]
+}

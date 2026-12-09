@@ -1,0 +1,13 @@
+{
+  "gateway_pid": 32803,
+  "ssh_pid": 32802,
+  "phase": "offline",
+  "epoch": 601,
+  "world_empty": true,
+  "pending_empty": true,
+  "zone_connections": 0,
+  "listener_only": true,
+  "source_record": "var/t967-loaded-runtime.json",
+  "action": "SIGINT owned idle gateway; start.sh cleans own SSH",
+  "at_utc": "2026-12-09T09:59:55.497184+00:00"
+}
