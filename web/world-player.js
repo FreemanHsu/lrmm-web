@@ -231,7 +231,7 @@ function upsertRemote(e){
  // An observation-only projection must not restart or stop a moving actor.
  // All other authoritative entity changes retain the existing upsert behavior.
  if(existing&&previous&&[...new Set([...Object.keys(previous),...Object.keys(e)])]
-  .filter(k=>!['skill_observations','area_skill_observations'].includes(k)).every(k=>JSON.stringify(previous[k])===JSON.stringify(e[k])))return;
+  .filter(k=>!['skill_observations','area_skill_observations','pet_skill_observations'].includes(k)).every(k=>JSON.stringify(previous[k])===JSON.stringify(e[k])))return;
  const cell={x:e.cell[0],y:e.cell[1]},r=new N.Simulation(nav,cell,cell,{budget:e.budget,petCount:0});
  if(Number.isInteger(e.direction)&&e.direction>=0&&e.direction<8)r.player.direction=e.direction;
  r.catchupEnabled=false;
@@ -263,7 +263,7 @@ function liveEvent(e){
  window.gameplay?.event(e);window.questActionUI?.event(e);window.inventoryTransferUI?.event(e);window.inventoryDragUI?.event(e);window.petStatItemUI?.event(e,live.generation);window.dyeItemUI?.event(e,live.generation);window.returnScrollUI?.event(e,live.generation);window.petTargetUI?.event(e,live.generation);window.equipmentEnchantUI?.event(e,live.generation);window.selfEvasionUI?.event(e);window.petHealUI?.event(e,live.generation);window.fireballUI?.event(e,live.generation);window.monsterStunUI?.event(e,live.generation);window.areaStunUI?.event(e,live.generation);window.areaHealUI?.event(e,live.generation);window.areaDamageUI?.event(e,live.generation);
  // Only newly accepted live operation events may start visuals. Full state,
  // history and duplicate receipts never replay an earlier cast.
- if(e.type==='pet_target_operation'&&live.ready&&healContext?.world===liveWorld&&healContext.epoch===e.epoch&&healContext.generation===live.generation&&window.petTargetUI?.operation!==oldPetTarget&&window.petTargetUI?.operation?.request_id===e.operation?.request_id){
+ if(e.type==='pet_target_operation'&&e.operation?.skill===20&&e.operation?.level===2&&live.ready&&healContext?.world===liveWorld&&healContext.epoch===e.epoch&&healContext.generation===live.generation&&window.petTargetUI?.operation!==oldPetTarget&&window.petTargetUI?.operation?.request_id===e.operation?.request_id){
   const op=window.petTargetUI.operation,t=op.target,identities={caster:{...op.caster},target:{key:'4:'+t.id,resource:t.resource,entry_generation:t.generation}},binding=petTargetBinding(identities);
   if(window.petTargetPresentation?.observe(op,healContext,binding)&&binding){
    const active=(healContext.petTargetBindings||[]).map(petTargetBinding).filter(b=>b&&b.caster.slot!==binding.caster.slot);

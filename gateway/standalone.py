@@ -723,6 +723,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
    self.world['combat']['events']=(self.world['combat']['events']+[event])[-60:]
    self.emit('combat',**event)
   elif op==0x45:
+   self.observe_pet_target_effect(b)
    self.observe_monster_skill_end(b)
    effect=self.observe_skill_effect_state(b)
    self.observe_evasion_effect(effect)

@@ -1,0 +1,20 @@
+test_adjacent_debit_natural_recovery_and_wrong_skill (test_pet_debuff_family.PetDebuffPureTests.test_adjacent_debit_natural_recovery_and_wrong_skill) ... ok
+test_cost_16_and_both_orders_preserve_server_result (test_pet_debuff_family.PetDebuffPureTests.test_cost_16_and_both_orders_preserve_server_result) ... ok
+test_exact_profiles_variant_and_11_byte_codec (test_pet_debuff_family.PetDebuffPureTests.test_exact_profiles_variant_and_11_byte_codec) ... ok
+test_pet_observation_exact_end_unknown_stale_and_clone (test_pet_debuff_family.PetDebuffPureTests.test_pet_observation_exact_end_unknown_stale_and_clone) ... ok
+test_15_end_before_late_mp_and_duplicate_99_never_reopen (test_pet_debuff_family.PetDebuffSessionTests.test_15_end_before_late_mp_and_duplicate_99_never_reopen) ... ok
+test_45_alone_is_not_success_or_mp_evidence (test_pet_debuff_family.PetDebuffSessionTests.test_45_alone_is_not_success_or_mp_evidence) ... ok
+test_both_orders_real_reducer_sender_and_dedupe (test_pet_debuff_family.PetDebuffSessionTests.test_both_orders_real_reducer_sender_and_dedupe) ... ok
+test_observation_preserves_same_generation_hit_move_but_clears_boundaries (test_pet_debuff_family.PetDebuffSessionTests.test_observation_preserves_same_generation_hit_move_but_clears_boundaries) ... ok
+test_per_pet_cooldown_attack_history_and_request_limit_remain (test_pet_debuff_family.PetDebuffSessionTests.test_per_pet_cooldown_attack_history_and_request_limit_remain) ... ok
+test_queued_natural_recovery_and_adjacent_16_debit (test_pet_debuff_family.PetDebuffSessionTests.test_queued_natural_recovery_and_adjacent_16_debit) ... ok
+test_relogin_missing_evidence_never_replays_or_backfills (test_pet_debuff_family.PetDebuffSessionTests.test_relogin_missing_evidence_never_replays_or_backfills) ... ok
+test_strict_profile_expected_variant_and_insufficient_mp_no_write (test_pet_debuff_family.PetDebuffSessionTests.test_strict_profile_expected_variant_and_insufficient_mp_no_write) ... ok
+test_unknown_action_clears_observation_without_ack_or_late_reopen (test_pet_debuff_family.PetDebuffSessionTests.test_unknown_action_clears_observation_without_ack_or_late_reopen) ... ok
+test_unrelated_or_prewrite_success_and_automatic_combat_never_project (test_pet_debuff_family.PetDebuffSessionTests.test_unrelated_or_prewrite_success_and_automatic_combat_never_project) ... ok
+test_write_guard_rechecks_new_family_mp_variant_and_context (test_pet_debuff_family.PetDebuffSessionTests.test_write_guard_rechecks_new_family_mp_variant_and_context) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.082s
+
+OK

@@ -1,0 +1,45 @@
+test_21_receipt_and_authoritative_monster_hp_do_not_create_stun (test_pet_debuff_integration.PetDebuffIntegrationTests.test_21_receipt_and_authoritative_monster_hp_do_not_create_stun) ... ERROR
+test_dispatch_45_end_before_mp_and_wrong_skill_isolation (test_pet_debuff_integration.PetDebuffIntegrationTests.test_dispatch_45_end_before_mp_and_wrong_skill_isolation) ... ERROR
+test_phase_clears_observation_without_late_result_ack (test_pet_debuff_integration.PetDebuffIntegrationTests.test_phase_clears_observation_without_late_result_ack) ... ok
+test_actual_combat_packet_invalidates_pending_automatic_attribution (test_pet_target_integration.PetTargetIntegrationTests.test_actual_combat_packet_invalidates_pending_automatic_attribution) ... ok
+test_known_pet_attack_history_disables_same_actor_until_new_entry (test_pet_target_integration.PetTargetIntegrationTests.test_known_pet_attack_history_disables_same_actor_until_new_entry) ... ok
+test_moving_pet76_and_stationary_attacked_pet_remain_blocked (test_pet_target_integration.PetTargetIntegrationTests.test_moving_pet76_and_stationary_attacked_pet_remain_blocked) ... ok
+test_owner_mp_does_not_ack_pet_and_reverse_two_proofs (test_pet_target_integration.PetTargetIntegrationTests.test_owner_mp_does_not_ack_pet_and_reverse_two_proofs) ... ok
+test_phase_ends_pending_and_late99_never_acknowledges (test_pet_target_integration.PetTargetIntegrationTests.test_phase_ends_pending_and_late99_never_acknowledges) ... ok
+test_real_owner_reducer_and_alarm_confirm_without_owner_cd (test_pet_target_integration.PetTargetIntegrationTests.test_real_owner_reducer_and_alarm_confirm_without_owner_cd) ... ok
+test_real_pet76_stationary_position_survives_and_can_cast (test_pet_target_integration.PetTargetIntegrationTests.test_real_pet76_stationary_position_survives_and_can_cast) ... ok
+
+======================================================================
+ERROR: test_21_receipt_and_authoritative_monster_hp_do_not_create_stun (test_pet_debuff_integration.PetDebuffIntegrationTests.test_21_receipt_and_authoritative_monster_hp_do_not_create_stun)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_pet_debuff_integration.py", line 39, in test_21_receipt_and_authoritative_monster_hp_do_not_create_stun
+    await self.prepare(341);await self.use();await self.mp();await self.alarm(21)
+                                                   ~~~~~~~^^
+TypeError: 'int' object is not callable
+
+======================================================================
+ERROR: test_dispatch_45_end_before_mp_and_wrong_skill_isolation (test_pet_debuff_integration.PetDebuffIntegrationTests.test_dispatch_45_end_before_mp_and_wrong_skill_isolation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.4/Frameworks/Python.framework/Versions/3.14/lib/python3.14/asyncio/base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/jun/Repos/lrmm-web/tests/unit/test_pet_debuff_integration.py", line 34, in test_dispatch_45_end_before_mp_and_wrong_skill_isolation
+    await self.mp();await self.alarm(15)
+          ~~~~~~~^^
+TypeError: 'int' object is not callable
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.164s
+
+FAILED (errors=2)

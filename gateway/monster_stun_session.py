@@ -174,6 +174,7 @@ class MonsterStunSession(FireballSession):
         target_state.pop('received_ms', None)
         target_state.pop('skill_observations', None)
         target_state.pop('area_skill_observations', None)
+        target_state.pop('pet_skill_observations', None)
         observation = self._current_monster_observation(entity)
         if observation is None:
             raise ValueError('目标怪物观察会话已变化，请重新同步')

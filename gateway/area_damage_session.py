@@ -174,6 +174,7 @@ class AreaDamageSession(AreaHealSession):
         target_state.pop('received_ms', None)
         target_state.pop('skill_observations', None)
         target_state.pop('area_skill_observations', None)
+        target_state.pop('pet_skill_observations', None)
         current.update(positions=positions, target=target_state)
         from bridge import now
         if now() < self.skill_cooldown_until:
