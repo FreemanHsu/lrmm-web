@@ -1,0 +1,16 @@
+{
+  "kind": "root_review_assumption_failure",
+  "assertion": "raw epochs equal before_epoch+1,+2",
+  "expected": [
+    691,
+    692
+  ],
+  "actual": [
+    692,
+    693
+  ],
+  "effect": "No proof written; downstream preparation found no proof/args; no actual11 game action",
+  "driver_report_status": "partial",
+  "driver_normal_close": true,
+  "actual_offline_epoch": 694
+}

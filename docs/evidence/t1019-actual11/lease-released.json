@@ -1,0 +1,85 @@
+{
+  "owner": "root",
+  "status": "released",
+  "character": "1707120702",
+  "slot": 2,
+  "purpose": "T1019 bounded ordinary208 growth, at most3 current197 kills only after each full settlement",
+  "source_commit": "6187d2829e0f5dfea6455f5ddea4cd1d3e760724",
+  "loaded_gateway_commit": "6187d2829e0f5dfea6455f5ddea4cd1d3e760724",
+  "gateway_pid": 70750,
+  "ssh_pid": 70749,
+  "session": 61457,
+  "before_offline_epoch": 694,
+  "offline_state_sha256": "427c1c9bf6a1ba307d2f0b98c338ebc9eeb0333d71e0da69201c2f99b3950759",
+  "account_ref": "configured test account (not emitted)",
+  "expected_end": "One summon, at most3 distinct current197 attacks with full raw settlement between each,24 total segments,600sec, immediate health-stop, optional120sec zeroPOST natural observation after verified kill only; one normal recall/resync/logout; no item/skill/loot",
+  "started_at_utc": "2026-12-09T15:26:01.617320+00:00",
+  "before": {
+    "level": 19,
+    "experience": "59500",
+    "map": "023",
+    "gold": 6474499,
+    "pocket1": {
+      "resource": 208,
+      "level": 20,
+      "experience": "65669",
+      "hp": 182,
+      "max_hp": 182,
+      "mp": 58,
+      "max_mp": 58
+    },
+    "pockets": 6,
+    "active": 0,
+    "cell": [
+      189,
+      126
+    ]
+  },
+  "before_owned_close": {
+    "epoch": 693,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "ended_offline_epoch": 697,
+  "released_at_utc": "2026-12-09T15:28:03.301088+00:00",
+  "root_review": "var/t1019-actual11/root-review.json",
+  "outcome": {
+    "status": "verified_slot2_growth_baseline",
+    "report_sha256": "2a0e3dd16fe7120de12d18185c193f8cca528c1f4170f6f1a719ff716d4f8b15",
+    "source_commit": "6187d2829e0f5dfea6455f5ddea4cd1d3e760724",
+    "baseline_step": "before_normal_close",
+    "baseline_state_sha256": "b87ef1bbb2cf57d4de85d8cf92cfc786bae021fc111cf7d8f92584baab15b501",
+    "full_other_assets_verified": true,
+    "raw_replay_verified": true,
+    "normal_close_verified": true,
+    "raw_sha256": "ab89d0dbcaed45f92efa16768a21d158a4d6b34f2e455313ea2c8464eccbdfc1",
+    "kills_verified": 3,
+    "owner_level": 20,
+    "owner_xp": "67300",
+    "pet_level": 20,
+    "pet_xp": "73469",
+    "pet_stats": [
+      182,
+      58,
+      182,
+      58
+    ],
+    "xp_delta_owner_and_pet": 7800,
+    "normal_recall": true,
+    "recovery_epoch": 696,
+    "offline_epoch": 697,
+    "stop_reason": "bounded_growth_observed",
+    "save_claim": "Bounded current full growth/assets/208 vitals after recall and owned recovery only; general prior cross-entry vitals debt remains",
+    "natural_wait": {
+      "seconds_limit": 120,
+      "elapsed_seconds": 1.148467707913369,
+      "reason": "actual_full_hp_mp",
+      "zero_POST": true,
+      "healing_inferred": false
+    }
+  }
+}
