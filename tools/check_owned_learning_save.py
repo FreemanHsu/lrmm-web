@@ -39,8 +39,8 @@ def expected(report):
     for world in (before,after):
         require(world['player']['name']=='arlen1707' and world['player']['type']==0
                 and world['skills_snapshot_complete'] is True,'Owned full skill state required')
-    require(all(report['stages'][k] is True for k in ('returned','learned','allocated')),'Three confirmed prerequisites required')
-    for kind,path in (('returned','/api/inventory/use-return-scroll'),('learned','/api/skills/learn'),('allocated','/api/skills/allocate')):
+    require(all(report['stages'][k] is True for k in ('learned','allocated')),'Three confirmed prerequisites required')
+    for kind,path in (('learned','/api/skills/learn'),('allocated','/api/skills/allocate')):
         rows=[q for q in report['requests'] if q['path']==path]; require(len(rows)==1,'Exactly one asset intent required')
         receipt=report['receipts'][kind]
         if kind=='returned':receipt=receipt['operation']
@@ -52,8 +52,14 @@ def expected(report):
     inventory=lambda w:sorted([[2,i['item'],kind,int(slot),i['count']] for name,kind in (('pocket',0),('equipment',2)) for slot,i in w['inventory'][name].items()])
     wanted=inventory(before); source=before['inventory']['pocket']['1']
     require(source['item']==8593 and source['count']>0,'Actual return source required')
-    row=[2,8593,0,1,source['count']];require(wanted.count(row)==1,'Unique source slot required');wanted.remove(row)
-    if source['count']>1:wanted.append([2,8593,0,1,source['count']-1])
+    row=[2,8593,0,1,source['count']];require(wanted.count(row)==1,'Unique source slot required')
+    returns=[q for q in report['requests'] if q['path']=='/api/inventory/use-return-scroll']
+    if report['stages']['returned']:
+        require(len(returns)==1 and report['receipts']['returned']['operation']['status']=='confirmed','One confirmed return required')
+        wanted.remove(row)
+        if source['count']>1:wanted.append([2,8593,0,1,source['count']-1])
+    else:
+        require(before['map']=='057' and not returns and report.get('return_skipped'),'Fresh057 skips return without expenditure')
     require(inventory(after)==sorted(wanted),'All bag/equipment counts and slots differ')
     result=[[0,after['player']['gold'],after['skill_points'],0,1]]+[[1,s['skill'],s['level'],s['allocated_sp'],1] for s in skills(after)]+inventory(after)
     require(len(result)<160 and all(type(v)is int and v>=0 for row in result for v in row),'Bounded exact integer expected rows required')

@@ -241,7 +241,8 @@ class Flow:
     def once(self, stage, selector, body):
         require(stage in PATHS and stage not in self.attempted and not self.stages[stage], 'Lifetime operation already attempted')
         predecessor = {'learned':'returned','allocated':'learned','cast':'allocated'}.get(stage)
-        require(not predecessor or self.stages[predecessor], 'Previous stage not confirmed')
+        require(not predecessor or self.stages[predecessor] or
+                stage == 'learned' and self.initial['world']['map'] == '057', 'Previous stage not confirmed')
         self.attempted.add(stage)  # reserve even if click/HTTP fails
         self.x.report['attempted'] = sorted(self.attempted); self.x.save()
         self.x.click(selector, PATHS[stage], body, fresh=True)
@@ -300,22 +301,26 @@ def run(x, raw, *, stop_after='cast'):
     p.wait_for_function('!!window.returnScrollUI && !!window.skillLearningUI && !!window.skillAllocationUI && !!window.ownerWeakenUI')
     x.select_owned_character(0,CHARACTER); s=x.wait(ready); x.snapshot('fresh_entry',s)
     flow=Flow(x,s); flow.check(s,'fresh_assets'); owner_motion(s)
-    item=deepcopy(s['world']['inventory']['pocket']['1']); cap=ordinary_return_scroll(item,1)
-    require(cap is not None and s['return_scroll_capabilities']=={'profiles':[cap]},'Fresh ordinary8593 slot1 capability required')
-    x.panel('bag')
-    def preview_return():
-        p.locator('#bag-grid [data-slot="1"]').click(); p.locator('#inventory-use-return-scroll').click()
-    cancel_preview(x,preview_return,'#return-scroll-cancel','return-preview')
-    before=flow.check(x.snapshot('before_return'),'before_return'); flow.budget(before)
-    require(before['world']['inventory']['pocket']['1']==item,'Return source changed')
-    preview_return(); offset=raw.stat().st_size
-    rid=flow.once('returned','#return-scroll-confirm',dict(epoch=before['epoch'],source_slot=1,expected=item))
-    s=x.wait(lambda s:terminal(s,'returned',rid),timeout=45); x.snapshot('return_result',s)
-    proof=return_proofs(read_rows(raw,offset),before['epoch'],s['epoch'],item)
-    x.report['return_raw_proof']=proof; x.save(); return_receipt(before,s,item,rid,proof)
-    flow.confirmed('returned',s,dict(operation=s['return_scroll_operation'],raw=proof)); flow.anchor(s); x.shot('returned')
     if s['world']['map'] != '057':
-        x.report['status']='confirmed_return_destination_not_057'; x.save(); return
+        item=deepcopy(s['world']['inventory']['pocket']['1']); cap=ordinary_return_scroll(item,1)
+        require(cap is not None and s['return_scroll_capabilities']=={'profiles':[cap]},'Fresh ordinary8593 slot1 capability required')
+        x.panel('bag')
+        def preview_return():
+            p.locator('#bag-grid [data-slot="1"]').click(); p.locator('#inventory-use-return-scroll').click()
+        cancel_preview(x,preview_return,'#return-scroll-cancel','return-preview')
+        before=flow.check(x.snapshot('before_return'),'before_return'); flow.budget(before)
+        require(before['world']['inventory']['pocket']['1']==item,'Return source changed')
+        preview_return(); offset=raw.stat().st_size
+        rid=flow.once('returned','#return-scroll-confirm',dict(epoch=before['epoch'],source_slot=1,expected=item))
+        s=x.wait(lambda s:terminal(s,'returned',rid),timeout=45); x.snapshot('return_result',s)
+        proof=return_proofs(read_rows(raw,offset),before['epoch'],s['epoch'],item)
+        x.report['return_raw_proof']=proof; x.save(); return_receipt(before,s,item,rid,proof)
+        flow.confirmed('returned',s,dict(operation=s['return_scroll_operation'],raw=proof)); flow.anchor(s); x.shot('returned')
+        if s['world']['map'] != '057':
+            x.report['status']='confirmed_return_destination_not_057'; x.save(); return
+    else:
+        x.report['return_skipped'] = 'Fresh complete057 entry; no return item needed or resent'
+        x.save()
     # Existing bounded normal-party movement; NPC coordinates are planning hints.
     s=checked_walk(x,flow,[85,118],limit=24,stop_when=near_npc)
     flow.check(s,'near_npc'); flow.budget(s); npc(s,256,near=True); x.shot('near-choice-mirror')

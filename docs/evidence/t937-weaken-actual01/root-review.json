@@ -1,0 +1,33 @@
+{
+  "status": "confirmed_return_only_driver_handoff_history_error",
+  "source_commit": "c00090a225da9d8875dda03c8f883caca7ff95cf",
+  "return_epoch": 543,
+  "normal_offline_epoch": 544,
+  "source_hashes_stable": true,
+  "counts": {
+    "8593_before": 96,
+    "8593_after": 95,
+    "gold_before": 4169224835,
+    "gold_after": 4169224835,
+    "sp_before": 90,
+    "sp_after": 90
+  },
+  "confirmed": [
+    "one real85/B0/66/68 return114->057[92,109]",
+    "cancel zero POST",
+    "normal logout and no learning/allocation/cast"
+  ],
+  "failure": "Asset helper rejected a completed transition history object as an active handoff; product transition already complete.",
+  "root_asset_review": "No protected economic/skill/identity changes beyond one8593. Fresh67 bounded543 three3709 clocks accepted. Existing2035/2034 MP731->712 cross-entry observation remains an explicit unresolved recovery debt; not fixed or accepted as persistence parity.",
+  "next": "Fresh057 login skips return entirely; no replay of consumed scroll. Continue unique learning/allocation/cast with independent fresh preimage.",
+  "limits": [
+    "No full recovery/relogin/SQL proof for this return in this report.",
+    "No learned9 or spent GP/SP; do not call complete client flow passed."
+  ],
+  "artifact_sha256": {
+    "report.json": "7d641bb0a6a0c2d08830cf243109e5a297e3a8b23367dbf91f9f3bf52f04c029",
+    "return-preview.png": "71ae62cc254a44f8ac77456eca39eee99c997d134604b574d64c37f2659505b9",
+    "packets.ndjson": "0961a2ad202ec8750f3678099ca079400b407e60b0e46ce2a3a7f1c08d7d50c5",
+    "asset-review.json": "f3b89f6e028586abf61870fe102a7c4e1d1a69ac7a6d14b115fd64ffd8445b88"
+  }
+}

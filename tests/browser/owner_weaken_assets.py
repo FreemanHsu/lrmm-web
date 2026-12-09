@@ -19,7 +19,12 @@ def _scope(s):
     w = s['world']; p = w['player']; collision = w.get('map_collision') or {}
     require(w['map'] in SUPPORTED_MAPS and s.get('map') == w['map']
             and collision.get('status') == 'active' and collision.get('map') == w['map']
-            and collision.get('epoch') == s['epoch'] and not s.get('transition'),
+            and collision.get('epoch') == s['epoch']
+            and (not s.get('transition') or
+                 s['transition'].get('epoch') == s['epoch'] and
+                 s['transition'].get('to_map') == w['map'] and
+                 type(s['transition'].get('completed_ms')) in (int, float) and
+                 s['transition']['completed_ms'] <= s['bridge_ms']),
             'Supported complete current map entry required')
     require(p['name'] == 'arlen1707' and p['type'] == 0 and p['level'] == 200
             and p.get('status', 0) == 0 and p['hp'] > 0, 'Living owned Lv200 owner required')

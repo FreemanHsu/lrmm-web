@@ -90,6 +90,14 @@ class OwnerWeakenAssetsTests(unittest.TestCase):
             bad = deepcopy(a); edit(bad)
             with self.assertRaises(AssertionError): d.check(bad, bad, bad)
 
+    def test_completed_transition_history_is_not_an_active_handoff(self):
+        a=initial(); b=synthetic(a,returned=True)
+        b['transition']=dict(epoch=b['epoch'],to_map='057',completed_ms=b['bridge_ms'])
+        self.assertTrue(d.check(a,a,b,returned=True)['safe'])
+        for field,value in (('epoch',a['epoch']),('to_map','114'),('completed_ms',None),('completed_ms',b['bridge_ms']+1)):
+            bad=deepcopy(b);bad['transition'][field]=value
+            with self.subTest(field=field), self.assertRaises(AssertionError):d.check(a,a,bad,returned=True)
+
     def test_source_last_scroll_disappears_only_with_reviewed_return(self):
         a = initial(); a['world']['inventory']['pocket']['1']['count'] = 1
         b = deepcopy(a); del b['world']['inventory']['pocket']['1']
