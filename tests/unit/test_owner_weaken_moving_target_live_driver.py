@@ -132,7 +132,10 @@ class MovingTargetTests(unittest.TestCase):
 
     def test_shared_cast_path_uses_only_two_previews_and_one_confirmation(self):
         x,flow,s=transport()
+        order=[];raw=Mock();offset=Mock(st_size=123)
+        raw.stat.side_effect=lambda:order.append('capture_offset') or offset
         def snapshot(label,state=None):
+            if label=='moving_target_before_confirm':order.append('counter_snapshot')
             value=x.state() if state is None else state
             x.report['steps'].append(dict(step=label,state=deepcopy(value)))
             return value
@@ -145,13 +148,14 @@ class MovingTargetTests(unittest.TestCase):
         with patch.object(d,'prepare_cast_target') as static,patch.object(d,'prepare_moving_target') as moving, \
              patch.object(d,'recover_and_relogin') as recover,patch.object(d,'read_rows',return_value=[]), \
              patch.object(assets.d,'check',return_value={'safe':True}):
-            d.cast_and_recover(x,flow,s,Mock())
+            d.cast_and_recover(x,flow,s,raw)
         static.assert_not_called();moving.assert_not_called();recover.assert_not_called()
         self.assertEqual(x.click.call_count,1)
         self.assertEqual(x.report['attempted'],['cast'])
         selectors=[c.args[0] for c in x.page.locator.call_args_list]
         self.assertEqual(selectors.count('#owner-weaken-select'),2)
         self.assertEqual(selectors.count('#owner-weaken-cancel'),1)
+        self.assertEqual(order,['capture_offset','counter_snapshot'])
         x.write.assert_not_called()
 
     def test_terminal_preserved_before_asset_failure_or_rejected_stop(self):

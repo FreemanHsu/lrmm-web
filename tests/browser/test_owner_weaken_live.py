@@ -750,12 +750,17 @@ def cast_and_recover(x,flow,s,raw,*,stationary_only=False):
         require(p.evaluate(f'{ui}.previewValid()') is True, 'Moving preview expired before confirm; no cast')
     if flow.moving_target:
         x.report['moving_target_selected_preimage']=deepcopy(frozen); x.save()
+        # Capture before the authoritative snapshot used for RX counters.
+        # Any packet between that snapshot and the click must remain available;
+        # finish_moving_target still cuts by the snapshot bridge_ms bounds.
+        cast_capture_offset=raw.stat().st_size
         confirm_moving_target(x,flow,body,frozen)
     if flow.moving_target:
         x.report['moving_target_outcome']=dict(cast_terminal='attempt_not_completed',
             asset_review='pending_root_review',recovery_save='recovery_pending',root_review_required=True)
         x.save()
-    offset=raw.stat().st_size; rid=flow.once('cast','#'+prefix+'-confirm',body)
+    offset=cast_capture_offset if flow.moving_target else raw.stat().st_size
+    rid=flow.once('cast','#'+prefix+'-confirm',body)
     s=x.wait(lambda s:s['epoch']!=flow.epoch or terminal(s,'cast',rid)); x.snapshot('cast_result',s)
     if flow.moving_target:
         # Preserve the terminal even if the raw capture is absent/truncated.
