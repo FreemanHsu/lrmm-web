@@ -1,0 +1,74 @@
+{
+  "report.json.gz": {
+    "source": "var/t1019-actual06/report.json",
+    "source_sha256": "fe21298b2c8e7244ea1834cf01e5ffb0498ed27c87b5ee2f881b620f27194dde",
+    "sha256": "fe8ce148ecf7ccfe61abfabe221aee232ed3ac7684e5bb49290386240905cda3",
+    "bytes": 551324
+  },
+  "packets.ndjson.gz": {
+    "source": "var/t1019-actual06/packets.ndjson",
+    "source_sha256": "97190b12ce246f7b1c443c2e67867d908700b26a7e3bc51fa3a1c4dcc08f487a",
+    "sha256": "12053bc60007a505ccc20ef21feac0a0f257c826f02313c85b6fa410a4733b71",
+    "bytes": 8599
+  },
+  "root-review.json": {
+    "source": "var/t1019-actual06/root-review.json",
+    "source_sha256": "285397c62031c190a00b56b6b5e26bd51bb6a07eaf96bf3627347c1539032cb6",
+    "sha256": "285397c62031c190a00b56b6b5e26bd51bb6a07eaf96bf3627347c1539032cb6",
+    "bytes": 1172
+  },
+  "runtime.json.gz": {
+    "source": "var/t1019-runtime06.json",
+    "source_sha256": "0b7450a54659902fa8791ca6fec5fcff6bd8670327c3337ca2d15743c19d9d3c",
+    "sha256": "518128896669b73f557b85dc5dd576fa64b282402dc94da6f76f7d31d149c5f9",
+    "bytes": 23097
+  },
+  "offline-before.json.gz": {
+    "source": "var/t1019-fresh-offline06.json",
+    "source_sha256": "019978b558843a6ce25c3d6b1b3b111495faa6b12d4169bef2381752f2157b4c",
+    "sha256": "b027971fc69f383a76480837124d5f75bd1fd00b97e580aea4886d7fd8df8f7f",
+    "bytes": 4564
+  },
+  "lease-active.json": {
+    "source": "var/t1019-root-lease06-active.json",
+    "source_sha256": "ab31c70efd63b395687af6e8e138eacb8c43e20859ddcf32b198db44f37b83c3",
+    "sha256": "ab31c70efd63b395687af6e8e138eacb8c43e20859ddcf32b198db44f37b83c3",
+    "bytes": 1392
+  },
+  "lease-released.json": {
+    "source": "var/t1019-root-lease06.json",
+    "source_sha256": "6c555f2b5df2fdf08caf8cecb286f146336481429ff5b5cce532b1006aebab43",
+    "sha256": "6c555f2b5df2fdf08caf8cecb286f146336481429ff5b5cce532b1006aebab43",
+    "bytes": 1724
+  },
+  "arguments.json": {
+    "source": "var/t1019-args06.json",
+    "source_sha256": "dd3f3ae1846a93e1b7922dd9015932545465be25b0050bd49d358e5fef5d99c6",
+    "sha256": "dd3f3ae1846a93e1b7922dd9015932545465be25b0050bd49d358e5fef5d99c6",
+    "bytes": 1373
+  },
+  "preflight.log": {
+    "source": "var/t1019-preflight06.log",
+    "source_sha256": "986bcf98298ef81a16aa1fc5a848c91817433b5fdf02148de95373322851ac4d",
+    "sha256": "986bcf98298ef81a16aa1fc5a848c91817433b5fdf02148de95373322851ac4d",
+    "bytes": 153
+  },
+  "execution.log": {
+    "source": "var/t1019-execution06.log",
+    "source_sha256": "3aefe77c5856950d1d5c0d8de1a5ec887da7b079a87d3b089c415a96481f6308",
+    "sha256": "3aefe77c5856950d1d5c0d8de1a5ec887da7b079a87d3b089c415a96481f6308",
+    "bytes": 144
+  },
+  "root-review-script.py": {
+    "source": "/private/tmp/t1019_review06.py",
+    "source_sha256": "300ba4af0292c4e0a65ad8678339de8045971c08907071ecaeedd2e1ee28efbb",
+    "sha256": "300ba4af0292c4e0a65ad8678339de8045971c08907071ecaeedd2e1ee28efbb",
+    "bytes": 3866
+  },
+  "input-baseline-proof.json": {
+    "source": "var/t1019-actual05/growth-baseline-proof.json",
+    "source_sha256": "2f38365d52c24af69ad05ec440b89962f5e73759679a8eef295eb7de9e6cc3b3",
+    "sha256": "2f38365d52c24af69ad05ec440b89962f5e73759679a8eef295eb7de9e6cc3b3",
+    "bytes": 997
+  }
+}

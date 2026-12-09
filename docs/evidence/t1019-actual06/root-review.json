@@ -1,0 +1,35 @@
+{
+  "status": "verified_slot2_growth_baseline",
+  "report_sha256": "fe21298b2c8e7244ea1834cf01e5ffb0498ed27c87b5ee2f881b620f27194dde",
+  "source_commit": "1cbc5655e89c20b3b56269b9920f3ac3ba5ca222",
+  "baseline_step": "before_normal_close",
+  "baseline_state_sha256": "9d5c96d61a4b0fb45050403653154fe8df1dc981c8caba4a724e33422803a27f",
+  "full_other_assets_verified": true,
+  "raw_replay_verified": true,
+  "normal_close_verified": true,
+  "raw_sha256": "97190b12ce246f7b1c443c2e67867d908700b26a7e3bc51fa3a1c4dcc08f487a",
+  "kills_verified": 2,
+  "owner_level": 17,
+  "owner_xp": "36100",
+  "pet_level": 18,
+  "pet_xp": "42269",
+  "pet_stats": [
+    155,
+    54,
+    155,
+    54
+  ],
+  "xp_delta_owner_and_pet": 5200,
+  "normal_recall": true,
+  "recovery_epoch": 680,
+  "offline_epoch": 678,
+  "stop_reason": "pet_half_health_or_death_stop",
+  "save_claim": "Bounded current full growth/assets/208 vitals after recall and owned recovery only; general prior cross-entry vitals debt remains",
+  "natural_wait": {
+    "seconds_limit": 120,
+    "elapsed_seconds": 88.79580358276144,
+    "reason": "actual_full_hp_mp",
+    "zero_POST": true,
+    "healing_inferred": false
+  }
+}
