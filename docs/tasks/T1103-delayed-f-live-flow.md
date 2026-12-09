@@ -1,6 +1,6 @@
 # T1103 · 首次 slot2 主人 F4376 有限驱动准备合同
 
-状态：只读准备，未编码、未登录、未执行任何游戏操作。root 负责冻结最终源、runtime/lease、唯一实服、审计和完整关闭；本合同不授权本子任务实服。后续仅在 root 指定独立树修改有限驱动。
+状态：有限离线编码完成，未登录、未执行任何游戏操作。独立树t1103/分支codex/t1103-delayed-f-live-flow，共同基线7571b8a4。root 负责冻结最终源、runtime/lease、唯一实服、审计和完整关闭；本合同不授权本子任务实服。
 
 ## 1. 已核历史，不能代替 fresh 前像
 
@@ -69,3 +69,25 @@ raw起始完整行offset应在before_use fresh快照之前取得；窗口用epoc
 ## root派工授权
 
 编码共同基线为本task提交。root确认本合同有限范围：现有flow显式slot2-owner4376、新窄unit、本task与独占var/t1103；不改公共sender/导航/缓存或主库。fresh无源时可在root实际lease内普通买1件、总额<=500GP，属于用户已授权测试服虚拟资产，不再逐次询问；本子任务仍无任何实服权限。最多12次既有移动、单次F/恢复/退出、完整资产与120B守卫。完整合同已根审；适用AGENTS须先查，完成有限commit后停止待验收。
+
+## 离线交付与root对接
+
+`run(x, raw, entry_offset, *, mode='slot0-owner3704')` 默认不变；显式 `mode='slot2-owner4376'` 才允许可选采购。现有 `current/choose/entry_proof/receipt_proof` 接受同名keyword mode；`asset_observation` 增加mode/bought/spent，在同一初始600秒窗口容纳唯一买1/用1。新模式允许正常move ACK的reported cell!=target，不改任何权威坐标，仍要求position_valid/no resync/no pending/唯一主人与六口袋；主人generation0合法，宠generation继续>0。
+
+纯helpers：`delayed_ready`、`purchase_plan`、`purchase_proof`、`window_packets`、`check_selection`、`owner_vital_window`；只读UI `normal_selection` 与既有流程采购桥 `acquire_delayed`。purchase_plan强校当前ordinary-4376-v1/max_count999/ordinary-zero-v1能力，真正新9C行/税/余额/首空；purchase_proof复用原inventory_delta/gold_update，两序均可、重复85/BE不放行。原T851/T852 helpers未改。
+
+root boundary新增阶段：`before_move(fresh,s)` / `after_move(s,after)`，`before_open(fresh,s)` / `after_open(s,catalog)`，`before_buy(catalog,before)` / `after_buy(before,after)`，`after_shop_close(after,closed)`。其余fresh/before_use/after_use/after_reload/before_resync/recovered/before_close沿旧接口，全部必须返回True。root须在实际dispatch独立重核context、lease、预算、当前源/首空与最新成员revision/delay；本flow不替代root封装。
+
+移动使用原body `{epoch,actors:[{slot:0,generation,target}]}`，不加UI UUID、不使用OwnedSession的fresh=True（请求ID来自gateway回复）。shop-open/shop-buy/use-stat沿原UI fresh UUID；resync/close沿既有原API。pacing后重算fresh可见NPC，最后第12步到达再核near。没有新增transport、认证、导航、catch后业务重发、独立CLI或浏览器启动。
+
+新增report：quick_item_mode、maximum_gp（有源0/无源500）、quantity_bought、total_price、purchase_proof、purchase_cancel_zero_POST、pointer_cancel_zero_POST、normal_selection（含revision）、delay_events/delay_registration_observed/delay_observation_debt。原target_item、quick_item_proof、quick_item_asset_observations、fresh_raw/recovery_raw保留。每次新模式observe包含owner_wire_vitals：从fresh至当前完整实际BD03/10/11及恢复66逐相邻核验，终态后下降又上升仍留decreases并停止。新entry另用实际43 parser与44 payload核对；不以不存在的initial_sections['0x43']为依据。未知delay或原包缺失停止，错过正231ms观察仅登记债务，不额外消耗。
+
+命令：`python3 -B -m unittest discover -s tests/unit -p 'test_quickbar*member_item_flow.py' -v`。29项通过：新16项、旧13项；包括实际历史入图66/全部67/68/43/44、双方原包两序、买1清槽、首堆/首空、真类型/价税、自然MP后再下降、12步末次near、原move形状、已有源完整F/reload/resync、无源完整buy1/F/reload/resync内存流程、unknown buy/use无后续业务与再次run拒绝。内存流程只代替浏览器对象；不称新实服、正常Chrome或公共callback实测，公共末次delay守卫由root既有T1096/T1100验证负责。
+
+原失败保留：unit-01为13项新测试失败，原因是本驱动误把主人generation0当无效；修为真整数>=0后unit-02的26项通过，补采购全流程/原43/44后unit-03的29项通过。没有改历史实际failed状态。日志SHA256：
+
+- `var/t1103/unit-01.log`：`63803954edb1a81633bb3ee6dfc73024000e1575228a4cbfd2cf6cbf8224937d`
+- `var/t1103/unit-02.log`：`018fbcb9e53951571cd64ba459d15768b94c2e54bc656c0bcafc2bf0ae2ba268`
+- `var/t1103/unit-03.log`：`740a41264630d8d5f2158b5737656d98cf0186ff4bdfa4abd5c50104bc3e729b`
+
+仅四个授权文件交付；var/t1103指纹与全部原始日志保留。无HTTP/Chrome/SQL/实服/进程/共享缓存写，无主库或旧树改动。root集成/封装/运行前独审，子任务有限commit后停止。

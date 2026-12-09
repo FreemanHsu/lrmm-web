@@ -204,7 +204,8 @@ class FiniteFlow(unittest.TestCase):
         self.assertNotIn('x.close(',text)
         self.assertEqual(text.count("p.keyboard.press('F1')"),1)
         self.assertEqual(text.count("x.write('/api/resync'"),1)
-        self.assertNotIn('/api/shop/',text)
+        self.assertIn("DEFAULT_MODE, DELAYED_MODE = 'slot0-owner3704', 'slot2-owner4376'",text)
+        self.assertIn('if delayed and item is None:',text)  # Procurement is explicit new-mode only.
         self.assertFalse(any(isinstance(n,ast.While) for n in ast.walk(tree)))
 
 if __name__=='__main__':unittest.main()
