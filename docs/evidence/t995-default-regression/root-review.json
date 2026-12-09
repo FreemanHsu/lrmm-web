@@ -1,0 +1,22 @@
+{
+  "source_commit": "9757246f",
+  "product_commit": "eebf426e",
+  "python": {
+    "run": 7392,
+    "skipped": 3,
+    "seconds": 279.135
+  },
+  "original_command_exit": 139,
+  "isolated_same_node_exit": 139,
+  "learning_no_sparkplug_exit": 0,
+  "learning_ui_groups": 26,
+  "suffix_exit": 0,
+  "source_count": 1677,
+  "original_source_drift": [],
+  "finding": "Two Node24.15.0 darwin:arm64 crashes in V8 ClearStaleLeftTrimmedPointerVisitor root marking; same26 learning groups pass with --no-sparkplug. Exact-build test-only workaround added; no product changes.",
+  "limits": [
+    "Original full command remains139, not rewritten0",
+    "All stages completed separately; no new real server/random/recovery/save acceptance",
+    "Three explicit original-resource skips are not passes"
+  ]
+}

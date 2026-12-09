@@ -27,7 +27,13 @@ node tests/js/test_inventory_drag_ui.js
 node tests/js/test_equipment_ui.js
 node tests/js/test_skill_allocation_ui.js
 node tests/js/test_skill_allocation_transport.js
-node tests/js/test_skill_learning_ui.js
+# T995: same local V8 root-scanning crash independently reproduced twice;
+# preserve all 26 learning UI groups, disable Sparkplug only for this build.
+if [ "$(node -p 'process.platform+":"+process.arch+":"+process.versions.node')" = 'darwin:arm64:24.15.0' ]; then
+ node --no-sparkplug tests/js/test_skill_learning_ui.js
+else
+ node tests/js/test_skill_learning_ui.js
+fi
 node tests/js/test_skill_learning_transport.js
 node tests/js/test_self_evasion_ui.js
 node tests/js/test_owner_speed_ui.js
