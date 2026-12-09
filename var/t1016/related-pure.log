@@ -1,0 +1,22 @@
+test_archived_original_windows_and_synthetic_decodes (test_skill_effects.ArchivedEvidenceTests.test_archived_original_windows_and_synthetic_decodes) ... ok
+test_complete_entry_tail_has_its_own_16_record_bound (test_skill_effects.SkillEffectCodecTests.test_complete_entry_tail_has_its_own_16_record_bound) ... ok
+test_count_boundary_empty_and_repeated_rows_preserved (test_skill_effects.SkillEffectCodecTests.test_count_boundary_empty_and_repeated_rows_preserved) ... ok
+test_every_truncation_extra_bytes_bad_opcode_and_types (test_skill_effects.SkillEffectCodecTests.test_every_truncation_extra_bytes_bad_opcode_and_types) ... ok
+test_full_u8_fields_and_u16_entity_preserved_without_guessing_ranges (test_skill_effects.SkillEffectCodecTests.test_full_u8_fields_and_u16_entity_preserved_without_guessing_ranges) ... ok
+test_literal_start_end_and_defined_fields (test_skill_effects.SkillEffectCodecTests.test_literal_start_end_and_defined_fields) ... ok
+test_context_type_validation_and_nonprotocol_fields_rejected (test_skill_effects.SkillEffectStateTests.test_context_type_validation_and_nonprotocol_fields_rejected) ... ok
+test_effect_zero_delta_is_ignored_but_entry_preserves_it (test_skill_effects.SkillEffectStateTests.test_effect_zero_delta_is_ignored_but_entry_preserves_it) ... ok
+test_end_deletes_effect_even_when_skill_differs (test_skill_effects.SkillEffectStateTests.test_end_deletes_effect_even_when_skill_differs) ... ok
+test_malformed_final_row_is_atomic (test_skill_effects.SkillEffectStateTests.test_malformed_final_row_is_atomic) ... ok
+test_no_input_or_public_result_aliases_and_state_frozen (test_skill_effects.SkillEffectStateTests.test_no_input_or_public_result_aliases_and_state_frozen) ... ok
+test_owner_and_epoch_isolation_including_reused_entity (test_skill_effects.SkillEffectStateTests.test_owner_and_epoch_isolation_including_reused_entity) ... ok
+test_reset_unknown_is_distinct_from_complete_empty_snapshot (test_skill_effects.SkillEffectStateTests.test_reset_unknown_is_distinct_from_complete_empty_snapshot) ... ok
+test_snapshot_replaces_all_and_last_duplicate_wins (test_skill_effects.SkillEffectStateTests.test_snapshot_replaces_all_and_last_duplicate_wins) ... ok
+test_snapshot_wrong_context_ignored_and_invalid_current_tail_atomic (test_skill_effects.SkillEffectStateTests.test_snapshot_wrong_context_ignored_and_invalid_current_tail_atomic) ... ok
+test_start_replace_same_effect_and_wire_order_last_wins (test_skill_effects.SkillEffectStateTests.test_start_replace_same_effect_and_wire_order_last_wins) ... ok
+test_unknown_action_raises_and_does_not_end_current_effect (test_skill_effects.SkillEffectStateTests.test_unknown_action_raises_and_does_not_end_current_effect) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.003s
+
+OK

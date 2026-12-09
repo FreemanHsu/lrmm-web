@@ -1,0 +1,6 @@
+Initial local test invocation before sandbox escalation:
+mkdir: var/t1016: Operation not permitted
+zsh:2: no such file or directory: var/t1016/unit-initial.log
+cat: var/t1016/unit-initial.log: No such file or directory
+exit_code: 1
+Test process did not start. Parent explicitly authorized isolated-worktree writes; escalated retry succeeded.
