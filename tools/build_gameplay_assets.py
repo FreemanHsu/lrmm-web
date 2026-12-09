@@ -87,7 +87,19 @@ CURRENT_PET_VERIFIED={
  327:(160,'a11adb65f2e09ccc4dd8a10fbb9b54c372aa0e5bad0e96ef9d24e69953362e01','7000145219b8854f976321d63beec21c333ee432d8cd1df2977cc718a3378108'),
  278:(243,'213a89cb848b60a812efbe0e3946d6dbab2a49715bf5cae0fdf995cec959d84f','4cb3be9bbeabb9596fa97631e248075f70286254b9bea87cbf5ba219405ba075'),
 }
-DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS+MAP023_ACTORS+SYNTHESIS_PARTNER_ACTORS+SYNTHESIS_RESULT_ACTORS+MAP114_ACTORS+FOREST_ACTORS+PET_TARGET_ACTORS+CURRENT_PET_ACTORS
+# T944 actual02 map014 kind4 entries; original base AN/INA only.
+MAP014_ACTORS=(199,202,219,220,225,226,228)
+MAP014_SOURCE='docs/evidence/t944-map014-actual02/report.json.gz (actual map014 kind4 entries; base AN/INA only)'
+MAP014_VERIFIED={
+ 199:(61,'0523201a4e05470f175758f793fc326f364fd0de1c21cc63ac5a38929d949fbd','1b50fb9a95c4e495a069d841bfe2e5a85781e545e2fc80ef8da4b97782dcd01e'),
+ 202:(65,'a8831cfcb3fc97ce86d6019eedae8614a0aebb40ad4f96bc373aa527ff08eb40','f140285ad04d1d8b1e53108955c05e3811be7b28674e043d09d283e7ffe65871'),
+ 219:(102,'841558ad0926f4a370401281e561397f03f928ef870db3005bb48d087ff4f5da','ec8c4478dce703ccac2e400c62bc4c46dff8b5b84fa14637e2b2b971df05ed26'),
+ 220:(78,'39cbf710d008c0888f860d97c2948311832294147b5bd25c75c671f7f2e0058d','9da501915ba5f85e3ae495f1c3993d893f5d6bf809d47cd25b04b640f90a0bcf'),
+ 225:(82,'0baafefa162dc72be7361b3266cbcb2111c5a4995d60ac7c7c66f91e767bf04b','e6558dbf97e98adf56fe8be68f6a6a9dd29206c0bb008f0a036b8885fefe29dc'),
+ 226:(104,'dc81e8eefd062c12d2e91006bd05be010b39d861d824d753aea11a03c4d69beb','0c3db491102a9f4d5aa3c9283c5cc53e5c4d2247f79d91110d5158fe1bb23d5b'),
+ 228:(83,'7da4e21b8243fcd3214e83bf2026d10b640b0cdc0551cc970ec15e9a56cabe79','4883d9231edc5734c3024ca764e987564373d5ee078da26e2db8a0540a4facc0'),
+}
+DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS+MAP023_ACTORS+SYNTHESIS_PARTNER_ACTORS+SYNTHESIS_RESULT_ACTORS+MAP114_ACTORS+FOREST_ACTORS+PET_TARGET_ACTORS+CURRENT_PET_ACTORS+MAP014_ACTORS
 
 
 def rows(name):
@@ -114,7 +126,7 @@ def positive_id(value):
 
 def load_actor(resource,meta):
  name=f"mh{meta['sprite']:03d}"
- verified=QUEST_ROUTE_VERIFIED | MAP023_VERIFIED | SYNTHESIS_PARTNER_VERIFIED | SYNTHESIS_RESULT_VERIFIED | FOREST_VERIFIED | MAP114_VERIFIED | PET_TARGET_VERIFIED | CURRENT_PET_VERIFIED
+ verified=QUEST_ROUTE_VERIFIED | MAP023_VERIFIED | SYNTHESIS_PARTNER_VERIFIED | SYNTHESIS_RESULT_VERIFIED | FOREST_VERIFIED | MAP114_VERIFIED | PET_TARGET_VERIFIED | CURRENT_PET_VERIFIED | MAP014_VERIFIED
  if resource in verified:
   sprite,ina_sha,an_sha=verified[resource]
   if meta['sprite']!=sprite or sha256(ROOT/'script/monster.sct')!=QUEST_MONSTER_SCT_SHA256:
@@ -253,6 +265,17 @@ def build(actors=None,output_dir=None):
                  if step['events']!=[-1]*5],
    'events_played':False,'timing':'existing generic pet profile: 50ms per step; not original combat-speed validation'
   }for r in selected if r in MAP114_ACTORS}
+ if any(r in MAP014_ACTORS for r in selected):
+  report['map014_selection_sources']={str(r):MAP014_SOURCE for r in selected if r in MAP014_ACTORS}
+  monster_rows={int(row[0]):row for row in rows('monster')}
+  report['map014_base_scope']={str(r):{
+   'sct_attached_effect':int(monster_rows[r][8]),
+   'attached_effect_exported':False,
+   'ina_events':[{'action':act['id'],'step':i,'events':step['events']}
+                 for act in loaded[r][1]['actions'] for i,step in enumerate(act['steps'])
+                 if step['events']!=[-1]*5],
+   'events_played':False,'timing':'existing generic pet profile: 50ms per step; not original combat-speed validation'
+  }for r in selected if r in MAP014_ACTORS}
  (out/'gameplay-assets-validation.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
  print(f'Exported {len(packs)} actors; validation: {out / "gameplay-assets-validation.json"}')
  return report

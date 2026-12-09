@@ -1,0 +1,1781 @@
+{
+  "report_path": "docs/evidence/t944-map014-actual02/report.json.gz",
+  "report_sha256": "d4e5b0c697a7f391fde894b8da337840130a3d75fc6c1a4b75a179ed8f075b22",
+  "observed": [
+    {
+      "index": 17,
+      "step": "entered_014",
+      "epoch": 560,
+      "entities": [
+        {
+          "key": "4:107",
+          "resource": 225,
+          "cell": [
+            139,
+            205
+          ],
+          "entry_generation": 1
+        },
+        {
+          "key": "4:192",
+          "resource": 220,
+          "cell": [
+            159,
+            205
+          ],
+          "entry_generation": 2
+        },
+        {
+          "key": "4:254",
+          "resource": 228,
+          "cell": [
+            156,
+            200
+          ],
+          "entry_generation": 3
+        },
+        {
+          "key": "4:34",
+          "resource": 202,
+          "cell": [
+            166,
+            202
+          ],
+          "entry_generation": 5
+        },
+        {
+          "key": "4:88",
+          "resource": 219,
+          "cell": [
+            133,
+            215
+          ],
+          "entry_generation": 6
+        },
+        {
+          "key": "4:226",
+          "resource": 226,
+          "cell": [
+            131,
+            208
+          ],
+          "entry_generation": 7
+        },
+        {
+          "key": "4:104",
+          "resource": 225,
+          "cell": [
+            140,
+            212
+          ],
+          "entry_generation": 8
+        },
+        {
+          "key": "4:245",
+          "resource": 228,
+          "cell": [
+            165,
+            210
+          ],
+          "entry_generation": 9
+        },
+        {
+          "key": "4:176",
+          "resource": 220,
+          "cell": [
+            140,
+            224
+          ],
+          "entry_generation": 10
+        },
+        {
+          "key": "4:215",
+          "resource": 226,
+          "cell": [
+            136,
+            225
+          ],
+          "entry_generation": 11
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "step": "move_16",
+      "epoch": 560,
+      "entities": [
+        {
+          "key": "4:107",
+          "resource": 225,
+          "cell": [
+            139,
+            205
+          ],
+          "entry_generation": 1
+        },
+        {
+          "key": "4:192",
+          "resource": 220,
+          "cell": [
+            159,
+            205
+          ],
+          "entry_generation": 2
+        },
+        {
+          "key": "4:254",
+          "resource": 228,
+          "cell": [
+            156,
+            200
+          ],
+          "entry_generation": 3
+        },
+        {
+          "key": "4:34",
+          "resource": 202,
+          "cell": [
+            166,
+            202
+          ],
+          "entry_generation": 5
+        },
+        {
+          "key": "4:88",
+          "resource": 219,
+          "cell": [
+            133,
+            215
+          ],
+          "entry_generation": 6
+        },
+        {
+          "key": "4:226",
+          "resource": 226,
+          "cell": [
+            131,
+            208
+          ],
+          "entry_generation": 7
+        },
+        {
+          "key": "4:104",
+          "resource": 225,
+          "cell": [
+            140,
+            212
+          ],
+          "entry_generation": 8
+        },
+        {
+          "key": "4:176",
+          "resource": 220,
+          "cell": [
+            140,
+            224
+          ],
+          "entry_generation": 10
+        },
+        {
+          "key": "4:215",
+          "resource": 226,
+          "cell": [
+            136,
+            225
+          ],
+          "entry_generation": 11
+        },
+        {
+          "key": "4:1",
+          "resource": 199,
+          "cell": [
+            167,
+            200
+          ],
+          "entry_generation": 12
+        },
+        {
+          "key": "4:40",
+          "resource": 202,
+          "cell": [
+            128,
+            204
+          ],
+          "entry_generation": 13
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "step": "before_refresh",
+      "epoch": 560,
+      "entities": [
+        {
+          "key": "4:107",
+          "resource": 225,
+          "cell": [
+            139,
+            205
+          ],
+          "entry_generation": 1
+        },
+        {
+          "key": "4:192",
+          "resource": 220,
+          "cell": [
+            159,
+            205
+          ],
+          "entry_generation": 2
+        },
+        {
+          "key": "4:254",
+          "resource": 228,
+          "cell": [
+            156,
+            200
+          ],
+          "entry_generation": 3
+        },
+        {
+          "key": "4:34",
+          "resource": 202,
+          "cell": [
+            166,
+            202
+          ],
+          "entry_generation": 5
+        },
+        {
+          "key": "4:88",
+          "resource": 219,
+          "cell": [
+            133,
+            215
+          ],
+          "entry_generation": 6
+        },
+        {
+          "key": "4:104",
+          "resource": 225,
+          "cell": [
+            140,
+            212
+          ],
+          "entry_generation": 8
+        },
+        {
+          "key": "4:176",
+          "resource": 220,
+          "cell": [
+            140,
+            224
+          ],
+          "entry_generation": 10
+        },
+        {
+          "key": "4:215",
+          "resource": 226,
+          "cell": [
+            136,
+            225
+          ],
+          "entry_generation": 11
+        },
+        {
+          "key": "4:1",
+          "resource": 199,
+          "cell": [
+            167,
+            200
+          ],
+          "entry_generation": 12
+        }
+      ]
+    },
+    {
+      "index": 20,
+      "step": "after_refresh",
+      "epoch": 560,
+      "entities": [
+        {
+          "key": "4:107",
+          "resource": 225,
+          "cell": [
+            139,
+            205
+          ],
+          "entry_generation": 1
+        },
+        {
+          "key": "4:192",
+          "resource": 220,
+          "cell": [
+            159,
+            205
+          ],
+          "entry_generation": 2
+        },
+        {
+          "key": "4:88",
+          "resource": 219,
+          "cell": [
+            133,
+            215
+          ],
+          "entry_generation": 6
+        },
+        {
+          "key": "4:104",
+          "resource": 225,
+          "cell": [
+            140,
+            212
+          ],
+          "entry_generation": 8
+        },
+        {
+          "key": "4:176",
+          "resource": 220,
+          "cell": [
+            140,
+            224
+          ],
+          "entry_generation": 10
+        },
+        {
+          "key": "4:215",
+          "resource": 226,
+          "cell": [
+            136,
+            225
+          ],
+          "entry_generation": 11
+        },
+        {
+          "key": "4:1",
+          "resource": 199,
+          "cell": [
+            167,
+            200
+          ],
+          "entry_generation": 12
+        },
+        {
+          "key": "4:232",
+          "resource": 228,
+          "cell": [
+            139,
+            200
+          ],
+          "entry_generation": 14
+        }
+      ]
+    },
+    {
+      "index": 21,
+      "step": "recovered_assets",
+      "epoch": 561,
+      "entities": [
+        {
+          "key": "4:223",
+          "resource": 226,
+          "cell": [
+            130,
+            200
+          ],
+          "entry_generation": 1
+        },
+        {
+          "key": "4:232",
+          "resource": 228,
+          "cell": [
+            135,
+            206
+          ],
+          "entry_generation": 2
+        },
+        {
+          "key": "4:104",
+          "resource": 225,
+          "cell": [
+            140,
+            205
+          ],
+          "entry_generation": 3
+        },
+        {
+          "key": "4:88",
+          "resource": 219,
+          "cell": [
+            130,
+            211
+          ],
+          "entry_generation": 5
+        },
+        {
+          "key": "4:192",
+          "resource": 220,
+          "cell": [
+            160,
+            211
+          ],
+          "entry_generation": 6
+        },
+        {
+          "key": "4:215",
+          "resource": 226,
+          "cell": [
+            130,
+            222
+          ],
+          "entry_generation": 7
+        },
+        {
+          "key": "4:176",
+          "resource": 220,
+          "cell": [
+            143,
+            219
+          ],
+          "entry_generation": 8
+        }
+      ]
+    },
+    {
+      "index": 22,
+      "step": "move_17",
+      "epoch": 561,
+      "entities": [
+        {
+          "key": "4:192",
+          "resource": 220,
+          "cell": [
+            160,
+            211
+          ],
+          "entry_generation": 6
+        },
+        {
+          "key": "4:215",
+          "resource": 226,
+          "cell": [
+            130,
+            222
+          ],
+          "entry_generation": 7
+        },
+        {
+          "key": "4:176",
+          "resource": 220,
+          "cell": [
+            143,
+            219
+          ],
+          "entry_generation": 8
+        }
+      ]
+    }
+  ],
+  "monster_sct_sha256": "accda570e641c49c31c520dc2965e8d2e5bb0f60cb4b913b0aeee68085ea2820",
+  "actors": {
+    "199": {
+      "row": [
+        "199",
+        "铁甲虫",
+        "61",
+        "61",
+        "4",
+        "13",
+        "2",
+        "1000",
+        "0",
+        "0",
+        "2",
+        "0",
+        "0"
+      ],
+      "ina_sha256": "0523201a4e05470f175758f793fc326f364fd0de1c21cc63ac5a38929d949fbd",
+      "an_sha256": "1b50fb9a95c4e495a069d841bfe2e5a85781e545e2fc80ef8da4b97782dcd01e",
+      "ina": {
+        "source": "mh061.ina",
+        "size": 7224,
+        "enabled": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "names": [
+          "Layer 1 ( image 없음 )",
+          "mh061",
+          "Layer 3 ( image 없음 )",
+          "Layer 4 ( image 없음 )",
+          "Layer 5 ( image 없음 )",
+          "Layer 6 ( image 없음 )",
+          "Layer 7 ( image 없음 )",
+          "Layer 8 ( image 없음 )"
+        ],
+        "strides": [
+          0,
+          25,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "banks": [
+          5,
+          5,
+          0,
+          0,
+          5,
+          0,
+          0,
+          0
+        ],
+        "directions": 8,
+        "actions": [
+          {
+            "id": 0,
+            "step_count": 8,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "f9591e048bb7997b012a46f20b12208e0cc2df9c25a72aafe08a64b037951b5b"
+          },
+          {
+            "id": 1,
+            "step_count": 8,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "176d492ec690b5a8a2db004811d2f265070d8baad6c76fb8ecd34afe59239ffd"
+          },
+          {
+            "id": 2,
+            "step_count": 12,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [
+              {
+                "step": 10,
+                "values": [
+                  157,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "layer_records_sha256": "b2ea4a498d8e37b52fc8e6b37aecc868c4fb253d1c3e0a32bbf12c0be668fbba"
+          },
+          {
+            "id": 3,
+            "step_count": 12,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [
+              {
+                "step": 4,
+                "values": [
+                  157,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "layer_records_sha256": "777e09dbf33eec0340d89385ccdb9b819c9419bf25f5b62e18b0b795f4e55259"
+          },
+          {
+            "id": 4,
+            "step_count": 8,
+            "direction_offsets": [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "ab57ec214f1966600251fb029b4688a6b9c4e28b09565f40d6f35483210ae1dd"
+          },
+          {
+            "id": 5,
+            "step_count": 2,
+            "direction_offsets": [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "b4c52eb500bf8d5acb9c95d9a9a491a002747df51580af1f6d3268601d5610df"
+          }
+        ]
+      }
+    },
+    "202": {
+      "row": [
+        "202",
+        "木茄",
+        "65",
+        "65",
+        "5",
+        "13",
+        "2",
+        "1000",
+        "0",
+        "0",
+        "2",
+        "0",
+        "0"
+      ],
+      "ina_sha256": "a8831cfcb3fc97ce86d6019eedae8614a0aebb40ad4f96bc373aa527ff08eb40",
+      "an_sha256": "f140285ad04d1d8b1e53108955c05e3811be7b28674e043d09d283e7ffe65871",
+      "ina": {
+        "source": "mh065.ina",
+        "size": 7744,
+        "enabled": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "names": [
+          "Layer 1 ( image 없음 )",
+          "mh065",
+          "Layer 3 ( image 없음 )",
+          "Layer 4 ( image 없음 )",
+          "Layer 5 ( image 없음 )",
+          "Layer 6 ( image 없음 )",
+          "Layer 7 ( image 없음 )",
+          "Layer 8 ( image 없음 )"
+        ],
+        "strides": [
+          0,
+          27,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "banks": [
+          5,
+          5,
+          0,
+          0,
+          5,
+          0,
+          0,
+          0
+        ],
+        "directions": 8,
+        "actions": [
+          {
+            "id": 0,
+            "step_count": 8,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "f9591e048bb7997b012a46f20b12208e0cc2df9c25a72aafe08a64b037951b5b"
+          },
+          {
+            "id": 1,
+            "step_count": 12,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "eb1db448474d89c1da841652a0763a0680522e553b5bb94cd7fba991bb7496b2"
+          },
+          {
+            "id": 2,
+            "step_count": 12,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [
+              {
+                "step": 8,
+                "values": [
+                  196,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "layer_records_sha256": "6a50164bbe2086f1eb6b05b9c163d34321cc646a1f10bb4d5d368226aeecc5e4"
+          },
+          {
+            "id": 3,
+            "step_count": 12,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [
+              {
+                "step": 10,
+                "values": [
+                  196,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "layer_records_sha256": "3be7a2ddc25a6e8dfaf47b269f1482356e1ede6b9b70d8efae06742bb70ab758"
+          },
+          {
+            "id": 4,
+            "step_count": 8,
+            "direction_offsets": [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "ef983e02eb6b78e410ea877b378783cd09bd65860bbd3473b5fbef63171cbbb5"
+          },
+          {
+            "id": 5,
+            "step_count": 2,
+            "direction_offsets": [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "7109c03cb4c194fb6f98e60e2dd8480a0315c7769703d35ae2c7614387550fa9"
+          }
+        ]
+      }
+    },
+    "219": {
+      "row": [
+        "219",
+        "甜心小子",
+        "102",
+        "102",
+        "2",
+        "13",
+        "2",
+        "1000",
+        "0",
+        "0",
+        "2",
+        "0",
+        "0"
+      ],
+      "ina_sha256": "841558ad0926f4a370401281e561397f03f928ef870db3005bb48d087ff4f5da",
+      "an_sha256": "ec8c4478dce703ccac2e400c62bc4c46dff8b5b84fa14637e2b2b971df05ed26",
+      "ina": {
+        "source": "mh102.ina",
+        "size": 8784,
+        "enabled": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "names": [
+          "mh102",
+          "Layer 2 ( image 없음 )",
+          "Layer 3 ( image 없음 )",
+          "Layer 4 ( image 없음 )",
+          "Layer 5 ( image 없음 )",
+          "Layer 6 ( image 없음 )",
+          "Layer 7 ( image 없음 )",
+          "Layer 8 ( image 없음 )"
+        ],
+        "strides": [
+          21,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "banks": [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "directions": 8,
+        "actions": [
+          {
+            "id": 0,
+            "step_count": 12,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "b45b24ae3285b9fb19b1c68573b69d89d95291a9491b6b1fe3a654cd28674fc3"
+          },
+          {
+            "id": 1,
+            "step_count": 12,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "0ed6411fb393df57ebd14a2dc0cfa9ab74a44d5ef48d0f90c741e75596484cfa"
+          },
+          {
+            "id": 2,
+            "step_count": 12,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [
+              {
+                "step": 6,
+                "values": [
+                  206,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "layer_records_sha256": "606e339aebbb45a945aa7ea90c5122b6984def9c7a30d7d90a6e19021c0e78d8"
+          },
+          {
+            "id": 3,
+            "step_count": 16,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [
+              {
+                "step": 7,
+                "values": [
+                  206,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "layer_records_sha256": "e1bbc60331112508fcc8c001566835eff5ba4b0ae5d7155c13d3c51ba431ca43"
+          },
+          {
+            "id": 4,
+            "step_count": 8,
+            "direction_offsets": [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "ccf919240f62aee24098f415c8883949a02e72c8fc8ba86f8f51417765dc10be"
+          },
+          {
+            "id": 5,
+            "step_count": 2,
+            "direction_offsets": [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "6665c271d58db60999dfc8f79807f4c9f12b6d32b5158568dfdc64cdeb360cdb"
+          }
+        ]
+      }
+    },
+    "220": {
+      "row": [
+        "220",
+        "刺刺猪",
+        "78",
+        "78",
+        "2",
+        "15",
+        "2",
+        "1400",
+        "0",
+        "0",
+        "2",
+        "0",
+        "0"
+      ],
+      "ina_sha256": "39cbf710d008c0888f860d97c2948311832294147b5bd25c75c671f7f2e0058d",
+      "an_sha256": "9da501915ba5f85e3ae495f1c3993d893f5d6bf809d47cd25b04b640f90a0bcf",
+      "ina": {
+        "source": "mh078.ina",
+        "size": 6704,
+        "enabled": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "names": [
+          "Layer 1 ( image 없음 )",
+          "mh078",
+          "Layer 3 ( image 없음 )",
+          "Layer 4 ( image 없음 )",
+          "Layer 5 ( image 없음 )",
+          "Layer 6 ( image 없음 )",
+          "Layer 7 ( image 없음 )",
+          "Layer 8 ( image 없음 )"
+        ],
+        "strides": [
+          0,
+          23,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "banks": [
+          5,
+          5,
+          0,
+          0,
+          5,
+          0,
+          0,
+          0
+        ],
+        "directions": 8,
+        "actions": [
+          {
+            "id": 0,
+            "step_count": 8,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "f9591e048bb7997b012a46f20b12208e0cc2df9c25a72aafe08a64b037951b5b"
+          },
+          {
+            "id": 1,
+            "step_count": 8,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "176d492ec690b5a8a2db004811d2f265070d8baad6c76fb8ecd34afe59239ffd"
+          },
+          {
+            "id": 2,
+            "step_count": 12,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [
+              {
+                "step": 6,
+                "values": [
+                  211,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "layer_records_sha256": "b2ea4a498d8e37b52fc8e6b37aecc868c4fb253d1c3e0a32bbf12c0be668fbba"
+          },
+          {
+            "id": 3,
+            "step_count": 8,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [
+              {
+                "step": 6,
+                "values": [
+                  211,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "layer_records_sha256": "50d024f5e35d52be7d2675befabe457e71b6e15e747421a56d208886c584a8cb"
+          },
+          {
+            "id": 4,
+            "step_count": 8,
+            "direction_offsets": [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "52bcadf4e40ab7d3a0d51d74c03614950032b10f8aa6e2b69cd54f100da9d0b5"
+          },
+          {
+            "id": 5,
+            "step_count": 2,
+            "direction_offsets": [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "284b5ebc56a4f10242a85ddda79344e241931d0c350186c514bb4c65b84a0517"
+          }
+        ]
+      }
+    },
+    "225": {
+      "row": [
+        "225",
+        "百合鸟",
+        "82",
+        "82",
+        "3",
+        "13",
+        "2",
+        "1000",
+        "0",
+        "0",
+        "2",
+        "0",
+        "0"
+      ],
+      "ina_sha256": "0baafefa162dc72be7361b3266cbcb2111c5a4995d60ac7c7c66f91e767bf04b",
+      "an_sha256": "e6558dbf97e98adf56fe8be68f6a6a9dd29206c0bb008f0a036b8885fefe29dc",
+      "ina": {
+        "source": "mh082.ina",
+        "size": 7224,
+        "enabled": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "names": [
+          "Layer 1 ( image 없음 )",
+          "mh082",
+          "Layer 3 ( image 없음 )",
+          "Layer 4 ( image 없음 )",
+          "Layer 5 ( image 없음 )",
+          "Layer 6 ( image 없음 )",
+          "Layer 7 ( image 없음 )",
+          "Layer 8 ( image 없음 )"
+        ],
+        "strides": [
+          0,
+          25,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "banks": [
+          5,
+          5,
+          0,
+          0,
+          5,
+          0,
+          0,
+          0
+        ],
+        "directions": 8,
+        "actions": [
+          {
+            "id": 0,
+            "step_count": 12,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "7c271eef21f7bdf18bd2efcce63e92d8875a3579012859b53a5c203cb2300fa8"
+          },
+          {
+            "id": 1,
+            "step_count": 8,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "d2ef1fb21ce3b6d845f83e057ad79977abb4970d942c0aa03ec01735efa6fce3"
+          },
+          {
+            "id": 2,
+            "step_count": 8,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [
+              {
+                "step": 6,
+                "values": [
+                  192,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "layer_records_sha256": "5e5b3404e0384008ce94c85f4ad71473d846be32e3bc0ca5546dd24897ae44bc"
+          },
+          {
+            "id": 3,
+            "step_count": 12,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [
+              {
+                "step": 8,
+                "values": [
+                  192,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "layer_records_sha256": "777e09dbf33eec0340d89385ccdb9b819c9419bf25f5b62e18b0b795f4e55259"
+          },
+          {
+            "id": 4,
+            "step_count": 8,
+            "direction_offsets": [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "ab57ec214f1966600251fb029b4688a6b9c4e28b09565f40d6f35483210ae1dd"
+          },
+          {
+            "id": 5,
+            "step_count": 2,
+            "direction_offsets": [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "b4c52eb500bf8d5acb9c95d9a9a491a002747df51580af1f6d3268601d5610df"
+          }
+        ]
+      }
+    },
+    "226": {
+      "row": [
+        "226",
+        "杰弗德",
+        "104",
+        "104",
+        "3",
+        "15",
+        "2",
+        "1400",
+        "0",
+        "0",
+        "2",
+        "0",
+        "0"
+      ],
+      "ina_sha256": "dc81e8eefd062c12d2e91006bd05be010b39d861d824d753aea11a03c4d69beb",
+      "an_sha256": "0c3db491102a9f4d5aa3c9283c5cc53e5c4d2247f79d91110d5158fe1bb23d5b",
+      "ina": {
+        "source": "mh104.ina",
+        "size": 6184,
+        "enabled": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "names": [
+          "mh104",
+          "Layer 2 ( image 없음 )",
+          "Layer 3 ( image 없음 )",
+          "Layer 4 ( image 없음 )",
+          "Layer 5 ( image 없음 )",
+          "Layer 6 ( image 없음 )",
+          "Layer 7 ( image 없음 )",
+          "Layer 8 ( image 없음 )"
+        ],
+        "strides": [
+          21,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "banks": [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "directions": 8,
+        "actions": [
+          {
+            "id": 0,
+            "step_count": 8,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "b45b24ae3285b9fb19b1c68573b69d89d95291a9491b6b1fe3a654cd28674fc3"
+          },
+          {
+            "id": 1,
+            "step_count": 8,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "0ed6411fb393df57ebd14a2dc0cfa9ab74a44d5ef48d0f90c741e75596484cfa"
+          },
+          {
+            "id": 2,
+            "step_count": 8,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [
+              {
+                "step": 4,
+                "values": [
+                  160,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "layer_records_sha256": "606e339aebbb45a945aa7ea90c5122b6984def9c7a30d7d90a6e19021c0e78d8"
+          },
+          {
+            "id": 3,
+            "step_count": 8,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [
+              {
+                "step": 3,
+                "values": [
+                  160,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "layer_records_sha256": "e1bbc60331112508fcc8c001566835eff5ba4b0ae5d7155c13d3c51ba431ca43"
+          },
+          {
+            "id": 4,
+            "step_count": 8,
+            "direction_offsets": [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "ccf919240f62aee24098f415c8883949a02e72c8fc8ba86f8f51417765dc10be"
+          },
+          {
+            "id": 5,
+            "step_count": 2,
+            "direction_offsets": [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "6665c271d58db60999dfc8f79807f4c9f12b6d32b5158568dfdc64cdeb360cdb"
+          }
+        ]
+      }
+    },
+    "228": {
+      "row": [
+        "228",
+        "呆头蝇",
+        "83",
+        "83",
+        "4",
+        "15",
+        "2",
+        "1400",
+        "0",
+        "0",
+        "2",
+        "0",
+        "0"
+      ],
+      "ina_sha256": "7da4e21b8243fcd3214e83bf2026d10b640b0cdc0551cc970ec15e9a56cabe79",
+      "an_sha256": "4883d9231edc5734c3024ca764e987564373d5ee078da26e2db8a0540a4facc0",
+      "ina": {
+        "source": "mh083.ina",
+        "size": 7224,
+        "enabled": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "names": [
+          "Layer 1 ( image 없음 )",
+          "mh083",
+          "Layer 3 ( image 없음 )",
+          "Layer 4 ( image 없음 )",
+          "Layer 5 ( image 없음 )",
+          "Layer 6 ( image 없음 )",
+          "Layer 7 ( image 없음 )",
+          "Layer 8 ( image 없음 )"
+        ],
+        "strides": [
+          0,
+          25,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "banks": [
+          5,
+          5,
+          0,
+          0,
+          5,
+          0,
+          0,
+          0
+        ],
+        "directions": 8,
+        "actions": [
+          {
+            "id": 0,
+            "step_count": 8,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "f9591e048bb7997b012a46f20b12208e0cc2df9c25a72aafe08a64b037951b5b"
+          },
+          {
+            "id": 1,
+            "step_count": 8,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "176d492ec690b5a8a2db004811d2f265070d8baad6c76fb8ecd34afe59239ffd"
+          },
+          {
+            "id": 2,
+            "step_count": 12,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [
+              {
+                "step": 5,
+                "values": [
+                  150,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "layer_records_sha256": "b2ea4a498d8e37b52fc8e6b37aecc868c4fb253d1c3e0a32bbf12c0be668fbba"
+          },
+          {
+            "id": 3,
+            "step_count": 12,
+            "direction_offsets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "events": [
+              {
+                "step": 4,
+                "values": [
+                  150,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ]
+              },
+              {
+                "step": 8,
+                "values": [
+                  150,
+                  -1,
+                  -1,
+                  -1,
+                  -1
+                ]
+              }
+            ],
+            "layer_records_sha256": "777e09dbf33eec0340d89385ccdb9b819c9419bf25f5b62e18b0b795f4e55259"
+          },
+          {
+            "id": 4,
+            "step_count": 8,
+            "direction_offsets": [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "ab57ec214f1966600251fb029b4688a6b9c4e28b09565f40d6f35483210ae1dd"
+          },
+          {
+            "id": 5,
+            "step_count": 2,
+            "direction_offsets": [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0
+            ],
+            "events": [],
+            "layer_records_sha256": "b4c52eb500bf8d5acb9c95d9a9a491a002747df51580af1f6d3268601d5610df"
+          }
+        ]
+      }
+    }
+  }
+}

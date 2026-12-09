@@ -59,7 +59,7 @@ class Map023ActorAssetsTests(unittest.TestCase):
         self.assertEqual(entities613, self.evidence['observed_t613']['entities'])
         self.assertEqual({e['resource'] for e in entities613 if e['kind'] == 4}, set(builder.MAP023_ACTORS) | {197})
         self.assertEqual(builder.MAP023_ACTORS, (198,215,247,256))
-        self.assertEqual(builder.DEFAULT_ACTORS, self.historical+builder.SYNTHESIS_PARTNER_ACTORS+builder.SYNTHESIS_RESULT_ACTORS+builder.FOREST_ACTORS)
+        self.assertEqual(builder.DEFAULT_ACTORS, self.historical+builder.SYNTHESIS_PARTNER_ACTORS+builder.SYNTHESIS_RESULT_ACTORS+builder.MAP114_ACTORS+builder.FOREST_ACTORS+builder.PET_TARGET_ACTORS+builder.CURRENT_PET_ACTORS+builder.MAP014_ACTORS)
         self.assertEqual(set(self.actors), {str(r) for r in self.historical})
         self.assertEqual(len(self.actors), 23)
         rows = {r[0]: r for r in builder.rows('monster')}
