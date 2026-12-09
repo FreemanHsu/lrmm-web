@@ -96,14 +96,50 @@ class HandoffFlowTests(unittest.TestCase):
             a=asset_state(); b=deepcopy(a); b['bridge_ms']=stamp
             with self.assertRaises(AssertionError): d.asset_observation(a,a,b)
 
-    def test_pet_hash_and_opaque_raw_changes_not_silently_normalized(self):
-        a=asset_state(); b=deepcopy(a)
-        b['world']['pets']['1:0']['raw_hash']='b'*64
-        with self.assertRaises(AssertionError): d.asset_observation(a,a,b)
-        b=deepcopy(a); pet=b['world']['pets']['1:0']; raw=bytearray.fromhex(pet['record_hex']);raw[96]=1
+    def test_pet_hash_and_decoded_fields_still_require_complete_original(self):
+        for field, value in (('raw_hash','b'*64), ('name','forged')):
+            a=asset_state(); b=deepcopy(a); b['epoch']+=1
+            b['world']['pets']['1:0'][field]=value
+            with self.assertRaises(AssertionError): d.asset_observation(a,a,b)
+
+    def test_cross_entry_packet_local_four_bytes_report_originals(self):
+        a=asset_state(); b=deepcopy(a); b['epoch']+=1
+        pet=b['world']['pets']['1:0']; raw=bytearray.fromhex(pet['record_hex'])
+        raw[96:100]=bytes.fromhex('781ef9bf')
         pet['record_hex']=pet['origin']['record_hex']=raw.hex()
-        pet['raw_hash']=pet['origin']['raw_hash']=hashlib.sha256(raw).hexdigest(); b['epoch']+=1
-        with self.assertRaisesRegex(AssertionError,'raw change'): d.asset_observation(a,a,b)
+        pet['raw_hash']=pet['origin']['raw_hash']=hashlib.sha256(raw).hexdigest()
+        untouched=deepcopy((a,b)); result=d.asset_observation(a,a,b)
+        changes={r['comparison']:r for r in result['pet_wire_changes']}
+        self.assertEqual(set(changes), {'previous_to_current','initial_to_current'})
+        row=changes['previous_to_current']
+        self.assertEqual(row['offsets'],[96,97,98,99])
+        self.assertEqual((row['before'],row['after']),('00000000','781ef9bf'))
+        self.assertEqual(row['before_record_hex'],a['world']['pets']['1:0']['record_hex'])
+        self.assertEqual(row['after_record_hex'],pet['record_hex'])
+        self.assertEqual(row['after_raw_hash'],hashlib.sha256(raw).hexdigest())
+        self.assertFalse(row['persistence_verified']); self.assertEqual((a,b),untouched)
+        # An already classified earlier crossing cannot waive a new same-entry change.
+        c=deepcopy(b); c['world']['pets']['1:0']=deepcopy(a['world']['pets']['1:0'])
+        with self.assertRaisesRegex(AssertionError,'raw change'):d.asset_observation(a,b,c)
+
+    def test_cross_entry_other_bytes_and_same_entry_packet_local_bytes_rejected(self):
+        for offset in (0,1,2,31,92,93,94,95,102,119):
+            with self.subTest(offset=offset):
+                a=asset_state(); b=deepcopy(a); b['epoch']+=1
+                raw=bytearray.fromhex(b['world']['pets']['1:0']['record_hex']);raw[offset]^=1
+                # Reparse genuine changed originals, not forged SHA or projections.
+                parsed=PetView.from_packet(b'\x67'+raw).public()
+                b['world']['pets']['1:0']=dict(parsed['view'],generation=1,origin=parsed['origin'],
+                    projection_revision=parsed['revision'],provenance=parsed['provenance'],
+                    stats_current=parsed['stats_current'],record_hex=raw.hex(),
+                    raw_hash=hashlib.sha256(raw).hexdigest())
+                with self.assertRaises((AssertionError,ValueError)):d.asset_observation(a,a,b)
+        for offset in (96,97,98,99):
+            a=asset_state(); b=deepcopy(a);pet=b['world']['pets']['1:0']
+            raw=bytearray.fromhex(pet['record_hex']);raw[offset]=1
+            pet['record_hex']=pet['origin']['record_hex']=raw.hex()
+            pet['raw_hash']=pet['origin']['raw_hash']=hashlib.sha256(raw).hexdigest()
+            with self.assertRaisesRegex(AssertionError,'raw change'):d.asset_observation(a,a,b)
 
     def test_dynamic_roster_gate_without_invented_arrival_box(self):
         for count in (0,2,6):

@@ -23,6 +23,7 @@ from test_self_effect_family_live import EXISTING_TIMERS
 sys.path.insert(0, str(ROOT / 'gateway'))
 try:
     from quest_handoff import TreeHandoffIntent, HANDOFF_TEXT
+    from storage_pet import matches_transfer_record
 finally:
     sys.path.pop(0)
 
@@ -40,8 +41,8 @@ ROLE = '[data-role="quest-handoff-{}"]'
 def asset_observation(initial, previous, state):
     """Full fresh projections + raw pets; only evidenced clocks/owner regen vary.
 
-    Unknown timer profiles, pet raw changes (including opaque transfer bytes),
-    vitals decreases and any unclassified field fail closed for root review.
+    Across entries only T373/T530 packet-local96..99 may differ; same-entry
+    raw remains exact. Unknown timers/vital losses/unclassified fields stop.
     The caller saves the original snapshots/diffs before invoking this helper.
     """
     stamps = [s['bridge_ms'] for s in (initial, previous, state)]
@@ -52,7 +53,7 @@ def asset_observation(initial, previous, state):
     elapsed = (stamps[2] - stamps[0]) / 1000
     step_elapsed = (stamps[2] - stamps[1]) / 1000
     a, last, now = [assets(s['world']) for s in (initial, previous, state)]
-    evidence = dict(timers=[], vitals=[], elapsed_seconds=elapsed)
+    evidence = dict(timers=[], vitals=[], pet_wire_changes=[], elapsed_seconds=elapsed)
     # Compare every decoded owner field included by the shared full projection.
     for projection in (a, last, now):
         projection.pop('map')
@@ -76,9 +77,26 @@ def asset_observation(initial, previous, state):
         for pet in pets:
             validate_pet(key, pet)
         require(all(p['storage'] == 1 for p in pets), 'No active pets allowed')
-        # No unreviewed slot0/resource543 timer exception. Complete 120B are exact.
-        require(pets[0]['record_hex'] == pets[1]['record_hex'] == pets[2]['record_hex'],
-                'Pet raw change needs root review; no timer/profile inference')
+        # Validate every full original/hash above. Only the existing transfer
+        # comparison excludes packet-local96..99 across entry; addresses stay exact.
+        snapshots = (initial, previous, state)
+        for left, right, label in ((0, 1, 'initial_to_previous'), (1, 2, 'previous_to_current'),
+                                   (0, 2, 'initial_to_current')):
+            old, new = pets[left], pets[right]
+            same_entry = snapshots[left]['epoch'] == snapshots[right]['epoch']
+            require(old['record_hex'] == new['record_hex'] if same_entry else
+                    matches_transfer_record(old['record_hex'], new['record_hex']),
+                    'Pet raw change outside cross-entry packet-local96..99; root review required')
+            if old['record_hex'] != new['record_hex']:
+                aa, bb = bytes.fromhex(old['record_hex']), bytes.fromhex(new['record_hex'])
+                evidence['pet_wire_changes'].append(dict(key=key, comparison=label,
+                    before_epoch=snapshots[left]['epoch'], after_epoch=snapshots[right]['epoch'],
+                    offsets=[i for i in range(120) if aa[i] != bb[i]],
+                    before=aa[96:100].hex(), after=bb[96:100].hex(),
+                    before_record_hex=old['record_hex'], after_record_hex=new['record_hex'],
+                    before_raw_hash=old['raw_hash'], after_raw_hash=new['raw_hash'],
+                    classification='cross_entry_packet_local_96_99_not_persistence',
+                    persistence_verified=False))
         if previous['epoch'] == state['epoch']:
             require(pets[1]['generation'] == pets[2]['generation'], 'Same-entry pet generation changed')
     for s in (initial, previous, state):
