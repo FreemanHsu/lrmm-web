@@ -1,0 +1,306 @@
+{
+  "status": "offline_actual02_diagnostic_and_recall_mode_checks_passed",
+  "live_execution": false,
+  "original_report_sha256": "b7514e57e7284b19923b789095fa1664488e33a72c30963fa9eea456b6d30300",
+  "original_report_status": "failed",
+  "original_error": {
+    "type": "TimeoutError"
+  },
+  "original_source_commit": "4b8aa1cb355e3e22067db84057900ad312dc34a0",
+  "original_fight_not_rewritten": true,
+  "timeout_diagnosis": {
+    "click_waits_for_http_only": true,
+    "post_click_raw_combat_event_ids": [
+      473,
+      474
+    ],
+    "stored_raw_proof_last_event_id": 474,
+    "cleanup_last_event_id": 743,
+    "localization": "Later inspection SSE barrier before settlement closure; exact nested call/argument and RAF causality unproven because original report has no stack or barrier diagnostics.",
+    "new_evidence": "Mode-local fixed3s read-only polling records stage/required/observed/stream state; missing evidence never accepted."
+  },
+  "actual_complete_batch": {
+    "epoch": 669,
+    "target": "4:165",
+    "entry_generation": 18,
+    "request": {
+      "id": 455,
+      "type": "attack_requested",
+      "bridge_ms": 2252328592.21975,
+      "epoch": 669,
+      "target": "4:165",
+      "actor": 0
+    },
+    "death": {
+      "id": 481,
+      "type": "entity_state",
+      "bridge_ms": 2252332886.905291,
+      "epoch": 669,
+      "key": "4:165",
+      "status": 1,
+      "cell": [
+        175,
+        111
+      ]
+    },
+    "own_hits": [
+      {
+        "id": 473,
+        "type": "combat",
+        "bridge_ms": 2252331676.406458,
+        "epoch": 669,
+        "source": "0:22",
+        "target": "4:165",
+        "flags": 1,
+        "damage": 36,
+        "extra": 4,
+        "opcode": 123,
+        "received_ms": 2252331675.836708
+      },
+      {
+        "id": 496,
+        "type": "combat",
+        "bridge_ms": 2252332907.180875,
+        "epoch": 669,
+        "source": "0:22",
+        "target": "4:165",
+        "flags": 1,
+        "damage": 40,
+        "extra": 6,
+        "opcode": 123,
+        "received_ms": 2252332906.903041
+      }
+    ],
+    "finishing_hits": [
+      {
+        "id": 473,
+        "type": "combat",
+        "bridge_ms": 2252331676.406458,
+        "epoch": 669,
+        "source": "0:22",
+        "target": "4:165",
+        "flags": 1,
+        "damage": 36,
+        "extra": 4,
+        "opcode": 123,
+        "received_ms": 2252331675.836708
+      },
+      {
+        "id": 496,
+        "type": "combat",
+        "bridge_ms": 2252332907.180875,
+        "epoch": 669,
+        "source": "0:22",
+        "target": "4:165",
+        "flags": 1,
+        "damage": 40,
+        "extra": 6,
+        "opcode": 123,
+        "received_ms": 2252332906.903041
+      }
+    ],
+    "reward_event_ids": [
+      485,
+      488,
+      489,
+      490,
+      491,
+      493
+    ],
+    "start_ms": 2252332886.905291,
+    "deadline_ms": 2252334886.905291,
+    "complete": true,
+    "closure_event_id": 493,
+    "post_batch_removal_ids": [
+      727
+    ]
+  },
+  "actual_current_pet": {
+    "resource": 208,
+    "level": 17,
+    "experience": "31869",
+    "stats": [
+      0,
+      25,
+      13,
+      37,
+      42,
+      4,
+      4,
+      4,
+      12,
+      9,
+      71,
+      21,
+      143,
+      52
+    ],
+    "hp": 71,
+    "max_hp": 143
+  },
+  "recall_baseline_accepted": true,
+  "allowed_saved_owner_cells": [
+    [
+      178,
+      134
+    ],
+    [
+      179,
+      133
+    ],
+    [
+      180,
+      132
+    ],
+    [
+      180,
+      131
+    ],
+    [
+      180,
+      130
+    ],
+    [
+      180,
+      129
+    ],
+    [
+      180,
+      128
+    ],
+    [
+      180,
+      127
+    ],
+    [
+      180,
+      126
+    ],
+    [
+      180,
+      125
+    ],
+    [
+      180,
+      124
+    ],
+    [
+      180,
+      123
+    ],
+    [
+      180,
+      122
+    ]
+  ],
+  "signed_current_vitals_allowance": {
+    "owner": [
+      "hp",
+      "stats[10]",
+      "stats[11]"
+    ],
+    "active0_208": [
+      "hp",
+      "stats[10]",
+      "stats[11]"
+    ]
+  },
+  "ordinary_growth_health_guard_unchanged": true,
+  "recall_mode_forbidden": [
+    "attack",
+    "move",
+    "stop",
+    "summon",
+    "pickup",
+    "skill",
+    "consumption"
+  ],
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/unit",
+        "-p",
+        "test_slot2_growth_live_driver.py",
+        "-q"
+      ],
+      "returncode": 0,
+      "seconds": 2.657,
+      "stdout": "",
+      "stderr": "----------------------------------------------------------------------\nRan 34 tests in 2.490s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/unit",
+        "-p",
+        "test_pet_leaf_collection_live_driver.py",
+        "-q"
+      ],
+      "returncode": 0,
+      "seconds": 5.075,
+      "stdout": "",
+      "stderr": "----------------------------------------------------------------------\nRan 45 tests in 4.901s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "tests/browser/test_pet_leaf_collection_live.py",
+        "--help"
+      ],
+      "returncode": 0,
+      "seconds": 0.101,
+      "stdout": "help parsed offline",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "tests/browser/test_pet_leaf_collection_live.py",
+        "--growth-only",
+        "--resume-recall-only",
+        "--help"
+      ],
+      "returncode": 0,
+      "seconds": 0.1,
+      "stdout": "help parsed offline",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "tests/browser/test_pet_leaf_collection_live.py",
+        "--growth-only",
+        "--print-source-digest"
+      ],
+      "returncode": 0,
+      "seconds": 0.137,
+      "stdout": "804b5a1bbb8b21ed9677f79f238a4d4b61bcb6ddee2fad789d1bc3477c0ddd18\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "returncode": 0,
+      "seconds": 0.021,
+      "stdout": "",
+      "stderr": ""
+    }
+  ]
+}

@@ -85,6 +85,38 @@ def actual01():
     return report,before,after,raw
 
 
+def actual02():
+    folder=ROOT/'var/t1019-actual02'
+    if not folder.is_dir():folder=Path('/Users/jun/Repos/lrmm-web/var/t1019-actual02')
+    for name,value in {'report.json':'b7514e57e7284b19923b789095fa1664488e33a72c30963fa9eea456b6d30300',
+        'packets.ndjson':'c21edc1c4a29edfd503818679d086cd729a4569e31fe1a149b6368fe719f006e',
+        'root-review.json':'cd76cf781d8d40cf94ee60b5886b986ed425a863dabc8842316ca7be083cc57a'}.items():
+        d.require(d.sha(folder/name)==value,'Original actual02 archive changed')
+    report=d.read(folder/'report.json');raw=[json.loads(line) for line in (folder/'packets.ndjson').read_text().splitlines()]
+    after=next(x['state'] for x in report['steps'] if x['step']=='before_owned_cleanup')
+    proof=d.read(Path('/Users/jun/Repos/lrmm-web/var/t1019-actual02/recall-baseline-proof.json'))
+    args=argparse.Namespace(growth_baseline_source_commit=report['source_commit'],growth_baseline_report_sha256=d.sha(folder/'report.json'),
+        growth_baseline_step='before_owned_cleanup',resume_recall_only=True)
+    return report,after,raw,proof,args
+
+
+def synthetic_fresh_active(before):
+    # Explicitly synthetic new67 bodies for narrow current-vitals comparison.
+    # These never become a live source or a fabricated saved-state claim.
+    s=deepcopy(before);s.update(epoch=701,last_event_id=100,bridge_ms=1000,retry=0)
+    s['world']['player']['cell']=d.q.saved_path(d.owner_only(before))[-1]
+    rows={}
+    for generation,(key,row) in enumerate(before['world']['pets'].items(),1):
+        raw=bytearray.fromhex(row['origin']['record_hex'])
+        if key=='0:0':
+            raw[0:2]=bytes((0,0));raw[30]=row['variant'];raw[61]=row['budget'];raw[100]=row['synergy']
+            struct.pack_into('<HQQQ',raw,35,row['level'],int(row['experience']),int(row['base_experience']),int(row['next_experience']))
+            struct.pack_into('<14H',raw,62,*row['stats'])
+        rows[key]=f.row(PetView.from_packet(b'\x67'+raw),generation)
+    s['world']['pets']=rows;s['world']['pet_roster_revision']=6
+    return s
+
+
 class GrowthTests(unittest.TestCase):
     def test_default_original_ast_is_unchanged(self):
         old=subprocess.check_output(['git','show','a19f02cc:tests/browser/test_pet_leaf_collection_live.py'],cwd=ROOT,text=True)
@@ -385,6 +417,113 @@ class GrowthTests(unittest.TestCase):
         event=dict(type='login_status',epoch=669,id=1,stage='manager_auth',shape='valid',result=1)
         proof=d.q.auth_progress(selecting,[event],{},start_epoch=669,start_retry=0,origin_close=close,goal='selecting')
         self.assertTrue(proof['accepted']);self.assertEqual(proof['predecessor_close'],close)
+
+    def test_actual02_closed_settlement_and_half_health_pass_new_inspect(self):
+        report,after,raw,_,_=actual02();initial=next(x['state'] for x in report['steps'] if x['step']=='entry_669')
+        run=object.__new__(d.GrowthRun);run.report=deepcopy(report);run.reference=d.growth_reference(initial)
+        run.reference['_battle_binding']=report['fights'][0]['target'];run.reference['_battle_floor']=report['fights'][0]['before']['last_event_id']
+        run.pocket=deepcopy(initial['world']['inventory']['pocket']);run.raw_rows=lambda:raw
+        run.epoch=run.attempt=669;run.retry=0;run.end=10**12;run.health_reason=None
+        run.save=Mock();run.safe_save=Mock();run.collect=Mock();run.page=Mock()
+        run.page.evaluate.return_value=dict(observed_event_id=after['last_event_id'],ready_state=1,overflow=False)
+        result=run.inspect(after)
+        self.assertIs(result,after);self.assertEqual(run.health_reason,'pet_half_health_or_death_stop')
+        self.assertEqual(run.report['inspection_stage'],'complete');run.page.wait_for_function.assert_not_called()
+        self.assertIsNone(after['world']['combat']['target'])
+        batch=d.settlement_batch(after,report['events'],binding=report['fights'][0]['target'],
+            floor=report['fights'][0]['before']['last_event_id'],initial_gold=initial['world']['player']['gold'],initial_sp=initial['world']['skill_points'])
+        self.assertTrue(batch['complete']);self.assertEqual(report['fights'][0]['kill_verified'],False)
+
+    def test_observer_gap_records_fixed_stage_without_accepting_missing_evidence(self):
+        run=object.__new__(d.GrowthRun);run.report={};run.end=100;run.safe_save=Mock();run.collect=Mock();run.page=Mock()
+        run.page.evaluate.return_value=dict(observed_event_id=474,ready_state=1,overflow=False)
+        with patch.object(d.time,'monotonic',side_effect=[0,4]):
+            with self.assertRaisesRegex(d.q.Partial,'sse_evidence_barrier_timeout'):
+                run.sync_growth_events(dict(epoch=669,last_event_id=743),'growth_inspect')
+        diagnostic=run.report['observer_sync'];self.assertEqual(diagnostic['stage'],'growth_inspect_timeout')
+        self.assertEqual(diagnostic['required_event_id'],743);self.assertEqual(diagnostic['observed_event_id'],474)
+        self.assertFalse(diagnostic['complete']);run.collect.assert_not_called();run.page.wait_for_function.assert_not_called()
+
+    def test_recall_baseline_requires_new_root_signature_and_explicit_mode(self):
+        report,after,_,proof,args=actual02();ref=d.growth_baseline(report,proof,args)
+        self.assertEqual(ref['pets']['0:0']['level'],17);self.assertIn([180,122],ref['_saved_cells'])
+        self.assertNotIn([166,39],ref['_saved_cells'])
+        for key,value in [('allow_current_vitals_for_recall_only',False),('terminal_state_sha256','0'*64),('raw_replay_verified',False)]:
+            with self.assertRaises(AssertionError):d.growth_baseline(report,dict(proof,**{key:value}),args)
+        args.resume_recall_only=False
+        with self.assertRaises(AssertionError):d.growth_baseline(report,proof,args)
+        self.assertEqual(report['status'],'failed');self.assertFalse(report['normal_close_verified'])
+
+    def test_fresh_current_vitals_allowed_only_for_recall_with_explicit_differences(self):
+        report,before,_,proof,args=actual02();ref=d.growth_baseline(report,proof,args);fresh=synthetic_fresh_active(before)
+        self.assertEqual(d.growth_resume_entry(ref,fresh),[])
+        raw=bytearray.fromhex(fresh['world']['pets']['0:0']['record_hex']);struct.pack_into('<HH',raw,82,90,25)
+        fresh['world']['pets']['0:0']=f.row(PetView.from_packet(b'\x67'+raw),1)
+        fresh['world']['player']['hp']=61;fresh['world']['player']['stats'][10]=61
+        differences=d.growth_resume_entry(ref,fresh)
+        self.assertEqual({x['subject'] for x in differences},{'owner','active0_208'})
+        self.assertEqual(ref['pets']['0:0']['hp'],71);self.assertEqual(ref['player']['hp'],62)
+        with self.assertRaises(AssertionError):d.growth_scope(fresh,pocket=True)
+
+    def test_recall_fresh_growth_max_budget_and_other_assets_remain_strict(self):
+        report,before,_,proof,args=actual02();ref=d.growth_baseline(report,proof,args)
+        for offset,value in ((35,18),(61,4),(86,144),(88,53),(92,1)):
+            fresh=synthetic_fresh_active(before);raw=bytearray.fromhex(fresh['world']['pets']['0:0']['record_hex'])
+            if offset in (61,92):raw[offset]=value
+            else:struct.pack_into('<H',raw,offset,value)
+            fresh['world']['pets']['0:0']=f.row(PetView.from_packet(b'\x67'+raw),1)
+            with self.assertRaises(AssertionError):d.growth_resume_entry(ref,fresh)
+        for field in ('gold','free_points','level'):
+            fresh=synthetic_fresh_active(before);fresh['world']['player'][field]+=1
+            with self.assertRaises(AssertionError):d.growth_resume_entry(ref,fresh)
+        fresh=synthetic_fresh_active(before);fresh['world']['player']['cell']=[166,39]
+        with self.assertRaises(AssertionError):d.growth_resume_entry(ref,fresh)
+
+    def test_recall_only_budget_never_allows_combat_movement_or_consumption(self):
+        for path in (d.ATTACK,d.MOVE,d.STOP,d.SUMMON,d.PICKUP,'/api/skill/pet-positive','/api/inventory/use-hp'):
+            b=d.RecallOnlyBudget();b.claim(d.LOGIN,{},{});b.claim(d.SELECT,{},{})
+            with self.assertRaises(AssertionError):b.claim(path,{}, {},token=(1,'4:165',18))
+            b.claim(d.LOGOUT,{}, {})
+        b=d.RecallOnlyBudget();b.claim(d.LOGIN,{},{});b.claim(d.SELECT,{},{})
+        body=dict(request_id='recall1');b.claim(d.RECALL,body,body);b.claim(d.RESYNC,{},{});b.claim(d.LOGOUT,{},{})
+        self.assertEqual(b.counts,{d.LOGIN:1,d.SELECT:1,d.RECALL:1,d.RESYNC:1,d.LOGOUT:1})
+
+    def test_natural_wait_is_bounded_and_does_not_fabricate_full_vitals(self):
+        _,state,_,_,_=actual02();run=object.__new__(d.GrowthRun)
+        run.args=argparse.Namespace(wait_natural_full_seconds=120);run.end=1000;run.report={};run.budget=d.RecallOnlyBudget()
+        run.state=lambda:state;run.inspect=Mock(side_effect=lambda s:s);run.snapshot=Mock();run.page=Mock()
+        with patch.object(d.time,'monotonic',side_effect=[0,121,121]):run.wait_natural_full()
+        result=run.report['natural_wait'];self.assertEqual(result['reason'],'timeout');self.assertTrue(result['zero_POST'])
+        self.assertEqual(result['after']['world']['pets']['0:0']['hp'],71);self.assertFalse(result['healing_inferred'])
+        self.assertEqual(run.budget.counts,{})
+        run.args.wait_natural_full_seconds=0
+        full=deepcopy(state);full['world']['pets']['0:0']['hp']=143;full['world']['pets']['0:0']['stats'][10:12]=[143,52]
+        run.state=lambda:full
+        with patch.object(d.time,'monotonic',side_effect=[0,0]):run.wait_natural_full()
+        self.assertEqual(run.report['natural_wait']['reason'],'actual_full_hp_mp')
+
+    def test_recall_completion_with_current_vital_difference_never_claims_saved_baseline(self):
+        run=object.__new__(d.GrowthRun);run.health_reason='pet_half_health_or_death_stop'
+        run.report=dict(pet_recalled=True,recovery={'verified':True},ended_offline=True,growth_save_verified=False,
+            initial_current_vital_differences=[dict(subject='active0_208',field='hp',before=71,after=90)])
+        run.wait_natural_full=Mock();run.recall=Mock();run.recover=Mock();run.close_normal=Mock();run.save=Mock()
+        run.resume_recall()
+        self.assertTrue(run.report['recall_only_completed']);self.assertFalse(run.report['growth_save_verified'])
+        self.assertEqual(run.report['status'],'partial');self.assertEqual(run.report['kills_verified'],0)
+        self.assertEqual(run.report['owner_health_stop'],'pet_half_health_or_death_stop')
+
+    def test_normal_close_flag_only_follows_verified_inherited_close(self):
+        run=object.__new__(d.GrowthRun);run.report={'normal_close_verified':False};run.save=Mock()
+        with patch.object(d.q.Run,'close_normal',side_effect=AssertionError('close failed')):
+            with self.assertRaises(AssertionError):run.close_normal()
+        self.assertFalse(run.report['normal_close_verified']);run.save.assert_not_called()
+        with patch.object(d.q.Run,'close_normal',return_value=None):run.close_normal()
+        self.assertTrue(run.report['normal_close_verified']);run.save.assert_called_once()
+
+    def test_wait_flag_does_not_extend_normal_growth_mode(self):
+        with self.assertRaises(AssertionError):d.growth_main(['--growth-only','--wait-natural-full-seconds','120','--print-source-digest'])
+        for value in ('-1','121'):
+            with self.assertRaises(AssertionError):d.growth_main(['--growth-only','--resume-recall-only','--wait-natural-full-seconds',value,'--print-source-digest'])
 
     def test_default_and_growth_help_are_offline(self):
         p=ROOT/'tests/browser/test_pet_leaf_collection_live.py'

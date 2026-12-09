@@ -858,7 +858,7 @@ def growth_reference(s):
     return value
 
 
-def growth_scope(s,*,pocket=False):
+def growth_scope(s,*,pocket=False,resume=False):
     w=s['world'];p=w['player']
     require(s['mode']=='standalone' and s['ready'] and s['phase']=='online' and s['connected']
         and s['pending'] is None and w['map']=='023' and p['name']=='1707120702' and p['type']==0
@@ -875,12 +875,27 @@ def growth_scope(s,*,pocket=False):
         require(w['pets']['1:5']['resource']==278 and w['pets']['1:5']['level']==35
             and w['pets']['1:5']['variant']==1,'Preserved pocket5/278/Lv35/state1 required')
         require(not w['combat']['target'] and p['hp']==p['max_hp']>0,'Peaceful full-health owner required')
+    if resume:
+        require(set(w['pets'])=={'0:0','1:0','1:2','1:3','1:4','1:5'} and not w['combat']['target'],
+            'Recall-only requires peaceful current active0 and fixed five-pocket layout')
+        pet=w['pets']['0:0']
+        require(pet['resource']==208 and pet['variant']==0 and type(pet['level']) is int and 16<=pet['level']<=25,
+            'Recall-only requires current ordinary208 in active0')
+        require(w['pets']['1:5']['resource']==278 and w['pets']['1:5']['level']==35 and w['pets']['1:5']['variant']==1,
+            'Protected278 pocket5 differs')
+        for subject in (p,pet):
+            require(len(subject['stats'])==14 and all(type(v) is int for v in subject['stats'])
+                and subject['hp']==subject['stats'][10] and subject['max_hp']==subject['stats'][12]
+                and 0<=subject['stats'][10]<=subject['stats'][12] and 0<=subject['stats'][11]<=subject['stats'][13],
+                'Current original HP/MP must remain within unchanged maxima')
+        require(p['hp']>0 and p.get('status')!=1,'Living current owner required for recall-only')
     for key in ('experience','base_experience','next_experience'):
         require(type(p.get(key)) is str and re.fullmatch('0|[1-9][0-9]*',p[key])
             and int(p[key])<=0xffffffffffffffff,'Fresh exact owner u64 growth fields required')
 
 
 def growth_baseline(report,proof,a):
+    if getattr(a,'resume_recall_only',False):return growth_recall_baseline(report,proof,a)
     require(re.fullmatch('[0-9a-f]{40}',a.growth_baseline_source_commit or '') is not None
         and report['source_commit']==a.growth_baseline_source_commit,'Complete baseline source SHA required')
     rows=[r['state'] for r in report['steps'] if r['step']==a.growth_baseline_step]
@@ -1174,13 +1189,88 @@ def growth_differences(before,after,path=''):
     return []
 
 
+def growth_recall_baseline(report,proof,a):
+    require(re.fullmatch('[0-9a-f]{40}',a.growth_baseline_source_commit or '') is not None
+        and report['source_commit']==a.growth_baseline_source_commit,'Complete recall baseline source required')
+    rows=[r['state'] for r in report['steps'] if r['step']==a.growth_baseline_step]
+    require(len(rows)==1,'Unique full active recall baseline required');s=rows[0]
+    expected=dict(status='verified_slot2_recall_baseline',report_sha256=a.growth_baseline_report_sha256,
+        source_commit=a.growth_baseline_source_commit,baseline_step=a.growth_baseline_step,
+        baseline_state_sha256=digest(s),terminal_state_sha256=digest(report['terminal_state']),
+        full_other_assets_verified=True,raw_replay_verified=True,normal_close_verified=True,
+        allow_current_vitals_for_recall_only=True,
+        allowed_vital_fields={'owner':['hp','stats[10]','stats[11]'],'active0_208':['hp','stats[10]','stats[11]']})
+    require(all(proof.get(k)==v for k,v in expected.items()) and report['actual_game_server'] is True
+        and report['synthetic_events'] is False and report['ended_offline'] is True and not report['errors'],
+        'Independent root signed recall-only baseline and exact vital allowance required')
+    terminal=report['terminal_state']
+    _original_growth_offline(terminal,s['epoch']+1,attempt=s['epoch'],zones=1,retry=s['retry'])
+    growth_scope(s,resume=True)
+    value=growth_reference(s);value['_saved_cells']=q.saved_path(owner_only(s))
+    return value
+
+
+def growth_resume_entry(reference,s):
+    """Permit only root-authorized current HP/MP observations, never a repair.
+
+    All other functional fields and unproved original bytes remain exact.
+    The source for a later recall is the independently decoded fresh67.
+    """
+    growth_scope(s,resume=True);expected=deepcopy(reference);differences=[]
+    old_pets=reference['pets'];new_pets=s['world']['pets']
+    require(set(old_pets)==set(new_pets)=={'0:0','1:0','1:2','1:3','1:4','1:5'},'Same fixed active0/five-pocket layout required')
+    for key,old in old_pets.items():
+        new=new_pets[key];packet_row(new)
+        if key!='0:0':
+            q.validate_pet(key,old);q.validate_pet(key,new)
+            require(q.matches_transfer_record(old['record_hex'],new['record_hex']),'Other pocket raw bytes changed')
+            a=deepcopy(old);b=deepcopy(new)
+            for row in (a,b):
+                for field in ('generation','origin','record_hex','raw_hash'):row.pop(field)
+            require(a==b,'Other pocket functional fields changed')
+        else:
+            a=projection(old)['projection']['view'];b=projection(new)['projection']['view']
+            raw_old=bytes.fromhex(old['origin']['record_hex']);raw_new=bytes.fromhex(new['record_hex'])
+            allowed={0,1,30,*range(35,61),*range(62,90),100,*range(96,100)}
+            require(all(raw_old[i]==raw_new[i] for i in range(120) if i not in allowed),
+                'Active fresh67 changed unproved identity/equipment/budget bytes')
+            for field in ('hp','stats'):
+                if a[field]!=b[field]:differences.append(dict(subject='active0_208',field=field,before=deepcopy(a[field]),after=deepcopy(b[field])))
+            a['hp']=b['hp'];a['stats'][10:12]=b['stats'][10:12]
+            require(a==b,'Active growth/max stats/identity/equipment changed outside current HP/MP')
+    expected['pets']=deepcopy(new_pets)
+    old=expected['player'];new=s['world']['player']
+    for field in ('hp','stats'):
+        if old[field]!=new[field]:differences.append(dict(subject='owner',field=field,before=deepcopy(old[field]),after=deepcopy(new[field])))
+    old['hp']=new['hp'];old['stats'][10:12]=new['stats'][10:12]
+    expected['_event_floor']=s['last_event_id'];expected['_roster_revision']=s['world']['pet_roster_revision']
+    growth_assets(expected,s)
+    require(s['world']['player']['cell'] in reference['_saved_cells'],'Fresh owner outside last proved native saved path')
+    return differences
+
+
+class RecallOnlyBudget(GrowthBudget):
+    def claim(self,path,body,expected,*,token=None):
+        try:
+            require(path in (LOGIN,SELECT,RECALL,RESYNC,LOGOUT),'Recall-only forbids every combat/navigation/consumption intent')
+            if path==RECALL:
+                require(not self.poisoned and body==expected and self.counts.get(SELECT)==1
+                    and not any(self.counts.get(p) for p in (RECALL,RESYNC,LOGOUT)), 'One recall from fresh active source only')
+                rid=body.get('request_id');require(type(rid) is str and re.fullmatch('[A-Za-z0-9_-]{1,80}',rid)
+                    and rid not in self.ids,'Unique recall ID required')
+                self.ids.add(rid);self.counts[RECALL]=1;return
+            super().claim(path,body,expected,token=token)
+        except Exception:self.poisoned=True;raise
+
+
 class GrowthRun(Run):
     def __init__(self,a,source,reference,out):
         # Call the existing session engine directly: no historical preparation.
         a.route_source_commit=a.growth_baseline_source_commit
         q.Run.__init__(self,a,source,reference,out)
         self.retry=getattr(a,'initial_retry',0)
-        self.budget=GrowthBudget(a.max_kills);self.raw=Path(a.growth_raw_capture).resolve()
+        self.resume_only=getattr(a,'resume_recall_only',False)
+        self.budget=RecallOnlyBudget() if self.resume_only else GrowthBudget(a.max_kills);self.raw=Path(a.growth_raw_capture).resolve()
         self.raw_offset=self.raw.stat().st_size;self.health_reason=None
         self.report.update(tool='T1019',mode='slot2-growth-only',max_kills=a.max_kills,
             baseline_source_commit=a.growth_baseline_source_commit,baseline_step=a.growth_baseline_step,
@@ -1191,6 +1281,12 @@ class GrowthRun(Run):
                 'First owner damage, any half-health/death, unknown settlement or asset difference stops new combat.',
                 'One normal recall53/8E/new67 and at most one owned resync; persistence differences are not repaired.'])
         self.report.pop('route_source_commit');self.report.pop('partial_source_commit')
+        if self.resume_only:
+            self.health_reason=growth_health(reference,dict(world=reference,epoch=0,last_event_id=0),())
+            self.report.update(mode='resume-recall-only',max_kills=0,recall_only_completed=False,
+                limits=['Current root-reviewed active208 only; zero attack/move/stop/summon/pickup/skill/consumption.',
+                    'Optional0..120 seconds read-only natural HP/MP observation; no inferred healing.',
+                    'One recall and one owned resync then normal logout; current vital differences remain explicit, never repaired.'])
 
     def raw_rows(self):
         require(self.raw.is_file() and self.raw.stat().st_size>=self.raw_offset,'Original RX capture truncated')
@@ -1199,14 +1295,85 @@ class GrowthRun(Run):
         # A writer may currently be appending one final line; never invent it.
         return [json.loads(line) for line in data[:data.rfind(b'\n')+1].splitlines() if line]
 
+    def sync_growth_events(self,s,stage):
+        """One bounded read-only barrier with observable diagnostics; no RAF assumption."""
+        until=min(self.end,time.monotonic()+3)
+        observation=dict(stage=stage,epoch=s['epoch'],required_event_id=s['last_event_id'],complete=False)
+        self.report['observer_sync']=observation;self.safe_save()
+        while True:
+            state=self.page.evaluate('''() => ({observed_event_id:window.t613LastSeen||0,
+                ready_state:window.t613Observer?.readyState??null,overflow:!!window.t613Overflow})''')
+            observation.update(state)
+            require(state['overflow'] is False,'SSE evidence overflow; no continuation')
+            if state['observed_event_id']>=s['last_event_id']:
+                self.collect();observation.update(complete=True,stage=stage+'_complete');return
+            if time.monotonic()>=until:
+                observation['stage']=stage+'_timeout';self.safe_save();raise q.Partial('sse_evidence_barrier_timeout')
+            self.page.wait_for_timeout(100)
+
     def inspect(self,s):
-        self.page.wait_for_function('id => (window.t613LastSeen||0)>=id',arg=s['last_event_id'],timeout=3000);self.collect()
-        # Raw verification precedes projection acceptance, including B8-before-hit.
-        self.report['raw_current_proof']=growth_raw_proof(s,self.report['events'],self.raw_rows())
-        result=Run.inspect(self,s)
-        self.report['raw_current_proof']=growth_raw_proof(result,self.report['events'],self.raw_rows())
-        self.health_reason=self.health_reason or growth_health(self.reference,result,self.report['events'])
-        return result
+        wait_deadline=None
+        while True:
+            self.sync_growth_events(s,'growth_inspect')
+            self.report['inspection_stage']='raw_and_full_assets'
+            try:
+                require(not self.report['errors'] and time.monotonic()<self.end,'Browser error/deadline; cleanup only')
+                require(s['mode']=='standalone' and s['epoch']==self.epoch and s['retry']==self.retry and s['phase']=='online'
+                    and s['ready'] is True and s['connected'] is True and s['pending'] is None,'Exact owned ready context required')
+                self.report['raw_current_proof']=growth_raw_proof(s,self.report['events'],self.raw_rows())
+                growth_assets(self.reference,s,self.report['events'],pocket=self.pocket)
+            except SettlementPending as pending:
+                remaining=(pending.batch['deadline_ms']-s['bridge_ms'])/1000
+                if wait_deadline is None:wait_deadline=min(self.end,time.monotonic()+min(2,remaining))
+                require(remaining>0 and time.monotonic()<wait_deadline,'Incomplete settlement exceeded read-only wait')
+                self.report.setdefault('settlement_waits',[]).append(dict(state_event_id=s['last_event_id'],batch=pending.batch))
+                self.save();self.page.wait_for_timeout(min(100,max(1,remaining*1000)));s=self.state();continue
+            except AssertionError:
+                self.report.setdefault('first_asset_failure',dict(state=deepcopy(s),reference=deepcopy(self.reference),
+                    expected_pocket=deepcopy(self.pocket),captured_event_count=len(self.report['events']),
+                    captured_last_event_id=max((e.get('id',0) for e in self.report['events']),default=0)))
+                self.safe_save();raise
+            q.collision(s);op=s['world'].get('inventory_operation')
+            require(not op or op.get('prior_session') or op['status'] not in ('unconfirmed','conflict') and not op.get('recovery_required'),
+                'Unknown economic outcome: close only, never retry')
+            self.audit(s)
+            require(not any(e['type']=='attack_requested' and e.get('actor')!=0 for e in q.current_events(s,self.report['events'])),
+                'Only actual actor0 attack requests allowed')
+            self.health_reason=self.health_reason or growth_health(self.reference,s,self.report['events'])
+            self.report['inspection_stage']='complete';return s
+
+    def wait_natural_full(self):
+        seconds=self.args.wait_natural_full_seconds;started=time.monotonic();until=min(self.end-30,started+seconds)
+        before=self.inspect(self.state());self.snapshot('before_natural_wait',before);counts=deepcopy(self.budget.counts)
+        reason='timeout';s=before
+        while True:
+            s=self.inspect(self.state());pet=s['world']['pets']['0:0'];owner=s['world']['player']
+            if pet['hp']==pet['max_hp'] and pet['stats'][11]==pet['stats'][13]:reason='actual_full_hp_mp';break
+            if pet.get('variant')==1 or owner.get('status')==1 or owner['hp']<=0:reason='actual_death_stop';break
+            if time.monotonic()>=until:break
+            self.page.wait_for_timeout(100)
+        require(self.budget.counts==counts,'Natural waiting must send zero POST')
+        self.report['natural_wait']=dict(seconds_limit=seconds,elapsed_seconds=time.monotonic()-started,reason=reason,
+            before=deepcopy(before),after=deepcopy(s),zero_POST=True,healing_inferred=False)
+        self.snapshot('after_natural_wait',s)
+
+    def close_normal(self):
+        super().close_normal()
+        self.report['normal_close_verified']=True;self.save()
+
+    def resume_recall(self):
+        # Existing active pet only; no stop/move/attack/summon/consumption.
+        self.wait_natural_full()
+        try:self.recall();self.recover();self.close_normal()
+        except q.Partial as e:
+            self.report['stop_reason']=str(e);self.cleanup()
+        changed=bool(self.report.get('initial_current_vital_differences'))
+        if changed:self.report['growth_save_verified']=False
+        complete=bool(self.report['pet_recalled'] and self.report.get('recovery',{}).get('verified') and self.report['ended_offline'])
+        self.report.update(status='passed' if complete and not changed else 'partial',recall_only_completed=complete,
+            stop_reason=self.report.get('stop_reason') or ('recall_closed_with_current_vital_differences' if changed else 'recall_only_closed'),
+            owner_health_stop=self.health_reason,kills_verified=0,collection_confirmed=False,quest_completed=False)
+        self.save()
 
     def audit(self,s):
         value=deepcopy(s)
@@ -1217,10 +1384,14 @@ class GrowthRun(Run):
         q.Run.audit(self,value)
 
     def entry(self,s,*,initial=False):
-        growth_scope(s,pocket=initial)
-        self.page.wait_for_function('id => (window.t613LastSeen||0)>=id',arg=s['last_event_id'],timeout=3000);self.collect()
+        growth_scope(s,pocket=initial and not self.resume_only,resume=initial and self.resume_only)
+        self.sync_growth_events(s,'growth_entry')
         self.report['raw_current_proof']=growth_raw_proof(s,self.report['events'],self.raw_rows())
-        if initial:
+        if initial and self.resume_only:
+            try:self.report['initial_current_vital_differences']=growth_resume_entry(self.reference,s)
+            except AssertionError:
+                self.report['initial_resume_comparison_failure']=dict(expected=deepcopy(self.reference),actual=deepcopy(s));self.save();raise
+        elif initial:
             original_cross(self.reference['pets'],s['world']['pets'])
             expected=deepcopy(self.reference);expected['pets']=deepcopy(s['world']['pets'])
             expected['_event_floor']=s['last_event_id'];expected['_roster_revision']=s['world']['pet_roster_revision']
@@ -1388,7 +1559,8 @@ class GrowthRun(Run):
             require(s['world']['player']['cell'] in q.saved_path(before),'Saved position outside actual last native path')
         except Exception as e:
             self.report['recovery']['error']=q.safe_error(e);self.save();raise q.Partial('saved_assets_differ_requires_root_review') from e
-        self.report['recovery']['verified']=True;self.report['growth_save_verified']=True
+        self.report['recovery']['verified']=True
+        self.report['growth_save_verified']=not bool(self.report.get('initial_current_vital_differences'))
         self.entry(s);self.save()
 
     def normal(self):
@@ -1402,6 +1574,7 @@ class GrowthRun(Run):
         self.snapshot('actual_roster',s);self.page.locator('#character-selection input[type="radio"][value="2"]').check()
         self.click('#character-selection button:has-text("进入游戏")',SELECT,s)
         self.entry(self.wait(lambda v:v['ready'],timeout=45),initial=True);reason=None
+        if self.resume_only:self.resume_recall();return
         if self.reference['player']['level']>=20:
             self.report.update(status='partial',stop_reason='owner_already_at_least20');self.close_normal();self.save();return
         self.summon()
@@ -1426,13 +1599,16 @@ class GrowthRun(Run):
 
 def growth_main(argv=None):
     p=argparse.ArgumentParser(description='T1019 fixed slot2 growth over existing T618; root execution only.',allow_abbrev=False)
-    for n in ('growth-only','print-source-digest','preflight-only','execute-pet-leaf-live','exclusive-root-lease'):p.add_argument('--'+n,action='store_true')
+    for n in ('growth-only','resume-recall-only','print-source-digest','preflight-only','execute-pet-leaf-live','exclusive-root-lease'):p.add_argument('--'+n,action='store_true')
     names=('source-commit','source-digest','loaded-gateway-commit','growth-baseline-source-commit','growth-baseline-step',
         'growth-raw-capture','root-lease','root-lease-sha256')
     for n in (*names,'output'):p.add_argument('--'+n)
     for n in GROWTH_INPUTS:p.add_argument('--'+n.replace('_','-'));p.add_argument('--'+n.replace('_','-')+'-sha256')
     p.add_argument('--before-epoch',type=int);p.add_argument('--gateway-pid',type=int)
-    p.add_argument('--max-kills',type=int,choices=(1,2,3),default=1);a=p.parse_args(argv)
+    p.add_argument('--max-kills',type=int,choices=(1,2,3),default=1)
+    p.add_argument('--wait-natural-full-seconds',type=int,default=0);a=p.parse_args(argv)
+    require(0<=a.wait_natural_full_seconds<=120 and (a.resume_recall_only or a.wait_natural_full_seconds==0),
+        'Natural waiting0..120 seconds is only available in explicit recall-only mode')
     if a.print_source_digest:print(digest(growth_hashes()));return 0
     require(a.growth_only and all(getattr(a,n.replace('-','_')) is not None for n in (*names,*GROWTH_INPUTS,
         *(n+'-sha256' for n in GROWTH_INPUTS),'before-epoch','gateway-pid')),'Complete explicit T1019 root inputs required')

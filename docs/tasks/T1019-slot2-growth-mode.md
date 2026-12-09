@@ -78,3 +78,26 @@ actual667当前metadata只有0与gate101..104，`layer4_goals=[]`。fallback只�
 同进程668复用的lease示例附加字段：`"before_owned_close":{"epoch":667,"complete":true,"roles":["login","manager","zone"]}`。单独fresh offline完整SHA与lease仍绑定；缺此字段、不完整/错epoch/错roles关闭均拒。原664资产在root已核actual01末态一致且下一fresh仍完整重核时可继续作为保护资产基线；一旦实际成长或其它已允许资产改变，下一批必须新的完整baseline/proof。
 
 修正后24项T1019专项和45项原回归通过；新增actual01真实BC/召回双重重放、未知opcode/BC字段篡改拒绝、原历史pin变动拒绝、0/gate metadata单点fallback、当前短双native分段、提示不能成为攻击binding、已关闭gateway经实际LOGIN guard/budget与auth前驱验证，以及缺lease prior-close拒绝。原默认AST和原前缀字节仍保持。独立修正证据在 `var/t1019/followup-check.json`，不覆写首版check.json。提交后停止，由root执行下一有限批。
+
+
+## actual02诊断与显式recall-only收束
+
+root actual02已归档，source `4b8aa1cb355e3e22067db84057900ad312dc34a0`；原failed report SHA `b7514e57e7284b19923b789095fa1664488e33a72c30963fa9eea456b6d30300`，RX SHA `c21edc1c4a29edfd503818679d086cd729a4569e31fe1a149b6368fe719f006e`，root-review SHA `cd76cf781d8d40cf94ee60b5886b986ed425a863dabc8842316ca7be083cc57a`。本修订未改这些原文，也未进行新的实服。十段导航后唯一actor0攻击HTTP200，原36/40正伤、当前197死亡、双B6各+2600，主人15→16/25700、宠16→17/31869；随后实际宠HP71/143、MP21/52，触发既有半血停止。B8本身先满143/52，之后BC及BD变化逐包保留；不将后值归因于B8或反击damage0，也不改产品解释。
+
+**超时诊断边界。** 原click只等HTTP200，源码没有等待combat.target出现；保存的raw_current_proof已包含攻击之后473/474两条combat，排除“尚卡在点击等待目标出现”。fight仍kill_verified=false且无after/STOP，说明结算闭合前后续inspect未完成。这一区间存在GrowthRun与继承q.Run.inspect重复的3秒SSE barrier；原错误只存TimeoutError类型，没有栈、required id或观察水位，不能证明究竟是哪一次等待、更不能把RAF认定为已证根因。cleanup后来收齐到743，完整raw/资产/settlement由root重新核过，不回写原fight成功。
+
+只在GrowthRun中改为单一固定最多3秒只读SSE同步，100ms轮询真实window.t613LastSeen，不依赖wait_for_function的默认轮询机制。每次保存 `observer_sync.stage/epoch/required_event_id/observed_event_id/ready_state/overflow/complete` 及 `inspection_stage`；缺证仍停止，不放宽原包/账本/2秒结算窗，不自动重发。原q.Run/Run/default AST不改。实际02终态shape（目标已移除、B8先于末次伤害、半血）已离线通过新inspect的全部原包/资产/audit检查；这是检查修复证据，不是重放游戏或已证浏览器超时根因。
+
+新增显式 `--growth-only --resume-recall-only`，仅收束root新签当前活动208前像。禁止MOVE、STOP、ATTACK、SUMMON、PICKUP、技能与消费；预算只允许LOGIN、SELECT、一次RECALL、至多一次RESYNC、LOGOUT。不要求半血宠恢复到可战斗，也不降低普通growth模式满血起点/半血停止。活动0/208/Lv16..25/state0、其余五口袋含278/35/state1严格固定；fresh完整66与六宠原67重新核当前身份与成长，原主人保存位置只接受actual02最后已证native路径[178,134]→[180,122]的13格，不使用旧world.player.cell[166,39]，历史entity/generation不带入新请求。active row budget与latest motion budget分别核，不混用。
+
+该模式要求新的 `verified_slot2_recall_baseline` proof，而非放宽普通成长proof。除原report/source/step/stateSHA/full_other_assets_verified外，必须 `raw_replay_verified=true`、`normal_close_verified=true`、`terminal_state_sha256`、`allow_current_vitals_for_recall_only=true`，以及精确 `allowed_vital_fields={"owner":["hp","stats[10]","stats[11]"],"active0_208":["hp","stats[10]","stats[11]"]}`。root已签 `var/t1019-actual02/recall-baseline-proof.json`（SHA `0bb5c1192288fe0f40f944df5ca1b293b2f381614bd4b3864fdd2ba14668add7`）。原failed报告的normal_close_verified=false保持；proof及完整terminal证据只授权本次显式召回模式。
+
+fresh可按root明确授权记录owner/当前active208的HP、MP合法[0,max]差异后，只使用新完整原包确认的当前真实来源召回。其余原字节、成长level/XP/base/next、max HP/MP、budget、装备/身份、技能/任务/原44/技巧/全部经济及其它五宠仍严核；原origin成长字段按已证明当前投影对新67核，不制造67。差异写 `initial_current_vital_differences`，不覆写历史前像；只要存在此差异，`growth_save_verified`全程false，即便后续当前召回后存档比较相等也不称旧前像完整保存。其它字段变化记录 `initial_resume_comparison_failure` 并停止。召回后仍按原53→8E→新67、实际首空1及一次resync全账本核；保存差异不修复。
+
+另增 `--wait-natural-full-seconds 0..120`，默认0，仅resume-recall-only可指定非0。fresh核清后可最多120秒（且受总600秒余量约束）只读观察活动208自然HP/MP；每次经过同一原包、账本和SSE水位核，期间零POST。实际收到满HP/MP就结束等待；到时未满也正常召回，死亡停止等待。没有自然包不改数，不把等待当强制治愈；已有half-health停止事实保留。结果含before/after/elapsed/reason/zero_POST/healing_inferred=false。
+
+root命令沿上面的完整参数，将baseline改为actual02原report与新recall proof，source改为该报告完整source，step为before_owned_cleanup；增加 `--resume-recall-only --wait-natural-full-seconds 120`，先preflight，再显式execute至新输出目录。当前offline670的lease须绑定前次owned669完整close。新报告mode=resume-recall-only、kills_verified=0，`recall_only_completed`单列收束结果；有initial vital差异时status=partial且不称保存通过。没有新增登录框架或独立driver。
+
+最后，GrowthRun局部覆盖close_normal：只有继承的完整offline/归属/源稳定/资产校验成功返回后才设置normal_close_verified=true并保存，异常路径不置真。历史actual01/02的false不修改；以后真正正常收束的报告可再由root签作普通成长资产基线。
+
+修订后34项T1019专项及45项原回归，包含实际02原形状重放、SSE缺证诊断、root签名与显式模式、fresh仅限HPMP差异/其它字段拒绝、旧原主人路径、零战斗消费预算、自然等待到期不造满值、差异不称保存，以及close成功/失败标记。证据独立存 `var/t1019/actual02-diagnostic-check.json`，不覆写原失败与既有check。交付后停止，root独占下一次实服。
