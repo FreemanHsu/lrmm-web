@@ -22,7 +22,8 @@ def parse_revive_service(payload: bytes) -> dict:
 
     Accept bytes/bytearray without retaining the caller's buffer. The tax
     byte is a percentage multiplier (100 means 1.0) and the server compares
-    this same byte on submission; it is not an independent version counter.
+    this same byte on single 9F submission, but not on C7; it is not an
+    independent version counter.
     This reply contains no type4 proof, pet list, quote or success result.
     Ordinary shop catalogs, including empty ones, have a different length.
     """
@@ -51,3 +52,14 @@ def revive_one_request(npc: int, tax_ratio_raw: int, pocket_slot: int) -> bytes:
     tax_ratio_raw = _integer(tax_ratio_raw, 255, 'tax ratio raw')
     pocket_slot = _integer(pocket_slot, 19, 'pocket slot')
     return bytes((0x9f, npc, tax_ratio_raw, pocket_slot))
+
+
+def revive_all_request(npc: int, tax_ratio_raw: int) -> bytes:
+    """Encode original C7 npc:u8 tax:u8, with no slots or budget field.
+
+    Unlike 9F, the original C7 handler does not validate the trailing tax byte.
+    The caller owns the complete candidate set, bounded budget and each BE/A4
+    result. Encoding neither guarantees the current quote nor atomic success.
+    """
+    return bytes((0xc7, _integer(npc, 63, 'NPC index'),
+                  _integer(tax_ratio_raw, 255, 'tax ratio raw')))
