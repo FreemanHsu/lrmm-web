@@ -31,7 +31,7 @@ class SkillLearningProfileTests(unittest.TestCase):
         report=json.loads(path.read_bytes())
         self.assertTrue(report['read_only'] and report['complete'] and report['console_logged_out'])
         self.assertEqual(report['rows'],[[4,0,30000,0],[8,0,6000,0]])
-        self.assertEqual(set(paths()),{1,2,3,4,7,8})
+        self.assertEqual(set(paths()),{1,2,3,4,7,8,9})
         for skill in (4,8):
             candidate=classify_configuration(report['profiles'][str(skill)],row_count=1)
             self.assertIsNotNone(candidate)
@@ -53,18 +53,48 @@ class SkillLearningProfileTests(unittest.TestCase):
                     self.assertNotIn(skill,paths())
 
     def test_future_candidate_does_not_implicitly_enable_provider(self):
-        extra=replace(original_profile(8),skill=9,path=(1,53,73,90,121))
+        extra=replace(original_profile(8),skill=10,path=(1,53,73,90,121))
         with patch('skill_learning_family.original_profile',return_value=extra):
             self.assertIsNotNone(classify_configuration(extra.configuration(),row_count=1))
+            self.assertIsNone(profile(10))
+            self.assertNotIn(10,paths())
+
+    def test_advanced_deployment_and_prerequisite_rows_are_separately_pinned(self):
+        for location, digest in ((provider.ADVANCED_CONFIGURATION_EVIDENCE, provider.ADVANCED_CONFIGURATION_SHA256),
+                                 (provider.ADVANCED_PREREQUISITES_EVIDENCE, provider.ADVANCED_PREREQUISITES_SHA256)):
+            raw=(_paths.ROOT/location).read_bytes()
+            self.assertEqual(hashlib.sha256(raw).hexdigest(),digest)
+            report=json.loads(raw)
+            self.assertTrue(report['read_only'] and report['complete'] and report['console_logged_out'])
+            self.assertTrue(report['source_hashes_stable'])
+            if 'prerequisites' in location:
+                self.assertEqual(report['rows'],[[k,2,v,1] for k,v in provider._ADVANCED_PREREQUISITES])
+            else:
+                self.assertEqual(len(report['rows']),5)
+                for row in report['rows']:
+                    self.assertEqual(row[0],9)
+                    self.assertEqual(row[18:20],[1,1])
+                    self.assertEqual(tuple(row[20:]),provider._ADVANCED_CONFIGURATION)
+        self.assertEqual(profile(9),dict(skill=9,prerequisite_group=2,learning_gold=70000,learning_sp=0))
+        self.assertEqual(paths()[9],(1,3,22))
+
+    def test_advanced_candidate_drift_cannot_change_deployment_permission(self):
+        candidate=provider.advanced_original_profile(9)
+        for field,value in dict(skill=10,npc_resource=267,path=(1,3,23),confirm_choice=201,
+                                cancel_choice=204,learning_gold=0,learning_sp=1,prerequisite_group=0,
+                                prerequisite_levels=((1,1),)).items():
+            with self.subTest(field=field), patch.object(provider,'advanced_original_profile',return_value=replace(candidate,**{field:value})):
+                self.assertIsNone(profile(9))
+                self.assertNotIn(9,paths())
+        with patch.object(provider,'advanced_original_profile',return_value=None):
             self.assertIsNone(profile(9))
-            self.assertNotIn(9,paths())
 
     def test_unknown_types_and_mutations_do_not_grant_permission(self):
         row=profile(2);row['learning_gold']=0
         self.assertEqual(profile(2)['learning_gold'],5000)
         directory=paths();directory[2]=(201,)
         self.assertEqual(paths()[2],(1,53,74,83,121))
-        for value in (True,1.0,'1',0,5,6,9,31,None):self.assertIsNone(profile(value))
+        for value in (True,1.0,'1',0,5,6,10,31,None):self.assertIsNone(profile(value))
 
 
 if __name__=='__main__':unittest.main()

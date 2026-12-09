@@ -1,4 +1,4 @@
-"""Trusted bounded NPC267 learning configuration, independently allowlisted.
+"""Trusted bounded NPC267/NPC256 learning configuration, independently allowlisted.
 
 T703 verified current 1/2/3/7 fields against T700 original evidence. T757
 verified current 4/8 fields; T756 supplies their original menus and common
@@ -25,9 +25,20 @@ _CONFIGURATIONS = MappingProxyType({
 })
 
 
+# Independent deployment allowlist; original-candidate edits must fail closed.
+_ADVANCED_CONFIGURATION = (2, 70000, 0)
+_ADVANCED_PREREQUISITES = ((1, 7), (2, 7), (5, 7), (7, 5))
+
 def _verified_candidate(skill):
     if type(skill) is int and skill == 9:
-        return advanced_original_profile(9)
+        candidate = advanced_original_profile(9)
+        if (candidate is None or
+                (candidate.prerequisite_group, candidate.learning_gold, candidate.learning_sp)
+                != _ADVANCED_CONFIGURATION or candidate.prerequisite_levels != _ADVANCED_PREREQUISITES or
+                (candidate.skill, candidate.npc_resource, candidate.path,
+                 candidate.confirm_choice, candidate.cancel_choice) != (9, 256, (1, 3, 22), 202, 203)):
+            return None
+        return candidate
     if type(skill) is not int or skill not in _CONFIGURATIONS:
         return None
     group, gold, sp = _CONFIGURATIONS[skill]
