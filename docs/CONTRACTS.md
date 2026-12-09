@@ -1,3 +1,9 @@
+# 当前有效补充 · T1102 延迟普通药F直用
+
+本条覆盖T1050及更早“延迟药F仍仅预览”的旧适配范围。T846/T849已确认的56项原目标列1/非零间隔普通HP/MP药，按精确item/stat/amount/client_delay_ms/maximum_stat及owner/pet profile进入既有唯一成员F直用；鼠标仍预览，快捷偏好/MIME格式不变。精确首堆、完整八字段、owner/epoch/stream/entry/member revision/宠代际及属性在冻结、paint、最终callback再核。
+
+复用GameplayUI.consumableDelayRemaining与PetStatItemUI.delayRemaining，只接受严格0；未知/正值/缺方法/异常不发，间隔到期不自动排队，下一次用户按键才是新意图。pending/unconfirmed不随间隔解除。PetStatItemUI.confirm在beforeDispatch回调后、post前再核当前token.profile的delayRemaining===0，主人useStat既有重新核consumableSelection保持。服务器源数量+正确目标属性双证仍是结果依据，F入口不造药效。具体有限实现/离线与实服边界见[T1102](tasks/T1102-delayed-shortcut-root-integration.md)及CURRENT。
+
 # 当前有效补充 · T1068 强角色两阶段 NPC300 验收
 
 T1074仅修有限验证工具timer比较：最近轮询时间不等于缓存duration刷新时间，使用初始权威前像累计elapsed+5，仍要求正值、单调、已知item和全部其它字段一致/1800秒上限。零NPC的已验003→057前段可在固定SHA/完整关闭/资产链下从057另fresh接续，四段及12.288054秒计入总140/1800；任何已发或未决NPC不适用该接续。root113出口与既有原GATES固定attr151/x117..130/y230..234，不能混入图落点。

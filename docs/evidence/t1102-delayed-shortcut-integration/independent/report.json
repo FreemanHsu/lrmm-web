@@ -1,0 +1,33 @@
+{
+  "reviewed_commit": "8c761e336888e465a0a81537af5d5bcc1a6a6d29",
+  "base": "67f70495",
+  "finding": "Public PetStatItemUI.confirm must recheck delayRemaining(token.profile) after beforeDispatch; original real-class probe dispatched once at remaining231.",
+  "adapter_review": "No additional blocking finding in exact56 profiles, first stack, unique member/revision, 0->owner3 and1..3->pet0..2, shared same-ID delay, non-F preview or legacy10 compatibility.",
+  "candidate_patch": "t1099-pet-final-delay-guard.patch",
+  "candidate_fix": "One condition in public confirm; actual-class coverage appended to existing quickbar dispatch suite.",
+  "results": {
+    "adapter": 296,
+    "delayed_pet_ui": 7,
+    "pet_ui": 24,
+    "dispatch_suite": "passed including 2 added owner and5 added pet scenarios",
+    "original_probe_posts": 1,
+    "candidate_probe_posts": 0,
+    "git_apply_check": "passed",
+    "original_tree_status": "clean"
+  },
+  "commands": [
+    "node tests/js/test_quickbar_member_item.js",
+    "node --require /private/tmp/t1099-shortcut-review/load-candidate.js tests/js/test_quickbar_item_dispatch.js",
+    "node --require /private/tmp/t1099-shortcut-review/load-candidate.js tests/js/test_delayed_pet_stat_ui.js",
+    "node --require /private/tmp/t1099-shortcut-review/load-candidate.js tests/js/test_pet_stat_item_ui.js"
+  ],
+  "source_sha256": {
+    "web/quickbar-integration.js": "ae0d3e8172e9ff2041dc492eadb0dff846a03c871f0568be88066ae144f3a1c3",
+    "web/pet-stat-item-ui.js": "7dc4c9b82a215f7135d7648739e114e3f71b706dd9097804c5bcbe9b86c44f2c",
+    "tests/js/test_quickbar_member_item.js": "c17e3b0f3b81fa6336a0bfe5c10f72d9e72df5232573d068c756ea920ff1b896",
+    "tests/js/test_quickbar_item_dispatch.js": "9c2295e48d483371aaf6166df97887c07a0272e1a41d7211dddeb709b45e6948"
+  },
+  "no_repository_write": true,
+  "no_live_actions": true,
+  "integration_status": "Pending root application/public integration; not claimed complete."
+}

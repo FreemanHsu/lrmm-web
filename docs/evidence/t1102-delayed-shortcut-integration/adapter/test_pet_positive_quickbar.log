@@ -1,0 +1,15 @@
+ok - normal source dropdown, both pages, click/F keys and cancel select the exact current pet for owner only
+ok - storage remains version1 and twenty exact three-field bindings; restoration cannot restore a preview
+ok - current same-slot capability may replace stale preview; no fallback to another eligible caster
+ok - missing, stale, incomplete or mismatched current capabilities never authorize the retained slot
+ok - MP, owner effects, range, stationary motion, cooldown and shared operation gate remain in original panel
+ok - panel-open and caster-selection lifecycle changes reject activation before preview
+ok - last selection stage cannot switch caster or carry a preview across a fresh snapshot
+ok - pending and unconfirmed receipts retain shared lock across cancellation, sync and all other shortcuts
+ok - all four existing pet skills still use their own target panel and mutually exclude pet18 previews
+ok - quickbar-origin drag only copies bindings to either page and requires later explicit preview
+ok - dangling drag rejects pet replacement, recall, disconnect, new snapshot, entry, selection and pending lock
+ok - ended, forged, duplicate and malformed drags cannot bind; source slot remains usable
+ok - paint hooks may revisit the gate without recursion and still clear only stale previews
+ok - input, repeat, IME and modifiers never activate pet18; destruction removes local handlers
+14 pet positive quickbar tests passed; actual controllers, no transport

@@ -1,0 +1,4 @@
+{
+  "status": "verified",
+  "note": "Original root auth filter retains only selection epoch/selection_id/status. Compare that exact projection; raw journal additionally has roster/old creation display fields. Other saved auth event fields match exactly."
+}

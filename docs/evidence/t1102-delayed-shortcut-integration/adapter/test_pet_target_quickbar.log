@@ -1,0 +1,9 @@
+ok - normal dropdown, both pages and click resolve the exact current caster without POST
+ok - unknown target opens normal panel and asks for selection; no invented target
+ok - current generation replaces stale preview, same slot stays bound and old preview cannot revive
+ok - owner zero namespace, owner cooldown and owner skill pruning never consume pet binding
+ok - cooldown stays per pet; shared lock and in-flight selection cannot be replaced
+ok - offline, absent, incomplete and ineligible pets preserve unavailable binding without slot substitution
+ok - late epoch, stale PetTarget world, and character-specific storage fail closed
+ok - strict pet payloads reject types, unknown skills, extra fields, duplicate keys and pollution
+8 pet target quickbar tests passed; no transport

@@ -1,0 +1,23 @@
+[
+  {
+    "test": "test_quickbar_integration",
+    "exit_code": 0
+  },
+  {
+    "test": "test_pet_target_quickbar",
+    "exit_code": 0
+  },
+  {
+    "test": "test_pet_positive_quickbar",
+    "exit_code": 0
+  },
+  {
+    "test": "test_quickbar_item_dispatch",
+    "exit_code": 0
+  },
+  {
+    "test": "public-pet-delay-probe",
+    "exit_code": 1,
+    "known_public_sender_gap_reported_to_root": true
+  }
+]

@@ -154,7 +154,7 @@ class PetStatItemUI {
   if(beforeDispatch!==null){
    let accepted=false;
    try{accepted=typeof beforeDispatch==='function'&&beforeDispatch()===true}catch{}
-   if(!accepted||!this.current(token)||this.gate()||!this.previewValid()||this.preview.source_slot!==token.source_slot||!sameSource(this.preview.expected,token.expected)||!sameTarget(this.preview.target,token.target)||!equal(this.preview.expected_pet,token.expected_pet,PET)){
+   if(!accepted||!this.current(token)||this.gate()||!this.previewValid()||this.preview.source_slot!==token.source_slot||!sameSource(this.preview.expected,token.expected)||!sameTarget(this.preview.target,token.target)||!equal(this.preview.expected_pet,token.expected_pet,PET)||this.delayRemaining(token.profile)!==0){
     if(this.current(token)){this.note='快捷用药的成员、源或连接已变化；未发送请求。';this.paint()}
     return false;
    }

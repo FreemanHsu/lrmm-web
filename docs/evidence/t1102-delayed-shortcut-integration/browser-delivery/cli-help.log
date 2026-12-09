@@ -1,0 +1,8 @@
+usage: test_quickbar_member_item_offline.py [-h] --output OUTPUT [--delayed]
+
+Normal page F-key item route with synthetic authority; no game network.
+
+options:
+  -h, --help       show this help message and exit
+  --output OUTPUT
+  --delayed

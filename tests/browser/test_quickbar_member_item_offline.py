@@ -55,7 +55,7 @@ SETUP_DELAYED=SETUP_ITEMS.replace('3705','4376').replace('stat-zero-delay-v1','s
 def verify_delayed(page,out,r):
  r.update(synthetic_authority=True,actual_game_server=False,delayed=True,item=4376,
           limits=['Only synthetic owner/pet 4376 MP20/231ms authority; no actual84/85/BD, game server, save or Windows timing proof.',
-                  'T1099 public pet sender post-callback delay recheck remains a separate root integration requirement.',
+                  'Post-callback shared-delay boundaries are verified separately with production-class dispatch tests.',
                   'Refresh coverage here is production sync hydration of synthetic state, not live HTTP hard reload.'])
  state=next(q['state'] for q in json.loads((ROOT/HISTORY).read_text())['steps'] if q['step']=='recovered')
  def check(js,label):
@@ -129,9 +129,10 @@ def verify_delayed(page,out,r):
  page.locator('#bag-panel').screenshot(path=str(out/'delayed-pet-mobile-synthetic.png'))
  page.locator('#quickbar').screenshot(path=str(out/'delayed-quickbar-mobile-synthetic.png'))
  check("document.getElementById('quickbar').getBoundingClientRect().right<=innerWidth&&document.getElementById('pet-stat-item-panel').getBoundingClientRect().right<=innerWidth",'normal quickbar and pet panel containers fit narrow viewport')
- r['narrow_control_bounds']=page.evaluate("()=>['pet-stat-item-source','pet-stat-item-target'].map(id=>{const b=document.getElementById(id).getBoundingClientRect();return {id,left:b.left,right:b.right,width:b.width,viewport:innerWidth,fits:b.left>=0&&b.right<=innerWidth}})")
+ r['narrow_control_bounds']=page.evaluate("()=>['pet-stat-item-source','pet-stat-item-target','equipment-source','equipment-worn'].map(id=>{const b=document.getElementById(id).getBoundingClientRect();return {id,left:b.left,right:b.right,width:b.width,viewport:innerWidth,fits:b.left>=0&&b.right<=innerWidth}})")
  r['narrow_controls_fit']=all(q['fits'] for q in r['narrow_control_bounds'])
  r['synthetic_pet_result_text']=page.evaluate("()=>({inventory:document.getElementById('inventory-status').textContent,pet:document.getElementById('pet-stat-item-status').textContent})")
+ check("document.getElementById('inventory-status').textContent.includes('给宠物使用1件')&&!document.getElementById('inventory-status').textContent.includes('整堆移动')",'normal inventory receipt identifies pet use instead of inventory movement')
  page.evaluate("()=>{const l=worldPreview.live;return l.event({id:l.lastId+1,type:'consumable_delay_state',epoch:l.epoch-1,state:{profile_id:'same-item-client-delay-v1',epoch:l.epoch-1,blocked_ms:967,capacity_remaining_ms:0,remaining_ms:{4376:967}}},l.generation)}")
  check('gameplay.consumableDelay.state.epoch===worldPreview.live.epoch&&__delayedPosts.length===2','old epoch interval event does not replace current anchor or resend')
  page.evaluate('__seedFire()');check('__delayedPosts.length===2&&!gameplay.statItemBusy&&!petStatItemUI.busy','normal synthetic sync hydration restores capability without replay')

@@ -11,3 +11,9 @@ fresh保留选宠完整raw120/HPMP变化，旧selected动态值约定不冒充�
 16MiB metadata继续显式冻结于新runtime/lease、只返白名单认证元数据；自动恢复按当前唯一完整body绑定，仅精确清理。原T1094/T1086失败与原封装保留。接续实际结果另写新var/t1090-pet18-other-actual02，原报告不改。具体候选/最小比较patch/离线UI与参数/source probe先审后用；没有第二次技能样本或新的效果/收益/SQL/全保存主张。
 
 根审完成：候选SHA a72da731c070de7c4a2ea54636d895119deb350ed0734a85bcddbfaaba87c542；原比较函数显式kw及原self测试新增两项已应用。主库39相关+4时界+11原准备=54项通过；入口使用other模式且output规则匹配，556源码集合与positive_main实际构造完全相等。候选导入/前像复核无HTTP；离线原UI机制复放与main参数/source probe见evidence/t1098-recall-preflight。等待root新fresh lease执行，未声明实际接续已完成。
+
+## 实际有限验收
+
+源7f2bc7a3、加载22b9927d。771仅一次正常登录，原67 caster MP51，随后BD54在fresh快照之前；只读自然54/57/60/63/65，UI无flight/gate且选择完整源/按钮enabled后唯一8C，BC/53/8E/67完整confirmed到pocket5。一次resync至772，原66/67/68/4A/46/43/44完整重建、六宠全部decoded与召回后精确相同，caster610/65。原120B差异仅既有96..99，完整原始记录/逐字段与哈希保留。正常773退出，last_close772完整；零施法/召唤/移动，556源码退出核同后lease released。
+
+root及T1101独审60原包重建6online快照、初始鉴权/恢复/关闭与资产一致。539 tracked源按7f2bc7a3、17冻结var来源核验，5处后续UI编辑单列而非执行漂移。完整原证/root audit/独审及可复放冻结源码归档evidence/t1098-recall-actual02。本次恢复核同不修复一般活动HPMP回退、不证明效果收益/SQL/全保存；T1094原failed仍保留。
