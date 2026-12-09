@@ -1,0 +1,27 @@
+{
+  "holder": "root",
+  "character": {
+    "slot": 0,
+    "name": "arlen1707"
+  },
+  "purpose": "T1013 first normal digit3 selectedpet1 then digit1 owner attacks; two current resource1 targets maximum",
+  "status": "released",
+  "gateway_pid": 4338,
+  "ssh_pid": 4337,
+  "session": 99059,
+  "before": {
+    "phase": "offline",
+    "epoch": 658,
+    "connected": false,
+    "pending": null
+  },
+  "preimage": "Fresh complete003/8pets/current66/full assets before every business; no previous coordinates/target IDs reused",
+  "source_commit": "8d46c7fba7b956fea15c35d85fe6da5046b8f970",
+  "loaded_runtime": "var/t1007-loaded-runtime.json",
+  "report": "var/t1013-selected-attack03",
+  "started_at_utc": "2026-12-09T13:29:38.697279+00:00",
+  "end_condition": "At most two7A, normal hardrefresh/logout; no retries/move/cast/economy; stop on unknown/full asset guard, root review then release",
+  "ended_offline_epoch": 660,
+  "released_at_utc": "2026-12-09T13:31:50.578849+00:00",
+  "review": "Root accepted659 two7A selected actor1/3, unique7B/6E each, originalB6 +300 each owner/pet1/pet2, six full asset guards, hardrefresh zeroPOST; save pending"
+}

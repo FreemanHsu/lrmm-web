@@ -1,0 +1,14 @@
+{
+  "task": "t1011",
+  "head": "c0e1130cf2b25b722b2f051b06d986eb7203e78f",
+  "branch": "codex/t1011-owner-poison-contract",
+  "integrated": "55234258",
+  "stable_patch_equal": true,
+  "bundle_verified": true,
+  "bundle_sha256": "241d7d42b7e1960be3dcaca6e1a71b478bb4a2eea2b8f23119521fdee3c25100",
+  "archived_file_count": 0,
+  "archive_manifest_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "archive_path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1011",
+  "status": "verified_archived_worktree_and_exact_branch_removed",
+  "milestone": "T1007 self648/pet650 actual consumption and independent652/653 observer accepted; T1011 original target limits reviewed, no current-runtime poison claim"
+}

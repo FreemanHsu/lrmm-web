@@ -1,0 +1,18 @@
+{
+  "browser-report.json.gz": {
+    "bytes": 20981,
+    "sha256": "46401b5115e568cf342f9f27f22bb7b6d6d88e35c156140d068583e9cdd1c635"
+  },
+  "browser.log": {
+    "bytes": 139,
+    "sha256": "4208f45c52d31c9981162e204cb26a25dc2db689ceadb277c66a0ad0495130de"
+  },
+  "cross-layer.log": {
+    "bytes": 3097,
+    "sha256": "60d21fee8e1b5514e5fb23c1feed34ebdef67fbc77989b7df4935e3887efcb8c"
+  },
+  "same-entry-refresh-none.png": {
+    "bytes": 31191,
+    "sha256": "1683094bb52cfe44beef455d686cf5d4a569b77d885070f3cb4341695c9e6885"
+  }
+}

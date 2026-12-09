@@ -32,7 +32,7 @@ T986原4源SHA/32窗口已root重核，见evidence/t986-member-selection-contrac
 
 `POST /api/move-actor`精确`{epoch,actor:{slot,generation,target:[x,y]}}`，slot0主人、1–3对应宠0–2，generation不入原包。原/api/move完整72语义不变。独立SelectedMovePlan复用完整有效roster，所选必须当前variant0；shared request_lock、最终Connection write guard、collision、generation、生命与同entry均核。主人73仍沿唯一写后75移动资格；宠74使用kind pet_move只使旧资格失效，76不能授予主人移动范围证明。单成员移动只通知清该成员普通攻击；全队停止接口保持。
 
-原Move同当前格可不回启动包，运行时C又可能领先报告C。本批对target==reported C且C!=T的单成员请求拒绝，不能当到达/无ACK成功；当前可信死亡或写前死亡亦拒绝。其它发送不明/超时沿已有恢复，不重发，不把选择切换当服务器停止。已通过离线公共/正常Chrome16及独立缺口修复，T990/623正常数字单选真实74/76与73/75、保护资产/刷新零POST通过，625/626原66加载主人40,181且旧移动资格撤销；新选择普通攻击实服仍待。证据evidence/t987-root、t990-selected-motion02、t990-observe01。
+原Move同当前格可不回启动包，运行时C又可能领先报告C。本批对target==reported C且C!=T的单成员请求拒绝，不能当到达/无ACK成功；当前可信死亡或写前死亡亦拒绝。其它发送不明/超时沿已有恢复，不重发，不把选择切换当服务器停止。已通过离线公共/正常Chrome16及独立缺口修复，T990/623正常数字单选真实74/76与73/75、保护资产/刷新零POST通过，625/626原66加载主人40,181且旧移动资格撤销；T1013/659正常数字3单宠actor1和数字1主人actor3各一次7A，原7B1362/756、各6E死亡、每次B6主人/宠1/宠2各+300，未选成员报告C/T/代次不变；661/662独立原66/8份67加载经验和主人47,168通过，HPMP保存不通过。证据evidence/t987-root、t990-selected-motion02、t990-observe01、t1013-selected-attack03、t1013-observe01。T1012明确同entry只读refresh的ready=false也撤销选择并保持none，现合同需明确重选；跨层14/正常页22离线通过，不自动恢复旧攻击选择。
 
 # 当前有效补充 · T978急行术29本人接口
 

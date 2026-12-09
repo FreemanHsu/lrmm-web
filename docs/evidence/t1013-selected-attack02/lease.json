@@ -1,0 +1,27 @@
+{
+  "holder": "root",
+  "character": {
+    "slot": 0,
+    "name": "arlen1707"
+  },
+  "purpose": "T1013 first normal digit3 selectedpet1 then digit1 owner attacks; two current resource1 targets maximum",
+  "status": "released",
+  "gateway_pid": 4338,
+  "ssh_pid": 4337,
+  "session": 99059,
+  "before": {
+    "phase": "offline",
+    "epoch": 656,
+    "connected": false,
+    "pending": null
+  },
+  "preimage": "Fresh complete003/8pets/current66/full assets before every business; no previous coordinates/target IDs reused",
+  "source_commit": "7b32466767d0977fbe49fd924e90f89cd4604c9b",
+  "loaded_runtime": "var/t1007-loaded-runtime.json",
+  "report": "var/t1013-selected-attack02",
+  "started_at_utc": "2026-12-09T13:26:53.113226+00:00",
+  "end_condition": "At most two7A, normal hardrefresh/logout; no retries/move/cast/economy; stop on unknown/full asset guard, root review then release",
+  "ended_offline_epoch": 658,
+  "released_at_utc": "2026-12-09T13:28:10.376834+00:00",
+  "review": "Read-only candidate wait timed out; login/select/logout only, zero7A and zero economic writes; raw failure preserved for offline diagnosis"
+}

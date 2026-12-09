@@ -1,0 +1,14 @@
+{
+  "task": "t1012",
+  "head": "57f22b19b729e7acab44d29ce8e99b16bb08201b",
+  "branch": "codex/t1012-member-refresh-selection",
+  "integrated": "8d46c7fb",
+  "stable_patch_equal": true,
+  "bundle_verified": true,
+  "bundle_sha256": "5ffa5db0d91d2b00924e6d9d35d8226d280f8f08518e59c2e1f276a3e28740b7",
+  "archived_file_count": 0,
+  "archive_manifest_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "archive_path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1012",
+  "status": "verified_archived_worktree_and_exact_branch_removed",
+  "milestone": "T1012 public cross-layer14 and root normal-page Chrome22 passed; no product changes, both commits patch-equal"
+}
