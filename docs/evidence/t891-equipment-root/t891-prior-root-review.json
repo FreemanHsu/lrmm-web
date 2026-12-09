@@ -1,0 +1,146 @@
+{
+  "inventory85": [
+    {
+      "index": 0,
+      "raw": {
+        "epoch": 482,
+        "received_ms": 2204965429.056708,
+        "data": "850b00"
+      }
+    }
+  ],
+  "ownerBC": [
+    {
+      "index": 1,
+      "raw": {
+        "epoch": 482,
+        "received_ms": 2204965445.825458,
+        "data": "bc0300001100050015000500040003000100050000003b000f0042000f00310004"
+      },
+      "stats": [
+        0,
+        17,
+        5,
+        21,
+        5,
+        4,
+        3,
+        1,
+        5,
+        0,
+        59,
+        15,
+        66,
+        15
+      ],
+      "free_points": 49,
+      "budget": 4
+    }
+  ],
+  "equipment": [
+    {
+      "index": 2,
+      "raw": {
+        "epoch": 482,
+        "received_ms": 2204965448.892333,
+        "data": "8a1600061617010001010000000000000000"
+      },
+      "parsed": {
+        "opcode": 138,
+        "actor": 22,
+        "slot": 6,
+        "item": {
+          "slot": 6,
+          "item": 5910,
+          "count": 1,
+          "option": 1,
+          "option_level": 1,
+          "duration": 0,
+          "synergy": 0,
+          "synergy_level": 0
+        },
+        "appearance": 0,
+        "reason": null
+      }
+    }
+  ],
+  "ownerBD": [
+    {
+      "index": 3,
+      "raw": {
+        "epoch": 482,
+        "received_ms": 2204965455.121583,
+        "data": "bd030a3d00"
+      }
+    }
+  ],
+  "player_after_raw": {
+    "entity_id": 22,
+    "name": "1707120702",
+    "type": 0,
+    "cell": [
+      101,
+      90
+    ],
+    "level": 15,
+    "gold": 771112,
+    "experience": "23100",
+    "base_experience": "17757",
+    "next_experience": "23569",
+    "free_points": 49,
+    "nickname": 1,
+    "budget": 4,
+    "stats": [
+      0,
+      17,
+      5,
+      21,
+      5,
+      4,
+      3,
+      1,
+      5,
+      0,
+      61,
+      15,
+      66,
+      15
+    ],
+    "color": 8569,
+    "appearance": 0,
+    "guild": {
+      "id": 0,
+      "name": "",
+      "rank": 0
+    },
+    "effects": [],
+    "hp": 61,
+    "max_hp": 66
+  },
+  "all14_differences": [
+    {
+      "index": 3,
+      "before": 15,
+      "after": 21
+    },
+    {
+      "index": 5,
+      "before": 3,
+      "after": 4
+    },
+    {
+      "index": 10,
+      "before": 59,
+      "after": 61
+    },
+    {
+      "index": 12,
+      "before": 59,
+      "after": 66
+    }
+  ],
+  "root_stat_review_required": true,
+  "report_sha256": "f35f1f93868c54dde21b65488a2593ecbc33b794f70df3884c862b87f121b941",
+  "full_assets_matched": true,
+  "raw_sha256": "57237ac8d71ce2cdde6a52beadda4d8a4c8375232838e4f1afcbc8420e04b0af"
+}

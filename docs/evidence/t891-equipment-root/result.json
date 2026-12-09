@@ -1,0 +1,37 @@
+{
+  "status": "finite_enchant_wear_unequip_recovery_selected_save_accepted",
+  "source_counts": [
+    256,
+    256
+  ],
+  "packet_counts": [
+    28,
+    67
+  ],
+  "actual_actions": {
+    "enchant": 1,
+    "equip": 1,
+    "unequip": 1
+  },
+  "original_failed_report_preserved": true,
+  "prior_report_link_verified": true,
+  "full_assets_match": true,
+  "final_epoch": 488,
+  "final_gold": 771112,
+  "final_item": {
+    "slot": 11,
+    "item": 5910,
+    "count": 1,
+    "option": 1,
+    "option_level": 1,
+    "duration": 0,
+    "synergy": 0,
+    "synergy_level": 0
+  },
+  "serial": 7716543578150952982,
+  "limits": [
+    "One successful311/5910 representative; no probability estimate.",
+    "Refusal, unresolved cut, other equipment properties, original Windows comparison remain unverified.",
+    "Save query checks selected owned fields only; six pocket pet records checked in snapshots."
+  ]
+}

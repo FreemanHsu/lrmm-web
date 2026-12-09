@@ -15,3 +15,7 @@ raw BC主人精确33B；穿上完整85/BC/8A、脱下85/BC/8B，不用额外自�
 原BC stats3准确15→21、stats5 3→4、maxHP59→66；HP包内59，后续自然BD61，free49不变。T819误用“ech全零”推无属性的风险由T890后续只读纠正：s_ItemEffectiveData.MYD offset136949唯一5910/type1/subtype3/value6；LoadSItemData0808155a..080815c7、GetItemSTS08064c70、RefreshEffectCnt080b1aa3..080b1ab7。原Refresh080b2622..080b26a3按trunc(level*(13*s1+3*s2+12*s3+5*s4)/150+15)，本例59→66。opt1/lv1至stats5+1复用T819/T821。未新核当前效果表，实际BC与原机制相符；不是客户端丢属性。
 
 root已更正driver仅保护free_points、实际14stats由原BC核，保留独立变化审查；新增--finish-worn5910严格关联原failed报告及原包hash、fresh装备与完整资产核对，只允许一次89，禁止C3/88，再恢复/重登/正常退出，不重复消费或穿上。已17项纯检查通过；T892收束保存模式13项通过。原failed不改成功。
+
+## 根验收
+
+finish源6306732 actual01单89成功，484fresh仍完整穿着1/1；485恢复、487重登和488正常offline，311零/GP771112/5910槽11附加1/1、全部其它资产精确相同。固定18列SQL读到同一存档与serial7716543578150952982，console正常退出。两份报告/source256×2/raw28+67/13HTTP与原包资产独立复核，见docs/evidence/t891-equipment-root/verify.py/result.json。根验脚本初版误把登录send计入zone64/69，限定zone计数后通过，没有新增实服。截图已目检。网关/隧道已仅通过ownsession关闭、五端口空、租约释放。只有限正常路径，不声明拒绝/未决/全部附加/Windows完成。
