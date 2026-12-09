@@ -1,3 +1,15 @@
+## T921/T922 · 原15/21四family表现包与模块
+
+原证evidence/t920-pet15-21-presentation/source.json SHA c77037c91ac30c24dca24e50716570f44500ed8ba6c9dbeb191fa7dc7c1ade7b，root已重读53源匹配。独立profile `pet15-21-levels3-7-original-v1`，global `PET_FAMILY_ASSETS`。builder API build_pet_family_assets(client_root,output_dir)，CLI --client-root/--output，只fresh隔离目录。输出manifest.json、pet-family-assets.js、0092/0093/0098/0189.wav；root接总构建和web/pet-family发布。
+
+包字段schema_version1/profile/tick_ms25/evidence_sha256/source_sha256（原53项）/resources/families/actors/sounds。resources为T920十三ef，值{resource,format,frames,steps,action,ticks_per_step:2,completion_step}；frames={x,y,width,height,pixels}沿T906 marked[x,y,keep,rgb555]或普通[x,y,rgb555]，步骤{frame,flags,visible}完整原INA。families键`15:3`,`15:7`,`21:3`,`21:7`，值{skill,level,base,successor,random_extras,resisted_extra}；base/successor（null或slot）及random_extras数组每slot={resource,script,slot,trigger,active,attach,pass,motion,posture,direction,action,offset,ticks_per_step,completion_step,creation_sound,successor_trigger}取原源，resisted_extra为etcspl007/308的同形slot。15successor非null/随机空，21successor null/随机精确3槽。15/3 base160→successor161，15/7 170→171；21/3 base070+随机071/072/073，21/7 base080+随机061/062/063，14额外308。sound数值只是原音频ID，绝不网络发送。
+
+actors键327/341/2034/2035，沿T906 {resource,sprite,layer,action:3,ticks_per_step:2,step_count,sound_events,direction_frames}；对应当前宠等级38/38/200/200，variant0才有调用方可信收据。sounds键92/93/98/189，沿T906完整{id,file,sha256,sample_rate,channels,sample_width,sample_frames}。manifest另存原完整metadata/帧像素hash与输出hash，运行包不嵌巨量审计反汇编。
+
+JS class PetFamilyPresentation(pack,{now,audioFactory,baseUrl='pet-family/',soundEnabled:false,volume:1,pickVariant:()=>Math.floor(Math.random()*3)}={})；pickVariant只接受返回0/1/2，无效不建视觉，且已消费本次ID防重抽。API reset(context)、observe(operation,context,binding)、retainActors(bindings)、step25ms(bindings)、drawTargetAfterBody(ctx,binding,camera)、casterPose(binding)、setSoundEnabled、setVolume、destroy，static validPack；binding/context/actor同一、当前logicTick与mapWidth/mapHeight、casterAction/targetAction/casterDead/targetDead结构沿T907。pose返回{action:3,direction,step,pet_family_skill:true}。root接实际world绑定/事件/画布/独立动作override与音量；子任务不改公共接线。
+
+只当前可信live pet_target_operation confirmed1/resisted14且MP/result双证、精确family和对应resource/level、非history/snapshot/prior，一次去重消费；0/拒绝/未决零效果音动作。21第一次消费冻结随机一次，基础/附加同时创建且各请求音98，即使附加40tick隐藏；14再加308。15只有成功在base完成且源/目标仍同代存在时创建后继/93；销毁不当完成、14不后继；45不删视觉，视觉不改状态。源姿态冲突/死亡取消其动作及动作音，目标死亡保留有限粒子不覆死亡；移除/换图/离线清实例与待加载音轨。去重上限256沿T907并记录有界限制；render不推进。目标物种action2/音轨与Windows相位/mixer暂有明确limitation，不借其它动作。
+
 ## T918 当前活动宠7级（沿既有目标族接口）
 
 精确新增2035/currentLv200/state0→own-pet15-level7-v1，50MP/8格/5500ms；2034/currentLv200/state0→own-pet21-level7-v1，50MP/8格/5000ms。15原duration5000仅配置，不建本地状态倒计时；仍按首次同代99观察及精确45结束。当前两行×27列、物种race唯一性已核同，evidence/t918-pet-active-config-01.json。其余profile/receipt/API同T912；3级与7级expected不可混用，UI等待按冻结profile，20表现白名单不变。新的实服必须fresh当前自有活动身份，历史T881不作新实测。T919只扩现driver，无召唤/收回/复活前置；不为38级宠先练级。

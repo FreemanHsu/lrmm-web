@@ -1,0 +1,9 @@
+# T921 · 原15/21四family资源包构建
+
+目标只实现T920固定原资源builder与有限验证，root发布共享缓存。基线由root派发。必读research/t920、evidence/t920 source/probe及T906 builder、CONTRACTS最新T921/922合同。root --sources已复核53源/26窗口，全过；只静态，不代表实服。
+
+独占 tools/build_pet_family_assets.py（新）、tests/unit/test_pet_family_assets.py（新）、本task交付段。可在本树var独立构建、追加自己的docs/evidence/t921-pet-family-assets/验证报告；不改公共decoder、build_preview、web/index/manifest、配置、其它产品或原资料。禁止网络/API/SQL/SSH/Chrome/游戏/进程，所有原源只读。root独占部署与共享缓存。
+
+实现精确53source/固定evidence哈希，输出schema按CONTRACTS；13资源含marked与普通308，所有steps/hidden/empty/后继/声音/四演员八方向引用严格源核。复用已有decoder，不复制所有渲染/协议；不导出全地图/全演员。明确--client-root --output，fresh隔离输出，完整校验前不得覆盖；必要发布/总构建接线root做。
+
+以真实原资源运行一次，核全引用/像素hash/帧尺寸/anchor/actor refs/WAV元数据及错误源拒绝，必要少量单元；不跑经济/网络测试。交付commit、生成包路径/输出哈希、测试/未验边界、独有var清单并停止；子成果只待root验收，不能自称产品已发布或实服通过。
