@@ -10,6 +10,7 @@ import copy
 import re
 
 from owner_weaken_profiles import validated_profile
+from owner_bind_profiles import validated_profile as validated_bind_profile
 
 
 _SAFE_INTEGER = 2 ** 53 - 1
@@ -19,7 +20,7 @@ def _integer(value, low, high=None):
     return type(value) is int and value >= low and (high is None or value <= high)
 
 
-class OwnerWeaken:
+class _OwnerDebuffIntent:
     """Match success99 and an adjacent own MP debit of exactly the frozen profile cost.
 
     Natural MP recovery advances the baseline; other stats do not. Death of
@@ -29,12 +30,22 @@ class OwnerWeaken:
     latches. Duplicate success waits for MP; no tail is interpreted.
     """
 
-    def __init__(self, request_id, target, before_mp, barrier, *, profile=None):
-        self._profile = validated_profile(profile)
+    def __init__(self, request_id, target, before_mp, barrier, *, skill, profile=None):
+        # Internal evidence reuse only: the two public wrappers fix identity.
+        # This is not a generic skill dispatcher or a deployment authorization.
+        if type(skill) is not int or skill not in (9, 10):
+            raise ValueError('Unsupported owner debuff skill')
+        self._skill = skill
+        self._kind, validator = {
+            9: ('owner_weaken', validated_profile),
+            10: ('owner_bind', validated_bind_profile),
+        }[skill]
+        self._label = self._kind.replace('_', '-')
+        self._profile = validator(profile)
         if (not isinstance(request_id, str) or not 1 <= len(request_id) <= 80
                 or not all(c.isascii() and (c.isalnum() or c in '-_')
                            for c in request_id)):
-            raise ValueError('Invalid owner-weaken request ID')
+            raise ValueError(f'Invalid {self._label} request ID')
         if (not isinstance(target, dict)
                 or set(target) != {'key', 'resource', 'entry_generation'}
                 or not isinstance(target['key'], str)
@@ -42,11 +53,11 @@ class OwnerWeaken:
                 or int(target['key'][2:]) > 1023
                 or not _integer(target['resource'], 1, 65535)
                 or not _integer(target['entry_generation'], 1, _SAFE_INTEGER)):
-            raise ValueError('Invalid owner-weaken target')
+            raise ValueError(f'Invalid {self._label} target')
         if not _integer(before_mp, self._profile['mp_cost'], 65535):
-            raise ValueError('Invalid owner-weaken MP preimage')
+            raise ValueError(f'Invalid {self._label} MP preimage')
         if not _integer(barrier, 0):
-            raise ValueError('Invalid owner-weaken sequence barrier')
+            raise ValueError(f'Invalid {self._label} sequence barrier')
         self.request_id = request_id
         self._target = copy.deepcopy(target)
         self._target_id = int(target['key'][2:])
@@ -61,8 +72,8 @@ class OwnerWeaken:
 
     def public(self):
         """Isolated public evidence; epoch and timing belong to the session."""
-        result = {'kind': 'owner_weaken', 'request_id': self.request_id,
-                  'skill': 9, 'level': self._profile['level'], 'target': self._target,
+        result = {'kind': self._kind, 'request_id': self.request_id,
+                  'skill': self._skill, 'level': self._profile['level'], 'target': self._target,
                   'expected': {'mp': self._before_mp, 'cost': self._profile['mp_cost']},
                   'status': self._state, 'mp_observed': self._mp_observed,
                   'success_observed': self._success_observed,
@@ -73,7 +84,7 @@ class OwnerWeaken:
 
     def _new_event(self, seq):
         if not _integer(seq, 0):
-            raise ValueError('Invalid owner-weaken receive sequence')
+            raise ValueError(f'Invalid {self._label} receive sequence')
         return seq > self._last_sequence
 
     def _result(self):
@@ -90,7 +101,7 @@ class OwnerWeaken:
         if not isinstance(values, dict) or any(
                 not _integer(index, 0, 13) or not _integer(value, 0, 65535)
                 for index, value in values.items()):
-            raise ValueError('Invalid owner-weaken stat observation')
+            raise ValueError(f'Invalid {self._label} stat observation')
         self._last_sequence = seq
         if 11 in values:
             self._mp_observed |= self._last_mp - values[11] == self._profile['mp_cost']
@@ -98,7 +109,7 @@ class OwnerWeaken:
         return self._result()
 
     def observe_alarm(self, parsed99, seq):
-        """Only matching caster3/skill9/target4/id success supplies evidence."""
+        """Only matching caster3/frozen skill/target4/id success supplies evidence."""
         if self._state != 'pending':
             return self._state
         if not self._new_event(seq):
@@ -109,8 +120,8 @@ class OwnerWeaken:
         if not isinstance(parsed99, dict) or any(
                 not _integer(parsed99.get(key), *limits)
                 for key, limits in bounds.items()):
-            raise ValueError('Invalid parsed owner-weaken alarm')
-        matches = (parsed99['caster_kind'] == 3 and parsed99['skill'] == 9
+            raise ValueError(f'Invalid parsed {self._label} alarm')
+        matches = (parsed99['caster_kind'] == 3 and parsed99['skill'] == self._skill
                    and parsed99['target_kind'] == 4
                    and parsed99['target_id'] == self._target_id)
         result = parsed99['raw_result']
@@ -136,7 +147,7 @@ class OwnerWeaken:
             return None
         if (not _integer(entry_generation, 1, _SAFE_INTEGER)
                 or not _integer(status, 0, 255)):
-            raise ValueError('Invalid owner-weaken target state')
+            raise ValueError(f'Invalid {self._label} target state')
         self._last_sequence = seq
         if entry_generation == self._target['entry_generation'] and status == 1:
             self._death_observed = True
@@ -147,6 +158,14 @@ class OwnerWeaken:
         if self._state != 'pending':
             return self._state
         if status not in ('unconfirmed', 'conflict'):
-            raise ValueError('Invalid owner-weaken finish status')
+            raise ValueError(f'Invalid {self._label} finish status')
         self._state = status
         return self._state
+
+
+class OwnerWeaken(_OwnerDebuffIntent):
+    """Pure skill9 evidence with the original public constructor and methods."""
+
+    def __init__(self, request_id, target, before_mp, barrier, *, profile=None):
+        super().__init__(request_id, target, before_mp, barrier,
+                         skill=9, profile=profile)
