@@ -1,0 +1,9 @@
+{
+  "docs/tasks/T1011-owner-poison-contract.md": "1aecb39aefb4d6e2a7293cc7f3561311e466a1b63bec9b2768ef3314247c251e",
+  "var/t1011/build-output.json": "ec1c90fc0decab9f6b64d8e6ba9c2388795d992ada05677feef12394fea81f9a",
+  "var/t1011/deployment-query.json": "1c01692c2fd1a67a36c20ae0954252e0444c38c621daa7f8913fb69b6c03ca68",
+  "var/t1011/probe.py": "6632c9481f2582fee9ae184b6f37ebdc57643cd75733e05cc13fbacd0f952bde",
+  "var/t1011/recheck-output.json": "4538e7103a2d631fa9b2847b745767ae317446dc3c3b0580232c3811c5a6b337",
+  "var/t1011/source.json": "29c9aba1e1a135da9a4fe3963c7f73e6328864aaaf9bae556442c49d00b7ecf5",
+  "var/t1011/verification.json": "39cbc6c84d7a8027ffbfa6131a348e24de5e051a42068d2254f056fb49211e9a"
+}
