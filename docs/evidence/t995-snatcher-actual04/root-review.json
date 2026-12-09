@@ -1,0 +1,17 @@
+{
+  "status": "accepted_actual_distance_rejection_only",
+  "epoch": 639,
+  "request_count": 1,
+  "raw_result": 3,
+  "mp_before": 915,
+  "mp_after": 915,
+  "cancel_zero_POST": true,
+  "protected_checks": 4,
+  "source_hashes_stable": true,
+  "normal_offline": 640,
+  "limits": [
+    "Not a successful5 cast; no HP/damage/random success proof.",
+    "No hard-refresh or independent relogin/persistence acceptance in this run.",
+    "Received C40,165/T47,164 at owner35,168; reported C alone does not guarantee server execution range."
+  ]
+}

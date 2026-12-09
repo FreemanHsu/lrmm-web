@@ -1,0 +1,26 @@
+{
+  "loaded-runtime.json": {
+    "bytes": 59546,
+    "sha256": "ee0139629536f9879ba11a0465f25e1a0bc963ba953e767b98f25fb058b91f1f"
+  },
+  "lease.json": {
+    "bytes": 1158,
+    "sha256": "bc44a70fd910a123d690fa59c5ffc170f2a2b51b77102ad2d8c02ac9af2fee42"
+  },
+  "snatcher_preview.png": {
+    "bytes": 2171636,
+    "sha256": "a57c40074275035aaa4e50316297e0ad238475155025ce3d270de69bc34a8f45"
+  },
+  "report.json.gz": {
+    "bytes": 95099,
+    "sha256": "ad67363539c243053829e8d78ce4f37cb10b9d4de8ed80a9e83e1ab06a6e11df"
+  },
+  "packets.ndjson.gz": {
+    "bytes": 537,
+    "sha256": "34c6f4c5ad9f77b8dcb19550db8598c9dc94a04d50891af50e387f5a76cf8eee"
+  },
+  "root-review.json": {
+    "bytes": 538,
+    "sha256": "3582e26245def27fdb54c91c4640bc5662ed15593781e8079b912845a9518be5"
+  }
+}

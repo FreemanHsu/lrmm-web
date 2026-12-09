@@ -342,7 +342,10 @@ def snatcher_choose(s):
                 or 'target' in e and (type(e['target']) is not list or len(e['target'])!=2 or any(type(v) is not int or not 0<=v<=255 for v in e['target']))
                 or 'target' not in e and 'deadline' in e): continue
         distance = max(abs(a-b) for a,b in zip(owner['cell'],e['cell']))
-        if distance <= 8: candidates.append((distance,e['id'],e))
+        # Finite sample selection only: both reported endpoints near reduces
+        # stale-finished-segment misses, never guarantees current server range.
+        end_distance=max(abs(a-b) for a,b in zip(owner['cell'],e.get('target',e['cell'])))
+        if max(distance,end_distance) <= 8: candidates.append((max(distance,end_distance),e['id'],e))
     if not candidates: raise SnatcherStop('No fresh current monster in range; no cast')
     return min(candidates,key=lambda row:row[:2])[2]
 

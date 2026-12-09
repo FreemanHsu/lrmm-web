@@ -1,0 +1,24 @@
+{
+  "holder": "root",
+  "character": {
+    "slot": 0,
+    "name": "arlen1707"
+  },
+  "purpose": "Load T1003 revision-bound candidate then at most one real5lv7; current report only, server final range/result; no retry",
+  "gateway_pid": 56223,
+  "ssh_pid": 56222,
+  "before": {
+    "phase": "offline",
+    "epoch": 637,
+    "zone_connections": 0
+  },
+  "preimage": "actual03 saved35,168, no prior5; cross-entry active pet HP/MP debt unresolved. Fresh full assets/learned5/current motion revision required.",
+  "source_commit": "e96d1c3663733bc4811eaa0f2c5db58ca49d8268",
+  "status": "released",
+  "started_at_utc": "2026-12-09T12:22:10.226034+00:00",
+  "end_condition": "One bounded current-target skill5 attempt or guarded stop; normal logout, offline verified then release; no auto recast",
+  "loaded_runtime": "var/t1003-loaded-runtime.json",
+  "ended_offline_epoch": 640,
+  "released_at_utc": "2026-12-09T12:23:58.250907+00:00",
+  "review": "actual04 epoch639 exactly one5lv7 request, raw99 result3 distance rejection; no MP debit, no HP sync, protected assets unchanged; no automatic retry, normal logout. This is real rejection, not successful cast."
+}
