@@ -2,6 +2,8 @@
 One unchanged controlled console, four fixed SELECTs, zero retries.
 """
 import copy
+import hashlib
+import os
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -28,6 +30,7 @@ SOURCE_NAMES = tuple(sorted(set(accepted_driver.SOURCE_NAMES) | {
     'gateway/gameplay.py', 'gateway/equipment.py', 'gateway/pet_control.py',
     'gateway/pet_growth.py', 'gateway/pet_lifecycle.py', 'gateway/pet_revive.py',
     'gateway/shop.py', 'gateway/pet_revive_intent.py',
+    'gateway/standalone.py', 'gateway/bridge.py',
     'docs/tasks/T1061-npc300-selected-save-contract.md',
     'docs/tasks/T1061-npc300-selected-save.md',
     'docs/tasks/T1053-npc165-admission.md', 'docs/tasks/T1054-npc300-guidance-contract.md',
@@ -60,6 +63,61 @@ verify_source_commit = _bind(accepted_driver.verify_source_commit)
 _inspect_selected = _bind(accepted_driver.inspect_save)
 
 
+def shutdown_registry(proof):
+    """Read fixed stopped local files, streaming the full original journal SHA.
+
+    No JSON parsing or reporting of earlier log records; only the exact final
+    phase event is retained. The old API snapshot and registry are never edited.
+    """
+    journal = prior.no_symlink(ROOT / model.SHUTDOWN_JOURNAL)
+    digest = hashlib.sha256()
+    total, tail = 0, b''
+    with journal.open('rb') as stream:
+        before = os.fstat(stream.fileno())
+        require(before.st_size == proof['journal_bytes'], 'Frozen journal byte size')
+        while True:
+            chunk = stream.read(1024 * 1024)
+            if not chunk:
+                break
+            total += len(chunk)
+            require(total <= model.MAX_SHUTDOWN_JOURNAL, 'Journal byte bound')
+            digest.update(chunk)
+            tail = (tail + chunk)[-(model.MAX_SHUTDOWN_EVENT + 1):]
+        after = os.fstat(stream.fileno())
+    require((before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns)
+        == (after.st_dev,after.st_ino,after.st_size,after.st_mtime_ns)
+        and total == proof['journal_bytes'] and digest.hexdigest() == proof['journal_sha256'],
+        'Frozen full journal SHA and identity')
+    require(tail.endswith(b'\n') and (b'\n' in tail[:-1] or total == len(tail)),
+        'Complete bounded final journal line')
+    last = tail[:-1].rsplit(b'\n',1)[-1]
+    require(0 < len(last) <= model.MAX_SHUTDOWN_EVENT, 'Final event byte bound')
+    event = json.loads(last, object_pairs_hook=safe.transport.unique_pairs,
+        parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Nonfinite event')))
+    require(exact(event, proof['last_event']), 'Original final phase event differs')
+    registry, registry_sha = safe.read_json(ROOT / model.SHUTDOWN_REGISTRY,
+        safe.REGISTRY_MAX_BYTES, proof['registry_sha256'])
+    registry = safe._validate_registry(registry)
+    require(registry['epoch_state'] == 'ready'
+        and exact(registry['epoch_high_water'], proof['registry_epoch']), 'Exact ready shutdown registry')
+    return dict(epoch_high_water=registry['epoch_high_water'], epoch_state='ready', sha256=registry_sha,
+        api_offline_epoch=proof['api_offline_epoch'], journal_sha256=proof['journal_sha256'],
+        journal_bytes=total, last_event=event)
+
+
+class ShutdownSafe:
+    """Per-execution facade; never mutate shared safe or another driver's globals."""
+    def __init__(self, wrapped, proof):
+        self.wrapped, self.proof = wrapped, copy.deepcopy(proof)
+
+    def __getattr__(self, name):
+        return getattr(self.wrapped, name)
+
+    def persistent_epoch(self, epoch):
+        require(exact(epoch, self.proof['api_offline_epoch']), 'Unchanged original API epoch')
+        return shutdown_registry(self.proof)
+
+
 def inspect_save(result, args, sources, expected, checkpoint=lambda: None):
     """Keep the reviewed executor's completion sentinel private to its own copy.
 
@@ -86,8 +144,13 @@ def inspect_save(result, args, sources, expected, checkpoint=lambda: None):
             internal['comparison']['public_tasks_match'] = (
                 internal['comparison'].get('selected_observation_valid') is True)
 
+    executor = _inspect_selected
+    if 'gateway_shutdown' in expected:
+        namespace = dict(globals(), safe=ShutdownSafe(safe, expected['gateway_shutdown']))
+        executor = FunctionType(_inspect_selected.__code__, namespace,
+            _inspect_selected.__name__, _inspect_selected.__defaults__)
     try:
-        _inspect_selected(internal, args, sources, expected, checkpoint_selected)
+        executor(internal, args, sources, expected, checkpoint_selected)
     finally:
         publish()
 
@@ -134,6 +197,9 @@ def read_inputs(args):
     require(issued <= checked <= now < expires and (expires-issued).total_seconds() <= 900
         and proof.get('offline_checked_utc') == lease['offline_checked_utc'], 'Fresh bounded exclusive lease')
     expected = dict(mode=args.mode, character=model.CHARACTER, offline_epoch=args.offline_epoch)
+    if 'gateway_shutdown' in proof:
+        expected['gateway_shutdown'] = model.validate_shutdown(
+            proof['gateway_shutdown'], terminal, args.offline_state_sha256)
     if args.mode == 'before':
         require(args.before_report is None and args.before_report_sha256 is None
             and report.get('guidance_actions') is None and report.get('before_report_sha256') is None

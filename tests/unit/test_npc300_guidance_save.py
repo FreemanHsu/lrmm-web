@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import struct
 import subprocess
+import tempfile
 import sys
 from types import SimpleNamespace
 import unittest
@@ -88,6 +89,21 @@ def fixture(mode='before',branch='no_pass',quests=None,ask=False):
     return args,expected,data,inputs
 
 
+def shutdown_proof(args, terminal):
+    event=dict(id=246,type='phase',bridge_ms=terminal['bridge_ms']+1,
+        epoch=terminal['epoch']+1,phase='offline',retry=terminal['retry'])
+    raw=b'{"historical":"synthetic only"}\n'+json.dumps(event).encode()+b'\n'
+    registry=dict(schema='lrmm-starter-reward-registry-v1',revision=1,
+        epoch_high_water=event['epoch'],epoch_state='ready',legacy_digest=None,characters={})
+    registry_raw=json.dumps(registry).encode()
+    proof=dict(kind='normal_offline_logout_plus_one',api_offline_epoch=terminal['epoch'],
+        api_offline_retry=terminal['retry'],api_offline_sha256=args.offline_state_sha256,
+        normal_shutdown_verified=True,journal_path=m.model.SHUTDOWN_JOURNAL,journal_sha256=m.sha(raw),
+        journal_bytes=len(raw),last_event=event,registry_path=m.model.SHUTDOWN_REGISTRY,
+        registry_sha256=m.sha(registry_raw),registry_epoch=event['epoch'])
+    return proof,raw,registry_raw
+
+
 class Stream:
     def __init__(self,data,broken=False):
         self.sent=[];self.closed=False;self.broken=broken;self.replies=[]
@@ -106,8 +122,9 @@ class Stream:
 
 
 class Tests(unittest.TestCase):
-    def inspect(self,data=None,broken=False,missing=None,drift=False,mode='after'):
+    def inspect(self,data=None,broken=False,missing=None,drift=False,mode='after',shutdown=None):
         args,expected,default,_=fixture(mode,ask=True);data=default if data is None else data
+        if shutdown is not None:expected['gateway_shutdown']=shutdown
         result=dict(inspection_complete=False,observation_provisional=True)
         stream=Stream(data,broken);points=[]
         if missing is not None:stream.replies[missing*2+1]['frame']='missing'
@@ -253,6 +270,79 @@ class Tests(unittest.TestCase):
                 self.assertFalse(visible['comparison']['persistence_verified'])
             self.assertEqual(result['inspection_complete'],not broken)
 
+    def test_shutdown_proof_exact_plus_one_and_bound_inputs(self):
+        args,_,_,inputs=fixture()
+        terminal=inputs[args.offline_state]
+        proof,_,_=shutdown_proof(args,terminal)
+        inputs[args.root_verification]['gateway_shutdown']=proof
+        with patch.object(m.safe,'read_json',side_effect=lambda p,*unused:(inputs[p],'synthetic')):
+            self.assertEqual(m.read_inputs(args)['gateway_shutdown'],proof)
+        changes=[(key,None) for key in proof]+[('registry_epoch',104),('api_offline_epoch',101),
+            ('api_offline_retry',1),('api_offline_sha256','0'*64),('journal_path','elsewhere'),
+            ('registry_path','elsewhere'),('journal_bytes',2**30+1),('normal_shutdown_verified',False)]
+        for key,value in changes:
+            altered=copy.deepcopy(proof);altered[key]=value
+            with self.subTest(key=key,value=value),self.assertRaises((ValueError,TypeError)):
+                m.model.validate_shutdown(altered,terminal,args.offline_state_sha256)
+        for key,value in (('epoch',104),('retry',1),('phase','online'),('type','snapshot'),
+            ('bridge_ms',122),('bridge_ms',float('inf')),('id',True),('extra',None)):
+            altered=copy.deepcopy(proof);altered['last_event'][key]=value
+            with self.subTest(event=key,value=value),self.assertRaises((ValueError,TypeError)):
+                m.model.validate_shutdown(altered,terminal,args.offline_state_sha256)
+
+    def test_shutdown_frozen_files_and_old_equal_guard(self):
+        args,_,_,inputs=fixture();proof,raw,registry_raw=shutdown_proof(args,inputs[args.offline_state])
+        with tempfile.TemporaryDirectory(dir='/private/tmp') as directory:
+            root=Path(directory)
+            journal=root/m.model.SHUTDOWN_JOURNAL;registry=root/m.model.SHUTDOWN_REGISTRY
+            journal.parent.mkdir(parents=True);registry.parent.mkdir(parents=True)
+            journal.write_bytes(raw);registry.write_bytes(registry_raw)
+            with patch.object(m,'ROOT',root),patch.object(m.safe,'ROOT',root):
+                self.assertEqual(m.shutdown_registry(proof)['epoch_high_water'],103)
+                with self.assertRaises(ValueError):m.safe.persistent_epoch(102)  # No proof is still strict.
+                self.assertEqual(m.safe.persistent_epoch(103)['epoch_high_water'],103)
+                large=b' '*(2*1024*1024+31)+b'\n'+raw
+                journal.write_bytes(large)
+                large_proof=dict(proof,journal_sha256=m.sha(large),journal_bytes=len(large))
+                with patch.object(Path,'read_bytes',side_effect=AssertionError('No whole journal read')):
+                    self.assertEqual(m.shutdown_registry(large_proof)['journal_bytes'],len(large))
+                for changed in (raw+b'\n',raw.replace(b'synthetic',b'SYNTHETIC')):
+                    journal.write_bytes(changed)
+                    with self.assertRaises(ValueError):m.shutdown_registry(proof)
+                journal.write_bytes(raw)
+                for key,value in (('epoch_high_water',104),('epoch_state','advancing'),('revision',2)):
+                    altered=json.loads(registry_raw);altered[key]=value
+                    registry.write_text(json.dumps(altered))
+                    with self.assertRaises(ValueError):m.shutdown_registry(proof)
+                registry.write_bytes(registry_raw)
+                # Even recomputed frozen SHA cannot authorize a wrong final line.
+                for changed in (raw[:-1],raw+b'{"type":"other"}\n'):
+                    journal.write_bytes(changed);altered=dict(proof,journal_sha256=m.sha(changed),journal_bytes=len(changed))
+                    with self.assertRaises(ValueError):m.shutdown_registry(altered)
+                journal.write_bytes(raw)
+                linked=journal.with_suffix('.original');journal.rename(linked);journal.symlink_to(linked)
+                with self.assertRaises(ValueError):m.shutdown_registry(proof)
+
+    def test_shutdown_sampled_every_time_isolated_and_stops_drift(self):
+        args,_,_,inputs=fixture();proof,_,_=shutdown_proof(args,inputs[args.offline_state])
+        registry=dict(epoch_high_water=103,epoch_state='ready',sha256=proof['registry_sha256'])
+        original=m.safe.persistent_epoch;old_original=old.safe.persistent_epoch
+        with patch.object(m,'shutdown_registry',return_value=registry) as sample:
+            result,stream,_,ok=self.inspect(mode='before',shutdown=proof)
+            self.assertTrue(ok);self.assertEqual(sample.call_count,6)
+            self.assertEqual(result['registry_before']['epoch_high_water'],103)
+            self.assertEqual(result['local_guard_samples'][0]['registry']['epoch_high_water'],103)
+        self.assertIs(m.safe.persistent_epoch,original);self.assertIs(old.safe.persistent_epoch,old_original)
+        for changed in ({**registry,'sha256':'0'*64},ValueError('journal drift')):
+            with patch.object(m,'shutdown_registry',side_effect=[registry,registry,changed,registry]):
+                result,stream,_,ok=self.inspect(mode='before',shutdown=proof)
+                self.assertFalse(ok);self.assertEqual(result['queries_dispatched'],1)
+                self.assertEqual(result['console_sessions_started'],1)
+                self.assertNotIn('CONTINUE 1\n',stream.sent)
+                self.assertFalse(result['inspection_complete'])
+        with patch.object(m,'shutdown_registry',side_effect=AssertionError('No optional proof')):
+            self.assertTrue(self.inspect(mode='before')[-1])
+
     def test_runner_namespace_and_fixed_sql(self):
         for name,original in (('_inspect_selected','inspect_save'),('verify_source_commit','verify_source_commit')):
             self.assertIs(getattr(m,name).__code__,getattr(m.accepted_driver,original).__code__)
@@ -264,8 +354,9 @@ class Tests(unittest.TestCase):
         compile(m.REMOTE.replace('PAYLOAD','{}',1),'<synthetic>','exec')
 
     def test_offline_help_digest_preflight_zero_sensitive_access(self):
-        for mode in ('before','after'):
+        for mode,shutdown in (('before',False),('after',False),('before',True),('after',True)):
             args,_,_,inputs=fixture(mode);sources=m.source_fingerprints()
+            if shutdown:inputs[args.root_verification]['gateway_shutdown']=shutdown_proof(args,inputs[args.offline_state])[0]
             argv=['--preflight-only','--read-only','--exclusive-root-lease','--gateway-stopped']
             for k,v in vars(args).items():
                 if v is not None:argv.extend(['--'+k.replace('_','-'),str(v)])
@@ -274,7 +365,7 @@ class Tests(unittest.TestCase):
                 stack.enter_context(patch.object(m,'verify_source_commit'))
                 stack.enter_context(patch.object(m.safe,'read_json',side_effect=lambda p,*unused:(inputs[p],'synthetic')))
                 stack.enter_context(patch.object(m.prior,'no_symlink',side_effect=lambda p:p))
-                for target,name in ((m.prior,'load_credentials'),(m.safe,'persistent_epoch'),(m.shared,'ConsoleStream'),(m.shared,'ReportWriter')):
+                for target,name in ((m.prior,'load_credentials'),(m.safe,'persistent_epoch'),(m.shared,'ConsoleStream'),(m.shared,'ReportWriter'),(m,'shutdown_registry')):
                     stack.enter_context(patch.object(target,name,side_effect=AssertionError(name)))
                 out=stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
                 self.assertEqual(m.main(argv),0);self.assertEqual(m.main(['--print-source-digest']),0)

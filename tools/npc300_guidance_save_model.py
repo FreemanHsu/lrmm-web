@@ -193,6 +193,43 @@ def guidance_results(actions):
     return results
 
 
+SHUTDOWN_JOURNAL = 'var/standalone-events.ndjson'
+SHUTDOWN_REGISTRY = 'var/starter-reward-characters/registry.json'
+MAX_SHUTDOWN_JOURNAL = 1024 * 1024 * 1024
+MAX_SHUTDOWN_EVENT = 1024 * 1024
+
+
+def validate_shutdown(value, terminal, offline_sha256):
+    """Validate only the explicit root proof; actual local files are sampled later."""
+    keys = {'kind', 'api_offline_epoch', 'api_offline_retry', 'api_offline_sha256',
+        'normal_shutdown_verified', 'journal_path', 'journal_sha256', 'journal_bytes',
+        'last_event', 'registry_path', 'registry_sha256', 'registry_epoch'}
+    require(type(value) is dict and set(value) == keys, 'Exact normal shutdown proof')
+    require(value['kind'] == 'normal_offline_logout_plus_one'
+        and value['normal_shutdown_verified'] is True
+        and exact(value['api_offline_epoch'], terminal['epoch'])
+        and exact(value['api_offline_retry'], terminal['retry'])
+        and value['api_offline_sha256'] == offline_sha256
+        and digest(value['api_offline_sha256'])
+        and value['journal_path'] == SHUTDOWN_JOURNAL
+        and value['registry_path'] == SHUTDOWN_REGISTRY
+        and digest(value['journal_sha256']) and digest(value['registry_sha256'])
+        and type(value['journal_bytes']) is int and 1 <= value['journal_bytes'] <= MAX_SHUTDOWN_JOURNAL
+        and type(value['registry_epoch']) is int
+        and value['registry_epoch'] == terminal['epoch'] + 1 < 2**53,
+        'Fixed files and exact API-to-shutdown plus one')
+    event = value['last_event']
+    require(type(event) is dict and set(event) == {'id','type','bridge_ms','epoch','phase','retry'}
+        and type(event['id']) is int and 1 <= event['id'] < 2**53
+        and event['type'] == 'phase' and event['phase'] == 'offline'
+        and exact(event['epoch'], value['registry_epoch'])
+        and exact(event['retry'], terminal['retry'])
+        and type(event['bridge_ms']) in (int,float)
+        and terminal['bridge_ms'] <= event['bridge_ms'] < float('inf'),
+        'Original final offline phase after API, same retry')
+    return copy.deepcopy(value)
+
+
 def comparison(data, schema, expected):
     image=selected_image(data)
     result=dict(image,selected_observation_valid=True,public_tasks_match=None,observation_mode=expected['mode'],

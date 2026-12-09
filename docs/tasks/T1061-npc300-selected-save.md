@@ -47,3 +47,21 @@ T817三件归档现场SHA分别7fed2cb0489a892a40750abb753dbc08caec9cab853f7c852
 原662449ef保留。根验/private/tmp/t1061-review/probe-01.json证实旧after接受缺宿主字段、write_started=false、错npc_key/revision、额外save_verified及body revision0；这些确为门禁缺口，补严格完整宿主收据等值和revision下界。另修公共public_tasks_match恒true误导：模型给真实after匹配，before为null，selected_observation_valid独立表示观察有效；适配器私有副本只为旧runner尾门保留true，每次落盘与返回都恢复真实语义。不改任何共用执行器或u8界限。新增定向单测覆盖全部拒绝例、revision正边界、可选prior_session:false、after不相容的每次checkpoint和unknown-exit结果。原失败probe与先前日志均保留。
 
 追加修复定向12项通过，受影响T1061/T1046/T610/T626同进程48项、2.599秒全部通过、无skip（var/t1061-checks/unit-04.log、combined-05.log）。before全部checkpoint的null语义及after不相容/unknown-exit的false语义均已覆盖。root-probe-01.json保留原接受错误案例；旧日志及旧SHA清单不覆盖，新冻结源码与产物清单另编号。
+
+## 正常停机额外一次logout的显式证明
+
+root实际before-01在首个本地sample失败，console_started=0、SELECT=0，原报告保留。原API734完整close733；root正常SIGINT后main.finally再次await bridge.logout()，沿原实现合法advance_owned_epoch到735。不能伪造API735、回写registry或去掉守卫。该事实由root原停机记录核验；本子任务未运行实服或读取原journal正文。
+
+可选proof.gateway_shutdown必须恰有以下字段（缺席继续旧严格equal路径，显式null不接受）：
+
+- kind="normal_offline_logout_plus_one"；normal_shutdown_verified=true，由root核原正常停机、没有新增游戏连接及独占。
+- api_offline_epoch/api_offline_retry/api_offline_sha256分别严格匹配原API epoch/retry和独立offline文件SHA。原terminal_state及lease.offline_epoch均保持原API值，绝不把journal末phase冒充完整新API快照。
+- journal_path="var/standalone-events.ndjson"，journal_sha256为完整原文件SHA，journal_bytes为完整原字节数1..1GiB。
+- last_event恰为原末行六字段{id,type,bridge_ms,epoch,phase,retry}：type=phase，phase=offline，id正安全整数；epoch=原API+1，retry相同，bridge_ms有限且不早于原API.bridge_ms。
+- registry_path="var/starter-reward-characters/registry.json"，registry_sha256为完整原registry SHA，registry_epoch=原API+1且小于2^53。
+
+read_inputs/preflight只做精确结构绑定，仍不读registry或journal。实际sample才流式读取固定日志，每块1MiB、整件最多1GiB，完整SHA/字节数及读取前后文件身份/修改时间一致；仅留最多1MiB末行，末行必须完整换行、严格JSON且精确等于last_event，不解析或输出历史正文。registry沿旧_validate_registry、大小/非符号链接/完整SHA规则且必须ready和精确+1。所有首次、每条派发前及最终sample均重核，不复用缓存；任何日志或registry漂移立即停止，仍零重试。
+
+工具为本次executor构造独立globals字典与ShutdownSafe代理，只覆盖persistent_epoch，其余调用透传原safe；不修改共享safe或任何旧工具globals。没有证明时使用原executor绑定及严格equal。source inventory加原gateway/standalone.py、gateway/bridge.py冻结本地正常logout/phase日志的依据。epoch+2、错retry/phase、错误末行、缺证明、日志/registry漂移、符号链接和无完整换行均拒绝；不能推广为接受任意代次差值。
+
+本次新增停机证明定向15项通过（unit-06.log）；加入多块流式读取/禁止Path.read_bytes整件读取检查后，T1061/T1046/T610/T626同进程51项、2.640秒全部通过，无skip（combined-07.log）。原实际before-01仍由root保留，未改写/重跑；本子任务仅合成文件与假console fixture检查。第三提交后的源码与SHA清单另以03编号，不覆盖前两次记录。
