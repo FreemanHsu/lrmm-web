@@ -49,13 +49,15 @@ def fixture(*, active=False, dead=False):
     return s,prefix
 
 
-def transfer(before,life,*,summon=True,reject=False):
+def transfer(before,life,*,summon=True,reject=False,recall_bc=False):
     pet=before['world']['pets']['1:5' if summon else '0:0']
     if reject: packets=[b'\x90\x05']
     elif summon: packets=[b'\x8f\x05\x00',struct.pack('<BB14HB',0xbc,0,*pet['stats'],pet['synergy'])]
     else:
         raw=bytearray(d.origin_bytes(pet));raw[:2]=b'\x01\x05';struct.pack_into('<14H',raw,62,*pet['stats'])
         packets=[b'\x53\x00',struct.pack('<BBB3I',0x8e,0,5,*pet['equipment_durations']),b'\x67'+raw]
+    if recall_bc:
+        packets.insert(0,struct.pack('<BB14HB',0xbc,0,*pet['stats'],pet['synergy']))
     tracker=d.PetSummon('rid',5,0,life) if summon else d.PetRecall('rid',0,life)
     after=deepcopy(before);life=copy(life)
     for packet in packets:
@@ -239,12 +241,14 @@ class PositiveLiveTests(unittest.TestCase):
         c={k:active['world']['pets']['0:0'][k] for k in ('slot','generation','resource','level')}
         active['pet_positive_capabilities']=dict(casters=[dict(caster=c,profile=profile(c),cooldown_until=0)])
         body=d.positive_intent(active);cast_rows=rows(*channels(active),epoch=active['epoch'])
+        stamp=active['bridge_ms']
+        for i,row in enumerate(cast_rows):row['received_ms']=stamp+3+i
         proof=d.positive_proof(active,body,'rid',cast_rows)
         cast=deepcopy(active);life=d.preparation_lifecycle(active,prefix+summon)
         packet=bytes.fromhex(cast_rows[0]['data']);life.apply(packet,cast['epoch'],life.snapshot()['last_sequence']+1)
         cast['world']['pets']=d._rows(life.snapshot()['records']);cast['world']['pet_roster_revision']=life.snapshot()['revision']
         cast['packet_counts']['zone:send:152']=1
-        cast['pet_positive_operation']=dict(proof['replayed'],epoch=cast['epoch'],started_ms=1,write_started_ms=2,cooldown_until=5002)
+        cast['pet_positive_operation']=dict(proof['replayed'],epoch=cast['epoch'],started_ms=stamp+1,write_started_ms=stamp+2,cooldown_until=stamp+5002)
         cast['world']['player']['effects']=[dict(kind=18,slot=5)]
         cast['world']['skill_effects']['effects']=[dict(skill=18,effect=5)]
         recalled,recall=transfer(cast,life,summon=False)
@@ -262,6 +266,72 @@ class PositiveLiveTests(unittest.TestCase):
         self.assertTrue(x.report['hard_refresh_zero_POST']);self.assertTrue(x.report['cancel_zero_POST'])
         self.assertEqual([q['path'] for q in x.report['requests']],['/api/pets/summon',d.POSITIVE_PATH,'/api/pets/recall','/api/resync'])
         x.close.assert_called_once();x.page.reload.assert_called_once()
+
+
+
+    def test_t1019_actual_close_projection_requires_explicit_root_signature(self):
+        fixture=json.loads((d.ROOT/'var/t1021/t1019-close-schema.json').read_text())
+        report=fixture['report'];proof=dict(normal_close_verified=True)  # synthetic signature input, not a real baseline proof
+        self.assertEqual(report['normal_close_verified'],False)
+        self.assertTrue(d.positive_normal_close(report,proof))
+        missing=deepcopy(report);missing.pop('normal_close_verified')
+        self.assertTrue(d.positive_normal_close(missing,proof))
+        for mutate in (
+            lambda q:q.update(tool='T649'),lambda q:q.update(mode='other'),lambda q:q.update(synthetic_events=True),
+            lambda q:q.update(ended_offline=False),lambda q:q['terminal_state'].update(world={}),
+            lambda q:q['terminal_state'].update(pending={}),lambda q:q['terminal_state'].update(connected=True),
+            lambda q:q['terminal_state'].update(epoch=669),lambda q:q['terminal_state'].update(retry=1),
+            lambda q:q['terminal_state']['transport'].update(zone_connections=1),
+            lambda q:q['terminal_state']['transport']['last_close'].update(complete=False),
+            lambda q:q['terminal_state']['transport']['last_close'].update(epoch=666),
+            lambda q:q['terminal_state']['transport']['last_close'].update(roles=['login','manager']),
+            lambda q:q['close_identity'].update(attempt=666),lambda q:q['requests'][-1].update(attempt=666),
+            lambda q:q['requests'].append(dict(path='/api/resync',body={})),
+            lambda q:q['requests'].append(deepcopy(q['requests'][-1])),lambda q:q['responses'][-1].update(status=500),
+            lambda q:q['authentication_boundaries'][-1].update(accepted=False),
+            lambda q:q['authentication_boundaries'][-1].update(epoch=666),
+            lambda q:q['authentication_boundaries'][-1].update(retry=1),
+            lambda q:q['authentication_boundaries'][-1]['snapshots'][-1].update(epoch=666),
+            lambda q:q['authentication_boundaries'][-1]['actual_closes'].update({'667':{}}),
+            lambda q:q['steps'][-1]['state'].update(epoch=666)):
+            bad=deepcopy(report);mutate(bad)
+            with self.subTest(report=bad),self.assertRaises(AssertionError):d.positive_normal_close(bad,proof)
+        with self.assertRaises(AssertionError):d.positive_normal_close(report,{})
+        with self.assertRaises(AssertionError):d.positive_normal_close(report,dict(normal_close_verified=False))
+
+    def test_recall_accepts_bc_then_53_8e_67_but_not_changed_or_missing_proof(self):
+        before,prefix=fixture(active=True);life=d.preparation_lifecycle(before,prefix)
+        after,packets=transfer(before,life,summon=False,recall_bc=True)
+        self.assertEqual([int(r['data'][:2],16) for r in packets],[0xbc,0x53,0x8e,0x67])
+        body=dict(epoch=before['epoch'],active_slot=0,expected_source=before['world']['pets']['0:0'])
+        proof=d.positive_lifecycle(before,after,body,'rid',copy(life),packets,summon=False)
+        self.assertEqual(proof['receipt']['status'],'confirmed')
+        changed=deepcopy(packets);raw=bytearray.fromhex(changed[0]['data']);raw[2]^=1;changed[0]['data']=raw.hex()
+        for broken in (packets[:-1],packets[:1]+packets[2:],list(reversed(packets)),changed):
+            with self.assertRaises((AssertionError,ValueError)):
+                d.positive_lifecycle(before,after,body,'rid',copy(life),broken,summon=False)
+
+
+
+    def test_natural_mp_before_actual_write_uses_rx_fold_not_old_snapshot(self):
+        before,_=fixture(active=True);body=d.positive_intent(before);stamp=before['bridge_ms']
+        written=deepcopy(before);written['world']['pets']['0:0']['stats'][11]=52
+        post=rows(*channels(written),epoch=before['epoch'])
+        for i,row in enumerate(post):row['received_ms']=stamp+3+i
+        replay=d.positive_proof(written,body,'rid',post)['replayed']
+        receipt=dict(replay,epoch=before['epoch'],started_ms=stamp+1,write_started_ms=stamp+2,cooldown_until=stamp+5002)
+        growth=rows(struct.pack('<BBBH',0xbd,0,11,52),epoch=before['epoch'])[0];growth['received_ms']=stamp+1
+        prior=rows(struct.pack('<BBBH',0xbd,0,11,49),epoch=before['epoch'])[0];prior['received_ms']=stamp-1
+        proof=d.positive_proof(before,body,'rid',[prior,growth]+post,receipt)
+        self.assertTrue(proof['write_baseline_verified']);self.assertEqual(proof['replayed']['expected']['mp'],52)
+        self.assertEqual(proof['write_baseline']['prewrite_stats'],[growth])
+        self.assertEqual(d.positive_verify(receipt,body,'rid',proof),'confirmed')
+        self.assertEqual(before['world']['pets']['0:0']['stats'][11],50)
+        for broken in ([prior]+post,rows(*channels(written),epoch=before['epoch'])):
+            uncertain=d.positive_proof(before,body,'rid',broken,receipt)
+            self.assertFalse(uncertain['write_baseline_verified'])
+            self.assertEqual(d.positive_verify(receipt,body,'rid',uncertain),'unconfirmed')
+            self.assertEqual(receipt['status'],'confirmed')
 
 
 if __name__ == '__main__':unittest.main()

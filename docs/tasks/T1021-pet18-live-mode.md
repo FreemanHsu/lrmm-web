@@ -19,7 +19,7 @@ root完成真实成长并正常退出后，制作以下proof，命令分别固�
 }
 ```
 
-canonical编码使用Python `json.dumps(state, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()`；可加schema/reviewer。report须 `ended_offline=true` 且 `normal_close_verified=true`。不要求step名为final_assets，不信任旧历史等级、旧208或字段存在本身。
+canonical编码使用Python `json.dumps(state, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()`；可加schema/reviewer。report须 `ended_offline=true` 且 `normal_close_verified=true`；仅下面明确T1019 schema可用独立root proof补足未置true的关闭标记。不要求step名为final_assets，不信任旧历史等级、旧208或字段存在本身。
 
 ```sh
 python3 -B tests/browser/test_pet_target_live.py --positive18 --execute \
@@ -50,3 +50,16 @@ fresh主人明确slot2/1707120702、Lv≥20、地图023、静止存活/无装备
 测试从已归档664公开状态构造明确synthetic主人20/208成长/278活宠，不代表今天成长已达成。覆盖新基线字段冻结、未用278原67/MP不能回退、alive不复活、未授权dead零业务、前件/本人目标、三证六排列与先结束后MP、失败/抵抗/拒绝/unknown、重复/缺失生命周期、90零cast、一次复活消费/新67、单次传输错误不重发，以及完整正常施放→hard refresh→召回→重入。原所有函数/类AST与基线67b58db3一致。
 
 尚无T1021真实召唤/复活/18/保存观察，未承诺角色已升级、原18收益/持续长度/覆盖、自宠目标、原视听或Windows。有限提交后停止，由root在现有实际批次释放后顺序审查/集成。
+
+
+## 有限兼容修订：T1019 close与实际write基线
+
+root请求修正两处兼容后停止。只读核 `var/t1019-actual01/report.json` 与root-review：实际 `tool=T1019`、`mode=slot2-growth-only`、`normal_close_verified=false`（初始化标记未更新，不是字段缺失）、`status=failed`，但真实667会话已正常关闭至668。只归档必要关闭字段投影与原report/review SHA至 `var/t1021/t1019-close-schema.json`；它不是成长成功或符合18等级的基线。
+
+仅上述tool/mode、actual_game_server=true、synthetic_events=false、ended_offline=true允许根审proof另附 `normal_close_verified:true`。函数仍逐项核：精确close_identity四整数/attempt=public/zones1；terminal offline/notready/disconnected/worldnull/pendingnull/zone0、epoch+1和retry；last_close同attempt且login/manager/zone全部complete；唯一末尾logout/body{}、同attempt、已派发和最后HTTP200；最后accepted authentication boundary/最后auth snapshot的epoch/retry/goal一致且本attempt未早关；末次owner在线快照与关闭身份一致。其它legacy schema不获得该例外，原failed状态保留，root仍须独立签完整资产和关闭proof，baseline唯一step/SHA与fresh等级≥20不变。
+
+实际召回 BC→53→8E→新67 已由原PetRecall支持；positive_lifecycle原本只在检查控制序列时排除BC/BD，同时完整重放其stats/revision，因此未改该函数。新增同shape正例，以及篡改BC、缺包/乱序负例，确认不会把合法BC当额外召回，也不会漏掉其实际资产变化。
+
+positive_proof现由实际调用传入receipt。source核 `gateway.standalone` 的snapshot bridge_ms、RX received_ms与 `pet_positive_session` callback write_started_ms 均来自 `bridge.now()`。采集offset前移到before_cast快照之前，按 `before.bridge_ms < received_ms <= write_started_ms` 仅折叠同epoch当前caster实际BC/BD，再要求重建MP精确等于receipt.expected.mp；快照已覆盖旧包不重复折叠，仅实写后RX进入三证。自然MP例50→52在写前，真实扣费52→36在写后，可正常confirmed。clock缺失/逆序、漏包或MP基线不一致保留实际receipt及review_reason，观察结论unconfirmed/根审，不把它报为产品错误，不重发。原raw/HPMP不改。
+
+新增close schema矩阵、BC夹带、一个写前自然回MP场景后共16项定向离线通过（0.241秒），其中含原全部函数/类AST保护和完整正常流程；未重复已过211项集合。日志 `compat-initial.log`（15项）、`compat-final.log`（16项）。没有实际登录/HTTP/SQL/网络/Chrome/服务操作，没有改原T1019报告或主树。本次提交后再次停止。

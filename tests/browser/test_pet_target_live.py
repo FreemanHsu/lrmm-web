@@ -1421,6 +1421,55 @@ def positive_compare(x, reference, current, label, *, before_key='1:5', after_ke
     require(not record['protected_differences'], 'Protected grown-owner/208/other asset difference; root review required')
 
 
+
+def positive_normal_close(report, proof):
+    """Only T1019 q.Run may use a root-signed close in place of its stale flag.
+
+    A failed growth observation can still have a fully proved normal logout.
+    The proof does not erase that failure or certify growth/save completion.
+    """
+    if report.get('normal_close_verified') is True: return True
+    require(report.get('tool') == 'T1019' and report.get('mode') == 'slot2-growth-only'
+            and report.get('actual_game_server') is True and report.get('synthetic_events') is False
+            and report.get('ended_offline') is True and proof.get('normal_close_verified') is True,
+            'Only root-reviewed T1019 normal closure may replace the report flag')
+    identity=report.get('close_identity')
+    require(type(identity) is dict and set(identity) == {'attempt','public','zones','retry'}
+            and all(type(v) is int for v in identity.values()) and identity['attempt'] == identity['public'] > 0
+            and identity['zones'] == 1 and identity['retry'] >= 0, 'Exact current T1019 close identity required')
+    final=report.get('terminal_state') or {}; transport=final.get('transport') or {}
+    require(final.get('phase') == 'offline' and final.get('connected') is False and final.get('ready') is False
+            and 'world' in final and final['world'] is None and 'pending' in final and final['pending'] is None
+            and final.get('epoch') == identity['public']+1 and final.get('retry') == identity['retry']
+            and transport.get('zone_connections') == 0 and transport.get('last_close') ==
+                dict(epoch=identity['attempt'],complete=True,roles=['login','manager','zone']),
+            'T1019 final offline state does not prove the bound full close')
+    requests=report.get('requests') or []; responses=report.get('responses') or []
+    require(requests and requests[-1].get('path') == '/api/logout' and requests[-1].get('body') == {}
+            and requests[-1].get('attempt') == identity['attempt']
+            and requests[-1].get('dispatch_may_have_executed') is True
+            and sum(q.get('path') == '/api/logout' for q in requests) == 1
+            and responses and responses[-1] == dict(path='/api/logout',status=200),
+            'One last successful normal logout must belong to this close')
+    boundaries=report.get('authentication_boundaries') or []
+    require(boundaries and boundaries[-1].get('accepted') is True
+            and boundaries[-1].get('epoch') == identity['attempt'] and boundaries[-1].get('retry') == identity['retry'],
+            'Last accepted authentication boundary differs from current closure')
+    boundary=boundaries[-1]; snapshots=boundary.get('snapshots') or []
+    require(boundary.get('goal') in ('selecting','online') and snapshots
+            and snapshots[-1].get('phase') == boundary['goal'] and snapshots[-1].get('connected') is True
+            and snapshots[-1].get('epoch') == identity['attempt'] and snapshots[-1].get('retry') == identity['retry']
+            and str(identity['attempt']) not in boundary.get('actual_closes',{}),
+            'Current accepted authentication snapshot missing or already closed')
+    online=[step['state'] for step in report.get('steps',[]) if (step.get('state') or {}).get('world')]
+    require(online and online[-1].get('phase') == 'online' and online[-1].get('connected') is True
+            and online[-1].get('epoch') == identity['public'] and online[-1].get('retry') == identity['retry']
+            and online[-1].get('pending') is None and online[-1]['world'].get('player',{}).get('name') == CHARACTER
+            and online[-1].get('transport',{}).get('zone_connections') == identity['zones'],
+            'Last owned online snapshot does not bind the closing session')
+    return True
+
+
 def positive_reference(args):
     import gzip
     paths = [(ROOT/getattr(args,name)).resolve() for name in ('baseline_report','baseline_proof')]
@@ -1434,7 +1483,7 @@ def positive_reference(args):
     require(proof.get('status') == 'verified_slot2_pet18_baseline' and proof.get('report_sha256') == args.baseline_sha256
             and proof.get('full_other_assets_verified') is True and type(proof.get('source_commit')) is str
             and re.fullmatch('[0-9a-f]{40}',proof['source_commit']) and proof['source_commit'] == report.get('source_commit')
-            and report.get('ended_offline') is True and report.get('normal_close_verified') is True,
+            and report.get('ended_offline') is True and positive_normal_close(report,proof),
             'Explicit completed root-reviewed baseline required')
     selected=[z['state'] for z in report['steps'] if z['step'] == proof.get('baseline_step')]
     require(len(selected) == 1 and positive_digest(selected[0]) == proof.get('baseline_state_sha256'), 'Unique pinned baseline snapshot required')
@@ -1476,15 +1525,45 @@ def positive_once(x, path, body, selector):
     return x.write(path,body,lambda:x.page.locator(selector).click(timeout=1000),fresh=True)
 
 
-def positive_proof(before, body, rid, rows):
+def positive_proof(before, body, rid, rows, receipt=None):
     from pet_positive_skill import PetPositiveCast
     from pet_control import parse_pet_control
     from skill_cast import skill_alarm
     from skill_effects import skill_effects
-    pet=before['world']['pets']['0:0']
-    tracker=PetPositiveCast(rid,body['caster'],body['target'],pet['stats'][11],pet['stats'][13],0)
+    pet=before['world']['pets']['0:0']; stats=deepcopy(pet['stats'])
     evidence=dict(mp=[],alarms=[],effects=[],combat_before_closure=[])
-    for seq,row in enumerate(safe_rows(rows),1):
+    ordered=safe_rows(rows); baseline=None
+    if receipt is not None:
+        # Snapshot.bridge_ms, RX.received_ms and callback.write_started_ms all
+        # use gateway bridge.now(). Capture starts before the snapshot read.
+        start=before.get('bridge_ms'); write=receipt.get('write_started_ms')
+        current=[r for r in ordered if r['epoch'] == body['epoch']]
+        number=lambda v:type(v) in (int,float) and math.isfinite(v)
+        baseline=dict(snapshot_ms=start,write_started_ms=write,prewrite_stats=[],snapshot_mp=stats[11])
+        reason=None
+        if not (before['epoch'] == receipt.get('epoch') == body['epoch'] and number(start) and number(write) and start <= write
+                and all(number(r.get('received_ms')) for r in current)
+                and all(a['received_ms'] <= b['received_ms'] for a,b in zip(current,current[1:]))):
+            reason='write_clock_unavailable_or_inconsistent_requires_root_review'
+        else:
+            for row in current:
+                if not start < row['received_ms'] <= write: continue
+                packet=bytes.fromhex(row['data'])
+                if packet[0] in (0xbc,0xbd) and len(packet) > 1 and packet[1] == body['caster']['slot']:
+                    event=parse_pet_control(packet)
+                    values=dict(enumerate(event['stats'])) if event['kind'] == 'active_stats' else {event['index']:event['value']}
+                    if 13 in values and values[13] != stats[13] or 11 in values and not stats[11] <= values[11] <= stats[13]:
+                        reason='prewrite_non_natural_mp_change_requires_root_review'; break
+                    for index,value in values.items(): stats[index]=value
+                    baseline['prewrite_stats'].append(row)
+            if reason is None and (receipt.get('expected') or {}).get('mp') != stats[11]:
+                reason='receipt_write_mp_differs_from_actual_prewrite_rx_requires_root_review'
+        baseline['reconstructed_mp']=stats[11]
+        if reason:
+            return dict(replayed=None,evidence=evidence,write_baseline=baseline,write_baseline_verified=False,review_reason=reason)
+        ordered=[r for r in current if r['received_ms'] > write]
+    tracker=PetPositiveCast(rid,body['caster'],body['target'],stats[11],stats[13],0)
+    for seq,row in enumerate(ordered,1):
         if row['epoch'] != body['epoch']: continue
         b=bytes.fromhex(row['data'])
         if tracker.public()['status'] == 'pending' and (b[0] == 0x66
@@ -1502,12 +1581,16 @@ def positive_proof(before, body, rid, rows):
         elif b[0] == 0x45:
             tracker.observe_effect(skill_effects(b),seq); evidence['effects'].append(row)
     tracker.finish()
-    return dict(replayed=tracker.public(),evidence=evidence)
+    result=dict(replayed=tracker.public(),evidence=evidence)
+    if receipt is not None: result.update(write_baseline=baseline,write_baseline_verified=True)
+    return result
 
 
 def positive_verify(op, body, rid, proof):
     require(op.get('epoch') == body['epoch'] and op.get('request_id') == rid and op.get('status') in TERMINAL,
             'Unrelated positive receipt')
+    if proof.get('write_baseline_verified') is False:
+        return 'unconfirmed'  # preserve the actual receipt; no product-error or retry claim
     replay=proof['replayed']
     require(all(op.get(k) == v for k,v in replay.items()), 'Independent RX three-proof replay differs from receipt')
     require(type(op.get('write_started_ms')) in (int,float) and op['write_started_ms'] >= op['started_ms']
@@ -1630,13 +1713,14 @@ def positive_run(x, raw, reference, *, revive=False):
     x.shot('positive_preview'); x.page.locator('#pet-positive-cancel').click()
     require(count == len(x.report['requests']) and counts == writes(x.state()), 'Preview/cancel sent POST')
     x.report['cancel_zero_POST']=True
+    offset=raw.stat().st_size  # include snapshot-to-confirm and queued natural MP updates
     before=x.snapshot('before_cast'); body=positive_intent(before)
     positive_compare(x,baseline,before,'before_cast',after_key='0:0')
-    x.page.locator('#pet-positive-select').click(); offset=raw.stat().st_size
+    x.page.locator('#pet-positive-select').click()
     x.report['actual_outcome']='unconfirmed'; x.save()
     positive_once(x,POSITIVE_PATH,body,'#pet-positive-confirm'); rid=x.report['requests'][-1]['body']['request_id']
     s=x.wait(lambda q:(q.get('pet_positive_operation') or {}).get('request_id') == rid and (q.get('pet_positive_operation') or {}).get('status') in TERMINAL)
-    x.snapshot('cast_result',s); proof=positive_proof(before,body,rid,read_rows(raw,offset))
+    x.snapshot('cast_result',s); proof=positive_proof(before,body,rid,read_rows(raw,offset),s['pet_positive_operation'])
     x.report.update(cast_receipt=deepcopy(s['pet_positive_operation']),raw_proofs=proof)
     outcome=positive_verify(s['pet_positive_operation'],body,rid,proof); x.report['actual_outcome']=outcome
     if s['epoch'] == before['epoch']: x.report['cast_send_delta']=send_delta(before,s,0x98)

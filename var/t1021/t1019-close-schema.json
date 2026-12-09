@@ -1,0 +1,155 @@
+{
+  "note": "Read-only narrow projection of actual T1019/667 normal close; not a growth or eligible positive18 baseline. Test proof flags are synthetic.",
+  "source_report_sha256": "442017456477eec1f8888cc621eee319204532cf96cac81418fefcce263ebe07",
+  "source_review_sha256": "40247b5abfa0a1658ab7e9c43eca606b9e191d639f55b86d68b3d65438ee4eba",
+  "report": {
+    "tool": "T1019",
+    "mode": "slot2-growth-only",
+    "status": "failed",
+    "actual_game_server": true,
+    "synthetic_events": false,
+    "ended_offline": true,
+    "normal_close_verified": false,
+    "close_identity": {
+      "attempt": 667,
+      "public": 667,
+      "zones": 1,
+      "retry": 0
+    },
+    "authentication_boundaries": [
+      {
+        "start_epoch": 667,
+        "start_retry": 0,
+        "goal": "selecting",
+        "origin_close": null,
+        "snapshots": [
+          {
+            "epoch": 667,
+            "retry": 0,
+            "phase": "login",
+            "ready": false,
+            "connected": true,
+            "last_event_id": 7,
+            "transport": {
+              "last_close": null,
+              "manager_login_result": null,
+              "zone_port": null,
+              "zone_connections": 0,
+              "handoffs": []
+            },
+            "packet_counts": {
+              "login:send:10": 1
+            }
+          },
+          {
+            "epoch": 667,
+            "retry": 0,
+            "phase": "selecting",
+            "ready": false,
+            "connected": true,
+            "last_event_id": 30,
+            "transport": {
+              "last_close": null,
+              "manager_login_result": 1,
+              "zone_port": null,
+              "zone_connections": 0,
+              "handoffs": []
+            },
+            "packet_counts": {
+              "login:send:10": 1,
+              "login:receive:11": 1,
+              "login:send:21": 1,
+              "login:receive:22": 1,
+              "login:send:27": 1,
+              "login:receive:28": 1,
+              "manager:send:0": 1,
+              "manager:receive:7": 1,
+              "manager:receive:0": 1,
+              "manager:send:2": 1,
+              "manager:receive:2": 1,
+              "manager:receive:9": 1
+            }
+          }
+        ],
+        "actual_closes": {},
+        "accepted": true,
+        "epoch": 667,
+        "retry": 0,
+        "extra_used": false,
+        "manager_results": [
+          {
+            "epoch": 667,
+            "id": 21,
+            "result": 1
+          }
+        ],
+        "predecessor_close": null
+      }
+    ],
+    "terminal_state": {
+      "epoch": 668,
+      "retry": 0,
+      "phase": "offline",
+      "ready": false,
+      "connected": false,
+      "pending": null,
+      "world": null,
+      "transport": {
+        "last_close": {
+          "epoch": 667,
+          "complete": true,
+          "roles": [
+            "login",
+            "manager",
+            "zone"
+          ]
+        },
+        "manager_login_result": null,
+        "zone_port": null,
+        "zone_connections": 0,
+        "handoffs": []
+      }
+    },
+    "requests": [
+      {
+        "path": "/api/logout",
+        "body": {},
+        "attempt": 667,
+        "dispatch_may_have_executed": true,
+        "dispatch_observation": null,
+        "dispatch_check_atomic": false
+      }
+    ],
+    "responses": [
+      {
+        "path": "/api/logout",
+        "status": 200
+      }
+    ],
+    "steps": [
+      {
+        "step": "before_owned_cleanup",
+        "state": {
+          "epoch": 667,
+          "retry": 0,
+          "phase": "online",
+          "ready": true,
+          "connected": true,
+          "pending": null,
+          "transport": {
+            "last_close": null,
+            "manager_login_result": 1,
+            "zone_port": 20168,
+            "zone_connections": 1,
+            "handoffs": []
+          },
+          "world": {
+            "player": {
+              "name": "1707120702"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -32,9 +32,9 @@
     "initial diff --check: extra EOF newline, corrected"
   ],
   "sha256": {
-    "tests/browser/test_pet_target_live.py": "1c94e371a82a4c4c1f132597507f8db479a04b1a3001dd6f7f8c9b3b7672dbf9",
-    "tests/unit/test_pet_positive_live_driver.py": "e064b1608a12f0793cd0e76b88686649b3e06129f98a06418a3c29eb2827e7cc",
-    "docs/tasks/T1021-pet18-live-mode.md": "5197247392f173a7f621d6603ecf3920e1942d3ff18a985de086a15295b0ce66",
+    "tests/browser/test_pet_target_live.py": "b045ba71b904519d7a9a12985a684e56a5a34114c00fe54371c81876789717f0",
+    "tests/unit/test_pet_positive_live_driver.py": "04432528545273899563e12c207bbc900e9fd44a457f2ffbfc484c90ec978702",
+    "docs/tasks/T1021-pet18-live-mode.md": "f4c3571f30ffc618f499dc27e040a8507550491d154778c16e3590fe7c942d23",
     "tests/browser/live_owned_session.py": "3cc129ce0fcbb5c39c17ed45f5b5dad55272168bca3fb0e6fe74f961845b22fd",
     "gateway/pet_positive_skill.py": "9e55171ba67d525bea54503cf8e418be14b4ae774a26c7c06ac72af7e92c7b27",
     "gateway/pet_positive_session.py": "103ba4e94ec4bc0be37aa46d7dc2436289de95a34519ef139cc176a84e594a47",
@@ -54,6 +54,19 @@
     "var/t1021/unit-final.log": "ccc590dde035e6082aa30fb0e9b4ccab1bd4a35fcbae4b706127d39094c848b5",
     "var/t1021/unit-initial.log": "9f8dfc9ffd2f599304179bf9393af40751577890b83e984c6dd621856d30b81d",
     "var/t1021/unit-second.log": "1b9c0a2cdd2af70979431d9eb467eb575faeb8ae02d160db0848c90c4dd7f685",
-    "var/t1021/unit-third.log": "4a7efe129f4b854f68e65e0b837a4db49c1e86ee60046aa05683c428e24336d5"
+    "var/t1021/unit-third.log": "4a7efe129f4b854f68e65e0b837a4db49c1e86ee60046aa05683c428e24336d5",
+    "var/t1021/compat-initial.log": "7fe96ca099f4c344a6eb94f78488817f807dfabb5ca5e4cf9e736d736c080cea",
+    "var/t1021/compat-final.log": "ee17f0467a3c993952f5c92693ca14df203bd44da35ec8ee8f5a498073a52b11",
+    "var/t1021/t1019-close-schema.json": "0afb7716045fdfa1069632bb35afb25ce7e8a2b4fca3ba08739f00818541f496",
+    "gateway/bridge.py": "14b111ab2c2edca0954366d23bec7e64f68f41e692c129c913288f4b9252736c"
+  },
+  "compatibility_revision": {
+    "base": "dbc7e169",
+    "command": "python3 -B tests/unit/test_pet_positive_live_driver.py -v",
+    "exit_code": 0,
+    "tests": 16,
+    "log": "compat-final.log",
+    "full_related_suite_not_repeated": true,
+    "actual_actions": false
   }
 }
