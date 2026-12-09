@@ -4,7 +4,7 @@ T1034原证、T1036后端与T1037正常UI已根审集成。本条仅扩9对当�
 
 `/api/skill/owner-weaken`的expected现在严格四字段`{skill,level,mp,target_motion_revision}`，9静止和移动目标均须revision为0..2^53-1非bool整数并等当前实体；旧三字段9拒绝。4/10仍原三字段；target与receipt身份不变，revision不入原98。正常预览冻结revision，78/6E同值或ABA也撤销未发选择；预约及Connection实际write前复核完整前像。写后合法运动不撤销原MP/99收据，换代/移除与旧连接仍隔离；不复制5伤害/回血语义，不自动追击/重发。
 
-root98相关后端、39正常隔离Chrome（含原27和新增12）及独立代码复核通过；默认Python7682运行、7报告跳过、1旧驱动断言失败已保留，修断言后51相关及全部剩余默认JS/地图/画布通过，未机械重跑不变Python。旧实际驱动仅补9新字段兼容，未开放新移动怪模式；实服新样本、原视听/Windows和完整随机/保存另欠。见tasks/T1038-moving-weaken-integration.md及evidence/t1038-root。部署加载状态只认CURRENT，不能以磁盘集成冒充网关已重载。
+root98相关后端、39正常隔离Chrome（含原27和新增12）及独立代码复核通过；默认Python7682运行、7报告跳过、1旧驱动断言失败已保留，修断言后51相关及全部剩余默认JS/地图/画布通过，未机械重跑不变Python。T1039已有一次721真实移动怪9/99(1)/40MP及同目标死亡，独立根审完整保护资产；724零业务加载经验及其它保护字段核同，但两活动宠MP788→712回退继续未解决。窄驱动原BD停止、启动/认证失败保留，详见evidence/t1039-moving-actual03与t1039-loading01。原视听/Windows、随机/存活结束/多目标和完整vitals保存另欠。见tasks/T1038-moving-weaken-integration.md及evidence/t1038-root。部署加载状态只认CURRENT，不能以磁盘集成冒充网关已重载。
 
 # 当前有效补充 · T1032八控制组与子集移动
 

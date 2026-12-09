@@ -1,0 +1,16 @@
+{
+  "task": "t1040",
+  "head": "37415516c56c85ba607bf20672253b8e21ba08dc",
+  "branch": "codex/t1040-tree-handoff-model",
+  "integrated": [
+    "8679a947"
+  ],
+  "stable_patch_equal": true,
+  "bundle_verified": true,
+  "bundle_sha256": "ae82958c961e62b5ca9aa3b2ebd1fdc47187f94f33a02f1307d801acd898b534",
+  "archived_file_count": 24,
+  "archive_manifest_sha256": "31b36643bc9b468cd9f7e293852ba8e22af8717fd5ae48e020618e8dafa66312",
+  "archive_path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1040",
+  "status": "verified_archived_worktree_and_exact_branch_removed",
+  "milestone": "T1039 reviewed driver and actual721 moving-target9/raw/full assets;724 zero-business protected loading with active pet MP regression retained. T1040 reviewed pure model23 tests, integrated8679a947, no host/live handoff claim."
+}

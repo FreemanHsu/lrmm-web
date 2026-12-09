@@ -1,0 +1,16 @@
+{
+  "task": "t1039",
+  "head": "18065f274eac64f8ad4947cd264c49454fdc5a6f",
+  "branch": "codex/t1039-moving-weaken-live-mode",
+  "integrated": [
+    "9cb7ccfd"
+  ],
+  "stable_patch_equal": true,
+  "bundle_verified": true,
+  "bundle_sha256": "a479ace72b3e3902f2be1c142f46e42db3bf23175cee2e9002e57a50d0ce1db0",
+  "archived_file_count": 4,
+  "archive_manifest_sha256": "63fea0f7967ba1f23016d37b1d80350cf870cc3cf159aca99d5ac09e9362f2c4",
+  "archive_path": "/Users/jun/Repos/lrmm-web/var/milestone-archives/t1039",
+  "status": "verified_archived_worktree_and_exact_branch_removed",
+  "milestone": "T1039 reviewed driver and actual721 moving-target9/raw/full assets;724 zero-business protected loading with active pet MP regression retained. T1040 reviewed pure model23 tests, integrated8679a947, no host/live handoff claim."
+}

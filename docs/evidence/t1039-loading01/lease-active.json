@@ -1,0 +1,39 @@
+{
+  "owner": "root",
+  "status": "active",
+  "purpose": "T1039 zero-business loading",
+  "character": "arlen1707",
+  "slot": 0,
+  "max_cast": 0,
+  "script_sha256": "1df1d63020f73d96b9a3fb826205d3c38464fde23caa4091203ad490e9df4909",
+  "runtime_sha256": "dce3c4a40ced72ae72942699bbbc5901b0ce0dd8d1c69d15af8a2e9d763b2f20",
+  "started_at_utc": "2026-12-09T17:31:26.112129+00:00",
+  "expires_at_utc": "2026-12-09T17:41:26.112129+00:00",
+  "before_offline_epoch": 722,
+  "before_last_close": {
+    "epoch": 721,
+    "complete": true,
+    "roles": [
+      "login",
+      "manager",
+      "zone"
+    ]
+  },
+  "gateway_pid": 94250,
+  "ssh_pid": 94249,
+  "session": 11144,
+  "output": "var/t1039-loading01",
+  "source_commit": "ff244c05026c504b0b8fe618bbcb792d6072b46f",
+  "end_conditions": "Only fresh loading and exact own logout/cancel; no business/resync; root comparison then release",
+  "forbidden": [
+    "cast",
+    "move",
+    "resync",
+    "learn",
+    "allocate",
+    "return",
+    "revive",
+    "pet",
+    "economy"
+  ]
+}

@@ -1,0 +1,28 @@
+test_all_terminal_states_latch_against_duplicates_and_late_errors (test_quest_handoff.TreeHandoffTests.test_all_terminal_states_latch_against_duplicates_and_late_errors) ... ok
+test_all_truncated_reply_lengths_raise_atomically (test_quest_handoff.TreeHandoffTests.test_all_truncated_reply_lengths_raise_atomically) ... ok
+test_bytearray_and_nested_public_mutation_cannot_change_receipt (test_quest_handoff.TreeHandoffTests.test_bytearray_and_nested_public_mutation_cannot_change_receipt) ... ok
+test_cancel_is_local_prewrite_only (test_quest_handoff.TreeHandoffTests.test_cancel_is_local_prewrite_only) ... ok
+test_complete_body_and_structure_not_substring_or_first_item (test_quest_handoff.TreeHandoffTests.test_complete_body_and_structure_not_substring_or_first_item) ... ok
+test_empty_and_other_legal_menus_are_text_only_terminal (test_quest_handoff.TreeHandoffTests.test_empty_and_other_legal_menus_are_text_only_terminal) ... ok
+test_exact_reply_only_observed_never_hidden_or_save_confirmation (test_quest_handoff.TreeHandoffTests.test_exact_reply_only_observed_never_hidden_or_save_confirmation) ... ok
+test_finish_cannot_manufacture_observation_or_other_status (test_quest_handoff.TreeHandoffTests.test_finish_cannot_manufacture_observation_or_other_status) ... ok
+test_invalid_encoding_any_item_is_not_a_legal_reply (test_quest_handoff.TreeHandoffTests.test_invalid_encoding_any_item_is_not_a_legal_reply) ... ok
+test_malformed_fresh_packet_shapes_raise_atomically (test_quest_handoff.TreeHandoffTests.test_malformed_fresh_packet_shapes_raise_atomically) ... ok
+test_marker_refreshes_actual_rx_floor_and_grants_only_once (test_quest_handoff.TreeHandoffTests.test_marker_refreshes_actual_rx_floor_and_grants_only_once) ... ok
+test_old_sequence_ignores_even_malformed_packets (test_quest_handoff.TreeHandoffTests.test_old_sequence_ignores_even_malformed_packets) ... ok
+test_only_fixed_request_and_no_resource_choice_skill_parameters (test_quest_handoff.TreeHandoffTests.test_only_fixed_request_and_no_resource_choice_skill_parameters) ... ok
+test_other_messages_and_recovery_snapshots_cannot_supply_evidence (test_quest_handoff.TreeHandoffTests.test_other_messages_and_recovery_snapshots_cannot_supply_evidence) ... ok
+test_parser_length_upper_boundary_preserved (test_quest_handoff.TreeHandoffTests.test_parser_length_upper_boundary_preserved) ... ok
+test_prewrite_packet_cannot_later_be_replayed_at_same_sequence (test_quest_handoff.TreeHandoffTests.test_prewrite_packet_cannot_later_be_replayed_at_same_sequence) ... ok
+test_public_exact_initial_fields_and_deepcopy (test_quest_handoff.TreeHandoffTests.test_public_exact_initial_fields_and_deepcopy) ... ok
+test_sequence_types_and_bounds_every_entry (test_quest_handoff.TreeHandoffTests.test_sequence_types_and_bounds_every_entry) ... ok
+test_strict_constructor_id_and_npc (test_quest_handoff.TreeHandoffTests.test_strict_constructor_id_and_npc) ... ok
+test_t1035_original_text_derived_static_vectors (test_quest_handoff.TreeHandoffTests.test_t1035_original_text_derived_static_vectors) ... ok
+test_unknown_before_or_after_write_preserves_may_have_sent (test_quest_handoff.TreeHandoffTests.test_unknown_before_or_after_write_preserves_may_have_sent) ... ok
+test_valid_literal_replacement_character_is_not_bad_encoding (test_quest_handoff.TreeHandoffTests.test_valid_literal_replacement_character_is_not_bad_encoding) ... ok
+test_wrong_npc_and_its_old_sequence_cannot_supply_evidence (test_quest_handoff.TreeHandoffTests.test_wrong_npc_and_its_old_sequence_cannot_supply_evidence) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.003s
+
+OK

@@ -58,3 +58,5 @@ public方法`sync(state)`、`event(event)`、`clear()`、`paint()`、`preview(np
 root协调standalone启动journal、高水位与现奖励高水位、完整66绑定角色、state/SSE/API、NPC/任务面板和QuestActionUI组合busy。仅在全部依赖集成/必要离线与正常隔离页面通过后，再fresh核实际部署脚本、角色前像并取得独占操作权尝试真实流程；相关只读存档需要即时前像，不能拿T626旧值冒充当前。
 
 完成单位仍为正常入口→权威原回复→拒绝/取消/未知→恢复/防重→可追踪证据；隐藏值保存未核就保留欠项。T1042/T1043只进待主审，不自合并、不实服、不写共享缓存、不清旧树或产物。
+
+接口确认补充：UI getState为完整当前state，online character_selection为空，不从角色列表猜slot；冻结world.player严格name/type/entity_id、epoch/entry_generation及注入generation。HTTP200直接单条公共operation，SSE event.state为完整summary。reason为null或1..160字符，journal_revision>=operation_revision；server无cancelled记录。本地取消零POST。mark存储故障保守may_have_sent/unconfirmed/storage_fault=true时write_sequence可为null，正常may_have_sent必须有写水位；所有成功回复必须具备严格新RX及实际写水位。
