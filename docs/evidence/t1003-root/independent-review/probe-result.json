@@ -1,0 +1,9 @@
+{
+  "baseline_moving_monster_rejected": true,
+  "baseline_A_B_A_final_frozen_comparison_passes": true,
+  "baseline_repeated_identical78_passes": true,
+  "added_revision_makes_A_B_A_frozen_comparison_reject": true,
+  "added_revision_makes_identical78_frozen_comparison_reject": true,
+  "fresh_ingress_snapshot_alone_passes": true,
+  "explicit_expected_revision_rejects_stale_preview": true
+}

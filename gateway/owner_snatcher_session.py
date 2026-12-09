@@ -1,6 +1,6 @@
 """Owner5 HP drain: shared skill reservation, HP BD + MP debit + matching99.
 
-Static owner/monster only. Absolute owner HP is never locally synthesized;
+Static owner, current reported monster candidate; server decides actual range. Absolute owner HP is never locally synthesized;
 99 nominal monster damage is projected once to the frozen current generation.
 """
 import asyncio
@@ -139,18 +139,21 @@ class OwnerSnatcherSession(FireballSession):
         if (type(owner) is not dict or owner.get('position_valid') is not True
                 or type(owner.get('generation')) is not int or owner['generation'] != 0):
             raise ValueError('主人位置尚未完整同步')
-        positions = []
-        for actor in (owner, entity):
-            cell = actor.get('cell')
-            # Static6A/6B entry has neither target nor deadline. A moving
-            # record missing its target is never treated as stationary.
-            target_cell = (cell if actor is entity and 'target' not in actor
-                           and 'deadline' not in actor else actor.get('target'))
-            if (type(cell) is not list or len(cell) != 2
-                    or any(type(v) is not int or not 0 <= v <= 255 for v in cell)
-                    or not strict_equal(cell, target_cell)):
-                raise ValueError('请等待主人与目标怪物停止移动')
-            positions.append(deepcopy(cell))
+        def cell_ok(value):
+            return (type(value) is list and len(value)==2
+                    and all(type(v) is int and 0<=v<=255 for v in value))
+        if not cell_ok(owner.get('cell')) or not strict_equal(owner['cell'],owner.get('target')):
+            raise ValueError('请等待主人权威静止位置')
+        if (not cell_ok(entity.get('cell'))
+                or 'target' in entity and not cell_ok(entity['target'])
+                or 'deadline' in entity and 'target' not in entity
+                or type(entity.get('motion_revision')) is not int
+                or not 0<=entity['motion_revision']<=SAFE_INTEGER
+                or entity['motion_revision']!=obj['expected']['target_motion_revision']):
+            raise ValueError('目标位置记录已变化或不完整，请重新选择')
+        # This received revision cannot observe server AI queued motion or
+        # in-flight78. It only binds the selected report to this write.
+        positions = [deepcopy(owner['cell']),deepcopy(entity['cell'])]
         if max(abs(a-b) for a, b in zip(*positions)) > current['profile']['max_distance']:
             raise ValueError('目标怪物超出抢夺术距离')
         target_state = deepcopy(entity)
@@ -217,9 +220,10 @@ class OwnerSnatcherSession(FireballSession):
                     or type(obj['epoch']) is not int or not 0 <= obj['epoch'] <= SAFE_INTEGER
                     or obj['epoch'] != self.epoch or type(obj['request_id']) is not str
                     or re.fullmatch(r'[A-Za-z0-9_-]{1,80}', obj['request_id']) is None
-                    or type(obj['expected']) is not dict or set(obj['expected']) != {'skill', 'level', 'mp'}
+                    or type(obj['expected']) is not dict or set(obj['expected']) != {'skill', 'level', 'mp', 'target_motion_revision'}
                     or any(type(v) is not int for v in obj['expected'].values())
                     or obj['expected']['skill'] != 5 or family_profile(obj['expected']['level']) is None
+                    or not 0 <= obj['expected']['target_motion_revision'] <= SAFE_INTEGER
                     or type(obj['target']) is not dict):
                 raise ValueError('无效或过期的抢夺术确认字段')
             obj = deepcopy(obj)

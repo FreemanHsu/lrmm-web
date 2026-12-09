@@ -27,7 +27,7 @@ def fixture():
     # New capability is explicitly SYNTHETIC: actual625 predates skill5 support.
     s['owner_snatcher_capability']=deepcopy(d.SNATCHER_PROFILE)
     owner=next(m for m in s['latest'] if m['slot']==0)
-    s['world']['entities']={'4:23':dict(key='4:23',kind=4,id=23,resource=1,entry_generation=99,
+    s['world']['entities']={'4:23':dict(key='4:23',kind=4,id=23,resource=1,entry_generation=99,motion_revision=0,
         cell=[owner['cell'][0]+1,owner['cell'][1]],status=0,hp=17,max_hp=17)}
     return s
 
@@ -35,7 +35,7 @@ def fixture():
 def result(s,*,damage=16,hp=None):
     before=deepcopy(s);after=deepcopy(s);after['bridge_ms']+=1000
     p=s['world']['player'];mp=p['stats'][11];hp=p['hp'] if hp is None else hp
-    body=dict(epoch=s['epoch'],expected=dict(skill=5,level=7,mp=mp),
+    body=dict(epoch=s['epoch'],expected=dict(skill=5,level=7,mp=mp,target_motion_revision=s['world']['entities']['4:23']['motion_revision']),
               target={k:s['world']['entities']['4:23'][k] for k in ('key','resource','entry_generation')})
     after['world']['player']['stats'][11]-=80
     after['world']['player']['stats'][10]=after['world']['player']['hp']=hp
@@ -87,7 +87,7 @@ class SnatcherLiveModeTests(unittest.TestCase):
     def test_only_stationary_current_monster_and_owner_no_motion_borrow(self):
         for edit in (lambda s:s['latest'][0].update(target=[1,1]),
                      lambda s:s['latest'][0].update(position_requires_resync=True),
-                     lambda s:s['world']['entities']['4:23'].update(target=[1,1]),
+                     lambda s:s['world']['entities']['4:23'].update(target=[256,1]),
                      lambda s:s['world']['entities']['4:23'].update(status=1),
                      lambda s:s['world']['entities']['4:23'].update(hp=1),
                      lambda s:s['world']['entities']['4:23'].update(entry_generation=0),
@@ -111,7 +111,7 @@ class SnatcherLiveModeTests(unittest.TestCase):
         self.assertEqual(x.state.call_count,1)
 
     def test_waits_for_near_current_target_without_motion_or_old_identity(self):
-        moving=fixture();moving['world']['entities']['4:23']['target']=[1,1]
+        moving=fixture();moving['world']['entities']['4:23']['target']=[256,1]
         ready=fixture();ready['world']['entities']['4:23']['entry_generation']=100
         x=SimpleNamespace(page=Mock(),state=Mock(return_value=ready));flow=Mock()
         self.assertIs(d.snatcher_wait_stationary_target(x,flow,moving),ready)

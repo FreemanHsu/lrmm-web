@@ -105,3 +105,6 @@ web/*
 !web/pet543-renderer.js
 !web/owner-weaken-presentation.js
 !web/owner-bind-presentation.js
+
+!web/owner-snatcher-ui.js
+!web/owner-snatcher-presentation.js

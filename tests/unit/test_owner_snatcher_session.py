@@ -25,7 +25,7 @@ class OwnerSnatcherSessionTests(unittest.IsolatedAsyncioTestCase):
         self.b._owner_snatcher_profile = lambda: profile(7)
         rows = ((1, 1, 4), (6, 5, 70), (8, 5, 65), (5, 7, 75))
         await self.receive(b'\x4a\x04' + b''.join(struct.pack('<BBH4x', *r) for r in rows))
-        self.obj.update(request_id='snatcher', expected=dict(skill=5, level=7, mp=100))
+        self.obj.update(request_id='snatcher', expected=dict(skill=5, level=7, mp=100, target_motion_revision=self.entity()["motion_revision"]))
         c = self.b.client
         c.send_owner_snatcher_guarded = lambda *a: GameClient.send_owner_snatcher_guarded(c, *a)
         self.frames.clear()
@@ -145,12 +145,56 @@ class OwnerSnatcherSessionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.entity()['hp'], 77)
         self.assertTrue(self.aborted)
 
-    async def test_static_only_and_current_profile_and_exact_request(self):
+    async def test_static_owner_reported_target_current_profile_and_exact_request(self):
         for changes in ({'identity': 1}, {'epoch': True}, {'expected': self.obj['expected'] | {'skill': 8}}, {'target': self.obj['target'] | {'entry_generation': True}}):
             with self.assertRaises(ValueError): await self.submit(**changes)
         with patch.object(self.b, '_owner_snatcher_profile', return_value=None), self.assertRaises(ValueError): await self.submit()
         with patch.dict(self.b.latest[0], {'target': [1, 1]}), self.assertRaises(ValueError): await self.submit()
-        with patch.dict(self.entity(), {'target': [1, 1]}), self.assertRaises(ValueError): await self.submit()
+        with patch.dict(self.entity(), {'target': [256, 1]}), self.assertRaises(ValueError): await self.submit()
+        self.assertFalse(self.frames)
+
+    async def move_target(self, target=None):
+        target=target or [self.cell[0]+1,self.cell[1]]
+        await self.receive(struct.pack('<BHB4BI',0x78,(4<<13)|27,5,*self.cell,*target,0))
+
+    async def test_current_moving_report_can_attempt_and_later_motion_keeps_receipt(self):
+        await self.move_target()
+        self.obj['expected']['target_motion_revision']=self.entity()['motion_revision']
+        await self.submit();self.assertEqual(len(self.frames),1)
+        await self.move_target([self.cell[0]+2,self.cell[1]])
+        await self.hp();await self.mp();await self.alarm()
+        self.assertEqual(self.result()['status'],'confirmed')
+        self.assertEqual(set(self.result()['target']),{'key','resource','entry_generation'})
+
+    async def test_received_same_value_motion_revokes_http_preview(self):
+        revision=self.entity()['motion_revision']
+        await self.stop_monster()
+        self.assertEqual(self.entity()['motion_revision'],revision+1)
+        with self.assertRaisesRegex(ValueError,'位置记录'):await self.submit()
+        self.assertFalse(self.frames)
+
+    async def test_queued_motion_aba_revokes_write_even_when_coordinates_return(self):
+        before=deepcopy(self.entity());lock,task=await self.queued()
+        await self.move_target();await self.stop_monster()
+        self.assertEqual(self.entity()['cell'],before['cell'])
+        self.assertEqual(self.entity()['target'],before['target'])
+        self.assertEqual(self.entity()['motion_revision'],before['motion_revision']+2)
+        lock.release();await task
+        self.assertFalse(self.frames);self.assertEqual(self.result()['status'],'unconfirmed')
+
+    async def test_revision_malformed_overflow_and_state_packets_fail_closed(self):
+        for revision in (None,True,-1,9007199254740992):
+            with patch.dict(self.entity(),motion_revision=revision):
+                with self.assertRaises(ValueError):await self.submit()
+        revision=self.entity()['motion_revision']
+        await self.receive(struct.pack('<BHB2B5x',0x6e,(4<<13)|27,0,*self.cell))
+        self.assertEqual(self.entity()['motion_revision'],revision+1)
+        with self.assertRaises(ValueError):await self.submit()
+        with patch.dict(self.entity(),motion_revision=9007199254740991):
+            await self.stop_monster();self.assertEqual(self.entity()['motion_revision'],9007199254740992)
+            with self.assertRaises(ValueError):await self.submit()
+            await self.stop_monster();self.assertIsNone(self.entity()['motion_revision'])
+        await self.receive(self.spawn_packet);self.assertEqual(self.entity()['motion_revision'],0)
         self.assertFalse(self.frames)
 
     async def test_dedup_shared_lock_and_cross_skill_id(self):

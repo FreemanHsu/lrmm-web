@@ -1,0 +1,14 @@
+{
+  "passed": [
+    "reported_C_near_T_far_writes_once",
+    "identical78_while_queued_revokes_zero_write",
+    "static6A_no_T_still_writes_once",
+    "bad_or_missing_HTTP_revision_zero_write",
+    "moving_candidate_result_3_rejected_one_write",
+    "moving_candidate_result_5_rejected_one_write",
+    "moving_candidate_result_7_rejected_one_write",
+    "moving_candidate_result_8_rejected_one_write"
+  ],
+  "count": 8,
+  "offline_only": true
+}

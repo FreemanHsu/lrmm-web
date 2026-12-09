@@ -1,0 +1,24 @@
+{
+  "holder": "root",
+  "character": {
+    "slot": 0,
+    "name": "arlen1707"
+  },
+  "purpose": "Reload verified idle owned gateway then unique current5lv7 cast with bounded approach and complete asset guards",
+  "gateway_pid": 35810,
+  "ssh_pid": 35809,
+  "before": {
+    "phase": "offline",
+    "epoch": 634,
+    "zone_connections": 0
+  },
+  "preimage": "actual02 saved current approach35,176; previous cross-entry pet HP12676->12686 and pet1/2 MP750->731 explicitly unresolved, no skill5. New fresh complete assets required; at most one current5, bounded stationary-target wait; no rollback repair claimed.",
+  "source_commit": "52a23e83b9f7357c0c042dc4ac004a98a6b0298b",
+  "status": "released",
+  "started_at_utc": "2026-12-09T12:13:22.237226+00:00",
+  "end_condition": "One bounded current-target skill5 attempt or guarded stop; normal logout, offline verified then release; no auto recast",
+  "loaded_runtime": "var/t995-loaded-runtime.json",
+  "ended_offline_epoch": 637,
+  "released_at_utc": "2026-12-09T12:15:08.532372+00:00",
+  "review": "actual03 one current-monster approach; resync636 pet-vital guard stopped again before5. No cast/economy; do not repeat same prerequisite without resolving concrete gate."
+}

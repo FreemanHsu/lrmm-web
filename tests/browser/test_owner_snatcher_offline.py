@@ -11,7 +11,7 @@ SETUP=r'''async state=>{
  const s=__fireState,w=s.world;s.epoch=1725;w.map_collision.epoch=s.epoch;w.skill_effects.epoch=s.epoch;
  w.player.name='OFFLINE SNATCHER';w.player.stats[11]=130;w.player.hp=w.player.stats[10]=50;w.player.max_hp=w.player.stats[12]=60;w.skill_operation=null;w.combat.target=null;w.drops={};
  const c=s.latest.find(u=>u.slot===0).cell;
- w.entities={'4:23':{key:'4:23',kind:4,id:23,resource:1,entry_generation:900001,cell:[c[0]+1,c[1]],hp:100,max_hp:100,status:0,direction:0,budget:0,received_ms:performance.now()}};
+ w.entities={'4:23':{key:'4:23',kind:4,id:23,resource:1,entry_generation:900001,motion_revision:0,cell:[c[0]+1,c[1]],hp:100,max_hp:100,status:0,direction:0,budget:0,received_ms:performance.now()}};
  s.owner_snatcher_capability={skill:5,level:7,target:'monster',mp_cost:80,max_distance:8,duration_ms:0,cooldown_ms:4000};
  window.__seedSnatch=async()=>{w.clock.received_ms=performance.now();for(const u of s.latest)u.received_ms=performance.now();live.close();await live.sync(structuredClone(s),live.generation);worldPreview.setPaused(true);gameplay.selected='4:23';gameplay.paint()};
  await __seedSnatch();window.__calls=[];window.__reads=0;
@@ -32,6 +32,11 @@ def verify(page,out,r):
     page.evaluate(SETUP,state);page.wait_for_load_state('networkidle');panel()
     r['preflight']=page.evaluate("()=>({gate:ownerSnatcherUI.gate(),capability:ownerSnatcherUI.capability,profile:ownerSnatcherUI.getProfile(),skills:ownerSnatcherUI.world?.skills,ready:worldPreview.live.ready,bound:ownerSnatcherUI.bound(),motion:worldPreview.live.motion?.get(0)})")
     assert not r['preflight']['gate'],r['preflight']['gate']
+    page.evaluate("()=>{const e=worldPreview.liveWorld.entities['4:23'];__fireEvent({type:'entity',entity:{...e,target:[e.cell[0]+1,e.cell[1]+1],motion_revision:1}})}")
+    page.locator('#owner-snatcher-select').click()
+    check('ownerSnatcherUI.preview?.targetMotionRevision===1','normal page permits current moving target candidate')
+    page.evaluate("()=>{const e=worldPreview.liveWorld.entities['4:23'];__fireEvent({type:'entity',entity:{...e,motion_revision:2}})}")
+    check('!ownerSnatcherUI.preview && __calls.length===0','same-value motion revision cancels unsent normal preview')
     page.locator('#owner-snatcher-select').click()
     check('ownerSnatcherUI.preview?.target.key==="4:23" && __calls.length===0','normal monster preview sends nothing')
     check('!!worldPreview.petHealGate() && !!worldPreview.selfEvasionGate()','snatcher preview blocks competing skill selection')
@@ -47,7 +52,7 @@ def verify(page,out,r):
     page.locator('#owner-snatcher-cancel').click()
     page.locator('#owner-snatcher-select').click();page.locator('#owner-snatcher-confirm').click()
     r['submission']=page.evaluate("()=>({calls:__calls.map(x=>({path:x.path,body:x.body})),note:ownerSnatcherUI.note,gate:ownerSnatcherUI.gate()})")
-    check('__calls.length===1 && __calls[0].path==="/api/skill/owner-snatcher" && __calls[0].body.expected.mp===130 && __calls[0].body.target.entry_generation===900001','one exact monster request')
+    check('__calls.length===1 && __calls[0].path==="/api/skill/owner-snatcher" && __calls[0].body.expected.mp===130 && __calls[0].body.expected.target_motion_revision===2 && __calls[0].body.target.entry_generation===900001','one exact monster request')
     page.evaluate('''()=>{window.__pending=__receipt();__fireEvent({type:'skill_operation',operation:__pending});const e={...worldPreview.liveWorld.entities['4:23'],status:1,hp:0};__fireEvent({type:'entity',entity:e});__fireEvent({type:'vitals',actor_kind:3,index:11,value:50});__fireEvent({type:'vitals',actor_kind:3,index:10,value:60});window.__confirmed=__receipt('confirmed');__fireEvent({type:'skill_operation',operation:__confirmed})}''')
     check('ownerSnatcherUI.operation?.status==="confirmed" && !ownerSnatcherUI.busy && worldPreview.liveWorld.entities["4:23"].hp===0','death before matching success preserves confirmed receipt')
     page.evaluate('''async()=>{__calls[0].resolve(__pending);await Promise.resolve();await Promise.resolve()}''')

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const copy=x=>JSON.parse(JSON.stringify(x));
 class Element{constructor(){this.textContent='';this.disabled=false}set innerHTML(_){throw Error('Unsafe HTML')}}
 const stats=(hp=50,mp=140)=>[1,2,3,4,5,6,7,8,9,10,hp,mp,60,200];
-const monster=()=>({kind:4,id:17,key:'4:17',resource:208,entry_generation:7,name:'怪物 <img onerror=x>',hp:40,max_hp:120,status:0,cell:[101,100],target:[101,100]});
+const monster=()=>({kind:4,id:17,key:'4:17',resource:208,entry_generation:7,motion_revision:0,name:'怪物 <img onerror=x>',hp:40,max_hp:120,status:0,cell:[101,100],target:[101,100]});
 const state=()=>({epoch:3,last_event_id:5,owner_snatcher_capability:{skill:5,level:7,target:'monster',mp_cost:80,max_distance:8,duration_ms:0,cooldown_ms:4000},world:{map:'057',player:{entity_id:22,hp:50,max_hp:60,status:0,stats:stats()},skills_snapshot_complete:true,skills:[{skill:5,level:7}],entities:{'4:17':monster()},combat:{target:null},skill_operation:null}});
 const receipt=(body,status='pending')=>({kind:'owner_snatcher',epoch:body.epoch,request_id:body.request_id,skill:5,level:7,target:copy(body.target),expected:{mp:body.expected.mp,cost:80,hp:50,max_hp:60},status,mp_observed:status==='confirmed',success_observed:status==='confirmed',death_observed:false,hp_observed:status==='confirmed',started_ms:123.5,...(status==='confirmed'?{raw_result:1,damage:30,hp_after:60}:status==='rejected'?{raw_result:4}:{})});
 function setup(s=state()){
@@ -25,7 +25,7 @@ test('normal selection displays name, current HP and cost safely; cancel sends z
 test('one exact POST per confirmation, no automatic movement or local HP/MP changes',async()=>{
  const x=setup(),before=copy(x.ui.world);x.node('select').onclick();const p=x.node('confirm').onclick(),r=x.calls[0];
  await x.ui.confirm();x.ui.cancel();assert.equal(x.ui.select(),false);assert.equal(x.calls.length,1);
- assert.equal(r.path,'/api/skill/owner-snatcher');assert.deepEqual(r.body,{epoch:3,request_id:'owner-snatcher-1',expected:{skill:5,level:7,mp:140},target:{key:'4:17',resource:208,entry_generation:7}});
+ assert.equal(r.path,'/api/skill/owner-snatcher');assert.deepEqual(r.body,{epoch:3,request_id:'owner-snatcher-1',expected:{skill:5,level:7,mp:140,target_motion_revision:0},target:{key:'4:17',resource:208,entry_generation:7}});
  x.event(receipt(r.body));r.resolve({status:'pending'});await p;assert.equal(x.ui.busy,true);assert.equal(x.refreshes,0);
  x.event(receipt(r.body,'confirmed'));assert.equal(x.ui.busy,false);assert.match(x.node('status').textContent,/服务器名义伤害 30/);assert.deepEqual(copy(x.ui.world),before);
 });
@@ -42,8 +42,8 @@ test('only current kind4 with canonical id and generation is selectable',async()
  delete x.ui.world.entities['4:17'];assert.equal(x.ui.select(),false);
  for(const id of [0,1023]){const s=state(),m=monster();m.id=id;m.key='4:'+id;s.world.entities={[m.key]:m};const y=setup(s);y.choose(m);assert.equal(y.ui.select(),true)}
 });
-test('owner authoritative static position, monster static cell and Chebyshev <=8 are required',async()=>{
- const edits=[x=>x.live.motion.delete(0),x=>x.live.motion.get(0).slot=1,x=>x.live.motion.get(0).generation=1,x=>x.live.motion.get(0).position_valid=false,x=>x.live.motion.get(0).position_requires_resync=true,x=>x.live.motion.get(0).target=[102,100],x=>x.live.motion.get(0).cell=[-1,100],x=>x.live.pending.add(1),x=>x.ui.world.entities['4:17'].target=[102,100],x=>x.ui.world.entities['4:17'].cell=[256,100],x=>{delete x.ui.world.entities['4:17'].target;x.ui.world.entities['4:17'].deadline=123},x=>Object.assign(x.ui.world.entities['4:17'],{cell:[109,109],target:[109,109]}),x=>x.ui.world.combat.target='4:17'];
+test('owner static position, valid reported monster motion and current range <=8 are required',async()=>{
+ const edits=[x=>x.live.motion.delete(0),x=>x.live.motion.get(0).slot=1,x=>x.live.motion.get(0).generation=1,x=>x.live.motion.get(0).position_valid=false,x=>x.live.motion.get(0).position_requires_resync=true,x=>x.live.motion.get(0).target=[102,100],x=>x.live.motion.get(0).cell=[-1,100],x=>x.live.pending.add(1),x=>x.ui.world.entities['4:17'].target=[256,100],x=>x.ui.world.entities['4:17'].cell=[256,100],x=>{delete x.ui.world.entities['4:17'].target;x.ui.world.entities['4:17'].deadline=123},x=>Object.assign(x.ui.world.entities['4:17'],{cell:[109,109],target:[109,109]}),x=>x.ui.world.combat.target='4:17'];
  for(const edit of edits){const x=setup();edit(x);assert.equal(x.ui.select(),false);await x.ui.confirm();assert.equal(x.calls.length,0)}
  const x=setup();Object.assign(x.ui.world.entities['4:17'],{cell:[108,108],target:[108,108]});assert.equal(x.ui.select(),true);
 });
@@ -54,12 +54,26 @@ test('static6A/B monster lacks target/deadline; partial moving record fails clos
  delete x.ui.world.entities['4:17'].target;delete x.live.motion.get(0).target;assert.equal(x.ui.select(),false,'owner still needs explicit current stationary motion');
  assert.equal(x.calls.length,0);
 });
+test('moving candidate uses report revision; same-value and ABA updates cancel preview',async()=>{
+ const x=setup(),m=x.ui.world.entities['4:17'];m.target=[106,106];m.motion_revision=10;
+ assert.equal(x.ui.select(),true);assert.equal(x.ui.preview.targetMotionRevision,10);
+ assert.match(x.node('preview').textContent,/按当前报告位置/);
+ m.motion_revision=11;x.ui.event({type:'entity',entity:copy(m),epoch:3,id:6});
+ assert.equal(x.ui.preview,null);assert.equal(x.calls.length,0);
+ x.ui.select();m.cell=[102,100];m.motion_revision++;m.cell=[101,100];m.motion_revision++;
+ await x.ui.confirm();assert.equal(x.ui.preview,null);assert.equal(x.calls.length,0);
+ for(const value of [undefined,null,-1,1.5,Number.MAX_SAFE_INTEGER+1]){m.motion_revision=value;assert.equal(x.ui.select(),false)}
+ m.motion_revision=14;assert.equal(x.ui.select(),true);const p=x.ui.confirm(),request=x.calls[0];
+ assert.equal(request.body.expected.target_motion_revision,14);
+ m.motion_revision++;x.event(receipt(request.body,'confirmed'),{id:7});request.resolve({});await p;
+ assert.equal(x.ui.operation.status,'confirmed');assert.equal(x.calls.length,1);
+});
 test('shared gate is fail closed and busy getter never calls the gate',async()=>{
  const x=setup();delete x.view.ownerSnatcherGate;assert.equal(x.ui.select(),false);x.view.ownerSnatcherGate=()=>'';x.ui.select();x.view.ownerSnatcherGate=()=>{throw Error('recursive busy')};assert.equal(x.ui.busy,true);
  for(const value of [undefined,null,false,'移动中','等待资产结果']){x.view.ownerSnatcherGate=()=>value;await x.ui.confirm();assert.equal(x.calls.length,0);assert.equal(x.node('confirm').disabled,true)}
 });
 test('preview freezes MP and target identity but allows current nonlethal HP updates',async()=>{
- const edits=[x=>x.ui.world.player.stats[11]--,x=>x.ui.world.entities['4:17'].entry_generation++,x=>x.ui.world.entities['4:17'].resource++,x=>delete x.ui.world.entities['4:17'],x=>x.ui.world.entities['4:17'].hp=0,x=>x.ui.world.entities['4:17'].status=1,x=>x.ui.world.skills[0].level++,x=>x.ui.world.player.entity_id++,x=>x.ui.world.map='058',x=>x.live.epoch++,x=>x.live.generation++,x=>x.ui.capability=null];
+ const edits=[x=>x.ui.world.player.stats[11]--,x=>x.ui.world.entities['4:17'].entry_generation++,x=>x.ui.world.entities['4:17'].motion_revision++,x=>x.ui.world.entities['4:17'].resource++,x=>delete x.ui.world.entities['4:17'],x=>x.ui.world.entities['4:17'].hp=0,x=>x.ui.world.entities['4:17'].status=1,x=>x.ui.world.skills[0].level++,x=>x.ui.world.player.entity_id++,x=>x.ui.world.map='058',x=>x.live.epoch++,x=>x.live.generation++,x=>x.ui.capability=null];
  for(const edit of edits){const x=setup();x.ui.select();edit(x);await x.ui.confirm();assert.equal(x.ui.preview,null);assert.equal(x.calls.length,0)}
  const x=setup();x.ui.select();x.ui.world.entities['4:17'].hp=20;x.ui.paint();assert.equal(x.ui.previewValid(),true);assert.match(x.node('preview').textContent,/20\/120/);x.ui.cancel();
 });

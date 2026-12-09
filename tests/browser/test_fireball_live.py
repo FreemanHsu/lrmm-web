@@ -286,6 +286,7 @@ SNATCHER_PROFILE = dict(skill=5, level=7, target='monster', mp_cost=80,
 SNATCHER_EXTRA = EXTRA + (
     'tests/browser/owner_weaken_assets.py', 'tests/browser/test_pet_target_live.py',
     'tests/browser/test_self_effect_family_live.py', 'tests/unit/test_snatcher_live_mode.py',
+    'gateway/standalone.py', 'web/owner-snatcher-ui.js',
     'gateway/owner_snatcher_profiles.py', 'gateway/owner_snatcher_intent.py',
     'gateway/owner_snatcher_session.py', 'gateway/owner_snatcher_codec.py',
     'gateway/owner_snatcher_verified.py', 'web/monster-stun-ui.js',
@@ -335,10 +336,14 @@ def snatcher_choose(s):
                 or e.get('key') != '4:'+str(e['id']) or e.get('status') == 1 or e.get('hp',0) <= 1
                 or type(e.get('resource')) is not int or e['resource'] <= 0
                 or type(e.get('entry_generation')) is not int or e['entry_generation'] <= 0): continue
-        if ('target' in e and e['cell'] != e['target']) or ('target' not in e and 'deadline' in e): continue
+        if (type(e.get('motion_revision')) is not int or not 0<=e['motion_revision']<=2**53-1
+                or type(e.get('cell')) is not list or len(e['cell'])!=2
+                or any(type(v) is not int or not 0<=v<=255 for v in e['cell'])
+                or 'target' in e and (type(e['target']) is not list or len(e['target'])!=2 or any(type(v) is not int or not 0<=v<=255 for v in e['target']))
+                or 'target' not in e and 'deadline' in e): continue
         distance = max(abs(a-b) for a,b in zip(owner['cell'],e['cell']))
         if distance <= 8: candidates.append((distance,e['id'],e))
-    if not candidates: raise SnatcherStop('No fresh stationary monster in range; no cast')
+    if not candidates: raise SnatcherStop('No fresh current monster in range; no cast')
     return min(candidates,key=lambda row:row[:2])[2]
 
 
@@ -560,7 +565,7 @@ def snatcher_prepare(x,flow,s):
         except SnatcherStop: pass
     owner=next(m for m in s['latest'] if m['slot']==0)
     if owner.get('position_valid') and owner['cell']==owner['target'] and not owner.get('position_requires_resync'):
-        raise SnatcherStop('No fresh stationary monster after bounded approach; no cast')
+        raise SnatcherStop('No fresh current monster after bounded approach; no cast')
     s=flow.check(x.snapshot('before_snatcher_resync'),'before_snatcher_resync');flow.budget(s)
     require(not flow.recovered,'Single pre-cast resync already consumed');flow.recovered=True
     epoch=s['epoch'];n=len(x.report['requests'])
@@ -601,9 +606,9 @@ def run_snatcher(x,raw):
         p.locator('#owner-snatcher-select').click()
         s=flow.check(x.snapshot('before_snatcher_cast'),'before_snatcher_cast');flow.budget(s)
         target=snatcher_choose(s);before=deepcopy(s);entry=s['epoch']
-        body=dict(epoch=entry,expected=dict(skill=5,level=7,mp=s['world']['player']['stats'][11]),
+        body=dict(epoch=entry,expected=dict(skill=5,level=7,mp=s['world']['player']['stats'][11],target_motion_revision=target['motion_revision']),
                   target={k:target[k] for k in ('key','resource','entry_generation')})
-        require(p.evaluate('b=>ownerSnatcherUI.previewValid() && ownerSnatcherUI.preview.mp===b.expected.mp && JSON.stringify(ownerSnatcherUI.preview.target)===JSON.stringify(b.target)',body),'Fresh preview differs; no retry')
+        require(p.evaluate('b=>ownerSnatcherUI.previewValid() && ownerSnatcherUI.preview.mp===b.expected.mp && ownerSnatcherUI.preview.targetMotionRevision===b.expected.target_motion_revision && JSON.stringify(ownerSnatcherUI.preview.target)===JSON.stringify(b.target)',body),'Fresh preview differs; no retry')
         offset=raw.stat().st_size
         x.report['cast_capture_offset']=offset;x.save()
         x.click('#owner-snatcher-confirm','/api/skill/owner-snatcher',body,fresh=True)

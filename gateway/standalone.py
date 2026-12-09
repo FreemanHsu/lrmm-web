@@ -630,6 +630,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
    if op==0x6a:self.observe_map_collision(b,e)
    self.world['entity_generation']=self.world.get('entity_generation',0)+1
    e['entry_generation']=self.world['entity_generation']
+   if e['kind']==4:e['motion_revision']=0
    self.world['entities'][e['key']]=e
    self.reset_monster_observation(e)
    if op==0x6a:self.remember_npc_block(e)
@@ -637,6 +638,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
   elif op==0x78 and self.world:
    motion=entity_motion(b);e=self.world['entities'].get(motion['key'])
    if e and e['kind']==5:self.invalidate_pet_revive_npc(e['key']);self.invalidate_pet_synthesis_npc(e['key'])
+   if e and e['kind']==4:e['motion_revision']=e['motion_revision']+1 if type(e.get('motion_revision')) is int and 0<=e['motion_revision']<=9007199254740991 else None
    if e:e.update(motion,received_ms=t);self.remember_npc_block(e);self.emit('entity',entity=dict(e))
   elif op==0x6e and self.world:
    if len(b)!=11:raise ValueError('Invalid entity state length')
@@ -649,6 +651,7 @@ class StandaloneBridge(PetTargetSession,ReturnScrollSession,HeroRevivalSession,C
     self.observe_hero_death(b)
    if e:
     if e['kind']==5:self.invalidate_pet_revive_npc(e['key']);self.invalidate_pet_synthesis_npc(e['key'])
+    if e['kind']==4:e['motion_revision']=e['motion_revision']+1 if type(e.get('motion_revision')) is int and 0<=e['motion_revision']<=9007199254740991 else None
     e.update(status=b[3],cell=list(b[4:6]),target=list(b[4:6]),received_ms=t)
     self.remember_npc_block(e)
     if b[3]==1:e['hp']=0;self.invalidate_monster_observation(e)

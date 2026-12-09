@@ -1,0 +1,57 @@
+[
+  {
+    "path": "gateway/owner_snatcher_session.py",
+    "sha256": "3df6ab5317d77ea9146aa54a6097ddb5347bd084925d55c68d5b7a44c89ee9f1",
+    "bytes": 21257
+  },
+  {
+    "path": "gateway/standalone.py",
+    "sha256": "c8077c9dd0169ff31f792b988c89ba656a93548535fef0c46709a1578bca427f",
+    "bytes": 102314
+  },
+  {
+    "path": "web/owner-snatcher-ui.js",
+    "sha256": "ef8dc7384b7deca6848b86235a7f021fafb2c65839bf8014db8a7c77eee5ba86",
+    "bytes": 17009
+  },
+  {
+    "path": "tests/browser/test_fireball_live.py",
+    "sha256": "f3dc9fe4b59d1d9c750f4e7e9e4f3bb740ddde6f46587b7130395eef93308b27",
+    "bytes": 46855
+  },
+  {
+    "path": "tests/unit/test_owner_snatcher_session.py",
+    "sha256": "b1e302cc3ba90262745003dbadf1ecc1f0e2c0af16f85d439d0d0e4b7b5d5d6f",
+    "bytes": 12922
+  },
+  {
+    "path": "tests/js/test_owner_snatcher_ui.js",
+    "sha256": "2b0542e874c6b42c8ff939271109a9c970906887306739a02bc80ff8e4615c1f",
+    "bytes": 23483
+  },
+  {
+    "path": "tests/unit/test_snatcher_live_mode.py",
+    "sha256": "055936ba3993930fdc3cc8ec0582acdda4436f7346315f863a8741ad37312f9e",
+    "bytes": 17931
+  },
+  {
+    "path": "tests/browser/test_owner_snatcher_offline.py",
+    "sha256": "f3b0a7f24902a76a1ac066b86c8a0a5752b82f3c20e8b5cdc590b53e5704a0f6",
+    "bytes": 8356
+  },
+  {
+    "path": "gateway/client.py",
+    "sha256": "675711e160077a2ae1bf2743a57188e4d2cefc8c08c0a997987fa805767b782d",
+    "bytes": 30692
+  },
+  {
+    "path": "web/world-player.js",
+    "sha256": "50dd5d8f73eb55432f9ec644025e6ea063e264abe7198cf93445308a7d90f91d",
+    "bytes": 102230
+  },
+  {
+    "path": ".gitignore",
+    "sha256": "390ef7a62bc2d34575b008158006aab8b14472c04c9e2ba68fda3ff3de44531a",
+    "bytes": 1789
+  }
+]

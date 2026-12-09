@@ -1,0 +1,24 @@
+{
+  "holder": "root",
+  "character": {
+    "slot": 0,
+    "name": "arlen1707"
+  },
+  "purpose": "Reload verified idle owned gateway then unique current5lv7 cast with bounded approach and complete asset guards",
+  "gateway_pid": 35810,
+  "ssh_pid": 35809,
+  "before": {
+    "phase": "offline",
+    "epoch": 630,
+    "zone_connections": 0
+  },
+  "preimage": "actual01 fresh629 verified learned5lv7 and fixed protected balances; fresh recheck required. Previous attempt zero moves/casts/economy; bounded read-only entity wait now included.",
+  "source_commit": "144e57c15a32ee37e2ba2237fb30bd48c071f698",
+  "status": "released",
+  "started_at_utc": "2026-12-09T12:10:44.281260+00:00",
+  "end_condition": "One bounded current-target skill5 attempt or guarded stop; normal logout, offline verified then release; no auto recast",
+  "loaded_runtime": "var/t995-loaded-runtime.json",
+  "ended_offline_epoch": 634,
+  "released_at_utc": "2026-12-09T12:11:30.184647+00:00",
+  "review": "actual02 bounded current-monster approach moved once, normal resync633 then pet-vitals guard stopped before skill5; no cast/economy; original differences retained"
+}
