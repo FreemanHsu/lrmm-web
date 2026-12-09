@@ -1,4 +1,4 @@
-"""One bounded owned enchant/GP/shared-bank SELECT after normal logout (875/311/319)."""
+"""One bounded owned enchant save SELECT after normal logout (875/311/319/5910)."""
 import argparse,hashlib,json,math,re,struct,subprocess,urllib.request
 from copy import deepcopy
 from datetime import datetime,timezone
@@ -56,6 +56,70 @@ for _item in (201,311,319):
 OPTION_QUERY=_random_select+','.join(_option_parts)+QUERY[QUERY.index(' FROM gamedata.u_hero h WHERE'):]
 OPTION_ALLOWED_QUERIES=(OPTION_QUERY,)
 PUBLIC_ITEM_FIELDS=('slot','item','count','option','option_level','duration','synergy','synergy_level')
+
+# T892: fixed selected items across actual sockets; no bank/auth/other owner read.
+WEAR_COLUMNS=['owner_id','hero_order','hero_type','carried_gold','hero_count','item5910.rows']+['item5910.'+f for f in ('socket_type','socket_num')+ITEM_FIELDS]+['item311.rows','item311.total_count']
+_wear_target=OWNER+' AND i.item_idx=5910'
+WEAR_QUERY=('SELECT h.id_idx,h.hero_order,h.hero_type,h.gold,'
+ '(SELECT COUNT(*) FROM gamedata.u_hero x WHERE x.id_idx=1 AND x.hero_order=2),'
+ '(SELECT COUNT(*) FROM gamedata.u_item i WHERE '+_wear_target+'),'+
+ ','.join('COALESCE((SELECT i.`'+f+'` FROM gamedata.u_item i WHERE '+_wear_target+' LIMIT 1),-1)'for f in ('socket_type','socket_num')+ITEM_FIELDS)+','
+ '(SELECT COUNT(*) FROM gamedata.u_item i WHERE '+OWNER+' AND i.item_idx=311),'
+ '(SELECT COALESCE(SUM(i.`count`),0) FROM gamedata.u_item i WHERE '+OWNER+' AND i.item_idx=311)'
+ " FROM gamedata.u_hero h WHERE h.id_idx=1 AND h.hero_order=2 AND h.hero_type=0 AND BINARY h.name=BINARY '1707120702' LIMIT 2;")
+WEAR_ALLOWED_QUERIES=(WEAR_QUERY,)
+
+def wear_expectation(r):
+ """Frozen T890 report contract; economic raw audit remains a separate root check."""
+ require(r['mode']=='wear5910' and r['actual_game_server']is True and r['synthetic_events']is False and r['source_hashes_stable']is True and r['errors']==[] and r['ended_offline']is True and r['normal_close_verified']is True,'Completed genuine wear5910 source required')
+ require(type(r['enchant_skipped'])is bool and type(r['wear_completed'])is bool,'Strict wear branch flags')
+ branch=r['enchant_branch'];skipped=r['enchant_skipped']
+ require((skipped and branch is None)or(not skipped and type(branch)is int and branch in (1,2)),'Bounded one-attempt branch')
+ require(r['wear_completed']is (skipped or branch==1),'Wear completion must agree with branch')
+ labels=[x['step']for x in r['steps']];require(len(labels)==len(set(labels)),'Unique snapshot labels')
+ states={x['step']:x['state']for x in r['steps']}
+ def selected(w):
+  _option_inventory(w['inventory'])
+  p=w['player'];require(p['name']=='1707120702' and type(p['type'])is int and p['type']==0 and type(p['gold'])is int and 0<=p['gold']<=4200000000,'Owned fresh identity and GP')
+  pocket=w['inventory']['pocket'];targets=[x for x in pocket.values()if x['item']==5910]
+  require(len(targets)==1,'Unique full5910 in pocket required')
+  materials=sorted((x for x in pocket.values()if x['item']==311),key=lambda x:x['slot'])
+  require(all(x==_option_item(x['slot'],311,x['count'])for x in materials),'Ordinary complete311 records required')
+  return targets[0],materials,p['gold']
+ initial=r['initial_assets'];target,materials,gold=selected(initial)
+ require(target==_option_item(target['slot'],5910,level=1 if skipped else 0),'Exact fresh5910 branch preimage')
+ require(skipped or len(materials)==1,'One existing311 row required for bounded attempt')
+ final=states['final_assets']['world'];after,remaining,final_gold=selected(final)
+ require(final_gold==gold and after==dict(target,slot=after['slot'],option=1 if skipped or branch==1 else 0,option_level=1 if skipped or branch==1 else 0),'Full5910 final record and GP agree')
+ if branch==2:require(after==target,'Failed enchant leaves target unchanged without wear')
+ expected_materials=deepcopy(materials)
+ if not skipped:
+  expected_materials[0]['count']-=1
+  if expected_materials[0]['count']==0:expected_materials=[]
+ require(_option_equal(remaining,expected_materials),'Exactly one311 consumed, or unchanged when skipped')
+ for label in ('initial_assets','recovered','relogged','final_assets'):
+  s=states[label];require(type(s['epoch'])is int and s['epoch']>=0 and s['phase']=='online' and s['ready']is True,'Complete online '+label)
+  require(_option_equal(selected(s['world']),selected(initial)if label=='initial_assets'else selected(final)),label+' selected inventory/GP agrees')
+ require(states['initial_assets']['epoch']<states['recovered']['epoch']<states['relogged']['epoch']==states['final_assets']['epoch'],'Actual recovery and relogin epochs')
+ receipts=r['receipts'];require(type(receipts)is dict,'Receipt map required')
+ for key in ('random_1_result','equip_result','unequip_result'):
+  if key in receipts:
+   op=receipts[key];require(op['status']=='confirmed' and not op.get('prior_session'),'Only confirmed current receipts')
+   if key=='random_1_result':require(not skipped and type(op['observed']['result']['result'])is int and op['observed']['result']['result']==branch,'Receipt branch differs')
+   else:require(r['wear_completed'],'Failure must not claim wear receipts')
+ terminal=r['terminal_state'];closed=states['final_assets']['epoch']
+ require(type(terminal['epoch'])is int and terminal['epoch']==closed+1 and terminal['phase']=='offline' and terminal['ready']is False and terminal['world']is None and terminal['connected']is False and terminal['latest']==[] and type(terminal['transport']['zone_connections'])is int and terminal['transport']['zone_connections']==0 and terminal['transport']['last_close']['complete']is True and type(terminal['transport']['last_close']['epoch'])is int and terminal['transport']['last_close']['epoch']==closed,'Normal complete final logout')
+ return [1,2,0,gold,1,1,0,after['slot']]+[after[k]for k in PUBLIC_ITEM_FIELDS[1:]]+[None,len(remaining),sum(x['count']for x in remaining)]
+
+def wear_matching_rows(rows,expected):
+ # Starter5910 serial is actually read, never inferred positive from201.
+ return matching_rows(rows,expected,[]) and rows[0][WEAR_COLUMNS.index('item5910.serial')]>=0
+
+def wear_archive(report,directory):
+ raw=(directory/'packets.ndjson').read_bytes();digest=hashlib.sha256(raw).hexdigest()
+ require(type(report['raw_sha256'])is str and re.fullmatch(r'[0-9a-f]{64}',report['raw_sha256']) and digest==report['raw_sha256'],'Raw archive hash differs')
+ require(raw.strip(),'Nonempty actual packet archive required')
+ return digest
 
 def require(v,m):
  if not v:raise ValueError(m)
@@ -240,9 +304,12 @@ def matching_rows(rows,expected,serial_columns):
  return (type(rows)is list and len(rows)==1 and type(rows[0])is list and len(rows[0])==len(expected) and all(type(v)is int for v in rows[0]) and all(v is None or rows[0][i]==v for i,v in enumerate(expected)) and all(rows[0][i]>0 for i in serial_columns))
 
 def main():
- p=argparse.ArgumentParser(description=__doc__);mode=p.add_mutually_exclusive_group();mode.add_argument('--material311',action='store_true');mode.add_argument('--material319',action='store_true');p.add_argument('--setup-doc',type=Path,required=True);p.add_argument('--report',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();src=a.report.resolve();out=a.output.resolve();require(src.is_relative_to(ROOT/'var')and out.parent==ROOT/'var' and not out.exists(),'Owned report and fresh var result')
+ p=argparse.ArgumentParser(description=__doc__);mode=p.add_mutually_exclusive_group();mode.add_argument('--material311',action='store_true');mode.add_argument('--material319',action='store_true');mode.add_argument('--wear5910',action='store_true');p.add_argument('--setup-doc',type=Path,required=True);p.add_argument('--report',type=Path,required=True);p.add_argument('--output',type=Path,required=True);a=p.parse_args();src=a.report.resolve();out=a.output.resolve();require(src.is_relative_to(ROOT/'var')and out.parent==ROOT/'var' and not out.exists(),'Owned report and fresh var result')
  archive_sha=None
- if a.material319:
+ if a.wear5910:
+  raw=src.read_bytes();report=json.loads(raw);expected=wear_expectation(report);archive_sha=wear_archive(report,src.parent)
+  query=WEAR_QUERY;serial_columns=[];epoch=report['terminal_state']['epoch'];offline(epoch)
+ elif a.material319:
   raw=src.read_bytes();report=json.loads(raw);expected=option_expectation(report);archive_sha=option_archive(report,src.parent)
   query=OPTION_QUERY;serial_columns=option_serial_columns(expected);epoch=report['terminal_state']['epoch'];offline(epoch)
  else:
@@ -252,15 +319,23 @@ def main():
  if a.material319:
   r.update(material319=True,serial_column=None,columns=OPTION_COLUMNS,raw_archive_sha256=archive_sha)
   r['limits'][0]='Selected owned slots12/13/14/18 and201/311/319 totals only; surviving201 positive serial, stack311/319 zero serial, empty slots all -1. Bank is newly observed with no current preimage; historical equality is informational, not inferred persistence.'
+ if a.wear5910:
+  r.update(wear5910=True,serial_column=None,columns=WEAR_COLUMNS,raw_archive_sha256=archive_sha)
+  r['limits'][0]='Selected owner1/order2/type0/name1707120702 only: unique5910 actual socket and full stored record, nonnegative serial,311 row/count totals and carriedGP. No bank/auth/other owner read. Economic raw-packet audit remains independent root work.'
  try:
-  q=run_fixed_query(load_credentials(a.setup_doc),query,allowed_queries=OPTION_ALLOWED_QUERIES if a.material319 else (query,));r.update(rows=q.get('tabular_rows',[]),console_logged_out=q['console_logged_out'],diagnostic=q.get('diagnostic'));offline(epoch)
-  rows=r['rows'];r['complete']=(r['console_logged_out']is True and (option_matching_rows(rows,expected)if a.material319 else matching_rows(rows,expected,serial_columns)))
+  try:
+   q=run_fixed_query(load_credentials(a.setup_doc),query,allowed_queries=WEAR_ALLOWED_QUERIES if a.wear5910 else OPTION_ALLOWED_QUERIES if a.material319 else (query,));r.update(rows=q.get('tabular_rows',[]),console_logged_out=q['console_logged_out'],diagnostic=q.get('diagnostic'))
+  finally:offline(epoch)
+  rows=r['rows'];r['complete']=(r['console_logged_out']is True and (wear_matching_rows(rows,expected)if a.wear5910 else option_matching_rows(rows,expected)if a.material319 else matching_rows(rows,expected,serial_columns)))
   if a.material311 or a.material319:
    shape=(type(rows)is list and len(rows)==1 and type(rows[0])is list and len(rows[0])==len(expected) and all(type(v)is int for v in rows[0]))
    r['selected_new_read']=dict(carried_gold=rows[0][3]if shape else None,shared_bank_gold=rows[0][6]if shape else None,historical_bank_gold=report['historical_bank_reference']['stored_gold'],shared_bank_equals_historical=(rows[0][6]==report['historical_bank_reference']['stored_gold'])if shape else None)
  except Exception as e:r['error_type']=type(e).__name__
- if a.material319:
-  r['raw_archive_stable']=hashlib.sha256((src.parent/'packets.ndjson').read_bytes()).hexdigest()==archive_sha
+ if a.material319 or a.wear5910:
+  try:r['raw_archive_stable']=hashlib.sha256((src.parent/'packets.ndjson').read_bytes()).hexdigest()==archive_sha
+  except Exception as e:r['raw_archive_stable']=False;r['error_type']=type(e).__name__
   r['complete'] &= r['raw_archive_stable']
- r['source_hashes_stable']=src.read_bytes()==raw and hashes=={f:hashlib.sha256((ROOT/f).read_bytes()).hexdigest()for f in paths};r['complete'] &= r['source_hashes_stable'];out.write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n');print(json.dumps({k:r.get(k)for k in ('complete','console_logged_out','source_hashes_stable','error_type')}));return 0 if r['complete']else 1
+ try:r['source_hashes_stable']=src.read_bytes()==raw and hashes=={f:hashlib.sha256((ROOT/f).read_bytes()).hexdigest()for f in paths}
+ except Exception as e:r['source_hashes_stable']=False;r['error_type']=type(e).__name__
+ r['complete'] &= r['source_hashes_stable'];out.write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n');print(json.dumps({k:r.get(k)for k in ('complete','console_logged_out','source_hashes_stable','error_type')}));return 0 if r['complete']else 1
 if __name__=='__main__':main()
