@@ -1,0 +1,420 @@
+"""T941 finite normal UI return/learn9/allocate5/cast9; root opt-in only.
+
+Import/help are offline. Fresh login is the only baseline. Unknown stops without
+retry; raw99 tail never proves damage. No mutation on import.
+"""
+import argparse
+from copy import deepcopy
+import hashlib
+import json
+import subprocess
+import sys
+
+from live_owned_session import ROOT, ORIGIN, OwnedSession, require, source_hashes, npc
+from test_return_scroll_live import after_source, check_counts, owner_motion, proofs as return_proofs
+from test_pet_target_live import read_rows, safe_rows
+from test_pet_heal_live import complete, writes
+from test_fireball_live import walk
+
+sys.path.insert(0, str(ROOT / 'gateway'))
+from return_scroll_profiles import ordinary_return_scroll
+from owner_weaken_profiles import profile
+from skill_allocation import allocation_result
+from skill_learning import learned_skill
+from skill_cast import skill_alarm
+from npc import npc_dialog
+from shop import gold_update
+sys.path.pop(0)
+
+CHARACTER = 'arlen1707'
+PATHS = dict(returned='/api/inventory/use-return-scroll', learned='/api/skills/learn',
+             allocated='/api/skills/allocate', cast='/api/skill/owner-weaken')
+EXTRA = (__file__, 'tests/browser/owner_weaken_assets.py',
+         'tests/browser/test_return_scroll_live.py', 'tests/browser/test_pet_target_live.py',
+         'tests/browser/test_pet_heal_live.py', 'tests/browser/test_fireball_live.py',
+         'tests/browser/test_area_stun_live.py', 'tests/browser/test_self_effect_family_live.py',
+         'tests/unit/test_owner_weaken_live.py',
+         'docs/evidence/t937-weaken-configuration/profiles.json')
+
+
+def ready(s):
+    return complete(s) and (s.get('world') or {}).get('synthesis_techniques_complete') is True
+
+
+def current(s, epoch=None):
+    require(ready(s) and s['world']['player']['name'] == CHARACTER
+            and s['world']['player']['type'] == 0 and s['world']['player']['hp'] > 0,
+            'Fresh complete living owned character required')
+    require(epoch is None or s['epoch'] == epoch, 'Unexpected entry; stop business')
+    require(s['pending'] is None and not s['world']['combat']['target']
+            and not s['world']['pickup_pending'], 'Idle owned operation context required')
+
+
+def terminal(s, key, rid):
+    op = ((s.get('world') or {}).get('skill_operation') if key == 'cast' else
+          (s.get('skill_learning') or {}).get('operation') if key == 'learned' else
+          s.get('skill_allocation_operation') if key == 'allocated' else s.get('return_scroll_operation')) or {}
+    return op.get('request_id') == rid and op.get('status') in ('confirmed', 'rejected', 'unconfirmed', 'conflict')
+
+
+def received(rows, epoch):
+    return [bytes.fromhex(r['data']) for r in safe_rows(rows) if r['epoch'] == epoch]
+
+
+def return_receipt(before, after, item, rid, proof):
+    """Arlen identity check; old shared verify_receipt is slot2-only."""
+    op = after['return_scroll_operation']; to = op.get('to') or {}
+    require(op.get('status') == 'confirmed' and not op.get('prior_session'), 'Return unknown; no retry')
+    require(op['kind'] == 'use_return_scroll' and op['request_id'] == rid and op['epoch'] == before['epoch']
+            and op['character'] == CHARACTER and op['source_slot'] == 1 and op['item'] == item
+            and op['profile_id'] == 'ordinary-return-scroll-8593-v1'
+            and op['from'] == dict(map=before['world']['map'], cell=owner_motion(before)['cell'])
+            and op['expected_after'] == {'source': after_source(item)}, 'Return intent differs')
+    require(after['epoch'] > before['epoch'] and to == dict(epoch=after['epoch'], map=after['world']['map'],
+            cell=after['world']['player']['cell']), 'Return must have normal new entry')
+    require(op['observed'] == dict(source85=bool(proof['source85']), transition=True, entry_inventory=True)
+            and op['consumption_evidence'] == ('source85_and_entry_inventory' if proof['source85'] else 'normal_entry_inventory'),
+            'Return observation differs')
+    require(len(proof['transitionB0']) == len(proof['entry66']) == len(proof['inventory68']) == 1
+            and not proof['source85_conflicts'], 'Unique B0/66/68 proof required')
+    e = proof['entry66'][0]
+    require(e['character'] == CHARACTER and e['map'] == to['map'] and e['cell'] == to['cell']
+            and proof['inventory68'][0]['inventory'] == after['world']['inventory']
+            and after['world']['inventory']['pocket'].get('1') == after_source(item), 'Raw return identity/assets differ')
+    check_counts(before, after)
+
+
+def learning_candidate(s):
+    n = npc(s, 256, near=True); w = s['world']; dialog = s['npc_session']['dialog']
+    candidate = dict(epoch=s['epoch'], npc_key=n['key'], expected_resource=256,
+                     revision=dialog['revision'], skill=9,
+                     expected=dict(gold=w['player']['gold'], skill_points=w['skill_points'], skills=deepcopy(w['skills'])),
+                     cost=dict(gold=70000, skill_points=0))
+    require(s['skill_learning']['candidate'] == candidate and w['map'] == '057'
+            and sum(o['id'] == 202 for o in dialog['options']) == 1, 'Exact advanced9 candidate required')
+    return candidate
+
+
+def learning_receipt(s, candidate, rid, rows):
+    op = s['skill_learning']['operation']; expected = candidate['expected']
+    skill = dict(skill=9, level=0, allocated_sp=0)
+    observed = dict(gold=expected['gold']-70000, skill_points=expected['skill_points'], skill=skill)
+    require(op.get('status') == 'confirmed' and not op.get('prior_session') and op['request_id'] == rid
+            and op['epoch'] == candidate['epoch'] and op['skill'] == 9 and op['expected'] == expected
+            and op['observed'] == observed, 'Learning unknown/incomplete; no retry')
+    packets = received(rows, candidate['epoch']); n = npc(s, 256, near=True); d = s['npc_session']['dialog']
+    require(any(b[0] == 0x49 and learned_skill(b) == skill for b in packets)
+            and b'\x46' + expected['skill_points'].to_bytes(2, 'little') in packets
+            and any(b[0] == 0xbe and gold_update(b) == observed['gold'] for b in packets)
+            and any(b[0] == 0xa7 and npc_dialog(b)['npc'] == n['id'] for b in packets), 'Actual49/46/BE/A7 missing')
+    require(d and d['request_id'] == rid and d['npc'] == n['id'] and d['resource'] == 256
+            and d['revision'] == candidate['revision']+1 and not s['npc_session']['pending']
+            and not s['npc_session']['uncertain'], 'Learning A7 context differs')
+    return deepcopy(op)
+
+
+def allocation_intent(s):
+    require([v for v in s['world']['skills'] if v['skill'] == 9] == [dict(skill=9, level=0, allocated_sp=0)]
+            and s['world']['skill_points'] >= 5
+            and s['skill_allocation_capabilities']['skills']['9'] == dict(skill=9, max_level=5, thresholds=[5,15,25,40,55]),
+            'Fresh learned0/current allocation profile required')
+    return dict(epoch=s['epoch'], skill=9, points=5,
+                expected=dict(level=0, allocated_sp=0, skill_points=s['world']['skill_points']))
+
+
+def allocation_receipt(s, body, rid, rows):
+    op = s['skill_allocation_operation']; remaining = body['expected']['skill_points']-5
+    result = dict(status=0, success=[dict(skill=9, level=1, allocated_sp=5)], failure=[])
+    require(op.get('status') == 'confirmed' and not op.get('prior_session') and op['request_id'] == rid
+            and op['epoch'] == body['epoch'] and op['kind'] == 'allocate_skill_sp'
+            and all(op[k] == body[k] for k in ('skill','points','expected'))
+            and op['observed'] == dict(skill_points=remaining, result=result), 'Allocation unknown/incomplete; no retry')
+    packets = received(rows, body['epoch'])
+    require(b'\x46' + remaining.to_bytes(2,'little') in packets
+            and any(b[0] == 0x47 and allocation_result(b) == result for b in packets), 'Actual46/47 missing')
+    return deepcopy(op)
+
+
+def cast_intent(s):
+    current(s); owner = owner_motion(s)
+    require(s.get('owner_weaken_capability') == profile(1)
+            and [v for v in s['world']['skills'] if v['skill'] == 9] == [dict(skill=9, level=1, allocated_sp=5)]
+            and s['world']['player']['stats'][11] >= 40, 'Fresh learned9lv1/capability/MP required')
+    candidates = []
+    for e in s['world']['entities'].values():
+        if (e.get('kind') != 4 or e.get('key') != '4:'+str(e.get('id')) or not 0 <= e['id'] <= 1023
+                or e.get('status') == 1 or e.get('hp',0) <= 0 or e.get('entry_generation',0) <= 0): continue
+        if ('target' in e and e['cell'] != e['target']) or ('target' not in e and 'deadline' in e): continue
+        distance = max(abs(a-b) for a,b in zip(owner['cell'], e['cell']))
+        if distance <= 8: candidates.append((distance, e['id'], e))
+    require(candidates, 'No fresh stationary monster in range; no cast')
+    target = min(candidates, key=lambda r:r[:2])[2]
+    return dict(epoch=s['epoch'], expected=dict(skill=9, level=1, mp=s['world']['player']['stats'][11]),
+                target={k: target[k] for k in ('key','resource','entry_generation')})
+
+
+def cast_receipt(s, body, rid, rows):
+    op = s['world']['skill_operation']; target = body['target']; before = body['expected']['mp']
+    require(op.get('status') == 'confirmed' and not op.get('prior_session') and op['kind'] == 'owner_weaken'
+            and op['request_id'] == rid and op['epoch'] == body['epoch'] and op['skill'] == 9 and op['level'] == 1
+            and op['target'] == target and op['expected'] == dict(mp=before,cost=40)
+            and op.get('raw_result') == 1 and op['mp_observed'] and op['success_observed'], 'Cast unknown/incomplete; no retry')
+    alarms, debits, updates = [], [], []; last = before
+    for b in received(rows, body['epoch']):
+        if b[0] == 0x99:
+            a = skill_alarm(b)
+            if (a['caster_kind'], a['target_kind'], a['target_id'], a['skill']) == (3,4,int(target['key'][2:]),9): alarms.append(a)
+        value = (int.from_bytes(b[3:5], 'little') if len(b)==5 and b[:3]==b'\xbd\x03\x0b' else
+                 int.from_bytes(b[24:26], 'little') if len(b)==31 and b[:2]==b'\xbc\x03' else None)
+        if value is not None:
+            update = dict(before=last, after=value, packet=b.hex()); updates.append(update)
+            if last-value == 40: debits.append(update)
+            last = value
+    require(alarms and all(a['raw_result'] == 1 for a in alarms) and len(debits) == 1,
+            'Matching actual99 and unique adjacent40MP required')
+    return dict(receipt=deepcopy(op), alarms99=alarms, adjacent_mp_debits=debits, owner_mp_updates=updates,
+                exact_initial_debit=debits[0]['before'] == before and debits[0]['after'] == before-40)
+
+
+def reviewed_assets(report, cast_proof=None):
+    """Root-authorized narrow rules; preserve all helper review observations."""
+    require(report['safe'] and not report['protected_differences'], 'Protected assets changed; root review required')
+    approved = []
+    for reason in report['requires_root_review']:
+        if reason == 'cross_entry_pet_equipment_seconds':
+            require(report['pet_equipment_timers'], 'Missing strictly checked timer evidence')
+        elif reason == 'owner:owner_cast_mp_requires_root_review':
+            changes = [v for v in report['vitals'] if v['actor']=='owner' and v['index']==11]
+            require(cast_proof and cast_proof['exact_initial_debit'] and len(changes)==1
+                    and changes[0]['before']-changes[0]['after']==40
+                    and changes[0]['before']==cast_proof['adjacent_mp_debits'][0]['before']
+                    and changes[0]['after']==cast_proof['adjacent_mp_debits'][0]['after'], 'MP change lacks exact same-cast review proof')
+        else:
+            raise AssertionError('Unapproved asset observation requires root review: '+reason)
+        approved.append(reason)
+    return approved
+
+
+class Flow:
+    def __init__(self, x, initial):
+        self.x = x; self.initial = deepcopy(initial); self.previous = deepcopy(initial)
+        self.stages = {k: False for k in PATHS}; self.attempted = set()
+        self.anchor(initial)
+
+    def anchor(self, state):
+        self.epoch = state['epoch']; self.counts = writes(state); self.request_at = len(self.x.report['requests'])
+
+    def check(self, s, label, *, cast_proof=None, cross_entry=False):
+        sys.path.insert(0, str(ROOT / 'gateway'))
+        try:
+            from owner_weaken_assets import check
+        finally:
+            sys.path.pop(0)
+        current(s, None if cross_entry else self.epoch)
+        require(not self.x.report['errors'], 'Browser/guard error; stop')
+        report = check(self.initial, self.previous, s, **self.stages)
+        row = dict(step=label, report=report, auto_review=[])
+        self.x.report.setdefault('asset_checks', []).append(row); self.x.save()
+        row['auto_review'] = reviewed_assets(report, cast_proof); self.x.save()
+        self.previous = deepcopy(s)
+        return s
+
+    def budget(self, s, *, handoff=False):
+        require(s['epoch'] > self.epoch if handoff else s['epoch'] == self.epoch,
+                'Unexpected entry while checking writes')
+        expected = deepcopy(self.counts)
+        codes = {'/api/move':0x72, '/api/npc/open':0xa6, '/api/npc/select':0xa6,
+                 PATHS['learned']:0xa6, PATHS['allocated']:0x48, PATHS['cast']:0x98}
+        for request in self.x.report['requests'][self.request_at:]:
+            path = request['path']
+            require(path in codes or path == '/api/npc/close', 'Unexpected business path')
+            if path in codes:
+                key = 'zone:send:'+str(codes[path]); expected[key] = expected.get(key,0)+1
+        if handoff:
+            expected['zone:send:105'] = expected.get('zone:send:105',0)+1
+            # Same normal B0 cumulative-counter policy as return check_counts.
+            delta = writes(s).get('zone:send:100',0)-expected.get('zone:send:100',0)
+            require(delta in (0,1), 'Unexpected extra zone connect')
+            if delta: expected['zone:send:100'] = expected.get('zone:send:100',0)+1
+        require(writes(s) == expected, 'Unexpected Zone send or business replay')
+
+    def once(self, stage, selector, body):
+        require(stage in PATHS and stage not in self.attempted and not self.stages[stage], 'Lifetime operation already attempted')
+        predecessor = {'learned':'returned','allocated':'learned','cast':'allocated'}.get(stage)
+        require(not predecessor or self.stages[predecessor], 'Previous stage not confirmed')
+        self.attempted.add(stage)  # reserve even if click/HTTP fails
+        self.x.report['attempted'] = sorted(self.attempted); self.x.save()
+        self.x.click(selector, PATHS[stage], body, fresh=True)
+        return self.x.report['requests'][-1]['body']['request_id']
+
+    def confirmed(self, stage, s, proof):
+        self.x.report.setdefault('receipts', {})[stage] = deepcopy(proof)
+        self.stages[stage] = True; self.x.report['stages'] = deepcopy(self.stages); self.x.save()
+        self.check(s, stage+'_assets', cast_proof=proof if stage=='cast' else None, cross_entry=stage=='returned')
+
+
+def cancel_preview(x, open_preview, cancel, label):
+    count = len(x.report['requests']); before = writes(x.state())
+    open_preview(); x.shot(label); x.page.locator(cancel).click()
+    require(len(x.report['requests']) == count and writes(x.state()) == before, 'Preview/cancel sent a command')
+    x.report.setdefault('zero_post_cancels', []).append(label); x.save()
+
+
+def checked_walk(x, flow, goal, **options):
+    """Check assets and send budget before EVERY existing normal walk segment."""
+    class Checked:
+        def __getattr__(self, key): return getattr(x,key)
+        def write(self, *args, **kwargs):
+            s=flow.check(x.snapshot('before_walk_segment'),'before_walk_segment'); flow.budget(s)
+            return x.write(*args, **kwargs)
+        def snapshot(self, label, state=None):
+            s=x.snapshot(label,state)
+            if ready(s) and s['epoch']==flow.epoch:
+                flow.check(s,label+'_assets'); flow.budget(s)
+            return s
+    s=walk(Checked(),goal,**options)
+    handoff=s['epoch']!=flow.epoch
+    flow.check(s,'walk_complete',cross_entry=handoff); flow.budget(s,handoff=handoff)
+    if handoff: flow.anchor(s)
+    return s
+
+
+def recover_and_relogin(x, flow):
+    s = flow.check(x.snapshot('before_recovery'), 'before_recovery'); flow.budget(s)
+    entry = s['epoch']; count = len(x.report['requests'])
+    x.write('/api/resync', dict(epoch=entry), lambda:x.page.evaluate('e=>worldPreview.live.post("/api/resync",{epoch:e})',entry))
+    s = x.wait(lambda s: ready(s) and s['epoch'] > entry, timeout=60); x.snapshot('recovered',s)
+    require(writes(s) == {'zone:send:100':1,'zone:send:105':1} and len(x.report['requests'])==count+1, 'Recovery replayed business')
+    flow.check(s,'recovery_assets',cross_entry=True); x.shot('recovered'); x.close()
+    x.report.setdefault('completed_logouts',[]).append(deepcopy(x.report['terminal_state'])); x.save()
+    x.select_owned_character(0,CHARACTER,label='relogin'); s=x.wait(ready); x.snapshot('relogged',s)
+    require(writes(s)=={'zone:send:100':1,'zone:send:105':1}, 'Relog replayed business')
+    flow.check(s,'relogin_assets',cross_entry=True); x.shot('relogged')
+    flow.check(x.snapshot('final_assets'),'final_assets',cross_entry=True); x.close()
+    x.report['completed_recovery_no_replay']=True; x.save()
+
+
+def run(x, raw, *, stop_after='cast'):
+    p=x.page; require(raw.exists(),'Existing sanitized RX capture required')
+    p.goto(ORIGIN+'/',wait_until='domcontentloaded')
+    p.wait_for_function('!!window.returnScrollUI && !!window.skillLearningUI && !!window.skillAllocationUI && !!window.ownerWeakenUI')
+    x.select_owned_character(0,CHARACTER); s=x.wait(ready); x.snapshot('fresh_entry',s)
+    flow=Flow(x,s); flow.check(s,'fresh_assets'); owner_motion(s)
+    item=deepcopy(s['world']['inventory']['pocket']['1']); cap=ordinary_return_scroll(item,1)
+    require(cap is not None and s['return_scroll_capabilities']=={'profiles':[cap]},'Fresh ordinary8593 slot1 capability required')
+    x.panel('bag')
+    def preview_return():
+        p.locator('#bag-grid [data-slot="1"]').click(); p.locator('#inventory-use-return-scroll').click()
+    cancel_preview(x,preview_return,'#return-scroll-cancel','return-preview')
+    before=flow.check(x.snapshot('before_return'),'before_return'); flow.budget(before)
+    require(before['world']['inventory']['pocket']['1']==item,'Return source changed')
+    preview_return(); offset=raw.stat().st_size
+    rid=flow.once('returned','#return-scroll-confirm',dict(epoch=before['epoch'],source_slot=1,expected=item))
+    s=x.wait(lambda s:terminal(s,'returned',rid),timeout=45); x.snapshot('return_result',s)
+    proof=return_proofs(read_rows(raw,offset),before['epoch'],s['epoch'],item)
+    x.report['return_raw_proof']=proof; x.save(); return_receipt(before,s,item,rid,proof)
+    flow.confirmed('returned',s,dict(operation=s['return_scroll_operation'],raw=proof)); flow.anchor(s); x.shot('returned')
+    if s['world']['map'] != '057':
+        x.report['status']='confirmed_return_destination_not_057'; x.save(); return
+    # Existing bounded normal-party movement; NPC coordinates are planning hints.
+    s=checked_walk(x,flow,[85,118],limit=24,stop_when=near_npc)
+    flow.check(s,'near_npc'); flow.budget(s); npc(s,256,near=True); x.shot('near-choice-mirror')
+    s=x.npc_menu(256,(1,3,22),lambda state,menus:(flow.check(state,'npc_menu_'+str(menus)),flow.budget(state)))
+    candidate=learning_candidate(s)
+    p.wait_for_function('!skillLearningUI.busy && skillLearningUI.candidate?.skill===9')
+    open_learning=lambda:p.locator('#npc-options [data-choice="202"]').click()
+    cancel_preview(x,open_learning,'#skill-learning-cancel','learning-preview')
+    s=flow.check(x.snapshot('before_learning'),'before_learning'); flow.budget(s)
+    require(learning_candidate(s)==candidate,'Learning candidate changed'); open_learning(); offset=raw.stat().st_size
+    rid=flow.once('learned','#skill-learning-confirm',{k:v for k,v in candidate.items() if k!='cost'})
+    s=x.wait(lambda s:s['epoch']!=flow.epoch or terminal(s,'learned',rid)); x.snapshot('learning_result',s); current(s,flow.epoch)
+    proof=learning_receipt(s,candidate,rid,read_rows(raw,offset)); flow.confirmed('learned',s,proof); flow.budget(s); x.shot('learned9')
+    p.wait_for_function('skillLearningUI.operation?.status==="confirmed" && !skillLearningUI.busy && !npcUI.busy')
+    x.click('#npc-close','/api/npc/close',dict(epoch=s['epoch'],request_id=rid))
+    s=x.wait(lambda s:s['epoch']!=flow.epoch or s['npc_session']['dialog'] is None); flow.check(s,'closed_npc'); flow.budget(s)
+    x.panel('skills'); p.locator('#skill-allocation-select').select_option('9'); p.locator('#skill-allocation-points').fill('5')
+    s=flow.check(x.snapshot('before_allocation'),'before_allocation'); body=allocation_intent(s); offset=raw.stat().st_size
+    rid=flow.once('allocated','#skill-allocation-confirm',body)
+    s=x.wait(lambda s:s['epoch']!=flow.epoch or terminal(s,'allocated',rid)); x.snapshot('allocation_result',s); current(s,flow.epoch)
+    proof=allocation_receipt(s,body,rid,read_rows(raw,offset)); flow.confirmed('allocated',s,proof); flow.budget(s); x.shot('allocated9-level1')
+    if stop_after=='allocation':
+        recover_and_relogin(x,flow); x.report['status']='learning_allocation_verified_cast_not_attempted'; x.save(); return
+    p.wait_for_function('skillAllocationUI.operation?.status==="confirmed" && !skillAllocationUI.busy')
+    try: body=cast_intent(s)
+    except AssertionError as error:
+        # A completed walking segment can retain its old reported start cell.
+        # Normal 003 entry supplies a fresh stationary report; never rewrite it.
+        if str(error) not in ('No fresh stationary monster in range; no cast','Fresh stationary owner required'): raise
+        # Previously verified normal east exit; never force a map or teleport.
+        s=checked_walk(x,flow,[180,84],transition='003',limit=32)
+        require(writes(s).get('zone:send:152',0)==0,'Unexpected cast before target')
+        try: body=cast_intent(s)
+        except AssertionError as error:
+            if str(error)!='No fresh stationary monster in range; no cast': raise
+            recover_and_relogin(x,flow)
+            x.report['status']='learning_allocation_verified_no_current_target'; x.save(); return
+    flow.check(s,'before_cast_selection'); flow.budget(s)
+    p.locator('#monster-list').select_option(body['target']['key'])
+    open_cast=lambda:p.locator('#owner-weaken-select').click()
+    cancel_preview(x,open_cast,'#owner-weaken-cancel','weaken-preview')
+    s=flow.check(x.snapshot('before_cast'),'before_cast'); flow.budget(s)
+    require(cast_intent(s)==body,'Fresh selected target/MP changed; no cast'); open_cast()
+    require(p.evaluate('b=>ownerWeakenUI.previewValid() && ownerWeakenUI.preview?.mp===b.expected.mp && ownerWeakenUI.preview?.target.key===b.target.key',body),'Normal target preview not valid')
+    offset=raw.stat().st_size; rid=flow.once('cast','#owner-weaken-confirm',body)
+    s=x.wait(lambda s:s['epoch']!=flow.epoch or terminal(s,'cast',rid)); x.snapshot('cast_result',s); current(s,flow.epoch)
+    proof=cast_receipt(s,body,rid,read_rows(raw,offset)); flow.confirmed('cast',s,proof); flow.budget(s); x.shot('weaken-result')
+    recover_and_relogin(x,flow)
+    x.report['status']='confirmed_flow_recovery_relogin'; x.save()
+
+
+def near_npc(s):
+    try: npc(s,256,near=True); return True
+    except AssertionError: return False
+
+
+def main(argv=None):
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--execute',action='store_true'); parser.add_argument('--output',required=True)
+    parser.add_argument('--gateway-pid',type=int,required=True)
+    parser.add_argument('--stop-after',choices=('allocation','cast'),default='cast')
+    a=parser.parse_args(argv); require(a.execute and a.gateway_pid>0,'Explicit root-owned execution required')
+    out=(ROOT/a.output).resolve()
+    require(out.parent==ROOT/'var' and out.name.startswith('t937-weaken-actual'),'Fresh dedicated output required')
+    out.mkdir(exist_ok=False)
+    raw=ROOT/'var/transition-packets.ndjson'; require(raw.exists(),'Capture must exist before login'); offset=raw.stat().st_size
+    report=dict(status='running',actual_game_server=True,synthetic_events=False,gateway_pid_attested=a.gateway_pid,
+                ended_offline=False,stop_after=a.stop_after,
+                source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+                limits=['One return8593, one learn9/70000GP, one5SP, at most one9lv1/40MP.',
+                        'No pending-cut, random0/14/refusal, damage-value, SQL or Windows acceptance claim.',
+                        'Root authorizes strict fresh67 non-increasing clocks and same-cast exact40MP/99 review only.',
+                        'Other asset review or unknown stops; no external evidence resumption or business retry.'])
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless=True)
+        x=OwnedSession(browser.new_page(viewport={'width':1440,'height':1100}),out,report,extra_sources=EXTRA)
+        try: run(x,raw,stop_after=a.stop_after)
+        except Exception as error:
+            report.update(status='stopped_requires_root_review',failure=dict(type=type(error).__name__,
+                          message=str(error)[:1400] if type(error) is AssertionError else ''))
+            try:x.snapshot('failed_current')
+            except Exception:pass
+        finally:
+            try:
+                if x.owned and report['requests'] and report['requests'][-1]['path']=='/api/logout':
+                    report['cleanup_error']='SentLogoutUnverifiedNoRetry'
+                else:x.close()
+            except Exception as error:report['cleanup_error']=type(error).__name__
+            try:
+                captured=read_rows(raw,offset)
+                data=''.join(json.dumps(row,ensure_ascii=False)+'\n' for row in captured).encode()
+                (out/'packets.ndjson').write_bytes(data); report['raw_sha256']=hashlib.sha256(data).hexdigest()
+                report['source_hashes_stable']=source_hashes(EXTRA)==x.source
+                require(report['source_hashes_stable'] and not report['errors'],'Source drift/browser errors')
+            except Exception as error:report['final_check_error']=type(error).__name__
+            x.save(); browser.close()
+    print(json.dumps({k:report.get(k) for k in ('status','failure','ended_offline','cleanup_error')},ensure_ascii=False))
+    return 0 if report['status'] in ('confirmed_flow_recovery_relogin','learning_allocation_verified_cast_not_attempted') and report['ended_offline'] and not report.get('cleanup_error') and not report.get('final_check_error') else 1
+
+
+if __name__=='__main__':raise SystemExit(main())
