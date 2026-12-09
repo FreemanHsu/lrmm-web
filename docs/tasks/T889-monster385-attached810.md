@@ -53,3 +53,5 @@ node tests/js/test_forest_attached_effect.js var/t889/assets/forest-attached-ass
 必须归档整个本树`var/t889`：`assets/`三个实际资源文件、`build.log`、`python-default.log`、`python-original.log`、`js-fixture.log`、`js-built-pack.log`、`artifact-sha256.json`；最后一个记录六修改源/复用证据/前述产物hash，不自哈希。tests目录为清空后的临时目录，无独有成果。提交后停止使用本树，root核补丁等价/集成/成果与归档后在里程碑清理。
 
 未验：root主缓存发布与正常Chrome、实地图385/422、Windows原像素/色深/播放及罕见父级隐藏/变形。385原攻击时序、INA声音、其它effect编号没有扩展；本交付只标385与422原附加810的有限离线支持，不标完整视觉或整个地图完成。
+
+root已审集成3b60c207→a26fba5d；独占发布v2三个缓存与隔离产物逐字节相等。真实包12JS组通过，默认2Python通过/原资源class跳过（显式原资源6已由子任务通过）。正常Chrome增量沿T888同驱动共10项/4.252秒通过：385/422固定映射、六基础动作下385层先主体、真实25ms推进、pagehide清理及无状态/请求写入；root目检385画面。归档evidence/t889-monster385-effect。无新增实服/Windows，原动作声音仍欠；本树停止，待T891并行批次边界归档完整var后清理，不删活跃T890/T892。
