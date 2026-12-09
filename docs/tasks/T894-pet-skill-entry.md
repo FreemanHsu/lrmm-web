@@ -11,3 +11,9 @@
 允许修改范围：docs/research/t894-pet-skill-entry.md; docs/evidence/t894-pet-skill-source/; 本任务记录; 独占var/t894/。禁止修改共享CURRENT/FEATURES/CONTRACTS/production/tests既有文件。独立worktree，不复制本机配置，不构建共享资源；输出在自己var或新证据目录。必要脚本必须保留在可追踪证据目录。测试仅离线原字节/严格解码与合成，无联网。
 
 完成标准：新功能最小实现契约已能交root，或明确具体仍缺字段及证据；一次短任务即提交代码/记录、检查结果、独有var清单并停止待验，不持续包揽系统。禁止将研究标功能完成，不给整体百分比。
+
+## 有限交付 · 2026-12-09
+
+已选269/208当前16级→宠技20/lv2→当前怪物的最小手动路径。六宠候选、原来源/正式入口、98 actor身份、每宠冷却、99/9A/BD与自动归属边界、0持续仍写effect6全部落盘 `docs/research/t894-pet-skill-entry.md`。仅20/lv2 Property命名字段用固定原schema/零压缩块闭合，并与既有T859/T875两条命名候选交叉核；不扩展全技能或通用数据库解码。
+
+`docs/evidence/t894-pet-skill-source/probe.py --sources`成功读取钉住原源并生成source.json；默认探针PASS及check.json包含六宠、46畸形块拒绝、3个仅合成actor矢量。当前配置/真实施放/生产入口均未完成；root固定核20配置后可按报告接实现，不以研究标功能完成。无外部操作、无共享文件/生产/tests修改，无独有var。提交后停止待根验。

@@ -1,0 +1,22 @@
+{
+  "task": "T894",
+  "scope": "offline sources and archive, not live or current configuration",
+  "baseline": "ac80e4d8e9534e575294dde1ff019ad5909e5cfd",
+  "checks": {
+    "full_pinned_sources": "PASS",
+    "repeat_source_json_byte_equal": "PASS",
+    "archive_probe": "PASS",
+    "repeat_check_json_byte_equal": "PASS",
+    "diff_whitespace": "PASS"
+  },
+  "source_sha256": "c80cc38ed69d8b62031d7cda5e46c896db74452a06b008c0da3b69a4b19a9f3f",
+  "windows": 28,
+  "property_rows": 3,
+  "historical_pet_count": 6,
+  "unique_var": [],
+  "temporary_repeat_outputs": [
+    "/private/tmp/t894-source-repeat.json",
+    "/private/tmp/t894-check-repeat.json"
+  ],
+  "temporary_outputs_are_redundant": true
+}
