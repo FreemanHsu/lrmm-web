@@ -41,7 +41,8 @@ class ForestActorAssetsTests(unittest.TestCase):
                 observed.update(e['resource'] for e in world['entities'].values() if e['kind'] == 4)
         self.assertEqual(observed, {381,421,422})
         self.assertEqual(builder.FOREST_ACTORS, (381,421,422))
-        self.assertEqual(builder.DEFAULT_ACTORS[-3:], builder.FOREST_ACTORS)
+        self.assertTrue(set(builder.FOREST_ACTORS).issubset(builder.DEFAULT_ACTORS))
+        self.assertEqual(len(builder.DEFAULT_ACTORS), len(set(builder.DEFAULT_ACTORS)))
         self.assertEqual(set(self.packs), {'381','421','422'})
         rows = {r[0]: r for r in builder.rows('monster')}
         for resource, name, sprite, effect in ((381,'树妖长老',525,0),(421,'蓝猪',542,0),(422,'超级变异小恶魔',175,810)):

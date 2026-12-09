@@ -79,7 +79,15 @@ MAP114_VERIFIED={
 PET_TARGET_ACTORS=(208,)
 PET_TARGET_SOURCE='docs/evidence/t904-pet20-presentation/source.json (original pet208 AN/INA; not live playback)'
 PET_TARGET_VERIFIED={208:(67,'ffe7c0dc486c01d70be4e418a09541897f5b5063b795250f045af4d74704ec11','9d533ded9eaf5b58ae872dfc13e83b9de45f0277039736dd646f2ce50202bf8c')}
-DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS+MAP023_ACTORS+SYNTHESIS_PARTNER_ACTORS+SYNTHESIS_RESULT_ACTORS+MAP114_ACTORS+FOREST_ACTORS+PET_TARGET_ACTORS
+# T899 actual02 six owned pocket pets; base art only, not live playback.
+CURRENT_PET_ACTORS=(341,327,278)
+CURRENT_PET_SOURCE='docs/evidence/t899-pet20-root/actual02/report.json:initial_assets.pets (actual owned pocket pets; base AN/INA only)'
+CURRENT_PET_VERIFIED={
+ 341:(180,'ce99b80a9925eaade6cde557b456f80453c8f4e025ad5e06764ff31570b16d55','e8f8fcb326c00156968d9cecfbd5354d7f0d5d7a1b3fec771c7e78cfd748ef03'),
+ 327:(160,'a11adb65f2e09ccc4dd8a10fbb9b54c372aa0e5bad0e96ef9d24e69953362e01','7000145219b8854f976321d63beec21c333ee432d8cd1df2977cc718a3378108'),
+ 278:(243,'213a89cb848b60a812efbe0e3946d6dbab2a49715bf5cae0fdf995cec959d84f','4cb3be9bbeabb9596fa97631e248075f70286254b9bea87cbf5ba219405ba075'),
+}
+DEFAULT_ACTORS=LEGACY_ACTORS+BEGINNER_ACTORS+QUEST_ROUTE_ACTORS+QUEST2_ROUTE_ACTORS+MAP023_ACTORS+SYNTHESIS_PARTNER_ACTORS+SYNTHESIS_RESULT_ACTORS+MAP114_ACTORS+FOREST_ACTORS+PET_TARGET_ACTORS+CURRENT_PET_ACTORS
 
 
 def rows(name):
@@ -106,7 +114,7 @@ def positive_id(value):
 
 def load_actor(resource,meta):
  name=f"mh{meta['sprite']:03d}"
- verified=QUEST_ROUTE_VERIFIED | MAP023_VERIFIED | SYNTHESIS_PARTNER_VERIFIED | SYNTHESIS_RESULT_VERIFIED | FOREST_VERIFIED | MAP114_VERIFIED | PET_TARGET_VERIFIED
+ verified=QUEST_ROUTE_VERIFIED | MAP023_VERIFIED | SYNTHESIS_PARTNER_VERIFIED | SYNTHESIS_RESULT_VERIFIED | FOREST_VERIFIED | MAP114_VERIFIED | PET_TARGET_VERIFIED | CURRENT_PET_VERIFIED
  if resource in verified:
   sprite,ina_sha,an_sha=verified[resource]
   if meta['sprite']!=sprite or sha256(ROOT/'script/monster.sct')!=QUEST_MONSTER_SCT_SHA256:
@@ -221,6 +229,17 @@ def build(actors=None,output_dir=None):
   report['synthesis_result_selection_sources']={str(r):SYNTHESIS_RESULT_SOURCE for r in selected if r in SYNTHESIS_RESULT_ACTORS}
  if any(r in PET_TARGET_ACTORS for r in selected):
   report['pet_target_selection_sources']={str(r):PET_TARGET_SOURCE for r in selected if r in PET_TARGET_ACTORS}
+ if any(r in CURRENT_PET_ACTORS for r in selected):
+  report['current_pet_selection_sources']={str(r):CURRENT_PET_SOURCE for r in selected if r in CURRENT_PET_ACTORS}
+  monster_rows={int(row[0]):row for row in rows('monster')}
+  report['current_pet_base_scope']={str(r):{
+   'sct_attached_effect':int(monster_rows[r][8]),
+   'attached_effect_exported':False,
+   'ina_events':[{'action':act['id'],'step':i,'events':step['events']}
+                 for act in loaded[r][1]['actions'] for i,step in enumerate(act['steps'])
+                 if step['events']!=[-1]*5],
+   'events_played':False,'timing':'existing generic pet profile: 50ms per step; not original combat-speed validation'
+  }for r in selected if r in CURRENT_PET_ACTORS}
  if any(r in FOREST_ACTORS for r in selected):
   report['forest_selection_sources']={str(r):FOREST_SOURCE for r in selected if r in FOREST_ACTORS}
  if any(r in MAP114_ACTORS for r in selected):
