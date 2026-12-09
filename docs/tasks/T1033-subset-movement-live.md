@@ -23,3 +23,11 @@ root独立审查曾误读纯tracker.public()有status字段，KeyError原脚本/
 源码386ff5ca，退离策略复审通过后新lease02执行。唯一HTTP login触发711 manager0拒绝、712认证1；驱动把预期代次固定711，阻止角色选择和异常退出，原Timeout/Error保留。712选角超时后713仍属同唯一登录，root用原phase/login_status/protocol连续链、无zone与精确selection_id证明归属，正常取消至offline714，释放lease02。关闭首个只读前置错过712；下一次POST缺本地令牌403，未到api dispatch；最终正常带令牌取消成功，令牌仅内存不归档。
 
 见[evidence/t1033-subset-actual02](../evidence/t1033-subset-actual02/root-review.json)。没有角色选择、地图、召唤、移动或资产操作；不是新路线/保存通过。基线709保持，原失败不重写。下一次只修有限初次认证重试归属检查，不改变游戏动作预算和完整资产守卫。
+
+## actual03：首次真实组合移动与恢复
+
+产品仍aa052276，报告源码提交4b7a784d（文档增量）；有限认证脚本2308a6d4。fresh715首次认证成功，唯一普通208召唤到active0；正常数字5、保存默认[0,1]、硬刷新零POST。唯一/api/move-members，request424、written[0,1]/atomicfalse，原73/74计数各1；原75 bd7e→bc7e与76 bd7e→bb7e分别确认主人188,126和宠0 187,126，当前代次0/7、新revision1。实际前像和POST前fresh怪物表均满足有界退离规则；正常页面本地完成截图已root目视。
+
+唯一正常召回首空1，716恢复原66主人188,126与六原67、完整资产/生命核同，主人73/15、GP8004676、8115×7、208182/58、278610/49保持，正常offline717且三角色连接全关，lease03released。root独立原生命周期/75/76/完整资产/源码稳定审核通过，见[evidence/t1033-subset-actual03](../evidence/t1033-subset-actual03/root-review.json)。旧两次原状态保持；本次不重演18、复活、学习或成长。
+
+根审初版KeyError来自fresh主人66记录未显式motion_revision，不是产品或实服失败；原脚本/失败已归档。修正只在主人首次发送计数、C=T均成立时使用既有初始0，宠物仍严格显式0，实际两新revision1和原包另核。没有追加实服操作。默认组5偏好、主人+宠0两成员范围已验；非默认模板、3/4成员、多宠或组合攻击、Windows、通用活动宠跨entry生命回退仍欠，不称全部控制系统或总项目完成。

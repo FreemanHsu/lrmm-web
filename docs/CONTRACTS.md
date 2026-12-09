@@ -4,7 +4,7 @@
 
 独立`POST /api/move-members {epoch,actors:[{slot,generation,target}]}`只接受2..4严格升序当前成员，逐原73/74，显式组覆盖全成员也不变72；旧all/single/none路径不变。一次共享锁/ticket、每个实际write前核完整roster与全部所选生命/碰撞/连接；按原部分组队形逐人有界规划，任何缩短/障碍即拒绝整个计划。多包非原子，pending仅在各write gate arm且sending期间不释放；失败停止后续成员并仅恢复本操作仍拥有的连接，attempted/written分列、无重发。HTTP返回实际waiting_slots；网页保留全部所选槽到当批即时原移动证明/实际等待集裁减，并等待该确认revision进入延迟动画投影后才判断抵达。旧HTTP不能清新等待，部分未知提示跨恢复保留。
 
-本批为代码与正常隔离Chrome有限验收；真实子集移动/组合攻击、恢复保存与Windows仍待。单选T990/T1013既有真实证据不扩充为本次子集实测。
+代码与正常隔离Chrome有限验收之后，T1033/715已独立实际验默认组5主人+宠0各一73/74和75/76、本地抵达；716召回后六原67/完整资产/生命及主人188,126保存核同，offline717。只此两成员路线，不代表非默认模板、3/4成员、组合攻击、Windows或全局活动宠回退已验。actual01零移动、actual02认证停止与各观察脚本失败单列保留，见evidence/t1033-subset-actual03。
 
 # 当前有效补充 · T1015宠18本人正向接口
 

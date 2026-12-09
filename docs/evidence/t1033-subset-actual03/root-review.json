@@ -1,0 +1,35 @@
+{
+  "status": "verified_first_subset_move_and_recall_recovery",
+  "report_sha256": "fe06a58f1e034e8c493166dd82ec01278de5a924a2a64bc1076935ca30869eb8",
+  "raw_sha256": "92de77a38f9f02165b9bdd05d15ebcc1e590cd27be3a5b312835ed3e3ab64c2b",
+  "script_sha256": "2308a6d4beb4e3229ab90b0686ebad72c27a1d74bef3939085997635c2b76cc1",
+  "source_commit": "4b7a784d11aa77b241e3b35f5a12e2d6780ceec9",
+  "source_unchanged": true,
+  "epoch": 715,
+  "recovery_epoch": 716,
+  "offline_epoch": 717,
+  "summon208_once": true,
+  "recall208_pocket1_once": true,
+  "subset_move_count": 1,
+  "raw75_76_unique": true,
+  "original_lifecycle_replayed": true,
+  "complete_assets_vitals_equal": true,
+  "owner_saved_cell": [
+    188,
+    126
+  ],
+  "pet_original_target": [
+    187,
+    126
+  ],
+  "protected278_mp": 49,
+  "gold": 8004676,
+  "scroll8115": 7,
+  "normal_close_verified": true,
+  "limits": [
+    "One owner plus pet0 subset only; no 3/4-member or group attack sample",
+    "Default group5 persistence only; not custom-template live validation",
+    "Recalled pocket save only; global active-pet vital rollback unresolved",
+    "No Windows comparison or random mechanism claim"
+  ]
+}
