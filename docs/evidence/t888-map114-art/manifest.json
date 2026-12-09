@@ -1,0 +1,14 @@
+{
+  "root-acceptance.json": "590e5da3a1dfa9ba6e756632f5845f9fa88115713edd2e472cdb4e08ae195dfc",
+  "artifact-sha256.json": "ab028df2a4c3c98b0442bbb63e75802f7acf4f60b602bbcc259be3520bcc6580",
+  "t888-root-build-01.log": "a1bef25aef0486962026d802f9fe4674a1fb2719c4e245f4aa440d74a26a62d4",
+  "tests.log": "c751eb68f4328721e1355e0c3f8bbd9e1f868cbb31d89e6710551acae7a8b473",
+  "root-validation.json": "99908eebd8ca9dfba27455b25f8ec2e94fd4b2cb21f859773efb1e4554f239d8",
+  "isolated-validation.json": "b04b73850b32a6d97ce3ae5c04be713bf0113c9907576191ebe949d9008a59d1",
+  "t888-root-build-check.json": "dced34fc24b76357d22bec5a8659f327249c268d36f6d69e43c8cb9f230e5d05",
+  "tests-failed-count-assumption.log": "f615955480b97a148735014805d753647498470b45c1c4d7b0078a3a9ac965bd",
+  "build.log": "9c578fd22dcef5493cecff18671c7b28e8ccd7df9ebf5560717756d8a15ba728",
+  "browser/report.json": "cc87762b7bcf8a18cca69dac2a3ed18fb1ff57804597f0f348500677f33d4fe3",
+  "browser/map114-actors-action0.png": "5ac6bab693c6557474d89b02d2c56e85e65e44c86432414237a49974b83b5463",
+  "browser/map114-actors-action2.png": "7c080f03ee6dd15725d0567b95ee2d0825389fc4b25fb9f240936cac53a7b4dd"
+}

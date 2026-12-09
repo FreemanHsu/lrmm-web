@@ -1,0 +1,11 @@
+{
+  "old_actors_preserved": 36,
+  "old_catalog_icons_and_atlases_unchanged": true,
+  "new_actors_match_isolated": [
+    "385",
+    "386",
+    "418",
+    "423"
+  ],
+  "validation_sha256": "99908eebd8ca9dfba27455b25f8ec2e94fd4b2cb21f859773efb1e4554f239d8"
+}

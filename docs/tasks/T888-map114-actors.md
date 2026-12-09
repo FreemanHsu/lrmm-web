@@ -15,3 +15,7 @@
 385/mh523 SCT附加effect810仍未接，原INA事件只审计不播放；通用50ms每步不声称原战斗速度。普通页/实地图/Windows未新验。具体来源、事件、输出hash及复现见[有限核对](../research/t888-map114-actors.md)。
 
 独有材料仅本树var/t888（build全部输出、build.log、tests.log、tests-failed-count-assumption.log、artifact-sha256.json），root清理前归档；无实服/API/SQL/Chrome/网络操作，无原资源/配置/主缓存写入。本地提交后停止等待root集成。
+
+root审查集成94f331cc→e55b8fb8，主缓存四原图/pack与隔离输出逐字节相等，原36演员pack/图集及catalog/items保持。正常Chrome159.0.8154.58七项/3.339秒通过，四资源×六基础动作及代表方向均由sprite返回true，无fallback、状态写入或请求。root已目检静止/攻击两图；仅历史身份的合成位置/姿态，不称新实服或Windows。原build/通过日志/首轮错误计数failed/源输出hash、root比较及Chrome已归档evidence/t888-map114-art。
+
+T887/T888有限里程碑后T885/T886/T888三树均停止/干净/精确补丁集成，20项独有var已归档，bundle核后清理三树/临时分支/附件。保留main/主集成；见evidence/t887-milestone-cleanup.json。385附加810/INA声音/原战斗速度仍欠。
